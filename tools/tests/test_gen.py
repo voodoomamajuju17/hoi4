@@ -3017,6 +3017,17 @@ def test_modelos_3d() -> None:
               and 'distance = 4 # al borde mesh = { "mundo_manzana_occidental_4_1_entity" "mundo_manzana_occidental_4_2_entity" }' in _ci
               and "westerngfx_house" not in _ci and "scale = 0.02000" in _ma
               and (_ctx.mod_root / "gfx/models/buildings/mundo_2100/mundo_manzana_occidental_4_2").is_dir(), _ci[:600])
+    # 2026-11-30 ("los puertos parecen estar todos al revés"; "el relieve tapa todos los modelos"): los edificios se
+    # giran 180 grados como las unidades y se estira su altura, con cimientos que entran en el terreno
+    _fab = next((REPO_ROOT / "assets/mundo_2100/edificios/mundo_fabrica_civil").rglob("*.mesh")).read_bytes()
+    _mg = modelo3d.Malla(modelo3d.arreglar_carpeta(_fab, {}, girar_180=True)[0])
+    _p0 = next(n for n in pdxbin.leer(_fab).todos() if n.nombre == "mesh").get("p")[:3]
+    _p1 = next(n for n, _ in _mg.formas()).get("p")[:3]
+    modelo3d.alzar(_mg, 2.0, 5.0)
+    _cj = next(n for n in _mg.raiz.todos() if n.nombre == "aabb")
+    check("edificios: girados 180 grados y con la altura estirada (x2) sobre cimientos de 5",
+          abs(_p1[0] + _p0[0]) < 1e-4 and abs(_p1[2] + _p0[2]) < 1e-4
+          and abs(_cj.get("max")[1] - 50.0) < 1e-3 and abs(_cj.get("min")[1] + 5.0) < 1e-3, str((_p0, _p1, _cj.props)))
     malla = next(base.glob("NRE_tanque_medio/gfx/models/**/*.mesh"))
     datos = malla.read_bytes()
     check("modelos: leer y reescribir un .mesh da el mismo archivo", pdxbin.escribir(pdxbin.leer(datos)) == datos)

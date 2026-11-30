@@ -84,17 +84,62 @@ def bloques(texto: str) -> list[tuple[int, int, str | None]]:
     return out
 
 
-def lado_mayor(malla: Path) -> float:
-    raiz = pdxbin.leer(malla.read_bytes())
-    lado = 0.0
-    for n in raiz.todos() if hasattr(raiz, "todos") else []:
-        if getattr(n, "nombre", "") == "aabb":
+def caja(malla: Path | bytes) -> tuple[float, float]:
+    """(lado mayor en planta, alto) de la caja de una malla."""
+    raiz = pdxbin.leer(malla if isinstance(malla, bytes) else malla.read_bytes())
+    lado = alto = 0.0
+    for n in raiz.todos():
+        if n.nombre == "aabb":
             mn, mx = n.props["min"][1], n.props["max"][1]
             lado = max(lado, mx[0] - mn[0], mx[2] - mn[2])
-    return lado
+            alto = max(alto, mx[1] - mn[1])
+    return lado, alto
+
+
+def lado_mayor(malla: Path) -> float:
+    return caja(malla)[0]
+
+
+# 2026-11-30 (captura: "la altura/relieve tapa todos los modelos"): sin medida del juego, cuánto se estira la altura
+ESTIRADO_SIN_MEDIDA = 2.0
+ESTIRADO_MAXIMO = 4.0
+FALDA = 0.25          # cimientos: parte del alto (ya estirado) que baja bajo el piso
+
+
+def preparar_malla(ctx: BuildContext, carpeta: Path, proporcion_juego: float | None) -> tuple[float, float]:
+    """Copia las mallas y animaciones de la pieza al mod, giradas 180 grados (los modelos del juego miran a -Z, los
+    nuestros a +Z: el puerto quedaba al revés, captura del 2026-11-30) y con la altura estirada hasta la proporción
+    alto/lado de los del juego (que el relieve no los tape). Devuelve (lado, estirado)."""
+    from .. import modelo3d
+    raiz_repo = ctx.spec.root.parent
+    lado, estirado = 0.0, 1.0
+    for malla in sorted((carpeta / "gfx" / "models").rglob("*.mesh")):
+        anims = {a.name: a.read_bytes() for a in malla.parent.glob("*.anim")}
+        datos, nuevas, _info = modelo3d.arreglar_carpeta(malla.read_bytes(), anims, girar_180=True)
+        lado, alto = caja(datos)
+        propia = alto / lado if lado else 1.0
+        estirado = min(ESTIRADO_MAXIMO, max(1.0, (proporcion_juego / propia) if proporcion_juego else ESTIRADO_SIN_MEDIDA))
+        m = modelo3d.Malla(datos)
+        modelo3d.alzar(m, estirado, alto * estirado * FALDA)
+        destino = ctx.mod_root / malla.relative_to(carpeta)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_bytes(m.bytes())
+        ctx.track(destino)
+        for nombre, b in nuevas.items():
+            d = destino.parent / nombre
+            d.write_bytes(b)
+            ctx.track(d)
+    for f in sorted((carpeta / "gfx" / "models").rglob("*")):
+        if f.is_file() and f.suffix not in (".png", ".mesh", ".anim"):
+            ctx.copy_asset(f.relative_to(raiz_repo).as_posix(), f.relative_to(carpeta).as_posix())
+    return lado, estirado
 
 
 def medidas_juego(raiz: Path, nombres: set[str]) -> dict[str, float]:
+    return {k: v[0] for k, v in cajas_juego(raiz, nombres).items()}
+
+
+def cajas_juego(raiz: Path, nombres: set[str]) -> dict[str, tuple[float, float]]:
     """2026-11-25 (captura del usuario: "está todo mega chiquito"): cuánto mide en el mapa cada entidad del juego
     (lado mayor de la caja de su malla x la escala del .gfx x la escala de la entidad), leído de la instalación. Los
     nuestros se llevan a esa medida: misma huella en el mapa que el edificio que reemplazan."""
@@ -136,11 +181,11 @@ def medidas_juego(raiz: Path, nombres: set[str]) -> dict[str, float]:
         if not ruta.is_file():
             continue
         try:
-            lado = lado_mayor(ruta)
+            lado, alto = caja(ruta)
         except Exception:  # noqa: BLE001 - una malla que no se lee: se mide con la estimada
             continue
         if lado > 0:
-            out[nombre] = lado * esc_malla * e[1]
+            out[nombre] = (lado * esc_malla * e[1], alto * esc_malla * e[1])
     return out
 
 
@@ -165,13 +210,15 @@ def emit(ctx: BuildContext) -> None:
     nuevas: dict[str, str] = {}
     mallas = []
     todas = {n for reemplaza, _ in MAPA.values() for n in reemplaza}
-    juego_mide = medidas_juego(ctx.vanilla.root, todas)
+    juego_cajas = cajas_juego(ctx.vanilla.root, todas)
+    juego_mide = {k: v[0] for k, v in juego_cajas.items()}
     # las que no se pudieron medir (mallas dentro de un DLC comprimido) van con la estimada, corregida en la misma
     # proporción que la fábrica civil medida (las estimadas salieron todas chicas: captura del 2026-11-25)
     fabrica = juego_mide.get("building_industrial_complex")
     ajuste = fabrica / MAPA["mundo_fabrica_civil"][1] if fabrica else 1.0
     ctx.data["ajuste_medidas"] = ajuste
     medidas: list[str] = []
+    estirados: list[str] = []
     for pieza, (reemplaza, medida) in MAPA.items():
         carpeta = base / pieza
         malla = next(carpeta.glob("gfx/models/**/*.mesh"), None)
@@ -179,10 +226,12 @@ def emit(ctx: BuildContext) -> None:
         if malla is None or not gfx.is_file():
             ctx.warn(f"edificios del mapa 2100: falta {pieza} (malla o .gfx); queda el del juego")
             continue
-        lado = lado_mayor(malla)
-        if lado <= 0:
+        if lado_mayor(malla) <= 0:
             ctx.warn(f"edificios del mapa 2100: {pieza} sin caja de la malla; queda el del juego")
             continue
+        props = [a / l for l, a in (juego_cajas[n] for n in reemplaza if n in juego_cajas) if l]
+        lado, estirado = preparar_malla(ctx, carpeta, sum(props) / len(props) if props else None)
+        estirados.append(f"{pieza} x{estirado:.1f}")
         texto_gfx = gfx.read_text(encoding="utf-8-sig")
         m = re.search(r'pdxmesh\s*=\s*\{\s*name\s*=\s*"([^"]+)"', texto_gfx)
         animada = "animation" in texto_gfx
@@ -191,11 +240,6 @@ def emit(ctx: BuildContext) -> None:
             medidas.append(f"{nombre} {objetivo:.2f}" + ("" if nombre in juego_mide else " (estimada)"))
             nuevas[nombre] = entidad(nombre, m.group(1), objetivo / lado, animada)
         mallas.append(texto_gfx)
-        # malla, texturas, animaciones y su .asset (las animaciones van junto a los .anim, con el nombre suelto)
-        for f in sorted((carpeta / "gfx" / "models").rglob("*")):
-            if f.is_file() and f.suffix != ".png":
-                ctx.copy_asset(f.relative_to(ctx.spec.root.parent).as_posix(),
-                               f.relative_to(carpeta).as_posix())
     hechas: set[str] = set()
     for nombre_archivo in ARCHIVOS:
         f = juego / nombre_archivo
@@ -220,6 +264,8 @@ def emit(ctx: BuildContext) -> None:
         ctx.warn(f"edificios del mapa 2100: el juego no tiene estas entidades (quedan sin usar): {', '.join(faltan)}")
     ctx.note(f"edificios del mapa 2100: {len(hechas)} entidades del juego con modelo propio "
              f"({len(mallas)} modelos); medida en el mapa (la del edificio del juego): {', '.join(sorted(medidas))}")
+    ctx.note(f"edificios del mapa 2100: girados 180 grados y con la altura estirada como los del juego: "
+             f"{', '.join(estirados)}")
     sin = sorted(n for n in todas if n not in juego_mide)
     if sin:
         ctx.warn(f"edificios del mapa 2100: no se pudo medir el modelo del juego de {', '.join(sin)}; "
@@ -313,7 +359,10 @@ def medida_monumento(ctx: BuildContext) -> float:
         if raiz and (raiz / "gfx/entities/landmarks.asset").is_file():
             texto = (raiz / "gfx/entities/landmarks.asset").read_text(encoding="utf-8-sig", errors="replace")
             nombres = {n for _i, _j, n in bloques(texto) if n and not n.endswith("_destroyed")}
-        medidas = sorted(medidas_juego(raiz, nombres).values()) if raiz and nombres else []
+        cajas = cajas_juego(raiz, nombres) if raiz and nombres else {}
+        medidas = sorted(v[0] for v in cajas.values())
+        props = sorted(a / l for l, a in cajas.values() if l)
+        ctx.data["proporcion_monumento"] = props[len(props) // 2] if props else None
         ctx.data["medida_monumento"] = (medidas[len(medidas) // 2] if medidas
                                         else MEDIDA_MONUMENTO * ctx.data.get("ajuste_medidas", 1.0))
         ctx.note(f"monumentos: medida en el mapa {ctx.data['medida_monumento']:.2f} "
@@ -334,6 +383,8 @@ def emit_monumentos(ctx: BuildContext) -> None:
         nombre_malla = re.search(r'pdxmesh\s*=\s*\{\s*name\s*=\s*"([^"]+)"', gfx).group(1)
         clave = clave_monumento(tag)
         en, es = MONUMENTOS[tag]
+        medida_monumento(ctx)
+        lado, _estirado = preparar_malla(ctx, carpeta, ctx.data.get("proporcion_monumento"))
         defs.append(f"""\t{clave} = {{
 \t\tshow_on_map = 1
 \t\tbase_cost = 20000
@@ -355,12 +406,9 @@ def emit_monumentos(ctx: BuildContext) -> None:
 \tpdxmesh = "{nombre_malla}"
 \tdefault_state = "idle"
 \tstate = {{ name = "idle" }}
-\tscale = {medida_monumento(ctx) / max(lado_mayor(malla), 1e-6):.5f}
+\tscale = {medida_monumento(ctx) / max(lado, 1e-6):.5f}
 }}""")
         mallas.append(gfx)
-        for f in sorted((carpeta / "gfx" / "models").rglob("*")):
-            if f.is_file() and f.suffix != ".png":
-                ctx.copy_asset(f.relative_to(ctx.spec.root.parent).as_posix(), f.relative_to(carpeta).as_posix())
         # el juego nombra el edificio con su clave (como landmark_big_ben): la usa él, no un archivo nuestro
         ctx.loc.define_and_reference(clave, en=en, es=es, file="meganations_monumentos", origin="edificios_mapa")
     ctx.write_text("common/buildings/meganations_monumentos.txt",

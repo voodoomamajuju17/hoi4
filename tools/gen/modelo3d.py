@@ -382,6 +382,37 @@ def girar(m: Malla, anims: list[Anim]) -> None:
         _girar_anim(a)
 
 
+def alzar(m: Malla, factor: float, falda: float) -> None:
+    """2026-11-30 (captura: "la altura/relieve tapa todos los modelos"): el mapa del juego exagera el relieve y sus
+    edificios son más altos que anchos de lo real; los nuestros, a escala real y con la base plana, quedaban
+    enterrados en las pendientes. Se estira la altura (y x factor) y lo que está en el piso (y = 0) baja `falda`
+    unidades de malla, como cimientos que entran en el terreno. Normales y tangentes, corregidas (la normal por la
+    inversa: y / factor). En los que tienen huesos, las piezas que giran sobre el eje vertical (grúas, radar,
+    torretas) siguen bien: el estirado vertical no cambia ese giro."""
+    for mesh, _piel in m.formas():
+        p = list(mesh.get("p") or [])
+        if not p:
+            continue
+        piso = min(p[1::3])
+        for i in range(1, len(p), 3):
+            y = p[i] - piso
+            p[i] = piso - falda if y < 1e-4 else piso + y * factor
+        mesh.put("p", p, "f")
+        for clave, ancho, div in (("n", 3, True), ("ta", 4, False)):
+            if clave not in mesh.props:
+                continue
+            v = list(mesh.get(clave))
+            for i in range(0, len(v), ancho):
+                x, y, z = v[i], v[i + 1] / factor if div else v[i + 1] * factor, v[i + 2]
+                largo = math.sqrt(x * x + y * y + z * z) or 1.0
+                v[i:i + 3] = [x / largo, y / largo, z / largo]
+            mesh.put(clave, v, "f")
+        caja = mesh.hijo("aabb")
+        if caja is not None:
+            caja.put("min", [min(p[0::3]), min(p[1::3]), min(p[2::3])])
+            caja.put("max", [max(p[0::3]), max(p[1::3]), max(p[2::3])])
+
+
 def arreglar_normales(m: Malla) -> int:
     """2026-11-21 (el cuadrado blanco sobre la infantería de los Emiratos y de Eurasia): normales y tangentes de
     largo cero (tiras finitas exportadas sin cara) hacen que el sombreado dé NaN, y el resplandor de la pantalla
