@@ -1238,9 +1238,13 @@ def pedidos() -> None:
     pin_resumen, pin_refs = focos_pin.escribir(OUT)
     summary += pin_resumen
     # pedidos escritos a mano (arte/pedidos_fijos/*.txt, ej. el logo): se copian tal cual
+    # (2026-11-30: también los de modelos 3D, MODEL_REQUEST, con las imágenes de referencias/ que nombran)
+    fijos_refs = []
     for fijo in sorted((REPO / "arte" / "pedidos_fijos").glob("*.txt")):
-        (OUT / fijo.name).write_text(fijo.read_text(encoding="utf-8"), encoding="utf-8")
-        summary.append(f"{fijo.name}: {fijo.read_text(encoding='utf-8').count('ASSET_REQUEST')}")
+        texto_fijo = fijo.read_text(encoding="utf-8")
+        (OUT / fijo.name).write_text(texto_fijo, encoding="utf-8")
+        summary.append(f"{fijo.name}: {texto_fijo.count('ASSET_REQUEST') + texto_fijo.count('MODEL_REQUEST')}")
+        fijos_refs += re.findall(r"referencias/[\w.-]+\.(?:png|jpg)", texto_fijo)
     # 2026-11-06 ("¿y si combinás todo lo faltante en un solo txt?", para generarlo por API):
     # todo lo pendiente en un archivo, en el orden de los archivos sueltos
     # 2026-11-06 ("las imágenes faltantes de los focus metelo en otro txt aparte"): los pines
@@ -1302,7 +1306,7 @@ def pedidos() -> None:
     from tools.arte import marcos_carga
     marcos_refs = [r for pid, r in marcos_carga.GUIAS.items()
                    if not (REPO / "assets" / "menu" / "carga_marcos" / f"{pid}.dds").exists()]
-    _zip_pedidos([i["referencia"] for i in items if i.get("referencia")] + pin_refs + marcos_refs)
+    _zip_pedidos([i["referencia"] for i in items if i.get("referencia")] + pin_refs + marcos_refs + fijos_refs)
     print(f"{len(items)} pedidos en {OUT} (y {ZIP.relative_to(REPO)})")
     for line in summary:
         print("  " + line)
