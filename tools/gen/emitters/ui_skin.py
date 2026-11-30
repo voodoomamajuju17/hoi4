@@ -44,6 +44,9 @@ SCREENS: dict[str, list[str]] = {
     "arbol_de_focos": ["nationalfocusview.gui", "*focus*.gui"],
     "eleccion_de_pais": ["frontend*.gui", "*bookmark*.gui", "*countryselect*.gui", "*gamesetup*.gui",
                          "*lobby*.gui"],
+    # 2026-11-30 (captura de Doctrinas: "cambiar menús, marcos y template de esta pantalla"): sus piezas con
+    # nombre y tamaño, para conectar el pedido arte/pedidos_fijos/63_pantalla_doctrinas.txt
+    "doctrinas": ["*doctrine*.gui", "*mastery*.gui"],
 }
 # Pantallas armadas por nombre de sprite, para lo que el juego elige por
 # código y no aparece en ningún .gui (2026-10-17, captura del usuario: "las
@@ -76,6 +79,8 @@ PATTERNS: dict[str, list[str]] = {
     # símbolos de división"): los íconos de cada batallón y los símbolos de plantilla del juego
     "unidades": [r"^GFX_unit_.*_icon_(?:medium|small)$", r"^GFX_group_.*_icon$"],
     "simbolos_division": [r"^GFX_div_templ_\d+_(?:large|small)$"],
+    # 2026-11-30: las de la pantalla de doctrinas que el juego elige por código (maestría, rangos, hitos)
+    "doctrinas_codigo": [r"mastery", r"doctrine.*(?:frame|_bg|background|slot|track|plate|header|milestone|reward|rank)"],
     "placas_de_focos": [r"^GFX_focus_(?:unavailable|can_start|completed|available|in_progress|"
                         r"ongoing|locked|bypassed|title|name)", r"titlebar"],
     "leyes": [r"^GFX_idea_(?:.*economic|.*mobilisation|.*conscription|.*export|.*trade|.*isolation|"

@@ -1,0 +1,289 @@
+# 30 PEDIDOS - PANTALLA DE DOCTRINAS (2026-11-30)
+# Pedido: "genera el pedido para cambiar menús y marcos y template en general de esta pantalla: hacerla un poco
+# flashy, auténtica y con mucha personalidad" (captura de Doctrinas: Guerra móvil, con Infantería, Apoyo en combate
+# y de artillería, Blindaje y Operaciones). Hoy esa pantalla tiene todas las piezas del juego.
+#
+# Estilo: el cristal y cobre del mod, pero con más carácter: "relicario de sala de guerra" (metal pavonado, cobre
+# martillado, bordes de latón, vidrio ahumado y filetes verde agua que brillan). Una pieza por bloque, de las que se
+# ven en la captura:
+#   - placa y cresta de la doctrina grande; marco y cresta de cada columna; los 4 fondos de columna y sus 4 emblemas;
+#   - placa del nombre, marco del ícono, hueco vacío y pastilla de maestría de cada subdoctrina;
+#   - la barra de maestría (fondo y relleno), los hitos 100-500 (logrado y pendiente) y los 5 rangos I-V (el peón,
+#     el caballo, la torre, el alfil y el rey), cada uno ganado y bloqueado.
+# Los huecos donde el juego escribe texto o pone un ícono van VACÍOS. Sin letras ni números: el juego los pone.
+#
+# Yo las conecto: cada una reemplaza la pieza del juego que se ve en ese lugar, llevada a su medida exacta. Para eso
+# necesito que la próxima vez que corras empezar.bat me mandes ui_para_claude.zip (ahora trae también las piezas de
+# esta pantalla con su nombre y su tamaño). Las pantallas de doctrinas naval y aérea usan los mismos marcos; sus
+# fondos de columna los pido cuando vea en ese zip cuáles son.
+
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_placa_grande
+filename: doctrina_placa_grande.png
+size: 1260x150 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the name plate of the GRAND doctrine at the top of the screen, a long horizontal plaque. A frame of blackened gunmetal with brass edges and copper rivets at both ends, small chevron caps on the left and right tips; the CENTRE is a flat, dark smoked-glass panel with a faint teal glow along its inner edge, completely EMPTY and even (the game writes the doctrine name in light letters there). Everything outside the plaque transparent.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_corona_grande
+filename: doctrina_corona_grande.png
+size: 840x300 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the crest that sits ABOVE the grand-doctrine name plate and behind its round icon. A symmetrical sculpted crest of hammered copper and gunmetal: a broken concrete-and-rebar skyline of 2100 on both sides, sweeping laurel branches and two small angular drones as supporters, rising toward the centre. In the CENTRE an EMPTY round opening (about 36% of the width, fully transparent) where the game puts the doctrine icon. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_marco_columna
+filename: doctrina_marco_columna.png
+size: 764x1360 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the frame of one doctrine track column (a tall vertical panel; four stand side by side). A heavy frame of blackened gunmetal, about 4% of the width thick, with hammered copper corner brackets, brass rivets, a thin teal circuit line running along the inside edge and small engraved chevrons in the middle of each side. The INSIDE is fully TRANSPARENT (a picture goes there). Keep the four corners decorated and the straight sides plain and even, because the sides get stretched.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_background
+id: doctrina_fondo_infanteria
+filename: doctrina_fondo_infanteria.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the background picture inside one doctrine track column: 2100 infantry: a line of soldiers in light armour and open helmets advancing through a ruined, overgrown city at dawn, recon drones above, pulse rifles. Painted like a faded war photograph: desaturated, low contrast, mostly dark, a slight teal-and-sepia tint, the main subject in the UPPER half; the lower half calmer and darker (icons and a progress bar go on top). Full rectangle, no frame.
+transparent_background: false
+
+ASSET_REQUEST
+type: ui_background
+id: doctrina_fondo_apoyo_artilleria
+filename: doctrina_fondo_apoyo_artilleria.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the background picture inside one doctrine track column: 2100 combat support and artillery: a self-propelled railgun battery firing at dusk, engineers and a mobile radar truck beside it, a field hospital tent with a glowing cross-shaped lamp. Painted like a faded war photograph: desaturated, low contrast, mostly dark, a slight teal-and-sepia tint, the main subject in the UPPER half; the lower half calmer and darker (icons and a progress bar go on top). Full rectangle, no frame.
+transparent_background: false
+
+ASSET_REQUEST
+type: ui_background
+id: doctrina_fondo_blindaje
+filename: doctrina_fondo_blindaje.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the background picture inside one doctrine track column: 2100 armour: a column of low angular hover-capable tanks with ceramic armour crossing a dusty plain, dust clouds and drones. Painted like a faded war photograph: desaturated, low contrast, mostly dark, a slight teal-and-sepia tint, the main subject in the UPPER half; the lower half calmer and darker (icons and a progress bar go on top). Full rectangle, no frame.
+transparent_background: false
+
+ASSET_REQUEST
+type: ui_background
+id: doctrina_fondo_operaciones
+filename: doctrina_fondo_operaciones.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the background picture inside one doctrine track column: 2100 operations: officers around a holographic map table in a dark command bunker, faces lit by the teal glow of the map, cables and screens. Painted like a faded war photograph: desaturated, low contrast, mostly dark, a slight teal-and-sepia tint, the main subject in the UPPER half; the lower half calmer and darker (icons and a progress bar go on top). Full rectangle, no frame.
+transparent_background: false
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_corona_columna
+filename: doctrina_corona_columna.png
+size: 1000x300 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the crest on top of each track column. A symmetrical sculpted ornament of copper and gunmetal: two small statues of 2100 soldiers (one on each side, standing guard with rifles held upright), laurel branches and a low wall of sandbags and rubble between them; in the CENTRE an EMPTY round opening (about 32% of the width, fully transparent) where the column's emblem goes. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_emblema_infanteria
+filename: doctrina_emblema_infanteria.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: two crossed pulse rifles, embossed in polished copper on a dark gunmetal disc with a thin brass rim and a faint teal glow behind the symbol. Round, centred, filling about 90%. Transparent outside the disc.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_emblema_apoyo_artilleria
+filename: doctrina_emblema_apoyo_artilleria.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: a single upright railgun shell with two small wings, embossed in polished copper on a dark gunmetal disc with a thin brass rim and a faint teal glow behind the symbol. Round, centred, filling about 90%. Transparent outside the disc.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_emblema_blindaje
+filename: doctrina_emblema_blindaje.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: the front silhouette of an angular tank turret, embossed in polished copper on a dark gunmetal disc with a thin brass rim and a faint teal glow behind the symbol. Round, centred, filling about 90%. Transparent outside the disc.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_emblema_operaciones
+filename: doctrina_emblema_operaciones.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: a five-pointed star over a compass rose, embossed in polished copper on a dark gunmetal disc with a thin brass rim and a faint teal glow behind the symbol. Round, centred, filling about 90%. Transparent outside the disc.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_placa_sub
+filename: doctrina_placa_sub.png
+size: 928x192 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the name plate under each sub-doctrine icon, a horizontal plaque with rounded ends. Gunmetal frame with brass edges and two copper rivets at each end; the CENTRE flat dark smoked glass with a soft teal inner glow, EMPTY and even (the game writes the name there in light letters). Transparent outside.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_marco_icono
+filename: doctrina_marco_icono.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round frame around a doctrine icon. A ring of polished brass and hammered copper with four small rivets at the compass points and a thin glowing teal line on its inner edge. The INSIDE of the ring fully TRANSPARENT (the icon shows through). Ring thickness about 9% of the width.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_hueco_vacio
+filename: doctrina_hueco_vacio.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: an EMPTY doctrine slot (nothing chosen yet): a round disc of deep smoked teal glass with a faint hexagonal grid and a slow glow in the centre, inside a thin brass ring. Transparent outside the disc.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_pastilla_maestria
+filename: doctrina_pastilla_maestria.png
+size: 256x112 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the small badge next to each doctrine icon that shows the mastery gained (the game writes a number on it). A small horizontal capsule of black glass with a gunmetal rim, a tiny copper rivet at each end; the inside dark and EMPTY. Transparent outside.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_barra_fondo
+filename: doctrina_barra_fondo.png
+size: 64x1024 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the empty mastery track, a tall thin vertical channel. A recessed groove of black glass inside two gunmetal rails with small brass rivets every few centimetres; plain and even along its whole length (it is stretched). Transparent outside the channel.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_barra_relleno
+filename: doctrina_barra_relleno.png
+size: 64x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the FILL of the mastery track (repeats vertically). Glowing teal chevrons pointing DOWN, stacked one under the other, with a bright core and a soft glow, on a dark green-teal glass strip. Must tile seamlessly top to bottom. Transparent at the sides.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_hito_logrado
+filename: doctrina_hito_logrado.png
+size: 200x96 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: a REACHED milestone on the mastery track (the game writes 100, 200... on it). A small horizontal capsule of glowing teal-green glass with a polished brass rim and a bright inner light; the centre even and EMPTY. Transparent outside.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_hito_pendiente
+filename: doctrina_hito_pendiente.png
+size: 200x96 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: a milestone NOT reached yet, same shape as the reached one: a small horizontal capsule of black glass with a dull gunmetal rim and no light; the centre even and EMPTY. Transparent outside.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_rango_1_ganado
+filename: doctrina_rango_1_ganado.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 1 of 5, EARNED: a PAWN chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing teal circuit lines, standing inside a small laurel wreath of copper; gleaming and proud. No number. Centred, filling 85%. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_rango_1_bloqueado
+filename: doctrina_rango_1_bloqueado.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 1 of 5, NOT EARNED yet: the same a PAWN chess piece and laurel wreath, but in dull dark gunmetal with no glow and no shine, slightly worn. No number. Centred, filling 85%. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_rango_2_ganado
+filename: doctrina_rango_2_ganado.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 2 of 5, EARNED: a KNIGHT (horse head) chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing teal circuit lines, standing inside a small laurel wreath of copper; gleaming and proud. No number. Centred, filling 85%. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_rango_2_bloqueado
+filename: doctrina_rango_2_bloqueado.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 2 of 5, NOT EARNED yet: the same a KNIGHT (horse head) chess piece and laurel wreath, but in dull dark gunmetal with no glow and no shine, slightly worn. No number. Centred, filling 85%. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_rango_3_ganado
+filename: doctrina_rango_3_ganado.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 3 of 5, EARNED: a ROOK (tower) chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing teal circuit lines, standing inside a small laurel wreath of copper; gleaming and proud. No number. Centred, filling 85%. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_rango_3_bloqueado
+filename: doctrina_rango_3_bloqueado.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 3 of 5, NOT EARNED yet: the same a ROOK (tower) chess piece and laurel wreath, but in dull dark gunmetal with no glow and no shine, slightly worn. No number. Centred, filling 85%. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_rango_4_ganado
+filename: doctrina_rango_4_ganado.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 4 of 5, EARNED: a BISHOP chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing teal circuit lines, standing inside a small laurel wreath of copper; gleaming and proud. No number. Centred, filling 85%. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_rango_4_bloqueado
+filename: doctrina_rango_4_bloqueado.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 4 of 5, NOT EARNED yet: the same a BISHOP chess piece and laurel wreath, but in dull dark gunmetal with no glow and no shine, slightly worn. No number. Centred, filling 85%. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_rango_5_ganado
+filename: doctrina_rango_5_ganado.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 5 of 5, EARNED: a KING with a small cross on top chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing teal circuit lines, standing inside a small laurel wreath of copper; gleaming and proud. No number. Centred, filling 85%. Transparent background.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: doctrina_rango_5_bloqueado
+filename: doctrina_rango_5_bloqueado.png
+size: 256x256 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 5 of 5, NOT EARNED yet: the same a KING with a small cross on top chess piece and laurel wreath, but in dull dark gunmetal with no glow and no shine, slightly worn. No number. Centred, filling 85%. Transparent background.
+transparent_background: true
