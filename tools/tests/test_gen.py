@@ -2806,6 +2806,20 @@ def test_espiritus() -> None:
                   _es[_es.find("MN_tot1_stability"):][:200])
             check("espíritus: los totales se ponen al día cada mes",
                   "MN_resumen_totales = yes" in (mod / "common/on_actions/10_meganations_espiritus_totales.txt").read_text(encoding="utf-8-sig"))
+            # 2026-11-30 (captura: el total no se veía): cada nación con su texto corto y el total ANTES de la lista
+            _lin = {m.group(1): m.group(2) for m in _re.finditer(r'^ (MN_(?:legado|coyuntura)\w*_desc):0 "(.*)"$', _es, _re.M)}
+            _zal = _lin.get("MN_coyuntura_ZAL_desc", "")
+            check("espíritus: Legado y Coyuntura con texto propio de cada nación, corto, y el total arriba de la lista",
+                  len(_lin) > 20 and max(map(len, _lin.values())) <= 4500
+                  and 0 <= _zal.find("En total, ahora:") < _zal.find("Lo que tiene:") < _zal.find("[GetMNcoyuntura")
+                  and "has_idea = ZAL_flota_pesquera" in (mod / "common/scripted_localisation/meganations_espiritus.txt").read_text(encoding="utf-8-sig")
+                  and not any("[GetMNTot" in v and v.find("[GetMNTot") > v.find("[GetMN" + ("legado" if "legado" in k else "coyuntura")) for k, v in _lin.items()),
+                  str({k: len(v) for k, v in _lin.items()}))
+            _efe_ideas = set(_re.findall(r"\[GetMNcoyuntura(\d+)\]", _lin.get("MN_coyuntura_EFE_desc", "")))
+            _zal_ideas = set(_re.findall(r"\[GetMNcoyuntura(\d+)\]", _zal))
+            check("espíritus: la Coyuntura de una nación no lista los espíritus de otra", _efe_ideas and _zal_ideas and _efe_ideas != _zal_ideas)
+            check("espíritus: el total ya está calculado el día uno",
+                  "on_startup" in (mod / "common/on_actions/10_meganations_espiritus_totales.txt").read_text(encoding="utf-8-sig"))
             datos = ctx.data["espiritus"]
             visibles: dict[str, list[str]] = {}
             for f in (mod / "common/ideas").glob("*.txt"):

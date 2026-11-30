@@ -37,6 +37,8 @@ DM_FILE = "common/dynamic_modifiers/meganations_dynamic_modifiers.txt"
 LIDER = "MEGANATIONS_el_lider"
 RESUMEN = ("MN_legado", "MN_coyuntura")
 VACIA = "MN_linea_vacia"
+# 2026-11-30: un texto de 8.700 letras se cortó en el juego (el total, al final, no se veía; la lista hasta ~5.000 sí)
+LARGO_MAXIMO = 4500
 _NO_MOD = {"icon", "enable", "remove_trigger", "attacker_modifier"}
 _NUM = re.compile(r"^-?\d+(\.\d+)?$")
 _STATE = re.compile(r"(^|_)state$|^capital_scope$|^\d+$")
@@ -425,8 +427,7 @@ def emit(ctx: BuildContext) -> None:
                                                ("removal_cost", -1), ("modifier", Block([("research_speed_factor", 0)]))]))
             ctx.loc.define_and_reference(f"{rid}_{tag}", en=f"${rid}$", es=f"${rid}$",
                                          file="meganations_espiritus", origin="espiritus")
-            ctx.loc.define_and_reference(f"{rid}_{tag}_desc", en=f"${rid}_desc$", es=f"${rid}_desc$",
-                                         file="meganations_espiritus", origin="espiritus")
+    largos: list[tuple[int, str]] = []
     lider = _lider_oculto(ctx)
     if lider is not None:
         nuevas.entries.extend(lider[0].entries)
@@ -466,16 +467,23 @@ def emit(ctx: BuildContext) -> None:
         efectos.add("MN_lider_niveles", lider[1])
     ctx.write_script("common/scripted_effects/meganations_espiritus.txt", efectos, source=SOURCE)
     # 2026-11-16: los totales del resumen, al día cada mes (los temporales vencen solos)
+    # 2026-11-30: también el día uno (antes el total quedaba en cero hasta el primer mes)
+    tiene_resumen = ("OR = { " + " ".join(f"has_idea = {r}" for r in RESUMEN) + " "
+                     + " ".join(f"has_idea = {r}_{t}" for t, e in sorted(propios.items()) for r in e) + " }")
     ctx.write_text("common/on_actions/10_meganations_espiritus_totales.txt", banner_for(SOURCE)
-                   + "on_actions = {\n\ton_monthly = {\n\t\teffect = {\n"
-                   + "\t\t\tif = { limit = { OR = { " + " ".join(f"has_idea = {r}" for r in RESUMEN)
-                   + " " + " ".join(f"has_idea = {r}_{t}" for t, e in sorted(propios.items()) for r in e)
-                   + " } } MN_resumen_totales = yes }\n\t\t}\n\t}\n}\n")
+                   + "on_actions = {\n\ton_startup = {\n\t\teffect = {\n"
+                   + f"\t\t\tevery_country = {{ limit = {{ {tiene_resumen} }} MN_resumen_totales = yes }}\n"
+                   + "\t\t}\n\t}\n\ton_monthly = {\n\t\teffect = {\n"
+                   + f"\t\t\tif = {{ limit = {{ {tiene_resumen} }} MN_resumen_totales = yes }}\n\t\t}}\n\t}}\n}}\n")
 
     # la lista de cada resumen, al pasar el mouse (una línea por espíritu que el país tiene)
+    # 2026-11-30 (captura: "en Legado y Coyuntura estaría bueno que diga los efectos acumulados"): el total
+    # ya estaba, pero al final de un texto con los ~380 espíritus de TODAS las naciones (8.700 letras) y el juego
+    # lo cortaba antes. Ahora cada nación con su Legado y su Coyuntura propios tiene su texto, solo con lo suyo
+    # (sus espíritus y los de todos), y el total va ARRIBA, antes de la lista.
     loc = Block()
     for rid, grupo in zip(RESUMEN, (legado, coyuntura)):
-        llamadas = []
+        llamada: dict[str, str] = {}
         for k, i in enumerate(sorted(grupo)):
             nombre = f"GetMN{rid[3:]}{k}"
             loc.add("defined_text", Block([
@@ -483,35 +491,50 @@ def emit(ctx: BuildContext) -> None:
                 ("text", Block([("trigger", Block([("has_idea", i)])), ("localization_key", f"MN_linea_{i}")])),
                 ("text", Block([("localization_key", VACIA)])),
             ]))
-            llamadas.append(f"[{nombre}]")
+            llamada[i] = f"[{nombre}]"
             ctx.loc.define_and_reference(f"MN_linea_{i}", en=f"\\n• ${i}$", es=f"\\n• ${i}$",
                            file="meganations_espiritus", origin="espiritus")
         if rid == "MN_legado":
-            es = ("Lo que la nación fue ganando con sus focos, decisiones y eventos. Todo sigue "
-                  "activo: cada efecto se ve en el detalle de su número (estabilidad, fábricas...).")
-            en = ("What the nation has gained through its focuses, decisions and events. All of it is "
-                  "still active: each effect shows in the breakdown of its number.")
+            es = "Lo que la nación fue ganando con sus focos, decisiones y eventos."
+            en = "What the nation has gained through its focuses, decisions and events."
         else:
-            es = ("Lo que pesa ahora y puede pasar: medidas temporales, crisis, niveles de las "
-                  "mecánicas. Todo activo: cada efecto se ve en el detalle de su número.")
-            en = ("What weighs on the nation right now and may pass: temporary measures, crises, "
-                  "mechanic levels. All active: each effect shows in the breakdown of its number.")
+            es = "Lo que pesa ahora y puede pasar: medidas temporales, crisis, niveles de las mecánicas."
+            en = "What weighs on the nation right now and may pass: temporary measures, crises, mechanic levels."
         # 2026-11-16 ("¿no debería darte los números ahí, de los efectos, acumulados?"): el total de
         # lo que suman ahora los espíritus agrupados que el país tiene
         tot = _totales_lineas(ctx, loc, rid, grupo, numeros)
-        cola_es = cola_en = ""
-        if tot:
-            es = es.replace(" Todo activo: cada efecto se ve en el detalle de su número.", "").replace(
-                " Todo sigue activo: cada efecto se ve en el detalle de su número (estabilidad, fábricas...).", "")
-            en = en.replace(" All active: each effect shows in the breakdown of its number.", "").replace(
-                " All of it is still active: each effect shows in the breakdown of its number.", "")
-            cola_es = "\\n\\n§YEn total, ahora:§!" + "".join(tot)
-            cola_en = "\\n\\n§YIn total, right now:§!" + "".join(tot)
+        con_texto = {t for t, e in propios.items() if rid in e}
+
+        def dueno(i: str) -> str | None:
+            t = i.split("_", 1)[0]
+            return t if t in paises else None
+
+        def texto(ideas: list[str]) -> tuple[str, str]:
+            claves = sorted({k for i in ideas for k in numeros.get(i, {})})
+            arriba_es = arriba_en = ""
+            if claves:
+                arriba_es = "\\n\\n§YEn total, ahora:§!" + "".join(tot[k] for k in claves)
+                arriba_en = "\\n\\n§YIn total, right now:§!" + "".join(tot[k] for k in claves)
+            lista = "".join(llamada[i] for i in ideas)
+            return (en + arriba_en + "\\n\\n§YWhat it has:§!" + lista,
+                    es + arriba_es + "\\n\\n§YLo que tiene:§!" + lista)
+
+        orden = sorted(grupo)
+        for tag in sorted(con_texto):
+            en_t, es_t = texto([i for i in orden if dueno(i) in (None, tag)])
+            ctx.loc.define_and_reference(f"{rid}_{tag}_desc", en=en_t, es=es_t, file="meganations_espiritus",
+                                         origin="espiritus")
+            largos.append((len(es_t), f"{rid}_{tag}_desc"))
+        en_g, es_g = texto([i for i in orden if dueno(i) not in con_texto])
         ctx.loc.define_and_reference(rid, en="Legacy" if rid == "MN_legado" else "Current Affairs",
                        es="Legado" if rid == "MN_legado" else "Coyuntura",
                        file="meganations_espiritus", origin="espiritus")
-        ctx.loc.define_and_reference(f"{rid}_desc", en=en + "".join(llamadas) + cola_en, es=es + "".join(llamadas) + cola_es,
-                       file="meganations_espiritus", origin="espiritus")
+        ctx.loc.define_and_reference(f"{rid}_desc", en=en_g, es=es_g, file="meganations_espiritus", origin="espiritus")
+        largos.append((len(es_g), f"{rid}_desc"))
+    largo, clave_larga = max(largos)
+    if largo > LARGO_MAXIMO:
+        ctx.warn(f"espíritus: el texto de {clave_larga} tiene {largo} letras; el juego corta los muy largos "
+                 f"(a 7.000 ya no se veía el total)")
     # una clave vacía (el registro de textos no las acepta: va en su propio archivo)
     for idioma in ("english", "spanish"):
         dest = ctx.mod_root / "localisation" / idioma / f"meganations_espiritus_vacio_l_{idioma}.yml"
@@ -599,11 +622,11 @@ def _totales_efecto(numeros: dict[str, dict[str, float]], grupos) -> Block:
     return b
 
 
-def _totales_lineas(ctx: BuildContext, loc: Block, rid: str, grupo, numeros) -> list[str]:
+def _totales_lineas(ctx: BuildContext, loc: Block, rid: str, grupo, numeros) -> dict[str, str]:
     """Una línea por modificador con valor distinto de cero: verde si suma, rojo si resta."""
     g = 0 if rid == "MN_legado" else 1
     claves = sorted({k for i in grupo for k in numeros.get(i, {})})
-    llamadas = []
+    llamadas: dict[str, str] = {}
     for k in claves:
         var = _var(g, k)
         en_n, es_n = _NOMBRES.get(k, (f"$MODIFIER_{k.upper()}$", f"$MODIFIER_{k.upper()}$"))
@@ -622,5 +645,5 @@ def _totales_lineas(ctx: BuildContext, loc: Block, rid: str, grupo, numeros) -> 
                             ("localization_key", f"MN_tot{g}_{k}_menos")])),
             ("text", Block([("localization_key", VACIA)])),
         ]))
-        llamadas.append(f"[{nombre}]")
+        llamadas[k] = f"[{nombre}]"
     return llamadas
