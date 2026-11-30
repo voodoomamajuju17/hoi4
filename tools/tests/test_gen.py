@@ -3626,9 +3626,15 @@ def test_albion_caminos() -> None:
     for camino, bandera in (("futuro", "ZAL_RED"), ("pasado", "ZAL_RESTAURADO"), ("ludita", "ZAL_TELAR")):
         r = focos[cfg["caminos"][camino]["foco"]]["reward"]
         check(f"{camino}: bandera de transicion desde el primer foco", {"effect": "cosmetic_tag", "value": bandera} in r)
-        check(f"{camino}: cada personaje del camino cambia de retrato",
-              sum(1 for e in r if e.get("effect") == "set_portraits") == len(cfg["comunes"]) + len(cfg["caminos"][camino]["propios"]))
+        # 2026-11-30 (error.log: "set_portraits: Character does not exist" x9): el foco cambia el retrato del
+        # plantel común; los propios del camino todavía no existen y nacen con el retrato de su medio
+        check(f"{camino}: el plantel comun cambia de retrato al tomar el camino",
+              sum(1 for e in r if e.get("effect") == "set_portraits") == len(cfg["comunes"]))
     chars = {c["id"]: c for c in raw["leaders"]["characters"]}
+    _propios = [(cid, cam) for cam, c in cfg["caminos"].items() for cid in c.get("propios") or []
+                if (REPO_ROOT / "assets/ZAL/leaders" / f"{cid}__{cam}.dds").exists()]
+    check("los propios de un camino nacen con el retrato de su medio",
+          _propios and all(chars[cid]["portrait"]["path"].endswith(f"{cid}__{cam}.dds") for cid, cam in _propios), str(_propios[:3]))
     check("el plantel comun existe en los tres caminos (se recluta al empezar)",
           all(chars[c].get("recruit_in_history", True) for c in cfg["comunes"]))
     reclutas = " ".join(str(e["effects"]) for e in raw["decisions"]["scripted_effects"] if e["id"] in ("ZAL_reclutar_futuro", "ZAL_reclutar_pasado"))
@@ -3639,7 +3645,7 @@ def test_albion_caminos() -> None:
     blk = ef.render_effects("ZAL", [{"effect": "set_portraits", "character": "ZAL_fut_mariscal_grant", "role": "army",
                                      "large": "gfx/leaders/ZAL/ZAL_fut_mariscal_grant.dds"}], ef.EffectContext(set(), set()), {}, where="t")
     check("el cambio de retrato apunta al personaje y a su tipo de retrato",
-          "set_portraits = { character = ZAL_fut_mariscal_grant army = { large = GFX_portrait_mn_ZAL_fut_mariscal_grant" in " ".join(pdx.render(blk).split()))
+          "if = { limit = { has_character = ZAL_fut_mariscal_grant } set_portraits = { character = ZAL_fut_mariscal_grant army = { large = GFX_portrait_mn_ZAL_fut_mariscal_grant" in " ".join(pdx.render(blk).split()))
     blk2 = ef.render_effects("ZAL", [{"effect": "set_portraits", "character": "X", "large": "gfx/leaders/ZAL/no_existe__futuro.dds"}],
                              ef.EffectContext(set(), set()), {}, where="t")
     check("hasta que llega el retrato nuevo, no se cambia nada", "set_portraits" not in pdx.render(blk2))

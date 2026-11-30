@@ -686,7 +686,11 @@ def render_effects(owner: str, items: list[dict], known,
                 sizes = Block([("large", portrait_sprite(large))])
                 if _retrato_disponible(small):
                     sizes.add("small", portrait_sprite(small))
-                block.add("set_portraits", Block([("character", item["character"]), (item.get("role", "army"), sizes)]))
+                # 2026-11-30 (error.log: "set_portraits: Character does not exist"): solo si el país lo tiene
+                block.add("if", Block([("limit", Block([("has_character", item["character"])])),
+                                       ("set_portraits", Block([("character", item["character"]),
+                                                                (item.get("role", "army"), sizes)]))]))
+                ec.triggers_used.setdefault("has_character", owner)
                 SET_PORTRAITS_USADO.add(item["character"])
             continue
         if effect == "recruit":
