@@ -103,6 +103,8 @@ SKIN_DIR = ("assets", "ui", "piel")
 MATERIALES_DIR = ("assets", "ui", "materiales_piel")
 # 2026-11-15: las ventanas de eventos (Receptor y cable de Ginebra, tools/arte/eventos.py) van encima de todo
 EVENTOS_DIR = ("assets", "ui", "eventos_piel")
+# 2026-12-01: la pantalla de doctrinas rediseñada (tools/arte/doctrinas.py), encima de todo
+DOCTRINAS_DIR = ("assets", "ui", "doctrinas_piel")
 SPRITE_KINDS = ("spriteType", "corneredTileSpriteType", "frameAnimatedSpriteType",
                 "progressbartype", "textSpriteType", "maskedShieldType")
 _GFX_REF = re.compile(r'"?(GFX_[A-Za-z0-9_]+)"?')
@@ -315,6 +317,17 @@ def emit(ctx: BuildContext) -> None:
             if tex.get(sprite) and (ctx.vanilla.root / tex[sprite]).exists():
                 files.setdefault(tex[sprite], str(ctx.vanilla.root / tex[sprite]))
         lines.append("")
+    # 2026-12-01: qué imagen usa cada columna de la pantalla de doctrinas (el .gui dice "This sprite can be
+    # scripted per track": está en common/doctrines/, no en la interfaz)
+    pistas = doctrinas_pistas(ctx.vanilla.root)
+    if pistas:
+        lines.append(f"== doctrinas_pistas ({len(pistas)}; archivo  bloque  clave = sprite  textura)")
+        for archivo, bloque, clave, sprite in pistas:
+            lines.append(f"  {archivo}  {bloque}  {clave} = {sprite}  {tex.get(sprite, '?')}")
+            if tex.get(sprite) and (ctx.vanilla.root / tex[sprite]).exists():
+                files.setdefault(tex[sprite], str(ctx.vanilla.root / tex[sprite]))
+        lines.append("")
+        ctx.note(f"piel: doctrinas: {len(pistas)} imágenes elegidas por columna en common/doctrines/")
     path = ctx.out_root / "ui_inventario.txt"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     ctx.track(path)
@@ -328,6 +341,9 @@ def emit(ctx: BuildContext) -> None:
     ev = apply_skin(ctx, EVENTOS_DIR)
     if ev:
         ctx.note(f"eventos: {ev} texturas de las ventanas de eventos (assets/ui/eventos_piel)")
+    doc = apply_skin(ctx, DOCTRINAS_DIR)
+    if doc:
+        ctx.note(f"doctrinas: {doc} piezas de la pantalla de doctrinas (assets/ui/doctrinas_piel)")
     simbolos(ctx)
     continuos(ctx)
 
@@ -426,3 +442,26 @@ def simbolos(ctx: BuildContext) -> int:
                    "# Generado por tools/gen/emitters/ui_skin.py: símbolos de división propios\n" + "\n".join(lineas) + "\n")
     ctx.note(f"símbolos de división: {len(fuentes)} nuevos (GFX_div_templ_{siguiente} a {siguiente + len(fuentes) - 1})")
     return len(fuentes)
+
+
+def doctrinas_pistas(root: Path) -> list[tuple[str, str, str, str]]:
+    """(archivo, bloque de primer nivel, clave, sprite) de cada GFX_ que nombra common/doctrines/."""
+    out = []
+    carpeta = root / "common" / "doctrines"
+    for f in sorted(carpeta.rglob("*.txt")) if carpeta.is_dir() else []:
+        texto = re.sub(r"#[^\n]*", "", f.read_text(encoding="utf-8-sig", errors="replace"))
+        prof, bloque = 0, ""
+        for m in re.finditer(r"(\w+)\s*=\s*(\{|\"?(GFX_\w+)\"?)|\{|\}", texto):
+            tok = m.group(0)
+            if tok == "{":
+                prof += 1
+            elif tok == "}":
+                prof -= 1
+            elif m.group(2) == "{":
+                if prof == 0:
+                    bloque = m.group(1)
+                prof += 1
+            elif m.group(3):
+                out.append((f.relative_to(root).as_posix(), bloque, m.group(1), m.group(3)))
+    return out
+

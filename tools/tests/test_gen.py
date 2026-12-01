@@ -3615,6 +3615,50 @@ def test_cuatro() -> None:
               and "a_FCU_favor_meridian_visible = { check_variable = { var = FCU_humor_meridian value = 80" in sg)
 
 
+def test_pantalla_doctrinas() -> None:
+    """2026-12-01 (pantalla de doctrinas "flashy, auténtica y con personalidad"): con lo que llega se arman las
+    piezas del juego a su medida y con sus cuadros (las 4 ramas, lo apagado y la animación de la barra)."""
+    section("pantalla de doctrinas")
+    import struct as _st
+    from PIL import Image as _Im
+    from tools.arte import doctrinas as T
+    texto = (REPO_ROOT / "arte/pedidos_fijos/63_pantalla_doctrinas.txt").read_text(encoding="utf-8")
+    check("pedido: 42 piezas, cada guía adjunta existe", texto.count("ASSET_REQUEST") == len(T.PIEZAS) == 42
+          and all((REPO_ROOT / "arte" / r).exists() for r in _re_findall(r"reference_image: (\S+)", texto)))
+    with tempfile.TemporaryDirectory() as tmp:
+        viejo = (T.ENTREGAS, T.SALIDA)
+        T.ENTREGAS, T.SALIDA = Path(tmp) / "in", Path(tmp) / "out"
+        try:
+            T.ENTREGAS.mkdir()
+            for i, (tam, _tr, _g, _d) in T.PIEZAS.items():
+                w, h = map(int, tam.split("x"))
+                _Im.new("RGBA", (w, h), (63, 174, 90, 255)).save(T.ENTREGAS / f"{i}.png")
+            hecho = T.armar()
+            medidas = {}
+            for r in hecho:
+                b = (T.SALIDA / r).read_bytes()[:20]
+                alto, ancho = _st.unpack("<II", b[12:20])
+                medidas[r.rsplit("/", 1)[-1]] = (ancho, alto)
+            esperado = {"grand_doctrine_frame.dds": (1800, 130), "subdoctrine_button_and_text_frame.dds": (948, 110),
+                        "track_frame.dds": (800, 704), "doctrine_decor_land.dds": (764, 82),
+                        "doctrine_milestone_special_forces.dds": (212, 83), "doctrines_chess_piece_bg.dds": (800, 88),
+                        "doctrines_chess_pieces.dds": (1000, 88), "mastery_progress_bar_strip_inactive.dds": (768, 72),
+                        "doctrine_mastery_backgrounds.dds": (275, 25), "doctrine_mastery_background_big.dds": (68, 32)}
+            check("armado: cada pieza del juego a su medida (la del inventario de 1.20.1)",
+                  all(medidas.get(k) == v for k, v in esperado.items()) and len(hecho) == 31, str(medidas))
+            img = _Im.open(T.ENTREGAS / "doctrina_base_rango.png")
+            azul, gris = T.rama(img, "naval").getpixel((5, 5)), T.apagado(img).getpixel((5, 5))
+            check("armado: lo verde pasa al azul de la rama naval y lo bloqueado queda gris",
+                  azul[2] > azul[1] > azul[0] and abs(gris[0] - gris[1]) < 12, str((azul, gris)))
+        finally:
+            T.ENTREGAS, T.SALIDA = viejo
+
+
+def _re_findall(patron: str, texto: str) -> list[str]:
+    import re as _r
+    return _r.findall(patron, texto)
+
+
 def test_albion_caminos() -> None:
     """2026-11-17: bandera de transición desde el primer foco del camino; el mismo plantel, otro retrato."""
     section("Albion: distinta en cada camino")
@@ -7088,6 +7132,7 @@ def main() -> int:
         test_leyendas,
         test_cuatro,
         test_albion_caminos,
+        test_pantalla_doctrinas,
         test_arboles,
         test_simulador_rebeliones,
         test_historietas,

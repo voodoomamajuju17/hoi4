@@ -1,289 +1,420 @@
-# 30 PEDIDOS - PANTALLA DE DOCTRINAS (2026-11-30)
+# 42 PEDIDOS - PANTALLA DE DOCTRINAS (2026-12-01, con las piezas reales del juego 1.20.1)
 # Pedido: "genera el pedido para cambiar menús y marcos y template en general de esta pantalla: hacerla un poco
-# flashy, auténtica y con mucha personalidad" (captura de Doctrinas: Guerra móvil, con Infantería, Apoyo en combate
-# y de artillería, Blindaje y Operaciones). Hoy esa pantalla tiene todas las piezas del juego.
+# flashy, auténtica y con mucha personalidad". Estilo: el cristal y cobre del mod con más carácter ("relicario de
+# sala de guerra": metal pavonado, cobre martillado, bordes de latón, vidrio y filetes que brillan).
 #
-# Estilo: el cristal y cobre del mod, pero con más carácter: "relicario de sala de guerra" (metal pavonado, cobre
-# martillado, bordes de latón, vidrio ahumado y filetes verde agua que brillan). Una pieza por bloque, de las que se
-# ven en la captura:
-#   - placa y cresta de la doctrina grande; marco y cresta de cada columna; los 4 fondos de columna y sus 4 emblemas;
-#   - placa del nombre, marco del ícono, hueco vacío y pastilla de maestría de cada subdoctrina;
-#   - la barra de maestría (fondo y relleno), los hitos 100-500 (logrado y pendiente) y los 5 rangos I-V (el peón,
-#     el caballo, la torre, el alfil y el rey), cada uno ganado y bloqueado.
-# Los huecos donde el juego escribe texto o pone un ícono van VACÍOS. Sin letras ni números: el juego los pone.
+# Cada pieza va UNA vez, en VERDE (la rama de tierra). Yo armo el azul (naval), el rojo (aire), el amarillo (fuerzas
+# especiales), lo apagado en gris y la animación de la barra: así quedan todas iguales. Las que llevan
+# reference_image traen una GUÍA (la pieza del juego en gris): respetar la posición y el tamaño de cada parte,
+# porque el juego pone el ícono y el texto encima en lugares fijos. Los huecos van VACÍOS; sin letras ni números
+# (los números romanos de los rangos los pone el juego).
 #
-# Yo las conecto: cada una reemplaza la pieza del juego que se ve en ese lugar, llevada a su medida exacta. Para eso
-# necesito que la próxima vez que corras empezar.bat me mandes ui_para_claude.zip (ahora trae también las piezas de
-# esta pantalla con su nombre y su tamaño). Las pantallas de doctrinas naval y aérea usan los mismos marcos; sus
-# fondos de columna los pido cuando vea en ese zip cuáles son.
-
+# Son: el marco de la doctrina grande, el de cada subdoctrina, el marco de columna, la cresta de cada rama (4), el
+# emblema de cada una de las 13 columnas, la base y las 5 fichas de los rangos (peón, caballo, torre, alfil, rey),
+# la barra de maestría (llena y vacía), la pastilla de los puntos y el fondo de cada columna (13).
+# Entregar los PNG con el nombre de `filename`; yo los paso a assets/ui/doctrinas/ y los armo.
 
 ASSET_REQUEST
 type: ui_frame
-id: doctrina_placa_grande
-filename: doctrina_placa_grande.png
-size: 1260x150 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the name plate of the GRAND doctrine at the top of the screen, a long horizontal plaque. A frame of blackened gunmetal with brass edges and copper rivets at both ends, small chevron caps on the left and right tips; the CENTRE is a flat, dark smoked-glass panel with a faint teal glow along its inner edge, completely EMPTY and even (the game writes the doctrine name in light letters there). Everything outside the plaque transparent.
+id: doctrina_marco_grande
+filename: doctrina_marco_grande.png
+size: 1800x520 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the frame of the GRAND doctrine at the top of the screen, in one piece. At the BOTTOM a long horizontal name plate across the whole width (about the lower half): a gunmetal frame with brass edges and copper rivets at both ends, its CENTRE a flat green glass panel, even and EMPTY (the game writes the doctrine name there in light letters). Above the middle of the plate a ROUND socket with a brass rim filled with green glass, EMPTY (the doctrine icon goes on it), held by a sculpted crest of hammered copper: a broken concrete-and-rebar skyline of 2100 with laurel branches curving up around the socket. Everything else transparent. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_grand_doctrine_frame.png
 transparent_background: true
 
 ASSET_REQUEST
 type: ui_frame
-id: doctrina_corona_grande
-filename: doctrina_corona_grande.png
-size: 840x300 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the crest that sits ABOVE the grand-doctrine name plate and behind its round icon. A symmetrical sculpted crest of hammered copper and gunmetal: a broken concrete-and-rebar skyline of 2100 on both sides, sweeping laurel branches and two small angular drones as supporters, rising toward the centre. In the CENTRE an EMPTY round opening (about 36% of the width, fully transparent) where the game puts the doctrine icon. Transparent background.
+id: doctrina_marco_sub
+filename: doctrina_marco_sub.png
+size: 948x440 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the frame of each sub-doctrine, in one piece: a ROUND socket at the top centre (brass rim, green glass inside, EMPTY: the icon goes on it) sitting on a horizontal name plate with rounded ends below it (gunmetal frame, brass edges, two copper rivets at each end, the CENTRE flat green glass, even and EMPTY: the game writes the name there). Everything else transparent. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_subdoctrine_button_and_text_frame.png
 transparent_background: true
 
 ASSET_REQUEST
 type: ui_frame
 id: doctrina_marco_columna
 filename: doctrina_marco_columna.png
-size: 764x1360 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the frame of one doctrine track column (a tall vertical panel; four stand side by side). A heavy frame of blackened gunmetal, about 4% of the width thick, with hammered copper corner brackets, brass rivets, a thin teal circuit line running along the inside edge and small engraved chevrons in the middle of each side. The INSIDE is fully TRANSPARENT (a picture goes there). Keep the four corners decorated and the straight sides plain and even, because the sides get stretched.
-transparent_background: true
-
-ASSET_REQUEST
-type: ui_background
-id: doctrina_fondo_infanteria
-filename: doctrina_fondo_infanteria.png
-size: 720x1320 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the background picture inside one doctrine track column: 2100 infantry: a line of soldiers in light armour and open helmets advancing through a ruined, overgrown city at dawn, recon drones above, pulse rifles. Painted like a faded war photograph: desaturated, low contrast, mostly dark, a slight teal-and-sepia tint, the main subject in the UPPER half; the lower half calmer and darker (icons and a progress bar go on top). Full rectangle, no frame.
-transparent_background: false
-
-ASSET_REQUEST
-type: ui_background
-id: doctrina_fondo_apoyo_artilleria
-filename: doctrina_fondo_apoyo_artilleria.png
-size: 720x1320 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the background picture inside one doctrine track column: 2100 combat support and artillery: a self-propelled railgun battery firing at dusk, engineers and a mobile radar truck beside it, a field hospital tent with a glowing cross-shaped lamp. Painted like a faded war photograph: desaturated, low contrast, mostly dark, a slight teal-and-sepia tint, the main subject in the UPPER half; the lower half calmer and darker (icons and a progress bar go on top). Full rectangle, no frame.
-transparent_background: false
-
-ASSET_REQUEST
-type: ui_background
-id: doctrina_fondo_blindaje
-filename: doctrina_fondo_blindaje.png
-size: 720x1320 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the background picture inside one doctrine track column: 2100 armour: a column of low angular hover-capable tanks with ceramic armour crossing a dusty plain, dust clouds and drones. Painted like a faded war photograph: desaturated, low contrast, mostly dark, a slight teal-and-sepia tint, the main subject in the UPPER half; the lower half calmer and darker (icons and a progress bar go on top). Full rectangle, no frame.
-transparent_background: false
-
-ASSET_REQUEST
-type: ui_background
-id: doctrina_fondo_operaciones
-filename: doctrina_fondo_operaciones.png
-size: 720x1320 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the background picture inside one doctrine track column: 2100 operations: officers around a holographic map table in a dark command bunker, faces lit by the teal glow of the map, cables and screens. Painted like a faded war photograph: desaturated, low contrast, mostly dark, a slight teal-and-sepia tint, the main subject in the UPPER half; the lower half calmer and darker (icons and a progress bar go on top). Full rectangle, no frame.
-transparent_background: false
-
-ASSET_REQUEST
-type: ui_frame
-id: doctrina_corona_columna
-filename: doctrina_corona_columna.png
-size: 1000x300 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the crest on top of each track column. A symmetrical sculpted ornament of copper and gunmetal: two small statues of 2100 soldiers (one on each side, standing guard with rifles held upright), laurel branches and a low wall of sandbags and rubble between them; in the CENTRE an EMPTY round opening (about 32% of the width, fully transparent) where the column's emblem goes. Transparent background.
-transparent_background: true
-
-ASSET_REQUEST
-type: ui_icon
-id: doctrina_emblema_infanteria
-filename: doctrina_emblema_infanteria.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the round emblem of a doctrine column: two crossed pulse rifles, embossed in polished copper on a dark gunmetal disc with a thin brass rim and a faint teal glow behind the symbol. Round, centred, filling about 90%. Transparent outside the disc.
-transparent_background: true
-
-ASSET_REQUEST
-type: ui_icon
-id: doctrina_emblema_apoyo_artilleria
-filename: doctrina_emblema_apoyo_artilleria.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the round emblem of a doctrine column: a single upright railgun shell with two small wings, embossed in polished copper on a dark gunmetal disc with a thin brass rim and a faint teal glow behind the symbol. Round, centred, filling about 90%. Transparent outside the disc.
-transparent_background: true
-
-ASSET_REQUEST
-type: ui_icon
-id: doctrina_emblema_blindaje
-filename: doctrina_emblema_blindaje.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the round emblem of a doctrine column: the front silhouette of an angular tank turret, embossed in polished copper on a dark gunmetal disc with a thin brass rim and a faint teal glow behind the symbol. Round, centred, filling about 90%. Transparent outside the disc.
-transparent_background: true
-
-ASSET_REQUEST
-type: ui_icon
-id: doctrina_emblema_operaciones
-filename: doctrina_emblema_operaciones.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the round emblem of a doctrine column: a five-pointed star over a compass rose, embossed in polished copper on a dark gunmetal disc with a thin brass rim and a faint teal glow behind the symbol. Round, centred, filling about 90%. Transparent outside the disc.
+size: 800x1408 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the frame of one doctrine column (a tall vertical panel; several stand side by side). A frame of blackened gunmetal with brass inner and outer edges, hammered copper corner brackets with rivets, a thin glowing green line along the inside edge. Keep the frame as THIN as in the guide. The INSIDE is fully TRANSPARENT (a picture goes there). Decorate the four corners; keep the straight sides plain. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_track_frame.png
 transparent_background: true
 
 ASSET_REQUEST
 type: ui_frame
-id: doctrina_placa_sub
-filename: doctrina_placa_sub.png
-size: 928x192 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the name plate under each sub-doctrine icon, a horizontal plaque with rounded ends. Gunmetal frame with brass edges and two copper rivets at each end; the CENTRE flat dark smoked glass with a soft teal inner glow, EMPTY and even (the game writes the name there in light letters). Transparent outside.
-transparent_background: true
-
-ASSET_REQUEST
-type: ui_icon
-id: doctrina_marco_icono
-filename: doctrina_marco_icono.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the round frame around a doctrine icon. A ring of polished brass and hammered copper with four small rivets at the compass points and a thin glowing teal line on its inner edge. The INSIDE of the ring fully TRANSPARENT (the icon shows through). Ring thickness about 9% of the width.
-transparent_background: true
-
-ASSET_REQUEST
-type: ui_icon
-id: doctrina_hueco_vacio
-filename: doctrina_hueco_vacio.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: an EMPTY doctrine slot (nothing chosen yet): a round disc of deep smoked teal glass with a faint hexagonal grid and a slow glow in the centre, inside a thin brass ring. Transparent outside the disc.
+id: doctrina_cresta_land
+filename: doctrina_cresta_land.png
+size: 1528x328 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the crest on top of a LAND doctrine column. Two small bronze statues of 2100 soldiers in light armour kneeling with pulse rifles, one on each side, on a low base of sandbags, rubble and grass; between them, in the CENTRE, an EMPTY gap (the column emblem goes there). Transparent background. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_decor_land.png
 transparent_background: true
 
 ASSET_REQUEST
 type: ui_frame
-id: doctrina_pastilla_maestria
-filename: doctrina_pastilla_maestria.png
-size: 256x112 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the small badge next to each doctrine icon that shows the mastery gained (the game writes a number on it). A small horizontal capsule of black glass with a gunmetal rim, a tiny copper rivet at each end; the inside dark and EMPTY. Transparent outside.
+id: doctrina_cresta_naval
+filename: doctrina_cresta_naval.png
+size: 1528x328 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the crest on top of a NAVAL doctrine column. Two small bronze statues of 2100 marines in deck gear, one on each side, on a low base of breaking waves, an anchor chain and a bollard; between them, in the CENTRE, an EMPTY gap (the column emblem goes there). Transparent background. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_decor_land.png
 transparent_background: true
 
 ASSET_REQUEST
 type: ui_frame
-id: doctrina_barra_fondo
-filename: doctrina_barra_fondo.png
-size: 64x1024 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the empty mastery track, a tall thin vertical channel. A recessed groove of black glass inside two gunmetal rails with small brass rivets every few centimetres; plain and even along its whole length (it is stretched). Transparent outside the channel.
+id: doctrina_cresta_air
+filename: doctrina_cresta_air.png
+size: 1528x328 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the crest on top of an AIR doctrine column. Two small bronze statues of 2100 pilots in flight suits with helmets under the arm, one on each side, on a low base of stylised clouds and swept wings; between them, in the CENTRE, an EMPTY gap (the column emblem goes there). Transparent background. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_decor_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_cresta_special_forces
+filename: doctrina_cresta_special_forces.png
+size: 1528x328 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the crest on top of the SPECIAL FORCES column. Two small bronze statues of 2100 commandos crouching with masks and short carbines, one on each side, on a low base of rocks, rope and a parachute canopy; between them, in the CENTRE, an EMPTY gap (the column emblem goes there). Transparent background. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_decor_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_infantry_land
+filename: doctrina_emblema_infantry_land.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: two crossed pulse rifles, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_artillery_land
+filename: doctrina_emblema_artillery_land.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: a single upright railgun shell with a flame-shaped tip, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_armored_land
+filename: doctrina_emblema_armored_land.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: the front view of a low angular tank, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_operations_land
+filename: doctrina_emblema_operations_land.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: a five-pointed star over a compass rose, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_ships_naval
+filename: doctrina_emblema_ships_naval.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: a fortress-like warship bow between two crossed anchors, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_screens_naval
+filename: doctrina_emblema_screens_naval.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: the tall angular mast of a destroyer over a small shield, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_carriers_naval
+filename: doctrina_emblema_carriers_naval.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: a flat carrier deck seen from the side with a small drone taking off, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_submarine_naval
+filename: doctrina_emblema_submarine_naval.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: a trident crossed over a submarine hull, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_fighter_air
+filename: doctrina_emblema_fighter_air.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: an eagle with spread wings over a small delta-wing fighter, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_medium_air
+filename: doctrina_emblema_medium_air.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: an owl's head (the night bomber) with glowing eyes, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_heavy_air
+filename: doctrina_emblema_heavy_air.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: a bursting bomb with jagged rays, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_striker_air
+filename: doctrina_emblema_striker_air.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: a small attack plane diving with a bomb falling ahead of it, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_emblema_special_forces
+filename: doctrina_emblema_special_forces.png
+size: 424x332 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the round emblem of a doctrine column: an upright dagger with two wings, embossed in polished copper and brass on a disc of green glass, framed by a wreath of laurel leaves in brass that closes at the bottom. Round, centred, the same size and wreath as in the guide. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_milestone_infantry_land.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_base_rango
+filename: doctrina_base_rango.png
+size: 400x352 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the small base behind a mastery reward: a round disc of green glass with a brass rim, framed by a small open wreath of brass laurel leaves; EMPTY in the centre (a chess-piece token goes on it). Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrines_chess_piece_bg.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_rango_1
+filename: doctrina_rango_1.png
+size: 400x352 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 1 of 5: a PAWN chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing green circuit lines, standing upright, gleaming and proud. No number. Same size and position as the piece in the guide. Transparent background. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrines_chess_pieces.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_rango_2
+filename: doctrina_rango_2.png
+size: 400x352 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 2 of 5: a KNIGHT (horse head) chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing green circuit lines, standing upright, gleaming and proud. No number. Same size and position as the piece in the guide. Transparent background. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrines_chess_pieces.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_rango_3
+filename: doctrina_rango_3.png
+size: 400x352 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 3 of 5: a ROOK (tower) chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing green circuit lines, standing upright, gleaming and proud. No number. Same size and position as the piece in the guide. Transparent background. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrines_chess_pieces.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_rango_4
+filename: doctrina_rango_4.png
+size: 400x352 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 4 of 5: a BISHOP chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing green circuit lines, standing upright, gleaming and proud. No number. Same size and position as the piece in the guide. Transparent background. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrines_chess_pieces.png
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_frame
+id: doctrina_rango_5
+filename: doctrina_rango_5.png
+size: 400x352 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: mastery reward rank 5 of 5: a KING with a small cross on top chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing green circuit lines, standing upright, gleaming and proud. No number. Same size and position as the piece in the guide. Transparent background. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrines_chess_pieces.png
 transparent_background: true
 
 ASSET_REQUEST
 type: ui_frame
 id: doctrina_barra_relleno
 filename: doctrina_barra_relleno.png
-size: 64x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: the FILL of the mastery track (repeats vertically). Glowing teal chevrons pointing DOWN, stacked one under the other, with a bright core and a soft glow, on a dark green-teal glass strip. Must tile seamlessly top to bottom. Transparent at the sides.
+size: 128x288 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: a short piece of the FILLED mastery track, to be repeated vertically: glowing green chevrons pointing DOWN, one under the other, on a narrow strip of dark green glass between two thin gunmetal rails. It must TILE SEAMLESSLY top to bottom (the bottom edge continues into the top edge). Transparent outside the strip.
 transparent_background: true
 
 ASSET_REQUEST
 type: ui_frame
-id: doctrina_hito_logrado
-filename: doctrina_hito_logrado.png
-size: 200x96 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: a REACHED milestone on the mastery track (the game writes 100, 200... on it). A small horizontal capsule of glowing teal-green glass with a polished brass rim and a bright inner light; the centre even and EMPTY. Transparent outside.
+id: doctrina_barra_canal
+filename: doctrina_barra_canal.png
+size: 128x288 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: a short piece of the EMPTY mastery track, to be repeated vertically: a narrow recessed groove of black glass between two thin gunmetal rails, with one small brass rivet on each rail. It must TILE SEAMLESSLY top to bottom. Transparent outside the strip.
 transparent_background: true
 
 ASSET_REQUEST
 type: ui_frame
-id: doctrina_hito_pendiente
-filename: doctrina_hito_pendiente.png
-size: 200x96 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: a milestone NOT reached yet, same shape as the reached one: a small horizontal capsule of black glass with a dull gunmetal rim and no light; the centre even and EMPTY. Transparent outside.
+id: doctrina_pastilla
+filename: doctrina_pastilla.png
+size: 272x128 (más grande con la misma proporción está bien)
+style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked glass, engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size. The ONLY colour accent is LAND GREEN (#3fae5a: coloured glass and thin glowing lines); no other green, teal or blue anywhere (the game recolours the green for the other branches). No text, no letters, no numbers, no logos, no watermark, no national flags
+description: WHAT: the small badge where the game writes the mastery points: a horizontal capsule with round ends, black glass inside a thin gunmetal rim with a hair-thin brass edge; the inside dark, even and EMPTY. Transparent outside. The attached guide shows the EXACT LAYOUT of the game piece it replaces (grey silhouette): keep every part in the same place and size, because the game puts the icon and the text on top at fixed positions.
+reference_image: referencias/doctrina_guia_doctrine_mastery_background_big.png
 transparent_background: true
 
 ASSET_REQUEST
-type: ui_icon
-id: doctrina_rango_1_ganado
-filename: doctrina_rango_1_ganado.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: mastery reward rank 1 of 5, EARNED: a PAWN chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing teal circuit lines, standing inside a small laurel wreath of copper; gleaming and proud. No number. Centred, filling 85%. Transparent background.
-transparent_background: true
+type: ui_background
+id: doctrina_fondo_infantry_land
+filename: doctrina_fondo_infantry_land.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: a line of 2100 infantry in light armour advancing through a ruined, overgrown city at dawn, recon drones above. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
 
 ASSET_REQUEST
-type: ui_icon
-id: doctrina_rango_1_bloqueado
-filename: doctrina_rango_1_bloqueado.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: mastery reward rank 1 of 5, NOT EARNED yet: the same a PAWN chess piece and laurel wreath, but in dull dark gunmetal with no glow and no shine, slightly worn. No number. Centred, filling 85%. Transparent background.
-transparent_background: true
+type: ui_background
+id: doctrina_fondo_artillery_land
+filename: doctrina_fondo_artillery_land.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: a self-propelled railgun battery firing at dusk, engineers and a mobile radar truck beside it. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
 
 ASSET_REQUEST
-type: ui_icon
-id: doctrina_rango_2_ganado
-filename: doctrina_rango_2_ganado.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: mastery reward rank 2 of 5, EARNED: a KNIGHT (horse head) chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing teal circuit lines, standing inside a small laurel wreath of copper; gleaming and proud. No number. Centred, filling 85%. Transparent background.
-transparent_background: true
+type: ui_background
+id: doctrina_fondo_armored_land
+filename: doctrina_fondo_armored_land.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: a column of low angular tanks with ceramic armour crossing a dusty plain, drones above. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
 
 ASSET_REQUEST
-type: ui_icon
-id: doctrina_rango_2_bloqueado
-filename: doctrina_rango_2_bloqueado.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: mastery reward rank 2 of 5, NOT EARNED yet: the same a KNIGHT (horse head) chess piece and laurel wreath, but in dull dark gunmetal with no glow and no shine, slightly worn. No number. Centred, filling 85%. Transparent background.
-transparent_background: true
+type: ui_background
+id: doctrina_fondo_operations_land
+filename: doctrina_fondo_operations_land.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: officers around a holographic map table in a dark command bunker, faces lit by the map's glow. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
 
 ASSET_REQUEST
-type: ui_icon
-id: doctrina_rango_3_ganado
-filename: doctrina_rango_3_ganado.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: mastery reward rank 3 of 5, EARNED: a ROOK (tower) chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing teal circuit lines, standing inside a small laurel wreath of copper; gleaming and proud. No number. Centred, filling 85%. Transparent background.
-transparent_background: true
+type: ui_background
+id: doctrina_fondo_ships_naval
+filename: doctrina_fondo_ships_naval.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: a railgun battleship ploughing through a grey storm sea, spray over the bow. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
 
 ASSET_REQUEST
-type: ui_icon
-id: doctrina_rango_3_bloqueado
-filename: doctrina_rango_3_bloqueado.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: mastery reward rank 3 of 5, NOT EARNED yet: the same a ROOK (tower) chess piece and laurel wreath, but in dull dark gunmetal with no glow and no shine, slightly worn. No number. Centred, filling 85%. Transparent background.
-transparent_background: true
+type: ui_background
+id: doctrina_fondo_screens_naval
+filename: doctrina_fondo_screens_naval.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: a screen of sleek stealth destroyers in line abreast at sunrise, wakes on calm water. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
 
 ASSET_REQUEST
-type: ui_icon
-id: doctrina_rango_4_ganado
-filename: doctrina_rango_4_ganado.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: mastery reward rank 4 of 5, EARNED: a BISHOP chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing teal circuit lines, standing inside a small laurel wreath of copper; gleaming and proud. No number. Centred, filling 85%. Transparent background.
-transparent_background: true
+type: ui_background
+id: doctrina_fondo_carriers_naval
+filename: doctrina_fondo_carriers_naval.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: a drone carrier at sea launching swarms of combat drones from its deck at sunset. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
 
 ASSET_REQUEST
-type: ui_icon
-id: doctrina_rango_4_bloqueado
-filename: doctrina_rango_4_bloqueado.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: mastery reward rank 4 of 5, NOT EARNED yet: the same a BISHOP chess piece and laurel wreath, but in dull dark gunmetal with no glow and no shine, slightly worn. No number. Centred, filling 85%. Transparent background.
-transparent_background: true
+type: ui_background
+id: doctrina_fondo_submarine_naval
+filename: doctrina_fondo_submarine_naval.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: a submarine surfacing at night in an icy sea, its hull lit by a pale searchlight. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
 
 ASSET_REQUEST
-type: ui_icon
-id: doctrina_rango_5_ganado
-filename: doctrina_rango_5_ganado.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: mastery reward rank 5 of 5, EARNED: a KING with a small cross on top chess piece reimagined as a 2100 command token, machined from polished brass and copper with thin glowing teal circuit lines, standing inside a small laurel wreath of copper; gleaming and proud. No number. Centred, filling 85%. Transparent background.
-transparent_background: true
+type: ui_background
+id: doctrina_fondo_fighter_air
+filename: doctrina_fondo_fighter_air.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: a pair of delta-wing fighters climbing through clouds above a mountain range. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
 
 ASSET_REQUEST
-type: ui_icon
-id: doctrina_rango_5_bloqueado
-filename: doctrina_rango_5_bloqueado.png
-size: 256x256 (más grande con la misma proporción está bien)
-style: Hearts of Iron IV doctrine screen of a mod set in the year 2100, a bold 'war-room reliquary' look that matches the mod's glass-and-copper interface but with much more personality: blackened gunmetal and hammered copper, polished brass edges that catch the light, inset smoked petrol-blue glass, thin glowing teal circuit inlays (#4fd6c8), engraved laurels, chevrons and rivets, a little battle wear but well kept; rich, gleaming, a bit flashy, authentic military craftsmanship, crisp at small size; no text, no letters, no numbers, no logos, no watermark, no national flags
-description: WHAT: mastery reward rank 5 of 5, NOT EARNED yet: the same a KING with a small cross on top chess piece and laurel wreath, but in dull dark gunmetal with no glow and no shine, slightly worn. No number. Centred, filling 85%. Transparent background.
-transparent_background: true
+type: ui_background
+id: doctrina_fondo_medium_air
+filename: doctrina_fondo_medium_air.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: twin-engine strike aircraft flying low over a dark coast at night, lights of a city below. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
+
+ASSET_REQUEST
+type: ui_background
+id: doctrina_fondo_heavy_air
+filename: doctrina_fondo_heavy_air.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: a huge flying-wing bomber over a burning industrial city, searchlights in the smoke. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
+
+ASSET_REQUEST
+type: ui_background
+id: doctrina_fondo_striker_air
+filename: doctrina_fondo_striker_air.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: ground-attack aircraft diving on a tank column in a desert valley, dust and smoke. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
+
+ASSET_REQUEST
+type: ui_background
+id: doctrina_fondo_special_forces
+filename: doctrina_fondo_special_forces.png
+size: 720x1320 (más grande con la misma proporción está bien)
+style: faded war photograph of the year 2100 for a Hearts of Iron IV doctrine column: desaturated, low contrast, mostly dark, slight sepia-and-steel tint, film grain; no text, no letters, no logos, no watermark, no frame
+description: WHAT: the background picture inside a doctrine column: commandos in dark gear rappelling from a tiltrotor onto a cliff at night. The main subject in the UPPER third; the rest calmer and darker (icons and a progress bar go on top). Full rectangle.
+transparent_background: false
