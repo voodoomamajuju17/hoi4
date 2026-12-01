@@ -242,24 +242,18 @@ mechanics:
     definition_status: implementable
     src: user_design
     name: {english: Federal Integration, spanish: La Integración Federal}
-    design: Cada miembro (Tierras Altas, Cabo, y desde 2026-10-17 Congo, Angola, Mozambique, Madagascar y Kenia) tiene Desarrollo e Integración de 0 a 100. Invertir sube el Desarrollo y construye en el miembro;
-      integrar sube la Integración, que con Amara no puede pasar al Desarrollo (+10 por paso) y con Diallo sí (+25). En 100 se anexa con núcleos;
-      con Diallo, con territorios difíciles. El Plan de Desarrollo Regional desarrolla regiones propias una por una en el mapa.
+    design: Cada miembro (Tierras Altas, Cabo, Congo, Angola, Mozambique, Madagascar y Kenia) tiene una sola barra, la Integración, de 0 a 100
+      (2026-12-01 se fundió con el Desarrollo). Integrar le construye una fábrica y suma +20 (+30 con Diallo). Antes de los focos que abren la
+      integración frena en 60; después, en 100 se anexa con núcleos; con Diallo, con territorios difíciles. La suma de la Integración acelera
+      la construcción de la APF. El Plan de Desarrollo Regional desarrolla regiones propias una por una en el mapa.
     variables:
-    - {name: APF_desarrollo_zet, start: 20}
-    - {name: APF_integracion_zet, start: 10}
-    - {name: APF_desarrollo_zsa, start: 20}
-    - {name: APF_integracion_zsa, start: 10}
-    - {name: APF_desarrollo_zco, start: 10}
-    - {name: APF_integracion_zco, start: 0}
-    - {name: APF_desarrollo_zao, start: 10}
-    - {name: APF_integracion_zao, start: 0}
-    - {name: APF_desarrollo_zmz, start: 10}
-    - {name: APF_integracion_zmz, start: 0}
-    - {name: APF_desarrollo_zmg, start: 10}
-    - {name: APF_integracion_zmg, start: 0}
-    - {name: APF_desarrollo_zke, start: 10}
-    - {name: APF_integracion_zke, start: 0}
+    - {name: APF_integracion_zet, start: 20}
+    - {name: APF_integracion_zsa, start: 20}
+    - {name: APF_integracion_zco, start: 10}
+    - {name: APF_integracion_zao, start: 10}
+    - {name: APF_integracion_zmz, start: 10}
+    - {name: APF_integracion_zmg, start: 10}
+    - {name: APF_integracion_zke, start: 10}
     - {name: APF_tension, start: 15}
     - {name: APF_ubuntu, start: 10}
     - {name: APF_productoras_r, start: 5}
@@ -270,8 +264,8 @@ mechanics:
     definition_status: implementable
     src: user_design
     name: {english: The Three Flows, spanish: Los Tres Caudales}
-    design: 'Producción, Orden y Pueblo (0-100; arrancan 60/55/40). Cada decisión sube uno y baja otros. Los tres entre 45 y 55: Armonía Perfecta;
-      entre 35 y 65: Armonía Parcial; alguno por debajo de 20: Desborde. Con Zhou (La Gran Crecida) el Pueblo puede llegar a 130 y sube solo cada
+    design: 'Producción, Orden y Pueblo (0-100; arrancan 60/55/40). Cada decisión sube uno y baja otros. 2026-12-01: ya no suman 150; cada caudal da su bono en 70 o más
+      (Pleno) y la mitad en 50 o más (Estable); los tres en 50 o más: Armonía; alguno por debajo de 20: Desborde. Con Zhou (La Gran Crecida) el Pueblo puede llegar a 130 y sube solo cada
       mes: 80/100/120 dan la Crecida I/II/III (ejército más brutal, producción más baja) y con Orden bajo hay huelgas.'
     variables:
     - {name: SHD_produccion, start: 60}
@@ -291,19 +285,18 @@ mechanics:
     country: NRE
     definition_status: implementable
     src: user_design
-    name: {english: Legions and Auctoritas, spanish: Legiones y Auctoritas}
+    name: {english: Legions and Gloria, spanish: Legiones y Gloria}
     design: 'Tres legiones con nombre (Legio I Italica, Legio V Macedonica, Legio XII Fulminata) tienen prestigio 0-100. Ganan prestigio en guerra
       (cada mes una al azar), con triunfos y con focos; en paz pierden 1 por mes. Una legión en 60 da Legiones Veteranas; en 80 exige privilegios
-      (menos poder político); en 100, en el Principado, amenaza al Senado. La Auctoritas Militaris (0-100) se gana en guerra y con focos, y se gasta
+      (menos poder político); en 100, en el Principado, amenaza al Senado. La Gloria (0-100; 2026-12-01 absorbió a la Auctoritas) se gana en guerra, con focos y con las ciudades triunfales, y se gasta
       en ascensos, legiones nuevas, planes de campaña, la Guardia Pretoriana y donativos. En el Año de los Cuatro Imperatores, si la legión de otro
-      candidato llega a 85, aparece AVE IMPERATOR: aceptar cambia el líder (Arbogast, Vasilescu o Aydın) y cuesta estabilidad; rechazar cuesta Auctoritas.
+      candidato llega a 85, aparece AVE IMPERATOR: aceptar cambia el líder (Arbogast, Vasilescu o Aydın) y cuesta estabilidad; rechazar cuesta Gloria.
       Después de una aclamación hay 180 días de calma.'
     variables:
     - {name: NRE_prestigio_italica, start: 55}
     - {name: NRE_prestigio_macedonica, start: 45}
     - {name: NRE_prestigio_fulminata, start: 40}
-    - {name: NRE_auctoritas, start: 20}
-    - {name: NRE_gloria, start: 10}
+    - {name: NRE_gloria, start: 25}
     - {name: NRE_productoras_r, start: 5}
     - {name: NRE_provincia_zhi, start: 0}
     - {name: NRE_provincia_zda, start: 0}

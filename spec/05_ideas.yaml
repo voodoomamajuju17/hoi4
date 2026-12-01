@@ -1759,10 +1759,10 @@ countries:
       modifiers: {industrial_capacity_factory: 0.1, stability_factor: -0.03}
       src: user_design
     - id: SHD_armonia_perfecta
-      name: {english: Perfect Harmony, spanish: Armonía Perfecta}
+      name: {english: Harmony, spanish: Armonía}
       desc:
-        english: Production, Order and People within five points of each other. The system hums.
-        spanish: Producción, Orden y Pueblo a cinco puntos uno del otro. El sistema zumba.
+        english: Production, Order and People all steady (50 or more). The system hums.
+        spanish: Producción, Orden y Pueblo los tres estables (50 o más). El sistema zumba.
       modifiers:
         production_speed_buildings_factor: 0.1
         stability_factor: 0.03
@@ -2600,8 +2600,8 @@ countries:
     - id: NRE_legiones_indisciplinadas
       name: {english: Undisciplined Legions, spanish: Legiones Indisciplinadas}
       desc:
-        english: The legions obey their legates first and Rome second. Removed by the focus 'Iron Discipline', or reaching 60 Auctoritas.
-        spanish: Las legiones obedecen primero a sus legados y después a Roma. Se va con el foco «Disciplina de Hierro», o llegar a 60 de Auctoritas.
+        english: The legions obey their legates first and Rome second. Removed by the focus 'Iron Discipline', or reaching 60 Gloria.
+        spanish: Las legiones obedecen primero a sus legados y después a Roma. Se va con el foco «Disciplina de Hierro», o llegar a 60 de Gloria.
       modifiers: {army_org_factor: -0.05, war_support_factor: -0.03}
       src: user_request
   ZWE:

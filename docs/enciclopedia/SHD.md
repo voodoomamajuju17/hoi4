@@ -77,7 +77,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Caudal Eterno.** El río y el Estado son un solo sistema.
 - **Los Daños de la Crecida.** Caminos, represas y fábricas bajo el barro.
 - **Boom Exportador.** El mundo quiere todo lo que hace el Directorio.
-- **Armonía Perfecta.** Producción, Orden y Pueblo a cinco puntos uno del otro. El sistema zumba.
+- **Armonía.** Producción, Orden y Pueblo los tres estables (50 o más). El sistema zumba.
 - **Armonía Parcial.** Los caudales están lo bastante cerca. Nadie se ahoga.
 - **Desborde.** Uno de los caudales se secó, y los otros se desbordan.
 - **La Gran Crecida I.** El Pueblo pasa de 80. El ejército sube con él.
@@ -108,7 +108,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Sabotaje Industrial.** Incendios, huelgas y firmware corrupto. Alguien lo está haciendo a propósito.
 - **Agentes Enemigos.** Filtraciones, rumores y diarios comprados. El gobierno ya no confía en su propia gente.
 - **Insurrección.** Plata y armas extranjeras en manos de todos los que ya nos odiaban.
-- **Los Tres Caudales.** La Producción mueve las fábricas, el Orden sostiene la calma, el Pueblo llena las filas. Arriba de 50 cada uno ayuda; abajo de 50 resta.
+- **Los Tres Caudales.** Cada caudal en 70 o más (Pleno) da su bono entero, en 50 o más (Estable) la mitad: la Producción, fábricas y construcción; el Orden, estabilidad y poder político; el Pueblo, reclutas y apoyo a la guerra.
 - **Los Satélites.** Los satélites leales mandan hombres, plata y votos; los inquietos cuestan más de lo que dan.
 - **Cayó una Represa.** -5% de estabilidad y -10% de velocidad de construcción
 - **Ren: Benevolencia.** El pueblo es la raíz del Estado.
@@ -215,7 +215,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Ajuste Fino** — Cada caudal se mueve 5 hacia 50.
 - **Presión Controlada** — El sistema aprende a aguantar más.
 - **El Aliviadero** — Una salida para cada desborde.
-- **La Armonía Perfecta** — Pide los tres caudales entre 45 y 55.
+- **La Armonía Perfecta** — Pide los tres caudales en 60 o más.
 
 ### La Sala de Control
 

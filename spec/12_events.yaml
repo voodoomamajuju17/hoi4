@@ -6200,12 +6200,12 @@ namespaces:
       title: {english: The Federal Integration, spanish: La Integración Federal}
       desc:
         english: 'THE FEDERAL INTEGRATION\n\nThe Federation grows by bringing its members in: the Highlands and the Cape. In the Integration panel,
-          Invest raises a member''s Development from day one; Integrate (opened by the Federation focus) raises its Integration. At 100 the member
-          joins the Federation.\n\nBut integrating faster than developing raises regional tension. At 50 the councils grow restless; at 75 they can
+          Integrate builds a factory in a member and raises its Integration from day one. It stops at 60 until a Federation focus opens integration;
+          after that, at 100 the member joins the Federation.\n\nBut every integration raises regional tension. At 50 the councils grow restless; at 75 they can
           rise. The Assembly of the Councils listens to them.'
-        spanish: 'LA INTEGRACIÓN FEDERAL\n\nLa Federación crece sumando a sus miembros: las Tierras Altas y el Cabo. En el panel de Integración, Invertir
-          sube el Desarrollo de un miembro desde el día 1; Integrar (lo abre el foco de la Federación) sube su Integración. En 100 el miembro se suma
-          a la Federación.\n\nPero integrar más rápido de lo que se desarrolla sube la tensión regional. En 50 los consejos se inquietan; en 75 pueden
+        spanish: 'LA INTEGRACIÓN FEDERAL\n\nLa Federación crece sumando a sus miembros: las Tierras Altas y el Cabo. En el panel de Integración, Integrar
+          le construye una fábrica a un miembro y sube su Integración desde el día 1. Frena en 60 hasta que un foco de la Federación abre la integración;
+          después, en 100 el miembro se suma a la Federación.\n\nPero cada integración sube la tensión regional. En 50 los consejos se inquietan; en 75 pueden
           levantarse. La Asamblea de los Consejos los escucha.'
       options:
       - name: {english: Understood., spanish: Entendido.}
@@ -6484,16 +6484,16 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: How to Play, spanish: Cómo se Juega}
       desc:
-        english: 'The African Peoples'' Federation is a union of councils from the Sahel to the Cape. Two federations still have to join: invest in
-          them first, then integrate them. North of you, the desert Emirates.\n\nTHE FEDERAL INTEGRATION\n\nThe Federation grows by bringing its members
-          in: the Highlands and the Cape. In the Integration panel, Invest raises a member''s Development from day one; Integrate (opened by the Federation
-          focus) raises its Integration. At 100 the member joins the Federation.\n\nBut integrating faster than developing raises regional tension.
+        english: 'The African Peoples'' Federation is a union of councils from the Sahel to the Cape. Two federations still have to join: integrate
+          them. North of you, the desert Emirates.\n\nTHE FEDERAL INTEGRATION\n\nThe Federation grows by bringing its members
+          in: the Highlands and the Cape. In the Integration panel, Integrate builds a factory in a member and raises its Integration from day one. It stops at 60
+          until a Federation focus opens integration; after that, at 100 the member joins the Federation.\n\nBut every integration raises regional tension.
           At 50 the councils grow restless; at 75 they can rise. The Assembly of the Councils listens to them.'
         spanish: 'La Federación de los Pueblos Africanos es una unión de consejos del Sahel al Cabo. Todavía faltan dos federaciones por sumarse:
-          primero se invierte en ellas y después se integran. Al norte, los Emiratos del desierto.\n\nLA INTEGRACIÓN FEDERAL\n\nLa Federación crece
-          sumando a sus miembros: las Tierras Altas y el Cabo. En el panel de Integración, Invertir sube el Desarrollo de un miembro desde el día
-          1; Integrar (lo abre el foco de la Federación) sube su Integración. En 100 el miembro se suma a la Federación.\n\nPero integrar más rápido
-          de lo que se desarrolla sube la tensión regional. En 50 los consejos se inquietan; en 75 pueden levantarse. La Asamblea de los Consejos
+          hay que integrarlas. Al norte, los Emiratos del desierto.\n\nLA INTEGRACIÓN FEDERAL\n\nLa Federación crece
+          sumando a sus miembros: las Tierras Altas y el Cabo. En el panel de Integración, Integrar le construye una fábrica a un miembro y sube su Integración desde el día
+          1. Frena en 60 hasta que un foco de la Federación abre la integración; después, en 100 el miembro se suma a la Federación.\n\nPero cada
+          integración sube la tensión regional. En 50 los consejos se inquietan; en 75 pueden levantarse. La Asamblea de los Consejos
           los escucha.'
       options:
       - name: {english: Understood., spanish: Entendido.}
@@ -9058,12 +9058,9 @@ namespaces:
       title: {english: The Three Flows, spanish: Los Tres Caudales}
       desc:
         english: 'THE THREE FLOWS\n\nThe Directorate measures society in three numbers: Production, Order and People. You can see them in the Three
-          Flows panel.\n\nThe goal is harmony: all three between 45 and 55 give Perfect Harmony; between 35 and 65, Partial. If any falls below 20,
-          the system overflows.\n\nThe river moves by itself: every month Production +2, People +1, Order -1. Each decision says in its name how much
+          Flows panel.\n\nEach flow gives its bonus at 70 or more (Full) and half at 50 or more (Steady); they no longer cancel each other out. All three at 50 or more give Harmony. If any falls below 20, the system overflows.\n\nThe river moves by itself: every month it pushes one flow +8, and a flow above 60 loses 2. Each decision says in its name how much
           it moves each flow. Floods, strikes and booms will push you off course.'
-        spanish: 'LOS TRES CAUDALES\n\nEl Directorio mide la sociedad con tres números: Producción, Orden y Pueblo. Se ven en el panel Los Tres Caudales.\n\nEl
-          objetivo es la armonía: los tres entre 45 y 55 dan Armonía Perfecta; entre 35 y 65, Parcial. Si alguno cae por debajo de 20, el sistema
-          se desborda.\n\nEl río se mueve solo: cada mes Producción +2, Pueblo +1, Orden -1. Cada decisión dice en su nombre cuánto mueve cada caudal.
+        spanish: 'LOS TRES CAUDALES\n\nEl Directorio mide la sociedad con tres números: Producción, Orden y Pueblo. Se ven en el panel Los Tres Caudales.\n\nCada caudal da su bono en 70 o más (Pleno) y la mitad en 50 o más (Estable); ya no se anulan entre sí. Los tres en 50 o más dan Armonía. Si alguno cae por debajo de 20, el sistema se desborda.\n\nEl río se mueve solo: cada mes empuja +8 a un caudal, y uno arriba de 60 pierde 2. Cada decisión dice en su nombre cuánto mueve cada caudal.
           Crecidas, huelgas y booms te van a sacar del rumbo.'
       options:
       - name: {english: Understood., spanish: Entendido.}
@@ -9378,14 +9375,10 @@ namespaces:
       desc:
         english: 'The Sino-Harmonious Directorate is China run by engineers: production, order and the people are three rivers that must flow in balance.
           To the south, the warlords of Hindustan.\n\nTHE THREE FLOWS\n\nThe Directorate measures society in three numbers: Production, Order and
-          People. You can see them in the Three Flows panel.\n\nThe goal is harmony: all three between 45 and 55 give Perfect Harmony; between 35
-          and 65, Partial. If any falls below 20, the system overflows.\n\nThe river moves by itself: every month Production +2, People +1, Order
-          -1. Each decision says in its name how much it moves each flow. Floods, strikes and booms will push you off course.'
+          People. You can see them in the Three Flows panel.\n\nEach flow gives its bonus at 70 or more (Full) and half at 50 or more (Steady); they no longer cancel each other out. All three at 50 or more give Harmony. If any falls below 20, the system overflows.\n\nThe river moves by itself: every month it pushes one flow +8, and a flow above 60 loses 2. Each decision says in its name how much it moves each flow. Floods, strikes and booms will push you off course.'
         spanish: 'El Directorio Sino-Armónico es China gobernada por ingenieros: la producción, el orden y el pueblo son tres ríos que tienen que
           correr en equilibrio. Al sur, los señores del Indostán.\n\nLOS TRES CAUDALES\n\nEl Directorio mide la sociedad con tres números: Producción,
-          Orden y Pueblo. Se ven en el panel Los Tres Caudales.\n\nEl objetivo es la armonía: los tres entre 45 y 55 dan Armonía Perfecta; entre 35
-          y 65, Parcial. Si alguno cae por debajo de 20, el sistema se desborda.\n\nEl río se mueve solo: cada mes Producción +2, Pueblo +1, Orden
-          -1. Cada decisión dice en su nombre cuánto mueve cada caudal. Crecidas, huelgas y booms te van a sacar del rumbo.'
+          Orden y Pueblo. Se ven en el panel Los Tres Caudales.\n\nCada caudal da su bono en 70 o más (Pleno) y la mitad en 50 o más (Estable); ya no se anulan entre sí. Los tres en 50 o más dan Armonía. Si alguno cae por debajo de 20, el sistema se desborda.\n\nEl río se mueve solo: cada mes empuja +8 a un caudal, y uno arriba de 60 pierde 2. Cada decisión dice en su nombre cuánto mueve cada caudal. Crecidas, huelgas y booms te van a sacar del rumbo.'
       options:
       - name: {english: Understood., spanish: Entendido.}
         effects: []
@@ -10346,15 +10339,15 @@ namespaces:
         - {effect: clear_flag, value: NRE_imperator_fulminata}
         - {effect: flag, value: NRE_imperator_italica}
         - {effect: add_stability, value: -0.1}
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: add_variable, var: NRE_prestigio_italica, value: -20}
         - {effect: run, value: NRE_recalcular_legiones}
-      - name: {english: Pay them off (25 Auctoritas)., spanish: Comprarlos (25 de Auctoritas).}
+      - name: {english: Pay them off (25 Gloria)., spanish: Comprarlos (25 de Gloria).}
         ai_chance: 40
         when:
-          variable_at_least: {var: NRE_auctoritas, value: 25}
+          variable_at_least: {var: NRE_gloria, value: 25}
         effects:
-        - {effect: add_variable, var: NRE_auctoritas, value: -25}
+        - {effect: add_variable, var: NRE_gloria, value: -25}
         - {effect: add_variable, var: NRE_prestigio_italica, value: -30}
         - {effect: add_stability, value: -0.03}
         - {effect: run, value: NRE_recalcular_legiones}
@@ -10384,15 +10377,15 @@ namespaces:
         - {effect: clear_flag, value: NRE_imperator_fulminata}
         - {effect: flag, value: NRE_imperator_macedonica}
         - {effect: add_stability, value: -0.1}
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: add_variable, var: NRE_prestigio_macedonica, value: -20}
         - {effect: run, value: NRE_recalcular_legiones}
-      - name: {english: Pay them off (25 Auctoritas)., spanish: Comprarlos (25 de Auctoritas).}
+      - name: {english: Pay them off (25 Gloria)., spanish: Comprarlos (25 de Gloria).}
         ai_chance: 40
         when:
-          variable_at_least: {var: NRE_auctoritas, value: 25}
+          variable_at_least: {var: NRE_gloria, value: 25}
         effects:
-        - {effect: add_variable, var: NRE_auctoritas, value: -25}
+        - {effect: add_variable, var: NRE_gloria, value: -25}
         - {effect: add_variable, var: NRE_prestigio_macedonica, value: -30}
         - {effect: add_stability, value: -0.03}
         - {effect: run, value: NRE_recalcular_legiones}
@@ -10422,15 +10415,15 @@ namespaces:
         - {effect: clear_flag, value: NRE_imperator_macedonica}
         - {effect: flag, value: NRE_imperator_fulminata}
         - {effect: add_stability, value: -0.1}
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: add_variable, var: NRE_prestigio_fulminata, value: -20}
         - {effect: run, value: NRE_recalcular_legiones}
-      - name: {english: Pay them off (25 Auctoritas)., spanish: Comprarlos (25 de Auctoritas).}
+      - name: {english: Pay them off (25 Gloria)., spanish: Comprarlos (25 de Gloria).}
         ai_chance: 40
         when:
-          variable_at_least: {var: NRE_auctoritas, value: 25}
+          variable_at_least: {var: NRE_gloria, value: 25}
         effects:
-        - {effect: add_variable, var: NRE_auctoritas, value: -25}
+        - {effect: add_variable, var: NRE_gloria, value: -25}
         - {effect: add_variable, var: NRE_prestigio_fulminata, value: -30}
         - {effect: add_stability, value: -0.03}
         - {effect: run, value: NRE_recalcular_legiones}
@@ -10454,7 +10447,7 @@ namespaces:
       - name: {english: Roma aeterna., spanish: Roma aeterna.}
         effects:
         - {effect: add_political_power, value: 150}
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: run, value: NRE_recalcular_legiones}
       src: user_design
     - id: 20
@@ -10477,12 +10470,12 @@ namespaces:
       title: {english: The Legions, spanish: Las Legiones}
       desc:
         english: 'THE LEGIONS\n\nThree named legions carry Rome: Legio I Italica, V Macedonica and XII Fulminata. Their prestige grows in war and
-          with triumphs. Auctoritas Militaris is the currency of the officers: promotions, new legions, praetorians and donatives.\n\nA famous legion
-          is a strong one, and a dangerous one. In peace the legions get bored and Auctoritas drains away; with little Auctoritas, a legion above
+          with triumphs. Gloria is the currency of the officers: promotions, new legions, praetorians and donatives.\n\nA famous legion
+          is a strong one, and a dangerous one. In peace the legions get bored and Gloria drains away; with little Gloria, a legion above
           70 can mutiny.'
         spanish: 'LAS LEGIONES\n\nTres legiones con nombre sostienen a Roma: la Legio I Italica, la V Macedonica y la XII Fulminata. Su prestigio
-          crece en la guerra y con los triunfos. La Auctoritas Militaris es la moneda de los oficiales: ascensos, legiones nuevas, pretorianos y donativos.\n\nUna
-          legión famosa es fuerte, y peligrosa. En paz las legiones se aburren y la Auctoritas se escurre; con poca Auctoritas, una legión por encima
+          crece en la guerra y con los triunfos. La Gloria es la moneda de los oficiales: ascensos, legiones nuevas, pretorianos y donativos.\n\nUna
+          legión famosa es fuerte, y peligrosa. En paz las legiones se aburren y la Gloria se escurre; con poca Gloria, una legión por encima
           de 70 puede amotinarse.'
       options:
       - name: {english: Understood., spanish: Entendido.}
@@ -10502,7 +10495,7 @@ namespaces:
       - name: {english: An emergency donative., spanish: Un donativo de emergencia.}
         effects:
         - {effect: add_political_power, value: -75}
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: run, value: NRE_recalcular_legiones}
         ai_chance: 60
       - name: {english: Decimate the ringleaders., spanish: Diezmar a los cabecillas.}
@@ -10526,7 +10519,7 @@ namespaces:
         effects:
         - {effect: flag, value: NRE_conquista_proteger}
         - {effect: add_stability, value: 0.05}
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: run, value: NRE_recalcular_legiones}
         ai_chance: 50
       - name: {english: The loot of the East., spanish: El botín de Oriente.}
@@ -10545,18 +10538,18 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: The Legions Ask for a Triumph, spanish: Las Legiones Piden un Triunfo}
       desc:
-        english: The officers have Auctoritas to spare and victories to show. They want to march through Rome, and they will not ask twice.
-        spanish: Los oficiales tienen Auctoritas de sobra y victorias para mostrar. Quieren desfilar por Roma, y no lo van a pedir dos veces.
+        english: The officers have Gloria to spare and victories to show. They want to march through Rome, and they will not ask twice.
+        spanish: Los oficiales tienen Gloria de sobra y victorias para mostrar. Quieren desfilar por Roma, y no lo van a pedir dos veces.
       options:
       - name: {english: Grant the triumph., spanish: Conceder el triunfo.}
         effects:
-        - {effect: add_variable, var: NRE_auctoritas, value: -30}
+        - {effect: add_variable, var: NRE_gloria, value: -30}
         - {effect: add_war_support, value: 0.1}
         - {effect: add_stability, value: 0.05}
         - {effect: run, value: NRE_recalcular_legiones}
       - name: {english: Not while the war lasts., spanish: No mientras dure la guerra.}
         effects:
-        - {effect: add_variable, var: NRE_auctoritas, value: -10}
+        - {effect: add_variable, var: NRE_gloria, value: -10}
         - {effect: add_stability, value: -0.05}
         - {effect: run, value: NRE_recalcular_legiones}
       src: user_design
@@ -11146,14 +11139,14 @@ namespaces:
       desc:
         english: 'The Neo-Roman Empire rules the Mediterranean with named legions. Glory is its currency: the legions want war, the Senate wants order.
           You are already at war with the desert Emirates.\n\nTHE LEGIONS\n\nThree named legions carry Rome: Legio I Italica, V Macedonica and XII
-          Fulminata. Their prestige grows in war and with triumphs. Auctoritas Militaris is the currency of the officers: promotions, new legions,
-          praetorians and donatives.\n\nA famous legion is a strong one, and a dangerous one. In peace the legions get bored and Auctoritas drains
-          away; with little Auctoritas, a legion above 70 can mutiny.'
+          Fulminata. Their prestige grows in war and with triumphs. Gloria is the currency of the officers: promotions, new legions,
+          praetorians and donatives.\n\nA famous legion is a strong one, and a dangerous one. In peace the legions get bored and Gloria drains
+          away; with little Gloria, a legion above 70 can mutiny.'
         spanish: 'El Imperio Neorromano gobierna el Mediterráneo con legiones con nombre. La gloria es su moneda: las legiones quieren guerra, el
           Senado quiere orden. Ya estás en guerra con los Emiratos del desierto.\n\nLAS LEGIONES\n\nTres legiones con nombre sostienen a Roma: la
-          Legio I Italica, la V Macedonica y la XII Fulminata. Su prestigio crece en la guerra y con los triunfos. La Auctoritas Militaris es la moneda
+          Legio I Italica, la V Macedonica y la XII Fulminata. Su prestigio crece en la guerra y con los triunfos. La Gloria es la moneda
           de los oficiales: ascensos, legiones nuevas, pretorianos y donativos.\n\nUna legión famosa es fuerte, y peligrosa. En paz las legiones se
-          aburren y la Auctoritas se escurre; con poca Auctoritas, una legión por encima de 70 puede amotinarse.'
+          aburren y la Gloria se escurre; con poca Gloria, una legión por encima de 70 puede amotinarse.'
       options:
       - name: {english: Understood., spanish: Entendido.}
         effects: []
@@ -17463,8 +17456,8 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: 'The Eagles Return', spanish: 'Vuelven las Águilas'}
       desc:
-        english: 'A lost eagle standard of the 21st century is returned by a warlord as a gift.\n\nCelebrate: +10 Gloria. Ask what he wants: +5 Auctoritas.'
-        spanish: 'Un caudillo devuelve como regalo un estandarte de águila perdido en el siglo XXI.\n\nFestejar: +10 de Gloria. Preguntarle qué quiere: +5 de Auctoritas.'
+        english: 'A lost eagle standard of the 21st century is returned by a warlord as a gift.\n\nCelebrate: +10 Gloria. Ask what he wants: +5 Gloria.'
+        spanish: 'Un caudillo devuelve como regalo un estandarte de águila perdido en el siglo XXI.\n\nFestejar: +10 de Gloria. Preguntarle qué quiere: +5 de Gloria.'
       options:
       - name: {english: 'Celebrate.', spanish: 'Festejar.'}
         effects:
@@ -17473,7 +17466,7 @@ namespaces:
         ai_chance: 60
       - name: {english: 'Ask what he wants.', spanish: 'Preguntarle qué quiere.'}
         effects:
-        - {effect: add_variable, var: NRE_auctoritas, value: 5}
+        - {effect: add_variable, var: NRE_gloria, value: 5}
         ai_chance: 40
       src: user_request
     - id: 23
@@ -17538,8 +17531,8 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: 'A Bad Omen', spanish: 'Un Mal Augurio'}
       desc:
-        english: 'The sacred chickens of the Capitol refuse to eat. The augurs are very worried.\n\nPostpone everything: -10 Gloria. Ignore the chickens: -5 Auctoritas.'
-        spanish: 'Los pollos sagrados del Capitolio se niegan a comer. Los augures están muy preocupados.\n\nPostergar todo: -10 de Gloria. Ignorar a los pollos: -5 de Auctoritas.'
+        english: 'The sacred chickens of the Capitol refuse to eat. The augurs are very worried.\n\nPostpone everything: -10 Gloria. Ignore the chickens: -5 Gloria.'
+        spanish: 'Los pollos sagrados del Capitolio se niegan a comer. Los augures están muy preocupados.\n\nPostergar todo: -10 de Gloria. Ignorar a los pollos: -5 de Gloria.'
       options:
       - name: {english: 'Postpone.', spanish: 'Postergar.'}
         effects:
@@ -17548,7 +17541,7 @@ namespaces:
         ai_chance: 50
       - name: {english: 'Ignore the chickens.', spanish: 'Ignorar a los pollos.'}
         effects:
-        - {effect: add_variable, var: NRE_auctoritas, value: -5}
+        - {effect: add_variable, var: NRE_gloria, value: -5}
         ai_chance: 50
       src: user_request
     - id: 27

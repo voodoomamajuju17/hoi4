@@ -132,8 +132,8 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Congreso de 2100** — Mil consejos se reúnen en Lagos. A la Federación le sobran gente y tierra; le faltan fábricas.
 - **La Asamblea de Lagos** — Construir despacio y juntos, o dibujar el mapa a la fuerza.
 - **Mil Consejos** — Amara coordina; los consejos deciden. Abre la integración federal.
-- **El Cabo se Suma** — Los consejos del Cabo votan sumarse: +20 de Desarrollo y +20 de Integración.
-- **Las Tierras Altas se Suman** — La meseta abre sus bancos de semillas: +20 de Desarrollo y +20 de Integración.
+- **El Cabo se Suma** — Los consejos del Cabo votan sumarse: +30 de Integración.
+- **Las Tierras Altas se Suman** — La meseta abre sus bancos de semillas: +30 de Integración.
 - **La Constitución Continental** — Una ley del Cabo al Cairo.
 - **Contra la Máquina** — Un ultimátum a la Comuna: fuera de África. Guerra solo si se niega.
 - **La Federación Plena** — Un continente que eligió ser uno.
@@ -216,7 +216,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Radios Comunitarias** — La tensión baja 1 más por mes.
 - **Escuelas de Ingenieros** — Dos fábricas hechas por ingenieros locales.
 - **El Parlamento de los Pueblos** — Mil consejos, un parlamento.
-- **El Corredor del Cabo** — Desarrollo +15 en los dos miembros.
+- **El Corredor del Cabo** — Integración +15 en los dos miembros.
 - **África Unida** — Del Cabo al Cairo.
 
 ## Unidades únicas

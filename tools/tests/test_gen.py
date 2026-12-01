@@ -1304,7 +1304,7 @@ def test_events() -> None:
               "var = ASC_computo value = 100 compare = greater_than_or_equals" in asc_p
               and "set_country_flag = ASC_guerra_civil_hecha" in asc_p and "id = meganations_asc.220" in asc_p, asc_p[-900:])
         shd_p = " ".join(pdx.render(pulses_cw.get("SHD_pulso_del_rio")).split())
-        check("guerra civil de la SHD: por condiciones alcanzables (los caudales suman 150): Pueblo 70 y Orden 35, o 3 meses de desborde",
+        check("guerra civil de la SHD: por condiciones alcanzables: Pueblo 70 y Orden 35, o 3 meses de desborde",
               "var = SHD_pueblo value = 70 compare = greater_than_or_equals" in shd_p
               and "var = SHD_orden value = 36 compare = less_than" in shd_p
               and "var = SHD_meses_desborde value = 3" in shd_p
@@ -1523,25 +1523,26 @@ def test_events() -> None:
         spec_ev = (REPO_ROOT / "spec/12_events.yaml").read_text(encoding="utf-8")
         check("HSN: los finales felices pasan el nodo (transfer_to en los 4 objetivos x 2 triunfos)",
               spec_ev.count("{effect: transfer_to, value: HSN}") >= 8)
-        check("NRE: tres campañas con reloj y costo en Auctoritas",
+        check("NRE: tres campañas con reloj y costo en Gloria",
               all(f"NRE_mision_{l} = {{" in decs_v3 for l in ("italica", "macedonica", "fulminata"))
-              and "var = NRE_auctoritas value = -15" in decs_v3)
+              and "var = NRE_gloria value = -15" in decs_v3)
         check("FCU: disturbios en Detroit, Chicago y Los Angeles con mision de 120 dias",
               all(f"FCU_calmar_{n} = {{" in decs_v3 for n in (1, 2, 3)) and "days_mission_timeout = 120" in decs_v3)
         check("satelites, anarquias y meganaciones: paneles compartidos para el debil",
               "MEGANATIONS_sat_resistencia_desesperada = {" in decs_v3 and "MEGANATIONS_anar_resistencia_desesperada = {" in decs_v3
               and "MEGANATIONS_la_ultima_trinchera = {" in decs_v3)
         check("APF: los botones de un miembro se ocultan si deja de ser satelite",
-              "visible = { ZCO = { is_subject_of = APF } }" in decs_v3, decs_v3[decs_v3.index("APF_invertir_zco = {"):][:300])
+              "visible = { ZCO = { is_subject_of = APF } }" in decs_v3, decs_v3[decs_v3.index("APF_integrar_zco = {"):][:300])
 
         # Africa (2026-10-17): cinco paises nuevos a integrar, el Congo se rebela, plazo y liberacion.
         section("APF: Africa ampliada")
         decs_af = decs_v3
         for tag in ("zco", "zao", "zmz", "zmg", "zke"):
-            check(f"APF puede invertir e integrar {tag.upper()}",
-                  f"APF_invertir_{tag} = {{" in decs_af and f"APF_integrar_{tag} = {{" in decs_af)
-        inv = decs_af[decs_af.index("APF_invertir_zco = {"):][:500]
-        check("invertir da +20 de Desarrollo (como dice su texto)", "var = APF_desarrollo_zco value = 20" in inv, inv)
+            check(f"APF puede integrar {tag.upper()} (una sola decision, sin Invertir)",
+                  f"APF_invertir_{tag} = {{" not in decs_af and f"APF_integrar_{tag} = {{" in decs_af)
+        inv = decs_af[decs_af.index("APF_integrar_zco = {"):][:2500]
+        check("integrar da +20 de Integracion y una fabrica (como dice su texto)", "var = APF_integracion_zco value = 20" in inv
+              and "industrial_complex" in inv, inv)
         apf_ev = " ".join((mod / "events/meganations_apf.txt").read_text().split())
         cg = apf_ev[apf_ev.index("id = meganations_apf.421 title"):][:14000]
         check("el Congo rompe: se va de la federacion, recibe ejercito y declara la guerra",
@@ -2061,15 +2062,16 @@ def test_apf() -> None:
               "meganations_asc.4" in pdx.render(by["APF_contra_la_maquina"].get("completion_reward")))
         decs = (mod / "common/decisions/meganations_decisions.txt").read_text()
         body = decs[decs.index("APF_integrar_zet"):]
-        check("con Amara la integracion no pasa al desarrollo", "value = APF_integracion_zet" in body[:1500])
+        # 2026-12-01: sin Desarrollo; antes del foco que abre la integracion frena en 60
+        check("sin el foco la integracion frena en 60", "var = APF_integracion_zet min = 0 max = 60" in " ".join(body[:3000].split()))
         check("con Diallo la integracion corre mas rapido y deja territorios dificiles",
               "has_country_flag = APF_diallo" in body and "APF_territorios_dificiles" in body)
         check("en 100 se anexa con nucleos", "annex_country" in body and "add_core_of = APF" in body)
         check("desarrollo regional en el mapa, region por region", "APF_plan_de_desarrollo_regional" in decs
               and "set_state_flag = APF_desarrollada" in decs)
         check("la ASC recibe el ultimatum", "meganations_asc.4" in (mod / "events/meganations_asc.txt").read_text())
-        check("la APF arranca con 20 de desarrollo por miembro",
-              "var = APF_desarrollo_zet" in next((mod / "history/countries").glob("APF - *.txt")).read_text())
+        check("la APF arranca con integracion por miembro",
+              "var = APF_integracion_zet" in next((mod / "history/countries").glob("APF - *.txt")).read_text())
 
 
 def test_shd() -> None:
@@ -2136,7 +2138,7 @@ def test_nre() -> None:
         check("provincializacion de Hispania y Dacia en tres etapas",
               "NRE_provincia_zhi_3" in decs and "NRE_provincia_zda_3" in decs and "add_core_of = NRE" in decs)
         check("el NRE arranca con prestigio y Auctoritas",
-              "var = NRE_auctoritas" in next((mod / "history/countries").glob("NRE - *.txt")).read_text())
+              "var = NRE_gloria" in next((mod / "history/countries").glob("NRE - *.txt")).read_text())
 
 
 def test_ai() -> None:
@@ -4622,17 +4624,20 @@ def test_mecanicas_v2() -> None:
         hist = hist.read_text() if hist.exists() else ""
         check("cada potencia recibe su explicacion al arranque", all(f"meganations_{t}.21" in on + hist for t in ("efe", "fcu", "asc", "hsn", "nas", "shd", "apf", "nre")))
         decs = (mod / "common/decisions/meganations_decisions.txt").read_text()
-        inv = decs[decs.index("APF_invertir_zet = {"):]
+        inv = decs[decs.index("APF_integrar_zet = {"):]
         inv = inv[:inv.index("complete_effect")]
-        check("APF: invertir se ve desde el dia 1 (sin foco)", "APF_integracion_abierta" not in inv, inv)
+        check("APF: integrar se ve desde el dia 1 (sin foco) y frena en 60 sin el foco", "has_country_flag = APF_integracion_abierta" in inv
+              and "visible = { ZET = { is_subject_of = APF } }" in " ".join(inv.split()), inv)
         es = (mod / "localisation/spanish/meganations_decisions_l_spanish.yml").read_text(encoding="utf-8-sig")
         check("SHD: el nombre de cada decision dice cuanto mueve", "Aumentar Cuotas (P+10 Pu-10)" in es)
-        check("SHD: el panel explica que suman 150 y muestra el bonus", "SUMAN SIEMPRE 150" in es and "[?SHD_ef_produccion_ver]%" in es)
+        # 2026-12-01: sin suma 150; cada caudal paga por si solo (70 completo, 50 la mitad)
+        check("SHD: el panel muestra lo que dan ahora", "LO QUE DAN AHORA" in es and "[?SHD_ef_industrial_capacity_factory_ver|1]%" in es)
         se_txt = (mod / "common/scripted_effects/meganations_effects.txt").read_text()
         shd = se_txt[se_txt.index("SHD_recalcular_caudales = {"):]
         shd = " ".join(shd[:shd.index("\n}") + 2].split())
-        check("SHD: los caudales se normalizan a 150", "set_variable = { var = SHD_factor value = 150 }" in shd
-              and "divide_variable = { var = SHD_factor value = SHD_suma }" in shd and "round_variable = SHD_pueblo" in shd, shd[:1200])
+        check("SHD: cada caudal paga por si solo (sin normalizar a 150)", "SHD_factor" not in shd
+              and "var = SHD_produccion value = 70 compare = greater_than_or_equals" in shd
+              and "add_dynamic_modifier = { modifier = SHD_mod_caudales }" in shd, shd[:1500])
         fcu = se_txt[se_txt.index("FCU_recalcular_directorio = {"):]
         fcu = " ".join(fcu[:fcu.index("\n}") + 2].split())
         # 2026-12-01: sin Poder (ya no suman 200): el Directorio es el humor de las Cuatro
@@ -4641,11 +4646,12 @@ def test_mecanicas_v2() -> None:
         check("FCU: cada contrato dice a quién favorece", "Contrato Ferroviario Automatizado (Meridian +15)" in es)
         check("APF: la tension sube con cada miembro a medio integrar", "var = APF_integracion_zet value = 40" in " ".join(se_txt.split()))
         dec_txt = (mod / "common/decisions/meganations_decisions.txt").read_text()
-        inv2 = dec_txt[dec_txt.index("APF_invertir_zet = {"):]
+        inv2 = dec_txt[dec_txt.index("APF_integrar_zet = {"):]
         inv2 = " ".join(inv2[:inv2.index("ai_will_do")].split())
-        check("APF: invertir suma 10 de desarrollo y 3 de tension", "var = APF_desarrollo_zet value = 10" in inv2 and "var = APF_tension value = 3" in inv2, inv2)
-        check("APF: el panel explica que es el Desarrollo", "Desarrollo = cuánto invirtió la Federación" in es)
-        check("NRE: el panel explica la Auctoritas", "Es el respeto del ejército por el emperador" in es)
+        check("APF: integrar suma 20, frena en 60 sin el foco y sube la tension", "var = APF_integracion_zet value = 20" in inv2
+              and "var = APF_integracion_zet min = 0 max = 60" in inv2 and "var = APF_tension value = 5" in inv2, inv2)
+        check("APF: el panel explica la barra unica y lo que da", "Una barra por miembro: la Integración" in es and "[?APF_ef_desarrollo_ver]%" in es)
+        check("NRE: el panel explica la Gloria (una sola moneda)", "La única moneda de Roma" in es and "AUCTORITAS" not in es)
         check("ASC: el panel dice para que sirve", "¿PARA QUÉ SIRVE?" in es and "[?ASC_ef_investigacion_ver]%" in es)
         efe = (mod / "common/national_focus/EFE_focus.txt").read_text()
         check("rama nueva del EFE: Rotar los Cultivos da su espiritu", "id = EFE_rotar_los_cultivos" in efe and "add_ideas = EFE_rotacion_de_cultivos" in efe)
@@ -5983,8 +5989,8 @@ def test_lider_visible_y_focos() -> None:
           asc and all(r["mods"].get("industrial_capacity_factory", 0) >= 0 for r in asc)
           and sum(r["mods"].get("industrial_capacity_factory", 0) > 0 for r in asc) >= 5,   # pasado el tope (150) ya no suma
           str([(r["foco"], r["mods"]) for r in asc][:3]))
-    nre = [r for r in rows if r["arbol"] == "NRE" and not r["ideas"] and "NRE_auctoritas +" in r["mecanica"]]
-    check("planilla de focos: la Auctoritas de Roma se ve como organizacion del ejercito",
+    nre = [r for r in rows if r["arbol"] == "NRE" and not r["ideas"] and "NRE_gloria +" in r["mecanica"]]
+    check("planilla de focos: la Gloria de Roma se ve como organizacion del ejercito",
           nre and any(r["mods"].get("army_org_factor", 0) > 0 for r in nre), str([(r["foco"], r["mods"]) for r in nre][:3]))
     check("planilla de focos: ataque, defensa y organizacion por arbol",
           all(abs(mods[t].get("army_org_factor", 0)) > 0 and abs(mods[t].get("army_attack_factor", 0)) > 0 for t in order[:8]))

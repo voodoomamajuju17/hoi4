@@ -791,7 +791,7 @@ def write(path: Path = OUT) -> Path:
         "- Columnas verdes: cuánto cambia cada modificador permanente al terminar el foco. Suma sus",
         "  espíritus (agregados menos quitados; un reemplazo cuenta la diferencia) y lo que mueve en la",
         "  mecánica: la planilla corre la fórmula del espíritu vivo (p. ej. Cómputo de la ASC -> producción;",
-        "  Auctoritas de Roma -> organización; Bioacero del EFE -> blindados).",
+        "  Gloria de Roma -> organización; Bioacero del EFE -> blindados).",
         "- Los modificadores van en % (10 = +10%), salvo los que dicen 'por día', 'por semana' o 'por mes'.",
         "- 'Bienes de consumo', 'Desgaste' y los castigos: negativo es bueno (su peso es negativo).",
         "- Las mecánicas se simulan sin el paso del tiempo: no cuenta el crecimiento o el desgaste mensual ni",

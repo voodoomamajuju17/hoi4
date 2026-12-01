@@ -5972,9 +5972,9 @@ trees:
             - SHD_produccion
             - SHD_orden
             - SHD_pueblo
-            min: 45
-            max: 55
-        desc: {english: Needs the three flows between 45 and 55., spanish: Pide los tres caudales entre 45 y 55.}
+            min: 60
+            max: 130
+        desc: {english: Needs the three flows at 60 or more., spanish: Pide los tres caudales en 60 o más.}
         reward:
         - {effect: add_research_slot, value: 1}
         - {effect: add_political_power, value: 150}
@@ -6120,15 +6120,14 @@ trees:
         prerequisites:
         - APF_mil_consejos
         desc:
-          english: 'The Cape''s councils vote to join: +20 Development and +20 Integration.'
-          spanish: 'Los consejos del Cabo votan sumarse: +20 de Desarrollo y +20 de Integración.'
+          english: 'The Cape''s councils vote to join: +30 Integration.'
+          spanish: 'Los consejos del Cabo votan sumarse: +30 de Integración.'
         reward:
         - effect: or_cores       # si ya no es su satélite (análisis 2026-10-01)
           country: ZSA
           kind: satellite
           then:
-          - {effect: add_variable, var: APF_desarrollo_zsa, value: 20}
-          - {effect: add_variable, var: APF_integracion_zsa, value: 20}
+          - {effect: add_variable, var: APF_integracion_zsa, value: 30}
         - {effect: add_political_power, value: 50}
       - id: APF_las_tierras_altas_se_suman
         name: {english: The Highlands Join, spanish: Las Tierras Altas se Suman}
@@ -6137,15 +6136,14 @@ trees:
         prerequisites:
         - APF_mil_consejos
         desc:
-          english: 'The plateau opens its seed banks: +20 Development and +20 Integration.'
-          spanish: 'La meseta abre sus bancos de semillas: +20 de Desarrollo y +20 de Integración.'
+          english: 'The plateau opens its seed banks: +30 Integration.'
+          spanish: 'La meseta abre sus bancos de semillas: +30 de Integración.'
         reward:
         - effect: or_cores       # si ya no es su satélite (análisis 2026-10-01)
           country: ZET
           kind: satellite
           then:
-          - {effect: add_variable, var: APF_desarrollo_zet, value: 20}
-          - {effect: add_variable, var: APF_integracion_zet, value: 20}
+          - {effect: add_variable, var: APF_integracion_zet, value: 30}
         - {effect: add_political_power, value: 50}
       - id: APF_la_constitucion_continental
         name: {english: The Continental Constitution, spanish: La Constitución Continental}
@@ -6884,12 +6882,12 @@ trees:
         icon: GFX_goal_generic_construct_civ_factory
         prerequisites:
         - APF_el_parlamento_de_los_pueblos
-        desc: {english: Development +15 in both members., spanish: Desarrollo +15 en los dos miembros.}
+        desc: {english: Integration +15 in both members., spanish: Integración +15 en los dos miembros.}
         reward:
-        - {effect: add_variable, var: APF_desarrollo_zet, value: 15}
-        - {effect: add_variable, var: APF_desarrollo_zsa, value: 15}
-        - {effect: clamp, var: APF_desarrollo_zet, min: 0, max: 100}
-        - {effect: clamp, var: APF_desarrollo_zsa, min: 0, max: 100}
+        - {effect: add_variable, var: APF_integracion_zet, value: 15}
+        - {effect: add_variable, var: APF_integracion_zsa, value: 15}
+        - {effect: clamp, var: APF_integracion_zet, min: 0, max: 100}
+        - {effect: clamp, var: APF_integracion_zsa, min: 0, max: 100}
       - id: APF_africa_unida
         name: {english: Africa United, spanish: África Unida}
         days: 105
@@ -6906,7 +6904,7 @@ trees:
     default: false
     shared_focus_trees: []
     design: '"Las Ocho Potencias" (2026-09-23), tabla de premios nueva. El Principado (Varro) contra el Año de los Cuatro Imperatores (Arbogast).
-      Legiones con prestigio y Auctoritas Militaris. Ids alineados con el pack de íconos.'
+      Legiones con prestigio y Gloria. Ids alineados con el pack de íconos.'
     branches:
     - id: principado
       ai_factor: 3        # rama política: la IA la hacía al final (2026-10-01); 5 era demasiado (2026-10-02)
@@ -6921,7 +6919,7 @@ trees:
           spanish: Las legiones hicieron Imperator a Varro. Ahora el Senado tiene que confirmarlo.
         reward:
         - {effect: add_political_power, value: 100}
-        - {effect: add_variable, var: NRE_auctoritas, value: 5}
+        - {effect: add_variable, var: NRE_gloria, value: 5}
         - {effect: run, value: NRE_recalcular_legiones}
       - id: NRE_el_consilium
         name: {english: The Consilium, spanish: El Consilium}
@@ -7119,7 +7117,7 @@ trees:
         - {effect: flag, value: NRE_aclamacion_reciente, days: 180}
         - {effect: add_stability, value: -0.1}
         - {effect: add_variable, var: NRE_prestigio_italica, value: 10}
-        - {effect: add_variable, var: NRE_auctoritas, value: 15}
+        - {effect: add_variable, var: NRE_gloria, value: 15}
         - {effect: event, id: meganations_nre.1, days: 1}
         - {effect: run, value: NRE_recalcular_legiones}
         - {effect: remove_idea, value: NRE_senado_corrupto}
@@ -7136,7 +7134,7 @@ trees:
         reward:
         - {effect: army_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: add_ideas, value: NRE_guardia_pretoriana}
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: run, value: NRE_recalcular_legiones}
       - id: NRE_los_donativos
         name: {english: The Donatives, spanish: Los Donativos}
@@ -7161,7 +7159,7 @@ trees:
           english: Every legion names its candidate. Every candidate needs soldiers.
           spanish: Cada legión nombra a su candidato. Cada candidato necesita soldados.
         reward:
-        - {effect: add_variable, var: NRE_auctoritas, value: 15}
+        - {effect: add_variable, var: NRE_gloria, value: 15}
         - {effect: add_war_support, value: 0.05}
         - {effect: add_manpower, value: 200000}
         - {effect: run, value: NRE_recalcular_legiones}
@@ -7192,7 +7190,7 @@ trees:
           country: ZWE
           then:
           - {effect: wargoal, target: ZWE, type: annex_everything}
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: run, value: NRE_recalcular_legiones}
         - {effect: army_experience, value: 50}
       - id: NRE_el_imperio_de_las_legiones
@@ -7206,7 +7204,7 @@ trees:
           spanish: Roma no tiene fuerzas armadas. Las fuerzas armadas tienen Roma.
         reward:
         - {effect: swap_ideas, remove: NRE_ano_de_los_cuatro, add: NRE_imperio_de_las_legiones}
-        - {effect: add_variable, var: NRE_auctoritas, value: 20}
+        - {effect: add_variable, var: NRE_gloria, value: 20}
         - {effect: run, value: NRE_recalcular_legiones}
         - {effect: add_research_slot, value: 1}
     - id: destino
@@ -7257,9 +7255,9 @@ trees:
         - NRE_los_juegos_de_la_victoria
         desc:
           english: Unlocks the decision to proclaim The Eternal Roman Empire. Requires controlling at least two thirds of Hispania (Madrid, Lisbon), Egypt (Alexandria, Suez),
-            Tripoli, Britannia (London), Crimea and Sofia; 70 divisions, 50 Auctoritas and 50% stability.
+            Tripoli, Britannia (London), Crimea and Sofia; 70 divisions, 50 Gloria and 50% stability.
           spanish: Destraba la decisión de proclamar El Imperio Romano Eterno. Pide controlar al menos dos tercios de Hispania (Madrid, Lisboa), Egipto (Alejandría, Suez),
-            Trípoli, Britania (Londres), Crimea y Sofía; 70 divisiones, 50 de Auctoritas y 50% de estabilidad.
+            Trípoli, Britania (Londres), Crimea y Sofía; 70 divisiones, 50 de Gloria y 50% de estabilidad.
         reward:
         - {effect: flag, value: NRE_destino_abierto}
         # 2026-10-02 (pedido del usuario): la forma final trae sus medios. Reclamos
@@ -7562,7 +7560,7 @@ trees:
         reward:
         - {effect: army_experience, value: 25}   # 2026-11-07: experiencia en focos militares
         - {effect: tech_bonus, category: infantry_weapons, bonus: 0.5, uses: 1}
-        - {effect: add_variable, var: NRE_auctoritas, value: 5}
+        - {effect: add_variable, var: NRE_gloria, value: 5}
         - {effect: run, value: NRE_recalcular_legiones}
       - id: NRE_legio_i_italica
         name: {english: Legio I Italica, spanish: Legio I Italica}
@@ -7575,7 +7573,7 @@ trees:
           spanish: La primera legión del Imperio. Prestigio +15.
         reward:
         - {effect: add_variable, var: NRE_prestigio_italica, value: 15}
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: tech_bonus, category: infantry_weapons, bonus: 0.5, uses: 1}
         - {effect: run, value: NRE_recalcular_legiones}
       - id: NRE_legio_v_macedonica
@@ -7739,7 +7737,7 @@ trees:
         desc: {english: 'In Rome, officers are the currency.', spanish: 'En Roma, los oficiales son la moneda.'}
         reward:
         - {effect: army_experience, value: 25}   # 2026-11-07: experiencia en focos militares
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: run, value: NRE_recalcular_legiones}
       - id: NRE_los_tribunos
         name: {english: The Military Tribunes, spanish: Los Tribunos Militares}
@@ -7761,7 +7759,7 @@ trees:
         desc: {english: The backbone of every legion., spanish: La columna vertebral de cada legión.}
         reward:
         - {effect: army_experience, value: 50}
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: run, value: NRE_recalcular_legiones}
       - id: NRE_los_veteranos
         name: {english: The Veterans, spanish: Los Veteranos}
@@ -7772,7 +7770,7 @@ trees:
         - NRE_los_centuriones
         desc: {english: Every legion +10 prestige., spanish: Cada legión +10 de prestigio.}
         reward:
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: add_variable, var: NRE_prestigio_italica, value: 10}
         - {effect: add_variable, var: NRE_prestigio_macedonica, value: 10}
         - {effect: add_variable, var: NRE_prestigio_fulminata, value: 10}
@@ -7787,7 +7785,7 @@ trees:
           english: The legions march through Rome with their spoils.
           spanish: Las legiones desfilan por Roma con su botín.
         reward:
-        - {effect: add_variable, var: NRE_auctoritas, value: 20}
+        - {effect: add_variable, var: NRE_gloria, value: 20}
         - {effect: add_war_support, value: 0.05}
         - {effect: add_political_power, value: 50}
         - {effect: run, value: NRE_recalcular_legiones}
@@ -7802,7 +7800,7 @@ trees:
           spanish: Cuatro letras en cada estandarte, cada edificio, cada moneda.
         reward:
         - {effect: add_ideas, value: NRE_spqr_idea}
-        - {effect: add_variable, var: NRE_auctoritas, value: 25}
+        - {effect: add_variable, var: NRE_gloria, value: 25}
         - {effect: run, value: NRE_recalcular_legiones}
     - id: el_limes
       name: {english: The Limes, spanish: El Limes}
@@ -7814,9 +7812,9 @@ trees:
         icon: GFX_goal_generic_defence
         prerequisites:
         - NRE_la_aclamacion_confirmada
-        desc: {english: Auctoritas +10., spanish: Auctoritas +10.}
+        desc: {english: Gloria +10., spanish: Gloria +10.}
         reward:
-        - {effect: add_variable, var: NRE_auctoritas, value: 10}
+        - {effect: add_variable, var: NRE_gloria, value: 10}
         - {effect: add_political_power, value: 50}
         - {effect: run, value: NRE_recalcular_legiones}
       - id: NRE_colonias_de_veteranos
@@ -7826,8 +7824,8 @@ trees:
         prerequisites:
         - NRE_el_limes
         desc:
-          english: In peace, Auctoritas falls only 1 per month.
-          spanish: En paz la Auctoritas baja solo 1 por mes.
+          english: In peace, Gloria falls only 1 per month.
+          spanish: En paz la Gloria baja solo 1 por mes.
         reward:
         - {effect: add_ideas, value: NRE_espiritu_colonias_veteranos}
       - id: NRE_los_castra
@@ -7865,14 +7863,14 @@ trees:
         prerequisites:
         - NRE_la_disciplina_del_limes
         desc:
-          english: Stability +10%, every legion +5, Auctoritas +5.
-          spanish: Estabilidad +10%, cada legión +5, Auctoritas +5.
+          english: Stability +10%, every legion +5, Gloria +5.
+          spanish: Estabilidad +10%, cada legión +5, Gloria +5.
         reward:
         - {effect: add_stability, value: 0.1}
         - {effect: add_variable, var: NRE_prestigio_italica, value: 5}
         - {effect: add_variable, var: NRE_prestigio_macedonica, value: 5}
         - {effect: add_variable, var: NRE_prestigio_fulminata, value: 5}
-        - {effect: add_variable, var: NRE_auctoritas, value: 5}
+        - {effect: add_variable, var: NRE_gloria, value: 5}
         - {effect: run, value: NRE_recalcular_legiones}
       - id: NRE_roma_aeterna
         name: {english: Roma Aeterna, spanish: Roma Aeterna}

@@ -3077,20 +3077,22 @@ categories:
     - generic_construction
     name: {english: Federal Integration, spanish: La Integración Federal}
     desc:
-      english: 'HOW THE FEDERATION WORKS\nDevelopment = how much the Federation has invested in a member. Every investment builds it a factory and
-        adds +20.\nIntegration = how far that member has joined the Federation. Under Amara it can never pass Development: invest first, integrate
-        later. At 100 the member joins the APF with cores.\n\nHighlands: Development [?APF_desarrollo_zet], Integration [?APF_integracion_zet]\nCape:
-        Development [?APF_desarrollo_zsa], Integration [?APF_integracion_zsa]\nCongo Confederation: Development [?APF_desarrollo_zco], Integration [?APF_integracion_zco]\nAngolan Union: Development [?APF_desarrollo_zao], Integration [?APF_integracion_zao]\nMozambique League: Development [?APF_desarrollo_zmz], Integration [?APF_integracion_zmz]\nRed Island Assembly: Development [?APF_desarrollo_zmg], Integration [?APF_integracion_zmg]\nRift Federation: Development [?APF_desarrollo_zke], Integration [?APF_integracion_zke]\nRegional tension: [?APF_tension] / 100  ->  stability [?APF_ef_tension_ver]%\nWhat
-        is invested in the members speeds up APF construction: +[?APF_ef_desarrollo_ver]%\n\nTENSION: every investment +3 (the others want theirs);
-        every integration +5 (+10 under Diallo); every half-integrated member (Integration 40 to 99) +1 per month. It falls 3 per month and with
-        the Assembly of the Councils.\n50 or more: Restless Councils. 75 or more: the councils may rise.'
-      spanish: 'CÓMO FUNCIONA LA FEDERACIÓN\nDesarrollo = cuánto invirtió la Federación en un miembro. Cada inversión le construye una fábrica y
-        le suma +20.\nIntegración = cuánto se sumó ese miembro a la Federación. Con Amara nunca puede pasar al Desarrollo: primero se invierte,
-        después se integra. En 100 el miembro se suma a la APF con núcleos.\n\nTierras Altas: Desarrollo [?APF_desarrollo_zet], Integración [?APF_integracion_zet]\nCabo:
-        Desarrollo [?APF_desarrollo_zsa], Integración [?APF_integracion_zsa]\nConfederación del Congo: Desarrollo [?APF_desarrollo_zco], Integración [?APF_integracion_zco]\nUnión de Angola: Desarrollo [?APF_desarrollo_zao], Integración [?APF_integracion_zao]\nLiga de Mozambique: Desarrollo [?APF_desarrollo_zmz], Integración [?APF_integracion_zmz]\nAsamblea de la Isla Roja: Desarrollo [?APF_desarrollo_zmg], Integración [?APF_integracion_zmg]\nFederación del Rift: Desarrollo [?APF_desarrollo_zke], Integración [?APF_integracion_zke]\nTensión regional: [?APF_tension] / 100  ->  estabilidad [?APF_ef_tension_ver]%\nLo
-        invertido en los miembros acelera la construcción de la APF: +[?APF_ef_desarrollo_ver]%\n\nLA TENSIÓN: cada inversión +3 (los demás piden
-        lo suyo); cada integración +5 (+10 con Diallo); cada miembro a medio integrar (Integración de 40 a 99) +1 por mes. Baja 3 por mes y con
-        la Asamblea de los Consejos.\n50 o más: Consejos Inquietos. 75 o más: los consejos pueden levantarse.'
+      english: 'HOW THE FEDERATION WORKS\nOne bar per member: Integration, 0 to 100. Every "Integrate" builds a factory in that member and adds
+        +20 (+30 under Diallo). Until the Federation opens integration (A Thousand Councils or The Parliament of the Peoples) it stops at 60. After
+        that, at 100 the member joins the APF with cores.\n\nHighlands: [?APF_integracion_zet]\nCape: [?APF_integracion_zsa]\nCongo Confederation:
+        [?APF_integracion_zco]\nAngolan Union: [?APF_integracion_zao]\nMozambique League: [?APF_integracion_zmz]\nRed Island Assembly:
+        [?APF_integracion_zmg]\nRift Federation: [?APF_integracion_zke]\n\nWHAT IT GIVES NOW: APF construction +[?APF_ef_desarrollo_ver]% (it
+        grows with every point of Integration), stability [?APF_ef_tension_ver]% from the tension.\n\nTENSION ([?APF_tension] / 100): every
+        integration +5 (+10 under Diallo); every half-integrated member (40 to 99) +1 per month. It falls 3 per month and with the Assembly of
+        the Councils.\n50 or more: Restless Councils. 75 or more: the councils may rise.'
+      spanish: 'CÓMO FUNCIONA LA FEDERACIÓN\nUna barra por miembro: la Integración, de 0 a 100. Cada "Integrar" le construye una fábrica a ese
+        miembro y suma +20 (+30 con Diallo). Hasta que la Federación abre la integración (Mil Consejos o El Parlamento de los Pueblos) frena
+        en 60. Después, en 100 el miembro se suma a la APF con núcleos.\n\nTierras Altas: [?APF_integracion_zet]\nCabo: [?APF_integracion_zsa]\nConfederación
+        del Congo: [?APF_integracion_zco]\nUnión de Angola: [?APF_integracion_zao]\nLiga de Mozambique: [?APF_integracion_zmz]\nAsamblea de la
+        Isla Roja: [?APF_integracion_zmg]\nFederación del Rift: [?APF_integracion_zke]\n\nLO QUE DA AHORA: construcción de la APF +[?APF_ef_desarrollo_ver]%
+        (crece con cada punto de Integración), estabilidad [?APF_ef_tension_ver]% por la tensión.\n\nLA TENSIÓN ([?APF_tension] / 100): cada
+        integración +5 (+10 con Diallo); cada miembro a medio integrar (de 40 a 99) +1 por mes. Baja 3 por mes y con la Asamblea de los
+        Consejos.\n50 o más: Consejos Inquietos. 75 o más: los consejos pueden levantarse.'
     src: user_design
     decisions:
     - id: APF_como_se_juega
@@ -3105,66 +3107,43 @@ categories:
       - {effect: event, id: meganations_apf.29}
       ai: {factor: 0}
       src: user_decision
-    - id: APF_invertir_zet
+    - id: APF_integrar_zet
+      # 2026-12-01: Desarrollo e Integración se fundieron en una sola barra.
+      # Una decisión: fábrica + Integración. Sin el foco que abre la
+      # integración, frena en 60 y no anexa.
       name:
-        english: Invest in Highlands Federation (Development +20)
-        spanish: Invertir en la Federación de las Tierras Altas (Desarrollo +20)
+        english: Integrate Highlands Federation (one factory, Integration +20)
+        spanish: Integrar la Federación de las Tierras Altas (una fábrica, Integración +20)
       desc:
-        english: 'Congress money for the Highlands Federation: +20 Development and a factory there.'
-        spanish: 'Plata del Congreso para la Federación de las Tierras Altas: +20 de Desarrollo y una fábrica allá.'
+        english: 'Builds a factory there and adds +20 Integration (+30 under Diallo). Before the Federation opens integration it stops at 60;
+          after, at 100 the member joins the APF with cores. Tension +5 (+10 under Diallo).'
+        spanish: 'Le construye una fábrica y suma +20 de Integración (+30 con Diallo). Antes de que la Federación abra la integración frena en
+          60; después, en 100 el miembro se suma a la APF con núcleos. Tensión +5 (+10 con Diallo).'
       icon_prefer:
+      - generic_political_actions
       - generic_construction
-      - generic_industry
       cost: 35
       cooldown_days: 45
       visible: {country: {tag: ZET, when: {subject_of: APF}}}
       available:
-        variable_below: {var: APF_desarrollo_zet, value: 100}
+        any:
+        - {flag: APF_integracion_abierta}
+        - variable_below: {var: APF_integracion_zet, value: 60}
       effects:
-      - {effect: add_variable, var: APF_desarrollo_zet, value: 20}
-      - {effect: clamp, var: APF_desarrollo_zet, min: 0, max: 100}
       - effect: scope
         target: ZET
         effects:
         - {effect: build, building: industrial_complex, level: 1}
-      - {effect: add_variable, var: APF_tension, value: 3}
-      ai:
-        factor: 4
-        modifiers:
-        # 2026-10-27: la IA invierte donde la integración está trabada (con
-        # Amara no puede pasar al Desarrollo), no en los siete a la vez
-        - factor: 0
-          when:
-            variable_at_least: {var: APF_tension, value: 60}
-        - factor: 0.2
-          when:
-            variable_at_least: {var: APF_desarrollo_zet, value: 70}
-        - factor: 3
-          when:
-            variable_at_least: {var: APF_integracion_zet, value: APF_desarrollo_zet}
-    - id: APF_integrar_zet
-      name:
-        english: Integrate Highlands Federation (Integration +20)
-        spanish: Integrar la Federación de las Tierras Altas (Integración +20)
-      desc:
-        english: Under Amara, Integration grows +20 and can never pass Development. Under Diallo, +30 and it can. At 100 the member joins with cores.
-        spanish: Con Amara, la Integración sube +20 y nunca puede pasar al Desarrollo. Con Diallo, +30 y sí puede. En 100 el miembro se suma con
-          núcleos.
-      icon_prefer:
-      - generic_political_actions
-      cost: 35
-      cooldown_days: 45
-      visible: {flag: APF_integracion_abierta, country: {tag: ZET, when: {subject_of: APF}}}
-      available:
-        any:
-        - {flag: APF_diallo}
-        - variable_at_least: {var: APF_desarrollo_zet, value: APF_integracion_zet}
-      effects:
       - {effect: add_variable, var: APF_integracion_zet, value: 20}
       - effect: if
         when: {flag: APF_diallo}
         then:
         - {effect: add_variable, var: APF_integracion_zet, value: 10}
+      - effect: if
+        when:
+          not: {flag: APF_integracion_abierta}
+        then:
+        - {effect: clamp, var: APF_integracion_zet, min: 0, max: 60}
       - effect: if
         when:
           variable_at_least: {var: APF_integracion_zet, value: 100}
@@ -3205,66 +3184,43 @@ categories:
         - factor: 4
           when:
             variable_at_least: {var: APF_integracion_zet, value: 40}
-    - id: APF_invertir_zsa
+    - id: APF_integrar_zsa
+      # 2026-12-01: Desarrollo e Integración se fundieron en una sola barra.
+      # Una decisión: fábrica + Integración. Sin el foco que abre la
+      # integración, frena en 60 y no anexa.
       name:
-        english: Invest in Cape Federation (Development +20)
-        spanish: Invertir en la Federación del Cabo (Desarrollo +20)
+        english: Integrate Cape Federation (one factory, Integration +20)
+        spanish: Integrar la Federación del Cabo (una fábrica, Integración +20)
       desc:
-        english: 'Congress money for the Cape Federation: +20 Development and a factory there.'
-        spanish: 'Plata del Congreso para la Federación del Cabo: +20 de Desarrollo y una fábrica allá.'
+        english: 'Builds a factory there and adds +20 Integration (+30 under Diallo). Before the Federation opens integration it stops at 60;
+          after, at 100 the member joins the APF with cores. Tension +5 (+10 under Diallo).'
+        spanish: 'Le construye una fábrica y suma +20 de Integración (+30 con Diallo). Antes de que la Federación abra la integración frena en
+          60; después, en 100 el miembro se suma a la APF con núcleos. Tensión +5 (+10 con Diallo).'
       icon_prefer:
+      - generic_political_actions
       - generic_construction
-      - generic_industry
       cost: 35
       cooldown_days: 45
       visible: {country: {tag: ZSA, when: {subject_of: APF}}}
       available:
-        variable_below: {var: APF_desarrollo_zsa, value: 100}
+        any:
+        - {flag: APF_integracion_abierta}
+        - variable_below: {var: APF_integracion_zsa, value: 60}
       effects:
-      - {effect: add_variable, var: APF_desarrollo_zsa, value: 20}
-      - {effect: clamp, var: APF_desarrollo_zsa, min: 0, max: 100}
       - effect: scope
         target: ZSA
         effects:
         - {effect: build, building: industrial_complex, level: 1}
-      - {effect: add_variable, var: APF_tension, value: 3}
-      ai:
-        factor: 4
-        modifiers:
-        # 2026-10-27: la IA invierte donde la integración está trabada (con
-        # Amara no puede pasar al Desarrollo), no en los siete a la vez
-        - factor: 0
-          when:
-            variable_at_least: {var: APF_tension, value: 60}
-        - factor: 0.2
-          when:
-            variable_at_least: {var: APF_desarrollo_zsa, value: 70}
-        - factor: 3
-          when:
-            variable_at_least: {var: APF_integracion_zsa, value: APF_desarrollo_zsa}
-    - id: APF_integrar_zsa
-      name:
-        english: Integrate Cape Federation (Integration +20)
-        spanish: Integrar la Federación del Cabo (Integración +20)
-      desc:
-        english: Under Amara, Integration grows +20 and can never pass Development. Under Diallo, +30 and it can. At 100 the member joins with cores.
-        spanish: Con Amara, la Integración sube +20 y nunca puede pasar al Desarrollo. Con Diallo, +30 y sí puede. En 100 el miembro se suma con
-          núcleos.
-      icon_prefer:
-      - generic_political_actions
-      cost: 35
-      cooldown_days: 45
-      visible: {flag: APF_integracion_abierta, country: {tag: ZSA, when: {subject_of: APF}}}
-      available:
-        any:
-        - {flag: APF_diallo}
-        - variable_at_least: {var: APF_desarrollo_zsa, value: APF_integracion_zsa}
-      effects:
       - {effect: add_variable, var: APF_integracion_zsa, value: 20}
       - effect: if
         when: {flag: APF_diallo}
         then:
         - {effect: add_variable, var: APF_integracion_zsa, value: 10}
+      - effect: if
+        when:
+          not: {flag: APF_integracion_abierta}
+        then:
+        - {effect: clamp, var: APF_integracion_zsa, min: 0, max: 60}
       - effect: if
         when:
           variable_at_least: {var: APF_integracion_zsa, value: 100}
@@ -3305,66 +3261,43 @@ categories:
         - factor: 4
           when:
             variable_at_least: {var: APF_integracion_zsa, value: 40}
-    - id: APF_invertir_zco
+    - id: APF_integrar_zco
+      # 2026-12-01: Desarrollo e Integración se fundieron en una sola barra.
+      # Una decisión: fábrica + Integración. Sin el foco que abre la
+      # integración, frena en 60 y no anexa.
       name:
-        english: Invest in Congo Confederation (Development +20)
-        spanish: Invertir en la Confederación del Congo (Desarrollo +20)
+        english: Integrate Congo Confederation (one factory, Integration +20)
+        spanish: Integrar la Confederación del Congo (una fábrica, Integración +20)
       desc:
-        english: 'Congress money for the Congo Confederation: +20 Development and a factory there.'
-        spanish: 'Plata del Congreso para la Confederación del Congo: +20 de Desarrollo y una fábrica allá.'
+        english: 'Builds a factory there and adds +20 Integration (+30 under Diallo). Before the Federation opens integration it stops at 60;
+          after, at 100 the member joins the APF with cores. Tension +5 (+10 under Diallo).'
+        spanish: 'Le construye una fábrica y suma +20 de Integración (+30 con Diallo). Antes de que la Federación abra la integración frena en
+          60; después, en 100 el miembro se suma a la APF con núcleos. Tensión +5 (+10 con Diallo).'
       icon_prefer:
+      - generic_political_actions
       - generic_construction
-      - generic_industry
       cost: 35
       cooldown_days: 45
       visible: {country: {tag: ZCO, when: {subject_of: APF}}}
       available:
-        variable_below: {var: APF_desarrollo_zco, value: 100}
+        any:
+        - {flag: APF_integracion_abierta}
+        - variable_below: {var: APF_integracion_zco, value: 60}
       effects:
-      - {effect: add_variable, var: APF_desarrollo_zco, value: 20}
-      - {effect: clamp, var: APF_desarrollo_zco, min: 0, max: 100}
       - effect: scope
         target: ZCO
         effects:
         - {effect: build, building: industrial_complex, level: 1}
-      - {effect: add_variable, var: APF_tension, value: 3}
-      ai:
-        factor: 4
-        modifiers:
-        # 2026-10-27: la IA invierte donde la integración está trabada (con
-        # Amara no puede pasar al Desarrollo), no en los siete a la vez
-        - factor: 0
-          when:
-            variable_at_least: {var: APF_tension, value: 60}
-        - factor: 0.2
-          when:
-            variable_at_least: {var: APF_desarrollo_zco, value: 70}
-        - factor: 3
-          when:
-            variable_at_least: {var: APF_integracion_zco, value: APF_desarrollo_zco}
-    - id: APF_integrar_zco
-      name:
-        english: Integrate Congo Confederation (Integration +20)
-        spanish: Integrar la Confederación del Congo (Integración +20)
-      desc:
-        english: Under Amara, Integration grows +20 and can never pass Development. Under Diallo, +30 and it can. At 100 the member joins with cores.
-        spanish: Con Amara, la Integración sube +20 y nunca puede pasar al Desarrollo. Con Diallo, +30 y sí puede. En 100 el miembro se suma con
-          núcleos.
-      icon_prefer:
-      - generic_political_actions
-      cost: 35
-      cooldown_days: 45
-      visible: {flag: APF_integracion_abierta, country: {tag: ZCO, when: {subject_of: APF}}}
-      available:
-        any:
-        - {flag: APF_diallo}
-        - variable_at_least: {var: APF_desarrollo_zco, value: APF_integracion_zco}
-      effects:
       - {effect: add_variable, var: APF_integracion_zco, value: 20}
       - effect: if
         when: {flag: APF_diallo}
         then:
         - {effect: add_variable, var: APF_integracion_zco, value: 10}
+      - effect: if
+        when:
+          not: {flag: APF_integracion_abierta}
+        then:
+        - {effect: clamp, var: APF_integracion_zco, min: 0, max: 60}
       - effect: if
         when:
           variable_at_least: {var: APF_integracion_zco, value: 100}
@@ -3405,66 +3338,43 @@ categories:
         - factor: 4
           when:
             variable_at_least: {var: APF_integracion_zco, value: 40}
-    - id: APF_invertir_zao
+    - id: APF_integrar_zao
+      # 2026-12-01: Desarrollo e Integración se fundieron en una sola barra.
+      # Una decisión: fábrica + Integración. Sin el foco que abre la
+      # integración, frena en 60 y no anexa.
       name:
-        english: Invest in Angolan Union (Development +20)
-        spanish: Invertir en la Unión de Angola (Desarrollo +20)
+        english: Integrate Angolan Union (one factory, Integration +20)
+        spanish: Integrar la Unión de Angola (una fábrica, Integración +20)
       desc:
-        english: 'Congress money for the Angolan Union: +20 Development and a factory there.'
-        spanish: 'Plata del Congreso para la Unión de Angola: +20 de Desarrollo y una fábrica allá.'
+        english: 'Builds a factory there and adds +20 Integration (+30 under Diallo). Before the Federation opens integration it stops at 60;
+          after, at 100 the member joins the APF with cores. Tension +5 (+10 under Diallo).'
+        spanish: 'Le construye una fábrica y suma +20 de Integración (+30 con Diallo). Antes de que la Federación abra la integración frena en
+          60; después, en 100 el miembro se suma a la APF con núcleos. Tensión +5 (+10 con Diallo).'
       icon_prefer:
+      - generic_political_actions
       - generic_construction
-      - generic_industry
       cost: 35
       cooldown_days: 45
       visible: {country: {tag: ZAO, when: {subject_of: APF}}}
       available:
-        variable_below: {var: APF_desarrollo_zao, value: 100}
+        any:
+        - {flag: APF_integracion_abierta}
+        - variable_below: {var: APF_integracion_zao, value: 60}
       effects:
-      - {effect: add_variable, var: APF_desarrollo_zao, value: 20}
-      - {effect: clamp, var: APF_desarrollo_zao, min: 0, max: 100}
       - effect: scope
         target: ZAO
         effects:
         - {effect: build, building: industrial_complex, level: 1}
-      - {effect: add_variable, var: APF_tension, value: 3}
-      ai:
-        factor: 4
-        modifiers:
-        # 2026-10-27: la IA invierte donde la integración está trabada (con
-        # Amara no puede pasar al Desarrollo), no en los siete a la vez
-        - factor: 0
-          when:
-            variable_at_least: {var: APF_tension, value: 60}
-        - factor: 0.2
-          when:
-            variable_at_least: {var: APF_desarrollo_zao, value: 70}
-        - factor: 3
-          when:
-            variable_at_least: {var: APF_integracion_zao, value: APF_desarrollo_zao}
-    - id: APF_integrar_zao
-      name:
-        english: Integrate Angolan Union (Integration +20)
-        spanish: Integrar la Unión de Angola (Integración +20)
-      desc:
-        english: Under Amara, Integration grows +20 and can never pass Development. Under Diallo, +30 and it can. At 100 the member joins with cores.
-        spanish: Con Amara, la Integración sube +20 y nunca puede pasar al Desarrollo. Con Diallo, +30 y sí puede. En 100 el miembro se suma con
-          núcleos.
-      icon_prefer:
-      - generic_political_actions
-      cost: 35
-      cooldown_days: 45
-      visible: {flag: APF_integracion_abierta, country: {tag: ZAO, when: {subject_of: APF}}}
-      available:
-        any:
-        - {flag: APF_diallo}
-        - variable_at_least: {var: APF_desarrollo_zao, value: APF_integracion_zao}
-      effects:
       - {effect: add_variable, var: APF_integracion_zao, value: 20}
       - effect: if
         when: {flag: APF_diallo}
         then:
         - {effect: add_variable, var: APF_integracion_zao, value: 10}
+      - effect: if
+        when:
+          not: {flag: APF_integracion_abierta}
+        then:
+        - {effect: clamp, var: APF_integracion_zao, min: 0, max: 60}
       - effect: if
         when:
           variable_at_least: {var: APF_integracion_zao, value: 100}
@@ -3505,66 +3415,43 @@ categories:
         - factor: 4
           when:
             variable_at_least: {var: APF_integracion_zao, value: 40}
-    - id: APF_invertir_zmz
+    - id: APF_integrar_zmz
+      # 2026-12-01: Desarrollo e Integración se fundieron en una sola barra.
+      # Una decisión: fábrica + Integración. Sin el foco que abre la
+      # integración, frena en 60 y no anexa.
       name:
-        english: Invest in Mozambique League (Development +20)
-        spanish: Invertir en la Liga de Mozambique (Desarrollo +20)
+        english: Integrate Mozambique League (one factory, Integration +20)
+        spanish: Integrar la Liga de Mozambique (una fábrica, Integración +20)
       desc:
-        english: 'Congress money for the Mozambique League: +20 Development and a factory there.'
-        spanish: 'Plata del Congreso para la Liga de Mozambique: +20 de Desarrollo y una fábrica allá.'
+        english: 'Builds a factory there and adds +20 Integration (+30 under Diallo). Before the Federation opens integration it stops at 60;
+          after, at 100 the member joins the APF with cores. Tension +5 (+10 under Diallo).'
+        spanish: 'Le construye una fábrica y suma +20 de Integración (+30 con Diallo). Antes de que la Federación abra la integración frena en
+          60; después, en 100 el miembro se suma a la APF con núcleos. Tensión +5 (+10 con Diallo).'
       icon_prefer:
+      - generic_political_actions
       - generic_construction
-      - generic_industry
       cost: 35
       cooldown_days: 45
       visible: {country: {tag: ZMZ, when: {subject_of: APF}}}
       available:
-        variable_below: {var: APF_desarrollo_zmz, value: 100}
+        any:
+        - {flag: APF_integracion_abierta}
+        - variable_below: {var: APF_integracion_zmz, value: 60}
       effects:
-      - {effect: add_variable, var: APF_desarrollo_zmz, value: 20}
-      - {effect: clamp, var: APF_desarrollo_zmz, min: 0, max: 100}
       - effect: scope
         target: ZMZ
         effects:
         - {effect: build, building: industrial_complex, level: 1}
-      - {effect: add_variable, var: APF_tension, value: 3}
-      ai:
-        factor: 4
-        modifiers:
-        # 2026-10-27: la IA invierte donde la integración está trabada (con
-        # Amara no puede pasar al Desarrollo), no en los siete a la vez
-        - factor: 0
-          when:
-            variable_at_least: {var: APF_tension, value: 60}
-        - factor: 0.2
-          when:
-            variable_at_least: {var: APF_desarrollo_zmz, value: 70}
-        - factor: 3
-          when:
-            variable_at_least: {var: APF_integracion_zmz, value: APF_desarrollo_zmz}
-    - id: APF_integrar_zmz
-      name:
-        english: Integrate Mozambique League (Integration +20)
-        spanish: Integrar la Liga de Mozambique (Integración +20)
-      desc:
-        english: Under Amara, Integration grows +20 and can never pass Development. Under Diallo, +30 and it can. At 100 the member joins with cores.
-        spanish: Con Amara, la Integración sube +20 y nunca puede pasar al Desarrollo. Con Diallo, +30 y sí puede. En 100 el miembro se suma con
-          núcleos.
-      icon_prefer:
-      - generic_political_actions
-      cost: 35
-      cooldown_days: 45
-      visible: {flag: APF_integracion_abierta, country: {tag: ZMZ, when: {subject_of: APF}}}
-      available:
-        any:
-        - {flag: APF_diallo}
-        - variable_at_least: {var: APF_desarrollo_zmz, value: APF_integracion_zmz}
-      effects:
       - {effect: add_variable, var: APF_integracion_zmz, value: 20}
       - effect: if
         when: {flag: APF_diallo}
         then:
         - {effect: add_variable, var: APF_integracion_zmz, value: 10}
+      - effect: if
+        when:
+          not: {flag: APF_integracion_abierta}
+        then:
+        - {effect: clamp, var: APF_integracion_zmz, min: 0, max: 60}
       - effect: if
         when:
           variable_at_least: {var: APF_integracion_zmz, value: 100}
@@ -3605,66 +3492,43 @@ categories:
         - factor: 4
           when:
             variable_at_least: {var: APF_integracion_zmz, value: 40}
-    - id: APF_invertir_zmg
+    - id: APF_integrar_zmg
+      # 2026-12-01: Desarrollo e Integración se fundieron en una sola barra.
+      # Una decisión: fábrica + Integración. Sin el foco que abre la
+      # integración, frena en 60 y no anexa.
       name:
-        english: Invest in Red Island Assembly (Development +20)
-        spanish: Invertir en la Asamblea de la Isla Roja (Desarrollo +20)
+        english: Integrate Red Island Assembly (one factory, Integration +20)
+        spanish: Integrar la Asamblea de la Isla Roja (una fábrica, Integración +20)
       desc:
-        english: 'Congress money for the Red Island Assembly: +20 Development and a factory there.'
-        spanish: 'Plata del Congreso para la Asamblea de la Isla Roja: +20 de Desarrollo y una fábrica allá.'
+        english: 'Builds a factory there and adds +20 Integration (+30 under Diallo). Before the Federation opens integration it stops at 60;
+          after, at 100 the member joins the APF with cores. Tension +5 (+10 under Diallo).'
+        spanish: 'Le construye una fábrica y suma +20 de Integración (+30 con Diallo). Antes de que la Federación abra la integración frena en
+          60; después, en 100 el miembro se suma a la APF con núcleos. Tensión +5 (+10 con Diallo).'
       icon_prefer:
+      - generic_political_actions
       - generic_construction
-      - generic_industry
       cost: 35
       cooldown_days: 45
       visible: {country: {tag: ZMG, when: {subject_of: APF}}}
       available:
-        variable_below: {var: APF_desarrollo_zmg, value: 100}
+        any:
+        - {flag: APF_integracion_abierta}
+        - variable_below: {var: APF_integracion_zmg, value: 60}
       effects:
-      - {effect: add_variable, var: APF_desarrollo_zmg, value: 20}
-      - {effect: clamp, var: APF_desarrollo_zmg, min: 0, max: 100}
       - effect: scope
         target: ZMG
         effects:
         - {effect: build, building: industrial_complex, level: 1}
-      - {effect: add_variable, var: APF_tension, value: 3}
-      ai:
-        factor: 4
-        modifiers:
-        # 2026-10-27: la IA invierte donde la integración está trabada (con
-        # Amara no puede pasar al Desarrollo), no en los siete a la vez
-        - factor: 0
-          when:
-            variable_at_least: {var: APF_tension, value: 60}
-        - factor: 0.2
-          when:
-            variable_at_least: {var: APF_desarrollo_zmg, value: 70}
-        - factor: 3
-          when:
-            variable_at_least: {var: APF_integracion_zmg, value: APF_desarrollo_zmg}
-    - id: APF_integrar_zmg
-      name:
-        english: Integrate Red Island Assembly (Integration +20)
-        spanish: Integrar la Asamblea de la Isla Roja (Integración +20)
-      desc:
-        english: Under Amara, Integration grows +20 and can never pass Development. Under Diallo, +30 and it can. At 100 the member joins with cores.
-        spanish: Con Amara, la Integración sube +20 y nunca puede pasar al Desarrollo. Con Diallo, +30 y sí puede. En 100 el miembro se suma con
-          núcleos.
-      icon_prefer:
-      - generic_political_actions
-      cost: 35
-      cooldown_days: 45
-      visible: {flag: APF_integracion_abierta, country: {tag: ZMG, when: {subject_of: APF}}}
-      available:
-        any:
-        - {flag: APF_diallo}
-        - variable_at_least: {var: APF_desarrollo_zmg, value: APF_integracion_zmg}
-      effects:
       - {effect: add_variable, var: APF_integracion_zmg, value: 20}
       - effect: if
         when: {flag: APF_diallo}
         then:
         - {effect: add_variable, var: APF_integracion_zmg, value: 10}
+      - effect: if
+        when:
+          not: {flag: APF_integracion_abierta}
+        then:
+        - {effect: clamp, var: APF_integracion_zmg, min: 0, max: 60}
       - effect: if
         when:
           variable_at_least: {var: APF_integracion_zmg, value: 100}
@@ -3705,66 +3569,43 @@ categories:
         - factor: 4
           when:
             variable_at_least: {var: APF_integracion_zmg, value: 40}
-    - id: APF_invertir_zke
+    - id: APF_integrar_zke
+      # 2026-12-01: Desarrollo e Integración se fundieron en una sola barra.
+      # Una decisión: fábrica + Integración. Sin el foco que abre la
+      # integración, frena en 60 y no anexa.
       name:
-        english: Invest in Rift Federation (Development +20)
-        spanish: Invertir en la Federación del Rift (Desarrollo +20)
+        english: Integrate Rift Federation (one factory, Integration +20)
+        spanish: Integrar la Federación del Rift (una fábrica, Integración +20)
       desc:
-        english: 'Congress money for the Rift Federation: +20 Development and a factory there.'
-        spanish: 'Plata del Congreso para la Federación del Rift: +20 de Desarrollo y una fábrica allá.'
+        english: 'Builds a factory there and adds +20 Integration (+30 under Diallo). Before the Federation opens integration it stops at 60;
+          after, at 100 the member joins the APF with cores. Tension +5 (+10 under Diallo).'
+        spanish: 'Le construye una fábrica y suma +20 de Integración (+30 con Diallo). Antes de que la Federación abra la integración frena en
+          60; después, en 100 el miembro se suma a la APF con núcleos. Tensión +5 (+10 con Diallo).'
       icon_prefer:
+      - generic_political_actions
       - generic_construction
-      - generic_industry
       cost: 35
       cooldown_days: 45
       visible: {country: {tag: ZKE, when: {subject_of: APF}}}
       available:
-        variable_below: {var: APF_desarrollo_zke, value: 100}
+        any:
+        - {flag: APF_integracion_abierta}
+        - variable_below: {var: APF_integracion_zke, value: 60}
       effects:
-      - {effect: add_variable, var: APF_desarrollo_zke, value: 20}
-      - {effect: clamp, var: APF_desarrollo_zke, min: 0, max: 100}
       - effect: scope
         target: ZKE
         effects:
         - {effect: build, building: industrial_complex, level: 1}
-      - {effect: add_variable, var: APF_tension, value: 3}
-      ai:
-        factor: 4
-        modifiers:
-        # 2026-10-27: la IA invierte donde la integración está trabada (con
-        # Amara no puede pasar al Desarrollo), no en los siete a la vez
-        - factor: 0
-          when:
-            variable_at_least: {var: APF_tension, value: 60}
-        - factor: 0.2
-          when:
-            variable_at_least: {var: APF_desarrollo_zke, value: 70}
-        - factor: 3
-          when:
-            variable_at_least: {var: APF_integracion_zke, value: APF_desarrollo_zke}
-    - id: APF_integrar_zke
-      name:
-        english: Integrate Rift Federation (Integration +20)
-        spanish: Integrar la Federación del Rift (Integración +20)
-      desc:
-        english: Under Amara, Integration grows +20 and can never pass Development. Under Diallo, +30 and it can. At 100 the member joins with cores.
-        spanish: Con Amara, la Integración sube +20 y nunca puede pasar al Desarrollo. Con Diallo, +30 y sí puede. En 100 el miembro se suma con
-          núcleos.
-      icon_prefer:
-      - generic_political_actions
-      cost: 35
-      cooldown_days: 45
-      visible: {flag: APF_integracion_abierta, country: {tag: ZKE, when: {subject_of: APF}}}
-      available:
-        any:
-        - {flag: APF_diallo}
-        - variable_at_least: {var: APF_desarrollo_zke, value: APF_integracion_zke}
-      effects:
       - {effect: add_variable, var: APF_integracion_zke, value: 20}
       - effect: if
         when: {flag: APF_diallo}
         then:
         - {effect: add_variable, var: APF_integracion_zke, value: 10}
+      - effect: if
+        when:
+          not: {flag: APF_integracion_abierta}
+        then:
+        - {effect: clamp, var: APF_integracion_zke, min: 0, max: 60}
       - effect: if
         when:
           variable_at_least: {var: APF_integracion_zke, value: 100}
@@ -3967,24 +3808,27 @@ categories:
     - generic_political_actions
     name: {english: The Three Flows, spanish: Los Tres Caudales}
     desc:
-      english: 'THE THREE FLOWS ALWAYS ADD UP TO 150: raising one lowers the other two.\n\nProduction (P): [?SHD_produccion]  ->  factory output
-        [?SHD_ef_produccion_ver]%\nOrder (O): [?SHD_orden]  ->  stability [?SHD_ef_orden_ver]%\nPeople (Pu): [?SHD_pueblo]  ->  recruitable population
-        [?SHD_ef_pueblo_ver]%\n\nA flow above 50 gives its bonus and below 50 subtracts it (see the spirit ''The Three Flows'').\nTHE GOAL: all
-        three between 45 and 55 -> Perfect Harmony (+10% construction, +5% factories, stability and research). Between 35 and 65 -> Partial Harmony.
-        One below 20 -> Overflow.\nRIVER FORECAST: next month the river pushes Production +[?SHD_prox_p], Order +[?SHD_prox_o], People +[?SHD_prox_pu].
-        Correct before it arrives, or close the floodgates.\nHARMONY STREAK: [?SHD_racha] months. Every month in Perfect Harmony adds 1; Partial
-        keeps it; leaving harmony loses it. Rewards: 3 months (100 political power), 6 (two factories), 12 (The Mandate of Heaven), 24 (The Age
-        of Harmony and a research slot).\nWith the Great Flood (Zhou) the People rise +5 per month up to 130: at 80, 100 and 120 the army grows
-        more brutal, but production and order sink.'
-      spanish: 'LOS TRES CAUDALES SUMAN SIEMPRE 150: subir uno baja los otros dos.\n\nProducción (P): [?SHD_produccion]  ->  producción de fábricas
-        [?SHD_ef_produccion_ver]%\nOrden (O): [?SHD_orden]  ->  estabilidad [?SHD_ef_orden_ver]%\nPueblo (Pu): [?SHD_pueblo]  ->  población reclutable
-        [?SHD_ef_pueblo_ver]%\n\nUn caudal por encima de 50 da su bonus y por debajo de 50 lo resta (mirá el espíritu «Los Tres Caudales»).\nLA
-        META: los tres entre 45 y 55 -> Armonía Perfecta (+10% construcción, +5% fábricas, estabilidad e investigación). Entre 35 y 65 -> Armonía
-        Parcial. Alguno por debajo de 20 -> Desborde.\nPRONÓSTICO DEL RÍO: el mes que viene empuja Producción +[?SHD_prox_p], Orden +[?SHD_prox_o],
-        Pueblo +[?SHD_prox_pu]. Corregí antes de que llegue, o cerrá las compuertas.\nRACHA DE ARMONÍA: [?SHD_racha] meses. Cada mes en Armonía
-        Perfecta suma 1; la Parcial la mantiene; salir de la armonía la pierde. Premios: 3 meses (100 de poder político), 6 (dos fábricas), 12 (El
-        Mandato del Cielo), 24 (La Era de la Armonía y una casilla de investigación).\nCon la Gran Crecida (Zhou) el Pueblo sube +5 por mes hasta
-        130: en 80, 100 y 120 el ejército se vuelve más brutal, pero la producción y el orden se hunden.'
+      english: 'THE THREE FLOWS (0 to 100). Each one gives its bonus at 70 or more (Full) and half of it at 50 or more (Steady).\n\nProduction
+        (P): [?SHD_produccion]\nOrder (O): [?SHD_orden]\nPeople (Pu): [?SHD_pueblo]\n\nTHE THREE GIVE RIGHT NOW: factory output
+        [?SHD_ef_industrial_capacity_factory_ver|1]%, construction [?SHD_ef_production_speed_buildings_factor_ver|1]%, stability
+        [?SHD_ef_stability_factor_ver|1]%, political power [?SHD_ef_political_power_gain_ver|1] per day, recruitable population
+        [?SHD_ef_recruitable_population_factor_ver|1]%, war support [?SHD_ef_war_support_factor_ver|1]%.\n\nHARMONY: the three at 50 or more (+10%
+        construction, +5% factories, stability and research). One below 20 -> Overflow. Every month a flow above 60 loses 2 and one below 40
+        gains 1.\nRIVER FORECAST: next month the river pushes Production +[?SHD_prox_p], Order +[?SHD_prox_o], People +[?SHD_prox_pu]. Use it,
+        or close the floodgates.\nHARMONY STREAK: [?SHD_racha] months in Harmony. Rewards: 3 months (100 political power), 6 (two factories), 12
+        (The Mandate of Heaven), 24 (The Age of Harmony and a research slot).\nWith the Great Flood (Zhou) the People rise +5 per month up to
+        130: at 80, 100 and 120 the army grows more brutal, but production and order sink.'
+      spanish: 'LOS TRES CAUDALES (de 0 a 100). Cada uno da su bono en 70 o más (Pleno) y la mitad en 50 o más (Estable).\n\nProducción (P):
+        [?SHD_produccion]\nOrden (O): [?SHD_orden]\nPueblo (Pu): [?SHD_pueblo]\n\nLO QUE DAN AHORA: producción de fábricas
+        [?SHD_ef_industrial_capacity_factory_ver|1]%, construcción [?SHD_ef_production_speed_buildings_factor_ver|1]%, estabilidad
+        [?SHD_ef_stability_factor_ver|1]%, poder político [?SHD_ef_political_power_gain_ver|1] por día, población reclutable
+        [?SHD_ef_recruitable_population_factor_ver|1]%, apoyo a la guerra [?SHD_ef_war_support_factor_ver|1]%.\n\nARMONÍA: los tres en 50 o
+        más (+10% construcción, +5% fábricas, estabilidad e investigación). Alguno por debajo de 20 -> Desborde. Cada mes un caudal arriba de
+        60 pierde 2 y uno abajo de 40 gana 1.\nPRONÓSTICO DEL RÍO: el mes que viene empuja Producción +[?SHD_prox_p], Orden +[?SHD_prox_o],
+        Pueblo +[?SHD_prox_pu]. Aprovechalo, o cerrá las compuertas.\nRACHA DE ARMONÍA: [?SHD_racha] meses en Armonía. Premios: 3 meses (100 de
+        poder político), 6 (dos fábricas), 12 (El Mandato del Cielo), 24 (La Era de la Armonía y una casilla de investigación).\nCon la Gran
+        Crecida (Zhou) el Pueblo sube +5 por mes hasta 130: en 80, 100 y 120 el ejército se vuelve más brutal, pero la producción y el orden se
+        hunden.'
     src: user_design
     after_effects:
     - {effect: run, value: SHD_recalcular_caudales}
@@ -4191,40 +4035,26 @@ categories:
           when: {not_idea: SHD_armonia_perfecta}
       src: user_request
     - id: SHD_ajuste_tecnico
-      name: {english: Technical Adjustment (all 5 towards 50), spanish: Ajuste Técnico (los tres 5 hacia 50)}
-      desc: {english: Each flow moves 5 toward 50., spanish: Cada caudal se mueve 5 hacia 50.}
+      name: {english: Technical Adjustment (all three +4), spanish: Ajuste Técnico (los tres +4)}
+      desc: {english: The engineers fine-tune the whole system. Each flow +4., spanish: Los ingenieros afinan todo el sistema. Cada caudal +4.}
       icon_prefer:
       - generic_political_actions
       - generic_industry
       cost: 75
       cooldown_days: 120
       effects:
-      - {effect: run, value: SHD_ajustar_produccion}
-      - {effect: run, value: SHD_ajustar_orden}
-      - {effect: run, value: SHD_ajustar_pueblo}
-      ai_factor: 5
+      - {effect: add_variable, var: SHD_produccion, value: 4}
+      - {effect: add_variable, var: SHD_orden, value: 4}
+      - {effect: add_variable, var: SHD_pueblo, value: 4}
       ai:
         factor: 3
         modifiers:
-        - factor: 8
+        - factor: 6
           when:
-            not:
-              all_between:
-                vars:
-                - SHD_produccion
-                - SHD_orden
-                - SHD_pueblo
-                min: 38
-                max: 62
-        - factor: 0
-          when:
-            all_between:
-              vars:
-              - SHD_produccion
-              - SHD_orden
-              - SHD_pueblo
-              min: 45
-              max: 55
+            any:
+            - variable_below: {var: SHD_produccion, value: 50}
+            - variable_below: {var: SHD_orden, value: 50}
+            - variable_below: {var: SHD_pueblo, value: 50}
       visible: {not_flag: SHD_zhou}
     - id: SHD_movilizacion_total
       name: {english: Total Mobilisation (Pu+20 P-10 O-10), spanish: Movilización Total (Pu+20 P-10 O-10)}
@@ -4467,19 +4297,19 @@ categories:
     - generic_political_actions
     name: {english: The Legions, spanish: Las Legiones}
     desc:
-      english: 'AUCTORITAS MILITARIS: [?NRE_auctoritas] / 100\nThe army''s respect for the emperor, and Rome''s currency for military decisions
-        (promotions, new legions, campaign plans). It gives organisation: +[?NRE_ef_org_ver]%.\nIt rises at war (+3 per month); in peace it falls
-        (-1 per month).\n\nTHE LEGIONS (prestige 0-100):\nLegio I Italica: [?NRE_prestigio_italica]\nLegio V Macedonica: [?NRE_prestigio_macedonica]\nLegio
+      english: 'GLORIA: [?NRE_gloria] / 100\nRome''s one currency: what the army respects and what the people remember. It pays for promotions,
+        new legions, campaigns, bread and circuses and the three great choices. While you hold it, it gives organisation: +[?NRE_ef_org_ver]%.\nIt
+        rises at war (+3 per month) and with every triumphal city held (+1 each per month); idle legions in peace cost 2 per month.\n\nTHE LEGIONS (prestige 0-100):\nLegio I Italica: [?NRE_prestigio_italica]\nLegio V Macedonica: [?NRE_prestigio_macedonica]\nLegio
         XII Fulminata: [?NRE_prestigio_fulminata]\nTheir combined prestige gives attack: +[?NRE_ef_ataque_ver]%. Every legion at 80+ demands privileges:
         [?NRE_ef_pp_ver] political power per day.\nAt war a random legion gains +6 each month; in peace all lose 1. Triumphs raise them by hand.\n60:
-        Veteran Legions. 100: the legion threatens the Senate. Low Auctoritas (below 15) with a famous legion can end in mutiny.\nIn the Year of
+        Veteran Legions. 100: the legion threatens the Senate. Low Gloria (below 15) with a famous legion can end in mutiny.\nIn the Year of
         the Four Imperatores, a rival legion at 85 can hail its own emperor.'
-      spanish: 'AUCTORITAS MILITARIS: [?NRE_auctoritas] / 100\nEs el respeto del ejército por el emperador, y la moneda de Roma para las decisiones
-        militares (ascensos, legiones nuevas, planes de campaña). Da organización: +[?NRE_ef_org_ver]%.\nSube en guerra (+3 por mes); en paz baja
-        (-1 por mes).\n\nLAS LEGIONES (prestigio 0-100):\nLegio I Italica: [?NRE_prestigio_italica]\nLegio V Macedonica: [?NRE_prestigio_macedonica]\nLegio
+      spanish: 'GLORIA: [?NRE_gloria] / 100\nLa única moneda de Roma: lo que respeta el ejército y lo que recuerda el pueblo. Paga ascensos,
+        legiones nuevas, campañas, pan y circo y las tres grandes elecciones. Mientras la guardás, da organización: +[?NRE_ef_org_ver]%.\nSube en
+        guerra (+3 por mes) y con cada ciudad triunfal en tus manos (+1 cada una por mes); las legiones ociosas en paz cuestan 2 por mes.\n\nLAS LEGIONES (prestigio 0-100):\nLegio I Italica: [?NRE_prestigio_italica]\nLegio V Macedonica: [?NRE_prestigio_macedonica]\nLegio
         XII Fulminata: [?NRE_prestigio_fulminata]\nEl prestigio de las tres da ataque: +[?NRE_ef_ataque_ver]%. Cada legión en 80 o más exige privilegios:
         [?NRE_ef_pp_ver] de poder político por día.\nEn guerra, cada mes una legión al azar gana +6; en paz todas pierden 1. Los Triunfos las suben
-        a mano.\n60: Legiones Veteranas. 100: la legión amenaza al Senado. Con poca Auctoritas (menos de 15) y una legión famosa, puede haber motín.\nEn
+        a mano.\n60: Legiones Veteranas. 100: la legión amenaza al Senado. Con poca Gloria (menos de 15) y una legión famosa, puede haber motín.\nEn
         el Año de los Cuatro Imperatores, una legión rival en 85 puede aclamar a su propio emperador.'
     src: user_design
     after_effects:
@@ -4500,15 +4330,15 @@ categories:
     - id: NRE_triunfo_italica
       name: {english: Triumph of the Legio I Italica, spanish: Triunfo de la Legio I Italica}
       desc:
-        english: The Legio I Italica parades through Rome. Its prestige +10, Auctoritas +5.
-        spanish: La Legio I Italica desfila por Roma. Su prestigio +10, Auctoritas +5.
+        english: The Legio I Italica parades through Rome. Its prestige +10, Gloria +5.
+        spanish: La Legio I Italica desfila por Roma. Su prestigio +10, Gloria +5.
       icon_prefer:
       - generic_political_actions
       cost: 50
       cooldown_days: 180
       effects:
       - {effect: add_variable, var: NRE_prestigio_italica, value: 10}
-      - {effect: add_variable, var: NRE_auctoritas, value: 5}
+      - {effect: add_variable, var: NRE_gloria, value: 5}
       - {effect: add_war_support, value: 0.02}
       ai_factor: 3
       ai:
@@ -4526,19 +4356,19 @@ categories:
         - factor: 3
           when:
             at_war: false
-            variable_below: {var: NRE_auctoritas, value: 25}
+            variable_below: {var: NRE_gloria, value: 25}
     - id: NRE_triunfo_macedonica
       name: {english: Triumph of the Legio V Macedonica, spanish: Triunfo de la Legio V Macedonica}
       desc:
-        english: The Legio V Macedonica parades through Rome. Its prestige +10, Auctoritas +5.
-        spanish: La Legio V Macedonica desfila por Roma. Su prestigio +10, Auctoritas +5.
+        english: The Legio V Macedonica parades through Rome. Its prestige +10, Gloria +5.
+        spanish: La Legio V Macedonica desfila por Roma. Su prestigio +10, Gloria +5.
       icon_prefer:
       - generic_political_actions
       cost: 50
       cooldown_days: 180
       effects:
       - {effect: add_variable, var: NRE_prestigio_macedonica, value: 10}
-      - {effect: add_variable, var: NRE_auctoritas, value: 5}
+      - {effect: add_variable, var: NRE_gloria, value: 5}
       - {effect: add_war_support, value: 0.02}
       ai_factor: 3
       ai:
@@ -4556,19 +4386,19 @@ categories:
         - factor: 3
           when:
             at_war: false
-            variable_below: {var: NRE_auctoritas, value: 25}
+            variable_below: {var: NRE_gloria, value: 25}
     - id: NRE_triunfo_fulminata
       name: {english: Triumph of the Legio XII Fulminata, spanish: Triunfo de la Legio XII Fulminata}
       desc:
-        english: The Legio XII Fulminata parades through Rome. Its prestige +10, Auctoritas +5.
-        spanish: La Legio XII Fulminata desfila por Roma. Su prestigio +10, Auctoritas +5.
+        english: The Legio XII Fulminata parades through Rome. Its prestige +10, Gloria +5.
+        spanish: La Legio XII Fulminata desfila por Roma. Su prestigio +10, Gloria +5.
       icon_prefer:
       - generic_political_actions
       cost: 50
       cooldown_days: 180
       effects:
       - {effect: add_variable, var: NRE_prestigio_fulminata, value: 10}
-      - {effect: add_variable, var: NRE_auctoritas, value: 5}
+      - {effect: add_variable, var: NRE_gloria, value: 5}
       - {effect: add_war_support, value: 0.02}
       ai_factor: 3
       ai:
@@ -4586,18 +4416,18 @@ categories:
         - factor: 3
           when:
             at_war: false
-            variable_below: {var: NRE_auctoritas, value: 25}
+            variable_below: {var: NRE_gloria, value: 25}
     - id: NRE_ascender_oficiales
       name: {english: Promote Officers, spanish: Ascender Oficiales}
       desc:
-        english: 'Spend 15 Auctoritas: army experience.'
-        spanish: 'Gastar 15 de Auctoritas: experiencia de ejército.'
+        english: 'Spend 15 Gloria: army experience.'
+        spanish: 'Gastar 15 de Gloria: experiencia de ejército.'
       icon_prefer:
       - generic_political_actions
       cost: 25
       cooldown_days: 60
       effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -15}
+      - {effect: add_variable, var: NRE_gloria, value: -15}
       - {effect: army_experience, value: 25}
       ai_factor: 5
       ai:
@@ -4607,20 +4437,20 @@ categories:
           when: {at_war: true}
         - factor: 0.3
           when:
-            variable_below: {var: NRE_auctoritas, value: 35}
+            variable_below: {var: NRE_gloria, value: 35}
       available:
-        variable_at_least: {var: NRE_auctoritas, value: 15}
+        variable_at_least: {var: NRE_gloria, value: 15}
     - id: NRE_nueva_legion
       name: {english: Raise a New Legion, spanish: Levantar una Nueva Legión}
       desc:
-        english: 'Spend 25 Auctoritas: 50,000 men and experience.'
-        spanish: 'Gastar 25 de Auctoritas: 50.000 hombres y experiencia.'
+        english: 'Spend 25 Gloria: 50,000 men and experience.'
+        spanish: 'Gastar 25 de Gloria: 50.000 hombres y experiencia.'
       icon_prefer:
       - generic_political_actions
       cost: 25
       cooldown_days: 120
       effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -25}
+      - {effect: add_variable, var: NRE_gloria, value: -25}
       - {effect: add_manpower, value: 50000}
       - {effect: army_experience, value: 10}
       ai_factor: 5
@@ -4631,20 +4461,20 @@ categories:
           when: {at_war: true}
         - factor: 0.3
           when:
-            variable_below: {var: NRE_auctoritas, value: 45}
+            variable_below: {var: NRE_gloria, value: 45}
       available:
-        variable_at_least: {var: NRE_auctoritas, value: 25}
+        variable_at_least: {var: NRE_gloria, value: 25}
     - id: NRE_planes_de_campana_dec
       name: {english: Draw Campaign Plans, spanish: Trazar Planes de Campaña}
       desc:
-        english: 'Spend 20 Auctoritas: better attack and experience for 90 days.'
-        spanish: 'Gastar 20 de Auctoritas: mejor ataque y experiencia por 90 días.'
+        english: 'Spend 20 Gloria: better attack and experience for 90 days.'
+        spanish: 'Gastar 20 de Gloria: mejor ataque y experiencia por 90 días.'
       icon_prefer:
       - generic_political_actions
       cost: 25
       cooldown_days: 120
       effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -20}
+      - {effect: add_variable, var: NRE_gloria, value: -20}
       - {effect: timed_idea, idea: NRE_planes_de_campana, days: 90}
       ai_factor: 5
       ai:
@@ -4655,18 +4485,18 @@ categories:
         - factor: 0
           when: {at_war: false}
       available:
-        variable_at_least: {var: NRE_auctoritas, value: 20}
+        variable_at_least: {var: NRE_gloria, value: 20}
     - id: NRE_pretorianos
       name: {english: Call the Praetorians, spanish: Llamar a los Pretorianos}
       desc:
-        english: 'Spend 20 Auctoritas: stability, and no acclamation for 180 days.'
-        spanish: 'Gastar 20 de Auctoritas: estabilidad, y ninguna aclamación por 180 días.'
+        english: 'Spend 20 Gloria: stability, and no acclamation for 180 days.'
+        spanish: 'Gastar 20 de Gloria: estabilidad, y ninguna aclamación por 180 días.'
       icon_prefer:
       - generic_political_actions
       cost: 25
       cooldown_days: 180
       effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -20}
+      - {effect: add_variable, var: NRE_gloria, value: -20}
       - {effect: add_stability, value: 0.05}
       - {effect: flag, value: NRE_aclamacion_reciente, days: 180}
       ai_factor: 5
@@ -4682,18 +4512,18 @@ categories:
             - variable_at_least: {var: NRE_prestigio_fulminata, value: 75}
       visible: {focus: NRE_la_guardia_pretoriana}
       available:
-        variable_at_least: {var: NRE_auctoritas, value: 20}
+        variable_at_least: {var: NRE_gloria, value: 20}
     - id: NRE_donativo
       name: {english: Donative to the Legions, spanish: Donativo a las Legiones}
       desc:
-        english: 'Spend 10 Auctoritas and political power: every legion -10, stability +3%.'
-        spanish: 'Gastar 10 de Auctoritas y poder político: cada legión -10, estabilidad +3%.'
+        english: 'Spend 10 Gloria and political power: every legion -10, stability +3%.'
+        spanish: 'Gastar 10 de Gloria y poder político: cada legión -10, estabilidad +3%.'
       icon_prefer:
       - generic_political_actions
       cost: 75
       cooldown_days: 90
       effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -10}
+      - {effect: add_variable, var: NRE_gloria, value: -10}
       - {effect: add_variable, var: NRE_prestigio_italica, value: -10}
       - {effect: add_variable, var: NRE_prestigio_macedonica, value: -10}
       - {effect: add_variable, var: NRE_prestigio_fulminata, value: -10}
@@ -4717,7 +4547,7 @@ categories:
               - variable_at_least: {var: NRE_prestigio_fulminata, value: 60}
       visible: {focus: NRE_los_donativos}
       available:
-        variable_at_least: {var: NRE_auctoritas, value: 10}
+        variable_at_least: {var: NRE_gloria, value: 10}
   - id: NRE_provincias_category
     country: NRE
     icon_prefer:
@@ -4744,7 +4574,7 @@ categories:
         stability_at_least: 0.5
       effects:
       - {effect: add_variable, var: NRE_provincia_zhi, value: 1}
-      - {effect: add_variable, var: NRE_auctoritas, value: 2}
+      - {effect: add_variable, var: NRE_gloria, value: 2}
       ai_factor: 5
     - id: NRE_provincia_zhi_2
       name: {english: Latin Law, spanish: Derecho Latino}
@@ -4762,7 +4592,7 @@ categories:
         stability_at_least: 0.5
       effects:
       - {effect: add_variable, var: NRE_provincia_zhi, value: 1}
-      - {effect: add_variable, var: NRE_auctoritas, value: 2}
+      - {effect: add_variable, var: NRE_gloria, value: 2}
       ai_factor: 5
     - id: NRE_provincia_zhi_3
       name: {english: Hispania Is Rome, spanish: Hispania es Roma}
@@ -4780,7 +4610,7 @@ categories:
         stability_at_least: 0.5
       effects:
       - {effect: add_variable, var: NRE_provincia_zhi, value: 1}
-      - {effect: add_variable, var: NRE_auctoritas, value: 2}
+      - {effect: add_variable, var: NRE_gloria, value: 2}
       - effect: scope
         target: ZHI
         effects:
@@ -4809,7 +4639,7 @@ categories:
         stability_at_least: 0.5
       effects:
       - {effect: add_variable, var: NRE_provincia_zda, value: 1}
-      - {effect: add_variable, var: NRE_auctoritas, value: 2}
+      - {effect: add_variable, var: NRE_gloria, value: 2}
       ai_factor: 5
     - id: NRE_provincia_zda_2
       name: {english: The Dacian Colonies, spanish: Las Colonias Dacias}
@@ -4827,7 +4657,7 @@ categories:
         stability_at_least: 0.5
       effects:
       - {effect: add_variable, var: NRE_provincia_zda, value: 1}
-      - {effect: add_variable, var: NRE_auctoritas, value: 2}
+      - {effect: add_variable, var: NRE_gloria, value: 2}
       ai_factor: 5
     - id: NRE_provincia_zda_3
       name: {english: Dacia Is Rome, spanish: Dacia es Roma}
@@ -4845,7 +4675,7 @@ categories:
         stability_at_least: 0.5
       effects:
       - {effect: add_variable, var: NRE_provincia_zda, value: 1}
-      - {effect: add_variable, var: NRE_auctoritas, value: 2}
+      - {effect: add_variable, var: NRE_gloria, value: 2}
       - effect: scope
         target: ZDA
         effects:
@@ -4927,14 +4757,14 @@ categories:
     - id: NRE_colonia_en_persia
       name: {english: A Veteran Colony in Persia, spanish: Una Colonia de Veteranos en Persia}
       desc:
-        english: 'Land for the veterans: Auctoritas +5, stability +2%.'
-        spanish: 'Tierra para los veteranos: Auctoritas +5, estabilidad +2%.'
+        english: 'Land for the veterans: Gloria +5, stability +2%.'
+        spanish: 'Tierra para los veteranos: Gloria +5, estabilidad +2%.'
       icon_prefer:
       - generic_political_actions
       cost: 50
       cooldown_days: 180
       effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: 5}
+      - {effect: add_variable, var: NRE_gloria, value: 5}
       - {effect: add_stability, value: 0.02}
       - {effect: run, value: NRE_recalcular_legiones}
       ai_factor: 5
@@ -4963,21 +4793,21 @@ categories:
       name: {english: Forge the Onagers, spanish: Forjar los Onagros}
       desc:
         english: 'Rocket batteries for the legions, the Storm of Mars: only Rome builds them. Unlocks rocket artillery without research, and the first
-          legion with Onagers takes the field. Needs Auctoritas 35; spends 15.'
+          legion with Onagers takes the field. Needs Gloria 35; spends 15.'
         spanish: 'Baterías de cohetes para las legiones, la Tormenta de Marte: solo Roma las construye. Desbloquea la artillería de cohetes sin investigar,
-          y la primera legión con Onagros sale al campo. Pide Auctoritas 35; gasta 15.'
+          y la primera legión con Onagros sale al campo. Pide Gloria 35; gasta 15.'
       icon_prefer:
       - generic_army_support
       - generic_industry
       cost: 125
       fire_only_once: true
       effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -15}
+      - {effect: add_variable, var: NRE_gloria, value: -15}
       - {effect: run, value: NRE_onagro_desbloqueo}
       ai_factor: 20
       src: user_request
       available:
-        variable_at_least: {var: NRE_auctoritas, value: 35}
+        variable_at_least: {var: NRE_gloria, value: 35}
 
   # Nuestros Satélites (2026-09-27): lealtad de cada satélite.
   - id: EFE_satelites_category
@@ -10400,10 +10230,10 @@ categories:
     name: {english: 'The Destiny: The Eternal Roman Empire', spanish: 'El Destino: El Imperio Romano Eterno'}
     desc:
       english: 'The last stage of the megastate. Control at least two thirds of Hispania (Madrid, Lisbon), Egypt (Alexandria, Suez), Tripoli, Britannia (London), Crimea
-        and Sofia; have 255 divisions, 50 Auctoritas and 50% stability, and proclaim The Eternal Roman Empire: a new name, a new flag, cores on every
+        and Sofia; have 255 divisions, 50 Gloria and 50% stability, and proclaim The Eternal Roman Empire: a new name, a new flag, cores on every
         owned region and a great national spirit.'
       spanish: 'La última etapa de la meganación. Controlar al menos dos tercios de Hispania (Madrid, Lisboa), Egipto (Alejandría, Suez), Trípoli, Britania (Londres), Crimea
-        y Sofía; tener 255 divisiones, 50 de Auctoritas y 50% de estabilidad, y proclamar El Imperio Romano Eterno: nombre y bandera nuevos, núcleos
+        y Sofía; tener 255 divisiones, 50 de Gloria y 50% de estabilidad, y proclamar El Imperio Romano Eterno: nombre y bandera nuevos, núcleos
         en cada región propia y un gran espíritu nacional.'
     icon_prefer:
     - generic_formable_nations
@@ -10471,7 +10301,7 @@ categories:
         divisions_at_least: 255
         stability_at_least: 0.5
         all:
-        - variable_at_least: {var: NRE_auctoritas, value: 50}
+        - variable_at_least: {var: NRE_gloria, value: 50}
       effects:
       - {effect: flag, value: NRE_forma_final}
       # 2026-10-28: la noticia para los jugadores de países chicos (las potencias tienen la suya);
@@ -12471,8 +12301,8 @@ categories:
     - generic_army_support
     name: {english: 'The Gloria of Rome', spanish: 'La Gloria de Roma'}
     desc:
-      english: 'Gloria: [?NRE_gloria]\nTriumphal cities: [?NRE_productoras_r] / 5\n\nGloria is what Rome remembers about itself: arches, games, triumphs. Five great cities produce it. Bread and circuses cost Gloria; so does every triumph that is worth remembering.\n\nPRODUCERS: Rome, Lutetia, Lugdunum, Massilia, Burdigala. Each one adds 1 Gloria a month; losing one costs 10 and 180 days of trouble, and it produces again only when we retake and restore it.\nTHE THREE CHOICES: at 25, 50, 75 Gloria you can spend them, once each, on a permanent choice between three paths.\nSPENDING: smaller amounts buy temporary bonuses.'
-      spanish: 'Gloria: [?NRE_gloria]\nCiudades triunfales: [?NRE_productoras_r] / 5\n\nLa Gloria es lo que Roma recuerda de sí misma: arcos, juegos, triunfos. Cinco grandes ciudades la producen. El pan y circo cuesta Gloria; y también cada triunfo que valga la pena recordar.\n\nPRODUCTORAS: Roma, Lutecia, Lugdunum, Massilia, Burdigala. Cada una suma 1 de Gloria por mes; perder una cuesta 10 y 180 días de problemas, y vuelve a producir recién cuando la recuperamos y la restauramos.\nLAS TRES ELECCIONES: con 25, 50, 75 de Gloria podés gastarlos, una vez cada una, en una elección permanente entre tres caminos.\nGASTAR: con menos se compran bonos temporales.'
+      english: 'Gloria: [?NRE_gloria] / 100 (the same Gloria the legions respect)\nTriumphal cities: [?NRE_productoras_r] / 5\n\nGloria is what Rome remembers about itself: arches, games, triumphs. Five great cities produce it. Bread and circuses cost Gloria; so does every triumph that is worth remembering.\n\nPRODUCERS: Rome, Lutetia, Lugdunum, Massilia, Burdigala. Each one adds 1 Gloria a month; losing one costs 10 and 180 days of trouble, and it produces again only when we retake and restore it.\nTHE THREE CHOICES: at 25, 50, 75 Gloria you can spend them, once each, on a permanent choice between three paths.\nSPENDING: smaller amounts buy temporary bonuses.'
+      spanish: 'Gloria: [?NRE_gloria] / 100 (la misma Gloria que respetan las legiones)\nCiudades triunfales: [?NRE_productoras_r] / 5\n\nLa Gloria es lo que Roma recuerda de sí misma: arcos, juegos, triunfos. Cinco grandes ciudades la producen. El pan y circo cuesta Gloria; y también cada triunfo que valga la pena recordar.\n\nPRODUCTORAS: Roma, Lutecia, Lugdunum, Massilia, Burdigala. Cada una suma 1 de Gloria por mes; perder una cuesta 10 y 180 días de problemas, y vuelve a producir recién cuando la recuperamos y la restauramos.\nLAS TRES ELECCIONES: con 25, 50, 75 de Gloria podés gastarlos, una vez cada una, en una elección permanente entre tres caminos.\nGASTAR: con menos se compran bonos temporales.'
     src: user_request
     decisions:
     - id: NRE_restaurar_1
@@ -12642,20 +12472,19 @@ categories:
     - id: NRE_donativum
       name: {english: 'Donativum', spanish: 'Donativum'}
       desc:
-        english: 'A gift for every legionary: +10 Auctoritas and +5 prestige for every legion. Costs 15 Gloria.'
-        spanish: 'Un regalo para cada legionario: +10 de Auctoritas y +5 de prestigio para cada legión. Cuesta 15 de Gloria.'
+        english: 'A gift for every legionary: +8 prestige for every legion. Costs 10 Gloria.'
+        spanish: 'Un regalo para cada legionario: +8 de prestigio para cada legión. Cuesta 10 de Gloria.'
       icon_prefer:
       - generic_army_support
       cost: 0
       cooldown_days: 180
       available:
-        variable_at_least: {var: NRE_gloria, value: 15}
+        variable_at_least: {var: NRE_gloria, value: 10}
       effects:
-      - {effect: add_variable, var: NRE_gloria, value: -15}
-      - {effect: add_variable, var: NRE_auctoritas, value: 10}
-      - {effect: add_variable, var: NRE_prestigio_italica, value: 5}
-      - {effect: add_variable, var: NRE_prestigio_macedonica, value: 5}
-      - {effect: add_variable, var: NRE_prestigio_fulminata, value: 5}
+      - {effect: add_variable, var: NRE_gloria, value: -10}
+      - {effect: add_variable, var: NRE_prestigio_italica, value: 8}
+      - {effect: add_variable, var: NRE_prestigio_macedonica, value: 8}
+      - {effect: add_variable, var: NRE_prestigio_fulminata, value: 8}
       ai:
         factor: 2
         modifiers:
@@ -12727,7 +12556,7 @@ categories:
     after_effects:
     - {effect: run, value: NRE_recalcular_legiones}
 
-  # 2026-10-17 (pedido del usuario): misiones con reloj de las legiones, con premio y costo en Auctoritas.
+  # 2026-10-17 (pedido del usuario): misiones con reloj de las legiones, con premio y costo en Gloria.
   - id: NRE_campanas_category
     country: NRE
     icon_prefer:
@@ -12735,25 +12564,25 @@ categories:
     - generic_prepare_civil_war
     name: {english: 'The Campaigns of the Legions', spanish: 'Las Campañas de las Legiones'}
     desc:
-      english: 'AUCTORITAS: [?NRE_auctoritas]\nLegio I Italica: [?NRE_prestigio_italica]   Legio V Macedonica: [?NRE_prestigio_macedonica]   Legio XII Fulminata: [?NRE_prestigio_fulminata]\n\nEntrust a campaign to a legion (15 Auctoritas). Each has a clock and a goal: the Italica holds the line, the Macedonica marches east, the Fulminata strikes a warlord capital. Triumph: prestige, Auctoritas, experience and The Triumph. Failure: the emperor pays in Auctoritas.'
-      spanish: 'AUCTORITAS: [?NRE_auctoritas]\nLegio I Italica: [?NRE_prestigio_italica]   Legio V Macedonica: [?NRE_prestigio_macedonica]   Legio XII Fulminata: [?NRE_prestigio_fulminata]\n\nEncomendarle una campaña a una legión (15 de Auctoritas). Cada una tiene un reloj y una meta: la Italica sostiene la línea, la Macedonica marcha al este, la Fulminata golpea una capital de caudillos. Triunfo: prestigio, Auctoritas, experiencia y El Triunfo. Fracaso: el emperador lo paga en Auctoritas.'
+      english: 'GLORIA: [?NRE_gloria]\nLegio I Italica: [?NRE_prestigio_italica]   Legio V Macedonica: [?NRE_prestigio_macedonica]   Legio XII Fulminata: [?NRE_prestigio_fulminata]\n\nEntrust a campaign to a legion (15 Gloria). Each has a clock and a goal: the Italica holds the line, the Macedonica marches east, the Fulminata strikes a warlord capital. Triumph: prestige, Gloria, experience and The Triumph. Failure: the emperor pays in Gloria.'
+      spanish: 'GLORIA: [?NRE_gloria]\nLegio I Italica: [?NRE_prestigio_italica]   Legio V Macedonica: [?NRE_prestigio_macedonica]   Legio XII Fulminata: [?NRE_prestigio_fulminata]\n\nEncomendarle una campaña a una legión (15 de Gloria). Cada una tiene un reloj y una meta: la Italica sostiene la línea, la Macedonica marcha al este, la Fulminata golpea una capital de caudillos. Triunfo: prestigio, Gloria, experiencia y El Triunfo. Fracaso: el emperador lo paga en Gloria.'
     src: user_request
     decisions:
     - id: NRE_campana_italica
       name: {english: 'Legio I Italica: The Wall of Italy', spanish: 'Legio I Italica: El Muro de Italia'}
       desc:
-        english: 'Entrust a campaign to the Legio I Italica. Within 180 days, at war: 36 divisions and 15,000 infantry weapons in the depots. Done: +20 prestige for the legion, +10 Auctoritas, +60 army experience and ''The Triumph'' for 120 days. Failed: -15 Auctoritas and -10 prestige for the legion. Costs 15 Auctoritas.'
-        spanish: 'Encomendarle una campaña a la Legio I Italica. En 180 días, en guerra: 36 divisiones y 15.000 armas de infantería en los depósitos. Cumplida: +20 de prestigio para la legión, +10 de Auctoritas, +60 de experiencia del ejército y «El Triunfo» por 120 días. Fallida: -15 de Auctoritas y -10 de prestigio para la legión. Cuesta 15 de Auctoritas.'
+        english: 'Entrust a campaign to the Legio I Italica. Within 180 days, at war: 36 divisions and 15,000 infantry weapons in the depots. Done: +20 prestige for the legion, +10 Gloria, +60 army experience and ''The Triumph'' for 120 days. Failed: -15 Gloria and -10 prestige for the legion. Costs 15 Gloria.'
+        spanish: 'Encomendarle una campaña a la Legio I Italica. En 180 días, en guerra: 36 divisiones y 15.000 armas de infantería en los depósitos. Cumplida: +20 de prestigio para la legión, +10 de Gloria, +60 de experiencia del ejército y «El Triunfo» por 120 días. Fallida: -15 de Gloria y -10 de prestigio para la legión. Cuesta 15 de Gloria.'
       icon_prefer:
       - generic_army_support
       - generic_prepare_civil_war
       cost: 0
       cooldown_days: 365
       available:
-        variable_at_least: {var: NRE_auctoritas, value: 15}
+        variable_at_least: {var: NRE_gloria, value: 15}
         not_flag: NRE_campana_activa_italica
       effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -15}
+      - {effect: add_variable, var: NRE_gloria, value: -15}
       - {effect: flag, value: NRE_campana_activa_italica}
       - {effect: event, id: meganations_nre_receta.40}
       - {effect: run, value: NRE_recalcular_legiones}
@@ -12780,14 +12609,14 @@ categories:
         activation: {tag: NRE, flag: NRE_campana_activa_italica}
       effects:
       - {effect: add_variable, var: NRE_prestigio_italica, value: 20}
-      - {effect: add_variable, var: NRE_auctoritas, value: 10}
+      - {effect: add_variable, var: NRE_gloria, value: 10}
       - {effect: army_experience, value: 60}
       - {effect: dynamic_modifier, id: NRE_triunfo_de_legion, days: 120}
       - {effect: clear_flag, value: NRE_campana_activa_italica}
       - {effect: event, id: meganations_nre_receta.43}
       - {effect: run, value: NRE_recalcular_legiones}
       timeout_effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -15}
+      - {effect: add_variable, var: NRE_gloria, value: -15}
       - {effect: add_variable, var: NRE_prestigio_italica, value: -10}
       - {effect: clear_flag, value: NRE_campana_activa_italica}
       - {effect: event, id: meganations_nre_receta.46}
@@ -12798,18 +12627,18 @@ categories:
     - id: NRE_campana_macedonica
       name: {english: 'Legio V Macedonica: The Eastern March', spanish: 'Legio V Macedonica: La Marcha del Este'}
       desc:
-        english: 'Entrust a campaign to the Legio V Macedonica. Within a year: take Kiev, Odessa, Crimea, Baghdad or Tehran. Done: +20 prestige for the legion, +10 Auctoritas, +60 army experience and ''The Triumph'' for 120 days. Failed: -15 Auctoritas and -10 prestige for the legion. Costs 15 Auctoritas.'
-        spanish: 'Encomendarle una campaña a la Legio V Macedonica. En un año: tomar Kiev, Odesa, Crimea, Bagdad o Teherán. Cumplida: +20 de prestigio para la legión, +10 de Auctoritas, +60 de experiencia del ejército y «El Triunfo» por 120 días. Fallida: -15 de Auctoritas y -10 de prestigio para la legión. Cuesta 15 de Auctoritas.'
+        english: 'Entrust a campaign to the Legio V Macedonica. Within a year: take Kiev, Odessa, Crimea, Baghdad or Tehran. Done: +20 prestige for the legion, +10 Gloria, +60 army experience and ''The Triumph'' for 120 days. Failed: -15 Gloria and -10 prestige for the legion. Costs 15 Gloria.'
+        spanish: 'Encomendarle una campaña a la Legio V Macedonica. En un año: tomar Kiev, Odesa, Crimea, Bagdad o Teherán. Cumplida: +20 de prestigio para la legión, +10 de Gloria, +60 de experiencia del ejército y «El Triunfo» por 120 días. Fallida: -15 de Gloria y -10 de prestigio para la legión. Cuesta 15 de Gloria.'
       icon_prefer:
       - generic_army_support
       - generic_prepare_civil_war
       cost: 0
       cooldown_days: 365
       available:
-        variable_at_least: {var: NRE_auctoritas, value: 15}
+        variable_at_least: {var: NRE_gloria, value: 15}
         not_flag: NRE_campana_activa_macedonica
       effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -15}
+      - {effect: add_variable, var: NRE_gloria, value: -15}
       - {effect: flag, value: NRE_campana_activa_macedonica}
       - {effect: event, id: meganations_nre_receta.41}
       - {effect: run, value: NRE_recalcular_legiones}
@@ -12834,14 +12663,14 @@ categories:
         activation: {tag: NRE, flag: NRE_campana_activa_macedonica}
       effects:
       - {effect: add_variable, var: NRE_prestigio_macedonica, value: 20}
-      - {effect: add_variable, var: NRE_auctoritas, value: 10}
+      - {effect: add_variable, var: NRE_gloria, value: 10}
       - {effect: army_experience, value: 60}
       - {effect: dynamic_modifier, id: NRE_triunfo_de_legion, days: 120}
       - {effect: clear_flag, value: NRE_campana_activa_macedonica}
       - {effect: event, id: meganations_nre_receta.44}
       - {effect: run, value: NRE_recalcular_legiones}
       timeout_effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -15}
+      - {effect: add_variable, var: NRE_gloria, value: -15}
       - {effect: add_variable, var: NRE_prestigio_macedonica, value: -10}
       - {effect: clear_flag, value: NRE_campana_activa_macedonica}
       - {effect: event, id: meganations_nre_receta.47}
@@ -12852,18 +12681,18 @@ categories:
     - id: NRE_campana_fulminata
       name: {english: 'Legio XII Fulminata: The Thunderbolt', spanish: 'Legio XII Fulminata: El Rayo'}
       desc:
-        english: 'Entrust a campaign to the Legio XII Fulminata. Within 120 days: take a warlord capital (Moscow, Leningrad, Tehran, Baghdad or Nejd). Done: +20 prestige for the legion, +10 Auctoritas, +60 army experience and ''The Triumph'' for 120 days. Failed: -15 Auctoritas and -10 prestige for the legion. Costs 15 Auctoritas.'
-        spanish: 'Encomendarle una campaña a la Legio XII Fulminata. En 120 días: tomar una capital de caudillos (Moscú, Leningrado, Teherán, Bagdad o Nejd). Cumplida: +20 de prestigio para la legión, +10 de Auctoritas, +60 de experiencia del ejército y «El Triunfo» por 120 días. Fallida: -15 de Auctoritas y -10 de prestigio para la legión. Cuesta 15 de Auctoritas.'
+        english: 'Entrust a campaign to the Legio XII Fulminata. Within 120 days: take a warlord capital (Moscow, Leningrad, Tehran, Baghdad or Nejd). Done: +20 prestige for the legion, +10 Gloria, +60 army experience and ''The Triumph'' for 120 days. Failed: -15 Gloria and -10 prestige for the legion. Costs 15 Gloria.'
+        spanish: 'Encomendarle una campaña a la Legio XII Fulminata. En 120 días: tomar una capital de caudillos (Moscú, Leningrado, Teherán, Bagdad o Nejd). Cumplida: +20 de prestigio para la legión, +10 de Gloria, +60 de experiencia del ejército y «El Triunfo» por 120 días. Fallida: -15 de Gloria y -10 de prestigio para la legión. Cuesta 15 de Gloria.'
       icon_prefer:
       - generic_army_support
       - generic_prepare_civil_war
       cost: 0
       cooldown_days: 365
       available:
-        variable_at_least: {var: NRE_auctoritas, value: 15}
+        variable_at_least: {var: NRE_gloria, value: 15}
         not_flag: NRE_campana_activa_fulminata
       effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -15}
+      - {effect: add_variable, var: NRE_gloria, value: -15}
       - {effect: flag, value: NRE_campana_activa_fulminata}
       - {effect: event, id: meganations_nre_receta.42}
       - {effect: run, value: NRE_recalcular_legiones}
@@ -12888,14 +12717,14 @@ categories:
         activation: {tag: NRE, flag: NRE_campana_activa_fulminata}
       effects:
       - {effect: add_variable, var: NRE_prestigio_fulminata, value: 20}
-      - {effect: add_variable, var: NRE_auctoritas, value: 10}
+      - {effect: add_variable, var: NRE_gloria, value: 10}
       - {effect: army_experience, value: 60}
       - {effect: dynamic_modifier, id: NRE_triunfo_de_legion, days: 120}
       - {effect: clear_flag, value: NRE_campana_activa_fulminata}
       - {effect: event, id: meganations_nre_receta.45}
       - {effect: run, value: NRE_recalcular_legiones}
       timeout_effects:
-      - {effect: add_variable, var: NRE_auctoritas, value: -15}
+      - {effect: add_variable, var: NRE_gloria, value: -15}
       - {effect: add_variable, var: NRE_prestigio_fulminata, value: -10}
       - {effect: clear_flag, value: NRE_campana_activa_fulminata}
       - {effect: event, id: meganations_nre_receta.48}
@@ -14066,118 +13895,85 @@ scripted_effects:
           - {effect: event, id: meganations_nas.2}
 
   # SHD: los tres caudales.
+  # 2026-12-01 ("hacer prioridad 2": como la FCU): los caudales ya no suman 150 (lo que ganaba uno lo perdían los
+  # otros y en la Armonía los bonos daban cero). Cada caudal rinde por su lado: Pleno (70+) el bono entero, Estable (50+)
+  # la mitad; los tres Estables o más: Armonía; alguno bajo 20: Desborde.
   - id: SHD_recalcular_caudales
     effects:
     - effect: if
       when: {flag: SHD_zhou}
       then:
-      - {effect: clamp, var: SHD_pueblo, min: 1, max: 130}
+      - {effect: clamp, var: SHD_pueblo, min: 0, max: 130}
       else:
-      - {effect: clamp, var: SHD_pueblo, min: 1, max: 100}
-    - {effect: clamp, var: SHD_produccion, min: 1, max: 100}
-    - {effect: clamp, var: SHD_orden, min: 1, max: 100}
-    - effect: math
-      ops:
-      - - set
-        - SHD_suma
-        - SHD_produccion
-      - - add
-        - SHD_suma
-        - SHD_orden
-      - - add
-        - SHD_suma
-        - SHD_pueblo
-      - - set
-        - SHD_factor
-        - 150
-      - - div
-        - SHD_factor
-        - SHD_suma
-      - - mul
-        - SHD_produccion
-        - SHD_factor
-      - - round
-        - SHD_produccion
-        - null
-      - - mul
-        - SHD_orden
-        - SHD_factor
-      - - round
-        - SHD_orden
-        - null
-      - - mul
-        - SHD_pueblo
-        - SHD_factor
-      - - round
-        - SHD_pueblo
-        - null
+      - {effect: clamp, var: SHD_pueblo, min: 0, max: 100}
     - {effect: clamp, var: SHD_produccion, min: 0, max: 100}
     - {effect: clamp, var: SHD_orden, min: 0, max: 100}
     - effect: math
       ops:
-      - - set
-        - SHD_ef_produccion
-        - SHD_produccion
-      - - sub
-        - SHD_ef_produccion
-        - 50
-      - - mul
-        - SHD_ef_produccion
-        - 1
-      - - div
-        - SHD_ef_produccion
-        - 250
-      - - set
-        - SHD_ef_produccion_ver
-        - SHD_ef_produccion
-      - - mul
-        - SHD_ef_produccion_ver
-        - 100
-      - - round
-        - SHD_ef_produccion_ver
-        - null
-      - - set
-        - SHD_ef_orden
-        - SHD_orden
-      - - sub
-        - SHD_ef_orden
-        - 50
-      - - mul
-        - SHD_ef_orden
-        - 1
-      - - div
-        - SHD_ef_orden
-        - 250
-      - - set
-        - SHD_ef_orden_ver
-        - SHD_ef_orden
-      - - mul
-        - SHD_ef_orden_ver
-        - 100
-      - - round
-        - SHD_ef_orden_ver
-        - null
-      - - set
-        - SHD_ef_pueblo
-        - SHD_pueblo
-      - - sub
-        - SHD_ef_pueblo
-        - 50
-      - - mul
-        - SHD_ef_pueblo
-        - 3
-      - - div
-        - SHD_ef_pueblo
-        - 500
-      - - set
-        - SHD_ef_pueblo_ver
-        - SHD_ef_pueblo
-      - - mul
-        - SHD_ef_pueblo_ver
-        - 100
-      - - round
-        - SHD_ef_pueblo_ver
-        - null
+      - [set, SHD_ef_industrial_capacity_factory, 0]
+      - [set, SHD_ef_production_speed_buildings_factor, 0]
+      - [set, SHD_ef_stability_factor, 0]
+      - [set, SHD_ef_political_power_gain, 0]
+      - [set, SHD_ef_recruitable_population_factor, 0]
+      - [set, SHD_ef_war_support_factor, 0]
+    - effect: if
+      when: {variable_at_least: {var: SHD_produccion, value: 70}}
+      then:
+      - effect: math
+        ops:
+        - [add, SHD_ef_industrial_capacity_factory, 0.1]
+        - [add, SHD_ef_production_speed_buildings_factor, 0.05]
+      else:
+      - effect: if
+        when: {variable_at_least: {var: SHD_produccion, value: 50}}
+        then:
+        - effect: math
+          ops:
+          - [add, SHD_ef_industrial_capacity_factory, 0.05]
+          - [add, SHD_ef_production_speed_buildings_factor, 0.025]
+    - effect: if
+      when: {variable_at_least: {var: SHD_orden, value: 70}}
+      then:
+      - effect: math
+        ops:
+        - [add, SHD_ef_stability_factor, 0.1]
+        - [add, SHD_ef_political_power_gain, 0.25]
+      else:
+      - effect: if
+        when: {variable_at_least: {var: SHD_orden, value: 50}}
+        then:
+        - effect: math
+          ops:
+          - [add, SHD_ef_stability_factor, 0.05]
+          - [add, SHD_ef_political_power_gain, 0.125]
+    - effect: if
+      when: {variable_at_least: {var: SHD_pueblo, value: 70}}
+      then:
+      - effect: math
+        ops:
+        - [add, SHD_ef_recruitable_population_factor, 0.05]
+        - [add, SHD_ef_war_support_factor, 0.05]
+      else:
+      - effect: if
+        when: {variable_at_least: {var: SHD_pueblo, value: 50}}
+        then:
+        - effect: math
+          ops:
+          - [add, SHD_ef_recruitable_population_factor, 0.025]
+          - [add, SHD_ef_war_support_factor, 0.025]
+    - effect: math
+      ops:
+      - [set, SHD_ef_industrial_capacity_factory_ver, SHD_ef_industrial_capacity_factory]
+      - [mul, SHD_ef_industrial_capacity_factory_ver, 100]
+      - [set, SHD_ef_production_speed_buildings_factor_ver, SHD_ef_production_speed_buildings_factor]
+      - [mul, SHD_ef_production_speed_buildings_factor_ver, 100]
+      - [set, SHD_ef_stability_factor_ver, SHD_ef_stability_factor]
+      - [mul, SHD_ef_stability_factor_ver, 100]
+      - [set, SHD_ef_political_power_gain_ver, SHD_ef_political_power_gain]
+      - [set, SHD_ef_recruitable_population_factor_ver, SHD_ef_recruitable_population_factor]
+      - [mul, SHD_ef_recruitable_population_factor_ver, 100]
+      - [set, SHD_ef_war_support_factor_ver, SHD_ef_war_support_factor]
+      - [mul, SHD_ef_war_support_factor_ver, 100]
     - {effect: dynamic_modifier, id: SHD_mod_caudales}
     - effect: idea_tiers
       tiers:
@@ -14189,18 +13985,8 @@ scripted_effects:
             - SHD_produccion
             - SHD_orden
             - SHD_pueblo
-            min: 45
-            max: 55
-      - idea: SHD_armonia_parcial
-        when:
-          not_flag: SHD_zhou
-          all_between:
-            vars:
-            - SHD_produccion
-            - SHD_orden
-            - SHD_pueblo
-            min: 35
-            max: 65
+            min: 50
+            max: 130
     - effect: idea_tiers
       tiers:
       - idea: SHD_crecida_3
@@ -14243,13 +14029,9 @@ scripted_effects:
           effects:
           - {effect: timed_idea, idea: SHD_huelgas, days: 60}
     - {effect: run, value: SHD_recalcular_caudales}
+  # 2026-12-01: sin la suma 150 ya no se baja al que está alto; solo se levanta al que está bajo
   - id: SHD_ajustar_produccion
     effects:
-    - effect: if
-      when:
-        variable_at_least: {var: SHD_produccion, value: 55}
-      then:
-      - {effect: add_variable, var: SHD_produccion, value: -5}
     - effect: if
       when:
         variable_below: {var: SHD_produccion, value: 46}
@@ -14259,11 +14041,6 @@ scripted_effects:
     effects:
     - effect: if
       when:
-        variable_at_least: {var: SHD_orden, value: 55}
-      then:
-      - {effect: add_variable, var: SHD_orden, value: -5}
-    - effect: if
-      when:
         variable_below: {var: SHD_orden, value: 46}
       then:
       - {effect: add_variable, var: SHD_orden, value: 5}
@@ -14271,22 +14048,17 @@ scripted_effects:
     effects:
     - effect: if
       when:
-        variable_at_least: {var: SHD_pueblo, value: 55}
-      then:
-      - {effect: add_variable, var: SHD_pueblo, value: -5}
-    - effect: if
-      when:
         variable_below: {var: SHD_pueblo, value: 46}
       then:
       - {effect: add_variable, var: SHD_pueblo, value: 5}
 
-  # NRE: legiones y Auctoritas.
+  # NRE: legiones y Gloria.
   - id: NRE_recalcular_legiones
     effects:
     - {effect: clamp, var: NRE_prestigio_italica, min: 0, max: 100}
     - {effect: clamp, var: NRE_prestigio_macedonica, min: 0, max: 100}
     - {effect: clamp, var: NRE_prestigio_fulminata, min: 0, max: 100}
-    - {effect: clamp, var: NRE_auctoritas, min: 0, max: 100}
+    - {effect: clamp, var: NRE_gloria, min: 0, max: 100}
     - effect: idea_tiers
       tiers:
       - idea: NRE_legiones_veteranas
@@ -14314,7 +14086,7 @@ scripted_effects:
         - 2000
       - - set
         - NRE_ef_org
-        - NRE_auctoritas
+        - NRE_gloria
       - - mul
         - NRE_ef_org
         - 1
@@ -14389,7 +14161,7 @@ scripted_effects:
     - effect: if
       when: {at_war: true}
       then:
-      - {effect: add_variable, var: NRE_auctoritas, value: 3}
+      - {effect: add_variable, var: NRE_gloria, value: 3}
       - effect: random
         options:
         - weight: 40
@@ -14402,14 +14174,14 @@ scripted_effects:
           effects:
           - {effect: add_variable, var: NRE_prestigio_fulminata, value: 6}
       else:
-      - {effect: add_variable, var: NRE_auctoritas, value: 1}
+      - {effect: add_variable, var: NRE_gloria, value: 1}
       - {effect: add_variable, var: NRE_prestigio_italica, value: -1}
       - {effect: add_variable, var: NRE_prestigio_macedonica, value: -1}
       - {effect: add_variable, var: NRE_prestigio_fulminata, value: -1}
     - effect: if
       when: {focus: NRE_la_guardia_pretoriana}
       then:
-      - {effect: add_variable, var: NRE_auctoritas, value: 1}
+      - {effect: add_variable, var: NRE_gloria, value: 1}
     - {effect: run, value: NRE_recalcular_legiones}
     - effect: if
       when: {flag: NRE_cuatro, not_flag: NRE_aclamacion_reciente}
@@ -15451,16 +15223,38 @@ scripted_effects:
             effects:
             - {effect: flag, value: SHD_crisis_reciente, days: 90}
             - {effect: event, id: meganations_shd.24, days: 1}
+    # 2026-12-01: sin la suma 150, cada caudal vuelve despacio hacia 50
+    - effect: if
+      when: {variable_at_least: {var: SHD_produccion, value: 61}}
+      then:
+      - {effect: add_variable, var: SHD_produccion, value: -2}
+    - effect: if
+      when: {variable_below: {var: SHD_produccion, value: 40}}
+      then:
+      - {effect: add_variable, var: SHD_produccion, value: 1}
+    - effect: if
+      when: {variable_at_least: {var: SHD_orden, value: 61}}
+      then:
+      - {effect: add_variable, var: SHD_orden, value: -2}
+    - effect: if
+      when: {variable_below: {var: SHD_orden, value: 40}}
+      then:
+      - {effect: add_variable, var: SHD_orden, value: 1}
+    - effect: if
+      when: {variable_at_least: {var: SHD_pueblo, value: 61}, not_flag: SHD_zhou}
+      then:
+      - {effect: add_variable, var: SHD_pueblo, value: -2}
+    - effect: if
+      when: {variable_below: {var: SHD_pueblo, value: 40}}
+      then:
+      - {effect: add_variable, var: SHD_pueblo, value: 1}
     - {effect: run, value: SHD_recalcular_caudales}
     - effect: if
       when: {idea: SHD_armonia_perfecta}
       then:
       - {effect: add_variable, var: SHD_racha, value: 1}
       else:
-      - effect: if
-        when: {not_idea: SHD_armonia_parcial}
-        then:
-        - {effect: set_variable, var: SHD_racha, value: 0}
+      - {effect: set_variable, var: SHD_racha, value: 0}
     - effect: if
       when:
         not_flag: SHD_racha_3
@@ -15843,23 +15637,23 @@ scripted_effects:
     - effect: if
       when: {focus: NRE_colonias_de_veteranos, at_war: false}
       then:
-      - {effect: add_variable, var: NRE_auctoritas, value: 1}
+      - {effect: add_variable, var: NRE_gloria, value: 1}
     - effect: if
       when: {at_war: false}
       then:
-      - {effect: add_variable, var: NRE_auctoritas, value: -2}
-    - {effect: clamp, var: NRE_auctoritas, min: 0, max: 100}
+      - {effect: add_variable, var: NRE_gloria, value: -2}
+    - {effect: clamp, var: NRE_gloria, min: 0, max: 100}
     - effect: idea_tiers
       tiers:
       - idea: NRE_legiones_ociosas
         when:
           at_war: false
-          variable_below: {var: NRE_auctoritas, value: 10}
+          variable_below: {var: NRE_gloria, value: 10}
     - effect: if
       when:
         at_war: false
         not_flag: NRE_motin_reciente
-        variable_below: {var: NRE_auctoritas, value: 15}
+        variable_below: {var: NRE_gloria, value: 15}
         any:
         - variable_at_least: {var: NRE_prestigio_italica, value: 70}
         - variable_at_least: {var: NRE_prestigio_macedonica, value: 70}
@@ -15885,7 +15679,7 @@ scripted_effects:
     - effect: if
       when:
         at_war: true
-        variable_at_least: {var: NRE_auctoritas, value: 80}
+        variable_at_least: {var: NRE_gloria, value: 80}
         not_flag: NRE_hito_hecho
         date_after: 2101.1.1
       then:
@@ -15928,7 +15722,7 @@ scripted_effects:
     - {effect: run, value: MEGANATIONS_renovar_casus_belli}
     - effect: if
       when:
-        variable_at_least: {var: NRE_auctoritas, value: 60}
+        variable_at_least: {var: NRE_gloria, value: 60}
         idea: NRE_legiones_indisciplinadas
       then:
       - {effect: remove_idea, value: NRE_legiones_indisciplinadas}
@@ -16007,25 +15801,25 @@ scripted_effects:
         - 1000
       - - set
         - APF_ef_desarrollo
-        - APF_desarrollo_zet
+        - APF_integracion_zet
       - - add
         - APF_ef_desarrollo
-        - APF_desarrollo_zsa
+        - APF_integracion_zsa
       - - add
         - APF_ef_desarrollo
-        - APF_desarrollo_zco
+        - APF_integracion_zco
       - - add
         - APF_ef_desarrollo
-        - APF_desarrollo_zao
+        - APF_integracion_zao
       - - add
         - APF_ef_desarrollo
-        - APF_desarrollo_zmz
+        - APF_integracion_zmz
       - - add
         - APF_ef_desarrollo
-        - APF_desarrollo_zmg
+        - APF_integracion_zmg
       - - add
         - APF_ef_desarrollo
-        - APF_desarrollo_zke
+        - APF_integracion_zke
       - - mul
         - APF_ef_desarrollo
         - 1
@@ -20642,7 +20436,7 @@ scripted_effects:
       then:
       - {effect: flag, value: NRE_prod_1_perdida}
       - {effect: add_variable, var: NRE_gloria, value: -10}
-      - {effect: clamp, var: NRE_gloria, min: 0, max: 100000}
+      - {effect: clamp, var: NRE_gloria, min: 0, max: 100}
       - {effect: dynamic_modifier, id: NRE_receta_productora_perdida, days: 180}
       - {effect: event, id: meganations_nre_receta.1, days: 1}
     - effect: if
@@ -20661,7 +20455,7 @@ scripted_effects:
       then:
       - {effect: flag, value: NRE_prod_2_perdida}
       - {effect: add_variable, var: NRE_gloria, value: -10}
-      - {effect: clamp, var: NRE_gloria, min: 0, max: 100000}
+      - {effect: clamp, var: NRE_gloria, min: 0, max: 100}
       - {effect: dynamic_modifier, id: NRE_receta_productora_perdida, days: 180}
       - {effect: event, id: meganations_nre_receta.2, days: 1}
     - effect: if
@@ -20680,7 +20474,7 @@ scripted_effects:
       then:
       - {effect: flag, value: NRE_prod_3_perdida}
       - {effect: add_variable, var: NRE_gloria, value: -10}
-      - {effect: clamp, var: NRE_gloria, min: 0, max: 100000}
+      - {effect: clamp, var: NRE_gloria, min: 0, max: 100}
       - {effect: dynamic_modifier, id: NRE_receta_productora_perdida, days: 180}
       - {effect: event, id: meganations_nre_receta.3, days: 1}
     - effect: if
@@ -20699,7 +20493,7 @@ scripted_effects:
       then:
       - {effect: flag, value: NRE_prod_4_perdida}
       - {effect: add_variable, var: NRE_gloria, value: -10}
-      - {effect: clamp, var: NRE_gloria, min: 0, max: 100000}
+      - {effect: clamp, var: NRE_gloria, min: 0, max: 100}
       - {effect: dynamic_modifier, id: NRE_receta_productora_perdida, days: 180}
       - {effect: event, id: meganations_nre_receta.4, days: 1}
     - effect: if
@@ -20718,7 +20512,7 @@ scripted_effects:
       then:
       - {effect: flag, value: NRE_prod_5_perdida}
       - {effect: add_variable, var: NRE_gloria, value: -10}
-      - {effect: clamp, var: NRE_gloria, min: 0, max: 100000}
+      - {effect: clamp, var: NRE_gloria, min: 0, max: 100}
       - {effect: dynamic_modifier, id: NRE_receta_productora_perdida, days: 180}
       - {effect: event, id: meganations_nre_receta.5, days: 1}
     - effect: if
@@ -21370,13 +21164,17 @@ dynamic_modifiers:
     country: SHD
     name: {english: The Three Flows, spanish: Los Tres Caudales}
     desc:
-      english: Production drives the factories, Order keeps the peace, the People fill the ranks. Above 50 each one helps; below 50 it hurts.
-      spanish: La Producción mueve las fábricas, el Orden sostiene la calma, el Pueblo llena las filas. Arriba de 50 cada uno ayuda; abajo de 50
-        resta.
+      english: 'Each flow at 70 or more (Full) gives its whole bonus, at 50 or more (Steady) half: Production, factories and construction;
+        Order, stability and political power; People, recruits and war support.'
+      spanish: 'Cada caudal en 70 o más (Pleno) da su bono entero, en 50 o más (Estable) la mitad: la Producción, fábricas y construcción;
+        el Orden, estabilidad y poder político; el Pueblo, reclutas y apoyo a la guerra.'
     modifiers:
-      industrial_capacity_factory: SHD_ef_produccion
-      stability_factor: SHD_ef_orden
-      recruitable_population_factor: SHD_ef_pueblo
+      industrial_capacity_factory: SHD_ef_industrial_capacity_factory
+      production_speed_buildings_factor: SHD_ef_production_speed_buildings_factor
+      stability_factor: SHD_ef_stability_factor
+      political_power_gain: SHD_ef_political_power_gain
+      recruitable_population_factor: SHD_ef_recruitable_population_factor
+      war_support_factor: SHD_ef_war_support_factor
   - id: ASC_mod_red_de_computo
     country: ASC
     name: {english: The Compute Grid, spanish: La Red de Cómputo}
@@ -22705,19 +22503,12 @@ variable_names:
   MEGANATIONS_lider_astucia: {english: "Leader's Cunning", spanish: "Astucia del líder"}
   MEGANATIONS_lider_salud: {english: "Leader's Health", spanish: "Salud del líder"}
   MEGANATIONS_lider_prestigio: {english: "Leader's Prestige", spanish: "Prestigio del líder"}
-  APF_desarrollo_zet: {english: "Highlands Development", spanish: "Desarrollo de las Tierras Altas"}
-  APF_desarrollo_zsa: {english: "Cape Development", spanish: "Desarrollo del Cabo"}
   APF_integracion_zet: {english: "Highlands Integration", spanish: "Integración de las Tierras Altas"}
   APF_integracion_zsa: {english: "Cape Integration", spanish: "Integración del Cabo"}
-  APF_desarrollo_zco: {english: "Congo Confederation Development", spanish: "Desarrollo de la Confederación del Congo"}
   APF_integracion_zco: {english: "Congo Confederation Integration", spanish: "Integración de la Confederación del Congo"}
-  APF_desarrollo_zao: {english: "Angolan Union Development", spanish: "Desarrollo de la Unión de Angola"}
   APF_integracion_zao: {english: "Angolan Union Integration", spanish: "Integración de la Unión de Angola"}
-  APF_desarrollo_zmz: {english: "Mozambique League Development", spanish: "Desarrollo de la Liga de Mozambique"}
   APF_integracion_zmz: {english: "Mozambique League Integration", spanish: "Integración de la Liga de Mozambique"}
-  APF_desarrollo_zmg: {english: "Red Island Assembly Development", spanish: "Desarrollo de la Asamblea de la Isla Roja"}
   APF_integracion_zmg: {english: "Red Island Assembly Integration", spanish: "Integración de la Asamblea de la Isla Roja"}
-  APF_desarrollo_zke: {english: "Rift Federation Development", spanish: "Desarrollo de la Federación del Rift"}
   APF_integracion_zke: {english: "Rift Federation Integration", spanish: "Integración de la Federación del Rift"}
   APF_tension: {english: "Regional tension", spanish: "Tensión regional"}
   ASC_calor: {english: "Grid heat", spanish: "Calor de la red"}
@@ -22738,7 +22529,6 @@ variable_names:
   NAS_integracion_zng: {english: "New Granada integration stage", spanish: "Etapa de integración de Nueva Granada"}
   NAS_inti: {english: "Sacred light", spanish: "Luz sagrada"}
   NAS_inti_max: {english: "Temple capacity", spanish: "Capacidad de los templos"}
-  NRE_auctoritas: {english: "Auctoritas Militaris", spanish: "Auctoritas Militaris"}
   NRE_prestigio_italica: {english: "Legio I Italica prestige", spanish: "Prestigio de la Legio I Italica"}
   NRE_prestigio_macedonica: {english: "Legio V Macedonica prestige", spanish: "Prestigio de la Legio V Macedonica"}
   NRE_prestigio_fulminata: {english: "Legio XII Fulminata prestige", spanish: "Prestigio de la Legio XII Fulminata"}

@@ -82,7 +82,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Servicio de Inteligencia.** Todas las potencias de 2100 arrancan con la misma cantidad de agentes; lo que suma el ministro de inteligencia es lo que marca la diferencia.
 - **Un Senado Corrupto.** Los senadores venden su voto, y el precio sube. Se va con el foco «El Senado Restaurado» o «La Legión Decide».
 - **Graneros Vacíos.** Roma come más de lo que cosecha. Se va con el foco «La Annona».
-- **Legiones Indisciplinadas.** Las legiones obedecen primero a sus legados y después a Roma. Se va con el foco «Disciplina de Hierro», o llegar a 60 de Auctoritas.
+- **Legiones Indisciplinadas.** Las legiones obedecen primero a sus legados y después a Roma. Se va con el foco «Disciplina de Hierro», o llegar a 60 de Gloria.
 - **Colonias de Veteranos.** Cada veterano recibe tierra, y se acuerda de quién se la dio.
 - **La Disciplina del Limes.** Una frontera que aguanta.
 - **Legiones Ociosas.** Las legiones sin guerra buscan una causa. A veces encuentran el Palatino.
@@ -168,7 +168,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Lex Imperii** — La ley que hace de la palabra del Imperator la ley.
 - **El Culto Imperial** — Incienso ante el Genio del Imperator en cada foro.
 - **Los Juegos de la Victoria** — Pan, circo y oficinas de reclutamiento en las puertas de la arena.
-- **El Destino de Roma** — Destraba la decisión de proclamar El Imperio Romano Eterno. Pide controlar al menos dos tercios de Hispania (Madrid, Lisboa), Egipto (Alejandría, Suez), Trípoli, Britania (Londres), Crimea y Sofía; 70 divisiones, 50 de Auctoritas y 50% de estabilidad.
+- **El Destino de Roma** — Destraba la decisión de proclamar El Imperio Romano Eterno. Pide controlar al menos dos tercios de Hispania (Madrid, Lisboa), Egipto (Alejandría, Suez), Trípoli, Britania (Londres), Crimea y Sofía; 70 divisiones, 50 de Gloria y 50% de estabilidad.
 
 ### El Erario
 
@@ -227,11 +227,11 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 
 ### El Limes
 
-- **El Limes** — Auctoritas +10.
-- **Colonias de Veteranos** — En paz la Auctoritas baja solo 1 por mes.
+- **El Limes** — Gloria +10.
+- **Colonias de Veteranos** — En paz la Gloria baja solo 1 por mes.
 - **Los Castra** — Dos fábricas militares detrás de la frontera.
 - **La Disciplina del Limes** — Una frontera que aguanta.
-- **Los Juegos del Coliseo** — Estabilidad +10%, cada legión +5, Auctoritas +5.
+- **Los Juegos del Coliseo** — Estabilidad +10%, cada legión +5, Gloria +5.
 - **Roma Aeterna** — La ciudad que no termina.
 
 ## Unidades únicas

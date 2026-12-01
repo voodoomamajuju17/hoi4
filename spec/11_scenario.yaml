@@ -557,8 +557,7 @@ ficha_lider:
                {var: SHD_pueblo, icon: recurso_SHD_pueblo, name: {english: People, spanish: Pueblo}}]}
     - {country: APF, var: APF_ubuntu, icon: recurso_APF_ubuntu, name: {english: Ubuntu, spanish: Ubuntu},
        extra: [{var: APF_tension, icon: recurso_APF_tension, name: {english: Regional tension, spanish: Tensión regional}}]}
-    - {country: NRE, var: NRE_auctoritas, icon: recurso_NRE_auctoritas, name: {english: Auctoritas, spanish: Auctoritas},
-       extra: [{var: NRE_gloria, icon: recurso_NRE_gloria, name: {english: Glory, spanish: Gloria}}]}
+    - {country: NRE, var: NRE_gloria, icon: recurso_NRE_auctoritas, name: {english: Gloria, spanish: Gloria}}
     - {country: ZJP, var: ZJP_giri, icon: recurso_ZJP_giri, name: {english: Giri, spanish: Giri},
        extra: [{var: ZJP_favor_zaibatsu, icon: recurso_ZJP_favor, name: {english: Favour of the Zaibatsu, spanish: Favor de los Zaibatsu}},
                {var: ZJP_favor_yakuza, icon: recurso_ZJP_favor, name: {english: Favour of the Yakuza, spanish: Favor de la Yakuza}},
