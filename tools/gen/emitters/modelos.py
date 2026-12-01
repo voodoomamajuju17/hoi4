@@ -264,6 +264,96 @@ DISENADOR = [
     ("ship_hull_submarine", "submarine", None),
 ]
 ANARQUIAS = ("ZWE", "ZWI", "ZWM", "ZWB", "ZAN")
+
+# 2026-12-01 ("fijate cómo evitar que se usen modelos 3D de vainilla para unidades donde hay modelos propios"):
+# el juego busca <TAG>_<sprite>_entity y, si no está, cae al de la cultura gráfica (el del juego); los tanques,
+# aviones y barcos salen además de la lista del diseñador por arquetipo. Antes se cubrían 26 sprites y 15
+# arquetipos; ahora se leen TODOS los del juego instalado y a cada uno se le da el modelo propio más parecido.
+# (palabras del nombre -> nuestros sprites, en orden). La primera regla que coincide gana.
+FAMILIAS: list[tuple[tuple[str, ...], list[str]]] = [
+    # las variantes de un chasis de tanque (cazatanques, autopropulsada, antiaérea) se ven como su tanque
+    (("super_heavy_tank", "super_heavy_armor", "heavy_tank", "heavy_armor", "modern_tank", "modern_armor"), ["heavy_armor", "medium_armor"]),
+    (("amphibious_tank", "amphibious_armor"), ["amphibious_mechanized", "light_armor"]),
+    (("light_tank", "light_armor"), ["light_armor"]),
+    (("medium_tank", "medium_armor"), ["medium_armor", "light_armor"]),
+    (("tank_destroyer", "_td", "anti_tank"), ["anti_tank", "light_armor"]),
+    (("train",), ["armored_train"]),
+    (("railway",), ["railway_gun"]),
+    (("convoy", "transport_ship"), ["convoy"]),
+    (("submarine",), ["submarine"]),
+    (("carrier",), ["carrier"]),
+    (("battleship", "battlecruiser", "dreadnought", "ship_hull_heavy", "super_heavy_ship", "ship_hull_super_heavy"), ["battleship"]),
+    (("heavy_cruiser",), ["heavy_cruiser", "light_cruiser"]),
+    (("cruiser",), ["light_cruiser"]),
+    (("destroyer_ship", "ship_hull_light", "destroyer", "frigate", "corvette", "torpedo_boat", "ship_hull_coastal"), ["destroyer"]),
+    (("naval_bomber", "naval_strike"), ["naval_bomber", "cas"]),
+    (("cas", "attack_plane", "dive"), ["cas", "fighter"]),
+    (("transport_plane", "air_transport"), ["transport_plane", "medium_plane", "tactical_bomber"]),
+    (("large_plane", "heavy_plane", "strategic", "heavy_bomber"), ["heavy_plane", "tactical_bomber"]),
+    (("fighter", "interceptor"), ["fighter", "light_plane"]),
+    (("medium_plane", "tactical", "bomber"), ["medium_plane", "tactical_bomber"]),
+    (("small_plane", "light_plane", "jet", "scout_plane", "helicopter"), ["fighter", "light_plane"]),
+    (("anti_air", "_aa"), ["anti_air", "artillery"]),
+    (("super_heavy",), ["heavy_armor", "medium_armor"]),
+    (("amphibious",), ["amphibious_mechanized", "mechanized"]),
+    (("armored_car",), ["armored_car", "light_armor"]),
+    (("armor", "tank"), ["medium_armor", "light_armor"]),
+    (("mechanized", "apc", "ifv", "half_track"), ["mechanized", "motorized"]),
+    (("motorized", "truck", "motor"), ["motorized"]),
+    (("rocket", "artillery", "howitzer", "mortar", "_sp_", "self_propelled"), ["artillery"]),
+    (("marine",), ["marine", "infantry"]),
+    (("mountain",), ["mountaineers", "infantry"]),
+    (("cavalry", "camel", "horse", "bicycle", "moto"), ["cavalry", "infantry"]),
+    (("infantry", "militia", "paratrooper", "engineer", "recon", "ranger", "commando", "special", "police", "guard", "garrison", "irregular"), ["infantry"]),
+]
+
+
+def familia(nombre: str) -> list[str]:
+    """Los sprites propios que pueden mostrar un sprite o arquetipo del juego, del más parecido al menos."""
+    n = nombre.lower()
+    for palabras, nuestros in FAMILIAS:
+        if any(p in n for p in palabras):
+            return nuestros
+    return []
+
+
+def cadena(sprite: str) -> list[str]:
+    """El sprite mismo, lo que ya decía SPRITES y su familia, sin repetir."""
+    out: list[str] = []
+    for s in SPRITES.get(sprite, []) + [sprite] + familia(sprite):
+        if s not in out:
+            out.append(s)
+    return out
+
+
+def sprites_del_juego(root) -> set[str]:
+    """Los sprites de los batallones de línea del juego instalado (common/units; las compañías de apoyo no se ven)."""
+    out: set[str] = set()
+    for path in sorted((root / "common" / "units").glob("*.txt")):
+        texto = re.sub(r"#[^\n]*", "", path.read_text(encoding="utf-8-sig", errors="replace"))
+        for k, b in _bloques(texto):
+            if k != "sub_units":
+                continue
+            for _u, cuerpo in _bloques(b[b.index("{") + 1:]):
+                sp = re.search(r"\bsprite\s*=\s*\"?(\w+)", cuerpo)
+                if sp and not re.search(r"\bgroup\s*=\s*support\b", cuerpo):
+                    out.add(sp.group(1))
+    return out
+
+
+def arquetipos_del_juego(root) -> set[str]:
+    """Los arquetipos con modelo de las listas del diseñador del juego (tanques, aviones, barcos)."""
+    out: set[str] = set()
+    carpetas = [root / "gfx/interface/equipmentdesigner/graphic_db"] + sorted(
+        (root / "dlc").glob("*/gfx/interface/equipmentdesigner/graphic_db"))
+    for c in carpetas:
+        for path in sorted(c.glob("*.txt")) if c.is_dir() else []:
+            texto = path.read_text(encoding="utf-8-sig", errors="replace")
+            for _pais, b in _bloques(texto):
+                for k, cuerpo in _bloques(b[b.index("{") + 1:]):
+                    if re.search(r"\bmodels\s*=", cuerpo) and re.search(r"chassis|airframe|hull", k):
+                        out.add(k)
+    return out
 _ENTIDAD = re.compile(r'entity\s*=\s*\{\s*name\s*=\s*"([^"]+)"')
 
 
@@ -327,6 +417,10 @@ def _bloques_entidad(texto: str) -> list[str]:
         i = p + 1
 
 
+def definidas_nombre(nombre: str, definidas: dict[str, str]) -> str | None:
+    return nombre if nombre in definidas else None
+
+
 def respaldo(ctx: BuildContext) -> None:
     base = ctx.spec.root.parent.joinpath(*CARPETA)
     if not base.is_dir():
@@ -341,40 +435,62 @@ def respaldo(ctx: BuildContext) -> None:
         return
 
     def propia(tag: str, sprite: str) -> str | None:
-        for s in SPRITES[sprite]:
+        for s in cadena(sprite):
             if f"{tag}_{s}_entity" in definidas:
                 return f"{tag}_{s}_entity"
         return None
 
-    salida, lista, usos = [], Block(), {"meganación": 0, "anarquía": 0, "común": 0}
+    originales = set(definidas)     # las que trae cada pieza (no las que se copian acá)
+    juego = ctx.vanilla.root if ctx.vanilla else None
+    todos_sprites = list(SPRITES) + sorted((sprites_del_juego(juego) if juego else set()) - set(SPRITES))
+    # lo que cada pieza ya lista en el diseñador (país, arquetipo, filtro de batallón)
+    ya: set[tuple[str, str, str | None]] = set()
+    for f in sorted(base.glob("*/gfx/interface/equipmentdesigner/graphic_db/*.txt")):
+        for pais, b in _bloques(f.read_text(encoding="utf-8-sig")):
+            for eq, cuerpo in _bloques(b[b.index("{") + 1:]):
+                sub = re.search(r"sub_units\s*=\s*\{\s*(\w+)", cuerpo)
+                ya.add((pais, eq, sub.group(1) if sub else None))
+    disenador = list(DISENADOR) + [(eq, familia(eq)[0], None)
+                                   for eq in sorted((arquetipos_del_juego(juego) if juego else set())
+                                                    - {d[0] for d in DISENADOR}) if familia(eq)]
+    cubiertos: set[str] = set()
+
+    salida, lista, usos = [], Block(), {"propia": 0, "meganación": 0, "anarquía": 0, "común": 0}
     prestadas: set[str] = set()     # entidades que un país toma de otro (meganación, anarquía, común)
     for c in ctx.spec.countries:
         bloque_pais = Block()
-        for sprite in SPRITES:
+        for sprite in todos_sprites:
             nombre = f"{c.tag}_{sprite}_entity"
             fuente, de = None, None
-            if propia(c.tag, sprite):
-                fuente = propia(c.tag, sprite) if nombre not in definidas else None
-                de = "propia"
-            elif c.is_subject and c.overlord and propia(c.overlord, sprite):
-                fuente, de = propia(c.overlord, sprite), "meganación"
-            elif c.tag in ANARQUIAS and propia("ANARQUIA", sprite):
-                fuente, de = propia("ANARQUIA", sprite), "anarquía"
-            elif propia("COMUN", sprite):
-                fuente, de = propia("COMUN", sprite), "común"
+            if nombre in originales:
+                cubiertos.add(sprite)
+                continue
+            # 2026-12-01: primero el modelo más parecido y después quién lo presta (antes, la marina de un
+            # satélite salía con la infantería de su meganación en vez de con su marina)
+            duenos = [(c.tag, "propia")]
+            if c.is_subject and c.overlord:
+                duenos.append((c.overlord, "meganación"))
+            if c.tag in ANARQUIAS:
+                duenos.append(("ANARQUIA", "anarquía"))
+            duenos.append(("COMUN", "común"))
+            for s_ in cadena(sprite):
+                hallado = next(((f"{d}_{s_}_entity", tipo) for d, tipo in duenos if f"{d}_{s_}_entity" in originales), None)
+                if hallado:
+                    fuente, de = hallado
+                    break
+            if fuente:
+                cubiertos.add(sprite)
             if fuente and nombre not in definidas:
                 b = definidas[fuente].replace(f'"{fuente}"', f'"{nombre}"', 1)
                 salida.append(b)
                 definidas[nombre] = b
-                if de != "propia":
-                    prestadas.add(nombre)
+                prestadas.add(nombre)
                 if de in usos:
                     usos[de] += 1
-        for eq, sprite, sub in DISENADOR:
-            ent = propia(c.tag, sprite)
-            # las meganaciones ya tienen la lista de sus modelos propios en cada pieza; acá van solo
-            # los que toman prestados (2026-11-12: el crucero pesado de la NAS usa el común)
-            if not ent or (c.is_major and f"{c.tag}_{sprite}_entity" not in prestadas):
+        for eq, sprite, sub in disenador:
+            ent = definidas_nombre(f"{c.tag}_{sprite}_entity", definidas) or propia(c.tag, sprite)
+            # lo que la pieza ya lista queda como está; el resto (prestado o de otra familia) va acá
+            if not ent or (c.tag, eq, sub) in ya:
                 continue
             pool = Block([("weight", 100)])
             if sub:
@@ -389,6 +505,14 @@ def respaldo(ctx: BuildContext) -> None:
     if lista.entries:
         ctx.write_script("gfx/interface/equipmentdesigner/graphic_db/zz_meganations_modelos_respaldo.txt",
                          lista, source="assets/modelos")
+    if juego:
+        ctx.note(f"modelos 3D: {len(todos_sprites)} tipos de unidad y {len(disenador)} listas del diseñador cubiertos "
+                 f"con modelos propios (los del juego no se usan para los países del mod)")
+        sin_modelo = sorted(set(todos_sprites) - cubiertos)
+        if sin_modelo:
+            ctx.warn("modelos 3D: tipos de unidad del juego sin ningún modelo propio parecido (siguen con el del juego): "
+                     + ", ".join(sin_modelo))
     if salida:
-        ctx.note(f"modelos de respaldo: {usos['meganación']} entidades de satélites con el modelo de su meganación, "
+        ctx.note(f"modelos de respaldo: {usos['propia']} con el modelo propio más parecido del mismo país, "
+                 f"{usos['meganación']} entidades de satélites con el modelo de su meganación, "
                  f"{usos['anarquía']} de anarquías con el de anarquía, {usos['común']} con el común")

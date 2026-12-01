@@ -2885,6 +2885,40 @@ def test_espiritus() -> None:
                   for g in grandes))
 
 
+def test_modelos_respaldo() -> None:
+    """2026-12-01 ("fijate cómo evitar que se usen modelos 3D de vainilla para unidades donde hay modelos propios"):
+    cada tipo de unidad y cada lista del diseñador del juego tiene, para cada país del mod, el modelo propio más
+    parecido (el suyo, el de su meganación, el de anarquía o el común)."""
+    section("modelos 3D: nada del juego donde hay modelos propios")
+    from tools.gen.emitters.modelos import cadena, familia
+    check("familias: paracaidista -> infantería; cazatanques y antiaéreo de chasis -> su tanque; tanque pesado -> pesado/medio",
+          cadena("paratrooper")[1:] == ["infantry"] and familia("light_tank_destroyer_brigade") == ["light_armor"]
+          and familia("medium_tank_aa_brigade") == ["medium_armor", "light_armor"]
+          and familia("heavy_tank_chassis") == ["heavy_armor", "medium_armor"])
+    check("familias: aviones y barcos (caza pesado, bombardero estratégico, superpesado, submarino crucero)",
+          familia("medium_plane_fighter_airframe")[0] == "fighter" and familia("large_plane_airframe")[0] == "heavy_plane"
+          and familia("ship_hull_super_heavy") == ["battleship"] and familia("ship_hull_cruiser_submarine") == ["submarine"]
+          and familia("ship_hull_light") == ["destroyer"])
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        ent = (mod / "gfx/entities/zz_meganations_modelos_respaldo.asset").read_text(encoding="utf-8-sig")
+        lista = " ".join((mod / "gfx/interface/equipmentdesigner/graphic_db/zz_meganations_modelos_respaldo.txt")
+                         .read_text(encoding="utf-8-sig").split())
+        def malla(n):
+            i = ent.find(f'name = "{n}"')
+            return _re_findall(r'pdxmesh = "([^"]+)"', ent[i:i + 300])[:1] if i >= 0 else []
+        check("los sprites del juego sin modelo propio exacto toman el más parecido (paracaidistas y cazatanques del EFE)",
+              malla("EFE_paratrooper_entity") == ["EFE_infanteria"] and malla("EFE_light_tank_destroyer_brigade_entity") != [],
+              str((malla("EFE_paratrooper_entity"), malla("EFE_light_tank_destroyer_brigade_entity"))))
+        check("las listas del diseñador del juego (tanque pesado, bombardero estratégico) tienen modelo propio",
+              "EFE = { heavy_tank_chassis = { pool = { weight = 100 models = { EFE_medium_armor_entity } } }" in lista
+              and "large_plane_airframe" in lista)
+        check("la marina de un satélite usa la marina de su meganación (no su infantería)", malla("ZNR_marine_entity") == ["FCU_marina"],
+              str(malla("ZNR_marine_entity")))
+        check("el reporte dice cuántos tipos quedaron cubiertos", any("tipos de unidad" in n for n in ctx.notes))
+
+
 def test_modelos_3d() -> None:
     """2026-11-13 (error.log de 1.19.5: "has too many joints! ( 100 / 50 )"; capturas: infantería que
     parpadea, todo oscuro, infantería miniatura y barcos gigantes)."""
@@ -4851,7 +4885,7 @@ def test_vanilla_validation() -> None:
         mods = {m.lstrip("?") for m in mods}   # "?x": opcional, el doc lo lista sin el signo
         docs = van / "documentation"
         docs.mkdir()
-        (docs / "triggers_documentation.md").write_text("### has_resources_amount\n### count_triggers\n### any_controlled_state\n### is_in_faction\n### is_faction_leader\n### country_exists\n### check_variable\n### has_stability\n### original_tag\n### is_owned_by\n"
+        (docs / "triggers_documentation.md").write_text("### has_character\n### has_resources_amount\n### count_triggers\n### any_controlled_state\n### is_in_faction\n### is_faction_leader\n### country_exists\n### check_variable\n### has_stability\n### original_tag\n### is_owned_by\n"
             "### has_country_flag\n### has_war\n### has_idea\n### has_completed_focus\n### is_core_of\n### has_state_flag\n### controls_state\n### has_war_with\n### any_neighbor_state\n### is_coastal\n### has_dynamic_modifier\n### has_army_size\n### tag\n### has_capitulated\n### num_of_factories\n### num_of_controlled_states\n### has_tech\n### has_manpower\n### has_war_support\n### has_equipment\n### date\n### exists\n### has_wargoal_against\n### is_controlled_by\n### is_in_faction_with\n### surrender_progress\n### is_ai\n### free_building_slots\n### is_subject_of\n### is_subject\n### has_civil_war\n### has_global_flag\n### is_major\n### owns_state\n### has_guaranteed\n### has_intelligence_agency\n### is_neighbor_of\n### any_owned_state\n### has_navy_size\n### has_deployed_air_force_size\n### has_country_leader\n### has_country_leader_with_trait\n### has_game_rule\n### has_trait\n### has_dlc\n### has_event_target\n### has_template\n")
         (docs / "effects_documentation.md").write_text(
             "add_political_power hidden_effect random_controlled_state save_global_event_target_as add_stability add_war_support army_experience "
@@ -7187,6 +7221,7 @@ def main() -> int:
         test_cuatro,
         test_albion_caminos,
         test_pantalla_doctrinas,
+        test_modelos_respaldo,
         test_arboles,
         test_simulador_rebeliones,
         test_historietas,

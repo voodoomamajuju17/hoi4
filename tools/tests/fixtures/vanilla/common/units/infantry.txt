@@ -16,6 +16,13 @@ sub_units = {
 	}
 	engineer = {
 		sprite = engineer
+		group = support
+	}
+	paratrooper = {
+		sprite = paratrooper
+	}
+	light_tank_destroyer_brigade = {
+		sprite = light_tank_destroyer_brigade
 	}
 	recon = {
 		sprite = recon

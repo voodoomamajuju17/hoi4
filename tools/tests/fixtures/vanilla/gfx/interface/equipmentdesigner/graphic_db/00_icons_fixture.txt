@@ -13,3 +13,11 @@ western_european = {
 		icons = { "GFX_infantry_equipment_1_medium" }
 	}
 }
+default = {
+	heavy_tank_chassis = {
+		pool = { weight = 10 models = { "GER_tank_heavy_entity" } }
+	}
+	large_plane_airframe = {
+		pool = { weight = 10 models = { "GER_bomber_strategic_entity" } }
+	}
+}
