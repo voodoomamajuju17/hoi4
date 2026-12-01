@@ -1,4 +1,4 @@
-# 21 PEDIDOS - REHACER INFANTERÍA, MARINA Y MONTAÑEROS CON MÁS DETALLE (2026-11-30)
+# 18 PEDIDOS - REHACER INFANTERÍA, MARINA Y MONTAÑEROS CON MÁS DETALLE (2026-11-30)
 # Pedido: "La infantería se ve medio clunky comparada con los modelos de vainilla". La causa: el pedido anterior
 # pedía 2.000-3.000 triángulos para el GRUPO de tres, o sea unos 1.000 por figura (un soldado del juego usa varias
 # veces eso, y el fusil va aparte). Además el relieve (normal) vino casi plano y el brillo parejo: la tela parece
@@ -22,6 +22,9 @@
 # "Guardia" y "Marcha", 86.000 a 102.000 triángulos) y así NO entran al juego. Volver a hacerlos EN EL MISMO FORMATO que los
 # demás: la carpeta gfx/ con UNA malla .mesh para todo el grupo, UN material horneado a 1024 (diffuse, normal, specular en
 # .dds), las cuatro animaciones idle, move, attack y die (.anim) y el .asset/.gfx con la entidad de siempre.
+#
+# 2026-12-01 (tercera tanda): LLEGARON la infantería, la marina y los montañeros de Japón (otra vez con el normal liso: el
+# relieve se sacó del dibujo; los montañeros con 58.000 triángulos) y una versión nueva de los montañeros del EFE.
 #
 # ESPECIFICACIONES TÉCNICAS (para todos)
 # - Blender, exportado con el exportador de Paradox (io_pdx_mesh) a .mesh + .anim; entregar .blend y vista .png
@@ -93,17 +96,6 @@ id: APF_infanteria
 entity: APF_infantry_entity
 reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
 description: Federation guards of the African peoples' federation (village councils, savanna and rising industry, kente-like patterns, earth red, yellow and green). Three soldiers with faces visible: earth-red field jackets with kente-like woven stripe sashes in yellow and green, light armour of forged iron with copper rivets, a wide-brim savanna hat on one, a woven headwrap on another, beads and a small talisman, sturdy boots. Proud and practical. Forged-iron pulse rifles with woven straps. (This one has no previous version.)
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: ZJP_infanteria
-entity: ZJP_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: Shipyard ashigaru of the Shipyard Shogunate of Japan (dry docks, cranes, welding sparks, old samurai banners over naval steel, neon, navy steel, crane yellow and crimson). Three soldiers with faces visible: dock-worker coveralls in navy with crane-yellow hazard stripes under lacquered crimson samurai-style shoulder plates, a conical jingasa helmet made of welded steel, welding goggles, a tall sashimono banner (crimson with a simple mon shape, no letters) on the back of one, a katana-like cutting tool on another. Navy-and-crimson pulse rifles.
 skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
 animations: idle, move, attack, die (24 fps, looping except die)
 polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
@@ -228,28 +220,6 @@ id: APF_montana
 entity: APF_mountaineers_entity
 reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
 description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Federation highland rangers (Kilimanjaro, Atlas, Ethiopian highlands): earth-red mountain coats with yellow and green woven sashes, beads, wide-brim hats, ropes, one with a mortar. NATION: African peoples' federation: village councils, savanna and rising industry, kente-like patterns, earth red, yellow and green. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: ZJP_marina
-entity: ZJP_marine_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: 3D model for Hearts of Iron IV, a MARINE (naval infantry) group of three. Shipyard naval ashigaru: navy dock wetsuits with crane-yellow stripes, lacquered crimson shoulder plates, welded jingasa with splash visor, a harpoon-gun. NATION: the Shipyard Shogunate of Japan: dry docks and giant cranes, welding sparks, mechas in scaffolding, old samurai banners over naval steel, neon city at night, navy steel, crane yellow and crimson. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: ZJP_montana
-entity: ZJP_mountaineers_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Mountain yamabushi-style troops of the Shogunate: navy and white mountain robes over light armour, steel jingasa, prayer beads, a conch shell, one with a mortar. NATION: the Shipyard Shogunate of Japan: dry docks and giant cranes, welding sparks, mechas in scaffolding, old samurai banners over naval steel, neon city at night, navy steel, crane yellow and crimson. Animations idle, move, attack, die.
 skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
 animations: idle, move, attack, die (24 fps, looping except die)
 polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
