@@ -3911,6 +3911,37 @@ def test_historietas() -> None:
             if x < geo.AREA[0] or y < geo.AREA[1] or x + w > geo.AREA[0] + geo.AREA[2] or y + h > geo.AREA[1] + geo.AREA[3]:
                 fuera.append(f"{tag}_{n} (viñeta)")
     check("cada texto entra en su recuadro y cada recuadro en su viñeta", not fuera, str(fuera[:6]))
+    # 2026-12-01 ("hay imágenes que quedan muy tapadas"): las tiras muy anchas mostraban un tercio de un dibujo
+    # casi cuadrado; en dos filas se ve casi entero, y se usa cuando están los 8 dibujos enteros de la nación
+    poco, fuera2 = [], []
+    for tag, cfg in hist.items():
+        if not cfg.get("filas_altas"):
+            continue
+        pag = geo.pagina(cfg, altas=True)
+        for n, (a, f, (x, y, w, h), (cx, cy, cw, ch)) in enumerate(
+                zip(pag["artes"], pag["formas"], pag["rects"], pag["recuadros"]), 1):
+            asp = a[2] / a[3]
+            if f != "circulo" and min(asp, 1 / asp) < 0.5:
+                poco.append(f"{tag}_{n} ({asp:.1f}:1)")
+            if cx < x or cy < y or cx + cw > x + w or cy + ch > y + h or ch > h * 0.45:
+                fuera2.append(f"{tag}_{n}")
+    check("en la pagina de dos filas cada dibujo casi cuadrado se ve al menos a la mitad (antes, un tercio)",
+          not poco and sum(1 for c in hist.values() if c.get("filas_altas")) == 12, str(poco[:6]))
+    check("en la pagina de dos filas cada texto entra en su recuadro", not fuera2, str(fuera2[:6]))
+    with tempfile.TemporaryDirectory() as tmp:
+        viejo = geo.ORIGINALES
+        geo.ORIGINALES = Path(tmp)
+        try:
+            efe = hist["EFE"]
+            antes = geo.filas(efe, "EFE")
+            for n in range(1, 8):
+                (Path(tmp) / f"EFE_{n}.jpg").write_bytes(b"x")
+            siete = geo.filas(efe, "EFE")
+            (Path(tmp) / "EFE_8.jpg").write_bytes(b"x")
+            check("la pagina pasa a dos filas recien con los 8 dibujos enteros de la nacion",
+                  antes == siete == efe["filas"] and geo.filas(efe, "EFE") == efe["filas_altas"])
+        finally:
+            geo.ORIGINALES = viejo
     largos = [f"{t}_{n}" for t, c in hist.items() for n, v in enumerate(c["vinetas"], 1)
               if len(v["texto"]["spanish"]) > 110 or len(v["texto"]["english"]) > 110]
     check("muy pocas palabras: ningun texto de mas de 110 letras", not largos, str(largos))

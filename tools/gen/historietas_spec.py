@@ -31,6 +31,8 @@ def expandir(raw: dict, historietas: dict) -> dict:
         if len(cfg.get("vinetas") or []) > 8:
             raise SpecError(f"historieta {tag}: más de 8 viñetas", where="46_historietas.yaml")
         historietas_geo.pagina(cfg)   # que la geometría cierre
+        if cfg.get("filas_altas"):
+            historietas_geo.pagina(cfg, altas=True)
         cfg = dict(cfg)
         intro, sigue = None, []
         for ns, n in spaces.items():

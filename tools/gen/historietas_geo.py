@@ -9,6 +9,11 @@ recuadros de texto ya dibujados; el juego escribe encima el título, los textos 
 
 from __future__ import annotations
 
+from pathlib import Path
+
+# 2026-12-01 ("hay imágenes que quedan muy tapadas"): los dibujos enteros, sin recortar, de cada viñeta
+ORIGINALES = Path(__file__).resolve().parents[2] / "assets" / "historietas" / "originales"
+
 W, H = 1160, 740
 AREA = (18, 64, 1124, 610)      # x, y, ancho, alto de la zona de viñetas
 GUTTER = 12
@@ -84,9 +89,28 @@ def area_arte(rect, forma: str, caja) -> tuple[int, int, int, int]:
     return (x, y, w, caja[1] - 6 - y)
 
 
-def pagina(cfg: dict) -> dict:
+def original(tag: str, n: int) -> Path | None:
+    """El dibujo entero de la viñeta n (1..8), si llegó."""
+    for ext in ("jpg", "png"):
+        p = ORIGINALES / f"{tag}_{n}.{ext}"
+        if p.exists():
+            return p
+    return None
+
+
+def filas(cfg: dict, tag: str | None = None, altas: bool | None = None) -> list:
+    """Las filas de la página. 2026-12-01: las páginas con tiras muy anchas mostraban un tercio de cada dibujo;
+    `filas_altas` (dos filas) se usa cuando están los 8 dibujos enteros de esa nación (o si se pide: altas=True)."""
+    if not cfg.get("filas_altas"):
+        return cfg["filas"]
+    if altas is None:
+        altas = tag is not None and all(original(tag, n) for n in range(1, len(cfg["vinetas"]) + 1))
+    return cfg["filas_altas"] if altas else cfg["filas"]
+
+
+def pagina(cfg: dict, tag: str | None = None, altas: bool | None = None) -> dict:
     """{rects, formas, recuadros} de una nación (cfg = su entrada de 46_historietas)."""
-    rects = vinetas(cfg["filas"])
+    rects = vinetas(filas(cfg, tag, altas))
     vs = cfg["vinetas"]
     if len(rects) != len(vs):
         raise ValueError(f"historieta: {len(rects)} lugares en las filas y {len(vs)} viñetas")

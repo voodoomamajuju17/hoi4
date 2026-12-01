@@ -26,6 +26,9 @@ historietas:
   EFE:
     estilo: organico
     filas: [[1, [3, 2]], [1.3, [2, 3, 2]], [1, [2, 2, 3]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1.35, 1, 1]], [1, [1, 1, 1, 1, 1]]]
     dibujo: >-
       Argentine historieta: heavy black ink and dry-brush wash in the manner of Alberto Breccia's
       Mort Cinder, deep shadows, with spot colours of jungle green, lapacho pink and old gold
@@ -92,6 +95,9 @@ historietas:
   FCU:
     estilo: cristal
     filas: [[1.2, [2, 1, 1]], [1, [1, 1, 1]], [1, [1, 2]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1, 1, 1, 1]], [1, [1, 1, 1.4, 1]]]
     dibujo: >-
       glossy 1950s American corporate comic and advertising illustration: crisp ink, halftone dots,
       smiling executives and chrome, in navy blue, silver and a touch of dollar green
@@ -125,6 +131,9 @@ historietas:
   HSN:
     estilo: ola
     filas: [[1, [2, 3]], [1, [1, 1, 1]], [1, [3, 2, 2]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1, 1.35, 1]], [1, [1, 1, 1, 1, 1]]]
     dibujo: >-
       Belgian ligne-claire maritime adventure comic in the manner of Herge and Edgar P. Jacobs: clean
       lines, flat bright colours, ships drawn with loving detail, teal sea, brass and white
@@ -158,6 +167,9 @@ historietas:
   NAS:
     estilo: sol
     filas: [[1, [1, 1]], [1.7, [1, 1.45, 1]], [1, [1, 1, 1]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1, 1, 1]], [1, [1, 1, 1.3, 1, 1]]]
     dibujo: >-
       a colourful comic drawn like the illustrated Andean chronicles of Guaman Poma de Ayala and
       Andean textiles: bold outlines, flat gold, turquoise, terracotta and deep blue, solemn faces
@@ -192,6 +204,9 @@ historietas:
   SHD:
     estilo: rollo
     filas: [[0.75, [1]], [1.6, [1, 1, 1, 1]], [0.85, [1, 1, 1]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1.3, 1, 1, 1]], [1, [1, 1, 1, 1]]]
     dibujo: >-
       Chinese lianhuanhua picture-book comic: fine precise ink line, jade and grey washes, calm
       measured compositions, technical diagrams of dams and rivers woven into the scenery
@@ -225,6 +240,9 @@ historietas:
   APF:
     estilo: kente
     filas: [[1, [1, 1, 1]], [1, [1, 1]], [1, [1, 1, 1]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1, 1.2, 1, 1]], [1, [1, 1, 1.2, 1]]]
     dibujo: >-
       Afrofuturist poster comic: bold flat colours, strong black outlines, kente and adinkra patterns
       in clothes and skies, earth red, sun yellow and deep green, proud and warm
@@ -298,6 +316,9 @@ historietas:
   ZWE:
     estilo: remaches
     filas: [[1, [2, 1]], [1, [1, 1, 1]], [1, [1, 1, 1]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1.35, 1, 1]], [1, [1, 1, 1, 1, 1]]]
     dibujo: >-
       gritty Eastern European war comic: woodcut-like heavy hatching, rust, olive and faded red,
       snow and mud, tired hard faces
@@ -331,6 +352,9 @@ historietas:
   ZWI:
     estilo: ojiva
     filas: [[1, [1, 1, 1]], [1, [1, 2]], [1, [1, 1, 1]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1, 1, 1, 1]], [1, [1, 1.35, 1, 1]]]
     dibujo: >-
       Indian picture-comic in the manner of Amar Chitra Katha: bold outlines, flat saturated colour,
       saffron, crimson, peacock blue and dusty white, epic expressive faces
@@ -403,6 +427,9 @@ historietas:
   ZWB:
     estilo: selva
     filas: [[1, [1, 1]], [1.2, [1, 1, 1]], [1, [1, 1, 1]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1, 1, 1]], [1, [1, 1, 1, 1, 1]]]
     dibujo: >-
       Brazilian underground comic: gritty expressive ink, humid greens, mud browns and fire orange,
       heavy shadows, smoke and rain
@@ -436,6 +463,9 @@ historietas:
   ZAN:
     estilo: chatarra
     filas: [[1, [2, 1, 1]], [1, [1, 1]], [1, [1, 2, 1]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1, 1.3, 1, 1]], [1, [1, 1, 1, 1]]]
     dibujo: >-
       punk photocopied zine comic, post-apocalyptic: scratchy ink, hazard yellow, rust and black,
       collage textures, sun-bleached colours
@@ -473,6 +503,9 @@ historietas:
     sin_intro: true
     titulo: {english: "The Shipyard Shogunate in 2100", spanish: "El Shogunato de los Astilleros en 2100"}
     filas: [[1, [2, 1]], [1.2, [1, 2, 1]], [1, [1, 1, 1]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1.3, 1, 1]], [1, [1, 1, 1, 1, 1]]]
     dibujo: >-
       Japanese gekiga manga with ukiyo-e echoes: dense ink, screentone shading, dramatic speed lines and
       low angles, navy steel, crane yellow and crimson, welding sparks and night neon
@@ -508,6 +541,9 @@ historietas:
     sin_intro: true
     titulo: {english: "Albion in 2100", spanish: "Albión en 2100"}
     filas: [[1, [1, 1, 1]], [1.2, [2, 1]], [1, [1, 1, 1]]]
+    # 2026-12-01 (captura: "hay imágenes que quedan muy tapadas"): en dos filas, cada dibujo casi entero;
+    # se usa cuando están sus 8 originales sin recortar (assets/historietas/originales/)
+    filas_altas: [[1, [1, 1, 1, 1]], [1, [1.25, 1, 1, 1]]]
     dibujo: >-
       British working-class comic in the spirit of Raymond Briggs and the old British weekly war comics:
       soft pencil and ink, grey rain, red brick, tweed and wool, muted reds and greens, warm and grim

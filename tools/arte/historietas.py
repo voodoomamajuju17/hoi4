@@ -266,20 +266,21 @@ def _trama(size, estilo, rnd):
     return img
 
 
-def _cubrir(img, w, h):
+def _cubrir(img, w, h, arriba: float = 0.5):
+    """Llena w x h recortando lo que sobra; `arriba` es cuánto del recorte vertical sale de arriba (0.5: parejo)."""
     from PIL import Image
     k = max(w / img.width, h / img.height)
     img = img.convert("RGB").resize((max(w, round(img.width * k)), max(h, round(img.height * k))), Image.LANCZOS)
-    left, top = (img.width - w) // 2, (img.height - h) // 2
+    left, top = (img.width - w) // 2, round((img.height - h) * arriba)
     return img.crop((left, top, left + w, top + h))
 
 
 # ---------------------------------------------------------------------------- la página
 
-def _filas_de(cfg):
+def _filas_de(cfg, tag=None):
     """Para cada viñeta: (primera de su fila, última de su fila)."""
     out = []
-    for _alto, anchos in cfg["filas"]:
+    for _alto, anchos in geo.filas(cfg, tag):
         for j in range(len(anchos)):
             out.append((j == 0, j == len(anchos) - 1))
     return out
@@ -302,10 +303,10 @@ def pagina_png(tag: str, cfg: dict):
         for y0, y1 in ((0, 8), (H - 8, H)):
             for x in range(-20, W, 28):
                 d.polygon([(x, y1), (x + 14, y0), (x + 28, y0), (x + 14, y1)], fill=(232, 196, 40))
-    pag = geo.pagina(cfg)
+    pag = geo.pagina(cfg, tag)
     s = geo.INCLINE.get(estilo, 0)
     esquinas = geo.ESQUINAS[estilo]
-    filas = _filas_de(cfg)
+    filas = _filas_de(cfg, tag)
     for n, (rect, forma, caja, area, (prim, ult)) in enumerate(
             zip(pag["rects"], pag["formas"], pag["recuadros"], pag["artes"], filas), 1):
         x, y, w, h = rect
@@ -318,7 +319,12 @@ def pagina_png(tag: str, cfg: dict):
             cuadro = (int(ccx - r), int(ccy - r), int(2 * r), int(2 * r))
         else:
             cuadro = area
-        if arte.exists():
+        entero = geo.original(tag, n)
+        if entero is not None:
+            # 2026-12-01: el dibujo entero (sin el recorte de la página vieja), recortado lo menos posible
+            # (las caras suelen ir arriba: se recorta más de abajo)
+            contenido = _cubrir(Image.open(entero), cuadro[2], cuadro[3], arriba=0.3)
+        elif arte.exists():
             contenido = _cubrir(Image.open(arte), cuadro[2], cuadro[3])
         else:
             contenido = _trama((cuadro[2], cuadro[3]), estilo, rnd)
@@ -399,7 +405,7 @@ def vista(tag: str, png: Path) -> None:
         ft = ImageFont.truetype("DejaVuSerif-Bold.ttf", 28)
     except OSError:
         f = ft = ImageFont.load_default()
-    pag = geo.pagina(cfg)
+    pag = geo.pagina(cfg, tag)
     d.text((geo.W // 2, 32), f"({tag}) en 2100", fill=(255, 255, 255), font=ft, anchor="mm")
     for v, (cx, cy, cw, ch) in zip(cfg["vinetas"], pag["recuadros"]):
         words, line, y = v["texto"]["spanish"].split(), "", cy + 6
@@ -433,7 +439,8 @@ def items() -> list[dict]:
     """Los pedidos: una imagen por viñeta, a 2x del tamaño de su lugar en la página."""
     out = []
     for tag, cfg in _cfg_crudo().items():
-        pag = geo.pagina(cfg)
+        # 2026-12-01: los pedidos nuevos ya con la página de dos filas (dibujos casi enteros)
+        pag = geo.pagina(cfg, tag, altas=bool(cfg.get("filas_altas")))
         for n, (v, area, forma) in enumerate(zip(cfg["vinetas"], pag["artes"], pag["formas"]), 1):
             # 2026-11-20: el tamaño del dibujo (sin la franja del texto, que va abajo)
             w, h = (min(area[2], area[3]),) * 2 if forma == "circulo" else (area[2], area[3])
@@ -459,8 +466,37 @@ def importar_vineta(item: dict, img) -> None:
     componer(item["tag"])
 
 
+def importar_originales(carpeta: Path) -> list[str]:
+    """2026-12-01 ("hay imágenes que quedan muy tapadas"): los dibujos enteros que devolvió el generador
+    (la carpeta masters/ de la Fábrica: historieta_<TAG>_<n>.png) quedan en assets/historietas/originales/; la
+    nación que tiene los 8 pasa a su página de dos filas y se vuelve a armar."""
+    from PIL import Image
+    geo.ORIGINALES.mkdir(parents=True, exist_ok=True)
+    tocadas, out = set(), []
+    for f in sorted(Path(carpeta).rglob("historieta_*_*.png")):
+        partes = f.stem.split("_")
+        if len(partes) != 3 or not partes[2].isdigit():
+            continue
+        tag, n = partes[1], int(partes[2])
+        img = Image.open(f).convert("RGB")
+        if max(img.size) > 1536:
+            img.thumbnail((1536, 1536), Image.LANCZOS)
+        img.save(geo.ORIGINALES / f"{tag}_{n}.jpg", quality=92)
+        tocadas.add(tag)
+    todas = _cfg_crudo()
+    for tag in sorted(tocadas & set(todas)):
+        cfg = todas[tag]
+        faltan = [n for n in range(1, len(cfg["vinetas"]) + 1) if geo.original(tag, n) is None]
+        componer(tag, cfg)
+        out.append(f"{tag}: " + (f"faltan las viñetas {faltan} (sigue la página vieja)" if faltan and cfg.get("filas_altas")
+                                 else "página armada con los dibujos enteros"))
+    return out
+
+
 if __name__ == "__main__":
-    if len(sys.argv) >= 3:
+    if len(sys.argv) >= 3 and sys.argv[1] == "originales":
+        print("\n".join(importar_originales(Path(sys.argv[2]))) or "no encontré historieta_<TAG>_<n>.png")
+    elif len(sys.argv) >= 3:
         vista(sys.argv[1], Path(sys.argv[2]))
     else:
         for t, c in _cfg_crudo().items():

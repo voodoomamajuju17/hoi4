@@ -58,7 +58,7 @@ def emit(ctx: BuildContext) -> None:
         ctx.copy_asset(f"assets/historietas/paginas/{tag}.dds", f"{TEX}/{tag}.dds")
         sprite = f"GFX_mn_historieta_{tag}"
         gfx.append(f'\tspriteType = {{\n\t\tname = "{sprite}"\n\t\ttexturefile = "{TEX}/{tag}.dds"\n\t}}\n')
-        pag = geo.pagina(cfg)
+        pag = geo.pagina(cfg, tag)
         k = f"MN_HIST_{tag}"
         ctx.loc.define_and_reference(f"{k}_TITULO", en=cfg["titulo"]["english"], es=cfg["titulo"]["spanish"],
                                      file=LOC, origin="historietas")
