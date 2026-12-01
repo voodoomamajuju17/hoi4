@@ -1,4 +1,4 @@
-# 30 PEDIDOS - REHACER INFANTERÍA, MARINA Y MONTAÑEROS CON MÁS DETALLE (2026-11-30)
+# 25 PEDIDOS - REHACER INFANTERÍA, MARINA Y MONTAÑEROS CON MÁS DETALLE (2026-11-30)
 # Pedido: "La infantería se ve medio clunky comparada con los modelos de vainilla". La causa: el pedido anterior
 # pedía 2.000-3.000 triángulos para el GRUPO de tres, o sea unos 1.000 por figura (un soldado del juego usa varias
 # veces eso, y el fusil va aparte). Además el relieve (normal) vino casi plano y el brillo parejo: la tela parece
@@ -8,6 +8,13 @@
 #
 # Se mantiene TODO lo demás de cada nación: los mismos tres integrantes (con sus drones, robots y exoesqueletos),
 # la misma ropa y los mismos colores. Solo sube la calidad.
+#
+# 2026-12-01: LLEGARON la infantería y la marina de la NAS y la infantería, la marina y los montañeros del NRE (están en el
+# mod). Dos avisos para los que faltan:
+#   - El NORMAL tiene que traer el relieve de verdad: los tres del NRE llegaron con el normal liso (un color parejo) y el
+#     relieve se tuvo que sacar del dibujo. Si el PNG del normal se ve violeta parejo, está mal.
+#   - Llegaron entre 18.000 y 42.000 triángulos. Lo pedido es 12.000-15.000; hasta 25.000 se banca. Más que eso pesa en el
+#     mapa, donde se dibujan cientos de divisiones a la vez.
 #
 # ESPECIFICACIONES TÉCNICAS (para todos)
 # - Blender, exportado con el exportador de Paradox (io_pdx_mesh) a .mesh + .anim; entregar .blend y vista .png
@@ -75,17 +82,6 @@ textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colou
 quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
 
 MODEL_REQUEST
-id: NAS_infanteria
-entity: NAS_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: Sun guards of the neo-Andean sun kingdom (solar temples, Inca stone and gold, condors, mountains, gold and turquoise). Three mountain soldiers with faces visible: woven ponchos with stepped Andean patterns over light gold armour, a golden sun-disc on the chest, chullo knit caps with ear flaps or a golden crested helmet, condor-feather details, turquoise beads, one with a sling of solar cells on the back. Gold-and-turquoise pulse rifles. A CONDOR-SHAPED DRONE flies above them: wide gold-and-black wings like an Andean condor, a white collar ring, a turquoise sensor eye in the head, gliding in slow circles in idle.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
 id: SHD_infanteria
 entity: SHD_infantry_entity
 reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
@@ -101,17 +97,6 @@ id: APF_infanteria
 entity: APF_infantry_entity
 reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
 description: Federation guards of the African peoples' federation (village councils, savanna and rising industry, kente-like patterns, earth red, yellow and green). Three soldiers with faces visible: earth-red field jackets with kente-like woven stripe sashes in yellow and green, light armour of forged iron with copper rivets, a wide-brim savanna hat on one, a woven headwrap on another, beads and a small talisman, sturdy boots. Proud and practical. Forged-iron pulse rifles with woven straps. (This one has no previous version.)
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: NRE_infanteria
-entity: NRE_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: Legionaries of the neo-Roman empire (eagles, legions, marble, laurels, SPQR standards, crimson and gold). The current one is the best of the old batch: KEEP the crested legionary helmet but with the FACE visible (open galea with cheek guards). Crimson tunics, segmented gold-trimmed armour like a modern lorica, leather pteruges skirt, short crimson cape, rectangular curved shield on the back of one, an eagle standard carried by the third (signifer) with a wolf-pelt over his helmet. Gold-and-crimson pulse rifles, gladius on the hip.
 skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
 animations: idle, move, attack, die (24 fps, looping except die)
 polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
@@ -232,17 +217,6 @@ textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colou
 quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
 
 MODEL_REQUEST
-id: NAS_marina
-entity: NAS_marine_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: 3D model for Hearts of Iron IV, a MARINE (naval infantry) group of three. Lake Titicaca reed-boat marines of the Sun: turquoise and gold drysuits with stepped Andean patterns, reed-woven flotation collars, golden sun-disc on the chest. NATION: neo-Andean sun kingdom: solar temples, Inca stone and gold, condors, mountains, gold and turquoise. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
 id: NAS_montana
 entity: NAS_mountaineers_entity
 reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
@@ -291,28 +265,6 @@ id: APF_montana
 entity: APF_mountaineers_entity
 reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
 description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Federation highland rangers (Kilimanjaro, Atlas, Ethiopian highlands): earth-red mountain coats with yellow and green woven sashes, beads, wide-brim hats, ropes, one with a mortar. NATION: African peoples' federation: village councils, savanna and rising industry, kente-like patterns, earth red, yellow and green. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: NRE_marina
-entity: NRE_marine_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: 3D model for Hearts of Iron IV, a MARINE (naval infantry) group of three. Roman classiarii (marines): crimson drysuits with gold-trimmed lorica flotation plates, open galea with a short crest and splash visor, a trident-like boarding spear, round shield. NATION: neo-Roman empire: eagles, legions, marble, laurels, SPQR standards, crimson and gold. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: NRE_montana
-entity: NRE_mountaineers_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Alpine legionaries: crimson and white winter cloaks with fur, open galea with crest and snow goggles, crampons, a signifer with an eagle standard wrapped against the snow. NATION: neo-Roman empire: eagles, legions, marble, laurels, SPQR standards, crimson and gold. Animations idle, move, attack, die.
 skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
 animations: idle, move, attack, die (24 fps, looping except die)
 polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem

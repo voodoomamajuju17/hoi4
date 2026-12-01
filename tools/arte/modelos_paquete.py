@@ -49,9 +49,10 @@ for carpeta in sorted((src / "gfx/models/units").iterdir()):
         partes.append(f'animation = {{\n    name = "{pieza}_{clip}_animation"\n'
                       f'    file = "gfx/models/units/{pieza}/{archivo}"\n}}\n')
     lineas = [f'pdxmesh = {{\n    name = "{malla}"\n    file = "gfx/models/units/{pieza}/{pieza}.mesh"\n    scale = 1.0']
-    for i, t in ids:
-        assert t == f"{pieza}_{i}_animation", (pieza, i, t)
-        lineas.append(f'    animation = {{ id = "{i}" type = "{t}" }}')
+    for i, _t in ids:
+        # 2026-12-01 (NRE: "NRE_infanteria_detalle_idle_animation"): el nombre lo pone esto, sea cual sea el que vino
+        assert i in nombres, (pieza, i, sorted(nombres))
+        lineas.append(f'    animation = {{ id = "{i}" type = "{pieza}_{i}_animation" }}')
     lineas.append("}\n")
     partes.append("\n".join(lineas))
     partes.append(ent_txt.strip() + "\n")
