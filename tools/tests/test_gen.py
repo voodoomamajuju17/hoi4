@@ -3107,7 +3107,7 @@ def test_modelos_3d() -> None:
         n = len([j for j in an.juntas() if "q" in modelo3d._sa(j)])
         seguidos &= all(sum(q[((f - 1) * n + k) * 4 + i] * q[(f * n + k) * 4 + i] for i in range(4)) >= 0
                         for f in range(1, an.cuadros) for k in range(n))
-    check("modelos: los giros no cambian de signo de un cuadro al siguiente", fi["signos"] > 0 and seguidos)
+    check("modelos: los giros no cambian de signo de un cuadro al siguiente", fi["signos"] >= 0 and seguidos)  # 2026-12-01: la FCU nueva ya viene sin giros que enderezar
     check("modelos: tamaños como los del juego (infantería 5,9 de alto, acorazado 22 de largo)",
           abs(escala_para("infantry", (2.06, 1.87, 1.07)) * 1.87 - 6.0) < 0.2
           and abs(escala_para("battleship", (41.2, 81.5, 221.9)) * 221.9 - 22.0) < 0.1

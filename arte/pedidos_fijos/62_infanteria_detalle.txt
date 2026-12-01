@@ -1,4 +1,4 @@
-# 18 PEDIDOS - REHACER INFANTERÍA, MARINA Y MONTAÑEROS CON MÁS DETALLE (2026-11-30)
+# 9 PEDIDOS - REHACER INFANTERÍA, MARINA Y MONTAÑEROS CON MÁS DETALLE (2026-11-30)
 # Pedido: "La infantería se ve medio clunky comparada con los modelos de vainilla". La causa: el pedido anterior
 # pedía 2.000-3.000 triángulos para el GRUPO de tres, o sea unos 1.000 por figura (un soldado del juego usa varias
 # veces eso, y el fusil va aparte). Además el relieve (normal) vino casi plano y el brillo parejo: la tela parece
@@ -26,6 +26,9 @@
 # 2026-12-01 (tercera tanda): LLEGARON la infantería, la marina y los montañeros de Japón (otra vez con el normal liso: el
 # relieve se sacó del dibujo; los montañeros con 58.000 triángulos) y una versión nueva de los montañeros del EFE.
 #
+# 2026-12-01 (cuarta tanda): LLEGARON los tres de la FCU (los montañeros con el normal liso), los tres de la HSN y los tres
+# del SHD (ahora sí en el formato del juego).
+#
 # ESPECIFICACIONES TÉCNICAS (para todos)
 # - Blender, exportado con el exportador de Paradox (io_pdx_mesh) a .mesh + .anim; entregar .blend y vista .png
 #   de 3/4. Frente +Y, escala en metros (soldado de 1,8 m). Sombreador PdxMeshStandard.
@@ -52,39 +55,6 @@ id: ASC_infanteria
 entity: ASC_infantry_entity
 reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
 description: The automated socialist commune of Europe (robots, circuits, constructivist red and white, clean geometry). This is the ONE nation whose soldiers may be robots, but give them character: two worker-robots with a round single-eye sensor head (one of them, bigger and heavier, carries a VERY HEAVY MACHINE GUN: a huge multi-barrel rotary gun held at the hip with an ammunition belt feeding from a box on its back), white ceramic panels with bold red constructivist stripes and numbers painted as simple bars (no letters), exposed black joints and cables, and one HUMAN commissar with a visible face, red armband, leather coat and a peaked cap leading them. Pulse rifles of clean geometric shape.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: FCU_infanteria
-entity: FCU_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: Corporate security contractors of the corporate union of North America (chrome, glass towers, logos, navy blue and silver, cold and glossy). Three private-military operators with faces visible: navy tactical suits with silver plate carriers, polished chrome shoulder pieces, wraparound visors pushed up on the forehead, earpieces, one in a sleek executive trench coat with a sidearm, company-badge shapes without letters on the sleeve. Expensive, clean, arrogant; sleek silver pulse rifles with scopes. A SMALL RECONNAISSANCE DRONE (a compact silver-and-navy quadcopter with a camera eye and a blinking blue light) hovers just above and ahead of the group.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: HSN_infanteria
-entity: HSN_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: Marines of the high-seas market nation of Asia-Pacific (ships, containers, compasses, teal and brass, maritime trade). Three naval infantrymen with faces visible: teal sailor jackets with brass buttons and rolled sleeves showing sailor tattoos, life-vest style armour, knit watch caps or a brass-trimmed naval helmet, one with a captain's peaked cap, rope and compass details, boots with spray marks. Brass-and-teal pulse rifles, one carries a boarding cutlass.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: SHD_infanteria
-entity: SHD_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: CORRECTION OF A PREVIOUS DELIVERY: it arrived as loose GLB files, one per figure, with about twenty unbaked materials and only two animations; that cannot be used. Deliver it like the other models: ONE .mesh for the whole group, ONE material baked at 1024 (diffuse, normal and specular .dds), the four animations idle, move, attack and die as .anim, and the .asset/.gfx with the entity below. Directorate engineer-soldiers of the sino-harmonious technocratic directorate (rivers, dams, hydraulic diagrams, measured order, jade green and steel grey). Three disciplined soldiers with faces visible: steel-grey uniforms of perfect cut with jade-green collars and piping, padded jackets, flat technical caps or a rounded helmet with a jade band, a tablet with a glowing river diagram on one of them, measuring tools and neat pouches. Calm, orderly, identical posture but different faces. Jade-and-steel pulse rifles. ONE of the three wears a powered EXOSKELETON: a steel-grey and jade frame around legs, back and arms with hydraulic pistons, making him taller and broader, carrying a heavier weapon.
 skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
 animations: idle, move, attack, die (24 fps, looping except die)
 polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
@@ -132,72 +102,6 @@ id: ASC_montana
 entity: ASC_mountaineers_entity
 reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
 description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Alpine commune detachment: two snow-white climbing robots with spiked legs and red stripes, a human commissar in a white parka with red armband and snow goggles, one robot carries a mortar. NATION: automated socialist commune of Europe: robots, circuits, data centres, constructivist red and white, clean geometry. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: FCU_marina
-entity: FCU_marine_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: 3D model for Hearts of Iron IV, a MARINE (naval infantry) group of three. Corporate maritime security contractors: navy and silver drysuits with chrome flotation vests, mirrored visors pushed up, a sleek jet-pack for water, one with a heavy launcher. NATION: corporate union of North America: chrome, glass towers, stock tickers, logos and contracts, navy blue and silver, cold and glossy. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: FCU_montana
-entity: FCU_mountaineers_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Corporate mountain contractors: silver-grey insulated tech parkas with navy panels, chrome climbing gear, company-badge shapes without letters, one carries a compact mortar. NATION: corporate union of North America: chrome, glass towers, stock tickers, logos and contracts, navy blue and silver, cold and glossy. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: HSN_marina
-entity: HSN_marine_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: 3D model for Hearts of Iron IV, a MARINE (naval infantry) group of three. High-seas boarding marines: teal sailor wetsuits with brass fittings, sailor tattoos on bare arms, knit caps and brass-trimmed helmets, life vests, boarding cutlasses and hooks. NATION: high-seas market nation of Asia-Pacific: ships, containers, compasses, straits, teal and brass, maritime trade. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: HSN_montana
-entity: HSN_mountaineers_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Island-peak climbers of the HSN: teal and brass mountain jackets, rope coils, sailor tattoos, wide-brim rain hats, one with a brass mortar. NATION: high-seas market nation of Asia-Pacific: ships, containers, compasses, straits, teal and brass, maritime trade. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: SHD_marina
-entity: SHD_marine_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: CORRECTION OF A PREVIOUS DELIVERY: it arrived as loose GLB files, one per figure, with about twenty unbaked materials and only two animations; that cannot be used. Deliver it like the other models: ONE .mesh for the whole group, ONE material baked at 1024 (diffuse, normal and specular .dds), the four animations idle, move, attack and die as .anim, and the .asset/.gfx with the entity below. 3D model for Hearts of Iron IV, a MARINE (naval infantry) group of three. Directorate river marines: steel-grey drysuits with jade piping, rounded helmets with jade band, flotation vests, a tablet with a river map, one with a heavy launcher. NATION: sino-harmonious technocratic directorate: rivers, dams, hydraulic diagrams, measured order, jade green and steel grey. Animations idle, move, attack, die.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: SHD_montana
-entity: SHD_mountaineers_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
-description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Directorate high-altitude engineers: padded steel-grey and white parkas with jade collars, measuring tools, crampons, one in a light climbing exoskeleton. NATION: sino-harmonious technocratic directorate: rivers, dams, hydraulic diagrams, measured order, jade green and steel grey. Animations idle, move, attack, die.
 skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
 animations: idle, move, attack, die (24 fps, looping except die)
 polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
