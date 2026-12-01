@@ -3623,8 +3623,13 @@ def test_pantalla_doctrinas() -> None:
     from PIL import Image as _Im
     from tools.arte import doctrinas as T
     texto = (REPO_ROOT / "arte/pedidos_fijos/63_pantalla_doctrinas.txt").read_text(encoding="utf-8")
-    check("pedido: 42 piezas, cada guía adjunta existe", texto.count("ASSET_REQUEST") == len(T.PIEZAS) == 42
+    pendientes = [i for i in T.PIEZAS if T.entregada(i) is None]
+    check("pedido: 42 piezas; las que faltan están pedidas, cada una con su guía",
+          len(T.PIEZAS) == 42 and texto.count("ASSET_REQUEST") == len(pendientes)
           and all((REPO_ROOT / "arte" / r).exists() for r in _re_findall(r"reference_image: (\S+)", texto)))
+    # 2026-12-01: llegaron las 42; las piezas del juego ya están armadas
+    armadas = list((REPO_ROOT / "assets/ui/doctrinas_piel").rglob("*.dds"))
+    check("llegaron las 42 y las 31 piezas del juego están armadas", not pendientes and len(armadas) == 31, str(len(armadas)))
     with tempfile.TemporaryDirectory() as tmp:
         viejo = (T.ENTREGAS, T.SALIDA)
         T.ENTREGAS, T.SALIDA = Path(tmp) / "in", Path(tmp) / "out"

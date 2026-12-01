@@ -196,10 +196,19 @@ def rama(img, nombre: str):
 
 # -- armado --------------------------------------------------------------------------------------------------
 
+def entregada(ident: str) -> Path | None:
+    """La imagen que llegó (PNG; los fondos, sin transparencia, se guardan en JPG)."""
+    for ext in ("png", "jpg"):
+        p = ENTREGAS / f"{ident}.{ext}"
+        if p.exists():
+            return p
+    return None
+
+
 def _cargar(ident: str):
     from PIL import Image
-    p = ENTREGAS / f"{ident}.png"
-    return Image.open(p).convert("RGBA") if p.exists() else None
+    p = entregada(ident)
+    return Image.open(p).convert("RGBA") if p else None
 
 
 def _a(img, w: int, h: int):
@@ -334,7 +343,7 @@ def guia_de(ident: str) -> str | None:
 
 
 def pedido() -> str:
-    faltan = [i for i in PIEZAS if not (ENTREGAS / f"{i}.png").exists()]
+    faltan = [i for i in PIEZAS if entregada(i) is None]
     cab = f"""# {len(faltan)} PEDIDOS - PANTALLA DE DOCTRINAS (2026-12-01, con las piezas reales del juego 1.20.1)
 # Pedido: "genera el pedido para cambiar menús y marcos y template en general de esta pantalla: hacerla un poco
 # flashy, auténtica y con mucha personalidad". Estilo: el cristal y cobre del mod con más carácter ("relicario de
