@@ -15,8 +15,57 @@ paletas:
   ZJP: "Shipyard Shogunate of Japan: navy steel, dock-crane yellow, rust red, crimson rising-sun accent, welding-spark white"
   # 2026-11-01: Albión ludita (los dos caminos llevan su paleta en cada ícono)
   ZAL: "Albion Workers' Republic, hand-made Luddite Britain: wet red brick, wool tweed, coal smoke grey, polished brass, oxblood red"
+  # 2026-12-01: la Confederación Liberal del Cono Sur
+  CSL: "romantic Southern Cone republic: sky blue, white, sun-of-May gold, pampa green, Andes snow"
 
 iconos:
+  # --- Espíritus del árbol del Cono Sur (2026-12-01) ---
+  MEGANATIONS_csl_arregui: {dibujo: "a general's kepi with a sky-blue band resting on a pair of marching boots"}
+  MEGANATIONS_csl_liga: {dibujo: "a federal flag with a red diagonal band tied to a gaucho lance"}
+  MEGANATIONS_csl_gran_confederacion: {dibujo: "the four stars of the Southern Cross above a golden Sun of May"}
+  MEGANATIONS_csl_pampa: {dibujo: "a lone ombu tree on a flat endless horizon"}
+  MEGANATIONS_csl_fierro: {dibujo: "a gaucho knife (facon) laid across a guitar"}
+  MEGANATIONS_csl_luz_mala: {dibujo: "a floating ghost light orb over a small wooden grave cross"}
+  MEGANATIONS_csl_cruce: {dibujo: "a mule with a rolled flag on a snowy mountain pass"}
+  MEGANATIONS_csl_argentina_eterna: {dibujo: "the snow-capped peak of the Aconcagua with a sky-blue and white band"}
+  MEGANATIONS_csl_lautaro: {dibujo: "a Mapuche stone axe crossed with a broken Spanish sword"}
+  MEGANATIONS_csl_pincoya: {dibujo: "a fishing net full of silver fish rising from a wave"}
+  MEGANATIONS_csl_volcanes: {dibujo: "a smoking cone volcano with a spear planted in front of it"}
+  MEGANATIONS_csl_cruz_del_sur: {dibujo: "the four stars of the Southern Cross on deep blue"}
+  MEGANATIONS_csl_pombero: {dibujo: "a bundle of tobacco leaves and a honeycomb left at the foot of a tree"}
+  MEGANATIONS_csl_garra_charrua: {dibujo: "a clenched fist gripping a boleadora of three stones"}
+  MEGANATIONS_csl_granero: {dibujo: "a sheaf of golden wheat tied with a sky-blue and white ribbon"}
+  MEGANATIONS_csl_itaipu: {dibujo: "a curved dam with white water roaring through its spillways"}
+  MEGANATIONS_csl_montevideo: {dibujo: "the hill of Montevideo with its small fortress and an anchor below"}
+  # --- Foco de la Confederación Liberal del Cono Sur (2026-12-01) ---
+  CSL_el_cono_sur_se_levanta: {dibujo: "a golden Sun of May with a human face rising over a jagged line of snowy Andes peaks"}
+  CSL_el_general_arregui: {dibujo: "a general's kepi with a sky-blue band, a single gold star on its front"}
+  CSL_el_cabildo_abierto: {dibujo: "a colonial town hall (cabildo) facade with white arches and a small tower, an open umbrella in front of it"}
+  CSL_la_liga_de_los_pueblos_libres: {dibujo: "a federal flag with a diagonal red band waving on a lance, a gaucho hat hanging from the lance"}
+  CSL_la_amistad_con_la_union: {dibujo: "two hands in a firm handshake, one cuff sky-blue, the other cuff cobalt blue"}
+  CSL_la_gran_confederacion_austral: {dibujo: "the four stars of the Southern Cross above a golden Sun of May, a condor's wings spread behind them"}
+  CSL_la_pampa_eterna: {dibujo: "a lone ombu tree on a flat endless horizon under a huge low sun"}
+  CSL_el_juramento_de_fierro: {dibujo: "a gaucho knife (facon) laid across an old silver guitar"}
+  CSL_la_luz_mala: {dibujo: "a single eerie floating light orb over a small wooden grave cross on the plain"}
+  CSL_el_cruce_de_los_andes: {dibujo: "a mule carrying a rolled flag, climbing a narrow snowy mountain pass"}
+  CSL_los_gigantes_de_la_patagonia: {dibujo: "a giant's footprint pressed into the steppe, a tiny conquistador helmet next to it for scale"}
+  CSL_la_ciudad_de_los_cesares: {dibujo: "a silver city with towers and domes floating half-hidden in mist inside a mountain valley"}
+  CSL_el_centinela_de_piedra: {dibujo: "the massive snow-capped silhouette of the Aconcagua, a sky-blue and white band across its foot"}
+  CSL_la_larga_tierra: {dibujo: "a long thin vertical strip of land between a blue ocean and a white mountain range, a red star at its top"}
+  CSL_el_espiritu_de_lautaro: {dibujo: "a Mapuche toqui stone axe crossed with a captured Spanish sword"}
+  CSL_el_caleuche: {dibujo: "a three-masted ghost ship glowing with lit portholes, sailing just under a dark wave"}
+  CSL_la_pincoya: {dibujo: "a fishing net full of silver fish rising from a wave, a long strand of seaweed hair woven through it"}
+  CSL_el_desierto_florido: {dibujo: "cracked desert ground split open by a burst of pink and purple flowers"}
+  CSL_los_volcanes_que_velan: {dibujo: "a perfect cone volcano with a thin plume of smoke, a sentinel's spear planted in front of it"}
+  CSL_la_cruz_del_sur: {dibujo: "the four stars of the Southern Cross and the small fifth star, on a deep blue field"}
+  CSL_los_hermanos_del_rio: {dibujo: "two wooden canoe paddles crossed over a wide brown river with a red-earth bank"}
+  CSL_el_pombero: {dibujo: "a small hairy forest spirit's hand reaching from the leaves for a bundle of tobacco and a honeycomb"}
+  CSL_los_treinta_y_tres_orientales: {dibujo: "a small rowing boat crossing a river at night, a flag with blue, white and red horizontal stripes on its bow"}
+  CSL_la_garra_charrua: {dibujo: "a clenched fist with a sky-blue cuff gripping a boleadora (three stones tied with leather cords)"}
+  CSL_el_granero_del_mundo: {dibujo: "a heavy sheaf of golden wheat tied with a sky-blue and white ribbon"}
+  CSL_el_triangulo_del_litio: {dibujo: "a white hexagonal salt crystal glowing slightly from inside, a battery symbol etched in it"}
+  CSL_la_represa_de_itaipu: {dibujo: "a curved concrete dam with white water roaring through its spillways"}
+  CSL_el_puerto_de_montevideo: {dibujo: "the hill of Montevideo with its small fortress on top, an anchor in the water below"}
   # --- Foco de la Junta Militar (95x85, como los íconos de foco del juego) ---
   JUNTA_estado_de_sitio: {dibujo: "a black sun with a thin orange corona above a lone watchtower with a searchlight beam"}
   JUNTA_fabricas_del_cuartel: {dibujo: "a mountain cut open like a cross-section, a glowing factory furnace hidden inside it"}

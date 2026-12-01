@@ -1,9 +1,9 @@
-# 1 pedidos - los ESPÍRITUS NACIONALES como AZULEJOS de cerámica esmaltada (2026-11-07)
+# 18 pedidos - los ESPÍRITUS NACIONALES como AZULEJOS de cerámica esmaltada (2026-11-07)
 # Sin los 22 de la prueba (0_ESPIRITUS_PRUEBA.txt). Cada uno con el esmalte de su nación (material).
 # Al volver reemplazan a los espíritus viejos. Sin imagen de referencia.
 # Consejo: un chat nuevo cada 15 pedidos; si deja de parecer un azulejo de verdad, pegale de nuevo
 # el `style` y el `material`.
-# Por nación: MEGANATIONS 1
+# Por nación: CSL 17, MEGANATIONS 1
 
 ASSET_REQUEST
 type: national_spirit_icon
@@ -13,4 +13,174 @@ size: 64x64 (o más grande con la misma proporción, cuadrada)
 style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
 material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
 description: WHAT: national spirit 'The Weight of Conquest'; EXACT SUBJECT: a weary soldier carrying a heavy map of conquered provinces on his back, the map cracking. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_arregui
+filename: MEGANATIONS_csl_arregui.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'General Martín Arregui'; EXACT SUBJECT: a general's kepi with a sky-blue band resting on a pair of marching boots. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_liga
+filename: MEGANATIONS_csl_liga.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The League of Free Peoples'; EXACT SUBJECT: a federal flag with a red diagonal band tied to a gaucho lance. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_gran_confederacion
+filename: MEGANATIONS_csl_gran_confederacion.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Great Austral Confederation'; EXACT SUBJECT: the four stars of the Southern Cross above a golden Sun of May. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_pampa
+filename: MEGANATIONS_csl_pampa.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Eternal Pampa'; EXACT SUBJECT: a lone ombu tree on a flat endless horizon. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_fierro
+filename: MEGANATIONS_csl_fierro.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'Martín Fierro's Oath'; EXACT SUBJECT: a gaucho knife (facon) laid across a guitar. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_luz_mala
+filename: MEGANATIONS_csl_luz_mala.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Luz Mala'; EXACT SUBJECT: a floating ghost light orb over a small wooden grave cross. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_cruce
+filename: MEGANATIONS_csl_cruce.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'Crossing the Andes'; EXACT SUBJECT: a mule with a rolled flag on a snowy mountain pass. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_argentina_eterna
+filename: MEGANATIONS_csl_argentina_eterna.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Stone Sentinel'; EXACT SUBJECT: the snow-capped peak of the Aconcagua with a sky-blue and white band. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_lautaro
+filename: MEGANATIONS_csl_lautaro.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Spirit of Lautaro'; EXACT SUBJECT: a Mapuche stone axe crossed with a broken Spanish sword. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_pincoya
+filename: MEGANATIONS_csl_pincoya.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'La Pincoya'; EXACT SUBJECT: a fishing net full of silver fish rising from a wave. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_volcanes
+filename: MEGANATIONS_csl_volcanes.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Watching Volcanoes'; EXACT SUBJECT: a smoking cone volcano with a spear planted in front of it. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_cruz_del_sur
+filename: MEGANATIONS_csl_cruz_del_sur.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Southern Cross'; EXACT SUBJECT: the four stars of the Southern Cross on deep blue. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_pombero
+filename: MEGANATIONS_csl_pombero.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Pombero'; EXACT SUBJECT: a bundle of tobacco leaves and a honeycomb left at the foot of a tree. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_garra_charrua
+filename: MEGANATIONS_csl_garra_charrua.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Charrúa Claw'; EXACT SUBJECT: a clenched fist gripping a boleadora of three stones. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_granero
+filename: MEGANATIONS_csl_granero.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Granary of the World'; EXACT SUBJECT: a sheaf of golden wheat tied with a sky-blue and white ribbon. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_itaipu
+filename: MEGANATIONS_csl_itaipu.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Itaipú Dam'; EXACT SUBJECT: a curved dam with white water roaring through its spillways. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_csl_montevideo
+filename: MEGANATIONS_csl_montevideo.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, like an old River Plate colonial tile
+description: WHAT: national spirit 'The Port of Montevideo'; EXACT SUBJECT: the hill of Montevideo with its small fortress and an anchor below. Reduce it to ONE simple, bold motif for the tile.
 transparent_background: true

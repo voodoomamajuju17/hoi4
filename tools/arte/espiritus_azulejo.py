@@ -34,6 +34,9 @@ ESMALTE.update({
     "YYG": "red-earth terracotta, forest green and river blue glazes with a touch of gold lustre",
     "ZAS": "deep navy and weathered teal glazes with brass-coloured outlines, a sailor's tile",
     "JUNTA": "black and bone-white glazes with one eclipse-orange ring",
+    # 2026-12-01: los espíritus del árbol de la Confederación del Cono Sur (MEGANATIONS_csl_*)
+    "CSL": "sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, "
+           "like an old River Plate colonial tile",
 })
 
 
@@ -72,8 +75,9 @@ def items(todos: bool = False) -> list[dict]:
         if i["type"] != "national_spirit_icon" or i["id"] in excluir or i["id"] in hechos:
             continue
         nombre, que = _que(i)
-        out.append({"tag": i["tag"], "id": i["id"], "nombre": nombre, "que": que,
-                    "esmalte": ESMALTE.get(i["tag"], ESMALTE["MEGANATIONS"])})
+        tag = "CSL" if i["id"].startswith("MEGANATIONS_csl_") else i["tag"]
+        out.append({"tag": tag, "id": i["id"], "nombre": nombre, "que": que,
+                    "esmalte": ESMALTE.get(tag, ESMALTE["MEGANATIONS"])})
     return out
 
 

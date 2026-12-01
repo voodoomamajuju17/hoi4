@@ -1,0 +1,606 @@
+# =============================================================================
+# 50. La Confederación Liberal del Cono Sur: su propio árbol (2026-12-01)
+#     Pedido: "Crear un arbol de focos para la Confederacion Liberal del Cono Sur. Tiene que
+#     compartir las ramas militares con el EFE, pero lo demas tiene una tematica: Nacionalismo
+#     con identidad del Cono Sur, mitologico. Argentina y Chile hiper romantizados y Paraguay y
+#     Uruguay en menor medida. Tamaño tipo Japón o Albión."
+#     Nace en la guerra civil del EFE (meganations_lider.40), que le carga este árbol.
+#     40 focos: las dos ramas militares del EFE (La Guardia Verde y Los Cóndores, los mismos
+#     focos con los mismos íconos, sin el Bioacero que la Confederación no tiene) y cinco ramas
+#     propias: La Confederación, La Pampa Eterna (Argentina), La Larga Tierra (Chile), Los
+#     Hermanos del Río (Paraguay y Uruguay) y El Granero del Mundo. El final, La Gran
+#     Confederación Austral, pide el cierre de la política, de Argentina, de Chile y del Río.
+# =============================================================================
+
+focus_trees:
+  trees:
+    CSL:
+      id: meganations_cono_sur_focus
+      default: false
+      shared: true
+      src: user_request
+      branches:
+      # -----------------------------------------------------------------------
+      - id: la_pampa_eterna
+        ai_factor: 1.2
+        name: {english: The Eternal Pampa, spanish: La Pampa Eterna}
+        focuses:
+        - id: CSL_la_pampa_eterna
+          name: {english: The Eternal Pampa, spanish: La Pampa Eterna}
+          days: 49
+          icon: GFX_goal_generic_national_unity
+          prerequisites: [CSL_el_cono_sur_se_levanta]
+          desc:
+            english: 'A sea of grass with no shore, where every horseman is a poet and every poet a horseman. Argentina remembers who it is.
+              +5% stability and -5% consumer goods.'
+            spanish: 'Un mar de pasto sin orilla, donde cada jinete es un poeta y cada poeta un jinete. La Argentina se acuerda de quién es.
+              +5% de estabilidad y -5% de bienes de consumo.'
+          reward:
+          - {effect: add_stability, value: 0.05}
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_pampa}
+        - id: CSL_el_juramento_de_fierro
+          name: {english: Martín Fierro's Oath, spanish: El Juramento de Martín Fierro}
+          days: 63
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites: [CSL_la_pampa_eterna]
+          desc:
+            english: '"Let the brothers be united, for that is the first law." Every gaucho swears it on his knife. +5% recruitable population
+              and +5% organisation.'
+            spanish: '"Los hermanos sean unidos, porque esa es la ley primera." Cada gaucho lo jura sobre su facón. +5% de población reclutable
+              y +5% de organización.'
+          reward:
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_fierro}
+        - id: CSL_la_luz_mala
+          name: {english: The Luz Mala, spanish: La Luz Mala}
+          days: 63
+          icon: GFX_goal_generic_defence
+          prerequisites: [CSL_la_pampa_eterna]
+          desc:
+            english: 'The ghost light rises at night where the dead lie with their buried gold. The enemy''s sentries see it over our trenches
+              and do not dare to advance. +10% defence.'
+            spanish: 'La luz fantasma se levanta de noche donde los muertos duermen con su oro enterrado. Los centinelas del enemigo la ven
+              sobre nuestras trincheras y no se animan a avanzar. +10% de defensa.'
+          reward:
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_luz_mala}
+        - id: CSL_el_cruce_de_los_andes
+          name: {english: Crossing the Andes, spanish: El Cruce de los Andes}
+          days: 70
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites: [CSL_el_juramento_de_fierro]
+          desc:
+            english: 'San Martín took an army over the highest passes on earth, on mules, in the snow. His heirs can do it again. +50 army
+              experience, -10% attrition and +5% attack.'
+            spanish: 'San Martín cruzó con un ejército los pasos más altos de la Tierra, en mula, en la nieve. Sus herederos pueden volver a
+              hacerlo. +50 de experiencia del ejército, -10% de desgaste y +5% de ataque.'
+          reward:
+          - {effect: army_experience, value: 50}
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_cruce}
+        - id: CSL_los_gigantes_de_la_patagonia
+          name: {english: The Giants of Patagonia, spanish: Los Gigantes de la Patagonia}
+          days: 70
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites: [CSL_la_luz_mala]
+          desc:
+            english: 'Magellan wrote that the men of the south were so tall a European reached only to their waist. The giants come down from
+              the plateau again: 3 divisions and 50,000 men.'
+            spanish: 'Magallanes escribió que los hombres del sur eran tan altos que un europeo les llegaba a la cintura. Los gigantes bajan
+              otra vez de la meseta: 3 divisiones y 50.000 hombres.'
+          reward:
+          - {effect: add_manpower, value: 50000}
+          - {effect: ensure_template, name: Gigantes de la Patagonia, regiments: [infantry, infantry, infantry, infantry, infantry, infantry, artillery_brigade, artillery_brigade]}
+          - {effect: create_units, template: Gigantes de la Patagonia, name: Gigantes de la Patagonia, count: 3, experience: 0.3}
+        - id: CSL_la_ciudad_de_los_cesares
+          name: {english: The City of the Caesars, spanish: La Ciudad de los Césares}
+          days: 84
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites: [CSL_el_cruce_de_los_andes, CSL_los_gigantes_de_la_patagonia]
+          desc:
+            english: 'The enchanted city of silver that the conquistadors searched for all their lives was hidden in a valley of the south.
+              We found it: it is made of factories. 2 civilian factories and 1 military factory.'
+            spanish: 'La ciudad encantada de plata que los conquistadores buscaron toda la vida estaba escondida en un valle del sur. La
+              encontramos: es de fábricas. 2 fábricas civiles y 1 militar.'
+          reward:
+          - {effect: build, building: industrial_complex, level: 2}
+          - {effect: build, building: arms_factory, level: 1}
+        - id: CSL_el_centinela_de_piedra
+          name: {english: The Stone Sentinel, spanish: El Centinela de Piedra}
+          days: 84
+          icon: GFX_goal_generic_national_unity
+          prerequisites: [CSL_la_ciudad_de_los_cesares]
+          desc:
+            english: 'The Aconcagua watches over the whole continent and has never bowed to anyone. Neither will Argentina. +10% attack and
+              +10% war support.'
+            spanish: 'El Aconcagua vigila todo el continente y nunca se le inclinó a nadie. La Argentina tampoco. +10% de ataque y +10% de
+              apoyo a la guerra.'
+          reward:
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_argentina_eterna}
+      # -----------------------------------------------------------------------
+      - id: la_larga_tierra
+        ai_factor: 1.2
+        name: {english: The Long Land, spanish: La Larga Tierra}
+        focuses:
+        - id: CSL_la_larga_tierra
+          name: {english: The Long Land, spanish: La Larga Tierra}
+          days: 49
+          icon: GFX_goal_generic_national_unity
+          prerequisites: [CSL_el_cono_sur_se_levanta]
+          desc:
+            english: 'Four thousand kilometres between the driest desert and the last ice: a country that is all coast and cordillera. Chile
+              looks at the sea. +25 navy experience and +5% stability.'
+            spanish: 'Cuatro mil kilómetros entre el desierto más seco y el último hielo: un país que es todo costa y cordillera. Chile mira
+              al mar. +25 de experiencia naval y +5% de estabilidad.'
+          reward:
+          - {effect: navy_experience, value: 25}
+          - {effect: add_stability, value: 0.05}
+        - id: CSL_el_caleuche
+          name: {english: The Caleuche, spanish: El Caleuche}
+          days: 63
+          icon: GFX_goal_generic_navy_doctrines_tactics
+          prerequisites: [CSL_la_larga_tierra]
+          desc:
+            english: 'The ghost ship of Chiloé, lit like a ballroom, sails under the sea with the drowned sailors as its crew. Our submarines
+              sail with it. +50 navy experience and a naval research bonus.'
+            spanish: 'El barco fantasma de Chiloé, iluminado como un salón de baile, navega bajo el mar con los marineros ahogados de tripulación.
+              Nuestros submarinos navegan con él. +50 de experiencia naval y un bono de investigación naval.'
+          reward:
+          - {effect: navy_experience, value: 50}
+          - {effect: tech_bonus, category: naval_equipment, bonus: 0.5, uses: 1}
+        - id: CSL_la_pincoya
+          name: {english: La Pincoya, spanish: La Pincoya}
+          days: 63
+          icon: GFX_goal_generic_production
+          prerequisites: [CSL_el_caleuche]
+          desc:
+            english: 'When she dances on the shore facing the sea, the nets come back full. The south eats well: 1 dockyard, -5% consumer goods
+              and +5% stability.'
+            spanish: 'Cuando baila en la orilla mirando al mar, las redes vuelven llenas. El sur come bien: 1 astillero, -5% de bienes de
+              consumo y +5% de estabilidad.'
+          reward:
+          - {effect: build, building: dockyard, level: 1}
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_pincoya}
+        - id: CSL_el_espiritu_de_lautaro
+          name: {english: The Spirit of Lautaro, spanish: El Espíritu de Lautaro}
+          days: 63
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites: [CSL_la_larga_tierra]
+          desc:
+            english: 'The young toqui who learned the invader''s war and beat him with it. Ercilla sang of him in La Araucana. +5% attack and
+              +5% breakthrough.'
+            spanish: 'El joven toqui que aprendió la guerra del invasor y lo venció con ella. Ercilla le cantó en La Araucana. +5% de ataque y
+              +5% de penetración.'
+          reward:
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_lautaro}
+        - id: CSL_el_desierto_florido
+          name: {english: The Flowering Desert, spanish: El Desierto Florido}
+          days: 70
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites: [CSL_el_espiritu_de_lautaro]
+          desc:
+            english: 'Once every few years the driest desert on earth is covered in flowers. So will the North: 2 civilian factories in the
+              Atacama.'
+            spanish: 'Cada tantos años el desierto más seco de la Tierra se cubre de flores. Así va a florecer el Norte: 2 fábricas civiles en
+              el Atacama.'
+          reward:
+          - {effect: build, building: industrial_complex, level: 2}
+        - id: CSL_los_volcanes_que_velan
+          name: {english: The Watching Volcanoes, spanish: Los Volcanes que Velan}
+          days: 70
+          icon: GFX_goal_generic_defence
+          prerequisites: [CSL_el_espiritu_de_lautaro]
+          desc:
+            english: 'Villarrica, Osorno, Llaima: smoking sentinels that no army has ever climbed. The cordillera is our fortress. +10% defence
+              and +2 entrenchment.'
+            spanish: 'Villarrica, Osorno, Llaima: centinelas humeantes que ningún ejército subió jamás. La cordillera es nuestra fortaleza.
+              +10% de defensa y +2 de atrincheramiento.'
+          reward:
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_volcanes}
+        - id: CSL_la_cruz_del_sur
+          name: {english: The Southern Cross, spanish: La Cruz del Sur}
+          days: 84
+          icon: GFX_goal_generic_national_unity
+          prerequisites: [CSL_la_pincoya, CSL_el_desierto_florido, CSL_los_volcanes_que_velan]
+          desc:
+            english: 'The four stars that sailors steered by, on every flag of the south. Chile has always known where it is going. +5% research
+              speed, +5% war support and +5% stability.'
+            spanish: 'Las cuatro estrellas con las que se guiaban los marinos, en cada bandera del sur. Chile siempre supo a dónde va. +5% de
+              velocidad de investigación, +5% de apoyo a la guerra y +5% de estabilidad.'
+          reward:
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_cruz_del_sur}
+      # -----------------------------------------------------------------------
+      - id: la_confederacion
+        ai_factor: 1.5
+        name: {english: The Confederation, spanish: La Confederación}
+        focuses:
+        - id: CSL_el_cono_sur_se_levanta
+          name: {english: The Southern Cone Rises, spanish: El Cono Sur se Levanta}
+          days: 49
+          icon: GFX_goal_generic_national_unity
+          desc:
+            english: 'From the Plata to Cape Horn the old flags come out of the drawers. We are not the Empire''s province: we are the South.
+              +100 political power and +5% war support.'
+            spanish: 'Del Plata al Cabo de Hornos salen de los cajones las banderas viejas. No somos la provincia del Imperio: somos el Sur.
+              +100 de poder político y +5% de apoyo a la guerra.'
+          reward:
+          - {effect: add_political_power, value: 100}
+          - {effect: add_war_support, value: 0.05}
+        - id: CSL_el_general_arregui
+          name: {english: General Martín Arregui, spanish: El General Martín Arregui}
+          days: 49
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites: [CSL_el_cono_sur_se_levanta]
+          desc:
+            english: 'The general who would not fire on the square. His soldiers follow him because he walks first. +50 army experience and
+              +5% organisation.'
+            spanish: 'El general que no quiso tirar sobre la plaza. Sus soldados lo siguen porque camina adelante. +50 de experiencia del
+              ejército y +5% de organización.'
+          reward:
+          - {effect: army_experience, value: 50}
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_arregui}
+        - id: CSL_el_cabildo_abierto
+          name: {english: The Open Cabildo, spanish: El Cabildo Abierto}
+          days: 49
+          icon: GFX_goal_generic_political_pressure
+          prerequisites: [CSL_el_cono_sur_se_levanta]
+          desc:
+            english: 'Like in May 1810, the people fill the square under the rain and want to know what this is about. +10% stability and
+              +75 political power.'
+            spanish: 'Como en mayo de 1810, el pueblo llena la plaza bajo la lluvia y quiere saber de qué se trata. +10% de estabilidad y
+              +75 de poder político.'
+          reward:
+          - {effect: add_stability, value: 0.1}
+          - {effect: add_political_power, value: 75}
+        - id: CSL_la_liga_de_los_pueblos_libres
+          name: {english: The League of Free Peoples, spanish: La Liga de los Pueblos Libres}
+          days: 70
+          icon: GFX_goal_generic_political_pressure
+          prerequisites: [CSL_el_general_arregui, CSL_el_cabildo_abierto]
+          desc:
+            english: 'Artigas''s old dream: free provinces, equal among equals, no capital above the others. +15% political power and +5%
+              stability.'
+            spanish: 'El viejo sueño de Artigas: provincias libres, iguales entre iguales, sin una capital por encima de las otras. +15% de
+              poder político y +5% de estabilidad.'
+          reward:
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_liga}
+        - id: CSL_la_amistad_con_la_union
+          name: {english: Friendship with the Union, spanish: La Amistad con la Unión}
+          days: 70
+          icon: GFX_goal_generic_trade
+          prerequisites: [CSL_la_liga_de_los_pueblos_libres]
+          desc:
+            english: 'The Union backed us when nobody else would. Its factories send rifles and its engineers send blueprints: 4,000 rifles if
+              the Union still exists, and a research bonus for industry.'
+            spanish: 'La Unión nos respaldó cuando nadie más lo hizo. Sus fábricas mandan fusiles y sus ingenieros mandan planos: 4.000 fusiles
+              si la Unión todavía existe, y un bono de investigación para la industria.'
+          reward:
+          - effect: if
+            when: {country_exists: FCU}
+            then:
+            - effect: scope
+              target: FCU
+              effects:
+              - {effect: send_equipment, type: infantry_equipment, amount: 4000, target: PREV}
+          - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 2}
+        - id: CSL_la_gran_confederacion_austral
+          name: {english: The Great Austral Confederation, spanish: La Gran Confederación Austral}
+          days: 105
+          icon: GFX_goal_generic_national_unity
+          prerequisites: [CSL_la_amistad_con_la_union, CSL_el_centinela_de_piedra, CSL_la_cruz_del_sur, CSL_la_garra_charrua]
+          desc:
+            english: 'The pampa, the cordillera and the river under one sky and four stars. Nobody will ever again call this the end of the
+              world. +10% stability, war support, attack and factory output, +0.25 political power per day.'
+            spanish: 'La pampa, la cordillera y el río bajo un mismo cielo y cuatro estrellas. Nadie va a volver a llamar a esto el fin del
+              mundo. +10% de estabilidad, de apoyo a la guerra, de ataque y de producción de fábricas, +0,25 de poder político por día.'
+          reward:
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_gran_confederacion}
+          - {effect: add_political_power, value: 150}
+      # -----------------------------------------------------------------------
+      - id: los_hermanos_del_rio
+        ai_factor: 1
+        name: {english: The River Brothers, spanish: Los Hermanos del Río}
+        focuses:
+        - id: CSL_los_hermanos_del_rio
+          name: {english: The River Brothers, spanish: Los Hermanos del Río}
+          days: 49
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites: [CSL_el_cono_sur_se_levanta]
+          desc:
+            english: 'Paraguay and Uruguay, the small brothers who never gave up. +50 political power and 30,000 men.'
+            spanish: 'Paraguay y Uruguay, los hermanos chicos que nunca se rindieron. +50 de poder político y 30.000 hombres.'
+          reward:
+          - {effect: add_political_power, value: 50}
+          - {effect: add_manpower, value: 30000}
+        - id: CSL_el_pombero
+          name: {english: The Pombero, spanish: El Pombero}
+          days: 63
+          icon: GFX_goal_generic_defence
+          prerequisites: [CSL_los_hermanos_del_rio]
+          desc:
+            english: 'The night spirit of the Guaraní forest. Leave him tobacco and honey and he guards your path; cross him and the forest
+              swallows you. -5% attrition and +5% defence.'
+            spanish: 'El espíritu nocturno del monte guaraní. Dejale tabaco y miel y te cuida el camino; si lo ofendés, el monte te traga. -5%
+              de desgaste y +5% de defensa.'
+          reward:
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_pombero}
+        - id: CSL_los_treinta_y_tres_orientales
+          name: {english: The Thirty-Three Easterners, spanish: Los Treinta y Tres Orientales}
+          days: 63
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites: [CSL_los_hermanos_del_rio]
+          desc:
+            english: 'In 1825 thirty-three men crossed the river at night and freed a country. Their heirs cross it again: 2 divisions and +5%
+              war support.'
+            spanish: 'En 1825 treinta y tres hombres cruzaron el río de noche y liberaron un país. Sus herederos lo vuelven a cruzar: 2
+              divisiones y +5% de apoyo a la guerra.'
+          reward:
+          - {effect: add_war_support, value: 0.05}
+          - {effect: ensure_template, name: Treinta y Tres, regiments: [infantry, infantry, infantry, infantry, infantry, infantry]}
+          - {effect: create_units, template: Treinta y Tres, name: Treinta y Tres, count: 2, experience: 0.3}
+        - id: CSL_la_garra_charrua
+          name: {english: The Charrúa Claw, spanish: La Garra Charrúa}
+          days: 70
+          icon: GFX_goal_generic_national_unity
+          prerequisites: [CSL_el_pombero, CSL_los_treinta_y_tres_orientales]
+          desc:
+            english: 'Small, outnumbered and never beaten in spirit: the grit of the Charrúa people that Uruguay still carries. +5%
+              organisation, +5% defence and +5% war support.'
+            spanish: 'Chicos, en minoría y nunca vencidos de espíritu: la garra del pueblo charrúa que el Uruguay todavía lleva puesta. +5% de
+              organización, +5% de defensa y +5% de apoyo a la guerra.'
+          reward:
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_garra_charrua}
+      # -----------------------------------------------------------------------
+      - id: el_granero_del_mundo
+        ai_factor: 1.2
+        name: {english: The Granary of the World, spanish: El Granero del Mundo}
+        focuses:
+        - id: CSL_el_granero_del_mundo
+          name: {english: The Granary of the World, spanish: El Granero del Mundo}
+          days: 63
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites: [CSL_el_cono_sur_se_levanta]
+          desc:
+            english: 'Once the world ate from our fields. It will again, and it will pay us for it. 1 civilian factory and -5% consumer goods.'
+            spanish: 'Alguna vez el mundo comió de nuestros campos. Va a volver a hacerlo, y nos lo va a pagar. 1 fábrica civil y -5% de
+              bienes de consumo.'
+          reward:
+          - {effect: build, building: industrial_complex, level: 1}
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_granero}
+        - id: CSL_el_triangulo_del_litio
+          name: {english: The Lithium Triangle, spanish: El Triángulo del Litio}
+          days: 70
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites: [CSL_el_granero_del_mundo]
+          desc:
+            english: 'The white salt flats of the Puna hold what every battery of 2100 needs. 1 military factory and an electronics research
+              bonus.'
+            spanish: 'Los salares blancos de la Puna guardan lo que necesita cada batería de 2100. 1 fábrica militar y un bono de investigación
+              de electrónica.'
+          reward:
+          - {effect: build, building: arms_factory, level: 1}
+          - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 1}
+        - id: CSL_la_represa_de_itaipu
+          name: {english: The Itaipú Dam, spanish: La Represa de Itaipú}
+          days: 70
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites: [CSL_el_granero_del_mundo]
+          desc:
+            english: 'The Paraná turns the turbines and Paraguay lights half the continent. 2 civilian factories and +10% construction speed.'
+            spanish: 'El Paraná mueve las turbinas y el Paraguay ilumina medio continente. 2 fábricas civiles y +10% de velocidad de
+              construcción.'
+          reward:
+          - {effect: build, building: industrial_complex, level: 2}
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_itaipu}
+        - id: CSL_el_puerto_de_montevideo
+          name: {english: The Port of Montevideo, spanish: El Puerto de Montevideo}
+          days: 70
+          icon: GFX_goal_generic_trade
+          prerequisites: [CSL_el_triangulo_del_litio, CSL_la_represa_de_itaipu]
+          desc:
+            english: 'The deepest natural harbour of the Plata opens to every flag that pays. 2 dockyards and +5% factory output.'
+            spanish: 'El puerto natural más hondo del Plata se abre a toda bandera que pague. 2 astilleros y +5% de producción de fábricas.'
+          reward:
+          - {effect: build, building: dockyard, level: 2}
+          - {effect: dynamic_modifier, id: MEGANATIONS_csl_montevideo}
+      # -----------------------------------------------------------------------
+      # Las dos ramas militares del EFE, las mismas (nombre, ícono y efecto). Lo único distinto:
+      # cuelgan de El Cono Sur se Levanta (en vez de El Custodio de la Tierra, que la Confederación
+      # no tiene) y no piden ni gastan Bioacero (no tiene cubas).
+      - id: guardia_verde
+        ai_factor: 1.5
+        name: {english: The Green Guard, spanish: La Guardia Verde}
+        focuses:
+        - id: CSL_guardia_verde_movilizada
+          name: {english: The Green Guard Mobilised, spanish: La Guardia Verde Movilizada}
+          days: 49
+          icon: GFX_focus_EFE_guardia_verde_movilizada
+          prerequisites: [CSL_el_cono_sur_se_levanta]
+          desc:
+            english: The Guard that won at Iguazú goes back into uniform.
+            spanish: La Guardia que ganó en Iguazú vuelve a ponerse el uniforme.
+          reward:
+          - {effect: army_experience, value: 10}
+          - {effect: add_ideas, value: EFE_guardia_movilizada}
+          - {effect: remove_idea, value: EFE_guardia_mal_equipada}
+        - id: CSL_doctrina_del_condor
+          name: {english: The Condor Doctrine, spanish: La Doctrina del Cóndor}
+          days: 49
+          icon: GFX_focus_EFE_doctrina_del_condor
+          prerequisites: [CSL_guardia_verde_movilizada]
+          desc:
+            english: Strike from the mountains, vanish into the forest.
+            spanish: Golpear desde la montaña, desaparecer en el bosque.
+          reward:
+          - {effect: air_experience, value: 10}
+          - {effect: tech_bonus, category: infantry_weapons, bonus: 0.5, uses: 1}
+        - id: CSL_legiones_de_iguazu
+          name: {english: The Iguazú Legions, spanish: Las Legiones de Iguazú}
+          days: 63
+          icon: GFX_focus_EFE_legiones_de_iguazu
+          prerequisites: [CSL_guardia_verde_movilizada]
+          desc:
+            english: The veterans of Iguazú train a new generation.
+            spanish: Los veteranos de Iguazú entrenan a una generación nueva.
+          reward:
+          - {effect: army_experience, value: 10}
+          - {effect: add_manpower, value: 50000}
+          - {effect: tech_bonus, category: artillery, bonus: 0.5, uses: 1}
+        - id: CSL_entrenamiento_de_montana
+          name: {english: Mountain and Jungle, spanish: Montaña y Selva}
+          days: 49
+          icon: GFX_focus_EFE_entrenamiento_de_montana
+          prerequisites: [CSL_doctrina_del_condor, CSL_legiones_de_iguazu]
+          desc:
+            english: The Guard trains where the maps end.
+            spanish: La Guardia se entrena donde terminan los mapas.
+          reward:
+          - {effect: add_ideas, value: EFE_montana_y_selva}
+        - id: CSL_el_mariscal_etchegaray
+          name: {english: Marshal Etchegaray, spanish: El Mariscal Etchegaray}
+          days: 49
+          icon: GFX_focus_EFE_el_mariscal_etchegaray
+          prerequisites: [CSL_entrenamiento_de_montana]
+          desc:
+            english: The only officer who addresses the Emperor informally takes command of the Guard.
+            spanish: El único oficial que tutea al Emperador toma el mando de la Guardia.
+          reward:
+          - {effect: army_experience, value: 75}
+        - id: CSL_cultivar_la_armadura
+          name: {english: Living Armour, spanish: Armadura Viviente}
+          days: 84
+          icon: GFX_focus_EFE_cultivar_la_armadura
+          prerequisites: [CSL_el_mariscal_etchegaray]
+          desc:
+            english: BioSteel plates that close their own wounds, taken from the Empire's vats.
+            spanish: Placas de Bioacero que cierran sus propias heridas, sacadas de las cubas del Imperio.
+          reward:
+          - {effect: army_experience, value: 10}
+          - {effect: tech_bonus, category: armor, bonus: 0.5, uses: 2}
+          - {effect: add_ideas, value: EFE_armadura_viviente}
+      - id: condores
+        ai_factor: 1
+        name: {english: The Condors, spanish: Los Cóndores}
+        focuses:
+        - id: CSL_alas_del_condor
+          name: {english: Wings of the Condor, spanish: Alas del Cóndor}
+          days: 49
+          icon: GFX_focus_EFE_alas_del_condor
+          prerequisites: [CSL_el_cono_sur_se_levanta]
+          desc:
+            english: The air force takes the condor as its emblem.
+            spanish: La aviación toma al cóndor como emblema.
+          reward:
+          - {effect: air_experience, value: 25}
+          - {effect: tech_bonus, category: air_equipment, bonus: 0.5, uses: 1}
+        - id: CSL_aerodromos_de_la_pampa
+          name: {english: The Pampa Airfields, spanish: Los Aeródromos de la Pampa}
+          days: 49
+          icon: GFX_focus_EFE_aerodromos_de_la_pampa
+          prerequisites: [CSL_alas_del_condor]
+          desc:
+            english: Grass runways, hidden under the trees.
+            spanish: Pistas de pasto, escondidas bajo los árboles.
+          reward:
+          - {effect: build, building: air_base, level: 2}
+          - {effect: air_experience, value: 25}
+        - id: CSL_cazas_de_bioacero
+          name: {english: BioSteel Fighters, spanish: Cazas de Bioacero}
+          days: 63
+          icon: GFX_focus_EFE_cazas_de_bioacero
+          prerequisites: [CSL_alas_del_condor]
+          desc:
+            english: Lighter, tougher airframes grown in the vats.
+            spanish: Fuselajes más livianos y duros, cultivados en las cubas.
+          reward:
+          - {effect: tech_bonus, category: air_equipment, bonus: 0.5, uses: 2}
+        - id: CSL_bombardeo_de_precision
+          name: {english: Precision Bombing, spanish: Bombardeo de Precisión}
+          days: 49
+          icon: GFX_focus_EFE_bombardeo_de_precision
+          prerequisites: [CSL_aerodromos_de_la_pampa, CSL_cazas_de_bioacero]
+          desc: {english: 'Burn the factories, spare the forests.', spanish: 'Quemar las fábricas, salvar los bosques.'}
+          reward:
+          - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 1}
+        - id: CSL_cielo_de_gaia
+          name: {english: The Sky of Gaia, spanish: El Cielo de Gaia}
+          days: 49
+          icon: GFX_focus_EFE_cielo_de_gaia
+          prerequisites: [CSL_bombardeo_de_precision]
+          desc:
+            english: Anti-air batteries around the capital.
+            spanish: Baterías antiaéreas alrededor de la capital.
+          reward:
+          - {effect: add_war_support, value: 0.05}
+          - {effect: air_experience, value: 50}
+        - id: CSL_flotilla_del_plata
+          name: {english: The River Plate Flotilla, spanish: La Flotilla del Plata}
+          days: 84
+          icon: GFX_focus_EFE_flotilla_del_plata
+          prerequisites: [CSL_cielo_de_gaia]
+          desc:
+            english: 'The Confederation founds a navy: a few ships, and dockyards for more.'
+            spanish: 'La Confederación funda una armada: pocos barcos, y astilleros para más.'
+          reward:
+          - effect: states
+            pick: random
+            effects:
+            - {effect: build_here, building: dockyard, level: 1}
+            when: {coastal: true}
+          - effect: states
+            pick: random
+            effects:
+            - {effect: build_here, building: dockyard, level: 1}
+            when: {coastal: true}
+          - {effect: tech_bonus, category: naval_equipment, bonus: 0.5, uses: 1}
+
+decisions:
+  dynamic_modifiers:
+  - {id: MEGANATIONS_csl_arregui, country: null, name: {english: 'General Martín Arregui', spanish: 'El General Martín Arregui'},
+     desc: {english: 'He walks first.', spanish: 'Camina adelante.'},
+     modifiers: {army_org_factor: 0.05}}
+  - {id: MEGANATIONS_csl_liga, country: null, name: {english: 'The League of Free Peoples', spanish: 'La Liga de los Pueblos Libres'},
+     desc: {english: 'Equal among equals.', spanish: 'Iguales entre iguales.'},
+     modifiers: {political_power_gain: 0.15, stability_factor: 0.05}}
+  - {id: MEGANATIONS_csl_gran_confederacion, country: null, name: {english: 'The Great Austral Confederation', spanish: 'La Gran Confederación Austral'},
+     desc: {english: 'One sky and four stars.', spanish: 'Un mismo cielo y cuatro estrellas.'},
+     modifiers: {stability_factor: 0.1, war_support_factor: 0.1, army_attack_factor: 0.1, industrial_capacity_factory: 0.1, political_power_gain: 0.25}}
+  - {id: MEGANATIONS_csl_pampa, country: null, name: {english: 'The Eternal Pampa', spanish: 'La Pampa Eterna'},
+     desc: {english: 'A sea of grass with no shore.', spanish: 'Un mar de pasto sin orilla.'},
+     modifiers: {consumer_goods_factor: -0.05}}
+  - {id: MEGANATIONS_csl_fierro, country: null, name: {english: "Martín Fierro's Oath", spanish: 'El Juramento de Martín Fierro'},
+     desc: {english: 'Let the brothers be united.', spanish: 'Los hermanos sean unidos.'},
+     modifiers: {recruitable_population_factor: 0.05, army_org_factor: 0.05}}
+  - {id: MEGANATIONS_csl_luz_mala, country: null, name: {english: 'The Luz Mala', spanish: 'La Luz Mala'},
+     desc: {english: 'Nobody advances towards the ghost light.', spanish: 'Nadie avanza hacia la luz fantasma.'},
+     modifiers: {army_defence_factor: 0.1}}
+  - {id: MEGANATIONS_csl_cruce, country: null, name: {english: 'Crossing the Andes', spanish: 'El Cruce de los Andes'},
+     desc: {english: 'On mules, in the snow.', spanish: 'En mula, en la nieve.'},
+     modifiers: {attrition: -0.1, army_attack_factor: 0.05}}
+  - {id: MEGANATIONS_csl_argentina_eterna, country: null, name: {english: 'The Stone Sentinel', spanish: 'El Centinela de Piedra'},
+     desc: {english: 'Never bowed to anyone.', spanish: 'Nunca se le inclinó a nadie.'},
+     modifiers: {army_attack_factor: 0.1, war_support_factor: 0.1}}
+  - {id: MEGANATIONS_csl_lautaro, country: null, name: {english: 'The Spirit of Lautaro', spanish: 'El Espíritu de Lautaro'},
+     desc: {english: "The invader's war, turned against him.", spanish: 'La guerra del invasor, contra el invasor.'},
+     modifiers: {army_attack_factor: 0.05, breakthrough_factor: 0.05}}
+  - {id: MEGANATIONS_csl_pincoya, country: null, name: {english: 'La Pincoya', spanish: 'La Pincoya'},
+     desc: {english: 'The nets come back full.', spanish: 'Las redes vuelven llenas.'},
+     modifiers: {consumer_goods_factor: -0.05, stability_factor: 0.05}}
+  - {id: MEGANATIONS_csl_volcanes, country: null, name: {english: 'The Watching Volcanoes', spanish: 'Los Volcanes que Velan'},
+     desc: {english: 'The cordillera is our fortress.', spanish: 'La cordillera es nuestra fortaleza.'},
+     modifiers: {army_defence_factor: 0.1, max_dig_in: 2}}
+  - {id: MEGANATIONS_csl_cruz_del_sur, country: null, name: {english: 'The Southern Cross', spanish: 'La Cruz del Sur'},
+     desc: {english: 'Chile always knew where it was going.', spanish: 'Chile siempre supo a dónde va.'},
+     modifiers: {research_speed_factor: 0.05, war_support_factor: 0.05, stability_factor: 0.05}}
+  - {id: MEGANATIONS_csl_pombero, country: null, name: {english: 'The Pombero', spanish: 'El Pombero'},
+     desc: {english: 'Tobacco and honey for the forest.', spanish: 'Tabaco y miel para el monte.'},
+     modifiers: {attrition: -0.05, army_defence_factor: 0.05}}
+  - {id: MEGANATIONS_csl_garra_charrua, country: null, name: {english: 'The Charrúa Claw', spanish: 'La Garra Charrúa'},
+     desc: {english: 'Never beaten in spirit.', spanish: 'Nunca vencidos de espíritu.'},
+     modifiers: {army_org_factor: 0.05, army_defence_factor: 0.05, war_support_factor: 0.05}}
+  - {id: MEGANATIONS_csl_granero, country: null, name: {english: 'The Granary of the World', spanish: 'El Granero del Mundo'},
+     desc: {english: 'The world eats from our fields.', spanish: 'El mundo come de nuestros campos.'},
+     modifiers: {consumer_goods_factor: -0.05}}
+  - {id: MEGANATIONS_csl_itaipu, country: null, name: {english: 'The Itaipú Dam', spanish: 'La Represa de Itaipú'},
+     desc: {english: 'The Paraná turns the turbines.', spanish: 'El Paraná mueve las turbinas.'},
+     modifiers: {production_speed_buildings_factor: 0.1}}
+  - {id: MEGANATIONS_csl_montevideo, country: null, name: {english: 'The Port of Montevideo', spanish: 'El Puerto de Montevideo'},
+     desc: {english: 'Open to every flag that pays.', spanish: 'Abierto a toda bandera que pague.'},
+     modifiers: {industrial_capacity_factory: 0.05}}

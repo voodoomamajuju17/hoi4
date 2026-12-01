@@ -7126,6 +7126,52 @@ def test_glosario() -> None:
     check("el glosario del spec carga", len(glosario.load(REPO_ROOT / "spec").get("terminos") or []) > 20)
 
 
+def test_cono_sur() -> None:
+    # 2026-12-01: "Crear un arbol de focos para la Confederacion Liberal del Cono Sur. Tiene que compartir
+    # las ramas militares con el EFE, pero lo demas tiene una tematica ... mitologico. Tamaño tipo Japon o Albion."
+    section("Cono Sur: arbol propio de la Confederacion Liberal (2026-12-01)")
+    from tools.arte import focos_pin
+    raw = specload.load(REPO_ROOT / "spec").raw
+    tree = raw["focus_trees"]["trees"]["CSL"]
+    focos = {f["id"]: f for b in tree["branches"] for f in b["focuses"]}
+    ramas = {b["id"]: [f["id"] for f in b["focuses"]] for b in tree["branches"]}
+    check("Cono Sur: 40 focos, tamaño de Albion o Japon", 30 <= len(focos) <= 45, str(len(focos)))
+    efe = raw["focus_trees"]["trees"]["EFE"]
+    efe_mil = [f for b in efe["branches"] if b["id"] in ("guardia_verde", "condores") for f in b["focuses"]]
+    check("Cono Sur: las dos ramas militares del EFE, foco por foco, con su mismo icono",
+          all(f"CSL_{f['id'][4:]}" in focos and focos[f"CSL_{f['id'][4:]}"]["name"] == f["name"] for f in efe_mil)
+          and all(focos[f"CSL_{f['id'][4:]}"]["icon"] == f"GFX_focus_{f['id']}" for f in efe_mil), str(len(efe_mil)))
+    check("Cono Sur: no pide ni gasta Bioacero (no tiene cubas)",
+          "biosteel_tier" not in str(tree)
+          and all("EFE_biosteel" not in str(f.get("reward")) for f in focos.values()))
+    check("Cono Sur: ramas de Argentina, Chile, Paraguay-Uruguay, la Confederacion y la economia",
+          all(r in ramas for r in ("la_pampa_eterna", "la_larga_tierra", "los_hermanos_del_rio", "la_confederacion", "el_granero_del_mundo"))
+          and len(ramas["la_pampa_eterna"]) >= len(ramas["los_hermanos_del_rio"]) + 2
+          and len(ramas["la_larga_tierra"]) >= len(ramas["los_hermanos_del_rio"]) + 2)
+    fin = focos["CSL_la_gran_confederacion_austral"]
+    check("Cono Sur: el final pide el cierre de Argentina, Chile, el Rio y la politica",
+          set(fin["prerequisites"]) == {"CSL_la_amistad_con_la_union", "CSL_el_centinela_de_piedra", "CSL_la_cruz_del_sur", "CSL_la_garra_charrua"})
+    pins = [i for i in focos_pin.items() if i["tag"] == "CSL"]
+    check("Cono Sur: se piden los pines de los focos propios, no los del EFE",
+          len(pins) == len(focos) - len(efe_mil) and not any(i["id"].startswith("CSL_guardia") or i["id"] == "CSL_alas_del_condor" for i in pins),
+          str(len(pins)))
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        flat = lambda p: " ".join(p.read_text(encoding="utf-8-sig").split())
+        arbol = flat(mod / "common/national_focus/CSL_focus.txt")
+        check("Cono Sur: arbol compartido sin pais (lo carga la guerra civil)",
+              "id = meganations_cono_sur_focus country = { factor = 0 } default = no" in arbol, arbol[:300])
+        ev = flat(mod / "events/meganations_lider.txt")
+        e40 = ev[ev.index("id = meganations_lider.40 title"):ev.index("id = meganations_lider.41 title")]
+        check("Cono Sur: nace en la guerra civil del EFE con su arbol",
+              "set_cosmetic_tag = EFE_LIBERAL" in e40 and "load_focus_tree = { tree = meganations_cono_sur_focus keep_completed = no }" in e40, e40[:900])
+        es = (mod / "localisation/spanish/meganations_focus_l_spanish.yml")
+        es = es.read_text(encoding="utf-8-sig") if es.exists() else "".join(
+            p.read_text(encoding="utf-8-sig") for p in (mod / "localisation/spanish").glob("*.yml"))
+        check("Cono Sur: los focos tienen nombre en castellano", "El Caleuche" in es and "La Luz Mala" in es and "La Garra Charrúa" in es)
+
+
 def main() -> int:
     for test in (
         test_pdx_roundtrip,
@@ -7235,6 +7281,7 @@ def main() -> int:
         test_reporte_2026_11_22,
         test_anarquias_finales,
         test_normales_modelos,
+        test_cono_sur,
     ):
         test()
 

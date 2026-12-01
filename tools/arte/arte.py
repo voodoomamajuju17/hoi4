@@ -1188,7 +1188,10 @@ def pedidos() -> None:
              # 2026-11-07: los espíritus van todos como azulejo (espiritus_azulejo.py)
              and i["type"] != "national_spirit_icon"
              # 2026-11-08: los retratos van todos en su medio real (retratos_medios.py)
-             and i["type"] != "leader_portrait"]
+             and i["type"] != "leader_portrait"
+             # 2026-12-01: los focos van solo como pin (focos_pin.py); antes los nuevos salían también en el
+             # estilo viejo (pintado) en 0_NUEVOS_de_este_lote.txt
+             and i["type"] != "national_focus_icon"]
     OUT.mkdir(parents=True, exist_ok=True)
     before = _previous_ids()
     old_new = (OUT / NEW_FILE).read_text(encoding="utf-8") if (OUT / NEW_FILE).exists() else None
@@ -1301,6 +1304,18 @@ def pedidos() -> None:
         "# description, adjuntar reference_image (está en pedidos.zip, misma ruta) y guardar con filename.\n\n"
         + "\n".join(bloques), encoding="utf-8")
     summary.insert(0, f"0_TODO_LO_QUE_FALTA.txt: {len(bloques)}")
+    # 2026-12-01 ("pasame el txt con los pedidos"): lo del árbol de la Confederación del Cono Sur junto,
+    # los pines de sus focos y los azulejos de sus espíritus, mientras falte algo
+    cono = [b for b in bloques if re.search(r"^id:\s*(CSL_|MEGANATIONS_csl_)", b, re.M)]
+    if cono:
+        pines = sum("type: national_focus_icon" in b for b in cono)
+        (OUT / "0_CONO_SUR.txt").write_text(
+            f"# {len(cono)} pedidos: la Confederación Liberal del Cono Sur (2026-12-01).\n"
+            f"# {pines} íconos de foco en estilo PIN (adjuntá las fotos de ejemplos_pin/: muestran el acabado)\n"
+            f"# y {len(cono) - pines} espíritus en AZULEJO. Las ramas militares usan los pines del EFE: no se piden.\n"
+            "# Consejo: un chat nuevo cada 15 pedidos; si se va del estilo, pegale de nuevo `style` y `material`.\n\n"
+            + "\n".join(cono), encoding="utf-8")
+        summary.insert(0, f"0_CONO_SUR.txt: {len(cono)}")
     (OUT / "0_LEEME.txt").write_text(_readme(summary), encoding="utf-8")
     # 2026-11-22: las guías de los marcos de la pantalla de carga, mientras falten
     from tools.arte import marcos_carga

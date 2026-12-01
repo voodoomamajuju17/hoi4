@@ -70,6 +70,10 @@ def items() -> list[dict]:
             for f in rama["focuses"]:
                 if f["id"] in llegados and tag not in rehacer:
                     continue
+                # 2026-12-01: un foco que usa el pin de otro (las ramas militares del EFE en el árbol
+                # del Cono Sur) no se pide
+                if str(f.get("icon", "")).startswith("GFX_focus_") and f["icon"] != f"GFX_focus_{f['id']}":
+                    continue
                 propio = (m.get("focos") or {}).get(f["id"])
                 nombre = f["name"]["english"]
                 if f["id"] in looks:

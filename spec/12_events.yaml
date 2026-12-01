@@ -14834,8 +14834,8 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: 'The Southern Cone Rises', spanish: 'El Cono Sur se Levanta'}
       desc:
-        english: 'The Liberal Movement of the Southern Cone was waiting for this. General Martín Arregui and half the garrisons of the Plata demand elections, free trade and friendship with the Union. The Confederation is born; the Union backs it and may take it into its alliance.'
-        spanish: 'El Movimiento Liberal del Cono Sur estaba esperando esto. El General Martín Arregui y la mitad de las guarniciones del Plata exigen elecciones, libre comercio y amistad con la Unión. Nace la Confederación; la Unión la respalda y puede sumarla a su alianza.'
+        english: 'The Liberal Movement of the Southern Cone was waiting for this. General Martín Arregui and half the garrisons of the Plata demand elections, free trade and friendship with the Union. The Confederation is born, with its own focus tree; the Union backs it and may take it into its alliance.'
+        spanish: 'El Movimiento Liberal del Cono Sur estaba esperando esto. El General Martín Arregui y la mitad de las guarniciones del Plata exigen elecciones, libre comercio y amistad con la Unión. Nace la Confederación, con su propio árbol de focos; la Unión la respalda y puede sumarla a su alianza.'
       options:
       - name: {english: 'Let the guns decide.', spanish: 'Que decidan las armas.'}
         effects:
@@ -14851,6 +14851,8 @@ namespaces:
               portrait: gfx/leaders/EFE/EFE_lider_rebelde.dds
             effects:
             - {effect: flag, value: MEGANATIONS_rebelde}
+            # 2026-12-01: su propio árbol (spec/50_cono_sur.yaml)
+            - {effect: focus_tree, value: meganations_cono_sur_focus}
             - effect: if
               when: {country_exists: FCU}
               then:
