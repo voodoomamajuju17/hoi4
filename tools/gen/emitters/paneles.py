@@ -36,7 +36,7 @@ FLAG = "MN_panel_abierto"
 PANELES = {
     "EFE": {"tag": "EFE", "categorias": ["EFE_biosteel_category"], "var": "EFE_biosteel", "max": 35,
             "nombre": ("The Bio-Steel Greenhouse", "El Invernadero del Bioacero"), "recurso": ("Bio-steel", "Bioacero")},
-    "FCU": {"tag": "FCU", "categorias": ["FCU_dividendos_category", "FCU_directorio_category"], "var": "FCU_dividendos", "max": 100,
+    "FCU": {"tag": "FCU", "categorias": ["FCU_directorio_category"], "var": "FCU_dividendos", "max": 100,
             "nombre": ("The Dividend Vault", "La Bóveda de los Dividendos"), "recurso": ("Dividends", "Dividendos")},
     "ASC": {"tag": "ASC", "categorias": ["ASC_computo_category", "ASC_plan_category"], "var": "ASC_computo", "max": 150,
             "nombre": ("The Core of the Plan", "El Núcleo del Plan"), "recurso": ("Compute", "Cómputo")},

@@ -469,6 +469,96 @@ categories:
   # Cada contrato favorece a una o dos corporaciones y perjudica a las otras.
   # Después de cada contrato corre FCU_recalcular_directorio (abajo).
   # ===========================================================================
+  # 2026-12-01: los disturbios (misiones con reloj) en un panel propio que queda en Decisiones, donde el juego cuenta
+  # los días; el Directorio va entero a la Bóveda
+  - id: FCU_disturbios_category
+    country: FCU
+    icon_prefer:
+    - generic_political_actions
+    name: {english: 'Riots in the Union', spanish: 'Disturbios en la Unión'}
+    desc:
+      english: 'With the scandal high or stability low, Detroit, Chicago or Los Angeles can burn. Calm each city before its time runs out.'
+      spanish: 'Con el escándalo alto o la estabilidad baja, Detroit, Chicago o Los Ángeles pueden arder. Hay que calmar cada ciudad antes de que se acabe el plazo.'
+    src: user_request
+    decisions:
+    - id: FCU_calmar_1
+      name: {english: 'Calm Detroit', spanish: 'Calmar Detroit'}
+      desc:
+        english: 'Restore order in Detroit within 120 days: 45% stability, or 35% if Meridian went in. Done: +5% stability and +40 political power. Expired: the riots spread, ''Riots in the Cities'' for 180 days and +10 scandal.'
+        spanish: 'Restablecer el orden en Detroit en 120 días: 45% de estabilidad, o 35% si entró Meridian. Cumplida: +5% de estabilidad y +40 de poder político. Vencida: el disturbio se extiende, «Disturbios en las Ciudades» por 180 días y +10 de escándalo.'
+      icon_prefer:
+      - generic_political_actions
+      cost: 0
+      available:
+        any: [{stability_at_least: 0.45}, {all: [{flag: FCU_disturbio_mano_dura_1}, {stability_at_least: 0.35}]}]
+      mission:
+        days: 120
+        activation: {tag: FCU, flag: FCU_disturbio_1}
+      effects:
+      - {effect: add_stability, value: 0.05}
+      - {effect: add_political_power, value: 40}
+      - {effect: clear_flag, value: FCU_disturbio_1}
+      timeout_effects:
+      - {effect: dynamic_modifier, id: FCU_disturbios_urbanos, days: 180}
+      - {effect: add_variable, var: FCU_escandalo, value: 10}
+      - {effect: clear_flag, value: FCU_disturbio_1}
+      - {effect: run, value: FCU_recalcular_directorio}
+      ai:
+        factor: 1
+      src: user_request
+    - id: FCU_calmar_2
+      name: {english: 'Calm Chicago', spanish: 'Calmar Chicago'}
+      desc:
+        english: 'Restore order in Chicago within 120 days: 45% stability, or 35% if Meridian went in. Done: +5% stability and +40 political power. Expired: the riots spread, ''Riots in the Cities'' for 180 days and +10 scandal.'
+        spanish: 'Restablecer el orden en Chicago en 120 días: 45% de estabilidad, o 35% si entró Meridian. Cumplida: +5% de estabilidad y +40 de poder político. Vencida: el disturbio se extiende, «Disturbios en las Ciudades» por 180 días y +10 de escándalo.'
+      icon_prefer:
+      - generic_political_actions
+      cost: 0
+      available:
+        any: [{stability_at_least: 0.45}, {all: [{flag: FCU_disturbio_mano_dura_2}, {stability_at_least: 0.35}]}]
+      mission:
+        days: 120
+        activation: {tag: FCU, flag: FCU_disturbio_2}
+      effects:
+      - {effect: add_stability, value: 0.05}
+      - {effect: add_political_power, value: 40}
+      - {effect: clear_flag, value: FCU_disturbio_2}
+      timeout_effects:
+      - {effect: dynamic_modifier, id: FCU_disturbios_urbanos, days: 180}
+      - {effect: add_variable, var: FCU_escandalo, value: 10}
+      - {effect: clear_flag, value: FCU_disturbio_2}
+      - {effect: run, value: FCU_recalcular_directorio}
+      ai:
+        factor: 1
+      src: user_request
+    - id: FCU_calmar_3
+      name: {english: 'Calm Los Angeles', spanish: 'Calmar Los Ángeles'}
+      desc:
+        english: 'Restore order in Los Angeles within 120 days: 45% stability, or 35% if Meridian went in. Done: +5% stability and +40 political power. Expired: the riots spread, ''Riots in the Cities'' for 180 days and +10 scandal.'
+        spanish: 'Restablecer el orden en Los Ángeles en 120 días: 45% de estabilidad, o 35% si entró Meridian. Cumplida: +5% de estabilidad y +40 de poder político. Vencida: el disturbio se extiende, «Disturbios en las Ciudades» por 180 días y +10 de escándalo.'
+      icon_prefer:
+      - generic_political_actions
+      cost: 0
+      available:
+        any: [{stability_at_least: 0.45}, {all: [{flag: FCU_disturbio_mano_dura_3}, {stability_at_least: 0.35}]}]
+      mission:
+        days: 120
+        activation: {tag: FCU, flag: FCU_disturbio_3}
+      effects:
+      - {effect: add_stability, value: 0.05}
+      - {effect: add_political_power, value: 40}
+      - {effect: clear_flag, value: FCU_disturbio_3}
+      timeout_effects:
+      - {effect: dynamic_modifier, id: FCU_disturbios_urbanos, days: 180}
+      - {effect: add_variable, var: FCU_escandalo, value: 10}
+      - {effect: clear_flag, value: FCU_disturbio_3}
+      - {effect: run, value: FCU_recalcular_directorio}
+      ai:
+        factor: 1
+      src: user_request
+    after_effects:
+    - {effect: run, value: FCU_recalcular_directorio}
+
   - id: FCU_directorio_category
     country: FCU
     icon_prefer:
@@ -476,23 +566,14 @@ categories:
     - generic_production
     - generic_political_actions
     name: {english: The Board of Four, spanish: El Directorio de las Cuatro}
+    # 2026-12-01 ("las mecánicas del FCU son 3.000 y ninguna suma tanto"): el Poder (las cuatro sumaban 200) y la
+    # Cotización se fueron; queda el Humor de cada una, los Dividendos (con qué se paga) y el Escándalo (lo que
+    # cuesta). El resto del texto (humor, rinde ahora, reglas, últimos cambios) lo arma tools/gen/cuatro_spec.py.
     desc:
-      english: 'THE FOUR ALWAYS ADD UP TO 200: when one gains power, the others lose it.\n\nC · Castellane (water): [?FCU_castellane]  ->  stability
-        [?FCU_ef_castellane_ver]%\nH · Halvorsen-Ito (food): [?FCU_halvorsen]  ->  consumer goods [?FCU_ef_halvorsen_ver]%\nM · Meridian (arms):
-        [?FCU_meridian]  ->  military factory output [?FCU_ef_meridian_ver]%\nO · Obsidian (finance): [?FCU_obsidian]  ->  political power per day
-        [?FCU_ef_obsidian_ver]\nScandal: [?FCU_escandalo] / 100\n\nA corporation above 50 gives its bonus; below 50 it subtracts it (see the spirit
-        ''The Directorate'').\nBALANCE: all four between 40 and 60 -> Directorate Synergy (+10% factories, +5% research).\nSPECIALISE: a big bonus
-        in one field, but the others fall; if one drops below 15 -> Corporate War.\nMeridian at 70+ with two rivals below 35 -> the Hostile Takeover
-        opens.\nEvery month a random corporation lobbies (+4). Every contract adds 8 scandal (falls 2 per month): 50 -> Under Suspicion, 80 -> Crisis
-        of Confidence.'
-      spanish: 'LAS CUATRO SUMAN SIEMPRE 200: cuando una gana poder, las otras lo pierden.\n\nC · Castellane (agua): [?FCU_castellane]  ->  estabilidad
-        [?FCU_ef_castellane_ver]%\nH · Halvorsen-Ito (comida): [?FCU_halvorsen]  ->  bienes de consumo [?FCU_ef_halvorsen_ver]%\nM · Meridian (armas):
-        [?FCU_meridian]  ->  producción de fábricas militares [?FCU_ef_meridian_ver]%\nO · Obsidian (finanzas): [?FCU_obsidian]  ->  poder político
-        por día [?FCU_ef_obsidian_ver]\nEscándalo: [?FCU_escandalo] / 100\n\nUna corporación por encima de 50 da su bonus; por debajo de 50 lo resta
-        (mirá el espíritu «El Directorio»).\nEQUILIBRIO: las cuatro entre 40 y 60 -> Sinergia del Directorio (+10% fábricas, +5% investigación).\nESPECIALIZAR:
-        un bonus grande en un área, pero las otras caen; si alguna baja de 15 -> Guerra Corporativa.\nMeridian en 70 o más con dos rivales por debajo
-        de 35 -> se habilita la OPA Hostil.\nCada mes una corporación al azar hace lobby (+4). Cada contrato suma 8 de escándalo (baja 2 por mes):
-        50 -> Bajo Sospecha, 80 -> Crisis de Confianza.'
+      english: 'Four corporations run the Union. Keep them happy and each one works for you; anger them and they sabotage you.
+        Contracts are paid in Dividends, and every contract adds Scandal.'
+      spanish: 'Cuatro corporaciones manejan la Unión. Contentas, cada una trabaja para vos; enojadas, te sabotean. Los contratos
+        se pagan con Dividendos, y cada contrato suma Escándalo.'
     src: user_design
     after_effects:
     - {effect: run, value: FCU_recalcular_directorio}
@@ -511,20 +592,20 @@ categories:
       src: user_decision
     - id: FCU_contrato_ferroviario
       name:
-        english: Automated Railway Contract (M+10 H-10)
-        spanish: Contrato Ferroviario Automatizado (M+10 H-10)
+        english: Automated Railway Contract (Meridian +15)
+        spanish: Contrato Ferroviario Automatizado (Meridian +15)
       desc:
         english: Meridian lays the track, Obsidian finances it. The farmers and the water board pay for it.
         spanish: Meridian pone las vías, Obsidian lo financia. Lo pagan los granjeros y el agua.
       icon_prefer:
       - generic_construction
       - generic_industry
-      cost: 50
+      cost: 0
       cooldown_days: 60
       visible: {not_flag: FCU_opa_consumada}
+      available: {variable_at_least: {var: FCU_dividendos, value: 10}}
       effects:
-      - {effect: add_variable, var: FCU_meridian, value: 10}
-      - {effect: add_variable, var: FCU_halvorsen, value: -10}
+      - {effect: add_variable, var: FCU_dividendos, value: -10}
       - {effect: build, building: infrastructure, level: 1}
       - {effect: add_variable, var: FCU_escandalo, value: 8}
       ai:
@@ -533,31 +614,31 @@ categories:
         - factor: 10
           when:
             all:
-            - variable_below: {var: FCU_meridian, value: 45}
-            - variable_at_least: {var: FCU_halvorsen, value: 50}
+            - variable_below: {var: FCU_humor_meridian, value: 45}
+            - variable_at_least: {var: FCU_humor_halvorsen, value: 50}
         - factor: 0
           when:
-            variable_at_least: {var: FCU_meridian, value: 50}
+            variable_at_least: {var: FCU_humor_meridian, value: 50}
         - factor: 0
           when:
-            variable_below: {var: FCU_halvorsen, value: 45}
+            variable_below: {var: FCU_humor_halvorsen, value: 45}
         - factor: 0
           when:
             variable_at_least: {var: FCU_escandalo, value: 60}
     - id: FCU_subsidio_alimentario
-      name: {english: Food Subsidy (H+10 O-10), spanish: Subsidio Alimentario (H+10 O-10)}
+      name: {english: Food Subsidy (Halvorsen-Ito +15), spanish: Subsidio Alimentario (Halvorsen-Ito +15)}
       desc:
         english: Halvorsen-Ito feeds the cities at a loss the Treasury covers. Obsidian calls it theft.
         spanish: Halvorsen-Ito alimenta a las ciudades a pérdida y el Tesoro la cubre. Obsidian lo llama robo.
       icon_prefer:
       - generic_political_actions
       - generic_industry
-      cost: 50
+      cost: 0
       cooldown_days: 60
       visible: {not_flag: FCU_opa_consumada}
+      available: {variable_at_least: {var: FCU_dividendos, value: 10}}
       effects:
-      - {effect: add_variable, var: FCU_halvorsen, value: 10}
-      - {effect: add_variable, var: FCU_obsidian, value: -10}
+      - {effect: add_variable, var: FCU_dividendos, value: -10}
       - {effect: add_stability, value: 0.03}
       - {effect: add_variable, var: FCU_escandalo, value: 8}
       ai:
@@ -566,31 +647,31 @@ categories:
         - factor: 10
           when:
             all:
-            - variable_below: {var: FCU_halvorsen, value: 45}
-            - variable_at_least: {var: FCU_obsidian, value: 50}
+            - variable_below: {var: FCU_humor_halvorsen, value: 45}
+            - variable_at_least: {var: FCU_humor_obsidian, value: 50}
         - factor: 0
           when:
-            variable_at_least: {var: FCU_halvorsen, value: 50}
+            variable_at_least: {var: FCU_humor_halvorsen, value: 50}
         - factor: 0
           when:
-            variable_below: {var: FCU_obsidian, value: 45}
+            variable_below: {var: FCU_humor_obsidian, value: 45}
         - factor: 0
           when:
             variable_at_least: {var: FCU_escandalo, value: 60}
     - id: FCU_licitacion_desalinizadoras
-      name: {english: Desalination Tender (C+10 M-10), spanish: Licitación de Desalinizadoras (C+10 M-10)}
+      name: {english: Desalination Tender (Castellane +15), spanish: Licitación de Desalinizadoras (Castellane +15)}
       desc:
         english: A new coast of desalination plants. Castellane wins the tender, as usual.
         spanish: Una costa nueva de desalinizadoras. Castellane gana la licitación, como siempre.
       icon_prefer:
       - generic_construction
       - generic_industry
-      cost: 75
+      cost: 0
       cooldown_days: 90
       visible: {not_flag: FCU_opa_consumada}
+      available: {variable_at_least: {var: FCU_dividendos, value: 15}}
       effects:
-      - {effect: add_variable, var: FCU_castellane, value: 10}
-      - {effect: add_variable, var: FCU_meridian, value: -10}
+      - {effect: add_variable, var: FCU_dividendos, value: -15}
       - {effect: build, building: industrial_complex, level: 1}
       - {effect: add_variable, var: FCU_escandalo, value: 8}
       ai:
@@ -599,31 +680,31 @@ categories:
         - factor: 10
           when:
             all:
-            - variable_below: {var: FCU_castellane, value: 45}
-            - variable_at_least: {var: FCU_meridian, value: 50}
+            - variable_below: {var: FCU_humor_castellane, value: 45}
+            - variable_at_least: {var: FCU_humor_meridian, value: 50}
         - factor: 0
           when:
-            variable_at_least: {var: FCU_castellane, value: 50}
+            variable_at_least: {var: FCU_humor_castellane, value: 50}
         - factor: 0
           when:
-            variable_below: {var: FCU_meridian, value: 45}
+            variable_below: {var: FCU_humor_meridian, value: 45}
         - factor: 0
           when:
             variable_at_least: {var: FCU_escandalo, value: 60}
     - id: FCU_contrato_de_defensa
-      name: {english: Defence Contract (M+10 C-10), spanish: Contrato de Defensa (M+10 C-10)}
+      name: {english: Defence Contract (Meridian +15), spanish: Contrato de Defensa (Meridian +15)}
       desc:
         english: Meridian Kinetics delivers a new line of arms. Everyone else delivers the budget.
         spanish: Meridian Kinetics entrega una línea nueva de armamento. Los demás entregan el presupuesto.
       icon_prefer:
       - generic_army_support
       - generic_industry
-      cost: 75
+      cost: 0
       cooldown_days: 90
       visible: {not_flag: FCU_opa_consumada}
+      available: {variable_at_least: {var: FCU_dividendos, value: 15}}
       effects:
-      - {effect: add_variable, var: FCU_meridian, value: 10}
-      - {effect: add_variable, var: FCU_castellane, value: -10}
+      - {effect: add_variable, var: FCU_dividendos, value: -15}
       - {effect: army_experience, value: 15}
       - {effect: build, building: arms_factory, level: 1}
       - {effect: add_variable, var: FCU_escandalo, value: 8}
@@ -635,31 +716,31 @@ categories:
         - factor: 10
           when:
             all:
-            - variable_below: {var: FCU_meridian, value: 45}
-            - variable_at_least: {var: FCU_castellane, value: 50}
+            - variable_below: {var: FCU_humor_meridian, value: 45}
+            - variable_at_least: {var: FCU_humor_castellane, value: 50}
         - factor: 0
           when:
-            variable_at_least: {var: FCU_meridian, value: 50}
+            variable_at_least: {var: FCU_humor_meridian, value: 50}
         - factor: 0
           when:
-            variable_below: {var: FCU_castellane, value: 45}
+            variable_below: {var: FCU_humor_castellane, value: 45}
         - factor: 0
           when:
             variable_at_least: {var: FCU_escandalo, value: 60}
     - id: FCU_desregulacion_financiera
-      name: {english: Financial Deregulation (O+10 H-10), spanish: Desregulación Financiera (O+10 H-10)}
+      name: {english: Financial Deregulation (Obsidian +15), spanish: Desregulación Financiera (Obsidian +15)}
       desc:
         english: Obsidian Ledger writes its own rules for six months. Research flows, and so does the money nobody can trace.
         spanish: Obsidian Ledger escribe sus propias reglas por seis meses. La investigación fluye, y también la plata que nadie puede rastrear.
       icon_prefer:
       - generic_research
       - generic_political_actions
-      cost: 25
+      cost: 0
       cooldown_days: 120
       visible: {not_flag: FCU_opa_consumada}
+      available: {variable_at_least: {var: FCU_dividendos, value: 6}}
       effects:
-      - {effect: add_variable, var: FCU_obsidian, value: 10}
-      - {effect: add_variable, var: FCU_halvorsen, value: -10}
+      - {effect: add_variable, var: FCU_dividendos, value: -6}
       - {effect: timed_idea, idea: FCU_ventanilla_obsidian, days: 180}
       - {effect: add_variable, var: FCU_escandalo, value: 8}
       ai:
@@ -668,33 +749,31 @@ categories:
         - factor: 10
           when:
             all:
-            - variable_below: {var: FCU_obsidian, value: 45}
-            - variable_at_least: {var: FCU_halvorsen, value: 50}
+            - variable_below: {var: FCU_humor_obsidian, value: 45}
+            - variable_at_least: {var: FCU_humor_halvorsen, value: 50}
         - factor: 0
           when:
-            variable_at_least: {var: FCU_obsidian, value: 50}
+            variable_at_least: {var: FCU_humor_obsidian, value: 50}
         - factor: 0
           when:
-            variable_below: {var: FCU_halvorsen, value: 45}
+            variable_below: {var: FCU_humor_halvorsen, value: 45}
         - factor: 0
           when:
             variable_at_least: {var: FCU_escandalo, value: 60}
     - id: FCU_auditoria_del_directorio
       name: {english: Board Audit, spanish: Auditoría del Directorio}
       desc:
-        english: The Chair calls in the auditors. Whoever grew too much shrinks; whoever shrank too much gets a lifeline.
-        spanish: La Presidencia llama a los auditores. La que creció de más se achica; la que se achicó de más recibe un salvavidas.
+        english: 'The Chair calls in the auditors: scandal -25. None of the Four likes being audited, Obsidian least of all.'
+        spanish: 'La Presidencia llama a los auditores: escándalo -25. A ninguna de las Cuatro le gusta que la auditen, y a Obsidian menos que a nadie.'
       icon_prefer:
       - generic_political_actions
       - generic_research
-      cost: 100
+      cost: 0
       cooldown_days: 180
       visible: {not_flag: FCU_opa_consumada}
+      available: {variable_at_least: {var: FCU_dividendos, value: 20}}
       effects:
-      - {effect: run, value: FCU_auditar_castellane}
-      - {effect: run, value: FCU_auditar_halvorsen}
-      - {effect: run, value: FCU_auditar_meridian}
-      - {effect: run, value: FCU_auditar_obsidian}
+      - {effect: add_variable, var: FCU_dividendos, value: -20}
       - {effect: add_variable, var: FCU_escandalo, value: -25}
       ai_factor: 2
       ai:
@@ -703,10 +782,10 @@ categories:
         - factor: 10
           when:
             any:
-            - variable_below: {var: FCU_castellane, value: 20}
-            - variable_below: {var: FCU_halvorsen, value: 20}
-            - variable_below: {var: FCU_meridian, value: 20}
-            - variable_below: {var: FCU_obsidian, value: 20}
+            - variable_below: {var: FCU_humor_castellane, value: 20}
+            - variable_below: {var: FCU_humor_halvorsen, value: 20}
+            - variable_below: {var: FCU_humor_meridian, value: 20}
+            - variable_below: {var: FCU_humor_obsidian, value: 20}
     - id: FCU_repartir_el_dividendo
       name: {english: Pay the War Dividend, spanish: Repartir el Dividendo de Guerra}
       desc:
@@ -723,28 +802,6 @@ categories:
       - {effect: add_political_power, value: 75}
       - {effect: build, building: arms_factory, level: 1}
       ai_factor: 20
-    - id: FCU_relaciones_publicas
-      name: {english: Public Relations Campaign, spanish: Campaña de Relaciones Públicas}
-      desc:
-        english: 'Glossy ads, grateful journalists: scandal -12.'
-        spanish: 'Publicidad brillante, periodistas agradecidos: escándalo -12.'
-      icon_prefer:
-      - generic_political_actions
-      cost: 50
-      cooldown_days: 90
-      effects:
-      - {effect: add_variable, var: FCU_escandalo, value: -12}
-      ai_factor: 5
-      visible: {not_flag: FCU_opa_consumada}
-      ai:
-        factor: 1
-        modifiers:
-        - factor: 6
-          when:
-            variable_at_least: {var: FCU_escandalo, value: 50}
-        - factor: 0
-          when:
-            variable_below: {var: FCU_escandalo, value: 30}
     - id: FCU_licitar_el_canal
       name: {english: Tender the Canal, spanish: Licitar el Canal}
       desc:
@@ -779,28 +836,281 @@ categories:
       name: {english: Obsidian Wing Contract, spanish: Contrato del Ala de Obsidiana}
       desc:
         english: 'Obsidian Heavy Aero delivers a four-engine aircraft that reaches anywhere in the world: only the Union buys it. Unlocks heavy aircraft
-          without research. Needs Obsidian at 55; the contract costs Obsidian 10 and adds 10 Scandal.'
+          without research. Needs Obsidian''s mood at 55 and 35 Dividends; it costs Obsidian 10 of mood and adds 10 Scandal.'
         spanish: 'Obsidian Heavy Aero entrega un cuatrimotor que llega a cualquier lugar del mundo: solo la Unión lo compra. Desbloquea los aviones
-          pesados sin investigar. Pide Obsidian en 55; el contrato le cuesta 10 a Obsidian y suma 10 de Escándalo.'
+          pesados sin investigar. Pide el humor de Obsidian en 55 y 35 Dividendos; le cuesta 10 de humor a Obsidian y suma 10 de Escándalo.'
       icon_prefer:
       - generic_army_support
       - generic_industry
-      cost: 175
+      cost: 0
       fire_only_once: true
       effects:
-      - {effect: add_variable, var: FCU_obsidian, value: -10}
+      - {effect: add_variable, var: FCU_dividendos, value: -35}
       - {effect: add_variable, var: FCU_escandalo, value: 10}
       - {effect: run, value: FCU_recalcular_directorio}
       - {effect: run, value: FCU_ala_de_obsidiana_desbloqueo}
       ai_factor: 20
       src: user_request
       available:
-        variable_at_least: {var: FCU_obsidian, value: 55}
+        all:
+        - variable_at_least: {var: FCU_humor_obsidian, value: 55}
+        - variable_at_least: {var: FCU_dividendos, value: 35}
 
   # ===========================================================================
   # EFE — El Monte, la integración, la reforestación y la economía
   # ("Las Ocho Potencias", 2026-09-23)
   # ===========================================================================
+    # 2026-12-01: las acciones de los Dividendos (antes su propio menú) van en el Directorio
+    - id: FCU_restaurar_1
+      name: {english: 'Reopen The Obsidian Tower', spanish: 'Reabrir La Torre Obsidian'}
+      desc:
+        english: 'The Obsidian Tower is ours again. New offices, same logo: it produces Dividends again. +2 Dividends.'
+        spanish: 'La Torre Obsidian vuelve a ser nuestra. Oficinas nuevas, el mismo logo: vuelve a producir Dividendos. +2 de Dividendos.'
+      icon_prefer:
+      - generic_construction
+      - generic_industry
+      cost: 40
+      visible: {flag: FCU_prod_1_perdida}
+      available:
+        controls_state: [New York]
+      effects:
+      - {effect: clear_flag, value: FCU_prod_1_perdida}
+      - {effect: add_variable, var: FCU_dividendos, value: 2}
+      ai:
+        factor: 30
+      src: user_request
+    - id: FCU_restaurar_2
+      name: {english: 'Reopen The Halvorsen-Ito Campus', spanish: 'Reabrir El Campus Halvorsen-Ito'}
+      desc:
+        english: 'The Halvorsen-Ito Campus is ours again. New offices, same logo: it produces Dividends again. +2 Dividends.'
+        spanish: 'El Campus Halvorsen-Ito vuelve a ser nuestra. Oficinas nuevas, el mismo logo: vuelve a producir Dividendos. +2 de Dividendos.'
+      icon_prefer:
+      - generic_construction
+      - generic_industry
+      cost: 40
+      visible: {flag: FCU_prod_2_perdida}
+      available:
+        controls_state: [California]
+      effects:
+      - {effect: clear_flag, value: FCU_prod_2_perdida}
+      - {effect: add_variable, var: FCU_dividendos, value: 2}
+      ai:
+        factor: 30
+      src: user_request
+    - id: FCU_restaurar_3
+      name: {english: 'Reopen The Castellane Waterworks', spanish: 'Reabrir Las Aguas de Castellane'}
+      desc:
+        english: 'The Castellane Waterworks is ours again. New offices, same logo: it produces Dividends again. +2 Dividends.'
+        spanish: 'Las Aguas de Castellane vuelve a ser nuestra. Oficinas nuevas, el mismo logo: vuelve a producir Dividendos. +2 de Dividendos.'
+      icon_prefer:
+      - generic_construction
+      - generic_industry
+      cost: 40
+      visible: {flag: FCU_prod_3_perdida}
+      available:
+        controls_state: [Illinois]
+      effects:
+      - {effect: clear_flag, value: FCU_prod_3_perdida}
+      - {effect: add_variable, var: FCU_dividendos, value: 2}
+      ai:
+        factor: 30
+      src: user_request
+    - id: FCU_restaurar_4
+      name: {english: 'Reopen Fort Meridian', spanish: 'Reabrir El Fuerte Meridian'}
+      desc:
+        english: 'Fort Meridian is ours again. New offices, same logo: it produces Dividends again. +2 Dividends.'
+        spanish: 'El Fuerte Meridian vuelve a ser nuestra. Oficinas nuevas, el mismo logo: vuelve a producir Dividendos. +2 de Dividendos.'
+      icon_prefer:
+      - generic_construction
+      - generic_industry
+      cost: 40
+      visible: {flag: FCU_prod_4_perdida}
+      available:
+        controls_state: [Texas]
+      effects:
+      - {effect: clear_flag, value: FCU_prod_4_perdida}
+      - {effect: add_variable, var: FCU_dividendos, value: 2}
+      ai:
+        factor: 30
+      src: user_request
+    - id: FCU_restaurar_5
+      name: {english: 'Reopen The Detroit Foundries', spanish: 'Reabrir Las Fundiciones de Detroit'}
+      desc:
+        english: 'The Detroit Foundries is ours again. New offices, same logo: it produces Dividends again. +2 Dividends.'
+        spanish: 'Las Fundiciones de Detroit vuelve a ser nuestra. Oficinas nuevas, el mismo logo: vuelve a producir Dividendos. +2 de Dividendos.'
+      icon_prefer:
+      - generic_construction
+      - generic_industry
+      cost: 40
+      visible: {flag: FCU_prod_5_perdida}
+      available:
+        controls_state: [Michigan]
+      effects:
+      - {effect: clear_flag, value: FCU_prod_5_perdida}
+      - {effect: add_variable, var: FCU_dividendos, value: 2}
+      ai:
+        factor: 30
+      src: user_request
+    - id: FCU_la_primera_junta
+      name: {english: 'The First Shareholders'' Meeting', spanish: 'La Primera Junta de Accionistas'}
+      desc:
+        english: 'The shareholders can change the bylaws of the Union once. Only one path, and only once. Needs and spends 25 Dividends.'
+        spanish: 'Los accionistas pueden cambiar el estatuto de la Unión una vez. Un solo camino, y una sola vez. Pide y gasta 25 de Dividendos.'
+      icon_prefer:
+      - generic_political_actions
+      - generic_research
+      cost: 0
+      fire_only_once: true
+      available:
+        variable_at_least: {var: FCU_dividendos, value: 25}
+      effects:
+      - {effect: add_variable, var: FCU_dividendos, value: -25}
+      - {effect: event, id: meganations_fcu_receta.10}
+      ai:
+        factor: 50
+      src: user_request
+    - id: FCU_la_segunda_junta
+      name: {english: 'The Hostile Takeover', spanish: 'La Adquisición Hostil'}
+      desc:
+        english: 'One corporation can swallow a piece of the State. Only one path, and only once. Needs and spends 50 Dividends.'
+        spanish: 'Una corporación puede tragarse un pedazo del Estado. Un solo camino, y una sola vez. Pide y gasta 50 de Dividendos.'
+      icon_prefer:
+      - generic_political_actions
+      - generic_research
+      cost: 0
+      fire_only_once: true
+      available:
+        variable_at_least: {var: FCU_dividendos, value: 50}
+      effects:
+      - {effect: add_variable, var: FCU_dividendos, value: -50}
+      - {effect: event, id: meganations_fcu_receta.11}
+      ai:
+        factor: 50
+      src: user_request
+    - id: FCU_la_oferta_final
+      name: {english: 'The Final Offer', spanish: 'La Oferta Final'}
+      desc:
+        english: 'The last merger: what the Union will be when the century ends. Only one path, and only once. Needs and spends 75 Dividends.'
+        spanish: 'La última fusión: qué va a ser la Unión cuando termine el siglo. Un solo camino, y una sola vez. Pide y gasta 75 de Dividendos.'
+      icon_prefer:
+      - generic_political_actions
+      - generic_research
+      cost: 0
+      fire_only_once: true
+      available:
+        variable_at_least: {var: FCU_dividendos, value: 75}
+      effects:
+      - {effect: add_variable, var: FCU_dividendos, value: -75}
+      - {effect: event, id: meganations_fcu_receta.12}
+      ai:
+        factor: 50
+      src: user_request
+    - id: FCU_los_grifos_de_castellane
+      name: {english: 'Castellane''s Taps', spanish: 'Los Grifos de Castellane'}
+      desc:
+        english: 'Castellane opens the taps for the cities: +6% stability and +4% war support for 90 days. Castellane +10, Meridian -5. Costs 12 Dividends.'
+        spanish: 'Castellane abre los grifos para las ciudades: +6% de estabilidad y +4% de apoyo a la guerra por 90 días. Castellane +10, Meridian -5. Cuesta 12 de Dividendos.'
+      icon_prefer:
+      - generic_political_actions
+      cost: 0
+      cooldown_days: 150
+      available:
+        variable_at_least: {var: FCU_dividendos, value: 12}
+      effects:
+      - {effect: add_variable, var: FCU_dividendos, value: -12}
+      - {effect: dynamic_modifier, id: FCU_receta_grifos, days: 90}
+      ai:
+        factor: 2
+        modifiers:
+        - factor: 0
+          when: {variable_below: {var: FCU_dividendos, value: 24}}
+      src: user_request
+    - id: FCU_la_cosecha_de_datos
+      name: {english: 'The Data Harvest', spanish: 'La Cosecha de Datos'}
+      desc:
+        english: 'Halvorsen-Ito reads every message in the Union: +7% research speed for 90 days. Halvorsen-Ito +10, Obsidian -5, scandal +5. Costs 12 Dividends.'
+        spanish: 'Halvorsen-Ito lee cada mensaje de la Unión: +7% de velocidad de investigación por 90 días. Halvorsen-Ito +10, Obsidian -5, escándalo +5. Cuesta 12 de Dividendos.'
+      icon_prefer:
+      - generic_research
+      cost: 0
+      cooldown_days: 150
+      available:
+        variable_at_least: {var: FCU_dividendos, value: 12}
+      effects:
+      - {effect: add_variable, var: FCU_dividendos, value: -12}
+      - {effect: dynamic_modifier, id: FCU_receta_datos, days: 90}
+      - {effect: add_variable, var: FCU_escandalo, value: 5}
+      ai:
+        factor: 2
+        modifiers:
+        - factor: 0
+          when: {variable_below: {var: FCU_dividendos, value: 24}}
+      src: user_request
+    - id: FCU_contratistas_de_meridian
+      name: {english: 'Meridian Contractors', spanish: 'Contratistas de Meridian'}
+      desc:
+        english: 'Meridian rents four battalions of veteran contractors to the Union, and 20,000 men. Meridian +10, Castellane -5. Costs 18 Dividends.'
+        spanish: 'Meridian le alquila a la Unión cuatro batallones de contratistas veteranos, y 20.000 hombres. Meridian +10, Castellane -5. Cuesta 18 de Dividendos.'
+      icon_prefer:
+      - generic_army_support
+      cost: 0
+      cooldown_days: 240
+      available:
+        variable_at_least: {var: FCU_dividendos, value: 18}
+      effects:
+      - {effect: add_variable, var: FCU_dividendos, value: -18}
+      - {effect: division_template, name: Contratistas de Meridian, regiments: [infantry, infantry, infantry, infantry, infantry, artillery_brigade]}
+      - {effect: create_units, template: Contratistas de Meridian, count: 4, experience: 0.4}
+      - {effect: add_manpower, value: 20000}
+      ai:
+        factor: 2
+        modifiers:
+        - factor: 0
+          when: {variable_below: {var: FCU_dividendos, value: 36}}
+      src: user_request
+    - id: FCU_bonos_de_guerra_obsidian
+      name: {english: 'Obsidian War Bonds', spanish: 'Bonos de Guerra Obsidian'}
+      desc:
+        english: 'Obsidian sells war bonds to everyone with a pulse: +10% factory output for 90 days and +50 political power. Obsidian +10, Halvorsen-Ito -5, scandal +5. Costs 15 Dividends.'
+        spanish: 'Obsidian les vende bonos de guerra a todos los que tengan pulso: +10% de producción de fábricas por 90 días y +50 de poder político. Obsidian +10, Halvorsen-Ito -5, escándalo +5. Cuesta 15 de Dividendos.'
+      icon_prefer:
+      - generic_industry
+      cost: 0
+      cooldown_days: 180
+      available:
+        variable_at_least: {var: FCU_dividendos, value: 15}
+      effects:
+      - {effect: add_variable, var: FCU_dividendos, value: -15}
+      - {effect: dynamic_modifier, id: FCU_receta_bonos, days: 90}
+      - {effect: add_political_power, value: 50}
+      - {effect: add_variable, var: FCU_escandalo, value: 5}
+      ai:
+        factor: 2
+        modifiers:
+        - factor: 0
+          when: {variable_below: {var: FCU_dividendos, value: 30}}
+      src: user_request
+    - id: FCU_campana_de_relaciones_publicas
+      name: {english: 'Public Relations Campaign', spanish: 'Campaña de Relaciones Públicas'}
+      desc:
+        english: 'Billboards, holograms and influencers: scandal -15. Costs 10 Dividends.'
+        spanish: 'Carteles, hologramas e influencers: escándalo -15. Cuesta 10 de Dividendos.'
+      icon_prefer:
+      - generic_political_actions
+      cost: 0
+      cooldown_days: 150
+      available:
+        variable_at_least: {var: FCU_dividendos, value: 10}
+      effects:
+      - {effect: add_variable, var: FCU_dividendos, value: -10}
+      - {effect: add_variable, var: FCU_escandalo, value: -15}
+      ai:
+        factor: 2
+        modifiers:
+        - factor: 0
+          when: {variable_below: {var: FCU_dividendos, value: 20}}
+      src: user_request
+  # 2026-10-17: la receta de diversión (SHD) — productoras, tres elecciones, gastos y eventos.
   - id: EFE_monte_category
     country: EFE
     icon_prefer: [generic_prepare_civil_war, generic_political_actions]
@@ -12595,353 +12905,6 @@ categories:
       src: user_request
 
   # 2026-10-17: la receta de diversión (FCU) — productoras, tres elecciones, gastos y eventos.
-  - id: FCU_dividendos_category
-    country: FCU
-    icon_prefer:
-    - generic_industry
-    - generic_political_actions
-    name: {english: 'The Dividends of the Union', spanish: 'Los Dividendos de la Unión'}
-    desc:
-      english: 'Dividends: [?FCU_dividendos]\nCorporate headquarters: [?FCU_productoras_r] / 5\n\nDividends are what the Directorate pays itself. Five corporate headquarters produce them. Each corporation has its own action, paid in Dividends: it helps the Union and tips the balance of the Directorate. When the scandal is high or stability low, Detroit, Chicago or Los Angeles can burn.\n\nPRODUCERS: the Obsidian Tower, the Halvorsen-Ito Campus, the Castellane Waterworks, Fort Meridian, the Detroit Foundries. Each one adds 1 Dividends a month; losing one costs 10 and 180 days of trouble, and it produces again only when we retake and restore it.\nTHE THREE CHOICES: at 25, 50, 75 Dividends you can spend them, once each, on a permanent choice between three paths.\nSPENDING: smaller amounts buy temporary bonuses.'
-      spanish: 'Dividendos: [?FCU_dividendos]\nSedes corporativas: [?FCU_productoras_r] / 5\n\nLos Dividendos son lo que el Directorio se paga a sí mismo. Cinco sedes corporativas los producen. Cada corporación tiene su propia acción, pagada en Dividendos: ayuda a la Unión y mueve el equilibrio del Directorio. Con el escándalo alto o la estabilidad baja, Detroit, Chicago o Los Ángeles pueden arder.\n\nPRODUCTORAS: la Torre Obsidian, el Campus Halvorsen-Ito, las Aguas de Castellane, el Fuerte Meridian, las Fundiciones de Detroit. Cada una suma 1 de Dividendos por mes; perder una cuesta 10 y 180 días de problemas, y vuelve a producir recién cuando la recuperamos y la restauramos.\nLAS TRES ELECCIONES: con 25, 50, 75 de Dividendos podés gastarlos, una vez cada una, en una elección permanente entre tres caminos.\nGASTAR: con menos se compran bonos temporales.'
-    src: user_request
-    decisions:
-    - id: FCU_restaurar_1
-      name: {english: 'Reopen The Obsidian Tower', spanish: 'Reabrir La Torre Obsidian'}
-      desc:
-        english: 'The Obsidian Tower is ours again. New offices, same logo: it produces Dividends again. +2 Dividends.'
-        spanish: 'La Torre Obsidian vuelve a ser nuestra. Oficinas nuevas, el mismo logo: vuelve a producir Dividendos. +2 de Dividendos.'
-      icon_prefer:
-      - generic_construction
-      - generic_industry
-      cost: 40
-      visible: {flag: FCU_prod_1_perdida}
-      available:
-        controls_state: [New York]
-      effects:
-      - {effect: clear_flag, value: FCU_prod_1_perdida}
-      - {effect: add_variable, var: FCU_dividendos, value: 2}
-      ai:
-        factor: 30
-      src: user_request
-    - id: FCU_restaurar_2
-      name: {english: 'Reopen The Halvorsen-Ito Campus', spanish: 'Reabrir El Campus Halvorsen-Ito'}
-      desc:
-        english: 'The Halvorsen-Ito Campus is ours again. New offices, same logo: it produces Dividends again. +2 Dividends.'
-        spanish: 'El Campus Halvorsen-Ito vuelve a ser nuestra. Oficinas nuevas, el mismo logo: vuelve a producir Dividendos. +2 de Dividendos.'
-      icon_prefer:
-      - generic_construction
-      - generic_industry
-      cost: 40
-      visible: {flag: FCU_prod_2_perdida}
-      available:
-        controls_state: [California]
-      effects:
-      - {effect: clear_flag, value: FCU_prod_2_perdida}
-      - {effect: add_variable, var: FCU_dividendos, value: 2}
-      ai:
-        factor: 30
-      src: user_request
-    - id: FCU_restaurar_3
-      name: {english: 'Reopen The Castellane Waterworks', spanish: 'Reabrir Las Aguas de Castellane'}
-      desc:
-        english: 'The Castellane Waterworks is ours again. New offices, same logo: it produces Dividends again. +2 Dividends.'
-        spanish: 'Las Aguas de Castellane vuelve a ser nuestra. Oficinas nuevas, el mismo logo: vuelve a producir Dividendos. +2 de Dividendos.'
-      icon_prefer:
-      - generic_construction
-      - generic_industry
-      cost: 40
-      visible: {flag: FCU_prod_3_perdida}
-      available:
-        controls_state: [Illinois]
-      effects:
-      - {effect: clear_flag, value: FCU_prod_3_perdida}
-      - {effect: add_variable, var: FCU_dividendos, value: 2}
-      ai:
-        factor: 30
-      src: user_request
-    - id: FCU_restaurar_4
-      name: {english: 'Reopen Fort Meridian', spanish: 'Reabrir El Fuerte Meridian'}
-      desc:
-        english: 'Fort Meridian is ours again. New offices, same logo: it produces Dividends again. +2 Dividends.'
-        spanish: 'El Fuerte Meridian vuelve a ser nuestra. Oficinas nuevas, el mismo logo: vuelve a producir Dividendos. +2 de Dividendos.'
-      icon_prefer:
-      - generic_construction
-      - generic_industry
-      cost: 40
-      visible: {flag: FCU_prod_4_perdida}
-      available:
-        controls_state: [Texas]
-      effects:
-      - {effect: clear_flag, value: FCU_prod_4_perdida}
-      - {effect: add_variable, var: FCU_dividendos, value: 2}
-      ai:
-        factor: 30
-      src: user_request
-    - id: FCU_restaurar_5
-      name: {english: 'Reopen The Detroit Foundries', spanish: 'Reabrir Las Fundiciones de Detroit'}
-      desc:
-        english: 'The Detroit Foundries is ours again. New offices, same logo: it produces Dividends again. +2 Dividends.'
-        spanish: 'Las Fundiciones de Detroit vuelve a ser nuestra. Oficinas nuevas, el mismo logo: vuelve a producir Dividendos. +2 de Dividendos.'
-      icon_prefer:
-      - generic_construction
-      - generic_industry
-      cost: 40
-      visible: {flag: FCU_prod_5_perdida}
-      available:
-        controls_state: [Michigan]
-      effects:
-      - {effect: clear_flag, value: FCU_prod_5_perdida}
-      - {effect: add_variable, var: FCU_dividendos, value: 2}
-      ai:
-        factor: 30
-      src: user_request
-    - id: FCU_la_primera_junta
-      name: {english: 'The First Shareholders'' Meeting', spanish: 'La Primera Junta de Accionistas'}
-      desc:
-        english: 'The shareholders can change the bylaws of the Union once. Only one path, and only once. Needs and spends 25 Dividends.'
-        spanish: 'Los accionistas pueden cambiar el estatuto de la Unión una vez. Un solo camino, y una sola vez. Pide y gasta 25 de Dividendos.'
-      icon_prefer:
-      - generic_political_actions
-      - generic_research
-      cost: 0
-      fire_only_once: true
-      available:
-        variable_at_least: {var: FCU_dividendos, value: 25}
-      effects:
-      - {effect: add_variable, var: FCU_dividendos, value: -25}
-      - {effect: event, id: meganations_fcu_receta.10}
-      ai:
-        factor: 50
-      src: user_request
-    - id: FCU_la_segunda_junta
-      name: {english: 'The Hostile Takeover', spanish: 'La Adquisición Hostil'}
-      desc:
-        english: 'One corporation can swallow a piece of the State. Only one path, and only once. Needs and spends 50 Dividends.'
-        spanish: 'Una corporación puede tragarse un pedazo del Estado. Un solo camino, y una sola vez. Pide y gasta 50 de Dividendos.'
-      icon_prefer:
-      - generic_political_actions
-      - generic_research
-      cost: 0
-      fire_only_once: true
-      available:
-        variable_at_least: {var: FCU_dividendos, value: 50}
-      effects:
-      - {effect: add_variable, var: FCU_dividendos, value: -50}
-      - {effect: event, id: meganations_fcu_receta.11}
-      ai:
-        factor: 50
-      src: user_request
-    - id: FCU_la_oferta_final
-      name: {english: 'The Final Offer', spanish: 'La Oferta Final'}
-      desc:
-        english: 'The last merger: what the Union will be when the century ends. Only one path, and only once. Needs and spends 75 Dividends.'
-        spanish: 'La última fusión: qué va a ser la Unión cuando termine el siglo. Un solo camino, y una sola vez. Pide y gasta 75 de Dividendos.'
-      icon_prefer:
-      - generic_political_actions
-      - generic_research
-      cost: 0
-      fire_only_once: true
-      available:
-        variable_at_least: {var: FCU_dividendos, value: 75}
-      effects:
-      - {effect: add_variable, var: FCU_dividendos, value: -75}
-      - {effect: event, id: meganations_fcu_receta.12}
-      ai:
-        factor: 50
-      src: user_request
-    - id: FCU_los_grifos_de_castellane
-      name: {english: 'Castellane''s Taps', spanish: 'Los Grifos de Castellane'}
-      desc:
-        english: 'Castellane opens the taps for the cities: +6% stability and +4% war support for 90 days. Castellane +10, Meridian -5. Costs 12 Dividends.'
-        spanish: 'Castellane abre los grifos para las ciudades: +6% de estabilidad y +4% de apoyo a la guerra por 90 días. Castellane +10, Meridian -5. Cuesta 12 de Dividendos.'
-      icon_prefer:
-      - generic_political_actions
-      cost: 10
-      cooldown_days: 150
-      available:
-        variable_at_least: {var: FCU_dividendos, value: 12}
-      effects:
-      - {effect: add_variable, var: FCU_dividendos, value: -12}
-      - {effect: dynamic_modifier, id: FCU_receta_grifos, days: 90}
-      - {effect: add_variable, var: FCU_castellane, value: 10}
-      - {effect: add_variable, var: FCU_meridian, value: -5}
-      ai:
-        factor: 2
-        modifiers:
-        - factor: 0
-          when: {variable_below: {var: FCU_dividendos, value: 24}}
-      src: user_request
-    - id: FCU_la_cosecha_de_datos
-      name: {english: 'The Data Harvest', spanish: 'La Cosecha de Datos'}
-      desc:
-        english: 'Halvorsen-Ito reads every message in the Union: +7% research speed for 90 days. Halvorsen-Ito +10, Obsidian -5, scandal +5. Costs 12 Dividends.'
-        spanish: 'Halvorsen-Ito lee cada mensaje de la Unión: +7% de velocidad de investigación por 90 días. Halvorsen-Ito +10, Obsidian -5, escándalo +5. Cuesta 12 de Dividendos.'
-      icon_prefer:
-      - generic_research
-      cost: 10
-      cooldown_days: 150
-      available:
-        variable_at_least: {var: FCU_dividendos, value: 12}
-      effects:
-      - {effect: add_variable, var: FCU_dividendos, value: -12}
-      - {effect: dynamic_modifier, id: FCU_receta_datos, days: 90}
-      - {effect: add_variable, var: FCU_halvorsen, value: 10}
-      - {effect: add_variable, var: FCU_obsidian, value: -5}
-      - {effect: add_variable, var: FCU_escandalo, value: 5}
-      ai:
-        factor: 2
-        modifiers:
-        - factor: 0
-          when: {variable_below: {var: FCU_dividendos, value: 24}}
-      src: user_request
-    - id: FCU_contratistas_de_meridian
-      name: {english: 'Meridian Contractors', spanish: 'Contratistas de Meridian'}
-      desc:
-        english: 'Meridian rents four battalions of veteran contractors to the Union, and 20,000 men. Meridian +10, Castellane -5. Costs 18 Dividends.'
-        spanish: 'Meridian le alquila a la Unión cuatro batallones de contratistas veteranos, y 20.000 hombres. Meridian +10, Castellane -5. Cuesta 18 de Dividendos.'
-      icon_prefer:
-      - generic_army_support
-      cost: 0
-      cooldown_days: 240
-      available:
-        variable_at_least: {var: FCU_dividendos, value: 18}
-      effects:
-      - {effect: add_variable, var: FCU_dividendos, value: -18}
-      - {effect: division_template, name: Contratistas de Meridian, regiments: [infantry, infantry, infantry, infantry, infantry, artillery_brigade]}
-      - {effect: create_units, template: Contratistas de Meridian, count: 4, experience: 0.4}
-      - {effect: add_manpower, value: 20000}
-      - {effect: add_variable, var: FCU_meridian, value: 10}
-      - {effect: add_variable, var: FCU_castellane, value: -5}
-      ai:
-        factor: 2
-        modifiers:
-        - factor: 0
-          when: {variable_below: {var: FCU_dividendos, value: 36}}
-      src: user_request
-    - id: FCU_bonos_de_guerra_obsidian
-      name: {english: 'Obsidian War Bonds', spanish: 'Bonos de Guerra Obsidian'}
-      desc:
-        english: 'Obsidian sells war bonds to everyone with a pulse: +10% factory output for 90 days and +50 political power. Obsidian +10, Halvorsen-Ito -5, scandal +5. Costs 15 Dividends.'
-        spanish: 'Obsidian les vende bonos de guerra a todos los que tengan pulso: +10% de producción de fábricas por 90 días y +50 de poder político. Obsidian +10, Halvorsen-Ito -5, escándalo +5. Cuesta 15 de Dividendos.'
-      icon_prefer:
-      - generic_industry
-      cost: 10
-      cooldown_days: 180
-      available:
-        variable_at_least: {var: FCU_dividendos, value: 15}
-      effects:
-      - {effect: add_variable, var: FCU_dividendos, value: -15}
-      - {effect: dynamic_modifier, id: FCU_receta_bonos, days: 90}
-      - {effect: add_political_power, value: 50}
-      - {effect: add_variable, var: FCU_obsidian, value: 10}
-      - {effect: add_variable, var: FCU_halvorsen, value: -5}
-      - {effect: add_variable, var: FCU_escandalo, value: 5}
-      ai:
-        factor: 2
-        modifiers:
-        - factor: 0
-          when: {variable_below: {var: FCU_dividendos, value: 30}}
-      src: user_request
-    - id: FCU_campana_de_relaciones_publicas
-      name: {english: 'Public Relations Campaign', spanish: 'Campaña de Relaciones Públicas'}
-      desc:
-        english: 'Billboards, holograms and influencers: scandal -15. Costs 10 Dividends.'
-        spanish: 'Carteles, hologramas e influencers: escándalo -15. Cuesta 10 de Dividendos.'
-      icon_prefer:
-      - generic_political_actions
-      cost: 0
-      cooldown_days: 150
-      available:
-        variable_at_least: {var: FCU_dividendos, value: 10}
-      effects:
-      - {effect: add_variable, var: FCU_dividendos, value: -10}
-      - {effect: add_variable, var: FCU_escandalo, value: -15}
-      ai:
-        factor: 2
-        modifiers:
-        - factor: 0
-          when: {variable_below: {var: FCU_dividendos, value: 20}}
-      src: user_request
-    - id: FCU_calmar_1
-      name: {english: 'Calm Detroit', spanish: 'Calmar Detroit'}
-      desc:
-        english: 'Restore order in Detroit within 120 days: 45% stability, or 35% if Meridian went in. Done: +5% stability and +40 political power. Expired: the riots spread, ''Riots in the Cities'' for 180 days and +10 scandal.'
-        spanish: 'Restablecer el orden en Detroit en 120 días: 45% de estabilidad, o 35% si entró Meridian. Cumplida: +5% de estabilidad y +40 de poder político. Vencida: el disturbio se extiende, «Disturbios en las Ciudades» por 180 días y +10 de escándalo.'
-      icon_prefer:
-      - generic_political_actions
-      cost: 0
-      available:
-        any: [{stability_at_least: 0.45}, {all: [{flag: FCU_disturbio_mano_dura_1}, {stability_at_least: 0.35}]}]
-      mission:
-        days: 120
-        activation: {tag: FCU, flag: FCU_disturbio_1}
-      effects:
-      - {effect: add_stability, value: 0.05}
-      - {effect: add_political_power, value: 40}
-      - {effect: clear_flag, value: FCU_disturbio_1}
-      timeout_effects:
-      - {effect: dynamic_modifier, id: FCU_disturbios_urbanos, days: 180}
-      - {effect: add_variable, var: FCU_escandalo, value: 10}
-      - {effect: clear_flag, value: FCU_disturbio_1}
-      - {effect: run, value: FCU_recalcular_directorio}
-      ai:
-        factor: 1
-      src: user_request
-    - id: FCU_calmar_2
-      name: {english: 'Calm Chicago', spanish: 'Calmar Chicago'}
-      desc:
-        english: 'Restore order in Chicago within 120 days: 45% stability, or 35% if Meridian went in. Done: +5% stability and +40 political power. Expired: the riots spread, ''Riots in the Cities'' for 180 days and +10 scandal.'
-        spanish: 'Restablecer el orden en Chicago en 120 días: 45% de estabilidad, o 35% si entró Meridian. Cumplida: +5% de estabilidad y +40 de poder político. Vencida: el disturbio se extiende, «Disturbios en las Ciudades» por 180 días y +10 de escándalo.'
-      icon_prefer:
-      - generic_political_actions
-      cost: 0
-      available:
-        any: [{stability_at_least: 0.45}, {all: [{flag: FCU_disturbio_mano_dura_2}, {stability_at_least: 0.35}]}]
-      mission:
-        days: 120
-        activation: {tag: FCU, flag: FCU_disturbio_2}
-      effects:
-      - {effect: add_stability, value: 0.05}
-      - {effect: add_political_power, value: 40}
-      - {effect: clear_flag, value: FCU_disturbio_2}
-      timeout_effects:
-      - {effect: dynamic_modifier, id: FCU_disturbios_urbanos, days: 180}
-      - {effect: add_variable, var: FCU_escandalo, value: 10}
-      - {effect: clear_flag, value: FCU_disturbio_2}
-      - {effect: run, value: FCU_recalcular_directorio}
-      ai:
-        factor: 1
-      src: user_request
-    - id: FCU_calmar_3
-      name: {english: 'Calm Los Angeles', spanish: 'Calmar Los Ángeles'}
-      desc:
-        english: 'Restore order in Los Angeles within 120 days: 45% stability, or 35% if Meridian went in. Done: +5% stability and +40 political power. Expired: the riots spread, ''Riots in the Cities'' for 180 days and +10 scandal.'
-        spanish: 'Restablecer el orden en Los Ángeles en 120 días: 45% de estabilidad, o 35% si entró Meridian. Cumplida: +5% de estabilidad y +40 de poder político. Vencida: el disturbio se extiende, «Disturbios en las Ciudades» por 180 días y +10 de escándalo.'
-      icon_prefer:
-      - generic_political_actions
-      cost: 0
-      available:
-        any: [{stability_at_least: 0.45}, {all: [{flag: FCU_disturbio_mano_dura_3}, {stability_at_least: 0.35}]}]
-      mission:
-        days: 120
-        activation: {tag: FCU, flag: FCU_disturbio_3}
-      effects:
-      - {effect: add_stability, value: 0.05}
-      - {effect: add_political_power, value: 40}
-      - {effect: clear_flag, value: FCU_disturbio_3}
-      timeout_effects:
-      - {effect: dynamic_modifier, id: FCU_disturbios_urbanos, days: 180}
-      - {effect: add_variable, var: FCU_escandalo, value: 10}
-      - {effect: clear_flag, value: FCU_disturbio_3}
-      - {effect: run, value: FCU_recalcular_directorio}
-      ai:
-        factor: 1
-      src: user_request
-    after_effects:
-    - {effect: run, value: FCU_recalcular_directorio}
-
-  # 2026-10-17: la receta de diversión (SHD) — productoras, tres elecciones, gastos y eventos.
   - id: SHD_mandato_category
     country: SHD
     icon_prefer:
@@ -13695,222 +13658,27 @@ categories:
 scripted_effects:
 
   # Después de cada contrato o foco que mueve una corporación.
+  # 2026-12-01: sin Poder; el humor, los bonos por escalón, la Sinergia, la OPA, el Martes Negro y la Burbuja los
+  # arma tools/gen/cuatro_spec.py (FCU_cuatro_recalcular). El nombre queda: lo llaman focos, eventos y decisiones.
   - id: FCU_recalcular_directorio
     effects:
-    - {effect: clamp, var: FCU_castellane, min: 1, max: 100}
-    - {effect: clamp, var: FCU_halvorsen, min: 1, max: 100}
-    - {effect: clamp, var: FCU_meridian, min: 1, max: 100}
-    - {effect: clamp, var: FCU_obsidian, min: 1, max: 100}
-    - effect: math
-      ops:
-      - - set
-        - FCU_suma
-        - FCU_castellane
-      - - add
-        - FCU_suma
-        - FCU_halvorsen
-      - - add
-        - FCU_suma
-        - FCU_meridian
-      - - add
-        - FCU_suma
-        - FCU_obsidian
-      - - set
-        - FCU_factor
-        - 200
-      - - div
-        - FCU_factor
-        - FCU_suma
-      - - mul
-        - FCU_castellane
-        - FCU_factor
-      - - round
-        - FCU_castellane
-        - null
-      - - mul
-        - FCU_halvorsen
-        - FCU_factor
-      - - round
-        - FCU_halvorsen
-        - null
-      - - mul
-        - FCU_meridian
-        - FCU_factor
-      - - round
-        - FCU_meridian
-        - null
-      - - mul
-        - FCU_obsidian
-        - FCU_factor
-      - - round
-        - FCU_obsidian
-        - null
-    - effect: math
-      ops:
-      - - set
-        - FCU_ef_castellane
-        - FCU_castellane
-      - - sub
-        - FCU_ef_castellane
-        - 50
-      - - mul
-        - FCU_ef_castellane
-        - 3
-      - - div
-        - FCU_ef_castellane
-        - 1000
-      - - set
-        - FCU_ef_castellane_ver
-        - FCU_ef_castellane
-      - - mul
-        - FCU_ef_castellane_ver
-        - 100
-      - - round
-        - FCU_ef_castellane_ver
-        - null
-      - - set
-        - FCU_ef_halvorsen
-        - FCU_halvorsen
-      - - sub
-        - FCU_ef_halvorsen
-        - 50
-      - - mul
-        - FCU_ef_halvorsen
-        - -3
-      - - div
-        - FCU_ef_halvorsen
-        - 1000
-      - - set
-        - FCU_ef_halvorsen_ver
-        - FCU_ef_halvorsen
-      - - mul
-        - FCU_ef_halvorsen_ver
-        - 100
-      - - round
-        - FCU_ef_halvorsen_ver
-        - null
-      - - set
-        - FCU_ef_meridian
-        - FCU_meridian
-      - - sub
-        - FCU_ef_meridian
-        - 50
-      - - mul
-        - FCU_ef_meridian
-        - 1
-      - - div
-        - FCU_ef_meridian
-        - 250
-      - - set
-        - FCU_ef_meridian_ver
-        - FCU_ef_meridian
-      - - mul
-        - FCU_ef_meridian_ver
-        - 100
-      - - round
-        - FCU_ef_meridian_ver
-        - null
-      - - set
-        - FCU_ef_obsidian
-        - FCU_obsidian
-      - - sub
-        - FCU_ef_obsidian
-        - 50
-      - - mul
-        - FCU_ef_obsidian
-        - 1
-      - - div
-        - FCU_ef_obsidian
-        - 50
-      - - set
-        - FCU_ef_obsidian_ver
-        - FCU_ef_obsidian
-      - - mul
-        - FCU_ef_obsidian_ver
-        - 100
-      - - round
-        - FCU_ef_obsidian_ver
-        - null
-      - - div
-        - FCU_ef_obsidian_ver
-        - 100
-    - {effect: dynamic_modifier, id: FCU_mod_directorio}
-    - effect: if
-      when:
-        not_flag: FCU_opa_consumada
-        all_between:
-          vars:
-          - FCU_castellane
-          - FCU_halvorsen
-          - FCU_meridian
-          - FCU_obsidian
-          min: 40
-          max: 60
-      then:
-      - effect: if
-        when: {not_idea: FCU_sinergia_del_directorio}
-        then:
-        - {effect: add_ideas, value: FCU_sinergia_del_directorio}
-      else:
-      - effect: if
-        when: {idea: FCU_sinergia_del_directorio}
-        then:
-        - {effect: remove_idea, value: FCU_sinergia_del_directorio}
-    - effect: if
-      when:
-        not_flag: FCU_opa_consumada
-        any:
-        - variable_below: {var: FCU_castellane, value: 15}
-        - variable_below: {var: FCU_halvorsen, value: 15}
-        - variable_below: {var: FCU_meridian, value: 15}
-        - variable_below: {var: FCU_obsidian, value: 15}
-      then:
-      - effect: if
-        when: {not_idea: FCU_guerra_corporativa}
-        then:
-        - {effect: add_ideas, value: FCU_guerra_corporativa}
-      else:
-      - effect: if
-        when: {idea: FCU_guerra_corporativa}
-        then:
-        - {effect: remove_idea, value: FCU_guerra_corporativa}
-    - effect: if
-      when:
-        not_flag: FCU_opa_habilitada
-        variable_at_least: {var: FCU_meridian, value: 70}
-        any:
-        - variables_below:
-          - {var: FCU_castellane, value: 35}
-          - {var: FCU_halvorsen, value: 35}
-        - variables_below:
-          - {var: FCU_castellane, value: 35}
-          - {var: FCU_obsidian, value: 35}
-        - variables_below:
-          - {var: FCU_halvorsen, value: 35}
-          - {var: FCU_obsidian, value: 35}
-      then:
-      - {effect: flag, value: FCU_opa_habilitada}
-      - {effect: event, id: meganations_fcu.2}
+    - {effect: run, value: FCU_cuatro_recalcular}
 
   - id: FCU_auditar_castellane
     effects:
-      - { effect: if, when: { variable_at_least: { var: FCU_castellane, value: 56 } }, then: [ { effect: add_variable, var: FCU_castellane, value: -10 } ] }
-      - { effect: if, when: { variable_below: { var: FCU_castellane, value: 45 } }, then: [ { effect: add_variable, var: FCU_castellane, value: 10 } ] }
+      - { effect: if, when: { variable_below: { var: FCU_humor_castellane, value: 45 } }, then: [ { effect: add_variable, var: FCU_humor_castellane, value: 10 } ] }
 
   - id: FCU_auditar_halvorsen
     effects:
-      - { effect: if, when: { variable_at_least: { var: FCU_halvorsen, value: 56 } }, then: [ { effect: add_variable, var: FCU_halvorsen, value: -10 } ] }
-      - { effect: if, when: { variable_below: { var: FCU_halvorsen, value: 45 } }, then: [ { effect: add_variable, var: FCU_halvorsen, value: 10 } ] }
+      - { effect: if, when: { variable_below: { var: FCU_humor_halvorsen, value: 45 } }, then: [ { effect: add_variable, var: FCU_humor_halvorsen, value: 10 } ] }
 
   - id: FCU_auditar_meridian
     effects:
-      - { effect: if, when: { variable_at_least: { var: FCU_meridian, value: 56 } }, then: [ { effect: add_variable, var: FCU_meridian, value: -10 } ] }
-      - { effect: if, when: { variable_below: { var: FCU_meridian, value: 45 } }, then: [ { effect: add_variable, var: FCU_meridian, value: 10 } ] }
+      - { effect: if, when: { variable_below: { var: FCU_humor_meridian, value: 45 } }, then: [ { effect: add_variable, var: FCU_humor_meridian, value: 10 } ] }
 
   - id: FCU_auditar_obsidian
     effects:
-      - { effect: if, when: { variable_at_least: { var: FCU_obsidian, value: 56 } }, then: [ { effect: add_variable, var: FCU_obsidian, value: -10 } ] }
-      - { effect: if, when: { variable_below: { var: FCU_obsidian, value: 45 } }, then: [ { effect: add_variable, var: FCU_obsidian, value: 10 } ] }
+      - { effect: if, when: { variable_below: { var: FCU_humor_obsidian, value: 45 } }, then: [ { effect: add_variable, var: FCU_humor_obsidian, value: 10 } ] }
 
   # El Monte (EFE): pasado cierto umbral, el golpe queda al alcance de un foco.
   - id: EFE_recalcular_monte
@@ -15116,16 +14884,16 @@ scripted_effects:
         effects: []
       - weight: 15
         effects:
-        - {effect: add_variable, var: FCU_castellane, value: 4}
+        - {effect: add_variable, var: FCU_humor_castellane, value: 4}
       - weight: 15
         effects:
-        - {effect: add_variable, var: FCU_halvorsen, value: 4}
+        - {effect: add_variable, var: FCU_humor_halvorsen, value: 4}
       - weight: 15
         effects:
-        - {effect: add_variable, var: FCU_meridian, value: 4}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 4}
       - weight: 15
         effects:
-        - {effect: add_variable, var: FCU_obsidian, value: 4}
+        - {effect: add_variable, var: FCU_humor_obsidian, value: 4}
     - {effect: run, value: FCU_recalcular_directorio}
     - effect: idea_tiers
       tiers:
@@ -21593,14 +21361,11 @@ dynamic_modifiers:
   - id: FCU_mod_directorio
     country: FCU
     name: {english: The Directorate, spanish: El Directorio}
+    # 2026-12-01: los modificadores (uno por bono de Socia) y el texto los pone tools/gen/cuatro_spec.py
     desc:
-      english: Each corporation above 50 pushes its field up; below 50, down. The numbers change every month.
-      spanish: Cada corporación por encima de 50 empuja su área para arriba; por debajo de 50, para abajo. Los números cambian cada mes.
-    modifiers:
-      stability_factor: FCU_ef_castellane
-      consumer_goods_factor: FCU_ef_halvorsen
-      industrial_capacity_factory: FCU_ef_meridian
-      political_power_gain: FCU_ef_obsidian
+      english: What the Four give while they are happy.
+      spanish: Lo que dan las Cuatro mientras están contentas.
+    modifiers: {}
   - id: SHD_mod_caudales
     country: SHD
     name: {english: The Three Flows, spanish: Los Tres Caudales}
@@ -22964,10 +22729,6 @@ variable_names:
   EFE_saturacion: {english: "Vat saturation", spanish: "Saturación de las cubas"}
   EFE_brote: {english: "BioSteel sprouts", spanish: "Brotes de Bioacero"}
   EFE_productoras: {english: "Producing regions", spanish: "Regiones productoras"}
-  FCU_castellane: {english: "Castellane (water)", spanish: "Castellane (agua)"}
-  FCU_halvorsen: {english: "Halvorsen-Ito (food)", spanish: "Halvorsen-Ito (comida)"}
-  FCU_meridian: {english: "Meridian (arms)", spanish: "Meridian (armas)"}
-  FCU_obsidian: {english: "Obsidian (finance)", spanish: "Obsidian (finanzas)"}
   FCU_escandalo: {english: "Scandal", spanish: "Escándalo"}
   HSN_botin: {english: "Plunder", spanish: "Botín"}
   HSN_nodos: {english: "Nodes", spanish: "Nodos"}

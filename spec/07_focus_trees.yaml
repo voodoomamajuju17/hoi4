@@ -2189,7 +2189,7 @@ trees:
           english: Halvorsen-Ito's vertical farms feed the cities at cost, and put their logo on every loaf.
           spanish: Las granjas verticales de Halvorsen-Ito alimentan a las ciudades al costo, y ponen su logo en cada pan.
         reward:
-        - {effect: add_variable, var: FCU_halvorsen, value: 10}
+        - {effect: add_variable, var: FCU_humor_halvorsen, value: 10}
         - {effect: run, value: FCU_recalcular_directorio}
         - {effect: add_stability, value: 0.05}
         - {effect: add_political_power, value: 50}
@@ -2203,7 +2203,7 @@ trees:
           english: Every transaction in the Union goes through Obsidian's ledger. It knows what everyone owes.
           spanish: Cada transacción de la Unión pasa por el libro de Obsidian. Sabe lo que debe cada uno.
         reward:
-        - {effect: add_variable, var: FCU_obsidian, value: 10}
+        - {effect: add_variable, var: FCU_humor_obsidian, value: 10}
         - {effect: run, value: FCU_recalcular_directorio}
         - {effect: add_political_power, value: 100}
       - id: FCU_contratos_de_defensa
@@ -2217,7 +2217,7 @@ trees:
           spanish: Meridian se queda con los pedidos del ejército, con la condición de repartir las ganancias con el Directorio.
         reward:
         - {effect: army_experience, value: 10}   # 2026-11-07: experiencia en focos militares
-        - {effect: add_variable, var: FCU_meridian, value: 10}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 10}
         - {effect: run, value: FCU_recalcular_directorio}
         - {effect: tech_bonus, category: infantry_weapons, bonus: 0.5, uses: 1}
       - id: FCU_grifos_de_la_union
@@ -2230,7 +2230,7 @@ trees:
           english: New desalination plants on both coasts. Water is Castellane's, and Castellane is the Chair.
           spanish: Desalinizadoras nuevas en las dos costas. El agua es de Castellane, y Castellane es la Presidencia.
         reward:
-        - {effect: add_variable, var: FCU_castellane, value: 10}
+        - {effect: add_variable, var: FCU_humor_castellane, value: 10}
         - {effect: run, value: FCU_recalcular_directorio}
         - effect: states
           pick: random
@@ -2252,15 +2252,15 @@ trees:
         available:
           all_between:
             vars:
-            - FCU_castellane
-            - FCU_halvorsen
-            - FCU_meridian
-            - FCU_obsidian
-            min: 40
-            max: 60
+            - FCU_humor_castellane
+            - FCU_humor_halvorsen
+            - FCU_humor_meridian
+            - FCU_humor_obsidian
+            min: 50
+            max: 100
         desc:
-          english: Only possible with all four corporations between 40 and 60. The hardest thing in the Union is a board where nobody wins.
-          spanish: Solo posible con las cuatro corporaciones entre 40 y 60. Lo más difícil de la Unión es un directorio donde nadie gana.
+          english: Only possible with all four corporations content (mood 50 or more). The hardest thing in the Union is a board where nobody sulks.
+          spanish: Solo posible con las cuatro corporaciones conformes (humor 50 o más). Lo más difícil de la Unión es un directorio donde nadie está ofendido.
         reward:
         - {effect: add_ideas, value: FCU_mesa_redonda}
       - id: FCU_grifos_cerrados_al_sur
@@ -2274,7 +2274,7 @@ trees:
           english: The Empire's northern cities drink Castellane's water. Remind them.
           spanish: Las ciudades del norte del Imperio toman agua de Castellane. Hay que recordárselo.
         reward:
-        - {effect: add_variable, var: FCU_castellane, value: 5}
+        - {effect: add_variable, var: FCU_humor_castellane, value: 5}
         - {effect: event, id: meganations_efe.6, days: 1, target: EFE}
         - {effect: run, value: FCU_recalcular_directorio}
         - {effect: add_political_power, value: 100}
@@ -2318,8 +2318,8 @@ trees:
           - factor: 5
             when: {at_war: true}
         desc:
-          english: Available only when Meridian is above 70 and two rivals are below 25. Eleven minutes, one vote, a new Chief Executive.
-          spanish: Disponible solo con Meridian por encima de 70 y dos rivales por debajo de 25. Once minutos, un voto, un Director Ejecutivo nuevo.
+          english: Available only when Meridian is a Partner (mood 80+) and two rivals are Hostile (below 25). Eleven minutes, one vote, a new Chief Executive.
+          spanish: Disponible solo con Meridian Socia (humor 80 o más) y dos rivales Hostiles (menos de 25). Once minutos, un voto, un Director Ejecutivo nuevo.
         reward:
         - {effect: promote, character: FCU_marcus_rourke}
         - {effect: flag, value: FCU_opa_consumada}
@@ -2328,10 +2328,6 @@ trees:
           when: {idea: FCU_sinergia_del_directorio}
           then:
           - {effect: remove_idea, value: FCU_sinergia_del_directorio}
-        - effect: if
-          when: {idea: FCU_guerra_corporativa}
-          then:
-          - {effect: remove_idea, value: FCU_guerra_corporativa}
         - {effect: event, id: meganations_fcu.1, days: 1}
         - {effect: remove_idea, value: FCU_accionistas_nerviosos}
       - id: FCU_absorber_a_halvorsen
@@ -2344,8 +2340,8 @@ trees:
           english: The farms are Meridian's now. They feed the army first.
           spanish: Las granjas ahora son de Meridian. Primero alimentan al ejército.
         reward:
-        - {effect: set_variable, var: FCU_halvorsen, value: 0}
-        - {effect: add_variable, var: FCU_meridian, value: 15}
+        - {effect: set_variable, var: FCU_humor_halvorsen, value: 0}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 15}
         - {effect: add_ideas, value: FCU_raciones_meridian}
       - id: FCU_liquidar_obsidian
         name: {english: Obsidian Liquidated, spanish: Obsidian Liquidada}
@@ -2357,8 +2353,8 @@ trees:
           english: Obsidian's ledgers are sold at auction. The buyer is Meridian, with Obsidian's money.
           spanish: Los libros de Obsidian se rematan. El comprador es Meridian, con la plata de Obsidian.
         reward:
-        - {effect: set_variable, var: FCU_obsidian, value: 0}
-        - {effect: add_variable, var: FCU_meridian, value: 10}
+        - {effect: set_variable, var: FCU_humor_obsidian, value: 0}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 10}
         - {effect: add_political_power, value: 150}
         - {effect: build, building: arms_factory, level: 2}
       - id: FCU_castellane_firma
@@ -2372,8 +2368,8 @@ trees:
           english: Valeria Castellane signs the sale of her company and leaves the capital. The water now answers to Meridian.
           spanish: Valeria Castellane firma la venta de su compañía y se va de la capital. El agua ahora le responde a Meridian.
         reward:
-        - {effect: set_variable, var: FCU_castellane, value: 0}
-        - {effect: set_variable, var: FCU_meridian, value: 100}
+        - {effect: set_variable, var: FCU_humor_castellane, value: 0}
+        - {effect: set_variable, var: FCU_humor_meridian, value: 100}
         - {effect: swap_ideas, remove: FCU_directorio_de_las_cuatro, add: FCU_meridian_unica}
       - id: FCU_el_dividendo_de_guerra
         name: {english: The War Dividend, spanish: El Dividendo de Guerra}
@@ -2524,7 +2520,7 @@ trees:
           spanish: Cada ciudadano recibe una acción de la Unión. Chiquita, pero lo bastante real como para defenderla.
         reward:
         - {effect: add_ideas, value: FCU_dividendo_civil}
-        - {effect: add_variable, var: FCU_halvorsen, value: 5}
+        - {effect: add_variable, var: FCU_humor_halvorsen, value: 5}
         - {effect: run, value: FCU_recalcular_directorio}
       - id: FCU_zonas_francas
         name: {english: Free Trade Zones, spanish: Zonas Francas}
@@ -2554,7 +2550,7 @@ trees:
           english: Full shelves are the best propaganda the Board ever bought.
           spanish: Las góndolas llenas son la mejor propaganda que el Directorio compró jamás.
         reward:
-        - {effect: add_variable, var: FCU_halvorsen, value: 5}
+        - {effect: add_variable, var: FCU_humor_halvorsen, value: 5}
         - {effect: run, value: FCU_recalcular_directorio}
         - {effect: add_political_power, value: 100}
       - id: FCU_abrir_la_exportacion
@@ -2569,7 +2565,7 @@ trees:
           spanish: La Unión vuelve a venderle a medio mundo.
         reward:
         - {effect: add_ideas, value: FCU_mercado_de_exportacion}
-        - {effect: add_variable, var: FCU_obsidian, value: 5}
+        - {effect: add_variable, var: FCU_humor_obsidian, value: 5}
         - {effect: run, value: FCU_recalcular_directorio}
       - id: FCU_hacia_la_abundancia
         name: {english: The Economy of Plenty, spanish: La Economía de la Abundancia}
@@ -2627,7 +2623,7 @@ trees:
           spanish: La Unión no exporta mercancías. Exporta sed, y vende la cura.
         reward:
         - {effect: add_ideas, value: FCU_monopolio_hidrico}
-        - {effect: add_variable, var: FCU_castellane, value: 10}
+        - {effect: add_variable, var: FCU_humor_castellane, value: 10}
         - {effect: run, value: FCU_recalcular_directorio}
       - id: FCU_desalinizadoras_del_golfo
         name: {english: The Gulf Desalination Plants, spanish: Las Desalinizadoras del Golfo}
@@ -2639,7 +2635,7 @@ trees:
           english: A chain of plants from Texas to Florida.
           spanish: Una cadena de plantas de Texas a Florida.
         reward:
-        - {effect: add_variable, var: FCU_castellane, value: 5}
+        - {effect: add_variable, var: FCU_humor_castellane, value: 5}
         - {effect: run, value: FCU_recalcular_directorio}
         - effect: states
           pick: random
@@ -2674,7 +2670,7 @@ trees:
           spanish: Cada tratado que firma la Unión ahora tiene una cláusula de agua.
         reward:
         - {effect: add_political_power, value: 100}
-        - {effect: add_variable, var: FCU_castellane, value: 5}
+        - {effect: add_variable, var: FCU_humor_castellane, value: 5}
         - {effect: run, value: FCU_recalcular_directorio}
       - id: FCU_el_imperio_del_agua
         name: {english: The Water Empire, spanish: El Imperio del Agua}
@@ -2751,7 +2747,7 @@ trees:
           spanish: El complejo de armamento más grande de Meridian.
         reward:
         - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 1}
-        - {effect: add_variable, var: FCU_meridian, value: 5}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 5}
         - {effect: run, value: FCU_recalcular_directorio}
         - effect: states
           pick: random
@@ -2773,7 +2769,7 @@ trees:
         reward:
         - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 2}   # 2026-09-30: la especialidad de la FCU es la industria
         - {effect: add_ideas, value: FCU_robotica_industrial}
-        - {effect: add_variable, var: FCU_meridian, value: 5}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 5}
         - {effect: run, value: FCU_recalcular_directorio}
       - id: FCU_logistica_obsidian
         name: {english: Obsidian Logistics, spanish: Logística Obsidian}
@@ -2786,7 +2782,7 @@ trees:
           english: Obsidian's data routes every train in the Union.
           spanish: Los datos de Obsidian rutean cada tren de la Unión.
         reward:
-        - {effect: add_variable, var: FCU_obsidian, value: 5}
+        - {effect: add_variable, var: FCU_humor_obsidian, value: 5}
         - {effect: run, value: FCU_recalcular_directorio}
         - effect: states
           pick: random
@@ -2860,7 +2856,7 @@ trees:
           english: Few soldiers, the best kit money can buy.
           spanish: Pocos soldados, el mejor equipo que se puede comprar.
         reward:
-        - {effect: add_variable, var: FCU_meridian, value: 5}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 5}
         - {effect: run, value: FCU_recalcular_directorio}
         - effect: states
           pick: random
@@ -3047,9 +3043,9 @@ trees:
             when: {at_war: true}
         desc: {english: Water and food first., spanish: Primero el agua y la comida.}
         reward:
-        - {effect: add_variable, var: FCU_castellane, value: 5}
-        - {effect: add_variable, var: FCU_halvorsen, value: 5}
-        - {effect: add_variable, var: FCU_meridian, value: -5}
+        - {effect: add_variable, var: FCU_humor_castellane, value: 5}
+        - {effect: add_variable, var: FCU_humor_halvorsen, value: 5}
+        - {effect: add_variable, var: FCU_humor_meridian, value: -5}
         - {effect: run, value: FCU_recalcular_directorio}
         - effect: states
           pick: random
@@ -3074,8 +3070,8 @@ trees:
             when: {at_war: true}
         desc: {english: Arms first. The rest can wait., spanish: Primero las armas. Lo demás puede esperar.}
         reward:
-        - {effect: add_variable, var: FCU_meridian, value: 10}
-        - {effect: add_variable, var: FCU_obsidian, value: -5}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 10}
+        - {effect: add_variable, var: FCU_humor_obsidian, value: -5}
         - {effect: run, value: FCU_recalcular_directorio}
         - effect: states
           pick: random
@@ -3094,7 +3090,7 @@ trees:
           spanish: Deuda, vendida a los ciudadanos como patriotismo.
         reward:
         - {effect: add_political_power, value: 100}
-        - {effect: add_variable, var: FCU_obsidian, value: 10}
+        - {effect: add_variable, var: FCU_humor_obsidian, value: 10}
         - {effect: run, value: FCU_recalcular_directorio}
         prerequisites_any:
         - FCU_presupuesto_civil
@@ -3109,15 +3105,15 @@ trees:
           not_flag: FCU_opa_consumada
           all_between:
             vars:
-            - FCU_castellane
-            - FCU_halvorsen
-            - FCU_meridian
-            - FCU_obsidian
-            min: 35
-            max: 65
+            - FCU_humor_castellane
+            - FCU_humor_halvorsen
+            - FCU_humor_meridian
+            - FCU_humor_obsidian
+            min: 40
+            max: 100
         desc:
-          english: Only with the four between 35 and 65, and a Board that still exists.
-          spanish: Solo con las cuatro entre 35 y 65, y un Directorio que todavía exista.
+          english: Only with none of the four below 40 (nobody angry), and a Board that still exists.
+          spanish: Solo con ninguna de las cuatro por debajo de 40 (ninguna enojada), y un Directorio que todavía exista.
         reward:
         - {effect: add_ideas, value: FCU_punto_de_equilibrio}
     - id: casa_de_cristal

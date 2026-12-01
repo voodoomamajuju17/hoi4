@@ -1887,11 +1887,11 @@ def test_fcu() -> None:
         bonos = pdx.render(by_id["FCU_bonos_del_directorio"])
         check("prerequisites_any: un solo bloque con dos focos",
               bonos.count("prerequisite = {") == 1 and "FCU_presupuesto_civil" in bonos and "FCU_presupuesto_militar" in bonos, bonos)
-        check("mesa redonda pide las cuatro entre 40 y 60",
+        check("mesa redonda pide las cuatro Conformes (50 o mas)",
               pdx.render(by_id["FCU_la_mesa_redonda"].get("available")).count("check_variable") == 8)
 
         hist = next((mod / "history/countries").glob("FCU - *.txt")).read_text()
-        check("las cuatro corporaciones arrancan en 50", all(f"var = FCU_{c}" in hist for c in
+        check("las cuatro corporaciones arrancan en 50", all(f"var = FCU_humor_{c}" in hist for c in
               ("castellane", "halvorsen", "meridian", "obsidian")) and hist.count("value = 50") >= 4, hist[-1500:])
         check("Rourke se recluta en la historia, despues de Castellane",
               hist.index("recruit_character = FCU_valeria_castellane") < hist.index("recruit_character = FCU_marcus_rourke"))
@@ -1899,7 +1899,7 @@ def test_fcu() -> None:
         check("el foco no recluta (error.log: solo en historia)", "recruit_character" not in reward)
 
         se = (mod / "common/scripted_effects/meganations_effects.txt").read_text()
-        check("efecto recalcular: clamp de las cuatro", all(f"var = FCU_{c}" in se for c in
+        check("efecto recalcular: clamp de las cuatro", all(f"var = FCU_humor_{c}" in se for c in
               ("castellane", "halvorsen", "meridian", "obsidian")), se[:800])
         check("dos rivales debajo de 25: OR de pares con AND", "OR = {" in se and "AND = {" in se)
         decs = (mod / "common/decisions/meganations_decisions.txt").read_text()
@@ -1947,8 +1947,8 @@ def test_asc() -> None:
         red = dm.get("ASC_mod_red_de_computo")
         check("espiritu vivo: el valor es una variable", pdx.text(red.get("research_speed_factor")) == "ASC_ef_investigacion")
         check("espiritu vivo: siempre activo", pdx.text(red.get("enable").get("always")) == "yes")
-        check("380 modificadores dinamicos (el Peso de la Conquista del Directorio, 2026-11-22; la Emergencia y la Coalicion Humana de La Red, 2026-11-21, sin contar los ZRD_; 2 de la Linea, 2026-11-14; sin los Anios Inciertos, 2026-11-07; 8 de El Despertar, 2 de las aventuras de Albión y 9 de las de Japón, 2026-11-07; 8 del Directorio, Siberia, el Gigante y el Sucesor, 2026-11-06; 9 de las metas de Japon y Albion, 2026-11-02; 24 de las Tres Casas de Japon y 35 de Gran Bretana, 2026-11-01; los 2 de los Anios Inciertos, 2026-11-01; la fuga de cerebros de la beca y la insurgencia armada del arsenal vendido, 2026-10-29; 23 del Shogunato de los Astilleros y la selva que arde del EFE, 2026-10-28; 6 de Albion, 2026-10-27; con el fervor rebelde, 2026-10-25, los dispersos del ZAN, 2026-10-24, con la receta de las ocho, 2026-10-17, y las mecanicas v4): 16 espiritus vivos (la mecanica y los satelites de cada potencia), 16 del Bioacero v3, 7 de Africa, 3 de la Leva Forzosa, 10 de la segunda etapa, el Mandato Compartido, 17 del lote diversion, 30 de capitales tomadas, 4 de repoblacion, 4 del lider, 12 de la junta, 10 de las rebeliones, 2 del NAS en el aire y 10 de las mecanicas v4",
-              len([k for k, _ in dm.entries if not str(k).startswith(("FCU_socia_", "ZWB_selva", "MEGANATIONS_seleucia", "ZAN_mod_", "ZWE_mod_", "ZRD_"))]) == 380 and dm.get("MEGANATIONS_hegemonia") is not None and dm.get("MEGANATIONS_leva_forzosa_3") is not None, str([k for k, _ in dm.entries]))
+        check("379 modificadores dinamicos (sin la Cotización, 2026-12-01; el Peso de la Conquista del Directorio, 2026-11-22; la Emergencia y la Coalicion Humana de La Red, 2026-11-21, sin contar los ZRD_; 2 de la Linea, 2026-11-14; sin los Anios Inciertos, 2026-11-07; 8 de El Despertar, 2 de las aventuras de Albión y 9 de las de Japón, 2026-11-07; 8 del Directorio, Siberia, el Gigante y el Sucesor, 2026-11-06; 9 de las metas de Japon y Albion, 2026-11-02; 24 de las Tres Casas de Japon y 35 de Gran Bretana, 2026-11-01; los 2 de los Anios Inciertos, 2026-11-01; la fuga de cerebros de la beca y la insurgencia armada del arsenal vendido, 2026-10-29; 23 del Shogunato de los Astilleros y la selva que arde del EFE, 2026-10-28; 6 de Albion, 2026-10-27; con el fervor rebelde, 2026-10-25, los dispersos del ZAN, 2026-10-24, con la receta de las ocho, 2026-10-17, y las mecanicas v4): 16 espiritus vivos (la mecanica y los satelites de cada potencia), 16 del Bioacero v3, 7 de Africa, 3 de la Leva Forzosa, 10 de la segunda etapa, el Mandato Compartido, 17 del lote diversion, 30 de capitales tomadas, 4 de repoblacion, 4 del lider, 12 de la junta, 10 de las rebeliones, 2 del NAS en el aire y 10 de las mecanicas v4",
+              len([k for k, _ in dm.entries if not str(k).startswith(("FCU_socia_", "ZWB_selva", "MEGANATIONS_seleucia", "ZAN_mod_", "ZWE_mod_", "ZRD_"))]) == 379 and dm.get("MEGANATIONS_hegemonia") is not None and dm.get("MEGANATIONS_leva_forzosa_3") is not None, str([k for k, _ in dm.entries]))
         sat = dm.get("EFE_mod_satelites")
         check("satelites: el espiritu vivo da poder politico segun la lealtad", pdx.text(sat.get("political_power_gain")) == "EFE_ef_sat_pp")
         se_all = " ".join((mod / "common/scripted_effects/meganations_effects.txt").read_text().split())
@@ -3576,7 +3576,7 @@ def test_cuatro() -> None:
     raw = specload.load(REPO_ROOT / "spec").raw
     corps = raw["cuatro_corps"]
     check("cuatro corporaciones con humor", corps == ["castellane", "halvorsen", "meridian", "obsidian"])
-    mec = next(m for m in raw["mechanics"]["mechanics"] if any(v.get("name") == "FCU_castellane" for v in m.get("variables") or []))
+    mec = next(m for m in raw["mechanics"]["mechanics"] if m.get("id") == "four_corporations")
     ini = {v["name"]: v["start"] for v in mec["variables"]}
     check("el humor arranca en 50", all(ini.get(f"FCU_humor_{c}") == 50 for c in corps))
     evs = raw["events"]["namespaces"]["meganations_cuatro"]["events"]
@@ -3596,8 +3596,25 @@ def test_cuatro() -> None:
                                                               if e["id"] == "FCU_pulso_del_directorio")["effects"])
     check("cada asesor de la Union responde a una corporacion", len(raw["asesor_efectos"]) == 13)
     contrato = next(d for c in raw["decisions"]["categories"] for d in c.get("decisions") or [] if d["id"] == "FCU_contrato_de_defensa")
-    check("las decisiones del Directorio mueven el humor",
-          {"effect": "add_variable", "var": "FCU_humor_meridian", "value": 6} in contrato["effects"])
+    check("las decisiones del Directorio mueven el humor (+15 a la suya, -5 a cada rival) y se pagan con Dividendos",
+          {"effect": "add_variable", "var": "FCU_humor_meridian", "value": 15} in contrato["effects"]
+          and {"effect": "add_variable", "var": "FCU_humor_castellane", "value": -5} in contrato["effects"]
+          and {"effect": "add_variable", "var": "FCU_dividendos", "value": -15} in contrato["effects"] and contrato["cost"] == 0)
+    # 2026-12-01 ("las mecánicas del FCU son 3.000 ... ninguna suma tanto"): el humor es LA mecánica
+    vars_mec = {v["name"] for v in mec["variables"]}
+    check("sin Poder (las cuatro ya no suman 200) ni Cotizacion",
+          not vars_mec & {"FCU_castellane", "FCU_halvorsen", "FCU_meridian", "FCU_obsidian"}
+          and not any(c["id"] in ("FCU_cotizacion_category", "FCU_dividendos_category") for c in raw["decisions"]["categories"])
+          and "FCU_accion" not in str(raw["decisions"]["scripted_effects"]))
+    rec = str(next(e for e in raw["decisions"]["scripted_effects"] if e["id"] == "FCU_cuatro_recalcular")["effects"])
+    check("Socia da el bono entero y Conforme la mitad (Castellane: +10% estabilidad / +5%)",
+          "['add', 'FCU_ef_stability_factor', 0.1]" in rec and "['add', 'FCU_ef_stability_factor', 0.05]" in rec
+          and "['add', 'FCU_ef_political_power_gain', 0.5]" in rec and "['add', 'FCU_ef_industrial_capacity_factory', 0.1]" in rec)
+    check("Sinergia con las cuatro Conformes; OPA con Meridian Socia y dos Hostiles; Martes Negro y Burbuja",
+          "FCU_sinergia_del_directorio" in rec and "meganations_fcu.2" in rec and "meganations_fcu.901" in rec
+          and "meganations_fcu.902" in rec and "'var': 'FCU_humor_meridian', 'value': 80" in rec)
+    dmd = next(d for d in raw["decisions"]["dynamic_modifiers"] if d["id"] == "FCU_mod_directorio")
+    check("el espiritu del Directorio lleva los 8 bonos", len(dmd["modifiers"]) == 8, str(dmd["modifiers"]))
     with tempfile.TemporaryDirectory() as tmp:
         ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
         mod = ctx.mod_root
@@ -4130,7 +4147,7 @@ def test_paneles_recurso() -> None:
               "ASC_asignar_economia = { icon = generic_industry cost = 25 visible = { is_ai = yes }" in dec
               and "ASC_computo_category = { icon = generic_industry allowed = { original_tag = ASC } visible = { is_ai = yes } }" in cats)
         check("paneles: las misiones con reloj siguen en Decisiones (los disturbios de la Unión)",
-              "FCU_dividendos_category = { icon" in cats and "FCU_dividendos_category = { icon = generic_industry allowed = { original_tag = FCU } visible" not in cats
+              "FCU_disturbios_category = { icon" in cats and "FCU_disturbios_category = { icon = generic_political_actions allowed = { original_tag = FCU } visible" not in cats
               and "FCU_calmar_1 = {" in dec and "FCU_calmar_1 = { icon = generic_political_actions visible = { is_ai" not in dec)
         es = (mod / "localisation/spanish/meganations_paneles_l_spanish.yml").read_text(encoding="utf-8-sig")
         check("paneles: el texto del panel es el de sus categorías, con saltos de línea",
@@ -4584,9 +4601,10 @@ def test_mecanicas_v2() -> None:
               and "divide_variable = { var = SHD_factor value = SHD_suma }" in shd and "round_variable = SHD_pueblo" in shd, shd[:1200])
         fcu = se_txt[se_txt.index("FCU_recalcular_directorio = {"):]
         fcu = " ".join(fcu[:fcu.index("\n}") + 2].split())
-        check("FCU: las cuatro se normalizan a 200", "set_variable = { var = FCU_factor value = 200 }" in fcu)
-        check("FCU: sin 'el fuerte se hace mas fuerte' (no es suma cero)", "FCU_castellane value = 1 }" not in se_txt)
-        check("FCU: cada contrato sube una y baja otra", "Contrato Ferroviario Automatizado (M+10 H-10)" in es)
+        # 2026-12-01: sin Poder (ya no suman 200): el Directorio es el humor de las Cuatro
+        check("FCU: el Directorio es el humor de las Cuatro (sin suma 200)", "FCU_cuatro_recalcular = yes" in fcu
+              and "FCU_factor" not in se_txt)
+        check("FCU: cada contrato dice a quién favorece", "Contrato Ferroviario Automatizado (Meridian +15)" in es)
         check("APF: la tension sube con cada miembro a medio integrar", "var = APF_integracion_zet value = 40" in " ".join(se_txt.split()))
         dec_txt = (mod / "common/decisions/meganations_decisions.txt").read_text()
         inv2 = dec_txt[dec_txt.index("APF_invertir_zet = {"):]
@@ -6142,7 +6160,7 @@ def test_mecanicas_v4() -> None:
     raw = spec.raw
     cats = {c["id"]: c for c in raw["decisions"]["categories"]}
     for cid in ("MEGANATIONS_rearme_category", "EFE_sucesion_category", "ASC_guarnicion_category",
-                "FCU_cotizacion_category", "HSN_corso_category", "NAS_calendario_category",
+                "HSN_corso_category", "NAS_calendario_category",
                 "SHD_hidraulica_category", "APF_asamblea_category"):
         check(f"v4: el panel {cid} entra al spec", cid in cats)
     effects = {e["id"]: e for e in raw["decisions"]["scripted_effects"]}

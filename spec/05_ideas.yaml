@@ -923,15 +923,9 @@ countries:
     - id: FCU_sinergia_del_directorio
       name: {english: Board Synergy, spanish: Sinergia del Directorio}
       desc:
-        english: The four corporations are balanced. For once, nobody is suing anybody.
-        spanish: Las cuatro corporaciones están equilibradas. Por una vez, nadie le hace juicio a nadie.
+        english: The four corporations are content. For once, nobody is suing anybody.
+        spanish: Las cuatro corporaciones están conformes. Por una vez, nadie le hace juicio a nadie.
       modifiers: {industrial_capacity_factory: 0.1, research_speed_factor: 0.05, consumer_goods_factor: -0.05}
-    - id: FCU_guerra_corporativa
-      name: {english: Corporate War, spanish: Guerra Corporativa}
-      desc:
-        english: 'One of the Four is drowning and has decided to take the others down with it: leaks, sabotage, outsourced strikes and lawsuits.'
-        spanish: 'Una de las Cuatro se está hundiendo y decidió llevarse a las otras puesta: filtraciones, sabotajes, huelgas tercerizadas y demandas.'
-      modifiers: {stability_factor: -0.1, industrial_capacity_factory: -0.1, political_power_gain: -0.15}
     - id: FCU_ventanilla_obsidian
       name: {english: The Obsidian Window, spanish: La Ventanilla de Obsidian}
       desc:

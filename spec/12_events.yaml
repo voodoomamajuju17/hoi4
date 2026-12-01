@@ -2042,7 +2042,7 @@ namespaces:
               spanish: "Hoy el agua, mañana lo demás."
             effects:
               - { effect: add_political_power, value: 150 }
-              - { effect: add_variable, var: FCU_castellane, value: 10 }
+              - { effect: add_variable, var: FCU_humor_castellane, value: 10 }
               - { effect: run, value: FCU_recalcular_directorio }
         src: invented
 
@@ -2080,7 +2080,7 @@ namespaces:
             ai_chance: 30
             effects:
               - { effect: add_political_power, value: -100 }
-              - { effect: add_variable, var: FCU_castellane, value: -10 }
+              - { effect: add_variable, var: FCU_humor_castellane, value: -10 }
               - { effect: run, value: FCU_recalcular_directorio }
               - { effect: event, id: meganations_efe.9, target: EFE }
           - name:
@@ -2143,14 +2143,14 @@ namespaces:
         picture: GFX_report_event_generic_rally
         title: {english: The Board of Four, spanish: El Directorio de las Cuatro}
         desc:
-          english: 'THE BOARD OF FOUR\n\nFour corporations own the Union: Castellane (water), Halvorsen-Ito (food), Meridian (arms) and Obsidian (finance).
-            The contracts of the Board panel favour one and hurt the others.\n\nKeep all four between 40 and 60 and the Board works as one. Let one
-            fall below 15 and they go to war with each other. And the strong get stronger on their own every month.\n\nEvery contract leaves a trail:
-            scandal. Audits and public relations clean it; ignore it and the Leak will come.'
-          spanish: 'EL DIRECTORIO DE LAS CUATRO\n\nCuatro corporaciones son dueñas de la Unión: Castellane (agua), Halvorsen-Ito (comida), Meridian
-            (armas) y Obsidian (finanzas). Los contratos del panel del Directorio favorecen a una y perjudican a las otras.\n\nCon las cuatro entre
-            40 y 60 el Directorio funciona como uno. Si una cae por debajo de 15, entran en guerra entre ellas. Y cada mes el fuerte se hace más fuerte
-            solo.\n\nCada contrato deja rastro: escándalo. Las auditorías y las relaciones públicas lo limpian; si lo ignorás, llega la Filtración.'
+          english: 'THE MOOD OF THE FOUR\n\nFour corporations own the Union: Castellane (water), Halvorsen-Ito (food), Meridian (arms) and Obsidian
+            (finance). Each has a mood from 0 to 100: a Partner (80+) gives its full bonus and a favour a year, Content (50+) half; below 40 it
+            pressures, below 25 it sabotages.\n\nContracts are paid in Dividends: each pleases one (+15) and annoys the other three (-5), and leaves a
+            trail of scandal. At 80 scandal, the Leak comes.'
+          spanish: 'EL HUMOR DE LAS CUATRO\n\nCuatro corporaciones son dueñas de la Unión: Castellane (agua), Halvorsen-Ito (comida), Meridian
+            (armas) y Obsidian (finanzas). Cada una tiene un humor de 0 a 100: Socia (80 o más) da su bono entero y un favor por año, Conforme (50 o
+            más) la mitad; con menos de 40 presiona, con menos de 25 sabotea.\n\nLos contratos se pagan con Dividendos: cada uno contenta a una (+15)
+            y molesta a las otras tres (-5), y deja rastro de escándalo. Con 80 de escándalo llega la Filtración.'
         options:
         - name: {english: Understood., spanish: Entendido.}
           effects:
@@ -2168,7 +2168,7 @@ namespaces:
         options:
         - name: {english: Sacrifice Obsidian., spanish: Sacrificar a Obsidian.}
           effects:
-          - {effect: add_variable, var: FCU_obsidian, value: -15}
+          - {effect: add_variable, var: FCU_humor_obsidian, value: -15}
           - {effect: add_variable, var: FCU_escandalo, value: -30}
           - {effect: run, value: FCU_recalcular_directorio}
           ai_chance: 40
@@ -2248,7 +2248,7 @@ namespaces:
         - name: {english: A corporate canal., spanish: Un canal corporativo.}
           effects:
           - {effect: flag, value: FCU_conquista_explotar}
-          - {effect: add_variable, var: FCU_meridian, value: 10}
+          - {effect: add_variable, var: FCU_humor_meridian, value: 10}
           - {effect: add_variable, var: FCU_escandalo, value: 15}
           - effect: states
             pick: random
@@ -2358,7 +2358,7 @@ namespaces:
           ai_chance: 60
         - name: {english: Defence contracts at home., spanish: Contratos de defensa en casa.}
           effects:
-          - {effect: add_variable, var: FCU_meridian, value: 10}
+          - {effect: add_variable, var: FCU_humor_meridian, value: 10}
           - {effect: run, value: FCU_recalcular_directorio}
           ai_chance: 40
         src: user_design
@@ -2372,12 +2372,12 @@ namespaces:
         options:
         - name: {english: Castellane takes the chair., spanish: Castellane se queda con la presidencia.}
           effects:
-          - {effect: add_variable, var: FCU_castellane, value: 15}
+          - {effect: add_variable, var: FCU_humor_castellane, value: 15}
           - {effect: run, value: FCU_recalcular_directorio}
           - effect: if   # 2026-10-27: la elección de 2116 es la última y cuenta doble
             when: {date_after: 2116.1.1}
             then:
-            - {effect: add_variable, var: FCU_castellane, value: 15}
+            - {effect: add_variable, var: FCU_humor_castellane, value: 15}
             - {effect: run, value: FCU_recalcular_directorio}
           - effect: if
             when: {country_exists: HSN}
@@ -2386,12 +2386,12 @@ namespaces:
           ai_chance: 35
         - name: {english: Meridian takes the chair., spanish: Meridian se queda con la presidencia.}
           effects:
-          - {effect: add_variable, var: FCU_meridian, value: 15}
+          - {effect: add_variable, var: FCU_humor_meridian, value: 15}
           - {effect: run, value: FCU_recalcular_directorio}
           - effect: if   # 2026-10-27: la elección de 2116 es la última y cuenta doble
             when: {date_after: 2116.1.1}
             then:
-            - {effect: add_variable, var: FCU_meridian, value: 15}
+            - {effect: add_variable, var: FCU_humor_meridian, value: 15}
             - {effect: run, value: FCU_recalcular_directorio}
           - effect: if
             when: {country_exists: HSN}
@@ -2400,12 +2400,12 @@ namespaces:
           ai_chance: 35
         - name: {english: Obsidian takes the chair., spanish: Obsidian se queda con la presidencia.}
           effects:
-          - {effect: add_variable, var: FCU_obsidian, value: 15}
+          - {effect: add_variable, var: FCU_humor_obsidian, value: 15}
           - {effect: run, value: FCU_recalcular_directorio}
           - effect: if   # 2026-10-27: la elección de 2116 es la última y cuenta doble
             when: {date_after: 2116.1.1}
             then:
-            - {effect: add_variable, var: FCU_obsidian, value: 15}
+            - {effect: add_variable, var: FCU_humor_obsidian, value: 15}
             - {effect: run, value: FCU_recalcular_directorio}
           - effect: if
             when: {country_exists: HSN}
@@ -2432,7 +2432,7 @@ namespaces:
         - name: {english: A containment blockade., spanish: Un bloqueo de contención.}
           effects:
           - {effect: add_war_support, value: 0.05}
-          - {effect: add_variable, var: FCU_meridian, value: 10}
+          - {effect: add_variable, var: FCU_humor_meridian, value: 10}
           - {effect: run, value: FCU_recalcular_directorio}
           - effect: if
             when: {country_exists: HSN}
@@ -2452,12 +2452,12 @@ namespaces:
           effects:
           - {effect: add_political_power, value: -50}
           - {effect: add_stability, value: 0.05}
-          - {effect: add_variable, var: FCU_castellane, value: -10}
+          - {effect: add_variable, var: FCU_humor_castellane, value: -10}
           - {effect: run, value: FCU_recalcular_directorio}
           ai_chance: 50
         - name: {english: Desalinate., spanish: Desalinizar.}
           effects:
-          - {effect: add_variable, var: FCU_castellane, value: 10}
+          - {effect: add_variable, var: FCU_humor_castellane, value: 10}
           - {effect: run, value: FCU_recalcular_directorio}
           ai_chance: 50
         src: user_design
@@ -2466,17 +2466,20 @@ namespaces:
         picture: GFX_report_event_generic_rally
         title: {english: How to Play, spanish: Cómo se Juega}
         desc:
-          english: 'The Free Corporate Capital Union is North America run as a company: four corporations share the Directorate. Keep them balanced
-            and the Union prospers; let one win and it may swallow the rest.\n\nTHE BOARD OF FOUR\n\nFour corporations own the Union: Castellane (water),
-            Halvorsen-Ito (food), Meridian (arms) and Obsidian (finance). The contracts of the Board panel favour one and hurt the others.\n\nKeep all
-            four between 40 and 60 and the Board works as one. Let one fall below 15 and they go to war with each other. And the strong get stronger
-            on their own every month.\n\nEvery contract leaves a trail: scandal. Audits and public relations clean it; ignore it and the Leak will come.'
-          spanish: 'La Unión Corporativa de Capital Libre es Norteamérica administrada como una empresa: cuatro corporaciones se reparten el Directorio.
-            Mantenelas equilibradas y la Unión prospera; dejá ganar a una y se puede tragar al resto.\n\nEL DIRECTORIO DE LAS CUATRO\n\nCuatro corporaciones
-            son dueñas de la Unión: Castellane (agua), Halvorsen-Ito (comida), Meridian (armas) y Obsidian (finanzas). Los contratos del panel del Directorio
-            favorecen a una y perjudican a las otras.\n\nCon las cuatro entre 40 y 60 el Directorio funciona como uno. Si una cae por debajo de 15,
-            entran en guerra entre ellas. Y cada mes el fuerte se hace más fuerte solo.\n\nCada contrato deja rastro: escándalo. Las auditorías y las
-            relaciones públicas lo limpian; si lo ignorás, llega la Filtración.'
+          english: 'The Free Corporate Capital Union is North America run as a company: four corporations sit on the Board. Keep them happy
+            and each one works for you; anger them and they sabotage you.\n\nTHE MOOD OF THE FOUR\n\nCastellane (water), Halvorsen-Ito (food),
+            Meridian (arms) and Obsidian (finance) each have a mood from 0 to 100. A Partner (80 or more) gives its full bonus and a favour a year;
+            Content (50 or more), half. Below 40 it pressures you; below 25 it sabotages you, every time worse. With all four Content the Board
+            works as one (Synergy).\n\nDIVIDENDS AND SCANDAL\n\nContracts are paid in Dividends, produced by five corporate headquarters. A
+            contract pleases one corporation (+15) and annoys the other three (-5), and every contract adds Scandal: at 50 you are under
+            suspicion, at 80 the Leak comes. Everything is in the Dividend Vault.'
+          spanish: 'La Unión Corporativa de Capital Libre es Norteamérica administrada como una empresa: cuatro corporaciones se sientan en el
+            Directorio. Contentas, cada una trabaja para vos; enojadas, te sabotean.\n\nEL HUMOR DE LAS CUATRO\n\nCastellane (agua), Halvorsen-Ito
+            (comida), Meridian (armas) y Obsidian (finanzas) tienen cada una un humor de 0 a 100. Socia (80 o más) da su bono entero y un favor por
+            año; Conforme (50 o más), la mitad. Con menos de 40 te presiona; con menos de 25 te sabotea, cada vez peor. Con las cuatro Conformes el
+            Directorio funciona como uno (la Sinergia).\n\nDIVIDENDOS Y ESCÁNDALO\n\nLos contratos se pagan con Dividendos, que producen cinco
+            sedes corporativas. Un contrato contenta a una corporación (+15) y molesta a las otras tres (-5), y cada contrato suma Escándalo: con 50
+            estás bajo sospecha, con 80 llega la Filtración. Todo está en la Bóveda de los Dividendos.'
         options:
         - name: {english: Understood., spanish: Entendido.}
           effects: []
@@ -17823,19 +17826,19 @@ namespaces:
       - name: {english: 'Meridian Buys the Army.', spanish: 'Meridian Compra el Ejército.'}
         effects:
         - {effect: dynamic_modifier, id: FCU_junta_meridian}
-        - {effect: add_variable, var: FCU_meridian, value: 15}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 15}
         - {effect: run, value: FCU_recalcular_directorio}
         ai_chance: 35
       - name: {english: 'Halvorsen-Ito Buys the Universities.', spanish: 'Halvorsen-Ito Compra las Universidades.'}
         effects:
         - {effect: dynamic_modifier, id: FCU_junta_halvorsen}
-        - {effect: add_variable, var: FCU_halvorsen, value: 15}
+        - {effect: add_variable, var: FCU_humor_halvorsen, value: 15}
         - {effect: run, value: FCU_recalcular_directorio}
         ai_chance: 35
       - name: {english: 'Castellane Buys the Rivers.', spanish: 'Castellane Compra los Ríos.'}
         effects:
         - {effect: dynamic_modifier, id: FCU_junta_castellane}
-        - {effect: add_variable, var: FCU_castellane, value: 15}
+        - {effect: add_variable, var: FCU_humor_castellane, value: 15}
         - {effect: run, value: FCU_recalcular_directorio}
         ai_chance: 30
       src: user_request
@@ -17891,7 +17894,7 @@ namespaces:
       - name: {english: 'Ship them.', spanish: 'Que salgan.'}
         effects:
         - {effect: add_variable, var: FCU_dividendos, value: 10}
-        - {effect: add_variable, var: FCU_halvorsen, value: 5}
+        - {effect: add_variable, var: FCU_humor_halvorsen, value: 5}
         - {effect: run, value: FCU_recalcular_directorio}
         - {effect: run, value: FCU_recalcular_directorio}
         ai_chance: 100
@@ -17992,7 +17995,7 @@ namespaces:
       - name: {english: 'Hunt him.', spanish: 'Cazarlo.'}
         effects:
         - {effect: add_political_power, value: -40}
-        - {effect: add_variable, var: FCU_meridian, value: -5}
+        - {effect: add_variable, var: FCU_humor_meridian, value: -5}
         - {effect: run, value: FCU_recalcular_directorio}
         ai_chance: 50
       src: user_request
@@ -18027,7 +18030,7 @@ namespaces:
       options:
       - name: {english: 'Send Meridian.', spanish: 'Mandar a Meridian.'}
         effects:
-        - {effect: add_variable, var: FCU_meridian, value: 10}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 10}
         - {effect: add_stability, value: -0.03}
         - {effect: flag, value: FCU_disturbio_mano_dura_1, days: 120}
         - {effect: run, value: FCU_recalcular_directorio}
@@ -18052,7 +18055,7 @@ namespaces:
       options:
       - name: {english: 'Send Meridian.', spanish: 'Mandar a Meridian.'}
         effects:
-        - {effect: add_variable, var: FCU_meridian, value: 10}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 10}
         - {effect: add_stability, value: -0.03}
         - {effect: flag, value: FCU_disturbio_mano_dura_2, days: 120}
         - {effect: run, value: FCU_recalcular_directorio}
@@ -18077,7 +18080,7 @@ namespaces:
       options:
       - name: {english: 'Send Meridian.', spanish: 'Mandar a Meridian.'}
         effects:
-        - {effect: add_variable, var: FCU_meridian, value: 10}
+        - {effect: add_variable, var: FCU_humor_meridian, value: 10}
         - {effect: add_stability, value: -0.03}
         - {effect: flag, value: FCU_disturbio_mano_dura_3, days: 120}
         - {effect: run, value: FCU_recalcular_directorio}

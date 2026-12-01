@@ -12,7 +12,7 @@
 #     Ginebra (la ciudad de la Coalición contra el hegemón).
 #   - EFE: la Sucesión de Aurelio IV (Tupã, la Custodia electa o el Regente).
 #   - ASC: La Guarnición (autómatas contra humanos), ligada a PLAN-41.
-#   - FCU: La Cotización (el precio de la acción de la Unión).
+#   - FCU: (la Cotización se sacó el 2026-12-01: "saca todo"; quedan sus dos eventos, atados al humor de las Cuatro)
 #   - HSN: patentes de corso en paz, reputación y la Liga contra el Corso.
 #   - NAS: el Calendario del Sol (estaciones, Inti Raymi).
 #   - SHD: la Guerra Hidráulica (inundar las llanuras).
@@ -60,7 +60,6 @@ extend_scripted_effects:
   - {effect: run, value: EFE_pulso_v4}
   FCU_pulso_del_directorio:
   - {effect: run, value: MEGANATIONS_rearme_pulso}
-  - {effect: run, value: FCU_pulso_v4}
   ASC_pulso_de_la_red:
   - {effect: run, value: MEGANATIONS_rearme_pulso}
   - {effect: run, value: ASC_pulso_v4}
@@ -376,110 +375,6 @@ decisions:
         modifiers:
         - factor: 0
           when: {variable_below: {var: ASC_automatas, value: 80}}
-      src: user_request
-
-  # ---------------------------------------------------------------------------
-  # FCU: La Cotización
-  # ---------------------------------------------------------------------------
-  - id: FCU_cotizacion_category
-    country: FCU
-    icon_prefer: [generic_industry, generic_political_actions]
-    name: {english: The Share Price, spanish: La Cotización}
-    desc:
-      english: 'WHAT IS IT FOR? The Union is listed on its own stock exchange. The share price is its mood.\n\nShare price: [?FCU_accion]
-        (starts at 100)\n\nRIGHT NOW: political power [?FCU_co_pp_ver]%, construction speed [?FCU_co_obra_ver]%, stability [?FCU_co_estab_ver]%.\n\n
-        It goes up with war contracts (+2 per month at war) and with big industry (+1 from 150 factories). It goes down with the Scandal
-        (minus a twentieth of the Scandal every month) and it always drifts back toward 100. Below 40: Black Tuesday. Above 220: the bubble.'
-      spanish: '¿PARA QUÉ SIRVE? La Unión cotiza en su propia bolsa. La cotización es su humor.\n\nCotización: [?FCU_accion] (arranca en
-        100)\n\nRINDE AHORA: poder político [?FCU_co_pp_ver]%, velocidad de construcción [?FCU_co_obra_ver]%, estabilidad [?FCU_co_estab_ver]%.\n\n
-        Sube con los contratos de guerra (+2 por mes en guerra) y con la industria grande (+1 desde 150 fábricas). Baja con el Escándalo
-        (un veinteavo del Escándalo cada mes) y siempre vuelve hacia 100. Debajo de 40: el Martes Negro. Arriba de 220: la burbuja.'
-    src: user_request
-    after_effects:
-    - {effect: run, value: FCU_recalcular_cotizacion}
-    decisions:
-    - id: FCU_emitir_acciones
-      name: {english: Issue New Shares, spanish: Emitir Acciones}
-      desc:
-        english: 'Fresh paper for fresh money. Share price -25, political power +100.'
-        spanish: 'Papel nuevo por plata nueva. Cotización -25, poder político +100.'
-      icon_prefer: [generic_political_actions]
-      cost: 0
-      cooldown_days: 120
-      available: {variable_at_least: {var: FCU_accion, value: 60}}
-      effects:
-      - {effect: add_variable, var: FCU_accion, value: -25}
-      - {effect: add_political_power, value: 100}
-      ai:
-        factor: 2
-        modifiers:
-        - factor: 0
-          when: {variable_below: {var: FCU_accion, value: 110}}
-      src: user_request
-    - id: FCU_recomprar_acciones
-      name: {english: Buy Back Shares, spanish: Recomprar Acciones}
-      desc:
-        english: 'The Directorate buys itself. Share price +20.'
-        spanish: 'El Directorio se compra a sí mismo. Cotización +20.'
-      icon_prefer: [generic_political_actions]
-      cost: 100
-      cooldown_days: 120
-      effects:
-      - {effect: add_variable, var: FCU_accion, value: 20}
-      ai:
-        factor: 1
-        modifiers:
-        - factor: 4
-          when: {variable_below: {var: FCU_accion, value: 70}}
-        - factor: 0
-          when: {variable_at_least: {var: FCU_accion, value: 120}}
-      src: user_request
-    - id: FCU_comprar_lealtades
-      name: {english: Buy Some Loyalty, spanish: Comprar Lealtades}
-      desc:
-        english: 'Stock options for the satellite governments. Share price -15, loyalty of the Southern Zone and the Boreal Zone +10.'
-        spanish: 'Opciones sobre acciones para los gobiernos satélite. Cotización -15, lealtad de la Zona del Sur y de la Zona Boreal +10.'
-      icon_prefer: [generic_political_actions]
-      cost: 25
-      cooldown_days: 90
-      available: {variable_at_least: {var: FCU_accion, value: 50}}
-      effects:
-      - {effect: add_variable, var: FCU_accion, value: -15}
-      - {effect: add_variable, var: FCU_lealtad_zse, value: 10}
-      - {effect: add_variable, var: FCU_lealtad_znr, value: 10}
-      - {effect: clamp, var: FCU_lealtad_zse, min: 0, max: 100}
-      - {effect: clamp, var: FCU_lealtad_znr, min: 0, max: 100}
-      ai:
-        factor: 1
-        modifiers:
-        - factor: 4
-          when:
-            any:
-            - variable_below: {var: FCU_lealtad_zse, value: 40}
-            - variable_below: {var: FCU_lealtad_znr, value: 40}
-      src: user_request
-    - id: FCU_alquilar_contratistas
-      name: {english: Hire Contractors, spanish: Alquilar Contratistas}
-      desc:
-        english: 'Two divisions with a logo on the shoulder, veteran and invoiced. Share price -15.'
-        spanish: 'Dos divisiones con un logo en el hombro, veteranas y con factura. Cotización -15.'
-      icon_prefer: [generic_army_support]
-      cost: 25
-      cooldown_days: 180
-      available:
-        at_war: true
-        variable_at_least: {var: FCU_accion, value: 50}
-      effects:
-      - {effect: add_variable, var: FCU_accion, value: -15}
-      - effect: ensure_template
-        name: Contratistas
-        regiments: [infantry, infantry, infantry, infantry, infantry, infantry]
-      - {effect: create_units, template: Contratistas, count: 2, experience: 0.5}
-      ai:
-        factor: 2
-        modifiers:
-        - factor: 3
-          when: {surrender_at_least: 0.1}
       src: user_request
 
   # ---------------------------------------------------------------------------
@@ -879,72 +774,6 @@ decisions:
           - {effect: event, id: meganations_asc.220, days: 1}
 
   # ---------------------------------------------------------------------------
-  - id: FCU_recalcular_cotizacion
-    effects:
-    - {effect: clamp, var: FCU_accion, min: 0, max: 300}
-    - effect: math
-      ops:
-      - [set, FCU_co_pp, FCU_accion]
-      - [sub, FCU_co_pp, 100]
-      - [mul, FCU_co_pp, 0.002]
-      - [set, FCU_co_obra, FCU_accion]
-      - [sub, FCU_co_obra, 100]
-      - [mul, FCU_co_obra, 0.0008]
-      - [set, FCU_co_estab, FCU_accion]
-      - [sub, FCU_co_estab, 100]
-      - [mul, FCU_co_estab, 0.0005]
-      - [set, FCU_co_pp_ver, FCU_co_pp]
-      - [mul, FCU_co_pp_ver, 100]
-      - [set, FCU_co_obra_ver, FCU_co_obra]
-      - [mul, FCU_co_obra_ver, 100]
-      - [set, FCU_co_estab_ver, FCU_co_estab]
-      - [mul, FCU_co_estab_ver, 100]
-    - {effect: dynamic_modifier, id: FCU_mod_cotizacion}
-
-  - id: FCU_pulso_v4
-    effects:
-    - effect: if
-      when: {not_flag: FCU_v4_init}
-      then:
-      - {effect: flag, value: FCU_v4_init}
-      - {effect: set_variable, var: FCU_accion, value: 100}
-    - effect: if
-      when: {at_war: true}
-      then:
-      - {effect: add_variable, var: FCU_accion, value: 2}
-    - effect: if
-      when: {factories_at_least: 150}
-      then:
-      - {effect: add_variable, var: FCU_accion, value: 1}
-    - effect: math
-      ops:
-      - [set, FCU_co_caida, FCU_escandalo]
-      - [div, FCU_co_caida, 20]
-      - [sub, FCU_accion, FCU_co_caida]
-    - effect: if
-      when: {variable_at_least: {var: FCU_accion, value: 150}}
-      then:
-      - {effect: add_variable, var: FCU_accion, value: -2}
-    - effect: if
-      when: {variable_below: {var: FCU_accion, value: 70}}
-      then:
-      - {effect: add_variable, var: FCU_accion, value: 1}
-    - {effect: run, value: FCU_recalcular_cotizacion}
-    - effect: if
-      when:
-        variable_below: {var: FCU_accion, value: 40}
-        not_flag: FCU_crash_reciente
-      then:
-      - {effect: flag, value: FCU_crash_reciente, days: 730}
-      - {effect: event, id: meganations_fcu.901}
-    - effect: if
-      when:
-        variable_at_least: {var: FCU_accion, value: 220}
-        not_flag: FCU_burbuja_reciente
-      then:
-      - {effect: flag, value: FCU_burbuja_reciente, days: 730}
-      - {effect: event, id: meganations_fcu.902}
-
   # ---------------------------------------------------------------------------
   - id: HSN_pulso_v4
     effects:
@@ -1046,16 +875,6 @@ decisions:
       resistance_growth: ASC_gu_resistencia
       stability_factor: ASC_gu_estabilidad
       conscription_factor: ASC_gu_reclutas
-  - id: FCU_mod_cotizacion
-    country: FCU
-    name: {english: The Share Price, spanish: La Cotización}
-    desc:
-      english: 'When the share goes up, the Union is generous; when it goes down, it is nervous.'
-      spanish: 'Cuando la acción sube, la Unión es generosa; cuando baja, está nerviosa.'
-    modifiers:
-      political_power_gain: FCU_co_pp
-      production_speed_buildings_factor: FCU_co_obra
-      stability_factor: FCU_co_estab
   - id: FCU_martes_negro
     country: FCU
     name: {english: Black Tuesday, spanish: El Martes Negro}
@@ -1095,7 +914,6 @@ decisions:
   variable_names:
     MN_rearme: {english: "Rearmament exposure", spanish: "Exposición del rearme"}
     ASC_automatas: {english: "Automata in the garrison", spanish: "Autómatas en la guarnición"}
-    FCU_accion: {english: "Share price", spanish: "Cotización"}
     HSN_reputacion: {english: "Privateer infamy", spanish: "Infamia corsaria"}
     NAS_mes: {english: "Month of the Sun", spanish: "Mes del Sol"}
     EFE_v4_meses: {hidden: true}
@@ -1289,30 +1107,28 @@ events:
     meganations_fcu:
       country: FCU
       events:
+      # 2026-12-01: sin Cotización; los lanza FCU_cuatro_recalcular (tools/gen/cuatro_spec.py)
       - id: 901
         trigger: effect
         picture: GFX_report_event_generic_factory
         title: {english: Black Tuesday, spanish: El Martes Negro}
         desc:
-          english: 'The share fell below 40 before lunch. By dinner, three chairs of the Directorate were empty and one window was open.
-            For a year: factories -10%, stability -5%. The Scandal goes up 10.'
-          spanish: 'La acción cayó debajo de 40 antes del almuerzo. A la cena había tres sillas vacías en el Directorio y una ventana abierta.
-            Por un año: fábricas -10%, estabilidad -5%. El Escándalo sube 10.'
+          english: 'Two of the Four are openly at war with the Board, and the market has noticed. The Union''s shares fell by half before
+            lunch. By dinner, three chairs of the Directorate were empty and one window was open.\n\nFor a year: factories -10%, stability -5%.'
+          spanish: 'Dos de las Cuatro están en guerra abierta con el Directorio, y el mercado se dio cuenta. La acción de la Unión cayó a la
+            mitad antes del almuerzo. A la cena había tres sillas vacías en el Directorio y una ventana abierta.\n\nPor un año: fábricas -10%,
+            estabilidad -5%.'
         options:
         - name: {english: 'Rescue the banks.', spanish: 'Rescatar a los bancos.'}
           effects:
           - {effect: dynamic_modifier, id: FCU_martes_negro, days: 365}
-          - {effect: add_variable, var: FCU_escandalo, value: 10}
-          - {effect: set_variable, var: FCU_accion, value: 70}
           - {effect: add_political_power, value: -100}
-          - {effect: run, value: FCU_recalcular_cotizacion}
+          - {effect: add_variable, var: FCU_dividendos, value: 15}
           ai_chance: 60
         - name: {english: 'Let it burn. The market knows.', spanish: 'Que se queme. El mercado sabe.'}
           effects:
           - {effect: dynamic_modifier, id: FCU_martes_negro, days: 365}
           - {effect: add_variable, var: FCU_escandalo, value: 10}
-          - {effect: set_variable, var: FCU_accion, value: 50}
-          - {effect: run, value: FCU_recalcular_cotizacion}
           ai_chance: 40
         src: user_request
       - id: 902
@@ -1320,21 +1136,20 @@ events:
         picture: GFX_report_event_generic_factory
         title: {english: The Bubble, spanish: La Burbuja}
         desc:
-          english: 'The share is above 220. Taxi drivers give stock tips. That is always the sign.'
-          spanish: 'La acción está arriba de 220. Los taxistas dan consejos de bolsa. Eso es siempre la señal.'
+          english: 'Three of the Four are delighted with the Board at once, and the shares of the Union only go up. Taxi drivers give stock
+            tips. That is always the sign.'
+          spanish: 'Tres de las Cuatro están encantadas con el Directorio a la vez, y la acción de la Unión no para de subir. Los taxistas dan
+            consejos de bolsa. Eso es siempre la señal.'
         options:
         - name: {english: 'Sell at the top.', spanish: 'Vender en el pico.'}
           effects:
-          - {effect: add_variable, var: FCU_accion, value: -60}
           - {effect: add_political_power, value: 200}
-          - {effect: run, value: FCU_recalcular_cotizacion}
+          - {effect: add_variable, var: FCU_dividendos, value: 20}
           ai_chance: 70
         - name: {english: 'This can only go up.', spanish: 'Esto solo puede subir.'}
           effects:
-          - {effect: add_variable, var: FCU_accion, value: 20}
           - {effect: add_stability, value: 0.05}
           - {effect: add_variable, var: FCU_escandalo, value: 5}
-          - {effect: run, value: FCU_recalcular_cotizacion}
           ai_chance: 30
         src: user_request
 

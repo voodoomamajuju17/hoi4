@@ -6,14 +6,19 @@
 # usuario: se ve el número y la palabra; el sabotaje es escalable ("el primero ligero, el segundo
 # fuerte, el tercero terrible").
 #
-# Cada corporación del Directorio tiene, además de su Poder (FCU_castellane... suman 200), un HUMOR de 0
-# a 100 que arranca en 50 (FCU_humor_<corp>). El Poder dice cuánto pesa; el Humor, si coopera.
-#   Socia (80+)     un bono propio y un favor por año (decisión)
-#   Conforme (50+)  nada
+# Cada corporación del Directorio tiene un HUMOR de 0 a 100 que arranca en 50 (FCU_humor_<corp>).
+# 2026-12-01 ("las mecánicas del FCU son 3.000 y son un quilombo y ninguna suma tanto. El humor de los 4 está muy
+# bien"): el humor es LA mecánica de la Unión. Se fueron el Poder (las cuatro sumaban 200: lo que ganaba una lo
+# perdían las otras, y nada sumaba), la Cotización y la Guerra Corporativa. Los contratos se pagan con Dividendos.
+#   Socia (80+)     su bono entero (`socia`, los números aprobados por el usuario) y un favor por año
+#   Conforme (50+)  la mitad del bono
+#   Las cuatro Conformes o más: Sinergia del Directorio (+10% fábricas, +5% investigación)
 #   Molesta (25+)   con menos de 40, presiona (un evento con dos salidas, cada 180 días)
 #   Hostil (<25)    sabotea, en escalera: 1 leve, 2 fuerte, 3 terrible (cada 120 días como mucho).
 #                   La escalera vuelve a cero cuando la corporación pasa de 50.
-#   El tercero, con Poder 60 o más: el Golpe de Mercado (ceder o romper el contrato).
+#   El tercero trae el Golpe de Mercado (ceder o romper el contrato).
+#   Meridian Socia con dos rivales Hostiles: se habilita la OPA Hostil (ruta de Rourke).
+#   Dos o más Hostiles: el Martes Negro. Tres o más Socias: la Burbuja.
 # Lo mueven (tools/gen/cuatro_spec.py arma el resto):
 #   - cada mes, la situación (`situacion`): guerra, estabilidad, Dividendo, Escándalo, leyes, su Poder,
 #     el líder, y una vuelta lenta hacia 50;
@@ -28,7 +33,7 @@ cuatro:
     castellane:
       nombre: {english: Castellane, spanish: Castellane}
       rubro: {english: water, spanish: agua}
-      socia: {stability_factor: 0.05, war_support_factor: 0.03}
+      socia: {stability_factor: 0.1, war_support_factor: 0.05}
       favor:
         name: {english: 'Ask Castellane for a Favour: Open the Taps', spanish: 'Pedirle un favor a Castellane: Abrir los Grifos'}
         desc: {english: 'Free water for every city for a season. The country breathes easier; Castellane will remember it gave something away.', spanish: 'Agua gratis en todas las ciudades por una temporada. El país respira; Castellane se va a acordar de que regaló algo.'}
@@ -38,7 +43,7 @@ cuatro:
     halvorsen:
       nombre: {english: Halvorsen-Ito, spanish: Halvorsen-Ito}
       rubro: {english: food, spanish: comida}
-      socia: {consumer_goods_factor: -0.03, recruitable_population_factor: 0.03}
+      socia: {consumer_goods_factor: -0.1, recruitable_population_factor: 0.05}
       favor:
         name: {english: 'Ask Halvorsen-Ito for a Favour: Full Canteens', spanish: 'Pedirle un favor a Halvorsen-Ito: Comedores Llenos'}
         desc: {english: 'Cheap food in every recruiting office. Volunteers queue around the block.', spanish: 'Comida barata en cada oficina de reclutamiento. Los voluntarios hacen cola a la vuelta de la manzana.'}
@@ -48,7 +53,7 @@ cuatro:
     meridian:
       nombre: {english: Meridian, spanish: Meridian}
       rubro: {english: arms, spanish: armas}
-      socia: {production_speed_arms_factory_factor: 0.05, army_org_factor: 0.03}
+      socia: {industrial_capacity_factory: 0.1, army_org_factor: 0.05}
       favor:
         name: {english: 'Ask Meridian for a Favour: Lend Us Their Instructors', spanish: 'Pedirle un favor a Meridian: Que nos Presten sus Instructores'}
         desc: {english: 'Meridian''s private instructors train our regulars for a season, at cost price. Almost.', spanish: 'Los instructores privados de Meridian entrenan a nuestra tropa por una temporada, a precio de costo. Casi.'}
@@ -58,7 +63,7 @@ cuatro:
     obsidian:
       nombre: {english: Obsidian Ledger, spanish: Obsidian Ledger}
       rubro: {english: finance, spanish: finanzas}
-      socia: {political_power_gain: 0.1}
+      socia: {political_power_gain: 0.5, production_speed_buildings_factor: 0.1}
       favor:
         name: {english: 'Ask Obsidian Ledger for a Favour: A Quiet Loan', spanish: 'Pedirle un favor a Obsidian Ledger: Un Préstamo Discreto'}
         desc: {english: 'Obsidian moves a few numbers between a few accounts. Nobody will ever find them, and the Union is suddenly richer.', spanish: 'Obsidian mueve unos números entre unas cuentas. Nadie los va a encontrar nunca, y la Unión de golpe es más rica.'}
@@ -113,15 +118,21 @@ cuatro:
     FCU_min_inteligencia_6: obsidian
     FCU_ley_directora_ambrose: obsidian
 
-  # las decisiones del Directorio: una gana y otra pierde
+  # las decisiones del Directorio (2026-12-01): un contrato le da +15 a una y -5 a cada rival; las acciones de
+  # los Dividendos, +10 a la suya y -5 a una
   decisiones:
-    FCU_contrato_ferroviario: {meridian: 6, halvorsen: -6}
-    FCU_subsidio_alimentario: {halvorsen: 6, obsidian: -6}
-    FCU_licitacion_desalinizadoras: {castellane: 6, meridian: -6}
-    FCU_contrato_de_defensa: {meridian: 6, castellane: -6}
-    FCU_desregulacion_financiera: {obsidian: 6, halvorsen: -6}
+    FCU_contrato_ferroviario: {meridian: 15, castellane: -5, halvorsen: -5, obsidian: -5}
+    FCU_subsidio_alimentario: {halvorsen: 15, castellane: -5, meridian: -5, obsidian: -5}
+    FCU_licitacion_desalinizadoras: {castellane: 15, halvorsen: -5, meridian: -5, obsidian: -5}
+    FCU_contrato_de_defensa: {meridian: 15, castellane: -5, halvorsen: -5, obsidian: -5}
+    FCU_desregulacion_financiera: {obsidian: 15, castellane: -5, halvorsen: -5, meridian: -5}
     FCU_auditoria_del_directorio: {obsidian: -5, castellane: -2, halvorsen: -2, meridian: -2}
     FCU_repartir_el_dividendo: {obsidian: 5, castellane: 2, halvorsen: 2, meridian: 2}
+    FCU_los_grifos_de_castellane: {castellane: 10, meridian: -5}
+    FCU_la_cosecha_de_datos: {halvorsen: 10, obsidian: -5}
+    FCU_contratistas_de_meridian: {meridian: 10, castellane: -5}
+    FCU_bonos_de_guerra_obsidian: {obsidian: 10, halvorsen: -5}
+    FCU_contrato_ala_de_obsidiana: {obsidian: -10}
 
   # con menos de 40: presiona (una vez cada 180 días)
   presion:

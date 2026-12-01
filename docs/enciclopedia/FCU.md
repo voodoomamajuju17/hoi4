@@ -78,8 +78,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Junta de Accionistas.** Cada ciudadano, un accionista.
 - **Bajo Sospecha.** Periodistas, auditores y especuladores huelen sangre.
 - **Crisis de Confianza.** Nadie cree una palabra del Directorio, y los accionistas menos que nadie.
-- **Sinergia del Directorio.** Las cuatro corporaciones están equilibradas. Por una vez, nadie le hace juicio a nadie.
-- **Guerra Corporativa.** Una de las Cuatro se está hundiendo y decidió llevarse a las otras puesta: filtraciones, sabotajes, huelgas tercerizadas y demandas.
+- **Sinergia del Directorio.** Las cuatro corporaciones están conformes. Por una vez, nadie le hace juicio a nadie.
 - **La Ventanilla de Obsidian.** Obsidian Ledger abrió sus bóvedas de datos a los laboratorios de la Unión. El precio aparece después.
 - **Carteras Repartidas.** Cada corporación maneja su ministerio. Nadie maneja el gobierno.
 - **La Mesa Redonda.** La obra maestra de Castellane: un directorio donde ninguna silla es más alta que otra.
@@ -109,7 +108,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Sabotaje Industrial.** Incendios, huelgas y firmware corrupto. Alguien lo está haciendo a propósito.
 - **Agentes Enemigos.** Filtraciones, rumores y diarios comprados. El gobierno ya no confía en su propia gente.
 - **Insurrección.** Plata y armas extranjeras en manos de todos los que ya nos odiaban.
-- **El Directorio.** Cada corporación por encima de 50 empuja su área para arriba; por debajo de 50, para abajo. Los números cambian cada mes.
+- **El Directorio.** Lo que dan las Cuatro: el bono entero mientras es Socia (humor 80 o más), la mitad mientras está Conforme (50 o más). Castellane: Estabilidad +10%, Apoyo a la guerra +5%; Halvorsen-Ito: Bienes de consumo -10%, Población reclutable +5%; Meridian: Producción de fábricas militares +10%, Organización de las divisiones +5%; Obsidian Ledger: Poder político por día +0.5, Velocidad de construcción +10%.
 - **Los Satélites.** Los satélites leales mandan hombres, plata y votos; los inquietos cuestan más de lo que dan.
 - **Sede Perdida.** -5% de estabilidad y -10% de velocidad de construcción
 - **Valor para el Accionista.** Cada fábrica se gana lo suyo.
@@ -125,12 +124,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Cosecha de Datos.** Todo lo que decís es un dato.
 - **Bonos de Guerra Obsidian.** Comprá ahora, ganá después.
 - **Disturbios en las Ciudades.** Las ciudades ya no le obedecen al Directorio.
-- **La Cotización.** Cuando la acción sube, la Unión es generosa; cuando baja, está nerviosa.
 - **El Martes Negro.** Corredores de bolsa en las cornisas, otra vez.
-- **Socia: Castellane.** Castellane está encantada con el Directorio (humor 80 o más) y se nota.
-- **Socia: Halvorsen-Ito.** Halvorsen-Ito está encantada con el Directorio (humor 80 o más) y se nota.
-- **Socia: Meridian.** Meridian está encantada con el Directorio (humor 80 o más) y se nota.
-- **Socia: Obsidian Ledger.** Obsidian Ledger está encantada con el Directorio (humor 80 o más) y se nota.
 
 ## El árbol de focos nacionales
 
@@ -146,13 +140,13 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Obsidian Ledger: El Libro Mayor** — Cada transacción de la Unión pasa por el libro de Obsidian. Sabe lo que debe cada uno.
 - **Meridian Kinetics: Contratos de Defensa** — Meridian se queda con los pedidos del ejército, con la condición de repartir las ganancias con el Directorio.
 - **Castellane: Los Grifos de la Unión** — Desalinizadoras nuevas en las dos costas. El agua es de Castellane, y Castellane es la Presidencia.
-- **La Mesa Redonda** — Solo posible con las cuatro corporaciones entre 40 y 60. Lo más difícil de la Unión es un directorio donde nadie gana.
+- **La Mesa Redonda** — Solo posible con las cuatro corporaciones conformes (humor 50 o más). Lo más difícil de la Unión es un directorio donde nadie está ofendido.
 - **Cerrar los Grifos del Sur** — Las ciudades del norte del Imperio toman agua de Castellane. Hay que recordárselo.
 - **La Adquisición del Sur** — Una oferta formal de adquisición al Imperio Ecofascista: el agua, las cubas y una silla en el Directorio. Si la rechazan, Meridian tiene un plan B.
 
 ### La OPA Hostil
 
-- **Junta de Accionistas de Emergencia** — Disponible solo con Meridian por encima de 70 y dos rivales por debajo de 25. Once minutos, un voto, un Director Ejecutivo nuevo.
+- **Junta de Accionistas de Emergencia** — Disponible solo con Meridian Socia (humor 80 o más) y dos rivales Hostiles (menos de 25). Once minutos, un voto, un Director Ejecutivo nuevo.
 - **Meridian Absorbe a Halvorsen-Ito** — Las granjas ahora son de Meridian. Primero alimentan al ejército.
 - **Obsidian Liquidada** — Los libros de Obsidian se rematan. El comprador es Meridian, con la plata de Obsidian.
 - **Castellane Firma** — Valeria Castellane firma la venta de su compañía y se va de la capital. El agua ahora le responde a Meridian.
@@ -222,7 +216,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Presupuesto Civil** — Primero el agua y la comida.
 - **El Presupuesto Militar** — Primero las armas. Lo demás puede esperar.
 - **Bonos del Directorio** — Deuda, vendida a los ciudadanos como patriotismo.
-- **El Punto de Equilibrio** — Solo con las cuatro entre 35 y 65, y un Directorio que todavía exista.
+- **El Punto de Equilibrio** — Solo con ninguna de las cuatro por debajo de 40 (ninguna enojada), y un Directorio que todavía exista.
 
 ### La Casa de Cristal
 

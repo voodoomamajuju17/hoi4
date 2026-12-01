@@ -344,21 +344,16 @@ mechanics:
     count: 4
     model: influence_actors
     doc_quote: Cuatro corporaciones con influencia propia.
-    design: 'Cuatro influencias de 0 a 100 que arrancan en 50. Los contratos (14_decisions.yaml -> FCU_directorio_category) benefician a una o dos
-      y perjudican a las otras. Las cuatro entre 40 y 60 -> Sinergia del Directorio. Alguna por debajo de 15 -> Guerra Corporativa (sabotajes, filtraciones,
-      demandas). Meridian por encima de 70 con dos rivales por debajo de 25 -> se habilita La OPA Hostil (ruta de Rourke). Versión 1 sin interfaz
-      propia: variables + decisiones + ideas.
+    design: '2026-12-01: el Humor de cada una (0 a 100, arranca en 50) es la mecánica de la Unión (43_las_cuatro.yaml). Socia (80+) da su bono
+      entero y un favor; Conforme (50+), la mitad; Molesta presiona; Hostil sabotea. Los contratos se pagan con Dividendos (los producen
+      cinco sedes) y suman Escándalo. Las cuatro Conformes o más: Sinergia. Meridian Socia con dos Hostiles: la OPA Hostil.
 
       '
     variables:
-    - {name: FCU_castellane, start: 50}
-    - {name: FCU_halvorsen, start: 50}
-    - {name: FCU_meridian, start: 50}
-    - {name: FCU_obsidian, start: 50}
     - {name: FCU_escandalo, start: 10}
     - {name: FCU_dividendos, start: 10}
     - {name: FCU_productoras_r, start: 5}
-    thresholds: {synergy_min: 40, synergy_max: 60, crisis_below: 15, opa_meridian: 70, opa_rivals_below: 25}
+    thresholds: {socia: 80, conforme: 50, molesta: 40, hostil: 25}
     see: Q017
 
   # ===========================================================================
