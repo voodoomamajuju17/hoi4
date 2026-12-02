@@ -7152,9 +7152,12 @@ def test_cono_sur() -> None:
     check("Cono Sur: el final pide el cierre de Argentina, Chile, el Rio y la politica",
           set(fin["prerequisites"]) == {"CSL_la_amistad_con_la_union", "CSL_el_centinela_de_piedra", "CSL_la_cruz_del_sur", "CSL_la_garra_charrua"})
     pins = [i for i in focos_pin.items() if i["tag"] == "CSL"]
-    check("Cono Sur: se piden los pines de los focos propios, no los del EFE",
-          len(pins) == len(focos) - len(efe_mil) and not any(i["id"].startswith("CSL_guardia") or i["id"] == "CSL_alas_del_condor" for i in pins),
-          str(len(pins)))
+    # 2026-12-02: llegaron los 28 pines; cada foco propio tiene el suyo o está pedido, los del EFE nunca
+    propios = [fid for fid in focos if f"CSL_{fid[4:]}" not in {f"CSL_{f['id'][4:]}" for f in efe_mil}]
+    pedidos_ids = {i["id"] for i in pins}
+    check("Cono Sur: cada foco propio tiene su pin (o está pedido) y los del EFE no se piden",
+          all((REPO_ROOT / "assets" / "CSL" / "goals" / f"{fid}.dds").exists() or fid in pedidos_ids for fid in propios)
+          and not any(f"CSL_{f['id'][4:]}" in pedidos_ids for f in efe_mil), str(len(pins)))
     with tempfile.TemporaryDirectory() as tmp:
         ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
         mod = ctx.mod_root
