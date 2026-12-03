@@ -1304,18 +1304,27 @@ def pedidos() -> None:
         "# description, adjuntar reference_image (está en pedidos.zip, misma ruta) y guardar con filename.\n\n"
         + "\n".join(bloques), encoding="utf-8")
     summary.insert(0, f"0_TODO_LO_QUE_FALTA.txt: {len(bloques)}")
-    # 2026-12-01 ("pasame el txt con los pedidos"): lo del árbol de la Confederación del Cono Sur junto,
-    # los pines de sus focos y los azulejos de sus espíritus, mientras falte algo
-    cono = [b for b in bloques if re.search(r"^id:\s*(CSL_|MEGANATIONS_csl_)", b, re.M)]
-    if cono:
-        pines = sum("type: national_focus_icon" in b for b in cono)
-        (OUT / "0_CONO_SUR.txt").write_text(
-            f"# {len(cono)} pedidos: la Confederación Liberal del Cono Sur (2026-12-01).\n"
+    # 2026-12-01/02 ("pasame el txt con los pedidos"): lo de los árboles nuevos junto, los pines de sus
+    # focos y los azulejos de sus espíritus, mientras falte algo; un archivo por tanda
+    tandas = [("0_CONO_SUR.txt", "la Confederación Liberal del Cono Sur (2026-12-01)", ("CSL",)),
+              ("0_REBELIONES_123.txt", "el Reino del Valhalla, el Imperio Romano de Oriente y la República Libre "
+                                       "del Kongo (2026-12-02)", ("VLH", "ORI", "KGO")),
+              ("0_REBELIONES_456.txt", "la Legión Perdida, la Comuna Roja de la Máquina y la Armada de la Cruz del "
+                                       "Mar (2026-12-02)", ("LGP", "CRM", "CDM"))]
+    for archivo, quien, claves in tandas:
+        pat = "|".join(f"{k}_|MEGANATIONS_{k.lower()}_" for k in claves)
+        lote = [b for b in bloques if re.search(rf"^id:\s*({pat})", b, re.M)]
+        if not lote:
+            continue
+        pines = sum("type: national_focus_icon" in b for b in lote)
+        (OUT / archivo).write_text(
+            f"# {len(lote)} pedidos: {quien}.\n"
             f"# {pines} íconos de foco en estilo PIN (adjuntá las fotos de ejemplos_pin/: muestran el acabado)\n"
-            f"# y {len(cono) - pines} espíritus en AZULEJO. Las ramas militares usan los pines del EFE: no se piden.\n"
-            "# Consejo: un chat nuevo cada 15 pedidos; si se va del estilo, pegale de nuevo `style` y `material`.\n\n"
-            + "\n".join(cono), encoding="utf-8")
-        summary.insert(0, f"0_CONO_SUR.txt: {len(cono)}")
+            f"# y {len(lote) - pines} espíritus en AZULEJO. Las ramas militares usan los pines de su potencia: no se piden.\n"
+            "# Cada nación trae su material (y cambia en algunas ramas). Consejo: un chat nuevo cada 15 pedidos;\n"
+            "# si se va del estilo, pegale de nuevo `style` y `material`.\n\n"
+            + "\n".join(lote), encoding="utf-8")
+        summary.insert(0, f"{archivo}: {len(lote)}")
     (OUT / "0_LEEME.txt").write_text(_readme(summary), encoding="utf-8")
     # 2026-11-22: las guías de los marcos de la pantalla de carga, mientras falten
     from tools.arte import marcos_carga

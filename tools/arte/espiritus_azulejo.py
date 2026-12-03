@@ -37,7 +37,17 @@ ESMALTE.update({
     # 2026-12-01: los espíritus del árbol de la Confederación del Cono Sur (MEGANATIONS_csl_*)
     "CSL": "sky-blue and white glazes on cream with a sun-of-May gold lustre and one touch of pampa green, "
            "like an old River Plate colonial tile",
+    # 2026-12-02: las seis rebeliones con árbol propio (MEGANATIONS_<clave>_*)
+    "VLH": "dark iron-grey and ash-wood brown glazes with a frost-blue field and one amber accent, like a Nordic hearth tile",
+    "ORI": "imperial purple and deep blue glazes with gold lustre on white, like a Byzantine mosaic tile",
+    "KGO": "deep green and river-blue glazes with copper-red and a touch of gold lustre",
+    "LGP": "legion crimson and sand-yellow glazes with a black outline, a little worn",
+    "CRM": "signal-red and black glazes with thin green lines like circuit traces",
+    "CDM": "navy-blue and white glazes with a black outline and a touch of brass lustre",
 })
+# prefijo del espíritu -> esmalte propio
+PREFIJOS = {"MEGANATIONS_csl_": "CSL", "MEGANATIONS_vlh_": "VLH", "MEGANATIONS_ori_": "ORI", "MEGANATIONS_kgo_": "KGO",
+            "MEGANATIONS_lgp_": "LGP", "MEGANATIONS_crm_": "CRM", "MEGANATIONS_cdm_": "CDM"}
 
 
 def _llegados() -> set[str]:
@@ -75,7 +85,7 @@ def items(todos: bool = False) -> list[dict]:
         if i["type"] != "national_spirit_icon" or i["id"] in excluir or i["id"] in hechos:
             continue
         nombre, que = _que(i)
-        tag = "CSL" if i["id"].startswith("MEGANATIONS_csl_") else i["tag"]
+        tag = next((t for pre, t in PREFIJOS.items() if i["id"].startswith(pre)), i["tag"])
         out.append({"tag": tag, "id": i["id"], "nombre": nombre, "que": que,
                     "esmalte": ESMALTE.get(tag, ESMALTE["MEGANATIONS"])})
     return out

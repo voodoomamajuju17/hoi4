@@ -1,0 +1,240 @@
+# =============================================================================
+# 56. La Armada de la Cruz del Mar: su propio árbol (2026-12-02), 10 focos
+#     Lo particular: el estrecho como claustro. Una orden religiosa y militar que convierte cada barco
+#     en un monasterio y cobra el diezmo a todo el que cruza Malaca.
+#     Lo carga la Cruz del Mar (meganations_lider.43).
+# =============================================================================
+
+focus_trees:
+  trees:
+    CDM:
+      id: meganations_cruz_del_mar_focus
+      default: false
+      shared: true
+      src: user_request
+      branches:
+      - id: la_cruz_del_mar
+        ai_factor: 1
+        name:
+          english: The Sea Cross
+          spanish: La Cruz del Mar
+        focuses:
+        - id: CDM_la_cruz_sobre_malaca
+          name:
+            english: The Cross over Malacca
+            spanish: La Cruz sobre Malaca
+          days: 42
+          icon: GFX_goal_generic_national_unity
+          desc:
+            english: Admiral Teodoro Salas raised a cross over the Malacca squadron. Half the fleet followed it. +75 political power
+              and +25 navy experience.
+            spanish: El Almirante Teodoro Salas levantó una cruz sobre la escuadra de Malaca. La mitad de la flota la siguió. +75 de
+              poder político y +25 de experiencia naval.
+          reward:
+          - effect: add_political_power
+            value: 75
+          - effect: navy_experience
+            value: 25
+        - id: CDM_el_almirante_salas
+          name:
+            english: Admiral Teodoro Salas
+            spanish: El Almirante Teodoro Salas
+          days: 42
+          icon: GFX_goal_generic_navy_doctrines_tactics
+          prerequisites:
+          - CDM_la_cruz_sobre_malaca
+          desc:
+            english: He prays on the bridge and fights from it. +50 navy experience and +5% naval organisation.
+            spanish: Reza en el puente de mando y pelea desde ahí. +50 de experiencia naval y +5% de organización naval.
+          reward:
+          - effect: navy_experience
+            value: 50
+          - effect: dynamic_modifier
+            id: MEGANATIONS_cdm_salas
+        - id: CDM_la_regla_de_la_orden
+          name:
+            english: The Rule of the Order
+            spanish: La Regla de la Orden
+          days: 42
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - CDM_la_cruz_sobre_malaca
+          desc:
+            english: 'Every sailor takes the vows: obedience, poverty and the watch. +10% stability.'
+            spanish: 'Cada marinero hace los votos: obediencia, pobreza y la guardia. +10% de estabilidad.'
+          reward:
+          - effect: add_stability
+            value: 0.1
+        - id: CDM_los_barcos_monasterio
+          name:
+            english: The Monastery Ships
+            spanish: Los Barcos Monasterio
+          days: 49
+          icon: GFX_goal_generic_navy_doctrines_tactics
+          prerequisites:
+          - CDM_el_almirante_salas
+          - CDM_la_regla_de_la_orden
+          desc:
+            english: Every ship is a monastery and every bridge a chapel. Nobody deserts a monastery. +10% naval organisation.
+            spanish: Cada barco es un monasterio y cada puente una capilla. Nadie deserta de un monasterio. +10% de organización naval.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_cdm_monasterio
+        - id: CDM_los_hermanos_de_cubierta
+          name:
+            english: The Deck Brothers
+            spanish: Los Hermanos de Cubierta
+          days: 49
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - CDM_la_regla_de_la_orden
+          desc:
+            english: Lay brothers who board ships with a rifle and a rosary. 2 divisions and 20,000 men.
+            spanish: Hermanos legos que abordan barcos con un fusil y un rosario. 2 divisiones y 20.000 hombres.
+          reward:
+          - effect: add_manpower
+            value: 20000
+          - effect: ensure_template
+            name: Hermanos de la Cruz
+            regiments:
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+          - effect: create_units
+            template: Hermanos de la Cruz
+            name: Hermanos de la Cruz
+            count: 2
+            experience: 0.3
+        - id: CDM_el_estrecho_es_un_claustro
+          name:
+            english: The Strait Is a Cloister
+            spanish: El Estrecho es un Claustro
+          days: 56
+          icon: GFX_goal_generic_navy_doctrines_tactics
+          prerequisites:
+          - CDM_los_barcos_monasterio
+          desc:
+            english: 'Malacca is closed like a cloister: whoever enters, enters in silence. 2 dockyards.'
+            spanish: 'Malaca se cierra como un claustro: el que entra, entra en silencio. 2 astilleros.'
+          reward:
+          - effect: build
+            building: dockyard
+            level: 2
+        - id: CDM_la_alianza_del_mar_y_la_fe
+          name:
+            english: The Alliance of Sea and Faith
+            spanish: La Alianza del Mar y la Fe
+          days: 56
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - CDM_los_hermanos_de_cubierta
+          desc:
+            english: The lords of Hindustan are not of our faith, but they hate the same merchants. +5% war support and +50 political
+              power.
+            spanish: Los señores del Indostán no son de nuestra fe, pero odian a los mismos mercaderes. +5% de apoyo a la guerra y +50
+              de poder político.
+          reward:
+          - effect: add_war_support
+            value: 0.05
+          - effect: add_political_power
+            value: 50
+        - id: CDM_el_faro_de_la_orden
+          name:
+            english: The Lighthouse of the Order
+            spanish: El Faro de la Orden
+          days: 56
+          icon: GFX_goal_generic_secret_weapon
+          prerequisites:
+          - CDM_el_estrecho_es_un_claustro
+          desc:
+            english: A lighthouse at Malacca that shows the way to friends and the reefs to enemies. +25 navy experience and a naval
+              research bonus.
+            spanish: Un faro en Malaca que les muestra el camino a los amigos y los arrecifes a los enemigos. +25 de experiencia naval
+              y un bono de investigación naval.
+          reward:
+          - effect: navy_experience
+            value: 25
+          - effect: tech_bonus
+            category: naval_equipment
+            bonus: 0.5
+            uses: 2
+        - id: CDM_el_diezmo_del_mar
+          name:
+            english: The Tithe of the Sea
+            spanish: El Diezmo del Mar
+          days: 56
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - CDM_el_estrecho_es_un_claustro
+          desc:
+            english: Every ship that crosses the strait pays a tenth, in fuel or in prayers. +5% factory output and +10% political power.
+            spanish: Cada barco que cruza el estrecho paga un diezmo, en combustible o en oraciones. +5% de producción de fábricas y
+              +10% de poder político.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_cdm_diezmo
+        - id: CDM_la_cruzada_del_mar
+          name:
+            english: The Crusade of the Sea
+            spanish: La Cruzada del Mar
+          days: 70
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - CDM_la_alianza_del_mar_y_la_fe
+          - CDM_el_faro_de_la_orden
+          - CDM_el_diezmo_del_mar
+          desc:
+            english: The strait is a cloister, and the sea is our order's. +10% naval organisation, +10% war support and +5% attack.
+            spanish: El estrecho es un claustro, y el mar es de nuestra orden. +10% de organización naval, +10% de apoyo a la guerra
+              y +5% de ataque.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_cdm_cruzada
+decisions:
+  dynamic_modifiers:
+  - id: MEGANATIONS_cdm_salas
+    country: null
+    name:
+      english: Admiral Teodoro Salas
+      spanish: El Almirante Teodoro Salas
+    desc:
+      english: He prays on the bridge.
+      spanish: Reza en el puente de mando.
+    modifiers:
+      navy_org_factor: 0.05
+  - id: MEGANATIONS_cdm_monasterio
+    country: null
+    name:
+      english: The Monastery Ships
+      spanish: Los Barcos Monasterio
+    desc:
+      english: Every ship a monastery.
+      spanish: Cada barco un monasterio.
+    modifiers:
+      navy_org_factor: 0.1
+  - id: MEGANATIONS_cdm_diezmo
+    country: null
+    name:
+      english: The Tithe of the Sea
+      spanish: El Diezmo del Mar
+    desc:
+      english: Every ship that passes pays.
+      spanish: Cada barco que pasa paga.
+    modifiers:
+      industrial_capacity_factory: 0.05
+      political_power_gain: 0.1
+  - id: MEGANATIONS_cdm_cruzada
+    country: null
+    name:
+      english: The Crusade of the Sea
+      spanish: La Cruzada del Mar
+    desc:
+      english: The strait is a cloister.
+      spanish: El estrecho es un claustro.
+    modifiers:
+      navy_org_factor: 0.1
+      war_support_factor: 0.1
+      army_attack_factor: 0.05

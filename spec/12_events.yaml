@@ -7611,6 +7611,8 @@ namespaces:
           effects:
           - {effect: leave_faction}
           - {effect: cosmetic_tag, value: ZCO_LIBRE}
+          # 2026-12-02: su propio árbol
+          - {effect: focus_tree, value: meganations_kongo_focus}
           - {effect: dynamic_modifier, id: MEGANATIONS_la_selva_resiste, days: 730}
           - {effect: add_manpower, value: 225000}
           - {effect: add_stability, value: 0.1}
@@ -14966,6 +14968,8 @@ namespaces:
               portrait: gfx/leaders/HSN/HSN_lider_rebelde.dds
             effects:
             - {effect: flag, value: MEGANATIONS_rebelde}
+            # 2026-12-02: su propio árbol
+            - {effect: focus_tree, value: meganations_cruz_del_mar_focus}
             - {effect: dynamic_modifier, id: MEGANATIONS_cruz_del_mar, days: 365}
             - effect: if
               when: {country_exists: ZWI}
@@ -15022,6 +15026,8 @@ namespaces:
               portrait: gfx/leaders/SHD/SHD_lider_rebelde.dds
             effects:
             - {effect: flag, value: MEGANATIONS_rebelde}
+            # 2026-12-02: su propio árbol
+            - {effect: focus_tree, value: meganations_comuna_roja_focus}
             - {effect: dynamic_modifier, id: MEGANATIONS_red_roja, days: 365}
             - effect: if
               when: {country_exists: ASC}
@@ -15097,6 +15103,8 @@ namespaces:
               portrait: gfx/leaders/NRE/NRE_lider_rebelde.dds
             effects:
             - {effect: flag, value: MEGANATIONS_rebelde}
+            # 2026-12-02: su propio árbol
+            - {effect: focus_tree, value: meganations_oriente_focus}
             - {effect: dynamic_modifier, id: MEGANATIONS_cisma, days: 365}
       src: user_request
     # La crisis del Valhalla (MEGANATIONS_valhalla_pulso, cada mes).
@@ -15145,6 +15153,8 @@ namespaces:
               portrait: gfx/leaders/ASC/ASC_lider_rebelde.dds
             effects:
             - {effect: flag, value: MEGANATIONS_rebelde}
+            # 2026-12-02: su propio árbol
+            - {effect: focus_tree, value: meganations_valhalla_focus}
             - {effect: dynamic_modifier, id: MEGANATIONS_furia_de_odin, days: 365}
             - effect: if
               when: {country_exists: EFE}

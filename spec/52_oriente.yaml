@@ -1,0 +1,937 @@
+# =============================================================================
+# 52. El Imperio Romano de Oriente: su propio árbol (2026-12-02)
+#     Lo particular: la Ciudad. Constantinopla, sus murallas, su fuego griego y su burocracia: un Imperio
+#     que dura porque no se lo puede sitiar.
+#     Lo carga el Cisma de Oriente (meganations_lider.47). 40 focos: las dos ramas militares de Roma
+#     (Las Legiones y Mare Nostrum, sin la Gloria ni el prestigio de las legiones) y cinco propias.
+#     Generado una vez con un armador; de acá en adelante se edita a mano.
+# =============================================================================
+
+focus_trees:
+  trees:
+    ORI:
+      id: meganations_oriente_focus
+      default: false
+      shared: true
+      src: user_request
+      branches:
+      - id: la_ciudad
+        ai_factor: 1.3
+        name:
+          english: The City
+          spanish: La Ciudad
+        focuses:
+        - id: ORI_la_reina_de_las_ciudades
+          name:
+            english: The Queen of Cities
+            spanish: La Reina de las Ciudades
+          days: 49
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites:
+          - ORI_el_basileus_coronado
+          desc:
+            english: For a thousand years, when anyone in the world said 'the City', they meant this one. 1 civilian factory and +5%
+              stability.
+            spanish: Durante mil años, cuando alguien en el mundo decía 'la Ciudad', hablaba de esta. 1 fábrica civil y +5% de estabilidad.
+          reward:
+          - effect: build
+            building: industrial_complex
+            level: 1
+          - effect: add_stability
+            value: 0.05
+        - id: ORI_las_murallas_de_teodosio
+          name:
+            english: The Theodosian Walls
+            spanish: Las Murallas de Teodosio
+          days: 63
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - ORI_la_reina_de_las_ciudades
+          desc:
+            english: Three lines of walls that no army breached for a thousand years, until the cannon. We have rebuilt them for an
+              age of drones. +10% defence and +2 entrenchment.
+            spanish: Tres líneas de murallas que ningún ejército pasó en mil años, hasta el cañón. Las reconstruimos para una era de
+              drones. +10% de defensa y +2 de atrincheramiento.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_murallas
+        - id: ORI_la_cadena_del_cuerno_de_oro
+          name:
+            english: The Chain of the Golden Horn
+            spanish: La Cadena del Cuerno de Oro
+          days: 63
+          icon: GFX_goal_generic_navy_doctrines_tactics
+          prerequisites:
+          - ORI_la_reina_de_las_ciudades
+          desc:
+            english: A great iron chain closed the harbour to enemy fleets. Now it is a boom of mines and sensors. 1 dockyard and +25
+              navy experience.
+            spanish: Una gran cadena de hierro le cerraba el puerto a las flotas enemigas. Ahora es una barrera de minas y sensores.
+              1 astillero y +25 de experiencia naval.
+          reward:
+          - effect: build
+            building: dockyard
+            level: 1
+          - effect: navy_experience
+            value: 25
+        - id: ORI_las_cisternas
+          name:
+            english: The Cisterns
+            spanish: Las Cisternas
+          days: 63
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - ORI_las_murallas_de_teodosio
+          desc:
+            english: Under the city, forests of columns stand in still water. The City cannot be starved of water. -5% attrition and
+              +5% stability.
+            spanish: Bajo la ciudad, bosques de columnas se paran en agua quieta. A la Ciudad no se le puede cortar el agua. -5% de
+              desgaste y +5% de estabilidad.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_cisternas
+        - id: ORI_el_hipodromo
+          name:
+            english: The Hippodrome
+            spanish: El Hipódromo
+          days: 63
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - ORI_la_cadena_del_cuerno_de_oro
+          desc:
+            english: The Blues and the Greens cheer the chariots again. As long as they shout at the races, they do not shout at the
+              palace. +75 political power and +5% war support.
+            spanish: Los Azules y los Verdes vuelven a alentar a los carros. Mientras griten en las carreras, no le gritan al palacio.
+              +75 de poder político y +5% de apoyo a la guerra.
+          reward:
+          - effect: add_political_power
+            value: 75
+          - effect: add_war_support
+            value: 0.05
+        - id: ORI_la_guardia_varega
+          name:
+            english: The Varangian Guard
+            spanish: La Guardia Varega
+          days: 70
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - ORI_las_cisternas
+          - ORI_el_hipodromo
+          desc:
+            english: Foreign axemen loyal only to the emperor, never to a faction. 3 divisions.
+            spanish: Hacheros extranjeros leales solo al emperador, nunca a una facción. 3 divisiones.
+          reward:
+          - effect: ensure_template
+            name: Guardia Varega
+            regiments:
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - artillery_brigade
+            - artillery_brigade
+          - effect: create_units
+            template: Guardia Varega
+            name: Guardia Varega
+            count: 3
+            experience: 0.3
+        - id: ORI_la_ciudad_guardada_por_dios
+          name:
+            english: The God-Guarded City
+            spanish: La Ciudad Guardada por Dios
+          days: 84
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - ORI_la_guardia_varega
+          desc:
+            english: The icon of the Theotokos is carried along the walls, as in every siege. +10% defence and +5% war support.
+            spanish: El ícono de la Theotokos recorre las murallas, como en cada sitio. +10% de defensa y +5% de apoyo a la guerra.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_ciudad_guardada
+      - id: el_fuego_griego
+        ai_factor: 1.2
+        name:
+          english: Greek Fire
+          spanish: El Fuego Griego
+        focuses:
+        - id: ORI_el_secreto_de_kallinikos
+          name:
+            english: The Secret of Kallinikos
+            spanish: El Secreto de Calínico
+          days: 63
+          icon: GFX_goal_generic_secret_weapon
+          prerequisites:
+          - ORI_el_basileus_coronado
+          desc:
+            english: Kallinikos the engineer brought the formula to the City; only the emperor and one family knew it. Our chemists
+              start again. An artillery research bonus.
+            spanish: Calínico el ingeniero le trajo la fórmula a la Ciudad; solo la sabían el emperador y una familia. Nuestros químicos
+              empiezan de nuevo. Un bono de investigación de artillería.
+          reward:
+          - effect: tech_bonus
+            category: artillery
+            bonus: 0.5
+            uses: 2
+        - id: ORI_los_sifones
+          name:
+            english: The Siphons
+            spanish: Los Sifones
+          days: 63
+          icon: GFX_goal_generic_secret_weapon
+          prerequisites:
+          - ORI_el_secreto_de_kallinikos
+          desc:
+            english: Bronze siphons on every prow. A naval research bonus.
+            spanish: Sifones de bronce en cada proa. Un bono de investigación naval.
+          reward:
+          - effect: tech_bonus
+            category: naval_equipment
+            bonus: 0.5
+            uses: 2
+        - id: ORI_los_dromones
+          name:
+            english: The Dromons
+            spanish: Los Dromones
+          days: 63
+          icon: GFX_goal_generic_navy_doctrines_tactics
+          prerequisites:
+          - ORI_el_secreto_de_kallinikos
+          desc:
+            english: The war galleys of the Empire, reborn as fast attack ships. 2 dockyards and +25 navy experience.
+            spanish: Las galeras de guerra del Imperio, renacidas como lanchas de ataque rápido. 2 astilleros y +25 de experiencia naval.
+          reward:
+          - effect: build
+            building: dockyard
+            level: 2
+          - effect: navy_experience
+            value: 25
+        - id: ORI_el_mar_en_llamas
+          name:
+            english: The Sea in Flames
+            spanish: El Mar en Llamas
+          days: 70
+          icon: GFX_goal_generic_navy_doctrines_tactics
+          prerequisites:
+          - ORI_los_sifones
+          - ORI_los_dromones
+          desc:
+            english: Whoever enters the Bosporus burns, even on the water. +10% naval organisation.
+            spanish: El que entra al Bósforo se quema, aunque esté sobre el agua. +10% de organización naval.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_mar_en_llamas
+        - id: ORI_la_formula_perdida
+          name:
+            english: The Lost Formula
+            spanish: La Fórmula Perdida
+          days: 70
+          icon: GFX_goal_generic_scientific_exchange
+          prerequisites:
+          - ORI_el_mar_en_llamas
+          desc:
+            english: The formula was never written down, so it was lost. Ours will not be written down either. +5% research speed.
+            spanish: La fórmula nunca se escribió, por eso se perdió. La nuestra tampoco se va a escribir. +5% de velocidad de investigación.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_formula
+        - id: ORI_el_fuego_que_el_agua_no_apaga
+          name:
+            english: The Fire That Water Cannot Quench
+            spanish: El Fuego que el Agua no Apaga
+          days: 84
+          icon: GFX_goal_generic_secret_weapon
+          prerequisites:
+          - ORI_la_formula_perdida
+          desc:
+            english: Greek fire is back, and nobody outside the palace knows what it is made of. +10% attack.
+            spanish: El fuego griego volvió, y nadie fuera del palacio sabe de qué está hecho. +10% de ataque.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_fuego
+      - id: el_basileus
+        ai_factor: 1.5
+        name:
+          english: The Basileus
+          spanish: El Basileus
+        focuses:
+        - id: ORI_el_basileus_coronado
+          name:
+            english: The Basileus Crowned
+            spanish: El Basileus Coronado
+          days: 49
+          icon: GFX_goal_generic_national_unity
+          desc:
+            english: Constantine Laskaris was crowned in Hagia Sophia, as the emperors were. The East has its own throne. +100 political
+              power and +5% stability.
+            spanish: Constantino Láskaris fue coronado en Santa Sofía, como los emperadores. El Este tiene su propio trono. +100 de
+              poder político y +5% de estabilidad.
+          reward:
+          - effect: add_political_power
+            value: 100
+          - effect: add_stability
+            value: 0.05
+        - id: ORI_constantino_laskaris
+          name:
+            english: Constantine Laskaris
+            spanish: Constantino Láskaris
+          days: 49
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - ORI_el_basileus_coronado
+          desc:
+            english: His name is the name of the emperors who held the East when Rome was lost. +50 army experience and +5% organisation.
+            spanish: Su nombre es el de los emperadores que sostuvieron el Este cuando se perdió Roma. +50 de experiencia del ejército
+              y +5% de organización.
+          reward:
+          - effect: army_experience
+            value: 50
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_laskaris
+        - id: ORI_el_patriarca
+          name:
+            english: The Patriarch
+            spanish: El Patriarca
+          days: 49
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - ORI_el_basileus_coronado
+          desc:
+            english: The Patriarch of Constantinople blesses the schism. +10% stability and +5% war support.
+            spanish: El Patriarca de Constantinopla bendice el cisma. +10% de estabilidad y +5% de apoyo a la guerra.
+          reward:
+          - effect: add_stability
+            value: 0.1
+          - effect: add_war_support
+            value: 0.05
+        - id: ORI_la_sinfonia
+          name:
+            english: The Symphony
+            spanish: La Sinfonía
+          days: 70
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - ORI_constantino_laskaris
+          - ORI_el_patriarca
+          desc:
+            english: Throne and altar as one voice, as Justinian wanted. +15% political power and +5% stability.
+            spanish: Trono y altar como una sola voz, como quería Justiniano. +15% de poder político y +5% de estabilidad.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_sinfonia
+        - id: ORI_la_unica_roma
+          name:
+            english: The Only Rome
+            spanish: La Única Roma
+          days: 70
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - ORI_la_sinfonia
+          desc:
+            english: Rome on the Tiber has a Senate. Rome on the Bosporus has an emperor. +10% war support and +75 political power.
+            spanish: La Roma del Tíber tiene un Senado. La Roma del Bósforo tiene un emperador. +10% de apoyo a la guerra y +75 de poder
+              político.
+          reward:
+          - effect: add_war_support
+            value: 0.1
+          - effect: add_political_power
+            value: 75
+        - id: ORI_el_imperio_de_mil_anos
+          name:
+            english: The Thousand-Year Empire
+            spanish: El Imperio de Mil Años
+          days: 105
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - ORI_la_unica_roma
+          - ORI_la_ciudad_guardada_por_dios
+          - ORI_el_fuego_que_el_agua_no_apaga
+          - ORI_el_cisma
+          desc:
+            english: The Eastern Empire outlived the Western one by a thousand years. It can do it again. +10% stability, war support,
+              defence and factory output, +0.25 political power per day.
+            spanish: El Imperio de Oriente le sobrevivió mil años al de Occidente. Puede volver a hacerlo. +10% de estabilidad, de apoyo
+              a la guerra, de defensa y de producción de fábricas, +0,25 de poder político por día.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_mil_anos
+          - effect: add_political_power
+            value: 150
+      - id: los_temas
+        ai_factor: 1.1
+        name:
+          english: The Themes
+          spanish: Los Temas
+        focuses:
+        - id: ORI_los_logotetas
+          name:
+            english: The Logothetes
+            spanish: Los Logotetas
+          days: 63
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - ORI_el_basileus_coronado
+          desc:
+            english: The best bureaucrats in history count every coin and every soldier. +10% political power.
+            spanish: Los mejores burócratas de la historia cuentan cada moneda y cada soldado. +10% de poder político.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_logotetas
+        - id: ORI_el_sistema_de_temas
+          name:
+            english: The Theme System
+            spanish: El Sistema de Temas
+          days: 70
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - ORI_los_logotetas
+          desc:
+            english: Every province raises its own soldier-farmers and defends itself. +5% recruitable population.
+            spanish: Cada provincia levanta sus propios soldados campesinos y se defiende sola. +5% de población reclutable.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_temas
+        - id: ORI_el_besante
+          name:
+            english: The Bezant
+            spanish: El Besante
+          days: 70
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites:
+          - ORI_los_logotetas
+          desc:
+            english: The gold coin of the Empire was the dollar of the Middle Ages, and it never lost value for seven centuries. 2 civilian
+              factories.
+            spanish: La moneda de oro del Imperio fue el dólar de la Edad Media, y no perdió valor en siete siglos. 2 fábricas civiles.
+          reward:
+          - effect: build
+            building: industrial_complex
+            level: 2
+        - id: ORI_los_akritai
+          name:
+            english: The Akritai
+            spanish: Los Akritai
+          days: 70
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - ORI_el_sistema_de_temas
+          desc:
+            english: The border guards of the East, sung in their own epics. +5% defence and -5% attrition.
+            spanish: Los guardias de la frontera del Este, cantados en sus propias epopeyas. +5% de defensa y -5% de desgaste.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_akritai
+        - id: ORI_el_libro_del_eparca
+          name:
+            english: The Book of the Eparch
+            spanish: El Libro del Eparca
+          days: 84
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - ORI_el_besante
+          - ORI_los_akritai
+          desc:
+            english: Every guild of the City knows its rules, its prices and its punishments. +10% factory output and -5% consumer goods.
+            spanish: Cada gremio de la Ciudad sabe sus reglas, sus precios y sus castigos. +10% de producción de fábricas y -5% de bienes
+              de consumo.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_eparca
+      - id: la_fe
+        ai_factor: 1
+        name:
+          english: The Orthodox Faith
+          spanish: La Fe Ortodoxa
+        focuses:
+        - id: ORI_santa_sofia
+          name:
+            english: Hagia Sophia
+            spanish: Santa Sofía
+          days: 49
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - ORI_el_basileus_coronado
+          desc:
+            english: '''Solomon, I have surpassed thee'', said Justinian under the dome. The candles burn again. +10% stability.'
+            spanish: '''Salomón, te he superado'', dijo Justiniano bajo la cúpula. Las velas vuelven a arder. +10% de estabilidad.'
+          reward:
+          - effect: add_stability
+            value: 0.1
+        - id: ORI_los_iconos
+          name:
+            english: The Icons
+            spanish: Los Íconos
+          days: 63
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - ORI_santa_sofia
+          desc:
+            english: The saints march before the army, as they did against every siege. +5% organisation and +5% war support.
+            spanish: Los santos marchan delante del ejército, como en cada sitio. +5% de organización y +5% de apoyo a la guerra.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_iconos
+          - effect: add_war_support
+            value: 0.05
+        - id: ORI_el_monte_athos
+          name:
+            english: Mount Athos
+            spanish: El Monte Athos
+          days: 63
+          icon: GFX_goal_generic_scientific_exchange
+          prerequisites:
+          - ORI_santa_sofia
+          desc:
+            english: The monks of the Holy Mountain kept the books when the world burned. +75 political power and an industry research
+              bonus.
+            spanish: Los monjes de la Montaña Sagrada guardaron los libros cuando el mundo ardía. +75 de poder político y un bono de
+              investigación de industria.
+          reward:
+          - effect: add_political_power
+            value: 75
+          - effect: tech_bonus
+            category: industry
+            bonus: 0.5
+            uses: 1
+        - id: ORI_el_cisma
+          name:
+            english: The Schism
+            spanish: El Cisma
+          days: 84
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - ORI_los_iconos
+          - ORI_el_monte_athos
+          desc:
+            english: In 1054 the two Churches broke. In 2100 the two Romes break. +10% war support and +5% stability.
+            spanish: En 1054 se rompieron las dos Iglesias. En 2100 se rompen las dos Romas. +10% de apoyo a la guerra y +5% de estabilidad.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_ori_cisma
+      - id: legiones
+        ai_factor: 2
+        name:
+          english: The Legions
+          spanish: Las Legiones
+        focuses:
+        - id: ORI_las_legiones
+          name:
+            english: The Legions
+            spanish: Las Legiones
+          days: 49
+          icon: GFX_focus_NRE_las_legiones
+          prerequisites:
+          - ORI_el_basileus_coronado
+          desc:
+            english: Three legions with names, histories and ambitions.
+            spanish: Tres legiones con nombre, historia y ambiciones.
+          reward:
+          - effect: army_experience
+            value: 25
+          - effect: tech_bonus
+            category: infantry_weapons
+            bonus: 0.5
+            uses: 1
+        - id: ORI_legio_i_italica
+          name:
+            english: Legio I Italica
+            spanish: Legio I Italica
+          days: 63
+          icon: GFX_focus_NRE_legio_i_italica
+          prerequisites:
+          - ORI_las_legiones
+          desc:
+            english: The first legion of the Empire.
+            spanish: La primera legión del Imperio.
+          reward:
+          - effect: tech_bonus
+            category: infantry_weapons
+            bonus: 0.5
+            uses: 1
+        - id: ORI_legio_v_macedonica
+          name:
+            english: Legio V Macedonica
+            spanish: Legio V Macedonica
+          days: 49
+          icon: GFX_focus_NRE_legio_v_macedonica
+          prerequisites:
+          - ORI_las_legiones
+          desc:
+            english: The legion of the Danube.
+            spanish: La legión del Danubio.
+          reward:
+          - effect: tech_bonus
+            category: artillery
+            bonus: 0.5
+            uses: 1
+        - id: ORI_legio_xii_fulminata
+          name:
+            english: Legio XII Fulminata
+            spanish: Legio XII Fulminata
+          days: 49
+          icon: GFX_focus_NRE_legio_xii_fulminata
+          prerequisites:
+          - ORI_las_legiones
+          desc:
+            english: The Thunderbolt Legion of Anatolia.
+            spanish: La Legión del Rayo de Anatolia.
+          reward:
+          - effect: tech_bonus
+            category: armor
+            bonus: 0.5
+            uses: 1
+        - id: ORI_disciplina_de_hierro
+          name:
+            english: Iron Discipline
+            spanish: Disciplina de Hierro
+          days: 49
+          icon: GFX_focus_NRE_disciplina_de_hierro
+          prerequisites:
+          - ORI_legio_v_macedonica
+          desc:
+            english: Decimation is illegal. Everyone remembers it anyway.
+            spanish: La decimación es ilegal. Igual todos se acuerdan.
+          reward:
+          - effect: add_ideas
+            value: NRE_espiritu_disciplina_de_hierro
+          - effect: remove_idea
+            value: NRE_legiones_indisciplinadas
+        - id: ORI_el_aquila_de_oro
+          name:
+            english: The Golden Eagle
+            spanish: El Águila de Oro
+          days: 84
+          icon: GFX_focus_NRE_el_aquila_de_oro
+          prerequisites:
+          - ORI_legio_i_italica
+          desc:
+            english: The eagles are back on the standards.
+            spanish: Las águilas volvieron a los estandartes.
+          reward:
+          - effect: add_ideas
+            value: NRE_aquila_de_oro
+        - id: ORI_los_blindados_del_rayo
+          name:
+            english: The Thunderbolt Armour
+            spanish: Los Blindados del Rayo
+          days: 63
+          icon: GFX_focus_NRE_los_blindados_del_rayo
+          prerequisites:
+          - ORI_legio_xii_fulminata
+          desc:
+            english: Tanks with the thunderbolt painted on the turret.
+            spanish: Tanques con el rayo pintado en la torreta.
+          reward:
+          - effect: army_experience
+            value: 10
+          - effect: tech_bonus
+            category: armor
+            bonus: 0.5
+            uses: 2
+          - effect: build
+            building: arms_factory
+            level: 1
+        - id: ORI_el_ejercito_de_las_provincias
+          name:
+            english: The Army of the Provinces
+            spanish: El Ejército de las Provincias
+          days: 105
+          icon: GFX_focus_NRE_el_ejercito_de_las_provincias
+          prerequisites:
+          - ORI_el_aquila_de_oro
+          - ORI_disciplina_de_hierro
+          desc:
+            english: Every province sends its sons to the legions.
+            spanish: Cada provincia manda a sus hijos a las legiones.
+          reward:
+          - effect: add_manpower
+            value: 200000
+          - effect: army_experience
+            value: 50
+      - id: mare_nostrum
+        ai_factor: 1.5
+        name:
+          english: Mare Nostrum
+          spanish: Mare Nostrum
+        focuses:
+        - id: ORI_mare_nostrum
+          name:
+            english: Mare Nostrum
+            spanish: Mare Nostrum
+          days: 63
+          icon: GFX_focus_NRE_mare_nostrum
+          prerequisites:
+          - ORI_el_basileus_coronado
+          desc:
+            english: The Mediterranean is ours again.
+            spanish: El Mediterráneo vuelve a ser nuestro.
+          reward:
+          - effect: add_ideas
+            value: NRE_mare_nostrum_idea
+          - effect: navy_experience
+            value: 25
+        - id: ORI_la_flota_del_tirreno
+          name:
+            english: The Tyrrhenian Fleet
+            spanish: La Flota del Tirreno
+          days: 49
+          icon: GFX_focus_NRE_la_flota_del_tirreno
+          prerequisites:
+          - ORI_mare_nostrum
+          desc:
+            english: Dry docks from Naples to Livorno.
+            spanish: Diques secos de Nápoles a Livorno.
+          reward:
+          - effect: navy_experience
+            value: 25
+          - effect: build
+            building: dockyard
+            level: 2
+        - id: ORI_las_aguilas_del_cielo
+          name:
+            english: The Eagles of the Sky
+            spanish: Las Águilas del Cielo
+          days: 49
+          icon: GFX_focus_NRE_las_aguilas_del_cielo
+          prerequisites:
+          - ORI_mare_nostrum
+          desc:
+            english: The eagle learns to fly again.
+            spanish: El águila vuelve a aprender a volar.
+          reward:
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 1
+          - effect: air_experience
+            value: 25
+        - id: ORI_la_aeronautica_imperial
+          name:
+            english: The Imperial Air Force
+            spanish: La Aeronáutica Imperial
+          days: 63
+          icon: GFX_focus_NRE_la_aeronautica_imperial
+          prerequisites:
+          - ORI_las_aguilas_del_cielo
+          desc:
+            english: Air bases in every province.
+            spanish: Bases aéreas en cada provincia.
+          reward:
+          - effect: air_experience
+            value: 25
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: air_base
+              level: 2
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 1
+        - id: ORI_el_cielo_de_roma
+          name:
+            english: The Sky of Rome
+            spanish: El Cielo de Roma
+          days: 84
+          icon: GFX_focus_NRE_el_cielo_de_roma
+          prerequisites:
+          - ORI_la_aeronautica_imperial
+          desc:
+            english: No enemy plane over the Eternal City.
+            spanish: Ningún avión enemigo sobre la Ciudad Eterna.
+          reward:
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 2
+          - effect: air_experience
+            value: 50
+          - effect: tech_bonus
+            category: electronics
+            bonus: 0.5
+            uses: 1
+        - id: ORI_el_mediterraneo_romano
+          name:
+            english: The Roman Mediterranean
+            spanish: El Mediterráneo Romano
+          days: 105
+          icon: GFX_focus_NRE_el_mediterraneo_romano
+          prerequisites:
+          - ORI_la_flota_del_tirreno
+          desc:
+            english: From Gibraltar to the Bosphorus, every port flies the eagle.
+            spanish: De Gibraltar al Bósforo, cada puerto lleva el águila.
+          reward:
+          - effect: swap_ideas
+            remove: NRE_mare_nostrum_idea
+            add: NRE_mediterraneo_romano
+          - effect: tech_bonus
+            category: naval_equipment
+            bonus: 0.5
+            uses: 2
+decisions:
+  dynamic_modifiers:
+  - id: MEGANATIONS_ori_laskaris
+    country: null
+    name:
+      english: Constantine Laskaris
+      spanish: Constantino Láskaris
+    desc:
+      english: The Basileus rides with the army.
+      spanish: El Basileus cabalga con el ejército.
+    modifiers:
+      army_org_factor: 0.05
+  - id: MEGANATIONS_ori_sinfonia
+    country: null
+    name:
+      english: The Symphony
+      spanish: La Sinfonía
+    desc:
+      english: Throne and altar, one voice.
+      spanish: Trono y altar, una sola voz.
+    modifiers:
+      political_power_gain: 0.15
+      stability_factor: 0.05
+  - id: MEGANATIONS_ori_mil_anos
+    country: null
+    name:
+      english: The Thousand-Year Empire
+      spanish: El Imperio de Mil Años
+    desc:
+      english: It lasted a thousand years once.
+      spanish: Una vez duró mil años.
+    modifiers:
+      stability_factor: 0.1
+      war_support_factor: 0.1
+      army_defence_factor: 0.1
+      industrial_capacity_factory: 0.1
+      political_power_gain: 0.25
+  - id: MEGANATIONS_ori_murallas
+    country: null
+    name:
+      english: The Theodosian Walls
+      spanish: Las Murallas de Teodosio
+    desc:
+      english: Three lines, never breached by an army.
+      spanish: Tres líneas que ningún ejército pasó.
+    modifiers:
+      army_defence_factor: 0.1
+      max_dig_in: 2
+  - id: MEGANATIONS_ori_cisternas
+    country: null
+    name:
+      english: The Cisterns
+      spanish: Las Cisternas
+    desc:
+      english: A city that cannot be starved of water.
+      spanish: Una ciudad a la que no se le puede cortar el agua.
+    modifiers:
+      attrition: -0.05
+      stability_factor: 0.05
+  - id: MEGANATIONS_ori_ciudad_guardada
+    country: null
+    name:
+      english: The God-Guarded City
+      spanish: La Ciudad Guardada por Dios
+    desc:
+      english: Theotokos on the walls.
+      spanish: La Theotokos en las murallas.
+    modifiers:
+      army_defence_factor: 0.1
+      war_support_factor: 0.05
+  - id: MEGANATIONS_ori_mar_en_llamas
+    country: null
+    name:
+      english: The Sea in Flames
+      spanish: El Mar en Llamas
+    desc:
+      english: Whoever enters the Bosporus burns.
+      spanish: El que entra al Bósforo se quema.
+    modifiers:
+      navy_org_factor: 0.1
+  - id: MEGANATIONS_ori_formula
+    country: null
+    name:
+      english: The Lost Formula
+      spanish: La Fórmula Perdida
+    desc:
+      english: Never written, never lost.
+      spanish: Nunca escrita, nunca perdida.
+    modifiers:
+      research_speed_factor: 0.05
+  - id: MEGANATIONS_ori_fuego
+    country: null
+    name:
+      english: The Fire That Water Cannot Quench
+      spanish: El Fuego que el Agua no Apaga
+    desc:
+      english: Greek fire.
+      spanish: El fuego griego.
+    modifiers:
+      army_attack_factor: 0.1
+  - id: MEGANATIONS_ori_logotetas
+    country: null
+    name:
+      english: The Logothetes
+      spanish: Los Logotetas
+    desc:
+      english: The best bureaucrats in history.
+      spanish: Los mejores burócratas de la historia.
+    modifiers:
+      political_power_gain: 0.1
+  - id: MEGANATIONS_ori_temas
+    country: null
+    name:
+      english: The Themes
+      spanish: Los Temas
+    desc:
+      english: Every province raises its own army.
+      spanish: Cada provincia levanta su propio ejército.
+    modifiers:
+      recruitable_population_factor: 0.05
+  - id: MEGANATIONS_ori_akritai
+    country: null
+    name:
+      english: The Akritai
+      spanish: Los Akritai
+    desc:
+      english: The border guards of the East.
+      spanish: Los guardias de la frontera del Este.
+    modifiers:
+      army_defence_factor: 0.05
+      attrition: -0.05
+  - id: MEGANATIONS_ori_eparca
+    country: null
+    name:
+      english: The Book of the Eparch
+      spanish: El Libro del Eparca
+    desc:
+      english: Every guild knows its rules.
+      spanish: Cada gremio sabe sus reglas.
+    modifiers:
+      industrial_capacity_factory: 0.1
+      consumer_goods_factor: -0.05
+  - id: MEGANATIONS_ori_iconos
+    country: null
+    name:
+      english: The Icons
+      spanish: Los Íconos
+    desc:
+      english: The saints march before the army.
+      spanish: Los santos marchan delante del ejército.
+    modifiers:
+      army_org_factor: 0.05
+  - id: MEGANATIONS_ori_cisma
+    country: null
+    name:
+      english: The Schism
+      spanish: El Cisma
+    desc:
+      english: Two Romes, one throne.
+      spanish: Dos Romas, un solo trono.
+    modifiers:
+      war_support_factor: 0.1
+      stability_factor: 0.05

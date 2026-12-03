@@ -1770,6 +1770,9 @@ sagas:
             size: 0.3
             leader: {english: "Legate Gaius Severo", spanish: "Legado Gaius Severo"}
             portrait: gfx/leaders/ZWM/rebelde_gaius_severo.dds   # 2026-11-22: retrato propio (pedido 50_retratos_rebeldes_anarquias)
+            # 2026-12-02: su propio árbol (spec/54_legion_perdida.yaml)
+            effects:
+            - {effect: focus_tree, value: meganations_legion_perdida_focus}
         close: {english: "No masters.", spanish: "Sin amos."}
       # ---------------------------------------------------------------- Umm Jabbar
       - id: 121

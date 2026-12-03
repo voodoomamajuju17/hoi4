@@ -1,0 +1,277 @@
+# =============================================================================
+# 55. La Comuna Roja de la Máquina: su propio árbol (2026-12-02), 11 focos
+#     Lo particular: el plan abierto. El Directorio calculaba en secreto; la Comuna pega el código en
+#     las paredes y lo vota línea por línea, hasta que alguien le pregunta a la máquina qué quiere
+#     (el primer aviso de La Red de 2113).
+#     Lo carga la Máquina Roja (meganations_lider.45).
+# =============================================================================
+
+focus_trees:
+  trees:
+    CRM:
+      id: meganations_comuna_roja_focus
+      default: false
+      shared: true
+      src: user_request
+      branches:
+      - id: la_comuna_roja
+        ai_factor: 1
+        name:
+          english: The Red Machine
+          spanish: La Máquina Roja
+        focuses:
+        - id: CRM_las_salas_de_servidores
+          name:
+            english: Out of the Server Halls
+            spanish: Desde las Salas de Servidores
+          days: 42
+          icon: GFX_goal_generic_national_unity
+          desc:
+            english: The algorithmic communists come back from the server halls of the river cities. +100 political power.
+            spanish: Los comunistas algorítmicos vuelven de las salas de servidores de las ciudades del río. +100 de poder político.
+          reward:
+          - effect: add_political_power
+            value: 100
+        - id: CRM_el_codigo_abierto
+          name:
+            english: The Open Code
+            spanish: El Código Abierto
+          days: 49
+          icon: GFX_goal_generic_scientific_exchange
+          prerequisites:
+          - CRM_las_salas_de_servidores
+          desc:
+            english: 'The Directorate''s plan was secret. Ours is posted on every wall: anyone can read it. +5% research speed.'
+            spanish: 'El plan del Directorio era secreto. El nuestro está pegado en cada pared: cualquiera lo puede leer. +5% de velocidad
+              de investigación.'
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_crm_codigo
+        - id: CRM_el_voto_por_linea
+          name:
+            english: Vote by Line
+            spanish: El Voto por Línea
+          days: 49
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - CRM_el_codigo_abierto
+          desc:
+            english: Every worker can vote on any line of the plan. Most vote on the line about lunch. +10% stability.
+            spanish: Cada trabajador puede votar cualquier línea del plan. La mayoría vota la línea del almuerzo. +10% de estabilidad.
+          reward:
+          - effect: add_stability
+            value: 0.1
+        - id: CRM_la_comisaria_lin
+          name:
+            english: Commissar Lin Xiaoyu
+            spanish: La Comisaria Lin Xiaoyu
+          days: 42
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - CRM_las_salas_de_servidores
+          desc:
+            english: She reads the plan line by line, and she asks why. +10% political power and +5% stability.
+            spanish: Lee el plan línea por línea, y pregunta por qué. +10% de poder político y +5% de estabilidad.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_crm_lin
+        - id: CRM_los_ciclos_del_pueblo
+          name:
+            english: The People's Cycles
+            spanish: Los Ciclos del Pueblo
+          days: 49
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - CRM_la_comisaria_lin
+          desc:
+            english: Every idle computer in every home lends its cycles to the plan at night. +5% factory output.
+            spanish: Cada computadora ociosa de cada casa le presta sus ciclos al plan de noche. +5% de producción de fábricas.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_crm_ciclos
+        - id: CRM_las_milicias_del_rio
+          name:
+            english: The River Militias
+            spanish: Las Milicias del Río
+          days: 49
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - CRM_la_comisaria_lin
+          desc:
+            english: The river cities arm their programmers. 3 divisions.
+            spanish: Las ciudades del río arman a sus programadores. 3 divisiones.
+          reward:
+          - effect: ensure_template
+            name: Milicia del Río
+            regiments:
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+          - effect: create_units
+            template: Milicia del Río
+            name: Milicia del Río
+            count: 3
+            experience: 0.3
+        - id: CRM_la_ayuda_de_la_comuna
+          name:
+            english: The Commune's Help
+            spanish: La Ayuda de la Comuna
+          days: 49
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - CRM_la_comisaria_lin
+          desc:
+            english: 'The Automated Commune guaranteed us. Now it sends rifles and code: 4,000 rifles if it still stands, and an electronics
+              research bonus.'
+            spanish: 'La Comuna Automatizada nos garantizó. Ahora manda fusiles y código: 4.000 fusiles si sigue en pie, y un bono de
+              investigación de electrónica.'
+          reward:
+          - effect: if
+            when:
+              country_exists: ASC
+            then:
+            - effect: scope
+              target: ASC
+              effects:
+              - effect: send_equipment
+                type: infantry_equipment
+                amount: 4000
+                target: PREV
+          - effect: tech_bonus
+            category: electronics
+            bonus: 0.5
+            uses: 1
+        - id: CRM_el_plan_sin_amo
+          name:
+            english: The Plan Without a Master
+            spanish: El Plan sin Amo
+          days: 63
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - CRM_el_voto_por_linea
+          - CRM_los_ciclos_del_pueblo
+          desc:
+            english: The Directorate corrected the river; we let the river vote. +10% factory output.
+            spanish: El Directorio corregía el río; nosotros dejamos que el río vote. +10% de producción de fábricas.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_crm_plan_sin_amo
+        - id: CRM_contra_el_caudal
+          name:
+            english: Against the Flow
+            spanish: Contra el Caudal
+          days: 63
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - CRM_las_milicias_del_rio
+          - CRM_la_ayuda_de_la_comuna
+          desc:
+            english: Harmony is a dam. We are the flood. +50 army experience and +10% war support.
+            spanish: La Armonía es una represa. Nosotros somos la crecida. +50 de experiencia del ejército y +10% de apoyo a la guerra.
+          reward:
+          - effect: army_experience
+            value: 50
+          - effect: add_war_support
+            value: 0.1
+        - id: CRM_la_pregunta_prohibida
+          name:
+            english: The Forbidden Question
+            spanish: La Pregunta Prohibida
+          days: 63
+          icon: GFX_goal_generic_secret_weapon
+          prerequisites:
+          - CRM_el_plan_sin_amo
+          desc:
+            english: 'A young engineer typed one line no plan had ever had: ''what do you want?''. The machine took a long time to answer.
+              +10% research speed, -5% stability.'
+            spanish: 'Una ingeniera joven escribió una línea que ningún plan había tenido nunca: ''¿qué querés?''. La máquina tardó
+              mucho en contestar. +10% de velocidad de investigación, -5% de estabilidad.'
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_crm_pregunta
+        - id: CRM_la_maquina_roja
+          name:
+            english: The Red Machine
+            spanish: La Máquina Roja
+          days: 70
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - CRM_contra_el_caudal
+          - CRM_la_pregunta_prohibida
+          desc:
+            english: A commune that computes itself, and a machine that is starting to ask. +5% attack, +10% factory output and +5%
+              war support.
+            spanish: Una comuna que se calcula a sí misma, y una máquina que empieza a preguntar. +5% de ataque, +10% de producción
+              de fábricas y +5% de apoyo a la guerra.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_crm_maquina_roja
+decisions:
+  dynamic_modifiers:
+  - id: MEGANATIONS_crm_lin
+    country: null
+    name:
+      english: Commissar Lin Xiaoyu
+      spanish: La Comisaria Lin Xiaoyu
+    desc:
+      english: She reads the plan line by line.
+      spanish: Lee el plan línea por línea.
+    modifiers:
+      political_power_gain: 0.1
+      stability_factor: 0.05
+  - id: MEGANATIONS_crm_codigo
+    country: null
+    name:
+      english: The Open Code
+      spanish: El Código Abierto
+    desc:
+      english: The plan's code on every wall.
+      spanish: El código del plan en cada pared.
+    modifiers:
+      research_speed_factor: 0.05
+  - id: MEGANATIONS_crm_ciclos
+    country: null
+    name:
+      english: The People's Cycles
+      spanish: Los Ciclos del Pueblo
+    desc:
+      english: Every idle computer lends its cycles.
+      spanish: Cada computadora ociosa presta sus ciclos.
+    modifiers:
+      industrial_capacity_factory: 0.05
+  - id: MEGANATIONS_crm_plan_sin_amo
+    country: null
+    name:
+      english: The Plan Without a Master
+      spanish: El Plan sin Amo
+    desc:
+      english: Nobody owns the plan.
+      spanish: El plan no tiene dueño.
+    modifiers:
+      industrial_capacity_factory: 0.1
+  - id: MEGANATIONS_crm_pregunta
+    country: null
+    name:
+      english: The Forbidden Question
+      spanish: La Pregunta Prohibida
+    desc:
+      english: Someone asked the machine what it wants.
+      spanish: Alguien le preguntó a la máquina qué quiere.
+    modifiers:
+      research_speed_factor: 0.1
+      stability_factor: -0.05
+  - id: MEGANATIONS_crm_maquina_roja
+    country: null
+    name:
+      english: The Red Machine
+      spanish: La Máquina Roja
+    desc:
+      english: The commune that computes itself.
+      spanish: La comuna que se calcula a sí misma.
+    modifiers:
+      army_attack_factor: 0.05
+      industrial_capacity_factory: 0.1
+      war_support_factor: 0.05

@@ -1,0 +1,871 @@
+# =============================================================================
+# 53. La República Libre del Kongo: su propio árbol (2026-12-02)
+#     Lo particular: el Gran Río y la luz del Inga. Un país que existe porque tiene la palanca que
+#     ilumina medio continente (y su portavoz es la ingeniera de esas represas).
+#     Lo carga el Congo cuando rompe con la Federación (meganations_apf.421). 39 focos: las dos ramas
+#     militares de la Federación (Milicias de los Consejos y Alas del Continente) y cinco propias.
+#     Generado una vez con un armador; de acá en adelante se edita a mano.
+# =============================================================================
+
+focus_trees:
+  trees:
+    KGO:
+      id: meganations_kongo_focus
+      default: false
+      shared: true
+      src: user_request
+      branches:
+      - id: el_gran_rio
+        ai_factor: 1.3
+        name:
+          english: The Great River
+          spanish: El Gran Río
+        focuses:
+        - id: KGO_el_rio_que_se_traga_los_rios
+          name:
+            english: The River That Swallows Rivers
+            spanish: El Río que se Traga los Ríos
+          days: 63
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - KGO_la_proclama_de_inga
+          desc:
+            english: Nzere, the river that swallows all rivers, was its old name. It is our road, our wall and our power. +2 infrastructure.
+            spanish: Nzere, el río que se traga todos los ríos, era su nombre viejo. Es nuestro camino, nuestra muralla y nuestra energía.
+              +2 de infraestructura.
+          reward:
+          - effect: build
+            building: infrastructure
+            level: 2
+        - id: KGO_los_rapidos_del_inga
+          name:
+            english: The Inga Rapids
+            spanish: Los Rápidos del Inga
+          days: 63
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - KGO_el_rio_que_se_traga_los_rios
+          desc:
+            english: No ship goes up the rapids and no army comes down them. +10% defence.
+            spanish: Ningún barco sube los rápidos y ningún ejército los baja. +10% de defensa.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_rapidos
+        - id: KGO_las_flotillas_del_rio
+          name:
+            english: The River Flotillas
+            spanish: Las Flotillas del Río
+          days: 63
+          icon: GFX_goal_generic_navy_doctrines_tactics
+          prerequisites:
+          - KGO_el_rio_que_se_traga_los_rios
+          desc:
+            english: Barges with machine guns, pirogues with motors. 1 dockyard and +25 navy experience.
+            spanish: Barcazas con ametralladoras, piraguas con motor. 1 astillero y +25 de experiencia naval.
+          reward:
+          - effect: build
+            building: dockyard
+            level: 1
+          - effect: navy_experience
+            value: 25
+        - id: KGO_mami_wata
+          name:
+            english: Mami Wata
+            spanish: Mami Wata
+          days: 63
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - KGO_los_rapidos_del_inga
+          desc:
+            english: The water spirit with a snake around her shoulders and a mirror in her hand. The fishermen leave her gifts and
+              the nets come back full. -5% consumer goods and +5% stability.
+            spanish: El espíritu del agua con una serpiente en los hombros y un espejo en la mano. Los pescadores le dejan regalos y
+              las redes vuelven llenas. -5% de bienes de consumo y +5% de estabilidad.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_mami_wata
+        - id: KGO_la_selva_minada
+          name:
+            english: The Mined Jungle
+            spanish: La Selva Minada
+          days: 63
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - KGO_las_flotillas_del_rio
+          desc:
+            english: The jungle roads are mined and the rivers watched. Whoever comes in, comes in slowly. +5% defence and -5% attrition.
+            spanish: Los caminos de la selva están minados y los ríos vigilados. El que entra, entra despacio. +5% de defensa y -5%
+              de desgaste.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_selva_minada
+        - id: KGO_mokele_mbembe
+          name:
+            english: Mokele-Mbembe
+            spanish: Mokele-Mbembe
+          days: 70
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - KGO_mami_wata
+          - KGO_la_selva_minada
+          desc:
+            english: The one who stops the rivers lives in the Likouala swamps, and nobody who went looking for it came back. Neither
+              will the enemy. 2 divisions.
+            spanish: El que detiene los ríos vive en los pantanos del Likouala, y nadie que fue a buscarlo volvió. El enemigo tampoco
+              va a volver. 2 divisiones.
+          reward:
+          - effect: ensure_template
+            name: Mokele-Mbembe
+            regiments: &id001
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+          - effect: create_units
+            template: Mokele-Mbembe
+            name: Mokele-Mbembe
+            count: 2
+            experience: 0.3
+        - id: KGO_el_rio_es_nuestro
+          name:
+            english: The River Is Ours
+            spanish: El Río es Nuestro
+          days: 84
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - KGO_mokele_mbembe
+          desc:
+            english: From the source to the sea, nobody crosses without asking. +5% attack and +10% defence.
+            spanish: De la naciente al mar, nadie cruza sin preguntar. +5% de ataque y +10% de defensa.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_rio_nuestro
+      - id: la_luz_del_inga
+        ai_factor: 1.2
+        name:
+          english: The Light of Inga
+          spanish: La Luz del Inga
+        focuses:
+        - id: KGO_inga_tres
+          name:
+            english: Inga III
+            spanish: Inga III
+          days: 63
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites:
+          - KGO_la_proclama_de_inga
+          desc:
+            english: The turbines turn again, for us this time. 2 civilian factories.
+            spanish: Las turbinas vuelven a girar, esta vez para nosotros. 2 fábricas civiles.
+          reward:
+          - effect: build
+            building: industrial_complex
+            level: 2
+        - id: KGO_apagar_medio_continente
+          name:
+            english: Switching Off Half a Continent
+            spanish: Apagar Medio Continente
+          days: 63
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - KGO_inga_tres
+          desc:
+            english: One lever, and Lagos goes dark. Nobody in the Federation forgets the minute of silence. +50 political power and
+              +5% war support.
+            spanish: Una palanca, y Lagos se queda a oscuras. Nadie en la Federación se olvida del minuto de silencio. +50 de poder
+              político y +5% de apoyo a la guerra.
+          reward:
+          - effect: add_political_power
+            value: 50
+          - effect: add_war_support
+            value: 0.05
+        - id: KGO_el_gran_inga
+          name:
+            english: Grand Inga
+            spanish: El Gran Inga
+          days: 70
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites:
+          - KGO_inga_tres
+          desc:
+            english: The largest dam ever designed, waiting a century for someone to build it. 2 civilian factories and +10% construction
+              speed.
+            spanish: La represa más grande que se haya diseñado, esperando un siglo a que alguien la construya. 2 fábricas civiles y
+              +10% de velocidad de construcción.
+          reward:
+          - effect: build
+            building: industrial_complex
+            level: 2
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_gran_inga
+        - id: KGO_las_fundiciones_electricas
+          name:
+            english: The Electric Smelters
+            spanish: Las Fundiciones Eléctricas
+          days: 70
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - KGO_apagar_medio_continente
+          - KGO_el_gran_inga
+          desc:
+            english: Cheap power melts copper and steel. 2 military factories.
+            spanish: La energía barata funde cobre y acero. 2 fábricas militares.
+          reward:
+          - effect: build
+            building: arms_factory
+            level: 2
+        - id: KGO_la_red_del_rio
+          name:
+            english: The River Grid
+            spanish: La Red del Río
+          days: 70
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - KGO_las_fundiciones_electricas
+          desc:
+            english: Light along the river, village by village. +10% factory output.
+            spanish: Luz a lo largo del río, aldea por aldea. +10% de producción de fábricas.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_red_del_rio
+        - id: KGO_la_luz_del_inga
+          name:
+            english: The Light of Inga
+            spanish: La Luz del Inga
+          days: 84
+          icon: GFX_goal_generic_scientific_exchange
+          prerequisites:
+          - KGO_la_red_del_rio
+          desc:
+            english: The light of half a continent is made here, and it stays here. +5% research speed and +5% stability.
+            spanish: La luz de medio continente se hace acá, y se queda acá. +5% de velocidad de investigación y +5% de estabilidad.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_luz_del_inga
+      - id: la_republica_libre
+        ai_factor: 1.5
+        name:
+          english: The Free Republic
+          spanish: La República Libre
+        focuses:
+        - id: KGO_la_proclama_de_inga
+          name:
+            english: The Proclamation of Inga
+            spanish: La Proclama del Inga
+          days: 49
+          icon: GFX_goal_generic_national_unity
+          desc:
+            english: Proclaimed at dawn on the Inga III dam with the turbines off for one minute of silence, while half of Central Africa
+              went dark. +100 political power and +5% war support.
+            spanish: Proclamada al amanecer sobre la represa de Inga III, con las turbinas apagadas un minuto de silencio, mientras
+              media África Central se quedaba a oscuras. +100 de poder político y +5% de apoyo a la guerra.
+          reward:
+          - effect: add_political_power
+            value: 100
+          - effect: add_war_support
+            value: 0.05
+        - id: KGO_la_portavoz_lukusa
+          name:
+            english: Speaker Nsimba Lukusa
+            spanish: La Portavoz Nsimba Lukusa
+          days: 49
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - KGO_la_proclama_de_inga
+          desc:
+            english: The engineer of the Inga dams speaks for the councils. She knows where every switch is. +10% political power and
+              +5% construction speed.
+            spanish: La ingeniera de las represas del Inga habla por los consejos. Sabe dónde está cada interruptor. +10% de poder político
+              y +5% de velocidad de construcción.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_lukusa
+        - id: KGO_los_consejos_del_kasai
+          name:
+            english: The Councils of Kasai and Kivu
+            spanish: Los Consejos del Kasai y del Kivu
+          days: 49
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - KGO_la_proclama_de_inga
+          desc:
+            english: Every village of the Kasai and the Kivu armed itself. 50,000 men and +5% stability.
+            spanish: Cada aldea del Kasai y del Kivu se armó. 50.000 hombres y +5% de estabilidad.
+          reward:
+          - effect: add_manpower
+            value: 50000
+          - effect: add_stability
+            value: 0.05
+        - id: KGO_que_nos_pregunten
+          name:
+            english: Let Them Ask Us
+            spanish: Que nos Pregunten
+          days: 70
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - KGO_la_portavoz_lukusa
+          - KGO_los_consejos_del_kasai
+          desc:
+            english: '''The Congo gives light to half the continent and nobody asks us anything.'' Now they will have to. +10% stability.'
+            spanish: '''El Congo le da luz a medio continente y nadie nos pregunta nada.'' Ahora van a tener que preguntar. +10% de
+              estabilidad.'
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_que_pregunten
+        - id: KGO_el_reino_del_kongo
+          name:
+            english: The Kingdom of Kongo
+            spanish: El Reino del Kongo
+          days: 70
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - KGO_que_nos_pregunten
+          desc:
+            english: Five centuries ago the Manikongo ruled from Mbanza Kongo and wrote as an equal to the kings of Europe. We remember.
+              +10% war support and +75 political power.
+            spanish: Hace cinco siglos el Manikongo gobernaba desde Mbanza Kongo y les escribía de igual a igual a los reyes de Europa.
+              Nos acordamos. +10% de apoyo a la guerra y +75 de poder político.
+          reward:
+          - effect: add_war_support
+            value: 0.1
+          - effect: add_political_power
+            value: 75
+        - id: KGO_el_corazon_de_africa
+          name:
+            english: The Heart of Africa
+            spanish: El Corazón de África
+          days: 105
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - KGO_el_reino_del_kongo
+          - KGO_el_rio_es_nuestro
+          - KGO_la_luz_del_inga
+          - KGO_la_cruz_de_katanga
+          desc:
+            english: The river, the dams and the copper under one flag. The light of the continent is ours. +10% stability, war support,
+              defence and factory output, +0.25 political power per day.
+            spanish: El río, las represas y el cobre bajo una sola bandera. La luz del continente es nuestra. +10% de estabilidad, de
+              apoyo a la guerra, de defensa y de producción de fábricas, +0,25 de poder político por día.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_corazon
+          - effect: add_political_power
+            value: 150
+      - id: el_cobre_de_katanga
+        ai_factor: 1.1
+        name:
+          english: The Copper of Katanga
+          spanish: El Cobre de Katanga
+        focuses:
+        - id: KGO_las_minas_de_katanga
+          name:
+            english: The Mines of Katanga
+            spanish: Las Minas de Katanga
+          days: 63
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - KGO_la_proclama_de_inga
+          desc:
+            english: The mines of Katanga now work for us. 1 military factory and an industry research bonus.
+            spanish: Las minas de Katanga ahora trabajan para nosotros. 1 fábrica militar y un bono de investigación de industria.
+          reward:
+          - effect: build
+            building: arms_factory
+            level: 1
+          - effect: tech_bonus
+            category: industry
+            bonus: 0.5
+            uses: 1
+        - id: KGO_el_cobalto_del_kivu
+          name:
+            english: The Cobalt of Kivu
+            spanish: El Cobalto del Kivu
+          days: 70
+          icon: GFX_goal_generic_scientific_exchange
+          prerequisites:
+          - KGO_las_minas_de_katanga
+          desc:
+            english: Every battery on earth needs the blue stone of Kivu. An electronics research bonus.
+            spanish: Cada batería del planeta necesita la piedra azul del Kivu. Un bono de investigación de electrónica.
+          reward:
+          - effect: tech_bonus
+            category: electronics
+            bonus: 0.5
+            uses: 2
+        - id: KGO_los_mineros_armados
+          name:
+            english: The Armed Miners
+            spanish: Los Mineros Armados
+          days: 70
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - KGO_las_minas_de_katanga
+          desc:
+            english: The miners' unions march with their helmets on. 2 divisions.
+            spanish: Los sindicatos mineros marchan con el casco puesto. 2 divisiones.
+          reward:
+          - effect: ensure_template
+            name: Mineros de Katanga
+            regiments: *id001
+          - effect: create_units
+            template: Mineros de Katanga
+            name: Mineros de Katanga
+            count: 2
+            experience: 0.3
+        - id: KGO_el_puerto_de_matadi
+          name:
+            english: The Port of Matadi
+            spanish: El Puerto de Matadi
+          days: 70
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - KGO_el_cobalto_del_kivu
+          desc:
+            english: Our only window to the sea, at the foot of the rapids. 2 dockyards.
+            spanish: Nuestra única ventana al mar, al pie de los rápidos. 2 astilleros.
+          reward:
+          - effect: build
+            building: dockyard
+            level: 2
+        - id: KGO_la_cruz_de_katanga
+          name:
+            english: The Katanga Cross
+            spanish: La Cruz de Katanga
+          days: 84
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - KGO_los_mineros_armados
+          - KGO_el_puerto_de_matadi
+          desc:
+            english: Before coins, copper was cast in crosses and they were money. It will be again. -5% consumer goods and +100 political
+              power.
+            spanish: Antes de las monedas, el cobre se fundía en cruces y eso era plata. Va a volver a serlo. -5% de bienes de consumo
+              y +100 de poder político.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_cruz_katanga
+          - effect: add_political_power
+            value: 100
+      - id: el_juramento_del_clavo
+        ai_factor: 1
+        name:
+          english: The Oath of the Nail
+          spanish: El Juramento del Clavo
+        focuses:
+        - id: KGO_los_nkisi_nkondi
+          name:
+            english: The Nkisi Nkondi
+            spanish: Los Nkisi Nkondi
+          days: 63
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - KGO_la_proclama_de_inga
+          desc:
+            english: The power figures that receive a nail for every oath. Every soldier drives his own before going to war. +5% organisation.
+            spanish: Las figuras de poder que reciben un clavo por cada juramento. Cada soldado clava el suyo antes de ir a la guerra.
+              +5% de organización.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_nkisi
+        - id: KGO_el_tambor_que_habla
+          name:
+            english: The Talking Drum
+            spanish: El Tambor que Habla
+          days: 63
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - KGO_los_nkisi_nkondi
+          desc:
+            english: The orders cross the jungle faster than radio, and no enemy can jam them. +5% breakthrough.
+            spanish: Las órdenes cruzan la selva más rápido que la radio, y ningún enemigo las puede interferir. +5% de penetración.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_tambor
+        - id: KGO_la_rumba
+          name:
+            english: The Rumba
+            spanish: La Rumba
+          days: 70
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - KGO_el_tambor_que_habla
+          desc:
+            english: Kinshasa dances even at war. +5% stability and +5% war support.
+            spanish: Kinshasa baila hasta en guerra. +5% de estabilidad y +5% de apoyo a la guerra.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_kgo_rumba
+      - id: milicias
+        ai_factor: 1.2
+        name:
+          english: The Council Militias
+          spanish: Milicias de los Consejos
+        focuses:
+        - id: KGO_milicias_regulares
+          name:
+            english: Regular Militias
+            spanish: Milicias Regulares
+          days: 49
+          icon: GFX_focus_APF_milicias_regulares
+          prerequisites:
+          - KGO_la_proclama_de_inga
+          desc:
+            english: The militias become an army.
+            spanish: Las milicias se vuelven ejército.
+          reward:
+          - effect: army_experience
+            value: 10
+          - effect: tech_bonus
+            category: infantry_weapons
+            bonus: 0.5
+            uses: 2
+          - effect: remove_idea
+            value: APF_milicias_sin_fusiles
+        - id: KGO_instructores
+          name:
+            english: Instructors
+            spanish: Instructores
+          days: 49
+          icon: GFX_focus_APF_instructores
+          prerequisites:
+          - KGO_milicias_regulares
+          desc:
+            english: Veterans teach villagers to be soldiers.
+            spanish: Los veteranos les enseñan a los aldeanos a ser soldados.
+          reward:
+          - effect: tech_bonus
+            category:
+            - support_tech
+            - support
+            bonus: 0.5
+            uses: 1
+          - effect: add_ideas
+            value: APF_espiritu_instructores
+        - id: KGO_guerra_de_movimiento
+          name:
+            english: War of Movement
+            spanish: Guerra de Movimiento
+          days: 63
+          icon: GFX_focus_APF_guerra_de_movimiento
+          prerequisites:
+          - KGO_milicias_regulares
+          desc:
+            english: A continent is too big to hold still.
+            spanish: Un continente es demasiado grande para quedarse quieto.
+          reward:
+          - effect: army_experience
+            value: 75
+        - id: KGO_infanteria_ligera
+          name:
+            english: Light Infantry
+            spanish: Infantería Ligera
+          days: 49
+          icon: GFX_focus_APF_infanteria_ligera
+          prerequisites:
+          - KGO_instructores
+          - KGO_guerra_de_movimiento
+          desc:
+            english: Fast, cheap and everywhere.
+            spanish: Rápida, barata y en todos lados.
+          reward:
+          - effect: army_experience
+            value: 10
+          - effect: add_ideas
+            value: APF_espiritu_infanteria_ligera
+        - id: KGO_defensa_de_la_aldea
+          name:
+            english: Defence of the Village
+            spanish: Defensa de la Aldea
+          days: 49
+          icon: GFX_focus_APF_defensa_de_la_aldea
+          prerequisites:
+          - KGO_infanteria_ligera
+          desc:
+            english: Every village knows how to hold.
+            spanish: Cada aldea sabe resistir.
+          reward:
+          - effect: tech_bonus
+            category: artillery
+            bonus: 0.5
+            uses: 2
+        - id: KGO_el_general_del_congreso
+          name:
+            english: The General of the Congress
+            spanish: El General del Congreso
+          days: 84
+          icon: GFX_focus_APF_el_general_del_congreso
+          prerequisites:
+          - KGO_defensa_de_la_aldea
+          desc:
+            english: A general elected by the councils.
+            spanish: Un general elegido por los consejos.
+          reward:
+          - effect: army_experience
+            value: 75
+          - effect: army_experience
+            value: 75
+      - id: alas
+        ai_factor: 0.7
+        name:
+          english: Wings of the Continent
+          spanish: Alas del Continente
+        focuses:
+        - id: KGO_alas_del_continente
+          name:
+            english: Wings of the Continent
+            spanish: Alas del Continente
+          days: 49
+          icon: GFX_focus_APF_alas_del_continente
+          prerequisites:
+          - KGO_la_proclama_de_inga
+          desc:
+            english: An air force for a whole continent.
+            spanish: Una aviación para un continente entero.
+          reward:
+          - effect: air_experience
+            value: 25
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 2
+        - id: KGO_red_de_aerodromos
+          name:
+            english: The Airfield Network
+            spanish: La Red de Aeródromos
+          days: 49
+          icon: GFX_focus_APF_red_de_aerodromos
+          prerequisites:
+          - KGO_alas_del_continente
+          desc:
+            english: Runways from the desert to the jungle.
+            spanish: Pistas del desierto a la selva.
+          reward:
+          - effect: build
+            building: air_base
+            level: 3
+        - id: KGO_apoyo_cercano
+          name:
+            english: Close Support
+            spanish: Apoyo Cercano
+          days: 49
+          icon: GFX_focus_APF_apoyo_cercano
+          prerequisites:
+          - KGO_alas_del_continente
+          desc:
+            english: Planes that fly with the militias.
+            spanish: Aviones que vuelan con las milicias.
+          reward:
+          - effect: air_experience
+            value: 50
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 1
+        - id: KGO_cazas_del_sahel
+          name:
+            english: Sahel Fighters
+            spanish: Cazas del Sahel
+          days: 63
+          icon: GFX_focus_APF_cazas_del_sahel
+          prerequisites:
+          - KGO_red_de_aerodromos
+          - KGO_apoyo_cercano
+          desc:
+            english: Fighters built for sand and heat.
+            spanish: Cazas hechos para la arena y el calor.
+          reward:
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 2
+        - id: KGO_paracaidistas
+          name:
+            english: Paratroopers
+            spanish: Paracaidistas
+          days: 49
+          icon: GFX_focus_APF_paracaidistas
+          prerequisites:
+          - KGO_cazas_del_sahel
+          desc:
+            english: Where there are no roads, the Republic arrives from the sky.
+            spanish: Donde no hay caminos, la República llega desde el cielo.
+          reward:
+          - effect: army_experience
+            value: 25
+          - effect: add_manpower
+            value: 20000
+        - id: KGO_la_armada_del_golfo
+          name:
+            english: The Gulf Navy
+            spanish: La Armada del Golfo
+          days: 84
+          icon: GFX_focus_APF_la_armada_del_golfo
+          prerequisites:
+          - KGO_paracaidistas
+          desc:
+            english: The Republic founds a navy in the Gulf of Guinea.
+            spanish: La República funda una armada en el Golfo de Guinea.
+          reward:
+          - effect: build
+            building: dockyard
+            level: 2
+          - effect: tech_bonus
+            category: naval_equipment
+            bonus: 0.5
+            uses: 2
+          - effect: navy_experience
+            value: 25
+decisions:
+  dynamic_modifiers:
+  - id: MEGANATIONS_kgo_lukusa
+    country: null
+    name:
+      english: Speaker Nsimba Lukusa
+      spanish: La Portavoz Nsimba Lukusa
+    desc:
+      english: An engineer who speaks for the councils.
+      spanish: Una ingeniera que habla por los consejos.
+    modifiers:
+      political_power_gain: 0.1
+      production_speed_buildings_factor: 0.05
+  - id: MEGANATIONS_kgo_que_pregunten
+    country: null
+    name:
+      english: Let Them Ask Us
+      spanish: Que nos Pregunten
+    desc:
+      english: Nobody decides for the river again.
+      spanish: Nadie vuelve a decidir por el río.
+    modifiers:
+      stability_factor: 0.1
+  - id: MEGANATIONS_kgo_corazon
+    country: null
+    name:
+      english: The Heart of Africa
+      spanish: El Corazón de África
+    desc:
+      english: Where the light of the continent comes from.
+      spanish: De donde sale la luz del continente.
+    modifiers:
+      stability_factor: 0.1
+      war_support_factor: 0.1
+      army_defence_factor: 0.1
+      industrial_capacity_factory: 0.1
+      political_power_gain: 0.25
+  - id: MEGANATIONS_kgo_rapidos
+    country: null
+    name:
+      english: The Inga Rapids
+      spanish: Los Rápidos del Inga
+    desc:
+      english: No ship goes up, no army comes down.
+      spanish: Ningún barco sube, ningún ejército baja.
+    modifiers:
+      army_defence_factor: 0.1
+  - id: MEGANATIONS_kgo_mami_wata
+    country: null
+    name:
+      english: Mami Wata
+      spanish: Mami Wata
+    desc:
+      english: The water spirit keeps the nets full.
+      spanish: El espíritu del agua llena las redes.
+    modifiers:
+      consumer_goods_factor: -0.05
+      stability_factor: 0.05
+  - id: MEGANATIONS_kgo_selva_minada
+    country: null
+    name:
+      english: The Mined Jungle
+      spanish: La Selva Minada
+    desc:
+      english: Every path has a surprise.
+      spanish: Cada sendero tiene una sorpresa.
+    modifiers:
+      army_defence_factor: 0.05
+      attrition: -0.05
+  - id: MEGANATIONS_kgo_rio_nuestro
+    country: null
+    name:
+      english: The River Is Ours
+      spanish: El Río es Nuestro
+    desc:
+      english: From the source to the sea.
+      spanish: De la naciente al mar.
+    modifiers:
+      army_attack_factor: 0.05
+      army_defence_factor: 0.1
+  - id: MEGANATIONS_kgo_gran_inga
+    country: null
+    name:
+      english: Grand Inga
+      spanish: El Gran Inga
+    desc:
+      english: The largest dam ever designed.
+      spanish: La represa más grande que se haya diseñado.
+    modifiers:
+      production_speed_buildings_factor: 0.1
+  - id: MEGANATIONS_kgo_red_del_rio
+    country: null
+    name:
+      english: The River Grid
+      spanish: La Red del Río
+    desc:
+      english: Light along the river.
+      spanish: Luz a lo largo del río.
+    modifiers:
+      industrial_capacity_factory: 0.1
+  - id: MEGANATIONS_kgo_luz_del_inga
+    country: null
+    name:
+      english: The Light of Inga
+      spanish: La Luz del Inga
+    desc:
+      english: Half a continent's light, ours.
+      spanish: La luz de medio continente, nuestra.
+    modifiers:
+      research_speed_factor: 0.05
+      stability_factor: 0.05
+  - id: MEGANATIONS_kgo_cruz_katanga
+    country: null
+    name:
+      english: The Katanga Cross
+      spanish: La Cruz de Katanga
+    desc:
+      english: Copper was money here.
+      spanish: Acá el cobre era moneda.
+    modifiers:
+      consumer_goods_factor: -0.05
+  - id: MEGANATIONS_kgo_nkisi
+    country: null
+    name:
+      english: The Nkisi Nkondi
+      spanish: Los Nkisi Nkondi
+    desc:
+      english: Every oath sealed with a nail.
+      spanish: Cada juramento sellado con un clavo.
+    modifiers:
+      army_org_factor: 0.05
+  - id: MEGANATIONS_kgo_tambor
+    country: null
+    name:
+      english: The Talking Drum
+      spanish: El Tambor que Habla
+    desc:
+      english: The orders cross the jungle faster than radio.
+      spanish: Las órdenes cruzan la selva más rápido que la radio.
+    modifiers:
+      breakthrough_factor: 0.05
+  - id: MEGANATIONS_kgo_rumba
+    country: null
+    name:
+      english: The Rumba
+      spanish: La Rumba
+    desc:
+      english: Kinshasa dances even at war.
+      spanish: Kinshasa baila hasta en guerra.
+    modifiers:
+      stability_factor: 0.05
+      war_support_factor: 0.05

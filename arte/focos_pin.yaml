@@ -130,6 +130,51 @@ materiales:
   JUNTA:
     base: >-
       blackened iron with bone-white enamel and a single eclipse-orange enamel ring
+  # 2026-12-02: las seis rebeliones con árbol propio (las ramas militares usan los pines de la madre)
+  VLH:
+    base: >-
+      hand-forged dark iron with inlaid silver Viking knotwork (Urnes style) and one small piece of
+      Baltic amber; like a Viking-age brooch dug from a grave, real and heavy
+    ramas:
+      el_martillo_de_thor: >-
+        blackened forged iron and polished bronze with hammer marks and one inlay of red enamel
+        like a glowing forge; a blacksmith's piece
+      el_largo_invierno: >-
+        frosted silver with pale ice-blue glass enamel and white rime in the recesses; cold and clean
+  ORI:
+    base: >-
+      gold cloisonne enamel in the Byzantine style: imperial purple, deep blue and white enamel
+      fields between thin gold wires, one small cabochon garnet; like a Byzantine reliquary plaque
+    ramas:
+      la_ciudad: >-
+        carved pale marble set in a gilded bronze frame with one strip of purple enamel; like a
+        fragment of Constantinople's walls turned into a badge
+      el_fuego_griego: >-
+        dark patinated bronze with a deep orange-red translucent enamel that looks like fire, gold
+        edges; an alchemist's secret
+  KGO:
+    base: >-
+      cast red copper (Katanga copper) with a deep green and river-blue enamel and one small
+      golden lightning bolt; proud, heavy, hand-finished
+    ramas:
+      el_gran_rio: >-
+        river-polished dark hardwood with a hammered copper inlay and blue enamel water; like a
+        carved Kongo piece mounted as a badge
+      el_juramento_del_clavo: >-
+        dark carved wood with real small iron nails hammered into it and a copper rim; like a
+        piece of an nkisi figure, ritual and serious
+  LGP:
+    base: >-
+      battered brass and dented sheet iron, a Roman legionary phalera beaten back into shape by
+      hand, red enamel chipped and sand in the cracks; proud and scrappy
+  CRM:
+    base: >-
+      a small rigid plate cut from a real green printed circuit board with red lacquer over half
+      of it, gold traces, framed in brushed aluminium; homemade and revolutionary
+  CDM:
+    base: >-
+      white enamel on blackened silver like a crusader order's cross badge, one deep navy-blue
+      enamel field and a polished brass anchor; monastic and naval
   # 2026-12-01: la Confederación Liberal del Cono Sur (las ramas militares usan los pines del EFE)
   CSL:
     base: >-

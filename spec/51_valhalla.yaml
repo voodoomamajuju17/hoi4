@@ -1,0 +1,951 @@
+# =============================================================================
+# 51. El Reino del Valhalla: su propio árbol (2026-12-02)
+#     Pedido: "Hace los pedidos para las 6 ... Los primeros como el Cono Sur ... Planea el árbol de
+#     focos, hacelo interesante. Tratá de puntualizar sobre algo particular, sin exagerar."
+#     Lo particular: el Ragnarök contra la Máquina. Un reino pagano que nace de quemar los datacenters
+#     de la Comuna; cada mito nórdico es lo que se hace con los restos de la Máquina.
+#     Lo carga la guerra civil de la Comuna (meganations_lider.49). 40 focos: las dos ramas militares
+#     de la Comuna (Enjambres Autónomos y La Flota del Norte, sin el Cómputo) y cinco propias.
+#     Generado una vez con un armador; de acá en adelante se edita a mano.
+# =============================================================================
+
+focus_trees:
+  trees:
+    VLH:
+      id: meganations_valhalla_focus
+      default: false
+      shared: true
+      src: user_request
+      branches:
+      - id: la_senda_de_odin
+        ai_factor: 1.2
+        name:
+          english: The Path of Odin
+          spanish: La Senda de Odín
+        focuses:
+        - id: VLH_nueve_noches_en_el_arbol
+          name:
+            english: Nine Nights on the Tree
+            spanish: Nueve Noches en el Árbol
+          days: 63
+          icon: GFX_goal_generic_scientific_exchange
+          prerequisites:
+          - VLH_la_corona_entre_las_ruinas
+          desc:
+            english: Odin hung nine nights from the World Tree to win the runes. Our engineers spend nine nights inside the Machine's
+              code to learn what it knew. An electronics research bonus.
+            spanish: Odín colgó nueve noches del Árbol del Mundo para ganar las runas. Nuestros ingenieros pasan nueve noches adentro
+              del código de la Máquina para aprender lo que sabía. Un bono de investigación de electrónica.
+          reward:
+          - effect: tech_bonus
+            category: electronics
+            bonus: 0.5
+            uses: 2
+        - id: VLH_hugin_y_munin
+          name:
+            english: Huginn and Muninn
+            spanish: Hugin y Munin
+          days: 63
+          icon: GFX_goal_generic_air_doctrine
+          prerequisites:
+          - VLH_nueve_noches_en_el_arbol
+          desc:
+            english: Thought and Memory, Odin's ravens, fly over the world and come back to tell him everything. Ours are drones painted
+              black. +25 air experience and +5% attack.
+            spanish: Pensamiento y Memoria, los cuervos de Odín, vuelan sobre el mundo y vuelven a contárselo todo. Los nuestros son
+              drones pintados de negro. +25 de experiencia aérea y +5% de ataque.
+          reward:
+          - effect: air_experience
+            value: 25
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_cuervos
+        - id: VLH_las_runas_de_la_victoria
+          name:
+            english: The Victory Runes
+            spanish: Las Runas de la Victoria
+          days: 63
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - VLH_nueve_noches_en_el_arbol
+          desc:
+            english: Tyr's rune is carved on every rifle stock. An infantry weapons research bonus.
+            spanish: La runa de Tyr está tallada en cada culata. Un bono de investigación de armas de infantería.
+          reward:
+          - effect: tech_bonus
+            category: infantry_weapons
+            bonus: 0.5
+            uses: 2
+        - id: VLH_sleipnir
+          name:
+            english: Sleipnir
+            spanish: Sleipnir
+          days: 70
+          icon: GFX_goal_generic_army_tanks
+          prerequisites:
+          - VLH_hugin_y_munin
+          desc:
+            english: Odin's eight-legged horse. Ours has eight wheels and crosses any mud. +25 army experience and an armour research
+              bonus.
+            spanish: El caballo de ocho patas de Odín. El nuestro tiene ocho ruedas y cruza cualquier barro. +25 de experiencia del
+              ejército y un bono de investigación de blindados.
+          reward:
+          - effect: army_experience
+            value: 25
+          - effect: tech_bonus
+            category: armor
+            bonus: 0.5
+            uses: 1
+        - id: VLH_gungnir
+          name:
+            english: Gungnir
+            spanish: Gungnir
+          days: 70
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - VLH_las_runas_de_la_victoria
+          desc:
+            english: The spear that never misses its mark. An artillery research bonus.
+            spanish: La lanza que nunca falla el blanco. Un bono de investigación de artillería.
+          reward:
+          - effect: tech_bonus
+            category: artillery
+            bonus: 0.5
+            uses: 2
+        - id: VLH_los_einherjar
+          name:
+            english: The Einherjar
+            spanish: Los Einherjar
+          days: 70
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - VLH_sleipnir
+          - VLH_gungnir
+          desc:
+            english: The chosen of the fallen, who fight every day and rise every night. 3 divisions and 50,000 men.
+            spanish: Los elegidos de entre los caídos, que pelean cada día y se levantan cada noche. 3 divisiones y 50.000 hombres.
+          reward:
+          - effect: add_manpower
+            value: 50000
+          - effect: ensure_template
+            name: Einherjar
+            regiments:
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - artillery_brigade
+            - artillery_brigade
+          - effect: create_units
+            template: Einherjar
+            name: Einherjar
+            count: 3
+            experience: 0.3
+        - id: VLH_el_salon_de_los_caidos
+          name:
+            english: The Hall of the Fallen
+            spanish: El Salón de los Caídos
+          days: 84
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - VLH_los_einherjar
+          desc:
+            english: 'Valhalla: a hall roofed with shields where the fallen drink with Odin. Nobody here fears dying. +10% attack and
+              +5% organisation.'
+            spanish: 'El Valhalla: un salón techado con escudos donde los caídos beben con Odín. Acá nadie le tiene miedo a morir. +10%
+              de ataque y +5% de organización.'
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_salon
+      - id: el_martillo_de_thor
+        ai_factor: 1.2
+        name:
+          english: Thor's Hammer
+          spanish: El Martillo de Thor
+        focuses:
+        - id: VLH_el_dios_del_trueno
+          name:
+            english: The Thunder God
+            spanish: El Dios del Trueno
+          days: 63
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - VLH_la_corona_entre_las_ruinas
+          desc:
+            english: The Machine's turbines now forge hammers. 1 military factory and +5% war support.
+            spanish: Las turbinas de la Máquina ahora forjan martillos. 1 fábrica militar y +5% de apoyo a la guerra.
+          reward:
+          - effect: build
+            building: arms_factory
+            level: 1
+          - effect: add_war_support
+            value: 0.05
+        - id: VLH_las_forjas_de_nidavellir
+          name:
+            english: The Forges of Niðavellir
+            spanish: Las Forjas de Nidavellir
+          days: 70
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - VLH_el_dios_del_trueno
+          desc:
+            english: The dwarves forged Mjölnir under the mountain. We forge in the Ruhr's old halls. 2 military factories.
+            spanish: Los enanos forjaron Mjölnir bajo la montaña. Nosotros forjamos en las naves viejas del Ruhr. 2 fábricas militares.
+          reward:
+          - effect: build
+            building: arms_factory
+            level: 2
+        - id: VLH_el_cinturon_de_fuerza
+          name:
+            english: The Belt of Strength
+            spanish: El Cinturón de Fuerza
+          days: 70
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - VLH_el_dios_del_trueno
+          desc:
+            english: Megingjörð doubled Thor's strength. Ours is a belt of new rail lines. +10% factory output.
+            spanish: El Megingjörð duplicaba la fuerza de Thor. El nuestro es un cinturón de vías nuevas. +10% de producción de fábricas.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_cinturon
+        - id: VLH_la_serpiente_del_mundo
+          name:
+            english: The World Serpent
+            spanish: La Serpiente del Mundo
+          days: 70
+          icon: GFX_goal_generic_navy_doctrines_tactics
+          prerequisites:
+          - VLH_las_forjas_de_nidavellir
+          desc:
+            english: Jörmungandr circles the earth with its tail in its mouth. Our fleet circles the Baltic. +50 navy experience and
+              2 dockyards.
+            spanish: Jörmungandr rodea la Tierra con la cola en la boca. Nuestra flota rodea el Báltico. +50 de experiencia naval y
+              2 astilleros.
+          reward:
+          - effect: navy_experience
+            value: 50
+          - effect: build
+            building: dockyard
+            level: 2
+        - id: VLH_trueno_sobre_el_rin
+          name:
+            english: Thunder over the Rhine
+            spanish: Trueno sobre el Rin
+          days: 70
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - VLH_el_cinturon_de_fuerza
+          desc:
+            english: Let the Machine try to cross the Rhine. +10% defence.
+            spanish: Que la Máquina intente cruzar el Rin. +10% de defensa.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_trueno
+        - id: VLH_naglfar
+          name:
+            english: Naglfar
+            spanish: Naglfar
+          days: 70
+          icon: GFX_goal_generic_navy_doctrines_tactics
+          prerequisites:
+          - VLH_la_serpiente_del_mundo
+          desc:
+            english: The ship built from dead men's nails sails at the end of the world. Ours sail under the sea. A naval research bonus.
+            spanish: El barco hecho con uñas de muertos navega al fin del mundo. Los nuestros navegan bajo el mar. Un bono de investigación
+              naval.
+          reward:
+          - effect: tech_bonus
+            category: naval_equipment
+            bonus: 0.5
+            uses: 2
+        - id: VLH_mjolnir
+          name:
+            english: Mjölnir
+            spanish: Mjölnir
+          days: 84
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - VLH_trueno_sobre_el_rin
+          - VLH_naglfar
+          desc:
+            english: The hammer that always comes back to the hand that threw it. +10% factory output and +10% construction speed.
+            spanish: El martillo que siempre vuelve a la mano que lo tiró. +10% de producción de fábricas y +10% de velocidad de construcción.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_mjolnir
+      - id: el_reino
+        ai_factor: 1.5
+        name:
+          english: The Kingdom of the Jarls
+          spanish: El Reino de los Jarls
+        focuses:
+        - id: VLH_la_corona_entre_las_ruinas
+          name:
+            english: The Crown among the Ruins
+            spanish: La Corona entre las Ruinas
+          days: 49
+          icon: GFX_goal_generic_national_unity
+          desc:
+            english: Sven Ragnarsson was crowned on a throne of melted servers. The Kingdom has a king; the Machine has an enemy. +100
+              political power and +5% war support.
+            spanish: Sven Ragnarsson fue coronado en un trono de servidores derretidos. El Reino tiene rey; la Máquina tiene enemigo.
+              +100 de poder político y +5% de apoyo a la guerra.
+          reward:
+          - effect: add_political_power
+            value: 100
+          - effect: add_war_support
+            value: 0.05
+        - id: VLH_el_thing
+          name:
+            english: The Thing
+            spanish: El Thing
+          days: 49
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - VLH_la_corona_entre_las_ruinas
+          desc:
+            english: The jarls meet under the open sky, and every free man with a spear has a voice. No screens, no votes counted by
+              machines. +10% stability and +50 political power.
+            spanish: Los jarls se reúnen a cielo abierto y todo hombre libre con una lanza tiene voz. Sin pantallas, sin votos contados
+              por máquinas. +10% de estabilidad y +50 de poder político.
+          reward:
+          - effect: add_stability
+            value: 0.1
+          - effect: add_political_power
+            value: 50
+        - id: VLH_el_jarl_ragnarsson
+          name:
+            english: Jarl Sven Ragnarsson
+            spanish: El Jarl Sven Ragnarsson
+          days: 49
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - VLH_la_corona_entre_las_ruinas
+          desc:
+            english: A king who fights in the first row. +50 army experience and +5% organisation.
+            spanish: Un rey que pelea en la primera fila. +50 de experiencia del ejército y +5% de organización.
+          reward:
+          - effect: army_experience
+            value: 50
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_ragnarsson
+        - id: VLH_los_hijos_de_odin
+          name:
+            english: The Sons of Odin
+            spanish: Los Hijos de Odín
+          days: 70
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - VLH_el_thing
+          - VLH_el_jarl_ragnarsson
+          desc:
+            english: The cells that burned the Machine's datacenters become the king's household. +15% political power and +5% war support.
+            spanish: Las células que quemaron los datacenters de la Máquina se vuelven la casa del rey. +15% de poder político y +5%
+              de apoyo a la guerra.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_hijos_de_odin
+        - id: VLH_las_armas_del_sur
+          name:
+            english: Weapons from the South
+            spanish: Las Armas del Sur
+          days: 70
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - VLH_los_hijos_de_odin
+          desc:
+            english: 'Gaia and Rome guaranteed us when we rose. Now they send rifles: 3,000 from each if they still stand, and a research
+              bonus for industry.'
+            spanish: 'Gaia y Roma nos garantizaron cuando nos levantamos. Ahora mandan fusiles: 3.000 de cada uno si siguen en pie,
+              y un bono de investigación para la industria.'
+          reward:
+          - effect: if
+            when:
+              country_exists: EFE
+            then:
+            - effect: scope
+              target: EFE
+              effects:
+              - effect: send_equipment
+                type: infantry_equipment
+                amount: 3000
+                target: PREV
+          - effect: if
+            when:
+              country_exists: NRE
+            then:
+            - effect: scope
+              target: NRE
+              effects:
+              - effect: send_equipment
+                type: infantry_equipment
+                amount: 3000
+                target: PREV
+          - effect: tech_bonus
+            category: industry
+            bonus: 0.5
+            uses: 2
+        - id: VLH_el_ragnarok
+          name:
+            english: Ragnarök
+            spanish: El Ragnarök
+          days: 105
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - VLH_las_armas_del_sur
+          - VLH_el_salon_de_los_caidos
+          - VLH_mjolnir
+          - VLH_yggdrasil
+          desc:
+            english: The twilight of the Machine. The old world burns, and from its ashes a green one rises, as the songs said. +10%
+              attack, war support, stability and factory output.
+            spanish: El ocaso de la Máquina. El mundo viejo arde y de sus cenizas se levanta uno verde, como decían los cantos. +10%
+              de ataque, de apoyo a la guerra, de estabilidad y de producción de fábricas.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_ragnarok
+          - effect: add_political_power
+            value: 150
+      - id: el_largo_invierno
+        ai_factor: 1
+        name:
+          english: The Long Winter
+          spanish: El Largo Invierno
+        focuses:
+        - id: VLH_el_fimbulvetr
+          name:
+            english: Fimbulvetr
+            spanish: El Fimbulvetr
+          days: 63
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - VLH_la_corona_entre_las_ruinas
+          desc:
+            english: When the datacenters died, their heat died with them, and the cities froze. Three winters in one. We endure. -10%
+              attrition and +5% defence.
+            spanish: Cuando murieron los datacenters, murió su calor, y las ciudades se congelaron. Tres inviernos en uno. Aguantamos.
+              -10% de desgaste y +5% de defensa.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_fimbulvetr
+        - id: VLH_las_valquirias
+          name:
+            english: The Valkyries
+            spanish: Las Valquirias
+          days: 63
+          icon: GFX_goal_generic_air_doctrine
+          prerequisites:
+          - VLH_el_fimbulvetr
+          desc:
+            english: The choosers of the slain ride the sky. Our pilots paint wings on their helmets. +50 air experience and an air
+              research bonus.
+            spanish: Las que eligen a los caídos cabalgan el cielo. Nuestras pilotos se pintan alas en el casco. +50 de experiencia
+              aérea y un bono de investigación aérea.
+          reward:
+          - effect: air_experience
+            value: 50
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 1
+        - id: VLH_las_manzanas_de_idun
+          name:
+            english: The Apples of Iðunn
+            spanish: Las Manzanas de Idun
+          days: 63
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - VLH_el_fimbulvetr
+          desc:
+            english: The gods stayed young eating Iðunn's apples. We plant orchards in the empty server halls. -5% consumer goods and
+              +5% stability.
+            spanish: Los dioses seguían jóvenes comiendo las manzanas de Idun. Nosotros plantamos huertos en las salas de servidores
+              vacías. -5% de bienes de consumo y +5% de estabilidad.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_idun
+        - id: VLH_las_nornas
+          name:
+            english: The Norns
+            spanish: Las Nornas
+          days: 70
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - VLH_las_valquirias
+          - VLH_las_manzanas_de_idun
+          desc:
+            english: Three women at the root of the tree weave what was, what is and what will be. No algorithm predicts us now. +10%
+              stability and +100 political power.
+            spanish: Tres mujeres al pie del árbol tejen lo que fue, lo que es y lo que va a ser. Ya no nos predice ningún algoritmo.
+              +10% de estabilidad y +100 de poder político.
+          reward:
+          - effect: add_stability
+            value: 0.1
+          - effect: add_political_power
+            value: 100
+        - id: VLH_yggdrasil
+          name:
+            english: Yggdrasil
+            spanish: Yggdrasil
+          days: 84
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - VLH_las_nornas
+          desc:
+            english: A forest grows out of the dead datacenters. The World Tree has roots again. +10% stability and +5% recruitable
+              population.
+            spanish: Un bosque crece de los datacenters muertos. El Árbol del Mundo vuelve a tener raíces. +10% de estabilidad y +5%
+              de población reclutable.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_yggdrasil
+      - id: del_silicio_al_hierro
+        ai_factor: 1
+        name:
+          english: From Silicon to Iron
+          spanish: Del Silicio al Hierro
+        focuses:
+        - id: VLH_arrancar_los_servidores
+          name:
+            english: Tear Out the Servers
+            spanish: Arrancar los Servidores
+          days: 63
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites:
+          - VLH_la_corona_entre_las_ruinas
+          desc:
+            english: The copper in the Machine's cables is worth more than its thoughts. 2 civilian factories and +50 political power.
+            spanish: El cobre de los cables de la Máquina vale más que sus pensamientos. 2 fábricas civiles y +50 de poder político.
+          reward:
+          - effect: build
+            building: industrial_complex
+            level: 2
+          - effect: add_political_power
+            value: 50
+        - id: VLH_el_hierro_de_kiruna
+          name:
+            english: The Iron of Kiruna
+            spanish: El Hierro de Kiruna
+          days: 70
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - VLH_arrancar_los_servidores
+          desc:
+            english: The mountain of iron under the Arctic Circle feeds every forge of the Kingdom. 1 military factory and an industry
+              research bonus.
+            spanish: La montaña de hierro bajo el Círculo Polar alimenta cada forja del Reino. 1 fábrica militar y un bono de investigación
+              de industria.
+          reward:
+          - effect: build
+            building: arms_factory
+            level: 1
+          - effect: tech_bonus
+            category: industry
+            bonus: 0.5
+            uses: 1
+        - id: VLH_la_ruta_del_ambar
+          name:
+            english: The Amber Road
+            spanish: La Ruta del Ámbar
+          days: 70
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - VLH_el_hierro_de_kiruna
+          desc:
+            english: Baltic amber travels south again, and grain comes back. 1 dockyard and -5% consumer goods.
+            spanish: El ámbar del Báltico vuelve a viajar al sur, y vuelve el grano. 1 astillero y -5% de bienes de consumo.
+          reward:
+          - effect: build
+            building: dockyard
+            level: 1
+          - effect: dynamic_modifier
+            id: MEGANATIONS_vlh_ambar
+      - id: enjambres
+        ai_factor: 1.5
+        name:
+          english: Autonomous Swarms
+          spanish: Enjambres Autónomos
+        focuses:
+        - id: VLH_drones_de_infanteria
+          name:
+            english: Infantry Drones
+            spanish: Drones de Infantería
+          days: 49
+          icon: GFX_focus_ASC_drones_de_infanteria
+          prerequisites:
+          - VLH_la_corona_entre_las_ruinas
+          desc:
+            english: The first autonomous squads join the line.
+            spanish: Las primeras escuadras autónomas entran a la línea.
+          reward:
+          - effect: army_experience
+            value: 10
+          - effect: tech_bonus
+            category: infantry_weapons
+            bonus: 0.5
+            uses: 1
+          - effect: remove_idea
+            value: ASC_frente_agotado
+        - id: VLH_columnas_autonomas
+          name:
+            english: Autonomous Columns
+            spanish: Columnas Autónomas
+          days: 49
+          icon: GFX_focus_ASC_columnas_autonomas
+          prerequisites:
+          - VLH_drones_de_infanteria
+          desc:
+            english: Trucks without drivers, supply without rest.
+            spanish: Camiones sin chofer, suministro sin descanso.
+          reward:
+          - effect: tech_bonus
+            category: armor
+            bonus: 0.5
+            uses: 1
+        - id: VLH_mando_por_red
+          name:
+            english: Networked Command
+            spanish: Mando por Red
+          days: 63
+          icon: GFX_focus_ASC_mando_por_red
+          prerequisites:
+          - VLH_drones_de_infanteria
+          desc:
+            english: Every unit sees what every other unit sees.
+            spanish: Cada unidad ve lo que ven todas las demás.
+          reward:
+          - effect: tech_bonus
+            category: electronics
+            bonus: 0.5
+            uses: 1
+        - id: VLH_mantenimiento_predictivo
+          name:
+            english: Predictive Maintenance
+            spanish: Mantenimiento Predictivo
+          days: 49
+          icon: GFX_focus_ASC_mantenimiento_predictivo
+          prerequisites:
+          - VLH_columnas_autonomas
+          - VLH_mando_por_red
+          desc:
+            english: The machine is repaired before it breaks.
+            spanish: La máquina se arregla antes de romperse.
+          reward:
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: arms_factory
+              level: 1
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: arms_factory
+              level: 1
+        - id: VLH_blindados_sin_tripulacion
+          name:
+            english: Crewless Armour
+            spanish: Blindados sin Tripulación
+          days: 63
+          icon: GFX_focus_ASC_blindados_sin_tripulacion
+          prerequisites:
+          - VLH_mantenimiento_predictivo
+          desc:
+            english: Tanks with nobody inside.
+            spanish: Tanques sin nadie adentro.
+          reward:
+          - effect: army_experience
+            value: 10
+          - effect: tech_bonus
+            category: armor
+            bonus: 0.5
+            uses: 2
+        - id: VLH_doctrina_del_enjambre
+          name:
+            english: The Swarm Doctrine
+            spanish: La Doctrina del Enjambre
+          days: 84
+          icon: GFX_focus_ASC_doctrina_del_enjambre
+          prerequisites:
+          - VLH_blindados_sin_tripulacion
+          desc:
+            english: A hundred small machines instead of one big one.
+            spanish: Cien máquinas chicas en vez de una grande.
+          reward:
+          - effect: add_ideas
+            value: ASC_enjambre
+      - id: flota_del_norte
+        ai_factor: 1
+        name:
+          english: The Northern Fleet
+          spanish: La Flota del Norte
+        focuses:
+        - id: VLH_submarinos_autonomos
+          name:
+            english: Autonomous Submarines
+            spanish: Submarinos Autónomos
+          days: 49
+          icon: GFX_focus_ASC_submarinos_autonomos
+          prerequisites:
+          - VLH_la_corona_entre_las_ruinas
+          desc:
+            english: Hunters that never surface.
+            spanish: Cazadores que nunca salen a la superficie.
+          reward:
+          - effect: navy_experience
+            value: 10
+          - effect: tech_bonus
+            category: naval_equipment
+            bonus: 0.5
+            uses: 1
+        - id: VLH_patrulla_del_baltico
+          name:
+            english: The Baltic Patrol
+            spanish: La Patrulla del Báltico
+          days: 49
+          icon: GFX_focus_ASC_patrulla_del_baltico
+          prerequisites:
+          - VLH_submarinos_autonomos
+          desc:
+            english: The Baltic is an inner sea again.
+            spanish: El Báltico vuelve a ser un mar interior.
+          reward:
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+        - id: VLH_enjambres_aereos
+          name:
+            english: Air Swarms
+            spanish: Enjambres Aéreos
+          days: 63
+          icon: GFX_focus_ASC_enjambres_aereos
+          prerequisites:
+          - VLH_la_corona_entre_las_ruinas
+          desc:
+            english: Clouds of small drones instead of squadrons.
+            spanish: Nubes de drones chicos en vez de escuadrillas.
+          reward:
+          - effect: air_experience
+            value: 25
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 2
+        - id: VLH_portadrones
+          name:
+            english: Drone Carriers
+            spanish: Portadrones
+          days: 84
+          icon: GFX_focus_ASC_portadrones
+          prerequisites:
+          - VLH_patrulla_del_baltico
+          - VLH_enjambres_aereos
+          desc:
+            english: Ships that launch swarms.
+            spanish: Barcos que lanzan enjambres.
+          reward:
+          - effect: navy_experience
+            value: 10
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+        - id: VLH_control_del_mar_del_norte
+          name:
+            english: Control of the North Sea
+            spanish: Control del Mar del Norte
+          days: 63
+          icon: GFX_focus_ASC_control_del_mar_del_norte
+          prerequisites:
+          - VLH_portadrones
+          desc:
+            english: From Scapa Flow to the Skagerrak.
+            spanish: De Scapa Flow al Skagerrak.
+          reward:
+          - effect: navy_experience
+            value: 25
+          - effect: add_ideas
+            value: ASC_flota_del_norte
+        - id: VLH_radar_continental
+          name:
+            english: The Continental Radar
+            spanish: El Radar Continental
+          days: 49
+          icon: GFX_focus_ASC_radar_continental
+          prerequisites:
+          - VLH_control_del_mar_del_norte
+          desc:
+            english: Nothing flies over Europe unseen.
+            spanish: Nada vuela sobre Europa sin que se vea.
+          reward:
+          - effect: tech_bonus
+            category: electronics
+            bonus: 0.5
+            uses: 1
+decisions:
+  dynamic_modifiers:
+  - id: MEGANATIONS_vlh_ragnarsson
+    country: null
+    name:
+      english: Jarl Sven Ragnarsson
+      spanish: El Jarl Sven Ragnarsson
+    desc:
+      english: He fights in the first row.
+      spanish: Pelea en la primera fila.
+    modifiers:
+      army_org_factor: 0.05
+  - id: MEGANATIONS_vlh_hijos_de_odin
+    country: null
+    name:
+      english: The Sons of Odin
+      spanish: Los Hijos de Odín
+    desc:
+      english: They burned the Machine.
+      spanish: Quemaron la Máquina.
+    modifiers:
+      political_power_gain: 0.15
+      war_support_factor: 0.05
+  - id: MEGANATIONS_vlh_ragnarok
+    country: null
+    name:
+      english: Ragnarök
+      spanish: El Ragnarök
+    desc:
+      english: The twilight of the Machine.
+      spanish: El ocaso de la Máquina.
+    modifiers:
+      army_attack_factor: 0.1
+      war_support_factor: 0.1
+      stability_factor: 0.1
+      industrial_capacity_factory: 0.1
+  - id: MEGANATIONS_vlh_cuervos
+    country: null
+    name:
+      english: Huginn and Muninn
+      spanish: Hugin y Munin
+    desc:
+      english: Thought and Memory fly over the front.
+      spanish: Pensamiento y Memoria vuelan sobre el frente.
+    modifiers:
+      army_attack_factor: 0.05
+  - id: MEGANATIONS_vlh_salon
+    country: null
+    name:
+      english: The Hall of the Fallen
+      spanish: El Salón de los Caídos
+    desc:
+      english: Whoever falls drinks with Odin.
+      spanish: El que cae bebe con Odín.
+    modifiers:
+      army_attack_factor: 0.1
+      army_org_factor: 0.05
+  - id: MEGANATIONS_vlh_cinturon
+    country: null
+    name:
+      english: Megingjörð
+      spanish: Megingjörð
+    desc:
+      english: The belt that doubles strength.
+      spanish: El cinturón que duplica la fuerza.
+    modifiers:
+      industrial_capacity_factory: 0.1
+  - id: MEGANATIONS_vlh_trueno
+    country: null
+    name:
+      english: Thunder over the Rhine
+      spanish: Trueno sobre el Rin
+    desc:
+      english: The river is our wall.
+      spanish: El río es nuestra muralla.
+    modifiers:
+      army_defence_factor: 0.1
+  - id: MEGANATIONS_vlh_mjolnir
+    country: null
+    name:
+      english: Mjölnir
+      spanish: Mjölnir
+    desc:
+      english: The hammer that always comes back.
+      spanish: El martillo que siempre vuelve.
+    modifiers:
+      industrial_capacity_factory: 0.1
+      production_speed_buildings_factor: 0.1
+  - id: MEGANATIONS_vlh_fimbulvetr
+    country: null
+    name:
+      english: Fimbulvetr
+      spanish: El Fimbulvetr
+    desc:
+      english: The long winter after the servers went cold.
+      spanish: El largo invierno después de que se enfriaron los servidores.
+    modifiers:
+      attrition: -0.1
+      army_defence_factor: 0.05
+  - id: MEGANATIONS_vlh_idun
+    country: null
+    name:
+      english: The Apples of Iðunn
+      spanish: Las Manzanas de Idun
+    desc:
+      english: Orchards in the server halls.
+      spanish: Huertos en las salas de servidores.
+    modifiers:
+      consumer_goods_factor: -0.05
+      stability_factor: 0.05
+  - id: MEGANATIONS_vlh_yggdrasil
+    country: null
+    name:
+      english: Yggdrasil
+      spanish: Yggdrasil
+    desc:
+      english: A forest grows out of the dead datacenters.
+      spanish: Un bosque crece de los datacenters muertos.
+    modifiers:
+      stability_factor: 0.1
+      recruitable_population_factor: 0.05
+  - id: MEGANATIONS_vlh_ambar
+    country: null
+    name:
+      english: The Amber Road
+      spanish: La Ruta del Ámbar
+    desc:
+      english: Baltic amber for southern grain.
+      spanish: Ámbar del Báltico por grano del sur.
+    modifiers:
+      consumer_goods_factor: -0.05

@@ -1,0 +1,318 @@
+# =============================================================================
+# 54. La Legión Perdida: su propio árbol (2026-12-02), 14 focos
+#     Lo particular: el Águila perdida. Gaius Severo era el aquilífero que la perdió; el árbol termina
+#     en una elección: volver a Roma con el Águila o quedarse en el desierto y fundar la Nueva Carras.
+#     Lo carga la rebelión de la aventura de los Emiratos (21_aventuras.yaml, catástrofe de Severo).
+# =============================================================================
+
+focus_trees:
+  trees:
+    LGP:
+      id: meganations_legion_perdida_focus
+      default: false
+      shared: true
+      src: user_request
+      branches:
+      - id: la_legion_perdida
+        ai_factor: 1
+        name:
+          english: The Lost Legion
+          spanish: La Legión Perdida
+        focuses:
+        - id: LGP_la_sarten_en_la_lanza
+          name:
+            english: The Pan on the Spear
+            spanish: La Sartén en la Lanza
+          days: 42
+          icon: GFX_goal_generic_national_unity
+          desc:
+            english: Gaius Severo nailed a frying pan to a spear and called it a standard. Nobody laughs anymore. +75 political power
+              and +5% war support.
+            spanish: Gaius Severo clavó una sartén en una lanza y la llamó estandarte. Ya nadie se ríe. +75 de poder político y +5%
+              de apoyo a la guerra.
+          reward:
+          - effect: add_political_power
+            value: 75
+          - effect: add_war_support
+            value: 0.05
+        - id: LGP_letrinas_reglamentarias
+          name:
+            english: Latrines at Regulation Depth
+            spanish: Letrinas Reglamentarias
+          days: 42
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - LGP_la_sarten_en_la_lanza
+          desc:
+            english: Severo makes them dig at regulation depth, every night, in the sand. That is why the legion is still alive. -10%
+              attrition.
+            spanish: Severo los hace cavar a la profundidad reglamentaria, cada noche, en la arena. Por eso la legión sigue viva. -10%
+              de desgaste.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_lgp_letrinas
+        - id: LGP_el_muro_de_escudos
+          name:
+            english: The Shield Wall
+            spanish: El Muro de Escudos
+          days: 42
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - LGP_la_sarten_en_la_lanza
+          desc:
+            english: Drones dive on the dunes and find a roof of shields. +10% defence.
+            spanish: Los drones se tiran sobre las dunas y encuentran un techo de escudos. +10% de defensa.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_lgp_muro
+        - id: LGP_los_jinetes_que_se_pasaron
+          name:
+            english: The Riders Who Came Over
+            spanish: Los Jinetes que se Pasaron
+          days: 42
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - LGP_la_sarten_en_la_lanza
+          desc:
+            english: Half of the Emir's riders came over to us in a week, trucks and all. 2 divisions and 20,000 men.
+            spanish: La mitad de los jinetes del Emir se nos pasó en una semana, con camiones y todo. 2 divisiones y 20.000 hombres.
+          reward:
+          - effect: add_manpower
+            value: 20000
+          - effect: ensure_template
+            name: Jinetes de la Legión
+            regiments:
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+          - effect: create_units
+            template: Jinetes de la Legión
+            name: Jinetes de la Legión
+            count: 2
+            experience: 0.3
+        - id: LGP_el_campamento_de_cada_noche
+          name:
+            english: The Night Camp
+            spanish: El Campamento de Cada Noche
+          days: 49
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - LGP_el_muro_de_escudos
+          - LGP_letrinas_reglamentarias
+          desc:
+            english: Ditch, rampart, palisade, every night, as the manuals say. Nobody has ever caught the legion asleep. +5% organisation
+              and +2 entrenchment.
+            spanish: Foso, terraplén y empalizada, cada noche, como dicen los manuales. Nadie agarró nunca dormida a la legión. +5%
+              de organización y +2 de atrincheramiento.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_lgp_campamento
+        - id: LGP_el_testudo
+          name:
+            english: The Testudo
+            spanish: La Tortuga
+          days: 49
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - LGP_el_muro_de_escudos
+          desc:
+            english: The tortoise formation, now with ceramic plates against shrapnel. An infantry weapons research bonus.
+            spanish: La formación en tortuga, ahora con placas de cerámica contra las esquirlas. Un bono de investigación de armas de
+              infantería.
+          reward:
+          - effect: tech_bonus
+            category: infantry_weapons
+            bonus: 0.5
+            uses: 2
+        - id: LGP_ni_emires_ni_roma
+          name:
+            english: No Emirs, No Rome
+            spanish: Ni Emires ni Roma
+          days: 49
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - LGP_los_jinetes_que_se_pasaron
+          - LGP_el_campamento_de_cada_noche
+          desc:
+            english: No masters, only the desert and the shield wall. +10% stability and +50 political power.
+            spanish: Sin amos, solo el desierto y el muro de escudos. +10% de estabilidad y +50 de poder político.
+          reward:
+          - effect: add_stability
+            value: 0.1
+          - effect: add_political_power
+            value: 50
+        - id: LGP_buscar_el_aguila
+          name:
+            english: Find the Eagle
+            spanish: Buscar el Águila
+          days: 56
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - LGP_ni_emires_ni_roma
+          desc:
+            english: Severo was the aquilifer. He lost the Eagle, and he knows where it is buried. +50 army experience.
+            spanish: Severo era el aquilífero. Perdió el Águila, y sabe dónde está enterrada. +50 de experiencia del ejército.
+          reward:
+          - effect: army_experience
+            value: 50
+        - id: LGP_el_camino_a_casa
+          name:
+            english: The Road Home
+            spanish: El Camino a Casa
+          days: 56
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - LGP_buscar_el_aguila
+          mutually_exclusive:
+          - LGP_el_reino_de_la_arena
+          desc:
+            english: 'With the Eagle back, the legion writes to the Senate: we are coming home. +10% war support.'
+            spanish: 'Con el Águila de vuelta, la legión le escribe al Senado: volvemos a casa. +10% de apoyo a la guerra.'
+          reward:
+          - effect: add_war_support
+            value: 0.1
+        - id: LGP_el_perdon_del_senado
+          name:
+            english: The Senate's Pardon
+            spanish: El Perdón del Senado
+          days: 56
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - LGP_el_camino_a_casa
+          desc:
+            english: 'A court once ruled that an aquilifer cannot be guilty of losing an Eagle that was never officially lost. Rome
+              sends rifles: 3,000 if it still stands.'
+            spanish: 'Un tribunal ya resolvió una vez que un aquilífero no puede ser culpable de perder un Águila que oficialmente nunca
+              se perdió. Roma manda fusiles: 3.000 si sigue en pie.'
+          reward:
+          - effect: if
+            when:
+              country_exists: NRE
+            then:
+            - effect: scope
+              target: NRE
+              effects:
+              - effect: send_equipment
+                type: infantry_equipment
+                amount: 3000
+                target: PREV
+          - effect: add_political_power
+            value: 75
+        - id: LGP_la_legion_vuelve
+          name:
+            english: The Legion Returns
+            spanish: La Legión Vuelve
+          days: 70
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - LGP_el_perdon_del_senado
+          desc:
+            english: Home, with the Eagle. +10% attack and +10% organisation.
+            spanish: A casa, con el Águila. +10% de ataque y +10% de organización.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_lgp_vuelve
+        - id: LGP_el_reino_de_la_arena
+          name:
+            english: The Kingdom of Sand
+            spanish: El Reino de la Arena
+          days: 56
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - LGP_buscar_el_aguila
+          mutually_exclusive:
+          - LGP_el_camino_a_casa
+          desc:
+            english: The Eagle stays in the desert, and so does the legion. Rome is wherever we camp. +10% stability.
+            spanish: El Águila se queda en el desierto, y la legión también. Roma es donde acampamos. +10% de estabilidad.
+          reward:
+          - effect: add_stability
+            value: 0.1
+        - id: LGP_la_nueva_carras
+          name:
+            english: New Carrhae
+            spanish: La Nueva Carras
+          days: 56
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites:
+          - LGP_el_reino_de_la_arena
+          desc:
+            english: Crassus lost seven legions at Carrhae. We found a city there. 2 civilian factories.
+            spanish: Craso perdió siete legiones en Carras. Nosotros fundamos una ciudad ahí. 2 fábricas civiles.
+          reward:
+          - effect: build
+            building: industrial_complex
+            level: 2
+        - id: LGP_los_legionarios_del_desierto
+          name:
+            english: The Legionaries of the Desert
+            spanish: Los Legionarios del Desierto
+          days: 70
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - LGP_la_nueva_carras
+          desc:
+            english: Half Roman, half Bedouin, entirely ours. -10% attrition, +10% attack and +5% recruitable population.
+            spanish: Mitad romanos, mitad beduinos, enteros nuestros. -10% de desgaste, +10% de ataque y +5% de población reclutable.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_lgp_desierto
+decisions:
+  dynamic_modifiers:
+  - id: MEGANATIONS_lgp_muro
+    country: null
+    name:
+      english: The Shield Wall
+      spanish: El Muro de Escudos
+    desc:
+      english: In the dunes, as at Cannae.
+      spanish: En las dunas, como en Cannas.
+    modifiers:
+      army_defence_factor: 0.1
+  - id: MEGANATIONS_lgp_letrinas
+    country: null
+    name:
+      english: Latrines at Regulation Depth
+      spanish: Letrinas a la Profundidad Reglamentaria
+    desc:
+      english: Nobody dies of dysentery in this legion.
+      spanish: En esta legión nadie se muere de disentería.
+    modifiers:
+      attrition: -0.1
+  - id: MEGANATIONS_lgp_campamento
+    country: null
+    name:
+      english: The Night Camp
+      spanish: El Campamento de Cada Noche
+    desc:
+      english: A fortified camp every night, even in the desert.
+      spanish: Un campamento fortificado cada noche, hasta en el desierto.
+    modifiers:
+      army_org_factor: 0.05
+      max_dig_in: 2
+  - id: MEGANATIONS_lgp_vuelve
+    country: null
+    name:
+      english: The Legion Returns
+      spanish: La Legión Vuelve
+    desc:
+      english: Home, with the Eagle.
+      spanish: A casa, con el Águila.
+    modifiers:
+      army_attack_factor: 0.1
+      army_org_factor: 0.1
+  - id: MEGANATIONS_lgp_desierto
+    country: null
+    name:
+      english: The Legionaries of the Desert
+      spanish: Los Legionarios del Desierto
+    desc:
+      english: Rome is wherever the legion camps.
+      spanish: Roma es donde acampa la legión.
+    modifiers:
+      attrition: -0.1
+      army_attack_factor: 0.1
+      recruitable_population_factor: 0.05

@@ -7175,6 +7175,52 @@ def test_cono_sur() -> None:
         check("Cono Sur: los focos tienen nombre en castellano", "El Caleuche" in es and "La Luz Mala" in es and "La Garra Charrúa" in es)
 
 
+def test_rebeliones_arboles() -> None:
+    # 2026-12-02: "Hace los pedidos para las 6 ... Los primeros como el Cono Sur. Los segundos 15 focos maximo.
+    # Planea el arbol de focos, hacelo interesante. Trata de puntualizar sobre algo particular, sin exagerar."
+    section("rebeliones: seis arboles propios (Valhalla, Oriente, Kongo; Legion Perdida, Comuna Roja, Cruz del Mar)")
+    from tools.arte import focos_pin
+    raw = specload.load(REPO_ROOT / "spec").raw
+    trees = raw["focus_trees"]["trees"]
+    grandes = {"VLH": ("ASC", ("enjambres", "flota_del_norte")), "ORI": ("NRE", ("legiones", "mare_nostrum")),
+               "KGO": ("APF", ("milicias", "alas"))}
+    pins = {i["id"] for i in focos_pin.items()}
+    for key, (madre, ramas) in grandes.items():
+        focos = {f["id"]: f for b in trees[key]["branches"] for f in b["focuses"]}
+        mil = [f for b in trees[madre]["branches"] if b["id"] in ramas for f in b["focuses"]]
+        copia = {f"{key}_{f['id'][len(madre) + 1:]}": f for f in mil}
+        check(f"{key}: tamaño del Cono Sur (35-45 focos)", 35 <= len(focos) <= 45, str(len(focos)))
+        check(f"{key}: las ramas militares de {madre}, foco por foco, con su pin",
+              all(c in focos and focos[c]["name"] == f["name"] and focos[c]["icon"] == f"GFX_focus_{f['id']}" for c, f in copia.items()))
+        check(f"{key}: sin las mecanicas de {madre} (variables y leyendas)",
+              all(f"var': '{madre}_" not in str(f.get("reward")) and "'tag'" not in str(f.get("reward")) for f in focos.values()))
+        propios = [fid for fid in focos if fid not in copia]
+        check(f"{key}: cada foco propio tiene su pin o esta pedido, los de {madre} no se piden",
+              all((REPO_ROOT / "assets" / key / "goals" / f"{fid}.dds").exists() or fid in pins for fid in propios)
+              and not any(c in pins for c in copia))
+    for key in ("LGP", "CRM", "CDM"):
+        n = sum(len(b["focuses"]) for b in trees[key]["branches"])
+        check(f"{key}: 15 focos o menos", 8 <= n <= 15, str(n))
+    lgp = {f["id"]: f for b in trees["LGP"]["branches"] for f in b["focuses"]}
+    check("Legion Perdida: termina en volver a Roma o quedarse en el desierto (se excluyen)",
+          lgp["LGP_el_camino_a_casa"].get("mutually_exclusive") == ["LGP_el_reino_de_la_arena"])
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        flat = lambda p: " ".join(p.read_text(encoding="utf-8-sig").split())
+        ev = flat(mod / "events/meganations_lider.txt")
+        for n, arbol in ((43, "cruz_del_mar"), (45, "comuna_roja"), (47, "oriente"), (49, "valhalla")):
+            e = ev[ev.index(f"id = meganations_lider.{n} title"):ev.index(f"id = meganations_lider.{n + 1} title")]
+            check(f"rebeliones: la del evento {n} carga su arbol", f"load_focus_tree = {{ tree = meganations_{arbol}_focus" in e)
+        apf = flat(mod / "events/meganations_apf.txt")
+        e = apf[apf.index("id = meganations_apf.421 title"):][:6000]
+        check("rebeliones: el Kongo carga su arbol al romper", "load_focus_tree = { tree = meganations_kongo_focus" in e)
+        todo = "".join(p.read_text(encoding="utf-8-sig") for p in (mod / "events").glob("*.txt"))
+        check("rebeliones: la Legion Perdida carga su arbol", "tree = meganations_legion_perdida_focus" in todo)
+        for key in ("VLH", "ORI", "KGO", "LGP", "CRM", "CDM"):
+            check(f"rebeliones: {key} tiene su archivo de focos", (mod / f"common/national_focus/{key}_focus.txt").exists())
+
+
 def main() -> int:
     for test in (
         test_pdx_roundtrip,
@@ -7285,6 +7331,7 @@ def main() -> int:
         test_anarquias_finales,
         test_normales_modelos,
         test_cono_sur,
+        test_rebeliones_arboles,
     ):
         test()
 

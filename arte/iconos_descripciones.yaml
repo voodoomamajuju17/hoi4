@@ -15,10 +15,192 @@ paletas:
   ZJP: "Shipyard Shogunate of Japan: navy steel, dock-crane yellow, rust red, crimson rising-sun accent, welding-spark white"
   # 2026-11-01: Albión ludita (los dos caminos llevan su paleta en cada ícono)
   ZAL: "Albion Workers' Republic, hand-made Luddite Britain: wet red brick, wool tweed, coal smoke grey, polished brass, oxblood red"
+  # 2026-12-02: las seis rebeliones con árbol propio
+  VLH: "pagan Nordic kingdom born from the ruins of a machine state: forge iron, ash wood, amber, frost blue and a dark ember red"
+  ORI: "Byzantine Eastern Roman Empire: imperial purple, gold, deep blue and marble white"
+  KGO: "free republic of the great river: deep river green, copper red, river blue and lightning gold"
+  LGP: "a lost Roman legion in the desert: legion crimson, sand yellow, dented brass and black"
+  CRM: "algorithmic communist commune: signal red, circuit green, white code light on black"
+  CDM: "a religious-military naval order: white cross, navy blue, black and brass"
   # 2026-12-01: la Confederación Liberal del Cono Sur
   CSL: "romantic Southern Cone republic: sky blue, white, sun-of-May gold, pampa green, Andes snow"
 
 iconos:
+  # --- Las seis rebeliones con árbol propio (2026-12-02) ---
+  MEGANATIONS_vlh_ambar: {dibujo: "a drop of amber with a tiny insect inside"}
+  MEGANATIONS_vlh_cinturon: {dibujo: "a thick iron-plated belt with a big round buckle"}
+  MEGANATIONS_vlh_cuervos: {dibujo: "two black ravens flying side by side"}
+  MEGANATIONS_vlh_fimbulvetr: {dibujo: "a snowflake frozen over a dead cooling fan"}
+  MEGANATIONS_vlh_hijos_de_odin: {dibujo: "a burning torch held up in front of a single raven"}
+  MEGANATIONS_vlh_idun: {dibujo: "a golden apple in an open wooden box"}
+  MEGANATIONS_vlh_mjolnir: {dibujo: "Thor's short-handled hammer with knotwork on the head"}
+  MEGANATIONS_vlh_ragnarok: {dibujo: "a wolf's jaws closing on a dark sun, a green sprout below"}
+  MEGANATIONS_vlh_ragnarsson: {dibujo: "a horned iron helmet resting on a broken server rack"}
+  MEGANATIONS_vlh_salon: {dibujo: "a long mead hall roofed with golden shields"}
+  MEGANATIONS_vlh_trueno: {dibujo: "a lightning bolt striking a river between two banks"}
+  MEGANATIONS_vlh_yggdrasil: {dibujo: "a great ash tree whose roots wrap around a broken server"}
+  VLH_arrancar_los_servidores: {dibujo: "a gloved fist pulling a bundle of copper cables out of a wall"}
+  VLH_el_cinturon_de_fuerza: {dibujo: "a thick iron-plated belt with a big round buckle"}
+  VLH_el_dios_del_trueno: {dibujo: "a lightning bolt striking an anvil"}
+  VLH_el_fimbulvetr: {dibujo: "a snowflake frozen over a dead cooling fan"}
+  VLH_el_hierro_de_kiruna: {dibujo: "a pickaxe crossed over a dark lump of iron ore"}
+  VLH_el_jarl_ragnarsson: {dibujo: "a horned iron helmet resting on a broken server rack"}
+  VLH_el_ragnarok: {dibujo: "a wolf's jaws closing on a dark sun, a green sprout below"}
+  VLH_el_salon_de_los_caidos: {dibujo: "a long mead hall roofed with golden shields"}
+  VLH_el_thing: {dibujo: "a ring of standing stones with spears planted in the ground around it"}
+  VLH_gungnir: {dibujo: "a spear with a long rune-carved blade flying straight"}
+  VLH_hugin_y_munin: {dibujo: "two black ravens flying side by side"}
+  VLH_la_corona_entre_las_ruinas: {dibujo: "an iron crown resting on a pile of melted circuit boards"}
+  VLH_la_ruta_del_ambar: {dibujo: "a drop of amber with a tiny insect inside"}
+  VLH_la_serpiente_del_mundo: {dibujo: "a sea serpent coiled in a circle biting its own tail"}
+  VLH_las_armas_del_sur: {dibujo: "two hands passing a rifle across a longship's prow"}
+  VLH_las_forjas_de_nidavellir: {dibujo: "a pair of blacksmith tongs holding a glowing hammer head"}
+  VLH_las_manzanas_de_idun: {dibujo: "a golden apple in an open wooden box"}
+  VLH_las_nornas: {dibujo: "three threads spun from a single spindle, one of them cut"}
+  VLH_las_runas_de_la_victoria: {dibujo: "an arrow-shaped Tiwaz rune carved into a wooden rifle stock"}
+  VLH_las_valquirias: {dibujo: "a winged helmet seen in profile"}
+  VLH_los_einherjar: {dibujo: "a round wooden shield with an axe crossed behind it"}
+  VLH_los_hijos_de_odin: {dibujo: "a burning torch held up in front of a single raven"}
+  VLH_mjolnir: {dibujo: "Thor's short-handled hammer with knotwork on the head"}
+  VLH_naglfar: {dibujo: "a dark longship with a dragon prow rising out of black water"}
+  VLH_nueve_noches_en_el_arbol: {dibujo: "a hanged figure's silhouette upside down from an ash branch, a rune glowing below"}
+  VLH_sleipnir: {dibujo: "an eight-legged horse galloping, seen from the side"}
+  VLH_trueno_sobre_el_rin: {dibujo: "a lightning bolt striking a river between two banks"}
+  VLH_yggdrasil: {dibujo: "a great ash tree whose roots wrap around a broken server"}
+  MEGANATIONS_ori_akritai: {dibujo: "a frontier watchtower on a rocky ridge with a signal fire"}
+  MEGANATIONS_ori_cisma: {dibujo: "a cracked stone tablet split into two halves"}
+  MEGANATIONS_ori_cisternas: {dibujo: "an underground cistern column standing in still water"}
+  MEGANATIONS_ori_ciudad_guardada: {dibujo: "a city gate with an icon of the Virgin hung above it"}
+  MEGANATIONS_ori_eparca: {dibujo: "a closed codex with a purple cover and a gold clasp"}
+  MEGANATIONS_ori_formula: {dibujo: "a sealed clay jar with a wax seal and no label"}
+  MEGANATIONS_ori_fuego: {dibujo: "a bronze siphon nozzle shaped like a lion's head spitting fire"}
+  MEGANATIONS_ori_iconos: {dibujo: "a small golden icon carried on a pole"}
+  MEGANATIONS_ori_laskaris: {dibujo: "a purple imperial boot (the tzangion) resting on a cavalry stirrup"}
+  MEGANATIONS_ori_logotetas: {dibujo: "a stylus and a wax tablet with a lead seal hanging from a cord"}
+  MEGANATIONS_ori_mar_en_llamas: {dibujo: "a wave of fire rolling over water"}
+  MEGANATIONS_ori_mil_anos: {dibujo: "a double-headed golden eagle on purple"}
+  MEGANATIONS_ori_murallas: {dibujo: "a triple line of crenellated walls with towers"}
+  MEGANATIONS_ori_sinfonia: {dibujo: "a crown and a bishop's mitre side by side"}
+  MEGANATIONS_ori_temas: {dibujo: "a soldier's helmet resting on a sheaf of wheat"}
+  ORI_constantino_laskaris: {dibujo: "a purple imperial boot (the tzangion) resting on a cavalry stirrup"}
+  ORI_el_basileus_coronado: {dibujo: "a jewelled Byzantine crown with hanging pearl strings (pendilia)"}
+  ORI_el_besante: {dibujo: "a thick gold coin showing an emperor holding a cross"}
+  ORI_el_cisma: {dibujo: "a cracked stone tablet split into two halves"}
+  ORI_el_fuego_que_el_agua_no_apaga: {dibujo: "a bronze siphon nozzle shaped like a lion's head spitting fire"}
+  ORI_el_hipodromo: {dibujo: "a racing chariot with four horses seen from the front"}
+  ORI_el_imperio_de_mil_anos: {dibujo: "a double-headed golden eagle on purple"}
+  ORI_el_libro_del_eparca: {dibujo: "a closed codex with a purple cover and a gold clasp"}
+  ORI_el_mar_en_llamas: {dibujo: "a wave of fire rolling over water"}
+  ORI_el_monte_athos: {dibujo: "a monastery perched on a cliff above the sea"}
+  ORI_el_patriarca: {dibujo: "a patriarch's crozier topped with two coiled serpents"}
+  ORI_el_secreto_de_kallinikos: {dibujo: "an alchemist's glass flask with a small flame inside"}
+  ORI_el_sistema_de_temas: {dibujo: "a soldier's helmet resting on a sheaf of wheat"}
+  ORI_la_cadena_del_cuerno_de_oro: {dibujo: "a heavy iron chain stretched across water between two towers"}
+  ORI_la_ciudad_guardada_por_dios: {dibujo: "a city gate with an icon of the Virgin hung above it"}
+  ORI_la_formula_perdida: {dibujo: "a sealed clay jar with a wax seal and no label"}
+  ORI_la_guardia_varega: {dibujo: "a long two-handed Danish axe crossed with a round shield"}
+  ORI_la_reina_de_las_ciudades: {dibujo: "the dome of Hagia Sophia with a small cross on top"}
+  ORI_la_sinfonia: {dibujo: "a crown and a bishop's mitre side by side"}
+  ORI_la_unica_roma: {dibujo: "a Roman eagle standard with a purple banner"}
+  ORI_las_cisternas: {dibujo: "an underground cistern column standing in still water"}
+  ORI_las_murallas_de_teodosio: {dibujo: "a triple line of crenellated walls with towers"}
+  ORI_los_akritai: {dibujo: "a frontier watchtower on a rocky ridge with a signal fire"}
+  ORI_los_dromones: {dibujo: "a long war galley with oars and a single square sail"}
+  ORI_los_iconos: {dibujo: "a small golden icon carried on a pole"}
+  ORI_los_logotetas: {dibujo: "a stylus and a wax tablet with a lead seal hanging from a cord"}
+  ORI_los_sifones: {dibujo: "a bronze siphon nozzle shaped like a lion's head"}
+  ORI_santa_sofia: {dibujo: "a church dome with light pouring through its ring of windows"}
+  KGO_apagar_medio_continente: {dibujo: "a big industrial lever pulled down, a city skyline going dark behind it"}
+  KGO_el_cobalto_del_kivu: {dibujo: "a raw blue-grey cobalt crystal"}
+  KGO_el_corazon_de_africa: {dibujo: "a glowing heart shape made of a river delta seen from above"}
+  KGO_el_gran_inga: {dibujo: "a huge curved dam wall with seven spillways"}
+  KGO_el_puerto_de_matadi: {dibujo: "a harbour crane loading a ship at the mouth of a river"}
+  KGO_el_reino_del_kongo: {dibujo: "a royal ivory horn (oliphant) with a red cloth wrapped around it"}
+  KGO_el_rio_es_nuestro: {dibujo: "a wide river shaped like a raised fist"}
+  KGO_el_rio_que_se_traga_los_rios: {dibujo: "a great river with many smaller rivers flowing into it, seen from above"}
+  KGO_el_tambor_que_habla: {dibujo: "a slit wooden drum with two beaters"}
+  KGO_inga_tres: {dibujo: "a spinning turbine wheel with water pouring through it"}
+  KGO_la_cruz_de_katanga: {dibujo: "an X-shaped copper ingot cross, the old Katanga currency"}
+  KGO_la_luz_del_inga: {dibujo: "a single bright light bulb whose filament is a tiny dam"}
+  KGO_la_portavoz_lukusa: {dibujo: "an engineer's hard hat resting on a rolled blueprint of a dam"}
+  KGO_la_proclama_de_inga: {dibujo: "a dam wall at dawn with its turbines dark, a small flag on top"}
+  KGO_la_red_del_rio: {dibujo: "a chain of power pylons following a river bend"}
+  KGO_la_rumba: {dibujo: "an electric guitar with a leopard-skin strap"}
+  KGO_la_selva_minada: {dibujo: "a jungle path with a single landmine half-buried among leaves"}
+  KGO_las_flotillas_del_rio: {dibujo: "a long dugout canoe with an outboard motor and a mounted machine gun"}
+  KGO_las_fundiciones_electricas: {dibujo: "a ladle of molten metal pouring, lit by an electric arc"}
+  KGO_las_minas_de_katanga: {dibujo: "a mine headframe tower over a copper-coloured hill"}
+  KGO_los_consejos_del_kasai: {dibujo: "a hoe and a rifle crossed in front of a round village hut"}
+  KGO_los_mineros_armados: {dibujo: "a miner's helmet with a lamp, a rifle leaning on it"}
+  KGO_los_nkisi_nkondi: {dibujo: "a carved wooden power figure bristling with iron nails"}
+  KGO_los_rapidos_del_inga: {dibujo: "white-water rapids crashing between black rocks"}
+  KGO_mami_wata: {dibujo: "a coiled river snake around a hand mirror"}
+  KGO_mokele_mbembe: {dibujo: "a long-necked creature's silhouette rising from a misty swamp"}
+  KGO_que_nos_pregunten: {dibujo: "a raised open hand in front of a power line tower"}
+  MEGANATIONS_kgo_corazon: {dibujo: "a glowing heart shape made of a river delta seen from above"}
+  MEGANATIONS_kgo_cruz_katanga: {dibujo: "an X-shaped copper ingot cross, the old Katanga currency"}
+  MEGANATIONS_kgo_gran_inga: {dibujo: "a huge curved dam wall with seven spillways"}
+  MEGANATIONS_kgo_lukusa: {dibujo: "an engineer's hard hat resting on a rolled blueprint of a dam"}
+  MEGANATIONS_kgo_luz_del_inga: {dibujo: "a single bright light bulb whose filament is a tiny dam"}
+  MEGANATIONS_kgo_mami_wata: {dibujo: "a coiled river snake around a hand mirror"}
+  MEGANATIONS_kgo_nkisi: {dibujo: "a carved wooden power figure bristling with iron nails"}
+  MEGANATIONS_kgo_que_pregunten: {dibujo: "a raised open hand in front of a power line tower"}
+  MEGANATIONS_kgo_rapidos: {dibujo: "white-water rapids crashing between black rocks"}
+  MEGANATIONS_kgo_red_del_rio: {dibujo: "a chain of power pylons following a river bend"}
+  MEGANATIONS_kgo_rio_nuestro: {dibujo: "a wide river shaped like a raised fist"}
+  MEGANATIONS_kgo_rumba: {dibujo: "an electric guitar with a leopard-skin strap"}
+  MEGANATIONS_kgo_selva_minada: {dibujo: "a jungle path with a single landmine half-buried among leaves"}
+  MEGANATIONS_kgo_tambor: {dibujo: "a slit wooden drum with two beaters"}
+  LGP_buscar_el_aguila: {dibujo: "a golden eagle's wing sticking out of the sand"}
+  LGP_el_camino_a_casa: {dibujo: "a rolled letter sealed with an eagle stamp"}
+  LGP_el_campamento_de_cada_noche: {dibujo: "a square Roman marching camp with a palisade, seen from above"}
+  LGP_el_muro_de_escudos: {dibujo: "a row of overlapping red rectangular shields half-buried in sand"}
+  LGP_el_perdon_del_senado: {dibujo: "a judge's gavel resting on a laurel wreath"}
+  LGP_el_reino_de_la_arena: {dibujo: "a golden eagle perched on top of a sand dune at sunset"}
+  LGP_el_testudo: {dibujo: "a testudo shield formation seen from the front, like a shell"}
+  LGP_la_legion_vuelve: {dibujo: "a legionary eagle standard with a laurel wreath, facing west"}
+  LGP_la_nueva_carras: {dibujo: "a small walled desert city with a Roman arch for a gate"}
+  LGP_la_sarten_en_la_lanza: {dibujo: "a black frying pan nailed to the top of a spear like a standard"}
+  LGP_letrinas_reglamentarias: {dibujo: "a folding army shovel planted upright in the sand next to a measuring stick"}
+  LGP_los_jinetes_que_se_pasaron: {dibujo: "a pickup truck with a red legionary cloak tied to its antenna"}
+  LGP_los_legionarios_del_desierto: {dibujo: "a Roman helmet wrapped in a desert keffiyeh"}
+  LGP_ni_emires_ni_roma: {dibujo: "a broken chain lying on a sand dune"}
+  MEGANATIONS_lgp_campamento: {dibujo: "a square Roman marching camp with a palisade, seen from above"}
+  MEGANATIONS_lgp_desierto: {dibujo: "a Roman helmet wrapped in a desert keffiyeh"}
+  MEGANATIONS_lgp_letrinas: {dibujo: "a folding army shovel planted upright in the sand next to a measuring stick"}
+  MEGANATIONS_lgp_muro: {dibujo: "a row of overlapping red rectangular shields half-buried in sand"}
+  MEGANATIONS_lgp_vuelve: {dibujo: "a legionary eagle standard with a laurel wreath, facing west"}
+  CRM_contra_el_caudal: {dibujo: "a red fist breaking through a concrete dam wall"}
+  CRM_el_codigo_abierto: {dibujo: "a red-painted wall covered in lines of code like a poster"}
+  CRM_el_plan_sin_amo: {dibujo: "a gear with an empty chair in its centre"}
+  CRM_el_voto_por_linea: {dibujo: "a ballot box with a single line of code printed on the ballot"}
+  CRM_la_ayuda_de_la_comuna: {dibujo: "two server racks connected by a single red cable"}
+  CRM_la_comisaria_lin: {dibujo: "a pair of round glasses resting on a printed page of code"}
+  CRM_la_maquina_roja: {dibujo: "a red star made of circuit traces"}
+  CRM_la_pregunta_prohibida: {dibujo: "a blinking cursor after a question mark on a dark screen"}
+  CRM_las_milicias_del_rio: {dibujo: "a rifle with a laptop strapped to its stock"}
+  CRM_las_salas_de_servidores: {dibujo: "a server rack door opening with red light pouring out"}
+  CRM_los_ciclos_del_pueblo: {dibujo: "a home computer tower with a small red star sticker"}
+  MEGANATIONS_crm_ciclos: {dibujo: "a home computer tower with a small red star sticker"}
+  MEGANATIONS_crm_codigo: {dibujo: "a red-painted wall covered in lines of code like a poster"}
+  MEGANATIONS_crm_lin: {dibujo: "a pair of round glasses resting on a printed page of code"}
+  MEGANATIONS_crm_maquina_roja: {dibujo: "a red star made of circuit traces"}
+  MEGANATIONS_crm_plan_sin_amo: {dibujo: "a gear with an empty chair in its centre"}
+  MEGANATIONS_crm_pregunta: {dibujo: "a blinking cursor after a question mark on a dark screen"}
+  CDM_el_almirante_salas: {dibujo: "an admiral's cap with a small cross embroidered on the badge"}
+  CDM_el_diezmo_del_mar: {dibujo: "a coin dropping into an offering box shaped like a buoy"}
+  CDM_el_estrecho_es_un_claustro: {dibujo: "a narrow sea strait framed by a stone cloister arch"}
+  CDM_el_faro_de_la_orden: {dibujo: "a lighthouse with a cross-shaped lantern room"}
+  CDM_la_alianza_del_mar_y_la_fe: {dibujo: "a ship's wheel and a tiger's head side by side"}
+  CDM_la_cruz_sobre_malaca: {dibujo: "a tall white cross raised on the mast of a grey warship"}
+  CDM_la_cruzada_del_mar: {dibujo: "a white cross whose lower arm ends in an anchor"}
+  CDM_la_regla_de_la_orden: {dibujo: "an open book of rules with a rope knot as a bookmark"}
+  CDM_los_barcos_monasterio: {dibujo: "a warship whose bridge is topped by a small bell tower"}
+  CDM_los_hermanos_de_cubierta: {dibujo: "a boarding hook crossed with a rosary"}
+  MEGANATIONS_cdm_cruzada: {dibujo: "a white cross whose lower arm ends in an anchor"}
+  MEGANATIONS_cdm_diezmo: {dibujo: "a coin dropping into an offering box shaped like a buoy"}
+  MEGANATIONS_cdm_monasterio: {dibujo: "a warship whose bridge is topped by a small bell tower"}
+  MEGANATIONS_cdm_salas: {dibujo: "an admiral's cap with a small cross embroidered on the badge"}
   # --- Espíritus del árbol del Cono Sur (2026-12-01) ---
   MEGANATIONS_csl_arregui: {dibujo: "a general's kepi with a sky-blue band resting on a pair of marching boots"}
   MEGANATIONS_csl_liga: {dibujo: "a federal flag with a red diagonal band tied to a gaucho lance"}
