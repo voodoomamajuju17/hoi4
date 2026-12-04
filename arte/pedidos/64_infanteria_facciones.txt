@@ -1,4 +1,4 @@
-# 5 PEDIDOS - INFANTERÍA PROPIA DE LAS FACCIONES QUE NACEN EN LA PARTIDA (2026-12-03)
+# 4 PEDIDOS - INFANTERÍA PROPIA DE LAS FACCIONES QUE NACEN EN LA PARTIDA (2026-12-03)
 # Pedido: "Necesito pedido de modelado solo para la infantería para cada una de estas facciones (las seis rebeliones con
 # árbol nuevo). Y otras que ya tenemos que no hicimos, tipo seléucidas." Las seis (Kongo, Valhalla, Oriente, la Legión
 # Perdida, la Comuna Roja y la Cruz del Mar), las otras rebeliones de las potencias (Cono Sur, Sol Negro, Frente Nacionalista
@@ -33,7 +33,7 @@
 
 #
 # 2026-12-04: LLEGARON el Kongo, el Valhalla, la Legión Perdida, la Comuna Roja, la Cruz del Mar y el Cono Sur (están en el
-# mod). 2026-12-04: llegó también el Sol Negro. El de Oriente llegó primero sin nada bizantino; la versión corregida llegó y está en el mod.
+# mod). 2026-12-04: llegó también el Sol Negro. Nueva Seleucia sale de este pedido: ahora es un país propio y su infantería va en su zip. El de Oriente llegó primero sin nada bizantino; la versión corregida llegó y está en el mod.
 # Aviso: el Valhalla y el Kongo trajeron el normal en el formato común (RGB); va en el del juego: R=G=X, B=0, A=Y.
 
 
@@ -53,17 +53,6 @@ id: FCU_MERIDIAN_infanteria
 entity: FCU_MERIDIAN_infantry_entity
 reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_bien.png
 description: Meridian Free Company: a water-and-power corporation turned into its own state (black and orange corporate colours, a white water drop). Three company security troops, faces visible under tactical visors: an operator in black-and-orange armor with the white drop logo and a corporate assault rifle; a pipeline engineer with an orange hard hat, a tool harness and a shotgun; a heavy with a tank of water/coolant on the back feeding a heavy weapon. Clean, branded, expensive.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: MN_NUEVA_SELEUCIA_infanteria
-entity: MN_NUEVA_SELEUCIA_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_bien.png
-description: New Seleucia: a Hellenistic empire reborn from the desert emirates and the warlords of Hindustan (royal purple, gold, desert ochre, monsoon green). Three soldiers, faces visible: a modern phalangite with a long pike-like spear rifle and a round bronze shield with a gold anchor; an Arab desert rider-turned-infantryman in ochre robes over armour with a rifle; an Indian soldier in monsoon-green with a turban and a light machine gun. Desert and monsoon under one diadem: mixed, rich, imperial.
 skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
 animations: idle, move, attack, die (24 fps, looping except die)
 polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem

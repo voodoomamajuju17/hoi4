@@ -469,7 +469,6 @@ MEGANATIONS_repoblacion_fuerte_1
 MEGANATIONS_repoblacion_fuerte_2
 MEGANATIONS_resistencia_desesperada
 MEGANATIONS_revolucion_triunfante
-MEGANATIONS_seleucia_elefantes
 MEGANATIONS_sequia
 MEGANATIONS_sobreestiramiento
 MEGANATIONS_sobreestiramiento_grave
@@ -848,3 +847,4 @@ ZWM_resistencia_5
 ZWM_resistencia_6
 ZWM_senores_de_la_guerra
 ZWM_tregua_de_caudillos
+ZSL_mod_elefantes

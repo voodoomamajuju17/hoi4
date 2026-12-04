@@ -1052,6 +1052,35 @@ independents:
       los parlantes a la vez y un cian frío que avanza sobre la costa.
     decided_by: user
 
+  # Nueva Seleucia (2026-12-04, 57_nueva_seleucia.yaml): no existe al arrancar. Entre 2100 y 2107, si Bagdad
+  # sigue en manos de una anarquía, un exiliado griego se proclama Seleuco resucitado y se arma un Estado
+  # alrededor de Babilonia, sin guerra. País propio (no un nombre puesto encima de los Emiratos): así su
+  # bandera, sus retratos y su infantería entran seguro.
+  - tag: ZSL
+    graphics: middle_eastern
+    flag_asset: assets/ZSL/flags
+    tag_src: user_request
+    names_from: GRE
+    name:
+      english: "New Seleucia"
+      spanish: "Nueva Seleucia"
+    name_src: user_request
+    adjective:
+      english: "Seleucid"
+      spanish: "seléucida"
+    ideology: imperial_restoration
+    ideology_group: fascism
+    ideology_src: user_request
+    capital: unknown
+    color_rgb: [190, 140, 40]      # el oro viejo de la diadema (el púrpura se confundía con Roma en el mapa)
+    color_src: user_request
+    is_major: false
+    lore: >
+      Los griegos y los balcánicos que huyeron de Roma llegaron a Bagdad con lo puesto y con la historia de
+      Seleuco y Antíoco, que alguien ya usaba de propaganda. Un día uno de ellos mostró una marca de nacimiento
+      en forma de ancla, como la del primer Seleuco, y la anarquía lo dejó coronarse alrededor de Babilonia.
+    decided_by: user
+
 # =============================================================================
 # Identidades nuevas (2026-09-29): el bando que se separa en una guerra civil y
 # la forma final de cada potencia. set_cosmetic_tag les da nombre y bandera;

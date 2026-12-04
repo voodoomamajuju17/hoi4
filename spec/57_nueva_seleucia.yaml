@@ -1,0 +1,1191 @@
+# =============================================================================
+# 57. Nueva Seleucia (2026-12-04): un país propio que nace en Bagdad
+#     Pedido: "Alguien en las anarquías proclama ser la resurrección de Seleuco en Bagdad (la figura de Seleuco y
+#     Antíoco fue explotada como propaganda luego del éxodo de helénicos y balcánicos de Roma). No se empieza una
+#     rebelión pero se arma un Estado alrededor de Babilonia. No entra en guerra con la anarquía o sus vecinos, al
+#     menos al principio..., luego tiene las opciones. Árbol de 30 focos, tiempos relativamente cortos (siempre se
+#     forma en un mid game). Objetivo: conquistar toda Eurasia (el continente). Boost en manpower, producción,
+#     recursos y mucha ganancia de xp para tropas y oficiales." Reemplaza la Nueva Seleucia vieja (el Puente de
+#     Persia de los Emiratos y el Indostán, sacado de 47_anarquias_finales.yaml).
+#     Nace solo si Bagdad es de una anarquía. Chance (cada mes, para que el tramo dé lo pedido): 2100-2102 10% en
+#     total, 2103-2104 50%, 2105 60%, 2106 40%, 2107 20%; después ya no sale.
+#     Lo particular: el ancla. El primer Seleuco nació con una marca en forma de ancla; este muestra la suya.
+#     Generado una vez con un armador; de acá en adelante se edita a mano.
+# =============================================================================
+
+focus_trees:
+  trees:
+    ZSL:
+      id: zsl_focus_tree
+      default: false
+      src: user_request
+      branches:
+      - id: la_resurreccion
+        ai_factor: 1.5
+        name:
+          english: The Resurrection
+          spanish: La Resurrección
+        focuses:
+        - id: ZSL_el_ancla_en_la_piel
+          name:
+            english: The Anchor on the Skin
+            spanish: El Ancla en la Piel
+          days: 35
+          icon: GFX_goal_generic_national_unity
+          desc:
+            english: 'He shows the mark in the square of Baghdad: an anchor, like the one the first Seleucus was born with. Nobody can
+              prove he is lying. +100 political power, +10% stability and +5% war support.'
+            spanish: 'Muestra la marca en la plaza de Bagdad: un ancla, como la que tenía de nacimiento el primer Seleuco. Nadie puede
+              probar que miente. +100 de poder político, +10% de estabilidad y +5% de apoyo a la guerra.'
+          reward:
+          - effect: add_political_power
+            value: 100
+          - effect: add_stability
+            value: 0.1
+          - effect: add_war_support
+            value: 0.05
+        - id: ZSL_los_exiliados_de_la_helade
+          name:
+            english: The Exiles of Hellas
+            spanish: Los Exiliados de la Hélade
+          days: 35
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - ZSL_el_ancla_en_la_piel
+          desc:
+            english: Greeks and Balkan people who fled Rome keep arriving, with their sons and their rifles. 150,000 men and 2 divisions.
+            spanish: Siguen llegando los griegos y los balcánicos que huyeron de Roma, con sus hijos y sus fusiles. 150.000 hombres
+              y 2 divisiones.
+          reward:
+          - effect: add_manpower
+            value: 150000
+          - effect: ensure_template
+            name: Exiliados de la Hélade
+            regiments: &id001
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - artillery_brigade
+            - artillery_brigade
+          - effect: create_units
+            template: Exiliados de la Hélade
+            name: Exiliados de la Hélade
+            count: 2
+            experience: 0.4
+        - id: ZSL_la_corte_de_babilonia
+          name:
+            english: The Court of Babylon
+            spanish: La Corte de Babilonia
+          days: 35
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - ZSL_el_ancla_en_la_piel
+          desc:
+            english: Teachers, engineers and old Roman clerks become the king's ministers among the ruins of Babylon. +25% political
+              power.
+            spanish: Maestros, ingenieros y viejos escribas de Roma se vuelven los ministros del rey entre las ruinas de Babilonia.
+              +25% de poder político.
+          reward:
+          - effect: dynamic_modifier
+            id: ZSL_mod_corte
+        - id: ZSL_antioco_el_heredero
+          name:
+            english: Antiochus the Heir
+            spanish: Antíoco el Heredero
+          days: 35
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - ZSL_los_exiliados_de_la_helade
+          - ZSL_la_corte_de_babilonia
+          desc:
+            english: Every Seleucus needs an Antiochus. His son takes the name and the command of the army. +50 army experience and
+              +5% war support.
+            spanish: Todo Seleuco necesita un Antíoco. Su hijo toma el nombre y el mando del ejército. +50 de experiencia del ejército
+              y +5% de apoyo a la guerra.
+          reward:
+          - effect: recruit
+            character: ZSL_antioco
+          - effect: army_experience
+            value: 50
+          - effect: add_war_support
+            value: 0.05
+        - id: ZSL_las_monedas_del_ancla
+          name:
+            english: The Anchor Coins
+            spanish: Las Monedas del Ancla
+          days: 35
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - ZSL_antioco_el_heredero
+          desc:
+            english: Silver coins with his face and the anchor, as two thousand years ago. Propaganda that people carry in their pockets.
+              +10% stability and +10% war support.
+            spanish: Monedas de plata con su cara y el ancla, como hace dos mil años. Propaganda que la gente lleva en el bolsillo.
+              +10% de estabilidad y +10% de apoyo a la guerra.
+          reward:
+          - effect: add_stability
+            value: 0.1
+          - effect: add_war_support
+            value: 0.1
+        - id: ZSL_el_ano_uno
+          name:
+            english: Year One
+            spanish: El Año Uno
+          days: 35
+          icon: GFX_goal_generic_scientific_exchange
+          prerequisites:
+          - ZSL_las_monedas_del_ancla
+          desc:
+            english: 'The calendar starts again, as when Seleucus entered Babylon: Year One of the Seleucid Era. +100 political power
+              and research bonuses for industry and electronics.'
+            spanish: 'El calendario vuelve a empezar, como cuando Seleuco entró a Babilonia: el Año Uno de la Era Seléucida. +100 de
+              poder político y bonos de investigación de industria y electrónica.'
+          reward:
+          - effect: add_political_power
+            value: 100
+          - effect: tech_bonus
+            category: industry
+            bonus: 0.5
+            uses: 2
+          - effect: tech_bonus
+            category: electronics
+            bonus: 0.5
+            uses: 1
+        - id: ZSL_el_basileus_megas
+          name:
+            english: Basileus Megas
+            spanish: Basileus Megas
+          days: 49
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - ZSL_el_ano_uno
+          desc:
+            english: The Great King, again. +10% stability and war support, +0.25 political power per day.
+            spanish: El Gran Rey, otra vez. +10% de estabilidad y de apoyo a la guerra, +0,25 de poder político por día.
+          reward:
+          - effect: dynamic_modifier
+            id: ZSL_mod_basileus
+      - id: las_falanges
+        ai_factor: 1.5
+        name:
+          english: The Phalanxes
+          spanish: Las Falanges
+        focuses:
+        - id: ZSL_la_falange_moderna
+          name:
+            english: The Modern Phalanx
+            spanish: La Falange Moderna
+          days: 35
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - ZSL_el_ancla_en_la_piel
+          desc:
+            english: Shoulder to shoulder, with rifles instead of pikes. +100 army experience, an infantry weapons research bonus and
+              3 divisions.
+            spanish: Hombro con hombro, con fusiles en vez de picas. +100 de experiencia del ejército, un bono de investigación de armas
+              de infantería y 3 divisiones.
+          reward:
+          - effect: army_experience
+            value: 100
+          - effect: tech_bonus
+            category: infantry_weapons
+            bonus: 0.5
+            uses: 2
+          - effect: ensure_template
+            name: Falange de Seleuco
+            regiments: *id001
+          - effect: create_units
+            template: Falange de Seleuco
+            name: Falange de Seleuco
+            count: 3
+            experience: 0.5
+        - id: ZSL_los_escudos_de_plata
+          name:
+            english: The Silver Shields
+            spanish: Los Escudos de Plata
+          days: 35
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - ZSL_la_falange_moderna
+          desc:
+            english: The veterans of Alexander were called the Silver Shields. Ours are veterans of Rome's legions. Divisions gain experience
+              50% faster, +10% organisation and 2 elite divisions.
+            spanish: A los veteranos de Alejandro les decían los Escudos de Plata. Los nuestros son veteranos de las legiones de Roma.
+              Las divisiones ganan experiencia 50% más rápido, +10% de organización y 2 divisiones de élite.
+          reward:
+          - effect: dynamic_modifier
+            id: ZSL_mod_escudos
+          - effect: ensure_template
+            name: Escudos de Plata
+            regiments: *id001
+          - effect: create_units
+            template: Escudos de Plata
+            name: Escudos de Plata
+            count: 2
+            experience: 0.75
+        - id: ZSL_los_diadocos
+          name:
+            english: The Diadochi
+            spanish: Los Diádocos
+          days: 35
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - ZSL_la_falange_moderna
+          desc:
+            english: Every officer a general of Alexander. Generals start two levels higher and cost half; every general we have gets
+              Heir of the Diadochi (+1 attack and planning). +50 army experience.
+            spanish: Cada oficial, un general de Alejandro. Los generales arrancan dos niveles más arriba y cuestan la mitad; todos
+              los que tenemos reciben Heredero de los Diádocos (+1 de ataque y de planificación). +50 de experiencia del ejército.
+          reward:
+          - effect: dynamic_modifier
+            id: ZSL_mod_diadocos
+          - effect: unit_leaders
+            kind: army
+            effects:
+            - effect: add_unit_trait
+              value: zsl_heredero_de_los_diadocos
+          - effect: army_experience
+            value: 50
+        - id: ZSL_los_catafractos
+          name:
+            english: The Cataphracts
+            spanish: Los Catafractos
+          days: 35
+          icon: GFX_goal_generic_army_tanks
+          prerequisites:
+          - ZSL_los_escudos_de_plata
+          desc:
+            english: Armoured riders, all iron from head to hoof. Ours have tracks. An armour research bonus and +50 army experience.
+            spanish: Jinetes acorazados, todo hierro de la cabeza a los cascos. Los nuestros tienen orugas. Un bono de investigación
+              de blindados y +50 de experiencia del ejército.
+          reward:
+          - effect: tech_bonus
+            category: armor
+            bonus: 0.5
+            uses: 2
+          - effect: army_experience
+            value: 50
+        - id: ZSL_la_escuela_de_apamea
+          name:
+            english: The School of Apamea
+            spanish: La Escuela de Apamea
+          days: 35
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - ZSL_los_diadocos
+          desc:
+            english: Apamea was where the Seleucids trained their army and their elephants. +1 army experience per day and +50% experience
+              gain.
+            spanish: En Apamea los seléucidas entrenaban su ejército y sus elefantes. +1 de experiencia del ejército por día y +50%
+              de experiencia ganada.
+          reward:
+          - effect: dynamic_modifier
+            id: ZSL_mod_apamea
+        - id: ZSL_los_elefantes_de_guerra
+          name:
+            english: The War Elephants
+            spanish: Los Elefantes de Guerra
+          days: 49
+          icon: GFX_goal_generic_army_tanks
+          prerequisites:
+          - ZSL_los_catafractos
+          - ZSL_la_escuela_de_apamea
+          desc:
+            english: Seleucus gave a whole province for five hundred elephants. Ours walk on steel legs. +15% armour attack and breakthrough,
+              an armour research bonus and 2 military factories.
+            spanish: Seleuco dio una provincia entera por quinientos elefantes. Los nuestros caminan con patas de acero. +15% de ataque
+              blindado y de penetración, un bono de investigación de blindados y 2 fábricas militares.
+          reward:
+          - effect: dynamic_modifier
+            id: ZSL_mod_elefantes
+          - effect: tech_bonus
+            category: armor
+            bonus: 0.5
+            uses: 1
+          - effect: build
+            building: arms_factory
+            level: 2
+        - id: ZSL_el_ejercito_del_rey
+          name:
+            english: The King's Army
+            spanish: El Ejército del Rey
+          days: 49
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - ZSL_los_elefantes_de_guerra
+          desc:
+            english: Phalanx, shields and elephants under one diadem. +15% attack, +10% organisation and defence, +150 army experience.
+            spanish: Falange, escudos y elefantes bajo una sola diadema. +15% de ataque, +10% de organización y de defensa, +150 de
+              experiencia del ejército.
+          reward:
+          - effect: dynamic_modifier
+            id: ZSL_mod_ejercito
+          - effect: army_experience
+            value: 150
+      - id: el_imperio
+        ai_factor: 1
+        name:
+          english: The Empire
+          spanish: El Imperio
+        focuses:
+        - id: ZSL_el_imperio_de_seleuco
+          name:
+            english: The Empire of Seleucus
+            spanish: El Imperio de Seleuco
+          days: 70
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - ZSL_el_basileus_megas
+          - ZSL_el_ejercito_del_rey
+          - ZSL_la_riqueza_de_asia
+          - ZSL_el_regreso_a_la_helade
+          desc:
+            english: From the Tigris to the end of the world, the anchor on every flag. +10% attack, recruitable population, factory
+              output, stability and war support, +0.5 army experience per day and +200 political power.
+            spanish: Del Tigris al fin del mundo, el ancla en cada bandera. +10% de ataque, de población reclutable, de producción de
+              fábricas, de estabilidad y de apoyo a la guerra, +0,5 de experiencia del ejército por día y +200 de poder político.
+          reward:
+          - effect: dynamic_modifier
+            id: ZSL_mod_imperio
+          - effect: add_political_power
+            value: 200
+      - id: el_tesoro_de_babilonia
+        ai_factor: 1.3
+        name:
+          english: The Treasure of Babylon
+          spanish: El Tesoro de Babilonia
+        focuses:
+        - id: ZSL_el_tesoro_de_babilonia
+          name:
+            english: The Treasure of Babylon
+            spanish: El Tesoro de Babilonia
+          days: 35
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites:
+          - ZSL_el_ancla_en_la_piel
+          desc:
+            english: What the emirs hid in their palaces now builds the kingdom. 3 civilian factories.
+            spanish: Lo que los emires escondían en sus palacios ahora construye el reino. 3 fábricas civiles.
+          reward:
+          - effect: build
+            building: industrial_complex
+            level: 3
+        - id: ZSL_el_petroleo_de_los_dos_rios
+          name:
+            english: The Oil of the Two Rivers
+            spanish: El Petróleo de los Dos Ríos
+          days: 35
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - ZSL_el_tesoro_de_babilonia
+          desc:
+            english: The old fields of Kirkuk and Basra burn again. +30 oil in the capital and +25% resources.
+            spanish: Los viejos pozos de Kirkuk y Basora vuelven a arder. +30 de petróleo en la capital y +25% de recursos.
+          reward:
+          - effect: capital
+            effects:
+            - effect: resource_here
+              resource: oil
+              amount: 30
+          - effect: dynamic_modifier
+            id: ZSL_mod_petroleo
+        - id: ZSL_los_canales_de_mesopotamia
+          name:
+            english: The Canals of Mesopotamia
+            spanish: Los Canales de Mesopotamia
+          days: 35
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - ZSL_el_tesoro_de_babilonia
+          desc:
+            english: The canals between the Tigris and the Euphrates run again and the villages fill up. 100,000 men, +10% recruitable
+              population and -5% consumer goods.
+            spanish: Los canales entre el Tigris y el Éufrates vuelven a correr y las aldeas se llenan. 100.000 hombres, +10% de población
+              reclutable y -5% de bienes de consumo.
+          reward:
+          - effect: add_manpower
+            value: 100000
+          - effect: dynamic_modifier
+            id: ZSL_mod_dos_rios
+        - id: ZSL_seleucia_del_tigris
+          name:
+            english: Seleucia on the Tigris
+            spanish: Seleucia del Tigris
+          days: 35
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - ZSL_el_petroleo_de_los_dos_rios
+          desc:
+            english: The capital of the first Seleucus is rebuilt, this time with forges. 3 military factories.
+            spanish: Se reconstruye la capital del primer Seleuco, esta vez con forjas. 3 fábricas militares.
+          reward:
+          - effect: build
+            building: arms_factory
+            level: 3
+        - id: ZSL_el_camino_real
+          name:
+            english: The Royal Road
+            spanish: El Camino Real
+          days: 35
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - ZSL_los_canales_de_mesopotamia
+          desc:
+            english: From Sardis to Susa the old road of the kings is paved again. +2 infrastructure and +20% construction speed.
+            spanish: De Sardes a Susa vuelve a pavimentarse el viejo camino de los reyes. +2 de infraestructura y +20% de velocidad
+              de construcción.
+          reward:
+          - effect: build
+            building: infrastructure
+            level: 2
+          - effect: dynamic_modifier
+            id: ZSL_mod_camino_real
+        - id: ZSL_las_forjas_de_antioquia
+          name:
+            english: The Forges of Antioch
+            spanish: Las Forjas de Antioquía
+          days: 35
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - ZSL_seleucia_del_tigris
+          - ZSL_el_camino_real
+          desc:
+            english: Antiochus founded a city to make weapons. So will we. 3 military factories and 2 civilian factories.
+            spanish: Antíoco fundó una ciudad para hacer armas. Nosotros también. 3 fábricas militares y 2 civiles.
+          reward:
+          - effect: build
+            building: arms_factory
+            level: 3
+          - effect: build
+            building: industrial_complex
+            level: 2
+        - id: ZSL_la_riqueza_de_asia
+          name:
+            english: The Wealth of Asia
+            spanish: La Riqueza de Asia
+          days: 49
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites:
+          - ZSL_las_forjas_de_antioquia
+          desc:
+            english: The treasury of Babylon never closes. +15% factory output and construction speed, +20% resources.
+            spanish: El tesoro de Babilonia nunca cierra. +15% de producción de fábricas y de velocidad de construcción, +20% de recursos.
+          reward:
+          - effect: dynamic_modifier
+            id: ZSL_mod_riqueza
+      - id: la_anabasis
+        ai_factor: 2
+        name:
+          english: The Anabasis
+          spanish: La Anábasis
+        focuses:
+        - id: ZSL_el_fin_de_la_tregua
+          name:
+            english: The End of the Truce
+            spanish: El Fin de la Tregua
+          days: 35
+          icon: GFX_goal_generic_major_war
+          prerequisites:
+          - ZSL_el_ancla_en_la_piel
+          desc:
+            english: The year of the truce is over. Seleucus did not come back to rule three provinces. Needs the Truce of Babylon to
+              have ended. +10% war support.
+            spanish: Se terminó el año de la tregua. Seleuco no volvió para gobernar tres provincias. Pide que haya terminado la Tregua
+              de Babilonia. +10% de apoyo a la guerra.
+          reward:
+          - effect: add_war_support
+            value: 0.1
+          available:
+            not:
+              dynamic_modifier: ZSL_mod_tregua
+        - id: ZSL_el_pacto_de_los_emires
+          name:
+            english: The Pact of the Emirs
+            spanish: El Pacto de los Emires
+          days: 35
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - ZSL_el_fin_de_la_tregua
+          mutually_exclusive:
+          - ZSL_la_espada_de_seleuco
+          desc:
+            english: We offer the desert emirs a place at the king's table, as vassals. If they refuse, we get a reason to go to war.
+              If they no longer exist, +100 political power.
+            spanish: Les ofrecemos a los emires del desierto un lugar en la mesa del rey, como vasallos. Si se niegan, tenemos un motivo
+              para la guerra. Si ya no existen, +100 de poder político.
+          reward:
+          - effect: if
+            when:
+              country_exists: ZWM
+            then:
+            - effect: event
+              id: meganations_seleucia.3
+              target: ZWM
+            else:
+            - effect: add_political_power
+              value: 100
+        - id: ZSL_la_espada_de_seleuco
+          name:
+            english: The Sword of Seleucus
+            spanish: La Espada de Seleuco
+          days: 35
+          icon: GFX_goal_generic_major_war
+          prerequisites:
+          - ZSL_el_fin_de_la_tregua
+          mutually_exclusive:
+          - ZSL_el_pacto_de_los_emires
+          desc:
+            english: 'Seleucus did not ask the satraps: he took them. War against the desert emirs if they still exist, and +50 army
+              experience.'
+            spanish: 'Seleuco no les preguntó a los sátrapas: los tomó. Guerra contra los emires del desierto si siguen en pie, y +50
+              de experiencia del ejército.'
+          reward:
+          - effect: if
+            when:
+              country_exists: ZWM
+            then:
+            - effect: wargoal
+              target: ZWM
+              type: annex_everything
+          - effect: army_experience
+            value: 50
+        - id: ZSL_el_camino_al_indo
+          name:
+            english: The Road to the Indus
+            spanish: El Camino al Indo
+          days: 35
+          icon: GFX_goal_generic_major_war
+          desc:
+            english: Seleucus marched to the Indus and came back with elephants. Wargoals against whoever holds what the Hindustan warlords
+              held in 2100.
+            spanish: Seleuco marchó hasta el Indo y volvió con elefantes. Objetivos de guerra contra el que tenga lo que tenían los
+              señores del Indostán en 2100.
+          reward:
+          - effect: wargoal_holders
+            ai_one_at_a_time: true
+            type: take_state
+            states:
+            - territory: ZWI
+          prerequisites_any:
+          - ZSL_el_pacto_de_los_emires
+          - ZSL_la_espada_de_seleuco
+        - id: ZSL_las_satrapias
+          name:
+            english: The Satrapies
+            spanish: Las Satrapías
+          days: 35
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - ZSL_el_camino_al_indo
+          desc:
+            english: Every conquered land gets a satrap who answers to the king. -30% garrison needed and +5% recruitable population.
+            spanish: Cada tierra conquistada recibe un sátrapa que le responde al rey. -30% de guarnición necesaria y +5% de población
+              reclutable.
+          reward:
+          - effect: dynamic_modifier
+            id: ZSL_mod_satrapias
+        - id: ZSL_el_regreso_a_la_helade
+          name:
+            english: The Return to Hellas
+            spanish: El Regreso a la Hélade
+          days: 49
+          icon: GFX_goal_generic_major_war
+          prerequisites:
+          - ZSL_las_satrapias
+          desc:
+            english: We were thrown out of Greece and Anatolia by Rome. We go back. Wargoals against whoever holds Greece and Anatolia.
+            spanish: Roma nos echó de Grecia y de Anatolia. Volvemos. Objetivos de guerra contra el que tenga Grecia y Anatolia.
+          reward:
+          - effect: wargoal_holders
+            ai_one_at_a_time: true
+            type: take_state
+            states:
+            - core: GRE
+            - core: TUR
+        - id: ZSL_la_estepa
+          name:
+            english: The Steppe
+            spanish: La Estepa
+          days: 49
+          icon: GFX_goal_generic_major_war
+          prerequisites:
+          - ZSL_el_regreso_a_la_helade
+          desc:
+            english: North, where the Scythians stopped every king. Not this one. Wargoals against whoever holds what the warlords of
+              Eurasia held in 2100.
+            spanish: Al norte, donde los escitas frenaron a todos los reyes. A este no. Objetivos de guerra contra el que tenga lo que
+              tenían los señores de la guerra de Eurasia en 2100.
+          reward:
+          - effect: wargoal_holders
+            ai_one_at_a_time: true
+            type: take_state
+            states:
+            - territory: ZWE
+        - id: ZSL_hasta_el_fin_del_mundo
+          name:
+            english: To the End of the World
+            spanish: Hasta el Fin del Mundo
+          days: 49
+          icon: GFX_goal_generic_major_war
+          prerequisites:
+          - ZSL_la_estepa
+          desc:
+            english: 'Alexander stopped at the Hyphasis because his men would not go on. Ours will. Wargoals against everything else
+              in Eurasia: Rome, the Commune, the Directorate and their satellites, Japan and Albion.'
+            spanish: 'Alejandro se frenó en el Hífasis porque sus hombres no quisieron seguir. Los nuestros sí. Objetivos de guerra
+              contra todo el resto de Eurasia: Roma, la Comuna, el Directorio y sus satélites, Japón y Albión.'
+          reward:
+          - effect: wargoal_holders
+            ai_one_at_a_time: true
+            type: take_state
+            states:
+            - territory: NRE
+            - territory: ASC
+            - territory: SHD
+            - territory: ZST
+            - territory: ZKR
+            - territory: ZBC
+            - territory: ZHI
+            - territory: ZDA
+            - territory: ZAL
+            - territory: ZJP
+decisions:
+  dynamic_modifiers:
+  - id: ZSL_mod_tregua
+    country: ZSL
+    name:
+      english: The Truce of Babylon
+      spanish: La Tregua de Babilonia
+    desc:
+      english: Nobody wants to be the first to strike a resurrected king. Nor does he, yet.
+      spanish: Nadie quiere ser el primero en golpear a un rey resucitado. Él tampoco, todavía.
+    modifiers:
+      enemy_justify_war_goal_time: 2.0
+      justify_war_goal_time: 10.0
+  - id: ZSL_mod_ancla
+    country: ZSL
+    name:
+      english: The Anchor on the Skin
+      spanish: El Ancla en la Piel
+    desc:
+      english: The first Seleucus was born with an anchor on his thigh. So was this one.
+      spanish: El primer Seleuco nació con un ancla en el muslo. Este también.
+    modifiers:
+      recruitable_population_factor: 0.1
+      experience_gain_army: 0.5
+      industrial_capacity_factory: 0.1
+      stability_factor: 0.1
+  - id: ZSL_mod_corte
+    country: ZSL
+    name:
+      english: The Court of Babylon
+      spanish: La Corte de Babilonia
+    desc:
+      english: Exiles who know how to run a state.
+      spanish: Exiliados que saben llevar un Estado.
+    modifiers:
+      political_power_gain: 0.25
+  - id: ZSL_mod_basileus
+    country: ZSL
+    name:
+      english: Basileus Megas
+      spanish: Basileus Megas
+    desc:
+      english: The Great King, again.
+      spanish: El Gran Rey, otra vez.
+    modifiers:
+      stability_factor: 0.1
+      war_support_factor: 0.1
+      political_power_gain: 0.25
+  - id: ZSL_mod_escudos
+    country: ZSL
+    name:
+      english: The Silver Shields
+      spanish: Los Escudos de Plata
+    desc:
+      english: Veterans who learn twice as fast.
+      spanish: Veteranos que aprenden el doble de rápido.
+    modifiers:
+      experience_gain_army_unit_factor: 0.5
+      army_org_factor: 0.1
+  - id: ZSL_mod_diadocos
+    country: ZSL
+    name:
+      english: The Heirs of the Diadochi
+      spanish: Los Herederos de los Diádocos
+    desc:
+      english: Every officer a general of Alexander.
+      spanish: Cada oficial, un general de Alejandro.
+    modifiers:
+      army_leader_start_level: 2
+      military_leader_cost_factor: -0.5
+  - id: ZSL_mod_apamea
+    country: ZSL
+    name:
+      english: The School of Apamea
+      spanish: La Escuela de Apamea
+    desc:
+      english: Where the Seleucids trained their army and their elephants.
+      spanish: Donde los seléucidas entrenaban su ejército y sus elefantes.
+    modifiers:
+      experience_gain_army: 1.0
+      experience_gain_army_factor: 0.5
+  - id: ZSL_mod_elefantes
+    country: ZSL
+    name:
+      english: The Elephants of Seleucus
+      spanish: Los Elefantes de Seleuco
+    desc:
+      english: Five hundred elephants once bought a peace. Ours are made of steel.
+      spanish: Quinientos elefantes compraron una vez una paz. Los nuestros son de acero.
+    modifiers:
+      army_armor_attack_factor: 0.15
+      breakthrough_factor: 0.15
+  - id: ZSL_mod_ejercito
+    country: ZSL
+    name:
+      english: The King's Army
+      spanish: El Ejército del Rey
+    desc:
+      english: Phalanx, shields and elephants under one diadem.
+      spanish: Falange, escudos y elefantes bajo una sola diadema.
+    modifiers:
+      army_attack_factor: 0.15
+      army_org_factor: 0.1
+      army_defence_factor: 0.1
+  - id: ZSL_mod_petroleo
+    country: ZSL
+    name:
+      english: The Oil of the Two Rivers
+      spanish: El Petróleo de los Dos Ríos
+    desc:
+      english: The ground pays for the empire.
+      spanish: La tierra paga el imperio.
+    modifiers:
+      local_resources_factor: 0.25
+  - id: ZSL_mod_dos_rios
+    country: ZSL
+    name:
+      english: The Two Rivers
+      spanish: Los Dos Ríos
+    desc:
+      english: The canals are open again; the villages fill up.
+      spanish: Los canales vuelven a correr; las aldeas se llenan.
+    modifiers:
+      recruitable_population_factor: 0.1
+      consumer_goods_factor: -0.05
+  - id: ZSL_mod_camino_real
+    country: ZSL
+    name:
+      english: The Royal Road
+      spanish: El Camino Real
+    desc:
+      english: From Sardis to Susa, again.
+      spanish: De Sardes a Susa, otra vez.
+    modifiers:
+      production_speed_buildings_factor: 0.2
+  - id: ZSL_mod_riqueza
+    country: ZSL
+    name:
+      english: The Wealth of Asia
+      spanish: La Riqueza de Asia
+    desc:
+      english: The treasury of Babylon never closes.
+      spanish: El tesoro de Babilonia nunca cierra.
+    modifiers:
+      industrial_capacity_factory: 0.15
+      local_resources_factor: 0.2
+      production_speed_buildings_factor: 0.15
+  - id: ZSL_mod_satrapias
+    country: ZSL
+    name:
+      english: The Satrapies
+      spanish: Las Satrapías
+    desc:
+      english: Every conquered land, a satrap who answers to the king.
+      spanish: Cada tierra conquistada, un sátrapa que le responde al rey.
+    modifiers:
+      required_garrison_factor: -0.3
+      recruitable_population_factor: 0.05
+  - id: ZSL_mod_imperio
+    country: ZSL
+    name:
+      english: The Empire of Seleucus
+      spanish: El Imperio de Seleuco
+    desc:
+      english: From the Tigris to the end of the world.
+      spanish: Del Tigris al fin del mundo.
+    modifiers:
+      army_attack_factor: 0.1
+      recruitable_population_factor: 0.1
+      industrial_capacity_factory: 0.1
+      experience_gain_army: 0.5
+      stability_factor: 0.1
+      war_support_factor: 0.1
+  scripted_effects:
+  - id: ZSL_tirada
+    effects:
+    - effect: if
+      when:
+        date_after: 2106.12.31
+      then:
+      - effect: random
+        options:
+        - weight: 9816
+          effects: []
+        - weight: 184
+          effects:
+          - effect: global_flag
+            value: ZSL_nacio
+          - effect: event
+            id: meganations_seleucia.1
+      else:
+      - effect: if
+        when:
+          date_after: 2105.12.31
+        then:
+        - effect: random
+          options:
+          - weight: 9583
+            effects: []
+          - weight: 417
+            effects:
+            - effect: global_flag
+              value: ZSL_nacio
+            - effect: event
+              id: meganations_seleucia.1
+        else:
+        - effect: if
+          when:
+            date_after: 2104.12.31
+          then:
+          - effect: random
+            options:
+            - weight: 9265
+              effects: []
+            - weight: 735
+              effects:
+              - effect: global_flag
+                value: ZSL_nacio
+              - effect: event
+                id: meganations_seleucia.1
+          else:
+          - effect: if
+            when:
+              date_after: 2102.12.31
+            then:
+            - effect: random
+              options:
+              - weight: 9715
+                effects: []
+              - weight: 285
+                effects:
+                - effect: global_flag
+                  value: ZSL_nacio
+                - effect: event
+                  id: meganations_seleucia.1
+            else:
+            - effect: random
+              options:
+              - weight: 9971
+                effects: []
+              - weight: 29
+                effects:
+                - effect: global_flag
+                  value: ZSL_nacio
+                - effect: event
+                  id: meganations_seleucia.1
+  - id: ZSL_arranque
+    effects:
+    - effect: set_capital
+      state:
+      - Baghdad
+      - Iraq
+    - effect: promote
+      character: ZSL_seleuco
+    - effect: inherit_technology
+      value: NRE
+    - effect: dynamic_modifier
+      id: ZSL_mod_tregua
+      days: 365
+    - effect: dynamic_modifier
+      id: ZSL_mod_ancla
+    - effect: capital
+      effects:
+      - effect: resource_here
+        resource: oil
+        amount: 20
+      - effect: resource_here
+        resource: steel
+        amount: 20
+    - effect: add_manpower
+      value: 200000
+    - effect: equipment
+      type: infantry_equipment
+      amount: 12000
+    - effect: equipment
+      type: support_equipment
+      amount: 1500
+    - effect: equipment
+      type: artillery_equipment
+      amount: 2000
+    - effect: ensure_template
+      name: Falange de Seleuco
+      regiments: *id001
+    - effect: create_units
+      template: Falange de Seleuco
+      name: Falange de Seleuco
+      count: 10
+      experience: 0.5
+    - effect: add_political_power
+      value: 150
+    - effect: add_stability
+      value: 0.2
+    - effect: add_war_support
+      value: 0.2
+  on_actions:
+  - id: ZSL_nacimiento
+    hook: on_monthly
+    effects:
+    - effect: if
+      when:
+        all:
+        - not_global_flag: ZSL_nacio
+        - not:
+            country_exists: ZSL
+        - not:
+            date_after: 2107.12.31
+        - any:
+          - tag: ZWM
+          - tag: ZWI
+          - tag: ZWE
+          - tag: ZWB
+          - tag: ZAN
+        - owns_state:
+          - Baghdad
+          - Iraq
+        - civil_war: false
+      then:
+      - effect: run
+        value: ZSL_tirada
+events:
+  namespaces:
+    meganations_seleucia:
+      country: null
+      events:
+      - id: 1
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Anchor on the Skin
+          spanish: El Ancla en la Piel
+        desc:
+          english: 'A Greek exile from Rome climbed onto a fountain in Baghdad and showed the crowd a birthmark shaped like an anchor,
+            like the one the first Seleucus was born with. He says he is Seleucus come back, and the Greeks and Balkan refugees of the
+            city believe him. He does not want war with us: he wants Babylon.\n\nLet him have it, and Mesopotamia becomes New Seleucia,
+            at peace with us.'
+          spanish: 'Un exiliado griego de Roma se subió a una fuente de Bagdad y le mostró a la gente una marca de nacimiento en forma
+            de ancla, como la que tenía el primer Seleuco. Dice que es Seleuco que volvió, y los griegos y los refugiados balcánicos
+            de la ciudad le creen. No quiere guerra con nosotros: quiere Babilonia.\n\nSi se la damos, Mesopotamia se vuelve Nueva Seleucia,
+            en paz con nosotros.'
+        options:
+        - name:
+            english: Let him have Babylon.
+            spanish: Que se quede con Babilonia.
+          effects:
+          - effect: states
+            pick: every
+            when:
+              core_of: IRQ
+            effects:
+            - effect: transfer_to
+              value: ZSL
+          - effect: if
+            when:
+              country_exists: ZSL
+            then:
+            - effect: event
+              id: meganations_seleucia.2
+              target: ZSL
+          ai_chance: 100
+        src: user_request
+      - id: 2
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: Seleucus Has Returned
+          spanish: Seleuco Volvió
+        desc:
+          english: 'The exiles crowned [Root.GetLeader] with a diadem of hammered silver on the walls of Babylon. The anarchy let him
+            go in peace, and for a year nobody will dare to strike a resurrected king.\n\nWe start with ten phalanxes, the oil of the
+            Two Rivers and the technology the exiles brought from Rome. The Anchor on the Skin: +10% recruitable population, factory
+            output and stability, +0.5 army experience per day. The Truce of Babylon (one year): nobody can justify a war against us
+            quickly, and we cannot justify one either.'
+          spanish: 'Los exiliados coronaron a [Root.GetLeader] con una diadema de plata batida sobre las murallas de Babilonia. La anarquía
+            lo dejó irse en paz, y por un año nadie se va a animar a golpear a un rey resucitado.\n\nArrancamos con diez falanges, el
+            petróleo de los Dos Ríos y la tecnología que los exiliados trajeron de Roma. El Ancla en la Piel: +10% de población reclutable,
+            de producción de fábricas y de estabilidad, +0,5 de experiencia del ejército por día. La Tregua de Babilonia (un año): nadie
+            nos puede justificar una guerra rápido, y nosotros tampoco.'
+        options:
+        - name:
+            english: Basileus!
+            spanish: ¡Basileus!
+          effects:
+          - effect: run
+            value: ZSL_arranque
+        src: user_request
+      - id: 3
+        trigger: effect
+        no_art: true
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Pact of the Emirs
+          spanish: El Pacto de los Emires
+        desc:
+          english: 'The envoy of Seleucus brings a silver anchor and an offer: a place at the king''s table, as his vassals. If we refuse,
+            the King''s Army will come.'
+          spanish: 'El enviado de Seleuco trae un ancla de plata y una oferta: un lugar en la mesa del rey, como sus vasallos. Si nos
+            negamos, va a venir el Ejército del Rey.'
+        options:
+        - name:
+            english: We sit at the king's table.
+            spanish: Nos sentamos a la mesa del rey.
+          effects:
+          - effect: scope
+            target: ZSL
+            effects:
+            - effect: puppet
+              value: ZWM
+          ai_chance: 60
+        - name:
+            english: The desert bows to no king.
+            spanish: El desierto no se arrodilla ante ningún rey.
+          effects:
+          - effect: scope
+            target: ZSL
+            effects:
+            - effect: wargoal
+              target: ZWM
+              type: annex_everything
+          ai_chance: 40
+        src: user_request
+leaders:
+  unit_leader_traits:
+  - id: zsl_heredero_de_los_diadocos
+    country: ZSL
+    name:
+      english: Heir of the Diadochi
+      spanish: Heredero de los Diádocos
+    desc:
+      english: He reads Arrian before every battle and believes every word.
+      spanish: Lee a Arriano antes de cada batalla y se cree cada palabra.
+    attack_skill: 1
+    planning_skill: 1
+    src: user_request
+  characters:
+  - id: ZSL_seleuco
+    country: ZSL
+    src: user_request
+    name:
+      regnal:
+        english: Seleucus Nicator Reborn
+        spanish: Seleuco Nicátor Renacido
+      civil: Stavros Andreadis
+    born: 2052
+    lore: Profesor de historia antigua en Salónica hasta que Roma cerró las escuelas griegas. Cruzó el Bósforo con su familia y llegó
+      a Bagdad con tres valijas, una biblioteca en la memoria y una marca de nacimiento en forma de ancla en el muslo.
+    roles:
+      country_leader:
+        ideology: imperial_restoration
+        traits: []
+    portrait:
+      path: gfx/leaders/ZSL/ZSL_seleuco.dds
+      role: civilian
+      status: placeholder
+    look: 'a Greek man in his late forties, grey-streaked curly hair and a short
+      beard, intense dark eyes, a simple silver diadem band on his forehead; a former history teacher turned king of New Seleucia (Babylon),
+      year 2100s.'
+  - id: ZSL_antioco
+    country: ZSL
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Antiochus Soter
+        spanish: Antíoco Sóter
+      civil: Nikos Andreadis
+    born: 2078
+    lore: El hijo de Stavros. Creció en los campos de refugiados oyendo que su padre era rey; cuando lo fue, tomó el nombre de Antíoco
+      y el mando del ejército.
+    roles:
+      field_marshal:
+        skill: 5
+        attack_skill: 5
+        defense_skill: 3
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - offensive_doctrine
+        - zsl_heredero_de_los_diadocos
+    portrait:
+      path: gfx/leaders/ZSL/ZSL_antioco.dds
+      role: army
+      status: placeholder
+    look: 'a young Greek field marshal in his twenties, clean-shaven, black curly hair,
+      a bronze crested helmet held under his arm over a modern purple-and-sand uniform with an anchor badge; heir of New Seleucia, year
+      2100s.'
+  - id: ZSL_dragan_vukovic
+    country: ZSL
+    src: user_request
+    name:
+      regnal:
+        english: General Dragan Vuković
+        spanish: General Dragan Vuković
+    born: 2060
+    lore: Centurión serbio de la Legio V Macedonica hasta que desertó con su cohorte entera. Manda los Escudos de Plata y no le tiene
+      miedo a nada que no sea Roma.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 5
+        planning_skill: 3
+        logistics_skill: 3
+        traits:
+        - zsl_heredero_de_los_diadocos
+    portrait:
+      path: gfx/leaders/ZSL/ZSL_dragan_vukovic.dds
+      role: army
+      status: placeholder
+    look: 'a big Serbian veteran in his forties, shaved head, broken nose, a scar through one eyebrow,
+      a battered round silver shield on his back over modern armour; commander of the Silver Shields of New Seleucia, year 2100s.'
+  - id: ZSL_layla_al_khafaji
+    country: ZSL
+    src: user_request
+    name:
+      regnal:
+        english: General Layla al-Khafaji
+        spanish: General Layla al-Khafaji
+    born: 2066
+    lore: 'Ingeniera de Basora que reparaba tanques para los emires. Cuando Seleuco le pidió elefantes, le dio elefantes: caminantes
+      blindados que manda ella misma.'
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 5
+        defense_skill: 3
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - panzer_leader
+        - zsl_heredero_de_los_diadocos
+    portrait:
+      path: gfx/leaders/ZSL/ZSL_layla_al_khafaji.dds
+      role: army
+      status: placeholder
+    look: 'an Iraqi woman engineer-general in her thirties, dark hair under a purple head scarf,
+      grease on her cheek, tanker goggles around her neck, a sand-coloured armoured-corps jacket with a small elephant badge; commander
+      of the war elephants of New Seleucia, year 2100s.'

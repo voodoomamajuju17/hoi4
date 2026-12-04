@@ -16,11 +16,6 @@
 
 Heredera de una casa de Rajputana que volvió a armar milicias cuando cayó Delhi. Negocia agua con el Directorio y arroz con la Alta Mar.
 
-### Basileus Antíoco Rashid-Varma
-*año 2056*
-
-Hijo de un camionero del Golfo y de una princesa sin reino de Rajputana. Se hizo coronar con una diadema de chapa dorada y una falange de fusileros; dice que Seleuco hizo lo mismo con menos.
-
 ## Gabinete, generales y almirantes
 
 | Nombre | Cargo | Quién es |
@@ -32,8 +27,6 @@ Hijo de un camionero del Golfo y de una princesa sin reino de Rajputana. Se hizo
 | General Kumar Bahadur Gurung | General | Gurkha de cuarta generación. Lleva el kukri del bisabuelo y nunca perdió una colina que le mandaron sostener. |
 | General Farhan Qureshi | General | Manda la Leva Incontable: chicos del campo con un fusil cada tres. Sabe el nombre de muchos y llora a todos. |
 | General Anjali Deshmukh | General | Convierte templos en fuertes sin romper una sola estatua. Los sacerdotes la bendicen; los ingenieros del Directorio la odian. |
-| Estratego Kiran Seleukides | General | Domador de elefantes de guerra y lector obsesivo de Polibio. Forma a sus milicias en falange porque, dice, funciona igual con fusiles. |
-| Dioceta Meera Varma | Ministro | Administra el agua del Tigris al Ganges con un libro de cuentas en griego, persa e hindi. Nadie sabe leer los tres; ella sí. |
 
 ## Espíritus nacionales
 
@@ -66,10 +59,6 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Los Ríos de la India** — El Ganges y el Indo llevan nuestros suministros. Disponible después de cuatro años de sobrevivir.
 - **El Raj de los Mil Reyes** — El subcontinente por fin responde a una sola corte. No lo van a conquistar: es demasiado grande, demasiado poblado, demasiado orgulloso. Disponible después de cinco años de sobrevivir.
 
-### El Puente de Persia
-
-- **El Puente de Persia** — Chandragupta le dio a Seleuco quinientos elefantes por una paz que duró generaciones. Los emires del desierto también sobrevivieron. Si tendemos la mano primero, el imperio es nuestro para nombrarlo.
-
 ## Aventuras
 
 Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/aventuras.md).
@@ -94,15 +83,6 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 > Mil reyes no hacen un imperio. Pero mil reyes no se rinden juntos.
 > — *Rani Devika Rathore*
-
-> Alejandro murió joven y dejó un imperio sin heredero. El heredero somos nosotros, con dos mil años de atraso.
-> — *Basileus Antíoco Rashid-Varma*
-
-> Un elefante no sabe que es un símbolo. Por eso carga igual.
-> — *Estratego Kiran Seleukides*
-
-> Dos tesoros, una diadema y ningún recibo. Así nacen los imperios, y así se caen.
-> — *Dioceta Meera Varma*
 
 > Me ofrecieron una diadema griega. Les recordé que acá ya había coronas cuando Grecia era un rumor.
 > — *Rani Devika Rathore*

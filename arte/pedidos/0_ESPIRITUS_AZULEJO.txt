@@ -1,9 +1,9 @@
-# 1 pedidos - los ESPÍRITUS NACIONALES como AZULEJOS de cerámica esmaltada (2026-11-07)
+# 15 pedidos - los ESPÍRITUS NACIONALES como AZULEJOS de cerámica esmaltada (2026-11-07)
 # Sin los 22 de la prueba (0_ESPIRITUS_PRUEBA.txt). Cada uno con el esmalte de su nación (material).
 # Al volver reemplazan a los espíritus viejos. Sin imagen de referencia.
 # Consejo: un chat nuevo cada 15 pedidos; si deja de parecer un azulejo de verdad, pegale de nuevo
 # el `style` y el `material`.
-# Por nación: MEGANATIONS 1
+# Por nación: MEGANATIONS 1, ZSL 14
 
 ASSET_REQUEST
 type: national_spirit_icon
@@ -13,4 +13,144 @@ size: 64x64 (o más grande con la misma proporción, cuadrada)
 style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
 material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
 description: WHAT: national spirit 'The Weight of Conquest'; EXACT SUBJECT: a weary soldier carrying a heavy map of conquered provinces on his back, the map cracking. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_tregua
+filename: ZSL_mod_tregua.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Truce of Babylon'; EXACT SUBJECT: a sheathed short sword tied shut with a purple cord. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_ancla
+filename: ZSL_mod_ancla.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Anchor on the Skin'; EXACT SUBJECT: a golden anchor. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_corte
+filename: ZSL_mod_corte.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Court of Babylon'; EXACT SUBJECT: a royal diadem (a simple ribbon band with two hanging ends). Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_basileus
+filename: ZSL_mod_basileus.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'Basileus Megas'; EXACT SUBJECT: a throne seen from the front. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_escudos
+filename: ZSL_mod_escudos.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Silver Shields'; EXACT SUBJECT: a round silver shield. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_diadocos
+filename: ZSL_mod_diadocos.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Heirs of the Diadochi'; EXACT SUBJECT: a general's laurel wreath. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_apamea
+filename: ZSL_mod_apamea.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The School of Apamea'; EXACT SUBJECT: an open scroll with a spear lying across it. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_ejercito
+filename: ZSL_mod_ejercito.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The King's Army'; EXACT SUBJECT: a long pike (sarissa) standing upright. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_petroleo
+filename: ZSL_mod_petroleo.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Oil of the Two Rivers'; EXACT SUBJECT: a single drop of black oil. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_dos_rios
+filename: ZSL_mod_dos_rios.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Two Rivers'; EXACT SUBJECT: a sheaf of barley. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_camino_real
+filename: ZSL_mod_camino_real.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Royal Road'; EXACT SUBJECT: a milestone stone. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_riqueza
+filename: ZSL_mod_riqueza.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Wealth of Asia'; EXACT SUBJECT: an open treasure chest with gold coins. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_satrapias
+filename: ZSL_mod_satrapias.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Satrapies'; EXACT SUBJECT: a satrap's signet ring. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZSL_mod_imperio
+filename: ZSL_mod_imperio.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else
+description: WHAT: national spirit 'The Empire of Seleucus'; EXACT SUBJECT: a crowned golden anchor. Reduce it to ONE simple, bold motif for the tile.
 transparent_background: true

@@ -16,11 +16,6 @@
 
 Señor de los pozos muertos. Cuando se acabó el petróleo le quedó el desierto, los camiones y los hombres que sabían usarlos.
 
-### Basileus Antíoco Rashid-Varma
-*año 2056*
-
-Hijo de un camionero del Golfo y de una princesa sin reino de Rajputana. Se hizo coronar con una diadema de chapa dorada y una falange de fusileros; dice que Seleuco hizo lo mismo con menos.
-
 ## Gabinete, generales y almirantes
 
 | Nombre | Cargo | Quién es |
@@ -32,8 +27,6 @@ Hijo de un camionero del Golfo y de una princesa sin reino de Rajputana. Se hizo
 | Sardar Dariush Kamali | General | Pinta tanques en las dunas con espejos y lona. Una vez una división del Imperio bombardeó un día entero a un ejército que no existía. |
 | Caída Nour al-Obeidi | General | Ataca con la tormenta de arena a la espalda. Sus hombres pelean con la cara tapada y los ojos cerrados la mitad del tiempo. |
 | Coronel Elias Khoury | General | Lleva la cuenta de cada pozo que todavía da algo. Con eso mueve camiones que el resto del mundo daba por chatarra. |
-| Estratego Kiran Seleukides | General | Domador de elefantes de guerra y lector obsesivo de Polibio. Forma a sus milicias en falange porque, dice, funciona igual con fusiles. |
-| Dioceta Meera Varma | Ministro | Administra el agua del Tigris al Ganges con un libro de cuentas en griego, persa e hindi. Nadie sabe leer los tres; ella sí. |
 
 ## Espíritus nacionales
 
@@ -66,10 +59,6 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Guerra del Espejismo** — Donde el enemigo ve un ejército, no hay nada. Donde no ve nada, estamos esperando. Disponible después de tres años de sobrevivir.
 - **La Leva de la Tormenta** — Cabalgan todas las tribus. Disponible después de cuatro años de sobrevivir.
 - **El Califato de las Arenas** — Los emires coronaron a un solo soberano del desierto. La arena misma pelea por él. Disponible después de cinco años de sobrevivir.
-
-### El Puente de Persia
-
-- **El Puente de Persia** — Seleuco gobernó de Babilonia al Indo, y los reyes de la India le pagaron con elefantes de guerra. Los señores del Indostán también sobrevivieron. Si tendemos la mano primero, el imperio es nuestro para nombrarlo.
 
 ## Aventuras
 

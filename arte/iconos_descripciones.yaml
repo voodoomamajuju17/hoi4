@@ -15,6 +15,8 @@ paletas:
   ZJP: "Shipyard Shogunate of Japan: navy steel, dock-crane yellow, rust red, crimson rising-sun accent, welding-spark white"
   # 2026-11-01: Albión ludita (los dos caminos llevan su paleta en cada ícono)
   ZAL: "Albion Workers' Republic, hand-made Luddite Britain: wet red brick, wool tweed, coal smoke grey, polished brass, oxblood red"
+  # 2026-12-04: Nueva Seleucia
+  ZSL: "Seleucid kingdom reborn in Babylon: royal purple, old gold, sand and a little black"
   # 2026-12-02: las seis rebeliones con árbol propio
   VLH: "pagan Nordic kingdom born from the ruins of a machine state: forge iron, ash wood, amber, frost blue and a dark ember red"
   ORI: "Byzantine Eastern Roman Empire: imperial purple, gold, deep blue and marble white"
@@ -26,6 +28,51 @@ paletas:
   CSL: "romantic Southern Cone republic: sky blue, white, sun-of-May gold, pampa green, Andes snow"
 
 iconos:
+  # --- Nueva Seleucia (2026-12-04): un solo objeto, sin fondo ---
+  ZSL_antioco_el_heredero: {dibujo: "a young man's helmet with a horsehair crest"}
+  ZSL_el_ancla_en_la_piel: {dibujo: "a golden anchor"}
+  ZSL_el_ano_uno: {dibujo: "a round stone calendar disc"}
+  ZSL_el_basileus_megas: {dibujo: "a throne seen from the front"}
+  ZSL_el_camino_al_indo: {dibujo: "a war elephant's head seen from the front"}
+  ZSL_el_camino_real: {dibujo: "a milestone stone"}
+  ZSL_el_ejercito_del_rey: {dibujo: "a crossed pike and sword"}
+  ZSL_el_fin_de_la_tregua: {dibujo: "a sword drawn halfway out of its sheath"}
+  ZSL_el_imperio_de_seleuco: {dibujo: "a crowned golden anchor"}
+  ZSL_el_pacto_de_los_emires: {dibujo: "two hands clasped over a small anchor"}
+  ZSL_el_petroleo_de_los_dos_rios: {dibujo: "a single drop of black oil"}
+  ZSL_el_regreso_a_la_helade: {dibujo: "a Greek temple column"}
+  ZSL_el_tesoro_de_babilonia: {dibujo: "a small bronze lion statue"}
+  ZSL_hasta_el_fin_del_mundo: {dibujo: "a globe with an anchor stuck into it"}
+  ZSL_la_corte_de_babilonia: {dibujo: "a royal diadem (a simple ribbon band with two hanging ends)"}
+  ZSL_la_escuela_de_apamea: {dibujo: "an open scroll with a spear lying across it"}
+  ZSL_la_espada_de_seleuco: {dibujo: "a straight Greek sword (xiphos) pointing up"}
+  ZSL_la_estepa: {dibujo: "a horse-archer's bow"}
+  ZSL_la_falange_moderna: {dibujo: "a long pike (sarissa) standing upright"}
+  ZSL_la_riqueza_de_asia: {dibujo: "an open treasure chest with gold coins"}
+  ZSL_las_forjas_de_antioquia: {dibujo: "a blacksmith's hammer"}
+  ZSL_las_monedas_del_ancla: {dibujo: "a silver coin stamped with an anchor"}
+  ZSL_las_satrapias: {dibujo: "a satrap's signet ring"}
+  ZSL_los_canales_de_mesopotamia: {dibujo: "a sheaf of barley"}
+  ZSL_los_catafractos: {dibujo: "a scale-armoured horse head"}
+  ZSL_los_diadocos: {dibujo: "a general's laurel wreath"}
+  ZSL_los_elefantes_de_guerra: {dibujo: "a war elephant"}
+  ZSL_los_escudos_de_plata: {dibujo: "a round silver shield"}
+  ZSL_los_exiliados_de_la_helade: {dibujo: "a traveller's bundle tied to a spear"}
+  ZSL_mod_ancla: {dibujo: "a golden anchor"}
+  ZSL_mod_apamea: {dibujo: "an open scroll with a spear lying across it"}
+  ZSL_mod_basileus: {dibujo: "a throne seen from the front"}
+  ZSL_mod_camino_real: {dibujo: "a milestone stone"}
+  ZSL_mod_corte: {dibujo: "a royal diadem (a simple ribbon band with two hanging ends)"}
+  ZSL_mod_diadocos: {dibujo: "a general's laurel wreath"}
+  ZSL_mod_dos_rios: {dibujo: "a sheaf of barley"}
+  ZSL_mod_ejercito: {dibujo: "a long pike (sarissa) standing upright"}
+  ZSL_mod_escudos: {dibujo: "a round silver shield"}
+  ZSL_mod_imperio: {dibujo: "a crowned golden anchor"}
+  ZSL_mod_petroleo: {dibujo: "a single drop of black oil"}
+  ZSL_mod_riqueza: {dibujo: "an open treasure chest with gold coins"}
+  ZSL_mod_satrapias: {dibujo: "a satrap's signet ring"}
+  ZSL_mod_tregua: {dibujo: "a sheathed short sword tied shut with a purple cord"}
+  ZSL_seleucia_del_tigris: {dibujo: "a city gate arch"}
   # --- Las seis rebeliones con árbol propio (2026-12-02) ---
   MEGANATIONS_vlh_ambar: {dibujo: "a drop of amber with a tiny insect inside"}
   MEGANATIONS_vlh_cinturon: {dibujo: "a thick iron-plated belt with a big round buckle"}
@@ -789,7 +836,6 @@ iconos:
   ZWE_a_el_segundo_fuego: {dibujo: "two mushroom clouds side by side"}
   ZWE_a_la_horda_atomica: {dibujo: "a cossack rider silhouetted against a mushroom cloud"}
   ZWB_selva_cerrada: {dibujo: "a closed gate made of tangled jungle vines and leaves"}
-  MEGANATIONS_seleucia_elefantes: {dibujo: "a war elephant with a phalanx spear and a golden anchor on its blanket"}
   ZAN_mod_estado: {dibujo: "a single star nailed onto a frontier fence post"}
   ZAN_mod_contratos: {dibujo: "two hands shaking above a fence"}
   ZAN_mod_moneda: {dibujo: "a sack of grain and bullets on a scale"}

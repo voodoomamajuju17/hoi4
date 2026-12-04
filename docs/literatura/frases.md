@@ -94,15 +94,6 @@ Las frases que aparecen en las pantallas de carga, ordenadas por quién las dijo
 > Mil reyes no hacen un imperio. Pero mil reyes no se rinden juntos.
 > — *Rani Devika Rathore*
 
-> Alejandro murió joven y dejó un imperio sin heredero. El heredero somos nosotros, con dos mil años de atraso.
-> — *Basileus Antíoco Rashid-Varma*
-
-> Un elefante no sabe que es un símbolo. Por eso carga igual.
-> — *Estratego Kiran Seleukides*
-
-> Dos tesoros, una diadema y ningún recibo. Así nacen los imperios, y así se caen.
-> — *Dioceta Meera Varma*
-
 > Me ofrecieron una diadema griega. Les recordé que acá ya había coronas cuando Grecia era un rumor.
 > — *Rani Devika Rathore*
 
@@ -293,6 +284,15 @@ Las frases que aparecen en las pantallas de carga, ordenadas por quién las dijo
 
 > Voté que no dos veces. En la segunda no estuve sola.
 > — *Anneliese Brandt, a lápiz*
+
+> Alejandro murió joven y dejó un imperio sin heredero. El heredero somos nosotros, con dos mil años de atraso.
+> — *Basileus Antíoco Rashid-Varma*
+
+> Un elefante no sabe que es un símbolo. Por eso carga igual.
+> — *Estratego Kiran Seleukides*
+
+> Dos tesoros, una diadema y ningún recibo. Así nacen los imperios, y así se caen.
+> — *Dioceta Meera Varma*
 
 > El que firma un contrato acá firma también el testamento.
 > — *Proverbio de las Tierras Sin Ley*

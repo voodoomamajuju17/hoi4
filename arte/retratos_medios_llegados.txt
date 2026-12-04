@@ -401,15 +401,9 @@ ZWE_mando_voronov_1
 ZWI_mando_nair_2
 ZWI_mando_rathore_1
 ZWI_rani_devika
-ZWI_sel_basileus
-ZWI_sel_dioceta
-ZWI_sel_strategos
 ZWM_emir_al_rashid
 ZWM_mando_al_hashimi_1
 ZWM_mando_haddad_2
-ZWM_sel_basileus
-ZWM_sel_dioceta
-ZWM_sel_strategos
 rebelde_ezra_vance
 rebelde_josiah_hale
 rebelde_masaki_hayama

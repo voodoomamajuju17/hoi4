@@ -171,6 +171,12 @@ MEDIOS: dict[str, tuple[str, str]] = {
             "each sheet with different plants"),
     # 2026-11-21: La Red (2113). Sus 13 retratos ya llegaron con el lote de La Red (marcados en
     # arte/retratos_medios_llegados.txt); el medio queda para cualquier personaje nuevo.
+    # 2026-12-04: Nueva Seleucia, la propaganda de la resurrección en el bolsillo de cada uno
+    "ZSL": ("ANCIENT COIN: a big silver tetradrachm in the Seleucid style photographed macro, the person's head and "
+            "shoulders struck in high relief in profile or three-quarter view, a small anchor stamped beside them, "
+            "worn silver with dark toning in the recesses and bright high points, slightly irregular hand-struck "
+            "edge, lying on dark velvet. Only the coin, filling the frame.",
+            "each coin with its own pose and attribute (diadem, crested helmet, shield, goggles) that fits the role"),
     "ZRD": ("CRT SCREEN: a photograph of an old, slightly curved CRT monitor in a cold concrete silo, frost on the "
             "bezel, showing the machine's self-portrait as a glowing face made of scan lines, dithering and "
             "flickering cyan-and-white phosphor, a faint burned-in ghost of an older image, a cable running off the "

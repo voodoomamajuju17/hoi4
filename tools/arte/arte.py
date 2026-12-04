@@ -1310,7 +1310,9 @@ def pedidos() -> None:
               ("0_REBELIONES_123.txt", "el Reino del Valhalla, el Imperio Romano de Oriente y la República Libre "
                                        "del Kongo (2026-12-02)", ("VLH", "ORI", "KGO")),
               ("0_REBELIONES_456.txt", "la Legión Perdida, la Comuna Roja de la Máquina y la Armada de la Cruz del "
-                                       "Mar (2026-12-02)", ("LGP", "CRM", "CDM"))]
+                                       "Mar (2026-12-02)", ("LGP", "CRM", "CDM")),
+              ("0_NUEVA_SELEUCIA.txt", "Nueva Seleucia (2026-12-04): pines, azulejos, retratos y lo que falte",
+               ("ZSL",))]
     # 2026-12-04: los pines que se rehacen van en su propio archivo (no se repiten en el de su tanda)
     import yaml as _yaml
     rehacer_ids = set((_yaml.safe_load((REPO / "arte" / "focos_pin.yaml").read_text(encoding="utf-8")) or {}).get("rehacer_focos") or [])
@@ -1335,10 +1337,14 @@ def pedidos() -> None:
         if not lote:
             continue
         pines = sum("type: national_focus_icon" in b for b in lote)
+        azulejos = sum("type: national_spirit_icon" in b for b in lote)
+        retratos = sum("type: leader_portrait" in b for b in lote)
+        otros = len(lote) - pines - azulejos - retratos
         (OUT / archivo).write_text(
             f"# {len(lote)} pedidos: {quien}.\n"
-            f"# {pines} íconos de foco en estilo PIN (adjuntá las fotos de ejemplos_pin/: muestran el acabado)\n"
-            f"# y {len(lote) - pines} espíritus en AZULEJO. Las ramas militares usan los pines de su potencia: no se piden.\n"
+            f"# {pines} íconos de foco en estilo PIN (adjuntá las fotos de ejemplos_pin/: muestran el acabado),\n"
+            f"# {azulejos} espíritus en AZULEJO" + (f", {retratos} retratos" if retratos else "") + (f" y {otros} más" if otros else "")
+            + ". Si hay ramas militares de una potencia, usan sus pines: no se piden.\n"
             "# Cada nación trae su material (y cambia en algunas ramas). Consejo: un chat nuevo cada 15 pedidos;\n"
             "# si se va del estilo, pegale de nuevo `style` y `material`.\n\n"
             + "\n".join(lote), encoding="utf-8")

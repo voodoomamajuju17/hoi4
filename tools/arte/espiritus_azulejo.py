@@ -44,6 +44,8 @@ ESMALTE.update({
     "LGP": "legion crimson and sand-yellow glazes with a black outline, a little worn",
     "CRM": "signal-red and black glazes with thin green lines like circuit traces",
     "CDM": "navy-blue and white glazes with a black outline and a touch of brass lustre",
+    # 2026-12-04: Nueva Seleucia (un motivo sobre crema, dos esmaltes)
+    "ZSL": "royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else",
 })
 # prefijo del espíritu -> esmalte propio
 PREFIJOS = {"MEGANATIONS_csl_": "CSL", "MEGANATIONS_vlh_": "VLH", "MEGANATIONS_ori_": "ORI", "MEGANATIONS_kgo_": "KGO",

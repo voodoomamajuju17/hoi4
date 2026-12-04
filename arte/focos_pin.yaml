@@ -179,6 +179,11 @@ materiales:
     base: >-
       white enamel on blackened silver like a crusader order's cross badge, one deep navy-blue
       enamel field and a polished brass anchor; monastic and naval
+  # 2026-12-04: Nueva Seleucia. Un solo material para todo el árbol (lo simple de las meganaciones originales)
+  ZSL:
+    base: >-
+      old gilded bronze with deep royal-purple vitreous enamel; a plain round outline with a thin raised
+      rim, like a Hellenistic royal badge; simple and noble
   # 2026-12-01: la Confederación Liberal del Cono Sur (las ramas militares usan los pines del EFE)
   CSL:
     base: >-

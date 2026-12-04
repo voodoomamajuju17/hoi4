@@ -188,7 +188,7 @@ def test_pdx_roundtrip() -> None:
 def test_spec_loads() -> None:
     section("spec")
     spec = specload.load(REPO_ROOT / "spec")
-    check("37 paises (8 meganaciones + 21 satelites + 5 de la Anarquia + el Santuario de Gaia + el Shogunato de los Astilleros + La Red)", len(spec.countries) == 37, f"hay {len(spec.countries)}")
+    check("38 paises (8 meganaciones + 21 satelites + 5 de la Anarquia + el Santuario de Gaia + el Shogunato de los Astilleros + La Red + Nueva Seleucia)", len(spec.countries) == 38, f"hay {len(spec.countries)}")
     check("todos los TAG de 3 letras", all(len(c.tag) == 3 for c in spec.countries))
     tags = {c.tag for c in spec.countries}
     for expected in ("EFE", "ASC", "FCU", "HSN", "NAS", "SHD", "APF", "NRE", "PTA", "YYG"):
@@ -1949,7 +1949,7 @@ def test_asc() -> None:
         check("espiritu vivo: el valor es una variable", pdx.text(red.get("research_speed_factor")) == "ASC_ef_investigacion")
         check("espiritu vivo: siempre activo", pdx.text(red.get("enable").get("always")) == "yes")
         check("379 modificadores dinamicos (sin la Cotización, 2026-12-01; el Peso de la Conquista del Directorio, 2026-11-22; la Emergencia y la Coalicion Humana de La Red, 2026-11-21, sin contar los ZRD_; 2 de la Linea, 2026-11-14; sin los Anios Inciertos, 2026-11-07; 8 de El Despertar, 2 de las aventuras de Albión y 9 de las de Japón, 2026-11-07; 8 del Directorio, Siberia, el Gigante y el Sucesor, 2026-11-06; 9 de las metas de Japon y Albion, 2026-11-02; 24 de las Tres Casas de Japon y 35 de Gran Bretana, 2026-11-01; los 2 de los Anios Inciertos, 2026-11-01; la fuga de cerebros de la beca y la insurgencia armada del arsenal vendido, 2026-10-29; 23 del Shogunato de los Astilleros y la selva que arde del EFE, 2026-10-28; 6 de Albion, 2026-10-27; con el fervor rebelde, 2026-10-25, los dispersos del ZAN, 2026-10-24, con la receta de las ocho, 2026-10-17, y las mecanicas v4): 16 espiritus vivos (la mecanica y los satelites de cada potencia), 16 del Bioacero v3, 7 de Africa, 3 de la Leva Forzosa, 10 de la segunda etapa, el Mandato Compartido, 17 del lote diversion, 30 de capitales tomadas, 4 de repoblacion, 4 del lider, 12 de la junta, 10 de las rebeliones, 2 del NAS en el aire y 10 de las mecanicas v4",
-              len([k for k, _ in dm.entries if not str(k).startswith(("FCU_socia_", "ZWB_selva", "MEGANATIONS_seleucia", "ZAN_mod_", "ZWE_mod_", "ZRD_"))]) == 379 and dm.get("MEGANATIONS_hegemonia") is not None and dm.get("MEGANATIONS_leva_forzosa_3") is not None, str([k for k, _ in dm.entries]))
+              len([k for k, _ in dm.entries if not str(k).startswith(("FCU_socia_", "ZWB_selva", "ZSL_mod_", "ZAN_mod_", "ZWE_mod_", "ZRD_"))]) == 379 and dm.get("MEGANATIONS_hegemonia") is not None and dm.get("MEGANATIONS_leva_forzosa_3") is not None, str([k for k, _ in dm.entries]))
         sat = dm.get("EFE_mod_satelites")
         check("satelites: el espiritu vivo da poder politico segun la lealtad", pdx.text(sat.get("political_power_gain")) == "EFE_ef_sat_pp")
         se_all = " ".join((mod / "common/scripted_effects/meganations_effects.txt").read_text().split())
@@ -3799,18 +3799,11 @@ def test_anarquias_finales() -> None:
         dm = " ".join(" ".join(p.read_text(encoding="utf-8-sig").split()) for p in dm)
         check("Amazonas: nadie le justifica la guerra ni ella a nadie",
               "ZWB_selva_cerrada = {" in dm and "enemy_justify_war_goal_time = 1000" in dm)
-        for tag, otro in (("ZWM", "ZWI"), ("ZWI", "ZWM")):
-            arbol = " ".join(next((mod / "common/national_focus").glob(f"{tag}*.txt")).read_text(encoding="utf-8-sig").split())
-            j = arbol.find(f"id = {tag}_el_puente_de_persia")
-            check(f"{tag}: El Puente de Persia, escondido hasta que {otro} tambien termina su arbol",
-                  j > 0 and f"allow_branch = {{ country_exists = {otro}" in arbol[j:j + 600])
         dec = " ".join("".join(p.read_text(encoding="utf-8-sig") for p in (mod / "common/decisions").glob("*.txt")).split())
-        check("Nueva Seleucia: la decision existe para los dos y manda el evento al otro",
-              "ZWM_fundar_nueva_seleucia = {" in dec and "ZWI_fundar_nueva_seleucia = {" in dec
-              and "meganations_seleucia.1" in dec)
-        ev = " ".join((mod / "events/meganations_seleucia.txt").read_text(encoding="utf-8-sig").split())
-        check("Nueva Seleucia: el otro se suma o hay guerra para anexarlo",
-              "annex_country = { target = ZWI" in ev and "declare_war_on = { target = ZWI type = annex_everything" in ev)
+        # 2026-12-04: la Nueva Seleucia vieja (el Puente de Persia) se sacó; ahora es un país propio (test_nueva_seleucia)
+        arboles = " ".join("".join(p.read_text(encoding="utf-8-sig") for p in (mod / "common/national_focus").glob("ZW*.txt")).split())
+        check("Nueva Seleucia vieja: sin Puente de Persia ni decisión de fundarla",
+              "puente_de_persia" not in arboles and "fundar_nueva_seleucia" not in dec)
         # Tierras Sin Ley
         ons = " ".join((mod / "common/on_actions/06_meganations_ganchos.txt").read_text(encoding="utf-8-sig").split())
         check("Tierras Sin Ley: al arrancar guarda el umbral (1,5 veces sus regiones) y marca su capital",
@@ -7224,6 +7217,57 @@ def test_rebeliones_arboles() -> None:
             check(f"rebeliones: {key} tiene su archivo de focos", (mod / f"common/national_focus/{key}_focus.txt").exists())
 
 
+def test_nueva_seleucia() -> None:
+    # 2026-12-04: "Alguien en las anarquías proclama ser la resurrección de Seleuco en Bagdad ... se arma un Estado
+    # alrededor de Babilonia. No entra en guerra con la anarquía o sus vecinos, al menos al principio ... árbol de 30
+    # focos, tiempos relativamente cortos ... Objetivo es conquistar toda Eurasia. El evento tiene 10% los primeros 3
+    # años, 50% los próximos; en 2105 60%, en 2106 40% y en 2107 20%. Después ya no sale. Limpia todo registro de la
+    # forma anterior de Nueva Seleucia."
+    section("Nueva Seleucia: país propio que nace en Bagdad (2026-12-04)")
+    raw = specload.load(REPO_ROOT / "spec").raw
+    tree = raw["focus_trees"]["trees"]["ZSL"]
+    focos = [f for b in tree["branches"] for f in b["focuses"]]
+    check("Nueva Seleucia: 30 focos cortos (35 a 70 días)", len(focos) == 30 and all(35 <= f["days"] <= 70 for f in focos),
+          str((len(focos), sorted({f["days"] for f in focos}))))
+    check("Nueva Seleucia: es un país propio (bandera, retratos e infantería propios)",
+          any(c.get("tag") == "ZSL" for c in raw["countries"]["countries"]) if "countries" in raw["countries"] else True)
+    todo = (REPO_ROOT / "spec").glob("*.yaml")
+    texto = "".join(p.read_text(encoding="utf-8") for p in todo if p.name != "57_nueva_seleucia.yaml")
+    check("Nueva Seleucia vieja: limpia (sin MN_NUEVA_SELEUCIA, Puente de Persia, ni los personajes _sel_)",
+          "MN_NUEVA_SELEUCIA" not in texto and "puente_de_persia" not in texto and "_sel_basileus" not in texto
+          and not any((REPO_ROOT / "assets").rglob("*puente_de_persia*")))
+    anab = {f["id"]: f for f in focos}
+    check("Nueva Seleucia: la Anábasis elige el Pacto de los Emires o la Espada, y sigue con cualquiera",
+          anab["ZSL_el_pacto_de_los_emires"].get("mutually_exclusive") == ["ZSL_la_espada_de_seleuco"]
+          and set(anab["ZSL_el_camino_al_indo"].get("prerequisites_any") or []) == {"ZSL_el_pacto_de_los_emires", "ZSL_la_espada_de_seleuco"})
+    check("Nueva Seleucia: la conquista llega a toda Eurasia (Indostán, Grecia y Anatolia, la estepa y el resto)",
+          "ZWI" in str(anab["ZSL_el_camino_al_indo"]["reward"]) and "GRE" in str(anab["ZSL_el_regreso_a_la_helade"]["reward"])
+          and "ZWE" in str(anab["ZSL_la_estepa"]["reward"]) and all(t in str(anab["ZSL_hasta_el_fin_del_mundo"]["reward"]) for t in ("NRE", "ASC", "SHD")))
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        flat = lambda p: " ".join(p.read_text(encoding="utf-8-sig").split())
+        se = flat(mod / "common/scripted_effects/meganations_effects.txt")
+        tir = se[se.index("ZSL_tirada = {"):][:1500]
+        check("Nueva Seleucia: chance por mes según el tramo (2107: 184, 2106: 417, 2105: 735, 2103-04: 285, 2100-02: 29 en 10.000)",
+              all(f"{w} = {{ set_global_flag = ZSL_nacio" in tir for w in (184, 417, 735, 285, 29)), tir[:600])
+        gan = flat(mod / "common/on_actions/06_meganations_ganchos.txt")
+        check("Nueva Seleucia: la tirada es mensual, solo de una anarquía y hasta fines de 2107",
+              "NOT = { has_global_flag = ZSL_nacio }" in gan and "NOT = { date > 2107.12.31 }" in gan
+              and "OR = { tag = ZWM tag = ZWI tag = ZWE tag = ZWB tag = ZAN }" in gan)
+        ev = flat(mod / "events/meganations_seleucia.txt")
+        e1 = ev[ev.index("id = meganations_seleucia.1 "):ev.index("id = meganations_seleucia.2 ")]
+        check("Nueva Seleucia: la anarquía le da Mesopotamia sin guerra",
+              "every_owned_state = { limit = { is_core_of = IRQ } ZSL = { transfer_state = PREV } }" in e1
+              and e1.count("option = {") == 1 and "declare_war" not in e1, e1[:600])
+        arr = se[se.index("ZSL_arranque = {"):][:3000]
+        check("Nueva Seleucia: arranca con la Tregua de un año, el Ancla, la tecnología de Roma, tropas y gente",
+              "ZSL_mod_tregua" in arr and "days = 365" in arr and "ZSL_mod_ancla" in arr and "inherit_technology = NRE" in arr
+              and "add_manpower = 200000" in arr, arr[:800])
+        check("Nueva Seleucia: su árbol y su bandera", (mod / "common/national_focus/ZSL_focus.txt").exists()
+              and (mod / "gfx/flags/ZSL.tga").exists())
+
+
 def main() -> int:
     for test in (
         test_pdx_roundtrip,
@@ -7335,6 +7379,7 @@ def main() -> int:
         test_normales_modelos,
         test_cono_sur,
         test_rebeliones_arboles,
+        test_nueva_seleucia,
     ):
         test()
 

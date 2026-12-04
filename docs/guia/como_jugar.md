@@ -174,9 +174,9 @@ Las anarquías que aguantan tienen su propio final:
 
 - **Caudillos del Amazonas**: cuando terminan su árbol, la selva se cierra **para siempre**. Nadie les
   puede justificar una guerra ni ellos a nadie, y si igual empieza una, se firma la paz blanca.
-- **Emiratos del Desierto e Indostán**: si los dos terminan su árbol, a los dos les aparece *El Puente de
-  Persia*. El primero que lo termina proclama **Nueva Seleucia**, del Tigris al Ganges: el otro se suma
-  o hay guerra.
+- **Nueva Seleucia**: entre 2100 y 2107, mientras Bagdad siga en manos de una anarquía, un exiliado griego
+  puede proclamarse Seleuco resucitado y fundar un Estado alrededor de Babilonia, sin guerra. Tiene un año
+  de tregua y después su propio árbol (30 focos cortos) para conquistar Eurasia.
 - **Tierras Sin Ley**: con su árbol terminado, una vez y media las regiones del arranque y Kiev o su
   capital, pueden **formar un Estado**: **La República Última** (defensa y producción) o **Liberculto**
   (la libertad impuesta por la fuerza), cada una con su árbol y su Leyenda. Al formarse firman la paz con

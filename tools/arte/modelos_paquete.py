@@ -21,6 +21,44 @@ src = pathlib.Path(sys.argv[1])
 dst = REPO / "assets" / "modelos"
 fecha = sys.argv[2] if len(sys.argv) > 2 else datetime.date.today().isoformat()
 hechas = []
+avisos: list[str] = []
+
+
+def revisar(pieza: str, carpeta: pathlib.Path, unidades: pathlib.Path) -> list[str]:
+    """2026-12-04 ("fijate qué errores de ChatGPT podés corregir"): lo que siempre llega mal se arregla acá
+    y lo que no tiene arreglo se avisa.
+      - el relieve en el formato común (RGB, alfa vacía): pasa al del juego (R=G=X, B=0, A=Y) desde el PNG;
+      - el relieve liso (un violeta parejo): se saca del dibujo de la textura;
+      - más de 25.000 triángulos, o le falta alguna de las cuatro animaciones: aviso."""
+    import numpy as np
+    sys.path.insert(0, str(REPO))
+    from tools.arte.materiales_modelos import _dds, normales
+    from tools.gen import pdxbin
+    out = []
+    dds = unidades / f"{pieza}_normal.dds"
+    n = np.asarray(Image.open(dds).convert("RGBA")).astype(float)
+    sd = [n[..., i].std() for i in range(4)]
+    if max(sd) < 3:
+        rgb = normales(Image.open(unidades / f"{pieza}_diffuse.dds").convert("RGB"), 1.0)[0]
+        r, g, _b = rgb.split()
+        _dds(Image.merge("RGBA", (r, r, Image.new("L", rgb.size, 0), g)), dds)
+        out.append(f"{pieza}: el relieve vino liso; se sacó del dibujo de la textura")
+    elif sd[2] > 3 and sd[3] < 1:
+        png = carpeta / f"{pieza}_normal.png"
+        base = Image.open(png if png.exists() else dds).convert("RGB")
+        r, g, _b = base.split()
+        _dds(Image.merge("RGBA", (r, r, Image.new("L", base.size, 0), g)), dds)
+        out.append(f"{pieza}: el relieve vino en el formato común; se pasó al del juego")
+    malla = pdxbin.leer((unidades / f"{pieza}.mesh").read_bytes())
+    tris = sum(len(x.get("tri") or []) // 3 for x in malla.todos() if x.nombre == "mesh")
+    if tris > 25000:
+        out.append(f"{pieza}: {tris} triángulos (lo pedido es hasta 25.000; pesa en el mapa)")
+    faltan = [c for c in ("idle", "move", "attack", "die") if not (unidades / f"{pieza}_{c}.anim").exists()]
+    if faltan:
+        out.append(f"{pieza}: faltan las animaciones {', '.join(faltan)}")
+    return out
+
+
 for carpeta in sorted((src / "gfx/models/units").iterdir()):
     pieza = carpeta.name                      # ZRD_infanteria
     if not re.match(r"^[A-Z]{3}_", pieza):
@@ -63,4 +101,7 @@ for carpeta in sorted((src / "gfx/models/units").iterdir()):
     (out / "gfx/entities").mkdir(parents=True)
     (out / "gfx/entities" / f"{pieza}.asset").write_text("\n".join(partes), encoding="utf-8")
     hechas.append(pieza)
+    avisos += revisar(pieza, carpeta, unidades)
 print("piezas:", ", ".join(hechas))
+for a in avisos:
+    print("  !", a)
