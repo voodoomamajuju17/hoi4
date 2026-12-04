@@ -1311,9 +1311,27 @@ def pedidos() -> None:
                                        "del Kongo (2026-12-02)", ("VLH", "ORI", "KGO")),
               ("0_REBELIONES_456.txt", "la Legión Perdida, la Comuna Roja de la Máquina y la Armada de la Cruz del "
                                        "Mar (2026-12-02)", ("LGP", "CRM", "CDM"))]
+    # 2026-12-04: los pines que se rehacen van en su propio archivo (no se repiten en el de su tanda)
+    import yaml as _yaml
+    rehacer_ids = set((_yaml.safe_load((REPO / "arte" / "focos_pin.yaml").read_text(encoding="utf-8")) or {}).get("rehacer_focos") or [])
+    def _id(b):
+        m = re.search(r"^id:\s*(\S+)", b, re.M)
+        return m.group(1) if m else ""
+    rehacer_lote = [b for b in bloques if _id(b) in rehacer_ids]
+    if rehacer_lote:
+        (OUT / "0_REHACER_PINES.txt").write_text(
+            f"# {len(rehacer_lote)} pedidos: pines de foco que se REHACEN, más simples (2026-12-04).\n"
+            "# Los primeros salieron como escenitas (paisaje, cielo, horizonte) o repetían en todos el rayo o el sol\n"
+            "# que decía el material. Ahora: UN solo objeto, sin fondo ni paisaje, a lo sumo dos esmaltes y el metal,\n"
+            "# y nada que la descripción no nombre. Adjuntá referencias/pines_simples.png: es el nivel de simpleza\n"
+            "# buscado (los que salieron bien del Cono Sur y del Kongo); y ejemplos_pin/ para el acabado de foto.\n"
+            "# Consejo: un chat nuevo cada 15 pedidos; si vuelve a meter paisaje, pegale de nuevo `style` y `material`.\n\n"
+            + "\n".join(rehacer_lote), encoding="utf-8")
+        summary.insert(0, f"0_REHACER_PINES.txt: {len(rehacer_lote)}")
+        fijos_refs.append("referencias/pines_simples.png")
     for archivo, quien, claves in tandas:
         pat = "|".join(f"{k}_|MEGANATIONS_{k.lower()}_" for k in claves)
-        lote = [b for b in bloques if re.search(rf"^id:\s*({pat})", b, re.M)]
+        lote = [b for b in bloques if re.search(rf"^id:\s*({pat})", b, re.M) and _id(b) not in rehacer_ids]
         if not lote:
             continue
         pines = sum("type: national_focus_icon" in b for b in lote)

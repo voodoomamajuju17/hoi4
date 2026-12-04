@@ -4423,9 +4423,12 @@ def test_focos_pin() -> None:
     llegados = {l.strip() for l in (focos_pin.REPO / "arte/focos_pin_llegados.txt").read_text(encoding="utf-8").splitlines()
                 if l.strip() and not l.startswith("#")}
     import yaml as _y
-    rehacer = set((_y.safe_load(focos_pin.YAML.read_text(encoding="utf-8")) or {}).get("rehacer") or [])
-    repetidos = {k for k in set(it) & llegados if it[k]["tag"] not in rehacer}
-    check("pin: lo que ya llegó no se vuelve a pedir (salvo una nación en `rehacer`), y cada foco está pedido o llegado",
+    cfg_pin = _y.safe_load(focos_pin.YAML.read_text(encoding="utf-8")) or {}
+    rehacer = set(cfg_pin.get("rehacer") or [])
+    # 2026-12-04: también los focos sueltos de `rehacer_focos` (los pines que salieron como escenas)
+    rehacer_focos = set(cfg_pin.get("rehacer_focos") or [])
+    repetidos = {k for k in set(it) & llegados if it[k]["tag"] not in rehacer and k not in rehacer_focos}
+    check("pin: lo que ya llegó no se vuelve a pedir (salvo una nación en `rehacer` o un foco en `rehacer_focos`), y cada foco está pedido o llegado",
           not repetidos and all(i["tag"] != "" for i in it.values()), str(sorted(repetidos)[:5]))
     check("pin: Japón se rehace entero, con el CyberShogun en su propio material (2026-11-07)",
           "ZJP" not in rehacer or (sum(1 for i in it.values() if i["tag"] == "ZJP") == 31

@@ -110,33 +110,33 @@ iconos:
   ORI_los_logotetas: {dibujo: "a stylus and a wax tablet with a lead seal hanging from a cord"}
   ORI_los_sifones: {dibujo: "a bronze siphon nozzle shaped like a lion's head"}
   ORI_santa_sofia: {dibujo: "a church dome with light pouring through its ring of windows"}
-  KGO_apagar_medio_continente: {dibujo: "a big industrial lever pulled down, a city skyline going dark behind it"}
+  KGO_apagar_medio_continente: {dibujo: "a big industrial lever switch pulled down to off"}
   KGO_el_cobalto_del_kivu: {dibujo: "a raw blue-grey cobalt crystal"}
   KGO_el_corazon_de_africa: {dibujo: "a glowing heart shape made of a river delta seen from above"}
-  KGO_el_gran_inga: {dibujo: "a huge curved dam wall with seven spillways"}
-  KGO_el_puerto_de_matadi: {dibujo: "a harbour crane loading a ship at the mouth of a river"}
-  KGO_el_reino_del_kongo: {dibujo: "a royal ivory horn (oliphant) with a red cloth wrapped around it"}
+  KGO_el_gran_inga: {dibujo: "an electric generator rotor with its copper coils"}
+  KGO_el_puerto_de_matadi: {dibujo: "a ship's anchor with a coiled chain"}
+  KGO_el_reino_del_kongo: {dibujo: "a carved ivory royal horn (oliphant) with a red cloth tied around it"}
   KGO_el_rio_es_nuestro: {dibujo: "a wide river shaped like a raised fist"}
-  KGO_el_rio_que_se_traga_los_rios: {dibujo: "a great river with many smaller rivers flowing into it, seen from above"}
+  KGO_el_rio_que_se_traga_los_rios: {dibujo: "a stylised river shaped like a tree: many thin streams joining into one trunk"}
   KGO_el_tambor_que_habla: {dibujo: "a slit wooden drum with two beaters"}
-  KGO_inga_tres: {dibujo: "a spinning turbine wheel with water pouring through it"}
+  KGO_inga_tres: {dibujo: "a heavy sluice-gate handwheel"}
   KGO_la_cruz_de_katanga: {dibujo: "an X-shaped copper ingot cross, the old Katanga currency"}
   KGO_la_luz_del_inga: {dibujo: "a single bright light bulb whose filament is a tiny dam"}
-  KGO_la_portavoz_lukusa: {dibujo: "an engineer's hard hat resting on a rolled blueprint of a dam"}
-  KGO_la_proclama_de_inga: {dibujo: "a dam wall at dawn with its turbines dark, a small flag on top"}
-  KGO_la_red_del_rio: {dibujo: "a chain of power pylons following a river bend"}
+  KGO_la_portavoz_lukusa: {dibujo: "an engineer's hard hat"}
+  KGO_la_proclama_de_inga: {dibujo: "a short flagpole with a green flag bearing a small golden lightning bolt"}
+  KGO_la_red_del_rio: {dibujo: "a single power-line pylon"}
   KGO_la_rumba: {dibujo: "an electric guitar with a leopard-skin strap"}
-  KGO_la_selva_minada: {dibujo: "a jungle path with a single landmine half-buried among leaves"}
+  KGO_la_selva_minada: {dibujo: "a round landmine half-hidden under one big jungle leaf"}
   KGO_las_flotillas_del_rio: {dibujo: "a long dugout canoe with an outboard motor and a mounted machine gun"}
-  KGO_las_fundiciones_electricas: {dibujo: "a ladle of molten metal pouring, lit by an electric arc"}
-  KGO_las_minas_de_katanga: {dibujo: "a mine headframe tower over a copper-coloured hill"}
-  KGO_los_consejos_del_kasai: {dibujo: "a hoe and a rifle crossed in front of a round village hut"}
-  KGO_los_mineros_armados: {dibujo: "a miner's helmet with a lamp, a rifle leaning on it"}
+  KGO_las_fundiciones_electricas: {dibujo: "a foundry ladle pouring a stream of molten copper"}
+  KGO_las_minas_de_katanga: {dibujo: "a mine headframe tower"}
+  KGO_los_consejos_del_kasai: {dibujo: "a hoe and a rifle crossed"}
+  KGO_los_mineros_armados: {dibujo: "a miner's helmet with a headlamp"}
   KGO_los_nkisi_nkondi: {dibujo: "a carved wooden power figure bristling with iron nails"}
-  KGO_los_rapidos_del_inga: {dibujo: "white-water rapids crashing between black rocks"}
+  KGO_los_rapidos_del_inga: {dibujo: "a single white-crested wave curling over a black rock"}
   KGO_mami_wata: {dibujo: "a coiled river snake around a hand mirror"}
-  KGO_mokele_mbembe: {dibujo: "a long-necked creature's silhouette rising from a misty swamp"}
-  KGO_que_nos_pregunten: {dibujo: "a raised open hand in front of a power line tower"}
+  KGO_mokele_mbembe: {dibujo: "the long neck and small head of a river creature rising in profile"}
+  KGO_que_nos_pregunten: {dibujo: "a raised open hand, palm forward"}
   MEGANATIONS_kgo_corazon: {dibujo: "a glowing heart shape made of a river delta seen from above"}
   MEGANATIONS_kgo_cruz_katanga: {dibujo: "an X-shaped copper ingot cross, the old Katanga currency"}
   MEGANATIONS_kgo_gran_inga: {dibujo: "a huge curved dam wall with seven spillways"}
@@ -222,32 +222,32 @@ iconos:
   # --- Foco de la Confederación Liberal del Cono Sur (2026-12-01) ---
   CSL_el_cono_sur_se_levanta: {dibujo: "a golden Sun of May with a human face rising over a jagged line of snowy Andes peaks"}
   CSL_el_general_arregui: {dibujo: "a general's kepi with a sky-blue band, a single gold star on its front"}
-  CSL_el_cabildo_abierto: {dibujo: "a colonial town hall (cabildo) facade with white arches and a small tower, an open umbrella in front of it"}
+  CSL_el_cabildo_abierto: {dibujo: "a closed black umbrella standing upright, a sky-blue and white ribbon tied on its handle"}
   CSL_la_liga_de_los_pueblos_libres: {dibujo: "a federal flag with a diagonal red band waving on a lance, a gaucho hat hanging from the lance"}
   CSL_la_amistad_con_la_union: {dibujo: "two hands in a firm handshake, one cuff sky-blue, the other cuff cobalt blue"}
   CSL_la_gran_confederacion_austral: {dibujo: "the four stars of the Southern Cross above a golden Sun of May, a condor's wings spread behind them"}
-  CSL_la_pampa_eterna: {dibujo: "a lone ombu tree on a flat endless horizon under a huge low sun"}
+  CSL_la_pampa_eterna: {dibujo: "a lone ombu tree with its wide crown and thick roots, nothing around it"}
   CSL_el_juramento_de_fierro: {dibujo: "a gaucho knife (facon) laid across an old silver guitar"}
-  CSL_la_luz_mala: {dibujo: "a single eerie floating light orb over a small wooden grave cross on the plain"}
-  CSL_el_cruce_de_los_andes: {dibujo: "a mule carrying a rolled flag, climbing a narrow snowy mountain pass"}
-  CSL_los_gigantes_de_la_patagonia: {dibujo: "a giant's footprint pressed into the steppe, a tiny conquistador helmet next to it for scale"}
-  CSL_la_ciudad_de_los_cesares: {dibujo: "a silver city with towers and domes floating half-hidden in mist inside a mountain valley"}
+  CSL_la_luz_mala: {dibujo: "a small iron grave cross with one glowing pale orb floating just above it"}
+  CSL_el_cruce_de_los_andes: {dibujo: "a mule's head in profile wearing a bridle with a small sky-blue cockade"}
+  CSL_los_gigantes_de_la_patagonia: {dibujo: "a single giant bare footprint; the pin outline is the footprint itself"}
+  CSL_la_ciudad_de_los_cesares: {dibujo: "a single silver key whose bow is shaped like a small tower"}
   CSL_el_centinela_de_piedra: {dibujo: "the massive snow-capped silhouette of the Aconcagua, a sky-blue and white band across its foot"}
   CSL_la_larga_tierra: {dibujo: "a long thin vertical strip of land between a blue ocean and a white mountain range, a red star at its top"}
   CSL_el_espiritu_de_lautaro: {dibujo: "a Mapuche toqui stone axe crossed with a captured Spanish sword"}
   CSL_el_caleuche: {dibujo: "a three-masted ghost ship glowing with lit portholes, sailing just under a dark wave"}
   CSL_la_pincoya: {dibujo: "a fishing net full of silver fish rising from a wave, a long strand of seaweed hair woven through it"}
-  CSL_el_desierto_florido: {dibujo: "cracked desert ground split open by a burst of pink and purple flowers"}
+  CSL_el_desierto_florido: {dibujo: "a single pink desert flower with five open petals"}
   CSL_los_volcanes_que_velan: {dibujo: "a perfect cone volcano with a thin plume of smoke, a sentinel's spear planted in front of it"}
   CSL_la_cruz_del_sur: {dibujo: "the four stars of the Southern Cross and the small fifth star, on a deep blue field"}
-  CSL_los_hermanos_del_rio: {dibujo: "two wooden canoe paddles crossed over a wide brown river with a red-earth bank"}
-  CSL_el_pombero: {dibujo: "a small hairy forest spirit's hand reaching from the leaves for a bundle of tobacco and a honeycomb"}
-  CSL_los_treinta_y_tres_orientales: {dibujo: "a small rowing boat crossing a river at night, a flag with blue, white and red horizontal stripes on its bow"}
-  CSL_la_garra_charrua: {dibujo: "a clenched fist with a sky-blue cuff gripping a boleadora (three stones tied with leather cords)"}
+  CSL_los_hermanos_del_rio: {dibujo: "two crossed wooden canoe paddles"}
+  CSL_el_pombero: {dibujo: "a big frayed straw hat with tobacco leaves tucked in its band"}
+  CSL_los_treinta_y_tres_orientales: {dibujo: "a wooden oar with a small blue, white and red striped pennant tied to it"}
+  CSL_la_garra_charrua: {dibujo: "a clenched fist gripping a boleadora of three round stones on leather cords"}
   CSL_el_granero_del_mundo: {dibujo: "a heavy sheaf of golden wheat tied with a sky-blue and white ribbon"}
   CSL_el_triangulo_del_litio: {dibujo: "a white hexagonal salt crystal glowing slightly from inside, a battery symbol etched in it"}
-  CSL_la_represa_de_itaipu: {dibujo: "a curved concrete dam with white water roaring through its spillways"}
-  CSL_el_puerto_de_montevideo: {dibujo: "the hill of Montevideo with its small fortress on top, an anchor in the water below"}
+  CSL_la_represa_de_itaipu: {dibujo: "a water turbine wheel seen from the front"}
+  CSL_el_puerto_de_montevideo: {dibujo: "a ship's anchor with a sky-blue rope wound around its shank"}
   # --- Foco de la Junta Militar (95x85, como los íconos de foco del juego) ---
   JUNTA_estado_de_sitio: {dibujo: "a black sun with a thin orange corona above a lone watchtower with a searchlight beam"}
   JUNTA_fabricas_del_cuartel: {dibujo: "a mountain cut open like a cross-section, a glowing factory furnace hidden inside it"}

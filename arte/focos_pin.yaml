@@ -31,6 +31,10 @@ estilo: >-
   numbers, no watermark. AVOID: 3D render look, game icon, app icon, clay or plastic look, cartoon,
   vector art, smooth airbrushed gradients, perfectly clean uniform surfaces, toy-like proportions,
   soft rounded "inflated" shapes. If in doubt, make it look MORE like a photo of a real old object.
+  ONE OBJECT, NEVER A SCENE: the emblem is the object named in the description and nothing else; no
+  landscape, horizon, sky, sun, clouds or water behind it, no ground under it, no buildings around it,
+  and never add symbols the description does not name (no extra stars, suns, lightning bolts or flags).
+  At most two enamel colours plus the metal.
 
 # MATERIAL de cada nación; "ramas" lo cambia para una rama del árbol (id de la rama)
 materiales:
@@ -154,12 +158,12 @@ materiales:
         edges; an alchemist's secret
   KGO:
     base: >-
-      cast red copper (Katanga copper) with a deep green and river-blue enamel and one small
-      golden lightning bolt; proud, heavy, hand-finished
+      cast red copper (Katanga copper) with river-blue enamel and a little deep green; proud, heavy,
+      hand-finished
     ramas:
       el_gran_rio: >-
-        river-polished dark hardwood with a hammered copper inlay and blue enamel water; like a
-        carved Kongo piece mounted as a badge
+        river-polished dark hardwood with a hammered copper inlay and one river-blue enamel field; like
+        a carved Kongo piece mounted as a badge
       el_juramento_del_clavo: >-
         dark carved wood with real small iron nails hammered into it and a copper rim; like a
         piece of an nkisi figure, ritual and serious
@@ -178,21 +182,21 @@ materiales:
   # 2026-12-01: la Confederación Liberal del Cono Sur (las ramas militares usan los pines del EFE)
   CSL:
     base: >-
-      polished sterling silver (the silver of the Plata) with sky-blue and white vitreous enamel and one
-      small golden Sun of May, like an old River Plate republican badge, romantic and proud
+      polished sterling silver (the silver of the Plata) with sky-blue and white vitreous enamel, like an
+      old River Plate republican badge, romantic and proud
     ramas:
       la_pampa_eterna: >-
         hand-chased gaucho silver (platería criolla) with fine engraved scrolls, set on a small piece
         of real dark tooled leather, one sky-blue enamel field; like a gaucho's belt buckle (rastra)
       la_larga_tierra: >-
-        polished copper (Chilean copper) with deep blue and white enamel and one red enamel star, a
-        few sea-worn edges; like an old Chilean navy badge
+        polished copper (Chilean copper) with deep blue and white enamel, a few sea-worn edges; like an
+        old Chilean navy badge
       los_hermanos_del_rio: >-
-        dark carved native hardwood (lapacho) with an inlay of real red and white glass beads and one
-        small polished brass sun; hand-made, warm, Guaraní and riverine
+        dark carved native hardwood (lapacho) with polished brass edges and a few red and white glass
+        beads; hand-made, warm, Guaraní and riverine
       el_granero_del_mundo: >-
-        old gold-plated brass with wheat-yellow and sky-blue enamel and a band of white lithium-salt
-        crystal texture; like a 1910 centenary agricultural fair medal turned into a pin
+        old gold-plated brass with wheat-yellow and sky-blue enamel; like a 1910 centenary agricultural
+        fair medal turned into a pin
   ZWB: &anarquia
     base: >-
       an improvised badge hand-cut from scrap tin and rusted steel, hand-painted chipped enamel in two
@@ -207,6 +211,42 @@ hechas: []
 # Naciones que se vuelven a pedir enteras aunque ya hayan llegado (2026-11-07: Japón,
 # "están bien pero no excelente"). Cuando llegan las nuevas, se sacan de esta lista.
 rehacer: []
+# 2026-12-04 ("se volvieron demasiado complicados los pins... rehagamos, capaz no todos, hay algunos muy lindos
+# sobre todo del Cono Sur. Al menos los que te parezcan más alejados de la idea"): focos sueltos que se vuelven a
+# pedir aunque ya hayan llegado (eran escenas con paisaje, o el rayo del material repetido en cada pin). Cuando
+# lleguen los nuevos, se sacan de esta lista.
+rehacer_focos:
+- CSL_el_cabildo_abierto
+- CSL_el_cruce_de_los_andes
+- CSL_el_desierto_florido
+- CSL_el_pombero
+- CSL_el_puerto_de_montevideo
+- CSL_la_ciudad_de_los_cesares
+- CSL_la_garra_charrua
+- CSL_la_luz_mala
+- CSL_la_pampa_eterna
+- CSL_la_represa_de_itaipu
+- CSL_los_gigantes_de_la_patagonia
+- CSL_los_hermanos_del_rio
+- CSL_los_treinta_y_tres_orientales
+- KGO_apagar_medio_continente
+- KGO_el_gran_inga
+- KGO_el_puerto_de_matadi
+- KGO_el_reino_del_kongo
+- KGO_el_rio_que_se_traga_los_rios
+- KGO_inga_tres
+- KGO_la_cruz_de_katanga
+- KGO_la_portavoz_lukusa
+- KGO_la_proclama_de_inga
+- KGO_la_red_del_rio
+- KGO_la_selva_minada
+- KGO_las_fundiciones_electricas
+- KGO_las_minas_de_katanga
+- KGO_los_consejos_del_kasai
+- KGO_los_mineros_armados
+- KGO_los_rapidos_del_inga
+- KGO_mokele_mbembe
+- KGO_que_nos_pregunten
 
 # 2026-11-13 ("acordate de los focos especiales"): los enfoques continuos del juego, en el mismo
 # estilo pin. Son de todos (no de una nación): material de la interfaz del mod, cobre y turquesa.

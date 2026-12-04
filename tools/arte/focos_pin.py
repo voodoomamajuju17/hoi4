@@ -49,6 +49,8 @@ def items() -> list[dict]:
     mats = cfg.get("materiales") or {}
     hechas = set(cfg.get("hechas") or [])
     rehacer = set(cfg.get("rehacer") or [])
+    # 2026-12-04: focos sueltos que se vuelven a pedir aunque hayan llegado
+    rehacer_focos = set(cfg.get("rehacer_focos") or [])
     llegados_path = REPO / "arte" / "focos_pin_llegados.txt"
     llegados = {l.strip() for l in llegados_path.read_text(encoding="utf-8").splitlines()
                 if l.strip() and not l.startswith("#")} if llegados_path.exists() else set()
@@ -68,7 +70,7 @@ def items() -> list[dict]:
         for rama in tree["branches"]:
             material = _uno((m.get("ramas") or {}).get(rama.get("id"), m["base"]))
             for f in rama["focuses"]:
-                if f["id"] in llegados and tag not in rehacer:
+                if f["id"] in llegados and tag not in rehacer and f["id"] not in rehacer_focos:
                     continue
                 # 2026-12-01: un foco que usa el pin de otro (las ramas militares del EFE en el árbol
                 # del Cono Sur) no se pide
