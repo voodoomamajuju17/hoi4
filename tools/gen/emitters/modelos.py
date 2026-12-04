@@ -90,8 +90,9 @@ def escalar(entidades: str, medidas: dict[str, tuple[tuple[float, float, float],
         pm = re.search(r'\bpdxmesh\s*=\s*"([^"]+)"', b)
         if not m or not pm or pm.group(1) not in medidas:
             return b
+        # 2026-12-04: las facciones llevan un nombre de varias partes en mayúscula (ASC_VALHALLA_infantry_entity)
         tag = re.match(r"^([A-Z]+)_", m.group(1))
-        sprite = re.sub(r"^[A-Z]+_", "", m.group(1)).removesuffix("_entity")
+        sprite = re.sub(r"^(?:[A-Z]+_)+", "", m.group(1)).removesuffix("_entity")
         medida, escala_malla = medidas[pm.group(1)]
         e = escala_para(sprite, medida, escala_malla, tag.group(1) if tag else None)
         if e is None:

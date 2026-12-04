@@ -35,7 +35,11 @@ for carpeta in sorted((src / "gfx/models/units").iterdir()):
               carpeta / f"{pieza}_diffuse.dds", carpeta / f"{pieza}_normal.dds", carpeta / f"{pieza}_specular.dds"]:
         shutil.copy2(f, unidades / f.name)
     shutil.copy2(carpeta / f"{pieza}.blend", out / f"{pieza}.blend")
-    vista = Image.open(carpeta / f"{pieza}_preview.png").convert("RGB")
+    # 2026-12-04 (infantería de las facciones): la vista puede venir suelta en la raíz (Vista_3-4_<nombre>.png)
+    previa = carpeta / f"{pieza}_preview.png"
+    if not previa.exists():
+        previa = next(iter(sorted(src.glob("Vista*.png")) + sorted(carpeta.glob("*preview*.png"))))
+    vista = Image.open(previa).convert("RGB")
     vista.thumbnail((800, 800))
     vista.save(out / "vista.png", optimize=True)
     # la entidad tal como vino; la malla y las animaciones con la ruta desde la raíz
