@@ -1,4 +1,4 @@
-# 7 PEDIDOS - INFANTERÍA PROPIA DE LAS FACCIONES QUE NACEN EN LA PARTIDA (2026-12-03)
+# 6 PEDIDOS - INFANTERÍA PROPIA DE LAS FACCIONES QUE NACEN EN LA PARTIDA (2026-12-03)
 # Pedido: "Necesito pedido de modelado solo para la infantería para cada una de estas facciones (las seis rebeliones con
 # árbol nuevo). Y otras que ya tenemos que no hicimos, tipo seléucidas." Las seis (Kongo, Valhalla, Oriente, la Legión
 # Perdida, la Comuna Roja y la Cruz del Mar), las otras rebeliones de las potencias (Cono Sur, Sol Negro, Frente Nacionalista
@@ -33,20 +33,9 @@
 
 #
 # 2026-12-04: LLEGARON el Kongo, el Valhalla, la Legión Perdida, la Comuna Roja, la Cruz del Mar y el Cono Sur (están en el
-# mod). El de Oriente llegó como soldados sci-fi oscuros sin nada bizantino: se vuelve a pedir (abajo, con la corrección).
+# mod). El de Oriente llegó primero sin nada bizantino; la versión corregida llegó y está en el mod.
 # Aviso: el Valhalla y el Kongo trajeron el normal en el formato común (RGB); va en el del juego: R=G=X, B=0, A=Y.
 
-
-MODEL_REQUEST
-id: NRE_ORIENTE_infanteria
-entity: NRE_ORIENTE_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_bien.png
-description: REDO (the first delivery came out as dark sci-fi soldiers in black armour, with nothing Byzantine: no purple, no gold, no axe, no icon; it reads as a generic future army). Keep the same technical quality, it was fine. Eastern Roman Empire of 2100 (Byzantium reborn in Constantinople: imperial purple, gold, deep blue, marble white). Three soldiers, faces visible: a Varangian guardsman, tall and bearded, with a long two-handed axe slung on the back and a modern rifle, a mail-patterned ballistic vest; a kataphraktos-style heavy infantryman in segmented lamellar plate armour with a purple cloak and an assault rifle; an officer with a small golden icon hanging on his chest, a gilded helmet with a crest and a pistol. Purple and gold over dark steel; Orthodox crosses on the shoulder plates. NOT the western Roman legion look: Byzantine, ornate and heavy.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
 
 MODEL_REQUEST
 id: NAS_GENERALES_infanteria

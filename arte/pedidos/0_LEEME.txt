@@ -35,4 +35,4 @@ Archivos:
   61_manzanas_ciudades.txt: 0
   62_infanteria_detalle.txt: 9
   63_pantalla_doctrinas.txt: 0
-  64_infanteria_facciones.txt: 7
+  64_infanteria_facciones.txt: 6
