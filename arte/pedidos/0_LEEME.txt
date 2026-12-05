@@ -21,8 +21,7 @@ y respetar la proporción de `size`: cada viñeta tiene su forma en la página.
 Lo nuevo de la última tanda está junto en 0_NUEVOS_de_este_lote.txt.
 
 Archivos:
-  0_EVENTOS_FACCIONES.txt: 65
-  0_TODO_LO_QUE_FALTA.txt: 71
+  0_TODO_LO_QUE_FALTA.txt: 6
   0_MATERIALES_GUI.txt: 0 (llegaron todas)
   0_RETRATOS_MEDIOS.txt: 0 (llegaron todos)
   0_RETRATOS_LEYENDAS.txt: 0 (llegaron todos)
@@ -31,7 +30,6 @@ Archivos:
   0_DISENADOR_2100.txt: 0
   0_FOCOS_PIN_FALTANTES.txt: 0
   4_eventos_COMPARTIDOS.txt: 1
-  4_eventos_FACCIONES.txt: 65
   28_texturas_modelos.txt: 0
   60_modelos_3d_mundo_2100.txt: 0
   61_manzanas_ciudades.txt: 0
