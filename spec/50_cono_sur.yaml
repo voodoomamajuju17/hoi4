@@ -604,3 +604,173 @@ decisions:
   - {id: MEGANATIONS_csl_montevideo, country: null, name: {english: 'The Port of Montevideo', spanish: 'El Puerto de Montevideo'},
      desc: {english: 'Open to every flag that pays.', spanish: 'Abierto a toda bandera que pague.'},
      modifiers: {industrial_capacity_factory: 0.05}}
+
+# -----------------------------------------------------------------------------
+# 2026-12-05 ("agregá algunos generales, personajes en general ... para las naciones nuevas más
+# grandes"): mariscal, generales, almirante (o jefe de aviación) y un asesor político, con su retrato.
+# -----------------------------------------------------------------------------
+leaders:
+  leader_traits:
+  - id: csl_min_la_mesa_de_la_union
+    name:
+      english: Table of the Union
+      spanish: La Mesa de la Unión
+    modifiers:
+      political_power_gain: 0.1
+      trade_opinion_factor: 0.2
+    src: user_request
+  characters:
+  - id: CSL_mariscal_ines_quiroga
+    country: EFE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Marshal Inés Quiroga
+        spanish: Mariscala Inés Quiroga
+    born: 2051
+    lore: Riojana, nieta de arrieros. Mandó la caballería blindada del Plata para el Imperio veinte años sin que nadie le preguntara
+      qué pensaba; el día del levantamiento se lo dijo a todos.
+    roles:
+      field_marshal:
+        skill: 5
+        attack_skill: 4
+        defense_skill: 4
+        planning_skill: 5
+        logistics_skill: 3
+        traits:
+        - organizer
+        - offensive_doctrine
+    portrait:
+      path: gfx/leaders/EFE/CSL_mariscal_ines_quiroga.dds
+      role: army
+      status: placeholder
+    look: an Argentine woman field marshal in her late forties, weathered tanned face, grey braid, a dark wool poncho over a modern
+      olive-and-sky-blue staff uniform, a silver gaucho facón knife at the belt; Southern Cone Confederation, year 2100.
+  - id: CSL_gen_tomas_valdivia
+    country: EFE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Tomás Valdivia
+        spanish: General Tomás Valdivia
+    born: 2063
+    lore: Chileno de Puerto Montt. Cruzó los Andes a pie con una brigada en pleno invierno para llegar al levantamiento; desde entonces
+      lo llaman el del paso.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 4
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - hill_fighter
+        - winter_specialist
+    portrait:
+      path: gfx/leaders/EFE/CSL_gen_tomas_valdivia.dds
+      role: army
+      status: placeholder
+    look: a lean Chilean general in his late thirties, sharp face, short black beard frosted with snow, a fur-lined mountain parka over
+      armour, ice axe on his back; Andean mountain troops of the Southern Cone Confederation, year 2100.
+  - id: CSL_gen_ramon_benitez
+    country: EFE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Ramón Benítez
+        spanish: General Ramón Benítez
+    born: 2058
+    lore: Paraguayo, habla guaraní con la tropa y castellano con el Estado Mayor. Defendió el Chaco cuando el Imperio quiso talarlo
+      y no se lo perdonaron.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 5
+        planning_skill: 3
+        logistics_skill: 4
+        traits:
+        - jungle_rat
+        - infantry_leader
+    portrait:
+      path: gfx/leaders/EFE/CSL_gen_ramon_benitez.dds
+      role: army
+      status: placeholder
+    look: a stocky Paraguayan general in his forties, round brown face, thick moustache, sweat-stained jungle fatigues with rolled sleeves,
+      a red neckerchief, a mate gourd in his hand; Southern Cone Confederation, year 2100.
+  - id: CSL_gen_lucia_sosa
+    country: EFE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Lucía Sosa Ferreira
+        spanish: General Lucía Sosa Ferreira
+    born: 2068
+    lore: Uruguaya, la más joven del Estado Mayor. Convenció a los tanquistas de Montevideo de cambiar de bando con una sola radio y
+      una noche entera.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 5
+        defense_skill: 3
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - panzer_leader
+    portrait:
+      path: gfx/leaders/EFE/CSL_gen_lucia_sosa.dds
+      role: army
+      status: placeholder
+    look: a young Uruguayan tank general in her early thirties, short curly chestnut hair, freckles, a tanker headset around her neck,
+      sky-blue armoured-corps jacket with rolled sleeves, oil on her hands; Southern Cone Confederation, year 2100.
+  - id: CSL_alm_joaquin_errazuriz
+    country: EFE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Admiral Joaquín Errázuriz
+        spanish: Almirante Joaquín Errázuriz
+    born: 2055
+    lore: Viejo lobo del Estrecho de Magallanes. Llevó la flota austral a Valparaíso antes de que el Imperio supiera que se había ido.
+    roles:
+      navy_leader:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 4
+        maneuvering_skill: 4
+        coordination_skill: 4
+        traits:
+        - blue_water_expert
+    portrait:
+      path: gfx/leaders/EFE/CSL_alm_joaquin_errazuriz.dds
+      role: navy
+      status: placeholder
+    look: a tall Chilean admiral in his mid-forties, silver hair slicked back, a deep scar on the chin, navy greatcoat with gold buttons
+      and a sky-blue sash, binoculars at the chest, cold sea wind; Southern Cone Confederation, year 2100.
+  - id: CSL_canciller_mercedes_lynch
+    country: EFE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Chancellor Mercedes Lynch
+        spanish: Canciller Mercedes Lynch
+    born: 2060
+    lore: Exportadora de granos y negociadora de toda la vida. Fue a la Unión a pedir armas y volvió con armas, créditos y un tratado.
+    roles:
+      advisor:
+        slot: political_advisor
+        cost: 150
+        traits:
+        - csl_min_la_mesa_de_la_union
+    portrait:
+      path: gfx/leaders/EFE/CSL_canciller_mercedes_lynch.dds
+      role: civilian
+      status: placeholder
+    look: an elegant Argentine businesswoman in her forties, auburn hair in a low bun, pearl earrings, a tailored camel coat over a
+      silk blouse, a leather folder under her arm, calculating smile; Chancellor of the Southern Cone Confederation, year 2100.

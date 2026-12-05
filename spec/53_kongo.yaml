@@ -869,3 +869,168 @@ decisions:
     modifiers:
       stability_factor: 0.05
       war_support_factor: 0.05
+
+# -----------------------------------------------------------------------------
+# 2026-12-05 ("agregá algunos generales, personajes en general ... para las naciones nuevas más
+# grandes"): mariscal, generales, almirante (o jefe de aviación) y un asesor político, con su retrato.
+# -----------------------------------------------------------------------------
+leaders:
+  leader_traits:
+  - id: kgo_min_la_red_del_inga
+    name:
+      english: Grid of the Inga
+      spanish: La Red del Inga
+    modifiers:
+      industrial_capacity_factory: 0.05
+      production_speed_buildings_factor: 0.05
+    src: user_request
+  characters:
+  - id: KGO_mariscal_josephine_kabongo
+    country: ZCO
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Marshal Joséphine Kabongo
+        spanish: Mariscala Joséphine Kabongo
+    born: 2055
+    lore: 'Armó los consejos de aldea del Kasai uno por uno. Su doctrina entra en una frase: que cueste cada kilómetro.'
+    roles:
+      field_marshal:
+        skill: 5
+        attack_skill: 3
+        defense_skill: 5
+        planning_skill: 5
+        logistics_skill: 4
+        traits:
+        - defensive_doctrine
+        - jungle_rat
+    portrait:
+      path: gfx/leaders/ZCO/KGO_mariscal_josephine_kabongo.dds
+      role: army
+      status: placeholder
+    look: a Congolese woman field marshal in her mid-forties, very dark skin, short natural grey-streaked hair, calm severe gaze, a
+      green jungle-camouflage uniform with a leopard-pattern scarf, a radio handset clipped to the chest; Free Republic of Kongo, year
+      2100.
+  - id: KGO_gen_didier_mulumba
+    country: ZCO
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Didier Mulumba
+        spanish: General Didier Mulumba
+    born: 2066
+    lore: Mandaba una milicia de doscientos en el Kasai; ahora manda diez mil y sigue durmiendo en la misma hamaca.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 5
+        defense_skill: 2
+        planning_skill: 3
+        logistics_skill: 3
+        traits:
+        - commando
+        - jungle_rat
+    portrait:
+      path: gfx/leaders/ZCO/KGO_gen_didier_mulumba.dds
+      role: army
+      status: placeholder
+    look: a wiry Congolese general in his thirties, shaved head, a thin moustache, a bright red beret, a patched camouflage shirt with
+      sleeves cut off, a machete in a leather sheath on the chest rig; Free Republic of Kongo, year 2100.
+  - id: KGO_gen_esther_kahindo
+    country: ZCO
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Esther Kahindo
+        spanish: General Esther Kahindo
+    born: 2061
+    lore: Del Kivu, de los volcanes. Sus milicias defienden las colinas como si fueran la casa de cada uno, porque lo son.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 5
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - hill_fighter
+        - infantry_leader
+    portrait:
+      path: gfx/leaders/ZCO/KGO_gen_esther_kahindo.dds
+      role: army
+      status: placeholder
+    look: a Congolese woman general from Kivu in her early forties, braided hair under a dark green boonie hat, high cheekbones, a hard
+      proud look, olive fatigues with rolled sleeves, a volcano silhouette patch; Free Republic of Kongo, year 2100.
+  - id: KGO_gen_aime_kalala
+    country: ZCO
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Aimé Kalala
+        spanish: General Aimé Kalala
+    born: 2059
+    lore: Ingeniero de puentes del río. Sabe cómo cruzar cualquier afluente y, mejor todavía, cómo hacer que el enemigo no pueda.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 4
+        planning_skill: 4
+        logistics_skill: 5
+        traits:
+        - engineer_officer
+    portrait:
+      path: gfx/leaders/ZCO/KGO_gen_aime_kalala.dds
+      role: army
+      status: placeholder
+    look: a heavy-set Congolese engineer-general in his forties, round glasses, a short grey beard, a yellow hard hat with a general's
+      star, an orange high-visibility vest over a uniform, a rolled map under the arm; Free Republic of Kongo, year 2100.
+  - id: KGO_cmdte_odette_nkulu
+    country: ZCO
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Commandant Odette Nkulu
+        spanish: Comandante Odette Nkulu
+    born: 2067
+    lore: Pilota de la Federación que se trajo su escuadrilla entera. Sus aviones vuelan bajo, sobre la copa de los árboles.
+    roles:
+      advisor:
+        slot: air_chief
+        cost: 100
+        ledger: air
+        traits:
+        - mn_mando_aire_apoyo
+    portrait:
+      path: gfx/leaders/ZCO/KGO_cmdte_odette_nkulu.dds
+      role: army
+      status: placeholder
+    look: a Congolese woman air commander in her early thirties, very short hair, a pilot's flight suit with the sleeves tied at the
+      waist, a helmet under her arm, a small gold propeller pin, a bold grin; Free Republic of Kongo, year 2100.
+  - id: KGO_ing_jean_pierre_mavungu
+    country: ZCO
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Engineer Jean-Pierre Mavungu
+        spanish: Ingeniero Jean-Pierre Mavungu
+    born: 2049
+    lore: El jefe de turno de Inga III, el que apagó las turbinas el minuto de silencio. Sabe exactamente cuánta luz vale cada favor.
+    roles:
+      advisor:
+        slot: political_advisor
+        cost: 150
+        traits:
+        - kgo_min_la_red_del_inga
+    portrait:
+      path: gfx/leaders/ZCO/KGO_ing_jean_pierre_mavungu.dds
+      role: civilian
+      status: placeholder
+    look: an older Congolese engineer in his fifties, grey hair, deep laugh lines, a white short-sleeved shirt with a pen pocket, a
+      blue utility jacket on the shoulders, the turbine hall of a giant dam behind him; Free Republic of Kongo, year 2100.

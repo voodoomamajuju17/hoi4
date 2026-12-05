@@ -935,3 +935,169 @@ decisions:
     modifiers:
       war_support_factor: 0.1
       stability_factor: 0.05
+
+# -----------------------------------------------------------------------------
+# 2026-12-05 ("agregá algunos generales, personajes en general ... para las naciones nuevas más
+# grandes"): mariscal, generales, almirante (o jefe de aviación) y un asesor político, con su retrato.
+# -----------------------------------------------------------------------------
+leaders:
+  leader_traits:
+  - id: ori_min_el_patriarca
+    name:
+      english: The Patriarch
+      spanish: El Patriarca
+    modifiers:
+      stability_factor: 0.05
+      political_power_gain: 0.05
+    src: user_request
+  characters:
+  - id: ORI_mariscal_ioannis_kantakouzenos
+    country: NRE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Marshal Ioannis Kantakouzenos
+        spanish: Mariscal Ioannis Kantakouzenos
+    born: 2050
+    lore: 'Prefecto de las legiones del Bósforo. Dice que Roma nunca cayó: que se mudó a Constantinopla y el Senado no se enteró.'
+    roles:
+      field_marshal:
+        skill: 5
+        attack_skill: 3
+        defense_skill: 5
+        planning_skill: 5
+        logistics_skill: 4
+        traits:
+        - defensive_doctrine
+        - organizer
+    portrait:
+      path: gfx/leaders/NRE/ORI_mariscal_ioannis_kantakouzenos.dds
+      role: army
+      status: placeholder
+    look: a Greek field marshal in his fifties, long grey beard trimmed square, heavy eyebrows, a dark crimson cloak with a gold double-headed
+      eagle clasp over a modern armoured uniform, a thin gold circlet of rank; Eastern Roman Empire, year 2100.
+  - id: ORI_gen_eleni_vatatzes
+    country: NRE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Eleni Vatatzes
+        spanish: General Eleni Vatatzes
+    born: 2064
+    lore: Manda los catafractos, los blindados pesados que el Oriente nunca le devolvió a Roma.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 5
+        defense_skill: 3
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - panzer_leader
+    portrait:
+      path: gfx/leaders/NRE/ORI_gen_eleni_vatatzes.dds
+      role: army
+      status: placeholder
+    look: a Greek woman tank general in her late thirties, black hair in a tight bun, olive skin, a crimson armoured-corps jacket with
+      a small gold chi-rho badge, a tanker helmet under her arm; Eastern Roman Empire, year 2100.
+  - id: ORI_gen_georgios_melissenos
+    country: NRE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Georgios Melissenos
+        spanish: General Georgios Melissenos
+    born: 2057
+    lore: Capadocio. Peleó veinte años en las montañas del este y tiene una cicatriz por cada paso que cuidó.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 5
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - hill_fighter
+        - infantry_leader
+    portrait:
+      path: gfx/leaders/NRE/ORI_gen_georgios_melissenos.dds
+      role: army
+      status: placeholder
+    look: a rugged Anatolian Greek general in his forties, close-cropped grey hair, a deep scar across the cheek, a dusty khaki uniform
+      with a crimson sash, an old Orthodox cross on a leather cord; Eastern Roman Empire, year 2100.
+  - id: ORI_gen_teodora_phokas
+    country: NRE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Teodora Phokas
+        spanish: General Teodora Phokas
+    born: 2066
+    lore: Hija de una familia de jinetes de Siria. Mueve las columnas por el desierto más rápido de lo que Roma puede mandar órdenes.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 4
+        defense_skill: 3
+        planning_skill: 4
+        logistics_skill: 4
+        traits:
+        - desert_fox
+    portrait:
+      path: gfx/leaders/NRE/ORI_gen_teodora_phokas.dds
+      role: army
+      status: placeholder
+    look: a Levantine Greek woman general in her mid-thirties, sun-darkened skin, a sand-coloured keffiyeh-style scarf over a light
+      desert uniform, aviator sunglasses hanging at the collar, a confident half smile; Eastern Roman Empire, year 2100.
+  - id: ORI_alm_nikephoros_kalamaras
+    country: NRE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Admiral Nikephoros Kalamaras
+        spanish: Almirante Nikephoros Kalamaras
+    born: 2053
+    lore: El que cerró los Dardanelos la primera noche del cisma. Ningún barco de Roma pasó desde entonces.
+    roles:
+      navy_leader:
+        skill: 4
+        attack_skill: 4
+        defense_skill: 4
+        maneuvering_skill: 4
+        coordination_skill: 4
+        traits:
+        - blue_water_expert
+        - superior_tactician
+    portrait:
+      path: gfx/leaders/NRE/ORI_alm_nikephoros_kalamaras.dds
+      role: navy
+      status: placeholder
+    look: a broad Greek admiral in his late forties, curly grey hair, thick black moustache, a white naval dress uniform with a crimson-and-gold
+      collar, a ceremonial dagger at the belt; Eastern Roman Empire, year 2100.
+  - id: ORI_patriarca_atanasio
+    country: NRE
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Patriarch Athanasios
+        spanish: Patriarca Atanasio
+    born: 2040
+    lore: Coronó a Láskaris en Santa Sofía con una corona que nadie sabe de dónde sacó. Desde entonces, el trono le debe un favor.
+    roles:
+      advisor:
+        slot: political_advisor
+        cost: 150
+        traits:
+        - ori_min_el_patriarca
+    portrait:
+      path: gfx/leaders/NRE/ORI_patriarca_atanasio.dds
+      role: civilian
+      status: placeholder
+    look: an old Greek Orthodox patriarch in his sixties, long white beard, deep-set dark eyes, a tall black kamilavka with a veil,
+      heavy gold-embroidered vestments, a jewelled pectoral icon; Eastern Roman Empire, year 2100.

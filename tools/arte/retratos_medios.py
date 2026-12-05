@@ -177,6 +177,25 @@ MEDIOS: dict[str, tuple[str, str]] = {
             "worn silver with dark toning in the recesses and bright high points, slightly irregular hand-struck "
             "edge, lying on dark velvet. Only the coin, filling the frame.",
             "each coin with its own pose and attribute (diadem, crested helmet, shield, goggles) that fits the role"),
+    # 2026-12-05: las rebeliones con árbol propio (sus personajes son del país madre: el medio va por el
+    # prefijo del id, CSL_/VLH_/ORI_; el Kongo usa el del Congo, ZCO)
+    "CSL": ("ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, "
+            "the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche "
+            "rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky "
+            "blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words "
+            "blurred and illegible.",
+            "each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different "
+            "vignette that fits the person (mountains, river, wheat, ships, horses)"),
+    "VLH": ("CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief "
+            "and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by "
+            "a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low "
+            "winter sun raking across the relief so the face reads.",
+            "each stone a different shape, serpent knot and painted colours, the person with the prop of their role"),
+    "ORI": ("BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and "
+            "stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus "
+            "and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight "
+            "glinting on the gold.",
+            "each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role"),
     "ZRD": ("CRT SCREEN: a photograph of an old, slightly curved CRT monitor in a cold concrete silo, frost on the "
             "bezel, showing the machine's self-portrait as a glowing face made of scan lines, dithering and "
             "flickering cyan-and-white phosphor, a faint burned-in ghost of an older image, a cable running off the "
@@ -322,7 +341,9 @@ def items(todos: bool = False) -> list[dict]:
     for i in arte.catalog():
         if i["type"] != "leader_portrait" or i["id"] in hechos or i.get("camino"):
             continue
-        tag = i["tag"] if i["tag"] in MEDIOS else ("JUNTA" if "junta" in i["id"].lower() else i["tag"])
+        pre = i["id"].split("_")[0]
+        tag = (pre if pre in ("CSL", "VLH", "ORI") else i["tag"] if i["tag"] in MEDIOS
+               else ("JUNTA" if "junta" in i["id"].lower() else i["tag"]))
         if tag not in MEDIOS:
             continue
         out.append({**i, "medio_tag": tag})

@@ -1622,7 +1622,8 @@ def test_leaders_and_ideologies() -> None:
         body = traits.get("leader_traits")
         propios = [k for k in body.keys() if not str(k).startswith("mn_ley_")]
         # 2026-12-04: 110 (se fue el Dioceta de los Dos Ríos con la Nueva Seleucia vieja)
-        check("110 rasgos propios (17 de lideres, 40 de ministros, 8 de inteligencia, 20 del alto mando, 6 de experiencia; 6 de los ministros de Japon y 10 de los de Gran Bretana, 2026-11-01; 3 de los ministros de los finales de las anarquias, 2026-11-20/12-04)", len(propios) == 110, str(len(propios)))
+        # 2026-12-05: 115 (los asesores políticos del Cono Sur, Valhalla, Oriente, Kongo y Nueva Seleucia)
+        check("115 rasgos propios (17 de lideres, 40 de ministros, 8 de inteligencia, 20 del alto mando, 6 de experiencia; 6 de los ministros de Japon y 10 de los de Gran Bretana, 2026-11-01; 3 de los ministros de los finales de las anarquias, 2026-11-20/12-04; 5 de los asesores de las naciones nuevas, 2026-12-05)", len(propios) == 115, str(len(propios)))
         # 2026-09-29: "los oficiales deberian dar experiencia, como en vanilla"
         efe_raw = " ".join((mod / "common/characters/EFE_characters.txt").read_text().split())
         chief = efe_raw[efe_raw.index("EFE_mando_beltran_1 = {"):][:900]
@@ -1659,7 +1660,7 @@ def test_leaders_and_ideologies() -> None:
               and pdx.text(adv.get("idea_token")) == mins[0] and pdx.text(adv.get("cost")) == "150", pdx.render(adv))
         # (sin las Leyendas, 2026-11-16, que tienen su propia prueba)
         gens = [k for k, v in efe_chars.entries if isinstance(v, pdx.Block) and v.get("corps_commander") is not None
-                and "_ley_" not in str(k)]
+                and "_ley_" not in str(k) and not str(k).startswith("CSL_")]  # 2026-12-05: los del Cono Sur son de su rebelión
         check("generales propios (EFE: 3 + 2 nuevos del 2026-10-19, y el lider de su rebelion del 2026-10-11)",
               len(gens) == 6 and "EFE_lider_rebelde" in gens and "EFE_gen_moura_8" in gens, str(gens))
         hsn_chars = pdx.parse((mod / "common/characters/HSN_characters.txt").read_text()).get("characters")
@@ -7213,6 +7214,18 @@ def test_rebeliones_arboles() -> None:
         apf = flat(mod / "events/meganations_apf.txt")
         e = apf[apf.index("id = meganations_apf.421 title"):][:6000]
         check("rebeliones: el Kongo carga su arbol al romper", "load_focus_tree = { tree = meganations_kongo_focus" in e)
+        # 2026-12-05 ("agregá algunos generales, personajes en general ... para las naciones nuevas más grandes")
+        chars = raw["leaders"]["characters"]
+        for key, n in (("CSL", 40), ("VLH", 49), ("ORI", 47), ("KGO", None), ("ZSL", None)):
+            suyos = [c for c in chars if c["id"].startswith(key + "_")]
+            roles = {r for c in suyos for r in c["roles"]}
+            check(f"personajes {key}: mariscal, generales y asesor, todos con su look para el retrato",
+                  len(suyos) >= 6 and {"field_marshal", "corps_commander", "advisor"} <= roles
+                  and all(c.get("look") for c in suyos), f"{len(suyos)} {roles}")
+            if key in ("CSL", "VLH", "ORI", "KGO"):
+                texto = e if key == "KGO" else ev[ev.index(f"id = meganations_lider.{n} title"):ev.index(f"id = meganations_lider.{n + 1} title")]
+                check(f"personajes {key}: no estan al arrancar y los recluta su rebelion",
+                      all(c.get("recruit_in_history") is False and f"recruit_character = {c['id']}" in texto for c in suyos))
         todo = "".join(p.read_text(encoding="utf-8-sig") for p in (mod / "events").glob("*.txt"))
         check("rebeliones: la Legion Perdida carga su arbol", "tree = meganations_legion_perdida_focus" in todo)
         for key in ("VLH", "ORI", "KGO", "LGP", "CRM", "CDM"):

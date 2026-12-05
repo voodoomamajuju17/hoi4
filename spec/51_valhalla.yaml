@@ -949,3 +949,172 @@ decisions:
       spanish: Ámbar del Báltico por grano del sur.
     modifiers:
       consumer_goods_factor: -0.05
+
+# -----------------------------------------------------------------------------
+# 2026-12-05 ("agregá algunos generales, personajes en general ... para las naciones nuevas más
+# grandes"): mariscal, generales, almirante (o jefe de aviación) y un asesor político, con su retrato.
+# -----------------------------------------------------------------------------
+leaders:
+  leader_traits:
+  - id: vlh_min_la_voz_del_skald
+    name:
+      english: Voice of the Skald
+      spanish: La Voz del Escaldo
+    modifiers:
+      war_support_factor: 0.07
+      stability_factor: 0.03
+    src: user_request
+  characters:
+  - id: VLH_mariscal_astrid_haldorsdottir
+    country: ASC
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Marshal Astrid Haldorsdóttir
+        spanish: Mariscala Astrid Haldorsdóttir
+    born: 2056
+    lore: 'Islandesa, ingeniera de la Comuna que apagó el primer centro de datos con un hacha. Organiza el ejército como organizaba
+      los servidores: todo tiene un respaldo.'
+    roles:
+      field_marshal:
+        skill: 5
+        attack_skill: 4
+        defense_skill: 4
+        planning_skill: 5
+        logistics_skill: 4
+        traits:
+        - organizer
+        - winter_specialist
+    portrait:
+      path: gfx/leaders/ASC/VLH_mariscal_astrid_haldorsdottir.dds
+      role: army
+      status: placeholder
+    look: an Icelandic woman field marshal in her mid-forties, pale blue eyes, white-blonde hair in tight warrior braids, a faded blue
+      knotwork tattoo on the neck, grey wool cloak with a fur collar over modern winter armour; Kingdom of Valhalla, year 2100.
+  - id: VLH_gen_ulf_brennvik
+    country: ASC
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Ulf Brennvik
+        spanish: General Ulf Brennvik
+    born: 2061
+    lore: Noruego, ex estibador del puerto de Bergen. Va primero, siempre, y los suyos lo siguen porque no hay manera de alcanzarlo.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 5
+        defense_skill: 2
+        planning_skill: 3
+        logistics_skill: 3
+        traits:
+        - offensive_doctrine
+        - winter_specialist
+    portrait:
+      path: gfx/leaders/ASC/VLH_gen_ulf_brennvik.dds
+      role: army
+      status: placeholder
+    look: a huge Norwegian general in his early forties, red beard braided with steel rings, shaved sides, a broken nose, a scratched
+      riot helmet painted with a black raven, heavy plate carrier; Kingdom of Valhalla, year 2100.
+  - id: VLH_gen_sigrid_aasen
+    country: ASC
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Sigrid Aasen
+        spanish: General Sigrid Aasen
+    born: 2069
+    lore: La única del Estado Mayor que entiende a los enjambres que le quitaron a la Comuna. Les puso nombres de cuervos.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 4
+        defense_skill: 3
+        planning_skill: 5
+        logistics_skill: 3
+        traits:
+        - engineer_officer
+    portrait:
+      path: gfx/leaders/ASC/VLH_gen_sigrid_aasen.dds
+      role: army
+      status: placeholder
+    look: a young Norwegian drone general in her early thirties, cropped dark hair, a thin scar over the lip, augmented-reality goggles
+      pushed up on her forehead, a black wool sweater under a light armour vest, a small quadcopter drone perched on her shoulder; Kingdom
+      of Valhalla, year 2100.
+  - id: VLH_gen_kalle_lindqvist
+    country: ASC
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Kalle Lindqvist
+        spanish: General Kalle Lindqvist
+    born: 2054
+    lore: Sueco de Kiruna, guardabosques antes de todo esto. Conoce cada fiordo y cada paso de montaña de Escandinavia.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 5
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - hill_fighter
+        - trickster
+    portrait:
+      path: gfx/leaders/ASC/VLH_gen_kalle_lindqvist.dds
+      role: army
+      status: placeholder
+    look: a weathered Swedish general in his late forties, long grey hair tied back, deep wrinkles around pale eyes, a white snow-camouflage
+      smock, a hunting rifle with a scope on his shoulder; Kingdom of Valhalla, year 2100.
+  - id: VLH_alm_eirik_mjaaland
+    country: ASC
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Admiral Eirik Mjaaland
+        spanish: Almirante Eirik Mjaaland
+    born: 2059
+    lore: Pescador de las Lofoten que se quedó con una fragata de la Comuna. Ataca rápido, de noche y desde donde nadie espera.
+    roles:
+      navy_leader:
+        skill: 4
+        attack_skill: 5
+        defense_skill: 3
+        maneuvering_skill: 4
+        coordination_skill: 3
+        traits:
+        - seawolf
+        - naval_invader
+    portrait:
+      path: gfx/leaders/ASC/VLH_alm_eirik_mjaaland.dds
+      role: navy
+      status: placeholder
+    look: a rough Norwegian admiral in his early forties, salt-and-pepper beard, a wool watch cap, an oilskin coat over a navy uniform,
+      a small silver Thor's hammer pendant, sea spray; Kingdom of Valhalla, year 2100.
+  - id: VLH_escaldo_torunn_vik
+    country: ASC
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Skald Torunn Vik
+        spanish: Escaldo Torunn Vik
+    born: 2047
+    lore: Poeta y locutora de radio. Cada noche cuenta en verso lo que hizo el ejército ese día; medio Norte la escucha.
+    roles:
+      advisor:
+        slot: political_advisor
+        cost: 150
+        traits:
+        - vlh_min_la_voz_del_skald
+    portrait:
+      path: gfx/leaders/ASC/VLH_escaldo_torunn_vik.dds
+      role: civilian
+      status: placeholder
+    look: an older Norwegian woman skald in her fifties, long silver hair, kind but fierce eyes, a hand-knitted patterned shawl, an
+      old studio microphone in front of her, a wooden harp-lyre on her lap; Kingdom of Valhalla, year 2100.

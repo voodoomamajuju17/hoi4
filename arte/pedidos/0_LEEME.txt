@@ -21,11 +21,13 @@ y respetar la proporción de `size`: cada viñeta tiene su forma en la página.
 Lo nuevo de la última tanda está junto en 0_NUEVOS_de_este_lote.txt.
 
 Archivos:
-  0_NUEVA_SELEUCIA.txt: 48
+  0_NUEVA_SELEUCIA.txt: 52
+  0_REBELIONES_123.txt: 18
+  0_CONO_SUR.txt: 6
   0_REHACER_PINES.txt: 31
-  0_TODO_LO_QUE_FALTA.txt: 87
+  0_TODO_LO_QUE_FALTA.txt: 115
   0_MATERIALES_GUI.txt: 0 (llegaron todas)
-  0_RETRATOS_MEDIOS.txt: 10
+  0_RETRATOS_MEDIOS.txt: 38
   0_RETRATOS_LEYENDAS.txt: 0 (llegaron todos)
   0_RETRATOS_ALBION_CAMINOS.txt: 0 (llegaron todos)
   0_ESPIRITUS_AZULEJO.txt: 15

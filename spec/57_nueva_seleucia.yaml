@@ -1073,6 +1073,15 @@ events:
           ai_chance: 40
         src: user_request
 leaders:
+  leader_traits:
+  - id: zsl_min_el_tesoro_de_babilonia
+    name:
+      english: Keeper of the Babylonian Treasury
+      spanish: Tesorera de Babilonia
+    modifiers:
+      consumer_goods_factor: -0.05
+      political_power_gain: 0.05
+    src: user_request
   unit_leader_traits:
   - id: zsl_heredero_de_los_diadocos
     country: ZSL
@@ -1189,3 +1198,100 @@ leaders:
     look: 'an Iraqi woman engineer-general in her thirties, dark hair under a purple head scarf,
       grease on her cheek, tanker goggles around her neck, a sand-coloured armoured-corps jacket with a small elephant badge; commander
       of the war elephants of New Seleucia, year 2100s.'
+  # 2026-12-05: generales, almirante y tesorera nuevos (con retrato)
+  - id: ZSL_rostam_farahani
+    country: ZSL
+    src: user_request
+    name:
+      regnal:
+        english: General Rostam Farahani
+        spanish: General Rostam Farahani
+    born: 2063
+    lore: 'Persa de Kermanshah. Manda la caballería ligera de Seleucia: motos, camionetas y jinetes de verdad, juntos, por los Zagros.'
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 4
+        defense_skill: 3
+        planning_skill: 4
+        logistics_skill: 4
+        traits:
+        - desert_fox
+        - zsl_heredero_de_los_diadocos
+    portrait:
+      path: gfx/leaders/ZSL/ZSL_rostam_farahani.dds
+      role: army
+      status: placeholder
+    look: a Persian general in his late thirties, a neat black beard, hawk nose, a dark green-and-sand desert uniform with a purple scarf,
+      dust goggles around the neck, a riding crop in his hand; New Seleucia, year 2100s.
+  - id: ZSL_hamid_al_jubouri
+    country: ZSL
+    src: user_request
+    name:
+      regnal:
+        english: General Hamid al-Jubouri
+        spanish: General Hamid al-Jubouri
+    born: 2057
+    lore: Viejo oficial iraquí que sirvió a tres emires y a ningún rey hasta ahora. Organiza las falanges con paciencia de maestro.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 5
+        planning_skill: 4
+        logistics_skill: 4
+        traits:
+        - infantry_leader
+        - zsl_heredero_de_los_diadocos
+    portrait:
+      path: gfx/leaders/ZSL/ZSL_hamid_al_jubouri.dds
+      role: army
+      status: placeholder
+    look: a grey-haired Iraqi general in his late forties, heavy moustache, tired wise eyes, a sand-coloured uniform with a purple collar
+      and an anchor badge, a worn leather map case; New Seleucia, year 2100s.
+  - id: ZSL_kyriaki_mavrou
+    country: ZSL
+    src: user_request
+    name:
+      regnal:
+        english: Admiral Kyriaki Mavrou
+        spanish: Almirante Kyriaki Mavrou
+    born: 2062
+    lore: 'Griega de Rodas que llegó a Basora con un patrullero robado. Hoy es la flota del Golfo: poca, rápida y muy mal educada.'
+    roles:
+      navy_leader:
+        skill: 3
+        attack_skill: 4
+        defense_skill: 3
+        maneuvering_skill: 4
+        coordination_skill: 3
+        traits:
+        - seawolf
+    portrait:
+      path: gfx/leaders/ZSL/ZSL_kyriaki_mavrou.dds
+      role: navy
+      status: placeholder
+    look: a Greek woman admiral in her late thirties, wind-blown black hair, a gold hoop earring, a purple naval jacket with a bronze
+      anchor clasp over a white shirt, sunburnt cheeks; New Seleucia, year 2100s.
+  - id: ZSL_mariam_shamoun
+    country: ZSL
+    src: user_request
+    name:
+      regnal:
+        english: Treasurer Mariam Shamoun
+        spanish: Tesorera Mariam Shamoun
+    born: 2054
+    lore: Asiria de Mosul, contadora de los emires. Cuando Seleuco le preguntó cuánto había en el tesoro, ella le preguntó cuánto quería
+      que hubiera.
+    roles:
+      advisor:
+        slot: political_advisor
+        cost: 150
+        traits:
+        - zsl_min_el_tesoro_de_babilonia
+    portrait:
+      path: gfx/leaders/ZSL/ZSL_mariam_shamoun.dds
+      role: civilian
+      status: placeholder
+    look: an Assyrian woman treasurer in her late forties, dark hair with a streak of grey under a loose purple shawl, reading glasses
+      on a chain, gold rings, an old brass abacus on the table; New Seleucia, year 2100s.
