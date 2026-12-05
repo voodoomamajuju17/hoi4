@@ -580,6 +580,35 @@ ficha_lider:
       NRE: [156, 76, 168]
       ZJP: [255, 45, 120]
       ZAL: [190, 70, 84]
+      # 2026-12-05 ("personalizá la GUI de cada facción (excepto satélites) que tenga un árbol de focos
+      # propio, como con las meganaciones"): el mismo hilo y las mismas escuadras, cada una con su color
+      ZSL: [222, 170, 50]    # Nueva Seleucia: el oro viejo de su mapa
+      ZRD: [150, 255, 220]   # La Red: fósforo de pantalla
+      ZWB: [220, 30, 130]    # las cinco anarquías, con el color de su mapa (más vivo)
+      ZWE: [252, 186, 174]
+      ZWI: [200, 140, 100]
+      ZWM: [40, 200, 170]
+      ZAN: [72, 222, 252]
+      CSL: [117, 170, 219]   # Cono Sur: celeste del Plata
+      VLH: [196, 228, 255]   # Valhalla: escarcha
+      ORI: [205, 60, 145]    # Oriente: púrpura de Tiro (más clara: sobre la interfaz oscura no se veía)
+      KGO: [190, 230, 60]    # Kongo: la luz del Inga
+      LGP: [176, 120, 70]    # Legión Perdida: bronce y arena
+      CRM: [230, 40, 40]     # Comuna Roja: rojo de alarma
+      CDM: [40, 110, 220]    # Cruz del Mar: azul de altamar
+      JUNTA: [255, 120, 20]  # Sol Negro: el borde naranja del eclipse
+    # las facciones que no son un país fijo (bandos de guerra civil y el Kongo libre) se reconocen por su
+    # nombre cosmético; la Orden del Sol Negro gana sobre el color de NAS si se queda con su nombre
+    who:
+      CSL: "has_cosmetic_tag = EFE_LIBERAL"
+      VLH: "has_cosmetic_tag = ASC_VALHALLA"
+      ORI: "has_cosmetic_tag = NRE_ORIENTE"
+      KGO: "has_cosmetic_tag = ZCO_LIBRE"
+      LGP: "has_cosmetic_tag = ZWM_LEGION_PERDIDA"
+      CRM: "has_cosmetic_tag = SHD_COMUNA_ROJA"
+      CDM: "has_cosmetic_tag = HSN_CRUZADA"
+      JUNTA: "OR = { has_cosmetic_tag = NAS_GENERALES has_cosmetic_tag = NAS_JUNTA }"
+      NAS: "tag = NAS NOT = { has_cosmetic_tag = NAS_JUNTA }"
     # 2026-11-05 (captura de Política con la FCU, "los celestes están desalineados"):
     # el hilo quedaba debajo del panel (y 79, el panel arranca en 78) y asomaba al costado;
     # ahora va sobre el borde de abajo de la barra. Las escuadras quedaban 5 px arriba del

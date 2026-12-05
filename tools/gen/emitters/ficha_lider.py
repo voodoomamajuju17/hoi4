@@ -38,6 +38,8 @@ ventana en el juego.
 
 from __future__ import annotations
 
+import re
+
 from ..context import BuildContext
 from ..pdx import banner_for
 
@@ -469,10 +471,22 @@ def _acentos(ctx: BuildContext) -> None:
     Arte de tools/arte/ficha.py acentos; colores en 11_scenario.yaml -> faction_accents."""
     cfg = config(ctx).get("faction_accents") or {}
     repo = ctx.spec.root.parent
-    tags = [t for t in (cfg.get("colors") or {}) if ctx.spec.country(t) is not None
+    # 2026-12-05 ("personalizá la GUI de cada facción que tenga un árbol de focos propio, como con las
+    # meganaciones"): las facciones que no son un país fijo (bandos de guerra civil, formas) se reconocen
+    # por su nombre cosmético; faction_accents.who da la condición de cada clave (si no, tag = <clave>)
+    quien = cfg.get("who") or {}
+    tags = [t for t in (cfg.get("colors") or {}) if (t in quien or t in {c.tag for c in ctx.spec.countries})
             and (repo / ARTE[0] / ARTE[1] / ARTE[2] / "acentos" / f"hilo_{t}.dds").exists()]
     if not tags:
         return
+
+    def cond(t: str) -> str:
+        return " ".join(str(quien.get(t) or f"tag = {t}").split())
+
+    def cond_and(t: str) -> str:
+        c = cond(t)   # una sola condición queda como está; varias van dentro de un AND
+        return c if re.fullmatch(r"\S+ = (\S+|\{.*\})", c) else f"AND = {{ {c} }}"
+    visible = "OR = { " + " ".join(cond_and(t) for t in tags) + " }" if len(tags) > 1 else cond(tags[0])
     gfx, sg = ["spriteTypes = {\n"], ["scripted_gui = {\n"]
     for t in tags:
         for pieza in (f"hilo_{t}", f"escuadra_izq_{t}", f"escuadra_der_{t}"):
@@ -522,10 +536,10 @@ def _acentos(ctx: BuildContext) -> None:
                                           ("mn_acento_politica", "politics_tab", "mn_acento_politica_window",
                                            ("esq_izq", "esq_der"))] + pantallas:
         sg.append(f"\t{nombre} = {{\n\t\tcontext_type = player_context\n\t\tparent_window_token = {token}\n"
-                  f'\t\twindow_name = "{ventana}"\n\t\tvisible = {{ {_tags_or(tags)} }}\n\t\ttriggers = {{\n')
+                  f'\t\twindow_name = "{ventana}"\n\t\tvisible = {{ {visible} }}\n\t\ttriggers = {{\n')
         for t in tags:
             for el in elems:
-                sg.append(f"\t\t\t{el}_{t}_visible = {{ tag = {t} }}\n")
+                sg.append(f"\t\t\t{el}_{t}_visible = {{ {cond(t)} }}\n")
         sg.append("\t\t}\n\t\tai_enabled = { always = no }\n\t}\n")
     sg.append("}\n")
     ctx.write_text("interface/meganations_acentos.gfx", banner_for(SOURCE) + "".join(gfx))

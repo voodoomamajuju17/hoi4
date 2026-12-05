@@ -6894,6 +6894,13 @@ def test_ficha_lider() -> None:
         check("acentos: hilo del color de la facción bajo la barra y escuadras en Política (2026-11-03)",
               "parent_window_token = top_bar" in ac and "parent_window_token = politics_tab" in ac
               and "hilo_ZJP_visible = { tag = ZJP }" in ac and "esq_der_EFE_visible = { tag = EFE }" in ac, ac[:300])
+        # 2026-12-05 ("personalizá la GUI de cada facción (excepto satélites) que tenga un árbol de focos propio")
+        check("acentos: también las facciones con árbol propio (bandos por su nombre cosmético, el Sol Negro sobre NAS)",
+              "hilo_CSL_visible = { has_cosmetic_tag = EFE_LIBERAL }" in ac and "esq_der_ZSL_visible = { tag = ZSL }" in ac
+              and "hilo_KGO_visible = { has_cosmetic_tag = ZCO_LIBRE }" in ac
+              and "hilo_NAS_visible = { tag = NAS NOT = { has_cosmetic_tag = NAS_JUNTA } }" in ac
+              and "AND = { tag = NAS NOT = { has_cosmetic_tag = NAS_JUNTA } }" in ac
+              and not any(f"hilo_{s}_visible" in ac for s in ("ZCO", "ZAS", "ZSA")), ac[:300])   # los satélites no
         check("acentos: las escuadras también en Decisiones, Investigación, Producción y el árbol de focos (2026-11-05)",
               all(f"parent_window_token = {t}" in ac for t in ("decision_tab", "technology_tab", "production_tab", "national_focus"))
               and 'name = "mn_acento_decision_tab_der_window"' in (mod / "interface/meganations_acentos.gui").read_text(encoding="utf-8")
