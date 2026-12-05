@@ -391,8 +391,9 @@ def test_full_build() -> None:
               and "ZJP = { color = rgb { 236 197 212 } color_ui = rgb { 150 24 48 } }" in " ".join(colors.split()), colors[:300])
         import re as _re_mod
         _bloques = _re_mod.findall(r"(\w+) = \{\s*color = rgb \{ ([^}]*) \}\s*color_ui = rgb \{ ([^}]*) \}", colors)
-        check("mapa: solo tres colores de mapa distintos de su color de identidad, mas La Red oscura en el mapa (37 color_ui intactos)",
-              len(_bloques) == 37 and sorted(t for t, c, u in _bloques if c != u) == ["HSN", "SHD", "ZJP", "ZRD"], str(_bloques[:3]))
+        # 2026-12-04: 38 con Nueva Seleucia
+        check("mapa: solo tres colores de mapa distintos de su color de identidad, mas La Red oscura en el mapa (38 color_ui intactos)",
+              len(_bloques) == 38 and sorted(t for t, c, u in _bloques if c != u) == ["HSN", "SHD", "ZJP", "ZRD"], str(_bloques[:3]))
         defs = (mod / "common/defines/00_meganations_defines.lua").read_text()
         check("mapa: sin tocar brillo ni saturación del juego (prueba B usa los valores de A)",
               "COUNTRY_COLOR" not in defs, defs)
@@ -1620,7 +1621,8 @@ def test_leaders_and_ideologies() -> None:
         traits = pdx.parse((mod / "common/country_leader/meganations_traits.txt").read_text())
         body = traits.get("leader_traits")
         propios = [k for k in body.keys() if not str(k).startswith("mn_ley_")]
-        check("111 rasgos propios (17 de lideres, 40 de ministros, 8 de inteligencia, 20 del alto mando, 6 de experiencia; 6 de los ministros de Japon y 10 de los de Gran Bretana, 2026-11-01; 4 de los ministros de los finales de las anarquias, 2026-11-20)", len(propios) == 111, str(len(propios)))
+        # 2026-12-04: 110 (se fue el Dioceta de los Dos Ríos con la Nueva Seleucia vieja)
+        check("110 rasgos propios (17 de lideres, 40 de ministros, 8 de inteligencia, 20 del alto mando, 6 de experiencia; 6 de los ministros de Japon y 10 de los de Gran Bretana, 2026-11-01; 3 de los ministros de los finales de las anarquias, 2026-11-20/12-04)", len(propios) == 110, str(len(propios)))
         # 2026-09-29: "los oficiales deberian dar experiencia, como en vanilla"
         efe_raw = " ".join((mod / "common/characters/EFE_characters.txt").read_text().split())
         chief = efe_raw[efe_raw.index("EFE_mando_beltran_1 = {"):][:900]
