@@ -5,6 +5,6 @@ type: event_picture
 id: meganations_seleucia.3
 filename: meganations_seleucia.3.png
 size: 210x176 (o más grande con la misma proporción)
-style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the 2100 world of rival megastates: officers of different armies, maps, borders and flags without symbols, neutral grey and ochre palette
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the 2100 world of rival megastates: officers of different armies, maps, borders and flags without symbols, neutral grey and ochre palette. PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
 description: The Pact of the Emirs: The envoy of Seleucus brings a silver anchor and an offer: a place at the king's table, as his vassals. If we refuse, the King's Army will come.
 transparent_background: false

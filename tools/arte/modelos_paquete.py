@@ -29,7 +29,7 @@ def revisar(pieza: str, carpeta: pathlib.Path, unidades: pathlib.Path) -> list[s
     y lo que no tiene arreglo se avisa.
       - el relieve en el formato común (RGB, alfa vacía): pasa al del juego (R=G=X, B=0, A=Y) desde el PNG;
       - el relieve liso (un violeta parejo): se saca del dibujo de la textura;
-      - más de 25.000 triángulos, o le falta alguna de las cuatro animaciones: aviso."""
+      - más de 23.000 triángulos (lo pedido es hasta 17.000 en infantería, 22.000 en los complicados), o le falta alguna de las cuatro animaciones: aviso."""
     import numpy as np
     sys.path.insert(0, str(REPO))
     from tools.arte.materiales_modelos import _dds, normales
@@ -51,8 +51,10 @@ def revisar(pieza: str, carpeta: pathlib.Path, unidades: pathlib.Path) -> list[s
         out.append(f"{pieza}: el relieve vino en el formato común; se pasó al del juego")
     malla = pdxbin.leer((unidades / f"{pieza}.mesh").read_bytes())
     tris = sum(len(x.get("tri") or []) // 3 for x in malla.todos() if x.nombre == "mesh")
-    if tris > 25000:
-        out.append(f"{pieza}: {tris} triángulos (lo pedido es hasta 25.000; pesa en el mapa)")
+    # 2026-12-05: lo pedido es hasta 17.000 en infantería y hasta 22.000 en los modelos complicados (vehículos
+    # con patas, barcos grandes: los más pesados que andan bien rondan 24.000); se avisa desde 23.000
+    if tris > 23000:
+        out.append(f"{pieza}: {tris} triángulos (lo pedido es hasta 17.000 en infantería y 22.000 en los complicados; pesa en el mapa)")
     faltan = [c for c in ("idle", "move", "attack", "die") if not (unidades / f"{pieza}_{c}.anim").exists()]
     if faltan:
         out.append(f"{pieza}: faltan las animaciones {', '.join(faltan)}")

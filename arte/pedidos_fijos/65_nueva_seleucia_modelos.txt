@@ -3,39 +3,44 @@
 # Lo de siempre que sale mal con ChatGPT (revisalo antes de mandar):
 #   - el NORMAL va en el formato del juego (R=G=X, B=0, A=Y). Si el .dds tiene azul y alfa vacía, está mal;
 #     si el PNG del normal se ve violeta parejo, vino liso.
-#   - el grupo entero entre 12.000 y 25.000 triángulos, en UNA malla (.mesh), no figuras sueltas ni GLB.
+#   - la infantería entre 15.000 y 17.000 triángulos (el Elefante, más complicado, 18.000-22.000), en UNA malla (.mesh), no figuras sueltas ni GLB; hasta 50
+#     huesos (es el tope del juego: con más, la malla no se anima).
 #   - las cuatro animaciones idle, move, attack y die, y la entidad con el nombre de abajo.
 #   - la vista previa (Vista_3-4_<nombre>.png) en la raíz del zip.
+#   - PLAUSIBLE: armas, vehículos y uniformes creíbles (tecnología de hoy llevada a 2100), con personalidad propia en la
+#     forma y en las marcas; nada de patas, robots gigantes, máquinas con forma de animal ni armas mágicas, salvo que el
+#     pedido lo diga. Y tampoco algo genérico: un punto medio.
 #
 # ESPECIFICACIONES TÉCNICAS (para todos)
 # - Blender, exportado con el exportador de Paradox (io_pdx_mesh) a .mesh + .anim; entregar .blend y vista .png
 #   de 3/4. Frente +Y, escala en metros (soldado de 1,8 m). Sombreador PdxMeshStandard.
-# - 12.000-15.000 triángulos el grupo entero (4.000-5.000 por figura, con su arma). Proporciones humanas reales,
+# - 15.000-17.000 triángulos el grupo entero (unos 5.500 por figura, con su arma). Proporciones humanas reales,
 #   brazos y piernas finos; nada de bloques.
 # - Sombreado suave en cuerpos y tela (Auto Smooth 30-40 grados); aristas duras solo en placas de armadura y armas.
 # - Texturas 1024x1024, un material, horneadas en PNG (<id>_color, _normal OpenGL, _roughness, _metallic). El
 #   NORMAL con detalle de verdad (pliegues, costuras, bolsillos, correas, bordes de placas): si se ve casi liso y
 #   violeta parejo, está mal. Rugosidad distinta por material (tela mate, cuero medio, metal pulido), nunca pareja.
 #   Yo las paso al formato del juego.
-# - Esqueleto de hasta 50 huesos entre los tres (unos 16 por figura, sin dedos), el arma pegada al hueso de la
+# - Esqueleto de hasta 50 huesos entre los tres (es el tope del juego: con más, la malla no se anima) (unos 16 por figura, sin dedos), el arma pegada al hueso de la
 #   mano; .anim a 24 fps: idle, move, attack, die.
 # - Archivos: gfx/models/units/<id>/ y gfx/entities/<id>.asset con la MISMA entidad de siempre (abajo): así
 #   reemplaza a la vieja sin tocar nada.
 #
 #
+# Imágenes: referencias/infanteria_juego_nivel.png y referencias/infanteria_EFE_bien.png (el nivel y el formato);
+# referencias/elefante_seleucida.png: la pantalla de carga donde ya se ven el Elefante y la infantería seléucida (escudos
+# redondos con el ancla): los modelos tienen que parecerse a eso. Es arte que ya existe, por eso el Elefante camina.
+
 # 2026-12-05: LLEGÓ la infantería (dos falangistas y un dron de reconocimiento; venía como MN_NUEVA_SELEUCIA, se pasó a ZSL).
 # Falta el Elefante de Guerra.
-#
-# Imágenes: referencias/infanteria_juego_nivel.png y referencias/infanteria_EFE_bien.png (el nivel y el formato);
-# referencias/elefante_seleucida.png (la pantalla de carga con los elefantes blindados: ese es el elefante).
 
 MODEL_REQUEST
 id: ZSL_tanque_medio
 entity: ZSL_medium_armor_entity
 reference_images: referencias/elefante_seleucida.png
-description: The War Elephant of New Seleucia, its medium tank: a FOUR-LEGGED ARMOURED WALKER shaped like a war elephant, as in the reference loading screen. Heavy sand-coloured armour plates with purple panels and a golden anchor on the flanks, a big turret-like howdah on the back with a cannon, two short tusk-like guns in front, a trunk-like sensor/flamethrower, thick legs with round feet. Massive, slow, proud. NOT cute, NOT a real animal: a war machine.
-skeleton: yes, at most 50 bones (spine, head, trunk, four legs with two joints each, turret)
-animations: idle, move (a heavy four-legged walk), attack (the cannon fires), die (collapses to its knees), 24 fps, looping except die
-polycount: 15,000-25,000 triangles
-textures: 1024x1024 or 2048x2048, one material, baked PNG: color (dusty, worn, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (plate edges, rivets, panel lines), roughness, metallic
-quality: big readable silhouette from the strategy map; hard edges on the armour plates, smooth shading on the round parts
+description: "The Elephant", the MEDIUM tank of New Seleucia (heavy tanks do not exist for it: keep it a medium-size vehicle), exactly as it appears in the reference loading screen: a boxy, angular armoured hull like an armoured personnel carrier, sand-coloured plates with royal-purple panels and a gold anchor on the flanks, a small armoured cab window at the front, a small turret or remote weapon station on the roof, two short tusk-like guns sticking forward from the front corners, standing on FOUR thick armoured legs with exposed hydraulic pistons and big flat armoured feet. Engineered, industrial and believable as a 2100 war machine (hydraulics, bolts, armour plates, dust): NOT organic, no trunk, no ears, no animal skin; the elephant is only in its stance and its nickname.
+skeleton: yes: hull, turret, the two tusk guns, four legs with three joints each and their feet; up to 50 bones, NOT MORE (the game's hard limit)
+animations: idle (a slight hydraulic sway), move (a heavy, steady four-legged walk), attack (the tusk guns and the turret fire with recoil), die (the legs buckle and it drops onto its belly, smoking), 24 fps, looping except die
+polycount: 18,000-22,000 triangles (a complex model: four legs with pistons, turret and two guns; our heaviest ships are about 24,000)
+textures: 1024x1024 or 2048x2048, one material, baked PNG: color (dusty, worn, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (plate edges, bolts, weld seams, pistons), roughness, metallic
+quality: big readable silhouette from the strategy map; hard edges on the armour plates, polished chrome only on the pistons

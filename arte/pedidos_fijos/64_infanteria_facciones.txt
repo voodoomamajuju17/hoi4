@@ -11,20 +11,23 @@
 # Imágenes: referencias/infanteria_juego_nivel.png (el nivel del juego) e infanteria_EFE_bien.png (la del EFE que llegó
 # bien: ESE es el nivel de detalle y el formato buscados).
 #
+# PLAUSIBLE (2026-12-04): armas, vehículos y uniformes creíbles, tecnología de hoy llevada a 2100, con personalidad
+# propia en la forma y en las marcas; nada fantasioso salvo que el pedido lo diga, y tampoco genérico.
+#
 # Mismo nivel que los que llegaron bien (EFE, NAS, HSN): un grupo de TRES figuras de 2100, caras visibles salvo que se
 # diga, cada una distinta. Solo la infantería (sin marina ni montañeros).
 #
 # ESPECIFICACIONES TÉCNICAS (para todos)
 # - Blender, exportado con el exportador de Paradox (io_pdx_mesh) a .mesh + .anim; entregar .blend y vista .png
 #   de 3/4. Frente +Y, escala en metros (soldado de 1,8 m). Sombreador PdxMeshStandard.
-# - 12.000-15.000 triángulos el grupo entero (4.000-5.000 por figura, con su arma). Proporciones humanas reales,
+# - 15.000-17.000 triángulos el grupo entero (unos 5.500 por figura, con su arma). Proporciones humanas reales,
 #   brazos y piernas finos; nada de bloques.
 # - Sombreado suave en cuerpos y tela (Auto Smooth 30-40 grados); aristas duras solo en placas de armadura y armas.
 # - Texturas 1024x1024, un material, horneadas en PNG (<id>_color, _normal OpenGL, _roughness, _metallic). El
 #   NORMAL con detalle de verdad (pliegues, costuras, bolsillos, correas, bordes de placas): si se ve casi liso y
 #   violeta parejo, está mal. Rugosidad distinta por material (tela mate, cuero medio, metal pulido), nunca pareja.
 #   Yo las paso al formato del juego.
-# - Esqueleto de hasta 50 huesos entre los tres (unos 16 por figura, sin dedos), el arma pegada al hueso de la
+# - Esqueleto de hasta 50 huesos entre los tres (es el tope del juego: con más, la malla no se anima) (unos 16 por figura, sin dedos), el arma pegada al hueso de la
 #   mano; .anim a 24 fps: idle, move, attack, die.
 # - Archivos: gfx/models/units/<id>/ y gfx/entities/<id>.asset con la MISMA entidad de siempre (abajo): así
 #   reemplaza a la vieja sin tocar nada.
