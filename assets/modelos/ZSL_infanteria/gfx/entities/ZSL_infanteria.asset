@@ -1,0 +1,47 @@
+# 2026-12-05: modelo animado ZSL_infanteria (attack, die, idle, move)
+# 2026-12-05: ataque exagerado: torreta y cañones del dron x2,5. Llegó como MN_NUEVA_SELEUCIA_infanteria; renombrado a ZSL (país propio) (tools/arte/ampliar_animacion.py)
+animation = {
+    name = "ZSL_infanteria_attack_animation"
+    file = "gfx/models/units/ZSL_infanteria/ZSL_infanteria_attack.anim"
+}
+
+animation = {
+    name = "ZSL_infanteria_die_animation"
+    file = "gfx/models/units/ZSL_infanteria/ZSL_infanteria_die.anim"
+}
+
+animation = {
+    name = "ZSL_infanteria_idle_animation"
+    file = "gfx/models/units/ZSL_infanteria/ZSL_infanteria_idle.anim"
+}
+
+animation = {
+    name = "ZSL_infanteria_move_animation"
+    file = "gfx/models/units/ZSL_infanteria/ZSL_infanteria_move.anim"
+}
+
+pdxmesh = {
+    name = "ZSL_infanteria_mesh"
+    file = "gfx/models/units/ZSL_infanteria/ZSL_infanteria.mesh"
+    scale = 1.0
+    animation = { id = "idle" type = "ZSL_infanteria_idle_animation" }
+    animation = { id = "move" type = "ZSL_infanteria_move_animation" }
+    animation = { id = "attack" type = "ZSL_infanteria_attack_animation" }
+    animation = { id = "die" type = "ZSL_infanteria_die_animation" }
+}
+
+entity = {
+    name = "ZSL_infantry_entity"
+    pdxmesh = "ZSL_infanteria_mesh"
+    default_state = "idle"
+    scale = 3.2
+    state = { name = "idle" animation = "idle" looping = yes animation_blend_time = 0.12 }
+    state = { name = "move" animation = "move" looping = yes animation_blend_time = 0.12 }
+    state = { name = "attack" animation = "attack" looping = yes animation_blend_time = 0.12 }
+    state = { name = "defend" animation = "attack" looping = yes animation_blend_time = 0.12 }
+    state = { name = "support_attack" animation = "attack" looping = yes animation_blend_time = 0.12 }
+    state = { name = "retreat" animation = "move" looping = yes animation_blend_time = 0.12 }
+    state = { name = "training" animation = "idle" looping = yes animation_blend_time = 0.12 }
+    state = { name = "death" animation = "die" looping = no animation_blend_time = 0.12 }
+    state = { name = "die" animation = "die" looping = no animation_blend_time = 0.12 }
+}

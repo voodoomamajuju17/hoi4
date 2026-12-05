@@ -61,7 +61,7 @@ def revisar(pieza: str, carpeta: pathlib.Path, unidades: pathlib.Path) -> list[s
 
 for carpeta in sorted((src / "gfx/models/units").iterdir()):
     pieza = carpeta.name                      # ZRD_infanteria
-    if not re.match(r"^[A-Z]{3}_", pieza):
+    if not re.match(r"^[A-Z]{2,3}_", pieza):   # 2026-12-05: también MN_ (las formas)
         continue
     out = dst / pieza
     unidades = out / "gfx/models/units" / pieza

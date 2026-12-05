@@ -34,49 +34,6 @@
 #
 # 2026-12-04: LLEGARON el Kongo, el Valhalla, la Legión Perdida, la Comuna Roja, la Cruz del Mar y el Cono Sur (están en el
 # mod). 2026-12-04: llegó también el Sol Negro. Nueva Seleucia sale de este pedido: ahora es un país propio y su infantería va en su zip. El de Oriente llegó primero sin nada bizantino; la versión corregida llegó y está en el mod.
+# 2026-12-05: LLEGARON los últimos cuatro (Frente Nacionalista Africano, Meridian, la República Última y el Liberculto):
+# el pedido está completo.
 # Aviso: el Valhalla y el Kongo trajeron el normal en el formato común (RGB); va en el del juego: R=G=X, B=0, A=Y.
-
-
-MODEL_REQUEST
-id: APF_NACIONALISTAS_infanteria
-entity: APF_NACIONALISTAS_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_bien.png
-description: African Nationalist Front: each people its own state (green, gold and red, black fist). Three soldiers, faces visible: a regular in green fatigues with a green-gold-red armband and a rifle; a woman scout with a red beret and a spear-shaped bayonet on the rifle; a heavy gunner with a machine gun and a black fist painted on the helmet. Military, nationalist, disciplined; differs from the Federation's colourful council militias by its uniformity.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: FCU_MERIDIAN_infanteria
-entity: FCU_MERIDIAN_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_bien.png
-description: Meridian Free Company: a water-and-power corporation turned into its own state (black and orange corporate colours, a white water drop). Three company security troops, faces visible under tactical visors: an operator in black-and-orange armor with the white drop logo and a corporate assault rifle; a pipeline engineer with an orange hard hat, a tool harness and a shotgun; a heavy with a tank of water/coolant on the back feeding a heavy weapon. Clean, branded, expensive.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: MN_REPUBLICA_ULTIMA_infanteria
-entity: MN_REPUBLICA_ULTIMA_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_bien.png
-description: The Last Republic: an austere stoic republic of farm towns on the plains (wheat gold, dark green, white stars). Three citizen-soldiers, faces visible: a farmer-militiaman in a dark green field jacket with a wheat-gold scarf and a bolt-action-style rifle; a woman town delegate with a small white star badge per town on the chest and a carbine; a veteran with a light machine gun and a plain green helmet. Plain, clean, calm, no ornaments: the most sober army of the world.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
-
-MODEL_REQUEST
-id: MN_LIBERCULTO_infanteria
-entity: MN_LIBERCULTO_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_bien.png
-description: Liberculto: a fanatical cyberpunk cult of absolute freedom (black, hazard yellow, neon magenta). Three zealots, faces visible: a cyber-preacher with a hooded black coat with neon magenta edges, a holographic snake-and-circuit-cross pendant and a pistol; a fighter in hazard-yellow armor plates spray-painted with slogans as abstract marks (no letters) and an assault rifle covered in stickers; a drone-operator with goggles and a small quadcopter drone on the shoulder. Loud, chaotic, devout.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above

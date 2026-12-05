@@ -23,19 +23,11 @@
 #   reemplaza a la vieja sin tocar nada.
 #
 #
+# 2026-12-05: LLEGÓ la infantería (dos falangistas y un dron de reconocimiento; venía como MN_NUEVA_SELEUCIA, se pasó a ZSL).
+# Falta el Elefante de Guerra.
+#
 # Imágenes: referencias/infanteria_juego_nivel.png y referencias/infanteria_EFE_bien.png (el nivel y el formato);
 # referencias/elefante_seleucida.png (la pantalla de carga con los elefantes blindados: ese es el elefante).
-
-MODEL_REQUEST
-id: ZSL_infanteria
-entity: ZSL_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_bien.png, referencias/elefante_seleucida.png
-description: New Seleucia, a Hellenistic kingdom reborn in Babylon by Greek and Balkan exiles from Rome (royal purple, old gold, sand, a little black). Three soldiers of a MODERN PHALANX, faces visible: a phalangite with a long rifle with a very long bayonet like a sarissa pike and a round bronze-coloured shield with a golden anchor strapped to the forearm, a sand-coloured uniform with purple shoulder cloth; a Silver Shield veteran (older, scarred) with a round SILVER shield and a heavy machine gun; an officer with a bronze crested Greek helmet (purple horsehair crest), a short cloak and a pistol. Hellenistic touches (crest, round shields, anchor emblem, meander border on the cloth) over modern gear.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
 
 MODEL_REQUEST
 id: ZSL_tanque_medio
