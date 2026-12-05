@@ -7344,8 +7344,8 @@ def test_meridian_y_frente() -> None:
     fcu = [f for b in trees["FCU"]["branches"] for f in b["focuses"]]
     firman = [f["id"] for f in fcu if "FCU_razon_anotar" in str(f.get("reward"))]
     check("paso 2: todos los focos de la Unión firman con su corporación, menos los tres de Rourke que la absorben",
-          len(firman) == len(fcu) - 3 and not any("FCU_humor" in str(r) and "add_variable" in str(r) and "clamp" not in str(f["reward"])
-                                                  for f in fcu for r in f.get("reward") or []), str(len(firman)))
+          len(firman) == len(fcu) - 3 and all("clamp" in str(f["reward"]) for f in fcu
+                                              if f["id"] in firman and "FCU_humor" in str(f["reward"])), str(len(firman)))
     evs = raw["events"]["namespaces"]["meganations_fcu"]["events"]
     check("paso 2: 30 eventos de la Unión mueven el humor (antes 8)", sum("FCU_humor" in str(e) for e in evs) == 30,
           str(sum("FCU_humor" in str(e) for e in evs)))
