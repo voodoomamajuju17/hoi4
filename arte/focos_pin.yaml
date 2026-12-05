@@ -219,39 +219,8 @@ rehacer: []
 # 2026-12-04 ("se volvieron demasiado complicados los pins... rehagamos, capaz no todos, hay algunos muy lindos
 # sobre todo del Cono Sur. Al menos los que te parezcan más alejados de la idea"): focos sueltos que se vuelven a
 # pedir aunque ya hayan llegado (eran escenas con paisaje, o el rayo del material repetido en cada pin). Cuando
-# lleguen los nuevos, se sacan de esta lista.
-rehacer_focos:
-- CSL_el_cabildo_abierto
-- CSL_el_cruce_de_los_andes
-- CSL_el_desierto_florido
-- CSL_el_pombero
-- CSL_el_puerto_de_montevideo
-- CSL_la_ciudad_de_los_cesares
-- CSL_la_garra_charrua
-- CSL_la_luz_mala
-- CSL_la_pampa_eterna
-- CSL_la_represa_de_itaipu
-- CSL_los_gigantes_de_la_patagonia
-- CSL_los_hermanos_del_rio
-- CSL_los_treinta_y_tres_orientales
-- KGO_apagar_medio_continente
-- KGO_el_gran_inga
-- KGO_el_puerto_de_matadi
-- KGO_el_reino_del_kongo
-- KGO_el_rio_que_se_traga_los_rios
-- KGO_inga_tres
-- KGO_la_cruz_de_katanga
-- KGO_la_portavoz_lukusa
-- KGO_la_proclama_de_inga
-- KGO_la_red_del_rio
-- KGO_la_selva_minada
-- KGO_las_fundiciones_electricas
-- KGO_las_minas_de_katanga
-- KGO_los_consejos_del_kasai
-- KGO_los_mineros_armados
-- KGO_los_rapidos_del_inga
-- KGO_mokele_mbembe
-- KGO_que_nos_pregunten
+# lleguen los nuevos, se sacan de esta lista. 2026-12-05: llegaron los 31 rehechos.
+rehacer_focos: []
 
 # 2026-11-13 ("acordate de los focos especiales"): los enfoques continuos del juego, en el mismo
 # estilo pin. Son de todos (no de una nación): material de la interfaz del mod, cobre y turquesa.
