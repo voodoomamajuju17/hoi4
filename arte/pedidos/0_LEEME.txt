@@ -21,19 +21,18 @@ y respetar la proporción de `size`: cada viñeta tiene su forma en la página.
 Lo nuevo de la última tanda está junto en 0_NUEVOS_de_este_lote.txt.
 
 Archivos:
-  0_NUEVA_SELEUCIA.txt: 52
+  0_NUEVA_SELEUCIA.txt: 4
   0_REBELIONES_123.txt: 18
   0_CONO_SUR.txt: 6
-  0_TODO_LO_QUE_FALTA.txt: 84
+  0_TODO_LO_QUE_FALTA.txt: 36
   0_MATERIALES_GUI.txt: 0 (llegaron todas)
-  0_RETRATOS_MEDIOS.txt: 38
+  0_RETRATOS_MEDIOS.txt: 34
   0_RETRATOS_LEYENDAS.txt: 0 (llegaron todos)
   0_RETRATOS_ALBION_CAMINOS.txt: 0 (llegaron todos)
-  0_ESPIRITUS_AZULEJO.txt: 15
+  0_ESPIRITUS_AZULEJO.txt: 1
   0_DISENADOR_2100.txt: 0
-  0_FOCOS_PIN_FALTANTES.txt: 30
+  0_FOCOS_PIN_FALTANTES.txt: 0
   4_eventos_COMPARTIDOS.txt: 1
-  20_focos_pin_ZSL.txt: 30
   28_texturas_modelos.txt: 0
   50_retratos_rebeldes_anarquias.txt: 6
   60_modelos_3d_mundo_2100.txt: 0
@@ -41,4 +40,3 @@ Archivos:
   62_infanteria_detalle.txt: 9
   63_pantalla_doctrinas.txt: 0
   64_infanteria_facciones.txt: 0
-  65_nueva_seleucia_modelos.txt: 1

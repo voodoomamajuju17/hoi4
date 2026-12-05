@@ -1,4 +1,4 @@
-# 38 pedidos - TODOS LOS RETRATOS en su medio real, uno por nación (2026-11-08)
+# 34 pedidos - TODOS LOS RETRATOS en su medio real, uno por nación (2026-11-08)
 # Cada nación tiene su formato; la foto es del OBJETO (retablo, afiche, carta, mural...).
 #   EFE retablo con pan de oro | ASC afiche constructivista | FCU presentación de TV estilo lucha libre
 #   HSN TATUAJE DE MARINERO (primero: se rehacen todos) | NAS tarot | SHD foto de espía | APF mural en la calle
@@ -6,7 +6,7 @@
 # Sin los agentes de inteligencia (más adelante). La FCU es la única con texto: el NOMBRE del
 # personaje, tal cual está en WHO (revisar que no le cambie letras). Cada retrato trae su variante
 # propia (THIS PORTRAIT SPECIFICALLY) para que no salgan todos iguales: respetarla.
-# Por nación: CSL 6, ORI 6, VLH 6, ZAN 2, ZCO 6, ZSL 8, ZWB 1, ZWE 1, ZWI 1, ZWM 1
+# Por nación: CSL 6, ORI 6, VLH 6, ZAN 2, ZCO 6, ZSL 4, ZWB 1, ZWE 1, ZWI 1, ZWM 1
 # Al importar: python -m tools.arte.arte importar <carpeta> y después
 #              python -m tools.arte.arte retratos <carpeta> (anota los que llegaron).
 ASSET_REQUEST
@@ -223,42 +223,6 @@ filename: KGO_ing_jean_pierre_mavungu.png
 size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
 style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
 description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Engineer Jean-Pierre Mavungu, born 2049: an older Congolese engineer in his fifties, grey hair, deep laugh lines, a white short-sleeved shirt with a pen pocket, a blue utility jacket on the shoulders, the turbine hall of a giant dam behind him; Free Republic of Kongo, year 2100. MEDIUM: BARBERSHOP SIGN: a hand-painted barbershop sign board from a Kinshasa street, glossy enamel paint, the person with a sharp haircut and a sapeur's elegance, the board a bit sun-faded. VARIATION: each sign a different colour and frame. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
-transparent_background: false
-
-ASSET_REQUEST
-type: leader_portrait
-id: ZSL_seleuco
-filename: ZSL_seleuco.png
-size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
-style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
-description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Seleucus Nicator Reborn, born 2052: a Greek man in his late forties, grey-streaked curly hair and a short beard, intense dark eyes, a simple silver diadem band on his forehead; a former history teacher turned king of New Seleucia (Babylon), year 2100s. MEDIUM: ANCIENT COIN: a big silver tetradrachm in the Seleucid style photographed macro, the person's head and shoulders struck in high relief in profile or three-quarter view, a small anchor stamped beside them, worn silver with dark toning in the recesses and bright high points, slightly irregular hand-struck edge, lying on dark velvet. Only the coin, filling the frame. VARIATION: each coin with its own pose and attribute (diadem, crested helmet, shield, goggles) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
-transparent_background: false
-
-ASSET_REQUEST
-type: leader_portrait
-id: ZSL_antioco
-filename: ZSL_antioco.png
-size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
-style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
-description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Antiochus Soter, born 2078: a young Greek field marshal in his twenties, clean-shaven, black curly hair, a bronze crested helmet held under his arm over a modern purple-and-sand uniform with an anchor badge; heir of New Seleucia, year 2100s. MEDIUM: ANCIENT COIN: a big silver tetradrachm in the Seleucid style photographed macro, the person's head and shoulders struck in high relief in profile or three-quarter view, a small anchor stamped beside them, worn silver with dark toning in the recesses and bright high points, slightly irregular hand-struck edge, lying on dark velvet. Only the coin, filling the frame. VARIATION: each coin with its own pose and attribute (diadem, crested helmet, shield, goggles) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
-transparent_background: false
-
-ASSET_REQUEST
-type: leader_portrait
-id: ZSL_dragan_vukovic
-filename: ZSL_dragan_vukovic.png
-size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
-style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
-description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Dragan Vuković, born 2060: a big Serbian veteran in his forties, shaved head, broken nose, a scar through one eyebrow, a battered round silver shield on his back over modern armour; commander of the Silver Shields of New Seleucia, year 2100s. MEDIUM: ANCIENT COIN: a big silver tetradrachm in the Seleucid style photographed macro, the person's head and shoulders struck in high relief in profile or three-quarter view, a small anchor stamped beside them, worn silver with dark toning in the recesses and bright high points, slightly irregular hand-struck edge, lying on dark velvet. Only the coin, filling the frame. VARIATION: each coin with its own pose and attribute (diadem, crested helmet, shield, goggles) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
-transparent_background: false
-
-ASSET_REQUEST
-type: leader_portrait
-id: ZSL_layla_al_khafaji
-filename: ZSL_layla_al_khafaji.png
-size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
-style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
-description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Layla al-Khafaji, born 2066: an Iraqi woman engineer-general in her thirties, dark hair under a purple head scarf, grease on her cheek, tanker goggles around her neck, a sand-coloured armoured-corps jacket with a small elephant badge; commander of the war elephants of New Seleucia, year 2100s. MEDIUM: ANCIENT COIN: a big silver tetradrachm in the Seleucid style photographed macro, the person's head and shoulders struck in high relief in profile or three-quarter view, a small anchor stamped beside them, worn silver with dark toning in the recesses and bright high points, slightly irregular hand-struck edge, lying on dark velvet. Only the coin, filling the frame. VARIATION: each coin with its own pose and attribute (diadem, crested helmet, shield, goggles) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
 transparent_background: false
 
 ASSET_REQUEST

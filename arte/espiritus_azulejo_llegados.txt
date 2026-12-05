@@ -795,6 +795,21 @@ ZRD_la_herencia
 ZRD_la_provision
 ZRD_los_que_no_comen
 ZSG_santuario_de_gaia
+ZSL_mod_ancla
+ZSL_mod_apamea
+ZSL_mod_basileus
+ZSL_mod_camino_real
+ZSL_mod_corte
+ZSL_mod_diadocos
+ZSL_mod_dos_rios
+ZSL_mod_ejercito
+ZSL_mod_elefantes
+ZSL_mod_escudos
+ZSL_mod_imperio
+ZSL_mod_petroleo
+ZSL_mod_riqueza
+ZSL_mod_satrapias
+ZSL_mod_tregua
 ZST_liberar_los_emiratos
 ZWB_caudillo_supremo
 ZWB_la_selva_inviolable
@@ -847,4 +862,3 @@ ZWM_resistencia_5
 ZWM_resistencia_6
 ZWM_senores_de_la_guerra
 ZWM_tregua_de_caudillos
-ZSL_mod_elefantes
