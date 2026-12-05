@@ -76,6 +76,12 @@ Todo imperio tiene la gente que se merece, y unos pocos que no. Estos seis nacie
 | General Facundo Leiva | General | Rasgo: líder de blindados |
 | Almirante Teodoro Brandsen | Almirante |  |
 | Almirante Lucía Irigoyen | Almirante | Rasgo: observador |
+| Mariscala Inés Quiroga | Mariscal de campo | Riojana, nieta de arrieros. Mandó la caballería blindada del Plata para el Imperio veinte años sin que nadie le preguntara qué pensaba; el día del levantamiento se lo dijo a todos. |
+| General Tomás Valdivia | General | Chileno de Puerto Montt. Cruzó los Andes a pie con una brigada en pleno invierno para llegar al levantamiento; desde entonces lo llaman el del paso. |
+| General Ramón Benítez | General | Paraguayo, habla guaraní con la tropa y castellano con el Estado Mayor. Defendió el Chaco cuando el Imperio quiso talarlo y no se lo perdonaron. |
+| General Lucía Sosa Ferreira | General | Uruguaya, la más joven del Estado Mayor. Convenció a los tanquistas de Montevideo de cambiar de bando con una sola radio y una noche entera. |
+| Almirante Joaquín Errázuriz | Almirante | Viejo lobo del Estrecho de Magallanes. Llevó la flota austral a Valparaíso antes de que el Imperio supiera que se había ido. |
+| Canciller Mercedes Lynch | Ministro | Exportadora de granos y negociadora de toda la vida. Fue a la Unión a pedir armas y volvió con armas, créditos y un tratado. |
 
 ## Espíritus nacionales
 

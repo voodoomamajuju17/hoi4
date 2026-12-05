@@ -72,6 +72,12 @@ Roma nunca se olvida de un nombre que la merezca. Estos seis estaban escritos en
 | General Livia Castellani | General |  |
 | Almirante Gayo Doria | Almirante | Rasgo: táctico superior |
 | Almirante Claudia Morosini | Almirante | Rasgo: acorazado |
+| Mariscal Ioannis Kantakouzenos | Mariscal de campo | Prefecto de las legiones del Bósforo. Dice que Roma nunca cayó: que se mudó a Constantinopla y el Senado no se enteró. |
+| General Eleni Vatatzes | General | Manda los catafractos, los blindados pesados que el Oriente nunca le devolvió a Roma. |
+| General Georgios Melissenos | General | Capadocio. Peleó veinte años en las montañas del este y tiene una cicatriz por cada paso que cuidó. |
+| General Teodora Phokas | General | Hija de una familia de jinetes de Siria. Mueve las columnas por el desierto más rápido de lo que Roma puede mandar órdenes. |
+| Almirante Nikephoros Kalamaras | Almirante | El que cerró los Dardanelos la primera noche del cisma. Ningún barco de Roma pasó desde entonces. |
+| Patriarca Atanasio | Ministro | Coronó a Láskaris en Santa Sofía con una corona que nadie sabe de dónde sacó. Desde entonces, el trono le debe un favor. |
 
 ## Espíritus nacionales
 

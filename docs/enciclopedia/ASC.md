@@ -60,6 +60,12 @@ El Plan no cree en los grandes individuos. Estos seis existen igual, y el Plan a
 | General Élodie Marchand | General | Rasgo: oficial de ingenieros |
 | Almirante Sven Lindqvist | Almirante |  |
 | Almirante Katja Voronova | Almirante | Rasgo: lobo de mar |
+| Mariscala Astrid Haldorsdóttir | Mariscal de campo | Islandesa, ingeniera de la Comuna que apagó el primer centro de datos con un hacha. Organiza el ejército como organizaba los servidores: todo tiene un respaldo. |
+| General Ulf Brennvik | General | Noruego, ex estibador del puerto de Bergen. Va primero, siempre, y los suyos lo siguen porque no hay manera de alcanzarlo. |
+| General Sigrid Aasen | General | La única del Estado Mayor que entiende a los enjambres que le quitaron a la Comuna. Les puso nombres de cuervos. |
+| General Kalle Lindqvist | General | Sueco de Kiruna, guardabosques antes de todo esto. Conoce cada fiordo y cada paso de montaña de Escandinavia. |
+| Almirante Eirik Mjaaland | Almirante | Pescador de las Lofoten que se quedó con una fragata de la Comuna. Ataca rápido, de noche y desde donde nadie espera. |
+| Escaldo Torunn Vik | Ministro | Poeta y locutora de radio. Cada noche cuenta en verso lo que hizo el ejército ese día; medio Norte la escucha. |
 
 ## Espíritus nacionales
 
