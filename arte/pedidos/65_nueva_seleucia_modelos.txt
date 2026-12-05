@@ -31,16 +31,8 @@
 # referencias/elefante_seleucida.png: la pantalla de carga donde ya se ven el Elefante y la infantería seléucida (escudos
 # redondos con el ancla): los modelos tienen que parecerse a eso. Es arte que ya existe, por eso el Elefante camina.
 
-MODEL_REQUEST
-id: ZSL_infanteria
-entity: ZSL_infantry_entity
-reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_bien.png, referencias/elefante_seleucida.png
-description: New Seleucia, a kingdom reborn in Babylon by Greek and Balkan exiles from Rome (royal purple, old gold, sand, a little black). Three soldiers of its army, faces visible, in believable modern infantry kit; the Hellenistic identity is in the markings, not in the weapons: (1) a rifleman with a modern assault rifle and a ROUND lightweight ballistic shield (like an assault shield, but round) painted royal purple with a gold anchor; (2) a Silver Shield veteran, older and scarred, with a light machine gun, a helmet painted silver-grey and a small shield-shaped silver unit patch; (3) an officer with a modern helmet that carries a short purple horsehair crest strip on top (a ceremonial guard tradition), a short purple cloak over a plate carrier and a pistol. Sand-coloured uniforms, purple and gold armbands with a meander border.
-skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
-animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
-textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
-quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
+# 2026-12-05: LLEGÓ la infantería (dos falangistas y un dron de reconocimiento; venía como MN_NUEVA_SELEUCIA, se pasó a ZSL).
+# Falta el Elefante de Guerra.
 
 MODEL_REQUEST
 id: ZSL_tanque_medio
