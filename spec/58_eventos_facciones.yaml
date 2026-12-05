@@ -2,7 +2,7 @@
 # 58. Eventos de las facciones con árbol propio (2026-12-05)
 #     Pedido: "Creá 10 eventos nuevos para cada facción. 5 para las más chicas."
 #     10 para el Cono Sur, Valhalla, Oriente, el Kongo y Nueva Seleucia; 5 para la Legión Perdida, la
-#     Comuna Roja y la Cruz del Mar. Cada facción recibe al nacer la bandera MN_faccion_<clave>; cada mes,
+#     Comuna Roja y la Cruz del Mar. 2026-12-05: 10 para Meridian y 10 para el Frente Nacionalista. Cada facción recibe al nacer la bandera MN_faccion_<clave>; cada mes,
 #     si no salió uno hace poco (75 días), tiene una chance de que salga uno que todavía no vio (uno cada
 #     tres o cuatro meses, sin repetirse). Algunos piden estar en guerra o que exista el otro bando.
 #     Generado una vez con un armador; de acá en adelante se edita a mano.
@@ -689,6 +689,211 @@ decisions:
             value: MN_ev_CDM_65
           - effect: event
             id: meganations_facciones.65
+            days: 1
+    - effect: if
+      when:
+        flag: MN_faccion_MRD
+        not_flag: MN_ev_MRD_espera
+      then:
+      - effect: random
+        options:
+        - weight: 70
+          effects: []
+        - weight: 3
+          skip_if:
+            flag: MN_ev_MRD_66
+          effects:
+          - effect: flag
+            value: MN_ev_MRD_66
+          - effect: event
+            id: meganations_facciones.66
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_MRD_67
+          effects:
+          - effect: flag
+            value: MN_ev_MRD_67
+          - effect: event
+            id: meganations_facciones.67
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_MRD_68
+          effects:
+          - effect: flag
+            value: MN_ev_MRD_68
+          - effect: event
+            id: meganations_facciones.68
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_MRD_69
+          effects:
+          - effect: flag
+            value: MN_ev_MRD_69
+          - effect: event
+            id: meganations_facciones.69
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_MRD_70
+          effects:
+          - effect: flag
+            value: MN_ev_MRD_70
+          - effect: event
+            id: meganations_facciones.70
+            days: 1
+        - weight: 3
+          skip_if:
+            any:
+            - flag: MN_ev_MRD_71
+            - not:
+                country_exists: FCU
+          effects:
+          - effect: flag
+            value: MN_ev_MRD_71
+          - effect: event
+            id: meganations_facciones.71
+            days: 1
+        - weight: 3
+          skip_if:
+            any:
+            - flag: MN_ev_MRD_72
+            - not: *id001
+          effects:
+          - effect: flag
+            value: MN_ev_MRD_72
+          - effect: event
+            id: meganations_facciones.72
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_MRD_73
+          effects:
+          - effect: flag
+            value: MN_ev_MRD_73
+          - effect: event
+            id: meganations_facciones.73
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_MRD_74
+          effects:
+          - effect: flag
+            value: MN_ev_MRD_74
+          - effect: event
+            id: meganations_facciones.74
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_MRD_75
+          effects:
+          - effect: flag
+            value: MN_ev_MRD_75
+          - effect: event
+            id: meganations_facciones.75
+            days: 1
+    - effect: if
+      when:
+        flag: MN_faccion_FNA
+        not_flag: MN_ev_FNA_espera
+      then:
+      - effect: random
+        options:
+        - weight: 70
+          effects: []
+        - weight: 3
+          skip_if:
+            flag: MN_ev_FNA_76
+          effects:
+          - effect: flag
+            value: MN_ev_FNA_76
+          - effect: event
+            id: meganations_facciones.76
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_FNA_77
+          effects:
+          - effect: flag
+            value: MN_ev_FNA_77
+          - effect: event
+            id: meganations_facciones.77
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_FNA_78
+          effects:
+          - effect: flag
+            value: MN_ev_FNA_78
+          - effect: event
+            id: meganations_facciones.78
+            days: 1
+        - weight: 3
+          skip_if:
+            any:
+            - flag: MN_ev_FNA_79
+            - not: *id001
+          effects:
+          - effect: flag
+            value: MN_ev_FNA_79
+          - effect: event
+            id: meganations_facciones.79
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_FNA_80
+          effects:
+          - effect: flag
+            value: MN_ev_FNA_80
+          - effect: event
+            id: meganations_facciones.80
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_FNA_81
+          effects:
+          - effect: flag
+            value: MN_ev_FNA_81
+          - effect: event
+            id: meganations_facciones.81
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_FNA_82
+          effects:
+          - effect: flag
+            value: MN_ev_FNA_82
+          - effect: event
+            id: meganations_facciones.82
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_FNA_83
+          effects:
+          - effect: flag
+            value: MN_ev_FNA_83
+          - effect: event
+            id: meganations_facciones.83
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_FNA_84
+          effects:
+          - effect: flag
+            value: MN_ev_FNA_84
+          - effect: event
+            id: meganations_facciones.84
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_FNA_85
+          effects:
+          - effect: flag
+            value: MN_ev_FNA_85
+          - effect: event
+            id: meganations_facciones.85
             days: 1
 events:
   namespaces:
@@ -3041,3 +3246,740 @@ events:
         src: user_request
         art_note: 'The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on
           deck, tropical sea and tankers.'
+      - id: 66
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The First Shareholders' Meeting
+          spanish: La Primera Junta
+        desc:
+          english: The Company's first shareholders' meeting was held in a Chicago hangar, with twenty thousand soldiers voting their
+            shares. Vance won with 61%. The other 39% want to know about their dividends.
+          spanish: La primera junta de accionistas de la Compañía se hizo en un hangar de Chicago, con veinte mil soldados votando sus
+            acciones. Vance ganó con el 61%. Los otros 39 quieren saber qué pasa con sus dividendos.
+        options:
+        - name:
+            english: Pay a special dividend.
+            spanish: Pagar un dividendo extraordinario.
+          effects:
+          - effect: add_political_power
+            value: -50
+          - effect: add_stability
+            value: 0.05
+          - effect: add_war_support
+            value: 0.03
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: 'Reinvest: the war comes first.'
+            spanish: 'Reinvertir: la guerra primero.'
+          effects:
+          - effect: equipment
+            type: infantry_equipment
+            amount: 2000
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate
+          security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.'
+      - id: 67
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: An Order from the Lawless Lands
+          spanish: Un Pedido de las Tierras Sin Ley
+        desc:
+          english: 'A Kansas warlord wants forty drones and has no money: he offers his people instead. Two thousand men who know every
+            road on the plains.'
+          spanish: 'Un caudillo de Kansas quiere cuarenta drones y no tiene plata: ofrece su gente. Dos mil hombres que conocen cada
+            camino de la llanura.'
+        options:
+        - name:
+            english: We take men as payment.
+            spanish: Aceptamos hombres como pago.
+          effects:
+          - effect: add_manpower
+            value: 12000
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Cash only.
+            spanish: Solo efectivo.
+          effects:
+          - effect: add_political_power
+            value: 40
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate
+          security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.'
+      - id: 68
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The Audit Finds Something
+          spanish: La Auditoría Encuentra Algo
+        desc:
+          english: The field audit found that a division was collecting the pay of three hundred soldiers who never existed. The general
+            in charge is a friend of Vance.
+          spanish: La auditoría de campo descubrió que una división cobraba sueldos de trescientos soldados que nunca existieron. El
+            general responsable es amigo de Vance.
+        options:
+        - name:
+            english: Fire him in front of everyone.
+            spanish: Despedirlo delante de todos.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: army_experience
+            value: 10
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: An accounting error.
+            spanish: Un error contable.
+          effects:
+          - effect: add_political_power
+            value: 30
+          - effect: add_stability
+            value: -0.03
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate
+          security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.'
+      - id: 69
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The Robots Run Out of Spares
+          spanish: Los Robots se Quedan sin Repuestos
+        desc:
+          english: 'The security robots are stopping one by one: the spare parts came from factories that now belong to the Union.'
+          spanish: 'Los robots de seguridad se están parando uno por uno: los repuestos venían de fábricas que ahora son de la Unión.'
+        options:
+        - name:
+            english: Make them ourselves.
+            spanish: Fabricarlos nosotros.
+          effects:
+          - effect: add_political_power
+            value: -40
+          - effect: equipment
+            type: support_equipment
+            amount: 500
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Replace them with soldiers.
+            spanish: Que los reemplacen soldados.
+          effects:
+          - effect: add_manpower
+            value: -5000
+          - effect: add_war_support
+            value: 0.03
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate
+          security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.'
+      - id: 70
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: A Foreign Client
+          spanish: Un Cliente Extranjero
+        desc:
+          english: A delegation from another continent toured the plants and wants to buy a whole year's output. They pay in gold.
+          spanish: Una delegación de otro continente recorrió las plantas y quiere comprar la producción de un año entero. Pagan en
+            oro.
+        options:
+        - name:
+            english: 'Sell: the catalogue is for everyone.'
+            spanish: 'Vender: el catálogo es para todos.'
+          effects:
+          - effect: add_political_power
+            value: 80
+          - effect: add_stability
+            value: -0.02
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Our army comes first.
+            spanish: Primero nuestro ejército.
+          effects:
+          - effect: army_experience
+            value: 15
+          - effect: add_war_support
+            value: 0.03
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate
+          security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.'
+      - id: 71
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Union Offers to Buy Us Back
+          spanish: La Unión Ofrece Volver a Comprarnos
+        desc:
+          english: 'A Union lawyer arrived with a buyback offer: every share of the Company, at twice its value, and a seat on the Board
+            for Vance.'
+          spanish: 'Un abogado de la Unión llegó con una oferta de recompra: todas las acciones de la Compañía, al doble de su valor,
+            y un lugar en el Directorio para Vance.'
+        options:
+        - name:
+            english: The Company is not for sale.
+            spanish: La Compañía no está en venta.
+          effects:
+          - effect: add_war_support
+            value: 0.06
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 70
+        - name:
+            english: Hear the number.
+            spanish: Escuchar la cifra.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: add_war_support
+            value: -0.03
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 30
+        src: user_request
+        art_note: 'The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate
+          security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.'
+      - id: 72
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Insurance Pays Out
+          spanish: El Seguro Paga
+        desc:
+          english: A thousand families claimed the life insurance in a single week. The claims office worked through the night and did
+            not reject one.
+          spanish: Mil familias cobraron el seguro de vida en una sola semana. La oficina de reclamos trabajó de noche y no rechazó
+            ninguno.
+        options:
+        - name:
+            english: Let the whole country know.
+            spanish: Que se sepa en todo el país.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Raise the premium.
+            spanish: Subir la prima.
+          effects:
+          - effect: add_political_power
+            value: 40
+          - effect: add_stability
+            value: -0.02
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate
+          security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.'
+      - id: 73
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Brotherhood's Convoy
+          spanish: La Caravana de la Hermandad
+        desc:
+          english: A convoy of trucks from the Lawless Lands brings fuel in exchange for rifles. The warlord leading it wants to meet
+            Vance in person.
+          spanish: Una caravana de camiones de las Tierras Sin Ley trae combustible a cambio de fusiles. El caudillo que la manda quiere
+            conocer a Vance en persona.
+        options:
+        - name:
+            english: Vance receives him.
+            spanish: Que Vance lo reciba.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: add_political_power
+            value: 30
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: General Ochoa handles it.
+            spanish: Que lo atienda la General Ochoa.
+          effects:
+          - effect: army_experience
+            value: 15
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate
+          security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.'
+      - id: 74
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: Strike at the Gary Plant
+          spanish: Huelga en la Planta de Gary
+        desc:
+          english: The workers at the Gary plant say that if they are shareholders they want to vote on the shifts. Technically, they
+            are right.
+          spanish: Los obreros de la planta de Gary dicen que, si son accionistas, quieren votar los turnos. Técnicamente tienen razón.
+        options:
+        - name:
+            english: Let them vote on the shifts.
+            spanish: Que voten los turnos.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: add_political_power
+            value: -30
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Remind them who holds the most shares.
+            spanish: Recordarles quién tiene más acciones.
+          effects:
+          - effect: add_political_power
+            value: 30
+          - effect: add_stability
+            value: -0.04
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate
+          security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.'
+      - id: 75
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The Annual Report
+          spanish: El Informe del Año
+        desc:
+          english: 'The Company''s first year is closed. CFO Nwosu reads the report on the radio: losses at the front, profits in the
+            catalogue.'
+          spanish: 'Cerró el primer año de la Compañía. La Directora Financiera Nwosu lee el informe por radio: pérdidas en el frente,
+            ganancias en el catálogo.'
+        options:
+        - name:
+            english: More catalogue.
+            spanish: Más catálogo.
+          effects:
+          - effect: add_political_power
+            value: 60
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: More front.
+            spanish: Más frente.
+          effects:
+          - effect: army_experience
+            value: 20
+          - effect: add_war_support
+            value: 0.03
+          - effect: flag
+            value: MN_ev_MRD_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate
+          security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.'
+      - id: 76
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: Twenty Flags
+          spanish: Veinte Banderas
+        desc:
+          english: Twenty flags fly over the headquarters, one for each people of the Front. This morning someone raised a twenty-first,
+            and nobody knows whose it is.
+          spanish: Sobre el cuartel general flamean veinte banderas, una por cada pueblo del Frente. Esta mañana alguien izó la vigésimo
+            primera, y nadie sabe de quién es.
+        options:
+        - name:
+            english: 'Leave it: there is room for one more.'
+            spanish: 'Dejarla: cabe uno más.'
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Find out, and let the Council decide.
+            spanish: Averiguar y decidir en el Consejo.
+          effects:
+          - effect: add_political_power
+            value: 40
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and
+          ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.'
+      - id: 77
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Council Cannot Agree
+          spanish: El Consejo No se Pone de Acuerdo
+        desc:
+          english: Three days of debate in the Council of Nations over the language of military orders. The front cannot wait that long.
+          spanish: Tres días de debate en el Consejo de las Naciones sobre la lengua de las órdenes militares. El frente no puede esperar
+            tanto.
+        options:
+        - name:
+            english: The General decides.
+            spanish: El General decide.
+          effects:
+          - effect: add_war_support
+            value: 0.04
+          - effect: add_stability
+            value: -0.03
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Each regiment uses its own.
+            spanish: Que cada regimiento use la suya.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: army_experience
+            value: -5
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and
+          ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.'
+      - id: 78
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Bronzes Come Home
+          spanish: Los Bronces Llegan a Casa
+        desc:
+          english: A ship unloaded forty bronze heads in Lagos that had sat in museums on another continent. Half the country went to
+            the port to see them.
+          spanish: Un barco descargó en Lagos cuarenta cabezas de bronce que estaban en museos de otro continente. Medio país fue al
+            puerto a verlas.
+        options:
+        - name:
+            english: One for every headquarters.
+            spanish: Una para cada cuartel.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: A museum of our own.
+            spanish: Un museo propio.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and
+          ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.'
+      - id: 79
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: Deserters from the Federation
+          spanish: Desertores de la Federación
+        desc:
+          english: A whole battalion of the Council Militias crossed the lines with its weapons. They say their villages voted to leave.
+          spanish: Un batallón entero de las Milicias de los Consejos cruzó las líneas con sus armas. Dicen que en sus aldeas votaron
+            irse.
+        options:
+        - name:
+            english: Welcome to the Front.
+            spanish: Bienvenidos al Frente.
+          effects:
+          - effect: add_manpower
+            value: 10000
+          - effect: army_experience
+            value: 10
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Disarm them first.
+            spanish: Desarmarlos primero.
+          effects:
+          - effect: equipment
+            type: infantry_equipment
+            amount: 1500
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and
+          ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.'
+      - id: 80
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Valley Referendum
+          spanish: El Referendo del Valle
+        desc:
+          english: Two peoples claim the same valley. The referendum came out an exact tie, vote for vote.
+          spanish: Dos pueblos reclaman el mismo valle. El referendo dio un empate exacto, voto por voto.
+        options:
+        - name:
+            english: Share it.
+            spanish: Compartirlo.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let the General decide.
+            spanish: Que lo decida el General.
+          effects:
+          - effect: add_political_power
+            value: 40
+          - effect: add_stability
+            value: -0.02
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and
+          ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.'
+      - id: 81
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: Marshal Eze Asks for Time
+          spanish: La Mariscala Eze Pide Tiempo
+        desc:
+          english: Marshal Eze wants three months without offensives to train twenty armies as one. The General wants to advance now.
+          spanish: La Mariscala Eze quiere tres meses sin ofensivas para entrenar veinte ejércitos como uno solo. El General quiere
+            avanzar ya.
+        options:
+        - name:
+            english: Give her the three months.
+            spanish: Que tenga sus tres meses.
+          effects:
+          - effect: army_experience
+            value: 25
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Advance now.
+            spanish: Avanzar ya.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and
+          ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.'
+      - id: 82
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: Gold of Mali
+          spanish: Oro de Malí
+        desc:
+          english: The miners of Kayes have found a new seam. The Council wants to share it among all the peoples; the people of Kayes
+            do not.
+          spanish: Los mineros de Kayes encontraron una veta nueva. El Consejo quiere repartirla entre todos los pueblos; los de Kayes,
+            no.
+        options:
+        - name:
+            english: Among all of us.
+            spanish: Entre todos.
+          effects:
+          - effect: add_political_power
+            value: 60
+          - effect: add_stability
+            value: -0.02
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: It belongs to Kayes.
+            spanish: Es de Kayes.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and
+          ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.'
+      - id: 83
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Highlands Send an Envoy
+          spanish: Las Tierras Altas Mandan un Enviado
+        desc:
+          english: 'The Highlands, which broke from the Federation the same day as us, send an envoy: they want to fight together without
+            joining the Front.'
+          spanish: 'Las Tierras Altas, que se separaron de la Federación el mismo día que nosotros, mandan un enviado: quieren pelear
+            juntos, sin entrar al Frente.'
+        options:
+        - name:
+            english: Allies, as equals.
+            spanish: Aliados, como iguales.
+          effects:
+          - effect: add_war_support
+            value: 0.04
+          - effect: add_political_power
+            value: 30
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Join the Front or nothing.
+            spanish: O entran al Frente o nada.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and
+          ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.'
+      - id: 84
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: Chancellor Ndiaye Returns with Signatures
+          spanish: La Canciller Ndiaye Vuelve con Firmas
+        desc:
+          english: After a month of travel, Chancellor Ndiaye came back with the Pact of the Front signed by every people. All but one.
+          spanish: Después de un mes de viajes, la Canciller Ndiaye volvió con el Pacto del Frente firmado por todos los pueblos. Menos
+            uno.
+        options:
+        - name:
+            english: Give the last one time.
+            spanish: Darle tiempo al que falta.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Sign without them.
+            spanish: Firmar sin él.
+          effects:
+          - effect: add_political_power
+            value: 50
+          - effect: add_stability
+            value: -0.03
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and
+          ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.'
+      - id: 85
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Squadron of Colours
+          spanish: La Escuadrilla de los Colores
+        desc:
+          english: Commandant Owusu's planes fly with each people's colours painted on the tail. The enemy recognises them from far
+            away now.
+          spanish: Los aviones de la Comandante Owusu vuelan con los colores de cada pueblo pintados en la cola. El enemigo ya los reconoce
+            desde lejos.
+        options:
+        - name:
+            english: Keep painting them.
+            spanish: Que sigan pintándolos.
+          effects:
+          - effect: add_war_support
+            value: 0.03
+          - effect: air_experience
+            value: 15
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Camouflage them.
+            spanish: Camuflarlos.
+          effects:
+          - effect: air_experience
+            value: 25
+          - effect: flag
+            value: MN_ev_FNA_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and
+          ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.'

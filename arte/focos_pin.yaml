@@ -167,6 +167,15 @@ materiales:
       el_juramento_del_clavo: >-
         dark carved wood with real small iron nails hammered into it and a copper rim; like a
         piece of an nkisi figure, ritual and serious
+  # 2026-12-05: Meridian y el Frente Nacionalista
+  MRD:
+    base: >-
+      black anodised aluminium with a bright safety-orange enamel field and a brushed steel rim; like a
+      corporate security badge, clean, machined and expensive
+  FNA:
+    base: >-
+      cast brass in the style of a West African lost-wax bronze, warm and slightly rough, with one or two
+      small enamel fields in green, gold or red; proud and hand-made
   LGP:
     base: >-
       battered brass and dented sheet iron, a Roman legionary phalera beaten back into shape by

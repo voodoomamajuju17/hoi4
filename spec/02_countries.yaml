@@ -1191,7 +1191,8 @@ cosmetic_tags:
     parent: FCU
     name: {english: The Meridian Free Company, spanish: La Compañía Libre Meridian}
     adjective: {english: Meridian, spanish: de Meridian}
-    art: 'Meridian Water & Power gone rogue: a white water drop over a black-and-orange corporate chevron, a broken chain under it.'
+    # 2026-12-05: es Meridian Kinetics, la de las armas de las Cuatro (decía "Water & Power"); la bandera que llegó queda
+    art: 'Meridian Kinetics gone rogue: a white water drop over a black-and-orange corporate chevron, a broken chain under it.'
     src: user_request
   - id: ZAS_PIRATA
     parent: ZAS

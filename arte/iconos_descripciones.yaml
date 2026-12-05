@@ -24,10 +24,87 @@ paletas:
   LGP: "a lost Roman legion in the desert: legion crimson, sand yellow, dented brass and black"
   CRM: "algorithmic communist commune: signal red, circuit green, white code light on black"
   CDM: "a religious-military naval order: white cross, navy blue, black and brass"
+  # 2026-12-05: Meridian y el Frente Nacionalista Africano
+  MRD: "an arms corporation turned country: matte black, safety orange, brushed steel and white"
+  FNA: "a front of many African peoples: warm brass, deep green, gold and red, with dark wood"
   # 2026-12-01: la Confederación Liberal del Cono Sur
   CSL: "romantic Southern Cone republic: sky blue, white, sun-of-May gold, pampa green, Andes snow"
 
 iconos:
+  # --- Meridian y el Frente Nacionalista (2026-12-05): un solo objeto, sin fondo ---
+  FNA_cada_pueblo_su_estado: {dibujo: a single furled flag leaning against a doorframe}
+  FNA_contra_los_mil_consejos: {dibujo: a stack of meeting minutes with a knife stuck through it}
+  FNA_el_africa_de_las_naciones: {dibujo: a map of Africa made of differently coloured puzzle pieces fitting together}
+  FNA_el_cacao_y_el_oro: {dibujo: an open cocoa pod next to a gold nugget}
+  FNA_el_censo_de_los_pueblos: {dibujo: a census ledger with a pencil}
+  FNA_el_consejo_de_las_naciones: {dibujo: a round table seen from above with many different chairs}
+  FNA_el_general_adeyemi_sow: {dibujo: a general's peaked cap on a folded map}
+  FNA_el_mercado_de_las_naciones: {dibujo: a market scale with two different goods on its pans}
+  FNA_el_oro_de_mali: {dibujo: a small gold ingot stamped with a camel}
+  FNA_el_pacto_del_frente: {dibujo: two hands clasped over a blade laid flat}
+  FNA_la_carta_del_manden: {dibujo: an old hunter's horn on a woven cloth}
+  FNA_la_disciplina_del_frente: {dibujo: a field radio handset}
+  FNA_la_guardia_del_general: {dibujo: a ceremonial guard's sash with many small badges}
+  FNA_las_banderas_del_frente: {dibujo: a bundle of small furled flags tied with one cord}
+  FNA_las_banderas_en_el_frente: {dibujo: a torn flag on a bent pole}
+  FNA_las_lenguas_propias: {dibujo: a school slate with chalk marks}
+  FNA_las_tierras_altas_y_el_cabo: {dibujo: two flags on short poles planted side by side on a mountain ridge}
+  FNA_los_bronces_de_benin: {dibujo: a cast bronze commemorative head on a plinth}
+  FNA_los_pasaportes: {dibujo: a passport open on a page full of entry stamps}
+  FNA_los_puertos_propios: {dibujo: a harbour bollard with a mooring rope}
+  FNA_los_referendos: {dibujo: a ballot box with a thumbprint ink pad}
+  FNA_los_reinos_antiguos: {dibujo: a crumbling stone wall of dry-stacked granite blocks}
+  FNA_los_veteranos_de_la_federacion: {dibujo: an old council militia beret with a crossed-out badge}
+  FNA_nacionalizar_las_minas: {dibujo: a miner's helmet with a lamp}
+  FNA_trazar_las_fronteras: {dibujo: a surveyor's tripod and a wooden boundary stake}
+  FNA_un_regimiento_por_pueblo: {dibujo: a regimental flag on a short pole}
+  MEGANATIONS_fna_africa: {dibujo: a map of Africa made of differently coloured puzzle pieces fitting together}
+  MEGANATIONS_fna_banderas: {dibujo: a bundle of small furled flags tied with one cord}
+  MEGANATIONS_fna_bronces: {dibujo: a cast bronze commemorative head on a plinth}
+  MEGANATIONS_fna_censo: {dibujo: a census ledger with a pencil}
+  MEGANATIONS_fna_consejo: {dibujo: a round table seen from above with many different chairs}
+  MEGANATIONS_fna_disciplina: {dibujo: a field radio handset}
+  MEGANATIONS_fna_lenguas: {dibujo: a school slate with chalk marks}
+  MEGANATIONS_fna_manden: {dibujo: an old hunter's horn on a woven cloth}
+  MEGANATIONS_fna_mercado: {dibujo: a market scale with two different goods on its pans}
+  MEGANATIONS_fna_minas: {dibujo: a miner's helmet with a lamp}
+  MEGANATIONS_fna_referendos: {dibujo: a ballot box with a thumbprint ink pad}
+  MEGANATIONS_fna_regimientos: {dibujo: a regimental flag on a short pole}
+  MEGANATIONS_fna_veteranos: {dibujo: an old council militia beret with a crossed-out badge}
+  MEGANATIONS_mrd_accionistas: {dibujo: a share certificate folded into a soldier's breast pocket}
+  MEGANATIONS_mrd_catalogo: {dibujo: a glossy arms catalogue open on a drone}
+  MEGANATIONS_mrd_caudillos: {dibujo: a stack of banknotes held by a bandolier}
+  MEGANATIONS_mrd_dos_bandos: {dibujo: two identical rifles facing each other with price tags}
+  MEGANATIONS_mrd_estatuto: {dibujo: a thick bound charter with a wax seal and a fountain pen}
+  MEGANATIONS_mrd_frontera: {dibujo: a dented fuel drum with a rifle leaning on it}
+  MEGANATIONS_mrd_garantia: {dibujo: a stamped warranty card tied to a rifle with string}
+  MEGANATIONS_mrd_presupuesto: {dibujo: a ledger book open on a map table}
+  MEGANATIONS_mrd_robots: {dibujo: a squat wheeled security robot with a single camera eye}
+  MEGANATIONS_mrd_seguro: {dibujo: an insurance policy with a folded flag on top}
+  MEGANATIONS_mrd_soberana: {dibujo: a corporate tower crowned like a castle keep}
+  MEGANATIONS_mrd_trimestral: {dibujo: a printed bar chart with one red bar going up}
+  MRD_cada_soldado_un_accionista: {dibujo: a share certificate folded into a soldier's breast pocket}
+  MRD_combustible_y_hombres: {dibujo: a dented fuel drum with a rifle leaning on it}
+  MRD_el_catalogo: {dibujo: a glossy arms catalogue open on a drone}
+  MRD_el_cliente_mas_grande: {dibujo: a shopping cart full of artillery shells}
+  MRD_el_estatuto: {dibujo: a thick bound charter with a wax seal and a fountain pen}
+  MRD_el_informe_trimestral: {dibujo: a printed bar chart with one red bar going up}
+  MRD_el_medio_oeste_es_nuestro: {dibujo: a grain silo with a corporate chevron painted on it}
+  MRD_el_presupuesto_de_guerra: {dibujo: a ledger book open on a map table}
+  MRD_el_seguro_de_vida: {dibujo: an insurance policy with a folded flag on top}
+  MRD_ezra_vance: {dibujo: a heavy executive desk nameplate with no name on it}
+  MRD_la_adquisicion_hostil: {dibujo: a rubber stamp marked with a crosshair}
+  MRD_la_auditoria_de_campo: {dibujo: a clipboard hanging from a helmet strap}
+  MRD_la_compania_libre: {dibujo: a corporate lanyard badge cut in half with scissors}
+  MRD_la_corporacion_soberana: {dibujo: a corporate tower crowned like a castle keep}
+  MRD_la_garantia_de_por_vida: {dibujo: a stamped warranty card tied to a rifle with string}
+  MRD_la_hermandad: {dibujo: two clasped hands, one in a business suit sleeve, one in a leather jacket}
+  MRD_la_junta_de_accionistas: {dibujo: a ballot box shaped like a safe}
+  MRD_las_demostraciones_en_vivo: {dibujo: a pair of binoculars on a velvet seat of a viewing stand}
+  MRD_los_caudillos_a_sueldo: {dibujo: a stack of banknotes held by a bandolier}
+  MRD_los_ranchos_de_la_frontera: {dibujo: a ranch gate made of old pipeline sections}
+  MRD_los_robots_de_seguridad: {dibujo: a squat wheeled security robot with a single camera eye}
+  MRD_vender_a_los_dos_bandos: {dibujo: two identical rifles facing each other with price tags}
   # --- Nueva Seleucia (2026-12-04): un solo objeto, sin fondo ---
   ZSL_antioco_el_heredero: {dibujo: "a young man's helmet with a horsehair crest"}
   ZSL_el_ancla_en_la_piel: {dibujo: "a golden anchor"}

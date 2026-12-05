@@ -1,0 +1,185 @@
+# 20 pedidos: los eventos de las facciones con árbol propio (2026-12-05).
+# 0 íconos de foco en estilo PIN (adjuntá las fotos de ejemplos_pin/: muestran el acabado),
+# 0 espíritus en AZULEJO y 20 más. Si hay ramas militares de una potencia, usan sus pines: no se piden.
+# Cada nación trae su material (y cambia en algunas ramas). Consejo: un chat nuevo cada 15 pedidos;
+# si se va del estilo, pegale de nuevo `style` y `material`.
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.66
+filename: meganations_facciones.66.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The First Shareholders' Meeting: The Company's first shareholders' meeting was held in a Chicago hangar, with twenty thousand soldiers voting their shares. Vance won with 61%. The other 39% want to know about their dividends. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.67
+filename: meganations_facciones.67.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: An Order from the Lawless Lands: A Kansas warlord wants forty drones and has no money: he offers his people instead. Two thousand men who know every road on the plains. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.68
+filename: meganations_facciones.68.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Audit Finds Something: The field audit found that a division was collecting the pay of three hundred soldiers who never existed. The general in charge is a friend of Vance. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.69
+filename: meganations_facciones.69.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Robots Run Out of Spares: The security robots are stopping one by one: the spare parts came from factories that now belong to the Union. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.70
+filename: meganations_facciones.70.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: A Foreign Client: A delegation from another continent toured the plants and wants to buy a whole year's output. They pay in gold. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.71
+filename: meganations_facciones.71.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Union Offers to Buy Us Back: A Union lawyer arrived with a buyback offer: every share of the Company, at twice its value, and a seat on the Board for Vance. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.72
+filename: meganations_facciones.72.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Insurance Pays Out: A thousand families claimed the life insurance in a single week. The claims office worked through the night and did not reject one. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.73
+filename: meganations_facciones.73.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Brotherhood's Convoy: A convoy of trucks from the Lawless Lands brings fuel in exchange for rifles. The warlord leading it wants to meet Vance in person. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.74
+filename: meganations_facciones.74.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Strike at the Gary Plant: The workers at the Gary plant say that if they are shareholders they want to vote on the shifts. Technically, they are right. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.75
+filename: meganations_facciones.75.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Annual Report: The Company's first year is closed. CFO Nwosu reads the report on the radio: losses at the front, profits in the catalogue. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.76
+filename: meganations_facciones.76.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Twenty Flags: Twenty flags fly over the headquarters, one for each people of the Front. This morning someone raised a twenty-first, and nobody knows whose it is. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.77
+filename: meganations_facciones.77.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Council Cannot Agree: Three days of debate in the Council of Nations over the language of military orders. The front cannot wait that long. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.78
+filename: meganations_facciones.78.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Bronzes Come Home: A ship unloaded forty bronze heads in Lagos that had sat in museums on another continent. Half the country went to the port to see them. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.79
+filename: meganations_facciones.79.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Deserters from the Federation: A whole battalion of the Council Militias crossed the lines with its weapons. They say their villages voted to leave. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.80
+filename: meganations_facciones.80.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Valley Referendum: Two peoples claim the same valley. The referendum came out an exact tie, vote for vote. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.81
+filename: meganations_facciones.81.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Marshal Eze Asks for Time: Marshal Eze wants three months without offensives to train twenty armies as one. The General wants to advance now. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.82
+filename: meganations_facciones.82.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Gold of Mali: The miners of Kayes have found a new seam. The Council wants to share it among all the peoples; the people of Kayes do not. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.83
+filename: meganations_facciones.83.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Highlands Send an Envoy: The Highlands, which broke from the Federation the same day as us, send an envoy: they want to fight together without joining the Front. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.84
+filename: meganations_facciones.84.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Chancellor Ndiaye Returns with Signatures: After a month of travel, Chancellor Ndiaye came back with the Pact of the Front signed by every people. All but one. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.85
+filename: meganations_facciones.85.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Squadron of Colours: Commandant Owusu's planes fly with each people's colours painted on the tail. The enemy recognises them from far away now. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false

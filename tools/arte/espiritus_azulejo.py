@@ -46,10 +46,14 @@ ESMALTE.update({
     "CDM": "navy-blue and white glazes with a black outline and a touch of brass lustre",
     # 2026-12-04: Nueva Seleucia (un motivo sobre crema, dos esmaltes)
     "ZSL": "royal-purple and old-gold lustre glazes on plain cream, one simple motif, nothing else",
+    # 2026-12-05: Meridian y el Frente Nacionalista
+    "MRD": "glossy black and safety-orange glazes with a thin steel-grey line, clean and corporate",
+    "FNA": "deep green and gold glazes with a brass-brown outline and one small red field",
 })
 # prefijo del espíritu -> esmalte propio
 PREFIJOS = {"MEGANATIONS_csl_": "CSL", "MEGANATIONS_vlh_": "VLH", "MEGANATIONS_ori_": "ORI", "MEGANATIONS_kgo_": "KGO",
-            "MEGANATIONS_lgp_": "LGP", "MEGANATIONS_crm_": "CRM", "MEGANATIONS_cdm_": "CDM"}
+            "MEGANATIONS_lgp_": "LGP", "MEGANATIONS_crm_": "CRM", "MEGANATIONS_cdm_": "CDM",
+            "MEGANATIONS_mrd_": "MRD", "MEGANATIONS_fna_": "FNA"}
 
 
 def _llegados() -> set[str]:

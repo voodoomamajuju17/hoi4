@@ -1,0 +1,1101 @@
+# =============================================================================
+# 59. La Compañía Libre Meridian: su propio árbol (2026-12-05)
+#     Pedido: "¿Cómo que Meridian no tiene árbol? ... Hacé todo. Limpiá todo lo que haga falta."
+#     Lo particular: la guerra como modelo de negocio. Meridian Kinetics, la de las armas de las Cuatro,
+#     se declara soberana: cada ciudadano firma el estatuto, cada soldado es accionista y cada guerra
+#     tiene que dar ganancia. Aliada de las Tierras Sin Ley.
+#     Lo carga la Secesión de Meridian (meganations_fcu.312). 40 focos: tres ramas de la Unión
+#     (Contratistas Profesionales, La Flota de Dos Océanos y Los Parques de Meridian, que eran suyos) y
+#     cuatro propias. Generado una vez con un armador; de acá en adelante se edita a mano.
+# =============================================================================
+
+focus_trees:
+  trees:
+    MRD:
+      id: meganations_meridian_focus
+      default: false
+      shared: true
+      src: user_request
+      branches:
+      - id: la_frontera
+        ai_factor: 1.2
+        name:
+          english: The Frontier
+          spanish: La Frontera
+        focuses:
+        - id: MRD_los_ranchos_de_la_frontera
+          name:
+            english: The Frontier Ranches
+            spanish: Los Ranchos de la Frontera
+          days: 49
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - MRD_la_compania_libre
+          desc:
+            english: Meridian's envoys knew the ranches of the Lawless warlords long before the secession. Now they visit with contracts.
+              +50 political power.
+            spanish: Los enviados de Meridian conocían los ranchos de los caudillos Sin Ley mucho antes de la secesión. Ahora van con
+              contratos. +50 de poder político.
+          reward:
+          - effect: add_political_power
+            value: 50
+        - id: MRD_combustible_y_hombres
+          name:
+            english: Fuel and Men
+            spanish: Combustible y Hombres
+          days: 56
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - MRD_los_ranchos_de_la_frontera
+          desc:
+            english: The Lawless Lands sell fuel and men to whoever pays, and Meridian always pays. +10% recruitable population and
+              +15% fuel.
+            spanish: Las Tierras Sin Ley les venden combustible y hombres a quien pague, y Meridian siempre paga. +10% de población
+              reclutable y +15% de combustible.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_frontera
+        - id: MRD_los_caudillos_a_sueldo
+          name:
+            english: Warlords on the Payroll
+            spanish: Caudillos a Sueldo
+          days: 56
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - MRD_los_ranchos_de_la_frontera
+          desc:
+            english: Every warlord who signs keeps his men and his land and gets a monthly cheque. Loyalty, invoiced. +5% defence and
+              -5% attrition.
+            spanish: Cada caudillo que firma se queda con sus hombres y su tierra y cobra un cheque por mes. Lealtad, facturada. +5%
+              de defensa y -5% de desgaste.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_caudillos
+        - id: MRD_la_hermandad
+          name:
+            english: The Brotherhood
+            spanish: La Hermandad
+          days: 63
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - MRD_combustible_y_hombres
+          - MRD_los_caudillos_a_sueldo
+          desc:
+            english: 'The Lawless Brotherhood takes in its strangest member: a corporation. 30,000 men and +5% war support.'
+            spanish: 'La Hermandad Sin Ley recibe a su miembro más raro: una corporación. 30.000 hombres y +5% de apoyo a la guerra.'
+          reward:
+          - effect: add_manpower
+            value: 30000
+          - effect: add_war_support
+            value: 0.05
+        - id: MRD_el_medio_oeste_es_nuestro
+          name:
+            english: The Midwest Is Ours
+            spanish: El Medio Oeste es Nuestro
+          days: 84
+          icon: GFX_goal_generic_major_war
+          prerequisites:
+          - MRD_la_hermandad
+          desc:
+            english: 'The grain silos, the rail yards and the old pipelines of the Midwest: on the balance sheet, at last. +30 army
+              experience and +10% war support.'
+            spanish: 'Los silos, las playas ferroviarias y los viejos acueductos del Medio Oeste: en el balance, por fin. +30 de experiencia
+              del ejército y +10% de apoyo a la guerra.'
+          reward:
+          - effect: army_experience
+            value: 30
+          - effect: add_war_support
+            value: 0.1
+      - id: el_catalogo
+        ai_factor: 1.1
+        name:
+          english: The Catalogue
+          spanish: El Catálogo
+        focuses:
+        - id: MRD_el_catalogo
+          name:
+            english: The Catalogue
+            spanish: El Catálogo
+          days: 49
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - MRD_la_compania_libre
+          desc:
+            english: 'Three hundred glossy pages: everything Meridian makes, with prices. +10% production efficiency growth.'
+            spanish: 'Trescientas páginas brillantes: todo lo que fabrica Meridian, con precio. +10% de crecimiento de eficiencia de
+              producción.'
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_catalogo
+        - id: MRD_vender_a_los_dos_bandos
+          name:
+            english: Selling to Both Sides
+            spanish: Vender a los Dos Bandos
+          days: 56
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - MRD_el_catalogo
+          desc:
+            english: Every war is a market, and a market has two sides. +15% political power.
+            spanish: Cada guerra es un mercado, y un mercado tiene dos lados. +15% de poder político.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_dos_bandos
+        - id: MRD_las_demostraciones_en_vivo
+          name:
+            english: Live Demonstrations
+            spanish: Las Demostraciones en Vivo
+          days: 56
+          icon: GFX_goal_generic_army_tanks
+          prerequisites:
+          - MRD_el_catalogo
+          desc:
+            english: Clients watch from a stand while our drones fight a real enemy. Some buy; all learn. +25 army experience and +15
+              air experience.
+            spanish: Los clientes miran desde una tribuna mientras nuestros drones pelean con un enemigo de verdad. Algunos compran;
+              todos aprenden. +25 de experiencia del ejército y +15 de experiencia aérea.
+          reward:
+          - effect: army_experience
+            value: 25
+          - effect: air_experience
+            value: 15
+        - id: MRD_la_garantia_de_por_vida
+          name:
+            english: The Lifetime Warranty
+            spanish: La Garantía de por Vida
+          days: 63
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - MRD_vender_a_los_dos_bandos
+          - MRD_las_demostraciones_en_vivo
+          desc:
+            english: If it breaks, we replace it at the front. +10% equipment capture and -5% supply consumption.
+            spanish: Si se rompe, lo reponemos en el frente. +10% de equipo capturado y -5% de consumo de suministros.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_garantia
+        - id: MRD_el_cliente_mas_grande
+          name:
+            english: The Biggest Client
+            spanish: El Cliente más Grande
+          days: 84
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - MRD_la_garantia_de_por_vida
+          desc:
+            english: The biggest client is ourselves. Two military factories and 3,000 rifles.
+            spanish: El cliente más grande somos nosotros. Dos fábricas militares y 3.000 fusiles.
+          reward:
+          - effect: build
+            building: arms_factory
+            level: 2
+          - effect: equipment
+            type: infantry_equipment
+            amount: 3000
+      - id: la_compania_libre
+        ai_factor: 1.5
+        name:
+          english: The Free Company
+          spanish: La Compañía Libre
+        focuses:
+        - id: MRD_la_compania_libre
+          name:
+            english: The Free Company
+            spanish: La Compañía Libre
+          days: 49
+          icon: GFX_goal_generic_national_unity
+          desc:
+            english: 'Meridian Kinetics no longer answers to the Board: it is the Meridian Free Company, sovereign over its factories,
+              its security divisions and its shareholders. +100 political power and +5% war support.'
+            spanish: 'Meridian Kinetics ya no le responde al Directorio: es la Compañía Libre Meridian, soberana de sus fábricas, sus
+              divisiones de seguridad y sus accionistas. +100 de poder político y +5% de apoyo a la guerra.'
+          reward:
+          - effect: add_political_power
+            value: 100
+          - effect: add_war_support
+            value: 0.05
+        - id: MRD_ezra_vance
+          name:
+            english: Director-General Ezra Vance
+            spanish: El Director General Ezra Vance
+          days: 49
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - MRD_la_compania_libre
+          desc:
+            english: Vance never ran for anything. He was appointed, and he appoints. +75 political power and +5% stability.
+            spanish: Vance nunca se presentó a nada. Lo nombraron, y él nombra. +75 de poder político y +5% de estabilidad.
+          reward:
+          - effect: add_political_power
+            value: 75
+          - effect: add_stability
+            value: 0.05
+        - id: MRD_el_estatuto
+          name:
+            english: The Company Charter
+            spanish: El Estatuto de la Compañía
+          days: 56
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - MRD_ezra_vance
+          desc:
+            english: 'No constitution: a charter, renewed every year, signed by every citizen as by every employee. +10% political power
+              and +5% stability.'
+            spanish: 'Nada de constitución: un estatuto que se renueva todos los años y que firma cada ciudadano como firma cada empleado.
+              +10% de poder político y +5% de estabilidad.'
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_estatuto
+        - id: MRD_cada_soldado_un_accionista
+          name:
+            english: Every Soldier a Shareholder
+            spanish: Cada Soldado un Accionista
+          days: 56
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - MRD_ezra_vance
+          desc:
+            english: Every enlisted man gets shares. The more the Company wins, the more he earns. +10% war support and +5% morale.
+            spanish: Cada soldado recibe acciones. Cuanto más gana la Compañía, más gana él. +10% de apoyo a la guerra y +5% de moral.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_accionistas
+        - id: MRD_la_junta_de_accionistas
+          name:
+            english: The Shareholders' Meeting
+            spanish: La Junta de Accionistas
+          days: 63
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - MRD_el_estatuto
+          - MRD_cada_soldado_un_accionista
+          desc:
+            english: 'Once a year the whole country votes, one share one vote. Vance always wins: he has the most shares. +10% stability
+              and +50 political power.'
+            spanish: 'Una vez por año vota todo el país, una acción un voto. Vance siempre gana: tiene más acciones que nadie. +10%
+              de estabilidad y +50 de poder político.'
+          reward:
+          - effect: add_stability
+            value: 0.1
+          - effect: add_political_power
+            value: 50
+        - id: MRD_el_informe_trimestral
+          name:
+            english: The Quarterly Report
+            spanish: El Informe Trimestral
+          days: 70
+          icon: GFX_goal_generic_production
+          prerequisites:
+          - MRD_la_junta_de_accionistas
+          desc:
+            english: Every war must turn a profit, and every quarter the numbers are read aloud on the radio. +5% factory output and
+              -5% consumer goods.
+            spanish: Toda guerra tiene que dar ganancia, y cada trimestre los números se leen en voz alta por radio. +5% de producción
+              de fábricas y -5% de bienes de consumo.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_trimestral
+        - id: MRD_la_corporacion_soberana
+          name:
+            english: The Sovereign Corporation
+            spanish: La Corporación Soberana
+          days: 105
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - MRD_el_informe_trimestral
+          - MRD_el_medio_oeste_es_nuestro
+          - MRD_el_cliente_mas_grande
+          - MRD_la_adquisicion_hostil
+          desc:
+            english: No board above it and no border it respects. The first country that is also a balance sheet. +10% factory output,
+              attack and war support, +20% political power.
+            spanish: Sin directorio arriba ni frontera que respete. El primer país que además es un balance. +10% de producción de fábricas,
+              ataque y apoyo a la guerra, +20% de poder político.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_soberana
+      - id: la_guerra_como_proyecto
+        ai_factor: 1.2
+        name:
+          english: War as a Project
+          spanish: La Guerra como Proyecto
+        focuses:
+        - id: MRD_el_presupuesto_de_guerra
+          name:
+            english: The War Budget
+            spanish: El Presupuesto de Guerra
+          days: 49
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - MRD_la_compania_libre
+          desc:
+            english: Every division has a cost centre and a manager. Nobody wastes a shell they will have to justify. +5% organisation
+              and +5% construction speed.
+            spanish: Cada división tiene su centro de costos y su gerente. Nadie desperdicia una granada que después tiene que justificar.
+              +5% de organización y +5% de velocidad de construcción.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_presupuesto
+        - id: MRD_la_auditoria_de_campo
+          name:
+            english: The Field Audit
+            spanish: La Auditoría de Campo
+          days: 56
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - MRD_el_presupuesto_de_guerra
+          desc:
+            english: Auditors in helmets walk the front lines with clipboards. The officers hate them; the army is better for it. +20
+              army experience and +50 political power.
+            spanish: Auditores con casco recorren el frente con planillas. Los oficiales los odian; el ejército mejora. +20 de experiencia
+              del ejército y +50 de poder político.
+          reward:
+          - effect: army_experience
+            value: 20
+          - effect: add_political_power
+            value: 50
+        - id: MRD_los_robots_de_seguridad
+          name:
+            english: Security Robots
+            spanish: Los Robots de Seguridad
+          days: 63
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - MRD_el_presupuesto_de_guerra
+          desc:
+            english: They guard the pipelines and the factories and never go on strike. +10% defence and -20% garrisons.
+            spanish: Cuidan los acueductos y las fábricas y nunca hacen huelga. +10% de defensa y -20% de guarniciones.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_robots
+        - id: MRD_el_seguro_de_vida
+          name:
+            english: Life Insurance
+            spanish: El Seguro de Vida
+          days: 56
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - MRD_la_auditoria_de_campo
+          desc:
+            english: Every family of a fallen soldier is paid in full, within a week. +5% war support and stability.
+            spanish: Cada familia de un soldado caído cobra completo, en una semana. +5% de apoyo a la guerra y de estabilidad.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_mrd_seguro
+        - id: MRD_la_adquisicion_hostil
+          name:
+            english: The Hostile Acquisition
+            spanish: La Adquisición Hostil
+          days: 84
+          icon: GFX_goal_generic_major_war
+          prerequisites:
+          - MRD_el_seguro_de_vida
+          - MRD_los_robots_de_seguridad
+          desc:
+            english: 'Meridian does not invade countries: it makes vertical acquisitions with artillery. +10% war support and +35 army
+              experience.'
+            spanish: 'Meridian no invade países: hace adquisiciones verticales con artillería. +10% de apoyo a la guerra y +35 de experiencia
+              del ejército.'
+          reward:
+          - effect: add_war_support
+            value: 0.1
+          - effect: army_experience
+            value: 35
+      - id: ejercito
+        ai_factor: 1.2
+        name:
+          english: Professional Contractors
+          spanish: Contratistas Profesionales
+        focuses:
+        - id: MRD_fuerza_contratada
+          name:
+            english: The Contracted Force
+            spanish: La Fuerza Contratada
+          days: 49
+          icon: GFX_focus_FCU_fuerza_contratada
+          prerequisites:
+          - MRD_la_compania_libre
+          desc:
+            english: The Company does not conscript. It hires.
+            spanish: La Compañía no recluta. Contrata.
+          reward:
+          - effect: tech_bonus
+            category: infantry_weapons
+            bonus: 0.5
+            uses: 1
+        - id: MRD_el_entrenamiento_corporativo
+          name:
+            english: Corporate Training
+            spanish: Entrenamiento Corporativo
+          days: 49
+          icon: GFX_focus_FCU_el_entrenamiento_corporativo
+          prerequisites:
+          - MRD_fuerza_contratada
+          desc:
+            english: Quarterly targets and live ammunition.
+            spanish: Objetivos trimestrales y munición real.
+          reward:
+          - effect: add_ideas
+            value: FCU_entrenamiento_corporativo
+          - effect: remove_idea
+            value: FCU_ejercito_contratista
+        - id: MRD_equipo_de_primera
+          name:
+            english: First-Class Equipment
+            spanish: Equipo de Primera
+          days: 63
+          icon: GFX_focus_FCU_equipo_de_primera
+          prerequisites:
+          - MRD_fuerza_contratada
+          desc:
+            english: Few soldiers, the best kit money can buy.
+            spanish: Pocos soldados, el mejor equipo que se puede comprar.
+          reward:
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: arms_factory
+              level: 1
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: arms_factory
+              level: 1
+        - id: MRD_seguro_de_vida
+          name:
+            english: Life Insurance
+            spanish: Seguro de Vida
+          days: 49
+          icon: GFX_focus_FCU_seguro_de_vida
+          prerequisites:
+          - MRD_el_entrenamiento_corporativo
+          - MRD_equipo_de_primera
+          desc:
+            english: Every contractor's family is insured. Volunteers queue up.
+            spanish: La familia de cada contratista está asegurada. Los voluntarios hacen fila.
+          reward:
+          - effect: add_manpower
+            value: 100000
+        - id: MRD_divisiones_de_respuesta
+          name:
+            english: Rapid Response Divisions
+            spanish: Divisiones de Respuesta Rápida
+          days: 63
+          icon: GFX_focus_FCU_divisiones_de_respuesta
+          prerequisites:
+          - MRD_seguro_de_vida
+          desc:
+            english: Few divisions, very expensive, always first.
+            spanish: Pocas divisiones, muy caras, siempre primeras.
+          reward:
+          - effect: army_experience
+            value: 25
+          - effect: add_ideas
+            value: FCU_respuesta_rapida
+        - id: MRD_el_comandante_contratado
+          name:
+            english: The Contracted Commander
+            spanish: El Comandante Contratado
+          days: 84
+          icon: GFX_focus_FCU_el_comandante_contratado
+          prerequisites:
+          - MRD_divisiones_de_respuesta
+          desc:
+            english: The best general money can buy has a bonus clause for every city taken.
+            spanish: El mejor general que se puede comprar tiene una cláusula de bonificación por cada ciudad tomada.
+          reward:
+          - effect: army_experience
+            value: 50
+          - effect: tech_bonus
+            category: armor
+            bonus: 0.5
+            uses: 2
+      - id: industria
+        ai_factor: 2
+        name:
+          english: The Meridian Parks
+          spanish: Los Parques de Meridian
+        focuses:
+        - id: MRD_zonas_industriales
+          name:
+            english: Industrial Zones
+            spanish: Zonas Industriales
+          days: 49
+          icon: GFX_focus_FCU_zonas_industriales
+          prerequisites:
+          - MRD_la_compania_libre
+          desc:
+            english: The old Rust Belt, rebuilt by robots.
+            spanish: El viejo Cinturón del Óxido, reconstruido por robots.
+          reward:
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: industrial_complex
+              level: 1
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: industrial_complex
+              level: 1
+          - effect: remove_idea
+            value: FCU_infraestructura_oxidada
+        - id: MRD_parque_de_pittsburgh
+          name:
+            english: The Pittsburgh Park
+            spanish: El Parque de Pittsburgh
+          days: 49
+          icon: GFX_focus_FCU_parque_de_pittsburgh
+          prerequisites:
+          - MRD_zonas_industriales
+          desc:
+            english: Meridian's biggest arms complex.
+            spanish: El complejo de armamento más grande de Meridian.
+          reward:
+          - effect: tech_bonus
+            category: industry
+            bonus: 0.5
+            uses: 1
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: arms_factory
+              level: 1
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: arms_factory
+              level: 1
+        - id: MRD_robotica_meridian
+          name:
+            english: Meridian Robotics
+            spanish: Robótica Meridian
+          days: 63
+          icon: GFX_focus_FCU_robotica_meridian
+          prerequisites:
+          - MRD_zonas_industriales
+          desc:
+            english: Assembly arms that work three shifts and never unionise.
+            spanish: Brazos de ensamble que trabajan tres turnos y nunca se sindicalizan.
+          reward:
+          - effect: tech_bonus
+            category: industry
+            bonus: 0.5
+            uses: 2
+          - effect: add_ideas
+            value: FCU_robotica_industrial
+        - id: MRD_logistica_obsidian
+          name:
+            english: Obsidian Logistics
+            spanish: Logística Obsidian
+          days: 49
+          icon: GFX_focus_FCU_logistica_obsidian
+          prerequisites:
+          - MRD_parque_de_pittsburgh
+          - MRD_robotica_meridian
+          desc:
+            english: Obsidian's data routes every train in the Company.
+            spanish: Los datos de Obsidian rutean cada tren de la Compañía.
+          reward:
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: infrastructure
+              level: 2
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: infrastructure
+              level: 2
+        - id: MRD_astilleros_de_los_lagos
+          name:
+            english: The Lakes Shipyards
+            spanish: Los Astilleros de los Lagos
+          days: 49
+          icon: GFX_focus_FCU_astilleros_de_los_lagos
+          prerequisites:
+          - MRD_logistica_obsidian
+          desc:
+            english: Dry docks on the Great Lakes and the Gulf.
+            spanish: Diques secos en los Grandes Lagos y en el Golfo.
+          reward:
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+        - id: MRD_laboratorios_privados
+          name:
+            english: Private Laboratories
+            spanish: Laboratorios Privados
+          days: 105
+          icon: GFX_focus_FCU_laboratorios_privados
+          prerequisites:
+          - MRD_logistica_obsidian
+          desc:
+            english: The Four fund a joint research campus. Each one spies on the others.
+            spanish: Las Cuatro financian un campus de investigación conjunto. Cada una espía a las otras.
+          reward:
+          - effect: add_research_slot
+            value: 1
+      - id: mar_aire
+        ai_factor: 1.5
+        name:
+          english: The Two-Ocean Fleet
+          spanish: La Flota de Dos Océanos
+        focuses:
+        - id: MRD_flota_del_atlantico
+          name:
+            english: The Atlantic Fleet
+            spanish: La Flota del Atlántico
+          days: 49
+          icon: GFX_focus_FCU_flota_del_atlantico
+          prerequisites:
+          - MRD_la_compania_libre
+          desc:
+            english: Norfolk's docks work again.
+            spanish: Los muelles de Norfolk vuelven a trabajar.
+          reward:
+          - effect: navy_experience
+            value: 10
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+        - id: MRD_flota_del_pacifico
+          name:
+            english: The Pacific Fleet
+            spanish: La Flota del Pacífico
+          days: 49
+          icon: GFX_focus_FCU_flota_del_pacifico
+          prerequisites:
+          - MRD_flota_del_atlantico
+          desc:
+            english: San Diego and Seattle, facing the High Seas.
+            spanish: San Diego y Seattle, mirando a la Alta Mar.
+          reward:
+          - effect: navy_experience
+            value: 10
+          - effect: tech_bonus
+            category: naval_equipment
+            bonus: 0.5
+            uses: 1
+        - id: MRD_escoltas_de_convoy
+          name:
+            english: Convoy Escorts
+            spanish: Escoltas de Convoy
+          days: 49
+          icon: GFX_focus_FCU_escoltas_de_convoy
+          prerequisites:
+          - MRD_flota_del_atlantico
+          desc:
+            english: Trade is the Company's lifeblood. It sails with escort.
+            spanish: El comercio es la sangre de la Compañía. Navega con escolta.
+          reward:
+          - effect: navy_experience
+            value: 50
+        - id: MRD_superioridad_aerea
+          name:
+            english: Air Superiority
+            spanish: Superioridad Aérea
+          days: 63
+          icon: GFX_focus_FCU_superioridad_aerea
+          prerequisites:
+          - MRD_la_compania_libre
+          desc:
+            english: Meridian's drones own the skies over the Company.
+            spanish: Los drones de Meridian son dueños del cielo de la Compañía.
+          reward:
+          - effect: air_experience
+            value: 25
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 2
+        - id: MRD_portaaviones_corporativos
+          name:
+            english: Corporate Carriers
+            spanish: Portaaviones Corporativos
+          days: 84
+          icon: GFX_focus_FCU_portaaviones_corporativos
+          prerequisites:
+          - MRD_flota_del_pacifico
+          - MRD_superioridad_aerea
+          desc:
+            english: Floating airfields with a logo on the flight deck.
+            spanish: Aeródromos flotantes con un logo en la cubierta.
+          reward:
+          - effect: navy_experience
+            value: 10
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+          - effect: states
+            pick: random
+            effects:
+            - effect: build_here
+              building: dockyard
+              level: 1
+            when:
+              coastal: true
+        - id: MRD_el_canal_asegurado
+          name:
+            english: The Secured Canal
+            spanish: El Canal Asegurado
+          days: 84
+          icon: GFX_focus_FCU_el_canal_asegurado
+          prerequisites:
+          - MRD_portaaviones_corporativos
+          - MRD_escoltas_de_convoy
+          desc:
+            english: Both oceans, one Board.
+            spanish: Dos océanos, un directorio.
+          reward:
+          - effect: add_ideas
+            value: FCU_dos_oceanos
+decisions:
+  dynamic_modifiers:
+  - id: MEGANATIONS_mrd_estatuto
+    country: null
+    name:
+      english: The Company Charter
+      spanish: El Estatuto de la Compañía
+    desc:
+      english: Every citizen signs it, every year.
+      spanish: Cada ciudadano lo firma, todos los años.
+    modifiers:
+      political_power_gain: 0.1
+      stability_factor: 0.05
+  - id: MEGANATIONS_mrd_accionistas
+    country: null
+    name:
+      english: Every Soldier a Shareholder
+      spanish: Cada Soldado un Accionista
+    desc:
+      english: They fight for their own dividend.
+      spanish: Pelean por su propio dividendo.
+    modifiers:
+      war_support_factor: 0.1
+      army_morale_factor: 0.05
+  - id: MEGANATIONS_mrd_trimestral
+    country: null
+    name:
+      english: The Quarterly Report
+      spanish: El Informe Trimestral
+    desc:
+      english: Every war must turn a profit.
+      spanish: Toda guerra tiene que dar ganancia.
+    modifiers:
+      industrial_capacity_factory: 0.05
+      consumer_goods_factor: -0.05
+  - id: MEGANATIONS_mrd_soberana
+    country: null
+    name:
+      english: The Sovereign Corporation
+      spanish: La Corporación Soberana
+    desc:
+      english: No board above it, no border it respects.
+      spanish: Sin directorio arriba ni frontera que respete.
+    modifiers:
+      industrial_capacity_factory: 0.1
+      army_attack_factor: 0.1
+      political_power_gain: 0.2
+      war_support_factor: 0.1
+  - id: MEGANATIONS_mrd_frontera
+    country: null
+    name:
+      english: Fuel and Men
+      spanish: Combustible y Hombres
+    desc:
+      english: The Lawless Lands sell both, and cheap.
+      spanish: Las Tierras Sin Ley venden las dos cosas, y barato.
+    modifiers:
+      recruitable_population_factor: 0.1
+      fuel_gain_factor: 0.15
+  - id: MEGANATIONS_mrd_caudillos
+    country: null
+    name:
+      english: Warlords on the Payroll
+      spanish: Caudillos a Sueldo
+    desc:
+      english: Loyalty, invoiced monthly.
+      spanish: Lealtad, facturada por mes.
+    modifiers:
+      army_defence_factor: 0.05
+      attrition: -0.05
+  - id: MEGANATIONS_mrd_catalogo
+    country: null
+    name:
+      english: The Catalogue
+      spanish: El Catálogo
+    desc:
+      english: Everything we make, for whoever pays.
+      spanish: Todo lo que fabricamos, para el que pague.
+    modifiers:
+      production_factory_efficiency_gain_factor: 0.1
+  - id: MEGANATIONS_mrd_dos_bandos
+    country: null
+    name:
+      english: Selling to Both Sides
+      spanish: Vender a los Dos Bandos
+    desc:
+      english: Every war is a market.
+      spanish: Cada guerra es un mercado.
+    modifiers:
+      political_power_gain: 0.15
+  - id: MEGANATIONS_mrd_garantia
+    country: null
+    name:
+      english: The Lifetime Warranty
+      spanish: La Garantía de por Vida
+    desc:
+      english: If it breaks, we replace it at the front.
+      spanish: Si se rompe, lo reponemos en el frente.
+    modifiers:
+      equipment_capture_factor: 0.1
+      supply_consumption_factor: -0.05
+  - id: MEGANATIONS_mrd_presupuesto
+    country: null
+    name:
+      english: The War Budget
+      spanish: El Presupuesto de Guerra
+    desc:
+      english: Every division has a cost centre.
+      spanish: Cada división tiene su centro de costos.
+    modifiers:
+      army_org_factor: 0.05
+      production_speed_buildings_factor: 0.05
+  - id: MEGANATIONS_mrd_robots
+    country: null
+    name:
+      english: Security Robots
+      spanish: Los Robots de Seguridad
+    desc:
+      english: They guard the pipelines and never strike.
+      spanish: Cuidan los acueductos y nunca hacen huelga.
+    modifiers:
+      army_defence_factor: 0.1
+      required_garrison_factor: -0.2
+  - id: MEGANATIONS_mrd_seguro
+    country: null
+    name:
+      english: Life Insurance
+      spanish: El Seguro de Vida
+    desc:
+      english: Families are paid in full.
+      spanish: Las familias cobran completo.
+    modifiers:
+      war_support_factor: 0.05
+      stability_factor: 0.05
+# -----------------------------------------------------------------------------
+# Personajes (2026-12-05): mariscal, generales, almirante o jefe de aviación y un asesor político,
+# con su retrato. Los recluta la rebelión al nacer (no están en la historia).
+# -----------------------------------------------------------------------------
+leaders:
+  leader_traits:
+  - id: mrd_min_la_directora_financiera
+    name:
+      english: Chief Financial Officer
+      spanish: La Directora Financiera
+    modifiers:
+      political_power_gain: 0.05
+      consumer_goods_factor: -0.05
+    src: user_request
+  characters:
+  - id: MRD_mariscal_renata_kowalski
+    country: FCU
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Marshal Renata Kowalski
+        spanish: Mariscala Renata Kowalski
+    born: 2054
+    lore: Jefa de las divisiones de seguridad de Meridian en Chicago durante veinte años. Las convirtió en un ejército antes de que
+      nadie se diera cuenta de que lo eran.
+    roles:
+      field_marshal:
+        skill: 5
+        attack_skill: 4
+        defense_skill: 4
+        planning_skill: 5
+        logistics_skill: 4
+        traits:
+        - organizer
+        - offensive_doctrine
+    portrait:
+      path: gfx/leaders/FCU/MRD_mariscal_renata_kowalski.dds
+      role: army
+      status: placeholder
+    look: a stern Polish-American woman field marshal in her late forties, short silver hair, sharp grey eyes, a black-and-orange corporate
+      security uniform with a field marshal's collar tabs and a small Meridian chevron pin, a tablet under her arm; Meridian Free Company,
+      year 2100s.
+  - id: MRD_gen_tyrell_banks
+    country: FCU
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Tyrell Banks
+        spanish: General Tyrell Banks
+    born: 2063
+    lore: Probaba los blindados de Meridian en Detroit. Ahora los manda, y dice que es lo mismo pero con disparos de verdad.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 5
+        defense_skill: 3
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - panzer_leader
+    portrait:
+      path: gfx/leaders/FCU/MRD_gen_tyrell_banks.dds
+      role: army
+      status: placeholder
+    look: an African-American tank general in his late thirties from Detroit, shaved head, trimmed beard, a tanker's helmet with a headset
+      around his neck, black armoured-corps coverall with orange piping; Meridian Free Company, year 2100s.
+  - id: MRD_gen_hollis_crane
+    country: FCU
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Hollis Crane
+        spanish: General Hollis Crane
+    born: 2056
+    lore: Ingeniero de los acueductos del Medio Oeste. Cuida cada caño como si fuera una frontera, porque lo es.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 5
+        planning_skill: 4
+        logistics_skill: 4
+        traits:
+        - engineer_officer
+        - defensive_doctrine
+    portrait:
+      path: gfx/leaders/FCU/MRD_gen_hollis_crane.dds
+      role: army
+      status: placeholder
+    look: a lanky white engineer-general in his late forties, weathered face, round wire glasses, a hard hat with a general's star,
+      an orange safety vest over a grey uniform; Meridian Free Company, year 2100s.
+  - id: MRD_gen_luz_marina_ochoa
+    country: FCU
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Luz Marina Ochoa
+        spanish: General Luz Marina Ochoa
+    born: 2066
+    lore: Tejana de la frontera, negociaba con los caudillos Sin Ley antes de la secesión. Ellos la respetan porque nunca les mintió
+      en un precio.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 4
+        defense_skill: 3
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - trickster
+        - commando
+    portrait:
+      path: gfx/leaders/FCU/MRD_gen_luz_marina_ochoa.dds
+      role: army
+      status: placeholder
+    look: a Mexican-American woman general in her mid-thirties from the Texas border, long black braid, a wide-brimmed hat, a dusty
+      leather jacket over body armour with the Meridian chevron, a satellite phone on her belt; Meridian Free Company, year 2100s.
+  - id: MRD_alm_peter_lindgren
+    country: FCU
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Admiral Peter Lindgren
+        spanish: Almirante Peter Lindgren
+    born: 2058
+    lore: Mandaba la flotilla de patrulla de los Grandes Lagos de Meridian. Ahora es una armada, chica y rápida.
+    roles:
+      navy_leader:
+        skill: 3
+        attack_skill: 4
+        defense_skill: 3
+        maneuvering_skill: 4
+        coordination_skill: 3
+        traits:
+        - seawolf
+    portrait:
+      path: gfx/leaders/FCU/MRD_alm_peter_lindgren.dds
+      role: navy
+      status: placeholder
+    look: a Swedish-American admiral in his early forties, red-blond beard, ice-blue eyes, a black naval peacoat with orange trim and
+      a corporate anchor pin, lake wind in his hair; Meridian Free Company, year 2100s.
+  - id: MRD_cfo_adaeze_nwosu
+    country: FCU
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: CFO Adaeze Nwosu
+        spanish: Directora Financiera Adaeze Nwosu
+    born: 2060
+    lore: Lleva las cuentas de un país que es una empresa. Cada guerra pasa primero por su planilla.
+    roles:
+      advisor:
+        slot: political_advisor
+        cost: 150
+        traits:
+        - mrd_min_la_directora_financiera
+    portrait:
+      path: gfx/leaders/FCU/MRD_cfo_adaeze_nwosu.dds
+      role: civilian
+      status: placeholder
+    look: a Nigerian-American woman finance chief in her early forties, short natural hair, gold-rimmed glasses, a tailored charcoal
+      suit with an orange pocket square, a slim laptop under her arm, calm calculating smile; Meridian Free Company, year 2100s.

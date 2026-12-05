@@ -20,12 +20,17 @@
 #   Meridian Socia con dos rivales Hostiles: se habilita la OPA Hostil (ruta de Rourke).
 #   Dos o más Hostiles: el Martes Negro. Tres o más Socias: la Burbuja.
 # Lo mueven (tools/gen/cuatro_spec.py arma el resto):
-#   - cada mes, la situación (`situacion`): guerra, estabilidad, Dividendo, Escándalo, leyes, su Poder,
+#   - cada mes, la situación (`situacion`): guerra, estabilidad, Dividendo, Escándalo, leyes,
 #     el líder, y una vuelta lenta hacia 50;
 #   - nombrar o sacar a un asesor de esa corporación (`asesores`);
 #   - las decisiones del Directorio (`decisiones`).
 # El panel de la Bóveda muestra número, palabra y los últimos tres cambios con su porqué.
-# Paso 2 (después): la firma de los 67 focos y de las opciones de los eventos de la Unión.
+#   - los focos de la Unión (`focos`) y las opciones de sus eventos (`eventos`): paso 2, 2026-12-05.
+# 2026-12-05 (paso 2, "hacé todo, limpiá todo lo que haga falta"): cada foco de la Unión firma con una o más
+# corporaciones, y las opciones de los eventos que tratan de ellas también. Todo pasa por el registro de la Bóveda
+# (con su porqué) y con tope 0-100; antes 21 focos sumaban directo, sin anotar. Los que absorben o liquidan a una
+# corporación (la ruta de Rourke) la ponen en 0 o en 100 y quedan como estaban. Los armisticios, la presentación y
+# los eventos que ya movían el humor quedan afuera.
 # =============================================================================
 
 cuatro:
@@ -70,6 +75,99 @@ cuatro:
         effects:
         - {effect: add_political_power, value: 100}
         - {effect: add_variable, var: FCU_dividendos, value: 10}
+
+  # paso 2 (2026-12-05): qué corporación gana o pierde con cada foco de la Unión
+  focos:
+    FCU_ano_fiscal: {obsidian: 5}
+    FCU_junta_anual: {castellane: 5}
+    FCU_segundo_mandato: {castellane: 10, meridian: -5}
+    FCU_reparto_de_carteras: {halvorsen: 5, meridian: 5, obsidian: 5}
+    FCU_comida_para_todos: {halvorsen: 10}
+    FCU_el_libro_mayor: {obsidian: 10}
+    FCU_contratos_de_defensa: {meridian: 10}
+    FCU_grifos_de_la_union: {castellane: 10}
+    FCU_la_mesa_redonda: {castellane: 5, halvorsen: 5, meridian: 5, obsidian: 5}
+    FCU_grifos_cerrados_al_sur: {castellane: 5}
+    FCU_adquisicion_del_sur: {castellane: 5, obsidian: 5}
+    FCU_junta_de_emergencia: {meridian: 10, castellane: -10}
+    FCU_el_dividendo_de_guerra: {meridian: 5, obsidian: 5}
+    FCU_los_contratistas_globales: {meridian: 10}
+    FCU_adquirir_la_alta_mar: {obsidian: 10}
+    FCU_la_asamblea_de_accionistas: {obsidian: 5}
+    FCU_la_constitucion_corporativa: {castellane: 5, halvorsen: 5, meridian: 5, obsidian: 5}
+    FCU_el_dividendo_de_la_nacion: {halvorsen: 5, obsidian: 5}
+    FCU_el_destino_manifiesto: {meridian: 10}
+    FCU_consejo_economico: {obsidian: 5}
+    FCU_el_dividendo: {halvorsen: 5}
+    FCU_zonas_francas: {obsidian: 10, halvorsen: -5}
+    FCU_consumo_de_masas: {halvorsen: 5}
+    FCU_abrir_la_exportacion: {obsidian: 5}
+    FCU_hacia_la_abundancia: {halvorsen: 10}
+    FCU_la_clase_accionista: {obsidian: 10}
+    FCU_el_sueno_corporativo: {castellane: 5, halvorsen: 5, meridian: 5, obsidian: 5}
+    FCU_monopolio_del_agua: {castellane: 10}
+    FCU_desalinizadoras_del_golfo: {castellane: 5}
+    FCU_grifos_cerrados: {castellane: 10, halvorsen: -5}
+    FCU_el_agua_es_poder: {castellane: 5}
+    FCU_el_imperio_del_agua: {castellane: 10}
+    FCU_las_acciones_del_rio: {castellane: 5, obsidian: 5}
+    FCU_el_cartel_del_agua: {castellane: 15, halvorsen: -5}
+    FCU_zonas_industriales: {meridian: 5}
+    FCU_parque_de_pittsburgh: {meridian: 5}
+    FCU_robotica_meridian: {meridian: 5}
+    FCU_logistica_obsidian: {obsidian: 5}
+    FCU_astilleros_de_los_lagos: {meridian: 5}
+    FCU_laboratorios_privados: {meridian: 5, obsidian: 5}
+    FCU_fuerza_contratada: {meridian: 10}
+    FCU_el_entrenamiento_corporativo: {meridian: 5}
+    FCU_equipo_de_primera: {meridian: 5}
+    FCU_seguro_de_vida: {halvorsen: 5, obsidian: 5}
+    FCU_divisiones_de_respuesta: {meridian: 5}
+    FCU_el_comandante_contratado: {meridian: 10, castellane: -5}
+    FCU_flota_del_atlantico: {meridian: 5}
+    FCU_flota_del_pacifico: {meridian: 5}
+    FCU_escoltas_de_convoy: {halvorsen: 5}
+    FCU_superioridad_aerea: {meridian: 5}
+    FCU_portaaviones_corporativos: {meridian: 5, obsidian: -5}
+    FCU_el_canal_asegurado: {castellane: 5, obsidian: 5}
+    FCU_el_tablero: {castellane: 5}
+    FCU_arbitraje: {castellane: 5, halvorsen: 5, meridian: 5, obsidian: 5}
+    FCU_presupuesto_civil: {castellane: 5, halvorsen: 5, meridian: -5}
+    FCU_presupuesto_militar: {meridian: 10, obsidian: -5}
+    FCU_bonos_del_directorio: {obsidian: 10}
+    FCU_el_punto_de_equilibrio: {castellane: 5, halvorsen: 5, meridian: 5, obsidian: 5}
+    FCU_oficina_de_cumplimiento: {obsidian: -10, castellane: 5}
+    FCU_la_prensa_amiga: {castellane: 5}
+    FCU_el_fondo_de_estabilizacion: {obsidian: 10}
+    FCU_la_junta_de_accionistas: {obsidian: 5}
+    FCU_el_contrato_del_siglo: {meridian: 15, halvorsen: -5}
+    FCU_la_union_de_accionistas: {castellane: 5, halvorsen: 5, meridian: 5, obsidian: 5}
+
+  # paso 2: las opciones de los eventos de la Unión que tratan de las corporaciones (una lista por evento, en el
+  # orden de sus opciones; {} = esa opción no mueve a nadie)
+  eventos:
+    meganations_fcu.2: [{meridian: 5}]
+    meganations_fcu.3: [{obsidian: 5}]
+    meganations_fcu.6: [{obsidian: 5}]
+    meganations_fcu.8: [{obsidian: 5}, {meridian: 10, obsidian: -5}]
+    meganations_fcu.23: [{halvorsen: 5}, {meridian: 5, halvorsen: -5}]
+    meganations_fcu.24: [{obsidian: 5}, {meridian: 5}]
+    meganations_fcu.31: [{obsidian: 5, halvorsen: 5}, {meridian: 5, castellane: 5}]
+    meganations_fcu.40: [{obsidian: -5}, {meridian: 5}]
+    meganations_fcu.41: [{obsidian: -5}, {meridian: 5}]
+    meganations_fcu.44: [{castellane: -5, obsidian: -5}, {meridian: 10}]
+    meganations_fcu.45: [{castellane: -5, obsidian: -5}, {meridian: 10}]
+    meganations_fcu.150: [{obsidian: 10}, {obsidian: -5}]
+    meganations_fcu.200: [{obsidian: 10}, {meridian: 5, castellane: 5}]
+    meganations_fcu.201: [{halvorsen: 5, meridian: -5}, {meridian: 10, halvorsen: -5}]
+    meganations_fcu.202: [{obsidian: 5, halvorsen: 5}, {castellane: 5}]
+    meganations_fcu.203: [{obsidian: 10}, {halvorsen: 5, castellane: 5, obsidian: -10}]
+    meganations_fcu.204: [{obsidian: -5}, {obsidian: 5}]
+    meganations_fcu.210: [{meridian: 10}, {castellane: 5}]
+    meganations_fcu.300: [{obsidian: 5}]
+    meganations_fcu.310: [{meridian: 10}, {meridian: -10}]
+    meganations_fcu.311: [{meridian: 5}, {meridian: -10}]
+    meganations_fcu.901: [{obsidian: 10}, {obsidian: -10}]
 
   # cada mes: `cuando` -> cuánto cambia el humor de cada una
   situacion:

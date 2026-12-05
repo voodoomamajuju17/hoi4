@@ -14744,13 +14744,24 @@ scripted_effects:
     # rebela y se alía con las Tierras Sin Ley)
     # 2026-11-23 (simulador de rebeliones: pasaba en el 100% de las partidas; el usuario: "bajar la posibilidad
     # que suceda"): ya no es fija. Desde 2103.3, solo con la Unión bajo 50% de estabilidad, 1% por mes.
+    # 2026-12-05 (paso 2 del humor de las Cuatro): con Meridian Hostil (humor bajo 25) la chance sube a 3% por mes.
     - effect: if
       when: {date_after: 2103.3.1, not_flag: FCU_cadena_meridian, civil_war: false, stability_below: 0.5}
       then:
       - effect: random
         options:
-        - {weight: 99, effects: []}
+        - weight: 99
+          skip_if: {variable_below: {var: FCU_humor_meridian, value: 25}}
+          effects: []
+        - weight: 97
+          skip_if: {not: {variable_below: {var: FCU_humor_meridian, value: 25}}}
+          effects: []
         - weight: 1
+          effects:
+          - {effect: flag, value: FCU_cadena_meridian}
+          - {effect: event, id: meganations_fcu.310, days: 1}
+        - weight: 2
+          skip_if: {not: {variable_below: {var: FCU_humor_meridian, value: 25}}}
           effects:
           - {effect: flag, value: FCU_cadena_meridian}
           - {effect: event, id: meganations_fcu.310, days: 1}

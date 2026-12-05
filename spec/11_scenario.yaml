@@ -597,6 +597,8 @@ ficha_lider:
       CRM: [230, 40, 40]     # Comuna Roja: rojo de alarma
       CDM: [40, 110, 220]    # Cruz del Mar: azul de altamar
       JUNTA: [255, 120, 20]  # Sol Negro: el borde naranja del eclipse
+      MRD: [255, 150, 30]    # Meridian: el naranja de su chevrón (2026-12-05)
+      FNA: [70, 190, 110]    # Frente Nacionalista: verde de las banderas (2026-12-05)
     # las facciones que no son un país fijo (bandos de guerra civil y el Kongo libre) se reconocen por su
     # nombre cosmético; la Orden del Sol Negro gana sobre el color de NAS si se queda con su nombre
     who:
@@ -607,6 +609,8 @@ ficha_lider:
       LGP: "has_cosmetic_tag = ZWM_LEGION_PERDIDA"
       CRM: "has_cosmetic_tag = SHD_COMUNA_ROJA"
       CDM: "has_cosmetic_tag = HSN_CRUZADA"
+      MRD: "has_cosmetic_tag = FCU_MERIDIAN"
+      FNA: "has_cosmetic_tag = APF_NACIONALISTAS"
       JUNTA: "OR = { has_cosmetic_tag = NAS_GENERALES has_cosmetic_tag = NAS_JUNTA }"
       NAS: "tag = NAS NOT = { has_cosmetic_tag = NAS_JUNTA }"
     # 2026-11-05 (captura de Política con la FCU, "los celestes están desalineados"):

@@ -1334,6 +1334,8 @@ def pedidos() -> None:
                ("ZSL",)),
               # 2026-12-05: las imágenes de los 65 eventos de las facciones (spec/58); una clave que termina en
               # punto es un prefijo literal del id
+              ("0_MERIDIAN_Y_FRENTE.txt", "Meridian y el Frente Nacionalista Africano (2026-12-05): pines, azulejos y retratos",
+               ("MRD", "FNA")),
               ("0_EVENTOS_FACCIONES.txt", "los eventos de las facciones con árbol propio (2026-12-05)",
                ("meganations_facciones.",))]
     # 2026-12-04: los pines que se rehacen van en su propio archivo (no se repiten en el de su tanda)

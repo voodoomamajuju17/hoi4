@@ -82,7 +82,9 @@ OVERLAY_FILES = ["22_mecanicas_v4.yaml", "23_rumbo_2120.yaml", "24_japon.yaml", 
                  "54_legion_perdida.yaml", "55_comuna_roja.yaml", "56_cruz_del_mar.yaml",
                  # 2026-12-04: Nueva Seleucia, país propio que nace en Bagdad (reemplaza el Puente de Persia)
                  "57_nueva_seleucia.yaml",
-                 "58_eventos_facciones.yaml"]
+                 "58_eventos_facciones.yaml",
+                 # 2026-12-05: Meridian y el Frente Nacionalista Africano con árbol propio
+                 "59_meridian.yaml", "60_frente_nacionalista.yaml"]
 
 
 def merge_overlay(raw: dict[str, Any], overlay: dict[str, Any], filename: str) -> None:

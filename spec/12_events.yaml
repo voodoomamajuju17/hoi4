@@ -3380,9 +3380,9 @@ namespaces:
         picture: GFX_report_event_generic_rally
         title: {english: Meridian Stops Paying, spanish: Meridian Deja de Pagar}
         desc:
-          english: 'Meridian Water & Power, the corporation that lost the southern water at Iguazú, has stopped paying its share to the Directorate. Its
+          english: 'Meridian Kinetics, the arms corporation of the Four, has stopped paying its share to the Directorate. Its
             security divisions are moving into the Midwest, where the Lawless Lands sell fuel and men to anyone who pays.'
-          spanish: 'Meridian Water & Power, la corporación que perdió el agua del sur en Iguazú, dejó de pagarle su parte al Directorio. Sus divisiones
+          spanish: 'Meridian Kinetics, la corporación de las armas de las Cuatro, dejó de pagarle su parte al Directorio. Sus divisiones
             de seguridad se están mudando al Medio Oeste, donde las Tierras Sin Ley le venden combustible y hombres a quien pague.'
         options:
         - name: {english: Buy back their loyalty., spanish: Comprarles la lealtad.}
@@ -3441,6 +3441,16 @@ namespaces:
                 portrait: gfx/leaders/FCU/rebelde_ezra_vance.dds
               effects:
               - {effect: run, value: MEGANATIONS_hermandad_sin_ley}
+              # 2026-12-05: su propio árbol (spec/59_meridian.yaml), sus personajes y sus eventos (spec/58)
+              - {effect: flag, value: MEGANATIONS_rebelde}
+              - {effect: focus_tree, value: meganations_meridian_focus}
+              - {effect: flag, value: MN_faccion_MRD}
+              - {effect: recruit, character: MRD_mariscal_renata_kowalski}
+              - {effect: recruit, character: MRD_gen_tyrell_banks}
+              - {effect: recruit, character: MRD_gen_hollis_crane}
+              - {effect: recruit, character: MRD_gen_luz_marina_ochoa}
+              - {effect: recruit, character: MRD_alm_peter_lindgren}
+              - {effect: recruit, character: MRD_cfo_adaeze_nwosu}
           - effect: scope
             target: ZAN
             effects:
@@ -15078,6 +15088,15 @@ namespaces:
               portrait: gfx/leaders/APF/APF_lider_rebelde.dds
             effects:
             - {effect: flag, value: MEGANATIONS_rebelde}
+            # 2026-12-05: su propio árbol (spec/60_frente_nacionalista.yaml), sus personajes y sus eventos (spec/58)
+            - {effect: focus_tree, value: meganations_frente_nacionalista_focus}
+            - {effect: flag, value: MN_faccion_FNA}
+            - {effect: recruit, character: FNA_mariscal_ngozi_eze}
+            - {effect: recruit, character: FNA_gen_ibrahima_sarr}
+            - {effect: recruit, character: FNA_gen_tsehay_bekele}
+            - {effect: recruit, character: FNA_gen_chukwuemeka_nwankwo}
+            - {effect: recruit, character: FNA_cmdte_ama_owusu}
+            - {effect: recruit, character: FNA_canciller_fatou_ndiaye}
             - {effect: dynamic_modifier, id: MEGANATIONS_independencia_nacional, days: 365}
         - effect: if
           when: {country: {tag: ZET, when: {subject_of: APF}}}

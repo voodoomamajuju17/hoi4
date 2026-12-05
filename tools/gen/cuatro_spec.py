@@ -3,10 +3,10 @@
 A partir de las fichas de cada corporación, la situación mensual, los asesores y las decisiones:
   - las variables FCU_humor_<corp> (arrancan en 50), FCU_sabotajes_<corp> y FCU_razon_1..3 (en la ficha de
     mecánicas del Directorio, para que la historia las ponga al empezar);
-  - el pulso mensual FCU_cuatro_pulso (corre dentro de FCU_pulso_del_directorio): situación, Poder, vuelta a
+  - el pulso mensual FCU_cuatro_pulso (corre dentro de FCU_pulso_del_directorio): situación, vuelta a
     50, Socia (bono), presión (<40) y sabotaje en escalera (<25), y el Golpe de Mercado;
   - lo que hace cada asesor al entrar y al salir (asesor_efectos -> characters.py);
-  - el humor en las decisiones del Directorio;
+  - el humor en las decisiones del Directorio, en los focos de la Unión y en las opciones de sus eventos (paso 2);
   - los eventos (meganations_cuatro), los favores (decisiones) y los bonos de Socia (dynamic_modifiers);
   - el registro de los últimos tres cambios (cuatro_razones -> paneles.py los pone en palabras).
 """
@@ -79,6 +79,26 @@ def expandir(raw: dict[str, Any], cfg: dict) -> None:
     for did, deltas in (cfg.get("decisiones") or {}).items():
         d = todas[did]
         d["effects"] = list(d.get("effects") or []) + razon(deltas, d["name"][EN], d["name"][ES])
+
+    # -- focos y eventos de la Unión (paso 2, 2026-12-05) ----------------------------------------
+    # Cada foco de `focos` firma con sus corporaciones por el registro (con tope): se sacan las sumas sueltas
+    # que tenía (add_variable FCU_humor_*), pero no las que ponen el humor en 0 o 100 (la ruta de Rourke).
+    focos = {f["id"]: f for t_ in [raw["focus_trees"]["trees"]["FCU"]] for b in t_["branches"] for f in b["focuses"]}
+    for fid, deltas in (cfg.get("focos") or {}).items():
+        f = focos[fid]
+        f["reward"] = [r for r in (f.get("reward") or [])
+                       if not (isinstance(r, dict) and r.get("effect") == "add_variable"
+                               and str(r.get("var", "")).startswith("FCU_humor_"))] + razon(deltas, f["name"][EN], f["name"][ES])
+    eventos_ns = raw["events"]["namespaces"]
+    for eid, opciones in (cfg.get("eventos") or {}).items():
+        ns, num = eid.rsplit(".", 1)
+        ev = next(e for e in eventos_ns[ns]["events"] if str(e["id"]) == num)
+        if len(opciones) != len(ev["options"]):
+            raise ValueError(f"cuatro.eventos {eid}: {len(opciones)} firmas para {len(ev['options'])} opciones")
+        for op, deltas in zip(ev["options"], opciones):
+            if deltas:
+                op["effects"] = list(op.get("effects") or []) + razon(
+                    deltas, f"{ev['title'][EN]} ({op['name'][EN]})", f"{ev['title'][ES]} ({op['name'][ES]})")
 
     # -- eventos ------------------------------------------------------------------------------
     eventos: list[dict] = []

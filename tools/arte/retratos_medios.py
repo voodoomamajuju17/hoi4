@@ -173,6 +173,15 @@ MEDIOS: dict[str, tuple[str, str]] = {
     # arte/retratos_medios_llegados.txt); el medio queda para cualquier personaje nuevo.
     # 2026-12-04: Nueva Seleucia, la propaganda de la resurrección en el bolsillo de cada uno
     # 2026-12-05: llegaron los 8 como ESTANDARTES de tela (reemplazan a las monedas): ese es el medio desde ahora
+    # 2026-12-05: Meridian y el Frente Nacionalista (personajes de FCU y APF: el medio va por el prefijo del id)
+    "MRD": ("ANNUAL REPORT PAGE: a full glossy page of the Meridian Free Company's annual report lying on a dark desk, "
+            "the person in a crisp corporate executive photograph with studio lighting, a thin black-and-orange chevron "
+            "band along one edge, a paperclip and a pen on the corner; all small print blurred and illegible.",
+            "each page with its own studio pose, background tone and one prop that fits the role (tablet, helmet, map case)"),
+    "FNA": ("BRASS PLAQUE: a cast brass relief plaque in the style of the Benin court plaques, the person in high relief "
+            "with their own clothes and gear, rosettes and small flags punched around them, warm hand-finished metal with "
+            "dark patina in the recesses, photographed on a dark wooden wall.",
+            "each plaque with a different pose and border pattern, and one object of the role (staff, helmet, folder, pilot helmet)"),
     "ZSL": ("WAR STANDARD: a painted cloth military standard (a hanging banner) of New Seleucia, photographed flat: the "
             "person painted in bold oil on rough canvas with visible weave, frayed edges and stitched hems, a diagonal "
             "band of colour behind (gold, crimson, teal or green), royal purple and sand in the clothing, a small "
@@ -325,7 +334,7 @@ def items(todos: bool = False) -> list[dict]:
         if i["type"] != "leader_portrait" or i["id"] in hechos or i.get("camino"):
             continue
         pre = i["id"].split("_")[0]
-        tag = (pre if pre in ("CSL", "VLH", "ORI") else i["tag"] if i["tag"] in MEDIOS
+        tag = (pre if pre in ("CSL", "VLH", "ORI", "MRD", "FNA") else i["tag"] if i["tag"] in MEDIOS
                else ("JUNTA" if "junta" in i["id"].lower() else i["tag"]))
         if tag not in MEDIOS:
             continue

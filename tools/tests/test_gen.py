@@ -1622,8 +1622,9 @@ def test_leaders_and_ideologies() -> None:
         body = traits.get("leader_traits")
         propios = [k for k in body.keys() if not str(k).startswith("mn_ley_")]
         # 2026-12-04: 110 (se fue el Dioceta de los Dos Ríos con la Nueva Seleucia vieja)
-        # 2026-12-05: 115 (los asesores políticos del Cono Sur, Valhalla, Oriente, Kongo y Nueva Seleucia)
-        check("115 rasgos propios (17 de lideres, 40 de ministros, 8 de inteligencia, 20 del alto mando, 6 de experiencia; 6 de los ministros de Japon y 10 de los de Gran Bretana, 2026-11-01; 3 de los ministros de los finales de las anarquias, 2026-11-20/12-04; 5 de los asesores de las naciones nuevas, 2026-12-05)", len(propios) == 115, str(len(propios)))
+        # 2026-12-05: 115 (los asesores políticos del Cono Sur, Valhalla, Oriente, Kongo y Nueva Seleucia); 117 con
+        # los de Meridian y el Frente Nacionalista
+        check("117 rasgos propios (17 de lideres, 40 de ministros, 8 de inteligencia, 20 del alto mando, 6 de experiencia; 6 de los ministros de Japon y 10 de los de Gran Bretana, 2026-11-01; 3 de los ministros de los finales de las anarquias, 2026-11-20/12-04; 7 de los asesores de las facciones, 2026-12-05)", len(propios) == 117, str(len(propios)))
         # 2026-09-29: "los oficiales deberian dar experiencia, como en vanilla"
         efe_raw = " ".join((mod / "common/characters/EFE_characters.txt").read_text().split())
         chief = efe_raw[efe_raw.index("EFE_mando_beltran_1 = {"):][:900]
@@ -7301,9 +7302,9 @@ def test_eventos_facciones() -> None:
         clave = bloque["when"]["flag"].removeprefix("MN_faccion_")
         cuantos[clave] = len(bloque["then"][0]["options"]) - 1   # menos la opción de "nada"
     check("eventos: 10 por facción grande y 5 por las chicas",
-          cuantos == {"CSL": 10, "VLH": 10, "ORI": 10, "KGO": 10, "ZSL": 10, "LGP": 5, "CRM": 5, "CDM": 5}, str(cuantos))
-    check("eventos: 65, todos con dos opciones y la espera de 75 días",
-          len(evs) == 65 and all(len(e["options"]) == 2 and all({"effect": "flag", "value": o["effects"][-1]["value"], "days": 75}
+          cuantos == {"CSL": 10, "VLH": 10, "ORI": 10, "KGO": 10, "ZSL": 10, "LGP": 5, "CRM": 5, "CDM": 5, "MRD": 10, "FNA": 10}, str(cuantos))
+    check("eventos: 85, todos con dos opciones y la espera de 75 días",
+          len(evs) == 85 and all(len(e["options"]) == 2 and all({"effect": "flag", "value": o["effects"][-1]["value"], "days": 75}
                                                                   == o["effects"][-1] for o in e["options"]) for e in evs))
     with tempfile.TemporaryDirectory() as tmp:
         ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
@@ -7317,6 +7318,51 @@ def test_eventos_facciones() -> None:
               "has_country_flag = MN_faccion_CSL NOT = { has_country_flag = MN_ev_CSL_espera }" in ganchos
               and "factor = 0 has_country_flag = MN_ev_CSL_1 } set_country_flag = MN_ev_CSL_1 country_event = { id = meganations_facciones.1" in ganchos,
               ganchos[ganchos.find("MN_faccion_CSL") - 100:][:400])
+
+
+def test_meridian_y_frente() -> None:
+    # 2026-12-05: "¿Cómo que Meridian no tiene árbol? ... Hacé todo. Limpiá todo lo que haga falta."
+    section("Meridian y el Frente Nacionalista: arbol propio, personajes y el paso 2 del humor de las Cuatro (2026-12-05)")
+    from tools.arte import focos_pin
+    raw = specload.load(REPO_ROOT / "spec").raw
+    trees = raw["focus_trees"]["trees"]
+    pins = {i["id"] for i in focos_pin.items()}
+    for key, madre, ramas in (("MRD", "FCU", ("ejercito", "mar_aire", "industria")), ("FNA", "APF", ("milicias", "alas"))):
+        focos = {f["id"]: f for b in trees[key]["branches"] for f in b["focuses"]}
+        mil = [f for b in trees[madre]["branches"] if b["id"] in ramas for f in b["focuses"]]
+        copia = {f"{key}_{f['id'][len(madre) + 1:]}": f for f in mil}
+        check(f"{key}: tamaño del Cono Sur (35-45 focos)", 35 <= len(focos) <= 45, str(len(focos)))
+        check(f"{key}: las ramas de {madre} foco por foco con su pin, sin su mecánica",
+              all(c in focos and focos[c]["icon"] == f"GFX_focus_{f['id']}" for c, f in copia.items())
+              and all("FCU_humor" not in str(f.get("reward")) and "FCU_razon" not in str(f.get("reward")) for f in focos.values()))
+        propios = [fid for fid in focos if fid not in copia]
+        check(f"{key}: cada foco propio tiene su pin o esta pedido",
+              all((REPO_ROOT / "assets" / key / "goals" / f"{fid}.dds").exists() or fid in pins for fid in propios))
+        suyos = [c for c in raw["leaders"]["characters"] if c["id"].startswith(key + "_")]
+        check(f"{key}: seis personajes con look, fuera de la historia", len(suyos) == 6
+              and all(c.get("look") and c.get("recruit_in_history") is False for c in suyos))
+    fcu = [f for b in trees["FCU"]["branches"] for f in b["focuses"]]
+    firman = [f["id"] for f in fcu if "FCU_razon_anotar" in str(f.get("reward"))]
+    check("paso 2: todos los focos de la Unión firman con su corporación, menos los tres de Rourke que la absorben",
+          len(firman) == len(fcu) - 3 and not any("FCU_humor" in str(r) and "add_variable" in str(r) and "clamp" not in str(f["reward"])
+                                                  for f in fcu for r in f.get("reward") or []), str(len(firman)))
+    evs = raw["events"]["namespaces"]["meganations_fcu"]["events"]
+    check("paso 2: 30 eventos de la Unión mueven el humor (antes 8)", sum("FCU_humor" in str(e) for e in evs) == 30,
+          str(sum("FCU_humor" in str(e) for e in evs)))
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        flat = lambda p: " ".join(p.read_text(encoding="utf-8-sig").split())
+        fcu_ev, lider = flat(mod / "events/meganations_fcu.txt"), flat(mod / "events/meganations_lider.txt")
+        e = lider[lider.index("id = meganations_lider.46 title"):lider.index("id = meganations_lider.47 title")]
+        check("el Frente carga su arbol, su marca y sus personajes",
+              "tree = meganations_frente_nacionalista_focus" in e and "set_country_flag = MN_faccion_FNA" in e
+              and e.count("recruit_character = FNA_") == 6)
+        s = fcu_ev[fcu_ev.index("id = meganations_fcu.312 title"):][:6000]
+        check("Meridian carga su arbol, su marca y sus personajes",
+              "tree = meganations_meridian_focus" in s and "set_country_flag = MN_faccion_MRD" in s
+              and s.count("recruit_character = MRD_") == 6)
+        check("la secesión de Meridian ya no dice Water & Power", "Water & Power" not in fcu_ev)
 
 
 def main() -> int:
@@ -7432,6 +7478,7 @@ def main() -> int:
         test_rebeliones_arboles,
         test_nueva_seleucia,
         test_eventos_facciones,
+        test_meridian_y_frente,
     ):
         test()
 

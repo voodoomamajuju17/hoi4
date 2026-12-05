@@ -1,0 +1,993 @@
+# =============================================================================
+# 60. El Frente Nacionalista Africano: su propio árbol (2026-12-05)
+#     Pedido: "Hacé todo." (como Meridian: árbol, personajes, eventos y color)
+#     Lo particular: el frente de muchas banderas. Una alianza de nacionalismos que tiene que mantenerse
+#     unida: cada pueblo su Estado, y nadie se va hasta que todos sean libres.
+#     Lo carga la rebelión de la Federación (meganations_lider.46). 38 focos: las dos ramas militares
+#     de la Federación (Milicias y Alas, las mismas que el Kongo) y cinco propias.
+#     Generado una vez con un armador; de acá en adelante se edita a mano.
+# =============================================================================
+
+focus_trees:
+  trees:
+    FNA:
+      id: meganations_frente_nacionalista_focus
+      default: false
+      shared: true
+      src: user_request
+      branches:
+      - id: los_reinos_antiguos
+        ai_factor: 1.0
+        name:
+          english: The Old Kingdoms
+          spanish: Los Reinos Antiguos
+        focuses:
+        - id: FNA_los_reinos_antiguos
+          name:
+            english: The Old Kingdoms
+            spanish: Los Reinos Antiguos
+          days: 56
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - FNA_cada_pueblo_su_estado
+          desc:
+            english: 'Mali, Songhai, Kanem, Benin, Zimbabwe: the peoples had states long before anyone drew a border for them. +5% war
+              support.'
+            spanish: 'Malí, Songhai, Kanem, Benín, Zimbabue: los pueblos tenían Estados mucho antes de que alguien les dibujara una
+              frontera. +5% de apoyo a la guerra.'
+          reward:
+          - effect: add_war_support
+            value: 0.05
+        - id: FNA_la_carta_del_manden
+          name:
+            english: The Manden Charter
+            spanish: La Carta del Mandén
+          days: 56
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - FNA_los_reinos_antiguos
+          desc:
+            english: 'Proclaimed in 1236 at Kurukan Fuga: every life is a life. The Front adopts it as its law. +5% stability and -3%
+              consumer goods.'
+            spanish: 'Proclamada en 1236 en Kurukan Fuga: toda vida es una vida. El Frente la adopta como ley. +5% de estabilidad y
+              -3% de bienes de consumo.'
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_manden
+        - id: FNA_los_bronces_de_benin
+          name:
+            english: The Benin Bronzes
+            spanish: Los Bronces de Benín
+          days: 56
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - FNA_los_reinos_antiguos
+          desc:
+            english: The bronzes taken a century and a half ago came home, and stand in every headquarters of the Front. +5% war support.
+            spanish: Los bronces que se llevaron hace siglo y medio volvieron, y están en cada cuartel del Frente. +5% de apoyo a la
+              guerra.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_bronces
+        - id: FNA_el_oro_de_mali
+          name:
+            english: The Gold of Mali
+            spanish: El Oro de Malí
+          days: 63
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - FNA_la_carta_del_manden
+          - FNA_los_bronces_de_benin
+          desc:
+            english: Mansa Musa's pilgrimage crashed the price of gold in Cairo. Ours buys rifles. +100 political power and 2,000 rifles.
+            spanish: La peregrinación de Mansa Musa hizo caer el precio del oro en El Cairo. El nuestro compra fusiles. +100 de poder
+              político y 2.000 fusiles.
+          reward:
+          - effect: add_political_power
+            value: 100
+          - effect: equipment
+            type: infantry_equipment
+            amount: 2000
+        - id: FNA_las_lenguas_propias
+          name:
+            english: Our Own Languages
+            spanish: Las Lenguas Propias
+          days: 70
+          icon: GFX_goal_generic_scientific_exchange
+          prerequisites:
+          - FNA_el_oro_de_mali
+          desc:
+            english: School in the mother tongue, from Hausa to Amharic. +3% research speed and stability.
+            spanish: La escuela en la lengua materna, del hausa al amárico. +3% de velocidad de investigación y de estabilidad.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_lenguas
+      - id: las_fronteras
+        ai_factor: 1.1
+        name:
+          english: The Borders
+          spanish: Las Fronteras
+        focuses:
+        - id: FNA_trazar_las_fronteras
+          name:
+            english: Drawing the Borders
+            spanish: Trazar las Fronteras
+          days: 56
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - FNA_cada_pueblo_su_estado
+          desc:
+            english: For the first time, the borders are drawn by those who live on them. +50 political power.
+            spanish: Por primera vez, las fronteras las dibujan los que viven en ellas. +50 de poder político.
+          reward:
+          - effect: add_political_power
+            value: 50
+        - id: FNA_los_referendos
+          name:
+            english: The Referendums
+            spanish: Los Referendos
+          days: 56
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - FNA_trazar_las_fronteras
+          desc:
+            english: Every disputed valley votes. Not everyone likes the result; everyone voted. +5% stability and political power.
+            spanish: Cada valle en disputa vota. No a todos les gusta el resultado; todos votaron. +5% de estabilidad y de poder político.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_referendos
+        - id: FNA_el_censo_de_los_pueblos
+          name:
+            english: The Census of Peoples
+            spanish: El Censo de los Pueblos
+          days: 56
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - FNA_trazar_las_fronteras
+          desc:
+            english: Every family counted, every people named. +5% recruitable population.
+            spanish: Cada familia contada, cada pueblo nombrado. +5% de población reclutable.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_censo
+        - id: FNA_las_tierras_altas_y_el_cabo
+          name:
+            english: The Highlands and the Cape
+            spanish: Las Tierras Altas y el Cabo
+          days: 63
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - FNA_los_referendos
+          - FNA_el_censo_de_los_pueblos
+          desc:
+            english: They broke away from the Federation the same day as us. Natural allies, if we respect them. +5% war support and
+              +75 political power.
+            spanish: Se separaron de la Federación el mismo día que nosotros. Aliados naturales, si los respetamos. +5% de apoyo a la
+              guerra y +75 de poder político.
+          reward:
+          - effect: add_war_support
+            value: 0.05
+          - effect: add_political_power
+            value: 75
+        - id: FNA_los_pasaportes
+          name:
+            english: The Passports
+            spanish: Los Pasaportes
+          days: 70
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - FNA_las_tierras_altas_y_el_cabo
+          desc:
+            english: A passport for every people, and one shared page that opens every border of the Front. +10% stability.
+            spanish: Un pasaporte para cada pueblo, y una página compartida que abre todas las fronteras del Frente. +10% de estabilidad.
+          reward:
+          - effect: add_stability
+            value: 0.1
+      - id: el_frente
+        ai_factor: 1.5
+        name:
+          english: The Front
+          spanish: El Frente
+        focuses:
+        - id: FNA_cada_pueblo_su_estado
+          name:
+            english: Each People Its Own State
+            spanish: Cada Pueblo su Propio Estado
+          days: 49
+          icon: GFX_goal_generic_national_unity
+          desc:
+            english: 'Not a thousand councils in Lagos: a state for every people, and a front to win them all. +100 political power
+              and +5% war support.'
+            spanish: 'No mil consejos en Lagos: un Estado para cada pueblo, y un frente para ganarlos a todos. +100 de poder político
+              y +5% de apoyo a la guerra.'
+          reward:
+          - effect: add_political_power
+            value: 100
+          - effect: add_war_support
+            value: 0.05
+        - id: FNA_el_general_adeyemi_sow
+          name:
+            english: General Kwame Adeyemi-Sow
+            spanish: El General Kwame Adeyemi-Sow
+          days: 49
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - FNA_cada_pueblo_su_estado
+          desc:
+            english: Half Yoruba, half Wolof, all soldier. The only man every nationalist of the Federation agreed to follow. +75 political
+              power and +5% stability.
+            spanish: Mitad yoruba, mitad wolof, todo soldado. El único hombre al que todos los nacionalistas de la Federación aceptaron
+              seguir. +75 de poder político y +5% de estabilidad.
+          reward:
+          - effect: add_political_power
+            value: 75
+          - effect: add_stability
+            value: 0.05
+        - id: FNA_las_banderas_del_frente
+          name:
+            english: The Flags of the Front
+            spanish: Las Banderas del Frente
+          days: 56
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - FNA_el_general_adeyemi_sow
+          desc:
+            english: Twenty flags fly over the headquarters, none above the others. +5% stability and war support.
+            spanish: Veinte banderas flamean sobre el cuartel general, ninguna más alta que otra. +5% de estabilidad y de apoyo a la
+              guerra.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_banderas
+        - id: FNA_contra_los_mil_consejos
+          name:
+            english: Against the Thousand Councils
+            spanish: Contra los Mil Consejos
+          days: 56
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - FNA_el_general_adeyemi_sow
+          desc:
+            english: The Federation drowns every decision in assemblies. The Front decides. +10% war support.
+            spanish: La Federación ahoga cada decisión en asambleas. El Frente decide. +10% de apoyo a la guerra.
+          reward:
+          - effect: add_war_support
+            value: 0.1
+        - id: FNA_el_consejo_de_las_naciones
+          name:
+            english: The Council of Nations
+            spanish: El Consejo de las Naciones
+          days: 63
+          icon: GFX_goal_generic_political_pressure
+          prerequisites:
+          - FNA_las_banderas_del_frente
+          - FNA_contra_los_mil_consejos
+          desc:
+            english: One seat per people, one voice per seat, and the General has the last word. +15% political power.
+            spanish: Una silla por pueblo, una voz por silla, y el General tiene la última palabra. +15% de poder político.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_consejo
+        - id: FNA_el_pacto_del_frente
+          name:
+            english: The Pact of the Front
+            spanish: El Pacto del Frente
+          days: 70
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - FNA_el_consejo_de_las_naciones
+          desc:
+            english: 'A front of nationalisms is held together by one promise: nobody leaves until all are free. +10% stability and
+              +50 political power.'
+            spanish: 'Un frente de nacionalismos se sostiene con una sola promesa: nadie se va hasta que todos sean libres. +10% de
+              estabilidad y +50 de poder político.'
+          reward:
+          - effect: add_stability
+            value: 0.1
+          - effect: add_political_power
+            value: 50
+        - id: FNA_el_africa_de_las_naciones
+          name:
+            english: The Africa of Nations
+            spanish: El África de las Naciones
+          days: 105
+          icon: GFX_goal_generic_national_unity
+          prerequisites:
+          - FNA_el_pacto_del_frente
+          - FNA_las_lenguas_propias
+          - FNA_los_pasaportes
+          - FNA_la_disciplina_del_frente
+          desc:
+            english: 'Many states, one front: the answer to the Federation. +10% stability, war support and defence, +20% political
+              power.'
+            spanish: 'Muchos Estados, un solo frente: la respuesta a la Federación. +10% de estabilidad, apoyo a la guerra y defensa,
+              +20% de poder político.'
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_africa
+      - id: el_ejercito_de_las_naciones
+        ai_factor: 1.2
+        name:
+          english: The Army of Nations
+          spanish: El Ejército de las Naciones
+        focuses:
+        - id: FNA_un_regimiento_por_pueblo
+          name:
+            english: A Regiment for Every People
+            spanish: Un Regimiento por Pueblo
+          days: 56
+          icon: GFX_goal_generic_allies_build_infantry
+          prerequisites:
+          - FNA_cada_pueblo_su_estado
+          desc:
+            english: Each people raises its own regiment, with its own flag and its own songs. +10% morale and +5% organisation.
+            spanish: Cada pueblo levanta su propio regimiento, con su bandera y sus canciones. +10% de moral y +5% de organización.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_regimientos
+        - id: FNA_los_veteranos_de_la_federacion
+          name:
+            english: The Federation's Veterans
+            spanish: Los Veteranos de la Federación
+          days: 56
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - FNA_cada_pueblo_su_estado
+          desc:
+            english: Half our officers served in the Council Militias. They know exactly how the Federation fights. +5% attack.
+            spanish: La mitad de nuestros oficiales sirvieron en las Milicias de los Consejos. Saben exactamente cómo pelea la Federación.
+              +5% de ataque.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_veteranos
+        - id: FNA_la_guardia_del_general
+          name:
+            english: The General's Guard
+            spanish: La Guardia del General
+          days: 63
+          icon: GFX_goal_generic_defence
+          prerequisites:
+          - FNA_un_regimiento_por_pueblo
+          - FNA_los_veteranos_de_la_federacion
+          desc:
+            english: One man from every regiment, around the General day and night. 6 divisions.
+            spanish: Un hombre de cada regimiento, alrededor del General día y noche. 6 divisiones.
+          reward:
+          - effect: ensure_template
+            name: Guardia del Frente
+            regiments:
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - infantry
+            - artillery_brigade
+            - artillery_brigade
+          - effect: create_units
+            template: Guardia del Frente
+            name: Guardia del Frente
+            count: 6
+            experience: 0.4
+        - id: FNA_las_banderas_en_el_frente
+          name:
+            english: Flags at the Front
+            spanish: Las Banderas en el Frente
+          days: 56
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - FNA_la_guardia_del_general
+          desc:
+            english: Every unit carries its people's flag into battle. +25 army experience and +5% war support.
+            spanish: Cada unidad lleva al combate la bandera de su pueblo. +25 de experiencia del ejército y +5% de apoyo a la guerra.
+          reward:
+          - effect: army_experience
+            value: 25
+          - effect: add_war_support
+            value: 0.05
+        - id: FNA_la_disciplina_del_frente
+          name:
+            english: The Discipline of the Front
+            spanish: La Disciplina del Frente
+          days: 70
+          icon: GFX_goal_generic_army_doctrines
+          prerequisites:
+          - FNA_las_banderas_en_el_frente
+          desc:
+            english: One order, twenty languages, and it is understood the first time. +5% organisation and breakthrough.
+            spanish: Una orden, veinte lenguas, y se entiende a la primera. +5% de organización y de penetración.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_disciplina
+      - id: la_economia_nacional
+        ai_factor: 1.0
+        name:
+          english: The National Economy
+          spanish: La Economía Nacional
+        focuses:
+        - id: FNA_nacionalizar_las_minas
+          name:
+            english: Nationalise the Mines
+            spanish: Nacionalizar las Minas
+          days: 56
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites:
+          - FNA_cada_pueblo_su_estado
+          desc:
+            english: Each people owns what lies beneath its land. +5% factory output and +10% local resources.
+            spanish: Cada pueblo es dueño de lo que tiene bajo su tierra. +5% de producción de fábricas y +10% de recursos locales.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_minas
+        - id: FNA_los_puertos_propios
+          name:
+            english: Our Own Ports
+            spanish: Los Puertos Propios
+          days: 63
+          icon: GFX_goal_generic_trade
+          prerequisites:
+          - FNA_nacionalizar_las_minas
+          desc:
+            english: 'No more Federation port authority: every coastal people runs its own harbour. Two dockyards.'
+            spanish: 'Basta de autoridad portuaria de la Federación: cada pueblo costero maneja su puerto. Dos astilleros.'
+          reward:
+          - effect: build
+            building: dockyard
+            level: 2
+        - id: FNA_el_cacao_y_el_oro
+          name:
+            english: Cocoa and Gold
+            spanish: El Cacao y el Oro
+          days: 63
+          icon: GFX_goal_generic_construct_mil_factory
+          prerequisites:
+          - FNA_nacionalizar_las_minas
+          desc:
+            english: What the world buys from us pays for what we need to stay free. Two military factories.
+            spanish: Lo que el mundo nos compra paga lo que necesitamos para seguir libres. Dos fábricas militares.
+          reward:
+          - effect: build
+            building: arms_factory
+            level: 2
+        - id: FNA_el_mercado_de_las_naciones
+          name:
+            english: The Market of Nations
+            spanish: El Mercado de las Naciones
+          days: 70
+          icon: GFX_goal_generic_construct_civ_factory
+          prerequisites:
+          - FNA_los_puertos_propios
+          - FNA_el_cacao_y_el_oro
+          desc:
+            english: Free trade between free peoples. +10% construction speed and -5% consumer goods.
+            spanish: Comercio libre entre pueblos libres. +10% de velocidad de construcción y -5% de bienes de consumo.
+          reward:
+          - effect: dynamic_modifier
+            id: MEGANATIONS_fna_mercado
+      - id: milicias
+        ai_factor: 1.2
+        name:
+          english: The Council Militias
+          spanish: Milicias de los Consejos
+        focuses:
+        - id: FNA_milicias_regulares
+          name:
+            english: Regular Militias
+            spanish: Milicias Regulares
+          days: 49
+          icon: GFX_focus_APF_milicias_regulares
+          prerequisites:
+          - FNA_cada_pueblo_su_estado
+          desc:
+            english: The militias become an army.
+            spanish: Las milicias se vuelven ejército.
+          reward:
+          - effect: army_experience
+            value: 10
+          - effect: tech_bonus
+            category: infantry_weapons
+            bonus: 0.5
+            uses: 2
+          - effect: remove_idea
+            value: APF_milicias_sin_fusiles
+        - id: FNA_instructores
+          name:
+            english: Instructors
+            spanish: Instructores
+          days: 49
+          icon: GFX_focus_APF_instructores
+          prerequisites:
+          - FNA_milicias_regulares
+          desc:
+            english: Veterans teach villagers to be soldiers.
+            spanish: Los veteranos les enseñan a los aldeanos a ser soldados.
+          reward:
+          - effect: tech_bonus
+            category:
+            - support_tech
+            - support
+            bonus: 0.5
+            uses: 1
+          - effect: add_ideas
+            value: APF_espiritu_instructores
+        - id: FNA_guerra_de_movimiento
+          name:
+            english: War of Movement
+            spanish: Guerra de Movimiento
+          days: 63
+          icon: GFX_focus_APF_guerra_de_movimiento
+          prerequisites:
+          - FNA_milicias_regulares
+          desc:
+            english: A continent is too big to hold still.
+            spanish: Un continente es demasiado grande para quedarse quieto.
+          reward:
+          - effect: army_experience
+            value: 75
+        - id: FNA_infanteria_ligera
+          name:
+            english: Light Infantry
+            spanish: Infantería Ligera
+          days: 49
+          icon: GFX_focus_APF_infanteria_ligera
+          prerequisites:
+          - FNA_instructores
+          - FNA_guerra_de_movimiento
+          desc:
+            english: Fast, cheap and everywhere.
+            spanish: Rápida, barata y en todos lados.
+          reward:
+          - effect: army_experience
+            value: 10
+          - effect: add_ideas
+            value: APF_espiritu_infanteria_ligera
+        - id: FNA_defensa_de_la_aldea
+          name:
+            english: Defence of the Village
+            spanish: Defensa de la Aldea
+          days: 49
+          icon: GFX_focus_APF_defensa_de_la_aldea
+          prerequisites:
+          - FNA_infanteria_ligera
+          desc:
+            english: Every village knows how to hold.
+            spanish: Cada aldea sabe resistir.
+          reward:
+          - effect: tech_bonus
+            category: artillery
+            bonus: 0.5
+            uses: 2
+        - id: FNA_el_general_del_congreso
+          name:
+            english: The General of the Congress
+            spanish: El General del Congreso
+          days: 84
+          icon: GFX_focus_APF_el_general_del_congreso
+          prerequisites:
+          - FNA_defensa_de_la_aldea
+          desc:
+            english: A general elected by the councils.
+            spanish: Un general elegido por los consejos.
+          reward:
+          - effect: army_experience
+            value: 75
+          - effect: army_experience
+            value: 75
+      - id: alas
+        ai_factor: 0.7
+        name:
+          english: Wings of the Continent
+          spanish: Alas del Continente
+        focuses:
+        - id: FNA_alas_del_continente
+          name:
+            english: Wings of the Continent
+            spanish: Alas del Continente
+          days: 49
+          icon: GFX_focus_APF_alas_del_continente
+          prerequisites:
+          - FNA_cada_pueblo_su_estado
+          desc:
+            english: An air force for a whole continent.
+            spanish: Una aviación para un continente entero.
+          reward:
+          - effect: air_experience
+            value: 25
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 2
+        - id: FNA_red_de_aerodromos
+          name:
+            english: The Airfield Network
+            spanish: La Red de Aeródromos
+          days: 49
+          icon: GFX_focus_APF_red_de_aerodromos
+          prerequisites:
+          - FNA_alas_del_continente
+          desc:
+            english: Runways from the desert to the jungle.
+            spanish: Pistas del desierto a la selva.
+          reward:
+          - effect: build
+            building: air_base
+            level: 3
+        - id: FNA_apoyo_cercano
+          name:
+            english: Close Support
+            spanish: Apoyo Cercano
+          days: 49
+          icon: GFX_focus_APF_apoyo_cercano
+          prerequisites:
+          - FNA_alas_del_continente
+          desc:
+            english: Planes that fly with the militias.
+            spanish: Aviones que vuelan con las milicias.
+          reward:
+          - effect: air_experience
+            value: 50
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 1
+        - id: FNA_cazas_del_sahel
+          name:
+            english: Sahel Fighters
+            spanish: Cazas del Sahel
+          days: 63
+          icon: GFX_focus_APF_cazas_del_sahel
+          prerequisites:
+          - FNA_red_de_aerodromos
+          - FNA_apoyo_cercano
+          desc:
+            english: Fighters built for sand and heat.
+            spanish: Cazas hechos para la arena y el calor.
+          reward:
+          - effect: tech_bonus
+            category: air_equipment
+            bonus: 0.5
+            uses: 2
+        - id: FNA_paracaidistas
+          name:
+            english: Paratroopers
+            spanish: Paracaidistas
+          days: 49
+          icon: GFX_focus_APF_paracaidistas
+          prerequisites:
+          - FNA_cazas_del_sahel
+          desc:
+            english: Where there are no roads, the Front arrives from the sky.
+            spanish: Donde no hay caminos, el Frente llega desde el cielo.
+          reward:
+          - effect: army_experience
+            value: 25
+          - effect: add_manpower
+            value: 20000
+        - id: FNA_la_armada_del_golfo
+          name:
+            english: The Gulf Navy
+            spanish: La Armada del Golfo
+          days: 84
+          icon: GFX_focus_APF_la_armada_del_golfo
+          prerequisites:
+          - FNA_paracaidistas
+          desc:
+            english: The Front founds a navy in the Gulf of Guinea.
+            spanish: El Frente funda una armada en el Golfo de Guinea.
+          reward:
+          - effect: build
+            building: dockyard
+            level: 2
+          - effect: tech_bonus
+            category: naval_equipment
+            bonus: 0.5
+            uses: 2
+          - effect: navy_experience
+            value: 25
+decisions:
+  dynamic_modifiers:
+  - id: MEGANATIONS_fna_banderas
+    country: null
+    name:
+      english: The Flags of the Front
+      spanish: Las Banderas del Frente
+    desc:
+      english: Twenty flags, one front.
+      spanish: Veinte banderas, un solo frente.
+    modifiers:
+      stability_factor: 0.05
+      war_support_factor: 0.05
+  - id: MEGANATIONS_fna_consejo
+    country: null
+    name:
+      english: The Council of Nations
+      spanish: El Consejo de las Naciones
+    desc:
+      english: One seat per people, one voice per seat.
+      spanish: Una silla por pueblo, una voz por silla.
+    modifiers:
+      political_power_gain: 0.15
+  - id: MEGANATIONS_fna_africa
+    country: null
+    name:
+      english: The Africa of Nations
+      spanish: El África de las Naciones
+    desc:
+      english: Many states, one front.
+      spanish: Muchos Estados, un solo frente.
+    modifiers:
+      stability_factor: 0.1
+      war_support_factor: 0.1
+      army_defence_factor: 0.1
+      political_power_gain: 0.2
+  - id: MEGANATIONS_fna_manden
+    country: null
+    name:
+      english: The Manden Charter
+      spanish: La Carta del Mandén
+    desc:
+      english: Every life is a life.
+      spanish: Toda vida es una vida.
+    modifiers:
+      stability_factor: 0.05
+      consumer_goods_factor: -0.03
+  - id: MEGANATIONS_fna_bronces
+    country: null
+    name:
+      english: The Benin Bronzes
+      spanish: Los Bronces de Benín
+    desc:
+      english: They came home.
+      spanish: Volvieron a casa.
+    modifiers:
+      war_support_factor: 0.05
+  - id: MEGANATIONS_fna_lenguas
+    country: null
+    name:
+      english: Our Own Languages
+      spanish: Las Lenguas Propias
+    desc:
+      english: School in the mother tongue.
+      spanish: La escuela en la lengua materna.
+    modifiers:
+      research_speed_factor: 0.03
+      stability_factor: 0.03
+  - id: MEGANATIONS_fna_referendos
+    country: null
+    name:
+      english: The Referendums
+      spanish: Los Referendos
+    desc:
+      english: Every border voted.
+      spanish: Cada frontera, votada.
+    modifiers:
+      stability_factor: 0.05
+      political_power_gain: 0.05
+  - id: MEGANATIONS_fna_censo
+    country: null
+    name:
+      english: The Census of Peoples
+      spanish: El Censo de los Pueblos
+    desc:
+      english: We know who we are.
+      spanish: Sabemos quiénes somos.
+    modifiers:
+      recruitable_population_factor: 0.05
+  - id: MEGANATIONS_fna_regimientos
+    country: null
+    name:
+      english: A Regiment for Every People
+      spanish: Un Regimiento por Pueblo
+    desc:
+      english: Each with its own flag.
+      spanish: Cada uno con su bandera.
+    modifiers:
+      army_morale_factor: 0.1
+      army_org_factor: 0.05
+  - id: MEGANATIONS_fna_veteranos
+    country: null
+    name:
+      english: The Federation's Veterans
+      spanish: Los Veteranos de la Federación
+    desc:
+      english: They know how the councils fight.
+      spanish: Saben cómo pelean los consejos.
+    modifiers:
+      army_attack_factor: 0.05
+  - id: MEGANATIONS_fna_disciplina
+    country: null
+    name:
+      english: The Discipline of the Front
+      spanish: La Disciplina del Frente
+    desc:
+      english: One order, twenty languages.
+      spanish: Una orden, veinte lenguas.
+    modifiers:
+      army_org_factor: 0.05
+      breakthrough_factor: 0.05
+  - id: MEGANATIONS_fna_minas
+    country: null
+    name:
+      english: Nationalised Mines
+      spanish: Las Minas Nacionalizadas
+    desc:
+      english: Each people owns what lies beneath it.
+      spanish: Cada pueblo es dueño de lo que tiene abajo.
+    modifiers:
+      industrial_capacity_factory: 0.05
+      local_resources_factor: 0.1
+  - id: MEGANATIONS_fna_mercado
+    country: null
+    name:
+      english: The Market of Nations
+      spanish: El Mercado de las Naciones
+    desc:
+      english: Free trade between free peoples.
+      spanish: Comercio libre entre pueblos libres.
+    modifiers:
+      production_speed_buildings_factor: 0.1
+      consumer_goods_factor: -0.05
+# -----------------------------------------------------------------------------
+# Personajes (2026-12-05): mariscal, generales, almirante o jefe de aviación y un asesor político,
+# con su retrato. Los recluta la rebelión al nacer (no están en la historia).
+# -----------------------------------------------------------------------------
+leaders:
+  leader_traits:
+  - id: fna_min_la_voz_de_las_naciones
+    name:
+      english: Voice of the Nations
+      spanish: La Voz de las Naciones
+    modifiers:
+      stability_factor: 0.05
+      political_power_gain: 0.05
+    src: user_request
+  characters:
+  - id: FNA_mariscal_ngozi_eze
+    country: APF
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Marshal Ngozi Eze
+        spanish: Mariscala Ngozi Eze
+    born: 2053
+    lore: Igbo de Enugu, la mejor oficial de estado mayor de la Federación hasta que se fue con el Frente. Organiza veinte ejércitos
+      como si fueran uno.
+    roles:
+      field_marshal:
+        skill: 5
+        attack_skill: 4
+        defense_skill: 4
+        planning_skill: 5
+        logistics_skill: 4
+        traits:
+        - organizer
+        - defensive_doctrine
+    portrait:
+      path: gfx/leaders/APF/FNA_mariscal_ngozi_eze.dds
+      role: army
+      status: placeholder
+    look: a Nigerian Igbo woman field marshal in her late forties, very dark skin, close-cropped grey hair, calm commanding gaze, an
+      olive-green field uniform with a sash of many small flag ribbons; African Nationalist Front, year 2100s.
+  - id: FNA_gen_ibrahima_sarr
+    country: APF
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Ibrahima Sarr
+        spanish: General Ibrahima Sarr
+    born: 2061
+    lore: Senegalés, jinete del Sahel. Mueve columnas de camionetas por el desierto como su abuelo movía caballos.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 4
+        defense_skill: 3
+        planning_skill: 4
+        logistics_skill: 4
+        traits:
+        - desert_fox
+    portrait:
+      path: gfx/leaders/APF/FNA_gen_ibrahima_sarr.dds
+      role: army
+      status: placeholder
+    look: a tall Senegalese general in his early forties, dark skin, a thin moustache, an indigo desert turban, a sand-coloured uniform
+      with a leather bandolier, dust goggles around his neck; African Nationalist Front, year 2100s.
+  - id: FNA_gen_tsehay_bekele
+    country: APF
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Tsehay Bekele
+        spanish: General Tsehay Bekele
+    born: 2064
+    lore: Etíope de las tierras altas. Pelea en las montañas como si las montañas fueran de ella, porque lo son.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 3
+        defense_skill: 5
+        planning_skill: 4
+        logistics_skill: 3
+        traits:
+        - hill_fighter
+        - infantry_leader
+    portrait:
+      path: gfx/leaders/APF/FNA_gen_tsehay_bekele.dds
+      role: army
+      status: placeholder
+    look: an Ethiopian woman general in her late thirties, high cheekbones, braided hair under a green field cap, a white netela shawl
+      over a camouflage jacket, a walking staff; African Nationalist Front, year 2100s.
+  - id: FNA_gen_chukwuemeka_nwankwo
+    country: APF
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: General Chukwuemeka Nwankwo
+        spanish: General Chukwuemeka Nwankwo
+    born: 2059
+    lore: Veterano de las Milicias de los Consejos. Conoce cada sendero del delta y cada trampa que les enseñó a poner.
+    roles:
+      corps_commander:
+        skill: 4
+        attack_skill: 4
+        defense_skill: 4
+        planning_skill: 3
+        logistics_skill: 3
+        traits:
+        - jungle_rat
+        - infantry_leader
+    portrait:
+      path: gfx/leaders/APF/FNA_gen_chukwuemeka_nwankwo.dds
+      role: army
+      status: placeholder
+    look: a stocky Nigerian general in his forties, round face, a scar under one eye, a red beret, a jungle-camouflage uniform with
+      rolled sleeves, a machete in a leather sheath; African Nationalist Front, year 2100s.
+  - id: FNA_cmdte_ama_owusu
+    country: APF
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Commandant Ama Owusu
+        spanish: Comandante Ama Owusu
+    born: 2067
+    lore: Piloto de caza de Accra. Se llevó al Frente la escuadrilla entera, y sus aviones vuelan con los colores de cada pueblo pintados
+      en la cola.
+    roles:
+      advisor:
+        slot: air_chief
+        cost: 100
+        ledger: air
+        traits:
+        - mn_mando_aire_superioridad
+    portrait:
+      path: gfx/leaders/APF/FNA_cmdte_ama_owusu.dds
+      role: army
+      status: placeholder
+    look: a Ghanaian woman fighter pilot in her early thirties, short hair, a confident grin, an olive flight suit with a kente-pattern
+      scarf, a pilot's helmet under her arm; African Nationalist Front, year 2100s.
+  - id: FNA_canciller_fatou_ndiaye
+    country: APF
+    src: user_request
+    recruit_in_history: false
+    name:
+      regnal:
+        english: Chancellor Fatou Ndiaye
+        spanish: Canciller Fatou Ndiaye
+    born: 2056
+    lore: 'Diplomática senegalesa. Su trabajo es imposible: que veinte banderas firmen el mismo papel. Lo logra casi siempre.'
+    roles:
+      advisor:
+        slot: political_advisor
+        cost: 150
+        traits:
+        - fna_min_la_voz_de_las_naciones
+    portrait:
+      path: gfx/leaders/APF/FNA_canciller_fatou_ndiaye.dds
+      role: civilian
+      status: placeholder
+    look: an elegant Senegalese woman diplomat in her late forties, a bright yellow-and-green headwrap, gold earrings, a flowing boubou
+      in deep blue, a leather document folder, a patient wise smile; African Nationalist Front, year 2100s.
