@@ -12187,7 +12187,7 @@ namespaces:
           english: Call every warlord of the world to a Union.
           spanish: Convocar a todos los señores de la guerra del mundo a una Unión.
         effects:
-        - {effect: create_faction, value: {english: "The Warlords' Union", spanish: "La Unión de los Señores de la Guerra"}}
+        - {effect: create_faction, value: {english: "The Warlords' Union", spanish: "La Unión de los Señores de la Guerra"}, emblem: ZWE}
         - effect: if
           when: {country_exists: ZWI}
           then:
@@ -12396,7 +12396,7 @@ namespaces:
       options:
       - name: {english: The Pact of the Desert and the River., spanish: El Pacto del Desierto y el Río.}
         effects:
-        - {effect: create_faction, value: {english: "The Pact of the Desert and the River", spanish: "El Pacto del Desierto y el Río"}}
+        - {effect: create_faction, value: {english: "The Pact of the Desert and the River", spanish: "El Pacto del Desierto y el Río"}, emblem: ZWI}
         - {effect: add_to_faction, value: ZWM}
         - {effect: add_to_war_of, ally: ZWM}
         - {effect: event, id: meganations_zwi.11, days: 1, target: ZWM}
@@ -14988,7 +14988,7 @@ namespaces:
             - effect: if
               when: {country_exists: ZWI}
               then:
-              - {effect: create_faction, value: {english: "The Alliance of Sea and Faith", spanish: "La Alianza del Mar y la Fe"}}
+              - {effect: create_faction, value: {english: "The Alliance of Sea and Faith", spanish: "La Alianza del Mar y la Fe"}, emblem: CDM}
               - {effect: add_to_faction, value: ZWI}
       src: user_request
     - id: 44

@@ -24,7 +24,7 @@ Archivos:
   0_NUEVA_SELEUCIA.txt: 4
   0_REBELIONES_123.txt: 18
   0_CONO_SUR.txt: 6
-  0_TODO_LO_QUE_FALTA.txt: 36
+  0_TODO_LO_QUE_FALTA.txt: 40
   0_MATERIALES_GUI.txt: 0 (llegaron todas)
   0_RETRATOS_MEDIOS.txt: 34
   0_RETRATOS_LEYENDAS.txt: 0 (llegaron todos)
@@ -40,3 +40,4 @@ Archivos:
   62_infanteria_detalle.txt: 9
   63_pantalla_doctrinas.txt: 0
   64_infanteria_facciones.txt: 0
+  66_emblemas_alianzas.txt: 4

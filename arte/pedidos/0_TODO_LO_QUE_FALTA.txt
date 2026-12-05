@@ -1,4 +1,4 @@
-# 36 pedidos: todo lo que falta, en un solo archivo (para generar por API).
+# 40 pedidos: todo lo que falta, en un solo archivo (para generar por API).
 # Cada bloque ASSET_REQUEST es una imagen. Usar en el prompt style + material (si hay) +
 # description, adjuntar reference_image (está en pedidos.zip, misma ruta) y guardar con filename.
 
@@ -64,6 +64,42 @@ size: 624x840 (proporción 156x210; más grande con la misma proporción está b
 style: photorealistic painted portrait matching the existing leader portraits of this Hearts of Iron IV mod: realistic skin pores, hair and fabric weave, subtle painterly softness, rich but natural colour grading, cinematic and believable near-future clothing of the year 2100 (not a sci-fi costume), no helmet or mask covering the face, no text, no letters, no numbers, no logos with words, no watermark, no frame, no border
 description: WHO: Nobody (Nadie), the faceless leader of the Uncounted who rebel against being counted in the Lawless Lands. PERSON: an adult of unknown age and origin whose face is hidden on purpose: a black cloth wrapped around the head and lower face, only the eyes visible, eyes steady and watchful. This is the ONE exception to the no-mask rule: the face must stay hidden, the eyes are the portrait. Expression: silent, patient, impossible to identify. CLOTHING: a patched dark coat made of mismatched pieces of old uniforms, all name tapes and numbers cut off. DETAIL: a burning census form held in one gloved hand. FRAMING: vertical 3:4 bust portrait (for example 624x840). The frame cuts at mid-chest; the top of the head sits about 7% below the top edge; the eyes are on the upper-third line; the subject is centred and fills about 70% of the width. Anything held stays inside the frame at chest height. CAMERA: eye level, 85mm portrait lens at f/2.8, the eyes looking straight into the lens. LIGHT: soft key light from the upper side at 45 degrees, a gentle fill and a thin rim light separating the subject from the background; dusty grey light, the glow of the burning paper on the eyes. BACKGROUND: a ruined town at dusk with a black flag showing a crossed-out number; recognisable but softer than the face (moderate depth of field), filling the space around the head and shoulders.
 transparent_background: false
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_ZWE
+filename: faccion_ZWE.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Warlords' Union (the warlords of Eurasia and every warlord who joins them). Rough blackened iron rim with hammer marks. Central motif: a horse skull seen from the front with two crossed sabres behind it, in bone-white and steel, on a dusty pale-pink enamel field (the colour of the Eurasian warlords on the map), the enamel chipped in one spot.
+transparent_background: true
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_ZWI
+filename: faccion_ZWI.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Pact of the Desert and the River (the warlords of Hindustan and the emirs of the desert). Worn brass rim. Central motif: a curved dagger lying across a wavy river line, in brass, on a field split in two enamels: sand ochre above and deep river blue below.
+transparent_background: true
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_ZAN
+filename: faccion_ZAN.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Lawless Brotherhood (the Lawless Lands and their outlaw friends). Scratched gunmetal rim with a few rivets. Central motif: a broken chain whose two open links face each other, in polished steel, on an electric light-blue enamel field.
+transparent_background: true
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_CDM
+filename: faccion_CDM.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Alliance of Sea and Faith (the Sea Cross, the crusader navy of the Strait of Malacca, and its allies). Silver rim with a rope-twist edge. Central motif: a white cross whose lower arm ends in a ship's anchor, on a deep ocean-blue enamel field.
+transparent_background: true
 
 ASSET_REQUEST
 type: national_spirit_icon

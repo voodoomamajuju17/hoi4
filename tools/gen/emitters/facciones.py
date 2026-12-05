@@ -1,4 +1,4 @@
-"""Emblemas de las ocho facciones de las meganaciones (2026-11-15, llegaron los 8 medallones).
+"""Emblemas de las ocho facciones de las meganaciones (y desde 2026-12-05 de las alianzas de las facciones con árbol propio) (2026-11-15, llegaron los 8 medallones).
 
 assets/ui/facciones/faccion_<TAG>.dds (100 x 100, dos cuadros, como los del juego) y
 faccion_<TAG>_mini.dds (32 x 32, la barra de arriba) -> sprites GFX_faction_logo_mn_<TAG> y
@@ -20,7 +20,9 @@ from ..context import BuildContext
 
 ARTE = "assets/ui/facciones"
 TEX = "gfx/interface/factions/faction_logos/meganations"
-TAGS = ("EFE", "FCU", "ASC", "HSN", "NAS", "SHD", "APF", "NRE")
+TAGS = ("EFE", "FCU", "ASC", "HSN", "NAS", "SHD", "APF", "NRE",
+        # 2026-12-05: las alianzas de las facciones con árbol propio (create_faction con emblem: <clave>)
+        "ZWE", "ZWI", "ZAN", "CDM")
 
 
 # meta principal de cada facción (metas regionales del juego, sin país fijo)
@@ -29,6 +31,10 @@ MANIFIESTO = {
     "NAS": "faction_manifest_pan_americanism", "ASC": "faction_manifest_european_dominance",
     "NRE": "faction_manifest_european_dominance", "HSN": "faction_manifest_asian_dominance",
     "SHD": "faction_manifest_asian_dominance", "APF": "faction_manifest_african_domination",
+    # 2026-12-05: la Unión de los Señores de la Guerra (Eurasia), el Pacto del Desierto y el Río (Indostán),
+    # la Hermandad Sin Ley (las Tierras Sin Ley) y la Alianza del Mar y la Fe (la Cruz del Mar)
+    "ZWE": "faction_manifest_european_dominance", "ZWI": "faction_manifest_asian_dominance",
+    "ZAN": "faction_manifest_european_dominance", "CDM": "faction_manifest_asian_dominance",
 }
 _USO = re.compile(r"create_faction_from_template\s*=\s*(\{[^{}]*\}|[A-Za-z0-9_\.]+)")
 _CARPETAS = ("history", "events", "common/national_focus", "common/decisions", "common/scripted_effects", "common/on_actions")

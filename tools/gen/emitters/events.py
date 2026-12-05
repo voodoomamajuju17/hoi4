@@ -61,6 +61,7 @@ def emit(ctx: BuildContext) -> None:
 def _emit(ctx: BuildContext) -> None:
     effects_mod.use_states(ctx.data.get("state_ids_by_name"))
     effects_mod.use_variable_names(ctx.spec.raw)
+    effects_mod.use_build_context(ctx)
     effects_mod.use_territory(ctx.data.get("territory"))
     effects_mod.use_cores(ctx.data.get("state_cores"))
     effects_mod.use_equipment(ctx.vanilla)

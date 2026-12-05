@@ -170,6 +170,15 @@ _VAR_NAMES: dict[str, dict] = {}
 TOOLTIPS: dict[str, tuple[str, str]] = {}
 
 
+# 2026-12-05: el contexto del armado, para los efectos que lo necesitan (el emblema de una alianza)
+_CTX = None
+
+
+def use_build_context(ctx) -> None:
+    global _CTX
+    _CTX = ctx
+
+
 def use_variable_names(spec_raw: dict) -> None:
     global _VAR_NAMES
     _VAR_NAMES = (spec_raw.get("decisions") or {}).get("variable_names") or {}
@@ -1369,6 +1378,14 @@ def render_effects(owner: str, items: list[dict], known,
             if isinstance(value, dict):
                 key = "MN_faction_" + re.sub(r"[^a-z0-9]+", "_", value["english"].lower()).strip("_")
                 TOOLTIPS[key] = (value["english"], value["spanish"])
+                # 2026-12-05: las alianzas de las facciones con árbol propio llevan su emblema (emblem: clave de
+                # assets/ui/facciones/faccion_<clave>.dds), con plantilla si el juego muestra cómo; si no, como siempre
+                if item.get("emblem") and _CTX is not None:
+                    from .facciones import crear
+                    nombre_ef, valor = crear(_CTX, item["emblem"], key)
+                    block.add(nombre_ef, valor)
+                    effects_used.setdefault(nombre_ef, owner)
+                    continue
                 block.add("create_faction", key)
             else:
                 block.add("create_faction", Quoted(value))

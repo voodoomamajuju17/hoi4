@@ -1,0 +1,42 @@
+# 4 PEDIDOS - EMBLEMAS DE LAS ALIANZAS DE LAS FACCIONES CON ÁRBOL PROPIO (2026-12-05)
+# Pedido: "personalizá la GUI de cada facción (excepto satélites) que tenga un árbol de focos propio, como con las
+# meganaciones". Las cuatro que forman alianza: la Unión de los Señores de la Guerra (Eurasia), el Pacto del Desierto y
+# el Río (Indostán), la Hermandad Sin Ley (las Tierras Sin Ley) y la Alianza del Mar y la Fe (la Cruz del Mar).
+# Mismo estilo que los ocho emblemas de las meganaciones (la misma familia de medallones), pero de MATERIAL MÁS POBRE:
+# son alianzas de caudillos y renegados, no imperios. Mandámelos con el nombre de 'filename'.
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_ZWE
+filename: faccion_ZWE.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Warlords' Union (the warlords of Eurasia and every warlord who joins them). Rough blackened iron rim with hammer marks. Central motif: a horse skull seen from the front with two crossed sabres behind it, in bone-white and steel, on a dusty pale-pink enamel field (the colour of the Eurasian warlords on the map), the enamel chipped in one spot.
+transparent_background: true
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_ZWI
+filename: faccion_ZWI.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Pact of the Desert and the River (the warlords of Hindustan and the emirs of the desert). Worn brass rim. Central motif: a curved dagger lying across a wavy river line, in brass, on a field split in two enamels: sand ochre above and deep river blue below.
+transparent_background: true
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_ZAN
+filename: faccion_ZAN.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Lawless Brotherhood (the Lawless Lands and their outlaw friends). Scratched gunmetal rim with a few rivets. Central motif: a broken chain whose two open links face each other, in polished steel, on an electric light-blue enamel field.
+transparent_background: true
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_CDM
+filename: faccion_CDM.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Alliance of Sea and Faith (the Sea Cross, the crusader navy of the Strait of Malacca, and its allies). Silver rim with a rope-twist edge. Central motif: a white cross whose lower arm ends in a ship's anchor, on a deep ocean-blue enamel field.
+transparent_background: true

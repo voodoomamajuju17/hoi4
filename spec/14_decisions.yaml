@@ -19322,7 +19322,7 @@ scripted_effects:
         - effect: if
           when: {in_faction: false}
           then:
-          - {effect: create_faction, value: {english: "The Lawless Brotherhood", spanish: "La Hermandad Sin Ley"}}
+          - {effect: create_faction, value: {english: "The Lawless Brotherhood", spanish: "La Hermandad Sin Ley"}, emblem: ZAN}
         - effect: if
           when: {faction_leader: true}
           then:
