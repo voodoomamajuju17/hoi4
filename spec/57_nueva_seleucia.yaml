@@ -900,6 +900,7 @@ decisions:
                   id: meganations_seleucia.1
   - id: ZSL_arranque
     effects:
+    - {effect: flag, value: MN_faccion_ZSL}   # 2026-12-05: sus eventos (spec/58)
     - effect: set_capital
       state:
       - Baghdad

@@ -163,6 +163,8 @@ STYLE = {
            "midnight blue and cold white) or crowns a queen (brass, steam, airships, crimson and gold); grey rain, "
            "Thames fog and Union-like crosses without real flags",
     # imágenes que comparten varias potencias (eventos con `art`): sin colores de nadie
+    # 2026-12-05: los eventos de las facciones con árbol propio (cada uno trae su WHO AND LOOK)
+    "FACCIONES": "the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette)",
     "COMPARTIDOS": "the 2100 world of rival megastates: officers of different armies, maps, borders and "
                    "flags without symbols, neutral grey and ochre palette",
 }
@@ -543,6 +545,9 @@ def catalog() -> list[dict]:
             escena = str(ev['desc']['english']).split("\\n\\n")[0].split("\n\n")[0]
             desc = (f"{ev['title']['english']}: {_one_line(escena)}" if not art
                     else _one_line(shared.get(art, ev['desc']['english'])))
+            if ev.get("art_note"):
+                # 2026-12-05: quién es y cómo se ve (eventos sin país fijo: las facciones con árbol propio)
+                desc += f" WHO AND LOOK: {_one_line(ev['art_note'])}"
             style = None
             if eid in long_events:
                 desc = f"{_one_line(long_events[eid])} {_one_line(long_desc.get('composition', ''))}".strip()
@@ -553,7 +558,8 @@ def catalog() -> list[dict]:
                              + (f"; palette and motifs: {STYLE[tag]}" if tag in STYLE else "")
                              + "; no text, no letters, no watermark")
             item = {
-                "type": "event_picture", "tag": "COMPARTIDOS" if art or tag is None else tag, "id": eid, "dest": dest,
+                "type": "event_picture",
+                "tag": "FACCIONES" if ev.get("art_note") else "COMPARTIDOS" if art or tag is None else tag, "id": eid, "dest": dest,
                 "done": dest.exists(), "description": desc,
             }
             if style:
@@ -1325,7 +1331,11 @@ def pedidos() -> None:
               ("0_REBELIONES_456.txt", "la Legión Perdida, la Comuna Roja de la Máquina y la Armada de la Cruz del "
                                        "Mar (2026-12-02)", ("LGP", "CRM", "CDM")),
               ("0_NUEVA_SELEUCIA.txt", "Nueva Seleucia (2026-12-04): pines, azulejos, retratos y lo que falte",
-               ("ZSL",))]
+               ("ZSL",)),
+              # 2026-12-05: las imágenes de los 65 eventos de las facciones (spec/58); una clave que termina en
+              # punto es un prefijo literal del id
+              ("0_EVENTOS_FACCIONES.txt", "los eventos de las facciones con árbol propio (2026-12-05)",
+               ("meganations_facciones.",))]
     # 2026-12-04: los pines que se rehacen van en su propio archivo (no se repiten en el de su tanda)
     import yaml as _yaml
     rehacer_ids = set((_yaml.safe_load((REPO / "arte" / "focos_pin.yaml").read_text(encoding="utf-8")) or {}).get("rehacer_focos") or [])
@@ -1345,7 +1355,7 @@ def pedidos() -> None:
         summary.insert(0, f"0_REHACER_PINES.txt: {len(rehacer_lote)}")
         fijos_refs.append("referencias/pines_simples.png")
     for archivo, quien, claves in tandas:
-        pat = "|".join(f"{k}_|MEGANATIONS_{k.lower()}_" for k in claves)
+        pat = "|".join(re.escape(k) if k.endswith(".") else f"{k}_|MEGANATIONS_{k.lower()}_" for k in claves)
         lote = [b for b in bloques if re.search(rf"^id:\s*({pat})", b, re.M) and _id(b) not in rehacer_ids]
         if not lote:
             continue

@@ -1773,6 +1773,7 @@ sagas:
             # 2026-12-02: su propio árbol (spec/54_legion_perdida.yaml)
             effects:
             - {effect: focus_tree, value: meganations_legion_perdida_focus}
+            - {effect: flag, value: MN_faccion_LGP}   # 2026-12-05: sus eventos (spec/58)
         close: {english: "No masters.", spanish: "Sin amos."}
       # ---------------------------------------------------------------- Umm Jabbar
       - id: 121

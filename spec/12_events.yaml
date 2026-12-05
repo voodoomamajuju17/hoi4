@@ -7613,6 +7613,7 @@ namespaces:
           - {effect: cosmetic_tag, value: ZCO_LIBRE}
           # 2026-12-02: su propio árbol
           - {effect: focus_tree, value: meganations_kongo_focus}
+          - {effect: flag, value: MN_faccion_KGO}   # 2026-12-05: sus eventos (spec/58)
           # 2026-12-05: sus generales, almirante y asesores (spec/53_*)
           - {effect: recruit, character: KGO_mariscal_josephine_kabongo}
           - {effect: recruit, character: KGO_gen_didier_mulumba}
@@ -14862,6 +14863,7 @@ namespaces:
             - {effect: flag, value: MEGANATIONS_rebelde}
             # 2026-12-01: su propio árbol (spec/50_cono_sur.yaml)
             - {effect: focus_tree, value: meganations_cono_sur_focus}
+            - {effect: flag, value: MN_faccion_CSL}   # 2026-12-05: sus eventos (spec/58)
             # 2026-12-05: sus generales, almirante y asesores (spec/50_*)
             - {effect: recruit, character: CSL_mariscal_ines_quiroga}
             - {effect: recruit, character: CSL_gen_tomas_valdivia}
@@ -14984,6 +14986,7 @@ namespaces:
             - {effect: flag, value: MEGANATIONS_rebelde}
             # 2026-12-02: su propio árbol
             - {effect: focus_tree, value: meganations_cruz_del_mar_focus}
+            - {effect: flag, value: MN_faccion_CDM}   # 2026-12-05: sus eventos (spec/58)
             - {effect: dynamic_modifier, id: MEGANATIONS_cruz_del_mar, days: 365}
             - effect: if
               when: {country_exists: ZWI}
@@ -15042,6 +15045,7 @@ namespaces:
             - {effect: flag, value: MEGANATIONS_rebelde}
             # 2026-12-02: su propio árbol
             - {effect: focus_tree, value: meganations_comuna_roja_focus}
+            - {effect: flag, value: MN_faccion_CRM}   # 2026-12-05: sus eventos (spec/58)
             - {effect: dynamic_modifier, id: MEGANATIONS_red_roja, days: 365}
             - effect: if
               when: {country_exists: ASC}
@@ -15119,6 +15123,7 @@ namespaces:
             - {effect: flag, value: MEGANATIONS_rebelde}
             # 2026-12-02: su propio árbol
             - {effect: focus_tree, value: meganations_oriente_focus}
+            - {effect: flag, value: MN_faccion_ORI}   # 2026-12-05: sus eventos (spec/58)
             # 2026-12-05: sus generales, almirante y asesores (spec/52_*)
             - {effect: recruit, character: ORI_mariscal_ioannis_kantakouzenos}
             - {effect: recruit, character: ORI_gen_eleni_vatatzes}
@@ -15176,6 +15181,7 @@ namespaces:
             - {effect: flag, value: MEGANATIONS_rebelde}
             # 2026-12-02: su propio árbol
             - {effect: focus_tree, value: meganations_valhalla_focus}
+            - {effect: flag, value: MN_faccion_VLH}   # 2026-12-05: sus eventos (spec/58)
             # 2026-12-05: sus generales, almirante y asesores (spec/51_*)
             - {effect: recruit, character: VLH_mariscal_astrid_haldorsdottir}
             - {effect: recruit, character: VLH_gen_ulf_brennvik}

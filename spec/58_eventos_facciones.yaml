@@ -1,0 +1,3043 @@
+# =============================================================================
+# 58. Eventos de las facciones con árbol propio (2026-12-05)
+#     Pedido: "Creá 10 eventos nuevos para cada facción. 5 para las más chicas."
+#     10 para el Cono Sur, Valhalla, Oriente, el Kongo y Nueva Seleucia; 5 para la Legión Perdida, la
+#     Comuna Roja y la Cruz del Mar. Cada facción recibe al nacer la bandera MN_faccion_<clave>; cada mes,
+#     si no salió uno hace poco (75 días), tiene una chance de que salga uno que todavía no vio (uno cada
+#     tres o cuatro meses, sin repetirse). Algunos piden estar en guerra o que exista el otro bando.
+#     Generado una vez con un armador; de acá en adelante se edita a mano.
+# =============================================================================
+
+decisions:
+  on_actions:
+  - id: MN_eventos_facciones
+    hook: on_monthly
+    effects:
+    - effect: if
+      when:
+        flag: MN_faccion_CSL
+        not_flag: MN_ev_CSL_espera
+      then:
+      - effect: random
+        options:
+        - weight: 70
+          effects: []
+        - weight: 3
+          skip_if:
+            flag: MN_ev_CSL_1
+          effects:
+          - effect: flag
+            value: MN_ev_CSL_1
+          - effect: event
+            id: meganations_facciones.1
+            days: 1
+        - weight: 3
+          skip_if:
+            any:
+            - flag: MN_ev_CSL_2
+            - not: &id001
+                at_war: true
+          effects:
+          - effect: flag
+            value: MN_ev_CSL_2
+          - effect: event
+            id: meganations_facciones.2
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_CSL_3
+          effects:
+          - effect: flag
+            value: MN_ev_CSL_3
+          - effect: event
+            id: meganations_facciones.3
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_CSL_4
+          effects:
+          - effect: flag
+            value: MN_ev_CSL_4
+          - effect: event
+            id: meganations_facciones.4
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_CSL_5
+          effects:
+          - effect: flag
+            value: MN_ev_CSL_5
+          - effect: event
+            id: meganations_facciones.5
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_CSL_6
+          effects:
+          - effect: flag
+            value: MN_ev_CSL_6
+          - effect: event
+            id: meganations_facciones.6
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_CSL_7
+          effects:
+          - effect: flag
+            value: MN_ev_CSL_7
+          - effect: event
+            id: meganations_facciones.7
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_CSL_8
+          effects:
+          - effect: flag
+            value: MN_ev_CSL_8
+          - effect: event
+            id: meganations_facciones.8
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_CSL_9
+          effects:
+          - effect: flag
+            value: MN_ev_CSL_9
+          - effect: event
+            id: meganations_facciones.9
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_CSL_10
+          effects:
+          - effect: flag
+            value: MN_ev_CSL_10
+          - effect: event
+            id: meganations_facciones.10
+            days: 1
+    - effect: if
+      when:
+        flag: MN_faccion_VLH
+        not_flag: MN_ev_VLH_espera
+      then:
+      - effect: random
+        options:
+        - weight: 70
+          effects: []
+        - weight: 3
+          skip_if:
+            flag: MN_ev_VLH_11
+          effects:
+          - effect: flag
+            value: MN_ev_VLH_11
+          - effect: event
+            id: meganations_facciones.11
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_VLH_12
+          effects:
+          - effect: flag
+            value: MN_ev_VLH_12
+          - effect: event
+            id: meganations_facciones.12
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_VLH_13
+          effects:
+          - effect: flag
+            value: MN_ev_VLH_13
+          - effect: event
+            id: meganations_facciones.13
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_VLH_14
+          effects:
+          - effect: flag
+            value: MN_ev_VLH_14
+          - effect: event
+            id: meganations_facciones.14
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_VLH_15
+          effects:
+          - effect: flag
+            value: MN_ev_VLH_15
+          - effect: event
+            id: meganations_facciones.15
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_VLH_16
+          effects:
+          - effect: flag
+            value: MN_ev_VLH_16
+          - effect: event
+            id: meganations_facciones.16
+            days: 1
+        - weight: 3
+          skip_if:
+            any:
+            - flag: MN_ev_VLH_17
+            - not: *id001
+          effects:
+          - effect: flag
+            value: MN_ev_VLH_17
+          - effect: event
+            id: meganations_facciones.17
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_VLH_18
+          effects:
+          - effect: flag
+            value: MN_ev_VLH_18
+          - effect: event
+            id: meganations_facciones.18
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_VLH_19
+          effects:
+          - effect: flag
+            value: MN_ev_VLH_19
+          - effect: event
+            id: meganations_facciones.19
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_VLH_20
+          effects:
+          - effect: flag
+            value: MN_ev_VLH_20
+          - effect: event
+            id: meganations_facciones.20
+            days: 1
+    - effect: if
+      when:
+        flag: MN_faccion_ORI
+        not_flag: MN_ev_ORI_espera
+      then:
+      - effect: random
+        options:
+        - weight: 70
+          effects: []
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ORI_21
+          effects:
+          - effect: flag
+            value: MN_ev_ORI_21
+          - effect: event
+            id: meganations_facciones.21
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ORI_22
+          effects:
+          - effect: flag
+            value: MN_ev_ORI_22
+          - effect: event
+            id: meganations_facciones.22
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ORI_23
+          effects:
+          - effect: flag
+            value: MN_ev_ORI_23
+          - effect: event
+            id: meganations_facciones.23
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ORI_24
+          effects:
+          - effect: flag
+            value: MN_ev_ORI_24
+          - effect: event
+            id: meganations_facciones.24
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ORI_25
+          effects:
+          - effect: flag
+            value: MN_ev_ORI_25
+          - effect: event
+            id: meganations_facciones.25
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ORI_26
+          effects:
+          - effect: flag
+            value: MN_ev_ORI_26
+          - effect: event
+            id: meganations_facciones.26
+            days: 1
+        - weight: 3
+          skip_if:
+            any:
+            - flag: MN_ev_ORI_27
+            - not:
+                country_exists: NRE
+          effects:
+          - effect: flag
+            value: MN_ev_ORI_27
+          - effect: event
+            id: meganations_facciones.27
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ORI_28
+          effects:
+          - effect: flag
+            value: MN_ev_ORI_28
+          - effect: event
+            id: meganations_facciones.28
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ORI_29
+          effects:
+          - effect: flag
+            value: MN_ev_ORI_29
+          - effect: event
+            id: meganations_facciones.29
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ORI_30
+          effects:
+          - effect: flag
+            value: MN_ev_ORI_30
+          - effect: event
+            id: meganations_facciones.30
+            days: 1
+    - effect: if
+      when:
+        flag: MN_faccion_KGO
+        not_flag: MN_ev_KGO_espera
+      then:
+      - effect: random
+        options:
+        - weight: 70
+          effects: []
+        - weight: 3
+          skip_if:
+            flag: MN_ev_KGO_31
+          effects:
+          - effect: flag
+            value: MN_ev_KGO_31
+          - effect: event
+            id: meganations_facciones.31
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_KGO_32
+          effects:
+          - effect: flag
+            value: MN_ev_KGO_32
+          - effect: event
+            id: meganations_facciones.32
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_KGO_33
+          effects:
+          - effect: flag
+            value: MN_ev_KGO_33
+          - effect: event
+            id: meganations_facciones.33
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_KGO_34
+          effects:
+          - effect: flag
+            value: MN_ev_KGO_34
+          - effect: event
+            id: meganations_facciones.34
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_KGO_35
+          effects:
+          - effect: flag
+            value: MN_ev_KGO_35
+          - effect: event
+            id: meganations_facciones.35
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_KGO_36
+          effects:
+          - effect: flag
+            value: MN_ev_KGO_36
+          - effect: event
+            id: meganations_facciones.36
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_KGO_37
+          effects:
+          - effect: flag
+            value: MN_ev_KGO_37
+          - effect: event
+            id: meganations_facciones.37
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_KGO_38
+          effects:
+          - effect: flag
+            value: MN_ev_KGO_38
+          - effect: event
+            id: meganations_facciones.38
+            days: 1
+        - weight: 3
+          skip_if:
+            any:
+            - flag: MN_ev_KGO_39
+            - not:
+                country_exists: APF
+          effects:
+          - effect: flag
+            value: MN_ev_KGO_39
+          - effect: event
+            id: meganations_facciones.39
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_KGO_40
+          effects:
+          - effect: flag
+            value: MN_ev_KGO_40
+          - effect: event
+            id: meganations_facciones.40
+            days: 1
+    - effect: if
+      when:
+        flag: MN_faccion_ZSL
+        not_flag: MN_ev_ZSL_espera
+      then:
+      - effect: random
+        options:
+        - weight: 70
+          effects: []
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ZSL_41
+          effects:
+          - effect: flag
+            value: MN_ev_ZSL_41
+          - effect: event
+            id: meganations_facciones.41
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ZSL_42
+          effects:
+          - effect: flag
+            value: MN_ev_ZSL_42
+          - effect: event
+            id: meganations_facciones.42
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ZSL_43
+          effects:
+          - effect: flag
+            value: MN_ev_ZSL_43
+          - effect: event
+            id: meganations_facciones.43
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ZSL_44
+          effects:
+          - effect: flag
+            value: MN_ev_ZSL_44
+          - effect: event
+            id: meganations_facciones.44
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ZSL_45
+          effects:
+          - effect: flag
+            value: MN_ev_ZSL_45
+          - effect: event
+            id: meganations_facciones.45
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ZSL_46
+          effects:
+          - effect: flag
+            value: MN_ev_ZSL_46
+          - effect: event
+            id: meganations_facciones.46
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ZSL_47
+          effects:
+          - effect: flag
+            value: MN_ev_ZSL_47
+          - effect: event
+            id: meganations_facciones.47
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ZSL_48
+          effects:
+          - effect: flag
+            value: MN_ev_ZSL_48
+          - effect: event
+            id: meganations_facciones.48
+            days: 1
+        - weight: 3
+          skip_if:
+            flag: MN_ev_ZSL_49
+          effects:
+          - effect: flag
+            value: MN_ev_ZSL_49
+          - effect: event
+            id: meganations_facciones.49
+            days: 1
+        - weight: 3
+          skip_if:
+            any:
+            - flag: MN_ev_ZSL_50
+            - not:
+                not:
+                  dynamic_modifier: ZSL_mod_tregua
+          effects:
+          - effect: flag
+            value: MN_ev_ZSL_50
+          - effect: event
+            id: meganations_facciones.50
+            days: 1
+    - effect: if
+      when:
+        flag: MN_faccion_LGP
+        not_flag: MN_ev_LGP_espera
+      then:
+      - effect: random
+        options:
+        - weight: 60
+          effects: []
+        - weight: 6
+          skip_if:
+            flag: MN_ev_LGP_51
+          effects:
+          - effect: flag
+            value: MN_ev_LGP_51
+          - effect: event
+            id: meganations_facciones.51
+            days: 1
+        - weight: 6
+          skip_if:
+            flag: MN_ev_LGP_52
+          effects:
+          - effect: flag
+            value: MN_ev_LGP_52
+          - effect: event
+            id: meganations_facciones.52
+            days: 1
+        - weight: 6
+          skip_if:
+            flag: MN_ev_LGP_53
+          effects:
+          - effect: flag
+            value: MN_ev_LGP_53
+          - effect: event
+            id: meganations_facciones.53
+            days: 1
+        - weight: 6
+          skip_if:
+            flag: MN_ev_LGP_54
+          effects:
+          - effect: flag
+            value: MN_ev_LGP_54
+          - effect: event
+            id: meganations_facciones.54
+            days: 1
+        - weight: 6
+          skip_if:
+            any:
+            - flag: MN_ev_LGP_55
+            - not: *id001
+          effects:
+          - effect: flag
+            value: MN_ev_LGP_55
+          - effect: event
+            id: meganations_facciones.55
+            days: 1
+    - effect: if
+      when:
+        flag: MN_faccion_CRM
+        not_flag: MN_ev_CRM_espera
+      then:
+      - effect: random
+        options:
+        - weight: 60
+          effects: []
+        - weight: 6
+          skip_if:
+            flag: MN_ev_CRM_56
+          effects:
+          - effect: flag
+            value: MN_ev_CRM_56
+          - effect: event
+            id: meganations_facciones.56
+            days: 1
+        - weight: 6
+          skip_if:
+            flag: MN_ev_CRM_57
+          effects:
+          - effect: flag
+            value: MN_ev_CRM_57
+          - effect: event
+            id: meganations_facciones.57
+            days: 1
+        - weight: 6
+          skip_if:
+            flag: MN_ev_CRM_58
+          effects:
+          - effect: flag
+            value: MN_ev_CRM_58
+          - effect: event
+            id: meganations_facciones.58
+            days: 1
+        - weight: 6
+          skip_if:
+            flag: MN_ev_CRM_59
+          effects:
+          - effect: flag
+            value: MN_ev_CRM_59
+          - effect: event
+            id: meganations_facciones.59
+            days: 1
+        - weight: 6
+          skip_if:
+            any:
+            - flag: MN_ev_CRM_60
+            - not:
+                country_exists: ASC
+          effects:
+          - effect: flag
+            value: MN_ev_CRM_60
+          - effect: event
+            id: meganations_facciones.60
+            days: 1
+    - effect: if
+      when:
+        flag: MN_faccion_CDM
+        not_flag: MN_ev_CDM_espera
+      then:
+      - effect: random
+        options:
+        - weight: 60
+          effects: []
+        - weight: 6
+          skip_if:
+            flag: MN_ev_CDM_61
+          effects:
+          - effect: flag
+            value: MN_ev_CDM_61
+          - effect: event
+            id: meganations_facciones.61
+            days: 1
+        - weight: 6
+          skip_if:
+            flag: MN_ev_CDM_62
+          effects:
+          - effect: flag
+            value: MN_ev_CDM_62
+          - effect: event
+            id: meganations_facciones.62
+            days: 1
+        - weight: 6
+          skip_if:
+            flag: MN_ev_CDM_63
+          effects:
+          - effect: flag
+            value: MN_ev_CDM_63
+          - effect: event
+            id: meganations_facciones.63
+            days: 1
+        - weight: 6
+          skip_if:
+            flag: MN_ev_CDM_64
+          effects:
+          - effect: flag
+            value: MN_ev_CDM_64
+          - effect: event
+            id: meganations_facciones.64
+            days: 1
+        - weight: 6
+          skip_if:
+            flag: MN_ev_CDM_65
+          effects:
+          - effect: flag
+            value: MN_ev_CDM_65
+          - effect: event
+            id: meganations_facciones.65
+            days: 1
+events:
+  namespaces:
+    meganations_facciones:
+      country: null
+      events:
+      - id: 1
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Payador of the Cabildo
+          spanish: El Payador del Cabildo
+        desc:
+          english: A payador with his guitar on his back climbed the steps of the Cabildo and improvised forty verses to General Arregui.
+            The square wept at the last one. Now every radio wants to play him.
+          spanish: Un payador con la guitarra al hombro se subió a la escalera del Cabildo y le improvisó cuarenta décimas al General
+            Arregui. La plaza lloró en la última. Ahora todas las radios quieren pasarlo.
+        options:
+        - name:
+            english: Let the radios play him.
+            spanish: Que lo pasen las radios.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Let him sing of peace too.
+            spanish: Que cante también a la paz.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive
+          uniforms, pampas, Andes and the River Plate.'
+      - id: 2
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Evil Light on the Front
+          spanish: La Luz Mala en el Frente
+        desc:
+          english: The sentries of the Pampa swear a light floats over the trenches before every enemy attack. The old men say it is
+            the luz mala, marking where the dead are buried. The recruits no longer sleep.
+          spanish: Los centinelas de la Pampa juran que una luz flota sobre las trincheras antes de cada ataque enemigo. Los viejos
+            dicen que es la luz mala, que marca dónde hay muertos enterrados. Los nuevos ya no duermen.
+        options:
+        - name:
+            english: Let the chaplain bless the trenches.
+            spanish: Que el capellán bendiga las trincheras.
+          effects:
+          - effect: add_war_support
+            value: 0.04
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: No one is to speak of it again.
+            spanish: Que nadie hable más de eso.
+          effects:
+          - effect: army_experience
+            value: 15
+          - effect: add_stability
+            value: -0.02
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive
+          uniforms, pampas, Andes and the River Plate.'
+      - id: 3
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Thirty-Three Return
+          spanish: Los Treinta y Tres Vuelven
+        desc:
+          english: Thirty-three boats crossed the Uruguay at night, as in 1825, full of volunteers from the Banda Oriental under the
+            sky-blue and white flag. More are coming behind them.
+          spanish: Treinta y tres botes cruzaron el Uruguay de noche, como en 1825, cargados de voluntarios orientales con la bandera
+            celeste y blanca. Detrás vienen más.
+        options:
+        - name:
+            english: Everyone into the Guard.
+            spanish: A la Guardia, todos.
+          effects:
+          - effect: add_manpower
+            value: 30000
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 70
+        - name:
+            english: Let them guard the River.
+            spanish: Que cuiden el Río.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: navy_experience
+            value: 10
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 30
+        src: user_request
+        art_note: 'The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive
+          uniforms, pampas, Andes and the River Plate.'
+      - id: 4
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The Harvest of the Century
+          spanish: La Cosecha del Siglo
+        desc:
+          english: 'The Granary of the World lived up to its name: the silos of Rosario are overflowing and wheat is piling up on the
+            roads. The Union offers to buy all of it.'
+          spanish: 'El Granero del Mundo hizo honor a su nombre: los silos de Rosario no dan abasto y el trigo se amontona en las rutas.
+            La Unión ofrece comprarlo todo.'
+        options:
+        - name:
+            english: Sell it to the Union.
+            spanish: Venderlo a la Unión.
+          effects:
+          - effect: add_political_power
+            value: 50
+          - effect: equipment
+            type: support_equipment
+            amount: 600
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Hand it out in the neighbourhoods.
+            spanish: Repartirlo en los barrios.
+          effects:
+          - effect: add_stability
+            value: 0.06
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive
+          uniforms, pampas, Andes and the River Plate.'
+      - id: 5
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The White Wind
+          spanish: El Viento Blanco
+        desc:
+          english: A snowstorm has trapped General Valdivia's mountain brigade on an Andean pass. The radio cuts out every few minutes.
+          spanish: Una tormenta de nieve atrapó a la brigada de montaña del General Valdivia en un paso de los Andes. La radio se corta
+            cada pocos minutos.
+        options:
+        - name:
+            english: Go and get them, whatever it costs.
+            spanish: Ir a buscarlos, cueste lo que cueste.
+          effects:
+          - effect: add_political_power
+            value: -30
+          - effect: army_experience
+            value: 20
+          - effect: add_war_support
+            value: 0.02
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 70
+        - name:
+            english: Wait for it to pass.
+            spanish: Esperar a que pase.
+          effects:
+          - effect: add_manpower
+            value: -4000
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 30
+        src: user_request
+        art_note: 'The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive
+          uniforms, pampas, Andes and the River Plate.'
+      - id: 6
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The Lithium of the Salt Flat
+          spanish: El Litio del Salar
+        desc:
+          english: Three Union corporations want the Lithium Triangle and have brought the papers already signed on their side. Only
+            our signature is missing.
+          spanish: Tres corporaciones de la Unión quieren el Triángulo del Litio y traen los papeles ya firmados por ellas. Solo falta
+            nuestra firma.
+        options:
+        - name:
+            english: Sign the concession.
+            spanish: Firmar la concesión.
+          effects:
+          - effect: add_political_power
+            value: 80
+          - effect: add_stability
+            value: -0.02
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: The salt flat belongs to the people.
+            spanish: El salar es del pueblo.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: add_war_support
+            value: 0.02
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive
+          uniforms, pampas, Andes and the River Plate.'
+      - id: 7
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: Mate and Maps
+          spanish: Mate y Mapas
+        desc:
+          english: Marshal Quiroga and General Valdivia have been arguing over the maps all night, the mate passing from hand to hand.
+            She wants tanks on the plains; he wants mountains no one can cross.
+          spanish: La Mariscala Quiroga y el General Valdivia llevan toda la noche discutiendo sobre los mapas, con el mate pasando
+            de mano en mano. Ella quiere tanques en la llanura; él, montañas que no se puedan cruzar.
+        options:
+        - name:
+            english: The pampa.
+            spanish: La pampa.
+          effects:
+          - effect: army_experience
+            value: 25
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: The cordillera.
+            spanish: La cordillera.
+          effects:
+          - effect: army_experience
+            value: 15
+          - effect: add_war_support
+            value: 0.03
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive
+          uniforms, pampas, Andes and the River Plate.'
+      - id: 8
+        trigger: effect
+        picture: GFX_report_event_generic_navy
+        title:
+          english: The Caleuche Sighted
+          spanish: El Caleuche Avistado
+        desc:
+          english: 'The fishermen of Chiloé have seen the Caleuche: a lit-up ship that sails under the water and carries off the drowned.
+            The whole southern fleet talks of nothing else.'
+          spanish: 'Los pescadores de Chiloé vieron el Caleuche: un barco iluminado que navega bajo el agua y se lleva a los ahogados.
+            Toda la flota austral habla de lo mismo.'
+        options:
+        - name:
+            english: Let the fleet go and look for it.
+            spanish: Que la flota salga a buscarlo.
+          effects:
+          - effect: navy_experience
+            value: 20
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let the fishermen keep fishing.
+            spanish: Que los pescadores sigan pescando.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive
+          uniforms, pampas, Andes and the River Plate.'
+      - id: 9
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Cabildo Asks for Elections
+          spanish: El Cabildo Pide Elecciones
+        desc:
+          english: We rose up demanding elections. The Open Cabildo asks, with all due respect, when they will be held.
+          spanish: Nos levantamos pidiendo elecciones. El Cabildo Abierto pregunta, con todo respeto, cuándo van a ser.
+        options:
+        - name:
+            english: 'Now: that is what we fought for.'
+            spanish: 'Ahora: para eso peleamos.'
+          effects:
+          - effect: add_stability
+            value: 0.08
+          - effect: add_war_support
+            value: -0.04
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 40
+        - name:
+            english: After the victory.
+            spanish: Después de la victoria.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: add_stability
+            value: -0.04
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 60
+        src: user_request
+        art_note: 'The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive
+          uniforms, pampas, Andes and the River Plate.'
+      - id: 10
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Chancellor Returns
+          spanish: La Canciller Vuelve
+        desc:
+          english: Chancellor Lynch came back from the Union with two folders. One holds loans; the other, a list of weapons. She says
+            she brought both because she knew we would ask.
+          spanish: La Canciller Lynch volvió de la Unión con dos carpetas. En una hay créditos; en la otra, una lista de armas. Dice
+            que eligió traer las dos porque sabía que íbamos a preguntar.
+        options:
+        - name:
+            english: The loans.
+            spanish: Los créditos.
+          effects:
+          - effect: add_political_power
+            value: 100
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 40
+        - name:
+            english: The weapons.
+            spanish: Las armas.
+          effects:
+          - effect: equipment
+            type: infantry_equipment
+            amount: 3000
+          - effect: equipment
+            type: artillery_equipment
+            amount: 300
+          - effect: flag
+            value: MN_ev_CSL_espera
+            days: 75
+          ai_chance: 60
+        src: user_request
+        art_note: 'The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive
+          uniforms, pampas, Andes and the River Plate.'
+      - id: 11
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: Huginn and Muninn
+          spanish: Hugin y Munin
+        desc:
+          english: Two black drones the Commune had written off came back on their own to the Jarl's hall, with nine months of maps
+            in their memory. The soldiers already call them Thought and Memory.
+          spanish: Dos drones negros que la Comuna daba por perdidos volvieron solos al salón del Jarl, con nueve meses de mapas en
+            la memoria. Los soldados ya los llaman Pensamiento y Memoria.
+        options:
+        - name:
+            english: Let them fly over the enemy.
+            spanish: Que vuelen sobre el enemigo.
+          effects:
+          - effect: air_experience
+            value: 20
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let them guide the columns.
+            spanish: Que guíen a las columnas.
+          effects:
+          - effect: army_experience
+            value: 15
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune''s data centres; grey wool,
+          furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.'
+      - id: 12
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Winter Thing
+          spanish: El Thing de Invierno
+        desc:
+          english: The free men of the Kingdom have gathered at the Thing, around the fire, to decide what the Jarl has not decided
+            yet. Some shout; others wait for him to speak.
+          spanish: Los hombres libres del Reino se juntaron en el Thing, alrededor del fuego, para decidir lo que el Jarl todavía no
+            decidió. Unos gritan; otros esperan que hable él.
+        options:
+        - name:
+            english: Let the people speak.
+            spanish: Que hable el pueblo.
+          effects:
+          - effect: add_stability
+            value: 0.06
+          - effect: add_political_power
+            value: -30
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let the Jarl speak.
+            spanish: Que hable el Jarl.
+          effects:
+          - effect: add_political_power
+            value: 60
+          - effect: add_stability
+            value: -0.03
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune''s data centres; grey wool,
+          furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.'
+      - id: 13
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The Last Servers
+          spanish: Los Últimos Servidores
+        desc:
+          english: In a bunker in Narvik the last Commune servers are still running, the ones that still know how to fly the swarms.
+            The skalds say they must burn; the engineers say no.
+          spanish: En un búnker de Narvik quedan encendidos los últimos servidores de la Comuna, los que todavía saben pilotar los enjambres.
+            Los escaldos dicen que hay que quemarlos; los ingenieros, que no.
+        options:
+        - name:
+            english: Into the fire. Like everything else.
+            spanish: Al fuego. Como todo lo demás.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Keep them. In secret.
+            spanish: Guardarlos. En secreto.
+          effects:
+          - effect: air_experience
+            value: 30
+          - effect: add_stability
+            value: -0.03
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune''s data centres; grey wool,
+          furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.'
+      - id: 14
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Fimbulwinter
+          spanish: El Fimbulvetr
+        desc:
+          english: The third winter in a row with no summer in between. The fjords have frozen to the mouth and the rations are not
+            enough.
+          spanish: Tercer invierno seguido sin verano en el medio. Los fiordos se congelaron hasta la boca y las raciones no alcanzan.
+        options:
+        - name:
+            english: Open the Jarl's granaries.
+            spanish: Abrir los graneros del Jarl.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: add_political_power
+            value: -40
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let the winter harden us.
+            spanish: Que el invierno nos endurezca.
+          effects:
+          - effect: add_war_support
+            value: 0.06
+          - effect: add_manpower
+            value: -8000
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune''s data centres; grey wool,
+          furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.'
+      - id: 15
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Skald's Saga
+          spanish: La Saga del Escaldo
+        desc:
+          english: Torunn Vik turned the last battle into a sixty-stanza saga and read it on the radio. The next day the queues of volunteers
+            went round the block.
+          spanish: Torunn Vik convirtió la última batalla en una saga de sesenta estrofas y la leyó por radio. Al día siguiente, las
+            filas de voluntarios daban la vuelta a la manzana.
+        options:
+        - name:
+            english: Read it in every village.
+            spanish: Que la lean en todas las aldeas.
+          effects:
+          - effect: add_war_support
+            value: 0.06
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Translate it for the south.
+            spanish: Que la traduzcan al sur.
+          effects:
+          - effect: add_political_power
+            value: 40
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune''s data centres; grey wool,
+          furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.'
+      - id: 16
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Valkyries Choose
+          spanish: Las Valquirias Eligen
+        desc:
+          english: The women of Trondheim have formed their own company and ask to go to the front. They say the valkyries chose the
+            fallen; now they will do the choosing.
+          spanish: Las mujeres de Trondheim formaron su propia compañía y piden ir al frente. Dicen que las valquirias elegían a los
+            caídos; ahora eligen ellas.
+        options:
+        - name:
+            english: To the front.
+            spanish: Al frente.
+          effects:
+          - effect: add_manpower
+            value: 25000
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: To the swarm controls.
+            spanish: A los mandos de los enjambres.
+          effects:
+          - effect: air_experience
+            value: 20
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune''s data centres; grey wool,
+          furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.'
+      - id: 17
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: Brennvik's Men
+          spanish: Los Hombres de Brennvik
+        desc:
+          english: General Brennvik's men looted a town that had already surrendered. He says it was the cold; the town says otherwise.
+          spanish: Los hombres del General Brennvik saquearon una ciudad que ya se había rendido. Él dice que fue el frío; la ciudad
+            dice otra cosa.
+        options:
+        - name:
+            english: Punish them in front of everyone.
+            spanish: Castigarlos delante de todos.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: add_war_support
+            value: -0.02
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 40
+        - name:
+            english: Look the other way.
+            spanish: Mirar para otro lado.
+          effects:
+          - effect: army_experience
+            value: 25
+          - effect: add_stability
+            value: -0.04
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 60
+        src: user_request
+        art_note: 'The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune''s data centres; grey wool,
+          furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.'
+      - id: 18
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The Iron of Kiruna
+          spanish: El Hierro de Kiruna
+        desc:
+          english: 'The Kiruna mine is producing ore again, without a single Commune machine: picks, explosives and men. The forges
+            want every ton of it.'
+          spanish: 'La mina de Kiruna volvió a dar mineral, sin una sola máquina de la Comuna: picos, explosivos y hombres. Las forjas
+            piden todo lo que salga.'
+        options:
+        - name:
+            english: Everything to the forges.
+            spanish: Todo a las forjas.
+          effects:
+          - effect: equipment
+            type: infantry_equipment
+            amount: 2500
+          - effect: equipment
+            type: artillery_equipment
+            amount: 400
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Sell it to the south.
+            spanish: Venderlo al sur.
+          effects:
+          - effect: add_political_power
+            value: 60
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune''s data centres; grey wool,
+          furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.'
+      - id: 19
+        trigger: effect
+        picture: GFX_report_event_generic_navy
+        title:
+          english: A Ship Asks for Asylum
+          spanish: Un Barco Pide Asilo
+        desc:
+          english: A Commune frigate entered the fjord with its red flag lowered. The crew say they are tired of obeying a screen.
+          spanish: Una fragata de la Comuna entró al fiordo con la bandera roja arriada. La tripulación dice que se cansó de obedecer
+            a una pantalla.
+        options:
+        - name:
+            english: Welcome to the Kingdom.
+            spanish: Bienvenidos al Reino.
+          effects:
+          - effect: navy_experience
+            value: 20
+          - effect: add_stability
+            value: 0.02
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Sink it. It may be a trap.
+            spanish: Hundirla. Puede ser una trampa.
+          effects:
+          - effect: add_war_support
+            value: 0.04
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune''s data centres; grey wool,
+          furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.'
+      - id: 20
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The New Yggdrasil
+          spanish: El Nuevo Yggdrasil
+        desc:
+          english: Someone planted an ash tree on the ashes of the first data centre we burned. People tie ribbons to it and leave offerings
+            at its roots.
+          spanish: Sobre las cenizas del primer centro de datos que quemamos alguien plantó un fresno. La gente le cuelga cintas y deja
+            ofrendas a sus pies.
+        options:
+        - name:
+            english: Let no one touch it.
+            spanish: Que nadie lo toque.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Raise a hall beside it.
+            spanish: Levantar un salón a su lado.
+          effects:
+          - effect: add_political_power
+            value: 50
+          - effect: flag
+            value: MN_ev_VLH_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune''s data centres; grey wool,
+          furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.'
+      - id: 21
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: Blues and Greens
+          spanish: Azules y Verdes
+        desc:
+          english: The races are back at the Hippodrome and, with them, the Blues and the Greens. Last night they fought on the Mese;
+            today both sides ask the Basileus to choose a colour.
+          spanish: Volvieron las carreras al Hipódromo y, con ellas, los Azules y los Verdes. Anoche se pelearon en el Mese; hoy los
+            dos bandos piden que el Basileus elija un color.
+        options:
+        - name:
+            english: The Basileus is Blue.
+            spanish: El Basileus es Azul.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: add_political_power
+            value: 30
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Ban both factions.
+            spanish: Prohibir los dos bandos.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: add_political_power
+            value: -40
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox
+          domes and icons, modern armour with Byzantine ornament.'
+      - id: 22
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Monk of Mount Athos
+          spanish: El Monje del Monte Athos
+        desc:
+          english: 'A monk came down from Mount Athos for the first time in forty years to say one thing: that Constantinople will not
+            fall again.'
+          spanish: 'Un monje bajó del Monte Athos por primera vez en cuarenta años para decir una sola cosa: que Constantinopla no va
+            a caer otra vez.'
+        options:
+        - name:
+            english: Let him say it again in Hagia Sophia.
+            spanish: Que lo repita en Santa Sofía.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Thank him and send him back.
+            spanish: Agradecerle y mandarlo de vuelta.
+          effects:
+          - effect: add_political_power
+            value: 40
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox
+          domes and icons, modern armour with Byzantine ornament.'
+      - id: 23
+        trigger: effect
+        picture: GFX_report_event_generic_navy
+        title:
+          english: The Chain of the Golden Horn
+          spanish: La Cadena del Cuerno de Oro
+        desc:
+          english: The great chain that closes the Golden Horn is rusted, and a link snapped in the last storm. Admiral Kalamaras wants
+            a new one, of naval steel.
+          spanish: La gran cadena que cierra el Cuerno de Oro está oxidada y un eslabón se partió en la última tormenta. El Almirante
+            Kalamaras quiere una nueva, de acero naval.
+        options:
+        - name:
+            english: Have it forged.
+            spanish: Que la forjen.
+          effects:
+          - effect: add_political_power
+            value: -40
+          - effect: navy_experience
+            value: 25
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: 'Leave it: it is a symbol.'
+            spanish: 'Dejarla así: es un símbolo.'
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox
+          domes and icons, modern armour with Byzantine ornament.'
+      - id: 24
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Varangian Guard
+          spanish: La Guardia Varega
+        desc:
+          english: 'A hundred Norsemen who fled the Commune have reached the City with axes and rifles. They ask for what their ancestors
+            asked: to serve the Basileus.'
+          spanish: 'Un centenar de nórdicos que huyeron de la Comuna llegaron a la Ciudad con hachas y fusiles. Piden lo mismo que sus
+            antepasados: servir al Basileus.'
+        options:
+        - name:
+            english: Into the Guard.
+            spanish: A la Guardia.
+          effects:
+          - effect: add_manpower
+            value: 12000
+          - effect: army_experience
+            value: 10
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 70
+        - name:
+            english: We need no foreigners.
+            spanish: No necesitamos extranjeros.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 30
+        src: user_request
+        art_note: 'The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox
+          domes and icons, modern armour with Byzantine ornament.'
+      - id: 25
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The New Bezant
+          spanish: El Besante Nuevo
+        desc:
+          english: The City mint has struck the first gold bezant in six hundred years, with Laskaris's face on it. The merchants of
+            Smyrna already prefer it to any other coin.
+          spanish: La ceca de la Ciudad acuñó el primer besante de oro en seiscientos años, con la cara de Láskaris. Los mercaderes
+            de Esmirna ya lo prefieren a cualquier otra moneda.
+        options:
+        - name:
+            english: Let it flow across the Mediterranean.
+            spanish: Que corra por todo el Mediterráneo.
+          effects:
+          - effect: add_political_power
+            value: 60
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Pay the legions with it.
+            spanish: Pagar con él a las legiones.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox
+          domes and icons, modern armour with Byzantine ornament.'
+      - id: 26
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The Formula of Kallinikos
+          spanish: La Fórmula de Calínico
+        desc:
+          english: 'Admiral Kalamaras''s chemists say they have rebuilt Greek fire: it burns on water and nothing can put it out. They
+            want to test it.'
+          spanish: 'Los químicos del Almirante Kalamaras dicen que reconstruyeron el fuego griego: arde sobre el agua y no hay forma
+            de apagarlo. Quieren probarlo.'
+        options:
+        - name:
+            english: At sea.
+            spanish: En el mar.
+          effects:
+          - effect: navy_experience
+            value: 30
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: On land.
+            spanish: En tierra.
+          effects:
+          - effect: army_experience
+            value: 20
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox
+          domes and icons, modern armour with Byzantine ornament.'
+      - id: 27
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: An Envoy from the Senate
+          spanish: Un Legado del Senado
+        desc:
+          english: 'An envoy from Rome crossed the lines with an olive branch. The Senate proposes talks: two Romes can live side by
+            side, he says.'
+          spanish: 'Un legado de Roma cruzó las líneas con una rama de olivo. El Senado propone hablar: dos Romas pueden convivir, dice.'
+        options:
+        - name:
+            english: There is only one Rome.
+            spanish: Hay una sola Roma.
+          effects:
+          - effect: add_war_support
+            value: 0.06
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 70
+        - name:
+            english: Hear him out.
+            spanish: Escucharlo.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: add_war_support
+            value: -0.03
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 30
+        src: user_request
+        art_note: 'The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox
+          domes and icons, modern armour with Byzantine ornament.'
+      - id: 28
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Icons Weep
+          spanish: Los Íconos Lloran
+        desc:
+          english: In the church of Blachernae, the icon of the Virgin woke up weeping. People queue for a league to see it.
+          spanish: En la iglesia de las Blanquernas, el ícono de la Virgen amaneció con lágrimas. Hay filas de una legua para verlo.
+        options:
+        - name:
+            english: A miracle for the City.
+            spanish: Un milagro para la Ciudad.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let the Patriarch explain it.
+            spanish: Que el Patriarca lo explique.
+          effects:
+          - effect: add_political_power
+            value: 50
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox
+          domes and icons, modern armour with Byzantine ornament.'
+      - id: 29
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The General Asks for Horses
+          spanish: La General Pide Caballos
+        desc:
+          english: 'General Teodora Phokas asks for trucks, motorbikes and, if possible, horses: she says the desert does not wait for
+            armour.'
+          spanish: 'La General Teodora Phokas pide camiones, motos y, si se puede, caballos: dice que el desierto no espera a los blindados.'
+        options:
+        - name:
+            english: Give her the trucks.
+            spanish: Que tenga sus camiones.
+          effects:
+          - effect: equipment
+            type: motorized_equipment
+            amount: 300
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let her train with what she has.
+            spanish: Que entrene con lo que tiene.
+          effects:
+          - effect: army_experience
+            value: 15
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox
+          domes and icons, modern armour with Byzantine ornament.'
+      - id: 30
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Symphony out of Tune
+          spanish: La Sinfonía Desafinada
+        desc:
+          english: The Patriarch and the Basileus have not spoken since the last mass. One says the Church guides the Empire; the other,
+            that the Empire protects the Church. The Court must choose.
+          spanish: El Patriarca y el Basileus no se hablan desde la última misa. Uno dice que la Iglesia guía al Imperio; el otro, que
+            el Imperio protege a la Iglesia. La Corte tiene que elegir.
+        options:
+        - name:
+            english: The Patriarch.
+            spanish: El Patriarca.
+          effects:
+          - effect: add_stability
+            value: 0.06
+          - effect: add_political_power
+            value: -30
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 40
+        - name:
+            english: The Basileus.
+            spanish: El Basileus.
+          effects:
+          - effect: add_political_power
+            value: 70
+          - effect: add_stability
+            value: -0.03
+          - effect: flag
+            value: MN_ev_ORI_espera
+            days: 75
+          ai_chance: 60
+        src: user_request
+        art_note: 'The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox
+          domes and icons, modern armour with Byzantine ornament.'
+      - id: 31
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Minute of Silence
+          spanish: El Minuto de Silencio
+        desc:
+          english: Another anniversary of the Inga Proclamation. The Speaker wants to shut down the turbines for a minute, as on that
+            day, and leave half of Africa in the dark so it remembers.
+          spanish: Se cumple otro aniversario de la Proclama del Inga. La Portavoz quiere apagar las turbinas un minuto, como aquel
+            día, y dejar a media África a oscuras para que se acuerde.
+        options:
+        - name:
+            english: Shut them down.
+            spanish: Que se apaguen.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Keep the light on.
+            spanish: Que sigan dando luz.
+          effects:
+          - effect: add_political_power
+            value: 40
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with
+          leopard-print scarves, bright Kinshasa colours.'
+      - id: 32
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Victory Rumba
+          spanish: La Rumba de la Victoria
+        desc:
+          english: A Kinshasa band recorded a rumba about the River That Swallows Rivers, and now it plays in every bar, every taxi
+            and every trench.
+          spanish: Una orquesta de Kinshasa grabó una rumba sobre el Río que se Traga los Ríos y ahora suena en cada bar, en cada taxi
+            y en cada trinchera.
+        options:
+        - name:
+            english: Turn it up.
+            spanish: Que suene más fuerte.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Broadcast it to the enemy.
+            spanish: Que la pasen al enemigo.
+          effects:
+          - effect: add_war_support
+            value: 0.04
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with
+          leopard-print scarves, bright Kinshasa colours.'
+      - id: 33
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Talking Drum
+          spanish: El Tambor que Habla
+        desc:
+          english: In the Kasai, villages warn with drums where each enemy column passes, faster than any radio. The officers want to
+            use it properly.
+          spanish: En el Kasai, las aldeas avisan con tambores dónde pasa cada columna enemiga, más rápido que cualquier radio. Los
+            oficiales quieren usarlo en serio.
+        options:
+        - name:
+            english: Teach it in the army.
+            spanish: Que lo enseñen en el ejército.
+          effects:
+          - effect: army_experience
+            value: 20
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Let it stay with the villages.
+            spanish: Que siga siendo de las aldeas.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with
+          leopard-print scarves, bright Kinshasa colours.'
+      - id: 34
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: Strike in Katanga
+          spanish: Huelga en Katanga
+        desc:
+          english: 'The Katanga miners have stopped: they say the copper comes out of their hands and the Republic pays them what the
+            Federation paid.'
+          spanish: 'Los mineros de Katanga pararon: dicen que el cobre sale de sus manos y la República les paga como pagaba la Federación.'
+        options:
+        - name:
+            english: Pay them fairly.
+            spanish: Pagarles lo justo.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: add_political_power
+            value: -50
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Arm them and send them to the front.
+            spanish: Armarlos y mandarlos al frente.
+          effects:
+          - effect: add_manpower
+            value: 20000
+          - effect: add_stability
+            value: -0.03
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with
+          leopard-print scarves, bright Kinshasa colours.'
+      - id: 35
+        trigger: effect
+        picture: GFX_report_event_generic_navy
+        title:
+          english: Mokele-Mbembe
+          spanish: Mokele-Mbembe
+        desc:
+          english: A river flotilla swore over the radio that it saw something huge moving under the waters of the Likouala. The youngest
+            crewman has already named it.
+          spanish: Una flotilla del río juró por radio que vio algo enorme moverse bajo el agua del Likouala. El tripulante más joven
+            ya le puso nombre.
+        options:
+        - name:
+            english: Let the flotillas hunt for it.
+            spanish: Que lo busquen las flotillas.
+          effects:
+          - effect: navy_experience
+            value: 15
+          - effect: add_war_support
+            value: 0.02
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let it be our mascot.
+            spanish: Que sea nuestra mascota.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with
+          leopard-print scarves, bright Kinshasa colours.'
+      - id: 36
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: Sabotage at Inga
+          spanish: Sabotaje en el Inga
+        desc:
+          english: A charge went off in the turbine hall of Inga II. No one died, but half the grid is down, and someone knew exactly
+            where to put it.
+          spanish: Una carga explotó en la sala de turbinas del Inga II. No hubo muertos, pero media red está caída y alguien sabía
+            exactamente dónde ponerla.
+        options:
+        - name:
+            english: Repair it now, whatever it costs.
+            spanish: Repararla ya, cueste lo que cueste.
+          effects:
+          - effect: add_political_power
+            value: -60
+          - effect: add_stability
+            value: 0.03
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Hunt down the saboteurs.
+            spanish: Cazar a los saboteadores.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: add_stability
+            value: -0.02
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with
+          leopard-print scarves, bright Kinshasa colours.'
+      - id: 37
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Nails of the Nkisi
+          spanish: Los Clavos del Nkisi
+        desc:
+          english: 'Soldiers queue to drive a nail into the Nkisi Nkondi in the square of Matadi: every nail is an oath. The figure
+            has almost no wood left showing.'
+          spanish: 'Los soldados hacen fila para clavar un clavo en el Nkisi Nkondi de la plaza de Matadi: cada clavo es un juramento.
+            La figura ya casi no tiene madera a la vista.'
+        options:
+        - name:
+            english: Let everyone swear.
+            spanish: Que juren todos.
+          effects:
+          - effect: add_war_support
+            value: 0.06
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let them swear and enlist.
+            spanish: Que juren y se alisten.
+          effects:
+          - effect: add_manpower
+            value: 10000
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with
+          leopard-print scarves, bright Kinshasa colours.'
+      - id: 38
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Kivu Asks for Its Share
+          spanish: El Kivu Pide su Parte
+        desc:
+          english: The Kivu council wants to run its mines and militias without asking Kinshasa. It says that is why we broke with the
+            Federation.
+          spanish: El consejo del Kivu pide manejar sus minas y sus milicias sin preguntarle a Kinshasa. Dice que para eso se rompió
+            con la Federación.
+        options:
+        - name:
+            english: Let them govern themselves.
+            spanish: Que se gobiernen.
+          effects:
+          - effect: add_stability
+            value: 0.06
+          - effect: add_political_power
+            value: -40
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: The Republic is one.
+            spanish: La República es una sola.
+          effects:
+          - effect: add_political_power
+            value: 40
+          - effect: add_stability
+            value: -0.04
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with
+          leopard-print scarves, bright Kinshasa colours.'
+      - id: 39
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Federation Offers a Way Back
+          spanish: La Federación Ofrece Volver
+        desc:
+          english: 'A Federation envoy brings an offer: amnesty, autonomy and a seat in the Congress, if Kongo comes back.'
+          spanish: 'Un enviado de la Federación trae una oferta: perdón, autonomía y un lugar en el Congreso, si el Kongo vuelve.'
+        options:
+        - name:
+            english: Never.
+            spanish: Nunca.
+          effects:
+          - effect: add_war_support
+            value: 0.06
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 70
+        - name:
+            english: Hear them out, promise nothing.
+            spanish: Escucharlos, sin prometer nada.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: add_war_support
+            value: -0.03
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 30
+        src: user_request
+        art_note: 'The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with
+          leopard-print scarves, bright Kinshasa colours.'
+      - id: 40
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: Nkulu's Squadron
+          spanish: La Escuadrilla de Nkulu
+        desc:
+          english: Commandant Nkulu has come back from her hundredth flight over the jungle. She wants more pilots, and she wants them
+            now.
+          spanish: La Comandante Nkulu volvió de su vuelo número cien sobre la selva. Quiere más pilotos, y los quiere ya.
+        options:
+        - name:
+            english: Give her the pilots.
+            spanish: Que tenga sus pilotos.
+          effects:
+          - effect: air_experience
+            value: 25
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let her fly for the infantry.
+            spanish: Que vuele para la infantería.
+          effects:
+          - effect: army_experience
+            value: 15
+          - effect: flag
+            value: MN_ev_KGO_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with
+          leopard-print scarves, bright Kinshasa colours.'
+      - id: 41
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Library of Seleucus
+          spanish: La Biblioteca de Seleuco
+        desc:
+          english: The king has founded a library in Babylon with the books the exiles saved from Rome. He teaches there himself on
+            Thursdays.
+          spanish: El rey fundó una biblioteca en Babilonia con los libros que los exiliados salvaron de Roma. Él mismo da clases los
+            jueves.
+        options:
+        - name:
+            english: Let all of Asia come and read.
+            spanish: Que venga toda Asia a leer.
+          effects:
+          - effect: add_political_power
+            value: 50
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let it belong to the people.
+            spanish: Que sea para el pueblo.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured
+          uniforms, date palms, canals and ziggurat ruins.'
+      - id: 42
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: A Coin with Another Face
+          spanish: Una Moneda con Otra Cara
+        desc:
+          english: Fake tetradrachms have appeared with the anchor of Seleucia and an emir's face. Someone wants to be king on our coins.
+          spanish: Aparecieron tetradracmas falsos con el ancla de Seleucia y la cara de un emir. Alguien quiere ser rey en nuestra
+            moneda.
+        options:
+        - name:
+            english: Melt them all down.
+            spanish: Fundirlas todas.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: add_political_power
+            value: -20
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Restrike them with the king's face.
+            spanish: Reacuñarlas con la cara del rey.
+          effects:
+          - effect: add_political_power
+            value: 40
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured
+          uniforms, date palms, canals and ziggurat ruins.'
+      - id: 43
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Silver Shields Complain
+          spanish: Los Escudos de Plata se Quejan
+        desc:
+          english: 'Vuković''s veterans have gathered in front of the palace: they say Alexander''s Silver Shields were paid in gold,
+            and they are paid in promises.'
+          spanish: 'Los veteranos de Vuković se juntaron frente al palacio: dicen que los Escudos de Plata de Alejandro cobraban en
+            oro, y ellos cobran en promesas.'
+        options:
+        - name:
+            english: Pay them in silver.
+            spanish: Pagarles en plata.
+          effects:
+          - effect: add_political_power
+            value: -40
+          - effect: army_experience
+            value: 20
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Remind them what became of Alexander's.
+            spanish: Recordarles lo que les pasó a los de Alejandro.
+          effects:
+          - effect: add_war_support
+            value: 0.04
+          - effect: add_stability
+            value: -0.02
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured
+          uniforms, date palms, canals and ziggurat ruins.'
+      - id: 44
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The Elephant Gets Stuck
+          spanish: El Elefante se Atasca
+        desc:
+          english: General al-Khafaji's first Elephant sank to its knees in an irrigation canal in front of the whole army. The soldiers
+            are laughing; she is not.
+          spanish: El primer Elefante de la General al-Khafaji se hundió hasta las rodillas en un canal de riego frente a todo el ejército.
+            Los soldados se ríen; ella no.
+        options:
+        - name:
+            english: Redesign the legs.
+            spanish: Rediseñar las patas.
+          effects:
+          - effect: add_political_power
+            value: -30
+          - effect: army_experience
+            value: 20
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Everyone pulls it out together.
+            spanish: Que lo saquen a pulso, todos juntos.
+          effects:
+          - effect: add_stability
+            value: 0.02
+          - effect: add_war_support
+            value: 0.02
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured
+          uniforms, date palms, canals and ziggurat ruins. The Elephant is New Seleucia''s four-legged armoured walker (a boxy APC-like
+          hull on four hydraulic legs, two tusk guns, a small turret, purple panels with the anchor): this one exception to the no-walker
+          rule is intended.'
+      - id: 45
+        trigger: effect
+        picture: GFX_report_event_generic_navy
+        title:
+          english: The Greeks of the Diaspora
+          spanish: Los Griegos de la Diáspora
+        desc:
+          english: Ships full of Greeks from Cyprus, Alexandria and Marseille are arriving at Basra. They heard there is a Greek king
+            in Babylon.
+          spanish: Barcos llenos de griegos de Chipre, de Alejandría y de Marsella llegan a Basora. Oyeron que hay un rey griego en
+            Babilonia.
+        options:
+        - name:
+            english: Into the phalanxes.
+            spanish: A las falanges.
+          effects:
+          - effect: add_manpower
+            value: 20000
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Let them found cities.
+            spanish: Que funden ciudades.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured
+          uniforms, date palms, canals and ziggurat ruins.'
+      - id: 46
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Oracle of the Tigris
+          spanish: El Oráculo del Tigris
+        desc:
+          english: An old woman of Seleucia-on-the-Tigris says she saw an anchor of fire in the river, heading east. The city talks
+            of nothing else.
+          spanish: Una vieja de Seleucia del Tigris dice que vio en el río un ancla de fuego que iba hacia el este. La ciudad no habla
+            de otra cosa.
+        options:
+        - name:
+            english: East, then.
+            spanish: Hacia el este, entonces.
+          effects:
+          - effect: add_war_support
+            value: 0.06
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Let the king receive her.
+            spanish: Que la reciba el rey.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: add_political_power
+            value: 20
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured
+          uniforms, date palms, canals and ziggurat ruins.'
+      - id: 47
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: The Emirs' Gifts
+          spanish: Los Regalos de los Emires
+        desc:
+          english: The emirs have sent camels, falcons and a chest of gold. They ask for nothing in return, yet.
+          spanish: Los emires mandaron camellos, halcones y un cofre de oro. No piden nada a cambio, todavía.
+        options:
+        - name:
+            english: Accept them.
+            spanish: Aceptarlos.
+          effects:
+          - effect: add_political_power
+            value: 60
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: 'Return them: the king cannot be bought.'
+            spanish: 'Devolverlos: el rey no se compra.'
+          effects:
+          - effect: add_war_support
+            value: 0.04
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured
+          uniforms, date palms, canals and ziggurat ruins.'
+      - id: 48
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: A Well Is Burning
+          spanish: Arde un Pozo
+        desc:
+          english: An oil well at Kirkuk has been burning for three days; the column of smoke can be seen from Babylon.
+          spanish: Un pozo de petróleo de Kirkuk arde desde hace tres días; la columna de humo se ve desde Babilonia.
+        options:
+        - name:
+            english: Put it out.
+            spanish: Apagarlo.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: add_political_power
+            value: -40
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: 'Let it burn: a beacon for Asia.'
+            spanish: 'Que arda: es un faro para Asia.'
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: add_stability
+            value: -0.03
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured
+          uniforms, date palms, canals and ziggurat ruins.'
+      - id: 49
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: Father and Son
+          spanish: Padre e Hijo
+        desc:
+          english: Antiochus wants to march now; Seleucus wants one more year of peace. They are shouting at each other in the throne
+            room, in front of the court.
+          spanish: Antíoco quiere marchar ya; Seleuco quiere un año más de paz. Lo discuten a los gritos en la sala del trono, delante
+            de la corte.
+        options:
+        - name:
+            english: The father is right.
+            spanish: El padre tiene razón.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: The son is right.
+            spanish: El hijo tiene razón.
+          effects:
+          - effect: army_experience
+            value: 25
+          - effect: add_stability
+            value: -0.02
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured
+          uniforms, date palms, canals and ziggurat ruins.'
+      - id: 50
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Truce Is Ending
+          spanish: Se Acaba la Tregua
+        desc:
+          english: The Truce of Babylon is over. The neighbours look at Seleucia differently now; Seleucia looks at them differently
+            too.
+          spanish: La Tregua de Babilonia terminó. Los vecinos miran a Seleucia de otra manera; Seleucia también los mira de otra manera.
+        options:
+        - name:
+            english: Prepare the Anabasis.
+            spanish: Preparar la Anábasis.
+          effects:
+          - effect: add_war_support
+            value: 0.07
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Keep building.
+            spanish: Seguir construyendo.
+          effects:
+          - effect: add_political_power
+            value: 60
+          - effect: flag
+            value: MN_ev_ZSL_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured
+          uniforms, date palms, canals and ziggurat ruins.'
+      - id: 51
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Eagle in Dreams
+          spanish: El Águila en Sueños
+        desc:
+          english: 'Gaius Severus dreamed of the Eagle again: golden, buried in the sand, one wing towards Rome and the other towards
+            the desert.'
+          spanish: 'Gaius Severo soñó otra vez con el Águila: dorada, enterrada en la arena, con un ala hacia Roma y otra hacia el desierto.'
+        options:
+        - name:
+            english: Tell the legion.
+            spanish: Contárselo a la legión.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_LGP_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Keep it to himself.
+            spanish: Guardárselo.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_LGP_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Lost Legion: Roman legion deserters in the Arabian desert; red scarves, riot shields painted like legionary scuta,
+          a frying pan nailed to a spear as their standard.'
+      - id: 52
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Riders of the Oasis
+          spanish: Los Jinetes del Oasis
+        desc:
+          english: A Bedouin tribe has reached the camp with their trucks and horses. They offer to fight for the Legion in exchange
+            for water.
+          spanish: Una tribu beduina llegó al campamento con sus camionetas y sus caballos. Ofrecen pelear por la Legión a cambio de
+            agua.
+        options:
+        - name:
+            english: Accept them.
+            spanish: Aceptarlos.
+          effects:
+          - effect: add_manpower
+            value: 8000
+          - effect: flag
+            value: MN_ev_LGP_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Let them teach us the desert.
+            spanish: Que nos enseñen el desierto.
+          effects:
+          - effect: army_experience
+            value: 15
+          - effect: flag
+            value: MN_ev_LGP_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Lost Legion: Roman legion deserters in the Arabian desert; red scarves, riot shields painted like legionary scuta,
+          a frying pan nailed to a spear as their standard.'
+      - id: 53
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: A Letter from Rome
+          spanish: Una Carta de Roma
+        desc:
+          english: 'A letter arrived with the Senate''s seal: if the Legion comes back with the Eagle, all is forgiven.'
+          spanish: 'Llegó una carta con el sello del Senado: si la Legión vuelve con el Águila, todo queda perdonado.'
+        options:
+        - name:
+            english: Read it aloud.
+            spanish: Leerla en voz alta.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: flag
+            value: MN_ev_LGP_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Burn it in front of everyone.
+            spanish: Quemarla delante de todos.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_LGP_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Lost Legion: Roman legion deserters in the Arabian desert; red scarves, riot shields painted like legionary scuta,
+          a frying pan nailed to a spear as their standard.'
+      - id: 54
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: Thirst
+          spanish: La Sed
+        desc:
+          english: The camp well has run dry. There is water for three days and an oasis two days away, which has an owner.
+          spanish: El pozo del campamento se secó. Hay agua para tres días y un oasis a dos jornadas, con dueño.
+        options:
+        - name:
+            english: Ration the water.
+            spanish: Racionar el agua.
+          effects:
+          - effect: add_stability
+            value: -0.03
+          - effect: add_war_support
+            value: 0.03
+          - effect: flag
+            value: MN_ev_LGP_espera
+            days: 75
+          ai_chance: 40
+        - name:
+            english: Take the oasis.
+            spanish: Tomar el oasis.
+          effects:
+          - effect: army_experience
+            value: 20
+          - effect: add_manpower
+            value: -3000
+          - effect: flag
+            value: MN_ev_LGP_espera
+            days: 75
+          ai_chance: 60
+        src: user_request
+        art_note: 'The Lost Legion: Roman legion deserters in the Arabian desert; red scarves, riot shields painted like legionary scuta,
+          a frying pan nailed to a spear as their standard.'
+      - id: 55
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Tortoise Holds
+          spanish: La Tortuga Aguanta
+        desc:
+          english: The Legion formed the tortoise under a drone bombardment and did not break. The emirs watched from the dunes.
+          spanish: La Legión formó la tortuga bajo un bombardeo de drones y no se rompió. Los emires lo vieron desde las dunas.
+        options:
+        - name:
+            english: Let every tent tell of it.
+            spanish: Que lo cuenten todas las tiendas.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_LGP_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Learn from what went wrong.
+            spanish: Aprender de lo que falló.
+          effects:
+          - effect: army_experience
+            value: 25
+          - effect: flag
+            value: MN_ev_LGP_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Lost Legion: Roman legion deserters in the Arabian desert; red scarves, riot shields painted like legionary scuta,
+          a frying pan nailed to a spear as their standard.'
+      - id: 56
+        trigger: effect
+        picture: GFX_report_event_generic_sign_treaty1
+        title:
+          english: Line 4,117
+          spanish: Línea 4.117
+        desc:
+          english: Line 4,117 of the plan shares out the rice of the delta. Half the country voted against it online; the other half,
+            by hand in the squares.
+          spanish: La línea 4.117 del plan reparte el arroz del delta. Medio país la votó en contra por internet; el otro medio, a mano
+            en las plazas.
+        options:
+        - name:
+            english: Vote it again.
+            spanish: Que se vuelva a votar.
+          effects:
+          - effect: add_stability
+            value: 0.05
+          - effect: flag
+            value: MN_ev_CRM_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: The plan is decided.
+            spanish: El plan ya está decidido.
+          effects:
+          - effect: add_political_power
+            value: 50
+          - effect: flag
+            value: MN_ev_CRM_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Red Commune of the Machine (China, the Yangtze): an open-source revolution; red banners, lines of code printed
+          on walls, server rooms, river towns and dams.'
+      - id: 57
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Commissar Speaks
+          spanish: Habla la Comisaria
+        desc:
+          english: Commissar Lin Xiaoyu spoke for four hours from the dam, without notes. By the end the crowd was singing the numbers
+            of the plan.
+          spanish: La Comisaria Lin Xiaoyu habló cuatro horas desde la represa, sin papeles. Al final, la multitud cantaba los números
+            del plan.
+        options:
+        - name:
+            english: Broadcast it.
+            spanish: Que se pase por radio.
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_CRM_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Print it on the walls.
+            spanish: Que se imprima en las paredes.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_CRM_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Red Commune of the Machine (China, the Yangtze): an open-source revolution; red banners, lines of code printed
+          on walls, server rooms, river towns and dams.'
+      - id: 58
+        trigger: effect
+        picture: GFX_report_event_generic_factory
+        title:
+          english: The Machine Asks
+          spanish: La Máquina Pregunta
+        desc:
+          english: 'Last night, in the middle of the count, the plan''s screen froze and wrote a line nobody had programmed: what do
+            you want from me?'
+          spanish: 'Anoche, en medio del recuento, la pantalla del plan se quedó quieta y escribió una línea que nadie programó: ¿qué
+            quieren de mí?'
+        options:
+        - name:
+            english: Answer it.
+            spanish: Responderle.
+          effects:
+          - effect: add_political_power
+            value: 40
+          - effect: flag
+            value: MN_ev_CRM_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Turn it off and on again.
+            spanish: Apagarla y volver a prenderla.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_CRM_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Red Commune of the Machine (China, the Yangtze): an open-source revolution; red banners, lines of code printed
+          on walls, server rooms, river towns and dams.'
+      - id: 59
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The River Militias
+          spanish: Las Milicias del Río
+        desc:
+          english: 'The towns of the Yangtze have formed militias with whatever they had: hunting rifles, crop-spraying drones and barges.'
+          spanish: 'Los pueblos del Yangtsé formaron sus milicias con lo que había: fusiles de caza, drones de fumigar y barcazas.'
+        options:
+        - name:
+            english: Into the ranks.
+            spanish: A las filas.
+          effects:
+          - effect: add_manpower
+            value: 15000
+          - effect: flag
+            value: MN_ev_CRM_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Let the veterans train them.
+            spanish: Que los entrenen los veteranos.
+          effects:
+          - effect: army_experience
+            value: 15
+          - effect: flag
+            value: MN_ev_CRM_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Red Commune of the Machine (China, the Yangtze): an open-source revolution; red banners, lines of code printed
+          on walls, server rooms, river towns and dams.'
+      - id: 60
+        trigger: effect
+        picture: GFX_report_event_generic_navy
+        title:
+          english: The Commune Sends Help
+          spanish: La Comuna Manda Ayuda
+        desc:
+          english: 'A ship from the Commune of Europe has reached Shanghai with rifles and a message: one revolution, two machines.'
+          spanish: 'Un barco de la Comuna de Europa llegó a Shanghái con fusiles y un mensaje: una sola revolución, dos máquinas.'
+        options:
+        - name:
+            english: Accept it.
+            spanish: Aceptarla.
+          effects:
+          - effect: equipment
+            type: infantry_equipment
+            amount: 2000
+          - effect: flag
+            value: MN_ev_CRM_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: We are our own commune.
+            spanish: Somos nuestra propia comuna.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: add_war_support
+            value: 0.02
+          - effect: flag
+            value: MN_ev_CRM_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Red Commune of the Machine (China, the Yangtze): an open-source revolution; red banners, lines of code printed
+          on walls, server rooms, river towns and dams.'
+      - id: 61
+        trigger: effect
+        picture: GFX_report_event_generic_navy
+        title:
+          english: Mass on Deck
+          spanish: Misa en Cubierta
+        desc:
+          english: Admiral Salas said mass on the deck of the flagship, in the middle of the strait, with the tankers passing behind.
+          spanish: El Almirante Salas dio misa en la cubierta del buque insignia, en medio del estrecho, con los petroleros pasando
+            de fondo.
+        options:
+        - name:
+            english: Repeat it on every ship.
+            spanish: Que se repita en cada barco.
+          effects:
+          - effect: navy_experience
+            value: 20
+          - effect: flag
+            value: MN_ev_CDM_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: Let the shore hear it.
+            spanish: Que la oigan en tierra.
+          effects:
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_CDM_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on
+          deck, tropical sea and tankers.'
+      - id: 62
+        trigger: effect
+        picture: GFX_report_event_generic_navy
+        title:
+          english: The Tanker That Will Not Pay
+          spanish: El Petrolero que no Paga
+        desc:
+          english: A tanker refuses to pay the tithe of the sea and steams on with its lights off.
+          spanish: Un petrolero se niega a pagar el diezmo del mar y sigue de largo con las luces apagadas.
+        options:
+        - name:
+            english: Board it.
+            spanish: Abordarlo.
+          effects:
+          - effect: navy_experience
+            value: 15
+          - effect: add_political_power
+            value: 30
+          - effect: flag
+            value: MN_ev_CDM_espera
+            days: 75
+          ai_chance: 60
+        - name:
+            english: Let it pass with a blessing.
+            spanish: Dejarlo pasar con una bendición.
+          effects:
+          - effect: add_stability
+            value: 0.03
+          - effect: flag
+            value: MN_ev_CDM_espera
+            days: 75
+          ai_chance: 40
+        src: user_request
+        art_note: 'The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on
+          deck, tropical sea and tankers.'
+      - id: 63
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Novices of Manila
+          spanish: Los Novicios de Manila
+        desc:
+          english: Two hundred young men from Manila came in launches to take the habit of the Order. None of them can swim.
+          spanish: Doscientos muchachos de Manila llegaron en lanchas para tomar los hábitos de la Orden. Ninguno sabe nadar.
+        options:
+        - name:
+            english: Into the Order.
+            spanish: A la Orden.
+          effects:
+          - effect: add_manpower
+            value: 8000
+          - effect: flag
+            value: MN_ev_CDM_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: First they learn to swim.
+            spanish: Primero que aprendan a nadar.
+          effects:
+          - effect: navy_experience
+            value: 10
+          - effect: add_stability
+            value: 0.02
+          - effect: flag
+            value: MN_ev_CDM_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on
+          deck, tropical sea and tankers.'
+      - id: 64
+        trigger: effect
+        picture: GFX_report_event_generic_navy
+        title:
+          english: Storm in the Strait
+          spanish: Tormenta en el Estrecho
+        desc:
+          english: A typhoon is coming through the strait. The Rule says the fleet never leaves the strait; the sea says otherwise.
+          spanish: Un tifón entra por el estrecho. La Regla dice que la flota no deja nunca el estrecho; el mar dice otra cosa.
+        options:
+        - name:
+            english: Into port.
+            spanish: A puerto.
+          effects:
+          - effect: add_stability
+            value: 0.02
+          - effect: flag
+            value: MN_ev_CDM_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: The Rule is the Rule.
+            spanish: La Regla es la Regla.
+          effects:
+          - effect: navy_experience
+            value: 25
+          - effect: add_manpower
+            value: -2000
+          - effect: flag
+            value: MN_ev_CDM_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on
+          deck, tropical sea and tankers.'
+      - id: 65
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        title:
+          english: The Lighthouse Goes Dark
+          spanish: El Faro se Apaga
+        desc:
+          english: The Lighthouse of the Order went dark on Easter night, with no power failure. The brothers take it as a message.
+          spanish: El Faro de la Orden se apagó en la noche de Pascua, sin falla eléctrica. Los hermanos lo toman como un mensaje.
+        options:
+        - name:
+            english: Repair it.
+            spanish: Repararlo.
+          effects:
+          - effect: add_political_power
+            value: -30
+          - effect: add_stability
+            value: 0.04
+          - effect: flag
+            value: MN_ev_CDM_espera
+            days: 75
+          ai_chance: 50
+        - name:
+            english: 'It is a sign: to war.'
+            spanish: 'Es una señal: a la guerra.'
+          effects:
+          - effect: add_war_support
+            value: 0.05
+          - effect: flag
+            value: MN_ev_CDM_espera
+            days: 75
+          ai_chance: 50
+        src: user_request
+        art_note: 'The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on
+          deck, tropical sea and tankers.'

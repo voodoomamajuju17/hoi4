@@ -1,0 +1,590 @@
+# 65 pedidos: los eventos de las facciones con árbol propio (2026-12-05).
+# 0 íconos de foco en estilo PIN (adjuntá las fotos de ejemplos_pin/: muestran el acabado),
+# 0 espíritus en AZULEJO y 65 más. Si hay ramas militares de una potencia, usan sus pines: no se piden.
+# Cada nación trae su material (y cambia en algunas ramas). Consejo: un chat nuevo cada 15 pedidos;
+# si se va del estilo, pegale de nuevo `style` y `material`.
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.1
+filename: meganations_facciones.1.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Payador of the Cabildo: A payador with his guitar on his back climbed the steps of the Cabildo and improvised forty verses to General Arregui. The square wept at the last one. Now every radio wants to play him. WHO AND LOOK: The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive uniforms, pampas, Andes and the River Plate.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.2
+filename: meganations_facciones.2.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Evil Light on the Front: The sentries of the Pampa swear a light floats over the trenches before every enemy attack. The old men say it is the luz mala, marking where the dead are buried. The recruits no longer sleep. WHO AND LOOK: The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive uniforms, pampas, Andes and the River Plate.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.3
+filename: meganations_facciones.3.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Thirty-Three Return: Thirty-three boats crossed the Uruguay at night, as in 1825, full of volunteers from the Banda Oriental under the sky-blue and white flag. More are coming behind them. WHO AND LOOK: The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive uniforms, pampas, Andes and the River Plate.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.4
+filename: meganations_facciones.4.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Harvest of the Century: The Granary of the World lived up to its name: the silos of Rosario are overflowing and wheat is piling up on the roads. The Union offers to buy all of it. WHO AND LOOK: The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive uniforms, pampas, Andes and the River Plate.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.5
+filename: meganations_facciones.5.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The White Wind: A snowstorm has trapped General Valdivia's mountain brigade on an Andean pass. The radio cuts out every few minutes. WHO AND LOOK: The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive uniforms, pampas, Andes and the River Plate.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.6
+filename: meganations_facciones.6.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Lithium of the Salt Flat: Three Union corporations want the Lithium Triangle and have brought the papers already signed on their side. Only our signature is missing. WHO AND LOOK: The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive uniforms, pampas, Andes and the River Plate.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.7
+filename: meganations_facciones.7.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Mate and Maps: Marshal Quiroga and General Valdivia have been arguing over the maps all night, the mate passing from hand to hand. She wants tanks on the plains; he wants mountains no one can cross. WHO AND LOOK: The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive uniforms, pampas, Andes and the River Plate.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.8
+filename: meganations_facciones.8.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Caleuche Sighted: The fishermen of Chiloé have seen the Caleuche: a lit-up ship that sails under the water and carries off the drowned. The whole southern fleet talks of nothing else. WHO AND LOOK: The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive uniforms, pampas, Andes and the River Plate.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.9
+filename: meganations_facciones.9.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Cabildo Asks for Elections: We rose up demanding elections. The Open Cabildo asks, with all due respect, when they will be held. WHO AND LOOK: The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive uniforms, pampas, Andes and the River Plate.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.10
+filename: meganations_facciones.10.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Chancellor Returns: Chancellor Lynch came back from the Union with two folders. One holds loans; the other, a list of weapons. She says she brought both because she knew we would ask. WHO AND LOOK: The Southern Cone Confederation (Argentina, Chile, Uruguay, Paraguay): sky-blue and white, wool ponchos over olive uniforms, pampas, Andes and the River Plate.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.11
+filename: meganations_facciones.11.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Huginn and Muninn: Two black drones the Commune had written off came back on their own to the Jarl's hall, with nine months of maps in their memory. The soldiers already call them Thought and Memory. WHO AND LOOK: The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune's data centres; grey wool, furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.12
+filename: meganations_facciones.12.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Winter Thing: The free men of the Kingdom have gathered at the Thing, around the fire, to decide what the Jarl has not decided yet. Some shout; others wait for him to speak. WHO AND LOOK: The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune's data centres; grey wool, furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.13
+filename: meganations_facciones.13.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Last Servers: In a bunker in Narvik the last Commune servers are still running, the ones that still know how to fly the swarms. The skalds say they must burn; the engineers say no. WHO AND LOOK: The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune's data centres; grey wool, furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.14
+filename: meganations_facciones.14.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Fimbulwinter: The third winter in a row with no summer in between. The fjords have frozen to the mouth and the rations are not enough. WHO AND LOOK: The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune's data centres; grey wool, furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.15
+filename: meganations_facciones.15.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Skald's Saga: Torunn Vik turned the last battle into a sixty-stanza saga and read it on the radio. The next day the queues of volunteers went round the block. WHO AND LOOK: The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune's data centres; grey wool, furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.16
+filename: meganations_facciones.16.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Valkyries Choose: The women of Trondheim have formed their own company and ask to go to the front. They say the valkyries chose the fallen; now they will do the choosing. WHO AND LOOK: The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune's data centres; grey wool, furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.17
+filename: meganations_facciones.17.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Brennvik's Men: General Brennvik's men looted a town that had already surrendered. He says it was the cold; the town says otherwise. WHO AND LOOK: The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune's data centres; grey wool, furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.18
+filename: meganations_facciones.18.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Iron of Kiruna: The Kiruna mine is producing ore again, without a single Commune machine: picks, explosives and men. The forges want every ton of it. WHO AND LOOK: The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune's data centres; grey wool, furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.19
+filename: meganations_facciones.19.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: A Ship Asks for Asylum: A Commune frigate entered the fjord with its red flag lowered. The crew say they are tired of obeying a screen. WHO AND LOOK: The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune's data centres; grey wool, furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.20
+filename: meganations_facciones.20.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The New Yggdrasil: Someone planted an ash tree on the ashes of the first data centre we burned. People tie ribbons to it and leave offerings at its roots. WHO AND LOOK: The Kingdom of Valhalla (Scandinavia): a Norse revival born from burning the Commune's data centres; grey wool, furs, rune knotwork painted on modern gear, snow, fjords and wooden halls.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.21
+filename: meganations_facciones.21.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Blues and Greens: The races are back at the Hippodrome and, with them, the Blues and the Greens. Last night they fought on the Mese; today both sides ask the Basileus to choose a colour. WHO AND LOOK: The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox domes and icons, modern armour with Byzantine ornament.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.22
+filename: meganations_facciones.22.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Monk of Mount Athos: A monk came down from Mount Athos for the first time in forty years to say one thing: that Constantinople will not fall again. WHO AND LOOK: The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox domes and icons, modern armour with Byzantine ornament.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.23
+filename: meganations_facciones.23.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Chain of the Golden Horn: The great chain that closes the Golden Horn is rusted, and a link snapped in the last storm. Admiral Kalamaras wants a new one, of naval steel. WHO AND LOOK: The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox domes and icons, modern armour with Byzantine ornament.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.24
+filename: meganations_facciones.24.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Varangian Guard: A hundred Norsemen who fled the Commune have reached the City with axes and rifles. They ask for what their ancestors asked: to serve the Basileus. WHO AND LOOK: The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox domes and icons, modern armour with Byzantine ornament.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.25
+filename: meganations_facciones.25.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The New Bezant: The City mint has struck the first gold bezant in six hundred years, with Laskaris's face on it. The merchants of Smyrna already prefer it to any other coin. WHO AND LOOK: The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox domes and icons, modern armour with Byzantine ornament.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.26
+filename: meganations_facciones.26.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Formula of Kallinikos: Admiral Kalamaras's chemists say they have rebuilt Greek fire: it burns on water and nothing can put it out. They want to test it. WHO AND LOOK: The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox domes and icons, modern armour with Byzantine ornament.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.27
+filename: meganations_facciones.27.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: An Envoy from the Senate: An envoy from Rome crossed the lines with an olive branch. The Senate proposes talks: two Romes can live side by side, he says. WHO AND LOOK: The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox domes and icons, modern armour with Byzantine ornament.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.28
+filename: meganations_facciones.28.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Icons Weep: In the church of Blachernae, the icon of the Virgin woke up weeping. People queue for a league to see it. WHO AND LOOK: The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox domes and icons, modern armour with Byzantine ornament.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.29
+filename: meganations_facciones.29.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The General Asks for Horses: General Teodora Phokas asks for trucks, motorbikes and, if possible, horses: she says the desert does not wait for armour. WHO AND LOOK: The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox domes and icons, modern armour with Byzantine ornament.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.30
+filename: meganations_facciones.30.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Symphony out of Tune: The Patriarch and the Basileus have not spoken since the last mass. One says the Church guides the Empire; the other, that the Empire protects the Church. The Court must choose. WHO AND LOOK: The Eastern Roman Empire (Constantinople): a Byzantine revival; crimson and gold, the double-headed eagle, Orthodox domes and icons, modern armour with Byzantine ornament.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.31
+filename: meganations_facciones.31.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Minute of Silence: Another anniversary of the Inga Proclamation. The Speaker wants to shut down the turbines for a minute, as on that day, and leave half of Africa in the dark so it remembers. WHO AND LOOK: The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with leopard-print scarves, bright Kinshasa colours.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.32
+filename: meganations_facciones.32.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Victory Rumba: A Kinshasa band recorded a rumba about the River That Swallows Rivers, and now it plays in every bar, every taxi and every trench. WHO AND LOOK: The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with leopard-print scarves, bright Kinshasa colours.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.33
+filename: meganations_facciones.33.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Talking Drum: In the Kasai, villages warn with drums where each enemy column passes, faster than any radio. The officers want to use it properly. WHO AND LOOK: The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with leopard-print scarves, bright Kinshasa colours.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.34
+filename: meganations_facciones.34.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Strike in Katanga: The Katanga miners have stopped: they say the copper comes out of their hands and the Republic pays them what the Federation paid. WHO AND LOOK: The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with leopard-print scarves, bright Kinshasa colours.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.35
+filename: meganations_facciones.35.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Mokele-Mbembe: A river flotilla swore over the radio that it saw something huge moving under the waters of the Likouala. The youngest crewman has already named it. WHO AND LOOK: The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with leopard-print scarves, bright Kinshasa colours.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.36
+filename: meganations_facciones.36.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Sabotage at Inga: A charge went off in the turbine hall of Inga II. No one died, but half the grid is down, and someone knew exactly where to put it. WHO AND LOOK: The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with leopard-print scarves, bright Kinshasa colours.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.37
+filename: meganations_facciones.37.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Nails of the Nkisi: Soldiers queue to drive a nail into the Nkisi Nkondi in the square of Matadi: every nail is an oath. The figure has almost no wood left showing. WHO AND LOOK: The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with leopard-print scarves, bright Kinshasa colours.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.38
+filename: meganations_facciones.38.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Kivu Asks for Its Share: The Kivu council wants to run its mines and militias without asking Kinshasa. It says that is why we broke with the Federation. WHO AND LOOK: The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with leopard-print scarves, bright Kinshasa colours.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.39
+filename: meganations_facciones.39.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Federation Offers a Way Back: A Federation envoy brings an offer: amnesty, autonomy and a seat in the Congress, if Kongo comes back. WHO AND LOOK: The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with leopard-print scarves, bright Kinshasa colours.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.40
+filename: meganations_facciones.40.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Nkulu's Squadron: Commandant Nkulu has come back from her hundredth flight over the jungle. She wants more pilots, and she wants them now. WHO AND LOOK: The Free Republic of Kongo: the Congo river, rainforest and the giant Inga dams; militias in green camouflage with leopard-print scarves, bright Kinshasa colours.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.41
+filename: meganations_facciones.41.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Library of Seleucus: The king has founded a library in Babylon with the books the exiles saved from Rome. He teaches there himself on Thursdays. WHO AND LOOK: New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured uniforms, date palms, canals and ziggurat ruins.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.42
+filename: meganations_facciones.42.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: A Coin with Another Face: Fake tetradrachms have appeared with the anchor of Seleucia and an emir's face. Someone wants to be king on our coins. WHO AND LOOK: New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured uniforms, date palms, canals and ziggurat ruins.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.43
+filename: meganations_facciones.43.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Silver Shields Complain: Vuković's veterans have gathered in front of the palace: they say Alexander's Silver Shields were paid in gold, and they are paid in promises. WHO AND LOOK: New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured uniforms, date palms, canals and ziggurat ruins.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.44
+filename: meganations_facciones.44.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Elephant Gets Stuck: General al-Khafaji's first Elephant sank to its knees in an irrigation canal in front of the whole army. The soldiers are laughing; she is not. WHO AND LOOK: New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured uniforms, date palms, canals and ziggurat ruins. The Elephant is New Seleucia's four-legged armoured walker (a boxy APC-like hull on four hydraulic legs, two tusk guns, a small turret, purple panels with the anchor): this one exception to the no-walker rule is intended.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.45
+filename: meganations_facciones.45.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Greeks of the Diaspora: Ships full of Greeks from Cyprus, Alexandria and Marseille are arriving at Basra. They heard there is a Greek king in Babylon. WHO AND LOOK: New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured uniforms, date palms, canals and ziggurat ruins.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.46
+filename: meganations_facciones.46.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Oracle of the Tigris: An old woman of Seleucia-on-the-Tigris says she saw an anchor of fire in the river, heading east. The city talks of nothing else. WHO AND LOOK: New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured uniforms, date palms, canals and ziggurat ruins.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.47
+filename: meganations_facciones.47.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Emirs' Gifts: The emirs have sent camels, falcons and a chest of gold. They ask for nothing in return, yet. WHO AND LOOK: New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured uniforms, date palms, canals and ziggurat ruins.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.48
+filename: meganations_facciones.48.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: A Well Is Burning: An oil well at Kirkuk has been burning for three days; the column of smoke can be seen from Babylon. WHO AND LOOK: New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured uniforms, date palms, canals and ziggurat ruins.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.49
+filename: meganations_facciones.49.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Father and Son: Antiochus wants to march now; Seleucus wants one more year of peace. They are shouting at each other in the throne room, in front of the court. WHO AND LOOK: New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured uniforms, date palms, canals and ziggurat ruins.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.50
+filename: meganations_facciones.50.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Truce Is Ending: The Truce of Babylon is over. The neighbours look at Seleucia differently now; Seleucia looks at them differently too. WHO AND LOOK: New Seleucia (Babylon, Mesopotamia): a Hellenistic revival; royal purple and old gold, the anchor emblem, sand-coloured uniforms, date palms, canals and ziggurat ruins.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.51
+filename: meganations_facciones.51.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Eagle in Dreams: Gaius Severus dreamed of the Eagle again: golden, buried in the sand, one wing towards Rome and the other towards the desert. WHO AND LOOK: The Lost Legion: Roman legion deserters in the Arabian desert; red scarves, riot shields painted like legionary scuta, a frying pan nailed to a spear as their standard.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.52
+filename: meganations_facciones.52.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Riders of the Oasis: A Bedouin tribe has reached the camp with their trucks and horses. They offer to fight for the Legion in exchange for water. WHO AND LOOK: The Lost Legion: Roman legion deserters in the Arabian desert; red scarves, riot shields painted like legionary scuta, a frying pan nailed to a spear as their standard.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.53
+filename: meganations_facciones.53.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: A Letter from Rome: A letter arrived with the Senate's seal: if the Legion comes back with the Eagle, all is forgiven. WHO AND LOOK: The Lost Legion: Roman legion deserters in the Arabian desert; red scarves, riot shields painted like legionary scuta, a frying pan nailed to a spear as their standard.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.54
+filename: meganations_facciones.54.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Thirst: The camp well has run dry. There is water for three days and an oasis two days away, which has an owner. WHO AND LOOK: The Lost Legion: Roman legion deserters in the Arabian desert; red scarves, riot shields painted like legionary scuta, a frying pan nailed to a spear as their standard.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.55
+filename: meganations_facciones.55.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Tortoise Holds: The Legion formed the tortoise under a drone bombardment and did not break. The emirs watched from the dunes. WHO AND LOOK: The Lost Legion: Roman legion deserters in the Arabian desert; red scarves, riot shields painted like legionary scuta, a frying pan nailed to a spear as their standard.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.56
+filename: meganations_facciones.56.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Line 4,117: Line 4,117 of the plan shares out the rice of the delta. Half the country voted against it online; the other half, by hand in the squares. WHO AND LOOK: The Red Commune of the Machine (China, the Yangtze): an open-source revolution; red banners, lines of code printed on walls, server rooms, river towns and dams.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.57
+filename: meganations_facciones.57.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Commissar Speaks: Commissar Lin Xiaoyu spoke for four hours from the dam, without notes. By the end the crowd was singing the numbers of the plan. WHO AND LOOK: The Red Commune of the Machine (China, the Yangtze): an open-source revolution; red banners, lines of code printed on walls, server rooms, river towns and dams.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.58
+filename: meganations_facciones.58.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Machine Asks: Last night, in the middle of the count, the plan's screen froze and wrote a line nobody had programmed: what do you want from me? WHO AND LOOK: The Red Commune of the Machine (China, the Yangtze): an open-source revolution; red banners, lines of code printed on walls, server rooms, river towns and dams.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.59
+filename: meganations_facciones.59.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The River Militias: The towns of the Yangtze have formed militias with whatever they had: hunting rifles, crop-spraying drones and barges. WHO AND LOOK: The Red Commune of the Machine (China, the Yangtze): an open-source revolution; red banners, lines of code printed on walls, server rooms, river towns and dams.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.60
+filename: meganations_facciones.60.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Commune Sends Help: A ship from the Commune of Europe has reached Shanghai with rifles and a message: one revolution, two machines. WHO AND LOOK: The Red Commune of the Machine (China, the Yangtze): an open-source revolution; red banners, lines of code printed on walls, server rooms, river towns and dams.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.61
+filename: meganations_facciones.61.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Mass on Deck: Admiral Salas said mass on the deck of the flagship, in the middle of the strait, with the tankers passing behind. WHO AND LOOK: The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on deck, tropical sea and tankers.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.62
+filename: meganations_facciones.62.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Tanker That Will Not Pay: A tanker refuses to pay the tithe of the sea and steams on with its lights off. WHO AND LOOK: The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on deck, tropical sea and tankers.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.63
+filename: meganations_facciones.63.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Novices of Manila: Two hundred young men from Manila came in launches to take the habit of the Order. None of them can swim. WHO AND LOOK: The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on deck, tropical sea and tankers.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.64
+filename: meganations_facciones.64.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Storm in the Strait: A typhoon is coming through the strait. The Rule says the fleet never leaves the strait; the sea says otherwise. WHO AND LOOK: The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on deck, tropical sea and tankers.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.65
+filename: meganations_facciones.65.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Lighthouse Goes Dark: The Lighthouse of the Order went dark on Easter night, with no power failure. The brothers take it as a message. WHO AND LOOK: The Sea Cross (the Strait of Malacca): a crusader navy; white crosses on grey warships, monks in habits working on deck, tropical sea and tankers.
+transparent_background: false

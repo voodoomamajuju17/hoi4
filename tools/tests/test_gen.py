@@ -7290,6 +7290,35 @@ def test_nueva_seleucia() -> None:
               and (mod / "gfx/flags/ZSL.tga").exists())
 
 
+def test_eventos_facciones() -> None:
+    # 2026-12-05: "Creá 10 eventos nuevos para cada facción. 5 para las más chicas."
+    section("eventos de las facciones con arbol propio: 10 las grandes, 5 las chicas (2026-12-05)")
+    raw = specload.load(REPO_ROOT / "spec").raw
+    evs = raw["events"]["namespaces"]["meganations_facciones"]["events"]
+    pulso = next(o for o in raw["decisions"]["on_actions"] if o["id"] == "MN_eventos_facciones")
+    cuantos = {}
+    for bloque in pulso["effects"]:
+        clave = bloque["when"]["flag"].removeprefix("MN_faccion_")
+        cuantos[clave] = len(bloque["then"][0]["options"]) - 1   # menos la opción de "nada"
+    check("eventos: 10 por facción grande y 5 por las chicas",
+          cuantos == {"CSL": 10, "VLH": 10, "ORI": 10, "KGO": 10, "ZSL": 10, "LGP": 5, "CRM": 5, "CDM": 5}, str(cuantos))
+    check("eventos: 65, todos con dos opciones y la espera de 75 días",
+          len(evs) == 65 and all(len(e["options"]) == 2 and all({"effect": "flag", "value": o["effects"][-1]["value"], "days": 75}
+                                                                  == o["effects"][-1] for o in e["options"]) for e in evs))
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        todo = "".join(p.read_text(encoding="utf-8-sig") for p in (mod / "events").glob("*.txt"))
+        todo += "".join(p.read_text(encoding="utf-8-sig") for p in (mod / "common/scripted_effects").glob("*.txt"))
+        check("eventos: cada facción recibe su marca al nacer",
+              all(f"set_country_flag = MN_faccion_{k}" in todo for k in cuantos), [k for k in cuantos if f"set_country_flag = MN_faccion_{k}" not in todo])
+        ganchos = " ".join((mod / "common/on_actions/06_meganations_ganchos.txt").read_text(encoding="utf-8-sig").split())
+        check("eventos: el pulso mensual elige uno que no salió, sin repetir",
+              "has_country_flag = MN_faccion_CSL NOT = { has_country_flag = MN_ev_CSL_espera }" in ganchos
+              and "factor = 0 has_country_flag = MN_ev_CSL_1 } set_country_flag = MN_ev_CSL_1 country_event = { id = meganations_facciones.1" in ganchos,
+              ganchos[ganchos.find("MN_faccion_CSL") - 100:][:400])
+
+
 def main() -> int:
     for test in (
         test_pdx_roundtrip,
@@ -7402,6 +7431,7 @@ def main() -> int:
         test_cono_sur,
         test_rebeliones_arboles,
         test_nueva_seleucia,
+        test_eventos_facciones,
     ):
         test()
 
