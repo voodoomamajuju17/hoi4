@@ -3,37 +3,42 @@
 # Lo de siempre que sale mal con ChatGPT (revisalo antes de mandar):
 #   - el NORMAL va en el formato del juego (R=G=X, B=0, A=Y). Si el .dds tiene azul y alfa vacía, está mal;
 #     si el PNG del normal se ve violeta parejo, vino liso.
-#   - el grupo entero entre 12.000 y 25.000 triángulos, en UNA malla (.mesh), no figuras sueltas ni GLB.
+#   - la infantería entre 15.000 y 17.000 triángulos (el Elefante, más complicado, 18.000-22.000), en UNA malla (.mesh), no figuras sueltas ni GLB; hasta 50
+#     huesos (es el tope del juego: con más, la malla no se anima).
 #   - las cuatro animaciones idle, move, attack y die, y la entidad con el nombre de abajo.
 #   - la vista previa (Vista_3-4_<nombre>.png) en la raíz del zip.
+#   - PLAUSIBLE: armas, vehículos y uniformes creíbles (tecnología de hoy llevada a 2100), con personalidad propia en la
+#     forma y en las marcas; nada de patas, robots gigantes, máquinas con forma de animal ni armas mágicas, salvo que el
+#     pedido lo diga. Y tampoco algo genérico: un punto medio.
 #
 # ESPECIFICACIONES TÉCNICAS (para todos)
 # - Blender, exportado con el exportador de Paradox (io_pdx_mesh) a .mesh + .anim; entregar .blend y vista .png
 #   de 3/4. Frente +Y, escala en metros (soldado de 1,8 m). Sombreador PdxMeshStandard.
-# - 12.000-15.000 triángulos el grupo entero (4.000-5.000 por figura, con su arma). Proporciones humanas reales,
+# - 15.000-17.000 triángulos el grupo entero (unos 5.500 por figura, con su arma). Proporciones humanas reales,
 #   brazos y piernas finos; nada de bloques.
 # - Sombreado suave en cuerpos y tela (Auto Smooth 30-40 grados); aristas duras solo en placas de armadura y armas.
 # - Texturas 1024x1024, un material, horneadas en PNG (<id>_color, _normal OpenGL, _roughness, _metallic). El
 #   NORMAL con detalle de verdad (pliegues, costuras, bolsillos, correas, bordes de placas): si se ve casi liso y
 #   violeta parejo, está mal. Rugosidad distinta por material (tela mate, cuero medio, metal pulido), nunca pareja.
 #   Yo las paso al formato del juego.
-# - Esqueleto de hasta 50 huesos entre los tres (unos 16 por figura, sin dedos), el arma pegada al hueso de la
+# - Esqueleto de hasta 50 huesos entre los tres (es el tope del juego: con más, la malla no se anima) (unos 16 por figura, sin dedos), el arma pegada al hueso de la
 #   mano; .anim a 24 fps: idle, move, attack, die.
 # - Archivos: gfx/models/units/<id>/ y gfx/entities/<id>.asset con la MISMA entidad de siempre (abajo): así
 #   reemplaza a la vieja sin tocar nada.
 #
 #
 # Imágenes: referencias/infanteria_juego_nivel.png y referencias/infanteria_EFE_bien.png (el nivel y el formato);
-# referencias/elefante_seleucida.png (la pantalla de carga con los elefantes blindados: ese es el elefante).
+# referencias/elefante_seleucida.png: la pantalla de carga donde ya se ven el Elefante y la infantería seléucida (escudos
+# redondos con el ancla): los modelos tienen que parecerse a eso. Es arte que ya existe, por eso el Elefante camina.
 
 MODEL_REQUEST
 id: ZSL_infanteria
 entity: ZSL_infantry_entity
 reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_bien.png, referencias/elefante_seleucida.png
-description: New Seleucia, a Hellenistic kingdom reborn in Babylon by Greek and Balkan exiles from Rome (royal purple, old gold, sand, a little black). Three soldiers of a MODERN PHALANX, faces visible: a phalangite with a long rifle with a very long bayonet like a sarissa pike and a round bronze-coloured shield with a golden anchor strapped to the forearm, a sand-coloured uniform with purple shoulder cloth; a Silver Shield veteran (older, scarred) with a round SILVER shield and a heavy machine gun; an officer with a bronze crested Greek helmet (purple horsehair crest), a short cloak and a pistol. Hellenistic touches (crest, round shields, anchor emblem, meander border on the cloth) over modern gear.
-skeleton: yes, at most 50 bones for the whole group (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
+description: New Seleucia, a kingdom reborn in Babylon by Greek and Balkan exiles from Rome (royal purple, old gold, sand, a little black). Three soldiers of its army, faces visible, in believable modern infantry kit; the Hellenistic identity is in the markings, not in the weapons: (1) a rifleman with a modern assault rifle and a ROUND lightweight ballistic shield (like an assault shield, but round) painted royal purple with a gold anchor; (2) a Silver Shield veteran, older and scarred, with a light machine gun, a helmet painted silver-grey and a small shield-shaped silver unit patch; (3) an officer with a modern helmet that carries a short purple horsehair crest strip on top (a ceremonial guard tradition), a short purple cloak over a plate carrier and a pistol. Sand-coloured uniforms, purple and gold armbands with a meander border.
+skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
 animations: idle, move, attack, die (24 fps, looping except die)
-polycount: 12,000-15,000 triangles for the WHOLE group (4,000-5,000 per figure, weapon included). NOT 3,000: that was the problem
+polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
 textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
 quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
 
@@ -41,9 +46,9 @@ MODEL_REQUEST
 id: ZSL_tanque_medio
 entity: ZSL_medium_armor_entity
 reference_images: referencias/elefante_seleucida.png
-description: The War Elephant of New Seleucia, its medium tank: a FOUR-LEGGED ARMOURED WALKER shaped like a war elephant, as in the reference loading screen. Heavy sand-coloured armour plates with purple panels and a golden anchor on the flanks, a big turret-like howdah on the back with a cannon, two short tusk-like guns in front, a trunk-like sensor/flamethrower, thick legs with round feet. Massive, slow, proud. NOT cute, NOT a real animal: a war machine.
-skeleton: yes, at most 50 bones (spine, head, trunk, four legs with two joints each, turret)
-animations: idle, move (a heavy four-legged walk), attack (the cannon fires), die (collapses to its knees), 24 fps, looping except die
-polycount: 15,000-25,000 triangles
-textures: 1024x1024 or 2048x2048, one material, baked PNG: color (dusty, worn, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (plate edges, rivets, panel lines), roughness, metallic
-quality: big readable silhouette from the strategy map; hard edges on the armour plates, smooth shading on the round parts
+description: "The Elephant", the MEDIUM tank of New Seleucia (heavy tanks do not exist for it: keep it a medium-size vehicle), exactly as it appears in the reference loading screen: a boxy, angular armoured hull like an armoured personnel carrier, sand-coloured plates with royal-purple panels and a gold anchor on the flanks, a small armoured cab window at the front, a small turret or remote weapon station on the roof, two short tusk-like guns sticking forward from the front corners, standing on FOUR thick armoured legs with exposed hydraulic pistons and big flat armoured feet. Engineered, industrial and believable as a 2100 war machine (hydraulics, bolts, armour plates, dust): NOT organic, no trunk, no ears, no animal skin; the elephant is only in its stance and its nickname.
+skeleton: yes: hull, turret, the two tusk guns, four legs with three joints each and their feet; up to 50 bones, NOT MORE (the game's hard limit)
+animations: idle (a slight hydraulic sway), move (a heavy, steady four-legged walk), attack (the tusk guns and the turret fire with recoil), die (the legs buckle and it drops onto its belly, smoking), 24 fps, looping except die
+polycount: 18,000-22,000 triangles (a complex model: four legs with pistons, turret and two guns; our heaviest ships are about 24,000)
+textures: 1024x1024 or 2048x2048, one material, baked PNG: color (dusty, worn, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (plate edges, bolts, weld seams, pistons), roughness, metallic
+quality: big readable silhouette from the strategy map; hard edges on the armour plates, polished chrome only on the pistons

@@ -111,6 +111,18 @@ ADVENTURE_STYLE = (
     "silhouettes that still work at 210x176 pixels, a little gore is fine, slightly tongue-in-cheek, "
     "no text, no letters, no numbers unless the description asks for a glowing number shape, no watermark")
 
+# 2026-12-04 ("que no vengan re fantasiosos los pedidos de modelos y de imagen, siempre plausibles aunque hablemos de
+# un futuro medio distópico, siguen teniendo que ser máquinas de guerra. Tampoco algo demasiado meh. Un punto medio"):
+# va en todo pedido que muestre armas, vehículos, uniformes o gente (no en banderas, fondos, pines ni azulejos)
+PLAUSIBLE = (
+    "PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from "
+    "today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to "
+    "fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant "
+    "robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the "
+    "description explicitly asks for it; and not bland either: a distinctive shape and real, specific details")
+SIN_PLAUSIBLE = {"country_flag", "ui_background", "research_background", "national_focus_icon", "national_spirit_icon",
+                 "game_icon", "ui_icon", "law_icon", "agency_upgrade_icon"}
+
 COMMON_STYLE = (
     "Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, "
     "strong silhouette readable at small size, no text, no letters, no watermark"
@@ -1119,7 +1131,8 @@ def _request(item: dict) -> str:
         f"id: {item['id']}",
         f"filename: {item['id']}.png",
         f"size: {w}x{h} (o más grande con la misma proporción)",
-        f"style: {item['style'] if item.get('style') else common + '; ' + style}",
+        f"style: {item['style'] if item.get('style') else common + '; ' + style}"
+        + ("" if item["type"] in SIN_PLAUSIBLE else f". {PLAUSIBLE}"),
         f"description: {item['description']}",
         *([f"reference_image: {item['referencia']} (adjuntar esta imagen al pedido: es el ícono original del juego)"]
           if item.get("referencia") else []),
