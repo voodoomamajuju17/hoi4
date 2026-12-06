@@ -3803,6 +3803,11 @@ def test_anarquias_finales() -> None:
         i = zwb.find("id = ZWB_foco_7_the_jungle_closes_its_gates")
         check("Amazonas: el final se atrasa 6 meses (217 dias) y sale de su faccion",
               "cost = 31" in zwb[i:i + 300] and "leave_faction = yes" in zwb[i:i + 3000])
+        # 2026-12-06 ("Amazonas tomó la capital de NAS ... el acceso a todo ese Perú quedó bloqueado"): statu quo
+        fin = zwb[i:i + 30000]
+        check("Amazonas: al cerrarse la selva devuelve lo que no es su núcleo a quien lo tiene como núcleo",
+              "every_owned_state = { limit = { NOT = { is_core_of = ZWB } is_core_of = NAS } NAS = { transfer_state = PREV } }" in fin,
+              fin[fin.find("is_core_of = NAS") - 200:][:400])
         gan = " ".join((mod / "common/on_actions/06_meganations_ganchos.txt").read_text(encoding="utf-8-sig").split())
         check("Amazonas: cualquier guerra con la selva cerrada termina en paz blanca (al declararla y cada semana)",
               "on_weekly_ZWB = {" in gan and "has_country_flag = ZWB_intocable" in gan

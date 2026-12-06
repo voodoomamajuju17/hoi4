@@ -21,6 +21,46 @@ extend_focuses:
     reward_append:
     - {effect: leave_faction}
     - {effect: dynamic_modifier, id: ZWB_selva_cerrada}
+    # 2026-12-06 (partida: "Amazonas tomó la capital de NAS, firmaron la paz y el acceso a todo ese Perú quedó
+    # bloqueado"): al cerrarse la selva vuelve el statu quo. Lo que no es núcleo del Amazonas se le devuelve a quien
+    # lo tiene como núcleo (si ese país existe); si no existe, queda en la selva.
+    - {effect: if, when: {country_exists: EFE}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: EFE}]}, effects: [{effect: transfer_to, value: EFE}]}]}
+    - {effect: if, when: {country_exists: ASC}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ASC}]}, effects: [{effect: transfer_to, value: ASC}]}]}
+    - {effect: if, when: {country_exists: FCU}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: FCU}]}, effects: [{effect: transfer_to, value: FCU}]}]}
+    - {effect: if, when: {country_exists: HSN}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: HSN}]}, effects: [{effect: transfer_to, value: HSN}]}]}
+    - {effect: if, when: {country_exists: NAS}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: NAS}]}, effects: [{effect: transfer_to, value: NAS}]}]}
+    - {effect: if, when: {country_exists: SHD}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: SHD}]}, effects: [{effect: transfer_to, value: SHD}]}]}
+    - {effect: if, when: {country_exists: APF}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: APF}]}, effects: [{effect: transfer_to, value: APF}]}]}
+    - {effect: if, when: {country_exists: NRE}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: NRE}]}, effects: [{effect: transfer_to, value: NRE}]}]}
+    - {effect: if, when: {country_exists: PTA}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: PTA}]}, effects: [{effect: transfer_to, value: PTA}]}]}
+    - {effect: if, when: {country_exists: YYG}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: YYG}]}, effects: [{effect: transfer_to, value: YYG}]}]}
+    - {effect: if, when: {country_exists: ZNG}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZNG}]}, effects: [{effect: transfer_to, value: ZNG}]}]}
+    - {effect: if, when: {country_exists: ZLL}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZLL}]}, effects: [{effect: transfer_to, value: ZLL}]}]}
+    - {effect: if, when: {country_exists: ZNR}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZNR}]}, effects: [{effect: transfer_to, value: ZNR}]}]}
+    - {effect: if, when: {country_exists: ZSE}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZSE}]}, effects: [{effect: transfer_to, value: ZSE}]}]}
+    - {effect: if, when: {country_exists: ZAF}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZAF}]}, effects: [{effect: transfer_to, value: ZAF}]}]}
+    - {effect: if, when: {country_exists: ZAS}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZAS}]}, effects: [{effect: transfer_to, value: ZAS}]}]}
+    - {effect: if, when: {country_exists: ZBC}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZBC}]}, effects: [{effect: transfer_to, value: ZBC}]}]}
+    - {effect: if, when: {country_exists: ZAL}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZAL}]}, effects: [{effect: transfer_to, value: ZAL}]}]}
+    - {effect: if, when: {country_exists: ZKR}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZKR}]}, effects: [{effect: transfer_to, value: ZKR}]}]}
+    - {effect: if, when: {country_exists: ZST}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZST}]}, effects: [{effect: transfer_to, value: ZST}]}]}
+    - {effect: if, when: {country_exists: ZET}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZET}]}, effects: [{effect: transfer_to, value: ZET}]}]}
+    - {effect: if, when: {country_exists: ZSA}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZSA}]}, effects: [{effect: transfer_to, value: ZSA}]}]}
+    - {effect: if, when: {country_exists: ZCO}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZCO}]}, effects: [{effect: transfer_to, value: ZCO}]}]}
+    - {effect: if, when: {country_exists: ZAO}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZAO}]}, effects: [{effect: transfer_to, value: ZAO}]}]}
+    - {effect: if, when: {country_exists: ZMZ}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZMZ}]}, effects: [{effect: transfer_to, value: ZMZ}]}]}
+    - {effect: if, when: {country_exists: ZMG}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZMG}]}, effects: [{effect: transfer_to, value: ZMG}]}]}
+    - {effect: if, when: {country_exists: ZKE}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZKE}]}, effects: [{effect: transfer_to, value: ZKE}]}]}
+    - {effect: if, when: {country_exists: ZHI}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZHI}]}, effects: [{effect: transfer_to, value: ZHI}]}]}
+    - {effect: if, when: {country_exists: ZDA}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZDA}]}, effects: [{effect: transfer_to, value: ZDA}]}]}
+    - {effect: if, when: {country_exists: ZWE}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZWE}]}, effects: [{effect: transfer_to, value: ZWE}]}]}
+    - {effect: if, when: {country_exists: ZWI}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZWI}]}, effects: [{effect: transfer_to, value: ZWI}]}]}
+    - {effect: if, when: {country_exists: ZWM}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZWM}]}, effects: [{effect: transfer_to, value: ZWM}]}]}
+    - {effect: if, when: {country_exists: ZAN}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZAN}]}, effects: [{effect: transfer_to, value: ZAN}]}]}
+    - {effect: if, when: {country_exists: ZSG}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZSG}]}, effects: [{effect: transfer_to, value: ZSG}]}]}
+    - {effect: if, when: {country_exists: ZJP}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZJP}]}, effects: [{effect: transfer_to, value: ZJP}]}]}
+    - {effect: if, when: {country_exists: ZRD}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZRD}]}, effects: [{effect: transfer_to, value: ZRD}]}]}
+    - {effect: if, when: {country_exists: ZSL}, then: [{effect: states, pick: every, when: {all: [{not: {core_of: ZWB}}, {core_of: ZSL}]}, effects: [{effect: transfer_to, value: ZSL}]}]}
   # 4. Eurasia: un año después de terminar su árbol, si sigue viva, la paranoia atómica
   ZWE_foco_7_the_eternal_horde:
     reward_append:

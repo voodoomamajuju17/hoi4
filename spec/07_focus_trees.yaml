@@ -7983,10 +7983,12 @@ trees:
         days: 35
         icon: GFX_goal_generic_defence
         desc:
-          english: 'Five years. Whoever still fights us signs a white peace today: they keep what they hold, we keep what we hold. And after this,
-            nobody will dare to come in again. Available after five years of survival.'
-          spanish: 'Cinco años. Quien todavía nos pelee firma hoy una paz blanca: se queda con lo que tiene, nosotros con lo nuestro. Y después
-            de esto, nadie se va a animar a entrar otra vez. Disponible después de cinco años de sobrevivir.'
+          english: 'Five years. Whoever still fights us signs a white peace today, and the jungle gives back everything outside it that it
+            took: every region that is not ours returns to the people it belongs to. And after this, nobody will dare to come in again.
+            Available after five years of survival.'
+          spanish: 'Cinco años. Quien todavía nos pelee firma hoy una paz blanca, y la selva devuelve todo lo que tomó fuera de ella: cada
+            región que no es nuestra vuelve al pueblo al que pertenece. Y después de esto, nadie se va a animar a entrar otra vez. Disponible
+            después de cinco años de sobrevivir.'
         reward:
         - {effect: white_peace_all}
         - {effect: flag, value: ZWB_intocable}
