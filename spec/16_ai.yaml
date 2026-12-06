@@ -16,6 +16,10 @@ defaults:
   # la guerra HSN-SHD metió a cuatro potencias; la Unión siguió el efecto
   # dominó. Nadie se alía ni garantiza fuera de su bloque (potencia + satélites).
   great_powers: {alliance: -300, protect: -200}
+  # 2026-12-06 (game.log a 2120): con la selva cerrada, el Reino del Sol le declaraba la guerra al Amazonas cada seis
+  # meses y volvía a la paz blanca en el acto. Mientras tenga la marca, nadie se prepara ni le declara la guerra.
+  untouchable:
+  - {target: ZWB, flag: ZWB_intocable}
 # -----------------------------------------------------------------------------
 # IA militar (2026-09-27). Todos arrancan con 2 divisiones y sin investigar:
 # la IA del juego base no sabe qué hacer en ese mundo. Acá se le dice qué

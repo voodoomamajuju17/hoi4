@@ -1351,6 +1351,11 @@ def render_effects(owner: str, items: list[dict], known,
                 block.add("if", Block([("limit", Block([("NOT", Block([("has_guaranteed", target)]))])),
                                        ("diplomatic_relation", rel)]))
                 ec.triggers_used.setdefault("has_guaranteed", owner)
+            elif kind == "non_aggression_pact":
+                # error.log 2026-12-06: "The relation(non_aggression_pact) already exists, between ASC and FCU"
+                block.add("if", Block([("limit", Block([("NOT", Block([("has_non_aggression_pact_with", target)]))])),
+                                       ("diplomatic_relation", rel)]))
+                ec.triggers_used.setdefault("has_non_aggression_pact_with", owner)
             else:
                 block.add("diplomatic_relation", rel)
             effects_used.setdefault("diplomatic_relation", owner)

@@ -428,7 +428,20 @@ def _safe_parse(ctx: BuildContext, path):
         return None
 
 
+def _sin_mio(block: Block) -> Block:
+    """2026-12-06 (error.log: "mio:ENG_cammell_laird_organization was not found in country scope NRE"): las
+    variantes de barcos y aviones de 1936 traen el equipo de diseño (design_team = mio:...) de su dueño original, que
+    el país nuevo no tiene. Se saca: la variante queda igual, sin organización."""
+    block.entries[:] = [(k, v) for k, v in block.entries
+                        if not (k == "design_team" and str(v).strip('"').startswith("mio:"))]
+    for _, v in block.entries:
+        if isinstance(v, Block):
+            _sin_mio(v)
+    return block
+
+
 def _retag(block: Block, tag: str) -> None:
+    _sin_mio(block)
     for i, (k, v) in enumerate(block.entries):
         if k in ("owner", "creator") and not isinstance(v, Block):
             block.entries[i] = (k, Quoted(tag) if isinstance(v, Quoted) else tag)
@@ -461,7 +474,7 @@ def _ship_variant_index(ctx: BuildContext, naval_files) -> dict[str, list[Block]
                 continue
             if k == "create_equipment_variant":
                 if v.get("name") is not None and v.get("type") is not None:
-                    found.append((dated, len(found), _text(v.get("name")), v))
+                    found.append((dated, len(found), _text(v.get("name")), _sin_mio(v) if isinstance(v, Block) else v))
             else:
                 walk(v, dated or int(bool(_DATE_KEY.match(str(k)))))
 
@@ -517,7 +530,7 @@ def _add_variants(root: Block, entries: list[tuple[str, Block]]) -> None:
         if sig in seen:
             continue
         seen.add(sig)
-        effect.add(k, v)
+        effect.add(k, _sin_mio(v) if isinstance(v, Block) else v)
     root.add("instant_effect", effect)
 
 

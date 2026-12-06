@@ -3812,6 +3812,33 @@ def test_anarquias_finales() -> None:
         check("Amazonas: cualquier guerra con la selva cerrada termina en paz blanca (al declararla y cada semana)",
               "on_weekly_ZWB = {" in gan and "has_country_flag = ZWB_intocable" in gan
               and gan.count("every_enemy_country = { white_peace = ROOT }") >= 2)
+        # 2026-12-06 (game.log a 2120: 26 declaraciones del Reino del Sol, cada una deshecha al instante). El caso de
+        # prueba no tiene el Amazonas en el mapa: se mira la regla en el spec y se la arma con un país que sí está vivo.
+        regla = (ctx.spec.raw["ai"].get("defaults") or {}).get("untouchable") or []
+        check("Amazonas: la regla de IA 'intocable' cubre al Amazonas con su marca",
+              {"target": "ZWB", "flag": "ZWB_intocable"} in regla, str(regla))
+    from tools.gen import cli as _cli
+    carga = _cli.specload.load
+
+    def con_eurasia_intocable(*a, **k):
+        sp = carga(*a, **k)
+        sp.raw["ai"]["defaults"]["untouchable"] = [{"target": "ZWE", "flag": "ZWB_intocable"}]
+        return sp
+    _cli.specload.load = con_eurasia_intocable
+    try:
+        with tempfile.TemporaryDirectory() as tmp2:
+            ctx2 = build(Path(tmp2), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+            ia2 = " ".join((ctx2.mod_root / "common/ai_strategy/meganations_ai.txt").read_text(encoding="utf-8-sig").split())
+    finally:
+        _cli.specload.load = carga
+    j = ia2.find("MEGANATIONS_APF_respeta_a_ZWE = {")
+    bloque = ia2[j:j + 900]
+    check("IA intocable: con la marca puesta nadie se prepara ni declara la guerra (y se abandona sin la marca)",
+          j >= 0 and "has_country_flag = ZWB_intocable" in bloque and "type = declare_war" in bloque
+          and "value = -1000" in bloque and "abort = { NOT = {" in bloque, bloque[:600])
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
         dm = (mod / "common/dynamic_modifiers").glob("*.txt")
         dm = " ".join(" ".join(p.read_text(encoding="utf-8-sig").split()) for p in dm)
         check("Amazonas: nadie le justifica la guerra ni ella a nadie",

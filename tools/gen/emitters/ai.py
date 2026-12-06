@@ -194,6 +194,21 @@ def emit(ctx: BuildContext) -> None:
         for a in anarchies:
             add_plan(f"{a}_no_busca_aliados", a,
                      [{"type": kind, "target": o, "value": int(v)} for o in others for kind, v in pariah.items()])
+    # 2026-12-06 (game.log a 2120: el Reino del Sol le declaró la guerra al Amazonas 26 veces, una cada seis meses,
+    # y cada vez la selva cerrada lo devolvía a la paz blanca): mientras un país es intocable, nadie se prepara ni le
+    # declara la guerra. La marca la pone su foco (ZWB_intocable); si se le saca, el plan se abandona solo.
+    for t in defaults.get("untouchable") or []:
+        target, marca = t["target"], t["flag"]
+        if target not in tags:
+            raise SpecError(f"ia untouchable: '{target}' no es un pais del mod", where=SOURCE)
+        cerrada = {"all": [{"country_exists": target}, {"country": {"tag": target, "when": {"flag": marca}}}]}
+        for c in ctx.spec.countries:
+            if c.tag == target:
+                continue
+            add_plan(f"{c.tag}_respeta_a_{target}", c.tag,
+                     [{"type": kind, "target": target, "value": -1000}
+                      for kind in ("declare_war", "conquer", "prepare_for_war", "antagonize")],
+                     enable=cerrada, abort={"not": cerrada})
     _great_power_discipline(ctx, defaults.get("great_powers") or {}, add_plan)
     riv = defaults.get("rivals") or {}
     if riv:
