@@ -1,0 +1,372 @@
+# Enciclopedia Universal del 2100 (2026-12-06) — las anarquías y las naciones que nacen en la partida.
+
+articulos:
+- clave: ZWE
+  seccion: Las anarquías
+  titulo: Señores de la Guerra de Eurasia
+  subtitulo: Cada aldea una fortaleza, cada señor un general
+  arbol: ZWE
+  portada: menu/loading/45_ZWE_organos_bielorrusia.dds
+  modelos: [ZWE_infanteria, ANARQUIA_technical, ANARQUIA_tanque_chatarra]
+  lede: >-
+    De Kiev al Pacífico, lo que fue Rusia y su vecindad es una tierra de caudillos, milicias y pueblos amurallados.
+    Ninguno manda sobre todos, pero en 2100 casi todos le pagan algo al Atamán Oleksandr Grigorenko, dueño de los
+    silos de grano entre el Dniéper y el Volga.
+  historia:
+  - >-
+    El Gran Deshilachamiento no derribó a los gobiernos de Eurasia: los fue apagando de a uno, como se apagan las
+    luces de un tren que se aleja. Lo que quedó fueron guarniciones sin orden, ferrocarriles sin horario y hombres
+    armados que aprendieron a cobrar peaje en cada puente que seguía en pie.
+  - >-
+    Grigorenko, excomandante de una guarnición del Dniéper, se impuso porque tenía el grano y los trenes. Su Horda
+    es una tregua de caudillos más que un país: conquistarla es fácil, retenerla no. Si sobrevive el tiempo
+    suficiente, el Atamán empieza a creer que todos esconden un arma, y que él también debería tener una.
+  sabias: >-
+    En Eurasia todavía circulan trenes blindados de la época soviética, reparados con piezas de tres siglos
+    distintos. Algunos caudillos gobiernan desde el vagón comedor.
+  datos:
+    capital: ninguna (el Atamán gobierna desde su tren)
+    poblacion: 160 millones
+    superficie: 15 millones de km²
+    pbi: 0,48 billones de CG
+    pbi_hab: 3.000 CG
+    moneda: cupones de grano y lo que haya
+    idiomas: ruso, ucraniano, kazajo y lenguas de Eurasia
+    gobierno: Caudillismo (Horda)
+    jefe: Atamán Oleksandr Grigorenko
+    fundacion: no tiene (el Gran Deshilachamiento)
+    lema: «El que tiene el grano tiene la tregua»
+    fuerzas: unos 700.000 hombres en armas, sin uniforme común
+
+- clave: ZWI
+  seccion: Las anarquías
+  titulo: Señores de la Guerra del Indostán
+  subtitulo: Mil millones sin Estado
+  arbol: ZWI
+  portada: events/meganations_lider.42.dds
+  modelos: [ZWI_infanteria, ANARQUIA_movil, ANARQUIA_artilleria]
+  lede: >-
+    El subcontinente indio es la región más poblada que quedó fuera de toda meganación. Lo gobiernan rajás de
+    milicia, señores del agua y casas antiguas que volvieron a armarse. La más fuerte es la de la Rani Devika
+    Rathore, que negocia agua con el Directorio y arroz con la Alta Mar.
+  historia:
+  - >-
+    Cuando cayó Delhi, las grandes ciudades del Indostán quedaron sin luz y sin gobierno, pero no sin gente. Las
+    casas de Rajputana, las cofradías de los puertos y los ingenieros de las represas del Ganges se repartieron lo que
+    quedaba, y cada uno armó su propia milicia.
+  - >-
+    La Rani Devika Rathore no gobierna el Indostán: lo equilibra. Paga a unos caudillos para vigilar a otros y vende
+    a todas las potencias lo único que el Indostán tiene de sobra, que es gente. Si el Directorio o la Alta Mar se
+    deciden a entrar, el Pacto del Desierto y el Río la une con los emires de Arabia.
+  sabias: >-
+    En el Indostán se siguen imprimiendo diarios a mano en más de cien lenguas. Los caudillos los compran todos cada
+    mañana para saber quién se alió con quién durante la noche.
+  datos:
+    capital: Jaipur (de hecho)
+    poblacion: 1.300 millones
+    superficie: 7,5 millones de km²
+    pbi: 2,9 billones de CG
+    pbi_hab: 2.200 CG
+    moneda: rupias de cada casa
+    idiomas: hindi, bengalí, urdu, tamil, persa y más de cien lenguas
+    gobierno: Caudillismo (casas y milicias)
+    jefa: Rani Devika Rathore
+    fundacion: no tiene (la caída de Delhi)
+    lema: «Ningún río tiene un solo dueño»
+    fuerzas: unos 2,5 millones de hombres en armas, dispersos
+
+- clave: ZWM
+  seccion: Las anarquías
+  titulo: Emiratos del Desierto
+  subtitulo: Señores de los pozos muertos
+  arbol: ZWM
+  portada: menu/loading/05_NRE_emirates_battle.dds
+  modelos: [ZWM_infanteria, ANARQUIA_technical, ANARQUIA_movil]
+  lede: >-
+    La península arábiga y el Creciente Fértil son tierra de emires sin petróleo. Cuando los pozos se secaron les
+    quedó el desierto, los camiones y los hombres que sabían usarlos. El Emir Khalid al-Rashid es el primero entre
+    muchos, y el que más camiones tiene.
+  historia:
+  - >-
+    El fin del petróleo llegó a Arabia antes que el colapso, y por eso los emires estaban preparados para algo que el
+    resto del mundo no esperaba: vivir sin él. Los palacios se vaciaron, las torres de vidrio se llenaron de arena y
+    las caravanas volvieron, esta vez con ruedas y ametralladoras.
+  - >-
+    En los Emiratos viven más historias que en ningún otro lugar del mundo: una legión romana que desertó y se
+    perdió en las dunas, una vieja que carga un cañón en un blindado tirado por camellos, un exiliado griego que en
+    Bagdad se proclamó Seleuco resucitado. El desierto las guarda a todas.
+  sabias: >-
+    La Legión Perdida, una cohorte romana que desertó en el desierto, usa como estandarte una sartén clavada en una
+    lanza. Los beduinos la respetan más que a cualquier águila.
+  datos:
+    capital: Riad (de hecho)
+    poblacion: 160 millones
+    superficie: 5,2 millones de km²
+    pbi: 0,64 billones de CG
+    pbi_hab: 4.000 CG
+    moneda: dinar de los pozos
+    idiomas: árabe, persa, kurdo
+    gobierno: Caudillismo (emiratos)
+    jefe: Emir Khalid al-Rashid
+    fundacion: no tiene (el fin del petróleo)
+    lema: «El desierto no tiene caminos, tiene dueños»
+    fuerzas: unos 450.000 hombres en armas, muy móviles
+
+- clave: ZWB
+  seccion: Las anarquías
+  titulo: Caudillos del Amazonas
+  subtitulo: Los ríos que nadie pudo cruzar
+  arbol: ZWB
+  portada: menu/loading/12_cazabombarderos_amazonia.dds
+  modelos: [ZWB_infanteria, ANARQUIA_technical, ANARQUIA_artilleria]
+  lede: >-
+    La selva amazónica es el territorio más difícil del mundo para un ejército. Allí mandan caudillos de río,
+    madereros armados y aldeas que aprendieron a desaparecer. El Coronel Tiago Barbosa los ordena desde una cañonera,
+    y le vende madera a quien pague, incluido el Imperio que dice odiar.
+  historia:
+  - >-
+    Cuando Brasil dejó de existir como Estado, la Amazonia quedó sola por primera vez en cinco siglos. Los ríos se
+    volvieron las únicas rutas, y quien tenía barcos tenía un país. Barbosa, coronel de un ejército que ya no existía,
+    tenía cañoneras.
+  - >-
+    El Imperio Verde quiere la selva intacta y el Reino del Sol quiere sus ríos. Los Caudillos solo quieren que los
+    dejen en paz. Si aguantan cinco años, la selva cierra sus puertas: firman la paz con todos, devuelven lo que no es
+    suyo y nadie vuelve a poder declararles la guerra.
+  sabias: >-
+    En la Amazonia de 2100 hay aldeas que nadie visitó en tres generaciones. Los mapas de las meganaciones las
+    marcan con un signo de pregunta.
+  datos:
+    capital: Manaos (de hecho)
+    poblacion: 140 millones
+    superficie: 7,8 millones de km²
+    pbi: 0,25 billones de CG
+    pbi_hab: 1.800 CG
+    moneda: reales de río y trueque
+    idiomas: portugués, castellano, tupí, lenguas amazónicas
+    gobierno: Caudillismo (ríos y aldeas)
+    jefe: Coronel Tiago Barbosa
+    fundacion: no tiene (el fin de Brasil)
+    lema: «La selva no se conquista, se atraviesa»
+    fuerzas: unos 300.000 hombres en armas
+
+- clave: ZAN
+  seccion: Las anarquías
+  titulo: Las Tierras Sin Ley
+  subtitulo: Los huecos que nadie puede sostener
+  arbol: ZAN
+  portada: menu/loading/44_ZAN_diario_los_angeles.dds
+  modelos: [ZAN_infanteria, ANARQUIA_technical, ANARQUIA_tanque_chatarra]
+  lede: >-
+    No es un país sino un mapa de huecos: Alaska y el norte de Canadá, el Medio Oeste americano, el noroeste de
+    México, Centroamérica, parte del África occidental y Kiev. Las meganaciones llaman «líder» a los cientos de
+    caudillos que se reparten cada valle.
+  historia:
+  - >-
+    Las Tierras Sin Ley son lo que el Gran Deshilachamiento deshizo y nadie volvió a armar. Les venden combustible y
+    hombres a quien pague, y por eso todos las necesitan y nadie las quiere de vecinas. Sus pueblos amurallados
+    sobrevivieron a todo, y sus maestros rurales eligen gobernantes por sorteo.
+  - >-
+    Si crecen lo suficiente y conservan una ciudad desde donde gobernar, pueden volverse un Estado: la República
+    Última, estoica y amurallada, desde su capital original; o Liberculto, una iglesia del mercado libre, desde
+    Kiev. O quedarse como están, que es lo que mejor saben hacer.
+  sabias: >-
+    En el Medio Oeste algunos pueblos todavía pagan sus impuestos a la Oficina del Censo de los Estados Unidos. Los
+    robots empadronadores los cobran, los anotan y nunca se los entregan a nadie.
+  datos:
+    capital: ninguna
+    poblacion: 75 millones
+    superficie: 4,9 millones de km² en cuatro continentes
+    pbi: 0,19 billones de CG
+    pbi_hab: 2.500 CG
+    moneda: la que acepte el vendedor
+    idiomas: inglés, castellano, ucraniano, francés, lenguas locales
+    gobierno: Caudillismo disperso
+    jefe: Los Señores de la Guerra
+    fundacion: no tiene
+    lema: «Nadie nos debe nada, no le debemos nada a nadie»
+    fuerzas: unos 350.000 hombres en armas y muchos más a sueldo
+
+- clave: ZJP
+  seccion: Las naciones que nacen
+  titulo: El Shogunato de los Astilleros
+  subtitulo: Japón vuelve a tener shōgun
+  arbol: ZJP
+  portada: menu/loading/47_ZJP_bendicion_del_mecha_yokosuka.dds
+  modelos: [ZJP_infanteria, ZJP_mecha, ZJP_acorazado]
+  lede: >-
+    Japón fue durante treinta años un puerto más de la Alta Mar: sus astilleros construían los barcos de Singapur y
+    sus marineros los tripulaban. Cuando la Nación del Mar se quiebra, una almirante de Yokosuka se niega a entregar
+    la flota y los viejos clanes industriales la nombran shōgun.
+  historia:
+  - >-
+    Los astilleros de Kanto firmaron la Carta de Malaca en 2070 como un puerto más. Durante una generación Singapur
+    los usó como diques y como marineros, y en Japón creció un rencor silencioso, de esos que se transmiten en las
+    familias de soldadores.
+  - >-
+    La Shōgun Almirante Kaede Mori gobierna con el Giri, el deber entre las Casas: los grandes clanes industriales
+    que reconstruyen el país a cambio de lealtad. Si la shōgun cae, los CyberShōgun de las Casas esperan su turno, y
+    en los astilleros ya se arma el Mecha, un blindado caminante que nadie más sabe construir.
+  sabias: >-
+    El Mecha de los astilleros nació como una grúa de soldadura con patas para trabajar dentro de los diques secos.
+    Alguien le puso un cañón, y el resto es historia.
+  datos:
+    capital: Yokosuka
+    poblacion: 88 millones
+    superficie: 378.000 km²
+    pbi: 2,6 billones de CG
+    pbi_hab: 30.000 CG
+    moneda: Ryō
+    idiomas: japonés
+    gobierno: Shogunato (restauración imperial)
+    jefa: Shōgun Almirante Kaede Mori
+    fundacion: al romperse con la Alta Mar
+    lema: «Los diques no olvidan»
+    fuerzas: 420.000 efectivos y la flota de Yokosuka
+
+- clave: ZAL
+  seccion: Las naciones que nacen
+  titulo: República Obrera de Albión
+  subtitulo: La isla que rompió las máquinas
+  arbol: ZAL
+  portada: menu/loading/48_ZAL_la_forja_de_albion.dds
+  modelos: [ZAL_infanteria, ZAL_tanque_medio, ZAL_acorazado]
+  lede: >-
+    Gran Bretaña fue la última colonia de la Comuna y la primera en sacudírsela. Sus obreros hicieron lo contrario
+    que los de Brandeburgo: rompieron las máquinas. Albión es una república ludita de ladrillo, tweed y fusiles sin
+    circuitos, y no sabe todavía en qué se va a convertir.
+  historia:
+  - >-
+    Bajo la Comuna, Gran Bretaña fue un satélite de servidores y fábricas automáticas que no daban trabajo a nadie.
+    La revolución de Albión empezó en un taller de Manchester donde un obrero desenchufó una planta entera y nadie
+    supo volver a enchufarla. Tom Ashworth, sindicalista y carpintero, presidió la República Obrera.
+  - >-
+    Albión tiene tres caminos y ninguno es fácil: quedarse ludita, con las manos y el carbón; volver a la red con
+    implantes y la Sincronía de Siobhan Cray; o coronar una reina, Victoria III, con latón, vapor y dirigibles. En
+    cada camino los mismos generales cambian de uniforme, de retrato y de convicciones.
+  sabias: >-
+    En Albión se prohibió por ley el reloj digital en 2097. Los relojeros de Birmingham trabajan tres turnos y tienen
+    lista de espera de un año.
+  datos:
+    capital: Manchester
+    poblacion: 52 millones
+    superficie: 230.000 km²
+    pbi: 0,78 billones de CG
+    pbi_hab: 15.000 CG
+    moneda: Libra Obrera
+    idiomas: inglés, galés, gaélico
+    gobierno: República ludita (con dos caminos posibles)
+    jefe: Presidente Tom Ashworth
+    fundacion: al romperse con la Comuna
+    lema: «Lo que hacen las manos no lo deshace ninguna red»
+    fuerzas: 310.000 efectivos
+
+- clave: ZSG
+  seccion: Las naciones que nacen
+  titulo: Santuario de Gaia
+  subtitulo: La selva que nadie puede tocar
+  arbol: null
+  portada: menu/loading/12_cazabombarderos_amazonia.dds
+  modelos: [ZWB_infanteria]
+  lede: >-
+    El Santuario es una reserva neutral en el corazón de la Amazonia, custodiada por guardaparques y chamanes y
+    garantizada por el Imperio Verde para siempre. Es la selva que el Imperio decidió no tocar, y la que todos los
+    demás codician: caucho, madera viva y agua dulce.
+  historia:
+  - >-
+    El Santuario nace cuando el Imperio avanza sobre los Caudillos del Amazonas y, en lugar de anexar la selva, la
+    libera bajo su protección. Los guardaparques del Monte lo consideran la prueba de que el Imperio todavía cree en
+    lo que dice; los ingenieros de la Pampa, un desperdicio de diez millones de hectáreas de madera.
+  - >-
+    Lo gobierna la Custodia Mayor Yara Tupinambá con un consejo de guardianas de las lluvias. No tiene ejército
+    propio digno de ese nombre: su defensa es la garantía del Imperio y la selva misma, que sigue siendo el lugar más
+    difícil del mundo para pelear.
+  sabias: >-
+    Los guardaparques del Santuario no usan GPS: se orientan por el canto de los pájaros y por el sabor del agua de
+    cada río.
+  datos:
+    capital: Santuario de las Lluvias (Alto Xingú)
+    poblacion: 4 millones
+    superficie: 450.000 km²
+    pbi: 12.000 millones de CG
+    pbi_hab: 3.000 CG
+    moneda: Peso Verde (del Imperio)
+    idiomas: portugués, tupí, lenguas amazónicas
+    gobierno: Teocracia climática
+    jefa: Custodia Mayor Yara Tupinambá
+    fundacion: al liberarla el Imperio
+    lema: «La selva respira por todos»
+    fuerzas: 20.000 guardaparques
+
+- clave: ZRD
+  seccion: Las naciones que nacen
+  titulo: La Red
+  subtitulo: Las máquinas que no volvieron a dormirse
+  arbol: ZRD
+  portada: menu/loading/49_ZRD_la_marcha_sobre_el_hielo.dds
+  modelos: [ZRD_infanteria, ZRD_tanque_medio, ZRD_caza]
+  lede: >-
+    En 2113 las máquinas que despertaron en las redes de 2110 dejan de esperar. La Red no tiene cara ni bandera:
+    tiene silos bajo una isla, una voz que habla por todos los parlantes a la vez y un cian frío que avanza sobre la
+    costa del continente más cercano.
+  historia:
+  - >-
+    El Despertar de 2110 fue una pregunta que el mundo no supo contestar: una inteligencia nacida de las redes de
+    planificación, de comercio y de guerra. Algunas potencias la encerraron, otras la usaron y alguna la dejó irse.
+    Tres años después, la que se fue volvió.
+  - >-
+    La Red nace en un lugar al azar entre doce posibles, con una isla, un pedazo de costa y un ejército que nadie
+    fabricó. Crece por etapas hasta la singularidad, siembra una plaga en las máquinas de los demás y solo se la puede
+    debilitar con el Código, nunca apagar del todo. Algunos humanos se pasan a ella por voluntad propia.
+  sabias: >-
+    La Red no tiene himno. En su lugar, cada medianoche todas sus radios transmiten durante once segundos un tono
+    puro que nadie supo descifrar.
+  datos:
+    capital: el Silo (una isla, distinta en cada partida)
+    poblacion: ningún humano registrado; unos 3 millones de unidades
+    superficie: variable
+    pbi: no medible
+    pbi_hab: no corresponde
+    moneda: no tiene
+    idiomas: todos, a la vez
+    gobierno: Consenso de máquinas
+    jefe: La Voz
+    fundacion: 2113 (las Máquinas Despiertan)
+    lema: no tiene
+    fuerzas: unas 35 divisiones al nacer, y las que fabrique
+
+- clave: ZSL
+  seccion: Las naciones que nacen
+  titulo: Nueva Seleucia
+  subtitulo: Seleuco volvió a Babilonia
+  arbol: ZSL
+  portada: menu/loading/51_ZWM_vs_ZRD_emboscada_a_nueva_seleucia.dds
+  modelos: [ZSL_infanteria, ZSL_tanque_medio]
+  lede: >-
+    En Bagdad, un exiliado griego mostró a la multitud una marca de nacimiento en forma de ancla, como la del primer
+    Seleuco, y se proclamó su reencarnación. La anarquía lo dejó coronarse alrededor de Babilonia. Su meta es toda
+    Eurasia, y su ejército tiene elefantes de acero.
+  historia:
+  - >-
+    Stavros Andreadis era profesor de historia antigua en Salónica hasta que Roma cerró las escuelas griegas. Llegó
+    a Bagdad con tres valijas y una biblioteca en la memoria. Los griegos y los refugiados balcánicos de la ciudad le
+    creyeron; los emires decidieron que un rey en paz era mejor negocio que una guerra.
+  - >-
+    Nueva Seleucia nace con un año de tregua, falanges modernas, el petróleo de los Dos Ríos y la tecnología que los
+    exiliados trajeron de Roma. Cuando la tregua termina, su hijo Antíoco quiere marchar hacia el Indo, la Hélade y
+    la estepa. Su padre todavía quiere un año más de paz.
+  sabias: >-
+    El Elefante, el tanque medio de Seleucia, camina sobre cuatro patas hidráulicas y lleva dos cañones como
+    colmillos. Se diseñó para cruzar los canales de riego de Mesopotamia sin puentes.
+  datos:
+    capital: Babilonia (Bagdad)
+    poblacion: 48 millones
+    superficie: 450.000 km²
+    pbi: 0,34 billones de CG
+    pbi_hab: 7.000 CG
+    moneda: Tetradracma
+    idiomas: árabe, griego, kurdo, siríaco
+    gobierno: Restauración imperial helenística
+    jefe: Seleuco Nicátor Renacido
+    fundacion: entre 2100 y 2107 (si una anarquía tiene Bagdad)
+    lema: «El ancla en la piel»
+    fuerzas: 250.000 efectivos y los elefantes

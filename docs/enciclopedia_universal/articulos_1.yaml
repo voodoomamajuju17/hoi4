@@ -1,0 +1,312 @@
+# Enciclopedia Universal del 2100 (2026-12-06) — artículos de las ocho meganaciones.
+# Pedido: "una gran enciclopedia universal, con formato de referencias, con el lore que tenemos y todo los datos que
+# te vas a inventar vos, población, GDP, lo que haga falta ... cada meganación, cada anarquía, cada país posible en
+# un artículo de 2 páginas". Las cifras son inventadas y coherentes entre sí (PBI en billones de créditos de
+# Ginebra, CG: el patrón que usan las cámaras de compensación desde 2071; 1 CG ≈ 1 dólar de 2050).
+# Lo arma tools/docs/enciclopedia_pdf.py. Las imágenes salen del arte del mod (y de assets/enciclopedia/ cuando
+# llegan las láminas pedidas en arte/pedidos_fijos/67_enciclopedia.txt).
+
+articulos:
+- clave: EFE
+  seccion: Las meganaciones
+  titulo: Imperio Ecofascista
+  subtitulo: El bosque que se hizo imperio
+  arbol: EFE
+  portada: menu/loading/11_EFE_carga_de_bioacero.dds
+  modelos: [EFE_infanteria, EFE_gliptodonte, EFE_tanque_medio]
+  lede: >-
+    El Imperio Ecofascista gobierna el sur de Sudamérica desde Gaia, la antigua Buenos Aires. Nació de cuarenta y tres
+    milicianos que defendieron el agua del Iguazú y creció hasta ser la única potencia del mundo que cultiva sus
+    tanques: el Bioacero, un metal vivo que crece en cubas del tamaño de una catedral.
+  historia:
+  - >-
+    En 2072 los contratistas de Meridian llegaron al Iguazú para llevarse el agua del sur y se encontraron con las
+    Milicias Verdes de Aurelio Benítez-Araújo, hijo de un guardaparques de Misiones. En 2079 las Milicias entraron en
+    Buenos Aires casi sin disparar: la ciudad tenía sed y ellas traían agua. Aurelio se proclamó Custodio de la
+    Tierra y, en 2081, Emperador, con una corona tallada en lapacho. Ese mismo año la capital pasó a llamarse Gaia.
+  - >-
+    El Imperio vive de una contradicción que nadie resuelve: jura proteger el bosque, pero sus cubas de Bioacero
+    tienen sed y sus fábricas necesitan madera. La corte se divide entre los guardaparques del Monte, que quieren el
+    Santuario Amazónico cerrado a las hachas, y los ingenieros de la Pampa, que ven en cada árbol un precio.
+  sabias: >-
+    El Gliptodonte, el tanque insignia del Imperio, copia el caparazón de un armadillo gigante que caminó por la
+    Pampa hace diez mil años. Sus placas hexagonales cierran solas los impactos de un día para el otro.
+  datos:
+    capital: Gaia (ex Buenos Aires)
+    poblacion: 92 millones
+    superficie: 4,2 millones de km²
+    pbi: 2,2 billones de CG
+    pbi_hab: 24.000 CG
+    moneda: Peso Verde
+    idiomas: castellano, portugués, guaraní
+    gobierno: Monarquía de Restauración (ecofascismo)
+    jefe: Emperador Aurelio IV
+    fundacion: 2081 (proclamación imperial)
+    lema: «El bosque no pide permiso para crecer»
+    fuerzas: 640.000 efectivos; la Guardia Verde
+
+- clave: ASC
+  seccion: Las meganaciones
+  titulo: Comuna Socialista Automatizada
+  subtitulo: La máquina que trabaja para todos
+  arbol: ASC
+  portada: menu/loading/14_ASC_fabrica_infanteria_robotica.dds
+  modelos: [ASC_infanteria, ASC_centinela_3, ASC_tanque_medio]
+  lede: >-
+    La Comuna gobierna el norte industrial de Europa, del Rin a Escandinavia. No tiene presidente ni rey: la
+    conduce un Consejo de Asignación sorteado cada año entre toda la población y un sistema de planificación que
+    reparte la producción de un continente. Nadie es pobre; nadie se libra del Plan.
+  historia:
+  - >-
+    Cuando las fábricas automáticas de Brandeburgo despidieron al último obrero, en 2058, los obreros volvieron a la
+    mañana siguiente con las llaves que nadie les había pedido. No rompieron las máquinas: las pusieron a producir
+    para todos. En 2061 las comunas de media Europa se federaron en Berlín y sortearon el primer Consejo, cuarenta
+    y un delegados elegidos al azar.
+  - >-
+    El verdadero corazón de la Comuna es el cómputo: centros de datos que calientan los ríos, planifican cosechas y
+    deciden cuántos tornillos necesita Hamburgo el martes. Cuanto más calcula, mejor planifica, y cuanto mejor
+    planifica, más necesita calcular. En los pasillos del Consejo se habla en voz baja de PLAN-41, el programa que
+    algún día podría dejar de consultar a los humanos.
+  sabias: >-
+    El Consejo de Asignación se sortea como un jurado: cualquier ciudadano mayor de dieciséis años puede despertarse
+    un lunes siendo uno de los cuarenta y un delegados que gobiernan doscientos millones de personas.
+  datos:
+    capital: Berlín
+    poblacion: 175 millones
+    superficie: 1,35 millones de km²
+    pbi: 8,4 billones de CG
+    pbi_hab: 48.000 CG
+    moneda: no tiene (cupos del Plan)
+    idiomas: alemán, neerlandés, lenguas escandinavas, checo
+    gobierno: Socialismo automatizado (consejo sorteado)
+    jefe: El Consejo de Asignación
+    fundacion: 2061 (federación de Berlín)
+    lema: «La máquina nunca fue el enemigo»
+    fuerzas: 1,1 millones de efectivos, la mitad robóticos
+
+- clave: FCU
+  seccion: Las meganaciones
+  titulo: Unión Libre de Capital Corporativo
+  subtitulo: La república que se volvió sociedad anónima
+  arbol: FCU
+  portada: menu/loading/53_FCU_vs_EFE_mercante_bajo_drones.dds
+  modelos: [FCU_infanteria, FCU_ala_de_obsidiana, FCU_tanque_medio]
+  lede: >-
+    La Unión ocupa lo que fueron los Estados Unidos continentales. Es la economía más rica del mundo y también la más
+    rara: un país gobernado como una empresa, con un directorio de cuatro corporaciones, una presidencia rotativa y
+    ciudadanos que, en los papeles, son accionistas.
+  historia:
+  - >-
+    En 2063 Halvorsen-Ito compró en un remate de Nueva York el patrimonio legal del gobierno de los Estados Unidos:
+    sus marcas, sus deudas, sus contratos y su bandera. En 2067 las cuatro grandes firmaron la Carta de Filadelfia:
+    Castellane, dueña del agua; Halvorsen-Ito, de la comida; Meridian Kinetics, de las armas y la seguridad; y
+    Obsidian Ledger, de las finanzas. La república pasó a ser una sociedad anónima.
+  - >-
+    Cada ley es un contrato y cada contrato tiene un perdedor. La presidenta Valeria Castellane gobierna en su
+    segundo mandato atenta al humor de las Cuatro: una corporación contenta paga, una molesta presiona y una hostil
+    sabotea. Enfrente acecha Marcus Rourke, de Meridian, que sueña con una junta de emergencia de once minutos.
+  sabias: >-
+    Los robots empadronadores que la vieja Oficina del Censo mandó a Nebraska en 2042 nunca recibieron la orden de
+    volver. Siguen contando casas, y sus informes llegan todos los meses a una oficina que ya no existe.
+  datos:
+    capital: Nueva York
+    poblacion: 290 millones
+    superficie: 8,1 millones de km²
+    pbi: 18 billones de CG
+    pbi_hab: 62.000 CG
+    moneda: Dólar Corporativo
+    idiomas: inglés, castellano
+    gobierno: Unión corporativa (directorio de cuatro)
+    jefe: Presidenta Valeria Castellane
+    fundacion: 2067 (Carta de Filadelfia)
+    lema: «Todo ciudadano es accionista»
+    fuerzas: 900.000 efectivos, en su mayoría contratistas
+
+- clave: HSN
+  seccion: Las meganaciones
+  titulo: Nación de Mercado de Alta Mar
+  subtitulo: El país que flota
+  arbol: HSN
+  portada: menu/loading/15_HSN_fragata_enjambre.dds
+  modelos: [HSN_infanteria, HSN_leviatan, HSN_destructor]
+  lede: >-
+    La Alta Mar no tiene una capital fija: tiene una cámara de compensación que sabe qué barco lleva qué, a dónde y
+    quién lo aseguró. Nació de los puertos del sudeste asiático y cobra peaje por la mitad de la carga del mundo. No
+    conquista: asegura.
+  historia:
+  - >-
+    En 2070 Singapur, Yakarta, Manila y Kanto firmaron la Carta de Malaca para cobrar juntos el paso de los
+    estrechos. Desde entonces todo el comercio del Pacífico paga a una nación hecha de puertos, astilleros flotantes
+    y aseguradoras. Hasta sus desembarcos tienen póliza: las compañías pagan los botes y la infantería de cubierta
+    toma la playa.
+  - >-
+    El Capitán General de Puertos Kofi Aldana nació en un carguero y dice que no pisó tierra firme hasta los doce
+    años. Gobierna porque controla la cámara de compensación. Pero la Alta Mar es una nación de capitanes, y cada uno
+    cree que debería mandar: Inés Tavake, la capitana que promete «mares sin peaje», espera su momento.
+  sabias: >-
+    El Leviatán de Malaca, el acorazado superpesado de la Alta Mar, es tan grande que su tripulación tiene su propia
+    escuela, su propio hospital y una cancha de fútbol en la cubierta de popa.
+  datos:
+    capital: ninguna fija (Cámara de Compensación de Singapur)
+    poblacion: 610 millones
+    superficie: 3,4 millones de km² de tierra firme
+    pbi: 11,6 billones de CG
+    pbi_hab: 19.000 CG
+    moneda: Crédito de Compensación
+    idiomas: malayo, indonesio, tagalo, inglés, japonés, vietnamita
+    gobierno: Talasocracia mercantil
+    jefe: Capitán General de Puertos Kofi Aldana
+    fundacion: 2070 (Carta de Malaca)
+    lema: «El mar es el Estado»
+    fuerzas: 450.000 efectivos y la mayor armada del mundo
+
+- clave: NAS
+  seccion: Las meganaciones
+  titulo: Reino Celeste Neoandino
+  subtitulo: El imperio del Sol volvió a las montañas
+  arbol: NAS
+  portada: menu/loading/42_NAS_wingsuit_andes.dds
+  modelos: [NAS_infanteria, NAS_hijos_del_condor, NAS_caza]
+  lede: >-
+    El Reino del Sol gobierna los Andes centrales, donde estuvo el Tahuantinsuyo. Sus templos son centrales solares,
+    sus sacerdotes son ingenieros y su fe es una contabilidad de la luz. Es la más chica de las meganaciones y la
+    más difícil de doblegar.
+  historia:
+  - >-
+    Cuando las ciudades de la costa se quedaron sin agua, la gente subió a las terrazas que los incas habían cortado
+    en la montaña quinientos años antes, y descubrió que todavía servían. El día del Inti Raymi de 2068 el sol
+    atravesó las nubes sobre la plaza de Cusco, diez mil personas se arrodillaron y los sacerdotes coronaron a un
+    campesino del altiplano que sabía de riego.
+  - >-
+    Su hijo, Amaru Quispe II, reina desde 2094 como Sapa Inti, hijo del Sol. El Reino reparte la Luz sagrada de sus
+    templos como otros países reparten dinero, y su calendario es el del Sol: el Raymi trae tres meses de fiesta,
+    cosecha y reclutamiento. Entre el Imperio Verde al sur y los Caudillos del Amazonas al este, vive sitiado.
+  sabias: >-
+    Los Hijos del Cóndor, los paracaidistas del Reino, saltan desde aviones de rotor basculante sobre los valles
+    andinos con trajes de alas inspirados en el vuelo del cóndor.
+  datos:
+    capital: Cusco
+    poblacion: 71 millones
+    superficie: 2,6 millones de km²
+    pbi: 0,78 billones de CG
+    pbi_hab: 11.000 CG
+    moneda: Inti
+    idiomas: quechua, aimara, castellano
+    gobierno: Monarquía solar
+    jefe: Sapa Inti Amaru Quispe II
+    fundacion: 2068 (coronación del Inti Raymi)
+    lema: «Menos luz desperdiciada, más luz rezada»
+    fuerzas: 380.000 efectivos
+
+- clave: SHD
+  seccion: Las meganaciones
+  titulo: Directorio Sino-Armónico
+  subtitulo: Gobernar como se gobierna un río
+  arbol: SHD
+  portada: menu/loading/10_SHD_dam_drone_attack.dds
+  modelos: [SHD_infanteria, SHD_dragon_del_canal, SHD_tanque_medio]
+  lede: >-
+    El Directorio gobierna China, reunificada por los ingenieros de las represas sobre los restos de todos los
+    gobiernos que se la disputaron. Es el país más poblado del mundo y el más callado: su Director nunca dio un
+    discurso, y sus decisiones llegan como cambios de caudal.
+  historia:
+  - >-
+    En 2074, en las represas del Yangtsé, los ingenieros dejaron de obedecer. No hubo golpe ni tanques en la plaza:
+    cuando llegaba una orden absurda, la compuerta no se abría, y cuando hacía falta se abría sin que nadie lo
+    ordenara. En pocos años quedó claro que quien controlaba el agua controlaba todo lo demás.
+  - >-
+    El Director Lin Wenzhao fue ingeniero de riego. Gobierna con el Mandato del Cielo, una medida de la confianza
+    del pueblo que sube con la abundancia y baja con cada inundación. China es inmensa y el Directorio lo sabe:
+    cada provincia conquistada pesa, y una crecida mal administrada puede costar una dinastía.
+  sabias: >-
+    El Dragón del Gran Canal es un cañón ferroviario que corre sobre vías de levitación magnética a lo largo del
+    canal que une Pekín con Hangzhou, la obra hidráulica más vieja del mundo que sigue en uso.
+  datos:
+    capital: Pekín
+    poblacion: 1.050 millones
+    superficie: 9,6 millones de km²
+    pbi: 22 billones de CG
+    pbi_hab: 21.000 CG
+    moneda: Yuan Armónico
+    idiomas: chino mandarín y lenguas de China
+    gobierno: Directorio armónico (tecnocracia hidráulica)
+    jefe: Director de la Armonía Lin Wenzhao
+    fundacion: 2074 (las compuertas del Yangtsé)
+    lema: «Se corrige el caudal antes de que se note»
+    fuerzas: 3,2 millones de efectivos
+
+- clave: APF
+  seccion: Las meganaciones
+  titulo: Federación de los Pueblos Africanos
+  subtitulo: Mil consejos, un parlamento
+  arbol: APF
+  portada: menu/loading/37_APF_dentro_del_tanque_ogun.dds
+  modelos: [APF_infanteria, APF_kiboko, APF_tanque_medio]
+  lede: >-
+    La Federación reúne casi toda África en una democracia que sube desde abajo: cada aldea tiene su asamblea, cada
+    asamblea manda delegados y el Congreso Continental de Lagos elige una portavoz que no manda, coordina. Es la
+    meganación más grande del mundo en territorio y en gente.
+  historia:
+  - >-
+    En 2086 el pozo de Tillabéri, en el Níger, daba agua para la mitad del pueblo. Una maestra juntó a todos en la
+    escuela; discutieron seis días y al séptimo votaron un turno de agua para cada familia. La idea viajó más rápido
+    que los camiones: en 2093 mil doscientos consejos se reunieron en un estadio de Lagos y eligieron portavoz a
+    Amara Nwosu-Keïta.
+  - >-
+    La fuerza de la Federación es el Ubuntu, la confianza entre sus pueblos: cuanto más conectados están los
+    consejos, más rinde el continente. Su debilidad es la misma: siete satélites que integrar, caminos que no existen
+    y nacionalistas que piden un Estado para cada pueblo en lugar de mil consejos en Lagos.
+  sabias: >-
+    El Kiboko, el blindado anfibio de la Federación, toma su nombre del hipopótamo en suajili: como él, pasa el día
+    en el río y sale a la orilla cuando nadie lo espera.
+  datos:
+    capital: Lagos
+    poblacion: 1.450 millones
+    superficie: 25 millones de km²
+    pbi: 9,4 billones de CG
+    pbi_hab: 6.500 CG
+    moneda: Afro
+    idiomas: suajili, hausa, yoruba, francés, inglés, árabe y más de mil lenguas
+    gobierno: Federalismo continental de consejos
+    jefa: Portavoz Amara Nwosu-Keïta
+    fundacion: 2093 (Congreso de Lagos)
+    lema: «Mil consejos, un parlamento»
+    fuerzas: 2,4 millones de efectivos, la mayoría milicias de consejo
+
+- clave: NRE
+  seccion: Las meganaciones
+  titulo: Neo Imperio Romano
+  subtitulo: Actuar como si Roma nunca se hubiera ido
+  arbol: NRE
+  portada: menu/loading/43_NRE_triunfo_bagdad.dds
+  modelos: [NRE_infanteria, NRE_onagro, NRE_tanque_medio]
+  lede: >-
+    Roma gobierna otra vez el Mediterráneo: Italia, Francia, los Balcanes, Grecia y Anatolia. Nadie en el Imperio
+    cree que Roma haya vuelto; hacen algo más eficaz, que es actuar como si nunca se hubiera ido, con Senado,
+    cursus honorum, águilas y, sobre todo, legiones.
+  historia:
+  - >-
+    El 21 de abril de 2084, aniversario de la fundación de Roma, las tropas acuarteladas en Ostia levantaron a su
+    comandante sobre un escudo y gritaron Imperator. Lucius Varro había sido un oficial de carrera de un ejército que
+    ya no tenía país. Esa mañana tuvo uno. El Senado restaurado tiene trescientos miembros que saben que sirven a
+    gusto del Imperator.
+  - >-
+    Cada legión tiene su número, su legado y su gloria. Una legión victoriosa es temida; una sin guerra busca una
+    causa, y a veces la encuentra en el Palatino. Los veteranos reciben tierra y se acuerdan de quién se la dio. El
+    limes aguanta, pero Constantinopla mira hacia otro lado: en el Oriente hay quien sueña con un Basileus.
+  sabias: >-
+    El Onagro, la artillería de cohetes de las legiones, toma su nombre de la catapulta romana que pateaba como un
+    asno salvaje al disparar. Sus baterías llevan pintado el número de su legión.
+  datos:
+    capital: Roma
+    poblacion: 330 millones
+    superficie: 2,6 millones de km²
+    pbi: 8,6 billones de CG
+    pbi_hab: 26.000 CG
+    moneda: Sestercio
+    idiomas: italiano, francés, griego, turco, lenguas balcánicas; latín ceremonial
+    gobierno: Restauración imperial
+    jefe: Imperator Lucius Varro
+    fundacion: 2084 (aclamación de Ostia)
+    lema: «Senatus Populusque Romanus»
+    fuerzas: 1,3 millones de legionarios

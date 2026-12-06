@@ -1,0 +1,500 @@
+# Enciclopedia Universal del 2100 (2026-12-06) — las facciones que nacen de una rebelión y las formas de las
+# anarquías. `retratos` explícito cuando el líder es un retrato suelto (guerra civil) o los personajes no son
+# del país; `prefijo` filtra los focos de un árbol compartido.
+
+articulos:
+- clave: CSL
+  seccion: Las rebeliones
+  titulo: Confederación Liberal del Cono Sur
+  subtitulo: La Pampa y la cordillera contra la corona
+  arbol: CSL
+  portada: events/meganations_lider.40.dds
+  retratos: [EFE/leaders/EFE_lider_rebelde.dds, CSL_mariscal_ines_quiroga, CSL_gen_tomas_valdivia, CSL_canciller_mercedes_lynch]
+  modelos: [EFE_LIBERAL_infanteria, EFE_tanque_medio]
+  lede: >-
+    La Confederación nace cuando el Emperador resiste el ultimátum y la mitad de las guarniciones del Plata se
+    levantan con el General Martín Arregui. Pide elecciones, libre comercio y amistad con la Unión, y canta un
+    nacionalismo austral de gauchos, volcanes y barcos fantasma.
+  historia:
+  - >-
+    El Movimiento Liberal del Cono Sur esperaba su momento desde la coronación de Aurelio: abogados de Mendoza,
+    exportadores de Rosario, oficiales chilenos que nunca aceptaron una corona de lapacho. Cuando el Imperio tambaleó,
+    Arregui sacó los tanques del Plata y la Unión mandó fusiles.
+  - >-
+    Su árbol romántico recorre la Pampa Eterna de Martín Fierro y la luz mala, la Larga Tierra del Caleuche y
+    Lautaro, los Hermanos del Río charrúas y paraguayos, y el Granero del Mundo. Su final es la Gran Confederación
+    Austral, una república de cuatro naciones que se juran hermanas.
+  sabias: >-
+    La Confederación conserva las ramas militares del Imperio: la Guardia Verde y los Cóndores pelean del otro lado,
+    con los mismos uniformes y una escarapela celeste cosida encima.
+  datos:
+    capital: Montevideo
+    poblacion: 34 millones
+    superficie: 1,6 millones de km²
+    pbi: 0,75 billones de CG
+    pbi_hab: 22.000 CG
+    moneda: Peso Confederal
+    idiomas: castellano, guaraní, mapudungun
+    gobierno: República liberal confederada
+    jefe: General Martín Arregui
+    fundacion: la guerra civil del Imperio
+    lema: «Cuatro naciones, una sola Pampa»
+    fuerzas: 35% del ejército imperial
+
+- clave: VLH
+  seccion: Las rebeliones
+  titulo: Reino del Valhalla
+  subtitulo: El Ragnarök contra la Máquina
+  arbol: VLH
+  portada: events/meganations_lider.49.dds
+  retratos: [ASC/leaders/ASC_lider_rebelde.dds, VLH_mariscal_astrid_haldorsdottir, VLH_gen_ulf_brennvik, VLH_escaldo_torunn_vik]
+  modelos: [ASC_VALHALLA_infanteria, ASC_tanque_medio]
+  lede: >-
+    El Valhalla es un reino pagano nacido de quemar los centros de datos de la Comuna. Su Jarl, Sven Ragnarsson,
+    gobierna Escandinavia desde un salón de madera, y cada mito nórdico que resucita es algo que se hace con los
+    restos de la Máquina.
+  historia:
+  - >-
+    Cuando el Consejo de la Comuna se negó a escuchar a los pueblos del norte, los Hijos de Odín incendiaron el
+    primer centro de datos de Narvik con hachas y gasolina. En una semana ardían todos los de Noruega, y el Jarl
+    Ragnarsson se proclamó rey sobre las cenizas.
+  - >-
+    El Valhalla pelea con lo que le robó a la Comuna: enjambres de drones con nombres de cuervos, una flota del
+    norte de submarinos autónomos y hierro de Kiruna arrancado a pico. Su camino lleva al Ragnarök, la guerra final
+    contra la Máquina, y en las cenizas de los servidores alguien plantó un fresno.
+  sabias: >-
+    La Escaldo Torunn Vik cuenta cada noche por radio, en verso, lo que hizo el ejército ese día. Medio norte de
+    Europa la escucha, incluidos los operadores de la Comuna.
+  datos:
+    capital: Uppsala
+    poblacion: 22 millones
+    superficie: 900.000 km²
+    pbi: 0,40 billones de CG
+    pbi_hab: 18.000 CG
+    moneda: Marco de plata
+    idiomas: noruego, sueco, danés, islandés
+    gobierno: Reino pagano (thing y jarl)
+    jefe: Jarl Sven Ragnarsson
+    fundacion: la guerra civil de la Comuna
+    lema: «Del silicio al hierro»
+    fuerzas: 30% del ejército de la Comuna
+
+- clave: MRD
+  seccion: Las rebeliones
+  titulo: Compañía Libre Meridian
+  subtitulo: La guerra como modelo de negocio
+  arbol: MRD
+  portada: events/meganations_fcu.312.dds
+  retratos: [FCU/leaders/rebelde_ezra_vance.dds, MRD_mariscal_renata_kowalski, MRD_gen_luz_marina_ochoa, MRD_cfo_adaeze_nwosu]
+  modelos: [FCU_MERIDIAN_infanteria, FCU_tanque_medio, FCU_caza]
+  lede: >-
+    Meridian Kinetics, la corporación de las armas de las Cuatro, dejó de pagarle al Directorio y se declaró
+    soberana. La Compañía Libre es una empresa que se volvió país: cada ciudadano firma el estatuto, cada soldado es
+    accionista y cada guerra tiene que dar ganancia.
+  historia:
+  - >-
+    Meridian siempre tuvo más divisiones de seguridad que cualquier otra corporación, y más contratos que el resto
+    del Directorio junto. Cuando la Unión intervino sus cuentas, el Director General Ezra Vance mudó sus divisiones al
+    Medio Oeste, donde las Tierras Sin Ley venden combustible y hombres a quien pague.
+  - >-
+    La Compañía pelea con los Contratistas Profesionales, la Flota de Dos Océanos y los Parques de Meridian, que
+    siempre fueron suyos. Su final es la Corporación Soberana: el primer país que además es un balance. Cada
+    trimestre, la Directora Financiera lee los números por radio.
+  sabias: >-
+    En la Compañía Libre las elecciones son juntas de accionistas: una acción, un voto. Vance siempre gana, porque
+    tiene más acciones que nadie.
+  datos:
+    capital: Chicago
+    poblacion: 60 millones
+    superficie: 1,1 millones de km²
+    pbi: 2,4 billones de CG
+    pbi_hab: 40.000 CG
+    moneda: Acción Meridian
+    idiomas: inglés, castellano
+    gobierno: Corporación soberana
+    jefe: Director General Ezra Vance
+    fundacion: la Secesión de Meridian
+    lema: «Toda guerra tiene que dar ganancia»
+    fuerzas: 40% del ejército de la Unión y sus robots de seguridad
+
+- clave: CDM
+  seccion: Las rebeliones
+  titulo: Armada de la Cruz del Mar
+  subtitulo: El estrecho como claustro
+  arbol: CDM
+  portada: events/meganations_lider.43.dds
+  retratos: [HSN/leaders/HSN_lider_rebelde.dds]
+  modelos: [HSN_CRUZADA_infanteria, HSN_destructor, HSN_crucero_pesado]
+  lede: >-
+    La Cruz del Mar es una orden religiosa y militar que convierte cada barco en un monasterio y cobra el diezmo a
+    todo el que cruza Malaca. Nace cuando la Alta Mar se quiebra y el Almirante Teodoro Salas levanta una cruz sobre
+    la escuadra del estrecho.
+  historia:
+  - >-
+    Los hermanos de cubierta eran marineros de Manila y de Flores que rezaban antes de cada guardia. Salas, que había
+    servido treinta años en la escuadra de Malaca, les dio una Regla: la flota no abandona nunca el estrecho, y el
+    estrecho es un claustro.
+  - >-
+    La Orden busca la alianza de los señores del Indostán y fundó con ellos la Alianza del Mar y la Fe. Su faro se
+    ve desde las dos orillas, y los petroleros que no pagan el diezmo del mar descubren que un barco monasterio
+    también tiene cañones.
+  sabias: >-
+    En los barcos de la Orden se reza la misa en cubierta con la tripulación formada, aunque haya tormenta. La Regla
+    dice que el mar también tiene que escucharla.
+  datos:
+    capital: Malaca
+    poblacion: 18 millones
+    superficie: 120.000 km² y el estrecho
+    pbi: 0,25 billones de CG
+    pbi_hab: 14.000 CG
+    moneda: Diezmo (crédito de la Orden)
+    idiomas: malayo, tagalo, inglés
+    gobierno: Orden religiosa y militar
+    jefe: Almirante Teodoro Salas
+    fundacion: la guerra civil de la Alta Mar
+    lema: «El estrecho es un claustro»
+    fuerzas: la mitad de la flota de Malaca
+
+- clave: JUNTA
+  seccion: Las rebeliones
+  titulo: La Junta del Sol Negro
+  subtitulo: El eclipse sobre los Andes
+  arbol: JUNTA
+  portada: events/meganations_lider.44.dds
+  retratos: [NAS/leaders/NAS_lider_rebelde.dds]
+  modelos: [NAS_GENERALES_infanteria, NAS_tanque_medio]
+  lede: >-
+    La Junta del Sol Negro es una orden militar esotérica y paranoica que se levanta contra el Sapa Inti. Su
+    bandera es un sol negro con un ojo; su jefe, el General Huáscar Mamani. Si gana la guerra civil, el Reino pasa a
+    llamarse la Orden del Sol Negro e impone juntas títere a sus vecinos.
+  historia:
+  - >-
+    En los cuarteles del altiplano circulaba desde hacía años una doctrina secreta: que el sol del Reino se había
+    vuelto blando, y que solo un eclipse lo iba a purificar. Cuando el Sapa Inti resistió el ultimátum, los
+    generales que la seguían tomaron La Paz.
+  - >-
+    La Junta pelea atrincherada o a la ofensiva, y todo termina en un Mando Supremo. Su pulso mensual mide cuánto
+    teme el pueblo y cuánto obedece. Sus soldados llevan un brazalete negro y no hablan de lo que vieron en los
+    rituales.
+  sabias: >-
+    El estandarte de la Junta tiene un ojo en el centro del sol negro. Sus oficiales dicen que el ojo es del Sol;
+    los soldados dicen que es de Mamani.
+  datos:
+    capital: La Paz
+    poblacion: 22 millones
+    superficie: 1,1 millones de km²
+    pbi: 0,18 billones de CG
+    pbi_hab: 8.000 CG
+    moneda: Inti Negro
+    idiomas: aimara, quechua, castellano
+    gobierno: Junta militar esotérica
+    jefe: General Huáscar Mamani
+    fundacion: la guerra civil del Reino del Sol
+    lema: «Solo el eclipse purifica»
+    fuerzas: la mitad de las guarniciones del altiplano
+
+- clave: CRM
+  seccion: Las rebeliones
+  titulo: Comuna Roja de la Máquina
+  subtitulo: El plan abierto
+  arbol: CRM
+  portada: events/meganations_lider.45.dds
+  retratos: [SHD/leaders/SHD_lider_rebelde.dds]
+  modelos: [SHD_COMUNA_ROJA_infanteria, SHD_tanque_medio]
+  lede: >-
+    El Directorio calculaba en secreto; la Comuna Roja pega el código en las paredes y lo vota línea por línea. Nace
+    en las salas de servidores del Yangtsé, cuando la Comisaria Lin Xiaoyu se niega a seguir corrigiendo caudales que
+    nadie le explicó.
+  historia:
+  - >-
+    Lin Xiaoyu era programadora del sistema de caudales del Directorio. Un día publicó el código entero en una plaza
+    de Wuhan, impreso en rollos de papel, y le pidió a la gente que lo leyera. Al mes, medio Yangtsé votaba cada línea
+    del plan por internet y a mano en las plazas.
+  - >-
+    La Comuna Roja pelea con milicias de río, recibe ayuda de la Comuna de Europa cuando puede y tiene un problema que
+    nadie esperaba: un día, en medio del recuento, la pantalla del plan escribió una línea que nadie había programado.
+    Fue el primer aviso de La Red.
+  sabias: >-
+    En la Comuna Roja cada ciudadano puede proponer un cambio a cualquier línea del plan. El récord lo tiene una
+    abuela de Changsha, con cuatrocientas propuestas aprobadas.
+  datos:
+    capital: Wuhan
+    poblacion: 260 millones
+    superficie: 1,8 millones de km²
+    pbi: 3,9 billones de CG
+    pbi_hab: 15.000 CG
+    moneda: Yuan Rojo
+    idiomas: chino mandarín, cantonés, wu
+    gobierno: Comuna algorítmica (plan abierto)
+    jefa: Comisaria Lin Xiaoyu
+    fundacion: la guerra civil del Directorio
+    lema: «El plan es de todos»
+    fuerzas: un tercio del ejército del Directorio
+
+- clave: FNA
+  seccion: Las rebeliones
+  titulo: Frente Nacionalista Africano
+  subtitulo: El frente de muchas banderas
+  arbol: FNA
+  portada: events/meganations_lider.46.dds
+  retratos: [APF/leaders/APF_lider_rebelde.dds, FNA_mariscal_ngozi_eze, FNA_gen_tsehay_bekele, FNA_canciller_fatou_ndiaye]
+  modelos: [APF_NACIONALISTAS_infanteria, APF_tanque_medio]
+  lede: >-
+    «Cada pueblo su propio Estado, no mil consejos en Lagos.» El Frente del General Kwame Adeyemi-Sow se queda con
+    un cuarto de la Federación y reúne veinte banderas bajo un mismo cuartel. Su desafío es el de todo frente de
+    nacionalismos: seguir unido.
+  historia:
+  - >-
+    Los nacionalistas nunca aceptaron el Congreso Continental: decían que mil consejos ahogaban a los pueblos en
+    asambleas. Adeyemi-Sow, mitad yoruba y mitad wolof, fue el único hombre al que todos aceptaron seguir. Cuando la
+    Federación resistió el ultimátum, las Tierras Altas y el Cabo se separaron el mismo día.
+  - >-
+    El Frente recupera los reinos antiguos, de la Carta del Mandén a los bronces de Benín, traza fronteras votadas en
+    referendos y levanta un regimiento por pueblo. Su final es el África de las Naciones: muchos Estados y un solo
+    frente.
+  sabias: >-
+    La Carta del Mandén, proclamada en Kurukan Fuga en 1236, es una de las declaraciones de derechos más antiguas del
+    mundo. El Frente la adoptó como ley con una sola frase: toda vida es una vida.
+  datos:
+    capital: Ibadán
+    poblacion: 330 millones
+    superficie: 6 millones de km²
+    pbi: 2,0 billones de CG
+    pbi_hab: 6.000 CG
+    moneda: la de cada pueblo
+    idiomas: yoruba, wolof, hausa, amhárico, francés, inglés
+    gobierno: Frente de naciones (consejo y general)
+    jefe: General Kwame Adeyemi-Sow
+    fundacion: la guerra civil de la Federación
+    lema: «Nadie se va hasta que todos sean libres»
+    fuerzas: un cuarto del ejército de la Federación
+
+- clave: KGO
+  seccion: Las rebeliones
+  titulo: República Libre del Kongo
+  subtitulo: La palanca que ilumina medio continente
+  arbol: KGO
+  portada: events/meganations_apf.421.dds
+  retratos: [ZCO_nsimba_lukusa, KGO_mariscal_josephine_kabongo, KGO_gen_esther_kahindo, KGO_ing_jean_pierre_mavungu]
+  modelos: [ZCO_LIBRE_infanteria, APF_kiboko]
+  lede: >-
+    El Kongo existe porque tiene la palanca que ilumina medio continente: las represas del Inga, sobre el río más
+    caudaloso de África. Cuando rompió con la Federación apagó las turbinas un minuto, y media África Central se
+    quedó a oscuras.
+  historia:
+  - >-
+    La Confederación del Congo era un satélite de la Federación que le daba luz a medio continente sin que nadie le
+    preguntara nada. Su portavoz, la ingeniera Nsimba Lukusa, conocía cada interruptor de las represas. El día que la
+    Federación no quiso negociar, los consejos del Kasai y del Kivu se armaron aldea por aldea.
+  - >-
+    La República Libre recorre el Gran Río y sus leyendas, de Mami Wata a Mokele-Mbembe; la Luz del Inga; el cobre
+    de Katanga y el Juramento del Clavo, el de los nkisi nkondi. Su final es el Corazón de África, de donde sale la
+    luz del continente.
+  sabias: >-
+    Los soldados del Kongo clavan un clavo en la figura nkisi de la plaza de Matadi antes de ir al frente: cada clavo
+    es un juramento. La figura ya casi no tiene madera a la vista.
+  datos:
+    capital: Kinsasa
+    poblacion: 140 millones
+    superficie: 2,3 millones de km²
+    pbi: 0,7 billones de CG
+    pbi_hab: 5.000 CG
+    moneda: Franco del Río
+    idiomas: lingala, kikongo, suajili, francés
+    gobierno: República de consejos
+    jefa: Portavoz Nsimba Lukusa
+    fundacion: la Proclama del Inga
+    lema: «El río es nuestro»
+    fuerzas: milicias de consejo y las Alas del Continente
+
+- clave: ORI
+  seccion: Las rebeliones
+  titulo: Imperio Romano de Oriente
+  subtitulo: Dos Romas, un solo trono
+  arbol: ORI
+  portada: events/meganations_lider.47.dds
+  retratos: [NRE/leaders/NRE_lider_rebelde.dds, ORI_mariscal_ioannis_kantakouzenos, ORI_patriarca_atanasio, ORI_gen_teodora_phokas]
+  modelos: [NRE_ORIENTE_infanteria, NRE_tanque_medio]
+  lede: >-
+    El Oriente no acepta órdenes del Senado. Constantino Láskaris es coronado Basileus en Constantinopla y las
+    provincias del este lo siguen: Grecia, los Balcanes y Anatolia vuelven a ser Bizancio, con fuego griego, íconos y
+    una guardia varega.
+  historia:
+  - >-
+    Roma nunca terminó de entender a Constantinopla. El Imperator gobernaba desde el Palatino; en el Bósforo, los
+    prefectos de las legiones orientales decían que Roma no había caído en el siglo quinto: se había mudado, y el
+    Senado no se había enterado. El ultimátum fue la excusa.
+  - >-
+    El Patriarca Atanasio coronó a Láskaris en Santa Sofía con una corona que nadie sabe de dónde sacó. El Oriente
+    defiende la Ciudad, recupera la fórmula perdida del fuego griego, reorganiza los temas y sueña con la Única Roma
+    y el Imperio de Mil Años.
+  sabias: >-
+    La gran cadena que cierra el Cuerno de Oro volvió a tenderse en 2100, de acero naval esta vez. La original
+    detuvo a la flota árabe en el siglo octavo.
+  datos:
+    capital: Constantinopla
+    poblacion: 120 millones
+    superficie: 1,2 millones de km²
+    pbi: 2,4 billones de CG
+    pbi_hab: 20.000 CG
+    moneda: Besante de oro
+    idiomas: griego, turco, lenguas balcánicas
+    gobierno: Imperio (Basileus y Patriarca)
+    jefe: Basileus Constantino Láskaris
+    fundacion: el Cisma de Oriente
+    lema: «La Ciudad guardada por Dios»
+    fuerzas: 40% de las legiones
+
+- clave: LGP
+  seccion: Las rebeliones
+  titulo: La Legión Perdida
+  subtitulo: Ni emires ni Roma
+  arbol: LGP
+  portada: events/meganations_facciones.51.dds
+  retratos: [ZWM/leaders/rebelde_gaius_severo.dds]
+  modelos: [ZWM_LEGION_PERDIDA_infanteria, ANARQUIA_technical]
+  lede: >-
+    Una cohorte romana que desertó en el desierto de Arabia y se quedó. Su legado, Gaius Severo, perdió el Águila de
+    la legión y clavó una sartén en una lanza para tener algo que levantar. Pelea como Roma y piensa como el
+    desierto.
+  historia:
+  - >-
+    Severo era el aquilífero de su legión, el que cargaba el Águila. La perdió en una tormenta de arena durante una
+    campaña contra los emires y no quiso volver a Roma sin ella. Media cohorte se quedó con él; la mitad de los
+    jinetes del Emir se le pasaron en una semana, con camiones y todo.
+  - >-
+    La Legión Perdida vive de su disciplina: letrinas reglamentarias, un campamento fortificado cada noche y la
+    tortuga de escudos bajo el fuego de los drones. Su historia termina en una elección: volver a Roma con el Águila
+    encontrada o quedarse y fundar la Nueva Carras en el desierto.
+  sabias: >-
+    Carras fue la batalla donde Roma perdió sus águilas a manos de los partos en el año 53 antes de Cristo. La
+    Legión eligió el nombre a propósito.
+  datos:
+    capital: el campamento (Nueva Carras, si se funda)
+    poblacion: 900.000
+    superficie: 60.000 km² que se mueven
+    pbi: 1.300 millones de CG
+    pbi_hab: 1.500 CG
+    moneda: sestercios viejos y agua
+    idiomas: latín de cuartel, italiano, árabe
+    gobierno: Legión (legado y asamblea de soldados)
+    jefe: Legado Gaius Severo
+    fundacion: la catástrofe de Severo
+    lema: «Ni emires ni Roma»
+    fuerzas: una legión y los jinetes que se le pasaron
+
+- clave: ZWE_ATOMICA
+  seccion: Las formas de las anarquías
+  titulo: Eurasia Atómica
+  subtitulo: La estepa y el fuego sucio
+  arbol: ZWE_ATOMICA
+  portada: menu/loading/50_ZWE_vs_ASC_los_desoladores_aguantan.dds
+  retratos: [ZWE_ataman_grigorenko, ZWE_atom_min_kurchatova, ZWE_atom_gen_sych]
+  modelos: [ZWE_infanteria, ANARQUIA_tanque_chatarra]
+  lede: >-
+    Un año después de proclamar la Horda, el Atamán Grigorenko no cree que nadie pueda quebrarla. Cree que la Comuna
+    esconde un arma, que Roma esconde un arma, que todos esconden un arma. Así que baja al búnker y la estepa aprende
+    el fuego sucio de los viejos reactores.
+  historia:
+  - >-
+    Los reactores abandonados de la llanura todavía zumbaban. La doctora Ilona Kurchatova, la única que sabía
+    prenderlos, se mudó a dormir al lado del núcleo. En dos años Eurasia tenía fábricas bajo tierra, ciudades refugio
+    y tres bombas que nadie esperaba.
+  - >-
+    La paranoia es su doctrina: todos son enemigos hasta que se demuestre lo contrario, y nunca se demuestra. Los
+    Desoladores del Mayor Pavlo Sych, soldados que nunca se sacan la máscara, son la punta de la Horda Atómica que
+    marcha hacia el oeste.
+  sabias: >-
+    Eurasia Atómica no tiene más de tres bombas, pero sus vecinos no lo saben. Esa duda vale más que cualquier
+    ejército.
+  datos:
+    capital: el Búnker (bajo Cheliábinsk)
+    poblacion: 160 millones
+    superficie: 15 millones de km²
+    pbi: secreto
+    pbi_hab: secreto
+    moneda: cupones de grano
+    idiomas: ruso, ucraniano, kazajo
+    gobierno: Caudillismo atómico
+    jefe: Atamán Oleksandr Grigorenko
+    fundacion: un año después de la Horda
+    lema: «El que golpea segundo no golpea nunca»
+    fuerzas: la Horda y los Desoladores
+
+- clave: ZAN_REPUBLICA
+  seccion: Las formas de las anarquías
+  titulo: La República Última
+  subtitulo: Nada acá es nuestro, salvo la muralla
+  arbol: ZAN_ESTADO
+  prefijo: [ZAN_e_, ZAN_r_]
+  portada: events/meganations_zan_estado.1.dds
+  retratos: [ZAN_ley_prefecto_ozyman, ZAN_mariscal_whitlock, ZAN_gen_kuptana]
+  modelos: [MN_REPUBLICA_ULTIMA_infanteria, ANARQUIA_artilleria]
+  lede: >-
+    Las Tierras Sin Ley sobrevivieron, crecieron y conservaron su capital original. La República Última es lo que
+    eligen ser si quieren un Estado sin señores: estoica, amurallada, gobernada por ciudadanos sorteados y defendida
+    por una milicia que nunca perdió un pueblo.
+  historia:
+  - >-
+    La República Última nace de los pueblos amurallados del Medio Oeste, donde los maestros rurales eligen
+    gobernantes por sorteo y nadie cobra sueldo por mandar. Su héroe es el Prefecto Ozyman, un granjero de Nebraska
+    que levantó una muralla alrededor de su pueblo y después alrededor del siguiente.
+  - >-
+    La República firma la paz con todos y les cobra el doble a los que quieran justificarle una guerra. Sus focos
+    hablan de pórticos, asambleas de la llanura, fábricas del común y el derecho a defenderse: una Roma de silos de
+    grano.
+  sabias: >-
+    El Prefecto Ozyman cita a Epicteto a sus soldados y a Marco Aurelio a sus enemigos. Su nombre es la broma de una
+    maestra que a los doce años le dijo «rey de reyes».
+  datos:
+    capital: la capital original de las Tierras Sin Ley
+    poblacion: 70 millones
+    superficie: 4,9 millones de km²
+    pbi: 0,28 billones de CG
+    pbi_hab: 4.000 CG
+    moneda: Bono de la Muralla
+    idiomas: inglés, castellano, francés
+    gobierno: República estoica (ciudadanos sorteados)
+    jefe: el cónsul sorteado del año
+    fundacion: la decisión Formar un Estado
+    lema: «Soportar y abstenerse»
+    fuerzas: la milicia ciudadana
+
+- clave: ZAN_LIBERCULTO
+  seccion: Las formas de las anarquías
+  titulo: Liberculto
+  subtitulo: La iglesia del mercado libre
+  arbol: ZAN_ESTADO
+  prefijo: [ZAN_e_, ZAN_l_]
+  portada: menu/loading/52_ZAN_la_iglesia_de_liberculto.dds
+  retratos: [ZAN_lib_profeta_rand, ZAN_ley_khavier_svoboda, ZAN_lib_gen_mises, ZAN_lib_min_rothbard]
+  modelos: [MN_LIBERCULTO_infanteria, ANARQUIA_technical]
+  lede: >-
+    Si las Tierras Sin Ley conservan Kiev, pueden volverse Liberculto: una teocracia del mercado libre donde los
+    ciberpredicadores dan sermones de cuatro horas desde los tranvías y las fábricas de drones se pagan con
+    indulgencias en forma de bonos de guerra.
+  historia:
+  - >-
+    El Profeta-Presidente Lev Rand era programador hasta que empezó a predicar en un tranvía de Kiev. Sus sermones
+    terminan siempre igual: la libertad no se pide. En un año tenía una iglesia, un ejército de voluntarios por
+    convicción y un evangelio del contrato.
+  - >-
+    Liberculto pelea en cruzadas por la libertad, una conquista por vez. Su general más famoso es el Capitán Khavier
+    Svoboda, que apareció en Kiev con una capa y un fusil con bayoneta de motosierra, y nunca perdió una discusión
+    ni dejó que nadie terminara una.
+  sabias: >-
+    En Liberculto el Estado no cobra impuestos: vende indulgencias. El que más compra se sienta adelante en los
+    sermones del Profeta.
+  datos:
+    capital: Kiev
+    poblacion: 40 millones
+    superficie: 1,2 millones de km²
+    pbi: 0,20 billones de CG
+    pbi_hab: 5.000 CG
+    moneda: Bono de Indulgencia
+    idiomas: ucraniano, inglés, ruso
+    gobierno: Teocracia del mercado
+    jefe: Profeta-Presidente Lev Rand
+    fundacion: la decisión Formar un Estado (desde Kiev)
+    lema: «La libertad no se pide»
+    fuerzas: voluntarios por convicción

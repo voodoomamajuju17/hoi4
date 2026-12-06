@@ -1,0 +1,23 @@
+# 2 pedidos: Nueva Seleucia (2026-12-04): pines, azulejos, retratos y lo que falte.
+# 0 íconos de foco en estilo PIN (adjuntá las fotos de ejemplos_pin/: muestran el acabado),
+# 0 espíritus en AZULEJO y 2 más. Si hay ramas militares de una potencia, usan sus pines: no se piden.
+# Cada nación trae su material (y cambia en algunas ramas). Consejo: un chat nuevo cada 15 pedidos;
+# si se va del estilo, pegale de nuevo `style` y `material`.
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSL_objeto_moneda
+filename: ZSL_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Nueva Seleucia: Tetradracma. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSL_objeto_uniforme
+filename: ZSL_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Nueva Seleucia (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true

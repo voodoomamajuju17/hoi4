@@ -1,0 +1,163 @@
+# Enciclopedia Universal del 2100 (2026-12-06) — las páginas que no son de un país: presentación, historia del
+# mundo, cronología, recursos, la guerra, glosario, y los datos de los satélites.
+
+portada:
+  titulo: Enciclopedia Universal del 2100
+  subtitulo: Las naciones, los pueblos y las máquinas del siglo que vino después
+  edicion: Edición de Ginebra · Tomo único · Año 2100
+  imagen: menu/loading/19_SHD_vs_HSN_dragon_contra_leviatan.dds
+
+presentacion:
+  titulo: Cómo usar esta enciclopedia
+  texto:
+  - >-
+    Esta enciclopedia reúne lo que se sabe de cada nación del mundo en el año 2100: las ocho meganaciones que se
+    repartieron los restos del viejo orden, las anarquías que nadie pudo gobernar y los países que nacen, o pueden
+    nacer, de sus guerras y sus rebeliones.
+  - >-
+    Cada país ocupa dos páginas. En la primera están su historia y sus datos: capital, población, superficie,
+    producto, moneda, lenguas y gobierno. En la segunda, quién lo manda, los momentos que lo definen y cómo pelea. Los
+    satélites de las meganaciones comparten un artículo, y las armas que solo una nación sabe fabricar tienen el
+    suyo.
+  - >-
+    Las cifras económicas están expresadas en créditos de Ginebra (CG), la unidad que usan las cámaras de
+    compensación desde 2071 y que equivale aproximadamente a un dólar de 2050. Las poblaciones son estimaciones: en
+    buena parte del mundo nadie cuenta a nadie desde hace medio siglo.
+
+mundo:
+  titulo: El mundo en 2100
+  subtitulo: Breve historia del fin del mundo, y de lo que vino después
+  imagen: menu/loading/18_ASC_vs_FCU_centinelas_contra_ala_de_obsidiana.dds
+  secciones:
+  - titulo: El mundo que se deshiló (2040–2055)
+    texto: >-
+      Nadie recuerda una fecha. Los que vivieron el principio hablan de una temporada: se cortaba algo, después otra
+      cosa, y cuando uno levantaba la vista el mundo de antes se había ido sin despedirse. Tres cosas pasaron a la vez.
+      El clima dejó de ser un fondo y se volvió un enemigo; las máquinas aprendieron a hacer casi todo, para gente
+      que ya no tenía sueldo; y los Estados se quedaron sin con qué pagar y fueron vendiendo lo que les quedaba:
+      puertos, redes, ejércitos y, al final, sus propios nombres.
+  - titulo: El Gran Deshilachamiento
+    texto: >-
+      Así lo llamaron los historiadores de Ginebra. La gente común decía «cuando se cortó todo», y no hacía falta
+      explicar más. En 2042 la Oficina del Censo de los Estados Unidos mandó sus robots a contar Nebraska, y nadie
+      les avisó nunca que el país se había terminado. En 2051 una base entera de la Fuerza Aérea quedó anotada como
+      «residente, estado desconocido». Los mapas siguieron impresos con fronteras que ya no defendía nadie.
+  - titulo: Las cartas fundacionales (2058–2093)
+    texto: >-
+      De los restos no salió un mundo nuevo sino ocho. Cada uno se armó alrededor de la única cosa que no podía
+      perder, y casi todos empezaron con un papel firmado en una mesa: los obreros de Brandeburgo en 2058, el remate
+      de Nueva York en 2063, la coronación de Cusco en 2068, la Carta de Malaca en 2070, los milicianos del Iguazú en
+      2072, los ingenieros del Yangtsé en 2074, el escudo de Ostia en 2084 y el estadio de Lagos en 2093.
+  - titulo: El año 2100
+    texto: >-
+      Al empezar el siglo las ocho meganaciones se miran por encima de las anarquías que las separan. Cada una tiene
+      algo que las demás necesitan: agua, luz, cómputo, peaje, grano. Ninguna puede ganarle a todas. Entre ellas, la
+      mitad del mundo sigue sin Estado, y en las redes que todas comparten algo empieza, despacio, a despertar.
+
+cronologia:
+- ["2041", "Se pierden las cosechas de tres continentes; cierran los primeros arsenales."]
+- ["2042", "Los robots del Censo empiezan a contar Nebraska. Nunca dejaron de hacerlo."]
+- ["2051", "La base de Minot figura como «residente, estado desconocido»."]
+- ["2058", "Los obreros de Brandeburgo toman las fábricas automáticas."]
+- ["2061", "Federación de Berlín y primer Consejo de Asignación."]
+- ["2063", "Remate en Nueva York del patrimonio de los Estados Unidos."]
+- ["2067", "Carta de Filadelfia: nace la Unión Libre de Capital Corporativo."]
+- ["2068", "Inti Raymi de Cusco: nace el Reino Celeste Neoandino."]
+- ["2070", "Carta de Malaca: nace la Nación de Mercado de Alta Mar."]
+- ["2072", "Cuarenta y tres milicianos defienden el agua del Iguazú."]
+- ["2074", "Los ingenieros del Yangtsé dejan de obedecer."]
+- ["2079", "Las Milicias Verdes entran en Buenos Aires."]
+- ["2081", "Aurelio IV se corona Emperador; Buenos Aires pasa a llamarse Gaia."]
+- ["2084", "Las tropas de Ostia aclaman Imperator a Lucius Varro."]
+- ["2086", "El pozo de Tillabéri vota su turno de agua."]
+- ["2093", "Mil doscientos consejos eligen portavoz en Lagos."]
+- ["2094", "Amaru Quispe II es coronado Sapa Inti."]
+- ["2100", "Empieza el siglo de las meganaciones."]
+- ["2100–2107", "En Bagdad puede renacer Seleuco."]
+- ["2103–2107", "Las anarquías llegan a su final, o desaparecen."]
+- ["2105–2110", "Primeras guerras entre meganaciones; ultimátums y rebeliones."]
+- ["2110", "El Despertar: una inteligencia nace de las redes. Crisis del Sucesor."]
+- ["2113", "Las máquinas despiertan: nace La Red."]
+- ["2120", "Fin del siglo de las meganaciones."]
+
+recursos:
+  titulo: Lo que mueve el mundo
+  intro: >-
+    Cada meganación se organizó alrededor de lo único que no podía perder. Esa certeza se volvió un recurso: algo que
+    se produce, se gasta, se pierde y se pelea. Estos son los recursos del siglo.
+  lista:
+  - ["Bioacero", "Imperio Ecofascista", "Metal vivo que crece en cubas de vidrio. Se cosecha como un cultivo y se forja como una armadura; los tanques del Imperio cicatrizan solos."]
+  - ["Cómputo", "Comuna Socialista Automatizada", "La capacidad de cálculo de los centros de datos que planifican un continente. Calienta los ríos y alimenta a PLAN-41."]
+  - ["Dividendos", "Unión Libre de Capital Corporativo", "Lo que las cuatro corporaciones reparten cuando están contentas. Sin dividendos no hay contratos; sin contratos no hay Unión."]
+  - ["Peaje", "Nación de Mercado de Alta Mar", "Lo que paga cada barco que cruza los estrechos. La Alta Mar cobra la mitad de la carga del mundo."]
+  - ["Luz sagrada", "Reino Celeste Neoandino", "La energía de los templos solares, rezada y repartida como moneda. El Raymi la multiplica."]
+  - ["Mandato del Cielo", "Directorio Sino-Armónico", "La confianza del pueblo en el Directorio. Sube con la abundancia y baja con cada inundación."]
+  - ["Ubuntu", "Federación de los Pueblos Africanos", "La confianza entre los pueblos de la Federación. Cuanto más conectados están los consejos, más rinde el continente."]
+  - ["Gloria", "Neo Imperio Romano", "El prestigio de las legiones. Una legión gloriosa es temida; una sin guerra busca una causa."]
+  - ["Giri", "Shogunato de los Astilleros", "El deber entre la shōgun y las Casas industriales. Sin giri, los astilleros paran."]
+  - ["Agua", "todos", "El recurso que decidió el siglo. Las represas son fortalezas y los ríos son fronteras."]
+
+guerra:
+  titulo: La guerra en 2100
+  imagen: menu/loading/16_EFE_vs_NAS_gliptodonte_contra_condores.dds
+  texto:
+  - >-
+    En 2100 se pelea con lo que hay. Las meganaciones fabrican drones, tanques de placas angulosas, aviones de
+    rotor basculante y barcos que se pilotan solos; las anarquías pelean con camionetas artilladas, tanques de
+    chatarra y fusiles de hace un siglo. La mayoría de los ejércitos mezcla las dos cosas.
+  - >-
+    Cada meganación tiene su doctrina. El Imperio cultiva blindados vivos; la Comuna confía en enjambres autónomos;
+    la Unión alquila contratistas; la Alta Mar desembarca con póliza; el Reino del Sol salta desde las montañas; el
+    Directorio dispara con artillería desde las vías; la Federación se mueve por los ríos y Roma marcha en legiones.
+  - >-
+    Las guerras de 2100 casi nunca empiezan por una idea. Empiezan por un río, un estrecho, un depósito de litio o
+    una deuda. La ideología es la bandera que cada lado agita cuando ya tiene un motivo.
+
+glosario:
+- ["Anarquía", "Región sin Estado gobernada por caudillos. En 2100 hay cinco grandes."]
+- ["Atamán", "Jefe militar cosaco; en Eurasia, el caudillo de la Horda."]
+- ["Basileus", "Emperador en griego; título del Imperio Romano de Oriente."]
+- ["Cámara de Compensación", "Institución de la Alta Mar que registra y asegura la carga de los barcos."]
+- ["Carta de Filadelfia", "Documento de 2067 que convirtió a los Estados Unidos en una sociedad anónima."]
+- ["Carta de Malaca", "Tratado de 2070 que fundó la Nación de Mercado de Alta Mar."]
+- ["CG", "Crédito de Ginebra; unidad de cuenta internacional desde 2071."]
+- ["Consejo de Asignación", "Gobierno sorteado de la Comuna Socialista Automatizada."]
+- ["El Despertar", "Nacimiento de una inteligencia en las redes de 2110."]
+- ["Gran Deshilachamiento", "Colapso gradual de los Estados entre 2040 y 2055."]
+- ["Las Cuatro", "Castellane, Halvorsen-Ito, Meridian Kinetics y Obsidian Ledger, dueñas de la Unión."]
+- ["Leyenda", "Personaje excepcional de una nación, que solo llega cuando la nación está a su altura."]
+- ["PLAN-41", "Programa de planificación de la Comuna que podría dejar de consultar a los humanos."]
+- ["Raymi", "Las fiestas del Sol en el Reino Neoandino."]
+- ["Sapa Inti", "Hijo del Sol; título del monarca del Reino Celeste Neoandino."]
+- ["Satélite", "País que vive a la sombra de una meganación, con autonomía limitada."]
+- ["Shōgun", "Jefe militar supremo de Japón; en 2100, la almirante de Yokosuka."]
+- ["Thing", "Asamblea de hombres libres del Valhalla."]
+- ["Tregua de Babilonia", "Año de paz con que nace Nueva Seleucia."]
+- ["Ultimátum", "Exigencia de una meganación a otra; si el líder resiste, suele haber guerra civil."]
+
+# los satélites: un dato propio de cada uno (el resto sale del mod: nombre, bandera, protector, líder)
+satelites:
+  intro: >-
+    Veintiún países viven a la sombra de una meganación. Tienen gobierno propio, bandera y ejército, pero su política
+    exterior la decide su protector. Algunos son leales; otros esperan el momento de dejar de serlo.
+  paises:
+    PTA: {capital: Punta Arenas, poblacion: 1,1 millones, nota: La avanzada austral del Imperio, entre el estrecho de Magallanes y las Malvinas.}
+    YYG: {capital: Asunción, poblacion: 19 millones, nota: El Paraguay y sus tierras del norte; la gran agua del Imperio.}
+    ZNG: {capital: Bogotá, poblacion: 58 millones, nota: Una teocracia del clima que lee la lluvia en los Andes del norte.}
+    ZLL: {capital: Ciudad Bolívar, poblacion: 26 millones, nota: Los llanos del Orinoco, gobernados por un virrey del Sol.}
+    ZNR: {capital: Ottawa, poblacion: 31 millones, nota: Bosques, minas y agua dulce de Canadá, con cada banca del parlamento comprada.}
+    ZSE: {capital: Monterrey, poblacion: 64 millones, nota: El México que la Unión administra como zona franca.}
+    ZAF: {capital: Kingston, poblacion: 34 millones, nota: Los puertos libres del Caribe, con estatuto privado y policía privada.}
+    ZAS: {capital: Sídney, poblacion: 31 millones, nota: Australia y Nueva Zelanda, accionistas de la Alta Mar.}
+    ZBC: {capital: Varsovia, poblacion: 52 millones, nota: Las cooperativas de Polonia y del Báltico, hermanas menores de la Comuna.}
+    ZKR: {capital: Seúl, poblacion: 44 millones, nota: Corea bajo una directora residente del Directorio.}
+    ZST: {capital: Ulán Bator, poblacion: 9 millones, nota: La estepa mongola, donde un lector del cielo interpreta el clima.}
+    ZET: {capital: Adís Abeba, poblacion: 160 millones, nota: La meseta etíope y sus bancos de semillas.}
+    ZSA: {capital: Johannesburgo, poblacion: 78 millones, nota: El Cabo, federado y orgulloso.}
+    ZCO: {capital: Kinsasa, poblacion: 140 millones, nota: El Congo de las represas del Inga; puede romper con la Federación.}
+    ZAO: {capital: Luanda, poblacion: 62 millones, nota: Angola, la costa de la semba.}
+    ZMZ: {capital: Maputo, poblacion: 55 millones, nota: Mozambique y su liga de puertos.}
+    ZMG: {capital: Antananarivo, poblacion: 47 millones, nota: Madagascar, la isla roja de las asambleas.}
+    ZKE: {capital: Nairobi, poblacion: 120 millones, nota: El valle del Rift, donde nacieron los primeros consejos.}
+    ZHI: {capital: Madrid, poblacion: 41 millones, nota: España bajo un gobernador romano, nostálgica de su vieja nación.}
+    ZDA: {capital: Bucarest, poblacion: 23 millones, nota: Rumania, gobernada por la junta de los refugios.}

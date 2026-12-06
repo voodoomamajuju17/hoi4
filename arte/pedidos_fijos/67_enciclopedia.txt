@@ -1,0 +1,680 @@
+# 75 PEDIDOS - LÁMINAS DE LA ENCICLOPEDIA UNIVERSAL DEL 2100 (2026-12-06)
+# La enciclopedia ya está armada con el arte del mod; estas láminas la mejoran: una foto grande para los
+# artículos que solo tenían una imagen chica (portada), y dos objetos recortados por país, como en las
+# enciclopedias visuales de fascículos: su moneda y el casco o gorra de sus soldados.
+# Mandámelas con el nombre de 'filename'; van a assets/enciclopedia/ y el PDF las usa solo.
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: portada_libro
+filename: portada_libro.png
+size: 1240x1754 (vertical, proporción A4)
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The cover of a visual encyclopedia of the world in 2100. A dramatic montage in one believable scene: a globe or a world map table in the foreground, behind it the symbols of the eight megastates of 2100 (a living green armoured tank, a robotic factory, corporate towers, a giant warship, an Andean solar temple, a huge dam, a council in an African stadium, a Roman legion with modern armour), under a dusk sky. Leave the lower third darker and calm for the title.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: EFE_objeto_moneda
+filename: EFE_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Imperio Ecofascista: Peso Verde. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: EFE_objeto_uniforme
+filename: EFE_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Imperio Ecofascista (the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ASC_objeto_moneda
+filename: ASC_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Comuna Socialista Automatizada: no tiene (cupos del Plan). A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Automated Socialist Commune of northern Europe: red and white, robotic factories, data centres, Baltic ports).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ASC_objeto_uniforme
+filename: ASC_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Comuna Socialista Automatizada (the Automated Socialist Commune of northern Europe: red and white, robotic factories, data centres, Baltic ports): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: FCU_objeto_moneda
+filename: FCU_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Unión Libre de Capital Corporativo: Dólar Corporativo. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: FCU_objeto_uniforme
+filename: FCU_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Unión Libre de Capital Corporativo (the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: HSN_objeto_moneda
+filename: HSN_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Nación de Mercado de Alta Mar: Crédito de Compensación. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the High Seas Market Nation of Southeast Asia: turquoise and white, container ports, floating shipyards, warships).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: HSN_objeto_uniforme
+filename: HSN_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Nación de Mercado de Alta Mar (the High Seas Market Nation of Southeast Asia: turquoise and white, container ports, floating shipyards, warships): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: NAS_objeto_moneda
+filename: NAS_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Reino Celeste Neoandino: Inti. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: NAS_objeto_uniforme
+filename: NAS_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Reino Celeste Neoandino (the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: SHD_objeto_moneda
+filename: SHD_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Directorio Sino-Armónico: Yuan Armónico. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Sino-Harmonic Directorate of China: jade green and steel grey, giant dams, canals, engineers).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: SHD_objeto_uniforme
+filename: SHD_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Directorio Sino-Armónico (the Sino-Harmonic Directorate of China: jade green and steel grey, giant dams, canals, engineers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: APF_objeto_moneda
+filename: APF_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Federación de los Pueblos Africanos: Afro. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: APF_objeto_uniforme
+filename: APF_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Federación de los Pueblos Africanos (the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: NRE_objeto_moneda
+filename: NRE_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Neo Imperio Romano: Sestercio. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: NRE_objeto_uniforme
+filename: NRE_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Neo Imperio Romano (the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWE_objeto_moneda
+filename: ZWE_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Señores de la Guerra de Eurasia: cupones de grano y lo que haya. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the warlords of Eurasia: armoured trains, grain silos, fur hats, frozen steppe and birch forests).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWE_objeto_uniforme
+filename: ZWE_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Señores de la Guerra de Eurasia (the warlords of Eurasia: armoured trains, grain silos, fur hats, frozen steppe and birch forests): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWI_portada
+filename: ZWI_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up Señores de la Guerra del Indostán (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers). Show its capital (Jaipur (de hecho)) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWI_objeto_moneda
+filename: ZWI_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Señores de la Guerra del Indostán: rupias de cada casa. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWI_objeto_uniforme
+filename: ZWI_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Señores de la Guerra del Indostán (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWM_objeto_moneda
+filename: ZWM_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Emiratos del Desierto: dinar de los pozos. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Desert Emirates: sand, empty glass towers, dead oil wells, technical trucks, caravans).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWM_objeto_uniforme
+filename: ZWM_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Emiratos del Desierto (the Desert Emirates: sand, empty glass towers, dead oil wells, technical trucks, caravans): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWB_objeto_moneda
+filename: ZWB_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Caudillos del Amazonas: reales de río y trueque. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Amazon warlords: rivers, gunboats, jungle villages, mist and green).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWB_objeto_uniforme
+filename: ZWB_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Caudillos del Amazonas (the Amazon warlords: rivers, gunboats, jungle villages, mist and green): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_objeto_moneda
+filename: ZAN_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Las Tierras Sin Ley: la que acepte el vendedor. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Lawless Lands: walled prairie towns, grain silos turned into forts, pickup trucks, frontier).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_objeto_uniforme
+filename: ZAN_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Las Tierras Sin Ley (the Lawless Lands: walled prairie towns, grain silos turned into forts, pickup trucks, frontier): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZJP_objeto_moneda
+filename: ZJP_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of El Shogunato de los Astilleros: Ryō. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZJP_objeto_uniforme
+filename: ZJP_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of El Shogunato de los Astilleros (the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAL_objeto_moneda
+filename: ZAL_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of República Obrera de Albión: Libra Obrera. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Albion Workers' Republic: red brick, tweed, coal smoke, brass, Manchester mills).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAL_objeto_uniforme
+filename: ZAL_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of República Obrera de Albión (the Albion Workers' Republic: red brick, tweed, coal smoke, brass, Manchester mills): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSG_objeto_moneda
+filename: ZSG_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Santuario de Gaia: Peso Verde (del Imperio). A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Gaia Sanctuary: deep Amazon rainforest, mist, park rangers, shamans, rivers).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSG_objeto_uniforme
+filename: ZSG_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Santuario de Gaia (the Gaia Sanctuary: deep Amazon rainforest, mist, park rangers, shamans, rivers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZRD_objeto_moneda
+filename: ZRD_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of La Red: no tiene. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Network, machines of 2113: black chrome, cyan light, frost, silos under an island).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZRD_objeto_uniforme
+filename: ZRD_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of La Red (the Network, machines of 2113: black chrome, cyan light, frost, silos under an island): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSL_objeto_moneda
+filename: ZSL_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Nueva Seleucia: Tetradracma. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSL_objeto_uniforme
+filename: ZSL_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Nueva Seleucia (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CSL_portada
+filename: CSL_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up Confederación Liberal del Cono Sur (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate). Show its capital (Montevideo) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CSL_objeto_moneda
+filename: CSL_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Confederación Liberal del Cono Sur: Peso Confederal. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CSL_objeto_uniforme
+filename: CSL_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Confederación Liberal del Cono Sur (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: VLH_portada
+filename: VLH_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up Reino del Valhalla (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres). Show its capital (Uppsala) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: VLH_objeto_moneda
+filename: VLH_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Reino del Valhalla: Marco de plata. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: VLH_objeto_uniforme
+filename: VLH_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Reino del Valhalla (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: MRD_portada
+filename: MRD_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up Compañía Libre Meridian (the Meridian Free Company: black and safety orange corporate security, factories, drones, Chicago). Show its capital (Chicago) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: MRD_objeto_moneda
+filename: MRD_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Compañía Libre Meridian: Acción Meridian. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Meridian Free Company: black and safety orange corporate security, factories, drones, Chicago).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: MRD_objeto_uniforme
+filename: MRD_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Compañía Libre Meridian (the Meridian Free Company: black and safety orange corporate security, factories, drones, Chicago): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CDM_portada
+filename: CDM_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up Armada de la Cruz del Mar (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck). Show its capital (Malaca) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CDM_objeto_moneda
+filename: CDM_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Armada de la Cruz del Mar: Diezmo (crédito de la Orden). A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CDM_objeto_uniforme
+filename: CDM_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Armada de la Cruz del Mar (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: JUNTA_portada
+filename: JUNTA_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up La Junta del Sol Negro (the Black Sun Junta: black uniforms, eclipse orange, an esoteric military order in the high Andes). Show its capital (La Paz) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: JUNTA_objeto_moneda
+filename: JUNTA_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of La Junta del Sol Negro: Inti Negro. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Black Sun Junta: black uniforms, eclipse orange, an esoteric military order in the high Andes).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: JUNTA_objeto_uniforme
+filename: JUNTA_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of La Junta del Sol Negro (the Black Sun Junta: black uniforms, eclipse orange, an esoteric military order in the high Andes): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CRM_portada
+filename: CRM_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up Comuna Roja de la Máquina (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze). Show its capital (Wuhan) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CRM_objeto_moneda
+filename: CRM_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Comuna Roja de la Máquina: Yuan Rojo. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CRM_objeto_uniforme
+filename: CRM_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Comuna Roja de la Máquina (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: FNA_portada
+filename: FNA_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up Frente Nacionalista Africano (the African Nationalist Front: olive uniforms with many small national flags, the Sahel and the Nigerian delta). Show its capital (Ibadán) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: FNA_objeto_moneda
+filename: FNA_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Frente Nacionalista Africano: la de cada pueblo. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the African Nationalist Front: olive uniforms with many small national flags, the Sahel and the Nigerian delta).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: FNA_objeto_uniforme
+filename: FNA_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Frente Nacionalista Africano (the African Nationalist Front: olive uniforms with many small national flags, the Sahel and the Nigerian delta): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: KGO_portada
+filename: KGO_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up República Libre del Kongo (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves). Show its capital (Kinsasa) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: KGO_objeto_moneda
+filename: KGO_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of República Libre del Kongo: Franco del Río. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: KGO_objeto_uniforme
+filename: KGO_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of República Libre del Kongo (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ORI_portada
+filename: ORI_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up Imperio Romano de Oriente (the Eastern Roman Empire: Byzantine crimson and gold, Constantinople, Orthodox icons, Varangian guard). Show its capital (Constantinopla) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ORI_objeto_moneda
+filename: ORI_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Imperio Romano de Oriente: Besante de oro. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Eastern Roman Empire: Byzantine crimson and gold, Constantinople, Orthodox icons, Varangian guard).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ORI_objeto_uniforme
+filename: ORI_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Imperio Romano de Oriente (the Eastern Roman Empire: Byzantine crimson and gold, Constantinople, Orthodox icons, Varangian guard): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: LGP_portada
+filename: LGP_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up La Legión Perdida (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard). Show its capital (el campamento (Nueva Carras, si se funda)) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: LGP_objeto_moneda
+filename: LGP_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of La Legión Perdida: sestercios viejos y agua. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: LGP_objeto_uniforme
+filename: LGP_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of La Legión Perdida (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWE_ATOMICA_objeto_moneda
+filename: ZWE_ATOMICA_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Eurasia Atómica: cupones de grano. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (Atomic Eurasia: steppe under grey sky, old reactors, gas masks, bunkers).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWE_ATOMICA_objeto_uniforme
+filename: ZWE_ATOMICA_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Eurasia Atómica (Atomic Eurasia: steppe under grey sky, old reactors, gas masks, bunkers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_REPUBLICA_portada
+filename: ZAN_REPUBLICA_portada.png
+size: 1600x1000
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: A wide establishing view that sums up La República Última (the Last Republic: stoic walled prairie towns, plain wool coats, grain silos, citizens' militia). Show its capital (la capital original de las Tierras Sin Ley) or its most typical landscape with people and the machines of 2100.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_REPUBLICA_objeto_moneda
+filename: ZAN_REPUBLICA_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of La República Última: Bono de la Muralla. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Last Republic: stoic walled prairie towns, plain wool coats, grain silos, citizens' militia).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_REPUBLICA_objeto_uniforme
+filename: ZAN_REPUBLICA_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of La República Última (the Last Republic: stoic walled prairie towns, plain wool coats, grain silos, citizens' militia): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_LIBERCULTO_objeto_moneda
+filename: ZAN_LIBERCULTO_objeto_moneda.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The money of Liberculto: Bono de Indulgencia. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (Liberculto in Kyiv: a church of the free market, neon, cyber-preachers on trams, drone factories).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_LIBERCULTO_objeto_uniforme
+filename: ZAN_LIBERCULTO_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Liberculto (Liberculto in Kyiv: a church of the free market, neon, cyber-preachers on trams, drone factories): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true

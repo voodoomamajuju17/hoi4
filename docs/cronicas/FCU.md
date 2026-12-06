@@ -11,7 +11,7 @@ deudas, sus contratos, su bandera. Los abogados discutieron un año si eso inclu
 Concluyeron que sí, en calidad de clientes.
 
 En 2067 las cuatro grandes (**Castellane**, que controla las desalinizadoras; **Halvorsen-Ito**,
-las finanzas; **Meridian**, la seguridad y el agua del sur; y **Obsidian**, la defensa)
+la comida; **Meridian Kinetics**, las armas y la seguridad; y **Obsidian Ledger**, las finanzas)
 firmaron la **Carta de Filadelfia**. La república pasó a ser una sociedad anónima con un
 directorio de cuatro sillas y una presidencia rotativa.
 

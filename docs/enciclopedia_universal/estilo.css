@@ -1,0 +1,125 @@
+/* Enciclopedia Universal del 2100: maqueta de enciclopedia visual de fascículos (A4, dos páginas por país).
+   Franja del color de la nación, foto grande, ficha de datos, retratos y recortes con epígrafe. */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body { font-family: "Bitstream Charter", "Caladea", "Liberation Serif", serif; color: #1b1b1b; font-size: 9.6pt; line-height: 1.38; }
+.pagina { width: 210mm; height: 297mm; padding: 12mm 13mm 15mm; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+.pie { position: absolute; left: 13mm; right: 13mm; bottom: 6mm; display: flex; justify-content: space-between; align-items: baseline;
+       font: 7.5pt "Inter", sans-serif; color: #666; border-top: 0.3mm solid #ccc; padding-top: 1.5mm; }
+.pie b { font-size: 9pt; color: #222; }
+h1, h2, h3, h4 { font-family: "Inter", "Liberation Sans", sans-serif; margin: 0; }
+h3 { font-size: 11pt; font-weight: 800; color: var(--c, #333); margin: 4mm 0 2mm; text-transform: none; letter-spacing: -0.01em; }
+p { margin: 0 0 2mm; }
+figure { margin: 0; }
+figcaption { font: 7.6pt/1.3 "Inter", sans-serif; color: #333; }
+figcaption b { display: block; font-weight: 700; color: #111; }
+
+/* franja del título */
+.franja { background: var(--c, #444); color: #fff; margin: -12mm -13mm 4mm; padding: 9mm 13mm 5mm; }
+.franja .seccion { font: 600 8pt "Inter", sans-serif; opacity: 0.85; }
+.franja h1 { font-size: 27pt; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; margin-top: 1mm; }
+.franja .sub { font: italic 11pt "Bitstream Charter", serif; margin-top: 1.5mm; opacity: 0.95; }
+.art.b { padding-top: 10mm; }
+.art.b h3:first-child { margin-top: 0; }
+
+.lede { font-size: 11pt; line-height: 1.4; font-weight: 700; color: #222; margin: 3mm 0 3mm; }
+.lede-fila { display: grid; grid-template-columns: 1fr 84mm; gap: 6mm; align-items: start; }
+.heroe img { width: 100%; display: block; border-radius: 1mm; }
+.heroe.grande img { height: 92mm; object-fit: cover; }
+.heroe.chica { margin-top: 3mm; }
+.heroe.chica img { height: 66mm; object-fit: cover; }
+.heroe figcaption { margin-top: 1.2mm; font-style: italic; color: #555; }
+
+.dos { display: grid; grid-template-columns: 1fr 70mm; gap: 6mm; margin-top: 1mm; }
+.historia p { text-align: justify; hyphens: auto; }
+.datos { background: #f3f1ec; border-top: 1.2mm solid var(--c, #444); padding: 3mm 3.5mm 2mm; align-self: start; }
+.datos .bandera { width: 34mm; height: auto; display: block; margin: 0 auto 2mm; border: 0.3mm solid #bbb; }
+.datos h4 { font-size: 9pt; color: var(--c, #333); margin-bottom: 1mm; }
+.datos table { border-collapse: collapse; width: 100%; font: 7.3pt/1.25 "Inter", sans-serif; }
+.datos th { text-align: left; vertical-align: top; font-weight: 700; color: #444; padding: 0.8mm 2mm 0.8mm 0; width: 23mm; }
+.datos td { padding: 0.8mm 0; border-bottom: 0.2mm solid #ddd; }
+
+/* página 2 */
+.retratos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+.retrato img { width: 100%; aspect-ratio: 156 / 210; object-fit: cover; border-radius: 1mm; box-shadow: 0 0.6mm 1.6mm rgba(0,0,0,0.25); }
+.retrato figcaption { margin-top: 1.3mm; }
+.pines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm 5mm; }
+.pin { display: grid; grid-template-columns: 19mm 1fr; gap: 2.5mm; align-items: center; }
+.pin img { width: 19mm; height: auto; }
+.fila-baja { display: grid; grid-template-columns: 1fr 58mm; gap: 6mm; align-items: start; }
+.modelos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.modelo img { width: 100%; height: 30mm; object-fit: contain; background: radial-gradient(#fafafa, #e9e7e2); border-radius: 1mm; }
+.modelo figcaption { text-align: center; margin-top: 1mm; }
+.objetos { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-bottom: 2mm; }
+.objeto img { width: 100%; height: 26mm; object-fit: contain; }
+.objeto figcaption { text-align: center; }
+.sabias { background: var(--c, #444); color: #fff; padding: 3.5mm 4mm; border-radius: 1.5mm; font-size: 9pt; line-height: 1.4; margin-top: 4mm; }
+.sabias b { font-family: "Inter", sans-serif; display: block; margin-bottom: 1mm; font-size: 9.5pt; }
+
+/* tapa */
+.portada { padding: 0; }
+.tapa { position: absolute; inset: 0; background: #10141c; }
+.tapa img { width: 100%; height: 100%; object-fit: cover; opacity: 0.88; }
+.tapa-texto { position: absolute; left: 0; right: 0; bottom: 0; padding: 18mm 16mm 20mm; color: #fff;
+              background: linear-gradient(transparent, rgba(8,10,16,0.92) 38%); }
+.tapa-texto .ed { font: 600 9pt "Inter", sans-serif; letter-spacing: 0.04em; opacity: 0.8; }
+.tapa-texto h1 { font-size: 40pt; font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; margin: 3mm 0; }
+.tapa-texto p { font: italic 14pt "Bitstream Charter", serif; max-width: 150mm; }
+
+/* páginas extra */
+h2.extra { font-size: 26pt; font-weight: 800; letter-spacing: -0.02em; border-bottom: 1.2mm solid #222; padding-bottom: 2mm; }
+.sub-extra { font: italic 11pt "Bitstream Charter", serif; color: #444; margin: 2mm 0 4mm; }
+.extra .heroe.grande img { height: 88mm; }
+.extra .heroe { margin: 3mm 0 2mm; }
+.cols2 { column-count: 2; column-gap: 7mm; text-align: justify; hyphens: auto; }
+.cols2 h3 { color: #222; break-after: avoid; }
+.presenta { column-count: 2; column-gap: 7mm; margin: 4mm 0 5mm; text-align: justify; }
+.indice { column-count: 2; column-gap: 8mm; font: 8.6pt/1.35 "Inter", sans-serif; }
+.indice h4 { font-size: 9.5pt; margin: 3mm 0 1mm; break-after: avoid; }
+.indice ul { list-style: none; padding: 0; margin: 0; }
+.indice li { display: flex; justify-content: space-between; border-bottom: 0.2mm dotted #bbb; padding: 0.6mm 0; }
+.ocho { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin-top: 3mm; }
+.mini img { width: 100%; border: 0.3mm solid #bbb; }
+.mini figcaption { text-align: center; margin-top: 1mm; font-weight: 600; }
+.crono { list-style: none; padding: 0; margin: 2mm 0 0; border-left: 1mm solid #222; }
+.crono li { display: grid; grid-template-columns: 26mm 1fr; gap: 3mm; padding: 1.55mm 0 1.55mm 4mm; position: relative; font-size: 10pt; }
+.crono li::before { content: ""; position: absolute; left: -2.6mm; top: 2.6mm; width: 3.2mm; height: 3.2mm; border-radius: 50%; background: #fff; border: 0.8mm solid #222; }
+.crono b { font-family: "Inter", sans-serif; }
+.ideologias { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 7mm; }
+.ideo ul { padding-left: 4mm; margin: 0; font-size: 9.2pt; }
+.usan { margin-top: 1mm; }
+.mini-b { height: 5.5mm; margin-right: 1.2mm; border: 0.2mm solid #bbb; }
+.ideo li { margin-bottom: 1.6mm; }
+.recursos { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 7mm; }
+.recurso { display: grid; grid-template-columns: 24mm 1fr; gap: 3mm; align-items: start; }
+.recurso img { width: 24mm; height: 24mm; object-fit: contain; }
+.recurso h4 { font-size: 12pt; }
+.recurso .quien, .sat .quien, .unidad .quien { font: 600 7.8pt "Inter", sans-serif; color: #777; margin: 0.5mm 0 1mm; }
+.sats { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm 6mm; }
+.sat { display: grid; grid-template-columns: 22mm 1fr; gap: 3mm; align-items: start; }
+.sat img { width: 22mm; border: 0.3mm solid #bbb; }
+.sat h4 { font-size: 10pt; }
+.sat p { font-size: 8.6pt; margin: 0; }
+.unidades { display: grid; gap: 5mm; }
+.unidad { display: grid; grid-template-columns: 62mm 1fr; gap: 5mm; align-items: center; }
+.unidad img { width: 100%; height: 40mm; object-fit: contain; background: radial-gradient(#fafafa, #e9e7e2); border-radius: 1mm; }
+.unidad h4 { font-size: 13pt; }
+.unidad p { font-size: 9pt; }
+.tabla { margin-top: 2mm; }
+.cifras { width: 100%; border-collapse: collapse; font: 7.4pt/1.2 "Inter", sans-serif; }
+.cifras th { text-align: left; border-bottom: 0.6mm solid #222; padding: 1mm; }
+.cifras td { border-bottom: 0.2mm solid #ddd; padding: 0.95mm 1mm; }
+.cifras td:first-child { white-space: nowrap; font-weight: 600; }
+.cifras td.n { text-align: right; white-space: nowrap; }
+.cifras th:nth-child(n+3) { text-align: right; }
+.leyendas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5mm 4mm; }
+.ley figcaption i { display: block; font-style: normal; color: #777; font-weight: 600; margin-bottom: 0.6mm; }
+.glosario { column-count: 2; column-gap: 8mm; font-size: 10.6pt; margin-top: 6mm; }
+.glosario dd { margin-bottom: 3.6mm !important; }
+.glosario dt { font: 700 10.6pt "Inter", sans-serif; break-after: avoid; }
+.glosario dd { margin: 0 0 2.4mm; }
+
+.espiritus { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; }
+.espiritu img { width: 15mm; height: 15mm; display: block; margin: 0 auto 1mm; border-radius: 0.8mm; }
+.espiritu figcaption { text-align: center; font-size: 7pt; }
