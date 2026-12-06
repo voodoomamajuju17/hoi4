@@ -117,6 +117,12 @@ FCU_min_raman_5
 FCU_min_voss_3
 FCU_min_whitmore_1
 FCU_valeria_castellane
+FNA_canciller_fatou_ndiaye
+FNA_cmdte_ama_owusu
+FNA_gen_chukwuemeka_nwankwo
+FNA_gen_ibrahima_sarr
+FNA_gen_tsehay_bekele
+FNA_mariscal_ngozi_eze
 HSN_adm_fifita_11
 HSN_adm_kaneda_10
 HSN_adm_tan_6
@@ -154,6 +160,12 @@ KGO_gen_didier_mulumba
 KGO_gen_esther_kahindo
 KGO_ing_jean_pierre_mavungu
 KGO_mariscal_josephine_kabongo
+MRD_alm_peter_lindgren
+MRD_cfo_adaeze_nwosu
+MRD_gen_hollis_crane
+MRD_gen_luz_marina_ochoa
+MRD_gen_tyrell_banks
+MRD_mariscal_renata_kowalski
 NAS_adm_ccori_11
 NAS_adm_pariona_10
 NAS_amaru_inca
