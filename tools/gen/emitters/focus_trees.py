@@ -120,6 +120,18 @@ def _emit_tree(ctx: BuildContext, tag: str, tree: dict) -> None:
             if own.exists():
                 f["icon_asset"] = f"assets/{tag}/goals/{f['id']}.dds"
                 f["icon"] = f"GFX_focus_{f['id']}"
+                continue
+            # 2026-12-06 (captura del Cono Sur: las ramas que comparte con el EFE salían con el "?" del juego): el
+            # foco copiado de otro árbol usaba el sprite de ese otro país (GFX_focus_EFE_...), definido en su archivo.
+            # Ahora cada árbol declara su propio sprite (GFX_focus_<id de este foco>) con la misma imagen.
+            icon = str(f.get("icon") or "")
+            if icon.startswith("GFX_focus_") and not f.get("icon_asset"):
+                ajeno = icon[len("GFX_focus_"):]
+                otro = ajeno.split("_", 1)[0]
+                fuente = repo / "assets" / otro / "goals" / f"{ajeno}.dds"
+                if otro != tag and fuente.exists():
+                    f["icon_asset"] = f"assets/{otro}/goals/{ajeno}.dds"
+                    f["icon"] = f"GFX_focus_{f['id']}"
     # Un icono propio es de un solo foco: repetirlo está prohibido.
     owner: dict[str, str] = {}
     for branch in tree["branches"]:

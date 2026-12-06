@@ -7246,6 +7246,11 @@ def test_rebeliones_arboles() -> None:
         check("rebeliones: la Legion Perdida carga su arbol", "tree = meganations_legion_perdida_focus" in todo)
         for key in ("VLH", "ORI", "KGO", "LGP", "CRM", "CDM"):
             check(f"rebeliones: {key} tiene su archivo de focos", (mod / f"common/national_focus/{key}_focus.txt").exists())
+        # 2026-12-06 (captura del Cono Sur con "?" en las ramas del EFE): cada árbol usa solo sprites de su archivo
+        import re as _re
+        for key in ("CSL", "VLH", "ORI", "KGO", "MRD", "FNA"):
+            iconos = set(_re.findall(r"icon = (GFX_focus_[A-Za-z]+)_", (mod / f"common/national_focus/{key}_focus.txt").read_text(encoding="utf-8-sig")))
+            check(f"rebeliones: {key} no usa íconos de otro país", iconos == {f"GFX_focus_{key}"}, str(iconos))
 
 
 def test_nueva_seleucia() -> None:
