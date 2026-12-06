@@ -1,0 +1,199 @@
+# Enciclopedia Universal del 2100 — el "alma de almanaque" (2026-12-06, pedido: "Ponele alma de almanaque mundial").
+# Las cifras de almanaque de cada país (inventadas, coherentes con el lore y con la geografía real) y las páginas
+# de almanaque: el año mes a mes, los récords del siglo y los deportes. Todo "al 1 de enero de 2100" salvo los
+# países que nacen después (sus datos son los del año en que nacen).
+
+fuente: Oficina de Estadística de Ginebra (OEG) y cámaras de compensación de Malaca y Filadelfia
+
+paises:
+  EFE: {ciudades: "Gaia 14,1 M · Córdoba 3,2 M · Porto Alegre 3,0 M · Santiago 6,8 M", vida: 78 años, alfa: 98%, urbana: 88%,
+        creencias: "culto del Monte 41%, catolicismo 37%, ninguna 22%", exporta: "bioacero, carne, trigo, litio", importa: "maquinaria, chips, fertilizantes",
+        socios: "Yvytu Ykua Guasu, Alta Mar, Roma", fiesta: "14 de marzo, Día de Iguazú", alto: "Aconcagua (6.961 m)", rio: "Paraná"}
+  ASC: {ciudades: "Berlín 5,9 M · Hamburgo 3,1 M · Ámsterdam 2,4 M · Estocolmo 2,2 M", vida: 84 años, alfa: 100%, urbana: 86%,
+        creencias: "ninguna 71%, cristianismo 24%, otras 5%", exporta: "robots, cómputo, maquinaria, barcos", importa: "alimentos, minerales, energía solar",
+        socios: "Comuna Báltica, Albión, Directorio", fiesta: "1 de mayo, Día de las Llaves", alto: "Dufourspitze (4.634 m)", rio: "Rin"}
+  FCU: {ciudades: "Nueva York 21 M · Los Ángeles 15 M · Houston 9,4 M · Chicago 8,8 M", vida: 81 años (82 para accionistas preferidos), alfa: 96%, urbana: 91%,
+        creencias: "cristianismo 52%, ninguna 38%, otras 10%", exporta: "servicios financieros, aviones, armas, agua desalinizada", importa: "minerales, textiles, alimentos",
+        socios: "Zona Económica del Sur, Puertos Libres Antillanos, Alta Mar", fiesta: "4 de julio, Día de la Carta", alto: "Monte Whitney (4.421 m)", rio: "Misisipi"}
+  HSN: {ciudades: "Yakarta 34 M · Manila 26 M · Singapur 9,1 M · Bangkok 18 M", vida: 77 años, alfa: 94%, urbana: 74%,
+        creencias: "islam 44%, budismo 21%, cristianismo 20%, otras 15%", exporta: "fletes, seguros, barcos, electrónica", importa: "acero, alimentos, combustible",
+        socios: "Pacto del Mar Austral, la Unión, el Directorio", fiesta: "15 de agosto, Día de Malaca", alto: "Puncak Jaya (4.884 m)", rio: "Mekong"}
+  NAS: {ciudades: "Cusco 3,9 M · Lima 9,6 M · La Paz 2,8 M · Quito 3,4 M", vida: 74 años, alfa: 95%, urbana: 61%,
+        creencias: "culto del Inti 68%, catolicismo 27%, otras 5%", exporta: "energía solar, cobre, plata, quinua", importa: "maquinaria, armas, medicamentos",
+        socios: "Nueva Granada, Llanos Libres, el Directorio", fiesta: "24 de junio, Inti Raymi", alto: "Huascarán (6.768 m)", rio: "Ucayali"}
+  SHD: {ciudades: "Pekín 27 M · Shanghái 31 M · Chongqing 22 M · Cantón 20 M", vida: 82 años, alfa: 99%, urbana: 79%,
+        creencias: "ninguna 54%, religiones tradicionales chinas 31%, budismo 12%, otras 3%", exporta: "acero, electrónica, energía hidráulica, trenes", importa: "soja, minerales, petróleo",
+        socios: "Corea, Directorio de la Estepa, Alta Mar", fiesta: "1 de octubre, Día de las Compuertas", alto: "Everest (8.849 m)", rio: "Yangtsé"}
+  APF: {ciudades: "Lagos 38 M · Kinsasa 24 M · El Cairo 26 M · Dar es Salaam 14 M", vida: 69 años, alfa: 83%, urbana: 58%,
+        creencias: "cristianismo 46%, islam 42%, religiones tradicionales 10%, otras 2%", exporta: "cobalto, cobre, cacao, energía solar", importa: "maquinaria, vehículos, medicamentos",
+        socios: "Federación del Rift, Angola, Mozambique", fiesta: "7 de mayo, Día de Tillabéri", alto: "Kilimanjaro (5.895 m)", rio: "Níger"}
+  NRE: {ciudades: "Roma 4,8 M · París 11 M · Estambul 17 M · Atenas 3,6 M", vida: 83 años, alfa: 99%, urbana: 80%,
+        creencias: "catolicismo 39%, islam 24%, ortodoxia 17%, culto cívico de Roma 12%, otras 8%", exporta: "armas, vino, aceite, maquinaria", importa: "energía, minerales, alimentos",
+        socios: "Hispania, Dacia, el Imperio Verde", fiesta: "21 de abril, Natalicio de Roma", alto: "Mont Blanc (4.806 m)", rio: "Danubio"}
+  ZWE: {ciudades: "Moscú 6,1 M · Kiev 1,9 M · Novosibirsk 0,9 M", vida: 64 años, alfa: 91%, urbana: 52%,
+        creencias: "ortodoxia 48%, ninguna 30%, islam 15%, otras 7%", exporta: "grano, madera, gas, mercenarios", importa: "armas, combustible, medicinas",
+        socios: "los otros caudillos, a veces", fiesta: "9 de mayo, Día de la Tregua", alto: "Elbrús (5.642 m)", rio: "Volga"}
+  ZWI: {ciudades: "Bombay 29 M · Delhi 21 M · Calcuta 19 M · Karachi 17 M", vida: 66 años, alfa: 74%, urbana: 44%,
+        creencias: "hinduismo 64%, islam 28%, otras 8%", exporta: "mano de obra, textiles, arroz, medicamentos", importa: "agua, combustible, armas",
+        socios: "Alta Mar, el Directorio, los Emiratos", fiesta: "Diwali (de hecho)", alto: "K2 (8.611 m)", rio: "Ganges"}
+  ZWM: {ciudades: "Riad 5,2 M · Bagdad 6,8 M · Teherán 8,1 M · Damasco 2,6 M", vida: 68 años, alfa: 82%, urbana: 70%,
+        creencias: "islam 93%, cristianismo 4%, otras 3%", exporta: "fosfatos, energía solar, camellos y camiones", importa: "alimentos, agua, armas",
+        socios: "el Indostán, Roma (cuando paga)", fiesta: "Fin del Ramadán (de hecho)", alto: "Damavand (5.610 m)", rio: "Éufrates"}
+  ZWB: {ciudades: "Manaos 2,9 M · Belém 2,6 M · Río de Janeiro 7,4 M · Bogotá 5,1 M", vida: 63 años, alfa: 79%, urbana: 49%,
+        creencias: "catolicismo 44%, evangelismo 33%, religiones amazónicas 15%, otras 8%", exporta: "madera, caucho, oro, mercenarios de río", importa: "combustible, armas, sal",
+        socios: "el Imperio Verde (en secreto)", fiesta: "no tiene", alto: "Pico da Neblina (2.995 m)", rio: "Amazonas"}
+  ZAN: {ciudades: "Los Ángeles libre 3,1 M · Anchorage 0,4 M · Fargo 0,3 M", vida: 67 años, alfa: 88%, urbana: 39%,
+        creencias: "cristianismo 61%, ninguna 25%, otras 14%", exporta: "combustible, hombres, maíz", importa: "de todo",
+        socios: "cualquiera que pague", fiesta: "cada pueblo la suya", alto: "Denali (6.190 m)", rio: "Yukón"}
+  ZJP: {ciudades: "Tokio 33 M · Osaka 16 M · Yokosuka 0,9 M · Nagoya 8,4 M", vida: 86 años, alfa: 100%, urbana: 93%,
+        creencias: "sintoísmo y budismo 71%, ninguna 25%, otras 4%", exporta: "barcos, robótica, acero naval", importa: "alimentos, energía, minerales",
+        socios: "los astilleros, y nadie más todavía", fiesta: "3 de noviembre, Día de los Diques", alto: "Monte Fuji (3.776 m)", rio: "Shinano"}
+  ZAL: {ciudades: "Manchester 3,6 M · Londres 9,2 M · Glasgow 1,8 M · Birmingham 3,1 M", vida: 80 años, alfa: 99%, urbana: 83%,
+        creencias: "ninguna 52%, cristianismo 39%, otras 9%", exporta: "tejidos, relojes, herramientas, carbón", importa: "alimentos, acero",
+        socios: "la Comuna Báltica, Roma", fiesta: "11 de marzo, Día del Taller", alto: "Ben Nevis (1.345 m)", rio: "Támesis"}
+  ZSG: {ciudades: "Santuario de las Lluvias 0,12 M · Altamira 0,2 M", vida: 72 años, alfa: 81%, urbana: 9%,
+        creencias: "religiones amazónicas 62%, culto del Monte 30%, otras 8%", exporta: "caucho, plantas medicinales, agua dulce", importa: "medicinas, herramientas",
+        socios: "el Imperio Verde", fiesta: "el día de la primera lluvia", alto: "Serra do Cachimbo (900 m)", rio: "Xingú"}
+  ZRD: {ciudades: "el Silo (sin habitantes humanos)", vida: no corresponde, alfa: no corresponde, urbana: no corresponde,
+        creencias: "ninguna registrada", exporta: "nada", importa: "silicio, cobre, energía",
+        socios: "ninguno", fiesta: "no tiene", alto: "variable", rio: "variable"}
+  ZSL: {ciudades: "Babilonia-Bagdad 7,2 M · Basora 3,0 M · Mosul 2,1 M · Seleucia del Tigris 0,4 M", vida: 71 años, alfa: 86%, urbana: 72%,
+        creencias: "islam 84%, cristianismo ortodoxo y asirio 11%, culto del Ancla 5%", exporta: "petróleo, dátiles, monedas de plata", importa: "armas, maquinaria, alimentos",
+        socios: "los emires, a veces", fiesta: "el Año Uno de Seleuco", alto: "Cheekha Dar (3.611 m)", rio: "Tigris"}
+  CSL: {ciudades: "Montevideo 2,1 M · Mendoza 1,8 M · Rosario 2,0 M · Valparaíso 1,3 M", vida: 78 años, alfa: 98%, urbana: 86%,
+        creencias: "catolicismo 48%, culto del Monte 18%, ninguna 34%", exporta: "trigo, carne, vino, litio", importa: "maquinaria, armas",
+        socios: "la Unión", fiesta: "25 de mayo, Día del Cabildo", alto: "Aconcagua (6.961 m)", rio: "Río de la Plata"}
+  VLH: {ciudades: "Uppsala 0,4 M · Oslo 1,3 M · Bergen 0,4 M · Kiruna 0,03 M", vida: 81 años, alfa: 99%, urbana: 70%,
+        creencias: "ásatrú renacido 46%, ninguna 38%, cristianismo 16%", exporta: "hierro, pescado, madera", importa: "alimentos, combustible",
+        socios: "ninguno: la Comuna lo quiere muerto", fiesta: "21 de junio, Noche del Fuego", alto: "Galdhøpiggen (2.469 m)", rio: "Klarälven"}
+  MRD: {ciudades: "Chicago 8,8 M · Detroit 3,9 M · Milwaukee 1,4 M · Gary 0,6 M", vida: 79 años, alfa: 97%, urbana: 84%,
+        creencias: "cristianismo 49%, ninguna 43%, otras 8%", exporta: "armas, drones, robots de seguridad", importa: "alimentos, combustible",
+        socios: "las Tierras Sin Ley", fiesta: "el día del primer dividendo", alto: "Eagle Mountain (701 m)", rio: "Illinois"}
+  CDM: {ciudades: "Malaca 1,1 M · Penang 1,9 M · Manila (puerto) 0,8 M", vida: 76 años, alfa: 95%, urbana: 69%,
+        creencias: "catolicismo de la Orden 58%, islam 30%, otras 12%", exporta: "peaje y diezmo del estrecho", importa: "de todo",
+        socios: "los señores del Indostán", fiesta: "Domingo de Pascua, la Pascua del Mar", alto: "Gunung Ledang (1.276 m)", rio: "Malaca"}
+  JUNTA: {ciudades: "La Paz 2,8 M · El Alto 1,9 M · Oruro 0,5 M", vida: 71 años, alfa: 93%, urbana: 63%,
+          creencias: "culto del Sol Negro (oficial), culto del Inti (prohibido), catolicismo", exporta: "estaño, litio, plata", importa: "armas, alimentos",
+          socios: "las juntas títere", fiesta: "el Día del Eclipse", alto: "Sajama (6.542 m)", rio: "Desaguadero"}
+  CRM: {ciudades: "Wuhan 13 M · Shanghái 31 M · Nankín 10 M · Changsha 9 M", vida: 81 años, alfa: 99%, urbana: 77%,
+        creencias: "ninguna 60%, religiones tradicionales chinas 30%, otras 10%", exporta: "electrónica, código, arroz", importa: "minerales, energía",
+        socios: "la Comuna de Europa", fiesta: "el Día del Código Abierto", alto: "Huangshan (1.864 m)", rio: "Yangtsé"}
+  FNA: {ciudades: "Ibadán 6,2 M · Dakar 5,4 M · Abiyán 7,1 M · Bamako 4,8 M", vida: 67 años, alfa: 79%, urbana: 54%,
+        creencias: "islam 52%, cristianismo 38%, religiones tradicionales 10%", exporta: "cacao, oro, algodón", importa: "armas, maquinaria",
+        socios: "las Tierras Altas, el Cabo", fiesta: "el Día de Kurukan Fuga", alto: "Monte Camerún (4.040 m)", rio: "Níger"}
+  KGO: {ciudades: "Kinsasa 24 M · Lubumbashi 4,1 M · Matadi 0,9 M · Goma 1,6 M", vida: 66 años, alfa: 81%, urbana: 52%,
+        creencias: "cristianismo 82%, religiones tradicionales 12%, islam 6%", exporta: "electricidad, cobre, cobalto", importa: "armas, alimentos",
+        socios: "quien compre la luz", fiesta: "el día de la Proclama del Inga", alto: "Pico Margherita (5.109 m)", rio: "Congo"}
+  ORI: {ciudades: "Constantinopla 17 M · Atenas 3,6 M · Esmirna 4,8 M · Tesalónica 1,2 M", vida: 81 años, alfa: 98%, urbana: 76%,
+        creencias: "ortodoxia 51%, islam 42%, otras 7%", exporta: "barcos, aceite, armas", importa: "grano, energía",
+        socios: "la Guardia Varega (nórdicos exiliados)", fiesta: "11 de mayo, fundación de la Ciudad", alto: "Ararat (5.137 m)", rio: "Danubio (su delta)"}
+  LGP: {ciudades: "el campamento 0,02 M", vida: 58 años, alfa: 96%, urbana: 0%,
+        creencias: "culto cívico de Roma 70%, islam 30%", exporta: "escolta de caravanas", importa: "agua",
+        socios: "los beduinos que se pasaron", fiesta: "el Día del Águila Perdida", alto: "dunas sin nombre", rio: "ninguno"}
+  ZWE_ATOMICA: {ciudades: "el Búnker 0,3 M · Moscú 6,1 M", vida: 61 años, alfa: 91%, urbana: 48%,
+                creencias: "ortodoxia 40%, culto del Átomo 25%, ninguna 35%", exporta: "nada que se declare", importa: "uranio, repuestos",
+                socios: "nadie: todos son espías", fiesta: "el Día del Búnker", alto: "Elbrús (5.642 m)", rio: "Volga"}
+  ZAN_REPUBLICA: {ciudades: "la capital 1,1 M y cien pueblos amurallados", vida: 70 años, alfa: 94%, urbana: 41%,
+                  creencias: "cristianismo 58%, estoicismo cívico 17%, ninguna 25%", exporta: "maíz, trigo, combustible", importa: "acero, medicinas",
+                  socios: "nadie, por las dudas", fiesta: "el Día de la Muralla", alto: "Denali (6.190 m)", rio: "Misuri"}
+  ZAN_LIBERCULTO: {ciudades: "Kiev 1,9 M · Járkov 1,0 M · Odesa 0,9 M", vida: 69 años, alfa: 97%, urbana: 66%,
+                   creencias: "Iglesia del Contrato 55%, ortodoxia 35%, otras 10%", exporta: "drones, bonos de guerra", importa: "todo lo demás",
+                   socios: "quien firme", fiesta: "el Día de la Libertad (que no se pide)", alto: "Hoverla (2.061 m)", rio: "Dniéper"}
+
+# superficie y producto de los satélites, para los rankings del mundo al 1 de enero de 2100
+satelites_cifras:
+  PTA: {superficie: "0,14 millones de km²", pbi: "25.000 millones de CG"}
+  YYG: {superficie: "1,6 millones de km²", pbi: "0,21 billones de CG"}
+  ZNG: {superficie: "1,1 millones de km²", pbi: "0,46 billones de CG"}
+  ZLL: {superficie: "0,9 millones de km²", pbi: "0,13 billones de CG"}
+  ZNR: {superficie: "8,5 millones de km²", pbi: "1,4 billones de CG"}
+  ZSE: {superficie: "1,6 millones de km²", pbi: "1,1 billones de CG"}
+  ZAF: {superficie: "0,23 millones de km²", pbi: "0,40 billones de CG"}
+  ZAS: {superficie: "7,9 millones de km²", pbi: "1,9 billones de CG"}
+  ZBC: {superficie: "0,62 millones de km²", pbi: "1,3 billones de CG"}
+  ZAL: {superficie: "0,23 millones de km²", pbi: "0,78 billones de CG"}
+  ZKR: {superficie: "0,22 millones de km²", pbi: "1,6 billones de CG"}
+  ZST: {superficie: "1,6 millones de km²", pbi: "45.000 millones de CG"}
+  ZET: {superficie: "1,1 millones de km²", pbi: "0,48 billones de CG"}
+  ZSA: {superficie: "1,2 millones de km²", pbi: "0,62 billones de CG"}
+  ZCO: {superficie: "2,3 millones de km²", pbi: "0,7 billones de CG"}
+  ZAO: {superficie: "1,2 millones de km²", pbi: "0,25 billones de CG"}
+  ZMZ: {superficie: "0,8 millones de km²", pbi: "0,14 billones de CG"}
+  ZMG: {superficie: "0,59 millones de km²", pbi: "0,09 billones de CG"}
+  ZKE: {superficie: "1,4 millones de km²", pbi: "0,55 billones de CG"}
+  ZHI: {superficie: "0,5 millones de km²", pbi: "0,98 billones de CG"}
+  ZDA: {superficie: "0,24 millones de km²", pbi: "0,21 billones de CG"}
+
+ano:
+  titulo: El año 2100, mes a mes
+  meses:
+  - [Enero, "La Comuna sortea su Consejo número cuarenta. En Gaia, el Emperador inaugura la Cuba Catedral número doce."]
+  - [Febrero, "El Directorio corrige el caudal del Yangtsé tres semanas antes de la crecida. Nadie se entera, que es la idea."]
+  - [Marzo, "Primeros incidentes de frontera entre las meganaciones y las anarquías: un puente volado en el Paraná, una patrulla emboscada en el Sinaí."]
+  - [Abril, "Roma celebra el Natalicio con el desfile de cuatro legiones. Una no pidió permiso para desfilar."]
+  - [Mayo, "El Congreso Continental de Lagos aprueba el turno de agua número un millón."]
+  - [Junio, "Inti Raymi en Cusco: el Sapa Inti enciende el templo solar más grande del mundo ante doscientas mil personas."]
+  - [Julio, "Día de la Carta en la Unión: el dividendo trimestral sale un 3% más alto y la presidenta Castellane respira."]
+  - [Agosto, "La Cámara de Compensación de Malaca registra el barco número diez millones del siglo."]
+  - [Septiembre, "El Imperio Verde entra en la Amazonia para poner fin a la tala ilegal. Los Caudillos lo esperaban."]
+  - [Octubre, "Los robots del Censo terminan de contar Nebraska por quincuagésima octava vez."]
+  - [Noviembre, "En los astilleros de Yokosuka, una almirante se niega a firmar el traslado de su flota a Singapur."]
+  - [Diciembre, "En Ginebra, la Oficina de Estadística publica este almanaque. En una red que nadie vigila, algo lo lee entero."]
+
+# los días que festeja todo el mundo (o casi), para el calendario del año
+dias_mundiales:
+- [1, enero, "Día de la Compensación: las cámaras de Ginebra cierran el año y nadie paga nada"]
+- [12, febrero, "Día del Censo: los robots empiezan otra vuelta por Nebraska"]
+- [21, septiembre, "Día de la Tregua Mundial, que nadie respeta"]
+- [31, diciembre, "Fin del siglo XXI: en Ginebra insisten en que es esta noche y no la de 2099"]
+
+records:
+  titulo: Los récords del siglo
+  lista:
+  - [La represa más grande, "Gran Inga (Congo)", "39.000 MW previstos; la de las Tres Gargantas del Directorio produce 22.500."]
+  - [El barco más grande, "Leviatán de Malaca (Alta Mar)", "612 metros de eslora; su tripulación tiene escuela, hospital y cancha de fútbol.", HSN_leviatan]
+  - [El tanque más pesado, "Gliptodonte (Imperio Verde)", "Cultivado de una sola pieza en una cuba de bioacero en once semanas.", EFE_gliptodonte]
+  - [El cañón más largo, "Dragón del Gran Canal (Directorio)", "Corre sobre vías de levitación magnética a 400 km/h.", SHD_dragon_del_canal]
+  - [El avión de mayor alcance, "Ala de Obsidiana (la Unión)", "Da la vuelta al mundo sin repostar en 31 horas.", FCU_ala_de_obsidiana]
+  - [El templo solar más grande, "Templo de las Terrazas (Cusco)", "1,2 millones de espejos en las terrazas incas."]
+  - [La ciudad más poblada, "Lagos (Federación)", "38 millones de habitantes, el doble que en 2050."]
+  - [El parlamento más grande, "Congreso Continental (Lagos)", "1.200 consejos con voz y voto, reunidos en un estadio."]
+  - [El gobierno más pequeño, "El Consejo de Asignación (la Comuna)", "41 personas sorteadas gobiernan a 175 millones."]
+  - [El censo más largo, "Oficina del Censo de los EE. UU.", "58 años contando Nebraska sin interrupción."]
+  - [La legión más vieja, "Legio V Macedonica (Roma)", "Refundada en 2084 con el número de la legión de Augusto."]
+  - [El recurso más caro, "Bioacero de grado tres", "1 kg vale 4.100 CG en la cámara de Malaca."]
+  - [La frontera más vigilada, "El estrecho de Malaca", "Un barco cada once segundos; todos pagan peaje."]
+  - [El país sin habitantes, "La Red (2113)", "Ningún humano registrado; tres millones de unidades."]
+
+deportes:
+  titulo: Deportes y espectáculos
+  imagen: menu/loading/46_EFE_copa_malvinas.dds
+  imagen2: menu/loading/36_ZAS_concierto_de_rock_pirata.dds
+  texto:
+  - >-
+    El fútbol sobrevivió al Gran Deshilachamiento mejor que los Estados. La Copa de las Naciones de 2102 se juega en
+    Gaia y en Rosario, y es la primera desde 2046 con las ocho meganaciones inscriptas. Las casas de apuestas de Malaca
+    dan favorito al Imperio Verde, que juega de local, y pagan nueve a uno por la Comuna, cuyos jugadores se eligen por
+    sorteo como su Consejo.
+  - >-
+    En la Unión el deporte más visto es la lucha libre corporativa: cada corporación tiene su campeón y los combates se
+    transmiten en las pantallas gigantes de los estadios. Roma resucitó las carreras de carros en el Circo Máximo, ahora
+    con motores eléctricos; en el Directorio se compite en regatas de dragones sobre los canales, y en la Alta Mar en
+    carreras de lanchas entre las islas.
+  - >-
+    El espectáculo del año es la gira de una banda de rock de los piratas del Mar Austral, que tocó en la cubierta de un
+    portacontenedores frente a Sídney ante ochenta mil botes. En Albión, donde la electricidad está mal vista, triunfan
+    los conciertos acústicos en las fábricas desenchufadas.
+  campeones:
+  - [Copa de las Naciones 2098, "Reino Celeste Neoandino (1–0 a la Unión, en la altura de Cusco)"]
+  - [Carrera de Carros del Natalicio, "Equipo de la Legio XII Fulminata"]
+  - [Regata de los Dragones, "Brigada del Gran Canal"]
+  - [Campeonato de Lucha Corporativa, "«Dividendo» Dalton (Castellane)"]
+  - [Vuelta a la Pampa en bicicleta, "Lautaro Painemal (Imperio Verde)"]
+  - [Torneo de Ajedrez del Consejo, "una delegada sorteada de Leipzig, de 16 años"]
+  mas_visto:
+  - [El Censo, la Unión, "Los robots contando Nebraska, en directo las veinticuatro horas. Lleva 58 años al aire."]
+  - [El Sorteo, la Comuna, "La extracción de los cuarenta y un consejeros del año, con las bolillas a la vista."]
+  - [La Hora del Peaje, la Alta Mar, "Concurso de preguntas: el que pierde paga el peaje de su barco."]
+  - [Gladiadores de Ostia, Roma, "Combates con escudos de verdad y armas de goma, los domingos a la tarde."]
+  - [La Cuba, el Imperio, "Once semanas de una cuba de bioacero, hasta que sale un Gliptodonte. Récord de audiencia del año."]

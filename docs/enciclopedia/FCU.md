@@ -61,6 +61,12 @@ Todo en la Unión tiene precio. Estos seis también, y es tan alto que solo la U
 | General Marcus Delacroix | General | Rasgo: mago de la logística |
 | Almirante Jonah Whitfield | Almirante | Rasgo: control aéreo |
 | Almirante Rosa Valdez-Kim | Almirante | Rasgo: táctico superior |
+| Mariscala Renata Kowalski | Mariscal de campo | Jefa de las divisiones de seguridad de Meridian en Chicago durante veinte años. Las convirtió en un ejército antes de que nadie se diera cuenta de que lo eran. |
+| General Tyrell Banks | General | Probaba los blindados de Meridian en Detroit. Ahora los manda, y dice que es lo mismo pero con disparos de verdad. |
+| General Hollis Crane | General | Ingeniero de los acueductos del Medio Oeste. Cuida cada caño como si fuera una frontera, porque lo es. |
+| General Luz Marina Ochoa | General | Tejana de la frontera, negociaba con los caudillos Sin Ley antes de la secesión. Ellos la respetan porque nunca les mintió en un precio. |
+| Almirante Peter Lindgren | Almirante | Mandaba la flotilla de patrulla de los Grandes Lagos de Meridian. Ahora es una armada, chica y rápida. |
+| Directora Financiera Adaeze Nwosu | Ministro | Lleva las cuentas de un país que es una empresa. Cada guerra pasa primero por su planilla. |
 
 ## Espíritus nacionales
 

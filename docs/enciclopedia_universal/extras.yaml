@@ -4,7 +4,15 @@
 portada:
   titulo: Enciclopedia Universal del 2100
   subtitulo: Las naciones, los pueblos y las máquinas del siglo que vino después
-  edicion: Edición de Ginebra · Tomo único · Año 2100
+  edicion: Edición de Ginebra · Tomo único · Datos al 1 de enero de 2100
+  marca: Almanaque mundial y enciclopedia universal
+  sumario:
+  - "Los {existen} países de 2100 y los {nacen} que pueden nacer"
+  - Banderas, capitales y jefes de Estado
+  - "Los diez primeros: gente, tierra, dinero y ciudades"
+  - El año 2100 mes a mes, con sus fiestas
+  - Récords del siglo · Deportes y espectáculos
+  - Las armas únicas y las Leyendas
   imagen: menu/loading/19_SHD_vs_HSN_dragon_contra_leviatan.dds
 
 presentacion:
@@ -16,13 +24,19 @@ presentacion:
     nacer, de sus guerras y sus rebeliones.
   - >-
     Cada país ocupa dos páginas. En la primera están su historia y sus datos: capital, población, superficie,
-    producto, moneda, lenguas y gobierno. En la segunda, quién lo manda, los momentos que lo definen y cómo pelea. Los
+    producto, moneda, lenguas y gobierno. En la segunda, quién lo manda, los momentos que lo definen, su ficha de
+    almanaque y cómo pelea. Los
     satélites de las meganaciones comparten un artículo, y las armas que solo una nación sabe fabricar tienen el
     suyo.
   - >-
     Las cifras económicas están expresadas en créditos de Ginebra (CG), la unidad que usan las cámaras de
     compensación desde 2071 y que equivale aproximadamente a un dólar de 2050. Las poblaciones son estimaciones: en
     buena parte del mundo nadie cuenta a nadie desde hace medio siglo.
+  - >-
+    Como todo almanaque, este tiene fecha: las cifras son las del 1 de enero de 2100, según la Oficina de Estadística
+    de Ginebra (OEG). Cada ficha dice qué puesto ocupa el país entre los {existen} del mundo en población, superficie y
+    producto; los {nacen} países que todavía no existen muestran el puesto que tendrían si nacieran hoy. En las
+    ciudades, «M» quiere decir millones de habitantes.
 
 mundo:
   titulo: El mundo en 2100
@@ -141,23 +155,23 @@ satelites:
     Veintiún países viven a la sombra de una meganación. Tienen gobierno propio, bandera y ejército, pero su política
     exterior la decide su protector. Algunos son leales; otros esperan el momento de dejar de serlo.
   paises:
-    PTA: {capital: Punta Arenas, poblacion: 1,1 millones, nota: La avanzada austral del Imperio, entre el estrecho de Magallanes y las Malvinas.}
-    YYG: {capital: Asunción, poblacion: 19 millones, nota: El Paraguay y sus tierras del norte; la gran agua del Imperio.}
-    ZNG: {capital: Bogotá, poblacion: 58 millones, nota: Una teocracia del clima que lee la lluvia en los Andes del norte.}
-    ZLL: {capital: Ciudad Bolívar, poblacion: 26 millones, nota: Los llanos del Orinoco, gobernados por un virrey del Sol.}
-    ZNR: {capital: Ottawa, poblacion: 31 millones, nota: Bosques, minas y agua dulce de Canadá, con cada banca del parlamento comprada.}
-    ZSE: {capital: Monterrey, poblacion: 64 millones, nota: El México que la Unión administra como zona franca.}
-    ZAF: {capital: Kingston, poblacion: 34 millones, nota: Los puertos libres del Caribe, con estatuto privado y policía privada.}
-    ZAS: {capital: Sídney, poblacion: 31 millones, nota: Australia y Nueva Zelanda, accionistas de la Alta Mar.}
-    ZBC: {capital: Varsovia, poblacion: 52 millones, nota: Las cooperativas de Polonia y del Báltico, hermanas menores de la Comuna.}
-    ZKR: {capital: Seúl, poblacion: 44 millones, nota: Corea bajo una directora residente del Directorio.}
-    ZST: {capital: Ulán Bator, poblacion: 9 millones, nota: La estepa mongola, donde un lector del cielo interpreta el clima.}
-    ZET: {capital: Adís Abeba, poblacion: 160 millones, nota: La meseta etíope y sus bancos de semillas.}
-    ZSA: {capital: Johannesburgo, poblacion: 78 millones, nota: El Cabo, federado y orgulloso.}
-    ZCO: {capital: Kinsasa, poblacion: 140 millones, nota: El Congo de las represas del Inga; puede romper con la Federación.}
-    ZAO: {capital: Luanda, poblacion: 62 millones, nota: Angola, la costa de la semba.}
-    ZMZ: {capital: Maputo, poblacion: 55 millones, nota: Mozambique y su liga de puertos.}
-    ZMG: {capital: Antananarivo, poblacion: 47 millones, nota: Madagascar, la isla roja de las asambleas.}
-    ZKE: {capital: Nairobi, poblacion: 120 millones, nota: El valle del Rift, donde nacieron los primeros consejos.}
-    ZHI: {capital: Madrid, poblacion: 41 millones, nota: España bajo un gobernador romano, nostálgica de su vieja nación.}
-    ZDA: {capital: Bucarest, poblacion: 23 millones, nota: Rumania, gobernada por la junta de los refugios.}
+    PTA: {capital: "Punta Arenas", poblacion: "1,1 millones", nota: "La avanzada austral del Imperio, entre el estrecho de Magallanes y las Malvinas."}
+    YYG: {capital: "Asunción", poblacion: "19 millones", nota: "El Paraguay y sus tierras del norte; la gran agua del Imperio."}
+    ZNG: {capital: "Bogotá", poblacion: "58 millones", nota: "Una teocracia del clima que lee la lluvia en los Andes del norte."}
+    ZLL: {capital: "Ciudad Bolívar", poblacion: "26 millones", nota: "Los llanos del Orinoco, gobernados por un virrey del Sol."}
+    ZNR: {capital: "Ottawa", poblacion: "31 millones", nota: "Bosques, minas y agua dulce de Canadá, con cada banca del parlamento comprada."}
+    ZSE: {capital: "Monterrey", poblacion: "64 millones", nota: "El México que la Unión administra como zona franca."}
+    ZAF: {capital: "Kingston", poblacion: "34 millones", nota: "Los puertos libres del Caribe, con estatuto privado y policía privada."}
+    ZAS: {capital: "Sídney", poblacion: "31 millones", nota: "Australia y Nueva Zelanda, accionistas de la Alta Mar."}
+    ZBC: {capital: "Varsovia", poblacion: "52 millones", nota: "Las cooperativas de Polonia y del Báltico, hermanas menores de la Comuna."}
+    ZKR: {capital: "Seúl", poblacion: "44 millones", nota: "Corea bajo una directora residente del Directorio."}
+    ZST: {capital: "Ulán Bator", poblacion: "9 millones", nota: "La estepa mongola, donde un lector del cielo interpreta el clima."}
+    ZET: {capital: "Adís Abeba", poblacion: "160 millones", nota: "La meseta etíope y sus bancos de semillas."}
+    ZSA: {capital: "Johannesburgo", poblacion: "78 millones", nota: "El Cabo, federado y orgulloso."}
+    ZCO: {capital: "Kinsasa", poblacion: "140 millones", nota: "El Congo de las represas del Inga; puede romper con la Federación."}
+    ZAO: {capital: "Luanda", poblacion: "62 millones", nota: "Angola, la costa de la semba."}
+    ZMZ: {capital: "Maputo", poblacion: "55 millones", nota: "Mozambique y su liga de puertos."}
+    ZMG: {capital: "Antananarivo", poblacion: "47 millones", nota: "Madagascar, la isla roja de las asambleas."}
+    ZKE: {capital: "Nairobi", poblacion: "120 millones", nota: "El valle del Rift, donde nacieron los primeros consejos."}
+    ZHI: {capital: "Madrid", poblacion: "41 millones", nota: "España bajo un gobernador romano, nostálgica de su vieja nación."}
+    ZDA: {capital: "Bucarest", poblacion: "23 millones", nota: "Rumania, gobernada por la junta de los refugios."}

@@ -7383,6 +7383,42 @@ def test_meridian_y_frente() -> None:
         check("la secesión de Meridian ya no dice Water & Power", "Water & Power" not in fcu_ev)
 
 
+def test_enciclopedia_almanaque() -> None:
+    """2026-12-06 ("Ponele alma de almanaque mundial"): los datos de la Enciclopedia Universal del 2100 se leen
+    enteros (una coma sin comillas en un mapa YAML cortaba las notas de los satélites) y cada país tiene su ficha."""
+    section("enciclopedia universal: datos completos y fichas de almanaque")
+    import yaml as _yaml
+    from tools.docs import enciclopedia_pdf as enc
+    d = REPO_ROOT / "docs/enciclopedia_universal"
+    arts = []
+    for f in ("articulos_1.yaml", "articulos_2.yaml", "articulos_3.yaml"):
+        arts += _yaml.safe_load((d / f).read_text(encoding="utf-8"))["articulos"]
+    ex = _yaml.safe_load((d / "extras.yaml").read_text(encoding="utf-8"))
+    alm = _yaml.safe_load((d / "almanaque.yaml").read_text(encoding="utf-8"))
+    malos = [f"{a['clave']}.{k}={v!r}" for a in arts for k, v in (a.get("datos") or {}).items() if not isinstance(v, str)]
+    check("enciclopedia: los datos de cada artículo son texto (900.000 no se vuelve 900.0)", not malos, ", ".join(malos))
+    sats = (ex.get("satelites") or {}).get("paises") or {}
+    malos = [t for t, v in sats.items() if set(v) != {"capital", "poblacion", "nota"} or not all(isinstance(x, str) for x in v.values())]
+    check("enciclopedia: cada satélite tiene capital, población y nota enteras", not malos, ", ".join(malos))
+    campos = {"ciudades", "vida", "alfa", "urbana", "creencias", "exporta", "importa", "socios", "fiesta", "alto", "rio"}
+    fichas = alm.get("paises") or {}
+    malos = [a["clave"] for a in arts if set(fichas.get(a["clave"]) or {}) != campos]
+    check("enciclopedia: cada artículo tiene su ficha de almanaque con los once datos", not malos, ", ".join(malos))
+    subditos = [c["tag"] for c in _yaml.safe_load((REPO_ROOT / "spec/02_countries.yaml").read_text(encoding="utf-8"))["subjects"]]
+    cifras = alm.get("satelites_cifras") or {}
+    malos = [t for t in subditos if enc.cantidad((cifras.get(t) or {}).get("superficie")) is None
+             or enc.cantidad((cifras.get(t) or {}).get("pbi")) is None]
+    check("enciclopedia: superficie y producto legibles de cada satélite (para los puestos del mundo)", not malos, ", ".join(malos))
+    check("enciclopedia: las cifras se leen bien",
+          enc.cantidad("1.050 millones") == 1.05e9 and enc.cantidad("4,2 millones de km²") == 4.2e6
+          and enc.cantidad("2,2 billones de CG") == 2.2e12 and enc.cantidad("378.000 km²") == 378000
+          and enc.cantidad("secreto") is None and enc.corto("3,4 millones de km² de tierra firme") == "3,4 millones de km²")
+    existen = [a["clave"] for a in arts if a["clave"] in enc.EXISTEN or a["clave"] in subditos]
+    sin_pob = [c for c in existen if enc.cantidad(next(a for a in arts if a["clave"] == c)["datos"].get("poblacion")) is None]
+    check("enciclopedia: todo país de 2100 tiene población legible", not sin_pob, ", ".join(sin_pob))
+    check("enciclopedia: el año tiene doce meses", len((alm.get("ano") or {}).get("meses") or []) == 12)
+
+
 def main() -> int:
     for test in (
         test_pdx_roundtrip,
@@ -7497,6 +7533,7 @@ def main() -> int:
         test_nueva_seleucia,
         test_eventos_facciones,
         test_meridian_y_frente,
+        test_enciclopedia_almanaque,
     ):
         test()
 

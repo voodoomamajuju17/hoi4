@@ -60,7 +60,7 @@ figcaption b { display: block; font-weight: 700; color: #111; }
 /* tapa */
 .portada { padding: 0; }
 .tapa { position: absolute; inset: 0; background: #10141c; }
-.tapa img { width: 100%; height: 100%; object-fit: cover; opacity: 0.88; }
+.tapa img { width: 100%; height: 100%; object-fit: cover; opacity: 0.88; display: block; }
 .tapa-texto { position: absolute; left: 0; right: 0; bottom: 0; padding: 18mm 16mm 20mm; color: #fff;
               background: linear-gradient(transparent, rgba(8,10,16,0.92) 38%); }
 .tapa-texto .ed { font: 600 9pt "Inter", sans-serif; letter-spacing: 0.04em; opacity: 0.8; }
@@ -123,3 +123,118 @@ h2.extra { font-size: 26pt; font-weight: 800; letter-spacing: -0.02em; border-bo
 .espiritus { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; }
 .espiritu img { width: 15mm; height: 15mm; display: block; margin: 0 auto 1mm; border-radius: 0.8mm; }
 .espiritu figcaption { text-align: center; font-size: 7pt; }
+
+/* ---------------- alma de almanaque (2026-12-06) ---------------- */
+/* pestañas del canto, una por sección */
+.pestana { position: absolute; width: 6.5mm; height: 36mm; color: #fff; writing-mode: vertical-rl; display: flex;
+           align-items: center; justify-content: center; font: 700 6.4pt "Inter", sans-serif; text-transform: uppercase;
+           letter-spacing: 0.06em; z-index: 3; }
+.pestana.der { right: 0; border-radius: 1.2mm 0 0 1.2mm; }
+.pestana.izq { left: 0; border-radius: 1.2mm 0 0 1.2mm; transform: rotate(180deg); }
+
+/* tapa de almanaque */
+.tapa-arriba { position: absolute; top: 0; left: 0; right: 0; padding: 13mm 16mm 26mm; color: #fff; display: flex;
+               justify-content: space-between; align-items: flex-start;
+               background: linear-gradient(rgba(8,10,16,0.86), rgba(8,10,16,0.55) 60%, transparent); }
+.marca { font: 800 10pt/1.35 "Inter", sans-serif; letter-spacing: 0.16em; text-transform: uppercase; max-width: 72mm;
+         border-top: 1.4mm solid #e8b43a; padding-top: 2.5mm; }
+.ano { font: 800 96pt/0.8 "Inter Display", "Inter", sans-serif; letter-spacing: -0.045em; color: #fff;
+       text-shadow: 0 1mm 5mm rgba(0,0,0,0.45); }
+.sello { position: absolute; right: 18mm; top: 58mm; width: 31mm; height: 31mm; border-radius: 50%; background: #e8b43a;
+         color: #1b1b1b; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+         font: 600 7.6pt/1.25 "Inter", sans-serif; transform: rotate(-11deg); box-shadow: 0 1mm 3mm rgba(0,0,0,0.4);
+         border: 0.6mm dashed rgba(0,0,0,0.35); }
+.sello b { font-size: 10pt; font-weight: 800; display: block; margin: 0.6mm 0; }
+.sumario { list-style: none; padding: 3mm 0 0; margin: 5mm 0 0; border-top: 0.4mm solid rgba(255,255,255,0.45);
+           column-count: 2; column-gap: 8mm; font: 600 8.6pt/1.6 "Inter", sans-serif; }
+.sumario li::before { content: "▸ "; color: #e8b43a; }
+
+/* la ficha de almanaque de cada país */
+.alm { margin-top: 3.5mm; border: 0.3mm solid #d6d1c6; border-top: 1.2mm solid var(--c, #444); background: #faf8f3;
+       padding: 2mm 3mm 1.6mm; }
+.alm-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; font: 6.6pt "Inter", sans-serif;
+           color: #666; margin-bottom: 1.2mm; }
+.alm-cab b { font: 800 9pt "Inter", sans-serif; color: var(--c, #333); text-transform: uppercase; letter-spacing: 0.1em; }
+.alm-t { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 0.2mm solid #d6d1c6;
+         border-bottom: 0.2mm solid #d6d1c6; margin-bottom: 1.4mm; }
+.alm-t .t { padding: 1mm 1.6mm 0.9mm; border-left: 0.2mm solid #d6d1c6; }
+.alm-t .t:first-child { border-left: 0; padding-left: 0; }
+.alm-t b { display: block; font: 800 11.5pt/1.1 "Inter", sans-serif; color: #1b1b1b; white-space: nowrap; }
+.alm-t span { display: block; font: 6.2pt/1.2 "Inter", sans-serif; color: #666; }
+.alm-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7mm 6mm; margin: 0; }
+.alm-dl div { display: grid; grid-template-columns: 23mm 1fr; gap: 2mm; border-bottom: 0.2mm dotted #c9c3b6; padding-bottom: 0.5mm; }
+.alm-dl dt { font: 700 6.3pt/1.5 "Inter", sans-serif; color: var(--c, #333); text-transform: uppercase; letter-spacing: 0.03em; }
+.alm-dl dd { margin: 0; font: 7.2pt/1.3 "Inter", sans-serif; }
+
+/* el año mes a mes */
+.meses { border-bottom: 0.4mm solid #222; }
+.mes { display: grid; grid-template-columns: 22mm 1fr 74mm; gap: 4mm; border-top: 0.4mm solid #222; padding: 1.5mm 0 1.3mm; }
+.mes h4 { font-size: 11pt; font-weight: 800; text-transform: capitalize; }
+.mes p { margin: 0; font-size: 9pt; line-height: 1.32; }
+.mes ul { list-style: none; padding: 0; margin: 0; font: 7.2pt/1.3 "Inter", sans-serif; }
+.mes li { margin-bottom: 0.7mm; }
+.mes li > b { display: inline-block; min-width: 4.5mm; }
+.mes li i { color: #777; font-style: normal; }
+.mes li .mini-b { height: 3.2mm; vertical-align: -0.6mm; margin-right: 1mm; }
+.mes li.nada { color: #999; }
+.mundo { color: #b8860b; margin-right: 1mm; }
+.sin-fecha { margin-top: 2.5mm; font: 7.2pt/1.45 "Inter", sans-serif; color: #333; }
+.sin-fecha .mini-b { height: 3mm; vertical-align: -0.5mm; margin: 0 0.8mm 0 0.6mm; }
+
+/* banderas del mundo */
+.bnds { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2.6mm 2.6mm; }
+.bnd img { width: 100%; aspect-ratio: 82 / 52; object-fit: cover; border: 0.3mm solid #bbb; display: block; }
+.bnd figcaption { font: 6.2pt/1.2 "Inter", sans-serif; color: #666; margin-top: 0.8mm; }
+.bnd figcaption b { font-size: 6.6pt; color: #111; }
+
+/* los diez primeros */
+.tops { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 8mm; }
+.top h4 { font-size: 11pt; font-weight: 800; border-bottom: 0.8mm solid #222; padding-bottom: 1mm; margin-bottom: 0.6mm; }
+.top ol { list-style: none; padding: 0; margin: 0; font: 7.8pt/1.25 "Inter", sans-serif; }
+.top li { display: grid; grid-template-columns: 5mm auto 1fr auto; gap: 1.8mm; align-items: center; padding: 1mm 0;
+          border-bottom: 0.2mm dotted #bbb; }
+.top li > b { font-weight: 800; color: #888; }
+.top li .mini-b { height: 3.6mm; margin: 0; }
+.top li em { font-style: normal; font-weight: 700; white-space: nowrap; }
+.top li i { color: #888; font-style: normal; font-size: 6.8pt; }
+
+/* quién es quién y la tabla general */
+.cifras tr.nace td { color: #555; }
+.quien { margin-bottom: 4mm; font-size: 6.9pt; }
+.quien caption { text-align: left; font: 800 10pt "Inter", sans-serif; padding: 1mm 0; }
+.quien td { padding: 0.55mm 1mm; vertical-align: middle; }
+.quien td:first-child { width: 7mm; }
+.quien td:nth-child(2) { font-weight: 700; }
+.quien .mini-b { height: 3.4mm; margin: 0; }
+.quien th:nth-child(n+3) { text-align: left; }
+
+/* récords */
+.recs { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 8mm; }
+.rec { border-top: 0.8mm solid #222; padding-top: 1.6mm; min-height: 25mm; }
+.rec img { float: right; width: 34mm; height: 22mm; object-fit: contain; margin: 0 0 1mm 2mm;
+           background: radial-gradient(#fafafa, #e9e7e2); border-radius: 1mm; }
+.rec h4 { font-size: 11.5pt; font-weight: 800; }
+.rec .quien { font: 700 8pt "Inter", sans-serif; color: #8a5a14; margin: 0.6mm 0 1mm; }
+.rec p { font-size: 9pt; margin: 0; }
+
+/* deportes */
+.dep-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin: 3mm 0 4mm; }
+.dep-fotos img { width: 100%; height: 78mm; object-fit: cover; border-radius: 1mm; display: block; }
+.dep-fotos figcaption { margin-top: 1.2mm; font-style: italic; color: #555; }
+.campeones { font-size: 8.4pt; }
+.campeones td:first-child { width: 62mm; }
+
+/* página 2 más justa, y apretada solo donde no entra */
+.art.b h3 { margin: 3.2mm 0 1.6mm; }
+.art.b h3:first-child { margin-top: 0; }
+.retrato img { aspect-ratio: 156 / 200; object-position: top; }
+.espiritu img { width: 13mm; height: 13mm; }
+.apretada1 .retrato .lore { display: none; }
+.apretada2 .caracter { display: none; }
+.apretada3 .pin .desc { display: none; }
+.cifras.todo { font-size: 6.9pt; }
+.cifras.todo td { padding: 0.5mm 1mm; }
+.ocho-t { color: #222; margin-top: 6mm; }
+.ocho-jefes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 5mm; }
+.ocho-jefes figcaption { font-size: 7.4pt; }
+.campeones i { color: #777; font-style: normal; font-weight: 400; }

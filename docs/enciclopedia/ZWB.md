@@ -58,7 +58,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Los Pueblos se Levantan** — Los pueblos del río nos dan a sus hijos. Disponible después de dos años de sobrevivir.
 - **Dueños del Dosel** — Peleamos desde arriba, y el enemigo nunca nos ve. Disponible después de tres años de sobrevivir.
 - **El Muro Verde** — La selva misma se volvió nuestra fortaleza. Disponible después de cuatro años de sobrevivir.
-- **La Selva Cierra sus Puertas** — Cinco años. Quien todavía nos pelee firma hoy una paz blanca: se queda con lo que tiene, nosotros con lo nuestro. Y después de esto, nadie se va a animar a entrar otra vez. Disponible después de cinco años de sobrevivir.
+- **La Selva Cierra sus Puertas** — Cinco años. Quien todavía nos pelee firma hoy una paz blanca, y la selva devuelve todo lo que tomó fuera de ella: cada región que no es nuestra vuelve al pueblo al que pertenece. Y después de esto, nadie se va a animar a entrar otra vez. Disponible después de cinco años de sobrevivir.
 
 ## Aventuras
 

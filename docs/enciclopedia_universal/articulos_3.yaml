@@ -371,7 +371,7 @@ articulos:
     Legión eligió el nombre a propósito.
   datos:
     capital: el campamento (Nueva Carras, si se funda)
-    poblacion: 900.000
+    poblacion: "900.000"
     superficie: 60.000 km² que se mueven
     pbi: 1.300 millones de CG
     pbi_hab: 1.500 CG

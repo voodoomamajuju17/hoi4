@@ -62,6 +62,12 @@ Soy porque somos. Estos seis son de todo el continente, y solo van a venir cuand
 | General Thandiwe Zulu | General | Rasgo: doctrina defensiva, líder de infantería |
 | Almirante Kofi Boateng | Almirante |  |
 | Almirante Amina Hassan | Almirante | Rasgo: observador |
+| Mariscala Ngozi Eze | Mariscal de campo | Igbo de Enugu, la mejor oficial de estado mayor de la Federación hasta que se fue con el Frente. Organiza veinte ejércitos como si fueran uno. |
+| General Ibrahima Sarr | General | Senegalés, jinete del Sahel. Mueve columnas de camionetas por el desierto como su abuelo movía caballos. |
+| General Tsehay Bekele | General | Etíope de las tierras altas. Pelea en las montañas como si las montañas fueran de ella, porque lo son. |
+| General Chukwuemeka Nwankwo | General | Veterano de las Milicias de los Consejos. Conoce cada sendero del delta y cada trampa que les enseñó a poner. |
+| Comandante Ama Owusu | Jefe de la Fuerza Aérea | Piloto de caza de Accra. Se llevó al Frente la escuadrilla entera, y sus aviones vuelan con los colores de cada pueblo pintados en la cola. |
+| Canciller Fatou Ndiaye | Ministro | Diplomática senegalesa. Su trabajo es imposible: que veinte banderas firmen el mismo papel. Lo logra casi siempre. |
 
 ## Espíritus nacionales
 
