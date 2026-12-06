@@ -1,8 +1,17 @@
-# 2 pedidos: Nueva Seleucia (2026-12-04): pines, azulejos, retratos y lo que falte.
+# 3 pedidos: Nueva Seleucia (2026-12-04): pines, azulejos, retratos y lo que falte.
 # 0 íconos de foco en estilo PIN (adjuntá las fotos de ejemplos_pin/: muestran el acabado),
-# 0 espíritus en AZULEJO y 2 más. Si hay ramas militares de una potencia, usan sus pines: no se piden.
+# 0 espíritus en AZULEJO y 3 más. Si hay ramas militares de una potencia, usan sus pines: no se piden.
 # Cada nación trae su material (y cambia en algunas ramas). Consejo: un chat nuevo cada 15 pedidos;
 # si se va del estilo, pegale de nuevo `style` y `material`.
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSL_portada
+filename: ZSL_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Nueva Seleucia (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Babilonia (Bagdad)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate

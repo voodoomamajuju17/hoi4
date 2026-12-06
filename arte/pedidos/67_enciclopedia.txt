@@ -1,7 +1,11 @@
-# 75 PEDIDOS - LÁMINAS DE LA ENCICLOPEDIA UNIVERSAL DEL 2100 (2026-12-06)
-# La enciclopedia ya está armada con el arte del mod; estas láminas la mejoran: una foto grande para los
-# artículos que solo tenían una imagen chica (portada), y dos objetos recortados por país, como en las
-# enciclopedias visuales de fascículos: su moneda y el casco o gorra de sus soldados.
+# 104 PEDIDOS - LÁMINAS DE LA ENCICLOPEDIA UNIVERSAL DEL 2100 (2026-12-06, segunda versión)
+# Pedido: "hay algunas imágenes que podrían ser reemplazadas por algo más enciclopédico, como en las
+# referencias, especialmente las unidades... la imagen tipo la de la portada del FCU está buenísima, pero ¿es
+# eso lo que pondrías en su artículo de enciclopedia?". Reemplaza al pedido anterior. Trae:
+#  - la tapa del libro y la foto de apertura de "El mundo en 2100" (la Tierra de noche desde la órbita);
+#  - la foto de apertura de los 31 artículos: documental, el país como es (capital, paisaje, gente), no batallas;
+#  - las 9 unidades únicas como láminas de enciclopedia: la unidad sola, quieta, recortada, vista de tres cuartos;
+#  - dos objetos recortados por país: su moneda y el casco o gorra de sus soldados.
 # Mandámelas con el nombre de 'filename'; van a assets/enciclopedia/ y el PDF las usa solo.
 
 ASSET_REQUEST
@@ -15,20 +19,380 @@ transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
+id: mundo_2100
+filename: mundo_2100.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening plate of the chapter 'The world in 2100': planet Earth seen from orbit at night, the Americas, Europe, Africa and Asia lit by the city lights of the eight megastates, a few bright solar farms and dams visible, a thin blue atmosphere. Realistic, like a famous satellite photograph.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: EFE_portada
+filename: EFE_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Imperio Ecofascista (the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Gaia (ex Buenos Aires)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ASC_portada
+filename: ASC_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Comuna Socialista Automatizada (the Automated Socialist Commune of northern Europe: red and white, robotic factories, data centres, Baltic ports). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Berlín) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: FCU_portada
+filename: FCU_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Unión Libre de Capital Corporativo (the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Nueva York) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: HSN_portada
+filename: HSN_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Nación de Mercado de Alta Mar (the High Seas Market Nation of Southeast Asia: turquoise and white, container ports, floating shipyards, warships). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (ninguna fija (Cámara de Compensación de Singapur)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: NAS_portada
+filename: NAS_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Reino Celeste Neoandino (the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Cusco) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: SHD_portada
+filename: SHD_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Directorio Sino-Armónico (the Sino-Harmonic Directorate of China: jade green and steel grey, giant dams, canals, engineers). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Pekín) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: APF_portada
+filename: APF_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Federación de los Pueblos Africanos (the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Lagos) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: NRE_portada
+filename: NRE_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Neo Imperio Romano (the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Roma) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWE_portada
+filename: ZWE_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Señores de la Guerra de Eurasia (the warlords of Eurasia: armoured trains, grain silos, fur hats, frozen steppe and birch forests). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (ninguna (el Atamán gobierna desde su tren)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWI_portada
+filename: ZWI_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Señores de la Guerra del Indostán (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Jaipur (de hecho)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWM_portada
+filename: ZWM_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Emiratos del Desierto (the Desert Emirates: sand, empty glass towers, dead oil wells, technical trucks, caravans). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Riad (de hecho)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWB_portada
+filename: ZWB_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Caudillos del Amazonas (the Amazon warlords: rivers, gunboats, jungle villages, mist and green). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Manaos (de hecho)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_portada
+filename: ZAN_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Las Tierras Sin Ley (the Lawless Lands: walled prairie towns, grain silos turned into forts, pickup trucks, frontier). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (ninguna) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZJP_portada
+filename: ZJP_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on El Shogunato de los Astilleros (the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Yokosuka) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAL_portada
+filename: ZAL_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on República Obrera de Albión (the Albion Workers' Republic: red brick, tweed, coal smoke, brass, Manchester mills). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Manchester) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSG_portada
+filename: ZSG_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Santuario de Gaia (the Gaia Sanctuary: deep Amazon rainforest, mist, park rangers, shamans, rivers). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Santuario de las Lluvias (Alto Xingú)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZRD_portada
+filename: ZRD_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on La Red (the Network, machines of 2113: black chrome, cyan light, frost, silos under an island). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (el Silo (una isla, distinta en cada partida)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSL_portada
+filename: ZSL_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Nueva Seleucia (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Babilonia (Bagdad)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CSL_portada
+filename: CSL_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Confederación Liberal del Cono Sur (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Montevideo) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: VLH_portada
+filename: VLH_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Reino del Valhalla (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Uppsala) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: MRD_portada
+filename: MRD_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Compañía Libre Meridian (the Meridian Free Company: black and safety orange corporate security, factories, drones, Chicago). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Chicago) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CDM_portada
+filename: CDM_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Armada de la Cruz del Mar (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Malaca) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: JUNTA_portada
+filename: JUNTA_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on La Junta del Sol Negro (the Black Sun Junta: black uniforms, eclipse orange, an esoteric military order in the high Andes). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (La Paz) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CRM_portada
+filename: CRM_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Comuna Roja de la Máquina (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Wuhan) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: FNA_portada
+filename: FNA_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Frente Nacionalista Africano (the African Nationalist Front: olive uniforms with many small national flags, the Sahel and the Nigerian delta). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Ibadán) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: KGO_portada
+filename: KGO_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on República Libre del Kongo (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Kinsasa) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ORI_portada
+filename: ORI_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Imperio Romano de Oriente (the Eastern Roman Empire: Byzantine crimson and gold, Constantinople, Orthodox icons, Varangian guard). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Constantinopla) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: LGP_portada
+filename: LGP_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on La Legión Perdida (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (el campamento (Nueva Carras, si se funda)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWE_ATOMICA_portada
+filename: ZWE_ATOMICA_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Eurasia Atómica (Atomic Eurasia: steppe under grey sky, old reactors, gas masks, bunkers). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (el Búnker (bajo los Urales)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_REPUBLICA_portada
+filename: ZAN_REPUBLICA_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on La República Última (the Last Republic: stoic walled prairie towns, plain wool coats, grain silos, citizens' militia). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (la capital original de las Tierras Sin Ley) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_LIBERCULTO_portada
+filename: ZAN_LIBERCULTO_portada.png
+size: 1600x900
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The opening photograph of the encyclopedia article on Liberculto (Liberculto in Kyiv: a church of the free market, neon, cyber-preachers on trams, drone factories). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Kiev) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: unidad_EFE_gliptodonte
+filename: unidad_EFE_gliptodonte.png
+size: 1400x900
+style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
+description: The Glyptodon: a modern main battle tank grown in one piece from living bio-steel, its hull a domed carapace of hexagonal plates like a giant prehistoric armadillo, green-bronze, one long main gun. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/EFE_gliptodonte/vista.png). Colours and markings of the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: unidad_ZJP_mecha
+filename: unidad_ZJP_mecha.png
+size: 1400x900
+style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
+description: The Shogunate Mecha: a ten-metre two-legged armoured combat walker built in the Kanto shipyards, cockpit in the torso, navy steel with crimson accents. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/ZJP_mecha/vista.png). Colours and markings of the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: unidad_SHD_dragon_del_canal
+filename: unidad_SHD_dragon_del_canal.png
+size: 1400x900
+style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
+description: The Dragon of the Grand Canal: a barge-length railgun on a magnetic-levitation carriage that floats over a short section of maglev track, jade green and steel grey. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/SHD_dragon_del_canal/vista.png). Colours and markings of the Sino-Harmonic Directorate of China: jade green and steel grey, giant dams, canals, engineers.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: unidad_HSN_leviatan
+filename: unidad_HSN_leviatan.png
+size: 1400x900
+style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
+description: The Leviathan of Malacca: a colossal 600-metre warship that is also a free port, with rail-gun turrets, container cranes and a customs tower on deck, turquoise and white hull. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/HSN_leviatan/vista.png). Colours and markings of the High Seas Market Nation of Southeast Asia: turquoise and white, container ports, floating shipyards, warships.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: unidad_NAS_hijos_del_condor
+filename: unidad_NAS_hijos_del_condor.png
+size: 1400x900
+style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
+description: The Sons of the Condor: three Andean high-altitude airborne troopers standing in a row, gold and red mountain uniforms, oxygen masks, parachute and glide harnesses, rifles slung. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/NAS_hijos_del_condor/vista.png). Colours and markings of the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: unidad_NRE_onagro
+filename: unidad_NRE_onagro.png
+size: 1400x900
+style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
+description: The Onager: a wheeled rocket-artillery truck with a 120-tube box launcher raised, crimson and gold Roman eagle markings. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/NRE_onagro/vista.png). Colours and markings of the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: unidad_ASC_centinela
+filename: unidad_ASC_centinela.png
+size: 1400x900
+style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
+description: The Sentinel: an uncrewed robotic armoured car with no windows and no hatches, sensor clusters instead of a cockpit, red and white. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/ASC_centinela/vista.png). Colours and markings of the Automated Socialist Commune of northern Europe: red and white, robotic factories, data centres, Baltic ports.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: unidad_APF_kiboko
+filename: unidad_APF_kiboko.png
+size: 1400x900
+style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
+description: The Kiboko: a low, wide amphibious armoured vehicle shaped like a hippopotamus, built for rivers, ochre and cobalt. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/APF_kiboko/vista.png). Colours and markings of the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: unidad_FCU_ala_de_obsidiana
+filename: unidad_FCU_ala_de_obsidiana.png
+size: 1400x900
+style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
+description: The Obsidian Wing: a four-engine black strategic transport-bomber aircraft with a huge cargo hold, silver and navy corporate livery without letters. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/FCU_ala_de_obsidiana/vista.png). Colours and markings of the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
 id: EFE_objeto_moneda
 filename: EFE_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Imperio Ecofascista: Peso Verde. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: EFE_objeto_uniforme
-filename: EFE_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Imperio Ecofascista (the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
 transparent_background: true
 
 ASSET_REQUEST
@@ -42,29 +406,11 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: ASC_objeto_uniforme
-filename: ASC_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Comuna Socialista Automatizada (the Automated Socialist Commune of northern Europe: red and white, robotic factories, data centres, Baltic ports): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: FCU_objeto_moneda
 filename: FCU_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Unión Libre de Capital Corporativo: Dólar Corporativo. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: FCU_objeto_uniforme
-filename: FCU_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Unión Libre de Capital Corporativo (the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
 transparent_background: true
 
 ASSET_REQUEST
@@ -78,29 +424,11 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: HSN_objeto_uniforme
-filename: HSN_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Nación de Mercado de Alta Mar (the High Seas Market Nation of Southeast Asia: turquoise and white, container ports, floating shipyards, warships): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: NAS_objeto_moneda
 filename: NAS_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Reino Celeste Neoandino: Inti. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: NAS_objeto_uniforme
-filename: NAS_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Reino Celeste Neoandino (the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
 transparent_background: true
 
 ASSET_REQUEST
@@ -114,29 +442,11 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: SHD_objeto_uniforme
-filename: SHD_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Directorio Sino-Armónico (the Sino-Harmonic Directorate of China: jade green and steel grey, giant dams, canals, engineers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: APF_objeto_moneda
 filename: APF_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Federación de los Pueblos Africanos: Afro. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: APF_objeto_uniforme
-filename: APF_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Federación de los Pueblos Africanos (the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
 transparent_background: true
 
 ASSET_REQUEST
@@ -150,15 +460,6 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: NRE_objeto_uniforme
-filename: NRE_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Neo Imperio Romano (the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: ZWE_objeto_moneda
 filename: ZWE_objeto_moneda.png
 size: 1024x1024
@@ -168,38 +469,11 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: ZWE_objeto_uniforme
-filename: ZWE_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Señores de la Guerra de Eurasia (the warlords of Eurasia: armoured trains, grain silos, fur hats, frozen steppe and birch forests): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWI_portada
-filename: ZWI_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up Señores de la Guerra del Indostán (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers). Show its capital (Jaipur (de hecho)) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: ZWI_objeto_moneda
 filename: ZWI_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Señores de la Guerra del Indostán: rupias de cada casa. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWI_objeto_uniforme
-filename: ZWI_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Señores de la Guerra del Indostán (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
 transparent_background: true
 
 ASSET_REQUEST
@@ -213,29 +487,11 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: ZWM_objeto_uniforme
-filename: ZWM_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Emiratos del Desierto (the Desert Emirates: sand, empty glass towers, dead oil wells, technical trucks, caravans): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: ZWB_objeto_moneda
 filename: ZWB_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Caudillos del Amazonas: reales de río y trueque. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Amazon warlords: rivers, gunboats, jungle villages, mist and green).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWB_objeto_uniforme
-filename: ZWB_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Caudillos del Amazonas (the Amazon warlords: rivers, gunboats, jungle villages, mist and green): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
 transparent_background: true
 
 ASSET_REQUEST
@@ -249,29 +505,11 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: ZAN_objeto_uniforme
-filename: ZAN_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Las Tierras Sin Ley (the Lawless Lands: walled prairie towns, grain silos turned into forts, pickup trucks, frontier): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: ZJP_objeto_moneda
 filename: ZJP_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of El Shogunato de los Astilleros: Ryō. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZJP_objeto_uniforme
-filename: ZJP_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of El Shogunato de los Astilleros (the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
 transparent_background: true
 
 ASSET_REQUEST
@@ -285,29 +523,11 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: ZAL_objeto_uniforme
-filename: ZAL_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of República Obrera de Albión (the Albion Workers' Republic: red brick, tweed, coal smoke, brass, Manchester mills): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: ZSG_objeto_moneda
 filename: ZSG_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Santuario de Gaia: Peso Verde (del Imperio). A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Gaia Sanctuary: deep Amazon rainforest, mist, park rangers, shamans, rivers).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZSG_objeto_uniforme
-filename: ZSG_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Santuario de Gaia (the Gaia Sanctuary: deep Amazon rainforest, mist, park rangers, shamans, rivers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
 transparent_background: true
 
 ASSET_REQUEST
@@ -321,39 +541,12 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: ZRD_objeto_uniforme
-filename: ZRD_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of La Red (the Network, machines of 2113: black chrome, cyan light, frost, silos under an island): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: ZSL_objeto_moneda
 filename: ZSL_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Nueva Seleucia: Tetradracma. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals).
 transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZSL_objeto_uniforme
-filename: ZSL_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Nueva Seleucia (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CSL_portada
-filename: CSL_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up Confederación Liberal del Cono Sur (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate). Show its capital (Montevideo) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
@@ -366,48 +559,12 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: CSL_objeto_uniforme
-filename: CSL_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Confederación Liberal del Cono Sur (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: VLH_portada
-filename: VLH_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up Reino del Valhalla (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres). Show its capital (Uppsala) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: VLH_objeto_moneda
 filename: VLH_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Reino del Valhalla: Marco de plata. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres).
 transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: VLH_objeto_uniforme
-filename: VLH_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Reino del Valhalla (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: MRD_portada
-filename: MRD_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up Compañía Libre Meridian (the Meridian Free Company: black and safety orange corporate security, factories, drones, Chicago). Show its capital (Chicago) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
@@ -420,48 +577,12 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: MRD_objeto_uniforme
-filename: MRD_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Compañía Libre Meridian (the Meridian Free Company: black and safety orange corporate security, factories, drones, Chicago): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CDM_portada
-filename: CDM_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up Armada de la Cruz del Mar (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck). Show its capital (Malaca) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: CDM_objeto_moneda
 filename: CDM_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Armada de la Cruz del Mar: Diezmo (crédito de la Orden). A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck).
 transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CDM_objeto_uniforme
-filename: CDM_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Armada de la Cruz del Mar (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: JUNTA_portada
-filename: JUNTA_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up La Junta del Sol Negro (the Black Sun Junta: black uniforms, eclipse orange, an esoteric military order in the high Andes). Show its capital (La Paz) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
@@ -474,48 +595,12 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: JUNTA_objeto_uniforme
-filename: JUNTA_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of La Junta del Sol Negro (the Black Sun Junta: black uniforms, eclipse orange, an esoteric military order in the high Andes): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CRM_portada
-filename: CRM_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up Comuna Roja de la Máquina (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze). Show its capital (Wuhan) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: CRM_objeto_moneda
 filename: CRM_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Comuna Roja de la Máquina: Yuan Rojo. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze).
 transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CRM_objeto_uniforme
-filename: CRM_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Comuna Roja de la Máquina (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: FNA_portada
-filename: FNA_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up Frente Nacionalista Africano (the African Nationalist Front: olive uniforms with many small national flags, the Sahel and the Nigerian delta). Show its capital (Ibadán) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
@@ -528,48 +613,12 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: FNA_objeto_uniforme
-filename: FNA_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Frente Nacionalista Africano (the African Nationalist Front: olive uniforms with many small national flags, the Sahel and the Nigerian delta): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: KGO_portada
-filename: KGO_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up República Libre del Kongo (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves). Show its capital (Kinsasa) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: KGO_objeto_moneda
 filename: KGO_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of República Libre del Kongo: Franco del Río. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves).
 transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: KGO_objeto_uniforme
-filename: KGO_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of República Libre del Kongo (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ORI_portada
-filename: ORI_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up Imperio Romano de Oriente (the Eastern Roman Empire: Byzantine crimson and gold, Constantinople, Orthodox icons, Varangian guard). Show its capital (Constantinopla) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
@@ -582,38 +631,11 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: ORI_objeto_uniforme
-filename: ORI_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Imperio Romano de Oriente (the Eastern Roman Empire: Byzantine crimson and gold, Constantinople, Orthodox icons, Varangian guard): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: LGP_portada
-filename: LGP_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up La Legión Perdida (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard). Show its capital (el campamento (Nueva Carras, si se funda)) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: LGP_objeto_moneda
 filename: LGP_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of La Legión Perdida: sestercios viejos y agua. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: LGP_objeto_uniforme
-filename: LGP_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of La Legión Perdida (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
 transparent_background: true
 
 ASSET_REQUEST
@@ -627,24 +649,6 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: ZWE_ATOMICA_objeto_uniforme
-filename: ZWE_ATOMICA_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Eurasia Atómica (Atomic Eurasia: steppe under grey sky, old reactors, gas masks, bunkers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAN_REPUBLICA_portada
-filename: ZAN_REPUBLICA_portada.png
-size: 1600x1000
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up La República Última (the Last Republic: stoic walled prairie towns, plain wool coats, grain silos, citizens' militia). Show its capital (la capital original de las Tierras Sin Ley) or its most typical landscape with people and the machines of 2100.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: ZAN_REPUBLICA_objeto_moneda
 filename: ZAN_REPUBLICA_objeto_moneda.png
 size: 1024x1024
@@ -654,20 +658,281 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: ZAN_REPUBLICA_objeto_uniforme
-filename: ZAN_REPUBLICA_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of La República Última (the Last Republic: stoic walled prairie towns, plain wool coats, grain silos, citizens' militia): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
 id: ZAN_LIBERCULTO_objeto_moneda
 filename: ZAN_LIBERCULTO_objeto_moneda.png
 size: 1024x1024
 style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
 description: The money of Liberculto: Bono de Indulgencia. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (Liberculto in Kyiv: a church of the free market, neon, cyber-preachers on trams, drone factories).
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: EFE_objeto_uniforme
+filename: EFE_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Imperio Ecofascista (the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ASC_objeto_uniforme
+filename: ASC_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Comuna Socialista Automatizada (the Automated Socialist Commune of northern Europe: red and white, robotic factories, data centres, Baltic ports): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: FCU_objeto_uniforme
+filename: FCU_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Unión Libre de Capital Corporativo (the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: HSN_objeto_uniforme
+filename: HSN_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Nación de Mercado de Alta Mar (the High Seas Market Nation of Southeast Asia: turquoise and white, container ports, floating shipyards, warships): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: NAS_objeto_uniforme
+filename: NAS_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Reino Celeste Neoandino (the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: SHD_objeto_uniforme
+filename: SHD_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Directorio Sino-Armónico (the Sino-Harmonic Directorate of China: jade green and steel grey, giant dams, canals, engineers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: APF_objeto_uniforme
+filename: APF_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Federación de los Pueblos Africanos (the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: NRE_objeto_uniforme
+filename: NRE_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Neo Imperio Romano (the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWE_objeto_uniforme
+filename: ZWE_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Señores de la Guerra de Eurasia (the warlords of Eurasia: armoured trains, grain silos, fur hats, frozen steppe and birch forests): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWI_objeto_uniforme
+filename: ZWI_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Señores de la Guerra del Indostán (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWM_objeto_uniforme
+filename: ZWM_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Emiratos del Desierto (the Desert Emirates: sand, empty glass towers, dead oil wells, technical trucks, caravans): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWB_objeto_uniforme
+filename: ZWB_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Caudillos del Amazonas (the Amazon warlords: rivers, gunboats, jungle villages, mist and green): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_objeto_uniforme
+filename: ZAN_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Las Tierras Sin Ley (the Lawless Lands: walled prairie towns, grain silos turned into forts, pickup trucks, frontier): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZJP_objeto_uniforme
+filename: ZJP_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of El Shogunato de los Astilleros (the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAL_objeto_uniforme
+filename: ZAL_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of República Obrera de Albión (the Albion Workers' Republic: red brick, tweed, coal smoke, brass, Manchester mills): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSG_objeto_uniforme
+filename: ZSG_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Santuario de Gaia (the Gaia Sanctuary: deep Amazon rainforest, mist, park rangers, shamans, rivers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZRD_objeto_uniforme
+filename: ZRD_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of La Red (the Network, machines of 2113: black chrome, cyan light, frost, silos under an island): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZSL_objeto_uniforme
+filename: ZSL_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Nueva Seleucia (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CSL_objeto_uniforme
+filename: CSL_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Confederación Liberal del Cono Sur (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: VLH_objeto_uniforme
+filename: VLH_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Reino del Valhalla (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: MRD_objeto_uniforme
+filename: MRD_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Compañía Libre Meridian (the Meridian Free Company: black and safety orange corporate security, factories, drones, Chicago): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CDM_objeto_uniforme
+filename: CDM_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Armada de la Cruz del Mar (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: JUNTA_objeto_uniforme
+filename: JUNTA_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of La Junta del Sol Negro (the Black Sun Junta: black uniforms, eclipse orange, an esoteric military order in the high Andes): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: CRM_objeto_uniforme
+filename: CRM_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Comuna Roja de la Máquina (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: FNA_objeto_uniforme
+filename: FNA_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Frente Nacionalista Africano (the African Nationalist Front: olive uniforms with many small national flags, the Sahel and the Nigerian delta): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: KGO_objeto_uniforme
+filename: KGO_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of República Libre del Kongo (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ORI_objeto_uniforme
+filename: ORI_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Imperio Romano de Oriente (the Eastern Roman Empire: Byzantine crimson and gold, Constantinople, Orthodox icons, Varangian guard): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: LGP_objeto_uniforme
+filename: LGP_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of La Legión Perdida (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZWE_ATOMICA_objeto_uniforme
+filename: ZWE_ATOMICA_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of Eurasia Atómica (Atomic Eurasia: steppe under grey sky, old reactors, gas masks, bunkers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: ZAN_REPUBLICA_objeto_uniforme
+filename: ZAN_REPUBLICA_objeto_uniforme.png
+size: 1024x1024
+style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
+description: The soldier's headgear and insignia of La República Última (the Last Republic: stoic walled prairie towns, plain wool coats, grain silos, citizens' militia): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
 transparent_background: true
 
 ASSET_REQUEST

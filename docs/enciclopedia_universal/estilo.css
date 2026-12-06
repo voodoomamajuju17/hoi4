@@ -288,7 +288,7 @@ svg.mapa-grande { width: 100%; height: 93mm; display: block; border: 0.3mm solid
 .cifras.canasta th:nth-child(n+2) { text-align: right; }
 .nota { font: italic 9pt "Bitstream Charter", serif; color: #444; margin-top: 2mm; }
 .vease { position: absolute; left: 13mm; right: 13mm; bottom: 11.6mm; font: 6.9pt "Inter", sans-serif; color: #444;
-         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+         white-space: nowrap; overflow: hidden; }
 .vease b { color: var(--c, #333); }
 .alfabetico { column-count: 3; column-gap: 6mm; font: 7pt/1.3 "Inter", sans-serif; }
 .alfabetico h4 { font-size: 11pt; font-weight: 800; border-bottom: 0.5mm solid #222; margin: 2mm 0 1mm; break-after: avoid; }

@@ -7432,6 +7432,10 @@ def test_enciclopedia_almanaque() -> None:
     lejos = [f"{t}: {txt} contra {mapa['paises'][t]['km2'] / 1e6:.2f} M del mapa" for t, txt in sup.items()
              if t in mapa["paises"] and abs((enc.cantidad(txt) or 0) - mapa["paises"][t]["km2"]) > 0.06 * mapa["paises"][t]["km2"]]
     check("enciclopedia: la superficie de cada país coincide con la del mapa", not lejos, "; ".join(lejos))
+    largo = "Una frase bastante larga, con varias partes, que sigue y sigue. Otra frase más que no debería entrar."
+    check("enciclopedia: los textos se acortan en frases enteras, sin puntos suspensivos",
+          all(not enc.recortar(largo, n).endswith("…") and enc.recortar(largo, n).endswith(".") for n in (20, 40, 70, 90)),
+          str([enc.recortar(largo, n) for n in (20, 40, 70, 90)]))
     check("enciclopedia: Siberia es de la Estepa (ZST más grande que Eurasia)",
           mapa["paises"]["ZST"]["km2"] > 3 * mapa["paises"]["ZWE"]["km2"])
 

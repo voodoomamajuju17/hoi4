@@ -201,7 +201,7 @@ class Mod:
         if c.get("leyenda"):
             cargo = "Leyenda" + (f" · {cargo}" if cargo else "")
         lore = " ".join(str(c.get("lore") or "").split())
-        return img, self.nombre(ref), (cargo + (". " if cargo and lore else "") + recortar(lore, 120))
+        return img, self.nombre(ref), (cargo + (". " if cargo and lore else "") + recortar(lore, 110))
 
     def retratos_auto(self, tag: str) -> list[str]:
         cs = [c for c in self.chars.values() if c.get("country") == tag and not c.get("leyenda")]
@@ -237,18 +237,33 @@ class Mod:
 
 
 def recortar(texto: str, n: int) -> str:
+    """Hasta n caracteres, en frases enteras: nunca corta una frase por la mitad ni deja puntos suspensivos
+    (2026-12-06: "hay texto que se corta en varios lugares"). Si la primera frase sola es larga, entra entera
+    hasta 1,7 veces n; más larga, se corta en la última coma o punto y coma antes de n y se cierra con punto."""
     texto = " ".join(str(texto or "").split())
     if len(texto) <= n:
         return texto
-    corte = texto[:n].rsplit(" ", 1)[0].rstrip(",;:")
-    return corte + "…"
+    frases = re.split(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«])", texto)
+    out = ""
+    for f in frases:
+        if len(out) + len(f) + 1 > n:
+            break
+        out = f"{out} {f}".strip()
+    if out:
+        return out
+    primera = frases[0]
+    if len(primera) <= n * 1.7:
+        return primera
+    cortes = [m.start() for m in re.finditer(r"[,;:]\s|\s(?:y|pero|que)\s", primera[:n])]
+    corte = primera[:cortes[-1]] if cortes else primera[:n].rsplit(" ", 1)[0]
+    return corte.rstrip(" ,;:") + "."
 
 
 def sin_numeros(desc: str) -> str:
     """La primera frase de la descripción de un foco, sin la parte de los bonos (+5% de esto...)."""
     frases = re.split(r"(?<=[.!?])\s+", " ".join(str(desc or "").split()))
     buenas = [f for f in frases if not re.search(r"[+\-]\d|\d+%|\d\.\d{3}|\bpoder político\b", f)]
-    return recortar(" ".join(buenas[:2]) or (frases[0] if frases else ""), 105)
+    return recortar(" ".join(buenas[:2]) or (frases[0] if frases else ""), 95)
 
 
 def color(mod: Mod, clave: str) -> tuple[int, int, int]:
@@ -326,7 +341,7 @@ def articulo(libro: Libro, mod: Mod, a: dict, pedidos: list[dict], almanaque: st
     portada_rel = a.get("portada")
     grande = lam is not None or ancho_de(portada_rel) >= 900
     portada = imagen(lam, 1500) if lam else imagen(portada_rel, 1500 if grande else 420)
-    if lam is None and not grande:
+    if lam is None:                     # 2026-12-06: todas las tapas, en foto documental (no escenas de batalla)
         pedidos.append({"id": f"{clave}_portada", "tipo": "portada", "art": a})
     for obj in ("objeto_moneda", "objeto_uniforme"):
         if hd(f"{clave}_{obj}") is None:
@@ -368,7 +383,8 @@ def articulo(libro: Libro, mod: Mod, a: dict, pedidos: list[dict], almanaque: st
                   f'<span class="desc">{E(sin_numeros((f.get("desc") or {}).get("spanish", "")))}</span></figcaption></figure>')
     modelos = ""
     for m in a.get("modelos") or []:
-        img = imagen(f"modelos/{m}/vista.png", 700)
+        lu = hd(f"unidad_{m}")
+        img = imagen(lu, 700) if lu else imagen(f"modelos/{m}/vista.png", 700)
         if img:
             modelos += f'<figure class="modelo"><img src="{img}"><figcaption>{E(nombre_modelo(m))}</figcaption></figure>'
     espiritus = ""
@@ -438,15 +454,20 @@ def presentacion(libro: Libro, ex: dict, indice: list[tuple[str, str, int]], cue
                  f'<div class="indice">{ind}</div>', "extra", "Presentación")
 
 
-def mundo(libro: Libro, ex: dict) -> None:
+def mundo(libro: Libro, ex: dict, pedidos: list[dict] | None = None) -> None:
     m = ex["mundo"]
     secs = m["secciones"]
-    img = imagen(m["imagen"], 1500)
+    lam = hd("mundo_2100")
+    img = imagen(lam, 1500) if lam else imagen(m["imagen"], 1500)
+    if lam is None and pedidos is not None:
+        pedidos.append({"id": "mundo_2100", "tipo": "mundo"})
     s1 = "".join(f'<h3>{E(s["titulo"])}</h3><p>{E(" ".join(s["texto"].split()))}</p>' for s in secs[:2])
     s2 = "".join(f'<h3>{E(s["titulo"])}</h3><p>{E(" ".join(s["texto"].split()))}</p>' for s in secs[2:])
     libro.pagina(f'<h2 class="extra">{E(m["titulo"])}</h2><div class="sub-extra">{E(m["subtitulo"])}</div>'
-                 f'<figure class="heroe grande"><img src="{img}"><figcaption>Centinelas de la Comuna contra un Ala de '
-                 f'Obsidiana de la Unión: la clase de choque que el siglo temía.</figcaption></figure><div class="cols2">{s1}</div>',
+                 f'<figure class="heroe grande"><img src="{img}"><figcaption>'
+                 + ("La Tierra en 2100: las ocho meganaciones vistas desde la órbita, una noche cualquiera." if lam else
+                    "Centinelas de la Comuna contra un Ala de Obsidiana de la Unión: la clase de choque que el siglo temía.")
+                 + f'</figcaption></figure><div class="cols2">{s1}</div>',
                  "extra", "El mundo en 2100")
     ocho = "".join(f'<figure class="mini"><img src="{imagen(f"{t}/flags/{t}.tga", 200, fondo_blanco=True)}">'
                    f'<figcaption>{E(n)}</figcaption></figure>'
@@ -565,11 +586,14 @@ def satelites(libro: Libro, ex: dict, mod: Mod) -> None:
             libro.registrar(lider[tag], pag)
 
 
-def unidades(libro: Libro, mod: Mod) -> None:
+def unidades(libro: Libro, mod: Mod, pedidos: list[dict] | None = None) -> None:
     us = (mod.raw.get("unique_units") or {}).get("units") or []
     fichas = []
     for u in us:
-        img = imagen(f"modelos/{u['id']}/vista.png", 700)
+        lu = hd(f"unidad_{u['id']}")
+        img = imagen(lu, 700) if lu else imagen(f"modelos/{u['id']}/vista.png", 700)
+        if lu is None and pedidos is not None:
+            pedidos.append({"id": f"unidad_{u['id']}", "tipo": "unidad", "unidad": u})
         pais = mod.paises.get(u["country"], {}).get("name", {}).get("spanish", u["country"])
         lore = " ".join(str((u.get("lore") or {}).get("spanish", "")).split())
         fichas.append(f'<div class="unidad">' + (f'<img src="{img}">' if img else "")
@@ -882,7 +906,8 @@ def records(libro: Libro, alm: dict) -> None:
     tarjetas = ""
     for fila in r["lista"]:
         titulo, quien, detalle = fila[:3]
-        img = imagen(f"modelos/{fila[3]}/vista.png", 500) if len(fila) > 3 else None
+        lu = hd(f"unidad_{fila[3]}") if len(fila) > 3 else None
+        img = (imagen(lu, 500) if lu else imagen(f"modelos/{fila[3]}/vista.png", 500)) if len(fila) > 3 else None
         tarjetas += (f'<div class="rec">' + (f'<img src="{img}">' if img else "")
                      + f'<h4>{E(titulo)}</h4><div class="quien">{E(quien)}</div><p>{E(detalle)}</p></div>')
     libro.pagina(f'<h2 class="extra">{E(r["titulo"])}</h2><div class="sub-extra">Lo más grande, lo más caro, lo más raro '
@@ -1120,7 +1145,13 @@ def vease_html(clave: str, arts: list[dict], mod: Mod) -> str:
         items.append("De dónde nacen los países (p. ⟦p:nacen⟧)")
     if len(items) < 5:
         items.append("Mapa político (p. ⟦p:mapa⟧)")
-    return " · ".join(items[:5])
+    # que entre en una línea, sin cortar: unas 135 letras a ese tamaño
+    out: list[str] = []
+    for it in items:
+        if len(re.sub(r"<[^>]+>|⟦p:\w+⟧", "00", " · ".join(out + [it]))) > 135:
+            break
+        out.append(it)
+    return " · ".join(out)
 
 
 CARGOS = ("Generala", "General", "Mariscala", "Mariscal", "Almirante", "Coronel", "Comandante", "Presidenta", "Presidente",
@@ -1201,6 +1232,31 @@ def contratapa(libro: Libro, alm: dict) -> None:
 ESTILO_LAMINA = ("encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, "
                  "well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, "
                  "no logos, no watermark; plausible near-future technology extrapolated from today's")
+ESTILO_UNIDAD = ("encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an "
+                 "'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view "
+                 "(ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor "
+                 "with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, "
+                 "wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark")
+UNIDAD_DESC = {
+    "EFE_gliptodonte": "The Glyptodon: a modern main battle tank grown in one piece from living bio-steel, its hull a domed "
+                       "carapace of hexagonal plates like a giant prehistoric armadillo, green-bronze, one long main gun",
+    "ZJP_mecha": "The Shogunate Mecha: a ten-metre two-legged armoured combat walker built in the Kanto shipyards, cockpit "
+                 "in the torso, navy steel with crimson accents",
+    "SHD_dragon_del_canal": "The Dragon of the Grand Canal: a barge-length railgun on a magnetic-levitation carriage that "
+                            "floats over a short section of maglev track, jade green and steel grey",
+    "HSN_leviatan": "The Leviathan of Malacca: a colossal 600-metre warship that is also a free port, with rail-gun "
+                    "turrets, container cranes and a customs tower on deck, turquoise and white hull",
+    "NAS_hijos_del_condor": "The Sons of the Condor: three Andean high-altitude airborne troopers standing in a row, gold "
+                            "and red mountain uniforms, oxygen masks, parachute and glide harnesses, rifles slung",
+    "NRE_onagro": "The Onager: a wheeled rocket-artillery truck with a 120-tube box launcher raised, crimson and gold "
+                  "Roman eagle markings",
+    "ASC_centinela": "The Sentinel: an uncrewed robotic armoured car with no windows and no hatches, sensor clusters "
+                     "instead of a cockpit, red and white",
+    "APF_kiboko": "The Kiboko: a low, wide amphibious armoured vehicle shaped like a hippopotamus, built for rivers, ochre "
+                  "and cobalt",
+    "FCU_ala_de_obsidiana": "The Obsidian Wing: a four-engine black strategic transport-bomber aircraft with a huge cargo "
+                            "hold, silver and navy corporate livery without letters",
+}
 ESTILO_OBJETO = ("cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, "
                  "lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, "
                  "true materials and wear; no text, no readable letters or numbers, no watermark")
@@ -1218,31 +1274,53 @@ def escribir_pedidos(pedidos: list[dict]) -> None:
                        "warship, an Andean solar temple, a huge dam, a council in an African stadium, a Roman legion with "
                        "modern armour), under a dusk sky. Leave the lower third darker and calm for the title.\n"
                        "transparent_background: false\n")
-    for p in pedidos:
-        a, d = p["art"], p["art"].get("datos") or {}
-        aspecto = ASPECTO.get(a["clave"], a["titulo"])
-        if p["tipo"] == "portada":
-            desc = (f"A wide establishing view that sums up {a['titulo']} ({aspecto}). Show its capital "
-                    f"({d.get('capital', '')}) or its most typical landscape with people and the machines of 2100.")
-            size, estilo, transp = "1600x1000", ESTILO_LAMINA, "false"
-        elif p["tipo"] == "objeto_moneda":
-            desc = (f"The money of {a['titulo']}: {d.get('moneda', '')}. A banknote, coin or token as it really "
-                    f"circulates there in 2100, with the nation's emblems and colours ({aspecto}).")
-            size, estilo, transp = "1024x1024", ESTILO_OBJETO, "true"
+    orden = {"mundo": 0, "portada": 1, "unidad": 2, "objeto_moneda": 3, "objeto_uniforme": 4}
+    for p in sorted(pedidos, key=lambda p: orden.get(p["tipo"], 9)):
+        if p["tipo"] == "mundo":
+            desc = ("The opening plate of the chapter 'The world in 2100': planet Earth seen from orbit at night, the "
+                    "Americas, Europe, Africa and Asia lit by the city lights of the eight megastates, a few bright "
+                    "solar farms and dams visible, a thin blue atmosphere. Realistic, like a famous satellite photograph.")
+            size, estilo, transp = "1600x900", ESTILO_LAMINA, "false"
+        elif p["tipo"] == "unidad":
+            u = p["unidad"]
+            aspecto = ASPECTO.get(u["country"], "")
+            desc = (f"{UNIDAD_DESC.get(u['id'], u['name'].get('english', u['id']))}. Same design as the unit's in-game 3D "
+                    f"model (reference picture in the mod: assets/modelos/{u['id']}/vista.png). Colours and markings of "
+                    f"{aspecto}.")
+            size, estilo, transp = "1400x900", ESTILO_UNIDAD, "true"
         else:
-            desc = (f"The soldier's headgear and insignia of {a['titulo']} ({aspecto}): one helmet, cap or beret with "
-                    f"its badge, as an object, believable and specific to this nation.")
-            size, estilo, transp = "1024x1024", ESTILO_OBJETO, "true"
+            a, d = p["art"], p["art"].get("datos") or {}
+            aspecto = ASPECTO.get(a["clave"], a["titulo"])
+            if p["tipo"] == "portada":
+                desc = (f"The opening photograph of the encyclopedia article on {a['titulo']} ({aspecto}). A calm, wide, "
+                        f"documentary establishing shot, as a reference encyclopedia or a geographic magazine would print "
+                        f"it: its capital ({d.get('capital', '')}) or its most characteristic landscape, with ordinary "
+                        f"people, buildings, streets, transport and the signature infrastructure of the nation in 2100. "
+                        f"It must tell the reader what the country IS, not what it fights: no battle, no explosions, no "
+                        f"weapons being fired; soldiers only on parade or on guard, if at all.")
+                size, estilo, transp = "1600x900", ESTILO_LAMINA, "false"
+            elif p["tipo"] == "objeto_moneda":
+                desc = (f"The money of {a['titulo']}: {d.get('moneda', '')}. A banknote, coin or token as it really "
+                        f"circulates there in 2100, with the nation's emblems and colours ({aspecto}).")
+                size, estilo, transp = "1024x1024", ESTILO_OBJETO, "true"
+            else:
+                desc = (f"The soldier's headgear and insignia of {a['titulo']} ({aspecto}): one helmet, cap or beret "
+                        f"with its badge, as an object, believable and specific to this nation.")
+                size, estilo, transp = "1024x1024", ESTILO_OBJETO, "true"
         bloques.append(f"ASSET_REQUEST\ntype: encyclopedia_plate\nid: {p['id']}\nfilename: {p['id']}.png\nsize: {size}\n"
                        f"style: {estilo}\ndescription: {desc}\ntransparent_background: {transp}\n")
     if not bloques:
         PEDIDO.unlink(missing_ok=True)
         return
     PEDIDO.write_text(
-        f"# {len(bloques)} PEDIDOS - LÁMINAS DE LA ENCICLOPEDIA UNIVERSAL DEL 2100 (2026-12-06)\n"
-        "# La enciclopedia ya está armada con el arte del mod; estas láminas la mejoran: una foto grande para los\n"
-        "# artículos que solo tenían una imagen chica (portada), y dos objetos recortados por país, como en las\n"
-        "# enciclopedias visuales de fascículos: su moneda y el casco o gorra de sus soldados.\n"
+        f"# {len(bloques)} PEDIDOS - LÁMINAS DE LA ENCICLOPEDIA UNIVERSAL DEL 2100 (2026-12-06, segunda versión)\n"
+        "# Pedido: \"hay algunas imágenes que podrían ser reemplazadas por algo más enciclopédico, como en las\n"
+        "# referencias, especialmente las unidades... la imagen tipo la de la portada del FCU está buenísima, pero ¿es\n"
+        "# eso lo que pondrías en su artículo de enciclopedia?\". Reemplaza al pedido anterior. Trae:\n"
+        "#  - la tapa del libro y la foto de apertura de \"El mundo en 2100\" (la Tierra de noche desde la órbita);\n"
+        "#  - la foto de apertura de los 31 artículos: documental, el país como es (capital, paisaje, gente), no batallas;\n"
+        "#  - las 9 unidades únicas como láminas de enciclopedia: la unidad sola, quieta, recortada, vista de tres cuartos;\n"
+        "#  - dos objetos recortados por país: su moneda y el casco o gorra de sus soldados.\n"
         "# Mandámelas con el nombre de 'filename'; van a assets/enciclopedia/ y el PDF las usa solo.\n\n"
         + "\n".join(bloques), encoding="utf-8")
 
@@ -1277,7 +1355,8 @@ def armar(niveles: dict[str, int] | None = None) -> tuple[Path, dict[int, str]]:
 
     portada(libro, ex, cuentas)
     libro.pagina("", "reservada")                      # la presentación con el índice se escribe al final
-    extra("El mundo en 2100", mundo, ex)
+    pedidos: list[dict] = []
+    extra("El mundo en 2100", mundo, ex, pedidos)
     extra("Mapa político del mundo", mapa_politico, mapa, mundo_, mod)
     extra("Las alianzas", alianzas, mapa, mundo_, mod, alm)
     extra("Cronología", cronologia, ex)
@@ -1285,7 +1364,6 @@ def armar(niveles: dict[str, int] | None = None) -> tuple[Path, dict[int, str]]:
     extra("Las ideas del siglo", ideologias, mod)
     extra("Lo que mueve el mundo", recursos, ex)
     extra("Banderas del mundo", banderas, mundo_)
-    pedidos: list[dict] = []
     total = cuentas["existen"]
     paginas_2: dict[int, str] = {}
     for a in arts:
@@ -1294,7 +1372,7 @@ def armar(niveles: dict[str, int] | None = None) -> tuple[Path, dict[int, str]]:
                       ubicacion_html(mapa, c, rgb_css(color(mod, c))), vease_html(c, arts, mod))
         paginas_2[n2] = a["clave"]
     satelites(libro, ex, mod)
-    unidades(libro, mod)
+    unidades(libro, mod, pedidos)
     extra("La guerra en 2100", guerra, ex, mod, mundo_, arts)
     extra("De dónde nacen los países", nacen, mundo_)
     extra("Los diez primeros", diez_primeros, mundo_)

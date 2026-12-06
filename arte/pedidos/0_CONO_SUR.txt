@@ -8,9 +8,9 @@ ASSET_REQUEST
 type: encyclopedia_plate
 id: CSL_portada
 filename: CSL_portada.png
-size: 1600x1000
+size: 1600x900
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: A wide establishing view that sums up Confederación Liberal del Cono Sur (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate). Show its capital (Montevideo) or its most typical landscape with people and the machines of 2100.
+description: The opening photograph of the encyclopedia article on Confederación Liberal del Cono Sur (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Montevideo) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
 transparent_background: false
 
 ASSET_REQUEST

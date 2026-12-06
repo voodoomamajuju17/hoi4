@@ -23,11 +23,11 @@ Lo nuevo de la última tanda está junto en 0_NUEVOS_de_este_lote.txt.
 Archivos:
   0_EVENTOS_FACCIONES.txt: 20
   0_MERIDIAN_Y_FRENTE.txt: 6
-  0_NUEVA_SELEUCIA.txt: 2
+  0_NUEVA_SELEUCIA.txt: 3
   0_REBELIONES_456.txt: 9
   0_REBELIONES_123.txt: 9
   0_CONO_SUR.txt: 3
-  0_TODO_LO_QUE_FALTA.txt: 101
+  0_TODO_LO_QUE_FALTA.txt: 130
   0_MATERIALES_GUI.txt: 0 (llegaron todas)
   0_RETRATOS_MEDIOS.txt: 0 (llegaron todos)
   0_RETRATOS_LEYENDAS.txt: 0 (llegaron todos)
@@ -44,4 +44,4 @@ Archivos:
   63_pantalla_doctrinas.txt: 0
   64_infanteria_facciones.txt: 0
   66_emblemas_alianzas.txt: 4
-  67_enciclopedia.txt: 75
+  67_enciclopedia.txt: 104
