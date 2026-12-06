@@ -162,6 +162,9 @@ def emit(ctx: BuildContext) -> None:
         piezas.append(f"{pieza.name} ({n} archivos)")
     if piezas:
         ctx.note(f"modelos 3D propios: {len(piezas)} piezas")
+        if resumen.get("sin_girar"):
+            ctx.note(f"modelos 3D: {len(resumen['sin_girar'])} de infantería ya miraban como los del juego y no se giran "
+                     f"({', '.join(sorted(set(resumen['sin_girar'])))})")
         ctx.note(f"modelos 3D: {resumen['sombreado']} mallas pasadas a PdxMeshAdvanced, "
                  f"{resumen['signos']} giros de animación enderezados, "
                  f"{len(resumen['huesos'])} mallas recortadas a {modelo3d.MAX_HUESOS} huesos"
@@ -195,7 +198,13 @@ def arreglar_mallas(ctx: BuildContext, pieza, resumen: dict) -> dict[str, tuple[
     hechos: dict[str, tuple[float, float, float]] = {}
     for malla in sorted(pieza.joinpath("gfx").rglob("*.mesh")):
         anims = {a: a.read_bytes() for a in sorted(malla.parent.glob("*.anim"))}
-        datos, nuevas, info = modelo3d.arreglar_carpeta(malla.read_bytes(), {a.name: b for a, b in anims.items()})
+        # 2026-12-06: en la infantería (y marina y montaña) se mide para dónde mira cada una antes de girarla
+        # (modelo3d.lado_izquierdo); lo demás se gira como siempre
+        a_pie = bool(re.search(r"_(infanteria|marina|montana)$", pieza.name))
+        datos, nuevas, info = modelo3d.arreglar_carpeta(malla.read_bytes(), {a.name: b for a, b in anims.items()},
+                                                        girar_180=None if a_pie else True)
+        if a_pie and not info["girado"]:
+            resumen.setdefault("sin_girar", []).append(pieza.name)
         for ruta, contenido in [(malla, datos)] + [(malla.parent / k, v) for k, v in nuevas.items()]:
             dest = ctx.mod_root / ruta.relative_to(pieza)
             dest.parent.mkdir(parents=True, exist_ok=True)

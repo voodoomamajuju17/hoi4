@@ -2931,6 +2931,14 @@ def test_modelos_3d() -> None:
     from tools.gen import modelo3d, pdxbin
     from tools.gen.emitters.modelos import escala_para, escalar
     base = REPO_ROOT / "assets/modelos"
+    # 2026-12-06 (captura: "hay de vuelta modelos volteados"): la infantería se gira solo si viene mirando como Blender
+    def _lado(nombre):
+        return modelo3d.lado_izquierdo(modelo3d.Malla(next((base / nombre).rglob("*.mesh")).read_bytes()))
+    check("modelos 3D: la infantería de NAS y las de facciones ya miran como el juego (no se giran); la del EFE sí se gira",
+          _lado("NAS_infanteria") > 0 and _lado("ZSL_infanteria") > 0 and _lado("EFE_infanteria") < 0
+          and _lado("ZWE_infanteria") < 0)
+    _m, _a, _info = modelo3d.arreglar_carpeta(next((base / "NAS_infanteria").rglob("*.mesh")).read_bytes(), {})
+    check("modelos 3D: arreglar_carpeta no gira a la que ya mira bien", _info["girado"] is False, str(_info.get("lado")))
     # 2026-11-24 (llegan los trenes: el cañón chino nuevo pisaba al Dragón del Gran Canal, la unidad única de China,
     # con la misma entidad SHD_railway_gun_entity): ninguna entidad definida dos veces
     import re as _re

@@ -471,8 +471,55 @@ def arreglar_normales(m: Malla) -> int:
     return arreglados
 
 
+# 2026-12-06 (captura: "hay de vuelta modelos volteados hacia el otro lado"): no todos llegan mirando igual. Los
+# primeros (y la mayoría) vienen de Blender mirando al revés que los del juego y se giran; los de NAS y la FCU de
+# diciembre y las infanterías de las facciones ya vienen bien, y girarlos los dejaba de espaldas. En los que
+# tienen huesos de izquierda y derecha (piernas, brazos) se mide de qué lado quedan los izquierdos: así se sabe
+# para dónde mira el modelo. Los que no los tienen (vehículos, barcos) se giran como siempre.
+_LADOS = [(r"(?<=[a-z])L$", "R"), (r"(?<=_)l(?=[a-z]{3})", "r"), (r"_I(?=\d)", "_D"), (r"\.L$", ".R"),
+          (r"_L$", "_R"), (r"_l$", "_r"), (r"Left", "Right"), (r"left", "right"), (r"\.l$", ".r")]
+_EXTREMIDAD = re.compile(r"thigh|leg|foot|shin|calf|hip|upper|arm|shoulder|clav|boot|femur", re.I)
+
+
+def _posicion(tx: list, columnas: bool) -> list:
+    r, t = [tx[0:3], tx[3:6], tx[6:9]], tx[9:12]
+    if columnas:
+        return [-(r[i][0] * t[0] + r[i][1] * t[1] + r[i][2] * t[2]) for i in range(3)]
+    return [-(r[0][i] * t[0] + r[1][i] * t[1] + r[2][i] * t[2]) for i in range(3)]
+
+
+def lado_izquierdo(m: "Malla") -> float | None:
+    """Mediana de (x del hueso izquierdo - x del derecho) en reposo; None si no hay pares de extremidades.
+    Negativa: el modelo mira como los de Blender (hay que girarlo); positiva: ya mira como los del juego."""
+    difs = []
+    for esq in m.esqueletos():
+        tx = {j.nombre: list(j.get("tx")) for j in esq.hijos if j.get("tx") is not None}
+        mejor = None
+        for columnas in (True, False):    # la lectura de la matriz que deja las cabezas arriba de los pies
+            pos = {n: _posicion(v, columnas) for n, v in tx.items()}
+            arriba = [pos[n][1] for n in pos if re.search("head|neck|cabeza", n, re.I)]
+            abajo = [pos[n][1] for n in pos if re.search("foot|toe|boot|pie", n, re.I)]
+            alto = (sum(arriba) / len(arriba) - sum(abajo) / len(abajo)) if arriba and abajo else 0
+            if mejor is None or alto > mejor[0]:
+                mejor = (alto, pos)
+        pos = mejor[1]
+        for n in pos:
+            if not _EXTREMIDAD.search(n):
+                continue
+            for a, b in _LADOS:
+                if re.search(a, n):
+                    otro = re.sub(a, b, n, count=1)
+                    if otro != n and otro in pos:
+                        difs.append(pos[n][0] - pos[otro][0])
+                    break
+    if not difs:
+        return None
+    difs.sort()
+    return difs[len(difs) // 2]
+
+
 def arreglar_carpeta(malla: bytes, anims: dict[str, bytes], maximo: int = MAX_HUESOS,
-                     girar_180: bool = True) -> tuple[bytes, dict[str, bytes], dict]:
+                     girar_180: bool | None = None) -> tuple[bytes, dict[str, bytes], dict]:
     """Malla y animaciones de una carpeta, arregladas. Devuelve también un resumen."""
     m = Malla(malla)
     a = {k: Anim(v) for k, v in anims.items()}
@@ -481,8 +528,11 @@ def arreglar_carpeta(malla: bytes, anims: dict[str, bytes], maximo: int = MAX_HU
     signos = sum(x.arreglar_signos() for x in a.values())
     sombra = m.sombreado_avanzado()
     normales = arreglar_normales(m)
+    lado = lado_izquierdo(m)
+    if girar_180 is None:
+        girar_180 = lado is None or lado < 0
     if girar_180:
         girar(m, list(a.values()))
     return m.bytes(), {k: v.bytes() for k, v in a.items()}, {
         "huesos": (antes, m.huesos()), "quitados": quitados, "signos": signos, "sombreado": sombra,
-        "medida": m.medida(), "girado": girar_180, "normales": normales}
+        "medida": m.medida(), "girado": girar_180, "lado": lado, "normales": normales}
