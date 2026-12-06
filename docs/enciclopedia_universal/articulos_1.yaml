@@ -34,7 +34,7 @@ articulos:
   datos:
     capital: Gaia (ex Buenos Aires)
     poblacion: 92 millones
-    superficie: 4,2 millones de km²
+    superficie: 3,9 millones de km²
     pbi: 2,2 billones de CG
     pbi_hab: 24.000 CG
     moneda: Peso Verde
@@ -73,7 +73,7 @@ articulos:
   datos:
     capital: Berlín
     poblacion: 175 millones
-    superficie: 1,35 millones de km²
+    superficie: 3,8 millones de km²
     pbi: 8,4 billones de CG
     pbi_hab: 48.000 CG
     moneda: no tiene (cupos del Plan)
@@ -111,7 +111,7 @@ articulos:
   datos:
     capital: Nueva York
     poblacion: 290 millones
-    superficie: 8,1 millones de km²
+    superficie: 6,8 millones de km²
     pbi: 18 billones de CG
     pbi_hab: 62.000 CG
     moneda: Dólar Corporativo
@@ -149,7 +149,7 @@ articulos:
   datos:
     capital: ninguna fija (Cámara de Compensación de Singapur)
     poblacion: 610 millones
-    superficie: 3,4 millones de km² de tierra firme
+    superficie: 4,2 millones de km²
     pbi: 11,6 billones de CG
     pbi_hab: 19.000 CG
     moneda: Crédito de Compensación
@@ -224,7 +224,7 @@ articulos:
   datos:
     capital: Pekín
     poblacion: 1.050 millones
-    superficie: 9,6 millones de km²
+    superficie: 9,4 millones de km²
     pbi: 22 billones de CG
     pbi_hab: 21.000 CG
     moneda: Yuan Armónico
@@ -262,7 +262,7 @@ articulos:
   datos:
     capital: Lagos
     poblacion: 1.450 millones
-    superficie: 25 millones de km²
+    superficie: 17,5 millones de km²
     pbi: 9,4 billones de CG
     pbi_hab: 6.500 CG
     moneda: Afro
@@ -300,7 +300,7 @@ articulos:
   datos:
     capital: Roma
     poblacion: 330 millones
-    superficie: 2,6 millones de km²
+    superficie: 2,0 millones de km²
     pbi: 8,6 billones de CG
     pbi_hab: 26.000 CG
     moneda: Sestercio

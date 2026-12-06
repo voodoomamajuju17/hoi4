@@ -27,11 +27,11 @@ articulos:
   datos:
     capital: ninguna (el Atamán gobierna desde su tren)
     poblacion: 160 millones
-    superficie: 15 millones de km²
+    superficie: 4,8 millones de km²
     pbi: 0,48 billones de CG
     pbi_hab: 3.000 CG
     moneda: cupones de grano y lo que haya
-    idiomas: ruso, ucraniano, kazajo y lenguas de Eurasia
+    idiomas: ruso, ucraniano, bielorruso y lenguas del Cáucaso
     gobierno: Caudillismo (Horda)
     jefe: Atamán Oleksandr Grigorenko
     fundacion: no tiene (el Gran Deshilachamiento)
@@ -64,7 +64,7 @@ articulos:
   datos:
     capital: Jaipur (de hecho)
     poblacion: 1.300 millones
-    superficie: 7,5 millones de km²
+    superficie: 5,7 millones de km²
     pbi: 2,9 billones de CG
     pbi_hab: 2.200 CG
     moneda: rupias de cada casa
@@ -138,7 +138,7 @@ articulos:
   datos:
     capital: Manaos (de hecho)
     poblacion: 140 millones
-    superficie: 7,8 millones de km²
+    superficie: 6,3 millones de km²
     pbi: 0,25 billones de CG
     pbi_hab: 1.800 CG
     moneda: reales de río y trueque
@@ -175,7 +175,7 @@ articulos:
   datos:
     capital: ninguna
     poblacion: 75 millones
-    superficie: 4,9 millones de km² en cuatro continentes
+    superficie: 11 millones de km² en tres continentes
     pbi: 0,19 billones de CG
     pbi_hab: 2.500 CG
     moneda: la que acepte el vendedor
@@ -249,7 +249,7 @@ articulos:
   datos:
     capital: Manchester
     poblacion: 52 millones
-    superficie: 230.000 km²
+    superficie: 309.000 km²
     pbi: 0,78 billones de CG
     pbi_hab: 15.000 CG
     moneda: Libra Obrera

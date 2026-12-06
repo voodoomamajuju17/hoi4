@@ -8,11 +8,13 @@ portada:
   marca: Almanaque mundial y enciclopedia universal
   sumario:
   - "Los {existen} países de 2100 y los {nacen} que pueden nacer"
+  - Mapa político y mapa de las alianzas
   - Banderas, capitales y jefes de Estado
   - "Los diez primeros: gente, tierra, dinero y ciudades"
   - El año 2100 mes a mes, con sus fiestas
+  - Monedas, precios y organismos
   - Récords del siglo · Deportes y espectáculos
-  - Las armas únicas y las Leyendas
+  - Índice alfabético de nombres y lugares
   imagen: menu/loading/19_SHD_vs_HSN_dragon_contra_leviatan.dds
 
 presentacion:
@@ -37,6 +39,10 @@ presentacion:
     de Ginebra (OEG). Cada ficha dice qué puesto ocupa el país entre los {existen} del mundo en población, superficie y
     producto; los {nacen} países que todavía no existen muestran el puesto que tendrían si nacieran hoy. En las
     ciudades, «M» quiere decir millones de habitantes.
+  - >-
+    El mapa de cada artículo muestra dónde queda el país, o dónde nace si todavía no existe. Al pie de la segunda
+    página, «Véase también» lleva a los artículos vecinos, y al final del tomo un índice alfabético reúne países,
+    personas, capitales, armas y alianzas.
 
 mundo:
   titulo: El mundo en 2100
@@ -165,7 +171,7 @@ satelites:
     ZAS: {capital: "Sídney", poblacion: "31 millones", nota: "Australia y Nueva Zelanda, accionistas de la Alta Mar."}
     ZBC: {capital: "Varsovia", poblacion: "52 millones", nota: "Las cooperativas de Polonia y del Báltico, hermanas menores de la Comuna."}
     ZKR: {capital: "Seúl", poblacion: "44 millones", nota: "Corea bajo una directora residente del Directorio."}
-    ZST: {capital: "Ulán Bator", poblacion: "9 millones", nota: "La estepa mongola, donde un lector del cielo interpreta el clima."}
+    ZST: {capital: "Ulán Bator", poblacion: "64 millones", nota: "Mongolia, Siberia y el Asia central, donde un lector del cielo interpreta el clima."}
     ZET: {capital: "Adís Abeba", poblacion: "160 millones", nota: "La meseta etíope y sus bancos de semillas."}
     ZSA: {capital: "Johannesburgo", poblacion: "78 millones", nota: "El Cabo, federado y orgulloso."}
     ZCO: {capital: "Kinsasa", poblacion: "140 millones", nota: "El Congo de las represas del Inga; puede romper con la Federación."}

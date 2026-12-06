@@ -7417,6 +7417,23 @@ def test_enciclopedia_almanaque() -> None:
     sin_pob = [c for c in existen if enc.cantidad(next(a for a in arts if a["clave"] == c)["datos"].get("poblacion")) is None]
     check("enciclopedia: todo país de 2100 tiene población legible", not sin_pob, ", ".join(sin_pob))
     check("enciclopedia: el año tiene doce meses", len((alm.get("ano") or {}).get("meses") or []) == 12)
+    # 2026-12-06 ("agregá todo lo que haga falta"): el mapa político sale del reparto de 08_territory y las superficies
+    # del almanaque tienen que coincidir con él (antes Siberia figuraba en Eurasia y es de la Estepa).
+    import json as _json
+    mapa = _json.loads((d / "mapa_2100.json").read_text(encoding="utf-8"))
+    hoy = set(enc.EXISTEN) | set(subditos)
+    check("enciclopedia: el mapa dibuja los 34 países del 1 de enero de 2100", hoy <= set(mapa["paises"]),
+          ", ".join(sorted(hoy - set(mapa["paises"]))))
+    posibles = {a["clave"] for a in arts} - hoy - {"ZRD"}
+    check("enciclopedia: el mapa marca dónde nace cada país posible (salvo La Red)", posibles <= set(mapa["nacen"]),
+          ", ".join(sorted(posibles - set(mapa["nacen"]))))
+    sup = {a["clave"]: a["datos"].get("superficie") for a in arts if a["clave"] in hoy}
+    sup.update({t: v.get("superficie") for t, v in cifras.items()})
+    lejos = [f"{t}: {txt} contra {mapa['paises'][t]['km2'] / 1e6:.2f} M del mapa" for t, txt in sup.items()
+             if t in mapa["paises"] and abs((enc.cantidad(txt) or 0) - mapa["paises"][t]["km2"]) > 0.06 * mapa["paises"][t]["km2"]]
+    check("enciclopedia: la superficie de cada país coincide con la del mapa", not lejos, "; ".join(lejos))
+    check("enciclopedia: Siberia es de la Estepa (ZST más grande que Eurasia)",
+          mapa["paises"]["ZST"]["km2"] > 3 * mapa["paises"]["ZWE"]["km2"])
 
 
 def main() -> int:

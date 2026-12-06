@@ -272,6 +272,17 @@ class Libro:
         self.paginas: list[str] = []
         self.indice: list[tuple[str, str, int]] = []
         self.secciones: list[str] = []          # orden de las pestañas
+        self.refs: dict[str, int] = {}          # clave de artículo o de página -> número (para "Véase también")
+        self.entradas: dict[str, set[int]] = {}  # índice alfabético: término -> páginas
+        self.principales: set[str] = set()      # los términos que tienen artículo propio (en negrita)
+
+    def registrar(self, termino: str, pagina: int, principal: bool = False) -> None:
+        termino = " ".join(str(termino or "").split())
+        if not termino or termino[0].islower() or termino in ("—", "-"):
+            return
+        self.entradas.setdefault(termino, set()).add(pagina)
+        if principal:
+            self.principales.add(termino)
 
     def pagina(self, cuerpo: str, clase: str = "", cabecera: str = "", pestana: str | None = None) -> int:
         n = len(self.paginas) + 1
@@ -289,17 +300,20 @@ class Libro:
         return n
 
 
-def datos_html(d: dict, bandera: str | None) -> str:
+def datos_html(d: dict, bandera: str | None, ubicacion: str = "") -> str:
     etiquetas = [("capital", "Capital"), ("poblacion", "Población"), ("superficie", "Superficie"), ("pbi", "PBI"),
                  ("pbi_hab", "PBI por habitante"), ("moneda", "Moneda"), ("idiomas", "Lenguas"), ("gobierno", "Gobierno"),
                  ("jefe", "Jefe de Estado"), ("jefa", "Jefa de Estado"), ("fundacion", "Fundación"), ("lema", "Lema"),
                  ("fuerzas", "Fuerzas armadas")]
     filas = "".join(f"<tr><th>{E(et)}</th><td>{E(str(d[k]))}</td></tr>" for k, et in etiquetas if d.get(k))
     band = f'<img class="bandera" src="{bandera}">' if bandera else ""
+    if ubicacion:
+        band = f'<div class="ubic">{band}{ubicacion}</div>'
     return f'<div class="datos">{band}<h4>Datos</h4><table>{filas}</table></div>'
 
 
-def articulo(libro: Libro, mod: Mod, a: dict, pedidos: list[dict], almanaque: str = "", nivel: int = 0) -> int:
+def articulo(libro: Libro, mod: Mod, a: dict, pedidos: list[dict], almanaque: str = "", nivel: int = 0,
+             ubicacion: str = "", vease: str = "") -> int:
     """Las dos páginas de un país. nivel > 0 aprieta la página 2 cuando no entra (1: epígrafes de los retratos sin
     la biografía; 2: sin la fila de espíritus; 3: los focos sin descripción). Devuelve el número de la página 2."""
     clave = a["clave"]
@@ -325,13 +339,16 @@ def articulo(libro: Libro, mod: Mod, a: dict, pedidos: list[dict], almanaque: st
           f'<div class="sub">{E(a.get("subtitulo", ""))}</div></header>'
           + (f'{fig}<p class="lede">{E(" ".join(a["lede"].split()))}</p>' if grande else
              f'<div class="lede-fila"><p class="lede">{E(" ".join(a["lede"].split()))}</p>{fig}</div>')
-          + f'<div class="dos"><div class="historia"><h3>Historia</h3>{historia}</div>{datos_html(a.get("datos") or {}, bandera)}</div>')
+          + f'<div class="dos"><div class="historia"><h3>Historia</h3>{historia}</div>{datos_html(a.get("datos") or {}, bandera, ubicacion)}</div>')
     n = libro.pagina(p1, "art", a["titulo"], a["seccion"])
     libro.paginas[-1] = libro.paginas[-1].replace('<section class="pagina art">', f'<section class="pagina art" style="{estilo}">')
     libro.indice.append((a["seccion"], a["titulo"], n))
+    libro.refs[clave] = n
+    libro.registrar(a["titulo"], n, principal=True)
+    libro.registrar(capital_corta((a.get("datos") or {}).get("capital", "")), n)
     # página 2: quién manda, sus focos, cómo pelea, sabías que
     refs = a.get("retratos") or (mod.retratos_auto(tag) if tag else [])
-    tarjetas = ""
+    tarjetas, nombres_p2 = "", []
     for ref in refs[:4]:
         img, nom, epi = mod.retrato(ref)
         if not img:
@@ -340,6 +357,7 @@ def articulo(libro: Libro, mod: Mod, a: dict, pedidos: list[dict], almanaque: st
             nom = (a.get("datos") or {}).get("jefe") or (a.get("datos") or {}).get("jefa") or ""
             epi = "Líder de la rebelión."
         cargo, _, lore = epi.partition(". ")
+        nombres_p2.append(nom)
         tarjetas += (f'<figure class="retrato"><img src="{img}"><figcaption><b>{E(nom)}</b>{E(cargo)}'
                      + (f'<span class="lore">. {E(lore)}</span>' if lore else "") + '</figcaption></figure>')
     focos = mod.focos(a.get("arbol"), a.get("prefijo"))
@@ -370,11 +388,14 @@ def articulo(libro: Libro, mod: Mod, a: dict, pedidos: list[dict], almanaque: st
           + (f'<div class="fila-baja"><div><h3>Cómo pelea</h3><div class="modelos">{modelos}</div></div>'
              if modelos else '<div class="fila-baja"><div></div>')
           + (f'<div class="objetos">{objetos}</div>' if objetos else "")
-          + f'<aside class="sabias"><b>¿Sabías que…?</b> {E(" ".join(a.get("sabias", "").split()))}</aside></div>')
+          + f'<aside class="sabias"><b>¿Sabías que…?</b> {E(" ".join(a.get("sabias", "").split()))}</aside></div>'
+          + (f'<div class="vease"><b>Véase también:</b> {vease}</div>' if vease else ""))
     apretada = " ".join(f"apretada{i}" for i in range(1, nivel + 1))
     n2 = libro.pagina(p2, f"art b {apretada}".strip(), a["titulo"], a["seccion"])
     libro.paginas[-1] = libro.paginas[-1].replace(f'<section class="pagina art b {apretada}'.rstrip() + '">',
                                                   f'<section class="pagina art b {apretada}'.rstrip() + f'" style="{estilo}">')
+    for nom in nombres_p2:
+        libro.registrar(nom, n2)
     return n2
 
 
@@ -461,6 +482,7 @@ def ideologias(libro: Libro, mod: Mod) -> None:
             bands = "".join(f'<img class="mini-b" src="{imagen(f"{tg}/flags/{tg}.tga", 90, fondo_blanco=True)}" title="{E(tg)}">'
                             for tg in quienes[:9] if imagen(f"{tg}/flags/{tg}.tga", 90, fondo_blanco=True))
             items += f'<li><b>{E(str(nom))}.</b> {E(recortar(desc, 190))}<div class="usan">{bands}</div></li>'
+            libro.registrar(str(nom), len(libro.paginas) + 1)
         out += f'<div class="ideo"><h3>{E(grupos.get(g["key"], g["key"]))}</h3><ul>{items}</ul></div>'
     libro.pagina(f'<h2 class="extra">Las ideas del siglo</h2><div class="sub-extra">Las ideologías de 2100, por familia</div>'
                  '<p class="lede">Los viejos nombres (fascismo, comunismo, democracia) siguen en los manuales, pero en 2100 '
@@ -475,6 +497,7 @@ def recursos(libro: Libro, ex: dict) -> None:
              "Mandato del Cielo": "SHD", "Ubuntu": "APF", "Gloria": "NRE", "Giri": "ZJP"}
     filas = ""
     for n, q, d in r["lista"]:
+        libro.registrar(n, len(libro.paginas) + 1)
         img = imagen(f"ui/paneles/{panel[n]}/fuente/medidor_lleno.png", 260) if n in panel else None
         filas += (f'<div class="recurso">' + (f'<img src="{img}">' if img else '<div></div>')
                   + f'<div><h4>{E(n)}</h4><div class="quien">{E(q)}</div><p>{E(d)}</p></div></div>')
@@ -482,13 +505,26 @@ def recursos(libro: Libro, ex: dict) -> None:
                  f'<div class="recursos">{filas}</div>', "extra", "Recursos")
 
 
-def guerra(libro: Libro, ex: dict, mod: Mod) -> None:
+def guerra(libro: Libro, ex: dict, mod: Mod, mundo: list[dict] | None = None, arts: list[dict] | None = None) -> None:
     gu = ex["guerra"]
     img = imagen(gu["imagen"], 1500)
     texto = "".join(f"<p>{E(' '.join(t.split()))}</p>" for t in gu["texto"])
+    # los ejércitos del 1 de enero de 2100: las fuerzas de cada artículo de un país que ya existe, y su arma única
+    tabla = ""
+    if mundo and arts:
+        por = {p["clave"]: p for p in mundo}
+        unicas: dict[str, list[str]] = {}
+        for u in (mod.raw.get("unique_units") or {}).get("units") or []:
+            unicas.setdefault(u["country"], []).append(u["name"]["spanish"])
+        filas = "".join(f'<tr><td>{mini_bandera(por[a["clave"]])}</td><td>{E(a["titulo"])}</td>'
+                        f'<td>{E(str((a.get("datos") or {}).get("fuerzas", "")))}</td>'
+                        f'<td>{E(", ".join(unicas.get(a["clave"], [])) or "—")}</td></tr>'
+                        for a in arts if por[a["clave"]]["existe"])
+        tabla = ('<h3>Los ejércitos del 1 de enero de 2100</h3><table class="cifras monedas ejercitos"><thead><tr><th></th>'
+                 f'<th>País</th><th>Fuerzas</th><th>Arma única</th></tr></thead><tbody>{filas}</tbody></table>')
     libro.pagina(f'<h2 class="extra">{E(gu["titulo"])}</h2><figure class="heroe grande"><img src="{img}"><figcaption>'
                  f'Un Gliptodonte del Imperio contra los cóndores del Reino del Sol.</figcaption></figure>'
-                 f'<div class="cols2">{texto}</div>', "extra", "La guerra en 2100")
+                 f'<div class="cols2">{texto}</div>{tabla}', "extra", "La guerra en 2100")
 
 
 def satelites(libro: Libro, ex: dict, mod: Mod) -> None:
@@ -519,7 +555,14 @@ def satelites(libro: Libro, ex: dict, mod: Mod) -> None:
                      f'<p class="lede">{E(" ".join(s["intro"].split()))}</p><div class="sats">{"".join(fichas[:mitad - 2])}</div>',
                      "art", "Los satélites", "Artículos de conjunto")
     libro.indice.append(("Artículos de conjunto", "Los satélites", n))
+    libro.refs["satelites"] = n
     libro.pagina(f'<div class="sats">{"".join(fichas[mitad - 2:])}</div>', "art b", "Los satélites", "Artículos de conjunto")
+    for i, tag in enumerate(mod.subditos):
+        pag = n if i < mitad - 2 else n + 1
+        libro.registrar(mod.paises[tag]["name"]["spanish"], pag, principal=True)
+        libro.registrar(((s.get("paises") or {}).get(tag) or {}).get("capital", ""), pag)
+        if tag in lider:
+            libro.registrar(lider[tag], pag)
 
 
 def unidades(libro: Libro, mod: Mod) -> None:
@@ -539,6 +582,9 @@ def unidades(libro: Libro, mod: Mod) -> None:
                      f'<div class="unidades">{"".join(fichas[:4])}</div>', "art", "Las unidades únicas",
                      "Artículos de conjunto")
     libro.indice.append(("Artículos de conjunto", "Las unidades únicas", n))
+    libro.refs["unidades"] = n
+    for i, u in enumerate(us):
+        libro.registrar(u["name"]["spanish"], n if i < 4 else n + 1)
     libro.pagina(f'<div class="unidades">{"".join(fichas[4:])}</div>', "art b", "Las unidades únicas",
                  "Artículos de conjunto")
 
@@ -557,22 +603,27 @@ def cifras(libro: Libro, mundo: list[dict]) -> None:
 
 
 def leyendas(libro: Libro, mod: Mod) -> None:
-    vistos, tarjetas = set(), ""
+    vistos, tarjetas, mostrados = set(), "", []
     for c in mod.chars.values():
         if not c.get("leyenda") or c["country"] in vistos:
             continue
         img, nom, epi = mod.retrato(c["id"])
         if not img:
             continue
+        mostrados.append(c["id"])
         vistos.add(c["country"])
         pais = mod.paises.get(c["country"], {}).get("name", {}).get("spanish", c["country"])
         tarjetas += f'<figure class="retrato ley"><img src="{img}"><figcaption><b>{E(nom)}</b><i>{E(pais)}</i>{E(recortar(epi, 120))}</figcaption></figure>'
+    for cid in mostrados:
+        libro.registrar(mod.nombre(cid), len(libro.paginas) + 1)
     libro.pagina('<h2 class="extra">Las Leyendas</h2><div class="sub-extra">Una de cada nación: los personajes que solo llegan '
                  'cuando su país está a su altura</div>' f'<div class="leyendas">{tarjetas}</div>', "extra", "Las Leyendas")
 
 
 def glosario(libro: Libro, ex: dict) -> None:
     items = "".join(f'<dt>{E(t)}</dt><dd>{E(d)}</dd>' for t, d in ex["glosario"])
+    for t, _ in ex["glosario"]:
+        libro.registrar(t, len(libro.paginas) + 1)
     libro.pagina(f'<h2 class="extra">Glosario</h2><dl class="glosario">{items}</dl>', "extra", "Glosario")
 
 
@@ -657,6 +708,7 @@ def mundo_almanaque(mod: Mod, arts: list[dict], ex: dict, alm: dict) -> list[dic
                        "existe": c in EXISTEN or c in mod.subditos, "pob_txt": d.get("poblacion", ""),
                        "sup_txt": d.get("superficie", ""), "pbi_txt": d.get("pbi", ""), "hab_txt": d.get("pbi_hab", ""),
                        "jefe": d.get("jefe") or d.get("jefa") or "—", "gobierno": d.get("gobierno", ""),
+                       "fundacion": d.get("fundacion", ""),
                        "bandera": bandera_rel(mod, c), "ficha": (alm.get("paises") or {}).get(c)})
     prot, jefes, vistos = protectores(), lideres(mod), {p["clave"] for p in paises}
     for tag in mod.subditos:
@@ -806,6 +858,10 @@ def quien_es_quien(libro: Libro, mundo: list[dict], mod: Mod) -> None:
                 f'<th>Jefe o jefa de Estado</th><th>Capital</th><th>Gobierno</th></tr></thead><tbody>{filas}</tbody></table>')
     existen = [p for p in mundo if p["existe"]]
     nacen = [p for p in mundo if not p["existe"]]
+    for p in existen:
+        libro.registrar(p["jefe"], len(libro.paginas) + 1)
+    for p in nacen:
+        libro.registrar(p["jefe"], len(libro.paginas) + 2)
     libro.pagina('<h2 class="extra">Quién es quién</h2><div class="sub-extra">Quién manda en cada país al 1 de enero de 2100, '
                  'por orden alfabético</div>' + tabla(f"Los {len(existen)} países de 2100", existen), "extra", "Quién es quién")
     caras = ""
@@ -846,6 +902,299 @@ def deportes(libro: Libro, alm: dict) -> None:
                  f'<h3>Los campeones del año</h3><table class="cifras campeones"><tbody>{camp}</tbody></table>'
                  + (f'<h3>Lo más visto del año en las pantallas</h3><table class="cifras campeones"><tbody>{visto}</tbody></table>'
                     if visto else ""), "extra", "Deportes y espectáculos")
+
+
+# ------------------------------------------------------------------------------------------- obra de consulta
+# "Podés agregar todo lo que consideres que haga falta" (2026-12-06): el mapa político y el de las alianzas, el mapa
+# de ubicación de cada país, "Véase también", de dónde nacen los países, monedas y precios, el índice alfabético,
+# la página de notas y la contratapa. El mapa sale de docs/enciclopedia_universal/mapa_2100.json
+# (tools/docs/mapa_2100.py).
+CORTO = {"EFE": "Imperio Ecofascista", "ASC": "Comuna", "FCU": "Unión Corporativa", "HSN": "Alta Mar",
+         "NAS": "Reino del Sol", "SHD": "Directorio", "APF": "Federación Africana", "NRE": "Imperio Romano",
+         "ZWE": "Eurasia", "ZWI": "Indostán", "ZWM": "Emiratos", "ZWB": "Amazonas", "ZAN": "Tierras Sin Ley"}
+# de quién nace cada país posible (para el árbol y "Véase también"); ZRD nace de todos
+NACE_DE = {"CSL": "EFE", "ZSG": "ZWB", "VLH": "ASC", "MRD": "FCU", "CDM": "HSN", "ZJP": "HSN", "JUNTA": "NAS",
+           "CRM": "SHD", "FNA": "APF", "KGO": "APF", "ORI": "NRE", "LGP": "NRE", "ZSL": "ZWM", "ZWE_ATOMICA": "ZWE",
+           "ZAN_REPUBLICA": "ZAN", "ZAN_LIBERCULTO": "ZAN"}
+VEASE_PARES = [("EFE", "ZSG"), ("ZSL", "LGP"), ("ZWM", "LGP"), ("ASC", "ZAL"), ("ZWE", "ZAN_LIBERCULTO")]
+GRIS_MAPA = "#dcd7cc"
+
+
+def rgb_css(c) -> str:
+    return f"rgb({c[0]},{c[1]},{c[2]})"
+
+
+def aclarar(c, f: float = 0.45) -> tuple[int, int, int]:
+    return tuple(int(x + (255 - x) * f) for x in c)
+
+
+def svg_mapa(mapa: dict, colores: dict[str, str], vista: tuple[float, float, float, float], encima: str = "",
+             trazo: float = 0.3, clase: str = "mapa") -> str:
+    """Un mapa SVG: los países de 2100 que caen en la vista, con su color (o gris), y lo que vaya encima."""
+    x, y, w, h = vista
+    caminos = "".join(f'<path d="{v["d"]}" fill="{colores.get(t, GRIS_MAPA)}"/>' for t, v in mapa["paises"].items()
+                      if not (v["limites"][2] < x or v["limites"][0] > x + w or v["limites"][3] < y or v["limites"][1] > y + h))
+    return (f'<svg class="{clase}" viewBox="{x:.1f} {y:.1f} {w:.1f} {h:.1f}" preserveAspectRatio="xMidYMid slice">'
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#eef3f6"/>'
+            f'<g fill-rule="evenodd" stroke="#fff" stroke-width="{trazo:.3f}" stroke-linejoin="round">{caminos}</g>'
+            f'{encima}</svg>')
+
+
+def vista_mundo(mapa: dict) -> tuple[float, float, float, float]:
+    xs = [v["limites"][i] for v in mapa["paises"].values() for i in (0, 2)]
+    ys = [v["limites"][i] for v in mapa["paises"].values() for i in (1, 3)]
+    return min(xs) - 2, min(ys) - 2, max(xs) - min(xs) + 4, max(ys) - min(ys) + 4
+
+
+def ubicacion_html(mapa: dict, clave: str, color_css: str) -> str:
+    """El mapita de ubicación del recuadro de datos: el país (o la región donde nace) sobre sus vecinos."""
+    region = mapa["paises"].get(clave) or mapa["nacen"].get(clave)
+    if not region:
+        return ""
+    x0, y0, x1, y1 = region["caja"]
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    w, h = max(x1 - x0, 16) * 1.7 + 8, max(y1 - y0, 10) * 1.7 + 6
+    aspecto = 33 / 20
+    if w / h < aspecto:
+        w = h * aspecto
+    else:
+        h = w / aspecto
+    mundo = vista_mundo(mapa)
+    w, h = min(w, mundo[2]), min(h, mundo[2] / aspecto)
+    vista = (cx - w / 2, cy - h / 2, w, h)
+    encima = (f'<path d="{region["d"]}" fill="{color_css}" fill-rule="evenodd" stroke="#fff" stroke-width="{w / 260:.3f}"/>'
+              if clave not in mapa["paises"] else "")
+    cap = mapa["capitales"].get(clave)
+    if cap:
+        encima += (f'<circle cx="{cap[0]}" cy="{cap[1]}" r="{w / 55:.2f}" fill="#111" stroke="#fff" '
+                   f'stroke-width="{w / 200:.3f}"/>')
+    colores = {clave: color_css} if clave in mapa["paises"] else {}
+    return svg_mapa(mapa, colores, vista, encima, trazo=w / 300, clase="ubica")
+
+
+def distancia_km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    import math
+    (l1, f1), (l2, f2) = [(math.radians(x), math.radians(y)) for x, y in (a, b)]
+    h = math.sin((f2 - f1) / 2) ** 2 + math.cos(f1) * math.cos(f2) * math.sin((l2 - l1) / 2) ** 2
+    return 2 * 6371 * math.asin(math.sqrt(h))
+
+
+def mapa_politico(libro: Libro, mapa: dict, mundo: list[dict], mod: Mod) -> None:
+    from tools.docs.mapa_2100 import CAPITAL
+    existen = [p for p in mundo if p["existe"]]
+    colores = {p["clave"]: rgb_css(tuple((mod.paises.get(p["clave"]) or {}).get("color_rgb") or (150, 150, 150)))
+               for p in existen}
+    sats = [p for p in sorted(existen, key=alfa) if p["clave"] not in CORTO]
+    numero = {p["clave"]: i for i, p in enumerate(sats, 1)}
+    rot = ""
+    for tag, nombre in CORTO.items():
+        x, y = mapa["paises"][tag]["punto"]
+        rot += (f'<text x="{x}" y="{y}" class="rot">{E(nombre.upper())}</text>')
+    for tag, i in numero.items():
+        x, y = mapa["paises"][tag]["punto"]
+        rot += f'<circle cx="{x}" cy="{y}" r="3.1" class="num"/><text x="{x}" y="{y + 1.25}" class="numt">{i}</text>'
+    svg = svg_mapa(mapa, colores, vista_mundo(mapa), rot, trazo=0.28, clase="mapa-grande")
+    ley = "".join(f'<li><i style="background:{colores[p["clave"]]}"></i>{E(p["nombre"])}</li>'
+                  for p in sorted((p for p in existen if p["clave"] in CORTO), key=alfa))
+    ley_s = "".join(f'<li><i style="background:{colores[p["clave"]]}"></i><b>{numero[p["clave"]]}</b> {E(p["nombre"])}</li>'
+                    for p in sats)
+    megas = ["EFE", "ASC", "FCU", "HSN", "NAS", "SHD", "APF", "NRE"]
+    cab = "".join(f"<th>{E(capital_corta(next(p['capital'] for p in mundo if p['clave'] == t)))}</th>" for t in megas)
+    cab = cab.replace("ninguna fija", "Singapur")
+    filas = ""
+    for a in megas:
+        nom = capital_corta(next(p["capital"] for p in mundo if p["clave"] == a)).replace("ninguna fija", "Singapur")
+        celdas = "".join("<td>—</td>" if a == b else f"<td>{miles(round(distancia_km(CAPITAL[a], CAPITAL[b]), -2))}</td>"
+                         for b in megas)
+        filas += f"<tr><th>{E(nom)}</th>{celdas}</tr>"
+    n = libro.pagina('<h2 class="extra">Mapa político del mundo</h2><div class="sub-extra">Al 1 de enero de 2100. Mapa '
+                     'simplificado: las fronteras de hoy, pintadas del color de quien las tiene en 2100. Contornos: Natural Earth.</div>'
+                     f'{svg}<div class="leyenda"><div><h4>Meganaciones y anarquías</h4><ul>{ley}</ul></div>'
+                     f'<div><h4>Los satélites</h4><ul class="dos-col">{ley_s}</ul></div></div>'
+                     '<h3>Distancias entre las capitales de las meganaciones</h3><div class="sub-mini">En kilómetros, '
+                     f'en línea recta sobre la Tierra.</div><table class="cifras dist"><thead><tr><th></th>{cab}</tr></thead>'
+                     f'<tbody>{filas}</tbody></table>', "extra", "Mapa político")
+    libro.refs["mapa"] = n
+
+
+def alianzas(libro: Libro, mapa: dict, mundo: list[dict], mod: Mod, alm: dict) -> None:
+    facs = mod.raw["diplomacy"]["factions"] if "diplomacy" in mod.raw else []
+    por = {p["clave"]: p for p in mundo}
+    colores, filas, rot = {}, "", ""
+    for f in facs:
+        base = tuple((mod.paises.get(f["leader"]) or {}).get("color_rgb") or (120, 120, 120))
+        for m in f["members"]:
+            colores[m] = rgb_css(base if m == f["leader"] else aclarar(base))
+        x, y = mapa["paises"][f["leader"]]["punto"]
+        rot += f'<text x="{x}" y="{y}" class="rot">{E(f["name"]["spanish"].upper())}</text>'
+        pob = sum(por[m]["pob"] or 0 for m in f["members"] if m in por)
+        sup = sum(por[m]["sup"] or 0 for m in f["members"] if m in por)
+        pbi = sum(por[m]["pbi"] or 0 for m in f["members"] if m in por)
+        banderas = "".join(mini_bandera(por[m]) for m in f["members"] if m in por)
+        filas += (f'<tr><td><b>{E(f["name"]["spanish"])}</b><br><span class="gris">{E(por[f["leader"]]["nombre"])} y '
+                  f'{len(f["members"]) - 1} satélites</span></td><td>{banderas}</td>'
+                  f'<td class="n">{miles(pob / 1e6)} millones</td><td class="n">{str(round(sup / 1e6, 1)).replace(".", ",")} M km²</td>'
+                  f'<td class="n">{str(round(pbi / 1e12, 1)).replace(".", ",")} billones de CG</td></tr>')
+    svg = svg_mapa(mapa, colores, vista_mundo(mapa), rot, trazo=0.28, clase="mapa-grande bajo")
+    posibles = "".join(f'<li>{mini_bandera(por[t]) if t in por else ""}<b>{E(n)}.</b> {E(q)}</li>'
+                       for n, t, q in alm.get("alianzas_posibles") or [])
+    orgs = "".join(f"<tr><td><b>{E(n)}</b></td><td>{E(sede)}</td><td>{E(str(an))}</td><td>{E(q)}</td></tr>"
+                   for n, sede, an, q in alm.get("organismos") or [])
+    n = libro.pagina('<h2 class="extra">Las alianzas</h2><div class="sub-extra">Cada meganación con sus satélites, en una '
+                     'alianza del juego. Las anarquías (en gris) no forman parte de ninguna: pelean solas.</div>'
+                     f'{svg}<table class="cifras alis"><thead><tr><th>Alianza</th><th>Miembros</th><th>Población</th>'
+                     f'<th>Superficie</th><th>Producto</th></tr></thead><tbody>{filas}</tbody></table>'
+                     f'<h3>Las alianzas que pueden nacer</h3><ul class="posibles">{posibles}</ul>'
+                     f'<h3>Los organismos internacionales</h3><table class="cifras orgs"><tbody>{orgs}</tbody></table>',
+                     "extra", "Las alianzas")
+    libro.refs["alianzas"] = n
+    for f in facs:
+        libro.registrar(f["name"]["spanish"], n)
+    for nom, *_ in alm.get("alianzas_posibles") or []:
+        libro.registrar(nom, n)
+    for nom, *_ in alm.get("organismos") or []:
+        libro.registrar(nom, n)
+
+
+def nacen(libro: Libro, mundo: list[dict]) -> None:
+    """De dónde nace cada país posible: el árbol de las naciones."""
+    por = {p["clave"]: p for p in mundo}
+    padres = list(dict.fromkeys(NACE_DE.values()))
+    filas = ""
+    for padre in padres + ["ZRD"]:
+        hijos = [c for c, p in NACE_DE.items() if p == padre] if padre != "ZRD" else ["ZRD"]
+        if padre == "ZRD":
+            origen = '<div class="origen"><b>El mundo entero</b><span>en 2113</span></div>'
+        else:
+            origen = f'<div class="origen">{mini_bandera(por[padre], " grande")}<b>{E(por[padre]["nombre"])}</b></div>'
+        tarjetas = "".join(
+            f'<div class="hijo">{mini_bandera(por[c], " grande")}<div><b>{E(por[c]["nombre"])}</b>'
+            f'<span>{E(str((por[c].get("fundacion") or "")))}</span><em>⟦p:{c}⟧</em></div></div>' for c in hijos)
+        filas += f'<div class="rama">{origen}<div class="flecha">→</div><div class="hijos">{tarjetas}</div></div>'
+    n = libro.pagina('<h2 class="extra">De dónde nacen los países</h2><div class="sub-extra">Los diecisiete países que '
+                     'no existen el 1 de enero de 2100 y pueden nacer en la partida: de quién se separan y cómo. El '
+                     'número es la página de su artículo.</div>' f'<div class="arbol">{filas}</div>',
+                     "extra", "De dónde nacen los países")
+    libro.refs["nacen"] = n
+
+
+def monedas(libro: Libro, mundo: list[dict], arts: list[dict], alm: dict) -> None:
+    por = {p["clave"]: p for p in mundo}
+    cambio = alm.get("cambio") or {}
+    filas = "".join(f'<tr><td>{mini_bandera(por[a["clave"]])}</td><td>{E(a["titulo"])}</td>'
+                    f'<td class="n">{E(cambio.get(a["clave"], ["—"])[0])}</td><td class="gris">{E(cambio.get(a["clave"], ["", ""])[1])}</td></tr>'
+                    for a in sorted(arts, key=lambda a: alfa({"nombre": a["titulo"]})))
+    c = alm.get("canasta") or {}
+    cab = "".join(f"<th>{E(x)}</th>" for x in c.get("ciudades") or [])
+    canasta = "".join(f"<tr><td>{E(f[0])}</td>" + "".join(f'<td class="n">{E(str(v))}</td>' for v in f[1:]) + "</tr>"
+                      for f in c.get("filas") or [])
+    libro.pagina('<h2 class="extra">Monedas y precios</h2><div class="sub-extra">Cuánto vale un crédito de Ginebra (CG) en '
+                 'la moneda de cada país, el 1 de enero de 2100.</div>'
+                 '<table class="cifras monedas"><thead><tr><th></th><th>País</th><th>1 CG =</th><th></th>'
+                 f'</tr></thead><tbody>{filas}</tbody></table>'
+                 '<h3>La canasta del 2100</h3><div class="sub-mini">Lo que cuestan las cosas de todos los días, en CG.</div>'
+                 f'<table class="cifras canasta"><thead><tr><th></th>{cab}</tr></thead><tbody>{canasta}</tbody></table>'
+                 f'<p class="nota">{E(" ".join(str(c.get("nota", "")).split()))}</p>', "extra", "Monedas y precios")
+
+
+def vease_html(clave: str, arts: list[dict], mod: Mod) -> str:
+    """Las referencias cruzadas de un artículo, con el número de página como marca que se resuelve al final."""
+    titulos = {a["clave"]: a["titulo"] for a in arts}
+    rel: list[str] = []
+    for hijo, padre in NACE_DE.items():
+        if clave == padre:
+            rel.append(hijo)
+        if clave == hijo:
+            rel.append(padre)
+    for a, b in VEASE_PARES:
+        if clave == a:
+            rel.append(b)
+        if clave == b:
+            rel.append(a)
+    items = [f"{E(titulos[r])} (p. ⟦p:{r}⟧)" for r in dict.fromkeys(rel) if r in titulos]
+    if clave in ("EFE", "ASC", "FCU", "HSN", "NAS", "SHD", "APF", "NRE"):
+        items += ["Los satélites (p. ⟦p:satelites⟧)", "Las alianzas (p. ⟦p:alianzas⟧)"]
+    if any(u["country"] == clave for u in (mod.raw.get("unique_units") or {}).get("units") or []):
+        items.append("Las unidades únicas (p. ⟦p:unidades⟧)")
+    if clave in NACE_DE or clave == "ZRD":
+        items.append("De dónde nacen los países (p. ⟦p:nacen⟧)")
+    if len(items) < 5:
+        items.append("Mapa político (p. ⟦p:mapa⟧)")
+    return " · ".join(items[:5])
+
+
+CARGOS = ("Generala", "General", "Mariscala", "Mariscal", "Almirante", "Coronel", "Comandante", "Presidenta", "Presidente",
+          "Directora", "Director", "Emir", "Atamán", "Capitán", "Capitana", "Canciller", "Comisaria", "Comisario", "Custodia",
+          "Portavoz", "Emperador", "Emperatriz", "Imperator", "Basileus", "Legado", "Jarl", "Rani", "Shōgun", "Sapa Inti",
+          "Profeta-Presidente", "Doctora", "Doctor", "Diácono", "Gobernadora", "Gobernador", "Primera Ministra",
+          "Primer Ministro", "Administrador", "Administradora", "Guardiana", "Guardián", "Lector", "Lectora", "Escaldo",
+          "Cónsul", "Comandanta", "Teniente", "Mayor", "Capitán General", "Alta Guardiana", "Custodia Mayor", "Ministra",
+          "Ministro", "Jueza", "Juez", "Hermana", "Hermano", "Madre", "Padre", "Profeta", "Directora Residente")
+
+
+def entrada_indice(t: str) -> str:
+    """Cómo se lee un término en el índice: 'La Liga de los Puertos' -> 'Liga de los Puertos, La';
+    'General Martín Arregui' -> 'Martín Arregui (general)'."""
+    m = re.match(r"^(El|La|Los|Las)\s+(.*)$", t)
+    if m:
+        return f"{m.group(2)}, {m.group(1)}"
+    for c in sorted(CARGOS, key=len, reverse=True):
+        if t.startswith(c + " ") and len(t) > len(c) + 3:
+            resto = t[len(c) + 1:]
+            if resto[:1].islower():                    # "Director de la Armonía Lin Wenzhao": queda como está
+                return t
+            return f"{resto} ({c.lower()})"
+    return t
+
+
+def indice_alfabetico(libro: Libro) -> None:
+    import unicodedata
+
+    def llave(t: str) -> str:
+        t = re.sub(r"^(El|La|Los|Las)\s+", "", t)
+        return unicodedata.normalize("NFD", t).encode("ascii", "ignore").decode().lower()
+    vistas = {t: entrada_indice(t) for t in libro.entradas}
+    terminos = sorted(libro.entradas, key=lambda t: llave(vistas[t]))
+    grupos: dict[str, list[str]] = {}
+    for t in terminos:
+        grupos.setdefault(llave(vistas[t])[:1].upper(), []).append(t)
+    bloques = []
+    for letra, ts in grupos.items():
+        lis = "".join(f'<li>{"<b>" if t in libro.principales else ""}{E(vistas[t])}{"</b>" if t in libro.principales else ""}'
+                      f'<span>{", ".join(str(p) for p in sorted(libro.entradas[t]))}</span></li>' for t in ts)
+        bloques.append(f'<h4>{letra}</h4><ul>{lis}</ul>')
+    # páginas de tres columnas: unas 185 líneas en la primera (lleva el título) y 215 en las demás
+    paginas, actual, cupo, usadas = [], [], 185, 0
+    for letra, ts in grupos.items():
+        lineas = 2 + sum(1 + len(vistas[t]) // 30 for t in ts)
+        if actual and usadas + lineas > cupo:
+            paginas.append(actual)
+            actual, cupo, usadas = [], 215, 0
+        actual.append(bloques[list(grupos).index(letra)])
+        usadas += lineas
+    if actual:
+        paginas.append(actual)
+    for i, bl in enumerate(paginas):
+        cab = ('<h2 class="extra">Índice alfabético</h2><div class="sub-extra">Países, personas, capitales, armas, alianzas '
+               'y términos, con las páginas donde aparecen. En negrita, los que tienen artículo propio.</div>') if i == 0 else ""
+        libro.pagina(f'{cab}<div class="alfabetico">{"".join(bl)}</div>', "extra", "Índice alfabético")
+
+
+def notas(libro: Libro) -> None:
+    libro.pagina('<h2 class="extra">Notas</h2><div class="sub-extra">Para lo que el almanaque no sabe todavía: lo que pase '
+                 'en su partida.</div><div class="renglones"></div>', "extra", "Notas")
+
+
+def contratapa(libro: Libro, alm: dict) -> None:
+    c = alm.get("contratapa") or {}
+    img = imagen(c.get("imagen"), 1600)
+    barras = "".join(f'<rect x="{x}" y="0" width="{w}" height="40"/>' for x, w in
+                     ((i * 3 + (i * 7) % 3, 1 + (i * 5) % 3) for i in range(30)))
+    libro.pagina(f'<div class="tapa"><img src="{img}"><div class="tapa-texto contra"><div class="ed">Enciclopedia '
+                 f'Universal del 2100 · Almanaque mundial</div><p>{E(" ".join(str(c.get("texto", "")).split()))}</p>'
+                 f'<div class="precio"><svg class="barras" viewBox="0 0 96 48"><rect width="96" height="48" fill="#fff"/>'
+                 f'<g transform="translate(3 3)" fill="#111">{barras}</g></svg><span>{E(str(c.get("precio", "")))}</span>'
+                 '</div></div></div>', "portada")
 
 
 # ------------------------------------------------------------------------------------------- pedidos de láminas
@@ -911,6 +1260,8 @@ def armar(niveles: dict[str, int] | None = None) -> tuple[Path, dict[int, str]]:
         arts += yaml.safe_load((DOCS / f).read_text(encoding="utf-8"))["articulos"]
     ex = yaml.safe_load((DOCS / "extras.yaml").read_text(encoding="utf-8"))
     alm = yaml.safe_load((DOCS / "almanaque.yaml").read_text(encoding="utf-8"))
+    import json
+    mapa = json.loads((DOCS / "mapa_2100.json").read_text(encoding="utf-8"))
     mundo_ = mundo_almanaque(mod, arts, ex, alm)
     por_clave = {p["clave"]: p for p in mundo_}
     rk = {c: puestos(mundo_, c) for c in ("pob", "sup", "pbi")}
@@ -927,6 +1278,8 @@ def armar(niveles: dict[str, int] | None = None) -> tuple[Path, dict[int, str]]:
     portada(libro, ex, cuentas)
     libro.pagina("", "reservada")                      # la presentación con el índice se escribe al final
     extra("El mundo en 2100", mundo, ex)
+    extra("Mapa político del mundo", mapa_politico, mapa, mundo_, mod)
+    extra("Las alianzas", alianzas, mapa, mundo_, mod, alm)
     extra("Cronología", cronologia, ex)
     extra("El año 2100, mes a mes", ano_mes_a_mes, alm, mundo_)
     extra("Las ideas del siglo", ideologias, mod)
@@ -936,18 +1289,29 @@ def armar(niveles: dict[str, int] | None = None) -> tuple[Path, dict[int, str]]:
     total = cuentas["existen"]
     paginas_2: dict[int, str] = {}
     for a in arts:
-        n2 = articulo(libro, mod, a, pedidos, almanaque_html(por_clave[a["clave"]], rk, total), niveles.get(a["clave"], 0))
+        c = a["clave"]
+        n2 = articulo(libro, mod, a, pedidos, almanaque_html(por_clave[c], rk, total), niveles.get(c, 0),
+                      ubicacion_html(mapa, c, rgb_css(color(mod, c))), vease_html(c, arts, mod))
         paginas_2[n2] = a["clave"]
     satelites(libro, ex, mod)
     unidades(libro, mod)
-    extra("La guerra en 2100", guerra, ex, mod)
+    extra("La guerra en 2100", guerra, ex, mod, mundo_, arts)
+    extra("De dónde nacen los países", nacen, mundo_)
     extra("Los diez primeros", diez_primeros, mundo_)
     extra("Las naciones en cifras", cifras, mundo_)
     extra("Quién es quién", quien_es_quien, mundo_, mod)
+    extra("Monedas y precios", monedas, mundo_, arts, alm)
     extra("Récords del siglo", records, alm)
     extra("Deportes y espectáculos", deportes, alm)
     extra("Las Leyendas", leyendas, mod)
     extra("Glosario", glosario, ex)
+    extra("Índice alfabético", indice_alfabetico)
+    if len(libro.paginas) % 2 == 0:                    # la contratapa tiene que caer en página par
+        notas(libro)
+    contratapa(libro, alm)
+    # las referencias "⟦p:clave⟧" de "Véase también" y del árbol, con el número de página real
+    libro.paginas = [re.sub(r"⟦p:([A-Za-z_]+)⟧", lambda m: str(libro.refs.get(m.group(1), "?")), pg)
+                     for pg in libro.paginas]
     hoja = Libro()
     presentacion(hoja, ex, libro.indice, cuentas)
     libro.paginas[1] = hoja.paginas[0].replace("<b>1</b></div>", "<b>2</b></div>")

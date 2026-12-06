@@ -11,6 +11,9 @@
   coronas y sus consejos, y las tormentas que Ginebra ve venir.
 - 🎮 **[Cómo jugar](guia/como_jugar.md)**
   Qué nación elegir, qué es distinto a Hearts of Iron IV y cómo no perder en 2102.
+- 📕 **[Enciclopedia Universal del 2100 y Almanaque mundial](enciclopedia_universal/Enciclopedia_Universal_2100.pdf)** (PDF)
+  Los 51 países, dos páginas cada uno, con mapa, cifras y ficha de almanaque; el mapa político y el de las
+  alianzas, banderas, los diez primeros, quién es quién, monedas, récords y un índice alfabético.
 
 ## Las crónicas
 

@@ -238,3 +238,77 @@ h2.extra { font-size: 26pt; font-weight: 800; letter-spacing: -0.02em; border-bo
 .ocho-jefes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 5mm; }
 .ocho-jefes figcaption { font-size: 7.4pt; }
 .campeones i { color: #777; font-style: normal; font-weight: 400; }
+
+/* ---------------- obra de consulta: mapas, referencias, índice (2026-12-06) ---------------- */
+.ubic { display: grid; grid-template-columns: 27mm 1fr; gap: 2.5mm; align-items: center; margin-bottom: 2mm; }
+.ubic .bandera { width: 100%; margin: 0; }
+svg.ubica { width: 100%; height: 20mm; display: block; border: 0.3mm solid #bbb; }
+svg.mapa-grande { width: 100%; height: 93mm; display: block; border: 0.3mm solid #c9c3b6; margin: 1mm 0 3mm; }
+.rot { font: 800 5px "Inter", sans-serif; text-anchor: middle; fill: #1b1b1b; paint-order: stroke; stroke: rgba(255,255,255,0.88);
+       stroke-width: 1.1px; letter-spacing: 0.2px; }
+.num { fill: #fff; stroke: #333; stroke-width: 0.45px; }
+.numt { font: 700 3.7px "Inter", sans-serif; text-anchor: middle; fill: #111; }
+.leyenda { display: grid; grid-template-columns: 1fr 2fr; gap: 6mm; font: 7.4pt/1.35 "Inter", sans-serif; }
+.leyenda h4 { font-size: 9pt; margin-bottom: 1mm; }
+.leyenda ul { list-style: none; padding: 0; margin: 0; }
+.leyenda ul.dos-col { column-count: 2; column-gap: 5mm; }
+.leyenda li { margin-bottom: 0.6mm; break-inside: avoid; }
+.leyenda li i { display: inline-block; width: 3.2mm; height: 3.2mm; border-radius: 0.5mm; vertical-align: -0.5mm; margin-right: 1.4mm; }
+.leyenda li b { display: inline-block; min-width: 3.5mm; }
+.sub-mini { font: italic 8.6pt "Bitstream Charter", serif; color: #555; margin: -1mm 0 2mm; }
+.cifras.dist th, .cifras.dist td { text-align: right; }
+.cifras.dist th:first-child { text-align: left; }
+.cifras.dist tbody th { border-bottom: 0.2mm solid #ddd; font-weight: 700; padding: 0.95mm 1mm; }
+.gris { color: #777; }
+.cifras.alis td { vertical-align: middle; padding: 1.1mm 1mm; }
+.cifras.alis .mini-b { height: 4mm; margin: 0 0.8mm 0 0; }
+.cifras.alis th:nth-child(n+3) { text-align: right; }
+.posibles { list-style: none; padding: 0; margin: 0; font: 8pt/1.4 "Inter", sans-serif; }
+.posibles li { margin-bottom: 1mm; }
+.posibles .mini-b { height: 3.6mm; vertical-align: -0.6mm; }
+.cifras.orgs td { vertical-align: top; }
+.cifras.orgs td:first-child { white-space: normal; width: 52mm; }
+.arbol { display: grid; gap: 2.4mm; margin-top: 3mm; }
+.rama { display: grid; grid-template-columns: 44mm 6mm 1fr; align-items: center; border-top: 0.3mm solid #ccc; padding-top: 2.2mm; }
+.origen { display: grid; grid-template-columns: auto 1fr; gap: 2mm; align-items: center; font: 700 8.6pt/1.2 "Inter", sans-serif; }
+.origen span { grid-column: 1 / -1; font-weight: 400; color: #777; font-size: 7.5pt; }
+.flecha { font: 800 14pt "Inter", sans-serif; color: #999; text-align: center; }
+.hijos { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 4mm; }
+.hijo { display: grid; grid-template-columns: auto 1fr; gap: 2mm; align-items: center; font: 7.6pt/1.25 "Inter", sans-serif; }
+.hijo b { display: block; font-size: 8.4pt; }
+.hijo span { color: #555; display: block; }
+.hijo em { font-style: normal; font-weight: 800; color: #8a5a14; }
+.mini-b.grande { height: 8mm; margin: 0; border: 0.3mm solid #bbb; }
+.cifras.monedas { font-size: 7pt; }
+.cifras.monedas td { padding: 0.55mm 1mm; vertical-align: middle; }
+.cifras.monedas td:first-child { width: 7mm; }
+.cifras.monedas td:nth-child(2) { white-space: nowrap; font-weight: 700; }
+.cifras.monedas td.gris { font-size: 6.6pt; }
+.cifras.monedas .mini-b { height: 3.4mm; margin: 0; }
+.cifras.canasta th:nth-child(n+2) { text-align: right; }
+.nota { font: italic 9pt "Bitstream Charter", serif; color: #444; margin-top: 2mm; }
+.vease { position: absolute; left: 13mm; right: 13mm; bottom: 11.6mm; font: 6.9pt "Inter", sans-serif; color: #444;
+         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vease b { color: var(--c, #333); }
+.alfabetico { column-count: 3; column-gap: 6mm; font: 7pt/1.3 "Inter", sans-serif; }
+.alfabetico h4 { font-size: 11pt; font-weight: 800; border-bottom: 0.5mm solid #222; margin: 2mm 0 1mm; break-after: avoid; }
+.alfabetico ul { list-style: none; padding: 0; margin: 0; }
+.alfabetico li { display: flex; justify-content: space-between; gap: 2mm; break-inside: avoid; }
+.alfabetico li span { color: #555; white-space: nowrap; }
+.renglones { height: 240mm; background: repeating-linear-gradient(transparent 0, transparent 7.6mm, #cfcac0 7.6mm, #cfcac0 7.9mm); }
+.tapa-texto.contra p { font-size: 13pt; max-width: 165mm; }
+.precio { display: flex; align-items: center; gap: 5mm; margin-top: 6mm; }
+.precio svg.barras { width: 34mm; height: 17mm; display: block; }
+.precio span { font: 600 9pt "Inter", sans-serif; opacity: 0.9; }
+svg.mapa-grande.bajo { height: 78mm; }
+.cifras.alis { font-size: 7pt; }
+.cifras.alis td { padding: 0.6mm 1mm; }
+.cifras.orgs { font-size: 6.9pt; }
+.cifras.orgs td { padding: 0.6mm 1mm; }
+.cifras.monedas td.gris { font-size: 6.5pt; }
+.cifras.monedas td:nth-child(3) { white-space: nowrap; }
+.indice { font-size: 8.1pt; }
+.indice li { padding: 0.45mm 0; }
+.presenta { margin: 3mm 0 4mm; }
+.cifras.ejercitos td:nth-child(3) { white-space: normal; }
+.cifras.ejercitos th { text-align: left !important; }

@@ -408,13 +408,13 @@ articulos:
     Eurasia Atómica no tiene más de tres bombas, pero sus vecinos no lo saben. Esa duda vale más que cualquier
     ejército.
   datos:
-    capital: el Búnker (bajo Cheliábinsk)
+    capital: el Búnker (bajo los Urales)
     poblacion: 160 millones
-    superficie: 15 millones de km²
+    superficie: 4,8 millones de km²
     pbi: secreto
     pbi_hab: secreto
     moneda: cupones de grano
-    idiomas: ruso, ucraniano, kazajo
+    idiomas: ruso, ucraniano, bielorruso
     gobierno: Caudillismo atómico
     jefe: Atamán Oleksandr Grigorenko
     fundacion: un año después de la Horda
@@ -449,7 +449,7 @@ articulos:
   datos:
     capital: la capital original de las Tierras Sin Ley
     poblacion: 70 millones
-    superficie: 4,9 millones de km²
+    superficie: 11 millones de km² en tres continentes
     pbi: 0,28 billones de CG
     pbi_hab: 4.000 CG
     moneda: Bono de la Muralla

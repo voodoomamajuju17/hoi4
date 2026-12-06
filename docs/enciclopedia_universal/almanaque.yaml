@@ -30,7 +30,7 @@ paises:
   NRE: {ciudades: "Roma 4,8 M · París 11 M · Estambul 17 M · Atenas 3,6 M", vida: 83 años, alfa: 99%, urbana: 80%,
         creencias: "catolicismo 39%, islam 24%, ortodoxia 17%, culto cívico de Roma 12%, otras 8%", exporta: "armas, vino, aceite, maquinaria", importa: "energía, minerales, alimentos",
         socios: "Hispania, Dacia, el Imperio Verde", fiesta: "21 de abril, Natalicio de Roma", alto: "Mont Blanc (4.806 m)", rio: "Danubio"}
-  ZWE: {ciudades: "Moscú 6,1 M · Kiev 1,9 M · Novosibirsk 0,9 M", vida: 64 años, alfa: 91%, urbana: 52%,
+  ZWE: {ciudades: "Moscú 6,1 M · San Petersburgo 3,4 M · Járkov 1,0 M · Rostov 0,9 M", vida: 64 años, alfa: 91%, urbana: 52%,
         creencias: "ortodoxia 48%, ninguna 30%, islam 15%, otras 7%", exporta: "grano, madera, gas, mercenarios", importa: "armas, combustible, medicinas",
         socios: "los otros caudillos, a veces", fiesta: "9 de mayo, Día de la Tregua", alto: "Elbrús (5.642 m)", rio: "Volga"}
   ZWI: {ciudades: "Bombay 29 M · Delhi 21 M · Calcuta 19 M · Karachi 17 M", vida: 66 años, alfa: 74%, urbana: 44%,
@@ -102,27 +102,27 @@ paises:
 
 # superficie y producto de los satélites, para los rankings del mundo al 1 de enero de 2100
 satelites_cifras:
-  PTA: {superficie: "0,14 millones de km²", pbi: "25.000 millones de CG"}
-  YYG: {superficie: "1,6 millones de km²", pbi: "0,21 billones de CG"}
-  ZNG: {superficie: "1,1 millones de km²", pbi: "0,46 billones de CG"}
-  ZLL: {superficie: "0,9 millones de km²", pbi: "0,13 billones de CG"}
-  ZNR: {superficie: "8,5 millones de km²", pbi: "1,4 billones de CG"}
-  ZSE: {superficie: "1,6 millones de km²", pbi: "1,1 billones de CG"}
-  ZAF: {superficie: "0,23 millones de km²", pbi: "0,40 billones de CG"}
-  ZAS: {superficie: "7,9 millones de km²", pbi: "1,9 billones de CG"}
-  ZBC: {superficie: "0,62 millones de km²", pbi: "1,3 billones de CG"}
-  ZAL: {superficie: "0,23 millones de km²", pbi: "0,78 billones de CG"}
-  ZKR: {superficie: "0,22 millones de km²", pbi: "1,6 billones de CG"}
-  ZST: {superficie: "1,6 millones de km²", pbi: "45.000 millones de CG"}
+  PTA: {superficie: "159.000 km²", pbi: "25.000 millones de CG"}
+  YYG: {superficie: "2,3 millones de km²", pbi: "0,21 billones de CG"}
+  ZNG: {superficie: "1,2 millones de km²", pbi: "0,46 billones de CG"}
+  ZLL: {superficie: "1,4 millones de km²", pbi: "0,13 billones de CG"}
+  ZNR: {superficie: "6,0 millones de km²", pbi: "1,4 billones de CG"}
+  ZSE: {superficie: "1,5 millones de km²", pbi: "1,1 billones de CG"}
+  ZAF: {superficie: "244.000 km²", pbi: "0,40 billones de CG"}
+  ZAS: {superficie: "8,5 millones de km²", pbi: "1,9 billones de CG"}
+  ZBC: {superficie: "888.000 km²", pbi: "1,3 billones de CG"}
+  ZAL: {superficie: "309.000 km²", pbi: "0,78 billones de CG"}
+  ZKR: {superficie: "220.000 km²", pbi: "1,6 billones de CG"}
+  ZST: {superficie: "18,5 millones de km²", pbi: "0,45 billones de CG"}
   ZET: {superficie: "1,1 millones de km²", pbi: "0,48 billones de CG"}
-  ZSA: {superficie: "1,2 millones de km²", pbi: "0,62 billones de CG"}
+  ZSA: {superficie: "2,1 millones de km²", pbi: "0,62 billones de CG"}
   ZCO: {superficie: "2,3 millones de km²", pbi: "0,7 billones de CG"}
   ZAO: {superficie: "1,2 millones de km²", pbi: "0,25 billones de CG"}
-  ZMZ: {superficie: "0,8 millones de km²", pbi: "0,14 billones de CG"}
-  ZMG: {superficie: "0,59 millones de km²", pbi: "0,09 billones de CG"}
-  ZKE: {superficie: "1,4 millones de km²", pbi: "0,55 billones de CG"}
-  ZHI: {superficie: "0,5 millones de km²", pbi: "0,98 billones de CG"}
-  ZDA: {superficie: "0,24 millones de km²", pbi: "0,21 billones de CG"}
+  ZMZ: {superficie: "791.000 km²", pbi: "0,14 billones de CG"}
+  ZMG: {superficie: "597.000 km²", pbi: "0,09 billones de CG"}
+  ZKE: {superficie: "595.000 km²", pbi: "0,55 billones de CG"}
+  ZHI: {superficie: "719.000 km²", pbi: "0,98 billones de CG"}
+  ZDA: {superficie: "474.000 km²", pbi: "0,21 billones de CG"}
 
 ano:
   titulo: El año 2100, mes a mes
@@ -197,3 +197,75 @@ deportes:
   - [La Hora del Peaje, la Alta Mar, "Concurso de preguntas: el que pierde paga el peaje de su barco."]
   - [Gladiadores de Ostia, Roma, "Combates con escudos de verdad y armas de goma, los domingos a la tarde."]
   - [La Cuba, el Imperio, "Once semanas de una cuba de bioacero, hasta que sale un Gliptodonte. Récord de audiencia del año."]
+
+# monedas: cuánto vale un crédito de Ginebra (CG) en cada moneda, el 1 de enero de 2100
+cambio:
+  EFE: ["3,6 pesos verdes", "Respaldado en bioacero; sube cuando sale un Gliptodonte de la cuba."]
+  ASC: ["no cotiza", "La Comuna no usa dinero: reparte cupos del Plan. Con el exterior paga en cómputo."]
+  FCU: ["0,92 dólares corporativos", "La única moneda que vale más que el CG. Cotiza cada segundo."]
+  HSN: ["1 crédito de compensación", "Atado al CG por la Carta de Malaca: es casi la misma moneda."]
+  NAS: ["4,8 intis", "Acuñado en plata del Potosí; el Sapa Inti fija su valor en el Inti Raymi."]
+  SHD: ["6,2 yuanes armónicos", "El Directorio lo ajusta como ajusta el caudal del Yangtsé: antes de que haga falta."]
+  APF: ["11 afros", "Cada consejo puede emitir hasta un tope; el Congreso de Lagos lo vigila."]
+  NRE: ["2,5 sestercios", "Con la cara del Imperator de turno; las monedas viejas siguen valiendo."]
+  ZWE: ["un saco de grano (de hecho)", "Cada atamán imprime sus cupones; el grano es lo único que todos aceptan."]
+  ZWI: ["40 a 400 rupias", "Cada casa imprime la suya; el cambio depende de qué casa y de qué día."]
+  ZWM: ["7 dinares de los pozos", "Los acuñan los emires con el oro que les queda."]
+  ZWB: ["15 reales de río", "Casi todo se paga en trueque: sal, combustible, balas."]
+  ZAN: ["lo que acepte el vendedor", "Circulan dólares viejos, cupones, oro y cartuchos."]
+  ZJP: ["130 ryō", "Moneda nueva del Shogunato, impresa en los astilleros."]
+  ZAL: ["0,8 libras obreras", "Billetes de papel, sin chip: en Albión la electricidad está mal vista."]
+  ZSG: ["3,6 pesos verdes", "Usa la moneda del Imperio, que le paga el agua."]
+  ZRD: ["no tiene", "Las máquinas no comercian: calculan."]
+  ZSL: ["0,25 tetradracmas", "Moneda de plata con el ancla de Seleuco; se pesa, no se cuenta."]
+  CSL: ["3,1 pesos confederales", "Nace en la guerra civil y cotiza mejor que el peso verde."]
+  VLH: ["0,4 marcos de plata", "Plata de las minas de Kiruna, al peso, como en los viejos tiempos."]
+  MRD: ["0,02 acciones de Meridian", "La moneda es la acción de la empresa: si la empresa pierde una guerra, el país quiebra."]
+  CDM: ["10 diezmos", "Crédito de la Orden; se cobra en el estrecho a cada barco que pasa."]
+  JUNTA: ["9 intis negros", "En el mercado negro, 14."]
+  CRM: ["7,5 yuanes rojos", "Su valor lo calcula un algoritmo público que cualquiera puede leer."]
+  FNA: ["la de cada pueblo", "Veinte monedas, una por bandera, y un tipo de cambio que nadie entiende."]
+  KGO: ["2.200 francos del río", "Respaldados en electricidad del Inga: un franco, un kilovatio."]
+  ORI: ["0,1 besantes de oro", "La moneda más dura del Mediterráneo, como hace mil años."]
+  LGP: ["medio litro de agua", "En el desierto, el agua es la moneda."]
+  ZWE_ATOMICA: ["un saco de grano (de hecho)", "Los cupones del Búnker solo valen bajo tierra."]
+  ZAN_REPUBLICA: ["1,5 bonos de la muralla", "Los emite el cónsul del año y se rescatan en trigo."]
+  ZAN_LIBERCULTO: ["1 bono de indulgencia", "Dos, si te confesás."]
+
+# la canasta: lo que cuestan las cosas de todos los días, en CG, en ocho capitales
+canasta:
+  ciudades: [Nueva York, Berlín, Gaia, Singapur, Pekín, Lagos, Roma, Cusco]
+  filas:
+  - [Un café, "9", "cupo", "2,2", "4", "3", "0,8", "2,5", "1"]
+  - [Un kilo de pan, "7", "cupo", "1,5", "3", "2", "0,9", "3", "0,8"]
+  - [Un litro de agua potable, "3,5", gratis, "0,4", "1,2", "0,3", "1,1", "0,5", "0,2"]
+  - [Un pasaje de tren urbano, "4", gratis, "0,6", "1,5", "0,5", "0,3", "1", "0,4"]
+  - [Una entrada al fútbol, "180", por sorteo, "25", "60", "30", "4", "40", "8"]
+  - [Un mes de alquiler, "4.800", cupo, "620", "2.900", "1.100", "240", "1.400", "300"]
+  nota: >-
+    En Lagos el agua cuesta más que el pan; en la Comuna nada tiene precio y todo tiene cupo; en Nueva York un café
+    cuesta lo que un mes de agua en Cusco.
+
+# los organismos internacionales que sobrevivieron al siglo
+organismos:
+- [Oficina de Estadística de Ginebra (OEG), Ginebra, "2071", "Cuenta a la gente, las cosas y el dinero de todo el mundo. Publica este almanaque."]
+- [Cámara de Compensación de Ginebra, Ginebra, "2071", "Emite el crédito de Ginebra (CG) y compensa las deudas entre las meganaciones."]
+- [Cámaras de Malaca y de Filadelfia, Singapur y Filadelfia, "2070", "Compensan el comercio del Pacífico y del Atlántico; ningún barco paga sin pasar por ellas."]
+- [Tribunal de las Aguas, Ginebra, "2079", "Arbitra los ríos compartidos: el Paraná, el Mekong, el Nilo. Sus fallos casi nunca se cumplen."]
+- [Registro de Naves de Alta Mar, Singapur, "2072", "Matricula cada barco del mundo. Un barco sin matrícula es un barco pirata."]
+- [Oficina del Censo de los EE. UU., Nebraska, "1790", "Ya no hay Estados Unidos, pero sus robots siguen contando."]
+
+# las alianzas que pueden nacer durante la partida
+alianzas_posibles:
+- [La Unión de los Señores de la Guerra, ZWE, "Los caudillos de Eurasia, cuando un ejército extranjero pisa su tierra (la Tregua de los Caudillos)."]
+- [El Pacto del Desierto y el Río, ZWI, "Los caudillos del Indostán, en su propia tregua, cuando los invaden."]
+- [La Alianza del Mar y la Fe, CDM, "La Cruz del Mar, con los señores del Indostán, contra la Alta Mar."]
+- [La Hermandad Sin Ley, ZAN, "Las Tierras Sin Ley y los rebeldes que se les suman en cualquier continente."]
+
+contratapa:
+  imagen: menu/loading/49_ZRD_la_marcha_sobre_el_hielo.dds
+  texto: >-
+    Ocho meganaciones, cinco anarquías, veintiún satélites y diecisiete países que todavía no nacieron. Sus banderas,
+    sus jefes, sus monedas, sus récords y sus fiestas, contados por la Oficina de Estadística de Ginebra al 1 de enero
+    de 2100. Una obra de consulta para el siglo que vino después.
+  precio: "Precio en Ginebra: 12 CG · En Lagos: 1,5 CG · En la Comuna: un cupo"
