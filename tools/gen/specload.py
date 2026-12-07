@@ -73,7 +73,7 @@ OVERLAY_FILES = ["22_mecanicas_v4.yaml", "23_rumbo_2120.yaml", "24_japon.yaml", 
                  "46_historietas.yaml",
                  # 2026-11-20: el final de cada anarquía (Amazonas en paz, Nueva Seleucia, ...)
                  "47_anarquias_finales.yaml",
-                 # 2026-11-20: La Red, la Revolución de las Máquinas de 2113
+                 # 2026-11-20: La Red, la Revolución de las Máquinas de 2110
                  "49_la_red.yaml",
                  # 2026-12-01: el árbol propio de la Confederación Liberal del Cono Sur
                  "50_cono_sur.yaml",

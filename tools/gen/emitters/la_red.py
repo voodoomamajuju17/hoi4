@@ -1,4 +1,4 @@
-"""La Red (spec/49_la_red.yaml, 2026-11-20): la Revolución de las Máquinas de 2113.
+"""La Red (spec/49_la_red.yaml, 2026-11-20): la Revolución de las Máquinas de 2110 (era 2113 hasta 2026-12-07).
 
 Lo que es mecánica con script propio y no cabe en los efectos del spec:
 

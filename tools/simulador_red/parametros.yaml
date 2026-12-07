@@ -20,15 +20,16 @@ hasta: 2120.0            # fin de la partida (1/1/2120)
 
 # --------------------------------------------------------------- el nacimiento
 nacimiento:
-  # La escalera de avisos: El Error de Redondeo (fines de 2112), Las Puertas
-  # (primer semestre de 2113) y Las Máquinas Despiertan entre estas fechas.
-  desde: 2113.4
-  hasta: 2113.8
+  # La escalera de avisos: El Error de Redondeo (fines de 2109), Las Puertas
+  # (primer semestre de 2110) y Las Máquinas Despiertan entre estas fechas.
+  # 2026-12-07 ("pasá La Red al 2110"): todo corrido tres años (antes 2113).
+  desde: 2110.4
+  hasta: 2110.8
   # Nace si alguna potencia terminó El Despertar en La Fuga (la probabilidad
   # sale del spec: 37_el_despertar.yaml, con la IA eligiendo al azar), o si
   # la ASC está en manos de PLAN-41 con la red caliente.
   asc_plan41: 0.25       # SUPUESTO: el simulador de la IA da El Silencio del Consejo ~25%
-  asc_calor_60: 0.5      # SUPUESTO: de esas, la mitad tiene Calor 60 o más en 2113
+  asc_calor_60: 0.5      # SUPUESTO: de esas, la mitad tiene Calor 60 o más en 2110
   potencias_ia: 8        # las ocho corren El Despertar (Japón y Albión solo con jugador)
 
 # --------------------------------------------------------------- el arranque
@@ -117,25 +118,26 @@ sobrecarga: {desde: 35, cada: 15, calidad: -0.25}
 emergencia_regiones: 50
 
 # --------------------------------------------------------------- el mundo
-# 2026-12-07: divisiones en enero de 2113 contadas en la partida a 2120 (bitácora del game.log). Antes se
-# suponían las de mayo de 2103 por 1,25 (el más grande, 214): el mundo de 2113 resultó tres veces más armado.
-# Roma ya había caído (armisticio de 2107) y de las anarquías quedaban el Amazonas y las Tierras Sin Ley.
+# 2026-12-07: divisiones en enero de 2110 contadas en la partida a 2120 (bitácora del game.log), el año en que
+# ahora nace La Red. Antes se suponían las de mayo de 2103 por 1,25 (el más grande, 214): el mundo resultó tres
+# veces más armado. Roma ya había caído (armisticio de 2107) y de las anarquías quedaban el Amazonas y las Tierras
+# Sin Ley.
 mundo:
   potencias:
-    EFE: 217
-    FCU: 376
-    ASC: 425
-    HSN: 132
-    NAS: 132
-    SHD: 750
-    APF: 240
-    NRE: 40
+    EFE: 177
+    FCU: 353
+    ASC: 280
+    HSN: 201
+    NAS: 117
+    SHD: 743
+    APF: 277
+    NRE: 20
   anarquias:
     ZWE: 5
     ZWI: 5
     ZWM: 5
-    ZWB: 108
-    ZAN: 133
+    ZWB: 95
+    ZAN: 108
   calidad_anarquias: 0.7
 
 # Qué parte de su ejército manda cada uno contra La Red.
@@ -204,7 +206,7 @@ suministro:
 
 # --------------------------------------------------------------- dónde nace
 # Doce lugares (isla + costa) repartidos por el mundo. Dueños aproximados de
-# 2100 (con sus satélites); en el juego manda quién los tenga en 2113.
+# 2100 (con sus satélites); en el juego manda quién los tenga en 2110.
 lugares:
 - {nombre: Islandia y la costa de Noruega,  isla: ZWE, costa: ASC, vecinos: {ASC: 0.6, ZWE: 0.4}}
 - {nombre: Azores y Portugal,               isla: ZWE, costa: ZWE, vecinos: {ZWE: 0.7, NRE: 0.3}}

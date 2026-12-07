@@ -1,6 +1,6 @@
 # Simulador de La Red: ¿muy chica, muy grande o a la medida?
 
-2000 partidas por fila, semilla 2113, desde que nace (2113) hasta el 1/1/2120. Los números de diseño están en `tools/simulador_red/parametros.yaml`; lo que decide el juego (el mapa, las batallas, cuánto manda la IA) está simplificado y marcado como SUPUESTO. Es un dado cargado, no el juego: sirve para comparar diseños, no para predecir una partida.
+2000 partidas por fila, semilla 2113, desde que nace (2110) hasta el 1/1/2120. Los números de diseño están en `tools/simulador_red/parametros.yaml`; lo que decide el juego (el mapa, las batallas, cuánto manda la IA) está simplificado y marcado como SUPUESTO. Es un dado cargado, no el juego: sirve para comparar diseños, no para predecir una partida.
 
 **Cómo se clasifica una partida.** *Trámite*: muere antes de 9 meses o nunca pasa de 10 regiones. *Se come el mundo*: llega a 80 regiones o sigue en 2120 con 40 o más. *A la medida*: todo lo demás.
 
@@ -14,26 +14,26 @@ Con los parámetros del archivo (la IA que limita con La Red manda el 30% de su 
 
 | | |
 |---|---|
-| Trámite | 13% |
-| A la medida | 85% |
-| Se come el mundo | 2% |
-| Regiones en su mejor momento (10% / mitad / 90%) | 9 / 17 / 35 |
-| Muere (10% / mitad / 90% de las que mueren) | dic 2114 / sep 2115 / jun 2117 |
+| Trámite | 7% |
+| A la medida | 88% |
+| Se come el mundo | 5% |
+| Regiones en su mejor momento (10% / mitad / 90%) | 10 / 18 / 43 |
+| Muere (10% / mitad / 90% de las que mueren) | dic 2111 / nov 2112 / sep 2115 |
 | Sigue viva el 1/1/2120 | 9% |
-| Le terminan al menos un Código de Apagado | 84% (el primero, la mitad antes de jun 2115) |
-| Códigos por partida (media) | 1.0 |
-| Depósito más grande (mitad de las partidas) | 46 divisiones esperando suministro |
-| Brotes por partida (prenden / los aplasta la guarnición) | 4.6 / 0.7 |
+| Le terminan al menos un Código de Apagado | 85% (el primero, la mitad antes de jun 2112) |
+| Códigos por partida (media) | 1.1 |
+| Depósito más grande (mitad de las partidas) | 50 divisiones esperando suministro |
+| Brotes por partida (prenden / los aplasta la guarnición) | 6.8 / 1.8 |
 
 **Hasta qué etapa llega:**
 
 | Etapa | llega | la mitad la abre antes de |
 |---|---|---|
 | 0. El Nodo | 100% | al nacer |
-| 1. La Red se Extiende | 100% | mar 2114 |
-| 2. Conciencia Distribuida | 57% | feb 2115 |
-| 3. El Enjambre | 12% | jul 2115 |
-| 4. La Singularidad | 9% | oct 2116 |
+| 1. La Red se Extiende | 100% | feb 2111 |
+| 2. Conciencia Distribuida | 62% | mar 2112 |
+| 3. El Enjambre | 14% | ago 2112 |
+| 4. La Singularidad | 12% | jul 2114 |
 
 ## Los tres caminos
 
@@ -41,12 +41,12 @@ Cada camino forzado en todas las partidas (la IA real elige al azar, como el cas
 
 | Camino | trámite / medida / se come | regiones en su mejor momento (media / mitad) | sigue viva en 2120 | Códigos (media) |
 |---|---|---|---|---|
-| Sin camino (versión 3) | 14% / 85% / 1% | 19 / 17 | 7% | 1.0 |
-| La Plaga | 12% / 85% / 2% | 20 / 17 | 9% | 0.9 |
-| La Marea | 14% / 85% / 1% | 20 / 17 | 6% | 1.0 |
-| El Susurro | 7% / 90% / 3% | 21 / 18 | 14% | 1.0 |
+| Sin camino (versión 3) | 11% / 86% / 3% | 20 / 17 | 6% | 1.0 |
+| La Plaga | 9% / 86% / 5% | 22 / 17 | 8% | 1.0 |
+| La Marea | 10% / 89% / 1% | 21 / 17 | 4% | 1.1 |
+| El Susurro | 7% / 88% / 5% | 23 / 18 | 10% | 1.1 |
 
-**Balance:** el más fuerte (El Susurro) llega en su mejor momento a 1.08 veces las regiones del más débil (La Plaga); dentro de la regla de 1,3.
+**Balance:** el más fuerte (El Susurro) llega en su mejor momento a 1.08 veces las regiones del más débil (La Marea); dentro de la regla de 1,3.
 
 ## El riesgo grande: cuánto manda la IA contra La Red
 
@@ -54,11 +54,11 @@ Es lo que el simulador no puede saber y lo que más cambia el resultado. *Rígid
 
 | La IA vecina manda | Rígida: trámite / medida / se come | Elástica: trámite / medida / se come | Elástica: llega a La Singularidad |
 |---|---|---|---|
-| 10% de su ejército | 1% / 89% / 11% | 0% / 94% / 6% | 30% |
-| 20% de su ejército | 6% / 89% / 5% | 4% / 93% / 3% | 14% |
-| 30% de su ejército | 21% / 75% / 3% | 13% / 85% / 2% | 9% |
-| 40% de su ejército | 27% / 71% / 2% | 15% / 83% / 1% | 6% |
-| 50% de su ejército | 43% / 56% / 1% | 26% / 73% / 1% | 4% |
+| 10% de su ejército | 1% / 79% / 20% | 0% / 85% / 15% | 39% |
+| 20% de su ejército | 7% / 81% / 12% | 4% / 88% / 8% | 22% |
+| 30% de su ejército | 17% / 79% / 4% | 7% / 88% / 5% | 12% |
+| 40% de su ejército | 33% / 64% / 3% | 16% / 81% / 3% | 8% |
+| 50% de su ejército | 39% / 59% / 3% | 24% / 74% / 2% | 5% |
 
 ## Lugar fijo o al azar
 
@@ -66,32 +66,32 @@ Qué parte de todas las regiones que toma La Red le saca a una sola nación (la 
 
 | | se lleva la más castigada | la más castigada es |
 |---|---|---|
-| Al azar entre 12 lugares | 59% de lo que toma | APF 14%, SHD 10%, ZAN 10%, HSN 9% |
-| Siempre en el mismo lugar | 55% de lo que toma | ASC 70%, SHD 14%, FCU 5%, EFE 2% |
+| Al azar entre 12 lugares | 58% de lo que toma | APF 16%, ZAN 10%, EFE 10%, ASC 9% |
+| Siempre en el mismo lugar | 64% de lo que toma | ASC 94%, ZWB 2%, SHD 1%, ZAN 1% |
 
 **Dónde nace** (con el lugar al azar):
 
 | Lugar | trámite / medida / se come |
 |---|---|
-| Islandia y la costa de Noruega | 32% / 67% / 1% |
-| Azores y Portugal | 0% / 97% / 3% |
-| Sicilia y Túnez | 0% / 99% / 1% |
-| Madagascar y Mozambique | 0% / 100% / 0% |
-| Socotra y Adén | 0% / 99% / 1% |
-| Sri Lanka y el sur de la India | 0% / 93% / 7% |
-| Taiwán y Fujian | 80% / 20% / 0% |
-| Tasmania y Victoria | 0% / 96% / 4% |
-| Hawái y Baja California | 11% / 89% / 0% |
-| Cuba y Florida | 25% / 75% / 0% |
-| Galápagos y Guayaquil | 0% / 97% / 3% |
-| Malvinas y la Patagonia | 0% / 99% / 1% |
+| Islandia y la costa de Noruega | 1% / 97% / 3% |
+| Azores y Portugal | 0% / 88% / 12% |
+| Sicilia y Túnez | 1% / 95% / 4% |
+| Madagascar y Mozambique | 1% / 94% / 6% |
+| Socotra y Adén | 0% / 97% / 3% |
+| Sri Lanka y el sur de la India | 0% / 83% / 17% |
+| Taiwán y Fujian | 69% / 31% / 0% |
+| Tasmania y Victoria | 0% / 97% / 3% |
+| Hawái y Baja California | 5% / 94% / 1% |
+| Cuba y Florida | 19% / 80% / 1% |
+| Galápagos y Guayaquil | 0% / 94% / 6% |
+| Malvinas y la Patagonia | 0% / 95% / 5% |
 
 ## Con plaga o sin plaga
 
 | | trámite / medida / se come | regiones en su mejor momento (mitad) |
 |---|---|---|
-| Con brotes (una región al azar con divisiones) | 13% / 85% / 2% | 17 |
-| Sin brotes | 25% / 75% / 0% | 16 |
+| Con brotes (una región al azar con divisiones) | 7% / 88% / 5% | 18 |
+| Sin brotes | 19% / 81% / 0% | 16 |
 
 ## Si sale más fuerte o más débil
 
@@ -99,8 +99,8 @@ Divisiones y calidad del arranque (la calidad es cuánto pelea una división de 
 
 | divisiones \ calidad | 2.4 | 2.7 | 3.0 | 3.3 |
 |---|---|---|---|---|
-| 45 | 3% / 9% | 2% / 17% | 1% / 27% | 2% / 33% |
-| 70 | 2% / 15% | 2% / 18% | 2% / 33% | 2% / 42% |
-| 90 | 5% / 18% | 2% / 27% | 2% / 38% | 2% / 48% |
-| 120 | 5% / 23% | 1% / 34% | 2% / 45% | 2% / 55% |
+| 45 | 2% / 19% | 2% / 32% | 1% / 42% | 2% / 56% |
+| 70 | 4% / 25% | 1% / 38% | 3% / 47% | 1% / 67% |
+| 90 | 5% / 29% | 3% / 43% | 3% / 53% | 3% / 66% |
+| 120 | 4% / 31% | 3% / 48% | 2% / 64% | 0% / 71% |
 

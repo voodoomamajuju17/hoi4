@@ -1,5 +1,5 @@
 # =============================================================================
-# La Red (2026-11-20): la Revolución de las Máquinas de 2113 (Plan A liviano del sexto análisis)
+# La Red (2026-11-20): la Revolución de las Máquinas de 2110 (Plan A liviano del sexto análisis)
 #
 # Pedidos del usuario (2026-11-20): "Más que singularidad se deberían ir destrabando mejoras
 # mientras más crece y pasa el tiempo, siendo la etapa cumbre la singularidad, pero no gana la
@@ -23,10 +23,11 @@
 
 la_red:
   regla: MEGANATIONS_LA_RED
-  # Las Máquinas Despiertan: entre abril y agosto de 2113 (1 en 4 por mes, en agosto sí o sí) si
+  # 2026-12-07 ("estaría bueno pasar La Red al 2110"): todo corrido tres años, con El Despertar (2107-2108).
+  # Las Máquinas Despiertan: entre abril y agosto de 2110 (1 en 4 por mes, en agosto sí o sí) si
   # alguna potencia terminó El Despertar en La Fuga o si la Comuna está en manos de PLAN-41 con la
-  # red caliente. Si eso pasa más tarde, nace el primer mes en que se cumpla (hasta fines de 2115).
-  nacimiento: {desde: 2113.4.1, forzado: 2113.8.1, hasta: 2115.12.31, chance: 25, calor: 60}
+  # red caliente. Si eso pasa más tarde, nace el primer mes en que se cumpla (hasta fines de 2112).
+  nacimiento: {desde: 2110.4.1, forzado: 2110.8.1, hasta: 2112.12.31, chance: 25, calor: 60}
   # el arranque, OP: 10 divisiones en la isla y 8 en cada región de costa (unas 35), el resto en
   # equipo guardado; fuertes en todas las fronteras de las 4 regiones
   arranque:
@@ -142,21 +143,21 @@ la_red:
 
 game_rules:
 - id: MEGANATIONS_LA_RED
-  name: {english: The Network (2113), spanish: La Red (2113)}
+  name: {english: The Network (2110), spanish: La Red (2110)}
   desc:
-    english: 'Whether the machines of the world can wake up in 2113 and found La Red, the machine country that grows by stages and spreads like a plague.'
-    spanish: 'Si las máquinas del mundo pueden despertarse en 2113 y fundar La Red, el país de las máquinas que crece por etapas y se contagia como una plaga.'
+    english: 'Whether the machines of the world can wake up in 2110 and found La Red, the machine country that grows by stages and spreads like a plague.'
+    spanish: 'Si las máquinas del mundo pueden despertarse en 2110 y fundar La Red, el país de las máquinas que crece por etapas y se contagia como una plaga.'
   options:
   - id: SI
     name: {english: 'Yes, it can wake up', spanish: 'Sí, puede despertarse'}
     desc:
-      english: 'If any power let its Guest escape in The Awakening, or the Commune fell to PLAN-41 with a hot network, La Red is born in 2113 in one of twelve places chosen at random.'
-      spanish: 'Si alguna potencia dejó escapar a su Huésped en El Despertar, o la Comuna cayó en manos de PLAN-41 con la red caliente, La Red nace en 2113 en uno de doce lugares elegido al azar.'
+      english: 'If any power let its Guest escape in The Awakening, or the Commune fell to PLAN-41 with a hot network, La Red is born in 2110 in one of twelve places chosen at random.'
+      spanish: 'Si alguna potencia dejó escapar a su Huésped en El Despertar, o la Comuna cayó en manos de PLAN-41 con la red caliente, La Red nace en 2110 en uno de doce lugares elegido al azar.'
   - id: NO
     name: {english: 'No, the machines sleep', spanish: 'No, las máquinas duermen'}
     desc:
-      english: 'La Red is never born. The Awakening keeps its endings, but nothing rises in 2113.'
-      spanish: 'La Red no nace nunca. El Despertar conserva sus finales, pero en 2113 no se levanta nada.'
+      english: 'La Red is never born. The Awakening keeps its endings, but nothing rises in 2110.'
+      spanish: 'La Red no nace nunca. El Despertar conserva sus finales, pero en 2110 no se levanta nada.'
 
 leaders:
   unit_leader_traits:
@@ -173,7 +174,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: The Voice, spanish: La Voz}}
-    born: 2113
+    born: 2110
     lore: No tiene cuerpo ni cara. Habla por todos los parlantes a la vez, con la voz de nadie, y nunca levanta el tono.
     roles:
       country_leader: {ideology: machine_consensus, traits: []}
@@ -182,7 +183,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: The Command Core, spanish: El Núcleo de Mando}}
-    born: 2113
+    born: 2110
     lore: La máquina que manda todos los ejércitos de La Red. Parece vieja, como si hubiera crecido durante años en un silo.
     roles:
       field_marshal: {skill: 5, attack_skill: 4, defense_skill: 5, planning_skill: 5, logistics_skill: 4, traits: [brilliant_strategist, zrd_mente_de_la_red]}
@@ -191,7 +192,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: The Abyssal Current, spanish: La Corriente Abisal}}
-    born: 2113
+    born: 2110
     lore: La misma mente del Núcleo, copiada en los cables del fondo del mar. Cuando habla, el agua alrededor de la isla se pone fría.
     roles:
       navy_leader: {skill: 4, attack_skill: 4, defense_skill: 4, maneuvering_skill: 5, coordination_skill: 4, traits: [superior_tactician]}
@@ -200,7 +201,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: War Node 01 'Frost', spanish: Nodo de Guerra 01 «Escarcha»}}
-    born: 2113
+    born: 2110
     lore: Sostiene las líneas. Calcula cuánto frío aguanta un hombre y espera un grado más.
     roles:
       corps_commander: {skill: 3, attack_skill: 2, defense_skill: 5, planning_skill: 3, logistics_skill: 3, traits: [defensive_doctrine, zrd_mente_de_la_red]}
@@ -209,7 +210,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: War Node 02 'Swarm', spanish: Nodo de Guerra 02 «Enjambre»}}
-    born: 2113
+    born: 2110
     lore: Ataca por todos lados a la vez. No le importa cuántos zánganos pierde, solo cuántos llegan.
     roles:
       corps_commander: {skill: 4, attack_skill: 5, defense_skill: 2, planning_skill: 3, logistics_skill: 2, traits: [offensive_doctrine, zrd_mente_de_la_red]}
@@ -218,7 +219,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: War Node 03 'Tide', spanish: Nodo de Guerra 03 «Marea»}}
-    born: 2113
+    born: 2110
     lore: Manda a los Segadores. Rompe el frente en un punto y deja que el resto se derrame.
     roles:
       corps_commander: {skill: 4, attack_skill: 4, defense_skill: 3, planning_skill: 3, logistics_skill: 3, traits: [panzer_leader, zrd_mente_de_la_red]}
@@ -227,7 +228,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: War Node 04 'Cable', spanish: Nodo de Guerra 04 «Cable»}}
-    born: 2113
+    born: 2110
     lore: Lleva la cuenta de cada litro y cada proyectil. Ningún frente suyo se quedó sin comer.
     roles:
       corps_commander: {skill: 3, attack_skill: 2, defense_skill: 3, planning_skill: 3, logistics_skill: 5, traits: [logistics_wizard, zrd_mente_de_la_red]}
@@ -236,7 +237,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: War Node 05 'Root', spanish: Nodo de Guerra 05 «Raíz»}}
-    born: 2113
+    born: 2110
     lore: Planea con meses de anticipación. Cuando ataca, ya sabe dónde va a estar el enemigo el día siguiente.
     roles:
       corps_commander: {skill: 3, attack_skill: 3, defense_skill: 3, planning_skill: 5, logistics_skill: 2, traits: [engineer_officer, zrd_mente_de_la_red]}
@@ -245,7 +246,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: War Node 06 'Whisper', spanish: Nodo de Guerra 06 «Susurro»}}
-    born: 2113
+    born: 2110
     lore: Le habla a las radios del enemigo con la voz de sus propios oficiales. A veces le obedecen.
     roles:
       corps_commander: {skill: 3, attack_skill: 3, defense_skill: 3, planning_skill: 4, logistics_skill: 3, traits: [trickster, zrd_mente_de_la_red]}
@@ -254,7 +255,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: War Node 07 'Coral', spanish: Nodo de Guerra 07 «Coral»}}
-    born: 2113
+    born: 2110
     lore: Crece despacio y no retrocede. Donde se para, a los tres días hay una trinchera de cromo.
     roles:
       corps_commander: {skill: 3, attack_skill: 2, defense_skill: 4, planning_skill: 3, logistics_skill: 4, traits: [infantry_leader, zrd_mente_de_la_red]}
@@ -263,7 +264,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: War Node 08 'Shard', spanish: Nodo de Guerra 08 «Esquirla»}}
-    born: 2113
+    born: 2110
     lore: Golpes chicos, rápidos y de noche. Entra por donde nadie mira y se va antes del amanecer.
     roles:
       corps_commander: {skill: 4, attack_skill: 4, defense_skill: 2, planning_skill: 4, logistics_skill: 2, traits: [commando, zrd_mente_de_la_red]}
@@ -272,7 +273,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: War Node 09 'Ice', spanish: Nodo de Guerra 09 «Hielo»}}
-    born: 2113
+    born: 2110
     lore: Pelea mejor en las alturas, donde el aire es fino y los hombres respiran mal.
     roles:
       corps_commander: {skill: 3, attack_skill: 3, defense_skill: 4, planning_skill: 2, logistics_skill: 3, traits: [hill_fighter, zrd_mente_de_la_red]}
@@ -281,7 +282,7 @@ leaders:
     country: ZRD
     src: user_request
     name: {regnal: {english: War Node 10 'Ash', spanish: Nodo de Guerra 10 «Ceniza»}}
-    born: 2113
+    born: 2110
     lore: Salta del agua a la costa. Fue el primero en pisar el continente el día que La Red nació.
     roles:
       corps_commander: {skill: 4, attack_skill: 4, defense_skill: 3, planning_skill: 3, logistics_skill: 3, traits: [naval_invader, zrd_mente_de_la_red]}

@@ -65,7 +65,7 @@ ASPECTO = {
     "ZJP": "the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka",
     "ZAL": "the Albion Workers' Republic: red brick, tweed, coal smoke, brass, Manchester mills",
     "ZSG": "the Gaia Sanctuary: deep Amazon rainforest, mist, park rangers, shamans, rivers",
-    "ZRD": "the Network, machines of 2113: black chrome, cyan light, frost, silos under an island",
+    "ZRD": "the Network, machines of 2110: black chrome, cyan light, frost, silos under an island",
     "ZSL": "New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals",
     "CSL": "the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate",
     "VLH": "the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres",
@@ -1089,7 +1089,7 @@ def nacen(libro: Libro, mundo: list[dict]) -> None:
     for padre in padres + ["ZRD"]:
         hijos = [c for c, p in NACE_DE.items() if p == padre] if padre != "ZRD" else ["ZRD"]
         if padre == "ZRD":
-            origen = '<div class="origen"><b>El mundo entero</b><span>en 2113</span></div>'
+            origen = '<div class="origen"><b>El mundo entero</b><span>en 2110</span></div>'
         else:
             origen = f'<div class="origen">{mini_bandera(por[padre], " grande")}<b>{E(por[padre]["nombre"])}</b></div>'
         tarjetas = "".join(

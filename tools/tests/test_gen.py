@@ -2680,14 +2680,14 @@ def test_despertar() -> None:
         ev = " ".join((mod / "events/meganations_despertar.txt").read_text(encoding="utf-8").split())
         finales = [i for i in range(101, 113) if f"id = meganations_despertar.{i} " in ev]
         check("Despertar: 12 finales distintos", len(finales) == 12, str(finales))
-        check("Despertar: cada final deja su bandera para la Revolución de las Máquinas de 2113",
+        check("Despertar: cada final deja su bandera para la Revolución de las Máquinas de 2110 (antes 2113)",
               ev.count("set_global_flag = MEGANATIONS_despertar_") + ev.count("set_country_flag = MEGANATIONS_despertar_") >= 12,
               ev[:200])
         se = " ".join((mod / "common/scripted_effects/meganations_effects.txt").read_text(encoding="utf-8").split())
         pg = se[se.index("MEGANATIONS_pulso_grandes = {"):][:600]
         arr = se[se.index("MN2110_av_arranque = {"):][:1500]
-        check("Despertar: arranca desde el pulso de las grandes potencias, en marzo de 2110",
-              "MN2110_av_arranque = yes" in pg and "date > 2110.2.28" in arr
+        check("Despertar: arranca desde el pulso de las grandes potencias, en marzo de 2107",
+              "MN2110_av_arranque = yes" in pg and "date > 2107.2.28" in arr   # 2026-12-07: tres años antes
               and "country_event = { id = meganations_despertar.5002" in arr, arr[:400])
         check("Despertar: Japón y Albión solo si los juega una persona",
               "AND = { tag = ZJP is_ai = no }" in arr and "AND = { tag = ZAL is_ai = no }" in arr, arr[:600])
@@ -7578,8 +7578,10 @@ def test_partida_2120() -> None:
     from tools.simulador_red import modelo as _mr
     p = yaml.safe_load((REPO_ROOT / "tools/simulador_red/parametros.yaml").read_text(encoding="utf-8"))
     spec_red = specload.load(REPO_ROOT / "spec").raw["la_red"]["arranque"]
-    check("La Red: el simulador usa la misma escala que el spec y el mundo de 2113 de la partida",
-          p["arranque"]["escala"] == spec_red["escala"] and abs(_mr.escala(p) - 3.0) < 1e-9
+    check("La Red: el simulador usa la misma escala que el spec, el mundo de 2110 de la partida y nace en 2110",
+          p["arranque"]["escala"] == spec_red["escala"] and abs(_mr.escala(p) - 743 / 250) < 1e-9
+          and int(p["nacimiento"]["desde"]) == 2110
+          and str(specload.load(REPO_ROOT / "spec").raw["la_red"]["nacimiento"]["desde"]).startswith("2110")
           and p["arranque"]["divisiones"] == sum(spec_red["isla"].values()) + 3 * sum(spec_red["costa"].values()),
           str(p["arranque"]))
 

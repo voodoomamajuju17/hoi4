@@ -64,7 +64,7 @@ def informe(p: dict, fin: dict[str, float], n: int) -> str:
     w = out.append
     etapas = [e["nombre"] for e in p["etapas"]]
     w("# Simulador de La Red: ¿muy chica, muy grande o a la medida?\n")
-    w(f"{n} partidas por fila, semilla {p['semilla']}, desde que nace (2113) hasta el 1/1/2120. "
+    w(f"{n} partidas por fila, semilla {p['semilla']}, desde que nace ({int(p['nacimiento']['desde'])}) hasta el 1/1/{int(p['hasta'])}. "
       "Los números de diseño están en `tools/simulador_red/parametros.yaml`; lo que decide el juego "
       "(el mapa, las batallas, cuánto manda la IA) está simplificado y marcado como SUPUESTO. "
       "Es un dado cargado, no el juego: sirve para comparar diseños, no para predecir una partida.\n")

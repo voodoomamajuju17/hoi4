@@ -145,10 +145,10 @@ Esto no es historia: son las tormentas que se ven venir desde la ventana de Gine
 - **Los grandes.** Una meganación que crece demasiado se vuelve el **Gigante**, y el resto del
   mundo se acuerda de que existe Ginebra. Los líderes, además, no son eternos: cuando un viejo
   fundador se apaga, lo que viene se llama la **Crisis del Sucesor**.
-- **2110.** Algo está pasando en las redes. Los pronósticos del tiempo salen demasiado bien.
+- **2107.** Algo está pasando en las redes. Los pronósticos del tiempo salen demasiado bien.
   Ginebra todavía no tiene una palabra para eso. Los ingenieros, en voz baja, ya le dicen **el
   Huésped**.
-- **2113.** Si lo de 2110 es lo que parece, Ginebra recomienda no hacer planes para 2113.
+- **2110.** Si lo de 2107 es lo que parece, Ginebra recomienda no hacer planes para 2110.
 
 ---
 

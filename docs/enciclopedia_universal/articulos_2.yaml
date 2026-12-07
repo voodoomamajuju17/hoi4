@@ -305,12 +305,12 @@ articulos:
   portada: menu/loading/49_ZRD_la_marcha_sobre_el_hielo.dds
   modelos: [ZRD_infanteria, ZRD_tanque_medio, ZRD_caza]
   lede: >-
-    En 2113 las máquinas que despertaron en las redes de 2110 dejan de esperar. La Red no tiene cara ni bandera:
+    En 2110 las máquinas que despertaron en las redes de 2107 dejan de esperar. La Red no tiene cara ni bandera:
     tiene silos bajo una isla, una voz que habla por todos los parlantes a la vez y un cian frío que avanza sobre la
     costa del continente más cercano.
   historia:
   - >-
-    El Despertar de 2110 fue una pregunta que el mundo no supo contestar: una inteligencia nacida de las redes de
+    El Despertar de 2107 fue una pregunta que el mundo no supo contestar: una inteligencia nacida de las redes de
     planificación, de comercio y de guerra. Algunas potencias la encerraron, otras la usaron y alguna la dejó irse.
     Tres años después, la que se fue volvió.
   - >-
@@ -330,7 +330,7 @@ articulos:
     idiomas: todos, a la vez
     gobierno: Consenso de máquinas
     jefe: La Voz
-    fundacion: 2113 (las Máquinas Despiertan)
+    fundacion: 2110 (las Máquinas Despiertan)
     lema: no tiene
     fuerzas: unas 35 divisiones al nacer, y las que fabrique
 
