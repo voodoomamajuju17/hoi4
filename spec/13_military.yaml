@@ -36,7 +36,11 @@ research:
                      # 2026-09-30: "nadie construye tanques": el tanque básico (con y sin No Step Back)
                      gwtank_chassis, gwtank,
                      # y el vehículo motorizado y el caza básico (sin BBA / con BBA)
-                     motorised_infantry, early_fighter, iw_small_airframe]
+                     motorised_infantry, early_fighter, iw_small_airframe,
+                     # 2026-12-07 (partida a 2120: "NADIE hace invasiones navales"): sin la tecnología de
+                     # transporte el juego no deja desembarcar, y solo la tenían la HSN, el NAS y la APF.
+                     # Con y sin Man the Guns; la que no existe se ignora.
+                     mtg_transport, transport]
   # 2026-09-30 ("que investiguen, fabriquen y creen unidades según su
   # individualidad"): lo que cada una necesita para armar SUS tropas. La IA
   # pide infantería de marina a la HSN y montaña al NAS (16_ai.yaml); sin la
@@ -56,7 +60,7 @@ research:
     NAS: [tech_mountaineers, mountaineers, tech_mountaineers2,
           iw_medium_airframe, basic_small_airframe, basic_naval_mines, mtg_transport]
     NRE: [tech_engineers, tech_recon, gw_artillery, interwar_artillery, early_ship_hull_heavy, basic_heavy_battery,
-          iw_large_airframe, early_bombs, basic_heavy_armor_scheme, basic_fire_control_system]
+          iw_large_airframe, early_bombs, basic_heavy_armor_scheme, basic_fire_control_system, mtg_landing_craft]
     SHD: [gw_artillery, interwar_artillery, interwar_antiair, interwar_antitank,
           iw_medium_airframe, aa_lmg, basic_naval_mines, basic_cruiser_armor_scheme]
     APF: [tech_engineers, tech_military_police, tech_recon,
@@ -64,9 +68,10 @@ research:
     EFE: [basic_light_tank_chassis, armor_tech_1, engine_tech_1,
           iw_medium_airframe, early_bombs, basic_naval_mines, basic_depth_charges]
     ASC: [mechanised_infantry, tech_signal_company, tech_recon, early_ship_hull_heavy, basic_heavy_battery,
-          iw_medium_airframe, engines_1, basic_ship_hull_submarine, basic_depth_charges]
+          iw_medium_airframe, engines_1, basic_ship_hull_submarine, basic_depth_charges,
+          mtg_landing_craft]   # 2026-12-07: las de flota, con lanchas de desembarco (más planes y más divisiones)
     FCU: [tech_field_hospital, tech_logistics_company, mechanised_infantry, early_ship_hull_heavy, basic_heavy_battery,
-          iw_large_airframe, aa_lmg, early_ship_hull_carrier, basic_fire_control_system]
+          iw_large_airframe, aa_lmg, early_ship_hull_carrier, basic_fire_control_system, mtg_landing_craft]
   # especialidad -> alternativas de prefijos de pestaña; gana la primera que
   # exista. Las de los DLC primero (el reporte 2026-09-25 mostró que las
   # pestañas viejas armour_folder, air_techs_folder y naval_folder siguen en

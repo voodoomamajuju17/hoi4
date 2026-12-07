@@ -33,9 +33,18 @@ la_red:
     isla: {Enjambre: 8, Segadores: 2}
     costa: {Enjambre: 6, Segadores: 2}
     experiencia: 0.5
-    fuertes: 4
-    fuertes_costa: 3
-    infraestructura: 2
+    # 2026-12-07 ("fijate si el territorio que le das desde el arranque no se puede fortificar al máximo, ponerle
+    # puertos e infraestructura, puntos de suministro, bases aéreas, etc."; "la Red arrancó básicamente sin
+    # trenes"): fuertes al máximo (antes 4 y 3), infraestructura 5 (antes 2), puerto, aeródromo, antiaéreas y radar,
+    # y trenes en el depósito (escalan con el resto)
+    fuertes: 10
+    fuertes_costa: 10
+    infraestructura: 5
+    puerto: 10
+    aerodromo: 10
+    antiaerea: 5
+    radar: 3
+    trenes: 400
     mano_de_obra: 250000
     recursos: {steel: 40, oil: 30, aluminium: 25, tungsten: 20, chromium: 20, rubber: 20}
     # 2026-12-07 ("fortalecé La Red, para el 2113 fijate la cantidad de tropas y bonuses contra los que tiene que

@@ -14,6 +14,8 @@ entero y un mod sin ningún bookmark no arranca partida.
 
 from __future__ import annotations
 
+import re
+
 from ..context import BuildContext
 from ..errors import SpecError
 from ..pdx import Block, Quoted, parse_file
@@ -56,7 +58,32 @@ def _emit_defines(ctx: BuildContext, dates: dict, mapa: dict | None = None) -> N
         if (mapa or {}).get(clave) is not None:
             lines.append(f"NDefines_Graphics.NGraphics.{define} = {float(mapa[clave])}")
     lines.append("")
+    lines += _defines_del_motor(ctx)
     ctx.write_text("common/defines/00_meganations_defines.lua", "\n".join(lines))
+
+
+def _defines_del_motor(ctx: BuildContext) -> list[str]:
+    """2026-12-07 (los desembarcos): los defines de la IA de 16_ai.yaml -> engine_defines. Con el juego instalado
+    se escriben solo los que existen en su 00_defines.lua (los otros se avisan); sin el juego, todos."""
+    cfg = (ctx.spec.raw.get("ai") or {}).get("engine_defines") or {}
+    if not cfg:
+        return []
+    texto = None
+    if ctx.vanilla is not None:
+        f = ctx.vanilla.root / "common" / "defines" / "00_defines.lua"
+        if f.exists():
+            texto = f.read_text(encoding="utf-8-sig", errors="replace")
+    out, faltan = ["-- 16_ai.yaml -> engine_defines: lo que la IA del motor mira antes de desembarcar"], []
+    for tabla, valores in cfg.items():
+        for k, v in valores.items():
+            if texto is not None and not re.search(rf"\b{re.escape(k)}\s*=", texto):
+                faltan.append(f"{tabla}.{k}")
+                continue
+            out.append(f"NDefines.{tabla}.{k} = {v}")
+    if faltan:
+        ctx.warn(f"defines de la IA que este juego no tiene (no se escriben): {', '.join(faltan)}")
+    ctx.note(f"defines de la IA: {len(out) - 1} escritos ({', '.join(cfg)})")
+    return out + [""]
 
 
 def _vanilla_bookmarks(ctx: BuildContext) -> list[Block]:

@@ -103,7 +103,7 @@ military:
   # suben cuántos planes de invasión y cuántas divisiones por plan) y los marines.
   invasion_research:
     value: 0
-    by_country: {HSN: 250}
+    by_country: {HSN: 250, FCU: 150, NRE: 100, ZJP: 200}   # 2026-12-07: las de flota también
     techs: [marines, marines2, marines3, tech_marines, mtg_transport, mtg_landing_craft, mtg_tank_landing_craft,
             improved_special_forces, advanced_special_forces, survival_training,
             amphibious_mechanized_infantry, amphibious_mechanized_infantry_2, amphibious_drive]
@@ -177,10 +177,13 @@ military:
 # -----------------------------------------------------------------------------
 invasions:
   src: user_request
-  by_country: {HSN: 150, ZJP: 120}   # 2026-10-28: el Shogunato también desembarca
+  # 2026-10-28: el Shogunato también desembarca. 2026-12-07 (partida a 2120: "NADIE hace invasiones navales, ni
+  # siquiera los que más debieran por lore"): las de flota por el lore — la Unión (dos océanos), Roma (el
+  # Mediterráneo), la Comuna (el Báltico y el Mar del Norte) y el Directorio (Taiwán, Corea, el Pacífico).
+  by_country: {HSN: 150, ZJP: 120, FCU: 120, NRE: 90, ASC: 70, SHD: 70}
   from_types: [conquer, prepare_for_war, declare_war]
-  unit_request: {HSN: 100}
-  focus: {HSN: 200}
+  unit_request: {HSN: 100, FCU: 80, NRE: 50, ZJP: 80}
+  focus: {HSN: 200, FCU: 150, NRE: 100, ZJP: 150, ASC: 60, SHD: 60}
   # 2026-10-28 (su reporte.txt trajo los planes del juego base): Japón, el que
   # sí desembarca, apunta a regiones concretas (state =, 100 a 400) y no solo
   # a países. Un plan por región del destino, activo mientras su dueño está
@@ -188,6 +191,39 @@ invasions:
   # ganas de desembarcar (Japón 400 en total; con el Día D quedan 200 + 200).
   destiny_states:
     HSN: {unit_request: 400, focus: 200}
+    FCU: {unit_request: 300, focus: 150}
+
+# -----------------------------------------------------------------------------
+# Las compuertas del motor (2026-12-07, partida a 2120: "NADIE hace invasiones navales"; pedido: "buscá
+# exhaustivamente cómo otros mods o DLC resuelven esto"). El desembarco de la IA está escrito en el motor y,
+# antes de invadir, mira estos números (common/defines/00_defines.lua, tabla NAI). Expert AI, el mod de IA más
+# usado, los destraba así (github.com/Kondikka/expertai, common/defines/EAI_defines.lua):
+#   - RELATIVE_STRENGTH_TO_INVADE (y _DEFENSIVE): compara la fuerza de su bando con la del enemigo para ver si
+#     invade o se queda a defender en casa. Expert AI: 0.
+#   - ENEMY_NAVY_STRENGTH_DONT_BOTHER: si la flota enemiga es tantas veces más fuerte, ni lo intenta. Expert AI:
+#     1000; acá 10, para que no se suicide contra una armada de verdad.
+#   - ENEMY_HOME_AREA_RATIO_TO_DISABLE_INVASIONS: si pelea contra el territorio principal del enemigo desde el
+#     suyo, apaga los desembarcos que no pidió una estrategia. En 2100 todos pelean contra el vecino de su
+#     continente: les apagaba el mar a todos. 2 (lo que Expert AI deja anotado).
+#   - INVASION_COASTAL_PROVS_PER_ORDER, MAX_INVASION_SIZE: más planes por costa y grupos más grandes (12 y 48).
+#   - FAILED_INVASION_*: después de un desembarco fallido, vuelve a probar antes (30 días en vez de 60).
+#   - NAVAL_INVADED_AREA_PRIO_MULT, MIN_NUM_CONQUERED_PROVINCES_TO_DEPRIO_NAVAL_INVADED_FRONTS: la cabeza de playa
+#     se refuerza y no se abandona enseguida.
+# El generador escribe solo los que existen en el juego instalado; los que faltan los avisa en el reporte.
+# -----------------------------------------------------------------------------
+engine_defines:
+  NAI:
+    RELATIVE_STRENGTH_TO_INVADE: 0
+    RELATIVE_STRENGTH_TO_INVADE_DEFENSIVE: 0
+    ENEMY_NAVY_STRENGTH_DONT_BOTHER: 10
+    ENEMY_HOME_AREA_RATIO_TO_DISABLE_INVASIONS: 2
+    INVASION_COASTAL_PROVS_PER_ORDER: 12
+    MAX_INVASION_SIZE: 48
+    FAILED_INVASION_AVOID_DURATION: 30
+    FAILED_INVASION_AREA_PRIO_FACTOR: 0.8
+    NAVAL_INVADED_AREA_PRIO_MULT: 2
+    MIN_NUM_CONQUERED_PROVINCES_TO_DEPRIO_NAVAL_INVADED_FRONTS: 50
+    INVASION_TARGET_NO_PORT_FACTOR: 0.6
 
 # -----------------------------------------------------------------------------
 # Tope de flota de la IA (2026-10-02, partida a 2106: "esta cantidad de barcos

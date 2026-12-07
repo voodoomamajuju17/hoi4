@@ -1952,8 +1952,8 @@ def test_asc() -> None:
         red = dm.get("ASC_mod_red_de_computo")
         check("espiritu vivo: el valor es una variable", pdx.text(red.get("research_speed_factor")) == "ASC_ef_investigacion")
         check("espiritu vivo: siempre activo", pdx.text(red.get("enable").get("always")) == "yes")
-        check("380 modificadores dinamicos (con la Sobreextensión, 2026-12-07; sin la Cotización, 2026-12-01; el Peso de la Conquista del Directorio, 2026-11-22; la Emergencia y la Coalicion Humana de La Red, 2026-11-21, sin contar los ZRD_; 2 de la Linea, 2026-11-14; sin los Anios Inciertos, 2026-11-07; 8 de El Despertar, 2 de las aventuras de Albión y 9 de las de Japón, 2026-11-07; 8 del Directorio, Siberia, el Gigante y el Sucesor, 2026-11-06; 9 de las metas de Japon y Albion, 2026-11-02; 24 de las Tres Casas de Japon y 35 de Gran Bretana, 2026-11-01; los 2 de los Anios Inciertos, 2026-11-01; la fuga de cerebros de la beca y la insurgencia armada del arsenal vendido, 2026-10-29; 23 del Shogunato de los Astilleros y la selva que arde del EFE, 2026-10-28; 6 de Albion, 2026-10-27; con el fervor rebelde, 2026-10-25, los dispersos del ZAN, 2026-10-24, con la receta de las ocho, 2026-10-17, y las mecanicas v4): 16 espiritus vivos (la mecanica y los satelites de cada potencia), 16 del Bioacero v3, 7 de Africa, 3 de la Leva Forzosa, 10 de la segunda etapa, el Mandato Compartido, 17 del lote diversion, 30 de capitales tomadas, 4 de repoblacion, 4 del lider, 12 de la junta, 10 de las rebeliones, 2 del NAS en el aire y 10 de las mecanicas v4",
-              len([k for k, _ in dm.entries if not str(k).startswith(("FCU_socia_", "ZWB_selva", "ZSL_mod_", "ZAN_mod_", "ZWE_mod_", "ZRD_"))]) == 380 and dm.get("MEGANATIONS_hegemonia") is not None and dm.get("MEGANATIONS_leva_forzosa_3") is not None, str([k for k, _ in dm.entries]))
+        check("478 modificadores dinamicos (con la Sobreextensión, 2026-12-07, y los de las facciones con árbol propio, 2026-12-01 a 12-05; sin la Cotización, 2026-12-01; el Peso de la Conquista del Directorio, 2026-11-22; la Emergencia y la Coalicion Humana de La Red, 2026-11-21, sin contar los ZRD_; 2 de la Linea, 2026-11-14; sin los Anios Inciertos, 2026-11-07; 8 de El Despertar, 2 de las aventuras de Albión y 9 de las de Japón, 2026-11-07; 8 del Directorio, Siberia, el Gigante y el Sucesor, 2026-11-06; 9 de las metas de Japon y Albion, 2026-11-02; 24 de las Tres Casas de Japon y 35 de Gran Bretana, 2026-11-01; los 2 de los Anios Inciertos, 2026-11-01; la fuga de cerebros de la beca y la insurgencia armada del arsenal vendido, 2026-10-29; 23 del Shogunato de los Astilleros y la selva que arde del EFE, 2026-10-28; 6 de Albion, 2026-10-27; con el fervor rebelde, 2026-10-25, los dispersos del ZAN, 2026-10-24, con la receta de las ocho, 2026-10-17, y las mecanicas v4): 16 espiritus vivos (la mecanica y los satelites de cada potencia), 16 del Bioacero v3, 7 de Africa, 3 de la Leva Forzosa, 10 de la segunda etapa, el Mandato Compartido, 17 del lote diversion, 30 de capitales tomadas, 4 de repoblacion, 4 del lider, 12 de la junta, 10 de las rebeliones, 2 del NAS en el aire y 10 de las mecanicas v4",
+              len([k for k, _ in dm.entries if not str(k).startswith(("FCU_socia_", "ZWB_selva", "ZSL_mod_", "ZAN_mod_", "ZWE_mod_", "ZRD_"))]) == 478 and dm.get("MEGANATIONS_hegemonia") is not None and dm.get("MEGANATIONS_leva_forzosa_3") is not None, str([k for k, _ in dm.entries]))
         sat = dm.get("EFE_mod_satelites")
         check("satelites: el espiritu vivo da poder politico segun la lealtad", pdx.text(sat.get("political_power_gain")) == "EFE_ef_sat_pp")
         se_all = " ".join((mod / "common/scripted_effects/meganations_effects.txt").read_text().split())
@@ -2463,11 +2463,14 @@ def test_ai() -> None:
         check("IA: la HSN suma un desembarco (invade) contra su objetivo de guerra",
               "type = conquer id = ZWI" in cr and "type = invade id = ZWI value = 150" in cr, cr[:400])
         otros = [k for k, v in root.entries if isinstance(v, pdx.Block)
-                 and not k.startswith(("MEGANATIONS_HSN_", "MEGANATIONS_ZJP_"))   # 2026-10-28: y el Shogunato, que es de islas
+                 # 2026-10-28: y el Shogunato, que es de islas. 2026-12-07 ("NADIE hace invasiones navales, ni siquiera
+                 # los que más debieran por lore"): también la Unión, Roma, la Comuna y el Directorio
+                 and not k.startswith(tuple(f"MEGANATIONS_{t}_" for t in ("HSN", "ZJP", "FCU", "NRE", "ASC", "SHD")))
                  # 2026-11-14: los planes de los puntos de fricción de la HSN y el Shogunato también
                  and not (k.startswith("MEGANATIONS_MN_friccion_") and ("_HSN_" in k or "_ZJP_" in k))
                  and "type = invade" in " ".join(pdx.render(v).split())]
-        check("IA: solo la HSN (y el Shogunato) desembarcan por esta regla", not otros, str(otros[:5]))
+        check("IA: solo las de flota por el lore desembarcan por esta regla (HSN, Shogunato, FCU, NRE, ASC, SHD)",
+              not otros, str(otros[:5]))
         check("IA: el reporte cuenta los desembarcos", any("planes de desembarco (invade)" in n for n in ctx.notes))
         # 2026-10-26 ("fijate qué hace que los aliados produzcan el día D o Japón invada")
         check("IA: junto al invade, tropas reservadas para ese desembarco (invasion_unit_request con tag)",
@@ -2604,7 +2607,8 @@ def test_ai() -> None:
         apf = " ".join((mod / "events/meganations_apf.txt").read_text().split())
         arm = apf[apf.index("id = meganations_apf.161 title"):][:4000]
         check("destino: con el destino abierto la IA rechaza el armisticio y va hasta la capital",
-              "ai_chance = { base = 50 modifier = { factor = 0.25 has_country_flag = APF_destino_abierto } }" in arm
+              # 2026-12-07: y además no firma si pierde más regiones de las que gana (modifier factor 0 al final)
+              "ai_chance = { base = 50 modifier = { factor = 0.25 has_country_flag = APF_destino_abierto } modifier = { factor = 0 check_variable" in arm
               and "ai_chance = { base = 50 modifier = { factor = 4 has_country_flag = APF_destino_abierto } }" in arm, arm[-700:])
         decs = " ".join(p.read_text() for p in (mod / "common/decisions").glob("*.txt")).split()
         decs = " ".join(decs)
@@ -4940,6 +4944,7 @@ def test_vanilla_validation() -> None:
             "### has_country_flag\n### has_war\n### has_idea\n### has_completed_focus\n### is_core_of\n### has_state_flag\n### controls_state\n### has_war_with\n### any_neighbor_state\n### is_coastal\n### has_dynamic_modifier\n### has_army_size\n### tag\n### has_capitulated\n### num_of_factories\n### num_of_controlled_states\n### has_tech\n### has_manpower\n### has_war_support\n### has_equipment\n### date\n### exists\n### has_wargoal_against\n### is_controlled_by\n### is_in_faction_with\n### surrender_progress\n### is_ai\n### free_building_slots\n### is_subject_of\n### is_subject\n### has_civil_war\n### has_global_flag\n### is_major\n### owns_state\n### has_non_aggression_pact_with\n### has_guaranteed\n### has_intelligence_agency\n### is_neighbor_of\n### any_owned_state\n### has_navy_size\n### has_deployed_air_force_size\n### has_country_leader\n### has_country_leader_with_trait\n### has_game_rule\n### has_trait\n### has_dlc\n### has_event_target\n### has_template\n")
         (docs / "effects_documentation.md").write_text(
             "add_political_power hidden_effect random_controlled_state save_global_event_target_as add_stability add_war_support army_experience "
+            "for_loop_effect "
             "add_manpower add_ideas swap_ideas set_autonomy country_event annex_country "
             "create_wargoal add_building_construction add_extra_state_shared_building_slots "
             "add_research_slot add_resource set_technology add_equipment_to_stockpile add_to_variable set_variable create_faction add_to_faction set_naval_oob set_air_oob add_opinion_modifier declare_war_on add_named_threat transfer_state "
@@ -7517,9 +7522,59 @@ def test_partida_2120() -> None:
               and "divide_variable = { global.ZRD_escala = 250 }" in se
               and "clamp_variable = { var = global.ZRD_escala min = 1.0 max = 3.5 }" in se
               and "ZRD_red_nace = { set_global_flag = ZRD_nacio ZRD_red_escala = yes" in se)
+        tr = se[se.find("ZRD_red_tomar_region = {"):][:2500]
+        check("La Red: su tierra de arranque, al máximo (fuertes 10, infraestructura 5, puerto, aeródromo, antiaéreas, radar)",
+              "type = bunker level = 10" in tr and "type = coastal_bunker level = 10" in tr
+              and "type = infrastructure level = 5" in tr and "type = naval_base level = 10" in tr
+              and "type = air_base level = 10" in tr and "type = anti_air_building level = 5" in tr
+              and "type = radar_station level = 3" in tr, tr[:800])
+        check("La Red: arranca con trenes en el depósito (\"arrancó básicamente sin trenes\")",
+              "add_equipment_to_stockpile = { type = train_equipment amount = 400 }" in se)
         check("La Red: fábricas y suministro con la escala, y los brotes también",
               "add_dynamic_modifier = { modifier = ZRD_a_la_medida }" in se
               and "multiply_variable = { var = ZRD_brote_divs value = global.ZRD_escala }" in se)
+    # los desembarcos (2026-12-07: "NADIE hace invasiones navales")
+    raw = specload.load(REPO_ROOT / "spec").raw
+    mega = raw["military"]["research"]["meganation_techs"]
+    check("desembarcos: todas las meganaciones arrancan con la tecnología de transporte (con y sin Man the Guns)",
+          "mtg_transport" in mega and "transport" in mega, str(mega[-4:]))
+    nai = (raw["ai"].get("engine_defines") or {}).get("NAI") or {}
+    check("desembarcos: las compuertas del motor como Expert AI (fuerza relativa 0, territorio principal 2, flota 10)",
+          nai.get("RELATIVE_STRENGTH_TO_INVADE") == 0 and nai.get("RELATIVE_STRENGTH_TO_INVADE_DEFENSIVE") == 0
+          and nai.get("ENEMY_HOME_AREA_RATIO_TO_DISABLE_INVASIONS") == 2 and nai.get("ENEMY_NAVY_STRENGTH_DONT_BOTHER") == 10,
+          str(nai))
+    from tools.gen.emitters import scenario as _sc
+
+    class _Van:
+        def __init__(self, root):
+            self.root = root
+
+    class _Ctx:
+        def __init__(self, root):
+            self.spec = type("S", (), {"raw": raw})()
+            self.vanilla = _Van(root)
+            self.avisos = []
+
+        def warn(self, m):
+            self.avisos.append(m)
+
+        def note(self, m):
+            pass
+    with tempfile.TemporaryDirectory() as tmp3:
+        r = Path(tmp3)
+        (r / "common/defines").mkdir(parents=True)
+        (r / "common/defines/00_defines.lua").write_text(
+            "NAI = {\n\tRELATIVE_STRENGTH_TO_INVADE = 0.08,\n\tENEMY_HOME_AREA_RATIO_TO_DISABLE_INVASIONS = 0.3,\n}\n")
+        c = _Ctx(r)
+        lineas = _sc._defines_del_motor(c)
+        check("desembarcos: se escriben solo los defines que tiene el juego instalado, y se avisan los demás",
+              "NDefines.NAI.RELATIVE_STRENGTH_TO_INVADE = 0" in lineas
+              and "NDefines.NAI.ENEMY_HOME_AREA_RATIO_TO_DISABLE_INVASIONS = 2" in lineas
+              and not any("MAX_INVASION_SIZE" in x for x in lineas) and any("MAX_INVASION_SIZE" in a for a in c.avisos),
+              str(lineas) + str(c.avisos))
+    inv = raw["ai"]["invasions"]
+    check("desembarcos: las de flota por el lore también buscan el mar (la Unión, Roma, la Comuna, el Directorio)",
+          all(t in inv["by_country"] for t in ("HSN", "ZJP", "FCU", "NRE", "ASC", "SHD")) and "FCU" in inv["focus"])
     from tools.simulador_red import modelo as _mr
     p = yaml.safe_load((REPO_ROOT / "tools/simulador_red/parametros.yaml").read_text(encoding="utf-8"))
     spec_red = specload.load(REPO_ROOT / "spec").raw["la_red"]["arranque"]

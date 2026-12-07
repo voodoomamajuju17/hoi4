@@ -123,6 +123,14 @@ def emit(ctx: BuildContext) -> None:
 \tadd_building_construction = {{ type = supply_node level = 1 province = {{ all_provinces = yes limit_to_victory_point = yes }} instant_build = yes }}
 \tadd_building_construction = {{ type = bunker level = {int(arr.get('fuertes', 4))} province = {{ all_provinces = yes limit_to_border = yes }} instant_build = yes }}
 \tadd_building_construction = {{ type = coastal_bunker level = {int(arr.get('fuertes_costa', 3))} province = {{ all_provinces = yes limit_to_coastal = yes }} instant_build = yes }}
+\t# 2026-12-07: puerto (en la costa: también centro de suministro), aeródromo, antiaéreas y radar
+\tif = {{ limit = {{ is_coastal = yes }}
+\t\tadd_building_construction = {{ type = naval_base level = {int(arr.get('puerto', 0))} province = {{ all_provinces = yes limit_to_coastal = yes limit_to_victory_point = yes }} instant_build = yes }}
+\t\tadd_building_construction = {{ type = supply_node level = 1 province = {{ all_provinces = yes limit_to_coastal = yes limit_to_victory_point = yes }} instant_build = yes }}
+\t}}
+\tadd_building_construction = {{ type = air_base level = {int(arr.get('aerodromo', 0))} instant_build = yes }}
+\tadd_building_construction = {{ type = anti_air_building level = {int(arr.get('antiaerea', 0))} instant_build = yes }}
+\tadd_building_construction = {{ type = radar_station level = {int(arr.get('radar', 0))} instant_build = yes }}
 }}
 ZRD_red_declarar_victimas = {{
 \tevery_country = {{
@@ -150,6 +158,8 @@ ZRD_red_declarar_victimas = {{
     opciones = "".join(f"\t\t1 = {{ ZRD_red_nace_{lug['id']} = yes }}\n" for lug, _i, _c in lugares)
     eq = {"infantry_equipment": 40000, "support_equipment": 3000, "artillery_equipment": 2500,
           "mechanized_equipment": 3500, "motorized_equipment": 2500}
+    if arr.get("trenes"):
+        eq["train_equipment"] = int(arr["trenes"])   # 2026-12-07: "la Red arrancó básicamente sin trenes"
     equipo = "".join(f"\tadd_equipment_to_stockpile = {{ type = {k} amount = {v} }}\n" for k, v in eq.items())
     # con escala k, la mano de obra y el depósito de nuevo por cada punto de escala arriba de 1 (de a medio punto)
     otra_vez = f"\t\tadd_manpower = {int(arr.get('mano_de_obra', 250000)) // 2}\n" + "".join(
@@ -596,11 +606,13 @@ ZRD_red_golpe = {{
         "subtract_from_temp_variable", "multiply_temp_variable", "add_dynamic_modifier", "remove_dynamic_modifier",
         "force_update_dynamic_modifier", "country_event", "every_country", "every_owned_state", "random_state",
         "random_country", "save_event_target_as", "set_country_flag", "clr_country_flag", "set_state_flag",
-        "custom_effect_tooltip", "hidden_effect", "add_resource", "for_loop_effect", "random_list")})  # capital_scope es un ámbito, no figura en la lista de efectos
+        "custom_effect_tooltip", "hidden_effect", "add_resource", "for_loop_effect", "random_list",
+        "add_building_construction")})  # capital_scope es un ámbito, no figura en la lista de efectos
     ctx.verify_keys("triggers", {k: SOURCE for k in (
         "has_global_flag", "has_game_rule", "date", "country_exists", "has_completed_focus", "check_variable",
         "is_owned_by", "is_controlled_by", "has_state_flag", "has_country_flag", "has_war_with", "is_neighbor_of",
-        "is_ai", "is_subject", "tag", "has_template", "has_equipment", "has_event_target", "any_neighbor_state")})  # num_divisions va como variable del juego
+        "is_ai", "is_subject", "tag", "has_template", "has_equipment", "has_event_target", "any_neighbor_state",
+        "is_coastal")})  # num_divisions va como variable del juego
     if sin_isla:
         ctx.warn(f"La Red: lugares que no están en el mapa de este juego (quedan afuera): {', '.join(sin_isla)}")
     if faltan:
