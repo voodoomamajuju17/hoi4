@@ -2817,12 +2817,12 @@ def test_espiritus() -> None:
             _zal = _lin.get("MN_coyuntura_ZAL_desc", "")
             check("espíritus: Legado y Coyuntura con texto propio de cada nación, corto, y el total arriba de la lista",
                   len(_lin) > 20 and max(map(len, _lin.values())) <= 4500
-                  and 0 <= _zal.find("En total, ahora:") < _zal.find("Lo que tiene:") < _zal.find("[GetMNcoyuntura")
+                  and 0 <= _zal.find("En total, ahora:") < _zal.find("Lo que tiene:") < _zal.find("[GetMNC")
                   and "has_idea = ZAL_flota_pesquera" in (mod / "common/scripted_localisation/meganations_espiritus.txt").read_text(encoding="utf-8-sig")
-                  and not any("[GetMNTot" in v and v.find("[GetMNTot") > v.find("[GetMN" + ("legado" if "legado" in k else "coyuntura")) for k, v in _lin.items()),
+                  and not any("[GetMNTot" in v and v.find("[GetMNTot") > v.find("[GetMN" + ("L" if "legado" in k else "C")) for k, v in _lin.items()),
                   str({k: len(v) for k, v in _lin.items()}))
-            _efe_ideas = set(_re.findall(r"\[GetMNcoyuntura(\d+)\]", _lin.get("MN_coyuntura_EFE_desc", "")))
-            _zal_ideas = set(_re.findall(r"\[GetMNcoyuntura(\d+)\]", _zal))
+            _efe_ideas = set(_re.findall(r"\[GetMNC(\d+)\]", _lin.get("MN_coyuntura_EFE_desc", "")))
+            _zal_ideas = set(_re.findall(r"\[GetMNC(\d+)\]", _zal))
             check("espíritus: la Coyuntura de una nación no lista los espíritus de otra", _efe_ideas and _zal_ideas and _efe_ideas != _zal_ideas)
             check("espíritus: el total ya está calculado el día uno",
                   "on_startup" in (mod / "common/on_actions/10_meganations_espiritus_totales.txt").read_text(encoding="utf-8-sig"))

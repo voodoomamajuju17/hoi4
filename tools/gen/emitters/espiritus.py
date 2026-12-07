@@ -485,7 +485,9 @@ def emit(ctx: BuildContext) -> None:
     for rid, grupo in zip(RESUMEN, (legado, coyuntura)):
         llamada: dict[str, str] = {}
         for k, i in enumerate(sorted(grupo)):
-            nombre = f"GetMN{rid[3:]}{k}"
+            # 2026-12-07 (prueba a 2120: el Legado del Reino del Sol llegaba a 4.680 letras, casi todas de estas
+            # llamadas): nombre corto, GetMNL<n> (Legado) y GetMNC<n> (Coyuntura)
+            nombre = f"GetMN{rid[3].upper()}{k}"
             loc.add("defined_text", Block([
                 ("name", nombre),
                 ("text", Block([("trigger", Block([("has_idea", i)])), ("localization_key", f"MN_linea_{i}")])),
