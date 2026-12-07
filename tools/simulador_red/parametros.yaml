@@ -36,8 +36,12 @@ nacimiento:
 arranque:
   regiones_isla: 1
   regiones_costa: 3
-  divisiones: 90           # en total: ~35 desplegadas (lo que aguanta el suministro) y el resto en el depósito
-  calidad: 3.0             # 1 división de La Red pelea como 3 de una potencia (bonus de combate y toda la tecnología)
+  # 2026-12-07 (partida a 2120: "no tiene tantas chances como nos dijo el simulador"): el simulador suponía 90
+  # divisiones que pelean como 3 cada una; en el juego nacían 34 con +60% (como 1,6). Ahora son las del juego:
+  # 34 por la escala (spec/49 la_red.arranque.escala), con +90% de ataque y defensa (calidad 2).
+  divisiones: 34
+  calidad: 2.0
+  escala: {por: 250, minimo: 1.0, maximo: 3.5, fabricas: 1.0, suministro: 1.0}
   fuertes: 2.5             # defensa en las 4 regiones de arranque, las únicas fortificadas (fuertes en todas las fronteras)
   escudo_meses: 6          # El Escudo del Nodo: los primeros 6 meses los fuertes valen el doble
   escudo: 2.0
@@ -113,24 +117,25 @@ sobrecarga: {desde: 35, cada: 15, calidad: -0.25}
 emergencia_regiones: 50
 
 # --------------------------------------------------------------- el mundo
-# SUPUESTO: divisiones en 2113 = las contadas en sus partidas de mayo de 2103
-# (memoria del proyecto, 2026-10-24) por 1,25. Anarquías: 80-110 en 2103.
+# 2026-12-07: divisiones en enero de 2113 contadas en la partida a 2120 (bitácora del game.log). Antes se
+# suponían las de mayo de 2103 por 1,25 (el más grande, 214): el mundo de 2113 resultó tres veces más armado.
+# Roma ya había caído (armisticio de 2107) y de las anarquías quedaban el Amazonas y las Tierras Sin Ley.
 mundo:
   potencias:
-    EFE: 106
-    FCU: 143
-    ASC: 165
-    HSN: 69
-    NAS: 85
-    SHD: 188
-    APF: 198
-    NRE: 214
+    EFE: 217
+    FCU: 376
+    ASC: 425
+    HSN: 132
+    NAS: 132
+    SHD: 750
+    APF: 240
+    NRE: 40
   anarquias:
-    ZWE: 95
-    ZWI: 95
-    ZWM: 90
-    ZWB: 85
-    ZAN: 90
+    ZWE: 5
+    ZWI: 5
+    ZWM: 5
+    ZWB: 108
+    ZAN: 133
   calidad_anarquias: 0.7
 
 # Qué parte de su ejército manda cada uno contra La Red.

@@ -415,7 +415,7 @@ def jugar(p: dict, rng: random.Random, finales: dict[str, float],
                         res.tomadas[f.dueno] += gana
                 f.div -= comb["bajas"] * enemigo / q
             elif enemigo > comb["umbral"] * defensa:
-                pierde = _poisson(rng, min(comb["avance_max"], comb["avance"] * (enemigo / defensa - 1)))
+                pierde = _poisson(rng, min(comb["avance_max"], comb["avance"] * (enemigo / max(defensa, 0.1) - 1)))
                 pierde = min(pierde, f.reg)
                 f.reg -= pierde
                 f.fort = min(f.fort, f.reg)   # las fortificadas caen últimas
@@ -438,9 +438,41 @@ def jugar(p: dict, rng: random.Random, finales: dict[str, float],
     return res
 
 
+def escala(p: dict) -> float:
+    """2026-12-07: la escala con que nace La Red en el juego (spec/49 la_red.arranque.escala): el ejército más
+    grande de las meganaciones dividido `por`, entre `minimo` y `maximo`. Sin `escala`, 1."""
+    e = (p.get("arranque") or {}).get("escala")
+    if not e:
+        return 1.0
+    return min(e["maximo"], max(e["minimo"], max(p["mundo"]["potencias"].values()) / e["por"]))
+
+
+def a_la_medida(p: dict) -> dict:
+    """Los parámetros con la escala aplicada como en el juego: tropas del arranque, depósito y brotes por k;
+    fábricas +(k-1)*fabricas y suministro +(k-1)*suministro."""
+    k = escala(p)
+    if k == 1.0:
+        return p
+    import copy
+    q = copy.deepcopy(p)
+    e = q["arranque"]["escala"]
+    q["arranque"]["divisiones"] = q["arranque"]["divisiones"] * k
+    fs = 1 + e.get("suministro", 0.0) * (k - 1)
+    for c in ("isla", "base", "por_region", "brote_base", "brote_por_region"):
+        q["suministro"][c] = q["suministro"][c] * fs
+    q["suministro"]["deposito_base"] = q["suministro"]["deposito_base"] * k
+    fp = 1 + e.get("fabricas", 0.0) * (k - 1)
+    for c in ("base", "por_region", "despues"):
+        q["produccion"][c] = q["produccion"][c] * fp
+    q["plaga"]["divisiones"] = q["plaga"]["divisiones"] * k
+    q["plaga"]["por_etapa"] = q["plaga"]["por_etapa"] * k
+    return q
+
+
 def correr(p: dict, finales: dict[str, float], corridas: int | None = None,
            lugar_fijo: bool = False, semilla: int | None = None,
            elastica: bool = True, camino: str | None = "azar") -> list[Partida]:
+    p = a_la_medida(p)
     rng = random.Random(p["semilla"] if semilla is None else semilla)
     return [jugar(p, rng, finales, lugar_fijo, elastica, camino) for _ in range(corridas or p["corridas"])]
 

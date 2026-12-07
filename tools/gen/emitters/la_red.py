@@ -54,6 +54,15 @@ def _guarnicion(cfg: dict, xp: float, tabs: str) -> str:
     return "".join(_unidades(p, int(n), xp, tabs) for p, n in cfg.items())
 
 
+def _refuerzos(cfg: dict, xp: float, var: str, tabs: str) -> str:
+    """2026-12-07: las divisiones de más que trae la escala (global.<var>), con la misma mezcla de la guarnición."""
+    total = sum(int(n) for n in cfg.values()) or 1
+    mezcla = "".join(f"{tabs}\t\t{max(1, round(100 * int(n) / total))} = {{\n{_unidades(p, 1, xp, tabs + chr(9) * 3)}{tabs}\t\t}}\n"
+                     for p, n in cfg.items() if int(n))
+    return (f"{tabs}for_loop_effect = {{ start = 0 end = global.{var} compare = less add = 1 value = zrd_i\n"
+            f"{tabs}\trandom_list = {{\n{mezcla}{tabs}\t}}\n{tabs}}}\n")
+
+
 def emit(ctx: BuildContext) -> None:
     cfg = ctx.spec.raw.get("la_red")
     if not cfg:
@@ -97,9 +106,11 @@ def emit(ctx: BuildContext) -> None:
         for sid in costa:
             cuerpo.append(f"\t\t{sid} = {{ if = {{ limit = {{ is_capital = no NOT = {{ is_owned_by = ZRD }} }} ZRD_red_tomar_region = yes }} }}")
         cuerpo += [f"\t\tZRD = {{ set_capital = {{ state = {isla} }} ZRD_red_herencia = yes ZRD_red_plantillas = yes }}",
-                   f"\t\t{isla} = {{\n{_guarnicion(arr['isla'], xp, chr(9) * 3)}\t\t}}"]
+                   f"\t\t{isla} = {{\n{_guarnicion(arr['isla'], xp, chr(9) * 3)}"
+                   f"{_refuerzos(arr['isla'], xp, 'ZRD_extra_isla', chr(9) * 3)}\t\t}}"]
         for sid in costa:
-            cuerpo.append(f"\t\t{sid} = {{ if = {{ limit = {{ is_owned_by = ZRD }}\n{_guarnicion(arr['costa'], xp, chr(9) * 3)}\t\t}} }}")
+            cuerpo.append(f"\t\t{sid} = {{ if = {{ limit = {{ is_owned_by = ZRD }}\n{_guarnicion(arr['costa'], xp, chr(9) * 3)}"
+                          f"{_refuerzos(arr['costa'], xp, 'ZRD_extra_costa', chr(9) * 3)}\t\t}} }}")
         cuerpo += ["\t\tZRD_red_declarar_victimas = yes", "\t}", "}"]
         efectos.append("\n".join(cuerpo) + "\n")
 
@@ -140,8 +151,34 @@ ZRD_red_declarar_victimas = {{
     eq = {"infantry_equipment": 40000, "support_equipment": 3000, "artillery_equipment": 2500,
           "mechanized_equipment": 3500, "motorized_equipment": 2500}
     equipo = "".join(f"\tadd_equipment_to_stockpile = {{ type = {k} amount = {v} }}\n" for k, v in eq.items())
-    efectos.append(f"""ZRD_red_nace = {{
+    # con escala k, la mano de obra y el depósito de nuevo por cada punto de escala arriba de 1 (de a medio punto)
+    otra_vez = f"\t\tadd_manpower = {int(arr.get('mano_de_obra', 250000)) // 2}\n" + "".join(
+        f"\t\tadd_equipment_to_stockpile = {{ type = {k} amount = {v // 2} }}\n" for k, v in eq.items())
+    escalones = "".join(f"\tif = {{ limit = {{ check_variable = {{ global.ZRD_escala > {1 + 0.5 * i - 0.01:.2f} }} }}\n{otra_vez}\t}}\n"
+                        for i in range(1, 6))
+    esc = arr.get("escala") or {"por": 250, "minimo": 1.0, "maximo": 1.0, "fabricas": 0.0, "suministro": 0.0}
+    megas = " ".join(f"tag = {t}" for t in POTENCIAS[:8])
+    n_isla = sum(int(v) for v in arr["isla"].values())
+    n_costa = sum(int(v) for v in arr["costa"].values())
+    efectos.append(f"""ZRD_red_escala = {{
+\t# 2026-12-07: La Red nace a la medida del mundo: el ejército más grande de las meganaciones / {esc['por']}
+\tset_variable = {{ global.ZRD_escala = 0 }}
+\tevery_country = {{ limit = {{ OR = {{ {megas} }} }}
+\t\tif = {{ limit = {{ check_variable = {{ num_divisions > global.ZRD_escala }} }} set_variable = {{ global.ZRD_escala = num_divisions }} }}
+\t}}
+\tdivide_variable = {{ global.ZRD_escala = {esc['por']} }}
+\tclamp_variable = {{ var = global.ZRD_escala min = {esc['minimo']} max = {esc['maximo']} }}
+\tset_variable = {{ global.ZRD_extra_isla = global.ZRD_escala }}
+\tsubtract_from_variable = {{ global.ZRD_extra_isla = 1 }}
+\tset_variable = {{ global.ZRD_extra_costa = global.ZRD_extra_isla }}
+\tmultiply_variable = {{ global.ZRD_extra_isla = {n_isla} }}
+\tmultiply_variable = {{ global.ZRD_extra_costa = {n_costa} }}
+\tround_variable = global.ZRD_extra_isla
+\tround_variable = global.ZRD_extra_costa
+}}
+ZRD_red_nace = {{
 \tset_global_flag = ZRD_nacio
+\tZRD_red_escala = yes
 \trandom_list = {{
 {opciones}\t}}
 \tif = {{ limit = {{ country_exists = ZRD }}
@@ -174,7 +211,13 @@ ZRD_red_paquete = {{
 \tset_variable = {{ var = ZRD_golpe_fabricas value = 0 }}
 \tset_variable = {{ var = ZRD_golpe_suministro value = 0 }}
 \tset_variable = {{ var = ZRD_golpe_organizacion value = 0 }}
-\tadd_dynamic_modifier = {{ modifier = ZRD_la_herencia }}
+\tset_variable = {{ var = ZRD_escala_fabricas value = global.ZRD_escala }}
+\tsubtract_from_variable = {{ var = ZRD_escala_fabricas value = 1 }}
+\tset_variable = {{ var = ZRD_escala_suministro value = ZRD_escala_fabricas }}
+\tmultiply_variable = {{ var = ZRD_escala_fabricas value = {esc['fabricas']} }}
+\tmultiply_variable = {{ var = ZRD_escala_suministro value = {esc['suministro']} }}
+\tadd_dynamic_modifier = {{ modifier = ZRD_a_la_medida }}
+{escalones}\tadd_dynamic_modifier = {{ modifier = ZRD_la_herencia }}
 \tadd_dynamic_modifier = {{ modifier = ZRD_los_que_no_comen }}
 \tadd_dynamic_modifier = {{ modifier = ZRD_la_carga }}
 \tadd_dynamic_modifier = {{ modifier = ZRD_escudo_del_nodo days = 180 }}
@@ -290,6 +333,8 @@ ZRD_red_jugador = {{
 \t\t\tadd_to_variable = {{ var = ZRD_brote_divs value = zrd_e }}
 \t\t\tadd_to_variable = {{ var = ZRD_brote_divs value = ZRD_brote_extra }}
 \t\t\tif = {{ limit = {{ check_variable = {{ ZRD_reg < {int(des['regiones']) + 1} }} }} add_to_variable = {{ var = ZRD_brote_divs value = {int(des['extra'])} }} }}
+\t\t\tmultiply_variable = {{ var = ZRD_brote_divs value = global.ZRD_escala }}
+\t\t\tround_variable = ZRD_brote_divs
 \t\t\tZRD_red_brote = yes
 \t\t\tif = {{ limit = {{ has_country_flag = ZRD_esporas }}
 \t\t\t\tset_variable = {{ var = ZRD_brote_divs value = 1 }}
@@ -339,7 +384,7 @@ ZRD_red_proximo_brote = {{
 \t\t}}
 {_unidades('Enjambre', 1, xp)}""" + "".join(
         f"\t\tif = {{ limit = {{ ZRD = {{ check_variable = {{ ZRD_brote_divs > {k} }} }} }}\n{_unidades('Enjambre', 1, xp, chr(9) * 3)}\t\t}}\n"
-        for k in range(1, 9)) + f"""\t}}
+        for k in range(1, 25)) + f"""\t}}
 \tif = {{ limit = {{ is_ai = no }} country_event = {{ id = {NS}.30 days = 1 }} }}
 }}
 """)
@@ -551,11 +596,11 @@ ZRD_red_golpe = {{
         "subtract_from_temp_variable", "multiply_temp_variable", "add_dynamic_modifier", "remove_dynamic_modifier",
         "force_update_dynamic_modifier", "country_event", "every_country", "every_owned_state", "random_state",
         "random_country", "save_event_target_as", "set_country_flag", "clr_country_flag", "set_state_flag",
-        "custom_effect_tooltip", "hidden_effect", "add_resource")})  # capital_scope es un ámbito, no figura en la lista de efectos
+        "custom_effect_tooltip", "hidden_effect", "add_resource", "for_loop_effect", "random_list")})  # capital_scope es un ámbito, no figura en la lista de efectos
     ctx.verify_keys("triggers", {k: SOURCE for k in (
         "has_global_flag", "has_game_rule", "date", "country_exists", "has_completed_focus", "check_variable",
         "is_owned_by", "is_controlled_by", "has_state_flag", "has_country_flag", "has_war_with", "is_neighbor_of",
-        "is_ai", "is_subject", "tag", "has_template", "has_equipment", "has_event_target", "any_neighbor_state")})
+        "is_ai", "is_subject", "tag", "has_template", "has_equipment", "has_event_target", "any_neighbor_state")})  # num_divisions va como variable del juego
     if sin_isla:
         ctx.warn(f"La Red: lugares que no están en el mapa de este juego (quedan afuera): {', '.join(sin_isla)}")
     if faltan:

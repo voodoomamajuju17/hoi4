@@ -1,0 +1,52 @@
+# =============================================================================
+# 61. La sobreextensión (2026-12-07)
+#     Pedido: "Hacé las tres cosas que propusiste" (después de la partida a 2120: el Directorio pasó de 71 a 475
+#     regiones y más de 700 divisiones, se comió Eurasia, el Indostán y los Emiratos, y después lo de Roma).
+#     Ninguna meganación pagaba nada por agrandarse. Ahora cada una guarda al arrancar su umbral (2,5 veces sus
+#     regiones del 1/1/2100) y, por cada región de más, pierde 0,2% de estabilidad y de apoyo a la guerra y
+#     necesita 0,5% más de guarnición (topes: -25% y +50%). El Directorio en 2108 (475 regiones contra un umbral
+#     de 178) habría pagado el tope; la Comuna en 2120 (125 contra 208), nada. Se suma al Gigante (spec/36), que
+#     cobra lo mismo con 180 regiones que con 475. Con la Forma Final proclamada, como el Gigante, no se paga.
+# =============================================================================
+
+decisions:
+  dynamic_modifiers:
+  - id: MEGANATIONS_sobreextension
+    country: null
+    no_art: true
+    name: {english: Overextension, spanish: La Sobreextensión}
+    desc:
+      english: 'More land than the state can hold: every region beyond two and a half times what we had in 2100 costs stability, war support and garrisons ([?MN_sobre_exceso|0] regions too many).'
+      spanish: 'Más tierra de la que el Estado puede sostener: cada región de más sobre dos veces y media lo que teníamos en 2100 cuesta estabilidad, apoyo a la guerra y guarniciones ([?MN_sobre_exceso|0] regiones de más).'
+    modifiers: {stability_factor: MN_sobre_estab, war_support_factor: MN_sobre_estab, '?required_garrison_factor': MN_sobre_guarn}
+
+  on_actions:
+  # el umbral de cada meganación, al arrancar
+  - id: MN_sobreextension_arranque
+    hook: on_startup
+    effects:
+    - effect: every_country
+      when: {any: [{tag: EFE}, {tag: ASC}, {tag: FCU}, {tag: HSN}, {tag: NAS}, {tag: SHD}, {tag: APF}, {tag: NRE}]}
+      effects:
+      - {effect: math, ops: [[set, MN_sobre_umbral, num_owned_states], [mul, MN_sobre_umbral, 2.5],
+                             [set, MN_sobre_exceso, 0], [set, MN_sobre_estab, 0], [set, MN_sobre_guarn, 0]]}
+      - {effect: dynamic_modifier, id: MEGANATIONS_sobreextension}
+  # cada mes, cuánto se pasó
+  - id: MN_sobreextension_mes
+    hook: on_monthly
+    effects:
+    # como el Gigante (spec/36): quien proclamó su Forma Final gobierna lo suyo como propio y no paga
+    - effect: if
+      when: {variable_at_least: {var: MN_sobre_umbral, value: 1}}
+      then:
+      - effect: if
+        when:
+          any: [{flag: EFE_forma_final}, {flag: FCU_forma_final}, {flag: ASC_forma_final}, {flag: HSN_forma_final},
+                 {flag: NAS_forma_final}, {flag: SHD_forma_final}, {flag: APF_forma_final}, {flag: NRE_forma_final}]
+        then:
+        - {effect: math, ops: [[set, MN_sobre_exceso, 0], [set, MN_sobre_estab, 0], [set, MN_sobre_guarn, 0]]}
+        else:
+        - {effect: math, ops: [[set, MN_sobre_exceso, num_owned_states], [sub, MN_sobre_exceso, MN_sobre_umbral],
+                               [max, MN_sobre_exceso, 1000], [min, MN_sobre_exceso, 0], [round, MN_sobre_exceso, 0],
+                               [set, MN_sobre_estab, MN_sobre_exceso], [mul, MN_sobre_estab, -0.002], [min, MN_sobre_estab, -0.25],
+                               [set, MN_sobre_guarn, MN_sobre_exceso], [mul, MN_sobre_guarn, 0.005], [max, MN_sobre_guarn, 0.5]]}

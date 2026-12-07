@@ -163,6 +163,18 @@ def _emit(ctx: BuildContext) -> None:
             # efectos al salir el evento, antes de que se elija una opción
             immediate.entries.extend(render_effects(eid, ev["immediate"], effect_ctx, effects_used,
                                                     where="12_events.yaml").entries)
+        # 2026-12-07 (partida a 2120: Roma aceptó el armisticio que pidió la Comuna y, como "cada uno se queda con
+        # lo que ocupa" vale para todo el bando, el Directorio se quedó con lo romano: de 278 regiones a 19). Antes
+        # de elegir se cuenta cuánto de lo nuestro ocupa su bando y cuánto de lo suyo ocupa el nuestro; la IA no
+        # firma un armisticio en el que pierde más de lo que gana.
+        firma = {o_i: _armisticio_de(o) for o_i, o in enumerate(ev.get("options") or [])}
+        firma = {k: v for k, v in firma.items() if v}
+        for otro in dict.fromkeys(firma.values()):
+            immediate.entries.extend(_cuenta_armisticio(otro).entries)
+            for k in ("set_variable", "add_to_variable", "every_state"):
+                effects_used.setdefault(k, eid)
+            for k in ("tag", "is_subject_of", "is_in_faction_with", "check_variable"):
+                effect_ctx.triggers_used.setdefault(k, eid)
         if immediate.entries:
             b.add("immediate", immediate)
         if ev.get("hidden"):
@@ -171,7 +183,9 @@ def _emit(ctx: BuildContext) -> None:
         options = ev.get("options") or []
         if not options or len(options) > len(OPTION_LETTERS):
             raise SpecError(f"{eid}: entre 1 y {len(OPTION_LETTERS)} opciones", where="12_events.yaml")
-        for letter, opt in zip(OPTION_LETTERS, options):
+        for o_i, (letter, opt) in enumerate(zip(OPTION_LETTERS, options)):
+            if o_i in firma:
+                opt = _ia_no_firma_perdiendo(opt, firma[o_i])
             ob = render_effects(eid, opt.get("effects") or [], effect_ctx, effects_used, where="12_events.yaml")
             ob.entries.insert(0, ("name", _loc(ctx, f"{eid}.{letter}", opt["name"])))
             if opt.get("when"):
@@ -295,3 +309,37 @@ def _loc(ctx: BuildContext, key: str, texts: dict) -> str:
     return ctx.loc.define_and_reference(
         key, en=texts["english"], es=texts["spanish"], file=LOC_FILE, origin=f"events:{key}"
     )
+
+
+def _armisticio_de(opt: dict) -> str | None:
+    """El país con el que firma la opción (un `armistice` entre sus efectos de primer nivel), o None."""
+    return next((e["value"] for e in opt.get("effects") or [] if isinstance(e, dict) and e.get("effect") == "armistice"),
+                None)
+
+
+def _bando(lider: str) -> Block:
+    # el mismo bando que usa el efecto armistice (effects.py): él, sus satélites y su facción
+    return Block([("OR", Block([("tag", lider), ("is_subject_of", lider), ("is_in_faction_with", lider)]))])
+
+
+def _cuenta_armisticio(otro: str) -> Block:
+    var = f"MN_arm_{otro}" if otro not in ("ROOT", "FROM", "PREV") else f"MN_arm_{otro.lower()}"
+    out = Block()
+    out.add("set_variable", Block([(f"{var}_pierdo", 0)]))
+    out.add("set_variable", Block([(f"{var}_gano", 0)]))
+    for owner, controller, cual in (("ROOT", otro, "pierdo"), (otro, "ROOT", "gano")):
+        out.add("every_state", Block([
+            ("limit", Block([("OWNER", _bando(owner)), ("CONTROLLER", _bando(controller))])),
+            ("ROOT", Block([("add_to_variable", Block([(f"{var}_{cual}", 1)]))]))]))
+    return out
+
+
+def _ia_no_firma_perdiendo(opt: dict, otro: str) -> dict:
+    """La opción con un modificador de IA: factor 0 si pierde más regiones de las que gana."""
+    var = f"MN_arm_{otro}" if otro not in ("ROOT", "FROM", "PREV") else f"MN_arm_{otro.lower()}"
+    cond = {"variable_below": {"var": f"{var}_gano", "value": f"{var}_pierdo"}}   # gana menos de lo que pierde
+    ac = opt.get("ai_chance", 1)
+    if not isinstance(ac, dict):
+        ac = {"base": ac, "modifiers": []}
+    ac = {"base": ac.get("base", 1), "modifiers": list(ac.get("modifiers") or []) + [{"factor": 0, "when": cond}]}
+    return {**opt, "ai_chance": ac}

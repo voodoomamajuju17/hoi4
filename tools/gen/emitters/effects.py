@@ -914,11 +914,16 @@ def render_effects(owner: str, items: list[dict], known,
             continue
         if effect == "math":
             # Cuentas sobre variables, en orden: [op, var, valor] con op en
-            # set/add/sub/mul/div; el valor puede ser un número u otra variable.
+            # set/add/sub/mul/div (y round, min, max); el valor puede ser un número u otra variable.
             for op, var, value in item["ops"]:
                 if op == "round":
                     block.add("round_variable", var)
                     effects_used.setdefault("round_variable", owner)
+                    continue
+                if op in ("min", "max"):
+                    # 2026-12-07 (la sobreextensión): acotar, [min, var, piso] / [max, var, techo]
+                    block.add("clamp_variable", Block([("var", var), (op, value)]))
+                    effects_used.setdefault("clamp_variable", owner)
                     continue
                 key = MATH_OPS.get(op)
                 if key is None:

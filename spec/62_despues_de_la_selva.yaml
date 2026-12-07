@@ -1,0 +1,44 @@
+# =============================================================================
+# 62. Después de la selva (2026-12-07)
+#     Pedido: "Hacé las tres cosas que propusiste": darles un objetivo al Imperio (o a la Confederación del Cono
+#     Sur, que en la partida a 2120 se quedó con la etiqueta del Imperio desde 2102) y al Reino del Sol cuando el
+#     Amazonas cierra la selva. En esa partida la selva se cerró en 2106 y ninguno de los dos ganó una región más
+#     en catorce años: el Imperio solo limita con el Reino del Sol, el Amazonas y sus satélites, y el Reino del Sol
+#     igual. La Crisis de Arequipa (el Imperio exige) pedía al Sol bajo 80% de estabilidad, y estuvo siempre en
+#     100%; la de los Salares (el Sol reclama) solo salía con un foco que la IA puede no tomar.
+#     Seis meses después de cerrarse la selva salen las dos: si nadie cede, cada uno tiene su casus belli y los
+#     planes de guerra de 16_ai (prepararse y declarar con 20 divisiones) se encienden con sus marcas.
+# =============================================================================
+
+decisions:
+  on_actions:
+  - id: MN_despues_de_la_selva
+    hook: on_monthly
+    effects:
+    # el Imperio exige Arequipa (meganations_efe.150 -> 151 al Sol -> 153: guerra)
+    - effect: if
+      when:
+        all:
+        - {tag: EFE}
+        - {not_flag: EFE_crisis_1}
+        - {country_exists: ZWB}
+        - {country: {tag: ZWB, when: {flag_older: {flag: ZWB_intocable, days: 180}}}}
+        - {country: {tag: NAS, when: {owns_state: [Arequipa]}}}
+        - {not: {war_with: NAS}}
+      then:
+      - {effect: flag, value: EFE_crisis_1}
+      - {effect: event, id: meganations_efe.150, days: 1}
+    # el Sol reclama los Salares (meganations_nas.240 al Imperio -> 242: guerra)
+    - effect: if
+      when:
+        all:
+        - {tag: NAS}
+        - {not_flag: NAS_salares_por_la_selva}
+        - {not_flag: NAS_contra_EFE}
+        - {country_exists: ZWB}
+        - {country: {tag: ZWB, when: {flag_older: {flag: ZWB_intocable, days: 240}}}}
+        - {country: {tag: EFE, when: {owns_state: [Antofagasta]}}}
+        - {not: {war_with: EFE}}
+      then:
+      - {effect: flag, value: NAS_salares_por_la_selva}
+      - {effect: event, id: meganations_nas.240, days: 1, target: EFE}

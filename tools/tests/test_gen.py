@@ -1952,8 +1952,8 @@ def test_asc() -> None:
         red = dm.get("ASC_mod_red_de_computo")
         check("espiritu vivo: el valor es una variable", pdx.text(red.get("research_speed_factor")) == "ASC_ef_investigacion")
         check("espiritu vivo: siempre activo", pdx.text(red.get("enable").get("always")) == "yes")
-        check("379 modificadores dinamicos (sin la Cotización, 2026-12-01; el Peso de la Conquista del Directorio, 2026-11-22; la Emergencia y la Coalicion Humana de La Red, 2026-11-21, sin contar los ZRD_; 2 de la Linea, 2026-11-14; sin los Anios Inciertos, 2026-11-07; 8 de El Despertar, 2 de las aventuras de Albión y 9 de las de Japón, 2026-11-07; 8 del Directorio, Siberia, el Gigante y el Sucesor, 2026-11-06; 9 de las metas de Japon y Albion, 2026-11-02; 24 de las Tres Casas de Japon y 35 de Gran Bretana, 2026-11-01; los 2 de los Anios Inciertos, 2026-11-01; la fuga de cerebros de la beca y la insurgencia armada del arsenal vendido, 2026-10-29; 23 del Shogunato de los Astilleros y la selva que arde del EFE, 2026-10-28; 6 de Albion, 2026-10-27; con el fervor rebelde, 2026-10-25, los dispersos del ZAN, 2026-10-24, con la receta de las ocho, 2026-10-17, y las mecanicas v4): 16 espiritus vivos (la mecanica y los satelites de cada potencia), 16 del Bioacero v3, 7 de Africa, 3 de la Leva Forzosa, 10 de la segunda etapa, el Mandato Compartido, 17 del lote diversion, 30 de capitales tomadas, 4 de repoblacion, 4 del lider, 12 de la junta, 10 de las rebeliones, 2 del NAS en el aire y 10 de las mecanicas v4",
-              len([k for k, _ in dm.entries if not str(k).startswith(("FCU_socia_", "ZWB_selva", "ZSL_mod_", "ZAN_mod_", "ZWE_mod_", "ZRD_"))]) == 379 and dm.get("MEGANATIONS_hegemonia") is not None and dm.get("MEGANATIONS_leva_forzosa_3") is not None, str([k for k, _ in dm.entries]))
+        check("380 modificadores dinamicos (con la Sobreextensión, 2026-12-07; sin la Cotización, 2026-12-01; el Peso de la Conquista del Directorio, 2026-11-22; la Emergencia y la Coalicion Humana de La Red, 2026-11-21, sin contar los ZRD_; 2 de la Linea, 2026-11-14; sin los Anios Inciertos, 2026-11-07; 8 de El Despertar, 2 de las aventuras de Albión y 9 de las de Japón, 2026-11-07; 8 del Directorio, Siberia, el Gigante y el Sucesor, 2026-11-06; 9 de las metas de Japon y Albion, 2026-11-02; 24 de las Tres Casas de Japon y 35 de Gran Bretana, 2026-11-01; los 2 de los Anios Inciertos, 2026-11-01; la fuga de cerebros de la beca y la insurgencia armada del arsenal vendido, 2026-10-29; 23 del Shogunato de los Astilleros y la selva que arde del EFE, 2026-10-28; 6 de Albion, 2026-10-27; con el fervor rebelde, 2026-10-25, los dispersos del ZAN, 2026-10-24, con la receta de las ocho, 2026-10-17, y las mecanicas v4): 16 espiritus vivos (la mecanica y los satelites de cada potencia), 16 del Bioacero v3, 7 de Africa, 3 de la Leva Forzosa, 10 de la segunda etapa, el Mandato Compartido, 17 del lote diversion, 30 de capitales tomadas, 4 de repoblacion, 4 del lider, 12 de la junta, 10 de las rebeliones, 2 del NAS en el aire y 10 de las mecanicas v4",
+              len([k for k, _ in dm.entries if not str(k).startswith(("FCU_socia_", "ZWB_selva", "ZSL_mod_", "ZAN_mod_", "ZWE_mod_", "ZRD_"))]) == 380 and dm.get("MEGANATIONS_hegemonia") is not None and dm.get("MEGANATIONS_leva_forzosa_3") is not None, str([k for k, _ in dm.entries]))
         sat = dm.get("EFE_mod_satelites")
         check("satelites: el espiritu vivo da poder politico segun la lealtad", pdx.text(sat.get("political_power_gain")) == "EFE_ef_sat_pp")
         se_all = " ".join((mod / "common/scripted_effects/meganations_effects.txt").read_text().split())
@@ -7472,6 +7472,63 @@ def test_enciclopedia_almanaque() -> None:
           mapa["paises"]["ZST"]["km2"] > 3 * mapa["paises"]["ZWE"]["km2"])
 
 
+def test_partida_2120() -> None:
+    """2026-12-07 (partida a 2120 y "hacé las tres cosas que propusiste... fortalecé La Red"): sobreextensión, el
+    armisticio que la IA no firma perdiendo, la crisis andina después de la selva y La Red a la medida del mundo."""
+    section("partida a 2120: sobreextension, armisticios, despues de la selva y La Red a la medida")
+    import re
+    import yaml
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        oa = " ".join("".join(p.read_text(encoding="utf-8-sig") for p in (mod / "common/on_actions").glob("*.txt")).split())
+        check("sobreextension: cada meganación guarda su umbral (2,5 veces sus regiones de 2100) y lleva el modificador",
+              "set_variable = { var = MN_sobre_umbral value = num_owned_states } multiply_variable = { var = MN_sobre_umbral value = 2.5 }" in oa
+              and "add_dynamic_modifier = { modifier = MEGANATIONS_sobreextension }" in oa)
+        check("sobreextension: cada mes, 0,2% de estabilidad y 0,5% de guarnición por región de más, con topes",
+              "multiply_variable = { var = MN_sobre_estab value = -0.002 } clamp_variable = { var = MN_sobre_estab min = -0.25 }" in oa
+              and "multiply_variable = { var = MN_sobre_guarn value = 0.005 } clamp_variable = { var = MN_sobre_guarn max = 0.5 }" in oa
+              and "has_country_flag = SHD_forma_final" in oa[:oa.find("MN_sobre_exceso value = num_owned_states")][-700:])
+        dm = " ".join((mod / "common/dynamic_modifiers/meganations_dynamic_modifiers.txt").read_text(encoding="utf-8-sig").split())
+        i = dm.find("MEGANATIONS_sobreextension = {")
+        check("sobreextension: el modificador cobra estabilidad, apoyo a la guerra y guarnición desde variables",
+              i >= 0 and "stability_factor = MN_sobre_estab" in dm[i:i + 600] and "required_garrison_factor = MN_sobre_guarn" in dm[i:i + 600])
+        ev = " ".join((mod / "events/meganations_nre.txt").read_text(encoding="utf-8-sig").split())
+        j = ev.find("id = meganations_nre.169")
+        bloque = ev[j:j + 6000]
+        check("armisticio: antes de elegir cuenta lo que pierde y lo que gana, y la IA no firma perdiendo",
+              "MN_arm_ASC_pierdo = 1" in bloque and "MN_arm_ASC_gano = 1" in bloque
+              and "modifier = { factor = 0 check_variable = { var = MN_arm_ASC_gano value = MN_arm_ASC_pierdo compare = less_than } }" in bloque,
+              bloque[:600])
+        todos = " ".join("".join(p.read_text(encoding="utf-8-sig") for p in (mod / "events").glob("*.txt")).split())
+        n_arm = sum(1 for _ in re.finditer(r"every_country = \{ limit = \{ OR = \{ tag = \w+ is_subject_of", todos))
+        check("armisticio: el freno está en cada opción que firma uno",
+              todos.count("check_variable = { var = MN_arm_") >= n_arm > 50, f"{n_arm} firmas")
+        k = oa.find("has_country_flag = { flag = ZWB_intocable days > 180 }")
+        check("despues de la selva: seis meses después de cerrarse, el Imperio exige Arequipa y el Sol reclama los Salares",
+              k >= 0 and "country_event = { id = meganations_efe.150" in oa[k:k + 600]
+              and "has_country_flag = { flag = ZWB_intocable days > 240 }" in oa
+              and "NAS_salares_por_la_selva" in oa)
+        se = " ".join((mod / "common/scripted_effects").joinpath("meganations_la_red.txt").read_text(encoding="utf-8-sig").split()) \
+            if (mod / "common/scripted_effects/meganations_la_red.txt").exists() else \
+            " ".join("".join(p.read_text(encoding="utf-8-sig") for p in (mod / "common/scripted_effects").glob("*.txt")).split())
+        check("La Red: nace a la medida del mundo (el ejército más grande / 250, entre 1 y 3,5)",
+              "ZRD_red_escala = {" in se and "check_variable = { num_divisions > global.ZRD_escala }" in se
+              and "divide_variable = { global.ZRD_escala = 250 }" in se
+              and "clamp_variable = { var = global.ZRD_escala min = 1.0 max = 3.5 }" in se
+              and "ZRD_red_nace = { set_global_flag = ZRD_nacio ZRD_red_escala = yes" in se)
+        check("La Red: fábricas y suministro con la escala, y los brotes también",
+              "add_dynamic_modifier = { modifier = ZRD_a_la_medida }" in se
+              and "multiply_variable = { var = ZRD_brote_divs value = global.ZRD_escala }" in se)
+    from tools.simulador_red import modelo as _mr
+    p = yaml.safe_load((REPO_ROOT / "tools/simulador_red/parametros.yaml").read_text(encoding="utf-8"))
+    spec_red = specload.load(REPO_ROOT / "spec").raw["la_red"]["arranque"]
+    check("La Red: el simulador usa la misma escala que el spec y el mundo de 2113 de la partida",
+          p["arranque"]["escala"] == spec_red["escala"] and abs(_mr.escala(p) - 3.0) < 1e-9
+          and p["arranque"]["divisiones"] == sum(spec_red["isla"].values()) + 3 * sum(spec_red["costa"].values()),
+          str(p["arranque"]))
+
+
 def main() -> int:
     for test in (
         test_pdx_roundtrip,
@@ -7587,6 +7644,7 @@ def main() -> int:
         test_eventos_facciones,
         test_meridian_y_frente,
         test_enciclopedia_almanaque,
+        test_partida_2120,
     ):
         test()
 
