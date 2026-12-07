@@ -4152,6 +4152,7 @@ def test_simulador_rebeliones() -> None:
     # 2026-11-23 ("Meridian debería fortalecerse entre un 10 y un 15%, pero bajar la posibilidad que suceda")
     check("rebeliones: Meridian ya no es fija (desde 2103.3, bajo 50% de estabilidad, 1% por mes) y se lleva el 40%",
           sp["meridian_desde"] == 38 and sp["meridian_umbral"] == 0.5 and abs(sp["meridian"] - 0.01) < 1e-9
+          and abs(sp["meridian_hostil"] - 0.03) < 1e-9   # 2026-12-05: con Meridian hostil, 3%
           and any(e.get("effect") == "civil_war" and e.get("tag") == "FCU" and e.get("size") == 0.40
                   for e in rb._todos(rb._evento(raw, "meganations_fcu", 312))), str(sp))
     check("rebeliones: el Rumor de Golpe (El Peso del Poder) termina en Ultimatum 1 de cada 16",

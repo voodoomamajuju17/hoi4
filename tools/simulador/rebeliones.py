@@ -66,10 +66,21 @@ def _evento(raw: dict, ns: str, eid: int) -> dict:
     return next(e for e in evs if e.get("id") == eid)
 
 
-def _chance_de(random_ef: dict) -> float:
-    """La chance de la opción que hace algo en un `random` de dos (una vacía y otra con efectos)."""
-    total = sum(float(o["weight"]) for o in random_ef["options"])
-    hace = sum(float(o["weight"]) for o in random_ef["options"] if o.get("effects"))
+def _chance_de(random_ef: dict, hostil: bool | None = None) -> float:
+    """La chance de las opciones que hacen algo en un `random` (las vacías no hacen nada).
+
+    2026-12-05 (paso 2 del humor de las Cuatro): algunas opciones se saltean según una condición (`skip_if`). Con
+    `hostil` se elige el caso: False, las que se saltean con la condición negada (`not`) quedan afuera; True, las
+    que se saltean con la condición tal cual. None: todas, como antes."""
+    def vale(o: dict) -> bool:
+        sk = o.get("skip_if")
+        if not sk or hostil is None:
+            return True
+        negada = "not" in sk
+        return negada if hostil else not negada
+    ops = [o for o in random_ef["options"] if vale(o)]
+    total = sum(float(o["weight"]) for o in ops)
+    hace = sum(float(o["weight"]) for o in ops if o.get("effects"))
     return hace / total
 
 
@@ -125,7 +136,9 @@ def leer_spec(raw: dict) -> dict:
     out["meridian_desde"] = mes(mer["when"]["date_after"].rsplit(".", 1)[0])
     out["meridian_umbral"] = mer["when"].get("stability_below", 1.01)
     rnd = next((x for x in mer["then"] if x.get("effect") == "random"), None)
-    out["meridian"] = _chance_de(rnd) if rnd else 1.0
+    # con Meridian contenta (o tranquila) y con Meridian hostil (humor bajo 25: paso 2 de las Cuatro)
+    out["meridian"] = _chance_de(rnd, hostil=False) if rnd else 1.0
+    out["meridian_hostil"] = _chance_de(rnd, hostil=True) if rnd else 1.0
     # qué rebelión le toca a cada potencia
     out["rebelion"] = {}
     for e in _script(raw, "MEGANATIONS_lider_guerra_civil"):
