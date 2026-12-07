@@ -4253,9 +4253,13 @@ def test_facciones() -> None:
         check("facciones: con un uso suelto, la plantilla sola",
               fa.crear(c, "ASC", "mn_g") == ("create_faction_from_template", "faction_template_mn_ASC"))
     check("facciones: sin plantillas en el juego, como siempre", fa.crear(ctx_con(None), "EFE", "x") == ("create_faction", "x"))
+    # los de las meganaciones tienen que estar; los de las alianzas de las facciones (2026-12-05) están pedidos y,
+    # hasta que llegan, el emisor usa el del juego (solo se conectan los que existen)
+    emblemas = [t for t in fa.TAGS if (REPO_ROOT / f"assets/ui/facciones/faccion_{t}.dds").exists()]
     check("facciones: los ocho emblemas listos (100x100 en dos cuadros)",
-          all(struct.unpack("<II", (REPO_ROOT / f"assets/ui/facciones/faccion_{t}.dds").read_bytes()[12:20]) == (100, 200)
-              for t in fa.TAGS))
+          set(fa.TAGS[:8]) <= set(emblemas)
+          and all(struct.unpack("<II", (REPO_ROOT / f"assets/ui/facciones/faccion_{t}.dds").read_bytes()[12:20]) == (100, 200)
+                  for t in emblemas), str(emblemas))
 
 
 def test_eventos_rotos() -> None:
