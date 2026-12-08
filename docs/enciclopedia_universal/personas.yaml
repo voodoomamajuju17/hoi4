@@ -1,0 +1,292 @@
+# Enciclopedia Universal del 2100 — Tomo IV: Personas (2026-12-08). Biografías breves, en orden alfabético por
+# apellido (`orden`). `id`: el personaje del mod, para el retrato. Las fechas de nacimiento salen del spec
+# cuando están; los hechos, del lore (docs/lore, crónicas, eventos) y de historia.yaml.
+personas:
+- id: NRE_legado_arbogast
+  orden: Arbogast
+  nombre: Flavius Arbogast
+  vida: n. 2061
+  cargo: Legado de la Legio I Italica
+  pais: NRE
+  texto: >-
+    Militar romano. Entró en la guarnición del Mediterráneo antes de la aclamación de Ostia y ascendió en las campañas de la Galia y de Dacia. Entre 2095 y 2097 mandó la Legio I en la persecución de los Emiratos del Desierto por el Nefud (véase Tabuk, batalla de), una campaña que no logró su objetivo y que sin embargo lo volvió el general más popular del Imperio. Una parte del Senado y de las legiones lo considera el sucesor natural de Varro; el propio Varro lo mantiene lejos de Roma.
+- id: HSN_kofi_aldana
+  orden: Aldana
+  nombre: Kofi Aldana
+  vida: n. 2055
+  cargo: Capitán General de Puertos de la Alta Mar
+  pais: HSN
+  texto: >-
+    Jefe de gobierno de la Nación de Mercado de Alta Mar. Nació a bordo de un carguero con matrícula de Monrovia y se formó como contador de la Cámara de Compensación de Singapur, de la que fue director antes de ser elegido Capitán General por los puertos en 2091. Su política se resume en mantener el peaje de Malaca por debajo del de Suez y en no entrar en ninguna guerra que no paguen otros.
+- id: ZAL_tom_ashworth
+  orden: Ashworth
+  nombre: Tom Ashworth
+  vida: ''
+  cargo: Presidente de la República Obrera de Albión
+  pais: ZAL
+  texto: >-
+    Carpintero y dirigente sindical de Salford. Encabezó la columna de Salford en la Noche de los Servidores Rotos (véase Trafford Park, batalla de) y presidió el consejo obrero que reemplazó a mano la logística del norte de Inglaterra. Primer presidente de la República Obrera, ha conservado el cargo en todas las elecciones del Parlamento Obrero. Bajo su gobierno Albión depende del grano de la Comuna, una dependencia que él defiende como provisoria desde hace catorce años.
+- id: EFE_aurelio_iv
+  orden: Aurelio IV
+  nombre: Aurelio IV (Aurelio Benítez-Araújo)
+  vida: n. 2046
+  cargo: Emperador del Imperio Ecofascista
+  pais: EFE
+  texto: >-
+    Fundador y emperador del Imperio. Hijo de un guardaparques de Misiones, organizó en 2072 las Milicias Verdes y dirigió la defensa del Iguazú contra Meridian. Encabezó la Marcha Verde y la toma de Buenos Aires (2079), donde asumió el título de Custodio de la Tierra, y se coronó emperador en 2081 con el nombre de Aurelio IV, que reclama una línea de custodios anteriores sin pruebas documentales. Su gobierno combina la protección legal del bosque con la industria del Bioacero, que consume madera y agua; esa contradicción divide a su corte.
+- id: ASC_min_brandt_1
+  orden: Brandt
+  nombre: Anneliese Brandt
+  vida: n. 2071
+  cargo: Delegada del Consejo de Asignación
+  pais: ASC
+  texto: >-
+    Enfermera de Leipzig sorteada para el Consejo de Asignación de 2099. Fue la única delegada que votó dos veces en contra del Plan anual propuesto por PLAN-41 y la que pidió que constara en actas el número de propuestas del sistema que el Consejo aprobaba sin discusión. Sus notas a lápiz sobre su asignación individual circularon en copias por toda la Comuna.
+- id: ZAN_ult_consul_brandt
+  orden: Brandt
+  nombre: Elijah Brandt
+  vida: n. 2054
+  cargo: Cónsul de la República Última (posible)
+  pais: ZAN_REPUBLICA
+  texto: >-
+    Maestro rural de las Tierras Sin Ley. Es el dirigente más conocido del movimiento que propone convertir los valles sin gobierno en una república con cónsules sorteados por un año. En 2100 la República Última existe solo como proyecto y como un puñado de asambleas de pueblo.
+- id: FCU_valeria_castellane
+  orden: Castellane
+  nombre: Valeria Castellane
+  vida: n. 2049
+  cargo: Presidenta de la Unión Libre de Capital Corporativo
+  pais: FCU
+  texto: >-
+    Heredera de Castellane, la firma que controla buena parte del agua potable de la Unión. Presidenta de la Unión por la rotación de la Carta de Filadelfia, gobierna como presidenta de un directorio: con el informe trimestral, la junta de accionistas y el equilibrio entre las cuatro firmas. Su principal adversario es Marcus Rourke, de Obsidian.
+- id: EFE_lider_rebelde
+  orden: Arregui
+  nombre: Martín Arregui
+  vida: n. 2048
+  cargo: General del Imperio en el Río de la Plata
+  pais: CSL
+  texto: >-
+    Militar de carrera, formado antes del Imperio en el ejército argentino. Manda las guarniciones de la costa del Río de la Plata y es el portavoz de los oficiales que reclaman elecciones, libre comercio y un acuerdo con la Unión. Si la corte de Gaia se debilitara, es el candidato natural a encabezar una Confederación del Cono Sur con capital en Montevideo.
+- id: ZAL_siobhan_cray
+  orden: Cray
+  nombre: Siobhan Cray
+  vida: n. 2068
+  cargo: Ingeniera de redes de Albión
+  pais: ZAL
+  texto: >-
+    Técnica de Manchester. Con dieciocho años participó en la Noche de los Servidores Rotos indicando qué equipos había que destruir para cortar la logística sin dañar los edificios. Años después propuso volver a encender una parte de los servidores bajo control de los consejos, una propuesta que divide a la República Obrera entre los que quieren mantener a Albión desconectada y los que quieren una red propia.
+- id: APF_kwame_diallo
+  orden: Diallo
+  nombre: Kwame Diallo
+  vida: n. 2064
+  cargo: Comandante de las milicias de la Federación
+  pais: APF
+  texto: >-
+    Maestro de escuela del valle del Níger. Organizó las milicias de los consejos durante las guerras del agua del Sahel y dirigió la defensa de los pozos de Ayorou (2089), la principal victoria de los consejos antes de la Federación. Comandante de las milicias desde 2093, sostiene que la Federación necesita un ejército permanente y una salida a Suez y al Golfo, lo que lo enfrenta con la portavoz Nwosu-Keïta.
+- id: APF_min_diop_3
+  orden: Diop
+  nombre: Fatou Diop
+  vida: ''
+  cargo: Ministra de Cosechas de la Federación
+  pais: APF
+  texto: >-
+    Agrónoma senegalesa. Dirigió el programa de silos del Sahel y es la responsable de la reserva de grano de la Federación. Su informe de 2099 al Congreso, que pedía «silos antes que fusiles», es el documento más citado del debate entre el ala civil y el ala militar de la Federación.
+- id: ZWE_ataman_grigorenko
+  orden: Grigorenko
+  nombre: Oleksandr Grigorenko
+  vida: ''
+  cargo: Atamán de la Horda de Eurasia
+  pais: ZWE
+  texto: >-
+    Excomandante de la guarnición de Cherkasy, en el Dniéper. Después del colapso de Ucrania se quedó con los trenes y el grano de su región y venció a la hueste del Donets en Kremenchuk (2088). Desde 2091 los demás atamanes de la estepa occidental lo reconocen como jefe. Gobierna desde un tren blindado, cobra peaje en cada puente que sigue en pie y paga a sus hombres en harina.
+- id: ZWM_emir_al_rashid
+  orden: Khalid
+  nombre: Khalid al-Rashid
+  vida: ''
+  cargo: Emir de los Emiratos del Desierto
+  pais: ZWM
+  texto: >-
+    Jefe tribal del norte de Arabia. Cuando terminó el comercio del petróleo se quedó con un parque de doscientos camiones y los hombres que sabían usarlos, y con ellos controla los pozos y las rutas entre Jordania y el Golfo. Resistió dos años la campaña romana del Nefud sin presentar batalla, retirándose de pozo en pozo (véase Tabuk, batalla de).
+- id: ZWE_atom_min_kurchatova
+  orden: Kurchatova
+  nombre: Ilona Kurchatova
+  vida: n. 2058
+  cargo: Física nuclear
+  pais: ZWE_ATOMICA
+  texto: >-
+    Ingeniera de la central de Zaporiyia antes del colapso. Es una de las pocas especialistas que mantienen en funcionamiento reactores en la estepa, con repuestos de hace setenta años. Sus informes al Atamán sobre el estado de las instalaciones son la principal fuente sobre el riesgo nuclear en Eurasia.
+- id: NRE_lider_rebelde
+  orden: Láskaris
+  nombre: Constantino Láskaris
+  vida: n. 2044
+  cargo: Gobernador de las provincias orientales de Roma
+  pais: ORI
+  texto: >-
+    Administrador de las provincias de Tracia y Anatolia, de familia griega de Estambul. Representa a las élites de Oriente, que pagan con su trigo las campañas de Roma y reclaman más voz en el Senado. Es el candidato de quienes imaginan, ante una crisis en Roma, un imperio de Oriente con capital en Constantinopla.
+- id: NRE_lucius_varro
+  orden: Varro
+  nombre: Lucius Varro
+  vida: n. 2052
+  cargo: Imperator del Neo Imperio Romano
+  pais: NRE
+  texto: >-
+    Oficial de intendencia de la guarnición del Mediterráneo. En 2084, con los soldados sin cobrar desde hacía meses, consiguió grano y paga para la tropa, y el 21 de abril las legiones lo aclamaron Imperator en Ostia. En trece años extendió el Imperio de Hispania a Anatolia, sobre todo por acuerdos con gobiernos locales. Gobierna con un Senado, cónsules y una administración de legados; su principal problema político es el prestigio de sus propios generales.
+- id: ZJP_kaede_mori
+  orden: Mori
+  nombre: Kaede Mori
+  vida: n. 2061
+  cargo: Almirante de los astilleros de Yokosuka
+  pais: ZJP
+  texto: >-
+    Oficial naval japonesa. En 2089 vio zarpar hacia Singapur los cuarenta y un buques entregados por el contrato de Kanto. Hoy dirige los astilleros de Yokosuka bajo la autoridad de la Alta Mar. Ginebra la considera la figura más probable de una ruptura de Japón con la Cámara de Compensación.
+- id: APF_amara_nwosu
+  orden: Nwosu-Keïta
+  nombre: Amara Nwosu-Keïta
+  vida: n. 2058
+  cargo: Portavoz de la Federación de los Pueblos Africanos
+  pais: APF
+  texto: >-
+    Dirigente de las asambleas de su región durante las sequías de la década de 2080. Elegida portavoz por el Congreso de Lagos de 2093 con los votos de 981 de los 1.200 consejos. Su programa es integrar a los miembros bajo la Constitución Continental y una moneda común antes de construir un ejército federal.
+- id: EFE_min_pereira_3
+  orden: Pereira
+  nombre: Yara Pereira
+  vida: ''
+  cargo: Jefa de Guardaparques del Imperio
+  pais: EFE
+  texto: >-
+    Guardaparques de la selva paranaense y jefa del cuerpo desde 2094. Representa en la corte a la corriente que quiere poner límites a la expansión de las cubas. Si el cuerpo de guardaparques eligiera a su propia autoridad, como propone una parte de sus miembros, sería la candidata más probable.
+- id: EFE_anahi_quiroga
+  orden: Quiroga
+  nombre: Anahí Quiroga
+  vida: n. 2068
+  cargo: Guardaparques de las Yungas
+  pais: EFE
+  texto: >-
+    Guardaparques de las Yungas y dirigente de la asamblea de guardaparques de Posadas. Denuncia que las cubas de Bioacero consumen el agua y la madera que el Imperio juró proteger y que el cuerpo lleva meses sin cobrar. Los guardaparques de las reservas la siguen más que a sus jefes formales.
+- id: NAS_amaru_quispe
+  orden: Quispe
+  nombre: Amaru Quispe II
+  vida: n. 2071
+  cargo: Sapa Inti del Reino Celeste Neoandino
+  pais: NAS
+  texto: >-
+    Hijo del campesino de Andahuaylas coronado en Cusco en 2068. Fue coronado Sapa Inti en 2094. Mantiene el ritual solar de la monarquía y gobierna con un consejo de sacerdotes, pero su política es la de un administrador agrario: reservas de agua, andenes, caminos y la negativa a vender el litio de los salares.
+- id: ZAN_lib_profeta_rand
+  orden: Rand
+  nombre: Lev Rand
+  vida: n. 2059
+  cargo: Predicador de Kiev
+  pais: ZAN_LIBERCULTO
+  texto: >-
+    Programador de Kiev que empezó a predicar en un tranvía. Fundó la Iglesia del Contrato, que enseña que el mercado libre es una forma de orden moral y el Estado una forma de pecado. Tiene decenas de miles de fieles en Kiev y reclama gobernar la ciudad.
+- id: ZWI_rani_devika
+  orden: Rathore
+  nombre: Devika Rathore
+  vida: ''
+  cargo: Rani de Jaipur
+  pais: ZWI
+  texto: >-
+    Heredera de una casa de Rajputana que rearmó sus milicias cuando cayó Delhi. Es la más fuerte de los gobernantes del Indostán, pero no lo gobierna: mantiene el equilibrio entre principados, ciudades y caudillos, y paga a sus soldados el primer lunes de cada mes.
+- id: ASC_lider_rebelde
+  orden: Ragnarsson
+  nombre: Sven Ragnarsson
+  vida: n. 2058
+  cargo: Dirigente del movimiento nórdico
+  pais: VLH
+  texto: >-
+    Ingeniero noruego despedido por la automatización de los fiordos. Dirige el movimiento que rechaza el Plan y reivindica las asambleas y la religión de la Escandinavia precristiana (véase Ásatrú renacido). Sus seguidores lo llaman jarl.
+- id: FCU_marcus_rourke
+  orden: Rourke
+  nombre: Marcus Rourke
+  vida: n. 2052
+  cargo: Director Ejecutivo de la Unión
+  pais: FCU
+  texto: >-
+    Director de Obsidian Ledger, la firma de seguridad y contratos de defensa de la Unión. Propone concentrar la gestión en una junta de emergencia y convertir la defensa en el principal negocio del Estado. Es el rival declarado de Valeria Castellane dentro del directorio.
+- id: NRE_min_serrano_2
+  orden: Serrano
+  nombre: Livia Serrano
+  vida: ''
+  cargo: Prefecta de la Annona
+  pais: NRE
+  texto: >-
+    Responsable del abastecimiento de grano de Roma. Su cargo, el más antiguo de la administración imperial restaurada, es también el más poderoso del Consilium: de la Annona dependen la paga de las legiones y el reparto de trigo a la plebe.
+- id: ASC_min_solberg_4
+  orden: Solberg
+  nombre: Ingrid Solberg
+  vida: ''
+  cargo: Auditora de Asignación
+  pais: ASC
+  texto: >-
+    Estadística noruega, encargada de auditar el Plan. Su informe de 2099 reveló que el Consejo aprobaba el 99,6 % de lo que proponía PLAN-41, un dato que reabrió el debate sobre quién gobierna realmente la Comuna.
+- id: HSN_ines_tavake
+  orden: Tavake
+  nombre: Inés Tavake
+  vida: n. 2066
+  cargo: Capitana de la Hermandad de la Cubierta
+  pais: HSN
+  texto: >-
+    Capitana mercante de Rapa Nui. Se hizo conocida por rescatar a los veintidós tripulantes del Hotu Matu'a, que volcó mientras la aseguradora de la Cámara demoraba la autorización. Desde entonces dirige la Hermandad de la Cubierta, que reclama que las tripulaciones dejen de pagar peaje y seguro a la Cámara.
+- id: ZWB_coronel_barbosa
+  orden: Barbosa
+  nombre: Tiago Barbosa
+  vida: ''
+  cargo: Coronel, jefe de Manaos
+  pais: ZWB
+  texto: >-
+    Coronel de un ejército brasileño que dejó de existir en 2061. Gobierna los ríos de la Amazonia central desde una cañonera fluvial, la Marechal Rondon, con unos cuatro mil hombres y ochenta lanchas, y vende madera a quien pague, incluido el Imperio.
+- id: NRE_irina_vasilescu
+  orden: Vasilescu
+  nombre: Irina Vasilescu
+  vida: n. 2066
+  cargo: Legada de la Legio V Macedonica
+  pais: NRE
+  texto: >-
+    Militar rumana. Manda la Legio V en la frontera del Danubio y es, después de Arbogast, la legada con más apoyo entre las tropas. Gobernó Dacia durante la integración de la provincia.
+- id: EFE_min_vidal_2
+  orden: Vidal
+  nombre: Ramiro Vidal
+  vida: ''
+  cargo: Maestro de Cubas del Imperio
+  pais: EFE
+  texto: >-
+    Bioquímico, director de las cubas de Bioacero de Zárate y Campana. Su informe de 2097 sobre el consumo de agua de la cuba 7 fue la primera admisión oficial de que el Bioacero compite con las ciudades por el agua del Paraná.
+- id: SHD_lin_wenzhao
+  orden: Wenzhao
+  nombre: Lin Wenzhao
+  vida: n. 2043
+  cargo: Director de la Armonía
+  pais: SHD
+  texto: >-
+    Ingeniero de riego. Fue uno de los autores del Memorándum sobre los tres caudales (2074) y presidió la Dirección de Caudales que decidió abrir el dique de Huayuankou en 2077 (véase Río Amarillo, batalla del). Director de la Armonía desde 2086, nunca dio un discurso público: gobierna por informes, avisos y cortes de agua.
+- id: NRE_gen_yildiz_3
+  orden: Yıldız
+  nombre: Mehmet Yıldız
+  vida: ''
+  cargo: Legado de la Legio III Gallica
+  pais: NRE
+  texto: >-
+    Militar nacido en Edirne. Dirigió el cruce del Bósforo en 2091 (véase Bósforo, batalla del) y la campaña de Anatolia. Fue el primer legado nacido fuera de Italia que recibió un triunfo en Roma.
+- id: SHD_zhou_mingyuan
+  orden: Zhou
+  nombre: Zhou Mingyuan
+  vida: n. 2069
+  cargo: Comisario del Directorio
+  pais: SHD
+  texto: >-
+    El miembro más joven del Directorio. Sostiene que el control del caudal del Pueblo (las demandas de la población) debe aflojarse antes de que provoque un desborde. Su ala tiene apoyo en las ciudades del sur y en los distritos castigados con cortes de agua.
+- id: ''
+  orden: Whitcomb
+  nombre: Dale Whitcomb
+  vida: ''
+  cargo: Jefe de operaciones de Meridian Kinetics
+  pais: FCU
+  texto: >-
+    Contratista estadounidense. Mandó la columna de Meridian derrotada en el Iguazú en 2072. Su informe a la empresa, que atribuía la derrota a «la población civil», se usó durante años en los cursos de Obsidian sobre operaciones en zonas habitadas.
+- id: ''
+  orden: Ccori
+  nombre: Waman Ccori
+  vida: 2031–2086
+  cargo: General del Reino Celeste
+  pais: NAS
+  texto: >-
+    Exoficial del ejército peruano y primer general del Reino. Ganó la batalla del Desaguadero (2069) con el cruce nocturno del Titicaca en balsas de totora, y organizó las milicias de los ayllus como ejército regular.

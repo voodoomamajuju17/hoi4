@@ -12,7 +12,7 @@ Los textos y los datos inventados están en docs/enciclopedia_universal/*.yaml; 
 focos, unidades, ideologías, banderas) y las imágenes, del arte que ya llegó. Las láminas en alta que faltan se
 piden en arte/pedidos_fijos/67_enciclopedia.txt y, al llegar, van a assets/enciclopedia/<id>.png y se usan solas.
 
-    python -m tools.docs.enciclopedia_pdf      -> docs/enciclopedia_universal/Enciclopedia_Universal_2100.pdf
+    python -m tools.docs.enciclopedia_pdf      -> docs/enciclopedia_universal/Enciclopedia_Universal_2100_Tomo_{I..IV}.pdf
 """
 
 from __future__ import annotations
@@ -29,7 +29,12 @@ sys.path.insert(0, str(REPO))
 DOCS = REPO / "docs" / "enciclopedia_universal"
 SALIDA = REPO / "build" / "enciclopedia"
 IMG = SALIDA / "img"
-PDF = DOCS / "Enciclopedia_Universal_2100.pdf"
+PDF = DOCS / "Enciclopedia_Universal_2100.pdf"          # el tomo único de antes (se borra al armar los cuatro)
+ROMANO = {1: "I", 2: "II", 3: "III", 4: "IV"}
+
+
+def pdf_tomo(n: int) -> Path:
+    return DOCS / f"Enciclopedia_Universal_2100_Tomo_{ROMANO[n]}.pdf"
 HD = REPO / "assets" / "enciclopedia"
 PEDIDO = REPO / "arte" / "pedidos_fijos" / "67_enciclopedia.txt"
 
@@ -282,27 +287,57 @@ def color(mod: Mod, clave: str) -> tuple[int, int, int]:
 COLOR_PESTANA = ("#7a1f1f", "#8a5a14", "#1f5a3a", "#1f3f7a", "#5a2a6a", "#444444")
 
 
-class Libro:
+class Obra:
+    """Lo que comparten los cuatro tomos: referencias, índice alfabético y términos con artículo propio."""
     def __init__(self) -> None:
+        self.refs: dict[str, tuple[int, int]] = {}            # clave -> (tomo, página)
+        self.entradas: dict[str, set[tuple[int, int]]] = {}   # término -> {(tomo, página)}
+        self.principales: set[str] = set()
+
+
+class _Refs(dict):
+    """libro.refs[clave] = página: se guarda en la obra con el tomo."""
+    def __init__(self, obra: Obra, tomo: int) -> None:
+        super().__init__()
+        self.obra, self.tomo = obra, tomo
+
+    def __setitem__(self, k: str, n: int) -> None:
+        self.obra.refs[k] = (self.tomo, n)
+
+    def get(self, k, d=None):
+        return self.obra.refs.get(k, d)
+
+
+class Libro:
+    def __init__(self, tomo: int = 1, obra: Obra | None = None) -> None:
+        self.tomo = tomo
+        self.obra = obra or Obra()
         self.paginas: list[str] = []
         self.indice: list[tuple[str, str, int]] = []
         self.secciones: list[str] = []          # orden de las pestañas
-        self.refs: dict[str, int] = {}          # clave de artículo o de página -> número (para "Véase también")
-        self.entradas: dict[str, set[int]] = {}  # índice alfabético: término -> páginas
-        self.principales: set[str] = set()      # los términos que tienen artículo propio (en negrita)
+        self.refs = _Refs(self.obra, tomo)      # clave de artículo o de página -> número (para "Véase también")
+        self.entradas = self.obra.entradas      # índice alfabético: término -> páginas
+        self.principales = self.obra.principales  # los términos que tienen artículo propio (en negrita)
 
     def registrar(self, termino: str, pagina: int, principal: bool = False) -> None:
         termino = " ".join(str(termino or "").split())
         if not termino or termino[0].islower() or termino in ("—", "-"):
             return
-        self.entradas.setdefault(termino, set()).add(pagina)
+        self.entradas.setdefault(termino, set()).add((self.tomo, pagina))
         if principal:
             self.principales.add(termino)
+
+    def referencias(self) -> None:
+        """Pone el número real en "p. ⟦p:clave⟧" (y en "⟦p:clave⟧" suelto): "p. 48", o "t. II, p. 48" si es de otro tomo."""
+        def fmt(m: re.Match) -> str:
+            t, n = self.obra.refs.get(m.group(1), (self.tomo, "?"))
+            return f"p. {n}" if t == self.tomo else f"t. {ROMANO[t]}, p. {n}"
+        self.paginas = [re.sub(r"(?:p\. )?⟦p:([A-Za-z_]+)⟧", fmt, pg) for pg in self.paginas]
 
     def pagina(self, cuerpo: str, clase: str = "", cabecera: str = "", pestana: str | None = None) -> int:
         n = len(self.paginas) + 1
         pie = "" if "portada" in clase else (f'<div class="pie"><span>{E(cabecera)}</span>'
-                                             f'<span>Enciclopedia Universal del 2100 · Almanaque mundial</span><b>{n}</b></div>')
+                                             f'<span>Enciclopedia Universal del 2100 · Tomo {ROMANO[self.tomo]}</span><b>{n}</b></div>')
         tab = ""
         if pestana:
             if pestana not in self.secciones:
@@ -429,28 +464,52 @@ def nombre_modelo(m: str) -> str:
 
 
 # ------------------------------------------------------------------------------------------- páginas extra
-def portada(libro: Libro, ex: dict, cuentas: dict) -> None:
-    """La tapa de almanaque: el año grande arriba, el sello de la fecha de los datos y el sumario de la edición."""
-    p = ex["portada"]
-    tapa = hd("portada_libro")
-    img = imagen(tapa, 1600) if tapa else imagen(p["imagen"], 1600)
-    sumario = "".join(f"<li>{E(str(t).format(**cuentas))}</li>" for t in p.get("sumario") or [])
+TAPA_PROVISORIA = {2: "ZAN_portada", 3: None, 4: "APF_portada"}   # mientras no llega portada_tomo_N
+
+
+def portada(libro: Libro, ex: dict, cuentas: dict, pedidos: list[dict] | None = None) -> None:
+    """La tapa de almanaque: el año grande arriba, el sello de la fecha de los datos y el sumario del tomo."""
+    p, n = ex["portada"], libro.tomo
+    t = (ex.get("tomos") or {}).get(n) or {}
+    if n == 1:
+        tapa = hd("portada_libro")
+        img = imagen(tapa, 1600) if tapa else imagen(p["imagen"], 1600)
+        sumario, sub, ed = p.get("sumario") or [], p["subtitulo"], p["edicion"]
+    else:
+        tapa = hd(f"portada_tomo_{n}") or (hd(TAPA_PROVISORIA[n]) if TAPA_PROVISORIA.get(n) else None)
+        img = imagen(tapa, 1600) if tapa else imagen(t.get("imagen"), 1600)
+        if hd(f"portada_tomo_{n}") is None and pedidos is not None:
+            pedidos.append({"id": f"portada_tomo_{n}", "tipo": "tapa_tomo", "tomo": n, "titulo": t.get("titulo", "")})
+        sumario, sub = t.get("sumario") or [], t.get("subtitulo", "")
+        ed = f"Edición de Ginebra · Tomo {ROMANO[n]} de IV · Datos al 1 de enero de 2100"
+    lista = "".join(f"<li>{E(str(x).format(**cuentas))}</li>" for x in sumario)
+    titulo_tomo = (f'<div class="tomo-n">Tomo {ROMANO[n]}</div><div class="tomo-t">{E(t.get("titulo", ""))}</div>')
     libro.pagina(f'<div class="tapa"><img src="{img}">'
                  f'<div class="tapa-arriba"><div class="marca">{E(p.get("marca", ""))}</div><div class="ano">2100</div></div>'
                  f'<div class="sello">Datos al<b>1.º de enero</b>de 2100</div>'
-                 f'<div class="tapa-texto"><div class="ed">{E(p["edicion"])}</div>'
-                 f'<h1>{E(p["titulo"])}</h1><p>{E(p["subtitulo"])}</p><ul class="sumario">{sumario}</ul></div></div>', "portada")
+                 f'<div class="tapa-texto"><div class="ed">{E(ed)}</div>{titulo_tomo}'
+                 f'<h1>{E(p["titulo"])}</h1><p>{E(sub)}</p><ul class="sumario">{lista}</ul></div></div>', "portada")
 
 
 def presentacion(libro: Libro, ex: dict, indice: list[tuple[str, str, int]], cuentas: dict) -> None:
-    p = ex["presentacion"]
-    texto = "".join(f"<p>{E(' '.join(t.format(**cuentas).split()))}</p>" for t in p["texto"])
+    p, n = ex["presentacion"], libro.tomo
+    t = (ex.get("tomos") or {}).get(n) or {}
+    if n == 1:
+        texto = "".join(f"<p>{E(' '.join(x.format(**cuentas).split()))}</p>" for x in p["texto"])
+        titulo = p["titulo"]
+    else:
+        texto = f"<p>{E(' '.join(str(t.get('intro', '')).split()))}</p>"
+        titulo = f"Tomo {ROMANO[n]}: {t.get('titulo', '')}"
+    obra = "".join(f'<li><b>Tomo {ROMANO[k]}</b> {E(v.get("titulo", ""))}{" (este tomo)" if k == n else ""}</li>'
+                   for k, v in (ex.get("tomos") or {}).items())
+    texto += f'<h4 class="obra-t">La obra</h4><ul class="obra">{obra}</ul>'
+
     secciones: dict[str, list] = {}
     for sec, tit, n in indice:
         secciones.setdefault(sec, []).append((tit, n))
     ind = "".join(f'<h4>{E(s)}</h4><ul>' + "".join(f'<li><span>{E(t)}</span><b>{n}</b></li>' for t, n in lst) + "</ul>"
                   for s, lst in secciones.items())
-    libro.pagina(f'<h2 class="extra">{E(p["titulo"])}</h2><div class="presenta">{texto}</div>'
+    libro.pagina(f'<h2 class="extra">{E(titulo)}</h2><div class="presenta">{texto}</div>'
                  f'<div class="indice">{ind}</div>', "extra", "Presentación")
 
 
@@ -1178,6 +1237,14 @@ def entrada_indice(t: str) -> str:
     return t
 
 
+def paginas_de(lugares: set[tuple[int, int]]) -> str:
+    """{(1, 12), (1, 40), (3, 5)} -> "I 12, 40 · III 5"."""
+    por: dict[int, list[int]] = {}
+    for t, n in sorted(lugares):
+        por.setdefault(t, []).append(n)
+    return " · ".join(f"{ROMANO[t]} " + ", ".join(str(n) for n in ns) for t, ns in por.items())
+
+
 def indice_alfabetico(libro: Libro) -> None:
     import unicodedata
 
@@ -1192,12 +1259,12 @@ def indice_alfabetico(libro: Libro) -> None:
     bloques = []
     for letra, ts in grupos.items():
         lis = "".join(f'<li>{"<b>" if t in libro.principales else ""}{E(vistas[t])}{"</b>" if t in libro.principales else ""}'
-                      f'<span>{", ".join(str(p) for p in sorted(libro.entradas[t]))}</span></li>' for t in ts)
+                      f'<span>{paginas_de(libro.entradas[t])}</span></li>' for t in ts)
         bloques.append(f'<h4>{letra}</h4><ul>{lis}</ul>')
     # páginas de tres columnas: unas 185 líneas en la primera (lleva el título) y 215 en las demás
     paginas, actual, cupo, usadas = [], [], 185, 0
     for letra, ts in grupos.items():
-        lineas = 2 + sum(1 + len(vistas[t]) // 30 for t in ts)
+        lineas = 2 + sum(1 + (len(vistas[t]) + len(paginas_de(libro.entradas[t]))) // 34 for t in ts)
         if actual and usadas + lineas > cupo:
             paginas.append(actual)
             actual, cupo, usadas = [], 215, 0
@@ -1206,8 +1273,9 @@ def indice_alfabetico(libro: Libro) -> None:
     if actual:
         paginas.append(actual)
     for i, bl in enumerate(paginas):
-        cab = ('<h2 class="extra">Índice alfabético</h2><div class="sub-extra">Países, personas, capitales, armas, alianzas '
-               'y términos, con las páginas donde aparecen. En negrita, los que tienen artículo propio.</div>') if i == 0 else ""
+        cab = ('<h2 class="extra">Índice alfabético</h2><div class="sub-extra">Países, personas, capitales, armas, alianzas, '
+               'batallas, hechos y creencias de los cuatro tomos, con el tomo (en romanos) y las páginas donde aparecen. '
+               'En negrita, los que tienen artículo propio.</div>') if i == 0 else ""
         libro.pagina(f'{cab}<div class="alfabetico">{"".join(bl)}</div>', "extra", "Índice alfabético")
 
 
@@ -1222,7 +1290,7 @@ def contratapa(libro: Libro, alm: dict) -> None:
     barras = "".join(f'<rect x="{x}" y="0" width="{w}" height="40"/>' for x, w in
                      ((i * 3 + (i * 7) % 3, 1 + (i * 5) % 3) for i in range(30)))
     libro.pagina(f'<div class="tapa"><img src="{img}"><div class="tapa-texto contra"><div class="ed">Enciclopedia '
-                 f'Universal del 2100 · Almanaque mundial</div><p>{E(" ".join(str(c.get("texto", "")).split()))}</p>'
+                 f'Universal del 2100 · Tomo {ROMANO[libro.tomo]}</div><p>{E(" ".join(str(c.get("texto", "")).split()))}</p>'
                  f'<div class="precio"><svg class="barras" viewBox="0 0 96 48"><rect width="96" height="48" fill="#fff"/>'
                  f'<g transform="translate(3 3)" fill="#111">{barras}</g></svg><span>{E(str(c.get("precio", "")))}</span>'
                  '</div></div></div>', "portada")
@@ -1262,6 +1330,30 @@ ESTILO_OBJETO = ("cut-out studio photograph of ONE real object for a visual ency
                  "true materials and wear; no text, no readable letters or numbers, no watermark")
 
 
+LAMINA_BATALLA = {
+    "iguazu": "a column of armoured security vehicles of a private military company stopped on a jungle road near the "
+              "Iguazú falls, a blown culvert in front of it, a few volunteers with hunting rifles and green armbands "
+              "among the trees, spray of the falls in the distance.",
+    "desaguadero": "night on Lake Titicaca: Andean militiamen in ponchos and modern helmets crossing in totora reed boats, "
+                   "a bridge with a small town and trenches on the far shore lit by flares, snowy Andes behind.",
+    "batam": "dawn in the Singapore strait: grey frigates and a drone tender cutting off dozens of fast pirate boats "
+             "between green islands, container ships of a convoy in the background, drones in the sky.",
+    "rio_amarillo": "the Yellow River plain flooding after a dyke was blown: brown water spreading over fields and "
+                    "villages, an army column with trucks and artillery stranded on a raised road, seen from a height.",
+    "trafford": "night in a Manchester industrial park, 2086: thousands of workers with hammers and banners entering a "
+                "modern data centre, security drones above, a canal with an open swing bridge in the foreground.",
+    "kremenchuk": "January, deep frost on the Dnieper: an armoured train firing from a long dam with a hydroelectric "
+                  "station, infantry in winter gear crossing the frozen reservoir, huge concrete grain silos on the far bank.",
+    "ayorou": "the Niger river at Ayorou in the dry season: armed pickup trucks bogged in the sand of a dry river bed, "
+              "village militiamen firing from both banks among mango trees, wells and a market island behind.",
+    "bosforo": "night crossing of the Bosporus at its narrowest point: assault boats with modern Roman legionaries "
+               "(eagle standards, modern armour) below the Rumeli Hisarı fortress, the great suspension bridge above lit "
+               "by flares.",
+    "tabuk": "the Arabian desert near Tabuk: a burning water convoy on the track of the old Hejaz railway, pickup trucks "
+             "racing away into the dunes, Roman-styled armoured vehicles and drones arriving from the oasis.",
+}
+
+
 def escribir_pedidos(pedidos: list[dict]) -> None:
     bloques = []
     if hd("portada_libro") is None:
@@ -1274,12 +1366,32 @@ def escribir_pedidos(pedidos: list[dict]) -> None:
                        "warship, an Andean solar temple, a huge dam, a council in an African stadium, a Roman legion with "
                        "modern armour), under a dusk sky. Leave the lower third darker and calm for the title.\n"
                        "transparent_background: false\n")
-    orden = {"mundo": 0, "portada": 1, "unidad": 2, "objeto_moneda": 3, "objeto_uniforme": 4}
+    orden = {"mundo": 0, "tapa_tomo": 0, "portada": 1, "unidad": 2, "objeto_moneda": 3, "objeto_uniforme": 4, "batalla": 5}
     for p in sorted(pedidos, key=lambda p: orden.get(p["tipo"], 9)):
         if p["tipo"] == "mundo":
             desc = ("The opening plate of the chapter 'The world in 2100': planet Earth seen from orbit at night, the "
                     "Americas, Europe, Africa and Asia lit by the city lights of the eight megastates, a few bright "
                     "solar farms and dams visible, a thin blue atmosphere. Realistic, like a famous satellite photograph.")
+            size, estilo, transp = "1600x900", ESTILO_LAMINA, "false"
+        elif p["tipo"] == "tapa_tomo":
+            desc = {2: ("The cover of volume II of a visual encyclopedia of the world in 2100, 'The other nations': a wide, "
+                        "believable scene of a place without a state in 2100, such as a steppe railway junction with an "
+                        "armoured train, grain silos and a market of traders from many peoples under a winter sky."),
+                    3: ("The cover of volume III of a visual encyclopedia of the world in 2100, 'History': a museum-like "
+                        "still life of the century, lit like a history book cover: a lapacho-wood crown, a Roman legionary "
+                        "eagle in aluminium, a broken server blade with a hammer, a quipu, a ship's insurance ledger, on a "
+                        "map table with the Paraná and the Yellow River."),
+                    4: ("The cover of volume IV of a visual encyclopedia of the world in 2100, 'People and beliefs': a "
+                        "crowd of very different people of 2100 in one believable public square (a priest of the Sun, an "
+                        "Andean farmer, a Roman legionary off duty, an African council delegate, a Berlin nurse, a dock "
+                        "worker of Singapore), documentary photograph, natural light.")}[p["tomo"]]
+            desc += " Leave the lower third darker and calm for the title."
+            size, estilo, transp = "1240x1754 (vertical, proporción A4)", ESTILO_LAMINA, "false"
+        elif p["tipo"] == "batalla":
+            b = p["batalla"]
+            desc = (f"A historical painting for the encyclopedia article on the {b['titulo']} ({b['fecha']}, {b['lugar']}), "
+                    f"in the manner of the battle paintings reproduced in history atlases, but realistic and set in the "
+                    f"2070s-2090s: {LAMINA_BATALLA.get(b['clave'], '')} No gore; the scene must be readable at a glance.")
             size, estilo, transp = "1600x900", ESTILO_LAMINA, "false"
         elif p["tipo"] == "unidad":
             u = p["unidad"]
@@ -1313,7 +1425,9 @@ def escribir_pedidos(pedidos: list[dict]) -> None:
         PEDIDO.unlink(missing_ok=True)
         return
     PEDIDO.write_text(
-        f"# {len(bloques)} PEDIDOS - LÁMINAS DE LA ENCICLOPEDIA UNIVERSAL DEL 2100 (2026-12-06, segunda versión)\n"
+        f"# {len(bloques)} PEDIDOS - LÁMINAS DE LA ENCICLOPEDIA UNIVERSAL DEL 2100 (2026-12-08, los cuatro tomos)\n"
+        "# 2026-12-08: la obra pasa a cuatro tomos. Faltan las tapas de los tomos II, III y IV y una lámina por cada\n"
+        "# batalla del tomo III. Lo anterior (104 láminas) ya llegó.\n"
         "# Pedido: \"hay algunas imágenes que podrían ser reemplazadas por algo más enciclopédico, como en las\n"
         "# referencias, especialmente las unidades... la imagen tipo la de la portada del FCU está buenísima, pero ¿es\n"
         "# eso lo que pondrías en su artículo de enciclopedia?\". Reemplaza al pedido anterior. Trae:\n"
@@ -1329,8 +1443,11 @@ def escribir_pedidos(pedidos: list[dict]) -> None:
 CSS = (DOCS / "estilo.css")
 
 
-def armar(niveles: dict[str, int] | None = None) -> tuple[Path, dict[int, str]]:
-    """Arma el html. Devuelve la ruta y, para apretar lo que no entra, qué artículo está en cada página 2."""
+def armar(niveles: dict[str, int] | None = None) -> list[tuple[int, Path, dict[int, str]]]:
+    """Arma el html de los cuatro tomos. Devuelve, por tomo, la ruta y, para apretar lo que no entra, qué artículo
+    está en cada página 2."""
+    from tools.docs import enciclopedia_historia as H
+    from tools.docs.mapa_2100 import proyectar
     niveles = niveles or {}
     mod = Mod()
     arts = []
@@ -1338,6 +1455,9 @@ def armar(niveles: dict[str, int] | None = None) -> tuple[Path, dict[int, str]]:
         arts += yaml.safe_load((DOCS / f).read_text(encoding="utf-8"))["articulos"]
     ex = yaml.safe_load((DOCS / "extras.yaml").read_text(encoding="utf-8"))
     alm = yaml.safe_load((DOCS / "almanaque.yaml").read_text(encoding="utf-8"))
+    hist = yaml.safe_load((DOCS / "historia.yaml").read_text(encoding="utf-8"))
+    gente = yaml.safe_load((DOCS / "personas.yaml").read_text(encoding="utf-8"))
+    cree = yaml.safe_load((DOCS / "creencias.yaml").read_text(encoding="utf-8"))
     import json
     mapa = json.loads((DOCS / "mapa_2100.json").read_text(encoding="utf-8"))
     mundo_ = mundo_almanaque(mod, arts, ex, alm)
@@ -1345,71 +1465,119 @@ def armar(niveles: dict[str, int] | None = None) -> tuple[Path, dict[int, str]]:
     rk = {c: puestos(mundo_, c) for c in ("pob", "sup", "pbi")}
     cuentas = {"existen": sum(p["existe"] for p in mundo_),
                "nacen": sum(not p["existe"] for p in mundo_)}
-    libro = Libro()
-    libro.secciones = list(dict.fromkeys(a["seccion"] for a in arts)) + ["Artículos de conjunto"]
+    obra = Obra()
+    libros = {n: Libro(n, obra) for n in (1, 2, 3, 4)}
+    pedidos: list[dict] = []
+    paginas_2: dict[int, dict[int, str]] = {n: {} for n in libros}
+    megas = [a for a in arts if a["seccion"] == "Las meganaciones"]
+    otros = [a for a in arts if a["seccion"] != "Las meganaciones"]
     ALM = "El mundo y el almanaque"
 
-    def extra(titulo: str, f, *args) -> None:
-        libro.indice.append((ALM, titulo, len(libro.paginas) + 1))
+    def extra(libro: Libro, seccion: str, titulo: str, f, *args) -> None:
+        libro.indice.append((seccion, titulo, len(libro.paginas) + 1))
         f(libro, *args)
 
-    portada(libro, ex, cuentas)
-    libro.pagina("", "reservada")                      # la presentación con el índice se escribe al final
-    pedidos: list[dict] = []
-    extra("El mundo en 2100", mundo, ex, pedidos)
-    extra("Mapa político del mundo", mapa_politico, mapa, mundo_, mod)
-    extra("Las alianzas", alianzas, mapa, mundo_, mod, alm)
-    extra("Cronología", cronologia, ex)
-    extra("El año 2100, mes a mes", ano_mes_a_mes, alm, mundo_)
-    extra("Las ideas del siglo", ideologias, mod)
-    extra("Lo que mueve el mundo", recursos, ex)
-    extra("Banderas del mundo", banderas, mundo_)
-    total = cuentas["existen"]
-    paginas_2: dict[int, str] = {}
-    for a in arts:
-        c = a["clave"]
-        n2 = articulo(libro, mod, a, pedidos, almanaque_html(por_clave[c], rk, total), niveles.get(c, 0),
-                      ubicacion_html(mapa, c, rgb_css(color(mod, c))), vease_html(c, arts, mod))
-        paginas_2[n2] = a["clave"]
-    satelites(libro, ex, mod)
-    unidades(libro, mod, pedidos)
-    extra("La guerra en 2100", guerra, ex, mod, mundo_, arts)
-    extra("De dónde nacen los países", nacen, mundo_)
-    extra("Los diez primeros", diez_primeros, mundo_)
-    extra("Las naciones en cifras", cifras, mundo_)
-    extra("Quién es quién", quien_es_quien, mundo_, mod)
-    extra("Monedas y precios", monedas, mundo_, arts, alm)
-    extra("Récords del siglo", records, alm)
-    extra("Deportes y espectáculos", deportes, alm)
-    extra("Las Leyendas", leyendas, mod)
-    extra("Glosario", glosario, ex)
-    extra("Índice alfabético", indice_alfabetico)
-    if len(libro.paginas) % 2 == 0:                    # la contratapa tiene que caer en página par
-        notas(libro)
-    contratapa(libro, alm)
-    # las referencias "⟦p:clave⟧" de "Véase también" y del árbol, con el número de página real
-    libro.paginas = [re.sub(r"⟦p:([A-Za-z_]+)⟧", lambda m: str(libro.refs.get(m.group(1), "?")), pg)
-                     for pg in libro.paginas]
-    hoja = Libro()
-    presentacion(hoja, ex, libro.indice, cuentas)
-    libro.paginas[1] = hoja.paginas[0].replace("<b>1</b></div>", "<b>2</b></div>")
-    html_txt = ('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Enciclopedia Universal del 2100</title>'
-                f'<style>{CSS.read_text(encoding="utf-8")}</style></head><body>' + "".join(libro.paginas) + "</body></html>")
+    def paises(libro: Libro, lista: list[dict]) -> None:
+        total = cuentas["existen"]
+        for a in lista:
+            c = a["clave"]
+            n2 = articulo(libro, mod, a, pedidos, almanaque_html(por_clave[c], rk, total), niveles.get(c, 0),
+                          ubicacion_html(mapa, c, rgb_css(color(mod, c))), vease_html(c, arts, mod))
+            paginas_2[libro.tomo][n2] = c
+
+    # ---------------------------------------------------------------- tomo I: el mundo y las meganaciones
+    L = libros[1]
+    L.secciones = ["Las meganaciones", "Artículos de conjunto"]
+    portada(L, ex, cuentas)
+    L.pagina("", "reservada")                          # la presentación con el índice se escribe al final
+    extra(L, ALM, "El mundo en 2100", mundo, ex, pedidos)
+    extra(L, ALM, "Mapa político del mundo", mapa_politico, mapa, mundo_, mod)
+    extra(L, ALM, "Las alianzas", alianzas, mapa, mundo_, mod, alm)
+    extra(L, ALM, "Cronología", cronologia, ex)
+    extra(L, ALM, "El año 2100, mes a mes", ano_mes_a_mes, alm, mundo_)
+    extra(L, ALM, "Las ideas del siglo", ideologias, mod)
+    extra(L, ALM, "Lo que mueve el mundo", recursos, ex)
+    extra(L, ALM, "Banderas del mundo", banderas, mundo_)
+    paises(L, megas)
+    extra(L, ALM, "Los diez primeros", diez_primeros, mundo_)
+    extra(L, ALM, "Las naciones en cifras", cifras, mundo_)
+    extra(L, ALM, "Monedas y precios", monedas, mundo_, arts, alm)
+    extra(L, ALM, "Récords del siglo", records, alm)
+    extra(L, ALM, "Deportes y espectáculos", deportes, alm)
+
+    # ---------------------------------------------------------------- tomo II: las otras naciones
+    L = libros[2]
+    L.secciones = list(dict.fromkeys(a["seccion"] for a in otros)) + ["Artículos de conjunto"]
+    portada(L, ex, cuentas, pedidos)
+    L.pagina("", "reservada")
+    paises(L, otros)
+    satelites(L, ex, mod)
+    unidades(L, mod, pedidos)
+    extra(L, "Artículos de conjunto", "De dónde nacen los países", nacen, mundo_)
+    extra(L, "Artículos de conjunto", "Quién es quién", quien_es_quien, mundo_, mod)
+    extra(L, "Artículos de conjunto", "Las Leyendas", leyendas, mod)
+
+    # ---------------------------------------------------------------- tomo III: historia
+    L = libros[3]
+    L.secciones = ["Historia", "Las batallas", "La guerra"]
+    portada(L, ex, cuentas, pedidos)
+    L.pagina("", "reservada")
+    H.epocas(L, hist)
+    H.hechos(L, hist)
+    for c in hist["campanas"]:
+        H.campana(L, c, mapa, svg_mapa, proyectar)
+    for b in hist["batallas"]:
+        lam = hd(f"batalla_{b['clave']}")
+        if lam is None:
+            pedidos.append({"id": f"batalla_{b['clave']}", "tipo": "batalla", "batalla": b})
+        H.batalla(L, b, imagen(lam, 1500) if lam else None)
+    extra(L, "La guerra", "La guerra en 2100", guerra, ex, mod, mundo_, arts)
+
+    # ---------------------------------------------------------------- tomo IV: personas y creencias
+    L = libros[4]
+    L.secciones = ["Personas", "Creencias", "Referencia"]
+    portada(L, ex, cuentas, pedidos)
+    L.pagina("", "reservada")
+
+    def mini_tag(tag: str | None) -> str:
+        p = por_clave.get(tag or "")
+        return mini_bandera(p, "") if p else ""
+    H.personas(L, gente, mod, imagen, mini_tag)
+    poblacion = {p["clave"]: p["pob"] for p in mundo_ if p.get("existe") and p.get("pob")}
+    H.creencias(L, cree, alm, poblacion, lambda t: CORTO.get(t) or (por_clave.get(t) or {}).get("nombre", t))
+    extra(L, "Referencia", "Glosario", glosario, ex)
+    extra(L, "Referencia", "Índice alfabético de la obra", indice_alfabetico)
+
+    # ---------------------------------------------------------------- cierre de cada tomo
+    salida = []
     SALIDA.mkdir(parents=True, exist_ok=True)
-    pagina = SALIDA / "enciclopedia.html"
-    pagina.write_text(html_txt, encoding="utf-8")
+    for n, L in libros.items():
+        if len(L.paginas) % 2 == 0:                    # la contratapa tiene que caer en página par
+            notas(L)
+        contratapa(L, alm)
+    for n, L in libros.items():
+        L.referencias()
+        hoja = Libro(n, obra)
+        presentacion(hoja, ex, L.indice, cuentas)
+        L.paginas[1] = hoja.paginas[0].replace("<b>1</b></div>", "<b>2</b></div>")
+        html_txt = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
+                    f'<title>Enciclopedia Universal del 2100 · Tomo {ROMANO[n]}</title>'
+                    f'<style>{CSS.read_text(encoding="utf-8")}</style></head><body>' + "".join(L.paginas) + "</body></html>")
+        pagina = SALIDA / f"enciclopedia_tomo_{ROMANO[n]}.html"
+        pagina.write_text(html_txt, encoding="utf-8")
+        salida.append((n, pagina, paginas_2[n]))
     escribir_pedidos(pedidos)
-    print(f"{len(libro.paginas)} páginas, {len(arts)} artículos de país, {len(pedidos)} láminas pedidas, "
-          f"{cuentas['existen']} países en 2100 y {cuentas['nacen']} por nacer")
-    return pagina, paginas_2
+    print(" · ".join(f"tomo {ROMANO[n]}: {len(L.paginas)} páginas" for n, L in libros.items())
+          + f" · {len(arts)} artículos de país, {len(pedidos)} láminas pedidas")
+    return salida
 
 
-def pdf(pagina: Path, solo_medir: bool = False) -> list[str]:
+def pdf(pagina: Path, solo_medir: bool = False, destino: Path | None = None) -> list[str]:
     """Imprime con el Chromium de Playwright (el de Node, tools/docs/imprimir_pdf.js). Devuelve las páginas que
     desbordan (número:píxeles). solo_medir: no escribe el PDF."""
     import json
     import subprocess
-    r = subprocess.run(["node", str(REPO / "tools" / "docs" / "imprimir_pdf.js"), str(pagina), str(PDF)]
+    r = subprocess.run(["node", str(REPO / "tools" / "docs" / "imprimir_pdf.js"), str(pagina), str(destino or PDF)]
                        + (["--medir"] if solo_medir else []), capture_output=True, text=True, check=True)
     return json.loads(r.stdout.strip().splitlines()[-1])
 
@@ -1417,15 +1585,19 @@ def pdf(pagina: Path, solo_medir: bool = False) -> list[str]:
 if __name__ == "__main__":
     niv: dict[str, int] = {}
     for _ in range(4):                                  # aprieta la página 2 de los artículos que no entran
-        pag, segundas = armar(niv)
-        apretar = [segundas[int(m.split(":")[0])] for m in pdf(pag, solo_medir=True) if int(m.split(":")[0]) in segundas]
+        tomos = armar(niv)
+        apretar = []
+        for n, pag, segundas in tomos:
+            apretar += [segundas[int(m.split(":")[0])] for m in pdf(pag, solo_medir=True) if int(m.split(":")[0]) in segundas]
         apretar = [c for c in apretar if niv.get(c, 0) < 3]
         if not apretar:
             break
         for c in apretar:
             niv[c] = niv.get(c, 0) + 1
         print("aprieto:", ", ".join(f"{c}={niv[c]}" for c in apretar))
-    malos = pdf(pag)
-    print(f"PDF: {PDF.relative_to(REPO)} ({PDF.stat().st_size // 1024} KB)")
-    if malos:
-        print("páginas que desbordan:", ", ".join(malos))
+    for n, pag, _ in tomos:
+        malos = pdf(pag, destino=pdf_tomo(n))
+        print(f"PDF: {pdf_tomo(n).relative_to(REPO)} ({pdf_tomo(n).stat().st_size // 1024} KB)")
+        if malos:
+            print(f"  tomo {ROMANO[n]}, páginas que desbordan:", ", ".join(malos))
+    PDF.unlink(missing_ok=True)                          # el tomo único de antes

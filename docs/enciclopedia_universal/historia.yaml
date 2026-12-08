@@ -1,0 +1,838 @@
+# Enciclopedia Universal del 2100 — Tomo III: Historia (2026-12-08).
+# Pedido del usuario: "Dividilo en tomos ... Religiones, descripciones de batallas, hechos, personas, campañas, todo
+# lo que le faltaría a una buena enciclopedia" (con dos ejemplos: el mapa de Cannas de la Britannica, en tres
+# fases, y la doble página de Salamina de un atlas de DK).
+# Todo es coherente con el lore del mod (docs/lore, crónicas, spec); lo que no estaba (fuerzas, bajas, fechas
+# exactas, nombres de jefes menores) está inventado acá. Tono de enciclopedia: hechos, cifras y causas.
+#
+# Mapas de batalla: lienzo de 100 x 66 por fase (x a la derecha, y hacia abajo; el norte arriba).
+#   terreno: agua (polígono), rio (línea, `ancho`), alto (polígono), bosque (polígono), inundado (polígono),
+#            camino / via (línea), ciudad (x, y, n), punto (x, y, n: presa, puente, toma), rotulo (x, y, n, r)
+#   fases: unidades {b: A|B, t: inf|blind|ligera|art|flota|lancha|aire|civil, x, y, w, h, r, n}
+#          flechas {b: A|B, p: [[x, y], ...], t: avance|retirada|fuego|agua}
+#          marcas {x, y, t: choque|corte|rendicion, n}
+# A es siempre el bando del vencedor (azul), B el vencido (rojo), como en los atlas.
+
+eras:
+- titulo: El Gran Deshilachamiento (2040–2055)
+  texto: >-
+    Entre 2040 y 2055 la mayoría de los Estados nacionales dejaron de funcionar sin que ninguno fuera conquistado.
+    Las causas fueron tres y simultáneas: las cosechas perdidas por sequías que ya no terminaban (la tercera seguida,
+    en 2044, provocó racionamiento en Europa), la automatización de casi todo el trabajo asalariado, que vació la
+    base de impuestos, y la crisis del agua, que convirtió ríos y represas en objetivos militares. Los gobiernos
+    vendieron puertos, redes y ejércitos para pagar deudas, y después dejaron de pagar sueldos. Las Naciones Unidas
+    se disolvieron en 2052; Ginebra conservó una oficina de estadística y una cámara de compensación.
+- titulo: Las cartas fundacionales (2058–2074)
+  texto: >-
+    De los restos surgieron entidades que no se presentaban como Estados sino como acuerdos: la ocupación de las
+    plantas de Brandeburgo (2058) y la federación de comunas de Berlín (2061); la subasta del patrimonio de los
+    Estados Unidos (2063) y la Carta de Filadelfia (2067); la coronación de Cusco (2068); la Carta de Malaca (2070);
+    la defensa del Iguazú (2072) y la toma de las represas del Yangtsé (2074). Cada una se organizó alrededor de un
+    recurso que su población no podía perder: la máquina, el capital, la montaña, el estrecho, el agua.
+- titulo: Las coronas y los consejos (2077–2094)
+  texto: >-
+    La segunda generación de potencias nació de la fuerza. Las Milicias Verdes tomaron Buenos Aires en 2079 y
+    proclamaron el Imperio en 2081; las legiones del Mediterráneo aclamaron a Lucius Varro en Ostia en 2084; los
+    obreros de Manchester destruyeron los centros de datos en 2086. En África el proceso fue el inverso: los
+    consejos de aldea del Sahel y del Rift se federaron sin una guerra fundadora y eligieron a su portavoz en el
+    Congreso de Lagos de 2093.
+- titulo: La era de las meganaciones (2094–2100)
+  texto: >-
+    En 2100 ocho meganaciones gobiernan algo más de la mitad de la población del mundo. Entre ellas quedan cinco
+    grandes regiones sin Estado (las anarquías) y treinta países menores que dependen de alguna potencia. Las
+    guerras de la década fueron limitadas: la campaña romana en Arabia (2095–2097), los choques fronterizos del
+    Paraná y la competencia por los estrechos. Ginebra registró en 2097 doscientos doce conflictos armados; en
+    ciento cuarenta, la causa declarada fue el agua.
+
+# ------------------------------------------------------------------------------------------------- hechos
+hechos:
+- titulo: El censo de Nebraska
+  ano: 2042
+  texto: >-
+    La Oficina del Censo de los Estados Unidos envió unidades automáticas a empadronar Nebraska. Nadie las dio de baja cuando el gobierno federal dejó de funcionar, y siguen visitando hogares y enviando informes a un servidor que nadie lee. En 2100 la Unidad Censal 7 estima la población del estado en 312.400 personas.
+- titulo: La Tercera Cosecha Perdida
+  ano: 2044
+  texto: >-
+    Tercer año consecutivo de pérdida de la cosecha de trigo en Europa y América del Norte. Los gobiernos de la Unión Europea racionaron el pan por primera vez desde 1945. Los historiadores lo toman como el comienzo visible del Gran Deshilachamiento.
+- titulo: El cierre de Minot
+  ano: 2051
+  texto: >-
+    La base aérea de Minot, en Dakota del Norte, dejó de recibir órdenes y suministros. Su registro de personal quedó congelado con 5.412 efectivos en estado «residente, estado desconocido». Es el ejemplo más citado de una institución que no fue disuelta, sino olvidada.
+- titulo: La ocupación de Brandeburgo
+  ano: 2058
+  texto: >-
+    Los obreros despedidos de las plantas automáticas de Brandeburgo volvieron a sus puestos con las llaves que nunca habían devuelto y pusieron a producir las líneas para los barrios vecinos. No hubo daños ni muertos. Es el acto fundador de la Comuna Socialista Automatizada.
+- titulo: El último boletín del Banco Central de Brasil
+  ano: 2061
+  texto: >-
+    El banco suspendió la publicación del índice de inflación «hasta nuevo aviso». Es la última comunicación oficial de un organismo federal brasileño; la cuenca amazónica quedó desde entonces en manos de caudillos y comandantes de guarnición.
+- titulo: El remate de Nueva York
+  ano: 2063
+  texto: >-
+    Subasta judicial del patrimonio legal del gobierno de los Estados Unidos para pagar a sus acreedores. El lote 1 (marca, bandera, deuda soberana y archivo) lo compró Halvorsen-Ito. Cuatro años después las compradoras firmaron la Carta de Filadelfia.
+- titulo: La Carta de Filadelfia
+  ano: 2067
+  texto: >-
+    Estatuto firmado por Castellane, Halvorsen-Ito, Meridian Kinetics y Obsidian Ledger que convierte a la antigua república en una sociedad anónima. Cada ciudadano recibe una acción, el Estado reparte dividendos y la presidencia rota entre las cuatro firmas.
+- titulo: La coronación de Cusco
+  ano: 2068
+  texto: >-
+    El 24 de junio, durante el Inti Raymi, los sacerdotes coronaron como Sapa Inti a un campesino de Andahuaylas que había alimentado a la ciudad durante dos años de sequía. Una abertura en las nubes sobre la plaza, transmitida por Radio Cusco, se volvió la prueba de la legitimidad del Reino.
+- titulo: La Carta de Malaca
+  ano: 2070
+  texto: >-
+    Tratado entre Singapur, Yakarta, Manila y Kanto para cobrar en común el paso de los estrechos y repartir lo cobrado según el tonelaje de cada puerto. Creó la Cámara de Compensación de Singapur, que en 2100 hace las veces de gobierno de la Nación de Mercado de Alta Mar.
+- titulo: El crédito de Ginebra
+  ano: 2071
+  texto: >-
+    Las cámaras de compensación internacionales adoptaron una unidad de cuenta común, el crédito de Ginebra (CG), equivalente a un dólar de 2050. Es la moneda en que se liquida casi todo el comercio entre potencias.
+- titulo: Las compuertas del Yangtsé
+  ano: 2074
+  texto: >-
+    Los ingenieros de las represas del Yangtsé y del Río Amarillo se negaron a abrir los embalses por orden de los gobiernos provinciales. Al día siguiente esos gobiernos les preguntaron qué había que hacer. El Memorándum sobre los tres caudales, escrito en Wuhan ese año, es el texto fundacional del Directorio.
+- titulo: La proclamación de Gaia
+  ano: 2081
+  texto: >-
+    Aurelio Benítez-Araújo, Custodio de la Tierra desde la toma de Buenos Aires en 2079, se coronó emperador con el nombre de Aurelio IV y una corona de lapacho tallada en Corrientes. Ese mismo día la capital pasó a llamarse Gaia.
+- titulo: La aclamación de Ostia
+  ano: 2084
+  texto: >-
+    El 21 de abril, aniversario de la fundación de Roma, la guarnición del Mediterráneo, que llevaba meses sin cobrar, levantó a Lucius Varro sobre un escudo en el puerto de Ostia y lo proclamó Imperator. Su discurso, el Discurso de Ostia, prometía solamente «lo que se pueda contar».
+- titulo: La pared oeste de Tillabéri
+  ano: 2086
+  texto: >-
+    Tras seis días de asamblea, el pueblo de Tillabéri, en Níger, votó un turno de agua para cada familia y lo escribió en la pared oeste de la escuela. El primer artículo de la Constitución Continental de 2093 copia la primera frase de esa pared.
+- titulo: La Noche de los Servidores Rotos
+  ano: 2086
+  texto: >-
+    Durante la noche del 1 al 2 de noviembre, miles de obreros de Manchester destruyeron a martillo los centros de datos de Trafford Park, propiedad de una firma de Zúrich. El episodio dio origen a la República Obrera de Albión y a su desconfianza por la automatización. Véase Trafford Park, batalla de.
+- titulo: El contrato de Kanto
+  ano: 2089
+  texto: >-
+    La Alta Mar se quedó con cuarenta y un buques de la antigua Fuerza Marítima de Autodefensa de Japón como pago del saldo de la deuda de Kanto con la Cámara. No hubo combate. En Yokosuka se lo recuerda como una humillación.
+- titulo: El Congreso de Lagos
+  ano: 2093
+  texto: >-
+    Mil doscientos consejos de aldea y de ciudad se reunieron en un estadio de Lagos y eligieron a Amara Nwosu-Keïta como portavoz. La votación tardó dos días porque cada consejo leyó su acta en voz alta. Es la fundación formal de la Federación de los Pueblos Africanos.
+- titulo: La caída de Delhi
+  ano: 2061
+  texto: >-
+    Tras dos monzones fallidos, el gobierno de la India abandonó Delhi. Las casas principescas de Rajputana y los gobiernos de las ciudades armaron sus propias milicias. El subcontinente quedó sin Estado central.
+- titulo: El fin del petróleo
+  ano: 2066
+  texto: >-
+    El último gran comprador de crudo del Golfo canceló sus contratos. Los Estados de la península arábiga, sin ingresos y sin agua desalinizada barata, se fragmentaron en emiratos que controlan pozos, rutas y camiones.
+- titulo: El informe de 2097 de la Cruz Roja
+  ano: 2097
+  texto: >-
+    El Comité Internacional de la Cruz Roja contó doscientos doce conflictos armados activos en el mundo; en ciento cuarenta la causa declarada fue el agua. Es la fuente más citada sobre las guerras de fin de siglo.
+
+# ------------------------------------------------------------------------------------------------- campañas
+# mapas sobre el mapa de 2100 (proyección Natural Earth), con lon/lat
+campanas:
+- clave: marcha_verde
+  titulo: La Marcha Verde (2077–2079)
+  bandos: [Milicias Verdes, Guarniciones de la Argentina y del Brasil]
+  vista: [-64, -22, -54, -36]
+  ciudades: [[Puerto Iguazú, -54.6, -25.6], [Posadas, -55.9, -27.4], [Corrientes, -58.8, -27.5], [Resistencia, -59.0, -27.5, d],
+             [Rosario, -60.6, -32.9], [Buenos Aires, -58.4, -34.6], [Santa Fe, -60.7, -31.6], [Asunción, -57.6, -25.3]]
+  flechas:
+  - {b: A, p: [[-54.6, -25.6], [-55.9, -27.4], [-58.2, -27.6]], n: "1. 2077"}
+  - {b: A, p: [[-58.6, -27.8], [-59.6, -30.0], [-60.7, -31.6], [-60.6, -32.9]], n: "2. 2078"}
+  - {b: A, p: [[-60.4, -33.1], [-59.3, -34.0], [-58.6, -34.5]], n: "3. marzo de 2079"}
+  - {b: A, p: [[-56.2, -27.2], [-57.4, -25.6]], n: "Asunción, 2078", t: secundaria}
+  marcas: [[-60.6, -32.9, rendicion, "Rendición de Rosario"], [-58.4, -34.6, choque, "Entrada en Buenos Aires"]]
+  texto:
+  - >-
+    Después de la defensa del Iguazú (2072; véase Iguazú, batalla de) las Milicias Verdes controlaron durante cinco años la
+    provincia de Misiones y el agua del alto Paraná. En 2077, con unos nueve mil hombres, bajaron por la costa del
+    río hacia Corrientes, que se les unió sin combatir. La estrategia era la misma en cada ciudad: rodear la planta de
+    agua, negociar con el municipio y ofrecer suministro a cambio de entrada.
+  - >-
+    La única resistencia organizada fue la de la guarnición de Rosario, que se rindió en febrero de 2079 a cambio de
+    agua para el hospital y la paga de marzo. En marzo las Milicias entraron en Buenos Aires prácticamente sin
+    disparar: la ciudad llevaba tres semanas de cortes de suministro. Aurelio Benítez-Araújo asumió el título de
+    Custodio de la Tierra; dos años después se coronó emperador.
+- clave: campanas_roma
+  titulo: Las campañas de Roma (2084–2097)
+  bandos: [Neo Imperio Romano, Gobiernos y milicias locales]
+  vista: [-10, 49, 46, 28]
+  ciudades: [[Roma, 12.5, 41.9], [Ostia, 12.3, 41.7, d], [Marsella, 5.4, 43.3], [Madrid, -3.7, 40.4], [Viena, 16.4, 48.2],
+             [Belgrado, 20.5, 44.8], [Bucarest, 26.1, 44.4], [Estambul, 29.0, 41.0], [Ankara, 32.9, 39.9], [Atenas, 23.7, 38.0]]
+  flechas:
+  - {b: A, p: [[12.5, 41.9], [8.9, 44.4], [5.4, 43.3], [2.3, 46.0]], n: "La Galia, 2085–2087"}
+  - {b: A, p: [[5.4, 43.3], [0.5, 41.6], [-3.7, 40.4]], n: "Hispania, 2087–2089"}
+  - {b: A, p: [[13.8, 45.6], [17.0, 45.5], [20.5, 44.8], [26.1, 44.4]], n: "Dacia, 2088–2090"}
+  - {b: A, p: [[23.7, 38.0], [26.2, 40.8], [29.0, 41.0]], n: "Tracia, 2090"}
+  - {b: A, p: [[29.0, 41.0], [30.5, 40.8], [32.9, 39.9]], n: "Anatolia, 2091–2093"}
+  marcas: [[29.0, 41.0, choque, "Bósforo, 2091"], [12.3, 41.7, choque, "Ostia, 2084"]]
+  texto:
+  - >-
+    En trece años las legiones de Varro pasaron de controlar Italia a gobernar del Atlántico a Anatolia. Casi todas
+    las anexiones fueron negociadas con gobiernos regionales que no podían pagar a sus propias tropas: Roma ofrecía
+    sueldo, grano y caminos a cambio de reclutas y obediencia. Las provincias conservaron sus administraciones bajo
+    un legado romano.
+  - >-
+    Hubo combates importantes en el Ródano (2086), en el paso de Despeñaperros (2088) y sobre todo en el Bósforo
+    (2091), donde la Legio III de Mehmet Yıldız cruzó a Asia contra las milicias del Consejo de Anatolia. La campaña
+    de Anatolia duró dos años más y terminó con la entrada en Ankara en 2093.
+- clave: nefud
+  titulo: La persecución del Nefud (2095–2097)
+  bandos: [Neo Imperio Romano, Emiratos del Desierto]
+  vista: [32, 34, 50, 19]
+  ciudades: [[Ammán, 35.9, 31.9], [Tabuk, 36.6, 28.4], [Al Jawf, 39.9, 29.9], [Ha'il, 41.7, 27.5], [Medina, 39.6, 24.5],
+             [Riad, 46.7, 24.7], [Al Ula, 37.9, 26.6, d]]
+  flechas:
+  - {b: A, p: [[35.9, 31.9], [36.3, 30.0], [36.6, 28.4]], n: "1. Legio I, 2095"}
+  - {b: A, p: [[36.6, 28.4], [38.3, 29.4], [39.9, 29.9]], n: "2. 2096"}
+  - {b: A, p: [[39.9, 29.9], [41.0, 28.6], [41.7, 27.5]], n: "3. 2096"}
+  - {b: A, p: [[41.7, 27.5], [39.5, 28.0], [37.0, 30.5], [35.9, 31.6]], n: "4. regreso, 2097", t: retirada}
+  - {b: B, p: [[39.4, 27.0], [42.5, 26.0], [46.0, 25.2]], n: "Emiratos", t: retirada}
+  - {b: B, p: [[38.8, 28.6], [37.4, 28.0]], n: "incursiones", t: secundaria}
+  marcas: [[36.6, 28.4, choque, "Tabuk, 2096"]]
+  texto:
+  - >-
+    En 2095 Varro envió a la Legio I Italica, al mando de Flavius Arbogast, a terminar con las incursiones de los
+    Emiratos del Desierto sobre las rutas de Jordania. La legión, unos tres mil legionarios con vehículos y drones,
+    tomó Tabuk, Al Jawf y Ha'il, pero no logró fijar a las columnas del Emir Khalid al-Rashid, que se retiraban de
+    pozo en pozo con sus doscientos camiones.
+  - >-
+    En dos años la legión ganó todos los combates y no ganó la guerra. Volvió a Ammán en 2097 sin haber firmado
+    ningún tratado; en Roma se la recibió con un triunfo, y Arbogast quedó como el general más popular del Imperio,
+    más que el propio Varro.
+
+# ------------------------------------------------------------------------------------------------- batallas
+batallas:
+# --------------------------------------------------------------------------- Iguazú
+- clave: iguazu
+  titulo: Batalla de Iguazú
+  fecha: 14 al 16 de marzo de 2072
+  lugar: Puerto Iguazú y el parque nacional, Misiones
+  guerra: Las guerras del agua del Paraná
+  A: {nombre: Milicias Verdes y vecinos de Puerto Iguazú, mando: Aurelio Benítez-Araújo, fuerzas: "43 milicianos, unos 200 guardaparques y vecinos", bajas: "3 muertos"}
+  B: {nombre: Meridian Kinetics (contratistas), mando: "Dale Whitcomb, jefe de operaciones", fuerzas: "310 hombres, 12 vehículos blindados, drones", bajas: "11 muertos, unos 30 heridos"}
+  resultado: Retirada de Meridian; el contrato de bombeo se cancela.
+  texto:
+  - >-
+    En 2072 Meridian Kinetics tenía un contrato con la provincia de Misiones para instalar una toma y bombear agua
+    del río Iguazú hacia el sur. Los guardaparques del Parque Nacional se opusieron desde el principio. El 14 de
+    marzo una columna de la empresa salió de Puerto Iguazú por la ruta del parque hacia el sitio de la toma, junto a
+    las cataratas.
+  - >-
+    Aurelio Benítez-Araújo, de 26 años, hijo de un guardaparques, había organizado una milicia de cuarenta y tres
+    voluntarios armados con fusiles de caza. No intentó detener la columna en el camino abierto. La dejó avanzar y el
+    15 voló una alcantarilla de la ruta delante de ella, en el tramo de selva más cerrado. Los drones de Meridian no
+    veían a través del follaje, y la columna quedó detenida un día entero bajo fuego de tiradores dispersos.
+  - >-
+    El 16, cuando Meridian intentó volver, encontró la ruta 12 cortada por vecinos de Puerto Iguazú con camiones y
+    escombros. La columna se retiró por el puente Tancredo Neves hacia Foz do Iguaçu, en Brasil, abandonando cuatro
+    blindados. La provincia rescindió el contrato dos semanas después.
+  consecuencias: >-
+    La batalla fue pequeña, pero se convirtió en el mito fundador del Imperio: las Milicias Verdes pasaron de
+    cuarenta y tres a varios miles de voluntarios en un año. Su táctica (dejar entrar al enemigo en terreno cerrado
+    y cortarle la retirada con la población civil) se repitió en toda la Marcha Verde.
+  mapa:
+    escala_km: 20
+    terreno:
+    - {tipo: bosque, puntos: [[22, 34], [100, 30], [100, 66], [22, 66]]}
+    - {tipo: bosque, puntos: [[24, 0], [100, 0], [100, 22], [60, 24], [24, 22]]}
+    - {tipo: rio, ancho: 3.5, puntos: [[8, 0], [9, 20], [8, 40], [9, 66]], nombre: Paraná, en: [5, 52, -88]}
+    - {tipo: rio, ancho: 2.2, puntos: [[100, 26], [84, 28], [74, 32], [62, 28], [44, 30], [26, 30], [9, 30]], nombre: Iguazú, en: [40, 27, -3]}
+    - {tipo: camino, puntos: [[16, 40], [30, 44], [48, 46], [62, 42], [72, 38]], nombre: Ruta del parque}
+    - {tipo: camino, puntos: [[16, 40], [18, 52], [21, 66]], nombre: Ruta 12}
+    - {tipo: camino, puntos: [[16, 40], [14, 30], [16, 16]]}
+    - {tipo: ciudad, x: 16, y: 40, n: Puerto Iguazú}
+    - {tipo: ciudad, x: 16, y: 16, n: Foz do Iguaçu}
+    - {tipo: punto, x: 74, y: 33, n: Cataratas}
+    - {tipo: punto, x: 72, y: 38, n: Sitio de la toma}
+    - {tipo: punto, x: 14, y: 30, n: Puente Tancredo Neves}
+    - {tipo: rotulo, x: 70, y: 12, n: BRASIL}
+    - {tipo: rotulo, x: 70, y: 58, n: ARGENTINA}
+    fases:
+    - titulo: "14 de marzo: la columna entra"
+      unidades:
+      - {b: B, t: blind, x: 32, y: 44, w: 14, h: 3.5, r: 12, n: Columna de Meridian}
+      - {b: A, t: ligera, x: 46, y: 51, w: 10, h: 1.5, r: 0}
+      - {b: A, t: ligera, x: 58, y: 49, w: 8, h: 1.5, r: -8, n: Milicias Verdes}
+      - {b: A, t: ligera, x: 54, y: 38, w: 8, h: 1.5, r: -8}
+      flechas:
+      - {b: B, t: avance, p: [[38, 45], [50, 46], [62, 43]]}
+    - titulo: "15 de marzo: la ruta cortada"
+      unidades:
+      - {b: B, t: blind, x: 48, y: 46, w: 12, h: 3.5, r: 0, n: Meridian, detenida}
+      - {b: A, t: ligera, x: 50, y: 52, w: 12, h: 1.5, r: 0}
+      - {b: A, t: ligera, x: 50, y: 40, w: 10, h: 1.5, r: 0}
+      - {b: A, t: ligera, x: 62, y: 47, w: 1.5, h: 8, r: 0}
+      flechas:
+      - {b: A, t: fuego, p: [[50, 51], [49, 48]]}
+      - {b: A, t: fuego, p: [[52, 41], [50, 44]]}
+      marcas:
+      - {x: 57, y: 45, t: corte, n: Alcantarilla volada}
+    - titulo: "16 de marzo: la retirada"
+      unidades:
+      - {b: A, t: civil, x: 18, y: 51, w: 8, h: 2, r: 80, n: Vecinos en la ruta 12}
+      - {b: A, t: ligera, x: 46, y: 51, w: 12, h: 1.5, r: 0}
+      flechas:
+      - {b: B, t: retirada, p: [[46, 46], [30, 43], [16, 38], [14, 30], [16, 19]]}
+      - {b: A, t: avance, p: [[46, 50], [34, 47]]}
+      marcas:
+      - {x: 40, y: 45, t: choque, n: 4 blindados abandonados}
+
+# --------------------------------------------------------------------------- Desaguadero
+- clave: desaguadero
+  titulo: Batalla del Desaguadero
+  fecha: 9 y 10 de agosto de 2069
+  lugar: Río Desaguadero, en la frontera del altiplano
+  guerra: La unificación del altiplano (2068–2070)
+  A: {nombre: Reino Celeste Neoandino, mando: "Waman Ccori, general del Reino", fuerzas: "unos 6.000 hombres de las milicias de los ayllus", bajas: "unos 60 muertos"}
+  B: {nombre: Gobierno Provisional de La Paz, mando: "coronel Rubén Saavedra", fuerzas: "unos 4.000 soldados, 20 vehículos", bajas: "unos 150 muertos; 3.200 prisioneros"}
+  resultado: Rendición del ejército de La Paz; el altiplano se une al Reino en 2070.
+  texto:
+  - >-
+    Un año después de la coronación de Cusco, el Reino reclamó el altiplano boliviano, que había quedado bajo un
+    Gobierno Provisional sin recursos. El ejército de La Paz se atrincheró en la orilla este del río Desaguadero,
+    que sale del lago Titicaca, y minó el único puente de la ruta.
+  - >-
+    El general Waman Ccori no intentó forzar el puente. La noche del 9 de agosto hizo un ataque de distracción frente
+    al pueblo mientras unos ochocientos hombres cruzaban el lago en balsas de totora de los pescadores aymaras y
+    desembarcaban en la orilla norte, detrás de las trincheras. Al amanecer del 10, el ejército de La Paz estaba
+    rodeado entre el río, el lago y la columna que bajaba por la ruta.
+  - >-
+    El coronel Saavedra se rindió al mediodía. La mayoría de sus soldados eran conscriptos de la región, y más de la
+    mitad se pasó a las milicias del Reino en los meses siguientes.
+  consecuencias: >-
+    La Paz aceptó la autoridad del Sapa Inti en 2070 sin otro combate. La maniobra por el lago se enseña en la
+    escuela militar de Cusco y le dio al ejército del Reino su preferencia por las marchas nocturnas en altura.
+  mapa:
+    escala_km: 30
+    terreno:
+    - {tipo: agua, puntos: [[0, 0], [58, 0], [56, 10], [46, 20], [34, 24], [18, 26], [0, 30]], nombre: Lago Titicaca}
+    - {tipo: rio, ancho: 2, puntos: [[44, 22], [46, 30], [50, 40], [56, 52], [60, 66]], nombre: Desaguadero, en: [58, 56, 62]}
+    - {tipo: alto, puntos: [[70, 30], [100, 24], [100, 66], [76, 66], [72, 50]]}
+    - {tipo: alto, puntos: [[0, 44], [24, 40], [30, 66], [0, 66]]}
+    - {tipo: camino, puntos: [[0, 36], [24, 34], [46, 32], [70, 26], [100, 18]], nombre: Ruta Puno–La Paz}
+    - {tipo: ciudad, x: 46, y: 32, n: Desaguadero}
+    - {tipo: punto, x: 47, y: 30, n: Puente minado}
+    - {tipo: rotulo, x: 92, y: 13, n: a La Paz}
+    - {tipo: rotulo, x: 6, y: 40, n: a Puno}
+    fases:
+    - titulo: "9 de agosto: los dos ejércitos"
+      unidades:
+      - {b: A, t: inf, x: 28, y: 38, w: 12, h: 5, r: -5, n: Milicias del Reino}
+      - {b: B, t: inf, x: 56, y: 36, w: 16, h: 4, r: 70, n: Ejército de La Paz}
+      - {b: B, t: art, x: 64, y: 30, w: 5, h: 3, r: 0}
+      flechas:
+      - {b: A, t: avance, p: [[16, 35], [24, 36]]}
+    - titulo: "Noche del 9: el cruce del lago"
+      unidades:
+      - {b: A, t: inf, x: 34, y: 38, w: 8, h: 4, r: 0, n: Ataque de distracción}
+      - {b: A, t: lancha, x: 30, y: 16, w: 8, h: 2.5, r: 15, n: Balsas de totora}
+      - {b: B, t: inf, x: 56, y: 36, w: 16, h: 4, r: 70}
+      flechas:
+      - {b: A, t: avance, p: [[16, 24], [30, 14], [46, 10], [58, 14]]}
+      - {b: A, t: fuego, p: [[38, 36], [45, 33]]}
+    - titulo: "10 de agosto: el cerco y la rendición"
+      unidades:
+      - {b: A, t: inf, x: 64, y: 18, w: 10, h: 4, r: 30}
+      - {b: A, t: inf, x: 38, y: 36, w: 8, h: 4, r: 0}
+      - {b: B, t: inf, x: 56, y: 36, w: 12, h: 4, r: 70}
+      flechas:
+      - {b: A, t: avance, p: [[64, 21], [62, 28], [60, 32]]}
+      - {b: A, t: avance, p: [[40, 34], [48, 32]]}
+      marcas:
+      - {x: 56, y: 44, t: rendicion, n: Rendición de Saavedra}
+
+# --------------------------------------------------------------------------- Batam
+- clave: batam
+  titulo: Combate de Batam
+  fecha: 3 de octubre de 2076
+  lugar: Estrecho de Singapur, entre Singapur y la isla de Batam
+  guerra: La guerra de los estrechos (2070–2076)
+  A: {nombre: Nación de Mercado de Alta Mar, mando: "comodoro Hamid Yusof", fuerzas: "6 fragatas, 2 buques de drones, 40 drones de patrulla", bajas: "1 fragata averiada, 9 muertos"}
+  B: {nombre: Flotillas del Riau, mando: "varios capitanes, sin mando único", fuerzas: "unas 70 lanchas rápidas, 1.200 hombres", bajas: "43 lanchas hundidas o capturadas, unos 400 muertos"}
+  resultado: Fin de la piratería organizada en el estrecho de Singapur.
+  texto:
+  - >-
+    La Carta de Malaca (2070) estableció un peaje único en los estrechos, pero durante seis años las flotillas de las
+    islas Riau siguieron cobrando el suyo, a punta de fusil, a los barcos que no pagaban escolta. En septiembre de
+    2076 la Cámara organizó un convoy de dieciocho cargueros como señuelo.
+  - >-
+    Las lanchas atacaron el convoy en el paso más estrecho, frente a Batam, en la madrugada del 3 de octubre. Los
+    drones de patrulla las habían detectado una hora antes en los canales entre las islas. Mientras dos fragatas
+    defendían el convoy, las otras cuatro, que esperaban ocultas al este, cerraron los pasos hacia el sur.
+  - >-
+    Sin poder volver a las islas, las lanchas quedaron atrapadas entre las fragatas y los drones. El combate duró
+    menos de tres horas. Más de la mitad de las lanchas fueron hundidas o capturadas; las tripulaciones capturadas
+    fueron juzgadas en Singapur y la mayoría terminó trabajando para la Cámara.
+  consecuencias: >-
+    Batam consolidó el monopolio del peaje de la Alta Mar y su doctrina naval: proteger el tráfico más que buscar
+    batallas. Desde 2076 la Cámara recluta a los antiguos piratas como prácticos y tripulantes de escolta.
+  mapa:
+    escala_km: 30
+    terreno:
+    - {tipo: tierra, puntos: [[0, 0], [100, 0], [100, 14], [80, 18], [62, 22], [40, 20], [18, 22], [0, 18]], nombre: Singapur y Johor}
+    - {tipo: tierra, puntos: [[20, 44], [40, 40], [56, 42], [62, 50], [52, 58], [30, 58], [18, 52]], nombre: Batam}
+    - {tipo: tierra, puntos: [[70, 42], [90, 40], [100, 44], [100, 62], [78, 62], [68, 52]], nombre: Bintan}
+    - {tipo: tierra, puntos: [[0, 50], [10, 48], [14, 56], [6, 66], [0, 66]]}
+    - {tipo: tierra, puntos: [[58, 62], [66, 58], [72, 66], [56, 66]]}
+    - {tipo: ciudad, x: 48, y: 16, n: Singapur}
+    - {tipo: ciudad, x: 36, y: 46, n: Batam}
+    - {tipo: rotulo, x: 50, y: 31, n: ESTRECHO DE SINGAPUR}
+    - {tipo: rotulo, x: 86, y: 52, n: Bintan}
+    - {tipo: rotulo, x: 8, y: 30, n: a Malaca}
+    fases:
+    - titulo: "Madrugada: el señuelo"
+      unidades:
+      - {b: A, t: flota, x: 22, y: 32, w: 18, h: 3, r: 0, n: Convoy (18 cargueros)}
+      - {b: A, t: flota, x: 30, y: 28, w: 6, h: 2, r: 0}
+      - {b: A, t: flota, x: 84, y: 30, w: 10, h: 2.5, r: 0, n: 4 fragatas ocultas}
+      - {b: B, t: lancha, x: 46, y: 54, w: 10, h: 2, r: 0, n: Flotillas del Riau}
+      - {b: B, t: lancha, x: 66, y: 56, w: 6, h: 2, r: -20}
+      flechas:
+      - {b: A, t: avance, p: [[32, 32], [44, 32], [54, 31]]}
+      - {b: A, t: aire, p: [[34, 26], [50, 40], [58, 50]]}
+    - titulo: "El ataque al convoy"
+      unidades:
+      - {b: A, t: flota, x: 46, y: 32, w: 18, h: 3, r: 0}
+      - {b: A, t: flota, x: 50, y: 36, w: 6, h: 2, r: 0}
+      - {b: B, t: lancha, x: 50, y: 41, w: 10, h: 2, r: 0}
+      - {b: B, t: lancha, x: 60, y: 40, w: 6, h: 2, r: -20}
+      flechas:
+      - {b: B, t: avance, p: [[46, 52], [48, 44]]}
+      - {b: B, t: avance, p: [[64, 54], [62, 44]]}
+      - {b: A, t: avance, p: [[84, 32], [74, 36], [66, 40]]}
+    - titulo: "El cierre de los pasos"
+      unidades:
+      - {b: A, t: flota, x: 64, y: 44, w: 8, h: 2.5, r: 70}
+      - {b: A, t: flota, x: 16, y: 40, w: 8, h: 2.5, r: -40}
+      - {b: A, t: flota, x: 48, y: 33, w: 18, h: 3, r: 0}
+      - {b: B, t: lancha, x: 42, y: 38, w: 12, h: 2, r: 0}
+      flechas:
+      - {b: A, t: fuego, p: [[60, 42], [50, 39]]}
+      - {b: A, t: fuego, p: [[20, 40], [36, 38]]}
+      - {b: B, t: retirada, p: [[40, 40], [30, 42]]}
+      marcas:
+      - {x: 42, y: 37, t: choque, n: 43 lanchas hundidas o capturadas}
+
+# --------------------------------------------------------------------------- Río Amarillo
+- clave: rio_amarillo
+  titulo: Batalla del Río Amarillo
+  fecha: 6 al 19 de junio de 2077
+  lugar: Llanura del Río Amarillo, entre Zhengzhou y Kaifeng
+  guerra: La guerra de las provincias del norte (2076–2078)
+  A: {nombre: Directorio Sino-Armónico, mando: "Dirección de Caudales (Lin Wenzhao)", fuerzas: "unos 60.000 milicianos y la red de represas", bajas: "unos 2.000 soldados; entre 30.000 y 40.000 civiles"}
+  B: {nombre: Ejército de la Llanura del Norte, mando: "mariscal Gao Shoukang", fuerzas: "unos 180.000 hombres", bajas: "unos 25.000 muertos; desbandada"}
+  resultado: El ejército del norte se dispersa; el Directorio conserva Zhengzhou.
+  texto:
+  - >-
+    En 2077 el mariscal Gao Shoukang, que gobernaba Hebei y Shandong, cruzó el Río Amarillo por Kaifeng con unos
+    ciento ochenta mil hombres para tomar Zhengzhou, nudo ferroviario del centro del país. El Directorio, con tres
+    años de existencia, tenía milicias y no tenía ejército.
+  - >-
+    La Dirección de Caudales, presidida por el ingeniero de riego Lin Wenzhao, decidió usar el río. El 9 de junio
+    soltó el embalse de Xiaolangdi y al día siguiente abrió con explosivos el dique de Huayuankou, al este de
+    Zhengzhou, en el mismo punto donde el gobierno chino lo había roto en 1938 por el mismo motivo.
+  - >-
+    El agua cubrió en cinco días unos tres mil kilómetros cuadrados de llanura. Las columnas de Gao quedaron
+    cortadas de sus puentes, sin artillería ni suministro, y se dispersaron hacia el norte. La inundación mató además
+    a decenas de miles de campesinos que no fueron evacuados a tiempo.
+  consecuencias: >-
+    La batalla aseguró la supervivencia del Directorio y su doctrina de defender con agua. Es también su episodio
+    más discutido: la cifra de muertos civiles nunca se publicó oficialmente, y la apertura de Huayuankou es el
+    ejemplo que usa Ginebra cuando habla del agua como arma.
+  mapa:
+    escala_km: 40
+    terreno:
+    - {tipo: rio, ancho: 3.2, puntos: [[0, 22], [14, 24], [30, 28], [50, 30], [70, 31], [86, 30], [100, 32]], nombre: Río Amarillo, en: [26, 24, 10]}
+    - {tipo: alto, puntos: [[0, 0], [26, 0], [20, 14], [0, 16]]}
+    - {tipo: via, puntos: [[50, 0], [52, 30], [54, 44], [56, 66]]}
+    - {tipo: via, puntos: [[0, 46], [54, 44], [80, 44], [100, 46]]}
+    - {tipo: ciudad, x: 54, y: 44, n: Zhengzhou}
+    - {tipo: ciudad, x: 82, y: 44, n: Kaifeng}
+    - {tipo: punto, x: 12, y: 22, n: Presa de Xiaolangdi}
+    - {tipo: punto, x: 62, y: 31, n: Dique de Huayuankou}
+    fases:
+    - titulo: "6 de junio: el avance sobre Zhengzhou"
+      unidades:
+      - {b: B, t: inf, x: 82, y: 37, w: 14, h: 4, r: 0, n: Ejército del Norte}
+      - {b: B, t: inf, x: 74, y: 40, w: 10, h: 4, r: 0}
+      - {b: B, t: art, x: 86, y: 24, w: 6, h: 3, r: 0}
+      - {b: A, t: ligera, x: 62, y: 46, w: 1.5, h: 12, r: 0, n: Milicias}
+      flechas:
+      - {b: B, t: avance, p: [[90, 18], [86, 28], [82, 34]]}
+      - {b: B, t: avance, p: [[72, 40], [64, 42]]}
+    - titulo: "9 y 10 de junio: el río como arma"
+      unidades:
+      - {b: B, t: inf, x: 70, y: 40, w: 14, h: 4, r: 0}
+      - {b: B, t: inf, x: 82, y: 38, w: 10, h: 4, r: 0}
+      - {b: A, t: ligera, x: 60, y: 46, w: 1.5, h: 12, r: 0}
+      flechas:
+      - {b: A, t: agua, p: [[14, 24], [34, 29], [56, 30]]}
+      - {b: A, t: agua, p: [[62, 32], [70, 36], [78, 42]]}
+      marcas:
+      - {x: 62, y: 31, t: corte, n: Dique abierto}
+    - titulo: "11 al 19 de junio: la inundación"
+      terreno_extra:
+      - {tipo: inundado, puntos: [[60, 32], [86, 32], [100, 36], [100, 66], [64, 66], [58, 50], [58, 38]]}
+      unidades:
+      - {b: B, t: inf, x: 74, y: 42, w: 6, h: 3, r: 20}
+      - {b: B, t: inf, x: 84, y: 50, w: 5, h: 3, r: -10}
+      - {b: A, t: inf, x: 54, y: 48, w: 6, h: 4, r: 0}
+      flechas:
+      - {b: B, t: retirada, p: [[76, 38], [84, 26], [88, 12]]}
+      - {b: B, t: retirada, p: [[86, 48], [96, 40], [98, 28]]}
+      marcas:
+      - {x: 80, y: 56, t: choque, n: "unos 3.000 km² bajo el agua"}
+
+# --------------------------------------------------------------------------- Trafford Park
+- clave: trafford
+  titulo: Batalla de Trafford Park
+  otro_nombre: La Noche de los Servidores Rotos
+  fecha: Noche del 1 al 2 de noviembre de 2086
+  lugar: Trafford Park, Manchester
+  guerra: Los disturbios del norte de Inglaterra (2085–2087)
+  A: {nombre: Obreros de Manchester y Salford, mando: "Tom Ashworth; Siobhan Cray", fuerzas: "entre 8.000 y 12.000 personas", bajas: "14 muertos"}
+  B: {nombre: Seguridad de Lindqvist Data (Zúrich), mando: "dirección de seguridad del parque", fuerzas: "unos 300 guardias, drones de seguridad", bajas: "3 muertos"}
+  resultado: Destrucción de los tres centros de datos del parque; retirada de la empresa.
+  texto:
+  - >-
+    En 2086 los centros de datos de Trafford Park manejaban la logística automatizada de casi todo el norte de
+    Inglaterra y pertenecían a una firma de Zúrich, Lindqvist Data. El cierre de los últimos depósitos con personal,
+    en octubre, dejó sin trabajo a once mil personas en una semana. El 1 de noviembre los sindicatos convocaron
+    una marcha.
+  - >-
+    La marcha se dividió en dos columnas, una desde Salford y otra desde Stretford, y cruzó el canal de navegación de
+    Manchester por el puente de Trafford Road y el puente giratorio de Barton, que los obreros del canal dejaron
+    abierto para impedir la llegada de refuerzos. Los guardias de la empresa usaron drones con gas y balas de goma, y
+    a medianoche fuego real. Hubo catorce muertos entre los manifestantes.
+  - >-
+    Hacia las dos de la mañana los manifestantes entraron en los tres edificios. Siguiendo la consigna del panfleto
+    del día («traigan martillos, no traigan fuego»), destruyeron los servidores a mano y dejaron intactas las
+    estructuras. La empresa retiró a su personal por el camino del canal hacia el oeste antes del amanecer.
+  consecuencias: >-
+    El norte de Inglaterra quedó sin logística automatizada durante meses, y los consejos obreros que la reemplazaron
+    a mano fueron la base de la República Obrera de Albión. Tom Ashworth, que encabezó la columna de Salford, fue su
+    primer presidente. Siobhan Cray, entonces una aprendiz de técnica de dieciocho años que señaló qué había que destruir, fue años después la que propuso
+    volver a encender una parte de los servidores.
+  mapa:
+    escala_km: 4
+    terreno:
+    - {tipo: rio, ancho: 4.5, puntos: [[0, 40], [20, 38], [40, 40], [60, 36], [80, 30], [100, 26]], nombre: Canal de navegación de Manchester, en: [26, 42, 3]}
+    - {tipo: rio, ancho: 2, puntos: [[80, 30], [86, 18], [90, 0]], nombre: Irwell, en: [92, 12, -70]}
+    - {tipo: alto, nombre: "", puntos: [[30, 14], [70, 10], [76, 30], [58, 34], [40, 36], [26, 34]], relleno: industrial}
+    - {tipo: camino, puntos: [[72, 66], [70, 40], [74, 20], [80, 0]], nombre: Trafford Road}
+    - {tipo: camino, puntos: [[18, 66], [20, 39], [24, 0]]}
+    - {tipo: ciudad, x: 88, y: 10, n: Salford}
+    - {tipo: ciudad, x: 66, y: 58, n: Stretford}
+    - {tipo: ciudad, x: 96, y: 40, n: Manchester}
+    - {tipo: punto, x: 20, y: 39, n: Puente de Barton}
+    - {tipo: punto, x: 70, y: 37, n: Puente de Trafford Road}
+    - {tipo: punto, x: 44, y: 20, n: Centro de datos 1}
+    - {tipo: punto, x: 56, y: 24, n: Centro de datos 2}
+    - {tipo: punto, x: 38, y: 28, n: Centro de datos 3}
+    - {tipo: rotulo, x: 50, y: 16, n: TRAFFORD PARK}
+    fases:
+    - titulo: "1 de noviembre, 19 h: las dos columnas"
+      unidades:
+      - {b: A, t: civil, x: 86, y: 14, w: 10, h: 3, r: -30, n: Columna de Salford}
+      - {b: A, t: civil, x: 68, y: 54, w: 10, h: 3, r: 0, n: Columna de Stretford}
+      - {b: B, t: ligera, x: 50, y: 30, w: 20, h: 1.5, r: -5, n: Guardias}
+      flechas:
+      - {b: A, t: avance, p: [[84, 16], [76, 22], [70, 28]]}
+      - {b: A, t: avance, p: [[68, 52], [70, 44], [70, 38]]}
+    - titulo: "Medianoche: los puentes"
+      unidades:
+      - {b: A, t: civil, x: 66, y: 30, w: 8, h: 3, r: 0}
+      - {b: B, t: ligera, x: 54, y: 28, w: 1.5, h: 10, r: 0}
+      - {b: B, t: aire, x: 60, y: 22, w: 4, h: 3, r: 0, n: Drones}
+      flechas:
+      - {b: A, t: avance, p: [[70, 36], [64, 30]]}
+      - {b: B, t: fuego, p: [[56, 26], [62, 30]]}
+      marcas:
+      - {x: 20, y: 39, t: corte, n: Puente abierto}
+      - {x: 60, y: 32, t: choque, n: 14 muertos}
+    - titulo: "2 de noviembre, 2 h: los servidores"
+      unidades:
+      - {b: A, t: civil, x: 46, y: 24, w: 12, h: 3, r: 0}
+      flechas:
+      - {b: A, t: avance, p: [[62, 28], [50, 24], [42, 22]]}
+      - {b: B, t: retirada, p: [[40, 32], [28, 36], [8, 38]]}
+      marcas:
+      - {x: 44, y: 20, t: corte, n: ""}
+      - {x: 56, y: 24, t: corte, n: ""}
+      - {x: 38, y: 28, t: corte, n: ""}
+
+# --------------------------------------------------------------------------- Kremenchuk
+- clave: kremenchuk
+  titulo: Batalla de Kremenchuk
+  fecha: 11 al 14 de enero de 2088
+  lugar: Represa y ciudad de Kremenchuk, sobre el Dniéper
+  guerra: Las guerras de los atamanes (2081–2091)
+  A: {nombre: Hueste del Dniéper, mando: "Oleksandr Grigorenko", fuerzas: "unos 9.000 hombres, 3 trenes blindados", bajas: "unos 400 muertos"}
+  B: {nombre: Hueste del Donets, mando: "atamán Sirko", fuerzas: "unos 12.000 hombres, 40 vehículos", bajas: "unos 1.500 muertos; 5.000 prisioneros"}
+  resultado: Grigorenko se queda con la represa, los silos y el cruce del Dniéper.
+  texto:
+  - >-
+    En el invierno de 2088 la represa de Kremenchuk era el único cruce del Dniéper medio que seguía en pie, y al lado
+    estaban los silos de grano más grandes de la región. Los tenía el atamán Sirko, de la hueste del Donets.
+    Oleksandr Grigorenko, excomandante de la guarnición de Cherkasy, controlaba la orilla derecha y los ferrocarriles.
+  - >-
+    Grigorenko atacó por las vías. Sus tres trenes blindados se acercaron a la represa por la orilla derecha y
+    bombardearon las posiciones del extremo oeste, mientras dos columnas cruzaban el embalse congelado al norte y el
+    río al sur de la ciudad, de noche y a pie, con temperaturas de veinte grados bajo cero.
+  - >-
+    El 13 las columnas cortaron la ruta de Sirko hacia el este. Sirko se retiró con una parte de sus hombres; el
+    resto se rindió el 14 en los silos, que Grigorenko recibió intactos.
+  consecuencias: >-
+    Con el grano de Kremenchuk y el cruce del río, Grigorenko pudo alimentar a sus hombres todo el año y cobrar peaje
+    en el Dniéper. En tres años los demás atamanes de la región lo reconocieron como jefe de la Horda. Sirko siguió
+    al frente de la hueste del Donets y es todavía su principal rival.
+  mapa:
+    escala_km: 20
+    terreno:
+    - {tipo: agua, puntos: [[0, 0], [60, 0], [56, 12], [48, 24], [40, 30], [30, 30], [0, 22]], nombre: Embalse de Kremenchuk}
+    - {tipo: rio, ancho: 4, puntos: [[42, 30], [50, 40], [62, 52], [80, 60], [100, 64]], nombre: Dniéper, en: [74, 62, 15]}
+    - {tipo: via, puntos: [[0, 40], [30, 38], [44, 31], [60, 36], [100, 30]]}
+    - {tipo: camino, puntos: [[60, 36], [80, 40], [100, 42]]}
+    - {tipo: ciudad, x: 60, y: 40, n: Kremenchuk}
+    - {tipo: ciudad, x: 30, y: 38, n: Svitlovodsk}
+    - {tipo: punto, x: 44, y: 31, n: Represa}
+    - {tipo: punto, x: 66, y: 32, n: Silos}
+    - {tipo: rotulo, x: 26, y: 12, n: hielo}
+    - {tipo: rotulo, x: 92, y: 36, n: al Donets}
+    fases:
+    - titulo: "11 de enero: los trenes"
+      unidades:
+      - {b: A, t: blind, x: 22, y: 39, w: 12, h: 2.5, r: -3, n: Trenes blindados}
+      - {b: A, t: inf, x: 18, y: 46, w: 8, h: 4, r: 0}
+      - {b: B, t: inf, x: 52, y: 34, w: 10, h: 4, r: -20, n: Hueste del Donets}
+      - {b: B, t: inf, x: 66, y: 40, w: 10, h: 4, r: 0}
+      flechas:
+      - {b: A, t: fuego, p: [[28, 37], [42, 32]]}
+    - titulo: "12 y 13 de enero: por el hielo y por el río"
+      unidades:
+      - {b: A, t: blind, x: 30, y: 37, w: 12, h: 2.5, r: -3}
+      - {b: B, t: inf, x: 54, y: 35, w: 10, h: 4, r: -20}
+      - {b: B, t: inf, x: 66, y: 40, w: 10, h: 4, r: 0}
+      flechas:
+      - {b: A, t: avance, p: [[16, 20], [40, 12], [62, 18], [76, 30]]}
+      - {b: A, t: avance, p: [[20, 50], [44, 56], [64, 58], [80, 46]]}
+      - {b: A, t: fuego, p: [[36, 36], [48, 34]]}
+    - titulo: "14 de enero: los silos"
+      unidades:
+      - {b: A, t: inf, x: 78, y: 36, w: 8, h: 4, r: 80}
+      - {b: A, t: blind, x: 40, y: 33, w: 12, h: 2.5, r: -10}
+      - {b: B, t: inf, x: 64, y: 36, w: 8, h: 4, r: 0}
+      flechas:
+      - {b: B, t: retirada, p: [[70, 42], [86, 46], [100, 44]]}
+      - {b: A, t: avance, p: [[46, 33], [58, 35]]}
+      marcas:
+      - {x: 66, y: 30, t: rendicion, n: Rendición en los silos}
+
+# --------------------------------------------------------------------------- Ayorou
+- clave: ayorou
+  titulo: Batalla de los pozos de Ayorou
+  fecha: 21 al 23 de abril de 2089
+  lugar: Ayorou, a orillas del Níger
+  guerra: Las guerras del agua del Sahel (2084–2091)
+  A: {nombre: Consejos del río Níger, mando: "Kwame Diallo", fuerzas: "unos 2.500 milicianos de 40 consejos", bajas: "unos 90 muertos"}
+  B: {nombre: Columna de Mokhtar Ag Intalla, mando: "Mokhtar Ag Intalla", fuerzas: "unos 1.800 hombres, 150 vehículos artillados", bajas: "unos 300 muertos; 60 vehículos perdidos"}
+  resultado: La columna se retira al desierto; los consejos conservan los pozos y la isla.
+  texto:
+  - >-
+    En 2089 la columna de Mokhtar Ag Intalla, que cobraba tributo de agua a las aldeas del norte de Níger y de Malí,
+    bajó hacia Ayorou para quedarse con los pozos profundos y la isla del mercado. Los consejos del río, que desde la
+    asamblea de Tillabéri se ayudaban entre sí, mandaron milicias desde cuarenta aldeas.
+  - >-
+    Kwame Diallo, maestro de escuela y organizador de las milicias, no tenía con qué enfrentar ciento cincuenta
+    camionetas artilladas en campo abierto. Hizo cavar zanjas antitanque alrededor de los pozos, defendió la línea de
+    los huertos con fusileros y dejó libre un solo camino, que llevaba al lecho seco de un afluente.
+  - >-
+    El 22 las camionetas que intentaron rodear las zanjas por el camino libre se encajaron en la arena del lecho,
+    donde las milicias las esperaban de los dos lados. Después de perder sesenta vehículos en dos días, Ag Intalla se
+    retiró hacia el norte el 23.
+  consecuencias: >-
+    Ayorou fue la victoria militar más importante de los consejos antes de la Federación y la que convirtió a Kwame
+    Diallo en su comandante. La regla que salió de ella (cada consejo manda milicianos cuando otro es atacado) se
+    escribió después en la Constitución Continental.
+  mapa:
+    escala_km: 6
+    terreno:
+    - {tipo: rio, ancho: 5, puntos: [[0, 8], [30, 14], [56, 22], [80, 34], [100, 40]], nombre: Níger, en: [86, 42, 18]}
+    - {tipo: tierra_isla, puntos: [[50, 18], [62, 21], [60, 26], [48, 22]]}
+    - {tipo: bosque, puntos: [[36, 22], [70, 32], [66, 42], [40, 38], [30, 30]], relleno: huertos}
+    - {tipo: alto, puntos: [[0, 30], [20, 44], [10, 66], [0, 66]], relleno: arena}
+    - {tipo: rio, ancho: 1.2, seco: true, puntos: [[50, 36], [40, 46], [26, 56], [12, 66]], nombre: lecho seco, en: [30, 52, -35]}
+    - {tipo: camino, puntos: [[50, 36], [60, 50], [72, 66]], nombre: camino del norte}
+    - {tipo: ciudad, x: 52, y: 32, n: Ayorou}
+    - {tipo: punto, x: 46, y: 36, n: Pozos}
+    - {tipo: punto, x: 56, y: 21, n: Isla del mercado}
+    - {tipo: rotulo, x: 84, y: 60, n: al desierto}
+    fases:
+    - titulo: "21 de abril: la llegada de la columna"
+      unidades:
+      - {b: B, t: blind, x: 70, y: 56, w: 16, h: 3, r: -30, n: Camionetas de Ag Intalla}
+      - {b: A, t: inf, x: 54, y: 40, w: 16, h: 2.5, r: -15, n: Milicias de los consejos}
+      flechas:
+      - {b: B, t: avance, p: [[80, 64], [70, 54], [62, 46]]}
+      marcas:
+      - {x: 52, y: 44, t: corte, n: Zanjas}
+    - titulo: "22 de abril: el lecho seco"
+      unidades:
+      - {b: A, t: inf, x: 54, y: 40, w: 14, h: 2.5, r: -15}
+      - {b: A, t: ligera, x: 28, y: 48, w: 8, h: 1.5, r: -35}
+      - {b: A, t: ligera, x: 36, y: 58, w: 8, h: 1.5, r: -35}
+      - {b: B, t: blind, x: 38, y: 50, w: 10, h: 3, r: -35}
+      flechas:
+      - {b: B, t: avance, p: [[64, 50], [48, 44], [40, 48]]}
+      - {b: A, t: fuego, p: [[30, 50], [36, 50]]}
+      - {b: A, t: fuego, p: [[36, 56], [38, 52]]}
+      marcas:
+      - {x: 34, y: 52, t: choque, n: 60 vehículos encajados}
+    - titulo: "23 de abril: la retirada"
+      unidades:
+      - {b: A, t: inf, x: 54, y: 42, w: 14, h: 2.5, r: -15}
+      flechas:
+      - {b: B, t: retirada, p: [[62, 50], [72, 58], [84, 66]]}
+
+# --------------------------------------------------------------------------- Bósforo
+- clave: bosforo
+  titulo: Batalla del Bósforo
+  fecha: 2 al 5 de septiembre de 2091
+  lugar: Estrecho del Bósforo, Estambul
+  guerra: La campaña de Anatolia (2091–2093)
+  A: {nombre: Neo Imperio Romano, mando: "legado Mehmet Yıldız (Legio III)", fuerzas: "unos 22.000 legionarios, 60 lanchas, artillería", bajas: "unos 700 muertos"}
+  B: {nombre: Consejo de Anatolia, mando: "general Selim Aksoy", fuerzas: "unos 30.000 milicianos", bajas: "unos 3.000 muertos, 8.000 prisioneros"}
+  resultado: Las legiones establecen una cabeza de puente en Asia y toman Üsküdar.
+  texto:
+  - >-
+    En 2090 Roma había incorporado Tracia y la parte europea de Estambul. Al otro lado del Bósforo, el Consejo de
+    Anatolia, una alianza de gobiernos municipales turcos, había minado los dos puentes del sur y fortificado la
+    costa asiática. El legado Mehmet Yıldız, nacido en Edirne, mandaba la Legio III Gallica.
+  - >-
+    Yildiz eligió cruzar por el norte, en Rumeli Hisarı, el punto más angosto del estrecho, poco más de setecientos
+    metros. La noche del 2 de septiembre, mientras la artillería bombardeaba la costa frente a los puentes del sur,
+    dos cohortes cruzaron en lanchas y tomaron intacto el extremo asiático del puente Fatih Sultan Mehmet antes de
+    que pudieran volarlo.
+  - >-
+    Por el puente pasaron blindados y el resto de la legión. En tres días la cabeza de puente llegó a Üsküdar,
+    rodeando a las fuerzas que defendían la costa sur. El general Aksoy se retiró hacia Izmit con lo que pudo
+    salvar.
+  consecuencias: >-
+    El Bósforo abrió la campaña de Anatolia, que terminó en 2093 con la entrada en Ankara. Mehmet Yıldız fue el
+    primer legado nacido fuera de Italia en recibir un triunfo, y la toma del puente se reproduce en el arco de la
+    Legio III en Edirne.
+  mapa:
+    escala_km: 10
+    terreno:
+    - {tipo: tierra, puntos: [[0, 0], [48, 0], [52, 10], [44, 24], [36, 40], [24, 52], [12, 66], [0, 66]], nombre: Europa}
+    - {tipo: tierra, puntos: [[62, 0], [100, 0], [100, 66], [36, 66], [44, 56], [52, 40], [58, 24], [60, 10]], nombre: Asia}
+    - {tipo: via, puntos: [[10, 30], [50, 22], [90, 26]]}
+    - {tipo: camino, puntos: [[20, 50], [42, 50], [80, 52]]}
+    - {tipo: ciudad, x: 22, y: 46, n: Estambul}
+    - {tipo: ciudad, x: 62, y: 50, n: Üsküdar}
+    - {tipo: punto, x: 52, y: 22, n: Puente Fatih Sultan Mehmet}
+    - {tipo: punto, x: 44, y: 50, n: Puentes del sur (minados)}
+    - {tipo: punto, x: 46, y: 18, n: Rumeli Hisarı}
+    - {tipo: rotulo, x: 56, y: 3, n: MAR NEGRO}
+    - {tipo: rotulo, x: 26, y: 62, n: MAR DE MÁRMARA}
+    - {tipo: rotulo, x: 90, y: 40, n: a Izmit}
+    fases:
+    - titulo: "2 de septiembre: las dos orillas"
+      unidades:
+      - {b: A, t: inf, x: 30, y: 30, w: 12, h: 4, r: 60, n: Legio III}
+      - {b: A, t: art, x: 30, y: 46, w: 6, h: 3, r: 0}
+      - {b: B, t: inf, x: 56, y: 44, w: 14, h: 3, r: -60, n: Consejo de Anatolia}
+      - {b: B, t: ligera, x: 60, y: 24, w: 10, h: 1.5, r: -80}
+      flechas:
+      - {b: A, t: fuego, p: [[34, 46], [52, 46]]}
+    - titulo: "Noche del 2: el cruce en Rumeli Hisarı"
+      unidades:
+      - {b: A, t: lancha, x: 52, y: 16, w: 6, h: 2, r: 0, n: Dos cohortes}
+      - {b: A, t: inf, x: 36, y: 24, w: 10, h: 4, r: 60}
+      - {b: B, t: inf, x: 56, y: 44, w: 14, h: 3, r: -60}
+      flechas:
+      - {b: A, t: avance, p: [[44, 16], [56, 18], [58, 22]]}
+      - {b: A, t: fuego, p: [[34, 46], [52, 46]]}
+      marcas:
+      - {x: 56, y: 22, t: choque, n: El puente, intacto}
+    - titulo: "3 al 5 de septiembre: hasta Üsküdar"
+      unidades:
+      - {b: A, t: blind, x: 64, y: 30, w: 10, h: 3, r: 60}
+      - {b: A, t: inf, x: 66, y: 42, w: 10, h: 4, r: 80}
+      - {b: B, t: inf, x: 56, y: 50, w: 8, h: 3, r: -60}
+      flechas:
+      - {b: A, t: avance, p: [[54, 22], [64, 28], [68, 40], [64, 48]]}
+      - {b: B, t: retirada, p: [[60, 54], [76, 58], [96, 46]]}
+      marcas:
+      - {x: 52, y: 52, t: rendicion, n: 8.000 prisioneros}
+
+# --------------------------------------------------------------------------- Tabuk
+- clave: tabuk
+  titulo: Batalla de Tabuk
+  fecha: 17 y 18 de febrero de 2096
+  lugar: Oasis de Tabuk y la antigua vía del Hiyaz
+  guerra: La persecución del Nefud (2095–2097)
+  A: {nombre: Neo Imperio Romano, mando: "legado Flavius Arbogast (Legio I Italica)", fuerzas: "unos 3.000 legionarios, 200 camellos mecánicos, drones", bajas: "unos 120 muertos"}
+  B: {nombre: Emiratos del Desierto, mando: "Emir Khalid al-Rashid", fuerzas: "unos 2.000 hombres en 180 camiones", bajas: "unos 260 muertos, 40 camiones"}
+  resultado: Victoria táctica romana; los Emiratos destruyen el convoy de agua y se retiran sin ser alcanzados.
+  texto:
+  - >-
+    La Legio I tomó el oasis de Tabuk en enero de 2096 y dependía de un convoy semanal de agua y combustible que bajaba
+    desde Ammán por la traza de la antigua vía del Hiyaz. Khalid al-Rashid no defendió el oasis: esperó al convoy.
+  - >-
+    El 17 de febrero tres columnas de camiones salieron del desierto del este y atacaron el convoy a cuarenta
+    kilómetros al norte de Tabuk. Destruyeron la mayor parte de los tanques de agua antes de que llegara la
+    escolta. Arbogast salió del oasis con la caballería mecanizada y los drones, y al día siguiente alcanzó y
+    destruyó a la columna más lenta.
+  - >-
+    Las otras dos se dispersaron en el Nefud. Los drones las siguieron hasta el límite de su batería y las perdieron.
+    La legión quedó dueña del campo y con agua para nueve días.
+  consecuencias: >-
+    Tabuk resume toda la campaña: la legión ganaba cada combate y no podía sostenerse en el desierto. Arbogast
+    siguió avanzando hasta Ha'il, pero desde Tabuk los convoyes viajaron con escolta completa, lo que redujo a la
+    mitad la velocidad de la legión. La campaña terminó en 2097 sin tratado.
+  mapa:
+    escala_km: 40
+    terreno:
+    - {tipo: alto, puntos: [[0, 30], [14, 24], [20, 40], [12, 66], [0, 66]], relleno: montes}
+    - {tipo: alto, puntos: [[60, 0], [100, 0], [100, 66], [70, 66], [66, 40], [56, 20]], relleno: arena, nombre: Nefud}
+    - {tipo: via, puntos: [[30, 0], [32, 22], [34, 44], [36, 66]], nombre: Vía del Hiyaz, en: [27, 10, -86]}
+    - {tipo: ciudad, x: 34, y: 50, n: Tabuk}
+    - {tipo: rotulo, x: 26, y: 4, n: a Ammán}
+    - {tipo: rotulo, x: 84, y: 30, n: NEFUD}
+    fases:
+    - titulo: "17 de febrero: el convoy"
+      unidades:
+      - {b: A, t: civil, x: 32, y: 20, w: 3, h: 12, r: 0, n: Convoy de agua}
+      - {b: A, t: inf, x: 38, y: 52, w: 10, h: 4, r: 0, n: Legio I}
+      - {b: B, t: blind, x: 62, y: 12, w: 8, h: 2.5, r: 0}
+      - {b: B, t: blind, x: 64, y: 22, w: 8, h: 2.5, r: 0, n: Camiones del Emir}
+      - {b: B, t: blind, x: 62, y: 32, w: 8, h: 2.5, r: 0}
+      flechas:
+      - {b: B, t: avance, p: [[58, 12], [44, 16], [36, 18]]}
+      - {b: B, t: avance, p: [[60, 22], [38, 22]]}
+      - {b: B, t: avance, p: [[58, 32], [44, 28], [36, 24]]}
+      marcas:
+      - {x: 32, y: 21, t: choque, n: Tanques de agua destruidos}
+    - titulo: "17 y 18 de febrero: la persecución"
+      unidades:
+      - {b: A, t: blind, x: 40, y: 34, w: 10, h: 3, r: -50}
+      - {b: A, t: aire, x: 52, y: 26, w: 4, h: 3, r: 0, n: Drones}
+      - {b: B, t: blind, x: 52, y: 32, w: 6, h: 2.5, r: 0}
+      flechas:
+      - {b: A, t: avance, p: [[38, 48], [42, 38], [50, 32]]}
+      - {b: B, t: retirada, p: [[46, 14], [70, 8], [90, 10]]}
+      - {b: B, t: retirada, p: [[46, 24], [72, 22], [94, 24]]}
+      marcas:
+      - {x: 54, y: 34, t: choque, n: Una columna destruida}
+    - titulo: "18 de febrero: el desierto"
+      unidades:
+      - {b: A, t: inf, x: 36, y: 50, w: 10, h: 4, r: 0}
+      - {b: A, t: blind, x: 56, y: 30, w: 8, h: 3, r: 0}
+      flechas:
+      - {b: A, t: aire, p: [[60, 28], [76, 22], [84, 18]]}
+      - {b: B, t: retirada, p: [[86, 14], [100, 8]]}
+      - {b: B, t: retirada, p: [[88, 26], [100, 28]]}
+      marcas:
+      - {x: 80, y: 40, t: choque, n: "Los drones pierden el rastro"}

@@ -7477,6 +7477,25 @@ def test_enciclopedia_almanaque() -> None:
           str([enc.recortar(largo, n) for n in (20, 40, 70, 90)]))
     check("enciclopedia: Siberia es de la Estepa (ZST más grande que Eurasia)",
           mapa["paises"]["ZST"]["km2"] > 3 * mapa["paises"]["ZWE"]["km2"])
+    # 2026-12-08 ("Dividilo en tomos ... religiones, batallas, hechos, personas, campañas"): los datos de los tomos III y IV
+    hist = _yaml.safe_load((d / "historia.yaml").read_text(encoding="utf-8"))
+    malas = [b["clave"] for b in hist["batallas"] if not (b["A"].get("mando") and b["B"].get("bajas") and len(b["mapa"]["fases"]) == 3
+             and all(f.get("unidades") for f in b["mapa"]["fases"]))]
+    check("enciclopedia: cada batalla tiene sus dos bandos y un mapa de tres fases con tropas", len(hist["batallas"]) >= 9 and not malas,
+          ", ".join(malas))
+    import re as _re
+    malos = [h["titulo"] for h in hist["hechos"] if not isinstance(h.get("ano"), int) or not h["texto"].endswith(".")]
+    check("enciclopedia: los hechos tienen año y texto entero", len(hist["hechos"]) >= 20 and not malos, ", ".join(malos))
+    gente = _yaml.safe_load((d / "personas.yaml").read_text(encoding="utf-8"))["personas"]
+    ids = {c["id"] for c in specload.load(REPO_ROOT / "spec").raw["leaders"]["characters"]}
+    malos = [x["nombre"] for x in gente if x.get("id") and x["id"] not in ids]
+    check("enciclopedia: cada biografía con retrato apunta a un personaje del mod", not malos, ", ".join(malos))
+    from tools.docs import enciclopedia_historia as H
+    cree = _yaml.safe_load((d / "creencias.yaml").read_text(encoding="utf-8"))
+    claves = {k.lower() for c in cree["creencias"] for k in c["claves"]}
+    sueltas = sorted({n for f in fichas.values() for n, _ in H._porcentajes(f.get("creencias", ""))
+                      if n.lower() not in claves and n.lower() != "otras"})
+    check("enciclopedia: toda creencia de las fichas de almanaque tiene su artículo", not sueltas, ", ".join(sueltas))
 
 
 def test_partida_2120() -> None:

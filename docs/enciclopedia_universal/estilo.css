@@ -312,3 +312,78 @@ svg.mapa-grande.bajo { height: 78mm; }
 .presenta { margin: 3mm 0 4mm; }
 .cifras.ejercitos td:nth-child(3) { white-space: normal; }
 .cifras.ejercitos th { text-align: left !important; }
+
+/* ---- 2026-12-08: los cuatro tomos ---- */
+.tomo-n { font: 800 13pt "Inter", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 3mm; color: #f1c66b; }
+.tomo-t { font: 700 20pt "Inter", sans-serif; letter-spacing: -0.01em; margin: 0.5mm 0 1mm; }
+.obra-t { font-size: 9.5pt; margin: 3mm 0 1mm; }
+.obra { list-style: none; padding: 0; margin: 0; font: 8.6pt/1.5 "Inter", sans-serif; }
+.obra b { display: inline-block; width: 18mm; }
+/* batallas */
+.bm-lamina { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-top: 2mm; }
+.bm-lamina svg { width: 100%; display: block; border: 0.3mm solid #8a8172; }
+.bm-cuadro { border: 0.3mm solid #8a8172; padding: 3mm 4mm; background: #fff; }
+.bm-cuadro h3 { font-size: 13pt; color: #111; margin: 0 0 1mm; letter-spacing: 0.01em; }
+.bm-guerra { font: 600 8.5pt "Inter", sans-serif; color: #444; }
+.bm-fecha { font: italic 9pt "Bitstream Charter", serif; color: #444; margin-bottom: 2mm; }
+.bm-ley { list-style: none; padding: 0; margin: 0; font: 7.4pt/1.25 "Inter", sans-serif; columns: 1; }
+.bm-ley li { display: flex; align-items: center; gap: 2mm; margin: 0.7mm 0; }
+.bm-ley li svg { width: 11mm; height: 5.5mm; border: none; flex: none; }
+.bm-ley li.bando { font-weight: 700; }
+.bm-ley li.bando i, .bm-ficha i, .cm-ley i { display: inline-block; width: 6mm; height: 3mm; flex: none; margin-right: 1mm; vertical-align: middle; }
+.bm-fase { font: 800 8.4pt "Inter", sans-serif; margin-top: 0.8mm; text-transform: uppercase; letter-spacing: 0.02em; }
+.bm-pie { font: italic 7.6pt "Inter", sans-serif; color: #666; margin: 1.5mm 0 3mm; }
+.bm-ficha { width: 100%; border-collapse: collapse; font: 8.2pt/1.3 "Inter", sans-serif; margin-top: 2mm; }
+.bm-ficha th, .bm-ficha td { text-align: left; vertical-align: top; padding: 1.2mm 2mm; border-bottom: 0.2mm solid #ddd; }
+.bm-ficha thead th { border-bottom: 0.5mm solid #222; font-size: 8.6pt; }
+.bm-ficha tbody th { width: 24mm; color: #444; }
+.bm-ficha tr.res td { font-weight: 700; }
+.bm-h { color: #222; font-size: 14pt; margin: 0 0 2mm; border-bottom: 0.5mm solid #222; padding-bottom: 1mm; }
+.bm-foto { margin-bottom: 4mm; }
+.bm-texto { font-size: 10pt; }
+.bm-conse { background: #f3f1ec; border-left: 1.2mm solid #222; padding: 3mm 4mm; margin-top: 3mm; font-size: 9.6pt; }
+svg .bm-ciudad { font: 700 2.5px "Inter", sans-serif; fill: #222; paint-order: stroke; stroke: #fff; stroke-width: 0.5px; }
+svg .bm-punto { font: italic 2.2px "Inter", sans-serif; fill: #444; paint-order: stroke; stroke: #fff; stroke-width: 0.45px; }
+svg .bm-rotulo { font: 700 2.6px "Inter", sans-serif; fill: #8a7f6a; letter-spacing: 0.35px; }
+svg .bm-agua { font: italic 600 2.6px "Inter", sans-serif; fill: #2f7fa8; }
+svg .bm-u { font: 700 2.3px "Inter", sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 0.5px; }
+svg .bm-marca { font: 600 2.2px "Inter", sans-serif; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 0.5px; }
+svg .bm-escala { font: 600 2.1px "Inter", sans-serif; fill: #222; }
+/* campañas */
+.cm-mapa { width: 100%; height: 120mm; display: block; border: 0.3mm solid #8a8172; margin-top: 2mm; }
+.cm-ley { display: flex; gap: 6mm; font: 7.8pt "Inter", sans-serif; color: #333; margin: 1.5mm 0 4mm; }
+svg .cm-ciudad { font-family: "Inter", sans-serif; font-weight: 600; fill: #222; paint-order: stroke; stroke: #fff; stroke-width: 0.12; }
+svg .cm-flecha { font-family: "Inter", sans-serif; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 0.15; }
+svg .cm-marca { font-family: "Inter", sans-serif; font-style: italic; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 0.12; }
+/* hechos y épocas */
+.epocas p { margin-bottom: 3mm; }
+.hechos .hecho { break-inside: avoid; margin-bottom: 3.2mm; }
+.hecho h4 { font-size: 10pt; margin-bottom: 0.6mm; }
+.hecho h4 span { font: 600 8.5pt "Inter", sans-serif; color: #8a5a14; margin-left: 1.5mm; }
+/* personas */
+.bios { column-count: 2; column-gap: 7mm; }
+.bio { break-inside: avoid; display: grid; grid-template-columns: 22mm 1fr; gap: 3mm; margin-bottom: 4mm; }
+.bio img, .bio .sin-foto { width: 22mm; aspect-ratio: 156 / 210; object-fit: cover; border-radius: 0.8mm; }
+.bio .sin-foto { background: repeating-linear-gradient(45deg, #eee, #eee 1.2mm, #e4e2dc 1.2mm, #e4e2dc 2.4mm); }
+.bio h4 { font-size: 10pt; }
+.bio .vida { font: 400 8pt "Inter", sans-serif; color: #666; }
+.bio .cargo { font: 600 7.6pt "Inter", sans-serif; color: #8a5a14; margin: 0.6mm 0 1mm; display: flex; align-items: center; gap: 1mm; }
+.bio .cargo .mini-b { height: 3.4mm; margin: 0; }
+.bio p { font-size: 8.9pt; line-height: 1.33; text-align: justify; hyphens: auto; }
+/* creencias */
+.creen td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.creen .barra { height: 2.6mm; background: #8a5a14; border-radius: 0.4mm; }
+.creencias .creencia { break-inside: avoid; margin-bottom: 3.5mm; }
+.creencia h4 { font-size: 10.5pt; }
+.creencia h4 span { font: 600 8.4pt "Inter", sans-serif; color: #8a5a14; margin-left: 1.5mm; }
+.creencia .meta { font: italic 7.8pt "Inter", sans-serif; color: #666; margin: 0.4mm 0 1.2mm; }
+.cm-mapa { height: 150mm; }
+.cm-etapas { columns: 2; column-gap: 7mm; font: 8.2pt/1.4 "Inter", sans-serif; margin: 0 0 4mm; padding-left: 5mm; }
+.cm-etapas li { font-weight: 700; }
+.cm-etapas li span { color: #222; font-weight: 400; }
+.bm-fases { margin-top: 4mm; font: 8.6pt/1.45 "Inter", sans-serif; }
+.bm-fases h4 { font-size: 9pt; margin-bottom: 1mm; }
+.bm-fases ol { margin: 0; padding-left: 5mm; }
+.creen { width: 100%; }
+.creen th:nth-child(4), .creen td:nth-child(4) { width: 62mm; }
+.creen th:last-child, .creen td:last-child { text-align: left; width: 48mm; }

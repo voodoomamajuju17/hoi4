@@ -1,0 +1,191 @@
+# Enciclopedia Universal del 2100 — Tomo IV: Religiones y creencias (2026-12-08).
+# Las cifras de fieles NO se escriben acá: las calcula tools/docs/enciclopedia_pdf.py con los porcentajes de
+# cada ficha de almanaque (almanaque.yaml -> paises -> creencias) y la población de cada país. `claves`: cómo
+# aparece la creencia en esas fichas.
+intro: >-
+  En 2100 la mayoría de la población del mundo sigue perteneciendo a las grandes religiones del siglo XX. El colapso
+  no las hizo desaparecer: en muchas regiones las parroquias, las mezquitas y los templos fueron las únicas
+  instituciones que siguieron funcionando. Lo nuevo son los cultos de Estado de algunas potencias (el culto del Inti,
+  el culto del Monte, el culto cívico de Roma), creados o reformados para darles legitimidad, y una serie de
+  movimientos menores surgidos de la crisis. Las cifras son estimaciones de la Oficina de Estadística de Ginebra
+  sobre los países con datos.
+creencias:
+- nombre: Cristianismo
+  claves: [cristianismo, catolicismo, ortodoxia, evangelismo, "cristianismo ortodoxo y asirio", catolicismo de la Orden]
+  ramas: "católicos, ortodoxos, evangélicos y otras iglesias"
+  centros: "Roma, Estambul, Lagos, Kinsasa, São Paulo"
+  texto:
+  - >-
+    Sigue siendo la religión con más fieles. Su centro de gravedad se desplazó al sur: la mitad de los cristianos
+    vive en África y en América del Sur. La Iglesia católica conserva su sede en Roma, donde mantiene con el
+    Imperio una relación de respeto mutuo y distancia; el Papa no reconoce el culto cívico del Imperator, y el
+    Imperator no lo pide. Las iglesias evangélicas crecieron en las ciudades sin Estado de América y África, donde
+    muchas veces administran escuelas, comedores y tribunales.
+  - >-
+    Las iglesias ortodoxas sostuvieron buena parte de la vida civil en Europa oriental durante el colapso; en la
+    estepa todavía reparten grano. En el Imperio Ecofascista, el catolicismo convive y compite con el culto del
+    Monte, y en Malaca una orden militar católica, la Cruz del Mar, se formó entre las tripulaciones de la flota.
+- nombre: Islam
+  claves: [islam]
+  ramas: "suníes y chiíes"
+  centros: "La Meca, Lagos, Yakarta, Bagdad"
+  texto:
+  - >-
+    Segunda religión del mundo y la de crecimiento más estable. Es mayoritaria en Arabia, en el Sahel, en buena
+    parte de la Federación africana y en los puertos de la Alta Mar. La Meca, en territorio de los Emiratos del
+    Desierto, sigue recibiendo la peregrinación; los emires cobran por la protección de las caravanas, y es uno de
+    los pocos acuerdos que todos los caudillos de la península respetan.
+- nombre: Hinduismo
+  claves: [hinduismo]
+  ramas: "vaishnavas, shaivas y otras tradiciones"
+  centros: "Benarés, Jaipur, Madurai"
+  texto:
+  - >-
+    Religión mayoritaria del subcontinente indio. Sin Estado central desde la caída de Delhi, los templos y las
+    casas principescas asumieron funciones de gobierno: registro de nacimientos, justicia local, reparto del agua de
+    los tanques. Los ghats de Benarés, donde el Ganges baja con poco caudal la mitad del año, son el símbolo más
+    citado de la crisis del agua en la región.
+- nombre: Budismo
+  claves: [budismo]
+  ramas: "theravada, mahayana y escuelas japonesas"
+  centros: "Bangkok, Colombo, Kioto"
+  texto:
+  - >-
+    Presente en el Sudeste Asiático, en China y en Japón. En los puertos de la Alta Mar los monasterios funcionan
+    como albergues para las tripulaciones; en el Directorio el budismo se tolera como práctica privada y está
+    excluido de la administración.
+- nombre: Religiones tradicionales chinas
+  claves: [religiones tradicionales chinas]
+  ramas: "culto de los antepasados, taoísmo, religión popular"
+  centros: "toda China"
+  texto:
+  - >-
+    El conjunto de prácticas familiares y locales (el culto de los antepasados, los templos de barrio, el taoísmo) que
+    nunca tuvo una iglesia. El Directorio las tolera y aprovecha la ética confuciana del orden y del deber para su
+    propia doctrina de la Armonía, que se presenta como una administración y no como una fe.
+- nombre: Sintoísmo y budismo japoneses
+  claves: [sintoísmo y budismo]
+  ramas: "santuarios sintoístas y templos budistas"
+  centros: "Kioto, Ise, Kamakura"
+  texto:
+  - >-
+    La mayoría de los japoneses practica los dos a la vez, según la ocasión. Los santuarios de los astilleros de
+    Yokosuka y de Kure, donde se bendicen los barcos antes de botarlos, son lugares de reunión de los marinos que no
+    aceptaron el contrato de Kanto.
+- nombre: Religiones tradicionales africanas
+  claves: [religiones tradicionales]
+  ramas: "yoruba, akan, bantúes y muchas otras"
+  centros: "Ifé, Kumasi, el Kongo"
+  texto:
+  - >-
+    Practicadas por cerca de una décima parte de la población de África, muchas veces junto con el cristianismo o el
+    islam. La ética comunitaria que la Federación llama ubuntu proviene de estas tradiciones, aunque la Constitución
+    Continental no reconoce religión oficial.
+- nombre: Religiones amazónicas
+  claves: [religiones amazónicas]
+  ramas: "tradiciones de los pueblos tupí, arawak, yanomami y otros"
+  centros: "el alto Xingú, el río Negro"
+  texto:
+  - >-
+    Las creencias de los pueblos indígenas de la cuenca amazónica. Con el fin del Brasil federal, muchas
+    comunidades volvieron a gobernarse por sí mismas; en el alto Xingú, una alianza de aldeas sostiene un santuario
+    cerrado a la tala que el Imperio Ecofascista protege y codicia a la vez.
+- nombre: Culto del Inti
+  claves: [culto del Inti]
+  ramas: "culto de Estado del Reino Celeste"
+  centros: "Cusco (Coricancha), Titicaca"
+  fundacion: 2068
+  texto:
+  - >-
+    Religión oficial del Reino Celeste Neoandino. Reconstruye el culto solar incaico a partir de las crónicas
+    coloniales y de prácticas campesinas que nunca habían desaparecido, y las combina con el catolicismo andino:
+    muchos fieles van a misa y al Inti Raymi. El monarca, el Sapa Inti, es considerado hijo del Sol; el sumo
+    sacerdote, el Villac Umu, tiene voto en el consejo del Reino.
+  - >-
+    Su fiesta mayor es el Inti Raymi del 24 de junio, día de la coronación de 2068. Los templos tienen paneles solares
+    en el techo y venden energía a la red, lo que los críticos del Reino llaman «la luz rezada».
+- nombre: Culto del Monte
+  claves: [culto del Monte]
+  ramas: "culto de Estado del Imperio Ecofascista"
+  centros: "Gaia, las reservas de Misiones y las Yungas"
+  fundacion: 2081
+  texto:
+  - >-
+    Culto oficial del Imperio, nacido de las ceremonias de las Milicias Verdes. Venera al bosque (el Monte) como
+    fuente de la vida y de la autoridad del Emperador, que se presenta como su custodio. No tiene clero propio:
+    sus ritos los presiden los guardaparques, lo que les da un peso político que la corte no siempre controla.
+  - >-
+    El culto está dividido entre una versión de la corte, que bendice las cubas de Bioacero como «bosque que
+    trabaja», y otra de los guardaparques de las reservas, que las considera una traición.
+- nombre: Culto cívico de Roma
+  claves: [culto cívico de Roma]
+  ramas: "culto de Estado del Neo Imperio Romano"
+  centros: "Roma, Ostia"
+  fundacion: 2085
+  texto:
+  - >-
+    Conjunto de ritos públicos del Imperio: el juramento a las águilas, la ofrenda al genio del Imperator, los
+    triunfos y las fiestas de la fundación de Roma. Oficialmente es un deber cívico y no una religión, y se puede
+    practicar junto con cualquier otra; en las legiones es obligatorio.
+- nombre: Ásatrú renacido
+  claves: [ásatrú renacido]
+  ramas: "religión nórdica reconstruida"
+  centros: "Uppsala"
+  texto:
+  - >-
+    Reconstrucción de la religión precristiana de Escandinavia, practicada por grupos de jóvenes desocupados por la
+    automatización en Noruega y Suecia. En 2100 es pequeña, pero está ligada al movimiento político que rechaza el
+    Plan de la Comuna y reivindica la asamblea (el thing).
+- nombre: Iglesia del Contrato
+  claves: [Iglesia del Contrato]
+  ramas: "movimiento religioso de Kiev"
+  centros: "Kiev"
+  texto:
+  - >-
+    Movimiento fundado por el predicador Lev Rand, que enseña que el contrato libre es un sacramento y la
+    intervención del Estado una forma de pecado. Tiene decenas de miles de fieles en Kiev, sobre todo entre los
+    comerciantes de los mercados de la ciudad.
+- nombre: Culto del Sol Negro
+  claves: [culto del Sol Negro (oficial)]
+  ramas: "sociedad esotérica militar"
+  centros: "La Paz"
+  texto:
+  - >-
+    Círculo esotérico de oficiales del ejército del Reino Celeste que interpreta los eclipses como signos de una
+    era nueva y considera al clero del Inti un obstáculo. En 2100 es una sociedad secreta de unos pocos cientos de
+    miembros; los servicios del Reino la vigilan.
+- nombre: Culto del Ancla
+  claves: [culto del Ancla]
+  ramas: "movimiento helenístico de Mesopotamia"
+  centros: "Bagdad"
+  texto:
+  - >-
+    Pequeño movimiento de Bagdad que adopta el ancla, emblema de la dinastía seléucida, como signo de una
+    restauración del reino helenístico. Sus fieles se tatúan el ancla en la piel.
+- nombre: Culto del Átomo
+  claves: [culto del Átomo]
+  ramas: "movimiento de la estepa"
+  centros: "los Urales"
+  texto:
+  - >-
+    Creencia surgida entre los trabajadores de las centrales nucleares que siguen funcionando en la estepa, que
+    venera el reactor como fuente de calor y de vida. Ginebra lo considera más una cultura de oficio que una
+    religión.
+- nombre: Estoicismo cívico
+  claves: [estoicismo cívico]
+  ramas: "escuela moral de las Tierras Sin Ley"
+  centros: "asambleas de pueblo"
+  texto:
+  - >-
+    Ética laica basada en los estoicos romanos (Epicteto, Marco Aurelio), enseñada por maestros rurales de las
+    Tierras Sin Ley que proponen una república de cónsules sorteados. Su máxima es la de Epicteto: soportar y
+    abstenerse.
+- nombre: Sin religión
+  claves: [ninguna]
+  ramas: "ateos, agnósticos y no practicantes"
+  centros: "Europa del norte, China, la Unión"
+  texto:
+  - >-
+    Una parte grande de la población de la Comuna, del Directorio y de la Unión no declara religión. En la Comuna es
+    la mayoría (71 %); en el Directorio, más de la mitad. En casi todo el resto del mundo la proporción bajó durante
+    el colapso.

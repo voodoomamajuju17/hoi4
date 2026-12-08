@@ -4,7 +4,7 @@
 portada:
   titulo: Enciclopedia Universal del 2100
   subtitulo: Las naciones, los pueblos y las máquinas del siglo que vino después
-  edicion: Edición de Ginebra · Tomo único · Datos al 1 de enero de 2100
+  edicion: Edición de Ginebra · Tomo I de IV · Datos al 1 de enero de 2100
   marca: Almanaque mundial y enciclopedia universal
   sumario:
   - "Los {existen} países de 2100 y los {nacen} que pueden nacer"
@@ -41,8 +41,65 @@ presentacion:
     ciudades, «M» quiere decir millones de habitantes.
   - >-
     El mapa de cada artículo muestra dónde queda el país, o dónde nace si todavía no existe. Al pie de la segunda
-    página, «Véase también» lleva a los artículos vecinos, y al final del tomo un índice alfabético reúne países,
-    personas, capitales, armas y alianzas.
+    página, «Véase también» lleva a los artículos vecinos; cuando el artículo está en otro tomo, la referencia lo
+    dice («t. II, p. 14»).
+  - >-
+    La obra tiene cuatro tomos. El I reúne el mundo en 2100, el almanaque y las ocho meganaciones; el II, las
+    anarquías, los satélites y los países que pueden nacer; el III, la historia del siglo, con sus hechos, campañas y
+    batallas; el IV, las personas, las religiones, el glosario y el índice alfabético de toda la obra.
+
+# 2026-12-08 ("Dividilo en tomos"): los cuatro tomos. `imagen`: la de la tapa mientras no llega su lámina
+# (assets/enciclopedia/portada_tomo_N.png).
+tomos:
+  1:
+    titulo: El mundo y las meganaciones
+    sumario:
+    - El mundo en 2100 · Mapa político y alianzas
+    - Cronología · El año 2100, mes a mes
+    - Las ocho meganaciones
+    - Los diez primeros · Las naciones en cifras
+    - Monedas, precios, récords y deportes
+  2:
+    titulo: Las otras naciones
+    subtitulo: Las anarquías, los satélites y los países que pueden nacer
+    intro: >-
+      Este tomo reúne a los países que no son meganaciones: las cinco grandes anarquías de 2100, los satélites que
+      viven a la sombra de una potencia y los diecisiete países que pueden nacer de una guerra civil, una rebelión o
+      un colapso. Cierran el tomo las armas únicas de cada nación, el cuadro de quién manda en cada país y las
+      Leyendas.
+    sumario:
+    - Las anarquías y las Tierras Sin Ley
+    - Los países que pueden nacer
+    - Los satélites · Las armas únicas
+    - Quién es quién · Las Leyendas
+    imagen: menu/loading/19_SHD_vs_HSN_dragon_contra_leviatan.dds
+  3:
+    titulo: Historia
+    subtitulo: Del Gran Deshilachamiento a la era de las meganaciones, 2040–2100
+    intro: >-
+      La historia del siglo, en cuatro épocas; los hechos que la marcaron, por orden alfabético; las campañas de los
+      ejércitos que fundaron las potencias de 2100, y nueve batallas, cada una con su ficha, su relato y un mapa por
+      fases. Las cifras de fuerzas y bajas son las que aceptan los historiadores de Ginebra; donde las fuentes de los
+      dos bandos no coinciden, se da la más baja.
+    sumario:
+    - Las cuatro épocas del siglo
+    - Hechos del siglo, de la A a la Z
+    - Las campañas, con sus mapas
+    - Nueve batallas, fase por fase
+    - La guerra en 2100
+    imagen: menu/loading/16_EFE_vs_NAS_gliptodonte_contra_condores.dds
+  4:
+    titulo: Personas y creencias
+    subtitulo: Quién es quién, las religiones del mundo y el índice de la obra
+    intro: >-
+      Las biografías de los que gobiernan, mandan ejércitos o hicieron el siglo; las religiones y creencias de 2100, con
+      sus fieles calculados país por país; el glosario de la obra y el índice alfabético de los cuatro tomos.
+    sumario:
+    - Biografías, de la A a la Z
+    - Religiones y creencias en cifras
+    - Glosario
+    - Índice alfabético de los cuatro tomos
+    imagen: menu/loading/02_ASC_baltic_port.dds
 
 mundo:
   titulo: El mundo en 2100
