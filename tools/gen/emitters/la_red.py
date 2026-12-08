@@ -59,7 +59,7 @@ def _refuerzos(cfg: dict, xp: float, var: str, tabs: str) -> str:
     total = sum(int(n) for n in cfg.values()) or 1
     mezcla = "".join(f"{tabs}\t\t{max(1, round(100 * int(n) / total))} = {{\n{_unidades(p, 1, xp, tabs + chr(9) * 3)}{tabs}\t\t}}\n"
                      for p, n in cfg.items() if int(n))
-    return (f"{tabs}for_loop_effect = {{ start = 0 end = global.{var} compare = less add = 1 value = zrd_i\n"
+    return (f"{tabs}for_loop_effect = {{ start = 0 end = global.{var} add = 1 value = zrd_i\n"
             f"{tabs}\trandom_list = {{\n{mezcla}{tabs}\t}}\n{tabs}}}\n")
 
 

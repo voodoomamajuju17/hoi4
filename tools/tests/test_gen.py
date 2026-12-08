@@ -7571,6 +7571,10 @@ def test_partida_2120() -> None:
               and "divide_variable = { global.ZRD_escala = 250 }" in se
               and "clamp_variable = { var = global.ZRD_escala min = 1.0 max = 3.5 }" in se
               and "ZRD_red_nace = { set_global_flag = ZRD_nacio ZRD_red_escala = yes" in se)
+        # 2026-12-09 (error.log: "Unexpected token: compare" en meganations_la_red.txt, 86 veces): for_loop_effect no
+        # acepta compare (por defecto ya es "menor que")
+        check("La Red: los refuerzos de la escala sin 'compare' en for_loop_effect",
+              "for_loop_effect = { start = 0 end = global.ZRD_extra" in se and "compare = less add" not in se)
         tr = se[se.find("ZRD_red_tomar_region = {"):][:2500]
         check("La Red: su tierra de arranque, al máximo (fuertes 10, infraestructura 5, puerto, aeródromo, antiaéreas, radar)",
               "type = bunker level = 10" in tr and "type = coastal_bunker level = 10" in tr
