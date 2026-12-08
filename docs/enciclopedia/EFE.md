@@ -308,7 +308,7 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 > Entré a la Custodia para cuidar las Yungas. Hace tres años que cuido el perímetro de una cuba en Campana.
 > — *Guardaparques anónimo, carta al diario La Custodia, 2098*
 
-> Mi abuelo prometió agua, y cumplió. A mí me toca una promesa más difícil: que alcance para todos.
+> En 2079 prometí agua, y cumplí. Ahora me toca una promesa más difícil: que alcance para todos.
 > — *Aurelio IV, mensaje de Año Nuevo, Gaia, 2100*
 
 > MENOS CUBAS, MÁS PAN.

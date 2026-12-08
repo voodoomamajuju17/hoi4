@@ -19,7 +19,7 @@ Las frases que aparecen en las pantallas de carga, ordenadas por quién las dijo
 > Entré a la Custodia para cuidar las Yungas. Hace tres años que cuido el perímetro de una cuba en Campana.
 > — *Guardaparques anónimo, carta al diario La Custodia, 2098*
 
-> Mi abuelo prometió agua, y cumplió. A mí me toca una promesa más difícil: que alcance para todos.
+> En 2079 prometí agua, y cumplí. Ahora me toca una promesa más difícil: que alcance para todos.
 > — *Aurelio IV, mensaje de Año Nuevo, Gaia, 2100*
 
 > MENOS CUBAS, MÁS PAN.
@@ -304,7 +304,7 @@ Las frases que aparecen en las pantallas de carga, ordenadas por quién las dijo
 
 ## MRD
 
-> Las catorce desalinizadoras son nuestras. Filadelfia puede seguir mandando facturas.
+> Meridian les da agua a once ciudades de la Unión. Desde hoy, Filadelfia la paga al contado.
 > — *Director General Ezra Vance, a los accionistas de Meridian, Chicago*
 
 ## La Red
