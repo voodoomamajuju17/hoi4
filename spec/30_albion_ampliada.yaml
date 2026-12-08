@@ -872,7 +872,7 @@ decisions:
   - id: ZAL_milicias_valles
     country: ZAL
     name: {english: 'The Militias of the Valleys', spanish: 'Las Milicias de los Valles'}
-    desc: {english: 'Every hedge has a rifle behind it and every rifle knows the hedge.', spanish: 'Detrás de cada seto hay un fusil y cada fusil conoce el seto.'}
+    desc: {english: "Local militias who know every hedge and lane in the valley.", spanish: "Milicias locales que conocen cada seto y cada camino del valle."}
     modifiers: {army_defence_factor: 0.05, recruitable_population_factor: 0.02}
   - id: ZAL_niebla_irlanda
     country: ZAL
@@ -882,7 +882,7 @@ decisions:
   - id: ZAL_te_racionado
     country: ZAL
     name: {english: 'Rationed Tea', spanish: 'El Té Racionado'}
-    desc: {english: 'Two cups a day, by algorithm. The Commune does not understand what it has done.', spanish: 'Dos tazas por día, por algoritmo. La Comuna no entiende lo que hizo.'}
+    desc: {english: "Two cups a day, allocated by the Commune's Plan. Nothing angered the British more.", spanish: "Dos tazas por día, asignadas por el Plan de la Comuna. Nada enojó más a los británicos."}
     modifiers: {stability_factor: -0.05, war_support_factor: 0.03}
   - id: ZAL_nietos_de_ludd
     country: ZAL

@@ -84,7 +84,7 @@ decisions:
   - id: ZJP_regimiento_que_canta
     country: ZJP
     name: {english: 'The Singing Regiment', spanish: 'El Regimiento que Canta'}
-    desc: {english: 'They sing before every battle. The enemy has learned to dread it.', spanish: 'Cantan antes de cada batalla. El enemigo aprendió a temerle.'}
+    desc: {english: "The regiment sings before every attack, and is known for it on both sides.", spanish: "El regimiento canta antes de cada ataque, y se hizo conocido por eso en los dos bandos."}
     modifiers: {army_morale_factor: 0.08, war_support_factor: 0.05}
   - id: ZJP_dueno_del_mercado
     country: ZJP

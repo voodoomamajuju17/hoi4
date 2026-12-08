@@ -529,7 +529,7 @@ trees:
         icon_asset: assets/EFE/goals/EFE_biofuel_autarky.dds
         prerequisites:
         - EFE_economia_circular
-        desc: {english: The Empire needs nobody., spanish: El Imperio no necesita a nadie.}
+        desc: {english: "The Empire produces everything it consumes, even when it costs more.", spanish: "El Imperio produce todo lo que consume, aunque le salga más caro."}
         reward:
         - {effect: swap_ideas, remove: EFE_autarquia_estrategica, add: EFE_autarquia_total}
       - id: EFE_el_bioacero_soberano
@@ -745,7 +745,7 @@ trees:
         prerequisites:
         - EFE_biorrefinerias_de_rosario
         - EFE_polo_industrial_de_gaia
-        desc: {english: The forest powers the grid., spanish: El bosque alimenta la red eléctrica.}
+        desc: {english: "Power stations burn the waste from the vats and from licensed felling.", spanish: "Las centrales queman los restos de las cubas y de la tala autorizada."}
         reward:
         - {effect: add_ideas, value: EFE_red_hidrica}
       - id: EFE_astilleros_del_plata
@@ -906,7 +906,7 @@ trees:
         prerequisites:
         - EFE_aerodromos_de_la_pampa
         - EFE_cazas_de_bioacero
-        desc: {english: 'Burn the factories, spare the forests.', spanish: 'Quemar las fábricas, salvar los bosques.'}
+        desc: {english: "The air force is ordered to strike factories and avoid forested areas.", spanish: "La aviación tiene orden de atacar fábricas y evitar las zonas de bosque."}
         reward:
         - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 1}
       - id: EFE_cielo_de_gaia
@@ -1183,7 +1183,7 @@ trees:
         icon: GFX_goal_generic_consumer_goods
         prerequisites:
         - ASC_transparencia_del_plan
-        desc: {english: The machines work; people may., spanish: Las máquinas trabajan; la gente puede.}
+        desc: {english: "Nobody is obliged to work: the basic allocation covers housing, food and computing.", spanish: "Nadie está obligado a trabajar: la asignación básica cubre vivienda, comida y cómputo."}
         reward:
         - {effect: add_ideas, value: ASC_derecho_a_no_trabajar}
       - id: ASC_el_consejo_amplia_la_sala
@@ -1204,7 +1204,7 @@ trees:
         prerequisites:
         - ASC_el_derecho_a_no_trabajar
         - ASC_el_consejo_amplia_la_sala
-        desc: {english: Nobody in the Commune goes without., spanish: En la Comuna a nadie le falta nada.}
+        desc: {english: "The Commune meets all its people's basic needs and has no reason to go to war.", spanish: "La Comuna cubre todas las necesidades básicas de su población y no tiene por qué ir a la guerra."}
         reward:
         - {effect: add_ideas, value: ASC_paz_de_la_abundancia}
       - id: ASC_la_liberacion_del_este
@@ -1229,7 +1229,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         prerequisites:
         - ASC_la_liberacion_del_este
-        desc: {english: The Council kept the keys., spanish: El Consejo se quedó con las llaves.}
+        desc: {english: "The Council keeps the final word on everything the Plan proposes.", spanish: "El Consejo se reserva la última palabra sobre todo lo que propone el Plan."}
         reward:
         - {effect: swap_ideas, remove: ASC_transparencia, add: ASC_comuna_de_los_humanos}
         - {effect: add_research_slot, value: 1}
@@ -1279,7 +1279,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - ASC_la_singularidad_del_plan
-        desc: {english: Every waste removed., spanish: Cada desperdicio eliminado.}
+        desc: {english: "Production lines are adjusted every week according to what the Plan measures.", spanish: "Las líneas de producción se ajustan cada semana según lo que mide el Plan."}
         reward:
         - {effect: add_ideas, value: ASC_espiritu_optimizacion_total}
       - id: ASC_humanos_redundantes
@@ -1708,7 +1708,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - ASC_lineas_sin_operarios
-        desc: {english: Nothing leaves the Commune as waste., spanish: Nada sale de la Comuna como basura.}
+        desc: {english: "Every factory must recover almost everything it uses.", spanish: "Cada fábrica tiene que recuperar casi todo lo que usa."}
         reward:
         - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 1}
       - id: ASC_el_ruhr_automatizado
@@ -1765,7 +1765,7 @@ trees:
         icon: GFX_goal_generic_secret_weapon
         prerequisites:
         - ASC_robotica_de_ensamble
-        desc: {english: The machine that plans the plan., spanish: La máquina que planifica el plan.}
+        desc: {english: "A supercomputer dedicated to calculating next year's Plan.", spanish: "Una supercomputadora dedicada a calcular el Plan del año siguiente."}
         reward:
         - {effect: add_research_slot, value: 1}
         - {effect: add_variable, var: ASC_computo, value: 5}
@@ -1861,7 +1861,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - ASC_el_ano_del_plan
-        desc: {english: Hunters that never surface., spanish: Cazadores que nunca salen a la superficie.}
+        desc: {english: "Uncrewed submarines that patrol for months without surfacing.", spanish: "Submarinos sin tripulación que patrullan meses sin salir a la superficie."}
         reward:
         - {effect: navy_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: tech_bonus, category: naval_equipment, bonus: 0.5, uses: 1}
@@ -1871,7 +1871,7 @@ trees:
         icon: GFX_goal_generic_defence
         prerequisites:
         - ASC_submarinos_autonomos
-        desc: {english: The Baltic is an inner sea again., spanish: El Báltico vuelve a ser un mar interior.}
+        desc: {english: "The Commune's navy patrols the whole Baltic.", spanish: "La armada de la Comuna patrulla todo el Báltico."}
         reward:
         - effect: states
           pick: random
@@ -1936,7 +1936,7 @@ trees:
         icon: GFX_goal_generic_secret_weapon
         prerequisites:
         - ASC_control_del_mar_del_norte
-        desc: {english: Nothing flies over Europe unseen., spanish: Nada vuela sobre Europa sin que se vea.}
+        desc: {english: "A radar network covers the whole Commune's airspace.", spanish: "Una red de radares cubre el espacio aéreo de toda la Comuna."}
         reward:
         - {effect: add_variable, var: ASC_computo, value: 3}
         - {effect: run, value: ASC_recalcular_computo}
@@ -1961,7 +1961,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - ASC_datacenter_de_brandeburgo
-        desc: {english: The river cools the machines., spanish: El río enfría las máquinas.}
+        desc: {english: "The data centres are cooled with Rhine water.", spanish: "Los centros de datos se enfrían con agua del Rin."}
         reward:
         - {effect: add_variable, var: ASC_computo, value: 8}
         - {effect: run, value: ASC_recalcular_computo}
@@ -1972,7 +1972,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - ASC_datacenter_de_brandeburgo
-        desc: {english: The satellites plug into the plan., spanish: Los satélites se conectan al plan.}
+        desc: {english: "Submarine cables link the Baltic data centres to the Plan.", spanish: "Cables submarinos unen los centros de datos del Báltico con el Plan."}
         reward:
         - {effect: add_variable, var: ASC_computo, value: 5}
         - {effect: run, value: ASC_recalcular_computo}
@@ -2032,7 +2032,7 @@ trees:
         icon: GFX_goal_generic_secret_weapon
         prerequisites:
         - ASC_sobrecarga_controlada
-        desc: {english: The whole Commune thinks as one., spanish: Toda la Comuna piensa como una sola.}
+        desc: {english: "The Plan gathers the decisions of every council in real time.", spanish: "El Plan reúne en tiempo real las decisiones de todos los consejos."}
         reward:
         - {effect: add_variable, var: ASC_computo, value: 20}
         - {effect: run, value: ASC_recalcular_computo}
@@ -2081,7 +2081,7 @@ trees:
         prerequisites:
         - ASC_el_computo_distribuido
         - ASC_datacenters_submarinos
-        desc: {english: Compute without fever., spanish: Cómputo sin fiebre.}
+        desc: {english: "Data centres are cooled with fjord water and can run at full load.", spanish: "Los centros de datos se enfrían con agua de los fiordos y pueden trabajar a plena carga."}
         reward:
         - {effect: add_ideas, value: ASC_espiritu_red_fria}
       - id: ASC_computo_para_la_tierra
@@ -2443,7 +2443,7 @@ trees:
         reward:
         - {effect: add_war_support, value: 0.05}
         - {effect: army_experience, value: 25}
-        desc: {english: Profits are paid out as patriotism., spanish: Las ganancias se pagan como patriotismo.}
+        desc: {english: "The Union pays every citizen a quarterly dividend.", spanish: "La Unión paga un dividendo trimestral a cada ciudadano."}
         prerequisites:
         - FCU_la_constitucion_corporativa
       - id: FCU_el_destino_manifiesto
@@ -2573,7 +2573,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - FCU_abrir_la_exportacion
-        desc: {english: The Dividend becomes the system., spanish: El Dividendo se vuelve el sistema.}
+        desc: {english: "The dividend is enough to live on, and work becomes optional.", spanish: "El dividendo alcanza para vivir, y trabajar pasa a ser optativo."}
         reward:
         - {effect: swap_ideas, remove: FCU_dividendo_civil, add: FCU_economia_de_la_abundancia}
       - id: FCU_la_clase_accionista
@@ -2689,7 +2689,7 @@ trees:
         icon: GFX_goal_generic_trade
         prerequisites:
         - FCU_el_imperio_del_agua
-        desc: {english: The Mississippi is listed on the exchange., spanish: El Mississippi cotiza en bolsa.}
+        desc: {english: "Mississippi water rights are traded on the New York exchange.", spanish: "Los derechos de agua del Mississippi se negocian en la bolsa de Nueva York."}
         reward:
         - effect: states
           pick: random
@@ -2833,7 +2833,7 @@ trees:
         icon: GFX_goal_generic_allies_build_infantry
         prerequisites:
         - FCU_ano_fiscal
-        desc: {english: The Union does not conscript. It hires., spanish: La Unión no recluta. Contrata.}
+        desc: {english: "The Union has no conscription: it hires soldiers from security firms.", spanish: "La Unión no tiene servicio militar: contrata soldados a empresas de seguridad."}
         reward:
         - {effect: tech_bonus, category: infantry_weapons, bonus: 0.5, uses: 1}
       - id: FCU_el_entrenamiento_corporativo
@@ -2994,7 +2994,7 @@ trees:
         prerequisites:
         - FCU_portaaviones_corporativos
         - FCU_escoltas_de_convoy
-        desc: {english: 'Both oceans, one Board.', spanish: 'Dos océanos, un directorio.'}
+        desc: {english: "The Panama Canal passes to a Union board of directors.", spanish: "El Canal de Panamá pasa a manos de un directorio de la Unión."}
         reward:
         - {effect: add_ideas, value: FCU_dos_oceanos}
     - id: directorio
@@ -3261,7 +3261,7 @@ trees:
         icon: GFX_goal_generic_defence
         prerequisites:
         - HSN_el_libro_de_fletes
-        desc: {english: 'Nobody''s wars, and nobody''s victim.', spanish: 'Las guerras de nadie, y víctima de nadie.'}
+        desc: {english: "The High Seas stays out of other people's wars, but keeps its fleets armed.", spanish: "La Alta Mar no entra en guerras ajenas, pero mantiene sus flotas armadas."}
         reward:
         - {effect: add_ideas, value: HSN_espiritu_neutralidad_armada}
       - id: HSN_seguros_maritimos
@@ -3426,7 +3426,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         prerequisites:
         - HSN_la_flota_libre
-        desc: {english: 'No tolls, no insurers, no masters.', spanish: 'Sin peajes, sin aseguradoras, sin patrones.'}
+        desc: {english: "Crews stop paying tolls and insurance to the Chamber.", spanish: "Las tripulaciones dejan de pagarle peajes y seguros a la Cámara."}
         reward:
         - {effect: add_ideas, value: HSN_hermandad}
       - id: HSN_abordaje_del_mundo
@@ -3711,7 +3711,7 @@ trees:
         icon: GFX_goal_generic_navy_doctrines_tactics
         prerequisites:
         - HSN_los_estrechos_cerrados
-        desc: {english: Frigates that collect before they ask., spanish: Fragatas que cobran antes de preguntar.}
+        desc: {english: "Frigates tasked with collecting tolls on the open sea.", spanish: "Fragatas encargadas de cobrar el peaje en alta mar."}
         reward:
         - effect: states
           pick: random
@@ -3725,7 +3725,7 @@ trees:
         icon: GFX_goal_generic_political_pressure
         prerequisites:
         - HSN_la_flota_aduanera
-        desc: {english: Every strait is a till., spanish: Cada estrecho es una caja registradora.}
+        desc: {english: "The High Seas levies tolls in every strait it controls.", spanish: "La Alta Mar cobra peaje en todos los estrechos que controla."}
         reward:
         - {effect: swap_ideas, remove: HSN_peaje_estrechos, add: HSN_imperio_del_peaje}
         src: user_request
@@ -3938,7 +3938,7 @@ trees:
         icon: GFX_goal_generic_air_doctrine
         prerequisites:
         - HSN_escoltas_de_convoy
-        desc: {english: Planes that know the sea., spanish: Aviones que conocen el mar.}
+        desc: {english: "Carrier aircraft and maritime patrol planes.", spanish: "Aviones embarcados y de patrulla marítima."}
         reward:
         - {effect: air_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: tech_bonus, category: air_equipment, bonus: 0.5, uses: 1}
@@ -4228,7 +4228,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         prerequisites:
         - HSN_el_tratado_de_libre_paso
-        desc: {english: The sea is the state., spanish: El mar es el Estado.}
+        desc: {english: "The Chamber governs from the ports: half the budget comes from tolls and the other half from insurance.", spanish: "La Cámara gobierna desde los puertos: la mitad del presupuesto sale de los peajes y la otra mitad, de los seguros."}
         reward:
         - {effect: add_ideas, value: HSN_espiritu_talasocracia}
 
@@ -4290,7 +4290,7 @@ trees:
         icon: GFX_goal_generic_propaganda
         prerequisites:
         - NAS_la_coronacion_renovada
-        desc: {english: The Villac Umu speaks for the Sun., spanish: El Villac Umu habla por el Sol.}
+        desc: {english: "The Villac Umu, the high priest, gains a vote on the Kingdom's council.", spanish: "El Villac Umu, el sumo sacerdote, pasa a tener voto en el consejo del Reino."}
         reward:
         - {effect: add_ideas, value: NAS_sacerdotes}
       - id: NAS_fortalezas_de_la_puna
@@ -4345,7 +4345,7 @@ trees:
         prerequisites:
         - NAS_fortalezas_de_la_puna
         - NAS_los_sacerdotes_del_sol
-        desc: {english: The granaries are full., spanish: Los graneros están llenos.}
+        desc: {english: "The granaries hold enough harvest for two winters.", spanish: "Los graneros guardan cosecha para dos inviernos."}
         reward:
         - {effect: add_ideas, value: NAS_invierno_nunca_mas}
       - id: NAS_el_sol_contra_el_directorio
@@ -4601,7 +4601,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         reward:
         - {effect: add_ideas, value: NAS_ley_del_ayni}
-        desc: {english: Reciprocity as the law of the Sun., spanish: La reciprocidad como ley del Sol.}
+        desc: {english: "Mutual aid between ayllus becomes a legal obligation.", spanish: "La ayuda recíproca entre ayllus pasa a ser una obligación legal."}
         prerequisites:
         - NAS_el_consejo_de_los_cuatro_suyus
       - id: NAS_el_hijo_del_sol
@@ -4695,7 +4695,7 @@ trees:
         icon: GFX_goal_generic_consumer_goods
         prerequisites:
         - NAS_las_terrazas
-        desc: {english: Never hungry again., spanish: Nunca más hambre.}
+        desc: {english: "Silos on the altiplano for frost years.", spanish: "Silos en el altiplano para los años de helada."}
         reward:
         - {effect: add_political_power, value: 100}
         - {effect: add_stability, value: 0.05}
@@ -4706,7 +4706,7 @@ trees:
         prerequisites:
         - NAS_la_mita_del_campo
         - NAS_graneros_del_altiplano
-        desc: {english: Self-sufficient to the last potato., spanish: Autosuficiente hasta la última papa.}
+        desc: {english: "The recovered terraces are enough for the Kingdom to import no food.", spanish: "Los andenes recuperados alcanzan para que el Reino no tenga que importar comida."}
         reward:
         - {effect: swap_ideas, remove: NAS_terrazas, add: NAS_terrazas_2}
       - id: NAS_los_andenes_del_sol
@@ -4776,7 +4776,7 @@ trees:
         icon: GFX_goal_generic_trade
         prerequisites:
         - NAS_la_mineria_del_cielo
-        desc: {english: 'Foreign money, local mountains.', spanish: 'Plata de afuera, montañas de acá.'}
+        desc: {english: "The Kingdom accepts foreign investment in mining.", spanish: "El Reino acepta inversión extranjera en la minería."}
         reward:
         - {effect: add_political_power, value: 100}
         - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 1}
@@ -4787,7 +4787,7 @@ trees:
         prerequisites:
         - NAS_el_salar
         - NAS_capital_extranjero
-        desc: {english: 'Potosí again, without the slaves.', spanish: 'Potosí otra vez, sin esclavos.'}
+        desc: {english: "The Potosí mines reopen with machines and without forced labour.", spanish: "Las minas de Potosí reabren con máquinas y sin trabajo forzado."}
         reward:
         - {effect: swap_ideas, remove: NAS_mineria, add: NAS_mineria_2}
       - id: NAS_los_socavones_profundos
@@ -4842,7 +4842,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - NAS_talleres_de_altura
-        desc: {english: The meltwater powers the altiplano., spanish: El deshielo mueve al altiplano.}
+        desc: {english: "Dams in the high valleys harness the meltwater.", spanish: "Represas en los valles altos aprovechan el agua del deshielo."}
         reward:
         - {effect: add_ideas, value: NAS_hidroelectricas}
       - id: NAS_el_polo_de_lima
@@ -4861,7 +4861,7 @@ trees:
         prerequisites:
         - NAS_hidroelectricas_andinas
         - NAS_el_polo_de_lima
-        desc: {english: The mountain gives again., spanish: La montaña vuelve a dar.}
+        desc: {english: "The Cerro Rico mines are producing again.", spanish: "Las minas del Cerro Rico vuelven a producir."}
         reward:
         - {effect: build, building: industrial_complex, level: 2}
         - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 1}
@@ -4908,7 +4908,7 @@ trees:
         icon: GFX_goal_generic_army_doctrines
         prerequisites:
         - NAS_guerreros_de_la_puna
-        desc: {english: Born at four thousand metres., spanish: Nacidos a cuatro mil metros.}
+        desc: {english: "Regiments train on the altiplano and perform better at altitude.", spanish: "Los regimientos se entrenan en el altiplano y rinden más en la altura."}
         reward:
         - {effect: add_ideas, value: NAS_espiritu_aclimatacion}
       - id: NAS_la_guardia_del_inca
@@ -4954,7 +4954,7 @@ trees:
         icon: GFX_goal_generic_army_doctrines
         prerequisites:
         - NAS_montaneses_de_elite
-        desc: {english: One general for the four quarters., spanish: Un general para las cuatro partes.}
+        desc: {english: "A single command for the armies of the four suyus.", spanish: "Un solo mando para los ejércitos de los cuatro suyos."}
         reward:
         - {effect: army_experience, value: 75}
         - {effect: army_experience, value: 75}
@@ -4968,7 +4968,7 @@ trees:
         icon: GFX_goal_generic_air_doctrine
         prerequisites:
         - NAS_el_sol_de_2100
-        desc: {english: The condor's air force., spanish: La aviación del cóndor.}
+        desc: {english: "The Kingdom forms its air force.", spanish: "El Reino forma su fuerza aérea."}
         reward:
         - {effect: air_experience, value: 25}   # 2026-11-07: experiencia en focos militares
         - {effect: tech_bonus, category: air_equipment, bonus: 0.5, uses: 2}
@@ -4978,7 +4978,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - NAS_alas_del_sol
-        desc: {english: Runways where the air is thin., spanish: Pistas donde el aire es fino.}
+        desc: {english: "Long runways for aircraft taking off in thin air.", spanish: "Pistas largas para aviones que despegan en aire poco denso."}
         reward:
         - {effect: build, building: air_base, level: 3}
       - id: NAS_cazas_del_condor
@@ -5012,7 +5012,7 @@ trees:
         icon: GFX_goal_generic_defence
         prerequisites:
         - NAS_transporte_de_montana
-        desc: {english: The Sun's sky is closed., spanish: El cielo del Sol está cerrado.}
+        desc: {english: "Radars and anti-air batteries in the mountain passes.", spanish: "Radares y baterías antiaéreas en los pasos de la cordillera."}
         reward:
         - {effect: air_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 2}
@@ -5038,7 +5038,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - NAS_el_sol_de_2100
-        desc: {english: Fields of mirrors on the altiplano., spanish: Campos de espejos en el altiplano.}
+        desc: {english: "Solar panel fields on the altiplano.", spanish: "Campos de paneles solares en el altiplano."}
         reward:
         - {effect: add_variable, var: NAS_granjas, value: 1}
         - {effect: add_political_power, value: 50}
@@ -5048,7 +5048,7 @@ trees:
         icon: GFX_goal_generic_propaganda
         prerequisites:
         - NAS_granjas_del_sol
-        desc: {english: 'The festival of the Sun, as it was.', spanish: 'La fiesta del Sol, como era.'}
+        desc: {english: "Inti Raymi is again celebrated with the full ancient ritual.", spanish: "El Inti Raymi vuelve a celebrarse con todo el ritual antiguo."}
         reward:
         - {effect: add_variable, var: NAS_inti, value: 25}
         - {effect: add_stability, value: 0.05}
@@ -5058,7 +5058,7 @@ trees:
         icon: GFX_goal_generic_political_pressure
         prerequisites:
         - NAS_granjas_del_sol
-        desc: {english: The state keeps the Sun's time., spanish: El Estado lleva el tiempo del Sol.}
+        desc: {english: "The Kingdom's administration adopts the Inca solar calendar.", spanish: "La administración del Reino adopta el calendario solar inca."}
         reward:
         - {effect: add_political_power, value: 100}
       - id: NAS_templos_bateria
@@ -5079,7 +5079,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - NAS_templos_bateria
-        desc: {english: 'Another farm, another festival.', spanish: 'Otra granja, otra fiesta.'}
+        desc: {english: "Every new solar farm opens with a festival paid for by the Kingdom.", spanish: "Cada granja solar nueva se inaugura con una fiesta que paga el Reino."}
         reward:
         - {effect: add_variable, var: NAS_granjas, value: 1}
         - {effect: add_variable, var: NAS_inti, value: 15}
@@ -5089,7 +5089,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - NAS_templos_bateria
-        desc: {english: The light goes to the factories., spanish: La luz va a las fábricas.}
+        desc: {english: "The temples' power is diverted to the factories.", spanish: "La energía de los templos se destina a las fábricas."}
         reward:
         - {effect: build, building: industrial_complex, level: 2}
       - id: NAS_el_sol_eterno
@@ -5184,7 +5184,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         prerequisites:
         - NAS_el_observatorio_de_la_luz
-        desc: {english: Every citizen carries a spark of Inti., spanish: Cada ciudadano lleva una chispa de Inti.}
+        desc: {english: "Schools teach that every citizen descends from the Sun, and people take it seriously.", spanish: "Las escuelas enseñan que cada ciudadano desciende del Sol, y la gente se lo toma en serio."}
         reward:
         - {effect: add_ideas, value: NAS_espiritu_hijos_del_sol}
 
@@ -5261,7 +5261,7 @@ trees:
         icon: GFX_goal_generic_propaganda
         prerequisites:
         - SHD_ajuste_tecnico_n_1
-        desc: {english: 'Every flow measured, including people.', spanish: 'Cada caudal medido, incluida la gente.'}
+        desc: {english: "The same sensors that measure the flow record who enters and leaves each district.", spanish: "Los mismos sensores que miden el caudal registran quién entra y sale de cada barrio."}
         reward:
         - {effect: add_ideas, value: SHD_vigilancia}
         - {effect: add_variable, var: SHD_orden, value: 5}
@@ -5364,7 +5364,7 @@ trees:
         icon: GFX_goal_generic_allies_build_infantry
         prerequisites:
         - SHD_abrir_las_compuertas
-        desc: {english: Every citizen a drop of the river., spanish: 'Cada ciudadano, una gota del río.'}
+        desc: {english: "The Directorate plans the population with the same models it uses for water.", spanish: "El Directorio planifica la población con los mismos modelos que usa para el agua."}
         reward:
         - {effect: add_variable, var: SHD_pueblo, value: 10}
         - {effect: add_manpower, value: 200000}
@@ -5426,7 +5426,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         prerequisites:
         - SHD_el_rio_se_desborda
-        desc: {english: The flood has become the state., spanish: La crecida se volvió el Estado.}
+        desc: {english: "The flow emergency has become permanent, and the country is governed by decree.", spanish: "La emergencia del caudal se volvió permanente, y el país se gobierna por decreto."}
         reward:
         - {effect: add_ideas, value: SHD_espiritu_el_rio_desbordado}
         - {effect: add_research_slot, value: 1}
@@ -5453,7 +5453,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         reward:
         - {effect: add_ideas, value: SHD_ley_del_caudal}
-        desc: {english: Every decision is a valve., spanish: Cada decisión es una válvula.}
+        desc: {english: "Laws are applied in stages, the way a sluice gate is opened.", spanish: "Las leyes se aplican por etapas, como se abre una compuerta."}
         prerequisites:
         - SHD_el_gran_consejo_tecnico
       - id: SHD_el_mandato_armonioso
@@ -5565,7 +5565,7 @@ trees:
         prerequisites:
         - SHD_el_gran_canal
         - SHD_ciudades_nuevas
-        desc: {english: The country is one construction site., spanish: El país es una sola obra.}
+        desc: {english: "Half the country works on dams, canals and dykes.", spanish: "Medio país trabaja en represas, canales y diques."}
         reward:
         - {effect: swap_ideas, remove: SHD_grandes_obras, add: SHD_grandes_obras_2}
       - id: SHD_la_segunda_gran_presa
@@ -5636,7 +5636,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - SHD_la_economia_de_precision
-        desc: {english: Nothing wasted., spanish: Nada desperdiciado.}
+        desc: {english: "Production lines are calibrated every shift.", spanish: "Las líneas de producción se calibran en cada turno."}
         reward:
         - {effect: build, building: arms_factory, level: 2}
       - id: SHD_la_economia_calibrada
@@ -5646,7 +5646,7 @@ trees:
         prerequisites:
         - SHD_metrologia_nacional
         - SHD_lineas_calibradas
-        desc: {english: 'Nothing wasted, nothing late.', spanish: 'Nada desperdiciado, nada tarde.'}
+        desc: {english: "Factories work to hourly quotas and their deviations are published.", spanish: "Las fábricas trabajan con cuotas por hora y sus desvíos se publican."}
         reward:
         - {effect: swap_ideas, remove: SHD_precision, add: SHD_precision_2}
       - id: SHD_sensores_en_todo
@@ -5750,7 +5750,7 @@ trees:
         icon: GFX_goal_generic_allies_build_infantry
         prerequisites:
         - SHD_el_directorio_de_2100
-        desc: {english: 'Numbers are a flow, too.', spanish: Los números también son un caudal.}
+        desc: {english: "The Directorate makes up for its lack of armour with very large infantry divisions.", spanish: "El Directorio compensa la falta de blindados con divisiones de infantería muy numerosas."}
         reward:
         - {effect: army_experience, value: 25}   # 2026-11-07: experiencia en focos militares
         - {effect: add_ideas, value: SHD_espiritu_infanteria_de_masa}
@@ -5803,7 +5803,7 @@ trees:
         icon: GFX_goal_generic_army_doctrines
         prerequisites:
         - SHD_artilleria_del_rio
-        desc: {english: One general for four hundred million., spanish: Un general para cuatrocientos millones.}
+        desc: {english: "A single command for the Directorate's entire army.", spanish: "Un mando único para todo el ejército del Directorio."}
         reward:
         - {effect: army_experience, value: 75}
         - {effect: army_experience, value: 75}
@@ -5829,7 +5829,7 @@ trees:
         icon: GFX_goal_generic_defence
         prerequisites:
         - SHD_drones_de_vigilancia
-        desc: {english: A closed sky., spanish: Un cielo cerrado.}
+        desc: {english: "Anti-air batteries in every Directorate city.", spanish: "Baterías antiaéreas en todas las ciudades del Directorio."}
         reward:
         - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 2}
       - id: SHD_cazas_del_directorio
@@ -5861,7 +5861,7 @@ trees:
         icon: GFX_goal_generic_air_doctrine
         prerequisites:
         - SHD_el_cielo_armonioso
-        desc: {english: The flood also comes from the sky., spanish: La crecida también viene del cielo.}
+        desc: {english: "Tactical bombers in support of the divisions.", spanish: "Bombarderos tácticos en apoyo de las divisiones."}
         reward:
         - {effect: air_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: tech_bonus, category: air_equipment, bonus: 0.5, uses: 2}
@@ -6054,7 +6054,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         prerequisites:
         - SHD_el_modelo_del_rio
-        desc: {english: The river and the state are one system., spanish: El río y el Estado son un solo sistema.}
+        desc: {english: "Water management and government are now in the same hands and under the same law.", spanish: "El manejo del agua y el gobierno quedan en las mismas manos y bajo la misma ley."}
         reward:
         - {effect: add_ideas, value: SHD_espiritu_caudal_eterno}
 
@@ -6152,7 +6152,7 @@ trees:
         prerequisites:
         - APF_el_cabo_se_suma
         - APF_las_tierras_altas_se_suman
-        desc: {english: One law from the Cape to Cairo., spanish: Una ley del Cabo al Cairo.}
+        desc: {english: "A single fundamental law for every member of the Federation.", spanish: "Una sola ley fundamental para todos los miembros de la Federación."}
         reward:
         - {effect: add_ideas, value: APF_constitucion_continental}
       - id: APF_contra_la_maquina
@@ -6179,7 +6179,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         prerequisites:
         - APF_contra_la_maquina
-        desc: {english: A continent that chose to be one., spanish: Un continente que eligió ser uno.}
+        desc: {english: "Every member has ratified the Continental Constitution.", spanish: "Todos los miembros ratificaron la Constitución Continental."}
         reward:
         - {effect: swap_ideas, remove: APF_espiritu_mil_consejos, add: APF_federacion_plena}
         - {effect: add_research_slot, value: 1}
@@ -6415,7 +6415,7 @@ trees:
         icon: GFX_goal_generic_defence
         prerequisites:
         - APF_la_aldea_autosuficiente
-        desc: {english: Every village a fortress., spanish: 'Cada aldea, una fortaleza.'}
+        desc: {english: "Every village has trenches and an arms depot.", spanish: "Cada aldea tiene trincheras y un depósito de armas."}
         reward:
         - {effect: add_manpower, value: 50000}
         - {effect: tech_bonus, category: infantry_weapons, bonus: 0.5, uses: 1}
@@ -6607,7 +6607,7 @@ trees:
         icon: GFX_goal_generic_secret_weapon
         prerequisites:
         - APF_despegue_industrial
-        desc: {english: 'A thousand councils, one university.', spanish: 'Mil consejos, una universidad.'}
+        desc: {english: "A university with campuses in every region of the Federation.", spanish: "Una universidad con sedes en todas las regiones de la Federación."}
         reward:
         - {effect: add_research_slot, value: 1}
     - id: milicias
@@ -6655,7 +6655,7 @@ trees:
         prerequisites:
         - APF_instructores
         - APF_guerra_de_movimiento
-        desc: {english: 'Fast, cheap and everywhere.', spanish: 'Rápida, barata y en todos lados.'}
+        desc: {english: "Foot divisions, cheap to equip and easy to move.", spanish: "Divisiones a pie, baratas de equipar y fáciles de mover."}
         reward:
         - {effect: army_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: add_ideas, value: APF_espiritu_infanteria_ligera}
@@ -6665,7 +6665,7 @@ trees:
         icon: GFX_goal_generic_defence
         prerequisites:
         - APF_infanteria_ligera
-        desc: {english: Every village knows how to hold., spanish: Cada aldea sabe resistir.}
+        desc: {english: "Village militias train to defend their own ground.", spanish: "Las milicias de aldea se entrenan para defender su propio terreno."}
         reward:
         - {effect: tech_bonus, category: artillery, bonus: 0.5, uses: 2}
       - id: APF_el_general_del_congreso
@@ -6688,7 +6688,7 @@ trees:
         icon: GFX_goal_generic_air_doctrine
         prerequisites:
         - APF_el_congreso_de_2100
-        desc: {english: An air force for a whole continent., spanish: Una aviación para un continente entero.}
+        desc: {english: "The Federation forms its air force.", spanish: "La Federación forma su fuerza aérea."}
         reward:
         - {effect: air_experience, value: 25}   # 2026-11-07: experiencia en focos militares
         - {effect: tech_bonus, category: air_equipment, bonus: 0.5, uses: 2}
@@ -6778,7 +6778,7 @@ trees:
         icon: GFX_goal_generic_trade
         prerequisites:
         - APF_consejos_locales
-        desc: {english: One currency for a thousand councils., spanish: Una moneda para mil consejos.}
+        desc: {english: "The councils give up their local currencies for a single one issued in Lagos.", spanish: "Los consejos dejan sus monedas locales por una sola, emitida en Lagos."}
         reward:
         - {effect: add_ideas, value: APF_espiritu_moneda_comun}
       - id: APF_el_ejercito_federal
@@ -6821,7 +6821,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         prerequisites:
         - APF_la_red_de_consejos
-        desc: {english: 'From the Cape to Cairo, one people.', spanish: 'Del Cabo al Cairo, un solo pueblo.'}
+        desc: {english: "The Federation stops recording ethnicity in the census and on identity papers.", spanish: "La Federación deja de registrar la etnia en el censo y en los documentos."}
         reward:
         - {effect: add_ideas, value: APF_espiritu_un_solo_pueblo}
     - id: voz_de_los_consejos
@@ -6873,7 +6873,7 @@ trees:
         prerequisites:
         - APF_radios_comunitarias
         - APF_escuelas_de_ingenieros
-        desc: {english: 'A thousand councils, one parliament.', spanish: 'Mil consejos, un parlamento.'}
+        desc: {english: "The twelve hundred councils send delegates to a parliament in Lagos.", spanish: "Los mil doscientos consejos mandan delegados a un parlamento en Lagos."}
         reward:
         - {effect: add_ideas, value: APF_espiritu_parlamento}
       - id: APF_el_corredor_del_cabo
@@ -6894,7 +6894,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         prerequisites:
         - APF_el_parlamento_de_los_pueblos
-        desc: {english: From the Cape to Cairo., spanish: Del Cabo al Cairo.}
+        desc: {english: "For the first time, a single federation runs from the Cape to Cairo.", spanish: "Por primera vez, una sola federación va de El Cabo al Cairo."}
         reward:
         - {effect: add_ideas, value: APF_espiritu_africa_unida}
 
@@ -7335,7 +7335,7 @@ trees:
         icon: GFX_goal_generic_consumer_goods
         prerequisites:
         - NRE_pan_y_circo
-        desc: {english: Nobody in the Empire goes hungry., spanish: Nadie pasa hambre en el Imperio.}
+        desc: {english: "Rome distributes free grain in the cities.", spanish: "Roma reparte trigo gratis en las ciudades."}
         reward:
         - {effect: swap_ideas, remove: NRE_annona, add: NRE_annona_2}
       - id: NRE_el_tributo
@@ -7463,7 +7463,7 @@ trees:
         icon: GFX_goal_generic_production
         prerequisites:
         - NRE_la_aclamacion_confirmada
-        desc: {english: Steel for the eagles., spanish: Acero para las águilas.}
+        desc: {english: "Steelworks dedicated to equipping the legions.", spanish: "Acerías dedicadas a equipar a las legiones."}
         reward:
         - {effect: build, building: arms_factory, level: 2}
       - id: NRE_el_polo_de_milan
@@ -7618,7 +7618,7 @@ trees:
         icon: GFX_goal_generic_army_doctrines
         prerequisites:
         - NRE_legio_i_italica
-        desc: {english: The eagles are back on the standards., spanish: Las águilas volvieron a los estandartes.}
+        desc: {english: "Every legion has its eagle again, and losing it is the worst disgrace.", spanish: "Cada legión vuelve a tener su águila, y perderla es la peor deshonra."}
         reward:
         - {effect: add_ideas, value: NRE_aquila_de_oro}
       - id: NRE_los_blindados_del_rayo
@@ -7661,7 +7661,7 @@ trees:
         icon: GFX_goal_generic_trade
         prerequisites:
         - NRE_la_aclamacion_confirmada
-        desc: {english: The Mediterranean is ours again., spanish: El Mediterráneo vuelve a ser nuestro.}
+        desc: {english: "The Roman fleet controls the Mediterranean.", spanish: "La flota romana controla el Mediterráneo."}
         reward:
         - {effect: add_ideas, value: NRE_mare_nostrum_idea}
         - {effect: navy_experience, value: 25}
@@ -7681,7 +7681,7 @@ trees:
         icon: GFX_goal_generic_air_doctrine
         prerequisites:
         - NRE_mare_nostrum
-        desc: {english: The eagle learns to fly again., spanish: El águila vuelve a aprender a volar.}
+        desc: {english: "Rome forms its air force.", spanish: "Roma forma su fuerza aérea."}
         reward:
         - {effect: tech_bonus, category: air_equipment, bonus: 0.5, uses: 1}
         - {effect: air_experience, value: 25}
@@ -7734,7 +7734,7 @@ trees:
         icon: GFX_goal_generic_army_doctrines
         prerequisites:
         - NRE_la_aclamacion_confirmada
-        desc: {english: 'In Rome, officers are the currency.', spanish: 'En Roma, los oficiales son la moneda.'}
+        desc: {english: "Rome trains officers before soldiers.", spanish: "Roma forma oficiales antes que soldados."}
         reward:
         - {effect: army_experience, value: 25}   # 2026-11-07: experiencia en focos militares
         - {effect: add_variable, var: NRE_gloria, value: 10}
@@ -7853,7 +7853,7 @@ trees:
         prerequisites:
         - NRE_colonias_de_veteranos
         - NRE_los_castra
-        desc: {english: A frontier that holds., spanish: Una frontera que aguanta.}
+        desc: {english: "Frontier legions rotate every six months and train in their own fortifications.", spanish: "Las legiones de frontera rotan cada seis meses y se entrenan en sus propias fortificaciones."}
         reward:
         - {effect: add_ideas, value: NRE_espiritu_disciplina_limes}
       - id: NRE_los_juegos_del_coliseo
@@ -7878,7 +7878,7 @@ trees:
         icon: GFX_goal_generic_national_unity
         prerequisites:
         - NRE_la_disciplina_del_limes
-        desc: {english: The city that does not end., spanish: La ciudad que no termina.}
+        desc: {english: "Rome is rebuilt as an imperial capital, district by district.", spanish: "Roma se reconstruye como capital de un imperio, barrio por barrio."}
         reward:
         - {effect: add_research_slot, value: 1}
 

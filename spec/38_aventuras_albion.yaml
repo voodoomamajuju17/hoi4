@@ -70,7 +70,7 @@ decisions:
   - id: ZAL_la_hora_de_albion
     country: ZAL
     name: {english: 'The Hour of Albion', spanish: 'La Hora de Albión'}
-    desc: {english: 'A nation that thinks together and still knows how to listen.', spanish: 'Una nación que piensa junta y todavía sabe escuchar.'}
+    desc: {english: "Albion consults its assemblies before every major decision.", spanish: "Albión consulta a sus asambleas antes de cada decisión importante."}
     modifiers: {stability_factor: 0.15, political_power_gain: 0.25, research_speed_factor: 0.15, industrial_capacity_factory: 0.10, production_speed_buildings_factor: 0.10}
 
 adventures:

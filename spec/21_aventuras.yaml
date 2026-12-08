@@ -65,11 +65,11 @@ sagas:
     ideas:
       - id: ZWE_av_bendicion
         name: {english: "The Steppe Smiles", spanish: "La Estepa Sonríe"}
-        desc: {english: "For once, the bards sing about full bellies.", spanish: "Por una vez, los juglares cantan sobre panzas llenas."}
+        desc: {english: "A year of good harvests on the steppe.", spanish: "Un año de buenas cosechas en la estepa."}
         modifiers: {stability_factor: 0.05, war_support_factor: 0.05, recruitable_population_factor: 0.03}
       - id: ZWE_av_maldicion
         name: {english: "Hunger Has a Name", spanish: "El Hambre Tiene Nombre"}
-        desc: {english: "Every village knows who to blame. Every village is right.", spanish: "Cada pueblo sabe a quién echarle la culpa. Cada pueblo tiene razón."}
+        desc: {english: "The famine has a known culprit, and the villages know it.", spanish: "El hambre tiene un responsable conocido, y los pueblos lo saben."}
         modifiers: {stability_factor: -0.07, recruitable_population_factor: -0.05, political_power_gain: -0.1}
       - id: ZWE_av_martir
         name: {english: "A Name in the Song", spanish: "Un Nombre en la Canción"}
@@ -1230,11 +1230,11 @@ sagas:
         modifiers: {stability_factor: 0.05, war_support_factor: 0.05, recruitable_population_factor: 0.03}
       - id: ZWM_av_maldicion
         name: {english: "The Shame of the Wells", spanish: "La Vergüenza de los Pozos"}
-        desc: {english: "Every tent in the desert tells the story, and every version is worse.", spanish: "Cada carpa del desierto cuenta la historia, y cada versión es peor."}
+        desc: {english: "The story of the wells is told across the desert, and it does us no credit.", spanish: "La historia de los pozos se cuenta en todo el desierto, y nos deja mal parados."}
         modifiers: {stability_factor: -0.07, recruitable_population_factor: -0.05, political_power_gain: -0.1}
       - id: ZWM_av_martir
         name: {english: "Written in the Sand", spanish: "Escrito en la Arena"}
-        desc: {english: "The wind erases every name except this one.", spanish: "El viento borra todos los nombres menos este."}
+        desc: {english: "The name is repeated in every desert camp.", spanish: "El nombre se repite en todos los campamentos del desierto."}
         modifiers: {war_support_factor: 0.1, army_attack_factor: 0.03}
       - id: ZWM_av_leyenda_nour
         name: {english: "The Scrap Queen", spanish: "La Reina de la Chatarra"}
@@ -1876,7 +1876,7 @@ sagas:
         modifiers: {stability_factor: 0.1, political_power_gain: 0.15, recruitable_population_factor: 0.05}
       - id: ZWB_av_leyenda_kaua
         name: {english: "The Voice of the Jungle", spanish: "La Voz de la Selva"}
-        desc: {english: "A boy speaks for the forest, and the forest has stopped being afraid.", spanish: "Un chico habla por el bosque, y el bosque dejó de tener miedo."}
+        desc: {english: "A boy from the villages has become the spokesman of the forest peoples.", spanish: "Un chico de las aldeas se volvió el vocero de los pueblos de la selva."}
         modifiers: {army_defence_factor: 0.1, army_org_factor: 0.05, stability_factor: 0.05}
 
     intro:

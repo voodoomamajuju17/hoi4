@@ -516,7 +516,7 @@ focus_trees:
           days: 49
           icon: GFX_focus_EFE_bombardeo_de_precision
           prerequisites: [CSL_aerodromos_de_la_pampa, CSL_cazas_de_bioacero]
-          desc: {english: 'Burn the factories, spare the forests.', spanish: 'Quemar las fábricas, salvar los bosques.'}
+          desc: {english: "The air force is ordered to strike factories and avoid forested areas.", spanish: "La aviación tiene orden de atacar fábricas y evitar las zonas de bosque."}
           reward:
           - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 1}
         - id: CSL_cielo_de_gaia

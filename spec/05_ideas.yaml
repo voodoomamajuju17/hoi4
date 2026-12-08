@@ -117,12 +117,12 @@ countries:
       src: user_design
     - id: EFE_espiritu_bioacero_domesticado
       name: {english: Tamed BioSteel, spanish: El Bioacero Domesticado}
-      desc: {english: The living metal obeys., spanish: El metal vivo obedece.}
+      desc: {english: "The vats now turn out Bioacero with fewer than one failed batch in ten.", spanish: "Las cubas ya producen Bioacero con menos de un lote fallado cada diez."}
       modifiers: {production_speed_arms_factory_factor: 0.1, army_armor_defence_factor: 0.05}
       src: user_design
     - id: EFE_espiritu_selva_de_acero
       name: {english: The Steel Jungle, spanish: La Selva de Acero}
-      desc: {english: Forests that grow armour., spanish: Bosques que crían blindaje.}
+      desc: {english: "Whole Pampas plantations are given over to growing armour plate.", spanish: "Plantaciones enteras de la Pampa se dedican a cultivar placas de blindaje."}
       modifiers:
         army_armor_attack_factor: 0.1
         army_armor_defence_factor: 0.1
@@ -616,12 +616,12 @@ countries:
       src: user_design
     - id: ASC_espiritu_red_fria
       name: {english: The Cold Grid, spanish: La Red Fría}
-      desc: {english: Compute without fever., spanish: Cómputo sin fiebre.}
+      desc: {english: "Data centres are cooled with fjord water and can run at full load.", spanish: "Los centros de datos se enfrían con agua de los fiordos y pueden trabajar a plena carga."}
       modifiers: {research_speed_factor: 0.1, production_speed_buildings_factor: 0.05}
       src: user_design
     - id: ASC_espiritu_mente_colectiva
       name: {english: The Collective Mind, spanish: La Mente Colectiva}
-      desc: {english: Every citizen a node., spanish: Cada ciudadano un nodo.}
+      desc: {english: "Every citizen has a terminal linked to the Plan, used both to vote and to work.", spanish: "Cada ciudadano tiene una terminal conectada al Plan, y la usa para votar y para trabajar."}
       modifiers: {research_speed_factor: 0.1, industrial_capacity_factory: 0.1, stability_factor: 0.05}
       src: user_design
     - id: ASC_racionamiento_termico
@@ -891,7 +891,7 @@ countries:
     focus_ideas:
     - id: FCU_canal_abierto
       name: {english: The Open Canal, spanish: El Canal Abierto}
-      desc: {english: 'Two oceans, one toll booth.', spanish: 'Dos océanos, una sola cabina de peaje.'}
+      desc: {english: "The Panama Canal levies a single toll, and the Union collects it.", spanish: "El Canal de Panamá cobra un solo peaje, y lo cobra la Unión."}
       modifiers: {trade_opinion_factor: 0.15, political_power_gain: 0.05}
       src: user_design
     - id: FCU_espiritu_prensa_amiga
@@ -903,7 +903,7 @@ countries:
       src: user_design
     - id: FCU_espiritu_junta_de_accionistas
       name: {english: Shareholders' Assembly, spanish: La Junta de Accionistas}
-      desc: {english: 'Every citizen, a shareholder.', spanish: 'Cada ciudadano, un accionista.'}
+      desc: {english: "Citizens vote at the Union's annual meeting, each according to their shares.", spanish: "Los ciudadanos votan en la junta anual de la Unión, cada uno según sus acciones."}
       modifiers: {political_power_gain: 0.1, stability_factor: 0.05, industrial_capacity_factory: 0.05}
       src: user_design
     - id: FCU_bajo_sospecha
@@ -1132,17 +1132,17 @@ countries:
     focus_ideas:
     - id: HSN_espiritu_seguros_potencias
       name: {english: Insurance for the Powers, spanish: Seguros para las Potencias}
-      desc: {english: Everyone pays us to feel safe., spanish: Todos nos pagan para sentirse seguros.}
+      desc: {english: "The powers insure their fleets with the Chamber, and the premiums pay for our ships.", spanish: "Las potencias aseguran sus flotas con la Cámara, y con las primas se pagan nuestros barcos."}
       modifiers: {trade_opinion_factor: 0.15, political_power_gain: 0.05}
       src: user_design
     - id: HSN_espiritu_libre_paso
       name: {english: Free Passage, spanish: Libre Paso}
-      desc: {english: Every flag passes; every flag pays., spanish: Toda bandera pasa; toda bandera paga.}
+      desc: {english: "Any flag may cross the straits if it pays the published tariff.", spanish: "Cualquier bandera puede cruzar los estrechos si paga la tarifa publicada."}
       modifiers: {trade_opinion_factor: 0.2, stability_factor: 0.05}
       src: user_design
     - id: HSN_espiritu_talasocracia
       name: {english: The Thalassocracy, spanish: La Talasocracia}
-      desc: {english: The sea is the state., spanish: El mar es el Estado.}
+      desc: {english: "The Chamber governs from the ports: half the budget comes from tolls and the other half from insurance.", spanish: "La Cámara gobierna desde los puertos: la mitad del presupuesto sale de los peajes y la otra mitad, de los seguros."}
       modifiers: {industrial_capacity_dockyard: 0.15, trade_opinion_factor: 0.1, political_power_gain: 0.05, stability_factor: 0.1}
       src: user_design
     - id: HSN_bajo_vigilancia
@@ -1444,12 +1444,12 @@ countries:
     focus_ideas:
     - id: NAS_espiritu_templos_eficientes
       name: {english: Efficient Temples, spanish: Templos Eficientes}
-      desc: {english: 'Less light wasted, more light prayed.', spanish: 'Menos luz desperdiciada, más luz rezada.'}
+      desc: {english: "The temples of the Sun carry panels on their roofs and sell the surplus to the grid.", spanish: "Los templos del Sol tienen paneles en el techo y le venden a la red lo que sobra."}
       modifiers: {stability_factor: 0.05, political_power_gain: 0.05}
       src: user_design
     - id: NAS_espiritu_hijos_del_sol
       name: {english: Children of the Sun, spanish: Hijos del Sol}
-      desc: {english: Every citizen carries a spark of Inti., spanish: Cada ciudadano lleva una chispa de Inti.}
+      desc: {english: "Schools teach that every citizen descends from the Sun, and people take it seriously.", spanish: "Las escuelas enseñan que cada ciudadano desciende del Sol, y la gente se lo toma en serio."}
       modifiers:
         stability_factor: 0.1
         war_support_factor: 0.05
@@ -1553,7 +1553,7 @@ countries:
       src: user_design
     - id: NAS_terrazas_2
       name: {english: The Terrace Kingdom, spanish: El Reino de las Terrazas}
-      desc: {english: Self-sufficient to the last potato., spanish: Autosuficiente hasta la última papa.}
+      desc: {english: "The recovered terraces are enough for the Kingdom to import no food.", spanish: "Los andenes recuperados alcanzan para que el Reino no tenga que importar comida."}
       modifiers: {stability_factor: 0.15, production_speed_buildings_factor: 0.15, political_power_gain: 0.1, industrial_capacity_factory: 0.05}
       src: user_design
     - id: NAS_mineria
@@ -1572,7 +1572,7 @@ countries:
       src: user_design
     - id: NAS_espiritu_aclimatacion
       name: {english: Acclimatisation, spanish: Aclimatación}
-      desc: {english: Soldiers born at four thousand metres., spanish: Soldados nacidos a cuatro mil metros.}
+      desc: {english: "Regiments train on the altiplano and perform better at altitude.", spanish: "Los regimientos se entrenan en el altiplano y rinden más en la altura."}
       modifiers: {army_org_factor: 0.1}
       src: user_design
     - id: NAS_montaneses
@@ -1584,7 +1584,7 @@ countries:
       src: user_design
     - id: NAS_hidroelectricas
       name: {english: Andean Hydropower, spanish: Hidroeléctricas Andinas}
-      desc: {english: The meltwater powers the altiplano., spanish: El deshielo mueve al altiplano.}
+      desc: {english: "Dams in the high valleys harness the meltwater.", spanish: "Represas en los valles altos aprovechan el agua del deshielo."}
       modifiers: {industrial_capacity_factory: 0.1}
       src: user_design
     - id: NAS_la_puna_en_armas
@@ -1733,17 +1733,17 @@ countries:
     focus_ideas:
     - id: SHD_espiritu_sensores
       name: {english: Flow Sensors, spanish: Sensores del Caudal}
-      desc: {english: Every flow measured every second., spanish: Cada caudal medido cada segundo.}
+      desc: {english: "Sensors on every canal and dam report the flow in real time.", spanish: "Sensores en cada canal y cada represa informan el caudal en tiempo real."}
       modifiers: {stability_factor: 0.03, industrial_capacity_factory: 0.05}
       src: user_design
     - id: SHD_espiritu_modelo_del_rio
       name: {english: The River Model, spanish: El Modelo del Río}
-      desc: {english: 'The country, simulated down to the drop.', spanish: 'El país, simulado gota por gota.'}
+      desc: {english: "The Directorate keeps a computer model of the whole basin and uses it to decide works and cuts.", spanish: "El Directorio tiene un modelo informático de toda la cuenca y con él decide obras y cortes."}
       modifiers: {research_speed_factor: 0.1, stability_factor: 0.03}
       src: user_design
     - id: SHD_espiritu_caudal_eterno
       name: {english: The Eternal Flow, spanish: El Caudal Eterno}
-      desc: {english: The river and the state are one system., spanish: El río y el Estado son un solo sistema.}
+      desc: {english: "Water management and government are now in the same hands and under the same law.", spanish: "El manejo del agua y el gobierno quedan en las mismas manos y bajo la misma ley."}
       modifiers: {industrial_capacity_factory: 0.1, stability_factor: 0.05, production_speed_buildings_factor: 0.05}
       src: user_design
     - id: SHD_inundacion
@@ -1848,7 +1848,7 @@ countries:
       src: user_design
     - id: SHD_espiritu_el_rio_desbordado
       name: {english: The River Unleashed, spanish: El Río Desbordado}
-      desc: {english: The flood has become the state., spanish: La crecida se volvió el Estado.}
+      desc: {english: "The flow emergency has become permanent, and the country is governed by decree.", spanish: "La emergencia del caudal se volvió permanente, y el país se gobierna por decreto."}
       modifiers: {army_attack_factor: 0.15, army_org_factor: 0.1, war_support_factor: 0.1}
       src: user_design
     - id: SHD_grandes_obras
@@ -1860,7 +1860,7 @@ countries:
       src: user_design
     - id: SHD_grandes_obras_2
       name: {english: The Age of Works, spanish: La Era de las Obras}
-      desc: {english: The country is one construction site., spanish: El país es una sola obra.}
+      desc: {english: "Half the country works on dams, canals and dykes.", spanish: "Medio país trabaja en represas, canales y diques."}
       modifiers: {production_speed_buildings_factor: 0.25, industrial_capacity_factory: 0.05}
       src: user_design
     - id: SHD_precision
@@ -1875,7 +1875,7 @@ countries:
       src: user_design
     - id: SHD_precision_2
       name: {english: The Calibrated Economy, spanish: La Economía Calibrada}
-      desc: {english: 'Nothing wasted, nothing late.', spanish: 'Nada desperdiciado, nada tarde.'}
+      desc: {english: "Factories work to hourly quotas and their deviations are published.", spanish: "Las fábricas trabajan con cuotas por hora y sus desvíos se publican."}
       modifiers: {industrial_capacity_factory: 0.2, research_speed_factor: 0.1}
       src: user_design
     - id: SHD_red_electrica
@@ -1887,7 +1887,7 @@ countries:
       src: user_design
     - id: SHD_espiritu_infanteria_de_masa
       name: {english: Mass Infantry, spanish: Infantería de Masa}
-      desc: {english: 'Numbers are a flow, too.', spanish: Los números también son un caudal.}
+      desc: {english: "The Directorate makes up for its lack of armour with very large infantry divisions.", spanish: "El Directorio compensa la falta de blindados con divisiones de infantería muy numerosas."}
       modifiers: {army_defence_factor: 0.1, army_org_factor: 0.05}
       src: user_design
     - id: SHD_cielo_armonioso
@@ -2036,12 +2036,12 @@ countries:
       src: user_design
     - id: APF_espiritu_parlamento
       name: {english: The Parliament of the Peoples, spanish: El Parlamento de los Pueblos}
-      desc: {english: 'A thousand councils, one parliament.', spanish: 'Mil consejos, un parlamento.'}
+      desc: {english: "The twelve hundred councils send delegates to a parliament in Lagos.", spanish: "Los mil doscientos consejos mandan delegados a un parlamento en Lagos."}
       modifiers: {stability_factor: 0.1, political_power_gain: 0.1}
       src: user_design
     - id: APF_espiritu_africa_unida
       name: {english: Africa United, spanish: África Unida}
-      desc: {english: From the Cape to Cairo., spanish: Del Cabo al Cairo.}
+      desc: {english: "For the first time, a single federation runs from the Cape to Cairo.", spanish: "Por primera vez, una sola federación va de El Cabo al Cairo."}
       modifiers: {industrial_capacity_factory: 0.1, stability_factor: 0.1, war_support_factor: 0.05}
       src: user_design
     - id: APF_consejos_inquietos
@@ -2074,7 +2074,7 @@ countries:
       src: user_design
     - id: APF_federacion_plena
       name: {english: The Full Federation, spanish: La Federación Plena}
-      desc: {english: A continent that chose to be one., spanish: Un continente que eligió ser uno.}
+      desc: {english: "Every member has ratified the Continental Constitution.", spanish: "Todos los miembros ratificaron la Constitución Continental."}
       modifiers: {stability_factor: 0.15, political_power_gain: 0.15, industrial_capacity_factory: 0.1}
       src: user_design
     - id: APF_espiritu_milicia_popular
@@ -2143,17 +2143,17 @@ countries:
       src: user_design
     - id: APF_espiritu_infanteria_ligera
       name: {english: Light Infantry, spanish: Infantería Ligera}
-      desc: {english: 'Fast, cheap and everywhere.', spanish: 'Rápida, barata y en todos lados.'}
+      desc: {english: "Foot divisions, cheap to equip and easy to move.", spanish: "Divisiones a pie, baratas de equipar y fáciles de mover."}
       modifiers: {army_attack_factor: 0.1}
       src: user_design
     - id: APF_espiritu_moneda_comun
       name: {english: The Common Currency, spanish: La Moneda Común}
-      desc: {english: One currency for a thousand councils., spanish: Una moneda para mil consejos.}
+      desc: {english: "The councils give up their local currencies for a single one issued in Lagos.", spanish: "Los consejos dejan sus monedas locales por una sola, emitida en Lagos."}
       modifiers: {trade_opinion_factor: 0.2, political_power_gain: 0.1}
       src: user_design
     - id: APF_espiritu_un_solo_pueblo
       name: {english: One People, spanish: Un Solo Pueblo}
-      desc: {english: 'From the Cape to Cairo, one people.', spanish: 'Del Cabo al Cairo, un solo pueblo.'}
+      desc: {english: "The Federation stops recording ethnicity in the census and on identity papers.", spanish: "La Federación deja de registrar la etnia en el censo y en los documentos."}
       modifiers: {stability_factor: 0.1, political_power_gain: 0.15, research_speed_factor: 0.05}
       src: user_design
     - id: APF_liberar_los_emiratos
@@ -2312,7 +2312,7 @@ countries:
       src: user_design
     - id: NRE_espiritu_disciplina_limes
       name: {english: Discipline of the Limes, spanish: La Disciplina del Limes}
-      desc: {english: A frontier that holds., spanish: Una frontera que aguanta.}
+      desc: {english: "Frontier legions rotate every six months and train in their own fortifications.", spanish: "Las legiones de frontera rotan cada seis meses y se entrenan en sus propias fortificaciones."}
       modifiers: {army_defence_factor: 0.1, army_org_factor: 0.05, stability_factor: 0.05}
       src: user_design
     - id: NRE_legiones_ociosas

@@ -21138,7 +21138,7 @@ dynamic_modifiers:
   - id: MEGANATIONS_gran_obra
     country: null
     name: {english: The Great Work, spanish: La Gran Obra}
-    desc: {english: The megastate builds what no one else can., spanish: La meganación construye lo que nadie más puede.}
+    desc: {english: "A project no other power can afford.", spanish: "Un proyecto que ninguna otra potencia puede costear."}
     modifiers: {industrial_capacity_factory: 0.1, production_speed_buildings_factor: 0.15}
   - id: MEGANATIONS_hegemonia
     country: null
@@ -21238,13 +21238,13 @@ dynamic_modifiers:
     country: EFE
     no_art: true
     name: {english: 'Deep Roots', spanish: 'Raíces Hondas'}
-    desc: {english: 'The Guard digs in where the forest grows.', spanish: 'La Guardia se atrinchera donde crece el monte.'}
+    desc: {english: "The Green Guard digs its positions in forested areas.", spanish: "La Guardia Verde cava sus posiciones en las zonas de bosque."}
     modifiers: {army_defence_factor: 0.05, dig_in_speed_factor: 0.2}
   - id: EFE_bono_savia_fabril
     country: EFE
     no_art: true
     name: {english: 'Sap in the Factories', spanish: 'Savia Fabril'}
-    desc: {english: 'Living alloy in every machine of the Empire.', spanish: 'Aleación viva en cada máquina del Imperio.'}
+    desc: {english: "Factory machinery is fitted with Bioacero parts.", spanish: "Las máquinas de las fábricas llevan piezas de Bioacero."}
     modifiers: {industrial_capacity_factory: 0.05}
   - id: EFE_bono_hijos_de_las_cubas
     country: EFE
@@ -21256,7 +21256,7 @@ dynamic_modifiers:
     country: EFE
     no_art: true
     name: {english: 'The Marching Forest', spanish: 'El Bosque que Marcha'}
-    desc: {english: 'Where the Guard advances, the forest advances.', spanish: 'Donde avanza la Guardia, avanza el monte.'}
+    desc: {english: "The Guard replants every region it occupies.", spanish: "La Guardia replanta en cada región que ocupa."}
     modifiers: {army_attack_factor: 0.07, army_org_factor: 0.05}
   - id: EFE_bono_cubas_sin_fondo
     country: EFE
@@ -21274,13 +21274,13 @@ dynamic_modifiers:
     country: EFE
     no_art: true
     name: {english: 'The Glyptodon King', spanish: 'El Gliptodonte Rey'}
-    desc: {english: 'Every hull of the Empire is grown, not forged.', spanish: 'Cada casco del Imperio se cultiva, no se forja.'}
+    desc: {english: "All the Empire's armour is grown in vats.", spanish: "Todos los blindados del Imperio se cultivan en cubas."}
     modifiers: {army_armor_attack_factor: 0.15, army_armor_defence_factor: 0.15}
   - id: EFE_bono_corazon_de_gaia
     country: EFE
     no_art: true
     name: {english: 'The Heart of Gaia', spanish: 'El Corazón de Gaia'}
-    desc: {english: 'The living metal beats under the throne of Gaia.', spanish: 'El metal vivo late bajo el trono de Gaia.'}
+    desc: {english: "The Empire's largest vat runs beneath the palace in Gaia.", spanish: "La cuba más grande del Imperio funciona bajo el palacio de Gaia."}
     modifiers: {stability_factor: 0.1, war_support_factor: 0.1, political_power_gain: 0.25}
   - id: EFE_bono_semilla_del_mundo
     country: EFE
@@ -21292,37 +21292,37 @@ dynamic_modifiers:
     country: EFE
     no_art: true
     name: {english: 'War Sap', spanish: 'Savia de Guerra'}
-    desc: {english: 'Living sap in the rations.', spanish: 'Savia viva en las raciones.'}
+    desc: {english: "Rations carry supplements grown in the vats.", spanish: "Las raciones llevan suplementos cultivados en las cubas."}
     modifiers: {army_attack_factor: 0.1}
   - id: EFE_temp_corteza_viva
     country: EFE
     no_art: true
     name: {english: 'Living Bark', spanish: 'Corteza Viva'}
-    desc: {english: 'The trenches grow their own bark.', spanish: 'Las trincheras crían su propia corteza.'}
+    desc: {english: "Trenches are reinforced with self-repairing Bioacero plates.", spanish: "Las trincheras se refuerzan con placas de Bioacero que se reparan solas."}
     modifiers: {army_defence_factor: 0.12, dig_in_speed_factor: 0.3}
   - id: EFE_temp_hojas_en_las_lineas
     country: EFE
     no_art: true
     name: {english: 'Leaves on the Lines', spanish: 'Hojas en las Líneas'}
-    desc: {english: 'Machines that heal while they work.', spanish: 'Máquinas que se curan mientras trabajan.'}
+    desc: {english: "Bioacero parts that repair themselves while the machine runs.", spanish: "Piezas de Bioacero que se reparan mientras la máquina trabaja."}
     modifiers: {industrial_capacity_factory: 0.08}
   - id: EFE_temp_raiz_en_las_obras
     country: EFE
     no_art: true
     name: {english: 'Roots in the Works', spanish: 'Raíz en las Obras'}
-    desc: {english: 'Scaffolding that grows by itself.', spanish: 'Andamios que crecen solos.'}
+    desc: {english: "Bioacero scaffolding that grows on the building site.", spanish: "Andamios de Bioacero que crecen en la misma obra."}
     modifiers: {production_speed_buildings_factor: 0.15}
   - id: EFE_temp_fervor_del_monte
     country: EFE
     no_art: true
     name: {english: 'Fervour of the Forest', spanish: 'Fervor del Monte'}
-    desc: {english: 'Divisions anointed with living metal.', spanish: 'Divisiones ungidas con metal vivo.'}
+    desc: {english: "Divisions take an oath before the Custodia before marching out.", spanish: "Las divisiones juran ante la Custodia antes de partir."}
     modifiers: {army_org_factor: 0.1, army_morale_factor: 0.1}
   - id: EFE_temp_ofrenda_a_gaia
     country: EFE
     no_art: true
     name: {english: 'Offering to Gaia', spanish: 'Ofrenda a Gaia'}
-    desc: {english: 'A living statue in every plaza.', spanish: 'Una estatua viva en cada plaza.'}
+    desc: {english: "Every city of the Empire raises a Bioacero sculpture in its square.", spanish: "Cada ciudad del Imperio levanta una escultura de Bioacero en su plaza."}
     modifiers: {stability_factor: 0.06, political_power_gain: 0.15}
   - id: NAS_mod_luz
     country: NAS
@@ -21411,7 +21411,7 @@ dynamic_modifiers:
   - id: MEGANATIONS_tributo
     country: null
     name: {english: 'Tribute to the Strongest', spanish: 'Tributo al Más Fuerte'}
-    desc: {english: 'We pay so that it does not come.', spanish: 'Pagamos para que no venga.'}
+    desc: {english: "We pay the strongest power an annual tribute not to attack us.", spanish: "Le pagamos un tributo anual a la potencia más fuerte para que no nos ataque."}
     modifiers: {industrial_capacity_factory: -0.1, political_power_gain: -0.1}
   - id: MEGANATIONS_provincias_nuevas
     country: null
@@ -21426,12 +21426,12 @@ dynamic_modifiers:
   - id: MEGANATIONS_impulso_destino
     country: null
     name: {english: 'The Momentum of Destiny', spanish: 'El Impulso del Destino'}
-    desc: {english: 'A year that went as planned.', spanish: 'Un año que salió como se planeó.'}
+    desc: {english: "The year's plan was fulfilled, and the government has credit for the next.", spanish: "El plan del año se cumplió, y el gobierno tiene crédito para el siguiente."}
     modifiers: {industrial_capacity_factory: 0.1, army_org_factor: 0.05}
   - id: MEGANATIONS_destino_postergado
     country: null
     name: {english: 'Destiny Postponed', spanish: 'El Destino Postergado'}
-    desc: {english: 'Three years of promises.', spanish: 'Tres años de promesas.'}
+    desc: {english: "Three years of unfulfilled plans.", spanish: "Tres años de planes incumplidos."}
     modifiers: {stability_factor: -0.1, war_support_factor: -0.1}
   - id: MEGANATIONS_ano_rios_secos
     country: null
@@ -21451,27 +21451,27 @@ dynamic_modifiers:
   - id: MEGANATIONS_ano_paz_armada
     country: null
     name: {english: 'The Armed Peace', spanish: 'La Paz Armada'}
-    desc: {english: 'Everyone builds, nobody shoots first.', spanish: 'Todos construyen, nadie dispara primero.'}
+    desc: {english: "Every power is rearming, but none declares war.", spanish: "Todas las potencias se rearman, pero ninguna declara la guerra."}
     modifiers: {war_support_factor: -0.15, political_power_gain: 0.2, production_speed_buildings_factor: 0.1}
   - id: MEGANATIONS_ano_caudillos
     country: null
     name: {english: 'The Year of the Warlords', spanish: 'El Año de los Caudillos'}
-    desc: {english: 'Every power arms itself.', spanish: 'Todas las potencias se arman.'}
+    desc: {english: "Every power raises its military spending.", spanish: "Todas las potencias aumentan el gasto militar."}
     modifiers: {war_support_factor: 0.05, recruitable_population_factor: 0.05}
   - id: MEGANATIONS_ano_caudillos_anarquia
     country: null
     name: {english: 'The Year of the Warlords', spanish: 'El Año de los Caudillos'}
-    desc: {english: 'The ruins breed leaders.', spanish: 'Las ruinas crían jefes.'}
+    desc: {english: "New armed chiefs emerge from the ruins.", spanish: "En las ruinas aparecen nuevos jefes armados."}
     modifiers: {army_attack_factor: 0.15, army_defence_factor: 0.15, recruitable_population_factor: 0.1}
   - id: MEGANATIONS_guerra_jurada
     country: null
     name: {english: 'All for Revenge', spanish: 'Todo por la Venganza'}
-    desc: {english: 'The sworn war.', spanish: 'La guerra jurada.'}
+    desc: {english: "The government has sworn revenge on its rival and puts it above everything else.", spanish: "El gobierno juró vengarse de su rival y pone eso por encima de todo."}
     modifiers: {army_attack_factor: 0.1, war_support_factor: 0.1, stability_factor: -0.05}
   - id: MEGANATIONS_cabeza_fria
     country: null
     name: {english: 'Cold Blood', spanish: 'Cabeza Fría'}
-    desc: {english: 'The sworn war, fought patiently.', spanish: 'La guerra jurada, peleada con paciencia.'}
+    desc: {english: "The vendetta stands, but the general staff imposes patience.", spanish: "La venganza sigue en pie, pero el estado mayor impone paciencia."}
     modifiers: {army_defence_factor: 0.1, political_power_gain: 0.1}
   # 2026-10-24 (pedido del usuario: "el ZAN había avanzado muchísimo en África y con Kiev, pero
   # derrotado por la FCU fue anexionado; si todavía sobrevive en algún continente, no debería
@@ -21501,7 +21501,7 @@ dynamic_modifiers:
   - id: MEGANATIONS_caudillo_vuelve
     country: null
     name: {english: 'The Warlord Returns', spanish: 'El Caudillo Vuelve'}
-    desc: {english: 'Back from the ruins, with a grudge.', spanish: 'De vuelta de las ruinas, con rencor.'}
+    desc: {english: "The former leader returns to power, with scores to settle.", spanish: "El antiguo líder vuelve al poder, con cuentas pendientes."}
     modifiers: {army_attack_factor: 0.15, army_defence_factor: 0.2, recruitable_population_factor: 0.1}
 
   # 2026-10-10 (pedido del usuario): tomar la capital de otro país absorbe algo suyo, para siempre
@@ -21740,17 +21740,17 @@ dynamic_modifiers:
   - id: MEGANATIONS_junta_orden
     country: null
     name: {english: 'The Purge of the Impure', spanish: 'La Purga de los Impuros'}
-    desc: {english: 'Nobody asks why.', spanish: 'Nadie pregunta por qué.'}
+    desc: {english: "Mass arrests of those suspected of disloyalty.", spanish: "Detenciones masivas de sospechosos de deslealtad."}
     modifiers: {army_defence_factor: 0.1, stability_factor: 0.05}
   - id: MEGANATIONS_junta_nacion
     country: null
     name: {english: 'The People of the Black Sun in Arms', spanish: 'El Pueblo del Sol Negro en Armas'}
-    desc: {english: 'Every school a barracks.', spanish: 'Cada escuela un cuartel.'}
+    desc: {english: "Compulsory military training in every school.", spanish: "Instrucción militar obligatoria en todas las escuelas."}
     modifiers: {army_defence_factor: 0.1, recruitable_population_factor: 0.05}
   - id: MEGANATIONS_junta_fortaleza
     country: null
     name: {english: 'The Citadel of the Hollow Mountain', spanish: 'La Ciudadela de la Montaña Hueca'}
-    desc: {english: 'Stone by stone.', spanish: 'Piedra por piedra.'}
+    desc: {english: "Mountain fortifications around La Paz.", spanish: "Fortificaciones en la montaña alrededor de La Paz."}
     modifiers: {army_defence_factor: 0.15, army_org_factor: 0.1}
   - id: MEGANATIONS_junta_ofensiva
     country: null
@@ -21760,7 +21760,7 @@ dynamic_modifiers:
   - id: MEGANATIONS_junta_furia
     country: null
     name: {english: 'The Fury', spanish: 'La Furia'}
-    desc: {english: 'Three months of fury.', spanish: 'Tres meses de furia.'}
+    desc: {english: "Three months of unbroken offensive.", spanish: "Tres meses de ofensiva sin pausa."}
     modifiers: {army_attack_factor: 0.2, army_org_factor: 0.1}
   - id: MEGANATIONS_junta_blindados
     country: null
@@ -21770,7 +21770,7 @@ dynamic_modifiers:
   - id: MEGANATIONS_junta_golpe
     country: null
     name: {english: 'The Total Eclipse', spanish: 'El Eclipse Total'}
-    desc: {english: 'Everything at once.', spanish: 'Todo junto, ahora.'}
+    desc: {english: "The Junta's total mobilisation.", spanish: "Movilización total de la Junta."}
     modifiers: {army_attack_factor: 0.25, army_org_factor: 0.15, war_support_factor: 0.1}
   - id: MEGANATIONS_junta_mando_supremo
     country: null
@@ -21797,7 +21797,7 @@ dynamic_modifiers:
   - id: MEGANATIONS_red_roja
     country: null
     name: {english: 'The Red Network', spanish: 'La Red Roja'}
-    desc: {english: 'The Commune''s servers think for us.', spanish: 'Los servidores de la Comuna piensan por nosotros.'}
+    desc: {english: "The Commune's servers plan our economy.", spanish: "Los servidores de la Comuna planifican nuestra economía."}
     modifiers: {research_speed_factor: 0.1, army_org_factor: 0.1}
   - id: MEGANATIONS_la_selva_resiste
     country: null
@@ -21832,17 +21832,17 @@ dynamic_modifiers:
   - id: MEGANATIONS_cruz_del_mar
     country: null
     name: {english: 'The Sea Cross', spanish: 'La Cruz del Mar'}
-    desc: {english: 'A fleet that prays before it fires.', spanish: 'Una flota que reza antes de disparar.'}
+    desc: {english: "A religious order in command of the fleet.", spanish: "Una orden religiosa al mando de la flota."}
     modifiers: {army_attack_factor: 0.1, war_support_factor: 0.15, '?naval_damage_factor': 0.1}
   - id: MEGANATIONS_furia_de_odin
     country: null
     name: {english: 'The Fury of Odin', spanish: 'La Furia de Odín'}
-    desc: {english: 'Valhalla awaits the brave.', spanish: 'El Valhalla espera a los valientes.'}
+    desc: {english: "The warriors swear not to come home alive from a defeat.", spanish: "Los guerreros juran no volver vivos de una derrota."}
     modifiers: {army_attack_factor: 0.15, war_support_factor: 0.15}
   - id: MEGANATIONS_cisma
     country: null
     name: {english: 'The Schism', spanish: 'El Cisma'}
-    desc: {english: 'Two Romes, one throne.', spanish: 'Dos Romas, un solo trono.'}
+    desc: {english: "Constantinople rejects Rome's authority.", spanish: "Constantinopla desconoce la autoridad de Roma."}
     modifiers: {army_defence_factor: 0.1, war_support_factor: 0.1}
   - id: MEGANATIONS_hijos_de_odin_caen
     country: null
@@ -21860,13 +21860,13 @@ dynamic_modifiers:
     country: NAS
     no_art: true
     name: {english: 'The Eyes of the Condor', spanish: 'Los Ojos del Cóndor'}
-    desc: {english: 'The squadrons fly with the blessing of the Sun.', spanish: 'Las escuadrillas vuelan con la bendición del Sol.'}
+    desc: {english: "The squadrons take off after a ceremony to the Sun.", spanish: "Las escuadrillas despegan después de una ceremonia del Sol."}
     modifiers: {'?air_attack_factor': 0.05, '?air_defence_factor': 0.05, '?air_superiority_efficiency': 0.05}
   - id: NAS_corona_camino_del_inca
     country: NAS
     no_art: true
     name: {english: 'The Road of the Inca', spanish: 'El Camino del Inca'}
-    desc: {english: 'Every valley joined to every other.', spanish: 'Cada valle unido a todos los demás.'}
+    desc: {english: "The Kingdom's road network links every valley.", spanish: "La red de caminos del Reino une todos los valles."}
     modifiers: {'?production_speed_infrastructure_factor': 0.2, '?army_speed_factor': 0.05}
   - id: NAS_corona_hijos_del_sol
     country: NAS
@@ -21878,55 +21878,55 @@ dynamic_modifiers:
     country: NAS
     no_art: true
     name: {english: 'The Warriors of the Puma', spanish: 'Los Guerreros del Puma'}
-    desc: {english: 'The old warrior orders, reborn in armour.', spanish: 'Las viejas órdenes guerreras, renacidas en armadura.'}
+    desc: {english: "Elite units that take up the names of the Inca warrior orders.", spanish: "Unidades de élite que retoman los nombres de las órdenes guerreras incas."}
     modifiers: {'?army_attack_factor': 0.08, '?army_org_factor': 0.05}
   - id: NAS_corona_terrazas_doradas
     country: NAS
     no_art: true
     name: {english: 'The Golden Terraces', spanish: 'Las Terrazas Doradas'}
-    desc: {english: 'The mountains themselves become factories.', spanish: 'Las montañas mismas se vuelven fábricas.'}
+    desc: {english: "Workshops set up on the hillside terraces.", spanish: "Talleres instalados en los andenes de las laderas."}
     modifiers: {'?industrial_capacity_factory': 0.06, '?consumer_goods_factor': -0.03}
   - id: NAS_corona_quipu_eterno
     country: NAS
     no_art: true
     name: {english: 'The Eternal Quipu', spanish: 'El Quipu Eterno'}
-    desc: {english: 'Knots of light that remember everything.', spanish: 'Nudos de luz que lo recuerdan todo.'}
+    desc: {english: "A digital archive of the Kingdom that uses quipu encoding.", spanish: "Un archivo digital del Reino que usa la codificación de los quipus."}
     modifiers: {'?research_speed_factor': 0.07}
   - id: NAS_corona_tawantinsuyu
     country: NAS
     no_art: true
     name: {english: 'Tawantinsuyu Reborn', spanish: 'El Tawantinsuyu Renacido'}
-    desc: {english: 'The four quarters march as one.', spanish: 'Los cuatro suyos marchan como uno.'}
+    desc: {english: "The four suyus answer to a single command.", spanish: "Los cuatro suyos responden a un solo mando."}
     modifiers: {'?army_defence_factor': 0.1, '?army_attack_factor': 0.05, '?war_support_factor': 0.1}
   - id: NAS_corona_sol_eterno
     country: NAS
     no_art: true
     name: {english: 'The Sun That Never Sets', spanish: 'El Sol que No se Pone'}
-    desc: {english: 'The Kingdom is the Sun, and the Sun is everywhere.', spanish: 'El Reino es el Sol, y el Sol está en todas partes.'}
+    desc: {english: "The cult of the Sun is celebrated in every province of the Kingdom.", spanish: "El culto del Sol se celebra en todas las provincias del Reino."}
     modifiers: {'?political_power_gain': 0.3, '?stability_factor': 0.1}
   - id: NAS_corona_oro_de_los_andes
     country: NAS
     no_art: true
     name: {english: 'The Gold of the Andes', spanish: 'El Oro de los Andes'}
-    desc: {english: 'The light becomes gold, and the gold becomes factories.', spanish: 'La luz se vuelve oro, y el oro se vuelve fábricas.'}
+    desc: {english: "Solar power is sold to the neighbours and pays for the factories.", spanish: "La energía solar se les vende a los vecinos y con eso se pagan las fábricas."}
     modifiers: {'?industrial_capacity_factory': 0.1, '?production_speed_buildings_factor': 0.15}
   - id: NAS_receta_caminos_de_luz
     country: NAS
     no_art: true
     name: {english: 'Roads of Light', spanish: 'Caminos de Luz'}
-    desc: {english: 'Night convoys under the mirrors.', spanish: 'Convoyes nocturnos bajo los espejos.'}
+    desc: {english: "Night convoys on roads lit by solar power.", spanish: "Convoyes nocturnos por caminos iluminados con energía solar."}
     modifiers: {'?production_speed_infrastructure_factor': 0.25}
   - id: NAS_ofensiva_del_sol
     country: NAS
     no_art: true
     name: {english: 'The Offensive of the Sun', spanish: 'La Ofensiva del Sol'}
-    desc: {english: 'The Sun marches in front of the armies.', spanish: 'El Sol marcha delante de los ejércitos.'}
+    desc: {english: "The armies advance with priests in their columns.", spanish: "Los ejércitos avanzan con sacerdotes en las columnas."}
     modifiers: {'?army_attack_factor': 0.15, '?breakthrough_factor': 0.1, '?army_speed_factor': 0.1}
   - id: NAS_defensa_de_los_andes
     country: NAS
     no_art: true
     name: {english: 'The Defence of the Andes', spanish: 'La Defensa de los Andes'}
-    desc: {english: 'No one crosses the cordillera.', spanish: 'Nadie cruza la cordillera.'}
+    desc: {english: "Every pass through the mountains is fortified.", spanish: "Todos los pasos de la cordillera están fortificados."}
     modifiers: {'?army_defence_factor': 0.15, '?stability_factor': 0.1, '?war_support_factor': 0.1}
 
   - id: ASC_receta_productora_perdida
@@ -21951,7 +21951,7 @@ dynamic_modifiers:
     country: ASC
     no_art: true
     name: {english: 'Cold Servers', spanish: 'Servidores Fríos'}
-    desc: {english: 'The grid runs cooler, and so do tempers.', spanish: 'La red corre más fría, y los ánimos también.'}
+    desc: {english: "The servers run at lower load and there are fewer outages.", spanish: "Los servidores trabajan con menos carga y hay menos cortes."}
     modifiers: {'?stability_factor': 0.05, '?research_speed_factor': 0.03}
   - id: ASC_directiva_algoritmo_de_hierro
     country: ASC
@@ -21969,31 +21969,31 @@ dynamic_modifiers:
     country: ASC
     no_art: true
     name: {english: 'The Open Academy', spanish: 'La Academia Abierta'}
-    desc: {english: 'Every citizen a researcher.', spanish: 'Cada ciudadano, un investigador.'}
+    desc: {english: "Any citizen may submit a research project to the Plan.", spanish: "Cualquier ciudadano puede presentarle un proyecto de investigación al Plan."}
     modifiers: {'?research_speed_factor': 0.07}
   - id: ASC_directiva_maquina_roja
     country: ASC
     no_art: true
     name: {english: 'The Red Machine', spanish: 'La Máquina Roja'}
-    desc: {english: 'The Commune is a weapon.', spanish: 'La Comuna es un arma.'}
+    desc: {english: "The Commune's entire output goes to the war.", spanish: "Toda la producción de la Comuna pasa a la guerra."}
     modifiers: {'?army_attack_factor': 0.08, '?army_org_factor': 0.08, '?war_support_factor': 0.08}
   - id: ASC_directiva_post_escasez
     country: ASC
     no_art: true
     name: {english: 'Post-Scarcity', spanish: 'La Post-Escasez'}
-    desc: {english: 'Nobody lacks anything.', spanish: 'A nadie le falta nada.'}
+    desc: {english: "The Commune produces more than its population consumes.", spanish: "La Comuna produce más de lo que su población consume."}
     modifiers: {'?consumer_goods_factor': -0.05, '?stability_factor': 0.08, '?industrial_capacity_factory': 0.05}
   - id: ASC_directiva_singularidad
     country: ASC
     no_art: true
     name: {english: 'The Singularity', spanish: 'La Singularidad'}
-    desc: {english: 'The Plan plans itself.', spanish: 'El Plan se planifica solo.'}
+    desc: {english: "The Plan begins writing its own routines.", spanish: "El Plan empieza a escribir sus propias rutinas."}
     modifiers: {'?research_speed_factor': 0.12, '?political_power_gain': 0.1}
   - id: ASC_receta_simulacion
     country: ASC
     no_art: true
     name: {english: 'Battle Simulation', spanish: 'Simulación de Batalla'}
-    desc: {english: 'Every battle already played.', spanish: 'Cada batalla ya jugada.'}
+    desc: {english: "Every operation is simulated before it is launched.", spanish: "Cada operación se simula antes de lanzarse."}
     modifiers: {'?army_org_factor': 0.08, '?army_attack_factor': 0.05}
   - id: ASC_receta_obras
     country: ASC
@@ -22005,13 +22005,13 @@ dynamic_modifiers:
     country: ASC
     no_art: true
     name: {english: 'Lightning Plan', spanish: 'Plan Relámpago'}
-    desc: {english: 'Five years in ninety days.', spanish: 'Cinco años en noventa días.'}
+    desc: {english: "A five-year plan compressed into ninety days.", spanish: "Un plan quinquenal concentrado en noventa días."}
     modifiers: {'?industrial_capacity_factory': 0.08}
   - id: ASC_receta_vigilancia
     country: ASC
     no_art: true
     name: {english: 'The Watching Grid', spanish: 'La Red que Vigila'}
-    desc: {english: 'The grid sees everything.', spanish: 'La red lo ve todo.'}
+    desc: {english: "The network logs every communication.", spanish: "La red registra cada comunicación."}
     modifiers: {'?stability_factor': 0.06}
   - id: ASC_prometeo_impulso
     country: ASC
@@ -22023,13 +22023,13 @@ dynamic_modifiers:
     country: ASC
     no_art: true
     name: {english: 'The Secret of Prometheus', spanish: 'El Secreto de Prometeo'}
-    desc: {english: 'Only the Council knows. The Council sleeps well.', spanish: 'Solo el Consejo lo sabe. El Consejo duerme tranquilo.'}
+    desc: {english: "Only the Council knows of the nuclear programme.", spanish: "Del programa nuclear sabe solamente el Consejo."}
     modifiers: {'?stability_factor': 0.03, '?research_speed_factor': 0.03}
   - id: MEGANATIONS_la_bomba_hablo
     country: null
     no_art: true
     name: {english: 'The Bomb Has Spoken', spanish: 'La Bomba Habló'}
-    desc: {english: 'We used the fire of the stars.', spanish: 'Usamos el fuego de las estrellas.'}
+    desc: {english: "We have used the nuclear weapon.", spanish: "Usamos el arma nuclear."}
     modifiers: {'?war_support_factor': 0.1, '?stability_factor': -0.1}
   - id: MEGANATIONS_carrera_atomica
     country: null
@@ -22048,7 +22048,7 @@ dynamic_modifiers:
     country: HSN
     no_art: true
     name: {english: 'Free Ports', spanish: 'Puertos Libres'}
-    desc: {english: 'Everyone is welcome. Everyone pays.', spanish: 'Todos son bienvenidos. Todos pagan.'}
+    desc: {english: "Any ship may dock, at published rates.", spanish: "Cualquier barco puede atracar, con tarifas públicas."}
     modifiers: {'?trade_opinion_factor': 0.2, '?political_power_gain': 0.1}
   - id: HSN_carta_gremio_naval
     country: HSN
@@ -22060,13 +22060,13 @@ dynamic_modifiers:
     country: HSN
     no_art: true
     name: {english: 'The Marines'' Oath', spanish: 'El Juramento de los Marines'}
-    desc: {english: 'From the ship to the beach to the city.', spanish: 'Del barco a la playa a la ciudad.'}
+    desc: {english: "Marines trained to land and take cities.", spanish: "Infantería de marina entrenada para desembarcar y tomar ciudades."}
     modifiers: {'?army_attack_factor': 0.05, '?army_org_factor': 0.04}
   - id: HSN_carta_aguas_azules
     country: HSN
     no_art: true
     name: {english: 'The Blue Water Navy', spanish: 'La Armada de Aguas Azules'}
-    desc: {english: 'No sea is too far.', spanish: 'Ningún mar queda lejos.'}
+    desc: {english: "A navy able to operate in any ocean.", spanish: "Una armada capaz de operar en cualquier océano."}
     modifiers: {'?naval_damage_factor': 0.07, '?naval_defense_factor': 0.07}
   - id: HSN_carta_banco
     country: HSN
@@ -22084,19 +22084,19 @@ dynamic_modifiers:
     country: HSN
     no_art: true
     name: {english: 'Thalassocracy', spanish: 'Talasocracia'}
-    desc: {english: 'The sea is a nation, and the nation is the sea.', spanish: 'El mar es una nación, y la nación es el mar.'}
+    desc: {english: "The Chamber governs from the ports: half the budget comes from tolls and the other half from insurance.", spanish: "La Cámara gobierna desde los puertos: la mitad del presupuesto sale de los peajes y la otra mitad, de los seguros."}
     modifiers: {'?naval_damage_factor': 0.1, '?industrial_capacity_dockyard': 0.1, '?war_support_factor': 0.05}
   - id: HSN_carta_mercado
     country: HSN
     no_art: true
     name: {english: 'The Market of Markets', spanish: 'El Mercado de los Mercados'}
-    desc: {english: 'Everything is for sale, and we set the price.', spanish: 'Todo está en venta, y el precio lo ponemos nosotros.'}
+    desc: {english: "The Singapore exchange sets the Pacific's benchmark prices.", spanish: "La bolsa de Singapur fija los precios de referencia del Pacífico."}
     modifiers: {'?industrial_capacity_factory': 0.1, '?trade_opinion_factor': 0.3}
   - id: HSN_carta_republica_pirata
     country: HSN
     no_art: true
     name: {english: 'The Pirate Republic', spanish: 'La República Pirata'}
-    desc: {english: 'Why pay the toll, when you can take the ship?', spanish: '¿Para qué cobrar el peaje, si te podés quedar con el barco?'}
+    desc: {english: "Crews keep the ships they used only to charge.", spanish: "Las tripulaciones se quedan con los barcos a los que antes solamente les cobraban."}
     modifiers: {'?army_attack_factor': 0.08, '?naval_damage_factor': 0.08, '?political_power_gain': -0.1}
   - id: HSN_receta_convoy
     country: HSN
@@ -22114,7 +22114,7 @@ dynamic_modifiers:
     country: HSN
     no_art: true
     name: {english: 'War Tides', spanish: 'Mareas de Guerra'}
-    desc: {english: 'Paid in advance.', spanish: 'Pagado por adelantado.'}
+    desc: {english: "War contracts are paid in advance.", spanish: "Los contratos de guerra se cobran por adelantado."}
     modifiers: {'?army_attack_factor': 0.1}
   - id: HSN_toma_derechos_de_puerto
     country: HSN
@@ -22139,7 +22139,7 @@ dynamic_modifiers:
     country: NRE
     no_art: true
     name: {english: 'The New Colosseum', spanish: 'El Nuevo Coliseo'}
-    desc: {english: 'Bread and circuses, forever.', spanish: 'Pan y circo, para siempre.'}
+    desc: {english: "Public games all year round in the new Colosseum.", spanish: "Juegos públicos todo el año en el nuevo Coliseo."}
     modifiers: {'?stability_factor': 0.05, '?war_support_factor': 0.03}
   - id: NRE_triunfo_acueductos
     country: NRE
@@ -22151,31 +22151,31 @@ dynamic_modifiers:
     country: NRE
     no_art: true
     name: {english: 'Imperator', spanish: 'Imperator'}
-    desc: {english: 'The emperor is first a soldier.', spanish: 'El emperador es primero un soldado.'}
+    desc: {english: "The Imperator commands the army in person.", spanish: "El Imperator manda el ejército en persona."}
     modifiers: {'?army_attack_factor': 0.07, '?army_defence_factor': 0.04}
   - id: NRE_triunfo_pater_patriae
     country: NRE
     no_art: true
     name: {english: 'Pater Patriae', spanish: 'Pater Patriae'}
-    desc: {english: 'The father of the fatherland.', spanish: 'El padre de la patria.'}
+    desc: {english: "The Senate grants the Imperator the title of Father of the Fatherland.", spanish: "El Senado le da al Imperator el título de Padre de la Patria."}
     modifiers: {'?stability_factor': 0.06, '?political_power_gain': 0.15}
   - id: NRE_triunfo_restitutor
     country: NRE
     no_art: true
     name: {english: 'Restitutor Orbis', spanish: 'Restitutor Orbis'}
-    desc: {english: 'The restorer of the world.', spanish: 'El restaurador del mundo.'}
+    desc: {english: "The Senate grants the Imperator the title of Restorer of the World.", spanish: "El Senado le da al Imperator el título de Restaurador del Mundo."}
     modifiers: {'?industrial_capacity_factory': 0.06, '?recruitable_population_factor': 0.05}
   - id: NRE_triunfo_pax
     country: NRE
     no_art: true
     name: {english: 'Pax Romana', spanish: 'Pax Romana'}
-    desc: {english: 'Peace, by order of Rome.', spanish: 'La paz, por orden de Roma.'}
+    desc: {english: "Rome imposes peace on its frontiers.", spanish: "Roma impone la paz en sus fronteras."}
     modifiers: {'?stability_factor': 0.1, '?industrial_capacity_factory': 0.08}
   - id: NRE_triunfo_invicta
     country: NRE
     no_art: true
     name: {english: 'Roma Invicta', spanish: 'Roma Invicta'}
-    desc: {english: 'Rome has never lost. Rome will never lose.', spanish: 'Roma nunca perdió. Roma nunca va a perder.'}
+    desc: {english: "Rome has not signed a single surrender since 2084.", spanish: "Roma no firmó una sola rendición desde 2084."}
     modifiers: {'?army_attack_factor': 0.08, '?army_org_factor': 0.08, '?war_support_factor': 0.08}
   - id: NRE_triunfo_senado
     country: NRE
@@ -22187,25 +22187,25 @@ dynamic_modifiers:
     country: NRE
     no_art: true
     name: {english: 'Panem et Circenses', spanish: 'Panem et Circenses'}
-    desc: {english: 'The crowd roars.', spanish: 'La multitud ruge.'}
+    desc: {english: "Free grain and public games for the plebs.", spanish: "Trigo gratis y juegos públicos para la plebe."}
     modifiers: {'?stability_factor': 0.08}
   - id: NRE_receta_gladiadores
     country: NRE
     no_art: true
     name: {english: 'Gladiatorial Games', spanish: 'Juegos de Gladiadores'}
-    desc: {english: 'Blood on the sand, fire in the hearts.', spanish: 'Sangre en la arena, fuego en los corazones.'}
+    desc: {english: "Gladiatorial combat with real weapons in the Colosseum.", spanish: "Combates de gladiadores con armas reales en el Coliseo."}
     modifiers: {'?war_support_factor': 0.08}
   - id: NRE_receta_via
     country: NRE
     no_art: true
     name: {english: 'Via Imperialis', spanish: 'Via Imperialis'}
-    desc: {english: 'All roads lead to Rome.', spanish: 'Todos los caminos llevan a Roma.'}
+    desc: {english: "A motorway network linking every province to Rome.", spanish: "Una red de autopistas que une todas las provincias con Roma."}
     modifiers: {'?production_speed_infrastructure_factor': 0.2}
   - id: NRE_receta_testudo
     country: NRE
     no_art: true
     name: {english: 'Testudo', spanish: 'Testudo'}
-    desc: {english: 'Shields up.', spanish: 'Escudos arriba.'}
+    desc: {english: "The legions train again in close formation with shields.", spanish: "Las legiones vuelven a entrenar formaciones cerradas con escudos."}
     modifiers: {'?army_defence_factor': 0.12}
   - id: NRE_triunfo_de_legion
     country: NRE
@@ -22236,7 +22236,7 @@ dynamic_modifiers:
     country: FCU
     no_art: true
     name: {english: 'Defence Contracts', spanish: 'Contratos de Defensa'}
-    desc: {english: 'War is a market like any other.', spanish: 'La guerra es un mercado como cualquier otro.'}
+    desc: {english: "The State puts defence out to tender among the corporations.", spanish: "El Estado licita la defensa entre las corporaciones."}
     modifiers: {'?army_attack_factor': 0.04, '?army_defence_factor': 0.04}
   - id: FCU_junta_meridian
     country: FCU
@@ -22248,13 +22248,13 @@ dynamic_modifiers:
     country: FCU
     no_art: true
     name: {english: 'Halvorsen-Ito Buys the Universities', spanish: 'Halvorsen-Ito Compra las Universidades'}
-    desc: {english: 'Tuition is free. Your data is not.', spanish: 'La matrícula es gratis. Tus datos no.'}
+    desc: {english: "University is free, paid for with the students' data.", spanish: "Las universidades son gratuitas y se pagan con los datos de los estudiantes."}
     modifiers: {'?research_speed_factor': 0.07}
   - id: FCU_junta_castellane
     country: FCU
     no_art: true
     name: {english: 'Castellane Buys the Rivers', spanish: 'Castellane Compra los Ríos'}
-    desc: {english: 'Every drop has an owner.', spanish: 'Cada gota tiene dueño.'}
+    desc: {english: "Castellane buys the water rights of the great rivers.", spanish: "Castellane compra los derechos de agua de los grandes ríos."}
     modifiers: {'?stability_factor': 0.06, '?production_speed_buildings_factor': 0.08}
   - id: FCU_oferta_republica
     country: FCU
@@ -22266,13 +22266,13 @@ dynamic_modifiers:
     country: FCU
     no_art: true
     name: {english: 'The War Economy Inc.', spanish: 'Economía de Guerra S.A.'}
-    desc: {english: 'Profits are measured in divisions.', spanish: 'Las ganancias se miden en divisiones.'}
+    desc: {english: "The corporations bill for every division they deliver.", spanish: "Las corporaciones cobran por cada división que entregan."}
     modifiers: {'?industrial_capacity_factory': 0.1, '?army_attack_factor': 0.06}
   - id: FCU_oferta_mercado
     country: FCU
     no_art: true
     name: {english: 'The Infinite Market', spanish: 'El Mercado Infinito'}
-    desc: {english: 'There is nothing that cannot be sold.', spanish: 'No hay nada que no se pueda vender.'}
+    desc: {english: "All trade restrictions are lifted.", spanish: "Se levantan todas las restricciones al comercio."}
     modifiers: {'?research_speed_factor': 0.08, '?trade_opinion_factor': 0.3, '?consumer_goods_factor': -0.04}
   - id: FCU_receta_grifos
     country: FCU
@@ -22284,13 +22284,13 @@ dynamic_modifiers:
     country: FCU
     no_art: true
     name: {english: 'The Data Harvest', spanish: 'La Cosecha de Datos'}
-    desc: {english: 'Everything you say is a data point.', spanish: 'Todo lo que decís es un dato.'}
+    desc: {english: "All citizens' communications are stored and sold.", spanish: "Todas las comunicaciones de los ciudadanos se guardan y se venden."}
     modifiers: {'?research_speed_factor': 0.07}
   - id: FCU_receta_bonos
     country: FCU
     no_art: true
     name: {english: 'Obsidian War Bonds', spanish: 'Bonos de Guerra Obsidian'}
-    desc: {english: 'Buy now, win later.', spanish: 'Comprá ahora, ganá después.'}
+    desc: {english: "Obsidian bonds that fund the war and pay interest when it ends.", spanish: "Bonos de Obsidian que financian la guerra y pagan intereses al terminar."}
     modifiers: {'?industrial_capacity_factory': 0.1}
   - id: FCU_disturbios_urbanos
     country: FCU
@@ -22333,7 +22333,7 @@ dynamic_modifiers:
     country: SHD
     no_art: true
     name: {english: 'The Digital Wall', spanish: 'La Muralla Digital'}
-    desc: {english: 'Nothing crosses unseen.', spanish: 'Nada cruza sin ser visto.'}
+    desc: {english: "A system controlling every network entering and leaving the country.", spanish: "Un sistema que controla todas las redes que entran y salen del país."}
     modifiers: {'?army_defence_factor': 0.08, '?stability_factor': 0.03}
   - id: SHD_obra_fabricas
     country: SHD
@@ -22345,43 +22345,43 @@ dynamic_modifiers:
     country: SHD
     no_art: true
     name: {english: 'All Under Heaven', spanish: 'Todo Bajo el Cielo'}
-    desc: {english: 'There is no outside.', spanish: 'No hay afuera.'}
+    desc: {english: "The Directorate claims authority over all Chinese peoples, wherever they are.", spanish: "El Directorio reclama autoridad sobre todos los pueblos chinos, estén donde estén."}
     modifiers: {'?army_attack_factor': 0.06, '?war_support_factor': 0.08, '?army_org_factor': 0.05}
   - id: SHD_mandato_datong
     country: SHD
     no_art: true
     name: {english: 'Great Harmony', spanish: 'La Gran Armonía'}
-    desc: {english: 'The world shared by all.', spanish: 'El mundo compartido por todos.'}
+    desc: {english: "The Confucian ideal of Datong: a world shared by all.", spanish: "El ideal confuciano del Datong: un mundo compartido por todos."}
     modifiers: {'?stability_factor': 0.1, '?political_power_gain': 0.25}
   - id: SHD_mandato_motor
     country: SHD
     no_art: true
     name: {english: 'The Celestial Engine', spanish: 'El Motor Celeste'}
-    desc: {english: 'Heaven runs on electricity now.', spanish: 'El Cielo ahora funciona con electricidad.'}
+    desc: {english: "All the Directorate's power stations are run from a single control centre.", spanish: "Todas las centrales del Directorio se manejan desde un solo centro de control."}
     modifiers: {'?industrial_capacity_factory': 0.08, '?research_speed_factor': 0.08}
   - id: SHD_receta_compuertas
     country: SHD
     no_art: true
     name: {english: 'Open the Gates', spanish: 'Abrir las Compuertas'}
-    desc: {english: 'The turbines sing.', spanish: 'Las turbinas cantan.'}
+    desc: {english: "The reservoirs are drawn down to generate at full capacity.", spanish: "Se vacían los embalses para generar a pleno."}
     modifiers: {'?industrial_capacity_factory': 0.08}
   - id: SHD_receta_censo
     country: SHD
     no_art: true
     name: {english: 'The Harmonious Census', spanish: 'El Censo Armónico'}
-    desc: {english: 'Everyone has a number, everyone has a place.', spanish: 'Todos tienen un número, todos tienen un lugar.'}
+    desc: {english: "Every inhabitant has a registration number and an assigned place.", spanish: "Cada habitante tiene un número de registro y un lugar asignado."}
     modifiers: {'?stability_factor': 0.06}
   - id: SHD_receta_brigadas
     country: SHD
     no_art: true
     name: {english: 'River Brigades', spanish: 'Brigadas del Río'}
-    desc: {english: 'Shovels at dawn.', spanish: 'Palas al amanecer.'}
+    desc: {english: "Volunteer labour brigades on the river works.", spanish: "Brigadas de trabajo voluntario en las obras de los ríos."}
     modifiers: {'?production_speed_buildings_factor': 0.15}
   - id: SHD_receta_ejercito
     country: SHD
     no_art: true
     name: {english: 'The Army of the Mandate', spanish: 'El Ejército del Mandato'}
-    desc: {english: 'Heaven marches.', spanish: 'El Cielo marcha.'}
+    desc: {english: "The army swears loyalty to the Mandate of Heaven.", spanish: "El ejército jura lealtad al Mandato del Cielo."}
     modifiers: {'?army_attack_factor': 0.1}
 
   - id: APF_receta_productora_perdida
@@ -22406,31 +22406,31 @@ dynamic_modifiers:
     country: APF
     no_art: true
     name: {english: 'The Palaver Tree', spanish: 'El Árbol de la Palabra'}
-    desc: {english: 'Under the tree, everyone speaks.', spanish: 'Bajo el árbol, todos hablan.'}
+    desc: {english: "Assemblies meet under the palaver tree, as in the villages of the Sahel.", spanish: "Las asambleas se hacen bajo el árbol de la palabra, como en las aldeas del Sahel."}
     modifiers: {'?stability_factor': 0.05, '?political_power_gain': 0.1}
   - id: APF_asamblea_muralla_verde
     country: APF
     no_art: true
     name: {english: 'The Great Green Wall', spanish: 'La Gran Muralla Verde'}
-    desc: {english: 'A forest across the Sahel.', spanish: 'Un bosque a través del Sahel.'}
+    desc: {english: "A belt of trees along the whole Sahel.", spanish: "Un cinturón de árboles a lo largo de todo el Sahel."}
     modifiers: {'?stability_factor': 0.04, '?production_speed_infrastructure_factor': 0.15}
   - id: APF_asamblea_leon
     country: APF
     no_art: true
     name: {english: 'The Lion''s Army', spanish: 'El Ejército del León'}
-    desc: {english: 'The Federation can bite.', spanish: 'La Federación puede morder.'}
+    desc: {english: "The Federation raises a standing army.", spanish: "La Federación arma un ejército permanente."}
     modifiers: {'?army_attack_factor': 0.07, '?army_defence_factor': 0.04}
   - id: APF_asamblea_universidades
     country: APF
     no_art: true
     name: {english: 'The Free Universities', spanish: 'Las Universidades Libres'}
-    desc: {english: 'Timbuktu, again.', spanish: 'Tombuctú, otra vez.'}
+    desc: {english: "Timbuktu has a university again.", spanish: "Tombuctú vuelve a tener universidad."}
     modifiers: {'?research_speed_factor': 0.07}
   - id: APF_asamblea_panafrica
     country: APF
     no_art: true
     name: {english: 'Pan-Africa', spanish: 'Panáfrica'}
-    desc: {english: 'One continent, one voice.', spanish: 'Un continente, una voz.'}
+    desc: {english: "The Federation speaks for the whole continent in Geneva.", spanish: "La Federación habla en Ginebra en nombre de todo el continente."}
     modifiers: {'?stability_factor': 0.08, '?political_power_gain': 0.2, '?war_support_factor': 0.05}
   - id: APF_asamblea_gigante
     country: APF
@@ -22442,7 +22442,7 @@ dynamic_modifiers:
     country: APF
     no_art: true
     name: {english: 'The Shield of Africa', spanish: 'El Escudo de África'}
-    desc: {english: 'Never again a colony.', spanish: 'Nunca más una colonia.'}
+    desc: {english: "The Federation pledges to defend any African country attacked from outside.", spanish: "La Federación promete defender a cualquier país africano atacado desde afuera."}
     modifiers: {'?army_defence_factor': 0.1, '?army_org_factor': 0.06, '?recruitable_population_factor': 0.05}
   - id: APF_receta_mercado
     country: APF
@@ -22460,20 +22460,20 @@ dynamic_modifiers:
     country: APF
     no_art: true
     name: {english: 'Community Works', spanish: 'Obras Comunitarias'}
-    desc: {english: 'Many hands.', spanish: 'Muchas manos.'}
+    desc: {english: "The councils organise community labour for public works.", spanish: "Los consejos organizan trabajo comunitario para las obras públicas."}
     modifiers: {'?production_speed_buildings_factor': 0.15}
 
   - id: MEGANATIONS_resistencia_desesperada
     country: null
     no_art: true
     name: {english: 'Desperate Resistance', spanish: 'Resistencia Desesperada'}
-    desc: {english: 'Every street is a fortress.', spanish: 'Cada calle es una fortaleza.'}
+    desc: {english: "The fighting is house to house.", spanish: "Se combate casa por casa."}
     modifiers: {'?army_defence_factor': 0.15, '?army_org_factor': 0.1, '?war_support_factor': 0.05}
   - id: MEGANATIONS_pacto_de_caudillos
     country: null
     no_art: true
     name: {english: 'Pact Between Warlords', spanish: 'Pacto entre Caudillos'}
-    desc: {english: 'Sworn on blood and diesel.', spanish: 'Jurado con sangre y gasoil.'}
+    desc: {english: "A pact among warlords not to attack each other while the war lasts.", spanish: "Un acuerdo entre caudillos para no atacarse mientras dure la guerra."}
     modifiers: {'?stability_factor': 0.08, '?army_org_factor': 0.05}
   # 2026-10-29: las armas del búnker vendido en manos de insurgentes (meganations_mundo.73)
   - id: MEGANATIONS_insurgencia_armada
@@ -22486,7 +22486,7 @@ dynamic_modifiers:
     country: null
     no_art: true
     name: {english: 'The Last Trench', spanish: 'La Última Trinchera'}
-    desc: {english: 'The whole nation at the front.', spanish: 'Toda la nación en el frente.'}
+    desc: {english: "Mobilisation of every man and woman of fighting age.", spanish: "Movilización de todos los hombres y mujeres en edad de combatir."}
     modifiers: {'?army_defence_factor': 0.15, '?army_org_factor': 0.1, '?war_support_factor': 0.1}
 
 on_actions:

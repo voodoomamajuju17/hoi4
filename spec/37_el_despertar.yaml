@@ -564,7 +564,7 @@ decisions:
     country: null
     no_art: true
     name: {english: "The Master Key", spanish: "La Llave Maestra"}
-    desc: {english: "Trust, with a hand on the switch.", spanish: "Confianza, con la mano en el interruptor."}
+    desc: {english: "The machine has network access, with a manual cut-off always ready.", spanish: "La máquina tiene acceso a la red, con un corte manual siempre listo."}
     modifiers: {research_speed_factor: 0.08, stability_factor: 0.05, encryption_factor: 0.2}
   - id: MEGANATIONS_despertar_lecciones
     country: null
