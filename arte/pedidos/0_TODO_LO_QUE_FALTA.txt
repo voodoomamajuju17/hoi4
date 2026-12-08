@@ -1,4 +1,4 @@
-# 130 pedidos: todo lo que falta, en un solo archivo (para generar por API).
+# 58 pedidos: todo lo que falta, en un solo archivo (para generar por API).
 # Cada bloque ASSET_REQUEST es una imagen. Usar en el prompt style + material (si hay) +
 # description, adjuntar reference_image (está en pedidos.zip, misma ruta) y guardar con filename.
 
@@ -229,939 +229,111 @@ transparent_background: true
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: portada_libro
-filename: portada_libro.png
+id: portada_tomo_2
+filename: portada_tomo_2.png
 size: 1240x1754 (vertical, proporción A4)
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The cover of a visual encyclopedia of the world in 2100. A dramatic montage in one believable scene: a globe or a world map table in the foreground, behind it the symbols of the eight megastates of 2100 (a living green armoured tank, a robotic factory, corporate towers, a giant warship, an Andean solar temple, a huge dam, a council in an African stadium, a Roman legion with modern armour), under a dusk sky. Leave the lower third darker and calm for the title.
+description: The cover of volume II of a visual encyclopedia of the world in 2100, 'The other nations': a wide, believable scene of a place without a state in 2100, such as a steppe railway junction with an armoured train, grain silos and a market of traders from many peoples under a winter sky. Leave the lower third darker and calm for the title.
 transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: mundo_2100
-filename: mundo_2100.png
+id: portada_tomo_3
+filename: portada_tomo_3.png
+size: 1240x1754 (vertical, proporción A4)
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The cover of volume III of a visual encyclopedia of the world in 2100, 'History': a museum-like still life of the century, lit like a history book cover: a lapacho-wood crown, a Roman legionary eagle in aluminium, a broken server blade with a hammer, a quipu, a ship's insurance ledger, on a map table with the Paraná and the Yellow River. Leave the lower third darker and calm for the title.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: portada_tomo_4
+filename: portada_tomo_4.png
+size: 1240x1754 (vertical, proporción A4)
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The cover of volume IV of a visual encyclopedia of the world in 2100, 'People and beliefs': a crowd of very different people of 2100 in one believable public square (a priest of the Sun, an Andean farmer, a Roman legionary off duty, an African council delegate, a Berlin nurse, a dock worker of Singapore), documentary photograph, natural light. Leave the lower third darker and calm for the title.
+transparent_background: false
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: batalla_iguazu
+filename: batalla_iguazu.png
 size: 1600x900
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening plate of the chapter 'The world in 2100': planet Earth seen from orbit at night, the Americas, Europe, Africa and Asia lit by the city lights of the eight megastates, a few bright solar farms and dams visible, a thin blue atmosphere. Realistic, like a famous satellite photograph.
+description: A historical painting for the encyclopedia article on the Batalla de Iguazú (14 al 16 de marzo de 2072, Puerto Iguazú y el parque nacional, Misiones), in the manner of the battle paintings reproduced in history atlases, but realistic and set in the 2070s-2090s: a column of armoured security vehicles of a private military company stopped on a jungle road near the Iguazú falls, a blown culvert in front of it, a few volunteers with hunting rifles and green armbands among the trees, spray of the falls in the distance. No gore; the scene must be readable at a glance.
 transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: EFE_portada
-filename: EFE_portada.png
+id: batalla_desaguadero
+filename: batalla_desaguadero.png
 size: 1600x900
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Imperio Ecofascista (the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Gaia (ex Buenos Aires)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+description: A historical painting for the encyclopedia article on the Batalla del Desaguadero (9 y 10 de agosto de 2069, Río Desaguadero, en la frontera del altiplano), in the manner of the battle paintings reproduced in history atlases, but realistic and set in the 2070s-2090s: night on Lake Titicaca: Andean militiamen in ponchos and modern helmets crossing in totora reed boats, a bridge with a small town and trenches on the far shore lit by flares, snowy Andes behind. No gore; the scene must be readable at a glance.
 transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: ASC_portada
-filename: ASC_portada.png
+id: batalla_batam
+filename: batalla_batam.png
 size: 1600x900
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Comuna Socialista Automatizada (the Automated Socialist Commune of northern Europe: red and white, robotic factories, data centres, Baltic ports). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Berlín) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+description: A historical painting for the encyclopedia article on the Combate de Batam (3 de octubre de 2076, Estrecho de Singapur, entre Singapur y la isla de Batam), in the manner of the battle paintings reproduced in history atlases, but realistic and set in the 2070s-2090s: dawn in the Singapore strait: grey frigates and a drone tender cutting off dozens of fast pirate boats between green islands, container ships of a convoy in the background, drones in the sky. No gore; the scene must be readable at a glance.
 transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: FCU_portada
-filename: FCU_portada.png
+id: batalla_rio_amarillo
+filename: batalla_rio_amarillo.png
 size: 1600x900
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Unión Libre de Capital Corporativo (the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Nueva York) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+description: A historical painting for the encyclopedia article on the Batalla del Río Amarillo (6 al 19 de junio de 2077, Llanura del Río Amarillo, entre Zhengzhou y Kaifeng), in the manner of the battle paintings reproduced in history atlases, but realistic and set in the 2070s-2090s: the Yellow River plain flooding after a dyke was blown: brown water spreading over fields and villages, an army column with trucks and artillery stranded on a raised road, seen from a height. No gore; the scene must be readable at a glance.
 transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: HSN_portada
-filename: HSN_portada.png
+id: batalla_trafford
+filename: batalla_trafford.png
 size: 1600x900
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Nación de Mercado de Alta Mar (the High Seas Market Nation of Southeast Asia: turquoise and white, container ports, floating shipyards, warships). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (ninguna fija (Cámara de Compensación de Singapur)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+description: A historical painting for the encyclopedia article on the Batalla de Trafford Park (Noche del 1 al 2 de noviembre de 2086, Trafford Park, Manchester), in the manner of the battle paintings reproduced in history atlases, but realistic and set in the 2070s-2090s: night in a Manchester industrial park, 2086: thousands of workers with hammers and banners entering a modern data centre, security drones above, a canal with an open swing bridge in the foreground. No gore; the scene must be readable at a glance.
 transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: NAS_portada
-filename: NAS_portada.png
+id: batalla_kremenchuk
+filename: batalla_kremenchuk.png
 size: 1600x900
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Reino Celeste Neoandino (the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Cusco) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+description: A historical painting for the encyclopedia article on the Batalla de Kremenchuk (11 al 14 de enero de 2088, Represa y ciudad de Kremenchuk, sobre el Dniéper), in the manner of the battle paintings reproduced in history atlases, but realistic and set in the 2070s-2090s: January, deep frost on the Dnieper: an armoured train firing from a long dam with a hydroelectric station, infantry in winter gear crossing the frozen reservoir, huge concrete grain silos on the far bank. No gore; the scene must be readable at a glance.
 transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: SHD_portada
-filename: SHD_portada.png
+id: batalla_ayorou
+filename: batalla_ayorou.png
 size: 1600x900
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Directorio Sino-Armónico (the Sino-Harmonic Directorate of China: jade green and steel grey, giant dams, canals, engineers). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Pekín) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+description: A historical painting for the encyclopedia article on the Batalla de los pozos de Ayorou (21 al 23 de abril de 2089, Ayorou, a orillas del Níger), in the manner of the battle paintings reproduced in history atlases, but realistic and set in the 2070s-2090s: the Niger river at Ayorou in the dry season: armed pickup trucks bogged in the sand of a dry river bed, village militiamen firing from both banks among mango trees, wells and a market island behind. No gore; the scene must be readable at a glance.
 transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: APF_portada
-filename: APF_portada.png
+id: batalla_bosforo
+filename: batalla_bosforo.png
 size: 1600x900
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Federación de los Pueblos Africanos (the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Lagos) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+description: A historical painting for the encyclopedia article on the Batalla del Bósforo (2 al 5 de septiembre de 2091, Estrecho del Bósforo, Estambul), in the manner of the battle paintings reproduced in history atlases, but realistic and set in the 2070s-2090s: night crossing of the Bosporus at its narrowest point: assault boats with modern Roman legionaries (eagle standards, modern armour) below the Rumeli Hisarı fortress, the great suspension bridge above lit by flares. No gore; the scene must be readable at a glance.
 transparent_background: false
 
 ASSET_REQUEST
 type: encyclopedia_plate
-id: NRE_portada
-filename: NRE_portada.png
+id: batalla_tabuk
+filename: batalla_tabuk.png
 size: 1600x900
 style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Neo Imperio Romano (the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Roma) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
+description: A historical painting for the encyclopedia article on the Batalla de Tabuk (17 y 18 de febrero de 2096, Oasis de Tabuk y la antigua vía del Hiyaz), in the manner of the battle paintings reproduced in history atlases, but realistic and set in the 2070s-2090s: the Arabian desert near Tabuk: a burning water convoy on the track of the old Hejaz railway, pickup trucks racing away into the dunes, Roman-styled armoured vehicles and drones arriving from the oasis. No gore; the scene must be readable at a glance.
 transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWE_portada
-filename: ZWE_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Señores de la Guerra de Eurasia (the warlords of Eurasia: armoured trains, grain silos, fur hats, frozen steppe and birch forests). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (ninguna (el Atamán gobierna desde su tren)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWI_portada
-filename: ZWI_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Señores de la Guerra del Indostán (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Jaipur (de hecho)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWM_portada
-filename: ZWM_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Emiratos del Desierto (the Desert Emirates: sand, empty glass towers, dead oil wells, technical trucks, caravans). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Riad (de hecho)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWB_portada
-filename: ZWB_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Caudillos del Amazonas (the Amazon warlords: rivers, gunboats, jungle villages, mist and green). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Manaos (de hecho)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAN_portada
-filename: ZAN_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Las Tierras Sin Ley (the Lawless Lands: walled prairie towns, grain silos turned into forts, pickup trucks, frontier). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (ninguna) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZJP_portada
-filename: ZJP_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on El Shogunato de los Astilleros (the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Yokosuka) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAL_portada
-filename: ZAL_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on República Obrera de Albión (the Albion Workers' Republic: red brick, tweed, coal smoke, brass, Manchester mills). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Manchester) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZSG_portada
-filename: ZSG_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Santuario de Gaia (the Gaia Sanctuary: deep Amazon rainforest, mist, park rangers, shamans, rivers). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Santuario de las Lluvias (Alto Xingú)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZRD_portada
-filename: ZRD_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on La Red (the Network, machines of 2113: black chrome, cyan light, frost, silos under an island). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (el Silo (una isla, distinta en cada partida)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZSL_portada
-filename: ZSL_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Nueva Seleucia (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Babilonia (Bagdad)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CSL_portada
-filename: CSL_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Confederación Liberal del Cono Sur (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Montevideo) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: VLH_portada
-filename: VLH_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Reino del Valhalla (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Uppsala) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: MRD_portada
-filename: MRD_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Compañía Libre Meridian (the Meridian Free Company: black and safety orange corporate security, factories, drones, Chicago). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Chicago) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CDM_portada
-filename: CDM_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Armada de la Cruz del Mar (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Malaca) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: JUNTA_portada
-filename: JUNTA_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on La Junta del Sol Negro (the Black Sun Junta: black uniforms, eclipse orange, an esoteric military order in the high Andes). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (La Paz) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CRM_portada
-filename: CRM_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Comuna Roja de la Máquina (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Wuhan) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: FNA_portada
-filename: FNA_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Frente Nacionalista Africano (the African Nationalist Front: olive uniforms with many small national flags, the Sahel and the Nigerian delta). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Ibadán) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: KGO_portada
-filename: KGO_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on República Libre del Kongo (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Kinsasa) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ORI_portada
-filename: ORI_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Imperio Romano de Oriente (the Eastern Roman Empire: Byzantine crimson and gold, Constantinople, Orthodox icons, Varangian guard). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Constantinopla) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: LGP_portada
-filename: LGP_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on La Legión Perdida (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (el campamento (Nueva Carras, si se funda)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWE_ATOMICA_portada
-filename: ZWE_ATOMICA_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Eurasia Atómica (Atomic Eurasia: steppe under grey sky, old reactors, gas masks, bunkers). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (el Búnker (bajo los Urales)) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAN_REPUBLICA_portada
-filename: ZAN_REPUBLICA_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on La República Última (the Last Republic: stoic walled prairie towns, plain wool coats, grain silos, citizens' militia). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (la capital original de las Tierras Sin Ley) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAN_LIBERCULTO_portada
-filename: ZAN_LIBERCULTO_portada.png
-size: 1600x900
-style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
-description: The opening photograph of the encyclopedia article on Liberculto (Liberculto in Kyiv: a church of the free market, neon, cyber-preachers on trams, drone factories). A calm, wide, documentary establishing shot, as a reference encyclopedia or a geographic magazine would print it: its capital (Kiev) or its most characteristic landscape, with ordinary people, buildings, streets, transport and the signature infrastructure of the nation in 2100. It must tell the reader what the country IS, not what it fights: no battle, no explosions, no weapons being fired; soldiers only on parade or on guard, if at all.
-transparent_background: false
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: unidad_EFE_gliptodonte
-filename: unidad_EFE_gliptodonte.png
-size: 1400x900
-style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
-description: The Glyptodon: a modern main battle tank grown in one piece from living bio-steel, its hull a domed carapace of hexagonal plates like a giant prehistoric armadillo, green-bronze, one long main gun. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/EFE_gliptodonte/vista.png). Colours and markings of the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: unidad_ZJP_mecha
-filename: unidad_ZJP_mecha.png
-size: 1400x900
-style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
-description: The Shogunate Mecha: a ten-metre two-legged armoured combat walker built in the Kanto shipyards, cockpit in the torso, navy steel with crimson accents. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/ZJP_mecha/vista.png). Colours and markings of the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: unidad_SHD_dragon_del_canal
-filename: unidad_SHD_dragon_del_canal.png
-size: 1400x900
-style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
-description: The Dragon of the Grand Canal: a barge-length railgun on a magnetic-levitation carriage that floats over a short section of maglev track, jade green and steel grey. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/SHD_dragon_del_canal/vista.png). Colours and markings of the Sino-Harmonic Directorate of China: jade green and steel grey, giant dams, canals, engineers.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: unidad_HSN_leviatan
-filename: unidad_HSN_leviatan.png
-size: 1400x900
-style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
-description: The Leviathan of Malacca: a colossal 600-metre warship that is also a free port, with rail-gun turrets, container cranes and a customs tower on deck, turquoise and white hull. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/HSN_leviatan/vista.png). Colours and markings of the High Seas Market Nation of Southeast Asia: turquoise and white, container ports, floating shipyards, warships.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: unidad_NAS_hijos_del_condor
-filename: unidad_NAS_hijos_del_condor.png
-size: 1400x900
-style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
-description: The Sons of the Condor: three Andean high-altitude airborne troopers standing in a row, gold and red mountain uniforms, oxygen masks, parachute and glide harnesses, rifles slung. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/NAS_hijos_del_condor/vista.png). Colours and markings of the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: unidad_NRE_onagro
-filename: unidad_NRE_onagro.png
-size: 1400x900
-style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
-description: The Onager: a wheeled rocket-artillery truck with a 120-tube box launcher raised, crimson and gold Roman eagle markings. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/NRE_onagro/vista.png). Colours and markings of the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: unidad_ASC_centinela
-filename: unidad_ASC_centinela.png
-size: 1400x900
-style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
-description: The Sentinel: an uncrewed robotic armoured car with no windows and no hatches, sensor clusters instead of a cockpit, red and white. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/ASC_centinela/vista.png). Colours and markings of the Automated Socialist Commune of northern Europe: red and white, robotic factories, data centres, Baltic ports.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: unidad_APF_kiboko
-filename: unidad_APF_kiboko.png
-size: 1400x900
-style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
-description: The Kiboko: a low, wide amphibious armoured vehicle shaped like a hippopotamus, built for rivers, ochre and cobalt. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/APF_kiboko/vista.png). Colours and markings of the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: unidad_FCU_ala_de_obsidiana
-filename: unidad_FCU_ala_de_obsidiana.png
-size: 1400x900
-style: encyclopedia plate of a military unit in the manner of a 1990s visual reference book (an 'Eyewitness'-style photograph): the unit alone, complete, standing still, seen in three-quarter front view (ships and aircraft in clean side or three-quarter profile), photographed on a plain light studio floor with a soft shadow, then cut out on a fully transparent background; even neutral light, true materials, wear and markings; no scenery, no smoke, no action, no text, no readable letters or numbers, no watermark
-description: The Obsidian Wing: a four-engine black strategic transport-bomber aircraft with a huge cargo hold, silver and navy corporate livery without letters. Same design as the unit's in-game 3D model (reference picture in the mod: assets/modelos/FCU_ala_de_obsidiana/vista.png). Colours and markings of the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: EFE_objeto_moneda
-filename: EFE_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Imperio Ecofascista: Peso Verde. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ASC_objeto_moneda
-filename: ASC_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Comuna Socialista Automatizada: no tiene (cupos del Plan). A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Automated Socialist Commune of northern Europe: red and white, robotic factories, data centres, Baltic ports).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: FCU_objeto_moneda
-filename: FCU_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Unión Libre de Capital Corporativo: Dólar Corporativo. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: HSN_objeto_moneda
-filename: HSN_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Nación de Mercado de Alta Mar: Crédito de Compensación. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the High Seas Market Nation of Southeast Asia: turquoise and white, container ports, floating shipyards, warships).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: NAS_objeto_moneda
-filename: NAS_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Reino Celeste Neoandino: Inti. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: SHD_objeto_moneda
-filename: SHD_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Directorio Sino-Armónico: Yuan Armónico. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Sino-Harmonic Directorate of China: jade green and steel grey, giant dams, canals, engineers).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: APF_objeto_moneda
-filename: APF_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Federación de los Pueblos Africanos: Afro. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: NRE_objeto_moneda
-filename: NRE_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Neo Imperio Romano: Sestercio. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWE_objeto_moneda
-filename: ZWE_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Señores de la Guerra de Eurasia: cupones de grano y lo que haya. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the warlords of Eurasia: armoured trains, grain silos, fur hats, frozen steppe and birch forests).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWI_objeto_moneda
-filename: ZWI_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Señores de la Guerra del Indostán: rupias de cada casa. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWM_objeto_moneda
-filename: ZWM_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Emiratos del Desierto: dinar de los pozos. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Desert Emirates: sand, empty glass towers, dead oil wells, technical trucks, caravans).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWB_objeto_moneda
-filename: ZWB_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Caudillos del Amazonas: reales de río y trueque. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Amazon warlords: rivers, gunboats, jungle villages, mist and green).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAN_objeto_moneda
-filename: ZAN_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Las Tierras Sin Ley: la que acepte el vendedor. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Lawless Lands: walled prairie towns, grain silos turned into forts, pickup trucks, frontier).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZJP_objeto_moneda
-filename: ZJP_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of El Shogunato de los Astilleros: Ryō. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAL_objeto_moneda
-filename: ZAL_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of República Obrera de Albión: Libra Obrera. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Albion Workers' Republic: red brick, tweed, coal smoke, brass, Manchester mills).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZSG_objeto_moneda
-filename: ZSG_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Santuario de Gaia: Peso Verde (del Imperio). A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Gaia Sanctuary: deep Amazon rainforest, mist, park rangers, shamans, rivers).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZRD_objeto_moneda
-filename: ZRD_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of La Red: no tiene. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Network, machines of 2113: black chrome, cyan light, frost, silos under an island).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZSL_objeto_moneda
-filename: ZSL_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Nueva Seleucia: Tetradracma. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CSL_objeto_moneda
-filename: CSL_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Confederación Liberal del Cono Sur: Peso Confederal. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: VLH_objeto_moneda
-filename: VLH_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Reino del Valhalla: Marco de plata. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: MRD_objeto_moneda
-filename: MRD_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Compañía Libre Meridian: Acción Meridian. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Meridian Free Company: black and safety orange corporate security, factories, drones, Chicago).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CDM_objeto_moneda
-filename: CDM_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Armada de la Cruz del Mar: Diezmo (crédito de la Orden). A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: JUNTA_objeto_moneda
-filename: JUNTA_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of La Junta del Sol Negro: Inti Negro. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Black Sun Junta: black uniforms, eclipse orange, an esoteric military order in the high Andes).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CRM_objeto_moneda
-filename: CRM_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Comuna Roja de la Máquina: Yuan Rojo. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: FNA_objeto_moneda
-filename: FNA_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Frente Nacionalista Africano: la de cada pueblo. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the African Nationalist Front: olive uniforms with many small national flags, the Sahel and the Nigerian delta).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: KGO_objeto_moneda
-filename: KGO_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of República Libre del Kongo: Franco del Río. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ORI_objeto_moneda
-filename: ORI_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Imperio Romano de Oriente: Besante de oro. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Eastern Roman Empire: Byzantine crimson and gold, Constantinople, Orthodox icons, Varangian guard).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: LGP_objeto_moneda
-filename: LGP_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of La Legión Perdida: sestercios viejos y agua. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWE_ATOMICA_objeto_moneda
-filename: ZWE_ATOMICA_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Eurasia Atómica: cupones de grano. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (Atomic Eurasia: steppe under grey sky, old reactors, gas masks, bunkers).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAN_REPUBLICA_objeto_moneda
-filename: ZAN_REPUBLICA_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of La República Última: Bono de la Muralla. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (the Last Republic: stoic walled prairie towns, plain wool coats, grain silos, citizens' militia).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAN_LIBERCULTO_objeto_moneda
-filename: ZAN_LIBERCULTO_objeto_moneda.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The money of Liberculto: Bono de Indulgencia. A banknote, coin or token as it really circulates there in 2100, with the nation's emblems and colours (Liberculto in Kyiv: a church of the free market, neon, cyber-preachers on trams, drone factories).
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: EFE_objeto_uniforme
-filename: EFE_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Imperio Ecofascista (the Ecofascist Empire of the Southern Cone: living bio-steel armour, green uniforms, jaguars, forest and pampa): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ASC_objeto_uniforme
-filename: ASC_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Comuna Socialista Automatizada (the Automated Socialist Commune of northern Europe: red and white, robotic factories, data centres, Baltic ports): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: FCU_objeto_uniforme
-filename: FCU_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Unión Libre de Capital Corporativo (the Corporate Union of North America: silver and navy, corporate towers, contractors, logos without letters): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: HSN_objeto_uniforme
-filename: HSN_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Nación de Mercado de Alta Mar (the High Seas Market Nation of Southeast Asia: turquoise and white, container ports, floating shipyards, warships): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: NAS_objeto_uniforme
-filename: NAS_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Reino Celeste Neoandino (the Celestial Neo-Andean Kingdom: gold and red, solar temples on Andean terraces, condors, llamas, mountains): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: SHD_objeto_uniforme
-filename: SHD_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Directorio Sino-Armónico (the Sino-Harmonic Directorate of China: jade green and steel grey, giant dams, canals, engineers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: APF_objeto_uniforme
-filename: APF_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Federación de los Pueblos Africanos (the African Peoples' Federation: ochre, cobalt and green, village councils, rivers, solar farms, Lagos): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: NRE_objeto_uniforme
-filename: NRE_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Neo Imperio Romano (the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWE_objeto_uniforme
-filename: ZWE_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Señores de la Guerra de Eurasia (the warlords of Eurasia: armoured trains, grain silos, fur hats, frozen steppe and birch forests): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWI_objeto_uniforme
-filename: ZWI_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Señores de la Guerra del Indostán (the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWM_objeto_uniforme
-filename: ZWM_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Emiratos del Desierto (the Desert Emirates: sand, empty glass towers, dead oil wells, technical trucks, caravans): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWB_objeto_uniforme
-filename: ZWB_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Caudillos del Amazonas (the Amazon warlords: rivers, gunboats, jungle villages, mist and green): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAN_objeto_uniforme
-filename: ZAN_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Las Tierras Sin Ley (the Lawless Lands: walled prairie towns, grain silos turned into forts, pickup trucks, frontier): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZJP_objeto_uniforme
-filename: ZJP_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of El Shogunato de los Astilleros (the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAL_objeto_uniforme
-filename: ZAL_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of República Obrera de Albión (the Albion Workers' Republic: red brick, tweed, coal smoke, brass, Manchester mills): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZSG_objeto_uniforme
-filename: ZSG_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Santuario de Gaia (the Gaia Sanctuary: deep Amazon rainforest, mist, park rangers, shamans, rivers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZRD_objeto_uniforme
-filename: ZRD_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of La Red (the Network, machines of 2113: black chrome, cyan light, frost, silos under an island): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZSL_objeto_uniforme
-filename: ZSL_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Nueva Seleucia (New Seleucia in Babylon: royal purple and old gold, the anchor emblem, sand uniforms, date palms, canals): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CSL_objeto_uniforme
-filename: CSL_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Confederación Liberal del Cono Sur (the Southern Cone Confederation: sky blue and white, ponchos over olive uniforms, pampas, Andes, River Plate): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: VLH_objeto_uniforme
-filename: VLH_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Reino del Valhalla (the Kingdom of Valhalla: Nordic pagan revival, grey wool, furs, rune knotwork on modern gear, fjords, burnt data centres): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: MRD_objeto_uniforme
-filename: MRD_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Compañía Libre Meridian (the Meridian Free Company: black and safety orange corporate security, factories, drones, Chicago): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CDM_objeto_uniforme
-filename: CDM_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Armada de la Cruz del Mar (the Sea Cross: crusader navy of the Strait of Malacca, white crosses on grey warships, monks on deck): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: JUNTA_objeto_uniforme
-filename: JUNTA_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of La Junta del Sol Negro (the Black Sun Junta: black uniforms, eclipse orange, an esoteric military order in the high Andes): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: CRM_objeto_uniforme
-filename: CRM_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Comuna Roja de la Máquina (the Red Commune of the Machine: red banners, code printed on walls, server rooms, the Yangtze): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: FNA_objeto_uniforme
-filename: FNA_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Frente Nacionalista Africano (the African Nationalist Front: olive uniforms with many small national flags, the Sahel and the Nigerian delta): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: KGO_objeto_uniforme
-filename: KGO_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of República Libre del Kongo (the Free Republic of Kongo: the Congo river, the Inga dams, militias with leopard-print scarves): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ORI_objeto_uniforme
-filename: ORI_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Imperio Romano de Oriente (the Eastern Roman Empire: Byzantine crimson and gold, Constantinople, Orthodox icons, Varangian guard): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: LGP_objeto_uniforme
-filename: LGP_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of La Legión Perdida (the Lost Legion: Roman deserters in the Arabian desert, red scarves, scutum shields, a frying pan standard): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZWE_ATOMICA_objeto_uniforme
-filename: ZWE_ATOMICA_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Eurasia Atómica (Atomic Eurasia: steppe under grey sky, old reactors, gas masks, bunkers): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAN_REPUBLICA_objeto_uniforme
-filename: ZAN_REPUBLICA_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of La República Última (the Last Republic: stoic walled prairie towns, plain wool coats, grain silos, citizens' militia): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
-
-ASSET_REQUEST
-type: encyclopedia_plate
-id: ZAN_LIBERCULTO_objeto_uniforme
-filename: ZAN_LIBERCULTO_objeto_uniforme.png
-size: 1024x1024
-style: cut-out studio photograph of ONE real object for a visual encyclopedia: the object alone, centred, lit from the top left with a soft shadow, on a fully transparent background, photographed straight on, true materials and wear; no text, no readable letters or numbers, no watermark
-description: The soldier's headgear and insignia of Liberculto (Liberculto in Kyiv: a church of the free market, neon, cyber-preachers on trams, drone factories): one helmet, cap or beret with its badge, as an object, believable and specific to this nation.
-transparent_background: true
 
 ASSET_REQUEST
 type: national_spirit_icon
@@ -1172,3 +344,185 @@ style: macro photograph of ONE real hand-made glazed ceramic tile, photorealisti
 material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
 description: WHAT: national spirit 'The Weight of Conquest'; EXACT SUBJECT: a weary soldier carrying a heavy map of conquered provinces on his back, the map cracking. Reduce it to ONE simple, bold motif for the tile.
 transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZRD_a_la_medida
+filename: ZRD_a_la_medida.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'The Measure of the World'; EXACT SUBJECT: a tailor's measuring tape wrapped around a factory chimney and a supply crate. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_sobreextension
+filename: MEGANATIONS_sobreextension.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'Overextension'; EXACT SUBJECT: an overstretched supply line: a long chain of garrison flags fading into the distance, the last links snapping. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_mariscal_ines_quiroga
+filename: CSL_mariscal_ines_quiroga.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Marshal Inés Quiroga, born 2051: an Argentine woman field marshal in her late forties, weathered tanned face, grey braid, a dark wool poncho over a modern olive-and-sky-blue staff uniform, a silver gaucho facón knife at the belt; Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_gen_tomas_valdivia
+filename: CSL_gen_tomas_valdivia.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Tomás Valdivia, born 2063: a lean Chilean general in his late thirties, sharp face, short black beard frosted with snow, a fur-lined mountain parka over armour, ice axe on his back; Andean mountain troops of the Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_gen_ramon_benitez
+filename: CSL_gen_ramon_benitez.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Ramón Benítez, born 2058: a stocky Paraguayan general in his forties, round brown face, thick moustache, sweat-stained jungle fatigues with rolled sleeves, a red neckerchief, a mate gourd in his hand; Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_gen_lucia_sosa
+filename: CSL_gen_lucia_sosa.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Lucía Sosa Ferreira, born 2068: a young Uruguayan tank general in her early thirties, short curly chestnut hair, freckles, a tanker headset around her neck, sky-blue armoured-corps jacket with rolled sleeves, oil on her hands; Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_alm_joaquin_errazuriz
+filename: CSL_alm_joaquin_errazuriz.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Admiral Joaquín Errázuriz, born 2055: a tall Chilean admiral in his mid-forties, silver hair slicked back, a deep scar on the chin, navy greatcoat with gold buttons and a sky-blue sash, binoculars at the chest, cold sea wind; Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_canciller_mercedes_lynch
+filename: CSL_canciller_mercedes_lynch.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Chancellor Mercedes Lynch, born 2060: an elegant Argentine businesswoman in her forties, auburn hair in a low bun, pearl earrings, a tailored camel coat over a silk blouse, a leather folder under her arm, calculating smile; Chancellor of the Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_mariscal_astrid_haldorsdottir
+filename: VLH_mariscal_astrid_haldorsdottir.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Marshal Astrid Haldorsdóttir, born 2056: an Icelandic woman field marshal in her mid-forties, pale blue eyes, white-blonde hair in tight warrior braids, a faded blue knotwork tattoo on the neck, grey wool cloak with a fur collar over modern winter armour; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_gen_ulf_brennvik
+filename: VLH_gen_ulf_brennvik.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Ulf Brennvik, born 2061: a huge Norwegian general in his early forties, red beard braided with steel rings, shaved sides, a broken nose, a scratched riot helmet painted with a black raven, heavy plate carrier; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_gen_sigrid_aasen
+filename: VLH_gen_sigrid_aasen.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Sigrid Aasen, born 2069: a young Norwegian drone general in her early thirties, cropped dark hair, a thin scar over the lip, augmented-reality goggles pushed up on her forehead, a black wool sweater under a light armour vest, a small quadcopter drone perched on her shoulder; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_gen_kalle_lindqvist
+filename: VLH_gen_kalle_lindqvist.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Kalle Lindqvist, born 2054: a weathered Swedish general in his late forties, long grey hair tied back, deep wrinkles around pale eyes, a white snow-camouflage smock, a hunting rifle with a scope on his shoulder; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_alm_eirik_mjaaland
+filename: VLH_alm_eirik_mjaaland.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Admiral Eirik Mjaaland, born 2059: a rough Norwegian admiral in his early forties, salt-and-pepper beard, a wool watch cap, an oilskin coat over a navy uniform, a small silver Thor's hammer pendant, sea spray; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_escaldo_torunn_vik
+filename: VLH_escaldo_torunn_vik.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Skald Torunn Vik, born 2047: an older Norwegian woman skald in her fifties, long silver hair, kind but fierce eyes, a hand-knitted patterned shawl, an old studio microphone in front of her, a wooden harp-lyre on her lap; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_mariscal_ioannis_kantakouzenos
+filename: ORI_mariscal_ioannis_kantakouzenos.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Marshal Ioannis Kantakouzenos, born 2050: a Greek field marshal in his fifties, long grey beard trimmed square, heavy eyebrows, a dark crimson cloak with a gold double-headed eagle clasp over a modern armoured uniform, a thin gold circlet of rank; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_gen_eleni_vatatzes
+filename: ORI_gen_eleni_vatatzes.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Eleni Vatatzes, born 2064: a Greek woman tank general in her late thirties, black hair in a tight bun, olive skin, a crimson armoured-corps jacket with a small gold chi-rho badge, a tanker helmet under her arm; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_gen_georgios_melissenos
+filename: ORI_gen_georgios_melissenos.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Georgios Melissenos, born 2057: a rugged Anatolian Greek general in his forties, close-cropped grey hair, a deep scar across the cheek, a dusty khaki uniform with a crimson sash, an old Orthodox cross on a leather cord; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_gen_teodora_phokas
+filename: ORI_gen_teodora_phokas.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Teodora Phokas, born 2066: a Levantine Greek woman general in her mid-thirties, sun-darkened skin, a sand-coloured keffiyeh-style scarf over a light desert uniform, aviator sunglasses hanging at the collar, a confident half smile; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_alm_nikephoros_kalamaras
+filename: ORI_alm_nikephoros_kalamaras.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Admiral Nikephoros Kalamaras, born 2053: a broad Greek admiral in his late forties, curly grey hair, thick black moustache, a white naval dress uniform with a crimson-and-gold collar, a ceremonial dagger at the belt; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_patriarca_atanasio
+filename: ORI_patriarca_atanasio.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Patriarch Athanasios, born 2040: an old Greek Orthodox patriarch in his sixties, long white beard, deep-set dark eyes, a tall black kamilavka with a veil, heavy gold-embroidered vestments, a jewelled pectoral icon; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
