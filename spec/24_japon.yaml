@@ -1504,9 +1504,13 @@ focus_trees:
           days: 140
           icon: GFX_goal_generic_allies_build_infantry
           desc:
-            english: 'Corporate security in grey suits and body armour: three divisions that answer to the board before the Shogun.'
-            spanish: 'Seguridad corporativa con traje gris y chaleco antibalas: tres divisiones que responden al directorio antes que al Shogun.'
+            english: 'Corporate security in grey suits and body armour: three divisions that answer to the board before the Shogun, a hundred and fifty thousand recruits on contract, and the rifles and support equipment from the company warehouses.'
+            spanish: 'Seguridad corporativa con traje gris y chaleco antibalas: tres divisiones que responden al directorio antes que al Shogun, ciento cincuenta mil reclutas con contrato, y los fusiles y el equipo de apoyo de los depósitos de la empresa.'
           reward:
+          - effect: add_manpower
+            value: 150000
+          - {effect: equipment, type: infantry_equipment, amount: 6000}   # 2026-12-08: 150.000 hombres + armas + apoyo
+          - {effect: equipment, type: support_equipment, amount: 1000}
           - effect: ensure_template
             name: Seguridad Corporativa
             regiments:
@@ -1864,12 +1868,14 @@ focus_trees:
           days: 140
           icon: GFX_goal_generic_allies_build_infantry
           desc:
-            english: For the first time all the clans sit at the same table. Four more divisions of sworn brothers and forty thousand men.
-            spanish: Por primera vez todos los clanes se sientan a la misma mesa. Cuatro divisiones más de hermanos juramentados y cuarenta mil
-              hombres.
+            english: For the first time all the clans sit at the same table. Four more divisions of sworn brothers, a hundred and fifty thousand men, and the rifles and support equipment of every clan's arsenal.
+            spanish: Por primera vez todos los clanes se sientan a la misma mesa. Cuatro divisiones más de hermanos juramentados, ciento cincuenta
+              mil hombres, y los fusiles y el equipo de apoyo de los arsenales de cada clan.
           reward:
           - effect: add_manpower
-            value: 40000
+            value: 150000
+          - {effect: equipment, type: infantry_equipment, amount: 6000}   # 2026-12-08: 150.000 hombres + armas + apoyo
+          - {effect: equipment, type: support_equipment, amount: 1000}
           - effect: ensure_template
             name: Hermandad
             regiments:
@@ -2089,11 +2095,13 @@ focus_trees:
           days: 140
           icon: GFX_goal_generic_army_doctrines
           desc:
-            english: Three more divisions of clones, grown in a single night, and thirty thousand more in the vats.
-            spanish: Tres divisiones más de clones, crecidas en una sola noche, y treinta mil más en las cubas.
+            english: Three more divisions of clones, grown in a single night, a hundred and fifty thousand more in the vats, and the rifles and support equipment to arm them.
+            spanish: Tres divisiones más de clones, crecidas en una sola noche, ciento cincuenta mil más en las cubas, y los fusiles y el equipo de apoyo para armarlos.
           reward:
           - effect: add_manpower
-            value: 30000
+            value: 150000
+          - {effect: equipment, type: infantry_equipment, amount: 6000}   # 2026-12-08: 150.000 hombres + armas + apoyo
+          - {effect: equipment, type: support_equipment, amount: 1000}
           - effect: ensure_template
             name: Clones de Sendai
             regiments:

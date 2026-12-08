@@ -40,6 +40,9 @@ KINDS = {
     "national_focus_icon": {"size": (95, 85), "transparent": True, "fit": "contain"},
     "continuous_focus_icon": {"size": (95, 85), "transparent": True, "fit": "contain"},
     "national_spirit_icon": {"size": (64, 64), "transparent": True, "fit": "contain"},
+    # 2026-12-08 ("es el mismo círculo rojo para todo"): rasgos propios de generales y almirantes,
+    # assets/<TAG>/rasgos/<id>.dds (reemplaza al provisorio de tools/arte/rasgos_oficiales.py)
+    "unit_trait_icon": {"size": (40, 40), "transparent": True, "fit": "contain"},
     # 2026-11-15: logos de las industrias (OIM), assets/<TAG>/industrias/<rubro>.dds
     "mio_logo": {"size": (64, 64), "transparent": True, "fit": "contain"},
     "leader_portrait": {"size": (156, 210), "transparent": False, "fit": "cover"},
@@ -300,6 +303,25 @@ def catalog() -> list[dict]:
                     "type": "national_spirit_icon", "tag": tag, "id": idea["id"], "dest": dest,
                     "done": dest.exists(), "description": f"{name}: {_one_line(desc)}",
                 })
+    # 2026-12-08: los rasgos propios de generales y almirantes (las Casas de Japón, las Leyendas)
+    from tools.arte.rasgos_oficiales import RASGOS, _rasgos
+    for t in _rasgos():
+        tid, tag = t["id"], t.get("country", "MEGANATIONS")
+        dibujo = RASGOS.get(tid, ("", ""))[1]
+        if not dibujo:                                  # los de estado se quedan con su placa de flecha
+            continue
+        dest = REPO / "assets" / tag / "rasgos" / f"{tid}.dds"
+        leyenda = tid.startswith(("mn_ley_", "zrd_", "zsl_"))
+        items.append({
+            "type": "unit_trait_icon", "tag": tag, "id": tid, "dest": dest, "done": dest.exists(),
+            "description": (f"WHAT: the trait icon of a general or admiral, '{t['name']['english']}' "
+                            f"({_one_line((t.get('desc') or {}).get('english', ''))}). EXACT SUBJECT: {dibujo}. "
+                            "COMPOSITION: a small round military badge like the unit-leader trait icons of Hearts of Iron IV: "
+                            "the subject painted inside a circular medallion with a metal rim"
+                            + (" in polished gold with a laurel detail, because this is a legendary commander" if leyenda
+                               else " in dark bronze") + ", filling the whole canvas, no background outside the circle."),
+            "style": ICON_STYLE.format(w=40, h=40) + "; palette: " + STYLE.get(tag, "muted, neutral"),
+        })
     for dm in _load("14_decisions.yaml").get("dynamic_modifiers") or []:
         # no_art ("sin imágenes", 2026-10-17, Bioacero v3 del EFE) ya no excluye: el 2026-11-07
         # ("fijate que hay espíritus con imágenes viejas") salían con un genérico del juego
@@ -1072,7 +1094,7 @@ def _ui_icon_items() -> list[dict]:
 
 
 PLANE_FAMILIES = {"light_plane", "medium_plane", "carrier_plane", "heavy_plane"}
-SINGLE_FILE = {"unique_icon", "plane_icon", "shared_icon", "loading_screen"}
+SINGLE_FILE = {"unique_icon", "plane_icon", "shared_icon", "loading_screen", "unit_trait_icon"}
 TECH_GROUPS = ("INFANTERIA", "APOYO", "BLINDADOS", "ARTILLERIA", "NAVAL", "AVIACION", "INGENIERIA", "INDUSTRIA")
 
 # 2026-10-19 ("¿la descripción de los espíritus alcanza para que ChatGPT las
@@ -1244,7 +1266,8 @@ def pedidos() -> None:
              ("unique_icon", "10_unidades_unicas"), ("plane_icon", "11_aviones"), ("shared_icon", "12_equipo_comun"),
              ("tech_icon", "13_tecnologias"), ("doctrine_icon", "14_doctrinas"), ("law_icon", "15_leyes"),
              ("ui_icon", "16_interfaz"), ("adventure_picture", "17_aventura"), ("adventure_plate", "17_laminas"), ("game_icon", "19_iconos_juego"),
-             ("loading_screen", "18_pantallas_de_carga"), ("comic_panel", "21_historietas")]
+             ("loading_screen", "18_pantallas_de_carga"), ("comic_panel", "21_historietas"),
+             ("unit_trait_icon", "22_rasgos_oficiales")]
     summary = []
     for kind, prefix in order:
         by_tag: dict[str, list[dict]] = {}

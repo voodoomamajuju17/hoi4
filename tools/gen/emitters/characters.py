@@ -345,8 +345,13 @@ def _emit_unit_traits(ctx: BuildContext) -> set[str]:
         tag = t.get("country", "MEGANATIONS")
         dest = f"gfx/interface/traits/meganations/{tid}.dds"
         own = f"assets/{tag}/rasgos/{tid}.dds"
+        # 2026-12-08 ("es el mismo círculo rojo para todo"): mientras no llega el definitivo, el provisorio
+        # dibujado por tools/arte/rasgos_oficiales.py (una medalla con su símbolo); el disco liso, solo si falta
+        provisorio = f"assets/{tag}/rasgos_provisorios/{tid}.dds"
         if (repo / own).exists():
             ctx.copy_asset(own, dest)
+        elif (repo / provisorio).exists():
+            ctx.copy_asset(provisorio, dest)
         else:
             color = ctx.spec.country(tag).color if tag != "MEGANATIONS" else (90, 110, 120)
             _write_trait_disc(ctx, dest, color)

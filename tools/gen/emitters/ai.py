@@ -374,11 +374,19 @@ def _naval_cap(ctx: BuildContext, cap: dict) -> None:
     ctx.write_script(NAVAL_CAP_FILE, Block([(ref, body)]), source=SOURCE)
     effect = Block([("every_country", Block([("limit", Block([("is_ai", True)])),
                                              ("add_dynamic_modifier", Block([("modifier", NAVAL_CAP)]))]))])
-    root = Block([("on_actions", Block([("on_startup", Block([("effect", effect)]))]))])
+    # 2026-12-08 ("asegurate de que todas las facciones tengan límites a las flotas"): el reparto del arranque no
+    # alcanzaba a los países que nacen después (Japón, la Cruz del Mar, las guerras civiles, La Red): cada mes,
+    # el país IA que no lo tiene lo recibe
+    mensual = Block([("if", Block([("limit", Block([("is_ai", True),
+                                                    ("NOT", Block([("has_dynamic_modifier", Block([("modifier", NAVAL_CAP)]))]))])),
+                                    ("add_dynamic_modifier", Block([("modifier", NAVAL_CAP)]))]))])
+    root = Block([("on_actions", Block([("on_startup", Block([("effect", effect)])),
+                                        ("on_monthly", Block([("effect", mensual)]))]))])
     ctx.write_script(NAVAL_CAP_ON_ACTIONS, root, source=SOURCE)
     ctx.verify_keys("modifiers", {k: "naval_cap" for k in mods})
     ctx.verify_keys("effects", {"add_dynamic_modifier": "naval_cap", "every_country": "naval_cap"})
-    ctx.verify_keys("triggers", {"has_navy_size": "naval_cap", "is_ai": "naval_cap", "original_tag": "naval_cap"})
+    ctx.verify_keys("triggers", {"has_navy_size": "naval_cap", "is_ai": "naval_cap", "original_tag": "naval_cap",
+                                 "has_dynamic_modifier": "naval_cap"})
     caps = ", ".join(f"{t} {n}" for t, n in sorted(per.items()))
     ctx.note(f"ia: tope de flota para la IA ({caps}; el resto {default}): pasado el tope, astilleros {mods}")
 

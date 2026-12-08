@@ -2254,6 +2254,10 @@ def test_ai() -> None:
         cap_on = " ".join((mod / "common/on_actions/05_meganations_tope_naval.txt").read_text().split())
         check("tope naval: se da a todos al arrancar",
               "on_startup = { effect = { every_country = { limit = { is_ai = yes } add_dynamic_modifier = { modifier = MEGANATIONS_tope_naval" in cap_on, cap_on)
+        # 2026-12-08 ("asegurate de que todas las facciones tengan límites a las flotas")
+        check("tope naval: cada mes, a la IA que nace durante la partida",
+              "on_monthly = { effect = { if = { limit = { is_ai = yes NOT = { has_dynamic_modifier = { modifier = "
+              "MEGANATIONS_tope_naval } } } add_dynamic_modifier = { modifier = MEGANATIONS_tope_naval" in cap_on, cap_on)
         check("HSN: el panel explica que es un nodo y lista los 8", "¿QUÉ ES?" in es_dec and "Hong Kong: [?HSN_nodo_hong_kong]" in es_dec)
         zwe_tree = " ".join((mod / "common/national_focus/ZWE_focus.txt").read_text().split())
         check("Anarquia: arbol de 7 focos", zwe_tree.count("focus = { id = ZWE_foco_") == 7, str(zwe_tree.count("focus = { id = ZWE_foco_")))
@@ -7119,6 +7123,30 @@ def test_reglas() -> None:
 
 
 
+def test_japon_oficiales_y_ejercitos() -> None:
+    """2026-12-08: los rasgos de los oficiales tienen ícono propio (no el mismo disco rojo) y los focos de ejército de
+    las tres Casas dan 150.000 hombres, armas y equipo de apoyo."""
+    section("japon: iconos de rasgos de oficiales y focos de ejercito")
+    from tools.arte.rasgos_oficiales import RASGOS
+    from tools.gen import specload as _sl
+    ts = _sl.load(REPO_ROOT / "spec").raw["leaders"]["unit_leader_traits"]
+    faltan = [t["id"] for t in ts if not (REPO_ROOT / "assets" / t.get("country", "MEGANATIONS") / "rasgos_provisorios" / f"{t['id']}.dds").exists()
+              or t["id"] not in RASGOS]
+    check("cada rasgo de oficial tiene su icono provisorio y su dibujo", not faltan, ", ".join(faltan))
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        a = (mod / "gfx/interface/traits/meganations/zjp_casa_yakuza.dds").read_bytes()
+        b = (mod / "gfx/interface/traits/meganations/zjp_casa_srs.dds").read_bytes()
+        check("los rasgos de las Casas ya no son el mismo disco", a != b)
+        focos = "".join(f.read_text(encoding="utf-8-sig") for f in (mod / "common/national_focus").glob("*.txt"))
+        for fid in ("ZJP_srs_10", "ZJP_yak_10", "ZJP_zai_6"):
+            i = focos.index(f"id = {fid}")
+            bloque = " ".join(focos[i:i + 6000].split())
+            check(f"{fid}: 150.000 hombres, armas y equipo de apoyo", "add_manpower = 150000" in bloque
+                  and "infantry_equipment" in bloque and "support_equipment" in bloque, bloque[:400])
+
+
 def test_metas_japon_albion() -> None:
     section("Metas de las Casas de Japon y de los caminos de Albion (2026-11-02)")
     raw = specload.load(REPO_ROOT / "spec").raw
@@ -7658,6 +7686,7 @@ def main() -> int:
         test_faction_tech,
         test_vanilla_terms,
         test_loading_quotes,
+        test_japon_oficiales_y_ejercitos,
         test_diplomacy,
         test_capitales_y_rebeliones,
         test_diversion,
