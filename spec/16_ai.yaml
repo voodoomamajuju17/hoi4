@@ -218,12 +218,25 @@ engine_defines:
     ENEMY_NAVY_STRENGTH_DONT_BOTHER: 10
     ENEMY_HOME_AREA_RATIO_TO_DISABLE_INVASIONS: 2
     INVASION_COASTAL_PROVS_PER_ORDER: 12
-    MAX_INVASION_SIZE: 48
+    # 2026-12-09 ("no vi ningún desembarco naval"; 680 órdenes rechazadas): 48 era más que lo que el juego
+    # deja embarcar en un plan (transporte: 2 divisiones; +8 con invasion_capacity); la IA armaba planes inválidos
+    MAX_INVASION_SIZE: 10
     FAILED_INVASION_AVOID_DURATION: 30
     FAILED_INVASION_AREA_PRIO_FACTOR: 0.8
     NAVAL_INVADED_AREA_PRIO_MULT: 2
     MIN_NUM_CONQUERED_PROVINCES_TO_DEPRIO_NAVAL_INVADED_FRONTS: 50
     INVASION_TARGET_NO_PORT_FACTOR: 0.6
+
+# -----------------------------------------------------------------------------
+# Capacidad de desembarco de la IA (2026-12-09, partida a 2106: "no vi ningún desembarco naval"; error.log: 680
+# veces "AI tried to post an invalid command: order_set_invasion_source_command"). Con la tecnología de transporte
+# el juego deja 1 plan de 2 divisiones; la IA de los países que buscan el mar (invasions.by_country) recibe, solo
+# mientras la maneja la IA, 2 planes más y 8 divisiones más por plan. El jugador sigue con lo del juego.
+# -----------------------------------------------------------------------------
+invasion_capacity:
+  src: user_request
+  modifiers: {?naval_invasion_plan_cap: 2, ?naval_invasion_division_cap: 8}
+  name: {english: "Landing Staff", spanish: "Estado mayor de desembarcos"}
 
 # -----------------------------------------------------------------------------
 # Tope de flota de la IA (2026-10-02, partida a 2106: "esta cantidad de barcos

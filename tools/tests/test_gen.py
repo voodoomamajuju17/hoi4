@@ -5803,6 +5803,12 @@ def test_tecnologias_e_ia() -> None:
         check("ia: mando preparado solo mientras la maneja la IA, para las ocho potencias",
               "enable = { is_ai = yes }" in edge and "production_factory_efficiency_gain_factor = 0.15" in edge
               and "original_tag = EFE" in oa and "original_tag = ZWE" not in oa, edge)
+        # 2026-12-09 ("no vi ningún desembarco naval": 680 órdenes de desembarco rechazadas por el juego)
+        des = " ".join((mod / "common/dynamic_modifiers/meganations_ia_desembarcos.txt").read_text().split())
+        des_oa = " ".join((mod / "common/on_actions/05_meganations_ia_desembarcos.txt").read_text().split())
+        check("ia: los que buscan el mar tienen planes de desembarco más grandes (solo la IA, también los que nacen después)",
+              "enable = { is_ai = yes }" in des and "naval_invasion_division_cap = 8" in des and "naval_invasion_plan_cap = 2" in des
+              and "original_tag = ZJP" in des_oa and "original_tag = HSN" in des_oa and "on_monthly" in des_oa, des + des_oa)
         check("ia: los ids de las unidades unicas se reemplazan por el mas parecido",
               any("rocket_artillery->artillery" in n for n in ctx.notes))
         mil = " ".join((mod / "common/ai_strategy/meganations_ai.txt").read_text().split())

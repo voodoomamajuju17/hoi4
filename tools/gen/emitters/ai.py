@@ -254,6 +254,8 @@ def emit(ctx: BuildContext) -> None:
         ctx.note(f"ia: {written} planes de estrategia")
     ctx.verify_keys("triggers", triggers_used)
     _naval_cap(ctx, spec.get("naval_cap") or {})
+    _invasion_capacity(ctx, spec.get("invasion_capacity") or {},
+                       sorted(((spec.get("invasions") or {}).get("by_country") or {}).keys()))
     _ai_edge(ctx, spec.get("ai_edge") or {})
 
 
@@ -324,6 +326,49 @@ def _ai_edge(ctx: BuildContext, cfg: dict) -> None:
     ctx.verify_keys("effects", {"add_dynamic_modifier": "ai_edge", "every_country": "ai_edge"})
     ctx.verify_keys("triggers", {"is_ai": "ai_edge", "original_tag": "ai_edge"})
     ctx.note(f"ia: las potencias de la IA tienen {mods} (no el jugador)")
+
+
+INVASION_CAP = "MEGANATIONS_ia_desembarcos"
+INVASION_CAP_FILE = "common/dynamic_modifiers/meganations_ia_desembarcos.txt"
+INVASION_CAP_ON_ACTIONS = "common/on_actions/05_meganations_ia_desembarcos.txt"
+
+
+def _invasion_capacity(ctx: BuildContext, cfg: dict, tags: list[str]) -> None:
+    """Capacidad de desembarco de la IA (2026-12-09, partida a 2106: "no vi ningún desembarco naval"; error.log:
+    680 veces "AI tried to post an invalid command: order_set_invasion_source_command"). Con la tecnología de
+    transporte el juego deja 1 plan de 2 divisiones, y la IA armaba planes más grandes que el juego rechazaba.
+    Un modificador dinámico, solo mientras la maneja la IA, para los países que buscan el mar (ai.invasions):
+    más planes y más divisiones por plan. Se da al arrancar y cada mes al que no lo tenga (los que nacen después).
+
+      invasion_capacity: {modifiers: {...}, name: {english, spanish}}
+    """
+    mods = {str(k).lstrip("?"): v for k, v in (cfg.get("modifiers") or {}).items()}
+    missing = [k for k in mods if ctx.vanilla is not None and ctx.vanilla.is_documented("modifiers", k) is False]
+    if missing:
+        ctx.warn(f"ia: la capacidad de desembarco saltea modificadores que este juego no tiene: {', '.join(missing)}")
+        mods = {k: v for k, v in mods.items() if k not in missing}
+    if not mods or not tags:
+        return
+    body = Block([("enable", Block([("is_ai", True)]))])
+    for key, value in mods.items():
+        body.add(key, float(value))
+    name = cfg.get("name") or {}
+    ref = ctx.loc.define_and_reference(INVASION_CAP, en=name.get("english", "Landing Staff"),
+                                       es=name.get("spanish", "Estado mayor de desembarcos"), file="meganations_ai",
+                                       origin="invasion_capacity")
+    ctx.write_script(INVASION_CAP_FILE, Block([(ref, body)]), source=SOURCE)
+    cond = Block([("is_ai", True), ("OR", Block([("original_tag", t) for t in tags])),
+                  ("NOT", Block([("has_dynamic_modifier", Block([("modifier", INVASION_CAP)]))]))])
+    each = Block([("limit", cond), ("add_dynamic_modifier", Block([("modifier", INVASION_CAP)]))])
+    mensual = Block([("if", Block([("limit", cond), ("add_dynamic_modifier", Block([("modifier", INVASION_CAP)]))]))])
+    root = Block([("on_actions", Block([("on_startup", Block([("effect", Block([("every_country", each)]))])),
+                                        ("on_monthly", Block([("effect", mensual)]))]))])
+    ctx.write_script(INVASION_CAP_ON_ACTIONS, root, source=SOURCE)
+    ctx.verify_keys("modifiers", {k: "invasion_capacity" for k in mods})
+    ctx.verify_keys("effects", {"add_dynamic_modifier": "invasion_capacity", "every_country": "invasion_capacity"})
+    ctx.verify_keys("triggers", {"is_ai": "invasion_capacity", "original_tag": "invasion_capacity",
+                                 "has_dynamic_modifier": "invasion_capacity"})
+    ctx.note(f"ia: capacidad de desembarco {mods} para la IA de {', '.join(tags)}")
 
 
 NAVAL_CAP = "MEGANATIONS_tope_naval"
