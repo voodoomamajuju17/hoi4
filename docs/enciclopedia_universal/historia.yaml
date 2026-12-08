@@ -517,14 +517,14 @@ batallas:
   mapa:
     escala_km: 4
     terreno:
-    - {tipo: rio, ancho: 4.5, puntos: [[0, 40], [20, 38], [40, 40], [60, 36], [80, 30], [100, 26]], nombre: Canal de navegación de Manchester, en: [26, 42, 3]}
+    - {tipo: rio, ancho: 4.5, puntos: [[0, 40], [20, 38], [40, 40], [60, 36], [80, 30], [100, 26]], nombre: Canal de navegación de Manchester, en: [36, 45, 1]}
     - {tipo: rio, ancho: 2, puntos: [[80, 30], [86, 18], [90, 0]], nombre: Irwell, en: [92, 12, -70]}
     - {tipo: alto, nombre: "", puntos: [[30, 14], [70, 10], [76, 30], [58, 34], [40, 36], [26, 34]], relleno: industrial}
     - {tipo: camino, puntos: [[72, 66], [70, 40], [74, 20], [80, 0]], nombre: Trafford Road}
     - {tipo: camino, puntos: [[18, 66], [20, 39], [24, 0]]}
     - {tipo: ciudad, x: 88, y: 10, n: Salford}
     - {tipo: ciudad, x: 66, y: 58, n: Stretford}
-    - {tipo: ciudad, x: 96, y: 40, n: Manchester}
+    - {tipo: ciudad, x: 96, y: 52, n: Manchester}
     - {tipo: punto, x: 20, y: 39, n: Puente de Barton}
     - {tipo: punto, x: 70, y: 37, n: Puente de Trafford Road}
     - {tipo: punto, x: 44, y: 20, n: Centro de datos 1}

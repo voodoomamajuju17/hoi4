@@ -110,10 +110,16 @@ def _terreno(k: str, ter: list[dict]) -> tuple[str, str]:
                        f'<path d="{_curva(p)}" fill="none" stroke="#fff" stroke-width="0.4" stroke-dasharray="1.2 1.2"/>')
         elif tipo == "ciudad":
             out.append(f'<rect x="{t["x"] - 1.1}" y="{t["y"] - 1.1}" width="2.2" height="2.2" fill="#333" stroke="#fff" stroke-width="0.35"/>')
-            rot.append(f'<text x="{t["x"] + 1.8}" y="{t["y"] - 1.4}" class="bm-ciudad">{E(t["n"])}</text>')
+            if t["x"] > 78:                             # cerca del borde derecho: el nombre a la izquierda
+                rot.append(f'<text x="{t["x"] - 1.8}" y="{t["y"] - 1.4}" class="bm-ciudad" text-anchor="end">{E(t["n"])}</text>')
+            else:
+                rot.append(f'<text x="{t["x"] + 1.8}" y="{t["y"] - 1.4}" class="bm-ciudad">{E(t["n"])}</text>')
         elif tipo == "punto":
             out.append(f'<circle cx="{t["x"]}" cy="{t["y"]}" r="0.75" fill="#555" stroke="#fff" stroke-width="0.3"/>')
-            rot.append(f'<text x="{t["x"] + 1.3}" y="{t["y"] + 2.6}" class="bm-punto">{E(t["n"])}</text>')
+            if t["x"] > 72:
+                rot.append(f'<text x="{t["x"] - 1.3}" y="{t["y"] + 2.6}" class="bm-punto" text-anchor="end">{E(t["n"])}</text>')
+            else:
+                rot.append(f'<text x="{t["x"] + 1.3}" y="{t["y"] + 2.6}" class="bm-punto">{E(t["n"])}</text>')
         elif tipo == "rotulo":
             rot.append(f'<text x="{t["x"]}" y="{t["y"]}" class="bm-rotulo" text-anchor="middle">{E(t["n"])}</text>')
         if t.get("nombre") and tipo in ("rio",) and t.get("en"):
