@@ -3984,10 +3984,10 @@ def test_marcos_carga() -> None:
         check("ningun otro .gfx define los sprites de la pantalla de carga", not others, str(others))
     spec = specload.load(REPO_ROOT / "spec")
     q = spec.raw["scenario"]["loading_quotes"]
-    check("104 frases (79 + 30 - 5), todas con su autor en ingles",
-          len(q["quotes"]) == 104 and all(a in q["authors_en"] for a in (
-              "La Red", "Manual del Desolador", "Proverbio de la estepa", "Archivo del Gran Desarme",
-              "Cónsul Elijah Brandt", "Basileus Antíoco Rashid-Varma", "Doctora Ilona Kurchatova")),
+    # 2026-12-08: reescritas como citas de documentos; cada una con autor en inglés y nación
+    check("104 frases, todas con autor en ingles, nacion y sin comillas dobles sueltas",
+          len(q["quotes"]) == 104 and all(x.get("author_en") and x.get("tag") and '"' not in x["es"] + x["en"]
+                                           for x in q["quotes"]),
           len(q["quotes"]))
 
 

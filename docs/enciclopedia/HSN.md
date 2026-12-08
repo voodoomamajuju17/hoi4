@@ -250,14 +250,29 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> El mar no tiene dueño. Tiene peaje.
-> — *Kofi Aldana*
+> Esta póliza cubre casco, carga y tripulación en todas las aguas, salvo las que la Cámara declare en guerra.
+> — *Póliza de casco y carga de la Alta Mar, cláusula 1*
 
-> Quien controla los estrechos no necesita controlar las capitales.
-> — *Inés Tavake*
+> Malaca cobra once créditos por tonelada y Suez cobra catorce. Por eso pasan por acá.
+> — *Kofi Aldana, conferencia de prensa, Singapur, 2099*
 
-> Todo barco que pasa paga, en carga o en silencio.
-> — *Kofi Aldana*
+> Cuarenta minutos para contestar. El Hotu Matu'a tardó siete en darse vuelta. Sacamos a los veintidós.
+> — *Inés Tavake, al pie de su póliza*
+
+> Pasan a matrícula de Singapur cuarenta y un buques de la ex Fuerza Marítima de Autodefensa. Precio: el saldo de la deuda de Kanto.
+> — *Registro de la Cámara de Compensación, Singapur, 3 de marzo de 2089*
+
+> Un portacontenedores parado en la rada pierde ciento veinte mil créditos por día. Eso es lo que defiende la flota.
+> — *Rahim Sato-Lee, Capitán de Puerto, Singapur, 2099*
+
+> Acá cobramos en tres monedas y nadie sabe bien de qué país es. El capitán dice que somos de la Cámara. Yo creo que somos del barco.
+> — *Marinero del Leviatán, carta a su madre, 2099*
+
+> Las partes cobrarán en común el paso de los estrechos y repartirán lo cobrado según el tonelaje que cada una despache.
+> — *Tratado de Malaca, anexo 2, 2070*
+
+> Pago tres seguros por la misma carga: uno a la Cámara, uno a los piratas y uno a mi cuñado, que es el que de verdad me protege.
+> — *Comerciante de Malaca, 2099*
 
 ---
 

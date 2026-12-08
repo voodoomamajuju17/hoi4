@@ -28,6 +28,11 @@
 
 - **La Orden del Sol Negro** — La vigilia aguantó y llegó el eclipse. Ahora la junta se vuelve una orden. Ahora la junta se vuelve un Estado. Por un año: +25% de ataque y de defensa, +20% de producción de fábricas, +10% de estabilidad y +15% de apoyo a la guerra. Medio millón de hombres; 25.000 de equipo de infantería, 25.000 de artillería, 20.000 camiones, 10.000 de equipo de apoyo y 3.000 del último modelo de cada tipo de equipo.
 
+## Frases
+
+> Las Fuerzas Armadas asumen el gobierno hasta que el Sol vuelva a manifestarse. Se suspende el Inti Raymi.
+> — *Comunicado n.º 1 de la Junta, La Paz*
+
 ---
 
 *Página generada desde el spec del mod por `tools/docs/biblioteca.py`. [Volver a la Biblioteca](../README.md).*

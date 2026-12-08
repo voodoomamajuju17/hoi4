@@ -10,7 +10,7 @@ articulos:
 - clave: EFE
   seccion: Las meganaciones
   titulo: Imperio Ecofascista
-  subtitulo: El bosque que se hizo imperio
+  subtitulo: Monarquía del sur de Sudamérica, desde 2081
   arbol: EFE
   portada: menu/loading/11_EFE_carga_de_bioacero.dds
   modelos: [EFE_infanteria, EFE_gliptodonte, EFE_tanque_medio]
@@ -42,13 +42,13 @@ articulos:
     gobierno: Monarquía de Restauración (ecofascismo)
     jefe: Emperador Aurelio IV
     fundacion: 2081 (proclamación imperial)
-    lema: «El bosque no pide permiso para crecer»
+    lema: "«Tierra, Agua y Corona»"
     fuerzas: 640.000 efectivos; la Guardia Verde
 
 - clave: ASC
   seccion: Las meganaciones
   titulo: Comuna Socialista Automatizada
-  subtitulo: La máquina que trabaja para todos
+  subtitulo: Federación de comunas del norte de Europa, desde 2061
   arbol: ASC
   portada: menu/loading/14_ASC_fabrica_infanteria_robotica.dds
   modelos: [ASC_infanteria, ASC_centinela_3, ASC_tanque_medio]
@@ -81,13 +81,13 @@ articulos:
     gobierno: Socialismo automatizado (consejo sorteado)
     jefe: El Consejo de Asignación
     fundacion: 2061 (federación de Berlín)
-    lema: «La máquina nunca fue el enemigo»
+    lema: "«Igualdad y Abundancia»"
     fuerzas: 1,1 millones de efectivos, la mitad robóticos
 
 - clave: FCU
   seccion: Las meganaciones
   titulo: Unión Libre de Capital Corporativo
-  subtitulo: La república que se volvió sociedad anónima
+  subtitulo: Sociedad anónima soberana de América del Norte, desde 2067
   arbol: FCU
   portada: menu/loading/53_FCU_vs_EFE_mercante_bajo_drones.dds
   modelos: [FCU_infanteria, FCU_ala_de_obsidiana, FCU_tanque_medio]
@@ -119,13 +119,13 @@ articulos:
     gobierno: Unión corporativa (directorio de cuatro)
     jefe: Presidenta Valeria Castellane
     fundacion: 2067 (Carta de Filadelfia)
-    lema: «Todo ciudadano es accionista»
+    lema: "«Libertas et Fides» (libertad y crédito, en latín)"
     fuerzas: 900.000 efectivos, en su mayoría contratistas
 
 - clave: HSN
   seccion: Las meganaciones
   titulo: Nación de Mercado de Alta Mar
-  subtitulo: El país que flota
+  subtitulo: Liga marítima del Sudeste Asiático y el Pacífico, desde 2070
   arbol: HSN
   portada: menu/loading/15_HSN_fragata_enjambre.dds
   modelos: [HSN_infanteria, HSN_leviatan, HSN_destructor]
@@ -157,13 +157,13 @@ articulos:
     gobierno: Talasocracia mercantil
     jefe: Capitán General de Puertos Kofi Aldana
     fundacion: 2070 (Carta de Malaca)
-    lema: «El mar es el Estado»
+    lema: "«Mare Liberum» (el mar libre, por el tratado de Grocio de 1609)"
     fuerzas: 450.000 efectivos y la mayor armada del mundo
 
 - clave: NAS
   seccion: Las meganaciones
   titulo: Reino Celeste Neoandino
-  subtitulo: El imperio del Sol volvió a las montañas
+  subtitulo: Monarquía teocrática de los Andes, desde 2068
   arbol: NAS
   portada: menu/loading/42_NAS_wingsuit_andes.dds
   modelos: [NAS_infanteria, NAS_hijos_del_condor, NAS_caza]
@@ -195,13 +195,13 @@ articulos:
     gobierno: Monarquía solar
     jefe: Sapa Inti Amaru Quispe II
     fundacion: 2068 (coronación del Inti Raymi)
-    lema: «Menos luz desperdiciada, más luz rezada»
+    lema: "«Ama sua, ama llulla, ama quella» (no robes, no mientas, no seas ocioso; en quechua)"
     fuerzas: 380.000 efectivos
 
 - clave: SHD
   seccion: Las meganaciones
   titulo: Directorio Sino-Armónico
-  subtitulo: Gobernar como se gobierna un río
+  subtitulo: Tecnocracia hidráulica de China, desde 2074
   arbol: SHD
   portada: menu/loading/10_SHD_dam_drone_attack.dds
   modelos: [SHD_infanteria, SHD_dragon_del_canal, SHD_tanque_medio]
@@ -232,13 +232,13 @@ articulos:
     gobierno: Directorio armónico (tecnocracia hidráulica)
     jefe: Director de la Armonía Lin Wenzhao
     fundacion: 2074 (las compuertas del Yangtsé)
-    lema: «Se corrige el caudal antes de que se note»
+    lema: "«Zhì guó xiān zhì shuǐ» (para gobernar el país, primero gobernar el agua)"
     fuerzas: 3,2 millones de efectivos
 
 - clave: APF
   seccion: Las meganaciones
   titulo: Federación de los Pueblos Africanos
-  subtitulo: Mil consejos, un parlamento
+  subtitulo: Federación de consejos de África, desde 2093
   arbol: APF
   portada: menu/loading/37_APF_dentro_del_tanque_ogun.dds
   modelos: [APF_infanteria, APF_kiboko, APF_tanque_medio]
@@ -270,13 +270,13 @@ articulos:
     gobierno: Federalismo continental de consejos
     jefa: Portavoz Amara Nwosu-Keïta
     fundacion: 2093 (Congreso de Lagos)
-    lema: «Mil consejos, un parlamento»
+    lema: "«Umoja ni nguvu» (la unión hace la fuerza, en suajili)"
     fuerzas: 2,4 millones de efectivos, la mayoría milicias de consejo
 
 - clave: NRE
   seccion: Las meganaciones
   titulo: Neo Imperio Romano
-  subtitulo: Actuar como si Roma nunca se hubiera ido
+  subtitulo: Imperio del Mediterráneo, desde 2084
   arbol: NRE
   portada: menu/loading/43_NRE_triunfo_bagdad.dds
   modelos: [NRE_infanteria, NRE_onagro, NRE_tanque_medio]

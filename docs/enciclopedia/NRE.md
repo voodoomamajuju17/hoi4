@@ -268,11 +268,26 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> Roma no cayó. Se tomó dos mil años de descanso.
-> — *Imperator Lucius Varro*
+> No les prometo nada que no se pueda contar.
+> — *Discurso de Ostia, Lucius Varro, 2084*
 
-> Toda provincia empieza como una conquista y termina como una costumbre.
-> — *Legada Irina Vasilescu*
+> Ustedes me hicieron. Ustedes me pueden deshacer.
+> — *Discurso de Ostia, Lucius Varro, 2084*
+
+> AL IMPERATOR LUCIUS VARRO, QUE DIO PAN Y PAGA A LAS LEGIONES. EL SENADO Y EL PUEBLO DE ROMA.
+> — *Inscripción en el arco de Ostia, 2085*
+
+> Día 41 de marcha. Agua para cuatro días. Del enemigo, solamente huellas.
+> — *Parte diario de la Legio I, desierto de Nefud, 2096*
+
+> Roma come catorce mil toneladas de trigo por día. Mientras eso no cambie, en este Consilium hablo primero.
+> — *Livia Serrano, Prefecta de la Annona, ante el Consilium, 2099*
+
+> Marchamos con el águila adelante. Es de aluminio y pesa menos que mi mochila. Igual nadie quiere ser el que la pierda.
+> — *Legionario de la Legio X, carta a su hermana, 2099*
+
+> Faltan vendas y sobran estandartes. Pedí que me manden lo primero.
+> — *Médico de campaña de la Legio III, Anatolia, 2093*
 
 ---
 

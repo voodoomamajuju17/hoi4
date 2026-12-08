@@ -1,7 +1,7 @@
 # Crónica del Reino Celeste Neoandino
 
-> *"Menos luz desperdiciada, más luz rezada."*
-> — inscripción en el Templo de las Terrazas
+> *"Once y cuarenta: se abren las nubes sobre la plaza y la gente se arrodilla. Los meteorólogos de la universidad dicen que pasaba un frente."*
+> — Radio Cusco, transmisión de la coronación, 24 de junio de 2068
 
 ## El día que volvió a salir el sol
 

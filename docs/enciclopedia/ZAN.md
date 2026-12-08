@@ -113,23 +113,8 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> La ley llegó hasta acá una vez. Todavía estamos buscando su cuerpo.
-> — *Los Señores de la Guerra*
-
-> La República Última no cobra impuestos. Hace una colecta, y lleva la lista de los que no pusieron.
-> — *Cónsul Elijah Brandt*
-
-> Cada ciudadano tiene un fusil. El problema es que cada ciudadano también tiene una opinión.
-> — *Capitana Dolores Ybarra*
-
-> Llevo las cuentas de un país que juró no tener cuentas.
-> — *Tesorera Mara Okafor*
-
-> El mercado no es un dios. Pero contesta las plegarias más rápido.
-> — *Profeta-Presidente Lev Rand*
-
-> Los domingos, Kiev reza. Los lunes, cotiza.
-> — *Diácono Ivan Rothbard*
+> Peaje: un litro de combustible por eje o dos kilos de harina. No se aceptan créditos.
+> — *Los Señores de la Guerra, aviso en un puesto de peaje del Volga*
 
 ---
 

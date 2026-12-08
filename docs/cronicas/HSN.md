@@ -1,7 +1,7 @@
 # Crónica de la Nación de Mercado de Alta Mar
 
-> *"El mar es el Estado."*
-> — lema de la Cámara de Compensación
+> *"Malaca cobra once créditos por tonelada y Suez cobra catorce. Por eso pasan por acá."*
+> — Kofi Aldana, conferencia de prensa, Singapur, 2099
 
 ## Un país que flota
 

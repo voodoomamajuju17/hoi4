@@ -82,11 +82,8 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> El petróleo se acabó. La arena no.
-> — *Emir Khalid al-Rashid*
-
-> Los elefantes vienen de la India. El oro para darles de comer sale de acá.
-> — *Emir Khalid al-Rashid*
+> Mi padre le vendía petróleo a Europa. Yo le compro agua desalinizada a mi primo, y me sale más cara.
+> — *Emir Khalid al-Rashid, entrevista, Riad, 2098*
 
 ---
 

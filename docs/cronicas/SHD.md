@@ -1,8 +1,7 @@
 # Crónica del Directorio Sino-Armónico
 
-> *"Una sociedad es un sistema hidráulico. Si algo se desborda, se corrige el caudal antes de
-> que se note."*
-> — Director Lin Wenzhao, en un memorándum interno que nunca se publicó
+> *"Nos ordenaron abrir y no abrimos. Al día siguiente vinieron a preguntarnos qué había que hacer."*
+> — ingeniero de la presa de Xiaolangdi, testimonio, 2074
 
 ## Los que abrían las compuertas
 

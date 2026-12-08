@@ -253,6 +253,14 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 15 capítulos y 12 finales.
 
+## Frases
+
+> Desde hoy los sueldos salen de esta oficina y no de Singapur. El que quiera irse tiene tiempo hasta el viernes.
+> — *Almirante Kaede Mori, a los astilleros de Yokosuka*
+
+> De este dique zarparon en 2089 cuarenta y un buques hacia Singapur. No volvió ninguno.
+> — *Placa en el dique seco 4 de Yokosuka*
+
 ---
 
 *Página generada desde el spec del mod por `tools/docs/biblioteca.py`. [Volver a la Biblioteca](../README.md).*

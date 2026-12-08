@@ -1,7 +1,7 @@
 # Crónica de la Unión Libre de Capital Corporativo
 
-> *"Todo ciudadano es accionista. Algunos, un poco más."*
-> — folleto de bienvenida de la Unión, edición 2098
+> *"Estados Unidos de América: marca, bandera, deuda soberana y archivo. Se vende en el estado en que se encuentra."*
+> — catálogo de la subasta de Nueva York, lote 1, 2063
 
 ## El remate
 

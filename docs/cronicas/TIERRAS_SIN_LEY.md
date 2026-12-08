@@ -1,8 +1,7 @@
 # Crónica de las Tierras Sin Ley
 
-> *"Nadie gobierna las Tierras Sin Ley. El 'líder' es el nombre que les dan las meganaciones a
-> los cientos de caudillos que se reparten cada valle."*
-> — informe de Ginebra, 2099
+> *"Peaje: un litro de combustible por eje o dos kilos de harina. No se aceptan créditos."*
+> — cartel en un puesto de peaje del Volga
 
 Entre las ocho meganaciones queda lo que nadie pudo, o nadie quiso, tragarse. No son países:
 son regiones donde el Estado se fue y no volvió nadie. Cada una tiene un caudillo que habla por

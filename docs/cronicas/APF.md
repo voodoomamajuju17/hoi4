@@ -1,7 +1,7 @@
 # Crónica de la Federación de los Pueblos Africanos
 
-> *"Mil consejos, un parlamento."*
-> — consigna del Congreso Continental
+> *"Votaron mil doscientos consejos y novecientos ochenta y uno votaron por mí. Los otros doscientos diecinueve también son la Federación."*
+> — Amara Nwosu-Keïta, discurso de asunción, Lagos, 2093
 
 ## Siete días en Tillabéri
 

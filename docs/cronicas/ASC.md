@@ -1,7 +1,7 @@
 # Crónica de la Comuna Socialista Automatizada
 
-> *"La máquina nunca fue el enemigo. El dueño de la máquina, sí."*
-> — pintada en una fábrica de Brandeburgo, 2058
+> *"Las llaves las teníamos nosotros. Nadie vino a pedirlas."*
+> — obrera de la planta de Brandeburgo, testimonio, 2058
 
 ## Las fábricas que nadie rompió
 

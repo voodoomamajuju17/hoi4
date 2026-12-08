@@ -217,6 +217,17 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 18 capítulos y 10 finales.
 
+## Frases
+
+> TRAIGAN MARTILLOS. NO TRAIGAN FUEGO: LOS EDIFICIOS SON NUESTROS.
+> — *Panfleto repartido en Manchester, 1 de noviembre de 2086*
+
+> Rompimos las máquinas porque eran del dueño y el dueño vivía en Zúrich. Si las hubiéramos tenido nosotros, hoy estaríamos discutiendo otra cosa.
+> — *Presidente Tom Ashworth, ante el Parlamento Obrero, Manchester, 2099*
+
+> La Comuna confirma el envío de cuarenta mil toneladas de grano a cambio de la producción de acero del segundo semestre.
+> — *Gaceta de Londres, 2099*
+
 ---
 
 *Página generada desde el spec del mod por `tools/docs/biblioteca.py`. [Volver a la Biblioteca](../README.md).*

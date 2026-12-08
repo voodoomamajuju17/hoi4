@@ -177,7 +177,7 @@ def _citas(raw, personas: dict[str, str]) -> dict[str, list[tuple[str, str]]]:
     out: dict[str, list[tuple[str, str]]] = {}
     for q in (raw["scenario"].get("loading_quotes") or {}).get("quotes") or []:
         autor = q.get("author", "")
-        tag = personas.get(autor)
+        tag = q.get("tag") or personas.get(autor)
         if tag is None:
             for nombre, t in personas.items():
                 if nombre and (nombre in autor or autor in nombre):
@@ -452,11 +452,15 @@ def aventuras(raw, paises) -> str:
     return "\n".join(L)
 
 
+NOMBRES_EXTRA = {"ZWE_ATOMICA": "Eurasia Atómica", "ZAN_REPUBLICA": "La República Última", "ZAN_LIBERCULTO": "Liberculto",
+                 "ZRD": "La Red", "JUNTA": "La Junta del Sol Negro", "ZAN": "Las Tierras Sin Ley"}
+
+
 def frases(citas, paises=None) -> str:
     L = ["# Frases de 2100", "",
          "Las frases que aparecen en las pantallas de carga, ordenadas por quién las dijo.", ""]
     for tag in [t for t in ORDEN if t in citas] + [t for t in citas if t not in ORDEN]:
-        titulo = "Del mundo" if tag == "MUNDO" else (_es(((paises or {}).get(tag) or {}).get("name")) or tag)
+        titulo = "Del mundo" if tag == "MUNDO" else (_es(((paises or {}).get(tag) or {}).get("name")) or NOMBRES_EXTRA.get(tag) or tag)
         L += [f"## {titulo}", ""]
         for autor, txt in citas[tag]:
             L += [f"> {txt}", f"> — *{autor}*", ""]

@@ -6,7 +6,7 @@ articulos:
 - clave: CSL
   seccion: Las rebeliones
   titulo: Confederación Liberal del Cono Sur
-  subtitulo: La Pampa y la cordillera contra la corona
+  subtitulo: Confederación del Río de la Plata (posible)
   arbol: CSL
   portada: events/meganations_lider.40.dds
   retratos: [EFE/leaders/EFE_lider_rebelde.dds, CSL_mariscal_ines_quiroga, CSL_gen_tomas_valdivia, CSL_canciller_mercedes_lynch]
@@ -38,13 +38,13 @@ articulos:
     gobierno: República liberal confederada
     jefe: General Martín Arregui
     fundacion: la guerra civil del Imperio
-    lema: «Cuatro naciones, una sola Pampa»
+    lema: "«En unión y libertad» (el viejo lema de la Argentina)"
     fuerzas: 35% del ejército imperial
 
 - clave: VLH
   seccion: Las rebeliones
   titulo: Reino del Valhalla
-  subtitulo: El Ragnarök contra la Máquina
+  subtitulo: Reino nórdico de Escandinavia (posible)
   arbol: VLH
   portada: events/meganations_lider.49.dds
   retratos: [ASC/leaders/ASC_lider_rebelde.dds, VLH_mariscal_astrid_haldorsdottir, VLH_gen_ulf_brennvik, VLH_escaldo_torunn_vik]
@@ -76,13 +76,13 @@ articulos:
     gobierno: Reino pagano (thing y jarl)
     jefe: Jarl Sven Ragnarsson
     fundacion: la guerra civil de la Comuna
-    lema: «Del silicio al hierro»
+    lema: "«Með lögum skal land byggja» (con la ley se construye el país; de la ley de Jutlandia, 1241)"
     fuerzas: 30% del ejército de la Comuna
 
 - clave: MRD
   seccion: Las rebeliones
   titulo: Compañía Libre Meridian
-  subtitulo: La guerra como modelo de negocio
+  subtitulo: Compañía soberana del Medio Oeste (posible)
   arbol: MRD
   portada: events/meganations_fcu.312.dds
   retratos: [FCU/leaders/rebelde_ezra_vance.dds, MRD_mariscal_renata_kowalski, MRD_gen_luz_marina_ochoa, MRD_cfo_adaeze_nwosu]
@@ -114,13 +114,13 @@ articulos:
     gobierno: Corporación soberana
     jefe: Director General Ezra Vance
     fundacion: la Secesión de Meridian
-    lema: «Toda guerra tiene que dar ganancia»
+    lema: "«Agua segura, contratos cumplidos»"
     fuerzas: 40% del ejército de la Unión y sus robots de seguridad
 
 - clave: CDM
   seccion: Las rebeliones
   titulo: Armada de la Cruz del Mar
-  subtitulo: El estrecho como claustro
+  subtitulo: Orden militar y naval de Malaca (posible)
   arbol: CDM
   portada: events/meganations_lider.43.dds
   retratos: [HSN/leaders/HSN_lider_rebelde.dds]
@@ -152,13 +152,13 @@ articulos:
     gobierno: Orden religiosa y militar
     jefe: Almirante Teodoro Salas
     fundacion: la guerra civil de la Alta Mar
-    lema: «El estrecho es un claustro»
+    lema: "«Stella Maris» (estrella del mar, advocación de la Virgen)"
     fuerzas: la mitad de la flota de Malaca
 
 - clave: JUNTA
   seccion: Las rebeliones
   titulo: La Junta del Sol Negro
-  subtitulo: El eclipse sobre los Andes
+  subtitulo: Gobierno militar de los Andes (posible)
   arbol: JUNTA
   portada: events/meganations_lider.44.dds
   retratos: [NAS/leaders/NAS_lider_rebelde.dds]
@@ -190,13 +190,13 @@ articulos:
     gobierno: Junta militar esotérica
     jefe: General Huáscar Mamani
     fundacion: la guerra civil del Reino del Sol
-    lema: «Solo el eclipse purifica»
+    lema: "«Patria, Orden y Sol»"
     fuerzas: la mitad de las guarniciones del altiplano
 
 - clave: CRM
   seccion: Las rebeliones
   titulo: Comuna Roja de la Máquina
-  subtitulo: El plan abierto
+  subtitulo: Comuna revolucionaria de China central (posible)
   arbol: CRM
   portada: events/meganations_lider.45.dds
   retratos: [SHD/leaders/SHD_lider_rebelde.dds]
@@ -228,13 +228,13 @@ articulos:
     gobierno: Comuna algorítmica (plan abierto)
     jefa: Comisaria Lin Xiaoyu
     fundacion: la guerra civil del Directorio
-    lema: «El plan es de todos»
+    lema: "«Wèi rénmín fúwù» (servir al pueblo)"
     fuerzas: un tercio del ejército del Directorio
 
 - clave: FNA
   seccion: Las rebeliones
   titulo: Frente Nacionalista Africano
-  subtitulo: El frente de muchas banderas
+  subtitulo: Gobierno militar de África occidental (posible)
   arbol: FNA
   portada: events/meganations_lider.46.dds
   retratos: [APF/leaders/APF_lider_rebelde.dds, FNA_mariscal_ngozi_eze, FNA_gen_tsehay_bekele, FNA_canciller_fatou_ndiaye]
@@ -266,13 +266,13 @@ articulos:
     gobierno: Frente de naciones (consejo y general)
     jefe: General Kwame Adeyemi-Sow
     fundacion: la guerra civil de la Federación
-    lema: «Nadie se va hasta que todos sean libres»
+    lema: "«Una tierra, una bandera»"
     fuerzas: un cuarto del ejército de la Federación
 
 - clave: KGO
   seccion: Las rebeliones
   titulo: República Libre del Kongo
-  subtitulo: La palanca que ilumina medio continente
+  subtitulo: República de la cuenca del Congo (posible)
   arbol: KGO
   portada: events/meganations_apf.421.dds
   retratos: [ZCO_nsimba_lukusa, KGO_mariscal_josephine_kabongo, KGO_gen_esther_kahindo, KGO_ing_jean_pierre_mavungu]
@@ -304,13 +304,13 @@ articulos:
     gobierno: República de consejos
     jefa: Portavoz Nsimba Lukusa
     fundacion: la Proclama del Inga
-    lema: «El río es nuestro»
+    lema: "«Justice, Paix, Travail» (justicia, paz, trabajo; el viejo lema del Congo)"
     fuerzas: milicias de consejo y las Alas del Continente
 
 - clave: ORI
   seccion: Las rebeliones
   titulo: Imperio Romano de Oriente
-  subtitulo: Dos Romas, un solo trono
+  subtitulo: Imperio del Mediterráneo oriental (posible)
   arbol: ORI
   portada: events/meganations_lider.47.dds
   retratos: [NRE/leaders/NRE_lider_rebelde.dds, ORI_mariscal_ioannis_kantakouzenos, ORI_patriarca_atanasio, ORI_gen_teodora_phokas]
@@ -342,13 +342,13 @@ articulos:
     gobierno: Imperio (Basileus y Patriarca)
     jefe: Basileus Constantino Láskaris
     fundacion: el Cisma de Oriente
-    lema: «La Ciudad guardada por Dios»
+    lema: "«En toútōi níka» (con este signo vencerás)"
     fuerzas: 40% de las legiones
 
 - clave: LGP
   seccion: Las rebeliones
   titulo: La Legión Perdida
-  subtitulo: Ni emires ni Roma
+  subtitulo: Ejército sin Estado en Mesopotamia
   arbol: LGP
   portada: events/meganations_facciones.51.dds
   retratos: [ZWM/leaders/rebelde_gaius_severo.dds]
@@ -380,13 +380,13 @@ articulos:
     gobierno: Legión (legado y asamblea de soldados)
     jefe: Legado Gaius Severo
     fundacion: la catástrofe de Severo
-    lema: «Ni emires ni Roma»
+    lema: "«Legio Patria Nostra» (la Legión es nuestra patria)"
     fuerzas: una legión y los jinetes que se le pasaron
 
 - clave: ZWE_ATOMICA
   seccion: Las formas de las anarquías
   titulo: Eurasia Atómica
-  subtitulo: La estepa y el fuego sucio
+  subtitulo: Estado militar de los Urales y la estepa (posible)
   arbol: ZWE_ATOMICA
   portada: menu/loading/50_ZWE_vs_ASC_los_desoladores_aguantan.dds
   retratos: [ZWE_ataman_grigorenko, ZWE_atom_min_kurchatova, ZWE_atom_gen_sych]
@@ -418,13 +418,13 @@ articulos:
     gobierno: Caudillismo atómico
     jefe: Atamán Oleksandr Grigorenko
     fundacion: un año después de la Horda
-    lema: «El que golpea segundo no golpea nunca»
+    lema: "«Sila v pravde» (la fuerza está en la verdad, en ruso)"
     fuerzas: la Horda y los Desoladores
 
 - clave: ZAN_REPUBLICA
   seccion: Las formas de las anarquías
   titulo: La República Última
-  subtitulo: Nada acá es nuestro, salvo la muralla
+  subtitulo: República de las Tierras Sin Ley (posible)
   arbol: ZAN_ESTADO
   prefijo: [ZAN_e_, ZAN_r_]
   portada: events/meganations_zan_estado.1.dds
@@ -457,13 +457,13 @@ articulos:
     gobierno: República estoica (ciudadanos sorteados)
     jefe: el cónsul sorteado del año
     fundacion: la decisión Formar un Estado
-    lema: «Soportar y abstenerse»
+    lema: "«Sustine et abstine» (soportar y abstenerse; de Epicteto)"
     fuerzas: la milicia ciudadana
 
 - clave: ZAN_LIBERCULTO
   seccion: Las formas de las anarquías
   titulo: Liberculto
-  subtitulo: La iglesia del mercado libre
+  subtitulo: Estado religioso de Ucrania (posible)
   arbol: ZAN_ESTADO
   prefijo: [ZAN_e_, ZAN_l_]
   portada: menu/loading/52_ZAN_la_iglesia_de_liberculto.dds
@@ -496,5 +496,5 @@ articulos:
     gobierno: Teocracia del mercado
     jefe: Profeta-Presidente Lev Rand
     fundacion: la decisión Formar un Estado (desde Kiev)
-    lema: «La libertad no se pide»
+    lema: "«Laissez faire, laissez passer» (dejen hacer, dejen pasar)"
     fuerzas: voluntarios por convicción

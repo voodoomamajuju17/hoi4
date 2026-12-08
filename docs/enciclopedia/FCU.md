@@ -261,11 +261,29 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> La libertad tiene precio. Por suerte, nosotros fijamos los precios.
-> — *Presidenta Valeria Castellane*
+> Estados Unidos de América: marca, bandera, deuda soberana y archivo. Se vende en el estado en que se encuentra.
+> — *Catálogo de la subasta de Nueva York, lote 1, 2063*
 
-> No hacemos la guerra. Facturamos la paz por adelantado.
-> — *Marcus Rourke*
+> Nuestros ciudadanos son accionistas, y los accionistas pueden vender.
+> — *Factores de riesgo, informe anual de la FCU, 2099*
+
+> El mar sube, y no logramos ponerle precio.
+> — *Factores de riesgo, informe anual de la FCU, 2099*
+
+> El dividendo de este trimestre es de 412 créditos por acción. Es menos de lo que esperaban y bastante más de lo que cobran los que se fueron.
+> — *Presidenta Valeria Castellane, junta anual de accionistas, Filadelfia, 2099*
+
+> Si quieren una guerra más barata, consigan otro proveedor. Les aviso que no hay.
+> — *Marcus Rourke, ante el directorio de Obsidian, 2098*
+
+> La vendí por catorce mil créditos. Me alcanzó para el pasaje a Lagos y tres meses de alquiler. No me arrepiento casi nunca.
+> — *Ciudadano que vendió su acción, Ohio, 2098*
+
+> El residente acepta que el agua potable se factura por litro y se descuenta del dividendo trimestral.
+> — *Contrato estándar de residencia de la Unión, cláusula 3*
+
+> La Unión es una sociedad anónima. Sus ciudadanos son sus accionistas y sus leyes, sus estatutos.
+> — *Carta de Filadelfia, artículo 1, 2067*
 
 ---
 

@@ -82,11 +82,8 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> En la selva no hay frentes. Hay árboles, y detrás de cada árbol, uno de los nuestros.
-> — *Coronel Tiago Barbosa*
-
-> La selva cerró la puerta. Del lado de adentro estamos bien.
-> — *Coronel Tiago Barbosa*
+> Disponemos de cuatro mil hombres, ochenta lanchas y ningún mapa actualizado desde 2061.
+> — *Coronel Tiago Barbosa, informe de situación, Manaos, 2100*
 
 ---
 

@@ -92,11 +92,11 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> Nadie se lleva la estepa. La estepa se lleva a todos.
-> — *Atamán Oleksandr Grigorenko*
+> El tren lleva doce vagones de grano y uno de munición. El día que sea al revés, preocúpense.
+> — *Atamán Oleksandr Grigorenko, a sus oficiales, 2099*
 
-> El primer reactor lo prendimos por miedo. El segundo, por costumbre.
-> — *Doctora Ilona Kurchatova*
+> Al que tiene tren se le perdona casi todo.
+> — *Proverbio de la estepa*
 
 ---
 

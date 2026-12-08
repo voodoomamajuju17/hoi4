@@ -1,7 +1,7 @@
 # Crónica del Neo Imperio Romano
 
-> *"La historia es un ciclo. A nosotros nos tocó la parte de reconstruir."*
-> — Imperator Lucius Varro
+> *"No les prometo nada que no se pueda contar."*
+> — Lucius Varro, discurso de Ostia, 2084
 
 ## Un escudo en Ostia
 

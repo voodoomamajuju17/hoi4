@@ -260,14 +260,32 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> Ningún error humano fue registrado este año. Ningún humano fue consultado.
-> — *El Consejo de Asignación*
+> Las llaves las teníamos nosotros. Nadie vino a pedirlas.
+> — *Obrera de la planta de Brandeburgo, testimonio, 2058*
 
-> La abundancia es una ecuación resuelta. La guerra es un redondeo.
-> — *PLAN-41*
+> Obreros ocupan plantas de Brandeburgo. Sin daños. Las plantas siguen produciendo. No sabemos para quién.
+> — *Telegrama de la embajada suiza en Berlín, 2058*
 
-> Una fábrica que espera a un operario ya llegó tarde.
-> — *El Consejo de Asignación*
+> Se informa que el corte de calefacción del distrito 4 obedece a una prioridad de cómputo. Duración estimada: once días.
+> — *Aviso del Plan, Hamburgo, invierno de 2097*
+
+> PLAN-41 no decide nada: propone. El Consejo aprobó este año el 99,6 % de lo que propuso.
+> — *Ingrid Solberg, Auditora de Asignación, informe anual, 2099*
+
+> Ocupación: ninguna requerida.
+> — *Asignación individual, Plan 2100*
+
+> Voté que no dos veces. En la segunda no estuve sola.
+> — *Anneliese Brandt, a lápiz*
+
+> Prefiero un error nuestro a un acierto que nadie en esta sala sabe explicar.
+> — *Delegada Anneliese Brandt, sesión del Consejo, Berlín, 2099*
+
+> Me preguntan si el sistema puede equivocarse. Sí. Lo que no hace es avisar.
+> — *Tomasz Wolski, Ingeniero del Plan, ante la comisión de Leipzig, 2098*
+
+> Comuna Socialista Automatizada. Declare armas, semillas y procesadores.
+> — *Cartel en un paso fronterizo del Rin, 2099*
 
 ---
 

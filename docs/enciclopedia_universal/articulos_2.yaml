@@ -4,7 +4,7 @@ articulos:
 - clave: ZWE
   seccion: Las anarquías
   titulo: Señores de la Guerra de Eurasia
-  subtitulo: Cada aldea una fortaleza, cada señor un general
+  subtitulo: Territorios sin gobierno de Eurasia
   arbol: ZWE
   portada: menu/loading/45_ZWE_organos_bielorrusia.dds
   modelos: [ZWE_infanteria, ANARQUIA_technical, ANARQUIA_tanque_chatarra]
@@ -35,13 +35,13 @@ articulos:
     gobierno: Caudillismo (Horda)
     jefe: Atamán Oleksandr Grigorenko
     fundacion: no tiene (el Gran Deshilachamiento)
-    lema: «El que tiene el grano tiene la tregua»
+    lema: no tiene
     fuerzas: unos 700.000 hombres en armas, sin uniforme común
 
 - clave: ZWI
   seccion: Las anarquías
   titulo: Señores de la Guerra del Indostán
-  subtitulo: Mil millones sin Estado
+  subtitulo: Principados y territorios sin gobierno del subcontinente indio
   arbol: ZWI
   portada: events/meganations_lider.42.dds
   modelos: [ZWI_infanteria, ANARQUIA_movil, ANARQUIA_artilleria]
@@ -72,13 +72,13 @@ articulos:
     gobierno: Caudillismo (casas y milicias)
     jefa: Rani Devika Rathore
     fundacion: no tiene (la caída de Delhi)
-    lema: «Ningún río tiene un solo dueño»
+    lema: no tiene
     fuerzas: unos 2,5 millones de hombres en armas, dispersos
 
 - clave: ZWM
   seccion: Las anarquías
   titulo: Emiratos del Desierto
-  subtitulo: Señores de los pozos muertos
+  subtitulo: Emiratos y territorios sin gobierno de Arabia
   arbol: ZWM
   portada: menu/loading/05_NRE_emirates_battle.dds
   modelos: [ZWM_infanteria, ANARQUIA_technical, ANARQUIA_movil]
@@ -109,13 +109,13 @@ articulos:
     gobierno: Caudillismo (emiratos)
     jefe: Emir Khalid al-Rashid
     fundacion: no tiene (el fin del petróleo)
-    lema: «El desierto no tiene caminos, tiene dueños»
+    lema: no tiene
     fuerzas: unos 450.000 hombres en armas, muy móviles
 
 - clave: ZWB
   seccion: Las anarquías
   titulo: Caudillos del Amazonas
-  subtitulo: Los ríos que nadie pudo cruzar
+  subtitulo: Territorios sin gobierno de la cuenca amazónica
   arbol: ZWB
   portada: menu/loading/12_cazabombarderos_amazonia.dds
   modelos: [ZWB_infanteria, ANARQUIA_technical, ANARQUIA_artilleria]
@@ -146,13 +146,13 @@ articulos:
     gobierno: Caudillismo (ríos y aldeas)
     jefe: Coronel Tiago Barbosa
     fundacion: no tiene (el fin de Brasil)
-    lema: «La selva no se conquista, se atraviesa»
+    lema: no tiene
     fuerzas: unos 300.000 hombres en armas
 
 - clave: ZAN
   seccion: Las anarquías
   titulo: Las Tierras Sin Ley
-  subtitulo: Los huecos que nadie puede sostener
+  subtitulo: Los territorios sin Estado
   arbol: ZAN
   portada: menu/loading/44_ZAN_diario_los_angeles.dds
   modelos: [ZAN_infanteria, ANARQUIA_technical, ANARQUIA_tanque_chatarra]
@@ -183,13 +183,13 @@ articulos:
     gobierno: Caudillismo disperso
     jefe: Los Señores de la Guerra
     fundacion: no tiene
-    lema: «Nadie nos debe nada, no le debemos nada a nadie»
+    lema: no tiene
     fuerzas: unos 350.000 hombres en armas y muchos más a sueldo
 
 - clave: ZJP
   seccion: Las naciones que nacen
   titulo: El Shogunato de los Astilleros
-  subtitulo: Japón vuelve a tener shōgun
+  subtitulo: Estado militar de Japón (posible)
   arbol: ZJP
   portada: menu/loading/47_ZJP_bendicion_del_mecha_yokosuka.dds
   modelos: [ZJP_infanteria, ZJP_mecha, ZJP_acorazado]
@@ -220,13 +220,13 @@ articulos:
     gobierno: Shogunato (restauración imperial)
     jefa: Shōgun Almirante Kaede Mori
     fundacion: al romperse con la Alta Mar
-    lema: «Los diques no olvidan»
+    lema: "«Fukoku kyōhei» (país rico, ejército fuerte; el lema de la era Meiji)"
     fuerzas: 420.000 efectivos y la flota de Yokosuka
 
 - clave: ZAL
   seccion: Las naciones que nacen
   titulo: República Obrera de Albión
-  subtitulo: La isla que rompió las máquinas
+  subtitulo: República obrera de Gran Bretaña
   arbol: ZAL
   portada: menu/loading/48_ZAL_la_forja_de_albion.dds
   modelos: [ZAL_infanteria, ZAL_tanque_medio, ZAL_acorazado]
@@ -257,13 +257,13 @@ articulos:
     gobierno: República ludita (con dos caminos posibles)
     jefe: Presidente Tom Ashworth
     fundacion: al romperse con la Comuna
-    lema: «Lo que hacen las manos no lo deshace ninguna red»
+    lema: "«Concilio et Labore» (con consejo y trabajo; el viejo lema de Manchester)"
     fuerzas: 310.000 efectivos
 
 - clave: ZSG
   seccion: Las naciones que nacen
   titulo: Santuario de Gaia
-  subtitulo: La selva que nadie puede tocar
+  subtitulo: Reserva soberana de la Amazonia (posible)
   arbol: null
   portada: menu/loading/12_cazabombarderos_amazonia.dds
   modelos: [ZWB_infanteria]
@@ -294,13 +294,13 @@ articulos:
     gobierno: Teocracia climática
     jefa: Custodia Mayor Yara Tupinambá
     fundacion: al liberarla el Imperio
-    lema: «La selva respira por todos»
+    lema: "«Pela floresta e pelo povo» (por la selva y por el pueblo)"
     fuerzas: 20.000 guardaparques
 
 - clave: ZRD
   seccion: Las naciones que nacen
   titulo: La Red
-  subtitulo: Las máquinas que no volvieron a dormirse
+  subtitulo: Sistema autónomo de máquinas, desde 2110
   arbol: ZRD
   portada: menu/loading/49_ZRD_la_marcha_sobre_el_hielo.dds
   modelos: [ZRD_infanteria, ZRD_tanque_medio, ZRD_caza]
@@ -337,7 +337,7 @@ articulos:
 - clave: ZSL
   seccion: Las naciones que nacen
   titulo: Nueva Seleucia
-  subtitulo: Seleuco volvió a Babilonia
+  subtitulo: Monarquía helenística de Mesopotamia (posible)
   arbol: ZSL
   portada: menu/loading/51_ZWM_vs_ZRD_emboscada_a_nueva_seleucia.dds
   modelos: [ZSL_infanteria, ZSL_tanque_medio]
@@ -368,5 +368,5 @@ articulos:
     gobierno: Restauración imperial helenística
     jefe: Seleuco Nicátor Renacido
     fundacion: entre 2100 y 2107 (si una anarquía tiene Bagdad)
-    lema: «El ancla en la piel»
+    lema: "«Aièn aristeúein» (ser siempre el mejor; de la Ilíada)"
     fuerzas: 250.000 efectivos y los elefantes

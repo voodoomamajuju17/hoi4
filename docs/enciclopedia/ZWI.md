@@ -81,11 +81,8 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> Mil reyes no hacen un imperio. Pero mil reyes no se rinden juntos.
-> — *Rani Devika Rathore*
-
-> Me ofrecieron una diadema griega. Les recordé que acá ya había coronas cuando Grecia era un rumor.
-> — *Rani Devika Rathore*
+> Jaipur les paga a sus soldados el primer lunes de cada mes. Por eso Jaipur todavía existe.
+> — *Rani Devika Rathore, a la corte de Jaipur, 2100*
 
 ---
 

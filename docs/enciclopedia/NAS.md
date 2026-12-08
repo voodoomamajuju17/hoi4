@@ -254,14 +254,23 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> El sol sale para todos. Pero amanece primero en los Andes.
-> — *Sapa Inti Amaru Quispe II*
+> Once y cuarenta: se abren las nubes sobre la plaza y la gente se arrodilla. Los meteorólogos de la universidad dicen que pasaba un frente.
+> — *Radio Cusco, transmisión de la coronación, 24 de junio de 2068*
 
-> Los cóndores no pelean en el valle. Esperan a que el valle suba.
-> — *Sapa Inti Amaru Quispe II*
+> Mi padre contaba papas.
+> — *El Sapa Inti, ante el quipu*
 
-> El quipu no miente. Solo hay que saber quién hizo los nudos.
-> — *Sapa Inti Amaru Quispe II*
+> Este año el Quelccaya retrocedió cuarenta metros. Le pido a cada ayllu que guarde un tercio del agua de la crecida.
+> — *Sapa Inti Amaru Quispe II, mensaje del Inti Raymi, Cusco, 2099*
+
+> El litio está debajo del salar y el salar es de los que viven arriba. Así dice la ley del Reino, y no está en venta.
+> — *Sumo Sacerdote Tupac Mamani, respuesta a la Unión, 2098*
+
+> Cada ayllu mantiene el tramo de camino que cruza sus tierras. En años de helada, el Reino no le cobra tributo.
+> — *Ley de Caminos del Reino, artículo 1, 2071*
+
+> Este año recuperamos mil doscientas hectáreas de andenes. Rinden menos que los invernaderos de la Unión, pero aguantan una helada sin luz eléctrica.
+> — *Killa Huaman, Guardiana de Andenes, informe anual, 2099*
 
 ---
 

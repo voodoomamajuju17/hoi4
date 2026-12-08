@@ -254,11 +254,23 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> El río no discute con la piedra. La rodea, y un día la piedra ya no está.
-> — *Lin Wenzhao*
+> Nos ordenaron abrir y no abrimos. Al día siguiente vinieron a preguntarnos qué había que hacer.
+> — *Ingeniero de la presa de Xiaolangdi, testimonio, 2074*
 
-> Las compuertas se abren una sola vez. Elegí bien hacia dónde.
-> — *Zhou Mingyuan*
+> El que decide quién riega gobierna, aunque lo llame mantenimiento.
+> — *Memorándum sobre los tres caudales, Wuhan, 2074*
+
+> ¿Y quién decide cuándo hace falta?
+> — *Nota a lápiz en la copia 9 del Memorándum*
+
+> Este año las Tres Gargantas soltaron un 2,1 % menos de agua que lo programado. Nadie en Wuhan lo notó. Ese es nuestro trabajo.
+> — *Director de la Armonía Lin Wenzhao, informe al Directorio, 2099*
+
+> Por mantenimiento, se interrumpe el agua en los distritos 3 y 5 entre las 2 y las 4. Los distritos 3 y 5 votaron en contra del plan de canales.
+> — *Aviso de la Dirección de Caudales, Chongqing, 2099*
+
+> Una ciudad se puede describir en metros cúbicos por segundo. Lo que no entra en esa cifra suele ser lo que la hace estallar.
+> — *Guo Mei, teórica hidráulica, Lecciones de Chongqing, 2088*
 
 ---
 

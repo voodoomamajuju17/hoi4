@@ -293,14 +293,35 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> El bosque no pide permiso para crecer. Nosotros tampoco.
-> — *Emperador Aurelio IV*
+> Pedimos el agua del Iguazú por las buenas durante seis años. Este año dejamos de pedir.
+> — *Aurelio Benítez-Araújo, a la prensa, Puerto Iguazú, 2072*
 
-> El Monte no se conquista. Se pide prestado, y se devuelve con intereses.
-> — *Anahí Quiroga*
+> Yo no vine a tomar la capital. Vine porque acá salía agua de las canillas y en Misiones no.
+> — *Miliciano de las Milicias Verdes, entrevista, Buenos Aires, 2079*
 
-> Mis abuelos talaron el mundo. A mí me toca devolverlo, árbol por árbol, aunque sea a la fuerza.
-> — *Emperador Aurelio IV*
+> La cuba 7 de Zárate rinde cuarenta toneladas de Bioacero por mes y consume el agua de una ciudad de doscientos mil habitantes. Pido que conste en actas.
+> — *Ramiro Vidal, Maestro de Cubas, informe a la corte, 2097*
+
+> Hablo por dos mil guardaparques a los que hace ocho meses no se les paga. Del monte que hable el que lo haya visto este año.
+> — *Anahí Quiroga, asamblea de guardaparques, Posadas, 2099*
+
+> Entré a la Custodia para cuidar las Yungas. Hace tres años que cuido el perímetro de una cuba en Campana.
+> — *Guardaparques anónimo, carta al diario La Custodia, 2098*
+
+> Mi abuelo prometió agua, y cumplió. A mí me toca una promesa más difícil: que alcance para todos.
+> — *Aurelio IV, mensaje de Año Nuevo, Gaia, 2100*
+
+> MENOS CUBAS, MÁS PAN.
+> — *Pintada en un muro de Rosario, 2096*
+
+> Queda prohibida la tala en la cuenca del Paraná, salvo autorización de la Custodia de la Tierra refrendada por el Emperador.
+> — *Ley de Bosques del Imperio, artículo 4, 2082*
+
+> La guarnición entrega sus armas a las Milicias Verdes a cambio de agua para el hospital y la paga de marzo.
+> — *Acta de rendición de la guarnición de Rosario, 2079*
+
+> Llegó la corona. Es de lapacho, pesa dos kilos y la talló un carpintero del barrio en tres días.
+> — *Parte de la Guardia Verde, Corrientes, 2081*
 
 ---
 

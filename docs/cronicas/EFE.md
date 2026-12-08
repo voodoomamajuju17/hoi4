@@ -1,7 +1,7 @@
 # Crónica del Imperio Ecofascista
 
-> *"El bosque no pide permiso para crecer. Nosotros tampoco."*
-> — Emperador Aurelio IV
+> *"Pedimos el agua del Iguazú por las buenas durante seis años. Este año dejamos de pedir."*
+> — Aurelio Benítez-Araújo, a la prensa, Puerto Iguazú, 2072
 
 ## Cuarenta y tres fusiles de caza
 

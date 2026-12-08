@@ -253,14 +253,29 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 ## Frases
 
-> Una aldea sola es una presa. Mil aldeas juntas son un continente.
-> — *Amara Nwosu-Keïta*
+> Se resuelve: un turno de agua por familia y dos para las que tengan enfermos. Se vuelve a votar en la estación seca.
+> — *Acta del consejo de Tillabéri, 2086*
 
-> Nos dejaron los mapas viejos. Nosotros dibujamos rutas nuevas.
-> — *Kwame Diallo*
+> El pozo es de los que toman de él.
+> — *La pared oeste, Tillabéri, 2086*
 
-> El consejo habla despacio, pero cuando decide, decide para siempre.
-> — *Amara Nwosu-Keïta*
+> El que venga de afuera a cambiarlo, primero viene un viernes y habla.
+> — *La pared oeste, Tillabéri, 2086*
+
+> Votaron mil doscientos consejos y novecientos ochenta y uno votaron por mí. Los otros doscientos diecinueve también son la Federación.
+> — *Amara Nwosu-Keïta, discurso de asunción, Lagos, 2093*
+
+> Este año el Sahel cosechó más de lo que puede guardar. Necesitamos silos antes que fusiles.
+> — *Fatou Diop, Ministra de Cosechas, ante el Congreso, 2099*
+
+> EL CONGRESO SE REÚNE LOS VIERNES. LAS GRÚAS ESTÁN PARADAS DESDE EL LUNES.
+> — *Pintada en el puerto de Lagos, 2098*
+
+> Hoy no hubo clase. Los chicos fueron al consejo a contar los baldes.
+> — *Maestra de Tillabéri, cuaderno de clase, 2086*
+
+> Al estadio entraron cuarenta mil delegados. La votación tardó dos días porque cada consejo quiso leer su acta en voz alta.
+> — *Corresponsal de la agencia de Ginebra, Lagos, 2093*
 
 ---
 
