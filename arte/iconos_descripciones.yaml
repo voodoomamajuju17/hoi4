@@ -857,6 +857,8 @@ iconos:
   MEGANATIONS_la_taiga_alimenta: {dibujo: "a basket of fish and grain on the snow, pine trees behind"}
   MEGANATIONS_sobreestiramiento: {dibujo: "a map pinned with too many flags, the pins falling off its edge"}
   MEGANATIONS_sobreestiramiento_grave: {dibujo: "a cracked map of a huge empire, pieces drifting apart"}
+  MEGANATIONS_sobreextension: {dibujo: "an overstretched supply line: a long chain of garrison flags fading into the distance, the last links snapping"}
+  ZRD_a_la_medida: {dibujo: "a tailor's measuring tape wrapped around a factory chimney and a supply crate"}
   MEGANATIONS_heredero_delfin: {dibujo: "a party pin passed from an old hand to a young hand"}
   MEGANATIONS_heredero_mariscal: {dibujo: "a marshal's baton lying on a palace desk"}
   MEGANATIONS_heredero_tribuna: {dibujo: "a microphone on a balcony over a crowd"}

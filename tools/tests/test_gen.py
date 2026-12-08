@@ -2467,7 +2467,8 @@ def test_ai() -> None:
                  # los que más debieran por lore"): también la Unión, Roma, la Comuna y el Directorio
                  and not k.startswith(tuple(f"MEGANATIONS_{t}_" for t in ("HSN", "ZJP", "FCU", "NRE", "ASC", "SHD")))
                  # 2026-11-14: los planes de los puntos de fricción de la HSN y el Shogunato también
-                 and not (k.startswith("MEGANATIONS_MN_friccion_") and ("_HSN_" in k or "_ZJP_" in k))
+                 and not (k.startswith("MEGANATIONS_MN_friccion_")
+                          and any(f"_{t}_" in k for t in ("HSN", "ZJP", "FCU", "NRE", "ASC", "SHD")))
                  and "type = invade" in " ".join(pdx.render(v).split())]
         check("IA: solo las de flota por el lore desembarcan por esta regla (HSN, Shogunato, FCU, NRE, ASC, SHD)",
               not otros, str(otros[:5]))
@@ -5941,8 +5942,9 @@ def test_junta_militar() -> None:
               "set_cosmetic_tag = APF_NACIONALISTAS" in e46 and "end_puppet = ZET" in e46 and "end_puppet = ZSA" in e46
               and "ZET = { if = {" in e46 and "declare_war_on = { target = APF" in e46, e46[-900:])
         check("NRE: el cisma de Oriente", "set_cosmetic_tag = NRE_ORIENTE" in e47 and "modifier = MEGANATIONS_cisma" in e47)
+        # 2026-12-01: las rebeliones cargan su propio árbol (Cono Sur, Valhalla, Oriente...); el de la junta, ninguna
         check("ninguna rebelion es una junta salvo la del Sol Negro",
-              sum(e.count("load_focus_tree") for e in (e40, e41, e43, e45, e46, e47, e49)) == 0)
+              sum(e.count("tree = meganations_junta_focus") for e in (e40, e41, e43, e45, e46, e47, e49)) == 0)
         oa = flat(mod / "common/on_actions/04_meganations_civil_war.txt")
         check("fin de la guerra: le llega al que gano, en las 7 con guerra civil (la Union no tiene)",
               all(f"original_tag = {t} has_global_flag = MEGANATIONS_rebelion_{t} }}" in oa for t in ("EFE", "ASC", "HSN", "NAS", "SHD", "APF", "NRE"))

@@ -268,9 +268,14 @@ def catalog() -> list[dict]:
         for branch in tree["branches"]:
             for f in branch["focuses"]:
                 dest = REPO / "assets" / tag / "goals" / f"{f['id']}.dds"
+                # 2026-12-07: el foco copiado de otro árbol usa el ícono de ese otro país (focus_trees.py lo declara
+                # como sprite propio): no es un pedido de arte
+                icono = str(f.get("icon") or "")
+                ajeno = icono[len("GFX_focus_"):] if icono.startswith("GFX_focus_") else ""
+                prestado = bool(ajeno) and (REPO / "assets" / ajeno.split("_", 1)[0] / "goals" / f"{ajeno}.dds").exists()
                 items.append({
                     "type": "national_focus_icon", "tag": tag, "id": f["id"], "dest": dest,
-                    "done": bool(f.get("icon_asset")) or dest.exists(),
+                    "done": bool(f.get("icon_asset")) or dest.exists() or prestado,
                     "description": f"{f['name']['english']}: {_one_line(f['desc']['english'])}",
                 })
     # 2026-11-13: los enfoques continuos del juego (arte/focos_pin.yaml -> continuos), en estilo pin;

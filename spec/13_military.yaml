@@ -59,19 +59,20 @@ research:
           photo_reconnaisance, air_torpedoe_1, early_ship_hull_carrier, basic_fire_control_system]
     NAS: [tech_mountaineers, mountaineers, tech_mountaineers2,
           iw_medium_airframe, basic_small_airframe, basic_naval_mines, mtg_transport]
-    NRE: [tech_engineers, tech_recon, gw_artillery, interwar_artillery, early_ship_hull_heavy, basic_heavy_battery,
-          iw_large_airframe, early_bombs, basic_heavy_armor_scheme, basic_fire_control_system, mtg_landing_craft]
+    NRE: [tech_engineers, tech_recon, gw_artillery, interwar_artillery, early_ship_hull_heavy, basic_heavy_battery, mtg_landing_craft,
+          iw_large_airframe, early_bombs, basic_heavy_armor_scheme, basic_fire_control_system]
     SHD: [gw_artillery, interwar_artillery, interwar_antiair, interwar_antitank,
           iw_medium_airframe, aa_lmg, basic_naval_mines, basic_cruiser_armor_scheme]
     APF: [tech_engineers, tech_military_police, tech_recon,
           photo_reconnaisance, early_bombs, basic_depth_charges, mtg_transport]
     EFE: [basic_light_tank_chassis, armor_tech_1, engine_tech_1,
           iw_medium_airframe, early_bombs, basic_naval_mines, basic_depth_charges]
-    ASC: [mechanised_infantry, tech_signal_company, tech_recon, early_ship_hull_heavy, basic_heavy_battery,
-          iw_medium_airframe, engines_1, basic_ship_hull_submarine, basic_depth_charges,
-          mtg_landing_craft]   # 2026-12-07: las de flota, con lanchas de desembarco (más planes y más divisiones)
-    FCU: [tech_field_hospital, tech_logistics_company, mechanised_infantry, early_ship_hull_heavy, basic_heavy_battery,
-          iw_large_airframe, aa_lmg, early_ship_hull_carrier, basic_fire_control_system, mtg_landing_craft]
+    # 2026-12-07: las de flota, con lanchas de desembarco (más planes y más divisiones); van antes de las cuatro
+    # últimas, que son las 2 aéreas y 2 navales de 2026-10-09
+    ASC: [mechanised_infantry, tech_signal_company, tech_recon, early_ship_hull_heavy, basic_heavy_battery, mtg_landing_craft,
+          iw_medium_airframe, engines_1, basic_ship_hull_submarine, basic_depth_charges]
+    FCU: [tech_field_hospital, tech_logistics_company, mechanised_infantry, early_ship_hull_heavy, basic_heavy_battery, mtg_landing_craft,
+          iw_large_airframe, aa_lmg, early_ship_hull_carrier, basic_fire_control_system]
   # especialidad -> alternativas de prefijos de pestaña; gana la primera que
   # exista. Las de los DLC primero (el reporte 2026-09-25 mostró que las
   # pestañas viejas armour_folder, air_techs_folder y naval_folder siguen en

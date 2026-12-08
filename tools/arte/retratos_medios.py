@@ -174,6 +174,23 @@ MEDIOS: dict[str, tuple[str, str]] = {
     # 2026-12-04: Nueva Seleucia, la propaganda de la resurrección en el bolsillo de cada uno
     # 2026-12-05: llegaron los 8 como ESTANDARTES de tela (reemplazan a las monedas): ese es el medio desde ahora
     # 2026-12-05: Meridian y el Frente Nacionalista (personajes de FCU y APF: el medio va por el prefijo del id)
+    "CSL": ("ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, "
+            "the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche "
+            "rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky "
+            "blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words "
+            "blurred and illegible.",
+            "each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different "
+            "vignette that fits the person (mountains, river, wheat, ships, horses)"),
+    "VLH": ("CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief "
+            "and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by "
+            "a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low "
+            "winter sun raking across the relief so the face reads.",
+            "each stone a different shape, serpent knot and painted colours, the person with the prop of their role"),
+    "ORI": ("BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and "
+            "stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus "
+            "and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight "
+            "glinting on the gold.",
+            "each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role"),
     "MRD": ("ANNUAL REPORT PAGE: a full glossy page of the Meridian Free Company's annual report lying on a dark desk, "
             "the person in a crisp corporate executive photograph with studio lighting, a thin black-and-orange chevron "
             "band along one edge, a paperclip and a pen on the corner; all small print blurred and illegible.",
