@@ -53,8 +53,11 @@ def revisar(pieza: str, carpeta: pathlib.Path, unidades: pathlib.Path) -> list[s
     tris = sum(len(x.get("tri") or []) // 3 for x in malla.todos() if x.nombre == "mesh")
     # 2026-12-05: lo pedido es hasta 17.000 en infantería y hasta 22.000 en los modelos complicados (vehículos
     # con patas, barcos grandes: los más pesados que andan bien rondan 24.000); se avisa desde 23.000
-    if tris > 23000:
-        out.append(f"{pieza}: {tris} triángulos (lo pedido es hasta 17.000 en infantería y 22.000 en los complicados; pesa en el mapa)")
+    # 2026-12-09 ("mayor cantidad de triángulos posibles, total no aparecen muchos"): las fortalezas terrestres, hasta 50.000
+    tope = 52000 if pieza.endswith("_fortaleza") else 23000
+    if tris > tope:
+        out.append(f"{pieza}: {tris} triángulos (lo pedido es hasta 17.000 en infantería, 22.000 en los complicados y 50.000 "
+                   f"en las fortalezas; pesa en el mapa)")
     faltan = [c for c in ("idle", "move", "attack", "die") if not (unidades / f"{pieza}_{c}.anim").exists()]
     if faltan:
         out.append(f"{pieza}: faltan las animaciones {', '.join(faltan)}")

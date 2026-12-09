@@ -2909,7 +2909,9 @@ def test_modelos_respaldo() -> None:
     check("familias: paracaidista -> infantería; cazatanques y antiaéreo de chasis -> su tanque; tanque pesado -> pesado/medio",
           cadena("paratrooper")[1:] == ["infantry"] and familia("light_tank_destroyer_brigade") == ["light_armor"]
           and familia("medium_tank_aa_brigade") == ["medium_armor", "light_armor"]
-          and familia("heavy_tank_chassis") == ["heavy_armor", "medium_armor"])
+          and familia("heavy_tank_chassis") == ["heavy_armor", "medium_armor"]
+          # 2026-12-09: el crucero terrestre caía en "cruiser" (un barco); él y el superpesado van con la fortaleza
+          and familia("land_cruiser_armor")[0] == "land_cruiser" and familia("super_heavy_tank_chassis")[0] == "land_cruiser")
     check("familias: aviones y barcos (caza pesado, bombardero estratégico, superpesado, submarino crucero)",
           familia("medium_plane_fighter_airframe")[0] == "fighter" and familia("large_plane_airframe")[0] == "heavy_plane"
           and familia("ship_hull_super_heavy") == ["battleship"] and familia("ship_hull_cruiser_submarine") == ["submarine"]

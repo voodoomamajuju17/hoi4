@@ -1,0 +1,188 @@
+# 16 PEDIDOS - MODELOS 3D DE LAS FORTALEZAS TERRESTRES (CRUCEROS TERRESTRES Y SUPERPESADOS) (2026-12-09)
+# Pedido del usuario: "nos faltan los modelos 3D de los superpesados o fortalezas terrestres, tipo el Gran Zimbabue o
+# el Castrum... me refiero a los land cruiser, pero tenemos imágenes hechas para superpesados: usar esas".
+# Para ChatGPT con Blender. Cada pedido trae su imagen de referencia (referencias/fortaleza_<TAG>.png, en este zip):
+# EL MODELO TIENE QUE SER ESA MÁQUINA, en 3D. Va para el crucero terrestre (land cruiser, de Götterdämmerung) y para
+# el superpesado de cada nación: los dos usan el mismo modelo.
+#
+# ESPECIFICACIONES TÉCNICAS
+# - Programa: Blender, exportado con el exportador de Paradox (io_pdx_mesh / "PDX Blender Tools") a .mesh y un .anim
+#   por animación: <id>_idle.anim, <id>_move.anim y <id>_attack.anim. Entregar también el .blend y una vista previa
+#   .png de 3/4.
+# - Escala en metros, frente hacia +Y (yo lo doy vuelta y lo escalo). Largo de referencia: 30 a 40 m (son el doble
+#   de un tanque pesado en el mapa del juego).
+# - ESQUELETO: 50 huesos como máximo, contando la raíz. Pesos de piel limpios (4 huesos por vértice como mucho).
+#   Las orugas o ruedas: un hueso por grupo de ruedas, no uno por rueda. Las torretas: un hueso cada una.
+# - Polígonos: LA MAYOR CANTIDAD POSIBLE, entre 30.000 y 50.000 triángulos (hay pocas en el mapa: pueden ser muy
+#   detalladas). Un solo material (un set de texturas horneadas).
+# - Texturas horneadas en PNG 2048x2048 (como las de los cruceros terrestres del juego): <id>_color.png (con desgaste, barro y hollín, NO colores planos),
+#   <id>_normal.png (OpenGL), <id>_roughness.png y <id>_metallic.png. Yo las paso al formato del juego.
+# - Animaciones IN PLACE (sin movimiento de la raíz: el juego mueve la unidad), 24 fps, idle/move/attack en bucle
+#   sin salto (primer cuadro = último), con aceleración y desaceleración, nunca interpolación lineal robótica.
+#   IDLE (48 cuadros): antenas, banderas y humo se mueven; las torretas giran un poco, una por vez.
+#   MOVE (24 cuadros): las orugas o ruedas (o patas) avanzan con peso, el casco se balancea apenas.
+#   ATTACK (36 cuadros): las torretas apuntan al frente y disparan por turno, con retroceso de los cañones.
+# - Archivos: gfx/models/units/<id>/<id>.mesh + .anim + texturas; gfx/entities/<id>.asset con la entidad que dice
+#   cada pedido (<TAG>_land_cruiser_entity). Yo los conecto al juego.
+# - Estilo: año 2100. Que se lea desde arriba (la cámara del juego mira de arriba): silueta propia de cada nación.
+
+
+## 1
+MODEL_REQUEST
+id: APF_fortaleza
+entity: APF_land_cruiser_entity
+reference_image: referencias/fortaleza_APF.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Gran Zimbabue (Great Zimbabwe Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Great Zimbabwe Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: African peoples' federation: village councils, savanna and rising industry; olive drab with earth red and kente yellow bands. SHAPE AND SILHOUETTE: A huge round wheeled fortress: a low armoured ring-shaped hull on twelve enormous balloon-tyre wheels, an inner raised deck with a central command dome and antenna mast, two medium tank turrets and several machine-gun cupolas on the rim, a working crane at the back, solar panels and cargo on deck; painted bands of red and yellow with kente-like triangles along the hull. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 2
+MODEL_REQUEST
+id: ASC_fortaleza
+entity: ASC_land_cruiser_entity
+reference_image: referencias/fortaleza_ASC.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Dialéctica (Dialectic Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Dialectic Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: automated socialist commune of Europe: white ceramic, signal red, constructivist banners, clean geometry, no crew visible. SHAPE AND SILHOUETTE: A walking factory-fortress: a rectangular white-and-red block on EIGHT tall jointed legs like a giant insect, with chimneys, antenna masts and a hexagonal sensor on top, red vertical banners on its sides, gun turrets at the corners and a hangar underneath that releases small drones. The legs are angular, with red struts. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 3
+MODEL_REQUEST
+id: EFE_fortaleza
+entity: EFE_land_cruiser_entity
+reference_image: referencias/fortaleza_EFE.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Megaterio (Megatherium Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Megatherium Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: eco-fascist green empire of South America: living bio-steel, olive and moss green, hexagonal organic armour plates, gold details. SHAPE AND SILHOUETTE: A colossal tracked tank twice the size of a heavy tank, its hull and turret covered in curved organic bio-steel plates like the shell of a giant armadillo, a long main gun, a huge serrated bulldozer blade at the front and an excavator-like articulated arm on the rear deck; twin track units on each side. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 4
+MODEL_REQUEST
+id: FCU_fortaleza
+entity: FCU_land_cruiser_entity
+reference_image: referencias/fortaleza_FCU.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Monopoly (Monopoly Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Monopoly Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: corporate union of North America: navy blue armour with chrome trim, glowing cyan strips, corporate triangle logos. SHAPE AND SILHOUETTE: A long, boxy armoured land cruiser like a mobile office tower on tracks: four track units, a sleek navy-blue upper hull with a row of tinted windows, chrome edging and cyan light strips, a heavy gun turret at the front and a second one at the back, yellow triangle corporate logos on the side panels. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 5
+MODEL_REQUEST
+id: HSN_fortaleza
+entity: HSN_land_cruiser_entity
+reference_image: referencias/fortaleza_HSN.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Kraken (Kraken Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Kraken Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: sea-trade league of the High Seas: dark petrol-blue naval steel, brass fittings, dockyard cranes, a white compass-star emblem. SHAPE AND SILHOUETTE: A wide, flat-decked land cruiser like a harbour barge on tracks: four separate track units, a riveted petrol-blue hull with brass fittings, two dockyard cranes on deck, three naval gun turrets and many small cupolas, and a white four-pointed star emblem on the side. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 6
+MODEL_REQUEST
+id: NAS_fortaleza
+entity: NAS_land_cruiser_entity
+reference_image: referencias/fortaleza_NAS.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Sacsayhuamán (Sacsayhuamán Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Sacsayhuamán Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: Andean Kingdom of the Sun: sand beige with turquoise, orange and red Andean step patterns, solar panels. SHAPE AND SILHOUETTE: A double-hulled tracked fortress: two long armoured hulls side by side joined into one, each with its own gun turret, solar panels and a small sensor tower on top, a bulldozer blade at the front; the armour painted sand-beige with bold Andean geometric patterns in turquoise, orange and red, and a sun emblem. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 7
+MODEL_REQUEST
+id: NRE_fortaleza
+entity: NRE_land_cruiser_entity
+reference_image: referencias/fortaleza_NRE.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Castrum (Castrum Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Castrum Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: Neo-Roman empire: ivory white and imperial crimson, gold trim, laurel motifs. SHAPE AND SILHOUETTE: A long, sleek super-heavy tank with an elongated low hull and a large turret carrying a very long main gun, ivory armour with deep crimson panels and gold trim lines, two smaller secondary turrets, side skirts over massive tracks; elegant and imperial, like a land battleship. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 8
+MODEL_REQUEST
+id: SHD_fortaleza
+entity: SHD_land_cruiser_entity
+reference_image: referencias/fortaleza_SHD.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Taishan (Taishan Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Taishan Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: Sino-Harmonious Directorate: grey reinforced concrete and steel, flat engineering surfaces, no ornament. SHAPE AND SILHOUETTE: A gigantic grey armoured slab, like a dam section or a bunker on tracks: flat sloped walls of reinforced plates, a short heavy gun sticking out of an embrasure in the front, small turrets on the roof, four broad track units. It must look engineered, heavy and unadorned. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 9
+MODEL_REQUEST
+id: ZAL_fortaleza
+entity: ZAL_land_cruiser_entity
+reference_image: referencias/fortaleza_ZAL.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Stonehenge (Stonehenge Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Stonehenge Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: Workers' Republic of Albion: gothic Victorian industry, soot, brass, dark green and oxblood red, chimneys and domes. SHAPE AND SILHOUETTE: A moving gothic cathedral-factory: a tall tracked base carrying pointed towers, a brass dome, brick chimneys pouring smoke and several old-fashioned gun turrets on the walls, dark green and oxblood panels with round red-and-white roundels; steampunk but believable heavy industry. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 10
+MODEL_REQUEST
+id: ZAN_fortaleza
+entity: ZAN_land_cruiser_entity
+reference_image: referencias/fortaleza_ZAN.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Basurero (Junkyard Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Junkyard Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: the lawless lands: scrap metal, rust, hazard stripes, junk welded together. SHAPE AND SILHOUETTE: A junkyard fortress on tracks: a pile of welded scrap, shipping containers, car wrecks and pipes on a huge tracked chassis, a giant toothed scoop at the front like a jaw painted with yellow-black hazard stripes, a crane carrying a wrecked car, smokestacks, a skull painted on a plate, several mismatched turrets. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 11
+MODEL_REQUEST
+id: ZJP_fortaleza
+entity: ZJP_land_cruiser_entity
+reference_image: referencias/fortaleza_ZJP.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Daibutsu (Daibutsu Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Daibutsu Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: Shipyard Shogunate of Japan: black lacquered steel, crimson and gold, rising-sun banners. SHAPE AND SILHOUETTE: A tracked fortress carrying a giant seated Buddha-like guardian statue in black armour plates on its back (a temple on tracks), flanked by two long naval guns, dockyard cranes at the corners and crimson rising-sun banners; the base is a massive black tracked hull with gold edging. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 12
+MODEL_REQUEST
+id: ZRD_fortaleza
+entity: ZRD_land_cruiser_entity
+reference_image: referencias/fortaleza_ZRD.png (adjuntar: es la máquina a modelar)
+name: El Termitero (The Termite Mound)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'The Termite Mound'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: La Red, the machine network: black chrome, bone white, icy cyan sensor lights, frost; never a face, never green. SHAPE AND SILHOUETTE: A colossal pyramid-shaped mound of overlapping black-chrome blades and plates, like a termite mound grown out of machine parts, resting on many long curved bone-white claw legs around its base; clusters of small icy-cyan lights between the plates. No crew, no hatches, no wheels, no tracks. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 13
+MODEL_REQUEST
+id: ZWB_fortaleza
+entity: ZWB_land_cruiser_entity
+reference_image: referencias/fortaleza_ZWB.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Sumaúma (Sumaúma Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Sumaúma Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: Amazon warlords: living tree, moss, rusty iron, river boats. SHAPE AND SILHOUETTE: A giant kapok tree (sumaúma) turned into a fortress and mounted on tracked roots: the trunk wrapped in iron plates, tree-house platforms with guns in the branches, moss hanging from the canopy, the buttress roots ending in four rusty track units, and a ladder crane at the side. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 14
+MODEL_REQUEST
+id: ZWE_fortaleza
+entity: ZWE_land_cruiser_entity
+reference_image: referencias/fortaleza_ZWE.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Rodante del Hetman (Hetman's Rolling Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Hetman's Rolling Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: Eurasian steppe warlords: rusted steel, onion domes, red banners, coal smoke. SHAPE AND SILHOUETTE: A long armoured train-like fortress on six track units: an onion-domed Orthodox-style tower in the middle, smokestacks pouring black smoke, several heavy gun turrets, ragged red banners on masts, riveted rusty armour plates and a plough blade at the front. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 15
+MODEL_REQUEST
+id: ZWI_fortaleza
+entity: ZWI_land_cruiser_entity
+reference_image: referencias/fortaleza_ZWI.png (adjuntar: es la máquina a modelar)
+name: Fortaleza Rajgarh (Rajgarh Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Rajgarh Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: Indian principalities: Rajput palace architecture, pink sandstone, saffron flags, gold, elephants. SHAPE AND SILHOUETTE: A Rajput palace on tracks: pink sandstone walls with arches, domed chhatri pavilions and saffron flags on top, gun barrels in the windows, painted elephants and flower garlands on the front armour, a huge tracked base under the palace. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+
+## 16
+MODEL_REQUEST
+id: ZWM_fortaleza
+entity: ZWM_land_cruiser_entity
+reference_image: referencias/fortaleza_ZWM.png (adjuntar: es la máquina a modelar)
+name: Fortaleza del Pozo (Wellhead Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Wellhead Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: Desert emirates: gold and sand, oil refinery, burning flare stacks, eagle emblem. SHAPE AND SILHOUETTE: A wheeled oil-refinery fortress: a long sand-and-gold hull on twelve huge desert wheels carrying refinery towers, pipes, pumpjacks and a burning flare stack, gun turrets among the pipes, black tiger-stripe camouflage and a golden eagle emblem on the front. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
+animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.

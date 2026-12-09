@@ -26,6 +26,8 @@ ESCALA = {
     "infantry": ("humano", 0), "marine": ("humano", 0), "mountaineers": ("humano", 0),
     "cavalry": ("largo", 7.0),     # las nuestras son motos y bestias de 3 a 5 m: a 3,2x pasaban de 15
     "light_armor": ("largo", 3.6), "medium_armor": ("largo", 4.4), "heavy_armor": ("largo", 5.2),
+    # 2026-12-09: las fortalezas terrestres (superpesados y cruceros terrestres), el doble de un tanque pesado
+    "land_cruiser": ("largo", 8.5),
     "mecha": ("largo", 5.2), "gliptodonte": ("largo", 5.2), "onagro": ("largo", 5.2),
     "armored_car": ("largo", 3.6), "mechanized": ("largo", 4.6), "amphibious_mechanized": ("largo", 4.6),
     "kiboko": ("largo", 4.6), "motorized": ("largo", 4.6), "centinela": ("largo", 4.0),
@@ -260,6 +262,9 @@ SPRITES = {
     "battleship": ["battleship"], "carrier": ["carrier"], "submarine": ["submarine"], "convoy": ["convoy"],
     # 2026-11-24: los trenes del mundo 2100 (arte/pedidos_fijos/60_modelos_3d_mundo_2100.txt, parte C)
     "railway_gun": ["railway_gun"], "armored_train": ["armored_train"],
+    # 2026-12-09 ("nos faltan los modelos 3D de los superpesados... me refiero a los land cruiser"): la fortaleza
+    # terrestre de cada nación (arte/pedidos_fijos/69_modelos_3d_fortalezas.txt); sin modelo, su tanque pesado
+    "land_cruiser": ["land_cruiser", "heavy_armor", "medium_armor"],
 }
 # lista del diseñador -> (sprite, filtro de batallón)
 DISENADOR = [
@@ -282,7 +287,10 @@ ANARQUIAS = ("ZWE", "ZWI", "ZWM", "ZWB", "ZAN")
 # (palabras del nombre -> nuestros sprites, en orden). La primera regla que coincide gana.
 FAMILIAS: list[tuple[tuple[str, ...], list[str]]] = [
     # las variantes de un chasis de tanque (cazatanques, autopropulsada, antiaérea) se ven como su tanque
-    (("super_heavy_tank", "super_heavy_armor", "heavy_tank", "heavy_armor", "modern_tank", "modern_armor"), ["heavy_armor", "medium_armor"]),
+    # 2026-12-09: el crucero terrestre (land_cruiser_armor, Götterdämmerung) caía en la regla de "cruiser" y se
+    # dibujaba con el crucero ligero (un barco); él y el superpesado usan la fortaleza terrestre de cada nación
+    (("land_cruiser", "super_heavy_tank", "super_heavy_armor"), ["land_cruiser", "heavy_armor", "medium_armor"]),
+    (("heavy_tank", "heavy_armor", "modern_tank", "modern_armor"), ["heavy_armor", "medium_armor"]),
     (("amphibious_tank", "amphibious_armor"), ["amphibious_mechanized", "light_armor"]),
     (("light_tank", "light_armor"), ["light_armor"]),
     (("medium_tank", "medium_armor"), ["medium_armor", "light_armor"]),
@@ -304,7 +312,7 @@ FAMILIAS: list[tuple[tuple[str, ...], list[str]]] = [
     (("medium_plane", "tactical", "bomber"), ["medium_plane", "tactical_bomber"]),
     (("small_plane", "light_plane", "jet", "scout_plane", "helicopter"), ["fighter", "light_plane"]),
     (("anti_air", "_aa"), ["anti_air", "artillery"]),
-    (("super_heavy",), ["heavy_armor", "medium_armor"]),
+    (("super_heavy",), ["land_cruiser", "heavy_armor", "medium_armor"]),
     (("amphibious",), ["amphibious_mechanized", "mechanized"]),
     (("armored_car",), ["armored_car", "light_armor"]),
     (("armor", "tank"), ["medium_armor", "light_armor"]),
