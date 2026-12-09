@@ -3,9 +3,20 @@
 #     Pedido (captura de "Detalles de líder" de Sila Kuptana): "Hay que rediseñar este panel, todos sus íconos, los
 #     efectos e imagen en general. No tengas miedo de intentar algo medio radical."
 #
-#     Los rasgos del árbol de generales son los del juego (common/unit_leader/00_traits.txt): lo que hace que se
-#     ganen (experiencia, requisitos, padres, exclusiones) queda como está. Acá se cambia lo que hacen, cómo se
-#     llaman y cómo se ven:
+#     2026-12-09, segunda vuelta: "Están medio parecidos los árboles. Ponele un poco más de guerra del futuro, sin
+#     exagerar, y pensá out of the box en general". El árbol ya no es el del juego con otros nombres:
+#       - ramas nuevas de 2100 (guerra electrónica, red de sensores, enjambres, escolta de drones, barreras
+#         inteligentes, exoesqueletos, logística autónoma, mando asistido por IA) y tres de clima de este siglo
+#         (calor extremo, costas anegadas, megaciudades);
+#       - bifurcaciones: en cada par marcado en `arbol` se elige uno y el otro queda cerrado (exploración o enjambre,
+#         IA o mando por misión, ruptura o armas combinadas, trinchera o exoesqueleto, ciclo corto o metódico...);
+#       - el orden del árbol arma escuelas: Estado mayor abre la guerra electrónica, los sensores y la logística;
+#         la caballería de drones va arriba, la infantería y las fuerzas especiales abajo.
+#     Los rasgos nuevos se arman copiando un rasgo del juego del mismo tipo (`plantilla`: cómo se gana, la IA) y
+#     cambiándole el padre, el lugar, los efectos y el ícono.
+#
+#     Los rasgos del árbol de generales son los del juego (common/unit_leader/00_traits.txt). Acá se cambia lo que
+#     hacen, cómo se llaman, dónde están y cómo se ven:
 #       - efectos: cada rasgo tiene una identidad clara y muchos tienen un costo (un tanquista gasta más
 #         hidrógeno; un planificador metódico tarda más). El armado (tools/gen/emitters/rasgos_mando.py) saca del
 #         rasgo del juego sus modificadores y bloques de terreno y pone estos. Un modificador que el juego
@@ -47,10 +58,10 @@ rasgos:
   efectos: {army_armor_speed_factor: 0.1, army_armor_attack_factor: 0.05, army_fuel_consumption_factor: 0.05}
 - id: cavalry_leader
   rama: trayectoria
-  nombre: {english: Light Cavalry, spanish: Caballería ligera}
+  nombre: {english: Drone Rider, spanish: Jinete de drones}
   desc:
-    english: Led motorcycle and drone screens ahead of the line. Sees further and hits first.
-    spanish: Mandó las pantallas de motos y drones por delante de la línea. Ve más lejos y pega primero.
+    english: Led the drone screens that run ahead of the line on light vehicles. Sees further and hits first.
+    spanish: Mandó las pantallas de drones que van por delante de la línea en vehículos ligeros. Ve más lejos y pega primero.
   efectos: {cavalry_attack_factor: 0.1, recon_factor: 0.1}
 - id: trait_engineer
   rama: trayectoria
@@ -163,10 +174,10 @@ rasgos:
   efectos: {paradrop_organization_factor: 0.15, special_forces_attack_factor: 0.05}
 - id: camouflage_expert
   rama: especialidad
-  nombre: {english: Concealment, spanish: Ocultamiento}
+  nombre: {english: Low Signature, spanish: Baja firma}
   desc:
-    english: Thermal blankets, decoys and radio silence. Enemy aircraft find less to hit.
-    spanish: Mantas térmicas, señuelos y silencio de radio. La aviación enemiga encuentra menos a qué tirarle.
+    english: Thermal blankets, inflatable decoys and radio silence. Satellites and drones find less to hit.
+    spanish: Mantas térmicas, señuelos inflables y silencio de radio. Satélites y drones encuentran menos a qué tirarle.
   efectos: {enemy_army_bonus_air_superiority_factor: -0.15}
 - id: expert_improviser
   rama: especialidad
@@ -343,3 +354,179 @@ rasgos:
     english: Has fought everywhere. No ground comes as a surprise any more.
     spanish: Peleó en todas partes. Ya no lo sorprende ningún terreno.
   efectos: {terrain_penalty_reduction: 0.2}
+
+# --- Rasgos nuevos de 2100 (se arman copiando la plantilla del juego) ------------------------------------------
+- id: mn_guerra_electronica
+  nuevo: true
+  plantilla: combined_arms_expert
+  rama: especialidad
+  nombre: {english: Electronic Warfare, spanish: Guerra electrónica}
+  desc:
+    english: Jams the enemy's drone links and listens to its radios. The other side fights half blind and a step late.
+    spanish: Interfiere los enlaces de los drones enemigos y escucha sus radios. El otro bando pelea medio ciego y un paso tarde.
+  efectos: {initiative_factor: 0.1, enemy_army_bonus_air_superiority_factor: -0.1, coordination_bonus: 0.05}
+- id: mn_red_de_sensores
+  nuevo: true
+  plantilla: combined_arms_expert
+  rama: especialidad
+  nombre: {english: Sensor Grid, spanish: Red de sensores}
+  desc:
+    english: Seismic sensors, cheap cameras and a dozen relays laid along the front. The artillery fires at what the grid sees.
+    spanish: Sensores sísmicos, cámaras baratas y una docena de repetidoras a lo largo del frente. La artillería tira a lo que ve la red.
+  efectos: {recon_factor: 0.2, army_artillery_attack_factor: 0.08}
+- id: mn_enjambre_ataque
+  nuevo: true
+  plantilla: cavalry_expert
+  rama: especialidad
+  nombre: {english: Strike Swarm, spanish: Enjambre de ataque}
+  desc:
+    english: Turns the scouts into weapons. Hundreds of loitering munitions go in ahead of the assault, and every one of them has to be resupplied.
+    spanish: Convierte a los exploradores en armas. Cientos de municiones merodeadoras entran antes del asalto, y cada una hay que reponerla.
+  efectos: {cavalry_attack_factor: 0.1, breakthrough_factor: 0.05, supply_consumption_factor: 0.05}
+- id: mn_escolta_drones
+  nuevo: true
+  plantilla: combined_arms_expert
+  rama: especialidad
+  nombre: {english: Drone Escort, spanish: Escolta de drones}
+  desc:
+    english: Every tank troop travels under its own small swarm, which shoots down what comes at it from above.
+    spanish: Cada sección de tanques va bajo su propio enjambre chico, que derriba lo que le cae desde arriba.
+  efectos: {army_armor_defence_factor: 0.1, enemy_army_bonus_air_superiority_factor: -0.1}
+- id: mn_barreras
+  nuevo: true
+  plantilla: scavenger
+  rama: especialidad
+  nombre: {english: Smart Barriers, spanish: Barreras activas}
+  desc:
+    english: Mines that switch on and off by radio, and wire that reports where it was cut. The enemy pays for every metre.
+    spanish: Minas que se prenden y se apagan por radio, y alambrado que avisa dónde lo cortaron. El enemigo paga cada metro.
+  efectos: {army_defence_factor: 0.07, dig_in_speed_factor: 0.15}
+- id: mn_exoesqueleto
+  nuevo: true
+  plantilla: ambusher
+  rama: especialidad
+  nombre: {english: Exoskeletons, spanish: Exoesqueletos}
+  desc:
+    english: Powered frames on the riflemen. They carry twice the load and walk twice as far, as long as the batteries keep coming.
+    spanish: Armazones motorizados sobre los fusileros. Cargan el doble y caminan el doble, mientras sigan llegando baterías.
+  efectos: {army_infantry_attack_factor: 0.1, army_speed_factor: 0.05, supply_consumption_factor: 0.05}
+- id: mn_logistica_autonoma
+  nuevo: true
+  plantilla: logistics_wizard
+  rama: alto_mando
+  nombre: {english: Autonomous Supply, spanish: Logística autónoma}
+  desc:
+    english: Driverless convoys and cargo drones run day and night. Units keep fighting when the roads are cut.
+    spanish: Convoyes sin chofer y drones de carga que andan día y noche. Las unidades siguen peleando cuando cortan los caminos.
+  efectos: {out_of_supply_factor: -0.15, attrition: -0.05, army_fuel_consumption_factor: -0.05}
+- id: mn_mando_ia
+  nuevo: true
+  plantilla: fast_planner
+  rama: alto_mando
+  nombre: {english: AI-Assisted Command, spanish: Mando con IA}
+  desc:
+    english: A staff model drafts every plan and every order. Faster and better coordinated, and the troops know a machine is choosing for them.
+    spanish: Un modelo de estado mayor redacta cada plan y cada orden. Más rápido y mejor coordinado, y la tropa sabe que elige una máquina.
+  efectos: {planning_speed: 0.2, coordination_bonus: 0.1, army_morale_factor: -0.05}
+- id: mn_mando_mision
+  nuevo: true
+  plantilla: fast_planner
+  rama: alto_mando
+  nombre: {english: Mission Command, spanish: Mando por misión}
+  desc:
+    english: Gives the goal and leaves the how to the officer on the spot. Slower to plan, quicker to react when the plan breaks.
+    spanish: Da el objetivo y deja el cómo al oficial que está ahí. Planifica más lento y reacciona más rápido cuando el plan se rompe.
+  efectos: {initiative_factor: 0.15, army_org_factor: 0.03, max_planning: -0.05}
+- id: mn_calor_extremo
+  nuevo: true
+  plantilla: winter_expert
+  xp_de: desert_fox
+  rama: terreno
+  nombre: {english: Extreme Heat, spanish: Calor extremo}
+  desc:
+    english: Has fought through summers of fifty-two degrees. Moves at night, cools the batteries and rations the water by the hour.
+    spanish: Peleó en veranos de cincuenta y dos grados. Se mueve de noche, enfría las baterías y raciona el agua por hora.
+  efectos: {heat_attrition_factor: -0.4, acclimatization_hot_climate_gain_factor: 0.25}
+- id: mn_costas_anegadas
+  nuevo: true
+  plantilla: winter_expert
+  xp_de: swamp_fox
+  rama: terreno
+  nombre: {english: Drowned Coasts, spanish: Costas anegadas}
+  desc:
+    english: The coastal plains the sea took back in the 2070s. Fights from boats between flooded towns.
+    spanish: Las llanuras costeras que el mar recuperó en los setenta. Pelea desde lanchas entre pueblos inundados.
+  terreno: {marsh: {attack: 0.1, movement: 0.15}, plains: {movement: 0.05}}
+- id: mn_megaciudad
+  nuevo: true
+  plantilla: winter_expert
+  xp_de: urban_assault_specialist
+  rama: terreno
+  nombre: {english: Megacities, spanish: Megaciudades}
+  desc:
+    english: Cities of thirty million, with towers, tunnels and undercity. Knows that every building is a fortress and every subway line a road.
+    spanish: Ciudades de treinta millones, con torres, túneles y ciudad de abajo. Sabe que cada edificio es una fortaleza y cada línea de subte un camino.
+  terreno: {urban: {attack: 0.1, defence: 0.1, movement: 0.1}}
+
+# --- El árbol: [fila, columna, padre (null = ninguno), [excluye]] ---------------------------------------------
+# Columnas: 0 Trayectoria, 1 Especialidad, 2 Alto mando. Los pares excluyentes van uno abajo del otro (el juego
+# dibuja la flecha entre los dos).
+arbol:
+  organizer: [0, 0, null]
+  logistics_wizard: [0, 2, organizer]
+  mn_guerra_electronica: [1, 1, organizer]
+  mn_logistica_autonoma: [1, 2, organizer]
+  mn_red_de_sensores: [2, 1, organizer]
+  fast_planner: [2, 2, organizer, [thorough_planner]]
+  thorough_planner: [3, 2, organizer, [fast_planner]]
+  cavalry_leader: [4, 0, null]
+  cavalry_expert: [4, 1, cavalry_leader, [mn_enjambre_ataque]]
+  mn_mando_ia: [4, 2, null, [mn_mando_mision]]
+  mn_enjambre_ataque: [5, 1, cavalry_leader, [cavalry_expert]]
+  mn_mando_mision: [5, 2, null, [mn_mando_ia]]
+  panzer_leader: [6, 0, null]
+  panzer_expert: [6, 1, panzer_leader, [combined_arms_expert]]
+  aggressive_assaulter: [6, 2, null, [unyielding_defender]]
+  combined_arms_expert: [7, 1, panzer_leader, [panzer_expert]]
+  unyielding_defender: [7, 2, null, [aggressive_assaulter]]
+  mn_escolta_drones: [8, 1, panzer_leader]
+  offensive_doctrine: [8, 2, null, [defensive_doctrine]]
+  trait_engineer: [9, 0, null]
+  fortress_buster: [9, 1, trait_engineer, [scavenger]]
+  defensive_doctrine: [9, 2, null, [offensive_doctrine]]
+  scavenger: [10, 1, trait_engineer, [fortress_buster]]
+  organisational_leader: [10, 2, null]
+  mn_barreras: [11, 1, trait_engineer]
+  inspirational_leader: [11, 2, null]
+  infantry_leader: [12, 0, null]
+  infantry_expert: [12, 1, infantry_leader, [mn_exoesqueleto]]
+  expert_delegator: [12, 2, null]
+  mn_exoesqueleto: [13, 1, infantry_leader, [infantry_expert]]
+  skilled_staffer: [13, 2, null]
+  ambusher: [14, 1, infantry_leader]
+  naval_invader: [15, 0, null]
+  invader_ii: [15, 1, naval_invader]
+  naval_liason: [16, 1, naval_invader]
+  commando: [17, 0, null]
+  skirmisher: [17, 1, commando]
+  paratrooper: [18, 1, commando]
+  camouflage_expert: [19, 1, commando]
+  expert_improviser: [20, 1, commando]
+  guerilla_fighter: [21, 1, commando]
+  jaeger: [22, 1, commando]
+
+# El de terreno: [fila, columna, padre] (el padre solo en los nuevos; los del juego conservan el suyo)
+arbol_terreno:
+  desert_fox: [0, 0]
+  mn_calor_extremo: [0, 1, desert_fox]
+  swamp_fox: [1, 0]
+  mn_costas_anegadas: [1, 1, swamp_fox]
+  hill_fighter: [2, 0]
+  trait_mountaineer: [3, 0]
+  adaptable: [3, 1]
+  urban_assault_specialist: [4, 0]
+  mn_megaciudad: [4, 1, urban_assault_specialist]
+  ranger: [5, 0]
+  jungle_rat: [6, 0]
+  winter_specialist: [7, 0]
+  winter_expert: [7, 1]

@@ -31,6 +31,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 SALIDA = REPO / "assets" / "ui" / "rasgos_piel" / "gfx" / "interface"
+# los rasgos nuevos (mn_*) no pisan una textura del juego: van aparte, con su propio sprite
+NUEVOS = REPO / "assets" / "ui" / "rasgos_nuevos"
 
 # --- colores -------------------------------------------------------------------------------------------------
 MARFIL = "#efe6cf"
@@ -179,6 +181,55 @@ DIBUJOS: dict[str, str] = {
                   '<rect x="26" y="40" width="8" height="34"/>' + _copo(70, 36, 24, 6),
     "rosa": f'<circle cx="50" cy="50" r="30" {S} stroke-width="6"/>'
             '<path d="M50 4 L59 41 L96 50 L59 59 L50 96 L41 59 L4 50 L41 41 Z"/>',
+    # rasgos nuevos de 2100
+    "interferencia": '<path d="M30 92 L40 30 H48 L58 92 Z M34 66 H54" fill="none" stroke="currentColor" stroke-width="6" '
+                     'stroke-linejoin="round"/><circle cx="44" cy="24" r="7"/>'
+                     f'<path d="M62 16 Q74 26 62 40 M70 8 Q90 26 70 48" {S} stroke-width="6"/>'
+                     f'<path d="M84 52 L70 64 L82 70 L66 86" {S} stroke-width="7"/>',
+    "sensores": f'<path d="M18 26 L50 14 L82 26 L74 64 L50 88 L26 64 Z M50 14 L50 50 L18 26 M50 50 L82 26 M50 50 L26 64 '
+                f'M50 50 L74 64 M50 50 L50 88" {S} stroke-width="4"/>'
+                + "".join(f'<circle cx="{x}" cy="{y}" r="8"/>' for x, y in
+                          ((18, 26), (50, 14), (82, 26), (74, 64), (50, 88), (26, 64)))
+                + f'<circle cx="50" cy="50" r="12"/><circle cx="50" cy="50" r="5" fill="{F}"/>',
+    "enjambre": "".join(f'<path d="M{x} {y} l18 6 l-12 4 l-4 12 Z"/>' for x, y in
+                        ((10, 10), (40, 6), (24, 34), (56, 30), (8, 58), (40, 58), (70, 54), (58, 80)))
+                + _arrow(70, 20, 92, 42, 5, 12),
+    "escolta": '<path d="M10 76 H90 L82 92 H18 Z"/><path d="M18 64 H74 L84 76 H10 Z"/><path d="M32 52 H56 L62 64 H28 Z"/>'
+               + "".join(f'<g transform="translate({x} {y})"><path d="M-9 -9 L9 9 M9 -9 L-9 9" {S} stroke-width="4"/>'
+                         f'<circle cx="-9" cy="-9" r="5"/><circle cx="9" cy="-9" r="5"/><circle cx="-9" cy="9" r="5"/>'
+                         f'<circle cx="9" cy="9" r="5"/></g>' for x, y in ((22, 22), (50, 14), (78, 22))),
+    "alambrado": f'<path d="M4 60 H96" {S} stroke-width="5"/>'
+                 + "".join(f'<circle cx="{x}" cy="50" r="14" {S} stroke-width="5"/>' for x in (18, 40, 62, 84))
+                 + f'<path d="M10 90 L18 78 L26 90 M42 90 L50 78 L58 90 M74 90 L82 78 L90 90" {S} stroke-width="5"/>'
+                 + '<circle cx="50" cy="18" r="10"/>'
+                 + f'<path d="M50 4 V8 M36 18 H40 M60 18 H64" {S} stroke-width="4"/>',
+    "exo": '<circle cx="50" cy="12" r="9"/><rect x="38" y="24" width="24" height="30" rx="5"/>'
+           f'<path d="M40 30 L24 50 L30 66 M60 30 L76 50 L70 66 M44 54 L36 74 L38 94 M56 54 L64 74 L62 94" {S} stroke-width="7"/>'
+           + "".join(f'<circle cx="{x}" cy="{y}" r="5" fill="{F}" stroke="currentColor" stroke-width="3"/>'
+                     for x, y in ((24, 50), (76, 50), (36, 74), (64, 74))),
+    "dron_carga": f'<path d="M20 20 L80 20 M50 20 V36" {S} stroke-width="6"/>'
+                  '<ellipse cx="20" cy="14" rx="16" ry="5"/><ellipse cx="80" cy="14" rx="16" ry="5"/>'
+                  '<rect x="38" y="30" width="24" height="12" rx="4"/>'
+                  f'<path d="M42 42 L34 56 M58 42 L66 56" {S} stroke-width="4"/>'
+                  '<rect x="26" y="56" width="48" height="36" rx="3"/>'
+                  f'<path d="M26 70 H74 M50 56 V92" stroke="{F}" stroke-width="4"/>',
+    "chip": '<rect x="24" y="24" width="52" height="52" rx="6"/>'
+            + "".join(f'<path d="M{x} 6 V22 M{x} 78 V94 M6 {x} H22 M78 {x} H94" {S} stroke-width="5"/>' for x in (36, 50, 64))
+            + f'<circle cx="50" cy="50" r="12" fill="{F}"/><circle cx="50" cy="50" r="5"/>',
+    "mision": f'<path d="M74 10 V54" {S} stroke-width="6"/><path d="M78 12 H96 L90 22 L96 32 H78 Z"/>'
+              f'<path d="M10 90 C20 60 44 76 52 56" {S} stroke-width="7" stroke-dasharray="1 12"/>'
+              + _arrow(44, 66, 66, 48, 7, 16),
+    "calor": f'<rect x="20" y="10" width="20" height="62" rx="10" {S} stroke-width="7"/><circle cx="30" cy="78" r="15"/>'
+             '<rect x="26" y="22" width="8" height="52"/><circle cx="72" cy="38" r="14"/>'
+             f'<path d="M72 10 V16 M72 60 V66 M44 38 H50 M94 38 H100 M53 19 L57 23 M87 53 L91 57 M91 19 L87 23 M57 53 L53 57" '
+             f'{S} stroke-width="5"/>',
+    "anegado": '<path d="M14 46 L50 16 L86 46 Z"/><rect x="24" y="44" width="52" height="22"/>'
+               f'<rect x="44" y="50" width="12" height="16" fill="{F}"/>' + _olas(70, 7) + _olas(86, 7),
+    "megaciudad": '<rect x="6" y="34" width="14" height="44"/><rect x="22" y="12" width="14" height="66"/>'
+                  '<rect x="38" y="2" width="12" height="76"/><rect x="52" y="20" width="14" height="58"/>'
+                  '<rect x="68" y="8" width="12" height="70"/><rect x="82" y="40" width="14" height="38"/>'
+                  f'<path d="M4 84 H96" {S} stroke-width="4"/><rect x="14" y="88" width="72" height="10" rx="5"/>'
+                  f'<rect x="22" y="91" width="56" height="4" fill="{F}"/>',
     # personales
     "caballo": '<path d="M28 92 H76 V82 H70 C70 62 76 50 74 34 C72 20 60 10 46 10 L42 2 L36 14 C28 20 20 32 18 46 '
                'L30 54 L42 46 C44 54 36 64 34 82 H28 Z"/><circle cx="46" cy="24" r="4" fill="var(--campo)"/>',
@@ -256,6 +307,12 @@ ICONOS: dict[str, tuple[str, str, str | None]] = {
     "urban_assault_specialist": ("terreno", "ciudad", "urban"), "ranger": ("terreno", "bosque", "forest"),
     "jungle_rat": ("terreno", "palmera", "jungle"), "winter_specialist": ("terreno", "copo", "cold"),
     "winter_expert": ("terreno", "termometro", "cold"), "adaptable": ("terreno", "rosa", "all"),
+    "mn_guerra_electronica": ("especialidad", "interferencia", None), "mn_red_de_sensores": ("especialidad", "sensores", None),
+    "mn_enjambre_ataque": ("especialidad", "enjambre", None), "mn_escolta_drones": ("especialidad", "escolta", None),
+    "mn_barreras": ("especialidad", "alambrado", None), "mn_exoesqueleto": ("especialidad", "exo", None),
+    "mn_logistica_autonoma": ("alto_mando", "dron_carga", None), "mn_mando_ia": ("alto_mando", "chip", None),
+    "mn_mando_mision": ("alto_mando", "mision", None), "mn_calor_extremo": ("terreno", "calor", "desert"),
+    "mn_costas_anegadas": ("terreno", "anegado", "marsh"), "mn_megaciudad": ("terreno", "megaciudad", "urban"),
     # personales (no están en el árbol: salen en la lista de rasgos del costado)
     "brilliant_strategist": ("personal", "caballo", None), "inflexible_strategist": ("personal", "torre", None),
     "politically_connected": ("personal", "anillos", None), "war_hero": ("personal_bueno", "estrella", None),
@@ -439,11 +496,16 @@ def separador() -> str:
             f'<rect x="0" y="6" width="10" height="{h - 12}" fill="#d89058"/></svg>')
 
 
+def archivo_icono(tid: str) -> Path:
+    if tid.startswith("mn_"):
+        return NUEVOS / f"{tid}.png"
+    return SALIDA / "traits" / f"{TEXTURA.get(tid, 'trait_' + tid)}.png"
+
+
 def trabajos() -> list[dict]:
     t = []
     for tid in ICONOS:
-        nombre = TEXTURA.get(tid, f"trait_{tid}")
-        t.append({"svg": icono(tid), "out": str(SALIDA / "traits" / f"{nombre}.png"), "w": W, "h": H})
+        t.append({"svg": icono(tid), "out": str(archivo_icono(tid)), "w": W, "h": H})
     ven = SALIDA / "trait_window"
     t.append({"svg": fondo(), "out": str(ven / "trait_tree_bg.png"), "w": 1340, "h": 778})
     t.append({"svg": fondo(True), "out": str(ven / "admiral_trait_tree_bg.png"), "w": 1340, "h": 778})
@@ -477,32 +539,49 @@ def maqueta(destino: Path) -> None:
         return "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode()
 
     def ico(tid):
-        return uri(SALIDA / "traits" / f"{TEXTURA.get(tid, 'trait_' + tid)}.png")
-    # filas y columnas como se ven en la captura del 2026-12-09 (x de cada columna, y de cada fila)
-    X = {0: 298, 1: 508, 2: 718, 3: 943, 4: 1153}
-    arbol = [
-        (0, 0, "organizer", "picked"), (2, 0, "logistics_wizard", "disabled"),
-        (0, 1, "panzer_leader", "disabled"), (1, 1, "panzer_expert", "disabled"), (2, 1, "fast_planner", "disabled"),
-        (1, 2, "combined_arms_expert", "disabled"), (2, 2, "thorough_planner", "disabled"),
-        (0, 3, "cavalry_leader", "disabled"), (1, 3, "cavalry_expert", "disabled"), (2, 3, "unyielding_defender", "disabled"),
-        (0, 4, "trait_engineer", "pickable"), (1, 4, "fortress_buster", "disabled"), (2, 4, "aggressive_assaulter", "disabled"),
-        (1, 5, "scavenger", "disabled"), (2, 5, "offensive_doctrine", "disabled"),
-        (0, 6, "infantry_leader", "picked"), (1, 6, "infantry_expert", "pickable"), (2, 6, "defensive_doctrine", "disabled"),
-        (1, 7, "ambusher", "pickable"), (2, 7, "organisational_leader", "disabled"),
-        (0, 8, "naval_invader", "disabled"), (1, 8, "invader_ii", "disabled"), (2, 8, "inspirational_leader", "disabled"),
-        (1, 9, "naval_liason", "disabled"),
-        (0, 10, "commando", "disabled"), (1, 10, "skirmisher", "disabled"), (1, 11, "paratrooper", "disabled"),
-        (3, 0, "desert_fox", "disabled"), (3, 1, "swamp_fox", "disabled"), (3, 2, "hill_fighter", "disabled"),
-        (3, 3, "trait_mountaineer", "disabled"), (4, 3, "adaptable", "disabled"),
-        (3, 4, "urban_assault_specialist", "disabled"), (3, 5, "ranger", "disabled"), (3, 6, "jungle_rat", "disabled"),
-        (3, 7, "winter_specialist", "picked"), (4, 7, "winter_expert", "pickable"),
-    ]
+        return uri(archivo_icono(tid))
+    # el árbol del spec (columnas del juego: 3 en el árbol, 2 en el de terreno), con algunos ya elegidos
+    X = {0: 298, 1: 508, 2: 718}
+    XT = {0: 943, 1: 1153}
+    elegidos = {"organizer": "picked", "mn_guerra_electronica": "picked", "mn_red_de_sensores": "pickable",
+                "cavalry_leader": "picked", "cavalry_expert": "pickable", "mn_enjambre_ataque": "pickable",
+                "winter_specialist": "picked", "winter_expert": "pickable", "logistics_wizard": "pickable"}
+    arbol = [(X[v[1]], v[0], tid) for tid, v in spec["arbol"].items()]
+    arbol += [(XT[v[1]], v[0], tid) for tid, v in spec["arbol_terreno"].items()]
     color = {"picked": "#fff1dc", "pickable": "#e8f4f6", "disabled": "#8d979f"}
     items = []
-    for c, f, tid, est in arbol:
-        x, y = X[c], 113 + f * 55
+    for x, f, tid in arbol:
+        est = elegidos.get(tid, "disabled")
+        y = 113 + f * 55
+        if y > 740:
+            continue
         items.append(f'<div class="t" style="left:{x}px;top:{y}px"><img class="p" src="{uri(ven / f"trait_{est}.png")}">'
                      f'<img class="i" src="{ico(tid)}"><span style="color:{color[est]}">{nombres[tid]}</span></div>')
+    # las líneas de padre a hijo y las flechas de las bifurcaciones (las dibuja el juego; acá, para mirar)
+    lugar = {tid: (x, 113 + f * 55) for x, f, tid in arbol}
+    lineas = []
+    for tid, v in list(spec["arbol"].items()) + list(spec["arbol_terreno"].items()):
+        padre = v[2] if len(v) > 2 else None
+        if padre and padre in lugar and tid in lugar:
+            (px, py), (cx, cy) = lugar[padre], lugar[tid]
+            gx = cx - 16
+            if max(py, cy) > 740:
+                continue
+            lineas.append(f'<path d="M{px + 164} {py + 17} H{gx} V{cy + 17} H{cx}" fill="none" stroke="#7f9fb4" '
+                          f'stroke-width="2" stroke-opacity="0.8"/>')
+        for otro in (v[3] if len(v) > 3 else []):
+            if tid < otro and tid in lugar and otro in lugar:
+                (ax, ay), (bx, by) = lugar[tid], lugar[otro]
+                if max(ay, by) > 740:
+                    continue
+                my = (ay + by) / 2 + 17
+                lineas.append(f'<g transform="translate({ax + 82} {my})"><circle r="8" fill="#0b0f13" stroke="#e07a6e" '
+                              f'stroke-width="1.5"/><path d="M-3 -1 L0 -5 L3 -1 M-3 1 L0 5 L3 1" fill="none" '
+                              f'stroke="#e07a6e" stroke-width="1.6"/></g>')
+    svg_lineas = ('<svg style="position:absolute;left:0;top:0" width="1340" height="778">'
+                  + "".join(x for x in lineas if x.startswith("<path")) + "</svg>")
+    svg_excl = ('<svg style="position:absolute;left:0;top:0" width="1340" height="778">'
+                + "".join(x for x in lineas if x.startswith("<g")) + "</svg>")
     personales = ["winter_specialist", "brilliant_strategist", "war_hero"]
     izq = "".join(f'<div class="li"><img src="{ico(t)}"><b>{nombres.get(t, n)}</b><br><small>{d}</small></div>'
                   for t, n, d in [(personales[0], "", "Desgaste invernal: -40%"),
@@ -533,7 +612,7 @@ def maqueta(destino: Path) -> None:
     <div class="h" style="left:540px">{cols['assignable_traits']['spanish']}</div>
     <div class="h" style="left:745px">{cols['field_marshal_traits']['spanish']}</div>
     <div class="h" style="left:1050px">{cols['terrain_traits']['spanish']}</div>
-    {''.join(items)}</div></body></html>"""
+    {svg_lineas}{''.join(items)}{svg_excl}</div></body></html>"""
     tmp = destino.with_suffix(".html")
     tmp.write_text(html, encoding="utf-8")
     js = (f"const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();"
@@ -554,7 +633,7 @@ def hoja(destino: Path) -> None:
     fuente = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 10)
     for n, tid in enumerate(ids):
         x, y = (n % cols) * cw, (n // cols) * ch
-        ic = Image.open(SALIDA / "traits" / f"{TEXTURA.get(tid, 'trait_' + tid)}.png").convert("RGBA")
+        ic = Image.open(archivo_icono(tid)).convert("RGBA")
         img.paste(ic, (x + 9, y + 6), ic)
         chico = ic.resize((23, 33), Image.LANCZOS)
         img.paste(chico, (x + 9 + 30, y + 140 - 2), chico)

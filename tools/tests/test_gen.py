@@ -7132,59 +7132,107 @@ def test_reglas() -> None:
 
 
 def test_rasgos_mando() -> None:
-    """2026-12-09 ("rediseñar este panel, todos sus íconos, los efectos e imagen en general"): los rasgos del árbol
-    de generales con efectos, nombres e íconos nuevos; lo que hace que se ganen queda como en el juego."""
-    section("rasgos de mando: efectos, nombres, iconos y panel")
+    """2026-12-09 ("rediseñar este panel, todos sus íconos, los efectos e imagen en general"; después "están medio
+    parecidos los árboles, ponele un poco más de guerra del futuro"): los rasgos de generales con efectos, nombres,
+    íconos y árbol nuevos, y rasgos de 2100 armados sobre una plantilla del juego."""
+    section("rasgos de mando: efectos, nombres, iconos, arbol y panel")
     from tools.gen.emitters import rasgos_mando as rm
     from tools.gen import specload as _sl
     spec = _sl.load(REPO_ROOT / "spec").raw["rasgos_mando"]
     rasgos = {r["id"]: r for r in spec["rasgos"]}
-    check("43 rasgos con nombre y descripción", len(rasgos) == 43
+    nuevos = [r for r in rasgos.values() if r.get("nuevo")]
+    check("55 rasgos (12 nuevos de 2100) con nombre y descripción", len(rasgos) == 55 and len(nuevos) == 12
           and all(r["nombre"]["spanish"] and r["desc"]["spanish"] and r["desc"]["english"] for r in rasgos.values()))
     check("los nombres entran en la placa (19 letras)",
           all(len(r["nombre"]["spanish"]) <= 19 and len(r["nombre"]["english"]) <= 20 for r in rasgos.values()),
           str([r["id"] for r in rasgos.values() if len(r["nombre"]["spanish"]) > 19]))
     check("cada rasgo hace algo (o conserva lo del juego)",
           all(r.get("efectos") or r.get("terreno") or r.get("conservar_efectos") for r in rasgos.values()))
+    arbol, terreno = spec["arbol"], spec["arbol_terreno"]
+    check("cada rasgo tiene su lugar y no hay dos en el mismo",
+          set(arbol) | set(terreno) == set(rasgos)
+          and len({tuple(v[:2]) for v in arbol.values()}) == len(arbol)
+          and len({tuple(v[:2]) for v in terreno.values()}) == len(terreno))
+    pares = [(k, o) for k, v in arbol.items() if len(v) > 3 for o in v[3]]
+    check("las bifurcaciones van de a dos, una abajo de la otra en la misma columna",
+          pares and all(k in arbol[o][3] and arbol[k][1] == arbol[o][1] and abs(arbol[k][0] - arbol[o][0]) == 1
+                        for k, o in pares), str(pares))
+    check("ningún padre en la misma columna (el juego no dibuja esa línea)",
+          all(v[2] is None or arbol[v[2]][1] < v[1] for v in arbol.values() if len(v) > 2))
+
     juego = pdx.parse("""leader_traits = {
+        commando = { type = corps_commander trait_type = basic_trait gui_row = 9 gui_column = 0 gain_xp = { a = b } }
         paratrooper = { type = corps_commander trait_type = assignable_trait gui_row = 9 gui_column = 1
             parent = commando gain_xp = { skill > 2 } modifier = { paradrop_organization_factor = 0.1 }
             sub_unit_modifiers = { paratrooper = { attack = 0.1 } } }
-        skirmisher = { type = corps_commander parent = commando mutually_exclusive = { paratrooper }
-            trait_xp_factor = { paratrooper = 0.5 } modifier = { army_speed_factor = 0.1 } }
-        hill_fighter = { type = land trait_type = assignable_terrain_trait hills = { attack = 0.1 defence = 0.1 } }
-        logistics_wizard = { type = field_marshal field_marshal_modifier = { supply_consumption_factor = -0.2 } }
-        fortress_buster = { type = corps_commander modifier = { army_attack_factor = 0.1 } }
+        skirmisher = { type = corps_commander trait_type = assignable_trait gui_row = 3 gui_column = 1
+            parent = commando mutually_exclusive = { paratrooper }
+            trait_xp_factor = { paratrooper = 0.5 } modifier = { army_speed_factor = 0.1 } ai_will_do = { factor = 1 } }
+        hill_fighter = { type = land trait_type = assignable_terrain_trait gui_row = 2 gui_column = 0
+            hills = { attack = 0.1 defence = 0.1 } gain_xp = { hills_xp = yes } }
+        urban_assault_specialist = { type = land trait_type = assignable_terrain_trait gui_row = 4 gui_column = 0
+            gain_xp = { urban_xp = yes } }
+        winter_expert = { type = land trait_type = assignable_terrain_trait gui_row = 7 gui_column = 1
+            parent = winter_specialist gain_xp = { winter_xp = yes } modifier = { winter_attrition_factor = -0.1 } }
+        logistics_wizard = { type = field_marshal trait_type = assignable_trait gui_row = 0 gui_column = 2 parent = organizer
+            field_marshal_modifier = { supply_consumption_factor = -0.2 } }
+        organizer = { type = land trait_type = basic_trait gui_row = 0 gui_column = 0 }
+        fortress_buster = { type = corps_commander gui_row = 4 gui_column = 1 modifier = { army_attack_factor = 0.1 } }
+        combined_arms_expert = { type = corps_commander trait_type = assignable_trait gui_row = 2 gui_column = 1
+            parent = panzer_leader mutually_exclusive = { panzer_expert } ai_will_do = { factor = 2 } }
+        panzer_expert = { type = corps_commander trait_type = assignable_trait gui_row = 1 gui_column = 1 parent = panzer_leader }
+        de_un_parche = { type = corps_commander trait_type = assignable_trait gui_row = 1 gui_column = 1 }
+        seawolf = { type = navy trait_type = assignable_trait gui_row = 0 gui_column = 0 }
     }""")
-    lt = juego.get("leader_traits")
-    for k, v in lt.entries:
-        rm.reescribir(v, rasgos[k], lambda c: None)
-    for i, (k, v) in enumerate(lt.entries):
-        if k == "paratrooper":
-            lt.entries[i] = ("mn_asalto_vertical", v)
-    n = rm._renombrar(lt, "paratrooper", "mn_asalto_vertical")
+    r = rm.armar([(Path("00_traits.txt"), juego)], spec, lambda c: None)
     txt = " ".join(pdx.render(juego).split())
-    check("lo que hace ganar el rasgo queda igual", "gain_xp = { skill > 2 }" in txt and "gui_row = 9" in txt, txt[:300])
+
+    def bloque(tid):
+        i = txt.find(f" {tid} = {{") if f" {tid} = {{" in txt else txt.find(f"{tid} = {{")
+        return txt[i:i + 420]
+    check("lo que hace ganar el rasgo queda igual", "gain_xp = { skill > 2 }" in txt, txt[:300])
     check("los efectos del juego salen y entran los nuevos",
           "paradrop_organization_factor = 0.15" in txt and "sub_unit_modifiers" not in txt
-          and "army_speed_factor = 0.1 " not in txt and "org_loss_when_moving = -0.15" in txt, txt)
+          and "org_loss_when_moving = -0.15" in bloque("skirmisher"), bloque("skirmisher"))
     check("el mariscal sigue usando su bloque", "field_marshal_modifier = { supply_consumption_factor = -0.1 "
-          "army_fuel_consumption_factor = -0.1 }" in txt, txt)
+          "army_fuel_consumption_factor = -0.1 }" in txt, bloque("logistics_wizard"))
     check("terreno: el del juego sale y entra el nuevo", "hills = { attack = 0.1 defence = 0.1 }" in txt)
-    check("fort solo si el rasgo del juego lo usaba", "fort =" not in txt and "urban = { attack = 0.1 }" in txt, txt)
-    check("paratrooper -> mn_asalto_vertical (rasgo, exclusión y experiencia)",
-          n == 2 and "mn_asalto_vertical = { type" in txt and "mutually_exclusive = { mn_asalto_vertical }" in txt
-          and "trait_xp_factor = { mn_asalto_vertical = 0.5 }" in txt and " paratrooper =" not in txt, txt)
+    check("fort solo si el rasgo del juego lo usaba", "fort =" not in txt and "urban = { attack = 0.1 }" in txt)
+    check("paratrooper -> mn_asalto_vertical, en su nuevo lugar del árbol",
+          "mn_asalto_vertical = { type" in txt and " paratrooper =" not in txt
+          and "gui_row = 18 gui_column = 1" in bloque("mn_asalto_vertical"), bloque("mn_asalto_vertical"))
+    check("el árbol nuevo: lugar, padre y exclusiones del spec (las del juego salen)",
+          "gui_row = 17 gui_column = 1 parent = commando" in bloque("skirmisher")
+          and "mutually_exclusive" not in bloque("skirmisher")
+          and "parent = panzer_leader" in bloque("combined_arms_expert")
+          and "mutually_exclusive = { panzer_expert }" in bloque("combined_arms_expert"),
+          bloque("skirmisher") + " || " + bloque("combined_arms_expert"))
+    check("rasgos nuevos copiados de su plantilla (IA, tipo), con lugar, padre y bifurcación propios",
+          "mn_guerra_electronica = { type = corps_commander trait_type = assignable_trait" in txt
+          and "ai_will_do = { factor = 2 }" in bloque("mn_guerra_electronica")
+          and "gui_row = 1 gui_column = 1 parent = organizer" in bloque("mn_guerra_electronica")
+          and "initiative_factor = 0.1" in bloque("mn_guerra_electronica")
+          and "mutually_exclusive" not in bloque("mn_guerra_electronica"), bloque("mn_guerra_electronica"))
+    check("el de clima nuevo gana experiencia como su terreno",
+          "gain_xp = { urban_xp = yes }" in bloque("mn_megaciudad") and "parent = urban_assault_specialist"
+          in bloque("mn_megaciudad") and "urban = { attack = 0.1 defence = 0.1 movement = 0.1 }" in bloque("mn_megaciudad"),
+          bloque("mn_megaciudad"))
+    check("los que necesitan una plantilla que el juego no trae no se crean, con aviso",
+          "mn_mando_ia" not in txt and any("mn_mando_ia" in a for a in r["avisos"]), str(r["avisos"]))
+    check("lo que el spec no ubica va abajo de todo; la marina no se toca",
+          "gui_row = 23" in bloque("de_un_parche") and "gui_row = 0 gui_column = 0" in bloque("seawolf"),
+          bloque("de_un_parche"))
     avisos = rm.reescribir(pdx.parse("x = { modifier = { a = 1 } }").get("x"), {"id": "x", "efectos": {"no_existe": 1}},
                            lambda c: False)
     check("un modificador que el juego no documenta se saltea con aviso", avisos and "no_existe" in avisos[0])
-    # los íconos y la piel: uno por rasgo del árbol, con la ruta del juego
+    # los íconos y la piel: uno por rasgo, con la ruta del juego (los nuevos, aparte)
     from tools.arte import rasgos_mando as arte
     piel = REPO_ROOT / "assets/ui/rasgos_piel/gfx/interface"
-    faltan = [t for t in rasgos if not (piel / "traits" / f"{arte.TEXTURA.get(t, 'trait_' + t)}.png").exists()]
-    check("cada rasgo del árbol tiene ícono nuevo", not faltan, str(faltan))
+    faltan = [t for t, x in rasgos.items() if not x.get("nuevo")
+              and not (piel / "traits" / f"{arte.TEXTURA.get(t, 'trait_' + t)}.png").exists()]
+    faltan += [t for t, x in rasgos.items() if x.get("nuevo") and not (REPO_ROOT / "assets/ui/rasgos_nuevos" / f"{t}.png").exists()]
+    check("cada rasgo tiene ícono nuevo", not faltan, str(faltan))
     check("las piezas del panel", all((piel / "trait_window" / f).exists() for f in arte.PANEL), str(arte.PANEL))
-
 
 def test_japon_oficiales_y_ejercitos() -> None:
     """2026-12-08: los rasgos de los oficiales tienen ícono propio (no el mismo disco rojo) y los focos de ejército de

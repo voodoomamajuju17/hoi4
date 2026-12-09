@@ -26,6 +26,8 @@ from ..context import BuildContext
 SOURCE = "spec/63_rasgos_mando.yaml"
 LOC_FILE = "replace/meganations_rasgos_mando"
 PIEL = ("assets", "ui", "rasgos_piel")
+# los íconos de los rasgos nuevos (no pisan nada del juego: van con su propio sprite)
+NUEVOS = ("assets", "ui", "rasgos_nuevos")
 
 # lo que el rasgo del juego hace y el spec reemplaza
 CONTENEDORES = ("field_marshal_modifier", "modifier", "non_shared_modifier", "corps_commander_modifier")
@@ -85,6 +87,165 @@ def reescribir(tb: pdx.Block, r: dict, documentado) -> list[str]:
     return avisos
 
 
+PADRES = ("parent", "any_parent", "all_parents", "num_parents_needed")
+EXCLUSION = ("mutually_exclusive",)
+
+
+def _forma_padre(rasgos: dict[str, pdx.Block]) -> str:
+    """Cómo escribe el juego el padre de un rasgo: `parent = x`, `parent = { traits = { x } ... }` o
+    `any_parent = { x }`. Se escribe igual que el juego instalado."""
+    for tb in rasgos.values():
+        v = tb.get("parent")
+        if isinstance(v, pdx.Block):
+            return "bloque" if v.get("traits") is not None else "lista"
+        if v is not None:
+            return "simple"
+        if tb.get("any_parent") is not None:
+            return "any_parent"
+    return "simple"
+
+
+def _poner(tb: pdx.Block, clave: str, valor) -> None:
+    for i, (k, _v) in enumerate(tb.entries):
+        if k == clave:
+            tb.entries[i] = (clave, valor)
+            return
+    tb.add(clave, valor)
+
+
+def _padre(tb: pdx.Block, padre: str | None, forma: str) -> None:
+    """Cambia el padre (en el mismo lugar del bloque donde estaba el del juego)."""
+    pos = next((i for i, (k, _v) in enumerate(tb.entries) if k in PADRES), len(tb.entries))
+    tb.entries[:] = [(k, v) for k, v in tb.entries if k not in PADRES]
+    if not padre:
+        return
+    if forma == "bloque":
+        par = ("parent", pdx.Block([("traits", pdx.inline_list(padre)), ("num_parents_needed", 1)]))
+    elif forma == "lista":
+        par = ("parent", pdx.inline_list(padre))
+    elif forma == "any_parent":
+        par = ("any_parent", pdx.inline_list(padre))
+    else:
+        par = ("parent", padre)
+    tb.entries.insert(min(pos, len(tb.entries)), par)
+
+
+def armar(archivos: list[tuple[Path, pdx.Block]], spec: dict, documentado) -> dict:
+    """Efectos, rasgos nuevos y árbol sobre los archivos del juego ya leídos (se modifican en el lugar)."""
+    import copy
+    rasgos = {r["id"]: r for r in spec.get("rasgos") or []}
+    renombrar: dict[str, str] = spec.get("renombrar") or {}
+    out = {"avisos": [], "notas": [], "tocados": set(), "nuevos": []}
+    # índice: rasgo -> (archivo, bloque leader_traits, bloque del rasgo)
+    indice: dict[str, tuple[str, pdx.Block, pdx.Block]] = {}
+    for path, raiz in archivos:
+        for lt in raiz.get_all("leader_traits"):
+            if isinstance(lt, pdx.Block):
+                for k, v in lt.entries:
+                    if isinstance(k, str) and isinstance(v, pdx.Block):
+                        indice[k] = (path.name, lt, v)
+    if not indice:
+        out["notas"].append("el juego instalado no trae common/unit_leader/; no se toca")
+        return out
+    todos = {k: v[2] for k, v in indice.items()}
+    forma = _forma_padre(todos)
+    excl = next((c for c in EXCLUSION if any(tb.get(c) is not None for tb in todos.values())), None)
+    tiene_gui = any(tb.get("gui_row") is not None for tb in todos.values())
+
+    # rasgos nuevos: copia de la plantilla, sin su padre, sus exclusiones ni su lugar
+    for tid, r in rasgos.items():
+        if not r.get("nuevo"):
+            continue
+        if tid in indice:
+            out["avisos"].append(f"{tid}: ya existe en el juego; no se crea")
+            continue
+        pl = indice.get(r.get("plantilla"))
+        if not pl:
+            out["avisos"].append(f"{tid}: la plantilla '{r.get('plantilla')}' no está en el juego; no se crea")
+            continue
+        nb = copy.deepcopy(pl[2])
+        nb.entries[:] = [(k, v) for k, v in nb.entries
+                         if k not in PADRES + EXCLUSION + ("trait_xp_factor", "gui_row", "gui_column")]
+        if r.get("xp_de") and r["xp_de"] in indice:
+            fuente = indice[r["xp_de"]][2]
+            for clave in ("gain_xp", "gain_xp_on_spotting"):
+                if fuente.get(clave) is not None:
+                    _poner(nb, clave, copy.deepcopy(fuente.get(clave)))
+        lt = pl[1]
+        pos = next(i for i, (k, _v) in enumerate(lt.entries) if k == r["plantilla"]) + 1
+        lt.entries.insert(pos, (tid, nb))
+        indice[tid] = (pl[0], lt, nb)
+        out["nuevos"].append(tid)
+        out["tocados"].add(pl[0])
+
+    # efectos
+    vistos = []
+    for tid, r in rasgos.items():
+        if tid not in indice:
+            continue
+        for aviso in reescribir(indice[tid][2], r, documentado):
+            out["avisos"].append(aviso)
+        vistos.append(tid)
+        out["tocados"].add(indice[tid][0])
+    faltan = sorted(set(rasgos) - set(indice))
+    if faltan:
+        out["notas"].append(f"el juego instalado no trae {', '.join(faltan)} (se saltean)")
+
+    # el árbol
+    if tiene_gui:
+        arbol = spec.get("arbol") or {}
+        for tid, lugar in {**arbol, **(spec.get("arbol_terreno") or {})}.items():
+            if tid not in indice:
+                continue
+            tb = indice[tid][2]
+            _poner(tb, "gui_row", int(lugar[0]))
+            _poner(tb, "gui_column", int(lugar[1]))
+            if tid in arbol:
+                _padre(tb, lugar[2] if len(lugar) > 2 else None, forma)
+                if excl:
+                    tb.entries[:] = [(k, v) for k, v in tb.entries if k != excl]
+                    otros = [o for o in (lugar[3] if len(lugar) > 3 else []) if o in indice]
+                    if otros:
+                        tb.add(excl, pdx.inline_list(*otros))
+            elif len(lugar) > 2:
+                _padre(tb, lugar[2], forma)
+            out["tocados"].add(indice[tid][0])
+        if not excl:
+            out["notas"].append("el juego instalado no usa mutually_exclusive: las bifurcaciones no se ponen")
+        # los del árbol de generales que el spec no ubica (de un parche o una expansión): abajo de todo
+        if arbol:
+            fila = max(int(v[0]) for v in arbol.values()) + 1
+            for tid, (archivo, _lt, tb) in indice.items():
+                tipo = str(tb.get("type") or "")
+                clase = str(tb.get("trait_type") or "")
+                if (tid in arbol or tb.get("gui_row") is None or "navy" in tipo or "terrain" in clase
+                        or tid in (spec.get("arbol_terreno") or {})):
+                    continue
+                _poner(tb, "gui_row", fila)
+                out["notas"].append(f"{tid} no está en el árbol del spec: va a la fila {fila}")
+                fila += 1
+                out["tocados"].add(archivo)
+    else:
+        out["notas"].append("los rasgos del juego no tienen gui_row: el árbol queda como está")
+
+    # el cambio de nombre, al final
+    for viejo, nuevo in renombrar.items():
+        for _path, raiz in archivos:
+            for lt in raiz.get_all("leader_traits"):
+                if not isinstance(lt, pdx.Block):
+                    continue
+                n = 0
+                for i, (k, v) in enumerate(lt.entries):
+                    if k == viejo:
+                        lt.entries[i] = (nuevo, v)
+                        n += 1
+                n += _renombrar(lt, viejo, nuevo)
+                if n:
+                    out["tocados"].add(_path.name)
+    out["notas"].append(f"{len(vistos)} rasgos con efectos nuevos, {len(out['nuevos'])} rasgos nuevos")
+    return out
+
+
 def emit(ctx: BuildContext) -> None:
     spec = ctx.spec.raw.get("rasgos_mando") or {}
     rasgos = {r["id"]: r for r in spec.get("rasgos") or []}
@@ -108,59 +269,52 @@ def emit(ctx: BuildContext) -> None:
         ctx.note("rasgos de mando: sin el juego instalado no se reescriben los efectos ni la imagen")
         return
 
-    # 1. efectos
+    # 1. efectos y árbol
     carpeta = ctx.vanilla.root / "common" / "unit_leader"
 
     def documentado(clave: str):
         return ctx.vanilla.is_documented("modifiers", clave)
 
-    vistos: set[str] = set()
-    renombrados = 0
+    archivos: list[tuple[Path, pdx.Block]] = []
     for path in sorted(carpeta.glob("*.txt")) if carpeta.is_dir() else []:
         try:
-            raiz = pdx.parse_file(path)
+            archivos.append((path, pdx.parse_file(path)))
         except ValueError as exc:
             ctx.warn(f"rasgos de mando: {path.name} no se pudo leer ({exc}); queda el del juego")
-            continue
-        tocado = False
-        for bloque in raiz.get_all("leader_traits"):
-            if not isinstance(bloque, pdx.Block):
-                continue
-            for i, (k, v) in enumerate(bloque.entries):
-                if k in rasgos and isinstance(v, pdx.Block):
-                    for aviso in reescribir(v, rasgos[k], documentado):
-                        ctx.warn(f"rasgos de mando: {aviso}")
-                    vistos.add(k)
-                    tocado = True
-            for viejo, nuevo in renombrar.items():
-                for i, (k, v) in enumerate(bloque.entries):
-                    if k == viejo:
-                        bloque.entries[i] = (nuevo, v)
-                        renombrados += 1
-                        tocado = True
-                n = _renombrar(bloque, viejo, nuevo)
-                renombrados += n
-                tocado = tocado or bool(n)
-        if tocado:
+    resultado = armar(archivos, spec, documentado)
+    for aviso in resultado["avisos"]:
+        ctx.warn(f"rasgos de mando: {aviso}")
+    for nota in resultado["notas"]:
+        ctx.note(f"rasgos de mando: {nota}")
+    for path, raiz in archivos:
+        if path.name in resultado["tocados"]:
             ctx.write_script(f"common/unit_leader/{path.name}", raiz, source=SOURCE)
-    faltan = sorted(set(rasgos) - vistos)
-    if faltan:
-        ctx.note(f"rasgos de mando: el juego instalado no trae {', '.join(faltan)} (se saltean)")
-    ctx.note(f"rasgos de mando: {len(vistos)} rasgos con efectos nuevos; {renombrados} nombres cambiados")
 
-    # el rasgo renombrado necesita su sprite: usa la textura del viejo (que la piel reemplaza)
-    if renombrar:
-        from .ui_skin import sprite_table
-        tabla = sprite_table(ctx.vanilla.root)
-        sprites = pdx.Block()
-        for viejo, nuevo in renombrar.items():
-            info = tabla.get(f"GFX_trait_{viejo}")
-            if info and info["textures"]:
-                sprites.add("spriteType", pdx.Block([("name", pdx.Quoted(f"GFX_trait_{nuevo}")),
-                                                     ("texturefile", pdx.Quoted(info["textures"][0]))]))
-        if sprites.entries:
-            ctx.write_script("interface/meganations_rasgos_mando.gfx", pdx.Block([("spriteTypes", sprites)]),
-                             source=SOURCE)
+    # los sprites: el rasgo renombrado usa la textura del viejo (que la piel reemplaza); los nuevos, la suya
+    from .ui_skin import sprite_table
+    tabla = sprite_table(ctx.vanilla.root)
+    sprites = pdx.Block()
+    for viejo, nuevo in renombrar.items():
+        info = tabla.get(f"GFX_trait_{viejo}")
+        if info and info["textures"]:
+            sprites.add("spriteType", pdx.Block([("name", pdx.Quoted(f"GFX_trait_{nuevo}")),
+                                                 ("texturefile", pdx.Quoted(info["textures"][0]))]))
+    medida = _dims(ctx.vanilla.root / "gfx/interface/traits/trait_unknown.dds")
+    if not all(medida):
+        medida = (23, 33)
+    from PIL import Image
+    base = ctx.spec.root.parent.joinpath(*NUEVOS)
+    for tid in resultado["nuevos"]:
+        arte = base / f"{tid}.png"
+        if not arte.exists():
+            ctx.warn(f"rasgos de mando: falta el ícono {arte.name}")
+            continue
+        rel = f"gfx/interface/traits/meganations_mando/{tid}.dds"
+        escribir_dds(Image.open(arte).convert("RGBA").resize(medida, Image.LANCZOS), ctx.mod_root / rel)
+        ctx.track(ctx.mod_root / rel)
+        sprites.add("spriteType", pdx.Block([("name", pdx.Quoted(f"GFX_trait_{tid}")), ("texturefile", pdx.Quoted(rel))]))
+    if sprites.entries:
+        ctx.write_script("interface/meganations_rasgos_mando.gfx", pdx.Block([("spriteTypes", sprites)]), source=SOURCE)
 
     # 3. imagen
     hechas = aplicar_piel(ctx)
