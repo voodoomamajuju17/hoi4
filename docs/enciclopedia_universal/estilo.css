@@ -439,3 +439,33 @@ svg .org-t { font: 600 5.4px "Inter", sans-serif; fill: #333; }
 .despiece figcaption { font-size: 8pt; margin-top: 1mm; }
 .despiece figcaption b { display: inline; font-size: 9pt; }
 .desp-pais { font: 700 7pt "Inter", sans-serif; text-transform: uppercase; color: #8a5a14; margin: 0 1.5mm; }
+/* escenarios hipotéticos */
+.esc-n { font: 800 9pt "Inter", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: #8a5a14; }
+.esc-uno { display: grid; grid-template-columns: 1fr 66mm; gap: 6mm; }
+.esc-uno p { text-align: justify; hyphens: auto; }
+.esc-sup { background: #f3f1ec; border-top: 1.2mm solid #222; padding: 3mm 4mm; font-size: 8.6pt; align-self: start; }
+.esc-sup ol { padding-left: 4mm; margin: 1mm 0 0; }
+.esc-sup li { margin-bottom: 1.2mm; }
+.esc-h { color: #222; margin-top: 5mm; }
+.esc-comp { width: 100%; border-collapse: collapse; font: 8pt/1.3 "Inter", sans-serif; }
+.esc-comp th, .esc-comp td { text-align: left; vertical-align: top; padding: 1.4mm 2mm; border-bottom: 0.2mm solid #ddd; }
+.esc-comp thead th { border-bottom: 0.5mm solid #222; font-size: 8.6pt; }
+.esc-comp thead .mini-b { height: 4mm; margin-right: 1.5mm; vertical-align: -0.8mm; }
+.esc-comp tbody th { width: 46mm; color: #444; }
+.esc-comp .bar { height: 2.2mm; margin-top: 0.8mm; border-radius: 0.3mm; }
+.esc-comp .bar.a { background: #1f6fae; }
+.esc-comp .bar.b { background: #c0392b; }
+.esc-fac { padding-left: 5mm; margin: 0; font-size: 9pt; }
+.esc-fac li { margin-bottom: 1.4mm; }
+.esc-mapa { height: 112mm; }
+.esc-horas { list-style: none; padding: 0; margin: 0; border-left: 1mm solid #222; font-size: 8.8pt; }
+.esc-horas li { display: grid; grid-template-columns: 18mm 1fr; gap: 3mm; padding: 1.2mm 0 1.2mm 4mm; }
+.esc-horas b { font-family: "Inter", sans-serif; }
+.desenlaces { display: grid; gap: 4mm; }
+.desenlace { display: grid; grid-template-columns: 30mm 1fr; gap: 5mm; align-items: start; }
+.desenlace .pct b { font: 800 20pt "Inter", sans-serif; color: #222; }
+.pbar { height: 2.4mm; background: #e4e1d8; border-radius: 1mm; margin-top: 1mm; }
+.pbar i { display: block; height: 100%; background: #8a5a14; border-radius: 1mm; }
+.desenlace h4 { font-size: 11pt; margin-bottom: 1mm; }
+.esc-lista { font-size: 10pt; padding-left: 6mm; }
+.esc-lista li { margin-bottom: 2mm; }

@@ -156,6 +156,9 @@ def _unidad(k: str, u: dict) -> str:
         n = max(2, int(w / 2.4))
         f = "".join(f'<path d="M{x0 + i * w / n:.2f},{y0 + 0.3:.2f} l{w / n * 0.8:.2f},{h / 2 - 0.3:.2f} '
                     f'l{-w / n * 0.8:.2f},{h / 2 - 0.3:.2f} Z" fill="{c}"/>' for i in range(n))
+    elif t == "robot":
+        f = (f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="0.8" fill="#fff" stroke="{c}" stroke-width="0.5"/>'
+             + "".join(f'<circle cx="{x0 + (i + 0.5) * w / 4:.2f}" cy="0" r="{min(h, w / 4) / 3:.2f}" fill="{c}"/>' for i in range(4)))
     elif t == "aire":
         f = f'<path d="M0,{y0} L{w / 2},{-y0} L0,{-y0 * 0.4} L{-w / 2},{-y0} Z" fill="{c}" stroke="#fff" stroke-width="0.25"/>'
     else:  # civil: gente armada o no, población
@@ -221,11 +224,11 @@ def mapa_batalla(b: dict) -> str:
     usados = {u.get("t", "inf") for f in m["fases"] for u in f.get("unidades") or []}
     nombres = {"inf": "Infantería", "blind": "Blindados y vehículos", "ligera": "Tiradores, milicias dispersas",
                "art": "Artillería", "flota": "Buques", "lancha": "Lanchas", "aire": "Drones y aviones",
-               "civil": "Columnas de civiles o milicias"}
+               "civil": "Columnas de civiles o milicias", "robot": "Unidades robóticas"}
     ley = ""
     for b_, nom in (("A", b["A"]["nombre"]), ("B", b["B"]["nombre"])):
         ley += f'<li class="bando"><i style="background:{_c(b_)}"></i>{E(nom)}</li>'
-    for t in ("inf", "blind", "ligera", "art", "flota", "lancha", "aire", "civil"):
+    for t in ("inf", "blind", "robot", "ligera", "art", "flota", "lancha", "aire", "civil"):
         if t in usados:
             svg = _unidad("ley", {"b": "A", "t": t, "x": 6, "y": 3, "w": 9 if t not in ("aire",) else 4,
                                   "h": 3.2 if t not in ("ligera",) else 1})
@@ -323,10 +326,22 @@ def hechos(libro, h: dict) -> None:
 
 
 def campana(libro, c: dict, mapa: dict, svg_mapa, proyectar) -> None:
+    svg, ley = mapa_campana(c, mapa, svg_mapa, proyectar)
+    texto = "".join(f"<p>{_txt(p)}</p>" for p in c["texto"])
+    n = libro.pagina(f'<h2 class="extra">{E(c["titulo"])}</h2><div class="sub-extra">Campaña</div>{svg}{ley}'
+                     f'<div class="cols2">{texto}</div>', "extra", "Las campañas", "Historia")
+    libro.refs[f"campana_{c['clave']}"] = n
+    libro.indice.append(("Historia", c["titulo"], n))
+    libro.registrar(re.sub(r"\s*\(.*$", "", c["titulo"]), n, principal=True)
+
+
+def mapa_campana(c: dict, mapa: dict, svg_mapa, proyectar, clase: str = "cm-mapa", aspecto: float = 184 / 120,
+                 nota: str = "Fronteras: las de 2100, como referencia") -> tuple[str, str]:
+    """El mapa de una campaña o de un teatro de operaciones sobre el mapa de 2100: (svg, leyenda).
+    `colores`: {TAG: A|B} pinta los países de cada bando; `zonas`: [[b, [[lon, lat], ...], rótulo]]."""
     lon0, lat0, lon1, lat1 = c["vista"]
     xs, ys = zip(*(proyectar(lo, la) for lo in (lon0, lon1) for la in (lat0, lat1)))
     x, y, w, h = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
-    aspecto = 184 / 120
     if w / h < aspecto:
         x -= (h * aspecto - w) / 2
         w = h * aspecto
@@ -368,17 +383,22 @@ def campana(libro, c: dict, mapa: dict, svg_mapa, proyectar) -> None:
                 f'{cy - 1.2 * s:.2f} L{cx - 1.2 * s:.2f},{cy + 1.2 * s:.2f}" stroke="#111" stroke-width="{0.35 * s:.2f}"/>'
                 f'<text x="{cx:.2f}" y="{cy + 3.4 * s:.2f}" font-size="{1.8 * s:.2f}" class="cm-marca" '
                 f'text-anchor="middle">{E(mk[3])}</text>')
-    svg = svg_mapa(mapa, {}, (x, y, w, h), enc, trazo=0.25 * s, clase="cm-mapa")
+    zonas = ""
+    for b, pts, rot in c.get("zonas") or []:
+        xy = [proyectar(lo, la) for lo, la in pts]
+        zonas += (f'<path d="{_poli([list(p) for p in xy])}" fill="{_c(b)}" fill-opacity="0.16" stroke="{_c(b)}" '
+                  f'stroke-width="{0.3 * s:.2f}" stroke-dasharray="{1.2 * s:.2f} {0.8 * s:.2f}"/>')
+        if rot:
+            zx, zy = _centro([list(p) for p in xy])
+            zonas += (f'<text x="{zx:.2f}" y="{zy:.2f}" font-size="{1.9 * s:.2f}" class="cm-marca" text-anchor="middle" '
+                      f'fill="{_c(b)}">{E(rot)}</text>')
+    colores = {t: ("#bcd3e8" if b == "A" else "#ecc3bd") for t, b in (c.get("colores") or {}).items()}
+    svg = svg_mapa(mapa, colores, (x, y, w, h), zonas + enc, trazo=0.25 * s, clase=clase)
     ley = (f'<div class="cm-ley"><span><i style="background:{AZUL}"></i>{E(c["bandos"][0])}</span>'
            f'<span><i style="background:{ROJO}"></i>{E(c["bandos"][1])}</span>'
-           '<span>Fronteras: las de 2100, como referencia</span></div>'
+           f'<span>{E(nota)}</span></div>'
            '<ol class="cm-etapas">' + "".join(f'<li style="color:{_c(b)}"><span>{E(n)}</span></li>' for b, n in numeros) + '</ol>')
-    texto = "".join(f"<p>{_txt(p)}</p>" for p in c["texto"])
-    n = libro.pagina(f'<h2 class="extra">{E(c["titulo"])}</h2><div class="sub-extra">Campaña</div>{svg}{ley}'
-                     f'<div class="cols2">{texto}</div>', "extra", "Las campañas", "Historia")
-    libro.refs[f"campana_{c['clave']}"] = n
-    libro.indice.append(("Historia", c["titulo"], n))
-    libro.registrar(re.sub(r"\s*\(.*$", "", c["titulo"]), n, principal=True)
+    return svg, ley
 
 
 def personas(libro, p: dict, mod, imagen, mini_bandera_tag) -> None:

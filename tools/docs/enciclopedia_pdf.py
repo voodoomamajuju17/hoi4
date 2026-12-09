@@ -1597,6 +1597,11 @@ def armar(niveles: dict[str, int] | None = None) -> list[tuple[int, Path, dict[i
     M.folletos(L, mil, nombres_armas, imagen_de, nombre_pais, color_de)
     M.despieces(L, mil, hd_tropa, nombre_pais)
     M.soldados(L, mil, hd_tropa, nombre_pais)
+    esc = yaml.safe_load((DOCS / "escenarios.yaml").read_text(encoding="utf-8"))
+    from tools.docs import enciclopedia_historia as H
+    from tools.docs.mapa_2100 import proyectar
+    L.secciones.append("Escenarios")
+    M.escenarios(L, esc, mapa, svg_mapa, proyectar, H, bandera_de)
 
     # el índice alfabético va al final del tomo IV, cuando ya están los cinco tomos
     extra(libros[4], "Referencia", "Índice alfabético de la obra", indice_alfabetico)

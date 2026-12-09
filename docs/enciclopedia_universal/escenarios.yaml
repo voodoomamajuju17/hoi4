@@ -1,0 +1,433 @@
+# Enciclopedia Universal del 2100 — Tomo V, "Escenarios hipotéticos" (2026-12-09).
+# Pedido del usuario: "un detalladísimo panel de batallas hipotéticas: 1) qué pasaría si el EFE y [el NAS] van a la
+# guerra, las primeras 24 h; 2) batalla naval entre HSN y SHD; 3) FCU vs Tierras de Nadie, comparativa y escenarios;
+# 4) el ejército del NRE contra la ASC, batalla hipotética en Bélgica, victoria de la ASC por superioridad en drones;
+# 5) fuerzas aéreas de la APF contra la flota mediterránea del NRE, escenario estratégico, comparativa, primeras 24 h".
+# Formato de "juego de guerra" de un estado mayor: supuestos, correlación de fuerzas, hora por hora, desenlaces con
+# probabilidad. Las armas llevan su nombre del mod; las cifras salen de la enciclopedia (tomo V) o se estiman acá.
+# Mapas: `teatro` como las campañas (lon/lat, `colores` por bando, `zonas`); `fases` como las batallas (lienzo 100x66).
+# En los mapas, A es el primer bando (azul) y B el segundo (rojo).
+
+intro: >-
+  Los estados mayores de 2100 ensayan las guerras antes de pelearlas. Estas páginas reproducen, en el formato de un
+  juego de guerra, cinco enfrentamientos que no ocurrieron: los supuestos de partida, la correlación de fuerzas, el
+  desarrollo hora por hora y los desenlaces posibles con su probabilidad. Las probabilidades son estimaciones de
+  los analistas de Ginebra, no predicciones.
+
+escenarios:
+# ===================================================================================================== 1
+- clave: efe_nas
+  titulo: El Imperio contra el Reino del Sol
+  subtitulo: Las primeras 24 horas de una guerra por el litio de los Andes
+  A: {nombre: Imperio Ecofascista, tag: EFE}
+  B: {nombre: Reino Celeste Neoandino, tag: NAS}
+  supuestos:
+  - El Imperio declara la guerra a las 04:00 del 1 de abril, después de que el Reino nacionaliza los salares de la frontera.
+  - Ninguna otra potencia interviene en las primeras 24 horas.
+  - El Imperio concentró de antemano tres divisiones acorazadas en Antofagasta y Calama; el Reino lo sabe.
+  premisa:
+  - >-
+    El punto de fricción es el litio de los salares del altiplano y el agua de los glaciares que bajan hacia el
+    Pacífico. El Imperio necesita las dos cosas para sus cubas; el Reino considera los salares tierra de los ayllus
+    que viven arriba. La guerra se pelearía en el borde del altiplano, entre los 2.500 y los 4.500 metros: el terreno
+    que favorece al Reino, al que el Imperio tiene que subir.
+  - >-
+    El Imperio tiene ventaja en blindados y en masa de fuego; el Reino, en aviación de altura, en tropas
+    aerotransportadas y en conocimiento del terreno. Las primeras 24 horas deciden si el Imperio consigue llegar a
+    los salares antes de que el Reino cierre los pasos.
+  comparativa:
+  - [Efectivos en el teatro, "120.000", "85.000", 120, 85]
+  - [Divisiones acorazadas, "3 (Gliptodonte, Tanque Yaguareté)", "0", 3, 0]
+  - [Divisiones de montaña, "1", "6", 1, 6]
+  - [Aviones de combate, "180 (Volador Harpía)", "260 (Caza-Planeador Kuntur)", 180, 260]
+  - [Tropas aerotransportadas, "—", "2 brigadas de los Hijos del Cóndor", 0, 2]
+  - [Artillería y cohetes (tubos), "420", "190", 420, 190]
+  - [Rendimiento a más de 3.500 m, "62 %", "95 %", 62, 95]
+  factores:
+  - "Altura: los motores y las tripulaciones del Imperio pierden un tercio de rendimiento por encima de los 3.500 metros."
+  - "Agua: el Gliptodonte necesita reponer agua cada 48 horas; en el desierto de Atacama no hay."
+  - "Pasos: tres rutas cruzan la cordillera hacia los salares; el Reino puede cerrar dos con demoliciones."
+  - "Aire: la aviación del Reino opera desde pistas de altura que los aviones imperiales no pueden usar."
+  teatro:
+    vista: [-72, -15, -63, -27]
+    colores: {EFE: A, NAS: B}
+    ciudades: [[Antofagasta, -70.4, -23.65], [Calama, -68.93, -22.46], [Uyuni, -66.82, -20.46], [Potosí, -65.75, -19.58],
+               [Oruro, -67.1, -17.97], [La Paz, -68.15, -16.5], [Arica, -70.3, -18.48, d], [Salta, -65.41, -24.78]]
+    flechas:
+    - {b: A, p: [[-68.93, -22.46], [-68.0, -21.6], [-66.9, -20.6]], n: "Columna acorazada norte, hacia Uyuni"}
+    - {b: A, p: [[-65.41, -24.78], [-65.9, -23.0], [-66.3, -21.2]], n: "Columna sur, desde Salta"}
+    - {b: B, p: [[-68.15, -16.5], [-68.7, -19.2], [-68.6, -21.6]], n: "Hijos del Cóndor, salto sobre Calama", t: secundaria}
+    - {b: B, p: [[-67.1, -17.97], [-67.0, -19.5]], n: "Refuerzos de montaña"}
+    - {b: A, p: [[-70.4, -23.65], [-70.1, -21.0], [-70.3, -18.9]], n: "Ataque aéreo sobre Arica", t: secundaria}
+    zonas:
+    - [B, [[-68.4, -19.9], [-67.1, -19.8], [-66.7, -20.9], [-68.0, -21.1]], "Salar de Uyuni"]
+    marcas: [[-68.25, -22.0, choque, "Paso de Ollagüe"], [-66.82, -20.46, choque, "Uyuni, hora 20"]]
+  cronologia:
+  - ["04:00", "Declaración de guerra. Las baterías Enjambre Avispa del Imperio abren fuego sobre los radares del Reino en la frontera."]
+  - ["04:20", "Los Volador Harpía atacan las pistas de Ollagüe y Avaroa. Dos de cinco quedan fuera de servicio."]
+  - ["05:00", "La columna acorazada norte sale de Calama hacia el paso de Ollagüe; la columna sur, de Salta hacia el norte."]
+  - ["06:30", "Los Caza-Planeador Kuntur despegan desde pistas de altura que el Imperio no tenía localizadas y atacan la columna norte en la subida."]
+  - ["08:00", "El Reino vuela el puente de San Pedro y la ruta de Jama: quedan dos de los tres pasos."]
+  - ["10:00", "Dos brigadas de los Hijos del Cóndor saltan sobre el nudo de Calama, detrás de la columna, y cortan el agua y el combustible."]
+  - ["13:00", "La columna norte cruza Ollagüe con el 70 % de sus blindados. Las tripulaciones sienten la altura: la velocidad baja a la mitad."]
+  - ["16:00", "La Guardia Verde recupera parte de Calama; los paracaidistas se repliegan a las quebradas."]
+  - ["20:00", "La vanguardia imperial llega a los bordes del Salar de Uyuni. El Reino mantiene Uyuni con dos divisiones de montaña."]
+  - ["24:00", "Balance: el Imperio avanzó 140 km y ocupa el borde sur del salar; perdió 31 blindados y 22 aviones. El Reino perdió 40 aviones y conserva los pasos del norte."]
+  desenlaces:
+  - [Guerra de desgaste en el altiplano, 55, "El Imperio no consigue llegar a Uyuni ni a Potosí. La guerra se estanca en el borde del salar y la decide el agua: el que la tenga más cerca resiste más."]
+  - [Victoria imperial rápida, 25, "Si la columna sur llega a Uyuni antes del tercer día, el Reino pierde los salares del sur y negocia. Requiere que los paracaidistas no corten Calama otra vez."]
+  - [Contraofensiva del Reino sobre Antofagasta, 20, "Con dominio del aire, el Reino baja al desierto y amenaza Antofagasta. Poco probable: en el llano, sin blindados, pierde lo que gana en la montaña."]
+  conclusion: >-
+    El Imperio gana las primeras horas y el Reino las siguientes. El terreno y el agua pesan más que los blindados:
+    sin una victoria en los primeros tres días, el Imperio queda encerrado en una guerra de altura que no está
+    preparado para pelear.
+
+# ===================================================================================================== 2
+- clave: hsn_shd
+  titulo: La batalla de las Paracel
+  subtitulo: Batalla naval hipotética entre la Alta Mar y el Directorio en el Mar de China Meridional
+  A: {nombre: Nación de Mercado de Alta Mar, tag: HSN}
+  B: {nombre: Directorio Sino-Armónico, tag: SHD}
+  supuestos:
+  - El Directorio declara cerrado el paso entre Hainan y las Paracel a los buques asegurados por la Cámara.
+  - La Alta Mar envía la Flota de Luzón a reabrir el paso con un convoy de 40 mercantes.
+  - Los dos bandos tienen satélites de vigilancia; ninguno tiene la sorpresa.
+  premisa:
+  - >-
+    Hong Kong y el estrecho de Malaca son el punto de fricción entre las dos potencias: por ahí pasa el comercio del
+    Directorio, y la Alta Mar lo cobra. El Directorio no puede competir con la flota de la Alta Mar en mar abierto,
+    pero cerca de sus costas tiene aviones, misiles de costa y una flota de submarinos que la Alta Mar no puede
+    ignorar.
+  - >-
+    La batalla se libraría a 300 kilómetros de Hainan: lo bastante cerca para que el Directorio use sus bases de
+    tierra, lo bastante lejos para que la Alta Mar pueda maniobrar.
+  comparativa:
+  - [Buques capitales, "2 Leviatanes, 1 Corriente Soberana", "2 Zhanliejian clase Jiaozheng Liu", 3, 2]
+  - [Portaaviones y portadrones, "2 clase Alisio", "1 Hangmu clase Fenghuang", 2, 1]
+  - [Escoltas y destructores, "18 Escolta clase Asegurador", "24 Quzhujian clase Meide", 18, 24]
+  - [Submarinos, "8 clase Corsario", "22 Qianting clase Hai Long", 8, 22]
+  - [Aviación con base en tierra, "40 (desde Luzón)", "320 (desde Hainan y Cantón)", 40, 320]
+  - [Drones embarcados, "240 Dron Pardela", "60 Dron Haiou", 240, 60]
+  - [Misiles de costa, "—", "6 baterías", 0, 6]
+  factores:
+  - "Distancia: el Directorio pelea a 300 km de sus bases; la Alta Mar, a 900 km de Luzón."
+  - "Submarinos: el Directorio tiene casi tres veces más; la Alta Mar depende de sus drones para encontrarlos."
+  - "Escolta: la Alta Mar protege un convoy lento; el Directorio puede elegir el blanco."
+  - "Cañones de riel: los Leviatanes superan en alcance a cualquier buque del Directorio, pero no a sus misiles de costa."
+  teatro:
+    vista: [104, 25, 124, 9]
+    colores: {HSN: A, SHD: B}
+    ciudades: [[Hong Kong, 114.2, 22.3], [Cantón, 113.3, 23.1, d], [Haikou, 110.3, 20.0], [Da Nang, 108.2, 16.05], [Manila, 121.0, 14.6],
+               [Subic, 120.3, 14.8, d], [Taipéi, 121.5, 25.0]]
+    flechas:
+    - {b: A, p: [[120.3, 14.8], [116.5, 15.4], [113.0, 16.4]], n: "Flota de Luzón y convoy"}
+    - {b: B, p: [[110.3, 20.0], [111.4, 18.0], [112.3, 16.9]], n: "Flota del Mar de China"}
+    - {b: B, p: [[113.3, 23.1], [113.0, 19.5], [113.4, 17.2]], n: "Aviación de Cantón", t: secundaria}
+    - {b: B, p: [[109.5, 18.3], [111.0, 15.5], [113.6, 15.5]], n: "Submarinos Hai Long", t: secundaria}
+    zonas:
+    - [B, [[111.2, 17.4], [113.0, 17.4], [113.0, 15.6], [111.2, 15.6]], "Paracel"]
+    marcas: [[112.6, 16.3, choque, "Combate principal"]]
+  fases:
+    escala_km: 120
+    terreno:
+    - {tipo: tierra, puntos: [[0, 0], [38, 0], [36, 8], [28, 14], [16, 16], [0, 14]], nombre: Hainan}
+    - {tipo: tierra, puntos: [[40, 32], [46, 30], [50, 34], [44, 37]]}
+    - {tipo: tierra, puntos: [[52, 40], [56, 38], [58, 42], [54, 44]]}
+    - {tipo: tierra, puntos: [[0, 40], [6, 36], [10, 50], [6, 66], [0, 66]]}
+    - {tipo: rotulo, x: 50, y: 48, n: ISLAS PARACEL}
+    - {tipo: rotulo, x: 90, y: 60, n: a Luzón}
+    - {tipo: ciudad, x: 22, y: 8, n: Sanya}
+    fases:
+    - titulo: "Hora 0 a 6: el reconocimiento"
+      unidades:
+      - {b: A, t: flota, x: 82, y: 40, w: 14, h: 3, r: -15, n: Flota de Luzón}
+      - {b: A, t: flota, x: 92, y: 50, w: 10, h: 2.5, r: -15, n: Convoy}
+      - {b: B, t: flota, x: 30, y: 26, w: 12, h: 3, r: 20, n: Flota del Mar de China}
+      - {b: B, t: lancha, x: 60, y: 54, w: 8, h: 2, r: 0, n: Submarinos}
+      flechas:
+      - {b: A, t: aire, p: [[78, 36], [60, 28], [40, 24]]}
+      - {b: B, t: aire, p: [[20, 14], [50, 24], [74, 34]]}
+    - titulo: "Hora 6 a 14: los misiles y los submarinos"
+      unidades:
+      - {b: A, t: flota, x: 70, y: 38, w: 14, h: 3, r: -15}
+      - {b: A, t: flota, x: 84, y: 48, w: 10, h: 2.5, r: -15}
+      - {b: B, t: flota, x: 38, y: 28, w: 12, h: 3, r: 20}
+      - {b: B, t: lancha, x: 72, y: 50, w: 8, h: 2, r: 0}
+      - {b: B, t: aire, x: 52, y: 16, w: 4, h: 3, r: 0, n: Aviación de Cantón}
+      flechas:
+      - {b: B, t: fuego, p: [[42, 26], [66, 36]]}
+      - {b: B, t: fuego, p: [[54, 18], [80, 44]]}
+      - {b: B, t: avance, p: [[64, 54], [80, 50]]}
+      - {b: A, t: aire, p: [[72, 40], [72, 52]]}
+      marcas:
+      - {x: 82, y: 46, t: choque, n: 6 mercantes hundidos}
+    - titulo: "Hora 14 a 24: los cañones de riel"
+      unidades:
+      - {b: A, t: flota, x: 58, y: 34, w: 14, h: 3, r: -10}
+      - {b: A, t: flota, x: 88, y: 52, w: 10, h: 2.5, r: -30}
+      - {b: B, t: flota, x: 34, y: 24, w: 10, h: 3, r: 30}
+      flechas:
+      - {b: A, t: fuego, p: [[54, 32], [38, 26]]}
+      - {b: B, t: retirada, p: [[32, 22], [24, 14], [18, 10]]}
+      - {b: A, t: retirada, p: [[90, 54], [98, 60]]}
+      marcas:
+      - {x: 38, y: 25, t: choque, n: 1 Jiaozheng Liu dañado}
+  cronologia:
+  - ["00:00", "La Flota de Luzón entra en el área de exclusión declarada por el Directorio, 120 millas al este de las Paracel."]
+  - ["02:00", "Los Dron Pardela detectan a la Flota del Mar de China saliendo de Sanya. Los satélites del Directorio siguen al convoy desde la víspera."]
+  - ["06:00", "Primera salva de las baterías de costa de Hainan: 48 misiles antibuque. Las defensas láser de los Leviatanes derriban 41."]
+  - ["07:30", "La aviación de Cantón ataca el convoy, no a la flota. Tres mercantes alcanzados."]
+  - ["09:00", "Los submarinos Hai Long, que esperaban al sur de las Paracel, atacan el convoy desde abajo. Los drones de la Alta Mar hunden dos y pierden el contacto con el resto."]
+  - ["12:00", "La Cámara de Compensación eleva la prima del Mar de China al 40 %: la mitad de los mercantes neutrales cambian de rumbo."]
+  - ["15:00", "Los Leviatanes llegan a distancia de tiro de la Flota del Mar de China. Los cañones de riel alcanzan a uno de los dos Jiaozheng Liu."]
+  - ["18:00", "El Directorio retira su flota bajo la cobertura de su aviación. La Alta Mar no la persigue: su convoy está a la vista de Hainan."]
+  - ["24:00", "Balance: la Alta Mar perdió 6 mercantes y 2 escoltas, y retiene el mar abierto. El Directorio perdió 2 submarinos y tiene un buque capital en el dique; el paso sigue cerrado para los mercantes."]
+  desenlaces:
+  - [Empate estratégico, 50, "La Alta Mar gana la batalla naval y pierde el comercio: ningún asegurador cubre el paso mientras el Directorio tenga sus submarinos y sus misiles de costa."]
+  - [Victoria de la Alta Mar, 30, "Si los drones encuentran a los submarinos en los primeros días, los Leviatanes pueden escoltar convoyes hasta Hong Kong y el bloqueo se rompe."]
+  - [Victoria del Directorio, 20, "Si la aviación de tierra alcanza a un Leviatán, la Alta Mar retira sus buques capitales del Mar de China y acepta negociar el peaje."]
+  conclusion: >-
+    El mar abierto es de la Alta Mar; los 300 kilómetros alrededor de Hainan, del Directorio. La batalla no decide
+    quién controla el Mar de China, sino cuánto cuesta asegurarlo, y en 2100 esa cifra es la que decide las guerras
+    navales.
+
+# ===================================================================================================== 3
+- clave: fcu_zan
+  titulo: La Unión contra las Tierras Sin Ley
+  subtitulo: Comparativa y escenarios de una campaña en las Grandes Llanuras
+  A: {nombre: Unión Libre de Capital Corporativo, tag: FCU}
+  B: {nombre: Las Tierras Sin Ley, tag: ZAN}
+  supuestos:
+  - La Unión decide recuperar las Grandes Llanuras (Kansas, Nebraska, las Dakotas y Minnesota) por contrato con Obsidian Ledger.
+  - Las bandas de las llanuras no tienen un mando común, pero se ayudan cuando una es atacada.
+  - El contrato de Obsidian cubre 180 días y paga por condado pacificado.
+  premisa:
+  - >-
+    Las Grandes Llanuras quedaron sin gobierno en las décadas de 2040 y 2050 y son hoy un mosaico de condados
+    gobernados por caudillos, cooperativas agrícolas armadas y bandas que cobran peaje en las autopistas. Tienen el
+    mejor suelo agrícola de América del Norte, y la Unión, que importa grano, lo quiere.
+  - >-
+    La comparación es desigual en todo salvo en lo que importa en una guerra de ocupación: la Unión tiene veinte
+    veces más industria y aviación, y las llanuras tienen gente que conoce cada camino y que no tiene adónde irse.
+  comparativa:
+  - [Efectivos disponibles, "210.000 contratistas", "unos 120.000 hombres en armas", 210, 120]
+  - [Fábricas militares, "369", "9", 369, 9]
+  - [Blindados, "1.400 (Tanque Bison, Tanque Apex)", "unos 300 (Tanque Hiena, Tanque Buitre)", 1400, 300]
+  - [Aviones de combate, "900 (Caza Eagle Prime)", "unos 40 (Cometa de Chatarra)", 900, 40]
+  - [Vehículos armados ligeros, "2.200 (Explorador Pathfinder)", "unas 6.000 técnicas (Técnica Oxidada)", 2200, 6000]
+  - [Costo por día de operación, "310 millones de CG", "—", 310, 0]
+  - [Apoyo de la población local, "bajo", "alto", 20, 80]
+  factores:
+  - "Costo: cada día de campaña le cuesta a la Unión el dividendo de un barrio; el directorio la mide en trimestres."
+  - "Espacio: 1,2 millones de km² de llanura abierta; no hay un centro que tomar."
+  - "Contratos: los contratistas cobran por objetivo; ocupar un condado da menos bono que tomarlo."
+  - "Grano: las cooperativas pueden quemar las cosechas, que son lo que la Unión busca."
+  teatro:
+    vista: [-108, 50, -84, 36]
+    colores: {FCU: A, ZAN: B}
+    ciudades: [[Chicago, -87.6, 41.9], [San Luis, -90.2, 38.6], [Kansas City, -94.6, 39.1], [Omaha, -95.9, 41.3],
+               [Lincoln, -96.7, 40.8, d], [Minneapolis, -93.3, 44.98], [Bismarck, -100.8, 46.8], [Denver, -105.0, 39.7]]
+    flechas:
+    - {b: A, p: [[-87.6, 41.9], [-91.5, 41.6], [-95.6, 41.3]], n: "Eje norte: Chicago–Omaha"}
+    - {b: A, p: [[-90.2, 38.6], [-92.6, 38.9], [-94.4, 39.1]], n: "Eje sur: San Luis–Kansas City"}
+    - {b: A, p: [[-88.5, 43.5], [-91.0, 44.6], [-93.0, 44.9]], n: "Minneapolis", t: secundaria}
+    - {b: B, p: [[-99.0, 40.5], [-96.8, 39.7], [-95.1, 39.4]], n: "Incursiones sobre la línea de abastecimiento", t: secundaria}
+    - {b: B, p: [[-97.5, 43.5], [-95.0, 42.4]], n: "Contraataques de las cooperativas", t: secundaria}
+    zonas:
+    - [B, [[-104, 49], [-96, 49], [-95.5, 37], [-102, 37]], "Llanuras sin gobierno"]
+    marcas: [[-95.9, 41.3, choque, "Omaha, día 6"], [-94.6, 39.1, choque, "Kansas City, día 4"]]
+  cronologia:
+  - ["Día 1", "La aviación de la Unión destruye los depósitos de combustible conocidos de las bandas y los puentes del Missouri que no necesita."]
+  - ["Día 2", "Dos grupos de combate cruzan el Mississippi por Davenport y San Luis. No encuentran resistencia organizada."]
+  - ["Día 4", "Kansas City se rinde a cambio de agua y de un contrato de seguridad para su consejo municipal."]
+  - ["Día 6", "Omaha resiste tres días. Las técnicas de las bandas atacan los convoyes de la Unión en la autopista 80, a 200 km de distancia."]
+  - ["Día 20", "La Unión controla las ciudades y las autopistas; las bandas controlan el resto. El costo diario sube un 40 % por la escolta de los convoyes."]
+  - ["Día 60", "Las cooperativas de Nebraska queman parte de la cosecha antes que entregarla. El directorio revisa el contrato."]
+  desenlaces:
+  - [Ocupación de las ciudades y guerrilla en el campo, 55, "La Unión toma Kansas City, Omaha y Minneapolis en dos semanas y no controla el campo nunca. El costo la obliga a reducir la operación al cabo de un año."]
+  - [Acuerdo con las cooperativas, 30, "La Unión compra el grano en vez de tomarlo: contratos de seguridad para los consejos que vendan. Es el desenlace más barato y el que prefiere el área de finanzas de Obsidian."]
+  - [Retirada por costo, 15, "Si la campaña se alarga y el dividendo cae, la junta de accionistas vota terminarla. Las llanuras quedan como estaban."]
+  conclusion: >-
+    La Unión gana todas las batallas que las llanuras aceptan pelear. Lo que no puede ganar es el tiempo: su forma de
+    hacer la guerra está pensada para objetivos con un precio y un plazo, y la ocupación de un territorio sin
+    gobierno no tiene ninguno de los dos.
+
+# ===================================================================================================== 4
+- clave: nre_asc
+  titulo: La batalla de Mons
+  subtitulo: Batalla hipotética entre las legiones y la Comuna en Bélgica, decidida por los drones
+  A: {nombre: Comuna Socialista Automatizada, tag: ASC}
+  B: {nombre: Neo Imperio Romano, tag: NRE}
+  supuestos:
+  - Roma ataca desde el norte de Francia (Lille y Valenciennes) para tomar Bruselas y cortar la Comuna del mar.
+  - La Comuna defiende con dos divisiones combinadas y una brigada de Centinelas; sus reservas están a 48 horas.
+  - Es noviembre: lluvia, niebla por la mañana y nueve horas de luz.
+  premisa:
+  - >-
+    La frontera entre la Galia romana y Flandes, comunal, es el punto de contacto más corto entre las dos potencias.
+    Roma tiene más hombres, más artillería de cohetes y una doctrina de asalto que funcionó en toda la expansión del
+    Imperio; la Comuna tiene menos soldados y muchas más máquinas, y una red de mando que reparte el fuego en tiempo
+    real.
+  - >-
+    El escenario supone un ataque romano con tres legiones sobre Mons, el cruce del canal del Centro, y estudia por
+    qué la superioridad numérica de las legiones no alcanzaría frente a la superioridad de la Comuna en drones.
+  comparativa:
+  - [Efectivos, "21.000 y 5.200 unidades robóticas", "48.000 legionarios", 26, 48]
+  - [Drones de reconocimiento y ataque, "unos 9.000", "unos 700", 9000, 700]
+  - [Centinelas y vehículos autónomos, "320", "0", 320, 0]
+  - [Blindados, "180 (Tanque Consejo, Tanque Algoritmo)", "260 (Tanque Legionario, Tanque Pretoriano)", 180, 260]
+  - [Artillería de cohetes, "36 Enjambre Asamblea", "96 Onagro", 36, 96]
+  - [Defensa aérea, "Láser Vigía en cada batallón", "Láser Aquila por legión", 90, 40]
+  - [Tiempo del objetivo al disparo, "40 segundos", "8 minutos", 40, 480]
+  factores:
+  - "Drones: la Comuna ve todo el campo de batalla en tiempo real; las legiones ven hasta donde llegan sus exploradores."
+  - "Ciclo de fuego: un blanco detectado por la Comuna recibe fuego en menos de un minuto; las legiones tardan ocho."
+  - "Formación: el asalto en formación cerrada de las legiones es el blanco ideal para enjambres de drones."
+  - "Clima: la niebla de la mañana es la única ventaja romana; los drones vuelan mal con viento y lluvia fuerte."
+  teatro:
+    vista: [1.2, 51.6, 6.2, 49.6]
+    colores: {ASC: A, NRE: B}
+    ciudades: [[Bruselas, 4.35, 50.85], [Amberes, 4.40, 51.22], [Gante, 3.72, 51.05, d], [Lille, 3.06, 50.63, d], [Mons, 3.95, 50.45],
+               [Valenciennes, 3.52, 50.36, d], [Charleroi, 4.44, 50.41], [Namur, 4.87, 50.47]]
+    flechas:
+    - {b: B, p: [[3.06, 50.63], [3.5, 50.55], [3.9, 50.5]], n: "Legio XX desde Lille"}
+    - {b: B, p: [[3.52, 50.36], [3.75, 50.42], [3.95, 50.45]], n: "Legiones III y VI desde Valenciennes"}
+    - {b: A, p: [[4.40, 51.22], [4.30, 50.95], [4.05, 50.62]], n: "Reservas comunales, día 2"}
+    - {b: A, p: [[4.87, 50.47], [4.5, 50.45], [4.1, 50.45]], n: "Centinelas por el flanco este", t: secundaria}
+    zonas:
+    - [A, [[3.4, 50.52], [4.6, 50.52], [4.6, 50.40], [3.4, 50.40]], "Canal del Centro"]
+    marcas: [[3.95, 50.45, choque, "Mons"]]
+  fases:
+    escala_km: 30
+    terreno:
+    - {tipo: rio, ancho: 2, puntos: [[0, 34], [20, 33], [40, 36], [60, 34], [80, 36], [100, 35]], nombre: Canal del Centro, en: [70, 39, 2]}
+    - {tipo: alto, puntos: [[60, 0], [100, 0], [100, 20], [74, 22]]}
+    - {tipo: bosque, puntos: [[10, 40], [30, 42], [28, 56], [8, 54]]}
+    - {tipo: camino, puntos: [[50, 66], [50, 36], [56, 0]], nombre: Ruta a Bruselas}
+    - {tipo: via, puntos: [[0, 50], [50, 44], [100, 40]]}
+    - {tipo: ciudad, x: 50, y: 42, n: Mons}
+    - {tipo: ciudad, x: 56, y: 4, n: Bruselas (40 km)}
+    - {tipo: ciudad, x: 20, y: 62, n: Valenciennes}
+    - {tipo: rotulo, x: 80, y: 60, n: GALIA ROMANA}
+    - {tipo: rotulo, x: 22, y: 12, n: FLANDES COMUNAL}
+    fases:
+    - titulo: "Día 1, alba: el asalto en la niebla"
+      unidades:
+      - {b: B, t: inf, x: 30, y: 56, w: 14, h: 4, r: 0, n: Legio XX}
+      - {b: B, t: inf, x: 50, y: 58, w: 14, h: 4, r: 0, n: Legio III}
+      - {b: B, t: inf, x: 70, y: 56, w: 14, h: 4, r: 0, n: Legio VI}
+      - {b: B, t: art, x: 50, y: 64, w: 8, h: 2.5, r: 0, n: Onagros}
+      - {b: A, t: ligera, x: 50, y: 30, w: 60, h: 1.5, r: 0, n: Línea del canal}
+      flechas:
+      - {b: B, t: avance, p: [[30, 52], [34, 40]]}
+      - {b: B, t: avance, p: [[50, 54], [50, 40]]}
+      - {b: B, t: avance, p: [[70, 52], [66, 40]]}
+      - {b: B, t: fuego, p: [[50, 62], [50, 32]]}
+    - titulo: "Día 1, mediodía: los enjambres"
+      unidades:
+      - {b: B, t: inf, x: 34, y: 42, w: 12, h: 4, r: 0}
+      - {b: B, t: inf, x: 50, y: 40, w: 12, h: 4, r: 0}
+      - {b: B, t: inf, x: 66, y: 42, w: 12, h: 4, r: 0}
+      - {b: A, t: aire, x: 40, y: 22, w: 5, h: 4, r: 180, n: Enjambres}
+      - {b: A, t: aire, x: 62, y: 22, w: 5, h: 4, r: 180}
+      - {b: A, t: art, x: 50, y: 16, w: 8, h: 2.5, r: 0}
+      flechas:
+      - {b: A, t: aire, p: [[40, 24], [36, 40]]}
+      - {b: A, t: aire, p: [[62, 24], [66, 40]]}
+      - {b: A, t: aire, p: [[50, 20], [50, 62]]}
+      - {b: A, t: fuego, p: [[50, 18], [50, 38]]}
+      marcas:
+      - {x: 50, y: 63, t: corte, n: Onagros destruidos}
+      - {x: 34, y: 46, t: choque, n: ""}
+    - titulo: "Día 2: el contraataque de los Centinelas"
+      unidades:
+      - {b: A, t: robot, x: 28, y: 30, w: 10, h: 3, r: 0, n: Centinelas}
+      - {b: A, t: blind, x: 72, y: 30, w: 10, h: 3, r: 0}
+      - {b: B, t: inf, x: 50, y: 50, w: 12, h: 4, r: 0}
+      flechas:
+      - {b: A, t: avance, p: [[28, 34], [32, 46], [42, 52]]}
+      - {b: A, t: avance, p: [[72, 34], [66, 46], [58, 52]]}
+      - {b: B, t: retirada, p: [[50, 54], [50, 64]]}
+      marcas:
+      - {x: 50, y: 46, t: rendicion, n: 6.000 prisioneros}
+  cronologia:
+  - ["05:30", "Bajo la niebla, la artillería Onagro dispara 11.000 cohetes sobre la línea del canal del Centro. La Comuna ya había retirado sus unidades a 3 km."]
+  - ["06:15", "Las tres legiones avanzan en formación cerrada. La niebla limita los drones de la Comuna a vuelo bajo."]
+  - ["08:40", "La Legio III cruza el canal en Mons. Los ingenieros tienden dos puentes."]
+  - ["10:00", "Se levanta la niebla. La Comuna lanza 4.000 drones de ataque en enjambres de 200 sobre los puentes y las columnas."]
+  - ["10:20", "Las 96 baterías Onagro, localizadas por sus disparos de la mañana, son destruidas o dañadas en 20 minutos."]
+  - ["13:00", "La Legio III pierde la mitad de sus vehículos al norte del canal. Los legados piden apoyo aéreo; los Caza Aquila no pasan la defensa láser."]
+  - ["17:00", "Las legiones se atrincheran en Mons. Por la noche, los drones con visión térmica siguen atacando."]
+  - ["Día 2", "Los Centinelas y los blindados comunales cruzan el canal por los flancos y rodean Mons. La Legio III se rinde con 6.000 hombres."]
+  desenlaces:
+  - [Victoria de la Comuna, 70, "El resultado del escenario: las legiones pierden su artillería en la primera hora sin niebla y quedan expuestas. Roma pierde una legión y suspende la ofensiva."]
+  - [Ruptura romana en la niebla, 20, "Si la niebla dura todo el día, las legiones llegan a la segunda línea antes de que los drones puedan actuar y la Comuna tiene que retroceder hacia Bruselas."]
+  - [Bloqueo de las comunicaciones de la Comuna, 10, "Si Roma consigue cortar la red de mando (ataque electrónico o a los centros de datos de Flandes), los drones pierden la coordinación y la batalla se iguala."]
+  conclusion: >-
+    El escenario muestra por qué la doctrina romana, eficaz contra enemigos dispersos, fracasa contra un ejército que
+    ve todo el campo de batalla: una formación cerrada es un blanco, y una batería que dispara, una posición conocida.
+    El punto débil de la Comuna es el mismo que su ventaja: la red.
+
+# ===================================================================================================== 5
+- clave: apf_nre
+  titulo: Las Alas del Continente contra la Flota del Mediterráneo
+  subtitulo: Escenario estratégico, comparativa y primeras 24 horas
+  A: {nombre: Federación de los Pueblos Africanos, tag: APF}
+  B: {nombre: Neo Imperio Romano, tag: NRE}
+  supuestos:
+  - La guerra empieza por Suez y por el sol del Sahara; la Federación ataca primero, a las 03:00.
+  - La Flota del Mediterráneo está repartida entre Tarento, Augusta (Sicilia) y Tolón.
+  - La Federación concentró la mayor parte de su aviación en Túnez, Libia y Egipto durante el mes anterior.
+  premisa:
+  - >-
+    La Federación no tiene una flota capaz de enfrentar a la romana, pero sí una aviación numerosa con base en toda la
+    costa del norte de África, a menos de 400 kilómetros de Sicilia. Su objetivo en las primeras 24 horas no es
+    ganar el mar, sino negárselo a Roma: hundir o encerrar en puerto a la flota que le permitiría desembarcar en
+    África.
+  - >-
+    Roma tiene la flota, la defensa antiaérea embarcada y la ventaja de los puertos fortificados. Su debilidad es la
+    geografía: el canal de Sicilia, de 145 kilómetros, queda al alcance de toda la aviación federal.
+  comparativa:
+  - [Aviones de combate en el teatro, "640 (Caza Tai)", "310 (Caza Aquila)", 640, 310]
+  - [Bombarderos navales, "180 (Bombardero Mbuni)", "—", 180, 0]
+  - [Buques capitales, "1 (Olokun, en el mar Rojo)", "4 clase Augustus", 1, 4]
+  - [Portaaviones, "—", "2 clase Victoria", 0, 2]
+  - [Destructores y escoltas, "12 clase Shujaa", "28 clase Liburna", 12, 28]
+  - [Misiles antibuque por salva, "unos 900", "—", 900, 0]
+  - [Defensa antiaérea de la flota, "—", "Láser Aquila en cada buque", 0, 100]
+  factores:
+  - "Distancia: Túnez está a 150 km de Sicilia; las bases romanas de Italia, a 600 km de la costa libia."
+  - "Saturación: la defensa láser de un buque romano derriba hasta 30 misiles por minuto; la Federación puede lanzar 900."
+  - "Puertos: Tarento y Tolón tienen defensa en capas; un buque en puerto es más difícil de hundir que uno en el mar."
+  - "Sorpresa: el primer ataque decide casi todo; después, Roma dispersa la flota y la Federación pierde blancos."
+  teatro:
+    vista: [0, 45, 34, 29]
+    colores: {APF: A, NRE: B}
+    ciudades: [[Túnez, 10.2, 36.8], [Trípoli, 13.2, 32.9], [Bengasi, 20.1, 32.1], [Alejandría, 29.9, 31.2], [Argel, 3.05, 36.75],
+               [Tarento, 17.2, 40.47], [Augusta, 15.2, 37.2], [Tolón, 5.9, 43.1], [Roma, 12.5, 41.9, d], [Atenas, 23.7, 38.0]]
+    flechas:
+    - {b: A, p: [[10.2, 36.8], [12.6, 37.2], [15.0, 37.3]], n: "Primera ola: Augusta"}
+    - {b: A, p: [[20.1, 32.1], [19.0, 36.0], [17.4, 40.1]], n: "Segunda ola: Tarento"}
+    - {b: A, p: [[13.2, 32.9], [13.0, 35.0], [12.6, 36.4]], n: "Canal de Sicilia", t: secundaria}
+    - {b: B, p: [[5.9, 43.1], [6.5, 40.5], [8.5, 38.5]], n: "Tolón: la flota sale hacia el oeste", t: retirada}
+    - {b: B, p: [[12.5, 41.9], [12.0, 39.0], [11.0, 37.6]], n: "Contraataque aéreo sobre Túnez", t: secundaria}
+    zonas:
+    - [A, [[10.5, 38.2], [14.5, 38.2], [15.5, 35.5], [11.0, 35.5]], "Canal de Sicilia"]
+    marcas: [[15.2, 37.2, choque, "Augusta, hora 3"], [17.2, 40.47, choque, "Tarento, hora 7"]]
+  cronologia:
+  - ["03:00", "Primera ola: 220 aviones despegan de Túnez y Bizerta. A las 03:40 lanzan 380 misiles antibuque sobre la escuadra de Augusta."]
+  - ["03:44", "La defensa láser de Augusta derriba el 80 % de los misiles. Los 70 restantes hunden dos destructores Liburna y dañan al Augustus de la escuadra."]
+  - ["05:00", "Roma ordena a todos los buques en el mar dispersarse al norte del paralelo 39. La escuadra de Tolón sale hacia las Baleares."]
+  - ["07:00", "Segunda ola desde Libia sobre Tarento: 160 bombarderos Mbuni. El puerto resiste mejor: un crucero hundido y daños en los diques."]
+  - ["09:30", "Los Caza Aquila de los portaaviones Victoria atacan las bases de Túnez. Pierden 30 aviones ante los láseres Jicho de la Federación."]
+  - ["12:00", "La Federación declara el canal de Sicilia zona de exclusión. Ningún buque romano lo cruza en las 12 horas siguientes."]
+  - ["16:00", "La aviación romana con base en Sicilia destruye 60 aviones federales en tierra en Túnez y Bizerta, en el único ataque romano del día con éxito pleno."]
+  - ["24:00", "Balance: Roma perdió 3 destructores y 1 crucero, tiene 2 buques capitales dañados y su flota dividida en dos por el canal. La Federación perdió 140 aviones y gastó el 60 % de sus misiles."]
+  desenlaces:
+  - [Mediterráneo partido en dos, 50, "Ni la flota romana cruza el canal de Sicilia ni la aviación federal puede atacar más al norte. Roma no puede desembarcar en África; la Federación no puede tocar Italia."]
+  - [Victoria aérea de la Federación, 30, "Si la tercera ola hunde un Augustus en el mar, Roma retira la flota a sus puertos del norte y la Federación domina el Mediterráneo central."]
+  - [Recuperación romana, 20, "Si la Federación agota sus misiles sin reponerlos, la flota romana vuelve a cruzar el canal en una semana con sus portaaviones."]
+  conclusion: >-
+    La Federación puede negarle el mar a Roma, pero no ocuparlo. El escenario depende de los misiles: con 900 por
+    salva la aviación federal satura cualquier defensa; con la mitad, no. Por eso la guerra del Mediterráneo se
+    decidiría, como tantas de este siglo, en las fábricas.

@@ -106,13 +106,14 @@ tomos:
     intro: >-
       Composición, organización y capacidades de cada ejército, con el diagrama de su división tipo; las doctrinas;
       el arsenal de cada nación con el nombre de sus armas; folletos técnicos de los sistemas que definen el siglo, y
-      láminas de uniformes y soldados. Las cifras son las del 1 de enero de 2100.
+      láminas de uniformes y soldados, y cinco escenarios hipotéticos ensayados como un juego de guerra. Las cifras son las del 1 de enero de 2100.
     sumario:
     - Los ejércitos de 2100, uno por uno
     - Las doctrinas
     - El arsenal del mundo
-    - Folletos técnicos
+    - Folletos técnicos y despieces
     - Uniformes y soldados
+    - Cinco escenarios hipotéticos
     imagen: menu/loading/17_APF_vs_NRE_kiboko_contra_onagro.dds
 
 mundo:

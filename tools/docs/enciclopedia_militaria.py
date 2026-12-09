@@ -264,3 +264,79 @@ def despieces(libro, mil: dict, hd_tropa, nombre_pais) -> None:
             libro.indice.append(("Folletos", "Despieces", n))
         for _, _, nom, _ in items[i:i + 2]:
             libro.registrar(nom, n)
+
+
+# ------------------------------------------------------------------------------------------- escenarios (2026-12-09)
+AZUL_E, ROJO_E = "#1f6fae", "#c0392b"
+
+
+def _linea(x) -> str:
+    """Una línea del YAML que tenía "algo: otra cosa" y se leyó como mapa vuelve a ser texto."""
+    if isinstance(x, dict):
+        return "; ".join(f"{k}: {v}" for k, v in x.items())
+    return str(x)
+
+
+def _barras(filas: list) -> str:
+    """La correlación de fuerzas: rubro, valor de cada bando y dos barras proporcionales."""
+    out = ""
+    for rubro, va, vb, na, nb in filas:
+        m = max(float(na or 0), float(nb or 0)) or 1
+        out += (f'<tr><th>{E(rubro)}</th><td class="va">{E(str(va))}<div class="bar a" style="width:{36 * float(na or 0) / m:.1f}mm"></div></td>'
+                f'<td class="vb">{E(str(vb))}<div class="bar b" style="width:{36 * float(nb or 0) / m:.1f}mm"></div></td></tr>')
+    return out
+
+
+def escenario(libro, n_esc: int, e: dict, mapa: dict, svg_mapa, proyectar, H, bandera_de) -> None:
+    A, B = e["A"], e["B"]
+    premisa = "".join(f"<p>{E(' '.join(t.split()))}</p>" for t in e["premisa"])
+    sup = "".join(f"<li>{E(_linea(s))}</li>" for s in e["supuestos"])
+    fac = "".join(f"<li>{E(s)}</li>" for s in e["factores"])
+    tabla = (f'<table class="esc-comp"><thead><tr><th></th><th class="va">{bandera_de(A["tag"])}{E(A["nombre"])}</th>'
+             f'<th class="vb">{bandera_de(B["tag"])}{E(B["nombre"])}</th></tr></thead><tbody>{_barras(e["comparativa"])}</tbody></table>')
+    n = libro.pagina(f'<div class="esc-n">Escenario {n_esc}</div><h2 class="extra">{E(e["titulo"])}</h2>'
+                     f'<div class="sub-extra">{E(e["subtitulo"])}</div>'
+                     f'<div class="esc-uno"><div class="cols-1">{premisa}</div><aside class="esc-sup"><h4>Supuestos de partida</h4>'
+                     f'<ol>{sup}</ol></aside></div>'
+                     f'<h3 class="esc-h">Correlación de fuerzas</h3>{tabla}<h3 class="esc-h">Factores que deciden</h3>'
+                     f'<ul class="esc-fac">{fac}</ul>', "extra esc", "Escenarios hipotéticos", "Escenarios")
+    libro.refs[f"escenario_{e['clave']}"] = n
+    libro.indice.append(("Escenarios", e["titulo"], n))
+    libro.registrar(e["titulo"], n, principal=True)
+    # el teatro y las horas
+    t = dict(e["teatro"], clave=f"esc{e['clave']}", bandos=[A["nombre"], B["nombre"]])
+    svg, ley = H.mapa_campana(t, mapa, svg_mapa, proyectar, clase="cm-mapa esc-mapa", aspecto=184 / 105,
+                              nota="Países pintados según su bando; fronteras de 2100")
+    horas = "".join(f'<li><b>{E(h)}</b><span>{E(txt)}</span></li>' for h, txt in e["cronologia"])
+    titulo_horas = "Las primeras 24 horas" if any(":" in h for h, _ in e["cronologia"]) else "Desarrollo de la campaña"
+    libro.pagina(f'<h3 class="bm-h">{E(e["titulo"])}: el teatro de operaciones</h3>{svg}{ley}'
+                 f'<h3 class="esc-h">{titulo_horas}</h3><ol class="esc-horas">{horas}</ol>',
+                 "extra esc", "Escenarios hipotéticos", "Escenarios")
+    # las fases (si hay) y los desenlaces
+    lam = ""
+    if e.get("fases"):
+        b = {"clave": f"esc{e['clave']}", "titulo": e["titulo"], "guerra": "Escenario hipotético", "fecha": e["subtitulo"],
+             "A": A, "B": B, "mapa": e["fases"]}
+        lam = (H.mapa_batalla(b) + '<div class="bm-pie">Mapa esquemático del escenario: posiciones y recorridos aproximados. '
+               f'En azul, {E(A["nombre"])}; en rojo, {E(B["nombre"])}.</div>')
+    des = "".join(f'<div class="desenlace"><div class="pct"><b>{p} %</b><div class="pbar"><i style="width:{p}%"></i></div></div>'
+                  f'<div><h4>{E(nom)}</h4><p>{E(txt)}</p></div></div>' for nom, p, txt in e["desenlaces"])
+    cuerpo = (f'<h3 class="esc-h">Desenlaces posibles</h3><div class="desenlaces">{des}</div>'
+              f'<aside class="bm-conse"><b>Conclusión de los analistas.</b> {E(" ".join(e["conclusion"].split()))}</aside>')
+    if lam:
+        libro.pagina(f'<h3 class="bm-h">{E(e["titulo"])}: fase por fase</h3>{lam}', "extra esc bm", "Escenarios hipotéticos",
+                     "Escenarios")
+    libro.pagina(f'<h3 class="bm-h">{E(e["titulo"])}: cómo podría terminar</h3>{cuerpo}', "extra esc", "Escenarios hipotéticos",
+                 "Escenarios")
+
+
+def escenarios(libro, esc: dict, mapa: dict, svg_mapa, proyectar, H, bandera_de) -> None:
+    n = libro.pagina('<h2 class="extra">Escenarios hipotéticos</h2><div class="sub-extra">Cinco guerras que no ocurrieron, '
+                     'como las ensayan los estados mayores</div>'
+                     f'<p class="lede">{E(" ".join(esc["intro"].split()))}</p>'
+                     '<ol class="esc-lista">' + "".join(f'<li><b>{E(e["titulo"])}</b>. {E(e["subtitulo"])}.</li>'
+                                                        for e in esc["escenarios"]) + '</ol>',
+                     "extra", "Escenarios hipotéticos", "Escenarios")
+    libro.indice.append(("Escenarios", "Cómo leer un juego de guerra", n))
+    for i, e in enumerate(esc["escenarios"], 1):
+        escenario(libro, i, e, mapa, svg_mapa, proyectar, H, bandera_de)

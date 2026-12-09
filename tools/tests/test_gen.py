@@ -7537,6 +7537,11 @@ def test_enciclopedia_almanaque() -> None:
     faltan += [x["imagen"] for x in mil["folletos"] if x["imagen"].startswith("tropas:") and not (tropas / x["imagen"][7:]).exists()]
     check("militaria: las láminas de soldados y folletos están en assets", not faltan, ", ".join(faltan))
     malos = [e["tag"] for e in mil["ejercitos"] if not (e["division"]["batallones"] and e["ramas"] and e["texto"])]
+    esc = _yaml.safe_load((d / "escenarios.yaml").read_text(encoding="utf-8"))["escenarios"]
+    malos = [e["clave"] for e in esc if not (e.get("teatro") and e["comparativa"] and e["cronologia"]
+             and sum(p for _, p, _ in e["desenlaces"]) == 100)]
+    check("militaria: cinco escenarios con teatro, fuerzas, horas y desenlaces que suman 100 %", len(esc) == 5 and not malos,
+          ", ".join(malos))
     check("militaria: cada ejército con su división tipo, sus ramas y su texto", len(mil["ejercitos"]) >= 12 and not malos,
           ", ".join(malos))
 
