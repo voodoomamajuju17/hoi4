@@ -387,3 +387,55 @@ svg .cm-marca { font-family: "Inter", sans-serif; font-style: italic; fill: #111
 .creen { width: 100%; }
 .creen th:nth-child(4), .creen td:nth-child(4) { width: 62mm; }
 .creen th:last-child, .creen td:last-child { text-align: left; width: 48mm; }
+
+/* ---- 2026-12-09: tomo V, militaria ---- */
+.ej .franja { margin-bottom: 4mm; }
+.ej-uno { display: grid; grid-template-columns: 1fr 64mm; gap: 6mm; }
+.ej-datos table th { width: 30mm; }
+.ej-datos p { font: 7.6pt/1.3 "Inter", sans-serif; margin: 0; }
+.org { margin: 1mm 0 3mm; }
+.org svg { width: 100%; max-height: 52mm; display: block; }
+.org figcaption { margin-top: 1mm; }
+svg .org-xx { font: 800 7px "Inter", sans-serif; fill: #333; }
+svg .org-n { font: 700 6.5px "Inter", sans-serif; fill: #333; }
+svg .org-t { font: 600 5.4px "Inter", sans-serif; fill: #333; }
+.ej-fd { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; font: 8.6pt/1.4 "Inter", sans-serif; background: #f3f1ec; padding: 3mm 4mm; }
+.tropas-ej { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-top: 4mm; }
+.tropa img { width: 100%; max-height: 62mm; object-fit: contain; }
+.arsenal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm 4mm; margin: 2mm 0 3mm; }
+.arma { display: grid; grid-template-rows: 15mm auto; align-items: center; text-align: center; border-bottom: 0.2mm solid #ddd; padding-bottom: 1mm; }
+.arma img { max-width: 100%; max-height: 15mm; margin: 0 auto; object-fit: contain; }
+.arma figcaption { font: 7pt/1.2 "Inter", sans-serif; color: #666; }
+.arma figcaption b { font-size: 7.6pt; color: #111; }
+.modelos3d { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.modelo3d img { width: 100%; height: 30mm; object-fit: contain; background: radial-gradient(#fafafa, #e9e7e2); border-radius: 1mm; }
+.modelo3d figcaption { text-align: center; margin-top: 0.8mm; }
+.doctrinas .doctrina { break-inside: avoid; margin-bottom: 4mm; display: grid; grid-template-columns: 11mm 1fr; column-gap: 2.5mm; }
+.doctrina .mini-b { grid-row: span 3; height: 7mm; margin-top: 0.8mm; }
+.doctrina h4 { font-size: 10pt; }
+.doc-n { font: 600 7.8pt "Inter", sans-serif; color: #8a5a14; margin-bottom: 1mm; }
+.doctrina p { grid-column: 2; margin: 0; }
+.comparada { width: 100%; font-size: 7.6pt; }
+.comparada td, .comparada th { padding: 1.6mm 1.4mm; vertical-align: top; }
+.folleto { border-top: 1.4mm solid var(--c, #333); margin-bottom: 5mm; }
+.fol-cab { display: flex; align-items: baseline; gap: 3mm; flex-wrap: wrap; padding: 2mm 0; }
+.fol-cab h3 { margin: 0; color: #111; font-size: 15pt; }
+.folleto.grande .fol-cab h3 { font-size: 22pt; }
+.fol-pais { font: 700 7.6pt "Inter", sans-serif; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c, #333); }
+.fol-tipo { font: italic 9pt "Bitstream Charter", serif; color: #555; }
+.fol-img { width: 100%; height: 70mm; object-fit: contain; background: radial-gradient(#fbfaf7, #ebe7de); border-radius: 1mm; margin-bottom: 3mm; }
+.folleto.grande .fol-img { height: 120mm; }
+.fol-cuerpo { display: grid; grid-template-columns: 72mm 1fr; gap: 6mm; }
+.fol-ficha { border-collapse: collapse; width: 100%; font: 7.6pt/1.3 "Inter", sans-serif; align-self: start; }
+.fol-ficha th { text-align: left; color: #555; padding: 0.9mm 2mm 0.9mm 0; vertical-align: top; width: 25mm; }
+.fol-ficha td { padding: 0.9mm 0; border-bottom: 0.2mm solid #ddd; }
+.fol-texto { text-align: justify; hyphens: auto; }
+.folletos-par .folleto .fol-img { height: 52mm; }
+.soldados { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 7mm; }
+.soldado img { width: 100%; height: 62mm; object-fit: contain; }
+.soldado figcaption { margin-top: 1mm; }
+.despieces { display: grid; gap: 6mm; }
+.despiece img { width: 100%; height: 104mm; object-fit: contain; }
+.despiece figcaption { font-size: 8pt; margin-top: 1mm; }
+.despiece figcaption b { display: inline; font-size: 9pt; }
+.desp-pais { font: 700 7pt "Inter", sans-serif; text-transform: uppercase; color: #8a5a14; margin: 0 1.5mm; }

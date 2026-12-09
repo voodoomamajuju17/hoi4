@@ -11,7 +11,7 @@
   coronas y sus consejos, y las tormentas que Ginebra ve venir.
 - 🎮 **[Cómo jugar](guia/como_jugar.md)**
   Qué nación elegir, qué es distinto a Hearts of Iron IV y cómo no perder en 2102.
-- 📕 **Enciclopedia Universal del 2100 y Almanaque mundial**, en cuatro tomos (PDF):
+- 📕 **Enciclopedia Universal del 2100 y Almanaque mundial**, en cinco tomos (PDF):
   - [Tomo I: El mundo y las meganaciones](enciclopedia_universal/Enciclopedia_Universal_2100_Tomo_I.pdf): el mundo
     en 2100, mapas, cronología, el año mes a mes, las ocho meganaciones y el almanaque.
   - [Tomo II: Las otras naciones](enciclopedia_universal/Enciclopedia_Universal_2100_Tomo_II.pdf): las anarquías,
@@ -20,6 +20,8 @@
     los hechos, las campañas y nueve batallas con mapas fase por fase.
   - [Tomo IV: Personas y creencias](enciclopedia_universal/Enciclopedia_Universal_2100_Tomo_IV.pdf): biografías,
     religiones con sus fieles, glosario e índice alfabético de toda la obra.
+  - [Tomo V: Militaria](enciclopedia_universal/Enciclopedia_Universal_2100_Tomo_V.pdf): los ejércitos, su
+    organización y sus doctrinas, el arsenal de cada nación, folletos técnicos y uniformes.
 
 ## Las crónicas
 

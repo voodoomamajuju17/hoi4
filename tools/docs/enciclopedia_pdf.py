@@ -30,7 +30,7 @@ DOCS = REPO / "docs" / "enciclopedia_universal"
 SALIDA = REPO / "build" / "enciclopedia"
 IMG = SALIDA / "img"
 PDF = DOCS / "Enciclopedia_Universal_2100.pdf"          # el tomo único de antes (se borra al armar los cuatro)
-ROMANO = {1: "I", 2: "II", 3: "III", 4: "IV"}
+ROMANO = {1: "I", 2: "II", 3: "III", 4: "IV", 5: "V"}
 
 
 def pdf_tomo(n: int) -> Path:
@@ -464,7 +464,7 @@ def nombre_modelo(m: str) -> str:
 
 
 # ------------------------------------------------------------------------------------------- páginas extra
-TAPA_PROVISORIA = {2: "ZAN_portada", 3: None, 4: "APF_portada"}   # mientras no llega portada_tomo_N
+TAPA_PROVISORIA = {2: "ZAN_portada", 3: None, 4: "APF_portada", 5: "batalla_kremenchuk"}   # mientras no llega portada_tomo_N
 
 
 def portada(libro: Libro, ex: dict, cuentas: dict, pedidos: list[dict] | None = None) -> None:
@@ -1384,7 +1384,11 @@ def escribir_pedidos(pedidos: list[dict]) -> None:
                     4: ("The cover of volume IV of a visual encyclopedia of the world in 2100, 'People and beliefs': a "
                         "crowd of very different people of 2100 in one believable public square (a priest of the Sun, an "
                         "Andean farmer, a Roman legionary off duty, an African council delegate, a Berlin nurse, a dock "
-                        "worker of Singapore), documentary photograph, natural light.")}[p["tomo"]]
+                        "worker of Singapore), documentary photograph, natural light."),
+                    5: ("The cover of volume V of a visual encyclopedia of the world in 2100, 'Militaria': a museum hall of "
+                        "military history of the year 2100, lit like a reference book cover: a cut-away living-armour tank, a "
+                        "six-legged robotic scout vehicle, a Roman-styled legionary mannequin with modern armour, an Andean "
+                        "paratrooper's oxygen helmet, a railgun shell on a stand, ship models in glass cases.")}[p["tomo"]]
             desc += " Leave the lower third darker and calm for the title."
             size, estilo, transp = "1240x1754 (vertical, proporción A4)", ESTILO_LAMINA, "false"
         elif p["tipo"] == "batalla":
@@ -1466,7 +1470,7 @@ def armar(niveles: dict[str, int] | None = None) -> list[tuple[int, Path, dict[i
     cuentas = {"existen": sum(p["existe"] for p in mundo_),
                "nacen": sum(not p["existe"] for p in mundo_)}
     obra = Obra()
-    libros = {n: Libro(n, obra) for n in (1, 2, 3, 4)}
+    libros = {n: Libro(n, obra) for n in (1, 2, 3, 4, 5)}
     pedidos: list[dict] = []
     paginas_2: dict[int, dict[int, str]] = {n: {} for n in libros}
     megas = [a for a in arts if a["seccion"] == "Las meganaciones"]
@@ -1546,7 +1550,56 @@ def armar(niveles: dict[str, int] | None = None) -> list[tuple[int, Path, dict[i
     poblacion = {p["clave"]: p["pob"] for p in mundo_ if p.get("existe") and p.get("pob")}
     H.creencias(L, cree, alm, poblacion, lambda t: CORTO.get(t) or (por_clave.get(t) or {}).get("nombre", t))
     extra(L, "Referencia", "Glosario", glosario, ex)
-    extra(L, "Referencia", "Índice alfabético de la obra", indice_alfabetico)
+
+    # ---------------------------------------------------------------- tomo V: militaria (2026-12-09)
+    from tools.docs import enciclopedia_militaria as M
+    mil = yaml.safe_load((DOCS / "militaria.yaml").read_text(encoding="utf-8"))
+    by_f = yaml.safe_load((REPO / "spec" / "17_research.yaml").read_text(encoding="utf-8"))["by_faction"]
+    nombres_armas, herencia = by_f.get("names") or {}, by_f.get("inherit") or {}
+    EXTRA_NOMBRE = {"ZAN": "Las anarquías", "ZAN_REPUBLICA": "La República Última", "ZRD": "La Red"}
+
+    def nombre_pais(t: str) -> str:
+        return EXTRA_NOMBRE.get(t) or (por_clave.get(t) or {}).get("nombre") or t
+
+    def bandera_de(t: str) -> str:
+        p = por_clave.get(t)
+        return mini_bandera(p, "") if p else ""
+
+    def color_de(t: str) -> str:
+        return rgb_css(color(mod, t if t in mod.paises or t in COLOR else "ZAN"))
+
+    def hd_tropa(f: str) -> str | None:
+        p = REPO / "assets" / "enciclopedia" / "tropas" / f
+        return imagen(p, 900, fondo_blanco=True) if p.exists() else None
+
+    def imagen_de(ref: str, ancho: int) -> str | None:
+        tipo, _, val = ref.partition(":")
+        if tipo == "hd":
+            p = hd(val)
+            return imagen(p, ancho) if p else None
+        if tipo == "tropas":
+            p = REPO / "assets" / "enciclopedia" / "tropas" / val
+            return imagen(p, ancho, fondo_blanco=True) if p.exists() else None
+        return imagen(f"modelos/{val}/vista.png", ancho)
+    L = libros[5]
+    L.secciones = ["Ejércitos", "Doctrinas", "Folletos", "Uniformes"]
+    portada(L, ex, cuentas, pedidos)
+    L.pagina("", "reservada")
+    M.portadilla_intro(L, mil)
+    M.doctrinas(L, mil, nombre_pais, bandera_de)
+    for e in mil["ejercitos"]:
+        M.ejercito(L, e, REPO, nombres_armas, herencia, imagen, color_de(e["tag"]), nombre_pais(e["tag"]),
+                   imagen(bandera_rel(mod, e["tag"]), 240, fondo_blanco=True) and
+                   f'<img class="bandera" src="{imagen(bandera_rel(mod, e["tag"]), 240, fondo_blanco=True)}">' or "",
+                   mil["soldados"], hd_tropa)
+    M.comparativa(L, nombres_armas, [e["tag"] for e in mil["ejercitos"] if e["tag"] in nombres_armas],
+                  lambda t: CORTO.get(t) or nombre_pais(t))
+    M.folletos(L, mil, nombres_armas, imagen_de, nombre_pais, color_de)
+    M.despieces(L, mil, hd_tropa, nombre_pais)
+    M.soldados(L, mil, hd_tropa, nombre_pais)
+
+    # el índice alfabético va al final del tomo IV, cuando ya están los cinco tomos
+    extra(libros[4], "Referencia", "Índice alfabético de la obra", indice_alfabetico)
 
     # ---------------------------------------------------------------- cierre de cada tomo
     salida = []

@@ -7530,6 +7530,15 @@ def test_enciclopedia_almanaque() -> None:
     sueltas = sorted({n for f in fichas.values() for n, _ in H._porcentajes(f.get("creencias", ""))
                       if n.lower() not in claves and n.lower() != "otras"})
     check("enciclopedia: toda creencia de las fichas de almanaque tiene su artículo", not sueltas, ", ".join(sueltas))
+    # 2026-12-09 ("Añadí un nuevo tomo, militaria"): cada lámina citada existe y cada ejército tiene su división tipo
+    mil = _yaml.safe_load((d / "militaria.yaml").read_text(encoding="utf-8"))
+    tropas = REPO_ROOT / "assets/enciclopedia/tropas"
+    faltan = [f for f, _, _ in mil["soldados"] if not (tropas / f).exists()]
+    faltan += [x["imagen"] for x in mil["folletos"] if x["imagen"].startswith("tropas:") and not (tropas / x["imagen"][7:]).exists()]
+    check("militaria: las láminas de soldados y folletos están en assets", not faltan, ", ".join(faltan))
+    malos = [e["tag"] for e in mil["ejercitos"] if not (e["division"]["batallones"] and e["ramas"] and e["texto"])]
+    check("militaria: cada ejército con su división tipo, sus ramas y su texto", len(mil["ejercitos"]) >= 12 and not malos,
+          ", ".join(malos))
 
 
 def test_partida_2120() -> None:

@@ -1,0 +1,20 @@
+# 1 PEDIDOS - LÁMINAS DE LA ENCICLOPEDIA UNIVERSAL DEL 2100 (2026-12-08, los cuatro tomos)
+# 2026-12-08: la obra pasa a cuatro tomos. Faltan las tapas de los tomos II, III y IV y una lámina por cada
+# batalla del tomo III. Lo anterior (104 láminas) ya llegó.
+# Pedido: "hay algunas imágenes que podrían ser reemplazadas por algo más enciclopédico, como en las
+# referencias, especialmente las unidades... la imagen tipo la de la portada del FCU está buenísima, pero ¿es
+# eso lo que pondrías en su artículo de enciclopedia?". Reemplaza al pedido anterior. Trae:
+#  - la tapa del libro y la foto de apertura de "El mundo en 2100" (la Tierra de noche desde la órbita);
+#  - la foto de apertura de los 31 artículos: documental, el país como es (capital, paisaje, gente), no batallas;
+#  - las 9 unidades únicas como láminas de enciclopedia: la unidad sola, quieta, recortada, vista de tres cuartos;
+#  - dos objetos recortados por país: su moneda y el casco o gorra de sus soldados.
+# Mandámelas con el nombre de 'filename'; van a assets/enciclopedia/ y el PDF las usa solo.
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: portada_tomo_5
+filename: portada_tomo_5.png
+size: 1240x1754 (vertical, proporción A4)
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The cover of volume V of a visual encyclopedia of the world in 2100, 'Militaria': a museum hall of military history of the year 2100, lit like a reference book cover: a cut-away living-armour tank, a six-legged robotic scout vehicle, a Roman-styled legionary mannequin with modern armour, an Andean paratrooper's oxygen helmet, a railgun shell on a stand, ship models in glass cases. Leave the lower third darker and calm for the title.
+transparent_background: false

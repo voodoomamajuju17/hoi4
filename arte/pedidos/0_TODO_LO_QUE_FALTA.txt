@@ -1,4 +1,4 @@
-# 46 pedidos: todo lo que falta, en un solo archivo (para generar por API).
+# 47 pedidos: todo lo que falta, en un solo archivo (para generar por API).
 # Cada bloque ASSET_REQUEST es una imagen. Usar en el prompt style + material (si hay) +
 # description, adjuntar reference_image (está en pedidos.zip, misma ruta) y guardar con filename.
 
@@ -226,6 +226,15 @@ size: 1024x1024
 style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
 description: The Alliance of Sea and Faith (the Sea Cross, the crusader navy of the Strait of Malacca, and its allies). Silver rim with a rope-twist edge. Central motif: a white cross whose lower arm ends in a ship's anchor, on a deep ocean-blue enamel field.
 transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: portada_tomo_5
+filename: portada_tomo_5.png
+size: 1240x1754 (vertical, proporción A4)
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The cover of volume V of a visual encyclopedia of the world in 2100, 'Militaria': a museum hall of military history of the year 2100, lit like a reference book cover: a cut-away living-armour tank, a six-legged robotic scout vehicle, a Roman-styled legionary mannequin with modern armour, an Andean paratrooper's oxygen helmet, a railgun shell on a stand, ship models in glass cases. Leave the lower third darker and calm for the title.
+transparent_background: false
 
 ASSET_REQUEST
 type: national_spirit_icon

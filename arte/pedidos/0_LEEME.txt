@@ -24,7 +24,7 @@ Archivos:
   0_EVENTOS_FACCIONES.txt: 20
   0_REBELIONES_123.txt: 12
   0_CONO_SUR.txt: 6
-  0_TODO_LO_QUE_FALTA.txt: 46
+  0_TODO_LO_QUE_FALTA.txt: 47
   0_MATERIALES_GUI.txt: 0 (llegaron todas)
   0_RETRATOS_MEDIOS.txt: 18
   0_RETRATOS_LEYENDAS.txt: 0 (llegaron todos)
@@ -41,3 +41,4 @@ Archivos:
   63_pantalla_doctrinas.txt: 0
   64_infanteria_facciones.txt: 0
   66_emblemas_alianzas.txt: 4
+  67_enciclopedia.txt: 1

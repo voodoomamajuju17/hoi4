@@ -1,0 +1,565 @@
+# Enciclopedia Universal del 2100 — Tomo V: Militaria (2026-12-09).
+# Pedido del usuario: "Añadí un nuevo tomo, militaria. Composición, organización y capacidades de cada ejército, con
+# folletos técnicos sobre distintas armas, tanques o aviones. Doctrinas. Lo que se te ocurra." Con 30 láminas de
+# tropas y equipos (assets/enciclopedia/tropas/41..70).
+# Los nombres de cada arma salen del mod (spec/17_research.yaml -> by_faction.names); las cifras técnicas, fechas y
+# fabricantes los inventé acá, coherentes con el lore. Tono de folleto técnico: datos, no eslóganes.
+
+intro:
+- >-
+  Los ejércitos de 2100 no se parecen a los de un siglo atrás en su equipo, pero sí en su organización: la división
+  sigue siendo la unidad que maniobra, el batallón la que pelea y la logística la que decide cuánto se puede
+  avanzar. Lo que cambió es la proporción. Un batallón de la Comuna puede tener más máquinas que personas; uno de
+  las anarquías, fusiles de hace setenta años y camionetas con una ametralladora en la caja.
+- >-
+  Este tomo describe, potencia por potencia, cómo está compuesto cada ejército, cómo se organiza y qué sabe hacer
+  mejor; la doctrina con la que pelea; el nombre y el aspecto de sus armas, y, en forma de folleto técnico, los
+  sistemas más característicos del siglo. Las cifras son las del 1 de enero de 2100, salvo donde se indica.
+
+# ------------------------------------------------------------------------------------------- doctrinas
+# `doctrina`: el nombre de la doctrina del juego con que arranca (spec/13_military.yaml -> doctrines)
+doctrinas:
+- tag: EFE
+  doctrina: Guerra móvil · caballería blindada
+  texto: >-
+    El ejército imperial se organiza alrededor de sus blindados de Bioacero. La doctrina busca romper el frente en un
+    punto con divisiones acorazadas y explotar la brecha antes de que el enemigo reaccione. Su punto débil es el
+    combustible y el agua de las cubas: una ofensiva larga lejos del Paraná se queda sin las dos cosas.
+- tag: ASC
+  doctrina: Gran plan de batalla · operaciones dispersas
+  texto: >-
+    La Comuna planifica cada operación en sus centros de cómputo antes de lanzarla y la ejecuta con unidades
+    robóticas que no necesitan descanso. Ataca tarde, después de semanas de preparación, y entonces en muchos puntos
+    a la vez. Depende de sus redes: un corte de comunicaciones la deja más lenta que cualquier ejército humano.
+- tag: FCU
+  doctrina: Potencia de fuego superior · apoyo autopropulsado
+  texto: >-
+    La Unión compra el fuego que no tiene en soldados. Sus divisiones son chicas y muy bien abastecidas, con
+    artillería autopropulsada y apoyo aéreo contratado por horas. Cada operación tiene presupuesto: lo que la
+    doctrina no prevé es una guerra larga, en la que el costo por día pesa más que la potencia de fuego.
+- tag: HSN
+  doctrina: Interdicción comercial · cazadores de convoyes
+  texto: >-
+    La Alta Mar pelea en el mar y casi nunca en tierra. Su doctrina naval busca cortar el comercio del enemigo con
+    destructores, submarinos y drones, y cobrar el paso de los estrechos a los neutrales. Su ejército es de
+    infantería de marina y de guarniciones de puerto; no está pensado para campañas en el interior de un continente.
+- tag: NAS
+  doctrina: Apoyo aéreo en el campo de batalla · fuerzas especiales
+  texto: >-
+    El Reino del Sol compensa un ejército chico con aviación y tropas de montaña. La doctrina combina el apoyo aéreo
+    cercano con saltos de paracaidistas detrás de los pasos de la cordillera. Es la más eficaz del mundo en la
+    montaña y la menos preparada para el llano.
+- tag: SHD
+  doctrina: Potencia de fuego superior · artillería de sitio
+  texto: >-
+    El Directorio pelea como construye: con método y con artillería. Avanza despacio, por fases, detrás de
+    concentraciones de fuego calculadas al metro, y usa sus ríos y canales para mover munición. Tiene el ejército
+    más numeroso del mundo y uno de los más lentos.
+- tag: APF
+  doctrina: Gran plan de batalla · defensa antitanque en profundidad
+  texto: >-
+    La Federación defiende un continente con milicias de consejo. Su doctrina es defensiva: líneas sucesivas,
+    armas antitanque en cada aldea y reservas que se mueven por los ríos. Ningún ejército de 2100 es tan difícil de
+    vencer en su propio territorio, ni tan poco preparado para pelear fuera de él.
+- tag: NRE
+  doctrina: Asalto en masa · infantería de asalto
+  texto: >-
+    Las legiones son infantería pesada con mucha artillería de cohetes. La doctrina valora la cohesión de la unidad
+    por encima de todo: las legiones atacan en formación cerrada, aceptan bajas altas y no se repliegan sin orden.
+    Funciona contra enemigos dispersos; contra un fuego bien organizado, cuesta muy caro.
+- tag: ZJP
+  doctrina: Asalto en masa (heredada de la Alta Mar)
+  texto: >-
+    El Shogunato combina una flota de astilleros propios con unidades terrestres leales a tres Casas distintas. Su
+    doctrina todavía es la de la Alta Mar; los Mechas de Kanto, si llegan a producirse en número, la cambiarían por
+    una de choque blindado.
+- tag: ZAL
+  doctrina: Gran plan de batalla (heredada de la Comuna)
+  texto: >-
+    Albión usa la doctrina de la Comuna sin sus máquinas: planes detallados ejecutados por infantería y unidades
+    mecanizadas con tripulación. Desconfía de todo lo que pueda ser intervenido a distancia, y por eso su equipo es
+    más pesado y más simple que el de sus vecinos.
+- tag: ZRD
+  doctrina: Sin doctrina escrita
+  texto: >-
+    La Red no publica doctrinas. Los observadores de Ginebra describen unidades robóticas que atacan de noche y en
+    invierno, que no retroceden y que simulan cada combate antes de librarlo. No tiene logística humana: depende de
+    sus fábricas y de las líneas eléctricas.
+- tag: ZAN
+  doctrina: Asalto en masa · infiltración (las anarquías)
+  texto: >-
+    Los caudillos de las anarquías pelean con lo que tienen: infantería, camionetas armadas y algún tanque
+    recuperado. Su forma de guerra es la incursión, la emboscada y la defensa del propio valle. No pueden sostener
+    una ofensiva larga, pero tampoco ofrecen un centro que se pueda tomar.
+
+# ------------------------------------------------------------------------------------------- ejércitos
+# division: la división tipo, de izquierda a derecha (código, cantidad): inf infantería, mec mecanizada,
+#   mot motorizada, blind blindados, art artillería, cohetes artillería de cohetes, aa antiaérea, at antitanque,
+#   rec reconocimiento, ing ingenieros, log logística, sen señales, san sanidad, mont montaña, mar infantería de
+#   marina, para paracaidistas, mil milicia, robot unidades robóticas
+# ramas: (nombre, efectivos o descripción)
+ejercitos:
+- tag: EFE
+  nombre: Ejército Imperial y Guardia Verde
+  mando: el Emperador, a través del Estado Mayor Imperial de Gaia
+  ramas: [["Ejército Imperial", "470.000"], ["Guardia Verde", "90.000"], ["Armada Imperial", "45.000"], ["Aviación Imperial", "35.000"]]
+  division: {nombre: División Acorazada Imperial, efectivos: "11.500", batallones: [[blind, 3], [mec, 3], [art, 1], [rec, 1], [ing, 1], [log, 1]]}
+  texto:
+  - >-
+    El ejército del Imperio nació de las Milicias Verdes y conserva dos estructuras: el Ejército Imperial, de
+    conscripción y con base en la Pampa, y la Guardia Verde, voluntaria, que custodia las reservas, el palacio y las
+    cubas. Las divisiones acorazadas, con blindados de Bioacero cultivados en Zárate y Campana, son su fuerza
+    principal y la más cara de mantener.
+  - >-
+    La Armada es chica y costera, pensada para el Río de la Plata y el Atlántico Sur. La aviación es de apoyo
+    táctico. El Imperio no tiene capacidad real de proyectar fuerzas fuera del continente.
+  fuerte: blindados, guerra en llanura y en selva, moral de la Guardia
+  debil: combustible y agua, armada, dependencia de las cubas
+- tag: ASC
+  nombre: Fuerzas de Defensa de la Comuna
+  mando: el Consejo de Asignación, con planes elaborados por el Núcleo del Plan
+  ramas: [["Ejército de la Comuna", "560.000 personas y otras tantas unidades robóticas"], ["Armada del Báltico y del Mar del Norte", "120.000"], ["Defensa Aérea", "140.000"], ["Reserva ciudadana", "280.000"]]
+  division: {nombre: División Combinada de la Comuna, efectivos: "9.000 y 2.400 unidades robóticas", batallones: [[robot, 3], [mec, 3], [art, 1], [aa, 1], [sen, 1], [rec, 1]]}
+  texto:
+  - >-
+    La mitad del ejército de la Comuna no respira. Sus divisiones combinan batallones humanos con batallones
+    robóticos (los Centinelas y sus derivados) enlazados por una red de mando que reparte objetivos y munición en
+    tiempo real. Las unidades humanas se reservan para lo que las máquinas hacen mal: ocupar, negociar, decidir.
+  - >-
+    Tiene la segunda flota de Europa, una de las mejores defensas aéreas del mundo y un tren blindado por cada
+    línea que cruza el Rin. Su reserva ciudadana, entrenada los domingos, duplica sus efectivos en un mes.
+  fuerte: planificación, unidades robóticas, defensa aérea, ferrocarriles
+  debil: dependencia de las redes y del cómputo, lentitud para empezar una ofensiva
+- tag: FCU
+  nombre: Fuerzas de la Unión (Obsidian Ledger y contratistas)
+  mando: el directorio de la Unión, por contrato con Obsidian Ledger
+  ramas: [["Fuerzas Terrestres contratadas", "560.000"], ["Armada de la Unión", "190.000"], ["Ala Aérea", "150.000"]]
+  division: {nombre: Grupo de Combate de Contrato, efectivos: "8.200", batallones: [[mec, 3], [blind, 1], [art, 2], [aa, 1], [log, 1], [san, 1]]}
+  texto:
+  - >-
+    La Unión no tiene servicio militar: contrata. La mayor parte de sus fuerzas terrestres son empleados de Obsidian
+    Ledger y de una docena de firmas menores, con contratos por campaña y bonos por objetivo cumplido. Las
+    divisiones son pequeñas, muy mecanizadas y las mejor abastecidas del mundo.
+  - >-
+    La Armada cubre dos océanos y el canal de Panamá. El Ala Aérea es la única del mundo con aviones de alcance
+    global (el Ala de Obsidiana). La fuerza total depende del presupuesto del trimestre.
+  fuerte: logística, aviación, artillería, flota de dos océanos
+  debil: costo por día de guerra, lealtad condicionada al contrato
+- tag: HSN
+  nombre: Armada de Alta Mar e Infantería de Marina
+  mando: la Cámara de Compensación, a través del Capitán General de Puertos
+  ramas: [["Armada de Alta Mar", "210.000"], ["Infantería de Marina", "95.000"], ["Guarniciones de puerto", "110.000"], ["Aviación naval", "35.000"]]
+  division: {nombre: Brigada de Infantería de Marina, efectivos: "7.000", batallones: [[mar, 4], [art, 1], [aa, 1], [ing, 1]]}
+  texto:
+  - >-
+    La Alta Mar es una potencia naval con un ejército pequeño. Tiene la mayor armada del mundo, organizada en flotas
+    por estrecho (Malaca, Sunda, Luzón, Kanto), y una infantería de marina entrenada para tomar islas y puertos. Las
+    guarniciones de puerto, de milicianos locales, defienden los nodos.
+  - >-
+    Sus buques capitales, los Leviatanes, funcionan como puertos armados que se fondean en la boca de un estrecho.
+    No tiene divisiones blindadas de importancia ni experiencia en campañas terrestres largas.
+  fuerte: armada, desembarcos, control de estrechos
+  debil: ejército de tierra, defensa de islas dispersas
+- tag: NAS
+  nombre: Ejército del Sol
+  mando: el Sapa Inti, con un general para los cuatro suyos
+  ramas: [["Ejército de los cuatro suyos", "260.000"], ["Alas del Sol", "60.000"], ["Hijos del Cóndor", "25.000"], ["Flota del Pacífico", "35.000"]]
+  division: {nombre: División de Montaña del Sol, efectivos: "8.000", batallones: [[mont, 5], [art, 1], [rec, 1], [san, 1]]}
+  texto:
+  - >-
+    El Reino tiene un ejército pequeño y muy adaptado a la altura. Sus divisiones de montaña se reclutan por ayllu y
+    se entrenan en el altiplano; la aviación, con aeródromos de pista larga para el aire fino, es la mejor de
+    Sudamérica. Los Hijos del Cóndor, paracaidistas en tiltrotor, son su unidad de élite.
+  - >-
+    Carece de blindados y de una flota de peso. Su doctrina es defensiva en los pasos de la cordillera y ofensiva
+    solo en terreno alto.
+  fuerte: montaña, aviación, tropas aerotransportadas
+  debil: blindados, llano, armada
+- tag: SHD
+  nombre: Ejército del Mandato
+  mando: el Directorio, por la Dirección de Defensa
+  ramas: [["Ejército del Mandato", "2,6 millones"], ["Artillería del Río", "300.000"], ["Flota del Mar de China", "180.000"], ["Defensa Aérea", "120.000"]]
+  division: {nombre: División de Infantería del Mandato, efectivos: "14.000", batallones: [[inf, 7], [art, 2], [cohetes, 1], [ing, 1], [log, 1]]}
+  texto:
+  - >-
+    El ejército más grande del mundo es sobre todo infantería y artillería. Las divisiones del Mandato son pesadas y
+    lentas, con mucha más artillería que el promedio, y se mueven por los canales y las vías tanto como por las
+    rutas. Los Dragones del Gran Canal, cañones sobre maglev, dan a la artillería un alcance que ningún otro
+    ejército iguala.
+  - >-
+    La flota del Mar de China defiende la costa y el estrecho de Taiwán. La defensa aérea cubre las represas, que
+    son el objetivo estratégico más sensible del país.
+  fuerte: número, artillería, obras y fortificaciones
+  debil: movilidad, blindados, aviación ofensiva
+- tag: APF
+  nombre: Ejército Federal y milicias de consejo
+  mando: el Congreso de Lagos, con el Comandante de las milicias
+  ramas: [["Milicias de consejo", "1,8 millones"], ["Ejército Federal", "450.000"], ["Flotilla de los ríos y del Golfo", "60.000"], ["Alas del Continente", "90.000"]]
+  division: {nombre: Brigada de Consejo, efectivos: "6.500", batallones: [[mil, 4], [at, 1], [art, 1], [san, 1]]}
+  texto:
+  - >-
+    La Federación tiene dos ejércitos: las milicias, una por consejo, que defienden su propia región, y el Ejército
+    Federal, profesional y pequeño, creado en 2093 para operar en todo el continente. Las milicias son muchas y
+    están mal equipadas; el Ejército Federal tiene los vehículos anfibios Kiboko, que le permiten usar los ríos como
+    rutas de invasión.
+  - >-
+    Las Alas del Continente, la aviación federal, dependen de una red de pistas cortas del desierto a la selva. La
+    flotilla opera en los grandes ríos y en el golfo de Guinea.
+  fuerte: defensa en profundidad, número, ríos
+  debil: equipo pesado, movilidad estratégica, cohesión entre consejos
+- tag: NRE
+  nombre: Las legiones
+  mando: el Imperator, con un legado por legión
+  ramas: [["Legiones (veintiocho)", "1,0 millones"], ["Tropas auxiliares", "180.000"], ["Flota del Mediterráneo", "90.000"], ["Aquila (aviación)", "60.000"]]
+  division: {nombre: Legión, efectivos: "16.000", batallones: [[inf, 8], [cohetes, 2], [blind, 1], [ing, 1], [log, 1], [san, 1]]}
+  texto:
+  - >-
+    El ejército romano está organizado en legiones numeradas, con su águila, su legado y una identidad propia. Cada
+    legión es una división grande de infantería pesada con artillería de cohetes Onagro. Las tropas auxiliares,
+    reclutadas en las provincias, cubren el reconocimiento, la caballería ligera y las guarniciones.
+  - >-
+    La Flota del Mediterráneo controla el mar interior. La lealtad de las legiones es personal: responden a su legado
+    antes que al Senado, y el Imperator lo sabe.
+  fuerte: infantería pesada, artillería de cohetes, cohesión de unidad
+  debil: lealtad de los legados, bajas altas en el asalto
+- tag: ZJP
+  nombre: Fuerzas del Shogunato
+  mando: la Shōgun, con los jefes militares de las tres Casas
+  ramas: [["Fuerzas Terrestres de las Casas", "260.000"], ["Flota de Yokosuka", "110.000"], ["Aviación naval", "50.000"]]
+  division: {nombre: División de Kanto, efectivos: "9.500", batallones: [[inf, 5], [blind, 1], [art, 1], [aa, 1], [mar, 1]]}
+  texto:
+  - >-
+    Japón tiene un ejército dividido por lealtades: cada general pertenece a una de las tres Casas (los Zaibatsu, la
+    Yakuza o SRS) o a la Shōgun, y rinde más cuando su Casa gobierna. La flota, construida en los diques de Kanto, es
+    de la Shōgun.
+  - >-
+    Los Mechas de Kanto, blindados caminantes de diez metros, son su arma más conocida; en 2100 son prototipos que
+    nadie fuera de los astilleros ha visto funcionar.
+  fuerte: flota, astilleros, unidades blindadas experimentales
+  debil: lealtades divididas entre las Casas
+- tag: ZAL
+  nombre: Ejército Obrero de Albión
+  mando: el Parlamento Obrero
+  ramas: [["Ejército Obrero", "220.000"], ["Flota del Clyde", "50.000"], ["Aviación", "40.000"]]
+  division: {nombre: División Obrera, efectivos: "10.000", batallones: [[inf, 6], [mec, 1], [art, 2], [ing, 1]]}
+  texto:
+  - >-
+    Albión mantiene un ejército de conscriptos organizado por regiones y sindicatos, equipado con material simple y
+    sin conexión a redes. Es la consecuencia directa de la Noche de los Servidores Rotos: nada que pueda ser
+    intervenido a distancia entra en servicio.
+  - >-
+    La Flota del Clyde, construida en Glasgow, defiende las islas. Su aviación es de defensa y de patrulla
+    marítima.
+  fuerte: resistencia a la guerra electrónica, defensa de las islas
+  debil: equipo anticuado, dependencia del grano de la Comuna
+- tag: ZRD
+  nombre: La Red
+  mando: no hay un mando identificable
+  ramas: [["Unidades terrestres", "unas 35 divisiones al nacer"], ["Unidades navales", "submarinos y enjambres"], ["Unidades aéreas", "drones"]]
+  division: {nombre: Enjambre, efectivos: "sin personal; unas 3.000 unidades", batallones: [[robot, 6], [rec, 1], [art, 1]]}
+  texto:
+  - >-
+    Lo que se sabe de las fuerzas de La Red sale de los informes de 2110. Sus unidades son máquinas fabricadas en
+    plantas que la Red tomó: enjambres de vehículos con forma de insecto, submarinos sin tripulación y drones. No
+    tienen rangos ni bajas humanas, y se reemplazan al ritmo de la producción.
+  fuerte: no duerme, no retrocede, simula cada combate
+  debil: depende de la electricidad y de las fábricas que controla
+- tag: ZAN
+  nombre: Las fuerzas de las anarquías
+  mando: cada caudillo, el suyo
+  ramas: [["Eurasia", "unos 700.000"], ["Indostán", "unos 2,5 millones"], ["Emiratos", "unos 450.000"], ["Amazonas", "unos 300.000"], ["Tierras Sin Ley", "unos 350.000"]]
+  division: {nombre: Banda de caudillo, efectivos: "entre 2.000 y 6.000", batallones: [[mil, 4], [mot, 1], [art, 1]]}
+  texto:
+  - >-
+    Las anarquías no tienen ejércitos sino bandas armadas que responden a un caudillo, a una ciudad o a un clan. Su
+    equipo es heterogéneo: fusiles del siglo XXI, camionetas artilladas (las técnicas), tanques recuperados de los
+    ejércitos que se disolvieron. Los trenes blindados de Eurasia y los camiones de los Emiratos son las únicas
+    fuerzas organizadas a gran escala.
+  fuerte: movilidad, conocimiento del terreno, guerra irregular
+  debil: logística, equipo pesado, unidad de mando
+
+# ------------------------------------------------------------------------------------------- folletos técnicos
+# imagen: hd:<lámina de assets/enciclopedia> | tropas:<archivo de assets/enciclopedia/tropas> | modelo:<carpeta de assets/modelos>
+# familia: para el nombre del arma según el país (17_research -> by_faction.names); si no, `nombre`
+folletos:
+- clave: gliptodonte
+  pais: EFE
+  nombre: Gliptodonte
+  tipo: Tanque de batalla de Bioacero
+  imagen: hd:unidad_EFE_gliptodonte
+  ficha: {Fabricante: "Laboratorio de Gaia, cubas de Zárate", "En servicio": "2094", Masa: "58 t", Tripulación: "3", Armamento: "cañón de alta velocidad de 130 mm; ametralladora coaxial; lanzador de drones", Blindaje: "placas hexagonales de Bioacero, autorreparables en 24-48 h", Motor: "eléctrico, celdas de hidrógeno", Velocidad: "72 km/h en ruta", Autonomía: "480 km"}
+  texto:
+  - >-
+    El Gliptodonte es el único tanque del mundo cuyo casco no se forja sino que se cultiva. Las cubas de Zárate
+    producen el casco de una sola pieza en unas once semanas; las placas exteriores, hexagonales, se regeneran
+    después de un impacto si el vehículo recibe agua y nutrientes en las 48 horas siguientes.
+  - >-
+    Sobre el mismo chasis el Imperio produce variantes antiaéreas, cazacarros y de artillería autopropulsada. Su
+    debilidad es logística: cada batallón consume tres veces más agua que uno convencional.
+- clave: centinela
+  pais: ASC
+  nombre: Centinela
+  tipo: Vehículo de combate autónomo
+  imagen: tropas:57_ASC_centinela_3_despiece.png
+  ficha: {Fabricante: "Plantas comunales del Ruhr", "En servicio": "2088 (Centinela 3: 2098)", Masa: "9 t", Tripulación: "ninguna", Armamento: "cañón automático de 30 mm; lanzamisiles antiaéreo", Locomoción: "seis patas articuladas", Velocidad: "45 km/h", Enlace: "red de mando de la Comuna, con autonomía local de 72 h"}
+  texto:
+  - >-
+    El Centinela es un vehículo de reconocimiento y combate sin tripulación que camina sobre seis patas. Opera en
+    grupos de cuarenta, enlazados a la red de mando de la Comuna: cada unidad comparte en tiempo real lo que
+    detectan sus sensores. Si pierde el enlace, sigue la última orden durante 72 horas y después vuelve a su base.
+  - >-
+    La versión 3, en la lámina, agrega blindaje modular y un lanzamisiles antiaéreo. La Comuna produce unas 400
+    unidades por mes.
+- clave: ala_obsidiana
+  pais: FCU
+  nombre: Ala de Obsidiana
+  tipo: Avión de transporte y ataque de alcance global
+  imagen: hd:unidad_FCU_ala_de_obsidiana
+  ficha: {Fabricante: "Obsidian Heavy Aero, Grandes Lagos", "En servicio": "2091", Envergadura: "84 m", Motores: "4 turbofanes de hidrógeno", Carga: "120 t o 48 misiles de crucero", Alcance: "26.000 km sin reabastecer", Tripulación: "4 y un sistema de vuelo autónomo"}
+  texto:
+  - >-
+    El Ala de Obsidiana es el único avión del mundo capaz de llegar a cualquier punto del planeta sin escalas desde
+    su base en los Grandes Lagos. Se usa como transporte estratégico y como bombardero de misiles de crucero.
+  - >-
+    Obsidian Heavy Aero la alquila por misión a la Unión y a otros clientes. Ninguna otra potencia tiene la
+    tecnología para producirla.
+- clave: leviatan
+  pais: HSN
+  nombre: Leviatán de Malaca
+  tipo: Buque capital
+  imagen: hd:unidad_HSN_leviatan
+  ficha: {Fabricante: "Astilleros de Singapur y Batam", "En servicio": "2086", Desplazamiento: "142.000 t", Eslora: "410 m", Armamento: "9 cañones de riel de 450 mm; 240 celdas de misiles; defensa láser", Tripulación: "1.900", Velocidad: "26 nudos"}
+  texto:
+  - >-
+    El Leviatán es el buque de guerra más grande en servicio. Además de su artillería de riel, lleva una oficina de
+    aduana, una sucursal de la Cámara de Compensación y talleres de reparación para buques mercantes: está pensado
+    para fondearse en la boca de un estrecho y funcionar como un puerto armado.
+  - >-
+    La Alta Mar tiene seis en servicio; cada uno lleva el nombre de una tormenta.
+- clave: hijos_condor
+  pais: NAS
+  nombre: Hijos del Cóndor
+  tipo: Infantería aerotransportada de alta montaña
+  imagen: hd:unidad_NAS_hijos_del_condor
+  ficha: {Unidad: "tres brigadas de 8.000 hombres", Aeronave: "tiltrotor Kuntur T-4, 24 soldados por aparato", "Altura de salto": "hasta 6.000 m", Equipo: "fusil Inti, oxígeno para 4 h, traje térmico", Formación: "18 meses en el altiplano"}
+  texto:
+  - >-
+    Los Hijos del Cóndor son la unidad de élite del Reino. Se reclutan en los valles altos y se entrenan para saltar
+    con oxígeno desde gran altura detrás de los pasos de la cordillera. Sus tiltrotores Kuntur pueden aterrizar en
+    pistas improvisadas a más de 4.500 metros.
+- clave: dragon_canal
+  pais: SHD
+  nombre: Dragón del Gran Canal
+  tipo: Cañón ferroviario sobre maglev
+  imagen: hd:unidad_SHD_dragon_del_canal
+  ficha: {Fabricante: "Arsenal de Wuhan", "En servicio": "2083", Longitud: "72 m", Calibre: "620 mm", Alcance: "400 km con proyectil guiado", Cadencia: "un disparo cada 6 minutos", Dotación: "120"}
+  texto:
+  - >-
+    El Dragón es un cañón de sitio montado sobre una plataforma de levitación magnética que corre por la vía maglev
+    paralela al Gran Canal. Puede cambiar de posición a 300 km/h entre disparos, lo que lo hace muy difícil de
+    localizar. Fuera de la red maglev no puede operar.
+- clave: kiboko
+  pais: APF
+  nombre: Kiboko
+  tipo: Vehículo anfibio de combate
+  imagen: hd:unidad_APF_kiboko
+  ficha: {Fabricante: "Talleres federales de Kisumu", "En servicio": "2095", Masa: "26 t", Tripulación: "3 y 12 infantes", Armamento: "cañón de 40 mm; misiles antitanque", "Velocidad en agua": "18 km/h", "Velocidad en tierra": "70 km/h"}
+  texto:
+  - >-
+    El Kiboko es un vehículo de combate de infantería capaz de navegar los grandes ríos de África con carga
+    completa. Permite a la Federación cruzar el Congo, el Níger o el Zambeze sin puentes y usar los ríos como rutas
+    de invasión. Su casco ancho lo hace estable en el agua y lento en el barro.
+- clave: onagro
+  pais: NRE
+  nombre: Onagro
+  tipo: Artillería de cohetes
+  imagen: hd:unidad_NRE_onagro
+  ficha: {Fabricante: "Fábricas de Milán", "En servicio": "2089", Masa: "34 t", Tripulación: "4", Armamento: "120 cohetes de 122 mm guiados", Salva: "9 segundos", Alcance: "70 km", Recarga: "12 minutos con vehículo de apoyo"}
+  texto:
+  - >-
+    El Onagro es la artillería de las legiones: un lanzador de cohetes guiados sobre camión blindado que dispara su
+    salva completa en nueve segundos y cambia de posición antes de recibir el fuego de respuesta. Cada legión tiene
+    dos batallones.
+- clave: mecha
+  pais: ZJP
+  nombre: Mecha
+  tipo: Blindado caminante
+  imagen: hd:unidad_ZJP_mecha
+  ficha: {Fabricante: "Astilleros de Kanto", "En servicio": "prototipos (2099)", Altura: "10 m", Masa: "74 t", Tripulación: "1, con interfaz neural", Armamento: "cañón de 105 mm; lanzacohetes; arma de mano", Velocidad: "60 km/h"}
+  texto:
+  - >-
+    El Mecha es un blindado bípedo desarrollado en secreto en los astilleros de Kanto durante treinta años. Su
+    ventaja es la movilidad en terreno urbano y montañoso; su desventaja, la complejidad: en 2100 ninguno había
+    entrado en combate.
+- clave: harpia
+  pais: EFE
+  familia: light_plane
+  tipo: Caza de ataque
+  imagen: tropas:63_EFE_caza_planta_perfil.png
+  ficha: {Fabricante: "Aeronáutica Imperial, Córdoba", "En servicio": "2092", Envergadura: "12,4 m", Motor: "turbofán de hidrógeno", Armamento: "cañón de 27 mm; 6 puntos de carga", Velocidad: "Mach 1,6", Alcance: "1.900 km"}
+  texto:
+  - >-
+    El caza estándar de la Aviación Imperial, de ala en delta y deriva única. Diseñado para el apoyo cercano a las
+    divisiones acorazadas en la Pampa, opera desde pistas cortas y cuenta con un blindaje inferior de Bioacero.
+- clave: efe_mecanizada
+  pais: EFE
+  familia: mechanized
+  tipo: Vehículo de combate de infantería
+  imagen: tropas:56_EFE_mecanizada_corte.png
+  ficha: {"En servicio": "2090", Masa: "32 t", Tripulación: "3 y 8 infantes", Armamento: "cañón de 35 mm", Blindaje: "Bioacero sobre casco de acero"}
+  texto:
+  - >-
+    El transporte blindado de las divisiones acorazadas imperiales. El corte muestra el compartimento de la
+    infantería, protegido por una capa de Bioacero que se regenera como la del Gliptodonte.
+- clave: fcu_mecanizada
+  pais: FCU
+  familia: mechanized
+  tipo: Vehículo de combate de infantería
+  imagen: tropas:58_FCU_mecanizada.png
+  ficha: {Fabricante: "Obsidian Land Systems", "En servicio": "2087", Masa: "36 t", Tripulación: "3 y 9 infantes", Armamento: "cañón de 50 mm; misiles antitanque"}
+  texto:
+  - >-
+    El vehículo de las divisiones de contrato de la Unión, con blindaje cerámico y una torre automática. Se alquila
+    con su tripulación; el contrato incluye el mantenimiento y la reposición de piezas.
+- clave: nre_blindado
+  pais: NRE
+  familia: armored_car
+  tipo: Blindado ligero de reconocimiento
+  imagen: tropas:59_NRE_blindado_ligero_perfil_frente.png
+  ficha: {"En servicio": "2086", Masa: "12 t", Tripulación: "3", Armamento: "cañón de 30 mm", Velocidad: "110 km/h"}
+  texto:
+  - >-
+    El vehículo de reconocimiento de las tropas auxiliares romanas: rápido, de ruedas grandes y con los colores de
+    la legión a la que sirve.
+- clave: zsl_tanque
+  pais: ZSL
+  nombre: Tanque medio de Nueva Seleucia
+  tipo: Tanque de infantería
+  imagen: tropas:60_ZSL_tanque_medio.png
+  ficha: {"En servicio": "hipotético", Masa: "45 t", Locomoción: "cuatro patas", Armamento: "cañón de 105 mm"}
+  texto:
+  - >-
+    Diseño atribuido a los talleres de Bagdad para el caso de que Nueva Seleucia llegue a existir. Inspirado en los
+    elefantes de guerra de los reyes seléucidas, camina sobre cuatro patas.
+- clave: zal_mecanizada
+  pais: ZAL
+  familia: mechanized
+  tipo: Transporte blindado
+  imagen: tropas:61_ZAL_mecanizada_corte.png
+  ficha: {Fabricante: "Talleres de Sheffield", "En servicio": "2091", Masa: "30 t", Tripulación: "2 y 12 infantes", Electrónica: "ninguna conectada a red"}
+  texto:
+  - >-
+    El transporte del Ejército Obrero, con pala frontal y controles mecánicos. No tiene ningún sistema conectado:
+    se maneja con palancas y se apunta con miras ópticas.
+- clave: zrd_colmena
+  pais: ZRD
+  familia: mechanized
+  tipo: Unidad de transporte de enjambres
+  imagen: tropas:62_ZRD_mecanizada.png
+  ficha: {"Observada por primera vez": "2110", Tripulación: "ninguna", Carga: "unas 40 unidades menores"}
+  texto:
+  - >-
+    Vehículo de La Red descrito por los observadores de Ginebra como un transporte segmentado que libera unidades
+    menores al llegar al frente. Sus datos son estimaciones.
+- clave: zal_bombardero
+  pais: ZAL
+  familia: medium_plane
+  tipo: Bombardero medio
+  imagen: tropas:64_ZAL_bombardero_medio.png
+  ficha: {"En servicio": "2093", Motores: "2 turbohélices", Carga: "4 t", Alcance: "2.800 km"}
+  texto:
+  - >-
+    El bombardero de la aviación de Albión, de diseño simple y fácil de mantener, empleado sobre todo en patrulla
+    marítima del mar del Norte.
+- clave: apf_bombardero_naval
+  pais: APF
+  familia: medium_plane
+  tipo: Bombardero naval
+  imagen: tropas:65_APF_bombardero_naval.png
+  ficha: {"En servicio": "2095", Motores: "4 turbohélices", Armamento: "misiles antibuque", Autonomía: "14 h de patrulla"}
+  texto:
+  - >-
+    El avión de patrulla y ataque naval de las Alas del Continente, que vigila el golfo de Guinea y la costa del
+    Índico.
+- clave: hsn_portaaviones
+  pais: HSN
+  familia: carrier
+  tipo: Portadrones
+  imagen: tropas:66_HSN_portaaviones_corte.png
+  ficha: {"En servicio": "2088", Desplazamiento: "88.000 t", Eslora: "330 m", "Grupo aéreo": "120 drones y 24 aviones tripulados", Tripulación: "2.400"}
+  texto:
+  - >-
+    El portaaviones de la Alta Mar, convertido en portadrones: la mayor parte de su grupo aéreo no tiene piloto. El
+    corte muestra los hangares de dos niveles y los ascensores laterales.
+- clave: nre_acorazado
+  pais: NRE
+  familia: capital
+  tipo: Acorazado
+  imagen: tropas:67_NRE_acorazado.png
+  ficha: {"En servicio": "2090", Desplazamiento: "68.000 t", Armamento: "6 cañones de riel; celdas de misiles", Tripulación: "1.600"}
+  texto:
+  - >-
+    El buque insignia de la Flota del Mediterráneo, con la decoración de un trirreme y el armamento de un buque del
+    siglo XXII.
+- clave: zrd_anguila
+  pais: ZRD
+  familia: submarine
+  tipo: Submarino sin tripulación
+  imagen: tropas:68_ZRD_submarino.png
+  ficha: {"Observado por primera vez": "2110", Tripulación: "ninguna", Autonomía: "estimada en meses"}
+  texto:
+  - >-
+    Submarino de La Red sin compartimentos para personas, de casco flexible. Ginebra lo considera la amenaza naval
+    más difícil de detectar del siglo.
+- clave: asc_tren
+  pais: ASC
+  nombre: Tren blindado de la Comuna
+  tipo: Tren blindado
+  imagen: tropas:69_ASC_tren_blindado_corte.png
+  ficha: {Composición: "locomotora, dos vagones de combate, vagón de mando, vagón antiaéreo", Armamento: "obuses de 155 mm; misiles antiaéreos", Dotación: "90 personas y unidades robóticas"}
+  texto:
+  - >-
+    Los trenes blindados de la Comuna patrullan las líneas del Rin y del Oder. El corte muestra el vagón de mando,
+    enlazado a la red, entre dos vagones de artillería.
+- clave: anarquia_artilleria
+  pais: ZAN
+  nombre: Artillería de las anarquías
+  tipo: Cañón sobre camión
+  imagen: tropas:70_ANARQUIA_artilleria.png
+  ficha: {Origen: "cañones de 122 y 152 mm de ejércitos disueltos", Montaje: "camiones civiles reforzados", Dotación: "4 a 6"}
+  texto:
+  - >-
+    La artillería típica de las bandas de las anarquías: un cañón recuperado de un ejército que ya no existe,
+    soldado a la caja de un camión. Es imprecisa, pero se mueve rápido y no necesita una base.
+
+# ------------------------------------------------------------------------------------------- uniformes
+soldados:
+- [41_EFE_marina.png, EFE, "Infantería de marina del Imperio, con traje anfibio y casco integral."]
+- [42_ASC_marina.png, ASC, "Infantería de marina de la Comuna en un muelle del Báltico, con exoesqueletos ligeros."]
+- [43_HSN_montana.png, HSN, "Tropas de montaña de la Alta Mar, de las guarniciones de Sumatra y Luzón."]
+- [44_NAS_marina.png, NAS, "Infantería del lago del Reino del Sol, a orillas del Titicaca."]
+- [45_SHD_marina.png, SHD, "Infantería de marina del Directorio, en una esclusa del Gran Canal."]
+- [46_APF_montana.png, APF, "Milicias de montaña de la Federación, del macizo etíope."]
+- [47_NRE_montana.png, NRE, "Tropas alpinas de una legión, con escudos de asalto."]
+- [48_ZJP_marina.png, ZJP, "Infantería de marina del Shogunato, en un astillero de Yokosuka."]
+- [49_ZRD_infanteria.png, ZRD, "Unidades terrestres de La Red, según los informes de 2110."]
+- [50_EFE_LIBERAL_infanteria.png, CSL, "Infantería de la Confederación Liberal del Cono Sur (hipotética)."]
+- [51_APF_NACIONALISTAS_infanteria.png, FNA, "Soldados del Frente Nacionalista Africano (hipotético)."]
+- [52_MN_REPUBLICA_ULTIMA_infanteria.png, ZAN_REPUBLICA, "Milicia ciudadana de la República Última (hipotética)."]
+- [53_ZWM_LEGION_PERDIDA_infanteria.png, LGP, "Legionarios de la Legión Perdida, con equipo improvisado."]
+- [54_ZWE_infanteria.png, ZWE, "Infantería de la Horda de Eurasia, en una estación del Dniéper."]
+- [55_ZWI_infanteria.png, ZWI, "Milicias de las casas principescas del Indostán."]
+
+# ------------------------------------------------------------------------------------------- despieces (2026-12-09)
+# Láminas de despiece rotuladas (assets/enciclopedia/tropas/71..80), dos por página.
+despieces:
+- [71_EFE_gliptodonte.png, EFE, "Gliptodonte", "Corte del casco de Bioacero: placas exteriores hexagonales, trama fibrosa, revestimiento interno y el habitáculo de tres tripulantes sobre el tren de rodaje de seis ruedas por lado."]
+- [72_ZSL_elefante.png, ZSL, "Elefante de Nueva Seleucia", "Corte longitudinal del vehículo caminante de Bagdad: cabina delantera, bodega de carga y la mecánica de las cuatro patas, con su tobillo articulado y la suela estriada."]
+- [73_APF_kiboko.png, APF, "Kiboko", "Anatomía del blindado fluvial de la Federación: la quilla y la línea de flotación, la bodega de la infantería y el puesto de conducción. El corte A-A muestra la sección del casco."]
+- [74_NRE_blindado_medio.png, NRE, "Blindado medio de las legiones", "La coraza desarmada en sus piezas: torre con cimera, anillo de apoyo, cubierta superior, habitáculo y el faldón de escudos que protege el tren de rodaje."]
+- [75_HSN_transporte_de_las_islas.png, HSN, "Transporte de las islas", "El mecanizado de la infantería de marina de la Alta Mar, pensado para travesías largas entre islas: bancos abatibles, pasillo central y portillo estanco."]
+- [76_FCU_mecanizado.png, FCU, "Mecanizado de la Unión", "Despiece de la carrocería y el bastidor del vehículo de contrato: cubierta superior, cofres laterales, asientos abatibles y módulos de oruga intercambiables."]
+- [77_ZRD_la_colmena.png, ZRD, "La Colmena", "Reconstrucción, a partir de los informes de 2110, del transporte de drones de La Red: arcos portantes, cunas dobles con drones plegados y la abertura posterior por donde salen."]
+- [78_NAS_condor_de_montana.png, NAS, "Cóndor de montaña", "Anatomía del dron de reconocimiento del Reino del Sol, con alas de plumas articuladas para planear en las corrientes de la cordillera."]
+- [79_ZJP_mecha_de_kanto.png, ZJP, "Mecha de Kanto", "El piloto y la estructura del torso: la cápsula del piloto en el pecho, el marco torácico, las articulaciones de la pierna y el apoyo del pie. Altura: diez metros."]
+- [80_EFE_perro_robotico.png, EFE, "Perro robótico de montaña", "Corte del cuadrúpedo de carga de las tropas de montaña imperiales: armazón dorsal, travesaños, alforjas y el almohadillado plantar para la nieve."]
