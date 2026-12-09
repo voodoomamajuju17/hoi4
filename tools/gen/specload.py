@@ -39,6 +39,8 @@ SPEC_FILES = {
     "unique_units": "20_unique_units.yaml",
     "medallas": "40_medallas.yaml",   # 2026-11-12: medallas de la Ficha del Líder
     "adventures": "21_aventuras.yaml",
+    # 2026-12-09: los rasgos de mando (nombres, efectos e íconos del árbol de generales)
+    "rasgos_mando": "63_rasgos_mando.yaml",
     "questions": "99_open_questions.yaml",
 }
 

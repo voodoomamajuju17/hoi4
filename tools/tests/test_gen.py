@@ -7131,6 +7131,61 @@ def test_reglas() -> None:
 
 
 
+def test_rasgos_mando() -> None:
+    """2026-12-09 ("rediseñar este panel, todos sus íconos, los efectos e imagen en general"): los rasgos del árbol
+    de generales con efectos, nombres e íconos nuevos; lo que hace que se ganen queda como en el juego."""
+    section("rasgos de mando: efectos, nombres, iconos y panel")
+    from tools.gen.emitters import rasgos_mando as rm
+    from tools.gen import specload as _sl
+    spec = _sl.load(REPO_ROOT / "spec").raw["rasgos_mando"]
+    rasgos = {r["id"]: r for r in spec["rasgos"]}
+    check("43 rasgos con nombre y descripción", len(rasgos) == 43
+          and all(r["nombre"]["spanish"] and r["desc"]["spanish"] and r["desc"]["english"] for r in rasgos.values()))
+    check("los nombres entran en la placa (19 letras)",
+          all(len(r["nombre"]["spanish"]) <= 19 and len(r["nombre"]["english"]) <= 20 for r in rasgos.values()),
+          str([r["id"] for r in rasgos.values() if len(r["nombre"]["spanish"]) > 19]))
+    check("cada rasgo hace algo (o conserva lo del juego)",
+          all(r.get("efectos") or r.get("terreno") or r.get("conservar_efectos") for r in rasgos.values()))
+    juego = pdx.parse("""leader_traits = {
+        paratrooper = { type = corps_commander trait_type = assignable_trait gui_row = 9 gui_column = 1
+            parent = commando gain_xp = { skill > 2 } modifier = { paradrop_organization_factor = 0.1 }
+            sub_unit_modifiers = { paratrooper = { attack = 0.1 } } }
+        skirmisher = { type = corps_commander parent = commando mutually_exclusive = { paratrooper }
+            trait_xp_factor = { paratrooper = 0.5 } modifier = { army_speed_factor = 0.1 } }
+        hill_fighter = { type = land trait_type = assignable_terrain_trait hills = { attack = 0.1 defence = 0.1 } }
+        logistics_wizard = { type = field_marshal field_marshal_modifier = { supply_consumption_factor = -0.2 } }
+        fortress_buster = { type = corps_commander modifier = { army_attack_factor = 0.1 } }
+    }""")
+    lt = juego.get("leader_traits")
+    for k, v in lt.entries:
+        rm.reescribir(v, rasgos[k], lambda c: None)
+    for i, (k, v) in enumerate(lt.entries):
+        if k == "paratrooper":
+            lt.entries[i] = ("mn_asalto_vertical", v)
+    n = rm._renombrar(lt, "paratrooper", "mn_asalto_vertical")
+    txt = " ".join(pdx.render(juego).split())
+    check("lo que hace ganar el rasgo queda igual", "gain_xp = { skill > 2 }" in txt and "gui_row = 9" in txt, txt[:300])
+    check("los efectos del juego salen y entran los nuevos",
+          "paradrop_organization_factor = 0.15" in txt and "sub_unit_modifiers" not in txt
+          and "army_speed_factor = 0.1 " not in txt and "org_loss_when_moving = -0.15" in txt, txt)
+    check("el mariscal sigue usando su bloque", "field_marshal_modifier = { supply_consumption_factor = -0.1 "
+          "army_fuel_consumption_factor = -0.1 }" in txt, txt)
+    check("terreno: el del juego sale y entra el nuevo", "hills = { attack = 0.1 defence = 0.1 }" in txt)
+    check("fort solo si el rasgo del juego lo usaba", "fort =" not in txt and "urban = { attack = 0.1 }" in txt, txt)
+    check("paratrooper -> mn_asalto_vertical (rasgo, exclusión y experiencia)",
+          n == 2 and "mn_asalto_vertical = { type" in txt and "mutually_exclusive = { mn_asalto_vertical }" in txt
+          and "trait_xp_factor = { mn_asalto_vertical = 0.5 }" in txt and " paratrooper =" not in txt, txt)
+    avisos = rm.reescribir(pdx.parse("x = { modifier = { a = 1 } }").get("x"), {"id": "x", "efectos": {"no_existe": 1}},
+                           lambda c: False)
+    check("un modificador que el juego no documenta se saltea con aviso", avisos and "no_existe" in avisos[0])
+    # los íconos y la piel: uno por rasgo del árbol, con la ruta del juego
+    from tools.arte import rasgos_mando as arte
+    piel = REPO_ROOT / "assets/ui/rasgos_piel/gfx/interface"
+    faltan = [t for t in rasgos if not (piel / "traits" / f"{arte.TEXTURA.get(t, 'trait_' + t)}.png").exists()]
+    check("cada rasgo del árbol tiene ícono nuevo", not faltan, str(faltan))
+    check("las piezas del panel", all((piel / "trait_window" / f).exists() for f in arte.PANEL), str(arte.PANEL))
+
+
 def test_japon_oficiales_y_ejercitos() -> None:
     """2026-12-08: los rasgos de los oficiales tienen ícono propio (no el mismo disco rojo) y los focos de ejército de
     las tres Casas dan 150.000 hombres, armas y equipo de apoyo."""
@@ -7713,6 +7768,7 @@ def main() -> int:
         test_vanilla_terms,
         test_loading_quotes,
         test_japon_oficiales_y_ejercitos,
+        test_rasgos_mando,
         test_diplomacy,
         test_capitales_y_rebeliones,
         test_diversion,

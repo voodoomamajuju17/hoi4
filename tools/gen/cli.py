@@ -32,6 +32,7 @@ from .emitters import ficha_lider as em_ficha_lider
 from .emitters import balance as em_balance
 from .emitters import carrera as em_carrera
 from .emitters import friccion as em_friccion
+from .emitters import rasgos_mando as em_rasgos_mando
 from .emitters import la_red as em_la_red
 from .emitters import cleanup as em_cleanup
 from .emitters import characters as em_characters
@@ -141,6 +142,7 @@ EMITTERS = [
     ("medallas", em_medallas.emit),     # 2026-11-12: medallas de la Ficha (después de la Ficha y de los efectos)
     ("tabs", em_menu.emit_tabs),        # fondos de las pestanas (11_scenario -> tab_backgrounds)
     ("ui_skin", em_ui_skin.emit),       # piel de la interfaz: inventario por pantalla + assets/ui/piel
+    ("rasgos_mando", em_rasgos_mando.emit),  # 2026-12-09: rasgos de generales: efectos, nombres, íconos y panel (63)
     ("politica_gui", em_politica_gui.emit),   # 2026-11-07: espíritus en dos filas a tamaño completo
     ("selector_gui", em_selector_gui.emit),   # 2026-11-13: selector de país como receptor (prototipo)
     ("paneles", em_paneles.emit),

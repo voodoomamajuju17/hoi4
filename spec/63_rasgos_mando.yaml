@@ -1,0 +1,345 @@
+# =============================================================================
+# 63. Los rasgos de mando (2026-12-09)
+#     Pedido (captura de "Detalles de líder" de Sila Kuptana): "Hay que rediseñar este panel, todos sus íconos, los
+#     efectos e imagen en general. No tengas miedo de intentar algo medio radical."
+#
+#     Los rasgos del árbol de generales son los del juego (common/unit_leader/00_traits.txt): lo que hace que se
+#     ganen (experiencia, requisitos, padres, exclusiones) queda como está. Acá se cambia lo que hacen, cómo se
+#     llaman y cómo se ven:
+#       - efectos: cada rasgo tiene una identidad clara y muchos tienen un costo (un tanquista gasta más
+#         hidrógeno; un planificador metódico tarda más). El armado (tools/gen/emitters/rasgos_mando.py) saca del
+#         rasgo del juego sus modificadores y bloques de terreno y pone estos. Un modificador que el juego
+#         instalado no documenta se saltea con aviso.
+#           efectos   -> el bloque de modificadores que el rasgo ya usaba (modifier o field_marshal_modifier)
+#           terreno   -> bloques por terreno {ataque, defensa, movimiento} (attack, defence, movement)
+#           conservar_efectos: true -> se deja lo del juego (mecánicas que no son números: tamaño del ejército)
+#       - nombres y descripciones (máx. ~19 letras para que entren en la placa sin cortarse);
+#       - íconos y piel del panel: tools/arte/rasgos_mando.py (assets/ui/rasgos_piel).
+#     "paratrooper" se llama en el mod mn_asalto_vertical: la clave "paratrooper" es también el nombre del batallón
+#     de paracaidistas, que en el mod son los Hijos del Cóndor (spec/20), y el rasgo salía con ese nombre.
+# =============================================================================
+
+renombrar: {paratrooper: mn_asalto_vertical}
+
+columnas:
+  LEADER_DETAILS_TITLE: {english: Officer's Record, spanish: Legajo del oficial}
+  basic_traits: {english: Career, spanish: Trayectoria}
+  assignable_traits: {english: Specialty, spanish: Especialidad}
+  field_marshal_traits: {english: High Command, spanish: Alto mando}
+  terrain_traits: {english: Theatre and Climate, spanish: Teatro y clima}
+  PICK_TRAIT: {english: Assign specialty, spanish: Asignar especialidad}
+
+rasgos:
+# --- Trayectoria: lo que el oficial fue antes de mandar un cuerpo (se gana con experiencia) -------------------
+- id: organizer
+  rama: trayectoria
+  nombre: {english: Staff Officer, spanish: Estado mayor}
+  desc:
+    english: Fifteen years writing other people's orders. Plans faster and loses less cohesion on the march.
+    spanish: Quince años escribiendo las órdenes de otros. Planifica más rápido y pierde menos cohesión en marcha.
+  efectos: {planning_speed: 0.1, org_loss_when_moving: -0.1}
+- id: panzer_leader
+  rama: trayectoria
+  nombre: {english: Tanker, spanish: Tanquista}
+  desc:
+    english: Came up through the armoured regiments. Drives the tanks hard, and they burn through hydrogen to keep up.
+    spanish: Hizo la carrera en los regimientos blindados. Exige a los tanques, que gastan más hidrógeno para seguirle el ritmo.
+  efectos: {army_armor_speed_factor: 0.1, army_armor_attack_factor: 0.05, army_fuel_consumption_factor: 0.05}
+- id: cavalry_leader
+  rama: trayectoria
+  nombre: {english: Light Cavalry, spanish: Caballería ligera}
+  desc:
+    english: Led motorcycle and drone screens ahead of the line. Sees further and hits first.
+    spanish: Mandó las pantallas de motos y drones por delante de la línea. Ve más lejos y pega primero.
+  efectos: {cavalry_attack_factor: 0.1, recon_factor: 0.1}
+- id: trait_engineer
+  rama: trayectoria
+  nombre: {english: Sapper, spanish: Zapador}
+  desc:
+    english: An engineer by training. Bridges rivers in hours and digs in before the enemy arrives.
+    spanish: Ingeniero de formación. Tiende puentes en horas y se atrinchera antes de que llegue el enemigo.
+  efectos: {river_crossing_factor: 0.2, dig_in_speed_factor: 0.2}
+- id: infantry_leader
+  rama: trayectoria
+  nombre: {english: Rifleman, spanish: Fusilero}
+  desc:
+    english: Started as a platoon leader and never forgot it. Infantry under this command holds longer.
+    spanish: Empezó como jefe de pelotón y no se olvidó. La infantería a su mando aguanta más.
+  efectos: {army_infantry_defence_factor: 0.08, army_infantry_attack_factor: 0.04}
+- id: naval_invader
+  rama: trayectoria
+  nombre: {english: Landings, spanish: Desembarco}
+  desc:
+    english: Has put troops on a hostile beach before. Knows that the first hour decides everything.
+    spanish: Ya puso tropas en una playa enemiga. Sabe que la primera hora lo decide todo.
+  efectos: {amphibious_invasion: 0.15}
+- id: commando
+  rama: trayectoria
+  nombre: {english: Special Forces, spanish: Fuerzas especiales}
+  desc:
+    english: Served in small units behind the lines. Gets more out of commandos, marines and mountain troops.
+    spanish: Sirvió en unidades chicas detrás de las líneas. Saca más de comandos, infantes de marina y tropas de montaña.
+  efectos: {special_forces_attack_factor: 0.1, special_forces_defence_factor: 0.05}
+
+# --- Especialidad: lo que se le asigna como jefe de cuerpo ---------------------------------------------------
+- id: panzer_expert
+  rama: especialidad
+  nombre: {english: Breakthrough, spanish: Ruptura}
+  desc:
+    english: Concentrates every tank on one point of the front. The rest of the line is thinner for it.
+    spanish: Junta todos los tanques en un punto del frente. El resto de la línea queda más débil.
+  efectos: {breakthrough_factor: 0.1, army_armor_attack_factor: 0.1, army_infantry_defence_factor: -0.05}
+- id: combined_arms_expert
+  rama: especialidad
+  nombre: {english: Combined Arms, spanish: Armas combinadas}
+  desc:
+    english: Tanks, infantry, artillery and drones on the same radio net and the same timetable.
+    spanish: Tanques, infantería, artillería y drones en la misma red de radio y con el mismo horario.
+  efectos: {army_attack_factor: 0.05, army_defence_factor: 0.05, coordination_bonus: 0.05}
+- id: cavalry_expert
+  rama: especialidad
+  nombre: {english: Reconnaissance, spanish: Exploración}
+  desc:
+    english: Never attacks blind. Scouting drones go out an hour before every move.
+    spanish: Nunca ataca a ciegas. Los drones de exploración salen una hora antes de cada movimiento.
+  efectos: {recon_factor: 0.2, army_speed_factor: 0.05}
+- id: fortress_buster
+  rama: especialidad
+  nombre: {english: Wallbreaker, spanish: Rompemurallas}
+  desc:
+    english: Takes fortified lines apart with heavy guns before sending anyone forward.
+    spanish: Desarma las líneas fortificadas con artillería pesada antes de mandar a nadie adelante.
+  efectos: {army_artillery_attack_factor: 0.1}
+  terreno: {urban: {attack: 0.1}, fort: {attack: 0.2}}
+- id: scavenger
+  rama: especialidad
+  nombre: {english: Salvager, spanish: Recuperador}
+  desc:
+    english: Every wreck is a parts depot. The divisions repair what the enemy leaves behind.
+    spanish: Cada vehículo destruido es un depósito de repuestos. Sus divisiones arreglan lo que deja el enemigo.
+  efectos: {equipment_capture_factor: 0.1, supply_consumption_factor: -0.05}
+- id: infantry_expert
+  rama: especialidad
+  nombre: {english: Trench Fighter, spanish: Trinchera}
+  desc:
+    english: Fights from holes in the ground and is very hard to move out of them.
+    spanish: Pelea desde pozos en la tierra y es muy difícil sacarlo de ahí.
+  efectos: {army_infantry_defence_factor: 0.1, max_dig_in: 2}
+- id: ambusher
+  rama: especialidad
+  nombre: {english: Ambush, spanish: Emboscada}
+  desc:
+    english: Lets the enemy come into the killing ground and then closes it.
+    spanish: Deja entrar al enemigo en la zona de fuego y después la cierra.
+  efectos: {army_defence_factor: 0.05, initiative_factor: 0.1}
+- id: invader_ii
+  rama: especialidad
+  nombre: {english: Amphibious Assault, spanish: Asalto anfibio}
+  desc:
+    english: Plans landings down to the tide table. The first wave lands with more of its strength.
+    spanish: Planifica los desembarcos hasta la tabla de mareas. La primera ola llega con más fuerza.
+  efectos: {amphibious_invasion: 0.2}
+  terreno: {amphibious: {attack: 0.15}}
+- id: naval_liason
+  rama: especialidad
+  nombre: {english: Fleet Liaison, spanish: Enlace naval}
+  desc:
+    english: Speaks the navy's language. Ships off the coast fire where they are asked to.
+    spanish: Habla el idioma de la marina. Los barcos frente a la costa tiran donde él pide.
+  efectos: {amphibious_invasion: 0.1, army_attack_factor: 0.03}
+- id: skirmisher
+  rama: especialidad
+  nombre: {english: Harassment, spanish: Hostigamiento}
+  desc:
+    english: Small raids, constant movement, never a fixed position for the enemy to aim at.
+    spanish: Incursiones chicas, movimiento constante, nunca una posición fija a la que apuntar.
+  efectos: {org_loss_when_moving: -0.15, army_speed_factor: 0.05}
+- id: paratrooper
+  rama: especialidad
+  nombre: {english: Vertical Assault, spanish: Asalto vertical}
+  desc:
+    english: Drops troops behind the line by parachute or tiltrotor and has them fighting within minutes.
+    spanish: Baja tropas detrás de la línea en paracaídas o en tiltrotor y las tiene peleando en minutos.
+  efectos: {paradrop_organization_factor: 0.15, special_forces_attack_factor: 0.05}
+- id: camouflage_expert
+  rama: especialidad
+  nombre: {english: Concealment, spanish: Ocultamiento}
+  desc:
+    english: Thermal blankets, decoys and radio silence. Enemy aircraft find less to hit.
+    spanish: Mantas térmicas, señuelos y silencio de radio. La aviación enemiga encuentra menos a qué tirarle.
+  efectos: {enemy_army_bonus_air_superiority_factor: -0.15}
+- id: expert_improviser
+  rama: especialidad
+  nombre: {english: Improvisation, spanish: Improvisación}
+  desc:
+    english: Keeps fighting when the convoys stop coming.
+    spanish: Sigue peleando cuando dejan de llegar los convoyes.
+  efectos: {out_of_supply_factor: -0.15, attrition: -0.05}
+- id: guerilla_fighter
+  rama: especialidad
+  nombre: {english: Irregular Warfare, spanish: Guerra irregular}
+  desc:
+    english: Learned in the long wars of the 2080s. Lives off the land and strikes where the enemy is not looking.
+    spanish: Aprendió en las guerras largas de los ochenta. Vive del terreno y pega donde el enemigo no mira.
+  efectos: {attrition: -0.1, initiative_factor: 0.05, org_loss_when_moving: -0.1}
+- id: jaeger
+  rama: especialidad
+  nombre: {english: Jäger, spanish: Cazadores}
+  desc:
+    english: Light infantry trained to move through forest and snow faster than anyone.
+    spanish: Infantería ligera entrenada para moverse por bosque y nieve más rápido que nadie.
+  efectos: {army_speed_factor: 0.05, winter_attrition_factor: -0.1}
+  terreno: {forest: {attack: 0.05, movement: 0.1}}
+
+# --- Alto mando: rasgos del mariscal, valen para todo el grupo de ejércitos ---------------------------------
+- id: logistics_wizard
+  rama: alto_mando
+  nombre: {english: Logistician, spanish: Logístico}
+  desc:
+    english: Knows where every fuel cell is. The army uses less and wastes nothing.
+    spanish: Sabe dónde está cada celda de combustible. El ejército gasta menos y no desperdicia nada.
+  efectos: {supply_consumption_factor: -0.1, army_fuel_consumption_factor: -0.1}
+- id: fast_planner
+  rama: alto_mando
+  nombre: {english: Short Loop, spanish: Ciclo corto}
+  desc:
+    english: Decides with seventy percent of the information. Faster, but the plans are thinner.
+    spanish: Decide con el setenta por ciento de la información. Más rápido, pero los planes son más flojos.
+  efectos: {planning_speed: 0.25, max_planning: -0.05}
+- id: thorough_planner
+  rama: alto_mando
+  nombre: {english: Methodical, spanish: Metódico}
+  desc:
+    english: Rehearses every operation on the simulator. Takes longer and gets more from it.
+    spanish: Ensaya cada operación en el simulador. Tarda más y le saca más.
+  efectos: {max_planning: 0.1, planning_speed: -0.1}
+- id: unyielding_defender
+  rama: alto_mando
+  nombre: {english: Tenacious Defence, spanish: Defensa tenaz}
+  desc:
+    english: Gives no ground that does not have to be given.
+    spanish: No cede terreno que no tenga que ceder.
+  efectos: {army_defence_factor: 0.1, army_org_factor: 0.05}
+- id: aggressive_assaulter
+  rama: alto_mando
+  nombre: {english: Relentless Offensive, spanish: Ofensiva continua}
+  desc:
+    english: Keeps attacking after others would stop. The troops pay for it in cohesion.
+    spanish: Sigue atacando cuando otros pararían. La tropa lo paga en cohesión.
+  efectos: {army_attack_factor: 0.1, army_org_factor: -0.05}
+- id: offensive_doctrine
+  rama: alto_mando
+  nombre: {english: Manoeuvre Doctrine, spanish: Maniobra}
+  desc:
+    english: Goes around strong points instead of through them.
+    spanish: Rodea los puntos fuertes en vez de atravesarlos.
+  efectos: {breakthrough_factor: 0.1, army_speed_factor: 0.05}
+- id: defensive_doctrine
+  rama: alto_mando
+  nombre: {english: Attrition Doctrine, spanish: Desgaste}
+  desc:
+    english: Lets the enemy break itself against prepared positions.
+    spanish: Deja que el enemigo se rompa contra posiciones preparadas.
+  efectos: {army_defence_factor: 0.05, dig_in_speed_factor: 0.2}
+- id: organisational_leader
+  rama: alto_mando
+  nombre: {english: Administrator, spanish: Administrador}
+  desc:
+    english: 'Runs the army group like a company: rosters, rotations, maintenance schedules.'
+    spanish: 'Lleva el grupo de ejércitos como una empresa: planillas, rotaciones, turnos de mantenimiento.'
+  efectos: {army_org_factor: 0.05, org_loss_when_moving: -0.1}
+- id: inspirational_leader
+  rama: alto_mando
+  nombre: {english: Visible Command, spanish: Mando visible}
+  desc:
+    english: Shows up at the front in person, on camera. The troops know who is in charge.
+    spanish: Aparece en el frente en persona y frente a las cámaras. La tropa sabe quién manda.
+  efectos: {army_morale_factor: 0.1}
+- id: expert_delegator
+  rama: alto_mando
+  nombre: {english: Delegation, spanish: Delegación}
+  desc:
+    english: Trusts the corps commanders and lets them work.
+    spanish: Confía en sus jefes de cuerpo y los deja trabajar.
+  conservar_efectos: true
+- id: skilled_staffer
+  rama: alto_mando
+  nombre: {english: Headquarters Staff, spanish: Cuartel general}
+  desc:
+    english: Built a staff that runs without the commander.
+    spanish: Armó un estado mayor que funciona sin él.
+  conservar_efectos: true
+
+# --- Teatro y clima: se ganan peleando en ese terreno ---------------------------------------------------------
+- id: desert_fox
+  rama: terreno
+  nombre: {english: Desert Warfare, spanish: Guerra de desierto}
+  desc:
+    english: Fought in the Sahel and the Gulf at 50 degrees. The troops drink on a schedule and move at night.
+    spanish: Peleó en el Sahel y en el Golfo a 50 grados. Su gente toma agua con horario y se mueve de noche.
+  efectos: {heat_attrition_factor: -0.3}
+  terreno: {desert: {attack: 0.1, movement: 0.1}}
+- id: swamp_fox
+  rama: terreno
+  nombre: {english: Marsh Warfare, spanish: Guerra de pantano}
+  desc:
+    english: Knows the drowned lowlands. Moves where the maps say there is only water.
+    spanish: Conoce las tierras bajas inundadas. Se mueve donde los mapas dicen que solo hay agua.
+  terreno: {marsh: {attack: 0.1, defence: 0.05, movement: 0.15}}
+- id: hill_fighter
+  rama: terreno
+  nombre: {english: Hill Warfare, spanish: Guerra de colinas}
+  desc:
+    english: Takes the high ground first and makes the enemy climb.
+    spanish: Toma primero las alturas y hace subir al enemigo.
+  terreno: {hills: {attack: 0.1, defence: 0.1}}
+- id: trait_mountaineer
+  rama: terreno
+  nombre: {english: High Mountain, spanish: Alta montaña}
+  desc:
+    english: Fought above four thousand metres. The troops are acclimatised and carry their supplies on their backs.
+    spanish: Peleó arriba de los cuatro mil metros. Su tropa está aclimatada y lleva los víveres en la espalda.
+  terreno: {mountain: {attack: 0.1, defence: 0.05, movement: 0.15}}
+- id: urban_assault_specialist
+  rama: terreno
+  nombre: {english: Urban Combat, spanish: Combate urbano}
+  desc:
+    english: Clears cities block by block and floor by floor. Knows the drains as well as the streets.
+    spanish: Limpia ciudades manzana por manzana y piso por piso. Conoce las cloacas tan bien como las calles.
+  terreno: {urban: {attack: 0.15, defence: 0.05}}
+- id: ranger
+  rama: terreno
+  nombre: {english: Forest Warfare, spanish: Guerra de bosque}
+  desc:
+    english: Moves under the canopy, where drones see little and artillery hits trees.
+    spanish: Se mueve bajo los árboles, donde los drones ven poco y la artillería pega en los troncos.
+  terreno: {forest: {attack: 0.1, defence: 0.05, movement: 0.1}}
+- id: jungle_rat
+  rama: terreno
+  nombre: {english: Jungle Warfare, spanish: Guerra de selva}
+  desc:
+    english: Months in the Amazon or the Congo. Heat, rain and disease do not stop these units.
+    spanish: Meses en el Amazonas o en el Congo. El calor, la lluvia y las enfermedades no frenan a sus unidades.
+  efectos: {heat_attrition_factor: -0.15}
+  terreno: {jungle: {attack: 0.1, defence: 0.05, movement: 0.15}}
+- id: winter_specialist
+  rama: terreno
+  nombre: {english: Extreme Cold, spanish: Frío extremo}
+  desc:
+    english: Knows how to keep soldiers and batteries alive at forty below.
+    spanish: Sabe mantener vivos a los hombres y a las baterías a cuarenta bajo cero.
+  efectos: {winter_attrition_factor: -0.4, acclimatization_cold_climate_gain_factor: 0.25}
+- id: winter_expert
+  rama: terreno
+  nombre: {english: Long Winter, spanish: Invierno largo}
+  desc:
+    english: Has spent whole campaigns in the snow. The units fight in winter as they do in summer.
+    spanish: Pasó campañas enteras en la nieve. Sus unidades pelean en invierno como en verano.
+  efectos: {winter_attrition_factor: -0.25, army_speed_factor: 0.03, acclimatization_cold_climate_gain_factor: 0.25}
+- id: adaptable
+  rama: terreno
+  nombre: {english: All Terrain, spanish: Todo terreno}
+  desc:
+    english: Has fought everywhere. No ground comes as a surprise any more.
+    spanish: Peleó en todas partes. Ya no lo sorprende ningún terreno.
+  efectos: {terrain_penalty_reduction: 0.2}
