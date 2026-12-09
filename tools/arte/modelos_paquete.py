@@ -77,11 +77,16 @@ for carpeta in sorted((src / "gfx/models/units").iterdir()):
     for f in [carpeta / f"{pieza}.mesh", *anims,
               carpeta / f"{pieza}_diffuse.dds", carpeta / f"{pieza}_normal.dds", carpeta / f"{pieza}_specular.dds"]:
         shutil.copy2(f, unidades / f.name)
-    shutil.copy2(carpeta / f"{pieza}.blend", out / f"{pieza}.blend")
+    blend = carpeta / f"{pieza}.blend"
+    if not blend.exists():                     # 2026-12-09 (fortalezas): el .blend en la raíz del zip
+        blend = src / f"{pieza}.blend"
+    shutil.copy2(blend, out / f"{pieza}.blend")
     # 2026-12-04 (infantería de las facciones): la vista puede venir suelta en la raíz (Vista_3-4_<nombre>.png)
     previa = carpeta / f"{pieza}_preview.png"
     if not previa.exists():
-        previa = next(iter(sorted(src.glob("Vista*.png")) + sorted(carpeta.glob("*preview*.png"))))
+        # 2026-12-09 (fortalezas terrestres): o <pieza>_3-4.png en la raíz del zip
+        previa = next(iter(sorted(src.glob("Vista*.png")) + sorted(carpeta.glob("*preview*.png"))
+                           + sorted(src.glob(f"{pieza}_3-4.png"))))
     vista = Image.open(previa).convert("RGB")
     vista.thumbnail((800, 800))
     vista.save(out / "vista.png", optimize=True)

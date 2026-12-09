@@ -1,0 +1,88 @@
+# 2026-12-09: modelo animado EFE_fortaleza (attack, idle, move)
+animation = {
+    name = "EFE_fortaleza_attack_animation"
+    file = "gfx/models/units/EFE_fortaleza/EFE_fortaleza_attack.anim"
+}
+
+animation = {
+    name = "EFE_fortaleza_idle_animation"
+    file = "gfx/models/units/EFE_fortaleza/EFE_fortaleza_idle.anim"
+}
+
+animation = {
+    name = "EFE_fortaleza_move_animation"
+    file = "gfx/models/units/EFE_fortaleza/EFE_fortaleza_move.anim"
+}
+
+pdxmesh = {
+    name = "EFE_fortaleza_mesh"
+    file = "gfx/models/units/EFE_fortaleza/EFE_fortaleza.mesh"
+    scale = 1.0
+    animation = { id = "idle" type = "EFE_fortaleza_idle_animation" }
+    animation = { id = "move" type = "EFE_fortaleza_move_animation" }
+    animation = { id = "attack" type = "EFE_fortaleza_attack_animation" }
+}
+
+entity = {
+    name = "EFE_land_cruiser_entity"
+    pdxmesh = "EFE_fortaleza_mesh"
+    default_state = "idle"
+    state = {
+        name = "idle"
+        animation = "idle"
+        looping = yes
+        animation_blend_time = 0.12
+        event = { time = 0 node = "left_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
+        event = { time = 0 node = "right_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
+    }
+    state = {
+        name = "move"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+        event = { time = 0 node = "left_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
+        event = { time = 0 node = "right_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
+    }
+    state = {
+        name = "attack"
+        animation = "attack"
+        looping = yes
+        animation_blend_time = 0.12
+        event = { time = 0 node = "left_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
+        event = { time = 0 node = "right_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
+        event = { time = 0.166667 node = "muzzle_quad_babor_tubo_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.333333 node = "muzzle_quad_estribor_tubo_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.416667 node = "barrel" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.458333 node = "muzzle_quad_babor_tubo_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.583333 node = "muzzle_quad_estribor_tubo_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.708333 node = "muzzle_quad_babor_tubo_3" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.833333 node = "muzzle_quad_estribor_tubo_3" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.000000 node = "muzzle_quad_babor_tubo_4" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.125000 node = "muzzle_quad_estribor_tubo_4" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+    }
+    state = {
+        name = "defend"
+        animation = "attack"
+        looping = yes
+        animation_blend_time = 0.12
+        event = { time = 0 node = "left_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
+        event = { time = 0 node = "right_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
+        event = { time = 0.166667 node = "muzzle_quad_babor_tubo_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.333333 node = "muzzle_quad_estribor_tubo_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.416667 node = "barrel" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.458333 node = "muzzle_quad_babor_tubo_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.583333 node = "muzzle_quad_estribor_tubo_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.708333 node = "muzzle_quad_babor_tubo_3" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.833333 node = "muzzle_quad_estribor_tubo_3" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.000000 node = "muzzle_quad_babor_tubo_4" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.125000 node = "muzzle_quad_estribor_tubo_4" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+    }
+    state = {
+        name = "retreat"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+        event = { time = 0 node = "left_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
+        event = { time = 0 node = "right_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
+    }
+}

@@ -1,4 +1,4 @@
-# 16 PEDIDOS - MODELOS 3D DE LAS FORTALEZAS TERRESTRES (CRUCEROS TERRESTRES Y SUPERPESADOS) (2026-12-09)
+# 13 PEDIDOS - MODELOS 3D DE LAS FORTALEZAS TERRESTRES (CRUCEROS TERRESTRES Y SUPERPESADOS) (2026-12-09)
 # Pedido del usuario: "nos faltan los modelos 3D de los superpesados o fortalezas terrestres, tipo el Gran Zimbabue o
 # el Castrum... me refiero a los land cruiser, pero tenemos imágenes hechas para superpesados: usar esas".
 # Para ChatGPT con Blender. Cada pedido trae su imagen de referencia (referencias/fortaleza_<TAG>.png, en este zip):
@@ -27,7 +27,10 @@
 # - Estilo: año 2100. Que se lea desde arriba (la cámara del juego mira de arriba): silueta propia de cada nación.
 
 
+# 2026-12-09: ya llegaron SHD (Taishan), EFE (Megaterio) y ASC (Dialéctica); quedan 13.
+
 ## 1
+
 MODEL_REQUEST
 id: APF_fortaleza
 entity: APF_land_cruiser_entity
@@ -38,26 +41,7 @@ skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (reco
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
 ## 2
-MODEL_REQUEST
-id: ASC_fortaleza
-entity: ASC_land_cruiser_entity
-reference_image: referencias/fortaleza_ASC.png (adjuntar: es la máquina a modelar)
-name: Fortaleza Dialéctica (Dialectic Fortress)
-description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Dialectic Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: automated socialist commune of Europe: white ceramic, signal red, constructivist banners, clean geometry, no crew visible. SHAPE AND SILHOUETTE: A walking factory-fortress: a rectangular white-and-red block on EIGHT tall jointed legs like a giant insect, with chimneys, antenna masts and a hexagonal sensor on top, red vertical banners on its sides, gun turrets at the corners and a hangar underneath that releases small drones. The legs are angular, with red struts. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
-skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
-animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 3
-MODEL_REQUEST
-id: EFE_fortaleza
-entity: EFE_land_cruiser_entity
-reference_image: referencias/fortaleza_EFE.png (adjuntar: es la máquina a modelar)
-name: Fortaleza Megaterio (Megatherium Fortress)
-description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Megatherium Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: eco-fascist green empire of South America: living bio-steel, olive and moss green, hexagonal organic armour plates, gold details. SHAPE AND SILHOUETTE: A colossal tracked tank twice the size of a heavy tank, its hull and turret covered in curved organic bio-steel plates like the shell of a giant armadillo, a long main gun, a huge serrated bulldozer blade at the front and an excavator-like articulated arm on the rear deck; twin track units on each side. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
-skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
-animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
-
-## 4
 MODEL_REQUEST
 id: FCU_fortaleza
 entity: FCU_land_cruiser_entity
@@ -67,7 +51,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 5
+## 3
+
 MODEL_REQUEST
 id: HSN_fortaleza
 entity: HSN_land_cruiser_entity
@@ -77,7 +62,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 6
+## 4
+
 MODEL_REQUEST
 id: NAS_fortaleza
 entity: NAS_land_cruiser_entity
@@ -87,7 +73,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 7
+## 5
+
 MODEL_REQUEST
 id: NRE_fortaleza
 entity: NRE_land_cruiser_entity
@@ -97,17 +84,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 8
-MODEL_REQUEST
-id: SHD_fortaleza
-entity: SHD_land_cruiser_entity
-reference_image: referencias/fortaleza_SHD.png (adjuntar: es la máquina a modelar)
-name: Fortaleza Taishan (Taishan Fortress)
-description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Taishan Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: Sino-Harmonious Directorate: grey reinforced concrete and steel, flat engineering surfaces, no ornament. SHAPE AND SILHOUETTE: A gigantic grey armoured slab, like a dam section or a bunker on tracks: flat sloped walls of reinforced plates, a short heavy gun sticking out of an embrasure in the front, small turrets on the roof, four broad track units. It must look engineered, heavy and unadorned. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
-skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
-animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
+## 6
 
-## 9
 MODEL_REQUEST
 id: ZAL_fortaleza
 entity: ZAL_land_cruiser_entity
@@ -117,7 +95,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 10
+## 7
+
 MODEL_REQUEST
 id: ZAN_fortaleza
 entity: ZAN_land_cruiser_entity
@@ -127,7 +106,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 11
+## 8
+
 MODEL_REQUEST
 id: ZJP_fortaleza
 entity: ZJP_land_cruiser_entity
@@ -137,7 +117,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 12
+## 9
+
 MODEL_REQUEST
 id: ZRD_fortaleza
 entity: ZRD_land_cruiser_entity
@@ -147,7 +128,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 13
+## 10
+
 MODEL_REQUEST
 id: ZWB_fortaleza
 entity: ZWB_land_cruiser_entity
@@ -157,7 +139,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 14
+## 11
+
 MODEL_REQUEST
 id: ZWE_fortaleza
 entity: ZWE_land_cruiser_entity
@@ -167,7 +150,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 15
+## 12
+
 MODEL_REQUEST
 id: ZWI_fortaleza
 entity: ZWI_land_cruiser_entity
@@ -177,7 +161,8 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 16
+## 13
+
 MODEL_REQUEST
 id: ZWM_fortaleza
 entity: ZWM_land_cruiser_entity
