@@ -87,6 +87,11 @@ def reescribir(tb: pdx.Block, r: dict, documentado) -> list[str]:
     return avisos
 
 
+def todos_los_rasgos(spec: dict) -> dict[str, dict]:
+    """Los de generales y los de almirantes (2026-12-10)."""
+    return {r["id"]: r for r in (spec.get("rasgos") or []) + (spec.get("rasgos_marina") or [])}
+
+
 PADRES = ("parent", "any_parent", "all_parents", "num_parents_needed")
 EXCLUSION = ("mutually_exclusive",)
 
@@ -133,7 +138,7 @@ def _padre(tb: pdx.Block, padre: str | None, forma: str) -> None:
 def armar(archivos: list[tuple[Path, pdx.Block]], spec: dict, documentado) -> dict:
     """Efectos, rasgos nuevos y árbol sobre los archivos del juego ya leídos (se modifican en el lugar)."""
     import copy
-    rasgos = {r["id"]: r for r in spec.get("rasgos") or []}
+    rasgos = todos_los_rasgos(spec)
     renombrar: dict[str, str] = spec.get("renombrar") or {}
     out = {"avisos": [], "notas": [], "tocados": set(), "nuevos": []}
     # índice: rasgo -> (archivo, bloque leader_traits, bloque del rasgo)
@@ -191,40 +196,43 @@ def armar(archivos: list[tuple[Path, pdx.Block]], spec: dict, documentado) -> di
     if faltan:
         out["notas"].append(f"el juego instalado no trae {', '.join(faltan)} (se saltean)")
 
-    # el árbol
+    # los árboles: el de generales y el de almirantes (cada uno con su panel de terreno)
     if tiene_gui:
-        arbol = spec.get("arbol") or {}
-        for tid, lugar in {**arbol, **(spec.get("arbol_terreno") or {})}.items():
-            if tid not in indice:
+        for nombre, marina in (("arbol", False), ("arbol_marina", True)):
+            arbol = spec.get(nombre) or {}
+            terreno = spec.get(f"{nombre}_terreno") or {}
+            for tid, lugar in {**arbol, **terreno}.items():
+                if tid not in indice:
+                    continue
+                tb = indice[tid][2]
+                _poner(tb, "gui_row", int(lugar[0]))
+                _poner(tb, "gui_column", int(lugar[1]))
+                if tid in arbol:
+                    _padre(tb, lugar[2] if len(lugar) > 2 else None, forma)
+                    if excl:
+                        tb.entries[:] = [(k, v) for k, v in tb.entries if k != excl]
+                        otros = [o for o in (lugar[3] if len(lugar) > 3 else []) if o in indice]
+                        if otros:
+                            tb.add(excl, pdx.inline_list(*otros))
+                elif len(lugar) > 2:
+                    _padre(tb, lugar[2], forma)
+                out["tocados"].add(indice[tid][0])
+            # los de ese árbol que el spec no ubica (de un parche o una expansión): abajo de todo
+            if not arbol:
                 continue
-            tb = indice[tid][2]
-            _poner(tb, "gui_row", int(lugar[0]))
-            _poner(tb, "gui_column", int(lugar[1]))
-            if tid in arbol:
-                _padre(tb, lugar[2] if len(lugar) > 2 else None, forma)
-                if excl:
-                    tb.entries[:] = [(k, v) for k, v in tb.entries if k != excl]
-                    otros = [o for o in (lugar[3] if len(lugar) > 3 else []) if o in indice]
-                    if otros:
-                        tb.add(excl, pdx.inline_list(*otros))
-            elif len(lugar) > 2:
-                _padre(tb, lugar[2], forma)
-            out["tocados"].add(indice[tid][0])
-        if not excl:
-            out["notas"].append("el juego instalado no usa mutually_exclusive: las bifurcaciones no se ponen")
-        # los del árbol de generales que el spec no ubica (de un parche o una expansión): abajo de todo
-        if arbol:
             fila = max(int(v[0]) for v in arbol.values()) + 1
             for tid, (archivo, _lt, tb) in indice.items():
                 tipo = str(tb.get("type") or "")
                 clase = str(tb.get("trait_type") or "")
-                if (tid in arbol or tb.get("gui_row") is None or "navy" in tipo or "terrain" in clase
-                        or tid in (spec.get("arbol_terreno") or {})):
+                if (tid in arbol or tid in terreno or tb.get("gui_row") is None or ("navy" in tipo) != marina
+                        or "terrain" in clase):
                     continue
                 _poner(tb, "gui_row", fila)
-                out["notas"].append(f"{tid} no está en el árbol del spec: va a la fila {fila}")
+                out["notas"].append(f"{tid} no está en el {nombre} del spec: va a la fila {fila}")
                 fila += 1
                 out["tocados"].add(archivo)
+        if not excl:
+            out["notas"].append("el juego instalado no usa mutually_exclusive: las bifurcaciones no se ponen")
     else:
         out["notas"].append("los rasgos del juego no tienen gui_row: el árbol queda como está")
 
@@ -248,7 +256,7 @@ def armar(archivos: list[tuple[Path, pdx.Block]], spec: dict, documentado) -> di
 
 def emit(ctx: BuildContext) -> None:
     spec = ctx.spec.raw.get("rasgos_mando") or {}
-    rasgos = {r["id"]: r for r in spec.get("rasgos") or []}
+    rasgos = todos_los_rasgos(spec)
     if not rasgos:
         return
     renombrar: dict[str, str] = spec.get("renombrar") or {}

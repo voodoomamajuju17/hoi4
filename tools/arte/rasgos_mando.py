@@ -43,7 +43,8 @@ ACERO = ("#9fd0d8", "#3f8f9a", "#1c4a52")
 ROJO = ("#e07a6e", "#a8373a", "#5a1418")
 ORO = ("#f3d98a", "#c9a24a", "#6e521c")
 PIZARRA = ("#a9b4bd", "#66727c", "#2c343b")
-TERRENO = {"desert": "#d6ad5f", "marsh": "#7f9a52", "hills": "#9aa65a", "mountain": "#9bb2c6", "urban": "#a59b91",
+TERRENO = {"arctic": "#bfe3f2", "inshore": "#6fa8a0", "green": "#4f9a8a", "blue": "#4f7fc0",
+           "desert": "#d6ad5f", "marsh": "#7f9a52", "hills": "#9aa65a", "mountain": "#9bb2c6", "urban": "#a59b91",
            "forest": "#5f9a58", "jungle": "#3f9a5e", "cold": "#a9d3ec", "all": "#c3c9b0"}
 
 # --- dibujos (caja de 100x100, en marfil; "F" es el color del campo para huecos) --------------------------------
@@ -81,6 +82,10 @@ def _copo(cx, cy, r, w=8):
 def _olas(y, w=6):
     return f'<path d="M6 {y} q11 -8 22 0 t22 0 t22 0 t22 0" {S} stroke-width="{w}"/>'
 
+
+SUBMARINO = ('<path d="M6 58 Q6 46 20 46 H76 Q94 46 94 56 Q94 66 76 66 H20 Q6 66 6 58 Z"/>'
+             '<path d="M38 46 V30 H56 L60 46 Z"/>')
+CAZA = ('<path d="M50 6 L56 36 L90 56 V64 L56 56 L54 80 L64 90 V94 L50 90 L36 94 V90 L46 80 L44 56 L10 64 V56 L44 36 Z"')
 
 DIBUJOS: dict[str, str] = {
     "tanque": '<path d="M10 62 H90 L82 80 H18 Z"/><path d="M16 48 H76 L86 62 H10 Z"/><path d="M30 32 H58 L66 48 H26 Z"/>'
@@ -230,6 +235,103 @@ DIBUJOS: dict[str, str] = {
                   '<rect x="68" y="8" width="12" height="70"/><rect x="82" y="40" width="14" height="38"/>'
                   f'<path d="M4 84 H96" {S} stroke-width="4"/><rect x="14" y="88" width="72" height="10" rx="5"/>'
                   f'<rect x="22" y="91" width="56" height="4" fill="{F}"/>',
+    # marina
+    "submarino": SUBMARINO + f'<path d="M46 30 V16 H54" {S} stroke-width="5"/>',
+    "rompebloqueos": '<path d="M24 56 H92 L84 70 H30 Z"/><path d="M50 44 H74 V56 H50 Z"/><rect x="60" y="34" width="6" height="10"/>'
+                     f'<path d="M4 52 H20 M2 62 H22 M8 72 H26" {S} stroke-width="5"/>' + _olas(86, 5),
+    "formacion": "".join(f'<path d="M{x} {y} l10 -16 l10 16 Z"/>' for x, y in ((40, 26), (18, 52), (62, 52), (6, 80), (40, 80), (74, 80))),
+    "radar": '<path d="M22 70 Q14 34 50 18 Q60 52 22 70 Z"/>' + f'<path d="M36 44 L72 22" {S} stroke-width="5"/>'
+             f'<circle cx="74" cy="20" r="5"/><path d="M80 34 Q90 22 84 8 M88 44 Q102 24 92 2" {S} stroke-width="5"/>'
+             '<path d="M30 64 L22 92 H50 L42 64 Z"/>',
+    "acorazado": '<path d="M2 58 H98 L88 76 H12 Z"/><rect x="34" y="40" width="30" height="18"/><rect x="44" y="24" width="10" height="16"/>'
+                 '<rect x="14" y="48" width="14" height="10" rx="2"/><rect x="70" y="48" width="14" height="10" rx="2"/>'
+                 f'<path d="M28 50 H40 M84 50 H96" {S} stroke-width="4"/>',
+    "antiaereo": '<path d="M2 66 H98 L90 80 H10 Z"/><rect x="40" y="54" width="22" height="12"/>'
+                 f'<path d="M50 54 L66 22" {S} stroke-width="6"/>'
+                 '<path d="M78 4 L82 14 L92 12 L86 20 L94 28 L84 28 L82 38 L76 30 L66 34 L70 24 L62 18 L72 16 Z"/>',
+    "portaaviones": '<path d="M2 58 H98 L90 74 H12 Z"/><rect x="70" y="40" width="12" height="18"/>'
+                    + CAZA + ' transform="translate(2 -8) scale(0.55)"/>',
+    "sub_ondas": SUBMARINO + f'<path d="M64 26 Q72 18 64 10 M72 32 Q86 18 72 4" {S} stroke-width="4"/>'
+                 '<path d="M10 84 H90" stroke="currentColor" stroke-width="4" stroke-dasharray="4 8"/>',
+    "lobo": '<g transform="translate(0 -6)">' + SUBMARINO + '</g><circle cx="74" cy="22" r="10"/>'
+            f'<circle cx="74" cy="22" r="4" fill="{F}"/>' + _olas(82, 5),
+    "torpedo": '<path d="M6 46 H72 Q92 46 94 52 Q92 58 72 58 H6 Z"/><path d="M6 40 L16 46 V58 L6 64 Z"/>'
+               f'<path d="M30 70 H70" {S} stroke-width="4" stroke-dasharray="6 6"/>',
+    "humo": '<path d="M14 50 C4 50 4 34 16 32 C14 16 36 12 42 24 C48 8 72 10 74 28 C92 26 96 50 80 50 Z"/>'
+            '<path d="M24 70 H92 L84 84 H30 Z"/><rect x="50" y="58" width="22" height="12"/>',
+    "furtivo": '<path d="M4 60 L30 46 H70 L96 60 L84 76 H16 Z"/><path d="M34 46 L44 26 H58 L66 46 Z"/>',
+    "retirada": '<path d="M30 58 H96 L88 72 H36 Z"/><rect x="58" y="46" width="20" height="12"/>' + _arrow(26, 34, 4, 34, 7, 14),
+    "timon": f'<circle cx="50" cy="50" r="26" {S} stroke-width="8"/><circle cx="50" cy="50" r="8"/>'
+             f'<path d="M50 6 V94 M6 50 H94 M19 19 L81 81 M81 19 L19 81" {S} stroke-width="6"/>',
+    "escudo_nave": '<path d="M50 4 L84 14 V36 C84 54 68 64 50 70 C32 64 16 54 16 36 V14 Z"/><path d="M4 80 H96 L88 92 H12 Z"/>',
+    "barrido": f'<path d="M10 10 H90 V90 H10 Z M10 36 H90 M10 63 H90 M36 10 V90 M63 10 V90" {S} stroke-width="3" opacity="0.6"/>'
+               f'<circle cx="46" cy="46" r="22" {S} stroke-width="7"/><path d="M62 62 L86 86" {S} stroke-width="10"/>',
+    "cazasub": '<g transform="translate(0 10)">' + SUBMARINO + '</g>' + f'<circle cx="50" cy="62" r="32" {S} stroke-width="5"/>'
+               f'<path d="M50 22 V34 M50 90 V98 M10 62 H20 M80 62 H92" {S} stroke-width="5"/>',
+    "mina": '<circle cx="50" cy="46" r="24"/>' + f'<path d="M50 10 V22 M50 70 V82 M14 46 H26 M74 46 H86 M24 20 L32 28 M76 20 L68 28 '
+            f'M24 72 L32 64 M76 72 L68 64" {S} stroke-width="7"/>' + f'<path d="M50 82 V96" {S} stroke-width="4" stroke-dasharray="4 4"/>',
+    "barreminas": '<circle cx="50" cy="50" r="22"/>' + f'<path d="M50 16 V26 M50 74 V84 M16 50 H26 M74 50 H84" {S} stroke-width="7"/>'
+                  f'<path d="M12 88 L88 12" stroke="{F}" stroke-width="16" stroke-linecap="round"/><path d="M14 86 L86 14" {S} stroke-width="8"/>',
+    "minas": '<circle cx="30" cy="40" r="16"/><circle cx="70" cy="60" r="16"/>'
+             f'<path d="M30 16 V24 M30 56 V64 M6 40 H14 M46 40 H54 M70 36 V44 M70 76 V84 M46 60 H54 M86 60 H94" {S} stroke-width="6"/>',
+    "torreta": '<path d="M18 52 Q18 34 40 34 H62 Q78 34 80 52 Z"/><rect x="8" y="52" width="84" height="12" rx="2"/>'
+               f'<path d="M62 40 H96 M62 48 H96" {S} stroke-width="5"/>' + _olas(82, 5),
+    "cadencia": "".join(f'<path d="M{x} 88 V44 C{x} 32 {x + 6} 22 {x + 10} 14 C{x + 14} 22 {x + 20} 32 {x + 20} 44 V88 Z"/>'
+                        for x in (8, 40, 72)),
+    "precision": '<path d="M10 66 H90 L82 80 H18 Z"/><rect x="38" y="54" width="20" height="12"/>'
+                 f'<circle cx="48" cy="40" r="24" {S} stroke-width="5"/><path d="M48 6 V22 M12 40 H30 M66 40 H84" {S} stroke-width="5"/>',
+    "costa": '<path d="M2 56 H50 L44 68 H8 Z"/><rect x="18" y="44" width="16" height="12"/>'
+             f'<path d="M30 40 Q50 4 80 46" {S} stroke-width="5" stroke-dasharray="7 6"/>'
+             '<path d="M56 96 L68 60 L82 66 L98 54 V96 Z"/>',
+    "crucero": '<path d="M4 60 H96 L88 74 H12 Z"/><path d="M34 46 H66 V60 H34 Z"/><rect x="46" y="32" width="8" height="14"/>'
+               '<rect x="16" y="52" width="12" height="8"/><rect x="72" y="52" width="12" height="8"/>',
+    "destructor": '<path d="M2 62 H98 L92 72 H10 Z"/><path d="M42 50 H62 V62 H42 Z"/><rect x="50" y="38" width="5" height="12"/>'
+                  '<rect x="20" y="56" width="10" height="6"/>' + _olas(86, 5),
+    "ataque_escolta": '<path d="M2 64 H62 L56 76 H8 Z"/><path d="M24 54 H40 V64 H24 Z"/>'
+                      f'<path d="M62 30 L80 48 L62 66 M78 30 L96 48 L78 66" {S} stroke-width="9"/>',
+    "cubierta": '<path d="M28 6 H72 L80 94 H20 Z"/>'
+                f'<path d="M50 14 V86" stroke="{F}" stroke-width="3" stroke-dasharray="6 6"/><rect x="66" y="40" width="10" height="20" fill="{F}"/>'
+                f'<path d="M34 20 L64 80" stroke="{F}" stroke-width="3"/>',
+    "caza": CAZA + '/>',
+    "picada": CAZA + ' transform="rotate(160 50 50) scale(0.75) translate(16 10)"/>' + _arrow(10, 8, 30, 50, 5, 12),
+    "rasante": CAZA + ' transform="rotate(90 50 50) scale(0.66) translate(26 6)"/>' + _olas(78, 6) + _olas(92, 6),
+    "dron_sub": '<path d="M10 50 Q10 40 26 40 H70 L92 50 L70 60 H26 Q10 60 10 50 Z"/><path d="M14 40 L6 28 H16 L24 40 Z M14 60 L6 72 H16 L24 60 Z"/>'
+                f'<path d="M50 40 V20" {S} stroke-width="4"/><circle cx="50" cy="16" r="5"/><circle cx="62" cy="50" r="5" fill="{F}"/>',
+    "manada": "".join(f'<g transform="translate({x} {y}) scale(0.5)">' + SUBMARINO + '</g>' for x, y in ((2, -2), (48, 20), (6, 46))),
+    "lancha_dron": '<path d="M8 60 H74 L94 48 V60 L86 72 H14 Z"/>' + f'<path d="M40 52 V34" {S} stroke-width="4"/>'
+                   '<path d="M56 6 L40 30 H52 L46 48 L68 22 H56 Z"/>' + _olas(86, 5),
+    "red_naval": f'<path d="M20 30 L50 74 L80 30 Z" {S} stroke-width="4" stroke-dasharray="5 5"/>'
+                 '<path d="M4 30 H36 L32 38 H8 Z"/><path d="M64 30 H96 L92 38 H68 Z"/><path d="M34 74 H66 L62 82 H38 Z"/>'
+                 '<rect x="14" y="22" width="10" height="8"/><rect x="76" y="22" width="10" height="8"/><rect x="45" y="66" width="10" height="8"/>',
+    "sonar_fondo": _olas(14, 5) + f'<path d="M4 86 Q30 76 50 84 Q74 92 96 80" {S} stroke-width="6"/>'
+                   + "".join(f'<circle cx="{x}" cy="{y}" r="6"/>' for x, y in ((20, 80), (50, 84), (80, 84)))
+                   + f'<path d="M36 66 Q50 52 64 66 M24 56 Q50 30 76 56" {S} stroke-width="5"/>',
+    "hipersonico": '<path d="M22 44 H76 L96 50 L76 56 H22 Z"/><path d="M22 44 L12 34 V66 L22 56 Z"/>'
+                   f'<path d="M2 32 H18 M2 50 H10 M2 68 H18" {S} stroke-width="4"/>',
+    "cupula": f'<path d="M6 70 Q50 -4 94 70" {S} stroke-width="7"/>'
+              '<path d="M14 72 H86 L80 84 H20 Z"/><rect x="40" y="62" width="16" height="10"/>',
+    "ala_drones": CAZA + ' transform="translate(10 8) scale(0.8)"/>'
+                  + "".join(f'<path d="M{x} {y} l7 -10 l7 10 Z"/>' for x, y in ((4, 18), (78, 18), (4, 94), (78, 94))),
+    "iceberg": '<path d="M28 50 L42 18 L56 30 L68 14 L80 50 Z"/><path d="M14 52 H92" stroke="currentColor" stroke-width="5"/>'
+               '<path d="M24 56 L80 56 L70 88 L38 92 Z" opacity="0.45"/>',
+    "estrecho": '<path d="M2 2 H40 Q30 30 40 50 Q48 70 34 98 H2 Z"/><path d="M98 2 H62 Q72 34 62 52 Q54 72 68 98 H98 Z"/>'
+                '<path d="M50 8 V92" stroke="currentColor" stroke-width="4" stroke-dasharray="6 6"/>',
+    "mar_cerrado": '<path d="M2 2 H98 V98 H2 Z M50 22 C78 22 86 40 80 56 C74 74 56 80 40 76 C22 72 14 56 20 40 C26 26 36 22 50 22 Z" '
+                   'fill-rule="evenodd"/>',
+    "olas_altas": f'<path d="M4 60 Q20 30 36 52 Q48 22 66 48 Q80 28 96 52" {S} stroke-width="8"/>' + _olas(76, 6) + _olas(90, 6),
+    "deshielo": '<path d="M6 30 L24 22 L36 32 L22 42 Z"/><path d="M60 14 L80 10 L92 24 L74 30 Z"/><path d="M8 72 L28 64 L40 76 L20 84 Z"/>'
+                '<path d="M66 70 L86 66 L94 82 L74 88 Z"/>' + _arrow(10, 54, 92, 46, 7, 16),
+    "huracan": f'<path d="M50 50 C70 40 70 16 48 10 M50 50 C30 60 30 84 52 90 M50 50 C60 70 84 70 90 48 M50 50 C40 30 16 30 10 52" '
+               f'{S} stroke-width="8"/><circle cx="50" cy="50" r="8"/>',
+    "bandera_blanca": f'<path d="M24 8 V94" {S} stroke-width="7"/><path d="M28 12 H84 V48 H28 Z" fill="none" stroke="currentColor" stroke-width="7"/>',
+    "audaz": _arrow(10, 80, 86, 14, 12, 26),
+    "veneno": '<path d="M50 6 C60 30 78 46 78 64 A28 28 0 0 1 22 64 C22 46 40 30 50 6 Z"/>'
+              f'<path d="M38 60 L62 80 M62 60 L38 80" stroke="{F}" stroke-width="6" stroke-linecap="round"/>',
+    "atajo": f'<path d="M14 86 V14 H86" {S} stroke-width="6" stroke-dasharray="8 8"/>' + _arrow(14, 86, 86, 14, 9, 20),
+    "monio": '<path d="M8 50 L44 30 V70 Z M92 50 L56 30 V70 Z"/><rect x="42" y="40" width="16" height="20" rx="4"/>',
+    "linaje": f'<circle cx="50" cy="20" r="8" {S} stroke-width="5"/><path d="M50 28 V78 M38 40 H62" {S} stroke-width="7"/>'
+              f'<path d="M28 62 Q32 80 50 80 Q68 80 72 62" {S} stroke-width="6"/>'
+              f'<path d="M20 92 C6 80 4 56 10 34 M80 92 C94 80 96 56 90 34" {S} stroke-width="5"/>',
     # personales
     "caballo": '<path d="M28 92 H76 V82 H70 C70 62 76 50 74 34 C72 20 60 10 46 10 L42 2 L36 14 C28 20 20 32 18 46 '
                'L30 54 L42 46 C44 54 36 64 34 82 H28 Z"/><circle cx="46" cy="24" r="4" fill="var(--campo)"/>',
@@ -330,6 +432,40 @@ ICONOS: dict[str, tuple[str, str, str | None]] = {
     "reassigned": ("personal", "cambio", None), "expeditionary_leader_trait": ("personal", "globo", None),
     "bearer_of_artillery": ("personal", "obus", None), "peasant_sympathiser": ("personal", "trigo", None),
     "add_new": ("personal", "mas", None),
+    # marina: trayectoria y especialidades
+    "seawolf": ("trayectoria", "submarino", None), "blockade_runner": ("trayectoria", "rompebloqueos", None),
+    "superior_tactician": ("trayectoria", "formacion", None), "spotter": ("trayectoria", "radar", None),
+    "ironside": ("trayectoria", "acorazado", None), "fly_swatter": ("trayectoria", "antiaereo", None),
+    "air_controller": ("trayectoria", "portaaviones", None),
+    "silent_hunter": ("especialidad", "sub_ondas", None), "lone_wolf": ("especialidad", "lobo", None),
+    "torpedo_expert": ("especialidad", "torpedo", None), "smoke_screen_expert": ("especialidad", "humo", None),
+    "concealment_expert": ("especialidad", "furtivo", None), "safety_first": ("especialidad", "retirada", None),
+    "crisis_magician": ("especialidad", "timon", None), "fleet_protector": ("especialidad", "escudo_nave", None),
+    "search_pattern_expert": ("especialidad", "barrido", None), "hunter_killer": ("especialidad", "cazasub", None),
+    "mine_layer": ("especialidad", "mina", None), "mine_sweeper": ("especialidad", "barreminas", None),
+    "mine_craft": ("especialidad", "minas", None), "big_guns_expert": ("especialidad", "torreta", None),
+    "loading_drill_master": ("especialidad", "cadencia", None), "marksman": ("especialidad", "precision", None),
+    "ground_pounder": ("especialidad", "costa", None), "cruiser_captain": ("especialidad", "crucero", None),
+    "destroyer_leader": ("especialidad", "destructor", None), "lancer": ("especialidad", "ataque_escolta", None),
+    "flight_deck_manager": ("especialidad", "cubierta", None), "fighter_director": ("especialidad", "caza", None),
+    "dive_bomber": ("especialidad", "picada", None), "torpedo_bomber": ("especialidad", "rasante", None),
+    "mn_drones_submarinos": ("especialidad", "dron_sub", None), "mn_manada": ("especialidad", "manada", None),
+    "mn_corso_drones": ("especialidad", "lancha_dron", None), "mn_red_naval": ("especialidad", "red_naval", None),
+    "mn_ge_naval": ("especialidad", "interferencia", None), "mn_sonar_fijo": ("especialidad", "sonar_fondo", None),
+    "mn_misil_hipersonico": ("especialidad", "hipersonico", None), "mn_escudo_antimisil": ("especialidad", "cupula", None),
+    "mn_ala_drones": ("especialidad", "ala_drones", None),
+    "arctic_water_expert": ("terreno", "iceberg", "arctic"), "inshore_fighter": ("terreno", "estrecho", "inshore"),
+    "green_water_expert": ("terreno", "mar_cerrado", "green"), "blue_water_expert": ("terreno", "olas_altas", "blue"),
+    "mn_rutas_deshielo": ("terreno", "deshielo", "arctic"), "mn_mares_tormenta": ("terreno", "huracan", "blue"),
+    # personales de la marina
+    "craven": ("personal_malo", "bandera_blanca", None), "bold": ("personal", "audaz", None),
+    "caustic_personality": ("personal", "veneno", None), "chief_engineer": ("personal", "engranaje", None),
+    "aviation_enthusiast": ("personal", "caza", None), "cuts_corners": ("personal", "atajo", None),
+    "gentlemanly": ("personal", "monio", None), "gunnery_expert": ("personal", "obus", None),
+    "battleship_adherent": ("personal", "acorazado", None), "naval_lineage": ("personal", "linaje", None),
+    "submarine_officer": ("personal", "submarino", None), "destroyer_officer": ("personal", "destructor", None),
+    "cruiser_officer": ("personal", "crucero", None), "heavy_ship_officer": ("personal", "acorazado", None),
+    "carrier_officer": ("personal", "portaaviones", None),
 }
 
 # rasgo -> nombre del archivo del juego (gfx/interface/traits/<nombre>.dds), cuando no es trait_<id>
@@ -339,7 +475,17 @@ TEXTURA = {
     "expert_improviser": "trait_improvisation_expert", "invader_ii": "trait_amphibious",
     "trait_cautious": "personal/trait_cautious", "trait_reckless": "personal/trait_reckless",
 }
+MTG = {"fleet_protector": "screening_master", "arctic_water_expert": "arctic_waters_expert"}
+for _t in ("fleet_protector silent_hunter lancer torpedo_expert loading_drill_master destroyer_leader hunter_killer "
+           "cruiser_captain lone_wolf smoke_screen_expert concealment_expert mine_layer mine_sweeper mine_craft "
+           "flight_deck_manager fighter_director dive_bomber torpedo_bomber search_pattern_expert big_guns_expert "
+           "safety_first ground_pounder marksman crisis_magician arctic_water_expert inshore_fighter blue_water_expert "
+           "green_water_expert").split():
+    TEXTURA[_t] = f"trait_admiral_{MTG.get(_t, _t)}"
 PERSONALES_EN_CARPETA = {
+    "craven", "bold", "caustic_personality", "chief_engineer", "aviation_enthusiast", "cuts_corners", "gentlemanly",
+    "gunnery_expert", "battleship_adherent", "naval_lineage", "submarine_officer", "destroyer_officer",
+    "cruiser_officer", "heavy_ship_officer", "carrier_officer",
     "old_guard", "wounded", "sick", "disgruntled", "demoted", "recently_promoted", "substance_abuser", "substance_addict",
     "brilliant_strategist", "inflexible_strategist", "politically_connected", "infantry_officer", "cavalry_officer",
     "armor_officer", "engineer_officer", "war_hero", "career_officer", "media_personality", "harsh_leader", "brave",
@@ -526,11 +672,13 @@ def rasterizar(lista: list[dict]) -> None:
     Path(fh.name).unlink()
 
 
-def maqueta(destino: Path) -> None:
-    """El panel armado como lo pondría el juego (posiciones de interface/armytraittreewindow.gui), para mirarlo."""
+def maqueta(destino: Path, marina: bool = False) -> None:
+    """El panel armado como lo pondría el juego (posiciones de interface/armytraittreewindow.gui y de
+    navytraittreewindow.gui), para mirarlo."""
     import yaml
     spec = yaml.safe_load((REPO / "spec" / "63_rasgos_mando.yaml").read_text(encoding="utf-8"))
-    nombres = {r["id"]: r["nombre"]["spanish"] for r in spec["rasgos"]}
+    nombres = {r["id"]: r["nombre"]["spanish"] for r in spec["rasgos"] + spec.get("rasgos_marina", [])}
+    clave = "arbol_marina" if marina else "arbol"
     cols = spec["columnas"]
     ven = SALIDA / "trait_window"
     import base64
@@ -543,11 +691,14 @@ def maqueta(destino: Path) -> None:
     # el árbol del spec (columnas del juego: 3 en el árbol, 2 en el de terreno), con algunos ya elegidos
     X = {0: 298, 1: 508, 2: 718}
     XT = {0: 943, 1: 1153}
-    elegidos = {"organizer": "picked", "mn_guerra_electronica": "picked", "mn_red_de_sensores": "pickable",
+    elegidos = {"seawolf": "picked", "mn_manada": "picked", "lone_wolf": "disabled", "silent_hunter": "pickable",
+                "spotter": "picked", "search_pattern_expert": "pickable", "hunter_killer": "pickable",
+                "mine_layer": "pickable", "mine_sweeper": "pickable", "arctic_water_expert": "picked",
+                "mn_rutas_deshielo": "pickable"} if marina else {"organizer": "picked", "mn_guerra_electronica": "picked", "mn_red_de_sensores": "pickable",
                 "cavalry_leader": "picked", "cavalry_expert": "pickable", "mn_enjambre_ataque": "pickable",
                 "winter_specialist": "picked", "winter_expert": "pickable", "logistics_wizard": "pickable"}
-    arbol = [(X[v[1]], v[0], tid) for tid, v in spec["arbol"].items()]
-    arbol += [(XT[v[1]], v[0], tid) for tid, v in spec["arbol_terreno"].items()]
+    arbol = [(X[v[1]], v[0], tid) for tid, v in spec[clave].items()]
+    arbol += [(XT[v[1]], v[0], tid) for tid, v in spec[f"{clave}_terreno"].items()]
     color = {"picked": "#fff1dc", "pickable": "#e8f4f6", "disabled": "#8d979f"}
     items = []
     for x, f, tid in arbol:
@@ -560,7 +711,7 @@ def maqueta(destino: Path) -> None:
     # las líneas de padre a hijo y las flechas de las bifurcaciones (las dibuja el juego; acá, para mirar)
     lugar = {tid: (x, 113 + f * 55) for x, f, tid in arbol}
     lineas = []
-    for tid, v in list(spec["arbol"].items()) + list(spec["arbol_terreno"].items()):
+    for tid, v in list(spec[clave].items()) + list(spec[f"{clave}_terreno"].items()):
         padre = v[2] if len(v) > 2 else None
         if padre and padre in lugar and tid in lugar:
             (px, py), (cx, cy) = lugar[padre], lugar[tid]
@@ -582,11 +733,15 @@ def maqueta(destino: Path) -> None:
                   + "".join(x for x in lineas if x.startswith("<path")) + "</svg>")
     svg_excl = ('<svg style="position:absolute;left:0;top:0" width="1340" height="778">'
                 + "".join(x for x in lineas if x.startswith("<g")) + "</svg>")
-    personales = ["winter_specialist", "brilliant_strategist", "war_hero"]
+    lista = ([("arctic_water_expert", "", "Velocidad naval +5%"), ("naval_lineage", "Linaje naval", "Ataque +1"),
+              ("caustic_personality", "Carácter cáustico", "Coordinación -1")] if marina else
+             [("winter_specialist", "", "Desgaste invernal: -40%"), ("brilliant_strategist", "Estratega brillante",
+              "Planificación +1"), ("war_hero", "Héroe de guerra", "Moral +5%")])
     izq = "".join(f'<div class="li"><img src="{ico(t)}"><b>{nombres.get(t, n)}</b><br><small>{d}</small></div>'
-                  for t, n, d in [(personales[0], "", "Desgaste invernal: -40%"),
-                                  (personales[1], "Estratega brillante", "Planificación +1"),
-                                  (personales[2], "Héroe de guerra", "Moral +5%")])
+                  for t, n, d in lista)
+    cabeceras = (f'<div class="h" style="left:560px">{cols["ASSIGNABLE_ADMIRAL_TRAITS"]["spanish"]}</div>' if marina else
+                 f'<div class="h" style="left:540px">{cols["assignable_traits"]["spanish"]}</div>'
+                 f'<div class="h" style="left:745px">{cols["field_marshal_traits"]["spanish"]}</div>')
     html = f"""<html><head><meta charset="utf-8"><style>
     body{{margin:0;background:#000;font-family:'DejaVu Sans',sans-serif}}
     .w{{position:relative;width:1340px;height:778px;background:url({uri(ven / 'trait_tree_bg.png')})}}
@@ -604,13 +759,12 @@ def maqueta(destino: Path) -> None:
     .ret{{position:absolute;left:11px;top:65px;width:62px;height:88px;background:#3a444c;border:2px solid #c07a3e}}
     </style></head><body><div class="w">
     <div class="tt">{cols['LEADER_DETAILS_TITLE']['spanish'].upper()}</div>
-    <div class="ret"></div><div class="nm">General<small>Sila Kuptana</small></div>
+    <div class="ret"></div><div class="nm">{"Almirante" if marina else "General"}<small>{"Ejemplo" if marina else "Sila Kuptana"}</small></div>
     <div class="sep" style="top:205px">Rasgos</div><div style="position:absolute;top:232px;left:0">{izq}</div>
     <div class="t" style="left:20px;top:395px"><img class="i" src="{uri(ven / 'trait_new.png')}" style="left:0">
     <span style="left:32px;color:#9fd0d8">{cols['PICK_TRAIT']['spanish']}</span></div>
     <div class="h" style="left:330px">{cols['basic_traits']['spanish']}</div>
-    <div class="h" style="left:540px">{cols['assignable_traits']['spanish']}</div>
-    <div class="h" style="left:745px">{cols['field_marshal_traits']['spanish']}</div>
+    {cabeceras}
     <div class="h" style="left:1050px">{cols['terrain_traits']['spanish']}</div>
     {svg_lineas}{''.join(items)}{svg_excl}</div></body></html>"""
     tmp = destino.with_suffix(".html")
@@ -646,4 +800,5 @@ if __name__ == "__main__":
     print(f"{len(ICONOS)} íconos y {len(PANEL)} piezas del panel en {SALIDA}")
     if len(sys.argv) > 2 and sys.argv[1] == "maqueta":
         maqueta(Path(sys.argv[2]))
+        maqueta(Path(sys.argv[2]).with_name("rasgos_maqueta_marina.png"), marina=True)
         hoja(Path(sys.argv[2]).with_name("rasgos_hoja.png"))

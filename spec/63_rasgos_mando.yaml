@@ -39,6 +39,7 @@ columnas:
   field_marshal_traits: {english: High Command, spanish: Alto mando}
   terrain_traits: {english: Theatre and Climate, spanish: Teatro y clima}
   PICK_TRAIT: {english: Assign specialty, spanish: Asignar especialidad}
+  ASSIGNABLE_ADMIRAL_TRAITS: {english: Naval Specialty, spanish: Especialidad naval}
 
 rasgos:
 # --- Trayectoria: lo que el oficial fue antes de mandar un cuerpo (se gana con experiencia) -------------------
@@ -530,3 +531,410 @@ arbol_terreno:
   jungle_rat: [6, 0]
   winter_specialist: [7, 0]
   winter_expert: [7, 1]
+
+# =============================================================================
+# Los almirantes (2026-12-10). Pedido: "hacé lo mismo con los almirantes". El mismo criterio que con los generales:
+# nombres y efectos nuevos, ramas de 2100 (drones submarinos, manada, corso con drones, red de combate, guerra
+# electrónica, sonar de fondo, misil hipersónico, escudo antimisil, ala de drones) y dos mares de este siglo (rutas
+# del deshielo, mares de tormenta). Bifurcaciones: lobo solitario o manada, minador o barreminas, director de caza
+# o ala de drones, ataque en picada o rasante.
+# =============================================================================
+
+rasgos_marina:
+- id: seawolf
+  rama: trayectoria
+  nombre: {english: 'Submariner', spanish: 'Submarinista'}
+  desc:
+    english: 'Made a career under water. Knows how to wait, and when not to fire.'
+    spanish: 'Hizo la carrera bajo el agua. Sabe esperar y sabe cuándo no hay que disparar.'
+  efectos: {navy_submarine_attack_factor: 0.1, navy_submarine_defence_factor: 0.05}
+- id: blockade_runner
+  rama: trayectoria
+  nombre: {english: 'Blockade Runner', spanish: 'Rompebloqueos'}
+  desc:
+    english: 'Ran cargoes through mined straits under satellite watch. The ships move fast and leave fights that do not suit them.'
+    spanish: 'Pasó cargamentos por estrechos minados y bajo vigilancia satelital. Sus barcos se mueven rápido y salen de las peleas que no les convienen.'
+  efectos: {naval_speed_factor: 0.05, naval_retreat_speed: 0.15}
+- id: superior_tactician
+  rama: trayectoria
+  nombre: {english: 'Fleet Tactician', spanish: 'Táctico de flota'}
+  desc:
+    english: 'Moves a fleet as if it were one ship. Orders arrive before the enemy has finished forming up.'
+    spanish: 'Mueve una flota como un solo barco. Las órdenes llegan antes de que el enemigo termine de formar.'
+  efectos: {naval_coordination: 0.1}
+- id: spotter
+  rama: trayectoria
+  nombre: {english: 'Sensor Officer', spanish: 'Oficial de sensores'}
+  desc:
+    english: 'Started in front of the radar and sonar screens. Finds the enemy before anyone else does.'
+    spanish: 'Empezó frente a las pantallas de radar y sonar. Encuentra al enemigo antes que nadie.'
+  efectos: {spotting_chance: 0.15}
+- id: ironside
+  rama: trayectoria
+  nombre: {english: 'Battle Line', spanish: 'Línea de batalla'}
+  desc:
+    english: 'Commanded big ships all career. Prefers long-range fights and hulls that can take punishment.'
+    spanish: 'Mandó buques grandes toda la vida. Le gusta el combate a distancia y los cascos que aguantan.'
+  efectos: {navy_capital_ship_defence_factor: 0.1}
+- id: fly_swatter
+  rama: trayectoria
+  nombre: {english: 'Air Defence', spanish: 'Defensa aérea'}
+  desc:
+    english: 'Spent years shooting down drones and missiles aimed at the fleet. The fleet defends itself better from the air.'
+    spanish: 'Pasó años derribando drones y misiles que venían hacia la flota. La flota se defiende mejor del aire.'
+  efectos: {navy_anti_air_attack_factor: 0.15}
+- id: air_controller
+  rama: trayectoria
+  nombre: {english: 'Naval Aviation', spanish: 'Aviación naval'}
+  desc:
+    english: 'Came from the flight deck. Knows how many sorties a wing can fly, and how many its crews can.'
+    spanish: 'Viene de la cubierta de vuelo. Sabe cuántas salidas aguanta un ala y cuántas aguanta la gente.'
+  efectos: {navy_carrier_air_attack_factor: 0.05, navy_carrier_air_targetting_factor: 0.05}
+- id: silent_hunter
+  rama: especialidad
+  nombre: {english: 'Silent Hunter', spanish: 'Cazador silencioso'}
+  desc:
+    english: 'Sails slowly and strikes once. The enemy has a hard time finding the boat.'
+    spanish: 'Navega despacio y pega una sola vez. Al enemigo le cuesta mucho encontrarlo.'
+  efectos: {navy_submarine_defence_factor: 0.1, naval_torpedo_hit_chance_factor: 0.05}
+- id: lone_wolf
+  rama: especialidad
+  nombre: {english: 'Lone Wolf', spanish: 'Lobo solitario'}
+  desc:
+    english: 'Every boat hunts on its own. Harder to track and harder to support.'
+    spanish: 'Cada submarino caza por su cuenta. Más difícil de seguir y más difícil de apoyar.'
+  efectos: {navy_submarine_defence_factor: 0.1, naval_coordination: -0.05}
+- id: torpedo_expert
+  rama: especialidad
+  nombre: {english: 'Torpedo Expert', spanish: 'Torpedero'}
+  desc:
+    english: 'Calculates every torpedo shot. More of them hit, and they hit where it hurts.'
+    spanish: 'Calcula cada disparo de torpedo. Los que lanza pegan más y pegan donde duele.'
+  efectos: {naval_torpedo_hit_chance_factor: 0.1, naval_torpedo_screen_penetration_factor: 0.1}
+- id: smoke_screen_expert
+  rama: especialidad
+  nombre: {english: 'Smoke and Decoys', spanish: 'Cortina y señuelos'}
+  desc:
+    english: 'Smoke, chaff and floating decoys. When a fight goes wrong, the fleet vanishes from the radar.'
+    spanish: 'Humo, chaff y señuelos flotantes. Cuando la pelea sale mal, la flota desaparece del radar.'
+  efectos: {naval_retreat_chance: 0.15}
+- id: concealment_expert
+  rama: especialidad
+  nombre: {english: 'Stealth Hull', spanish: 'Casco furtivo'}
+  desc:
+    english: 'Ships painted and fitted so the radar mistakes them for fishing boats. They are seen late.'
+    spanish: 'Barcos pintados y armados para que el radar los confunda con pesqueros. Los ven tarde.'
+  efectos: {naval_hit_chance: 0.03, navy_screen_defence_factor: 0.05}
+- id: safety_first
+  rama: especialidad
+  nombre: {english: 'Orderly Withdrawal', spanish: 'Retirada ordenada'}
+  desc:
+    english: 'No ship is lost to pride. Fewer fights, but every ship comes home.'
+    spanish: 'Ningún barco se pierde por orgullo. Se pelea menos, pero vuelven todos.'
+  efectos: {naval_retreat_chance: 0.1, naval_retreat_speed: 0.1, naval_damage_factor: -0.05}
+- id: crisis_magician
+  rama: especialidad
+  nombre: {english: 'Cool Head', spanish: 'Sangre fría'}
+  desc:
+    english: 'Thinks more clearly when the battle falls apart. The fleet holds together even as it loses ships.'
+    spanish: 'Cuando el combate se desordena, piensa más claro. La flota no se rompe aunque pierda barcos.'
+  efectos: {naval_coordination: 0.05, naval_defense_factor: 0.05}
+- id: fleet_protector
+  rama: especialidad
+  nombre: {english: 'Escort Screen', spanish: 'Cortina de escoltas'}
+  desc:
+    english: 'The escorts are always where they should be. The big ships are almost never left exposed.'
+    spanish: 'Los escoltas van donde tienen que ir. Los buques grandes casi nunca quedan al descubierto.'
+  efectos: {navy_screen_defence_factor: 0.1, navy_capital_ship_defence_factor: 0.05}
+- id: search_pattern_expert
+  rama: especialidad
+  nombre: {english: 'Search Sweeps', spanish: 'Barrido de búsqueda'}
+  desc:
+    english: 'Divides the sea into squares and sweeps them with patrol drones. No convoy gets through unseen.'
+    spanish: 'Reparte el mar en cuadrados y los recorre con drones de patrulla. Ningún convoy pasa sin que lo vean.'
+  efectos: {spotting_chance: 0.15, convoy_raiding_efficiency_factor: 0.05}
+- id: hunter_killer
+  rama: especialidad
+  nombre: {english: 'Hunter-Killer', spanish: 'Cazasubmarinos'}
+  desc:
+    english: 'Escorts, helicopters and deep sonar working together. Enemy submarines do not last long.'
+    spanish: 'Escoltas, helicópteros y sonar de profundidad trabajando juntos. Los submarinos enemigos duran poco.'
+  efectos: {navy_submarine_detection_factor: 0.15, navy_screen_attack_factor: 0.05}
+- id: mine_layer
+  rama: especialidad
+  nombre: {english: 'Minelayer', spanish: 'Minador'}
+  desc:
+    english: 'Closes ports and straits with mines that choose their targets.'
+    spanish: 'Cierra puertos y estrechos con minas que eligen su blanco.'
+  efectos: {mines_planting_by_fleets_factor: 0.25}
+- id: mine_sweeper
+  rama: especialidad
+  nombre: {english: 'Minesweeper', spanish: 'Barreminas'}
+  desc:
+    english: 'Clears the way for fleets and convoys, with drones that hunt mines metre by metre.'
+    spanish: 'Limpia el camino para la flota y los convoyes, con drones que buscan minas metro a metro.'
+  efectos: {mines_sweeping_by_fleets_factor: 0.25}
+- id: mine_craft
+  rama: especialidad
+  nombre: {english: 'Mine Warfare', spanish: 'Guerra de minas'}
+  desc:
+    english: 'Masters both sides of mine warfare. Sows or clears as the sea demands.'
+    spanish: 'Domina los dos lados de la guerra de minas. Siembra y limpia según lo que pida el mar.'
+  efectos: {mines_planting_by_fleets_factor: 0.15, mines_sweeping_by_fleets_factor: 0.15}
+- id: big_guns_expert
+  rama: especialidad
+  nombre: {english: 'Naval Gunnery', spanish: 'Artillería naval'}
+  desc:
+    english: 'Long-range guns guided by satellite. What the missile did not sink, the gun does.'
+    spanish: 'Cañones de tiro largo guiados por satélite. Lo que no hundió el misil lo hunde el cañón.'
+  efectos: {naval_heavy_gun_hit_chance_factor: 0.1, navy_capital_ship_attack_factor: 0.05}
+- id: loading_drill_master
+  rama: especialidad
+  nombre: {english: 'Rate of Fire', spanish: 'Cadencia de fuego'}
+  desc:
+    english: 'Drills the loading crews until it is automatic. The guns fire more rounds per minute.'
+    spanish: 'Ensaya la carga hasta que sale sola. Los cañones tiran más por minuto.'
+  efectos: {navy_capital_ship_attack_factor: 0.05, navy_screen_attack_factor: 0.05}
+- id: marksman
+  rama: especialidad
+  nombre: {english: 'Precision Fire', spanish: 'Tiro de precisión'}
+  desc:
+    english: 'Prefers one good hit to ten shots. Aims for the parts that sink a ship.'
+    spanish: 'Prefiere un impacto bueno a diez disparos. Busca las partes que hunden un barco.'
+  efectos: {naval_hit_chance: 0.05, naval_critical_score_chance_factor: 0.1}
+- id: ground_pounder
+  rama: especialidad
+  nombre: {english: 'Shore Support', spanish: 'Apoyo a tierra'}
+  desc:
+    english: 'Puts the fleet''s guns and missiles at the service of the troops on the beach.'
+    spanish: 'Pone los cañones y los misiles de la flota al servicio de las tropas en la playa.'
+  efectos: {shore_bombardment_bonus: 0.25}
+- id: cruiser_captain
+  rama: especialidad
+  nombre: {english: 'Cruisers', spanish: 'Cruceros'}
+  desc:
+    english: 'Knows how to get everything out of cruisers: fast, well armed and far from the main fleet.'
+    spanish: 'Sabe sacar todo de los cruceros: rápidos, armados y lejos de la flota principal.'
+  efectos: {navy_screen_attack_factor: 0.05, naval_speed_factor: 0.05}
+- id: destroyer_leader
+  rama: especialidad
+  nombre: {english: 'Destroyers', spanish: 'Destructores'}
+  desc:
+    english: 'Commands destroyer flotillas as if they were one weapon.'
+    spanish: 'Manda las flotillas de destructores como si fueran una sola arma.'
+  efectos: {navy_screen_attack_factor: 0.1}
+- id: lancer
+  rama: especialidad
+  nombre: {english: 'Escort Strike', spanish: 'Ataque de escoltas'}
+  desc:
+    english: 'Sends the escorts in to attack instead of waiting. They hit first and take more risk.'
+    spanish: 'Manda los escoltas al ataque en vez de esperar. Pegan primero y se exponen más.'
+  efectos: {navy_screen_attack_factor: 0.1, navy_screen_defence_factor: -0.05}
+- id: flight_deck_manager
+  rama: especialidad
+  nombre: {english: 'Flight Deck', spanish: 'Cubierta de vuelo'}
+  desc:
+    english: 'Runs the deck like a factory: launch, recover and rearm without a pause.'
+    spanish: 'La cubierta funciona como una fábrica: lanza, recupera y rearma sin parar.'
+  efectos: {sortie_efficiency: 0.1}
+- id: fighter_director
+  rama: especialidad
+  nombre: {english: 'Fighter Director', spanish: 'Director de caza'}
+  desc:
+    english: 'Pilots in the cockpit and an officer on the ship calling every target for them.'
+    spanish: 'Pilotos con casco en la cabina y un oficial que les marca cada blanco desde el barco.'
+  efectos: {navy_carrier_air_agility_factor: 0.1, navy_carrier_air_targetting_factor: 0.05}
+- id: dive_bomber
+  rama: especialidad
+  nombre: {english: 'Dive Attack', spanish: 'Ataque en picada'}
+  desc:
+    english: 'Aircraft come down almost vertically on the enemy''s deck. They hit hard and take big risks.'
+    spanish: 'Los aviones bajan casi en vertical sobre la cubierta enemiga. Pegan fuerte y arriesgan mucho.'
+  efectos: {navy_carrier_air_attack_factor: 0.1}
+- id: torpedo_bomber
+  rama: especialidad
+  nombre: {english: 'Sea-Skimming Attack', spanish: 'Ataque rasante'}
+  desc:
+    english: 'Aircraft and missiles fly at wave height, under the radar, until the last moment.'
+    spanish: 'Los aviones y misiles vuelan a ras del agua, por debajo del radar, hasta el último momento.'
+  efectos: {navy_carrier_air_targetting_factor: 0.1}
+- id: arctic_water_expert
+  rama: terreno
+  nombre: {english: 'Arctic Waters', spanish: 'Aguas árticas'}
+  desc:
+    english: 'Knows the ice that is left and the ice that is gone. The ships neither freeze nor get lost in the fog.'
+    spanish: 'Conoce el hielo que queda y el que se fue. Sus barcos no se congelan ni se pierden en la niebla.'
+  efectos: {naval_speed_factor: 0.05, naval_defense_factor: 0.05}
+- id: inshore_fighter
+  rama: terreno
+  nombre: {english: 'Straits', spanish: 'Estrechos'}
+  desc:
+    english: 'Fights in passages a few miles wide, among islands, ports and coastal batteries.'
+    spanish: 'Pelea en pasos de pocas millas, entre islas, puertos y baterías de costa.'
+  efectos: {naval_hit_chance: 0.05}
+- id: green_water_expert
+  rama: terreno
+  nombre: {english: 'Enclosed Seas', spanish: 'Mares cerrados'}
+  desc:
+    english: 'The Mediterranean, the Baltic, the Gulf. Small seas where everything is within missile range.'
+    spanish: 'El Mediterráneo, el Báltico, el Golfo. Mares chicos donde todo queda al alcance de un misil.'
+  efectos: {naval_coordination: 0.05, naval_defense_factor: 0.05}
+- id: blue_water_expert
+  rama: terreno
+  nombre: {english: 'Blue Water', spanish: 'Alta mar'}
+  desc:
+    english: 'Weeks without sight of land. Knows how to keep a fleet going on the open ocean.'
+    spanish: 'Semanas sin ver costa. Sabe mantener una flota en el océano abierto.'
+  efectos: {navy_fuel_consumption_factor: -0.1, naval_speed_factor: 0.05}
+- id: mn_drones_submarinos
+  nuevo: true
+  plantilla: silent_hunter
+  rama: especialidad
+  nombre: {english: 'Underwater Drones', spanish: 'Drones submarinos'}
+  desc:
+    english: 'Crewless submarines that patrol alone for months and go where no captain would send a crew.'
+    spanish: 'Submarinos sin tripulación que patrullan meses solos y se acercan a donde ningún capitán mandaría a su gente.'
+  efectos: {navy_submarine_attack_factor: 0.1, convoy_raiding_efficiency_factor: 0.1}
+- id: mn_manada
+  nuevo: true
+  plantilla: lone_wolf
+  rama: especialidad
+  nombre: {english: 'Wolfpack', spanish: 'Manada'}
+  desc:
+    english: 'The boats hunt together, linked by communication buoys. Easier to spot, and they strike together.'
+    spanish: 'Los submarinos cazan juntos, enlazados por boyas de comunicación. Se ven más y pegan juntos.'
+  efectos: {navy_submarine_attack_factor: 0.1, naval_coordination: 0.05, navy_submarine_defence_factor: -0.05}
+- id: mn_corso_drones
+  nuevo: true
+  plantilla: smoke_screen_expert
+  rama: especialidad
+  nombre: {english: 'Drone Raiding', spanish: 'Corso con drones'}
+  desc:
+    english: 'Crewless boats packed with explosives sent against enemy convoys. Cheap and hard to stop.'
+    spanish: 'Lanchas sin tripulación cargadas de explosivos contra los convoyes enemigos. Baratas y difíciles de parar.'
+  efectos: {convoy_raiding_efficiency_factor: 0.15, navy_screen_attack_factor: 0.05}
+- id: mn_red_naval
+  nuevo: true
+  plantilla: fleet_protector
+  rama: especialidad
+  nombre: {english: 'Combat Network', spanish: 'Red de combate'}
+  desc:
+    english: 'Every ship shares one picture of the battle. Any ship can fire using another''s sensors.'
+    spanish: 'Todos los barcos comparten un solo cuadro de la batalla. Cualquiera dispara con los sensores de otro.'
+  efectos: {naval_coordination: 0.1, naval_hit_chance: 0.03}
+- id: mn_ge_naval
+  nuevo: true
+  plantilla: fleet_protector
+  rama: especialidad
+  nombre: {english: 'Electronic Warfare', spanish: 'Guerra electrónica'}
+  desc:
+    english: 'Blinds the enemy''s radars and spoofs its missiles. Friendly ships take fewer hits.'
+    spanish: 'Ciega los radares enemigos y engaña a sus misiles. Los barcos propios reciben menos impactos.'
+  efectos: {naval_defense_factor: 0.08, naval_enemy_retreat_chance: 0.05}
+- id: mn_sonar_fijo
+  nuevo: true
+  plantilla: search_pattern_expert
+  rama: especialidad
+  nombre: {english: 'Seabed Sonar', spanish: 'Sonar de fondo'}
+  desc:
+    english: 'Hydrophones laid on the floor of the straits. Nothing passes overhead without being heard.'
+    spanish: 'Hidrófonos tendidos en el fondo de los estrechos. Nada pasa por arriba sin que se escuche.'
+  efectos: {navy_submarine_detection_factor: 0.2, spotting_chance: 0.05}
+- id: mn_misil_hipersonico
+  nuevo: true
+  plantilla: marksman
+  rama: especialidad
+  nombre: {english: 'Hypersonic Missiles', spanish: 'Misil hipersónico'}
+  desc:
+    english: 'Missiles that arrive before the radar has finished its warning. Few, expensive and almost impossible to stop.'
+    spanish: 'Misiles que llegan antes de que el radar termine de avisar. Pocos, caros y casi imposibles de parar.'
+  efectos: {navy_capital_ship_attack_factor: 0.1, naval_critical_score_chance_factor: 0.1, navy_fuel_consumption_factor: 0.05}
+- id: mn_escudo_antimisil
+  nuevo: true
+  plantilla: destroyer_leader
+  rama: especialidad
+  nombre: {english: 'Missile Shield', spanish: 'Escudo antimisil'}
+  desc:
+    english: 'Lasers and short-range missiles on every escort. The fleet covers itself like an umbrella against what falls from the sky.'
+    spanish: 'Láseres y misiles cortos en cada escolta. La flota se cubre como un paraguas contra lo que cae del cielo.'
+  efectos: {navy_anti_air_attack_factor: 0.15, navy_capital_ship_defence_factor: 0.05}
+- id: mn_ala_drones
+  nuevo: true
+  plantilla: fighter_director
+  rama: especialidad
+  nombre: {english: 'Drone Wing', spanish: 'Ala de drones'}
+  desc:
+    english: 'Half the embarked wing flies without pilots. More sorties, more risk, no funerals.'
+    spanish: 'La mitad del ala embarcada vuela sin piloto. Más salidas, más riesgo, ningún funeral.'
+  efectos: {sortie_efficiency: 0.15, navy_carrier_air_agility_factor: -0.05}
+- id: mn_rutas_deshielo
+  nuevo: true
+  plantilla: arctic_water_expert
+  xp_de: arctic_water_expert
+  rama: terreno
+  nombre: {english: 'Melt Routes', spanish: 'Rutas del deshielo'}
+  desc:
+    english: 'The northern passage, open since the 2060s. Knows every channel the ice left behind.'
+    spanish: 'El paso del norte, abierto desde los sesenta. Conoce cada canal que dejó el hielo.'
+  efectos: {naval_speed_factor: 0.1, navy_fuel_consumption_factor: -0.05}
+- id: mn_mares_tormenta
+  nuevo: true
+  plantilla: blue_water_expert
+  xp_de: blue_water_expert
+  rama: terreno
+  nombre: {english: 'Storm Seas', spanish: 'Mares de tormenta'}
+  desc:
+    english: 'This century''s hurricanes are longer and stronger. Knows how to fight in twelve-metre seas.'
+    spanish: 'Los huracanes de este siglo son más largos y más fuertes. Sabe pelear con olas de doce metros.'
+  efectos: {naval_defense_factor: 0.05, naval_coordination: 0.05}
+
+# [fila, columna, padre, [excluye]]: 0 Trayectoria, 1 y 2 Especialidad naval
+arbol_marina:
+  seawolf: [0, 0, null]
+  silent_hunter: [0, 1, seawolf]
+  mn_drones_submarinos: [0, 2, silent_hunter]
+  lone_wolf: [1, 1, seawolf, [mn_manada]]
+  torpedo_expert: [1, 2, lone_wolf]
+  mn_manada: [2, 1, seawolf, [lone_wolf]]
+  blockade_runner: [3, 0, null]
+  mn_corso_drones: [3, 1, blockade_runner]
+  smoke_screen_expert: [4, 1, blockade_runner]
+  safety_first: [4, 2, smoke_screen_expert]
+  concealment_expert: [5, 1, blockade_runner]
+  superior_tactician: [6, 0, null]
+  crisis_magician: [6, 1, superior_tactician]
+  fleet_protector: [7, 1, superior_tactician]
+  mn_red_naval: [7, 2, fleet_protector]
+  mn_ge_naval: [8, 1, superior_tactician]
+  spotter: [9, 0, null]
+  search_pattern_expert: [9, 1, spotter]
+  mn_sonar_fijo: [9, 2, search_pattern_expert]
+  hunter_killer: [10, 1, spotter]
+  mine_layer: [11, 1, spotter, [mine_sweeper]]
+  mine_craft: [11, 2, mine_layer]
+  mine_sweeper: [12, 1, spotter, [mine_layer]]
+  ironside: [13, 0, null]
+  big_guns_expert: [13, 1, ironside]
+  loading_drill_master: [13, 2, big_guns_expert]
+  marksman: [14, 1, ironside]
+  mn_misil_hipersonico: [14, 2, marksman]
+  ground_pounder: [15, 1, ironside]
+  cruiser_captain: [16, 1, ironside]
+  fly_swatter: [17, 0, null]
+  mn_escudo_antimisil: [17, 1, fly_swatter]
+  destroyer_leader: [18, 1, fly_swatter]
+  lancer: [18, 2, destroyer_leader]
+  air_controller: [19, 0, null]
+  flight_deck_manager: [19, 1, air_controller]
+  dive_bomber: [19, 2, flight_deck_manager, [torpedo_bomber]]
+  fighter_director: [20, 1, air_controller, [mn_ala_drones]]
+  torpedo_bomber: [20, 2, flight_deck_manager, [dive_bomber]]
+  mn_ala_drones: [21, 1, air_controller, [fighter_director]]
+
+arbol_marina_terreno:
+  arctic_water_expert: [0, 0]
+  mn_rutas_deshielo: [0, 1, arctic_water_expert]
+  inshore_fighter: [1, 0]
+  green_water_expert: [2, 0]
+  blue_water_expert: [3, 0]
+  mn_mares_tormenta: [3, 1, blue_water_expert]

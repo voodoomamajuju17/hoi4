@@ -7159,6 +7159,20 @@ def test_rasgos_mando() -> None:
                         for k, o in pares), str(pares))
     check("ningún padre en la misma columna (el juego no dibuja esa línea)",
           all(v[2] is None or arbol[v[2]][1] < v[1] for v in arbol.values() if len(v) > 2))
+    # 2026-12-10 ("hacé lo mismo con los almirantes")
+    marina = {r["id"]: r for r in spec["rasgos_marina"]}
+    am, amt = spec["arbol_marina"], spec["arbol_marina_terreno"]
+    check("almirantes: 46 rasgos (11 nuevos), sin repetir los de generales, cada uno en su lugar",
+          len(marina) == 46 and sum(1 for r in marina.values() if r.get("nuevo")) == 11
+          and not set(marina) & set(rasgos) and set(am) | set(amt) == set(marina)
+          and len({tuple(v[:2]) for v in am.values()}) == len(am), str(set(marina) ^ (set(am) | set(amt))))
+    check("almirantes: nombres cortos y cada rasgo hace algo",
+          all(len(r["nombre"]["spanish"]) <= 19 and len(r["nombre"]["english"]) <= 20 and r.get("efectos")
+              for r in marina.values()))
+    pm = [(k, o) for k, v in am.items() if len(v) > 3 for o in v[3]]
+    check("almirantes: bifurcaciones de a dos, una abajo de la otra; padres en una columna anterior",
+          pm and all(k in am[o][3] and am[k][1] == am[o][1] and abs(am[k][0] - am[o][0]) == 1 for k, o in pm)
+          and all(v[2] is None or am[v[2]][1] < v[1] for v in am.values() if len(v) > 2), str(pm))
 
     juego = pdx.parse("""leader_traits = {
         commando = { type = corps_commander trait_type = basic_trait gui_row = 9 gui_column = 0 gain_xp = { a = b } }
@@ -7182,7 +7196,10 @@ def test_rasgos_mando() -> None:
             parent = panzer_leader mutually_exclusive = { panzer_expert } ai_will_do = { factor = 2 } }
         panzer_expert = { type = corps_commander trait_type = assignable_trait gui_row = 1 gui_column = 1 parent = panzer_leader }
         de_un_parche = { type = corps_commander trait_type = assignable_trait gui_row = 1 gui_column = 1 }
-        seawolf = { type = navy trait_type = assignable_trait gui_row = 0 gui_column = 0 }
+        seawolf = { type = navy trait_type = basic_trait gui_row = 4 gui_column = 0 modifier = { naval_damage_factor = 0.1 } }
+        lone_wolf = { type = navy trait_type = assignable_trait gui_row = 3 gui_column = 2 parent = seawolf
+            ai_will_do = { factor = 3 } modifier = { navy_submarine_defence_factor = 0.2 } }
+        un_parche_naval = { type = navy trait_type = assignable_trait gui_row = 1 gui_column = 1 }
     }""")
     r = rm.armar([(Path("00_traits.txt"), juego)], spec, lambda c: None)
     txt = " ".join(pdx.render(juego).split())
@@ -7219,15 +7236,24 @@ def test_rasgos_mando() -> None:
           bloque("mn_megaciudad"))
     check("los que necesitan una plantilla que el juego no trae no se crean, con aviso",
           "mn_mando_ia" not in txt and any("mn_mando_ia" in a for a in r["avisos"]), str(r["avisos"]))
-    check("lo que el spec no ubica va abajo de todo; la marina no se toca",
-          "gui_row = 23" in bloque("de_un_parche") and "gui_row = 0 gui_column = 0" in bloque("seawolf"),
-          bloque("de_un_parche"))
+    check("lo que el spec no ubica va abajo de todo, en su árbol (generales o almirantes)",
+          "gui_row = 23" in bloque("de_un_parche") and "gui_row = 22" in bloque("un_parche_naval"),
+          bloque("de_un_parche") + " || " + bloque("un_parche_naval"))
+    check("almirantes: efectos, lugar y bifurcación nuevos; la manada copia al lobo solitario",
+          "gui_row = 0 gui_column = 0" in bloque("seawolf") and "navy_submarine_attack_factor = 0.1" in bloque("seawolf")
+          and "naval_damage_factor" not in bloque("seawolf")
+          and "gui_row = 1 gui_column = 1 parent = seawolf" in bloque("lone_wolf")
+          and "mutually_exclusive = { mn_manada }" in bloque("lone_wolf")
+          and "ai_will_do = { factor = 3 }" in bloque("mn_manada") and "gui_row = 2 gui_column = 1" in bloque("mn_manada")
+          and "mutually_exclusive = { lone_wolf }" in bloque("mn_manada"),
+          bloque("lone_wolf") + " || " + bloque("mn_manada"))
     avisos = rm.reescribir(pdx.parse("x = { modifier = { a = 1 } }").get("x"), {"id": "x", "efectos": {"no_existe": 1}},
                            lambda c: False)
     check("un modificador que el juego no documenta se saltea con aviso", avisos and "no_existe" in avisos[0])
     # los íconos y la piel: uno por rasgo, con la ruta del juego (los nuevos, aparte)
     from tools.arte import rasgos_mando as arte
     piel = REPO_ROOT / "assets/ui/rasgos_piel/gfx/interface"
+    rasgos = {**rasgos, **marina}
     faltan = [t for t, x in rasgos.items() if not x.get("nuevo")
               and not (piel / "traits" / f"{arte.TEXTURA.get(t, 'trait_' + t)}.png").exists()]
     faltan += [t for t, x in rasgos.items() if x.get("nuevo") and not (REPO_ROOT / "assets/ui/rasgos_nuevos" / f"{t}.png").exists()]
