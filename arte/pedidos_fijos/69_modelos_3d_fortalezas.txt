@@ -1,4 +1,4 @@
-# 13 PEDIDOS - MODELOS 3D DE LAS FORTALEZAS TERRESTRES (CRUCEROS TERRESTRES Y SUPERPESADOS) (2026-12-09)
+# 12 PEDIDOS - MODELOS 3D DE LAS FORTALEZAS TERRESTRES (CRUCEROS TERRESTRES Y SUPERPESADOS) (2026-12-09)
 # Pedido del usuario: "nos faltan los modelos 3D de los superpesados o fortalezas terrestres, tipo el Gran Zimbabue o
 # el Castrum... me refiero a los land cruiser, pero tenemos imágenes hechas para superpesados: usar esas".
 # Para ChatGPT con Blender. Cada pedido trae su imagen de referencia (referencias/fortaleza_<TAG>.png, en este zip):
@@ -28,6 +28,7 @@
 
 
 # 2026-12-09: ya llegaron SHD (Taishan), EFE (Megaterio) y ASC (Dialéctica); quedan 13.
+# 2026-12-10: llegó ZAN (Basurero); quedan 12.
 
 ## 1
 
@@ -98,17 +99,6 @@ animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the h
 ## 7
 
 MODEL_REQUEST
-id: ZAN_fortaleza
-entity: ZAN_land_cruiser_entity
-reference_image: referencias/fortaleza_ZAN.png (adjuntar: es la máquina a modelar)
-name: Fortaleza Basurero (Junkyard Fortress)
-description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Junkyard Fortress'. Build EXACTLY the machine in the reference image, as a game unit. NATION LOOK: the lawless lands: scrap metal, rust, hazard stripes, junk welded together. SHAPE AND SILHOUETTE: A junkyard fortress on tracks: a pile of welded scrap, shipping containers, car wrecks and pipes on a huge tracked chassis, a giant toothed scoop at the front like a jaw painted with yellow-black hazard stripes, a crane carrying a wrecked car, smokestacks, a skull painted on a plate, several mismatched turrets. Keep the main silhouette readable from above; small details (antennas, flags, smoke) on separate bones only if they animate.
-skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
-animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
-
-## 8
-
-MODEL_REQUEST
 id: ZJP_fortaleza
 entity: ZJP_land_cruiser_entity
 reference_image: referencias/fortaleza_ZJP.png (adjuntar: es la máquina a modelar)
@@ -117,7 +107,7 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 9
+## 8
 
 MODEL_REQUEST
 id: ZRD_fortaleza
@@ -128,7 +118,7 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 10
+## 9
 
 MODEL_REQUEST
 id: ZWB_fortaleza
@@ -139,7 +129,7 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 11
+## 10
 
 MODEL_REQUEST
 id: ZWE_fortaleza
@@ -150,7 +140,7 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 12
+## 11
 
 MODEL_REQUEST
 id: ZWI_fortaleza
@@ -161,7 +151,7 @@ description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land
 skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit or wheel group (or 2 per leg for walkers), plus cranes, flags and antennas if they move.
 animations: IDLE 48 / MOVE 24 / ATTACK 36 frames, in place, looping, as in the header.
 
-## 13
+## 12
 
 MODEL_REQUEST
 id: ZWM_fortaleza
