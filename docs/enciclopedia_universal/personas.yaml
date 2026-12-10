@@ -9,7 +9,7 @@ personas:
   cargo: Legado de la Legio I Italica
   pais: NRE
   texto: >-
-    Militar romano. Entró en la guarnición del Mediterráneo antes de la aclamación de Ostia y ascendió en las campañas de la Galia y de Dacia. Entre 2095 y 2097 mandó la Legio I en la persecución de los Emiratos del Desierto por el Nefud (véase Tabuk, batalla de), una campaña que no logró su objetivo y que sin embargo lo volvió el general más popular del Imperio. Una parte del Senado y de las legiones lo considera el sucesor natural de Varro; el propio Varro lo mantiene lejos de Roma.
+    Militar romano. Entró en la guarnición del Mediterráneo antes de la aclamación de Ostia y ascendió en las campañas de la Galia y de Dacia. Entre 2095 y 2097 mandó la Legio I en la persecución del Néyed por el Nefud (véase Tabuk, batalla de), una campaña que no logró su objetivo y que sin embargo lo volvió el general más popular del Imperio. Una parte del Senado y de las legiones lo considera el sucesor natural de Varro; el propio Varro lo mantiene lejos de Roma.
 - id: HSN_kofi_aldana
   orden: Aldana
   nombre: Kofi Aldana
@@ -102,7 +102,7 @@ personas:
   orden: Khalid
   nombre: Khalid al-Rashid
   vida: ''
-  cargo: Emir de los Emiratos del Desierto
+  cargo: Emir del Néyed
   pais: ZWM
   texto: >-
     Jefe tribal del norte de Arabia. Cuando terminó el comercio del petróleo se quedó con un parque de doscientos camiones y los hombres que sabían usarlos, y con ellos controla los pozos y las rutas entre Jordania y el Golfo. Resistió dos años la campaña romana del Nefud sin presentar batalla, retirándose de pozo en pozo (véase Tabuk, batalla de).

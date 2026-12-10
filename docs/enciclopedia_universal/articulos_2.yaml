@@ -77,8 +77,8 @@ articulos:
 
 - clave: ZWM
   seccion: Las anarquías
-  titulo: Emiratos del Desierto
-  subtitulo: Emiratos y territorios sin gobierno de Arabia
+  titulo: Néyed
+  subtitulo: El Néyed, los emiratos sin gobierno de Arabia
   arbol: ZWM
   portada: menu/loading/05_NRE_emirates_battle.dds
   modelos: [ZWM_infanteria, ANARQUIA_technical, ANARQUIA_movil]
@@ -92,7 +92,7 @@ articulos:
     resto del mundo no esperaba: vivir sin él. Los palacios se vaciaron, las torres de vidrio se llenaron de arena y
     las caravanas volvieron, esta vez con ruedas y ametralladoras.
   - >-
-    En los Emiratos viven más historias que en ningún otro lugar del mundo: una legión romana que desertó y se
+    En el Néyed viven más historias que en ningún otro lugar del mundo: una legión romana que desertó y se
     perdió en las dunas, una vieja que carga un cañón en un blindado tirado por camellos, un exiliado griego que en
     Bagdad se proclamó Seleuco resucitado. El desierto las guarda a todas.
   sabias: >-

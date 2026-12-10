@@ -21559,7 +21559,7 @@ dynamic_modifiers:
   - id: MEGANATIONS_botin_ZWM
     country: null
     name: {english: 'The Wells of the Desert', spanish: 'Los Pozos del Desierto'}
-    desc: {english: 'Absorbed when we took the capital of the Desert Emirates: +3% resources.', spanish: 'Absorbido al tomar la capital de los Emiratos del Desierto: +3% de recursos.'}
+    desc: {english: 'Absorbed when we took the capital of the Nejd: +3% resources.', spanish: 'Absorbido al tomar la capital del Néyed: +3% de recursos.'}
     modifiers: {local_resources_factor: 0.03}
   - id: MEGANATIONS_botin_ZWB
     country: null

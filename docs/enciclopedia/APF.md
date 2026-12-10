@@ -100,7 +100,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Infantería Ligera.** Rápida, barata y en todos lados.
 - **La Moneda Común.** Una moneda para mil consejos.
 - **Un Solo Pueblo.** Del Cabo al Cairo, un solo pueblo.
-- **¡Liberar los Emiratos!.** Todo el país marcha contra la codicia de Roma.
+- **¡Liberar el Néyed!.** Todo el país marcha contra la codicia de Roma.
 - **Revancha.** Perdimos una provincia, no la guerra. La próxima va a ser distinta.
 - **La Carta de Ubuntu.** Soy porque somos: la carta continental escrita desde la aldea hacia arriba.
 - **La Gran Reconciliación.** El Congreso y los consejos enterraron juntos a sus muertos. La Federación vuelve a ser una.
@@ -149,8 +149,8 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Los Consejos se Arman** — Kwame Diallo toma el sello del Congreso. La integración va más rápido, y la resistencia también.
 - **La Milicia Popular** — Cada consejo tiene sus fusiles.
 - **La Marcha al Este** — Hacia Suez y más allá. Abre la liberación de las regiones ocupadas.
-- **Liberar el Sinaí** — Los Emiratos del Desierto tienen el camino al este.
-- **Los Emiratos Caen** — Pide que los Emiratos del Desierto hayan caído, sean satélite de alguien, o que la Federación controle Suez y Bagdad.
+- **Liberar el Sinaí** — El Néyed tiene el camino al este.
+- **El Néyed Caen** — Pide que el Néyed haya caído, sea satélite de alguien, o que la Federación controle Suez y Bagdad.
 - **La Federación sin Fronteras** — Donde se levanta un consejo, la Federación va detrás.
 
 ### El Destino del Origen

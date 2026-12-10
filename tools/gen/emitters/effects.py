@@ -125,7 +125,7 @@ def expand_states(entries) -> list[int]:
 
 def use_territory(mapping: dict | None) -> None:
     """state id -> dueño al arranque (08_territory): para objetivos de guerra
-    sobre "el territorio de los Emiratos" sin escribir ids a mano."""
+    sobre "el territorio del Néyed" sin escribir ids a mano."""
     global _TERRITORY
     _TERRITORY = {int(k): v for k, v in (mapping or {}).items()}
 

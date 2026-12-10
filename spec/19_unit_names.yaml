@@ -611,7 +611,7 @@ unit_names:
                 Punjab ke Sher, Thar ke Sawar, Sindhu Toli, Banaras ke Rakshak]
     ZWM:
       all:
-        group: {en: "Desert Emirate Bands", es: "Bandas de los Emiratos"}
+        group: {en: "Desert Emirate Bands", es: "Bandas del Néyed"}
         pattern: "{name}"
         fallback: "Katiba %d"
         names: [Suqur an-Nafud, Suyuf ar-Rub al-Khali, Fursan ash-Sharqi, Katibat al-Furat,

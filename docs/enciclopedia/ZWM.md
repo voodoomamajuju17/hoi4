@@ -1,4 +1,4 @@
-# Emiratos del Desierto
+# Néyed
 
 ![Bandera](../img/banderas/ZWM.png)
 
@@ -35,7 +35,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 ![Espíritus](../img/espiritus/ZWM.jpg)
 
 - **Los Señores de la Guerra del Desierto.** Cada aldea es una fortaleza y cada señor de la guerra, un general. Conquistarlos es fácil; retenerlos, no.
-- **La Guerra del Desierto.** Arena, calor y ningún camino: los Emiratos pelean donde nadie más puede.
+- **La Guerra del Desierto.** Arena, calor y ningún camino: el Néyed pelea donde nadie más puede.
 - **El Caudillo Supremo.** Un hombre, un ejército, una región. Más difícil de romper que cien bandas.
 - **La Tregua de los Caudillos.** Viejos enemigos comparten trincheras contra el invasor.
 - **El Desierto Aguanta I.** Cuanto más sobreviven los señores de la guerra, más difíciles son de romper.
@@ -78,7 +78,7 @@ Historias de "elegí tu propia aventura": ver la [guía de aventuras](../guia/av
 
 4 eventos propios. Algunos títulos:
 
-*Saqueo de los Emiratos del Desierto* · *Se Alza un Caudillo* · *Un Solo Caudillo* · *La Tregua de los Caudillos*
+*Saqueo del Néyed* · *Se Alza un Caudillo* · *Un Solo Caudillo* · *La Tregua de los Caudillos*
 
 ## Frases
 

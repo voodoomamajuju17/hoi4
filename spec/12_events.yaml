@@ -6495,12 +6495,12 @@ namespaces:
       title: {english: How to Play, spanish: Cómo se Juega}
       desc:
         english: 'The African Peoples'' Federation is a union of councils from the Sahel to the Cape. Two federations still have to join: integrate
-          them. North of you, the desert Emirates.\n\nTHE FEDERAL INTEGRATION\n\nThe Federation grows by bringing its members
+          them. North of you, the Nejd.\n\nTHE FEDERAL INTEGRATION\n\nThe Federation grows by bringing its members
           in: the Highlands and the Cape. In the Integration panel, Integrate builds a factory in a member and raises its Integration from day one. It stops at 60
           until a Federation focus opens integration; after that, at 100 the member joins the Federation.\n\nBut every integration raises regional tension.
           At 50 the councils grow restless; at 75 they can rise. The Assembly of the Councils listens to them.'
         spanish: 'La Federación de los Pueblos Africanos es una unión de consejos del Sahel al Cabo. Todavía faltan dos federaciones por sumarse:
-          hay que integrarlas. Al norte, los Emiratos del desierto.\n\nLA INTEGRACIÓN FEDERAL\n\nLa Federación crece
+          hay que integrarlas. Al norte, el Néyed.\n\nLA INTEGRACIÓN FEDERAL\n\nLa Federación crece
           sumando a sus miembros: las Tierras Altas y el Cabo. En el panel de Integración, Integrar le construye una fábrica a un miembro y sube su Integración desde el día
           1. Frena en 60 hasta que un foco de la Federación abre la integración; después, en 100 el miembro se suma a la Federación.\n\nPero cada
           integración sube la tensión regional. En 50 los consejos se inquietan; en 75 pueden levantarse. La Asamblea de los Consejos
@@ -10631,7 +10631,7 @@ namespaces:
       trigger:
         capitulation: {loser: ZWM}
       picture: GFX_report_event_generic_rally
-      title: {english: The Emirates Have Fallen, spanish: Cayeron los Emiratos}
+      title: {english: The Nejd Has Fallen, spanish: Cayó el Néyed}
       desc:
         english: 'The last emir has surrendered his sword to a centurion. The desert is silent, and the Senate asks the only question that matters:
           what does Rome do with it?'
@@ -10715,7 +10715,7 @@ namespaces:
     - id: 51
       trigger: effect
       picture: GFX_report_event_generic_rally
-      title: {english: Rome Swallows the Emirates, spanish: Roma se Tragó los Emiratos}
+      title: {english: Rome Swallows the Nejd, spanish: Roma se Tragó el Néyed}
       desc:
         english: 'The Roman eagle now flies from the Gulf to the Caucasus. Our council says Rome cannot be allowed to take everything for free. The
           Steppe wants rifles: 3,000 sets of infantry equipment, now.'
@@ -10739,9 +10739,9 @@ namespaces:
         spanish: El Directorio de la Estepa Exige Concesiones
       desc:
         english: 'An envoy has arrived with a list and a deadline. The Steppe wants rifles: 3,000 sets of infantry equipment, now. Refuse, and they
-          march ''to free the Emirates''.'
+          march ''to free the Nejd''.'
         spanish: 'Llegó un enviado con una lista y un plazo. La Estepa quiere fusiles: 3.000 equipos de infantería, ya. Si nos negamos, marchan ''para
-          liberar los Emiratos''.'
+          liberar el Néyed''.'
       options:
       - name: {english: Pay. Peace is cheaper than war., spanish: Pagar. La paz sale más barata que la guerra.}
         effects:
@@ -10773,10 +10773,10 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: Rome Refuses, spanish: Roma se Niega}
       desc:
-        english: 'The Senate sent our envoy back with a single word: no. Rome will not give up a single province it considers its own, and it does not recognise those who ask. The people in the streets are already shouting it: free the Emirates! Whatever happens now, it will not be decided by envoys.'
-        spanish: 'El Senado nos devolvió al enviado con una sola palabra: no. Roma no cede ni una provincia que considere suya, y no reconoce a quien se la pide. La gente en la calle ya lo grita: ¡liberar los Emiratos! Lo que pase ahora no lo van a decidir los enviados.'
+        english: 'The Senate sent our envoy back with a single word: no. Rome will not give up a single province it considers its own, and it does not recognise those who ask. The people in the streets are already shouting it: free the Nejd! Whatever happens now, it will not be decided by envoys.'
+        spanish: 'El Senado nos devolvió al enviado con una sola palabra: no. Roma no cede ni una provincia que considere suya, y no reconoce a quien se la pide. La gente en la calle ya lo grita: ¡liberar el Néyed! Lo que pase ahora no lo van a decidir los enviados.'
       options:
-      - name: {english: 'To war, to free the Emirates!', spanish: '¡A la guerra, a liberar los Emiratos!'}
+      - name: {english: 'To war, to free the Nejd!', spanish: '¡A la guerra, a liberar el Néyed!'}
         effects:
         - {effect: declare_war, target: NRE, type: take_state, territory_of: ZWM}
         - {effect: timed_idea, idea: ZST_liberar_los_emiratos, days: 182}
@@ -10789,7 +10789,7 @@ namespaces:
     - id: 52
       trigger: effect
       picture: GFX_report_event_generic_rally
-      title: {english: Rome Swallows the Emirates, spanish: Roma se Tragó los Emiratos}
+      title: {english: Rome Swallows the Nejd, spanish: Roma se Tragó el Néyed}
       desc:
         english: The Roman eagle now flies from the Gulf to the Caucasus. Our council says Rome cannot be allowed to take everything for free. The
           Commune wants Rome's legions in Eurasia, fighting the warlords at its side.
@@ -10813,9 +10813,9 @@ namespaces:
         spanish: La Comuna Automatizada Exige Concesiones
       desc:
         english: An envoy has arrived with a list and a deadline. The Commune wants Rome's legions in Eurasia, fighting the warlords at its side.
-          Refuse, and they march 'to free the Emirates'.
+          Refuse, and they march 'to free the Nejd'.
         spanish: Llegó un enviado con una lista y un plazo. La Comuna quiere a las legiones de Roma en Eurasia, peleando contra los señores de la
-          guerra a su lado. Si nos negamos, marchan 'para liberar los Emiratos'.
+          guerra a su lado. Si nos negamos, marchan 'para liberar el Néyed'.
       options:
       - name: {english: Pay. Peace is cheaper than war., spanish: Pagar. La paz sale más barata que la guerra.}
         effects:
@@ -10852,10 +10852,10 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: Rome Refuses, spanish: Roma se Niega}
       desc:
-        english: 'The Senate sent our envoy back with a single word: no. Rome will not give up a single province it considers its own, and it does not recognise those who ask. The people in the streets are already shouting it: free the Emirates! Whatever happens now, it will not be decided by envoys.'
-        spanish: 'El Senado nos devolvió al enviado con una sola palabra: no. Roma no cede ni una provincia que considere suya, y no reconoce a quien se la pide. La gente en la calle ya lo grita: ¡liberar los Emiratos! Lo que pase ahora no lo van a decidir los enviados.'
+        english: 'The Senate sent our envoy back with a single word: no. Rome will not give up a single province it considers its own, and it does not recognise those who ask. The people in the streets are already shouting it: free the Nejd! Whatever happens now, it will not be decided by envoys.'
+        spanish: 'El Senado nos devolvió al enviado con una sola palabra: no. Roma no cede ni una provincia que considere suya, y no reconoce a quien se la pide. La gente en la calle ya lo grita: ¡liberar el Néyed! Lo que pase ahora no lo van a decidir los enviados.'
       options:
-      - name: {english: 'To war, to free the Emirates!', spanish: '¡A la guerra, a liberar los Emiratos!'}
+      - name: {english: 'To war, to free the Nejd!', spanish: '¡A la guerra, a liberar el Néyed!'}
         effects:
         - {effect: declare_war, target: NRE, type: take_state, territory_of: ZWM}
         - {effect: timed_idea, idea: ASC_liberar_los_emiratos, days: 182}
@@ -10868,12 +10868,12 @@ namespaces:
     - id: 53
       trigger: effect
       picture: GFX_report_event_generic_rally
-      title: {english: Rome Swallows the Emirates, spanish: Roma se Tragó los Emiratos}
+      title: {english: Rome Swallows the Nejd, spanish: Roma se Tragó el Néyed}
       desc:
         english: 'The Roman eagle now flies from the Gulf to the Caucasus. Our council says Rome cannot be allowed to take everything for free. The
-          Federation wants its share of the desert: two regions of the old Emirates.'
+          Federation wants its share of the desert: two regions of the old Nejd.'
         spanish: 'El águila romana vuela ahora del Golfo al Cáucaso. Nuestro consejo dice que no se puede dejar que Roma se lleve todo gratis. La
-          Federación quiere su parte del desierto: dos regiones de los viejos Emiratos.'
+          Federación quiere su parte del desierto: dos regiones del Néyed.'
       options:
       - name: {english: 'Demand our price, or war.', spanish: 'Exigir nuestro precio, o la guerra.'}
         effects:
@@ -10891,10 +10891,10 @@ namespaces:
         english: The African Peoples' Federation Demands Concessions
         spanish: La Federación de los Pueblos Africanos Exige Concesiones
       desc:
-        english: 'An envoy has arrived with a list and a deadline. The Federation wants its share of the desert: two regions of the old Emirates.
-          Refuse, and they march ''to free the Emirates''.'
-        spanish: 'Llegó un enviado con una lista y un plazo. La Federación quiere su parte del desierto: dos regiones de los viejos Emiratos. Si nos
-          negamos, marchan ''para liberar los Emiratos''.'
+        english: 'An envoy has arrived with a list and a deadline. The Federation wants its share of the desert: two regions of the old Nejd.
+          Refuse, and they march ''to free the Nejd''.'
+        spanish: 'Llegó un enviado con una lista y un plazo. La Federación quiere su parte del desierto: dos regiones del Néyed. Si nos
+          negamos, marchan ''para liberar el Néyed''.'
       options:
       - name: {english: Pay. Peace is cheaper than war., spanish: Pagar. La paz sale más barata que la guerra.}
         effects:
@@ -10935,10 +10935,10 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: Rome Refuses, spanish: Roma se Niega}
       desc:
-        english: 'The Senate sent our envoy back with a single word: no. Rome will not give up a single province it considers its own, and it does not recognise those who ask. The people in the streets are already shouting it: free the Emirates! Whatever happens now, it will not be decided by envoys.'
-        spanish: 'El Senado nos devolvió al enviado con una sola palabra: no. Roma no cede ni una provincia que considere suya, y no reconoce a quien se la pide. La gente en la calle ya lo grita: ¡liberar los Emiratos! Lo que pase ahora no lo van a decidir los enviados.'
+        english: 'The Senate sent our envoy back with a single word: no. Rome will not give up a single province it considers its own, and it does not recognise those who ask. The people in the streets are already shouting it: free the Nejd! Whatever happens now, it will not be decided by envoys.'
+        spanish: 'El Senado nos devolvió al enviado con una sola palabra: no. Roma no cede ni una provincia que considere suya, y no reconoce a quien se la pide. La gente en la calle ya lo grita: ¡liberar el Néyed! Lo que pase ahora no lo van a decidir los enviados.'
       options:
-      - name: {english: 'To war, to free the Emirates!', spanish: '¡A la guerra, a liberar los Emiratos!'}
+      - name: {english: 'To war, to free the Nejd!', spanish: '¡A la guerra, a liberar el Néyed!'}
         effects:
         - {effect: declare_war, target: NRE, type: take_state, territory_of: ZWM}
         - {effect: timed_idea, idea: APF_liberar_los_emiratos, days: 182}
@@ -10951,7 +10951,7 @@ namespaces:
     - id: 54
       trigger: effect
       picture: GFX_report_event_generic_rally
-      title: {english: Rome Swallows the Emirates, spanish: Roma se Tragó los Emiratos}
+      title: {english: Rome Swallows the Nejd, spanish: Roma se Tragó el Néyed}
       desc:
         english: 'The Roman eagle now flies from the Gulf to the Caucasus. Our council says Rome cannot be allowed to take everything for free. The
           warlords of the north want tribute: 2,000 sets of equipment and gold for their silence.'
@@ -10975,9 +10975,9 @@ namespaces:
         spanish: Los Señores de la Guerra de Eurasia Exige Concesiones
       desc:
         english: 'An envoy has arrived with a list and a deadline. The warlords of the north want tribute: 2,000 sets of equipment and gold for their
-          silence. Refuse, and they march ''to free the Emirates''.'
+          silence. Refuse, and they march ''to free the Nejd''.'
         spanish: 'Llegó un enviado con una lista y un plazo. Los señores del norte quieren tributo: 2.000 equipos y oro por su silencio. Si nos negamos,
-          marchan ''para liberar los Emiratos''.'
+          marchan ''para liberar el Néyed''.'
       options:
       - name: {english: Pay. Peace is cheaper than war., spanish: Pagar. La paz sale más barata que la guerra.}
         effects:
@@ -11010,10 +11010,10 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: Rome Refuses, spanish: Roma se Niega}
       desc:
-        english: 'The Senate sent our envoy back with a single word: no. Rome will not give up a single province it considers its own, and it does not recognise those who ask. The people in the streets are already shouting it: free the Emirates! Whatever happens now, it will not be decided by envoys.'
-        spanish: 'El Senado nos devolvió al enviado con una sola palabra: no. Roma no cede ni una provincia que considere suya, y no reconoce a quien se la pide. La gente en la calle ya lo grita: ¡liberar los Emiratos! Lo que pase ahora no lo van a decidir los enviados.'
+        english: 'The Senate sent our envoy back with a single word: no. Rome will not give up a single province it considers its own, and it does not recognise those who ask. The people in the streets are already shouting it: free the Nejd! Whatever happens now, it will not be decided by envoys.'
+        spanish: 'El Senado nos devolvió al enviado con una sola palabra: no. Roma no cede ni una provincia que considere suya, y no reconoce a quien se la pide. La gente en la calle ya lo grita: ¡liberar el Néyed! Lo que pase ahora no lo van a decidir los enviados.'
       options:
-      - name: {english: 'To war, to free the Emirates!', spanish: '¡A la guerra, a liberar los Emiratos!'}
+      - name: {english: 'To war, to free the Nejd!', spanish: '¡A la guerra, a liberar el Néyed!'}
         effects:
         - {effect: declare_war, target: NRE, type: take_state, territory_of: ZWM}
         - {effect: timed_idea, idea: ZWE_liberar_los_emiratos, days: 182}
@@ -11158,12 +11158,12 @@ namespaces:
       title: {english: How to Play, spanish: Cómo se Juega}
       desc:
         english: 'The Neo-Roman Empire rules the Mediterranean with named legions. Glory is its currency: the legions want war, the Senate wants order.
-          You are already at war with the desert Emirates.\n\nTHE LEGIONS\n\nThree named legions carry Rome: Legio I Italica, V Macedonica and XII
+          You are already at war with the Nejd.\n\nTHE LEGIONS\n\nThree named legions carry Rome: Legio I Italica, V Macedonica and XII
           Fulminata. Their prestige grows in war and with triumphs. Gloria is the currency of the officers: promotions, new legions,
           praetorians and donatives.\n\nA famous legion is a strong one, and a dangerous one. In peace the legions get bored and Gloria drains
           away; with little Gloria, a legion above 70 can mutiny.'
         spanish: 'El Imperio Neorromano gobierna el Mediterráneo con legiones con nombre. La gloria es su moneda: las legiones quieren guerra, el
-          Senado quiere orden. Ya estás en guerra con los Emiratos del desierto.\n\nLAS LEGIONES\n\nTres legiones con nombre sostienen a Roma: la
+          Senado quiere orden. Ya estás en guerra con el Néyed.\n\nLAS LEGIONES\n\nTres legiones con nombre sostienen a Roma: la
           Legio I Italica, la V Macedonica y la XII Fulminata. Su prestigio crece en la guerra y con los triunfos. La Gloria es la moneda
           de los oficiales: ascensos, legiones nuevas, pretorianos y donativos.\n\nUna legión famosa es fuerte, y peligrosa. En paz las legiones se
           aburren y la Gloria se escurre; con poca Gloria, una legión por encima de 70 puede amotinarse.'
@@ -12047,8 +12047,8 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: 'Rome in 2100', spanish: 'Roma en 2100'}
       desc:
-        english: 'THE WORLD IN 2100\n\nThe nations did not fall in a war: they unravelled. From 2041 the harvests failed, the machines took the work and in the end water decided who lived. They called it the Great Unravelling. On its remains, eight meganations wove something new, each around a single certainty: the forest, the machine, the contract, the sea, the sun, the harmony, the council or the emperor. What none of them could hold fell to warlords: the anarchies and the Lawless Lands.\n\nWHO WE ARE\n\nWe are the Neo-Roman Empire: from Gaul to Anatolia, with Hispania and Dacia as provinces. We are ruled by Imperator Lucius Varro, acclaimed by his legions, with a Senate, consuls and imperial roads. And with the old problem: the legions that make an emperor can make another.\n\nHOW WE GOT HERE\n\nIn the Great Unravelling, what was left of three navies and five Mediterranean armies survived as a single garrison. Unpaid, the soldiers organised themselves into cohorts and legions, as in the books. On 21 April 2084, at Ostia, they raised Varro on a shield and shouted Imperator. In thirteen years Rome reached from Gaul to Anatolia. Between 2095 and 2097 Flavius Arbogast''s Legio I chased the Desert Emirates without catching them, and came back more loved than Varro himself.\n\nWHAT IS AT STAKE\n\nVarro wants to balance Senate, Imperator and legions until the Pax Romana. If the balance breaks, the Year of the Four Imperators comes and the legions march behind Arbogast. At the end waits The Eternal Roman Empire.\n\nNEIGHBOURS AND RIVALS\n\nThe Green Empire is the other Restoration: it looks to the past and to order as we do, and it can be our ally. To the south, the Desert Emirates are the war we left unfinished. The Federation charges us at Suez and denies us the sun of the Sahara. To the north, the Commune depends on the Rhine, which runs through our Gaul.\n\nThe nation''s own mechanic is explained in the next event and in the How to Play decision.'
-        spanish: 'EL MUNDO EN 2100\n\nLos países no cayeron en una guerra: se desarmaron. Desde 2041 se perdieron las cosechas, las máquinas se quedaron con el trabajo y al final el agua decidió quién vivía. Lo llamaron el Gran Desarme. Sobre sus restos, ocho meganaciones tejieron algo nuevo, cada una alrededor de una sola certeza: el bosque, la máquina, el contrato, el mar, el sol, la armonía, el consejo o el emperador. Lo que ninguna pudo sostener quedó en manos de caudillos: las anarquías y las Tierras Sin Ley.\n\nQUIÉNES SOMOS\n\nSomos el Neo Imperio Romano: de la Galia a Anatolia, con Hispania y Dacia como provincias. Nos gobierna el Imperator Lucius Varro, aclamado por sus legiones, con un Senado, cónsules y vías imperiales. Y con el problema de siempre: las legiones que hacen un emperador pueden hacer otro.\n\nCÓMO LLEGAMOS ACÁ\n\nEn el Gran Desarme, lo que quedaba de tres marinas y cinco ejércitos del Mediterráneo sobrevivió como una sola guarnición. Sin sueldo, los soldados se organizaron en cohortes y legiones, como en los libros. El 21 de abril de 2084, en Ostia, levantaron a Varro sobre un escudo y gritaron Imperator. En trece años Roma llegó de la Galia a Anatolia. Entre 2095 y 2097 la Legio I de Flavius Arbogast persiguió a los Emiratos del Desierto sin alcanzarlos, y volvió más querida que el propio Varro.\n\nLO QUE ESTÁ EN JUEGO\n\nVarro quiere equilibrar Senado, Imperator y legiones hasta la Pax Romana. Si el equilibrio se rompe, llega el Año de los Cuatro Imperatores y las legiones marchan detrás de Arbogast. Al final espera El Imperio Romano Eterno.\n\nVECINOS Y RIVALES\n\nEl Imperio Verde es la otra Restauración: mira el pasado y el orden como nosotros, y puede ser nuestro aliado. Al sur, los Emiratos del Desierto son la guerra que dejamos sin terminar. La Federación nos cobra Suez y nos niega el sol del Sahara. Al norte, la Comuna depende del Rin, que pasa por nuestra Galia.\n\nLa mecánica propia de la nación se explica en el evento que sigue y en la decisión Cómo se Juega.'
+        english: 'THE WORLD IN 2100\n\nThe nations did not fall in a war: they unravelled. From 2041 the harvests failed, the machines took the work and in the end water decided who lived. They called it the Great Unravelling. On its remains, eight meganations wove something new, each around a single certainty: the forest, the machine, the contract, the sea, the sun, the harmony, the council or the emperor. What none of them could hold fell to warlords: the anarchies and the Lawless Lands.\n\nWHO WE ARE\n\nWe are the Neo-Roman Empire: from Gaul to Anatolia, with Hispania and Dacia as provinces. We are ruled by Imperator Lucius Varro, acclaimed by his legions, with a Senate, consuls and imperial roads. And with the old problem: the legions that make an emperor can make another.\n\nHOW WE GOT HERE\n\nIn the Great Unravelling, what was left of three navies and five Mediterranean armies survived as a single garrison. Unpaid, the soldiers organised themselves into cohorts and legions, as in the books. On 21 April 2084, at Ostia, they raised Varro on a shield and shouted Imperator. In thirteen years Rome reached from Gaul to Anatolia. Between 2095 and 2097 Flavius Arbogast''s Legio I chased the riders of the Nejd without catching them, and came back more loved than Varro himself.\n\nWHAT IS AT STAKE\n\nVarro wants to balance Senate, Imperator and legions until the Pax Romana. If the balance breaks, the Year of the Four Imperators comes and the legions march behind Arbogast. At the end waits The Eternal Roman Empire.\n\nNEIGHBOURS AND RIVALS\n\nThe Green Empire is the other Restoration: it looks to the past and to order as we do, and it can be our ally. To the south, the Nejd is the war we left unfinished. The Federation charges us at Suez and denies us the sun of the Sahara. To the north, the Commune depends on the Rhine, which runs through our Gaul.\n\nThe nation''s own mechanic is explained in the next event and in the How to Play decision.'
+        spanish: 'EL MUNDO EN 2100\n\nLos países no cayeron en una guerra: se desarmaron. Desde 2041 se perdieron las cosechas, las máquinas se quedaron con el trabajo y al final el agua decidió quién vivía. Lo llamaron el Gran Desarme. Sobre sus restos, ocho meganaciones tejieron algo nuevo, cada una alrededor de una sola certeza: el bosque, la máquina, el contrato, el mar, el sol, la armonía, el consejo o el emperador. Lo que ninguna pudo sostener quedó en manos de caudillos: las anarquías y las Tierras Sin Ley.\n\nQUIÉNES SOMOS\n\nSomos el Neo Imperio Romano: de la Galia a Anatolia, con Hispania y Dacia como provincias. Nos gobierna el Imperator Lucius Varro, aclamado por sus legiones, con un Senado, cónsules y vías imperiales. Y con el problema de siempre: las legiones que hacen un emperador pueden hacer otro.\n\nCÓMO LLEGAMOS ACÁ\n\nEn el Gran Desarme, lo que quedaba de tres marinas y cinco ejércitos del Mediterráneo sobrevivió como una sola guarnición. Sin sueldo, los soldados se organizaron en cohortes y legiones, como en los libros. El 21 de abril de 2084, en Ostia, levantaron a Varro sobre un escudo y gritaron Imperator. En trece años Roma llegó de la Galia a Anatolia. Entre 2095 y 2097 la Legio I de Flavius Arbogast persiguió a los jinetes del Néyed sin alcanzarlos, y volvió más querida que el propio Varro.\n\nLO QUE ESTÁ EN JUEGO\n\nVarro quiere equilibrar Senado, Imperator y legiones hasta la Pax Romana. Si el equilibrio se rompe, llega el Año de los Cuatro Imperatores y las legiones marchan detrás de Arbogast. Al final espera El Imperio Romano Eterno.\n\nVECINOS Y RIVALES\n\nEl Imperio Verde es la otra Restauración: mira el pasado y el orden como nosotros, y puede ser nuestro aliado. Al sur, el Néyed es la guerra que dejamos sin terminar. La Federación nos cobra Suez y nos niega el sol del Sahara. Al norte, la Comuna depende del Rin, que pasa por nuestra Galia.\n\nLa mecánica propia de la nación se explica en el evento que sigue y en la decisión Cómo se Juega.'
       options:
       - name: {english: Understood., spanish: Entendido.}
         effects: []
@@ -12274,8 +12274,8 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: 'The Eurasian Warlords in 2100', spanish: 'Los Señores de la Guerra de Eurasia en 2100'}
       desc:
-        english: 'THE WORLD IN 2100\n\nThe nations did not fall in a war: they unravelled. From 2041 the harvests failed, the machines took the work and in the end water decided who lived. They called it the Great Unravelling. On its remains, eight meganations wove something new, each around a single certainty: the forest, the machine, the contract, the sea, the sun, the harmony, the council or the emperor. What none of them could hold fell to warlords: the anarchies and the Lawless Lands.\n\nWHO WE ARE\n\nWe are the Eurasian Warlords: the eastern plains, from Leningrad to Crimea and from the Dnieper to the Volga, divided among atamans who band together when winter or an enemy comes. The strongest is Ataman Oleksandr Grigorenko, a former commander of a Dnieper garrison: he holds the grain silos and tolls every bridge still standing.\n\nHOW WE GOT HERE\n\nWhen the Great Unravelling undid the states of the east, nobody rebuilt them. The garrisons, the silos and the railways remained, and whoever held all three gave the orders. The refugees the Commune does not want end up here, and those who stay learn to use a rifle.\n\nHOW TO SURVIVE\n\nThe Council of Atamans brings the warlords together; grain buys rifles; the train raiders cut the enemy''s lines. If we outlast the winter, the Host and the Great Levy can make us The Eternal Horde.\n\nTHOSE WHO ARE COMING FOR US\n\nThe Commune, to the west, wants our silos to feed the East whether it likes it or not. Rome, once it is done with the Emirates, will send its legions north for the same grain. We are the granary everyone wants and nobody wants to govern.\n\nThe anarchies have no special mechanic: they have a short focus tree to resist and grow.'
-        spanish: 'EL MUNDO EN 2100\n\nLos países no cayeron en una guerra: se desarmaron. Desde 2041 se perdieron las cosechas, las máquinas se quedaron con el trabajo y al final el agua decidió quién vivía. Lo llamaron el Gran Desarme. Sobre sus restos, ocho meganaciones tejieron algo nuevo, cada una alrededor de una sola certeza: el bosque, la máquina, el contrato, el mar, el sol, la armonía, el consejo o el emperador. Lo que ninguna pudo sostener quedó en manos de caudillos: las anarquías y las Tierras Sin Ley.\n\nQUIÉNES SOMOS\n\nSomos los Señores de la Guerra de Eurasia: las llanuras del este, de Leningrado a Crimea y del Dniéper al Volga, repartidas entre atamanes que se juntan cuando viene el invierno o viene un enemigo. El más fuerte es el Atamán Oleksandr Grigorenko, excomandante de una guarnición del Dniéper: controla los silos de grano y cobra peaje en cada puente que sigue en pie.\n\nCÓMO LLEGAMOS ACÁ\n\nCuando el Gran Desarme deshizo los Estados del este, nadie volvió a armarlos. Quedaron las guarniciones, los silos y los ferrocarriles, y el que tenía las tres cosas mandaba. Los refugiados que la Comuna no quiere vienen a parar acá, y los que se quedan aprenden a usar un fusil.\n\nCÓMO SOBREVIVIR\n\nEl Consejo de los Atamanes junta a los caudillos; el trigo compra fusiles; los asaltantes del tren cortan las vías del enemigo. Si resistimos el invierno, la Hueste y la Gran Leva pueden convertirnos en La Horda Eterna.\n\nLOS QUE VIENEN POR NOSOTROS\n\nLa Comuna, al oeste, quiere nuestros silos para alimentar al Este quiera o no. Roma, cuando termine con los Emiratos, va a mandar sus legiones al norte por el mismo trigo. Somos el granero que todos quieren y nadie quiere gobernar.\n\nLas anarquías no tienen una mecánica propia: tienen un árbol de focos corto para resistir y crecer.'
+        english: 'THE WORLD IN 2100\n\nThe nations did not fall in a war: they unravelled. From 2041 the harvests failed, the machines took the work and in the end water decided who lived. They called it the Great Unravelling. On its remains, eight meganations wove something new, each around a single certainty: the forest, the machine, the contract, the sea, the sun, the harmony, the council or the emperor. What none of them could hold fell to warlords: the anarchies and the Lawless Lands.\n\nWHO WE ARE\n\nWe are the Eurasian Warlords: the eastern plains, from Leningrad to Crimea and from the Dnieper to the Volga, divided among atamans who band together when winter or an enemy comes. The strongest is Ataman Oleksandr Grigorenko, a former commander of a Dnieper garrison: he holds the grain silos and tolls every bridge still standing.\n\nHOW WE GOT HERE\n\nWhen the Great Unravelling undid the states of the east, nobody rebuilt them. The garrisons, the silos and the railways remained, and whoever held all three gave the orders. The refugees the Commune does not want end up here, and those who stay learn to use a rifle.\n\nHOW TO SURVIVE\n\nThe Council of Atamans brings the warlords together; grain buys rifles; the train raiders cut the enemy''s lines. If we outlast the winter, the Host and the Great Levy can make us The Eternal Horde.\n\nTHOSE WHO ARE COMING FOR US\n\nThe Commune, to the west, wants our silos to feed the East whether it likes it or not. Rome, once it is done with the Nejd, will send its legions north for the same grain. We are the granary everyone wants and nobody wants to govern.\n\nThe anarchies have no special mechanic: they have a short focus tree to resist and grow.'
+        spanish: 'EL MUNDO EN 2100\n\nLos países no cayeron en una guerra: se desarmaron. Desde 2041 se perdieron las cosechas, las máquinas se quedaron con el trabajo y al final el agua decidió quién vivía. Lo llamaron el Gran Desarme. Sobre sus restos, ocho meganaciones tejieron algo nuevo, cada una alrededor de una sola certeza: el bosque, la máquina, el contrato, el mar, el sol, la armonía, el consejo o el emperador. Lo que ninguna pudo sostener quedó en manos de caudillos: las anarquías y las Tierras Sin Ley.\n\nQUIÉNES SOMOS\n\nSomos los Señores de la Guerra de Eurasia: las llanuras del este, de Leningrado a Crimea y del Dniéper al Volga, repartidas entre atamanes que se juntan cuando viene el invierno o viene un enemigo. El más fuerte es el Atamán Oleksandr Grigorenko, excomandante de una guarnición del Dniéper: controla los silos de grano y cobra peaje en cada puente que sigue en pie.\n\nCÓMO LLEGAMOS ACÁ\n\nCuando el Gran Desarme deshizo los Estados del este, nadie volvió a armarlos. Quedaron las guarniciones, los silos y los ferrocarriles, y el que tenía las tres cosas mandaba. Los refugiados que la Comuna no quiere vienen a parar acá, y los que se quedan aprenden a usar un fusil.\n\nCÓMO SOBREVIVIR\n\nEl Consejo de los Atamanes junta a los caudillos; el trigo compra fusiles; los asaltantes del tren cortan las vías del enemigo. Si resistimos el invierno, la Hueste y la Gran Leva pueden convertirnos en La Horda Eterna.\n\nLOS QUE VIENEN POR NOSOTROS\n\nLa Comuna, al oeste, quiere nuestros silos para alimentar al Este quiera o no. Roma, cuando termine con el Néyed, va a mandar sus legiones al norte por el mismo trigo. Somos el granero que todos quieren y nadie quiere gobernar.\n\nLas anarquías no tienen una mecánica propia: tienen un árbol de focos corto para resistir y crecer.'
       options:
       - name: {english: Understood., spanish: Entendido.}
         effects: []
@@ -12402,8 +12402,8 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: Baghdad Has Fallen, spanish: Cayó Bagdad}
       desc:
-        english: 'A foreign army holds Baghdad. If the Emirates fall, we are next. The princes do not deliberate: they march.'
-        spanish: 'Un ejército extranjero tiene Bagdad. Si caen los Emiratos, los que siguen somos nosotros. Los príncipes no deliberan: marchan.'
+        english: 'A foreign army holds Baghdad. If the Nejd falls, we are next. The princes do not deliberate: they march.'
+        spanish: 'Un ejército extranjero tiene Bagdad. Si cae el Néyed, los que siguen somos nosotros. Los príncipes no deliberan: marchan.'
       options:
       - name: {english: The Pact of the Desert and the River., spanish: El Pacto del Desierto y el Río.}
         effects:
@@ -12483,11 +12483,11 @@ namespaces:
     - id: 3
       trigger: effect
       picture: GFX_report_event_generic_rally
-      title: {english: Raid from the Desert Emirates, spanish: Saqueo de los Emiratos del Desierto}
+      title: {english: Raid from the Nejd, spanish: Saqueo del Néyed}
       desc:
-        english: Warbands of the Desert Emirates crossed the border last night. Three villages burned, a depot emptied, and the raiders were gone
+        english: Warbands of the Nejd crossed the border last night. Three villages burned, a depot emptied, and the raiders were gone
           before dawn.
-        spanish: Bandas de los Emiratos del Desierto cruzaron la frontera anoche. Tres pueblos quemados, un depósito vaciado, y los saqueadores se
+        spanish: Bandas del Néyed cruzó la frontera anoche. Tres pueblos quemados, un depósito vaciado, y los saqueadores se
           fueron antes del amanecer.
       options:
       - name: {english: Hunt them down to their lairs., spanish: Perseguirlos hasta sus guaridas.}
@@ -12527,8 +12527,8 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: One Warlord to Rule Them, spanish: Un Solo Caudillo}
       desc:
-        english: Our agents report that the Desert Emirates now obey a single warlord. The chaos next door was our advantage. It is ending.
-        spanish: Nuestros agentes informan que los Emiratos del Desierto ahora obedecen a un solo caudillo. El caos del vecino era nuestra ventaja.
+        english: Our agents report that the Nejd now obeys a single warlord. The chaos next door was our advantage. It is ending.
+        spanish: Nuestros agentes informan que el Néyed ahora obedece a un solo caudillo. El caos del vecino era nuestra ventaja.
           Se está terminando.
       options:
       - name: {english: We must act before it is too late., spanish: Hay que actuar antes de que sea tarde.}
@@ -12557,10 +12557,10 @@ namespaces:
     - id: 250
       trigger: on_startup
       picture: GFX_report_event_generic_rally
-      title: {english: 'The Desert Emirates in 2100', spanish: 'Los Emiratos del Desierto en 2100'}
+      title: {english: 'The Nejd in 2100', spanish: 'El Néyed en 2100'}
       desc:
-        english: 'THE WORLD IN 2100\n\nThe nations did not fall in a war: they unravelled. From 2041 the harvests failed, the machines took the work and in the end water decided who lived. They called it the Great Unravelling. On its remains, eight meganations wove something new, each around a single certainty: the forest, the machine, the contract, the sea, the sun, the harmony, the council or the emperor. What none of them could hold fell to warlords: the anarchies and the Lawless Lands.\n\nWHO WE ARE\n\nWe are the Desert Emirates: Arabia, Mesopotamia and Persia, from Baghdad to Tehran and the Nejd. We are led by Emir Khalid al-Rashid, lord of the dead wells: when the oil ran out he was left with the desert, two hundred trucks and the men who know how to use them.\n\nHOW WE GOT HERE\n\nWhen oil stopped being worth anything, the Gulf kingdoms emptied and the wells, the trucks and the tribes remained. Between 2095 and 2097 Rome sent Flavius Arbogast and the Legio I to chase us from well to well for two years. He never caught us. Khalid knows the Romans always come back.\n\nHOW TO SURVIVE\n\nThe Council of the Oases brings the tribes together, the oil that is left buys rifles, and the dune riders fight where no tank can go. If the desert protects us once more, The Caliphate of the Sands is born.\n\nTHOSE WHO ARE COMING FOR US\n\nRome is already marching east to finish what it left in 2097. The African Federation wants to pass through Sinai to the Gulf. And if we fall, the Commune, the Steppe and Eurasia will claim their share: we are the gateway of three powers.\n\nThe anarchies have no special mechanic: they have a short focus tree to resist and grow.'
-        spanish: 'EL MUNDO EN 2100\n\nLos países no cayeron en una guerra: se desarmaron. Desde 2041 se perdieron las cosechas, las máquinas se quedaron con el trabajo y al final el agua decidió quién vivía. Lo llamaron el Gran Desarme. Sobre sus restos, ocho meganaciones tejieron algo nuevo, cada una alrededor de una sola certeza: el bosque, la máquina, el contrato, el mar, el sol, la armonía, el consejo o el emperador. Lo que ninguna pudo sostener quedó en manos de caudillos: las anarquías y las Tierras Sin Ley.\n\nQUIÉNES SOMOS\n\nSomos los Emiratos del Desierto: Arabia, la Mesopotamia y Persia, de Bagdad a Teherán y el Néyed. Nos manda el Emir Khalid al-Rashid, señor de los pozos muertos: cuando se acabó el petróleo le quedaron el desierto, doscientos camiones y los hombres que saben usarlos.\n\nCÓMO LLEGAMOS ACÁ\n\nCuando el petróleo dejó de valer, los reinos del Golfo se vaciaron y quedaron los pozos, los camiones y las tribus. Entre 2095 y 2097 Roma mandó a Flavius Arbogast con la Legio I a perseguirnos de pozo en pozo durante dos años. Nunca nos alcanzó. Khalid sabe que los romanos siempre vuelven.\n\nCÓMO SOBREVIVIR\n\nEl Consejo de los Oasis junta a las tribus, el petróleo que queda compra fusiles, y los jinetes de las dunas pelean donde ningún blindado llega. Si el desierto nos protege una vez más, nace El Califato de las Arenas.\n\nLOS QUE VIENEN POR NOSOTROS\n\nRoma ya marcha hacia el este para terminar lo que dejó en 2097. La Federación africana quiere pasar por el Sinaí hacia el Golfo. Y si caemos, la Comuna, la Estepa y Eurasia van a reclamar su parte: somos la puerta de tres potencias.\n\nLas anarquías no tienen una mecánica propia: tienen un árbol de focos corto para resistir y crecer.'
+        english: 'THE WORLD IN 2100\n\nThe nations did not fall in a war: they unravelled. From 2041 the harvests failed, the machines took the work and in the end water decided who lived. They called it the Great Unravelling. On its remains, eight meganations wove something new, each around a single certainty: the forest, the machine, the contract, the sea, the sun, the harmony, the council or the emperor. What none of them could hold fell to warlords: the anarchies and the Lawless Lands.\n\nWHO WE ARE\n\nWe are the Nejd: Arabia, Mesopotamia and Persia, from Baghdad to Tehran and the Nejd. We are led by Emir Khalid al-Rashid, lord of the dead wells: when the oil ran out he was left with the desert, two hundred trucks and the men who know how to use them.\n\nHOW WE GOT HERE\n\nWhen oil stopped being worth anything, the Gulf kingdoms emptied and the wells, the trucks and the tribes remained. Between 2095 and 2097 Rome sent Flavius Arbogast and the Legio I to chase us from well to well for two years. He never caught us. Khalid knows the Romans always come back.\n\nHOW TO SURVIVE\n\nThe Council of the Oases brings the tribes together, the oil that is left buys rifles, and the dune riders fight where no tank can go. If the desert protects us once more, The Caliphate of the Sands is born.\n\nTHOSE WHO ARE COMING FOR US\n\nRome is already marching east to finish what it left in 2097. The African Federation wants to pass through Sinai to the Gulf. And if we fall, the Commune, the Steppe and Eurasia will claim their share: we are the gateway of three powers.\n\nThe anarchies have no special mechanic: they have a short focus tree to resist and grow.'
+        spanish: 'EL MUNDO EN 2100\n\nLos países no cayeron en una guerra: se desarmaron. Desde 2041 se perdieron las cosechas, las máquinas se quedaron con el trabajo y al final el agua decidió quién vivía. Lo llamaron el Gran Desarme. Sobre sus restos, ocho meganaciones tejieron algo nuevo, cada una alrededor de una sola certeza: el bosque, la máquina, el contrato, el mar, el sol, la armonía, el consejo o el emperador. Lo que ninguna pudo sostener quedó en manos de caudillos: las anarquías y las Tierras Sin Ley.\n\nQUIÉNES SOMOS\n\nSomos el Néyed: Arabia, la Mesopotamia y Persia, de Bagdad a Teherán y el Néyed. Nos manda el Emir Khalid al-Rashid, señor de los pozos muertos: cuando se acabó el petróleo le quedaron el desierto, doscientos camiones y los hombres que saben usarlos.\n\nCÓMO LLEGAMOS ACÁ\n\nCuando el petróleo dejó de valer, los reinos del Golfo se vaciaron y quedaron los pozos, los camiones y las tribus. Entre 2095 y 2097 Roma mandó a Flavius Arbogast con la Legio I a perseguirnos de pozo en pozo durante dos años. Nunca nos alcanzó. Khalid sabe que los romanos siempre vuelven.\n\nCÓMO SOBREVIVIR\n\nEl Consejo de los Oasis junta a las tribus, el petróleo que queda compra fusiles, y los jinetes de las dunas pelean donde ningún blindado llega. Si el desierto nos protege una vez más, nace El Califato de las Arenas.\n\nLOS QUE VIENEN POR NOSOTROS\n\nRoma ya marcha hacia el este para terminar lo que dejó en 2097. La Federación africana quiere pasar por el Sinaí hacia el Golfo. Y si caemos, la Comuna, la Estepa y Eurasia van a reclamar su parte: somos la puerta de tres potencias.\n\nLas anarquías no tienen una mecánica propia: tienen un árbol de focos corto para resistir y crecer.'
       options:
       - name: {english: Understood., spanish: Entendido.}
         effects: []
@@ -13743,8 +13743,8 @@ namespaces:
       picture: GFX_report_event_generic_rally
       title: {english: 'The Emir Returns to the Desert', spanish: 'El Emir Vuelve al Desierto'}
       desc:
-        english: 'The caravans of the Desert Emirates ride again, and the oases close their doors to us. The war and the disorder gave them room. If we do nothing, they will take back every region that was theirs and that we hold.\n\nCRUSH IT NOW: 30,000 men, 2,000 infantry equipment and 25 political power.\n\nOFFER A THRONE UNDER OUR FLAG: it returns as our satellite, with the regions that were its own that we hold, its own army and a loyal warlord.\n\nLET IT COME: it returns independent, with those regions, 6 divisions, and declares war on us.'
-        spanish: 'Las caravanas de los Emiratos del Desierto vuelven a cabalgar y los oasis nos cierran las puertas. La guerra y el desorden les dieron lugar. Si no hacemos nada, se van a quedar con cada región que fue suya y que hoy tenemos nosotros.\n\nAPLASTARLO YA: 30.000 hombres, 2.000 de equipo de infantería y 25 de poder político.\n\nOFRECERLE UN TRONO BAJO NUESTRA BANDERA: vuelve como satélite nuestro, con las regiones que fueron suyas y tenemos nosotros, su propio ejército y un caudillo leal.\n\nQUE VENGA: vuelve independiente, con esas regiones y 6 divisiones, y nos declara la guerra.'
+        english: 'The caravans of the Nejd rides again, and the oases close their doors to us. The war and the disorder gave them room. If we do nothing, they will take back every region that was theirs and that we hold.\n\nCRUSH IT NOW: 30,000 men, 2,000 infantry equipment and 25 political power.\n\nOFFER A THRONE UNDER OUR FLAG: it returns as our satellite, with the regions that were its own that we hold, its own army and a loyal warlord.\n\nLET IT COME: it returns independent, with those regions, 6 divisions, and declares war on us.'
+        spanish: 'Las caravanas del Néyed vuelve a cabalgar y los oasis nos cierran las puertas. La guerra y el desorden les dieron lugar. Si no hacemos nada, se van a quedar con cada región que fue suya y que hoy tenemos nosotros.\n\nAPLASTARLO YA: 30.000 hombres, 2.000 de equipo de infantería y 25 de poder político.\n\nOFRECERLE UN TRONO BAJO NUESTRA BANDERA: vuelve como satélite nuestro, con las regiones que fueron suyas y tenemos nosotros, su propio ejército y un caudillo leal.\n\nQUE VENGA: vuelve independiente, con esas regiones y 6 divisiones, y nos declara la guerra.'
       options:
       - name: {english: 'Crush it before it grows.', spanish: 'Aplastarlo antes de que crezca.'}
         effects:

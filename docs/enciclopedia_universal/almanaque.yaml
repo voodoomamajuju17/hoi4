@@ -35,7 +35,7 @@ paises:
         socios: "los otros caudillos, a veces", fiesta: "9 de mayo, Día de la Tregua", alto: "Elbrús (5.642 m)", rio: "Volga"}
   ZWI: {ciudades: "Bombay 29 M · Delhi 21 M · Calcuta 19 M · Karachi 17 M", vida: 66 años, alfa: 74%, urbana: 44%,
         creencias: "hinduismo 64%, islam 28%, otras 8%", exporta: "mano de obra, textiles, arroz, medicamentos", importa: "agua, combustible, armas",
-        socios: "Alta Mar, el Directorio, los Emiratos", fiesta: "Diwali (de hecho)", alto: "K2 (8.611 m)", rio: "Ganges"}
+        socios: "Alta Mar, el Directorio, el Néyed", fiesta: "Diwali (de hecho)", alto: "K2 (8.611 m)", rio: "Ganges"}
   ZWM: {ciudades: "Riad 5,2 M · Bagdad 6,8 M · Teherán 8,1 M · Damasco 2,6 M", vida: 68 años, alfa: 82%, urbana: 70%,
         creencias: "islam 93%, cristianismo 4%, otras 3%", exporta: "fosfatos, energía solar, camellos y camiones", importa: "alimentos, agua, armas",
         socios: "el Indostán, Roma (cuando paga)", fiesta: "Fin del Ramadán (de hecho)", alto: "Damavand (5.610 m)", rio: "Éufrates"}

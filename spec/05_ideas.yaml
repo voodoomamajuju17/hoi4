@@ -747,7 +747,7 @@ countries:
       modifiers: {research_speed_factor: 0.1, production_speed_buildings_factor: 0.1, stability_factor: -0.05}
       src: user_design
     - id: ASC_liberar_los_emiratos
-      name: {english: Free the Emirates!, spanish: ¡Liberar los Emiratos!}
+      name: {english: Free the Nejd!, spanish: ¡Liberar el Néyed!}
       desc:
         english: The whole country marches against Rome's greed.
         spanish: Todo el país marcha contra la codicia de Roma.
@@ -2157,7 +2157,7 @@ countries:
       modifiers: {stability_factor: 0.1, political_power_gain: 0.15, research_speed_factor: 0.05}
       src: user_design
     - id: APF_liberar_los_emiratos
-      name: {english: Free the Emirates!, spanish: ¡Liberar los Emiratos!}
+      name: {english: Free the Nejd!, spanish: ¡Liberar el Néyed!}
       desc:
         english: The whole country marches against Rome's greed.
         spanish: Todo el país marcha contra la codicia de Roma.
@@ -2631,7 +2631,7 @@ countries:
       modifiers: {army_defence_factor: 0.15, army_org_factor: 0.1}
       src: user_design
     - id: ZWE_liberar_los_emiratos
-      name: {english: Free the Emirates!, spanish: ¡Liberar los Emiratos!}
+      name: {english: Free the Nejd!, spanish: ¡Liberar el Néyed!}
       desc:
         english: The whole country marches against Rome's greed.
         spanish: Todo el país marcha contra la codicia de Roma.
@@ -2866,8 +2866,8 @@ countries:
     - id: ZWM_guerra_del_desierto
       name: {english: The Desert War, spanish: La Guerra del Desierto}
       desc:
-        english: 'Sand, heat and no roads: the Emirates fight where nobody else can.'
-        spanish: 'Arena, calor y ningún camino: los Emiratos pelean donde nadie más puede.'
+        english: 'Sand, heat and no roads: the Nejd fights where nobody else can.'
+        spanish: 'Arena, calor y ningún camino: el Néyed pelea donde nadie más puede.'
       modifiers: {army_defence_factor: 0.235, army_attack_factor: 0.092, army_org_factor: 0.045}
       src: user_design
     focus_ideas:
@@ -3086,7 +3086,7 @@ countries:
     coverage: user_decision
     focus_ideas:
     - id: ZST_liberar_los_emiratos
-      name: {english: Free the Emirates!, spanish: ¡Liberar los Emiratos!}
+      name: {english: Free the Nejd!, spanish: ¡Liberar el Néyed!}
       desc:
         english: The whole country marches against Rome's greed.
         spanish: Todo el país marcha contra la codicia de Roma.

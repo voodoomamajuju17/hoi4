@@ -27,7 +27,7 @@ Su unidad propia es el **Onagro**, la vieja máquina de asedio vuelta artillerí
 
 Varro tiene tres legados, y los tres lo miran de reojo:
 
-- **Flavius Arbogast**, de la Legio I, que entre 2095 y 2097 persiguió a los Emiratos del Desierto
+- **Flavius Arbogast**, de la Legio I, que entre 2095 y 2097 persiguió al Néyed
   de pozo en pozo sin alcanzarlos, y volvió con la convicción de que el Senado es un lujo.
 - **Irina Vasilescu**, de la Legio V, hija de la junta de los búnkeres de Dacia: la primera
   provincial que las legiones podrían aclamar.

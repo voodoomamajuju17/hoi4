@@ -281,7 +281,7 @@ def _emit_capitulations(ctx: BuildContext, items: list[tuple[str, str, str]], tr
     effect = Block()
     for loser, owner, eid in items:
         # No se depende de si ROOT es el que capitula o el que gana (el usuario
-        # no vio saltar la cadena de los Emiratos): basta con que `loser` haya
+        # no vio saltar la cadena del Néyed): basta con que `loser` haya
         # capitulado y el dueño esté en guerra con él. Una sola vez (bandera).
         flag = f"{owner}_capitulacion_{loser.lower()}"
         cond = Block([(loser, Block([("has_capitulated", True)])),

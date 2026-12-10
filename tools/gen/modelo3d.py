@@ -414,7 +414,7 @@ def alzar(m: Malla, factor: float, falda: float) -> None:
 
 
 def arreglar_normales(m: Malla) -> int:
-    """2026-11-21 (el cuadrado blanco sobre la infantería de los Emiratos y de Eurasia): normales y tangentes de
+    """2026-11-21 (el cuadrado blanco sobre la infantería del Néyed y de Eurasia): normales y tangentes de
     largo cero (tiras finitas exportadas sin cara) hacen que el sombreado dé NaN, y el resplandor de la pantalla
     lo agranda en un cuadrado blanco. Cada normal rota toma la de sus caras (o la de la cara más grande que la
     usa); cada tangente rota, una perpendicular a esa normal. Las demás se dejan a largo 1. Devuelve cuántos

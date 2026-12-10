@@ -178,7 +178,7 @@ campanas:
     de Anatolia duró dos años más y terminó con la entrada en Ankara en 2093.
 - clave: nefud
   titulo: La persecución del Nefud (2095–2097)
-  bandos: [Neo Imperio Romano, Emiratos del Desierto]
+  bandos: [Neo Imperio Romano, Néyed]
   vista: [32, 34, 50, 19]
   ciudades: [[Ammán, 35.9, 31.9], [Tabuk, 36.6, 28.4], [Al Jawf, 39.9, 29.9], [Ha'il, 41.7, 27.5], [Medina, 39.6, 24.5],
              [Riad, 46.7, 24.7], [Al Ula, 37.9, 26.6, d]]
@@ -187,13 +187,13 @@ campanas:
   - {b: A, p: [[36.6, 28.4], [38.3, 29.4], [39.9, 29.9]], n: "2. 2096"}
   - {b: A, p: [[39.9, 29.9], [41.0, 28.6], [41.7, 27.5]], n: "3. 2096"}
   - {b: A, p: [[41.7, 27.5], [39.5, 28.0], [37.0, 30.5], [35.9, 31.6]], n: "4. regreso, 2097", t: retirada}
-  - {b: B, p: [[39.4, 27.0], [42.5, 26.0], [46.0, 25.2]], n: "Emiratos", t: retirada}
+  - {b: B, p: [[39.4, 27.0], [42.5, 26.0], [46.0, 25.2]], n: "Néyed", t: retirada}
   - {b: B, p: [[38.8, 28.6], [37.4, 28.0]], n: "incursiones", t: secundaria}
   marcas: [[36.6, 28.4, choque, "Tabuk, 2096"]]
   texto:
   - >-
     En 2095 Varro envió a la Legio I Italica, al mando de Flavius Arbogast, a terminar con las incursiones de los
-    Emiratos del Desierto sobre las rutas de Jordania. La legión, unos tres mil legionarios con vehículos y drones,
+    Néyed sobre las rutas de Jordania. La legión, unos tres mil legionarios con vehículos y drones,
     tomó Tabuk, Al Jawf y Ha'il, pero no logró fijar a las columnas del Emir Khalid al-Rashid, que se retiraban de
     pozo en pozo con sus doscientos camiones.
   - >-
@@ -774,8 +774,8 @@ batallas:
   lugar: Oasis de Tabuk y la antigua vía del Hiyaz
   guerra: La persecución del Nefud (2095–2097)
   A: {nombre: Neo Imperio Romano, mando: "legado Flavius Arbogast (Legio I Italica)", fuerzas: "unos 3.000 legionarios, 200 camellos mecánicos, drones", bajas: "unos 120 muertos"}
-  B: {nombre: Emiratos del Desierto, mando: "Emir Khalid al-Rashid", fuerzas: "unos 2.000 hombres en 180 camiones", bajas: "unos 260 muertos, 40 camiones"}
-  resultado: Victoria táctica romana; los Emiratos destruyen el convoy de agua y se retiran sin ser alcanzados.
+  B: {nombre: Néyed, mando: "Emir Khalid al-Rashid", fuerzas: "unos 2.000 hombres en 180 camiones", bajas: "unos 260 muertos, 40 camiones"}
+  resultado: Victoria táctica romana; el Néyed destruye el convoy de agua y se retiran sin ser alcanzados.
   texto:
   - >-
     La Legio I tomó el oasis de Tabuk en enero de 2096 y dependía de un convoy semanal de agua y combustible que bajaba

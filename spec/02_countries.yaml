@@ -893,8 +893,8 @@ independents:
     tag_src: invented
     names_from: PER
     name:
-      english: "Desert Emirates"
-      spanish: "Emiratos del Desierto"
+      english: "Nejd"
+      spanish: "Néyed"
     name_src: invented
     adjective:
       english: "Emirati"
@@ -1054,7 +1054,7 @@ independents:
 
   # Nueva Seleucia (2026-12-04, 57_nueva_seleucia.yaml): no existe al arrancar. Entre 2100 y 2107, si Bagdad
   # sigue en manos de una anarquía, un exiliado griego se proclama Seleuco resucitado y se arma un Estado
-  # alrededor de Babilonia, sin guerra. País propio (no un nombre puesto encima de los Emiratos): así su
+  # alrededor de Babilonia, sin guerra. País propio (no un nombre puesto encima del Néyed): así su
   # bandera, sus retratos y su infantería entran seguro.
   - tag: ZSL
     graphics: middle_eastern

@@ -28,7 +28,7 @@ pobre.
 *Su aventura:* **El Sello del Río**. El Directorio cerró las compuertas sobre el Brahmaputra y el
 río no baja. La Rani prometió coronar a quien lo abra.
 
-## Los Emiratos del Desierto
+## El Néyed
 
 El **Emir Khalid al-Rashid** es señor de los pozos muertos. Cuando se acabó el petróleo le quedaron
 el desierto, los camiones y los hombres que sabían usarlos. Entre 2095 y 2097 Roma mandó a la
@@ -69,6 +69,6 @@ desenlace posible de una guerra civil.
 ---
 
 *Las fichas completas están en la Enciclopedia: [Eurasia](../enciclopedia/ZWE.md) ·
-[el Raj](../enciclopedia/ZWI.md) · [los Emiratos](../enciclopedia/ZWM.md) ·
+[el Raj](../enciclopedia/ZWI.md) · [el Néyed](../enciclopedia/ZWM.md) ·
 [la Amazonia](../enciclopedia/ZWB.md) · [las Tierras Sin Ley](../enciclopedia/ZAN.md) ·
 [la Junta](../enciclopedia/JUNTA.md).*

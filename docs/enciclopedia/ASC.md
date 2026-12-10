@@ -97,7 +97,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Flota del Norte.** Submarinos autónomos controlan el Mar del Norte y el Báltico.
 - **El Consejo Ampliado.** El Báltico y Albión mandan delegados al sorteo.
 - **Sobrecarga Controlada.** Los datacenters funcionan al rojo. Todo va más rápido, hasta que algo se funde.
-- **¡Liberar los Emiratos!.** Todo el país marcha contra la codicia de Roma.
+- **¡Liberar el Néyed!.** Todo el país marcha contra la codicia de Roma.
 - **Revancha.** Perdimos una provincia, no la guerra. La próxima va a ser distinta.
 - **El Plan de Silicio.** Los planes quinquenales son cosa del pasado: el plan se recalcula cada cinco minutos.
 - **El Plan Unificado.** Humano o máquina, la Comuna vuelve a tener un solo plan, y nadie quiere discutirle.

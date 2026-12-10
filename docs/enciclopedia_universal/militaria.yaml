@@ -267,13 +267,13 @@ ejercitos:
 - tag: ZAN
   nombre: Las fuerzas de las anarquías
   mando: cada caudillo, el suyo
-  ramas: [["Eurasia", "unos 700.000"], ["Indostán", "unos 2,5 millones"], ["Emiratos", "unos 450.000"], ["Amazonas", "unos 300.000"], ["Tierras Sin Ley", "unos 350.000"]]
+  ramas: [["Eurasia", "unos 700.000"], ["Indostán", "unos 2,5 millones"], ["Néyed", "unos 450.000"], ["Amazonas", "unos 300.000"], ["Tierras Sin Ley", "unos 350.000"]]
   division: {nombre: Banda de caudillo, efectivos: "entre 2.000 y 6.000", batallones: [[mil, 4], [mot, 1], [art, 1]]}
   texto:
   - >-
     Las anarquías no tienen ejércitos sino bandas armadas que responden a un caudillo, a una ciudad o a un clan. Su
     equipo es heterogéneo: fusiles del siglo XXI, camionetas artilladas (las técnicas), tanques recuperados de los
-    ejércitos que se disolvieron. Los trenes blindados de Eurasia y los camiones de los Emiratos son las únicas
+    ejércitos que se disolvieron. Los trenes blindados de Eurasia y los camiones del Néyed son las únicas
     fuerzas organizadas a gran escala.
   fuerte: movilidad, conocimiento del terreno, guerra irregular
   debil: logística, equipo pesado, unidad de mando

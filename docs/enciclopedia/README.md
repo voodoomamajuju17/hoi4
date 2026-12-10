@@ -16,7 +16,7 @@ Una página por nación, con todo lo que el mod sabe de ella: quién manda, qui�
 | <img width="48" src="../img/banderas/ZAL.png"> | [República Obrera de Albión](ZAL.md) | Potencia que se levanta |
 | <img width="48" src="../img/banderas/ZWE.png"> | [Señores de la Guerra de Eurasia](ZWE.md) | Tierra sin ley |
 | <img width="48" src="../img/banderas/ZWI.png"> | [Señores de la Guerra del Indostán](ZWI.md) | Tierra sin ley |
-| <img width="48" src="../img/banderas/ZWM.png"> | [Emiratos del Desierto](ZWM.md) | Tierra sin ley |
+| <img width="48" src="../img/banderas/ZWM.png"> | [Néyed](ZWM.md) | Tierra sin ley |
 | <img width="48" src="../img/banderas/ZWB.png"> | [Caudillos del Amazonas](ZWB.md) | Tierra sin ley |
 | <img width="48" src="../img/banderas/ZAN.png"> | [Las Tierras Sin Ley](ZAN.md) | Tierra sin ley |
 |  | [La Junta del Sol Negro](JUNTA.md) | Régimen de guerra civil |

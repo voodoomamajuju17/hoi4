@@ -416,8 +416,8 @@ def informe(raw: dict, sup: dict, out: dict, ramas: dict, corridas: int) -> str:
           f"- **Albión**: además de sus aventuras, la Guerra de las Dos Eras (la Pompa cae dos veces bajo 10, o la Red cae "
           f"dos veces): {zal['ZAL_guerra_eras']:.0%} estimado, con Albión ya formada (renace en el "
           f"{zal['ZAL_renace']['chance']:.0%} de las partidas, si la Comuna pierde contra Roma).",
-          "- **Las anarquías** (Caudillos del Amazonas, Señores de la Guerra de Eurasia, del Indostán, Emiratos del "
-          "Desierto, Tierras Sin Ley): sin Ultimátum; se parten en los finales malos de sus aventuras.", ""]
+          "- **Las anarquías** (Caudillos del Amazonas, Señores de la Guerra de Eurasia, del Indostán, el Néyed"
+          ", Tierras Sin Ley): sin Ultimátum; se parten en los finales malos de sus aventuras.", ""]
     L += ["## Las aventuras (si las jugás eligiendo al azar)", "",
           "Personaje y opciones al azar: la chance de llegar a un final o una opción con rebelión o crisis.", "",
           "| Aventura | Nación | Qué puede pasar | Chance |", "|---|---|---|---|"]

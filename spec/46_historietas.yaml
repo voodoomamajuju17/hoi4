@@ -300,14 +300,14 @@ historietas:
                 spanish: "En trece años, Roma llega de la Galia a Anatolia."}
         arte: "Legions with eagle standards marching on a rebuilt Roman road past a modern ruined city."
         forma: arco
-      - texto: {english: "Arbogast chased the Emirates for two years. He came back more loved than Varro.",
-                spanish: "Arbogast persiguió a los Emiratos dos años. Volvió más querido que Varro."}
+      - texto: {english: "Arbogast chased the Nejd for two years. He came back more loved than Varro.",
+                spanish: "Arbogast persiguió al Néyed dos años. Volvió más querido que Varro."}
         arte: "A dusty young general rides at the head of the Legio I through a triumphal arch, crowds throwing flowers."
       - texto: {english: "The legions that make an emperor can make another.",
                 spanish: "Las legiones que hacen un emperador pueden hacer otro."}
         arte: "In shadow, legionaries look up at an empty throne, a laurel wreath on the floor."
-      - texto: {english: "The Emirates wait. Suez and the Rhine are not ours.",
-                spanish: "Los Emiratos esperan. Suez y el Rin no son nuestros."}
+      - texto: {english: "The Nejd waits. Suez and the Rhine are not ours.",
+                spanish: "El Néyed espera. Suez y el Rin no son nuestros."}
         arte: "A desert rider on a dune watching a Roman camp; far away a canal and a river with red-starred robots."
       - texto: {english: "The goal: the Eternal Roman Empire.",
                 spanish: "La meta: el Imperio Romano Eterno."}

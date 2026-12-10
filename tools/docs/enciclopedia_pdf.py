@@ -64,7 +64,7 @@ ASPECTO = {
     "NRE": "the Neo-Roman Empire of the Mediterranean: crimson and gold, legions with modern armour, eagles, marble",
     "ZWE": "the warlords of Eurasia: armoured trains, grain silos, fur hats, frozen steppe and birch forests",
     "ZWI": "the warlords of Hindustan: saffron and dust, palaces of Rajputana, militias on motorbikes, crowded rivers",
-    "ZWM": "the Desert Emirates: sand, empty glass towers, dead oil wells, technical trucks, caravans",
+    "ZWM": "the Nejd: sand, empty glass towers, dead oil wells, technical trucks, caravans",
     "ZWB": "the Amazon warlords: rivers, gunboats, jungle villages, mist and green",
     "ZAN": "the Lawless Lands: walled prairie towns, grain silos turned into forts, pickup trucks, frontier",
     "ZJP": "the Shipyard Shogunate of Japan: navy steel, dock cranes, crimson rising-sun accents, Yokosuka",
@@ -995,7 +995,7 @@ def deportes(libro: Libro, alm: dict) -> None:
 # (tools/docs/mapa_2100.py).
 CORTO = {"EFE": "Imperio Ecofascista", "ASC": "Comuna", "FCU": "Unión Corporativa", "HSN": "Alta Mar",
          "NAS": "Reino del Sol", "SHD": "Directorio", "APF": "Federación Africana", "NRE": "Imperio Romano",
-         "ZWE": "Eurasia", "ZWI": "Indostán", "ZWM": "Emiratos", "ZWB": "Amazonas", "ZAN": "Tierras Sin Ley"}
+         "ZWE": "Eurasia", "ZWI": "Indostán", "ZWM": "Néyed", "ZWB": "Amazonas", "ZAN": "Tierras Sin Ley"}
 # de quién nace cada país posible (para el árbol y "Véase también"); ZRD nace de todos
 NACE_DE = {"CSL": "EFE", "ZSG": "ZWB", "VLH": "ASC", "MRD": "FCU", "CDM": "HSN", "ZJP": "HSN", "JUNTA": "NAS",
            "CRM": "SHD", "FNA": "APF", "KGO": "APF", "ORI": "NRE", "LGP": "NRE", "ZSL": "ZWM", "ZWE_ATOMICA": "ZWE",

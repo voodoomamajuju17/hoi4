@@ -39,7 +39,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Los Señores de la Guerra Euroasiáticos.** Cada aldea es una fortaleza y cada señor de la guerra, un general. Conquistarlos es fácil; retenerlos, no.
 - **El Caudillo Supremo.** Un hombre, un ejército, una región. Más difícil de romper que cien bandas.
 - **La Tregua de los Caudillos.** Viejos enemigos comparten trincheras contra el invasor.
-- **¡Liberar los Emiratos!.** Todo el país marcha contra la codicia de Roma.
+- **¡Liberar el Néyed!.** Todo el país marcha contra la codicia de Roma.
 - **La Estepa Aguanta I.** Cuanto más sobreviven los señores de la guerra, más difíciles son de romper.
 - **La Estepa Aguanta II.** Cuanto más sobreviven los señores de la guerra, más difíciles son de romper.
 - **La Estepa Aguanta III.** Cuanto más sobreviven los señores de la guerra, más difíciles son de romper.

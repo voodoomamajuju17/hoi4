@@ -33,7 +33,7 @@ veces más. Por eso pasa lo que viste:
 
 ---
 
-## 2. Emiratos del Desierto e Indostán: un final compartido
+## 2. Néyed e Indostán: un final compartido
 
 ### Cómo se llega
 - Si **los dos** siguen vivos y **los dos** terminaron sus 7 focos, a cada uno le aparece un **foco

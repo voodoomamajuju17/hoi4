@@ -29,7 +29,7 @@ Las aventuras son historias de "elegí tu propia aventura" que corren en paralel
 
 ## El Águila de Arbogast
 
-**Quién la juega:** Emiratos del Desierto.  
+**Quién la juega:** Néyed.  
 **Personajes:** Nour al-Hadid; Gaius Severo; Umm Jabbar.  
 **Tamaño:** 26 capítulos, 20 finales (6 de muerte, 3 malos, 3 neutros, 4 de gloria, 4 buenos).
 

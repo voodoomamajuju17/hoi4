@@ -371,12 +371,12 @@ events:
         title: {english: The Tankers of Hormuz, spanish: Los Petroleros de Ormuz}
         desc:
           english: >-
-            The Desert Emirates have decided that the Strait of Hormuz has an owner. Their fast boats stopped three
+            The Nejd has decided that the Strait of Hormuz has an owner. Their fast boats stopped three
             tankers bound for our desalination plants, charged a toll in gold and kept one ship as a guarantee. The
             Emirs buy imported weapons with that toll. Without that oil the cisterns of the south run dry before
             summer. The Directorate does not pay tolls to whoever has no right to charge them.
           spanish: >-
-            Los Emiratos del Desierto decidieron que el estrecho de Ormuz tiene dueño. Sus lanchas rápidas pararon
+            El Néyed decidió que el estrecho de Ormuz tiene dueño. Sus lanchas rápidas pararon
             tres petroleros que iban a nuestras plantas desalinizadoras, cobraron un peaje en oro y se quedaron con un
             barco de garantía. Con ese peaje los Emires compran armas importadas. Sin ese petróleo las cisternas del
             sur se secan antes del verano. El Directorio no le paga peaje a quien no tiene derecho a cobrarlo.
@@ -420,12 +420,12 @@ events:
         title: {english: The Antioch Garrison, spanish: La Guarnición de Antioquía}
         desc:
           english: >-
-            The East is the war that Rome left unfinished. On the feast of the Lupercalia the Desert Emirates attacked
+            The East is the war that Rome left unfinished. On the feast of the Lupercalia the Nejd attacked
             the garrison of Antioch with mercenaries and imported drones; the legion held the walls, but the road to
             Aleppo is closed and the villages of the frontier pay tribute to the Emirs again. In the Senate nobody
             speaks of a border any more. They speak of provinces: Syria, Judea, Mesopotamia. The Emperor listens.
           spanish: >-
-            Oriente es la guerra que Roma dejó sin terminar. En la fiesta de las Lupercales los Emiratos del Desierto
+            Oriente es la guerra que Roma dejó sin terminar. En la fiesta de las Lupercales el Néyed
             atacaron la guarnición de Antioquía con mercenarios y drones importados; la legión aguantó las murallas,
             pero el camino a Alepo está cortado y las aldeas de la frontera vuelven a pagarles tributo a los Emires.
             En el Senado ya nadie habla de frontera. Hablan de provincias: Siria, Judea, Mesopotamia. El Emperador
@@ -695,11 +695,11 @@ events:
         title: {english: The March of the Wells, spanish: La Marcha de los Pozos}
         desc:
           english: >-
-            The Federation is marching from the Sahel towards the Emirates, well by well. Every oasis it frees gets a
+            The Federation is marching from the Sahel towards the Nejd, well by well. Every oasis it frees gets a
             council and a water rota written in chalk. The Emirs pay their mercenaries in gold; the councils pay in
             water, and water is worth more.
           spanish: >-
-            La Federación marcha del Sahel hacia los Emiratos, pozo por pozo. Cada oasis que libera recibe un consejo
+            La Federación marcha del Sahel hacia el Néyed, pozo por pozo. Cada oasis que libera recibe un consejo
             y un turno de agua escrito con tiza. Los Emires les pagan a sus mercenarios en oro; los consejos pagan en
             agua, y el agua vale más.
         options:

@@ -6242,8 +6242,8 @@ trees:
         prerequisites:
         - APF_la_marcha_al_este
         desc:
-          english: The Desert Emirates hold the road east.
-          spanish: Los Emiratos del Desierto tienen el camino al este.
+          english: The Nejd holds the road east.
+          spanish: El Néyed tiene el camino al este.
         reward:
         - effect: or_cores       # si la anarquía ya cayó o es satélite de alguien (análisis 2026-10-01)
           country: ZWM
@@ -6251,7 +6251,7 @@ trees:
           - {effect: wargoal, target: ZWM, type: annex_everything}
         - {effect: add_war_support, value: 0.1}
       - id: APF_los_emiratos_caen
-        name: {english: The Emirates Fall, spanish: Los Emiratos Caen}
+        name: {english: The Nejd Fall, spanish: El Néyed Caen}
         days: 63
         icon: GFX_goal_generic_army_tanks
         prerequisites:
@@ -6259,14 +6259,14 @@ trees:
         available:
           explained:       # análisis 2026-10-01: Roma los dejaba como provincia cliente y la rama quedaba trabada
             id: APF_emiratos_caen
-            english: The Desert Emirates have fallen, are someone's satellite, or the Federation controls Suez and Baghdad
-            spanish: Los Emiratos del Desierto cayeron, son satélite de alguien, o la Federación controla Suez y Bagdad
+            english: The Nejd has fallen, are someone's satellite, or the Federation controls Suez and Baghdad
+            spanish: El Néyed cayó, son satélite de alguien, o la Federación controla Suez y Bagdad
             when:
               any:
               - not: {country_exists: ZWM}
               - country: {tag: ZWM, when: {subject: true}}
               - controls_all: [[Suez], [Baghdad]]
-        desc: {english: 'Needs the Desert Emirates gone, made into a satellite, or Suez and Baghdad in Federation hands.', spanish: 'Pide que los Emiratos del Desierto hayan caído, sean satélite de alguien, o que la Federación controle Suez y Bagdad.'}
+        desc: {english: 'Needs the Nejd gone, made into a satellite, or Suez and Baghdad in Federation hands.', spanish: 'Pide que el Néyed haya caído, sea satélite de alguien, o que la Federación controle Suez y Bagdad.'}
         reward:
         - {effect: add_political_power, value: 150}
         - {effect: tech_bonus, category: infantry_weapons, bonus: 0.5, uses: 2}
@@ -7039,7 +7039,7 @@ trees:
         - NRE_el_equilibrio_de_varro
         available:
           stability_at_least: 0.7
-          # análisis 2026-10-01: Roma vive en guerra con los Emiratos y los que reclaman su parte;
+          # análisis 2026-10-01: Roma vive en guerra con el Néyed y los que reclaman su parte;
           # la Pax prohíbe la guerra con otra potencia, no contra anarquías
           explained:
             id: NRE_pax_sin_potencias

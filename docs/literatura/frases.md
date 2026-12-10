@@ -236,7 +236,7 @@ Las frases que aparecen en las pantallas de carga, ordenadas por quién las dijo
 > Jaipur les paga a sus soldados el primer lunes de cada mes. Por eso Jaipur todavía existe.
 > — *Rani Devika Rathore, a la corte de Jaipur, 2100*
 
-## Emiratos del Desierto
+## Néyed
 
 > Mi padre le vendía petróleo a Europa. Yo le compro agua desalinizada a mi primo, y me sale más cara.
 > — *Emir Khalid al-Rashid, entrevista, Riad, 2098*

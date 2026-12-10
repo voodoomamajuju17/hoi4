@@ -1107,7 +1107,7 @@ def test_routes() -> None:
         check("la descripcion explica el camino alternativo",
               "Si ya no es tu satélite: núcleos" in loc_text and "Si ya cayeron o son satélite de alguien" in loc_text)
         caen = " ".join(pdx.render(focus("APF", "APF_los_emiratos_caen").get("available")).split())
-        check("Los Emiratos Caen: tambien si son satelite de alguien o con Suez y Bagdad",
+        check("El Néyed Caen: tambien si son satelite de alguien o con Suez y Bagdad",
               "custom_trigger_tooltip" in caen and "ZWM = { is_subject = yes }" in caen
               and "NOT = { country_exists = ZWM }" in caen, caen)
         decs = pdx.parse((mod / "common/decisions/meganations_decisions.txt").read_text(encoding="utf-8-sig"))
@@ -1582,7 +1582,7 @@ def test_events() -> None:
         dec = "".join(p.read_text() for p in (mod / "common/decisions").glob("*.txt"))
         check("decisiones que abre la conquista", "EFE_conquista_proteger" in dec and "EFE_conquista_explotar" in dec)
         zwm = (mod / "events/meganations_zwm.txt").read_text()
-        check("los Emiratos tienen su pulso de levas", "ANARQUIA_levas" in zwm or "ANARQUIA_levas" in "".join(
+        check("el Néyed tiene su pulso de levas", "ANARQUIA_levas" in zwm or "ANARQUIA_levas" in "".join(
             p.read_text() for p in (mod / "common/scripted_effects").glob("*.txt")), zwm[:400])
         for ev in events:
             eid = pdx.text(ev.get("id"))
@@ -2302,7 +2302,7 @@ def test_ai() -> None:
               'create_faction = MN_faction_the_warlords_union' in zwe_ev and "id = meganations_zwe.11" in zwe_ev
               and "ZWE = { if = { limit = { NOT = { has_war_with = ROOT } } add_to_faction = ROOT } }" in zwe_ev, zwe_ev[:500])
         zwi_ev = " ".join((mod / "events/meganations_zwi.txt").read_text().split())
-        check("Indostan: si cae Bagdad entra en las guerras de los Emiratos",
+        check("Indostan: si cae Bagdad entra en las guerras del Néyed",
               "add_to_faction = ZWM" in zwi_ev and "add_to_war = { targeted_alliance = ZWM enemy = PREV }" in zwi_ev, zwi_ev[:600])
         dm_hsn = pdx.parse((mod / "common/dynamic_modifiers/meganations_dynamic_modifiers.txt").read_text()).get("HSN_mod_nodos")
         check("HSN: cada nodo da comercio, astilleros, fabricas y poder politico",
@@ -3905,7 +3905,7 @@ def test_anarquias_finales() -> None:
 
 
 def test_normales_modelos() -> None:
-    """2026-11-21 (cuadrado blanco sobre la infantería de los Emiratos y Eurasia): ninguna normal ni tangente de
+    """2026-11-21 (cuadrado blanco sobre la infantería del Néyed y Eurasia): ninguna normal ni tangente de
     largo cero en los modelos que arma el mod (el sombreado da NaN y el resplandor lo vuelve un cuadrado)."""
     section("modelos 3D: sin normales en cero")
     import glob
@@ -4178,7 +4178,7 @@ def test_simulador_rebeliones() -> None:
           set(nm) == set(rb.POTENCIAS) and nm["HSN"] == "Nación de Mercado de Alta Mar (HSN)"
           and "Hanse" not in (REPO_ROOT / "SIMULADOR_REBELIONES.md").read_text(encoding="utf-8"), str(nm))
     av = rb.aventura(raw["adventures"]["sagas"]["ZWM"])
-    check("rebeliones: la aventura de los Emiratos puede terminar en la Legion Perdida",
+    check("rebeliones: la aventura del Néyed puede terminar en la Legion Perdida",
           0 < av.get("rebelión: Legado Gaius Severo", 0) < 0.5, str(av))
     check("rebeliones: las ramas de la IA salen de SIMULADOR_IA.md",
           set(rb.ramas_ia(REPO_ROOT / "SIMULADOR_IA.md")) == {"EFE", "APF", "NRE"})
@@ -4888,7 +4888,7 @@ def test_diplomacy() -> None:
         check("leyes de arranque: la Anarquia en economia de guerra", "war_economy" in zwe_h and "closed_economy" in zwe_h)
         check("poder politico de arranque (200 las meganaciones)", "add_political_power = 200" in nre)
         # 2026-09-29: con el casus belli desde el día uno la IA declaraba en 2100 aunque su plan
-        # esperara (la Federación contra los Emiratos). Roma tiene fecha (2100.2.1): el casus
+        # esperara (la Federación contra el Néyed). Roma tiene fecha (2100.2.1): el casus
         # belli le llega con el pulso, al jugador enseguida y a la IA desde esa fecha.
         check("Roma: sin casus belli en la historia (tiene fecha de guerra); lo da el pulso", "target = ZWE" not in nre.split("add_opinion_modifier")[0] or "create_wargoal" not in nre, nre[-800:])
         check("y se odian (en los dos sentidos)", "meganations_odio_anarquia" in nre
@@ -4910,7 +4910,7 @@ def test_diplomacy() -> None:
         check("anarquia titere: se revisa en el pulso mensual (y se define antes de usarse)",
               "MEGANATIONS_anexar_anarquias_titere = yes" in renew
               and cb.index("MEGANATIONS_anexar_anarquias_titere = {") < cb.index("MEGANATIONS_renovar_casus_belli = {"), cb[:300])
-        check("Los Emiratos Caen: la provincia cliente es un titere buscado (no se anexa sola)",
+        check("El Néyed Caen: la provincia cliente es un titere buscado (no se anexa sola)",
               "ZWM = { set_country_flag = MEGANATIONS_titere_buscado } puppet = ZWM" in
               " ".join((mod / "events/meganations_nre.txt").read_text(encoding="utf-8-sig").split()))
         check("el pulso de cada potencia renueva los casus belli",

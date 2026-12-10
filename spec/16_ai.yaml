@@ -404,7 +404,7 @@ plans:
   - {type: conquer, target: ZWE, value: 200}
 - id: NRE_la_reconquista_de_oriente
   country: NRE
-  lore: Ya en guerra con los Emiratos.
+  lore: Ya en guerra con el Néyed.
   # 2026-10-16: recién con el requisito de anarchy_wars.requires (NRE -> ZWM)
   enable: {anarchy_war_ready: [NRE, ZWM]}
   strategies:
@@ -437,7 +437,7 @@ plans:
   - {type: declare_war, target: ZWI, value: 100}
 - id: APF_los_emiratos
   country: APF
-  lore: 'Del Sahel al Golfo: compite con Roma por los Emiratos.'
+  lore: 'Del Sahel al Golfo: compite con Roma por el Néyed.'
   enable: {date_after: 2101.1.1}   # 2026-09-29: no antes de su fecha de guerra
   strategies:
   - {type: conquer, target: ZWM, value: 75}
