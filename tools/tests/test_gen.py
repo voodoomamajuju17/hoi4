@@ -1283,11 +1283,11 @@ def test_events() -> None:
         check("guerra civil: con el Monte, se separa la Dinastia con Aurelio IV",
               "start_civil_war = { ideology = fascism size = 0.35 }" in opa
               and "random_country = { limit = { original_tag = EFE NOT = { tag = EFE } has_civil_war = yes } set_cosmetic_tag = EFE_DINASTIA" in opa
-              and "set_country_leader_portrait = { portrait = GFX_portrait_mn_Aurelio_IV }" in opa
+              and 'picture = "gfx/leaders/EFE/Aurelio_IV.dds"' in opa and "create_country_leader" in opa
               and "set_global_flag = EFE_guerra_civil" in opa, opa[:1500])
         check("guerra civil: se puede elegir el otro bando (vuelve Aurelio IV, se separa el Monte con Anahi)",
               "promote_character = EFE_aurelio_iv" in opb and "set_cosmetic_tag = EFE_MONTE" in opb
-              and "GFX_portrait_mn_anahi_quiroga" in opb, opb[:1500])
+              and 'picture = "gfx/leaders/EFE/anahi_quiroga.dds"' in opb, opb[:1500])
         efe_tree_cw = " ".join((mod / "common/national_focus/EFE_focus.txt").read_text().split())
         monte = efe_tree_cw[efe_tree_cw.index("id = EFE_el_monte_se_levanta"):][:2500]
         check("guerra civil del EFE: la dispara la rama de cambiar lider", "id = meganations_efe.220" in monte, monte[:1200])
