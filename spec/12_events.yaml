@@ -10304,6 +10304,8 @@ namespaces:
       src: user_design
     - id: 2
       trigger: on_startup
+      # 2026-12-11: solo Roma (un país rebelde reciclado heredaba el pulso y aclamaba a sus legados)
+      when: {tag: NRE}
       hidden: true
       picture: GFX_report_event_generic_rally
       title: {english: The Month of the Legions, spanish: El Mes de las Legiones}
@@ -10343,6 +10345,8 @@ namespaces:
       src: user_design
     - id: 4
       trigger: effect
+      # 2026-12-11: solo Roma (un país rebelde reciclado heredaba el pulso y aclamaba a sus legados)
+      when: {tag: NRE}
       picture: GFX_report_event_generic_rally
       title: {english: AVE IMPERATOR, spanish: AVE IMPERATOR}
       desc:
@@ -10381,6 +10385,8 @@ namespaces:
       src: user_design
     - id: 5
       trigger: effect
+      # 2026-12-11: solo Roma (un país rebelde reciclado heredaba el pulso y aclamaba a sus legados)
+      when: {tag: NRE}
       picture: GFX_report_event_generic_rally
       title: {english: AVE IMPERATOR, spanish: AVE IMPERATOR}
       desc:
@@ -10419,6 +10425,8 @@ namespaces:
       src: user_design
     - id: 6
       trigger: effect
+      # 2026-12-11: solo Roma (un país rebelde reciclado heredaba el pulso y aclamaba a sus legados)
+      when: {tag: NRE}
       picture: GFX_report_event_generic_rally
       title: {english: AVE IMPERATOR, spanish: AVE IMPERATOR}
       desc:

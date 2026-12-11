@@ -5927,6 +5927,15 @@ def test_junta_militar() -> None:
               "ZAN = { annex_country = { target = ZNR transfer_troops = yes } }" in e41 and "modifier = MEGANATIONS_tierras_sin_ley_crecen days = 365" in e41
               and e41.count("create_unit = {") == 2 * 15 and "declare_war_on = { target = FCU" in e41
               and "end_puppet = ZSE" in e41 and "start_civil_war" not in e41, e41[:900])
+        # 2026-12-11 (captura: el Frente Nacionalista Africano con la Legada Irina Vasilescu de líder): el bando
+        # rebelde recibe un líder propio, no el que traiga el país reciclado
+        check("APF: el Frente Nacionalista tiene su propio líder, creado al nacer",
+              "create_country_leader = { name = APF_NACIONALISTAS_leader desc = \"\" picture = \"gfx/leaders/APF/APF_lider_rebelde.dds\""
+              " expire = \"2400.1.1\" ideology = ruin_nationalism" in e46 and "set_country_leader_name" not in e46, e46[:1500])
+        nre = flat(mod / "events/meganations_nre.txt")
+        check("solo Roma recibe el Mes de las Legiones y las aclamaciones",
+              all(f"id = meganations_nre.{n} " in nre and "trigger = { tag = NRE }" in nre[nre.index(f"id = meganations_nre.{n} "):][:400]
+                  for n in (2, 4, 5, 6)), nre[nre.index("id = meganations_nre.5 "):][:400])
         check("ASC: empiezan los Hijos de Odin (Furia en 30)", "set_variable = { var = ASC_valhalla value = 30 }" in e42
               and "set_country_flag = ASC_valhalla_crisis" in e42, e42)
         vp = eff[eff.index("MEGANATIONS_valhalla_pulso = {"):][:1500]

@@ -248,6 +248,11 @@ def _asset_retrato(path: str):
     return Path(__file__).resolve().parents[3] / "assets" / partes[2] / "leaders" / "/".join(partes[3:])
 
 
+# la subideología del líder que se le crea al bando rebelde, según la ideología de la guerra civil
+_SUBIDEOLOGIA = {"fascism": "ruin_nationalism", "communism": "continental_federalism",
+                 "democratic": "charter_freehold", "neutrality": "warlordism"}
+
+
 def _retrato_disponible(path: str) -> bool:
     a = _asset_retrato(path)
     return a is not None and a.exists()
@@ -1103,11 +1108,21 @@ def render_effects(owner: str, items: list[dict], known,
                 TOOLTIPS[key] = (leader["name"]["english"], leader["name"]["spanish"])
                 # efectos 1.12+: no se verifican contra documentation/ (si faltaran, el
                 # juego solo lo anota en error.log; la guerra civil sale igual)
-                rb.add("set_country_leader_name", Block([("name", key)]))
-            # 2026-11-16 ("acá faltan retratos"): el retrato va solo si su imagen está en
-            # assets/<TAG>/leaders/ (flush_tooltips la copia); si no, el juego pone una cara al azar
-            if leader.get("portrait") and _retrato_disponible(leader["portrait"]):
-                rb.add("set_country_leader_portrait", Block([("portrait", portrait_sprite(leader["portrait"]))]))
+                # 2026-12-11 (captura: el Frente Nacionalista Africano gobernado por la Legada Irina Vasilescu, de
+                # Roma, con su retrato): el bando rebelde es un país dinámico (D01...) que el juego recicla, y a
+                # veces trae un líder que no es suyo; set_country_leader_name solo le cambiaba el nombre a ese.
+                # Ahora se le crea un líder propio, del partido de la guerra civil, que pasa a gobernar.
+                cl = Block([("name", key), ("desc", Quoted("")),
+                            ("expire", Quoted("2400.1.1")),
+                            ("ideology", leader.get("ideology") or _SUBIDEOLOGIA.get(item["ideology"], "warlordism")),
+                            ("traits", Block())])
+                # 2026-11-16 ("acá faltan retratos"): el retrato va solo si su imagen está en
+                # assets/<TAG>/leaders/ (flush_tooltips la copia)
+                if leader.get("portrait") and _retrato_disponible(leader["portrait"]):
+                    portrait_sprite(leader["portrait"])   # registra el sprite y copia la imagen
+                    cl.entries.insert(2, ("picture", Quoted(leader["portrait"])))
+                rb.add("create_country_leader", cl)
+                effects_used.setdefault("create_country_leader", owner)
             if rebels.get("effects"):
                 rb.entries.extend(render_effects(owner, rebels["effects"], ec, effects_used, where=where).entries)
             if _REBEL_BOOST.get("effects"):
