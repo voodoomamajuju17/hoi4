@@ -2290,7 +2290,18 @@ def test_ai() -> None:
               and "set_country_flag = ZWB_intocable" in zwb_tree)
         zan_tree = " ".join((mod / "common/national_focus/ZAN_focus.txt").read_text().split())
         check("Tierras Sin Ley: un foco por año", zan_tree.count("cost = 52") == 7 or zan_tree.count("cost = 52.0") == 7, zan_tree[:300])
-        check("Tierras Sin Ley: 350.000 hombres, trenes y convoyes", "add_manpower = 350000" in zan_tree
+        # 2026-12-12: la gente de cada foco, por 1,5; y el espíritu que sube un nivel por foco
+        check("Tierras Sin Ley: el espíritu de la frontera sube un nivel con cada foco",
+              "add_ideas = ZAN_frontera_endurecida_1" in zan_tree and "remove_ideas = ZAN_frontera_endurecida_6" in zan_tree
+              and "add_ideas = ZAN_frontera_endurecida_7" in zan_tree, zan_tree[:600])
+        zan_ideas = " ".join((mod / "common/ideas/ZAN_ideas.txt").read_text().split())
+        check("Tierras Sin Ley: defensa 18% a los dos focos y +5% por foco; salud 8% y 15% al cuarto; ataque 5% cada dos",
+              "ZAN_frontera_endurecida_2 = {" in zan_ideas
+              and "army_defence_factor = 0.18" in zan_ideas[zan_ideas.index("ZAN_frontera_endurecida_2 = {"):][:400]
+              and "army_defence_factor = 0.43" in zan_ideas[zan_ideas.index("ZAN_frontera_endurecida_7 = {"):][:400]
+              and "army_attack_factor = 0.1" in zan_ideas[zan_ideas.index("ZAN_frontera_endurecida_4 = {"):][:400],
+              zan_ideas[zan_ideas.index("ZAN_frontera_endurecida_1"):][:900] if "ZAN_frontera_endurecida_1" in zan_ideas else zan_ideas[:300])
+        check("Tierras Sin Ley: 525.000 hombres (350.000 por 1,5), trenes y convoyes", "add_manpower = 525000" in zan_tree
               and "type = train_equipment_1 amount = 20" in zan_tree and "type = convoy amount = 50" in zan_tree)
         check("Tierras Sin Ley: casus belli contra la FCU y contra todos", "create_wargoal = { type = annex_everything target = FCU }" in zan_tree
               and "target = SHD" in zan_tree)

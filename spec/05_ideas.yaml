@@ -3127,6 +3127,57 @@ countries:
         industrial_capacity_factory: 0.2
         recruitable_population_factor: 0.3
       src: user_design
+    # 2026-12-12 ("le faltan bonos: defensa 18% en los primeros 2 focos y 5% más por foco; puntos de salud 8% en el
+    # primero y 15% en el cuarto; ataque 5% cada 2 focos"): un espíritu que sube un nivel con cada foco de La Frontera
+    - id: ZAN_frontera_endurecida_1
+      name: {english: 'The Hardened Frontier I', spanish: 'La Frontera Endurecida I'}
+      desc:
+        english: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back.
+        spanish: Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+      modifiers: {army_defence_factor: 0.09, '?army_strength_factor': 0.08}
+      src: user_request
+    - id: ZAN_frontera_endurecida_2
+      name: {english: 'The Hardened Frontier II', spanish: 'La Frontera Endurecida II'}
+      desc:
+        english: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back.
+        spanish: Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+      modifiers: {army_defence_factor: 0.18, '?army_strength_factor': 0.1, army_attack_factor: 0.05}
+      src: user_request
+    - id: ZAN_frontera_endurecida_3
+      name: {english: 'The Hardened Frontier III', spanish: 'La Frontera Endurecida III'}
+      desc:
+        english: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back.
+        spanish: Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+      modifiers: {army_defence_factor: 0.23, '?army_strength_factor': 0.13, army_attack_factor: 0.05}
+      src: user_request
+    - id: ZAN_frontera_endurecida_4
+      name: {english: 'The Hardened Frontier IV', spanish: 'La Frontera Endurecida IV'}
+      desc:
+        english: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back.
+        spanish: Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+      modifiers: {army_defence_factor: 0.28, '?army_strength_factor': 0.15, army_attack_factor: 0.1}
+      src: user_request
+    - id: ZAN_frontera_endurecida_5
+      name: {english: 'The Hardened Frontier V', spanish: 'La Frontera Endurecida V'}
+      desc:
+        english: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back.
+        spanish: Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+      modifiers: {army_defence_factor: 0.33, '?army_strength_factor': 0.15, army_attack_factor: 0.1}
+      src: user_request
+    - id: ZAN_frontera_endurecida_6
+      name: {english: 'The Hardened Frontier VI', spanish: 'La Frontera Endurecida VI'}
+      desc:
+        english: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back.
+        spanish: Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+      modifiers: {army_defence_factor: 0.38, '?army_strength_factor': 0.15, army_attack_factor: 0.15}
+      src: user_request
+    - id: ZAN_frontera_endurecida_7
+      name: {english: 'The Hardened Frontier VII', spanish: 'La Frontera Endurecida VII'}
+      desc:
+        english: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back.
+        spanish: Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+      modifiers: {army_defence_factor: 0.43, '?army_strength_factor': 0.15, army_attack_factor: 0.15}
+      src: user_request
     - id: ZAN_la_frontera_triunfante
       name: {english: The Triumphant Frontier, spanish: La Frontera Triunfante}
       desc:

@@ -8413,7 +8413,8 @@ trees:
           english: 'The first census of the Lawless Lands: more people, more rifles and more hands than anyone thought.'
           spanish: 'El primer censo de las Tierras Sin Ley: más gente, más fusiles y más manos de lo que nadie pensaba.'
         reward:
-        - {effect: add_manpower, value: 350000}
+        - {effect: add_ideas, value: ZAN_frontera_endurecida_1}
+        - {effect: add_manpower, value: 525000}
         - {effect: equipment, type: infantry_equipment, amount: 2000}
         - {effect: equipment, type: support_equipment, amount: 1500}
         - {effect: equipment, type: train_equipment_1, amount: 20}
@@ -8448,7 +8449,9 @@ trees:
           english: Trading posts become towns, towns become factories.
           spanish: Los puestos de comercio se vuelven pueblos, los pueblos se vuelven fábricas.
         reward:
-        - {effect: add_manpower, value: 350000}
+        - {effect: remove_idea, value: ZAN_frontera_endurecida_1}
+        - {effect: add_ideas, value: ZAN_frontera_endurecida_2}
+        - {effect: add_manpower, value: 525000}
         - {effect: equipment, type: infantry_equipment, amount: 2000}
         - {effect: equipment, type: support_equipment, amount: 1500}
         - {effect: equipment, type: train_equipment_1, amount: 20}
@@ -8485,7 +8488,9 @@ trees:
           english: 'Sheriffs, chiefs and wardens sign a pact: nobody else will decide for the frontier.'
           spanish: 'Sheriffs, caciques y guardianes firman un pacto: nadie más va a decidir por la frontera.'
         reward:
-        - {effect: add_manpower, value: 500000}
+        - {effect: remove_idea, value: ZAN_frontera_endurecida_2}
+        - {effect: add_ideas, value: ZAN_frontera_endurecida_3}
+        - {effect: add_manpower, value: 750000}
         - {effect: add_stability, value: 0.1}
         - {effect: add_war_support, value: 0.1}
         - effect: states
@@ -8520,12 +8525,14 @@ trees:
           english: Every road, pass and river crossing is fortified. And the Frontier Guard is born.
           spanish: Cada camino, paso y cruce de río se fortifica. Y nace la Guardia de la Frontera.
         reward:
+        - {effect: remove_idea, value: ZAN_frontera_endurecida_3}
+        - {effect: add_ideas, value: ZAN_frontera_endurecida_4}
         - {effect: fortify, level: 3, border_only: false}
         - effect: states
           pick: every
           effects:
           - {effect: build_here, building: infrastructure, level: 1}
-        - {effect: add_manpower, value: 250000}
+        - {effect: add_manpower, value: 375000}
         - effect: division_template
           name: Guardia de la Frontera
           regiments:
@@ -8554,6 +8561,8 @@ trees:
           english: The Union took our lands for a century. Now the frontier comes for them.
           spanish: La Unión nos quitó las tierras durante un siglo. Ahora la frontera va por ellos.
         reward:
+        - {effect: remove_idea, value: ZAN_frontera_endurecida_4}
+        - {effect: add_ideas, value: ZAN_frontera_endurecida_5}
         - effect: if
           when: {country_exists: FCU}
           then:
@@ -8573,6 +8582,8 @@ trees:
           english: Every great power has wronged the frontier. Every one of them will pay.
           spanish: Todas las grandes potencias le hicieron daño a la frontera. Todas van a pagar.
         reward:
+        - {effect: remove_idea, value: ZAN_frontera_endurecida_5}
+        - {effect: add_ideas, value: ZAN_frontera_endurecida_6}
         - effect: if
           when: {country_exists: EFE}
           then:
@@ -8618,13 +8629,15 @@ trees:
           spanish: Siete años después del colapso, las tierras que nadie quería son las más ricas de la Tierra. Fusiles, trenes y barcos caen como
             lluvia.
         reward:
+        - {effect: remove_idea, value: ZAN_frontera_endurecida_6}
+        - {effect: add_ideas, value: ZAN_frontera_endurecida_7}
         - {effect: army_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: equipment, type: infantry_equipment, amount: 20000}
         - {effect: equipment, type: support_equipment, amount: 5000}
         - {effect: equipment, type: train_equipment_1, amount: 50}
         - {effect: equipment, type: convoy, amount: 200}
         - {effect: add_ideas, value: ZAN_la_frontera_triunfante}
-        - {effect: add_manpower, value: 500000}
+        - {effect: add_manpower, value: 750000}
         src: user_request
         prerequisites:
         - ZAN_foco_6_against_the_world
