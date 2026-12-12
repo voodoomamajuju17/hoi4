@@ -248,6 +248,10 @@ def _asset_retrato(path: str):
     return Path(__file__).resolve().parents[3] / "assets" / partes[2] / "leaders" / "/".join(partes[3:])
 
 
+# 2026-12-12: los personajes del spec por id (los carga characters.emit), para saber cómo llega cada uno
+PERSONAJES: dict[str, dict] = {}
+
+
 # la subideología del líder que se le crea al bando rebelde, según la ideología de la guerra civil
 _SUBIDEOLOGIA = {"fascism": "ruin_nationalism", "communism": "continental_federalism",
                  "democratic": "charter_freehold", "neutrality": "warlordism"}
@@ -714,6 +718,29 @@ def render_effects(owner: str, items: list[dict], known,
             cid = item["character"]
             if ec.characters is not None and cid not in ec.characters:
                 raise SpecError(f"{owner}: recruit '{cid}' no es un personaje de 03_leaders.yaml", where=where)
+            ch = PERSONAJES.get(cid)
+            from .characters import llegada, bandera_llegada, UNIT_ROLES, LAND_SKILLS, NAVY_SKILLS
+            modo = llegada(ch) if ch else None
+            if modo == "asesor":
+                # 2026-12-12: ya está reclutado (oculto) desde el arranque; la bandera lo muestra
+                block.add("set_country_flag", bandera_llegada(cid))
+                effects_used.setdefault("set_country_flag", owner)
+                continue
+            if modo == "crear":
+                rol, datos = next((r, v) for r, v in ch["roles"].items() if r in UNIT_ROLES)
+                cb = Block([("name", cid)])
+                retrato = (ch.get("portrait") or {}).get("path")
+                if retrato:
+                    cb.add("portrait_path", Quoted(retrato))
+                cb.add("traits", Block([(None, x) for x in datos.get("traits") or []]))
+                for k in (NAVY_SKILLS if rol == "navy_leader" else LAND_SKILLS):
+                    if datos.get(k) is not None:
+                        cb.add(k, int(datos[k]))
+                clave = {"field_marshal": "create_field_marshal", "corps_commander": "create_corps_commander",
+                         "navy_leader": "create_navy_leader"}[rol]
+                block.add(clave, cb)
+                effects_used.setdefault(clave, owner)
+                continue
             block.add("recruit_character", cid)
             effects_used.setdefault("recruit_character", owner)
             continue

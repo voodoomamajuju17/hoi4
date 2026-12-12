@@ -38,6 +38,35 @@ def defined_characters(ctx: BuildContext) -> list[dict]:
     return [ch for ch in ctx.spec.raw["leaders"].get("characters", []) or [] if ch.get("id")]
 
 
+UNIT_ROLES = ("field_marshal", "corps_commander", "navy_leader")
+
+
+def llegada(ch: dict) -> str | None:
+    """2026-12-12 (error.log de una partida cargada desde un guardado de 2105: "recruit_character: Unknown
+    character" para las seis Leyendas que llegaron y dos personajes de la Eurasia atómica): los personajes que
+    no se reclutan al arrancar no quedan en el guardado, y después de cargarlo no existen. Cómo llegan sin
+    depender de eso:
+      - "asesor": se recluta al arrancar con su país, oculto (visible/available piden la bandera
+        MN_recluta_<id>); al llegar se pone la bandera y aparece para nombrarlo;
+      - "crear": un general, mariscal o almirante se crea al llegar (create_corps_commander...), con su
+        nombre, retrato, rasgos y números;
+      - None: el de siempre (líderes de país, o con más de un papel): recruit_character."""
+    if ch.get("recruit_in_history", True) or not ch.get("country"):
+        return None
+    roles = {k for k, v in (ch.get("roles") or {}).items() if isinstance(v, dict)}
+    if roles == {"advisor"}:
+        # los de una rebelión (FNA_, KGO_, CSL_...: su país en el spec es del que se separan) los recluta el
+        # bando rebelde, que no existe al arrancar: esos siguen con recruit_character
+        return "asesor" if ch["id"].startswith(ch["country"] + "_") else None
+    if len(roles) == 1 and roles <= set(UNIT_ROLES):
+        return "crear"
+    return None
+
+
+def bandera_llegada(cid: str) -> str:
+    return f"MN_recluta_{cid}"
+
+
 def characters_of(ctx: BuildContext, tag: str) -> list[dict]:
     return [ch for ch in defined_characters(ctx) if ch["country"] == tag]
 
@@ -94,6 +123,9 @@ def _emit_traits(ctx: BuildContext) -> set[str]:
 
 
 def emit(ctx: BuildContext) -> None:
+    from . import effects as _ef
+    _ef.PERSONAJES.clear()
+    _ef.PERSONAJES.update({ch["id"]: ch for ch in defined_characters(ctx)})
     known_traits = _emit_traits(ctx)
     xp_rules = {k: v for k, v in (ctx.spec.raw["leaders"].get("advisor_experience") or {}).items() if k != "src"}
     ministros = (ctx.spec.raw.get("lider_ck") or {}).get("ministros") or {}
@@ -231,9 +263,14 @@ def emit(ctx: BuildContext) -> None:
                 # 2026-11-01 (Japón y Gran Bretaña): ministros que solo aparecen o solo
                 # se pueden nombrar con una condición (la Casa que gobierna, el camino)
                 for cond in ("visible", "available"):
-                    if advisor.get(cond):
+                    if advisor.get(cond) or llegada(ch) == "asesor":
                         from .effects import render_conditions
-                        ab.add(cond, render_conditions(cid, advisor[cond], adv_triggers, where="03_leaders.yaml"))
+                        cb = (render_conditions(cid, advisor[cond], adv_triggers, where="03_leaders.yaml")
+                              if advisor.get(cond) else Block())
+                        if llegada(ch) == "asesor":
+                            # 2026-12-12: reclutado al arrancar, oculto hasta que llega (ver llegada())
+                            cb.add("has_country_flag", bandera_llegada(cid))
+                        ab.add(cond, cb)
                 traits = Block()
                 wanted_traits = list(advisor.get("traits") or [])
                 # experiencia por cargo (03_leaders.yaml -> advisor_experience)

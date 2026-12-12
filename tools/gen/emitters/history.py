@@ -157,7 +157,9 @@ def emit(ctx: BuildContext) -> None:
         # arranque con promote_character: un foco los asciende más tarde.
         # 2026-11-01 (Gran Bretaña): `recruit_in_history: false` no se recluta acá;
         # lo recluta un efecto `recruit` cuando se elige su camino
-        chars = [ch for ch in characters_mod.characters_of(ctx, c.tag) if ch.get("recruit_in_history", True)]
+        # 2026-12-12: los asesores que llegan a mitad de partida también (ocultos): si no, no quedan en el guardado
+        chars = [ch for ch in characters_mod.characters_of(ctx, c.tag)
+                 if ch.get("recruit_in_history", True) or characters_mod.llegada(ch) == "asesor"]
         late = [ch for ch in chars if not ch.get("recruit_at_start", True)]
         for ch in [ch for ch in chars if ch.get("recruit_at_start", True)] + late:
             b.add("recruit_character", ch["id"])

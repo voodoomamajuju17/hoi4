@@ -3603,8 +3603,20 @@ def test_leyendas() -> None:
               "planning_skill = 1 modifier = { army_defence_factor = 0.15" in ut, ut[ut.find("mn_ley_efe_madre"):][:300])
         check("el del almirante es de marina", "mn_ley_hsn_la_aseguradora = { type = navy" in ut)
         ev = " ".join((mod / "events/meganations_leyendas.txt").read_text(encoding="utf-8-sig").split())
-        check("62 eventos de llegada, cada uno recluta a su leyenda",
-              ev.count("country_event = {") == 62 and ev.count("recruit_character = ") == 62)
+        # 2026-12-12 (error.log de una partida cargada de un guardado: "recruit_character: Unknown character"): los
+        # generales se crean al llegar y los asesores ya están (ocultos) desde el arranque; nada se recluta a mitad de
+        # partida, así sobreviven al guardado
+        llegan = ev.count("create_field_marshal = {") + ev.count("create_corps_commander = {") + ev.count("create_navy_leader = {")
+        check("62 eventos de llegada: 42 se crean al llegar y 20 asesores aparecen con su bandera",
+              ev.count("country_event = {") == 62 and "recruit_character" not in ev and llegan == 42
+              and ev.count("set_country_flag = MN_recluta_") == 20, f"{llegan} {ev.count('set_country_flag = MN_recluta_')}")
+        efe_h = " ".join(next((mod / "history/countries").glob("EFE*.txt")).read_text(encoding="utf-8-sig").split())
+        efe_c = " ".join((mod / "common/characters/EFE_characters.txt").read_text(encoding="utf-8-sig").split())
+        sepe = efe_c[efe_c.index("EFE_ley_doctora_sepe = {"):][:1200]
+        check("el asesor que llega está reclutado desde el arranque, oculto hasta su bandera",
+              "recruit_character = EFE_ley_doctora_sepe" in efe_h
+              and "visible = { has_country_flag = MN_recluta_EFE_ley_doctora_sepe }" in sepe
+              and "available = { has_country_flag = MN_recluta_EFE_ley_doctora_sepe }" in sepe, sepe)
         dec = " ".join(p.read_text(encoding="utf-8-sig") for p in (mod / "common/decisions").glob("*.txt")).split()
         dec = " ".join(dec)
         check("la decisión pide su llave, sale una vez y dispara la llegada",
@@ -7469,8 +7481,10 @@ def test_rebeliones_arboles() -> None:
                   and all(c.get("look") for c in suyos), f"{len(suyos)} {roles}")
             if key in ("CSL", "VLH", "ORI", "KGO"):
                 texto = e if key == "KGO" else ev[ev.index(f"id = meganations_lider.{n} title"):ev.index(f"id = meganations_lider.{n + 1} title")]
-                check(f"personajes {key}: no estan al arrancar y los recluta su rebelion",
-                      all(c.get("recruit_in_history") is False and f"recruit_character = {c['id']}" in texto for c in suyos))
+                # 2026-12-12: los generales se crean al nacer la rebelión; el asesor se recluta
+                check(f"personajes {key}: no estan al arrancar y los trae su rebelion",
+                      all(c.get("recruit_in_history") is False and (f"recruit_character = {c['id']}" in texto
+                          or f"name = {c['id']}" in texto) for c in suyos))
         todo = "".join(p.read_text(encoding="utf-8-sig") for p in (mod / "events").glob("*.txt"))
         check("rebeliones: la Legion Perdida carga su arbol", "tree = meganations_legion_perdida_focus" in todo)
         for key in ("VLH", "ORI", "KGO", "LGP", "CRM", "CDM"):
@@ -7599,11 +7613,11 @@ def test_meridian_y_frente() -> None:
         e = lider[lider.index("id = meganations_lider.46 title"):lider.index("id = meganations_lider.47 title")]
         check("el Frente carga su arbol, su marca y sus personajes",
               "tree = meganations_frente_nacionalista_focus" in e and "set_country_flag = MN_faccion_FNA" in e
-              and e.count("recruit_character = FNA_") == 6)
+              and e.count("recruit_character = FNA_") + e.count("name = FNA_") == 6)
         s = fcu_ev[fcu_ev.index("id = meganations_fcu.312 title"):][:6000]
         check("Meridian carga su arbol, su marca y sus personajes",
               "tree = meganations_meridian_focus" in s and "set_country_flag = MN_faccion_MRD" in s
-              and s.count("recruit_character = MRD_") == 6)
+              and s.count("recruit_character = MRD_") + s.count("name = MRD_") == 6)
         check("la secesión de Meridian ya no dice Water & Power", "Water & Power" not in fcu_ev)
 
 
