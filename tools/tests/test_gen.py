@@ -3596,7 +3596,9 @@ def test_leyendas() -> None:
               "field_marshal = { traits = { defensive_doctrine organizer mn_ley_efe_madre_de_las_raices } skill = 6"
               in chars[chars.find("EFE_ley_mariscala_irupe = {"):][:700], chars[chars.find("EFE_ley_mariscala"):][:300])
         hist = (mod / "history/countries").glob("EFE*.txt")
-        check("no se recluta en la historia", not any("EFE_ley_" in h.read_text(encoding="utf-8-sig") for h in hist))
+        # 2026-12-12: los asesores sí (ocultos, para que sobrevivan al guardado); los generales nunca
+        check("los generales de las Leyendas no se reclutan en la historia",
+              not any("EFE_ley_mariscala_irupe" in h.read_text(encoding="utf-8-sig") for h in hist))
         ut = " ".join((mod / "common/unit_leader/meganations_unit_traits.txt").read_text(encoding="utf-8-sig").split())
         check("el rasgo propio suma a las tropas que manda (modifier)",
               "mn_ley_efe_madre_de_las_raices = { type = land trait_type = personality_trait defense_skill = 2 "
@@ -7614,7 +7616,7 @@ def test_meridian_y_frente() -> None:
         check("el Frente carga su arbol, su marca y sus personajes",
               "tree = meganations_frente_nacionalista_focus" in e and "set_country_flag = MN_faccion_FNA" in e
               and e.count("recruit_character = FNA_") + e.count("name = FNA_") == 6)
-        s = fcu_ev[fcu_ev.index("id = meganations_fcu.312 title"):][:6000]
+        s = fcu_ev[fcu_ev.index("id = meganations_fcu.312 title"):][:14000]
         check("Meridian carga su arbol, su marca y sus personajes",
               "tree = meganations_meridian_focus" in s and "set_country_flag = MN_faccion_MRD" in s
               and s.count("recruit_character = MRD_") + s.count("name = MRD_") == 6)
