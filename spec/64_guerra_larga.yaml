@@ -1,0 +1,1777 @@
+# =============================================================================
+# 64. La Guerra Larga (2026-12-12)
+#     Pedido (jugando con las Tierras Sin Ley contra la FCU): "Está bien que el ZAN o cualquier anarquía sean un
+#     desafío, requiere mucha estrategia y saber dónde priorizar refuerzos y construcciones sabiendo que tus
+#     núcleos son en África. Pero siento que pasado 2103 los bonus podrían aumentar, o al menos ser interesantes
+#     desde la jugabilidad."
+#     Diagnóstico de esa partida: la FCU pasó de 20 a 193 fábricas militares en cinco años; las anarquías no
+#     tienen con qué responder después del arranque (sin aviación y con la industria chica).
+#
+#     Desde 2103 cada anarquía (Tierras Sin Ley, Eurasia, Indostán, el Néyed, Amazonas) junta RESISTENCIA mientras
+#     pelea contra una gran potencia: +2 por mes, +2 más si el enemigo le tiene regiones (avance de rendición),
+#     -1 por mes en paz; de 0 a 100. La Resistencia hace dos cosas, y ahí está la decisión:
+#       - guardada, da un bono pasivo que crece con ella (al máximo: +20% de defensa, +10% de organización,
+#         -40% a la superioridad aérea enemiga, -20% de desgaste): la guerra larga se aprende;
+#       - gastada, compra decisiones de golpe (cohetes antiaéreos, contrabando, tierra quemada, levas, emboscadas;
+#         las Tierras Sin Ley además el Puente Africano, porque sus núcleos están en África).
+#
+#     2026-12-12, segunda parte ("hacé las 3; me interesa sobre todo que otras potencias se interesen por financiar
+#     la lucha anti FCU, incluso disidentes tipo Meridian"):
+#     LOS PATROCINADORES: cada cinco meses (o cuando la anarquía manda emisarios, una decisión) cada país al que le
+#     conviene que su enemigo pierda recibe un pedido: sus rivales jurados, los que ya le hacen la guerra y los
+#     disidentes que se le separaron (Meridian contra la Unión, el Frente y el Kongo contra la Federación, Valhalla
+#     contra la Comuna, Oriente contra Roma, el Cono Sur contra el Imperio, la Cruz del Mar contra la Alta Mar, la
+#     Comuna Roja contra el Directorio). Contra la Unión además la Comuna, la Alta Mar y el Reino del Sol. Cada uno
+#     elige (la IA también): armas, asesores, créditos o nada; le cuesta poder político y equipo de su depósito.
+#     LAS CICATRICES: cada vez que la anarquía pierde regiones (como mucho una cada 60 días, hasta 10) elige qué
+#     aprendió: el cielo, el acero o la tierra. Un bono chico y permanente por cada golpe.
+# =============================================================================
+
+decisions:
+  dynamic_modifiers:
+  - id: MEGANATIONS_guerra_larga
+    country: null
+    no_art: true
+    name:
+      english: The Long War
+      spanish: La Guerra Larga
+    desc:
+      english: Every month of war against a great power teaches the militias something. Resistance [?MN_gl_res|0] of 100.
+      spanish: Cada mes de guerra contra una gran potencia les enseña algo a las milicias. Resistencia [?MN_gl_res|0] de 100.
+    modifiers:
+      army_defence_factor: MN_gl_def
+      army_org_factor: MN_gl_org
+      ?enemy_army_bonus_air_superiority_factor: MN_gl_aire
+      ?attrition: MN_gl_desg
+  - id: MEGANATIONS_gl_cohetes
+    country: null
+    no_art: true
+    name:
+      english: Shoulder-Fired Missiles
+      spanish: Misiles de Hombro
+    desc:
+      english: A launcher in every squad. Enemy aircraft fly higher and hit less.
+      spanish: Un lanzador en cada escuadra. La aviación enemiga vuela más alto y acierta menos.
+    modifiers:
+      ?enemy_army_bonus_air_superiority_factor: -0.35
+      army_defence_factor: 0.05
+  - id: MEGANATIONS_gl_tierra_quemada
+    country: null
+    no_art: true
+    name:
+      english: Scorched Earth
+      spanish: Tierra Quemada
+    desc:
+      english: Wells poisoned, bridges blown, granaries burned before the enemy arrives.
+      spanish: Pozos envenenados, puentes volados, graneros quemados antes de que llegue el enemigo.
+    modifiers:
+      army_defence_factor: 0.15
+      army_org_factor: 0.1
+      stability_factor: -0.05
+  - id: MEGANATIONS_gl_emboscadas
+    country: null
+    no_art: true
+    name:
+      english: Raids Behind the Lines
+      spanish: Emboscadas en la Retaguardia
+    desc:
+      english: Small groups cut the enemy's supply columns and hit its depots at night.
+      spanish: Grupos chicos cortan las columnas de suministro del enemigo y le pegan a sus depósitos de noche.
+    modifiers:
+      army_attack_factor: 0.1
+      breakthrough_factor: 0.1
+  - id: MEGANATIONS_gl_puente_africano
+    country: null
+    no_art: true
+    name:
+      english: The African Bridge
+      spanish: El Puente Africano
+    desc:
+      english: Convoys and cargo planes from the African cores to every front of the frontier.
+      spanish: Convoyes y aviones de carga desde los núcleos africanos a cada frente de la frontera.
+    modifiers:
+      army_speed_factor: 0.1
+      supply_consumption_factor: -0.15
+      army_org_factor: 0.05
+  - id: MEGANATIONS_patrocinio_armas
+    country: null
+    no_art: true
+    name:
+      english: Foreign Weapons
+      spanish: Armas Extranjeras
+    desc:
+      english: Crates with someone else's serial numbers filed off.
+      spanish: Cajones con los números de serie de otro, limados.
+    modifiers:
+      army_org_factor: 0.05
+      army_attack_factor: 0.05
+  - id: MEGANATIONS_patrocinio_asesores
+    country: null
+    no_art: true
+    name:
+      english: Foreign Advisers
+      spanish: Asesores Extranjeros
+    desc:
+      english: Officers without insignia teaching staff work in a tent.
+      spanish: Oficiales sin insignias que enseñan trabajo de estado mayor en una carpa.
+    modifiers:
+      planning_speed: 0.15
+      army_defence_factor: 0.05
+      army_org_factor: 0.05
+  - id: MEGANATIONS_patrocinio_creditos
+    country: null
+    no_art: true
+    name:
+      english: Foreign Credit
+      spanish: Créditos Extranjeros
+    desc:
+      english: Loans nobody expects to be repaid, routed through three tax havens.
+      spanish: Préstamos que nadie espera cobrar, pasados por tres paraísos fiscales.
+    modifiers:
+      industrial_capacity_factory: 0.1
+      production_speed_buildings_factor: 0.1
+  - id: MEGANATIONS_cicatrices
+    country: null
+    no_art: true
+    name:
+      english: The Scars
+      spanish: Las Cicatrices
+    desc:
+      english: 'Every region lost taught something: [?MN_cic_total|0] scars of 10.'
+      spanish: 'Cada región perdida enseñó algo: [?MN_cic_total|0] cicatrices de 10.'
+    modifiers:
+      ?enemy_army_bonus_air_superiority_factor: MN_cic_aire_v
+      army_defence_factor: MN_cic_acero_v
+      production_speed_buildings_factor: MN_cic_tierra_v
+  on_actions:
+  - id: MN_guerra_larga_mes
+    hook: on_monthly
+    effects:
+    - effect: if
+      when:
+        all:
+        - date_after: 2103.1.1
+        - any:
+          - tag: ZAN
+          - tag: ZWE
+          - tag: ZWI
+          - tag: ZWM
+          - tag: ZWB
+      then:
+      - effect: if
+        when:
+          not_flag: MN_gl_activa
+        then:
+        - effect: flag
+          value: MN_gl_activa
+        - effect: math
+          ops:
+          - - set
+            - MN_gl_res
+            - 0
+          - - set
+            - MN_gl_def
+            - 0
+          - - set
+            - MN_gl_org
+            - 0
+          - - set
+            - MN_gl_aire
+            - 0
+          - - set
+            - MN_gl_desg
+            - 0
+        - effect: dynamic_modifier
+          id: MEGANATIONS_guerra_larga
+        - effect: math
+          ops:
+          - - set
+            - MN_cic_prev
+            - num_owned_states
+          - - set
+            - MN_cic_total
+            - 0
+          - - set
+            - MN_cic_aire
+            - 0
+          - - set
+            - MN_cic_acero
+            - 0
+          - - set
+            - MN_cic_tierra
+            - 0
+          - &id001
+            - set
+            - MN_cic_aire_v
+            - MN_cic_aire
+          - &id002
+            - mul
+            - MN_cic_aire_v
+            - -0.05
+          - &id003
+            - set
+            - MN_cic_acero_v
+            - MN_cic_acero
+          - &id004
+            - mul
+            - MN_cic_acero_v
+            - 0.03
+          - &id005
+            - set
+            - MN_cic_tierra_v
+            - MN_cic_tierra
+          - &id006
+            - mul
+            - MN_cic_tierra_v
+            - 0.05
+        - effect: dynamic_modifier
+          id: MEGANATIONS_cicatrices
+      - effect: if
+        when:
+          any:
+          - war_with: EFE
+          - war_with: FCU
+          - war_with: ASC
+          - war_with: HSN
+          - war_with: NAS
+          - war_with: SHD
+          - war_with: APF
+          - war_with: NRE
+        then:
+        - effect: add_variable
+          var: MN_gl_res
+          value: 2
+        - effect: if
+          when:
+            surrender_at_least: 0.05
+          then:
+          - effect: add_variable
+            var: MN_gl_res
+            value: 2
+        else:
+        - effect: add_variable
+          var: MN_gl_res
+          value: -1
+      - effect: math
+        ops:
+        - - max
+          - MN_gl_res
+          - 100
+        - - min
+          - MN_gl_res
+          - 0
+        - - set
+          - MN_gl_def
+          - MN_gl_res
+        - - mul
+          - MN_gl_def
+          - 0.002
+        - - set
+          - MN_gl_org
+          - MN_gl_res
+        - - mul
+          - MN_gl_org
+          - 0.001
+        - - set
+          - MN_gl_aire
+          - MN_gl_res
+        - - mul
+          - MN_gl_aire
+          - -0.004
+        - - set
+          - MN_gl_desg
+          - MN_gl_res
+        - - mul
+          - MN_gl_desg
+          - -0.002
+      - effect: if
+        when:
+          not_flag: MN_patron_pide
+        then:
+        - effect: flag
+          value: MN_patron_pide
+          days: 150
+        - effect: run
+          value: MN_gl_pedir_ayuda
+      - effect: math
+        ops:
+        - - set
+          - MN_cic_dif
+          - MN_cic_prev
+        - - sub
+          - MN_cic_dif
+          - num_owned_states
+      - effect: if
+        when:
+          all:
+          - variable_at_least:
+              var: MN_cic_dif
+              value: 1
+          - variable_below:
+              var: MN_cic_total
+              value: 10
+          - not_flag: MN_cic_espera
+        then:
+        - effect: flag
+          value: MN_cic_espera
+          days: 60
+        - effect: event
+          id: meganations_patrones.30
+          days: 1
+      - effect: math
+        ops:
+        - - set
+          - MN_cic_prev
+          - num_owned_states
+  scripted_effects:
+  - id: MN_gl_pedir_ayuda
+    effects:
+    - effect: if
+      when:
+        war_with: EFE
+      then:
+      - effect: every_country
+        when:
+          all:
+          - not:
+              tag: EFE
+          - not:
+              war_with: ROOT
+          - not:
+              in_faction_with: EFE
+          - not_flag: MN_patron_ocupado
+          - not:
+              any:
+              - tag: ZAN
+              - tag: ZWE
+              - tag: ZWI
+              - tag: ZWM
+              - tag: ZWB
+          - any:
+            - war_with: EFE
+            - tag: FCU
+            - tag: NAS
+            - flag: MN_faccion_CSL
+        effects:
+        - effect: event
+          id: meganations_patrones.1
+          days: 2
+    - effect: if
+      when:
+        war_with: FCU
+      then:
+      - effect: every_country
+        when:
+          all:
+          - not:
+              tag: FCU
+          - not:
+              war_with: ROOT
+          - not:
+              in_faction_with: FCU
+          - not_flag: MN_patron_ocupado
+          - not:
+              any:
+              - tag: ZAN
+              - tag: ZWE
+              - tag: ZWI
+              - tag: ZWM
+              - tag: ZWB
+          - any:
+            - war_with: FCU
+            - tag: EFE
+            - tag: ASC
+            - tag: HSN
+            - tag: NAS
+            - flag: MN_faccion_MRD
+        effects:
+        - effect: event
+          id: meganations_patrones.2
+          days: 2
+    - effect: if
+      when:
+        war_with: ASC
+      then:
+      - effect: every_country
+        when:
+          all:
+          - not:
+              tag: ASC
+          - not:
+              war_with: ROOT
+          - not:
+              in_faction_with: ASC
+          - not_flag: MN_patron_ocupado
+          - not:
+              any:
+              - tag: ZAN
+              - tag: ZWE
+              - tag: ZWI
+              - tag: ZWM
+              - tag: ZWB
+          - any:
+            - war_with: ASC
+            - tag: NRE
+            - flag: MN_faccion_VLH
+        effects:
+        - effect: event
+          id: meganations_patrones.3
+          days: 2
+    - effect: if
+      when:
+        war_with: HSN
+      then:
+      - effect: every_country
+        when:
+          all:
+          - not:
+              tag: HSN
+          - not:
+              war_with: ROOT
+          - not:
+              in_faction_with: HSN
+          - not_flag: MN_patron_ocupado
+          - not:
+              any:
+              - tag: ZAN
+              - tag: ZWE
+              - tag: ZWI
+              - tag: ZWM
+              - tag: ZWB
+          - any:
+            - war_with: HSN
+            - tag: SHD
+            - flag: MN_faccion_CDM
+        effects:
+        - effect: event
+          id: meganations_patrones.4
+          days: 2
+    - effect: if
+      when:
+        war_with: NAS
+      then:
+      - effect: every_country
+        when:
+          all:
+          - not:
+              tag: NAS
+          - not:
+              war_with: ROOT
+          - not:
+              in_faction_with: NAS
+          - not_flag: MN_patron_ocupado
+          - not:
+              any:
+              - tag: ZAN
+              - tag: ZWE
+              - tag: ZWI
+              - tag: ZWM
+              - tag: ZWB
+          - any:
+            - war_with: NAS
+            - tag: EFE
+        effects:
+        - effect: event
+          id: meganations_patrones.5
+          days: 2
+    - effect: if
+      when:
+        war_with: SHD
+      then:
+      - effect: every_country
+        when:
+          all:
+          - not:
+              tag: SHD
+          - not:
+              war_with: ROOT
+          - not:
+              in_faction_with: SHD
+          - not_flag: MN_patron_ocupado
+          - not:
+              any:
+              - tag: ZAN
+              - tag: ZWE
+              - tag: ZWI
+              - tag: ZWM
+              - tag: ZWB
+          - any:
+            - war_with: SHD
+            - tag: HSN
+            - flag: MN_faccion_CRM
+        effects:
+        - effect: event
+          id: meganations_patrones.6
+          days: 2
+    - effect: if
+      when:
+        war_with: APF
+      then:
+      - effect: every_country
+        when:
+          all:
+          - not:
+              tag: APF
+          - not:
+              war_with: ROOT
+          - not:
+              in_faction_with: APF
+          - not_flag: MN_patron_ocupado
+          - not:
+              any:
+              - tag: ZAN
+              - tag: ZWE
+              - tag: ZWI
+              - tag: ZWM
+              - tag: ZWB
+          - any:
+            - war_with: APF
+            - tag: NRE
+            - flag: MN_faccion_FNA
+            - flag: MN_faccion_KGO
+        effects:
+        - effect: event
+          id: meganations_patrones.7
+          days: 2
+    - effect: if
+      when:
+        war_with: NRE
+      then:
+      - effect: every_country
+        when:
+          all:
+          - not:
+              tag: NRE
+          - not:
+              war_with: ROOT
+          - not:
+              in_faction_with: NRE
+          - not_flag: MN_patron_ocupado
+          - not:
+              any:
+              - tag: ZAN
+              - tag: ZWE
+              - tag: ZWI
+              - tag: ZWM
+              - tag: ZWB
+          - any:
+            - war_with: NRE
+            - tag: ASC
+            - tag: APF
+            - flag: MN_faccion_ORI
+        effects:
+        - effect: event
+          id: meganations_patrones.8
+          days: 2
+  categories:
+  - id: MN_guerra_larga_category
+    country:
+    - ZAN
+    - ZWE
+    - ZWI
+    - ZWM
+    - ZWB
+    visible:
+      flag: MN_gl_activa
+    icon_prefer:
+    - generic_military
+    - generic_army_support
+    - generic_prepare_civil_war
+    name:
+      english: The Long War
+      spanish: La Guerra Larga
+    desc:
+      english: 'Resistance: [?MN_gl_res|0] / 100\n\nEvery month at war with a great power adds 2 Resistance, and 2 more while
+        the enemy holds our land. In peace it drops by 1.\nKEPT, it teaches the militias: up to +20% defence, +10% organisation,
+        -40% to the enemy''s air superiority and -20% attrition.\nSPENT, it buys what the frontier needs right now. Spending
+        it weakens the long war; keeping it means waiting.'
+      spanish: 'Resistencia: [?MN_gl_res|0] / 100\n\nCada mes en guerra contra una gran potencia suma 2 de Resistencia, y
+        2 más mientras el enemigo tenga tierra nuestra. En paz baja 1.\nGUARDADA, les enseña a las milicias: hasta +20% de
+        defensa, +10% de organización, -40% a la superioridad aérea enemiga y -20% de desgaste.\nGASTADA, compra lo que la
+        frontera necesita ya. Gastarla debilita la guerra larga; guardarla es esperar.'
+    src: user_request
+    decisions:
+    - id: MN_gl_pedir_ayuda_ya
+      name:
+        english: Send Envoys Abroad
+        spanish: Mandar Emisarios Afuera
+      desc:
+        english: 'Envoys to every power that would like to see our enemy bleed: its sworn rivals, those already at war with
+          it and the dissidents who broke away from it (Meridian against the Union, the Front against the Federation...).
+          Each one decides what to send, if anything.'
+        spanish: 'Emisarios a cada potencia que quiera ver sangrar a nuestro enemigo: sus rivales jurados, los que ya le hacen
+          la guerra y los disidentes que se le separaron (Meridian contra la Unión, el Frente contra la Federación...). Cada
+          uno decide qué manda, si manda algo.'
+      icon_prefer:
+      - generic_political_actions
+      - generic_trade
+      cost: 50
+      cooldown_days: 120
+      available:
+        any:
+        - war_with: EFE
+        - war_with: FCU
+        - war_with: ASC
+        - war_with: HSN
+        - war_with: NAS
+        - war_with: SHD
+        - war_with: APF
+        - war_with: NRE
+      effects:
+      - effect: flag
+        value: MN_patron_pide
+        days: 150
+      - effect: run
+        value: MN_gl_pedir_ayuda
+      ai:
+        factor: 5
+      src: user_request
+    - id: MN_gl_cohetes
+      name:
+        english: Shoulder-Fired Missiles
+        spanish: Misiles de Hombro
+      desc:
+        english: Smuggled launchers for every squad. For four months enemy air superiority counts for 35% less and our defence
+          rises 5%. Costs 15 Resistance.
+        spanish: Lanzadores de contrabando para cada escuadra. Durante cuatro meses la superioridad aérea enemiga vale 35%
+          menos y nuestra defensa sube 5%. Cuesta 15 de Resistencia.
+      icon_prefer:
+      - generic_air
+      - generic_army_support
+      cost: 25
+      cooldown_days: 120
+      available:
+        variable_at_least:
+          var: MN_gl_res
+          value: 15
+      effects:
+      - effect: add_variable
+        var: MN_gl_res
+        value: -15
+      - effect: dynamic_modifier
+        id: MEGANATIONS_gl_cohetes
+        days: 120
+      ai:
+        factor: 10
+      src: user_request
+    - id: MN_gl_contrabando
+      name:
+        english: The Enemy of My Enemy
+        spanish: El Enemigo de mi Enemigo
+      desc:
+        english: The great powers that hate our enemy look the other way while their arms dealers sell to us. 4,000 rifles,
+          800 support kits, 400 guns, 300 anti-tank and 300 anti-air weapons. Costs 20 Resistance.
+        spanish: Las potencias que odian a nuestro enemigo miran para otro lado mientras sus traficantes nos venden. 4.000
+          fusiles, 800 equipos de apoyo, 400 cañones, 300 antitanques y 300 antiaéreos. Cuesta 20 de Resistencia.
+      icon_prefer:
+      - generic_industry
+      - generic_trade
+      cost: 50
+      cooldown_days: 180
+      available:
+        variable_at_least:
+          var: MN_gl_res
+          value: 20
+      effects:
+      - effect: add_variable
+        var: MN_gl_res
+        value: -20
+      - effect: equipment
+        type: infantry_equipment
+        amount: 4000
+      - effect: equipment
+        type: support_equipment
+        amount: 800
+      - effect: equipment
+        type: artillery_equipment
+        amount: 400
+      - effect: equipment
+        type: anti_tank_equipment
+        amount: 300
+      - effect: equipment
+        type: anti_air_equipment
+        amount: 300
+      ai:
+        factor: 10
+      src: user_request
+    - id: MN_gl_tierra_quemada
+      name:
+        english: Scorched Earth
+        spanish: Tierra Quemada
+      desc:
+        english: Only while the enemy holds part of our land. Six months of +15% defence and +10% organisation; our own people
+          pay for it (-5% stability). Costs 25 Resistance.
+        spanish: Solo mientras el enemigo tenga parte de nuestra tierra. Seis meses de +15% de defensa y +10% de organización;
+          lo paga nuestra propia gente (-5% de estabilidad). Cuesta 25 de Resistencia.
+      icon_prefer:
+      - generic_prepare_civil_war
+      - generic_military
+      cost: 25
+      cooldown_days: 180
+      available:
+        all:
+        - variable_at_least:
+            var: MN_gl_res
+            value: 25
+        - surrender_at_least: 0.05
+      effects:
+      - effect: add_variable
+        var: MN_gl_res
+        value: -25
+      - effect: dynamic_modifier
+        id: MEGANATIONS_gl_tierra_quemada
+        days: 180
+      ai:
+        factor: 5
+      src: user_request
+    - id: MN_gl_leva
+      name:
+        english: The Villages Send Their Sons
+        spanish: Los Pueblos Mandan a sus Hijos
+      desc:
+        english: Every village sends who it can spare, and some it cannot. 150,000 men; war support -3%. Costs 10 Resistance.
+        spanish: Cada pueblo manda a los que puede, y a algunos que no. 150.000 hombres; apoyo a la guerra -3%. Cuesta 10
+          de Resistencia.
+      icon_prefer:
+      - generic_army_support
+      - generic_military
+      cost: 25
+      cooldown_days: 90
+      available:
+        variable_at_least:
+          var: MN_gl_res
+          value: 10
+      effects:
+      - effect: add_variable
+        var: MN_gl_res
+        value: -10
+      - effect: add_manpower
+        value: 150000
+      - effect: add_war_support
+        value: -0.03
+      ai:
+        factor: 5
+      src: user_request
+    - id: MN_gl_emboscadas
+      name:
+        english: Raids Behind the Lines
+        spanish: Emboscadas en la Retaguardia
+      desc:
+        english: 'Before an offensive: four months of +10% attack and +10% breakthrough. Costs 20 Resistance.'
+        spanish: 'Antes de una ofensiva: cuatro meses de +10% de ataque y +10% de ruptura. Cuesta 20 de Resistencia.'
+      icon_prefer:
+      - generic_military
+      - generic_army_support
+      cost: 25
+      cooldown_days: 120
+      available:
+        variable_at_least:
+          var: MN_gl_res
+          value: 20
+      effects:
+      - effect: add_variable
+        var: MN_gl_res
+        value: -20
+      - effect: dynamic_modifier
+        id: MEGANATIONS_gl_emboscadas
+        days: 120
+      ai:
+        factor: 5
+      src: user_request
+    - id: MN_gl_puente_africano
+      name:
+        english: The African Bridge
+        spanish: El Puente Africano
+      desc:
+        english: 'The frontier''s cores are in Africa. Six months of convoys and cargo planes to every front: +10% speed,
+          -15% supply use, +5% organisation and 100,000 men from the cores. Costs 15 Resistance.'
+        spanish: 'Los núcleos de la frontera están en África. Seis meses de convoyes y aviones de carga a cada frente: +10%
+          de velocidad, -15% de consumo de suministros, +5% de organización y 100.000 hombres de los núcleos. Cuesta 15 de
+          Resistencia.'
+      icon_prefer:
+      - generic_naval
+      - generic_trade
+      - generic_army_support
+      cost: 50
+      cooldown_days: 180
+      visible:
+        tag: ZAN
+      available:
+        variable_at_least:
+          var: MN_gl_res
+          value: 15
+      effects:
+      - effect: add_variable
+        var: MN_gl_res
+        value: -15
+      - effect: dynamic_modifier
+        id: MEGANATIONS_gl_puente_africano
+        days: 180
+      - effect: add_manpower
+        value: 100000
+      ai:
+        factor: 5
+      src: user_request
+events:
+  namespaces:
+    meganations_patrones:
+      country: null
+      events:
+      - id: 1
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: A War That Suits Us
+          spanish: Una Guerra que nos Conviene
+        desc:
+          english: '[From.GetName] is still fighting the Empire. Their envoys came with a list: rifles, guns, officers, money,
+            whatever we can spare.\n\nEvery bullet they fire is one the Empire cannot spend somewhere else. Nobody has to
+            know where the crates came from.'
+          spanish: '[From.GetName] sigue peleando contra el Imperio. Sus emisarios llegaron con una lista: fusiles, cañones,
+            oficiales, plata, lo que podamos dar.\n\nCada bala que disparan es una que el Imperio no puede gastar en otro
+            lado. Nadie tiene por qué saber de dónde salieron los cajones.'
+        options:
+        - name:
+            english: Send weapons.
+            spanish: Mandar armas.
+          ai_chance:
+            base: 30
+            modifiers:
+            - factor: 2
+              when:
+                war_with: EFE
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: send_equipment
+            type: infantry_equipment
+            amount: 3000
+            target: FROM
+          - effect: send_equipment
+            type: artillery_equipment
+            amount: 300
+            target: FROM
+          - effect: send_equipment
+            type: anti_tank_equipment
+            amount: 200
+            target: FROM
+          - effect: send_equipment
+            type: anti_air_equipment
+            amount: 200
+            target: FROM
+          - effect: add_political_power
+            value: -40
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_armas
+              days: 180
+          - effect: event
+            id: meganations_patrones.20
+            days: 3
+            target: FROM
+        - name:
+            english: Send advisers.
+            spanish: Mandar asesores.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_asesores
+              days: 365
+          - effect: event
+            id: meganations_patrones.21
+            days: 3
+            target: FROM
+        - name:
+            english: Open a line of credit.
+            spanish: Abrirles una línea de crédito.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_creditos
+              days: 180
+          - effect: event
+            id: meganations_patrones.22
+            days: 3
+            target: FROM
+        - name:
+            english: It is not our war.
+            spanish: No es nuestra guerra.
+          ai_chance: 30
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 60
+      - id: 2
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: A War That Suits Us
+          spanish: Una Guerra que nos Conviene
+        desc:
+          english: '[From.GetName] is still fighting the Union. Their envoys came with a list: rifles, guns, officers, money,
+            whatever we can spare.\n\nEvery bullet they fire is one the Union cannot spend somewhere else. Nobody has to know
+            where the crates came from.'
+          spanish: '[From.GetName] sigue peleando contra la Unión. Sus emisarios llegaron con una lista: fusiles, cañones,
+            oficiales, plata, lo que podamos dar.\n\nCada bala que disparan es una que la Unión no puede gastar en otro lado.
+            Nadie tiene por qué saber de dónde salieron los cajones.'
+        options:
+        - name:
+            english: Send weapons.
+            spanish: Mandar armas.
+          ai_chance:
+            base: 30
+            modifiers:
+            - factor: 2
+              when:
+                war_with: FCU
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: send_equipment
+            type: infantry_equipment
+            amount: 3000
+            target: FROM
+          - effect: send_equipment
+            type: artillery_equipment
+            amount: 300
+            target: FROM
+          - effect: send_equipment
+            type: anti_tank_equipment
+            amount: 200
+            target: FROM
+          - effect: send_equipment
+            type: anti_air_equipment
+            amount: 200
+            target: FROM
+          - effect: add_political_power
+            value: -40
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_armas
+              days: 180
+          - effect: event
+            id: meganations_patrones.20
+            days: 3
+            target: FROM
+        - name:
+            english: Send advisers.
+            spanish: Mandar asesores.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_asesores
+              days: 365
+          - effect: event
+            id: meganations_patrones.21
+            days: 3
+            target: FROM
+        - name:
+            english: Open a line of credit.
+            spanish: Abrirles una línea de crédito.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_creditos
+              days: 180
+          - effect: event
+            id: meganations_patrones.22
+            days: 3
+            target: FROM
+        - name:
+            english: It is not our war.
+            spanish: No es nuestra guerra.
+          ai_chance: 30
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 60
+      - id: 3
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: A War That Suits Us
+          spanish: Una Guerra que nos Conviene
+        desc:
+          english: '[From.GetName] is still fighting the Commune. Their envoys came with a list: rifles, guns, officers, money,
+            whatever we can spare.\n\nEvery bullet they fire is one the Commune cannot spend somewhere else. Nobody has to
+            know where the crates came from.'
+          spanish: '[From.GetName] sigue peleando contra la Comuna. Sus emisarios llegaron con una lista: fusiles, cañones,
+            oficiales, plata, lo que podamos dar.\n\nCada bala que disparan es una que la Comuna no puede gastar en otro lado.
+            Nadie tiene por qué saber de dónde salieron los cajones.'
+        options:
+        - name:
+            english: Send weapons.
+            spanish: Mandar armas.
+          ai_chance:
+            base: 30
+            modifiers:
+            - factor: 2
+              when:
+                war_with: ASC
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: send_equipment
+            type: infantry_equipment
+            amount: 3000
+            target: FROM
+          - effect: send_equipment
+            type: artillery_equipment
+            amount: 300
+            target: FROM
+          - effect: send_equipment
+            type: anti_tank_equipment
+            amount: 200
+            target: FROM
+          - effect: send_equipment
+            type: anti_air_equipment
+            amount: 200
+            target: FROM
+          - effect: add_political_power
+            value: -40
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_armas
+              days: 180
+          - effect: event
+            id: meganations_patrones.20
+            days: 3
+            target: FROM
+        - name:
+            english: Send advisers.
+            spanish: Mandar asesores.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_asesores
+              days: 365
+          - effect: event
+            id: meganations_patrones.21
+            days: 3
+            target: FROM
+        - name:
+            english: Open a line of credit.
+            spanish: Abrirles una línea de crédito.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_creditos
+              days: 180
+          - effect: event
+            id: meganations_patrones.22
+            days: 3
+            target: FROM
+        - name:
+            english: It is not our war.
+            spanish: No es nuestra guerra.
+          ai_chance: 30
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 60
+      - id: 4
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: A War That Suits Us
+          spanish: Una Guerra que nos Conviene
+        desc:
+          english: '[From.GetName] is still fighting the High Seas. Their envoys came with a list: rifles, guns, officers,
+            money, whatever we can spare.\n\nEvery bullet they fire is one the High Seas cannot spend somewhere else. Nobody
+            has to know where the crates came from.'
+          spanish: '[From.GetName] sigue peleando contra la Alta Mar. Sus emisarios llegaron con una lista: fusiles, cañones,
+            oficiales, plata, lo que podamos dar.\n\nCada bala que disparan es una que la Alta Mar no puede gastar en otro
+            lado. Nadie tiene por qué saber de dónde salieron los cajones.'
+        options:
+        - name:
+            english: Send weapons.
+            spanish: Mandar armas.
+          ai_chance:
+            base: 30
+            modifiers:
+            - factor: 2
+              when:
+                war_with: HSN
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: send_equipment
+            type: infantry_equipment
+            amount: 3000
+            target: FROM
+          - effect: send_equipment
+            type: artillery_equipment
+            amount: 300
+            target: FROM
+          - effect: send_equipment
+            type: anti_tank_equipment
+            amount: 200
+            target: FROM
+          - effect: send_equipment
+            type: anti_air_equipment
+            amount: 200
+            target: FROM
+          - effect: add_political_power
+            value: -40
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_armas
+              days: 180
+          - effect: event
+            id: meganations_patrones.20
+            days: 3
+            target: FROM
+        - name:
+            english: Send advisers.
+            spanish: Mandar asesores.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_asesores
+              days: 365
+          - effect: event
+            id: meganations_patrones.21
+            days: 3
+            target: FROM
+        - name:
+            english: Open a line of credit.
+            spanish: Abrirles una línea de crédito.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_creditos
+              days: 180
+          - effect: event
+            id: meganations_patrones.22
+            days: 3
+            target: FROM
+        - name:
+            english: It is not our war.
+            spanish: No es nuestra guerra.
+          ai_chance: 30
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 60
+      - id: 5
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: A War That Suits Us
+          spanish: Una Guerra que nos Conviene
+        desc:
+          english: '[From.GetName] is still fighting the Sun Kingdom. Their envoys came with a list: rifles, guns, officers,
+            money, whatever we can spare.\n\nEvery bullet they fire is one the Sun Kingdom cannot spend somewhere else. Nobody
+            has to know where the crates came from.'
+          spanish: '[From.GetName] sigue peleando contra el Reino del Sol. Sus emisarios llegaron con una lista: fusiles,
+            cañones, oficiales, plata, lo que podamos dar.\n\nCada bala que disparan es una que el Reino del Sol no puede
+            gastar en otro lado. Nadie tiene por qué saber de dónde salieron los cajones.'
+        options:
+        - name:
+            english: Send weapons.
+            spanish: Mandar armas.
+          ai_chance:
+            base: 30
+            modifiers:
+            - factor: 2
+              when:
+                war_with: NAS
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: send_equipment
+            type: infantry_equipment
+            amount: 3000
+            target: FROM
+          - effect: send_equipment
+            type: artillery_equipment
+            amount: 300
+            target: FROM
+          - effect: send_equipment
+            type: anti_tank_equipment
+            amount: 200
+            target: FROM
+          - effect: send_equipment
+            type: anti_air_equipment
+            amount: 200
+            target: FROM
+          - effect: add_political_power
+            value: -40
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_armas
+              days: 180
+          - effect: event
+            id: meganations_patrones.20
+            days: 3
+            target: FROM
+        - name:
+            english: Send advisers.
+            spanish: Mandar asesores.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_asesores
+              days: 365
+          - effect: event
+            id: meganations_patrones.21
+            days: 3
+            target: FROM
+        - name:
+            english: Open a line of credit.
+            spanish: Abrirles una línea de crédito.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_creditos
+              days: 180
+          - effect: event
+            id: meganations_patrones.22
+            days: 3
+            target: FROM
+        - name:
+            english: It is not our war.
+            spanish: No es nuestra guerra.
+          ai_chance: 30
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 60
+      - id: 6
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: A War That Suits Us
+          spanish: Una Guerra que nos Conviene
+        desc:
+          english: '[From.GetName] is still fighting the Directorate. Their envoys came with a list: rifles, guns, officers,
+            money, whatever we can spare.\n\nEvery bullet they fire is one the Directorate cannot spend somewhere else. Nobody
+            has to know where the crates came from.'
+          spanish: '[From.GetName] sigue peleando contra el Directorio. Sus emisarios llegaron con una lista: fusiles, cañones,
+            oficiales, plata, lo que podamos dar.\n\nCada bala que disparan es una que el Directorio no puede gastar en otro
+            lado. Nadie tiene por qué saber de dónde salieron los cajones.'
+        options:
+        - name:
+            english: Send weapons.
+            spanish: Mandar armas.
+          ai_chance:
+            base: 30
+            modifiers:
+            - factor: 2
+              when:
+                war_with: SHD
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: send_equipment
+            type: infantry_equipment
+            amount: 3000
+            target: FROM
+          - effect: send_equipment
+            type: artillery_equipment
+            amount: 300
+            target: FROM
+          - effect: send_equipment
+            type: anti_tank_equipment
+            amount: 200
+            target: FROM
+          - effect: send_equipment
+            type: anti_air_equipment
+            amount: 200
+            target: FROM
+          - effect: add_political_power
+            value: -40
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_armas
+              days: 180
+          - effect: event
+            id: meganations_patrones.20
+            days: 3
+            target: FROM
+        - name:
+            english: Send advisers.
+            spanish: Mandar asesores.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_asesores
+              days: 365
+          - effect: event
+            id: meganations_patrones.21
+            days: 3
+            target: FROM
+        - name:
+            english: Open a line of credit.
+            spanish: Abrirles una línea de crédito.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_creditos
+              days: 180
+          - effect: event
+            id: meganations_patrones.22
+            days: 3
+            target: FROM
+        - name:
+            english: It is not our war.
+            spanish: No es nuestra guerra.
+          ai_chance: 30
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 60
+      - id: 7
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: A War That Suits Us
+          spanish: Una Guerra que nos Conviene
+        desc:
+          english: '[From.GetName] is still fighting the Federation. Their envoys came with a list: rifles, guns, officers,
+            money, whatever we can spare.\n\nEvery bullet they fire is one the Federation cannot spend somewhere else. Nobody
+            has to know where the crates came from.'
+          spanish: '[From.GetName] sigue peleando contra la Federación. Sus emisarios llegaron con una lista: fusiles, cañones,
+            oficiales, plata, lo que podamos dar.\n\nCada bala que disparan es una que la Federación no puede gastar en otro
+            lado. Nadie tiene por qué saber de dónde salieron los cajones.'
+        options:
+        - name:
+            english: Send weapons.
+            spanish: Mandar armas.
+          ai_chance:
+            base: 30
+            modifiers:
+            - factor: 2
+              when:
+                war_with: APF
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: send_equipment
+            type: infantry_equipment
+            amount: 3000
+            target: FROM
+          - effect: send_equipment
+            type: artillery_equipment
+            amount: 300
+            target: FROM
+          - effect: send_equipment
+            type: anti_tank_equipment
+            amount: 200
+            target: FROM
+          - effect: send_equipment
+            type: anti_air_equipment
+            amount: 200
+            target: FROM
+          - effect: add_political_power
+            value: -40
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_armas
+              days: 180
+          - effect: event
+            id: meganations_patrones.20
+            days: 3
+            target: FROM
+        - name:
+            english: Send advisers.
+            spanish: Mandar asesores.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_asesores
+              days: 365
+          - effect: event
+            id: meganations_patrones.21
+            days: 3
+            target: FROM
+        - name:
+            english: Open a line of credit.
+            spanish: Abrirles una línea de crédito.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_creditos
+              days: 180
+          - effect: event
+            id: meganations_patrones.22
+            days: 3
+            target: FROM
+        - name:
+            english: It is not our war.
+            spanish: No es nuestra guerra.
+          ai_chance: 30
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 60
+      - id: 8
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: A War That Suits Us
+          spanish: Una Guerra que nos Conviene
+        desc:
+          english: '[From.GetName] is still fighting Rome. Their envoys came with a list: rifles, guns, officers, money, whatever
+            we can spare.\n\nEvery bullet they fire is one Rome cannot spend somewhere else. Nobody has to know where the
+            crates came from.'
+          spanish: '[From.GetName] sigue peleando contra Roma. Sus emisarios llegaron con una lista: fusiles, cañones, oficiales,
+            plata, lo que podamos dar.\n\nCada bala que disparan es una que Roma no puede gastar en otro lado. Nadie tiene
+            por qué saber de dónde salieron los cajones.'
+        options:
+        - name:
+            english: Send weapons.
+            spanish: Mandar armas.
+          ai_chance:
+            base: 30
+            modifiers:
+            - factor: 2
+              when:
+                war_with: NRE
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: send_equipment
+            type: infantry_equipment
+            amount: 3000
+            target: FROM
+          - effect: send_equipment
+            type: artillery_equipment
+            amount: 300
+            target: FROM
+          - effect: send_equipment
+            type: anti_tank_equipment
+            amount: 200
+            target: FROM
+          - effect: send_equipment
+            type: anti_air_equipment
+            amount: 200
+            target: FROM
+          - effect: add_political_power
+            value: -40
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_armas
+              days: 180
+          - effect: event
+            id: meganations_patrones.20
+            days: 3
+            target: FROM
+        - name:
+            english: Send advisers.
+            spanish: Mandar asesores.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_asesores
+              days: 365
+          - effect: event
+            id: meganations_patrones.21
+            days: 3
+            target: FROM
+        - name:
+            english: Open a line of credit.
+            spanish: Abrirles una línea de crédito.
+          ai_chance: 25
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 120
+          - effect: add_political_power
+            value: -25
+          - effect: scope
+            target: FROM
+            effects:
+            - effect: dynamic_modifier
+              id: MEGANATIONS_patrocinio_creditos
+              days: 180
+          - effect: event
+            id: meganations_patrones.22
+            days: 3
+            target: FROM
+        - name:
+            english: It is not our war.
+            spanish: No es nuestra guerra.
+          ai_chance: 30
+          effects:
+          - effect: flag
+            value: MN_patron_ocupado
+            days: 60
+      - id: 20
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: Crates from [From.GetName]
+          spanish: Cajones de [From.GetName]
+        desc:
+          english: 'Trucks without plates crossed the line at night: rifles, guns, anti-tank and anti-air weapons, all with
+            the serial numbers filed off. [From.GetName] says it knows nothing about it. +5 Resistance.'
+          spanish: 'Camiones sin patente cruzaron la línea de noche: fusiles, cañones, antitanques y antiaéreos, todos con
+            el número de serie limado. [From.GetName] dice que no sabe nada. +5 de Resistencia.'
+        options:
+        - name:
+            english: To the front, today.
+            spanish: Al frente, hoy mismo.
+          effects:
+          - effect: add_variable
+            var: MN_gl_res
+            value: 5
+      - id: 21
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: Officers from [From.GetName]
+          spanish: Oficiales de [From.GetName]
+        desc:
+          english: A dozen officers without insignia arrived with maps better than ours. They will not fight; they will teach.
+            A year of foreign advisers. +5 Resistance.
+          spanish: Llegó una docena de oficiales sin insignias, con mapas mejores que los nuestros. No van a pelear; van a
+            enseñar. Un año de asesores extranjeros. +5 de Resistencia.
+        options:
+        - name:
+            english: Put them to work.
+            spanish: Que se pongan a trabajar.
+          effects:
+          - effect: add_variable
+            var: MN_gl_res
+            value: 5
+      - id: 22
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: Money from [From.GetName]
+          spanish: Plata de [From.GetName]
+        desc:
+          english: The money came through three banks that do not exist and a fourth that should not. Six months of foreign
+            credit for the factories. +5 Resistance.
+          spanish: La plata llegó por tres bancos que no existen y un cuarto que no debería. Seis meses de crédito extranjero
+            para las fábricas. +5 de Resistencia.
+        options:
+        - name:
+            english: Spend it before they change their minds.
+            spanish: Gastarla antes de que cambien de idea.
+          effects:
+          - effect: add_variable
+            var: MN_gl_res
+            value: 5
+      - id: 30
+        trigger: effect
+        picture: GFX_report_event_generic_rally
+        src: user_request
+        title:
+          english: A Region Lost
+          spanish: Una Región Perdida
+        desc:
+          english: 'The enemy took another region. The survivors who made it back all tell the same story, and each one learned
+            something different.\n\nEach scar is permanent (up to 10): sky (-5% enemy air superiority and 150 anti-air guns),
+            steel (+3% defence and 150 anti-tank guns) or ground (+5% construction speed).'
+          spanish: 'El enemigo se quedó con otra región. Los que volvieron cuentan la misma historia, y cada uno aprendió
+            algo distinto.\n\nCada cicatriz es permanente (hasta 10): el cielo (-5% a la superioridad aérea enemiga y 150
+            antiaéreos), el acero (+3% de defensa y 150 antitanques) o la tierra (+5% de velocidad de construcción).'
+        options:
+        - ai_chance: 35
+          effects:
+          - effect: add_variable
+            var: MN_cic_aire
+            value: 1
+          - effect: add_variable
+            var: MN_cic_total
+            value: 1
+          - effect: math
+            ops: &id007
+            - *id001
+            - *id002
+            - *id003
+            - *id004
+            - *id005
+            - *id006
+          - effect: equipment
+            type: anti_air_equipment
+            amount: 150
+          name:
+            english: We learned to hide from the sky.
+            spanish: Aprendimos a escondernos del cielo.
+        - ai_chance: 35
+          effects:
+          - effect: add_variable
+            var: MN_cic_acero
+            value: 1
+          - effect: add_variable
+            var: MN_cic_total
+            value: 1
+          - effect: math
+            ops: *id007
+          - effect: equipment
+            type: anti_tank_equipment
+            amount: 150
+          name:
+            english: We learned to stop the steel.
+            spanish: Aprendimos a parar el acero.
+        - ai_chance: 30
+          effects:
+          - effect: add_variable
+            var: MN_cic_tierra
+            value: 1
+          - effect: add_variable
+            var: MN_cic_total
+            value: 1
+          - effect: math
+            ops: *id007
+          name:
+            english: We learned to rebuild anywhere.
+            spanish: Aprendimos a reconstruir en cualquier lado.

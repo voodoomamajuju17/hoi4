@@ -7294,6 +7294,39 @@ def test_rasgos_mando() -> None:
     check("cada rasgo tiene ícono nuevo", not faltan, str(faltan))
     check("las piezas del panel", all((piel / "trait_window" / f).exists() for f in arte.PANEL), str(arte.PANEL))
 
+def test_guerra_larga() -> None:
+    """2026-12-12 ("pasado 2103 los bonus podrían aumentar, o al menos ser interesantes"; "hacé las 3: me interesa
+    sobre todo que otras potencias se interesen por financiar la lucha anti FCU, incluso disidentes tipo
+    Meridian"): la Resistencia de las anarquías, sus patrocinadores y sus cicatrices."""
+    section("la guerra larga: resistencia, patrocinadores y cicatrices")
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        flat = lambda p: " ".join(p.read_text(encoding="utf-8-sig").split())
+        ganchos = " ".join(flat(p) for p in (mod / "common/on_actions").glob("*.txt"))
+        check("desde 2103, solo las cinco anarquías",
+              "date > 2103.1.1 OR = { tag = ZAN tag = ZWE tag = ZWI tag = ZWM tag = ZWB }" in ganchos)
+        ef = " ".join(flat(p) for p in (mod / "common/scripted_effects").glob("*.txt"))
+        pedir = ef[ef.index("MN_gl_pedir_ayuda = {"):][:20000]
+        fcu = pedir[pedir.index("has_war_with = FCU"):][:1500]
+        check("contra la Unión piden ayuda a su rival, a la Comuna, la Alta Mar, el Reino del Sol y a Meridian",
+              all(x in fcu for x in ("tag = EFE", "tag = ASC", "tag = HSN", "tag = NAS", "has_country_flag = MN_faccion_MRD",
+                                      "NOT = { has_war_with = ROOT }", "NOT = { is_in_faction_with = FCU }")), fcu)
+        ev = flat(mod / "events/meganations_patrones.txt")
+        check("el patrocinador elige: armas (de su depósito), asesores, créditos o nada",
+              ev.count("send_equipment = { type = infantry_equipment amount = 3000 target = FROM }") == 8
+              and "MEGANATIONS_patrocinio_asesores" in ev and "MEGANATIONS_patrocinio_creditos" in ev)
+        check("las cicatrices: tres caminos al perder regiones", "id = meganations_patrones.30 " in ev
+              and "MN_cic_aire" in ev and "MN_cic_acero" in ev and "MN_cic_tierra" in ev)
+        dm = " ".join(flat(p) for p in (mod / "common/dynamic_modifiers").glob("*.txt"))
+        check("la Resistencia guardada da un bono que crece con ella",
+              "MEGANATIONS_guerra_larga = {" in dm and "army_defence_factor = MN_gl_def" in dm)
+        dec = " ".join(flat(p) for p in (mod / "common/decisions").glob("*.txt"))
+        check("las decisiones de la guerra larga, con el Puente Africano solo para las Tierras Sin Ley",
+              "MN_gl_pedir_ayuda_ya" in dec and "MN_gl_cohetes" in dec
+              and "tag = ZAN" in dec[dec.index("MN_gl_puente_africano"):][:600], dec[dec.index("MN_gl_puente_africano"):][:600])
+
+
 def test_japon_oficiales_y_ejercitos() -> None:
     """2026-12-08: los rasgos de los oficiales tienen ícono propio (no el mismo disco rojo) y los focos de ejército de
     las tres Casas dan 150.000 hombres, armas y equipo de apoyo."""
@@ -7879,6 +7912,7 @@ def main() -> int:
         test_loading_quotes,
         test_japon_oficiales_y_ejercitos,
         test_rasgos_mando,
+        test_guerra_larga,
         test_diplomacy,
         test_capitales_y_rebeliones,
         test_diversion,

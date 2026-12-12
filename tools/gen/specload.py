@@ -86,7 +86,9 @@ OVERLAY_FILES = ["22_mecanicas_v4.yaml", "23_rumbo_2120.yaml", "24_japon.yaml", 
                  "57_nueva_seleucia.yaml",
                  "58_eventos_facciones.yaml",
                  # 2026-12-05: Meridian y el Frente Nacionalista Africano con árbol propio
-                 "59_meridian.yaml", "60_frente_nacionalista.yaml", "61_sobreextension.yaml", "62_despues_de_la_selva.yaml"]
+                 "59_meridian.yaml", "60_frente_nacionalista.yaml", "61_sobreextension.yaml", "62_despues_de_la_selva.yaml",
+                 # 2026-12-12: La Guerra Larga de las anarquías (Resistencia, patrocinadores contra la FCU y los demás, cicatrices)
+                 "64_guerra_larga.yaml"]
 
 
 def merge_overlay(raw: dict[str, Any], overlay: dict[str, Any], filename: str) -> None:
