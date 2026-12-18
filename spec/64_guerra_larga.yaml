@@ -821,6 +821,7 @@ events:
         trigger: effect
         picture: GFX_report_event_generic_rally
         src: user_request
+        art: meganations_patrones_pedido
         title:
           english: A War That Suits Us
           spanish: Una Guerra que nos Conviene
@@ -925,6 +926,7 @@ events:
         trigger: effect
         picture: GFX_report_event_generic_rally
         src: user_request
+        art: meganations_patrones_pedido
         title:
           english: A War That Suits Us
           spanish: Una Guerra que nos Conviene
@@ -1029,6 +1031,7 @@ events:
         trigger: effect
         picture: GFX_report_event_generic_rally
         src: user_request
+        art: meganations_patrones_pedido
         title:
           english: A War That Suits Us
           spanish: Una Guerra que nos Conviene
@@ -1133,6 +1136,7 @@ events:
         trigger: effect
         picture: GFX_report_event_generic_rally
         src: user_request
+        art: meganations_patrones_pedido
         title:
           english: A War That Suits Us
           spanish: Una Guerra que nos Conviene
@@ -1237,6 +1241,7 @@ events:
         trigger: effect
         picture: GFX_report_event_generic_rally
         src: user_request
+        art: meganations_patrones_pedido
         title:
           english: A War That Suits Us
           spanish: Una Guerra que nos Conviene
@@ -1341,6 +1346,7 @@ events:
         trigger: effect
         picture: GFX_report_event_generic_rally
         src: user_request
+        art: meganations_patrones_pedido
         title:
           english: A War That Suits Us
           spanish: Una Guerra que nos Conviene
@@ -1445,6 +1451,7 @@ events:
         trigger: effect
         picture: GFX_report_event_generic_rally
         src: user_request
+        art: meganations_patrones_pedido
         title:
           english: A War That Suits Us
           spanish: Una Guerra que nos Conviene
@@ -1549,6 +1556,7 @@ events:
         trigger: effect
         picture: GFX_report_event_generic_rally
         src: user_request
+        art: meganations_patrones_pedido
         title:
           english: A War That Suits Us
           spanish: Una Guerra que nos Conviene

@@ -1,9 +1,79 @@
-# 3 pedidos - los ESPÍRITUS NACIONALES como AZULEJOS de cerámica esmaltada (2026-11-07)
+# 19 pedidos - los ESPÍRITUS NACIONALES como AZULEJOS de cerámica esmaltada (2026-11-07)
 # Sin los 22 de la prueba (0_ESPIRITUS_PRUEBA.txt). Cada uno con el esmalte de su nación (material).
 # Al volver reemplazan a los espíritus viejos. Sin imagen de referencia.
 # Consejo: un chat nuevo cada 15 pedidos; si deja de parecer un azulejo de verdad, pegale de nuevo
 # el `style` y el `material`.
-# Por nación: MEGANATIONS 2, ZRD 1
+# Por nación: MEGANATIONS 11, ZAN 7, ZRD 1
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZAN_frontera_endurecida_1
+filename: ZAN_frontera_endurecida_1.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: a cracked and chipped old tile repainted by hand in rust red and soot black over a faded blue pattern, survivor-made
+description: WHAT: national spirit 'The Hardened Frontier I'; what it is about: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZAN_frontera_endurecida_2
+filename: ZAN_frontera_endurecida_2.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: a cracked and chipped old tile repainted by hand in rust red and soot black over a faded blue pattern, survivor-made
+description: WHAT: national spirit 'The Hardened Frontier II'; what it is about: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZAN_frontera_endurecida_3
+filename: ZAN_frontera_endurecida_3.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: a cracked and chipped old tile repainted by hand in rust red and soot black over a faded blue pattern, survivor-made
+description: WHAT: national spirit 'The Hardened Frontier III'; what it is about: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZAN_frontera_endurecida_4
+filename: ZAN_frontera_endurecida_4.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: a cracked and chipped old tile repainted by hand in rust red and soot black over a faded blue pattern, survivor-made
+description: WHAT: national spirit 'The Hardened Frontier IV'; what it is about: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZAN_frontera_endurecida_5
+filename: ZAN_frontera_endurecida_5.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: a cracked and chipped old tile repainted by hand in rust red and soot black over a faded blue pattern, survivor-made
+description: WHAT: national spirit 'The Hardened Frontier V'; what it is about: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZAN_frontera_endurecida_6
+filename: ZAN_frontera_endurecida_6.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: a cracked and chipped old tile repainted by hand in rust red and soot black over a faded blue pattern, survivor-made
+description: WHAT: national spirit 'The Hardened Frontier VI'; what it is about: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZAN_frontera_endurecida_7
+filename: ZAN_frontera_endurecida_7.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: a cracked and chipped old tile repainted by hand in rust red and soot black over a faded blue pattern, survivor-made
+description: WHAT: national spirit 'The Hardened Frontier VII'; what it is about: Every year the frontier holds, its people learn a little more about holding it. Veterans train the new levies, and the levies come back. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
 
 ASSET_REQUEST
 type: national_spirit_icon
@@ -33,4 +103,94 @@ size: 64x64 (o más grande con la misma proporción, cuadrada)
 style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
 material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
 description: WHAT: national spirit 'Overextension'; EXACT SUBJECT: an overstretched supply line: a long chain of garrison flags fading into the distance, the last links snapping. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_guerra_larga
+filename: MEGANATIONS_guerra_larga.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'The Long War'; EXACT SUBJECT: a battered militia helmet hanging on a rifle stuck upright in the ground, many tally marks scratched into the rifle stock. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_gl_cohetes
+filename: MEGANATIONS_gl_cohetes.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'Shoulder-Fired Missiles'; EXACT SUBJECT: a shoulder-fired anti-aircraft missile launcher pointed at the sky, a small exhaust flare at its mouth. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_gl_tierra_quemada
+filename: MEGANATIONS_gl_tierra_quemada.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'Scorched Earth'; EXACT SUBJECT: a burning wooden bridge over a dry riverbed, seen close up. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_gl_emboscadas
+filename: MEGANATIONS_gl_emboscadas.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'Raids Behind the Lines'; EXACT SUBJECT: a camouflaged fighter's eyes and rifle barrel peering out from tall dry grass. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_gl_puente_africano
+filename: MEGANATIONS_gl_puente_africano.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'The African Bridge'; EXACT SUBJECT: a cargo plane flying low over a convoy of trucks on a red dirt road, seen from the side. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_patrocinio_armas
+filename: MEGANATIONS_patrocinio_armas.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'Foreign Weapons'; EXACT SUBJECT: an open weapons crate with a rifle and a missile tube, its stencilled serial plate scraped blank. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_patrocinio_asesores
+filename: MEGANATIONS_patrocinio_asesores.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'Foreign Advisers'; EXACT SUBJECT: a plain military cap with the badge torn off, resting on a folded map. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_patrocinio_creditos
+filename: MEGANATIONS_patrocinio_creditos.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'Foreign Credit'; EXACT SUBJECT: a stack of plain banknotes held by a rubber band, with an anonymous bank card tucked under it. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_cicatrices
+filename: MEGANATIONS_cicatrices.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'The Scars'; EXACT SUBJECT: a weathered forearm with three healed scars across it, the hand gripping a rifle strap. Reduce it to ONE simple, bold motif for the tile.
 transparent_background: true

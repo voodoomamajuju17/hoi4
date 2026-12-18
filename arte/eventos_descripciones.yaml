@@ -16,6 +16,44 @@ composition: >-
   or vehicles, NO real country flags, NO watermark, NO frame or border.
 
 events:
+  # 2026-12-12: La Guerra Larga de las anarquías (spec/64_guerra_larga.yaml)
+  meganations_patrones_pedido: >-
+    "A War That Suits Us". TECHNIQUE: muted documentary photograph, cold office light, slight film grain. CAMERA: eye
+    level across a long dark conference table, 50 mm lens, shallow depth of field. FOCAL SUBJECT, centre: an envoy of
+    a ragged militia of the year 2100 standing at the far end of the table in a dusty field jacket with no insignia,
+    a scarf around the neck, holding out a thin folder; in front of the envoy on the table a handwritten list on a sheet of
+    paper and a battered rifle cartridge standing on end. FOREGROUND LEFT and RIGHT, out of focus: the backs of the
+    shoulders and hands of two officials of a rich great power in dark suits and a uniform with the insignia turned
+    away, one hand resting on a closed tablet. BACKGROUND: a tall window with a city of glass towers at dusk and a
+    wall screen showing only an abstract map with red arrows (no readable text). Mood: cold calculation, a deal nobody
+    will admit to.
+  meganations_patrones.20: >-
+    "Crates from Abroad". TECHNIQUE: night photograph lit only by truck headlights, hard shadows, high contrast.
+    CAMERA: low, from the ground at the back of a parked truck, looking along its open cargo bed. FOCAL SUBJECT: long
+    olive wooden and composite weapon crates being passed hand to hand by militia fighters in mixed civilian and
+    military clothes; one crate open showing rifles wrapped in oiled cloth and a shoulder-fired missile tube; the
+    serial-number plates on the crates scraped blank with a grinder (bright scratched metal). BACKGROUND: a dirt road
+    through scrubland, a second truck without plates, headlights flaring. No flags, no letters.
+  meganations_patrones.21: >-
+    "Advisers Without Insignia". TECHNIQUE: warm handheld photograph inside a canvas tent, lamp light, dust in the
+    air. CAMERA: over the table at chest height, 35 mm lens. FOCAL SUBJECT: a foreign officer in a clean plain combat
+    uniform with every badge and patch removed (pale rectangles where they were), pointing with a pen at a large
+    paper map weighted with stones, explaining to three militia commanders of very different peoples, one older man
+    with a grey beard, one young woman with a rifle slung, one man with a radio headset. Coffee cups, a satellite
+    tablet face down. BACKGROUND: the tent flap open on a dusty camp at sunset.
+  meganations_patrones.22: >-
+    "Money from Nowhere". TECHNIQUE: flat-lit close-up product photograph, sterile white and grey. CAMERA: straight
+    down onto a steel desk. FOCAL SUBJECT: a cheap rugged laptop showing only coloured bars and arrows, next to it
+    three identical anonymous bank cards of different colours with no logos, a stack of shrink-wrapped banknotes of
+    no real currency (plain abstract patterns, no numbers), a rubber stamp and a pen. One militia fighter's dusty hand
+    with a ring enters from the edge of the frame and slides a card toward the camera. No text anywhere.
+  meganations_patrones.30: >-
+    "A Region Lost". TECHNIQUE: expressive charcoal and ink drawing on rough grey paper, war sketchbook style, smudged
+    edges. CAMERA: from behind a low stone wall on a hill, looking down at a valley. FOCAL SUBJECT: three exhausted
+    militia survivors resting against the wall in the foreground right, one bandaged, one looking up at a dark shape
+    of aircraft in the sky, one cleaning a rifle; the faces are tired but not broken. BACKGROUND: the lost region
+    below, a small town with smoke rising and the long shapes of enemy armoured columns entering it along a road.
+    The mood is defeat that teaches, not despair.
   meganations_efe.300: >-
     "The Capital Falls to the Forest": the Ecofascist Empire's Green Guard rolls into a conquered foreign capital
     and nature swallows the city behind it. CAMERA: street level, low angle (about 1 metre high) looking slightly up
