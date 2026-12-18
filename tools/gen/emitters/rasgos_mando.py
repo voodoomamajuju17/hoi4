@@ -10,7 +10,7 @@ Tres partes:
      reemplaza al del juego. "paratrooper" pasa a llamarse mn_asalto_vertical (su nombre chocaba con el batallón de
      paracaidistas, que en el mod son los Hijos del Cóndor).
   2. Nombres, descripciones y títulos de las columnas (localisation/<idioma>/replace/).
-  3. Imagen: assets/ui/rasgos_piel/<ruta del juego>.png (dibujado por tools/arte/rasgos_mando.py) se escribe sobre
+  3. Imagen: assets/ui/rasgos_piel/<ruta del juego>.dds (dibujado por tools/arte/rasgos_mando.py) se escribe sobre
      la textura del juego con la misma ruta (.dds, .png o .tga), estirada a su tamaño: los íconos de los rasgos y
      las piezas del panel (fondo, placas, separadores, líneas del árbol, barra de experiencia).
 """
@@ -310,23 +310,26 @@ def emit(ctx: BuildContext) -> None:
     medida = _dims(ctx.vanilla.root / "gfx/interface/traits/trait_unknown.dds")
     if not all(medida):
         medida = (23, 33)
-    from PIL import Image
     base = ctx.spec.root.parent.joinpath(*NUEVOS)
     for tid in resultado["nuevos"]:
-        arte = base / f"{tid}.png"
+        arte = base / f"{tid}.dds"
         if not arte.exists():
             ctx.warn(f"rasgos de mando: falta el ícono {arte.name}")
             continue
         rel = f"gfx/interface/traits/meganations_mando/{tid}.dds"
-        escribir_dds(Image.open(arte).convert("RGBA").resize(medida, Image.LANCZOS), ctx.mod_root / rel)
+        escribir_a_medida(arte.read_bytes(), medida, ctx.mod_root / rel)
         ctx.track(ctx.mod_root / rel)
         sprites.add("spriteType", pdx.Block([("name", pdx.Quoted(f"GFX_trait_{tid}")), ("texturefile", pdx.Quoted(rel))]))
     if sprites.entries:
         ctx.write_script("interface/meganations_rasgos_mando.gfx", pdx.Block([("spriteTypes", sprites)]), source=SOURCE)
 
-    # 3. imagen
-    hechas = aplicar_piel(ctx)
-    ctx.note(f"rasgos de mando: {hechas} texturas del panel y de los íconos (assets/ui/rasgos_piel)")
+    # 3. imagen. 2026-12-18 ("No module named 'PIL'" frenó todo el armado): si algo de las imágenes falla, se avisa
+    # y el mod sale igual, con los íconos y el panel del juego
+    try:
+        hechas = aplicar_piel(ctx)
+        ctx.note(f"rasgos de mando: {hechas} texturas del panel y de los íconos (assets/ui/rasgos_piel)")
+    except Exception as exc:  # noqa: BLE001
+        ctx.warn(f"rasgos de mando: las imágenes del panel no se pudieron preparar ({exc}); quedan las del juego")
 
 
 def _dims(path: Path) -> tuple[int, int]:
@@ -347,55 +350,65 @@ def _dims(path: Path) -> tuple[int, int]:
     return 0, 0
 
 
-def escribir_dds(img, dest: Path) -> None:
-    """DDS sin comprimir A8R8G8B8, sin mipmaps (la interfaz no los usa)."""
-    img = img.convert("RGBA")
-    w, h = img.size
+def estirar_dds(data: bytes, nw: int, nh: int) -> bytes:
+    """2026-12-18 (reporte: "No module named 'PIL'" en la compu del usuario): el armado no usa Pillow. Las imágenes
+    vienen preparadas como DDS sin comprimir (A8R8G8B8, tools/arte/rasgos_mando.py) y acá solo se estiran a la medida
+    de la textura del juego: cada píxel nuevo es el promedio del rectángulo que le toca del original."""
+    h, w = struct.unpack_from("<II", data, 12)
+    src = data[128:128 + w * h * 4]
+    if (w, h) == (nw, nh):
+        return data[:128 + w * h * 4]
+    out = bytearray(nw * nh * 4)
+    for y in range(nh):
+        y0 = y * h // nh
+        y1 = max(y0 + 1, (y + 1) * h // nh)
+        for x in range(nw):
+            x0 = x * w // nw
+            x1 = max(x0 + 1, (x + 1) * w // nw)
+            acc = [0, 0, 0, 0]
+            n = 0
+            for yy in range(y0, y1):
+                fila = yy * w * 4
+                for xx in range(x0, x1):
+                    i = fila + xx * 4
+                    acc[0] += src[i]
+                    acc[1] += src[i + 1]
+                    acc[2] += src[i + 2]
+                    acc[3] += src[i + 3]
+                    n += 1
+            j = (y * nw + x) * 4
+            out[j:j + 4] = bytes(v // n for v in acc)
+    return cabecera_dds(nw, nh) + bytes(out)
+
+
+def cabecera_dds(w: int, h: int) -> bytes:
     flags = 0x1 | 0x2 | 0x4 | 0x1000 | 0x8
     cab = b"DDS " + struct.pack("<IIIIIII", 124, flags, h, w, w * 4, 0, 0) + b"\0" * 44
     cab += struct.pack("<IIIIIIII", 32, 0x41, 0, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000)
-    cab += struct.pack("<IIIII", 0x1000, 0, 0, 0, 0)
+    return cab + struct.pack("<IIIII", 0x1000, 0, 0, 0, 0)
+
+
+def escribir_a_medida(data: bytes, medida: tuple[int, int], dest: Path) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_bytes(cab + img.tobytes("raw", "BGRA"))
+    dest.write_bytes(estirar_dds(data, *medida))
 
 
 def aplicar_piel(ctx: BuildContext) -> int:
-    from PIL import Image
+    """assets/ui/rasgos_piel/<ruta del juego>.dds -> la misma ruta en el mod, a la medida de la textura del juego.
+    Solo texturas .dds del juego (los íconos y las piezas del panel lo son)."""
     base = ctx.spec.root.parent.joinpath(*PIEL)
     raiz = ctx.vanilla.root
     hechas = 0
     faltan: list[str] = []
-    for arte in sorted(base.glob("**/*.png")) if base.exists() else []:
-        rel = arte.relative_to(base).with_suffix("")
-        destino = None
-        for ext in (".dds", ".png", ".tga"):
-            cand = rel.with_suffix(ext).as_posix()
-            for p in [raiz / cand] + sorted((raiz / "dlc").glob(f"*/{cand}")):
-                if p.exists():
-                    destino = (cand, p)
-                    break
-            if destino:
-                break
-        if not destino:
-            faltan.append(rel.as_posix())
-            continue
-        cand, original = destino
-        w, h = _dims(original)
+    for arte in sorted(base.glob("**/*.dds")) if base.exists() else []:
+        rel = arte.relative_to(base).as_posix()
+        original = next((p for p in [raiz / rel] + sorted((raiz / "dlc").glob(f"*/{rel}")) if p.exists()), None)
+        w, h = _dims(original) if original else (0, 0)
         if not (w and h):
-            faltan.append(cand)
+            faltan.append(rel)
             continue
-        img = Image.open(arte).convert("RGBA")
-        if img.size != (w, h):
-            img = img.resize((w, h), Image.LANCZOS)
-        salida = ctx.mod_root / cand
-        salida.parent.mkdir(parents=True, exist_ok=True)
-        if cand.endswith(".dds"):
-            escribir_dds(img, salida)
-        elif cand.endswith(".png"):
-            img.save(salida)
-        else:
-            img.save(salida, format="TGA")
-        ctx.track(salida)
+        escribir_a_medida(arte.read_bytes(), (w, h), ctx.mod_root / rel)
+        ctx.track(ctx.mod_root / rel)
         hechas += 1
     if faltan:
         ctx.warn(f"rasgos de mando: {len(faltan)} texturas no existen en el juego instalado, no se usan: "

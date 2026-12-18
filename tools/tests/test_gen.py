@@ -7288,11 +7288,20 @@ def test_rasgos_mando() -> None:
     from tools.arte import rasgos_mando as arte
     piel = REPO_ROOT / "assets/ui/rasgos_piel/gfx/interface"
     rasgos = {**rasgos, **marina}
+    # 2026-12-18 ("No module named 'PIL'" en la compu del usuario): el armado usa DDS ya preparados, sin Pillow
     faltan = [t for t, x in rasgos.items() if not x.get("nuevo")
-              and not (piel / "traits" / f"{arte.TEXTURA.get(t, 'trait_' + t)}.png").exists()]
-    faltan += [t for t, x in rasgos.items() if x.get("nuevo") and not (REPO_ROOT / "assets/ui/rasgos_nuevos" / f"{t}.png").exists()]
-    check("cada rasgo tiene ícono nuevo", not faltan, str(faltan))
-    check("las piezas del panel", all((piel / "trait_window" / f).exists() for f in arte.PANEL), str(arte.PANEL))
+              and not (piel / "traits" / f"{arte.TEXTURA.get(t, 'trait_' + t)}.dds").exists()]
+    faltan += [t for t, x in rasgos.items() if x.get("nuevo") and not (REPO_ROOT / "assets/ui/rasgos_nuevos" / f"{t}.dds").exists()]
+    check("cada rasgo tiene ícono nuevo (DDS listo para el armado)", not faltan, str(faltan))
+    check("las piezas del panel", all((piel / "trait_window" / f).with_suffix(".dds").exists() for f in arte.PANEL), str(arte.PANEL))
+    import struct as _st
+    ic = (piel / "traits/trait_panzer_leader.dds").read_bytes()
+    check("los íconos ya vienen a la medida del juego (23x33)", _st.unpack_from("<II", ic, 12) == (33, 23))
+    chico = rm.estirar_dds(rm.cabecera_dds(4, 2) + bytes([10, 20, 30, 255] * 8), 2, 1)
+    check("el armado estira un DDS sin Pillow", _st.unpack_from("<II", chico, 12) == (1, 2)
+          and chico[128:] == bytes([10, 20, 30, 255] * 2), chico[128:])
+    fuente = (REPO_ROOT / "tools/gen/emitters/rasgos_mando.py").read_text(encoding="utf-8")
+    check("el emisor no importa Pillow", "from PIL" not in fuente and "import PIL" not in fuente)
 
 def test_guerra_larga() -> None:
     """2026-12-12 ("pasado 2103 los bonus podrían aumentar, o al menos ser interesantes"; "hacé las 3: me interesa

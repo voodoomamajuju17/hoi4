@@ -30,9 +30,19 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SALIDA = REPO / "assets" / "ui" / "rasgos_piel" / "gfx" / "interface"
+# 2026-12-18 ("No module named 'PIL'" en la compu del usuario): los originales grandes (PNG, 4x) quedan en
+# assets/ui/rasgos_fuentes/; el armado usa los DDS de assets/ui/rasgos_piel/ y assets/ui/rasgos_nuevos/, ya a la medida
+# (íconos 23x33) o cerca (piezas del panel), que exportar() escribe acá con Pillow. El armado no necesita Pillow.
+FUENTES = REPO / "assets" / "ui" / "rasgos_fuentes"
+SALIDA = FUENTES / "gfx" / "interface"
+PIEL_DDS = REPO / "assets" / "ui" / "rasgos_piel" / "gfx" / "interface"
 # los rasgos nuevos (mn_*) no pisan una textura del juego: van aparte, con su propio sprite
-NUEVOS = REPO / "assets" / "ui" / "rasgos_nuevos"
+NUEVOS = FUENTES / "nuevos"
+NUEVOS_DDS = REPO / "assets" / "ui" / "rasgos_nuevos"
+# medida de cada DDS que va al armado (el armado la ajusta a la del juego): los íconos, exacta
+MEDIDA_DDS = {"icono": (23, 33), "trait_tree_bg.png": (1340, 778), "admiral_trait_tree_bg.png": (1340, 778),
+              "trait_new.png": (46, 66), "trait_separator.png": (480, 40)}
+MEDIDA_PLACA = (328, 68)
 
 # --- colores -------------------------------------------------------------------------------------------------
 MARFIL = "#efe6cf"
@@ -795,8 +805,38 @@ def hoja(destino: Path) -> None:
     img.save(destino)
 
 
+def exportar() -> int:
+    """Los PNG grandes -> DDS sin comprimir a la medida del juego (íconos) o cerca (panel)."""
+    from PIL import Image
+    import struct
+    n = 0
+
+    def dds(img, dest: Path) -> None:
+        img = img.convert("RGBA")
+        w, h = img.size
+        flags = 0x1 | 0x2 | 0x4 | 0x1000 | 0x8
+        cab = b"DDS " + struct.pack("<IIIIIII", 124, flags, h, w, w * 4, 0, 0) + b"\0" * 44
+        cab += struct.pack("<IIIIIIII", 32, 0x41, 0, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000)
+        cab += struct.pack("<IIIII", 0x1000, 0, 0, 0, 0)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(cab + img.tobytes("raw", "BGRA"))
+    for png in sorted(SALIDA.glob("**/*.png")):
+        rel = png.relative_to(SALIDA)
+        if rel.parts[0] == "traits":
+            medida = MEDIDA_DDS["icono"]
+        else:
+            medida = MEDIDA_DDS.get(png.name, MEDIDA_PLACA)
+        dds(Image.open(png).resize(medida, Image.LANCZOS), (PIEL_DDS / rel).with_suffix(".dds"))
+        n += 1
+    for png in sorted(NUEVOS.glob("*.png")):
+        dds(Image.open(png).resize(MEDIDA_DDS["icono"], Image.LANCZOS), NUEVOS_DDS / f"{png.stem}.dds")
+        n += 1
+    return n
+
+
 if __name__ == "__main__":
     rasterizar(trabajos())
+    print(f"{exportar()} DDS para el armado")
     print(f"{len(ICONOS)} íconos y {len(PANEL)} piezas del panel en {SALIDA}")
     if len(sys.argv) > 2 and sys.argv[1] == "maqueta":
         maqueta(Path(sys.argv[2]))
