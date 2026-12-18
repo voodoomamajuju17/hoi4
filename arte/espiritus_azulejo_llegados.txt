@@ -344,6 +344,7 @@ MEGANATIONS_cdm_cruzada
 MEGANATIONS_cdm_diezmo
 MEGANATIONS_cdm_monasterio
 MEGANATIONS_cdm_salas
+MEGANATIONS_cicatrices
 MEGANATIONS_cisma
 MEGANATIONS_coalicion_ginebra
 MEGANATIONS_coalicion_humana
@@ -401,8 +402,13 @@ MEGANATIONS_fna_regimientos
 MEGANATIONS_fna_veteranos
 MEGANATIONS_fuga_de_cerebros
 MEGANATIONS_furia_de_odin
+MEGANATIONS_gl_cohetes
+MEGANATIONS_gl_emboscadas
+MEGANATIONS_gl_puente_africano
+MEGANATIONS_gl_tierra_quemada
 MEGANATIONS_gran_obra
 MEGANATIONS_guerra_jurada
+MEGANATIONS_guerra_larga
 MEGANATIONS_hegemonia
 MEGANATIONS_heredero_delfin
 MEGANATIONS_heredero_mariscal
@@ -483,6 +489,9 @@ MEGANATIONS_ori_temas
 MEGANATIONS_pacto_de_caudillos
 MEGANATIONS_pandemia
 MEGANATIONS_paranoia_sol_negro
+MEGANATIONS_patrocinio_armas
+MEGANATIONS_patrocinio_asesores
+MEGANATIONS_patrocinio_creditos
 MEGANATIONS_peso_de_la_armonia
 MEGANATIONS_preparativos_guerra
 MEGANATIONS_provincias_nuevas
@@ -735,6 +744,13 @@ ZAL_telon_cae
 ZAL_temporada
 ZAL_un_solo_pulso
 ZAN_contra_el_mundo
+ZAN_frontera_endurecida_1
+ZAN_frontera_endurecida_2
+ZAN_frontera_endurecida_3
+ZAN_frontera_endurecida_4
+ZAN_frontera_endurecida_5
+ZAN_frontera_endurecida_6
+ZAN_frontera_endurecida_7
 ZAN_la_frontera_armada
 ZAN_la_frontera_triunfante
 ZAN_la_gran_ofensiva

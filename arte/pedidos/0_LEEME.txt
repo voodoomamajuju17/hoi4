@@ -24,15 +24,15 @@ Archivos:
   0_EVENTOS_FACCIONES.txt: 20
   0_REBELIONES_123.txt: 12
   0_CONO_SUR.txt: 6
-  0_TODO_LO_QUE_FALTA.txt: 68
+  0_TODO_LO_QUE_FALTA.txt: 47
   0_MATERIALES_GUI.txt: 0 (llegaron todas)
   0_RETRATOS_MEDIOS.txt: 18
   0_RETRATOS_LEYENDAS.txt: 0 (llegaron todos)
   0_RETRATOS_ALBION_CAMINOS.txt: 0 (llegaron todos)
-  0_ESPIRITUS_AZULEJO.txt: 19
+  0_ESPIRITUS_AZULEJO.txt: 3
   0_DISENADOR_2100.txt: 0
   0_FOCOS_PIN_FALTANTES.txt: 0
-  4_eventos_COMPARTIDOS.txt: 6
+  4_eventos_COMPARTIDOS.txt: 1
   4_eventos_FACCIONES.txt: 20
   28_texturas_modelos.txt: 0
   60_modelos_3d_mundo_2100.txt: 0
