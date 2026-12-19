@@ -1,0 +1,10 @@
+# 2026-12-19: modelo 3D propio ZJP_mecha_3 (Mecha III, Daimio: chasis pesado autónomo).
+# La base de imágenes acepta tipos de equipo además de arquetipos: este nivel del chasis usa su propio modelo.
+ZJP = {
+    heavy_tank_chassis_3 = {
+        pool = {
+            weight = 200
+            models = { ZJP_mecha_3_entity }
+        }
+    }
+}

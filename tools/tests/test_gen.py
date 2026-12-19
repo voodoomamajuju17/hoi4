@@ -2959,6 +2959,12 @@ def test_modelos_3d() -> None:
     check("modelos 3D: la infantería de NAS y las de facciones ya miran como el juego (no se giran); la del EFE sí se gira",
           _lado("NAS_infanteria") > 0 and _lado("ZSL_infanteria") > 0 and _lado("EFE_infanteria") < 0
           and _lado("ZWE_infanteria") < 0)
+    # 2026-12-19: los Mechas II y III van cada uno en su nivel del chasis pesado (la base acepta tipos de equipo)
+    _db = {n: (base / n / f"gfx/interface/equipmentdesigner/graphic_db/zz_meganations_modelo_{n}.txt").read_text(encoding="utf-8")
+           for n in ("ZJP_mecha_2", "ZJP_mecha_3")}
+    check("modelos 3D: el Mecha II en heavy_tank_chassis_2 y el III en heavy_tank_chassis_3",
+          "heavy_tank_chassis_2" in _db["ZJP_mecha_2"] and "ZJP_mecha_2_entity" in _db["ZJP_mecha_2"]
+          and "heavy_tank_chassis_3" in _db["ZJP_mecha_3"] and "ZJP_mecha_3_entity" in _db["ZJP_mecha_3"])
     _m, _a, _info = modelo3d.arreglar_carpeta(next((base / "NAS_infanteria").rglob("*.mesh")).read_bytes(), {})
     check("modelos 3D: arreglar_carpeta no gira a la que ya mira bien", _info["girado"] is False, str(_info.get("lado")))
     # 2026-11-24 (llegan los trenes: el cañón chino nuevo pisaba al Dragón del Gran Canal, la unidad única de China,

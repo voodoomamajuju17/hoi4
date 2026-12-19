@@ -1,0 +1,10 @@
+# 2026-12-19: modelo 3D propio ZJP_mecha_2 (Mecha II, Samurái: chasis pesado híbrido).
+# La base de imágenes acepta tipos de equipo además de arquetipos: este nivel del chasis usa su propio modelo.
+ZJP = {
+    heavy_tank_chassis_2 = {
+        pool = {
+            weight = 200
+            models = { ZJP_mecha_2_entity }
+        }
+    }
+}

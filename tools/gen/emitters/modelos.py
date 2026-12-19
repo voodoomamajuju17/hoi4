@@ -28,7 +28,11 @@ ESCALA = {
     "light_armor": ("largo", 3.6), "medium_armor": ("largo", 4.4), "heavy_armor": ("largo", 5.2),
     # 2026-12-09: las fortalezas terrestres (superpesados y cruceros terrestres), el doble de un tanque pesado
     "land_cruiser": ("largo", 8.5),
-    "mecha": ("largo", 5.2), "gliptodonte": ("largo", 5.2), "onagro": ("largo", 5.2),
+    "mecha": ("largo", 5.2),
+    # 2026-12-19: los Mechas II y III por el alto (el cañón y la katana alargan la medida de "largo"): el Mecha I
+    # queda de 7,9 de alto; el II, 8,4 y el III, 8,9, cada nivel un poco más grande
+    "mecha_2": ("alto", 8.4), "mecha_3": ("alto", 8.9),
+    "gliptodonte": ("largo", 5.2), "onagro": ("largo", 5.2),
     "armored_car": ("largo", 3.6), "mechanized": ("largo", 4.6), "amphibious_mechanized": ("largo", 4.6),
     "kiboko": ("largo", 4.6), "motorized": ("largo", 4.6), "centinela": ("largo", 4.0),
     "centinela_2": ("largo", 4.0), "centinela_3": ("largo", 4.4), "artillery": ("largo", 4.2),
