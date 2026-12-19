@@ -423,7 +423,9 @@ def _barra_recurso(ctx: BuildContext) -> None:
     if not items:
         return
     usados: dict[str, str] = {}
-    gfx, gui, trig = ["spriteTypes = {\n"], [], []
+    gfx, gui, trig, clic = ["spriteTypes = {\n"], [], [], []
+    from .paneles import BARRA_CLICK, con_panel
+    paneles = con_panel(ctx)
     iconos = sorted({i["icon"] for i in items})
     for ic in iconos:
         tex = f"{TEX}/recursos/{ic}.dds"
@@ -441,9 +443,18 @@ def _barra_recurso(ctx: BuildContext) -> None:
         for ex in it.get("extra") or []:
             en += f"\\n{ex['name']['english']}: [?{ex['var']}|0]"
             es += f"\\n{ex['name']['spanish']}: [?{ex['var']}|0]"
+        # 2026-12-18 ("ese botón debería llevar también a la ventana del recurso único"): el ícono es un botón que abre
+        # el panel del recurso (paneles.py), el mismo que el botón de Política
+        if it["country"] in paneles:
+            en += "\\n\\n§GClick to open the panel.§!"
+            es += "\\n\\n§GClic para abrir el panel.§!"
         ctx.loc.define_and_reference(clave, en=en, es=es, file="meganations_ficha", origin="recursos")
-        gui.append(f'\t\ticonType = {{\n\t\t\tname = "rec_icono_{k}"\n\t\t\tspriteType = "GFX_mn_recurso_{it["icon"]}"\n'
+        tipo = "buttonType" if it["country"] in paneles else "iconType"
+        gui.append(f'\t\t{tipo} = {{\n\t\t\tname = "rec_icono_{k}"\n\t\t\tspriteType = "GFX_mn_recurso_{it["icon"]}"\n'
                    f'\t\t\tposition = {{ x = 0 y = 0 }}\n\t\t\tpdx_tooltip = "{clave}"\n\t\t}}\n')
+        if it["country"] in paneles:
+            clic.append(f"\t\t\trec_icono_{k}_click = {{ {BARRA_CLICK} = yes }}\n")
+            trig.append(f"\t\t\trec_icono_{k}_click_enabled = {{ {paneles[it['country']]} }}\n")
         gui.append(f'\t\tinstantTextBoxType = {{\n\t\t\tname = "rec_valor_{k}"\n\t\t\tposition = {{ x = 32 y = 5 }}\n'
                    f'\t\t\tfont = "hoi_18mbs"\n\t\t\ttext = "[?{it["var"]}|0]"\n\t\t\tmaxWidth = 90\n'
                    f'\t\t\tmaxHeight = 22\n\t\t\tformat = left\n\t\t\tfixedsize = yes\n'
@@ -457,7 +468,9 @@ def _barra_recurso(ctx: BuildContext) -> None:
     tags = sorted({i["country"] for i in items})
     sg = ("scripted_gui = {\n\tmn_recurso_barra = {\n\t\tcontext_type = player_context\n"
           "\t\tparent_window_token = top_bar\n\t\twindow_name = \"mn_recurso_window\"\n"
-          f"\t\tvisible = {{ {_tags_or(tags)} }}\n\t\ttriggers = {{\n" + "".join(trig) +
+          f"\t\tvisible = {{ {_tags_or(tags)} }}\n"
+          + ("\t\teffects = {\n" + "".join(clic) + "\t\t}\n" if clic else "")
+          + "\t\ttriggers = {\n" + "".join(trig) +
           "\t\t}\n\t\tai_enabled = { always = no }\n\t}\n}\n")
     ctx.write_text("interface/meganations_recursos.gfx", banner_for(SOURCE) + "".join(gfx))
     ctx.write_text("interface/meganations_recursos.gui", banner_for(SOURCE) + "".join(gui))

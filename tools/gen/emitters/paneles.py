@@ -122,14 +122,29 @@ def _estados(ctx: BuildContext) -> None:
     ctx.write_text("common/scripted_localisation/meganations_paneles_estado.txt", banner_for(SOURCE) + "".join(sl))
 
 
+# 2026-12-18 (captura de la barra de arriba: "ese botón debería llevar también a la ventana del recurso único"): el
+# ícono del recurso en la barra superior (ficha_lider._barra_recurso) llama a este efecto, que abre o cierra el panel
+BARRA_CLICK = "MN_panel_barra_click"
+
+
+def con_panel(ctx: BuildContext) -> dict[str, str]:
+    """País -> condición de que tenga panel (para el clic en la barra superior). Solo los que tienen el arte."""
+    out: dict[str, list[str]] = {}
+    for p, cfg in PANELES.items():
+        if _arte_listo(ctx, p):
+            out.setdefault(cfg["tag"], []).append(_quien(cfg))
+    return {t: (q[0] if len(q) == 1 else "OR = { " + " ".join(f"AND = {{ {x} }}" for x in q) + " }")
+            for t, q in out.items()}
+
+
 def emit(ctx: BuildContext) -> None:
     _estados(ctx)
     acciones: dict = ctx.data.get("paneles_acciones") or {}
-    if not acciones:
-        return
     from tools.arte import paneles as arte
     hay = [p for p in PANELES if _arte_listo(ctx, p) and any(c in acciones for c in PANELES[p]["categorias"])]
     if not hay:
+        # sin paneles, el clic de la barra no hace nada (pero el efecto tiene que existir)
+        ctx.write_text("common/scripted_effects/meganations_paneles.txt", banner_for(SOURCE) + f"{BARRA_CLICK} = {{ }}\n")
         return
     W, H = arte.VENTANA
     gfx, gui, sg, se, loc_hechas = ["spriteTypes = {\n"], ["guiTypes = {\n"], ["scripted_gui = {\n"], [], 0
@@ -147,6 +162,8 @@ def emit(ctx: BuildContext) -> None:
                   "\t\tclamp_variable = { var = MN_panel_cuadro min = 0 max = 20 }\n"
                   "\t\tadd_to_variable = { MN_panel_cuadro = 1 }\n\t}\n")
     se.append("}\n")
+    se.append(f"{BARRA_CLICK} = {{\n\tif = {{ limit = {{ has_country_flag = {FLAG} }} clr_country_flag = {FLAG} }}\n"
+              f"\telse = {{ set_country_flag = {FLAG} MN_panel_actualizar = yes }}\n}}\n")
     # -- el botón en Política: el instrumento en miniatura, al lado del botón del Líder --
     from .politica_gui import posicion_ficha
     fx, fy, flado = posicion_ficha()

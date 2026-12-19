@@ -4259,6 +4259,17 @@ def test_paneles_recurso() -> None:
         check("paneles: las misiones con reloj siguen en Decisiones (los disturbios de la Unión)",
               "FCU_disturbios_category = { icon" in cats and "FCU_disturbios_category = { icon = generic_political_actions allowed = { original_tag = FCU } visible" not in cats
               and "FCU_calmar_1 = {" in dec and "FCU_calmar_1 = { icon = generic_political_actions visible = { is_ai" not in dec)
+        # 2026-12-18 ("ese botón debería llevar también a la ventana del recurso único")
+        bsg = " ".join((mod / "common/scripted_guis/meganations_recursos.txt").read_text(encoding="utf-8-sig").split())
+        bgui = (mod / "interface/meganations_recursos.gui").read_text(encoding="utf-8-sig")
+        sef = " ".join((mod / "common/scripted_effects/meganations_paneles.txt").read_text(encoding="utf-8-sig").split())
+        check("paneles: el ícono del recurso en la barra de arriba abre el panel",
+              "_click = { MN_panel_barra_click = yes }" in bsg and "buttonType" in bgui
+              and "_click_enabled = { original_tag = ASC }" in bsg
+              and "_click_enabled = { OR = { AND = { original_tag = ZAL check_variable = { ZAL_ruta = 2 } }" in bsg
+              and "MN_panel_barra_click = { if = { limit = { has_country_flag = MN_panel_abierto } clr_country_flag = "
+                  "MN_panel_abierto } else = { set_country_flag = MN_panel_abierto MN_panel_actualizar = yes } }" in sef,
+              bsg[:600])
         es = (mod / "localisation/spanish/meganations_paneles_l_spanish.yml").read_text(encoding="utf-8-sig")
         check("paneles: el texto del panel es el de sus categorías, con saltos de línea",
               'MN_PANEL_TEXTO_ASC:0 "§Y$ASC_computo_category$§!\\n$ASC_computo_category_desc$' in es, es[:300])
