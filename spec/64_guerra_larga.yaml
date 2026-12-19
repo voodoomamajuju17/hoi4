@@ -340,6 +340,8 @@ decisions:
           - not:
               in_faction_with: EFE
           - not_flag: MN_patron_ocupado
+          - not_flag: MN_patron_pedido
+          - subject: false
           - not:
               any:
               - tag: ZAN
@@ -353,6 +355,9 @@ decisions:
             - tag: NAS
             - flag: MN_faccion_CSL
         effects:
+        - effect: flag
+          value: MN_patron_pedido
+          days: 30
         - effect: event
           id: meganations_patrones.1
           days: 2
@@ -370,6 +375,8 @@ decisions:
           - not:
               in_faction_with: FCU
           - not_flag: MN_patron_ocupado
+          - not_flag: MN_patron_pedido
+          - subject: false
           - not:
               any:
               - tag: ZAN
@@ -385,6 +392,9 @@ decisions:
             - tag: NAS
             - flag: MN_faccion_MRD
         effects:
+        - effect: flag
+          value: MN_patron_pedido
+          days: 30
         - effect: event
           id: meganations_patrones.2
           days: 2
@@ -402,6 +412,8 @@ decisions:
           - not:
               in_faction_with: ASC
           - not_flag: MN_patron_ocupado
+          - not_flag: MN_patron_pedido
+          - subject: false
           - not:
               any:
               - tag: ZAN
@@ -414,6 +426,9 @@ decisions:
             - tag: NRE
             - flag: MN_faccion_VLH
         effects:
+        - effect: flag
+          value: MN_patron_pedido
+          days: 30
         - effect: event
           id: meganations_patrones.3
           days: 2
@@ -431,6 +446,8 @@ decisions:
           - not:
               in_faction_with: HSN
           - not_flag: MN_patron_ocupado
+          - not_flag: MN_patron_pedido
+          - subject: false
           - not:
               any:
               - tag: ZAN
@@ -443,6 +460,9 @@ decisions:
             - tag: SHD
             - flag: MN_faccion_CDM
         effects:
+        - effect: flag
+          value: MN_patron_pedido
+          days: 30
         - effect: event
           id: meganations_patrones.4
           days: 2
@@ -460,6 +480,8 @@ decisions:
           - not:
               in_faction_with: NAS
           - not_flag: MN_patron_ocupado
+          - not_flag: MN_patron_pedido
+          - subject: false
           - not:
               any:
               - tag: ZAN
@@ -471,6 +493,9 @@ decisions:
             - war_with: NAS
             - tag: EFE
         effects:
+        - effect: flag
+          value: MN_patron_pedido
+          days: 30
         - effect: event
           id: meganations_patrones.5
           days: 2
@@ -488,6 +513,8 @@ decisions:
           - not:
               in_faction_with: SHD
           - not_flag: MN_patron_ocupado
+          - not_flag: MN_patron_pedido
+          - subject: false
           - not:
               any:
               - tag: ZAN
@@ -500,6 +527,9 @@ decisions:
             - tag: HSN
             - flag: MN_faccion_CRM
         effects:
+        - effect: flag
+          value: MN_patron_pedido
+          days: 30
         - effect: event
           id: meganations_patrones.6
           days: 2
@@ -517,6 +547,8 @@ decisions:
           - not:
               in_faction_with: APF
           - not_flag: MN_patron_ocupado
+          - not_flag: MN_patron_pedido
+          - subject: false
           - not:
               any:
               - tag: ZAN
@@ -530,6 +562,9 @@ decisions:
             - flag: MN_faccion_FNA
             - flag: MN_faccion_KGO
         effects:
+        - effect: flag
+          value: MN_patron_pedido
+          days: 30
         - effect: event
           id: meganations_patrones.7
           days: 2
@@ -547,6 +582,8 @@ decisions:
           - not:
               in_faction_with: NRE
           - not_flag: MN_patron_ocupado
+          - not_flag: MN_patron_pedido
+          - subject: false
           - not:
               any:
               - tag: ZAN
@@ -560,6 +597,9 @@ decisions:
             - tag: APF
             - flag: MN_faccion_ORI
         effects:
+        - effect: flag
+          value: MN_patron_pedido
+          days: 30
         - effect: event
           id: meganations_patrones.8
           days: 2

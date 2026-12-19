@@ -64,6 +64,11 @@ def reescribir(tb: pdx.Block, r: dict, documentado) -> list[str]:
     if r.get("conservar_efectos"):
         return avisos
     tenia = {k for k, v in tb.entries if isinstance(v, pdx.Block)}
+    # 2026-12-19 (error.log 1.20.2.1: "Unexpected token: forest" en 00_traits.txt): los bloques de terreno van ADENTRO
+    # del modificador del rasgo (modifier = { forest = { attack = 0.1 } }), no sueltos; así los trae el juego
+    for k, v in tb.entries:
+        if k in CONTENEDORES and isinstance(v, pdx.Block):
+            tenia |= {kk for kk, vv in v.entries if isinstance(vv, pdx.Block)}
     preferidos = CONTENEDORES if r.get("rama") == "alto_mando" else ("modifier",) + CONTENEDORES
     contenedor = next((c for c in preferidos if c in tenia), "modifier")
     tb.entries[:] = [(k, v) for k, v in tb.entries
@@ -74,8 +79,6 @@ def reescribir(tb: pdx.Block, r: dict, documentado) -> list[str]:
             avisos.append(f"{r['id']}: el modificador '{clave}' no existe en este juego; se omite")
             continue
         mods.add(clave, valor)
-    if mods.entries:
-        tb.add(contenedor, mods)
     for terreno, valores in (r.get("terreno") or {}).items():
         if terreno in SITUACIONES and terreno not in tenia:
             avisos.append(f"{r['id']}: el rasgo del juego no usa '{terreno}'; ese bloque no se pone")
@@ -83,7 +86,9 @@ def reescribir(tb: pdx.Block, r: dict, documentado) -> list[str]:
         if terreno not in TERRENOS + SITUACIONES:
             avisos.append(f"{r['id']}: terreno desconocido '{terreno}'")
             continue
-        tb.add(terreno, pdx.Block([(k, v) for k, v in valores.items() if k in TERRENO_CLAVES]))
+        mods.add(terreno, pdx.Block([(k, v) for k, v in valores.items() if k in TERRENO_CLAVES]))
+    if mods.entries:
+        tb.add(contenedor, mods)
     return avisos
 
 
@@ -212,8 +217,10 @@ def armar(archivos: list[tuple[Path, pdx.Block]], spec: dict, documentado) -> di
                     if excl:
                         tb.entries[:] = [(k, v) for k, v in tb.entries if k != excl]
                         otros = [o for o in (lugar[3] if len(lugar) > 3 else []) if o in indice]
-                        if otros:
-                            tb.add(excl, pdx.inline_list(*otros))
+                        # 2026-12-19 (error.log: "Unexpected token: defensive_doctrine"): el juego escribe una línea
+                        # `mutually_exclusive = rasgo` por cada uno, no una lista
+                        for o in otros[:5]:
+                            tb.add(excl, o)
                 elif len(lugar) > 2:
                     _padre(tb, lugar[2], forma)
                 out["tocados"].add(indice[tid][0])

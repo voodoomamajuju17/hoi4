@@ -179,6 +179,15 @@ def emit(ctx: BuildContext) -> None:
                     else:
                         _write_portrait(ctx, portrait_path, country.color)
                         _write_portrait(ctx, small_rel, country.color, SMALL_PORTRAIT_SIZE)
+                    # 2026-12-19 (error.log: "Result from converting gfx/leaders/ZJP/ZJP_ley_general_otsuka.dds into
+                    # small portrait does not exist"): a los que se crean al llegar (create_corps_commander, que solo
+                    # recibe el grande) el juego les busca el chico en <grande>_small.dds
+                    if llegada(ch) == "crear":
+                        chico = ctx.mod_root / small_rel
+                        if chico.exists():
+                            destino = ctx.mod_root / (portrait_path[:-len(".dds")] + "_small.dds")
+                            destino.write_bytes(chico.read_bytes())
+                            ctx.track(destino)
                     # 2026-11-03: la Ficha del Líder (ficha_lider.py) usa el mismo retrato
                     ctx.data.setdefault("retratos", {})[cid] = portrait_path
                     sizes = Block()

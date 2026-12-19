@@ -3604,6 +3604,8 @@ def test_leyendas() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
         mod = ctx.mod_root
+        # 2026-12-19 ("small portrait does not exist"): los generales creados al llegar tienen <grande>_small.dds
+        check("leyendas: el retrato chico donde lo busca create_corps_commander", (mod / "gfx/leaders/ZJP/ZJP_ley_general_otsuka_small.dds").exists())
         chars = " ".join((mod / "common/characters/EFE_characters.txt").read_text(encoding="utf-8-sig").split())
         check("el mariscal sale con sus números y sus tres rasgos",
               "field_marshal = { traits = { defensive_doctrine organizer mn_ley_efe_madre_de_las_raices } skill = 6"
@@ -7238,10 +7240,10 @@ def test_rasgos_mando() -> None:
             parent = commando gain_xp = { skill > 2 } modifier = { paradrop_organization_factor = 0.1 }
             sub_unit_modifiers = { paratrooper = { attack = 0.1 } } }
         skirmisher = { type = corps_commander trait_type = assignable_trait gui_row = 3 gui_column = 1
-            parent = commando mutually_exclusive = { paratrooper }
+            parent = commando mutually_exclusive = paratrooper
             trait_xp_factor = { paratrooper = 0.5 } modifier = { army_speed_factor = 0.1 } ai_will_do = { factor = 1 } }
         hill_fighter = { type = land trait_type = assignable_terrain_trait gui_row = 2 gui_column = 0
-            hills = { attack = 0.1 defence = 0.1 } gain_xp = { hills_xp = yes } }
+            modifier = { hills = { attack = 0.1 defence = 0.1 } } gain_xp = { hills_xp = yes } }
         urban_assault_specialist = { type = land trait_type = assignable_terrain_trait gui_row = 4 gui_column = 0
             gain_xp = { urban_xp = yes } }
         winter_expert = { type = land trait_type = assignable_terrain_trait gui_row = 7 gui_column = 1
@@ -7251,7 +7253,7 @@ def test_rasgos_mando() -> None:
         organizer = { type = land trait_type = basic_trait gui_row = 0 gui_column = 0 }
         fortress_buster = { type = corps_commander gui_row = 4 gui_column = 1 modifier = { army_attack_factor = 0.1 } }
         combined_arms_expert = { type = corps_commander trait_type = assignable_trait gui_row = 2 gui_column = 1
-            parent = panzer_leader mutually_exclusive = { panzer_expert } ai_will_do = { factor = 2 } }
+            parent = panzer_leader mutually_exclusive = panzer_expert ai_will_do = { factor = 2 } }
         panzer_expert = { type = corps_commander trait_type = assignable_trait gui_row = 1 gui_column = 1 parent = panzer_leader }
         de_un_parche = { type = corps_commander trait_type = assignable_trait gui_row = 1 gui_column = 1 }
         seawolf = { type = navy trait_type = basic_trait gui_row = 4 gui_column = 0 modifier = { naval_damage_factor = 0.1 } }
@@ -7271,7 +7273,14 @@ def test_rasgos_mando() -> None:
           and "org_loss_when_moving = -0.15" in bloque("skirmisher"), bloque("skirmisher"))
     check("el mariscal sigue usando su bloque", "field_marshal_modifier = { supply_consumption_factor = -0.1 "
           "army_fuel_consumption_factor = -0.1 }" in txt, bloque("logistics_wizard"))
-    check("terreno: el del juego sale y entra el nuevo", "hills = { attack = 0.1 defence = 0.1 }" in txt)
+    check("terreno: el del juego sale y entra el nuevo, adentro del modificador",
+          "modifier = { hills = { attack = 0.1 defence = 0.1 } }" in bloque("hill_fighter"), bloque("hill_fighter"))
+    # 2026-12-19 (error.log 1.20.2.1: "Unexpected token: forest" y "Unexpected token: defensive_doctrine"): ni bloques
+    # de terreno sueltos en el rasgo ni listas en mutually_exclusive
+    check("ningún bloque de terreno suelto ni mutually_exclusive en lista",
+          not [k for _t, tb in juego.get("leader_traits").entries if isinstance(tb, pdx.Block)
+               for k, _v in tb.entries if k in rm.TERRENOS]
+          and "mutually_exclusive = {" not in txt, txt[:200])
     check("fort solo si el rasgo del juego lo usaba", "fort =" not in txt and "urban = { attack = 0.1 }" in txt)
     check("paratrooper -> mn_asalto_vertical, en su nuevo lugar del árbol",
           "mn_asalto_vertical = { type" in txt and " paratrooper =" not in txt
@@ -7280,7 +7289,7 @@ def test_rasgos_mando() -> None:
           "gui_row = 17 gui_column = 1 parent = commando" in bloque("skirmisher")
           and "mutually_exclusive" not in bloque("skirmisher")
           and "parent = panzer_leader" in bloque("combined_arms_expert")
-          and "mutually_exclusive = { panzer_expert }" in bloque("combined_arms_expert"),
+          and "mutually_exclusive = panzer_expert" in bloque("combined_arms_expert"),
           bloque("skirmisher") + " || " + bloque("combined_arms_expert"))
     check("rasgos nuevos copiados de su plantilla (IA, tipo), con lugar, padre y bifurcación propios",
           "mn_guerra_electronica = { type = corps_commander trait_type = assignable_trait" in txt
@@ -7301,9 +7310,9 @@ def test_rasgos_mando() -> None:
           "gui_row = 0 gui_column = 0" in bloque("seawolf") and "navy_submarine_attack_factor = 0.1" in bloque("seawolf")
           and "naval_damage_factor" not in bloque("seawolf")
           and "gui_row = 1 gui_column = 1 parent = seawolf" in bloque("lone_wolf")
-          and "mutually_exclusive = { mn_manada }" in bloque("lone_wolf")
+          and "mutually_exclusive = mn_manada" in bloque("lone_wolf")
           and "ai_will_do = { factor = 3 }" in bloque("mn_manada") and "gui_row = 2 gui_column = 1" in bloque("mn_manada")
-          and "mutually_exclusive = { lone_wolf }" in bloque("mn_manada"),
+          and "mutually_exclusive = lone_wolf" in bloque("mn_manada"),
           bloque("lone_wolf") + " || " + bloque("mn_manada"))
     avisos = rm.reescribir(pdx.parse("x = { modifier = { a = 1 } }").get("x"), {"id": "x", "efectos": {"no_existe": 1}},
                            lambda c: False)
@@ -7345,6 +7354,10 @@ def test_guerra_larga() -> None:
         check("contra la Unión piden ayuda a su rival, a la Comuna, la Alta Mar, el Reino del Sol y a Meridian",
               all(x in fcu for x in ("tag = EFE", "tag = ASC", "tag = HSN", "tag = NAS", "has_country_flag = MN_faccion_MRD",
                                       "NOT = { has_war_with = ROOT }", "NOT = { is_in_faction_with = FCU }")), fcu)
+        # 2026-12-19 (game.log: el mismo pedido llegaba 2 y 3 veces, y a satélites): un pedido por vez, sin satélites
+        check("patrocinadores: un pedido por vez y sin satélites",
+              "is_subject = no" in fcu and "has_country_flag = MN_patron_pedido" in fcu
+              and "set_country_flag = { flag = MN_patron_pedido" in fcu, fcu)
         ev = flat(mod / "events/meganations_patrones.txt")
         check("el patrocinador elige: armas (de su depósito), asesores, créditos o nada",
               ev.count("send_equipment = { type = infantry_equipment amount = 3000 target = FROM }") == 8
