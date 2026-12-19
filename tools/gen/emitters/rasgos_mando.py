@@ -381,6 +381,24 @@ def estirar_dds(data: bytes, nw: int, nh: int) -> bytes:
     return cabecera_dds(nw, nh) + bytes(out)
 
 
+def encajar_dds(data: bytes, nw: int, nh: int) -> bytes:
+    """2026-12-18 (captura de los generales de Japón: "hay algo mal con el espaciado de los iconos"): los rasgos propios
+    (las Casas, las Leyendas) son medallas cuadradas de 40x40 y el juego reserva 23x33 por rasgo, así que se pisaban
+    con el de al lado. Se achica sin deformar (mismo ancho o alto que entre) y se centra con transparente alrededor."""
+    h, w = struct.unpack_from("<II", data, 12)
+    if (w, h) == (nw, nh):
+        return data[:128 + w * h * 4]
+    escala = min(nw / w, nh / h)
+    aw, ah = max(1, round(w * escala)), max(1, round(h * escala))
+    chica = estirar_dds(data, aw, ah)[128:]
+    x0, y0 = (nw - aw) // 2, (nh - ah) // 2
+    out = bytearray(nw * nh * 4)
+    for y in range(ah):
+        j = ((y0 + y) * nw + x0) * 4
+        out[j:j + aw * 4] = chica[y * aw * 4:(y + 1) * aw * 4]
+    return cabecera_dds(nw, nh) + bytes(out)
+
+
 def cabecera_dds(w: int, h: int) -> bytes:
     flags = 0x1 | 0x2 | 0x4 | 0x1000 | 0x8
     cab = b"DDS " + struct.pack("<IIIIIII", 124, flags, h, w, w * 4, 0, 0) + b"\0" * 44

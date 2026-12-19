@@ -7352,6 +7352,15 @@ def test_japon_oficiales_y_ejercitos() -> None:
         a = (mod / "gfx/interface/traits/meganations/zjp_casa_yakuza.dds").read_bytes()
         b = (mod / "gfx/interface/traits/meganations/zjp_casa_srs.dds").read_bytes()
         check("los rasgos de las Casas ya no son el mismo disco", a != b)
+        # 2026-12-18 ("hay algo mal con el espaciado de los iconos"): las medallas de 40x40 se pisaban; van en 23x33
+        import struct as _st
+        mal = [f.name for f in (mod / "gfx/interface/traits/meganations").glob("*.dds")
+               if _st.unpack_from("<II", f.read_bytes(), 12) != (33, 23)]
+        check("los iconos de los rasgos propios miden 23x33 como los del juego", not mal, ", ".join(mal[:8]))
+        px = a[128:]
+        check("la medalla queda centrada: arriba y abajo transparente, el medio no",
+              all(px[i * 4 + 3] == 0 for i in range(23 * 4)) and all(px[(32 - k) * 23 * 4 + 3 + i * 4] == 0
+              for k in range(4) for i in range(23)) and any(px[(16 * 23 + i) * 4 + 3] for i in range(23)))
         focos = "".join(f.read_text(encoding="utf-8-sig") for f in (mod / "common/national_focus").glob("*.txt"))
         for fid in ("ZJP_srs_10", "ZJP_yak_10", "ZJP_zai_6"):
             i = focos.index(f"id = {fid}")

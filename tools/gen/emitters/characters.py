@@ -386,9 +386,9 @@ def _emit_unit_traits(ctx: BuildContext) -> set[str]:
         # dibujado por tools/arte/rasgos_oficiales.py (una medalla con su símbolo); el disco liso, solo si falta
         provisorio = f"assets/{tag}/rasgos_provisorios/{tid}.dds"
         if (repo / own).exists():
-            ctx.copy_asset(own, dest)
+            _copiar_icono_rasgo(ctx, repo / own, dest)
         elif (repo / provisorio).exists():
-            ctx.copy_asset(provisorio, dest)
+            _copiar_icono_rasgo(ctx, repo / provisorio, dest)
         else:
             color = ctx.spec.country(tag).color if tag != "MEGANATIONS" else (90, 110, 120)
             _write_trait_disc(ctx, dest, color)
@@ -398,6 +398,23 @@ def _emit_unit_traits(ctx: BuildContext) -> set[str]:
     ctx.write_script("interface/meganations_unit_traits.gfx", Block([("spriteTypes", sprites)]),
                      source=UNIT_TRAITS_SOURCE)
     return {t["id"] for t in traits}
+
+
+# 2026-12-18: la medida de un ícono de rasgo en el juego (igual que los del juego, ver rasgos_mando)
+TRAIT_SLOT = (23, 33)
+
+
+def _copiar_icono_rasgo(ctx: BuildContext, src, relative: str) -> None:
+    """Copia el ícono y, si es un DDS sin comprimir de otra medida (las medallas de 40x40), lo encaja en 23x33 para que
+    no se pise con el rasgo de al lado en la lista de oficiales. Un DDS comprimido viaja tal cual."""
+    from .rasgos_mando import encajar_dds
+    data = src.read_bytes()
+    path = ctx.mod_root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sin_comprimir = len(data) >= 128 and data[:4] == b"DDS " and data[80:84] in (b"\x41\0\0\0", b"\x40\0\0\0") \
+        and data[88] == 32 and data[84:88] == b"\0\0\0\0"
+    path.write_bytes(encajar_dds(data, *TRAIT_SLOT) if sin_comprimir else data)
+    ctx.track(path)
 
 
 def _write_trait_disc(ctx: BuildContext, relative: str, color: tuple[int, int, int]) -> None:
@@ -415,6 +432,8 @@ def _write_trait_disc(ctx: BuildContext, relative: str, color: tuple[int, int, i
                 pixels.append((0, 0, 0, 0))
     path = ctx.mod_root / relative
     write_dds(path, w, h, pixels)
+    from .rasgos_mando import encajar_dds
+    path.write_bytes(encajar_dds(path.read_bytes(), *TRAIT_SLOT))
     ctx.track(path)
 
 
@@ -436,6 +455,8 @@ def _write_silhouette(ctx: BuildContext, relative: str, color: tuple[int, int, i
             pixels.append(light if in_head or in_body else base)
     path = ctx.mod_root / relative
     write_dds(path, w, h, pixels)
+    from .rasgos_mando import encajar_dds
+    path.write_bytes(encajar_dds(path.read_bytes(), *TRAIT_SLOT))
     ctx.track(path)
 
 
@@ -454,4 +475,6 @@ def _write_portrait(ctx: BuildContext, relative: str, color: tuple[int, int, int
     ]
     path = ctx.mod_root / relative
     write_dds(path, w, h, pixels)
+    from .rasgos_mando import encajar_dds
+    path.write_bytes(encajar_dds(path.read_bytes(), *TRAIT_SLOT))
     ctx.track(path)
