@@ -565,8 +565,15 @@ def icono(tid: str) -> str:
 
 
 # --- el panel ------------------------------------------------------------------------------------------------
-def _placa(estado: str, w=656, h=136) -> str:
-    """Placa de un rasgo (164x34 en el juego): hueco para la insignia a la izquierda y el nombre a la derecha."""
+# 2026-12-18 (captura de "Funciones de los cuerpos de oficiales": "¿acá no hay íconos?"): en esa pestaña el juego pone
+# los íconos de los roles de consejero, que son siluetas NEGRAS; sobre el hueco oscuro de los rasgos no se veían.
+# Las placas de consejero llevan el hueco claro (acero, y cobre claro la elegida).
+HUECO_CLARO = {"disabled": ("#8c969d", "#6c757c"), "pickable": ("#c3ccd1", "#97a3aa"), "picked": ("#f0cfa3", "#c99a66")}
+
+
+def _placa(estado: str, w=656, h=136, claro: bool = False) -> str:
+    """Placa de un rasgo (164x34 en el juego): hueco para la insignia a la izquierda y el nombre a la derecha.
+    claro=True: la de los roles de consejero (íconos negros), con el hueco claro."""
     if estado == "disabled":
         cuerpo, borde, hueco, extra = ("#1b2026", "#12161a"), "#2d353d", "#101418", ""
     elif estado == "pickable":
@@ -579,9 +586,12 @@ def _placa(estado: str, w=656, h=136) -> str:
                  f'<path d="M{w - 58} 50 L{w - 36} 68 L{w - 58} 86" fill="none" stroke="#ffd9a8" stroke-width="7"/>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs>'
             f'<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{cuerpo[0]}"/>'
-            f'<stop offset="1" stop-color="{cuerpo[1]}"/></linearGradient></defs>'
+            f'<stop offset="1" stop-color="{cuerpo[1]}"/></linearGradient>'
+            + (f'<linearGradient id="hc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{HUECO_CLARO[estado][0]}"/>'
+               f'<stop offset="1" stop-color="{HUECO_CLARO[estado][1]}"/></linearGradient>' if claro else "")
+            + f'</defs>'
             f'<path d="M80 8 H{w - 14} L{w - 4} 18 V{h - 18} L{w - 14} {h - 8} H80 Z" fill="url(#g)" stroke="{borde}" stroke-width="5"/>'
-            f'<path d="M24 0 H120 L140 20 V{h - 20} L120 {h} H24 L4 {h - 20} V20 Z" fill="{hueco}" stroke="{borde}" stroke-width="6"/>'
+            f'<path d="M24 0 H120 L140 20 V{h - 20} L120 {h} H24 L4 {h - 20} V20 Z" fill="{"url(#hc)" if claro else hueco}" stroke="{borde}" stroke-width="6"/>'
             f'{extra}</svg>')
 
 
@@ -667,7 +677,7 @@ def trabajos() -> list[dict]:
     t.append({"svg": fondo(True), "out": str(ven / "admiral_trait_tree_bg.png"), "w": 1340, "h": 778})
     for estado in ("disabled", "pickable", "picked"):
         t.append({"svg": _placa(estado), "out": str(ven / f"trait_{estado}.png"), "w": 656, "h": 136})
-        t.append({"svg": _placa(estado), "out": str(ven / f"trait_adviser_{estado}.png"), "w": 656, "h": 136})
+        t.append({"svg": _placa(estado, claro=True), "out": str(ven / f"trait_adviser_{estado}.png"), "w": 656, "h": 136})
     t.append({"svg": nuevo(), "out": str(ven / "trait_new.png"), "w": W, "h": H})
     t.append({"svg": separador(), "out": str(ven / "trait_separator.png"), "w": 960, "h": 80})
     return t
