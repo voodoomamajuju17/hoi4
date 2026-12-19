@@ -1162,9 +1162,10 @@ focus_trees:
               de pie.
           reward:
           - effect: add_political_power
-            value: 75
+            value: 100
           - effect: add_stability
             value: 0.05
+          - {effect: add_war_support, value: 0.05}
         - id: ZAL_los_astilleros_del_clyde
           name:
             english: The Clyde Yards Reopen
@@ -1264,9 +1265,10 @@ focus_trees:
               Albión. El primer consejo sin un solo servidor roto.
           reward:
           - effect: add_political_power
-            value: 100
+            value: 150
           - effect: add_stability
             value: 0.05
+          - {effect: add_research_slot, value: 1}
           ai:
             factor: 1
           mutually_exclusive:
@@ -1354,7 +1356,8 @@ focus_trees:
           - effect: add_political_power
             value: 150
           - effect: add_stability
-            value: 0.08
+            value: 0.1
+          - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 2}
         - id: ZAL_los_drones_del_tamesis
           name:
             english: The Drones of the Thames
@@ -1470,6 +1473,7 @@ focus_trees:
             value: 150
           - effect: add_stability
             value: 0.1
+          - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 2}
         - id: ZAL_la_copia_de_seguridad
           name:
             english: The Backup of Wales
@@ -1484,6 +1488,7 @@ focus_trees:
             value: 0.1
           - effect: add_political_power
             value: 100
+          - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 2}
           prerequisites:
           - ZAL_la_mente_colmena
         - id: ZAL_la_mancomunidad_ascendida
@@ -1529,9 +1534,10 @@ focus_trees:
               de que todo saliera mal: al siglo en que Gran Bretaña gobernaba los mares.'
           reward:
           - effect: add_political_power
-            value: 100
+            value: 150
           - effect: add_war_support
-            value: 0.05
+            value: 0.1
+          - {effect: build, building: industrial_complex, level: 2}
           ai:
             factor: 1
           mutually_exclusive:
@@ -1567,7 +1573,7 @@ focus_trees:
             level: 2
           - effect: build
             building: industrial_complex
-            level: 1
+            level: 3
           prerequisites:
           - ZAL_vapor_y_te
         - id: ZAL_la_camara_de_los_lores
@@ -1588,6 +1594,8 @@ focus_trees:
             value: 150
           - effect: add_stability
             value: 0.08
+          - {effect: add_war_support, value: 0.05}
+          - {effect: build, building: arms_factory, level: 1}
         - id: ZAL_el_te_de_las_cinco
           name:
             english: Tea at Five
@@ -1600,9 +1608,10 @@ focus_trees:
               todo.
           reward:
           - effect: add_stability
-            value: 0.08
+            value: 0.1
           - effect: add_political_power
-            value: 75
+            value: 100
+          - {effect: add_war_support, value: 0.05}
           prerequisites:
           - ZAL_la_camara_de_los_lores
         - id: ZAL_la_armada_de_su_majestad
@@ -1715,9 +1724,9 @@ focus_trees:
             spanish: Se mandan cartas patente a cada isla que todavía flamea una Union Jack olvidada. La mayoría no contesta; las que contestan
               mandan voluntarios.
           reward:
-          - {effect: navy_experience, value: 10}   # 2026-11-07: experiencia en focos militares
+          - {effect: navy_experience, value: 25}   # 2026-11-07: experiencia en focos militares
           - effect: add_manpower
-            value: 40000
+            value: 60000
           - effect: add_political_power
             value: 100
           prerequisites:

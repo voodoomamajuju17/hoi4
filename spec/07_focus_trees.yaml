@@ -908,7 +908,7 @@ trees:
         - EFE_cazas_de_bioacero
         desc: {english: "The air force is ordered to strike factories and avoid forested areas.", spanish: "La aviación tiene orden de atacar fábricas y evitar las zonas de bosque."}
         reward:
-        - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 1}
+        - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 2}
       - id: EFE_cielo_de_gaia
         name: {english: The Sky of Gaia, spanish: El Cielo de Gaia}
         days: 49
@@ -1710,7 +1710,7 @@ trees:
         - ASC_lineas_sin_operarios
         desc: {english: "Every factory must recover almost everything it uses.", spanish: "Cada fábrica tiene que recuperar casi todo lo que usa."}
         reward:
-        - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 1}
+        - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 2}
       - id: ASC_el_ruhr_automatizado
         name: {english: The Automated Ruhr, spanish: El Ruhr Automatizado}
         days: 63
@@ -1797,7 +1797,7 @@ trees:
           english: Trucks without drivers, supply without rest.
           spanish: Camiones sin chofer, suministro sin descanso.
         reward:
-        - {effect: tech_bonus, category: armor, bonus: 0.5, uses: 1}
+        - {effect: tech_bonus, category: armor, bonus: 0.5, uses: 2}
       - id: ASC_mando_por_red
         name: {english: Networked Command, spanish: Mando por Red}
         days: 63
@@ -3384,7 +3384,7 @@ trees:
           spanish: Abre patentes de corso de 90 días contra enemigos concretos.
         reward:
         - {effect: flag, value: HSN_patentes}
-        - {effect: tech_bonus, category: naval_equipment, bonus: 0.5, uses: 1}
+        - {effect: tech_bonus, category: naval_equipment, bonus: 0.5, uses: 2}
       - id: HSN_botin_compartido
         name: {english: Shared Loot, spanish: Botín Compartido}
         days: 63
@@ -3931,7 +3931,7 @@ trees:
           english: Nobody attacks an insured convoy twice.
           spanish: Nadie ataca dos veces un convoy asegurado.
         reward:
-        - {effect: tech_bonus, category: naval_equipment, bonus: 0.5, uses: 1}
+        - {effect: tech_bonus, category: naval_equipment, bonus: 0.5, uses: 2}
       - id: HSN_aviacion_naval
         name: {english: Naval Aviation, spanish: Aviación Naval}
         days: 49
@@ -4981,6 +4981,7 @@ trees:
         desc: {english: "Long runways for aircraft taking off in thin air.", spanish: "Pistas largas para aviones que despegan en aire poco denso."}
         reward:
         - {effect: build, building: air_base, level: 3}
+        - {effect: air_experience, value: 25}
       - id: NAS_cazas_del_condor
         name: {english: Condor Fighters, spanish: Cazas del Cóndor}
         days: 63
@@ -5659,7 +5660,7 @@ trees:
           english: Every machine reports its tolerance in real time.
           spanish: Cada máquina reporta su tolerancia en tiempo real.
         reward:
-        - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 1}
+        - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 2}
         - {effect: add_political_power, value: 50}
         src: user_request
       - id: SHD_la_economia_exacta
@@ -6701,6 +6702,7 @@ trees:
         desc: {english: Runways from the desert to the jungle., spanish: Pistas del desierto a la selva.}
         reward:
         - {effect: build, building: air_base, level: 3}
+        - {effect: air_experience, value: 25}
       - id: APF_apoyo_cercano
         name: {english: Close Support, spanish: Apoyo Cercano}
         days: 49
@@ -7490,7 +7492,7 @@ trees:
         - NRE_las_forjas_imperiales
         desc: {english: Steel from the East., spanish: Acero de Oriente.}
         reward:
-        - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 1}
+        - {effect: tech_bonus, category: industry, bonus: 0.5, uses: 2}
       - id: NRE_los_nuevos_acueductos
         name: {english: The New Aqueducts, spanish: Los Nuevos Acueductos}
         days: 49

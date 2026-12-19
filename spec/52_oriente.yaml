@@ -548,8 +548,8 @@ focus_trees:
           reward:
           - effect: tech_bonus
             category: infantry_weapons
-            bonus: 0.5
-            uses: 1
+            bonus: 0.75
+            uses: 2
         - id: ORI_legio_v_macedonica
           name:
             english: Legio V Macedonica
@@ -565,7 +565,7 @@ focus_trees:
           - effect: tech_bonus
             category: artillery
             bonus: 0.5
-            uses: 1
+            uses: 2
         - id: ORI_legio_xii_fulminata
           name:
             english: Legio XII Fulminata
@@ -581,7 +581,7 @@ focus_trees:
           - effect: tech_bonus
             category: armor
             bonus: 0.5
-            uses: 1
+            uses: 2
         - id: ORI_disciplina_de_hierro
           name:
             english: Iron Discipline

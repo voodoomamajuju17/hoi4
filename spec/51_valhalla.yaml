@@ -603,7 +603,7 @@ focus_trees:
           - effect: tech_bonus
             category: armor
             bonus: 0.5
-            uses: 1
+            uses: 2
         - id: VLH_mando_por_red
           name:
             english: Networked Command
@@ -618,8 +618,8 @@ focus_trees:
           reward:
           - effect: tech_bonus
             category: electronics
-            bonus: 0.5
-            uses: 1
+            bonus: 0.75
+            uses: 2
         - id: VLH_mantenimiento_predictivo
           name:
             english: Predictive Maintenance
@@ -817,7 +817,7 @@ focus_trees:
           - effect: tech_bonus
             category: electronics
             bonus: 0.5
-            uses: 1
+            uses: 2
 decisions:
   dynamic_modifiers:
   - id: MEGANATIONS_vlh_ragnarsson

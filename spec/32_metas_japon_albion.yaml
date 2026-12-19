@@ -232,8 +232,10 @@ add_branches:
           maneja medio continente con robots. Ese es el problema.'
       reward:
       - {effect: flag, value: ZAL_quedarse_luditas}
-      - {effect: add_stability, value: 0.05}
-      - {effect: add_political_power, value: 75}
+      - {effect: add_stability, value: 0.1}
+      - {effect: add_political_power, value: 150}
+      - {effect: add_manpower, value: 40000}
+      - {effect: add_war_support, value: 0.05}
       ai: {factor: 1}
     - id: ZAL_la_constitucion_del_telar
       name: {english: The Constitution of the Loom, spanish: La Constitución del Telar}
@@ -253,16 +255,14 @@ add_branches:
       icon: GFX_goal_generic_allies_build_infantry
       prerequisites: [ZAL_la_constitucion_del_telar]
       desc:
-        english: 'Miners, weavers and dockers who already know how to break a machine. Now they learn to do it under fire. Three
-          divisions.'
-        spanish: 'Mineros, tejedores y estibadores que ya saben romper una máquina. Ahora aprenden a hacerlo bajo fuego. Tres
-          divisiones.'
+        english: 'Miners, weavers and dockers who already know how to break a machine. Now they learn to do it under fire. Four divisions.'
+        spanish: 'Mineros, tejedores y estibadores que ya saben romper una máquina. Ahora aprenden a hacerlo bajo fuego. Cuatro divisiones.'
       reward:
       - effect: ensure_template
         name: Brigada del Martillo
         regiments: [infantry, infantry, infantry, infantry, infantry, infantry]
-      - {effect: create_units, template: Brigada del Martillo, name: Martillo, count: 3, experience: 0.2}
-      - {effect: army_experience, value: 25}
+      - {effect: create_units, template: Brigada del Martillo, name: Martillo, count: 4, experience: 0.2}
+      - {effect: army_experience, value: 50}
     - id: ZAL_los_saboteadores_del_canal
       name: {english: The Channel Saboteurs, spanish: Los Saboteadores del Canal}
       days: 119
@@ -274,9 +274,10 @@ add_branches:
         spanish: 'Pesqueros que cruzan de noche con azúcar para los tanques de combustible de los robots de Rotterdam. Abre las decisiones
           de la Gran Rotura.'
       reward:
-      - {effect: navy_experience, value: 10}   # 2026-11-07: experiencia en focos militares
+      - {effect: navy_experience, value: 50}   # 2026-11-07: experiencia en focos militares
       - {effect: flag, value: ZAL_rotura_abierta}
-      - {effect: add_political_power, value: 50}
+      - {effect: add_political_power, value: 100}
+      - {effect: add_war_support, value: 0.05}
     - id: ZAL_los_fusiles_sin_circuitos
       name: {english: Rifles Without Circuits, spanish: Fusiles sin Circuitos}
       days: 119
@@ -321,7 +322,9 @@ add_branches:
           corazón robótico de la Comuna, parado a mano.'
       reward:
       - {effect: flag, value: ZAL_rotura_final_abierta}
-      - {effect: add_political_power, value: 50}
+      - {effect: add_political_power, value: 150}
+      - {effect: add_war_support, value: 0.1}
+      - {effect: army_experience, value: 50}
 
 # -----------------------------------------------------------------------------
 # Decisiones

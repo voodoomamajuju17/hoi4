@@ -30,13 +30,14 @@ focus_trees:
           prerequisites:
           - KGO_la_proclama_de_inga
           desc:
-            english: Nzere, the river that swallows all rivers, was its old name. It is our road, our wall and our power. +2 infrastructure.
+            english: Nzere, the river that swallows all rivers, was its old name. It is our road, our wall and our power. +2 infrastructure and a civilian factory.
             spanish: Nzere, el río que se traga todos los ríos, era su nombre viejo. Es nuestro camino, nuestra muralla y nuestra energía.
-              +2 de infraestructura.
+              +2 de infraestructura y una fábrica civil.
           reward:
           - effect: build
             building: infrastructure
             level: 2
+          - {effect: build, building: industrial_complex, level: 1}
         - id: KGO_los_rapidos_del_inga
           name:
             english: The Inga Rapids
@@ -110,9 +111,9 @@ focus_trees:
           - KGO_la_selva_minada
           desc:
             english: The one who stops the rivers lives in the Likouala swamps, and nobody who went looking for it came back. Neither
-              will the enemy. 2 divisions.
+              will the enemy. 3 divisions.
             spanish: El que detiene los ríos vive en los pantanos del Likouala, y nadie que fue a buscarlo volvió. El enemigo tampoco
-              va a volver. 2 divisiones.
+              va a volver. 3 divisiones.
           reward:
           - effect: ensure_template
             name: Mokele-Mbembe
@@ -126,7 +127,7 @@ focus_trees:
           - effect: create_units
             template: Mokele-Mbembe
             name: Mokele-Mbembe
-            count: 2
+            count: 3
             experience: 0.3
         - id: KGO_el_rio_es_nuestro
           name:
@@ -403,8 +404,8 @@ focus_trees:
           prerequisites:
           - KGO_las_minas_de_katanga
           desc:
-            english: The miners' unions march with their helmets on. 2 divisions.
-            spanish: Los sindicatos mineros marchan con el casco puesto. 2 divisiones.
+            english: The miners' unions march with their helmets on. 3 divisions.
+            spanish: Los sindicatos mineros marchan con el casco puesto. 3 divisiones.
           reward:
           - effect: ensure_template
             name: Mineros de Katanga
@@ -412,7 +413,7 @@ focus_trees:
           - effect: create_units
             template: Mineros de Katanga
             name: Mineros de Katanga
-            count: 2
+            count: 3
             experience: 0.3
         - id: KGO_el_puerto_de_matadi
           name:
@@ -645,6 +646,7 @@ focus_trees:
           - effect: build
             building: air_base
             level: 3
+          - {effect: air_experience, value: 25}
         - id: KGO_apoyo_cercano
           name:
             english: Close Support

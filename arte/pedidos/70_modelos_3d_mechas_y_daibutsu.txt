@@ -1,0 +1,59 @@
+# 3 PEDIDOS - MODELOS 3D DE JAPÓN: LOS DOS MECHAS MÁS AVANZADOS Y LA FORTALEZA DAIBUTSU SIN LA ESTATUA (2026-12-19)
+# Pedido del usuario (captura del árbol de blindados de Japón): "Pasame pedidos para modelados 3D de los 2 mechas más
+# avanzados y la fortaleza Daibutsu, sacale toda la parte de la armadura esa que tiene arriba, dejá lo de abajo y
+# mejoralo un poco".
+# Para ChatGPT con Blender. Cada pedido trae su imagen de referencia (en referencias/ de este zip): EL MODELO TIENE QUE
+# SER ESA MÁQUINA, en 3D. El Mecha I ya tiene modelo (ZJP_mecha); estos son el II (Samurái, chasis pesado híbrido) y
+# el III (Daimio, chasis pesado autónomo), y la fortaleza terrestre de Japón.
+#
+# ESPECIFICACIONES TÉCNICAS (las mismas de los otros modelos del mod)
+# - Programa: Blender, exportado con el exportador de Paradox (io_pdx_mesh / "PDX Blender Tools") a .mesh y un .anim
+#   por animación: <id>_idle.anim, <id>_move.anim y <id>_attack.anim. Entregar también el .blend y una vista previa
+#   <id>_3-4.png de 3/4.
+# - Escala en metros, frente hacia +Y (yo lo doy vuelta y lo escalo). Alto de los mechas: 10 a 12 m. Largo de la
+#   fortaleza: 30 a 40 m.
+# - ESQUELETO: 50 huesos como máximo, contando la raíz. Pesos de piel limpios (4 huesos por vértice como mucho).
+# - Polígonos: mechas hasta 22.000 triángulos cada uno; la fortaleza entre 30.000 y 50.000. Un solo material (un set
+#   de texturas horneadas).
+# - Texturas horneadas en PNG 2048x2048: <id>_color.png (con desgaste, hollín y pintura gastada en los bordes, NO
+#   colores planos), <id>_normal.png (OpenGL), <id>_roughness.png y <id>_metallic.png. Yo las paso al formato del juego.
+# - Animaciones IN PLACE (sin movimiento de la raíz: el juego mueve la unidad), 24 fps, en bucle sin salto (primer
+#   cuadro = último), con aceleración y desaceleración, nunca interpolación lineal robótica.
+# - Archivos: gfx/models/units/<id>/<id>.mesh + .anim + texturas; gfx/entities/<id>.asset con la entidad que dice cada
+#   pedido. Yo los conecto al juego.
+# - Estilo: año 2100, Shogunato de los Astilleros: acero naval azul oscuro remachado, laca negra, carmesí y oro,
+#   franjas amarillas de peligro, costuras de soldadura a la vista. Que se lea desde arriba (la cámara del juego mira
+#   de arriba).
+
+## 1
+
+MODEL_REQUEST
+id: ZJP_mecha_2
+entity: ZJP_mecha_2_entity
+reference_image: referencias/ZJP_mecha_2.png (adjuntar: es la máquina a modelar)
+name: Mecha II: Samurái (Mecha II: Samurai)
+description: 3D model for Hearts of Iron IV of a two-legged war mecha of the year 2100, level II of the Japanese Mecha line. Build EXACTLY the machine in the reference image, as a game unit. SHAPE: a 10-12 m humanoid walker with a samurai silhouette: riveted dark navy ship-steel frame with hazard-yellow stripes, lacquered black-and-crimson armour plates layered like samurai armour (big sode shoulder guards, a skirt of plates at the hips, shin guards), a horned gold kabuto crest on a narrow visored head with a red sensor eye, a long railgun carried on the right arm with glowing amber coils, a large sheathed sword with a red silk cord on the back, thrusters in the calves, three-toed armoured feet. Heavy and grounded, not a toy: visible pistons at knees and ankles, welding seams, chipped paint. Keep the silhouette readable from above (crest, shoulder guards and railgun stand out).
+skeleton: max 50 bones: root, pelvis, spine, chest, head, 3 per arm (shoulder, elbow, wrist) plus fingers grouped in 2, 3 per leg (hip, knee, ankle) plus toes, railgun, sword, 2 calf thrusters, shoulder guards if they swing.
+animations: IDLE 48 frames (breathing sway of the torso, head scans left and right, railgun lowers and rises a little) / MOVE 24 frames (a heavy walk cycle: one full stride per leg, weight shifts on each step, shoulder guards bounce, no sliding feet) / ATTACK 36 frames (plants the feet, raises the railgun, fires one shot with recoil through the arm and torso, returns).
+
+## 2
+
+MODEL_REQUEST
+id: ZJP_mecha_3
+entity: ZJP_mecha_3_entity
+reference_image: referencias/ZJP_mecha_3.png (adjuntar: es la máquina a modelar)
+name: Mecha III: Daimio (Mecha III: Daimyo)
+description: 3D model for Hearts of Iron IV of a two-legged war mecha of the year 2100, level III (final) of the Japanese Mecha line. Build EXACTLY the machine in the reference image, as a game unit. SHAPE: a towering 11-12 m lord-of-war humanoid walker in black lacquer and dark navy steel with gold and crimson trim: a great horned gold kabuto crest with a crimson rising-sun disc on the brow, layered shoulder guards, a long flowing armoured skirt of crimson plates down to the knees, twin long railguns mounted over the shoulders, a drawn katana with a glowing red blade in the right hand, thin red neon lines along the armour seams (emissive in the colour texture), broad armoured feet. More massive and ornate than level II but still a believable machine: pistons, vents and rivets visible. Keep the silhouette readable from above (crest, the twin railguns and the sword stand out).
+skeleton: max 50 bones: root, pelvis, spine, chest, head, 3 per arm (shoulder, elbow, wrist) plus fingers grouped in 2, 3 per leg (hip, knee, ankle) plus toes, 2 shoulder railguns (one bone each, plus recoil), sword, 4 skirt plates (front, back, sides) so they swing when walking.
+animations: IDLE 48 frames (slow breathing sway, the sword held low, head turns, skirt plates settle) / MOVE 24 frames (a heavy, confident walk cycle with real weight, skirt plates swing, no sliding feet) / ATTACK 36 frames (both shoulder railguns aim forward and fire in turn with recoil, then a short sword swing forward and back to guard).
+
+## 3
+
+MODEL_REQUEST
+id: ZJP_fortaleza
+entity: ZJP_land_cruiser_entity
+reference_image: referencias/fortaleza_ZJP_sin_estatua.png (adjuntar: es la máquina a modelar; lo GRIS se saca) y referencias/fortaleza_ZJP.png (la original, solo para ver los detalles del casco)
+name: Fortaleza Daibutsu (Daibutsu Fortress)
+description: 3D model for Hearts of Iron IV of a land cruiser / super-heavy land fortress of the year 2100, 'Daibutsu Fortress'. Build ONLY THE LOWER PART of the machine in the reference image: the grey area in fortaleza_ZJP_sin_estatua.png is REMOVED. NO statue, NO Buddha, NO giant armoured figure, NO cranes, NO tall banner poles. What stays, and improve it a little: the massive black-lacquered tracked hull with gold edging and the long double track units on each side, the pagoda-style roof trims along the hull sides, the crimson rising-sun cloth hanging at the front with its tassels, and the two big gun turrets with long naval guns at the front-right. Where the statue was, put a proper fortress top that fits the hull: a second, smaller main turret behind the first two (three big turrets in a stepped line, like a battleship, all facing forward), a low armoured superstructure in the middle with a small pagoda-roofed command tower, vision slits and a short antenna mast, and a few small secondary turrets and close-defence guns on the corners of the deck. Black lacquered steel, crimson and gold, small crimson rising-sun discs on the turrets. It must read as a believable 2100 land battleship, heavy and low, not a temple. Keep the main silhouette readable from above.
+skeleton: max 50 bones: root, hull, one bone per turret and per gun barrel (recoil), one per track unit (2 per side), plus the antenna mast and the front cloth if they move.
+animations: IDLE 48 frames (the turrets turn a little, one at a time; antenna sways; cloth moves) / MOVE 24 frames (the tracks advance with weight, the hull sways slightly) / ATTACK 36 frames (the three main turrets aim forward and fire in turn, with recoil of the barrels; secondary guns fire short bursts).

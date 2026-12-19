@@ -31,13 +31,13 @@ focus_trees:
           prerequisites:
           - FNA_cada_pueblo_su_estado
           desc:
-            english: 'Mali, Songhai, Kanem, Benin, Zimbabwe: the peoples had states long before anyone drew a border for them. +5% war
-              support.'
+            english: 'Mali, Songhai, Kanem, Benin, Zimbabwe: the peoples had states long before anyone drew a border for them. +5% war support and +75 political power.'
             spanish: 'Malí, Songhai, Kanem, Benín, Zimbabue: los pueblos tenían Estados mucho antes de que alguien les dibujara una
-              frontera. +5% de apoyo a la guerra.'
+              frontera. +5% de apoyo a la guerra y +75 de poder político.'
           reward:
           - effect: add_war_support
             value: 0.05
+          - {effect: add_political_power, value: 75}
         - id: FNA_la_carta_del_manden
           name:
             english: The Manden Charter
@@ -117,11 +117,11 @@ focus_trees:
           prerequisites:
           - FNA_cada_pueblo_su_estado
           desc:
-            english: For the first time, the borders are drawn by those who live on them. +50 political power.
-            spanish: Por primera vez, las fronteras las dibujan los que viven en ellas. +50 de poder político.
+            english: For the first time, the borders are drawn by those who live on them. +100 political power.
+            spanish: Por primera vez, las fronteras las dibujan los que viven en ellas. +100 de poder político.
           reward:
           - effect: add_political_power
-            value: 50
+            value: 100
         - id: FNA_los_referendos
           name:
             english: The Referendums
@@ -611,6 +611,7 @@ focus_trees:
           - effect: build
             building: air_base
             level: 3
+          - {effect: air_experience, value: 25}
         - id: FNA_apoyo_cercano
           name:
             english: Close Support

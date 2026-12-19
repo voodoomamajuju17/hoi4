@@ -1557,14 +1557,14 @@ focus_trees:
           days: 140
           icon: GFX_goal_generic_construct_civ_factory
           desc:
-            english: Two hundred floors of black glass over Tokyo Bay, a green logo at the top that can be seen from orbit. Two civilian factories.
-            spanish: Doscientos pisos de vidrio negro sobre la bahía de Tokio, un logo verde arriba que se ve desde la órbita. Dos fábricas civiles.
+            english: Two hundred floors of black glass over Tokyo Bay, a green logo at the top that can be seen from orbit. Three civilian factories.
+            spanish: Doscientos pisos de vidrio negro sobre la bahía de Tokio, un logo verde arriba que se ve desde la órbita. Tres fábricas civiles.
           reward:
           - effect: build
             building: industrial_complex
-            level: 2
+            level: 3
           - effect: add_political_power
-            value: 75
+            value: 100
           prerequisites:
           - ZJP_zai_2
         - id: ZJP_zai_3
@@ -1614,12 +1614,13 @@ focus_trees:
             spanish: Las acciones del Shogunato cotizan en Osaka y suben todos los días. Nadie pregunta quién compra.
           reward:
           - effect: add_political_power
-            value: 100
+            value: 150
           - effect: add_variable
             var: ZJP_giri
             value: 10
           - effect: add_stability
             value: 0.05
+          - {effect: build, building: industrial_complex, level: 1}
           prerequisites:
           - ZJP_zai_8
         - id: ZJP_zai_4
@@ -1652,13 +1653,13 @@ focus_trees:
           days: 140
           icon: GFX_goal_generic_build_tank
           desc:
-            english: Half the world wants a Mecha and only Kanto makes them. Two dockyards paid with the first orders.
-            spanish: Medio mundo quiere un Mecha y solo Kanto los fabrica. Dos astilleros pagados con los primeros pedidos.
+            english: Half the world wants a Mecha and only Kanto makes them. Three dockyards paid with the first orders.
+            spanish: Medio mundo quiere un Mecha y solo Kanto los fabrica. Tres astilleros pagados con los primeros pedidos.
           reward:
-          - {effect: army_experience, value: 10}   # 2026-11-07: experiencia en focos militares
+          - {effect: army_experience, value: 25}   # 2026-11-07: experiencia en focos militares
           - effect: build
             building: dockyard
-            level: 2
+            level: 3
           - effect: add_variable
             var: ZJP_giri
             value: 10
@@ -1731,6 +1732,8 @@ focus_trees:
           - effect: add_variable
             var: ZJP_giri
             value: 5
+          - {effect: equipment, type: infantry_equipment, amount: 3000}
+          - {effect: add_manpower, value: 20000}
           prerequisites:
           - ZJP_yak_1
         - id: ZJP_yak_2
@@ -1762,10 +1765,11 @@ focus_trees:
             spanish: Mil salones de bolitas de acero y neón. Cada moneda que cae paga un fusil.
           reward:
           - effect: add_political_power
-            value: 100
+            value: 150
           - effect: add_variable
             var: ZJP_giri
             value: 10
+          - {effect: equipment, type: infantry_equipment, amount: 4000}
           prerequisites:
           - ZJP_yak_2
         - id: ZJP_yak_3
@@ -1829,12 +1833,14 @@ focus_trees:
             spanish: Cada clan tiene ojos en cada puerto. Lo que la Alta Mar planea en el desayuno, el Shogun lo sabe al mediodía.
           reward:
           - effect: add_political_power
-            value: 50
+            value: 100
           - effect: add_variable
             var: ZJP_giri
             value: 10
           - effect: add_stability
             value: 0.05
+          - {effect: add_war_support, value: 0.05}
+          - {effect: navy_experience, value: 25}
           prerequisites:
           - ZJP_yak_8
         - id: ZJP_yak_4
@@ -1955,12 +1961,13 @@ focus_trees:
             english: 'Posters in every station: a month of food for a week of tests. The queues go round the block.'
             spanish: 'Carteles en cada estación: un mes de comida por una semana de pruebas. Las filas dan la vuelta a la manzana.'
           reward:
-          - {effect: army_experience, value: 10}   # 2026-11-07: experiencia en focos militares
+          - {effect: army_experience, value: 25}   # 2026-11-07: experiencia en focos militares
           - effect: add_political_power
-            value: 75
+            value: 100
           - effect: add_variable
             var: ZJP_giri
             value: 5
+          - {effect: add_manpower, value: 40000}
           prerequisites:
           - ZJP_srs_1
         - id: ZJP_srs_2
@@ -1988,12 +1995,13 @@ focus_trees:
           days: 140
           icon: GFX_goal_generic_construct_civ_factory
           desc:
-            english: An assembly line where the product is a person. Two civilian factories to feed the vats.
-            spanish: Una línea de montaje donde el producto es una persona. Dos fábricas civiles para alimentar las cubas.
+            english: An assembly line where the product is a person. Four civilian factories to feed the vats and a military one to guard them.
+            spanish: Una línea de montaje donde el producto es una persona. Cuatro fábricas civiles para alimentar las cubas y una militar para custodiarlas.
           reward:
           - effect: build
             building: industrial_complex
-            level: 2
+            level: 4
+          - {effect: build, building: arms_factory, level: 1}
           prerequisites:
           - ZJP_srs_2
         - id: ZJP_srs_3
@@ -2064,6 +2072,7 @@ focus_trees:
           - effect: add_variable
             var: ZJP_giri
             value: 10
+          - {effect: army_experience, value: 50}
           prerequisites:
           - ZJP_srs_8
         - id: ZJP_srs_4

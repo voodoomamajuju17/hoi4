@@ -33,12 +33,12 @@ focus_trees:
           - MRD_la_compania_libre
           desc:
             english: Meridian's envoys knew the ranches of the Lawless warlords long before the secession. Now they visit with contracts.
-              +50 political power.
+              +100 political power.
             spanish: Los enviados de Meridian conocían los ranchos de los caudillos Sin Ley mucho antes de la secesión. Ahora van con
-              contratos. +50 de poder político.
+              contratos. +100 de poder político.
           reward:
           - effect: add_political_power
-            value: 50
+            value: 100
         - id: MRD_combustible_y_hombres
           name:
             english: Fuel and Men
@@ -422,7 +422,7 @@ focus_trees:
           - effect: tech_bonus
             category: infantry_weapons
             bonus: 0.5
-            uses: 1
+            uses: 2
         - id: MRD_el_entrenamiento_corporativo
           name:
             english: Corporate Training

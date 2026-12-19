@@ -518,7 +518,7 @@ focus_trees:
           prerequisites: [CSL_aerodromos_de_la_pampa, CSL_cazas_de_bioacero]
           desc: {english: "The air force is ordered to strike factories and avoid forested areas.", spanish: "La aviación tiene orden de atacar fábricas y evitar las zonas de bosque."}
           reward:
-          - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 1}
+          - {effect: tech_bonus, category: electronics, bonus: 0.5, uses: 2}
         - id: CSL_cielo_de_gaia
           name: {english: The Sky of Gaia, spanish: El Cielo de Gaia}
           days: 49
