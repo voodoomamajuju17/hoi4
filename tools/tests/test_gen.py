@@ -3273,6 +3273,13 @@ def test_medallas() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
         mod = ctx.mod_root
+        # 2026-12-19 ("no me gusta como dice capital de $ASC$"): el nombre del país va escrito, con su artículo
+        _es = (mod / "localisation/spanish/meganations_medallas_l_spanish.yml").read_text(encoding="utf-8-sig") \
+            if (mod / "localisation/spanish/meganations_medallas_l_spanish.yml").exists() else \
+            "".join(f.read_text(encoding="utf-8-sig") for f in (mod / "localisation/spanish").glob("*.yml"))
+        check("trofeos: 'capital de la Comuna Socialista Automatizada', sin $ASC$",
+              "Trofeo: capital de la Comuna Socialista Automatizada" in _es and "Trofeo: capital del Imperio Ecofascista" in _es
+              and "capital de $" not in _es)
         gui = (mod / "interface/meganations_ficha.gui").read_text(encoding="utf-8")
         check("la Ficha tiene las 3 casillas y la del trofeo", all(f'name = "med_slot_{s}"' in gui for s in range(1, 5)))
         col = (mod / "interface/meganations_medallas.gui").read_text(encoding="utf-8")

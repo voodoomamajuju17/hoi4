@@ -138,6 +138,17 @@ def en_ficha(ctx: BuildContext) -> dict:
     return {"gui": "".join(g), "effects": eff, "properties": props, "triggers": trig}
 
 
+# 2026-12-19 (captura de los trofeos: "no me gusta como dice capital de $ASC$ entre ese símbolo"): en esa ventana el
+# juego no reemplaza $ASC$ por el nombre del país; el nombre va escrito, con su artículo
+_MASCULINOS = ("Imperio", "Reino", "Directorio", "Neo")
+
+
+def capital_de(ctx: BuildContext, tag: str) -> tuple[str, str]:
+    c = ctx.spec.country(tag)
+    es = ("del " if c.name_es.split()[0] in _MASCULINOS else "de la ") + c.name_es
+    return f"capital of the {c.name_en}", f"capital {es}"
+
+
 def emit(ctx: BuildContext) -> None:
     meds, trof = catalogo(ctx)
     if not meds:
@@ -234,7 +245,8 @@ def emit(ctx: BuildContext) -> None:
                      f"remove_ideas = {iid} }}\n")
         ocultas.add(iid, Block([("allowed", Block([("always", False)])),
                                 ("modifier", Block([(k, v) for k, v in trof[t]["bonus"].items()]))]))
-        ctx.loc.define_and_reference(iid, en=f"Trophy: capital of ${t}$", es=f"Trofeo: capital de ${t}$",
+        cen, ces = capital_de(ctx, t)
+        ctx.loc.define_and_reference(iid, en=f"Trophy: {cen}", es=f"Trofeo: {ces}",
                                      file="meganations_medallas", origin="medallas")
     sumar.append("}\n")
     se.extend(sumar)
@@ -344,9 +356,10 @@ def emit(ctx: BuildContext) -> None:
             loc(f"{k}_LINEA", f"§Y${m['tile']}$§!: {ben}", f"§Y${m['tile']}$§!: {bes}")
     for t in orden_trof:
         ben, bes = _bonus_texto(trof[t]["bonus"])
-        loc(f"MN_TROFEO_{t}_LINEA", f"§YTrophy: capital of ${t}$§!: {ben}", f"§YTrofeo: capital de ${t}$§!: {bes}")
-        loc(f"MN_TROFEO_{t}_TT", f"§YTrophy: capital of ${t}$§!\\n{ben}\\nEarned by taking its starting capital in a war. Lost if you lose control of it; it comes back if you retake it.",
-            f"§YTrofeo: capital de ${t}$§!\\n{bes}\\nSe gana al tomar su capital de arranque en una guerra. Si perdés el control de esa capital, se pierde; si la volvés a tomar, vuelve.")
+        cen, ces = capital_de(ctx, t)
+        loc(f"MN_TROFEO_{t}_LINEA", f"§YTrophy: {cen}§!: {ben}", f"§YTrofeo: {ces}§!: {bes}")
+        loc(f"MN_TROFEO_{t}_TT", f"§YTrophy: {cen}§!\\n{ben}\\nEarned by taking its starting capital in a war. Lost if you lose control of it; it comes back if you retake it.",
+            f"§YTrofeo: {ces}§!\\n{bes}\\nSe gana al tomar su capital de arranque en una guerra. Si perdés el control de esa capital, se pierde; si la volvés a tomar, vuelve.")
     loc("MN_MED_SECCION", "§YMEDALS§!  (click a slot to choose)", "§YMEDALLAS§!  (tocá una casilla para elegir)")
     loc("MN_MED_TROFEO", "§YTrophy§!", "§YTrofeo§!")
     loc("MN_MED_VACIO", "—", "—")
