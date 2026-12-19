@@ -851,14 +851,13 @@ trees:
         prerequisites:
         - EFE_el_mariscal_etchegaray
         available: {biosteel_tier: 2}
-        desc:
-          english: BioSteel plates that close their own wounds. Needs BioSteel tier 2; spends 3.
-          spanish: Placas de Bioacero que cierran sus propias heridas. Pide Bioacero nivel 2; gasta 3.
+        desc: {english: "BioSteel plates that close their own wounds. Needs BioSteel tier 2; spends 3. +2 divisions with super-heavy tanks: Megatherium Fortress.", spanish: "Placas de Bioacero que cierran sus propias heridas. Pide Bioacero nivel 2; gasta 3. +2 divisiones con superpesados: Fortaleza Megaterio."}
         reward:
         - {effect: army_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: tech_bonus, category: armor, bonus: 0.5, uses: 2}   # 2026-09-30: la especialidad del EFE son los blindados
         - {effect: add_ideas, value: EFE_armadura_viviente}
         - {effect: add_variable, var: EFE_biosteel, value: -3}
+        - {effect: run, value: MN_fortalezas_EFE}   # 2026-12-19: 2 divisiones con su fortaleza (65)
     - id: condores
       ai_factor: 1
       name: {english: The Condors, spanish: Los Cóndores}
@@ -1836,10 +1835,11 @@ trees:
         icon: GFX_goal_generic_army_tanks
         prerequisites:
         - ASC_mantenimiento_predictivo
-        desc: {english: Tanks with nobody inside., spanish: Tanques sin nadie adentro.}
+        desc: {english: "Tanks with nobody inside. +2 divisions with super-heavy tanks: Dialectic Fortress.", spanish: "Tanques sin nadie adentro. +2 divisiones con superpesados: Fortaleza Dialéctica."}
         reward:
         - {effect: army_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: tech_bonus, category: armor, bonus: 0.5, uses: 2}
+        - {effect: run, value: MN_fortalezas_ASC}   # 2026-12-19: 2 divisiones con su fortaleza (65)
       - id: ASC_doctrina_del_enjambre
         name: {english: The Swarm Doctrine, spanish: La Doctrina del Enjambre}
         days: 84
@@ -2884,12 +2884,11 @@ trees:
         icon: GFX_goal_generic_army_tanks
         prerequisites:
         - FCU_seguro_de_vida
-        desc:
-          english: Few divisions, very expensive, always first.
-          spanish: Pocas divisiones, muy caras, siempre primeras.
+        desc: {english: "Few divisions, very expensive, always first. +2 divisions with super-heavy tanks: Monopoly Fortress.", spanish: "Pocas divisiones, muy caras, siempre primeras. +2 divisiones con superpesados: Fortaleza Monopoly."}
         reward:
         - {effect: army_experience, value: 25}   # 2026-11-07: experiencia en focos militares
         - {effect: add_ideas, value: FCU_respuesta_rapida}
+        - {effect: run, value: MN_fortalezas_FCU}   # 2026-12-19: 2 divisiones con su fortaleza (65)
       - id: FCU_el_comandante_contratado
         name: {english: The Contracted Commander, spanish: El Comandante Contratado}
         days: 84
@@ -3912,11 +3911,10 @@ trees:
         icon: GFX_goal_generic_army_doctrines
         prerequisites:
         - HSN_fuerzas_de_muelle
-        desc:
-          english: The only general who learned war on a deck.
-          spanish: El único general que aprendió la guerra en una cubierta.
+        desc: {english: "The only general who learned war on a deck. +2 divisions with super-heavy tanks: Kraken Fortress.", spanish: "El único general que aprendió la guerra en una cubierta. +2 divisiones con superpesados: Fortaleza Kraken."}
         reward:
         - {effect: army_experience, value: 75}
+        - {effect: run, value: MN_fortalezas_HSN}   # 2026-12-19: 2 divisiones con su fortaleza (65)
     - id: armada
       ai_factor: 2
       name: {english: The High Seas Navy, spanish: La Armada de Alta Mar}
@@ -4299,13 +4297,12 @@ trees:
         icon: GFX_goal_generic_defence
         prerequisites:
         - NAS_la_coronacion_renovada
-        desc:
-          english: Whoever wants the Andes has to climb them.
-          spanish: El que quiera los Andes tiene que subirlos.
+        desc: {english: "Whoever wants the Andes has to climb them. +2 divisions with super-heavy tanks: Sacsayhuamán Fortress.", spanish: "El que quiera los Andes tiene que subirlos. +2 divisiones con superpesados: Fortaleza Sacsayhuamán."}
         reward:
         - {effect: army_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: add_ideas, value: NAS_fortalezas_puna}
         - {effect: tech_bonus, category: mountaineers_tech, bonus: 0.5, uses: 1}
+        - {effect: run, value: MN_fortalezas_NAS}   # 2026-12-19: 2 divisiones con su fortaleza (65)
       - id: NAS_nueva_granada_leal
         name: {english: Loyal New Granada, spanish: Nueva Granada Leal}
         days: 63
@@ -5804,10 +5801,11 @@ trees:
         icon: GFX_goal_generic_army_doctrines
         prerequisites:
         - SHD_artilleria_del_rio
-        desc: {english: "A single command for the Directorate's entire army.", spanish: "Un mando único para todo el ejército del Directorio."}
+        desc: {english: "A single command for the Directorate's entire army. +2 divisions with super-heavy tanks: Taishan Fortress.", spanish: "Un mando único para todo el ejército del Directorio. +2 divisiones con superpesados: Fortaleza Taishan."}
         reward:
         - {effect: army_experience, value: 75}
         - {effect: army_experience, value: 75}
+        - {effect: run, value: MN_fortalezas_SHD}   # 2026-12-19: 2 divisiones con su fortaleza (65)
     - id: cielo
       ai_factor: 1
       name: {english: The Harmonious Sky, spanish: El Cielo Armonioso}
@@ -6644,11 +6642,10 @@ trees:
         icon: GFX_goal_generic_army_doctrines
         prerequisites:
         - APF_milicias_regulares
-        desc:
-          english: A continent is too big to hold still.
-          spanish: Un continente es demasiado grande para quedarse quieto.
+        desc: {english: "A continent is too big to hold still. +2 divisions with super-heavy tanks: Great Zimbabwe Fortress.", spanish: "Un continente es demasiado grande para quedarse quieto. +2 divisiones con superpesados: Fortaleza Gran Zimbabue."}
         reward:
         - {effect: army_experience, value: 75}
+        - {effect: run, value: MN_fortalezas_APF}   # 2026-12-19: 2 divisiones con su fortaleza (65)
       - id: APF_infanteria_ligera
         name: {english: Light Infantry, spanish: Infantería Ligera}
         days: 49
@@ -7629,13 +7626,12 @@ trees:
         icon: GFX_goal_generic_army_tanks
         prerequisites:
         - NRE_legio_xii_fulminata
-        desc:
-          english: Tanks with the thunderbolt painted on the turret.
-          spanish: Tanques con el rayo pintado en la torreta.
+        desc: {english: "Tanks with the thunderbolt painted on the turret. +2 divisions with super-heavy tanks: Castrum Fortress.", spanish: "Tanques con el rayo pintado en la torreta. +2 divisiones con superpesados: Fortaleza Castrum."}
         reward:
         - {effect: army_experience, value: 10}   # 2026-11-07: experiencia en focos militares
         - {effect: tech_bonus, category: armor, bonus: 0.5, uses: 2}
         - {effect: build, building: arms_factory, level: 1}
+        - {effect: run, value: MN_fortalezas_NRE}   # 2026-12-19: 2 divisiones con su fortaleza (65)
       - id: NRE_el_ejercito_de_las_provincias
         name: {english: The Army of the Provinces, spanish: El Ejército de las Provincias}
         days: 105
@@ -7956,12 +7952,11 @@ trees:
         name: {english: Masters of the Canopy, spanish: Dueños del Dosel}
         days: 35
         icon: GFX_goal_generic_army_doctrines
-        desc:
-          english: We fight from above, and the enemy never sees us. Available after three years of survival.
-          spanish: Peleamos desde arriba, y el enemigo nunca nos ve. Disponible después de tres años de sobrevivir.
+        desc: {english: "We fight from above, and the enemy never sees us. Available after three years of survival. +2 divisions with super-heavy tanks: Sumaúma Fortress.", spanish: "Peleamos desde arriba, y el enemigo nunca nos ve. Disponible después de tres años de sobrevivir. +2 divisiones con superpesados: Fortaleza Sumaúma."}
         reward:
         - {effect: swap_ideas, remove: ZWB_resistencia_4, add: ZWB_resistencia_5}
         - {effect: equipment, type: infantry_equipment, amount: 4000}   # 2026-10-14: x2
+        - {effect: run, value: MN_fortalezas_ZWB}   # 2026-12-19: 2 divisiones con su fortaleza (65)
         src: user_request
         available: {date_after: 2103.1.1}
         prerequisites:
@@ -8074,14 +8069,13 @@ trees:
         name: {english: The Winter Host, spanish: La Hueste del Invierno}
         days: 35
         icon: GFX_goal_generic_army_doctrines
-        desc:
-          english: We fight best when the others freeze. Available after three years of survival.
-          spanish: Peleamos mejor cuando los demás se congelan. Disponible después de tres años de sobrevivir.
+        desc: {english: "We fight best when the others freeze. Available after three years of survival. +2 divisions with super-heavy tanks: Hetman's Rolling Fortress.", spanish: "Peleamos mejor cuando los demás se congelan. Disponible después de tres años de sobrevivir. +2 divisiones con superpesados: Fortaleza Rodante del Hetman."}
         reward:
         - {effect: swap_ideas, remove: ZWE_resistencia_4, add: ZWE_resistencia_5}
         - {effect: add_manpower, value: 200000}
         - {effect: equipment, type: infantry_equipment, amount: 5000}
         - {effect: equipment, type: support_equipment, amount: 750}
+        - {effect: run, value: MN_fortalezas_ZWE}   # 2026-12-19: 2 divisiones con su fortaleza (65)
         src: user_request
         available: {date_after: 2103.1.1}
         prerequisites:
@@ -8213,14 +8207,13 @@ trees:
         name: {english: Fortress Temples, spanish: Templos Fortaleza}
         days: 35
         icon: GFX_goal_generic_army_doctrines
-        desc:
-          english: Every temple a bastion. Available after three years of survival.
-          spanish: Cada templo un bastión. Disponible después de tres años de sobrevivir.
+        desc: {english: "Every temple a bastion. Available after three years of survival. +2 divisions with super-heavy tanks: Rajgarh Fortress.", spanish: "Cada templo un bastión. Disponible después de tres años de sobrevivir. +2 divisiones con superpesados: Fortaleza Rajgarh."}
         reward:
         - {effect: swap_ideas, remove: ZWI_resistencia_4, add: ZWI_resistencia_5}
         - {effect: add_manpower, value: 200000}
         - {effect: equipment, type: infantry_equipment, amount: 5000}
         - {effect: equipment, type: support_equipment, amount: 750}
+        - {effect: run, value: MN_fortalezas_ZWI}   # 2026-12-19: 2 divisiones con su fortaleza (65)
         src: user_request
         available: {date_after: 2103.1.1}
         prerequisites:
@@ -8344,14 +8337,13 @@ trees:
         name: {english: Mirage Warfare, spanish: La Guerra del Espejismo}
         days: 35
         icon: GFX_goal_generic_army_doctrines
-        desc:
-          english: Where the enemy sees an army, there is nothing. Where it sees nothing, we are waiting. Available after three years of survival.
-          spanish: Donde el enemigo ve un ejército, no hay nada. Donde no ve nada, estamos esperando. Disponible después de tres años de sobrevivir.
+        desc: {english: "Where the enemy sees an army, there is nothing. Where it sees nothing, we are waiting. Available after three years of survival. +2 divisions with super-heavy tanks: Wellhead Fortress.", spanish: "Donde el enemigo ve un ejército, no hay nada. Donde no ve nada, estamos esperando. Disponible después de tres años de sobrevivir. +2 divisiones con superpesados: Fortaleza del Pozo."}
         reward:
         - {effect: swap_ideas, remove: ZWM_resistencia_4, add: ZWM_resistencia_5}
         - {effect: add_manpower, value: 200000}
         - {effect: equipment, type: infantry_equipment, amount: 5000}
         - {effect: equipment, type: support_equipment, amount: 750}
+        - {effect: run, value: MN_fortalezas_ZWM}   # 2026-12-19: 2 divisiones con su fortaleza (65)
         src: user_request
         available: {date_after: 2103.1.1}
         prerequisites:
@@ -8523,9 +8515,7 @@ trees:
         name: {english: Forts on Every Road, spanish: Fuertes en Cada Camino}
         days: 364
         icon: GFX_goal_generic_defence
-        desc:
-          english: Every road, pass and river crossing is fortified. And the Frontier Guard is born.
-          spanish: Cada camino, paso y cruce de río se fortifica. Y nace la Guardia de la Frontera.
+        desc: {english: "Every road, pass and river crossing is fortified. And the Frontier Guard is born. +2 divisions with super-heavy tanks: Junkyard Fortress.", spanish: "Cada camino, paso y cruce de río se fortifica. Y nace la Guardia de la Frontera. +2 divisiones con superpesados: Fortaleza Basurero."}
         reward:
         - {effect: remove_idea, value: ZAN_frontera_endurecida_3}
         - {effect: add_ideas, value: ZAN_frontera_endurecida_4}
@@ -8552,6 +8542,7 @@ trees:
           name: Guardia de la Frontera
           count: 10
           experience: 0.6
+        - {effect: run, value: MN_fortalezas_ZAN}   # 2026-12-19: 2 divisiones con su fortaleza (65)
         src: user_request
         prerequisites:
         - ZAN_foco_3_the_frontier_pact

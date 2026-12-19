@@ -1,0 +1,49 @@
+# =============================================================================
+# 65. Las fortalezas terrestres como divisiones (2026-12-19)
+#     Pedido: "A todas las facciones con fortalezas (blindado superpesado) propias habría que agregar en algún foco o
+#     evento existente el efecto de recibir al menos 2 unidades en cuestión."
+#     Las naciones son las que tienen nombre propio para el superpesado (17_research.yaml -> research_look.by_faction
+#     .names.<TAG>.super_heavy): 16. Nueva Seleucia no tiene. El efecto lo arma tools/gen/emitters/fortalezas.py
+#     (MN_fortalezas_<TAG>); cada foco de `focos` lo llama con {effect: run, value: MN_fortalezas_<TAG>}.
+#     En el juego el superpesado es una compañía de apoyo: una por división.
+# =============================================================================
+divisiones: 2
+plantilla:
+  support: [super_heavy_armor, engineer]
+  regiments: [motorized, motorized, motorized, motorized]
+  experiencia: 0.5
+diseno:
+  chassis: [super_heavy_tank_chassis]
+  modules:
+    main_armament_slot: [heavy_cannon, high_velocity_cannon, medium_cannon]
+    turret_type_slot: [three_man, 3_man, two_man, 2_man]
+    suspension_type_slot: [torsion_bar, christie, bogie]
+    armor_type_slot: [welded_armor, welded, cast_armor, cast]
+    engine_type_slot: [diesel, petrol_electric, gasoline]
+    special_type_slot_1: [radio]
+    special_type_slot_2: [extra_ammo, ammo_storage, wet_ammo]
+    special_type_slot_3: [sloped_armor, sloped, armor_skirts, skirt]
+  upgrades: {armor: 2}
+# fortalezas al depósito (para reponer bajas) y los camiones de los motorizados
+deposito:
+  fortalezas: 6
+  extra:
+  - {like: motorized_equipment, amount: 100}
+# el foco que entrega las divisiones (uno por nación; en Japón uno por camino, porque son excluyentes)
+focos:
+  EFE: [EFE_cultivar_la_armadura]
+  ASC: [ASC_blindados_sin_tripulacion]
+  FCU: [FCU_divisiones_de_respuesta]
+  HSN: [HSN_el_almirante_de_tierra]
+  NAS: [NAS_fortalezas_de_la_puna]
+  SHD: [SHD_el_general_de_la_crecida]
+  APF: [APF_guerra_de_movimiento]
+  NRE: [NRE_los_blindados_del_rayo]
+  ZJP: [ZJP_zai_6, ZJP_yak_10, ZJP_srs_10]
+  ZAL: [ZAL_la_guardia_nacional]
+  ZRD: [ZRD_pleamar_de_acero]
+  ZAN: [ZAN_foco_4_forts_on_every_road]
+  ZWE: [ZWE_foco_5_the_winter_host]
+  ZWI: [ZWI_foco_5_fortress_temples]
+  ZWM: [ZWM_foco_5_mirage_warfare]
+  ZWB: [ZWB_foco_5_masters_of_the_canopy]

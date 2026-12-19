@@ -1191,10 +1191,7 @@ focus_trees:
           icon: GFX_goal_generic_allies_build_infantry
           prerequisites:
           - ZAL_las_islas_otra_vez
-          desc:
-            english: 'Every county raises its own battalion: farmers, dockers and pensioners with rifles. Three divisions to guard the coast.'
-            spanish: 'Cada condado levanta su propio batallón: granjeros, estibadores y jubilados con fusiles. Tres divisiones para cuidar la
-              costa.'
+          desc: {english: "Every county raises its own battalion: farmers, dockers and pensioners with rifles. Three divisions to guard the coast. +2 divisions with super-heavy tanks: Stonehenge Fortress.", spanish: "Cada condado levanta su propio batallón: granjeros, estibadores y jubilados con fusiles. Tres divisiones para cuidar la costa. +2 divisiones con superpesados: Fortaleza Stonehenge."}
           reward:
           - effect: ensure_template
             name: Guardia Nacional
@@ -1212,6 +1209,7 @@ focus_trees:
             experience: 0.2
           - effect: add_war_support
             value: 0.05
+          - {effect: run, value: MN_fortalezas_ZAL}   # 2026-12-19: 2 divisiones con su fortaleza (65)
         - id: ZAL_las_minas_de_gales
           name:
             english: The Welsh Mines

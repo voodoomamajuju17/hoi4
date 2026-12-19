@@ -41,6 +41,7 @@ SPEC_FILES = {
     "adventures": "21_aventuras.yaml",
     # 2026-12-09: los rasgos de mando (nombres, efectos e íconos del árbol de generales)
     "rasgos_mando": "63_rasgos_mando.yaml",
+    "fortalezas": "65_fortalezas.yaml",   # 2026-12-19: las fortalezas terrestres como divisiones
     "questions": "99_open_questions.yaml",
 }
 

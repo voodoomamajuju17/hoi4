@@ -1503,9 +1503,7 @@ focus_trees:
             spanish: Los Soldados Asalariados
           days: 140
           icon: GFX_goal_generic_allies_build_infantry
-          desc:
-            english: 'Corporate security in grey suits and body armour: three divisions that answer to the board before the Shogun, a hundred and fifty thousand recruits on contract, and the rifles and support equipment from the company warehouses.'
-            spanish: 'Seguridad corporativa con traje gris y chaleco antibalas: tres divisiones que responden al directorio antes que al Shogun, ciento cincuenta mil reclutas con contrato, y los fusiles y el equipo de apoyo de los depósitos de la empresa.'
+          desc: {english: "Corporate security in grey suits and body armour: three divisions that answer to the board before the Shogun, a hundred and fifty thousand recruits on contract, and the rifles and support equipment from the company warehouses. +2 divisions with super-heavy tanks: Daibutsu Fortress.", spanish: "Seguridad corporativa con traje gris y chaleco antibalas: tres divisiones que responden al directorio antes que al Shogun, ciento cincuenta mil reclutas con contrato, y los fusiles y el equipo de apoyo de los depósitos de la empresa. +2 divisiones con superpesados: Fortaleza Daibutsu."}
           reward:
           - effect: add_manpower
             value: 150000
@@ -1530,6 +1528,7 @@ focus_trees:
           - effect: add_variable
             var: ZJP_giri
             value: 5
+          - {effect: run, value: MN_fortalezas_ZJP}   # 2026-12-19: 2 divisiones con su fortaleza (65)
           prerequisites:
           - ZJP_zai_1
         - id: ZJP_zai_2
@@ -1873,10 +1872,7 @@ focus_trees:
             spanish: El Consejo de los Cien Clanes
           days: 140
           icon: GFX_goal_generic_allies_build_infantry
-          desc:
-            english: For the first time all the clans sit at the same table. Four more divisions of sworn brothers, a hundred and fifty thousand men, and the rifles and support equipment of every clan's arsenal.
-            spanish: Por primera vez todos los clanes se sientan a la misma mesa. Cuatro divisiones más de hermanos juramentados, ciento cincuenta
-              mil hombres, y los fusiles y el equipo de apoyo de los arsenales de cada clan.
+          desc: {english: "For the first time all the clans sit at the same table. Four more divisions of sworn brothers, a hundred and fifty thousand men, and the rifles and support equipment of every clan's arsenal. +2 divisions with super-heavy tanks: Daibutsu Fortress.", spanish: "Por primera vez todos los clanes se sientan a la misma mesa. Cuatro divisiones más de hermanos juramentados, ciento cincuenta mil hombres, y los fusiles y el equipo de apoyo de los arsenales de cada clan. +2 divisiones con superpesados: Fortaleza Daibutsu."}
           reward:
           - effect: add_manpower
             value: 150000
@@ -1896,6 +1892,7 @@ focus_trees:
             name: Hermandad
             count: 4
             experience: 0.4
+          - {effect: run, value: MN_fortalezas_ZJP}   # 2026-12-19: 2 divisiones con su fortaleza (65)
           prerequisites:
           - ZJP_yak_4
         - id: ZJP_yak_5
@@ -2103,9 +2100,7 @@ focus_trees:
             spanish: El Ejército que No Duerme
           days: 140
           icon: GFX_goal_generic_army_doctrines
-          desc:
-            english: Three more divisions of clones, grown in a single night, a hundred and fifty thousand more in the vats, and the rifles and support equipment to arm them.
-            spanish: Tres divisiones más de clones, crecidas en una sola noche, ciento cincuenta mil más en las cubas, y los fusiles y el equipo de apoyo para armarlos.
+          desc: {english: "Three more divisions of clones, grown in a single night, a hundred and fifty thousand more in the vats, and the rifles and support equipment to arm them. +2 divisions with super-heavy tanks: Daibutsu Fortress.", spanish: "Tres divisiones más de clones, crecidas en una sola noche, ciento cincuenta mil más en las cubas, y los fusiles y el equipo de apoyo para armarlos. +2 divisiones con superpesados: Fortaleza Daibutsu."}
           reward:
           - effect: add_manpower
             value: 150000
@@ -2126,6 +2121,7 @@ focus_trees:
             name: Clones de Sendai
             count: 3
             experience: 0.2
+          - {effect: run, value: MN_fortalezas_ZJP}   # 2026-12-19: 2 divisiones con su fortaleza (65)
           prerequisites:
           - ZJP_srs_4
         - id: ZJP_srs_5

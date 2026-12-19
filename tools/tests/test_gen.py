@@ -7386,6 +7386,37 @@ def test_japon_oficiales_y_ejercitos() -> None:
                   and "infantry_equipment" in bloque and "support_equipment" in bloque, bloque[:400])
 
 
+def test_fortalezas_divisiones() -> None:
+    """2026-12-19 ("a todas las facciones con fortalezas propias... recibir al menos 2 unidades"): cada nación con
+    superpesado propio tiene MN_fortalezas_<TAG> y un foco que lo llama."""
+    section("fortalezas: 2 divisiones con el superpesado propio de cada nación")
+    import yaml as _y
+    from tools.gen.emitters.fortalezas import nombres
+    raw = specload.load(REPO_ROOT / "spec").raw
+    n = nombres(raw)
+    cfg = _y.safe_load((REPO_ROOT / "spec/65_fortalezas.yaml").read_text(encoding="utf-8"))
+    check("fortalezas: las 16 naciones con superpesado propio, sin Nueva Seleucia",
+          len(n) == 16 and "ZSL" not in n and set(cfg["focos"]) == set(n), str(sorted(n)))
+    check("fortalezas: por lo menos 2 divisiones, con el superpesado como apoyo",
+          cfg["divisiones"] >= 2 and "super_heavy_armor" in cfg["plantilla"]["support"])
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        se = (mod / "common/scripted_effects/meganations_fortalezas.txt").read_text(encoding="utf-8-sig")
+        focos = " ".join("".join(f.read_text(encoding="utf-8-sig") for f in (mod / "common/national_focus").glob("*.txt")).split())
+        faltan = [t for t in n if f"MN_fortalezas_{t} = {{" not in se]
+        check("fortalezas: un efecto por nación", not faltan, ", ".join(faltan))
+        sin_foco = []
+        for t, fids in cfg["focos"].items():
+            for fid in fids:
+                i = focos.find(f"id = {fid} ")
+                if i < 0 or f"MN_fortalezas_{t} = yes" not in focos[i:i + 9000].split(" focus = {")[0]:
+                    sin_foco.append(fid)
+        check("fortalezas: cada foco elegido entrega las divisiones", not sin_foco, ", ".join(sin_foco))
+        es = "".join(f.read_text(encoding="utf-8-sig") for f in (mod / "localisation/spanish").glob("*.yml"))
+        check("fortalezas: la descripción del foco lo dice", "+2 divisiones con superpesados: Fortaleza Daibutsu." in es)
+
+
 def test_metas_japon_albion() -> None:
     section("Metas de las Casas de Japon y de los caminos de Albion (2026-11-02)")
     raw = specload.load(REPO_ROOT / "spec").raw
@@ -7948,6 +7979,7 @@ def main() -> int:
         test_japon_oficiales_y_ejercitos,
         test_rasgos_mando,
         test_guerra_larga,
+        test_fortalezas_divisiones,
         test_diplomacy,
         test_capitales_y_rebeliones,
         test_diversion,
