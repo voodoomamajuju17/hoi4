@@ -521,6 +521,41 @@ def respaldo(ctx: BuildContext) -> None:
             bloque_pais.add(eq, Block([("pool", pool)]))
         if bloque_pais.entries:
             lista.add(c.tag, bloque_pais)
+    # 2026-12-19 (captura: "los modelados de vainilla siguen estando por todos lados y molestan"): los países que nacen
+    # en una partida (las rebeliones con árbol propio y cualquier guerra civil: D01, D02...) no tienen entidades con su
+    # tag, y el juego cae a <cultura>_gfx_<sprite>_entity y después a <sprite>_entity, que son las del juego. Se
+    # tapan las dos con modelos del mod: la cultura con la meganación cuyas rebeliones la usan (si la comparte con
+    # otra, el común), y la genérica con el común. Van en el archivo zz_, que el juego lee último.
+    culturas: dict[str, list[str]] = {}
+    for c in ctx.spec.countries:
+        cult = (c.raw.get("graphics") or "western_european")
+        if c.is_major:
+            culturas.setdefault(cult, []).append(c.tag)
+        else:
+            culturas.setdefault(cult, [])
+    por_cultura = 0
+    for cult, majors in sorted(culturas.items()):
+        duenos = ([majors[0]] if len(majors) == 1 else []) + (["ANARQUIA"] if not majors else []) + ["COMUN"]
+        for sprite in todos_sprites:
+            nombre = f"{cult}_gfx_{sprite}_entity"
+            fuente = next((f"{d}_{s_}_entity" for s_ in cadena(sprite) for d in duenos
+                           if f"{d}_{s_}_entity" in originales), None)
+            if fuente and nombre not in definidas:
+                b = definidas[fuente].replace(f'"{fuente}"', f'"{nombre}"', 1)
+                salida.append(b)
+                definidas[nombre] = b
+                por_cultura += 1
+    for sprite in todos_sprites:
+        nombre = f"{sprite}_entity"
+        fuente = next((f"COMUN_{s_}_entity" for s_ in cadena(sprite) if f"COMUN_{s_}_entity" in originales), None)
+        if fuente and nombre not in definidas:
+            b = definidas[fuente].replace(f'"{fuente}"', f'"{nombre}"', 1)
+            salida.append(b)
+            definidas[nombre] = b
+            por_cultura += 1
+    if por_cultura:
+        ctx.note(f"modelos de respaldo: {por_cultura} entidades por cultura gráfica y genéricas (los países que nacen "
+                 f"en la partida, como las rebeliones, ya no usan los del juego)")
     if salida:
         ctx.write_text("gfx/entities/zz_meganations_modelos_respaldo.asset",
                        banner_for("assets/modelos (respaldo: meganación o común)") + "\n".join(salida) + "\n")

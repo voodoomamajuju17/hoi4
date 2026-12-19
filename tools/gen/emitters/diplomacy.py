@@ -19,7 +19,7 @@ from collections import defaultdict
 
 from ..context import BuildContext
 from ..errors import SpecError
-from ..pdx import Block, Compare
+from ..pdx import Block, Compare, banner_for
 
 SOURCE = "spec/04_diplomacy.yaml"
 LOC_FILE = "meganations_diplomacy"
@@ -262,6 +262,21 @@ def _capital_capture(ctx: BuildContext, anarchies: list[str], effects: dict) -> 
 
 
 ABSORB_EFFECT = "MEGANATIONS_absorber_capital"
+ABSORB_CHECK = "MEGANATIONS_revisar_capitales_tomadas"
+
+
+def _absorb_otros(ctx: BuildContext) -> None:
+    """Los países con Ficha (y trofeos) que no son meganación: la misma revisión, una vez por mes."""
+    from .ficha_lider import paises
+    majors = {c.tag for c in ctx.spec.countries if c.is_major}
+    otros = [t for t in paises(ctx) if t not in majors]
+    if not otros:
+        return
+    tags = " ".join(f"tag = {t}" for t in otros)
+    ctx.write_text("common/on_actions/09_meganations_capitales_tomadas.txt", banner_for(SOURCE)
+                   + "on_actions = {\n\ton_monthly = {\n\t\teffect = {\n"
+                   f"\t\t\tif = {{ limit = {{ OR = {{ {tags} }} }} {ABSORB_CHECK} = yes }}\n"
+                   "\t\t}\n\t}\n}\n")
 ABSORB_EVENT = "meganations_mundo.130"
 ABSORB_TARGET = "meganations_capital_absorbida"
 
@@ -394,13 +409,18 @@ def _anarchy_hostility(ctx, spec, alive, out, effects, wargoals, known_mods) -> 
     capture = _capital_capture(ctx, list((hs.get("annex_puppets") or {}).get("tags") or []), effects)
     absorb, absorb_effect = _capital_absorb(ctx, effects)
     if absorb is not None:
+        # 2026-12-19 ("capturé la capital de SHD con ZJP y nunca tuve el trofeo"): la revisión va en su propio efecto,
+        # así la corren también los países con Ficha que no son meganación (Japón, Albión) y no tienen ese pulso
         capture = capture if capture is not None else Block()
-        capture.entries.extend(absorb.entries)
+        capture.add(ABSORB_CHECK, True)
     if capture is not None:
         renew.add(CAPTURE_EFFECT, True)
     # el archivo se escribe siempre: los pulsos de 14_decisions lo llaman
     # el que se llama va primero: el juego lee los scripted_effects en orden
     script = Block([(ANNEX_EFFECT, annex)] if annex is not None else [])
+    if absorb is not None:
+        script.add(ABSORB_CHECK, absorb)
+        _absorb_otros(ctx)
     if capture is not None:
         script.add(CAPTURE_EFFECT, capture)
     script.add(HOSTILITY_EFFECT, renew)

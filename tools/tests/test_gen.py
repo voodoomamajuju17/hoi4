@@ -2945,6 +2945,14 @@ def test_modelos_respaldo() -> None:
         check("la marina de un satélite usa la marina de su meganación (no su infantería)", malla("ZNR_marine_entity") == ["FCU_marina"],
               str(malla("ZNR_marine_entity")))
         check("el reporte dice cuántos tipos quedaron cubiertos", any("tipos de unidad" in n for n in ctx.notes))
+        # 2026-12-19 ("los modelados de vainilla siguen estando por todos lados"): los países que nacen en la partida
+        # (rebeliones, D01...) caen a la cultura gráfica y a la genérica: las dos con modelos del mod
+        check("rebeliones: la cultura de una sola meganación usa sus modelos (africana -> APF)",
+              malla("african_gfx_infantry_entity") == ["APF_infanteria"], str(malla("african_gfx_infantry_entity")))
+        check("rebeliones: la cultura compartida usa el común, y la genérica también",
+              malla("western_european_gfx_infantry_entity")[0].startswith("COMUN_infanteria")
+              and malla("infantry_entity")[0].startswith("COMUN_infanteria") and malla("medium_armor_entity") != [],
+              str((malla("western_european_gfx_infantry_entity"), malla("infantry_entity"))))
 
 
 def test_modelos_3d() -> None:
@@ -5545,7 +5553,13 @@ def _diversion_checks(ctx) -> None:
     check("el reporte resume la carrera", any(n.startswith("carrera del destino:") for n in ctx.notes))
     # capital extranjera tomada: algo del dueño, para siempre (2026-10-10)
     cb = flat(mod / "common/scripted_effects/meganations_casus_belli.txt")
-    cap = cb[cb.index("MEGANATIONS_capitales_tomadas = {"):cb.index("MEGANATIONS_renovar_casus_belli = {")]
+    cap = cb[cb.index("MEGANATIONS_revisar_capitales_tomadas = {"):cb.index("MEGANATIONS_capitales_tomadas = {")]
+    check("capital tomada: el pulso de las potencias corre la revisión",
+          "MEGANATIONS_revisar_capitales_tomadas = yes" in cb[cb.index("MEGANATIONS_capitales_tomadas = {"):])
+    # 2026-12-19 ("capturé la capital de SHD con ZJP y nunca tuve el trofeo"): Japón y Albión también la corren
+    _oa = flat(mod / "common/on_actions/09_meganations_capitales_tomadas.txt")
+    check("capital tomada: también Japón y Albión (Ficha y trofeos, sin pulso de potencia)",
+          "OR = { tag = ZJP tag = ZAL }" in _oa and "MEGANATIONS_revisar_capitales_tomadas = yes" in _oa, _oa)
     check("capital tomada: en guerra con su dueño, su capital de arranque, una vez por pais",
           "NOT = { tag = EFE } has_war_with = EFE controls_state = 900 NOT = { has_country_flag = MEGANATIONS_absorbido_EFE } } "
           "set_country_flag = MEGANATIONS_absorbido_EFE EFE = { save_event_target_as = meganations_capital_absorbida } "
