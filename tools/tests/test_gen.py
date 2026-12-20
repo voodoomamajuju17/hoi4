@@ -1735,6 +1735,9 @@ def test_balance() -> None:
         check("APF arranca con voluntarios", "volunteer_only" in apf, apf[-500:])
         hsn = (mod / "history/countries/HSN - High Seas Market Nation.txt").read_text()
         check("HSN arranca con voluntarios", "volunteer_only" in hsn)
+        # 2026-12-20 ("la FCU debería empezar con una economía absolutamente civil")
+        fcu = next((mod / "history/countries").glob("FCU - *.txt")).read_text()
+        check("FCU arranca con economía civil", "civilian_economy" in fcu, fcu[-500:])
 
         check("Polonia pasa a la Comuna Baltica", ctx.data["territory"].get(918) == "ZBC")
         asc = (mod / "history/countries/ASC - Automated Socialist Commune.txt").read_text()

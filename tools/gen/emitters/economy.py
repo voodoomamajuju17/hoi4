@@ -224,6 +224,31 @@ def _industrialize(ctx, spec, assignment, by_state, added) -> None:
     _militarize(ctx, spec, assignment, by_state, added, kind)
     if spec.get("scale") is not None:
         _recortar(ctx, spec, assignment, by_state, added, kind)
+    if spec.get("military_max"):
+        _desmilitarizar(ctx, spec, assignment, by_state, added)
+
+
+def _desmilitarizar(ctx, spec, assignment, by_state, added) -> None:
+    """2026-12-20 ("la FCU debería empezar con una economía absolutamente civil"): un tope de fábricas militares por
+    país; las que sobran pasan a civiles (misma IC), empezando por los states con más militares."""
+    for tag, tope in (spec.get("military_max") or {}).items():
+        owned = [by_state[sid] for sid, t in assignment.items() if t == tag and sid in by_state]
+
+        def have(s, b):
+            return (s.buildings or {}).get(b, 0) + added[s.id].get(b, 0)
+        mil = sum(have(s, "arms_factory") for s in owned)
+        sobra = mil - int(tope)
+        movidas = 0
+        while sobra > movidas:
+            s = max(owned, key=lambda x: (have(x, "arms_factory"), -x.id))
+            if have(s, "arms_factory") <= 0:
+                break
+            added[s.id]["arms_factory"] -= 1
+            added[s.id]["industrial_complex"] += 1
+            movidas += 1
+        if movidas:
+            ctx.note(f"industrializacion: {tag} {mil} -> {mil - movidas} fabricas militares "
+                     f"({movidas} militares pasan a civiles, misma IC)")
 
 
 def _recortar(ctx, spec, assignment, by_state, added, kind) -> None:

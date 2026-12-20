@@ -33,6 +33,9 @@ industrialization:
   # 2026-10-03 (la IA ponía divisiones a entrenar y las cancelaba por falta de
   # equipo): mínimo de fábricas militares; se convierten civiles, misma IC.
   military_min: {meganation: 20, satellite: 5}
+  # 2026-12-20 ("la FCU debería empezar con una economía absolutamente civil"): la Unión arranca casi sin
+  # fábricas militares (las demás pasan a civiles, misma IC); el Directorio compra, no fabrica
+  military_max: {FCU: 6}
   building: industrial_complex
   # 2026-11-08 ("sacale un 10% de las industrias iniciales", a la SHD): al final se queda con el
   # 90% de sus civiles y de sus militares (sin bajar de military_min)
@@ -97,7 +100,8 @@ starting_laws:
     ZHI: [partial_economic_mobilisation, export_focus, extensive_conscription]
     ZDA: [partial_economic_mobilisation, export_focus, extensive_conscription]
     # Orden de Mercado (democracia de mercado): libre comercio, ejército profesional
-    FCU: [low_economic_mobilisation, free_trade, limited_conscription]  # el Directorio vende de todo
+    # 2026-12-20: economía civil ("absolutamente civil"); para movilizarse tiene que cambiar la ley
+    FCU: [civilian_economy, free_trade, limited_conscription]  # el Directorio vende de todo
     HSN: [civilian_economy, free_trade, volunteer_only]                 # el mar es un mercado
     ZNR: [low_economic_mobilisation, free_trade, volunteer_only]
     ZSE: [low_economic_mobilisation, free_trade, volunteer_only]
