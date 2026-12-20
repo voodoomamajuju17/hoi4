@@ -1,2 +1,44 @@
-pdxmesh = { name = "ASC_centinela_mesh" file = "gfx/models/units/ASC_centinela/ASC_centinela.mesh" }
-entity = { name = "ASC_centinela_entity" pdxmesh = "ASC_centinela_mesh" default_state = "idle" state = { name = "idle" } state = { name = "move" } state = { name = "attack" } }
+# 2026-12-20: modelo animado ASC_centinela (attack, die, idle, move)
+animation = {
+    name = "ASC_centinela_attack_animation"
+    file = "gfx/models/units/ASC_centinela/ASC_centinela_attack.anim"
+}
+
+animation = {
+    name = "ASC_centinela_die_animation"
+    file = "gfx/models/units/ASC_centinela/ASC_centinela_die.anim"
+}
+
+animation = {
+    name = "ASC_centinela_idle_animation"
+    file = "gfx/models/units/ASC_centinela/ASC_centinela_idle.anim"
+}
+
+animation = {
+    name = "ASC_centinela_move_animation"
+    file = "gfx/models/units/ASC_centinela/ASC_centinela_move.anim"
+}
+
+pdxmesh = {
+    name = "ASC_centinela_mesh"
+    file = "gfx/models/units/ASC_centinela/ASC_centinela.mesh"
+    scale = 1.0
+    animation = { id = "idle" type = "ASC_centinela_idle_animation" }
+    animation = { id = "move" type = "ASC_centinela_move_animation" }
+    animation = { id = "attack" type = "ASC_centinela_attack_animation" }
+    animation = { id = "die" type = "ASC_centinela_die_animation" }
+}
+
+entity = {
+    name = "ASC_centinela_entity"
+    pdxmesh = "ASC_centinela_mesh"
+    default_state = "idle"
+    state = { name = "idle" animation = "idle" looping = yes animation_blend_time = 0.05 }
+    state = { name = "move" animation = "move" looping = yes animation_blend_time = 0.05 }
+    state = { name = "attack" animation = "attack" looping = yes animation_blend_time = 0.05 }
+    state = { name = "defend" animation = "attack" looping = yes animation_blend_time = 0.05 }
+    state = { name = "support_attack" animation = "attack" looping = yes animation_blend_time = 0.05 }
+    state = { name = "retreat" animation = "move" looping = yes animation_blend_time = 0.05 }
+    state = { name = "training" animation = "move" looping = yes animation_blend_time = 0.05 }
+    state = { name = "die" animation = "die" looping = no animation_blend_time = 0.05 }
+}

@@ -88,7 +88,7 @@ for carpeta in sorted((src / "gfx/models/units").iterdir()):
         # 2026-12-09 (fortalezas terrestres): o <pieza>_3-4.png en la raíz del zip; 2026-12-20: o en Vistas/
         previa = next(iter(sorted(src.glob("Vista*.png")) + sorted(carpeta.glob("*preview*.png"))
                            + sorted(src.glob(f"{pieza}_3-4.png")) + sorted(src.glob("Vistas/*.jpg"))
-                           + sorted(src.glob("Vistas/*.png"))), None)
+                           + sorted(src.glob("Vistas/*.png")) + sorted(src.glob("preview/*.png"))), None)
     if previa is None:
         avisos.append(f"{pieza}: el paquete no trae vista previa; no se toca la pieza")
         continue
@@ -105,7 +105,10 @@ for carpeta in sorted((src / "gfx/models/units").iterdir()):
     blend = carpeta / f"{pieza}.blend"
     if not blend.exists():                     # 2026-12-09 (fortalezas): el .blend en la raíz del zip
         blend = src / f"{pieza}.blend"
-    shutil.copy2(blend, out / f"{pieza}.blend")
+    if not blend.exists():                     # 2026-12-20 (Centinela 6x6): o en fuentes/, con otra mayúscula
+        blend = next((b for b in src.rglob("*.blend") if b.stem.lower() == pieza.lower()), blend)
+    if blend.exists():
+        shutil.copy2(blend, out / f"{pieza}.blend")
     vista = Image.open(previa).convert("RGB")
     vista.thumbnail((800, 800))
     vista.save(out / "vista.png", optimize=True)
