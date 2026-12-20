@@ -2940,13 +2940,20 @@ def test_modelos_respaldo() -> None:
               malla("EFE_paratrooper_entity") == ["EFE_infanteria"] and malla("EFE_light_tank_destroyer_brigade_entity") != [],
               str((malla("EFE_paratrooper_entity"), malla("EFE_light_tank_destroyer_brigade_entity"))))
         check("las listas del diseñador del juego (tanque pesado, bombardero estratégico) tienen modelo propio",
-              "EFE = { heavy_tank_chassis = { pool = { weight = 100 models = { EFE_medium_armor_entity } } }" in lista
+              _re_search(r"EFE = \{ heavy_tank_chassis = \{ pool = \{ weight = \d+ models = \{ EFE_medium_armor_entity \}", lista) is not None
               and "large_plane_airframe" in lista)
         check("la marina de un satélite usa la marina de su meganación (no su infantería)", malla("ZNR_marine_entity") == ["FCU_marina"],
               str(malla("ZNR_marine_entity")))
         check("el reporte dice cuántos tipos quedaron cubiertos", any("tipos de unidad" in n for n in ctx.notes))
         # 2026-12-19 ("los modelados de vainilla siguen estando por todos lados"): los países que nacen en la partida
         # (rebeliones, D01...) caen a la cultura gráfica y a la genérica: las dos con modelos del mod
+        # 2026-12-19 ("los diseños nuevos de la IA tienen el modelado de vainilla"): pesos muy por encima del juego, y
+        # default y continentes con los comunes (los que usan los países sin lista propia)
+        check("diseñador: default y cada continente con modelos comunes, por debajo de los de cada país",
+              _re_search(r"default = \{ light_tank_chassis = \{ pool = \{ weight = \d+ models = \{ COMUN_light_armor_entity", lista)
+              is not None and "south_america = {" in lista and "africa = {" in lista
+              and int(_re_search(r"default = \{ light_tank_chassis = \{ pool = \{ weight = (\d+)", lista).group(1))
+              < int(_re_search(r"EFE = \{ heavy_tank_chassis = \{ pool = \{ weight = (\d+)", lista).group(1)), lista[-700:])
         check("rebeliones: la cultura de una sola meganación usa sus modelos (africana -> APF)",
               malla("african_gfx_infantry_entity") == ["APF_infanteria"], str(malla("african_gfx_infantry_entity")))
         check("rebeliones: la cultura compartida usa el común, y la genérica también",
@@ -3781,6 +3788,11 @@ def test_pantalla_doctrinas() -> None:
                   azul[2] > azul[1] > azul[0] and abs(gris[0] - gris[1]) < 12, str((azul, gris)))
         finally:
             T.ENTREGAS, T.SALIDA = viejo
+
+
+def _re_search(patron: str, texto: str):
+    import re as _r
+    return _r.search(patron, texto)
 
 
 def _re_findall(patron: str, texto: str) -> list[str]:

@@ -160,7 +160,7 @@ def emit(ctx: BuildContext) -> None:
                     # los de texto llevan el encabezado de archivo generado, como todo el mod
                     texto = f.read_text(encoding="utf-8-sig")
                     if rel.startswith("gfx/interface/equipmentdesigner/graphic_db/"):
-                        texto = arquetipos(texto)
+                        texto = escalar_pesos(arquetipos(texto), factor_pesos(ctx))
                     ctx.write_text(rel, banner_for(f"assets/modelos/{pieza.name} (modelo 3D propio)") + texto)
                 else:
                     ctx.copy_asset(f.relative_to(ctx.spec.root.parent).as_posix(), rel)
@@ -443,6 +443,52 @@ def definidas_nombre(nombre: str, definidas: dict[str, str]) -> str | None:
     return nombre if nombre in definidas else None
 
 
+# 2026-12-19 ("la IA cambia el diseño cada año y los diseños nuevos tienen el modelado de vainilla"): un diseño nuevo
+# toma su modelo de las listas del diseñador por peso, y las del mod competían con las del juego (peso 100 contra lo
+# que traiga el juego). Ahora los pesos del mod se escalan sobre el más alto del juego instalado, y "default" y los
+# continentes (lo que usan los países sin lista propia, como las rebeliones) también tienen modelos del mod.
+CONTINENTES = ("europe", "north_america", "south_america", "australia", "africa", "asia", "middle_east")
+
+
+def peso_del_juego(root) -> int:
+    """El peso más alto de las listas del diseñador del juego (1 si no hay)."""
+    if root is None:
+        return 1
+    alto = 1
+    carpetas = [root / "gfx/interface/equipmentdesigner/graphic_db"] + sorted(
+        (root / "dlc").glob("*/gfx/interface/equipmentdesigner/graphic_db"))
+    for c in carpetas:
+        for path in sorted(c.glob("*.txt")) if c.is_dir() else []:
+            for m in re.finditer(r"\bweight\s*=\s*(\d+)", path.read_text(encoding="utf-8-sig", errors="replace")):
+                alto = max(alto, int(m.group(1)))
+    return alto
+
+
+def factor_pesos(ctx: BuildContext) -> int:
+    """Cuánto se multiplican los pesos del mod (100 en los archivos de cada pieza): 100 veces el más alto del juego."""
+    if "modelos_factor" not in ctx.data:
+        ctx.data["modelos_factor"] = max(1, peso_del_juego(ctx.vanilla.root if ctx.vanilla else None))
+    return ctx.data["modelos_factor"]
+
+
+def escalar_pesos(texto: str, factor: int) -> str:
+    return re.sub(r"\bweight(\s*=\s*)(\d+)", lambda m: f"weight{m.group(1)}{int(m.group(2)) * factor * 100}", texto)
+
+
+def continentes(ctx: BuildContext) -> list[str]:
+    root = ctx.vanilla.root if ctx.vanilla else None
+    if root is not None and (root / "map/continent.txt").exists():
+        from ..pdx import parse_file
+        try:
+            b = parse_file(root / "map/continent.txt").get("continents")
+            nombres = [str(v) for _k, v in b.entries] if b is not None else []
+            if nombres:
+                return nombres
+        except ValueError:
+            pass
+    return list(CONTINENTES)
+
+
 def respaldo(ctx: BuildContext) -> None:
     base = ctx.spec.root.parent.joinpath(*CARPETA)
     if not base.is_dir():
@@ -514,7 +560,7 @@ def respaldo(ctx: BuildContext) -> None:
             # lo que la pieza ya lista queda como está; el resto (prestado o de otra familia) va acá
             if not ent or (c.tag, eq, sub) in ya:
                 continue
-            pool = Block([("weight", 100)])
+            pool = Block([("weight", 100 * factor_pesos(ctx) * 100)])
             if sub:
                 pool.add("sub_units", Block([(None, sub)]))
             pool.add("models", Block([(None, ent)]))
@@ -559,6 +605,21 @@ def respaldo(ctx: BuildContext) -> None:
     if salida:
         ctx.write_text("gfx/entities/zz_meganations_modelos_respaldo.asset",
                        banner_for("assets/modelos (respaldo: meganación o común)") + "\n".join(salida) + "\n")
+    # default y continentes: los modelos comunes, 100 veces por encima del juego y 100 por debajo de los de cada país
+    generico = Block()
+    for eq, sprite, sub in disenador:
+        ent = next((f"COMUN_{s_}_entity" for s_ in cadena(sprite) if f"COMUN_{s_}_entity" in originales), None)
+        if not ent:
+            continue
+        pool = Block([("weight", factor_pesos(ctx) * 100)])
+        if sub:
+            pool.add("sub_units", Block([(None, sub)]))
+        pool.add("models", Block([(None, ent)]))
+        generico.add(eq, Block([("pool", pool)]))
+    if generico.entries:
+        import copy as _copy
+        for clave in ["default"] + continentes(ctx):
+            lista.add(clave, _copy.deepcopy(generico))
     if lista.entries:
         ctx.write_script("gfx/interface/equipmentdesigner/graphic_db/zz_meganations_modelos_respaldo.txt",
                          lista, source="assets/modelos")
