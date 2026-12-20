@@ -5122,6 +5122,20 @@ def test_unique_units() -> None:
             _E.use_states(_old)
         check("zonas: 5 por zona, y si se perdio la primera region va a la siguiente de la zona",
               _z.count("create_unit =") == 15 and "else = { if = { limit = { 3 = { is_controlled_by = ROOT" in _z, _z[:500])
+        # 2026-12-20 (partida a 2105: Roma y la Alta Mar nunca desbloquearon la suya; los Cóndores salían en la capital)
+        _ue = " ".join((root / "common/scripted_effects/meganations_unique_units.txt").read_text(encoding="utf-8-sig").split())
+        _nre = _ue[_ue.index("EFE_gliptodonte_ia_produccion = {"):][:1500] if "EFE_gliptodonte_ia_produccion = {" in _ue else ""
+        check("UU: la IA que para 2102 no la desbloqueó la recibe igual (respaldo)",
+              "is_ai = yes date > 2102.1.1 NOT = { has_country_flag = EFE_gliptodonte_desbloqueado }" in _nre
+              and "EFE_gliptodonte_desbloqueo = yes" in _nre, _nre[:600])
+        _gl = _ue[_ue.index("EFE_gliptodonte_desbloqueo = {"):][:200]
+        check("UU: el desbloqueo corre una sola vez", "limit = { NOT = { has_country_flag = EFE_gliptodonte_desbloqueado } }" in _gl, _gl)
+        _dec = " ".join("".join(f.read_text(encoding="utf-8-sig") for f in (root / "common/decisions").glob("*.txt")).split())
+        _hl = _dec[_dec.index("HSN_encargar_el_leviatan = {"):][:1500] if "HSN_encargar_el_leviatan = {" in _dec else ""
+        check("UU: la decisión desaparece si ya está desbloqueada", "NOT = { has_country_flag = HSN_leviatan_desbloqueado }" in _hl, _hl[:500])
+        from tools.gen.emitters.unique_units import _zona
+        check("UU: los Hijos del Cóndor salen en los Andes (zona en orden)",
+              _zona({"zona_divisiones": ["La Paz", "Arequipa"]}) == {"zones": [[["La Paz"], ["Arequipa"]]], "capital_si_no": True})
         check("UU: el arquetipo del equipo bloqueado lleva el nombre de la unidad (Gliptodonte MkN)",
               'modern_tank_chassis:0 "Gliptodonte"' in loc_es)
         check("UU: un equipo que no es exclusivo no se renombra (tiltrotores del NAS)",
@@ -5143,7 +5157,7 @@ def test_unique_units() -> None:
         check("sigue habilitando el batallon moderno (se usa libre en las divisiones)",
               mbt is not None and mbt.get("enable_subunits") is not None)
         eff = pdx.parse((root / "common/scripted_effects/meganations_unique_units.txt").read_text(encoding="utf-8"))
-        body = eff.get("EFE_gliptodonte_desbloqueo")
+        body = eff.get("EFE_gliptodonte_desbloqueo").get("if")  # 2026-12-20: va adentro de "una sola vez"
         check("efecto de desbloqueo", body is not None)
         st = body.get("set_technology")
         check("da el chasis moderno y las piezas", all(t in st.keys() for t in
@@ -5167,7 +5181,7 @@ def test_unique_units() -> None:
         check("marca de desbloqueo", pdx.text(body.get("set_country_flag")) == "EFE_gliptodonte_desbloqueado",
               str(body.get("set_country_flag")))
         # los paracaidistas del NAS: equipo fijo (tiltrotor), plantilla y una división
-        nas = eff.get("NAS_hijos_del_condor_desbloqueo")
+        nas = eff.get("NAS_hijos_del_condor_desbloqueo").get("if")
         st = nas.get("set_technology")
         check("NAS: paracaidistas y transporte", all(t in st.keys() for t in ("paratroopers", "transport_plane_fixture_tech")),
               str(st.keys()))
@@ -5177,7 +5191,7 @@ def test_unique_units() -> None:
         check("NAS: plantilla de una sola palabra", tpl is not None and pdx.text(tpl.get("name")) == "Condores",
               str(tpl))
         check("NAS: una division de arranque", "create_unit" in pdx.render(nas))
-        check("NAS: sin plantilla si falta el batallon (Onagros)", eff.get("NRE_onagro_desbloqueo").get("division_template") is None)
+        check("NAS: sin plantilla si falta el batallon (Onagros)", eff.get("NRE_onagro_desbloqueo").get("if").get("division_template") is None)
         ai = (root / "common/ai_strategy/meganations_ai.txt").read_text(encoding="utf-8")
         check("IA: plan de los Kiboko que se activa con el desbloqueo (solo los ids que el juego usa)",
               "MEGANATIONS_APF_kiboko_produccion" in ai and "APF_kiboko_desbloqueado" in ai

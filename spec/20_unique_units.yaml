@@ -378,6 +378,9 @@ units:
       name: Condores
       regiments: [paratrooper, paratrooper, paratrooper, paratrooper, paratrooper, paratrooper]
     divisions: 1
+    # 2026-12-20 ("arreglá las 2 cosas"): las divisiones salen en los Andes (la primera de estas que el Sol controle),
+    # no en la capital, donde peleaban como infantería común
+    zona_divisiones: [La Paz, Arequipa, Tacna-Moquegua, Lima, Ecuador]
     production: {amount: 20, factories: 1, progress: 0}
     # 2026-10-10 (pedido del usuario): al tomar la capital de una meganación o
     # de una anarquía enemiga, el evento `event` da el botín: el equipo de la

@@ -151,6 +151,7 @@ categories:
       fire_only_once: true
       available:
         variable_at_least: {var: EFE_biosteel, value: 6}
+      visible: {not_flag: EFE_gliptodonte_desbloqueado}   # 2026-12-20: desaparece si ya está desbloqueada (respaldo de la IA)
       effects:
       - {effect: add_variable, var: EFE_biosteel, value: -4}
       - {effect: add_variable, var: EFE_saturacion, value: 10}
@@ -852,6 +853,7 @@ categories:
       - generic_industry
       cost: 0
       fire_only_once: true
+      visible: {not_flag: FCU_ala_de_obsidiana_desbloqueado}   # 2026-12-20: desaparece si ya está desbloqueada (respaldo de la IA)
       effects:
       - {effect: add_variable, var: FCU_dividendos, value: -35}
       - {effect: add_variable, var: FCU_escandalo, value: 10}
@@ -1871,6 +1873,7 @@ categories:
       - generic_industry
       cost: 100
       fire_only_once: true
+      visible: {not_flag: ASC_centinela_desbloqueado}   # 2026-12-20: desaparece si ya está desbloqueada (respaldo de la IA)
       effects:
       - {effect: add_variable, var: ASC_computo, value: -20}
       - {effect: add_variable, var: ASC_calor, value: 10}
@@ -2518,6 +2521,7 @@ categories:
       - generic_industry
       cost: 150
       fire_only_once: true
+      visible: {not_flag: HSN_leviatan_desbloqueado}   # 2026-12-20: desaparece si ya está desbloqueada (respaldo de la IA)
       effects:
       - {effect: add_variable, var: HSN_botin, value: -6}
       - {effect: run, value: HSN_leviatan_desbloqueo}
@@ -3067,6 +3071,7 @@ categories:
       - generic_industry
       cost: 100
       fire_only_once: true
+      visible: {not_flag: NAS_hijos_del_condor_desbloqueado}   # 2026-12-20: desaparece si ya está desbloqueada (respaldo de la IA)
       effects:
       - {effect: add_variable, var: NAS_inti, value: -25}
       - {effect: run, value: NAS_hijos_del_condor_desbloqueo}
@@ -3799,6 +3804,7 @@ categories:
       - generic_industry
       cost: 110
       fire_only_once: true
+      visible: {not_flag: APF_kiboko_desbloqueado}   # 2026-12-20: desaparece si ya está desbloqueada (respaldo de la IA)
       effects:
       - {effect: add_variable, var: APF_tension, value: 15}
       - {effect: run, value: APF_kiboko_desbloqueo}
@@ -4286,6 +4292,7 @@ categories:
       - generic_industry
       cost: 125
       fire_only_once: true
+      visible: {not_flag: SHD_dragon_del_canal_desbloqueado}   # 2026-12-20: desaparece si ya está desbloqueada (respaldo de la IA)
       effects:
       - {effect: add_variable, var: SHD_produccion, value: -10}
       - {effect: add_variable, var: SHD_orden, value: 10}
@@ -4809,6 +4816,7 @@ categories:
       - generic_industry
       cost: 125
       fire_only_once: true
+      visible: {not_flag: NRE_onagro_desbloqueado}   # 2026-12-20: desaparece si ya está desbloqueada (respaldo de la IA)
       effects:
       - {effect: add_variable, var: NRE_gloria, value: -15}
       - {effect: run, value: NRE_onagro_desbloqueo}

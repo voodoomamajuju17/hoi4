@@ -1058,7 +1058,11 @@ def render_effects(owner: str, items: list[dict], known,
                     div = f"division_template = {template_token(item['template'])} start_experience_factor = {xp}"
                     out.add("create_unit", Block([("division", Quoted(div)), ("owner", "PREV")]))
                 return out
-            if item.get("zones"):
+            # 2026-12-20 (los Hijos del Cóndor en los Andes): con `capital_si_no`, si ninguna región de la zona existe en
+            # este juego o el país no controla ninguna, salen en la capital como siempre
+            zonas_ok = [z for z in item.get("zones") or []
+                        if any(resolve_state(n) is not None for n in z)]
+            if item.get("zones") and (zonas_ok or not item.get("capital_si_no")):
                 # 2026-10-02 (Tierras Sin Ley): en cada zona, en la primera de
                 # sus regiones que el país todavía controle; zona perdida, nada.
                 for zone in item["zones"]:
@@ -1078,7 +1082,11 @@ def render_effects(owner: str, items: list[dict], known,
                             b_else = Block([("if", out[0])] + ([("else", out[1])] if out[1] is not None else []))
                             out = (b, b_else)
                         else:
-                            out = (b, None)
+                            fin = None
+                            if item.get("capital_si_no"):
+                                fin = Block([("if", Block([("limit", Block([("capital_scope", Block([("is_controlled_by", "PREV")]))])),
+                                                           ("capital_scope", units())]))])
+                            out = (b, fin)
                     block.add("if", out[0])
                     if out[1] is not None:
                         block.add("else", out[1])

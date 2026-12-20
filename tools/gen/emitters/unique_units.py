@@ -157,8 +157,8 @@ def emit(ctx: BuildContext) -> None:
             dsl.append({"effect": "division_template", "name": tpl["name"], "regiments": regs,
                         "support": sup})
             if int(u.get("divisions", 0) or 0):
-                dsl.append({"effect": "create_units", "template": tpl["name"], "count": int(u["divisions"]),
-                            "experience": 0.3})
+                dsl.append(dict({"effect": "create_units", "template": tpl["name"], "count": int(u["divisions"]),
+                                 "experience": 0.3}, **_zona(u)))
         body.entries.extend(render_effects(uid, dsl, ec, effects_used, where=SOURCE).entries)
 
         # cola de producción: arranca fabricándola (jugador e IA)
@@ -216,7 +216,10 @@ def emit(ctx: BuildContext) -> None:
         # 2026-11-09 ("¿las naciones están haciendo sus unidades únicas y usándolas?"): queda en
         # game.log, así una partida de observador muestra cuándo y quién la desbloqueó
         body.add("log", Quoted(f"[GetDateText] MEGANATIONS unica {uid} desbloqueada por [Root.GetTag]"))
-        effects.add(f"{uid}_desbloqueo", body)
+        # 2026-12-20 (desbloqueo de respaldo para la IA): una sola vez; si ya está desbloqueada, no hace nada
+        # (ni divisiones ni producción de más si después igual toma la decisión o captura una capital)
+        effects.add(f"{uid}_desbloqueo", Block([("if", Block(
+            [("limit", Block([("NOT", Block([("has_country_flag", f"{uid}_desbloqueado")]))]))] + body.entries))]))
 
         # 2026-10-27 (partida de observador: "no veo que la IA la produzca"): el
         # juego no conoce el equipo como id de producción de la IA y no arma
@@ -260,8 +263,9 @@ def emit(ctx: BuildContext) -> None:
                 # army data"): la IA edita o borra la plantilla; si falta, se vuelve a crear
                 keep.entries.extend(render_effects(uid, [
                     {"effect": "ensure_template", "name": tpl["name"], "regiments": regs, "support": sup},
-                    {"effect": "create_units", "template": tpl["name"],
-                     "count": int(upkeep["divisions"]), "experience": 0.2}], ec, effects_used, where=SOURCE).entries)
+                    dict({"effect": "create_units", "template": tpl["name"],
+                          "count": int(upkeep["divisions"]), "experience": 0.2}, **_zona(u))], ec, effects_used,
+                    where=SOURCE).entries)
             first = (u.get("lock") or {}).get("techs") or []
             first = [t for t in first if t in locked][:1]
             catch = []
@@ -270,6 +274,14 @@ def emit(ctx: BuildContext) -> None:
                 catch = [("if", Block([("limit", Block([("is_ai", True), ("has_tech", first[0]),
                                                         ("NOT", Block([("has_country_flag", f"{uid}_desbloqueado")]))])),
                                        (f"{uid}_desbloqueo", True)]))]
+            # 2026-12-20 (partida a 2105: Roma y la Alta Mar nunca juntaron Gloria ni Botín para la decisión): la IA que
+            # para la fecha de respaldo no la tiene la desbloquea igual; el jugador sigue con su requisito
+            respaldo = str(u.get("ia_respaldo", "2102.1.1"))
+            catch.append(("if", Block([("limit", Block([("is_ai", True), ("date", Compare(">", respaldo)),
+                                                        ("NOT", Block([("has_country_flag", f"{uid}_desbloqueado")]))])),
+                                       ("log", Quoted(f"[GetDateText] MEGANATIONS unica {uid} desbloqueo de respaldo "
+                                                      f"(IA sin la decision para {respaldo})")),
+                                       (f"{uid}_desbloqueo", True)])))
             effects.add(f"{uid}_ia_produccion", Block(catch + [("if", Block([("limit", cond)] + keep.entries))]))
             upkeep_calls.append((tag, f"{uid}_ia_produccion"))
             effects_used.setdefault("add_equipment_production", uid)
@@ -637,6 +649,13 @@ def _inherited(block: Block, equip: dict[str, Block], key: str):
 def _year(b: Block) -> int:
     y = text(b.get("year")) if b.get("year") is not None else None
     return int(y) if y and y.isdigit() else 1936
+
+
+def _zona(u: dict) -> dict:
+    """2026-12-20 (los Hijos del Cóndor salían en la capital): `zona_divisiones` = regiones en orden; las divisiones
+    salen en la primera que el país controle y sea suya; si no le queda ninguna, en la capital como siempre."""
+    z = u.get("zona_divisiones")
+    return {"zones": [[[n] for n in z]], "capital_si_no": True} if z else {}
 
 
 def _equipment_blocks(root) -> dict[str, Block]:

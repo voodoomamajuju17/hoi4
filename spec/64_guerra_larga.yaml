@@ -28,6 +28,13 @@
 # =============================================================================
 
 decisions:
+  # 2026-12-20 (prueba de tooltips: toda variable que se suma tiene nombre)
+  variable_names:
+    MN_gl_res: {english: "Resistance", spanish: "Resistencia"}
+    MN_cic_total: {english: "War scars", spanish: "Cicatrices de la guerra"}
+    MN_cic_acero: {english: "Scars: steel", spanish: "Cicatrices: acero"}
+    MN_cic_aire: {english: "Scars: air", spanish: "Cicatrices: aire"}
+    MN_cic_tierra: {english: "Scars: land", spanish: "Cicatrices: tierra"}
   dynamic_modifiers:
   - id: MEGANATIONS_guerra_larga
     country: null
