@@ -7114,6 +7114,13 @@ def test_guerras_civiles() -> None:
         check("con estabilidad bajo 50% (y sin guerra civil en curso) puede estallar la crisis",
               "has_stability < 0.5" in crisis and "MEGANATIONS_crisis_rutas = yes" in crisis
               and "MEGANATIONS_crisis_ultimatum = yes" in crisis, crisis)
+        # 2026-12-20 ("si en cada juego va a tener una guerra civil no es muy lógico"): el EFE, bajo 35%
+        check("el EFE recién entra en crisis bajo 35%",
+              "has_stability < 0.35 tag = EFE" in crisis and "has_stability < 0.5 NOT = { tag = EFE }" in crisis, crisis)
+        dec = " ".join("".join(f.read_text(encoding="utf-8-sig") for f in (mod / "common/decisions").glob("*.txt")).split())
+        of = dec[dec.index("EFE_ofrenda_a_gaia = {"):][:1500]
+        check("Ofrenda a Gaia: 3 de Bioacero, estabilidad ya y por 120 días, y la IA la usa bajo 50%",
+              "add_stability = 0.04" in of and "days = 120" in of and "has_stability < 0.5" in of, of)
         mundo = se[se.index("MEGANATIONS_eventos_mundiales = {"):]
         check("la corre el pulso mundial de cada potencia", "MEGANATIONS_crisis_interna = yes" in mundo[:20000])
         ult = se[se.index("MEGANATIONS_crisis_ultimatum = {"):][:3000]

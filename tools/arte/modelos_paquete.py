@@ -70,29 +70,54 @@ for carpeta in sorted((src / "gfx/models/units").iterdir()):
         continue
     out = dst / pieza
     unidades = out / "gfx/models/units" / pieza
+    # 2026-12-20 (Megaterio II, Pampa IV: el .asset ya trae malla, animaciones y entidad, y no hay .gfx; además
+    # las texturas pueden llamarse _diff/_spec): se revisa todo ANTES de borrar la pieza vieja, así un paquete
+    # con otro formato no deja la pieza a medias
+    ent_txt = (src / "gfx/entities" / f"{pieza}.asset").read_text(encoding="utf-8-sig")
+    gfx_path = src / "gfx/entities" / f"{pieza}.gfx"
+    unificado = not gfx_path.exists() and "pdxmesh" in ent_txt
+    anims = sorted(carpeta.glob("*.anim"))
+    copiar = [carpeta / f"{pieza}.mesh", *anims, *sorted(carpeta.glob("*.dds"))]
+    faltan = [f.name for f in copiar if not f.exists()] + ([] if unificado or gfx_path.exists() else [gfx_path.name])
+    if faltan:
+        avisos.append(f"{pieza}: el paquete no trae {', '.join(faltan)}; no se toca la pieza")
+        continue
+    # 2026-12-04 (infantería de las facciones): la vista puede venir suelta en la raíz (Vista_3-4_<nombre>.png)
+    previa = carpeta / f"{pieza}_preview.png"
+    if not previa.exists():
+        # 2026-12-09 (fortalezas terrestres): o <pieza>_3-4.png en la raíz del zip; 2026-12-20: o en Vistas/
+        previa = next(iter(sorted(src.glob("Vista*.png")) + sorted(carpeta.glob("*preview*.png"))
+                           + sorted(src.glob(f"{pieza}_3-4.png")) + sorted(src.glob("Vistas/*.jpg"))
+                           + sorted(src.glob("Vistas/*.png"))), None)
+    if previa is None:
+        avisos.append(f"{pieza}: el paquete no trae vista previa; no se toca la pieza")
+        continue
+    viejo_db = sorted((out / "gfx/interface").rglob("*.txt")) if out.exists() else []
+    guardados = {f.relative_to(out): f.read_bytes() for f in viejo_db}
     if out.exists():
         shutil.rmtree(out)
     unidades.mkdir(parents=True)
-    anims = sorted(carpeta.glob("*.anim"))
-    for f in [carpeta / f"{pieza}.mesh", *anims,
-              carpeta / f"{pieza}_diffuse.dds", carpeta / f"{pieza}_normal.dds", carpeta / f"{pieza}_specular.dds"]:
+    for f in copiar:
         shutil.copy2(f, unidades / f.name)
+    for rel, data in guardados.items():     # la lista del diseñador de la pieza vieja se conserva
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        (out / rel).write_bytes(data)
     blend = carpeta / f"{pieza}.blend"
     if not blend.exists():                     # 2026-12-09 (fortalezas): el .blend en la raíz del zip
         blend = src / f"{pieza}.blend"
     shutil.copy2(blend, out / f"{pieza}.blend")
-    # 2026-12-04 (infantería de las facciones): la vista puede venir suelta en la raíz (Vista_3-4_<nombre>.png)
-    previa = carpeta / f"{pieza}_preview.png"
-    if not previa.exists():
-        # 2026-12-09 (fortalezas terrestres): o <pieza>_3-4.png en la raíz del zip
-        previa = next(iter(sorted(src.glob("Vista*.png")) + sorted(carpeta.glob("*preview*.png"))
-                           + sorted(src.glob(f"{pieza}_3-4.png"))))
     vista = Image.open(previa).convert("RGB")
     vista.thumbnail((800, 800))
     vista.save(out / "vista.png", optimize=True)
+    if unificado:
+        (out / "gfx/entities").mkdir(parents=True)
+        (out / "gfx/entities" / f"{pieza}.asset").write_text(ent_txt, encoding="utf-8")
+        hechas.append(pieza)
+        if (unidades / f"{pieza}_normal.dds").exists() and (unidades / f"{pieza}_diffuse.dds").exists():
+            avisos += revisar(pieza, carpeta, unidades)
+        continue
     # la entidad tal como vino; la malla y las animaciones con la ruta desde la raíz
-    ent_txt = (src / "gfx/entities" / f"{pieza}.asset").read_text(encoding="utf-8-sig")
-    gfx_txt = (src / "gfx/entities" / f"{pieza}.gfx").read_text(encoding="utf-8-sig")
+    gfx_txt = gfx_path.read_text(encoding="utf-8-sig")
     malla = re.search(r'name\s*=\s*"([^"]+)"', gfx_txt).group(1)
     ids = re.findall(r'animation\s*=\s*\{\s*id\s*=\s*"(\w+)"\s*type\s*=\s*"(\w+)"\s*\}', gfx_txt)
     nombres = {a.stem.removeprefix(pieza + "_"): a.name for a in anims}

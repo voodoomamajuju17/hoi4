@@ -328,24 +328,32 @@ categories:
     - id: EFE_ofrenda_a_gaia
       name: {english: Offering to Gaia, spanish: Ofrenda a Gaia}
       desc:
-        english: 'A living statue for every plaza of the Empire. Spend 2 BioSteel: +6% stability and +15% political power for 90 days. Saturation -3.'
-        spanish: 'Una estatua viva en cada plaza del Imperio. Gastar 2 de Bioacero: +6% de estabilidad y +15% de poder político por 90 días. Saturación -3.'
+        english: 'A living statue for every plaza of the Empire. Spend 3 BioSteel: +4% stability now, and +10% stability and +15% political power for 120 days. Saturation -3.'
+        spanish: 'Una estatua viva en cada plaza del Imperio. Gastar 3 de Bioacero: +4% de estabilidad ya, y +10% de estabilidad y +15% de poder político por 120 días. Saturación -3.'
       icon_prefer:
       - generic_political_actions
       cost: 10
-      cooldown_days: 180
+      # 2026-12-20 ("hacé el umbral y la decisión de la corte, o algo que gaste Bioacero"): más fuerte y sin hueco entre
+      # una y otra (antes +6% por 90 días cada 180), y la IA la usa cuando la estabilidad baja de 50%
+      cooldown_days: 120
       available:
-        variable_at_least: {var: EFE_biosteel, value: 2}
+        variable_at_least: {var: EFE_biosteel, value: 3}
       effects:
-      - {effect: add_variable, var: EFE_biosteel, value: -2}
+      - {effect: add_variable, var: EFE_biosteel, value: -3}
       - {effect: add_variable, var: EFE_saturacion, value: -3}
-      - {effect: dynamic_modifier, id: EFE_temp_ofrenda_a_gaia, days: 90}
+      - {effect: add_stability, value: 0.04}
+      - {effect: dynamic_modifier, id: EFE_temp_ofrenda_a_gaia, days: 120}
       ai:
         factor: 2
         modifiers:
         - factor: 0
           when:
-            variable_below: {var: EFE_biosteel, value: 9}
+            all:
+            - variable_below: {var: EFE_biosteel, value: 9}
+            - not: {stability_below: 0.5}
+        - factor: 25
+          when:
+            stability_below: 0.5
       src: user_request
     # 2026-10-17 Bioacero v3: replantar una región productora perdida y recuperada.
     - id: EFE_replantar_1
@@ -21323,7 +21331,7 @@ dynamic_modifiers:
     no_art: true
     name: {english: 'Offering to Gaia', spanish: 'Ofrenda a Gaia'}
     desc: {english: "Every city of the Empire raises a Bioacero sculpture in its square.", spanish: "Cada ciudad del Imperio levanta una escultura de Bioacero en su plaza."}
-    modifiers: {stability_factor: 0.06, political_power_gain: 0.15}
+    modifiers: {stability_factor: 0.1, political_power_gain: 0.15}
   - id: NAS_mod_luz
     country: NAS
     name: {english: The Light of the Temples, spanish: La Luz de los Templos}

@@ -1,4 +1,4 @@
-# 2026-12-09: modelo animado EFE_fortaleza (attack, idle, move)
+# 2026-12-20: Megaterio II EFE_fortaleza (attack, idle, move)
 animation = {
     name = "EFE_fortaleza_attack_animation"
     file = "gfx/models/units/EFE_fortaleza/EFE_fortaleza_attack.anim"
@@ -50,32 +50,25 @@ entity = {
         animation_blend_time = 0.12
         event = { time = 0 node = "left_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
         event = { time = 0 node = "right_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
-        event = { time = 0.166667 node = "muzzle_quad_babor_tubo_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.333333 node = "muzzle_quad_estribor_tubo_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.416667 node = "barrel" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.458333 node = "muzzle_quad_babor_tubo_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.583333 node = "muzzle_quad_estribor_tubo_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.708333 node = "muzzle_quad_babor_tubo_3" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.833333 node = "muzzle_quad_estribor_tubo_3" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 1.000000 node = "muzzle_quad_babor_tubo_4" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 1.125000 node = "muzzle_quad_estribor_tubo_4" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-    }
-    state = {
-        name = "defend"
-        animation = "attack"
-        looping = yes
-        animation_blend_time = 0.12
-        event = { time = 0 node = "left_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
-        event = { time = 0 node = "right_exhaust" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }
-        event = { time = 0.166667 node = "muzzle_quad_babor_tubo_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.333333 node = "muzzle_quad_estribor_tubo_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.416667 node = "barrel" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.458333 node = "muzzle_quad_babor_tubo_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.583333 node = "muzzle_quad_estribor_tubo_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.708333 node = "muzzle_quad_babor_tubo_3" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 0.833333 node = "muzzle_quad_estribor_tubo_3" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 1.000000 node = "muzzle_quad_babor_tubo_4" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
-        event = { time = 1.125000 node = "muzzle_quad_estribor_tubo_4" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.208333 node = "muzzle_10_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.208333 node = "muzzle_10_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.291667 node = "muzzle_02_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.333333 node = "muzzle_11_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.333333 node = "muzzle_11_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.375000 node = "muzzle_06_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.416667 node = "muzzle_03_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.500000 node = "muzzle_01_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.625000 node = "muzzle_07_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.666667 node = "muzzle_04_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.708333 node = "muzzle_12_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.708333 node = "muzzle_12_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.791667 node = "muzzle_08_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.833333 node = "muzzle_13_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.833333 node = "muzzle_13_2" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.875000 node = "muzzle_14_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.916667 node = "muzzle_05_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.000000 node = "muzzle_09_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.083333 node = "muzzle_15_1" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
     }
     state = {
         name = "retreat"

@@ -34,7 +34,11 @@ decisions:
       when:
         all:
         - {date_after: 2100.6.1}
-        - {stability_below: 0.5}
+        # 2026-12-20 ("si consistentemente en cada juego va a tener una guerra civil no es muy lógico"): el EFE arranca
+        # frágil por diseño y bajaba de 50% casi siempre en el primer año; para él la crisis empieza bajo 35%
+        - any:
+          - all: [{stability_below: 0.5}, {not: {tag: EFE}}]
+          - all: [{stability_below: 0.35}, {tag: EFE}]
         - {civil_war: false}
         - {capitulated: false}
         - not: {flag: MEGANATIONS_crisis_espera}
