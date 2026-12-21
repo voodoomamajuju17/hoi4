@@ -3,6 +3,10 @@ sub_units = {
 		sprite = super_heavy_armor
 		group = support
 	}
+	land_cruiser = {
+		sprite = land_cruiser
+		group = armor
+	}
 	modern_armor = {
 		sprite = armor
 		group = armor

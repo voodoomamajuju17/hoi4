@@ -260,6 +260,19 @@ naval_cap:
   name: {english: "Fleet at Capacity", spanish: "Flota completa"}
 
 # -----------------------------------------------------------------------------
+# Tope de fábricas militares en tiempo de paz (2026-12-21, partida a 2114: la FCU arrancaba con 6 militares y
+# llegaba a 693, la más armada del mundo; "limitar la cantidad de fábricas en tiempo de paz, sí"). Para la IA y el
+# jugador. En paz y por encima del tope no construye más militares y cada mes `reconvertir` pasan a civiles.
+# En guerra no hay tope (lo que construya en guerra se reconvierte de a poco al firmar la paz).
+# -----------------------------------------------------------------------------
+peace_military_cap:
+  src: user_request
+  by_country: {FCU: 150}
+  reconvertir: 3
+  modifiers: {production_speed_arms_factory_factor: -1.0}
+  name: {english: "Peacetime Arms Limit", spanish: "Tope militar de paz"}
+
+# -----------------------------------------------------------------------------
 # Mando preparado (2026-10-11, pedido del usuario: "hacela mucho más competente,
 # más desafiante y mejor preparada"). Solo para las ocho potencias y solo
 # mientras las maneja la IA (el jugador no lo tiene): lo que a la IA del juego

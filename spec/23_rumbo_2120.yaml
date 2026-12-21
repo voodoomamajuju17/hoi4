@@ -1191,7 +1191,7 @@ focus_trees:
           icon: GFX_goal_generic_allies_build_infantry
           prerequisites:
           - ZAL_las_islas_otra_vez
-          desc: {english: "Every county raises its own battalion: farmers, dockers and pensioners with rifles. Three divisions to guard the coast. +2 divisions with super-heavy tanks: Stonehenge Fortress.", spanish: "Cada condado levanta su propio batallón: granjeros, estibadores y jubilados con fusiles. Tres divisiones para cuidar la costa. +2 divisiones con superpesados: Fortaleza Stonehenge."}
+          desc: {english: "Every county raises its own battalion: farmers, dockers and pensioners with rifles. Three divisions to guard the coast. +2 divisions with land cruisers: Stonehenge Fortress.", spanish: "Cada condado levanta su propio batallón: granjeros, estibadores y jubilados con fusiles. Tres divisiones para cuidar la costa. +2 divisiones con cruceros terrestres: Fortaleza Stonehenge."}
           reward:
           - effect: ensure_template
             name: Guardia Nacional

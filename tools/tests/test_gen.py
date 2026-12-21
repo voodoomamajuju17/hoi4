@@ -5348,7 +5348,7 @@ def test_vanilla_terms() -> None:
               'sp_nuclear_reactor_fixture:0 "Reactor de fusión"' in res_es and 'sp_nuclear_reactor_fixture:0 "Fusion Reactor"' in res_en,
               res_es[-500:])
         check("proyectos especiales: el reporte lista los que quedaron sin cambio",
-              any("proyectos especiales: 1 de 2" in n and "sp_mystery_fixture (Proyecto misterioso)" in n for n in ctx.notes),
+              any("proyectos especiales: 1 de 3" in n and "sp_mystery_fixture (Proyecto misterioso)" in n for n in ctx.notes),
               str([n for n in ctx.notes if "proyectos" in n]))
 
 
@@ -7460,7 +7460,7 @@ def test_japon_oficiales_y_ejercitos() -> None:
 def test_fortalezas_divisiones() -> None:
     """2026-12-19 ("a todas las facciones con fortalezas propias... recibir al menos 2 unidades"): cada nación con
     superpesado propio tiene MN_fortalezas_<TAG> y un foco que lo llama."""
-    section("fortalezas: 2 divisiones con el superpesado propio de cada nación")
+    section("fortalezas: 2 divisiones con el crucero terrestre propio de cada nación")
     import yaml as _y
     from tools.gen.emitters.fortalezas import nombres
     raw = specload.load(REPO_ROOT / "spec").raw
@@ -7468,8 +7468,8 @@ def test_fortalezas_divisiones() -> None:
     cfg = _y.safe_load((REPO_ROOT / "spec/65_fortalezas.yaml").read_text(encoding="utf-8"))
     check("fortalezas: las 16 naciones con superpesado propio, sin Nueva Seleucia",
           len(n) == 16 and "ZSL" not in n and set(cfg["focos"]) == set(n), str(sorted(n)))
-    check("fortalezas: por lo menos 2 divisiones, con el superpesado como apoyo",
-          cfg["divisiones"] >= 2 and "super_heavy_armor" in cfg["plantilla"]["support"])
+    check("fortalezas: por lo menos 2 divisiones, con cruceros terrestres (y el superpesado sin el DLC)",
+          cfg["divisiones"] >= 2 and "land_cruiser" in cfg["crucero"]["plantilla"]["regiments"] and "super_heavy_armor" in cfg["respaldo"]["plantilla"]["support"])
     with tempfile.TemporaryDirectory() as tmp:
         ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
         mod = ctx.mod_root
@@ -7485,7 +7485,30 @@ def test_fortalezas_divisiones() -> None:
                     sin_foco.append(fid)
         check("fortalezas: cada foco elegido entrega las divisiones", not sin_foco, ", ".join(sin_foco))
         es = "".join(f.read_text(encoding="utf-8-sig") for f in (mod / "localisation/spanish").glob("*.yml"))
-        check("fortalezas: la descripción del foco lo dice", "+2 divisiones con superpesados: Fortaleza Daibutsu." in es)
+        check("fortalezas: la descripción del foco lo dice", "+2 divisiones con cruceros terrestres: Fortaleza Daibutsu." in es)
+        bloque = " ".join(se.split("MN_fortalezas_ZJP = {", 1)[-1].split("\nMN_fortalezas_", 1)[0].split())
+        check("fortalezas: con Götterdämmerung, cruceros terrestres del proyecto especial; si no, el superpesado",
+              'has_dlc = "Götterdämmerung"' in bloque and "complete_special_project = sp_land_land_cruiser" in bloque
+              and "type = land_cruiser_chassis" in bloque and "land_cruiser" in bloque.split("else")[0]
+              and "super_heavy_armor" in bloque.split("else", 1)[-1], bloque[:600])
+
+
+def test_tope_militar_paz() -> None:
+    """2026-12-21 (partida a 2114: la FCU con 693 militares; "limitar la cantidad de fábricas en tiempo de paz"):
+    en paz y por encima del tope, la FCU no construye militares y reconvierte unas por mes."""
+    section("tope de fábricas militares en tiempo de paz")
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
+        mod = ctx.mod_root
+        dm = " ".join((mod / "common/dynamic_modifiers/meganations_tope_militar_paz.txt").read_text(encoding="utf-8-sig").split())
+        oa = " ".join((mod / "common/on_actions/05_meganations_tope_militar_paz.txt").read_text(encoding="utf-8-sig").split())
+        check("tope de paz: el modificador frena las militares de la FCU en paz pasado el tope",
+              "original_tag = FCU has_war = no num_of_military_factories > 150" in dm
+              and "production_speed_arms_factory_factor = -1" in dm, dm[:400])
+        check("tope de paz: cada mes reconvierte militares en civiles",
+              oa.count("remove_building = { type = arms_factory level = 1 }") == 3
+              and "type = industrial_complex level = 1 instant_build = yes" in oa
+              and "add_dynamic_modifier = { modifier = MEGANATIONS_tope_militar_paz }" in oa, oa[:500])
 
 
 def test_metas_japon_albion() -> None:
@@ -8051,6 +8074,7 @@ def main() -> int:
         test_rasgos_mando,
         test_guerra_larga,
         test_fortalezas_divisiones,
+        test_tope_militar_paz,
         test_diplomacy,
         test_capitales_y_rebeliones,
         test_diversion,

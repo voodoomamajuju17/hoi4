@@ -254,6 +254,7 @@ def emit(ctx: BuildContext) -> None:
         ctx.note(f"ia: {written} planes de estrategia")
     ctx.verify_keys("triggers", triggers_used)
     _naval_cap(ctx, spec.get("naval_cap") or {})
+    _peace_military_cap(ctx, spec.get("peace_military_cap") or {})
     _invasion_capacity(ctx, spec.get("invasion_capacity") or {},
                        sorted(((spec.get("invasions") or {}).get("by_country") or {}).keys()))
     _ai_edge(ctx, spec.get("ai_edge") or {})
@@ -434,6 +435,72 @@ def _naval_cap(ctx: BuildContext, cap: dict) -> None:
                                  "has_dynamic_modifier": "naval_cap"})
     caps = ", ".join(f"{t} {n}" for t, n in sorted(per.items()))
     ctx.note(f"ia: tope de flota para la IA ({caps}; el resto {default}): pasado el tope, astilleros {mods}")
+
+
+PEACE_CAP = "MEGANATIONS_tope_militar_paz"
+PEACE_CAP_FILE = "common/dynamic_modifiers/meganations_tope_militar_paz.txt"
+PEACE_CAP_ON_ACTIONS = "common/on_actions/05_meganations_tope_militar_paz.txt"
+
+
+def _peace_military_cap(ctx: BuildContext, cap: dict) -> None:
+    """Tope de fábricas militares en tiempo de paz (2026-12-21, partida a 2114: la FCU arrancaba civil y llegaba a
+    693 militares; "limitar la cantidad de fábricas en tiempo de paz, sí").
+
+    Para IA y jugador. En paz y por encima del tope: no se construyen más militares (el modificador) y cada mes
+    `reconvertir` militares pasan a civiles. En guerra no hay tope.
+
+      peace_military_cap: {by_country: {TAG: n}, reconvertir: 3, modifiers: {...}, name: {english, spanish}}
+    """
+    per = {t: int(n) for t, n in (cap.get("by_country") or {}).items()}
+    if not per:
+        return
+    tags = {c.tag for c in ctx.spec.countries}
+    unknown = sorted(set(per) - tags)
+    if unknown:
+        raise SpecError(f"peace_military_cap.by_country: paises que no existen: {', '.join(unknown)}", where=SOURCE)
+    mods = cap.get("modifiers") or {"production_speed_arms_factory_factor": -1.0}
+    reconvertir = int(cap.get("reconvertir", 3))
+
+    def sobre(t: str, n: int) -> Block:
+        return Block([("original_tag", t), ("has_war", False), ("num_of_military_factories", Compare(">", n))])
+
+    over = Block()
+    for t, n in sorted(per.items()):
+        over.add("AND", sobre(t, n))
+    body = Block([("enable", Block([("OR", over)]))])
+    for key, value in mods.items():
+        body.add(key, float(value))
+    name = cap.get("name") or {}
+    ref = ctx.loc.define_and_reference(PEACE_CAP, en=name.get("english", "Peacetime Arms Limit"),
+                                       es=name.get("spanish", "Tope militar de paz"), file="meganations_ai",
+                                       origin="peace_military_cap")
+    ctx.write_script(PEACE_CAP_FILE, Block([(ref, body)]), source=SOURCE)
+    mensual = Block()
+    for t, n in sorted(per.items()):
+        paso = Block([("limit", Block([("arms_factory", Compare(">", 0))])),
+                      ("remove_building", Block([("type", "arms_factory"), ("level", 1)])),
+                      ("add_building_construction", Block([("type", "industrial_complex"), ("level", 1),
+                                                           ("instant_build", True)]))])
+        conv = Block()
+        for _ in range(reconvertir):
+            conv.add("if", Block([("limit", Block([("num_of_military_factories", Compare(">", n))])),
+                                  ("random_owned_controlled_state", paso)]))
+        mensual.add("if", Block([("limit", Block([("original_tag", t)])),
+                                 ("if", Block([("limit", Block([("NOT", Block([("has_dynamic_modifier",
+                                                Block([("modifier", PEACE_CAP)]))]))])),
+                                               ("add_dynamic_modifier", Block([("modifier", PEACE_CAP)]))])),
+                                 ("if", Block([("limit", sobre(t, n))] + conv.entries))]))
+    root = Block([("on_actions", Block([("on_monthly", Block([("effect", mensual)]))]))])
+    ctx.write_script(PEACE_CAP_ON_ACTIONS, root, source=SOURCE)
+    ctx.verify_keys("modifiers", {k: "peace_military_cap" for k in mods})
+    ctx.verify_keys("effects", {"add_dynamic_modifier": "peace_military_cap", "remove_building": "peace_military_cap",
+                                "add_building_construction": "peace_military_cap",
+                                "random_owned_controlled_state": "peace_military_cap"})
+    ctx.verify_keys("triggers", {"has_war": "peace_military_cap", "num_of_military_factories": "peace_military_cap",
+                                 "original_tag": "peace_military_cap", "has_dynamic_modifier": "peace_military_cap"})
+    topes = ", ".join(f"{t} {n}" for t, n in sorted(per.items()))
+    ctx.note(f"ia: tope de fábricas militares en paz ({topes}); pasado el tope, no construye más y reconvierte "
+             f"{reconvertir} por mes")
 
 
 def _military_plans(ctx: BuildContext, mil: dict, add_plan) -> None:

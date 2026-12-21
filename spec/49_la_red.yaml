@@ -631,7 +631,7 @@ focus_trees:
           name: {english: High Tide of Steel, spanish: Pleamar de Acero}
           days: 35
           icon: GFX_goal_generic_army_tanks
-          desc: {english: "Attack +30% in total, and eight divisions of Reapers come out of the silos. +2 divisions with super-heavy tanks: The Termite Mound.", spanish: "Ataque +30% en total, y salen de los silos ocho divisiones de Segadores. +2 divisiones con superpesados: El Termitero."}
+          desc: {english: "Attack +30% in total, and eight divisions of Reapers come out of the silos. +2 divisions with land cruisers: The Termite Mound.", spanish: "Ataque +30% en total, y salen de los silos ocho divisiones de Segadores. +2 divisiones con cruceros terrestres: El Termitero."}
           prerequisites: [ZRD_la_marea, ZRD_conciencia_distribuida]
           reward:
           - {effect: run, value: ZRD_red_camino_marea_2}

@@ -5,30 +5,53 @@
 #     Las naciones son las que tienen nombre propio para el superpesado (17_research.yaml -> research_look.by_faction
 #     .names.<TAG>.super_heavy): 16. Nueva Seleucia no tiene. El efecto lo arma tools/gen/emitters/fortalezas.py
 #     (MN_fortalezas_<TAG>); cada foco de `focos` lo llama con {effect: run, value: MN_fortalezas_<TAG>}.
-#     En el juego el superpesado es una compañía de apoyo: una por división.
+#     Las divisiones llevan cruceros terrestres (Götterdämmerung); sin el DLC, superpesados.
 # =============================================================================
 divisiones: 2
-plantilla:
-  support: [super_heavy_armor, engineer]
-  regiments: [motorized, motorized, motorized, motorized]
-  experiencia: 0.5
-diseno:
-  chassis: [super_heavy_tank_chassis]
-  modules:
-    main_armament_slot: [heavy_cannon, high_velocity_cannon, medium_cannon]
-    turret_type_slot: [three_man, 3_man, two_man, 2_man]
-    suspension_type_slot: [torsion_bar, christie, bogie]
-    armor_type_slot: [welded_armor, welded, cast_armor, cast]
-    engine_type_slot: [diesel, petrol_electric, gasoline]
-    special_type_slot_1: [radio]
-    special_type_slot_2: [extra_ammo, ammo_storage, wet_ammo]
-    special_type_slot_3: [sloped_armor, sloped, armor_skirts, skirt]
-  upgrades: {armor: 2}
-# fortalezas al depósito (para reponer bajas) y los camiones de los motorizados
-deposito:
-  fortalezas: 6
-  extra:
-  - {like: motorized_equipment, amount: 100}
+# 2026-12-21 ("las unidades fortalezas no deberían ser superpesados sino land cruisers"): con Götterdämmerung, cruceros
+# terrestres (batallón de línea land_cruiser; el chasis sale del proyecto especial, que el efecto completa). Las piezas
+# que no estén en el juego instalado se cambian por las que el chasis trae por defecto.
+crucero:
+  dlc: "Götterdämmerung"
+  proyecto: sp_land_land_cruiser
+  plantilla:
+    support: [engineer]
+    regiments: [land_cruiser, land_cruiser, motorized, motorized, motorized]
+    experiencia: 0.5
+  diseno:
+    chassis: [land_cruiser_chassis]
+    modules:
+      main_armament_slot: [heavy_cannon, high_velocity_cannon, medium_cannon]
+      armor_type_slot: [welded_armor, welded, cast_armor, cast]
+      engine_type_slot: [diesel, petrol_electric, gasoline]
+    upgrades: {armor: 2}
+  deposito:
+    fortalezas: 6
+    extra:
+    - {like: motorized_equipment, amount: 100}
+# sin el DLC: el superpesado de antes, una compañía de apoyo por división
+respaldo:
+  plantilla:
+    support: [super_heavy_armor, engineer]
+    regiments: [motorized, motorized, motorized, motorized]
+    experiencia: 0.5
+  diseno:
+    chassis: [super_heavy_tank_chassis]
+    modules:
+      main_armament_slot: [heavy_cannon, high_velocity_cannon, medium_cannon]
+      turret_type_slot: [three_man, 3_man, two_man, 2_man]
+      suspension_type_slot: [torsion_bar, christie, bogie]
+      armor_type_slot: [welded_armor, welded, cast_armor, cast]
+      engine_type_slot: [diesel, petrol_electric, gasoline]
+      special_type_slot_1: [radio]
+      special_type_slot_2: [extra_ammo, ammo_storage, wet_ammo]
+      special_type_slot_3: [sloped_armor, sloped, armor_skirts, skirt]
+    upgrades: {armor: 2}
+  # fortalezas al depósito (para reponer bajas) y los camiones de los motorizados
+  deposito:
+    fortalezas: 6
+    extra:
+    - {like: motorized_equipment, amount: 100}
 # el foco que entrega las divisiones (uno por nación; en Japón uno por camino, porque son excluyentes)
 focos:
   EFE: [EFE_cultivar_la_armadura]

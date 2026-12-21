@@ -4,3 +4,6 @@ sp_nuclear_reactor_fixture = {
 sp_mystery_fixture = {
 	specialization = specialization_land
 }
+sp_land_land_cruiser = {
+	specialization = specialization_land
+}
