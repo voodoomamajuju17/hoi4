@@ -3624,6 +3624,7 @@ def test_leyendas() -> None:
         mod = ctx.mod_root
         # 2026-12-19 ("small portrait does not exist"): los generales creados al llegar tienen <grande>_small.dds
         check("leyendas: el retrato chico donde lo busca create_corps_commander", (mod / "gfx/leaders/ZJP/ZJP_ley_general_otsuka_small.dds").exists())
+        check("retratos por camino: el chico donde lo busca set_portraits", (mod / "gfx/leaders/ZAL/ZAL_vic_gen_carrow__pasado_small.dds").exists())
         chars = " ".join((mod / "common/characters/EFE_characters.txt").read_text(encoding="utf-8-sig").split())
         check("el mariscal sale con sus números y sus tres rasgos",
               "field_marshal = { traits = { defensive_doctrine organizer mn_ley_efe_madre_de_las_raices } skill = 6"
