@@ -1,3 +1,50 @@
-pdxmesh = { name = "SHD_dragon_del_canal_mesh" file = "gfx/models/units/SHD_dragon_del_canal/SHD_dragon_del_canal.mesh" }
-entity = { name = "SHD_dragon_del_canal_entity" pdxmesh = "SHD_dragon_del_canal_mesh" default_state = "idle" state = { name = "idle" } state = { name = "move" } state = { name = "attack" } }
-entity = { name = "SHD_railway_gun_entity" pdxmesh = "SHD_dragon_del_canal_mesh" default_state = "idle" state = { name = "idle" } state = { name = "move" } state = { name = "attack" } }
+# SHD_Dragon_del_Canal.glb -> formato del juego (tools/arte/glb_pdx.py)
+animation = {
+    name = "SHD_dragon_del_canal_idle_animation"
+    file = "gfx/models/units/SHD_dragon_del_canal/SHD_dragon_del_canal_idle.anim"
+}
+
+animation = {
+    name = "SHD_dragon_del_canal_move_animation"
+    file = "gfx/models/units/SHD_dragon_del_canal/SHD_dragon_del_canal_move.anim"
+}
+
+animation = {
+    name = "SHD_dragon_del_canal_attack_animation"
+    file = "gfx/models/units/SHD_dragon_del_canal/SHD_dragon_del_canal_attack.anim"
+}
+
+animation = {
+    name = "SHD_dragon_del_canal_die_animation"
+    file = "gfx/models/units/SHD_dragon_del_canal/SHD_dragon_del_canal_die.anim"
+}
+
+pdxmesh = {
+    name = "SHD_dragon_del_canal_mesh"
+    file = "gfx/models/units/SHD_dragon_del_canal/SHD_dragon_del_canal.mesh"
+    scale = 1.0
+    animation = { id = "idle" type = "SHD_dragon_del_canal_idle_animation" }
+    animation = { id = "move" type = "SHD_dragon_del_canal_move_animation" }
+    animation = { id = "attack" type = "SHD_dragon_del_canal_attack_animation" }
+    animation = { id = "die" type = "SHD_dragon_del_canal_die_animation" }
+}
+
+entity = {
+    name = "SHD_dragon_del_canal_entity"
+    pdxmesh = "SHD_dragon_del_canal_mesh"
+    default_state = "idle"
+    state = { name = "idle" animation = "idle" looping = yes }
+    state = { name = "move" animation = "move" looping = yes }
+    state = { name = "attack" animation = "attack" looping = yes }
+    state = { name = "die" animation = "die" looping = no }
+}
+
+entity = {
+    name = "SHD_railway_gun_entity"
+    pdxmesh = "SHD_dragon_del_canal_mesh"
+    default_state = "idle"
+    state = { name = "idle" animation = "idle" looping = yes }
+    state = { name = "move" animation = "move" looping = yes }
+    state = { name = "attack" animation = "attack" looping = yes }
+    state = { name = "die" animation = "die" looping = no }
+}

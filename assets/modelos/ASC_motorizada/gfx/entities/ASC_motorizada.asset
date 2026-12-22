@@ -1,2 +1,40 @@
-pdxmesh = { name = "ASC_motorizada_mesh" file = "gfx/models/units/ASC_motorizada/ASC_motorizada.mesh" }
-entity = { name = "ASC_motorized_entity" pdxmesh = "ASC_motorizada_mesh" default_state = "idle" state = { name = "idle" } state = { name = "move" } state = { name = "attack" } }
+# ASC_Motorizada.glb -> formato del juego (tools/arte/glb_pdx.py)
+animation = {
+    name = "ASC_motorizada_idle_animation"
+    file = "gfx/models/units/ASC_motorizada/ASC_motorizada_idle.anim"
+}
+
+animation = {
+    name = "ASC_motorizada_move_animation"
+    file = "gfx/models/units/ASC_motorizada/ASC_motorizada_move.anim"
+}
+
+animation = {
+    name = "ASC_motorizada_attack_animation"
+    file = "gfx/models/units/ASC_motorizada/ASC_motorizada_attack.anim"
+}
+
+animation = {
+    name = "ASC_motorizada_die_animation"
+    file = "gfx/models/units/ASC_motorizada/ASC_motorizada_die.anim"
+}
+
+pdxmesh = {
+    name = "ASC_motorizada_mesh"
+    file = "gfx/models/units/ASC_motorizada/ASC_motorizada.mesh"
+    scale = 1.0
+    animation = { id = "idle" type = "ASC_motorizada_idle_animation" }
+    animation = { id = "move" type = "ASC_motorizada_move_animation" }
+    animation = { id = "attack" type = "ASC_motorizada_attack_animation" }
+    animation = { id = "die" type = "ASC_motorizada_die_animation" }
+}
+
+entity = {
+    name = "ASC_motorized_entity"
+    pdxmesh = "ASC_motorizada_mesh"
+    default_state = "idle"
+    state = { name = "idle" animation = "idle" looping = yes }
+    state = { name = "move" animation = "move" looping = yes }
+    state = { name = "attack" animation = "attack" looping = yes }
+    state = { name = "die" animation = "die" looping = no }
+}

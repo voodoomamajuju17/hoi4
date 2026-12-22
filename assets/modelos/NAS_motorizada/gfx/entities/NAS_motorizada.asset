@@ -1,4 +1,4 @@
-# 2026-11-10: modelo animado NAS_motorizada (idle, move, attack)
+# NAS_Motorizada.glb -> formato del juego (tools/arte/glb_pdx.py)
 animation = {
     name = "NAS_motorizada_idle_animation"
     file = "gfx/models/units/NAS_motorizada/NAS_motorizada_idle.anim"
@@ -14,6 +14,11 @@ animation = {
     file = "gfx/models/units/NAS_motorizada/NAS_motorizada_attack.anim"
 }
 
+animation = {
+    name = "NAS_motorizada_die_animation"
+    file = "gfx/models/units/NAS_motorizada/NAS_motorizada_die.anim"
+}
+
 pdxmesh = {
     name = "NAS_motorizada_mesh"
     file = "gfx/models/units/NAS_motorizada/NAS_motorizada.mesh"
@@ -21,7 +26,8 @@ pdxmesh = {
     animation = { id = "idle" type = "NAS_motorizada_idle_animation" }
     animation = { id = "move" type = "NAS_motorizada_move_animation" }
     animation = { id = "attack" type = "NAS_motorizada_attack_animation" }
-    }
+    animation = { id = "die" type = "NAS_motorizada_die_animation" }
+}
 
 entity = {
     name = "NAS_motorized_entity"
@@ -30,4 +36,5 @@ entity = {
     state = { name = "idle" animation = "idle" looping = yes }
     state = { name = "move" animation = "move" looping = yes }
     state = { name = "attack" animation = "attack" looping = yes }
+    state = { name = "die" animation = "die" looping = no }
 }
