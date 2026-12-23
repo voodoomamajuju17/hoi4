@@ -1,0 +1,588 @@
+# TODO LO QUE FALTA, MENOS LAS FORTALEZAS (2026-12-23)
+# Parte 1: 47 imágenes (eventos, emblemas, retratos, espíritus, portada). Parte 2: 9 modelos 3D de infantería para rehacer.
+
+# ======================= PARTE 1: 47 IMÁGENES =======================
+# 47 pedidos: todo lo que falta, en un solo archivo (para generar por API).
+# Cada bloque ASSET_REQUEST es una imagen. Usar en el prompt style + material (si hay) +
+# description, adjuntar reference_image (está en pedidos.zip, misma ruta) y guardar con filename.
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_seleucia.3
+filename: meganations_seleucia.3.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the 2100 world of rival megastates: officers of different armies, maps, borders and flags without symbols, neutral grey and ochre palette. PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Pact of the Emirs: The envoy of Seleucus brings a silver anchor and an offer: a place at the king's table, as his vassals. If we refuse, the King's Army will come.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.66
+filename: meganations_facciones.66.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The First Shareholders' Meeting: The Company's first shareholders' meeting was held in a Chicago hangar, with twenty thousand soldiers voting their shares. Vance won with 61%. The other 39% want to know about their dividends. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.67
+filename: meganations_facciones.67.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: An Order from the Lawless Lands: A Kansas warlord wants forty drones and has no money: he offers his people instead. Two thousand men who know every road on the plains. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.68
+filename: meganations_facciones.68.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Audit Finds Something: The field audit found that a division was collecting the pay of three hundred soldiers who never existed. The general in charge is a friend of Vance. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.69
+filename: meganations_facciones.69.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Robots Run Out of Spares: The security robots are stopping one by one: the spare parts came from factories that now belong to the Union. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.70
+filename: meganations_facciones.70.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: A Foreign Client: A delegation from another continent toured the plants and wants to buy a whole year's output. They pay in gold. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.71
+filename: meganations_facciones.71.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Union Offers to Buy Us Back: A Union lawyer arrived with a buyback offer: every share of the Company, at twice its value, and a seat on the Board for Vance. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.72
+filename: meganations_facciones.72.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Insurance Pays Out: A thousand families claimed the life insurance in a single week. The claims office worked through the night and did not reject one. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.73
+filename: meganations_facciones.73.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Brotherhood's Convoy: A convoy of trucks from the Lawless Lands brings fuel in exchange for rifles. The warlord leading it wants to meet Vance in person. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.74
+filename: meganations_facciones.74.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Strike at the Gary Plant: The workers at the Gary plant say that if they are shareholders they want to vote on the shifts. Technically, they are right. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.75
+filename: meganations_facciones.75.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Annual Report: The Company's first year is closed. CFO Nwosu reads the report on the radio: losses at the front, profits in the catalogue. WHO AND LOOK: The Meridian Free Company (the American Midwest): an arms corporation turned country; black-and-orange corporate security uniforms with a chevron logo, factories, drones, hangars and pipelines, allied with ragged frontier warlords.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.76
+filename: meganations_facciones.76.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Twenty Flags: Twenty flags fly over the headquarters, one for each people of the Front. This morning someone raised a twenty-first, and nobody knows whose it is. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.77
+filename: meganations_facciones.77.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Council Cannot Agree: Three days of debate in the Council of Nations over the language of military orders. The front cannot wait that long. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.78
+filename: meganations_facciones.78.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Bronzes Come Home: A ship unloaded forty bronze heads in Lagos that had sat in museums on another continent. Half the country went to the port to see them. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.79
+filename: meganations_facciones.79.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Deserters from the Federation: A whole battalion of the Council Militias crossed the lines with its weapons. They say their villages voted to leave. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.80
+filename: meganations_facciones.80.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Valley Referendum: Two peoples claim the same valley. The referendum came out an exact tie, vote for vote. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.81
+filename: meganations_facciones.81.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Marshal Eze Asks for Time: Marshal Eze wants three months without offensives to train twenty armies as one. The General wants to advance now. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.82
+filename: meganations_facciones.82.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Gold of Mali: The miners of Kayes have found a new seam. The Council wants to share it among all the peoples; the people of Kayes do not. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.83
+filename: meganations_facciones.83.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Highlands Send an Envoy: The Highlands, which broke from the Federation the same day as us, send an envoy: they want to fight together without joining the Front. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.84
+filename: meganations_facciones.84.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: Chancellor Ndiaye Returns with Signatures: After a month of travel, Chancellor Ndiaye came back with the Pact of the Front signed by every people. All but one. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: meganations_facciones.85
+filename: meganations_facciones.85.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: The Squadron of Colours: Commandant Owusu's planes fly with each people's colours painted on the tail. The enemy recognises them from far away now. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_ZWE
+filename: faccion_ZWE.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Warlords' Union (the warlords of Eurasia and every warlord who joins them). Rough blackened iron rim with hammer marks. Central motif: a horse skull seen from the front with two crossed sabres behind it, in bone-white and steel, on a dusty pale-pink enamel field (the colour of the Eurasian warlords on the map), the enamel chipped in one spot.
+transparent_background: true
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_ZWI
+filename: faccion_ZWI.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Pact of the Desert and the River (the warlords of Hindustan and the emirs of the desert). Worn brass rim. Central motif: a curved dagger lying across a wavy river line, in brass, on a field split in two enamels: sand ochre above and deep river blue below.
+transparent_background: true
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_ZAN
+filename: faccion_ZAN.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Lawless Brotherhood (the Lawless Lands and their outlaw friends). Scratched gunmetal rim with a few rivets. Central motif: a broken chain whose two open links face each other, in polished steel, on an electric light-blue enamel field.
+transparent_background: true
+
+ASSET_REQUEST
+type: faction_emblem
+id: faccion_CDM
+filename: faccion_CDM.png
+size: 1024x1024
+style: photorealistic studio photograph of ONE real round enamelled metal medallion, seen straight on, perfectly circular, filling 90% of the square canvas, thick raised rim, glossy vitreous enamel fields separated by metal outlines, soft light from the top left, one gentle highlight; fully transparent background, no shadow outside the medallion; no text, no letters, no numbers; it must read at 32x32 pixels: one bold central motif, few colours, strong contrast
+description: The Alliance of Sea and Faith (the Sea Cross, the crusader navy of the Strait of Malacca, and its allies). Silver rim with a rope-twist edge. Central motif: a white cross whose lower arm ends in a ship's anchor, on a deep ocean-blue enamel field.
+transparent_background: true
+
+ASSET_REQUEST
+type: encyclopedia_plate
+id: portada_tomo_5
+filename: portada_tomo_5.png
+size: 1240x1754 (vertical, proporción A4)
+style: encyclopedia plate in the style of a 1990s visual reference encyclopedia: a crisp, realistic, well-lit documentary photograph of the year 2100, rich detail, natural colours, no text, no letters, no logos, no watermark; plausible near-future technology extrapolated from today's
+description: The cover of volume V of a visual encyclopedia of the world in 2100, 'Militaria': a museum hall of military history of the year 2100, lit like a reference book cover: a cut-away living-armour tank, a six-legged robotic scout vehicle, a Roman-styled legionary mannequin with modern armour, an Andean paratrooper's oxygen helmet, a railgun shell on a stand, ship models in glass cases. Leave the lower third darker and calm for the title.
+transparent_background: false
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_peso_de_la_conquista
+filename: MEGANATIONS_peso_de_la_conquista.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'The Weight of Conquest'; EXACT SUBJECT: a weary soldier carrying a heavy map of conquered provinces on his back, the map cracking. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: ZRD_a_la_medida
+filename: ZRD_a_la_medida.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'The Measure of the World'; EXACT SUBJECT: a tailor's measuring tape wrapped around a factory chimney and a supply crate. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: national_spirit_icon
+id: MEGANATIONS_sobreextension
+filename: MEGANATIONS_sobreextension.png
+size: 64x64 (o más grande con la misma proporción, cuadrada)
+style: macro photograph of ONE real hand-made glazed ceramic tile, photorealistic: a square tile with softly rounded edges and corners, glossy vitreous glaze with real reflections, slight pooling and fine crackle (craquelure), raised cuerda-seca outlines separating flat fields of colour (see GLAZE), tiny honest kiln imperfections. ONE simple, bold central motif (the subject) inside a simple border band. Shot straight-on, soft studio light from the top left giving one gentle highlight on the glaze, sharp focus. The tile fills about 90% of the square canvas. Fully transparent background around the tile: no wall, no grout, no table, no shadow. No text, no letters, no numbers. It must read at 64x64 pixels: big flat colour areas and strong contrast
+material: GLAZE: neutral glazes that belong to no nation: steel grey, graphite and muted ochre on cream, one small accent of teal
+description: WHAT: national spirit 'Overextension'; EXACT SUBJECT: an overstretched supply line: a long chain of garrison flags fading into the distance, the last links snapping. Reduce it to ONE simple, bold motif for the tile.
+transparent_background: true
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_mariscal_ines_quiroga
+filename: CSL_mariscal_ines_quiroga.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Marshal Inés Quiroga, born 2051: an Argentine woman field marshal in her late forties, weathered tanned face, grey braid, a dark wool poncho over a modern olive-and-sky-blue staff uniform, a silver gaucho facón knife at the belt; Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_gen_tomas_valdivia
+filename: CSL_gen_tomas_valdivia.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Tomás Valdivia, born 2063: a lean Chilean general in his late thirties, sharp face, short black beard frosted with snow, a fur-lined mountain parka over armour, ice axe on his back; Andean mountain troops of the Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_gen_ramon_benitez
+filename: CSL_gen_ramon_benitez.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Ramón Benítez, born 2058: a stocky Paraguayan general in his forties, round brown face, thick moustache, sweat-stained jungle fatigues with rolled sleeves, a red neckerchief, a mate gourd in his hand; Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_gen_lucia_sosa
+filename: CSL_gen_lucia_sosa.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Lucía Sosa Ferreira, born 2068: a young Uruguayan tank general in her early thirties, short curly chestnut hair, freckles, a tanker headset around her neck, sky-blue armoured-corps jacket with rolled sleeves, oil on her hands; Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_alm_joaquin_errazuriz
+filename: CSL_alm_joaquin_errazuriz.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Admiral Joaquín Errázuriz, born 2055: a tall Chilean admiral in his mid-forties, silver hair slicked back, a deep scar on the chin, navy greatcoat with gold buttons and a sky-blue sash, binoculars at the chest, cold sea wind; Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: CSL_canciller_mercedes_lynch
+filename: CSL_canciller_mercedes_lynch.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Chancellor Mercedes Lynch, born 2060: an elegant Argentine businesswoman in her forties, auburn hair in a low bun, pearl earrings, a tailored camel coat over a silk blouse, a leather folder under her arm, calculating smile; Chancellor of the Southern Cone Confederation, year 2100. MEDIUM: ENGRAVED BANKNOTE: a crisp new banknote of the Southern Cone Confederation lying flat on a wooden desk, the person in fine intaglio engraving (hatching and cross-hatching) in an oval in the middle, guilloche rosettes, a condor and a line of Andes peaks and pampas grass in the border vignettes, printed in sky blue, sepia and a touch of red, a watermark window and a holographic strip. Denominations and words blurred and illegible. VARIATION: each note a different denomination colour (sky blue, sepia green, rose, violet, ochre) and a different vignette that fits the person (mountains, river, wheat, ships, horses). PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_mariscal_astrid_haldorsdottir
+filename: VLH_mariscal_astrid_haldorsdottir.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Marshal Astrid Haldorsdóttir, born 2056: an Icelandic woman field marshal in her mid-forties, pale blue eyes, white-blonde hair in tight warrior braids, a faded blue knotwork tattoo on the neck, grey wool cloak with a fur collar over modern winter armour; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_gen_ulf_brennvik
+filename: VLH_gen_ulf_brennvik.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Ulf Brennvik, born 2061: a huge Norwegian general in his early forties, red beard braided with steel rings, shaved sides, a broken nose, a scratched riot helmet painted with a black raven, heavy plate carrier; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_gen_sigrid_aasen
+filename: VLH_gen_sigrid_aasen.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Sigrid Aasen, born 2069: a young Norwegian drone general in her early thirties, cropped dark hair, a thin scar over the lip, augmented-reality goggles pushed up on her forehead, a black wool sweater under a light armour vest, a small quadcopter drone perched on her shoulder; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_gen_kalle_lindqvist
+filename: VLH_gen_kalle_lindqvist.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Kalle Lindqvist, born 2054: a weathered Swedish general in his late forties, long grey hair tied back, deep wrinkles around pale eyes, a white snow-camouflage smock, a hunting rifle with a scope on his shoulder; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_alm_eirik_mjaaland
+filename: VLH_alm_eirik_mjaaland.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Admiral Eirik Mjaaland, born 2059: a rough Norwegian admiral in his early forties, salt-and-pepper beard, a wool watch cap, an oilskin coat over a navy uniform, a small silver Thor's hammer pendant, sea spray; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: VLH_escaldo_torunn_vik
+filename: VLH_escaldo_torunn_vik.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Skald Torunn Vik, born 2047: an older Norwegian woman skald in her fifties, long silver hair, kind but fierce eyes, a hand-knitted patterned shawl, an old studio microphone in front of her, a wooden harp-lyre on her lap; Kingdom of Valhalla, year 2100. MEDIUM: CARVED RUNESTONE: a standing granite runestone in a snowy field, the person carved in shallow relief and painted like the old Viking stones (red ochre, black, white, a little blue), the figure framed by a snaking serpent band with rune-like marks that are illegible, lichen and frost in the cuts, low winter sun raking across the relief so the face reads. VARIATION: each stone a different shape, serpent knot and painted colours, the person with the prop of their role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_mariscal_ioannis_kantakouzenos
+filename: ORI_mariscal_ioannis_kantakouzenos.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Marshal Ioannis Kantakouzenos, born 2050: a Greek field marshal in his fifties, long grey beard trimmed square, heavy eyebrows, a dark crimson cloak with a gold double-headed eagle clasp over a modern armoured uniform, a thin gold circlet of rank; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_gen_eleni_vatatzes
+filename: ORI_gen_eleni_vatatzes.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Eleni Vatatzes, born 2064: a Greek woman tank general in her late thirties, black hair in a tight bun, olive skin, a crimson armoured-corps jacket with a small gold chi-rho badge, a tanker helmet under her arm; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_gen_georgios_melissenos
+filename: ORI_gen_georgios_melissenos.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Georgios Melissenos, born 2057: a rugged Anatolian Greek general in his forties, close-cropped grey hair, a deep scar across the cheek, a dusty khaki uniform with a crimson sash, an old Orthodox cross on a leather cord; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_gen_teodora_phokas
+filename: ORI_gen_teodora_phokas.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): General Teodora Phokas, born 2066: a Levantine Greek woman general in her mid-thirties, sun-darkened skin, a sand-coloured keffiyeh-style scarf over a light desert uniform, aviator sunglasses hanging at the collar, a confident half smile; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_alm_nikephoros_kalamaras
+filename: ORI_alm_nikephoros_kalamaras.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Admiral Nikephoros Kalamaras, born 2053: a broad Greek admiral in his late forties, curly grey hair, thick black moustache, a white naval dress uniform with a crimson-and-gold collar, a ceremonial dagger at the belt; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+ASSET_REQUEST
+type: leader_portrait
+id: ORI_patriarca_atanasio
+filename: ORI_patriarca_atanasio.png
+size: 624x840 (proporción 156x210; más grande con la misma proporción está bien)
+style: photorealistic PHOTOGRAPH OF A REAL PHYSICAL OBJECT that is itself a portrait of one person: the object (described in MEDIUM) is shot straight-on and fills almost the whole frame, portrait orientation 3:4, so it works as a character portrait in a strategy game. The person's head and shoulders are big in the middle of the object and the face must stay readable when the image is shrunk to 156x210 pixels: clear features, strong expression, lots of personality. Bold, saturated, deliberate colour (never grey or washed out). True materials with honest texture and wear, real light on the object. Year 2100, but the medium is real and hand-made or printed. Unless MEDIUM says otherwise: no readable text, no letters, no numbers, no logos, no watermark (any writing on the object is blurred or illegible)
+description: WHO (keep this person's face, age, ethnicity, hair, clothing and details): Patriarch Athanasios, born 2040: an old Greek Orthodox patriarch in his sixties, long white beard, deep-set dark eyes, a tall black kamilavka with a veil, heavy gold-embroidered vestments, a jewelled pectoral icon; Eastern Roman Empire, year 2100. MEDIUM: BYZANTINE MOSAIC: a wall mosaic in the apse of an Orthodox church, the person made of small glass and stone tesserae on a shimmering gold-leaf ground, big dark outlined eyes, a halo only for the Basileus and the Patriarch, crimson, deep blue and gold; a few missing tesserae and old cracks, candlelight glinting on the gold. VARIATION: each mosaic with a different pose and object (sword, scroll, ship, tank hatch, icon) that fits the role. PERSONALITY: the pose, the hands, the prop and the expression must come from WHO (their job, their story, their temper), so this portrait could never be confused with another character of the same nation; do not reuse a generic heroic pose.
+transparent_background: false
+
+# ======================= PARTE 2: 9 MODELOS 3D =======================
+# 9 PEDIDOS - REHACER INFANTERÍA, MARINA Y MONTAÑEROS CON MÁS DETALLE (2026-11-30)
+# Pedido: "La infantería se ve medio clunky comparada con los modelos de vainilla". La causa: el pedido anterior
+# pedía 2.000-3.000 triángulos para el GRUPO de tres, o sea unos 1.000 por figura (un soldado del juego usa varias
+# veces eso, y el fusil va aparte). Además el relieve (normal) vino casi plano y el brillo parejo: la tela parece
+# plástico y los brazos, bloques. Las infanterías de las anarquías (ZWE, ZWI, ZWM, ZWB, ZAN: 12.000-17.000
+# triángulos) son el nivel mínimo buscado; la del juego, el ideal (referencias/infanteria_juego_nivel.png).
+# referencias/infanteria_EFE_actual.png muestra la versión de ahora (para NO repetirla: gruesa y facetada).
+#
+# Se mantiene TODO lo demás de cada nación: los mismos tres integrantes (con sus drones, robots y exoesqueletos),
+# la misma ropa y los mismos colores. Solo sube la calidad.
+#
+# 2026-12-01: LLEGARON la infantería y la marina de la NAS y la infantería, la marina y los montañeros del NRE (están en el
+# mod). Dos avisos para los que faltan:
+#   - El NORMAL tiene que traer el relieve de verdad: los tres del NRE llegaron con el normal liso (un color parejo) y el
+#     relieve se tuvo que sacar del dibujo. Si el PNG del normal se ve violeta parejo, está mal.
+#   - Llegaron entre 18.000 y 42.000 triángulos. Lo pedido ahora (2026-12-05) es 15.000-17.000. Más que eso pesa en el
+#     mapa, donde se dibujan cientos de divisiones a la vez.
+#
+# 2026-12-01 (segunda tanda): LLEGARON la infantería, la marina y los montañeros del EFE y los montañeros de la NAS: perfectos
+# (15.000 triángulos, relieve de verdad, las cuatro animaciones). Usarlos de ejemplo.
+# OJO SHD (infantería y marina): llegaron como GLB sueltos (una figura por archivo, unos 20 materiales sin hornear, solo
+# "Guardia" y "Marcha", 86.000 a 102.000 triángulos) y así NO entran al juego. Volver a hacerlos EN EL MISMO FORMATO que los
+# demás: la carpeta gfx/ con UNA malla .mesh para todo el grupo, UN material horneado a 1024 (diffuse, normal, specular en
+# .dds), las cuatro animaciones idle, move, attack y die (.anim) y el .asset/.gfx con la entidad de siempre.
+#
+# 2026-12-01 (tercera tanda): LLEGARON la infantería, la marina y los montañeros de Japón (otra vez con el normal liso: el
+# relieve se sacó del dibujo; los montañeros con 58.000 triángulos) y una versión nueva de los montañeros del EFE.
+#
+# 2026-12-01 (cuarta tanda): LLEGARON los tres de la FCU (los montañeros con el normal liso), los tres de la HSN y los tres
+# del SHD (ahora sí en el formato del juego).
+#
+# ESPECIFICACIONES TÉCNICAS (para todos)
+# - Blender, exportado con el exportador de Paradox (io_pdx_mesh) a .mesh + .anim; entregar .blend y vista .png
+#   de 3/4. Frente +Y, escala en metros (soldado de 1,8 m). Sombreador PdxMeshStandard.
+# - 15.000-17.000 triángulos el grupo entero (unos 5.500 por figura, con su arma). Proporciones humanas reales,
+#   brazos y piernas finos; nada de bloques.
+# - Sombreado suave en cuerpos y tela (Auto Smooth 30-40 grados); aristas duras solo en placas de armadura y armas.
+# - Texturas 1024x1024, un material, horneadas en PNG (<id>_color, _normal OpenGL, _roughness, _metallic). El
+#   NORMAL con detalle de verdad (pliegues, costuras, bolsillos, correas, bordes de placas): si se ve casi liso y
+#   violeta parejo, está mal. Rugosidad distinta por material (tela mate, cuero medio, metal pulido), nunca pareja.
+#   Yo las paso al formato del juego.
+# - Esqueleto de hasta 50 huesos entre los tres (es el tope del juego: con más, la malla no se anima) (unos 16 por figura, sin dedos), el arma pegada al hueso de la
+#   mano; .anim a 24 fps: idle, move, attack, die.
+# - Archivos: gfx/models/units/<id>/ y gfx/entities/<id>.asset con la MISMA entidad de siempre (abajo): así
+#   reemplaza a la vieja sin tocar nada.
+#
+# PARTE A (lo pedido): la infantería de las 8 meganaciones, Japón y Gran Bretaña (10).
+# PARTE B (mismo problema, cuando haya tiempo): marina y montañeros de las mismas 10 naciones (20).
+
+
+# ================= PARTE A: INFANTERÍA =================
+
+MODEL_REQUEST
+id: ASC_infanteria
+entity: ASC_infantry_entity
+reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
+description: The automated socialist commune of Europe (robots, circuits, constructivist red and white, clean geometry). This is the ONE nation whose soldiers may be robots, but give them character: two worker-robots with a round single-eye sensor head (one of them, bigger and heavier, carries a VERY HEAVY MACHINE GUN: a huge multi-barrel rotary gun held at the hip with an ammunition belt feeding from a box on its back), white ceramic panels with bold red constructivist stripes and numbers painted as simple bars (no letters), exposed black joints and cables, and one HUMAN commissar with a visible face, red armband, leather coat and a peaked cap leading them. Pulse rifles of clean geometric shape.
+skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
+animations: idle, move, attack, die (24 fps, looping except die)
+polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
+textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
+quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
+
+MODEL_REQUEST
+id: APF_infanteria
+entity: APF_infantry_entity
+reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
+description: Federation guards of the African peoples' federation (village councils, savanna and rising industry, kente-like patterns, earth red, yellow and green). Three soldiers with faces visible: earth-red field jackets with kente-like woven stripe sashes in yellow and green, light armour of forged iron with copper rivets, a wide-brim savanna hat on one, a woven headwrap on another, beads and a small talisman, sturdy boots. Proud and practical. Forged-iron pulse rifles with woven straps. (This one has no previous version.)
+skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
+animations: idle, move, attack, die (24 fps, looping except die)
+polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
+textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
+quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
+
+MODEL_REQUEST
+id: ZAL_infanteria
+entity: ZAL_infantry_entity
+reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
+description: 3D model for Hearts of Iron IV, an infantry group of three soldiers of this nation in 2100 combat gear, with their pulse rifles and their own helmets/uniform style. NATION: free Great Britain after the Commune: the Albion Workers' Republic of the Luddites (hand-made, analog, tweed and brick, red armbands), which either plugs back into the network (neural lace, silver circuitry, midnight blue and cold white) or crowns a queen (brass, steam, airships, crimson and gold); grey rain, Thames fog and Union-like crosses without real flags. Make it unmistakably ZAL: its own silhouette, colours and details, not a generic modern vehicle.
+skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
+animations: idle, move, attack, die (24 fps, looping except die)
+polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
+textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
+quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
+
+
+# ================= PARTE B: MARINA Y MONTAÑEROS =================
+
+MODEL_REQUEST
+id: ASC_marina
+entity: ASC_marine_entity
+reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
+description: 3D model for Hearts of Iron IV, a MARINE (naval infantry) group of three. Commune amphibious robots and one human: two sealed white amphibious worker-robots with red stripes and propeller packs, a human commissar in a red-trimmed drysuit and peaked cap. NATION: automated socialist commune of Europe: robots, circuits, data centres, constructivist red and white, clean geometry. Animations idle, move, attack, die.
+skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
+animations: idle, move, attack, die (24 fps, looping except die)
+polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
+textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
+quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
+
+MODEL_REQUEST
+id: ASC_montana
+entity: ASC_mountaineers_entity
+reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
+description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Alpine commune detachment: two snow-white climbing robots with spiked legs and red stripes, a human commissar in a white parka with red armband and snow goggles, one robot carries a mortar. NATION: automated socialist commune of Europe: robots, circuits, data centres, constructivist red and white, clean geometry. Animations idle, move, attack, die.
+skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
+animations: idle, move, attack, die (24 fps, looping except die)
+polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
+textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
+quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
+
+MODEL_REQUEST
+id: APF_marina
+entity: APF_marine_entity
+reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
+description: 3D model for Hearts of Iron IV, a MARINE (naval infantry) group of three. Federation coastal marines: earth-red and sea-green drysuits with kente-like stripe sashes, forged-iron flotation plates with copper rivets, headwraps under splash visors. NATION: African peoples' federation: village councils, savanna and rising industry, kente-like patterns, earth red, yellow and green. Animations idle, move, attack, die.
+skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
+animations: idle, move, attack, die (24 fps, looping except die)
+polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
+textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
+quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
+
+MODEL_REQUEST
+id: APF_montana
+entity: APF_mountaineers_entity
+reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
+description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Federation highland rangers (Kilimanjaro, Atlas, Ethiopian highlands): earth-red mountain coats with yellow and green woven sashes, beads, wide-brim hats, ropes, one with a mortar. NATION: African peoples' federation: village councils, savanna and rising industry, kente-like patterns, earth red, yellow and green. Animations idle, move, attack, die.
+skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
+animations: idle, move, attack, die (24 fps, looping except die)
+polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
+textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
+quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
+
+MODEL_REQUEST
+id: ZAL_marina
+entity: ZAL_marine_entity
+reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
+description: 3D model for Hearts of Iron IV, a MARINE (naval infantry) group of three. Albion naval infantry: worn trench-olive drysuits with cream and crimson dazzle bands, brass diving-helmet visors, Victorian brass fittings, a boarding cutlass. NATION: free Great Britain after the Commune: the Albion Workers' Republic of the Luddites (hand-made, analog, tweed and brick, red armbands), which either plugs back into the network (neural lace, silver circuitry, midnight blue and cold white) or crowns a queen (brass, steam, airships, crimson and gold); grey rain, Thames fog and Union-like crosses without real flags. Animations idle, move, attack, die.
+skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
+animations: idle, move, attack, die (24 fps, looping except die)
+polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
+textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
+quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
+
+MODEL_REQUEST
+id: ZAL_montana
+entity: ZAL_mountaineers_entity
+reference_images: referencias/infanteria_juego_nivel.png, referencias/infanteria_EFE_actual.png
+description: 3D model for Hearts of Iron IV, a MOUNTAINEERS group of three. Albion highland rangers (Scottish Highlands): tweed and trench-olive coats, kilts over trousers, brass climbing gear, red armbands, one with a mortar. NATION: free Great Britain after the Commune: the Albion Workers' Republic of the Luddites (hand-made, analog, tweed and brick, red armbands), which either plugs back into the network (neural lace, silver circuitry, midnight blue and cold white) or crowns a queen (brass, steam, airships, crimson and gold); grey rain, Thames fog and Union-like crosses without real flags. Animations idle, move, attack, die.
+skeleton: yes, up to 50 bones for the whole group, NOT MORE (the game's hard limit: a mesh with more joints is not animated) (about 16 per figure: spine, neck, head, arms, hands, legs, feet; no fingers); the weapon parented to the hand bone
+animations: idle, move, attack, die (24 fps, looping except die)
+polycount: 15,000-17,000 triangles for the WHOLE group (about 5,500 per figure, weapon included)
+textures: 1024x1024, one material, baked PNG: color (worn, dirty, NOT flat colours), normal (OpenGL) WITH REAL DETAIL (fabric folds, seams, pockets, straps, plate edges, stitching), roughness (cloth matte 0.8-0.95, leather 0.6, metal 0.3-0.5; never one flat value), metallic
+quality: realistic slim human proportions for the people (robots, drones and exoskeletons keep their own shape, but no bulky blocks); smooth shading on bodies and cloth (Auto Smooth 30-40 degrees), hard edges only on armour plates and weapons; clear readable silhouette from far above
