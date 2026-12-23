@@ -3932,8 +3932,12 @@ def test_anarquias_finales() -> None:
         check("Tierras Sin Ley: la decision Formar un Estado pide el umbral y Kiev o la capital",
               "ZAN_formar_un_estado = {" in dec and "any_owned_state = { has_state_flag = ZAN_capital_original }" in dec)
         zev = " ".join((mod / "events/meganations_zan_estado.txt").read_text(encoding="utf-8-sig").split())
-        check("Tierras Sin Ley: el evento ofrece las dos naciones (segun la ciudad) o nada",
-              zev.count("option = {") == 3 and "ZAN_formar_republica_ultima = yes" in zev and "ZAN_formar_liberculto = yes" in zev)
+        # 2026-12-23: cada Estado desde dos ciudades (República: capital original o Kansas; Liberculto: Kiev o Monrovia)
+        check("Tierras Sin Ley: el evento ofrece cada nación desde dos ciudades, o nada",
+              zev.count("option = {") == 5 and zev.count("ZAN_formar_republica_ultima = yes") == 2
+              and zev.count("ZAN_formar_liberculto = yes") == 2
+              # el juego de prueba no tiene Kansas, Kiev ni Liberia: solo queda la mudanza por marca
+              and "has_state_flag = ZAN_capital_original } ROOT = { set_capital" in zev)
         arbol = " ".join((mod / "common/national_focus/ZAN_ESTADO_focus.txt").read_text(encoding="utf-8-sig").split())
         check("Tierras Sin Ley: 25 focos (5 compartidos, 10 de cada Estado, cada rama solo para el suyo)",
               arbol.count("focus = { id =") + arbol.count("\tfocus = {") >= 0 and arbol.count("id = ZAN_e_") == 5

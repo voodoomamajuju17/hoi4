@@ -1,0 +1,3 @@
+# 0 PEDIDOS - SÍMBOLOS DE DIVISIÓN NUEVOS (2026-12-23)
+# LLEGARON LOS 80 (2026-12-23): 3 más por meganación, 8 para Japón y Albión, 5 para La Red, Nueva Seleucia,
+# Santuario de Gaia y cada anarquía. Están en assets/ui/simbolos_division/ (tools/arte/simbolos_unidades.py).

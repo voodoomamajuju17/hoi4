@@ -2,7 +2,10 @@
 # 3. Tierras Sin Ley: Formar un Estado (2026-11-20)
 #    Terminado su árbol, con 1,5 veces las regiones del arranque y con Kiev o su capital original,
 #    la decisión Formar un Estado abre un evento: La República Última (capital original), Liberculto
-#    (Kiev) o nada (la decisión queda). Las dos: paz con todos, justificarles cuesta el doble, siguen
+#    (Kiev) o nada (la decisión queda).
+#    2026-12-23 ("alguna versión alternativa... otras 2 ciudades capaz?"): cada camino suma una ciudad
+#    más, en otro continente: la República desde Kansas (las llanuras de los silos y las asambleas) y
+#    el Liberculto desde Monrovia (Liberia, "la tierra de los libres"). Las dos: paz con todos, justificarles cuesta el doble, siguen
 #    con los bonos de la anarquía, un árbol de 15 focos (5 compartidos) y una Leyenda.
 # =============================================================================
 
@@ -517,7 +520,6 @@ decisions:
   - id: ZAN_formar_republica_ultima
     effects:
     - {effect: flag, value: ZAN_republica_ultima}
-    - {effect: set_capital, flag: ZAN_capital_original}
     - {effect: cosmetic_tag, value: MN_REPUBLICA_ULTIMA}
     - {effect: recruit, character: ZAN_ult_consul_brandt}
     - {effect: promote, character: ZAN_ult_consul_brandt}
@@ -527,7 +529,6 @@ decisions:
   - id: ZAN_formar_liberculto
     effects:
     - {effect: flag, value: ZAN_liberculto}
-    - {effect: set_capital, state: [Kiev, Kyiv]}
     - {effect: cosmetic_tag, value: MN_LIBERCULTO}
     - {effect: recruit, character: ZAN_lib_profeta_rand}
     - {effect: promote, character: ZAN_lib_profeta_rand}
@@ -541,23 +542,23 @@ decisions:
     icon_prefer: [generic_political_discourse]
     name: {english: 'Form a State', spanish: 'Formar un Estado'}
     desc:
-      english: 'The Lawless Lands survived, grew and kept a city to rule from. Now they can become a State: the Last Republic, from their original capital, or Liberculto, from Kyiv. Or nothing yet.'
-      spanish: 'Las Tierras Sin Ley sobrevivieron, crecieron y conservaron una ciudad desde donde gobernar. Ahora pueden volverse un Estado: la República Última, desde su capital original, o Liberculto, desde Kiev. O nada todavía.'
+      english: 'The Lawless Lands survived, grew and kept a city to rule from. Now they can become a State: the Last Republic, from their original capital or from the plains of Kansas, or Liberculto, from Kyiv or from Monrovia. Or nothing yet.'
+      spanish: 'Las Tierras Sin Ley sobrevivieron, crecieron y conservaron una ciudad desde donde gobernar. Ahora pueden volverse un Estado: la República Última, desde su capital original o desde las llanuras de Kansas, o Liberculto, desde Kiev o desde Monrovia. O nada todavía.'
     visible: {all: [{focus: ZAN_foco_7_the_triumphant_frontier}, {not_global_flag: MN_zan_estado}]}
     src: user_request
     decisions:
     - id: ZAN_formar_un_estado
       name: {english: 'Form a State', spanish: 'Formar un Estado'}
       desc:
-        english: 'Needs one and a half times the regions we started with, and Kyiv or our original capital.'
-        spanish: 'Pide una vez y media las regiones con las que arrancamos, y Kiev o nuestra capital original.'
+        english: 'Needs one and a half times the regions we started with, and one of four cities: our original capital or Kansas for the Republic, Kyiv or Monrovia (Liberia) for Liberculto.'
+        spanish: 'Pide una vez y media las regiones con las que arrancamos, y una de cuatro ciudades: nuestra capital original o Kansas para la República, Kiev o Monrovia (Liberia) para el Liberculto.'
       icon_prefer: [generic_political_discourse]
       cost: 25
       visible: {not_global_flag: MN_zan_estado}
       available:
         all:
         - {variable_at_least: {var: num_owned_states, value: ZAN_umbral_estado}}
-        - any: [{owns_state_flag: ZAN_capital_original}, {owns_state: [Kiev, Kyiv]}]
+        - any: [{owns_state_flag: ZAN_capital_original}, {owns_state: [Kansas]}, {owns_state: [Kiev, Kyiv]}, {owns_state: [Liberia]}]
       effects:
       - {effect: event, id: meganations_zan_estado.1}
       ai: {factor: 100}
@@ -588,20 +589,30 @@ events:
         title: {english: 'A State Nobody Expected', spanish: 'El Estado que Nadie Esperaba'}
         desc:
           english: 'The towns counted themselves, and there are more of them than ever. The assemblies of the plains want a Republic that
-            owes nothing and fears nothing, from our old capital. The cyber-preachers of Kyiv want Liberculto: freedom imposed by force,
-            on everyone. We can also wait.'
+            owes nothing and fears nothing, from our old capital or from the silos of Kansas. The cyber-preachers of Kyiv want Liberculto:
+            freedom imposed by force, on everyone; their brothers in Monrovia say that freedom already has a capital, and its name says so.
+            We can also wait.'
           spanish: 'Los pueblos se contaron, y son más que nunca. Las asambleas de la llanura quieren una República que no deba nada ni le
-            tema a nada, desde nuestra vieja capital. Los ciberpredicadores de Kiev quieren Liberculto: la libertad impuesta por la fuerza,
-            a todos. También podemos esperar.'
+            tema a nada, desde nuestra vieja capital o desde los silos de Kansas. Los ciberpredicadores de Kiev quieren Liberculto: la
+            libertad impuesta por la fuerza, a todos; sus hermanos de Monrovia dicen que la libertad ya tiene capital, y que lo dice su
+            nombre. También podemos esperar.'
         options:
         - name: {english: 'The Last Republic, from our capital.', spanish: 'La República Última, desde nuestra capital.'}
           when: {owns_state_flag: ZAN_capital_original}
-          effects: [{effect: run, value: ZAN_formar_republica_ultima}]
-          ai_chance: 50
+          effects: [{effect: set_capital, flag: ZAN_capital_original}, {effect: run, value: ZAN_formar_republica_ultima}]
+          ai_chance: 30
+        - name: {english: 'The Last Republic, from the plains of Kansas.', spanish: 'La República Última, desde las llanuras de Kansas.'}
+          when: {owns_state: [Kansas]}
+          effects: [{effect: set_capital, state: [Kansas]}, {effect: run, value: ZAN_formar_republica_ultima}]
+          ai_chance: 20
         - name: {english: 'Liberculto, from Kyiv.', spanish: 'Liberculto, desde Kiev.'}
           when: {owns_state: [Kiev, Kyiv]}
-          effects: [{effect: run, value: ZAN_formar_liberculto}]
-          ai_chance: 50
+          effects: [{effect: set_capital, state: [Kiev, Kyiv]}, {effect: run, value: ZAN_formar_liberculto}]
+          ai_chance: 30
+        - name: {english: 'Liberculto, from Monrovia.', spanish: 'Liberculto, desde Monrovia.'}
+          when: {owns_state: [Liberia]}
+          effects: [{effect: set_capital, state: [Liberia]}, {effect: run, value: ZAN_formar_liberculto}]
+          ai_chance: 20
         - name: {english: 'Not yet. Nobody rules us.', spanish: 'Todavía no. Nadie nos manda.'}
           effects: []
           ai_chance: 0
