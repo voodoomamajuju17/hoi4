@@ -480,6 +480,9 @@ def _ventana(t, a, b):
     return math.sin(math.pi * (t - a) / (b - a)) ** 2 * (1 if (t - a) / (b - a) < 1 else 0) if a < t < b else 0.
 
 
+# (cuadro, boca) de cada disparo del ataque, y salidas de humo
+DISPAROS = ((3, "muzzle_main"), (14, "muzzle_FR"), (18, "muzzle_FL"), (22, "muzzle_RR"), (26, "muzzle_RL"))
+ESCAPES = ("left_exhaust", "right_exhaust")
 ANIMS = {"idle": 48, "move": 24, "attack": 36}
 
 

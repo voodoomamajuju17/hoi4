@@ -8,6 +8,7 @@ Ejes de trabajo: X derecha, Y frente, Z arriba, en metros.
 from __future__ import annotations
 
 import math
+import sys
 
 import numpy as np
 
@@ -36,6 +37,7 @@ class Obra:
         self.copias = {}          # juego -> [(matriz 4x4, función hueso->hueso)]
         self.juego, self.hueso = "", "hull"
         self.pila = [np.eye(4)]
+        self.linea = None         # línea de la chapa que se está haciendo (para avisar las dadas vuelta)
 
     # -- estado
     def en(self, juego, hueso="hull"):
@@ -56,7 +58,7 @@ class Obra:
         v = v + V(t, dtype=float)
         M = self.pila[-1]
         v = v @ M[:3, :3].T + M[:3, 3]
-        self.partes.append(dict(juego=self.juego, hueso=self.hueso, v=v, f=[list(x) for x in f], m=m))
+        self.partes.append(dict(juego=self.juego, hueso=self.hueso, v=v, f=[list(x) for x in f], m=m, linea=self.linea))
 
     # -- formas
     def caja(self, c, d, m, b=0.0, r=None, t=(0, 0, 0), afina=(1, 1)):
@@ -144,7 +146,12 @@ class Obra:
             for i in range(k):
                 j = (i + 1) % k
                 f.append((z + i, z + j, z + k + j, z + k + i))
+        fr = sys._getframe(1)
+        while fr.f_code.co_filename.endswith("base.py"):
+            fr = fr.f_back
+        self.linea = fr.f_lineno
         self.malla(v, f, m)
+        self.linea = None
 
     def tablero(self, a, b, c, d, cortes, m, **k):
         """Fila de chapas sobre el cuadrilátero a-b-c-d (a->b y d->c a lo largo). cortes: fracciones 0..1.

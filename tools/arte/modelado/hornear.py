@@ -97,8 +97,9 @@ def material(nombre, d):
     ao = N.n("ShaderNodeAmbientOcclusion", {"Distance": 1.6}, samples=12).outputs["AO"]
     # paneles: líneas de chapa cada ~1,3 m sobre los tres ejes y tono propio de cada chapa
     lineas, celdas = None, []
-    if nombre in ("marfil", "carmesi"):
-        for eje, tam in ((0, 1.15), (1, 1.45), (2, 1.05)):
+    pan = d.get("pan", 1. if nombre in ("marfil", "carmesi") else 0.)
+    if pan:
+        for eje, tam in ((0, 1.15 * pan), (1, 1.45 * pan), (2, 1.05 * pan)):
             u = N.m("ADD", N.m("DIVIDE", sep[eje], tam), 40.37)
             fr = N.m("ABSOLUTE", N.m("SUBTRACT", N.m("FRACT", u), .5))
             ln = N.m("MULTIPLY", N.paso(fr, .5 - .022 / tam, .5 - .008 / tam), N.paso(N.m("ABSOLUTE", sn[eje]), .8, .6))
@@ -115,6 +116,11 @@ def material(nombre, d):
     base = lin(d["c"])
     oscuro = tuple(x * .62 for x in base[:3]) + (1,)
     col = N.mezcla(N.paso(grueso, .3, .7), base, tuple(x * .84 for x in base[:3]) + (1,))
+    if "c2" in d:                    # camuflaje o manchas: segundo color por ruido (cm = escala, cu = cuánto)
+        manchas = N.ruido(N.n("ShaderNodeVectorMath", {0: pos, 1: (31.7, 11.3, 5.1)}).outputs[0], d.get("cm", .55), d.get("cd", 2.))
+        corte = .5 + .22 * (.5 - d.get("cu", .5))
+        mm = N.paso(manchas, corte, corte + d.get("cb", .012))
+        col = N.mezcla(mm, col, lin(d["c2"]))
     if lineas is not None:
         col = N.mezcla(N.m("MULTIPLY", tono_celda, .3), col, oscuro)
         col = N.mezcla(N.m("MULTIPLY", lineas, .75), col, tuple(x * .22 for x in base[:3]) + (1,))
@@ -123,6 +129,14 @@ def material(nombre, d):
     col = N.mezcla(rincon, col, lin((24, 21, 18)))
     col = N.mezcla(N.m("MULTIPLY", chorro, .42 * s, sat=True), col, lin((58, 42, 30)))
     col = N.mezcla(N.m("MULTIPLY", N.paso(medio, .56, .72), .3 * s, sat=True), col, lin((70, 54, 40)))
+    if d.get("ox"):                 # óxido en placas y chorreado
+        ox = N.m("MAXIMUM", N.paso(N.m("ADD", N.m("MULTIPLY", medio, .6), N.m("MULTIPLY", grueso, .5)), .68 - .2 * d["ox"], .78 - .2 * d["ox"]),
+                 N.m("MULTIPLY", chorro, .8 * d["ox"]))
+        oxc = N.mezcla(N.paso(fino, .35, .65), lin((104, 52, 26)), lin((66, 38, 26)))
+        col = N.mezcla(N.m("MULTIPLY", ox, .9), col, oxc)
+    if d.get("mu"):                 # musgo en lo que mira para arriba
+        mus = N.m("MULTIPLY", N.paso(sn[2], .1, .7), N.paso(medio, .62 - .25 * d["mu"], .7 - .25 * d["mu"]))
+        col = N.mezcla(mus, col, N.mezcla(fino, lin((44, 66, 22)), lin((86, 108, 38))))
     # aristas peladas
     raya = N.m("ADD", N.m("MULTIPLY", medio, .7), N.m("MULTIPLY", fino, .5))
     pelado = N.m("MULTIPLY", N.m("MULTIPLY", N.paso(canto, .02, .14), N.paso(raya, .52, .66)), d["g"] * 1.25, sat=True)
@@ -201,6 +215,12 @@ def armar(obra):
     v, f, m, j, h = obra.juntar()
     fuera = tapadas(obra, v, f, j)
     print(f"caras tapadas que se sacan: {len(fuera)} de {len(f)}", flush=True)
+    i, vueltas = 0, {}
+    for p in obra.partes:
+        if p.get("linea") and i in fuera:
+            vueltas[p["linea"]] = vueltas.get(p["linea"], 0) + 1
+        i += len(p["f"])
+    print("chapas tapadas o al revés (línea: cuántas):", vueltas, flush=True)
     f, m, j, h = ([x for i, x in enumerate(l) if i not in fuera] for l in (f, m, j, h))
     nombres = list(MATS)
     me = bpy.data.meshes.new("maestra")
@@ -343,7 +363,7 @@ def escena():
     bpy.context.collection.objects.link(piso)
 
 
-def vista(ruta, desde, hacia, lente=60, tam=(1200, 800), muestras=48):
+def vista(ruta, desde, hacia, lente=60, tam=(1200, 800), muestras=48, ajustar=True):
     from mathutils import Vector
     sc = bpy.context.scene
     cam = bpy.data.cameras.new("c")
@@ -351,7 +371,25 @@ def vista(ruta, desde, hacia, lente=60, tam=(1200, 800), muestras=48):
     cam.clip_end = 2000
     o = bpy.data.objects.new("c", cam)
     o.location = desde
-    o.rotation_euler = (Vector(hacia) - Vector(desde)).to_track_quat("-Z", "Y").to_euler()
+    # encuadre automático: se acerca o aleja hasta que entra todo
+    giro = (Vector(hacia) - Vector(desde)).to_track_quat("-Z", "Y")
+    o.rotation_euler = giro.to_euler()
+    if ajustar:
+        ob = bpy.data.objects["modelo"]
+        q = np.empty(len(ob.data.vertices) * 3)
+        ob.data.vertices.foreach_get("co", q)
+        m = np.array(giro.to_matrix())
+        q = q.reshape(-1, 3) @ m                     # ejes de cámara: x derecha, y arriba, z hacia atrás
+        tx = 18 / lente * .94
+        ty = tx * tam[1] / tam[0]
+        dist = lambda cx, cy: max(np.max(np.abs(q[:, 0] - cx) / tx + q[:, 2]), np.max(np.abs(q[:, 1] - cy) / ty + q[:, 2]))
+        cx, cy, z = 0., 0., None
+        for _ in range(60):                          # centra por mitades sobre lo proyectado
+            z = dist(cx, cy)
+            u, w = (q[:, 0] - cx) / (z - q[:, 2]), (q[:, 1] - cy) / (z - q[:, 2])
+            cx += (u.max() + u.min()) / 2 * z * .5
+            cy += (w.max() + w.min()) / 2 * z * .5
+        o.location = Vector(m @ np.array([cx, cy, dist(cx, cy)]))
     bpy.context.collection.objects.link(o)
     sc.camera = o
     sc.render.engine = "CYCLES"
@@ -373,17 +411,23 @@ if __name__ == "__main__":
     mod, salida, modo = sys.argv[1], pathlib.Path(sys.argv[2]), (sys.argv[3] if len(sys.argv) > 3 else "borrador")
     salida.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    obra = importlib.import_module(mod).construir()
+    modulo = importlib.import_module(mod)
+    for k, x in getattr(modulo, "MATS", {}).items():
+        MATS[k] = {**dict(g=.6, s=1., me=0., r=.5), **MATS.get(k, {}), **x}
+    obra = modulo.construir()
     ob = armar(obra)
     fin = modo == "final"
-    hornear(ob, salida, 2048 if fin else 1024, 8 if fin else 4)
+    bpy.context.scene.render.threads_mode = "FIXED"
+    bpy.context.scene.render.threads = 4 if fin else 2
+    hornear(ob, salida, 2048 if fin else 1024, 8 if fin else 2)
     import esqueleto
     arm = esqueleto.poner(ob, importlib.import_module(mod))
-    esqueleto.exportar(ob, arm, salida / f"{mod}.glb")
+    if fin or modo == "glb":
+        esqueleto.exportar(ob, arm, salida / f"{mod}.glb")
     escena()
     bpy.ops.wm.save_as_mainfile(filepath=str(salida / f"{mod}.blend"))
     pedidas = sys.argv[4].split(",") if len(sys.argv) > 4 else ["tres_cuartos"]
     for n in pedidas:
         d, h, l = VISTAS[n]
         d, h = (-d[1], d[0], d[2]), (-h[1], h[0], h[2])
-        vista(salida / f"{n}.png", d, h, l, (1200, 800) if fin else (900, 600), 48 if fin else 12)
+        vista(salida / f"{n}.png", d, h, l, (1200, 800) if fin else (750, 500), 24 if fin else 6)

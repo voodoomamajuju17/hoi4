@@ -2,8 +2,11 @@
 
     python3 -m tools.arte.modelado.empaquetar <carpeta> <modulo> <pieza> <entidad> <destino>
 """
+import importlib
+import io
 import pathlib
 import re
+import struct
 import sys
 
 from PIL import Image
@@ -11,10 +14,31 @@ from PIL import Image
 from tools.arte import glb_pdx
 from tools.arte.materiales_modelos import a_paradox
 
-# cuadro y boca de cada disparo del ataque (los de `pose` en el módulo)
-DISPAROS = ((3, "muzzle_main", "light_tank_attack_barrel_particle"), (14, "muzzle_FR", "light_tank_attack_barrel_particle"),
-            (18, "muzzle_FL", "light_tank_attack_barrel_particle"), (22, "muzzle_RR", "light_tank_attack_barrel_particle"),
-            (26, "muzzle_RL", "light_tank_attack_barrel_particle"))
+FUEGO = "light_tank_attack_barrel_particle"
+
+
+def comprimir(dds: pathlib.Path, formato: str) -> None:
+    """DDS sin comprimir -> DXT1/DXT5 con todos sus niveles (2048: 22 MB -> 2,8 o 5,6, como las otras fortalezas)."""
+    img = Image.open(dds).convert("RGBA")
+    if formato == "DXT1":
+        img = img.convert("RGB")
+    cuerpo, n, a = b"", 0, img
+    w, h = img.size
+    while True:
+        b = io.BytesIO()
+        a.save(b, "DDS", pixel_format=formato)
+        bloque = 8 if formato == "DXT1" else 16
+        largo = max(1, (a.width + 3) // 4) * max(1, (a.height + 3) // 4) * bloque
+        cuerpo += b.getvalue()[128:128 + largo]
+        n += 1
+        if a.width == 1 and a.height == 1:
+            break
+        a = a.resize((max(1, a.width // 2), max(1, a.height // 2)), Image.BOX)
+    linea = max(1, (w + 3) // 4) * (8 if formato == "DXT1" else 16) * max(1, (h + 3) // 4)
+    cab = b"DDS " + struct.pack("<IIIIIII", 124, 0x1 | 0x2 | 0x4 | 0x1000 | 0x80000 | 0x20000, h, w, linea, 0, n) + b"\0" * 44
+    cab += struct.pack("<II4sIIIII", 32, 0x4, formato.encode(), 0, 0, 0, 0, 0)
+    cab += struct.pack("<IIIII", 0x1000 | 0x8 | 0x400000, 0, 0, 0, 0)
+    dds.write_bytes(cab + cuerpo)
 
 
 def main(carpeta, modulo, pieza, entidad, destino):
@@ -30,12 +54,17 @@ def main(carpeta, modulo, pieza, entidad, destino):
     orm = Image.open(carpeta / "orm.png").convert("RGB")
     a_paradox(Image.open(carpeta / "color.png"), Image.open(carpeta / "normal.png"), orm.getchannel("G"),
               orm.getchannel("B"), uni, pieza)
+    for suf, fmt in (("diffuse", "DXT1"), ("normal", "DXT5"), ("specular", "DXT5")):
+        comprimir(uni / f"{pieza}_{suf}.dds", fmt)
+    sys.path.insert(0, str(pathlib.Path(__file__).parent))
+    mod = importlib.import_module(modulo)
     # estados con humo y fogonazos, como las otras fortalezas
     f = ent / f"{pieza}.asset"
     s = f.read_text(encoding="utf-8")
     humo = "".join(f'        event = {{ time = 0 node = "{n}" particle = "tank_exhaust_particle" keep_particle = no trigger_once = yes }}\n'
-                   for n in ("left_exhaust", "right_exhaust"))
-    fuego = "".join(f'        event = {{ time = {c / 24:.4f} node = "{n}" particle = "{p}" keep_particle = yes }}\n' for c, n, p in DISPAROS)
+                   for n in mod.ESCAPES)
+    fuego = "".join(f'        event = {{ time = {c / 24:.4f} node = "{n}" particle = "{FUEGO}" keep_particle = yes }}\n'
+                    for c, n in mod.DISPAROS)
     est = "".join(f'    state = {{\n        name = "{n}"\n        animation = "{a}"\n        looping = yes\n'
                   f'        animation_blend_time = 0.12\n{humo}{fuego if n == "attack" else ""}    }}\n'
                   for n, a in (("idle", "idle"), ("move", "move"), ("attack", "attack"), ("retreat", "move")))

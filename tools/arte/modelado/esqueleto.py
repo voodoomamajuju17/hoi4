@@ -77,7 +77,7 @@ def exportar(ob, arm, ruta):
     nombres = {g.index: g.name for g in ob.vertex_groups}
     def de_carro(p):
         n = nombres[ob.data.vertices[p.vertices[0]].groups[0].group]
-        return n.split("_")[0] in ("pod", "sube", "baja", "curva", "rueda")
+        return n.split("_")[0] in ("pod", "sube", "baja", "curva", "rueda", "carro", "curvaf", "curvar", "pata")
     marca = [de_carro(p) for p in ob.data.polygons]
     trozos = []
     for nom, cual in (("casco", False), ("orugas", True)):
