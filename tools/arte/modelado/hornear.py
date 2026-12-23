@@ -1,0 +1,389 @@
+"""Arma la malla final de una Obra en Blender, hace el atlas, hornea color/normal/rugosidad/metal y saca vistas.
+
+    python hornear.py <modulo> <carpeta de salida> [borrador|final]
+"""
+from __future__ import annotations
+
+import importlib
+import math
+import pathlib
+import sys
+
+import bpy
+import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+
+# base (sRGB), rugosidad, metal, desgaste de aristas, suciedad, paneles
+MATS = {
+    "marfil": dict(c=(208, 191, 156), r=.54, me=0., g=.95, s=1.15),
+    "carmesi": dict(c=(108, 18, 23), r=.46, me=0., g=.85, s=1.),
+    "oro": dict(c=(176, 124, 50), r=.36, me=.9, g=.4, s=1.1, fi=(236, 196, 112)),
+    "acero": dict(c=(66, 66, 68), r=.5, me=.7, g=.5, s=.8),
+    "claro": dict(c=(176, 178, 180), r=.25, me=1., g=.2, s=.4),
+    "oruga": dict(c=(38, 38, 40), r=.55, me=.6, g=.45, s=.7),
+    "tubo": dict(c=(40, 41, 44), r=.38, me=.75, g=.4, s=.4),
+    "goma": dict(c=(46, 44, 42), r=.62, me=.5, g=.38, s=1.3, fi=(112, 104, 94)),
+    "vidrio": dict(c=(30, 48, 58), r=.12, me=.3, g=0., s=.1),
+    "luz": dict(c=(255, 236, 190), r=.2, me=0., g=0., s=.0),
+    "negro": dict(c=(9, 9, 10), r=.8, me=0., g=0., s=0.),
+}
+CANALES = ("color", "orm")          # orm: G rugosidad, B metal (como el GLB)
+
+
+def lin(c):
+    c = np.array(c) / 255
+    return tuple(np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)) + (1.0,)
+
+
+class Nodos:
+    def __init__(self, nt):
+        self.nt = nt
+
+    def n(self, tipo, ent=None, **props):
+        k = self.nt.nodes.new(tipo)
+        for a, b in props.items():
+            setattr(k, a, b)
+        for a, b in (ent or {}).items():
+            s = k.inputs[a]
+            if isinstance(b, bpy.types.NodeSocket):
+                self.nt.links.new(b, s)
+            else:
+                s.default_value = b
+        return k
+
+    def m(self, op, a, b=0., c=0., sat=False):
+        k = self.n("ShaderNodeMath", operation=op, use_clamp=sat)
+        for i, x in enumerate((a, b, c)):
+            if isinstance(x, bpy.types.NodeSocket):
+                self.nt.links.new(x, k.inputs[i])
+            else:
+                k.inputs[i].default_value = x
+        return k.outputs[0]
+
+    def paso(self, x, a, b):
+        """0 en a, 1 en b, suave."""
+        k = self.n("ShaderNodeMapRange", {"Value": x, "From Min": a, "From Max": b}, interpolation_type="SMOOTHSTEP")
+        return k.outputs["Result"]
+
+    def mezcla(self, f, a, b):
+        k = self.n("ShaderNodeMix", data_type="RGBA")
+        ent = [s for s in k.inputs if s.enabled or True]
+        pares = ((k.inputs[0], f), (k.inputs[6], a), (k.inputs[7], b))
+        for s, x in pares:
+            if isinstance(x, bpy.types.NodeSocket):
+                self.nt.links.new(x, s)
+            else:
+                s.default_value = x
+        return k.outputs[2]
+
+    def ruido(self, pos, escala, det=4., rug=.6):
+        return self.n("ShaderNodeTexNoise", {"Vector": pos, "Scale": escala, "Detail": det, "Roughness": rug}).outputs[0]
+
+
+def material(nombre, d):
+    m = bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    m.node_tree.nodes.clear()
+    N = Nodos(m.node_tree)
+    geo = N.n("ShaderNodeNewGeometry")
+    pos, nor = geo.outputs["Position"], geo.outputs["Normal"]
+    sep = N.n("ShaderNodeSeparateXYZ", {"Vector": pos}).outputs
+    sn = N.n("ShaderNodeSeparateXYZ", {"Vector": nor}).outputs
+    bis = N.n("ShaderNodeBevel", {"Radius": .05}, samples=8).outputs[0]
+    bis2 = N.n("ShaderNodeBevel", {"Radius": .16}, samples=8).outputs[0]
+    canto = N.m("SUBTRACT", 1., N.n("ShaderNodeVectorMath", {0: bis2, 1: nor}, operation="DOT_PRODUCT").outputs["Value"])
+    grueso, medio, fino = N.ruido(pos, .35, 3), N.ruido(pos, 2.2, 6, .65), N.ruido(pos, 11., 4)
+    ao = N.n("ShaderNodeAmbientOcclusion", {"Distance": 1.6}, samples=12).outputs["AO"]
+    # paneles: líneas de chapa cada ~1,3 m sobre los tres ejes y tono propio de cada chapa
+    lineas, celdas = None, []
+    if nombre in ("marfil", "carmesi"):
+        for eje, tam in ((0, 1.15), (1, 1.45), (2, 1.05)):
+            u = N.m("ADD", N.m("DIVIDE", sep[eje], tam), 40.37)
+            fr = N.m("ABSOLUTE", N.m("SUBTRACT", N.m("FRACT", u), .5))
+            ln = N.m("MULTIPLY", N.paso(fr, .5 - .022 / tam, .5 - .008 / tam), N.paso(N.m("ABSOLUTE", sn[eje]), .8, .6))
+            lineas = ln if lineas is None else N.m("MAXIMUM", lineas, ln)
+            celdas.append(N.m("FLOOR", u))
+        cel = N.n("ShaderNodeCombineXYZ", dict(zip("XYZ", celdas))).outputs[0]
+        tono_celda = N.n("ShaderNodeTexWhiteNoise", {"Vector": cel}).outputs["Value"]
+    # chorreras verticales en los costados
+    vert = N.n("ShaderNodeVectorMath", {0: pos, 1: (4.5, 4.5, .35)}, operation="MULTIPLY").outputs[0]
+    chorro = N.m("MULTIPLY", N.paso(N.ruido(vert, 1.3, 3), .55, .75), N.paso(N.m("ABSOLUTE", sn[2]), .75, .4))
+    # barro: abajo y en las orugas
+    barro = N.m("MULTIPLY", N.paso(N.m("ADD", sep[2], N.m("MULTIPLY", medio, 2.2)), 3.4, 1.1), N.paso(fino, .3, .6))
+    s = d["s"]
+    base = lin(d["c"])
+    oscuro = tuple(x * .62 for x in base[:3]) + (1,)
+    col = N.mezcla(N.paso(grueso, .3, .7), base, tuple(x * .84 for x in base[:3]) + (1,))
+    if lineas is not None:
+        col = N.mezcla(N.m("MULTIPLY", tono_celda, .3), col, oscuro)
+        col = N.mezcla(N.m("MULTIPLY", lineas, .75), col, tuple(x * .22 for x in base[:3]) + (1,))
+    # hollín en los rincones
+    rincon = N.m("MULTIPLY", N.paso(ao, .85, .25), .85 * min(s, 1.), sat=True)
+    col = N.mezcla(rincon, col, lin((24, 21, 18)))
+    col = N.mezcla(N.m("MULTIPLY", chorro, .42 * s, sat=True), col, lin((58, 42, 30)))
+    col = N.mezcla(N.m("MULTIPLY", N.paso(medio, .56, .72), .3 * s, sat=True), col, lin((70, 54, 40)))
+    # aristas peladas
+    raya = N.m("ADD", N.m("MULTIPLY", medio, .7), N.m("MULTIPLY", fino, .5))
+    pelado = N.m("MULTIPLY", N.m("MULTIPLY", N.paso(canto, .02, .14), N.paso(raya, .52, .66)), d["g"] * 1.25, sat=True)
+    picado = N.m("MULTIPLY", N.paso(N.ruido(pos, 5.5, 5, .7), .67, .71), d["g"] * .8)
+    pelado = N.m("MAXIMUM", pelado, picado)
+    col = N.mezcla(pelado, col, lin(d.get("fi", (128, 124, 118))))
+    col = N.mezcla(N.m("MULTIPLY", barro, .62 * s, sat=True), col, lin((92, 72, 50)))
+    mugre = N.m("MAXIMUM", N.m("MULTIPLY", barro, .7 * s, sat=True), N.m("MULTIPLY", rincon, .8))
+    rug = N.m("ADD", N.m("ADD", d["r"], N.m("MULTIPLY", N.m("SUBTRACT", medio, .5), .3)), N.m("MULTIPLY", mugre, .4), sat=True)
+    met = N.m("MULTIPLY", N.m("MAXIMUM", d["me"], N.m("MULTIPLY", pelado, .8)), N.m("SUBTRACT", 1., mugre, sat=True))
+    # relieve
+    alto = N.m("ADD", N.m("MULTIPLY", medio, .010), N.m("MULTIPLY", fino, .004))
+    alto = N.m("SUBTRACT", alto, N.m("MULTIPLY", pelado, .006))
+    if lineas is not None:
+        alto = N.m("SUBTRACT", alto, N.m("MULTIPLY", lineas, .035))
+    bump = N.n("ShaderNodeBump", {"Height": alto, "Normal": bis, "Strength": .8, "Distance": 1.0}).outputs[0]
+    dif = N.n("ShaderNodeBsdfPrincipled", {"Normal": bump})
+    emi = N.n("ShaderNodeEmission", name="EMI")
+    sal = N.n("ShaderNodeOutputMaterial", name="SAL")
+    img = N.n("ShaderNodeTexImage", name="IMG")
+    orm = N.n("ShaderNodeCombineXYZ", {"X": 1., "Y": rug, "Z": met}).outputs[0]
+    return m, dict(color=col, orm=orm, emi=emi, dif=dif, sal=sal, img=img)
+
+
+def tapadas(obra, v, f, j):
+    """Caras maestras que no se ven desde ningún lado en ninguna copia (todos los rayos chocan enseguida)."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    por = {}
+    for i, k in enumerate(j):
+        por.setdefault(k, []).append(i)
+    VV, FF, orig, base = [], [], [], 0
+    for juego, caras in por.items():
+        for c, (T, _) in enumerate(obra.copias[juego]):
+            w = v @ T[:3, :3].T + T[:3, 3]
+            us = sorted({i for k in caras for i in f[k]})
+            idx = {a: b + base for b, a in enumerate(us)}
+            VV += w[us].tolist()
+            esp = np.linalg.det(T[:3, :3]) < 0
+            for k in caras:
+                q = [idx[i] for i in f[k]]
+                FF.append(q[::-1] if esp else q)
+                orig.append((k, c))
+            base += len(us)
+    arbol = BVHTree.FromPolygons(VV, FF)
+    oro = (1 + 5 ** .5) / 2
+    esf = [Vector((math.cos(2 * math.pi * i / oro) * math.sqrt(1 - z * z), math.sin(2 * math.pi * i / oro) * math.sqrt(1 - z * z), z))
+           for i in range(40) for z in [1 - (2 * i + 1) / 40]]
+    vista_ = set()
+    rep_ = {}
+    for q, (k, c) in zip(FF, orig):
+        if k in vista_ or c > 4 and c % 4:           # los eslabones: alcanza con uno de cada cuatro
+            continue
+        P = [Vector(VV[i]) for i in q]
+        cen = sum(P, Vector()) / len(P)
+        n = Vector()
+        for a in range(len(P)):
+            n += (P[a] - cen).cross(P[(a + 1) % len(P)] - cen)
+        if n.length < 1e-9:
+            continue
+        n.normalize()
+        for o_ in [cen] + [x.lerp(cen, .12) for x in P]:
+            libre = False
+            for d in esf:
+                if d.dot(n) > .08 and arbol.ray_cast(o_ + n * .004, d, .9)[0] is None:
+                    libre = True
+                    break
+            if libre:
+                vista_.add(k)
+                break
+    return set(range(len(f))) - vista_
+
+
+def armar(obra):
+    """Malla maestra -> UV -> copias. Devuelve el objeto final (con grupos de vértices por hueso)."""
+    v, f, m, j, h = obra.juntar()
+    fuera = tapadas(obra, v, f, j)
+    print(f"caras tapadas que se sacan: {len(fuera)} de {len(f)}", flush=True)
+    f, m, j, h = ([x for i, x in enumerate(l) if i not in fuera] for l in (f, m, j, h))
+    nombres = list(MATS)
+    me = bpy.data.meshes.new("maestra")
+    me.from_pydata(v.tolist(), [], f)
+    ob = bpy.data.objects.new("maestra", me)
+    bpy.context.collection.objects.link(ob)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(50), island_margin=0.0, scale_to_bounds=False)
+    bpy.ops.uv.average_islands_scale()
+    bpy.ops.uv.pack_islands(margin=0.0007, rotate=True, shape_method="CONCAVE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    uv = np.empty(len(me.loops) * 2)
+    me.uv_layers.active.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    ocup = 0.
+    ini = [p.loop_start for p in me.polygons]
+    for p in me.polygons:
+        q = uv[p.loop_start:p.loop_start + p.loop_total]
+        x, y = q[:, 0], q[:, 1]
+        ocup += abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))) / 2
+    por_juego = {}
+    for i, k in enumerate(j):
+        por_juego.setdefault(k, []).append(i)
+    V2, F2, U2, M2, H2 = [], [], [], [], []
+    base = 0
+    for juego, caras in por_juego.items():
+        for c, (T, hueso) in enumerate(obra.copias[juego]):
+            usados = sorted({i for k in caras for i in f[k]})
+            idx = {a: b + base for b, a in enumerate(usados)}
+            w = v[usados] @ T[:3, :3].T + T[:3, 3]
+            espejo = np.linalg.det(T[:3, :3]) < 0
+            V2.append(w)
+            hv = [None] * len(usados)
+            for k in caras:
+                ids = [idx[i] for i in f[k]]
+                us = [uv[ini[k] + a] + (1.0 if c else 0.0, 0) for a in range(len(ids))]
+                if espejo:
+                    ids, us = ids[::-1], us[::-1]
+                F2.append(ids); U2 += us; M2.append(nombres.index(m[k]))
+                g = hueso(h[k])
+                for i in f[k]:
+                    hv[idx[i] - base] = g
+            H2 += hv
+            base += len(usados)
+    bpy.data.objects.remove(ob)
+    me = bpy.data.meshes.new("modelo")
+    me.from_pydata(np.concatenate(V2).tolist(), [], F2)
+    capa = me.uv_layers.new(name="UVMap")
+    capa.data.foreach_set("uv", np.array(U2).ravel())
+    me.polygons.foreach_set("material_index", M2)
+    me.polygons.foreach_set("use_smooth", [True] * len(F2))
+    me.set_sharp_from_angle(angle=math.radians(33))
+    ob = bpy.data.objects.new("modelo", me)
+    bpy.context.collection.objects.link(ob)
+    grupos = {}
+    for i, g in enumerate(H2):
+        grupos.setdefault(g, []).append(i)
+    for g, ids in grupos.items():
+        ob.vertex_groups.new(name=g).add(ids, 1.0, "REPLACE")
+    tris = sum(len(x) - 2 for x in F2)
+    print(f"MALLA {tris} triángulos, {len(F2)} caras, atlas ocupado {ocup:.0%}, {len(grupos)} huesos con malla", flush=True)
+    return ob
+
+
+def hornear(ob, salida, lado, muestras):
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    mats = {}
+    for n, d in MATS.items():
+        m, k = material(n, d)
+        ob.data.materials.append(m)
+        mats[n] = (m, k)
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    sc.render.bake.margin = 4
+    imgs = {}
+    for canal in (*CANALES, "normal"):
+        img = bpy.data.images.new(canal, lado, lado, alpha=False)
+        img.colorspace_settings.name = "sRGB" if canal == "color" else "Non-Color"
+        for m, k in mats.values():
+            nt = m.node_tree
+            k["img"].image = img
+            nt.nodes.active = k["img"]
+            if canal == "normal":
+                nt.links.new(k["dif"].outputs[0], k["sal"].inputs[0])
+            else:
+                nt.links.new(k[canal], k["emi"].inputs[0])
+                nt.links.new(k["emi"].outputs[0], k["sal"].inputs[0])
+        sc.cycles.samples = muestras
+        bpy.ops.object.bake(type="NORMAL" if canal == "normal" else "EMIT")
+        img.filepath_raw = str(salida / f"{canal}.png")
+        img.file_format = "PNG"
+        img.save()
+        imgs[canal] = img
+        print("horneado", canal, flush=True)
+    # material final con lo horneado (lo mismo que va al juego)
+    m = bpy.data.materials.new("final")
+    m.use_nodes = True
+    N = Nodos(m.node_tree)
+    p = next(k for k in m.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
+    def tex(c):
+        return N.n("ShaderNodeTexImage", image=imgs[c]).outputs[0]
+    m.node_tree.links.new(tex("color"), p.inputs["Base Color"])
+    orm = N.n("ShaderNodeSeparateColor", {0: tex("orm")}).outputs
+    m.node_tree.links.new(orm[1], p.inputs["Roughness"])
+    m.node_tree.links.new(orm[2], p.inputs["Metallic"])
+    m.node_tree.links.new(N.n("ShaderNodeNormalMap", {"Color": tex("normal")}).outputs[0], p.inputs["Normal"])
+    ob.data.materials.clear()
+    ob.data.materials.append(m)
+    ob.data.polygons.foreach_set("material_index", [0] * len(ob.data.polygons))
+
+
+def escena():
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new("w")
+    sc.world = w
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs[0].default_value = (.16, .19, .25, 1)
+    w.node_tree.nodes["Background"].inputs[1].default_value = .9
+    for ang, e, tam, col in (((50, 0, 140), 4.2, 6, (1, .95, .86)), ((62, 0, -120), 1.6, 20, (.75, .85, 1)), ((75, 0, 20), 1.8, 20, (1, .9, .8))):
+        l = bpy.data.lights.new("sol", "SUN")
+        l.energy, l.angle, l.color = e, math.radians(tam), col
+        o = bpy.data.objects.new("sol", l)
+        o.rotation_euler = [math.radians(a) for a in ang]
+        bpy.context.collection.objects.link(o)
+    me = bpy.data.meshes.new("piso")
+    me.from_pydata([(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [], [(0, 1, 2, 3)])
+    piso = bpy.data.objects.new("piso", me)
+    mt = bpy.data.materials.new("piso")
+    mt.use_nodes = True
+    b = next(k for k in mt.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
+    b.inputs["Base Color"].default_value = (.07, .08, .095, 1)
+    b.inputs["Roughness"].default_value = .7
+    me.materials.append(mt)
+    bpy.context.collection.objects.link(piso)
+
+
+def vista(ruta, desde, hacia, lente=60, tam=(1200, 800), muestras=48):
+    from mathutils import Vector
+    sc = bpy.context.scene
+    cam = bpy.data.cameras.new("c")
+    cam.lens = lente
+    cam.clip_end = 2000
+    o = bpy.data.objects.new("c", cam)
+    o.location = desde
+    o.rotation_euler = (Vector(hacia) - Vector(desde)).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.collection.objects.link(o)
+    sc.camera = o
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples = muestras
+    sc.cycles.use_denoising = True
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.exposure = .55
+    sc.render.resolution_x, sc.render.resolution_y = tam
+    sc.render.filepath = str(ruta)
+    bpy.ops.render.render(write_still=True)
+
+
+VISTAS = {"tres_cuartos": ((-31, 55, 24), (0, .6, 2.4), 60), "arriba": ((-16, 34, 66), (0, 0, 2), 55),
+          "costado": ((62, 9, 12), (0, -.5, 3), 62), "atras": ((30, -46, 22), (0, 0, 2.6), 62),
+          "detalle": ((17, 27, 11), (4.5, 8.5, 3.2), 50)}
+
+if __name__ == "__main__":
+    mod, salida, modo = sys.argv[1], pathlib.Path(sys.argv[2]), (sys.argv[3] if len(sys.argv) > 3 else "borrador")
+    salida.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    obra = importlib.import_module(mod).construir()
+    ob = armar(obra)
+    fin = modo == "final"
+    hornear(ob, salida, 2048 if fin else 1024, 8 if fin else 4)
+    import esqueleto
+    arm = esqueleto.poner(ob, importlib.import_module(mod))
+    esqueleto.exportar(ob, arm, salida / f"{mod}.glb")
+    escena()
+    bpy.ops.wm.save_as_mainfile(filepath=str(salida / f"{mod}.blend"))
+    pedidas = sys.argv[4].split(",") if len(sys.argv) > 4 else ["tres_cuartos"]
+    for n in pedidas:
+        d, h, l = VISTAS[n]
+        d, h = (-d[1], d[0], d[2]), (-h[1], h[0], h[2])
+        vista(salida / f"{n}.png", d, h, l, (1200, 800) if fin else (900, 600), 48 if fin else 12)

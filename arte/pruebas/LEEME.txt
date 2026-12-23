@@ -1,0 +1,4 @@
+Pruebas de modelos hechos por código (2026-12-23). NO están en el mod.
+NRE_fortaleza: la Castrum, hecha con tools/arte/modelado (nre_castrum.py). 50.305 triángulos, 48 huesos, idle/move/attack.
+Para instalarla cuando se apruebe:
+  python3 -m tools.arte.modelado.empaquetar arte/pruebas/NRE_fortaleza nre_castrum NRE_fortaleza NRE_land_cruiser_entity .
