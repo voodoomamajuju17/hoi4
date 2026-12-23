@@ -3,7 +3,8 @@ from comun import *
 
 MATS = {"azul": dict(c=(24, 36, 70), r=.32, me=.25, g=.5, s=.55, pan=1.25), "plata": dict(c=(158, 163, 170), r=.32, me=.65, g=.5, s=.75, pan=1.6, fi=(214, 218, 222)),
         "vivo": dict(c=(18, 74, 178), r=.2, me=0., g=.1, s=.35), "cian": dict(c=(96, 232, 250), r=.2, g=0., s=0.),
-        "ambar": dict(c=(48, 38, 30), c2=(206, 138, 52), cm=1.1, cd=3., cu=.55, cb=.16, r=.1, me=.2, g=0., s=.2), "oro": dict(c=(206, 160, 66), r=.26, me=.9, g=.3, s=.7, fi=(240, 206, 120)),
+        "ambar": dict(c=(74, 52, 32), c2=(132, 88, 42), cm=.35, cd=1., cu=.5, cb=.3, r=.08, me=.2, g=0., s=.15),
+        "ambarluz": dict(c=(255, 196, 104), r=.2, g=0., s=0.), "oro": dict(c=(206, 160, 66), r=.26, me=.9, g=.3, s=.7, fi=(240, 206, 120)),
         "grafito": dict(c=(44, 47, 54), r=.4, me=.5, g=.4, s=.7, pan=1.)}
 OR = Oruga(2.0, 8, 9, 3.0)
 E = en_esquinas(6.3, 10.2)
@@ -44,6 +45,21 @@ def carro(o):
     o.caja((-1.6, 0, 2.9), (1.4, 4.4, 1.5), "grafito", b=.2)
 
 
+def luces(o, f, k):
+    """Interior encendido detrás del vidrio: renglones de luces finas, distintos en cada ventana."""
+    g = np.random.default_rng(k + 40)
+    n = np.cross(f(1, 8) - f(0, 8), f(0, 9) - f(0, 8))
+    n = n / np.linalg.norm(n)
+    n = n * (1 if n[2] > 0 else -1) * .055
+    for z in (7.78, 8.12, 8.46, 8.8):
+        u = .12
+        while u < .8:
+            w = g.uniform(.1, .34)
+            if g.random() < .72:
+                o.tubo([f(u, z) + n, f(min(u + w, .88), z) + n], .026 if z != 8.12 else .04, "ambarluz", 4)
+            u += w + g.uniform(.05, .14)
+
+
 def casco(o):
     o.en("casco", "hull")
     # cuerpo bajo, entre las orugas
@@ -62,7 +78,7 @@ def casco(o):
     c = P(2)
     o.chapa([b[1], b[2], c[2], c[1]], "azul", e=.2)
     o.chapa([b[2], b[3], c[3], c[2]], "plata", e=.2)
-    o.tablero(c[3], b[3], b[4], c[4], (0, .5, 1), ["plata", "azul"], e=.16)
+    o.tablero(c[3], b[3], b[4], c[4], (0, .5, 1), "azul", e=.16)
     # frente: paño azul con triángulo, marcos de plata, ventanas ámbar, paragolpes
     placa(o, (1.35, 17.4, 3.85), -X, Z, 2.3, 1.3, "azul", e=.24, corte=.25)
     placa(o, (3.55, 17.4, 3.75), -X, Z, 1.5, 1.6, "plata", e=.34, corte=.3)
@@ -139,11 +155,13 @@ def casco(o):
             o.caja(fila((p + q) / 2, 8.3) + V([.22, 0, 0]), (.1, .2, 1.1), "cian")
             continue
         o.chapa([fila(q, 7.52), fila(p, 7.52), fila(p if i else fr(9.08), 9.08), fila(q, 9.08)], "ambar", e=.06, ch=.02, junta=.07)
+        luces(o, lambda u, z: fila(p + (q - p) * u, z), i)
     o.chapa([fila(-13.3, 7.5), fila(-11.6, 7.5), fila(-11.6, 9.1), fila(-13.3, 9.1)], "azul", e=.16)
     # parabrisas
     F = lambda x_, z: V([x_ * (w0 + (w1 - w0) * (z - 7.0) / 2.7) / w0, fr(z), z])
     for x0, x1 in ((.06, 1.6), (1.7, 3.2), (3.3, 4.6)):
         o.chapa([F(x1, 7.45), F(x0, 7.45), F(x0, 9.05), F(x1, 9.05)], "ambar", e=.06, ch=.02, junta=.05)
+        luces(o, lambda u, z: F(x1 + (x0 - x1) * u, z), int(x0 * 3))
     o.chapa([F(4.75, 7.0), F(0.03, 7.0), F(.03, 7.4), F(4.75, 7.4)], "azul", e=.12)
     o.chapa([F(4.75, 9.1), F(.03, 9.1), F(.03, 9.7), F(4.75, 9.7)], "plata", e=.16)
     # espalda de la cabina
