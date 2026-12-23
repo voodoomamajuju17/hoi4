@@ -42,6 +42,6 @@ Archivos:
   64_infanteria_facciones.txt: 0
   66_emblemas_alianzas.txt: 4
   67_enciclopedia.txt: 1
-  69_modelos_3d_fortalezas.txt: 8
+  69_modelos_3d_fortalezas.txt: 0
   70_modelos_3d_mechas_y_daibutsu.txt: 0
   71_simbolos_division_nuevos.txt: 0

@@ -198,7 +198,7 @@ def tapadas(obra, v, f, j):
         if n.length < 1e-9:
             continue
         n.normalize()
-        for o_ in [cen] + [x.lerp(cen, .12) for x in P]:
+        for o_ in [cen] + [x.lerp(cen, u) for u in (.12, .4, .7) for x in P] + [((x + y) / 2).lerp(cen, u) for u in (.1, .5) for x, y in zip(P, P[1:])]:
             libre = False
             for d in esf:
                 if d.dot(n) > .08 and arbol.ray_cast(o_ + n * .004, d, .9)[0] is None:

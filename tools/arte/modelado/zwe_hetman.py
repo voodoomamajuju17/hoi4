@@ -1,11 +1,11 @@
 """Fortaleza Rodante del Hetman (ZWE), según arte/referencias/fortaleza_ZWE.png."""
 from comun import *
 
-_o = dict(ox=.85, pan=1.1, me=.35)
-MATS = {"chapa": dict(c=(92, 90, 78), r=.6, g=.9, s=1.3, **_o), "chapa2": dict(c=(66, 62, 56), r=.62, g=.8, s=1.3, **_o), "verde": dict(c=(74, 80, 56), r=.62, g=.8, s=1.3, **_o),
-        "rojo": dict(c=(128, 36, 26), r=.6, g=1., s=1.3, ox=.6, pan=1.1, me=.2), "acero": dict(c=(60, 54, 48), r=.6, me=.55, g=.7, s=1.3, ox=.7), "oruga": dict(c=(44, 40, 37), r=.62, me=.55, g=.6, s=1.2, ox=.5),
+_o = dict(ox=.72, pan=1.1, me=.35)
+MATS = {"chapa": dict(c=(112, 106, 88), r=.6, g=.9, s=1.3, **_o), "chapa2": dict(c=(66, 62, 56), r=.62, g=.8, s=1.3, **_o), "verde": dict(c=(84, 82, 62), r=.62, g=.8, s=1.3, **_o),
+        "rojo": dict(c=(112, 42, 32), r=.6, g=1.1, s=1.3, ox=.6, pan=1.1, me=.2), "acero": dict(c=(60, 54, 48), r=.6, me=.55, g=.7, s=1.3, ox=.7), "oruga": dict(c=(44, 40, 37), r=.62, me=.55, g=.6, s=1.2, ox=.5),
         "oro": dict(c=(128, 108, 66), r=.5, me=.6, g=.5, s=1.3, ox=.45), "cupula": dict(c=(136, 110, 52), r=.42, me=.75, g=.6, s=1.2, c2=(78, 88, 62), cm=.9, cu=.45, cb=.1, ox=.3),
-        "tela": dict(c=(150, 24, 20), r=.95, g=0., s=.9), "crin": dict(c=(20, 17, 17), r=.95, g=0., s=.2), "tubo": dict(c=(76, 74, 60), r=.5, me=.5, g=.7, s=1., ox=.55), "goma": dict(c=(56, 48, 42), r=.65, me=.5, g=.5, s=1.3, ox=.5, fi=(120, 108, 94))}
+        "tela": dict(c=(128, 26, 22), r=.95, g=0., s=.9), "crin": dict(c=(20, 17, 17), r=.95, g=0., s=.2), "tubo": dict(c=(76, 74, 60), r=.5, me=.5, g=.7, s=1., ox=.55), "goma": dict(c=(56, 48, 42), r=.65, me=.5, g=.5, s=1.3, ox=.5, fi=(120, 108, 94))}
 X, Y, Z = V([1., 0, 0]), V([0, 1., 0]), V([0, 0, 1.])
 OR = Oruga(1.95, 7, 6, 2.7)
 CARROS = {f"{l}{i}": S @ mat(None, (4.75, y, 0)) for i, y in enumerate((9.6, -1.7, -13.0)) for l, S in (("R", np.eye(4)), ("L", ESX))}
@@ -64,7 +64,7 @@ def casco(o):
     o.caja((3.1, -1.6, 4.55), (6.4, 34.5, .4), "chapa2", b=.08)
     for y in np.arange(-18, 15.5, 2.4):
         o.caja((6.2, y, 4.5), (.35, .5, .8), "acero", b=.05)
-    M = ["chapa", "chapa2", "verde", "chapa", "rojo", "verde"]
+    M = ["chapa", "chapa2", "verde", "chapa", "chapa2", "verde", "chapa", "chapa2", "chapa", "rojo", "verde"]
     bloque(o, 4.9, 15.2, 5.4, 4.75, 9.0, ["chapa", "verde", "chapa2", "chapa"], 2.05, .5)
     bloque(o, -8.4, 4.9, 5.9, 4.75, 8.6, M, 1.9, .2)
     bloque(o, -8.0, 4.4, 4.6, 8.6, 10.6, M, 2.05, .3, filas=1)
@@ -141,7 +141,7 @@ def centro(o):
     o.torno(t, [(3.5, 0), (3.4, 3.0), (3.6, 3.1), (3.6, 3.4), (2.9, 3.4), (2.8, 5.0), (3.05, 5.1), (3.05, 5.35), (2.5, 5.35), (2.45, 5.8), (2.7, 5.9), (2.7, 6.1), (2.1, 6.1)], "chapa", "z", 8, fase=.5, tapas=False)
     for k in range(8):
         r = rot("z", 45 * k)
-        o.caja((0, 3.25, 1.6), (1.7, .16, 2.5), ("verde", "rojo", "chapa2", "chapa")[k % 4], b=.05, r=r, t=t)
+        o.caja((0, 3.25, 1.6), (1.7, .16, 2.5), ("verde", "chapa2", "chapa", "chapa2")[k % 4], b=.05, r=r, t=t)
         o.caja((0, 2.66, 4.2), (.55, .2, .9), "negro", r=r, t=t)
         o.caja((0, 2.72, 4.75), (.8, .2, .16), "oro", r=r, t=t)
         o.caja((1.24, 3.0, 1.6), (.3, .3, 2.9), "acero", r=rot("z", 45 * k), t=t)

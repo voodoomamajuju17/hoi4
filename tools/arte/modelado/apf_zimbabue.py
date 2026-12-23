@@ -24,8 +24,8 @@ def glifo(o, c, u, v, L):
     """Reloj de arena kente: dos triángulos negros enfrentados y dos rojos a los costados."""
     n = np.cross(u, v)
     for s in (1, -1):
-        o.chapa([c + n * 0 + s * (-u * L * .5 + v * L * .62), c, c + s * (u * L * .5 + v * L * .62)][::-1], "negro2", e=.07, junta=.02, ch=.03)
-        o.chapa([c + s * (u * L * .62 + v * L * .5), c + s * u * L * .1, c + s * (u * L * .62 - v * L * .5)][::-1], "tierra", e=.07, junta=.04, ch=.03)
+        o.chapa([c + n * 0 + s * (-u * L * .5 + v * L * .62), c, c + s * (u * L * .5 + v * L * .62)], "negro2", e=.07, junta=.02, ch=.03)
+        o.chapa([c + s * (u * L * .62 + v * L * .5), c + s * u * L * .1, c + s * (u * L * .62 - v * L * .5)], "tierra", e=.07, junta=.04, ch=.03)
 
 
 def anillo(o):
