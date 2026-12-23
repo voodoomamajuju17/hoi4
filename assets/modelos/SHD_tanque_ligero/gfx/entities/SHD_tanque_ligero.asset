@@ -1,2 +1,40 @@
-pdxmesh = { name = "SHD_tanque_ligero_mesh" file = "gfx/models/units/SHD_tanque_ligero/SHD_tanque_ligero.mesh" }
-entity = { name = "SHD_light_armor_entity" pdxmesh = "SHD_tanque_ligero_mesh" default_state = "idle" state = { name = "idle" } state = { name = "move" } state = { name = "attack" } }
+# SHD_tanque_ligero | Qingting
+animation = {
+    name = "SHD_tanque_ligero_idle_animation"
+    file = "gfx/models/units/SHD_tanque_ligero/SHD_tanque_ligero_idle.anim"
+}
+
+animation = {
+    name = "SHD_tanque_ligero_move_animation"
+    file = "gfx/models/units/SHD_tanque_ligero/SHD_tanque_ligero_move.anim"
+}
+
+animation = {
+    name = "SHD_tanque_ligero_attack_animation"
+    file = "gfx/models/units/SHD_tanque_ligero/SHD_tanque_ligero_attack.anim"
+}
+
+animation = {
+    name = "SHD_tanque_ligero_die_animation"
+    file = "gfx/models/units/SHD_tanque_ligero/SHD_tanque_ligero_die.anim"
+}
+
+pdxmesh = {
+    name = "SHD_tanque_ligero_mesh"
+    file = "gfx/models/units/SHD_tanque_ligero/SHD_tanque_ligero.mesh"
+    scale = 1.0
+    animation = { id = "idle" type = "SHD_tanque_ligero_idle_animation" }
+    animation = { id = "move" type = "SHD_tanque_ligero_move_animation" }
+    animation = { id = "attack" type = "SHD_tanque_ligero_attack_animation" }
+    animation = { id = "die" type = "SHD_tanque_ligero_die_animation" }
+}
+
+entity = {
+    name = "SHD_light_armor_entity"
+    pdxmesh = "SHD_tanque_ligero_mesh"
+    default_state = "idle"
+    state = { name = "idle" animation = "idle" looping = yes }
+    state = { name = "move" animation = "move" looping = yes }
+    state = { name = "attack" animation = "attack" looping = yes }
+    state = { name = "die" animation = "die" looping = no }
+}

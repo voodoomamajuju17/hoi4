@@ -1,4 +1,4 @@
-# 2026-11-10: modelo animado HSN_mecanizada (idle, move, attack)
+# HSN_mecanizada | Arrecife
 animation = {
     name = "HSN_mecanizada_idle_animation"
     file = "gfx/models/units/HSN_mecanizada/HSN_mecanizada_idle.anim"
@@ -14,6 +14,11 @@ animation = {
     file = "gfx/models/units/HSN_mecanizada/HSN_mecanizada_attack.anim"
 }
 
+animation = {
+    name = "HSN_mecanizada_die_animation"
+    file = "gfx/models/units/HSN_mecanizada/HSN_mecanizada_die.anim"
+}
+
 pdxmesh = {
     name = "HSN_mecanizada_mesh"
     file = "gfx/models/units/HSN_mecanizada/HSN_mecanizada.mesh"
@@ -21,7 +26,8 @@ pdxmesh = {
     animation = { id = "idle" type = "HSN_mecanizada_idle_animation" }
     animation = { id = "move" type = "HSN_mecanizada_move_animation" }
     animation = { id = "attack" type = "HSN_mecanizada_attack_animation" }
-    }
+    animation = { id = "die" type = "HSN_mecanizada_die_animation" }
+}
 
 entity = {
     name = "HSN_mechanized_entity"
@@ -30,4 +36,5 @@ entity = {
     state = { name = "idle" animation = "idle" looping = yes }
     state = { name = "move" animation = "move" looping = yes }
     state = { name = "attack" animation = "attack" looping = yes }
+    state = { name = "die" animation = "die" looping = no }
 }

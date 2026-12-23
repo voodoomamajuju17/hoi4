@@ -1,2 +1,40 @@
-pdxmesh = { name = "EFE_apoyo_cercano_mesh" file = "gfx/models/units/EFE_apoyo_cercano/EFE_apoyo_cercano.mesh" }
-entity = { name = "EFE_cas_entity" pdxmesh = "EFE_apoyo_cercano_mesh" default_state = "idle" state = { name = "idle" } state = { name = "move" } state = { name = "attack" } }
+# EFE_apoyo_cercano | Meganations 2100
+animation = {
+    name = "EFE_apoyo_cercano_idle_animation"
+    file = "gfx/models/units/EFE_apoyo_cercano/EFE_apoyo_cercano_idle.anim"
+}
+
+animation = {
+    name = "EFE_apoyo_cercano_move_animation"
+    file = "gfx/models/units/EFE_apoyo_cercano/EFE_apoyo_cercano_move.anim"
+}
+
+animation = {
+    name = "EFE_apoyo_cercano_attack_animation"
+    file = "gfx/models/units/EFE_apoyo_cercano/EFE_apoyo_cercano_attack.anim"
+}
+
+animation = {
+    name = "EFE_apoyo_cercano_die_animation"
+    file = "gfx/models/units/EFE_apoyo_cercano/EFE_apoyo_cercano_die.anim"
+}
+
+pdxmesh = {
+    name = "EFE_apoyo_cercano_mesh"
+    file = "gfx/models/units/EFE_apoyo_cercano/EFE_apoyo_cercano.mesh"
+    scale = 1.0
+    animation = { id = "idle" type = "EFE_apoyo_cercano_idle_animation" }
+    animation = { id = "move" type = "EFE_apoyo_cercano_move_animation" }
+    animation = { id = "attack" type = "EFE_apoyo_cercano_attack_animation" }
+    animation = { id = "die" type = "EFE_apoyo_cercano_die_animation" }
+}
+
+entity = {
+    name = "EFE_cas_entity"
+    pdxmesh = "EFE_apoyo_cercano_mesh"
+    default_state = "idle"
+    state = { name = "idle" animation = "idle" looping = yes }
+    state = { name = "move" animation = "move" looping = yes }
+    state = { name = "attack" animation = "attack" looping = yes }
+    state = { name = "die" animation = "die" looping = no }
+}

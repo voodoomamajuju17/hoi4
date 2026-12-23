@@ -1,4 +1,4 @@
-# 2026-11-10: modelo animado HSN_apoyo_cercano (idle, move, attack)
+# HSN_apoyo_cercano | Meganations 2100
 animation = {
     name = "HSN_apoyo_cercano_idle_animation"
     file = "gfx/models/units/HSN_apoyo_cercano/HSN_apoyo_cercano_idle.anim"
@@ -14,6 +14,11 @@ animation = {
     file = "gfx/models/units/HSN_apoyo_cercano/HSN_apoyo_cercano_attack.anim"
 }
 
+animation = {
+    name = "HSN_apoyo_cercano_die_animation"
+    file = "gfx/models/units/HSN_apoyo_cercano/HSN_apoyo_cercano_die.anim"
+}
+
 pdxmesh = {
     name = "HSN_apoyo_cercano_mesh"
     file = "gfx/models/units/HSN_apoyo_cercano/HSN_apoyo_cercano.mesh"
@@ -21,7 +26,8 @@ pdxmesh = {
     animation = { id = "idle" type = "HSN_apoyo_cercano_idle_animation" }
     animation = { id = "move" type = "HSN_apoyo_cercano_move_animation" }
     animation = { id = "attack" type = "HSN_apoyo_cercano_attack_animation" }
-    }
+    animation = { id = "die" type = "HSN_apoyo_cercano_die_animation" }
+}
 
 entity = {
     name = "HSN_cas_entity"
@@ -30,4 +36,5 @@ entity = {
     state = { name = "idle" animation = "idle" looping = yes }
     state = { name = "move" animation = "move" looping = yes }
     state = { name = "attack" animation = "attack" looping = yes }
+    state = { name = "die" animation = "die" looping = no }
 }
