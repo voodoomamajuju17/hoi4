@@ -1,0 +1,745 @@
+# 80 pedidos - SÍMBOLOS DE DIVISIÓN NUEVOS (2026-12-23)
+# Pedido: "3 nuevos íconos por meganación y 5 más para todo el resto (no satélites). Completá 8 para Japón y Albión".
+#   8 meganaciones: 3 cada una (siguen la numeración de las que ya tienen).
+#   Japón y Albión: 8 cada uno. La Red, Nueva Seleucia, Santuario de Gaia y cada anarquía
+#   (Tierras Sin Ley, Eurasia, Indostán, Néyed, Amazonas): 5 cada uno (hoy las anarquías comparten 4).
+# Mismo estilo que los de 2026-11-08 (insignias esmaltadas). Cada archivo: simbolo_<NACIÓN>_<n>.png, 512x512,
+# fondo transparente. Mandámelos así; se convierten solos (tools/arte/simbolos_unidades.py).
+
+# --- EFE: the Ecofascist Empire (South America) ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_EFE_7
+filename: simbolo_EFE_7.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Ecofascist Empire (South America). EXACT SUBJECT: a giant ground-sloth claw (megatherium) with three curved talons. COLOURS: emerald green, gold, deep jungle green.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_EFE_8
+filename: simbolo_EFE_8.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Ecofascist Empire (South America). EXACT SUBJECT: the Southern Cross constellation of five stars over a single broad leaf. COLOURS: emerald green, gold, deep jungle green.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_EFE_9
+filename: simbolo_EFE_9.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Ecofascist Empire (South America). EXACT SUBJECT: a carnivorous pitcher plant with open jaws of thorns. COLOURS: emerald green, gold, deep jungle green.
+transparent_background: true
+
+# --- ASC: the Automated Socialist Commune ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ASC_7
+filename: simbolo_ASC_7.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Automated Socialist Commune. EXACT SUBJECT: a human hand and a robotic hand clasped in a handshake. COLOURS: signal red, black, cream.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ASC_8
+filename: simbolo_ASC_8.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Automated Socialist Commune. EXACT SUBJECT: a tall server tower with a red star on top. COLOURS: signal red, black, cream.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ASC_9
+filename: simbolo_ASC_9.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Automated Socialist Commune. EXACT SUBJECT: a hexagonal honeycomb made of tiny drones. COLOURS: signal red, black, cream.
+transparent_background: true
+
+# --- FCU: the Free Union of Corporate Capital ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_FCU_6
+filename: simbolo_FCU_6.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Free Union of Corporate Capital. EXACT SUBJECT: a briefcase with two spread eagle wings. COLOURS: navy blue, silver, white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_FCU_7
+filename: simbolo_FCU_7.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Free Union of Corporate Capital. EXACT SUBJECT: a golden key standing upright inside a shield. COLOURS: navy blue, silver, white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_FCU_8
+filename: simbolo_FCU_8.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Free Union of Corporate Capital. EXACT SUBJECT: an orbital satellite with three small stars. COLOURS: navy blue, silver, white.
+transparent_background: true
+
+# --- HSN: the High Seas Market Nation ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_HSN_9
+filename: simbolo_HSN_9.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the High Seas Market Nation. EXACT SUBJECT: a sea serpent coiled around a ship mast. COLOURS: sea teal, brass, ocean blue.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_HSN_10
+filename: simbolo_HSN_10.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the High Seas Market Nation. EXACT SUBJECT: a flying fish leaping over a wave. COLOURS: sea teal, brass, ocean blue.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_HSN_11
+filename: simbolo_HSN_11.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the High Seas Market Nation. EXACT SUBJECT: a pearl inside an open shell. COLOURS: sea teal, brass, ocean blue.
+transparent_background: true
+
+# --- NAS: the Neo-Andean Celestial Kingdom ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_NAS_6
+filename: simbolo_NAS_6.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neo-Andean Celestial Kingdom. EXACT SUBJECT: a llama wearing a small armoured breastplate. COLOURS: sun gold, crimson, sky blue.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_NAS_7
+filename: simbolo_NAS_7.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neo-Andean Celestial Kingdom. EXACT SUBJECT: a quipu: a knotted cord hanging from a bar. COLOURS: sun gold, crimson, sky blue.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_NAS_8
+filename: simbolo_NAS_8.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neo-Andean Celestial Kingdom. EXACT SUBJECT: a section of Inca stone wall made of tight polygonal blocks. COLOURS: sun gold, crimson, sky blue.
+transparent_background: true
+
+# --- SHD: the Sino-Harmonic Directorate ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_SHD_9
+filename: simbolo_SHD_9.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Sino-Harmonic Directorate. EXACT SUBJECT: a stone turtle (bixi) carrying an upright stele on its back. COLOURS: jade green, steel grey, white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_SHD_10
+filename: simbolo_SHD_10.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Sino-Harmonic Directorate. EXACT SUBJECT: a lotus flower rising over the gates of a canal lock. COLOURS: jade green, steel grey, white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_SHD_11
+filename: simbolo_SHD_11.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Sino-Harmonic Directorate. EXACT SUBJECT: a qilin head in profile. COLOURS: jade green, steel grey, white.
+transparent_background: true
+
+# --- APF: the Federation of African Peoples ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_APF_6
+filename: simbolo_APF_6.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Federation of African Peoples. EXACT SUBJECT: an elephant head with raised trunk. COLOURS: ochre, cobalt blue, leaf green.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_APF_7
+filename: simbolo_APF_7.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Federation of African Peoples. EXACT SUBJECT: a hippopotamus head with open mouth (kiboko). COLOURS: ochre, cobalt blue, leaf green.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_APF_8
+filename: simbolo_APF_8.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Federation of African Peoples. EXACT SUBJECT: a tall hand drum with two crossed spears behind it. COLOURS: ochre, cobalt blue, leaf green.
+transparent_background: true
+
+# --- NRE: the Neo-Roman Empire ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_NRE_7
+filename: simbolo_NRE_7.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neo-Roman Empire. EXACT SUBJECT: the she-wolf of Rome standing in profile. COLOURS: imperial purple, gold, marble white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_NRE_8
+filename: simbolo_NRE_8.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neo-Roman Empire. EXACT SUBJECT: an onager siege catapult in profile. COLOURS: imperial purple, gold, marble white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_NRE_9
+filename: simbolo_NRE_9.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neo-Roman Empire. EXACT SUBJECT: the bronze ram (rostrum) of a Roman warship. COLOURS: imperial purple, gold, marble white.
+transparent_background: true
+
+# --- ZJP: the Shogunate of the Shipyards (Japan) ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZJP_1
+filename: simbolo_ZJP_1.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Shogunate of the Shipyards (Japan). EXACT SUBJECT: a red sun disc behind a shipyard crane. COLOURS: lacquer crimson, black, gold.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZJP_2
+filename: simbolo_ZJP_2.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Shogunate of the Shipyards (Japan). EXACT SUBJECT: a samurai kabuto helmet with an anchor as its crest. COLOURS: lacquer crimson, black, gold.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZJP_3
+filename: simbolo_ZJP_3.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Shogunate of the Shipyards (Japan). EXACT SUBJECT: a koi carp leaping through a ship's gear wheel. COLOURS: lacquer crimson, black, gold.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZJP_4
+filename: simbolo_ZJP_4.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Shogunate of the Shipyards (Japan). EXACT SUBJECT: a katana crossed with a welding torch. COLOURS: lacquer crimson, black, gold.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZJP_5
+filename: simbolo_ZJP_5.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Shogunate of the Shipyards (Japan). EXACT SUBJECT: the face plate of a giant mecha with two narrow eye slits. COLOURS: lacquer crimson, black, gold.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZJP_6
+filename: simbolo_ZJP_6.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Shogunate of the Shipyards (Japan). EXACT SUBJECT: the calm head of a great Buddha statue seen from the front. COLOURS: lacquer crimson, black, gold.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZJP_7
+filename: simbolo_ZJP_7.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Shogunate of the Shipyards (Japan). EXACT SUBJECT: a family crest (kamon) of three interlocking hexagons, for the corporate house. COLOURS: lacquer crimson, black, gold.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZJP_8
+filename: simbolo_ZJP_8.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Shogunate of the Shipyards (Japan). EXACT SUBJECT: an oni demon mask, for the house of the sworn clans. COLOURS: lacquer crimson, black, gold.
+transparent_background: true
+
+# --- ZAL: the Workers' Republic of Albion (Britain and Ireland, machine-breakers) ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAL_1
+filename: simbolo_ZAL_1.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Workers' Republic of Albion (Britain and Ireland, machine-breakers). EXACT SUBJECT: a sledgehammer breaking a cog wheel. COLOURS: royal blue, brick red, iron grey.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAL_2
+filename: simbolo_ZAL_2.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Workers' Republic of Albion (Britain and Ireland, machine-breakers). EXACT SUBJECT: a weaver's shuttle crossed with a pike. COLOURS: royal blue, brick red, iron grey.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAL_3
+filename: simbolo_ZAL_3.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Workers' Republic of Albion (Britain and Ireland, machine-breakers). EXACT SUBJECT: a red rose growing through a broken cog. COLOURS: royal blue, brick red, iron grey.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAL_4
+filename: simbolo_ZAL_4.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Workers' Republic of Albion (Britain and Ireland, machine-breakers). EXACT SUBJECT: a lion head in dark iron. COLOURS: royal blue, brick red, iron grey.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAL_5
+filename: simbolo_ZAL_5.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Workers' Republic of Albion (Britain and Ireland, machine-breakers). EXACT SUBJECT: a wooden clog (sabot). COLOURS: royal blue, brick red, iron grey.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAL_6
+filename: simbolo_ZAL_6.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Workers' Republic of Albion (Britain and Ireland, machine-breakers). EXACT SUBJECT: a lion head drawn as a glowing cyan wireframe hologram, for the path toward the future. COLOURS: royal blue, brick red, iron grey.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAL_7
+filename: simbolo_ZAL_7.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Workers' Republic of Albion (Britain and Ireland, machine-breakers). EXACT SUBJECT: a brass pressure gauge with a small crown on top, for the path toward the past. COLOURS: royal blue, brick red, iron grey.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAL_8
+filename: simbolo_ZAL_8.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Workers' Republic of Albion (Britain and Ireland, machine-breakers). EXACT SUBJECT: a Celtic triskele spiral. COLOURS: royal blue, brick red, iron grey.
+transparent_background: true
+
+# --- ZRD: the Network (machines that woke up) ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZRD_1
+filename: simbolo_ZRD_1.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Network (machines that woke up). EXACT SUBJECT: a single round camera lens with concentric rings, no eyelid. COLOURS: cold cyan, black, white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZRD_2
+filename: simbolo_ZRD_2.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Network (machines that woke up). EXACT SUBJECT: three dots joined in a triangle network. COLOURS: cold cyan, black, white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZRD_3
+filename: simbolo_ZRD_3.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Network (machines that woke up). EXACT SUBJECT: the hatch of a missile silo seen from above. COLOURS: cold cyan, black, white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZRD_4
+filename: simbolo_ZRD_4.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Network (machines that woke up). EXACT SUBJECT: a loudspeaker grille sending out sound waves. COLOURS: cold cyan, black, white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZRD_5
+filename: simbolo_ZRD_5.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Network (machines that woke up). EXACT SUBJECT: a perfect hexagon broken into a lattice of small cells. COLOURS: cold cyan, black, white.
+transparent_background: true
+
+# --- ZSL: New Seleucia (Hellenistic kingdom around Babylon) ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZSL_1
+filename: simbolo_ZSL_1.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of New Seleucia (Hellenistic kingdom around Babylon). EXACT SUBJECT: the Seleucid anchor. COLOURS: antique gold, lapis blue, sand.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZSL_2
+filename: simbolo_ZSL_2.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of New Seleucia (Hellenistic kingdom around Babylon). EXACT SUBJECT: a war elephant in profile carrying a small tower. COLOURS: antique gold, lapis blue, sand.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZSL_3
+filename: simbolo_ZSL_3.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of New Seleucia (Hellenistic kingdom around Babylon). EXACT SUBJECT: a stepped ziggurat with a Greek crested helmet on top. COLOURS: antique gold, lapis blue, sand.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZSL_4
+filename: simbolo_ZSL_4.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of New Seleucia (Hellenistic kingdom around Babylon). EXACT SUBJECT: a horned horse head. COLOURS: antique gold, lapis blue, sand.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZSL_5
+filename: simbolo_ZSL_5.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of New Seleucia (Hellenistic kingdom around Babylon). EXACT SUBJECT: a date palm crossed with a long spear. COLOURS: antique gold, lapis blue, sand.
+transparent_background: true
+
+# --- ZAN: the Lawless Lands (militias and walled villages) ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAN_1
+filename: simbolo_ZAN_1.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Lawless Lands (militias and walled villages). EXACT SUBJECT: the gate of a walled village. COLOURS: rusty iron, dust yellow, faded red.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAN_2
+filename: simbolo_ZAN_2.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Lawless Lands (militias and walled villages). EXACT SUBJECT: a sheriff star cut from scrap metal. COLOURS: rusty iron, dust yellow, faded red.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAN_3
+filename: simbolo_ZAN_3.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Lawless Lands (militias and walled villages). EXACT SUBJECT: a horse skull. COLOURS: rusty iron, dust yellow, faded red.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAN_4
+filename: simbolo_ZAN_4.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Lawless Lands (militias and walled villages). EXACT SUBJECT: a round road sign riddled with bullet holes, blank. COLOURS: rusty iron, dust yellow, faded red.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZAN_5
+filename: simbolo_ZAN_5.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Lawless Lands (militias and walled villages). EXACT SUBJECT: a ring of barbed wire. COLOURS: rusty iron, dust yellow, faded red.
+transparent_background: true
+
+# --- ZWE: the Warlords of Eurasia ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWE_1
+filename: simbolo_ZWE_1.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of Eurasia. EXACT SUBJECT: a wolf head howling. COLOURS: frost white, rust, charcoal.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWE_2
+filename: simbolo_ZWE_2.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of Eurasia. EXACT SUBJECT: a steppe horse wearing an armour plate. COLOURS: frost white, rust, charcoal.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWE_3
+filename: simbolo_ZWE_3.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of Eurasia. EXACT SUBJECT: a snowflake made of six bayonets. COLOURS: frost white, rust, charcoal.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWE_4
+filename: simbolo_ZWE_4.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of Eurasia. EXACT SUBJECT: a bear claw mark of four scratches. COLOURS: frost white, rust, charcoal.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWE_5
+filename: simbolo_ZWE_5.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of Eurasia. EXACT SUBJECT: a fur hat over two crossed rifles. COLOURS: frost white, rust, charcoal.
+transparent_background: true
+
+# --- ZWI: the Warlords of Hindustan ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWI_1
+filename: simbolo_ZWI_1.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of Hindustan. EXACT SUBJECT: a tiger head. COLOURS: saffron, deep maroon, bronze.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWI_2
+filename: simbolo_ZWI_2.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of Hindustan. EXACT SUBJECT: a fortress gate with two elephant tusks. COLOURS: saffron, deep maroon, bronze.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWI_3
+filename: simbolo_ZWI_3.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of Hindustan. EXACT SUBJECT: a stepped temple tower with a cannon at its foot. COLOURS: saffron, deep maroon, bronze.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWI_4
+filename: simbolo_ZWI_4.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of Hindustan. EXACT SUBJECT: a chakram throwing ring. COLOURS: saffron, deep maroon, bronze.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWI_5
+filename: simbolo_ZWI_5.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of Hindustan. EXACT SUBJECT: a cobra coiled and raised. COLOURS: saffron, deep maroon, bronze.
+transparent_background: true
+
+# --- ZWM: the Neyed (desert warlords of Arabia) ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWM_1
+filename: simbolo_ZWM_1.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neyed (desert warlords of Arabia). EXACT SUBJECT: a hunting falcon with spread wings. COLOURS: sand, turquoise, black.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWM_2
+filename: simbolo_ZWM_2.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neyed (desert warlords of Arabia). EXACT SUBJECT: a curved dagger stuck in a dune. COLOURS: sand, turquoise, black.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWM_3
+filename: simbolo_ZWM_3.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neyed (desert warlords of Arabia). EXACT SUBJECT: a camel skull. COLOURS: sand, turquoise, black.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWM_4
+filename: simbolo_ZWM_4.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neyed (desert warlords of Arabia). EXACT SUBJECT: a burning oil derrick. COLOURS: sand, turquoise, black.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWM_5
+filename: simbolo_ZWM_5.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Neyed (desert warlords of Arabia). EXACT SUBJECT: a desert scorpion. COLOURS: sand, turquoise, black.
+transparent_background: true
+
+# --- ZWB: the Warlords of the Amazon ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWB_1
+filename: simbolo_ZWB_1.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of the Amazon. EXACT SUBJECT: a harpy eagle head. COLOURS: jungle green, blood red, bone white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWB_2
+filename: simbolo_ZWB_2.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of the Amazon. EXACT SUBJECT: a machete crossed with a canoe paddle. COLOURS: jungle green, blood red, bone white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWB_3
+filename: simbolo_ZWB_3.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of the Amazon. EXACT SUBJECT: a poison dart frog. COLOURS: jungle green, blood red, bone white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWB_4
+filename: simbolo_ZWB_4.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of the Amazon. EXACT SUBJECT: an anaconda curled in a ring. COLOURS: jungle green, blood red, bone white.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZWB_5
+filename: simbolo_ZWB_5.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of the Warlords of the Amazon. EXACT SUBJECT: three canopy trees with a rifle across them. COLOURS: jungle green, blood red, bone white.
+transparent_background: true
+
+# --- ZSG: Gaia's Sanctuary (the protected rainforest) ---
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZSG_1
+filename: simbolo_ZSG_1.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of Gaia's Sanctuary (the protected rainforest). EXACT SUBJECT: a ceiba tree with its roots forming a circle. COLOURS: forest green, river blue, wood brown.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZSG_2
+filename: simbolo_ZSG_2.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of Gaia's Sanctuary (the protected rainforest). EXACT SUBJECT: a forest ranger badge in the shape of a leaf. COLOURS: forest green, river blue, wood brown.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZSG_3
+filename: simbolo_ZSG_3.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of Gaia's Sanctuary (the protected rainforest). EXACT SUBJECT: a capybara in profile. COLOURS: forest green, river blue, wood brown.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZSG_4
+filename: simbolo_ZSG_4.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of Gaia's Sanctuary (the protected rainforest). EXACT SUBJECT: a jaguar paw print. COLOURS: forest green, river blue, wood brown.
+transparent_background: true
+
+ASSET_REQUEST
+type: ui_icon
+id: simbolo_ZSG_5
+filename: simbolo_ZSG_5.png
+size: 512x512
+style: a DIVISION INSIGNIA for a strategy game: ONE small round or shield-shaped military badge, an enamel-and-metal emblem seen straight-on, bold simple symbol, strong contrast, the colours given, readable at 40x30 pixels; transparent background, no text, no letters, no numbers, no watermark
+description: WHAT: division symbol of Gaia's Sanctuary (the protected rainforest). EXACT SUBJECT: a water drop holding a small leaf. COLOURS: forest green, river blue, wood brown.
+transparent_background: true
