@@ -9,7 +9,7 @@ import sys
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-from PIL import Image
+from PIL import Image, ImageOps
 
 RAIZ = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ))
@@ -114,6 +114,10 @@ def foto(pieza, salida, desde=(-.62, .8, .46)):
     sc.render.resolution_x, sc.render.resolution_y = TAM
     sc.render.filepath = str(pathlib.Path(salida) / f"{pieza}.png")
     bpy.ops.render.render(write_still=True)
+    # el juego usa los ejes al revés que Blender (mano izquierda): sin dar vuelta la foto, los números salen espejados
+    f = Image.open(sc.render.filepath)
+    f.load()
+    ImageOps.mirror(f).save(sc.render.filepath)
     print(f"DATO {pieza} tris={tris} textura={lado} medida={d[0]:.1f}x{d[1]:.1f}x{d[2]:.1f}", flush=True)
 
 

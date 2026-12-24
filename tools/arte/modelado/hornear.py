@@ -301,6 +301,12 @@ def hornear(ob, salida, lado, muestras):
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
     sc.render.bake.margin = 4
+    # la pintura (material "linea") se aparta mientras se hornea: si no, su sombra queda en la chapa y, como las dos
+    # bandas del casco comparten textura, aparece el número del otro lado como un fantasma
+    pintura = list(MATS).index("linea") if "linea" in MATS else -1
+    aparte = sorted({i for q in ob.data.polygons if q.material_index == pintura for i in q.vertices})
+    for i in aparte:
+        ob.data.vertices[i].co.z += 200.
     imgs = {}
     for canal in (*CANALES, "normal"):
         img = bpy.data.images.new(canal, lado, lado, alpha=False)
@@ -321,6 +327,8 @@ def hornear(ob, salida, lado, muestras):
         img.save()
         imgs[canal] = img
         print("horneado", canal, flush=True)
+    for i in aparte:
+        ob.data.vertices[i].co.z -= 200.
     # material final con lo horneado (lo mismo que va al juego)
     m = bpy.data.materials.new("final")
     m.use_nodes = True
