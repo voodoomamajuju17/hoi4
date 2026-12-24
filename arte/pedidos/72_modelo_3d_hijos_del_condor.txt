@@ -1,0 +1,73 @@
+# 1 PEDIDO - LOS HIJOS DEL CÓNDOR, LA TROPA (2026-12-24)
+# Pedido: "la unidad única son los paracaidistas más que un avión". Hoy en el mapa se ven iguales a la infantería común del NAS.
+# El avión lo hizo Claude y queda como transporte; esto es la gente. Para ChatGPT con Blender.
+#
+# PARA EL USUARIO: pegá todo lo que sigue abajo de estas líneas y adjuntá la imagen referencias/hijos_del_condor_guia.png.
+# (Para Claude, al conectar: pieza NAS_paracaidista; falta "paratrooper" en ESCALA de modelos.py y el sprite propio del batallón.)
+
+MODEL_REQUEST
+id: NAS_paracaidista
+entity: NAS_paratrooper_entity
+reference_image: referencias/hijos_del_condor_guia.png
+
+WHAT IT IS
+A squad of THREE elite Andean paratroopers of the year 2100, for a Hearts of Iron IV mod. They jump from six thousand
+metres with a rigid carbon wing on their back, glide in silence and land behind the enemy. Believable near-future
+military equipment, serious and imposing. Not fantasy, not a superhero, not a toy.
+
+HOW TO USE THE REFERENCE IMAGE
+- Panel 1: the quality level to match or beat (real human proportions, layered clothing, different faces).
+- Panel 2: mountain troops of the same army. The new squad must NOT be mistaken for them: no brown camouflage, no round
+  amber goggles, no mechanical bird.
+- Panel 3: the rigid wing. Copy its shape, colours and sun emblem. The soldier in that panel is a crude placeholder:
+  IGNORE the body completely, do not copy it.
+- Panel 4: their aircraft. Same family of colours and the same stepped woven pattern.
+
+THE THREE FIGURES (each one clearly different)
+1. The jump leader, standing. Helmet visor raised, face visible: weathered, high-altitude skin, about 45 years old.
+   Compact carbine across the chest, small altimeter on the forearm. Wing FOLDED on the back like a tall narrow pack.
+2. The machine gunner, one knee on the ground. Visor closed, light machine gun ready. Wing FOLDED on the back.
+3. The one who is still landing: gliding just above and behind the other two, body almost horizontal, wing fully OPEN,
+   carbine strapped to the chest, hands on the wing grips. This figure is the signature of the unit and has to be read
+   from far away: wingspan about 3.4 m, lowest point about 2.3 m above the ground, never touching the other two.
+
+SUIT
+- Pressurised high-altitude jump suit, slate blue-grey, matte fabric with real folds and seams. Close fitting, not bulky.
+- Closed jump helmet, stone cream, with one large MIRRORED GOLD visor and a short oxygen mask with a hose to the chest.
+  The gold visor is what tells them apart from every other unit.
+- Light armour plates in stone cream on chest, shoulders, knees and shins. Harness and buckles in dark leather and steel.
+- A wide woven sash across the chest: deep red with stepped Andean pattern in ochre, turquoise and cream.
+- Small gold sun with a stepped cross (chakana) on the left shoulder plate.
+- Tall lace-up boots with ankle braces.
+
+WING (rigid, one piece per side, crescent shaped, pointed tips swept back)
+- Dark slate carbon centre with the gold sun, one ochre stripe, a cream panel, turquoise tips. Thin aerofoil.
+- Smooth surfaces and panel lines. NO feathers, NO beak, NO bird face, NO wooden or cloth wing.
+
+AVOID
+Block-shaped bodies, cylinders for arms, identical poses, thick toy proportions, glowing neon lines, parachute canopies,
+capes, text or numbers.
+
+TECHNICAL
+- Blender, exported with the Paradox exporter (io_pdx_mesh) to .mesh and .anim. Also deliver the .blend and a 3/4 view
+  render as vista.png. Front faces +Y, scale in metres, soldier 1.8 m tall, feet at Z = 0. Shader PdxMeshStandard.
+- 15,000 to 17,000 triangles for the whole squad, weapons and wings included. One mesh, one material.
+- Smooth shading on bodies and cloth (auto smooth 30 to 40 degrees); hard edges only on plates, wings and weapons.
+- Textures 1024x1024, baked to PNG: NAS_paracaidista_color, _normal (OpenGL), _roughness, _metallic. The normal map must
+  show folds, seams, straps and plate edges; if it looks flat and evenly purple it is wrong. Different roughness per
+  material: matte fabric, half-matte leather, polished visor. Bake ambient occlusion softly into the colour.
+- MAXIMUM 50 bones in total (hard limit of the game engine). Suggested: 1 root, 15 per figure (hips, chest, head, upper
+  arm, forearm and hand x2, thigh, shin and foot x2) and 2 for the open wing of figure 3. Total 48. No finger bones.
+  Weapons are bound to the hand bone; the folded wings are bound to the chest bone.
+- Animations at 24 fps, each one loops without a jump except die:
+  idle   96 frames. 1 and 2 breathe, look around, shift their weight. 3 hovers in place, gentle roll of the wing.
+  move   32 frames. 1 and 2 run low with real leg movement (thigh, shin and foot, no sliding). 3 glides above them.
+  attack 48 frames. 1 and 2 fire in short bursts with recoil. 3 dips the nose and swoops slightly, then returns.
+  die    48 frames. 1 and 2 fall to the ground, 3 loses the wing and drops. Does not loop.
+- Deliver in one .zip:
+  gfx/models/units/NAS_paracaidista/ (mesh, anims and textures), gfx/entities/NAS_paracaidista.asset with the entity
+  NAS_paratrooper_entity, NAS_paracaidista.blend and vista.png.
+
+BEFORE DELIVERING, CHECK
+Count the bones (50 or fewer). Render the three figures from the front, the side and above. No limb goes through a plate, a
+weapon or a wing. In every animation the feet stay on the ground when they should and the hands stay on the weapon.
