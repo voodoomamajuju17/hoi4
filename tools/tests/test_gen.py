@@ -2866,6 +2866,8 @@ def test_espiritus() -> None:
                     continue
                 lugares = 6 - 2 - (1 if tag in datos["mecanicas"] else 0)
                 check(f"{tag}: a lo sumo {lugares} espiritus propios a la vista ({ids})", len(ids) <= lugares)
+            check("Liberculto: Apóstoles sobre Ruedas se ve en el panel (no va adentro de Legado)",
+                  "ZAN_apostoles_sobre_ruedas" in visibles.get("ZAN", []) and "ZAN_la_gran_ofensiva" not in visibles.get("ZAN", []))
             dm = pdx.parse((mod / "common/dynamic_modifiers/meganations_dynamic_modifiers.txt").read_text(encoding="utf-8"))
             nombres = {str(k) for k, _ in dm.entries}
             check("la mecanica de la ASC en uno solo", "ASC_mod_nacion" in nombres and "ASC_mod_red_de_computo" not in nombres)
@@ -3015,6 +3017,9 @@ def test_modelos_3d() -> None:
     _dup = sorted({n for n in _nombres if _nombres.count(n) > 1})
     check("modelos: ninguna entidad definida en dos piezas (el Dragón del Gran Canal sigue siendo el cañón de China)",
           not _dup and "SHD_railway_gun_entity" in _nombres and "COMUN_railway_gun_entity" in _nombres, str(_dup))
+    # 2026-12-24 ("hacé un mecanizado y un motorizado del Liberculto"): llevan el tag del estado, como su infantería
+    check("modelos: el Liberculto tiene infantería, motorizado y mecanizado propios",
+          {f"MN_LIBERCULTO_{x}_entity" for x in ("infantry", "motorized", "mechanized")} <= set(_nombres))
     # 2026-11-24 ("chequeá cada modelado nuevo 3D, que no haya posibilidad de que den problemas"): los trenes, los
     # edificios, las ciudades y los monumentos del mundo 2100 pasan la auditoría (mallas, texturas DDS que el juego
     # lee, meshsettings, animaciones con su esqueleto, entidades)
@@ -3966,6 +3971,16 @@ def test_anarquias_finales() -> None:
               and arbol.count("id = ZAN_r_") == 10 and arbol.count("id = ZAN_l_") == 10
               and arbol.count("has_country_flag = ZAN_republica_ultima") == 10)
         se = " ".join((mod / "common/scripted_effects/meganations_effects.txt").read_text(encoding="utf-8-sig").split())
+        # 2026-12-24 ("un nuevo espíritu en el Liberculto": moral, y ataque y organización a caballería, motorizada y mecanizada)
+        lib = se[se.find("ZAN_formar_liberculto = {"):][:900]
+        bat = " ".join((mod / "common/technologies/meganations_batallones.txt").read_text(encoding="utf-8").split())
+        ide = " ".join((mod / "common/ideas/ZAN_ideas.txt").read_text(encoding="utf-8").split())
+        ide = ide[ide.find("ZAN_apostoles_sobre_ruedas = {"):][:420]
+        check("Liberculto: al formarse recibe Apóstoles sobre Ruedas y la organización de sus batallones",
+              "add_ideas = ZAN_apostoles_sobre_ruedas" in lib and "ZAN_apostoles_sobre_ruedas_batallones = 1" in lib
+              and all(f"{u} = {{ max_organisation = 10 }}" in bat and f"{u}_attack_factor = 0.2" in ide
+                      for u in ("cavalry", "motorized", "mechanized"))
+              and "army_morale_factor = 0.5" in ide and "allow = { always = no }" in bat, lib + bat + ide)
         k = se.find("ZAN_formar_estado_comun = {")
         check("Tierras Sin Ley: al formarse, paz con todos, justificarles cuesta el doble y su arbol nuevo",
               "every_enemy_country = { white_peace = ROOT }" in se[k:k + 800] and "ZAN_mod_estado" in se[k:k + 800]

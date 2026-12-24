@@ -224,6 +224,14 @@ def emit(ctx: BuildContext) -> None:
         # 2026-11-12 ("sacá El Líder como espíritu visible"): ya no ocupa lugar (ver _lider_oculto)
         lugares = SLOTS - len(RESUMEN) - (1 if tag in con_mecanica else 0)
         identidad.update(lista[:lugares])
+    # 2026-12-24 ("poné un nuevo espíritu en el Liberculto"): uno que llega con la partida y lleva `visible: true` en
+    # 05_ideas.yaml ocupa un lugar de identidad que haya quedado libre, en vez de ir adentro de Legado
+    from .ideas import ideas_of
+    for c in ctx.spec.countries:
+        lugares = SLOTS - len(RESUMEN) - (1 if c.tag in con_mecanica else 0)
+        for idea in ideas_of(ctx, c.tag):
+            if idea.get("visible") and sum(i.startswith(f"{c.tag}_") for i in identidad) < lugares:
+                identidad.add(idea["id"])
 
     # cuáles se quitan o son temporales (van a Coyuntura) y cuáles quedan para siempre (Legado)
     quita = re.compile(r"\bremove_ideas\s*=\s*(\{[^{}]*\}|\w+)|\bremove_idea\s*=\s*(\w+)")

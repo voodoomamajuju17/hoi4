@@ -530,6 +530,8 @@ decisions:
     effects:
     - {effect: flag, value: ZAN_liberculto}
     - {effect: cosmetic_tag, value: MN_LIBERCULTO}
+    - {effect: add_ideas, value: ZAN_apostoles_sobre_ruedas}
+    - {effect: tech, value: ZAN_apostoles_sobre_ruedas_batallones}
     - {effect: recruit, character: ZAN_lib_profeta_rand}
     - {effect: promote, character: ZAN_lib_profeta_rand}
     - {effect: recruit, character: ZAN_lib_gen_mises}

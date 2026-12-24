@@ -20,7 +20,7 @@ import re
 
 from ..context import BuildContext
 from ..errors import SpecError
-from ..pdx import Block, Quoted
+from ..pdx import Block, Quoted, banner_for
 
 SOURCE = "spec/05_ideas.yaml"
 LOC_FILE = "meganations_ideas"
@@ -119,6 +119,19 @@ def _generic_picture(modifiers: dict, idea_sprites: list[str]) -> str | None:
     return fallback[0][len("GFX_idea_"):]
 
 
+def _tecnologia_batallones(ctx: BuildContext, idea: dict) -> str:
+    """2026-12-24 ("plus en ataque y organización en caballería, mecanizado y motorizado"): el juego no tiene un modificador
+    de organización por tipo de batallón; se da como en las doctrinas, con una tecnología. <id>_batallones no tiene carpeta
+    ni se investiga: la da (set_technology) lo mismo que da el espíritu. Spec: batallones: {cavalry: {max_organisation: 10}}"""
+    tid = f"{idea['id']}_batallones"
+    ctx.loc.define_and_reference(tid, en=idea["name"]["english"], es=idea["name"]["spanish"], file=LOC_FILE, origin=f"ideas:{tid}")
+    ctx.loc.define_and_reference(f"{tid}_desc", en=idea["desc"]["english"], es=idea["desc"]["spanish"], file=LOC_FILE,
+                                 origin=f"ideas:{tid}")
+    cuerpo = "".join(f"\t\t{u} = {{ " + " ".join(f"{k} = {v}" for k, v in st.items()) + " }\n" for u, st in idea["batallones"].items())
+    return (f"\t{tid} = {{\n{cuerpo}\t\tresearch_cost = 1\n\t\tstart_year = 2100\n\t\tallow = {{ always = no }}\n"
+            f"\t\tai_will_do = {{ factor = 0 }}\n\t}}\n")
+
+
 def emit(ctx: BuildContext) -> None:
     modifiers_used: dict[str, str] = {}
     seen: set[str] = set()
@@ -129,6 +142,7 @@ def emit(ctx: BuildContext) -> None:
     repo = ctx.spec.root.parent
     sprites = Block()
     pictures = {"propia": 0, "generica": 0, "ninguna": 0}
+    batallones: list[str] = []
 
     for country in ctx.spec.countries:
         ideas = ideas_of(ctx, country.tag)
@@ -203,6 +217,8 @@ def emit(ctx: BuildContext) -> None:
             if not idea.get("hidden"):
                 group.add(ctx.loc.reference(iid, f"ideas:{iid}"), body)
 
+            if idea.get("batallones"):
+                batallones.append(_tecnologia_batallones(ctx, idea))
             desc = idea.get("desc")
             if not isinstance(desc, dict):
                 raise SpecError(f"{iid}: falta desc en EN y ES (TN007)", where="05_ideas.yaml")
@@ -222,6 +238,9 @@ def emit(ctx: BuildContext) -> None:
         root.add("ideas", country_block)
         ctx.write_script(f"common/ideas/{country.tag}_ideas.txt", root, source=SOURCE)
 
+    if batallones:
+        ctx.write_text("common/technologies/meganations_batallones.txt",
+                       banner_for(SOURCE) + "technologies = {\n" + "".join(batallones) + "}\n")
     if sprites.entries:
         root = Block()
         root.add("spriteTypes", sprites)

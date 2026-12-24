@@ -934,6 +934,7 @@ iconos:
   ZAN_mod_silos: {dibujo: "a full grain silo with a bunker door"}
   ZAN_mod_ultima_republica: {dibujo: "a laurel-crowned stone column in a ring of stars"}
   ZAN_mod_ciberpredicadores: {dibujo: "a microphone with a glowing circuit cross"}
+  ZAN_apostoles_sobre_ruedas: {dibujo: "a black armoured truck with a bell on its roof and red sun rays behind"}
   ZAN_mod_voluntarios: {dibujo: "a recruitment drum with a yellow ribbon"}
   ZAN_mod_drones_de_la_fe: {dibujo: "a drone with a halo"}
   ZAN_mod_ataque_preventivo: {dibujo: "a yellow arrow piercing a wall"}
