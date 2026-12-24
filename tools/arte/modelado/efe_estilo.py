@@ -177,8 +177,9 @@ def salida(o, x, y, z, w, L, h, incl=.25):
 
 # -- misiles -------------------------------------------------------------------------------------------
 
-def misil(o, L=2.2, r=.17, aletas=True):
-    """Misil con la llama puesta; origen en el centro, nariz +Y. Vive escondido en el tubo hasta que sale."""
+def misil(o, L=2.2, r=.17, aletas=True, adentro=False):
+    """Misil con la llama puesta; origen en el centro, nariz +Y. Vive escondido en el tubo hasta que sale.
+    adentro: la llama se guarda dentro del misil (los colgados de un avión se ven en reposo) y la saca Salva(adentro=.8 * L)."""
     o.en("misil", "misil")
     o.torno((0, 0, 0), [(r * .5, -L * .5), (r * .8, -L * .48), (r, -L * .42), (r, L * .22), (r * .82, L * .36), (r * .45, L * .46), (.01, L * .5)][::1], "misil", "y", 10)
     o.cil((0, L * .16, 0), r * 1.04, L * .04, "naranja", "y", 10); o.cil((0, -L * .3, 0), r * 1.04, L * .03, "grafito", "y", 10)
@@ -187,7 +188,8 @@ def misil(o, L=2.2, r=.17, aletas=True):
         q = [V([c * a, b, s * a]) for a, b in ((r * .9, -L * .24), (r * 2.3, -L * .38), (r * 2.3, -L * .46), (r * .9, -L * .46))]
         o.malla(q, [(0, 1, 2, 3), (3, 2, 1, 0)], "casco2")
     o.en("llama", "llama")
-    o.torno((0, 0, 0), [(.02, -L * 1.25), (r * .7, -L * .85), (r * 1.05, -L * .62), (r * .6, -L * .5)], "llama", "y", 8)
+    d, q = (L * .8, .72) if adentro else (0, 1.)
+    o.torno((0, d, 0), [(.02, -L * 1.25), (r * .7 * q, -L * .85), (r * 1.05 * q, -L * .62), (r * .6 * q, -L * .5)], "llama", "y", 8)
 
 
 class Salva:
@@ -196,8 +198,8 @@ class Salva:
     lista: [(nombre, punto de reposo, inclinación de salida, rumbo, cuadro, bisagra, eje, grados)]. Sin bisagra (None) no hay tapa.
     fijo: el misil se ve colgado en reposo (aviones); si no, en reposo está escondido y achicado."""
 
-    def __init__(self, lista, e=1., rumbo_final=8., vuelo=34, v0=.35, v1=3.4, caida=0., fijo=False, padre="hull", giro=(6, 22)):
-        self.__dict__.update(lista=lista, e=e, fin=rumbo_final, vuelo=vuelo, v0=v0, v1=v1, caida=caida, fijo=fijo, padre=padre, giro=giro)
+    def __init__(self, lista, e=1., rumbo_final=8., vuelo=34, v0=.35, v1=3.4, caida=0., fijo=False, padre="hull", giro=(6, 22), adentro=0.):
+        self.__dict__.update(lista=lista, e=e, fin=rumbo_final, vuelo=vuelo, v0=v0, v1=v1, caida=caida, fijo=fijo, padre=padre, giro=giro, adentro=adentro)
 
     def colocar(self, o):
         M = [(mat(rot("z", it[3]) @ rot("x", it[2]) * self.e, it[1]), suf(it[0])) for it in self.lista]
@@ -243,7 +245,11 @@ class Salva:
             else:
                 s = .02
             p[f"misil_{n}"] = (r, tuple(d), s)
-            p[f"llama_{n}"] = (np.eye(3), (0, 0, 0), 1. if vivo and (not self.caida or t > 6) else .02)
+            prende = vivo and (not self.caida or t > 6)
+            if self.adentro:
+                p[f"llama_{n}"] = (np.eye(3), tuple(Rz @ rot("x", inc) @ V([0, -self.adentro * self.e if prende else 0., 0])))
+            else:
+                p[f"llama_{n}"] = (np.eye(3), (0, 0, 0), 1. if prende else .02)
             if bis is not None:
                 k = 0.
                 if a == "attack":

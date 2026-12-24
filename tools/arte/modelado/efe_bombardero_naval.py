@@ -9,7 +9,7 @@ F = [(15.6, .05, .25, .4, 1.), (14.4, .62, -.3, .95, .9), (12.4, 1.15, -.75, 1.7
 ALA = [(1.2, 5.6, -3.4, 1.55, 1.15), (3.6, 4.7, -3.0, 2.35, 1.05), (6.4, 3.4, -2.7, 3.05, .85), (9.5, 1.4, -3.0, 2.85, .62), (13.5, -1.6, -4.4, 2.2, .42), (16.8, -4.6, -6.3, 1.55, .26), (18.4, -6.6, -7.4, 1.2, .1)]
 PIL = {"A": (5.4, 1.2, 1.55), "B": (8.4, .2, 1.65)}               # x, y del centro, z del misil
 SAL = Salva([(f"{n}{'D' if s > 0 else 'I'}", (s * x, y, z - .35), 0, 0, c, None, "x", 0) for n, s, c in (("A", 1, 8), ("A", -1, 14), ("B", 1, 30), ("B", -1, 36)) for x, y, z in (PIL[n],)],
-            rumbo_final=-3., vuelo=34, v0=.5, v1=3.2, caida=1.6, fijo=True, giro=(8, 20))
+            rumbo_final=-3., vuelo=34, v0=.5, v1=3.2, caida=1.6, fijo=True, giro=(8, 20), adentro=.8 * 5.4)
 MX, MY, MZ = 4.55, .9, 4.35                                       # turbinas
 ANIMS = {"idle": 96, "move": 48, "attack": 96}
 
@@ -75,7 +75,7 @@ def construir():
     P = {"D": (MX, MY, MZ), "I": (-MX, MY, MZ)}
     o.copias["motor"] = [(mat(None, p), igual) for p in P.values()]
     o.copias["fan"] = [(mat(None, p), suf(k)) for k, p in P.items()]
-    misil(o, 5.4, .4)
+    misil(o, 5.4, .4, adentro=True)
     SAL.colocar(o)
     o.libres |= {"fan"}                                          # los álabes se hornean fuera del túnel, a la luz
     return o
