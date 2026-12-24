@@ -118,14 +118,14 @@ def numero(o, p, der, arr, texto, h, m="linea", g=.03):
             o.malla([q, q + der * a, q + der * a + arr * b, q + arr * b], [(0, 1, 2, 3)], m)
 
 
-def matricula(o, casco, y, u, texto, h):
-    """El mismo número en las dos bandas, siempre derecho (no puede ir en un juego espejado)."""
+def matricula(o, casco, y, u, texto, h, dx=0., m="linea", g=.02):
+    """El mismo número en las dos bandas, siempre derecho (no puede ir en un juego espejado). dx: corrimiento de un casco lateral; g: altura sobre la chapa."""
     e, k = V([-1., 1, 1]), len(texto)
     for i, c in enumerate(texto):
         p, n, a, b = casco.marco(y + h * .78 * i, u)
-        numero(o, p, a, b, c, h, g=.02)
+        numero(o, p + X * dx, a, b, c, h, m, g=g)
         p, n, a, b = casco.marco(y + h * .78 * (k - 1 - i) + h * .55, u)
-        numero(o, p * e, -a * e, b * e, c, h, g=.02)
+        numero(o, (p + X * dx) * e, -a * e, b * e, c, h, m, g=g)
 
 
 # -- superestructura --------------------------------------------------------------------------------

@@ -34,5 +34,10 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
 - Lo que se copia espejado no puede tener piezas centradas en x = 0: quedan dos caras en el mismo lugar y el horneado sale negro.
 - `duplicadas.py <modulo>` avisa si pasa.
 - Flota del SHD: `shd_estilo.py` (materiales) y `shd_<barco>.py`.
+- Flota de la ASC: `asc_estilo.py` (paleta hueso, grafito y carmesí; `torre_ojo`, `torre_cuna`, `blindaje`, `panelear`, `chimenea`,
+  `celosia`, `plato`, `ala` y `ronda`) y un módulo `asc_*` por barco. Son barcos sin tripulación: nada de ventanas de puente. Ojo con
+  morros claros más lentes rojas: el primer submarino parecía un tiburón de dibujitos.
+- Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no
+  sobre una junta.
 
 `catalogo.py <salida> <pieza> ...` fotografía las piezas ya instaladas, todas con la misma luz, para compararlas.

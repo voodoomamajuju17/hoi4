@@ -301,10 +301,10 @@ def hornear(ob, salida, lado, muestras):
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
     sc.render.bake.margin = 4
-    # la pintura (material "linea") se aparta mientras se hornea: si no, su sombra queda en la chapa y, como las dos
+    # la pintura (material "linea" o con pin=True) se aparta mientras se hornea: si no, su sombra queda en la chapa y, como las dos
     # bandas del casco comparten textura, aparece el número del otro lado como un fantasma
-    pintura = list(MATS).index("linea") if "linea" in MATS else -1
-    aparte = sorted({i for q in ob.data.polygons if q.material_index == pintura for i in q.vertices})
+    pintura = {i for i, (n, d) in enumerate(MATS.items()) if n == "linea" or d.get("pin")}
+    aparte = sorted({i for q in ob.data.polygons if q.material_index in pintura for i in q.vertices})
     for i in aparte:
         ob.data.vertices[i].co.z += 200.
     imgs = {}
