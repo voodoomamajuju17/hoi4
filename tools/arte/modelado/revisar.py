@@ -79,7 +79,7 @@ def main(carpeta, pieza, salida):
         z = np.array([.42, .42, .8]); z /= np.linalg.norm(z)
         x = np.cross([0, 1, 0], z); x /= np.linalg.norm(x)
         y = np.cross(z, x)
-        e = 520 / 46
+        e = 520 / max(46, 1.02 * max(np.ptp(np.concatenate([np.array(m.props["p"][1]).reshape(-1, 3) for m in mallas]), axis=0)))
         X = (300 + P @ x * e).astype(int); Y = (215 - (P @ y - 2) * e).astype(int)
         ok = (X >= 0) & (X < 600) & (Y >= 0) & (Y < 400)
         im = np.full((400, 600, 3), 70, np.uint8)

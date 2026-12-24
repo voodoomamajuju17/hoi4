@@ -17,3 +17,18 @@ Hace falta Blender como módulo de Python (solo para modelar; el build del mod n
 Módulos: nre_castrum, fcu_monopoly, hsn_kraken, apf_zimbabue, zwe_hetman, zwm_pozo, zal_stonehenge, zwb_sumauma.
 `reexportar.py <blend> <glb>` saca el GLB de nuevo sin hornear.
 Topes: 50 huesos con la raíz, 65.535 vértices por malla (el exportador la parte solo). Si una chapa no se ve, `hornear.py` avisa la línea.
+
+## Barcos
+
+`naval.py` es el kit de las flotas: `Nave` (casco por cuadernas, con listones, placas y puntos sobre el costado),
+`techo`/`pagoda`, `vela` (junco de listones), `torre_riel`, `celdas`, `radar`, `cabeza_dragon`, `escamas`, `cuerno` y
+`pose_nave` (mecida, retroceso, velas, radar). La flotación es z = 0 y el calado queda debajo.
+
+- Un módulo de barco define `MAR = True` (el horneado lo muestra sobre el agua) y `TEXTURAS = (2048, 1024, 1024)`
+  (color, relieve y brillo: 5,6 MB por barco en vez de 14).
+- `ba=0.` en un material le saca el barro de las unidades de tierra.
+- El largo va en unidades de taller: el build lleva cada barco a la medida de su tipo (`ESCALA` en `emitters/modelos.py`).
+- Lo que se copia espejado no puede tener piezas centradas en x = 0: quedan dos caras en el mismo lugar y el horneado sale negro.
+- Flota del SHD: `shd_estilo.py` (materiales) y `shd_<barco>.py`.
+
+`catalogo.py <salida> <pieza> ...` fotografía las piezas ya instaladas, todas con la misma luz, para compararlas.

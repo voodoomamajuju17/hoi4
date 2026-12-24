@@ -17,11 +17,13 @@ from tools.arte.materiales_modelos import a_paradox
 FUEGO = "light_tank_attack_barrel_particle"
 
 
-def comprimir(dds: pathlib.Path, formato: str) -> None:
+def comprimir(dds: pathlib.Path, formato: str, lado: int = 0) -> None:
     """DDS sin comprimir -> DXT1/DXT5 con todos sus niveles (2048: 22 MB -> 2,8 o 5,6, como las otras fortalezas)."""
     img = Image.open(dds).convert("RGBA")
     if formato == "DXT1":
         img = img.convert("RGB")
+    if lado and lado < img.width:
+        img = img.resize((lado, lado), Image.BOX)
     cuerpo, n, a = b"", 0, img
     w, h = img.size
     while True:
@@ -54,10 +56,11 @@ def main(carpeta, modulo, pieza, entidad, destino):
     orm = Image.open(carpeta / "orm.png").convert("RGB")
     a_paradox(Image.open(carpeta / "color.png"), Image.open(carpeta / "normal.png"), orm.getchannel("G"),
               orm.getchannel("B"), uni, pieza)
-    for suf, fmt in (("diffuse", "DXT1"), ("normal", "DXT5"), ("specular", "DXT5")):
-        comprimir(uni / f"{pieza}_{suf}.dds", fmt)
     sys.path.insert(0, str(pathlib.Path(__file__).parent))
     mod = importlib.import_module(modulo)
+    lados = getattr(mod, "TEXTURAS", (0, 0, 0))       # los barcos: color a 2048 y relieve y brillo a 1024
+    for suf, fmt, lado in zip(("diffuse", "normal", "specular"), ("DXT1", "DXT5", "DXT5"), lados):
+        comprimir(uni / f"{pieza}_{suf}.dds", fmt, lado)
     # estados con humo y fogonazos, como las otras fortalezas
     f = ent / f"{pieza}.asset"
     s = f.read_text(encoding="utf-8")

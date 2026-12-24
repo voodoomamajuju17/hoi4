@@ -111,7 +111,7 @@ def material(nombre, d):
     vert = N.n("ShaderNodeVectorMath", {0: pos, 1: (4.5, 4.5, .35)}, operation="MULTIPLY").outputs[0]
     chorro = N.m("MULTIPLY", N.paso(N.ruido(vert, 1.3, 3), .55, .75), N.paso(N.m("ABSOLUTE", sn[2]), .75, .4))
     # barro: abajo y en las orugas
-    barro = N.m("MULTIPLY", N.paso(N.m("ADD", sep[2], N.m("MULTIPLY", medio, 2.2)), 3.4, 1.1), N.paso(fino, .3, .6))
+    barro = N.m("MULTIPLY", N.paso(N.m("ADD", sep[2], N.m("MULTIPLY", medio, 2.2)), 3.4, 1.1), N.m("MULTIPLY", N.paso(fino, .3, .6), d.get("ba", 1.)))
     s = d["s"]
     base = lin(d["c"])
     oscuro = tuple(x * .62 for x in base[:3]) + (1,)
@@ -338,7 +338,7 @@ def hornear(ob, salida, lado, muestras):
     ob.data.polygons.foreach_set("material_index", [0] * len(ob.data.polygons))
 
 
-def escena():
+def escena(mar=False):
     sc = bpy.context.scene
     w = bpy.data.worlds.new("w")
     sc.world = w
@@ -357,8 +357,8 @@ def escena():
     mt = bpy.data.materials.new("piso")
     mt.use_nodes = True
     b = next(k for k in mt.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
-    b.inputs["Base Color"].default_value = (.07, .08, .095, 1)
-    b.inputs["Roughness"].default_value = .7
+    b.inputs["Base Color"].default_value = (.02, .055, .075, 1) if mar else (.07, .08, .095, 1)
+    b.inputs["Roughness"].default_value = .3 if mar else .7
     me.materials.append(mt)
     bpy.context.collection.objects.link(piso)
 
@@ -424,7 +424,7 @@ if __name__ == "__main__":
     arm = esqueleto.poner(ob, importlib.import_module(mod))
     if fin or modo == "glb":
         esqueleto.exportar(ob, arm, salida / f"{mod}.glb")
-    escena()
+    escena(getattr(modulo, "MAR", False))
     bpy.ops.wm.save_as_mainfile(filepath=str(salida / f"{mod}.blend"))
     pedidas = sys.argv[4].split(",") if len(sys.argv) > 4 else ["tres_cuartos"]
     for n in pedidas:
