@@ -67,3 +67,14 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   sobre una junta.
 
 `catalogo.py <salida> <pieza> ...` fotografía las piezas ya instaladas, todas con la misma luz, para compararlas.
+
+## Apoyo cercano
+
+Los ocho aviones de apoyo cercano (`<facción>_apoyo_cercano.py`) están pensados para reconocerse por la silueta desde el mapa, que es de donde se ven:
+ocho motores chicos (APF), cuatro ventiladores en ducto (ASC), hidroavión parasol (EFE), ala en rombo (FCU), convertiplano (NAS), cola en arco (NRE),
+flecha invertida con hélices a popa (SHD) y doble fuselaje con cañón naval (ZJP). Si se hace otro avión, que no repita ninguna de estas plantas.
+
+- En `aereo.py`: `helice`, `cohetera`, `pilon`, `bola_optica`, `en_v`; para pintar sobre la chapa curva, `faja` y `en_piel` (fuselaje),
+  `pano`, `en_ala` y `marco_ala` (ala). Lo que se ve de un avión en el mapa es el lomo: los signos van arriba del ala.
+- `apf_estilo.py` (sabana, `kente`, `acacia`, `celdas_solares`) y `nas_estilo.py` (altura, `greca`, `inti`) son nuevos y sirven para las flotas que faltan.
+- Los planos que se copian espejados llevan la u de las guardas hacia popa y la v hacia la punta; si quedan al revés no se ven.

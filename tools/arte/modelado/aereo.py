@@ -79,3 +79,148 @@ def pose_avion(a, f, cuadros, fans=(), vueltas=6, peso=1.):
     for i, h in enumerate(fans):
         p[h] = (rot("y", (360 if i % 2 else -360) * vueltas * t), (0, 0, 0))
     return p, t, w
+
+
+# -- aviones de apoyo cercano ---------------------------------------------------------------------------
+
+def solido(o, S, m, tapas=True):
+    """Cáscara cerrada por secciones cerradas; se da vuelta sola si quedó con la cara para adentro."""
+    S = [[V(p, dtype=float) for p in s] for s in S]
+    c = np.mean([p for s in S for p in s], 0)
+    vol = 0.
+    for A, B in zip(S, S[1:]):
+        for i in range(len(A)):
+            j = (i + 1) % len(A)
+            for t in ((A[i], A[j], B[j]), (A[i], B[j], B[i])):
+                vol += np.dot(t[0] - c, np.cross(t[1] - c, t[2] - c))
+    if vol < 0:
+        S = [s[::-1] for s in S]
+    o.loft([[*s, s[0]] for s in S], m, tapas=False)
+    if tapas:
+        k = len(S[0])
+        o.malla(S[0], [tuple(range(k))[::-1]], m); o.malla(S[-1], [tuple(range(k))], m)
+
+
+def en_piel(F, y, t, g=0.):
+    """Punto sobre un fuselaje (las mismas secciones de `fuselaje`), lado derecho: t = -90 panza, 0 costado, 90 lomo. g: altura sobre la chapa."""
+    ys = [s[0] for s in F][::-1]
+
+    def P(y, t):
+        w, a, b, p = (float(np.interp(y, ys, [s[i] for s in F][::-1])) for i in (1, 2, 3, 4))
+        f = lambda v: math.copysign(abs(v) ** p, v)
+        return V([w * f(math.cos(math.radians(t))), y, (a + b) / 2 + (b - a) / 2 * f(math.sin(math.radians(t)))])
+    q = P(y, t)
+    if g:
+        n = np.cross(P(y + .05, t) - P(y - .05, t), P(y, min(90, t + 2)) - P(y, max(-90, t - 2)))
+        q = q + unir_(n) * g
+    return q
+
+
+def unir_(v):
+    return V(v, dtype=float) / max(1e-9, np.linalg.norm(v))
+
+
+def faja(o, F, y0, y1, m, t0=-60, t1=90, g=.03, ny=2, nt=10):
+    """Franja pintada (o chapa sobrepuesta, con g grande) que abraza el fuselaje entre y0 (proa) e y1. Mitad derecha."""
+    S = [[en_piel(F, y0 + (y1 - y0) * i / ny, t0 + (t1 - t0) * k / nt, g) for k in range(nt + 1)] for i in range(ny + 1)]
+    for s in S:
+        if t1 >= 90:
+            s[-1][0] = 0.
+    o.loft(S, m, tapas=False)
+
+
+PERFIL = ((0, 0.), (.06, .34), (.3, .58), (.65, .36), (1., 0.))
+
+
+def sobre(A, x, f, g=0.):
+    """Punto en la cara de arriba de un ala de `plano`, en la estación x y a la fracción f de la cuerda (0 = borde de ataque)."""
+    xs = [s[0] for s in A]
+    a, b, z, e = (float(np.interp(x, xs, [s[i] for s in A])) for i in (1, 2, 3, 4))
+    return V([x, a + (b - a) * f, z + e * float(np.interp(f, [p[0] for p in PERFIL], [p[1] for p in PERFIL])) + (.03 if f > .99 else 0) + g])
+
+
+def en_ala(A, x, y, g=.03):
+    """Como `sobre`, pero con la y del avión: para pintar signos encima del ala."""
+    xs = [s[0] for s in A]
+    a, b = (float(np.interp(x, xs, [s[i] for s in A])) for i in (1, 2))
+    return sobre(A, x, min(1, max(0, (a - y) / (a - b))), g)
+
+
+def pano(o, A, x0, x1, f0, f1, m, g=.03, nx=1):
+    """Paño pintado sobre el ala entre dos estaciones y dos fracciones de la cuerda."""
+    fs = [f0, *[p[0] for p in PERFIL if f0 < p[0] < f1], f1]
+    o.loft([[sobre(A, x0 + (x1 - x0) * i / nx, f, g) for f in fs] for i in range(nx + 1)], m, tapas=False)
+
+
+def alerones(o, A, x0, x1, f=.76, m="negro", r=.03):
+    """La ranura de un alerón: tres trazos."""
+    o.tubo([sobre(A, x0, 1., .0), sobre(A, x0, f, .01), sobre(A, x1, f, .01), sobre(A, x1, 1., .0)], r, m, 4)
+
+
+def helice(o, juego, hueso, R, palas=5, c=.17, m="grafito", punta="ambar", cono=.3, buje=.9, paso=(64, 26), alfanje=.35, mano=1, mc="acero"):
+    """Hélice de palas alfanje; cubo en el origen, tira hacia +Y. mano: 1 o -1, sentido de giro (para las contrarrotativas)."""
+    o.en(juego, hueso)
+    o.torno((0, 0, 0), [(cono * .92, -buje * .5), (cono, -buje * .2), (cono * .97, buje * .12), (cono * .72, buje * .42), (cono * .34, buje * .62), (.02, buje * .7)], mc, "y", 14)
+    E = [(cono * .7, .5, 0.), (R * .3, .95, .1), (R * .55, 1.1, .0), (R * .78, .9, -.35), (R * .88, .72, -.62), (R * .96, .46, -.88), (R, .2, -1.05)]
+    for k in range(palas):
+        w = 2 * math.pi * k / palas
+        N, T = V([math.cos(w), 0, math.sin(w)]), V([-math.sin(w), 0, math.cos(w)]) * mano
+        S = []
+        for r, q, s in E:
+            b = math.radians(np.interp(r, [cono, R], paso))
+            d, n = math.cos(b) * T + math.sin(b) * V([0, 1., 0]), -math.sin(b) * T + math.cos(b) * V([0, 1., 0])
+            u, h = c * R * q / 2, c * R * (.16 if r < R * .5 else .08) * min(1, q + .3)
+            o_ = N * r + T * alfanje * R * .3 * s
+            S.append([o_ + d * u, o_ + d * u * .3 + n * h, o_ - d * u, o_ + d * u * .1 - n * h * .6])
+        solido(o, S[:5], m); solido(o, S[4:], punta or m)
+
+
+def cohetera(o, R=.6, L=3.2, m="casco2", boca="grafito", aro="naranja"):
+    """Cápsula de diecinueve cohetes; origen en el centro, boca hacia +Y. Va en el juego que esté puesto."""
+    o.torno((0, 0, 0), [(R * .55, -L * .5), (R * .9, -L * .4), (R, -L * .25), (R, L * .42), (R * .94, L * .47)], m, "y", 14, tapas=False)
+    o.torno((0, 0, 0), [(R * .5, -L * .47), (R * .55, -L * .5)], "negro", "y", 14); o.cil((0, L * .455, 0), R * .95, L * .03, boca, "y", 14)
+    o.torno((0, 0, 0), [(R * 1.015, L * .28), (R * 1.015, L * .32)], aro, "y", 14, tapas=False)
+    for n, r in ((1, 0), (6, .42), (12, .78)):
+        for k in range(n):
+            a = 2 * math.pi * (k + .5 * (n > 6)) / n
+            o.cil((R * r * math.cos(a), L * .473, R * r * math.sin(a)), R * .125, .02, "negro", "y", 6)
+
+
+def bola_optica(o, p, r=.4, cuello=.25, m="casco2"):
+    """Torreta de sensores: cuello, bola y dos lentes al frente. Cuelga de p."""
+    x, y, z = p
+    o.cil((x, y, z - cuello / 2), r * .82, cuello, "grafito", "z", 12)
+    c = V([x, y, z - cuello - r * .7])
+    o.torno(tuple(c), [(r * math.sin(math.radians(q)), -r * math.cos(math.radians(q))) for q in (6, 35, 62, 90, 118, 145, 174)], m, "z", 14)
+    o.cil(tuple(c + V([-r * .28, r * .8, .02])), r * .36, r * .35, "vidrio", "y", 12); o.cil(tuple(c + V([r * .42, r * .72, .1])), r * .2, r * .35, "vidrio", "y", 10)
+
+
+def pilon(o, x, y, z0, z1, l=2.4, e=.2, m="casco2"):
+    """Soporte de carga colgado del ala, con el riel abajo."""
+    o.caja((x, y, (z0 + z1) / 2), (e, l, z1 - z0), m, afina=(1, 1.15)); o.caja((x, y, z0), (e * 1.5, l * 1.25, .14), "grafito", b=.03)
+
+
+def marco_ala(A, x, f):
+    """Punto sobre el ala y sus dos direcciones (hacia la punta y hacia proa), para apoyar un signo plano."""
+    return sobre(A, x, f), unir_(sobre(A, x + .3, f) - sobre(A, x - .3, f)), unir_(sobre(A, x, f - .06) - sobre(A, x, f + .06))
+
+
+def en_v(o, S, c, g, m="casco", m2="casco2", canto=None, r=.05):
+    """Derivas en V: `S` como en `plano`, apoyadas en c (x, z) y abiertas g grados desde la horizontal. Va en el juego espejado."""
+    o.mover(mat(rot("y", -g), (c[0], 0, c[1])))
+    plano(o, S, m, m2)
+    if canto:
+        o.tubo([(x, a + .02, z) for x, a, b, z, e in S], r, canto, 4)
+    o.volver()
+
+
+def cifra(o, F, y, texto, h, t0=6, t1=48, m="marca", g=.07):
+    """Número pintado en los dos costados del fuselaje, centrado en y y recostado sobre la chapa entre los ángulos t0 y t1."""
+    from naval import numero
+    L = h * (.78 * (len(texto) - 1) + .55)
+    for s in (1, -1):
+        e = V([s, 1, 1])
+        a, b = en_piel(F, y, t0), en_piel(F, y, t1)
+        der = (en_piel(F, y + .8, t0) - en_piel(F, y - .8, t0)) * e * s
+        der, arr = unir_(der), unir_((b - a) * e)
+        numero(o, a * e - der * L / 2, der, arr, texto, h, m, g=g)
