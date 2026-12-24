@@ -333,9 +333,9 @@ def cabeza_dragon(o: Obra, piel="jade", vientre="oro", crin="vela", escama="jade
         escamas(o, CABEZA, 4.6, 8.4, .36, escama, 6, .3)
         for i in np.arange(5.6, 8.9, .55):
             p = _sec(CABEZA, i, .0)
-            o.caja((.0, p[1] + .02, p[2]), (1.0, .3, .34), vientre, b=.06)
+            o.caja((.25, p[1] + .02, p[2]), (.5, .3, .34), vientre)
     # boca: fondo encendido, colmillos y dientes
-    o.caja((.0, 3.3, 4.1), (.7, 2.4, .3), "vela"); o.caja((0, 2.6, 4.25), (.6, .8, .5), "cian")
+    o.caja((.175, 3.3, 4.1), (.35, 2.4, .3), "vela"); o.caja((.15, 2.6, 4.25), (.3, .8, .5), "cian")
     for y, z, l in ((5.2, 4.1, .5), (4.6, 4.15, .3), (4.1, 4.2, .28), (3.6, 4.28, .26)):
         o.torno((.46, y, z - l), [(.01, 0), (.1, l)], "hueso", "z", 5)
     for y, z, l in ((4.8, 3.7, .4), (4.3, 3.68, .26), (3.8, 3.75, .24)):
@@ -357,8 +357,8 @@ def cabeza_dragon(o: Obra, piel="jade", vientre="oro", crin="vela", escama="jade
         d = q - p
         out = p - (_sec(CABEZA, i, 0) + p) / 2
         out /= np.linalg.norm(out)
-        for x in (.0, .32):
-            aleta(o, [p * [0, 1, 1] + V([x * .6, 0, 0]), q * [0, 1, 1] + V([x * .6, 0, 0]), p * [0, 1, 1] + out * (1.1 - x) + d * 1.25 + V([x * 2.2, 0, 0])], crin if k % 2 or x else vientre)
+        for x in (.08, .32):
+            aleta(o, [p * [0, 1, 1] + V([x * .6, 0, 0]), q * [0, 1, 1] + V([x * .6, 0, 0]), p * [0, 1, 1] + out * (1.1 - x) + d * 1.25 + V([x * 2.2, 0, 0])], crin if k % 2 or x > .1 else vientre)
 
 
 # -- movimiento --------------------------------------------------------------------------------------

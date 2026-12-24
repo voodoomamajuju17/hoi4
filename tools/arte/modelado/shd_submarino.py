@@ -48,7 +48,6 @@ def cuerpo(o):
         Q = [q - n_ * .7 for q in P]
         o.malla([*P, *Q], [tuple(range(k))] + [(k + i, k + (i + 1) % k, (i + 1) % k, i) for i in range(k)], m)
     o.tubo([_sec(E, .55, t) * [1.05, 1, 1] for t in np.linspace(.02, .98, 9)], .22, "laca", 6)
-    o.cil((0, 19.32, CZ - .1), .4, .3, "negro", "y", 14)
     for y, z, l in ((18.4, .9, 2.6), (18.0, -.9, 2.0)):
         cuerno(o, [(1.2, y, z), (2.4, y + .5, z - .3), (3.4, y - .3, z - 1.0), (4.0, y - 1.6, z - .7)], .13, .03, "oro", 5)
     # línea lateral encendida
@@ -58,6 +57,7 @@ def cuerpo(o):
 
 def torre(o):
     o.en("vela_sub", "hull")
+    o.cil((0, 19.32, CZ - .1), .4, .3, "negro", "y", 14)
     # falsa torre: aleta dorsal con puesto de mando
     T = [((0, y, 3.3), w, h) for y, w, h in ((7.0, .3, .8), (5.4, .95, 2.4), (2.6, 1.1, 2.9), (-.6, .85, 2.5), (-2.6, .3, 1.6))]
     o.loft([[(0, y, 3.0), (w, y, 3.0), (w * .72, y, 3.0 + h), (0, y, 3.05 + h)] for (_, y, z), w, h in T], "jade", tapas=False)

@@ -384,7 +384,9 @@ def convertir(glb: pathlib.Path, pieza: str, vista: pathlib.Path | None, blend: 
     for a in viejo:
         entidades += re.findall(r'entity\s*=\s*\{\s*name\s*=\s*"([A-Za-z0-9_]+)"', a.read_text(encoding="utf-8"))
     entidades = list(dict.fromkeys(entidades)) or [f"{pieza}_entity"]
-    shutil.rmtree(out / "gfx")
+    for sub in (out / "gfx").iterdir():      # la lista del diseñador (gfx/interface) no sale del GLB: se conserva
+        if sub.name != "interface":
+            shutil.rmtree(sub)
     unidades.mkdir(parents=True)
     (unidades / f"{pieza}.mesh").write_bytes(pdxbin.escribir(raiz))
 

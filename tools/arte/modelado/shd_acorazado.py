@@ -41,8 +41,6 @@ def casco(o):
         o.tubo([(.3 + 4.4 * u, -31.3, 4.4 + k * .55 + .16 * math.sin(u * 12.6)) for u in np.linspace(0, 1, 13)], .07, "oro", 4)
     farol(o, (4.9, -31.4, 9.6), .5); o.tubo([(4.9, -30.6, 8.4), (4.9, -31.4, 10.4)], .08, "oro", 4)
     # cubierta: pedestal de la torre B, celdas, brazolas
-    o.cil((0, 14.4, 5.5), 2.6, 2.4, "hueso", "z", 20, b=.12); o.cil((0, 14.4, 6.66), 2.7, .16, "oro", "z", 20)
-    o.cil((0, 20.6, 4.7), 2.4, .5, "acero", "z", 20, b=.06); o.cil((0, -13.9, 5.0), 2.5, .9, "hueso", "z", 20, b=.08)
     o.cil((5.5, 1.5, 5.2), 2.0, 1.8, "hueso", "z", 18, b=.1); o.cil((5.5, 1.5, 6.08), 2.08, .14, "oro", "z", 18)
     o.torno((5.5, 1.5, 4.3), [(1.1, -1.8), (1.9, -.2)], "jade2", "z", 14, tapas=False)
     celdas(o, (3.4, 8.0, 4.1), 3, 5)
@@ -55,6 +53,8 @@ def casco(o):
 
 def puente(o):
     o.en("puente", "hull")
+    o.cil((0, 14.4, 5.5), 2.6, 2.4, "hueso", "z", 20, b=.12); o.cil((0, 14.4, 6.66), 2.7, .16, "oro", "z", 20)
+    o.cil((0, 20.6, 4.7), 2.4, .5, "acero", "z", 20, b=.06); o.cil((0, -13.9, 5.0), 2.5, .9, "hueso", "z", 20, b=.08)
     # basamento escalonado tipo represa: compuertas doradas con agua encendida
     o.caja((0, 1.0, 5.0), (8.4, 9.6, 2.2), "hueso", b=.2, afina=(.94, .95))
     o.caja((0, 1.0, 6.2), (8.5, 9.7, .24), "oro", b=.06)
