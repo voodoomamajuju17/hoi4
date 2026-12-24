@@ -468,7 +468,7 @@ articulos:
   prefijo: [ZAN_e_, ZAN_l_]
   portada: menu/loading/52_ZAN_la_iglesia_de_liberculto.dds
   retratos: [ZAN_lib_profeta_rand, ZAN_ley_khavier_svoboda, ZAN_lib_gen_mises, ZAN_lib_min_rothbard]
-  modelos: [MN_LIBERCULTO_infanteria, ANARQUIA_technical]
+  modelos: [MN_LIBERCULTO_infanteria, MN_LIBERCULTO_motorizada, MN_LIBERCULTO_mecanizada]
   lede: >-
     Si las Tierras Sin Ley conservan Kiev, pueden volverse Liberculto: una teocracia del mercado libre donde los
     ciberpredicadores dan sermones de cuatro horas desde los tranvías y las fábricas de drones se pagan con

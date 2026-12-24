@@ -459,7 +459,7 @@ def nombre_modelo(m: str) -> str:
                "tanque_chatarra": "Tanque de chatarra", "movil": "Infantería móvil", "artilleria": "Artillería",
                "gliptodonte": "Gliptodonte", "centinela_3": "Centinela III", "ala_de_obsidiana": "Ala de Obsidiana",
                "leviatan": "Leviatán de Malaca", "hijos_del_condor": "Hijos del Cóndor", "dragon_del_canal": "Dragón del Gran Canal",
-               "kiboko": "Kiboko", "onagro": "Onagro", "mecha": "Mecha"}
+               "kiboko": "Kiboko", "onagro": "Onagro", "mecha": "Mecha", "motorizada": "Infantería motorizada", "mecanizada": "Infantería mecanizada"}
     return nombres.get(tipo, tipo.replace("_", " ").capitalize())
 
 

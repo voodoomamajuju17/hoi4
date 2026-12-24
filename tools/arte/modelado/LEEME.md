@@ -14,7 +14,7 @@ Hace falta Blender como módulo de Python (solo para modelar; el build del mod n
     b3d/bin/python -m tools.arte.modelado.empaquetar SALIDA fcu_monopoly FCU_fortaleza FCU_land_cruiser_entity .
     python3 tools/arte/modelado/revisar.py assets/modelos/FCU_fortaleza/gfx/models/units/FCU_fortaleza FCU_fortaleza poses.png
 
-Módulos: nre_castrum, fcu_monopoly, hsn_kraken, apf_zimbabue, zwe_hetman, zwm_pozo, zal_stonehenge, zwb_sumauma.
+Módulos: nre_castrum, fcu_monopoly, hsn_kraken, apf_zimbabue, zwe_hetman, zwm_pozo, zal_stonehenge, zwb_sumauma, lib_motorizada, lib_mecanizada.
 `reexportar.py <blend> <glb>` saca el GLB de nuevo sin hornear.
 Topes: 50 huesos con la raíz, 65.535 vértices por malla (el exportador la parte solo). Si una chapa no se ve, `hornear.py` avisa la línea.
 
@@ -59,6 +59,10 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   kanji en `letra`/`texto`/`matricula`, `Torpedos` saltan por la banda y corren hundidos, `tsubame` el caza, `seiran` el dron). Un cuarto de cada barco es
   herencia de la HSN: `bloques(..., hsn={...})` deja tramos en petróleo con fleje de bronce, `tachado` el tridente cruzado con dos brochazos, y alguna
   pieza traída de `hsn_estilo` (puente crema, tridente, contenedores). Nada de dragones, volcanes, faroles ni aleros.
+- Liberculto (terrestres): `lib_estilo.py` (negro mate y violeta, ámbar gastado de los tranvías, tira de neón magenta en la frente; `rayos` y
+  `emblema` pintan el sol, la cruz y la serpiente sobre cualquier plano, `estandarte` es la bandera pintada, `ventanal`/`ojiva` las bocas de fuego
+  ojivales, `rotativa` y `pesada` las armas, `contrato` las tiras del Evangelio, `campana`, `bocina`, `dron`, `creyente` la gente). `plano_q(p, a, b)`
+  mira hacia a x b: si la pintura no aparece, está del revés. Los fogonazos los pone el juego en los huesos `muzzle_*` y `boca_*`.
 - Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no
   sobre una junta.
 
