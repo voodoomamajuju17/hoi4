@@ -1,2 +1,65 @@
-pdxmesh = { name = "SHD_bombardero_naval_mesh" file = "gfx/models/units/SHD_bombardero_naval/SHD_bombardero_naval.mesh" }
-entity = { name = "SHD_naval_bomber_entity" pdxmesh = "SHD_bombardero_naval_mesh" default_state = "idle" state = { name = "idle" } state = { name = "move" } state = { name = "attack" } }
+# shd_bombardero_naval.glb -> formato del juego (tools/arte/glb_pdx.py)
+animation = {
+    name = "SHD_bombardero_naval_idle_animation"
+    file = "gfx/models/units/SHD_bombardero_naval/SHD_bombardero_naval_idle.anim"
+}
+
+animation = {
+    name = "SHD_bombardero_naval_move_animation"
+    file = "gfx/models/units/SHD_bombardero_naval/SHD_bombardero_naval_move.anim"
+}
+
+animation = {
+    name = "SHD_bombardero_naval_attack_animation"
+    file = "gfx/models/units/SHD_bombardero_naval/SHD_bombardero_naval_attack.anim"
+}
+
+pdxmesh = {
+    name = "SHD_bombardero_naval_mesh"
+    file = "gfx/models/units/SHD_bombardero_naval/SHD_bombardero_naval.mesh"
+    scale = 1.0
+    animation = { id = "idle" type = "SHD_bombardero_naval_idle_animation" }
+    animation = { id = "move" type = "SHD_bombardero_naval_move_animation" }
+    animation = { id = "attack" type = "SHD_bombardero_naval_attack_animation" }
+}
+
+entity = {
+    name = "SHD_naval_bomber_entity"
+    pdxmesh = "SHD_bombardero_naval_mesh"
+    default_state = "idle"
+    state = {
+        name = "idle"
+        animation = "idle"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "move"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "attack"
+        animation = "attack"
+        looping = yes
+        animation_blend_time = 0.12
+        event = { time = 0.9167 node = "muzzle_misil_P" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.1250 node = "boca_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.2500 node = "boca_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.6667 node = "boca_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.7917 node = "boca_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.9167 node = "boca_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 2.0417 node = "boca_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 3.0833 node = "boca_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 3.2083 node = "boca_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 3.3333 node = "boca_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 3.4583 node = "boca_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+    }
+    state = {
+        name = "retreat"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+}
