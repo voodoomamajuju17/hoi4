@@ -214,6 +214,8 @@ def armar(obra):
     """Malla maestra -> UV -> copias. Devuelve el objeto final (con grupos de vértices por hueso)."""
     v, f, m, j, h = obra.juntar()
     fuera = tapadas(obra, v, f, j)
+    libres = getattr(obra, "libres", set())            # misiles guardados en su tubo: no se ven en reposo pero salen al atacar
+    fuera = {i for i in fuera if j[i] not in libres}
     print(f"caras tapadas que se sacan: {len(fuera)} de {len(f)}", flush=True)
     i, vueltas = 0, {}
     for p in obra.partes:
@@ -288,7 +290,7 @@ def armar(obra):
     return ob
 
 
-def hornear(ob, salida, lado, muestras):
+def hornear(ob, salida, lado, muestras, libres=()):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
@@ -307,6 +309,11 @@ def hornear(ob, salida, lado, muestras):
     aparte = sorted({i for q in ob.data.polygons if q.material_index in pintura for i in q.vertices})
     for i in aparte:
         ob.data.vertices[i].co.z += 200.
+    # lo que en reposo está guardado (misiles en sus tubos) también se aparta, para que no se hornee a oscuras
+    gr = {g.index for g in ob.vertex_groups if g.name.split("_")[0] in libres}
+    guardado = [x.index for x in ob.data.vertices if x.groups and x.groups[0].group in gr]
+    for i in guardado:
+        ob.data.vertices[i].co.z += 100.
     imgs = {}
     for canal in (*CANALES, "normal"):
         img = bpy.data.images.new(canal, lado, lado, alpha=False)
@@ -329,6 +336,8 @@ def hornear(ob, salida, lado, muestras):
         print("horneado", canal, flush=True)
     for i in aparte:
         ob.data.vertices[i].co.z -= 200.
+    for i in guardado:
+        ob.data.vertices[i].co.z -= 100.
     # material final con lo horneado (lo mismo que va al juego)
     m = bpy.data.materials.new("final")
     m.use_nodes = True
@@ -346,7 +355,7 @@ def hornear(ob, salida, lado, muestras):
     ob.data.polygons.foreach_set("material_index", [0] * len(ob.data.polygons))
 
 
-def escena(mar=False):
+def escena(mar=False, piso_z=0.):
     sc = bpy.context.scene
     w = bpy.data.worlds.new("w")
     sc.world = w
@@ -360,7 +369,7 @@ def escena(mar=False):
         o.rotation_euler = [math.radians(a) for a in ang]
         bpy.context.collection.objects.link(o)
     me = bpy.data.meshes.new("piso")
-    me.from_pydata([(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [], [(0, 1, 2, 3)])
+    me.from_pydata([(-400, -400, piso_z), (400, -400, piso_z), (400, 400, piso_z), (-400, 400, piso_z)], [], [(0, 1, 2, 3)])
     piso = bpy.data.objects.new("piso", me)
     mt = bpy.data.materials.new("piso")
     mt.use_nodes = True
@@ -427,14 +436,19 @@ if __name__ == "__main__":
     fin = modo == "final"
     bpy.context.scene.render.threads_mode = "FIXED"
     bpy.context.scene.render.threads = 4 if fin else 2
-    hornear(ob, salida, 2048 if fin else 1024, 8 if fin else 2)
+    hornear(ob, salida, 2048 if fin else 1024, 8 if fin else 2, getattr(obra, "libres", ()))
     import esqueleto
     arm = esqueleto.poner(ob, importlib.import_module(mod))
     if fin or modo == "glb":
         esqueleto.exportar(ob, arm, salida / f"{mod}.glb")
-    escena(getattr(modulo, "MAR", False))
+    escena(getattr(modulo, "MAR", False), getattr(modulo, "PISO", 0.))
     bpy.ops.wm.save_as_mainfile(filepath=str(salida / f"{mod}.blend"))
     pedidas = sys.argv[4].split(",") if len(sys.argv) > 4 else ["tres_cuartos"]
+    # la foto, con el primer cuadro de reposo puesto (los misiles escondidos y sin llama)
+    arm.animation_data.action = bpy.data.actions["idle"]
+    if arm.animation_data.action_slot is None:
+        arm.animation_data.action_slot = bpy.data.actions["idle"].slots[0]
+    bpy.context.scene.frame_set(0)
     for n in pedidas:
         d, h, l = VISTAS[n]
         d, h = (-d[1], d[0], d[2]), (-h[1], h[0], h[2])

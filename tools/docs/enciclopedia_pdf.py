@@ -455,7 +455,7 @@ def nombre_modelo(m: str) -> str:
     tipo = re.sub(r"^(LIBERAL|VALHALLA|MERIDIAN|CRUZADA|GENERALES|COMUNA_ROJA|NACIONALISTAS|LIBRE|ORIENTE|LEGION_PERDIDA|"
                   r"REPUBLICA_ULTIMA|LIBERCULTO)_", "", tipo)
     nombres = {"infanteria": "Infantería", "tanque_medio": "Tanque medio", "caza": "Caza", "destructor": "Destructor",
-               "acorazado": "Acorazado", "crucero_pesado": "Crucero pesado", "technical": "Camioneta artillada",
+               "acorazado": "Acorazado", "crucero_pesado": "Crucero pesado", "crucero_batalla": "Crucero de batalla", "technical": "Camioneta artillada",
                "tanque_chatarra": "Tanque de chatarra", "movil": "Infantería móvil", "artilleria": "Artillería",
                "gliptodonte": "Gliptodonte", "centinela_3": "Centinela III", "ala_de_obsidiana": "Ala de Obsidiana",
                "leviatan": "Leviatán de Malaca", "hijos_del_condor": "Hijos del Cóndor", "dragon_del_canal": "Dragón del Gran Canal",

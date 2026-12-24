@@ -37,6 +37,12 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
 - Flota de la ASC: `asc_estilo.py` (paleta hueso, grafito y carmesí; `torre_ojo`, `torre_cuna`, `blindaje`, `panelear`, `chimenea`,
   `celosia`, `plato`, `ala` y `ronda`) y un módulo `asc_*` por barco. Son barcos sin tripulación: nada de ventanas de puente. Ojo con
   morros claros más lentes rojas: el primer submarino parecía un tiburón de dibujitos.
+- EFE: `efe_estilo.py` (bioacero camuflado, bronce y laurel; `aleta` es el mástil de familia, `base`, `escamas`, `contenedores`,
+  `escotilla`, `torre_caparazon`, `tiltrotor`) y un módulo `efe_*` por pieza.
+- Misiles que salen de verdad: `misil` + `Salva` (en `efe_estilo.py`). Se abre la tapa, el misil acelera, se vuelca hacia proa y se achica
+  cuando ya está lejos. Un hueso puede llevar escala: tercer valor de la pose. Los juegos de `obra.libres` se hornean aparte porque en
+  reposo están guardados en su tubo.
+- Aviones: `aereo.py` (`fuselaje`, `plano`, `barquilla`, `cabina`, `pose_avion`); `PISO` baja el mar en la foto. Modelo: `efe_bombardero_naval.py`.
 - Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no
   sobre una junta.
 

@@ -43,7 +43,7 @@ ESCALA = {
     "heavy_plane": ("ancho", 8.1), "ala_de_obsidiana": ("ancho", 8.1), "transport_plane": ("ancho", 6.0),
     "hijos_del_condor": ("ancho", 5.0),
     "destroyer": ("largo", 13.3), "light_cruiser": ("largo", 17.4), "heavy_cruiser": ("largo", 18.5),
-    "battleship": ("largo", 22.0), "carrier": ("largo", 25.0), "submarine": ("largo", 12.5),
+    "battleship": ("largo", 22.0), "battlecruiser": ("largo", 20.8), "battle_cruiser": ("largo", 20.8), "carrier": ("largo", 25.0), "submarine": ("largo", 12.5),
     "convoy": ("largo", 13.0), "leviatan": ("largo", 28.0),
 }
 
@@ -263,6 +263,9 @@ SPRITES = {
     "medium_plane": ["medium_plane", "tactical_bomber"], "cas": ["cas"], "naval_bomber": ["naval_bomber"],
     "fighter": ["fighter"], "tactical_bomber": ["tactical_bomber"],
     "destroyer": ["destroyer"], "light_cruiser": ["light_cruiser"], "heavy_cruiser": ["heavy_cruiser"],
+    # 2026-12-24 ("hacer 2 modelos, uno más heavy cruiser 2100 y otro más battlecruiser 2100"): el crucero de batalla tiene
+    # modelo propio en el EFE; los demás países, su acorazado
+    "battlecruiser": ["battlecruiser", "battleship"],
     "battleship": ["battleship"], "carrier": ["carrier"], "submarine": ["submarine"], "convoy": ["convoy"],
     # 2026-11-24: los trenes del mundo 2100 (arte/pedidos_fijos/60_modelos_3d_mundo_2100.txt, parte C)
     "railway_gun": ["railway_gun"], "armored_train": ["armored_train"],
@@ -279,7 +282,7 @@ DISENADOR = [
     ("cv_small_plane_naval_bomber_airframe", "naval_bomber", None),
     ("medium_plane_airframe", "tactical_bomber", None), ("ship_hull_light", "destroyer", None),
     ("ship_hull_cruiser", "light_cruiser", "light_cruiser"), ("ship_hull_cruiser", "heavy_cruiser", "heavy_cruiser"),
-    ("ship_hull_heavy", "battleship", None), ("ship_hull_carrier", "carrier", None),
+    ("ship_hull_heavy", "battleship", None), ("ship_hull_heavy", "battlecruiser", "battle_cruiser"), ("ship_hull_carrier", "carrier", None),
     ("ship_hull_submarine", "submarine", None),
 ]
 ANARQUIAS = ("ZWE", "ZWI", "ZWM", "ZWB", "ZAN")
@@ -304,7 +307,8 @@ FAMILIAS: list[tuple[tuple[str, ...], list[str]]] = [
     (("convoy", "transport_ship"), ["convoy"]),
     (("submarine",), ["submarine"]),
     (("carrier",), ["carrier"]),
-    (("battleship", "battlecruiser", "dreadnought", "ship_hull_heavy", "super_heavy_ship", "ship_hull_super_heavy"), ["battleship"]),
+    (("battlecruiser", "battle_cruiser"), ["battlecruiser", "battleship"]),
+    (("battleship", "dreadnought", "ship_hull_heavy", "super_heavy_ship", "ship_hull_super_heavy"), ["battleship"]),
     (("heavy_cruiser",), ["heavy_cruiser", "light_cruiser"]),
     (("cruiser",), ["light_cruiser"]),
     (("destroyer_ship", "ship_hull_light", "destroyer", "frigate", "corvette", "torpedo_boat", "ship_hull_coastal"), ["destroyer"]),
@@ -489,6 +493,11 @@ def continentes(ctx: BuildContext) -> list[str]:
     return list(CONTINENTES)
 
 
+def _malla_de(bloque: str) -> str:
+    m = re.search(r'\bpdxmesh\s*=\s*"([^"]+)"', bloque)
+    return m.group(1) if m else ""
+
+
 def respaldo(ctx: BuildContext) -> None:
     base = ctx.spec.root.parent.joinpath(*CARPETA)
     if not base.is_dir():
@@ -516,8 +525,10 @@ def respaldo(ctx: BuildContext) -> None:
     for f in sorted(base.glob("*/gfx/interface/equipmentdesigner/graphic_db/*.txt")):
         for pais, b in _bloques(f.read_text(encoding="utf-8-sig")):
             for eq, cuerpo in _bloques(b[b.index("{") + 1:]):
-                sub = re.search(r"sub_units\s*=\s*\{\s*(\w+)", cuerpo)
-                ya.add((pais, eq, sub.group(1) if sub else None))
+                for sub in re.finditer(r"sub_units\s*=\s*\{([^}]*)\}", cuerpo):
+                    ya |= {(pais, eq, x) for x in sub.group(1).split()}
+                if "sub_units" not in cuerpo:
+                    ya.add((pais, eq, None))
     disenador = list(DISENADOR) + [(eq, familia(eq)[0], None)
                                    for eq in sorted((arquetipos_del_juego(juego) if juego else set())
                                                     - {d[0] for d in DISENADOR}) if familia(eq)]
@@ -558,11 +569,20 @@ def respaldo(ctx: BuildContext) -> None:
         for eq, sprite, sub in disenador:
             ent = definidas_nombre(f"{c.tag}_{sprite}_entity", definidas) or propia(c.tag, sprite)
             # lo que la pieza ya lista queda como está; el resto (prestado o de otra familia) va acá
-            if not ent or (c.tag, eq, sub) in ya:
+            if not ent or (c.tag, eq, sub) in ya or (sub is None and (c.tag, eq, sprite) in ya):
                 continue
+            subs = [sub] if sub else []
+            if eq == "ship_hull_heavy":
+                # el casco pesado es de acorazados y de cruceros de batalla: solo se separan donde hay un modelo para cada uno
+                otro = definidas.get(f"{c.tag}_battlecruiser_entity", "")
+                aparte = _malla_de(otro) != _malla_de(definidas.get(f"{c.tag}_battleship_entity", ""))
+                if sub and not aparte:
+                    continue
+                if not sub and aparte:
+                    subs = ["battleship", "SH_battleship"]
             pool = Block([("weight", 100 * factor_pesos(ctx) * 100)])
-            if sub:
-                pool.add("sub_units", Block([(None, sub)]))
+            if subs:
+                pool.add("sub_units", Block([(None, x) for x in subs]))
             pool.add("models", Block([(None, ent)]))
             bloque_pais.add(eq, Block([("pool", pool)]))
         if bloque_pais.entries:
@@ -609,7 +629,7 @@ def respaldo(ctx: BuildContext) -> None:
     generico = Block()
     for eq, sprite, sub in disenador:
         ent = next((f"COMUN_{s_}_entity" for s_ in cadena(sprite) if f"COMUN_{s_}_entity" in originales), None)
-        if not ent:
+        if not ent or (sprite == "battlecruiser" and "COMUN_battlecruiser_entity" not in originales):
             continue
         pool = Block([("weight", factor_pesos(ctx) * 100)])
         if sub:

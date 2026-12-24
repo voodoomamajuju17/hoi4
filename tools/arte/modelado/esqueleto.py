@@ -41,6 +41,7 @@ def poner(ob, mod):
     R = {n: np.array(ad.bones[n].matrix_local) for n in H}
     G1 = np.linalg.inv(GIRO)
     arm.animation_data_create()
+    conescala = {n for a in mod.ANIMS for n, x in mod.pose(a, 0).items() if len(x) > 2}
     for a, N in mod.ANIMS.items():
         act = bpy.data.actions.new(a)
         act.use_fake_user = True
@@ -49,9 +50,9 @@ def poner(ob, mod):
             P = mod.pose(a, f % N if a != "move" else f)
             D = {}
             for n, (pa, piv) in H.items():
-                r, t = P.get(n, (np.eye(3), (0, 0, 0)))
+                r, t, *s = P.get(n, (np.eye(3), (0, 0, 0)))      # el tercer valor, si está, es la escala (misiles que se pierden de vista)
                 m = np.eye(4)
-                m[:3, :3] = r
+                m[:3, :3] = r * (s[0] if s else 1.)
                 L = GIRO @ _t(np.array(piv) + np.array(t)) @ m @ _t(-np.array(piv)) @ G1
                 D[n] = (D[pa] if pa else np.eye(4)) @ L
                 M = D[n] @ R[n]
@@ -64,6 +65,8 @@ def poner(ob, mod):
                 pb.matrix_basis = Matrix(base)
                 pb.keyframe_insert("location", frame=f)
                 pb.keyframe_insert("rotation_quaternion", frame=f)
+                if n in conescala:
+                    pb.keyframe_insert("scale", frame=f)
     arm.animation_data.action = None
     for pb in arm.pose.bones:
         pb.matrix_basis = Matrix()
