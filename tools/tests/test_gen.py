@@ -5233,6 +5233,12 @@ def test_unique_units() -> None:
         check("NAS: plantilla de una sola palabra", tpl is not None and pdx.text(tpl.get("name")) == "Condores",
               str(tpl))
         check("NAS: una division de arranque", "create_unit" in pdx.render(nas))
+        inf = (root / "common/units/infantry.txt").read_text(encoding="utf-8")
+        par = inf[inf.index("paratrooper = {"):]
+        check("NAS: los Hijos del Cóndor son tropa de élite (ataque general, montaña y colinas)",
+              all(x in par for x in ("soft_attack = 0.3", "hard_attack = 0.3", "breakthrough = 0.5"))
+              and all(x in " ".join(par.split()) for x in ("mountain = { attack = 0.45 defence = 0.2 movement = 0.2 }",
+                                                           "hills = { attack = 0.3 defence = 0.15 movement = 0.1 }")), par[:500])
         check("NAS: sin plantilla si falta el batallon (Onagros)", eff.get("NRE_onagro_desbloqueo").get("if").get("division_template") is None)
         ai = (root / "common/ai_strategy/meganations_ai.txt").read_text(encoding="utf-8")
         check("IA: plan de los Kiboko que se activa con el desbloqueo (solo los ids que el juego usa)",
