@@ -1,7 +1,8 @@
-"""Piezas para barcos: casco por cuadernas, techos curvos, pagodas, velas de listones, torres de riel, dragones.
+"""Kit de buques de guerra: cascos furtivos por cuadernas, superestructuras facetadas, mástiles integrados, torres de riel,
+celdas de misiles, cubiertas de vuelo.
 
-Mismos ejes que las fortalezas (X derecha, Y proa, Z arriba); la línea de flotación es z = 0. El largo va en unidades
-de taller (40 a 65): el build lleva cada barco a la medida de su tipo.
+Mismos ejes que las fortalezas (X derecha, Y proa, Z arriba); la flotación es z = 0. El largo va en unidades de taller
+(40 a 60; en el acorazado 1 unidad son unos 4,7 m): el detalle tiene que ser chico para que el barco se lea grande.
 """
 from __future__ import annotations
 
@@ -10,355 +11,358 @@ from comun import *
 X, Y, Z = V([1., 0, 0]), V([0, 1., 0]), V([0, 0, 1.])
 
 
-class Nave:
-    """Casco por cuadernas [(y, manga en flotación, manga en cubierta, alto de borda)] de proa a popa (medias mangas)."""
+def unir(v):
+    v = V(v, dtype=float)
+    return v / np.linalg.norm(v)
 
-    def __init__(self, est, calado=2.2, n=26, flare=1.5, suaves=2):
+
+def sim(media):
+    """Media planta [(x, y)] de proa a popa -> planta entera antihoraria vista desde arriba."""
+    return [(-x, y) for x, y in media] + [(x, y) for x, y in media[::-1]]
+
+
+class Casco:
+    """Cuadernas [(y, manga en flotación, manga en la arista, alto de la arista, manga en cubierta, alto de cubierta)].
+    Medias mangas. lanza: cuánto se adelanta (o se atrasa, negativo) la proa entre el agua y la cubierta."""
+
+    def __init__(self, est, calado=1.7, n=40, lanza=0., tramo=8., suaves=2, bulbo=0.):
         e = V(est, dtype=float)
-        self.cal, self.flare = calado, flare
-        self.y = np.linspace(e[0, 0], e[-1, 0], n)
-        c = [np.interp(-self.y, -e[:, 0], e[:, k]) for k in (1, 2, 3)]
-        for _ in range(suaves):
-            c = [np.concatenate([[a[0]], .25 * a[:-2] + .5 * a[1:-1] + .25 * a[2:], [a[-1]]]) for a in c]
-        self.c = c
+        self.cal, self.lanza, self.tramo, self.bulbo = calado, lanza, tramo, bulbo
+        paso = (e[0, 0] - e[-1, 0]) / (n - 1)
+        self.y = V(sorted([*e[:, 0], *[y for y in np.linspace(e[0, 0], e[-1, 0], n) if np.abs(e[:, 0] - y).min() > .4 * paso]], reverse=True))
+        # las mangas se suavizan sobre una grilla pareja; los altos no (los escalones de cubierta son escalones)
+        g = np.linspace(e[0, 0], e[-1, 0], 401)
+        self.c = []
+        for k in range(1, 6):
+            a = np.interp(-g, -e[:, 0], e[:, k])
+            if k not in (3, 5) and suaves:
+                m = 15 * suaves
+                q = np.hanning(2 * m + 1)
+                b = np.convolve(np.pad(a, m, mode="reflect", reflect_type="odd"), q / q.sum(), "valid")
+                self.c.append(np.maximum(np.interp(-self.y, -g, b), .03))
+            else:
+                self.c.append(np.interp(-self.y, -e[:, 0], e[:, k]))
 
     def en(self, y):
         return [float(np.interp(-y, -self.y, a)) for a in self.c]
 
+    def _dy(self, y, z, zd):
+        k = max(0., (y - (self.y[0] - self.tramo)) / self.tramo)
+        return self.lanza * k * k * z / zd
+
     def lado(self, y, u):
-        """Punto del costado derecho: u 0 en el agua, 1 en la borda."""
-        wl, wd, zd = self.en(y)
-        return V([wl + (wd - wl) * u ** self.flare, y, zd * u])
-
-    def cubierta(self, y):
-        return self.en(y)[2] - .3
-
-    def modelar(self, o: Obra, juego, bandas, fondo="fondo", cub="cubierta", hueso="hull"):
-        """bandas: [(u0, u1, material)] del agua a la borda. Hace la mitad derecha."""
-        o.en(juego, hueso)
-        sec = []
-        for y in self.y:
-            wl, wd, zd = self.en(y)
-            k = self.cal * min(1, wl / max(self.c[0].max() * .45, 1e-6))
-            sec.append([V([0, y, -k]), V([wl * .55, y, -k * .92]), V([wl * .92, y, -k * .4]), V([wl, y, 0])])
-        o.loft(sec, fondo, tapas=False)
-        for a, b, m in bandas:
-            us = np.linspace(a, b, 3 if b - a > .3 else 2)
-            o.loft([[self.lado(y, u) for u in us] for y in self.y], m, tapas=False)
-        o.loft([[self.lado(y, 1), self.lado(y, 1) * [.95, 1, 1], V([self.lado(y, 1)[0] * .94, y, self.en(y)[2] - .3]), V([0, y, self.en(y)[2] - .18])] for y in self.y], cub, tapas=False)
-        for i, s in ((0, 1), (-1, -1)):
-            y = self.y[i]
-            p = [*sec[i], *[self.lado(y, u) for u in (.35, .7, 1)], V([0, y, self.en(y)[2]])]
-            o.malla(p, [tuple(range(len(p)))[::-s]], "oro" if s > 0 else bandas[-1][2])
-
-    def liston(self, o: Obra, u, r, m, y0=None, y1=None, n=5, k=1, sube=0.):
-        ys = [y for y in self.y if (y0 is None or y <= y0) and (y1 is None or y >= y1)]
-        o.tubo([self.lado(y, u) + V([.02, 0, sube]) for y in ys[::k]], r, m, n)
-
-    def placas(self, o: Obra, y0, y1, n, u0, u1, mats, e=.14, ch=.05, junta=.03):
-        ys = np.linspace(y0, y1, n + 1)
-        for i, (a, b) in enumerate(zip(ys, ys[1:])):
-            m = mats[i % len(mats)] if isinstance(mats, (list, tuple)) else mats
-            if m:
-                o.chapa([self.lado(b, u0), self.lado(a, u0), self.lado(a, u1), self.lado(b, u1)], m, e=e, ch=ch, junta=junta)
+        """Punto del costado derecho: u 0 agua, 1 arista, 2 cubierta."""
+        a, k, zk, d, zd = self.en(y)
+        x, z = (a + (k - a) * u, zk * u) if u <= 1 else (k + (d - k) * (u - 1), zk + (zd - zk) * (u - 1))
+        return V([x, y + self._dy(y, z, zd), z])
 
     def marco(self, y, u):
-        """(punto, normal hacia afuera, hacia proa) sobre el costado."""
+        """(punto, normal hacia afuera, hacia proa, hacia arriba) sobre el costado derecho."""
         p = self.lado(y, u)
-        a = self.lado(y + .3, u) - self.lado(y - .3, u)
-        b = self.lado(y, min(u + .1, 1)) - self.lado(y, max(u - .1, 0))
-        a, b = a / np.linalg.norm(a), b / np.linalg.norm(b)
-        n = np.cross(a, b)
-        return p, n / np.linalg.norm(n), a
+        a = unir(self.lado(y + .2, u) - self.lado(y - .2, u))
+        lo, hi = (max(u - .1, 0), min(u + .1, 1)) if u <= 1 else (max(u - .1, 1.001), min(u + .1, 2))
+        b = unir(self.lado(y, hi) - self.lado(y, lo))
+        n = unir(np.cross(a, b))
+        return p, n, a, np.cross(n, a)
+
+    def cubierta(self, y):
+        return self.en(y)[4]
+
+    def modelar(self, o, juego="casco", bajo="casco", alto="casco", cub="cubierta", borde="jade", fondo="fondo", faja="negro", hueso="hull"):
+        """Mitad derecha; se copia espejada."""
+        o.en(juego, hueso)
+        sec, mx = [], self.c[0].max()
+        for y in self.y:
+            wl = self.en(y)[0]
+            k = self.cal * min(1, .25 + wl / (mx * .5)) if wl > .06 * mx else self.cal * .7
+            sec.append([V([0, y, -k]), V([wl * .6, y, -k * .94]), V([wl * .94, y, -k * .45]), self.lado(y, 0)])
+        o.loft(sec, fondo, tapas=False)
+        tiras = ((0, .16, faja), (.16, .6, bajo), (.6, 1, bajo), (1, 1.74, alto), (1.74, 2, borde))
+        for a, b, m in tiras:
+            o.loft([[self.lado(y, a), self.lado(y, b)] for y in self.y], m, tapas=False)
+        # trancanil pintado y cubierta
+        def cu(y, f):
+            q = self.lado(y, 2)
+            return V([max(q[0] - f, q[0] * .1 if f else 0), q[1], q[2]])
+        o.loft([[self.lado(y, 2), cu(y, .16)] for y in self.y], borde, tapas=False)
+        o.loft([[cu(y, .16), V([0, self.lado(y, 2)[1], self.en(y)[4]])] for y in self.y], cub, tapas=False)
+        for i, s in ((0, 1), (-1, -1)):
+            y = self.y[i]
+            p = [*sec[i], *[self.lado(y, u) for u in (.5, 1, 1.5, 2)], V([0, self.lado(y, 2)[1], self.en(y)[4]])]
+            o.malla(p, [tuple(range(len(p)))[::-s]], alto)
+        if self.bulbo:
+            y0 = self.y[0]
+            o.loft([[V([0, y, z - r]), V([r * .8, y, z]), V([0, y, z + r])] for y, z, r in ((y0 + self.bulbo, -self.cal * .7, .1), (y0 + self.bulbo * .7, -self.cal * .72, .42), (y0 - 1.5, -self.cal * .66, .55))], fondo)
+
+    def placa(self, o, y, u, w, h, m, e=.04, corte=0.):
+        p, n, a, b = self.marco(y, u)
+        placa(o, p + n * e * .5, a, b, w, h, m, e=e, ch=min(.02, e * .5), corte=corte)
+
+    def filete(self, o, u, r, m, y0=None, y1=None, n=4):
+        o.tubo([self.lado(y, u) for y in self.y if (y0 is None or y <= y0) and (y1 is None or y >= y1)], r, m, n)
 
 
-# -- arquitectura -----------------------------------------------------------------------------------
-
-def techo(o: Obra, c, w, l, alero, h, tope=(.3, .3), m="teja", filo="oro", punta=.45, n=6, anillos=4):
-    """Techo de cuatro aguas con caída curva y esquinas levantadas. w, l: paredes; tope: medias medidas de arriba."""
-    c = V(c, dtype=float)
-    q = np.linspace(-1, 1, n + 1)[:-1]
-    borde = [(x, -1.) for x in q] + [(1., x) for x in q] + [(-x, 1.) for x in q] + [(-1., -x) for x in q]
-    k = len(borde)
-    v = []
-    A, B = w / 2 + alero, l / 2 + alero
-    for j in range(anillos):
-        s = j / (anillos - 1)
-        a, b = A + (tope[0] - A) * s, B + (tope[1] - B) * s
-        for x, y in borde:
-            e = (min(abs(x), abs(y))) ** 4 * (1 - s) ** 2
-            v.append(c + V([x * a * (1 + .05 * e), y * b * (1 + .05 * e), h * s ** 1.7 + punta * e]))
-    base = len(v)
-    v += [p - V([0, 0, .1]) for p in v[:k]]
-    v += [c + V([x * w / 2, y * l / 2, .02]) for x, y in borde]
-    f = [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for j in range(anillos - 1) for i in range(k)]
-    f.append(tuple((anillos - 1) * k + i for i in range(k)))
-    f += [(base + i, base + (i + 1) % k, (i + 1) % k, i) for i in range(k)]
-    f += [(base + k + i, base + k + (i + 1) % k, base + (i + 1) % k, base + i) for i in range(k)]
-    o.malla(v, f, m)
-    for i in range(0, k, n):
-        o.tubo([v[j * k + i] + V([0, 0, .05]) for j in range(anillos)], .075, filo, 4)
-        o.bulon(v[i] + V([0, 0, .03]), (0, 0, 1), filo, .13, .3)
-    o.tubo([v[i] + V([0, 0, .02]) for i in range(k)] + [v[0] + V([0, 0, .02])], .05, filo, 4)
+SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg"}
 
 
-def pagoda(o: Obra, c, pisos, alero=.7, m="hueso", col="laca", teja="teja", filo="oro", aguja=1.6, luz="ambarluz"):
-    """pisos: [(ancho, largo, alto de pared, alto de techo)] de abajo hacia arriba. Devuelve la altura del último techo."""
+def numero(o, p, der, arr, texto, h, m="linea", g=.03):
+    """Número pintado: p = esquina de abajo a la izquierda, der y arr = direcciones de lectura."""
+    p, der, arr = V(p, dtype=float), unir(der), unir(arr)
+    n = np.cross(der, arr)
+    w, t = h * .55, h * .16
+    T = {"a": (0, h - t, w, t), "g": (0, h / 2 - t / 2, w, t), "d": (0, 0, w, t), "f": (0, h / 2, t, h / 2), "e": (0, 0, t, h / 2), "b": (w - t, h / 2, t, h / 2), "c": (w - t, 0, t, h / 2)}
+    for i, c in enumerate(texto):
+        for j, s in enumerate(SEG[c]):
+            x, y, a, b = T[s]
+            q = p + der * (i * h * .78 + x) + arr * y + n * (g + .002 * j)
+            o.malla([q, q + der * a, q + der * a + arr * b, q + arr * b], [(0, 1, 2, 3)], m)
+
+
+def matricula(o, casco, y, u, texto, h):
+    """El mismo número en las dos bandas, siempre derecho (no puede ir en un juego espejado)."""
+    e, k = V([-1., 1, 1]), len(texto)
+    for i, c in enumerate(texto):
+        p, n, a, b = casco.marco(y + h * .78 * i, u)
+        numero(o, p, a, b, c, h, g=.02)
+        p, n, a, b = casco.marco(y + h * .78 * (k - 1 - i) + h * .55, u)
+        numero(o, p * e, -a * e, b * e, c, h, g=.02)
+
+
+# -- superestructura --------------------------------------------------------------------------------
+
+class Bloque:
+    """Prisma facetado de planta convexa (antihoraria) con las paredes inclinadas hacia adentro."""
+
+    def __init__(self, o, planta, z0, z1, incl=.16, m="casco", techo=None, rebaje=0.):
+        B = V(planta, dtype=float)
+        n = len(B)
+        d = np.roll(B, -1, 0) - B
+        nn = np.stack([d[:, 1], -d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]
+        inc = np.full(n, float(incl)) if np.isscalar(incl) else V(incl, dtype=float)
+        k = (B * nn).sum(1) - inc * (z1 - z0)
+        T = []
+        for i in range(n):
+            a, b = nn[i - 1], nn[i]
+            det = a[0] * b[1] - a[1] * b[0]
+            if abs(det) < 1e-3:
+                T.append(B[i] - a * inc[i] * (z1 - z0))
+            else:
+                T.append(V([(k[i - 1] * b[1] - k[i] * a[1]) / det, (a[0] * k[i] - b[0] * k[i - 1]) / det]))
+        self.o, self.n = o, n
+        self.b, self.t = np.column_stack([B, np.full(n, z0)]), np.column_stack([T, np.full(n, z1)])
+        self.z0, self.z1 = z0, z1
+        o.malla([*self.b, *self.t], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], m)
+        o.malla(self.t, [tuple(range(n))], techo or m)
+
+    def pared(self, i, u, v):
+        """Punto de la pared i (u de izquierda a derecha visto de afuera, v de abajo arriba), derecha, arriba y normal."""
+        i %= self.n
+        j = (i + 1) % self.n
+        p = (self.b[i] * (1 - u) + self.b[j] * u) * (1 - v) + (self.t[i] * (1 - u) + self.t[j] * u) * v
+        a = unir(self.b[j] - self.b[i])
+        w = unir((self.t[i] + self.t[j]) - (self.b[i] + self.b[j]))
+        nn = unir(np.cross(a, w))
+        return p, a, np.cross(nn, a), nn
+
+    def par(self, k):
+        """Paredes k (de proa a popa, banda izquierda) y su espejo. Con planta de sim()."""
+        return k, self.n - 2 - k
+
+    def ancho(self, i):
+        return float(np.linalg.norm(self.b[(i + 1) % self.n] - self.b[i % self.n]))
+
+    def placa(self, i, u, v, w, h, m, e=.05, corte=0.):
+        p, a, b, n = self.pared(i, u, v)
+        placa(self.o, p + n * e * .5, a, b, w, h, m, e=e, ch=min(.02, e * .5), corte=corte)
+
+    def ventanas(self, paredes, v, h, paso=.34, luz=True):
+        """Banda de puente: vidrio corrido con parantes."""
+        for i in paredes:
+            w = self.ancho(i) * .9
+            self.placa(i, .5, v, w, h, "vidrio", e=.04)
+            k = max(1, int(round(w / paso)))
+            p, a, b, n = self.pared(i, .5, v)
+            for j in range(k + 1):
+                q = p + a * w * (j / k - .5) + n * .05
+                o = self.o
+                o.malla([q - a * .025 - b * h / 2, q + a * .025 - b * h / 2, q + a * .025 + b * h / 2, q - a * .025 + b * h / 2], [(0, 1, 2, 3)], "acero")
+
+    def rejilla(self, i, u, v, w, h, n=5, m="grafito"):
+        """Toma de aire: marco hundido con lamas."""
+        self.placa(i, u, v, w, h, "negro", e=.03)
+        p, a, b, nn = self.pared(i, u, v)
+        for j in range(n):
+            c = p + b * h * ((j + .5) / n - .5) + nn * .05
+            q = [c - a * w / 2 - b * h / n * .3, c + a * w / 2 - b * h / n * .3, c + a * w / 2 + b * h / n * .22 + nn * .05, c - a * w / 2 + b * h / n * .22 + nn * .05]
+            self.o.malla(q, [(0, 1, 2, 3)], m)
+
+    def radar(self, i, v, r, u=.5):
+        """Cara plana de antena activa: octógono con marco."""
+        self.placa(i, u, v, r * 2.2, r * 2.2, "acero", e=.05, corte=r * .62)
+        self.placa(i, u, v, r * 1.9, r * 1.9, "antena", e=.09, corte=r * .55)
+
+    def baranda(self, bordes, h=.24, z=0.):
+        for i in bordes:
+            a, b = self.t[i % self.n] + [0, 0, z], self.t[(i + 1) % self.n] + [0, 0, z]
+            baranda(self.o, [a, b], m="acero", h=h, paso=.8, r=.014, dos=True)
+
+
+def mastil(o, c, r, h, m="casco", m2="jade", caras=True, incl=.13, giro=22.5):
+    """Mástil integrado: torre de ocho caras con antenas planas, corona de guerra electrónica y palos."""
     x, y, z = c
-    for i, (w, l, h, t) in enumerate(pisos):
-        o.caja((x, y, z + h / 2), (w, l, h), m)
-        o.caja((x, y, z + h * .58), (w + .06, l + .06, h * .4), "vidrio")
-        nx, ny = max(2, int(w / .8)), max(2, int(l / .8))
+    oc = lambda q: [(x + q * math.cos(math.radians(giro + 45 * k)), y + q * math.sin(math.radians(giro + 45 * k))) for k in range(8)]
+    a = Bloque(o, oc(r), z, z + h * .62, incl, m)
+    if caras:
+        for i in (0, 2, 4, 6):
+            a.radar(i, .55, min(r * .33, h * .2))
+        for i in (1, 3, 5, 7):
+            a.placa(i, .5, .72, r * .4, h * .1, "vidrio", e=.05); a.placa(i, .5, .36, r * .4, h * .13, "acero", e=.03)
+    r1 = r - incl * h * .62
+    b = Bloque(o, oc(r1 * 1.14), z + h * .62, z + h * .70, -.1, m2)
+    for i in range(8):
+        b.placa(i, .5, .5, b.ancho(i) * .6, h * .045, "antena", e=.03)
+    d = Bloque(o, oc(r1 * .8), z + h * .70, z + h, incl * 1.1, m)
+    for i in (0, 2, 4, 6):
+        d.radar(i, .5, min(r1 * .26, h * .1))
+    zt = z + h
+    return zt, r1 * .8 - incl * 1.1 * h * .3
+
+
+def palo(o, x, y, z, h, r=.05, vergas=((.55, .9), (.75, .6))):
+    o.torno((x, y, z), [(r, 0), (r * .8, h * .7), (r * .3, h)], "acero", "z", 7)
+    for f, w in vergas:
+        o.caja((x, y, z + h * f), (w, .05, .04), "acero")
         for s in (1, -1):
-            for k in range(nx):
-                o.caja((x + w * ((k + .5) / nx - .5), y + s * (l / 2 + .04), z + h * .58), (w / nx * .55, .05, h * .22), luz)
-            for k in range(ny):
-                o.caja((x + s * (w / 2 + .04), y + l * ((k + .5) / ny - .5), z + h * .58), (.05, l / ny * .55, h * .22), luz)
-            for r in (1, -1):
-                o.caja((x + s * w / 2, y + r * l / 2, z + h / 2), (.24, .24, h), col)
-        o.caja((x, y, z + .06), (w + .5, l + .5, .12), filo)
-        z += h
-        ult = i == len(pisos) - 1
-        sig = (.22, .22) if ult else (pisos[i + 1][0] / 2 + .12, pisos[i + 1][1] / 2 + .12)
-        techo(o, (x, y, z), w, l, alero * (1 - .08 * i), t, sig, teja, filo)
-        z += t
-    if aguja:
-        o.torno((x, y, z - .05), [(.24, 0), (.34, .12), (.2, .3), (.3, .5), (.12, .7), (.06, aguja * .8), (.01, aguja)], filo, "z", 8)
-    return z
+            o.cil((x + s * w * .46, y, z + h * f + .09), .035, .16, "linea", "z", 6)
 
 
-def farol(o: Obra, p, r=.28, m="laca"):
-    o.torno(p, [(r * .4, -r * 1.1), (r, -r * .5), (r * 1.08, 0), (r, r * .5), (r * .4, r * 1.1)], m, "z", 8)
-    o.torno(p, [(r * .5, r), (r * .5, r * 1.3)], "oro", "z", 6); o.torno(p, [(r * .5, -r * 1.3), (r * .5, -r)], "oro", "z", 6)
+def domo(o, x, y, z, r, m="linea"):
+    o.cil((x, y, z + r * .25), r * .55, r * .5, "acero", "z", 10)
+    o.torno((x, y, z + r * 1.1), [(r * .62, -r * .78), (r, -r * .1), (r * .86, r * .5), (r * .5, r * .87), (.01, r)], m, "z", 12, tapas=False)
 
 
-def vela(o: Obra, juego, hueso, H, C, n=6, m=("vela", "vela"), mastil="hueso", marca=True, comba=.09):
-    """Vela rígida de junco (listones y paneles solares). Origen al pie del mástil; el paño queda en el plano Y-Z."""
+def radar(o, juego, hueso, c, w=1.1, h=.3):
+    """Antena plana giratoria; c es el eje."""
     o.en(juego, hueso)
-    o.torno((0, 0, 0), [(.3, 0), (.26, H * .5), (.12, H * 1.06), (.02, H * 1.16)], mastil, "z", 10)
-    o.cil((0, 0, .15), .5, .5, "oro", "z", 12, b=.06)
-    perf = np.interp(np.linspace(0, 1, n + 1), [0, .25, .55, .8, 1], [.84, 1., 1.02, .9, .58])
-    div = 5
-    L = []
-    for k in range(n + 1):
-        s = k / n
-        z0 = H * (.13 + .8 * s)
-        ta = C * (.02 + .34 * s ** 1.5)
-        fila = []
-        for i in range(div + 1):
-            u = i / div
-            y = C * perf[k] * (.24 - u)
-            fila.append(V([C * comba * math.sin(math.pi * u ** .8) * (1 - .3 * s), y, z0 + ta * max(0, u - .24) / .76 - .02 * C * (1 - u)]))
-        L.append(fila)
-    for k in range(n):
-        v = V(L[k] + L[k + 1])
-        a = div + 1
-        f = [(i + 1, i, a + i, a + i + 1) for i in range(div)]
-        nn = np.cross(v[f[0][1]] - v[f[0][0]], v[f[0][3]] - v[f[0][0]])
-        if nn[0] < 0:
-            f = [q[::-1] for q in f]
-        g = V([.03, 0, 0])
-        o.malla(np.concatenate([v + g, v - g]), f + [tuple(i + len(v) for i in q[::-1]) for q in f], m[k % len(m)])
-    for k in range(n + 1):
-        o.tubo([p for p in L[k]], .085 if k in (0, n) else .06, "oro", 5)
-        o.torno((0, 0, L[k][1][2]), [(.24, -.07), (.24, .07)], "oro", "z", 8)
-    o.tubo([q[0] for q in L], .06, "oro", 4); o.tubo([q[-1] for q in L], .06, "oro", 4)
-    if marca:                              # sello: el sol y las tres olas del Directorio
-        k = n // 2
-        c = (L[k][2] + L[k + 1][3]) / 2
-        r = C * .17
-        for s in (1, -1):
-            d = c + V([s * .07, 0, 0])
-            P = [d + r * V([0, math.cos(2 * math.pi * i / 16), math.sin(2 * math.pi * i / 16)]) for i in range(16)]
-            o.malla(P, [tuple(range(16))[::s]], "oro")
-            for j, dz in enumerate((-.42, 0, .42)):
-                an = r * (.95 if j == 1 else .72)
-                o.tubo([d + V([s * .03, an * t, r * dz + r * .13 * math.sin(t * 6.3)]) for t in np.linspace(-.85, .85, 7)], r * .07, "vela", 4)
-
-
-# -- armas y sensores -------------------------------------------------------------------------------
-
-def riel(o: Obra, x, y0, z, L, r):
-    """Cañón de riel: dos barras, núcleo encendido y boca cuadrada dorada."""
-    o.caja((x, y0 + L * .13, z), (r * 3.2, L * .26, r * 3.0), "grafito", b=r * .5)
+    x, y, z = c
+    o.cil((x, y, z + .06), .1, .14, "acero", "z", 8)
+    o.caja((x, y, z + .14 + h / 2), (w, .12, h), "casco", b=.03)
     for s in (1, -1):
-        o.caja((x, y0 + L * .55, z + s * r * .85), (r * 1.7, L * .9, r * .75), "acero", b=r * .2)
-    o.caja((x, y0 + L * .55, z), (r * .7, L * .86, r * .8), "cian")
-    for u in (.36, .58, .8):
-        o.caja((x, y0 + L * u, z), (r * 2.3, L * .035, r * 2.8), "jade")
-    o.caja((x, y0 + L * .985, z), (r * 2.6, L * .05, r * 3.0), "oro", b=r * .3)
-    o.caja((x, y0 + L * 1.012, z), (r * 1.2, .03, r * 1.3), "negro")
+        o.caja((x, y + s * .07, z + .14 + h / 2), (w * .9, .02, h * .76), "antena")
 
 
-def torre_riel(o: Obra, juego="torre", hueso="torre", hc="canon", n=2, L=5.4, r=.17, a=1.0):
-    """Torre naval, origen en el centro del anillo y frente +Y. a: ancho relativo."""
-    o.en(juego, hueso)
-    o.torno((0, 0, 0), [(1.75 * a, -.3), (1.75 * a, .16), (1.5 * a, .16), (1.5 * a, .3)], "acero", "z", 20, tapas=False)
-    k0 = len(o.partes)
-    T = [(2.1, 1.05 * a, 1.2 * a, 1.0 * a, .3, .55, 1.0), (.9, 1.55 * a, 1.75 * a, 1.35 * a, .28, .7, 1.45), (-1.2, 1.6 * a, 1.8 * a, 1.35 * a, .28, .75, 1.55), (-2.4, 1.1 * a, 1.25 * a, .9 * a, .4, .8, 1.3)]
-    coraza(o, T, "acero", ["jade", "jade", "jade2"], ["jade2", "jade", "jade2"], e=.12, ch=.05, falda=["hueso", "hueso", "hueso"])
-    o.caja((1.74 * a, -.2, 1.05), (.1, 1.5, .12), "oro", b=.02)
-    espejar(o, k0)
-    o.caja((0, -.7, 1.72), (.8 * a, 1.2, .22), "oro", b=.06)
-    o.cil((.75 * a, .1, 1.62), .22, .3, "hueso", "z", 10, b=.05); o.caja((-.75 * a, .2, 1.66), (.34, .4, .24), "grafito", b=.04)
-    o.en(juego, hc)
-    o.caja((0, 1.95, .78), (1.75 * a if n > 1 else .9, .5, .7), "grafito", b=.1)
-    for i in range(n):
-        riel(o, (i - (n - 1) / 2) * (1.5 * a / max(n - 1, 1) if n > 2 else .9 * a), 2.0, .78, L, r)
-
-
-def celdas(o: Obra, c, nx, ny, p=.62, m="acero"):
-    x, y, z = c
-    o.caja((x, y, z + .12), (nx * p + .25, ny * p + .25, .24), m, b=.05)
+def celdas(o, x, y, z, nx, ny, p=.36, m="acero"):
+    """Lanzadores verticales al ras: marco, tapas y pasillo de escape entre cada dos filas."""
+    W, L = nx * p, ny * p
+    o.caja((x, y, z + .03), (W + .16, L + .16, .06), m)
     for i in range(nx):
         for j in range(ny):
-            o.caja((x + (i - (nx - 1) / 2) * p, y + (j - (ny - 1) / 2) * p, z + .26), (p * .8, p * .8, .08), "jade" if (i + j) % 2 else "hueso", b=.02)
+            o.caja((x + (i - (nx - 1) / 2) * p, y + (j - (ny - 1) / 2) * p, z + .075), (p * .8, p * .8, .05), "jade" if j % 4 == 0 else "casco")
+    for i in range(1, nx, 2):
+        o.caja((x + (i - (nx - 1) / 2 + .5) * p, y, z + .07), (p * .16, L, .05), "negro")
 
 
-def domo(o: Obra, c, r, m="hueso"):
-    o.torno(c, [(r * .7, -r * .9), (r * .75, -r * .5), (r * .98, -.1 * r), (r * .92, .4 * r), (r * .55, .84 * r), (.02, r)], m, "z", 12, tapas=False)
+def helipuerto(o, x, y, z, w, l, circulo=True, m="linea"):
+    """Marcas de la cubierta de vuelo."""
+    t, h = .07, .012
+    def raya(cx, cy, a, b, mm=m):
+        o.caja((cx, cy, z + h), (a, b, .016), mm)
+    for s in (1, -1):
+        raya(x + s * w / 2, y, t, l); raya(x, y + s * l / 2, w, t)
+    raya(x, y, t * .8, l, "ambar"); raya(x, y, w, t * .8, "ambar")
+    if circulo:
+        r = min(w, l) * .34
+        k = 28
+        P = [(x + q * math.cos(2 * math.pi * i / k), y + q * math.sin(2 * math.pi * i / k), z + .026) for q in (r - t, r) for i in range(k)]
+        o.malla(P, [(i, k + i, k + (i + 1) % k, (i + 1) % k) for i in range(k)], m)
+        for s in (1, -1):
+            o.caja((x + s * r * .3, y, z + .03), (t * 1.3, r * .95, .012), m)
+        o.caja((x, y, z + .03), (r * .6, t * 1.3, .012), m)
 
 
-def radar(o: Obra, juego, hueso, c, w=2.2, h=.8):
-    """Antena reticulada giratoria: c es el eje, arriba del mástil."""
+def tubos(o, x, y, z, giro=0.):
+    """Afuste triple de torpedos o misiles antibuque inclinados."""
+    M = mat(rot("z", giro), (x, y, z))
+    o.mover(M)
+    o.caja((0, 0, .1), (.9, .7, .2), "acero", b=.03)
+    for i in range(3):
+        o.cil((-.28 + .28 * i, .1, .34), .12, 1.5, "casco", "y", 8); o.cil((-.28 + .28 * i, .86, .34), .125, .05, "jade", "y", 8)
+    o.volver()
+
+
+def bote(o, x, y, z):
+    o.loft([[(x + s * a, y + yy, z + b) for s, a, b in ((0, 0, -.12), (1, w, .0), (1, w, .12), (0, 0, .14))] for yy, w in ((.62, .04), (.35, .17), (-.55, .18))], "naranja")
+    o.caja((x, y - .2, z + .2), (.2, .3, .12), "grafito")
+
+
+# -- armas --------------------------------------------------------------------------------------------
+
+def canon_riel(o, x, y0, z, L, r):
+    """Cañón de riel: camisa cuadrada que se afina, costillas de refrigeración y boca partida."""
+    o.caja((x, y0 + .28, z), (r * 3.4, .56, r * 3.2), "grafito", b=r * .6)
+    s = [(0, 1.35), (.55, 1.1), (1., .8)]
+    o.loft([[(x + a * q, y0 + L * t, z + b * q) for a, b in ((0, -r * 1.1), (r, -r * 1.1), (r, r * 1.1), (0, r * 1.1))] for t, q in s[::-1]], "casco2")
+    k = len(o.partes) - 1
+    p = dict(o.partes[k]); M = np.diag([-1., 1, 1]); cx = (o.pila[-1] @ V([x, 0, 0, 1]))[:3]
+    R = o.pila[-1][:3, :3]; S = R @ M @ np.linalg.inv(R)
+    p["v"] = (p["v"] - cx) @ S.T + cx; p["f"] = [f[::-1] for f in p["f"]]; o.partes.append(p)
+    for t in (.24, .46):
+        q = 1.35 - .55 * t
+        o.caja((x, y0 + L * t, z), (r * 2.1 * q + .05, .06, r * 2.3 * q + .05), "grafito")
+    o.caja((x, y0 + L * .97, z), (r * 2.3, L * .06, r * 2.5), "grafito", b=r * .3)
+    o.caja((x, y0 + L * 1.002, z), (r * .7, .02, r * 1.8), "negro")
+
+
+def torre_naval(o, juego="torre", hueso="torre", hc="canon", n=2, L=4.2, r=.1, a=1., m="casco", techo="jade"):
+    """Torre furtiva facetada; origen en el centro del anillo, frente +Y. a: medio ancho."""
     o.en(juego, hueso)
-    x, y, z = c
-    o.cil((x, y, z + .1), .16, .3, "oro", "z", 8)
-    o.caja((x, y + .1, z + .3 + h / 2), (w, .12, h), "grafito")
-    for i in range(6):
-        o.caja((x + w * ((i + .5) / 6 - .5), y + .18, z + .3 + h / 2), (w / 6 * .7, .06, h * .8), "jade")
-    o.caja((x, y - .2, z + .3 + h * .4), (w * .3, .4, h * .4), "acero", b=.05)
+    o.cil((0, 0, .02), a * .98, .28, "acero", "z", 22)
+    pl = sim([(a * .62, a * 1.35), (a * 1.0, a * .55), (a * 1.05, -a * .9), (a * .72, -a * 1.5)])
+    b0 = Bloque(o, pl, .14, .38, -.12, m)
+    t = b0.t[:, :2]
+    inc = [.55, .42, .5, .4, .5, .42, .55, 1.0]
+    b = Bloque(o, t, .38, .38 + a * .62, inc, m, techo)
+    z = b.z1
+    for i in b.par(1):
+        b.placa(i, .5, .45, a * .8, a * .3, techo, e=.03)
+        b0.placa(i, .5, .5, a * 1.1, .1, "grafito", e=.03)
+    b.placa(3, .5, .5, a * .8, a * .3, "grafito", e=.04)
+    o.caja((-a * .3, -a * .55, z + .05), (a * .3, a * .42, .1), m, b=.03)
+    o.cil((a * .32, -a * .3, z + .04), a * .14, .1, "grafito", "z", 10); o.caja((a * .3, -a * .85, z + .07), (a * .26, a * .3, .16), "acero", b=.03); o.caja((a * .3, -a * .69, z + .08), (a * .18, .02, .08), "vidrio")
+    # cuna y cañones
+    o.en(juego, hc)
+    zc = .38 + a * .27
+    w = a * (1.0 if n > 1 else .5)
+    o.caja((0, a * .95, zc), (w, a * .5, a * .42), "grafito", b=.05)
+    for i in range(n):
+        canon_riel(o, (i - (n - 1) / 2) * w * (.72 if n == 3 else .62) / max(1, n - 1) * (1.15 if n == 3 else 1), a * 1.1, zc, L, r)
+    return zc
 
 
-def lancha(o: Obra, c, m="hueso"):
-    x, y, z = c
-    o.loft([[(x, y + 1.0, z), (x + .05, y + 1.0, z + .3), (x, y + 1.0, z + .34)], [(x, y + .5, z - .22), (x + .34, y + .5, z + .22), (x, y + .5, z + .42)], [(x, y - .8, z - .22), (x + .36, y - .8, z + .22), (x, y - .8, z + .42)], [(x, y - 1., z - .1), (x + .3, y - 1., z + .22), (x, y - 1., z + .4)]], m)
-    espejar(o, len(o.partes) - 1) if abs(x) < 1e-6 else None
+def ciws(o, juego="chica", hueso="chica", hc="chica_canon"):
+    """Defensa cercana: láser y cañón rotativo en un montaje de un metro de anillo (se escala al colocarlo)."""
+    o.en(juego, hueso)
+    o.cil((0, 0, .1), .5, .2, "acero", "z", 14)
+    b = Bloque(o, sim([(.34, .42), (.46, .1), (.42, -.45)]), .2, .62, .12, "casco")
+    for s in (1, -1):
+        o.caja((s * .34, .0, .78), (.12, .4, .5), "casco", b=.03)
+    o.en(juego, hc)
+    o.cil((0, 0, .86), .3, .52, "jade", "x", 14, b=.04)
+    o.cil((0, .5, .86), .1, .8, "grafito", "y", 10); o.cil((0, .95, .86), .13, .12, "acero", "y", 10)
+    o.cil((0, .1, 1.2), .17, .3, "acero", "y", 12, b=.03); o.cil((0, .26, 1.2), .13, .03, "vidrio", "y", 12)
 
 
-def ojo(o: Obra, nave: Nave, y, u, r):
-    """El ojo pintado en la proa de los juncos, en relieve."""
-    p, n, a = nave.marco(y, u)
-    b = np.cross(n, a)
-    def disco(R, e, m, k=18, ax=1.):
-        P = [p + n * e + R * (math.cos(2 * math.pi * i / k) * a * ax + math.sin(2 * math.pi * i / k) * b) for i in range(k)]
-        Q = [q - n * .3 for q in P]
-        o.malla([*P, *Q], [tuple(range(k))] + [(k + i, k + (i + 1) % k, (i + 1) % k, i) for i in range(k)], m)
-    disco(r * 1.18, .12, "oro", ax=1.12); disco(r, .16, "hueso", ax=1.1); disco(r * .55, .2, "negro", 14)
-    q = p + n * .24 + a * r * .16 + b * r * .18
-    o.bulon(q, n, "hueso", r * .16, .03)
-
-
-# -- dragones ---------------------------------------------------------------------------------------
-
-def _sec(E, i, t):
-    """Punto de una espina E = [(y, z, medio alto, medio ancho, (dy, dz) hacia popa)]; t 0 vientre, 1 lomo."""
-    k = min(int(i), len(E) - 2)
-    u = i - k
-    y, z, h, w = [a * (1 - u) + b * u for a, b in zip(E[k][:4], E[k + 1][:4])]
-    d = V(E[k][4], dtype=float) * (1 - u) + V(E[k + 1][4], dtype=float) * u
-    d /= np.linalg.norm(d)
-    a = math.pi * (t - .5)
-    c, s = abs(math.cos(a)) ** .8, math.sin(a)
-    return V([w * c, y + d[1] * h * s, z - d[0] * h * s])
-
-
-def cuello(o: Obra, E, m, i0=0, i1=None, n=9, paso=.5):
-    i1 = len(E) - 1 if i1 is None else i1
-    ii = np.arange(i0, i1 + 1e-6, paso)
-    o.loft([[_sec(E, min(i, len(E) - 1 - 1e-6), k / (n - 1)) * [1 if 0 < k < n - 1 else 0, 1, 1] for k in range(n)] for i in ii], m)
-
-
-def escamas(o: Obra, E, i0, i1, paso, m, cuantas=6, t0=.2, largo=.75, alto=.14):
-    """Hileras de escamas en rombo sobre la espina, con la punta hacia popa."""
-    for f, i in enumerate(np.arange(i0, i1, paso)):
-        for k in range(cuantas):
-            t = t0 + (1 - t0) * (k + .5 * (f % 2)) / cuantas
-            if t > .985:
-                continue
-            p, q = _sec(E, i, t), _sec(E, min(i + largo, len(E) - 1.01), t)
-            s = (_sec(E, i + .1, min(t + .4 / cuantas, 1)) - _sec(E, i + .1, max(t - .4 / cuantas, 0))) * .8
-            nn = np.cross(q - p, s)
-            nn /= np.linalg.norm(nn)
-            c = (_sec(E, i, 0) + _sec(E, i, 1)) / 2 * [0, 1, 1]
-            nn = nn if nn @ (p - c) > 0 else -nn
-            a, b, md = p + nn * .02, q + nn * alto, p + (q - p) * .5 + nn * alto * .6
-            v = [a, md - s * .6, b, md + s * .6, md + nn * alto * .9]
-            fs = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
-            w = np.cross(V(v[1]) - v[0], V(v[4]) - v[0])
-            o.malla(v, fs if w @ nn > 0 else [g[::-1] for g in fs], m)
-
-
-def cuerno(o: Obra, pts, r0, r1, m="oro", n=6):
-    """Caño que se afina (la curva se suaviza si tiene cuatro puntos o más)."""
-    P = V(pts, dtype=float)
-    if len(P) >= 4 and n >= 6:
-        Q = np.concatenate([[2 * P[0] - P[1]], P, [2 * P[-1] - P[-2]]])
-        cr = lambda a, b, c, d, t: .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
-        P = V([cr(*Q[i:i + 4], t) for i in range(len(P) - 1) for t in (0, 1 / 3, 2 / 3)] + [P[-1]])
-    v, f = [], []
-    for i, p in enumerate(P):
-        d = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
-        d /= np.linalg.norm(d)
-        a = np.cross(Z if abs(d[2]) < .9 else X, d)
-        a /= np.linalg.norm(a)
-        b = np.cross(d, a)
-        r = r0 + (r1 - r0) * i / (len(P) - 1)
-        v += [p + r * (math.cos(2 * math.pi * k / n) * a + math.sin(2 * math.pi * k / n) * b) for k in range(n)]
-    for i in range(len(P) - 1):
-        f += [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for k in range(n)]
-    f += [tuple(range(n - 1, -1, -1)), tuple((len(P) - 1) * n + k for k in range(n))]
-    o.malla(v, f, m)
-
-
-def aleta(o: Obra, P, m, g=.04):
-    """Lámina de dos caras por un polígono plano."""
-    P = V(P, dtype=float)
-    n = np.cross(P[1] - P[0], P[2] - P[0])
-    n /= np.linalg.norm(n)
-    k = len(P)
-    o.malla(np.concatenate([P + n * g, P - n * g]), [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))], m)
-
-
-CABEZA = [(5.5, 4.45, .28, .5, (-1, .1)), (5.0, 4.62, .52, .68, (-1, .05)), (4.2, 4.72, .5, .6, (-1, .1)), (3.4, 4.95, .62, .74, (-1, .22)), (2.5, 5.25, .86, .98, (-1, .0)),
-          (1.6, 5.0, .95, .95, (-1, -.55)), (1.0, 4.0, .95, .85, (-.45, -1)), (.95, 2.6, 1.05, .9, (.05, -1)), (.7, 1.2, 1.25, 1.0, (-.35, -1)), (-.2, .0, 1.4, 1.1, (-.8, -1))]
-QUIJADA = [(4.95, 3.62, .12, .4, (-1, .05)), (4.3, 3.5, .22, .5, (-1, .0)), (3.3, 3.55, .3, .58, (-1, .15)), (2.3, 3.95, .42, .66, (-1, .4)), (1.5, 4.4, .4, .6, (-1, .3))]
-
-
-def cabeza_dragon(o: Obra, piel="jade", vientre="oro", crin="vela", escama="jade2", cuello_=True):
-    """Media cabeza de dragón (se espeja por copia). Origen al pie del cuello, mirando a +Y; mide unos 6 de alto."""
-    cuello(o, CABEZA, piel, 0, 9 if cuello_ else 6)
-    cuello(o, QUIJADA, vientre)
-    if cuello_:
-        escamas(o, CABEZA, 4.6, 8.4, .36, escama, 6, .3)
-        for i in np.arange(5.6, 8.9, .55):
-            p = _sec(CABEZA, i, .0)
-            o.caja((.25, p[1] + .02, p[2]), (.5, .3, .34), vientre)
-    # boca: fondo encendido, colmillos y dientes
-    o.caja((.175, 3.3, 4.1), (.35, 2.4, .3), "vela"); o.caja((.15, 2.6, 4.25), (.3, .8, .5), "cian")
-    for y, z, l in ((5.2, 4.1, .5), (4.6, 4.15, .3), (4.1, 4.2, .28), (3.6, 4.28, .26)):
-        o.torno((.46, y, z - l), [(.01, 0), (.1, l)], "hueso", "z", 5)
-    for y, z, l in ((4.8, 3.7, .4), (4.3, 3.68, .26), (3.8, 3.75, .24)):
-        o.torno((.4, y, z), [(.1, 0), (.01, l)], "hueso", "z", 5)
-    # nariz, ceja, ojo
-    o.torno((.38, 5.25, 4.85), [(.2, -.1), (.26, .08), (.12, .16)], vientre, "z", 8)
-    o.malla([(.45, 3.7, 5.55), (1.0, 3.1, 5.75), (1.25, 2.1, 6.05), (.7, 2.2, 6.3), (.3, 3.1, 6.0), (1.05, 2.9, 5.45)], [(0, 1, 4), (1, 3, 4), (1, 2, 3), (0, 5, 1), (5, 2, 1)], vientre)
-    o.cil((.86, 2.95, 5.35), .26, .3, "negro", "x", 10); o.cil((.98, 2.98, 5.35), .15, .18, "cian", "x", 8)
-    # cuernos con ramas, bigotes, barba
-    cuerno(o, [(.55, 1.9, 6.0), (.9, 1.0, 6.7), (1.15, -.2, 7.0), (1.4, -1.3, 7.7)], .24, .05, vientre)
-    cuerno(o, [(1.0, .5, 6.85), (1.5, .3, 7.3), (1.7, -.2, 7.9)], .14, .03, vientre, 5)
-    cuerno(o, [(.55, 5.2, 4.6), (1.2, 5.6, 4.5), (1.8, 5.1, 4.0), (2.0, 4.1, 3.9), (2.3, 3.2, 4.4)], .1, .025, vientre, 5)
-    for x, y in ((.1, 4.6), (.35, 4.1)):
-        cuerno(o, [(x, y, 3.4), (x * 1.3, y - .1, 2.8), (x * 1.5, y - .5, 2.3)], .12, .02, crin, 5)
-    # orejas y crin
-    aleta(o, [(.95, 1.9, 5.4), (1.9, 1.0, 5.9), (1.3, .7, 5.0)], crin)
-    for k, i in enumerate(np.linspace(4.3, 8.6 if cuello_ else 5.6, 8 if cuello_ else 4)):
-        p, q = _sec(CABEZA, i, 1), _sec(CABEZA, min(i + .9, 8.95), 1)
-        d = q - p
-        out = p - (_sec(CABEZA, i, 0) + p) / 2
-        out /= np.linalg.norm(out)
-        for x in (.08, .32):
-            aleta(o, [p * [0, 1, 1] + V([x * .6, 0, 0]), q * [0, 1, 1] + V([x * .6, 0, 0]), p * [0, 1, 1] + out * (1.1 - x) + d * 1.25 + V([x * 2.2, 0, 0])], crin if k % 2 or x > .1 else vientre)
+def dron(o, x, y, z, giro=0., e=1.):
+    """Avión no tripulado de ala en delta, estacionado."""
+    o.mover(mat(rot("z", giro) * e, (x, y, z)))
+    k = len(o.partes)
+    o.loft([[(0, 1.0, .2), (.01, 1.0, .21), (0, 1.0, .22)], [(0, .4, .12), (.13, .4, .2), (0, .4, .32)], [(0, -.4, .12), (.18, -.4, .2), (0, -.4, .32)], [(0, -.75, .16), (.12, -.75, .2), (0, -.75, .27)]], "casco2")
+    o.malla([(.1, .4, .21), (.95, -.5, .22), (.95, -.68, .22), (.12, -.62, .21)], [(0, 3, 2, 1)], "jade_o"); o.malla([(.1, .4, .19), (.95, -.5, .21), (.95, -.68, .21), (.12, -.62, .19)], [(0, 1, 2, 3)], "casco2")
+    o.malla([(.15, -.4, .25), (.15, -.76, .25), (.3, -.82, .5), (.28, -.66, .5)], [(0, 1, 2, 3), (3, 2, 1, 0)], "jade_o")
+    espejar(o, k)
+    for a, b in ((0, .55), (.16, -.35), (-.16, -.35)):
+        o.caja((a, b, .07), (.03, .05, .14), "negro")
+    o.volver()
 
 
 # -- movimiento --------------------------------------------------------------------------------------
@@ -372,8 +376,8 @@ def repetir(disparos, cuadros=CUADROS_MAR):
     return tuple((c + n * k, h) for k in range(cuadros["attack"] // n) for c, h in disparos)
 
 
-def pose_nave(a, f, torres=(), tiros=(), velas=(), radares=(), banderas=(), peso=1., cuadros=CUADROS_MAR):
-    """Mecida del casco en el mar, torres, retroceso, velas que ceden y radares. Devuelve también t (0..1) y w (0..2 pi)."""
+def pose_nave(a, f, torres=(), tiros=(), radares=(), banderas=(), peso=1., cuadros=CUADROS_MAR):
+    """Mecida del casco en el mar, torres, retroceso y radares. Devuelve también t (0..1) y w (0..2 pi)."""
     g = f % CUADROS[a]
     p, _, _ = pose_general(a, g, (), tiros, banderas=banderas, peso=0.)
     t = f / cuadros[a]
@@ -387,8 +391,6 @@ def pose_nave(a, f, torres=(), tiros=(), velas=(), radares=(), banderas=(), peso
     if a == "idle":
         for h, amp, fase in torres:
             p[h] = (rot("z", amp * (s(w + fase) - s(fase))), (0, 0, 0))
-    for i, h in enumerate(velas):
-        p[h] = (rot("z", (2.2 if a != "move" else 3.2) * s(n * w + i * .9)), (0, 0, 0))
     for i, h in enumerate(radares):
         p[h] = (rot("z", (360 if i % 2 == 0 else -360) * t), (0, 0, 0))
     return p, t, w

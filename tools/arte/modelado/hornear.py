@@ -122,8 +122,8 @@ def material(nombre, d):
         mm = N.paso(manchas, corte, corte + d.get("cb", .012))
         col = N.mezcla(mm, col, lin(d["c2"]))
     if lineas is not None:
-        col = N.mezcla(N.m("MULTIPLY", tono_celda, .3), col, oscuro)
-        col = N.mezcla(N.m("MULTIPLY", lineas, .75), col, tuple(x * .22 for x in base[:3]) + (1,))
+        col = N.mezcla(N.m("MULTIPLY", tono_celda, .3 if "pl" not in d else .16), col, oscuro)
+        col = N.mezcla(N.m("MULTIPLY", lineas, d.get("pl", .75)), col, tuple(x * .22 for x in base[:3]) + (1,))
     # hollín en los rincones
     rincon = N.m("MULTIPLY", N.paso(ao, .85, .25), .85 * min(s, 1.), sat=True)
     col = N.mezcla(rincon, col, lin((24, 21, 18)))
@@ -151,7 +151,7 @@ def material(nombre, d):
     alto = N.m("ADD", N.m("MULTIPLY", medio, .010), N.m("MULTIPLY", fino, .004))
     alto = N.m("SUBTRACT", alto, N.m("MULTIPLY", pelado, .006))
     if lineas is not None:
-        alto = N.m("SUBTRACT", alto, N.m("MULTIPLY", lineas, .035))
+        alto = N.m("SUBTRACT", alto, N.m("MULTIPLY", lineas, .035 * d.get("pl", 1.)))
     bump = N.n("ShaderNodeBump", {"Height": alto, "Normal": bis, "Strength": .8, "Distance": 1.0}).outputs[0]
     dif = N.n("ShaderNodeBsdfPrincipled", {"Normal": bump})
     emi = N.n("ShaderNodeEmission", name="EMI")
