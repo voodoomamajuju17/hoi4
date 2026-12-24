@@ -1,4 +1,4 @@
-# 2026-11-10: modelo animado ZJP_bombardero_medio (idle, move, attack)
+# zjp_bombardero_medio.glb -> formato del juego (tools/arte/glb_pdx.py)
 animation = {
     name = "ZJP_bombardero_medio_idle_animation"
     file = "gfx/models/units/ZJP_bombardero_medio/ZJP_bombardero_medio_idle.anim"
@@ -21,21 +21,82 @@ pdxmesh = {
     animation = { id = "idle" type = "ZJP_bombardero_medio_idle_animation" }
     animation = { id = "move" type = "ZJP_bombardero_medio_move_animation" }
     animation = { id = "attack" type = "ZJP_bombardero_medio_attack_animation" }
-    }
+}
 
 entity = {
     name = "ZJP_tactical_bomber_entity"
     pdxmesh = "ZJP_bombardero_medio_mesh"
     default_state = "idle"
-    state = { name = "idle" animation = "idle" looping = yes }
-    state = { name = "move" animation = "move" looping = yes }
-    state = { name = "attack" animation = "attack" looping = yes }
+    state = {
+        name = "idle"
+        animation = "idle"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "move"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "attack"
+        animation = "attack"
+        looping = yes
+        animation_blend_time = 0.12
+        event = { time = 0.1667 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.2917 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.4167 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.5000 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.6250 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.7500 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 3.3333 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 3.4583 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 3.5833 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+    }
+    state = {
+        name = "retreat"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
 }
+
 entity = {
     name = "ZJP_medium_plane_entity"
     pdxmesh = "ZJP_bombardero_medio_mesh"
     default_state = "idle"
-    state = { name = "idle" animation = "idle" looping = yes }
-    state = { name = "move" animation = "move" looping = yes }
-    state = { name = "attack" animation = "attack" looping = yes }
+    state = {
+        name = "idle"
+        animation = "idle"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "move"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "attack"
+        animation = "attack"
+        looping = yes
+        animation_blend_time = 0.12
+        event = { time = 0.1667 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.2917 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.4167 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.5000 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.6250 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.7500 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 3.3333 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 3.4583 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 3.5833 node = "boca_cola" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+    }
+    state = {
+        name = "retreat"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
 }
