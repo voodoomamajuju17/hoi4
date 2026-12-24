@@ -43,6 +43,9 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   cuando ya está lejos. Un hueso puede llevar escala: tercer valor de la pose. Los juegos de `obra.libres` se hornean aparte porque en
   reposo están guardados en su tubo.
 - Aviones: `aereo.py` (`fuselaje`, `plano`, `barquilla`, `cabina`, `pose_avion`); `PISO` baja el mar en la foto. Modelo: `efe_bombardero_naval.py`.
+- FCU: `fcu_estilo.py` (plata y azul marino; `caseta`, `puente_mando`, `torre_prisma`, `laser`, `sello`, `caza`, `Huso` para submarinos;
+  `diamante` es el mástil de familia) y un módulo `fcu_*` por barco. Los anteriores parecían yates por las terrazas blancas con ventanales:
+  no volver a eso. En `fcu_portaaviones` los cazas despegan (`despegue`) y en `fcu_transporte` un dron acomoda contenedores.
 - Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no
   sobre una junta.
 
