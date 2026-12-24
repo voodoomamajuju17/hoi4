@@ -198,8 +198,8 @@ class Salva:
     lista: [(nombre, punto de reposo, inclinación de salida, rumbo, cuadro, bisagra, eje, grados)]. Sin bisagra (None) no hay tapa.
     fijo: el misil se ve colgado en reposo (aviones); si no, en reposo está escondido y achicado."""
 
-    def __init__(self, lista, e=1., rumbo_final=8., vuelo=34, v0=.35, v1=3.4, caida=0., fijo=False, padre="hull", giro=(6, 22), adentro=0.):
-        self.__dict__.update(lista=lista, e=e, fin=rumbo_final, vuelo=vuelo, v0=v0, v1=v1, caida=caida, fijo=fijo, padre=padre, giro=giro, adentro=adentro)
+    def __init__(self, lista, e=1., rumbo_final=8., vuelo=34, v0=.35, v1=3.4, caida=0., fijo=False, padre="hull", giro=(6, 22), adentro=0., abre=(9, 6)):
+        self.__dict__.update(lista=lista, e=e, fin=rumbo_final, vuelo=vuelo, v0=v0, v1=v1, caida=caida, fijo=fijo, padre=padre, giro=giro, adentro=adentro, abre=abre)
 
     def colocar(self, o):
         M = [(mat(rot("z", it[3]) @ rot("x", it[2]) * self.e, it[1]), suf(it[0])) for it in self.lista]
@@ -253,7 +253,7 @@ class Salva:
             if bis is not None:
                 k = 0.
                 if a == "attack":
-                    k = min(1, max(0, (t + 9) / 6)) if t < 8 else max(0, 1 - (t - 14) / 9) if t > 14 else 1.
+                    k = min(1, max(0, (t + self.abre[0]) / self.abre[1])) if t < 8 else max(0, 1 - (t - 14) / 9) if t > 14 else 1.
                     k = k * k * (3 - 2 * k)
                 p[f"tapa_{n}"] = (rot(eje, gr * k), (0, 0, 0))
 

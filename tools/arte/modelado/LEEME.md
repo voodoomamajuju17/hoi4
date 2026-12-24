@@ -46,6 +46,10 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
 - FCU: `fcu_estilo.py` (plata y azul marino; `caseta`, `puente_mando`, `torre_prisma`, `laser`, `sello`, `caza`, `Huso` para submarinos;
   `diamante` es el mástil de familia) y un módulo `fcu_*` por barco. Los anteriores parecían yates por las terrazas blancas con ventanales:
   no volver a eso. En `fcu_portaaviones` los cazas despegan (`despegue`) y en `fcu_transporte` un dron acomoda contenedores.
+- HSN: `hsn_estilo.py` (petróleo, bronce, crema y teca: cargueros blindados; `torreon`, `puente_mando`, `torre_cupula`, `chimenea`, `grua`,
+  `contenedor`; `tridente` es el mástil de familia) y un módulo `hsn_*` por barco. Los misiles viajan en contenedores: `estiba` arma las pilas y
+  `salva_contenedores` dice cuáles son lanzadores. En `hsn_portaaviones` los cazas salen por la rampa y en `hsn_transporte` trabaja un pórtico.
+- En un `loft` propio, revisar que la cara mire hacia afuera (el juego no dibuja el revés): el borrador apenas lo muestra más oscuro.
 - Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no
   sobre una junta.
 
