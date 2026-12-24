@@ -54,6 +54,11 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
 - NRE: `nre_estilo.py` (hierro negro, cinturón rojo sangre, travertino y bronce apagado: ingeniería romana, no disfraz; `arco` es el mástil de la
   familia, `vano`/`arqueria`/`arcada_doble`/`galeria` para arcos con algo adentro, `bastion`, `torre_lorica`, `onagro` + `salva_onagros`, `corvus`,
   `texto`/`matricula` en números romanos, `aguila`, `aquila` el caza). Nada de templos, picos dorados, remos ni escudos.
+- ZJP: `zjp_estilo.py` (casco índigo por bloques con chapas en antióxido, gris de Kure, linóleo con tiras de latón; `pagoda` es el mástil de la familia:
+  plataformas apiladas a la manera del Fuso, no techos de templo; `grua_martillo` es la grúa de la bandera, `torre_riel`, `sol`, `peligro`, numerales
+  kanji en `letra`/`texto`/`matricula`, `Torpedos` saltan por la banda y corren hundidos, `tsubame` el caza, `seiran` el dron). Un cuarto de cada barco es
+  herencia de la HSN: `bloques(..., hsn={...})` deja tramos en petróleo con fleje de bronce, `tachado` el tridente cruzado con dos brochazos, y alguna
+  pieza traída de `hsn_estilo` (puente crema, tridente, contenedores). Nada de dragones, volcanes, faroles ni aleros.
 - Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no
   sobre una junta.
 
