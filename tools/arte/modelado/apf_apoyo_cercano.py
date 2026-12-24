@@ -107,14 +107,14 @@ def construir():
     celula(o); eje(o); torreta_proa(o)
     o.copias["casco"] = [(np.eye(4), igual), (ESX, igual)]
     o.copias["torre"] = [(mat(None, TOR), igual)]
-    helice(o, "helice", "helice", 1.8, 5, c=.24, punta="k_punta", cono=.36, buje=1.2, mc="tierra")
+    helice(o, "helice", "helice", 1.8, 5, c=.24, m="pala", punta="k_punta", cono=.36, buje=1.2, mc="tierra")
     o.copias["helice"] = [(mat(None, (s * x, y, z)), suf(f"{k}{'D' if s > 0 else 'I'}")) for k, (x, y, z) in enumerate(MOT) for s in (1, -1)]
     misil(o, 4.0, .27, adentro=True)
     SAL.colocar(o)
     return o
 
 
-MATS |= {"k_punta": dict(c=(206, 150, 50), r=.6, g=.3, s=.7, ba=0.), "marca2": dict(c=(206, 198, 176), r=.55, g=.3, s=.8, ba=0.)}
+MATS |= {"pala": dict(c=(42, 41, 39), r=.5, me=.15, g=.06, s=.8, ba=0.), "k_punta": dict(c=(206, 150, 50), r=.6, g=.3, s=.7, ba=0.), "marca2": dict(c=(206, 198, 176), r=.55, g=.3, s=.8, ba=0.)}
 ESCAPES = ()
 TIROS = (4, 28, 34, 58, 64, 70, 76)
 DISPAROS = tuple((c + 7, h) for c, h in SAL.disparos()) + tuple((c, "boca_canon") for c in TIROS) + ((54, "boca_cohD"), (60, "boca_cohI"), (66, "boca_cohD"), (72, "boca_cohI"))

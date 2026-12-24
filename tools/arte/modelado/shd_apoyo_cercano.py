@@ -10,7 +10,7 @@ PISO = -14.
 TEXTURAS = (2048, 1024, 1024)
 ANIMS = {"idle": 96, "move": 48, "attack": 96}
 MATS = {**MS, "casco": {**MS["casco"], "c2": (70, 81, 82), "cm": .14, "cu": .45, "cb": .03, "pan": .8, "pl": .34}, "jade": {**MS["jade"], "pan": .8, "pl": .36},
-        "panza": dict(c=(142, 150, 148), r=.55, me=.05, g=.4, s=.9, ba=0., pan=.8, pl=.3, fi=(170, 176, 172)), "pala": dict(c=(38, 46, 48), r=.45, me=.2, g=.3, s=.8, ba=0.),
+        "panza": dict(c=(142, 150, 148), r=.55, me=.05, g=.4, s=.9, ba=0., pan=.8, pl=.3, fi=(170, 176, 172)), "pala": dict(c=(38, 46, 48), r=.45, me=.2, g=.06, s=.8, ba=0.),
         "tubo": dict(c=(54, 58, 60), r=.36, me=.65, g=.4, s=.7, ba=0.), "misil": dict(c=(178, 182, 174), r=.5, g=.3, s=.7, ba=0.), "llama": dict(c=(255, 200, 120), r=.3, g=0., s=0., ba=0.),
         "marca": dict(c=(210, 210, 198), r=.6, g=0., s=.8, ba=0., pin=True), "jade_p": dict(c=(28, 82, 66), r=.55, g=0., s=.9, ba=0., pin=True), "oro": dict(c=(150, 116, 60), r=.42, me=.7, g=.4, s=.8, ba=0.),
         "punta": dict(c=(200, 196, 178), r=.6, g=.2, s=.7, ba=0.)}

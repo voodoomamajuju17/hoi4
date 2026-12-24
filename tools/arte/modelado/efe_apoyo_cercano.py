@@ -5,7 +5,7 @@ from lib_estilo import rotativa
 
 MAR = True
 PISO = -14.
-MATS = {**MATS, "casco": {**MATS["casco"], "cm": .13}, "negro2": MATS["grafito"], "negro_m": MATS["casco2"], "neon": MATS["oro"], "pala": dict(c=(46, 50, 46), r=.5, me=.2, g=.3, s=.7, ba=0.), "punta": dict(c=(206, 150, 58), r=.6, g=.2, s=.7, ba=0.)}
+MATS = {**MATS, "casco": {**MATS["casco"], "cm": .13}, "negro2": MATS["grafito"], "negro_m": MATS["casco2"], "neon": MATS["oro"], "pala": dict(c=(46, 50, 46), r=.5, me=.2, g=.06, s=.7, ba=0.), "punta": dict(c=(206, 150, 58), r=.6, g=.2, s=.7, ba=0.)}
 ANIMS = {"idle": 96, "move": 48, "attack": 96}
 # casco: y, media manga y alto del pantoque, alto de la quilla, media manga y alto del costado, media manga y alto del hombro, alto del lomo
 Q = [(13.8, .08, .95, .8, .12, 1.15, .08, 1.35, 1.4), (12.6, .85, .45, -.15, .95, 1.1, .62, 1.75, 1.95), (10.2, 1.4, -.02, -.9, 1.52, 1.25, 1.05, 2.35, 2.6), (6.0, 1.65, -.3, -1.35, 1.75, 1.35, 1.2, 2.65, 2.95), (-1.4, 1.62, -.32, -1.45, 1.72, 1.4, 1.18, 2.7, 3.0),

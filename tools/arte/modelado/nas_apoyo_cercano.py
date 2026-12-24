@@ -101,7 +101,7 @@ def construir():
     return o
 
 
-MATS |= {"pala": dict(c=(46, 50, 56), r=.5, me=.15, g=.4, s=.9, ba=0.), "t_punta": dict(c=(196, 142, 54), r=.6, g=.3, s=.8, ba=0.)}
+MATS |= {"pala": dict(c=(46, 50, 56), r=.5, me=.15, g=.06, s=.9, ba=0.), "t_punta": dict(c=(196, 142, 54), r=.6, g=.3, s=.8, ba=0.)}
 ESCAPES = ()
 DISPAROS = tuple((c + 7, h) for c, h in SAL.disparos()) + tuple((c, "boca_canon") for c in range(3, 90, 9)) + tuple((c, f"boca_coh{'DI'[i % 2]}") for i, c in enumerate(range(48, 84, 5)))
 
