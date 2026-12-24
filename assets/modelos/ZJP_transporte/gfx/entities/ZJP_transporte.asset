@@ -1,4 +1,4 @@
-# 2026-11-10: modelo animado ZJP_transporte (idle, move, attack)
+# zjp_transporte.glb -> formato del juego (tools/arte/glb_pdx.py)
 animation = {
     name = "ZJP_transporte_idle_animation"
     file = "gfx/models/units/ZJP_transporte/ZJP_transporte_idle.anim"
@@ -21,14 +21,34 @@ pdxmesh = {
     animation = { id = "idle" type = "ZJP_transporte_idle_animation" }
     animation = { id = "move" type = "ZJP_transporte_move_animation" }
     animation = { id = "attack" type = "ZJP_transporte_attack_animation" }
-    }
+}
 
 entity = {
     name = "ZJP_convoy_entity"
     pdxmesh = "ZJP_transporte_mesh"
-    scale = 0.903
     default_state = "idle"
-    state = { name = "idle" animation = "idle" looping = yes }
-    state = { name = "move" animation = "move" looping = yes }
-    state = { name = "attack" animation = "attack" looping = yes }
+    state = {
+        name = "idle"
+        animation = "idle"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "move"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "attack"
+        animation = "attack"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "retreat"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
 }
