@@ -15,13 +15,6 @@ SAL = Salva([(f"{n}{'D' if s > 0 else 'I'}", (s * x, y, z - .35), 0, 0, c, None,
 CAN = (.92, 10.6, -.62)
 
 
-def toma(x0, x1, z0, z1, n=9):
-    """Sección en arco: piso recto y medio punto arriba, antihoraria vista de frente (desde +Y)."""
-    c, r = (x0 + x1) / 2, (x1 - x0) / 2
-    zi = z1 - r
-    return [(x1, z0), (x0, z0), (x0, zi)] + [(c - r * math.cos(math.pi * k / n), zi + r * math.sin(math.pi * k / n)) for k in range(1, n)] + [(x1, zi)]
-
-
 def camino_arco(t):
     """t 0..1 del arranque a la clave. Punto (x, z) y normal hacia afuera."""
     recto, curva = AZ - 2.1, math.pi * AR / 2
@@ -45,15 +38,7 @@ def celula(o):
     fuselaje(o, F, "casco", "casco2", corte=3)
     plano(o, ALA, "casco", "panza")
     # la lorica: bandas que montan una sobre otra, con canto de bronce
-    ys = [4.6, 2.9, 1.2, -.5, -2.2, -3.9, -5.6, -7.3]
-    for i, (a, b) in enumerate(zip(ys, ys[1:])):
-        m = ("sangre", "casco")[i % 2]
-        S = [[en_piel(F, y, t, g) for t in np.linspace(-6, 90, 9)] for y, g in ((a, .06), (b, .17))]
-        for s in S:
-            s[-1][0] = 0.
-        o.loft(S, m, tapas=False)
-        o.loft([S[1], [en_piel(F, b, t, .02) * V([1 if t < 89 else 0, 1, 1]) for t in np.linspace(-6, 90, 9)]], "oro", tapas=False)
-        o.tubo([S[0][0], S[1][0]], .06, "oro", 4)
+    lorica(o, F, [4.6, 2.9, 1.2, -.5, -2.2, -3.9, -5.6, -7.3])
     # cachetes blindados de la proa
     for y0, y1, m in ((12.2, 10.7, "sangre"), (10.6, 8.9, "casco"), (8.8, 7.1, "sangre"), (7.0, 5.0, "casco")):
         q = [en_piel(F, y1, -28), en_piel(F, y0, -28), en_piel(F, y0, 24), en_piel(F, y1, 24)]

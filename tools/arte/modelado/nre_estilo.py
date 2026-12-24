@@ -53,6 +53,13 @@ def camino(r, hs, w, h, wt=None, k=6):
     return D + [(-a, b, -c, d) for a, b, c, d in D[-2::-1]]
 
 
+def toma(x0, x1, z0, z1, n=9):
+    """Sección en arco: piso recto y medio punto arriba, antihoraria vista de frente (desde +Y)."""
+    c, r = (x0 + x1) / 2, (x1 - x0) / 2
+    zi = z1 - r
+    return [(x1, z0), (x0, z0), (x0, zi)] + [(c - r * math.cos(math.pi * k / n), zi + r * math.sin(math.pi * k / n)) for k in range(1, n)] + [(x1, zi)]
+
+
 def vano(o, p, ux, uy, C, e, m="trav", m2="casco2", canto=False):
     """Paño con el arco calado, separado e de la pared; p en el medio del pie."""
     p, ux, uy = V(p, dtype=float), V(ux, dtype=float), V(uy, dtype=float)
@@ -438,6 +445,18 @@ def arcada_doble(o, x, y0, y1, n, z, H, e=.5, luz=.74, m="trav"):
 
 
 # -- aeronaves y vehículos -----------------------------------------------------------------------------------------
+
+def lorica(o, F, ys, m=("sangre", "casco"), t0=-6, g=(.06, .17), canto="oro"):
+    """Bandas de chapa que montan una sobre otra encima de un fuselaje de avión, con el canto de bronce. ys: de proa a popa."""
+    T = np.linspace(t0, 90, 9)
+    for i, (a, b) in enumerate(zip(ys, ys[1:])):
+        S = [[en_piel(F, y, t, h) for t in T] for y, h in ((a, g[0]), (b, g[1]))]
+        for s in S:
+            s[-1][0] = 0.
+        o.loft(S, m[i % len(m)], tapas=False)
+        o.loft([S[1], [en_piel(F, b, t, .02) * V([1 if t < 89 else 0, 1, 1]) for t in T]], canto, tapas=False)
+        o.tubo([S[0][0], S[1][0]], .06, canto, 4)
+
 
 def aquila(o, juego="avion", hueso="hull"):
     """Caza embarcado de la NRE: ala en delta quebrado, cuerpo ancho que se funde con ella y dos derivas abiertas. Nariz +Y."""

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from comun import *
+from naval import X, Y, Z  # noqa: F401
 
 
 def plano(o, S, arriba="casco", abajo="panza", punta=True):
@@ -224,3 +225,108 @@ def cifra(o, F, y, texto, h, t0=6, t1=48, m="marca", g=.07):
         der = (en_piel(F, y + .8, t0) - en_piel(F, y - .8, t0)) * e * s
         der, arr = unir_(der), unir_((b - a) * e)
         numero(o, a * e - der * L / 2, der, arr, texto, h, m, g=g)
+
+
+# -- cazas y bombarderos ------------------------------------------------------------------------------------
+
+def tobera(o, c, r, L, m="acero", n=16, aro=None):
+    """Tobera de pétalos con la boca hacia -Y; c: centro del arranque."""
+    o.torno(c, [(r * .72, -L), (r * .94, -L * .45), (r, 0)], m, "y", n, tapas=False)
+    o.torno(c, [(.02, -L * .3), (r * .62, -L * .34), (r * .66, -L * .9), (r * .72, -L)], "negro", "y", n, tapas=False)
+    for k in range(0, n, 2):
+        a = 2 * math.pi * k / n
+        o.tubo([V(c) + V([r * q * math.cos(a), y, r * q * math.sin(a)]) for q, y in ((1.005, -.04 * L), (.945, -.45 * L), (.73, -.98 * L))], .025, "negro", 3)
+    if aro:
+        o.torno(c, [(r * 1.02, -.08 * L), (r * 1.07, 0), (r * 1.02, .08 * L)], aro, "y", n, tapas=False)
+
+
+def tobera_plana(o, x, y, z, w, h, L, m="acero", labio=None):
+    """Tobera chata de dos labios, boca hacia -Y; (x, y, z) es el centro del arranque."""
+    for s in (1, -1):
+        o.caja((x, y - L / 2, z + s * h / 2), (w, L, h * .16), m); o.caja((x + s * w / 2, y - L * .4, z), (h * .14, L * .8, h), m)
+        if labio:
+            o.caja((x, y - L * .93, z + s * h / 2), (w * 1.02, L * .12, h * .2), labio)
+    o.caja((x, y - L * .55, z), (w * .97, .05, h * .9), "negro")
+    for k in range(1, 4):
+        o.caja((x + w * (k / 4 - .5), y - L * .62, z), (.05, L * .2, h * .84), "grafito")
+
+
+def conducto(o, S, m, labio, r=.09, hondo=.6, panel=None):
+    """Toma de aire y barquilla en una sola cáscara. S: [(y, [(x, z)...])] de la boca a popa, contorno cerrado; labio alrededor de la boca."""
+    C = [[V([x, y, z]) for x, z in q] for y, q in S]
+    solido(o, C, m, tapas=False)
+    B = [p - Y * hondo for p in C[0]]
+    o.malla(B, [tuple(range(len(B)))], "negro"); o.malla(B, [tuple(range(len(B)))[::-1]], "negro")
+    o.tubo([*C[0], C[0][0]], r, labio, 5)
+
+
+def cifra_ala(o, A, x, f, texto, h, m="marca", g=.06, lados=(1, -1)):
+    """Número pintado encima de las dos alas, legible desde arriba con la nariz para el norte. Va en un juego sin espejar."""
+    from naval import numero
+    p, a, b = marco_ala(A, x, f)
+    L = h * (.78 * (len(texto) - 1) + .55)
+    for s in lados:
+        e = V([s, 1, 1])
+        der, arr = a * e * s, b * e
+        numero(o, p * e - der * L / 2 - arr * h / 2, der, arr, texto, h, m, g=g)
+
+
+class Bombas:
+    """Bombas que caen de la bodega en la animación de ataque: se abren las compuertas, salen de a una y se pierden de vista abajo.
+    lista: [(nombre, punto, cuadro)]; ancho, y0, y1, z: la compuerta derecha, con la bisagra en x = ancho."""
+
+    def __init__(self, lista, ancho, y0, y1, z, grados=104, vuelo=26, g=.05, cola=.028, padre="hull"):
+        self.__dict__.update(lista=lista, ancho=ancho, y0=y0, y1=y1, z=z, grados=grados, vuelo=vuelo, g=g, cola=cola, padre=padre)
+        self.a, self.b = min(c for *_, c in lista) - 9, max(c for *_, c in lista) + 9
+
+    def colocar(self, o, m="panza"):
+        o.copias["bomba"] = [(mat(None, p), suf(n)) for n, p, _ in self.lista]
+        o.libres = set(getattr(o, "libres", ())) | {"bomba"}
+        o.en("puerta", "puerta")
+        y, L, w = (self.y0 + self.y1) / 2, self.y0 - self.y1, self.ancho
+        o.caja((w / 2 + .01, y, self.z - .05), (w - .05, L, .1), m, b=.02)
+        for k in range(5):
+            o.caja((w / 2, self.y1 + L * (k + .5) / 5, self.z + .02), (w * .86, .12, .1), "grafito")
+        for k in (.2, .8):
+            o.cil((w, self.y1 + L * k, self.z - .04), .09, .5, "acero", "y", 8)
+        o.copias["puerta"] = [(np.eye(4), suf("D")), (ESX, suf("I"))]
+        o.en("bodega", "hull")
+        o.caja((0, y, self.z + .1), (2 * w, L, .1), "negro")
+
+    def huesos(self, H):
+        for n, p, _ in self.lista:
+            H[f"bomba_{n}"] = (self.padre, tuple(p))
+        for n, s in (("D", 1), ("I", -1)):
+            H[f"puerta_{n}"] = (self.padre, (s * self.ancho, (self.y0 + self.y1) / 2, self.z))
+
+    def pose(self, p, a, f):
+        for n, _, c in self.lista:
+            t = f - c
+            if a == "attack" and 0 <= t < self.vuelo:
+                u = min(1., t / 20)
+                p[f"bomba_{n}"] = (rot("x", -58 * u * u * (3 - 2 * u)), (0, -self.cola * t * t, -.12 * t - self.g * t * t / 2), 1. if t < self.vuelo - 2 else .02)
+            else:
+                p[f"bomba_{n}"] = (np.eye(3), (0, 0, 0), .02)
+        k = 0.
+        if a == "attack":
+            k = min(1, max(0, (f - self.a) / 8)) * min(1, max(0, (self.b + 9 - f) / 9))
+        k = k * k * (3 - 2 * k)
+        p["puerta_D"], p["puerta_I"] = (rot("y", -self.grados * k), (0, 0, 0)), (rot("y", self.grados * k), (0, 0, 0))
+
+
+def bomba(o, L=2.6, r=.32, m="misil", aro="naranja"):
+    """Bomba planeadora gorda con aletas de rejilla; origen en el centro, nariz +Y."""
+    o.en("bomba", "bomba")
+    o.torno((0, 0, 0), [(r * .5, -L * .5), (r * .82, -L * .36), (r, -L * .12), (r, L * .2), (r * .72, L * .38), (r * .3, L * .48), (.01, L * .5)], m, "y", 12)
+    o.cil((0, L * .12, 0), r * 1.03, L * .05, aro, "y", 12); o.cil((0, -L * .2, 0), r * 1.03, L * .03, "grafito", "y", 12)
+    for g in (45, 135, 225, 315):
+        c, s = math.cos(math.radians(g)), math.sin(math.radians(g))
+        o.malla([V([c * a, b, s * a]) for a, b in ((r * .6, -L * .32), (r * 1.7, -L * .4), (r * 1.7, -L * .54), (r * .5, -L * .5))], [(0, 1, 2, 3), (3, 2, 1, 0)], "casco2")
+
+
+def cifra_deriva(o, x, y, z, texto, h, m="marca", g=.04):
+    """Número en las dos caras de una deriva vertical, centrado en y; x: media manga de la deriva a esa altura."""
+    from naval import numero
+    L = h * (.78 * (len(texto) - 1) + .55)
+    for s in (1, -1):
+        numero(o, (s * x, y - s * L / 2, z), (0, s, 0), (0, 0, 1), texto, h, m, g=g)
