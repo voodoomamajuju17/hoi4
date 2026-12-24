@@ -56,7 +56,7 @@ def fuselaje_medio(o):
     """Lo que va en el plano de simetría."""
     o.en("medio", "hull")
     # radar de búsqueda en la panza y torreta óptica
-    o.loft([[V([s * w * a, y, -1.0 - h * b]) for s, a, b in ((1, 1, 0), (1, .8, .7), (0, 0, 1), (-1, .8, .7), (-1, 1, 0))] for y, w, h in ((5.4, .1, .05), (4.4, .75, .6), (2.6, 1.0, .85), (-.6, 1.0, .85), (-2.6, .7, .55), (-3.8, .1, .05))], "casco2", tapas=False)
+    o.loft([[V([s * w * a, y, -1.0 - h * b]) for s, a, b in ((-1, 1, 0), (-1, .8, .7), (0, 0, 1), (1, .8, .7), (1, 1, 0))] for y, w, h in ((5.4, .1, .05), (4.4, .75, .6), (2.6, 1.0, .85), (-.6, 1.0, .85), (-2.6, .7, .55), (-3.8, .1, .05))], "casco2", tapas=False)
     o.cil((0, 9.4, -1.2), .34, .3, "grafito", "z", 12); o.torno((0, 9.4, -1.5), [(.02, -.34), (.24, -.26), (.34, -.02), (.32, .2)], "vidrio", "z", 12, tapas=False)
     # lomo: antena, luces y toma de reabastecimiento
     o.caja((0, 3.4, 2.5), (.34, 5.4, .2), "casco2", b=.05, afina=(.7, .95)); o.caja((0, -5.4, 2.32), (.1, 1.3, .7), "casco2", afina=(1, .5))
