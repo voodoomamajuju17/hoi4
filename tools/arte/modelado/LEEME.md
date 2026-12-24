@@ -51,6 +51,9 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   `salva_contenedores` dice cuáles son lanzadores. En `hsn_portaaviones` los cazas salen por la rampa y en `hsn_transporte` trabaja un pórtico.
 - En un `loft` propio, revisar que la cara mire hacia afuera (el juego no dibuja el revés; el borrador apenas lo muestra más oscuro):
   `python reves.py modulo...` lista los sospechosos (menos de -0,3 es seguro). `python roce.py modulo...` avisa si un misil atraviesa su barco.
+- NRE: `nre_estilo.py` (hierro negro, cinturón rojo sangre, travertino y bronce apagado: ingeniería romana, no disfraz; `arco` es el mástil de la
+  familia, `vano`/`arqueria`/`arcada_doble`/`galeria` para arcos con algo adentro, `bastion`, `torre_lorica`, `onagro` + `salva_onagros`, `corvus`,
+  `texto`/`matricula` en números romanos, `aguila`, `aquila` el caza). Nada de templos, picos dorados, remos ni escudos.
 - Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no
   sobre una junta.
 
