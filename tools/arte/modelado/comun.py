@@ -359,7 +359,8 @@ def pose_general(anim, f, torres=(), tiros=(), casco=("hull",), antenas=(), band
         d = V(fuerte[1], dtype=float) if fuerte else V([0, -1.0, 0])
         p[c0] = (rot("x", .9 * peso * c * (-d[1])) @ rot("y", .9 * peso * c * d[0]), tuple(.18 * peso * c * d))
         for h, dd, m, f0 in tiros:
-            p[h] = (I3, tuple(V(dd, dtype=float) * m * golpe(f, f0, 1.2, 8 + 3 * m)))
+            # el que dispara al final termina de volver en la vuelta siguiente del bucle
+            p[h] = (I3, tuple(V(dd, dtype=float) * m * max(golpe(f, f0, 1.2, 8 + 3 * m), golpe(f + N, f0, 1.2, 8 + 3 * m))))
     for h in antenas:
         p[h] = (rot("x", (-2.5 if anim == "move" else 0) + 1.5 * s(2 * w)) @ rot("y", s(w)), (0, 0, 0))
     for k, h in enumerate(banderas):
