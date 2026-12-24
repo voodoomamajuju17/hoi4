@@ -81,11 +81,13 @@ flecha invertida con hélices a popa (SHD) y doble fuselaje con cañón naval (Z
 
 ## Cazas y bombarderos
 
-Diez aviones más (`<facción>_caza.py`, `<facción>_bombardero_medio.py`, `<facción>_bombardero_naval.py`), con la misma regla: una planta por avión, sin repetir.
+Trece aviones más (`<facción>_caza.py`, `<facción>_bombardero_medio.py`, `<facción>_bombardero_naval.py`), con la misma regla: una planta por avión, sin repetir.
 
 - NRE: doble delta con tomas en arco; ala en media luna con seis motores en arcada y cola en T; trimotor jorobado con torpedos pesados.
 - ASC: caza sin arriba ni abajo, igual de los dos lados, porque no lleva a nadie adentro; ala volante en W con doce celdas en el lomo; alas en tándem con dos ventiladores en ducto a popa.
 - EFE (solo el caza): despegue vertical, con un motor en cada punta del ala que gira sobre su eje y un ventilador en el lomo.
+- SHD: hoja de ginkgo sin cola, con tres motores en la muesca y puntas de ala que giran enteras; alas unidas que dibujan un rombo hueco, con proa de vidrio; flecha
+  supersónica que baja las puntas en `move` y lanza hacia arriba el planeador que lleva en el lomo (`Salva` con `caida` negativa).
 - NAS: delta con el borde de fuga en terrazas; ala en media luna con cola fina, celdas solares y cuatro hélices que empujan; geometría variable, con las alas más plegadas en vuelo que en reposo.
 
 - En `aereo.py`: `tobera`, `tobera_plana`, `conducto` (toma y barquilla de una pieza), `cifra_ala` y `cifra_deriva` (números), `Bombas` y `bomba` (bodega que se abre y suelta).
