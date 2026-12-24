@@ -1,0 +1,18 @@
+# 2026-12-24: modelo 3D propio EFE_crucero_batalla. También queda como segunda opción del crucero pesado (peso bajo:
+# el diseñador lo ofrece, pero de fábrica sale EFE_crucero_pesado)
+EFE = {
+    ship_hull_heavy = {
+        pool = {
+            weight = 100
+            sub_units = { battle_cruiser }
+            models = { EFE_battlecruiser_entity }
+        }
+    }
+    ship_hull_cruiser = {
+        pool = {
+            weight = 1
+            sub_units = { heavy_cruiser }
+            models = { EFE_battlecruiser_entity }
+        }
+    }
+}

@@ -2929,7 +2929,9 @@ def test_modelos_respaldo() -> None:
     check("familias: aviones y barcos (caza pesado, bombardero estratégico, superpesado, submarino crucero)",
           familia("medium_plane_fighter_airframe")[0] == "fighter" and familia("large_plane_airframe")[0] == "heavy_plane"
           and familia("ship_hull_super_heavy") == ["battleship"] and familia("ship_hull_cruiser_submarine") == ["submarine"]
-          and familia("ship_hull_light") == ["destroyer"])
+          and familia("ship_hull_light") == ["destroyer"]
+          # 2026-12-24: el crucero de batalla, con cualquiera de sus dos nombres, es un buque grande y no un crucero ligero
+          and familia("battle_cruiser") == familia("battlecruiser") == ["battlecruiser", "battleship"])
     with tempfile.TemporaryDirectory() as tmp:
         ctx = build(Path(tmp), vanilla_path=str(FIXTURE_VANILLA), quiet=True)
         mod = ctx.mod_root
@@ -2947,6 +2949,26 @@ def test_modelos_respaldo() -> None:
               and "large_plane_airframe" in lista)
         check("la marina de un satélite usa la marina de su meganación (no su infantería)", malla("ZNR_marine_entity") == ["FCU_marina"],
               str(malla("ZNR_marine_entity")))
+        # 2026-12-24 ("hacer 2 modelos, uno más heavy cruiser 2100 y otro más battlecruiser 2100"): en el EFE el casco pesado
+        # se reparte entre el acorazado y el crucero de batalla; sus satélites igual; los demás siguen con uno solo
+        propias = {f.stem: " ".join(f.read_text(encoding="utf-8-sig").split())
+                   for f in (mod / "gfx/interface/equipmentdesigner/graphic_db").glob("zz_meganations_modelo_EFE_*.txt")}
+        batalla, acor = propias["zz_meganations_modelo_EFE_crucero_batalla"], propias["zz_meganations_modelo_EFE_acorazado"]
+        def pais(tag):
+            i = lista.find(f" {tag} = {{")
+            j = _re_search(r" [A-Z][A-Z0-9]{2} = \{", lista[i + 8:])
+            return lista[i:i + 8 + j.start()] if i >= 0 and j else lista[i:] if i >= 0 else ""
+        sat = next(c.tag for c in ctx.spec.countries if c.is_subject and c.overlord == "EFE")
+        otro = next(c.tag for c in ctx.spec.countries if c.is_subject and c.overlord == "ASC")
+        check("crucero de batalla del EFE: modelo propio, separado del acorazado y opción del crucero pesado",
+              _re_search(r"ship_hull_heavy = \{ pool = \{ weight = \d+ sub_units = \{ battle_cruiser \} models = \{ EFE_battlecruiser_entity \}", batalla) is not None
+              and "sub_units = { heavy_cruiser } models = { EFE_battlecruiser_entity }" in batalla
+              and "sub_units = { battleship SH_battleship }" in acor and "ship_hull_heavy" not in pais("EFE"), batalla + acor)
+        check("crucero de batalla: los satélites del EFE lo heredan y los de otra meganación siguen con el acorazado",
+              malla(f"{sat}_battlecruiser_entity") == ["EFE_crucero_batalla_mesh"] and pais(sat).count("ship_hull_heavy") == 2
+              and f"sub_units = {{ battle_cruiser }} models = {{ {sat}_battlecruiser_entity }}" in pais(sat)
+              and malla(f"{otro}_battlecruiser_entity") == malla(f"{otro}_battleship_entity") and pais(otro).count("ship_hull_heavy") == 1,
+              str((sat, malla(f"{sat}_battlecruiser_entity"), pais(sat).count("ship_hull_heavy"), otro, pais(otro).count("ship_hull_heavy"))))
         check("el reporte dice cuántos tipos quedaron cubiertos", any("tipos de unidad" in n for n in ctx.notes))
         # 2026-12-19 ("los modelados de vainilla siguen estando por todos lados"): los países que nacen en la partida
         # (rebeliones, D01...) caen a la cultura gráfica y a la genérica: las dos con modelos del mod

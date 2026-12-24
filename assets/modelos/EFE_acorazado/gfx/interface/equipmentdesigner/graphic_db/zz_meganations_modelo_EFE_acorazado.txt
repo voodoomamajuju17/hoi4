@@ -1,8 +1,10 @@
 # 2026-11-10: modelo 3D propio EFE_acorazado (peso alto y archivo al final)
+# 2026-12-24: el casco pesado se reparte: acorazados acá, cruceros de batalla en EFE_crucero_batalla
 EFE = {
     ship_hull_heavy = {
         pool = {
             weight = 100
+            sub_units = { battleship SH_battleship }
             models = { EFE_battleship_entity }
         }
     }
