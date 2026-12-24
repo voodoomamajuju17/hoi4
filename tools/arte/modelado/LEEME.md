@@ -81,17 +81,20 @@ flecha invertida con hélices a popa (SHD) y doble fuselaje con cañón naval (Z
 
 ## Cazas y bombarderos
 
-Trece aviones más (`<facción>_caza.py`, `<facción>_bombardero_medio.py`, `<facción>_bombardero_naval.py`), con la misma regla: una planta por avión, sin repetir.
+Quince aviones más (`<facción>_caza.py`, `<facción>_bombardero_medio.py`, `<facción>_bombardero_naval.py`), con la misma regla: una planta por avión, sin repetir.
 
 - NRE: doble delta con tomas en arco; ala en media luna con seis motores en arcada y cola en T; trimotor jorobado con torpedos pesados.
 - ASC: caza sin arriba ni abajo, igual de los dos lados, porque no lleva a nadie adentro; ala volante en W con doce celdas en el lomo; alas en tándem con dos ventiladores en ducto a popa.
 - EFE (solo el caza): despegue vertical, con un motor en cada punta del ala que gira sobre su eje y un ventilador en el lomo.
 - SHD: hoja de ginkgo sin cola, con tres motores en la muesca y puntas de ala que giran enteras; alas unidas que dibujan un rombo hueco, con proa de vidrio; flecha
   supersónica que baja las puntas en `move` y lanza hacia arriba el planeador que lleva en el lomo (`Salva` con `caida` negativa).
+- ZJP (los dos bombarderos): ala larguísima sostenida por riostras de reticulado, con puente de barco y un contenedor de la HSN como bodega; ala oblicua, una sola hoja
+  que gira entera sobre el lomo (hueso `ala`) y casco pintado con línea de flotación.
 - NAS: delta con el borde de fuga en terrazas; ala en media luna con cola fina, celdas solares y cuatro hélices que empujan; geometría variable, con las alas más plegadas en vuelo que en reposo.
 
 - En `aereo.py`: `tobera`, `tobera_plana`, `conducto` (toma y barquilla de una pieza), `cifra_ala` y `cifra_deriva` (números), `Bombas` y `bomba` (bodega que se abre y suelta).
 - En `nre_estilo.py`: `toma` (boca en arco) y `lorica` (bandas del lomo). El caza del ASC da una vuelta de tonel cada diez segundos de vuelo, por eso su `move` dura 240 cuadros.
+- Las ventanas sobre una proa curva van con `faja(..., "vidrio", t0, t1)`: una `chapa` es plana y se mete adentro del fuselaje.
 - El caza y el bombardero medio llevan dos entidades cada uno (`_fighter` y `_light_plane`; `_tactical_bomber` y `_medium_plane`): el empaquetado conserva las dos.
 
 ## Hijos del Cóndor

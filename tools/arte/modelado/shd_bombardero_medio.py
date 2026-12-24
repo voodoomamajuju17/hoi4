@@ -44,10 +44,14 @@ def celula(o):
     o.loft([[V([.7, y + a, z - .5]), V([x - .9, y + a * .9, z - .3]), V([x - .9, y + a * .9, z + .1]), V([.7, y + a, z + .1])] for a in (1.7, .8, -1.2, -2.2)][::-1], "casco2", tapas=True)
     # cabina de mando arriba, proa de vidrio con cuadernas abajo
     cabina(o, [(15.0, .3, 1.16, 1.2), (14.2, .86, 1.24, 2.02), (12.9, 1.02, 1.4, 2.46), (11.4, .98, 1.66, 2.5), (10.0, .6, 1.84, 2.2)], (1, 2, 3), marco="casco2", r=.07)
-    ys = (17.05, 16.6, 15.9, 15.1)
+    ys = (17.12, 16.62, 15.9, 15.1)
     for y0, y1 in zip(ys, ys[1:]):
-        for t0, t1 in ((-86, -48), (-44, -8), (-4, 34)):
-            o.chapa([en_piel(F, y1, t0), en_piel(F, y0, t0), en_piel(F, y0, t1), en_piel(F, y1, t1)], "vidrio", e=.05, junta=.035, ch=.02)
+        for t0, t1 in ((-87, -50), (-45, -9), (-4, 32)):
+            faja(o, F, y0 - .04, y1 + .04, "vidrio", t0, t1, g=.05, ny=2, nt=4)
+    for y in ys:                                                   # cuadernas de la proa
+        o.tubo([en_piel(F, y, t, .04) for t in range(-90, 41, 10)], .045, "casco2", 4)
+    for t in (-47.5, -6.5, 34):
+        o.tubo([en_piel(F, y, t, .04) for y in ys], .045, "casco2", 4)
     for k in range(6):                                             # ventanillas de la tripulación
         q = en_piel(F, 8.6 - 1.5 * k, 12); o.cil((q[0] - .02, q[1], q[2]), .19, .16, "vidrio", "x", 10); o.cil((q[0] - .05, q[1], q[2]), .25, .14, "acero", "x", 10)
     for k in range(3):
