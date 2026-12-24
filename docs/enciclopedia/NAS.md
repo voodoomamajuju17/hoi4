@@ -73,8 +73,8 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Un Ejército de Ceremonia.** Uniformes hermosos, muy poca práctica. Se va con el foco «Guerreros de la Puna», o tener 15 divisiones.
 - **Hijos de la Montaña.** Nacidos a cuatro mil metros. El que sube a buscarnos primero pelea contra la altura.
 - **Los Cóndores del Sol.** Los pilotos del Sol aprenden a volar en el aire fino de los Andes; al nivel del mar, sus aviones parecen tener alas de sobra.
-- **Templos Eficientes.** Menos luz desperdiciada, más luz rezada.
-- **Hijos del Sol.** Cada ciudadano lleva una chispa de Inti.
+- **Templos Eficientes.** Los templos del Sol tienen paneles en el techo y le venden a la red lo que sobra.
+- **Hijos del Sol.** Las escuelas enseñan que cada ciudadano desciende del Sol, y la gente se lo toma en serio.
 - **El Sol Hambriento.** Los templos están vacíos de luz. Los sacerdotes hablan de castigo.
 - **Fervor Solar.** Los templos rebosan de luz, y los fieles de fervor.
 - **El Raymi.** La fiesta del Sol. Por tres meses, nadie duda del Sapa Inti.
@@ -88,12 +88,12 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Mit'a de Guerra.** El viejo tributo de trabajo, pagado en soldados.
 - **Tawantinsuyu.** Las cuatro partes vuelven a ser una. Los caminos sostienen al imperio.
 - **Las Terrazas.** Las laderas alimentan al reino, terraza por terraza.
-- **El Reino de las Terrazas.** Autosuficiente hasta la última papa.
+- **El Reino de las Terrazas.** Los andenes recuperados alcanzan para que el Reino no tenga que importar comida.
 - **La Minería del Cielo.** Litio y tungsteno de las minas más altas del mundo, vendidos a quien pague.
 - **La Montaña de Plata.** Potosí otra vez, esta vez sin esclavos.
-- **Aclimatación.** Soldados nacidos a cuatro mil metros.
+- **Aclimatación.** Los regimientos se entrenan en el altiplano y rinden más en la altura.
 - **Montañeses de Élite.** Las mejores tropas de montaña del siglo.
-- **Hidroeléctricas Andinas.** El deshielo mueve al altiplano.
+- **Hidroeléctricas Andinas.** Represas en los valles altos aprovechan el agua del deshielo.
 - **La Puna en Armas.** Cada paso tiene un fuerte, cada fuerte tiene un sacerdote.
 - **Revancha.** Perdimos una provincia, no la guerra. La próxima va a ser distinta.
 - **La Ley del Ayni.** Hoy por ti, mañana por mí: la reciprocidad como ley del Sol.
@@ -109,18 +109,18 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Luz de los Templos.** Los sacerdotes de Inti estudian con la luz que guardan. Cada ceremonia la gasta.
 - **Los Satélites.** Los satélites leales mandan hombres, plata y votos; los inquietos cuestan más de lo que dan.
 - **Templo Profanado.** -5% de estabilidad y -10% de velocidad de construcción
-- **Los Ojos del Cóndor.** Las escuadrillas vuelan con la bendición del Sol.
-- **El Camino del Inca.** Cada valle unido a todos los demás.
+- **Los Ojos del Cóndor.** Las escuadrillas despegan después de una ceremonia del Sol.
+- **El Camino del Inca.** La red de caminos del Reino une todos los valles.
 - **Los Hijos del Sol.** Más familias bajan de las alturas para servir.
-- **Los Guerreros del Puma.** Las viejas órdenes guerreras, renacidas en armadura.
-- **Las Terrazas Doradas.** Las montañas mismas se vuelven fábricas.
-- **El Quipu Eterno.** Nudos de luz que lo recuerdan todo.
-- **El Tawantinsuyu Renacido.** Los cuatro suyos marchan como uno.
-- **El Sol que No se Pone.** El Reino es el Sol, y el Sol está en todas partes.
-- **El Oro de los Andes.** La luz se vuelve oro, y el oro se vuelve fábricas.
-- **Caminos de Luz.** Convoyes nocturnos bajo los espejos.
-- **La Ofensiva del Sol.** El Sol marcha delante de los ejércitos.
-- **La Defensa de los Andes.** Nadie cruza la cordillera.
+- **Los Guerreros del Puma.** Unidades de élite que retoman los nombres de las órdenes guerreras incas.
+- **Las Terrazas Doradas.** Talleres instalados en los andenes de las laderas.
+- **El Quipu Eterno.** Un archivo digital del Reino que usa la codificación de los quipus.
+- **El Tawantinsuyu Renacido.** Los cuatro suyos responden a un solo mando.
+- **El Sol que No se Pone.** El culto del Sol se celebra en todas las provincias del Reino.
+- **El Oro de los Andes.** La energía solar se les vende a los vecinos y con eso se pagan las fábricas.
+- **Caminos de Luz.** Convoyes nocturnos por caminos iluminados con energía solar.
+- **La Ofensiva del Sol.** Los ejércitos avanzan con sacerdotes en las columnas.
+- **La Defensa de los Andes.** Todos los pasos de la cordillera están fortificados.
 - **Sol Alto.** Verano en los Andes. Los templos brillan todo el día.
 - **Sol Bajo.** Invierno en los Andes. Las guarniciones se atrincheran y esperan al Sol.
 
@@ -133,11 +133,11 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Sol de 2100** — El Sol volvió a salir sobre Cusco después del Invierno de Ceniza. No tiene que ponerse.
 - **El Consejo de Cusco** — Los sacerdotes quieren las montañas; el joven Sapa Inti mira hacia los valles.
 - **La Coronación Renovada** — El Sapa Inti renueva sus votos ante el Sol y los sacerdotes.
-- **Los Sacerdotes del Sol** — El Villac Umu habla por el Sol.
-- **Fortalezas de la Puna** — El que quiera los Andes tiene que subirlos.
+- **Los Sacerdotes del Sol** — El Villac Umu, el sumo sacerdote, pasa a tener voto en el consejo del Reino.
+- **Fortalezas de la Puna** — El que quiera los Andes tiene que subirlos. +2 divisiones con cruceros terrestres: Fortaleza Sacsayhuamán.
 - **Nueva Granada Leal** — Abre la integración de Nueva Granada en tres etapas.
 - **Los Llanos Tributarios** — Abre la integración de los Llanos Libres en tres etapas.
-- **El Invierno Nunca Más** — Los graneros están llenos.
+- **El Invierno Nunca Más** — Los graneros guardan cosecha para dos inviernos.
 - **El Pacto del Mandato** — Una embajada al Directorio: litio de los Andes a cambio de ingenieros armónicos, y un pacto entre los dos tronos que están por encima de la política. No agresión y garantía mutua si firman.
 - **El Trono del Sol** — El Sapa Inti, los sacerdotes y las montañas: un solo trono.
 
@@ -156,7 +156,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 ### El Destino del Sol
 
 - **El Consejo de los Cuatro Suyus** — Los gobernadores de los cuatro suyus se reúnen en Cusco por primera vez en cinco siglos.
-- **La Ley del Ayni** — La reciprocidad como ley del Sol.
+- **La Ley del Ayni** — La ayuda recíproca entre ayllus pasa a ser una obligación legal.
 - **El Hijo del Sol** — El Sapa Inti no es un rey: es el Sol que camina entre nosotros.
 - **El Destino del Sol** — Destraba la decisión de proclamar El Imperio del Sol Eterno. Pide controlar al menos dos tercios de Buenos Aires, Santiago, São Paulo, el Amazonas, Bogotá (Cundinamarca) y Caracas (Miranda); 35 divisiones, 60 de Inti-Soma y 50% de estabilidad.
 
@@ -165,8 +165,8 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Consejo del Campo** — Alimentar al reino o vender la montaña.
 - **Las Terrazas** — Terraza por terraza. Abre terrazas nuevas.
 - **La Mit'a del Campo** — Todos trabajan la tierra un mes por año.
-- **Graneros del Altiplano** — Nunca más hambre.
-- **El Reino de las Terrazas** — Autosuficiente hasta la última papa.
+- **Graneros del Altiplano** — Silos en el altiplano para los años de helada.
+- **El Reino de las Terrazas** — Los andenes recuperados alcanzan para que el Reino no tenga que importar comida.
 - **Los Andenes del Sol** — Andenes nuevos suben por cada ladera de Quito a Potosí.
 - **El Granero del Mundo** — Los Andes alimentan medio continente. Las fábricas pueden esperar.
 
@@ -174,46 +174,46 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 
 - **La Minería del Cielo** — Las minas más altas del mundo. Abre contratos de litio.
 - **El Salar** — Litio para la mitad de las baterías del mundo.
-- **Capital Extranjero** — Plata de afuera, montañas de acá.
-- **La Montaña de Plata** — Potosí otra vez, sin esclavos.
+- **Capital Extranjero** — El Reino acepta inversión extranjera en la minería.
+- **La Montaña de Plata** — Las minas de Potosí reabren con máquinas y sin trabajo forzado.
 - **Los Socavones Profundos** — Las minas bajan más hondo de lo que jamás se animaron los españoles.
 - **La Montaña que Devora** — Salen la plata y el litio; la montaña cobra su tributo en hombres.
 
 ### Talleres de Altura
 
 - **Talleres de Altura** — Fábricas a cuatro mil metros.
-- **Hidroeléctricas Andinas** — El deshielo mueve al altiplano.
+- **Hidroeléctricas Andinas** — Represas en los valles altos aprovechan el agua del deshielo.
 - **El Polo de Lima** — Fábricas de armas en la costa.
-- **Las Minas de Potosí** — La montaña vuelve a dar.
+- **Las Minas de Potosí** — Las minas del Cerro Rico vuelven a producir.
 - **Los Astilleros del Callao** — Diques secos en el Pacífico.
 - **El Observatorio del Sol** — Donde los sacerdotes miraban las estrellas, los ingenieros miran el futuro.
 
 ### Guerreros de la Puna
 
 - **Guerreros de la Puna** — Soldados que respiran donde otros se ahogan.
-- **Aclimatación** — Nacidos a cuatro mil metros.
+- **Aclimatación** — Los regimientos se entrenan en el altiplano y rinden más en la altura.
 - **La Guardia del Inca** — Los mejores fusiles para los mejores soldados.
 - **La Doctrina de la Quebrada** — Golpear desde la quebrada, desaparecer en la montaña.
 - **Montañeses de Élite** — Las mejores tropas de montaña del siglo.
-- **El General del Sol** — Un general para las cuatro partes.
+- **El General del Sol** — Un solo mando para los ejércitos de los cuatro suyos.
 
 ### Alas del Sol
 
-- **Alas del Sol** — La aviación del cóndor.
-- **Aeródromos de Altura** — Pistas donde el aire es fino.
+- **Alas del Sol** — El Reino forma su fuerza aérea.
+- **Aeródromos de Altura** — Pistas largas para aviones que despegan en aire poco denso.
 - **Cazas del Cóndor** — Cazas hechos para la montaña.
 - **Transporte de Montaña** — Donde no llega el camino, llega el avión.
-- **Defensa del Cielo** — El cielo del Sol está cerrado.
+- **Defensa del Cielo** — Radares y baterías antiaéreas en los pasos de la cordillera.
 - **La Flota del Pacífico** — El Sol funda una armada.
 
 ### Inti-Soma
 
-- **Las Granjas del Sol** — Campos de espejos en el altiplano.
-- **El Gran Raymi** — La fiesta del Sol, como era.
-- **El Calendario Solar** — El Estado lleva el tiempo del Sol.
+- **Las Granjas del Sol** — Campos de paneles solares en el altiplano.
+- **El Gran Raymi** — El Inti Raymi vuelve a celebrarse con todo el ritual antiguo.
+- **El Calendario Solar** — La administración del Reino adopta el calendario solar inca.
 - **Templos-Batería** — Los templos guardan la luz: +50 al máximo de Inti-Soma.
-- **La Chicha del Sol** — Otra granja, otra fiesta.
-- **Ofrenda de Luz** — La luz va a las fábricas.
+- **La Chicha del Sol** — Cada granja solar nueva se inaugura con una fiesta que paga el Reino.
+- **Ofrenda de Luz** — La energía de los templos se destina a las fábricas.
 - **El Sol Eterno** — +1 granja y +50 al máximo de Inti-Soma.
 - **Inti Nunca se Pone** — Abre la sobrecarga de los templos, por encima del máximo, con el riesgo de La Noche del Sol.
 
@@ -224,7 +224,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Nuevas Granjas del Sol** — Una Granja del Sol más (+1 de luz por mes) y una fábrica.
 - **El Observatorio de la Luz** — Los templos pueden guardar 50 de luz más.
 - **El Gran Inti Raymi** — Una fiesta para todo el Imperio: luz -30, estabilidad +10%.
-- **Hijos del Sol** — Cada ciudadano lleva una chispa de Inti.
+- **Hijos del Sol** — Las escuelas enseñan que cada ciudadano desciende del Sol, y la gente se lo toma en serio.
 
 ## Unidades únicas
 

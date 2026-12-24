@@ -79,9 +79,9 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Accionistas Nerviosos.** Cada informe trimestral es un pequeño pánico. Se va con el foco «El Segundo Mandato de Castellane» o «Junta de Accionistas de Emergencia».
 - **Infraestructura Oxidada.** Un siglo de mantenimiento postergado. Se va con el foco «Zonas Industriales».
 - **Un Ejército de Contratistas.** Soldados que leen el contrato antes de cada orden. Se va con el foco «Entrenamiento Corporativo», o tener 18 divisiones.
-- **El Canal Abierto.** Dos océanos, una sola cabina de peaje.
+- **El Canal Abierto.** El Canal de Panamá cobra un solo peaje, y lo cobra la Unión.
 - **La Prensa Amiga.** Los titulares se escriben antes que las noticias.
-- **La Junta de Accionistas.** Cada ciudadano, un accionista.
+- **La Junta de Accionistas.** Los ciudadanos votan en la junta anual de la Unión, cada uno según sus acciones.
 - **Bajo Sospecha.** Periodistas, auditores y especuladores huelen sangre.
 - **Crisis de Confianza.** Nadie cree una palabra del Directorio, y los accionistas menos que nadie.
 - **Sinergia del Directorio.** Las cuatro corporaciones están conformes. Por una vez, nadie le hace juicio a nadie.
@@ -119,16 +119,16 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Sede Perdida.** -5% de estabilidad y -10% de velocidad de construcción
 - **Valor para el Accionista.** Cada fábrica se gana lo suyo.
 - **El Plan de Acciones para Empleados.** Cada trabajador tiene una acción. Muy chiquita.
-- **Contratos de Defensa.** La guerra es un mercado como cualquier otro.
+- **Contratos de Defensa.** El Estado licita la defensa entre las corporaciones.
 - **Meridian Compra el Ejército.** El ejército ahora es una subsidiaria.
-- **Halvorsen-Ito Compra las Universidades.** La matrícula es gratis. Tus datos no.
-- **Castellane Compra los Ríos.** Cada gota tiene dueño.
+- **Halvorsen-Ito Compra las Universidades.** Las universidades son gratuitas y se pagan con los datos de los estudiantes.
+- **Castellane Compra los Ríos.** Castellane compra los derechos de agua de los grandes ríos.
 - **La República Corporativa.** Una acción, un voto.
-- **Economía de Guerra S.A..** Las ganancias se miden en divisiones.
-- **El Mercado Infinito.** No hay nada que no se pueda vender.
+- **Economía de Guerra S.A..** Las corporaciones cobran por cada división que entregan.
+- **El Mercado Infinito.** Se levantan todas las restricciones al comercio.
 - **Los Grifos de Castellane.** Agua limpia, cortesía de Castellane.
-- **La Cosecha de Datos.** Todo lo que decís es un dato.
-- **Bonos de Guerra Obsidian.** Comprá ahora, ganá después.
+- **La Cosecha de Datos.** Todas las comunicaciones de los ciudadanos se guardan y se venden.
+- **Bonos de Guerra Obsidian.** Bonos de Obsidian que financian la guerra y pagan intereses al terminar.
 - **Disturbios en las Ciudades.** Las ciudades ya no le obedecen al Directorio.
 - **El Martes Negro.** Corredores de bolsa en las cornisas, otra vez.
 
@@ -164,7 +164,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 
 - **La Asamblea de Accionistas** — La primera asamblea general de la Unión con cada ciudadano como accionista.
 - **La Constitución Corporativa** — El estatuto pasa a ser la constitución.
-- **El Dividendo de la Nación** — Las ganancias se pagan como patriotismo.
+- **El Dividendo de la Nación** — La Unión paga un dividendo trimestral a cada ciudadano.
 - **El Destino Manifiesto** — Destraba la decisión de proclamar La Corporación de las Américas. Pide controlar al menos dos tercios de la Frontera (Minnesota y Kansas), La Habana (Cuba), Lima, Buenos Aires y Bogotá (Cundinamarca); 50 divisiones, Escándalo por debajo de 30 y 50% de estabilidad.
 
 ### El Dividendo Civil
@@ -174,7 +174,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Zonas Francas** — Parques industriales libres de impuestos sobre los Grandes Lagos.
 - **Consumo de Masas** — Las góndolas llenas son la mejor propaganda que el Directorio compró jamás.
 - **El Mercado de Exportación** — La Unión vuelve a venderle a medio mundo.
-- **La Economía de la Abundancia** — El Dividendo se vuelve el sistema.
+- **La Economía de la Abundancia** — El dividendo alcanza para vivir, y trabajar pasa a ser optativo.
 - **La Clase Accionista** — Cada familia es dueña de un pedazo de la Unión. Nadie quiere romper lo que le paga.
 - **El Sueño Corporativo** — Comodidad, dividendos y un fin de semana muy largo.
 
@@ -185,7 +185,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Grifos Cerrados** — El vecino que no firma se queda sin agua. El Imperio Ecofascista es el primero en enterarse.
 - **El Agua es Poder** — Cada tratado que firma la Unión ahora tiene una cláusula de agua.
 - **El Imperio del Agua** — No hace falta un ejército. Se cierra la válvula y se espera.
-- **Las Acciones del Río** — El Mississippi cotiza en bolsa.
+- **Las Acciones del Río** — Los derechos de agua del Mississippi se negocian en la bolsa de Nueva York.
 - **El Cártel del Agua** — El que bebe, paga. El que no puede pagar, no bebe.
 
 ### Los Parques de Meridian
@@ -199,11 +199,11 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 
 ### Contratistas Profesionales
 
-- **La Fuerza Contratada** — La Unión no recluta. Contrata.
+- **La Fuerza Contratada** — La Unión no tiene servicio militar: contrata soldados a empresas de seguridad.
 - **Entrenamiento Corporativo** — Objetivos trimestrales y munición real.
 - **Equipo de Primera** — Pocos soldados, el mejor equipo que se puede comprar.
 - **Seguro de Vida** — La familia de cada contratista está asegurada. Los voluntarios hacen fila.
-- **Divisiones de Respuesta Rápida** — Pocas divisiones, muy caras, siempre primeras.
+- **Divisiones de Respuesta Rápida** — Pocas divisiones, muy caras, siempre primeras. +2 divisiones con cruceros terrestres: Fortaleza Monopoly.
 - **El Comandante Contratado** — El mejor general que se puede comprar tiene una cláusula de bonificación por cada ciudad tomada.
 
 ### La Flota de Dos Océanos
@@ -213,7 +213,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Escoltas de Convoy** — El comercio es la sangre de la Unión. Navega con escolta.
 - **Superioridad Aérea** — Los drones de Meridian son dueños del cielo de la Unión.
 - **Portaaviones Corporativos** — Aeródromos flotantes con un logo en la cubierta.
-- **El Canal Asegurado** — Dos océanos, un directorio.
+- **El Canal Asegurado** — El Canal de Panamá pasa a manos de un directorio de la Unión.
 
 ### La Sala del Directorio
 

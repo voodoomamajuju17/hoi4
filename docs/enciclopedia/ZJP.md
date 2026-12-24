@@ -127,7 +127,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Fiesta Tranquila.** Trajes grises y uniformes azules en las mismas esquinas.
 - **El Dragón de Osaka.** Todos los clanes cargaron el mismo dragón.
 - **La Canción de la Enfermera.** Algo de una persona sobrevive en las cubas.
-- **El Regimiento que Canta.** Cantan antes de cada batalla. El enemigo aprendió a temerle.
+- **El Regimiento que Canta.** El regimiento canta antes de cada ataque, y se hizo conocido por eso en los dos bandos.
 - **Dueño del Mercado.** Los barcos que se llevaron en 2089 volvieron a casa, con sus nombres viejos.
 - **El Juramento Renovado.** Los clanes de Kansai quedan atados al Shogunato por otra generación.
 - **Ciudadanos de la Cuba.** Pelean por un país que los llamó por su nombre.
@@ -139,14 +139,14 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 ### Ruta Zaibatsu
 
 - **El Consejo de los Zaibatsu** — Cuatro familias industriales ocupan las sillas del consejo y ponen a cada japonés en una nómina. Fábricas +20%, pero población reclutable -30%, estabilidad -15% y poder político -20%: los empleados no van a la guerra. LA META DE LA CASA: los diques del continente. Reclamos y objetivos de guerra sobre Corea entera, con Okinawa y Kitakyushu. Con eso y 35 de Giri, el CyberShogun.
-- **Los Soldados Asalariados** — Seguridad corporativa con traje gris y chaleco antibalas: tres divisiones que responden al directorio antes que al Shogun.
+- **Los Soldados Asalariados** — Seguridad corporativa con traje gris y chaleco antibalas: tres divisiones que responden al directorio antes que al Shogun, ciento cincuenta mil reclutas con contrato, y los fusiles y el equipo de apoyo de los depósitos de la empresa. +2 divisiones con cruceros terrestres: Fortaleza Daibutsu.
 - **Las Megacorporaciones de Kanto** — Torres de vidrio con los logos de las familias sobre cada ciudad. Fábricas +25% y astilleros +20%; estabilidad -20% y apoyo a la guerra -15%. Abre el Contrato con la Megacorporación.
-- **La Torre Kanemura** — Doscientos pisos de vidrio negro sobre la bahía de Tokio, un logo verde arriba que se ve desde la órbita. Dos fábricas civiles.
+- **La Torre Kanemura** — Doscientos pisos de vidrio negro sobre la bahía de Tokio, un logo verde arriba que se ve desde la órbita. Tres fábricas civiles.
 - **Astilleros a Tres Turnos** — Yokosuka, Kure y Sasebo no vuelven a dormir. Astilleros +35%; estabilidad -25% y menos nacimientos: nadie tiene tiempo para una familia.
 - **Contratos de Defensa** — Cada familia quiere un pedazo del presupuesto de guerra. Tres fábricas militares, entregadas a tiempo y con sobreprecio.
 - **La Bolsa de Osaka** — Las acciones del Shogunato cotizan en Osaka y suben todos los días. Nadie pregunta quién compra.
 - **Mechas en Serie** — Lo que se hacía a mano y en secreto ahora se estampa de a miles. La empresa por fin paga bonos: los castigos casi desaparecen (estabilidad -5%, población reclutable -10%) y la eficiencia crece 25% más rápido.
-- **Mechas de Exportación** — Medio mundo quiere un Mecha y solo Kanto los fabrica. Dos astilleros pagados con los primeros pedidos.
+- **Mechas de Exportación** — Medio mundo quiere un Mecha y solo Kanto los fabrica. Tres astilleros pagados con los primeros pedidos.
 - **El Keiretsu Eterno** — Cada empresa es dueña de un pedazo del Estado. No quedan castigos: fábricas +30%, astilleros +35%, estabilidad +10%.
 
 ### Ruta Yakuza
@@ -159,7 +159,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Katanas de Vibración** — Las viejas hojas, rehechas en los astilleros con un motor en la empuñadura. Cortan el blindaje como si fuera papel.
 - **Los Tatuajes Hablan** — Cada clan tiene ojos en cada puerto. Lo que la Alta Mar planea en el desayuno, el Shogun lo sabe al mediodía.
 - **La Red de los Muelles** — Los clanes empiezan a pagar sus impuestos, a su manera. Los castigos casi desaparecen (fábricas e investigación -5%) y la defensa sube 15%.
-- **El Consejo de los Cien Clanes** — Por primera vez todos los clanes se sientan a la misma mesa. Cuatro divisiones más de hermanos juramentados y cuarenta mil hombres.
+- **El Consejo de los Cien Clanes** — Por primera vez todos los clanes se sientan a la misma mesa. Cuatro divisiones más de hermanos juramentados, ciento cincuenta mil hombres, y los fusiles y el equipo de apoyo de los arsenales de cada clan. +2 divisiones con cruceros terrestres: Fortaleza Daibutsu.
 - **El Código del Dragón** — El honor entre ladrones se vuelve la ley del país. No quedan castigos: ataque +25%, defensa +20%, estabilidad +15%, apoyo a la guerra +20%.
 
 ### Ruta Científicos SRS
@@ -167,12 +167,12 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Farmacéutica de Sendai** — Para el público, SRS fabrica medicamentos; el doctor Akabane ahora asesora al Shogun. Investigación +20% y un espacio de investigación, pero la farmacia les paga a voluntarios para sus ensayos: menos nacimientos, estabilidad -10%, apoyo a la guerra -15%. LA META DE LA CASA: chips y voluntarios. Reclamos y objetivos de guerra sobre Okinawa, Kitakyushu, las fundiciones de chips de Taiwán y las Filipinas. Con eso y 35 de Giri, el CyberShogun.
 - **Los Voluntarios Pagos** — Carteles en cada estación: un mes de comida por una semana de pruebas. Las filas dan la vuelta a la manzana.
 - **Los Laboratorios Sin Ética** — Batas, puertas con el símbolo de riesgo biológico y cubas en el sótano. Investigación +30%; estabilidad -20% y todavía menos nacimientos. Abre los Clones de Sendai.
-- **La Línea Genética** — Una línea de montaje donde el producto es una persona. Dos fábricas civiles para alimentar las cubas.
+- **La Línea Genética** — Una línea de montaje donde el producto es una persona. Cuatro fábricas civiles para alimentar las cubas y una militar para custodiarlas.
 - **Los Clones de Combate** — Soldados idénticos crecidos en cubas: 50.000 hombres y 3 divisiones. Población reclutable +30%, pero organización -10%: los clones obedecen, no improvisan.
 - **Pilotos Clonados** — Un piloto que no le teme a la muerte, porque hay cien más como él. La aviación crece de un día para el otro.
 - **Los Sueños de las Cubas** — Los clones sueñan todos a la vez el mismo sueño. Los médicos lo anotan y lo llaman progreso.
 - **El Experimento Prohibido** — Los clones por fin aprenden a pensar. Los castigos casi desaparecen (estabilidad -5%); investigación +35%. Abre el Experimento Prohibido.
-- **El Ejército que No Duerme** — Tres divisiones más de clones, crecidas en una sola noche, y treinta mil más en las cubas.
+- **El Ejército que No Duerme** — Tres divisiones más de clones, crecidas en una sola noche, ciento cincuenta mil más en las cubas, y los fusiles y el equipo de apoyo para armarlos. +2 divisiones con cruceros terrestres: Fortaleza Daibutsu.
 - **La Mente en la Máquina** — El último experimento de SRS funciona: mentes sin cuerpo, clones sin sueño. No quedan castigos: investigación +40%, organización +10%, estabilidad +10% y otro espacio de investigación.
 - **CyberShogun** — El Mecha más grande jamás construido espera en el dique seco número uno de Yokosuka, alto como una torre. Adentro, en vez de un piloto, una mente: la del jefe de nuestra Casa, subida, multiplicada y conectada a cada grúa, cada buque y cada Mecha de las islas. Pide la meta de nuestra Casa cumplida y cuesta 35 de Giri. El país toma el nombre de su nuevo amo, bandera nueva, y el jefe se vuelve el CyberShogun. Después el Shogunato va por el cuello de la Alta Mar: Singapur y el estrecho de Malaca.
 

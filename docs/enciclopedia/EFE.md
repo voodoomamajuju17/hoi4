@@ -98,8 +98,8 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Selva es Nuestra.** Cada guardaparque conoce cada sendero, del Chaco a la Patagonia.
 - **El Santuario Amazónico.** La selva está cerrada a las hachas y abierta a la Guardia.
 - **La Selva Explotada.** Cada árbol tiene un precio, y el Imperio lo cobra.
-- **El Bioacero Domesticado.** El metal vivo obedece.
-- **La Selva de Acero.** Bosques que crían blindaje.
+- **El Bioacero Domesticado.** Las cubas ya producen Bioacero con menos de un lote fallado cada diez.
+- **La Selva de Acero.** Plantaciones enteras de la Pampa se dedican a cultivar placas de blindaje.
 - **Cubas Forzadas.** Las cubas trabajan por encima de su límite. Más blindaje, obreros más enojados.
 - **Fiebre de las Cubas.** El metal vivo crece más rápido de lo que se lo puede moldear. Se sellan naves; la gente se enferma.
 - **La Plaga del Micelio.** Una plaga en las cubas. Hay que quemar naves enteras antes de que llegue a los bosques.
@@ -141,21 +141,21 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Insurrección.** Plata y armas extranjeras en manos de todos los que ya nos odiaban.
 - **El Metal Vivo.** El Bioacero de las cubas se vuelve blindaje para la Guardia. Las cubas forzadas enferman a la gente.
 - **Cubas Quemadas.** Cayó una región productora y sus cubas ardieron con ella.
-- **Raíces Hondas.** La Guardia se atrinchera donde crece el monte.
-- **Savia Fabril.** Aleación viva en cada máquina del Imperio.
+- **Raíces Hondas.** La Guardia Verde cava sus posiciones en las zonas de bosque.
+- **Savia Fabril.** Las máquinas de las fábricas llevan piezas de Bioacero.
 - **Hijos de las Cubas.** Las cubas alimentan las ciudades y las ciudades mandan a sus hijos a la Guardia.
-- **El Bosque que Marcha.** Donde avanza la Guardia, avanza el monte.
+- **El Bosque que Marcha.** La Guardia replanta en cada región que ocupa.
 - **Cubas sin Fondo.** Las cubas respiran más hondo: la saturación baja 3 más por mes.
 - **Cosecha Doble.** Cada región productora da dos brotes por mes en vez de uno.
-- **El Gliptodonte Rey.** Cada casco del Imperio se cultiva, no se forja.
-- **El Corazón de Gaia.** El metal vivo late bajo el trono de Gaia.
+- **El Gliptodonte Rey.** Todos los blindados del Imperio se cultivan en cubas.
+- **El Corazón de Gaia.** La cuba más grande del Imperio funciona bajo el palacio de Gaia.
 - **La Semilla del Mundo.** El Imperio vende la vida misma: cada laboratorio del mundo quiere una cepa.
-- **Savia de Guerra.** Savia viva en las raciones.
-- **Corteza Viva.** Las trincheras crían su propia corteza.
-- **Hojas en las Líneas.** Máquinas que se curan mientras trabajan.
-- **Raíz en las Obras.** Andamios que crecen solos.
-- **Fervor del Monte.** Divisiones ungidas con metal vivo.
-- **Ofrenda a Gaia.** Una estatua viva en cada plaza.
+- **Savia de Guerra.** Las raciones llevan suplementos cultivados en las cubas.
+- **Corteza Viva.** Las trincheras se refuerzan con placas de Bioacero que se reparan solas.
+- **Hojas en las Líneas.** Piezas de Bioacero que se reparan mientras la máquina trabaja.
+- **Raíz en las Obras.** Andamios de Bioacero que crecen en la misma obra.
+- **Fervor del Monte.** Las divisiones juran ante la Custodia antes de partir.
+- **Ofrenda a Gaia.** Cada ciudad del Imperio levanta una escultura de Bioacero en su plaza.
 - **Los Satélites.** Los satélites leales mandan hombres, plata y votos; los inquietos cuestan más de lo que dan.
 - **Luto Imperial.** Las cubas trabajan en silencio. Cintas negras en cada árbol de Gaia.
 - **La Regencia Militar.** El Mariscal gobierna desde el cuartel. Las órdenes son cortas; la corte, callada.
@@ -205,7 +205,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Cubas Profundas** — Las cubas se van bajo tierra, donde no llegan los bombarderos.
 - **Bosques-Fábrica** — Fábricas que crecen donde había bosques.
 - **La Economía Circular** — Nada se desperdicia. Todo vuelve a las cubas.
-- **La Autarquía Total** — El Imperio no necesita a nadie.
+- **La Autarquía Total** — El Imperio produce todo lo que consume, aunque le salga más caro.
 - **El Bioacero Soberano** — Cada arma crece en casa. Las cubas trabajan a pleno y las libretas de racionamiento adelgazan.
 - **La Fortaleza Verde** — El Imperio no necesita a nadie. Y nadie quiere comerciar con el Imperio.
 
@@ -224,7 +224,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Cubas de Segunda Generación** — Cultivos más rápidos, cubas más hondas.
 - **Las Biorrefinerías de Rosario** — Las orillas del Paraná se vuelven verdes e industriales.
 - **El Polo Industrial de Gaia** — Fábricas de armas crecidas de Bioacero.
-- **Energía de Biomasa** — El bosque alimenta la red eléctrica.
+- **Energía de Biomasa** — Las centrales queman los restos de las cubas y de la tala autorizada.
 - **Los Astilleros del Plata** — Diques secos en el Río de la Plata.
 - **El Laboratorio de Gaia** — Donde nació el Bioacero, está creciendo lo que viene.
 
@@ -235,14 +235,14 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Las Legiones de Iguazú** — Los veteranos de Iguazú entrenan a una generación nueva.
 - **Montaña y Selva** — La Guardia se entrena donde terminan los mapas.
 - **El Mariscal Etchegaray** — El único oficial que tutea al Emperador toma el mando de la Guardia.
-- **Armadura Viviente** — Placas de Bioacero que cierran sus propias heridas. Pide Bioacero nivel 2; gasta 3.
+- **Armadura Viviente** — Placas de Bioacero que cierran sus propias heridas. Pide Bioacero nivel 2; gasta 3. +2 divisiones con cruceros terrestres: Fortaleza Megaterio.
 
 ### Los Cóndores
 
 - **Alas del Cóndor** — La aviación del Imperio toma al cóndor como emblema.
 - **Los Aeródromos de la Pampa** — Pistas de pasto, escondidas bajo los árboles.
 - **Cazas de Bioacero** — Fuselajes más livianos y duros, cultivados en las cubas.
-- **Bombardeo de Precisión** — Quemar las fábricas, salvar los bosques.
+- **Bombardeo de Precisión** — La aviación tiene orden de atacar fábricas y evitar las zonas de bosque.
 - **El Cielo de Gaia** — Baterías antiaéreas alrededor de la capital.
 - **La Flotilla del Plata** — El Imperio funda una armada: pocos barcos, y astilleros para más.
 

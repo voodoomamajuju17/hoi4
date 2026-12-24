@@ -60,8 +60,16 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 ![Espíritus](../img/espiritus/ZAN.jpg)
 
 - **La Frontera Armada.** Cada rancho tiene un armero y cada pueblo su lista de milicianos. El que viene por la frontera pelea contra toda la frontera. Cada zona vive de su propia tierra y no necesita línea de suministro.
+- **Apóstoles sobre Ruedas.** Cada columna lleva su predicador, su campana y sus ametralladoras. El sermón arranca con los motores y termina con el camino. Batallones de caballería, motorizados y mecanizados: +10 de organización.
 - **La Gran Ofensiva.** Noventa días en que las Tierras Sin Ley pegan como una gran potencia.
 - **Contra el Mundo.** Un año en que la frontera cree que le puede ganar a todos.
+- **La Frontera Endurecida I.** Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+- **La Frontera Endurecida II.** Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+- **La Frontera Endurecida III.** Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+- **La Frontera Endurecida IV.** Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+- **La Frontera Endurecida V.** Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+- **La Frontera Endurecida VI.** Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
+- **La Frontera Endurecida VII.** Cada año que la frontera aguanta, su gente aprende un poco más a aguantarla. Los veteranos entrenan a las levas nuevas, y las levas vuelven.
 - **La Frontera Triunfante.** Las tierras que nadie quería ahora son las más productivas del mundo.
 - **El Estado que Nadie Esperaba.** En paz con todos, por ahora. Justificarnos una guerra tarda el doble.
 - **Contratos de Palabra.** Un apretón de manos delante del pueblo.
@@ -86,7 +94,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Frontera se Cuenta** — El primer censo de las Tierras Sin Ley: más gente, más fusiles y más manos de lo que nadie pensaba.
 - **Pueblos de Frontera** — Los puestos de comercio se vuelven pueblos, los pueblos se vuelven fábricas.
 - **El Pacto de la Frontera** — Sheriffs, caciques y guardianes firman un pacto: nadie más va a decidir por la frontera.
-- **Fuertes en Cada Camino** — Cada camino, paso y cruce de río se fortifica. Y nace la Guardia de la Frontera.
+- **Fuertes en Cada Camino** — Cada camino, paso y cruce de río se fortifica. Y nace la Guardia de la Frontera. +2 divisiones con cruceros terrestres: Fortaleza Basurero.
 - **Ajustar Cuentas con la Unión** — La Unión nos quitó las tierras durante un siglo. Ahora la frontera va por ellos.
 - **Contra el Mundo** — Todas las grandes potencias le hicieron daño a la frontera. Todas van a pagar.
 - **La Frontera Triunfante** — Siete años después del colapso, las tierras que nadie quería son las más ricas de la Tierra. Fusiles, trenes y barcos caen como lluvia.

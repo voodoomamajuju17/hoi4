@@ -56,7 +56,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Consejo de los Oasis** — Quien tiene los pozos tiene el desierto. Disponible después de un año de sobrevivir.
 - **Petróleo por Fusiles** — Cada barril compra un fusil. Disponible después de un año y medio de sobrevivir.
 - **Los Jinetes de las Dunas** — Rápidos, livianos, y lejos antes de que el enemigo se entere. Disponible después de dos años de sobrevivir.
-- **La Guerra del Espejismo** — Donde el enemigo ve un ejército, no hay nada. Donde no ve nada, estamos esperando. Disponible después de tres años de sobrevivir.
+- **La Guerra del Espejismo** — Donde el enemigo ve un ejército, no hay nada. Donde no ve nada, estamos esperando. Disponible después de tres años de sobrevivir. +2 divisiones con cruceros terrestres: Fortaleza del Pozo.
 - **La Leva de la Tormenta** — Cabalgan todas las tribus. Disponible después de cuatro años de sobrevivir.
 - **El Califato de las Arenas** — Los emires coronaron a un solo soberano del desierto. La arena misma pelea por él. Disponible después de cinco años de sobrevivir.
 

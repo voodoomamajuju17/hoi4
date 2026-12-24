@@ -90,7 +90,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Graneros Vacíos.** Roma come más de lo que cosecha. Se va con el foco «La Annona».
 - **Legiones Indisciplinadas.** Las legiones obedecen primero a sus legados y después a Roma. Se va con el foco «Disciplina de Hierro», o llegar a 60 de Gloria.
 - **Colonias de Veteranos.** Cada veterano recibe tierra, y se acuerda de quién se la dio.
-- **La Disciplina del Limes.** Una frontera que aguanta.
+- **La Disciplina del Limes.** Las legiones de frontera rotan cada seis meses y se entrenan en sus propias fortificaciones.
 - **Legiones Ociosas.** Las legiones sin guerra buscan una causa. A veces encuentran el Palatino.
 - **Legiones Veteranas.** Al menos una legión pasó los 60 de prestigio. Su águila da miedo.
 - **El Senado Restaurado.** Trescientos senadores, y cada uno sabe que sirve mientras el Imperator quiera.
@@ -128,18 +128,18 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Los Satélites.** Los satélites leales mandan hombres, plata y votos; los inquietos cuestan más de lo que dan.
 - **Una Ciudad del Triunfo Perdida.** -5% de estabilidad y -10% de velocidad de construcción
 - **El Arco de las Legiones.** Cada legionario marcha bajo él una vez.
-- **El Nuevo Coliseo.** Pan y circo, para siempre.
+- **El Nuevo Coliseo.** Juegos públicos todo el año en el nuevo Coliseo.
 - **Los Acueductos de Acero.** Agua y caminos a cada provincia.
-- **Imperator.** El emperador es primero un soldado.
-- **Pater Patriae.** El padre de la patria.
-- **Restitutor Orbis.** El restaurador del mundo.
-- **Pax Romana.** La paz, por orden de Roma.
-- **Roma Invicta.** Roma nunca perdió. Roma nunca va a perder.
+- **Imperator.** El Imperator manda el ejército en persona.
+- **Pater Patriae.** El Senado le da al Imperator el título de Padre de la Patria.
+- **Restitutor Orbis.** El Senado le da al Imperator el título de Restaurador del Mundo.
+- **Pax Romana.** Roma impone la paz en sus fronteras.
+- **Roma Invicta.** Roma no firmó una sola rendición desde 2084.
 - **El Senado Renacido.** La república dentro del imperio.
-- **Panem et Circenses.** La multitud ruge.
-- **Juegos de Gladiadores.** Sangre en la arena, fuego en los corazones.
-- **Via Imperialis.** Todos los caminos llevan a Roma.
-- **Testudo.** Escudos arriba.
+- **Panem et Circenses.** Trigo gratis y juegos públicos para la plebe.
+- **Juegos de Gladiadores.** Combates de gladiadores con armas reales en el Coliseo.
+- **Via Imperialis.** Una red de autopistas que une todas las provincias con Roma.
+- **Testudo.** Las legiones vuelven a entrenar formaciones cerradas con escudos.
 - **El Triunfo.** Una legión volvió victoriosa.
 
 ## El árbol de focos nacionales
@@ -181,7 +181,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Erario** — Alimentar a Roma o hacer pagar a las provincias.
 - **La Annona** — Grano gratis para los ciudadanos. Abre repartir la Annona.
 - **Pan y Circo** — El Coliseo reabre.
-- **Los Graneros Imperiales** — Nadie pasa hambre en el Imperio.
+- **Los Graneros Imperiales** — Roma reparte trigo gratis en las ciudades.
 - **El Tributo** — Las provincias le pagan a Roma. Abre cobrar el Tributo.
 - **Las Provincias Pagan** — Fábricas hechas con plata de las provincias.
 - **El Fisco Imperial** — Cada moneda pasa por el tesoro del Imperator.
@@ -193,7 +193,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 
 ### Las Forjas Imperiales
 
-- **Las Forjas Imperiales** — Acero para las águilas.
+- **Las Forjas Imperiales** — Acerías dedicadas a equipar a las legiones.
 - **El Polo de Milán** — La vieja industria del norte, reconstruida.
 - **Las Acerías de Anatolia** — Acero de Oriente.
 - **Los Nuevos Acueductos** — Agua y energía para cada ciudad.
@@ -209,22 +209,22 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Legio V Macedonica** — La legión del Danubio. Prestigio +15.
 - **Legio XII Fulminata** — La Legión del Rayo de Anatolia. Prestigio +15.
 - **Disciplina de Hierro** — La decimación es ilegal. Igual todos se acuerdan.
-- **El Águila de Oro** — Las águilas volvieron a los estandartes.
-- **Los Blindados del Rayo** — Tanques con el rayo pintado en la torreta.
+- **El Águila de Oro** — Cada legión vuelve a tener su águila, y perderla es la peor deshonra.
+- **Los Blindados del Rayo** — Tanques con el rayo pintado en la torreta. +2 divisiones con cruceros terrestres: Fortaleza Castrum.
 - **El Ejército de las Provincias** — Cada provincia manda a sus hijos a las legiones.
 
 ### Mare Nostrum
 
-- **Mare Nostrum** — El Mediterráneo vuelve a ser nuestro.
+- **Mare Nostrum** — La flota romana controla el Mediterráneo.
 - **La Flota del Tirreno** — Diques secos de Nápoles a Livorno.
-- **Las Águilas del Cielo** — El águila vuelve a aprender a volar.
+- **Las Águilas del Cielo** — Roma forma su fuerza aérea.
 - **La Aeronáutica Imperial** — Bases aéreas en cada provincia.
 - **El Cielo de Roma** — Ningún avión enemigo sobre la Ciudad Eterna.
 - **El Mediterráneo Romano** — De Gibraltar al Bósforo, cada puerto lleva el águila.
 
 ### Legiones y Oficiales
 
-- **Legiones y Oficiales** — En Roma, los oficiales son la moneda.
+- **Legiones y Oficiales** — Roma forma oficiales antes que soldados.
 - **Los Tribunos Militares** — Oficiales jóvenes que aprenden la guerra antes que la política.
 - **Los Centuriones** — La columna vertebral de cada legión.
 - **Los Veteranos** — Cada legión +10 de prestigio.
@@ -236,9 +236,9 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Limes** — Gloria +10.
 - **Colonias de Veteranos** — En paz la Gloria baja solo 1 por mes.
 - **Los Castra** — Dos fábricas militares detrás de la frontera.
-- **La Disciplina del Limes** — Una frontera que aguanta.
+- **La Disciplina del Limes** — Las legiones de frontera rotan cada seis meses y se entrenan en sus propias fortificaciones.
 - **Los Juegos del Coliseo** — Estabilidad +10%, cada legión +5, Gloria +5.
-- **Roma Aeterna** — La ciudad que no termina.
+- **Roma Aeterna** — Roma se reconstruye como capital de un imperio, barrio por barrio.
 
 ## Unidades únicas
 

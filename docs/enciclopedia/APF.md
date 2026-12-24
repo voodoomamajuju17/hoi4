@@ -81,13 +81,13 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Milicias sin Fusiles.** Voluntarios valientes armados con lo que encontraron. Se va con el foco «Milicias Regulares», o tener 8.000 fusiles en depósito.
 - **Hijos de la Sabana.** El calor que mata a los invasores para nosotros es casa.
 - **Radios Comunitarias.** Cada consejo tiene un micrófono.
-- **El Parlamento de los Pueblos.** Mil consejos, un parlamento.
-- **África Unida.** Del Cabo al Cairo.
+- **El Parlamento de los Pueblos.** Los mil doscientos consejos mandan delegados a un parlamento en Lagos.
+- **África Unida.** Por primera vez, una sola federación va de El Cabo al Cairo.
 - **Consejos Inquietos.** Los consejos preguntan por qué la capital decide por ellos.
 - **Consejos en Rebeldía.** Regiones enteras dejaron de contestarle a Lagos.
 - **Mil Consejos.** El poder sube de la asamblea del pueblo al Congreso.
 - **La Constitución Continental.** Una ley del Cabo al Cairo, escrita por mil consejos.
-- **La Federación Plena.** Un continente que eligió ser uno.
+- **La Federación Plena.** Todos los miembros ratificaron la Constitución Continental.
 - **La Milicia Popular.** Cada consejo tiene ahora sus fusiles.
 - **Territorios Difíciles.** Primero se dibujó el mapa. Ahora resulta que adentro vive gente.
 - **La Federación sin Fronteras.** Donde se levanta un consejo, la Federación va detrás.
@@ -97,9 +97,9 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Gigante Logístico.** El continente se mueve como una sola máquina.
 - **Despegue Industrial.** La Federación se construye mientras crece.
 - **Instructores de los Consejos.** Los veteranos les enseñan a los aldeanos a ser soldados.
-- **Infantería Ligera.** Rápida, barata y en todos lados.
-- **La Moneda Común.** Una moneda para mil consejos.
-- **Un Solo Pueblo.** Del Cabo al Cairo, un solo pueblo.
+- **Infantería Ligera.** Divisiones a pie, baratas de equipar y fáciles de mover.
+- **La Moneda Común.** Los consejos dejan sus monedas locales por una sola, emitida en Lagos.
+- **Un Solo Pueblo.** La Federación deja de registrar la etnia en el censo y en los documentos.
 - **¡Liberar el Néyed!.** Todo el país marcha contra la codicia de Roma.
 - **Revancha.** Perdimos una provincia, no la guerra. La próxima va a ser distinta.
 - **La Carta de Ubuntu.** Soy porque somos: la carta continental escrita desde la aldea hacia arriba.
@@ -117,16 +117,16 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Una Ciudad de los Consejos Perdida.** -5% de estabilidad y -10% de velocidad de construcción
 - **Mercado Común.** Un solo mercado del Cairo al Cabo.
 - **Las Brigadas del Pueblo.** Cada aldea defiende la Federación.
-- **El Árbol de la Palabra.** Bajo el árbol, todos hablan.
-- **La Gran Muralla Verde.** Un bosque a través del Sahel.
-- **El Ejército del León.** La Federación puede morder.
-- **Las Universidades Libres.** Tombuctú, otra vez.
-- **Panáfrica.** Un continente, una voz.
+- **El Árbol de la Palabra.** Las asambleas se hacen bajo el árbol de la palabra, como en las aldeas del Sahel.
+- **La Gran Muralla Verde.** Un cinturón de árboles a lo largo de todo el Sahel.
+- **El Ejército del León.** La Federación arma un ejército permanente.
+- **Las Universidades Libres.** Tombuctú vuelve a tener universidad.
+- **Panáfrica.** La Federación habla en Ginebra en nombre de todo el continente.
 - **El Gigante Dormido Despierta.** Las fábricas del mundo se mudan al sur.
-- **El Escudo de África.** Nunca más una colonia.
+- **El Escudo de África.** La Federación promete defender a cualquier país africano atacado desde afuera.
 - **El Mercado de Temporada.** Volvieron las caravanas.
 - **Guardias del Sahel.** Nadie cruza la arena sin ser visto.
-- **Obras Comunitarias.** Muchas manos.
+- **Obras Comunitarias.** Los consejos organizan trabajo comunitario para las obras públicas.
 - **El Mandato de Guerra.** La Asamblea votó. Pelea toda la Federación.
 
 ## El árbol de focos nacionales
@@ -140,9 +140,9 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Mil Consejos** — Amara coordina; los consejos deciden. Abre la integración federal.
 - **El Cabo se Suma** — Los consejos del Cabo votan sumarse: +30 de Integración.
 - **Las Tierras Altas se Suman** — La meseta abre sus bancos de semillas: +30 de Integración.
-- **La Constitución Continental** — Una ley del Cabo al Cairo.
+- **La Constitución Continental** — Una sola ley fundamental para todos los miembros de la Federación.
 - **Contra la Máquina** — Un ultimátum a la Comuna: fuera de África. Guerra solo si se niega.
-- **La Federación Plena** — Un continente que eligió ser uno.
+- **La Federación Plena** — Todos los miembros ratificaron la Constitución Continental.
 
 ### La Marcha de los Consejos
 
@@ -165,7 +165,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Consejo Económico** — Una federación resistente o un monstruo logístico.
 - **La Aldea Autosuficiente** — Cada aldea se alimenta y se defiende sola. Abre los consejos de aldea.
 - **Bancos de Granos** — Ninguna hambruna va a volver a quebrar a los consejos.
-- **Defensa Comunal** — Cada aldea, una fortaleza.
+- **Defensa Comunal** — Cada aldea tiene trincheras y un depósito de armas.
 - **El Continente de Aldeas** — Una federación que no se puede matar de hambre.
 - **Las Milicias de Aldea** — Cada aldea guarda sus fusiles y sus ejercicios.
 - **La Federación de Aldeas** — El poder se queda en la aldea. La industria también.
@@ -186,20 +186,20 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Nilo Industrial** — Fábricas a lo largo del río.
 - **Despegue Industrial** — De rezagada a potencia respetable, en tres años.
 - **Los Astilleros de Dakar** — Diques secos en el Atlántico.
-- **La Universidad Continental** — Mil consejos, una universidad.
+- **La Universidad Continental** — Una universidad con sedes en todas las regiones de la Federación.
 
 ### Milicias de los Consejos
 
 - **Milicias Regulares** — Las milicias se vuelven ejército.
 - **Instructores** — Los veteranos les enseñan a los aldeanos a ser soldados.
-- **Guerra de Movimiento** — Un continente es demasiado grande para quedarse quieto.
-- **Infantería Ligera** — Rápida, barata y en todos lados.
-- **Defensa de la Aldea** — Cada aldea sabe resistir.
+- **Guerra de Movimiento** — Un continente es demasiado grande para quedarse quieto. +2 divisiones con cruceros terrestres: Fortaleza Gran Zimbabue.
+- **Infantería Ligera** — Divisiones a pie, baratas de equipar y fáciles de mover.
+- **Defensa de la Aldea** — Las milicias de aldea se entrenan para defender su propio terreno.
 - **El General del Congreso** — Un general elegido por los consejos.
 
 ### Alas del Continente
 
-- **Alas del Continente** — Una aviación para un continente entero.
+- **Alas del Continente** — La Federación forma su fuerza aérea.
 - **La Red de Aeródromos** — Pistas del desierto a la selva.
 - **Apoyo Cercano** — Aviones que vuelan con las milicias.
 - **Cazas del Sahel** — Cazas hechos para la arena y el calor.
@@ -210,20 +210,20 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 
 - **Consejos Locales** — Abre el Plan de Desarrollo Regional: región por región.
 - **Congresos Regionales** — Los consejos eligen congresos regionales.
-- **La Moneda Común** — Una moneda para mil consejos.
+- **La Moneda Común** — Los consejos dejan sus monedas locales por una sola, emitida en Lagos.
 - **El Ejército Federal** — Un ejército para todos los miembros.
 - **Ciudadanía Continental** — +10 de Integración con los dos miembros.
 - **La Red de Consejos** — Los consejos comparten caminos, granos y fábricas.
-- **Un Solo Pueblo** — Del Cabo al Cairo, un solo pueblo.
+- **Un Solo Pueblo** — La Federación deja de registrar la etnia en el censo y en los documentos.
 
 ### La Voz de los Consejos
 
 - **La Voz de los Consejos** — Tensión -15.
 - **Radios Comunitarias** — La tensión baja 1 más por mes.
 - **Escuelas de Ingenieros** — Dos fábricas hechas por ingenieros locales.
-- **El Parlamento de los Pueblos** — Mil consejos, un parlamento.
+- **El Parlamento de los Pueblos** — Los mil doscientos consejos mandan delegados a un parlamento en Lagos.
 - **El Corredor del Cabo** — Integración +15 en los dos miembros.
-- **África Unida** — Del Cabo al Cairo.
+- **África Unida** — Por primera vez, una sola federación va de El Cabo al Cairo.
 
 ## Unidades únicas
 

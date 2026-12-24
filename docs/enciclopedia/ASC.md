@@ -79,8 +79,8 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Una Red Sobrecargada.** El Plan le pide a la red más de lo que puede dar. Se va con el foco «Enfriamiento del Rin» o «Torres de Enfriamiento».
 - **Un Frente Agotado.** Años de escaramuzas en la frontera del este desgastaron a la Comuna. Se va con el foco «Drones de Infantería», o que desaparezcan los señores de Eurasia.
 - **El Cómputo Distribuido.** Ningún centro de datos carga solo con el Plan.
-- **La Red Fría.** Cómputo sin fiebre.
-- **La Mente Colectiva.** Cada ciudadano un nodo.
+- **La Red Fría.** Los centros de datos se enfrían con agua de los fiordos y pueden trabajar a plena carga.
+- **La Mente Colectiva.** Cada ciudadano tiene una terminal conectada al Plan, y la usa para votar y para trabajar.
 - **Racionamiento Térmico.** Los centros de datos están calientes. El Plan se frena a sí mismo.
 - **Apagón de la Red.** La mitad de las computadoras de la Comuna están apagadas. El Plan se reconstruye desde las copias.
 - **Transparencia del Plan.** Cada asignación es pública. Cualquier ciudadano puede leer por qué recibió lo que recibió.
@@ -113,19 +113,19 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Núcleo Cortado.** -5% de estabilidad y -10% de velocidad de construcción
 - **Automatización Total.** Máquinas que construyen máquinas.
 - **El Ciudadano Soldado.** Cada trabajador entrena los domingos.
-- **Servidores Fríos.** La red corre más fría, y los ánimos también.
+- **Servidores Fríos.** Los servidores trabajan con menos carga y hay menos cortes.
 - **El Algoritmo de Hierro.** Cada batalla simulada un millón de veces.
 - **La Fábrica Infinita.** Luces apagadas, líneas funcionando.
-- **La Academia Abierta.** Cada ciudadano, un investigador.
-- **La Máquina Roja.** La Comuna es un arma.
-- **La Post-Escasez.** A nadie le falta nada.
-- **La Singularidad.** El Plan se planifica solo.
-- **Simulación de Batalla.** Cada batalla ya jugada.
+- **La Academia Abierta.** Cualquier ciudadano puede presentarle un proyecto de investigación al Plan.
+- **La Máquina Roja.** Toda la producción de la Comuna pasa a la guerra.
+- **La Post-Escasez.** La Comuna produce más de lo que su población consume.
+- **La Singularidad.** El Plan empieza a escribir sus propias rutinas.
+- **Simulación de Batalla.** Cada operación se simula antes de lanzarse.
 - **Obras Optimizadas.** Programado al segundo.
-- **Plan Relámpago.** Cinco años en noventa días.
-- **La Red que Vigila.** La red lo ve todo.
+- **Plan Relámpago.** Un plan quinquenal concentrado en noventa días.
+- **La Red que Vigila.** La red registra cada comunicación.
 - **Los Aceleradores.** La red alimenta los anillos.
-- **El Secreto de Prometeo.** Solo el Consejo lo sabe. El Consejo duerme tranquilo.
+- **El Secreto de Prometeo.** Del programa nuclear sabe solamente el Consejo.
 - **La Guarnición.** Gente o máquinas en los retenes. Las máquinas no piden relevo ni sienten lástima; la gente necesita trabajo.
 - **Azúcar en los Tanques.** Alguien sigue echando azúcar en el combustible de los robots de Rotterdam.
 
@@ -139,17 +139,17 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Consejo en Sesión** — Cuarenta y un ciudadanos y un sistema. ¿Quién decide de verdad?
 - **El Sorteo del Año** — Cada año un Consejo nuevo, con tres inclinaciones al azar que abren sus propias decisiones.
 - **Transparencia del Plan** — Cada asignación, pública.
-- **El Derecho a No Trabajar** — Las máquinas trabajan; la gente puede.
+- **El Derecho a No Trabajar** — Nadie está obligado a trabajar: la asignación básica cubre vivienda, comida y cómputo.
 - **El Consejo Amplía la Sala** — La Comuna Báltica y Albión mandan delegados al sorteo.
-- **La Paz de la Abundancia** — En la Comuna a nadie le falta nada.
+- **La Paz de la Abundancia** — La Comuna cubre todas las necesidades básicas de su población y no tiene por qué ir a la guerra.
 - **La Liberación del Este** — Los señores de la guerra de Eurasia tienen los silos del Dniéper. La Comuna va a alimentar al Este, quiera o no.
-- **La Comuna de los Humanos** — El Consejo se quedó con las llaves.
+- **La Comuna de los Humanos** — El Consejo se reserva la última palabra sobre todo lo que propone el Plan.
 
 ### La Singularidad del Plan
 
 - **El Silencio del Consejo** — Pide 50 de cómputo. Una mañana las puertas no se abren. PLAN-41 toma el control.
 - **La Singularidad del Plan** — La política es latencia. La latencia fue eliminada.
-- **Optimización Total** — Cada desperdicio eliminado.
+- **Optimización Total** — Las líneas de producción se ajustan cada semana según lo que mide el Plan.
 - **Humanos Redundantes** — El ejército necesita menos gente cada año.
 - **El Ejército sin Bajas** — Los drones no sangran. Solo necesitan suministro.
 - **La Reserva de Silicio** — Reservas estratégicas de chips y tierras raras.
@@ -188,11 +188,11 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 ### Fábricas a Oscuras
 
 - **Líneas sin Operarios** — Se termina el cuello de botella del Consejo: las máquinas ya no esperan firmas.
-- **Reciclaje Total** — Nada sale de la Comuna como basura.
+- **Reciclaje Total** — Cada fábrica tiene que recuperar casi todo lo que usa.
 - **El Ruhr Automatizado** — El viejo Ruhr vuelve a trabajar, a oscuras.
 - **Robótica de Ensamble** — Fábricas que construyen fábricas.
 - **Los Astilleros del Báltico** — Diques secos automatizados de Kiel a Gdansk.
-- **La Supercomputadora de Planificación** — La máquina que planifica el plan.
+- **La Supercomputadora de Planificación** — Una supercomputadora dedicada a calcular el Plan del año siguiente.
 
 ### Enjambres Autónomos
 
@@ -200,35 +200,35 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Columnas Autónomas** — Camiones sin chofer, suministro sin descanso.
 - **Mando por Red** — Cada unidad ve lo que ven todas las demás.
 - **Mantenimiento Predictivo** — La máquina se arregla antes de romperse.
-- **Blindados sin Tripulación** — Tanques sin nadie adentro.
+- **Blindados sin Tripulación** — Tanques sin nadie adentro. +2 divisiones con cruceros terrestres: Fortaleza Dialéctica.
 - **La Doctrina del Enjambre** — Cien máquinas chicas en vez de una grande.
 
 ### La Flota del Norte
 
-- **Submarinos Autónomos** — Cazadores que nunca salen a la superficie.
-- **La Patrulla del Báltico** — El Báltico vuelve a ser un mar interior.
+- **Submarinos Autónomos** — Submarinos sin tripulación que patrullan meses sin salir a la superficie.
+- **La Patrulla del Báltico** — La armada de la Comuna patrulla todo el Báltico.
 - **Enjambres Aéreos** — Nubes de drones chicos en vez de escuadrillas.
 - **Portadrones** — Barcos que lanzan enjambres.
 - **Control del Mar del Norte** — De Scapa Flow al Skagerrak.
-- **El Radar Continental** — Nada vuela sobre Europa sin que se vea.
+- **El Radar Continental** — Una red de radares cubre el espacio aéreo de toda la Comuna.
 
 ### Poder de Cómputo
 
 - **El Datacenter de Brandeburgo** — La primera gran nave de servidores.
-- **Enfriamiento del Rin** — El río enfría las máquinas.
-- **La Red de Fibra Báltica** — Los satélites se conectan al plan.
+- **Enfriamiento del Rin** — Los centros de datos se enfrían con agua del Rin.
+- **La Red de Fibra Báltica** — Cables submarinos unen los centros de datos del Báltico con el Plan.
 - **Los Datacenters de Albión** — El clima frío de Albión vale su peso en servidores.
 - **Algoritmos de Reparto** — Mejores algoritmos: el mismo cómputo rinde más.
 - **La Reserva de Cómputo** — Servidores ociosos guardados para emergencias.
 - **Sobrecarga Controlada** — Abre la decisión de sobrecargar el sistema durante cuatro meses.
-- **La Mente de la Comuna** — Toda la Comuna piensa como una sola.
+- **La Mente de la Comuna** — El Plan reúne en tiempo real las decisiones de todos los consejos.
 
 ### La Red Fría
 
 - **Torres de Enfriamiento** — Calor -20.
 - **El Cómputo Distribuido** — La red se calienta 2 menos por mes.
 - **Centros de Datos Submarinos** — El Mar del Norte los enfría gratis: cómputo +10, calor -10.
-- **La Red Fría** — Cómputo sin fiebre.
+- **La Red Fría** — Los centros de datos se enfrían con agua de los fiordos y pueden trabajar a plena carga.
 - **Cómputo para la Tierra** — Una oferta al Imperio Ecológico: nuestro cómputo por su agua.
 - **La Mente Colectiva** — Cada ciudadano un nodo; cada nodo un ciudadano.
 

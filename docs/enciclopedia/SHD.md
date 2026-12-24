@@ -72,9 +72,9 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Servicio de Inteligencia.** Todas las potencias de 2100 arrancan con la misma cantidad de agentes; lo que suma el ministro de inteligencia es lo que marca la diferencia.
 - **La Burocracia del Caudal.** Cada decisión necesita cuarenta sellos. Se va con el foco «La Sala de Control» o «Abrir las Compuertas».
 - **Un Ejército de Papel.** Millones en las listas, pocos en los cuarteles. Se va con el foco «Infantería de Masa», o tener 24 divisiones.
-- **Sensores del Caudal.** Cada caudal medido cada segundo.
-- **El Modelo del Río.** El país, simulado gota por gota.
-- **El Caudal Eterno.** El río y el Estado son un solo sistema.
+- **Sensores del Caudal.** Sensores en cada canal y cada represa informan el caudal en tiempo real.
+- **El Modelo del Río.** El Directorio tiene un modelo informático de toda la cuenca y con él decide obras y cortes.
+- **El Caudal Eterno.** El manejo del agua y el gobierno quedan en las mismas manos y bajo la misma ley.
 - **Los Daños de la Crecida.** Caminos, represas y fábricas bajo el barro.
 - **Boom Exportador.** El mundo quiere todo lo que hace el Directorio.
 - **Armonía.** Producción, Orden y Pueblo los tres estables (50 o más). El sistema zumba.
@@ -88,13 +88,13 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Vigilancia Hidráulica.** El Directorio mide cada caudal, incluida la gente.
 - **El Caudal Perfecto.** Una sociedad que se corrige antes de que alguien lo note.
 - **La Movilización del Río.** Cuatrocientos millones de personas, una sola corriente.
-- **El Río Desbordado.** La crecida se volvió el Estado.
+- **El Río Desbordado.** La emergencia del caudal se volvió permanente, y el país se gobierna por decreto.
 - **Las Grandes Obras.** Represas, canales y ferrocarriles a una escala que no se veía desde los viejos imperios.
-- **La Era de las Obras.** El país es una sola obra.
+- **La Era de las Obras.** Medio país trabaja en represas, canales y diques.
 - **La Economía de Precisión.** Menos fábricas, cada una medida al segundo.
-- **La Economía Calibrada.** Nada desperdiciado, nada tarde.
+- **La Economía Calibrada.** Las fábricas trabajan con cuotas por hora y sus desvíos se publican.
 - **La Red Eléctrica Nacional.** Cada flujo de energía, medido y corregido.
-- **Infantería de Masa.** Los números también son un caudal.
+- **Infantería de Masa.** El Directorio compensa la falta de blindados con divisiones de infantería muy numerosas.
 - **El Cielo Armonioso.** Drones de vigilancia sobre cada provincia.
 - **Revancha.** Perdimos una provincia, no la guerra. La próxima va a ser distinta.
 - **El Mandato del Cielo.** Un año de armonía perfecta. La gente dice que el Directorio tiene el Mandato del Cielo.
@@ -115,15 +115,15 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Li: Orden Ritual.** Cada cosa en su lugar.
 - **Zhi: Sabiduría.** El letrado antes que el general.
 - **El Gran Canal Renacido.** De Pekín a Hangzhou, otra vez.
-- **La Muralla Digital.** Nada cruza sin ser visto.
+- **La Muralla Digital.** Un sistema que controla todas las redes que entran y salen del país.
 - **Las Mil Fábricas.** Una fábrica para cada aldea.
-- **Todo Bajo el Cielo.** No hay afuera.
-- **La Gran Armonía.** El mundo compartido por todos.
-- **El Motor Celeste.** El Cielo ahora funciona con electricidad.
-- **Abrir las Compuertas.** Las turbinas cantan.
-- **El Censo Armónico.** Todos tienen un número, todos tienen un lugar.
-- **Brigadas del Río.** Palas al amanecer.
-- **El Ejército del Mandato.** El Cielo marcha.
+- **Todo Bajo el Cielo.** El Directorio reclama autoridad sobre todos los pueblos chinos, estén donde estén.
+- **La Gran Armonía.** El ideal confuciano del Datong: un mundo compartido por todos.
+- **El Motor Celeste.** Todas las centrales del Directorio se manejan desde un solo centro de control.
+- **Abrir las Compuertas.** Se vacían los embalses para generar a pleno.
+- **El Censo Armónico.** Cada habitante tiene un número de registro y un lugar asignado.
+- **Brigadas del Río.** Brigadas de trabajo voluntario en las obras de los ríos.
+- **El Ejército del Mandato.** El ejército jura lealtad al Mandato del Cielo.
 - **Las Llanuras Inundadas.** El enemigo vadea; nuestras trincheras aguantan. El arroz también se ahoga.
 - **La Línea: al Este de la Raya.** El Pacífico, Taiwán y las rutas a América son nuestros, por tratado.
 
@@ -137,7 +137,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Sesión Técnica** — Precisión o presión: el Directorio tiene que decidir cómo gobernar la crecida.
 - **Ajuste Técnico nº 1** — Lin Wenzhao publica su primer ajuste. Nadie lo nota; esa es la idea.
 - **Los Ingenieros del Orden** — Cada ministerio dirigido por un ingeniero.
-- **Vigilancia Hidráulica** — Cada caudal medido, incluida la gente.
+- **Vigilancia Hidráulica** — Los mismos sensores que miden el caudal registran quién entra y sale de cada barrio.
 - **El Protectorado Coreano** — Abre la integración de Corea en tres etapas.
 - **La Estepa Irrigada** — Abre la integración de la Estepa en tres etapas.
 - **El Caudal Perfecto** — Una sociedad que se corrige antes de que alguien lo note.
@@ -146,17 +146,17 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 ### La Gran Crecida
 
 - **Abrir las Compuertas** — Asume Zhou Mingyuan. Se abandona la Armonía: el Pueblo puede llegar a 130 y sube solo cada mes.
-- **El Pueblo es el Caudal** — Cada ciudadano, una gota del río.
+- **El Pueblo es el Caudal** — El Directorio planifica la población con los mismos modelos que usa para el agua.
 - **La Movilización del Río** — Cuatrocientos millones de personas, una sola corriente.
 - **Oleadas** — Ola tras ola, como el río en primavera.
 - **La Crecida del Norte** — La crecida gira hacia la estepa y las montañas.
 - **El Río se Desborda** — Los Señores de la Guerra del Indostán son los próximos.
-- **El Río Desbordado** — La crecida se volvió el Estado.
+- **El Río Desbordado** — La emergencia del caudal se volvió permanente, y el país se gobierna por decreto.
 
 ### El Destino del Cielo
 
 - **El Gran Consejo Técnico** — Cada provincia manda a su mejor ingeniero; el Consejo decide midiendo, no votando.
-- **La Ley del Caudal** — Cada decisión es una válvula.
+- **La Ley del Caudal** — Las leyes se aplican por etapas, como se abre una compuerta.
 - **El Mandato Armonioso** — El mandato del cielo, medido en metros cúbicos por segundo.
 - **El Destino del Cielo** — Destraba la decisión de proclamar La Armonía Celeste. Pide controlar al menos dos tercios de Tokio (Kanto), Hong Kong, Madrás, Manila, Java y Kabul; 60 divisiones, Orden en 60 y 50% de estabilidad.
 
@@ -166,7 +166,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Las Grandes Obras** — Represas, canales, ferrocarriles. Abre obras nuevas.
 - **El Gran Canal** — El viejo canal, reconstruido para el siglo.
 - **Ciudades Nuevas** — Ciudades construidas en un año, para un millón de personas cada una.
-- **La Era de las Obras** — El país es una sola obra.
+- **La Era de las Obras** — Medio país trabaja en represas, canales y diques.
 - **La Segunda Gran Presa** — Una presa más grande que las Tres Gargantas, terminada en la mitad del tiempo.
 - **El País como Obra** — Cada provincia es una obra en construcción.
 
@@ -174,8 +174,8 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 
 - **La Economía de Precisión** — Menos fábricas, cada una medida. Abre calibraciones.
 - **Metrología Nacional** — Un estándar para todo.
-- **Líneas Calibradas** — Nada desperdiciado.
-- **La Economía Calibrada** — Nada desperdiciado, nada tarde.
+- **Líneas Calibradas** — Las líneas de producción se calibran en cada turno.
+- **La Economía Calibrada** — Las fábricas trabajan con cuotas por hora y sus desvíos se publican.
 - **Sensores en Todo** — Cada máquina reporta su tolerancia en tiempo real.
 - **La Economía Exacta** — Cero desperdicio, cero margen, cero improvisación.
 
@@ -190,20 +190,20 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 
 ### El Ejército del Caudal
 
-- **Infantería de Masa** — Los números también son un caudal.
+- **Infantería de Masa** — El Directorio compensa la falta de blindados con divisiones de infantería muy numerosas.
 - **Logística Fluvial** — Suministro por barcaza, por canal, por río.
 - **Ingenieros de Combate** — Cada río cruzado, cada represa defendida.
 - **Defensa en Profundidad** — El país es demasiado profundo para ser conquistado.
 - **Artillería del Río** — Cañones en cada orilla.
-- **El General de la Crecida** — Un general para cuatrocientos millones.
+- **El General de la Crecida** — Un mando único para todo el ejército del Directorio. +2 divisiones con cruceros terrestres: Fortaleza Taishan.
 
 ### El Cielo Armonioso
 
 - **Drones de Vigilancia** — El Directorio ve cada provincia.
-- **La Red Antiaérea** — Un cielo cerrado.
+- **La Red Antiaérea** — Baterías antiaéreas en todas las ciudades del Directorio.
 - **Cazas del Directorio** — Cazas construidos en las plantas del propio Directorio.
 - **El Cielo Armonioso** — Vigilancia y defensa, un solo sistema.
-- **Bombarderos Tácticos** — La crecida también viene del cielo.
+- **Bombarderos Tácticos** — Bombarderos tácticos en apoyo de las divisiones.
 - **La Flota del Mar de China** — El Directorio funda una armada.
 
 ### La Armonía
@@ -224,7 +224,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Diques de Contención** — Dos fábricas y orden (+5).
 - **El Modelo del Río** — Una simulación de todo el país, gota por gota.
 - **Puertos para el Directorio** — Una oferta a la Nación de Alta Mar: abrir sus puertos a nuestras mercancías.
-- **El Caudal Eterno** — El río y el Estado son un solo sistema.
+- **El Caudal Eterno** — El manejo del agua y el gobierno quedan en las mismas manos y bajo la misma ley.
 
 ## Unidades únicas
 

@@ -87,9 +87,9 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Servidores Rotos.** La multitud se fue a casa cantando. Los institutos de investigación también se fueron temprano.
 - **Las Cooperativas de Lana.** Cada valle teje su propia tela, y cada familia se pone lo que teje.
 - **La Semana de Cuatro Días.** Tres días para la huerta, el pub y el coro. Nadie estuvo tan tranquilo en un siglo.
-- **Las Milicias de los Valles.** Detrás de cada seto hay un fusil y cada fusil conoce el seto.
+- **Las Milicias de los Valles.** Milicias locales que conocen cada seto y cada camino del valle.
 - **Niebla en el Mar de Irlanda.** Hace semanas que no cruza ningún ferri. Dublín y Liverpool se gritan por radio.
-- **El Té Racionado.** Dos tazas por día, por algoritmo. La Comuna no entiende lo que hizo.
+- **El Té Racionado.** Dos tazas por día, asignadas por el Plan de la Comuna. Nada enojó más a los británicos.
 - **Los Nietos de Ned Ludd.** Barras de adolescentes con hondas que bajan los drones de reparto de la Comuna y se quedan con las hélices de trofeo.
 - **La Hoguera de los Robots.** Quemaron un robot de cartón en cada plaza de pueblo. El agregado de la Comuna sacó fotos.
 - **La Guardia de las Costas.** Cada acantilado un fuerte, cada playa una trampa, cada pescador un vigía.
@@ -127,7 +127,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Fusiles sin Circuitos.** Nada que interferir, nada que hackear, nada que se rompa con la lluvia.
 - **La Gran Rotura.** Los robots del Ruhr se quedan quietos bajo la lluvia, y los obreros vuelven a entrar a las fábricas con sus propias manos.
 - **El Siglo Británico.** La Corona de Vapor ya no es un disfraz. Sesenta años de gloria, y el mundo se cree cada uno.
-- **La Hora de Albión.** Una nación que piensa junta y todavía sabe escuchar.
+- **La Hora de Albión.** Albión consulta a sus asambleas antes de cada decisión importante.
 
 ## El árbol de focos nacionales
 
@@ -137,7 +137,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 
 - **Las Islas Otra Vez** — Por primera vez desde la Comuna, la bandera sobre Westminster es nuestra. Antes de elegir un siglo, Albión tiene que ponerse de pie.
 - **Reabrir los Astilleros del Clyde** — Glasgow vuelve a escuchar remaches. Dos astilleros nuevos y los viejos carpinteros de ribera vuelven del retiro.
-- **La Guardia Nacional** — Cada condado levanta su propio batallón: granjeros, estibadores y jubilados con fusiles. Tres divisiones para cuidar la costa.
+- **La Guardia Nacional** — Cada condado levanta su propio batallón: granjeros, estibadores y jubilados con fusiles. Tres divisiones para cuidar la costa. +2 divisiones con cruceros terrestres: Fortaleza Stonehenge.
 - **Las Minas de Gales** — Los valles reabren los pozos viejos, esta vez con máquinas que no respiran polvo de carbón. Dos fábricas civiles.
 - **El Canal Fortificado** — De Dover a Plymouth, cañones, minas y radares. El que quiera las islas va a tener que cruzar el agua otra vez.
 
@@ -177,7 +177,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 
 - **Quedarse Luditas** — Ni para adelante ni para atrás: Albión se queda como es. Los telares siguen andando, los consejos siguen votando a mano alzada, y los martillos que rompieron los servidores en 2086 se bajan de las paredes. Del otro lado del agua la Comuna todavía maneja medio continente con robots. Ese es el problema.
 - **La Constitución del Telar** — Una página, escrita a mano, clavada en la puerta de cada municipio: ninguna máquina decide por una persona. Todo lo demás se discute, y se discute.
-- **Las Brigadas del Martillo** — Mineros, tejedores y estibadores que ya saben romper una máquina. Ahora aprenden a hacerlo bajo fuego. Tres divisiones.
+- **Las Brigadas del Martillo** — Mineros, tejedores y estibadores que ya saben romper una máquina. Ahora aprenden a hacerlo bajo fuego. Cuatro divisiones.
 - **Los Saboteadores del Canal** — Pesqueros que cruzan de noche con azúcar para los tanques de combustible de los robots de Rotterdam. Abre las decisiones de la Gran Rotura.
 - **Fusiles sin Circuitos** — Un dron no puede interferir lo que no tiene electrónica. Las herrerías de los pueblos hacen cerrojos, miras y cañones a la vieja usanza, y nunca fallan.
 - **La Internacional Ludita** — En los Países Bajos, en Flandes, en el Ruhr hay obreros que nunca pidieron que los reemplacen. Albión les promete devolverles las manos. Reclamos y objetivos de guerra sobre los Países Bajos, Bélgica y el Ruhr.

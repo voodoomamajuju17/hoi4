@@ -76,9 +76,9 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Capitanes Rivales.** Cada capitán cree que él debería gobernar la Nación. Se va con el foco «La Junta de Capitanes».
 - **Gente de Islas.** Cada playa es un puerto y cada puerto una fortaleza.
 - **Desembarcos Asegurados.** Cada desembarco tiene su póliza: las aseguradoras pagan los botes y los marines toman la playa. Más desembarcos a la vez, más divisiones por desembarco, menos tiempo para prepararlos y marines que pegan más fuerte.
-- **Seguros para las Potencias.** Todos nos pagan para sentirse seguros.
-- **Libre Paso.** Toda bandera pasa; toda bandera paga.
-- **La Talasocracia.** El mar es el Estado.
+- **Seguros para las Potencias.** Las potencias aseguran sus flotas con la Cámara, y con las primas se pagan nuestros barcos.
+- **Libre Paso.** Cualquier bandera puede cruzar los estrechos si paga la tarifa publicada.
+- **La Talasocracia.** La Cámara gobierna desde los puertos: la mitad del presupuesto sale de los peajes y la otra mitad, de los seguros.
 - **Bajo Vigilancia.** Cada gran potencia tiene un buque de guerra estacionado frente a alguno de nuestros estrechos.
 - **Tributo de los Estrechos.** Les pagamos a las potencias para que dejen tranquilos los estrechos. Les gusta demasiado.
 - **La Red de Nodos I.** Dos nodos o más: convoyes asegurados, rutas protegidas.
@@ -111,18 +111,18 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Red de Nodos.** Cada estrecho es un peaje y un amigo. Cada estrecho también es un blanco.
 - **Los Satélites.** Los satélites leales mandan hombres, plata y votos; los inquietos cuestan más de lo que dan.
 - **Un Puerto de Peaje Perdido.** -5% de estabilidad y -10% de velocidad de construcción
-- **Puertos Libres.** Todos son bienvenidos. Todos pagan.
+- **Puertos Libres.** Cualquier barco puede atracar, con tarifas públicas.
 - **El Gremio de Carpinteros de Ribera.** Los mejores cascos del mundo.
-- **El Juramento de los Marines.** Del barco a la playa a la ciudad.
-- **La Armada de Aguas Azules.** Ningún mar queda lejos.
+- **El Juramento de los Marines.** Infantería de marina entrenada para desembarcar y tomar ciudades.
+- **La Armada de Aguas Azules.** Una armada capaz de operar en cualquier océano.
 - **El Banco de Compensación.** Cada moneda del Pacífico pasa por nosotros.
 - **La Diplomacia Silenciosa.** Las potencias vigilan menos cuando te deben.
-- **Talasocracia.** El mar es una nación, y la nación es el mar.
-- **El Mercado de los Mercados.** Todo está en venta, y el precio lo ponemos nosotros.
-- **La República Pirata.** ¿Para qué cobrar el peaje, si te podés quedar con el barco?
+- **Talasocracia.** La Cámara gobierna desde los puertos: la mitad del presupuesto sale de los peajes y la otra mitad, de los seguros.
+- **El Mercado de los Mercados.** La bolsa de Singapur fija los precios de referencia del Pacífico.
+- **La República Pirata.** Las tripulaciones se quedan con los barcos a los que antes solamente les cobraban.
 - **Convoyes Blindados.** Cada convoy escoltado.
 - **Turnos de Noche en los Astilleros.** Soldadores bajo reflectores.
-- **Mareas de Guerra.** Pagado por adelantado.
+- **Mareas de Guerra.** Los contratos de guerra se cobran por adelantado.
 - **Derechos de Puerto.** Nuestros barcos atracan donde no flamea nuestra bandera.
 - **Los Cables Cortados.** Los precios de Tokio llegan tarde, o no llegan. El Mercado odia no saber.
 - **La Línea: al Oeste de la Raya.** El Índico, Malaca y las rutas a África y Europa son nuestros, por tratado.
@@ -136,7 +136,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Libro de Fletes de 2100** — Qué lleva quién, a dónde y quién lo pagó: la cámara de compensación lo sabe.
 - **La Junta de Capitanes** — Las aseguradoras quieren orden. Las tripulaciones quieren su parte.
 - **El Libro de Fletes** — Kofi Aldana lleva el libro, y el libro mantiene la paz.
-- **Neutralidad Armada** — Las guerras de nadie, y víctima de nadie.
+- **Neutralidad Armada** — La Alta Mar no entra en guerras ajenas, pero mantiene sus flotas armadas.
 - **Seguros Marítimos** — Abre las decisiones de seguros: venderles cobertura a las meganaciones en guerra.
 - **El Arbitraje de Alta Mar** — Cada disputa marítima se resuelve acá, con arancel.
 - **Los Puertos Francos del Pacífico** — El Pacto del Mar Austral se suma a la cámara de compensación.
@@ -150,7 +150,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Patentes de Corso** — Abre patentes de corso de 90 días contra enemigos concretos.
 - **Botín Compartido** — Abre las decisiones de botín: reparaciones, recursos, equipo, marines.
 - **La Flota Libre** — Cada barco con tripulación es un buque de guerra.
-- **La Hermandad de la Cubierta** — Sin peajes, sin aseguradoras, sin patrones.
+- **La Hermandad de la Cubierta** — Las tripulaciones dejan de pagarle peajes y seguros a la Cámara.
 - **Abordaje del Mundo** — La Unión hundió nuestros barcos durante un siglo. Ahora les toca a ellos.
 
 ### El Destino de los Mares
@@ -176,8 +176,8 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Aduanas Flotantes** — Barcos aduaneros anclados en cada estrecho.
 - **El Arancel de Guerra** — Los beligerantes pagan el doble.
 - **Los Estrechos Cerrados** — El que no paga no pasa.
-- **La Flota Aduanera** — Fragatas que cobran antes de preguntar.
-- **El Imperio del Peaje** — Cada estrecho es una caja registradora.
+- **La Flota Aduanera** — Fragatas encargadas de cobrar el peaje en alta mar.
+- **El Imperio del Peaje** — La Alta Mar cobra peaje en todos los estrechos que controla.
 
 ### Astilleros Flotantes
 
@@ -195,12 +195,12 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Asalto Anfibio** — Las islas se toman desde el mar.
 - **Guarniciones de Isla** — Cada nodo tiene su guarnición.
 - **Fuerzas de Muelle** — Estibadores con fusiles.
-- **El Almirante de Tierra** — El único general que aprendió la guerra en una cubierta.
+- **El Almirante de Tierra** — El único general que aprendió la guerra en una cubierta. +2 divisiones con cruceros terrestres: Fortaleza Kraken.
 
 ### La Armada de Alta Mar
 
 - **Escoltas de Convoy** — Nadie ataca dos veces un convoy asegurado.
-- **Aviación Naval** — Aviones que conocen el mar.
+- **Aviación Naval** — Aviones embarcados y de patrulla marítima.
 - **Cazadores de Submarinos** — Los submarinos de la ASC son el primer blanco.
 - **Grupos de Portaaviones** — La cámara de compensación financia los portaaviones; los portaaviones protegen a la cámara.
 - **La Armada de Alta Mar** — La flota más grande del siglo.
@@ -220,7 +220,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **La Flota de Escolta** — Dos astilleros y tripulaciones de escolta.
 - **El Tratado de Libre Paso** — Presión -20 y un tratado que todos firman.
 - **El Árbitro de los Mares** — Una oferta a la Unión Corporativa: que la Nación arbitre sus disputas.
-- **La Talasocracia** — El mar es el Estado.
+- **La Talasocracia** — La Cámara gobierna desde los puertos: la mitad del presupuesto sale de los peajes y la otra mitad, de los seguros.
 
 ## Unidades únicas
 

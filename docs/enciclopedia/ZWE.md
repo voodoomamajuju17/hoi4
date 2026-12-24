@@ -66,7 +66,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Consejo de los Atamanes** — Los atamanes están de acuerdo en una sola cosa: nadie se lleva la estepa. Disponible después de un año de sobrevivir.
 - **Trigo y Fusiles** — Los graneros del Dniéper alimentan a las bandas. Disponible después de un año y medio de sobrevivir.
 - **Los Asaltantes del Tren** — Cada tren que cruza la estepa paga, en carga o en sangre. Disponible después de dos años de sobrevivir.
-- **La Hueste del Invierno** — Peleamos mejor cuando los demás se congelan. Disponible después de tres años de sobrevivir.
+- **La Hueste del Invierno** — Peleamos mejor cuando los demás se congelan. Disponible después de tres años de sobrevivir. +2 divisiones con cruceros terrestres: Fortaleza Rodante del Hetman.
 - **La Gran Leva** — Cada aldea manda a sus jinetes. Disponible después de cuatro años de sobrevivir.
 - **La Horda Eterna** — Cinco años de guerra forjaron a las bandas en una sola horda. Ya no defiende la estepa: sale de ella. Disponible después de cinco años de sobrevivir.
 

@@ -55,7 +55,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **El Durbar de los Señores** — Los señores se reúnen en el viejo palacio, armados. Disponible después de un año de sobrevivir.
 - **Ejércitos del Monzón** — Las lluvias son nuestras aliadas. Disponible después de un año y medio de sobrevivir.
 - **La Leva Incontable** — Cientos de millones de personas, y cada una puede sostener un fusil. Disponible después de dos años de sobrevivir.
-- **Templos Fortaleza** — Cada templo un bastión. Disponible después de tres años de sobrevivir.
+- **Templos Fortaleza** — Cada templo un bastión. Disponible después de tres años de sobrevivir. +2 divisiones con cruceros terrestres: Fortaleza Rajgarh.
 - **Los Ríos de la India** — El Ganges y el Indo llevan nuestros suministros. Disponible después de cuatro años de sobrevivir.
 - **El Raj de los Mil Reyes** — El subcontinente por fin responde a una sola corte. No lo van a conquistar: es demasiado grande, demasiado poblado, demasiado orgulloso. Disponible después de cinco años de sobrevivir.
 

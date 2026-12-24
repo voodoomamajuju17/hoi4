@@ -56,7 +56,7 @@ Lo que define a la nación en cada momento: ventajas, cargas y estados de ánimo
 - **Los Caminos del Río** — Solo nosotros sabemos qué canal lleva a dónde. Disponible después de un año de sobrevivir.
 - **Senderos Envenenados** — Cada sendero una emboscada, cada árbol un tirador. Disponible después de un año y medio de sobrevivir.
 - **Los Pueblos se Levantan** — Los pueblos del río nos dan a sus hijos. Disponible después de dos años de sobrevivir.
-- **Dueños del Dosel** — Peleamos desde arriba, y el enemigo nunca nos ve. Disponible después de tres años de sobrevivir.
+- **Dueños del Dosel** — Peleamos desde arriba, y el enemigo nunca nos ve. Disponible después de tres años de sobrevivir. +2 divisiones con cruceros terrestres: Fortaleza Sumaúma.
 - **El Muro Verde** — La selva misma se volvió nuestra fortaleza. Disponible después de cuatro años de sobrevivir.
 - **La Selva Cierra sus Puertas** — Cinco años. Quien todavía nos pelee firma hoy una paz blanca, y la selva devuelve todo lo que tomó fuera de ella: cada región que no es nuestra vuelve al pueblo al que pertenece. Y después de esto, nadie se va a animar a entrar otra vez. Disponible después de cinco años de sobrevivir.
 
