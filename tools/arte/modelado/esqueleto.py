@@ -73,14 +73,24 @@ def poner(ob, mod):
 
 def exportar(ob, arm, ruta):
     bpy.context.scene.render.fps = 24
-    # el juego no pasa de 65.535 vértices por malla: va en dos (los carros de oruga y lo demás)
+    # el juego no pasa de 65.535 vértices por malla: los carros de oruga van aparte y cada mitad se parte si hace falta
     nombres = {g.index: g.name for g in ob.vertex_groups}
     def de_carro(p):
         n = nombres[ob.data.vertices[p.vertices[0]].groups[0].group]
         return n.split("_")[0] in ("pod", "sube", "baja", "curva", "rueda", "carro", "curvaf", "curvar", "pata")
     marca = [de_carro(p) for p in ob.data.polygons]
-    trozos = []
+    grupos = []
     for nom, cual in (("casco", False), ("orugas", True)):
+        caras = [i for i, x in enumerate(marca) if x == cual]
+        total = sum(ob.data.polygons[i].loop_total for i in caras)
+        partes = max(1, -(-total // 60000))
+        acum, listas = 0, [set() for _ in range(partes)]
+        for i in caras:
+            listas[min(acum * partes // max(total, 1), partes - 1)].add(i)
+            acum += ob.data.polygons[i].loop_total
+        grupos += [(nom + (f"_{k}" if k else ""), l) for k, l in enumerate(listas) if l]
+    trozos = []
+    for nom, caras in grupos:
         c = ob.copy()
         c.data = ob.data.copy()
         c.name = c.data.name = nom
@@ -88,7 +98,7 @@ def exportar(ob, arm, ruta):
         bm = bmesh.new()
         bm.from_mesh(c.data)
         bm.faces.ensure_lookup_table()
-        bmesh.ops.delete(bm, geom=[bm.faces[i] for i, x in enumerate(marca) if x != cual], context="FACES")
+        bmesh.ops.delete(bm, geom=[x for i, x in enumerate(bm.faces) if i not in caras], context="FACES")
         bm.to_mesh(c.data)
         bm.free()
         trozos.append(c)

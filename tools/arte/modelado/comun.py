@@ -45,13 +45,13 @@ class Oruga:
         self.zc = R + .22
         self.juego = "eslabon" + prefijo
 
-    def modelar(self, o: Obra, m="goma", d="oruga"):
+    def modelar(self, o: Obra, m="goma", d="oruga", guias=True):
         o.en(self.juego, "eslabon")
         o.copias[self.juego] = []
         a, p = self.ancho, self.paso
         o.caja((0, 0, 0), (a, p * .9, .16), m)
         o.caja((0, -p * .16, .13), (a * .96, .16, .16), m, afina=(1, .55))
-        for x in (-a * .36, a * .36):
+        for x in (-a * .36, a * .36) if guias else ():
             o.caja((x, p * .2, .11), (a * .18, .24, .1), d, afina=(.8, .6))
 
     def colocar(self, o: Obra, n: str, P: np.ndarray, comp=False):

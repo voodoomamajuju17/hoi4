@@ -15,4 +15,5 @@ Hace falta Blender como módulo de Python (solo para modelar; el build del mod n
     python3 tools/arte/modelado/revisar.py assets/modelos/FCU_fortaleza/gfx/models/units/FCU_fortaleza FCU_fortaleza poses.png
 
 Módulos: nre_castrum, fcu_monopoly, hsn_kraken, apf_zimbabue, zwe_hetman, zwm_pozo, zal_stonehenge, zwb_sumauma.
-Topes: 50 huesos con la raíz, 65.535 vértices por malla. Si una chapa no se ve, `hornear.py` avisa la línea.
+`reexportar.py <blend> <glb>` saca el GLB de nuevo sin hornear.
+Topes: 50 huesos con la raíz, 65.535 vértices por malla (el exportador la parte solo). Si una chapa no se ve, `hornear.py` avisa la línea.

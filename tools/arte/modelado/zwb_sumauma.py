@@ -56,7 +56,7 @@ def rama(o, pts, r, m="corteza", n=9, div=3, surco=.13, sem=0):
     return q
 
 
-def copa(o, juego, hueso, hojas=82, sem=1):
+def copa(o, juego, hueso, hojas=66, sem=1):
     """Masa de follaje de radio 1 (aplastada): núcleo oscuro y hojas en racimo, de dos caras."""
     o.en(juego, hueso)
     g = np.random.default_rng(sem)
@@ -71,11 +71,11 @@ def copa(o, juego, hueso, hojas=82, sem=1):
         n /= np.linalg.norm(n)
         u = np.cross(n, g.normal(0, 1, 3)); u /= np.linalg.norm(u)
         w = np.cross(n, u)
-        l, b = g.uniform(.2, .33), g.uniform(.1, .17)
+        l, b = g.uniform(.23, .36), g.uniform(.12, .19)
         P = [c - u * l, c - w * b - n * .05, c + u * l, c + w * b - n * .05, c + n * .07]
         f = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
         o.malla(P, f, "hoja" if g.random() < .65 else "hoja2")
-        o.malla([p - n * .02 for p in P], [(0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0)], "hoja2")
+        o.malla([p - n * .02 for p in P], [(3, 2, 1, 0)], "hoja2")
 
 
 def fleco(o):
@@ -329,7 +329,7 @@ def draga(o):
 
 def construir():
     o = Obra()
-    OR.modelar(o); pata(o); pie(o); tronco(o); follaje(o); obras(o); torre(o); draga(o)
+    OR.modelar(o, guias=False); pata(o); pie(o); tronco(o); follaje(o); obras(o); torre(o); draga(o)
     torreta(o, m1="amarillo", m2="hierro", aro="oro", L=2.8, r=.11)
     o.copias["pata"] = [(mat(rot("z", -g)) if g > 0 else ESX @ mat(rot("z", g)), igual) for g in PATAS.values()]
     o.copias["pie"] = [(P, igual) for P in PIE.values()]
