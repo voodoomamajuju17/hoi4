@@ -78,3 +78,15 @@ flecha invertida con hélices a popa (SHD) y doble fuselaje con cañón naval (Z
   `pano`, `en_ala` y `marco_ala` (ala). Lo que se ve de un avión en el mapa es el lomo: los signos van arriba del ala.
 - `apf_estilo.py` (sabana, `kente`, `acacia`, `celdas_solares`) y `nas_estilo.py` (altura, `greca`, `inti`) son nuevos y sirven para las flotas que faltan.
 - Los planos que se copian espejados llevan la u de las guardas hacia popa y la v hacia la punta; si quedan al revés no se ven.
+
+## Cazas y bombarderos
+
+Nueve aviones más (`<facción>_caza.py`, `<facción>_bombardero_medio.py`, `<facción>_bombardero_naval.py`), con la misma regla: una planta por avión, sin repetir.
+
+- NRE: doble delta con tomas en arco; ala en media luna con seis motores en arcada y cola en T; trimotor jorobado con torpedos pesados.
+- ASC: caza sin arriba ni abajo, igual de los dos lados, porque no lleva a nadie adentro; ala volante en W con doce celdas en el lomo; alas en tándem con dos ventiladores en ducto a popa.
+- NAS: delta con el borde de fuga en terrazas; ala en media luna con cola fina, celdas solares y cuatro hélices que empujan; geometría variable, con las alas más plegadas en vuelo que en reposo.
+
+- En `aereo.py`: `tobera`, `tobera_plana`, `conducto` (toma y barquilla de una pieza), `cifra_ala` y `cifra_deriva` (números), `Bombas` y `bomba` (bodega que se abre y suelta).
+- En `nre_estilo.py`: `toma` (boca en arco) y `lorica` (bandas del lomo). El caza del ASC da una vuelta de tonel cada diez segundos de vuelo, por eso su `move` dura 240 cuadros.
+- El caza y el bombardero medio llevan dos entidades cada uno (`_fighter` y `_light_plane`; `_tactical_bomber` y `_medium_plane`): el empaquetado conserva las dos.

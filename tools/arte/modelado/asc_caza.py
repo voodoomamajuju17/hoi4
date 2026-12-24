@@ -6,7 +6,7 @@ from efe_estilo import Salva, misil
 
 MAR = True
 PISO = -14.
-ANIMS = {"idle": 96, "move": 48, "attack": 96}
+ANIMS = {"idle": 96, "move": 240, "attack": 96}               # el vuelo es largo para que el tonel aparezca cada diez segundos
 MATS = {**MATS, "misil": dict(c=(150, 34, 32), r=.45, g=.3, s=.6, ba=0.), "llama": dict(c=(255, 190, 110), r=.3, g=0., s=0., ba=0.), "tubo": dict(c=(56, 58, 62), r=.4, me=.6, g=.4, s=.7, ba=0.),
         "panza": dict(c=(140, 138, 130), r=.55, me=.05, g=.5, s=1., ba=0., pan=.62, pl=.45, fi=(100, 100, 98))}
 E = [(15.2, .12, .3, .12, -.1, 0, .1), (12.4, .8, 1.25, .8, -.62, 0, .62), (7.0, 1.25, 1.95, 1.25, -.95, 0, .95), (-1.5, 1.45, 2.3, 1.45, -1.1, 0, 1.1), (-8.0, 1.3, 2.05, 1.3, -1.0, 0, 1.0), (-11.4, 1.0, 1.45, 1.0, -.8, 0, .8)]
@@ -39,7 +39,12 @@ def cuadrante(o, s):
 def celula(o):
     o.en("casco", "hull")
     coraza(o, E, "grafito", ["casco2", "casco", "casco", "casco", "jade_o"], ["casco2", "casco", "casco", "casco", "casco2"], e=.1, ch=.04, junta=.035, falda=["casco2", "casco", "casco", "casco", "jade_o"])
-    plano(o, ALA, "casco", "panza")
+    # la panza lleva las mismas chapas que el lomo: de cualquier lado se ve igual
+    for i in range(len(E) - 1):
+        (y0, a0, *_, z0, _, _), (y1, a1, *_, z1, _, _) = E[i], E[i + 1]
+        if min(a0, a1) > .15:
+            o.chapa([(a0, y0, z0), (a1, y1, z1), (.02, y1, z1), (.02, y0, z0)], ("casco2", "casco", "casco", "casco", "casco2")[i], e=.1, ch=.04, junta=.035)
+    plano(o, ALA, "casco", "casco")
     cuadrante(o, 1); cuadrante(o, -1)
     # visor de sensores alrededor de la proa: una franja negra por arriba y otra por abajo
     P = lambda i, j: V([[E[i][1], E[i][0], E[i][4]], [E[i][2], E[i][0], E[i][5]], [E[i][3], E[i][0], E[i][6]]][j], dtype=float)
@@ -69,7 +74,7 @@ def celula(o):
 def eje(o):
     o.en("medio", "hull")
     o.caja((0, 15.3, 0), (.34, .5, .26), "antena", b=.05); o.tubo([(0, 15.4, 0), (0, 16.9, 0)], .045, "acero", 6)
-    emblema(o, (0, 3.4, 1.12), X, Y, .92, fondo="franja", g=.02)
+    emblema(o, (0, 3.4, 1.15), X, Y, .92, fondo="franja", g=.02); emblema(o, (0, 3.4, -1.15), -X, Y, .92, fondo="franja", g=.02)
     # lomo: láser defensivo y antenas al ras, arriba y abajo
     for s in (1, -1):
         o.caja((0, -2.6, s * 1.16), (1.0, 2.0, .16), "casco2", b=0); o.cil((0, -2.0, s * 1.32), .36, .24, "grafito", "z", 14); o.cil((0, -2.0, s * 1.45), .2, .05, "ojo", "z", 12)
@@ -100,7 +105,10 @@ def huesos():
 
 def pose(a, f):
     p, t, w = pose_avion(a, f, ANIMS, peso=2.6)
-    if a == "move":                                                # el tonel: vuelta entera sobre sí mismo, sin apuro
-        p["hull"] = (rot("y", 360 * t) @ rot("x", -3 * math.sin(w)), (.7 * math.sin(w), 0, .5 * (1 - math.cos(w))))
+    if a == "move":                                                # el tonel: vuelta entera sobre sí mismo, y después sigue derecho
+        u = min(1., max(0., (f - 96) / 54))
+        u = u * u * (3 - 2 * u)
+        q = 2 * math.pi * 5 * t
+        p["hull"] = (rot("y", 360 * u + 3 * math.sin(q)) @ rot("x", -1.5 * math.sin(q + .8)), (.8 * math.sin(2 * math.pi * u), 0, .6 * (1 - math.cos(2 * math.pi * u)) + .15 * math.sin(q)))
     SAL.pose(p, a, f)
     return p
