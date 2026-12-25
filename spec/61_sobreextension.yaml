@@ -7,6 +7,9 @@
 #     necesita 0,5% más de guarnición (topes: -25% y +50%). El Directorio en 2108 (475 regiones contra un umbral
 #     de 178) habría pagado el tope; la Comuna en 2120 (125 contra 208), nada. Se suma al Gigante (spec/36), que
 #     cobra lo mismo con 180 regiones que con 475. Con la Forma Final proclamada, como el Gigante, no se paga.
+#     2026-12-25 (captura: "La sobreextensión no debería tener su ícono propio en ese panel, debería estar en
+#     coyuntura en todo caso. Además, aparece ahí en el primer día del juego"): va adentro de Coyuntura, en
+#     escalones de 10 regiones (`niveles`, ver tools/gen/emitters/espiritus.py), y sin regiones de más no aparece.
 # =============================================================================
 
 decisions:
@@ -19,6 +22,12 @@ decisions:
       english: 'More land than the state can hold: every region beyond two and a half times what we had in 2100 costs stability, war support and garrisons ([?MN_sobre_exceso|0] regions too many).'
       spanish: 'Más tierra de la que el Estado puede sostener: cada región de más sobre dos veces y media lo que teníamos en 2100 cuesta estabilidad, apoyo a la guerra y guarniciones ([?MN_sobre_exceso|0] regiones de más).'
     modifiers: {stability_factor: MN_sobre_estab, war_support_factor: MN_sobre_estab, '?required_garrison_factor': MN_sobre_guarn}
+    para: [EFE, ASC, FCU, HSN, NAS, SHD, APF, NRE]
+    linea:
+      english: 'Overextension: [?MN_sobre_exceso|0] regions beyond what the state can hold (2.5 times those of 2100)'
+      spanish: 'La Sobreextensión: [?MN_sobre_exceso|0] regiones más de las que el Estado puede sostener (2,5 veces las de 2100)'
+    niveles:
+    - {segun: MN_sobre_exceso, paso: 10, hasta: 13, valores: {MN_sobre_estab: -0.02, MN_sobre_guarn: 0.05}, topes: {MN_sobre_estab: -0.25, MN_sobre_guarn: 0.5}}
 
   on_actions:
   # el umbral de cada meganación, al arrancar
@@ -30,7 +39,6 @@ decisions:
       effects:
       - {effect: math, ops: [[set, MN_sobre_umbral, num_owned_states], [mul, MN_sobre_umbral, 2.5],
                              [set, MN_sobre_exceso, 0], [set, MN_sobre_estab, 0], [set, MN_sobre_guarn, 0]]}
-      - {effect: dynamic_modifier, id: MEGANATIONS_sobreextension}
   # cada mes, cuánto se pasó
   - id: MN_sobreextension_mes
     hook: on_monthly
@@ -50,3 +58,4 @@ decisions:
                                [max, MN_sobre_exceso, 1000], [min, MN_sobre_exceso, 0], [round, MN_sobre_exceso, 0],
                                [set, MN_sobre_estab, MN_sobre_exceso], [mul, MN_sobre_estab, -0.002], [min, MN_sobre_estab, -0.25],
                                [set, MN_sobre_guarn, MN_sobre_exceso], [mul, MN_sobre_guarn, 0.005], [max, MN_sobre_guarn, 0.5]]}
+      - {effect: dynamic_modifier, id: MEGANATIONS_sobreextension}

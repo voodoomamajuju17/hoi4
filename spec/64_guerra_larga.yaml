@@ -25,6 +25,9 @@
 #     elige (la IA también): armas, asesores, créditos o nada; le cuesta poder político y equipo de su depósito.
 #     LAS CICATRICES: cada vez que la anarquía pierde regiones (como mucho una cada 60 días, hasta 10) elige qué
 #     aprendió: el cielo, el acero o la tierra. Un bono chico y permanente por cada golpe.
+#
+#     2026-12-25 ("no debería tener su ícono propio en ese panel, debería estar en coyuntura"): la Guerra Larga va
+#     adentro de Coyuntura (escalones de 5 de Resistencia) y las Cicatrices, que son para siempre, adentro de Legado.
 # =============================================================================
 
 decisions:
@@ -50,6 +53,15 @@ decisions:
       army_org_factor: MN_gl_org
       ?enemy_army_bonus_air_superiority_factor: MN_gl_aire
       ?attrition: MN_gl_desg
+    para: [ZAN, ZWE, ZWI, ZWM, ZWB]
+    linea:
+      english: 'The Long War: Resistance [?MN_gl_res|0] of 100'
+      spanish: 'La Guerra Larga: Resistencia [?MN_gl_res|0] de 100'
+    niveles:
+    - segun: MN_gl_res
+      paso: 5
+      hasta: 20
+      valores: {MN_gl_def: 0.01, MN_gl_org: 0.005, MN_gl_aire: -0.02, MN_gl_desg: -0.01}
   - id: MEGANATIONS_gl_cohetes
     country: null
     no_art: true
@@ -150,6 +162,15 @@ decisions:
       ?enemy_army_bonus_air_superiority_factor: MN_cic_aire_v
       army_defence_factor: MN_cic_acero_v
       production_speed_buildings_factor: MN_cic_tierra_v
+    para: [ZAN, ZWE, ZWI, ZWM, ZWB]
+    resumen: legado
+    linea:
+      english: 'The Scars: [?MN_cic_total|0] of 10'
+      spanish: 'Las Cicatrices: [?MN_cic_total|0] de 10'
+    niveles:
+    - {segun: MN_cic_aire, paso: 1, hasta: 10, valores: {MN_cic_aire_v: -0.05}}
+    - {segun: MN_cic_acero, paso: 1, hasta: 10, valores: {MN_cic_acero_v: 0.03}}
+    - {segun: MN_cic_tierra, paso: 1, hasta: 10, valores: {MN_cic_tierra_v: 0.05}}
   on_actions:
   - id: MN_guerra_larga_mes
     hook: on_monthly
@@ -188,8 +209,6 @@ decisions:
           - - set
             - MN_gl_desg
             - 0
-        - effect: dynamic_modifier
-          id: MEGANATIONS_guerra_larga
         - effect: math
           ops:
           - - set
@@ -231,8 +250,6 @@ decisions:
             - mul
             - MN_cic_tierra_v
             - 0.05
-        - effect: dynamic_modifier
-          id: MEGANATIONS_cicatrices
       - effect: if
         when:
           any:
@@ -291,6 +308,8 @@ decisions:
         - - mul
           - MN_gl_desg
           - -0.002
+      - effect: dynamic_modifier
+        id: MEGANATIONS_guerra_larga
       - effect: if
         when:
           not_flag: MN_patron_pide
@@ -1795,6 +1814,8 @@ events:
             - *id004
             - *id005
             - *id006
+          - effect: dynamic_modifier
+            id: MEGANATIONS_cicatrices
           - effect: equipment
             type: anti_air_equipment
             amount: 150
@@ -1811,6 +1832,8 @@ events:
             value: 1
           - effect: math
             ops: *id007
+          - effect: dynamic_modifier
+            id: MEGANATIONS_cicatrices
           - effect: equipment
             type: anti_tank_equipment
             amount: 150
@@ -1827,6 +1850,8 @@ events:
             value: 1
           - effect: math
             ops: *id007
+          - effect: dynamic_modifier
+            id: MEGANATIONS_cicatrices
           name:
             english: We learned to rebuild anywhere.
             spanish: Aprendimos a reconstruir en cualquier lado.

@@ -2893,6 +2893,64 @@ def test_espiritus() -> None:
             check("el resumen aparece cuando hace falta", "MN_espiritus_resumen = {" in se)
             sl = (mod / "common/scripted_localisation/meganations_espiritus.txt").read_text(encoding="utf-8")
             check("la lista del Legado al pasar el mouse", "localization_key = MN_linea_" in sl)
+            # 2026-12-25 (captura: "La sobreextensión no debería tener su ícono propio en ese panel, debería estar en
+            # coyuntura en todo caso. Además, aparece ahí en el primer día del juego")
+            con_icono = {str(k) for k, b in dm.entries if b.get("icon") is not None}
+            sueltos = {n for n in quedan & con_icono if not n.endswith("_mod_nacion")}
+            check("espíritus: ningún modificador pone ícono propio fuera de la mecánica de cada nación "
+                  "(menos el año del Golpe del Código de La Red)", sueltos <= {"ZRD_golpe_del_codigo"}, str(sueltos))
+            _niv = {"MEGANATIONS_sobreextension", "MEGANATIONS_guerra_larga", "MEGANATIONS_cicatrices",
+                    "MEGANATIONS_peso_de_la_conquista"}
+            check("espíritus: la Sobreextensión, la Guerra Larga, las Cicatrices y el Peso de la Conquista van en escalones",
+                  datos["escalones"] == _niv and all(f"hidden_effect = {{ {n}_niveles = yes }}" in " ".join(todo.split()) for n in _niv),
+                  str(datos["escalones"]))
+            check("espíritus: la Sobreextensión y la Guerra Larga en Coyuntura; las Cicatrices, permanentes, en Legado",
+                  {"MEGANATIONS_sobreextension_a1", "MEGANATIONS_guerra_larga_a20", "MEGANATIONS_peso_de_la_conquista_a25"} <= datos["coyuntura"]
+                  and {"MEGANATIONS_cicatrices_a1", "MEGANATIONS_cicatrices_b1", "MEGANATIONS_cicatrices_c10"} <= datos["legado"])
+
+            # se corre el efecto de verdad: qué espíritu queda puesto con cada cantidad de regiones de más
+            def _cumple(cond, ideas_, valor):
+                for k, v in cond.entries:
+                    k = str(k)
+                    if k == "NOT" and _cumple(v, ideas_, valor):
+                        return False
+                    if k == "AND" and not _cumple(v, ideas_, valor):
+                        return False
+                    if k == "has_idea" and pdx.text(v) not in ideas_:
+                        return False
+                    if k == "has_dynamic_modifier":
+                        return False
+                    if k == "check_variable":
+                        x, mayor = float(pdx.text(v.get("value"))), pdx.text(v.get("compare")) == "greater_than"
+                        if not (valor > x if mayor else valor < x):
+                            return False
+                return True
+
+            _ef = pdx.parse(se).get("MEGANATIONS_sobreextension_niveles")
+            puestas, vistas = set(), {}
+            for valor in (0, 9, 10, 47, 300, 47, 12, 0):
+                for _k, b in _ef.entries:
+                    if _cumple(b.get("limit"), puestas, valor):
+                        for k, v in b.entries:
+                            if str(k) == "remove_ideas":
+                                puestas.discard(pdx.text(v))
+                            elif str(k) == "add_ideas":
+                                puestas.add(pdx.text(v))
+                vistas.setdefault(valor, []).append(sorted(puestas))
+            check("la Sobreextensión: el primer día (0 regiones de más) no aparece, y después hay un solo escalón a la vez",
+                  vistas == {0: [[], []], 9: [[]], 10: [["MEGANATIONS_sobreextension_a1"]], 12: [["MEGANATIONS_sobreextension_a1"]],
+                             47: [["MEGANATIONS_sobreextension_a4"]] * 2, 300: [["MEGANATIONS_sobreextension_a13"]]}, str(vistas))
+            _a4, _a13 = (oc.get(f"MEGANATIONS_sobreextension_a{k}").get("modifier") for k in (4, 13))
+            check("la Sobreextensión: 40 regiones de más, -8% de estabilidad y +20% de guarnición; el tope sigue en -25% y +50%",
+                  abs(float(pdx.text(_a4.get("stability_factor"))) + 0.08) < 1e-6
+                  and abs(float(pdx.text(_a4.get("required_garrison_factor"))) - 0.2) < 1e-6
+                  and abs(float(pdx.text(_a13.get("stability_factor"))) + 0.25) < 1e-6
+                  and abs(float(pdx.text(_a13.get("required_garrison_factor"))) - 0.5) < 1e-6)
+            _n_sob = _re.search(r"(GetMNC\d+)\s+text = \{\s+trigger = \{\s+OR = \{[^}]*\}\s+\}\s+localization_key = MN_linea_MEGANATIONS_sobreextension\b", sl)
+            check("la Sobreextensión: una sola línea en la Coyuntura de las ocho, y no en la de los demás",
+                  _n_sob is not None and {k for k, v in _lin.items() if f"[{_n_sob.group(1)}]" in v}
+                  == {f"MN_coyuntura_{t}_desc" for t in ("EFE", "ASC", "FCU", "HSN", "NAS", "SHD", "APF", "NRE")}
+                  and max(v.count(f"[{_n_sob.group(1)}]") for v in _lin.values()) == 1, str(_n_sob))
     finally:
         os.environ["MEGANATIONS_SIN_AGRUPAR"] = "1"
 

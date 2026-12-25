@@ -20,6 +20,11 @@ propio. Sus efectos siguen a la vista en el detalle de cada número del país (e
 Los modificadores dinámicos de valor fijo pasan a ser ideas ocultas (add_dynamic_modifier ->
 add_ideas / add_timed_idea, has_dynamic_modifier -> has_idea); los que se ponen a una región
 (state) no se tocan: esos no van al panel.
+
+2026-12-25 (captura: "La sobreextensión no debería tener su ícono propio en ese panel, debería estar en
+coyuntura en todo caso. Además, aparece ahí en el primer día del juego"): un modificador de valor variable
+que no es la mecánica de una nación también va adentro del resumen, con `niveles` en la spec: un espíritu
+oculto por escalón (como El Líder), y en cero no hay ninguno. Ver _con_niveles.
 """
 
 from __future__ import annotations
@@ -60,7 +65,7 @@ def _rel(ctx: BuildContext, p: Path) -> str:
 
 def _en_region(texto: str, i: int) -> bool:
     """¿El efecto en la posición i está dentro de un bloque de región (state)?"""
-    d = 0
+    d, numero = 0, False
     for j in range(i - 1, -1, -1):
         c = texto[j]
         if c == "}":
@@ -70,9 +75,18 @@ def _en_region(texto: str, i: int) -> bool:
                 d -= 1
                 continue
             m = re.search(r"([\w.:@]+)\s*=\s*$", texto[max(0, j - 80):j])
-            if m and _STATE.search(m.group(1)):
+            if numero:
+                # 2026-12-25: "3 = {" adentro de random_list es un peso, no una región (la Tregua de Seleucia
+                # quedaba afuera de Coyuntura por esto)
+                if not (m and m.group(1) == "random_list"):
+                    return True
+                numero = False
+                continue
+            if m and m.group(1).isdigit():
+                numero = True
+            elif m and _STATE.search(m.group(1)):
                 return True
-    return False
+    return numero
 
 
 def _dibujo(ctx: BuildContext, palabras: tuple[str, ...]) -> str | None:
@@ -137,6 +151,41 @@ def _lider_oculto(ctx: BuildContext) -> tuple[Block, Block] | None:
     return ideas, efecto
 
 
+def _con_niveles(ctx: BuildContext, spec_dm: dict, cuerpo: Block) -> tuple[list[tuple[str, Block]], Block]:
+    """Un modificador de valor variable, en escalones: por cada familia de `niveles`, un espíritu oculto cada
+    `paso` de la variable `segun` (hasta `hasta` escalones), con `valores` por escalón y sin pasar los `topes`.
+    Devuelve los espíritus y el efecto que deja puesto el que corresponde."""
+    n = spec_dm["id"]
+    ideas: list[tuple[str, Block]] = []
+    sacar, poner = Block(), Block()
+    # partidas guardadas de antes: el modificador con ícono propio se va
+    sacar.add("if", Block([("limit", Block([("has_dynamic_modifier", Block([("modifier", n)]))])),
+                           ("remove_dynamic_modifier", Block([("modifier", n)]))]))
+    for f, fam in enumerate(spec_dm["niveles"]):
+        var, paso, hasta = fam["segun"], fam["paso"], fam["hasta"]
+        valores, topes = fam["valores"], fam.get("topes") or {}
+        for k in range(1, hasta + 1):
+            mods = Block()
+            for clave, v in cuerpo.entries:
+                if clave in _NO_MOD or isinstance(v, Block) or str(v) not in valores:
+                    continue
+                total, tope = valores[str(v)] * k, topes.get(str(v))
+                if tope is not None:
+                    total = max(total, tope) if tope < 0 else min(total, tope)
+                mods.add(str(clave), round(total, 4))
+            iid = f"{n}_{'abcdefgh'[f]}{k}"
+            ideas.append((iid, Block([("allowed", Block([("always", False)])), ("modifier", mods)])))
+            # las variables que cuentan (regiones, Resistencia, cicatrices) son enteras: medio punto de margen
+            esta = [("check_variable", Block([("var", var), ("value", paso * k - 0.5), ("compare", "greater_than")]))]
+            if k < hasta:
+                esta.append(("check_variable", Block([("var", var), ("value", paso * (k + 1) - 0.5), ("compare", "less_than")])))
+            sacar.add("if", Block([("limit", Block([("has_idea", iid), ("NOT", Block([("AND", Block(list(esta)))]))])),
+                                   ("remove_ideas", iid), ("MN_resumen_totales", True)]))
+            poner.add("if", Block([("limit", Block([*esta, ("NOT", Block([("has_idea", iid)]))])),
+                                   ("add_ideas", iid), ("MN_espiritus_resumen", True)]))
+    return ideas, Block(sacar.entries + poner.entries)
+
+
 def emit(ctx: BuildContext) -> None:
     # los tests de cada mecánica miran el mod antes de este reacomodo (test_espiritus mira el después)
     if os.environ.get("MEGANATIONS_SIN_AGRUPAR"):
@@ -178,6 +227,10 @@ def emit(ctx: BuildContext) -> None:
                 temporales.add(n)
             if m.group(1) == "remove":
                 quitados.add(n)
+
+    # 2026-12-25: los de valor variable con `niveles` en la spec van en escalones, adentro del resumen
+    escalones = {d["id"]: d for d in (ctx.spec.raw.get("decisions") or {}).get("dynamic_modifiers") or []
+                 if d.get("niveles") and d["id"] in variables}
 
     paises = {c.tag for c in ctx.spec.countries}
     # mecánicas por país: <TAG>_mod_... con valores variables (no el Líder, que es de todos)
@@ -246,6 +299,13 @@ def emit(ctx: BuildContext) -> None:
     convertidos = set(fijos)
     coyuntura = {i for i in agrupadas | convertidos if i in quitados or i in temporales}
     legado = (agrupadas | convertidos) - coyuntura
+    familia: dict[str, str] = {}       # espíritu de un escalón -> su modificador
+    por_nivel: dict[str, tuple[list[tuple[str, Block]], Block]] = {}
+    for n, d in sorted(escalones.items()):
+        por_nivel[n] = _con_niveles(ctx, d, variables[n])
+        ids = {iid for iid, _ in por_nivel[n][0]}
+        familia.update({iid: n for iid in ids})
+        (legado if d.get("resumen") == "legado" else coyuntura).update(ids)
 
     # 2026-11-12 (captura: "¿por qué no tiene un tile de los ya hechos Legado y Coyuntura?"): cada
     # nación tiene su Legado y su Coyuntura con un azulejo suyo: Legado, el del trofeo (su emblema)
@@ -312,6 +372,12 @@ def emit(ctx: BuildContext) -> None:
                                     and not isinstance(v, Block)]))
         nuevas.add(n, idea)
         numeros[n] = _numeros(idea)
+    for n, (escalon, _) in por_nivel.items():
+        for iid, idea in escalon:
+            nuevas.add(iid, idea)
+            numeros[iid] = _numeros(idea)
+            ctx.loc.define_and_reference(iid, en=escalones[n]["name"]["english"], es=escalones[n]["name"]["spanish"],
+                                         file="meganations_espiritus", origin=f"espiritus:{n}")
 
     # -- 4. la mecánica de cada nación en un solo modificador
     dm_nuevo = Block()
@@ -359,6 +425,10 @@ def emit(ctx: BuildContext) -> None:
             if tipo == "add":
                 return f"{tag}_sumar_nacion = yes"
             return m.group(0).replace(n, f"{tag}_mod_nacion")
+        if n in escalones:
+            if tipo != "add":
+                raise ValueError(f"espíritus: {n} va en escalones; no se puede preguntar por él ni sacarlo ({tipo}_dynamic_modifier)")
+            return f"hidden_effect = {{ {n}_niveles = yes }}"
         if n not in convertidos:
             return m.group(0)
         if tipo == "has":
@@ -380,6 +450,7 @@ def emit(ctx: BuildContext) -> None:
         nuevo = si_falta.sub(lambda m: f"{parte_de[m.group(1)]}_sumar_nacion = yes"
                              if m.group(1) == m.group(2) and m.group(1) in parte_de
                              else "MN_lider_niveles = yes" if m.group(1) == m.group(2) == LIDER
+                             else f"hidden_effect = {{ {m.group(1)}_niveles = yes }}" if m.group(1) == m.group(2) and m.group(1) in escalones
                              else m.group(0), t)
         nuevo, k = uso.subn(efecto_dm, nuevo)
         if rel.startswith("history/"):
@@ -473,6 +544,8 @@ def emit(ctx: BuildContext) -> None:
     efectos.entries.extend(sumar.entries)
     if lider is not None:
         efectos.add("MN_lider_niveles", lider[1])
+    for n, (_, efecto_n) in por_nivel.items():
+        efectos.add(f"{n}_niveles", efecto_n)
     ctx.write_script("common/scripted_effects/meganations_espiritus.txt", efectos, source=SOURCE)
     # 2026-11-16: los totales del resumen, al día cada mes (los temporales vencen solos)
     # 2026-11-30: también el día uno (antes el total quedaba en cero hasta el primer mes)
@@ -493,6 +566,23 @@ def emit(ctx: BuildContext) -> None:
     for rid, grupo in zip(RESUMEN, (legado, coyuntura)):
         llamada: dict[str, str] = {}
         for k, i in enumerate(sorted(grupo)):
+            if i in familia:
+                # los escalones de un modificador: una sola línea, con su número
+                n = familia[i]
+                nombre = f"GetMN{rid[3].upper()}{k}"
+                if n not in llamada:
+                    llamada[n] = f"[{nombre}]"
+                    loc.add("defined_text", Block([
+                        ("name", nombre),
+                        ("text", Block([("trigger", Block([("OR", Block([("has_idea", x) for x, _ in por_nivel[n][0]]))])),
+                                        ("localization_key", f"MN_linea_{n}")])),
+                        ("text", Block([("localization_key", VACIA)])),
+                    ]))
+                    linea = escalones[n]["linea"]
+                    ctx.loc.define_and_reference(f"MN_linea_{n}", en=f"\\n• {linea['english']}", es=f"\\n• {linea['spanish']}",
+                                                 file="meganations_espiritus", origin=f"espiritus:{n}")
+                llamada[i] = llamada[n]
+                continue
             # 2026-12-07 (prueba a 2120: el Legado del Reino del Sol llegaba a 4.680 letras, casi todas de estas
             # llamadas): nombre corto, GetMNL<n> (Legado) y GetMNC<n> (Coyuntura)
             nombre = f"GetMN{rid[3].upper()}{k}"
@@ -519,23 +609,33 @@ def emit(ctx: BuildContext) -> None:
             t = i.split("_", 1)[0]
             return t if t in paises else None
 
+        def vale(i: str, tag: str) -> bool:
+            if i in familia:
+                return tag in (escalones[familia[i]].get("para") or [tag])
+            return dueno(i) in (None, tag)
+
+        def vale_general(i: str) -> bool:
+            if i in familia:
+                return not set(escalones[familia[i]].get("para") or [""]) <= con_texto
+            return dueno(i) not in con_texto
+
         def texto(ideas: list[str]) -> tuple[str, str]:
             claves = sorted({k for i in ideas for k in numeros.get(i, {})})
             arriba_es = arriba_en = ""
             if claves:
                 arriba_es = "\\n\\n§YEn total, ahora:§!" + "".join(tot[k] for k in claves)
                 arriba_en = "\\n\\n§YIn total, right now:§!" + "".join(tot[k] for k in claves)
-            lista = "".join(llamada[i] for i in ideas)
+            lista = "".join(dict.fromkeys(llamada[i] for i in ideas))
             return (en + arriba_en + "\\n\\n§YWhat it has:§!" + lista,
                     es + arriba_es + "\\n\\n§YLo que tiene:§!" + lista)
 
         orden = sorted(grupo)
         for tag in sorted(con_texto):
-            en_t, es_t = texto([i for i in orden if dueno(i) in (None, tag)])
+            en_t, es_t = texto([i for i in orden if vale(i, tag)])
             ctx.loc.define_and_reference(f"{rid}_{tag}_desc", en=en_t, es=es_t, file="meganations_espiritus",
                                          origin="espiritus")
             largos.append((len(es_t), f"{rid}_{tag}_desc"))
-        en_g, es_g = texto([i for i in orden if dueno(i) not in con_texto])
+        en_g, es_g = texto([i for i in orden if vale_general(i)])
         ctx.loc.define_and_reference(rid, en="Legacy" if rid == "MN_legado" else "Current Affairs",
                        es="Legado" if rid == "MN_legado" else "Coyuntura",
                        file="meganations_espiritus", origin="espiritus")
@@ -555,7 +655,7 @@ def emit(ctx: BuildContext) -> None:
 
     ctx.data["espiritus_propios"] = propios
     ctx.data["espiritus"] = {"identidad": identidad, "legado": legado, "coyuntura": coyuntura,
-                             "mecanicas": mecanicas, "convertidos": convertidos}
+                             "mecanicas": mecanicas, "convertidos": convertidos, "escalones": set(escalones)}
     ctx.note(f"espíritus: máximo {SLOTS} a la vez; {len(agrupadas)} ideas y {len(convertidos)} modificadores "
              f"agrupados en Legado ({len(legado)}) y Coyuntura ({len(coyuntura)}); "
              f"mecánica en uno solo para {', '.join(sorted(mecanicas)) or 'nadie'}")

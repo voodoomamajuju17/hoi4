@@ -52,15 +52,15 @@ extend_scripted_effects:
 
 decisions:
   scripted_effects:
-  # El Peso de la Conquista (2026-11-22): -1% de estabilidad cada 8 regiones por encima de 80,
-  # hasta -30% (a las 320). Cuenta solo las propias: un satélite no pesa (soltar regiones como
+  # El Peso de la Conquista (2026-11-22): -1% de estabilidad cada 10 regiones por encima de 90,
+  # hasta -25% (a las 340). Cuenta solo las propias: un satélite no pesa (soltar regiones como
   # protectorados es la salida). Vale también en la forma final, a diferencia del
   # Sobreestiramiento del Gigante.
   - id: SHD_peso_conquista_calculo
     effects:
-    - {effect: math, ops: [[set, SHD_peso_conquista, num_owned_states], [sub, SHD_peso_conquista, 90]]}
-    - {effect: clamp, var: SHD_peso_conquista, min: 0, max: 250}
-    - {effect: math, ops: [[mul, SHD_peso_conquista, -0.001]]}
+    - {effect: math, ops: [[set, SHD_peso_regiones, num_owned_states], [sub, SHD_peso_regiones, 90]]}
+    - {effect: clamp, var: SHD_peso_regiones, min: 0, max: 250}
+    - {effect: math, ops: [[set, SHD_peso_conquista, SHD_peso_regiones], [mul, SHD_peso_conquista, -0.001]]}
   - id: SHD_pulso_directorio
     effects:
     - effect: if
@@ -226,6 +226,7 @@ decisions:
 
   variable_names:
     SHD_peso_conquista: {english: "Weight of Conquest", spanish: "Peso de la Conquista"}
+    SHD_peso_regiones: {english: "Conquered regions that weigh", spanish: "Regiones conquistadas que pesan"}
 
   dynamic_modifiers:
   - id: MEGANATIONS_peso_de_la_armonia
@@ -242,9 +243,16 @@ decisions:
     no_art: true
     name: {english: The Weight of Conquest, spanish: El Peso de la Conquista}
     desc:
-      english: 'Every conquered province sends two reports to Beijing: the governor''s, which says all is calm, and the river''s, which says otherwise. -1% stability for every 8 provinces above 80 (up to -30%). Protectorates do not count.'
-      spanish: 'Cada provincia conquistada manda dos informes a Pekín: el del gobernador, que dice que todo está en calma, y el del río, que dice otra cosa. -1% de estabilidad cada 8 regiones por encima de 80 (hasta -30%). Los protectorados no cuentan.'
+      english: 'Every conquered province sends two reports to Beijing: the governor''s, which says all is calm, and the river''s, which says otherwise. -1% stability for every 10 regions above 90 (up to -25%). Protectorates do not count.'
+      spanish: 'Cada provincia conquistada manda dos informes a Pekín: el del gobernador, que dice que todo está en calma, y el del río, que dice otra cosa. -1% de estabilidad cada 10 regiones por encima de 90 (hasta -25%). Los protectorados no cuentan.'
     modifiers: {stability_factor: SHD_peso_conquista}
+    # 2026-12-25: adentro de Coyuntura, y solo cuando pesa (ver spec/61)
+    para: [SHD]
+    linea:
+      english: 'The Weight of Conquest: [?SHD_peso_regiones|0] regions above 90 (-1% stability for every 10)'
+      spanish: 'El Peso de la Conquista: [?SHD_peso_regiones|0] regiones por encima de 90 (-1% de estabilidad cada 10)'
+    niveles:
+    - {segun: SHD_peso_regiones, paso: 10, hasta: 25, valores: {SHD_peso_conquista: -0.01}}
   - id: MEGANATIONS_trenes_de_los_atamanes
     country: null
     no_art: true
