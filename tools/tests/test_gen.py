@@ -3142,6 +3142,10 @@ def test_modelos_3d() -> None:
     _plantel = ("infantry", "marine", "mountaineers", "cavalry", "motorized", "mechanized", "light_armor", "medium_armor", "land_cruiser")
     _faltan = sorted({f"{t}_{x}_entity" for t in ("MN_REPUBLICA_ULTIMA", "MN_LIBERCULTO") for x in _plantel} - set(_nombres))
     check("modelos: la República Última y el Liberculto tienen las nueve unidades de tierra", not _faltan, str(_faltan))
+    # 2026-12-26 ("segui con la fuerza aérea del liberculto"): caza, apoyo cercano y un bombardero que cubre todas las clases
+    _aire = ("fighter", "light_plane", "cas", "tactical_bomber", "medium_plane", "naval_bomber", "heavy_plane")
+    _faltan = sorted({f"MN_LIBERCULTO_{x}_entity" for x in _aire} - set(_nombres))
+    check("modelos: el Liberculto tiene sus tres aviones", not _faltan, str(_faltan))
     # 2026-12-25 ("Hace todas las unidades de tierra que falten para nueva seleucia"): con las dos de antes, las once
     check("modelos: Nueva Seleucia tiene todas sus unidades de tierra",
           {f"ZSL_{x}_entity" for x in ("motorized", "cavalry", "armored_car", "marine", "mountaineers", "artillery", "anti_tank",
