@@ -20,6 +20,7 @@ MATS = _t.MATS | {k: _F[k] for k in ("blanco_p", "madera", "bota", "cuero", "pie
     "arco": dict(c=(214, 232, 255), r=1., g=0., s=0., ba=0.), "arco2": dict(c=(146, 176, 255), r=1., g=0., s=0., ba=0.), "uniforme": tela((118, 120, 112), (92, 97, 86)), "pantalon": tela((104, 106, 98), (82, 86, 76)), "casco_s": _b((112, 114, 106), r=.75, g=.3),
 }
 ANIMS = FASES
+LETRAS.update({"M": LETRAS["Μ"], "L": [(0, 1, 0, 0), (0, 0, 1, 0)], "V": [(0, 1, .5, 0), (.5, 0, 1, 1)], "B": [(0, 0, 0, 1), (0, 1, .85, 1), (.85, 1, .85, .5), (0, .5, 1, .5), (1, .5, 1, 0), (1, 0, 0, 0)]})
 
 
 def pixeles(o, F, n, rd, c=.24):
@@ -138,3 +139,55 @@ def alambrado(o, P, h, hilos=3, m="acero", tira=True):
 
 def farol(o, p, k=.8):
     faro(o, p, k)
+
+
+def silo(o, p, R, H, m="galva", faja=True, n=4, gajos=16, punta=.0):
+    """Silo chico de condensador (o cuerpo de torre): chapa acanalada, faja de trigo y tapa de hormigón."""
+    p = V(p, dtype=float); o.torno(tuple(p), ondas(R, 0, H, n, R * .08), m, "z", gajos, tapas=False)
+    if faja:
+        o.torno(tuple(p), [(R * 1.08, H * .4), (R * 1.13, H * .42), (R * 1.13, H * .62), (R * 1.08, H * .64)], "trigo", "z", gajos, tapas=False)
+    o.torno(tuple(p + Z * H), [(R * 1.1, 0), (R * 1.1, .08), (R * .5, .22 + punta), (.01, .25 + punta)], "arena_o", "z", gajos, tapas=False)
+
+
+def portal(o, c, a, b, hojas=2):
+    """El portón de atrás: hojas de chapa de silo con marco de trigo. c: centro; a ancho, b alto; mira a popa."""
+    F = Cara(o, c, X, Z); F.placa(0, 0, a, b, "arena_o", .14, .1); w = (a - .5) / hojas; n = int((b - .6) / .42)
+    for h in range(hojas):
+        u = (h - (hojas - 1) / 2) * w
+        for i in range(n):
+            v = (i - (n - 1) / 2) * .42; o.tubo([F(u - w * .4, v, .16), F(u + w * .4, v, .16)], .16, "galva", 7)
+        [F.caja(u, s * (b / 2 - .3), w * .94, .2, .26, "trigo", .12, .03) for s in (1, -1)]; [F.caja(u + s * w * .44, 0, .18, b - .4, .26, "trigo", .12, .03) for s in (1, -1)]
+    [F.cil(s * (a / 2 - .1), v * b, .13, .5, "grafito", .2, 8) for v in (-.3, 0, .3) for s in (1, -1)]; F.caja(0, .1, a * .8, .18, .14, "arena_o", .36, .03)
+
+
+class Trenes:
+    """Varias orugas iguales (motos, vagones articulados): un juego de huesos por lugar, compartido por los dos lados."""
+
+    def __init__(s, OR, SITIO, padre=None, cubo="trigo", disco="arena_o"):
+        s.OR, s.S, s.padre, s.cubo, s.disco = OR, SITIO, padre or {}, cubo, disco
+
+    def modelar(s, o):
+        OR, XO = s.OR, s.OR.XO; a, p = OR.ancho, OR.paso; L = [(s.S[n], n, l) for n in s.S for l in (1, -1)]; M = lambda S, l: mat(None, (S[0] + l * XO, S[1], 0))
+        o.en("eslabon", "eslabon"); o.caja((0, 0, 0), (a, p * .9, .13), "oruga"); [o.caja((l * a * .24, -p * .08, .1), (a * .4, p * .42, .12), "goma", afina=(.94, .7)) for l in (1, -1)]; o.caja((0, 0, -.15), (.14, p * .4, .2), "grafito")
+        o.copias["eslabon"] = [(M(S, l) @ mat(rot("x", g), (0, q[0], q[1])), lambda h, i=i, n=n: f"t{i}_{n}") for S, n, l in L for i, q, g in OR.lugar]
+        for jg, i, (y, z, r) in (("motriz", len(OR.tramos) - 1, OR.C[0]), ("tensora", 1, OR.C[1])):
+            o.en(jg, f"t{i}"); o.cil((0, y, z), r - .12, a * .5, "grafito", "x", 18, b=.05); x = a * .3; o.torno((x, y, z), [(r - .16, 0), (r - .2, .07), (r * .5, .03), (r * .3, .14)], s.disco, "x", 18, tapas=False); o.cil((x + .12, y, z), r * .3, .16, s.cubo, "x", 10, b=.04)
+            [o.bulon((x + .06, y + r * .58 * math.cos(k * 1.0472), z + r * .58 * math.sin(k * 1.0472)), (1, 0, 0), "acero", .06, .05) for k in range(6)]
+            o.copias[jg] = [(M(S, l) @ (np.eye(4) if l > 0 else ESX), suf(n)) for S, n, l in L]
+        o.en("rodillos", "carro"); R = OR.R
+        for y in OR.ruedas:
+            o.cil((0, y, R + .24), R, a * .56, "goma", "x", 16); o.torno((a * .28, y, R + .24), [(R * .78, .01), (R * .7, -.04), (R * .3, .04), (.01, .08)], s.disco, "x", 16, tapas=False); o.cil((a * .32, y, R + .24), R * .24, .12, s.cubo, "x", 8)
+        o.copias["rodillos"] = [(M(S, l) @ (np.eye(4) if l > 0 else ESX), suf(n)) for S, n, l in L]
+
+    def huesos(s, H):
+        for n, S in s.S.items():
+            q = V([*S, 0]); H[f"carro_{n}"] = (s.padre.get(n), tuple(q + Z))
+            for i in sorted(s.OR.usados):
+                t = s.OR.tramos[i]; c = t[2][:2] if t[0] == "a" else t[2] + t[3] * t[1] / 2; H[f"t{i}_{n}"] = (f"carro_{n}", tuple(q + V([0, float(c[0]), float(c[1])])))
+
+    def pose(s, p, a, t, pasos=1):
+        e = (-1 + 2 * t) * pasos * s.OR.paso if a == "move" else 0.
+        for n in s.S:
+            p[f"carro_{n}"] = (I3, (0, 0, 0))
+            for i in s.OR.usados:
+                T = s.OR.tramos[i]; p[f"t{i}_{n}"] = (I3, (0, float(T[3][0]) * e, float(T[3][1]) * e)) if T[0] == "t" else (rot("x", -math.degrees(e / T[2][2])), (0, 0, 0))

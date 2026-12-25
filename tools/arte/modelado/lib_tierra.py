@@ -78,3 +78,11 @@ def tronco(o, p, L, r=.3):
     o.cil(p, r, L, "madera", "x", 9, b=.05); o.cil((p[0] - L / 2, p[1], p[2]), r * .8, .04, "papel", "x", 9); o.cil((p[0] + L / 2, p[1], p[2]), r * .8, .04, "papel", "x", 9)
     for d in (-.28, .28):
         o.cil((p[0] + d * L, p[1], p[2]), r + .03, .12, "grafito", "x", 9)
+
+
+def vuelo(p, a, f, t, w, ida=3., alto=4.2):
+    """El dron despega de su plataforma, mira y vuelve; en marcha viaja posado."""
+    s = math.sin; k = 0. if a == "move" else (suave(t, .08, .3) - suave(t, .72, .95))
+    p["dron"] = (rot("x", -6 * k) @ rot("y", 5 * s(2 * w) * k), (k * (ida + .7 * s(2 * w)), k * .8 * math.cos(2 * w), alto * k + .25 * k * s(3 * w)))
+    for i in range(4):
+        p[f"dron_h_{i}"] = (rot("z", (1 if i in (0, 3) else -1) * (0 if a == "move" else 90 * 24 * suave(t, .02, .98))), (0, 0, 0))

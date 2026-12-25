@@ -66,7 +66,9 @@ ESCALA_PAIS = {
     # el caño del tanque medio del Liberculto cuenta como largo: con estos dos, el ligero y el mediano guardan su proporción
     "MN_LIBERCULTO": {"light_armor": ("largo", 3.4), "medium_armor": ("largo", 5.2)},
     # la República Última: el rayo del tanque ligero y el caño del mediano cuentan como largo; así todos quedan a la misma escala
-    "MN_REPUBLICA_ULTIMA": {"light_armor": ("largo", 5.2), "medium_armor": ("largo", 5.4)},
+    "MN_REPUBLICA_ULTIMA": {"light_armor": ("largo", 5.2), "medium_armor": ("largo", 5.4),
+                            # la Barcaza y el Pararrayos son vehículos, no gente
+                            "marine": ("largo", 6.2), "mountaineers": ("largo", 4.7)},
     # el auto blindado es solo de la ASC y es el Centinela: del tamaño del Centinela
     "ASC": {"armored_car": ("largo", 4.0)},
 }

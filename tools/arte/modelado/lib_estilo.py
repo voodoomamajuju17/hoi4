@@ -138,7 +138,13 @@ def estandarte(o, juego, hueso, L, h, n=6, onda=.16):
                 P = _recortar([c, (c[0] + 9 * math.cos(t0), c[1] + 9 * math.sin(t0)), (c[0] + 9 * math.cos(t1), c[1] + 9 * math.sin(t1))], C)
                 _pintar(o, H, P[::giro], "tela_a")
         R = h * .3
-        E = lambda x, y, k=0.: G(.5 + (x if giro > 0 else -x) / L, .5 + y / h, .03 + k)
+        # el emblema va chato, despegado lo justo para que la onda del paño no se lo coma de ningún lado
+        p0, d = f(.5, .5)[0], (f(.55, .5)[0] - f(.45, .5)[0]) / .1
+        alto = max(0., *(s * (f(.5 + t, .5)[0] - p0 - d * t) for t in np.linspace(-R / L, R / L, 9)))
+
+        def E(x, y, k=0.):
+            t = (x if giro > 0 else -x) / L
+            return V([p0 + d * t + s * (.045 + alto + k), *G(.5 + t, .5 + y / h)[1:]])
         emblema(o, E, R)
 
 
