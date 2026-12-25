@@ -71,7 +71,11 @@ ESCALA_PAIS = {
     # la República Última: el rayo del tanque ligero y el caño del mediano cuentan como largo; así todos quedan a la misma escala
     "MN_REPUBLICA_ULTIMA": {"light_armor": ("largo", 5.2), "medium_armor": ("largo", 5.4),
                             # la Barcaza y el Pararrayos son vehículos, no gente
-                            "marine": ("largo", 6.2), "mountaineers": ("largo", 4.7)},
+                            "marine": ("largo", 6.2), "mountaineers": ("largo", 4.7),
+                            # el Gorgojo es más largo que ancho y el rayo de la trompa cuenta en la medida: con esto el avión queda en 4,5 de largo
+                            "fighter": ("ancho", 6.0), "light_plane": ("ancho", 6.0),
+                            # la Cosechadora es su único bombardero: como la Mano Invisible
+                            "naval_bomber": ("ancho", 5.7), "heavy_plane": ("ancho", 6.8)},
     # el auto blindado es solo de la ASC y es el Centinela: del tamaño del Centinela
     "ASC": {"armored_car": ("largo", 4.0)},
 }

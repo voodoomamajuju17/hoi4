@@ -156,6 +156,18 @@ Tres drones, con `lib_aire.py` de kit común. La imaginería va en la pintura y 
 - `lib_aire.py`: `leyenda` (texto en esténcil), `no_pisar`, `cruz_sensor`, `boca_ojival`, `pegar` y las superficies `en_punta`, `en_lado`, `en_plano`, `en_alas`. Los rótulos van en el juego
   `letras`, sin espejar, y su pintura lleva `pin=True`: si no, al hornear dejan la sombra del texto en el ala de enfrente.
 
+## Fuerza aérea de la República Última
+
+Los hace la cooperativa en el galpón de las cosechadoras: chapa de silo (`acanalar`), pintura gris de la milicia, amarillo trigo y una bobina de Tesla en cada uno. Kit: `rep_aire.py`.
+
+- `rep_caza.py`, el Gorgojo: ala anular; el labio del aro junta la carga, el fuselaje lleva el bobinado y la trompa la suelta. Se guarda parado adentro de un silo, apoyado en las cuatro patas.
+- `rep_apoyo_cercano.py`, el Fumigador: biplano de fumigar; el barral de atrás del ala baja tira rayos al suelo (huesos `rayo_*`) y la bobina va sobre el ala alta.
+- `rep_bombardero_medio.py`, la Cosechadora: cuerpo ancho que sustenta, cuatro hélices, dos largueros y dos bobinas en el lomo que se descargan una en la otra. Es su único bombardero
+  y lleva las mismas cuatro entidades que la Mano Invisible.
+- `rep_aire.py`: `manchas` (camuflaje de cuadraditos en chapa curva), `insignia` (la columna, en pedazos chicos), `acanalar`, `medio_torno`, `bobinado`, `rueda`, `turbohelice` y `gruesa`
+  (una `losa` sola queda abierta del lado de x0: en una deriva se ve para adentro).
+- Los huesos `chispa_*`, `rayo_*` y `cielo_*` no cuentan para el encuadre de la foto.
+
 ## Flota del Liberculto
 
 Cinco barcos no tripulados, con `lib_mar.py` de kit común: casco con líneas de ámbar, bocas ojivales, torres de riel, rotativas navales y la pirámide de la familia, que es el mástil

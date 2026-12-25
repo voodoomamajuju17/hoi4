@@ -436,7 +436,8 @@ def vista(ruta, desde, hacia, lente=60, tam=(1200, 800), muestras=48, ajustar=Tr
         q = np.empty(len(ob.data.vertices) * 3)
         ob.data.vertices.foreach_get("co", q)
         m = np.array(giro.to_matrix())
-        q = q.reshape(-1, 3) @ m                     # ejes de cámara: x derecha, y arriba, z hacia atrás
+        gr = {g.index for g in ob.vertex_groups if g.name.split("_")[0] in ob.get("escondido", "").split(",")}      # rayos apagados en reposo: no cuentan para el encuadre
+        q = q.reshape(-1, 3)[[not (x.groups and x.groups[0].group in gr) for x in ob.data.vertices]] @ m                     # ejes de cámara: x derecha, y arriba, z hacia atrás
         tx = 18 / lente * .94
         ty = tx * tam[1] / tam[0]
         dist = lambda cx, cy: max(np.max(np.abs(q[:, 0] - cx) / tx + q[:, 2]), np.max(np.abs(q[:, 1] - cy) / ty + q[:, 2]))
@@ -477,6 +478,7 @@ if __name__ == "__main__":
     bpy.context.scene.render.threads_mode = "FIXED"
     bpy.context.scene.render.threads = 4 if fin else 2
     hornear(ob, salida, 2048 if fin else 1024, 8 if fin else 2, getattr(obra, "libres", ()))
+    ob["escondido"] = "chispa,rayo,cielo"
     import esqueleto
     arm = esqueleto.poner(ob, importlib.import_module(mod))
     if fin or modo == "glb":
