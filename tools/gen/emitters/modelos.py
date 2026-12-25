@@ -56,8 +56,10 @@ ESCALA_PAIS = {
     "ZRD": {"infantry": ("ancho", 8.0), "marine": ("ancho", 7.5), "mountaineers": ("ancho", 8.0),
             "motorized": ("ancho", 4.6)},
     # 2026-12-25 ("q no se vean personas"): la marina de Nueva Seleucia es un aerodeslizador y la montaña, tres
-    # íbices mecánicos: van por el tamaño del vehículo, no por la altura de una persona
-    "ZSL": {"marine": ("largo", 6.0), "mountaineers": ("largo", 5.0)},
+    # íbices mecánicos: van por el tamaño del vehículo, no por la altura de una persona. Los otros se corrigen
+    # porque el caño de la Sarisa y las pinzas del Escorpión alargan la medida, y los Niseos son dos y no cinco
+    "ZSL": {"marine": ("largo", 6.0), "mountaineers": ("largo", 5.0), "anti_tank": ("largo", 5.0),
+            "armored_car": ("largo", 4.4), "cavalry": ("largo", 5.6)},
 }
 
 
