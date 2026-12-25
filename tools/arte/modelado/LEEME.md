@@ -167,6 +167,18 @@ Cinco barcos no tripulados, con `lib_mar.py` de kit común: casco con líneas de
 - `lib_portaaviones.py`, el Arca: trimarán con la cubierta en cruz latina; el travesaño se apoya en los patines con arcos ojivales. Tres `milei` despegan en el ataque.
 - `lib_submarino.py`, el Jonás: sin hélice; la cola son tres tramos articulados y una aleta que bate (`cola1`, `cola2`, `cola3`, `aleta`).
 
+## Flota de la República Última
+
+Cinco barcos con `rep_mar.py` de kit común: casco de placas de hormigón con contrafuertes y banda trigo, búnkeres, torres silo, bobinas y casquetes de Wardenclyffe, cañones de arco
+(`Arcos`, contra misiles y aviones) y rayos (`cielo`, `rayo_m`). Los barcos son construcciones de tierra adentro que flotan.
+
+- `rep_destructor.py`, el Arado: proa con reja y vertederas, que al navegar carga y levanta. Dos hormigoneras lanzacohetes que giran entre tiro y tiro (`tambor_D`, `tambor_I`).
+- `rep_crucero.py`, el Granelero: puente a proa, máquinas a popa y doce bodegas en el medio; de cuatro salen misiles. La bobina viaja en la grúa pórtico (`grua`). Dos entidades
+  (`_light_cruiser`, `_heavy_cruiser`).
+- `rep_acorazado.py`, la Represa: un muro de contrafuertes con dos torres de toma, y un arco que salta entre ellas. El crucero de batalla usa este modelo de respaldo.
+- `rep_portaaviones.py`, la Cosecha: cubierta pintada como lotes vistos desde el aire, elevador de granos de isla y tres fumigadores que despegan en el ataque.
+- `rep_submarino.py`, el Bagre: casco de dovelas con espiras de cobre, ocho silos y cuatro barbas que son electrodos (`barba1_*`, `barba2_*`): tantean quietas, se pegan navegando.
+
 ## Hijos del Cóndor
 
 `nas_hijos_del_condor.py` es el transporte de los paracaidistas del NAS y también su avión de transporte (`NAS_transport_plane_entity`). Cuatro rotores basculantes y seis
