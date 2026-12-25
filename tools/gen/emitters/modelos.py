@@ -64,7 +64,8 @@ ESCALA_PAIS = {
     "EFE": {"light_armor": ("largo", 3.8), "medium_armor": ("largo", 4.9), "mechanized": ("largo", 4.2), "motorized": ("largo", 4.0),
             "cavalry": ("largo", 8.0)},          # montas de pie, con jinete: a 7 de largo quedaban más chicas que las motos de los demás
     # el caño del tanque medio del Liberculto cuenta como largo: con estos dos, el ligero y el mediano guardan su proporción
-    "MN_LIBERCULTO": {"light_armor": ("largo", 3.4), "medium_armor": ("largo", 5.2)},
+    "MN_LIBERCULTO": {"light_armor": ("largo", 3.4), "medium_armor": ("largo", 5.2),
+                      "marine": ("largo", 5.4), "mountaineers": ("largo", 4.0)},   # el Bautismo y el Peregrino, vehículos
     # la República Última: el rayo del tanque ligero y el caño del mediano cuentan como largo; así todos quedan a la misma escala
     "MN_REPUBLICA_ULTIMA": {"light_armor": ("largo", 5.2), "medium_armor": ("largo", 5.4),
                             # la Barcaza y el Pararrayos son vehículos, no gente
