@@ -63,6 +63,8 @@ ESCALA_PAIS = {
     # los vehículos nuevos del EFE (2026-12-25) también están a la misma escala entre sí y el caño cuenta como largo
     "EFE": {"light_armor": ("largo", 3.8), "medium_armor": ("largo", 4.9), "mechanized": ("largo", 4.2), "motorized": ("largo", 4.0),
             "cavalry": ("largo", 8.0)},          # montas de pie, con jinete: a 7 de largo quedaban más chicas que las motos de los demás
+    # el caño del tanque medio del Liberculto cuenta como largo: con estos dos, el ligero y el mediano guardan su proporción
+    "MN_LIBERCULTO": {"light_armor": ("largo", 3.4), "medium_armor": ("largo", 5.2)},
     # el auto blindado es solo de la ASC y es el Centinela: del tamaño del Centinela
     "ASC": {"armored_car": ("largo", 4.0)},
 }
@@ -134,11 +136,15 @@ def escalar(entidades: str, medidas: dict[str, tuple[tuple[float, float, float],
         if not m or not pm or pm.group(1) not in medidas:
             return b
         # 2026-12-04: las facciones llevan un nombre de varias partes en mayúscula (ASC_VALHALLA_infantry_entity)
-        tag = re.match(r"^([A-Z]+)_", m.group(1))
+        # (2026-12-26: primero manda la escala de la facción, si tiene; si no, la de su país)
+        tag = re.match(r"^((?:[A-Z]+_)*[A-Z]+)_", m.group(1))
         sprite = re.sub(r"^(?:[A-Z]+_)+", "", m.group(1)).removesuffix("_entity")
         medida, escala_malla = medidas[pm.group(1)]
         b = con_defensa(b, sprite)
-        e = escala_para(sprite, medida, escala_malla, tag.group(1) if tag else None)
+        pais = tag.group(1) if tag else None
+        if pais and sprite not in ESCALA_PAIS.get(pais, {}):
+            pais = pais.split("_")[0]
+        e = escala_para(sprite, medida, escala_malla, pais)
         if e is None:
             sin.append(m.group(1))
             return b

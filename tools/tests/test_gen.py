@@ -3129,8 +3129,8 @@ def test_modelos_3d() -> None:
     check("modelos: los Hijos del Cóndor vienen mirando al revés (se giran) y miden como una persona",
           _pi["girado"] is True and escala_para("paratrooper", _pi["medida"]) == escala_para("infantry", _pi["medida"]), str(_pi))
     # 2026-12-24 ("hacé un mecanizado y un motorizado del Liberculto"): llevan el tag del estado, como su infantería
-    check("modelos: el Liberculto tiene infantería, motorizado y mecanizado propios",
-          {f"MN_LIBERCULTO_{x}_entity" for x in ("infantry", "motorized", "mechanized")} <= set(_nombres))
+    check("modelos: el Liberculto tiene infantería, motorizado, mecanizado y dos tanques propios",
+          {f"MN_LIBERCULTO_{x}_entity" for x in ("infantry", "motorized", "mechanized", "light_armor", "medium_armor")} <= set(_nombres))
     # 2026-12-25 ("hace 5 primero, prioriza motorizados, mecanizados y blindados"): las facciones que nacen en la partida
     check("modelos: las facciones tienen vehículos propios",
           {"MN_REPUBLICA_ULTIMA_motorized_entity", "EFE_LIBERAL_mechanized_entity", "NRE_ORIENTE_mechanized_entity",

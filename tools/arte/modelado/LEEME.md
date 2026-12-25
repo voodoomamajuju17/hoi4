@@ -77,6 +77,9 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   `emblema` pintan el sol, la cruz y la serpiente sobre cualquier plano, `estandarte` es la bandera pintada, `ventanal`/`ojiva` las bocas de fuego
   ojivales, `rotativa` y `pesada` las armas, `contrato` las tiras del Evangelio, `campana`, `bocina`, `dron`, `creyente` la gente). `plano_q(p, a, b)`
   mira hacia a x b: si la pintura no aparece, está del revés. Los fogonazos los pone el juego en los huesos `muzzle_*` y `boca_*`.
+- Tanques del Liberculto: `lib_tierra.py` (los herrajes del EFE y de Nueva Seleucia con la paleta del Liberculto; `ladrillos` + `mezcla` el blindaje
+  reactivo de lotes distintos, `boveda` la jaula antidrón ojival, `sol_en` el sol de la bandera sobre una `Cara`, `tambor`, `tronco`). La numeración es
+  un artículo del Evangelio del Contrato (§ 33). Van a la misma escala entre sí por `ESCALA_PAIS["MN_LIBERCULTO"]`.
 - Facciones que nacen en la partida (terrestres): `fac_estilo.py`, sobre `lib_estilo.py`. Emblemas de sus banderas (`columna`, `sol_mayo`, `flor`, `ancla`), frisos
   (`guarda_pampa`, `meandro`), `carroceria` (caja por secciones de cinco puntos), `Pared` (franja plana del costado: punto, chapa y pintura), `persona` (casco, gorra,
   chambergo, `cupula` o `cresta`), `motriz` y `fuego` (chorro de lenguas sueltas). Cada una tiene su oficio: la República Última arma con lo que hay en el campo, el Cono Sur
