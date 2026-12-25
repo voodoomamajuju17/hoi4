@@ -156,6 +156,17 @@ Tres drones, con `lib_aire.py` de kit común. La imaginería va en la pintura y 
 - `lib_aire.py`: `leyenda` (texto en esténcil), `no_pisar`, `cruz_sensor`, `boca_ojival`, `pegar` y las superficies `en_punta`, `en_lado`, `en_plano`, `en_alas`. Los rótulos van en el juego
   `letras`, sin espejar, y su pintura lleva `pin=True`: si no, al hornear dejan la sombra del texto en el ala de enfrente.
 
+## Flota del Liberculto
+
+Cinco barcos no tripulados, con `lib_mar.py` de kit común: casco con líneas de ámbar, bocas ojivales, torres de riel, rotativas navales y la pirámide de la familia, que es el mástil
+(la punta de bronce está separada del cuerpo y es el radar que gira; hueso `radar`).
+
+- `lib_destructor.py`, el Caminante: al navegar, el casco sale del agua sobre aletas sumergidas (`SUBE`). Una torre, dos rotativas y ocho misiles inclinados.
+- `lib_crucero.py`, el Pescador: doce lanchas no tripuladas en rampas (`Lanchas`), que en el ataque caen al agua y salen adelante. Lleva dos entidades (`_light_cruiser`, `_heavy_cruiser`).
+- `lib_acorazado.py`, el Patrón Oro: cuatro torres triples en cruz alrededor de la pirámide. El crucero de batalla usa este modelo de respaldo.
+- `lib_portaaviones.py`, el Arca: trimarán con la cubierta en cruz latina; el travesaño se apoya en los patines con arcos ojivales. Tres `milei` despegan en el ataque.
+- `lib_submarino.py`, el Jonás: sin hélice; la cola son tres tramos articulados y una aleta que bate (`cola1`, `cola2`, `cola3`, `aleta`).
+
 ## Hijos del Cóndor
 
 `nas_hijos_del_condor.py` es el transporte de los paracaidistas del NAS y también su avión de transporte (`NAS_transport_plane_entity`). Cuatro rotores basculantes y seis
