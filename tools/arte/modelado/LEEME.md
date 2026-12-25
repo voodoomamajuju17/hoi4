@@ -80,6 +80,9 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
 - Tanques del Liberculto: `lib_tierra.py` (los herrajes del EFE y de Nueva Seleucia con la paleta del Liberculto; `ladrillos` + `mezcla` el blindaje
   reactivo de lotes distintos, `boveda` la jaula antidrón ojival, `sol_en` el sol de la bandera sobre una `Cara`, `tambor`, `tronco`). La numeración es
   un artículo del Evangelio del Contrato (§ 33). Van a la misma escala entre sí por `ESCALA_PAIS["MN_LIBERCULTO"]`.
+- República Última (terrestres): `rep_tierra.py`, el estilo de la Muralla: hormigón en losas, contrafuertes, troneras, camuflaje de cuadraditos (`pixeles`), chapa de
+  silo (`ondas`) y amarillo trigo. Todo lleva su `bobina` de Tesla con condensadores y aisladores. Los rayos (`rayo`, `corona`) son juegos con hueso propio
+  que `chispas` agranda un cuadro y achica al otro; van en `o.libres` y no en `DISPAROS`. `alambrado` es la cerca electrificada.
 - Facciones que nacen en la partida (terrestres): `fac_estilo.py`, sobre `lib_estilo.py`. Emblemas de sus banderas (`columna`, `sol_mayo`, `flor`, `ancla`), frisos
   (`guarda_pampa`, `meandro`), `carroceria` (caja por secciones de cinco puntos), `Pared` (franja plana del costado: punto, chapa y pintura), `persona` (casco, gorra,
   chambergo, `cupula` o `cresta`), `motriz` y `fuego` (chorro de lenguas sueltas). Cada una tiene su oficio: la República Última arma con lo que hay en el campo, el Cono Sur

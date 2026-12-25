@@ -65,6 +65,8 @@ ESCALA_PAIS = {
             "cavalry": ("largo", 8.0)},          # montas de pie, con jinete: a 7 de largo quedaban más chicas que las motos de los demás
     # el caño del tanque medio del Liberculto cuenta como largo: con estos dos, el ligero y el mediano guardan su proporción
     "MN_LIBERCULTO": {"light_armor": ("largo", 3.4), "medium_armor": ("largo", 5.2)},
+    # la República Última: el rayo del tanque ligero y el caño del mediano cuentan como largo; así todos quedan a la misma escala
+    "MN_REPUBLICA_ULTIMA": {"light_armor": ("largo", 5.2), "medium_armor": ("largo", 5.4)},
     # el auto blindado es solo de la ASC y es el Centinela: del tamaño del Centinela
     "ASC": {"armored_car": ("largo", 4.0)},
 }

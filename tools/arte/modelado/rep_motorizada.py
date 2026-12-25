@@ -1,13 +1,12 @@
 """Motorizado de la República Última, el Granero: un camión de cosecha de Kansas con motores nuevos en las ruedas y, donde iba el grano, un tambor de silo
-lleno de cohetes. Cada pueblo arma el suyo: chapa galvanizada, caños de riego, madera de la caja vieja y bolsas de trigo en vez de bolsas de arena."""
+lleno de cohetes. Cada pueblo arma el suyo: chapa galvanizada, caños de riego, madera de la caja vieja y bolsas de trigo en vez de bolsas de arena.
+2026-12-26: repintado con el gris de cuadraditos de los búnkeres (`rep_tierra.py`) y con su bobina contra drones sobre la cabina."""
+from rep_tierra import *
+from rep_tierra import MATS as _M
 from fac_estilo import *
 
-MATS = BASE | {
-    "od": dict(c=(86, 92, 58), c2=(74, 80, 50), cm=.8, cu=.5, cb=.12, r=.7, me=.05, g=1., s=1.15, ba=.9, pan=.62, pl=.35, fi=(150, 150, 128)), "od2": dict(c=(58, 63, 42), r=.7, g=.8, s=1., ba=.9, fi=(128, 128, 108)),
-    "negro_m": dict(c=(62, 66, 48), r=.65, g=.8, s=.9, ba=.4), "trigo": dict(c=(206, 158, 52), c2=(184, 138, 44), cm=1.1, cu=.45, cb=.16, r=.65, g=1.2, s=1.15, ba=.6, ox=.1, fi=(90, 80, 60)),
-    "galva": dict(c=(158, 162, 160), c2=(138, 143, 143), cm=1.3, cu=.5, cb=.25, r=.42, me=.55, g=.6, s=1.2, ba=0., ox=.14, fi=(206, 208, 206)), "trigo_p": pintura((214, 164, 50)), "verde_p": pintura((26, 74, 42)), "amb_p": pintura((214, 164, 50)),
-    "ambar": dict(c=(206, 158, 52), r=.6, g=1., s=1., ba=0.), "neon": dict(c=(150, 152, 146), r=.5, g=.4, s=.6, ba=0.), "uniforme": tela((84, 90, 58), (72, 78, 50)), "pantalon": tela((78, 82, 56)), "saco": tela((186, 166, 118), (166, 146, 100)),
-    "tela_t": tela((218, 168, 40)), "casco_s": dict(c=(76, 82, 54), r=.7, g=.4, s=.6, ba=0.),
+MATS = BASE | {k: _M[k] for k in ("trigo", "galva", "trigo_p", "verde_p", "saco", "tela_t", "px1", "px2", "px3", "cobre", "loza", "toro", "arco", "arco2", "arena", "arena_c", "arena_o", "uniforme", "pantalon", "casco_s", "grafito")} | {
+    "od": _M["arena"] | dict(r=.75, g=.9, pan=.62, pl=.35), "od2": _M["arena_o"], "negro_m": _M["arena_o"], "amb_p": pintura((214, 164, 50)), "ambar": dict(c=(206, 158, 52), r=.6, g=1., s=1., ba=0.), "neon": dict(c=(150, 152, 146), r=.5, g=.4, s=.6, ba=0.),
 }
 ANIMS = {"idle": 96, "move": 24, "attack": 96}
 RR, RW, RX = 1.75, 1.3, 2.95
@@ -18,7 +17,9 @@ C1 = [(10.4, 1.25, 1.42, 1.12, 2.7, 4.5, 5.0), (9.9, 1.4, 1.6, 1.3, 2.7, 4.75, 5
 C2 = [(5.0, 2.2, 2.4, 2.15, 2.3, 5.3, 6.0), (4.1, 2.35, 2.5, 2.05, 2.3, 5.3, 8.3), (.3, 2.35, 2.5, 2.05, 2.3, 5.3, 8.45), (-.2, 2.3, 2.45, 1.95, 2.3, 5.3, 8.2)]
 TIR = (0, 2.2, 8.5)                                               # aro del techo
 ARMA = 1.35                                                       # altura del arma sobre el aro
-MX, MY = 1.75, 4.0                                                # mástil del ojo: adelante, fuera del camino de los cohetes
+MX, MY = -1.75, 4.0                                                # mástil del ojo: adelante, fuera del camino de los cohetes
+BOB, ZT = (1.55, 3.45, 8.5), 2.4 + .22
+RAYOS = {"chispa_a": 4, "chispa_b": 11}
 FLAG = (-2.75, -11.7, 12.2)
 CANOS = [(0, 0)] + [(.92 * math.cos(math.pi / 3 * k), .92 * math.sin(math.pi / 3 * k)) for k in range(6)] + \
         [(1.76 * math.cos(math.pi / 6 * k + math.pi / 12), 1.76 * math.sin(math.pi / 6 * k + math.pi / 12)) for k in range(12)]
@@ -60,6 +61,10 @@ def cuerpo(o):
     for k in range(4):                                             # branquias del capó
         o.caja((1.82 + .03 * k, 8.6 - .55 * k, 4.2), (.12, .3, .9), "od2", r=rot("z", -4))
     o.tubo([(1.9, 5.3, 6.0), (3.3, 6.2, 6.5), (3.3, 6.2, 5.6)], .05, "acero", 5); o.caja((3.3, 6.2, 6.5), (.5, .1, .9), "od2", b=.04)
+    rd = random.Random(7)                                          # camuflaje de cuadraditos en el capó y la cabina
+    for c, i, j, n in ((a, 1, 2, 4), (a, 1, 3, 2), (b, 2, 2, 0)):
+        if n:
+            F = Cara.entre(o, c(i + 1, j - 1), c(i, j - 1), c(i, j), c(i + 1, j), .1); pixeles(o, F, n, rd, .2)
     # torres de enfriamiento de las baterías, detrás de la cabina
     o.cil((2.15, -.75, 5.9), .27, 6.2, "acero", "z", 12); o.torno((2.15, -.75, 8.9), [(.27, 0), (.3, .1), (.44, .5), (.38, .5), (.2, .1)], "acero", "z", 12, tapas=False)
     for z in (4.6, 6.4):
@@ -118,6 +123,7 @@ def chasis(o):
         o.caja((MX + s * .46, MY, 13.2), (.08, .5, .5), "vidrio")
     for k in range(3):
         o.tubo([(MX - .7 + .12 * k, MY, 12.1 + .28 * k), (MX + .7 - .12 * k, MY, 12.1 + .28 * k)], .035, "acero", 4)
+    o.cil((BOB[0], BOB[1], BOB[2] + .02), .85, .2, "trigo", "z", 18, b=.03); bobina(o, (BOB[0], BOB[1], BOB[2] + .1), 2.4, .38, toro=2.0, r=.24, punta=.3)
     # piso de la caja
     o.caja((0, -6.6, 3.3), (5.7, 10.3, .3), "od2")
     for k in range(7):
@@ -187,8 +193,11 @@ def construir():
     for g in (0, 90, 180, 270):
         r = rot("y", g); o.caja((0, 0, 0), (.04, .7, .2), "casco2", r=r, t=tuple(r @ V([0, 0, .32]) + V([0, -LC * .4, 0])))
     SAL.colocar(o)
+    for h, k in RAYOS.items():
+        G = [g for g in corona(.85, 2.3, 6, k) if g[1][0] > -.4]; rayo(o, h, h, G, k, .055); o.copias[h] = [(mat(None, V(BOB) + Z * (ZT + .1)), igual)]
     panio(o, "bandera", "bandera", 3.4, 2.2, [(0, 1, 0, 1, "tela_t")], lambda E: columna(o, E, .98, disc=False)); o.copias["bandera"] = [(mat(None, FLAG), igual)]
     o.copias["cuerpo"] = [(np.eye(4), igual), (ESX, igual)]
+    o.libres = {*getattr(o, "libres", ()), *RAYOS}
     return o
 
 
@@ -197,10 +206,15 @@ TIROS = tuple(it[4] for it in SAL.lista)
 DISPAROS = SAL.disparos() + tuple((c, "muzzle_arma") for k in (6, 62, 78) for c in range(k, k + 10, 3))
 
 
+SALTA = {"attack": {"chispa_a": (3, 5, 64, 66, 86), "chispa_b": (4, 65, 67, 87)}, "idle": {"chispa_a": (60, 62), "chispa_b": (61,)}, "move": {"chispa_a": (), "chispa_b": ()}}
+
+
 def huesos():
     t, g = V(TOR), V(TIR) + V([0, 0, ARMA])
     H = {"hull": (None, (0, 0, 2)), "torre": ("hull", TOR), "silo": ("torre", tuple(t + V([0, 0, ZG]))), "tirador": ("hull", tuple(g)), "muzzle_arma": ("tirador", tuple(g + V([0, 4.1, 0]))), "bandera": ("hull", FLAG)}
     SAL.huesos(H)
+    for h in RAYOS:
+        H[h] = ("hull", tuple(V(BOB) + Z * (ZT + .1)))
     for s, n in ((1, "D"), (-1, "I")):
         for i, y in enumerate(EJES):
             H[f"eje_{n}{i}"] = (None, (s * RX, y, RR))
@@ -215,5 +229,5 @@ def pose(a, f):
         for i in range(3):
             p[f"eje_{n}{i}"] = (rot("x", -(360 / 12) * 4 * t if a == "move" else 0), (0, 0, .05 * s(2 * w + i * 2 + k) if a == "move" else 0))
     p["bandera"] = (rot("z", 9 * s(w) + 4 * s(2 * w + 1)) @ rot("x", 3 * s(w)), (0, 0, 0))
-    SAL.pose(p, a, f)
+    SAL.pose(p, a, f); chispas(p, f, SALTA[a], giro=0)
     return p

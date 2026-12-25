@@ -3135,6 +3135,9 @@ def test_modelos_3d() -> None:
     check("modelos: las facciones tienen vehículos propios",
           {"MN_REPUBLICA_ULTIMA_motorized_entity", "EFE_LIBERAL_mechanized_entity", "NRE_ORIENTE_mechanized_entity",
            "ZSL_mechanized_entity", "ZSL_light_armor_entity"} <= set(_nombres))
+    # 2026-12-26 ("hace 4 terrestres de la república última", con bobinas de Tesla)
+    check("modelos: la República Última tiene infantería, motorizado, mecanizado, móvil y dos tanques propios",
+          {f"MN_REPUBLICA_ULTIMA_{x}_entity" for x in ("infantry", "motorized", "mechanized", "cavalry", "light_armor", "medium_armor")} <= set(_nombres))
     # 2026-12-25 ("Hace todas las unidades de tierra que falten para nueva seleucia"): con las dos de antes, las once
     check("modelos: Nueva Seleucia tiene todas sus unidades de tierra",
           {f"ZSL_{x}_entity" for x in ("motorized", "cavalry", "armored_car", "marine", "mountaineers", "artillery", "anti_tank",
