@@ -3031,7 +3031,8 @@ def test_modelos_3d() -> None:
           {f"MN_LIBERCULTO_{x}_entity" for x in ("infantry", "motorized", "mechanized")} <= set(_nombres))
     # 2026-12-25 ("hace 5 primero, prioriza motorizados, mecanizados y blindados"): las facciones que nacen en la partida
     check("modelos: las facciones tienen vehículos propios",
-          {"MN_REPUBLICA_ULTIMA_motorized_entity", "EFE_LIBERAL_mechanized_entity"} <= set(_nombres))
+          {"MN_REPUBLICA_ULTIMA_motorized_entity", "EFE_LIBERAL_mechanized_entity", "NRE_ORIENTE_mechanized_entity",
+           "ZSL_mechanized_entity"} <= set(_nombres))
     # 2026-11-24 ("chequeá cada modelado nuevo 3D, que no haya posibilidad de que den problemas"): los trenes, los
     # edificios, las ciudades y los monumentos del mundo 2100 pasan la auditoría (mallas, texturas DDS que el juego
     # lee, meshsettings, animaciones con su esqueleto, entidades)
