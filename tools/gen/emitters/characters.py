@@ -18,6 +18,8 @@ leader_traits frena el build.
 
 from __future__ import annotations
 
+import re
+
 from ..art import write_dds
 from ..context import BuildContext
 from ..errors import SpecError
@@ -39,6 +41,20 @@ def defined_characters(ctx: BuildContext) -> list[dict]:
 
 
 UNIT_ROLES = ("field_marshal", "corps_commander", "navy_leader")
+
+
+# 2026-12-25 (captura de la lista de generales: "saca la palabra general repetida"): el juego ya muestra el rango
+# al lado de cada mando. Se sacan solo los rangos comunes; los títulos propios (Hetman, Legado, Sardar, Coronel...)
+# dicen algo que el juego no dice y se quedan. Los ministros y los líderes de país conservan el suyo.
+RANGO = {"english": re.compile(r"^(?:Field Marshal|Marshal|General|Admiral) (?=\S)"),
+         "spanish": re.compile(r"^(?:Mariscal de Campo|Mariscala?|Generala?|Almirant[ea]) (?!de )(?=\S)")}
+
+
+def nombre_visible(ch: dict, idioma: str) -> str:
+    """El nombre como se lee en el juego: sin el rango si el personaje manda tropas o barcos."""
+    nombre = ch["name"]["regnal"][idioma]
+    roles = ch.get("roles") or {}
+    return RANGO[idioma].sub("", nombre) if any(isinstance(roles.get(r), dict) for r in UNIT_ROLES) else nombre
 
 
 def llegada(ch: dict) -> str | None:
@@ -333,7 +349,7 @@ def emit(ctx: BuildContext) -> None:
             regnal = (ch.get("name") or {}).get("regnal")
             if not isinstance(regnal, dict):
                 raise SpecError(f"{cid}: falta name.regnal en EN y ES", where="03_leaders.yaml")
-            ctx.loc.define(cid, en=regnal["english"], es=regnal["spanish"],
+            ctx.loc.define(cid, en=nombre_visible(ch, "english"), es=nombre_visible(ch, "spanish"),
                            file=LOC_FILE, origin=f"characters:{cid}")
 
         root = Block()

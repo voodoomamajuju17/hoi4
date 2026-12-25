@@ -6543,6 +6543,24 @@ def test_mecanicas_v4() -> None:
         check("v4: la sucesion pide salud baja desde 2104", "MEGANATIONS_lider_salud" in scripted and "2104.1.1" in scripted)
 
 
+def test_nombres_de_mandos() -> None:
+    """2026-12-25: los mandos se ven sin "General", "Mariscal" ni "Almirante" delante; los títulos propios quedan."""
+    from tools.gen.emitters.characters import nombre_visible
+
+    def visto(en, es, **roles):
+        ch = {"name": {"regnal": {"english": en, "spanish": es}}, "roles": roles}
+        return nombre_visible(ch, "english"), nombre_visible(ch, "spanish")
+    casos = [(("Field Marshal Lord Augustus Wrexham", "Mariscal de Campo Lord Augustus Wrexham"), "field_marshal", ("Lord Augustus Wrexham",) * 2),
+             (("General Aoi Kirishima", "Generala Aoi Kirishima"), "corps_commander", ("Aoi Kirishima",) * 2),
+             (("Admiral Killa Ccori", "Almiranta Killa Ccori"), "navy_leader", ("Killa Ccori",) * 2),
+             (("Frontier Marshal Ezra Whitlock", "Mariscal de la Frontera Ezra Whitlock"), "field_marshal", ("Frontier Marshal Ezra Whitlock", "Mariscal de la Frontera Ezra Whitlock")),
+             (("Colonel Dale Larsen", "Coronel Dale Larsen"), "corps_commander", ("Colonel Dale Larsen", "Coronel Dale Larsen")),
+             (("General Rosa Paz", "General Rosa Paz"), "advisor", ("General Rosa Paz",) * 2)]
+    for nombres, rol, quiere in casos:
+        da = visto(*nombres, **{rol: {}})
+        check(f"nombre del mando: {nombres[1]}", da == quiere, str(da))
+
+
 def test_papel() -> None:
     section("menús: el papel amarillo del juego pasa a acero (2026-12-25)")
     import random as _r
@@ -8301,6 +8319,7 @@ def main() -> int:
         test_reglas,
         test_simulador,
         test_papel,
+        test_nombres_de_mandos,
         test_vanilla_validation,
         test_espiritus,
         test_friccion,
