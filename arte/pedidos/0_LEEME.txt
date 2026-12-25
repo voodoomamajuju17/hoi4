@@ -45,4 +45,4 @@ Archivos:
   69_modelos_3d_fortalezas.txt: 0
   70_modelos_3d_mechas_y_daibutsu.txt: 0
   71_simbolos_division_nuevos.txt: 0
-  72_modelo_3d_hijos_del_condor.txt: 1
+  72_modelo_3d_hijos_del_condor.txt: 0
