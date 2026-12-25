@@ -3161,6 +3161,10 @@ def test_modelos_3d() -> None:
     _faltan = sorted({f"ZCO_LIBRE_{x}_entity" for x in ("motorized", "mechanized", "light_armor", "medium_armor", "marine", "mountaineers",
                                                       "cavalry", "land_cruiser")} - set(_nombres))
     check("modelos: el Kongo tiene sus ocho vehículos de tierra", not _faltan, str(_faltan))
+    # 2026-12-26 ("Adelante con Eurasia. Todo lo terrestre primero"): siete vehículos propios; ya no usa los comunes de la Anarquía
+    _faltan = sorted({f"ZWE_{x}_entity" for x in ("motorized", "mechanized", "light_armor", "medium_armor", "marine", "mountaineers",
+                                                "cavalry", "infantry", "land_cruiser")} - set(_nombres))
+    check("modelos: Eurasia tiene todas sus unidades de tierra", not _faltan, str(_faltan))
     # 2026-12-25 ("Hace todas las unidades de tierra que falten para nueva seleucia"): con las dos de antes, las once
     check("modelos: Nueva Seleucia tiene todas sus unidades de tierra",
           {f"ZSL_{x}_entity" for x in ("motorized", "cavalry", "armored_car", "marine", "mountaineers", "artillery", "anti_tank",

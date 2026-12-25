@@ -216,3 +216,18 @@ El color del barro es por material: `bc` en `MATS` (si falta, el marrón de siem
 `nas_hijos_del_condor.py` es el transporte de los paracaidistas del NAS y también su avión de transporte (`NAS_transport_plane_entity`). Cuatro rotores basculantes y seis
 paracaidistas con hueso propio, cada uno con otro para el ala rígida: en `idle` bajan por las sogas, en `move` vuelan en formación y en `attack` saltan por la rampa
 (`salto(t, lado)` da el punto, el giro y cuánto se abrió el ala). Lo que no se usa en una animación queda achicado adentro de la bodega.
+
+## Vehículos de Eurasia
+
+Los Señores de la Guerra de Eurasia son `ZWE` (y también en su etapa atómica, que es el mismo país). Siete vehículos con `zwe_tierra.py` de kit común: blanco de invierno gastado sobre oliva,
+remiendos rojos y negros como los de la Fortaleza del Hetman (`remiendos`), durmientes de vía como blindaje (`durmientes`), reja quitanieves (`reja`), topes, ganchos y faro de locomotora
+(`tope`, `gancho`, `farola`), estufa con caño (`estufa`), reactor y torre de enfriamiento (`reactor`, `torre_fria`) y el ícono dorado del Culto del Átomo (`icono`, `atomo`). La escarcha de los
+materiales sale de `mu` + `muc` en `hornear.py`. No se ve ninguna persona: fue el pedido.
+
+- `zwe_tanque_medio.py`, el Kurchátov: casco de plato con cuatro orugas, como el Obyekt 279 soviético; reactor y torre de enfriamiento atrás, ícono en la torre.
+- `zwe_tanque_ligero.py`, la Drezina: cazador de trenes. Lleva levantadas cuatro ruedas de vía (`riel_F`, `riel_T`).
+- `zwe_mecanizada.py`, la Teplushka: vagón con estufa sobre dos bogies de orugas, puerta corrediza y torre de 30 mm.
+- `zwe_motorizada.py`, el Tópol: camión de diez ruedas que llevaba un misil; en el tubo va la tropa.
+- `zwe_marina.py`, el Burlak: anfibio sobre dos tornillos de Arquímedes (`tornillo_*`, 360 grados por vuelta de marcha), dos torres navales y cohetes.
+- `zwe_montana.py`, el Vítiaz: dos vagones de orugas articulados (`cola`) con ocho cohetes sobre rieles que salen de verdad (`cohete_*`, `llama_*`, apartados con `o.libres`).
+- `zwe_movil.py`, la Troika: tres aerosanes sin tripulación, con hélice, esquíes y oruga.
