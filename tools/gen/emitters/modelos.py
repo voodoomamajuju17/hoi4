@@ -85,8 +85,10 @@ ESCALA_PAIS = {
     "ZWB": {"land_cruiser": ("largo", 12.0)},
     # camiones cortos y altos: con el largo común quedaban de más de 6 de alto
     "NRE": {"motorized": ("largo", 7.4)}, "ZJP": {"motorized": ("largo", 7.6), "heavy_armor": ("largo", 7.3)},   # su blindado pesado es el Mecha I
-    # el Kongo libre: los cuatro a la misma escala (el caño, el balde y la proa cuentan como largo)
-    "ZCO_LIBRE": {"light_armor": ("largo", 9.2), "medium_armor": ("largo", 9.6), "mechanized": ("largo", 9.2), "motorized": ("largo", 9.0)},
+    # el Kongo libre: todos a la misma escala (el caño, el balde y la proa cuentan como largo). El Pousseur y el Nyiragongo son
+    # vehículos, no gente; en el Mokele-Mbembe cuentan el cuello y la cola, y con el largo común el cuerpo quedaba chico
+    "ZCO_LIBRE": {"marine": ("largo", 10.2), "mountaineers": ("largo", 9.0), "land_cruiser": ("largo", 17.0),
+                  "light_armor": ("largo", 9.2), "medium_armor": ("largo", 9.6), "mechanized": ("largo", 9.2), "motorized": ("largo", 9.0)},
 }
 
 

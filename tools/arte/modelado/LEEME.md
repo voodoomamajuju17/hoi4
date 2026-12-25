@@ -193,7 +193,7 @@ Cinco barcos con `rep_mar.py` de kit común: casco de placas de hormigón con co
 
 ## Vehículos del Kongo
 
-La República Libre del Kongo es el cosmético `ZCO_LIBRE`. Cuatro vehículos con `kgo_tierra.py` de kit común: verde de selva, barro de laterita, guardas de tela kuba (`kuba`), cobre a la
+La República Libre del Kongo es el cosmético `ZCO_LIBRE`. Ocho vehículos con `kgo_tierra.py` de kit común: verde de selva, barro de laterita, guardas de tela kuba (`kuba`), cobre a la
 vista en cruces de Katanga (`cruceta`), clavos de nkisi nkondi que además frenan drones (`nkondi`), el ojo de vidrio (`nkisi`), pantógrafo para cargar de la línea de Inga
 (`pantografo`, `huesos_pant`, `pose_pant`), bidones, bultos, tambor `lokole` y lámparas de minero.
 
@@ -201,6 +201,13 @@ vista en cruces de Katanga (`cruceta`), clavos de nkisi nkondi que además frena
 - `kgo_mecanizada.py`, el Creuseur: cargadora de mina articulada (`frente` gira en la articulación). El balde (`balde`) es el escudo y se levanta en el ataque.
 - `kgo_tanque_ligero.py`, la Mami Wata: casco de piragua con dos hélices, cañón de 57 mm y el espejo del láser (`espejo`, `haz`).
 - `kgo_tanque_medio.py`, el Nkondi: cañón de riel de cobre, proa y torre cubiertas de clavos.
+- `kgo_marina.py`, el Pousseur: empujador del río sobre dos tornillos huecos (`tornillo_D`, `tornillo_I`), que flotan y empujan en el agua y en el barro. Cañón de 90 en la proa.
+- `kgo_montana.py`, el Nyiragongo: cuatro orugas triangulares que cabecean cada una por su cuenta (`carro_F`, `carro_T`, de a pares) y dos morteros de 120 que salen por la boca de la
+  torre. Los arados de atrás (`arado`) van levantados al andar.
+- `kgo_movil.py`, los Chukudu: tres monopatines de madera del Kivu con motor en las ruedas. Uno lleva cohetes, otro una ametralladora con una persona más y el tercero un dron (`dron`) que
+  despega en el ataque.
+- `kgo_fortaleza.py`, el Mokele-Mbembe: excavadora de rodete a 1,5 unidades por metro. `cuello`, `cabeza` y `rodete` bajan a morder en el ataque; `tensar` gira y estira los cables del
+  mástil (tercer valor de la pose: la escala del hueso) para que sigan enganchados.
 
 El color del barro es por material: `bc` en `MATS` (si falta, el marrón de siempre).
 
