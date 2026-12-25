@@ -117,7 +117,7 @@ def emit(ctx: BuildContext) -> None:
         lc = armar(uid, tag, nombre, crucero) if crucero else None
         sh = armar(uid, tag, nombre, respaldo) if respaldo else None
         if lc is not None and sh is not None:
-            body = Block([("if", Block([("limit", Block([("has_dlc", Quoted(crucero.get("dlc", "Götterdämmerung")))]))]
+            body = Block([("if", Block([("limit", Block([("has_dlc", Quoted(crucero.get("dlc", "Gotterdammerung")))]))]
                                        + lc.entries)),
                           ("else", sh)])
         else:

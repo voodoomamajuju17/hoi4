@@ -3342,6 +3342,19 @@ def test_modelos_3d() -> None:
           abs(escala_para("infantry", (2.06, 1.87, 1.07)) * 1.87 - 6.0) < 0.2
           and abs(escala_para("battleship", (41.2, 81.5, 221.9)) * 221.9 - 22.0) < 0.1
           and abs(escala_para("fighter", (10.34, 3.09, 11.76)) * 11.76 - 4.0) < 0.1)
+    # 2026-12-26 (captura: "las unidades motorizadas, blindadas etc se ven muy chicas comparadas con la infantería"): ningún
+    # vehículo de las ocho queda por debajo de la mitad de un soldado, ni más alto que él
+    from tools.gen.emitters.modelos import ESCALA, ESCALA_PAIS
+    _altos = {}
+    for _t in ("ASC", "APF", "EFE", "FCU", "HSN", "NAS", "NRE", "SHD"):
+        for _p, _s in (("motorizada", "motorized"), ("mecanizada", "mechanized"), ("tanque_medio", "medium_armor")):
+            _d = next((base / f"{_t}_{_p}").rglob("*.mesh"))
+            _m = modelo3d.arreglar_carpeta(_d.read_bytes(), {})[2]["medida"]
+            _altos[f"{_t}_{_p}"] = round(_m[1] * escala_para(_s, _m, 1.0, _t), 2)
+    check("modelos: los vehículos tienen un tamaño creíble al lado de la infantería (entre 3 y 6 de alto)",
+          all(3.0 <= v <= 6.0 for v in _altos.values()), str(_altos))
+    check("modelos: la fortaleza sigue siendo bastante más grande que un tanque",
+          ESCALA["land_cruiser"][1] >= 1.35 * max(v[1] for k, v in ESCALA.items() if k in ("light_armor", "medium_armor", "heavy_armor")))
     ent, sin = escalar('entity = {\n    name = "EFE_battleship_entity"\n    pdxmesh = "B"\n    scale = 2.523\n'
                        '    state = { name = "idle" animation = "idle" }\n}\n', {"B": ((17.68, 31.69, 99.1), 1.0)})
     from tools.gen.emitters.modelos import arquetipos
@@ -7771,7 +7784,7 @@ def test_fortalezas_divisiones() -> None:
         check("fortalezas: la descripción del foco lo dice", "+2 divisiones con cruceros terrestres: Fortaleza Daibutsu." in es)
         bloque = " ".join(se.split("MN_fortalezas_ZJP = {", 1)[-1].split("\nMN_fortalezas_", 1)[0].split())
         check("fortalezas: con Götterdämmerung, cruceros terrestres del proyecto especial; si no, el superpesado",
-              'has_dlc = "Götterdämmerung"' in bloque and "complete_special_project = sp_land_land_cruiser" in bloque
+              'has_dlc = "Gotterdammerung"' in bloque and "complete_special_project = sp_land_land_cruiser" in bloque
               and "type = land_cruiser_chassis" in bloque and "land_cruiser" in bloque.split("else")[0]
               and "super_heavy_armor" in bloque.split("else", 1)[-1], bloque[:600])
 

@@ -22,22 +22,25 @@ CARPETA = ("assets", "modelos")
 # 5,7 / 8,1 de envergadura; barcos: destructor 13,3, crucero ligero 17,4, pesado 17,6, acorazado 21,9,
 # portaaviones 25,1, submarino 12,5. (eje, medida): "alto" = Y, "largo" = Z, "ancho" = el mayor de X y Z.
 HUMANO = 3.2        # la gente a 3,2 veces el tamaño real: 1,85 m -> 5,9 como el juego
+# 2026-12-26 (captura: "las unidades motorizadas, blindadas etc se ven muy chicas comparadas con la infanteria"): con los
+# largos del juego, un tanque quedaba de 1,7 de alto al lado de soldados de 5,9, porque el caño cuenta como largo y nuestros
+# cascos son bajos. Los vehículos de tierra van al doble (1 a 1,1 por metro real); las fortalezas, a 1,7, y los mechas, a 1,4.
 ESCALA = {
     "infantry": ("humano", 0), "marine": ("humano", 0), "mountaineers": ("humano", 0), "paratrooper": ("humano", 0),
-    "cavalry": ("largo", 7.0),     # las nuestras son motos y bestias de 3 a 5 m: a 3,2x pasaban de 15
-    "light_armor": ("largo", 3.6), "medium_armor": ("largo", 4.4), "heavy_armor": ("largo", 5.2),
+    "cavalry": ("largo", 8.8),     # las nuestras son motos y bestias de 3 a 5 m: a 3,2x pasaban de 15; desde el 2026-12-26, 8,8
+    "light_armor": ("largo", 7.2), "medium_armor": ("largo", 8.8), "heavy_armor": ("largo", 10.4),
     # 2026-12-09: las fortalezas terrestres (superpesados y cruceros terrestres), el doble de un tanque pesado
-    "land_cruiser": ("largo", 8.5),
-    "mecha": ("largo", 5.2),
+    "land_cruiser": ("largo", 14.5),
+    "mecha": ("largo", 7.3),
     # 2026-12-19: los Mechas II y III por el alto (el cañón y la katana alargan la medida de "largo"): el Mecha I
-    # queda de 7,9 de alto; el II, 8,4 y el III, 8,9, cada nivel un poco más grande
-    "mecha_2": ("alto", 8.4), "mecha_3": ("alto", 8.9),
-    "gliptodonte": ("largo", 5.8), "modern_armor": ("largo", 5.8), "onagro": ("largo", 5.2), "rocket_artillery": ("largo", 5.2),
-    "armored_car": ("largo", 3.6), "mechanized": ("largo", 4.6), "amphibious_mechanized": ("largo", 4.6),
-    "kiboko": ("largo", 4.6), "motorized": ("largo", 4.6), "centinela": ("largo", 4.0),
-    "centinela_2": ("largo", 4.0), "centinela_3": ("largo", 4.4), "blindado_ligero": ("largo", 3.6), "artillery": ("largo", 4.2),
-    "anti_tank": ("largo", 3.8), "anti_air": ("largo", 3.8), "railway_gun": ("largo", 9.0), "armored_train": ("largo", 14.0),
-    "dragon_del_canal": ("largo", 9.0),
+    # queda de 11 de alto; el II, 11,8 y el III, 12,5, cada nivel un poco más grande
+    "mecha_2": ("alto", 11.8), "mecha_3": ("alto", 12.5),
+    "gliptodonte": ("largo", 11.6), "modern_armor": ("largo", 11.6), "onagro": ("largo", 10.4), "rocket_artillery": ("largo", 10.4),
+    "armored_car": ("largo", 6.8), "mechanized": ("largo", 9.2), "amphibious_mechanized": ("largo", 9.2),
+    "kiboko": ("largo", 9.2), "motorized": ("largo", 9.2), "centinela": ("largo", 6.6),
+    "centinela_2": ("largo", 6.6), "centinela_3": ("largo", 7.2), "blindado_ligero": ("largo", 6.8), "artillery": ("largo", 8.0),
+    "anti_tank": ("largo", 7.2), "anti_air": ("largo", 6.8), "railway_gun": ("largo", 12.5), "armored_train": ("largo", 14.0),
+    "dragon_del_canal": ("largo", 12.5),
     "fighter": ("ancho", 4.0), "light_plane": ("ancho", 4.0), "cas": ("ancho", 4.3),
     "naval_bomber": ("ancho", 4.6), "medium_plane": ("ancho", 5.7), "tactical_bomber": ("ancho", 5.7),
     "heavy_plane": ("ancho", 8.1), "ala_de_obsidiana": ("ancho", 8.1), "transport_plane": ("ancho", 6.0),
@@ -54,30 +57,36 @@ ESCALA = {
 ESCALA_PAIS = {
     # el Porteador (motorizada) es un cangrejo más ancho que largo: por el ancho, como los demás de largo
     "ZRD": {"infantry": ("ancho", 8.0), "marine": ("ancho", 7.5), "mountaineers": ("ancho", 8.0),
-            "motorized": ("ancho", 4.6)},
+            "motorized": ("ancho", 9.2), "land_cruiser": ("largo", 13.0)},
     # 2026-12-25 ("q no se vean personas"): la marina de Nueva Seleucia es un aerodeslizador y la montaña, tres
     # robots de cuatro patas: van por el tamaño del vehículo, no por la altura de una persona. Los demás están modelados a la
     # misma escala entre sí, y con estos largos la mantienen en el mapa (el caño de la artillería cuenta como largo)
-    "ZSL": {"marine": ("largo", 6.2), "mountaineers": ("largo", 5.0), "cavalry": ("largo", 4.8), "armored_car": ("largo", 3.8),
-            "artillery": ("largo", 5.5), "anti_tank": ("largo", 4.4), "anti_air": ("largo", 4.7), "light_armor": ("largo", 4.3)},
+    "ZSL": {"marine": ("largo", 12.4), "mountaineers": ("largo", 10.0), "cavalry": ("largo", 9.6), "armored_car": ("largo", 7.6),
+            "artillery": ("largo", 11.0), "anti_tank": ("largo", 8.8), "anti_air": ("largo", 9.4), "light_armor": ("largo", 8.6),
+            "medium_armor": ("largo", 7.0)},      # más alto y ancho que los demás para el mismo largo
     # los vehículos nuevos del EFE (2026-12-25) también están a la misma escala entre sí y el caño cuenta como largo
-    "EFE": {"light_armor": ("largo", 3.8), "medium_armor": ("largo", 4.9), "mechanized": ("largo", 4.2), "motorized": ("largo", 4.0),
-            "cavalry": ("largo", 8.0)},          # montas de pie, con jinete: a 7 de largo quedaban más chicas que las motos de los demás
+    "EFE": {"light_armor": ("largo", 7.6), "medium_armor": ("largo", 9.8), "mechanized": ("largo", 8.4), "motorized": ("largo", 8.0),
+            "cavalry": ("largo", 10.0)},          # montas de pie, con jinete: con el largo común quedaban más chicas que las motos de los demás
     # el caño del tanque medio del Liberculto cuenta como largo: con estos dos, el ligero y el mediano guardan su proporción
-    "MN_LIBERCULTO": {"light_armor": ("largo", 3.4), "medium_armor": ("largo", 5.2),
-                      "marine": ("largo", 5.4), "mountaineers": ("largo", 4.0),    # el Bautismo y el Peregrino, vehículos
+    "MN_LIBERCULTO": {"light_armor": ("largo", 6.8), "medium_armor": ("largo", 10.4),
+                      "marine": ("largo", 10.8), "mountaineers": ("largo", 8.0),    # el Bautismo y el Peregrino, vehículos
                       # la Mano Invisible es su único bombardero: en el mapa mide lo mismo haga lo que haga, y un poco más si es estratégico
                       "naval_bomber": ("ancho", 5.7), "heavy_plane": ("ancho", 6.8)},
     # la República Última: el rayo del tanque ligero y el caño del mediano cuentan como largo; así todos quedan a la misma escala
-    "MN_REPUBLICA_ULTIMA": {"light_armor": ("largo", 5.2), "medium_armor": ("largo", 5.4),
+    "MN_REPUBLICA_ULTIMA": {"light_armor": ("largo", 10.4), "medium_armor": ("largo", 10.8),
                             # la Barcaza y el Pararrayos son vehículos, no gente
-                            "marine": ("largo", 6.2), "mountaineers": ("largo", 4.7),
+                            "marine": ("largo", 12.4), "mountaineers": ("largo", 9.4),
                             # el Gorgojo es más largo que ancho y el rayo de la trompa cuenta en la medida: con esto el avión queda en 4,5 de largo
                             "fighter": ("ancho", 6.0), "light_plane": ("ancho", 6.0),
                             # la Cosechadora es su único bombardero: como la Mano Invisible
                             "naval_bomber": ("ancho", 5.7), "heavy_plane": ("ancho", 6.8)},
     # el auto blindado es solo de la ASC y es el Centinela: del tamaño del Centinela
-    "ASC": {"armored_car": ("largo", 4.0)},
+    "ASC": {"armored_car": ("largo", 6.6), "mechanized": ("largo", 7.6), "land_cruiser": ("largo", 13.0)},
+    "ZWB": {"land_cruiser": ("largo", 12.0)},
+    # camiones cortos y altos: con el largo común quedaban de más de 6 de alto
+    "NRE": {"motorized": ("largo", 7.4)}, "ZJP": {"motorized": ("largo", 7.6), "heavy_armor": ("largo", 7.3)},   # su blindado pesado es el Mecha I
+    # el Kongo libre: los cuatro a la misma escala (el caño, el balde y la proa cuentan como largo)
+    "ZCO_LIBRE": {"light_armor": ("largo", 9.2), "medium_armor": ("largo", 9.6), "mechanized": ("largo", 9.2), "motorized": ("largo", 9.0)},
 }
 
 

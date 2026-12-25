@@ -315,10 +315,12 @@ def flush_tooltips(ctx) -> None:
             # small portrait does not exist"): con set_portraits el juego también busca <grande>_small.dds
             if "/small/" not in path and path.endswith(".dds"):
                 chico = _asset_retrato(path.rsplit("/", 1)[0] + "/small/" + path.rsplit("/", 1)[1])
-                destino = path[:-len(".dds")] + "_small.dds"
-                if chico is not None and chico.exists() and not (ctx.mod_root / destino).exists():
-                    from pathlib import Path
-                    ctx.copy_asset(str(chico.relative_to(Path(__file__).resolve().parents[3])), destino)
+                # (2026-12-26: con ese archivo el aviso seguía saliendo; va también en small/, con el mismo final)
+                carpeta, nombre = path[:-len(".dds")].rsplit("/", 1)
+                for destino in (f"{carpeta}/{nombre}_small.dds", f"{carpeta}/small/{nombre}_small.dds"):
+                    if chico is not None and chico.exists() and not (ctx.mod_root / destino).exists():
+                        from pathlib import Path
+                        ctx.copy_asset(str(chico.relative_to(Path(__file__).resolve().parents[3])), destino)
         ctx.write_script("interface/meganations_civil_war_portraits.gfx", Block([("spriteTypes", sprites)]),
                          source="guerras civiles: retratos de los lideres rebeldes")
 

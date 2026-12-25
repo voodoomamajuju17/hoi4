@@ -12,7 +12,7 @@ divisiones: 2
 # terrestres (batallón de línea land_cruiser; el chasis sale del proyecto especial, que el efecto completa). Las piezas
 # que no estén en el juego instalado se cambian por las que el chasis trae por defecto.
 crucero:
-  dlc: "Götterdämmerung"
+  dlc: "Gotterdammerung"   # sin diéresis, como lo escribe el juego (2026-12-26, error.log: "Not a valid value: Götterdämmerung")
   proyecto: sp_land_land_cruiser
   plantilla:
     support: [engineer]

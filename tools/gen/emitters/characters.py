@@ -201,9 +201,11 @@ def emit(ctx: BuildContext) -> None:
                     if llegada(ch) == "crear":
                         chico = ctx.mod_root / small_rel
                         if chico.exists():
-                            destino = ctx.mod_root / (portrait_path[:-len(".dds")] + "_small.dds")
-                            destino.write_bytes(chico.read_bytes())
-                            ctx.track(destino)
+                            # (2026-12-26: con ese solo el aviso seguía saliendo; va también en small/)
+                            for camino in (portrait_path, small_rel):
+                                destino = ctx.mod_root / (camino[:-len(".dds")] + "_small.dds")
+                                destino.write_bytes(chico.read_bytes())
+                                ctx.track(destino)
                     # 2026-11-03: la Ficha del Líder (ficha_lider.py) usa el mismo retrato
                     ctx.data.setdefault("retratos", {})[cid] = portrait_path
                     sizes = Block()
