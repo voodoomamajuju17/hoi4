@@ -61,7 +61,8 @@ ESCALA_PAIS = {
     "ZSL": {"marine": ("largo", 6.2), "mountaineers": ("largo", 5.0), "cavalry": ("largo", 4.8), "armored_car": ("largo", 3.8),
             "artillery": ("largo", 5.5), "anti_tank": ("largo", 4.4), "anti_air": ("largo", 4.7), "light_armor": ("largo", 4.3)},
     # los vehículos nuevos del EFE (2026-12-25) también están a la misma escala entre sí y el caño cuenta como largo
-    "EFE": {"light_armor": ("largo", 3.8), "medium_armor": ("largo", 4.9), "mechanized": ("largo", 4.2), "motorized": ("largo", 4.0)},
+    "EFE": {"light_armor": ("largo", 3.8), "medium_armor": ("largo", 4.9), "mechanized": ("largo", 4.2), "motorized": ("largo", 4.0),
+            "cavalry": ("largo", 8.0)},          # montas de pie, con jinete: a 7 de largo quedaban más chicas que las motos de los demás
     # el auto blindado es solo de la ASC y es el Centinela: del tamaño del Centinela
     "ASC": {"armored_car": ("largo", 4.0)},
 }

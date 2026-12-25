@@ -16,7 +16,7 @@ Hace falta Blender como módulo de Python (solo para modelar; el build del mod n
 
 Módulos: nre_castrum, fcu_monopoly, hsn_kraken, apf_zimbabue, zwe_hetman, zwm_pozo, zal_stonehenge, zwb_sumauma, lib_motorizada, lib_mecanizada,
 rep_motorizada, csl_mecanizada, ori_mecanizada, zsl_mecanizada, zsl_tanque_ligero, zsl_motorizada, zsl_movil, zsl_blindado_ligero, zsl_marina, zsl_montana, zsl_artilleria,
-zsl_antitanque, zsl_antiaereo, zsl_fortaleza, efe_tanque_ligero, efe_tanque_medio, efe_mecanizada, efe_motorizada.
+zsl_antitanque, zsl_antiaereo, zsl_fortaleza, efe_tanque_ligero, efe_tanque_medio, efe_mecanizada, efe_motorizada, efe_movil.
 `reexportar.py <blend> <glb>` saca el GLB de nuevo sin hornear.
 Topes: 50 huesos con la raíz, 65.535 vértices por malla (el exportador la parte solo). Si una chapa no se ve, `hornear.py` avisa la línea.
 
@@ -92,6 +92,9 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   de apoyo giran. Cada tanque tiene una razón local: el Yaguareté viene del TAM (motor adelante, puerta en la popa) y el Yacaré es anfibio, para el Iberá.
   El Carpincho (mecanizado) es el VCTP de esa familia y lleva en el lomo el Picabuey, un dron que despega en reposo y en combate; el Ñandú (motorizado) es zancudo, con escamas chicas
   como plumaje y un mástil de tramos que se guarda para correr. Para vidrios y rótulos sobre la piel curva: `Piel.ventana`, `ventana_x` y `rotulo_c` (`rotulo` se hunde en el medio).
+  El Aguará (móvil, `efe_movil.py`) es caballería con montas robot: dos bestias de cuatro patas y tres articulaciones por pata, guardamontes blindados y jinete de poncho y casco
+  cerrado. La cabeza es la ametralladora con su óptica, a propósito: con el cuello alto parecía una llama. `Manga` hace cuerpos lisos alrededor de una línea (patas, cuello, brazos,
+  casco) y `coraza` les apoya una chapa curva; `pata` resuelve los cuatro huesos de cada pata a partir de dónde pisa y cuánto se inclina la canilla.
   Lo que va en un juego espejado comparte textura con el otro lado: si de un solo lado hay algo apoyado, su sombra aparece también del otro.
 - Lo que sale lejos del vehículo solo en una animación (una llama, un chorro) se modela metido adentro del casco y la pose lo corre a su lugar: el juego mide la malla
   en reposo para darle tamaño, y un chorro dibujado afuera lo achica todo.
