@@ -1,4 +1,4 @@
-# 47 pedidos: todo lo que falta, en un solo archivo (para generar por API).
+# 49 pedidos: todo lo que falta, en un solo archivo (para generar por API).
 # Cada bloque ASSET_REQUEST es una imagen. Usar en el prompt style + material (si hay) +
 # description, adjuntar reference_image (está en pedidos.zip, misma ruta) y guardar con filename.
 
@@ -189,6 +189,24 @@ filename: meganations_facciones.85.png
 size: 210x176 (o más grande con la misma proporción)
 style: Hearts of Iron IV style, retrofuturist year 2100, painterly propaganda-poster look, strong silhouette readable at small size, no text, no letters, no watermark; the colours, uniforms and places of the faction named in WHO AND LOOK (not a neutral palette). PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
 description: The Squadron of Colours: Commandant Owusu's planes fly with each people's colours painted on the tail. The enemy recognises them from far away now. WHO AND LOOK: The African Nationalist Front: a front of many African peoples; olive uniforms with many small national flags and ribbons, regiments each with its own colours, the Sahel, the Nigerian delta and the Ethiopian highlands.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: mapa_ido_ZSL
+filename: mapa_ido_ZSL.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV event picture set in the year 2100. Use exactly the TECHNIQUE named in the description; no default poster look; no text, no letters, no watermark. PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: New Seleucia falls. TECHNIQUE: museum photography, one hard raking light on black. CAMERA: macro, straight down on a silver tetradrachm split in two across the middle, an anchor struck on one half and an elephant on the other; fine desert sand running through the gap, a last thread of violet cloth caught in the break. FORMAT: event illustration, about 6:5 (shown at 210x176 in game, so the main shape must read when tiny). The camera, framing and technique written above are MANDATORY: follow them exactly and do not "fix" the composition into a standard scene. Do NOT add a group of people seen from behind in the foreground, do NOT add onlookers that were not asked for. NO text, NO letters, NO numbers, NO real country flags, NO watermark, NO border.
+transparent_background: false
+
+ASSET_REQUEST
+type: event_picture
+id: mapa_nace_ZSL
+filename: mapa_nace_ZSL.png
+size: 210x176 (o más grande con la misma proporción)
+style: Hearts of Iron IV event picture set in the year 2100. Use exactly the TECHNIQUE named in the description; no default poster look; no text, no letters, no watermark. PLAUSIBLE 2100: weapons, vehicles, uniforms and machines are believable military technology extrapolated from today's (tracks, wheels, rotors, angled armour plates, drones, rifles, body armour), designed by engineers to fight, with a strong character of their own in silhouette, markings and colours; no legged walkers, no giant robots, no animal-shaped machines, no magic or glowing energy weapons, no fantasy armour or costumes unless the description explicitly asks for it; and not bland either: a distinctive shape and real, specific details
+description: New Seleucia is born. TECHNIQUE: glazed-brick relief like the Ishtar Gate, lit by low dawn sun. CAMERA: frontal and centred on a deep blue enamel wall where a large golden anchor stands out in relief between two war elephants in profile, all built from single glazed bricks; the last brick is being set in place by a crane hook from above. FORMAT: event illustration, about 6:5 (shown at 210x176 in game, so the main shape must read when tiny). The camera, framing and technique written above are MANDATORY: follow them exactly and do not "fix" the composition into a standard scene. Do NOT add a group of people seen from behind in the foreground, do NOT add onlookers that were not asked for. NO text, NO letters, NO numbers, NO real country flags, NO watermark, NO border.
 transparent_background: false
 
 ASSET_REQUEST
