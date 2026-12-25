@@ -16,9 +16,19 @@ Hace falta Blender como módulo de Python (solo para modelar; el build del mod n
 
 Módulos: nre_castrum, fcu_monopoly, hsn_kraken, apf_zimbabue, zwe_hetman, zwm_pozo, zal_stonehenge, zwb_sumauma, lib_motorizada, lib_mecanizada,
 rep_motorizada, csl_mecanizada, ori_mecanizada, zsl_mecanizada, zsl_tanque_ligero, zsl_motorizada, zsl_movil, zsl_blindado_ligero, zsl_marina, zsl_montana, zsl_artilleria,
-zsl_antitanque, zsl_antiaereo, zsl_fortaleza.
+zsl_antitanque, zsl_antiaereo, zsl_fortaleza, efe_tanque_ligero, efe_tanque_medio.
 `reexportar.py <blend> <glb>` saca el GLB de nuevo sin hornear.
 Topes: 50 huesos con la raíz, 65.535 vértices por malla (el exportador la parte solo). Si una chapa no se ve, `hornear.py` avisa la línea.
+
+## Qué unidades lleva cada facción
+
+Lista fija pedida por el usuario (2026-12-25): de ahora en adelante toda facción lleva las mismas que las naciones principales.
+
+- Tierra: infantería, marina, montaña, caballería ("móvil"), motorizada, mecanizada, tanque ligero, tanque medio y fortaleza.
+- Mar: destructor, crucero, acorazado, portaaviones y submarino.
+- Aire: caza, apoyo cercano y un bombardero (estratégico, naval o táctico, el que mejor le quede a la facción).
+
+Artillería, antitanque, antiaéreo y blindado ligero no son obligatorios: Nueva Seleucia los tiene porque se pidieron aparte.
 
 ## Barcos
 
@@ -74,6 +84,10 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   como máquina militar del 2100. Dos: arena en tres tonos, herrajes grafito, y una sola chapa violeta con el ancla de Seleuco (`Cara.sello`). Tres: la escala la dan
   las cosas chicas y cotidianas (puertas, manijas, rejillas, bulones, barandas, herramientas), todas en `Cara`, que trabaja apoyada sobre una chapa ya puesta.
   No llevan gente a la vista (pedido del usuario, 2026-12-25). Las matrículas salen de `rotulo` ("ΣΛ 07").
+- EFE en tierra: `efe_tierra.py`. Los viejos (2026-11) eran autos deportivos con huecos y cuatro orugas sueltas: no volver a eso. Ahora mandan la fortaleza y los barcos: casco y torre
+  de una sola pieza lisa (`Piel`: pocas secciones que se redondean solas; todo se ubica con (y, b) o con `techo`), escamas encimadas con el canto de bronce (`Piel.escama`, `escama_x`,
+  `faldon`), laurel pintado y el nombre del tanque en la chapa de abajo. `Cadena` es la oruga de verdad: rodea ruedas de distinto tamaño, con motriz y tensora levantadas, y las ruedas
+  de apoyo giran. Cada tanque tiene una razón local: el Yaguareté viene del TAM (motor adelante, puerta en la popa) y el Yacaré es anfibio, para el Iberá.
 - Lo que sale lejos del vehículo solo en una animación (una llama, un chorro) se modela metido adentro del casco y la pose lo corre a su lugar: el juego mide la malla
   en reposo para darle tamaño, y un chorro dibujado afuera lo achica todo.
 - Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no
