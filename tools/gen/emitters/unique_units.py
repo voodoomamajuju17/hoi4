@@ -450,9 +450,10 @@ def emit(ctx: BuildContext) -> None:
     if upkeep_calls:
         ctx.note("unidades unicas: la IA dueña encarga su unidad y suma una division cada 180 dias ("
                  + ", ".join(t for t, _ in upkeep_calls) + ")")
-    # 2026-11-11: la marina y los montañeros (y desde el 25/12, los paracaidistas) con sprite propio (modelos 3D de cada nación; si una
+    # 2026-11-11: la marina y los montañeros (y desde el 25/12, los paracaidistas y los cohetes: el Onagro) con sprite propio (modelos 3D de cada nación; si una
     # nación no tiene el suyo, assets/modelos usa su infantería: ver modelos.respaldo)
-    for sub_unit, sprite in (("marine", "marine"), ("mountaineers", "mountaineers"), ("paratrooper", "paratrooper")):
+    for sub_unit, sprite in (("marine", "marine"), ("mountaineers", "mountaineers"), ("paratrooper", "paratrooper"),
+                             ("rocket_artillery_brigade", "rocket_artillery")):
         if sub_unit in sub_units:
             sub_changes.setdefault(sub_unit, {})["sprite"] = sprite
     if sub_changes:

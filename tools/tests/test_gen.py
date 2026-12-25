@@ -3019,6 +3019,12 @@ def test_modelos_respaldo() -> None:
                if 'name = "ASC_armored_car_entity"' in b]
         check("el auto blindado de la ASC se dibuja con el Centinela (una sola entidad con ese nombre)",
               len(_bl) == 1 and 'pdxmesh = "ASC_centinela_mesh"' in _bl[0] and 'name = "ASC_armored_car_entity"' in _cent, str(_bl)[:300])
+        # 2026-12-25: lo mismo con el Onagro de la NRE, que salía como artillería común; los que no tienen cohetes propios, su artillería
+        check("el Onagro de la NRE tiene su propio nombre en el mapa y los demás dibujan los cohetes con su artillería",
+              'name = "NRE_rocket_artillery_entity"' in (mod / "gfx/entities/NRE_onagro.asset").read_text(encoding="utf-8-sig")
+              and malla("NRE_rocket_artillery_entity") == [] and malla("EFE_rocket_artillery_entity") == malla("EFE_artillery_entity") != []
+              and ('("rocket_artillery_brigade", "rocket_artillery")' in (REPO_ROOT / "tools/gen/emitters/unique_units.py").read_text(encoding="utf-8")),
+              str((malla("NRE_rocket_artillery_entity"), malla("EFE_rocket_artillery_entity"))))
         check("las listas del diseñador del juego (tanque pesado, bombardero estratégico) tienen modelo propio",
               _re_search(r"EFE = \{ heavy_tank_chassis = \{ pool = \{ weight = \d+ models = \{ EFE_medium_armor_entity \}", lista) is not None
               and "large_plane_airframe" in lista)
