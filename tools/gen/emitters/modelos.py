@@ -35,7 +35,7 @@ ESCALA = {
     "gliptodonte": ("largo", 5.2), "onagro": ("largo", 5.2),
     "armored_car": ("largo", 3.6), "mechanized": ("largo", 4.6), "amphibious_mechanized": ("largo", 4.6),
     "kiboko": ("largo", 4.6), "motorized": ("largo", 4.6), "centinela": ("largo", 4.0),
-    "centinela_2": ("largo", 4.0), "centinela_3": ("largo", 4.4), "artillery": ("largo", 4.2),
+    "centinela_2": ("largo", 4.0), "centinela_3": ("largo", 4.4), "blindado_ligero": ("largo", 3.6), "artillery": ("largo", 4.2),
     "anti_tank": ("largo", 3.8), "anti_air": ("largo", 3.8), "railway_gun": ("largo", 9.0), "armored_train": ("largo", 14.0),
     "dragon_del_canal": ("largo", 9.0),
     "fighter": ("ancho", 4.0), "light_plane": ("ancho", 4.0), "cas": ("ancho", 4.3),
@@ -62,6 +62,8 @@ ESCALA_PAIS = {
             "artillery": ("largo", 5.5), "anti_tank": ("largo", 4.4), "anti_air": ("largo", 4.7), "light_armor": ("largo", 4.3)},
     # los tanques nuevos del EFE (2026-12-25) también están a la misma escala entre sí y el caño cuenta como largo
     "EFE": {"light_armor": ("largo", 3.8), "medium_armor": ("largo", 4.9)},
+    # el auto blindado es solo de la ASC y es el Centinela: del tamaño del Centinela
+    "ASC": {"armored_car": ("largo", 4.0)},
 }
 
 

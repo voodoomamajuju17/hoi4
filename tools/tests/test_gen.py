@@ -3012,6 +3012,13 @@ def test_modelos_respaldo() -> None:
         check("los Hijos del Cóndor: el batallón paracaidista pide su propio sprite y el NAS tiene la tropa con ese nombre",
               _re_search(r"\bparatrooper = \{[^{}]*(?:\{[^{}]*\}[^{}]*)*?sprite = paratrooper\b", _para) is not None
               and 'name = "NAS_paratrooper_entity"' in (mod / "gfx/entities/NAS_paracaidista.asset").read_text(encoding="utf-8-sig"))
+        # 2026-12-25 ("El auto blindado está bloqueado x el centinela. Fíjate q unidad está usando ese modelo"): el batallón de
+        # auto blindado es solo de la ASC; en el mapa se dibuja con el Centinela, no con el blindado ligero de antes
+        _cent = (mod / "gfx/entities/ASC_centinela.asset").read_text(encoding="utf-8-sig")
+        _bl = [b for f in (mod / "gfx/entities").glob("*.asset") for b in f.read_text(encoding="utf-8-sig").split("entity = {")
+               if 'name = "ASC_armored_car_entity"' in b]
+        check("el auto blindado de la ASC se dibuja con el Centinela (una sola entidad con ese nombre)",
+              len(_bl) == 1 and 'pdxmesh = "ASC_centinela_mesh"' in _bl[0] and 'name = "ASC_armored_car_entity"' in _cent, str(_bl)[:300])
         check("las listas del diseñador del juego (tanque pesado, bombardero estratégico) tienen modelo propio",
               _re_search(r"EFE = \{ heavy_tank_chassis = \{ pool = \{ weight = \d+ models = \{ EFE_medium_armor_entity \}", lista) is not None
               and "large_plane_airframe" in lista)

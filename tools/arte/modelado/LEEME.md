@@ -29,6 +29,8 @@ Lista fija pedida por el usuario (2026-12-25): de ahora en adelante toda facció
 - Aire: caza, apoyo cercano y un bombardero (estratégico, naval o táctico, el que mejor le quede a la facción).
 
 Artillería, antitanque, antiaéreo y blindado ligero no son obligatorios: Nueva Seleucia los tiene porque se pidieron aparte.
+El blindado ligero (auto blindado) no se hace más: su batallón es solo de la ASC y es el Centinela (`ASC_centinela` lleva la entidad
+`ASC_armored_car_entity`). Los demás `*_blindado_ligero` quedan guardados, pero ninguna otra nación puede investigar esa unidad.
 
 ## Barcos
 
