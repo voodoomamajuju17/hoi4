@@ -1,6 +1,4 @@
-# 2026-11-10: modelo animado EFE_tanque_ligero (idle, move, attack)
-# 2026-11-23: ataque exagerado (torreta x2,2, retroceso x2,5) con tools/arte/ampliar_animacion.py; estados defend, support_attack y retreat
-# 2026-11-21: animaciones mejoradas a 60 fps (idle 6 s, move 5 s, attack 4 s; zapatas sin saltos)
+# efe_tanque_ligero.glb -> formato del juego (tools/arte/glb_pdx.py)
 animation = {
     name = "EFE_tanque_ligero_idle_animation"
     file = "gfx/models/units/EFE_tanque_ligero/EFE_tanque_ligero_idle.anim"
@@ -23,16 +21,42 @@ pdxmesh = {
     animation = { id = "idle" type = "EFE_tanque_ligero_idle_animation" }
     animation = { id = "move" type = "EFE_tanque_ligero_move_animation" }
     animation = { id = "attack" type = "EFE_tanque_ligero_attack_animation" }
-    }
+}
 
 entity = {
     name = "EFE_light_armor_entity"
     pdxmesh = "EFE_tanque_ligero_mesh"
     default_state = "idle"
-    state = { name = "idle" animation = "idle" looping = yes animation_blend_time = 0.20 }
-    state = { name = "move" animation = "move" looping = yes animation_blend_time = 0.20 }
-    state = { name = "attack" animation = "attack" looping = yes animation_blend_time = 0.20 }
-    state = { name = "defend" animation = "attack" looping = yes animation_blend_time = 0.20 }
-    state = { name = "support_attack" animation = "attack" looping = yes animation_blend_time = 0.20 }
-    state = { name = "retreat" animation = "move" looping = yes animation_blend_time = 0.20 }
+    state = {
+        name = "idle"
+        animation = "idle"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "move"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "attack"
+        animation = "attack"
+        looping = yes
+        animation_blend_time = 0.12
+        event = { time = 0.5833 node = "muzzle_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.7917 node = "muzzle_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.0000 node = "muzzle_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.2083 node = "muzzle_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.9167 node = "muzzle_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 2.1250 node = "muzzle_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 2.3333 node = "muzzle_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 2.5417 node = "muzzle_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+    }
+    state = {
+        name = "retreat"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
 }

@@ -93,6 +93,33 @@ def _sin_escala_propia(bloque: str) -> str:
     return "".join(out)
 
 
+# 2026-12-25: una unidad de tierra sin estado `defend` se queda en reposo cuando la atacan (visto con los tanques del EFE el
+# 2026-11-23, que lo arreglaron a mano). Acá se completa para todas: al defender y al apoyar usan el ataque, con sus fogonazos.
+TIERRA = {"infantry", "marine", "mountaineers", "paratrooper", "cavalry", "light_armor", "medium_armor", "heavy_armor", "land_cruiser", "mecha",
+          "mecha_2", "mecha_3", "gliptodonte", "onagro", "armored_car", "mechanized", "amphibious_mechanized", "kiboko", "motorized", "centinela",
+          "centinela_2", "centinela_3", "artillery", "anti_tank", "anti_air", "railway_gun", "dragon_del_canal", "hijos_del_condor"}
+
+
+def con_defensa(bloque: str, sprite: str) -> str:
+    """Agrega los estados `defend` y `support_attack` (copias del de ataque) a la entidad de tierra que no los tenga."""
+    if sprite not in TIERRA:
+        return bloque
+    estados = {}
+    for m in re.finditer(r"\bstate\s*=\s*\{", bloque):
+        d, j = 1, m.end()
+        while d and j < len(bloque):
+            d += {"{": 1, "}": -1}.get(bloque[j], 0)
+            j += 1
+        n = re.search(r'\bname\s*=\s*"([^"]+)"', bloque[m.end():j])
+        if n:
+            estados[n.group(1)] = (bloque[m.start():j], j)
+    if "attack" not in estados:
+        return bloque
+    copia, fin = estados["attack"]
+    nuevos = [re.sub(r'(\bname\s*=\s*)"attack"', rf'\g<1>"{n}"', copia, count=1) for n in ("defend", "support_attack") if n not in estados]
+    return bloque[:fin] + "".join("\n    " + x for x in nuevos) + bloque[fin:]
+
+
 def escalar(entidades: str, medidas: dict[str, tuple[tuple[float, float, float], float]]) -> tuple[str, list[str]]:
     """Pone a cada entidad la escala de su tipo (por el nombre, <TAG>_<sprite>_entity) según la
     medida de su malla. Devuelve el texto y las entidades que quedaron sin tocar."""
@@ -107,6 +134,7 @@ def escalar(entidades: str, medidas: dict[str, tuple[tuple[float, float, float],
         tag = re.match(r"^([A-Z]+)_", m.group(1))
         sprite = re.sub(r"^(?:[A-Z]+_)+", "", m.group(1)).removesuffix("_entity")
         medida, escala_malla = medidas[pm.group(1)]
+        b = con_defensa(b, sprite)
         e = escala_para(sprite, medida, escala_malla, tag.group(1) if tag else None)
         if e is None:
             sin.append(m.group(1))

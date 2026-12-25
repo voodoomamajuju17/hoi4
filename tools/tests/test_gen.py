@@ -3055,6 +3055,29 @@ def test_modelos_respaldo() -> None:
               str((malla("western_european_gfx_infantry_entity"), malla("infantry_entity"))))
 
 
+def test_modelos_defensa() -> None:
+    """2026-12-25: toda unidad de tierra con ataque también se mueve cuando defiende y cuando apoya."""
+    import re as _re
+    from tools.gen.emitters.modelos import TIERRA, _bloques_entidad, con_defensa
+    faltan, rotas, n = [], [], 0
+    for f in sorted((REPO_ROOT / "assets/modelos").glob("*/gfx/entities/*.asset")):
+        for b in _bloques_entidad(f.read_text(encoding="utf-8-sig")):
+            nombre = _re.search(r'\bname\s*=\s*"([^"]+)"', b).group(1)
+            sprite = _re.sub(r"^(?:[A-Z]+_)+", "", nombre).removesuffix("_entity")
+            c = con_defensa(b, sprite)
+            estados = _re.findall(r'\bstate\s*=\s*\{\s*name\s*=\s*"([^"]+)"', c)
+            if c.count("{") != c.count("}") or len(estados) != len(set(estados)):
+                rotas.append(nombre)
+            if sprite in TIERRA and "attack" in estados:
+                n += 1
+                if not {"defend", "support_attack"} <= set(estados):
+                    faltan.append(nombre)
+            elif sprite not in TIERRA and c != b:
+                rotas.append(nombre)
+    check("modelos: toda unidad de tierra tiene animación al defender y al apoyar", n > 100 and not faltan, f"{n} {faltan}")
+    check("modelos: los estados agregados cierran bien y no se repiten; barcos y aviones quedan igual", not rotas, str(rotas))
+
+
 def test_modelos_3d() -> None:
     """2026-11-13 (error.log de 1.19.5: "has too many joints! ( 100 / 50 )"; capturas: infantería que
     parpadea, todo oscuro, infantería miniatura y barcos gigantes)."""
@@ -8333,6 +8356,7 @@ def main() -> int:
         test_albion_caminos,
         test_pantalla_doctrinas,
         test_modelos_respaldo,
+        test_modelos_defensa,
         test_arboles,
         test_simulador_rebeliones,
         test_historietas,
