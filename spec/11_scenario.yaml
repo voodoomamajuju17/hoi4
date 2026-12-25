@@ -168,6 +168,21 @@ tab_backgrounds:
     - {id: cabecera_agencia, texture: gfx/interface/operatives/intelligence_agency_header4.dds, size: [519, 109], seamless: false, where: "cabecera de la agencia de inteligencia", art: "a dark operations room with screens of surveillance feeds, wide banner", art_v2: "a dark intelligence room with a wall of thin teal screens framed in copper, wide banner, elegant"}
 
 # -----------------------------------------------------------------------------
+# El papel amarillo de los menús (2026-12-25, captura de la lista de generales: "ese
+# amarillo de fondo de los menus... ugh, seguro hay una mejor opcion"). El generador
+# busca en el juego instalado las texturas que son papel ocre y las escribe en gris
+# acero (tools/gen/emitters/papel.py); el reporte dice cuáles.
+#   tinte: cuánto rojo, verde y azul lleva el gris; brillo: 1 = tan claro como el papel del juego
+#   excluir: rutas del juego que tienen que quedar como están
+# -----------------------------------------------------------------------------
+papel_de_menus:
+  src: user_request
+  tinte: [0.955, 1.0, 1.04]
+  brillo: 0.86
+  gama: 1.12
+  excluir: []
+
+# -----------------------------------------------------------------------------
 # Fondos de cada rama de investigación (2026-09-30, pedido del usuario: "faltan
 # las imágenes para cada fondo de investigación, cada rama"). Cada pestaña del
 # árbol dibuja GFX_<rama>_techtree_bg; el generador busca su textura y tamaño en

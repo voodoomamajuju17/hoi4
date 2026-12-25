@@ -645,16 +645,16 @@ def fondo(almirante: bool = False) -> str:
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs>'
             f'<radialGradient id="r" cx="0.62" cy="0.45" r="0.75"><stop offset="0" stop-color="#1a232b"/>'
             f'<stop offset="1" stop-color="#0a0e12"/></radialGradient>'
-            f'<linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3beb0"/>'
-            f'<stop offset="1" stop-color="#aeaa9d"/></linearGradient>'
+            f'<linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b4bcc2"/>'
+            f'<stop offset="1" stop-color="#9ba4ab"/></linearGradient>'
             f'<linearGradient id="cu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c07a3e" stop-opacity="0"/>'
             f'<stop offset="0.15" stop-color="#d89058"/><stop offset="0.85" stop-color="#d89058"/>'
             f'<stop offset="1" stop-color="#c07a3e" stop-opacity="0"/></linearGradient></defs>'
             f'<rect width="{w}" height="{h}" fill="url(#r)"/>{_curvas(w, h, lx)}{reja}'
-            # la carpeta del costado: papel de expediente (2026-12-25), porque el juego escribe ahí en negro
+            # la carpeta del costado: papel acero, como el de los demás menús (2026-12-25), porque el juego escribe ahí en negro
             f'<rect x="8" y="52" width="{lx - 12}" height="{h - 60}" fill="url(#l)" stroke="#11161a" stroke-width="2"/>'
             f'<path d="M{lx - 4} 52 V{h - 8}" stroke="#c07a3e" stroke-width="3"/>'
-            f'<rect x="8" y="52" width="{lx - 12}" height="112" fill="#9aa09c"/><rect x="8" y="52" width="{lx - 12}" height="3" fill="#fff" opacity="0.25"/>'
+            f'<rect x="8" y="52" width="{lx - 12}" height="112" fill="#8b959c"/><rect x="8" y="52" width="{lx - 12}" height="3" fill="#fff" opacity="0.25"/>'
             f'<path d="M8 164 H{lx - 4}" stroke="#8a4f22" stroke-width="2"/>'
             + "".join(f'<path d="M22 {y} H{lx - 20}" stroke="#2a2418" stroke-opacity="0.07"/>' for y in range(196, h - 110, 26))
             + f'<rect x="8" y="{h - 104}" width="{lx - 12}" height="96" fill="#14191d"/>'

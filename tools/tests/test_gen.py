@@ -6543,6 +6543,67 @@ def test_mecanicas_v4() -> None:
         check("v4: la sucesion pide salud baja desde 2104", "MEGANATIONS_lider_salud" in scripted and "2104.1.1" in scripted)
 
 
+def test_papel() -> None:
+    section("menús: el papel amarillo del juego pasa a acero (2026-12-25)")
+    import random as _r
+    import shutil
+    import struct as _s
+    from array import array
+    from tools.gen.emitters import papel
+
+    def cab(w, h, fmt):
+        c = bytearray(128)
+        c[:4] = b"DDS "
+        _s.pack_into("<IIII", c, 4, 124, 0x1007, h, w)
+        if fmt == "BGRA":
+            _s.pack_into("<II4sIIIII", c, 76, 32, 0x41, b"\0" * 4, 32, 0xFF0000, 0xFF00, 0xFF, 0xFF000000)
+        else:
+            _s.pack_into("<II4s", c, 76, 32, 4, fmt.encode())
+        return bytes(c)
+    azar = _r.Random(7)
+    ocres = [(214, 184, 128), (198, 166, 110), (226, 198, 146), (182, 148, 96)]
+    w, h = 200, 80
+    bgra = cab(w, h, "BGRA") + b"".join(bytes((b, g, r, 255)) for r, g, b in (azar.choice(ocres) for _ in range(w * h)))
+    def dxt(fmt, colores):
+        blo = []
+        for _ in range((w // 4) * (h // 4)):
+            c0, c1 = papel._a565(*azar.choice(colores)), papel._a565(*azar.choice(colores))
+            blo.append((b"" if fmt == "DXT1" else b"\xff" * 8 if fmt == "DXT3" else b"\xff\xff" + b"\0" * 6) + _s.pack("<HHI", max(c0, c1), min(c0, c1), azar.getrandbits(32)))
+        return cab(w, h, fmt) + b"".join(blo)
+    tab = papel.tablas()
+    prom = lambda d: [sum(p[i] for p in papel.muestra(d)) / len(papel.muestra(d)) for i in range(3)]
+    malos = []
+    for d in (bgra, dxt("DXT1", ocres), dxt("DXT3", ocres), dxt("DXT5", ocres)):
+        n = papel.retintar(d, tab)
+        r, g, b = prom(n)
+        if not papel.es_papel(d) or papel.es_papel(n) or len(n) != len(d) or n[:128] != d[:128] or abs(r - b) > 22 or not 110 < g < 190:
+            malos.append((papel.formato(d), papel.es_papel(d), (r, g, b)))
+    check("papel: el ocre se reconoce y queda gris claro en los cuatro formatos (el texto negro se lee)", not malos, str(malos))
+    d = dxt("DXT1", ocres)
+    n = papel.retintar(d, tab)
+    a, b = array("H", d[128:]), array("H", n[128:])
+    check("papel: un bloque opaco sigue opaco (en DXT1 el orden de los colores manda)",
+          all(b[i] > b[i + 1] or (b[i] == b[i + 1] and b[i + 2] == b[i + 3] == 0) for i in range(0, len(b), 4) if a[i] > a[i + 1]))
+    check("papel: rojo, verde, azul, gris y negro no cambian",
+          all(papel.acero(*c) == c for c in ((170, 40, 36), (40, 110, 60), (60, 90, 160), (128, 128, 128), (14, 16, 18), (250, 250, 250))))
+    check("papel: una textura oscura o de otro color no es papel",
+          not any(papel.es_papel(dxt("DXT5", c)) for c in ([(20, 28, 34), (30, 40, 48)], [(150, 60, 50), (170, 70, 60)], [(180, 182, 186), (150, 152, 158)])))
+    with tempfile.TemporaryDirectory() as tmp:
+        van = Path(tmp) / "vanilla"
+        shutil.copytree(FIXTURE_VANILLA, van)
+        for rel, dato in (("gfx/interface/lista_de_mandos_bg.dds", dxt("DXT5", ocres)), ("gfx/interface/ideas/idea_dorada.dds", bgra),
+                          ("gfx/interface/panel_oscuro.dds", dxt("DXT1", [(20, 28, 34), (30, 40, 48)]))):
+            (van / rel).parent.mkdir(parents=True, exist_ok=True)
+            (van / rel).write_bytes(dato)
+        ctx = build(Path(tmp) / "out", vanilla_path=str(van), quiet=True)
+        mod = ctx.mod_root
+        check("papel: el mod trae la lista en acero y no toca ni los íconos ni lo oscuro",
+              (mod / "gfx/interface/lista_de_mandos_bg.dds").exists() and not (mod / "gfx/interface/ideas/idea_dorada.dds").exists()
+              and not (mod / "gfx/interface/panel_oscuro.dds").exists())
+        check("papel: el reporte dice qué cambió", any("papel de los menús" in x and "lista_de_mandos_bg.dds" in x for x in ctx.notes),
+              str([x for x in ctx.notes if "papel" in x])[:300])
+
+
 def test_simulador() -> None:
     section("simulador de la IA: corre los scripts del spec sin el juego (2026-10-18)")
     from tools.simulador import simular as sim
@@ -8239,6 +8300,7 @@ def main() -> int:
         test_descolonizado,
         test_reglas,
         test_simulador,
+        test_papel,
         test_vanilla_validation,
         test_espiritus,
         test_friccion,

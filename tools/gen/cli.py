@@ -64,6 +64,7 @@ from .emitters import military as em_military
 from .emitters import menu as em_menu
 from .emitters import music as em_music
 from .emitters import ui_skin as em_ui_skin
+from .emitters import papel as em_papel
 from .emitters import politica_gui as em_politica_gui
 from .emitters import modelos as em_modelos
 from .emitters import edificios_mapa as em_edificios_mapa
@@ -153,6 +154,7 @@ EMITTERS = [
     ("marcos_carga", em_marcos_carga.emit),  # 2026-11-22: los marcos de la pantalla de carga
     ("facciones", em_facciones.emit),         # 2026-11-15: emblemas de facción (sprites; falta engancharlos)             # 2026-11-15: el panel del recurso propio de cada nación
     ("eventos_gui", em_eventos_gui.emit),     # 2026-11-15: eventos en el Receptor, noticias en el cable de Ginebra
+    ("papel", em_papel.emit),           # 2026-12-25: el papel amarillo de los menús, en acero (después de todo lo de la interfaz)
     ("modelos", em_modelos.emit),       # 2026-11-08: modelos 3D propios (assets/modelos, el Gliptodonte)
     ("edificios_mapa", em_edificios_mapa.emit),  # 2026-11-24: los edificios del mapa del mundo 2100
     ("trenes_mapa", em_trenes_mapa.emit),        # 2026-11-25: los trenes de las vías (DLC No Step Back)
