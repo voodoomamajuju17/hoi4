@@ -59,7 +59,7 @@ ESCALA_PAIS = {
     # robots de cuatro patas: van por el tamaño del vehículo, no por la altura de una persona. Los demás están modelados a la
     # misma escala entre sí, y con estos largos la mantienen en el mapa (el caño de la artillería cuenta como largo)
     "ZSL": {"marine": ("largo", 6.2), "mountaineers": ("largo", 5.0), "cavalry": ("largo", 4.8), "armored_car": ("largo", 3.8),
-            "artillery": ("largo", 5.5), "anti_tank": ("largo", 4.4), "anti_air": ("largo", 4.7)},
+            "artillery": ("largo", 5.5), "anti_tank": ("largo", 4.4), "anti_air": ("largo", 4.7), "light_armor": ("largo", 4.3)},
 }
 
 

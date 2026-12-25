@@ -69,7 +69,7 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   (`guarda_pampa`, `meandro`), `carroceria` (caja por secciones de cinco puntos), `Pared` (franja plana del costado: punto, chapa y pintura), `persona` (casco, gorra,
   chambergo, `cupula` o `cresta`), `motriz` y `fuego` (chorro de lenguas sueltas). Cada una tiene su oficio: la República Última arma con lo que hay en el campo, el Cono Sur
   cruza montañas, el Imperio de Oriente quema y Nueva Seleucia pelea en falange y a la carga.
-- Nueva Seleucia: `zsl_estilo.py` junta lo que comparten sus nueve unidades de tierra y tres reglas de diseño. La primera versión
+- Nueva Seleucia: `zsl_estilo.py` junta lo que comparten sus unidades de tierra y tres reglas de diseño. La primera versión
   (animales mecánicos, dorados, columnas) volvió con "están re caricaturas todas": la identidad va en la pintura, no en la forma. Uno: la silueta tiene que explicarse
   como máquina militar del 2100. Dos: arena en tres tonos, herrajes grafito, y una sola chapa violeta con el ancla de Seleuco (`Cara.sello`). Tres: la escala la dan
   las cosas chicas y cotidianas (puertas, manijas, rejillas, bulones, barandas, herramientas), todas en `Cara`, que trabaja apoyada sobre una chapa ya puesta.
