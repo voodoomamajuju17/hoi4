@@ -273,6 +273,10 @@ def merge_overlay(raw: dict[str, Any], overlay: dict[str, Any], filename: str) -
         from . import cuatro_spec
         raw["cuatro"] = overlay["cuatro"]
         cuatro_spec.expandir(raw, overlay["cuatro"])
+        # 2026-12-25: estos eventos nacen recién acá, así que sus stats del Líder se anotan ahora (como 27_lider_ck)
+        lider = overlay["cuatro"].get("lider") or {}
+        raw.setdefault("lider_ck", {}).setdefault("eventos", {}).update(lider)
+        _lider_ck_eventos(namespaces, lider, where)
     if overlay.get("friccion"):
         if raw.get("friccion"):
             raise SpecError("friccion ya existe", where=where)

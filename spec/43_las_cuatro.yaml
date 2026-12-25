@@ -34,6 +34,39 @@
 # =============================================================================
 
 cuatro:
+  # 2026-12-25: lo que cada opción (ceder o plantarse) le hace al Líder, para que siga moviéndolo un 20% de los eventos
+  lider:
+    meganations_cuatro.1:
+    - carisma: -1
+      astucia: 1
+    - prestigio: 1
+    meganations_cuatro.5:
+    - prestigio: -2
+    - carisma: 1
+      prestigio: 1
+    meganations_cuatro.6:
+    - carisma: -1
+    - astucia: 1
+    meganations_cuatro.10:
+    - prestigio: -2
+    - carisma: 1
+      prestigio: 1
+    meganations_cuatro.11:
+    - prestigio: 1
+      carisma: -1
+    - carisma: 1
+    meganations_cuatro.15:
+    - prestigio: -2
+    - carisma: 1
+      prestigio: 1
+    meganations_cuatro.16:
+    - astucia: 1
+      prestigio: -1
+    - prestigio: 1
+    meganations_cuatro.20:
+    - prestigio: -2
+    - carisma: 1
+      prestigio: 1
   corporaciones:
     castellane:
       nombre: {english: Castellane, spanish: Castellane}

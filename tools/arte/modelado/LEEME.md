@@ -15,7 +15,8 @@ Hace falta Blender como módulo de Python (solo para modelar; el build del mod n
     python3 tools/arte/modelado/revisar.py assets/modelos/FCU_fortaleza/gfx/models/units/FCU_fortaleza FCU_fortaleza poses.png
 
 Módulos: nre_castrum, fcu_monopoly, hsn_kraken, apf_zimbabue, zwe_hetman, zwm_pozo, zal_stonehenge, zwb_sumauma, lib_motorizada, lib_mecanizada,
-rep_motorizada, csl_mecanizada, ori_mecanizada, zsl_mecanizada, zsl_tanque_ligero.
+rep_motorizada, csl_mecanizada, ori_mecanizada, zsl_mecanizada, zsl_tanque_ligero, zsl_motorizada, zsl_movil, zsl_blindado_ligero, zsl_marina, zsl_montana, zsl_artilleria,
+zsl_antitanque, zsl_antiaereo, zsl_fortaleza.
 `reexportar.py <blend> <glb>` saca el GLB de nuevo sin hornear.
 Topes: 50 huesos con la raíz, 65.535 vértices por malla (el exportador la parte solo). Si una chapa no se ve, `hornear.py` avisa la línea.
 
@@ -68,6 +69,8 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   (`guarda_pampa`, `meandro`), `carroceria` (caja por secciones de cinco puntos), `Pared` (franja plana del costado: punto, chapa y pintura), `persona` (casco, gorra,
   chambergo, `cupula` o `cresta`), `motriz` y `fuego` (chorro de lenguas sueltas). Cada una tiene su oficio: la República Última arma con lo que hay en el campo, el Cono Sur
   cruza montañas, el Imperio de Oriente quema y Nueva Seleucia pelea en falange y a la carga.
+- Nueva Seleucia: `zsl_estilo.py` junta lo que comparten sus nueve unidades de tierra (`escamas`, `sello` con el ancla, `vergina`, `pabellon`, `montaje`, `Pata` para
+  las máquinas de cuatro patas, `ruedas`/`rodar`). Pedido del usuario (2026-12-25): sin gente a la vista, salvo los jinetes del Móvil.
 - Lo que sale lejos del vehículo solo en una animación (una llama, un chorro) se modela metido adentro del casco y la pose lo corre a su lugar: el juego mide la malla
   en reposo para darle tamaño, y un chorro dibujado afuera lo achica todo.
 - Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no

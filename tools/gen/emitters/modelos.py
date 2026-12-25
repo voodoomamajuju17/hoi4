@@ -55,6 +55,9 @@ ESCALA_PAIS = {
     # el Porteador (motorizada) es un cangrejo más ancho que largo: por el ancho, como los demás de largo
     "ZRD": {"infantry": ("ancho", 8.0), "marine": ("ancho", 7.5), "mountaineers": ("ancho", 8.0),
             "motorized": ("ancho", 4.6)},
+    # 2026-12-25 ("q no se vean personas"): la marina de Nueva Seleucia es un aerodeslizador y la montaña, tres
+    # íbices mecánicos: van por el tamaño del vehículo, no por la altura de una persona
+    "ZSL": {"marine": ("largo", 6.0), "mountaineers": ("largo", 5.0)},
 }
 
 
