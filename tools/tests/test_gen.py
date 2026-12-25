@@ -996,8 +996,10 @@ def test_anarchy_upgrades() -> None:
                 gone = [e["value"] for e in rw if e.get("effect") == "remove_idea"]
                 new = [e["value"] for e in rw if e.get("effect") == "add_ideas"]
                 for old_id in gone:
-                    for new_id in new:
-                        o, n = mods.get(old_id, {}), mods.get(new_id, {})
+                    # 2026-12-25: un foco puede dar dos espíritus (el escalón que sigue y otro): cuenta lo que suman
+                    for new_id in [" + ".join(new)] if new else []:
+                        o = mods.get(old_id, {})
+                        n = {k: sum(mods.get(x, {}).get(k, 0) for x in new) for x in new for k in mods.get(x, {})}
                         for k, v in o.items():
                             nv = n.get(k)
                             if nv is None or (v >= 0 and nv < v) or (v < 0 and nv > v):
@@ -1955,8 +1957,8 @@ def test_asc() -> None:
         red = dm.get("ASC_mod_red_de_computo")
         check("espiritu vivo: el valor es una variable", pdx.text(red.get("research_speed_factor")) == "ASC_ef_investigacion")
         check("espiritu vivo: siempre activo", pdx.text(red.get("enable").get("always")) == "yes")
-        check("478 modificadores dinamicos (con la Sobreextensión, 2026-12-07, y los de las facciones con árbol propio, 2026-12-01 a 12-05; sin la Cotización, 2026-12-01; el Peso de la Conquista del Directorio, 2026-11-22; la Emergencia y la Coalicion Humana de La Red, 2026-11-21, sin contar los ZRD_; 2 de la Linea, 2026-11-14; sin los Anios Inciertos, 2026-11-07; 8 de El Despertar, 2 de las aventuras de Albión y 9 de las de Japón, 2026-11-07; 8 del Directorio, Siberia, el Gigante y el Sucesor, 2026-11-06; 9 de las metas de Japon y Albion, 2026-11-02; 24 de las Tres Casas de Japon y 35 de Gran Bretana, 2026-11-01; los 2 de los Anios Inciertos, 2026-11-01; la fuga de cerebros de la beca y la insurgencia armada del arsenal vendido, 2026-10-29; 23 del Shogunato de los Astilleros y la selva que arde del EFE, 2026-10-28; 6 de Albion, 2026-10-27; con el fervor rebelde, 2026-10-25, los dispersos del ZAN, 2026-10-24, con la receta de las ocho, 2026-10-17, y las mecanicas v4): 16 espiritus vivos (la mecanica y los satelites de cada potencia), 16 del Bioacero v3, 7 de Africa, 3 de la Leva Forzosa, 10 de la segunda etapa, el Mandato Compartido, 17 del lote diversion, 30 de capitales tomadas, 4 de repoblacion, 4 del lider, 12 de la junta, 10 de las rebeliones, 2 del NAS en el aire y 10 de las mecanicas v4",
-              len([k for k, _ in dm.entries if not str(k).startswith(("FCU_socia_", "ZWB_selva", "ZSL_mod_", "ZAN_mod_", "ZWE_mod_", "ZRD_"))]) == 478 and dm.get("MEGANATIONS_hegemonia") is not None and dm.get("MEGANATIONS_leva_forzosa_3") is not None, str([k for k, _ in dm.entries]))
+        check("487 modificadores dinamicos (con los 9 de la Guerra Larga: la guerra, 4 tácticas, 3 patrocinios y las cicatrices, 2026-12-20; con la Sobreextensión, 2026-12-07, y los de las facciones con árbol propio, 2026-12-01 a 12-05; sin la Cotización, 2026-12-01; el Peso de la Conquista del Directorio, 2026-11-22; la Emergencia y la Coalicion Humana de La Red, 2026-11-21, sin contar los ZRD_; 2 de la Linea, 2026-11-14; sin los Anios Inciertos, 2026-11-07; 8 de El Despertar, 2 de las aventuras de Albión y 9 de las de Japón, 2026-11-07; 8 del Directorio, Siberia, el Gigante y el Sucesor, 2026-11-06; 9 de las metas de Japon y Albion, 2026-11-02; 24 de las Tres Casas de Japon y 35 de Gran Bretana, 2026-11-01; los 2 de los Anios Inciertos, 2026-11-01; la fuga de cerebros de la beca y la insurgencia armada del arsenal vendido, 2026-10-29; 23 del Shogunato de los Astilleros y la selva que arde del EFE, 2026-10-28; 6 de Albion, 2026-10-27; con el fervor rebelde, 2026-10-25, los dispersos del ZAN, 2026-10-24, con la receta de las ocho, 2026-10-17, y las mecanicas v4): 16 espiritus vivos (la mecanica y los satelites de cada potencia), 16 del Bioacero v3, 7 de Africa, 3 de la Leva Forzosa, 10 de la segunda etapa, el Mandato Compartido, 17 del lote diversion, 30 de capitales tomadas, 4 de repoblacion, 4 del lider, 12 de la junta, 10 de las rebeliones, 2 del NAS en el aire y 10 de las mecanicas v4",
+              len([k for k, _ in dm.entries if not str(k).startswith(("FCU_socia_", "ZWB_selva", "ZSL_mod_", "ZAN_mod_", "ZWE_mod_", "ZRD_"))]) == 487 and dm.get("MEGANATIONS_hegemonia") is not None and dm.get("MEGANATIONS_leva_forzosa_3") is not None, str([k for k, _ in dm.entries]))
         sat = dm.get("EFE_mod_satelites")
         check("satelites: el espiritu vivo da poder politico segun la lealtad", pdx.text(sat.get("political_power_gain")) == "EFE_ef_sat_pp")
         se_all = " ".join((mod / "common/scripted_effects/meganations_effects.txt").read_text().split())
@@ -3091,6 +3093,10 @@ def test_modelos_3d() -> None:
     check("modelos: las facciones tienen vehículos propios",
           {"MN_REPUBLICA_ULTIMA_motorized_entity", "EFE_LIBERAL_mechanized_entity", "NRE_ORIENTE_mechanized_entity",
            "ZSL_mechanized_entity", "ZSL_light_armor_entity"} <= set(_nombres))
+    # 2026-12-25 ("Hace todas las unidades de tierra que falten para nueva seleucia"): con las dos de antes, las once
+    check("modelos: Nueva Seleucia tiene todas sus unidades de tierra",
+          {f"ZSL_{x}_entity" for x in ("motorized", "cavalry", "armored_car", "marine", "mountaineers", "artillery", "anti_tank",
+                                       "anti_air", "land_cruiser", "mechanized", "light_armor")} <= set(_nombres))
     # 2026-11-24 ("chequeá cada modelado nuevo 3D, que no haya posibilidad de que den problemas"): los trenes, los
     # edificios, las ciudades y los monumentos del mundo 2100 pasan la auditoría (mallas, texturas DDS que el juego
     # lee, meshsettings, animaciones con su esqueleto, entidades)
@@ -6545,8 +6551,8 @@ def test_simulador() -> None:
     raw = specload.load(REPO_ROOT / "spec").raw
     sup = sim.cargar_supuestos()
     pares = sim.pares_excluyentes(raw)
-    check("simulador: encuentra los pares de focos excluyentes de las ocho (y del Shogunato, Albion y La Red)",
-          {p["tag"] for p in pares} == {"APF", "ASC", "EFE", "FCU", "HSN", "NAS", "NRE", "SHD", "ZAL", "ZJP", "ZRD"},
+    check("simulador: encuentra los pares de focos excluyentes de las ocho (y del Shogunato, Albion, La Red, la Legión Perdida y Nueva Seleucia)",
+          {p["tag"] for p in pares} == {"APF", "ASC", "EFE", "FCU", "HSN", "LGP", "NAS", "NRE", "SHD", "ZAL", "ZJP", "ZRD", "ZSL"},
           sorted({p["tag"] for p in pares}))
     check("simulador: ASC_computo arranca con el start de 06_mechanics",
           sim.valores_iniciales(raw).get("ASC_computo") == 30.0)
@@ -7282,8 +7288,10 @@ def test_lider_ck() -> None:
     # 2026-11-01: Japon y Gran Bretana tambien tienen el lider (31_lider_japon_albion): el 20% de
     # sus eventos se cuenta aparte, con la misma regla
     propios = {"meganations_japon", "meganations_albion"}
-    # (sin las llegadas de las Leyendas, 2026-11-16: un evento que solo recluta)
-    vis = lambda keep: sum(1 for ns, b in raw["events"]["namespaces"].items() if keep(ns) and ns != "meganations_leyendas"
+    # (sin las llegadas de las Leyendas, 2026-11-16: un evento que solo recluta; ni los de las facciones que nacen
+    # en la partida, 2026-12-25: tienen su propio árbol y casi ninguna abre el panel del Líder)
+    fuera = {"meganations_leyendas", "meganations_facciones"}
+    vis = lambda keep: sum(1 for ns, b in raw["events"]["namespaces"].items() if keep(ns) and ns not in fuera
                            for e in b.get("events") or [] if not e.get("hidden"))
     de_ellos = [k for k in ck["eventos"] if k.rpartition(".")[0] in propios]
     check("cerca del 20% de los eventos visibles mueve stats del lider (las ocho)",
