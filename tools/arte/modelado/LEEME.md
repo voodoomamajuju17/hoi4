@@ -83,6 +83,9 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
 - República Última (terrestres): `rep_tierra.py`, el estilo de la Muralla: hormigón en losas, contrafuertes, troneras, camuflaje de cuadraditos (`pixeles`), chapa de
   silo (`ondas`) y amarillo trigo. Todo lleva su `bobina` de Tesla con condensadores y aisladores. Los rayos (`rayo`, `corona`) son juegos con hueso propio
   que `chispas` agranda un cuadro y achica al otro; van en `o.libres` y no en `DISPAROS`. `alambrado` es la cerca electrificada.
+  `Trenes` arma varias orugas iguales (vagones, motos); `silo` y `portal` son el depósito y el portón de chapa. La fortaleza (`rep_fortaleza.py`) es un elevador de granos.
+- Liberculto, las cuatro que faltaban: `lib_movil.py` (motos; `jinete` es quien maneja, encapuchado), `lib_marina.py`, `lib_montana.py` (las patas se resuelven con
+  `pata(dy, dz)`: la rueda queda quieta aunque el casco se mueva) y `lib_fortaleza.py` (la Catedral; `gloria` es el ventanal encendido). `vuelo` mueve el dron de la Fe.
 - Facciones que nacen en la partida (terrestres): `fac_estilo.py`, sobre `lib_estilo.py`. Emblemas de sus banderas (`columna`, `sol_mayo`, `flor`, `ancla`), frisos
   (`guarda_pampa`, `meandro`), `carroceria` (caja por secciones de cinco puntos), `Pared` (franja plana del costado: punto, chapa y pintura), `persona` (casco, gorra,
   chambergo, `cupula` o `cresta`), `motriz` y `fuego` (chorro de lenguas sueltas). Cada una tiene su oficio: la República Última arma con lo que hay en el campo, el Cono Sur
