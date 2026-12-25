@@ -89,6 +89,9 @@ ESCALA_PAIS = {
     # vehículos, no gente; en el Mokele-Mbembe cuentan el cuello y la cola, y con el largo común el cuerpo quedaba chico
     "ZCO_LIBRE": {"marine": ("largo", 10.2), "mountaineers": ("largo", 9.0), "land_cruiser": ("largo", 17.0),
                   "light_armor": ("largo", 9.2), "medium_armor": ("largo", 9.6), "mechanized": ("largo", 9.2), "motorized": ("largo", 9.0)},
+    # Eurasia (2026-12-26): también a una sola escala. El Burlak y el Vitiaz son vehículos, no gente; la Troika son tres máquinas
+    "ZWE": {"marine": ("largo", 9.0), "mountaineers": ("largo", 9.2), "cavalry": ("largo", 8.0), "light_armor": ("largo", 8.6),
+            "medium_armor": ("largo", 9.9), "mechanized": ("largo", 8.8), "motorized": ("largo", 9.3)},
 }
 
 

@@ -134,9 +134,11 @@ def material(nombre, d):
                  N.m("MULTIPLY", chorro, .8 * d["ox"]))
         oxc = N.mezcla(N.paso(fino, .35, .65), lin((104, 52, 26)), lin((66, 38, 26)))
         col = N.mezcla(N.m("MULTIPLY", ox, .9), col, oxc)
-    if d.get("mu"):                 # musgo en lo que mira para arriba
+    if d.get("mu"):                 # musgo (o nieve, con `muc`) en lo que mira para arriba
         mus = N.m("MULTIPLY", N.paso(sn[2], .1, .7), N.paso(medio, .62 - .25 * d["mu"], .7 - .25 * d["mu"]))
-        col = N.mezcla(mus, col, N.mezcla(fino, lin((44, 66, 22)), lin((86, 108, 38))))
+        if "muc" in d:              # la nieve se junta por zonas
+            mus = N.m("MULTIPLY", mus, N.paso(grueso, .46, .56))
+        col = N.mezcla(mus, col, N.mezcla(fino, *(lin(c) for c in d.get("muc", ((44, 66, 22), (86, 108, 38))))))
     # aristas peladas
     raya = N.m("ADD", N.m("MULTIPLY", medio, .7), N.m("MULTIPLY", fino, .5))
     pelado = N.m("MULTIPLY", N.m("MULTIPLY", N.paso(canto, .02, .14), N.paso(raya, .52, .66)), d["g"] * 1.25, sat=True)
