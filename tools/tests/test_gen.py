@@ -5441,6 +5441,18 @@ def test_faction_tech() -> None:
         check("unidad unica visible (hide_branch: false): los demas ven la imagen de la unidad, no la del juego",
               bool(cent and oth) and cent.group(1) == oth.group(1) and "ASC_centinela" in cent.group(1),
               str(cent and cent.group(1)) + " / " + str(oth and oth.group(1)))
+        # 2026-12-25 ("Sí, desde el nivel I"): lo rediseñado, con el ícono del modelo nuevo en todos los niveles
+        single = ctx.spec.raw["research_look"]["by_faction"]["single_art"]
+        pares = [(t, f, n) for t, fs in single.items() for f, n in fs.items()]
+        check("single_art: los 45 equipos rediseñados tienen su imagen",
+              len(pares) == 45 and all((REPO_ROOT / "assets" / t / "armas" / f"{f}_{n}.dds").exists() for t, f, n in pares))
+        tex = dict(_re.findall(r'name = "(GFX_[^"]+)"\s*texturefile = "([^"]+)"', gfx))
+        malas = [x for x in set(tex.values()) for t, f, n in pares
+                 if _re.search(rf"/{t}_{f}_", x) and not _re.search(rf"/{t}_{f}_{n}_\d+x\d+", x)]
+        # el juego de prueba solo trae el acorazado I: tiene que salir con la imagen nueva
+        acor = [tex.get(f"GFX_{t}_ship_hull_heavy_1_medium", "") for t in ("ASC", "FCU", "HSN", "NRE", "ZJP")]
+        check("single_art: el nivel I usa el icono nuevo y ninguno el dibujo viejo",
+              not malas and all("_capital_4_" in x for x in acor), f"{malas[:5]} {acor}")
         check("tech_art: las cubiertas de conversion toman la imagen de la familia portaaviones",
               _re.search(r'name = "GFX_EFE_early_ship_hull_carrier_medium"\s*texturefile = "[^"]*EFE_carrier', gfx)
               is not None, gfx[-400:])

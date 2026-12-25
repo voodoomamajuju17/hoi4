@@ -739,6 +739,20 @@ by_faction:
   # (Cubiertas de conversión: los cascos de portaaviones convertidos)
   tech_art:
     early_ship_hull_carrier: carrier
+  # 2026-12-25 (el usuario: "Sí, desde el nivel I"): los equipos con modelo 3D
+  # rehecho muestran el mismo ícono en todos los niveles, el que coincide con el
+  # mapa. Facción -> familia: generación de la imagen (assets/<TAG>/armas/
+  # <familia>_<n>.dds). Los dibujos de nivel I siguen guardados; para volver a
+  # la progresión de una familia alcanza con sacarla de esta lista.
+  single_art:
+    ASC: {destroyer: 4, cruiser: 4, capital: 4, carrier: 4, submarine: 4, light_plane: 6, medium_plane: 5}
+    EFE: {light_tank: 4, medium_tank: 4, mechanized: 3, motorized: 2, destroyer: 4, cruiser: 4, light_plane: 6}
+    FCU: {destroyer: 4, cruiser: 4, capital: 4, carrier: 4, submarine: 4}
+    HSN: {destroyer: 4, cruiser: 4, capital: 4, carrier: 4, submarine: 4}
+    NAS: {light_plane: 6, medium_plane: 5}
+    NRE: {destroyer: 4, cruiser: 4, capital: 4, carrier: 4, submarine: 4, light_plane: 6, medium_plane: 5}
+    SHD: {destroyer: 4, cruiser: 4, capital: 4, submarine: 4, light_plane: 6, medium_plane: 5}
+    ZJP: {destroyer: 4, cruiser: 4, capital: 4, carrier: 4, submarine: 4, medium_plane: 5}
   shared:
     train: {match: ['^train_equipment_(\d+)$'], art: "a maglev freight train of the year 2100"}
   names:

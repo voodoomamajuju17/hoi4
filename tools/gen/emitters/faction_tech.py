@@ -35,6 +35,7 @@ def emit(ctx: BuildContext) -> None:
     families = spec["families"]
     names = spec["names"]
     inherit = spec.get("inherit") or {}
+    single = spec.get("single_art") or {}
     for tag, fams in names.items():
         unknown = set(fams) - set(families)
         if unknown:
@@ -97,6 +98,7 @@ def emit(ctx: BuildContext) -> None:
         for fam, style, entry in per_family:
             # v2 (arte/armas_descripciones.yaml) primero; si no, la primera tanda
             style, base_art = _family_art(repo, style, fam, art_fallback.get(tag) if style == tag else None, names)
+            one = _single_art(repo, single, style, fam)
             for eq, gen in members.get(fam, []):
                 # 2026-10-24 (pedido del usuario: "las imágenes de los diseños no
                 # progresan; pedidos nuevos para cada investigación"): una imagen
@@ -108,6 +110,8 @@ def emit(ctx: BuildContext) -> None:
                 near = min([1] + list(have), key=lambda g: (abs(g - gen), g))
                 art = have[near] if near in have else base_art
                 look = near if near in have else None
+                if one:
+                    look, art = one
                 if enabled_by.get(eq) and not free(eq):
                     continue      # de una unidad única
                 en, es = f"{entry['en']} {roman(gen)}", f"{entry['es']} {roman(gen)}"
@@ -198,9 +202,10 @@ def emit(ctx: BuildContext) -> None:
                 if not style or fam not in names.get(style, {}):
                     continue
                 style, art = _family_art(repo, style, fam, art_fallback.get(tag) if style == tag else None, names)
+                look, art = _single_art(repo, single, style, fam) or (None, art)
                 if not art.exists():
                     continue
-                rel = _texture(ctx, art, style, fam, sizes.of(tech), written)
+                rel = _texture(ctx, art, style, fam, sizes.of(tech), written, look)
                 sprites.add("spriteType", Block([("name", Quoted(name)), ("texturefile", Quoted(rel))]))
                 have.add(name)
                 counts["sprites"] += 1
@@ -284,6 +289,16 @@ def _family_art(repo, style: str, fam: str, fb, names: dict):
             if not base_art.exists():
                 base_art = repo / "assets" / style / "tech" / f"{fam}.dds"
     return style, base_art
+
+
+def _single_art(repo, single: dict, style: str, fam: str):
+    """(generación, imagen) si la familia muestra un solo ícono en todos los
+    niveles (by_faction.single_art), para que coincida con el modelo del mapa."""
+    gen = (single.get(style) or {}).get(fam)
+    if not gen:
+        return None
+    path = repo / "assets" / style / "armas" / f"{fam}_{gen}.dds"
+    return (gen, path) if path.exists() else None
 
 
 def _tech_aliases(repo) -> dict[str, str]:
