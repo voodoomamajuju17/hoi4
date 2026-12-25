@@ -3156,6 +3156,9 @@ def test_modelos_3d() -> None:
     # 2026-12-26 ("dale con la flota de la República Última"): los mismos cinco
     _faltan = sorted({f"MN_REPUBLICA_ULTIMA_{x}_entity" for x in _mar} - set(_nombres))
     check("modelos: la República Última tiene sus cinco barcos", not _faltan, str(_faltan))
+    # 2026-12-26 ("Labura en el Kongo. Hace 4 unidades"): motorizado, mecanizado, tanque ligero y tanque medio
+    _faltan = sorted({f"ZCO_LIBRE_{x}_entity" for x in ("motorized", "mechanized", "light_armor", "medium_armor")} - set(_nombres))
+    check("modelos: el Kongo tiene sus cuatro vehículos", not _faltan, str(_faltan))
     # 2026-12-25 ("Hace todas las unidades de tierra que falten para nueva seleucia"): con las dos de antes, las once
     check("modelos: Nueva Seleucia tiene todas sus unidades de tierra",
           {f"ZSL_{x}_entity" for x in ("motorized", "cavalry", "armored_car", "marine", "mountaineers", "artillery", "anti_tank",

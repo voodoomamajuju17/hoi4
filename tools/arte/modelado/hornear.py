@@ -143,7 +143,7 @@ def material(nombre, d):
     picado = N.m("MULTIPLY", N.paso(N.ruido(pos, 5.5, 5, .7), .67, .71), d["g"] * .8)
     pelado = N.m("MAXIMUM", pelado, picado)
     col = N.mezcla(pelado, col, lin(d.get("fi", (128, 124, 118))))
-    col = N.mezcla(N.m("MULTIPLY", barro, .62 * s, sat=True), col, lin((92, 72, 50)))
+    col = N.mezcla(N.m("MULTIPLY", barro, .62 * s, sat=True), col, lin(d.get("bc", (92, 72, 50))))
     mugre = N.m("MAXIMUM", N.m("MULTIPLY", barro, .7 * s, sat=True), N.m("MULTIPLY", rincon, .8))
     rug = N.m("ADD", N.m("ADD", d["r"], N.m("MULTIPLY", N.m("SUBTRACT", medio, .5), .3)), N.m("MULTIPLY", mugre, .4), sat=True)
     met = N.m("MULTIPLY", N.m("MAXIMUM", d["me"], N.m("MULTIPLY", pelado, .8)), N.m("SUBTRACT", 1., mugre, sat=True))

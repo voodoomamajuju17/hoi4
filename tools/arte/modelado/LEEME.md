@@ -191,6 +191,19 @@ Cinco barcos con `rep_mar.py` de kit común: casco de placas de hormigón con co
 - `rep_portaaviones.py`, la Cosecha: cubierta pintada como lotes vistos desde el aire, elevador de granos de isla y tres fumigadores que despegan en el ataque.
 - `rep_submarino.py`, el Bagre: casco de dovelas con espiras de cobre, ocho silos y cuatro barbas que son electrodos (`barba1_*`, `barba2_*`): tantean quietas, se pegan navegando.
 
+## Vehículos del Kongo
+
+La República Libre del Kongo es el cosmético `ZCO_LIBRE`. Cuatro vehículos con `kgo_tierra.py` de kit común: verde de selva, barro de laterita, guardas de tela kuba (`kuba`), cobre a la
+vista en cruces de Katanga (`cruceta`), clavos de nkisi nkondi que además frenan drones (`nkondi`), el ojo de vidrio (`nkisi`), pantógrafo para cargar de la línea de Inga
+(`pantografo`, `huesos_pant`, `pose_pant`), bidones, bultos, tambor `lokole` y lámparas de minero.
+
+- `kgo_motorizada.py`, el Fula-Fula: camión colectivo de seis ruedas, con la milicia tirando por las ventanillas y dos cañones de 23 mm.
+- `kgo_mecanizada.py`, el Creuseur: cargadora de mina articulada (`frente` gira en la articulación). El balde (`balde`) es el escudo y se levanta en el ataque.
+- `kgo_tanque_ligero.py`, la Mami Wata: casco de piragua con dos hélices, cañón de 57 mm y el espejo del láser (`espejo`, `haz`).
+- `kgo_tanque_medio.py`, el Nkondi: cañón de riel de cobre, proa y torre cubiertas de clavos.
+
+El color del barro es por material: `bc` en `MATS` (si falta, el marrón de siempre).
+
 ## Hijos del Cóndor
 
 `nas_hijos_del_condor.py` es el transporte de los paracaidistas del NAS y también su avión de transporte (`NAS_transport_plane_entity`). Cuatro rotores basculantes y seis
