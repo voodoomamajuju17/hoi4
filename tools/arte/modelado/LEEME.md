@@ -16,7 +16,7 @@ Hace falta Blender como módulo de Python (solo para modelar; el build del mod n
 
 Módulos: nre_castrum, fcu_monopoly, hsn_kraken, apf_zimbabue, zwe_hetman, zwm_pozo, zal_stonehenge, zwb_sumauma, lib_motorizada, lib_mecanizada,
 rep_motorizada, csl_mecanizada, ori_mecanizada, zsl_mecanizada, zsl_tanque_ligero, zsl_motorizada, zsl_movil, zsl_blindado_ligero, zsl_marina, zsl_montana, zsl_artilleria,
-zsl_antitanque, zsl_antiaereo, zsl_fortaleza, efe_tanque_ligero, efe_tanque_medio, efe_mecanizada, efe_motorizada, efe_movil.
+zsl_antitanque, zsl_antiaereo, zsl_fortaleza, efe_tanque_ligero, efe_tanque_medio, efe_mecanizada, efe_motorizada, efe_movil, efe_gliptodonte.
 `reexportar.py <blend> <glb>` saca el GLB de nuevo sin hornear.
 Topes: 50 huesos con la raíz, 65.535 vértices por malla (el exportador la parte solo). Si una chapa no se ve, `hornear.py` avisa la línea.
 
@@ -95,6 +95,9 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   El Aguará (móvil, `efe_movil.py`) es caballería con montas robot: dos bestias de cuatro patas y tres articulaciones por pata, guardamontes blindados y jinete de poncho y casco
   cerrado. La cabeza es la ametralladora con su óptica, a propósito: con el cuello alto parecía una llama. `Manga` hace cuerpos lisos alrededor de una línea (patas, cuello, brazos,
   casco) y `coraza` les apoya una chapa curva; `pata` resuelve los cuatro huesos de cada pata a partir de dónde pisa y cuánto se inclina la canilla.
+  El Gliptodonte (unidad única, `efe_gliptodonte.py`) reemplazó a un domo de hexágonos lisos que se leía como tortuga. `Mosaico` siembra puntos sobre cualquier `Piel`, los acomoda
+  hasta que quedan parejos y le da a cada uno su placa; `roseta` la levanta y `borde` + `escudete` arman la fila en punta. Las placas nuevas (color hueso, a medio crecer) van solo a la
+  izquierda de la torre, por eso esas se modelan aparte del juego espejado. El camuflaje se reparte por placa con `tono`, para que los manchones agarren varias a la vez.
   Lo que va en un juego espejado comparte textura con el otro lado: si de un solo lado hay algo apoyado, su sombra aparece también del otro.
 - Lo que sale lejos del vehículo solo en una animación (una llama, un chorro) se modela metido adentro del casco y la pose lo corre a su lugar: el juego mide la malla
   en reposo para darle tamaño, y un chorro dibujado afuera lo achica todo.

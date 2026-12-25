@@ -32,7 +32,7 @@ ESCALA = {
     # 2026-12-19: los Mechas II y III por el alto (el cañón y la katana alargan la medida de "largo"): el Mecha I
     # queda de 7,9 de alto; el II, 8,4 y el III, 8,9, cada nivel un poco más grande
     "mecha_2": ("alto", 8.4), "mecha_3": ("alto", 8.9),
-    "gliptodonte": ("largo", 5.2), "onagro": ("largo", 5.2), "rocket_artillery": ("largo", 5.2),
+    "gliptodonte": ("largo", 5.8), "modern_armor": ("largo", 5.8), "onagro": ("largo", 5.2), "rocket_artillery": ("largo", 5.2),
     "armored_car": ("largo", 3.6), "mechanized": ("largo", 4.6), "amphibious_mechanized": ("largo", 4.6),
     "kiboko": ("largo", 4.6), "motorized": ("largo", 4.6), "centinela": ("largo", 4.0),
     "centinela_2": ("largo", 4.0), "centinela_3": ("largo", 4.4), "blindado_ligero": ("largo", 3.6), "artillery": ("largo", 4.2),
@@ -99,7 +99,7 @@ def _sin_escala_propia(bloque: str) -> str:
 # 2026-12-25: una unidad de tierra sin estado `defend` se queda en reposo cuando la atacan (visto con los tanques del EFE el
 # 2026-11-23, que lo arreglaron a mano). Acá se completa para todas: al defender y al apoyar usan el ataque, con sus fogonazos.
 TIERRA = {"infantry", "marine", "mountaineers", "paratrooper", "cavalry", "light_armor", "medium_armor", "heavy_armor", "land_cruiser", "mecha",
-          "mecha_2", "mecha_3", "gliptodonte", "onagro", "rocket_artillery", "armored_car", "mechanized", "amphibious_mechanized", "kiboko", "motorized", "centinela",
+          "mecha_2", "mecha_3", "gliptodonte", "modern_armor", "onagro", "rocket_artillery", "armored_car", "mechanized", "amphibious_mechanized", "kiboko", "motorized", "centinela",
           "centinela_2", "centinela_3", "artillery", "anti_tank", "anti_air", "railway_gun", "dragon_del_canal", "hijos_del_condor"}
 
 
@@ -300,6 +300,8 @@ SPRITES = {
     "mechanized": ["mechanized"], "armored_car": ["armored_car"], "light_armor": ["light_armor"],
     # 2026-12-25: los cohetes tienen sprite propio (el Onagro de la NRE); los demás, su artillería
     "rocket_artillery": ["rocket_artillery", "artillery"],
+    # 2026-12-25: el tanque moderno es solo del EFE y es el Gliptodonte; en los demás, su tanque pesado
+    "modern_armor": ["modern_armor", "heavy_armor", "medium_armor"],
     "medium_armor": ["medium_armor"], "artillery": ["artillery"], "anti_tank": ["anti_tank"],
     "anti_air": ["anti_air"], "light_plane": ["light_plane", "fighter"],
     "medium_plane": ["medium_plane", "tactical_bomber"], "cas": ["cas"], "naval_bomber": ["naval_bomber"],
@@ -339,7 +341,8 @@ FAMILIAS: list[tuple[tuple[str, ...], list[str]]] = [
     # 2026-12-09: el crucero terrestre (land_cruiser_armor, Götterdämmerung) caía en la regla de "cruiser" y se
     # dibujaba con el crucero ligero (un barco); él y el superpesado usan la fortaleza terrestre de cada nación
     (("land_cruiser", "super_heavy_tank", "super_heavy_armor"), ["land_cruiser", "heavy_armor", "medium_armor"]),
-    (("heavy_tank", "heavy_armor", "modern_tank", "modern_armor"), ["heavy_armor", "medium_armor"]),
+    (("modern_tank", "modern_armor", "modern_sp"), ["modern_armor", "heavy_armor", "medium_armor"]),
+    (("heavy_tank", "heavy_armor"), ["heavy_armor", "medium_armor"]),
     (("amphibious_tank", "amphibious_armor"), ["amphibious_mechanized", "light_armor"]),
     (("light_tank", "light_armor"), ["light_armor"]),
     (("medium_tank", "medium_armor"), ["medium_armor", "light_armor"]),

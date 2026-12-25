@@ -235,6 +235,18 @@ def armar(obra):
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(50), island_margin=0.0, scale_to_bounds=False)
     bpy.ops.uv.average_islands_scale()
+    chico = getattr(obra, "uv_chico", {})              # material -> factor: lo que casi no se ve ocupa menos textura (sus piezas no comparten isla con otras)
+    if chico:
+        bpy.ops.object.mode_set(mode="OBJECT")
+        uv = np.empty(len(me.loops) * 2)
+        me.uv_layers.active.data.foreach_get("uv", uv)
+        for i, p in enumerate(me.polygons):
+            if m[i] in chico:
+                uv[2 * p.loop_start:2 * (p.loop_start + p.loop_total)] *= chico[m[i]]
+        me.uv_layers.active.data.foreach_set("uv", uv)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.pack_islands(margin=0.0007, rotate=True, shape_method="CONCAVE")
     bpy.ops.object.mode_set(mode="OBJECT")
     uv = np.empty(len(me.loops) * 2)

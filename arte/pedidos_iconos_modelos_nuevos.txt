@@ -1,0 +1,694 @@
+# ÍCONOS NUEVOS: 46 pedidos (diciembre de 2026)
+# Cada pedido rehace un ícono del mod para que coincida con el modelo 3D nuevo.
+# Las referencias están numeradas del 1 al 46: el número del pedido es el número rojo de la lámina.
+# Entregar un PNG por pedido, 600x400 o más grande en la misma proporción (3:2), con fondo transparente y el nombre exacto.
+
+## 1
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ASC_destroyer_4
+filename: arma_ASC_destroyer_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/01_ASC_1.png, número 1  |  sueltas/01_arma_ASC_destroyer_4_REF.jpg
+subject: Equality-class Destroyer (Destructor clase Igualdad), a destroyer of the year 2100
+description: Repaint reference number 1 (sheet "01_ASC_1.png", or the single image "01_arma_ASC_destroyer_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Narrow low hull with sides sloping inwards (tumblehome), a single compact sensor tower instead of a bridge, one gun forward, a flat aft deck with a small red gantry at the stern.
+Colours: Bone-white armour plates over a graphite structure, small measured crimson stripes, black sensor bands. Crewless: no windows, no bridge glass, no people.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 2
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ASC_cruiser_4
+filename: arma_ASC_cruiser_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/01_ASC_1.png, número 2  |  sueltas/02_arma_ASC_cruiser_4_REF.jpg
+subject: Solidarity-class Cruiser (Crucero clase Solidaridad), a heavy cruiser of the year 2100
+description: Repaint reference number 2 (sheet "01_ASC_1.png", or the single image "02_arma_ASC_cruiser_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: All the gun turrets are forward, then one solid superstructure block as wide as the hull with a black-banded sensor tower, and a flat aft deck for drones with a red lattice gantry at the stern.
+Colours: Bone-white armour plates over a graphite structure, small measured crimson stripes, black sensor bands. Crewless: no windows, no bridge glass, no people.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 3
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ASC_capital_4
+filename: arma_ASC_capital_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/01_ASC_1.png, número 3  |  sueltas/03_arma_ASC_capital_4_REF.jpg
+subject: Karl Marx-class Battleship (Acorazado clase Karl Marx), a battleship of the year 2100
+description: Repaint reference number 3 (sheet "01_ASC_1.png", or the single image "03_arma_ASC_capital_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Four twin gun turrets, a belt of bone-white plates over a graphite hull and a single sensor tower amidships.
+Colours: Bone-white armour plates over a graphite structure, small measured crimson stripes, black sensor bands. Crewless: no windows, no bridge glass, no people.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 4
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ASC_carrier_4
+filename: arma_ASC_carrier_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/01_ASC_1.png, número 4  |  sueltas/04_arma_ASC_carrier_4_REF.jpg
+subject: Rosa Luxemburg-class Drone Carrier (Portadrones clase Rosa Luxemburgo), a aircraft carrier of the year 2100
+description: Repaint reference number 4 (sheet "01_ASC_1.png", or the single image "04_arma_ASC_carrier_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Full-length flat flight deck for unmanned aircraft with painted lines, two small sensor islands on one side, nobody aboard.
+Colours: Bone-white armour plates over a graphite structure, small measured crimson stripes, black sensor bands. Crewless: no windows, no bridge glass, no people.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 5
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ASC_submarine_4
+filename: arma_ASC_submarine_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/02_ASC_2.png, número 5  |  sueltas/05_arma_ASC_submarine_4_REF.jpg
+subject: Self-Management-class Submarine (Sumergible clase Autogestión), a submarine of the year 2100
+description: Repaint reference number 5 (sheet "02_ASC_2.png", or the single image "05_arma_ASC_submarine_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Smooth oval grey hull with a thin crimson line, a low sail blended into the hull, two propulsors at the stern and vehicle bays. No robot arms, no guns, no eye on the bow.
+Colours: Bone-white armour plates over a graphite structure, small measured crimson stripes, black sensor bands. Crewless: no windows, no bridge glass, no people.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 6
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ASC_light_plane_6
+filename: arma_ASC_light_plane_6.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/02_ASC_2.png, número 6  |  sueltas/06_arma_ASC_light_plane_6_REF.jpg
+subject: Swarm Interceptor (Interceptor Enjambre), a fighter of the year 2100
+description: Repaint reference number 6 (sheet "02_ASC_2.png", or the single image "06_arma_ASC_light_plane_6_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Pilotless symmetric dart: faceted body, mid-mounted delta wing, four fins in an X (red outside), four air intakes and one square vectoring nozzle. A single aircraft, no fans in the wings.
+Colours: Bone-white armour plates over a graphite structure, small measured crimson stripes, black sensor bands. Crewless: no windows, no bridge glass, no people.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view in flight, landing gear up.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 7
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ASC_medium_plane_5
+filename: arma_ASC_medium_plane_5.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/02_ASC_2.png, número 7  |  sueltas/07_arma_ASC_medium_plane_5_REF.jpg
+subject: Plenum Bomber (Bombardero Pleno), a medium bomber of the year 2100
+description: Repaint reference number 7 (sheet "02_ASC_2.png", or the single image "07_arma_ASC_medium_plane_5_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Flying arsenal: a wide gull-shaped (double-V) flying wing with no tail and no cockpit, rows of vertical launch cell hatches on its back, small upturned winglets, one of them red.
+Colours: Bone-white armour plates over a graphite structure, small measured crimson stripes, black sensor bands. Crewless: no windows, no bridge glass, no people.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view in flight, landing gear up.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 8
+ASSET_REQUEST
+type: weapon_icon
+id: arma_EFE_gliptodonte
+filename: arma_EFE_gliptodonte.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/03_EFE_1.png, número 8  |  sueltas/08_arma_EFE_gliptodonte_REF.jpg
+subject: Glyptodon (Gliptodonte), a heavy main battle tank of the year 2100
+description: Repaint reference number 8 (sheet "03_EFE_1.png", or the single image "08_arma_EFE_gliptodonte_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Low, wide heavy tank whose hull and turret close into one single carapace curve. Armour is a mosaic of irregular bone-like rosette plates (mostly six-sided, none identical, each with a raised centre), in three greens; three newly grown plates on the left of the turret are bare bone colour. A row of pointed bronze-edged scutes hangs along the hull and around the turret base. The gun sleeve is made of rings of overlapping plates, like the tail of a glyptodon, and ends in a thick ribbed muzzle brake. Two horizontal culture tanks across the stern. It is a tank, not a turtle: no face, no eyes, no legs.
+Colours: Olive, dark green and light olive camouflage on smooth cast "bio-steel", thin unpainted bronze edges, a small painted ochre laurel wreath. No glowing sap, no leaves, no animal shapes.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view at almost ground level, like the vehicles in the style sheet.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 9
+ASSET_REQUEST
+type: weapon_icon
+id: arma_EFE_light_tank_4
+filename: arma_EFE_light_tank_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/03_EFE_1.png, número 9  |  sueltas/09_arma_EFE_light_tank_4_REF.jpg
+subject: Caiman Tank (Tanque Yacaré), a light tank of the year 2100
+description: Repaint reference number 9 (sheet "03_EFE_1.png", or the single image "09_arma_EFE_light_tank_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: "Yacare" amphibious light tank: boat-shaped hull with a long sloping bow and folded wave breaker, low split turret with a 57 mm autocannon set high in the slot between two optics housings, keeled plates along its back. One normal pair of tracks.
+Colours: Olive, dark green and light olive camouflage on smooth cast "bio-steel", thin unpainted bronze edges, a small painted ochre laurel wreath. No glowing sap, no leaves, no animal shapes.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view at almost ground level, like the vehicles in the style sheet.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 10
+ASSET_REQUEST
+type: weapon_icon
+id: arma_EFE_medium_tank_4
+filename: arma_EFE_medium_tank_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/03_EFE_1.png, número 10  |  sueltas/10_arma_EFE_medium_tank_4_REF.jpg
+subject: Jaguar Tank (Tanque Yaguareté), a medium tank of the year 2100
+description: Repaint reference number 10 (sheet "03_EFE_1.png", or the single image "10_arma_EFE_medium_tank_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: "Yaguarete" medium tank: smooth cast hull and rounded turret set towards the rear, overlapping armour scales with bronze edges on bow and turret, long 140 mm gun with a segmented thermal sleeve, remote machine gun, flat side skirts. One normal pair of tracks.
+Colours: Olive, dark green and light olive camouflage on smooth cast "bio-steel", thin unpainted bronze edges, a small painted ochre laurel wreath. No glowing sap, no leaves, no animal shapes.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view at almost ground level, like the vehicles in the style sheet.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 11
+ASSET_REQUEST
+type: weapon_icon
+id: arma_EFE_mechanized_3
+filename: arma_EFE_mechanized_3.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/03_EFE_1.png, número 11  |  sueltas/11_arma_EFE_mechanized_3_REF.jpg
+subject: Capybara Carrier (Blindado Carpincho), a tracked infantry fighting vehicle of the year 2100
+description: Repaint reference number 11 (sheet "03_EFE_1.png", or the single image "11_arma_EFE_mechanized_3_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: "Carpincho" infantry fighting vehicle: tall blunt nose with overlapping scales, long raised back, small unmanned turret with two parallel 30 mm autocannons, a quadcopter drone resting on a round pad on the roof, flat side skirts.
+Colours: Olive, dark green and light olive camouflage on smooth cast "bio-steel", thin unpainted bronze edges, a small painted ochre laurel wreath. No glowing sap, no leaves, no animal shapes.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view at almost ground level, like the vehicles in the style sheet.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 12
+ASSET_REQUEST
+type: weapon_icon
+id: arma_EFE_motorized_2
+filename: arma_EFE_motorized_2.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/04_EFE_2.png, número 12  |  sueltas/12_arma_EFE_motorized_2_REF.jpg
+subject: Rhea Carrier (Transporte Ñandú), a six-wheeled troop carrier of the year 2100
+description: Repaint reference number 12 (sheet "04_EFE_2.png", or the single image "12_arma_EFE_motorized_2_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: "Nandu" six-wheeled carrier: very high ground clearance, big agricultural tyres, split two-pane windshield, small overlapping scales on the sides like plumage, a tall telescopic mast with a sensor head on the front roof, remote machine gun, roof rack.
+Colours: Olive, dark green and light olive camouflage on smooth cast "bio-steel", thin unpainted bronze edges, a small painted ochre laurel wreath. No glowing sap, no leaves, no animal shapes.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view at almost ground level, like the vehicles in the style sheet.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 13
+ASSET_REQUEST
+type: weapon_icon
+id: arma_EFE_destroyer_4
+filename: arma_EFE_destroyer_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/04_EFE_2.png, número 13  |  sueltas/13_arma_EFE_destroyer_4_REF.jpg
+subject: River-class Destroyer (Destructor clase Río), a destroyer of the year 2100
+description: Repaint reference number 13 (sheet "04_EFE_2.png", or the single image "13_arma_EFE_destroyer_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Slim flush-deck missile destroyer with a tall fin-shaped mast (sloping front, vertical back) on a stepped base and two small outrigger floats at the stern.
+Colours: Olive, dark green and light olive camouflage on smooth cast "bio-steel", thin unpainted bronze edges, a small painted ochre laurel wreath. No glowing sap, no leaves, no animal shapes.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 14
+ASSET_REQUEST
+type: weapon_icon
+id: arma_EFE_cruiser_4
+filename: arma_EFE_cruiser_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/04_EFE_2.png, número 14  |  sueltas/14_arma_EFE_cruiser_4_REF.jpg
+subject: Pampa-class Cruiser (Crucero clase Pampa), a heavy cruiser of the year 2100
+description: Repaint reference number 14 (sheet "04_EFE_2.png", or the single image "14_arma_EFE_cruiser_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Missile cruiser: eight pairs of large inclined missile tubes along both sides, a field of vertical launch cells forward, only one gun turret, tall fin-shaped mast.
+Colours: Olive, dark green and light olive camouflage on smooth cast "bio-steel", thin unpainted bronze edges, a small painted ochre laurel wreath. No glowing sap, no leaves, no animal shapes.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 15
+ASSET_REQUEST
+type: weapon_icon
+id: arma_EFE_light_plane_6
+filename: arma_EFE_light_plane_6.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/04_EFE_2.png, número 15  |  sueltas/15_arma_EFE_light_plane_6_REF.jpg
+subject: Harpy Flyer (Volador Harpía), a fighter of the year 2100
+description: Repaint reference number 15 (sheet "04_EFE_2.png", or the single image "15_arma_EFE_light_plane_6_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Tilt-engine jet: slim knife-like fuselage with a framed cockpit, swept wings with one big engine nacelle at each wingtip, a lift fan behind the cockpit, single tail fin.
+Colours: Olive, dark green and light olive camouflage on smooth cast "bio-steel", thin unpainted bronze edges, a small painted ochre laurel wreath. No glowing sap, no leaves, no animal shapes.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view in flight, landing gear up.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 16
+ASSET_REQUEST
+type: weapon_icon
+id: arma_FCU_destroyer_4
+filename: arma_FCU_destroyer_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/05_FCU_1.png, número 16  |  sueltas/16_arma_FCU_destroyer_4_REF.jpg
+subject: Ledger-class Destroyer (Destructor clase Ledger), a destroyer of the year 2100
+description: Repaint reference number 16 (sheet "05_FCU_1.png", or the single image "16_arma_FCU_destroyer_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Wave-piercing bow, sides sloping inwards, two railgun turrets forward, one faceted deckhouse with an enclosed diamond-shaped mast.
+Colours: Naval grey-blue and silver over navy blue, very little gold on edges only. American navy heritage with a corporate budget. Not a yacht: no white terraces, no neon.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 17
+ASSET_REQUEST
+type: weapon_icon
+id: arma_FCU_cruiser_4
+filename: arma_FCU_cruiser_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/05_FCU_1.png, número 17  |  sueltas/17_arma_FCU_cruiser_4_REF.jpg
+subject: Merger-class Cruiser (Crucero clase Merger), a heavy cruiser of the year 2100
+description: Repaint reference number 17 (sheet "05_FCU_1.png", or the single image "17_arma_FCU_cruiser_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Three twin railgun turrets, a long faceted deckhouse with two enclosed diamond-shaped masts and a row of missile launchers along the side.
+Colours: Naval grey-blue and silver over navy blue, very little gold on edges only. American navy heritage with a corporate budget. Not a yacht: no white terraces, no neon.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 18
+ASSET_REQUEST
+type: weapon_icon
+id: arma_FCU_capital_4
+filename: arma_FCU_capital_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/05_FCU_1.png, número 18  |  sueltas/18_arma_FCU_capital_4_REF.jpg
+subject: Castellane-class Battleship (Acorazado clase Castellane), a battleship of the year 2100
+description: Repaint reference number 18 (sheet "05_FCU_1.png", or the single image "18_arma_FCU_capital_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Three triple railgun turrets, a monumental faceted command tower with a diamond-shaped mast, heavy missile launchers amidships.
+Colours: Naval grey-blue and silver over navy blue, very little gold on edges only. American navy heritage with a corporate budget. Not a yacht: no white terraces, no neon.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 19
+ASSET_REQUEST
+type: weapon_icon
+id: arma_FCU_carrier_4
+filename: arma_FCU_carrier_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/06_FCU_2.png, número 19  |  sueltas/19_arma_FCU_carrier_4_REF.jpg
+subject: Meridian-class Carrier (Portaaviones clase Meridian), a aircraft carrier of the year 2100
+description: Repaint reference number 19 (sheet "06_FCU_2.png", or the single image "19_arma_FCU_carrier_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Supercarrier with an angled flight deck, four catapults, a small island far aft with a diamond-shaped mast and a few jets parked.
+Colours: Naval grey-blue and silver over navy blue, very little gold on edges only. American navy heritage with a corporate budget. Not a yacht: no white terraces, no neon.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 20
+ASSET_REQUEST
+type: weapon_icon
+id: arma_FCU_submarine_4
+filename: arma_FCU_submarine_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/06_FCU_2.png, número 20  |  sueltas/20_arma_FCU_submarine_4_REF.jpg
+subject: Silent Partner-class Submarine (Sumergible clase Silent Partner), a submarine of the year 2100
+description: Repaint reference number 20 (sheet "06_FCU_2.png", or the single image "20_arma_FCU_submarine_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Round grey-blue hull, faceted sail, a raised cargo hump behind it with missile hatches, X-shaped rudders and a shrouded propulsor. No deck guns, no glass dome.
+Colours: Naval grey-blue and silver over navy blue, very little gold on edges only. American navy heritage with a corporate budget. Not a yacht: no white terraces, no neon.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 21
+ASSET_REQUEST
+type: weapon_icon
+id: arma_HSN_destroyer_4
+filename: arma_HSN_destroyer_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/07_HSN_1.png, número 21  |  sueltas/21_arma_HSN_destroyer_4_REF.jpg
+subject: Underwriter-class Escort (Escolta clase Asegurador), a destroyer of the year 2100
+description: Repaint reference number 21 (sheet "07_HSN_1.png", or the single image "21_arma_HSN_destroyer_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Armed offshore supply vessel: very high inverted bow, cream bridge right at the front, long low working deck behind it with containerised missile modules, trident-shaped mast.
+Colours: Dark petrol-blue hull with bronze straps and a red lower hull, cream superstructure, teak forecastle, weathered armoured cargo-ship look.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 22
+ASSET_REQUEST
+type: weapon_icon
+id: arma_HSN_cruiser_4
+filename: arma_HSN_cruiser_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/07_HSN_1.png, número 22  |  sueltas/22_arma_HSN_cruiser_4_REF.jpg
+subject: Strait-class Cruiser (Crucero clase Estrecho), a heavy cruiser of the year 2100
+description: Repaint reference number 22 (sheet "07_HSN_1.png", or the single image "22_arma_HSN_cruiser_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Armoured cargo ship: high bow, one twin turret at each end, two trident-shaped cargo masts with an open hold of containers between them.
+Colours: Dark petrol-blue hull with bronze straps and a red lower hull, cream superstructure, teak forecastle, weathered armoured cargo-ship look.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 23
+ASSET_REQUEST
+type: weapon_icon
+id: arma_HSN_capital_4
+filename: arma_HSN_capital_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/07_HSN_1.png, número 23  |  sueltas/23_arma_HSN_capital_4_REF.jpg
+subject: Sovereign Current-class Capital Ship (Buque Capital clase Corriente Soberana), a battleship of the year 2100
+description: Repaint reference number 23 (sheet "07_HSN_1.png", or the single image "23_arma_HSN_capital_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Armoured cargo battleship: three triple turrets, a narrow citadel with cream bridge and trident masts, containers stowed along its flanks as spaced armour.
+Colours: Dark petrol-blue hull with bronze straps and a red lower hull, cream superstructure, teak forecastle, weathered armoured cargo-ship look.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 24
+ASSET_REQUEST
+type: weapon_icon
+id: arma_HSN_carrier_4
+filename: arma_HSN_carrier_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/08_HSN_2.png, número 24  |  sueltas/24_arma_HSN_carrier_4_REF.jpg
+subject: Tradewind-class Carrier (Portaaviones clase Alisio), a aircraft carrier of the year 2100
+description: Repaint reference number 24 (sheet "08_HSN_2.png", or the single image "24_arma_HSN_carrier_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: A giant container ship with a flight deck built on top: open sides full of containers, the bow ends in a ski-jump ramp, a small island with a trident mast.
+Colours: Dark petrol-blue hull with bronze straps and a red lower hull, cream superstructure, teak forecastle, weathered armoured cargo-ship look.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 25
+ASSET_REQUEST
+type: weapon_icon
+id: arma_HSN_submarine_4
+filename: arma_HSN_submarine_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/08_HSN_2.png, número 25  |  sueltas/25_arma_HSN_submarine_4_REF.jpg
+subject: Corsair-class Raider (Sumergible clase Corsario), a submarine of the year 2100
+description: Repaint reference number 25 (sheet "08_HSN_2.png", or the single image "25_arma_HSN_submarine_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Wide cargo submarine, grey-petrol with a red belly, a long low sail, container hatches along its back and two shrouded propellers. No deck guns, no flags.
+Colours: Dark petrol-blue hull with bronze straps and a red lower hull, cream superstructure, teak forecastle, weathered armoured cargo-ship look.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 26
+ASSET_REQUEST
+type: weapon_icon
+id: arma_NAS_light_plane_6
+filename: arma_NAS_light_plane_6.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/09_NAS_1.png, número 26  |  sueltas/26_arma_NAS_light_plane_6_REF.jpg
+subject: Kuntur Glider-Fighter (Caza-Planeador Kuntur), a fighter of the year 2100
+description: Repaint reference number 26 (sheet "09_NAS_1.png", or the single image "26_arma_NAS_light_plane_6_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: High-altitude canard delta: cream body with dark canopy, turquoise canards, two engines, the trailing edge of the wing cut in steps like Andean terraces, woven stepped band on the twin fins.
+Colours: Stone cream, slate grey and worn turquoise, stepped woven Andean bands, a small sun emblem. No feathers, no beak, no bird shape, no gold body.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view in flight, landing gear up.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 27
+ASSET_REQUEST
+type: weapon_icon
+id: arma_NAS_medium_plane_5
+filename: arma_NAS_medium_plane_5.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/09_NAS_1.png, número 27  |  sueltas/27_arma_NAS_medium_plane_5_REF.jpg
+subject: Inti Solar Bomber (Bombardero Solar Inti), a medium bomber of the year 2100
+description: Repaint reference number 27 (sheet "09_NAS_1.png", or the single image "27_arma_NAS_medium_plane_5_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Very wide curved crescent wing covered in dark solar cells, a slim central gondola with a glazed nose, a long tail boom, four pusher propellers on the trailing edge.
+Colours: Stone cream, slate grey and worn turquoise, stepped woven Andean bands, a small sun emblem. No feathers, no beak, no bird shape, no gold body.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view in flight, landing gear up.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 28
+ASSET_REQUEST
+type: weapon_icon
+id: arma_NRE_destroyer_4
+filename: arma_NRE_destroyer_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/10_NRE_1.png, número 28  |  sueltas/28_arma_NRE_destroyer_4_REF.jpg
+subject: Liburna-class Destroyer (Destructor clase Liburna), a destroyer of the year 2100
+description: Repaint reference number 28 (sheet "10_NRE_1.png", or the single image "28_arma_NRE_destroyer_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Low, long and sharp axe-like bow; a banded armoured turret, a row of four launchers and the family feature: a big armoured arch standing astride the ship near the stern, with sensors on top.
+Colours: Black iron, blood-red panels, dull bronze edges, a little travertine. Roman engineering, not costume: no eagle heads, no temples, no statues, no oars, no shields, no helmet crests.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 29
+ASSET_REQUEST
+type: weapon_icon
+id: arma_NRE_cruiser_4
+filename: arma_NRE_cruiser_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/10_NRE_1.png, número 29  |  sueltas/29_arma_NRE_cruiser_4_REF.jpg
+subject: Trireme-class Cruiser (Crucero clase Trirreme), a heavy cruiser of the year 2100
+description: Repaint reference number 29 (sheet "10_NRE_1.png", or the single image "29_arma_NRE_cruiser_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: A long raised gallery on arches, like an aqueduct, runs along the middle of the ship with a launcher inside each arch; axe bow with a turret, armoured sensor arch aft.
+Colours: Black iron, blood-red panels, dull bronze edges, a little travertine. Roman engineering, not costume: no eagle heads, no temples, no statues, no oars, no shields, no helmet crests.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 30
+ASSET_REQUEST
+type: weapon_icon
+id: arma_NRE_capital_4
+filename: arma_NRE_capital_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/10_NRE_1.png, número 30  |  sueltas/30_arma_NRE_capital_4_REF.jpg
+subject: Augustus-class Battleship (Acorazado clase Augustus), a battleship of the year 2100
+description: Repaint reference number 30 (sheet "10_NRE_1.png", or the single image "30_arma_NRE_capital_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Three triple turrets stepped one above the other, climbing up to the big armoured arch; launchers and a low aircraft deck aft; axe bow, blood-red armour belt.
+Colours: Black iron, blood-red panels, dull bronze edges, a little travertine. Roman engineering, not costume: no eagle heads, no temples, no statues, no oars, no shields, no helmet crests.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 31
+ASSET_REQUEST
+type: weapon_icon
+id: arma_NRE_carrier_4
+filename: arma_NRE_carrier_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/10_NRE_1.png, número 31  |  sueltas/31_arma_NRE_carrier_4_REF.jpg
+subject: Victoria-class Carrier (Portaaviones clase Victoria), a aircraft carrier of the year 2100
+description: Repaint reference number 31 (sheet "10_NRE_1.png", or the single image "31_arma_NRE_carrier_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Two decks: the upper one for landing; under its front edge three arched hangar gates open onto a lower bow deck for take-off. Island shaped like an armoured arch.
+Colours: Black iron, blood-red panels, dull bronze edges, a little travertine. Roman engineering, not costume: no eagle heads, no temples, no statues, no oars, no shields, no helmet crests.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 32
+ASSET_REQUEST
+type: weapon_icon
+id: arma_NRE_submarine_4
+filename: arma_NRE_submarine_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/11_NRE_2.png, número 32  |  sueltas/32_arma_NRE_submarine_4_REF.jpg
+subject: Neptunus-class Submarine (Sumergible clase Neptuno), a submarine of the year 2100
+description: Repaint reference number 32 (sheet "11_NRE_2.png", or the single image "32_arma_NRE_submarine_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Hull covered in overlapping bands like segmented armour, the sail is a thin open arch with a mini-submarine docked under it, a stabilising ring around the tail. No crest, no fins with feathers.
+Colours: Black iron, blood-red panels, dull bronze edges, a little travertine. Roman engineering, not costume: no eagle heads, no temples, no statues, no oars, no shields, no helmet crests.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 33
+ASSET_REQUEST
+type: weapon_icon
+id: arma_NRE_light_plane_6
+filename: arma_NRE_light_plane_6.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/11_NRE_2.png, número 33  |  sueltas/33_arma_NRE_light_plane_6_REF.jpg
+subject: Aquila Fighter (Caza Aquila), a fighter of the year 2100
+description: Repaint reference number 33 (sheet "11_NRE_2.png", or the single image "33_arma_NRE_light_plane_6_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Single-engine double delta: long blade-like nose that opens abruptly into the wing, two arched air intakes beside the cockpit, segmented red bands on the spine, tall fin, bronze wingtip rails.
+Colours: Black iron, blood-red panels, dull bronze edges, a little travertine. Roman engineering, not costume: no eagle heads, no temples, no statues, no oars, no shields, no helmet crests.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view in flight, landing gear up.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 34
+ASSET_REQUEST
+type: weapon_icon
+id: arma_NRE_medium_plane_5
+filename: arma_NRE_medium_plane_5.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/11_NRE_2.png, número 34  |  sueltas/34_arma_NRE_medium_plane_5_REF.jpg
+subject: Jupiter Bomber (Bombardero Júpiter), a medium bomber of the year 2100
+description: Repaint reference number 34 (sheet "11_NRE_2.png", or the single image "34_arma_NRE_medium_plane_5_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Crescent wing, thick at the root, with six engines buried inside breathing through an arcade of six arched intakes on the leading edge; high T-tail, glazed nose, banded spine, tail turret.
+Colours: Black iron, blood-red panels, dull bronze edges, a little travertine. Roman engineering, not costume: no eagle heads, no temples, no statues, no oars, no shields, no helmet crests.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view in flight, landing gear up.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 35
+ASSET_REQUEST
+type: weapon_icon
+id: arma_SHD_destroyer_4
+filename: arma_SHD_destroyer_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/12_SHD_1.png, número 35  |  sueltas/35_arma_SHD_destroyer_4_REF.jpg
+subject: Meide-class Destroyer (Quzhujian clase Meide), a destroyer of the year 2100
+description: Repaint reference number 35 (sheet "12_SHD_1.png", or the single image "35_arma_SHD_destroyer_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Stealth trimaran: very slim central hull with a wave-piercing bow, two side hulls, low faceted superstructure with an enclosed mast.
+Colours: Dark steel grey, worn jade green and light markings, small emblem. No dragon heads, no monster mouths.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 36
+ASSET_REQUEST
+type: weapon_icon
+id: arma_SHD_cruiser_4
+filename: arma_SHD_cruiser_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/12_SHD_1.png, número 36  |  sueltas/36_arma_SHD_cruiser_4_REF.jpg
+subject: Chengshi-class Cruiser (Xunyangjian clase Chengshi), a heavy cruiser of the year 2100
+description: Repaint reference number 36 (sheet "12_SHD_1.png", or the single image "36_arma_SHD_cruiser_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Arsenal ship with an axe bow, two twin turrets, a huge field of vertical launch cells amidships and faceted integrated masts.
+Colours: Dark steel grey, worn jade green and light markings, small emblem. No dragon heads, no monster mouths.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 37
+ASSET_REQUEST
+type: weapon_icon
+id: arma_SHD_capital_4
+filename: arma_SHD_capital_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/12_SHD_1.png, número 37  |  sueltas/37_arma_SHD_capital_4_REF.jpg
+subject: Jiaozheng Liu-class Battleship (Zhanliejian clase Jiaozheng Liu), a battleship of the year 2100
+description: Repaint reference number 37 (sheet "12_SHD_1.png", or the single image "37_arma_SHD_capital_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Three triple railgun turrets, two faceted integrated masts and a flat drone deck at the stern.
+Colours: Dark steel grey, worn jade green and light markings, small emblem. No dragon heads, no monster mouths.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 38
+ASSET_REQUEST
+type: weapon_icon
+id: arma_SHD_submarine_4
+filename: arma_SHD_submarine_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/13_SHD_2.png, número 38  |  sueltas/38_arma_SHD_submarine_4_REF.jpg
+subject: Hai Long-class Submarine (Qianting clase Hai Long), a submarine of the year 2100
+description: Repaint reference number 38 (sheet "13_SHD_2.png", or the single image "38_arma_SHD_submarine_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Teardrop hull with a missile back, sail blended into the hull, X-shaped rudders and a shrouded propulsor. No dragon mouth, no guns.
+Colours: Dark steel grey, worn jade green and light markings, small emblem. No dragon heads, no monster mouths.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 39
+ASSET_REQUEST
+type: weapon_icon
+id: arma_SHD_light_plane_6
+filename: arma_SHD_light_plane_6.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/13_SHD_2.png, número 39  |  sueltas/39_arma_SHD_light_plane_6_REF.jpg
+subject: Yan Fighter (Caza Yan), a fighter of the year 2100
+description: Repaint reference number 39 (sheet "13_SHD_2.png", or the single image "39_arma_SHD_light_plane_6_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Tailless ginkgo-leaf wing: long nose, wing with two breaks widening backwards, three engines side by side, whole wingtips that rotate, jade markings. Large for a fighter.
+Colours: Dark steel grey, worn jade green and light markings, small emblem. No dragon heads, no monster mouths.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view in flight, landing gear up.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 40
+ASSET_REQUEST
+type: weapon_icon
+id: arma_SHD_medium_plane_5
+filename: arma_SHD_medium_plane_5.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/13_SHD_2.png, número 40  |  sueltas/40_arma_SHD_medium_plane_5_REF.jpg
+subject: Hongyan Bomber (Bombardero Hongyan), a medium bomber of the year 2100
+description: Repaint reference number 40 (sheet "13_SHD_2.png", or the single image "40_arma_SHD_medium_plane_5_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Joined-wing bomber: the front wing sweeps back and the tail wing sweeps forward until they meet at the tips, forming a hollow diamond; two engines on the back, glazed nose like old bombers.
+Colours: Dark steel grey, worn jade green and light markings, small emblem. No dragon heads, no monster mouths.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view in flight, landing gear up.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 41
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ZJP_destroyer_4
+filename: arma_ZJP_destroyer_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/14_ZJP_1.png, número 41  |  sueltas/41_arma_ZJP_destroyer_4_REF.jpg
+subject: Kaze-class Destroyer (Destructor clase Kaze), a destroyer of the year 2100
+description: Repaint reference number 41 (sheet "14_ZJP_1.png", or the single image "41_arma_ZJP_destroyer_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: High forecastle then a step down to a low deck, two raked funnels, two railgun turrets, crossed missile boxes, a stacked-platform mast and a stern ramp with two unmanned boats.
+Colours: Indigo hull built in blocks with some primer-red and petrol replacement plates, Kure-grey superstructure, crane yellow details. No dragons, no temple roofs, no sea waves.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 42
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ZJP_cruiser_4
+filename: arma_ZJP_cruiser_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/14_ZJP_1.png, número 42  |  sueltas/42_arma_ZJP_cruiser_4_REF.jpg
+subject: Yokosuka-class Cruiser (Crucero clase Yokosuka), a heavy cruiser of the year 2100
+description: Repaint reference number 42 (sheet "14_ZJP_1.png", or the single image "42_arma_ZJP_cruiser_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: All three gun turrets forward, stacked-platform pagoda-like mast (military platforms, not a temple), low working deck aft with a yellow hammerhead crane, drones and containers.
+Colours: Indigo hull built in blocks with some primer-red and petrol replacement plates, Kure-grey superstructure, crane yellow details. No dragons, no temple roofs, no sea waves.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 43
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ZJP_capital_4
+filename: arma_ZJP_capital_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/14_ZJP_1.png, número 43  |  sueltas/43_arma_ZJP_capital_4_REF.jpg
+subject: Fuji-class Battleship (Acorazado clase Fuji), a battleship of the year 2100
+description: Repaint reference number 43 (sheet "14_ZJP_1.png", or the single image "43_arma_ZJP_capital_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Heir of the Yamato: two triple railgun turrets forward and one aft, strongly curved sheer line, eight-storey mast of stacked platforms with a T-shaped rangefinder, yellow hammerhead crane at the stern.
+Colours: Indigo hull built in blocks with some primer-red and petrol replacement plates, Kure-grey superstructure, crane yellow details. No dragons, no temple roofs, no sea waves.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 44
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ZJP_carrier_4
+filename: arma_ZJP_carrier_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/15_ZJP_2.png, número 44  |  sueltas/44_arma_ZJP_carrier_4_REF.jpg
+subject: Hiryu-class Drone Carrier (Portadrones clase Hiryū), a aircraft carrier of the year 2100
+description: Repaint reference number 44 (sheet "15_ZJP_2.png", or the single image "44_arma_ZJP_carrier_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Imperial-navy style: a hull with two open hangar storeys on top and the flight deck resting on pillars at both ends, bridge hidden under the front lip of the deck, funnels bent down towards the water, a red sun disc on the deck, tiny island.
+Colours: Indigo hull built in blocks with some primer-red and petrol replacement plates, Kure-grey superstructure, crane yellow details. No dragons, no temple roofs, no sea waves.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 45
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ZJP_submarine_4
+filename: arma_ZJP_submarine_4.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/15_ZJP_2.png, número 45  |  sueltas/45_arma_ZJP_submarine_4_REF.jpg
+subject: Kure Wolf-class Submarine (Sumergible clase Loba de Kure), a submarine of the year 2100
+description: Repaint reference number 45 (sheet "15_ZJP_2.png", or the single image "45_arma_ZJP_submarine_4_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Aircraft-carrying submarine: a cylindrical hangar with a round door on its back, sail offset to one side, a catapult rail running to the bow, some petrol-coloured hull sections with bronze straps.
+Colours: Indigo hull built in blocks with some primer-red and petrol replacement plates, Kure-grey superstructure, crane yellow details. No dragons, no temple roofs, no sea waves.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view from slightly above the deck, whole hull visible down to the keel, long and low, horizontal composition.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).
+
+## 46
+ASSET_REQUEST
+type: weapon_icon
+id: arma_ZJP_medium_plane_5
+filename: arma_ZJP_medium_plane_5.png
+size: 1536x1024 (o 600x400; siempre 3:2)
+transparent_background: true
+reference: laminas/15_ZJP_2.png, número 46  |  sueltas/46_arma_ZJP_medium_plane_5_REF.jpg
+subject: Tsuru Bomber (Bombardero Tsuru), a medium bomber of the year 2100
+description: Repaint reference number 46 (sheet "15_ZJP_2.png", or the single image "46_arma_ZJP_medium_plane_5_REF.jpg") as a Hearts of Iron IV equipment icon. KEEP THIS EXACT DESIGN: same silhouette, proportions, number and position of every gun, mast, wing, engine, wheel or track, same colours and paint scheme as in the reference. Do not redesign it, do not merge it with other references, do not add decoration.
+What makes it recognisable: Flying crane: very long thin high wing held by two yellow lattice struts, big propellers, a cream ship-bridge style cockpit and a cargo container as its bomb bay, twin tail.
+Colours: Indigo hull built in blocks with some primer-red and petrol replacement plates, Kure-grey superstructure, crane yellow details. No dragons, no temple roofs, no sea waves.
+Finish: detailed painterly military illustration, crisp panel lines and light weathering, soft studio light, strong silhouette readable at small size, same finish as "00_ESTILO.png" (copy only the finish, never its designs). Three-quarter front view in flight, landing gear up.
+Single object, centred, filling about 90% of the width, nothing cropped. Fully transparent background: no ground, no sea, no waves, no smoke, no shadow on the floor. No letters, no numbers, no watermark (leave the painted hull numbers and names of the reference out).

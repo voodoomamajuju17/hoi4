@@ -1293,15 +1293,16 @@ art:
 # pedido tiene que respetarlo (2026-10-04: "ya hay una imagen del gliptodonte,
 # un tanque gigante en forma de domo, en las loading screens").
 unique:
+  # 2026-12-25: el modelo 3D nuevo (tools/arte/modelado/efe_gliptodonte.py) reemplaza al domo de hexágonos lisos
   EFE_gliptodonte: >-
-    MATCH THE EXISTING DESIGN from the mod's loading screen "Glyptodon against the Condors" (do not invent a new
-    shape): a colossal, very wide, low tank whose whole upper body is a huge rounded DOME like a glyptodon or
-    armadillo shell, made of large interlocking HEXAGONAL armour plates in olive and moss green with darker seams,
-    some plates scorched and chipped; under the dome a broad, flat, boxy lower hull with thick segmented side skirts
-    covering wide tracks; a single very long, heavy main gun with a boxy mantlet mounted low at the front-left of the
-    dome, pointing forward; small hatches and sensor bumps on top of the dome. Dust, dry Patagonian grass around the
-    tracks are fine but keep the background transparent. Massive, slow, almost a moving hill; three-quarter front
-    view from slightly below so the dome looms.
+    MATCH THE 3D MODEL (assets/modelos/EFE_gliptodonte/vista.png), do not invent a new shape: a low, very wide heavy
+    main battle tank whose hull and turret close into one single carapace curve. The armour is a mosaic of irregular
+    bone-like rosette plates, mostly six-sided and none identical, each with a raised centre, in three greens; three
+    newly grown plates on the left of the turret are still bare bone colour. A row of pointed bronze-edged scutes hangs
+    along the hull and around the turret base. The gun sleeve is made of rings of overlapping plates, like the tail of
+    a glyptodon, and ends in a thick ribbed muzzle brake. A small golden laurel on the bow and on the turret side, two
+    horizontal culture tanks across the stern. It is a tank, not a turtle: no face, no eyes, no legs. Three-quarter
+    front view at almost ground level, transparent background.
   APF_kiboko: >-
     MATCH THE EXISTING DESIGN from the mod's loading screen "Kiboko against the Onager": a big eight-wheeled
     amphibious armoured vehicle with a boat-like sloped bow, high rounded sides in sandy ochre-beige paint with mud,

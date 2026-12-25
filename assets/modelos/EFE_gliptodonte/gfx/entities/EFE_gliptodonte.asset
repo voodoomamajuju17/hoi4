@@ -31,3 +31,13 @@ entity = {
     state = { name = "move" animation = "move" looping = yes }
     state = { name = "attack" animation = "attack" looping = yes }
 }
+
+# 2026-12-25: en el mapa el juego busca <TAG>_<sprite del batallón>_entity; el tanque moderno es solo del EFE y es el Gliptodonte
+entity = {
+    name = "EFE_modern_armor_entity"
+    pdxmesh = "EFE_gliptodonte_mesh"
+    default_state = "idle"
+    state = { name = "idle" animation = "idle" looping = yes }
+    state = { name = "move" animation = "move" looping = yes }
+    state = { name = "attack" animation = "attack" looping = yes }
+}

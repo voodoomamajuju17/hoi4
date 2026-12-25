@@ -3025,6 +3025,12 @@ def test_modelos_respaldo() -> None:
               and malla("NRE_rocket_artillery_entity") == [] and malla("EFE_rocket_artillery_entity") == malla("EFE_artillery_entity") != []
               and ('("rocket_artillery_brigade", "rocket_artillery")' in (REPO_ROOT / "tools/gen/emitters/unique_units.py").read_text(encoding="utf-8")),
               str((malla("NRE_rocket_artillery_entity"), malla("EFE_rocket_artillery_entity"))))
+        # 2026-12-25: lo mismo con el tanque moderno, que es solo del EFE: en el mapa salía el tanque pesado y no el Gliptodonte
+        check("el Gliptodonte tiene su propio nombre en el mapa y los demás dibujan el tanque moderno con su tanque pesado",
+              'name = "EFE_modern_armor_entity"' in (mod / "gfx/entities/EFE_gliptodonte.asset").read_text(encoding="utf-8-sig")
+              and malla("EFE_modern_armor_entity") == [] and malla("NRE_modern_armor_entity") == (malla("NRE_heavy_armor_entity") or malla("NRE_modern_armor_entity")) != []
+              and _re_search(r"\bmodern_armor = \{[^{}]*(?:\{[^{}]*\}[^{}]*)*?sprite = modern_armor\b", _para) is not None,
+              str((malla("NRE_modern_armor_entity"), malla("NRE_heavy_armor_entity"))))
         check("las listas del diseñador del juego (tanque pesado, bombardero estratégico) tienen modelo propio",
               _re_search(r"EFE = \{ heavy_tank_chassis = \{ pool = \{ weight = \d+ models = \{ EFE_medium_armor_entity \}", lista) is not None
               and "large_plane_airframe" in lista)
