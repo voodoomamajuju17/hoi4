@@ -571,9 +571,8 @@ def icono(tid: str) -> str:
 HUECO_CLARO = {"disabled": ("#8c969d", "#6c757c"), "pickable": ("#c3ccd1", "#97a3aa"), "picked": ("#f0cfa3", "#c99a66")}
 
 
-def _placa(estado: str, w=656, h=136, claro: bool = False) -> str:
-    """Placa de un rasgo (164x34 en el juego): hueco para la insignia a la izquierda y el nombre a la derecha.
-    claro=True: la de los roles de consejero (íconos negros), con el hueco claro."""
+def _placa(estado: str, w=656, h=136) -> str:
+    """Placa de un rasgo (164x34 en el juego): hueco para la insignia a la izquierda y el nombre a la derecha."""
     if estado == "disabled":
         cuerpo, borde, hueco, extra = ("#1b2026", "#12161a"), "#2d353d", "#101418", ""
     elif estado == "pickable":
@@ -586,13 +585,33 @@ def _placa(estado: str, w=656, h=136, claro: bool = False) -> str:
                  f'<path d="M{w - 58} 50 L{w - 36} 68 L{w - 58} 86" fill="none" stroke="#ffd9a8" stroke-width="7"/>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs>'
             f'<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{cuerpo[0]}"/>'
-            f'<stop offset="1" stop-color="{cuerpo[1]}"/></linearGradient>'
-            + (f'<linearGradient id="hc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{HUECO_CLARO[estado][0]}"/>'
-               f'<stop offset="1" stop-color="{HUECO_CLARO[estado][1]}"/></linearGradient>' if claro else "")
-            + f'</defs>'
+            f'<stop offset="1" stop-color="{cuerpo[1]}"/></linearGradient></defs>'
             f'<path d="M80 8 H{w - 14} L{w - 4} 18 V{h - 18} L{w - 14} {h - 8} H80 Z" fill="url(#g)" stroke="{borde}" stroke-width="5"/>'
-            f'<path d="M24 0 H120 L140 20 V{h - 20} L120 {h} H24 L4 {h - 20} V20 Z" fill="{"url(#hc)" if claro else hueco}" stroke="{borde}" stroke-width="6"/>'
+            f'<path d="M24 0 H120 L140 20 V{h - 20} L120 {h} H24 L4 {h - 20} V20 Z" fill="{hueco}" stroke="{borde}" stroke-width="6"/>'
             f'{extra}</svg>')
+
+
+# 2026-12-25 (captura: "esos íconos no están bien"): en la placa de consejero el juego pone el ícono con el centro a 17 px
+# del borde y a 27 de arriba, y el nombre desde los 48 px (la placa se ve de 242x50). El hueco de los rasgos (51 px de
+# ancho) dejaba el ícono en un rincón y el nombre montado en el borde: esta placa lleva una lengüeta angosta, a la medida.
+def _placa_consejero(estado: str, w=656, h=136) -> str:
+    cuerpo, borde, canto = {"disabled": (("#20262c", "#151a1f"), "#39434c", "#59646d"),
+                            "pickable": (("#24323a", "#172026"), "#5fb6c8", "#5fb6c8"),
+                            "picked": (("#7a4a22", "#3e220c"), "#f0b070", "#ffd9a8")}[estado]
+    a, b = HUECO_CLARO[estado]
+    y0, y1, x1 = 8, h - 2, 93                                       # la lengüeta va de 2 a 93: el centro del ícono cae en 46, 73
+    flecha = {"disabled": "", "pickable": f'<path d="M{w - 40} 50 L{w - 20} 71 L{w - 40} 92 Z" fill="#5fb6c8"/>',
+              "picked": f'<path d="M{w - 46} 52 L{w - 26} 71 L{w - 46} 90" fill="none" stroke="#ffd9a8" stroke-width="7"/>'}[estado]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs>'
+            f'<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{cuerpo[0]}"/><stop offset="1" stop-color="{cuerpo[1]}"/></linearGradient>'
+            f'<linearGradient id="hc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'
+            f'<clipPath id="k"><path d="M16 {y0} H{w - 14} L{w - 3} {y0 + 11} V{y1 - 11} L{w - 14} {y1} H16 L3 {y1 - 13} V{y0 + 13} Z"/></clipPath></defs>'
+            f'<g clip-path="url(#k)"><rect x="0" y="0" width="{w}" height="{h}" fill="url(#g)"/>'
+            f'<rect x="{x1}" y="{y0}" width="{w}" height="9" fill="#fff" opacity="0.05"/>'
+            f'<rect x="0" y="0" width="{x1}" height="{h}" fill="url(#hc)"/><rect x="0" y="{y0}" width="{x1}" height="9" fill="#fff" opacity="0.28"/>'
+            f'<rect x="{x1}" y="0" width="5" height="{h}" fill="{canto}"/><rect x="{x1 + 5}" y="0" width="9" height="{h}" fill="#000" opacity="0.35"/></g>'
+            f'<path d="M16 {y0} H{w - 14} L{w - 3} {y0 + 11} V{y1 - 11} L{w - 14} {y1} H16 L3 {y1 - 13} V{y0 + 13} Z" fill="none" stroke="{borde}" stroke-width="5"/>'
+            f'{flecha}</svg>')
 
 
 def _curvas(w: int, h: int, x0: int, semilla: int = 7) -> str:
@@ -626,18 +645,18 @@ def fondo(almirante: bool = False) -> str:
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs>'
             f'<radialGradient id="r" cx="0.62" cy="0.45" r="0.75"><stop offset="0" stop-color="#1a232b"/>'
             f'<stop offset="1" stop-color="#0a0e12"/></radialGradient>'
-            f'<linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a3138"/>'
-            f'<stop offset="1" stop-color="#20262c"/></linearGradient>'
+            f'<linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3beb0"/>'
+            f'<stop offset="1" stop-color="#aeaa9d"/></linearGradient>'
             f'<linearGradient id="cu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c07a3e" stop-opacity="0"/>'
             f'<stop offset="0.15" stop-color="#d89058"/><stop offset="0.85" stop-color="#d89058"/>'
             f'<stop offset="1" stop-color="#c07a3e" stop-opacity="0"/></linearGradient></defs>'
             f'<rect width="{w}" height="{h}" fill="url(#r)"/>{_curvas(w, h, lx)}{reja}'
-            # la carpeta del costado
+            # la carpeta del costado: papel de expediente (2026-12-25), porque el juego escribe ahí en negro
             f'<rect x="8" y="52" width="{lx - 12}" height="{h - 60}" fill="url(#l)" stroke="#11161a" stroke-width="2"/>'
             f'<path d="M{lx - 4} 52 V{h - 8}" stroke="#c07a3e" stroke-width="3"/>'
-            f'<rect x="8" y="52" width="{lx - 12}" height="112" fill="#161b20"/>'
-            f'<path d="M8 164 H{lx - 4}" stroke="#c07a3e" stroke-width="2" stroke-opacity="0.8"/>'
-            + "".join(f'<path d="M22 {y} H{lx - 20}" stroke="#ffffff" stroke-opacity="0.035"/>' for y in range(196, h - 110, 26))
+            f'<rect x="8" y="52" width="{lx - 12}" height="112" fill="#9aa09c"/><rect x="8" y="52" width="{lx - 12}" height="3" fill="#fff" opacity="0.25"/>'
+            f'<path d="M8 164 H{lx - 4}" stroke="#8a4f22" stroke-width="2"/>'
+            + "".join(f'<path d="M22 {y} H{lx - 20}" stroke="#2a2418" stroke-opacity="0.07"/>' for y in range(196, h - 110, 26))
             + f'<rect x="8" y="{h - 104}" width="{lx - 12}" height="96" fill="#14191d"/>'
             f'<path d="M8 {h - 104} H{lx - 4}" stroke="#c07a3e" stroke-width="2" stroke-opacity="0.8"/>'
             # la franja de los títulos de las columnas
@@ -657,7 +676,7 @@ def separador() -> str:
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs>'
             f'<linearGradient id="cu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d89058"/>'
             f'<stop offset="1" stop-color="#d89058" stop-opacity="0"/></linearGradient></defs>'
-            f'<rect x="0" y="6" width="{w}" height="{h - 12}" fill="#0b0f13" fill-opacity="0.55"/>'
+            f'<rect x="0" y="6" width="{w}" height="{h - 12}" fill="#7c776a" fill-opacity="0.3"/>'      # va sobre el papel, con letra negra
             f'<rect x="0" y="{h - 10}" width="{w}" height="5" fill="url(#cu)"/>'
             f'<rect x="0" y="6" width="10" height="{h - 12}" fill="#d89058"/></svg>')
 
@@ -677,7 +696,7 @@ def trabajos() -> list[dict]:
     t.append({"svg": fondo(True), "out": str(ven / "admiral_trait_tree_bg.png"), "w": 1340, "h": 778})
     for estado in ("disabled", "pickable", "picked"):
         t.append({"svg": _placa(estado), "out": str(ven / f"trait_{estado}.png"), "w": 656, "h": 136})
-        t.append({"svg": _placa(estado, claro=True), "out": str(ven / f"trait_adviser_{estado}.png"), "w": 656, "h": 136})
+        t.append({"svg": _placa_consejero(estado), "out": str(ven / f"trait_adviser_{estado}.png"), "w": 656, "h": 136})
     t.append({"svg": nuevo(), "out": str(ven / "trait_new.png"), "w": W, "h": H})
     t.append({"svg": separador(), "out": str(ven / "trait_separator.png"), "w": 960, "h": 80})
     return t
