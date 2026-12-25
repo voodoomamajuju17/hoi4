@@ -144,6 +144,18 @@ Quince aviones más (`<facción>_caza.py`, `<facción>_bombardero_medio.py`, `<f
 - Las ventanas sobre una proa curva van con `faja(..., "vidrio", t0, t1)`: una `chapa` es plana y se mete adentro del fuselaje.
 - El caza y el bombardero medio llevan dos entidades cada uno (`_fighter` y `_light_plane`; `_tactical_bomber` y `_medium_plane`): el empaquetado conserva las dos.
 
+## Fuerza aérea del Liberculto
+
+Tres drones, con `lib_aire.py` de kit común. La imaginería va en la pintura y en la función, no en la forma: la ranura de sensores es una cruz, los rótulos dicen NO PISAR
+(con la serpiente enroscada) y PROPIEDAD PRIVADA, y cada avión lleva el parágrafo del Evangelio del Contrato que le toca.
+
+- `lib_caza.py`, el Milei: cápsula en gota entre dos paneles radiadores en forma de patilla, que se inclinan al virar. Dos rotativas y cuatro misiles.
+- `lib_apoyo_cercano.py`, el Sembrador: doble larguero con hélices contrarrotativas atrás y cola en ojiva. Rotativa pesada abajo y ocho drones de un solo uso colgados del ala (`Salva`).
+- `lib_bombardero_medio.py`, la Mano Invisible: ala volante furtiva; cada punta se abre en cinco plumas, un hueso por pluma. Es su único bombardero y lleva cuatro entidades
+  (`_tactical_bomber`, `_medium_plane`, `_naval_bomber`, `_heavy_plane`).
+- `lib_aire.py`: `leyenda` (texto en esténcil), `no_pisar`, `cruz_sensor`, `boca_ojival`, `pegar` y las superficies `en_punta`, `en_lado`, `en_plano`, `en_alas`. Los rótulos van en el juego
+  `letras`, sin espejar, y su pintura lleva `pin=True`: si no, al hornear dejan la sombra del texto en el ala de enfrente.
+
 ## Hijos del Cóndor
 
 `nas_hijos_del_condor.py` es el transporte de los paracaidistas del NAS y también su avión de transporte (`NAS_transport_plane_entity`). Cuatro rotores basculantes y seis
