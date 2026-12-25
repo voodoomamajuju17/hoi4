@@ -20,7 +20,8 @@ MATS = _z.MATS | {
 }
 LETRAS.update({"A": LETRAS["Α"], "E": LETRAS["Ε"], "T": LETRAS["Τ"], "C": [(1, 1, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0)], "G": [(1, 1, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, .5), (1, .5, .55, .5)], "U": [(0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 1)],
                "R": [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, .5), (1, .5, 0, .5), (.45, .5, 1, 0)], "Y": [(0, 1, .5, .5), (1, 1, .5, .5), (.5, .5, .5, 0)], "É": [(1, 1, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0), (0, .5, .8, .5), (.35, 1.22, .8, 1.42)],
-               "F": [(1, 1, 0, 1), (0, 1, 0, 0), (0, .5, .8, .5)]})
+               "F": [(1, 1, 0, 1), (0, 1, 0, 0), (0, .5, .8, .5)], "P": [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, .45), (1, .45, 0, .45)], "H": [(0, 0, 0, 1), (1, 0, 1, 1), (0, .5, 1, .5)], "D": [(0, 0, 0, 1), (0, 1, .65, 1), (.65, 1, 1, .7), (1, .7, 1, .3), (1, .3, .65, 0), (.65, 0, 0, 0)],
+               "N": LETRAS["Ν"], "I": LETRAS["Ι"], "O": LETRAS["Ο"], "Ñ": [*LETRAS["Ν"], (.12, 1.28, .88, 1.28)], "Ú": [(0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 1), (.35, 1.22, .8, 1.42)]})
 
 
 # -- superficies de una sola pieza -----------------------------------------------------------------------------------
@@ -96,6 +97,22 @@ class Piel:
         if manija:
             s.cara(ym - a * .12, bm, e - .02).manija(0, 0, min(.6, a * .3))
 
+    def alto(s, y, z):
+        """El b del costado que está a la altura z."""
+        B = np.linspace(.12, .97, 110); return float(B[int(np.argmin([abs(s(y, b)[2] - z) + .02 * b for b in B]))])
+
+    def ventana(s, y0, y1, z0, z1, marco="arena_o", d=.11):
+        """Vidrio blindado curvo sobre el costado, entre las alturas z0 y z1."""
+        a, b, L = s.alto(y0, z0), s.alto(y0, z1), s.largo(y0); H = (b - a) * L
+        f = lambda c: lambda u, v, g: s(y0 - c + (y1 - y0 + 2 * c) * v, a + (c + (H - 2 * c) * (u + 1) / 2) / L, g)
+        lamina_curva(s.o, f(0), marco, False, 3, 2, .1); lamina_curva(s.o, f(d), "negro2", False, 3, 2, .115); lamina_curva(s.o, f(d * 1.5), "vidrio", False, 3, 2, .13)
+
+    def ventana_x(s, y0, y1, x0, x1, marco="arena_o", d=.13):
+        """Paño de parabrisas sobre la cara de adelante; y0 abajo (adelante), y1 arriba."""
+        L = float(np.linalg.norm(s.techo_p(y0, x0) - s.techo_p(y1, x0)))
+        f = lambda c: lambda u, v, g: s.techo_p(y0 + (y1 - y0) * (c + (L - 2 * c) * v) / L, x0 + c + (x1 - x0 - 2 * c) * (u + 1) / 2, g)
+        lamina_curva(s.o, f(0), marco, False, 3, 3, .1); lamina_curva(s.o, f(d), "negro2", False, 3, 3, .115); lamina_curva(s.o, f(d * 1.4), "vidrio", False, 3, 3, .13)
+
     def largo(s, y):
         return float(np.interp(-y, -s.ys, s.per))
 
@@ -151,6 +168,15 @@ def laurel_q(o, q, R, hojas=9, m="laurel"):
         T = [math.radians(-90 + s * g) for g in (4, 60, 118, 150)]
         for a, b in zip(T, T[1:]):
             poli(o, q, [p(R * .97, a), p(R * 1.03, a), p(R * 1.03, b), p(R * .97, b)], m, .004)
+
+
+def rotulo_c(o, q, txt, h, m="rotulo", g=.16, n=4):
+    """`rotulo` para superficies curvas: cada trazo va en `n` pedazos, así el medio no se hunde en la chapa."""
+    a, e = h * .62, h * g / 2; L = len(txt) * a * 1.45 - a * .45
+    for i, c in enumerate(txt):
+        for j, (x1, y1, x2, y2) in enumerate(LETRAS[c]):
+            p, r = (V([-L / 2 + i * a * 1.45 + x * a, (y - .5) * h]) for x, y in ((x1, y1), (x2, y2))); d = (r - p) / np.linalg.norm(r - p); w = V([-d[1], d[0]]) * e; p, r = p - d * e, r + d * e
+            K = [p + (r - p) * k / n for k in range(n + 1)]; o.malla([q(*(x + s * w), .001 * j) for x in K for s in (-1, 1)], [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(n)], m)
 
 
 def faldon(o, x, ys, z0, z1, m=("escama", "escama_o"), sale=.17, solape=.5, e=.1, caida=0., corte=.42):

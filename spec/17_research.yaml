@@ -829,8 +829,8 @@ by_faction:
       motorized:   {en: Rhea Carrier, es: Transporte Ñandú}
       armored_car: {en: Armadillo Scout, es: Explorador Tatú}
       mechanized:  {en: Capybara Carrier, es: Blindado Carpincho}
-      amphibious:  {en: Caiman Drone, es: Dron Yacaré}
-      light_tank:  {en: Fox Tank, es: Tanque Zorro}
+      amphibious:  {en: Coypu Drone, es: Dron Coipo}
+      light_tank:  {en: Caiman Tank, es: Tanque Yacaré}
       medium_tank: {en: Jaguar Tank, es: Tanque Yaguareté}
       heavy_tank:  {en: Tapir Tank, es: Tanque Tapir}
       modern_tank: {en: Puma Tank, es: Tanque Puma}
