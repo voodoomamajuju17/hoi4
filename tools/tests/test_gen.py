@@ -2946,6 +2946,12 @@ def test_modelos_respaldo() -> None:
         check("los sprites del juego sin modelo propio exacto toman el más parecido (paracaidistas y cazatanques del EFE)",
               malla("EFE_paratrooper_entity") == ["EFE_infanteria"] and malla("EFE_light_tank_destroyer_brigade_entity") != [],
               str((malla("EFE_paratrooper_entity"), malla("EFE_light_tank_destroyer_brigade_entity"))))
+        # 2026-12-25: llegó la tropa de los Hijos del Cóndor; el batallón paracaidista tiene sprite propio y los satélites
+        # del NAS usan ese mismo modelo
+        _para = "".join(f.read_text(encoding="utf-8-sig") for f in (mod / "common/units").glob("*.txt"))
+        check("los Hijos del Cóndor: el batallón paracaidista pide su propio sprite y el NAS tiene la tropa con ese nombre",
+              _re_search(r"\bparatrooper = \{[^{}]*(?:\{[^{}]*\}[^{}]*)*?sprite = paratrooper\b", _para) is not None
+              and 'name = "NAS_paratrooper_entity"' in (mod / "gfx/entities/NAS_paracaidista.asset").read_text(encoding="utf-8-sig"))
         check("las listas del diseñador del juego (tanque pesado, bombardero estratégico) tienen modelo propio",
               _re_search(r"EFE = \{ heavy_tank_chassis = \{ pool = \{ weight = \d+ models = \{ EFE_medium_armor_entity \}", lista) is not None
               and "large_plane_airframe" in lista)
@@ -3017,6 +3023,9 @@ def test_modelos_3d() -> None:
     _dup = sorted({n for n in _nombres if _nombres.count(n) > 1})
     check("modelos: ninguna entidad definida en dos piezas (el Dragón del Gran Canal sigue siendo el cañón de China)",
           not _dup and "SHD_railway_gun_entity" in _nombres and "COMUN_railway_gun_entity" in _nombres, str(_dup))
+    _pm, _pa, _pi = modelo3d.arreglar_carpeta(next((base / "NAS_paracaidista").rglob("*.mesh")).read_bytes(), {})
+    check("modelos: los Hijos del Cóndor vienen mirando al revés (se giran) y miden como una persona",
+          _pi["girado"] is True and escala_para("paratrooper", _pi["medida"]) == escala_para("infantry", _pi["medida"]), str(_pi))
     # 2026-12-24 ("hacé un mecanizado y un motorizado del Liberculto"): llevan el tag del estado, como su infantería
     check("modelos: el Liberculto tiene infantería, motorizado y mecanizado propios",
           {f"MN_LIBERCULTO_{x}_entity" for x in ("infantry", "motorized", "mechanized")} <= set(_nombres))

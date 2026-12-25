@@ -23,7 +23,7 @@ CARPETA = ("assets", "modelos")
 # portaaviones 25,1, submarino 12,5. (eje, medida): "alto" = Y, "largo" = Z, "ancho" = el mayor de X y Z.
 HUMANO = 3.2        # la gente a 3,2 veces el tamaño real: 1,85 m -> 5,9 como el juego
 ESCALA = {
-    "infantry": ("humano", 0), "marine": ("humano", 0), "mountaineers": ("humano", 0),
+    "infantry": ("humano", 0), "marine": ("humano", 0), "mountaineers": ("humano", 0), "paratrooper": ("humano", 0),
     "cavalry": ("largo", 7.0),     # las nuestras son motos y bestias de 3 a 5 m: a 3,2x pasaban de 15
     "light_armor": ("largo", 3.6), "medium_armor": ("largo", 4.4), "heavy_armor": ("largo", 5.2),
     # 2026-12-09: las fortalezas terrestres (superpesados y cruceros terrestres), el doble de un tanque pesado
@@ -204,9 +204,9 @@ def arreglar_mallas(ctx: BuildContext, pieza, resumen: dict) -> dict[str, tuple[
     hechos: dict[str, tuple[float, float, float]] = {}
     for malla in sorted(pieza.joinpath("gfx").rglob("*.mesh")):
         anims = {a: a.read_bytes() for a in sorted(malla.parent.glob("*.anim"))}
-        # 2026-12-06: en la infantería (y marina y montaña) se mide para dónde mira cada una antes de girarla
+        # 2026-12-06: en la infantería (y marina, montaña y paracaidistas) se mide para dónde mira cada una antes de girarla
         # (modelo3d.lado_izquierdo); lo demás se gira como siempre
-        a_pie = bool(re.search(r"_(infanteria|marina|montana)$", pieza.name))
+        a_pie = bool(re.search(r"_(infanteria|marina|montana|paracaidista)$", pieza.name))
         datos, nuevas, info = modelo3d.arreglar_carpeta(malla.read_bytes(), {a.name: b for a, b in anims.items()},
                                                         girar_180=None if a_pie else True)
         if a_pie and not info["girado"]:
@@ -257,6 +257,8 @@ SPRITES = {
     "infantry": ["infantry"], "cavalry": ["cavalry"], "motorized": ["motorized"],
     # la marina y los montañeros tienen sprite propio (unique_units); sin modelo, su infantería
     "marine": ["marine", "infantry"], "mountaineers": ["mountaineers", "infantry"],
+    # 2026-12-25: los Hijos del Cóndor (NAS) tienen tropa propia; los demás paracaidistas, su infantería
+    "paratrooper": ["paratrooper", "infantry"],
     "mechanized": ["mechanized"], "armored_car": ["armored_car"], "light_armor": ["light_armor"],
     "medium_armor": ["medium_armor"], "artillery": ["artillery"], "anti_tank": ["anti_tank"],
     "anti_air": ["anti_air"], "light_plane": ["light_plane", "fighter"],
