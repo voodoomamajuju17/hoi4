@@ -14,7 +14,8 @@ Hace falta Blender como módulo de Python (solo para modelar; el build del mod n
     b3d/bin/python -m tools.arte.modelado.empaquetar SALIDA fcu_monopoly FCU_fortaleza FCU_land_cruiser_entity .
     python3 tools/arte/modelado/revisar.py assets/modelos/FCU_fortaleza/gfx/models/units/FCU_fortaleza FCU_fortaleza poses.png
 
-Módulos: nre_castrum, fcu_monopoly, hsn_kraken, apf_zimbabue, zwe_hetman, zwm_pozo, zal_stonehenge, zwb_sumauma, lib_motorizada, lib_mecanizada.
+Módulos: nre_castrum, fcu_monopoly, hsn_kraken, apf_zimbabue, zwe_hetman, zwm_pozo, zal_stonehenge, zwb_sumauma, lib_motorizada, lib_mecanizada,
+rep_motorizada, csl_mecanizada, ori_mecanizada, zsl_mecanizada, zsl_tanque_ligero.
 `reexportar.py <blend> <glb>` saca el GLB de nuevo sin hornear.
 Topes: 50 huesos con la raíz, 65.535 vértices por malla (el exportador la parte solo). Si una chapa no se ve, `hornear.py` avisa la línea.
 
@@ -50,7 +51,7 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   `contenedor`; `tridente` es el mástil de familia) y un módulo `hsn_*` por barco. Los misiles viajan en contenedores: `estiba` arma las pilas y
   `salva_contenedores` dice cuáles son lanzadores. En `hsn_portaaviones` los cazas salen por la rampa y en `hsn_transporte` trabaja un pórtico.
 - En un `loft` propio, revisar que la cara mire hacia afuera (el juego no dibuja el revés; el borrador apenas lo muestra más oscuro):
-  `python reves.py modulo...` lista los sospechosos (menos de -0,3 es seguro). `python roce.py modulo...` avisa si un misil atraviesa su barco.
+  `python reves.py modulo...` lista los sospechosos (menos de -0,3 es seguro). `python roce.py modulo...` avisa si un misil atraviesa al que lo tira, con la pose de cada cuadro.
 - NRE: `nre_estilo.py` (hierro negro, cinturón rojo sangre, travertino y bronce apagado: ingeniería romana, no disfraz; `arco` es el mástil de la
   familia, `vano`/`arqueria`/`arcada_doble`/`galeria` para arcos con algo adentro, `bastion`, `torre_lorica`, `onagro` + `salva_onagros`, `corvus`,
   `texto`/`matricula` en números romanos, `aguila`, `aquila` el caza). Nada de templos, picos dorados, remos ni escudos.
@@ -63,6 +64,12 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   `emblema` pintan el sol, la cruz y la serpiente sobre cualquier plano, `estandarte` es la bandera pintada, `ventanal`/`ojiva` las bocas de fuego
   ojivales, `rotativa` y `pesada` las armas, `contrato` las tiras del Evangelio, `campana`, `bocina`, `dron`, `creyente` la gente). `plano_q(p, a, b)`
   mira hacia a x b: si la pintura no aparece, está del revés. Los fogonazos los pone el juego en los huesos `muzzle_*` y `boca_*`.
+- Facciones que nacen en la partida (terrestres): `fac_estilo.py`, sobre `lib_estilo.py`. Emblemas de sus banderas (`columna`, `sol_mayo`, `flor`, `ancla`), frisos
+  (`guarda_pampa`, `meandro`), `carroceria` (caja por secciones de cinco puntos), `Pared` (franja plana del costado: punto, chapa y pintura), `persona` (casco, gorra,
+  chambergo, `cupula` o `cresta`), `motriz` y `fuego` (chorro de lenguas sueltas). Cada una tiene su oficio: la República Última arma con lo que hay en el campo, el Cono Sur
+  cruza montañas, el Imperio de Oriente quema y Nueva Seleucia pelea en falange y a la carga.
+- Lo que sale lejos del vehículo solo en una animación (una llama, un chorro) se modela metido adentro del casco y la pose lo corre a su lugar: el juego mide la malla
+  en reposo para darle tamaño, y un chorro dibujado afuera lo achica todo.
 - Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no
   sobre una junta.
 
