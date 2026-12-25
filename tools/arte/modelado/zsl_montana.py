@@ -1,158 +1,126 @@
-"""Montaña de Nueva Seleucia, los Íbices del Zagros: "Donde pasa la cabra pasa el cañón." Tres máquinas de cuatro patas que trepan por la nieve de los pasos: una lleva
-el cañón corto, otra el mortero de tubos y la tercera la munición y el escudo de repuesto. Los cuernos son la antena; los flancos, escudos de plata."""
+"""Montaña de Nueva Seleucia, los Íbices: tres robots de cuatro patas para los pasos del Zagros, donde no entra una rueda. Uno lleva la ametralladora, otro cuatro tubos
+de misiles y el tercero la carga y el enlace. Son hermanos chicos del tanque medio: mismas patas, misma chapa. No tienen cabeza: tienen sensores."""
 from zsl_estilo import *
 
-ANIMS = {"idle": 96, "move": 24, "attack": 80}
-SITIO = [mat(rot("z", -4), (0, 3.1, 0)), mat(rot("z", 7), (3.6, -2.6, 0)), mat(rot("z", 3), (-3.5, -3.0, 0))]
-PIV = (0, 0, 4.0)
-CU = (0, 2.0, 4.7)
-DEL = dict(cad=(1.6, 3.7), rod=(2.05, 2.05), pie=(1.55, .42)); TRA = dict(cad=(-1.7, 3.8), rod=(-2.45, 2.15), pie=(-1.75, .42))
-PATAS = {"A": Pata(.95, **DEL, codo=1), "B": Pata(-.95, **DEL, codo=1), "C": Pata(1.0, **TRA, codo=-1), "D": Pata(-1.0, **TRA, codo=-1)}
-TROTE = {"A": 0., "D": .06, "B": .5, "C": .56}
-ARMA = (0, -.2, 5.45)
-TUBO = (0, -.1, 5.4)
+ANIMS = FASES
+SITIO = {"1": mat(rot("z", 6), (-3.2, 4.4, 0)), "2": mat(rot("z", -4), (3.6, .6, 0)), "3": mat(rot("z", 3), (-3.0, -5.6, 0))}
+CAD, ROD, PIE = (2.55, 4.55), (1.35, 2.75), (2.5, .42)              # (y, z) de la pata delantera; la trasera va corrida
+CADT, RODT, PIET = (-2.35, 4.55), (-3.55, 2.75), (-2.4, .42)
+XP = 1.42
+SEC = [(3.7, ((.5, 4.3), (.8, 4.35), (.9, 4.75), (.8, 5.2), (.6, 5.3))), (2.7, ((.75, 4.0), (1.05, 4.1), (1.15, 4.7), (1.0, 5.5), (.75, 5.65))), (-2.6, ((.75, 4.0), (1.05, 4.1), (1.15, 4.7), (1.0, 5.5), (.75, 5.65))), (-3.5, ((.55, 4.25), (.85, 4.35), (.95, 4.75), (.85, 5.25), (.6, 5.35)))]
+CARGA = (0, -.2, 5.72)
 
 
-def escudo_plata(o, c, R, n=X, dibujo="sol"):
-    """Escudo redondo macedonio: cuenco de plata, aro de bronce y el emblema. Mira hacia n."""
-    n = unir(n); u = unir(np.cross(Z, n)); v = np.cross(n, u); M = np.column_stack([n, u, v]) if np.cross(n, u) @ v > 0 else np.column_stack([n, -u, v])
-    o.mover(mat(M, c))
-    o.torno((0, 0, 0), [(R, 0), (R, .1), (R * .9, .2), (R * .6, .34), (R * .3, .4), (.01, .42)], "plata", "x", 20); o.torno((0, 0, 0), [(R * 1.03, -.05), (R * 1.05, .06), (R * 1.0, .17), (R * .9, .22)], "bronce", "x", 20, tapas=False)
+def tramo(o, a, b, r0, r1, m, m2="arena_o", R=.36):
+    """Tramo de pata entre las articulaciones a y b, en el plano x fijo: disco con tapa, larguero facetado con chapa abulonada por fuera y pistón atrás."""
+    a, b = V(a, dtype=float), V(b, dtype=float); d = unir(b - a); L = float(np.linalg.norm(b - a)); n = np.cross(d, X); M = np.column_stack([X, n, d]); M = M if np.linalg.det(M) > 0 else np.column_stack([X, -n, d])
+    o.mover(mat(M, a))
+    o.cil((0, 0, 0), R, .62, "negro2", "x", 16, b=.04); o.cil((.34, 0, 0), R * .92, .12, m2, "x", 16, b=.04); o.cil((.42, 0, 0), R * .5, .08, "grafito", "x", 8, b=.02); o.cil((-.33, 0, 0), R * .8, .08, m2, "x", 14, b=.03)
+    q = lambda k: [V([x * k, y * k, 0]) for x, y in ((.3, -.7), (.42, -.4), (.42, .4), (.3, .7), (-.3, .7), (-.42, .4), (-.42, -.4), (-.3, -.7), (.3, -.7))]
+    S = [(R * .55, r0 * .82), (L * .22, r0), (L * .62, (r0 + r1) / 2), (L * .9, r1 * .9)]
+    P = [[p * V([.75, 1, 1]) + V([0, 0, z]) for p in q(k)] for z, k in S]
+    fuera = np.cross(P[0][1] - P[0][0], P[1][0] - P[0][0]) @ P[0][0] > 0
+    o.loft(P if fuera else [r[::-1] for r in P], m)
+    F = Cara(o, (.42 * .75 * r0 + .0, 0, L * .45), V([0, 1, 0]), V([0, 0, 1])); F.panel(0, 0, r0 * .66, L * .42, m2, .08, .06, "grafito"); o.tubo([(0, r0 * .75, L * .12), (0, r0 * .78, L * .5)], .1, "negro2", 7); o.tubo([(0, r0 * .78, L * .46), (0, r1 * .62, L * .88)], .06, "piston", 6)
     o.volver()
-    q = lambda x, y, k=0.: V(c, dtype=float) + n * (.42 - .22 * (math.hypot(x, y) / R) ** 2 + .035 + k) + np.cross(v, n) * x + v * y
-    if dibujo == "sol":
-        vergina(o, q, R * .66)
-    else:
-        ancla(o, q, R * .62)
 
 
-def cabra(o):
-    o.en("cabra", "cuerpo")
-    tonel(o, [(-2.7, .4, .45, 4.3), (-2.4, .85, .8, 4.25), (-1.5, 1.05, .95, 4.15), (0, 1.0, .9, 4.1), (1.4, 1.05, .98, 4.15), (2.2, .8, .85, 4.3), (2.6, .4, .5, 4.4)], "hierro2", 12)
-    for s in (1, -1):
-        for y, z in ((1.6, 3.75), (-1.7, 3.85)):
-            o.cil((s * .8, y, z), .6, .45, "arena2", "x", 12, b=.08)
-        # lomo y grupa de chapa
-        L = [(-2.65, 4.6, .3), (-1.6, 5.1, .8), (0, 5.05, .85), (1.5, 5.12, .8), (2.5, 4.8, .3)]
-        for i, ((y0, z0, w0), (y1, z1, w1)) in enumerate(zip(L, L[1:])):
-            o.chapa([V([s * .02, y0, z0]), V([s * .02, y1, z1]), V([s * w1, y1, z1 - .22]), V([s * w0, y0, z0 - .22])][::-s], "arena", e=.1, junta=.02)
-            o.chapa([V([s * w0, y0, z0 - .22]), V([s * w1, y1, z1 - .22]), V([s * (w1 + .3), y1, z1 - .95]), V([s * (w0 + .3), y0, z0 - .8])][::-s], "arena2" if i % 2 else "arena", e=.1, junta=.02)
-    o.chapa([V([-.5, 2.62, 3.7]), V([.5, 2.62, 3.7]), V([.62, 2.72, 4.5]), V([-.62, 2.72, 4.5])][::-1], "violeta", e=.12, junta=0); ancla(o, plano_q((0, 2.86, 4.12), -X, unir((0, .1, .8)), .02), .32)
-    o.torno((0, -2.6, 4.5), [(.12, 0), (.16, -.2), (.08, -.5), (.01, -.7)], "bronce", "z", 7, r=I3); o.tubo([(0, -2.55, 4.5), (0, -2.95, 4.75), (0, -3.05, 4.55)], .1, "hierro", 6)
-    o.caja((0, -.1, 5.12), (1.5, 2.6, .16), "acero", b=.04)
-    # cuello y cabeza
-    o.en("cabra", "cuello")
-    a, b = V([0, 2.0, 4.6]), V([0, 2.95, 6.1]); d = unir(b - a); e = unir(np.cross(d, X)); L = float(np.linalg.norm(b - a))
-    an = lambda t, k, w: [a + d * L * t + X * w * x + e * k * y for x, y in ((0, 1.), (.75, .7), (1., 0), (.75, -.75), (0, -1.), (-.75, -.75), (-1., 0), (-.75, .7), (0, 1.))]
-    o.loft([an(0, .62, .45), an(.5, .5, .36), an(1, .42, .32)], "hierro2")
-    for i in range(4):
-        A, B = an(.24 * i, .74 - .07 * i, .55 - .04 * i), an(.24 * i + .3, .66 - .07 * i, .5 - .04 * i)
-        for j in (0, 1, 2, 5, 6, 7):
-            q = [A[j], A[j + 1], B[j + 1], B[j]]; lamina(o, q, (q[0] + q[1]) / 2 - (a + d * L * .24 * i), "arena" if i % 2 else "hierro", e=.05, dorso="hierro2", ch=.015)
-    h = lambda y, z: V([0, 2.75 + y, 6.15 + z])
-    S = [(-.35, .25, .36, .4), (.2, .28, .42, .3), (.85, -.1, .33, .26), (1.35, -.42, .24, .22), (1.6, -.6, .16, .13)]
-    o.loft([[h(y, z) + V([w * x, v * .45 * k, v * k]) for x, k in ((0, 1.), (.8, .75), (1., 0), (.7, -.9), (0, -1.05), (-.7, -.9), (-1., 0), (-.8, .75), (0, 1.))] for y, z, w, v in S][::-1], "hierro2")
-    for (y0, z0, w0, v0), (y1, z1, w1, v1) in zip(S, S[1:]):
-        lamina(o, [h(y0, z0) + V([-w0 * .7, v0 * .5, v0 * 1.02]), h(y0, z0) + V([w0 * .7, v0 * .5, v0 * 1.02]), h(y1, z1) + V([w1 * .7, v1 * .5, v1 * 1.02]), h(y1, z1) + V([-w1 * .7, v1 * .5, v1 * 1.02])], V([0, .6, 1]), "arena", e=.07, dorso="hierro2", ch=.02)
-    o.torno(tuple(h(1.2, -.72)), [(.14, .1), (.12, -.25), (.02, -.6)], "bronce", "z", 7)                   # la barba
-    for s in (1, -1):
-        o.cil((s * .38, 3.4, 6.22), .13, .16, "lente", "x", 9); o.torno((s * .38, 3.4, 6.22), [(.2, -.05), (.2, .08), (.13, .1)] if s > 0 else [(.13, -.1), (.2, -.08), (.2, .05)], "bronce", "x", 9, tapas=False)
-        # cuernos: arcos anillados hacia atrás, abiertos en la punta
-        T = np.linspace(0, 1, 8); C = [V([s * (.22 + .85 * t * t), 2.75 - 2.1 * math.sin(1.9 * t) * (.35 + .65 * t), 6.5 + 2.35 * math.sin(2.05 * t) - .25 * t]) for t in T]
-        for i in range(7):
-            r = .25 * (1 - .82 * T[i]); o.tubo([C[i], C[i + 1]], r, "bronce", 7)
-            if i:
-                k = unir(C[i + 1] - C[i]) * .07; o.tubo([C[i] - k, C[i] + k], r * 1.32, "bronce", 7)
-        lamina(o, [(s * .4, 2.55, 6.35), (s * .4, 2.35, 6.55), (s * 1.0, 2.1, 6.3), (s * .85, 2.4, 6.1)], Z, "arena2", e=.05, dorso="hierro2", ch=.01)
-    for k, q in PATAS.items():
-        q.modelar(o, "cabra", f"cad{k}", f"rod{k}", (.4, .27, .19), m=("arena", "hierro"), pezunia=.36)
+def pie(o, y, z):
+    o.cil((XP, y, z), .24, .56, "negro2", "x", 12, b=.03); o.caja((XP, y + .06, .28), (.62, .9, .36), "arena_o", b=.1, afina=(.7, .62)); o.caja((XP, y + .06, .07), (.74, 1.06, .14), "goma", b=.04); [o.caja((XP, y + .06 + d, .14), (.5, .1, .12), "grafito", b=.02) for d in (-.42, .54)]
+
+
+def cuerpo(o):
+    o.en("cuerpo", "cuerpo")
+    pt = carroceria(o, SEC, ["arena_o", "arena_o", "arena", ("arena_c", "arena", "arena_c")], ("arena", "arena_o", "arena"), base="arena_o", e=.05, ch=.022, junta=.013)
+    f = lambda i, j: Cara.entre(o, pt(i + 1, j), pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), .05)
+    F = f(1, 3); F.sello(.0, 0, 1.5, .66, .25, .12); F.rejilla(-1.75, 0, 1.2, .56, 4); F.panel(1.7, 0, 1.3, .62, "arena_o", .1); F.cierre(1.7, 0, .12)
+    F = f(1, 2); F.caja(0, 0, 2.6, .2, .05, "grafito", 0, .02); F.fila(-2.3, 0, 2.3, 0, 7)
+    # caderas: soporte y tapa
+    for y, z in (CAD, CADT):
+        o.caja((1.1, y, z), (.5, 1.05, .95), "grafito", b=.1); o.tubo([(.95, y - .5, 5.1), (1.3, y - .62, 4.9), (1.5, y - .3, 4.2), (1.5, y - .55, 3.6)], .06, "negro2", 6)
+    # riel de carga
+    o.caja((.78, -.1, 5.72), (.14, 5.0, .1), "grafito", b=.02); o.tubo([(.55, 3.62, 5.32), (.55, 3.95, 5.6), (0, 3.95, 5.6)], .045, "grafito", 5)
+
+
+def cuerpo_c(o):
+    o.en("centro", "cuerpo")
+    # frente: placa de sensores, no una cara
+    F = Cara(o, (0, 3.75, 4.8), -X, Z); F.placa(0, 0, 1.3, .82, "arena_o", .14, .18); F.placa(0, .14, 1.16, .2, "negro2", .03, .04, .13); F.cil(-.36, .14, .07, .03, "lente", .16, 10); F.placa(.3, -.2, .42, .3, "grafito", .1, .05, .13); F.cil(.3, -.2, .1, .03, "vidrio", .23, 10); F.caja(-.3, -.22, .5, .06, .03, "grafito", .14, .01); F.caja(-.3, -.12, .5, .06, .03, "grafito", .14, .01); o.cil((.0, 3.55, 5.5), .2, .16, "grafito", "z", 12, b=.03)
+    F = Cara(o, (0, -3.55, 4.8), X, Z); F.rejilla(0, 0, 1.2, .8, 5); [F.caja(s * .72, .1, .1, .24, .06, "roja", 0, .01) for s in (1, -1)]; o.caja((0, 0, 3.95), (1.3, 5.6, .3), "negro2", b=.06)
+    T = Cara(o, (0, 0, 5.66), X, Y); [T.caja(0, y, 1.7, .16, .1, "grafito", 0, .02) for y in (-2.2, -.9, .7, 2.1)]
 
 
 def cargas(o):
-    # 0: cañón corto de montaña
-    o.en("pieza0", "arma")
-    o.cil((0, 0, -.1), .8, .22, "bronce", "z", 16, b=.04); o.cil((0, 0, .12), .55, .3, "acero", "z", 12, b=.04)
-    for s in (1, -1):
-        o.losa([(-.7, .2), (.55, .2), (.3, 1.15), (-.35, 1.15)], s * .62 - .09, s * .62 + .09, "arena", ch=.03)
-    o.caja((0, -.35, .85), (.9, 1.9, .7), "arena2", b=.1); o.caja((0, -.35, 1.27), (.6, 1.2, .14), "violeta", b=.03); o.caja((.8, -.1, 1.1), (.4, .7, .45), "arena2", b=.06); o.cil((.8, .28, 1.12), .13, .08, "lente", "y", 8)
-    for s in (1, -1):
-        lamina(o, [(s * .04, .62, .95), (s * 1.3, .45, .95), (s * 1.2, .47, 1.35), (s * .75, .55, 1.75), (s * .04, .62, 1.75)], Y, "arena", e=.09)
-    o.en("pieza0", "canon"); [canon(o, .45, .62, 3.9, .14, aro="bronce", x=x, n=10) for x in (-.86, .86)]; o.caja((0, .3, .62), (2.1, .5, .5), "acero", b=.06)
-    o.en("carga0", "cuerpo")
-    for s in (1, -1):
-        escudo_plata(o, (s * 1.33, -.1, 3.95), 1.2, X * s)
-    # 1: mortero de doce tubos
-    o.en("pieza1", "tubos")
-    for x in (-.62, 0, .62):
-        for y in range(2):
-            o.cil((x, 0, .35 + .62 * y), .27, 2.5, "tubo", "y", 10); o.torno((x, 0, .35 + .62 * y), [(.27, 1.1), (.32, 1.14), (.32, 1.26), (.2, 1.28), (.19, 1.1)], "bronce", "y", 10, tapas=False); o.cil((x, 1.22, .35 + .62 * y), .19, .03, "negro", "y", 8)
-    o.caja((0, -.2, .66), (2.05, 1.5, 1.35), "arena", b=.08); o.caja((0, -1.2, .66), (1.7, .4, 1.1), "arena2", b=.08); o.caja((0, -.2, 1.37), (1.2, .9, .08), "violeta", b=.02)
-    o.en("carga1", "cuerpo"); o.cil((0, TUBO[1] - .5, 5.35), .3, 1.9, "acero", "x", 10)
-    for s in (1, -1):
-        escudo_plata(o, (s * 1.33, -.1, 3.95), 1.2, X * s, "ancla")
-    # 2: carga, estandarte y panel
-    o.en("carga2", "cuerpo")
-    for s in (1, -1):
-        o.caja((s * 1.45, .75, 4.3), (.8, 1.25, 1.35), "arena2", b=.12); o.caja((s * 1.45, -.75, 4.3), (.8, 1.25, 1.35), "lona", b=.16)
-        for y in (.45, 1.05, -.45, -1.05):
-            o.caja((s * 1.46, y, 4.3), (.86, .1, 1.41), "cuero", b=.02)
-        o.caja((s * 1.88, .75, 4.4), (.05, .5, .3), "violeta")
-    o.caja((0, -.2, 5.6), (1.7, 2.1, .8), "lona", b=.2); [o.caja((0, y, 5.61), (1.76, .12, .84), "cuero", b=.02) for y in (-.8, .4)]
-    escudo_plata(o, (0, -1.55, 5.75), 1.05, unir((0, -1, .25)))
-    o.cil((.75, -1.3, 7.4), .05, 4.2, "acero", "z", 6); o.torno((.75, -1.3, 9.5), [(.08, 0), (.15, .14), (.1, .4), (.02, .75)], "bronce", "z", 7)
-    panio(o, "bandera", "bandera", 2.1, 1.4, PANIO, lambda q: ancla(o, q, .48))
+    # 1: ametralladora a distancia; 2: cuatro tubos; 3: cajas, bidones y antena plana
+    estacion(o, "arma", "arma", L=3.0, r=.085, humo=False)
+    o.en("lanza", "lanza"); o.cil((0, 0, .1), .8, .2, "grafito", "z", 18, b=.03); [o.losa([(-.45, .2), (.45, .2), (.3, 1.15), (-.3, 1.15)], s * .95 - .07, s * .95 + .07, "arena_o", ch=.02) for s in (1, -1)]
+    o.mover(mat(rot("x", 16), (0, 0, 1.0))); tubos(o, (0, .15, .1), .33, 3.6, 2, 2, "arena", .72, "arena_c"); o.volver(); visor(o, (0, -1.0, .2), .6)
+    o.en("bulto", "cuerpo")
+    o.caja((0, 1.15, 6.2), (1.7, 1.5, .9), "caja_m", b=.07); [o.caja((0, 1.15 + d, 6.2), (1.76, .12, .95), "grafito", b=.02) for d in (-.45, .45)]; F = Cara(o, (.86, 1.15, 6.25), Y, Z); F.cierre(0, .1, .0)
+    rollo(o, (0, -.3, 6.05), 1.9, .3); rollo(o, (0, -.3, 6.55), 1.6, .22); [bidon(o, (x, -1.45, 5.78), g=0) for x in (-.55, 0, .55)]
+    o.cil((0, -2.5, 6.4), .12, 1.4, "grafito", "z", 8); K = Cara(o, (0, -2.45, 7.2), -X, V([0, -.8, 1])); K.placa(0, 0, 1.5, 1.1, "arena_o", .1, .2); K.placa(0, 0, 1.3, .9, "negro2", .02, .15, .1); antena_l(o, (.7, -2.7, 5.7), 3.6)
+
+
+def patas(o):
+    for n, cad, rod, pi, i in (("d", CAD, ROD, PIE, 0), ("t", CADT, RODT, PIET, 1)):
+        o.en("muslo_" + n, "muslo_" + n); tramo(o, (XP, *cad), (XP, *rod), .82, .6, "arena"); o.en("tibia_" + n, "tibia_" + n); tramo(o, (XP, *rod), (XP, *pi), .56, .38, "arena_c", "arena_o", .29); pie(o, *pi)
 
 
 def construir():
     o = Obra()
-    cabra(o); cargas(o)
-    sf = [lambda h, i=i: f"{h}_{i}" for i in range(3)]
-    o.copias["cabra"] = [(M, sf[i]) for i, M in enumerate(SITIO)]
-    o.copias["carga0"] = [(SITIO[0], lambda h: f"{h}_0")]
-    o.copias["pieza0"] = [(SITIO[0] @ mat(None, ARMA), lambda h: f"{h}_0")]; o.copias["pieza1"] = [(SITIO[1] @ mat(None, TUBO), lambda h: f"{h}_1")]
-    o.copias["carga1"] = [(SITIO[1], lambda h: f"{h}_1")]; o.copias["carga2"] = [(SITIO[2], lambda h: f"{h}_2")]
-    o.copias["bandera"] = [(SITIO[2] @ mat(None, BAND), igual)]
+    cuerpo(o); cuerpo_c(o); cargas(o); patas(o)
+    for j in ("cuerpo", "centro", "muslo_d", "muslo_t", "tibia_d", "tibia_t"):
+        o.copias[j] = []
+    for n, M in SITIO.items():
+        o.copias["cuerpo"] += [(M, suf(n)), (M @ ESX, suf(n))]; o.copias["centro"].append((M, suf(n)))
+        for j in ("muslo_d", "muslo_t", "tibia_d", "tibia_t"):
+            o.copias[j] += [(M, suf(n + "D")), (M @ ESX, suf(n + "I"))]
+    o.copias["arma"] = [(SITIO["1"] @ mat(None, CARGA), igual)]; o.copias["lanza"] = [(SITIO["2"] @ mat(None, CARGA), igual)]; o.copias["bulto"] = [(SITIO["3"], suf("3"))]
     return o
 
 
-BAND = (.75, -1.3, 9.4)
 ESCAPES = ()
-C0, C1 = (14, 40, 58), (22, 27, 32, 48, 53, 66)
-DISPAROS = tuple((c, "muzzle_canon") for c in C0) + tuple((c, "muzzle_tubos") for c in C1)
+TIROS = tuple(range(12, 30, 3)) + tuple(range(42, 57, 3))
+MISILES = (26, 52)
+DISPAROS = tuple(sorted([(c, "muzzle_arma") for c in TIROS] + [(c, "muzzle_lanza") for c in MISILES]))
 
 
 def huesos():
-    H = {}
-    for i, M in enumerate(SITIO):
-        q = lambda c: tuple((M @ V([*c, 1]))[:3])
-        H[f"cuerpo_{i}"] = (None, q(PIV)); H[f"cuello_{i}"] = (f"cuerpo_{i}", q(CU))
-        for k, P in PATAS.items():
-            P.huesos(H, f"cad{k}_{i}", f"rod{k}_{i}", f"cuerpo_{i}", M)
-        if i == 0:
-            H["arma_0"] = ("cuerpo_0", q(ARMA)); H["canon_0"] = ("arma_0", q(V(ARMA) + V([0, 0, .62]))); H["muzzle_canon"] = ("canon_0", q(V(ARMA) + V([0, 4.4, .62])))
-        elif i == 1:
-            H["tubos_1"] = ("cuerpo_1", q(V(TUBO) + V([0, -.5, 0]))); H["muzzle_tubos"] = ("tubos_1", q(V(TUBO) + V([0, 1.3, .6])))
-        else:
-            H["bandera"] = ("cuerpo_2", q(BAND))
+    H = {}; q = lambda M, p: tuple((M @ V([*p, 1]))[:3])
+    for n, M in SITIO.items():
+        H[f"cuerpo_{n}"] = (None, q(M, (0, 0, 4.6)))
+        for l in "DI":
+            for k, cad, rod in (("d", CAD, ROD), ("t", CADT, RODT)):
+                H[f"muslo_{k}_{n}{l}"] = (f"cuerpo_{n}", q(M, (lado(l) * XP, *cad))); H[f"tibia_{k}_{n}{l}"] = (f"muslo_{k}_{n}{l}", q(M, (lado(l) * XP, *rod)))
+    H["arma"] = ("cuerpo_1", q(SITIO["1"], CARGA)); H["muzzle_arma"] = ("arma", q(SITIO["1"], V(CARGA) + V([0, 3.4, 1.0]))); H["lanza"] = ("cuerpo_2", q(SITIO["2"], CARGA)); H["muzzle_lanza"] = ("lanza", q(SITIO["2"], V(CARGA) + V([0, 2.1, 1.7])))
     return H
 
 
 def pose(a, f):
-    t = f / ANIMS[a]; w = 2 * math.pi * t; s = math.sin; p = {}
-    for i in range(3):
-        g = w + 2.1 * i; k = 1. if a == "move" else 0.; c = t + .31 * i; u = 2 * math.pi * c
-        R0 = max((golpe(f, x, 1.4, 10) for x in C0), default=0) if a == "attack" and i == 0 else max((golpe(f, x, 1.1, 5) for x in C1), default=0) * .5 if a == "attack" and i == 1 else 0
-        ang = 2.2 * k * s(2 * u + .6) + 2.6 * R0; av = -.28 * R0; dz = .1 * k * s(2 * u) + (.03 * s(2 * g) if a != "move" else 0) - .16 * R0
-        p[f"cuerpo_{i}"] = (rot("x", ang), (0, av, dz))
-        for n, P in PATAS.items():
-            dy, h = paso(c, TROTE[n], 2.2, .9, .56) if k else (0., 0.)
-            if a == "idle" and i == 2 and n == "B":                    # la de atrás escarba
-                q = ventana(t, .42, .72); h, dy = .5 * q * (1 + .4 * s(8 * w)), .4 * q * s(8 * w)
-            P.pose(p, f"cad{n}_{i}", f"rod{n}_{i}", dy, h, PIV[1:], ang, (av, dz))
-        p[f"cuello_{i}"] = (rot("z", ((4 if i == 0 else 16) * s(g + .7) if a == "idle" else 0)) @ rot("x", -6 * k * s(2 * u + 1.1) + (4 * s(2 * g) if a == "idle" else -8 if a == "attack" else -4)), (0, 0, 0))
-    e = (suave(f, 0, 9) - suave(f, 70, 79)) if a == "attack" else 0.
-    p["arma_0"] = (rot("z", 4 * s(w + .7) if a == "idle" else 3 * e * s(2 * math.pi * f / 40)), (0, 0, 0))
-    p["canon_0"] = (rot("x", 7 * e), (0, -.7 * (max((golpe(f, x, 1.1, 8) for x in C0), default=0) if a == "attack" else 0), 0))
-    p["tubos_1"] = (rot("x", 12 + 34 * e if a == "attack" else 12 + (0 if a == "move" else 3 * s(w) )), (0, 0, 0))
-    flamear(p, w)
+    N = ANIMS[a]; p = {}
+    for k, (n, M) in enumerate(SITIO.items()):
+        B = M[:3, :3]; t = ((f + k * N // 3) % N) / N; w = 2 * math.pi * t; s = math.sin
+        if a == "idle":
+            ang, dz, dy = .8 * s(w), .05 * s(2 * w) - .05, 0.
+        elif a == "move":
+            ang, dz, dy = 1.2 * s(2 * w), .07 * s(2 * w + .6) - .1, 0.
+        else:
+            g = max((golpe(f, c, 1.2, 8) for c in (TIROS if n == "1" else MISILES if n == "2" else ())), default=0); ang, dz, dy = (.5 if n == "1" else 1.8) * g, -.28 * (suave(f, 0, 9) - suave(f, 60, 71)), -(.05 if n == "1" else .16) * g
+        p[f"cuerpo_{n}"] = (B @ rot("x", ang) @ B.T, tuple(B @ V([0, dy, dz])))
+        for l in "DI":
+            for j, cad, rod, pi, fase in (("d", CAD, ROD, PIE, 0.), ("t", CADT, RODT, PIET, .5)):
+                y, z = paso(t, fase + (.5 if l == "I" else 0), 1.7, .75) if a == "move" else (0., 0.)
+                m, b = doblar(cad, rod, pi, y, z, CODO[j], (0, 4.6), ang, (dy, dz)); p[f"muslo_{j}_{n}{l}"] = (B @ rot("x", m) @ B.T, (0, 0, 0)); p[f"tibia_{j}_{n}{l}"] = (B @ rot("x", b) @ B.T, (0, 0, 0))
+    B1, B2 = SITIO["1"][:3, :3], SITIO["2"][:3, :3]; t = f / N; w = 2 * math.pi * t
+    p["arma"] = (rot("z", 20 * math.sin(w)) if a == "idle" else I3, (0, 0, 0)); p["lanza"] = (rot("z", -14 * math.sin(w)) if a == "idle" else I3, (0, 0, 0))
+    if a == "attack":
+        G = rot("z", 26 * suave(f, 0, 9) - 46 * suave(f, 30, 40) + 20 * suave(f, 58, 71)); p["arma"] = (G, tuple(G @ B1 @ V([0, rafaga(f, TIROS, .1), 0]))); G = rot("z", -18 * suave(f, 0, 12) + 18 * suave(f, 60, 71)); p["lanza"] = (G, (0, 0, 0))
     return p
+
+
+def _codo(cad, rod, pi):
+    """Signo con el que `doblar` deja la pata quieta cuando el pie no se mueve."""
+    return min((1, -1), key=lambda c: sum(abs(x) for x in doblar(cad, rod, pi, 0, 0, c)))
+
+
+CODO = {"d": _codo(CAD, ROD, PIE), "t": _codo(CADT, RODT, PIET)}

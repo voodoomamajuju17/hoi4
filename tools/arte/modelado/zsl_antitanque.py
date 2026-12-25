@@ -1,151 +1,120 @@
-"""Antitanque de Nueva Seleucia, la Sarisa: "Seis metros de pica y nadie llegaba a tocar al que la llevaba." Cañón de rieles sobre un chasis bajo de orugas: dos barras
-de cobre de punta a punta, los anillos que las aprietan y, atrás, el banco de condensadores. El escudo redondo de los argiráspides le cubre la cara."""
+"""Antitanque de Nueva Seleucia, la Sarisa: cazacarros con cañón de rieles. Casco bajo de orugas, montaje partido sin tripulación, y atrás los condensadores con sus
+radiadores. El nombre es el de la pica de la falange: seis metros de alcance antes de que el otro llegue."""
 from zsl_estilo import *
 
-ANIMS = {"idle": 96, "move": 24, "attack": 84}
-OR = Oruga(R=1.25, nr=8, ns=16, ancho=1.75)
-CX, CY = 2.95, -.6
-P0 = {"D": mat(None, (CX, CY, 0)), "I": ESX @ mat(None, (CX, CY, 0))}
-MUN = (0, 1.3, 6.75)
-LR = 13.6                                                           # largo de los rieles desde los muñones
-FLAG = (-1.55, -7.3, 10.6)
-SEC = [(7.7, ((1.0, 1.7), (1.6, 1.9), (1.6, 2.3), (1.2, 2.55), (.9, 2.6))), (4.6, ((1.6, 1.3), (1.95, 1.9), (2.0, 3.2), (1.7, 3.8), (1.35, 3.95))), (1.6, ((1.6, 1.3), (1.95, 1.9), (2.2, 3.5), (1.8, 4.15), (1.4, 4.3)))]
-ATR = [(-1.2, ((2.0, 2.9), (2.5, 3.3), (2.5, 4.4), (2.1, 5.4), (1.6, 5.6))), (-3.0, ((2.0, 2.9), (2.55, 3.3), (2.55, 4.7), (2.1, 5.9), (1.6, 6.1))), (-6.0, ((2.0, 2.9), (2.55, 3.3), (2.55, 4.6), (2.1, 5.7), (1.6, 5.9))), (-7.7, ((1.7, 2.9), (2.2, 3.2), (2.2, 4.0), (1.8, 4.8), (1.35, 4.95)))]
+ANIMS = FASES
+OR = Oruga(1.05, 5, 19, 1.6)
+XO = 3.3
+_m = ((2.45, 2.75), (4.1, 2.85), (4.25, 3.3), (3.8, 3.9), (3.1, 4.05))
+SEC = [(9.2, ((1.9, 2.1), (3.2, 2.2), (3.45, 2.4), (3.25, 2.55), (2.8, 2.62))), (5.4, ((2.45, 2.7), (4.1, 2.8), (4.25, 3.2), (3.8, 3.7), (3.1, 3.85))), (3.4, _m), (-2.2, _m), (-7.4, _m), (-8.6, ((2.2, 2.7), (3.8, 2.85), (3.95, 3.25), (3.6, 3.75), (2.9, 3.9)))]
+TORRE, CANON = (0, .6, 4.1), (0, .3, 1.25)
+LARGO = 12.6
 
 
 def casco(o):
     o.en("casco", "hull")
-    carroceria(o, SEC, ["arena2", ("arena", "violeta"), "arena", "arena2"], ("arena", None)); q = carroceria(o, ATR, ["arena2", ("arena2", "arena", "arena2"), ("arena", "arena", "arena"), "arena2"], ("arena", None, "arena"))
-    # banco de condensadores: tres botellones por lado con sus aislantes
-    for i, y in enumerate((-2.3, -4.0, -5.7)):
-        o.cil((2.95, y, 4.95), .62, 1.5, "cobre", "z", 14, b=.08); o.torno((2.95, y, 5.68), [(.5, 0), (.56, .08), (.4, .2), (.5, .28), (.36, .4), (.44, .48), (.2, .62), (.01, .66)], "aislante", "z", 12)
-        o.torno((2.95, y, 4.3), [(.66, 0), (.7, .06), (.7, .24), (.64, .3)], "bronce", "z", 14, tapas=False); o.torno((2.95, y, 5.3), [(.64, 0), (.68, .05), (.68, .16), (.64, .2)], "bronce", "z", 14, tapas=False)
-        o.tubo([(2.95, y, 6.2), (2.7, y + .1, 6.75), (1.7, y + .35, 6.75), (.95, y + .6, 6.35)], .13, "cobre", 7)
-    o.caja((2.95, -4.0, 4.02), (1.5, 5.4, .2), "acero", b=.03)
-    # guardabarros y faldones
-    o.caja((CX, CY + .1, 2.98), (1.95, 14.0, .14), "arena", b=.03)
-    for y, g in ((6.95, -36), (-8.1, 36)):
-        o.caja((0, 0, 0), (1.95, 1.2, .12), "arena", b=.03, r=rot("x", g), t=(CX, y, 2.66))
-    for k in range(6):
-        o.caja((CX + 1.0, 5.2 - 2.3 * k, 2.5), (.12, 2.16, 1.0), "arena" if k % 2 else "arena2", b=.04)
-    o.caja((CX + 1.08, -.55, 2.2), (.05, 13.6, .1), "bronce")
-    for y in (4.7, 2.9):
-        cajon(o, (CX, y, 3.35), (1.3, 1.5, .6), "arena2", "bronce")
-    o.caja((2.7, -4.6, 3.55), (.1, 5.0, .42), "violeta", b=.02); meandro(o, (2.765, -4.6, 3.55), Y, Z, 4.8, .32)
-    o.caja((1.2, 7.75, 2.2), (.45, .3, .34), "arena2", b=.05); o.cil((1.2, 7.92, 2.2), .14, .07, "luz", "y", 9); o.caja((1.7, -7.85, 3.7), (.4, .14, .28), "rojo", b=.03)
-    for s in (0,):
-        o.tubo([(2.2, -7.0, 3.6), (2.5, -7.9, 3.7), (2.45, -8.5, 4.1)], .2, "quemado", 8)
-    # visor del casco: periscopios y ranura
-    for y in (2.2, 3.0):
-        o.caja((1.72, y, 4.18 - .1 * (y - 2.2)), (.3, .5, .28), "negro2", b=.04); o.caja((1.88, y, 4.2 - .1 * (y - 2.2)), (.05, .36, .15), "vidrio")
+    pt = carroceria(o, SEC, ["arena_o", "arena_o", ("arena", "arena", "arena_c", "arena", "arena_o"), "arena"], (None, "arena", "arena", "arena", "arena_o"), base="arena_o", e=.06, ch=.025, junta=.015)
+    for i, y in enumerate((5.6, 2.9, .2, -2.5, -5.2)):
+        F = Cara(o, (4.26, y, 2.25), Y, Z); m = ("arena_c", "arena", "arena_o", "arena", "arena_c")[i]
+        if i == 1:
+            F.sello(0, .05, 2.5, 1.4, .5, .22)
+        else:
+            F.panel(0, .05, 2.5, 1.4, m, .2)
+            if i % 2 == 0:
+                [F.caja(u, .05, .16, .95, .05, "arena_o" if m != "arena_o" else "arena", .125, .02) for u in (-.7, -.23, .23, .7)]
+        [F.bisagra(d, .82, .4) for d in (-.7, .7)]
+    f = lambda i, j: Cara.entre(o, pt(i + 1, j), pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), .06)
+    F = f(2, 3); F.panel(1.4, 0, 2.2, .5, "arena_o", .1); F.cierre(1.4, 0, .12); F.panel(-1.2, 0, 2.4, .5, "arena_c", .1); F.manija(-1.2, 0, .5)
+    faro(o, (2.45, 8.7, 2.98), .8); ancla_remolque(o, (1.4, 9.3, 1.9), .9); lanzahumo(o, (3.2, 5.1, 3.95), -38, 4, True, .85); o.caja((3.55, -8.68, 3.35), (.5, .1, .22), "roja", b=.02)
+    a, b = pt(2, 4), pt(4, 4); o.tubo([a + V([.03, 0, .03]), b + V([.03, 0, .03])], .05, "grafito", 5)
+    # banco de condensadores: tres módulos con aletas de aluminio y cables gruesos
+    for i, y in enumerate((-3.4, -5.1, -6.8)):
+        o.caja((1.75, y, 4.75), (2.3, 1.5, 1.35), "arena_o", b=.12); o.caja((1.75, y, 5.46), (2.0, 1.2, .1), "grafito", b=.03)
+        for k in range(7):
+            o.caja((1.75 + (k - 3) * .27, y, 5.6), (.07, 1.1, .3), "acero")
+        F = Cara(o, (2.9, y, 4.75), Y, Z); F.placa(0, 0, 1.15, .95, "arena_c", .06, .12); F.bul([(i_ * .45, j * .35) for i_ in (1, -1) for j in (1, -1)], .06, .04); F.franja(-.2, .1, .5, .12, "ambar", .06); F.aviso(.1, -.12, .06, .22, .6)
+        o.tubo([(1.2, y + .75, 5.0), (.75, y + .85, 5.1), (.5, y + 1.3, 4.9), (.45, -1.7, 4.75), (.4, -.9, 4.9)], .13, "negro2", 7)
 
 
 def medio(o):
     o.en("medio", "hull")
-    o.caja((0, -.4, 1.75), (3.6, 15.4, 1.1), "negro2", b=.14); o.caja((0, -4.4, 3.1), (4.6, 6.6, .5), "negro2", b=.05)
-    a, b = V([0, 7.7, 2.6]), V([0, 4.6, 3.95]); u = unir(b - a); n = unir(np.cross(b - a, X)); sello(o, (a + b) / 2 + n * .12, -X, u, 1.7, 1.7, .66)
-    o.cil((0, MUN[1], 4.25), 1.35, .3, "bronce", "z", 20, b=.04)
-    placa(o, (0, -7.86, 4.0), X, Z, 2.6, 1.3, "arena2", e=.12, corte=.22); peligro(o, (0, -8.0, 4.0), X, Z, 1.8, .3)
-    # radiador del banco
-    reja(o, (0, -4.5, 6.2), (2.4, 2.6, .3), 1, 9, m="acero", marco="negro2")
-    # espolones: dos rejas que se clavan
-    antena(o, 1.3, -6.9, 5.4, 4.6, "acero", "bronce")
+    o.loft([[V([x, y, z]) for x, z in ((0, z0), (2.0, z0), (2.45, z0 + .5), (2.45, 2.9), (-2.45, 2.9), (-2.45, z0 + .5), (-2.0, z0), (0, z0))] for y, z0 in ((8.6, 1.8), (7.3, 1.0), (-7.4, 1.0), (-8.5, 1.7))], "negro2")
+    F = Cara.entre(o, (2.8, 9.2, 2.62), (-2.8, 9.2, 2.62), (-3.1, 5.4, 3.85), (3.1, 5.4, 3.85), .0); F.placa(0, 0, 5.7, 3.9, "arena", .06, .35)
+    F.panel(0, -1.05, 4.6, 1.3, "arena_c", .28); F.escotilla(1.55, .85, .7, vision=3); F.panel(-1.4, .85, 2.0, 1.5, "arena_o", .22); F.manija(-1.4, .85, .5); herramientas(F.sobre(.125), 0, -.92, 2.6)
+    T = Cara(o, (0, 0, 4.1), X, Y); T.cil(0, TORRE[1], 2.25, .1, "grafito", -.03, 26, .02); T.rejilla(0, -7.8, 3.4, .7, 3); T.fila(-2.4, 3.1, 2.4, 3.1, 9)
+    F = Cara(o, (0, -8.63, 3.2), X, Z); F.panel(0, .05, 5.0, 1.15, "arena", .25); G = F.sobre(.125); G.rejilla(-1.2, .05, 2.1, .85, 5); G.puerta(1.2, .05, 2.0, .85, "arena_o", 3, .14)
+    canasto(o, (0, -9.15, 2.7), (4.2, .95, .8))
+    antena_l(o, (-2.6, -8.1, 4.0), 4.4); visor(o, (2.35, 1.9, 4.05), .8)
 
 
-def rejas(o):
-    o.en("reja", "reja_D")
-    o.cil((0, 0, 0), .3, .5, "bronce", "x", 9, b=.04); o.tubo([(0, 0, 0), (.05, -1.1, .2), (.05, -1.9, -.3)], .2, "acero", 8)
-    o.losa([(-1.7, .3), (-2.1, .2), (-2.45, -.9), (-2.0, -.9)], -.75, .85, "hierro", ch=.05)
-    P = (1.35, -7.5, 2.0); o.copias["reja"] = [(mat(None, P), igual), (ESX @ mat(None, P), lambda h: "reja_I")]
+def torre(o):
+    """Montaje partido: dos cachetes con la cuna en el medio."""
+    o.en("torre", "torre")
+    k0 = len(o.partes)
+    P = lambda y, a, b, z0, z1, z2: [V([.62, y, z0]), V([a, y, z0]), V([a + .25, y, z1]), V([b, y, z2]), V([.62, y, z2])]
+    SE = [P(3.3, 1.0, .9, .35, .8, 1.15), P(1.7, 1.75, 1.35, .12, .8, 1.95), P(-1.4, 1.95, 1.5, .12, .85, 2.2), P(-2.7, 1.6, 1.3, .35, .9, 1.9)]
+    o.loft([q + [q[0]] for q in SE], "arena_o")
+    for i in range(3):
+        a, b = SE[i], SE[i + 1]; m = ("arena_c", "arena", "arena")[i]
+        for j, mm in ((1, "arena_o"), (2, m), (3, m)):
+            o.chapa([b[j], a[j], a[j + 1], b[j + 1]], mm, e=.06, ch=.025, junta=.015)
+    F = Cara.entre(o, SE[2][2], SE[1][2], SE[1][3], SE[2][3], .06); F.panel(.0, 0, 2.2, .95, "arena_o", .18); F.manija(0, .15, .5)
+    o.cil((.72, .3, 1.25), .5, .3, "grafito", "x", 14, b=.05)
+    espejar(o, k0)
+    o.cil((0, 0, .08), 1.95, .2, "negro2", "z", 24); o.caja((0, -.6, .42), (1.3, 3.4, .5), "grafito", b=.06)
+    visor(o, (-1.05, -.6, 2.12), .85); antena_l(o, (1.1, -1.9, 2.05), 3.0); T = Cara(o, (0, 0, 2.2), X, Y); T.escotilla(1.02, -.45, .36)
 
 
-def sarisa(o):
-    """Origen en los muñones; los rieles hacia +Y."""
-    o.en("sarisa", "arma")
-    o.cil((0, 0, 0), .7, 2.3, "hierro2", "x", 14, b=.06); o.cil((0, 0, 0), .42, 2.45, "bronce", "x", 10, b=.04)
+def canon_(o):
+    """Cañón de rieles: dos rieles de cobre encajados en una viga de material compuesto, con abrazaderas; la boca abierta. Origen en los muñones, hacia +Y."""
+    o.en("canon", "canon")
+    # recámara y bus de corriente
+    o.caja((0, -1.3, 0), (1.1, 2.6, 1.1), "arena_o", b=.12); o.caja((0, -2.75, 0), (.9, .4, .85), "grafito", b=.08); [o.cil((x, -3.0, z), .16, .3, "cobre", "y", 9, b=.03) for x in (-.24, .24) for z in (-.2, .2)]
+    [o.caja((s * .58, -1.3 + .5 * k, 0), (.08, .22, .7), "grafito") for s in (1, -1) for k in range(-2, 3)]
     for s in (1, -1):
-        o.losa([(-1.1, -.85), (1.0, -.85), (.5, .55), (-.6, .55)], s * 1.3 - .14, s * 1.3 + .14, "arena", ch=.04)
-    o.cil((0, 0, -1.45), 1.15, 1.7, "hierro2", "z", 16, b=.08); o.cil((0, 0, -.85), 1.5, .22, "bronce", "z", 18, b=.04)
-    # el escudo: cuenco de plata con el sol, abierto al medio para la pica
-    o.mover(mat(rot("z", 90) @ rot("y", 0), (0, 1.55, .2)))
-    o.torno((0, 0, 0), [(2.6, -.25), (2.6, -.1), (2.3, .12), (1.6, .42), (.95, .56), (.75, .5), (.75, -.3)], "plata", "x", 30, tapas=False); o.torno((0, 0, 0), [(.75, -.45), (2.2, -.2), (2.6, -.3)][::-1], "hierro2", "x", 26, tapas=False)
-    o.torno((0, 0, 0), [(2.52, -.34), (2.74, -.24), (2.74, -.02), (2.5, .04)], "bronce", "x", 30, tapas=False); o.torno((0, 0, 0), [(.98, .53), (.98, .66), (.72, .66), (.72, .4)], "bronce", "x", 20, tapas=False)
-    o.volver()
-    z = lambda r: 1.55 + .56 - .49 * ((r - .95) / 1.65) ** 1.7 + .05 if r > .95 else 2.2
-    for i in range(16):                                               # rayos sobre el cuenco
-        t, r1 = 2 * math.pi * i / 16, 2.28 if i % 2 == 0 else 1.75
-        d = lambda r, a: V([r * math.cos(t + a), z(r), .2 + r * math.sin(t + a)])
-        m = (1.1 + r1) / 2; P = [d(1.08, .15), d(m, .06), d(r1, 0), d(m, -.06), d(1.08, -.15)]
-        o.malla(P, [(0, 1, 3, 4), (1, 2, 3)] if np.cross(P[1] - P[0], P[4] - P[0])[1] > 0 else [(4, 3, 1, 0), (3, 2, 1)], "oro_p")
-    # rieles de cobre, lomos aislantes y anillos
-    o.en("sarisa", "rieles")
+        o.tubo([(s * .24, -3.1, -.2), (s * .28, -3.5, -.35), (s * .4, -3.3, -.75), (s * .42, -2.4, -.95)], .13, "negro2", 7)
+    # viga superior e inferior, rieles a los costados del ánima
+    L = LARGO
+    for z in (.3, -.3):
+        P4 = ((-.36, -.15), (-.36, .15), (.36, .15), (.36, -.15), (-.36, -.15))
+        o.loft([[V([x * k, y, z + (zz * k if zz * z > 0 else zz)]) for x, zz in P4] for y, k in ((.0, 1.05), (L * .5, .95), (L - .2, .82))], "tubo")
+        o.caja((0, L * .22, z * 1.62), (.62, L * .4, .1), "arena", b=.03)
     for s in (1, -1):
-        o.loft([[V([s * (.13 + .17 * k) + x * .15 * k, y, zz * .34 * k]) for x, zz in ((1, 1), (-1, 1), (-1, -1), (1, -1), (1, 1))] for y, k in ((-3.6, 1.), (LR - 2.2, .9), (LR, .5))], "cobre")
-        o.loft([[V([x * .34 * k, y, s * (.42 * k) + zz * .12 * k]) for x, zz in ((1, 1), (-1, 1), (-1, -1), (1, -1), (1, 1))] for y, k in ((-3.4, 1.), (LR - 2.6, .85))], "aislante")
-    for i in range(11):
-        y = -2.9 + 1.32 * i
-        if 1.0 < y < 2.4:
-            continue
-        k = 1.12 - .022 * i; o.torno((0, y, 0), [(.6 * k, -.17), (.72 * k, -.12), (.72 * k, .12), (.6 * k, .17), (.52 * k, .1), (.52 * k, -.1)], "hierro" if i % 3 else "bronce", "y", 8, cerrado=True, tapas=False)
-    o.caja((0, -2.6, 0), (1.5, 2.2, 1.35), "arena2", b=.12); o.caja((0, -2.6, .74), (1.0, 1.5, .14), "violeta", b=.03); o.caja((0, -3.9, 0), (1.0, .5, .9), "acero", b=.08)
-    # moharra: las dos hojas de la boca
-    for s in (1, -1):
-        lamina(o, [(s * .2, LR - 1.2, 0), (s * .55, LR - 1.0, 0), (s * .42, LR + .2, 0), (s * .14, LR + .9, 0)], Z, "plata", e=.12, dorso="plata", ch=.02)
-        lamina(o, [(s * .2, LR - 1.2, -.02), (s * .55, LR - 1.0, -.02), (s * .42, LR + .2, -.02), (s * .14, LR + .9, -.02)], -Z, "plata", e=.1, dorso="plata", ch=.02)
-    # punteria
-    o.en("sarisa", "arma")
-    o.caja((1.6, .5, .75), (.6, 1.2, .7), "arena2", b=.08); o.cil((1.6, 1.15, .75), .2, .1, "lente", "y", 10)
-    for s in (1, -1):
-        o.tubo([(s * .5, -3.4, .3), (s * 1.0, -4.0, .2), (s * 1.0, -3.6, -.5), (s * .8, -2.6, -1.0)], .14, "cobre", 7)
-    o.copias["sarisa"] = [(mat(None, MUN), igual)]
-    # el arco entre los rieles: escondido hasta que tira
-    o.en("arco", "arco"); o.torno((0, 0, 0), [(.02, 0), (.22, .4), (.13, 5.0), (.3, 7.4), (.16, 8.6), (.02, 11.0)], "plasma", "y", 8); o.copias["arco"] = [(mat(None, V(MUN) + V([0, 3.2, 0])), igual)]
-
-
-MATS = MATS | {"plasma": dict(c=(214, 176, 255), r=1., g=0., s=0., ba=0.)}
+        o.caja((s * .235, L * .5, 0), (.16, L - .3, .3), "cobre"); o.caja((s * .32, L * .46, 0), (.05, L * .86, .16), "negro2")
+    o.caja((0, L * .3, 0), (.3, L * .6, .28), "hueco")
+    n = 9
+    for i in range(n):
+        y = .5 + (L - 1.6) * i / (n - 1); k = 1.02 - .16 * i / (n - 1)
+        o.caja((0, y, .0), (.9 * k, .22, 1.06 * k), "arena_o" if i % 3 == 0 else "grafito", b=.05); [o.bulon((s * .45 * k, y, z * k), (s, 0, 0), "acero", .07, .05) for s in (1, -1) for z in (-.35, 0, .35)]
+    # caño de refrigeración y sensor de boca
+    o.tubo([(.34, .2, .62), (.32, L * .45, .56), (.28, L - 1.6, .48)], .05, "grafito", 6); o.caja((0, L - .75, .52), (.26, .4, .16), "grafito", b=.03)
+    for z in (.3, -.3):                                              # puntas cortas, abiertas
+        o.loft([[V([x, L - .2 + y, z + zz * c + d * (1 if z > 0 else -1)]) for x, zz in ((-.3, -.12), (-.3, .12), (.3, .12), (.3, -.12), (-.3, -.12))] for y, c, d in ((0, 1, 0), (.3, .55, .03))], "grafito")
 
 
 def construir():
     o = Obra()
-    casco(o); medio(o); rejas(o); sarisa(o)
-    OR.modelar(o); OR.apoyos(o, "apoyos", "carro", cubo="bronce", r=.46)
-    for g, h, y in (("motriz_f", "curvaf", OR.recta / 2), ("motriz_r", "curvar", -OR.recta / 2)):
-        motriz(o, OR, g, h, y, OR.ancho / 2, llanta="arena2")
-    for g in ("apoyos", "motriz_f", "motriz_r"):
-        o.copias[g] = [(P, suf(n)) for n, P in P0.items()]
-    for n, P in P0.items():
-        OR.colocar(o, n, P)
-    pabellon(o, FLAG, 4.9, 2.4, 1.6, .55)
-    o.copias["casco"] = [(np.eye(4), igual), (ESX, igual)]; o.libres = {"arco"}
+    casco(o); medio(o); torre(o); canon_(o); tren(o, OR, XO)
+    o.copias["torre"] = [(mat(None, TORRE), igual)]; o.copias["canon"] = [(mat(rot("x", 2), V(TORRE) + V(CANON)), igual)]; o.copias["casco"] = [(np.eye(4), igual), (ESX, igual)]
     return o
 
 
 ESCAPES = ()
-TIROS = (30, 58)
-DISPAROS = tuple((c, "muzzle_sarisa") for c in TIROS)
+TIROS = (20, 46)
+DISPAROS = tuple((c, "muzzle_canon") for c in TIROS)
 
 
 def huesos():
-    H = {"hull": (None, (0, 0, 2.6)), "arma": ("hull", MUN), "rieles": ("arma", MUN), "arco": ("rieles", tuple(V(MUN) + V([0, 3.2, 0]))), "muzzle_sarisa": ("rieles", tuple(V(MUN) + V([0, LR + .6, 0]))), "bandera": ("hull", FLAG)}
-    for l in "DI":
-        H[f"reja_{l}"] = ("hull", (lado(l) * 1.35, -7.5, 2.0))
-    for n, P in P0.items():
-        OR.huesos(H, n, P, "hull")
+    c = V(TORRE) + V(CANON)
+    H = {"hull": (None, (0, 0, 3)), "torre": ("hull", TORRE), "canon": ("torre", tuple(c)), "muzzle_canon": ("canon", tuple(c + rot("x", 2) @ V([0, LARGO + .2, 0])))}
+    huesos_tren(H, OR, XO)
     return H
 
 
 def pose(a, f):
-    p, t, w = pose_fac(a, f, ANIMS, [], 1., tiros=TIROS, empuje=.34); s = math.sin
-    k = suave(f, 0, 14) - suave(f, 70, 83) if a == "attack" else 0.
-    g = max((golpe(f, c, 1.0, 13) for c in TIROS), default=0) if a == "attack" else 0
-    giro = 7 * s(w) if a == "idle" else 6 * k * math.cos(2 * math.pi * f / 56) if a == "attack" else 0
-    p["arma"] = (rot("z", giro) @ rot("x", 1 + s(w) if a == "idle" else 2.4 + .5 * s(2 * w) if a == "move" else 1 + 2 * k), (0, 0, 0))
-    p["rieles"] = (I3, (0, -1.3 * g, 0))
-    d = min((f - c for c in TIROS if f >= c), default=99) if a == "attack" else 99
-    p["arco"] = (rot("y", 40 * f), (0, 0, 0), (1.2 if d == 0 else 1. if d == 1 else .6 if d == 2 else .02))
-    for l in "DI":
-        p[f"reja_{l}"] = (rot("x", 24 * k if a == "attack" else -14 if a == "move" else 0), (0, 0, 0))
-    for n, i in (("D", 0), ("I", 1)):
-        OR.pose(p, n, t if a == "move" else .5, i, 2, .4 if a == "move" else 0)
-    flamear(p, w)
+    p, t, w = pose_fac(a, f, ANIMS, [], .9, tiros=TIROS if a == "attack" else (), empuje=.09)
+    p["torre"] = (rot("z", 7 * math.sin(w)) if a == "idle" else I3, (0, 0, 0)); p["canon"] = (I3, (0, 0, 0))
+    if a == "attack":
+        p["torre"] = (rot("z", 12 * suave(f, 0, 12) - 21 * suave(f, 28, 40) + 9 * suave(f, 58, 71)), (0, 0, 0)); p["canon"] = (rot("x", 2.2 * suave(f, 0, 12) - 2.2 * suave(f, 58, 71)), (0, -.95 * max(golpe(f, c, 1.2, 9) for c in TIROS), 0))
+    pose_tren(p, OR, a, t)
     return p

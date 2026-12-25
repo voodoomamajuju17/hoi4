@@ -1,142 +1,101 @@
-"""Móvil de Nueva Seleucia, los Niseos: "Los caballos de Nisea pastaban en Media y no había otros iguales. Estos no pastan." Dos jinetes de armadura cerrada sobre
-monturas mecánicas con barda de escamas, y la lanza larga de dos manos con una carga en la punta: van en alto y en el ataque bajan al galope."""
+"""Móvil de Nueva Seleucia, los Niseos: dos vehículos ligeros de asalto, cabina cerrada y suspensión larga a la vista. Llevan el nombre de los caballos de guerra
+de la meseta: van de a pares, uno fija y el otro rodea, con ametralladora a distancia y dos misiles atrás."""
 from zsl_estilo import *
 
-ANIMS = {"idle": 96, "move": 20, "attack": 80}
-SITIO = [mat(None, (2.3, 1.7, 0)), mat(rot("z", 3), (-2.3, -1.9, 0))]
-PIV = (0, 0, 4.2)                                                  # centro de giro del cuerpo
-CU = (0, 2.3, 5.1)                                                  # nacimiento del cuello
-MANO, INC = (1.12, .5, 6.35), 64                                    # puño de la lanza e inclinación en reposo
-DEL = dict(cad=(1.85, 3.95), rod=(2.15, 2.15), pie=(1.75, .5)); TRA = dict(cad=(-1.95, 4.05), rod=(-2.55, 2.2), pie=(-2.0, .5))
-PATAS = {"A": Pata(.78, **DEL, codo=1), "B": Pata(-.78, **DEL, codo=1), "C": Pata(.8, **TRA, codo=-1), "D": Pata(-.8, **TRA, codo=-1)}
-GALOPE = {"D": 0., "C": .12, "B": .46, "A": .58}
+ANIMS = FASES
+RR, RW, RX = 1.38, .95, 2.85
+EJES = [4.3, -3.7]
+SEC = [(6.5, ((.8, 1.95), (1.15, 2.05), (1.25, 2.4), (1.15, 2.65), (1.0, 2.75))), (3.5, ((1.2, 1.75), (1.75, 2.1), (1.9, 2.75), (1.65, 3.25), (1.35, 3.4))), (1.5, ((1.35, 1.7), (2.05, 2.15), (2.2, 2.95), (1.62, 4.75), (1.25, 4.95))),
+       (-2.0, ((1.35, 1.7), (2.05, 2.15), (2.2, 2.95), (1.62, 4.75), (1.25, 4.95))), (-3.2, ((1.25, 1.8), (1.8, 2.2), (1.95, 2.9), (1.6, 3.85), (1.25, 4.0))), (-5.6, ((1.05, 2.1), (1.5, 2.35), (1.6, 2.85), (1.4, 3.35), (1.15, 3.45)))]
+ARMA = (0, -.4, 5.0)
+SITIO = {"1": mat(rot("z", 4), (-4.0, 3.4, 0)), "2": mat(rot("z", -3), (4.0, -3.6, 0))}
 
 
-def montura(o):
-    o.en("montura", "cuerpo")
-    tonel(o, [(-3.0, .5, .55, 4.55), (-2.7, .9, .9, 4.5), (-1.7, 1.05, 1.0, 4.4), (0, .92, .92, 4.35), (1.6, 1.0, 1.02, 4.4), (2.5, .8, .95, 4.55), (2.9, .45, .6, 4.7)], "hierro2", 12)
-    for x, y, z in ((.62, 1.85, 3.95), (.64, -1.95, 4.05)):
-        for s in (1, -1):
-            o.cil((s * x, y, z), .62, .4, "arena2", "x", 12, b=.08)
-    # barda: escamas que cuelgan del lomo, con ruedo de bronce y paño
+def casco(o):
+    o.en("casco", "hull")
+    pt = carroceria(o, SEC, ["arena_o", ("arena_o", "arena", "arena", "arena_o", "arena_o"), ("arena", "arena", "arena_c", "arena", "arena"), ("arena", "arena", "arena_o", "arena", "arena")], ("arena", None, "arena", "arena", "arena"), base="arena_o", e=.05, ch=.022, junta=.013)
+    f = lambda i, j: Cara.entre(o, pt(i + 1, j), pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), .05)
+    F = f(2, 3); F.panel(0, -.3, 3.0, 1.15, "arena_o", .2); F.sobre(.1).caja(0, -.45, 2.2, .12, .05, "arena", .02, .015); F.ventana(.05, .52, 2.5, .72, .16, "arena_c"); F.cierre(-1.2, -.3, .12); F.bisagra(1.2, -.72, .4)
+    F = f(2, 2); F.sello(.0, 0, 1.5, .66, .25, .12); F.caja(-1.25, 0, .7, .4, .06, "grafito", 0, .02); F.caja(1.25, 0, .7, .4, .06, "grafito", 0, .02)
+    F = f(3, 3); F.rejilla(0, 0, .8, .8, 4)
+    F = f(0, 3); F.caja(.3, 0, 1.6, .2, .04, "arena_c", 0, .015)
+    F = f(4, 3); F.panel(0, 0, 1.7, .34, "arena_c", .08)
+    # brazos largos, amortiguadores y barreros sueltos
+    for y in EJES:
+        for d in (-.7, .7):
+            o.tubo([(1.1, y + d, 2.35), (RX - .4, y + d * .25, RR + .28)], .085, "grafito", 5); o.tubo([(1.1, y + d, 1.75), (RX - .4, y + d * .25, RR - .3)], .1, "grafito", 5)
+        for d in (-.28, .28):
+            o.tubo([(1.35, y + d, 3.3), (RX - .55, y + d * .6, RR + .05)], .13, "negro2", 7); o.tubo([(1.7, y + d * .9, 2.68), (RX - .55, y + d * .6, RR + .05)], .075, "piston", 6)
+        P = [(y + 1.36, RR + .95), (y + .72, RR + 1.55), (y - .72, RR + 1.55), (y - 1.36, RR + .95)]
+        for (ya, za), (yb, zb) in zip(P, P[1:]):
+            lamina(o, [(2.34, ya, za), (3.3, ya, za), (3.3, yb, zb), (2.34, yb, zb)], (0, (ya + yb) / 2 - y, 1.5), "arena", e=.05, ch=.015)
+        o.tubo([(1.5, y - .5, 3.0), (2.3, y - .5, RR + 1.53)], .05, "grafito", 5); o.tubo([(1.5, y + .5, 3.0), (2.3, y + .5, RR + 1.53)], .05, "grafito", 5)
+    faro(o, (1.0, 6.62, 2.95), .62); o.tubo([(1.75, 2.9, 3.6), (2.55, 3.1, 3.8), (2.55, 3.1, 3.55)], .035, "grafito", 5); o.caja((2.55, 3.1, 3.75), (.34, .08, .5), "arena_o", b=.03)
+    # jaula: larguero de techo y diagonal
+    o.tubo([pt(1, 4) + V([.02, 0, .08]), pt(2, 4) + V([.06, 0, .08]), pt(3, 4) + V([.06, 0, .08]), pt(4, 4) + V([.04, 0, .1]), pt(5, 4) + V([0, .1, .1])], .065, "grafito", 6)
+    o.caja((1.45, -5.72, 3.0), (.22, .08, .3), "roja", b=.02); o.caja((1.62, 5.0, 2.75), (.06, .26, .12), "ambar", b=.02)
+    o.caja((1.95, -.2, 1.85), (.5, 3.0, .1), "grafito", b=.03)
+
+
+def medio(o):
+    o.en("medio", "hull")
+    o.loft([[V([x, y, z]) for x, z in ((0, z0), (.8, z0), (1.25, 1.9), (-1.25, 1.9), (-.8, z0), (0, z0))] for y, z0 in ((5.9, 1.7), (4.6, 1.2), (-4.4, 1.2), (-5.4, 1.7))], "negro2")
+    for y in EJES:
+        o.caja((0, y, 1.7), (1.9, 1.1, .7), "grafito", b=.08); o.cil((0, y, RR), .1, 4.9, "acero", "x", 7)
+    # parabrisas
+    F = Cara.entre(o, (1.4, 3.5, 3.4), (-1.4, 3.5, 3.4), (-1.3, 1.5, 4.95), (1.3, 1.5, 4.95), 0.); F.placa(0, 0, 2.7, 2.5, "arena_c", .06, .16)
     for s in (1, -1):
-        f = lambda u, v, k: V([s * (.98 + .1 * v + .1 * math.cos(u * .9) + k), -u * s - .05, 5.05 - v])
-        escamas(o, f, 4.9, 4, .55, .66, [("hierro", "hierro", "hierro2"), ("hierro2", "hierro", "hierro"), ("hierro", "hierro2", "hierro"), ("bronce", "bronce")])
-        o.tubo([(s * 1.06, -2.55, 5.1), (s * 1.14, 0, 5.1), (s * 1.06, 2.4, 5.1)], .09, "bronce", 6)
-        lamina(o, [(s * 1.2, -2.45, 3.25), (s * 1.2, 2.35, 3.25), (s * 1.24, 2.35, 2.85), (s * 1.24, -2.45, 2.85)], X * s, "tela_v", e=.03, dorso="tela_v", ch=.01)
-    # grupa y pecho de chapa
+        F.ventana(s * .64, .02, 1.18, 2.0, .16, "arena"); o.tubo([F(s * .35, -.9, .18), F(s * .8, -.1, .17)], .02, "negro2", 4)
+    F = Cara.entre(o, (1.0, 6.5, 2.75), (-1.0, 6.5, 2.75), (-1.35, 3.5, 3.4), (1.35, 3.5, 3.4), .05); F.rejilla(0, .35, 1.7, 1.2, 5); F.panel(0, -.95, 1.5, .8, "arena_o", .14); [F.manija(s * 1.0, -.2, .35, 90) for s in (1, -1)]
+    F = Cara(o, (0, 6.55, 2.35), -X, Z); F.placa(0, 0, 1.9, .5, "grafito", .08, .1); F.rejilla(0, 0, 1.4, .4, 3)
+    # defensa de tubo y malacate
+    o.tubo([(-1.5, 6.2, 1.75), (-1.35, 7.05, 1.85), (1.35, 7.05, 1.85), (1.5, 6.2, 1.75)], .1, "grafito", 7); o.tubo([(-1.0, 7.0, 1.85), (-.85, 7.05, 2.75), (.85, 7.05, 2.75), (1.0, 7.0, 1.85)], .075, "grafito", 6); o.cil((0, 6.85, 2.05), .16, .8, "acero", "x", 9)
+    # techo y cola: escotilla, misiles, rueda de auxilio, carga
+    T = Cara(o, (0, 0, 5.0), X, Y); T.cil(0, ARMA[1], 1.12, .05, "arena_o", 0, 20, .02); [T.caja(s * .72, 1.05, .42, .5, .1, "arena_o", 0, .04) for s in (1, -1)]
+    o.mover(mat(rot("x", 12), (0, -3.9, 4.35))); tubos(o, (0, 0, .1), .27, 2.6, 2, 1, "arena_o", .62, "arena_c"); o.volver(); [o.tubo([(s * .55, -4.6, 3.6), (s * .5, -4.3, 4.1)], .07, "grafito", 6) for s in (1, -1)]
+    o.mover(mat(rot("x", -14), (0, -5.95, 2.85))); o.torno((0, 0, 0), [(.62, -.3), (1.05, -.36), (1.14, -.2), (1.14, .2), (1.05, .36), (.62, .3)], "goma", "y", 18, tapas=False); o.cil((0, 0, 0), .64, .4, "arena_o", "y", 14, b=.05); o.cil((0, -.24, 0), .2, .1, "grafito", "y", 9); o.volver()
+    antena_l(o, (-1.3, -2.8, 4.1), 5.2); antena_l(o, (1.3, -2.8, 4.1), 3.6)
     for s in (1, -1):
-        o.chapa([V([s * .06, -2.95, 5.15]), V([s * .06, -1.5, 5.52]), V([s * .95, -1.5, 5.12]), V([s * .8, -2.85, 4.75])][::-s], "arena", e=.1, junta=.02); o.chapa([V([s * .06, 3.02, 4.75]), V([s * .85, 2.72, 4.65]), V([s * .7, 2.6, 3.6]), V([s * .06, 2.85, 3.45])][::-s], "arena", e=.12, junta=.02)
-    sello(o, (0, 3.14, 4.35), -X, Z, .8, .8, .34, corte=.12)
-    # mantilla y silla
-    P = [(-1.45, 3.75), (-1.2, 4.95), (-.62, 5.46), (0, 5.56), (.62, 5.46), (1.2, 4.95), (1.45, 3.75)]
-    for (x0, z0), (x1, z1) in zip(P, P[1:]):
-        n = V([-(z1 - z0), 0, x1 - x0]); lamina(o, [(x0, -1.1, z0), (x1, -1.1, z1), (x1, .85, z1), (x0, .85, z0)], n, "tela_v", e=.05, dorso="tela_v", ch=.01)
-        for y in (-1.1, .72):
-            lamina(o, [(x0, y, z0), (x1, y, z1), (x1, y + .13, z1), (x0, y + .13, z0)], n, "oro_p", e=.07, dorso="tela_v", ch=.01)
-    o.caja((0, -.15, 5.66), (.95, 1.5, .26), "cuero", b=.1); o.caja((0, -.9, 5.95), (.9, .2, .6), "cuero", b=.08); o.caja((0, .62, 5.85), (.6, .2, .4), "cuero", b=.08)
-    # cola: cable trenzado con penacho
-    o.tubo([(0, -2.95, 4.9), (0, -3.4, 4.8), (0, -3.65, 4.1), (0, -3.6, 3.2)], .12, "hierro2", 7); o.torno((0, -3.6, 3.3), [(.1, .1), (.24, -.2), (.2, -.8), (.02, -1.3)], "purpura", "z", 8, tapas=False)
-    for s in (1, -1):
-        o.tubo([(s * .5, -2.7, 5.0), (s * .55, -3.05, 5.35)], .11, "quemado", 7); o.cil((s * .5, 2.8, 4.35), .1, .1, "luz", "y", 8)
-    # cuello de láminas y testera de bronce
-    o.en("montura", "cuello")
-    a, b = V([0, 2.35, 5.0]), V([0, 3.75, 7.15]); d = unir(b - a); L = float(np.linalg.norm(b - a)); e = unir(np.cross(d, X))
-    an = lambda t, k, w: [a + d * L * t + X * w * x + e * k * y for x, y in ((0, 1.), (.75, .7), (1., 0), (.75, -.75), (0, -1.), (-.75, -.75), (-1., 0), (-.75, .7), (0, 1.))]
-    o.loft([an(0, .8, .5), an(.5, .55, .38), an(1, .45, .32)], "hierro2")
-    for i in range(5):
-        t0, t1 = .02 + .19 * i, .02 + .19 * i + .24; k0, k1 = .86 - .36 * t0, .86 - .36 * t1
-        A, B = an(t0, k0 + .1, .56 - .2 * t0 + .1), an(t1, k1, .56 - .2 * t1)
-        for j in (0, 1, 6, 7):
-            q = [A[j], A[j + 1], B[j + 1], B[j]]; lamina(o, q, (q[0] + q[1]) / 2 - (a + d * L * t0), "arena" if i % 2 else "hierro", e=.05, dorso="hierro2", ch=.015)
-    h = lambda y, z: V([0, 3.55 + y, 7.0 + z])
-    S = [(-.25, .5, .42, .5), (.35, .42, .46, .3), (1.05, -.05, .34, .28), (1.75, -.62, .24, .24), (2.05, -.88, .16, .15)]
-    o.loft([[h(y, z) + V([w * x, v * .45 * k, v * k]) for x, k in ((0, 1.), (.8, .75), (1., 0), (.7, -.9), (0, -1.05), (-.7, -.9), (-1., 0), (-.8, .75), (0, 1.))] for y, z, w, v in S][::-1], "hierro2")
-    for (y0, z0, w0, v0), (y1, z1, w1, v1) in zip(S, S[1:]):
-        lamina(o, [h(y0, z0) + V([-w0 * .7, v0 * .5, v0 * 1.02]), h(y0, z0) + V([w0 * .7, v0 * .5, v0 * 1.02]), h(y1, z1) + V([w1 * .7, v1 * .5, v1 * 1.02]), h(y1, z1) + V([-w1 * .7, v1 * .5, v1 * 1.02])], V([0, .6, 1]), "bronce", e=.08, dorso="hierro2", ch=.02)
-    for s in (1, -1):
-        o.cil((s * .4, 4.32, 7.12), .13, .16, "lente", "x", 9); o.torno((s * .4, 4.32, 7.12), [(.2, -.05), (.2, .08), (.13, .1)] if s > 0 else [(.13, -.1), (.2, -.08), (.2, .05)], "bronce", "x", 10, tapas=False); o.torno((s * .24, 3.42, 7.75), [(.1, -.1), (.12, .1), (.03, .55)], "bronce", "z", 6, r=I3)
-    lamina(o, [(-.05, y, z) for y, z in ((3.4, 7.45), (3.75, 7.6), (3.6, 8.3), (3.1, 8.35), (2.75, 7.8), (2.6, 7.0), (2.9, 6.9))], X, "purpura", e=.1, dorso="purpura", ch=.02)
-    for k, q in PATAS.items():
-        q.modelar(o, "montura", f"cad{k}", f"rod{k}", (.46, .3, .2))
-
-
-def jinete(o):
-    o.en("jinete", "jinete")
-    persona(o, ((1.12, .5, 3.45), (-.3, 1.15, 3.2)), ("hierro2", "calza", "hierro", "bronce"), "cresta", piernas=False, p=(0, -.3, 2.9), capa="purpura")
-    for s in (1, -1):
-        q = [V([s * .32, -.25, 5.75]), V([s * 1.22, .8, 4.95]), V([s * 1.42, .25, 3.35])]
-        o.tubo(q[:2], .3, "hierro2", 8); o.tubo([q[1], q[2]], .21, "hierro2", 8); o.caja(tuple(q[1] + V([s * .02, .08, 0])), (.42, .4, .46), "bronce", b=.1); o.caja((s * 1.44, .48, 3.12), (.32, .85, .3), "hierro", b=.07)
-        lamina(o, [q[1] + V([-.2, .2, -.3]), q[1] + V([.2, .2, -.3]), q[2] + V([.18, .28, .35]), q[2] + V([-.18, .28, .35])], Y, "bronce", e=.07, ch=.02); o.tubo([(s * 1.44, .45, 2.95), (s * 1.2, .3, 4.1)], .04, "cuero", 4)
-        for k in range(3):                                          # faldón de láminas
-            o.caja((0, 0, -.42), (.3, .07, .85), "hierro" if k % 2 else "hierro2", b=.02, r=rot("y", -s * (18 + 6 * k)) @ rot("x", 38 - 34 * k), t=(s * (.35 + .1 * k), .32 - .3 * k, 5.75))
-    o.caja((-.2, -.85, 6.7), (.62, .4, .95), "arena2", b=.1); o.tubo([(-.4, -.95, 7.1), (-.42, -1.0, 9.1)], .025, "acero", 4)
-
-
-def lanza(o):
-    """Origen en el puño; la moharra hacia +Y."""
-    o.en("lanza", "lanza")
-    o.torno((0, 0, 0), [(.09, -2.6), (.12, -2.4), (.12, -.4), (.17, -.35), (.17, .35), (.12, .4), (.12, 2.6), (.09, 5.1)], "tubo", "y", 8)
-    for y in (-2.4, -.4, .4, 2.6):
-        o.torno((0, y, 0), [(.1, -.08), (.17, -.05), (.17, .05), (.1, .08)], "bronce", "y", 8, tapas=False)
-    for k in range(4):
-        o.torno((0, -.27 + .15 * k, 0), [(.16, 0), (.195, .03), (.195, .09), (.16, .12)], "cuero", "y", 8, tapas=False)
-    o.cil((0, 1.5, 0), .2, 1.3, "arena2", "y", 10, b=.06); o.caja((0, 1.5, .24), (.12, .7, .14), "acero", b=.03)
-    o.torno((0, 0, 0), [(.1, 4.9), (.24, 5.1), (.26, 5.75), (.16, 5.95)], "violeta", "y", 10, tapas=False); o.losa([(5.85, -.1), (6.2, -.3), (7.3, -.04), (7.3, .04), (6.2, .3), (5.85, .1)], -.05, .05, "plata", ch=.03)
-    lamina(o, [(0, 4.7, -.12), (0, 3.4, -.12), (0, 3.6, -.55), (0, 3.4, -.95), (0, 4.7, -.85)], X, "tela_v", e=.03, dorso="tela_v", ch=.01)
+        bidon(o, (s * 1.35, -4.9, 3.42), g=0) if s > 0 else rollo(o, (-1.25, -4.7, 3.72), 1.5, .2, "y")
 
 
 def construir():
     o = Obra()
-    montura(o); jinete(o); lanza(o)
-    sf = [lambda h, i=i: f"{h}_{i}" for i in range(2)]
-    o.copias["montura"] = o.copias["jinete"] = [(M, sf[i]) for i, M in enumerate(SITIO)]
-    o.copias["lanza"] = [(M @ mat(rot("x", INC), MANO), sf[i]) for i, M in enumerate(SITIO)]
+    casco(o); medio(o); estacion(o, L=3.0, r=.085, humo=False)
+    ruedota(o, "rueda", "eje", RR, RW, llanta="arena_o", cubo="grafito", tacos=12, lados=18)
+    o.copias["casco"], o.copias["medio"], o.copias["arma"], o.copias["rueda"] = [], [], [], []
+    for n, M in SITIO.items():
+        o.copias["casco"] += [(M, suf(n)), (M @ ESX, suf(n))]; o.copias["medio"].append((M, suf(n))); o.copias["arma"].append((M @ mat(I3 * .82, ARMA), suf(n)))
+        o.copias["rueda"] += [(M @ (np.eye(4) if s > 0 else ESX) @ mat(None, (RX, y, RR)), suf(f"{n}{'D' if s > 0 else 'I'}{i}")) for i, y in enumerate(EJES) for s in (1, -1)]
     return o
 
 
 ESCAPES = ()
-GOLPES = (34, 40)
-DISPAROS = tuple((c, f"muzzle_{i}") for i, c in enumerate(GOLPES))
+TIROS = {"1": tuple(range(10, 28, 3)) + tuple(range(46, 58, 3)), "2": tuple(range(24, 42, 3)) + tuple(range(58, 67, 3))}
+DISPAROS = tuple(sorted((c, f"muzzle_{n}") for n, L in TIROS.items() for c in L))
 
 
 def huesos():
     H = {}
-    for i, M in enumerate(SITIO):
-        q = lambda c: tuple((M @ V([*c, 1]))[:3])
-        H[f"cuerpo_{i}"] = (None, q(PIV)); H[f"cuello_{i}"] = (f"cuerpo_{i}", q(CU)); H[f"jinete_{i}"] = (f"cuerpo_{i}", q((0, -.3, 5.6))); H[f"lanza_{i}"] = (f"jinete_{i}", q(MANO))
-        H[f"muzzle_{i}"] = (f"lanza_{i}", q(V(MANO) + rot("x", INC) @ V([0, 7.4, 0])))
-        for k, P in PATAS.items():
-            P.huesos(H, f"cad{k}_{i}", f"rod{k}_{i}", f"cuerpo_{i}", M)
+    q = lambda M, p: tuple((M @ V([*p, 1]))[:3])
+    for n, M in SITIO.items():
+        H[f"hull_{n}"] = (None, q(M, (0, 0, 2.2))); H[f"arma_{n}"] = (f"hull_{n}", q(M, ARMA)); H[f"muzzle_{n}"] = (f"arma_{n}", q(M, V(ARMA) + V([0, 2.85, .82])))
+        for l in "DI":
+            for i, y in enumerate(EJES):
+                H[f"eje_{n}{l}{i}"] = (None, q(M, (lado(l) * RX, y, RR)))
     return H
 
 
-def _carga(f):
-    return 4.2 * (suave(f, 4, 38) - suave(f, 44, 78))
-
-
 def pose(a, f):
-    t = f / ANIMS[a]; w = 2 * math.pi * t; s = math.sin; p = {}
-    for i in range(2):
-        g = w + 1.3 * i; av = 0.
-        if a == "move":
-            c, z, alto, inc = t + .37 * i, 3.4, 1.25, 0.
-        elif a == "attack":
-            f1 = f - 5 * i; av = _carga(f1); v = _carga(f1 + 1) - av; c, z, alto = 5 * t + .37 * i, 13 * v, 1.1 * min(1, abs(v) * 7)
+    N = ANIMS[a]; t = f / N; w = 2 * math.pi * t; p = {}
+    for k, (n, M) in enumerate(SITIO.items()):
+        q, _, _ = pose_fac(a, (f + k * N // 3) % N, ANIMS, [], 2.0, tiros=(), empuje=0); B = M[:3, :3]
+        R, d = q["hull"][:2]; p[f"hull_{n}"] = (B @ R @ B.T, tuple(B @ V(d, dtype=float)))
+        if a == "attack":
+            s = 1 if k == 0 else -1; g = s * (30 * suave(f, 0, 9) - 52 * suave(f, 30, 42) + 22 * suave(f, 61, 71)); G = rot("z", g); p[f"arma_{n}"] = (G, tuple(G @ B @ V([0, rafaga(f, TIROS[n], .1), 0])))
         else:
-            c, z, alto = 0., 0., 0.
-        k = min(1., abs(z) / 3.4); u = 2 * math.pi * c
-        ang = 5.5 * k * s(u + .6); dz = .28 * k * s(u + 2.2) - .05 * k + (.03 * s(2 * g) if a == "idle" else 0)
-        p[f"cuerpo_{i}"] = (rot("x", ang), (0, av, dz))
-        for n, P in PATAS.items():
-            dy, h = paso(c, GALOPE[n], z, alto, .42) if k > .01 else (0., 0.)
-            if a == "idle" and i == 0 and n == "A":                    # piafa
-                q = ventana(t, .3, .62); h, dy = .75 * q * (1 + .3 * s(6 * w)), .35 * q
-            P.pose(p, f"cad{n}_{i}", f"rod{n}_{i}", dy + av, h, PIV[1:], ang, (av, dz))
-        p[f"cuello_{i}"] = (rot("x", (-7 * k * s(u + 1.1) - 10 * k) if k > .01 else 3 * s(g) + 2 * s(3 * g)) @ rot("z", 9 * s(g + .7) if a == "idle" else 0), (0, 0, 0))
-        p[f"jinete_{i}"] = (rot("x", -.7 * ang - (10 * k if a != "idle" else 0)) @ rot("z", 6 * s(g) if a == "idle" else 0), (0, 0, .06 * k * s(u + 3)))
-        b = 0. if a != "attack" else (INC - 3) * (suave(f1, 6, 24) - suave(f1, 46, 66))
-        gol = golpe(f, GOLPES[i], 2, 10) if a == "attack" else 0
-        R = rot("x", -b + (.7 * s(g) if a == "idle" else 2.5 * k * s(u) * (1 - b / 80)))
-        p[f"lanza_{i}"] = (R, tuple(R @ rot("x", INC) @ V([0, -.9 * gol, 0])))
+            p[f"arma_{n}"] = (rot("z", 18 * math.sin(w + k * 2) - 18 * math.sin(k * 2)) if a == "idle" else I3, (0, 0, 0))
+        for l in "DI":
+            for i in range(2):
+                p[f"eje_{n}{l}{i}"] = (B @ rot("x", -120 * t if a == "move" else 0) @ B.T, (0, 0, .09 * math.sin(2 * w + i * 1.9 + (l == "I") + k) if a == "move" else 0))
     return p

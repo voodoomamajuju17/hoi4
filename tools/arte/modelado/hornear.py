@@ -355,6 +355,30 @@ def hornear(ob, salida, lado, muestras, libres=()):
     ob.data.polygons.foreach_set("material_index", [0] * len(ob.data.polygons))
 
 
+def estudio(piso_z=0.):
+    """Fondo oscuro con un foco cálido grande, uno frío de contraluz y relleno suave: la chapa se lee como chapa y no como plástico."""
+    from mathutils import Vector
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new("w")
+    sc.world = w
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs[0].default_value = (.1, .12, .16, 1)
+    w.node_tree.nodes["Background"].inputs[1].default_value = .55
+    ob = bpy.data.objects["modelo"]
+    q = np.empty(len(ob.data.vertices) * 3)
+    ob.data.vertices.foreach_get("co", q)
+    q = q.reshape(-1, 3)
+    c, R = (q.min(0) + q.max(0)) / 2, float(np.linalg.norm(q.max(0) - q.min(0))) / 2
+    for (x, y, z), e, tam, col in (((-1.5, -2.2, 2.6), 84, 1.5, (1, .93, .83)), ((2.6, 1.6, 2.0), 40, 1.2, (.72, .83, 1)), ((-2.4, 2.2, 1.3), 24, 2.2, (1, .92, .84))):
+        l = bpy.data.lights.new("foco", "AREA")
+        l.shape, l.size, l.energy, l.color = "DISK", tam * R, e * R * R, col
+        o = bpy.data.objects.new("foco", l)
+        o.location = Vector(c) + Vector((x, y, z)) * R
+        o.rotation_euler = (Vector(c) - o.location).to_track_quat("-Z", "Y").to_euler()
+        bpy.context.collection.objects.link(o)
+    poner_piso((.075, .078, .08, 1), .62, piso_z)
+
+
 def escena(mar=False, piso_z=0.):
     sc = bpy.context.scene
     w = bpy.data.worlds.new("w")
@@ -368,14 +392,18 @@ def escena(mar=False, piso_z=0.):
         o = bpy.data.objects.new("sol", l)
         o.rotation_euler = [math.radians(a) for a in ang]
         bpy.context.collection.objects.link(o)
+    poner_piso((.02, .055, .075, 1) if mar else (.07, .08, .095, 1), .3 if mar else .7, piso_z)
+
+
+def poner_piso(color, rug, piso_z):
     me = bpy.data.meshes.new("piso")
     me.from_pydata([(-400, -400, piso_z), (400, -400, piso_z), (400, 400, piso_z), (-400, 400, piso_z)], [], [(0, 1, 2, 3)])
     piso = bpy.data.objects.new("piso", me)
     mt = bpy.data.materials.new("piso")
     mt.use_nodes = True
     b = next(k for k in mt.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
-    b.inputs["Base Color"].default_value = (.02, .055, .075, 1) if mar else (.07, .08, .095, 1)
-    b.inputs["Roughness"].default_value = .3 if mar else .7
+    b.inputs["Base Color"].default_value = color
+    b.inputs["Roughness"].default_value = rug
     me.materials.append(mt)
     bpy.context.collection.objects.link(piso)
 
@@ -441,7 +469,11 @@ if __name__ == "__main__":
     arm = esqueleto.poner(ob, importlib.import_module(mod))
     if fin or modo == "glb":
         esqueleto.exportar(ob, arm, salida / f"{mod}.glb")
-    escena(getattr(modulo, "MAR", False), getattr(modulo, "PISO", 0.))
+    VISTAS.update(getattr(modulo, "VISTAS", {}))
+    if getattr(modulo, "ESTUDIO", False):
+        estudio(getattr(modulo, "PISO", 0.))
+    else:
+        escena(getattr(modulo, "MAR", False), getattr(modulo, "PISO", 0.))
     bpy.ops.wm.save_as_mainfile(filepath=str(salida / f"{mod}.blend"))
     pedidas = sys.argv[4].split(",") if len(sys.argv) > 4 else ["tres_cuartos"]
     # la foto, con el primer cuadro de reposo puesto (los misiles escondidos y sin llama)

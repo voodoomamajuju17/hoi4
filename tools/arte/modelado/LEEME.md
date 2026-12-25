@@ -69,8 +69,11 @@ velas y dragones se probaron y el usuario los rechazó, 2026-12-24).
   (`guarda_pampa`, `meandro`), `carroceria` (caja por secciones de cinco puntos), `Pared` (franja plana del costado: punto, chapa y pintura), `persona` (casco, gorra,
   chambergo, `cupula` o `cresta`), `motriz` y `fuego` (chorro de lenguas sueltas). Cada una tiene su oficio: la República Última arma con lo que hay en el campo, el Cono Sur
   cruza montañas, el Imperio de Oriente quema y Nueva Seleucia pelea en falange y a la carga.
-- Nueva Seleucia: `zsl_estilo.py` junta lo que comparten sus nueve unidades de tierra (`escamas`, `sello` con el ancla, `vergina`, `pabellon`, `montaje`, `Pata` para
-  las máquinas de cuatro patas, `ruedas`/`rodar`). Pedido del usuario (2026-12-25): sin gente a la vista, salvo los jinetes del Móvil.
+- Nueva Seleucia: `zsl_estilo.py` junta lo que comparten sus nueve unidades de tierra y tres reglas de diseño. La primera versión
+  (animales mecánicos, dorados, columnas) volvió con "están re caricaturas todas": la identidad va en la pintura, no en la forma. Uno: la silueta tiene que explicarse
+  como máquina militar del 2100. Dos: arena en tres tonos, herrajes grafito, y una sola chapa violeta con el ancla de Seleuco (`Cara.sello`). Tres: la escala la dan
+  las cosas chicas y cotidianas (puertas, manijas, rejillas, bulones, barandas, herramientas), todas en `Cara`, que trabaja apoyada sobre una chapa ya puesta.
+  No llevan gente a la vista (pedido del usuario, 2026-12-25). Las matrículas salen de `rotulo` ("ΣΛ 07").
 - Lo que sale lejos del vehículo solo en una animación (una llama, un chorro) se modela metido adentro del casco y la pose lo corre a su lugar: el juego mide la malla
   en reposo para darle tamaño, y un chorro dibujado afuera lo achica todo.
 - Pintura (`linea`, o material con `pin=True`): se hornea aparte para que no deje sombra. Los números van centrados en una chapa, no
