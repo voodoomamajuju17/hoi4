@@ -43,6 +43,25 @@ El Imperio aborda por el hangar y tiene que volar la fortaleza desde adentro. La
 
 Gana el Imperio si la carga explota. Gana la Comuna si al Imperio se le acaban los refuerzos o los 13 minutos. La Comuna tiene refuerzos sin límite. Hay dos niveles unidos por rampas, puertas automáticas que tapan la vista y las balas, un ducto que se cruza agachado entre el Taller y las Cápsulas, y una cubierta al aire libre. El que se cae de la fortaleza muere.
 
+### Tu escuadrón
+
+Tres bots van con vos: asalto, apoyo y antitanque. Te siguen en formación, se cubren cuando parás, suben al vehículo que manejás y reaparecen a tu lado. Si te alejás más de 85 metros pelean por su cuenta hasta que vuelvas.
+
+Con un toque de **Z** les das la orden según lo que mirás. Si la mantenés, elegís en una rueda.
+
+| Orden | Qué hacen |
+| --- | --- |
+| Síganme | Van con vos |
+| Tomen o defiendan | Van a ese punto o a ese lugar de la bomba y se quedan |
+| Cubran acá | Se cubren alrededor de donde apuntás |
+| Ataquen | Concentran el fuego en ese enemigo o vehículo |
+| Suban o bajen | Usan un vehículo cercano; si no hay conductor, lo manejan |
+| A su criterio | Pelean solos, como cualquier otro escuadrón |
+
+**Heridos.** El que cae por una bala, una granada chica o un golpe queda en el piso unos segundos, y un compañero lo puede levantar manteniendo **E**. El refuerzo perdido se devuelve. Los de Apoyo lo hacen en la mitad de tiempo y devuelven toda la vida. Vale para los dos bandos y también para vos: tu escuadrón viene a buscarte. Las explosiones grandes y los choques matan en el acto.
+
+**Golpe.** Con **F** pegás un culatazo. De frente saca 75 de vida, por la espalda mata.
+
 En cada base hay una rampa con un avión, y en los puntos y las bases hay armas fijas. Las usan los dos bandos: también las del enemigo.
 
 | Avión | Armas |
@@ -95,6 +114,8 @@ Los bots ocupan los puestos libres. Si entrás a un vehículo que maneja un bot,
 | Mouse, clic derecho | disparar, apuntar |
 | R, 1, 2 o rueda | recargar, cambiar de arma |
 | G, H, Q | granada, granada de humo, habilidad de la clase |
+| Z | orden al escuadrón según lo que mirás; mantenida, rueda de órdenes |
+| Mantener E, F | levantar a un herido, golpe cuerpo a cuerpo |
 | T | cambiar de munición, a pie o en un vehículo |
 | 1 a 4 en un vehículo | cambiar de puesto |
 | E, V | subir o bajar de un vehículo, un avión o un arma fija; cambiar la cámara |
@@ -115,6 +136,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 
 - `src/battle/`: mapas, terreno, navegación, soldados, vehículos, bots y reglas.
 - `src/battle/bots.js`: a quién mira cada bot y cuándo tira; manejo de tanques, exploradores y naves.
+- `src/battle/escuadron.js`: órdenes, formación, heridos y golpe. `src/hud/escuadron.js`: panel, rueda y marcas.
 - `src/battle/tactica.js`: cubrirse y asomarse, caminar sin trabarse, habilidades de clase, esquivar vehículos.
 - `src/battle/nav.js`: caminos por mapa de distancias, con dos rodeos por punto y qué celdas dan cobertura.
 - `src/battle/fortificaciones.js`: trincheras (cavadas en el terreno) y búnkeres, y dónde se ubican.

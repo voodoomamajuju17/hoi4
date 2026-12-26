@@ -377,7 +377,7 @@ export class WeaponSystem {
       this._fireTimer = 0.25;
       return false;
     }
-    if (this.inspecting || this.viewmodel.clipName === 'lanzar') this.viewmodel.stopClip();
+    if (this.inspecting || this.viewmodel.clipName === 'lanzar' || this.viewmodel.clipName === 'golpe') this.viewmodel.stopClip();
 
     const def = s.def;
     const first = this._sinceShot > 0.35;

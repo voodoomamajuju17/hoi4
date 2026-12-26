@@ -171,6 +171,7 @@ export class Input {
     const s = this.config.sensitivity;
     this.look.x = this.frozen ? 0 : this._rawLook.x * s;
     this.look.y = this.frozen ? 0 : this._rawLook.y * s * (this.config.invertY ? -1 : 1);
+    if (this.desvia) { this.desvia.x += this._rawLook.x; this.desvia.y += this._rawLook.y; this.look.x = this.look.y = 0; }   // la rueda de órdenes se queda con el mouse
     this._rawLook.x = 0;
     this._rawLook.y = 0;
 

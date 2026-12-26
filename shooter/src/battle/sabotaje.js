@@ -14,7 +14,7 @@ import { PISO } from './fortaleza.js';
  */
 export const SAB = { limite: 780, salas: 2, mecha: 50, plantar: 5, plantarRapido: 2.5, desarmar: 4.5, devolver: 2.5, vuelve: 40, radio: 3.4 };
 /** Refuerzos del Imperio según cuántos son: con más gente en los pasillos, cada muerte rinde menos. 8 → 72, 12 → 144, 16 → 240. */
-export const refuerzos = (n) => Math.round(n * (3 + n * 0.75));
+export const refuerzos = (n) => Math.round(n * (3 + n * 0.75) * 0.86);
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3();
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const enRadio = (s, p, r) => dist(s.pos, p) < r && Math.abs(s.pos.y - p.y) < 2;
@@ -157,7 +157,7 @@ export const SABOTAJE = {
   /** Quién agarra, quién planta y quién desarma. */
   _ordenes() {
     const S = this.sab, nav = this.world.nav, B = this.soldiers.filter((s) => s.isBot && s.alive && !s.vehicle), ya = new Set(), da = (s, t) => { ya.add(s); if (s.tarea?.tipo === t.tipo && s.tarea.campo === t.campo) Object.assign(s.tarea, t); else { s.tarea = t; s.cub = null; } };
-    const cerca = (eq, campo, n, f = () => true) => B.filter((s) => s.team === eq && f(s)).map((s) => [nav.dist(campo, s.pos.x, s.pos.z) - (s.tarea?.campo === campo ? 6 : 0) + (s.vehicle ? 40 : 0), s]).filter((q) => q[0] < 1e8).sort((a, b) => a[0] - b[0]).slice(0, n).map((q) => q[1]);
+    const cerca = (eq, campo, n, f = () => true) => B.filter((s) => s.team === eq && f(s)).map((s) => [nav.dist(campo, s.pos.x, s.pos.z) - (s.tarea?.campo === campo ? 6 : 0) + (s.vehicle ? 40 : 0) + (s.squad.mia && !['libre', 'punto'].includes(s.squad.orden.tipo) && !s.squad.lejos ? 25 : 0) + (s.auxilia ? 60 : 0), s]).filter((q) => q[0] < 1e8).sort((a, b) => a[0] - b[0]).slice(0, n).map((q) => q[1]);
     if (S.estado === 'suelo') {
       // si el jugador del Imperio está al lado, se la dejan un rato
       const m = this.me, cede = m.alive && m.team === 'EFE' && dist(m.pos, S.pos) < 9 && (S.cede = (S.cede ?? 0) + 0.5) < 8;
@@ -224,10 +224,10 @@ export const SABOTAJE = {
     this.touchSuelta = false; W.llevaCarga = S.portador === m;
     if (A && !A.aviso) {
       const firme = Math.hypot(m.vel.x, m.vel.z) < 1.4;
-      if (!A.mantener) { if (input.pressed('KeyE') || input.pressed('KeyF') || this.touchUse) this._agarra(m); }
-      else if ((input.held('KeyE') || input.held('KeyF') || this.touchHold) && firme) { ocupa = true; this._hacer(m, A.tipo, dt); }
+      if (!A.mantener) { if (input.pressed('KeyE') || this.touchUse) this._agarra(m); }
+      else if ((input.held('KeyE') || this.touchHold) && firme) { ocupa = true; this._hacer(m, A.tipo, dt); }
     }
-    if (ocupa !== !!this._ocupado) { this._ocupado = ocupa; W.suspended = ocupa; }
+    this._ocSab = ocupa;
     return !!A && !A.aviso;
   },
 

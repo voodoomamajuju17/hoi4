@@ -4,6 +4,7 @@ import { TEAMS, CLASSES, WEAPON_NAMES, BIO_TIERS, other } from '../battle/war.js
 import { SKILL } from '../battle/bots.js';
 import { clamp, clamp01, angDiff, damp } from '../battle/noise.js';
 import { HUDSAB } from './sabotaje.js';
+import { HUDESC } from './escuadron.js';
 
 const store = {
   get(k, d) { try { return localStorage.getItem('mag2100.' + k) ?? d; } catch { return d; } },
@@ -14,7 +15,7 @@ const ICON = {
   EFE: '<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#8fd05c" d="M21 3 36 12v18L21 39 6 30V12z" opacity=".25"/><path fill="none" stroke="#a4dc72" stroke-width="2.6" stroke-linecap="round" d="M21 35V15M21 24l-7-6M21 28l8-7M21 17l-4-5M21 18l5-6M14 35h14"/></svg>',
   ASC: '<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#ff6a5f" d="M21 3 36 12v18L21 39 6 30V12z" opacity=".25"/><circle cx="21" cy="21" r="8.5" fill="none" stroke="#ff8278" stroke-width="2.6"/><circle cx="21" cy="21" r="3" fill="#ff8278"/><path stroke="#ff8278" stroke-width="2.6" stroke-linecap="round" d="M21 12.5V7M21 35v-5.5M29.5 21H35M7 21h5.5"/></svg>',
 };
-const KEYS = [['W A S D', 'moverse'], ['Mouse', 'apuntar y disparar'], ['Clic derecho', 'mira'], ['Shift', 'correr'], ['C', 'agacharse'], ['Espacio', 'saltar'], ['R', 'recargar'], ['1 2 / rueda', 'cambiar arma'], ['G', 'granada'], ['H', 'granada de humo'], ['T', 'cambiar de munición, a pie o en un vehículo'], ['1 a 4', 'cambiar de puesto en un vehículo'], ['Q', 'habilidad de clase'], ['E', 'subir o bajar de un vehículo, avión o arma fija'], ['V', 'cámara del vehículo'], ['Tab', 'marcador'], ['Esc', 'pausa'], ['E (mantener)', 'armar o desarmar la carga'], ['B', 'soltar la carga']];
+const KEYS = [['W A S D', 'moverse'], ['Mouse', 'apuntar y disparar'], ['Clic derecho', 'mira'], ['Shift', 'correr'], ['C', 'agacharse'], ['Espacio', 'saltar'], ['R', 'recargar'], ['1 2 / rueda', 'cambiar arma'], ['G', 'granada'], ['H', 'granada de humo'], ['T', 'cambiar de munición, a pie o en un vehículo'], ['1 a 4', 'cambiar de puesto en un vehículo'], ['Q', 'habilidad de clase'], ['E', 'subir o bajar de un vehículo, avión o arma fija'], ['Z', 'orden al escuadrón según lo que mirás; mantenida, elegís'], ['E (mantener)', 'levantar a un herido'], ['F', 'golpe cuerpo a cuerpo'], ['V', 'cámara del vehículo'], ['Tab', 'marcador'], ['Esc', 'pausa'], ['E (mantener)', 'también arma o desarma la carga'], ['B', 'soltar la carga']];
 const VKEYS = { land: 'Clic: cañón. Espacio: ametralladora. T: munición. 1 y 2: puestos. E: bajar.', buggy: 'Clic: ametralladora, si no hay artillero. 1 a 4: puestos. E: bajar.', fly: 'W/S: avanzar y frenar. Espacio/C: subir y bajar. Clic: autocañón. Clic derecho: cohetes. T: munición. 1 a 4: puestos. E: saltar.',
   art: 'Clic: disparar en ráfagas. Clic derecho: acercar. Números: cambiar de puesto. E: bajar.', pas: 'Vas de acompañante. Números: cambiar de puesto. E: bajar.',
   mg: 'Clic: disparar en ráfagas, se recalienta. Clic derecho: acercar. E: soltar.', aa: 'Clic: disparar. Los proyectiles estallan cerca de naves y aviones: apuntá adelante. T: munición perforante. E: bajar.', obus: 'Mouse: rumbo y alcance. Clic derecho: ver el blanco desde arriba. Clic: fuego. T: humo. E: dejar.',
@@ -52,6 +53,7 @@ export class HudSystem {
           <div id="eco"><div id="ecE"><span></span><div class="b"><i style="background:#8fd05c"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s></div></div><div id="ecA"><span></span><div class="b"><i style="background:#ff6a5f"></i><s style="left:66.6%"></s></div></div></div></div>
         <div id="reloj" hidden><b></b><span></span></div>
         <div id="banner"></div><div id="feed"></div>
+        <div id="radio"></div><div id="esc" hidden><div class="or"><kbd>Z</kbd><span></span></div><div class="ms"></div></div><div id="caido" hidden><b></b><p></p><div class="b"><i></i></div><small></small></div>
         <div id="left"><canvas id="mini" width="392" height="392"></canvas><div id="hp"><b></b><span></span><div class="b"><i></i></div></div></div>
         <div id="right"><div id="seats"></div><div id="ammo"></div><div id="wname"></div><div id="slot2"></div><div id="kit"></div></div>
         <div id="prompt"></div><div id="notes"></div><div id="fps"></div></div>`),
@@ -128,6 +130,8 @@ export class HudSystem {
       if (owner) this.ctx.get('audio').ui?.(mine ? 'kill' : 'damage', 0.6);
     });
     ev.on('war:bomba', (e) => this._sabAviso(e));
+    ev.on('war:radio', (e) => this._radio(e));
+    ev.on('war:rendido', () => { this._diedT = 1.6; });
     ev.on('war:bio', ({ tier, info }) => this._live() && this.banner(info.name, `${W.me.team === 'EFE' ? 'Nuestra' : 'Su'} tropa: ${info.text}`, 'EFE'));
     ev.on('war:overload', () => this._live() && this.banner('Cómputo saturado', W.me.team === 'ASC' ? 'Hay más unidades que capacidad: todos disparamos peor. Hace falta el datacenter.' : 'Los autómatas están fallando. Es el momento de avanzar.', 'ASC'));
     ev.on('war:died', () => { this._diedT = 0; });
@@ -231,11 +235,11 @@ export class HudSystem {
     const S = this.sel, W = this.war, opts = W.spawnOptions(), N = WEAPON_NAMES[W.me.team];
     document.querySelectorAll('.cl').forEach((b) => { const c = CLASSES[b.dataset.c]; b.setAttribute('aria-pressed', b.dataset.c === S.cls); b.lastElementChild.textContent = `${c.slots.map((s) => N[s]).join(' y ')}. ${c.ability}: ${c.abilityText[0].toLowerCase() + c.abilityText.slice(1)}.`; });
     if (!opts.find((o) => o.id === S.spawn && o.ok)) S.spawn = 'base';
-    const key = opts.map((o) => o.id + o.ok).join() + S.spawn;
+    const key = opts.map((o) => o.id + o.ok + (o.m?.name ?? '')).join() + S.spawn;
     if (key !== this._spk) {
       this._spk = key;
       const box = this.$('spw'); box.textContent = '';
-      for (const o of opts) { const b = el(`<button class="sp"></button>`); b.textContent = (o.vehicle ? '' : o.id === 'base' ? '' : o.id + ' · ') + o.name + (o.vehicle ? { tanque: ' (tanque)', explorador: ' (explorador)', nave: ' (nave)', avion: ' (avión)' }[o.vehicle.kind] : '') + (o.ok ? '' : ' (en disputa)'); b.disabled = !o.ok; b.setAttribute('aria-pressed', o.id === S.spawn); b.onclick = () => { S.spawn = o.id; this._deploySync(); }; box.append(b); }
+      for (const o of opts) { const b = el(`<button class="sp"></button>`); b.textContent = (o.vehicle || o.m || o.id === 'base' ? '' : o.id + ' · ') + o.name + (o.vehicle ? { tanque: ' (tanque)', explorador: ' (explorador)', nave: ' (nave)', avion: ' (avión)' }[o.vehicle.kind] : '') + (o.ok ? '' : o.m ? ' (en combate)' : ' (en disputa)'); b.disabled = !o.ok; b.setAttribute('aria-pressed', o.id === S.spawn); b.onclick = () => { S.spawn = o.id; this._deploySync(); }; box.append(b); }
     }
     const me = W.me, why = this.$('why');
     why.textContent = me.killer ? `Te abatió ${me.killer.name} (${me.killedHow ?? 'Fusil'})` : this._firstSpawn ? `${TEAMS[me.team].name}. Elegí clase y lugar.` : '';
@@ -247,7 +251,7 @@ export class HudSystem {
   _table(t) {
     const W = this.war, L = W.soldiers.filter((s) => s.team === t).sort((a, b) => b.score - a.score);
     const e = el(`<table><caption style="color:${COL[t]}">${TEAMS[t].name}</caption><thead><tr><th>Soldado</th><th>Puntos</th><th>Bajas</th><th>Muertes</th></tr></thead><tbody></tbody></table>`);
-    for (const s of L) e.tBodies[0].append(el(`<tr class="${s.isPlayer ? 'me' : ''} ${s.alive ? '' : 'dead'}"><td>${esc(s.name)}</td><td>${s.score}</td><td>${s.kills}</td><td>${s.deaths}</td></tr>`));
+    for (const s of L) e.tBodies[0].append(el(`<tr class="${s.isPlayer ? 'me' : s.squad?.mia ? 'mia' : ''} ${s.alive ? '' : 'dead'}"><td>${esc(s.name)}</td><td>${s.score}</td><td>${s.kills}</td><td>${s.deaths}</td></tr>`));
     return e;
   }
   _score(on) { const s = this.$('score'); if (on && !s.classList.contains('on')) { const m = this.war.me.team; this.$('tabs').replaceChildren(this._table(m), this._table(other(m))); } s.classList.toggle('on', on); }
@@ -257,7 +261,7 @@ export class HudSystem {
     const F = W.sab ? this._sabFinal(o) : null;
     p.querySelector('h2').textContent = F ? F.titulo : win ? 'Victoria' : 'Derrota';
     const mm = Math.floor(o.time / 60), ss = String(Math.floor(o.time % 60)).padStart(2, '0');
-    p.querySelector('p').textContent = F ? F.texto : `${TEAMS[o.winner].name} ganó en ${mm}:${ss}, con ${W.tickets[o.winner]} refuerzos de sobra. Hiciste ${me.kills} bajas, ${me.caps ?? 0} capturas y ${me.score} puntos.`;
+    p.querySelector('p').textContent = F ? F.texto : `${TEAMS[o.winner].name} ganó en ${mm}:${ss}, con ${W.tickets[o.winner]} refuerzos de sobra. Hiciste ${me.kills} bajas, ${me.caps ?? 0} capturas${me.levanto ? `, levantaste a ${me.levanto}` : ''} y ${me.score} puntos.`;
     this.$('etabs').replaceChildren(this._table(me.team), this._table(other(me.team)));
     W.setPlayerActive(false);
     me.vehicle?.saca(me);
@@ -285,13 +289,14 @@ export class HudSystem {
 
   /* =========================================================== cuadro */
 
-  update() { }
+  update(dt) { this._ordenEntrada(dt); }
 
   lateUpdate(dt, ctx) {
     const raw = Math.min(0.1, ctx.time.dt || 0.016), W = this.war;
     if (!this.screen) return;
     const A = ctx.get('audio'); if (A.mixer && this._volSet !== A.mixer) this.volume(this._vol);
     this._perf();
+    if (this._rT > 0 && (this._rT -= raw) <= 0) this.$('radio').style.opacity = 0;
     if (this._bT > 0 && (this._bT -= raw) <= 0) this.$('banner').style.opacity = 0;
     for (let i = this.notes.length - 1; i >= 0; i--) { const n = this.notes[i]; n.t -= raw; if (n.t < 0.4) n.d.style.opacity = 0; if (n.t <= 0) { n.d.remove(); this.notes.splice(i, 1); } }
     if (this.attract) {
@@ -302,7 +307,8 @@ export class HudSystem {
     }
     if (this._endT != null && (this._endT -= raw) <= 0) { this._endT = null; this._end(this._endO); }
     if (this.screen === 'end' || this.screen === 'cine') { if (!W.cine) W.flyover(raw); this.g.clearRect(0, 0, this.cv.width, this.cv.height); return; }
-    if (this.screen === 'play' && !W.me.alive) { this._diedT = (this._diedT ?? 0) + raw; if (this._diedT > 2.8 && !W.over) this.show('deploy'); }
+    if (this.screen === 'play' && W.me.caido) this._diedT = 0;
+    else if (this.screen === 'play' && !W.me.alive) { this._diedT = (this._diedT ?? 0) + raw; if (this._diedT > 2.8 && !W.over) this.show('deploy'); }
     if (this.screen === 'deploy') { this._dT = (this._dT ?? 0) - raw; if (this._dT <= 0) { this._dT = 0.25; this._deploySync(); } }
     if (this.screen === 'play') this._hud(raw);
     this._overlay(raw);
@@ -313,7 +319,7 @@ export class HudSystem {
 
   _hud(dt) {
     const W = this.war, me = W.me, $ = this.$;
-    this._set($('tkE'), W.tickets.EFE); this._set($('tkA'), W.sab ? '∞' : W.tickets.ASC); this._sabReloj();
+    this._set($('tkE'), W.tickets.EFE); this._set($('tkA'), W.sab ? '∞' : W.tickets.ASC); this._sabReloj(); this._escPanel(); this._caidoVe();
     for (const f of W.flags) {
       const i = f.dom.firstElementChild, p = Math.abs(f.prog), t = f.prog > 0 ? 'EFE' : 'ASC';
       i.style.height = p * 100 + '%'; i.style.background = TEAMS[t].color; i.style.opacity = f.owner ? 1 : 0.65;
@@ -356,6 +362,7 @@ export class HudSystem {
     // avisos de contexto
     let pr = '';
     if (W.accion && me.alive) pr = this._sabPrompt();
+    else if (W.auxilio && me.alive) pr = this._escPrompt();
     else if (me.inEnemyBase) pr = 'Base enemiga: sus defensas te están pegando';
     else if (!v && me.alive && W.near) pr = `<kbd>E</kbd>${W.near.driver ? 'Tomar el mando' : W.near.def.fija ? 'Usar' : 'Subir'}: ${W.near.name}`;
     else if (v?.vuelta) pr = 'Fuera del frente: el avión pega la vuelta';
@@ -398,7 +405,7 @@ export class HudSystem {
     const u = n / 392;
     const tri = (x, y, a, r, c) => { g.save(); g.translate(x, y); g.rotate(-a); g.fillStyle = c; g.strokeStyle = 'rgba(0,0,0,.65)'; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.4); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.stroke(); g.fill(); g.restore(); };
     for (const s of W.soldiers) {
-      if (!s.alive || (s.vehicle && !s.vehicle.def.fija) || s.isPlayer) continue;
+      if (!s.alive || (s.vehicle && !s.vehicle.def.fija) || s.isPlayer || s.squad.mia) continue;
       const mine = s.team === me.team;
       if (!mine && !(s.spotted > W.time) && !(s.alive && me.alive && s.pos.distanceToSquared(me.pos) < 900 && s.cd > 0)) continue;
       tri(X(s.pos.x), Y(s.pos.z), s.yaw, 7 * u, COL[s.team]);
@@ -424,7 +431,7 @@ export class HudSystem {
       g.fillStyle = '#fff'; g.font = `700 ${r * 1.5}px "Saira Condensed",sans-serif`; g.fillText(f.id, x, y + 1);
       if (big) { g.font = `500 ${17 * u}px Saira,sans-serif`; g.lineWidth = 4 * u; g.strokeStyle = 'rgba(0,0,0,.75)'; const yy = y + r + 12 * u; g.strokeText(f.name, clamp(x, 80 * u, n - 80 * u), yy); g.fillText(f.name, clamp(x, 80 * u, n - 80 * u), yy); }
     }
-    this._sabMapa(g, X, Y, u, n, big);
+    this._sabMapa(g, X, Y, u, n, big); this._escMapa(g, X, Y, u, tri);
     if (big) {
       const o = W.spawnOptions().find((q) => q.id === this.sel.spawn);
       if (o) { const x = X(o.x), y = Y(o.z); g.strokeStyle = '#f0b45a'; g.lineWidth = 4 * u; g.beginPath(); g.arc(x, y, 24 * u, 0, 7); g.stroke(); }
@@ -456,10 +463,10 @@ export class HudSystem {
       g.fillStyle = '#fff'; g.font = '700 17px "Saira Condensed",sans-serif'; g.fillText(f.id, p.x, p.y + 1);
       g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(Math.round(d) + ' m', p.x, p.y + r + 10); g.shadowBlur = 0;
     }
-    g.globalAlpha = 1; this._sabMarcas(g, proj, w, h);
+    g.globalAlpha = 1; this._sabMarcas(g, proj, w, h); this._escMarcas(g, proj, w, h);
     // aliados y marcados
     for (const s of W.soldiers) {
-      if (!s.alive || s.isPlayer || (s.vehicle && !s.vehicle.def.fija)) continue;
+      if (!s.alive || s.isPlayer || s.squad.mia || (s.vehicle && !s.vehicle.def.fija)) continue;
       const mine = s.team === me.team, d = s.pos.distanceTo(cam.position);
       if (mine ? d > 90 : !(s.spotted > W.time)) continue;
       const p = proj(s.pos, 2.15); if (!p) continue;
@@ -535,6 +542,7 @@ export class HudSystem {
       g.strokeStyle = '#ff4b3c'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, Math.min(h * 0.2, 150), -Math.PI / 2 - 0.22, -Math.PI / 2 + 0.22); g.stroke(); g.restore();
     }
     g.globalAlpha = 1;
+    if (this._z?.L) { g.globalAlpha = 1; g.textAlign = 'center'; this._rueda(g, cx, cy); }
   }
 
   _arcoCalor(g, cx, cy, c, trabada, stroke) {
@@ -587,13 +595,15 @@ export class HudSystem {
     T.append(el('<div id="stick"><i></i></div>'));
     const btn = (id, label, r, b, down, up, sz) => { const e = el(`<button id="t${id}">${label}</button>`); e.style.right = r + 'px'; e.style.bottom = b + 'px'; if (sz) e.style.width = e.style.height = sz + 'px'; const on = (ev) => { ev.preventDefault(); ev.stopPropagation(); e.classList.add('dn'); down(); }, off = (ev) => { ev.preventDefault(); e.classList.remove('dn'); up?.(); }; e.addEventListener('touchstart', on, { passive: false }); e.addEventListener('touchend', off); e.addEventListener('touchcancel', off); T.append(e); return e; };
     const key = (c) => [() => inp._pendingDown.add(c), () => inp._pendingUp.add(c)];
+    /* el dedo que aprieta Órdenes es el que elige en la rueda */
+    const elige = (e) => { let x = 0, y = 0; e.addEventListener('touchstart', (ev) => { x = ev.changedTouches[0].clientX; y = ev.changedTouches[0].clientY; }, { passive: true }); e.addEventListener('touchmove', (ev) => { const t = ev.changedTouches[0]; inp._rawLook.x += t.clientX - x; inp._rawLook.y += t.clientY - y; x = t.clientX; y = t.clientY; ev.preventDefault(); }, { passive: false }); };
     this.tb = {
       fire: btn('f', 'Fuego', 28, 96, ...key('Mouse0'), 84), ads: btn('a', 'Mira', 126, 128, () => { this._ads = !this._ads; (this._ads ? inp._pendingDown : inp._pendingUp).add('Mouse2'); if (W.me.vehicle?.def.fly) this._ads = false; }, () => { if (W.me.vehicle) { inp._pendingUp.add('Mouse2'); this._ads = false; } }),
       jump: btn('j', 'Saltar', 28, 22, ...key('Space')), cr: btn('c', 'Agachar', 98, 40, ...key('KeyC')), rl: btn('r', 'Cargar', 168, 40, ...key('KeyR')),
-      nade: btn('g', 'Granada', 28, 194, () => (W.touchNade = true)), ab: btn('q', 'Clase', 98, 206, () => (W.touchAbility = true)), sw: btn('x', 'Arma', 168, 206, ...key('KeyX')), hu: btn('h', 'Humo', 28, 264, () => (W.touchHumo = true)), mu: btn('t', 'Munición', 98, 276, () => (W.touchMuni = true)), pu: btn('s', 'Puesto', 168, 276, () => (W.touchPuesto = true)), use: btn('e', 'Subir', 196, 124, () => (W.touchUse = W.touchHold = true), () => (W.touchHold = false)), dr: btn('d', 'Soltar', 238, 206, () => (W.touchSuelta = true)),
+      nade: btn('g', 'Granada', 28, 194, () => (W.touchNade = true)), ab: btn('q', 'Clase', 98, 206, () => (W.touchAbility = true)), sw: btn('x', 'Arma', 168, 206, ...key('KeyX')), hu: btn('h', 'Humo', 28, 264, () => (W.touchHumo = true)), go: btn('m', 'Golpe', 238, 206, () => (W.touchGolpe = true)), or: btn('z', 'Órdenes', 238, 276, () => (this._ordT = true), () => (this._ordFin = true)), mu: btn('t', 'Munición', 98, 276, () => (W.touchMuni = true)), pu: btn('s', 'Puesto', 168, 276, () => (W.touchPuesto = true)), use: btn('e', 'Subir', 196, 124, () => (W.touchUse = W.touchHold = true), () => (W.touchHold = false)), dr: btn('d', 'Soltar', 238, 206, () => (W.touchSuelta = true)),
       pause: btn('p', 'Pausa', 14, 0, () => this.pause(true)),
     };
-    Object.assign(this.tb.pause.style, { bottom: 'auto', top: '10px', width: '48px', height: '48px' });
+    elige(this.tb.or); Object.assign(this.tb.pause.style, { bottom: 'auto', top: '10px', width: '48px', height: '48px' });
     let mv = null, lk = null; const nub = T.querySelector('#stick i');
     inp.touch = { x: 0, y: 0 };
     const start = (e) => { for (const t of e.changedTouches) { if (t.clientX < innerWidth * 0.42) { if (!mv) mv = { id: t.identifier, x: t.clientX, y: t.clientY }; } else if (!lk) lk = { id: t.identifier, x: t.clientX, y: t.clientY }; } e.preventDefault(); };
@@ -610,13 +620,13 @@ export class HudSystem {
 
   _touchSync() {
     const v = this.war.me.vehicle, b = this.tb, k0 = this.war.me.asiento, k = !v ? 0 : k0 ? 3 : v.def.fija ? 3 : v.def.avion ? v.bando === 'EFE' ? 4 : 5 : v.def.fly ? 2 : 1;
-    const A = this.war.accion, ac = A && !A.aviso; b.use.style.display = v || ac || this.war.near ? 'block' : 'none'; b.dr.style.display = this.war.sab?.portador === this.war.me ? 'block' : 'none';
-    const tu = ac ? { agarrar: 'Agarrar', plantar: 'Armar', desarmar: 'Desarmar', devolver: 'Devolver' }[A.tipo] : v ? 'Bajar' : 'Subir'; if (this._tu !== tu) { this._tu = tu; b.use.textContent = tu; }
+    const A = this.war.accion, ac = A && !A.aviso; const he = !ac && !v && this.war.auxilio; b.use.style.display = v || ac || he || this.war.near ? 'block' : 'none'; b.or.style.display = this.war.esc ? 'block' : 'none'; b.dr.style.display = this.war.sab?.portador === this.war.me ? 'block' : 'none';
+    const tu = ac ? { agarrar: 'Agarrar', plantar: 'Armar', desarmar: 'Desarmar', devolver: 'Devolver' }[A.tipo] : he ? 'Levantar' : v ? 'Bajar' : 'Subir'; if (this._tu !== tu) { this._tu = tu; b.use.textContent = tu; }
     const m2 = !v || (!k0 && !!v.municiones), p2 = !!v && v.asientos.length > 1; if (this._tm !== m2 + '' + p2) { this._tm = m2 + '' + p2; b.mu.style.display = m2 ? 'block' : 'none'; b.pu.style.display = p2 ? 'block' : 'none'; b.hu.style.display = v ? 'none' : 'block'; b.mu.style.bottom = b.pu.style.bottom = v ? '196px' : '276px'; }
     if (this._tk === k) return; this._tk = k;
     b.jump.textContent = ['Saltar', 'Metralla', 'Subir'][k] ?? ''; b.ads.textContent = ['Mira', 'Mira', 'Cohetes', 'Mira', 'Bombas', 'Misiles'][k]; b.jump.style.display = k > 2 ? 'none' : 'block'; b.cr.textContent = k === 2 ? 'Bajar' : 'Agachar';
-    for (const n of ['rl', 'nade', 'ab', 'sw']) b[n].style.display = v ? 'none' : 'block'; b.cr.style.display = k === 1 || k > 2 ? 'none' : 'block';
+    for (const n of ['rl', 'nade', 'ab', 'sw', 'go']) b[n].style.display = v ? 'none' : 'block'; b.cr.style.display = k === 1 || k > 2 ? 'none' : 'block';
   }
 }
 
-Object.assign(HudSystem.prototype, HUDSAB);
+Object.assign(HudSystem.prototype, HUDSAB, HUDESC);

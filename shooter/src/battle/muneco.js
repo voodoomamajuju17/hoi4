@@ -53,6 +53,7 @@ export class Muneco {
       while (this.acc >= H) { this.acc -= H; mov = this._paso(); this.quieto = mov < 0.0009 && this.t > 0.8 ? this.quieto + 1 : 0; }
       this._pose();
     }
+    if (this.espera && this.t > 8) this.t = 8;      // herido: no se lo traga hasta que se decida
     if (this.t > 9) m.position.y = this.y0 - (this.t - 9) * 0.25;      // el terreno se lo traga
   }
 

@@ -348,5 +348,24 @@ export function buildClips(nodes, def) {
   });
   lanzar.suelta = 0.28;            // instante en que la granada deja la mano
 
-  return { reloadTac, reloadEmpty, inspect, draw, holster, lanzar };
+  /* ------------------------------------------------------------- culatazo */
+  const gol = 0.62;
+  const golpe = new Clip('golpe', gol, {
+    weapon: [
+      { t: 0, p: v3(0, 0, 0), r: v3(0, 0, 0) },
+      { t: 0.09, p: v3(0.07, -0.01, 0.09), r: v3(0.12, -0.5, -0.35), ease: 'out' },
+      { t: 0.17, p: v3(-0.17, 0.05, -0.2), r: v3(0.1, 0.95, 0.5), ease: 'out' },
+      { t: 0.26, p: v3(-0.2, 0.02, -0.13), r: v3(0.02, 1.05, 0.6) },
+      { t: 0.42, p: v3(-0.04, -0.05, 0.03), r: v3(-0.12, 0.25, 0.12) },
+      { t: gol, p: v3(0, 0, 0), r: v3(0, 0, 0), ease: 'out' },
+    ],
+    lhand: [
+      { t: 0, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap' },
+      { t: gol, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap' },
+    ],
+    parts: [{ t: 0, mag: 0, magVisible: 1 }],
+    events: [{ t: 0.995 * gol, name: 'end' }],
+  });
+
+  return { reloadTac, reloadEmpty, inspect, draw, holster, lanzar, golpe };
 }

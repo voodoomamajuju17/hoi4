@@ -151,7 +151,7 @@ export function buscarPuesto(bot) {
 
 /** El bot en el puesto: apunta, tira y decide cuándo irse. */
 export function servir(bot, dt) {
-  const v = bot.vehicle, w = bot.war, c = v.ctrl, sk = w.skill, over = bot.team === 'ASC' ? w.comp.penalty : 0;
+  const v = bot.vehicle, w = bot.war, c = v.ctrl, sk = w.niveles[bot.team], over = bot.team === 'ASC' ? w.comp.penalty : 0;
   v.asiento(bot.pos); bot.vel.set(0, 0, 0); bot.yaw = v.turretYaw; bot.aimPitch = v.def.indirecto ? 0 : v.gunPitch * 0.4; bot.sprinting = bot.crouched = false;
   bot.regenT += dt; bot.puestoN = (bot.puestoN ?? 0) + dt;
   c.fire = false;

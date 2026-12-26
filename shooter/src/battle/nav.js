@@ -77,7 +77,7 @@ export class NavMap {
     // zona conectada con la base: un objetivo encerrado se corre a la celda alcanzable más cercana
     const B = map.bases.EFE;
     this._reach = null;
-    const rw = this._flood(this.walk, n, 1, B.x, B.z, null), rv = this._flood(this.vwalk, m, 3, B.x, B.z, null);
+    const rw = this._flood(this.walk, n, 1, B.x, B.z, null), rv = this._flood(this.vwalk, m, 3, B.x, B.z, null); this._rw = rw; this._rv = rv; this._vc = vc;
     for (const g of goals) {
       this._reach = rw;
       this.fields[g.key] = this._flood(this.walk, n, 1, g.x, g.z, this.cost);
@@ -124,6 +124,15 @@ export class NavMap {
   }
   /** Calcula (o recalcula) el camino hacia un punto cualquiera. */
   campo(key, x, z) { this._reach = this._rw; return (this.fields[key] = this._flood(this.walk, this.n, 1, x, z, this.cost)); }
+
+  /** Camino hacia un punto que se mueve, calculado solo hasta donde están los que lo van a usar. Devuelve cuántas celdas recorrió. */
+  campoHasta(key, x, z, quienes, margen = 16, vehiculo = false) {
+    const metas = [];
+    for (const p of quienes) { let k = this.cell(p.x, p.z); if (k < 0) continue; if (this.walk[k] || this._rw[k] > 1e8) { let b = -1; for (const q of [1, -1, this.n, -this.n, this.n + 1, this.n - 1, 1 - this.n, -1 - this.n]) if (this._rw[k + q] < 1e8) { b = k + q; break; } if (b < 0) continue; k = b; } metas.push(k); }
+    const fin = { metas, margen, D: this.fields[key] }; this._reach = this._rw; this.fields[key] = this._flood(this.walk, this.n, 1, x, z, this.cost, fin);
+    if (vehiculo && this._rv) { this._reach = this._rv; this.vfields[key] = this._flood(this.vwalk, this.vn, 3, x, z, this._vc, { metas: [], margen: 1e9, D: this.vfields[key] }); }
+    return fin.visto;
+  }
 
   /** Recorre las celdas a menos de `r` de una trinchera: fn(celda, distancia al eje, profundidad ahí). */
   _porZanja(Z, r, fn) {
@@ -180,8 +189,9 @@ export class NavMap {
       }
   }
 
-  _flood(block, n, cell, gx, gz, cost) {
-    const D = new Float32Array(n * n).fill(1e9);
+  /** `fin`: { metas, margen, D } corta cuando ya llegó a esas celdas (y un poco más) y reusa el arreglo. */
+  _flood(block, n, cell, gx, gz, cost, fin = null) {
+    const D = fin?.D?.length === n * n ? fin.D.fill(1e9) : new Float32Array(n * n).fill(1e9); let tope = Infinity, visto = 0;
     const half = this.half;
     // cola por cubetas (costos chicos): Dijkstra aproximado, ~lineal
     const buckets = [];
@@ -199,8 +209,11 @@ export class NavMap {
     push(gj * n + gi, 0);
     const N8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
     for (let b = 0; b < buckets.length; b++) {
+      if (fin && tope === Infinity && !(b & 3) && fin.metas.every((k) => D[k] <= b)) tope = b + fin.margen;
+      if (b > tope) break;
       const q = buckets[b];
       if (!q) continue;
+      visto += q.length;
       for (let h = 0; h < q.length; h++) {
         const k = q[h], d = D[k];
         if ((d | 0) !== b) continue;
@@ -216,6 +229,7 @@ export class NavMap {
         }
       }
     }
+    if (fin) fin.visto = visto;
     return D;
   }
 
@@ -231,11 +245,11 @@ export class NavMap {
     const y = this.world.terrain.height(x, z);
     return k < 0 ? y : this.fy[k] > this.base[k] + 0.02 ? Math.max(y, this.fy[k]) : y;
   }
-  dist(key, x, z) { const k = this.cell(x, z); return k < 0 ? 1e9 : this.fields[key][k]; }
+  dist(key, x, z) { const k = this.cell(x, z); return k < 0 ? 1e9 : this.fields[key]?.[k] ?? 1e9; }
 
   /** Punto unos pasos adelante bajando el campo; false si no hay camino. */
   ahead(key, x, z, steps, out, vehicle = false) {
-    const F = vehicle ? this.vfields[key] : this.fields[key];
+    const F = vehicle ? this.vfields[key] : this.fields[key]; if (!F) return false;
     const n = vehicle ? this.vn : this.n, cell = vehicle ? 3 : 1;
     let i = clamp(((x + this.half) / cell) | 0, 0, n - 1), j = clamp(((z + this.half) / cell) | 0, 0, n - 1);
     let k = j * n + i;

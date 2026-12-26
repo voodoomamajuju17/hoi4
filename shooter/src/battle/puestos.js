@@ -102,7 +102,7 @@ function panza(mat) {
 /* ================================================================ bots */
 
 export function artillero(bot, dt) {
-  const v = bot.vehicle, w = bot.war, A = v.art, c = A.ctrl, D = A.arma, sk = w.skill, over = bot.team === 'ASC' ? w.comp.penalty : 0;
+  const v = bot.vehicle, w = bot.war, A = v.art, c = A.ctrl, D = A.arma, sk = w.niveles[bot.team], over = bot.team === 'ASC' ? w.comp.penalty : 0;
   bot.pos.copy(v.pos); bot.vel.copy(v.vel); bot.yaw = A.yaw; c.fire = false;
   const T = bot.target?.alive ? bot.target : null;
   if (T && bot.lostT < 0.3) bot.seenT += dt; else if (bot.lostT > 1.5) bot.seenT = 0;
@@ -122,13 +122,14 @@ export function artillero(bot, dt) {
 export function acompanante(bot, dt) {
   const v = bot.vehicle, w = bot.war; bot.pos.copy(v.pos); bot.vel.copy(v.vel); bot.yaw = v.yaw; bot.viaje = (bot.viaje ?? 0) + dt;
   if (v.def.fly && !v.ground && v.alt > 3.5) return;
+  if (bot.squad.mia && v.driver && (v.conJefe || v.driver.isPlayer) && v.hp > v.def.hp * 0.25) { bot.viaje = 0; return; }       // va con el jugador: baja cuando él baje o se lo pida
   const f = w.flags.find((q) => q.owner !== bot.team && Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < 24);
   if ((f && Math.abs(v.speed) < 13) || v.hp < v.def.hp * 0.25 || bot.viaje > 45 || (!v.driver && bot.viaje > 2)) { if (f) { bot.squad.goal === f.id || (bot.squad.members[0] === bot && (bot.squad.goal = f.id)); } bot.viaje = 0; bot.subeT = w.time + 25; w.exitVehicle(bot); }
 }
 
 /** A pie y lejos del objetivo: si pasa un vehículo propio con lugar, se sube. */
 export function subirse(bot) {
-  const w = bot.war; if (w.time < (bot.subeT ?? 0)) return; bot.subeT = w.time + 1.2;
+  const w = bot.war; if (bot.squad.mia && bot.squad.orden.tipo !== 'libre' && !bot.squad.lejos) return; if (w.time < (bot.subeT ?? 0)) return; bot.subeT = w.time + 1.2;
   const G = w.flagById[bot.squad.goal]; if (!G || Math.hypot(G.x - bot.pos.x, G.z - bot.pos.z) < 60) return;
   for (const v of w.vehicles) {
     if (!v.alive || v.team !== bot.team || v.def.fija || !v.driver || v.asientos.length < 2 || Math.abs(v.speed) > 4.5 || (v.def.fly && (!v.ground || !v.driver.isPlayer)) || v.pos.distanceToSquared(bot.pos) > 81) continue;

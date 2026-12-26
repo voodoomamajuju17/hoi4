@@ -77,7 +77,7 @@ export class SoldierView {
     this.muneco = null; this.golpeV = null; this.muerte = null;
     this.t = Math.random() * 50; this.fase = Math.random(); this.crouch = 0; this.run = 0; this.amp = 0; this.corre = 0; this.alerta = 0; this.calma = 0;
     this.yawPie = null; this.paso = 0; this.gx = this.gz = this.gvx = this.gvz = 0; this.lx = this.lz = 0; this.vS.set(0, 0, 0);
-    this.rec0 = 0; this.gran = 9; this.alto = null; this.y = null; this.ojoY = 0; this.ojoT = 0; this.kick = 0; this.sac = 0; this.vac = false;
+    this.rec0 = 0; this.gran = 9; this.cul = 9; this.agacha = 0; this.med = 0; this.alto = null; this.y = null; this.ojoY = 0; this.ojoT = 0; this.kick = 0; this.sac = 0; this.vac = false;
     this.fal = [0, 0, 0, 0]; this.falV = [0, 0, 0, 0];
     this.rig.reposo(); for (const b of this.rig.bones) b.scale.setScalar(1);
     this.mesh.rotation.set(0, 0, 0);
@@ -87,6 +87,7 @@ export class SoldierView {
   /** Un impacto que no mata: dx, dz es para dónde empuja (en el mundo). */
   golpe(dx, dz, f = 1) { this.golpeV = [dx, dz, f]; }
   lanzar() { this.gran = 0; }
+  culatazo() { this.cul = 0; }
   /** Cae empujado hacia (dx, dz). explota: sale volando. */
   morir(dx = 0, dz = 0, explota = false, cabeza = false) { this.muerte = { dx, dz, explota, cabeza }; }
 
@@ -165,7 +166,7 @@ export class SoldierView {
 
     /* -- estados que se mezclan */
     this.run = damp(this.run, s.sprinting && sp > 4 ? 1 : 0, 8, dt);
-    this.crouch = damp(this.crouch, s.crouched ? 1 : 0, 9, dt);
+    this.agacha = Math.max(0, this.agacha - dt); this.crouch = damp(this.crouch, s.crouched || this.agacha > 0 ? 1 : 0, this.agacha > 0 ? 9 : 7, dt); this.med = damp(this.med, s.curaT > 0 ? 1 : 0, 10, dt);
     this.amp = damp(this.amp, sp > 0.25 ? clamp01(0.35 + sp / 3.2) : 0, sp > 0.25 ? 12 : 9, dt);
     this.corre = damp(this.corre, clamp01((sp - 1.8) / 3.2), 8, dt);
     this.kick = damp(this.kick, 0, 13, dt); this.pega = this.kick * (this.culata ?? 1); this.tw = this.kick > 0.9 ? (this.ladea = -(this.ladea ?? 1)) : this.ladea ?? 1;
@@ -269,10 +270,15 @@ export class SoldierView {
     this.gran += dt;
     const gr = this.gran < 0.95 ? this.gran : -1;
     if (gr >= 0) { const c = smooth(0, 0.15, gr) * (1 - smooth(0.7, 0.95, gr)); _wGun.multiply(giro(_q, c * 0.35, -c * 0.3, 0)); _p.y -= c * 0.06; }
+    /* culatazo: el arma cruza de derecha a izquierda y vuelve */
+    this.cul += dt;
+    if (this.cul < 0.6) { const a = smooth(0, 0.1, this.cul) * (1 - smooth(0.1, 0.2, this.cul)), c = smooth(0.09, 0.19, this.cul) * (1 - smooth(0.26, 0.6, this.cul)); _wGun.multiply(giro(_q, a * 0.3 - c * 0.25, a * -0.5 + c * 1.25, c * 0.5 - a * 0.3)); _p.z += a * 0.08 - c * 0.24; _p.x += a * 0.06 - c * 0.1; _p.y += c * 0.12; }
+    /* atendiendo a un herido: el arma cuelga a un costado y las manos trabajan abajo */
+    const md = this.med; if (md > 0.01) { _wGun.multiply(giro(_q, -0.7 * md, 0.5 * md, 0.9 * md)); _p.x += 0.16 * md; _p.y -= 0.16 * md; _p.z += 0.12 * md; }
     _qi.copy(_wChest).invert();
     g.quaternion.copy(_qi).multiply(_wGun); g.position.copy(_p);
     /* derecha en la empuñadura; al final de la recarga, monta */
-    _s.set(0, -0.105, 0.045).applyQuaternion(g.quaternion).add(g.position); this._arm('R', R.hR, _s, 1);
+    _s.set(0, -0.105, 0.045).applyQuaternion(g.quaternion).add(g.position); if (md > 0.01) _s.lerp(_y.set(0.09, -0.24 + Math.sin(this.t * 7) * 0.05, -0.46), md); this._arm('R', R.hR, _s, 1);
     /* izquierda */
     const G = GUARDA[this.cls], T = TOMA[this.cls];
     _s.set(G[0], G[1], G[2] + r * 0.04).applyQuaternion(g.quaternion).add(g.position);
@@ -294,6 +300,7 @@ export class SoldierView {
       _v.set(-0.3, 0.5, 0.2); _z.set(-0.12, 0.42, -0.5); _s.lerp(_v, c).lerp(_z, l);
       if (v) { _z.fromArray(G).applyQuaternion(g.quaternion).add(g.position); _s.lerp(_z, v); }
     }
+    if (md > 0.01) _s.lerp(_y.set(-0.1, -0.25 + Math.sin(this.t * 7 + 2.2) * 0.05, -0.44), md);
     this._arm('L', R.hL, _s, -1);
   }
 

@@ -93,6 +93,17 @@ kbd{font:600 13px/1 var(--f);background:rgba(238,240,234,.92);color:#1a2020;bord
 #scope:before,#scope:after{content:"";position:absolute;background:#0b0d0d}
 #scope:before{left:50%;top:11vh;bottom:11vh;width:1.5px;margin-left:-.75px}#scope:after{top:50%;left:calc(50% - 39vh);width:78vh;height:1.5px;margin-top:-.75px}
 
+/* escuadrón */
+#esc{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 210px);width:196px;font-size:14px;text-shadow:0 1px 4px #000}
+#esc .or{color:#ffcf6b;font-weight:600;margin-bottom:5px;line-height:1.25}#esc .mi{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin-top:5px;line-height:1.2}
+#esc .mi b{font-weight:600}#esc .mi span{color:#d5dad2;font-size:13px}#esc .mi .b{grid-column:1/-1;height:4px;background:rgba(0,0,0,.5);margin-top:2px;border-radius:1px;overflow:hidden}#esc .mi i{display:block;height:100%;background:#ffcf6b}
+#esc .he b,#esc .he span{color:#ff9a86}#esc .he i{background:#ff6a5f}#esc .mu{opacity:.55}
+#radio{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 338px);max-width:320px;font-size:15px;text-shadow:0 1px 4px #000,0 0 2px #000;opacity:0;transition:opacity .3s}#radio b{color:#ffcf6b;font-weight:600;margin-right:4px}
+#caido{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:17vh;gap:8px;text-align:center;text-shadow:0 2px 8px #000,0 0 3px #000;background:radial-gradient(ellipse at 50% 50%,rgba(60,6,4,0) 32%,rgba(50,5,3,.62) 100%)}#caido[hidden]{display:none}
+#caido b{font:700 40px/1 var(--fc)}#caido p{font-size:18px}#caido small{font-size:15px;color:#d9ded8}#caido .b{width:min(300px,70vw);height:6px;background:rgba(0,0,0,.55);border-radius:1px;overflow:hidden}#caido .b i{display:block;height:100%;background:#ff6a5f}#caido .b.sube i{background:#ffcf6b}
+body.touch #esc{bottom:auto;top:186px;width:112px;font-size:12px}body.touch #esc .or{display:none}body.touch #esc .mi span{display:none}body.touch #radio{bottom:auto;top:128px;left:50%;transform:translateX(-50%);font-size:13px;text-align:center}
+tr.mia td:first-child{color:#ffcf6b}
+
 /* despliegue */
 #deploy{background:linear-gradient(0deg,rgba(10,14,14,.94),rgba(10,14,14,.62));justify-content:center;align-items:center;overflow:auto}
 #deploy .in{width:min(1080px,100%);padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 28px;margin:auto}
