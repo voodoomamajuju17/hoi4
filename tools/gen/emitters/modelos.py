@@ -82,7 +82,9 @@ ESCALA_PAIS = {
                             "naval_bomber": ("ancho", 5.7), "heavy_plane": ("ancho", 6.8)},
     # el auto blindado es solo de la ASC y es el Centinela: del tamaño del Centinela
     "ASC": {"armored_car": ("largo", 6.6), "mechanized": ("largo", 7.6), "land_cruiser": ("largo", 13.0)},
-    "ZWB": {"land_cruiser": ("largo", 12.0)},
+    # el Amazonas (2026-12-26): el Toreiro es articulado, los Queixada son tres
+    "ZWB": {"land_cruiser": ("largo", 12.0), "cavalry": ("largo", 8.4), "light_armor": ("largo", 8.8), "medium_armor": ("largo", 9.8),
+            "mechanized": ("largo", 9.4), "motorized": ("largo", 10.2)},
     # los cuatro de tierra rehechos de la NRE (2026-12-26): a una sola escala, con el caño contado como largo; las Bigas son tres máquinas
     "NRE": {"light_armor": ("largo", 7.6), "medium_armor": ("largo", 10.4), "motorized": ("largo", 8.7), "cavalry": ("largo", 9.2), "mechanized": ("largo", 8.5),
             "rocket_artillery": ("largo", 9.2), "onagro": ("largo", 9.2)},     # el Onagro, a la misma escala y sin caño

@@ -325,3 +325,19 @@ barro (`furjat`) y la torre de viento como toma de aire (`barjil`). El camuflaje
 - `zwm_montana.py`, el Wa'l (Íbice): seis ruedas en brazos (`brazo`) y balancines (`balancin`), como los robots de Marte.
 - `zwm_movil.py`, los Wanit: tres camionetas sin nadie al volante, cada una con otra arma.
 - La bandera va por franjas (`CAMPOS`): un paño grande de una sola pieza queda plano y la onda de la tela lo tapa.
+
+## Vehículos del Amazonas
+
+El Amazonas es `ZWB`. Cinco vehículos (por pedido, marina y montaña no se hacen más) con `zwb_tierra.py` de kit común. La idea: el ejército de un coronel que manda desde una cañonera es lo que había
+en los aserraderos y en los puertos. Máquinas forestales amarillas repintadas de verde, troncos de ipê y planchas de caucho de blindaje, tomas de aire altas para cruzar ríos y barro rojo.
+
+- `troncos` y `leno` hacen los rollizos zunchados; `borracha`, las planchas de caucho; `cuchilla`, la cuña de abrir picada; `tumbarramas`, los caños que levantan las ramas.
+- `nombre` escribe a plantilla en portugués (alfabeto propio, con É y Ú). `hacha_p` y `bandera_b` dibujan la bandera; los campos se cortan en tiras (`_tira`) para seguir la onda del paño.
+- `zwb_tanque_medio.py`, el Mapinguari: cañón corto de 152 mm, porque en la selva se pelea a cien metros.
+- `zwb_tanque_ligero.py`, el Jacaré: casco de barco con orugas y dos chorros de popa.
+- `zwb_mecanizada.py`, la Boiúna: dos tornillos de Arquímedes (`tornillo`), espejados y girando al revés uno del otro.
+- `zwb_motorizada.py`, el Toreiro: camión forestal articulado de ocho ruedas; la caja y la grúa van en `vagon`.
+- `zwb_movil.py`, los Queixada: tres todoterrenos de pantano con ruedas de baja presión.
+
+**Huecos en el casco (2026-12-26).** `tapadas` sacaba también cuadrados torcidos que sí se veían, porque el rayo salía de atrás del propio doblez. Ahora los parte en dos triángulos. Los modelos horneados
+antes de esa fecha pueden tener algún hueco; se arreglan horneando de nuevo.

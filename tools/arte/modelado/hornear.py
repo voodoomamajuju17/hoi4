@@ -163,6 +163,13 @@ def material(nombre, d):
     return m, dict(color=col, orm=orm, emi=emi, dif=dif, sal=sal, img=img)
 
 
+def torcida(P, tol=.004):
+    """Un cuadrado que no es plano (y no es una astilla)."""
+    n = np.cross(P[2] - P[0], P[3] - P[1])
+    l = np.linalg.norm(n)
+    return l > 1e-6 and abs(float((P[1] - P[0]) @ n)) / l > tol
+
+
 def tapadas(obra, v, f, j):
     """Caras maestras que no se ven desde ningún lado en ninguna copia (todos los rayos chocan enseguida)."""
     from mathutils import Vector
@@ -180,8 +187,11 @@ def tapadas(obra, v, f, j):
             esp = np.linalg.det(T[:3, :3]) < 0
             for k in caras:
                 q = [idx[i] for i in f[k]]
-                FF.append(q[::-1] if esp else q)
-                orig.append((k, c))
+                q = q[::-1] if esp else q
+                # un cuadrado torcido se parte en dos: medido entero, el rayo sale de atrás de su propio doblez y la chapa se perdía
+                for x in ((q[:3], [q[0], q[2], q[3]]) if len(q) == 4 and torcida(w[f[k]]) else (q,)):
+                    FF.append(x)
+                    orig.append((k, c))
             base += len(us)
     arbol = BVHTree.FromPolygons(VV, FF)
     oro = (1 + 5 ** .5) / 2
