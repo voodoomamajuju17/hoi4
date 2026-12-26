@@ -74,7 +74,7 @@ table{border-collapse:collapse;width:100%}th{text-align:start;font-weight:600;co
 
 <section class="zo"><h2>Qué hay y qué falta</h2>
 <div class="dos"><div class="op"><h3>Ya está</h3><ul><li>La batalla: infantería, tanques, naves, aviones, armas fijas, búnkeres, escuadrón y sabotaje.</li><li>Una campaña chica por turnos, la de Magallanes, con ejércitos que se pierden de verdad. Sirve de molde.</li><li>Rangos y armería, armados para que una facción nueva los herede.</li><li>El mapa político de 2100, dibujado para la enciclopedia del mod.</li><li>Tanques, blindados, cazas, bombarderos y fortalezas de las diez, modelados para el mod.</li></ul></div>
-<div class="op"><h3>Hay que hacerlo</h3><ul><li>Siete facciones sin soldados detallados: cuatro clases cada una.</li><li>Siete juegos de armas en la mano: seis modelos por facción; el resto sale de la armería.</li><li>Partir los países grandes del mapa: de 35 pedazos a unos 60 territorios.</li><li>Más terrenos: hoy hay costa, nieve, ciudad e interior de fortaleza.</li></ul></div></div></section>
+<div class="op"><h3>Hay que hacerlo</h3><ul><li>Siete facciones sin soldados detallados: cuatro clases cada una.</li><li>Siete juegos de armas en la mano: seis modelos por facción; el resto sale de la armería.</li><li>Más terrenos: hoy hay costa, nieve, ciudad e interior de fortaleza.</li></ul></div></div></section>
 
 <section><h2>Seis etapas, y cada una se puede jugar</h2><div class="et" id="et"></div></section>
 
@@ -128,7 +128,7 @@ $('fac').innerHTML=fila(Object.values(F).map(f=>[`<i style="background:${f[1]}">
 const et=(i,L)=>$(i).innerHTML=L.map(([a,b,c])=>`<div><h3>${a}</h3><div><p>${b}</p>${c?`<p>${c}</p>`:''}</div></div>`).join('');
 et('et',[['Cualquiera contra cualquiera · lista','Los bandos pasan a ser datos: colores, nombres, modelos, voces y sistema propio. El juego carga solo las dos facciones que pelean.','Se juega: una batalla suelta con Roma como tercera facción. En el menú se eligen bando y rival.'],
 ['Batallas con ejército · lista','El simulador de arriba, de verdad. Entrás con lo que tenés, y lo que perdés no vuelve. Se suma el mapa de mando para mover unidades: tecla M.','Se juega: la campaña de Magallanes con ejércitos, y batallas sueltas con el ejército que armes. La unidad única queda para la última etapa.'],
-['El mundo','Los 60 territorios, los turnos, la economía y nueve rivales que juegan solos. Las facciones sin soldados propios pelean con uniformes recoloreados.','Se juega: la guerra entera, de punta a punta.'],
+['El mundo · lista','64 territorios, los turnos, la economía, los pactos y nueve rivales que juegan solos. Las tierras sin gobierno son anarquías: se defienden, pero no conquistan. Las facciones sin soldados propios pelean con uniformes recoloreados.','Se juega: la guerra entera, de punta a punta, corta o larga. Está en el menú, en Guerra mundial.'],
 ['Las otras facciones, de a dos','Soldados, armas, voces y sistema. Propongo este orden: Unión y Shogunato, Reino Celeste y Directorio, Alta Mar y Pueblos Africanos, y Albión para cerrar.','Se juega: cada tanda suma dos ejércitos terminados.'],
 ['Terrenos nuevos','Desierto, selva, estepa y puerto. Con los cuatro de hoy y cambios de hora y clima, cada territorio tiene el suyo.','Se juega: no se siente la misma batalla dos veces seguidas.'],
 ['Las bestias y el ajuste','Las unidades únicas, el sabotaje en fortalezas de cualquier facción y el balance, haciendo pelear a los bots muchas guerras completas.','Se juega: la versión completa.']]);

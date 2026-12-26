@@ -21,7 +21,7 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 - **Gloria (Roma).** La dan las bajas y los puntos tomados, y se pierde con cada punto que cae. Tres legionarios de pie y a pocos metros están en formación y se cubren (la cobertura dura unos segundos después de abrirse). A más Gloria (25, 50 y 75), más daño atajan, mejor apunta toda la tropa y más rápido toman puntos. Si no siguen ganando, la Gloria se va apagando.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
 
-En la batalla suelta se eligen el bando y el rival entre tres facciones: Imperio, Comuna y Roma. La campaña y la Dialéctica siguen siendo de Imperio contra Comuna. En una prueba se puede forzar la pareja con `?bandos=NRE,ASC`.
+En la batalla suelta se eligen el bando y el rival entre las diez facciones. La campaña de Magallanes y la Dialéctica siguen siendo de Imperio contra Comuna. En una prueba se puede forzar la pareja con `?bandos=NRE,ASC`.
 
 | Mapa | Terreno |
 | --- | --- |
@@ -63,6 +63,21 @@ Una batalla se puede jugar con ejércitos: hasta 8 unidades por bando, y lo que 
 Entran hasta 4 tanques y 3 exploradores a la vez por bando; el resto espera en la base. Cuando se terminan los repuestos, ese vehículo no vuelve. El que defiende empieza con los tres puntos más cercanos a su base. El rival usa su artillería y su flota, y te avisa el silbido.
 
 **Mapa de mando (M).** Seguís siendo un soldado, pero con M se abre el mapa, el tiempo va más lento y das órdenes a grupos enteros: escuadrones, tanques, exploradores, naves y aviones. Se eligen con un toque, con una caja o con los números, y se los manda a un punto, a un lugar cualquiera o contra un enemigo a la vista. Desde ahí también se pide la artillería y la flota. En el celular es el botón Mapa.
+
+### Guerra mundial
+
+Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras nueve juegan solas. Se guarda sola en el navegador.
+
+- **Cada turno** cobrás industria, gente y combustible de tus territorios, reclutás y construís, y gastás órdenes (4, más una cada seis territorios) en mover, atacar o proponer un pacto. Después juegan los demás. Si te atacan, el turno se frena: peleás vos o lo delegás en los oficiales.
+- **Cada territorio** aguanta hasta 8 unidades, más búnkeres y antiaéreos. La fábrica suma industria y el hospital salva infantería. Lo que hay en el territorio es lo que aparece en la batalla, de los dos lados.
+- **El mar** se cruza con flota. Alta Mar no la necesita.
+- **Atacar gasta combustible**: uno por cada blindado y cada aviación.
+- **Las anarquías** son los territorios grises: tienen una guarnición que se repone de a poco, y nunca atacan ni se mueven.
+- **Los pactos** duran 6 turnos. Se pueden romper, pero por 8 turnos nadie firma con vos.
+- **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo; la larga no tiene límite y gana el primero que llega a 18 territorios.
+- **El terreno** es el de la batalla suelta: costa, nieve o ciudad. Cada territorio tiene siempre la misma hora y el mismo clima.
+
+Imperio, Comuna y Roma tienen modelos propios. Las otras siete y las anarquías usan esos mismos modelos recoloreados, con nombres, voces y sistema propios.
 
 ### Campaña
 
@@ -206,6 +221,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/ejercito.js`: qué da cada unidad en la batalla, qué se pierde y la probabilidad de ganar; sin nada de pantalla. `src/hud/ejercito.js`: el armado en el menú.
 - `src/battle/mando.js`: repuestos, andanadas de los dos bandos y órdenes a grupos. `src/hud/mando.js`: el mapa de mando.
 - `src/battle/campana.js`: reglas de la campaña, sin nada de pantalla. `src/hud/campana.js`: menú, mapa de la guerra y partes.
+- `src/mundo/reglas.js`: la guerra mundial entera (economía, órdenes, pactos, rivales), sin nada de pantalla. `src/mundo/mapa.js`: los 64 territorios, generado con `tools/mundo/partir.py` a partir del mapa del mod. `src/hud/mundo.js`: el mapa, las hojas y los partes.
 - `src/battle/arsenal.js`: rangos, armas, accesorios, equipo y mejoras, con sus números; sin nada de pantalla. `src/hud/armeria.js`: la pantalla, las insignias y el aviso de ascenso.
 - `src/battle/equipo.js`: qué hacen las granadas incendiarias y de pulso, las minas, la carga adhesiva y el misil guiado.
 - `src/weapons/taller.js`: arma las variantes y los accesorios deformando las seis armas de base.
@@ -216,7 +232,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
 - `src/battle/fortaleza.js`: el plano de la Dialéctica, sala por sala. `src/battle/interior.js`: su luz, puertas, carteles, reactor y casco.
-- `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos.
+- `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `nuevas.js` tiene las siete que pelean con modelos recoloreados y las anarquías.
 - `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
 - `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
 - `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.

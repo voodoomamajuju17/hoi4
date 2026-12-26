@@ -36,7 +36,16 @@ Los números de arranque son los del simulador de `guerra.html`. Topes por bando
 
 El mapa de mando reusa las órdenes del escuadrón (`escuadron.js`: ir a un punto, defender, atacar) aplicadas a los demás escuadrones del bando.
 
-## 3. El mundo
+## 3. El mundo (hecha)
+
+- `src/mundo/mapa.js` sale de `tools/mundo/partir.py`: 64 territorios con contorno, terreno, recursos, vecinos por tierra y pasos por mar.
+- `src/mundo/reglas.js` tiene todo el juego de tablero. El estado `G` es un objeto que se guarda como texto, con versión. `terminar()` cierra el turno y `sigue()` avanza a los rivales; frena en `G.asalto` cuando atacan al jugador.
+- Una batalla es `{ por, contra, de, a, E, D, mapa }`. `condiciones(G, B)` la convierte en el `cond` de `war.start`, con `cielo` (hora y clima del territorio) y `nombres` (los puntos, sin apellido de Magallanes). Vuelve por `peleada()` o `delegar()`.
+- `src/facciones/nuevas.js`: siete facciones y las anarquías, derivadas de Imperio, Comuna o Roma con `derivar()`. `src/battle/modelos.js` las recolorea en la placa, sin bajar archivos nuevos. En las etapas 4 y 5 cada una cambia su `piel` por modelos propios.
+- Equilibrio medido jugando guerras solas, con el jugador manejado por la misma IA y una ayuda chica: gana cerca de seis de cada diez guerras cortas en Veterano.
+
+Lo de abajo es el plan original.
+
 
 - `src/mundo/reglas.js`, sin pantalla, igual que `campana.js`: así se pueden jugar cientos de guerras de prueba en segundos.
 - Mapa: `docs/enciclopedia_universal/mapa_2100.json` del mod, en la rama `claude/youthful-carson-7d9r1t`. Trae 34 países con contorno, capitales y superficie; Japón está aparte, entre los que pueden nacer. Falta partir los grandes y armar la lista de vecinos y pasos por mar.

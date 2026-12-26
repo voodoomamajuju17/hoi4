@@ -175,8 +175,10 @@ export class Bot {
 
   /** A dónde va: lo propio, si le tocó algo con la carga, o lo del escuadrón. */
   /** Lo mismo cuando maneja: la orden del vehículo manda sobre la del escuadrón. */
-  get metaV() { return this.vehicle?.mando?.campo ?? this.squad.goal; }
-  get goal() { return this.tarea?.campo ?? this.auxilia?.campo ?? this.squad.goal; }
+  get metaV() { return this._hay(this.vehicle?.mando?.campo ?? this.squad.goal); }
+  get goal() { return this._hay(this.tarea?.campo ?? this.auxilia?.campo ?? this.squad.goal); }
+  /** Una orden recién terminada ya no tiene lugar en el mapa: mientras llega otra, vale el primer punto. */
+  _hay(g) { const w = this.war; return w.flagById[g] || !w.flags.length ? g : w.flags[0].id; }
 
   /* --------------------------------------------------------- infantería */
 
