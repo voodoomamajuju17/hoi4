@@ -59,10 +59,12 @@ Lo de abajo es el plan original.
 - Faltan NAS y SHD, después HSN y APF, y ZAL. Las siete tienen su juego completo de unidades en el mod.
 - `tools/modelos/cuerpo.py` tiene lo que comparten los soldados con cuerpo de persona: tela, botas, guantes, medidas del esqueleto y armado por clases. Una facción nueva pone su armadura, cabezas, mochilas y armas (ver `fcu_contratistas.py`, sin faldones, y `zjp_samurais.py`, con faldones).
 - Por facción: `<sig>_<soldados>.py`, `armas_<sig>.py` y `fijas_<sig>.py`, sus entradas en `lista.py` (`VEHICULOS`, `OBRAS`, `TEXTURAS`, `ART_FIJAS`, `ARMAS`) y su ficha `src/facciones/<SIG>.js` con `piezas` y `restos`. Con `piezas` propias, `derivar()` deja de prestarle modelos.
+- Antes de cada tanda, traer la última versión de la rama del mod y comparar los modelos con los usados: `convertir.py` sobre los mismos archivos da lo mismo byte a byte, así que cualquier diferencia es un modelo rehecho.
+- `hornear_shooter.py` endereza las piezas cerradas que quedaron con las caras para adentro. Sin eso el horneado las saca por invisibles (pasó con el estandarte del Shogunato).
 - El juego levanta los colores: un azul que en la paleta parece correcto en pantalla sale chillón. En la paleta van apagados; en los vehículos del mod se bajan con `sat` en `TEXTURAS`.
 
 ## 4 a 6. Facciones, terrenos y bestias
 
 Por facción: cuatro soldados detallados (`efe_infantes.py` y `asc_automata.py` sirven de base), seis armas en primera persona (`armas_*.py`; la armería saca las 17), armas fijas, nombres y voces. Las bestias del mod ya tienen modelo, salvo la de Albión, que no existe.
 
-Peso: `public/modelos` ocupa 27 MB con dos facciones. Por batalla se siguen bajando dos.
+Peso: cada facción ocupa entre 11 y 15 MB en `public/modelos`. Por batalla se bajan dos: entre 24 y 29 MB.

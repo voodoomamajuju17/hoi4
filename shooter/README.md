@@ -1,6 +1,6 @@
 # Magallanes 2100
 
-Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. El Imperio Ecofascista, la Comuna Socialista Automatizada y el Neo Imperio Romano pelean por la Patagonia austral con infantería, tanques, exploradores, naves, aviones y armas fijas. Además hay un nivel de sabotaje adentro de una fortaleza andante. Jugás contra bots, sin conexión.
+Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. Diez facciones pelean por el mapa del 2100, territorio por territorio, con infantería, tanques, exploradores, naves, aviones y armas fijas. Además hay un nivel de sabotaje adentro de una fortaleza andante. Jugás contra bots, sin conexión.
 
 ## Cómo correrlo
 
