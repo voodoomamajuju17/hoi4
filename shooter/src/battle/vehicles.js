@@ -337,6 +337,7 @@ export class Vehicle {
     if (D.fly) {
       const rpm = this.rpm ?? 0, u = _r.copy(this.vel).applyQuaternion(_q.copy(this.quat).invert());
       if (P.palas) for (let i = 0; i < P.palas.length; i++) B[P.palas[i]].rotateY(dt * rpm * 34 * (i % 3 ? 1 : -1));
+      if (P.aspas) for (const k of P.aspas) B[k].rotateZ(dt * rpm * 40);
       if (P.ductos) for (const k of P.ductos) B[k].rotation.x = damp(B[k].rotation.x, clamp(u.z * 0.016, -0.6, 0.35), 4, dt);
       // toberas: hacia abajo para sostenerse, hacia atrás para correr
       if (P.motores) for (const k of P.motores) B[k].rotation.x = damp(B[k].rotation.x, rpm < 0.05 ? 0 : clamp01(1 + u.z / 20) * 1.35, 2.5, dt);

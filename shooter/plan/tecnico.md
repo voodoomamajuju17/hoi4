@@ -54,9 +54,9 @@ Lo de abajo es el plan original.
 - Rivales: puntaje por objetivo (debilidad, valor, distancia, tratados) más un rasgo por facción.
 - Guardado con número de versión, como la campaña.
 
-## 4. Facciones propias (hechas: Unión, Shogunato, Reino Celeste y Directorio)
+## 4. Facciones propias (hechas todas menos Albión)
 
-- Faltan HSN y APF, y después ZAL. Las siete tienen su juego completo de unidades en el mod.
+- Falta sólo ZAL. Las siete tienen su juego completo de unidades en el mod.
 - `tools/modelos/cuerpo.py` tiene lo que comparten los soldados con cuerpo de persona: tela, botas, guantes, medidas del esqueleto y armado por clases. Una facción nueva pone su armadura, cabezas, mochilas y armas (ver `fcu_contratistas.py`, sin faldones, y `zjp_samurais.py`, con faldones).
 - Por facción: `<sig>_<soldados>.py`, `armas_<sig>.py` y `fijas_<sig>.py`, sus entradas en `lista.py` (`VEHICULOS`, `OBRAS`, `TEXTURAS`, `ART_FIJAS`, `ARMAS`) y su ficha `src/facciones/<SIG>.js` con `piezas` y `restos`. Con `piezas` propias, `derivar()` deja de prestarle modelos.
 - Antes de cada tanda, traer la última versión de la rama del mod y comparar los modelos con los usados: `convertir.py` sobre los mismos archivos da lo mismo byte a byte, así que cualquier diferencia es un modelo rehecho.

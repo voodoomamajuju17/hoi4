@@ -42,6 +42,7 @@ export class Ballistics {
       });
     }
     this.impactCount = 0;
+    this._tocados = [];     // a quién ya le pegó esta bala
   }
 
   /**
@@ -72,6 +73,7 @@ export class Ballistics {
     const emit = o.emit !== false;
 
     this.impactCount = 0;
+    this._tocados.length = 0;
 
     for (let layer = 0; layer < MAX_LAYERS && remaining > 0.01; layer++) {
       const hit = phys.raycast(ox, oy, oz, dx, dy, dz, remaining, mask);
@@ -86,7 +88,10 @@ export class Ballistics {
       const props = SURFACE_PROPS[si] ?? SURFACE_PROPS[0];
 
       this._push(hit.point, hit.normal, si, false, damage * rangeMul, travelled, hit.object);
-      if (emit) {
+      // la bala que sale de un cuerpo blando puede volver a tocar la misma cápsula: a cada uno le pega una sola vez
+      const repetido = hit.actor != null && this._tocados.includes(hit.actor);
+      if (hit.actor && !repetido) this._tocados.push(hit.actor);
+      if (emit && !repetido) {
         phys.emitImpact(
           hit.point.x, hit.point.y, hit.point.z,
           hit.normal.x, hit.normal.y, hit.normal.z,

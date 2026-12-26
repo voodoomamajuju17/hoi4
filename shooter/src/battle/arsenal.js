@@ -26,12 +26,12 @@ export const ARSENAL = {
   rifle: { base: 'rifle', rango: 1, d: 'Sirve para todo, a cualquier distancia.' },
   rifle_pesado: {
     base: 'rifle', rango: 3, d: 'Pega fuerte de lejos. Patea más y carga 20 tiros.',
-    def: { audio: 'ak', rpm: 520, modes: ['auto', 'semi'], magSize: 20, reserve: 140, damage: 46, penetration: 1.4, dropoff: 0.8, maxRange: 520, spreadHip: 2.7, spreadAds: 0.17, spreadPerShot: 0.44, spreadMax: 3.8, adsTime: 0.27, reloadTac: 2.4, reloadEmpty: 3.2, drawTime: 0.7 },
+    def: { audio: 'ak', rpm: 520, modes: ['auto', 'semi'], magSize: 20, reserve: 140, damage: 52, penetration: 1.4, dropoff: 0.8, maxRange: 520, spreadHip: 2.7, spreadAds: 0.17, spreadPerShot: 0.44, spreadMax: 3.8, adsTime: 0.27, reloadTac: 2.4, reloadEmpty: 3.2, drawTime: 0.7 },
     recoil: { pitch: 0.0132, yaw: 0.003, kickBack: 0.027, kickUp: 0.0105, roll: 0.036, patternLength: 20, patternSeed: 0x9a71 }, forma: { canon: 0.07, grueso: 1.18, cargador: [1.12, 0.8, 1.2] },
   },
   rifle_corto: {
     base: 'rifle', rango: 7, d: 'Liviana y rápida, para adentro de las casas. De lejos no llega.',
-    def: { rpm: 930, modes: ['auto', 'semi'], magSize: 30, reserve: 240, damage: 27, dropoff: 0.44, maxRange: 260, muzzleVelocity: 760, spreadHip: 1.45, spreadAds: 0.38, adsTime: 0.165, reloadTac: 1.8, reloadEmpty: 2.5, drawTime: 0.42, vel: 1.04 },
+    def: { rpm: 930, modes: ['auto', 'semi'], magSize: 30, reserve: 240, damage: 34, dropoff: 0.44, maxRange: 260, muzzleVelocity: 760, spreadHip: 1.45, spreadAds: 0.38, adsTime: 0.165, reloadTac: 1.8, reloadEmpty: 2.5, drawTime: 0.42, vel: 1.04 },
     recoil: { pitch: 0.0072, yaw: 0.0031, kickBack: 0.0165, patternSeed: 0x3d11 }, forma: { canon: -0.028, culata: 0.62, cargador: [1, 0.86, 1] },
   },
   smg: { base: 'smg', rango: 1, d: 'Mucha cadencia de cerca.' },
@@ -44,18 +44,18 @@ export const ARSENAL = {
   lmg: { base: 'lmg', rango: 1, d: 'Fuego sostenido: 80 tiros sin recargar.' },
   lmg_ligera: {
     base: 'lmg', rango: 4, d: 'Se mueve casi como un fusil, con 50 tiros.',
-    def: { rpm: 800, magSize: 50, reserve: 250, damage: 26, spreadHip: 2.4, spreadAds: 0.34, adsTime: 0.26, reloadTac: 2.6, reloadEmpty: 3.4, drawTime: 0.65, tiembla: 1.25, vel: 1.02 },
+    def: { rpm: 800, magSize: 50, reserve: 250, damage: 35, spreadHip: 2.4, spreadAds: 0.34, adsTime: 0.26, reloadTac: 2.6, reloadEmpty: 3.4, drawTime: 0.65, tiembla: 1.25, vel: 1.02 },
     recoil: { pitch: 0.0064, kickBack: 0.0145, patternLength: 50, patternSeed: 0x1be }, forma: { canon: -0.05, culata: 0.75, cargador: [0.86, 0.72, 0.86] },
   },
   lmg_pesada: {
     base: 'lmg', rango: 10, d: '120 tiros que atraviesan paredes. Pesa: caminás más lento.',
-    def: { audio: 'pesada', rpm: 520, magSize: 120, reserve: 240, damage: 38, penetration: 1.8, dropoff: 0.75, maxRange: 520, spreadHip: 4, spreadAds: 0.38, spreadPerShot: 0.17, adsTime: 0.47, reloadTac: 4.6, reloadEmpty: 5.4, drawTime: 1, tiembla: 2, vel: 0.93, blindaje: 1.8 },
+    def: { audio: 'pesada', rpm: 520, magSize: 120, reserve: 240, damage: 53, penetration: 1.8, dropoff: 0.75, maxRange: 520, spreadHip: 4, spreadAds: 0.38, spreadPerShot: 0.17, adsTime: 0.47, reloadTac: 4.6, reloadEmpty: 5.4, drawTime: 1, tiembla: 2, vel: 0.93, blindaje: 1.8 },
     recoil: { pitch: 0.0078, yaw: 0.0032, kickBack: 0.022, patternLength: 120, patternSeed: 0x2ce }, forma: { canon: 0.075, grueso: 1.32, cargador: [1.18, 1.25, 1.25] },
   },
   sniper: { base: 'sniper', rango: 1, d: 'A cerrojo. Un tiro a la cabeza alcanza.' },
   sniper_semi: {
     base: 'sniper', rango: 5, d: 'Semiautomático: diez tiros seguidos, menos daño.',
-    def: { rpm: 225, magSize: 10, reserve: 80, damage: 45, dropoff: 0.84, maxRange: 560, cerrojo: false, spreadHip: 3.8, spreadAds: 0.04, spreadPerShot: 0.62, adsTime: 0.27, adsFov: 0.34, reloadTac: 2.3, reloadEmpty: 3, tracerEvery: 2 },
+    def: { rpm: 225, magSize: 10, reserve: 80, damage: 52, dropoff: 0.84, maxRange: 560, cerrojo: false, spreadHip: 3.8, spreadAds: 0.04, spreadPerShot: 0.62, adsTime: 0.27, adsFov: 0.34, reloadTac: 2.3, reloadEmpty: 3, tracerEvery: 2 },
     recoil: { pitch: 0.0175, yaw: 0.0035, kickBack: 0.034, kickUp: 0.013, freq: 7.5, punch: 0.55, patternLength: 10, patternSeed: 0x6b2 }, forma: { canon: -0.11, cargador: [1, 1.2, 1] },
   },
   sniper_pesado: {
