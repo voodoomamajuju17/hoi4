@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { smooth, clamp01, lerp } from './noise.js';
+import { FORTALEZA } from './fortaleza.js';
 
 const C = (h) => new THREE.Color(h);
 const gauss = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r));
@@ -11,7 +12,7 @@ const gauss = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (
 export const MAPS = [
   {
     id: 'estrecho', name: 'Estrecho de Magallanes', blurb: 'Costa, bosque de lengas y un datacenter en medio del llano. Mapa abierto: el mejor para tanque y nave.',
-    seed: 1520, compBase: 0.95, bioRate: 0.8, half: 210, sea: 0, hour: 8.1, hemisphere: 1, luz: { groundFill: 0.09, bounceFill: 0.12, skyFill: 0.68 },
+    seed: 1520, compBase: 0.95, bioRate: 0.8, half: 210, sea: 0, hour: 8.1, hemisphere: 1, luz: { groundFill: 0.09, bounceFill: 0.12, skyFill: 0.9 },
     weather: { cloudCoverage: 0.42, cloudDensity: 1.7, turbidity: 1.7, fogDensity: 0.9 },
     particles: null, wind: 1,
     palette: { a: C(0x8a7f4a), b: C(0x5f6b38), dirt: C(0x6b5a43), rock: C(0x6d6a66), beach: C(0x86807a), path: C(0x74654f), snow: C(0xe6ebef) },
@@ -196,6 +197,7 @@ export const MAPS = [
       K.scatter(46, 168, (x, z) => Math.abs(((x + 340 + 17) % 34) - 17) > 6, (x, z) => K.rock(x, z, K.r(0.3, 1)));
     },
   },
+  FORTALEZA,
 ];
 
 function nearFlag(map, x, z, r) {

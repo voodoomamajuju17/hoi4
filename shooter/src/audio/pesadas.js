@@ -70,3 +70,50 @@ export function salta(actx, bank, rng, o) {
   const e = ruido(actx, bank, rng, out, t0 + 0.75, { color: 'pink', f0: 420, f1: 260, q: 0.6, nivel: 0.4, ataque: 0.2, dur: 1.6 });
   return { node: out, end: e, send: 0.2 };
 }
+
+/** Puerta automática: soplido neumático, motor corto y golpe al trabar. */
+export function puerta(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.8 * (o.level ?? 1)), d = o.cierra ? 0.36 : 0.24;
+  ruido(actx, bank, rng, out, t0, { tipo: 'highpass', f0: 2600, f1: 4200, nivel: 0.3, ataque: 0.015, dur: 0.16 });
+  const w = osc(actx, 'sawtooth', 74), l = biquad(actx, 'lowpass', 420, 1.2), g = gain(actx, 0); series(w, l, g).connect(out); sweep(w.frequency, t0, o.cierra ? 104 : 66, o.cierra ? 62 : 118, d); ad(g.gain, t0, 0.34, 0.03, d); w.start(t0); w.stop(t0 + d + 0.4);
+  struckResonator(actx, bank, rng, t0 + d, [{ f: 128, q: 9, g: 0.9, decay: 0.12 }, { f: 415, q: 13, g: 0.35, decay: 0.06 }], 0.006).connect(out);
+  return { node: out, end: t0 + d + 0.6, send: 0.4 };
+}
+
+/** Pitido de la carga armada. */
+export function pitido(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.42 * (o.level ?? 1)), f = o.agudo ? 2350 : 1760;
+  for (const [k, n] of [[1, 0.6], [2.01, 0.16]]) { const w = osc(actx, 'square', f * k), g = gain(actx, 0), l = biquad(actx, 'lowpass', 5200, 0.7); series(w, l, g).connect(out); hit(g.gain, t0, n, 0.075); w.start(t0); w.stop(t0 + 0.2); }
+  return { node: out, end: t0 + 0.22, send: 0.5 };
+}
+
+/** Una tecla del panel de la carga. */
+export function tecla(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.5 * (o.level ?? 1)), w = osc(actx, 'square', rng.pick?.([941, 1209, 1336, 1477]) ?? 1336), g = gain(actx, 0), l = biquad(actx, 'lowpass', 3600, 0.7);
+  series(w, l, g).connect(out); hit(g.gain, t0 + 0.02, 0.3, 0.05); w.start(t0); w.stop(t0 + 0.16);
+  struckResonator(actx, bank, rng, t0, [{ f: 2300, q: 18, g: 0.5, decay: 0.02 }], 0.002).connect(out);
+  return { node: out, end: t0 + 0.2, send: 0.2 };
+}
+
+/** Tres tonos: suben cuando se arma, bajan cuando se desarma. */
+export function tonos(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.5 * (o.level ?? 1)), F = o.sube ? [880, 1175, 1760] : [1480, 1110, 740];
+  F.forEach((f, i) => { const w = osc(actx, 'square', f), g = gain(actx, 0), l = biquad(actx, 'lowpass', 4200, 0.7); series(w, l, g).connect(out); hit(g.gain, t0 + i * 0.13, 0.45, i === 2 ? 0.3 : 0.1); w.start(t0 + i * 0.13); w.stop(t0 + i * 0.13 + 0.7); });
+  return { node: out, end: t0 + 1.1, send: 0.6 };
+}
+
+/** Sirena de la fortaleza: dos bocinas desafinadas que suben y bajan. */
+export function sirena(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.34 * (o.level ?? 1)), g = gain(actx, 0), l = biquad(actx, 'bandpass', 900, 0.8), fin = t0 + 3.4; series(l, g).connect(out);
+  for (const k of [1, 1.012, 0.5]) { const w = osc(actx, 'sawtooth', 300 * k); w.connect(l); w.frequency.setValueAtTime(290 * k, t0); w.frequency.linearRampToValueAtTime(560 * k, t0 + 1.1); w.frequency.setValueAtTime(560 * k, t0 + 2); w.frequency.linearRampToValueAtTime(290 * k, fin); w.start(t0); w.stop(fin + 0.1); }
+  g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.8, t0 + 0.25); g.gain.setValueAtTime(0.8, t0 + 2.4); g.gain.linearRampToValueAtTime(0.0001, fin);
+  return { node: out, end: fin + 0.15, send: 0.8 };
+}
+
+/** Los cañones del techo, oídos desde adentro: golpe sordo y chapa que vibra. */
+export function retumbo(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.9 * (o.level ?? 1)), b = osc(actx, 'sine', 60), g = gain(actx, 0); b.connect(g); g.connect(out); sweep(b.frequency, t0, 78, 27, 0.5); ad(g.gain, t0, 0.95, 0.006, 0.7); b.start(t0); b.stop(t0 + 2);
+  const e = ruido(actx, bank, rng, out, t0, { color: 'brown', tipo: 'lowpass', f0: 260, f1: 60, nivel: 0.9, ataque: 0.02, dur: 1.6 });
+  for (let i = 0; i < 5; i++) struckResonator(actx, bank, rng, t0 + 0.12 + i * rng.range(0.07, 0.13), [{ f: rng.range(180, 520), q: 22, g: 0.35 / (i + 1), decay: 0.12 }], 0.004).connect(out);
+  return { node: out, end: e + 0.4, send: 0.5 };
+}

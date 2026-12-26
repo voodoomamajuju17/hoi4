@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MAPS } from './maps.js';
+import { PISO } from './fortaleza.js';
 import { Terrain, buildWater, CELL } from './terrain.js';
 import { Kit, flushKit, mat4 } from './kit.js';
 import { OXIDADO, SUELO } from './modelos.js';
 import { NavMap } from './nav.js';
 import { Naturaleza } from './naturaleza.js';
 import { ubicar } from './fijas.js';
+import { Interior } from './interior.js';
 
 /** Materiales que en la nieve quedan tapados por arriba. */
 const NEVADOS = new Set(['rock', 'bark', 'corr', 'corrR', 'corrB', 'corrG', 'burlap', 'black', 'red', 'rust', 'techo', 'moldura', 'casco']);
@@ -39,14 +41,14 @@ export class WorldSystem {
     return { position: new THREE.Vector3(b.x, this.floor(b.x, b.z), b.z), yaw: b.yaw };
   }
 
-  height(x, z) { return this.terrain.height(x, z); }
+  height(x, z) { return this.map.interior && this.nav && !this._cargando ? this.nav.floorAt(x, z) : this.terrain.height(x, z); }
   floor(x, z) { return this.nav.floorAt(x, z); }
 
   load(id) {
     const { ctx } = this;
     const t0 = performance.now();
     const map = MAPS.find((m) => m.id === id) ?? MAPS[0];
-    this.unload();
+    this.unload(); this._cargando = true;
     this.map = map;
     const phys = ctx.get('physics'), materials = ctx.get('materials');
     const terrain = (this.terrain = new Terrain(map));
@@ -55,7 +57,10 @@ export class WorldSystem {
     terrain.bake();
     kit.reset('build');
     map.build(kit);
-    Object.assign(this, ubicar(kit, map, terrain));   // this.fijas, this.rampas
+    if (map.interior) {
+      this.fijas = map.fijas; this.rampas = null; this.fortines = null;
+      for (const f of map.fijas) kit.nav.push({ x: f.x, z: f.z, hx: 0.45, hz: 0.45, yaw: f.yaw, y0: PISO, y1: PISO + 5.8 });
+    } else Object.assign(this, ubicar(kit, map, terrain));   // this.fijas, this.rampas
 
     this.root = new THREE.Group();
     this.root.name = 'world';
@@ -65,7 +70,8 @@ export class WorldSystem {
     mesh.updateMatrixWorld(true);
     this._statics.push(phys.addStatic(mesh, map.snowLine != null && map.snowLine < 20 ? 'sand' : 'dirt'));
     if (fina) { this.root.add(fina); fina.userData.owNoShadow = true; fina.updateMatrixWorld(true); this._statics.push(phys.addStatic(fina, map.snowLine != null && map.snowLine < 20 ? 'sand' : 'dirt')); }
-    this._statics.push(...flushKit(kit, this.root, (k) => this.matMapa(k), phys));
+    const casa = map.interior ? new THREE.Group() : this.root;
+    this._statics.push(...flushKit(kit, casa, (k) => this.matMapa(k), phys));
     this.water = null;
     if (map.sea != null) {
       this.water = buildWater(terrain, map.sea, map.ice ? { ice: true, color: 0x6f94a6 } : {});
@@ -82,12 +88,13 @@ export class WorldSystem {
     this.naturaleza.armar({ raiz: this.root, kit, terreno: terrain, mapa: map, calidad: ctx.config.quality, mat: (k) => this.matMapa(k) });
     this._rotors(kit);
     this._restos(kit);
-    this._grass(terrain, map);
+    if (map.interior) this._grassU = null; else this._grass(terrain, map);
     this._weather(map);
     this._lights(kit);
     ctx.scene.add(this.root);
     phys.rebuildStatic();
-    this.nav = new NavMap(this, kit);
+    this.nav = new NavMap(this, kit); this._cargando = false;
+    this.interior = map.interior ? new Interior(this, kit) : null; this.interior?.armar([...casa.children]);
 
     const sky = ctx.get('sky');
     Object.assign(sky.celestial.site, { latitudeDeg: -53, dayOfYear: 330 }); // Magallanes, fin de primavera: el sol va por el norte
@@ -95,7 +102,7 @@ export class WorldSystem {
     sky.setTimeOfDay(map.hour);
     materials.setGroundLevel?.(-50);
     // la nieve y el suelo claro devuelven luz a lo que está en sombra
-    Object.assign(ctx.get('render').settings, { groundFill: 0.06, bounceFill: 0.09, skyFill: 0.62, ...map.luz });
+    Object.assign(ctx.get('render').settings, { groundFill: 0.06, bounceFill: 0.09, skyFill: 0.85, ...map.luz });
     // barro (o nieve) que se les pega a las unidades y polvareda que levantan
     const nevado = map.id === 'paso', c = map.palette.dirt;
     if (nevado) SUELO.barro.value.setRGB(0.42, 0.45, 0.5); else SUELO.barro.value.copy(c).multiplyScalar(0.62);
@@ -111,6 +118,7 @@ export class WorldSystem {
 
   unload() {
     if (!this.root) return;
+    this.interior?.soltar(); this.interior = null;
     const phys = this.ctx.get('physics');
     for (const id of this._statics) phys.removeStatic(id);
     this._statics.length = 0;
@@ -126,6 +134,7 @@ export class WorldSystem {
     const id = this.map?.id === 'paso' ? k + '~' : k; // el Paso usa tintes más claros
     if (this._mats[id]) return this._mats[id];
     const M = this.ctx.get('materials');
+    const chapa = (tint) => ['metal_painted', { tint, vertexMasks: false, bake: { tintA: 0xd2cfc8, tintB: 0xa19d95, seed: 62 } }]; // esmalte claro de la ASC
     const paintM = (tint) => ['metal_painted', { tint, vertexMasks: false }];
     const T = {
       concrete: ['concrete', { tint: 0xb9b6b0, vertexMasks: false }], dark: ['concrete', { tint: 0x5e6064, vertexMasks: false }],
@@ -139,14 +148,18 @@ export class WorldSystem {
       wood: ['wood', { tint: 0x8a6b4d, vertexMasks: false }], plank: ['wood', { vertexMasks: false }], bark: ['bark', { vertexMasks: false }],
       techo: ['concrete', { tint: 0xbdbbb6, vertexMasks: false }], moldura: ['plaster', { tint: 0xe2ddd0, vertexMasks: false }], marco: ['wood', { tint: 0xe6dfd0, vertexMasks: false }],
       casco: ['plaster', { tint: 0x4f86ad, vertexMasks: false }],
+      chapaB: chapa(0xeceae4), chapaR: chapa(0xc42a20), chapaG: chapa(0x53575c), negro: ['rubber', { tint: 0x3a3d40, vertexMasks: false }],
+      piso: chapa(0x73777c), pisoO: chapa(0x5a5e63),
       burlap: ['burlap', { vertexMasks: false }], rock: ['rock', { vertexMasks: false }], asphalt: ['asphalt', { vertexMasks: false }],
     };
     // estas bases salen muy oscuras a la sombra: se aclaran por tinte
     const claro = { corrugated: 2.6, wood: 1.5, brick: 1.35, plaster: 1.12 };
     let m;
-    const glow = { glowR: [0xff3a24, 5], glowG: [0x7dff48, 3.2], glowW: [0xffe2b8, 5] }[k];
+    const glow = { glowR: [0xff3a24, 5], glowG: [0x7dff48, 3.2], glowW: [0xffe2b8, 5], glowF: [0xdfeaff, 6], glowC: [0xffd49a, 6], pantallaR: [0xff4a34, 1.4], pantallaB: [0xffd9c4, 1.1] }[k];
     if (glow) m = new THREE.MeshStandardMaterial({ color: 0x050505, emissive: glow[0], emissiveIntensity: glow[1], roughness: 0.4 });
     else if (k === 'vidrio') m = new THREE.MeshStandardMaterial({ color: 0xa9c2cc, transparent: true, opacity: 0.42, roughness: 0.08, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+    else if (k === 'tela') m = new THREE.MeshStandardMaterial({ color: 0xa81c16, roughness: 0.92 });
+    else if (k === 'surco') m = new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.85 });
     else if (k === 'zinc') m = new THREE.MeshStandardMaterial({ color: 0x8f9698, roughness: 0.55, metalness: 0.25 });
     else if (k === 'amarillo') m = new THREE.MeshStandardMaterial({ color: 0xd8a01c, roughness: 0.6 });
     else if (k === 'panel') m = new THREE.MeshStandardMaterial({ color: 0x0d1a38, roughness: 0.18, metalness: 0.35 });
@@ -320,6 +333,7 @@ void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${snow ? '7.5,-3.1,1.2' : '1.6
       for (const c of this.kit.celdas) { const v = Math.hypot(c.x - cam.x, c.z - cam.z) * k < R + 28; for (const m of c.mallas) m.visible = v; }
     }
     if (this.root) this.naturaleza.actualizar(t, ctx.camera);
+    if (this.interior && !this._cargando) this.interior.update(dt, cam);
     for (const r of this.rotors ?? []) r.rotation.z += dt * 0.9 * (this.map.wind ?? 1);
   }
 

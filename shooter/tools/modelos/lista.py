@@ -9,6 +9,8 @@ VEHICULOS = {
     'ASC_explorador': ('ASC_centinela', dict(casco=['hull'], largo=4.6, lod=((9000, 4000), (.02, .06)))),
     'EFE_avion': ('EFE_apoyo_cercano', dict(casco=['hull'], largo=8.8, vuela=True, lod=((8000, 3000), (.015, .03)))),
     'ASC_avion': ('ASC_caza', dict(casco=['hull'], largo=10.4, vuela=True, lod=((6000, 2600), (.015, .03)))),
+    # la fortaleza 'Dialéctica' por afuera: el nivel de adentro va en la misma escala (casco de 118 m)
+    'ASC_fortaleza': ('ASC_fortaleza', dict(casco=['hull'], largo=118, lod=((36000, 9000), (.01, .03)))),
     'ASC_nave': ('ASC_apoyo_cercano', dict(casco=['hull'], largo=6.6, vuela=True, lod=((6000, 2500), (.015, .05)))),
 }
 ART = dict(hips=(None, 0, .98, 0), chest=('hips', 0, 1.1, 0), head=('chest', 0, 1.54, 0),

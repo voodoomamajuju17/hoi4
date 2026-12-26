@@ -63,6 +63,12 @@ h2{font:600 19px/1.2 var(--f);margin-bottom:9px}
 #ecA{text-align:right}#ecA.over{color:#ffc36b;font-weight:600}
 #banner{position:absolute;top:122px;left:50%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .3s;font:600 24px/1.2 var(--f);text-shadow:0 2px 10px #000,0 0 3px #000;width:min(90vw,700px)}
 #banner small{display:block;font-weight:400;font-size:16px;color:#e4e8e0}
+#reloj{position:absolute;top:92px;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:10px;white-space:nowrap;text-shadow:0 1px 4px #000;font-size:15px}#reloj[hidden]{display:none}
+#reloj b{font:700 24px/1 var(--fc);font-variant-numeric:tabular-nums}#reloj.ya b{color:#ff6a4d;font-size:30px}
+body.touch #prompt kbd{display:none}
+#reloj:not([hidden])~#banner{top:136px}body.touch #reloj:not([hidden])~#banner{top:108px}
+#hud.cine>:not(#banner){display:none!important}#hud.cine #banner{top:12vh;font-size:40px}
+body.touch #reloj{top:74px;font-size:13px}body.touch #reloj b{font-size:19px}
 #feed{position:absolute;right:max(14px,env(safe-area-inset-right));top:14px;display:flex;flex-direction:column;gap:3px;align-items:flex-end;font-size:14px}
 #feed div{background:rgba(12,16,16,.58);padding:3px 9px;border-radius:2px;white-space:nowrap;transition:opacity .5s}
 #feed .EFE{color:#a4dc72}#feed .ASC{color:#ff8d84}#feed em{font-style:normal;color:#d5d9d2;margin:0 7px}#feed .me{background:rgba(238,240,234,.9);color:#222}#feed .me .EFE{color:#2f6a12}#feed .me .ASC{color:#a81d14}#feed .me em{color:#444}
@@ -137,3 +143,5 @@ body.touch #right{top:62px}
 @media(max-width:560px){body.touch #top{left:12px;transform:none;align-items:flex-start}body.touch #top .t{gap:8px}body.touch #top .tk{min-width:0}body.touch #eco{gap:12px}
 body.touch #left{top:76px}body.touch #right{top:76px}body.touch #banner{top:232px}#end .panel,#score .panel{padding:14px 12px}td,th{padding:2px 5px}td:first-child,th:first-child{min-width:96px}}
 @media(max-height:480px){body.touch #right{top:10px;right:96px}.cl span{display:none}.cl[aria-pressed=true] span{display:inline}}
+@media(max-width:1100px){body:not(.touch) #kit{flex-wrap:wrap;justify-content:flex-end;max-width:52vw}}
+@media(max-height:780px){#menu h1{font-size:38px}#menu .in{gap:9px;padding-top:12px}#menu .map{padding:6px 12px}#menu .maps{gap:4px}#menu .side{padding:9px 12px}#menu .side svg{width:26px;height:26px}#menu h2{margin-bottom:4px}}

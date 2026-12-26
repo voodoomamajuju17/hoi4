@@ -169,6 +169,9 @@ export class Bot {
     return ok;
   }
 
+  /** A dónde va: lo propio, si le tocó algo con la carga, o lo del escuadrón. */
+  get goal() { return this.tarea?.campo ?? this.squad.goal; }
+
   /* --------------------------------------------------------- infantería */
 
   _act(dt) {
@@ -180,7 +183,7 @@ export class Bot {
     if (this.reloadT > 0) { this.reloadT -= dt; if (this.reloadT <= 0) this.mag = this.cls === 'apoyo' ? 80 : this.cls === 'tirador' ? 5 : 30; }
 
     const T = this.target;
-    const goal = sq.goal, G = w.flagById[goal];
+    const goal = this.goal, G = w.flagById[goal], J = this.tarea;
     const dGoal = G ? Math.hypot(G.x - this.pos.x, G.z - this.pos.z) : 0;
     const engaged = T && this.lostT < 1.2;
     const dT = T ? Math.hypot(T.pos.x - this.pos.x, T.pos.z - this.pos.z) : 0;
@@ -191,7 +194,10 @@ export class Bot {
     this.sprinting = false; this.crouched = false;
     const C = this.cub, salto = (this.saltoT = (this.saltoT ?? 0) - dt) > 0 ? this.salto : atropello(this);
     if (salto && this.saltoT <= 0) { this.salto = salto; this.saltoT = 0.6; }
-    if (!this.quiere && !C && (this.quiere = buscarPuesto(this))) this.quiereT = 0;
+    if (!this.quiere && !C && !J && (this.quiere = buscarPuesto(this))) this.quiereT = 0;
+    // la carga manda: el que la agarra, la planta o la desarma sigue derecho salvo que tenga a alguien encima
+    const dJ = J ? Math.hypot(J.x - this.pos.x, J.z - this.pos.z) : 0, hace = J && dJ < 14 && (J.ya || dJ < 1.2 || !engaged || dT > 13);
+    if (J) { if (this.quiere) this.quiere = null; if (hace && C) this.cub = null; this.puestoT = w.time + 3; }
     const Q = this.quiere;
     if (salto) { mx = salto.x; mz = salto.z; speed = 6.3; }
     else if (Q) {                                      // un arma fija libre a mano
@@ -199,11 +205,13 @@ export class Bot {
       if (!Q.alive || Q.driver || (this.quiereT += dt) > 6) { this.quiere = null; this.puestoT = w.time + 12; }
       else if (d < 0.9) { w.enterVehicle(this, Q); return; }
       else { llega = _a; speed = 5.8; this.sprinting = d > 5; }
-    } else if (C) {
+    } else if (C && !hace) {
       const d = Math.hypot(C.x - this.pos.x, C.z - this.pos.z);
       if (C.llego || d < 0.35) { C.llego = true; this.crouched = enCubierta(this, dt); if (d > 0.5) { mx = (C.x - this.pos.x) * 0.8; mz = (C.z - this.pos.z) * 0.8; speed = 3; } }
       else if ((C.t += dt) > 3.5) { this.cub = null; this.cubT = w.time + 1.5; }
       else { llega = C; speed = 6.2; this.sprinting = d > 3; }
+    } else if (hace) {
+      if (dJ < 0.9) { this.crouched = true; w._hacer(this, J.tipo, dt); } else { llega = J; speed = dJ < 3 ? 4 : 5.8; }
     } else if (engaged && !(w.time < (this.avanzaT ?? 0) && dGoal > 12)) {
       const wantStop = this.cls === 'tirador' || this.cls === 'apoyo' ? 0.85 : dT > 45 ? 0.35 : 0.5;
       this.strafeT -= dt;
@@ -214,10 +222,10 @@ export class Bot {
         this.strafe = w.rnd() < 0.5 ? -1 : 1;
       }
       const tx = (T.pos.x - this.pos.x) / (dT || 1), tz = (T.pos.z - this.pos.z) / (dT || 1);
-      if (this.mode === 'costado') { mx = -tz * this.strafe; mz = tx * this.strafe; speed = 2.7; clave = null; }
+      if (this.mode === 'costado' || (this.mode === 'avanza' && dGoal < 3)) { mx = -tz * this.strafe; mz = tx * this.strafe; speed = 2.7; clave = null; }
       else if (this.mode === 'avanza') { speed = 3.7; this._camino(goal, sq, dGoal); mx = _p.x; mz = _p.z; }
       this.crouched = this.mode === 'agachado';
-    } else if (dGoal < 10) {
+    } else if (dGoal < 10 && Math.abs(this.pos.y - (G?.y ?? this.pos.y)) < 3) {
       // dentro del punto: cambia de puesto cada tanto y vigila por donde puede venir el enemigo
       this.wander.t -= dt;
       if (this.wander.t <= 0) { guardia(this, G, this.wander); this.wander.t = 5 + w.rnd() * 7; }
@@ -226,6 +234,7 @@ export class Bot {
     } else {
       this._camino(goal, sq, dGoal); mx = _p.x; mz = _p.z;
       if (dGoal > 16 || w.time < (this.avanzaT ?? 0)) { this.sprinting = true; speed = 6.1; }
+      if (J?.lento) { this.sprinting = false; speed = 3.1; }
     }
     if (llega) {
       // derecho si se puede; si algo se interpone, por el camino general
@@ -233,7 +242,10 @@ export class Bot {
       if (nav.clear(this.pos.x, this.pos.z, llega.x, llega.z)) { mx = dx / d; mz = dz / d; clave = null; }
       else if (C && llega === C) { this.cub = null; this.cubT = w.time + 1; }
       else if (Q) { this.quiere = null; this.puestoT = w.time + 10; }
-      else { this.wander.t = Math.min(this.wander.t, 0.6); this._camino(goal, sq, 0); mx = _p.x; mz = _p.z; }
+      else {
+        this.wander.t = Math.min(this.wander.t, 0.6); this._camino(goal, sq, 0); mx = _p.x; mz = _p.z;
+        if (llega === this.wander && nav.dist(goal, this.pos.x, this.pos.z) < 3) { this.wander.t = 0; mx = mz = 0; } // ya está en el centro: que elija otro puesto
+      }
       const f = Math.min(1, d / 0.5 + 0.25); mx *= f; mz *= f;
     }
     speed *= this.stand * (this.reloadT > 0 ? 0.85 : 1);
@@ -256,6 +268,7 @@ export class Bot {
 
     // ---- disparo
     this.cd -= dt; this.rocketCd -= dt; this.nadeCd -= dt;
+    if (hace && dJ < 0.9) return;                        // tiene las manos ocupadas
     if (!T || !T.alive) return;
     if (this.lostT < 0.3) this.seenT += dt; else if (this.lostT > 1) this.seenT = 0;
     const ready = this.seenT > sk.react * (1 + over) * (T.isPlayer ? 1.15 : 1) && Math.abs(da) < 0.12;

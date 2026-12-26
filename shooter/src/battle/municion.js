@@ -54,6 +54,7 @@ export const MUNICION = {
   },
   /** ¿Hay una cortina entre los dos puntos? */
   tapaHumo(a, b) {
+    if (this.world.interior?.tapa(a, b)) return true;             // una puerta cerrada
     for (const h of this.humos) {
       if (h.t < 0.7) continue;
       const cx = h.x - a.x, cy = h.y + h.r * 0.3 - a.y, cz = h.z - a.z, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L2 = dx * dx + dy * dy + dz * dz || 1, t = Math.max(0, Math.min(1, (cx * dx + cy * dy + cz * dz) / L2)), r = h.r * 0.85;

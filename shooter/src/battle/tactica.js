@@ -9,7 +9,7 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _p = { x: 0, z: 0 };
 
 /** Mejor lugar cerca del bot que lo tape de (tx, ty, tz). `asoma`: que parado desde ahí se pueda tirar. */
 export function buscarCubierta(bot, tx, ty, tz, R, asoma) {
-  const w = bot.war, nav = w.world.nav, P = w.phys, { n, half, walk, cub } = nav, F = nav.fields[bot.squad.goal], ci = (bot.pos.x + half) | 0, cj = (bot.pos.z + half) | 0, k0 = nav.cell(bot.pos.x, bot.pos.z);
+  const w = bot.war, nav = w.world.nav, P = w.phys, { n, half, walk, cub } = nav, F = nav.fields[bot.goal], ci = (bot.pos.x + half) | 0, cj = (bot.pos.z + half) | 0, k0 = nav.cell(bot.pos.x, bot.pos.z);
   if (!F || k0 < 0) return null;
   const f0 = F[k0], d0 = Math.hypot(tx - bot.pos.x, tz - bot.pos.z), L = [];
   for (let j = Math.max(1, cj - R); j <= Math.min(n - 2, cj + R); j++) for (let i = Math.max(1, ci - R); i <= Math.min(n - 2, ci + R); i++) {
@@ -58,7 +58,7 @@ export function planear(bot) {
   if (w.rnd() > k) return;
   const o = enemigo ? T.pos : P, c = buscarCubierta(bot, o.x, o.y ?? bot.pos.y, o.z, herido || tanque ? 14 : 9, !herido && !tanque);
   if (!c) return;
-  const G = w.flagById[bot.squad.goal], defiende = G && G.owner === bot.team && Math.hypot(G.x - bot.pos.x, G.z - bot.pos.z) < 22;
+  const G = w.flagById[bot.goal], defiende = G && G.owner === bot.team && Math.hypot(G.x - bot.pos.x, G.z - bot.pos.z) < 22;
   c.dura = (herido ? 7 : defiende ? 9 : bot.cls === 'apoyo' || bot.cls === 'tirador' ? 7 : 3.5) + w.rnd() * 4;
   bot.cub = c;
 }
@@ -178,7 +178,7 @@ export function oficio(bot) {
   }
   // humo para cruzar: uno por escuadrón, cuando atacan bajo fuego
   if (T && !T.isVehicle && bot.cls === 'asalto' && bot.supr > 0.25 && w.time > (sq.humoT ?? 0) && !bot.tira) {
-    const d = Math.hypot(T.pos.x - bot.pos.x, T.pos.z - bot.pos.z), G = w.flagById[sq.goal];
+    const d = Math.hypot(T.pos.x - bot.pos.x, T.pos.z - bot.pos.z), G = w.flagById[bot.goal];
     if (d > 26 && d < 60 && G?.owner !== bot.team) { sq.humoT = w.time + 45 + w.rnd() * 30; bot.lanza('humo', bot.pos.x + (T.pos.x - bot.pos.x) * 0.55, T.pos.y, bot.pos.z + (T.pos.z - bot.pos.z) * 0.55); }
   }
 }
@@ -187,8 +187,8 @@ export function oficio(bot) {
 export function guardia(bot, G, out) {
   const w = bot.war, nav = w.world.nav, c = bot.squad.contact, E = w.world.map.bases[bot.enemy], x = c && w.time - c.t < 20 ? c.x : E.x, z = c && w.time - c.t < 20 ? c.z : E.z; let bs = -1; const q = { x: G.x, z: G.z };
   for (let i = 0; i < 7; i++) {
-    nav.randomNear(bot.squad.goal, G.x, G.z, 10.5, w.rnd, q);
-    let s = nav.cubre(q.x, q.z, x, z) + w.rnd() * 0.8; for (const o of bot.squad.members) if (o !== bot && o.alive && o.wander && Math.hypot(o.wander.x - q.x, o.wander.z - q.z) < 3) s -= 1.2;
+    nav.randomNear(bot.goal, G.x, G.z, 10.5, w.rnd, q);
+    let s = nav.cubre(q.x, q.z, x, z) + w.rnd() * 0.8; if (!nav.clear(bot.pos.x, bot.pos.z, q.x, q.z)) s -= 2; for (const o of bot.squad.members) if (o !== bot && o.alive && o.wander && Math.hypot(o.wander.x - q.x, o.wander.z - q.z) < 3) s -= 1.2;
     if (s > bs) { bs = s; out.x = q.x; out.z = q.z; }
   }
   bot.mira = Math.atan2(-(x - out.x), -(z - out.z));

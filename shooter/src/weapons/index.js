@@ -645,7 +645,7 @@ export class WeaponSystem {
     // ---- input -----------------------------------------------------------
     if (live) {
       if (input.actionPressed('reload')) this.reload();
-      if (input.pressed('KeyB')) this.cycleFireMode();
+      if (input.pressed('KeyB') && !this.llevaCarga) this.cycleFireMode();
       if (input.pressed('KeyI')) this.inspect();
       if (input.pressed('Digit1')) this.setWeapon(this.loadout[0]);
       if (input.pressed('Digit2')) this.setWeapon(this.loadout[1]);

@@ -105,6 +105,12 @@ export const EFECTOS = {
       case 'fijado': A.play?.('fijado', null, { level: 0.5, bus: 'ui', send: 0 }); break;
       case 'carga': A.play?.('carga', mine ? null : pos, { level: 0.7 }); break;
       case 'salta': A.play?.('salta', null, { level: 0.9 }); break;
+      case 'puerta': case 'puertaC': A.play?.('puerta', pos, { level: kind === 'puerta' ? 0.55 : 0.42, cierra: kind !== 'puerta', maxDist: 34 }); break;
+      case 'pitido': A.play?.('pitido', pos, { level: 1, agudo: !!mine, maxDist: 90, noDelay: true, priority: 0.8 }); break;
+      case 'tecla': A.play?.('tecla', mine ? null : pos, { level: 0.6, maxDist: 24 }); break;
+      case 'armada': case 'desarmada': A.play?.('tonos', pos, { level: 1, sube: kind === 'armada', maxDist: 80, priority: 0.8 }); break;
+      case 'sirena': A.play?.('sirena', null, { level: 0.5, bus: 'ui', send: 0.5 }); break;
+      case 'retumbo': A.play?.('retumbo', null, { level: 0.9, bus: 'weapons', send: 0.6 }); break;
     }
   },
 

@@ -1,5 +1,8 @@
 import { clamp } from './noise.js';
 
+/** Altura de una rampa en un punto. */
+const altura = (p, x, z) => p.ya + (p.yb - p.ya) * clamp(((p.eje === 'x' ? x : z) - p.a) / p.L, 0, 1);
+
 /**
  * Navegación por campos de flujo. Una grilla de 1 m para infantería y otra de
  * 3 m para vehículos; por cada objetivo se precalcula la distancia caminable
@@ -22,19 +25,21 @@ export class NavMap {
         const y = terrain.height(x, z);
         this.fy[k] = y;
         const s = Math.hypot(terrain.height(x + 1, z) - terrain.height(x - 1, z), terrain.height(x, z + 1) - terrain.height(x, z - 1)) / 2;
-        if (s > 0.95) this.walk[k] = 1;
+        if (s > 0.95 || map.interior) this.walk[k] = 1; // adentro solo se pisan las losas
         if (sea != null && !map.ice && y < sea - 0.85) this.walk[k] = 1;
         if (sea != null && y < sea) this.cost[k] = 2;
         if (i < 2 || j < 2 || i > n - 3 || j > n - 3) this.walk[k] = 1;
       }
     this.base = Float32Array.from(this.fy);
-    for (const s of kit.slabs) this._raster(s, 0, (k) => { if (!s.soft || this.fy[k] < s.y) this.fy[k] = Math.max(this.fy[k], s.y); });
+    if (map.interior) this._losas(kit);
+    else for (const s of kit.slabs) this._raster(s, 0, (k) => { if (!s.soft || this.fy[k] < s.y) this.fy[k] = Math.max(this.fy[k], s.y); });
     for (const o of kit.nav) {
       this._raster(o, 0.3, (k) => {
         const f = this.fy[k];
         if (o.y1 > f + 0.55 && o.y0 < f + 1.6) this.walk[k] = 1;
       });
     }
+    if (map.interior) this._bordes();
     // trincheras: el fondo se camina, las paredes no; se entra y se sale por las rampas de las puntas
     this.enZanja = new Uint8Array(n * n);
     for (const Z of terrain.zanjas) this._porZanja(Z, 2.2, (k, d, prof) => {
@@ -43,6 +48,7 @@ export class NavMap {
       if (d < 1.02 && prof > 0.2 && this.walk[k] && !this._ocupa(kit, k)) this.walk[k] = 0;
     });
     this._cobertura(kit);
+    if (map.interior) return this._camposInterior(map);
     // vehículos: celda 3 m, bloqueada si hay un obstáculo a menos de ~1.6 m
     const m = (this.vn = Math.floor(n / 3));
     this.vwalk = new Uint8Array(m * m);
@@ -85,6 +91,39 @@ export class NavMap {
       this.vfields[g.key] = this._flood(this.vwalk, m, 3, g.x, g.z, vc);
     }
   }
+
+  /** Interiores: el piso sale de las losas y las rampas (`pend`). Todo lo demás es vacío. */
+  _losas(kit) {
+    const { n, half } = this; this.ramp = new Int16Array(n * n).fill(-1); this.pend = [];
+    for (const s of kit.slabs) {
+      const p = s.pend, ip = p ? this.pend.push(p) - 1 : -1;
+      this._raster(s, 0, (k) => {
+        const y = p ? altura(p, (k % n) + 0.5 - half, ((k / n) | 0) + 0.5 - half) : s.y;
+        if (this.walk[k] === 1 || y > this.fy[k]) { this.fy[k] = y; this.ramp[k] = ip; }
+        const i = k % n, j = (k / n) | 0; if (i > 1 && j > 1 && i < n - 2 && j < n - 2) this.walk[k] = 0;
+      });
+    }
+  }
+  /** Nadie camina pegado a un desnivel: se bloquean las celdas de los dos lados del escalón. */
+  _bordes() {
+    const { n, fy, walk } = this, cae = new Uint8Array(n * n), libre = Uint8Array.from(walk);
+    for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { const k = j * n + i; for (const q of [k - 1, k + 1, k - n, k + n]) if (Math.abs(fy[q] - fy[k]) > 0.6) { cae[k] = 1; break; } }
+    for (let k = 0; k < n * n; k++) if (cae[k] && !libre[k]) walk[k] = 1;
+  }
+  _camposInterior(map) {
+    const { n } = this; this.vn = 1; this.vwalk = new Uint8Array(1).fill(1); this.solid = Uint8Array.from(this.walk); this.fields = {}; this.vfields = {}; this._reach = null;
+    const B = map.bases.EFE; this._rw = this._flood(this.walk, n, 1, B.x, B.z, null);
+    for (const g of [...map.flags.map((f) => ({ ...f, key: f.id })), ...(map.sitios ?? []).map((s) => ({ ...s, key: s.id })), { key: 'EFE', ...map.bases.EFE }, { key: 'ASC', ...map.bases.ASC }]) {
+      this.campo(g.key, g.x, g.z);
+      // tres caminos posibles hacia cada objetivo: el directo y uno que evita cada mitad
+      if (g.name) for (const [r, sg] of [['n', -1], ['s', 1]]) {
+        const c = Uint8Array.from(this.cost); for (let j = 0; j < n; j++) { const z = (j + 0.5 - this.half) * sg; if (z < 9) for (let i = 0; i < n; i++) { const x = i + 0.5 - this.half; if (Math.abs(x - g.x) > 8 && x > -26 && x < 46) c[j * n + i] *= 3; } }
+        this._reach = this._rw; this.fields[g.key + r] = this._flood(this.walk, n, 1, g.x, g.z, c);
+      }
+    }
+  }
+  /** Calcula (o recalcula) el camino hacia un punto cualquiera. */
+  campo(key, x, z) { this._reach = this._rw; return (this.fields[key] = this._flood(this.walk, this.n, 1, x, z, this.cost)); }
 
   /** Recorre las celdas a menos de `r` de una trinchera: fn(celda, distancia al eje, profundidad ahí). */
   _porZanja(Z, r, fn) {
@@ -188,6 +227,7 @@ export class NavMap {
   isSolid(x, z) { const k = this.cell(x, z); return k < 0 || this.solid[k] === 1; }
   floorAt(x, z) {
     const k = this.cell(x, z);
+    if (this.ramp) { if (k < 0) return this.world.terrain.height(x, z); const p = this.pend[this.ramp[k]]; return p ? altura(p, x, z) : this.fy[k]; }
     const y = this.world.terrain.height(x, z);
     return k < 0 ? y : this.fy[k] > this.base[k] + 0.02 ? Math.max(y, this.fy[k]) : y;
   }

@@ -22,7 +22,7 @@ import { csmShaderChunk } from './csm.js';
  * patched material means a single write per frame updates all of them.
  */
 
-const PATCH_VERSION = 9;
+const PATCH_VERSION = 11;
 
 /** Max coarse interior volumes the indirect gate can hold (see OW_ROOMS). */
 export const MAX_ROOMS = 10;
@@ -65,6 +65,11 @@ export class MaterialPatcher {
       // Coarse interior volumes in level space: (cx, cz, hx, hz) / (y0, y1,,).
       owRooms: { value: makeVec4Array(MAX_ROOMS) },
       owRoomsY: { value: makeVec4Array(MAX_ROOMS) },
+      // Volumen de luz de interiores (ver battle/interior.js): irradiancia de las lámparas del nivel en armónicos de orden 1.
+      // A: rgb = irradiancia media, a = 1 adentro; B: xyz = de dónde viene, w = sin uso.
+      owVolA: { value: vacio3D() }, owVolB: { value: vacio3D() },
+      owVolMin: { value: new THREE.Vector3() }, owVolInv: { value: new THREE.Vector3(1, 1, 1) },
+      owVolTint: { value: new THREE.Vector4(1, 1, 1, 0) }, // rgb = tinte (alarma, parpadeo), w = encendido
     };
 
     this.chunk = csmShaderChunk(opts.cascades, opts.quality);
@@ -112,7 +117,8 @@ export class MaterialPatcher {
       const dirBegin = THREE.ShaderChunk.lights_fragment_begin.replace(
         'getDirectionalLightInfo( directionalLight, directLight );',
         `getDirectionalLightInfo( directionalLight, directLight );
-        directLight.color *= receiveShadow ? owSunShadow( directionalLight.direction, geometryPosition, geometryNormal ) * owContactShadow( directionalLight.direction ) : 1.0;
+        // el uniforme receiveShadow de three no se mira: acá todo recibe la sombra del sol
+        directLight.color *= owSunShadow( directionalLight.direction, geometryPosition, geometryNormal ) * owContactShadow( directionalLight.direction );
         // Micro-shadowing. AO belongs on indirect light, but a cascade texel is
         // tens of centimetres wide and the contact ray only runs along the sun
         // direction, so the last centimetre of a wall/soffit junction gets no
@@ -190,6 +196,21 @@ export class MaterialPatcher {
           // metered the same as the sunlit exterior framed in its own doorway.
           irradiance += owGroundFill *
             ( owSunBounce( owWN ) * owFillGain.y * owFillAo * owIndoor );
+
+          // --- lámparas del interior -----------------------------------------
+          if ( owVolTint.w > 0.5 ) {
+            vec3 owQ = ( owWP + owWN * 0.55 - owVolMin ) * owVolInv;
+            if ( all( greaterThan( owQ, vec3( 0.0 ) ) ) && all( lessThan( owQ, vec3( 1.0 ) ) ) ) {
+              vec4 owA = texture( owVolA, owQ );
+              vec3 owD = texture( owVolB, owQ ).xyz;
+              irradiance += owA.rgb * owVolTint.rgb * ( max( 1.0 + dot( owWN, owD ), 0.08 ) * owFillAo );
+              #if defined( STANDARD ) && defined( RE_IndirectSpecular )
+                // adentro los metales reflejan el cuarto, no el cielo
+                vec3 owR = inverseTransformDirection( reflect( -geometryViewDir, normal ), viewMatrix );
+                radiance = mix( radiance, owA.rgb * owVolTint.rgb * ( 0.32 * max( 1.0 + dot( owR, owD ), 0.1 ) * owFillAo ), owA.a );
+              #endif
+            }
+          }
         }
         #endif
         #if defined( STANDARD ) && defined( RE_IndirectSpecular ) && defined( USE_ENVMAP )
@@ -221,6 +242,12 @@ export class MaterialPatcher {
   }
 }
 
+function vacio3D() {
+  const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1);
+  t.format = THREE.RGBAFormat; t.needsUpdate = true;
+  return t;
+}
+
 function makeVec4Array(n) {
   const a = new Array(n);
   for (let i = 0; i < n; i++) a[i] = new THREE.Vector4(0, 0, 0, 0);
@@ -243,6 +270,11 @@ uniform vec4 owIndirect;
 uniform vec4 owRoomXf;
 uniform vec4 owRooms[ OW_ROOMS ];
 uniform vec4 owRoomsY[ OW_ROOMS ];
+uniform highp sampler3D owVolA;
+uniform highp sampler3D owVolB;
+uniform vec3 owVolMin;
+uniform vec3 owVolInv;
+uniform vec4 owVolTint;
 
 /**
  * 1 outdoors, -> owIndirect.y deep inside a coarse interior volume.

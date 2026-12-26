@@ -1,6 +1,6 @@
 # Magallanes 2100
 
-Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. El Imperio Ecofascista y la Comuna Socialista Automatizada pelean por la Patagonia austral con infantería, tanques, exploradores, naves, aviones y armas fijas. Jugás contra bots, sin conexión.
+Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. El Imperio Ecofascista y la Comuna Socialista Automatizada pelean por la Patagonia austral con infantería, tanques, exploradores, naves, aviones y armas fijas. Además hay un nivel de sabotaje adentro de una fortaleza andante. Jugás contra bots, sin conexión.
 
 ## Cómo correrlo
 
@@ -15,7 +15,7 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 
 ## Reglas
 
-- Cinco puntos por mapa. Se toman parándose cerca, y sirven para salir de nuevo.
+- Estas son las reglas de conquista, el modo de los tres mapas abiertos. Cinco puntos por mapa. Se toman parándose cerca, y sirven para salir de nuevo.
 - Cada bando arranca con 250 refuerzos. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 9 y 16 minutos.
 - **Bioacero (Imperio).** Se junta con el vivero. A los 5, 10 y 15 la tropa gana blindaje, y desde 10 también se cura sola.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
@@ -25,6 +25,23 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 | Estrecho de Magallanes | Costa abierta, bosque de lengas. Tanque y nave. |
 | Paso del Viento | Nieve, lago helado y torres de granito. |
 | Punta Arenas | Ciudad en ruinas. Infantería, sin naves. |
+| La Dialéctica | Interior de la fortaleza andante de la Comuna. Modo sabotaje. |
+
+### Sabotaje en la Dialéctica
+
+El Imperio aborda por el hangar y tiene que volar la fortaleza desde adentro. La Comuna lo tiene que evitar.
+
+1. La carga está en el hangar. La agarra cualquiera del Imperio; si lo matan queda en el piso, y a los 40 segundos vuelve sola al hangar. La Comuna la puede devolver antes.
+2. La red de la fortaleza interfiere el detonador. Para armar la carga, el Imperio tiene que dominar dos de las tres salas.
+3. La carga se arma en el **reactor (R)** o en el **cerebro central (M)**. Explota a los 50 segundos, y en ese tiempo la Comuna la puede desarmar. Si la desarma, aparece otra en el hangar.
+
+| Sala | Qué da |
+| --- | --- |
+| A, Taller | El Imperio arma la carga en la mitad de tiempo |
+| B, Asamblea | Las cámaras marcan cada tanto a los enemigos |
+| C, Cápsulas | Los autómatas tardan más en volver |
+
+Gana el Imperio si la carga explota. Gana la Comuna si al Imperio se le acaban los refuerzos o los 13 minutos. La Comuna tiene refuerzos sin límite. Hay dos niveles unidos por rampas, puertas automáticas que tapan la vista y las balas, un ducto que se cruza agachado entre el Taller y las Cápsulas, y una cubierta al aire libre. El que se cae de la fortaleza muere.
 
 En cada base hay una rampa con un avión, y en los puntos y las bases hay armas fijas. Las usan los dos bandos: también las del enemigo.
 
@@ -85,6 +102,7 @@ Los bots ocupan los puestos libres. Si entrás a un vehículo que maneja un bot,
 | Avión: mouse, W y S, A y D | dirigir el morro, acelerador, ladear |
 | Avión: clic, clic derecho | cañones, bombas o misiles |
 | Obús: mouse o W y S, clic derecho | rumbo y alcance, ver el blanco desde arriba |
+| Sabotaje: E, mantener E, B | agarrar la carga; armarla, desarmarla o devolverla; soltarla |
 | Tab, Esc, F3 | marcador, pausa, cuadros por segundo |
 
 En el celular aparecen controles táctiles.
@@ -103,6 +121,8 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/puestos.js`: puestos de los vehículos, torretas de los artilleros y sus bots.
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
+- `src/battle/fortaleza.js`: el plano de la Dialéctica, sala por sala. `src/battle/interior.js`: su luz, puertas, carteles, reactor y casco.
+- `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
 - `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
 - `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.
 - `src/fx/explosions.js`: explosiones según el arma (granada, cohete, obús, bomba, vehículo, avión) y el piso (tierra, nieve, agua, metal, piedra).
@@ -125,6 +145,7 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Yaguareté, Ñandú, Cóndor | `EFE_tanque_medio`, `EFE_motorizada`, `EFE_caza` |
 | Tractor T-90 Comunal, Centinela, Vector | `ASC_tanque_medio`, `ASC_centinela`, `ASC_apoyo_cercano` |
 | Carancho, Saeta | `EFE_apoyo_cercano`, `ASC_caza` |
+| Casco de la Dialéctica | `ASC_fortaleza` |
 | Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py`, `fijas_efe.py`, `fijas_asc.py`) |
 | Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
 | Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py`) |
@@ -151,4 +172,4 @@ python convertir.py <mod> ../../public/modelos --volcado <volcado>
 
 `lista.py` dice qué pieza usa cada unidad y cuántos triángulos lleva cada nivel de detalle.
 
-Parámetros de prueba en la URL: `?auto=1` arranca sin clic, `?map=estrecho|paso|punta`, `?q=low|medium|high|ultra`.
+Parámetros de prueba en la URL: `?auto=1` arranca sin clic, `?map=estrecho|paso|punta|fortaleza`, `?q=low|medium|high|ultra`.

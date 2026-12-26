@@ -20,6 +20,7 @@ export const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) 
 const SURF = {
   concrete: 'concrete', dark: 'concrete', plaster: 'plaster', brick: 'concrete', metal: 'metal', rust: 'metal', corr: 'metal', corrR: 'metal', corrB: 'metal',
   corrG: 'metal', white: 'metal', red: 'metal', green: 'metal', black: 'metal', wood: 'wood', plank: 'wood', burlap: 'sand', rock: 'concrete', asphalt: 'concrete', glass: 'glass', ice: 'glass', bark: 'wood',
+  chapaB: 'metal', chapaR: 'metal', chapaG: 'metal', piso: 'metal', pisoO: 'metal', negro: 'metal',
 };
 
 /** Unidades destruidas del mapa. giros: huesos torcidos; cajas: colisión [x, z, ancho, alto, largo] con el frente en −z. */
@@ -93,7 +94,8 @@ export class Kit {
   /** Caja centrada en x,z y apoyada en y. */
   box(mat, x, y, z, w, h, d, yaw = 0, o = {}) {
     if (!this.building) return;
-    this.geo(mat, new THREE.BoxGeometry(w, h, d), mat4(x, y + h / 2, z, o.rx ?? 0, yaw, o.rz ?? 0), o);
+    const S = this.seg, n = (l) => (S ? Math.max(1, Math.round(l / S)) : 1); // caras muy grandes: partidas
+    this.geo(mat, new THREE.BoxGeometry(w, h, d, n(w), n(h), n(d)), mat4(x, y + h / 2, z, o.rx ?? 0, yaw, o.rz ?? 0), o);
     if (o.nav !== false && o.collide !== false) this.nav.push({ x, z, hx: w / 2, hz: d / 2, yaw, y0: y, y1: y + h });
   }
 
@@ -511,7 +513,7 @@ export function flushKit(kit, group, getMat, physics) {
   const ids = [];
   kit.celdas = kit.det.volcar(group, getMat);
   // una malla por material y sector: así lo que queda a la espalda no se dibuja
-  const S = 110;
+  const S = kit.celda ?? 110;
   for (const [k, list] of kit.vis) {
     const cells = new Map();
     for (const g of list) {

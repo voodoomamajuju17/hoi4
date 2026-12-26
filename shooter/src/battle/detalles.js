@@ -43,7 +43,7 @@ export class Detalles {
   constructor(kit) { this.kit = kit; this.capas = { cerca: new Map(), lejos: new Map() }; this._g = {}; }
 
   pieza(capa, mat, g, m) {
-    const S = capa === 'lejos' ? 110 : CELDA, id = mat + '|' + Math.round(m.elements[12] / S) + '|' + Math.round(m.elements[14] / S), c = this.capas[capa];
+    const S = capa === 'lejos' ? this.kit.celda ?? 110 : CELDA, id = mat + '|' + Math.round(m.elements[12] / S) + '|' + Math.round(m.elements[14] / S), c = this.capas[capa];
     let l = c.get(id);
     if (!l) c.set(id, (l = new Lote()));
     l.sumar(g, m);

@@ -185,15 +185,16 @@ export class Modelos {
 }
 
 /** Geometría sin esqueleto, con los huesos de `giros` (radianes XYZ) torcidos: para lo que no se mueve más. */
-Modelos.prototype.quieta = function (nombre, lod, giros) {
-  const clave = nombre + lod + JSON.stringify(giros);
+/** `solo(hueso)`: quedarse con las partes que mueven esos huesos. */
+Modelos.prototype.quieta = function (nombre, lod, giros, solo = null) {
+  const clave = nombre + lod + JSON.stringify(giros) + (solo ?? '');
   this.quietas ??= {};
   if (this.quietas[clave]) return this.quietas[clave];
   const r = new Rig(this.m[nombre], null), e = new THREE.Euler();
   r.detalle(lod);
   for (const h in giros) r.b[h].quaternion.multiply(_q.setFromEuler(e.fromArray(giros[h])));
   r.mesh.updateMatrixWorld(true); r.mesh.skeleton.update();
-  const g = r.mesh.geometry, I = g.index.array, re = new Int32Array(g.attributes.position.count).fill(-1), P = [], N = [], U = [], idx = new Uint32Array(I.length), v = new THREE.Vector3(), n = new THREE.Vector3(), o = new THREE.Vector3();
+  const g = r.mesh.geometry, W = g.attributes.skinIndex, si = solo && r.M.huesos.map((h) => solo(h.n)), I0 = g.index.array, I = solo ? I0.filter((_, i) => si[W.getX(I0[i - (i % 3)])]) : I0, re = new Int32Array(g.attributes.position.count).fill(-1), P = [], N = [], U = [], idx = new Uint32Array(I.length), v = new THREE.Vector3(), n = new THREE.Vector3(), o = new THREE.Vector3();
   let k = 0;
   for (let i = 0; i < I.length; i++) {
     const a = I[i];
