@@ -5,7 +5,7 @@
 import os, sys
 import bpy, numpy as np
 MOD, VOL = sys.argv[1:3]
-TIPOS = ('color', 'base', 'metallic', 'roughness', 'normal', 'emissive', 'emit', 'luz', 'orm')
+TIPOS = ('color', 'base', 'metallic', 'roughness', 'normal', 'emissive', 'emision', 'emit', 'luz', 'orm')
 def lista(col, campo, n, k, tipo='f4'): a = np.empty(n * k, tipo); col.foreach_get(campo, a); return a.reshape(-1, k) if k > 1 else a
 for d in sys.argv[3:]:
     bpy.ops.wm.open_mainfile(filepath=f'{MOD}/assets/modelos/{d}/{d}.blend', load_ui=False, use_scripts=False)

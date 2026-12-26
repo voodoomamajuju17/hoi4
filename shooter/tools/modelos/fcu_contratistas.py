@@ -44,6 +44,16 @@ MATS["bronce"] = MATS["plata"]           # así lo llaman las piezas compartidas
 SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "7": "abc", "8": "abcdefg"}
 
 
+def torno(o, c, perfil, m, eje="z", n=16):
+    """Torno abierto con las caras siempre para afuera, vaya el perfil para donde vaya."""
+    o.torno(c, perfil if perfil[-1][1] >= perfil[0][1] else perfil[::-1], m, eje, n, tapas=False)
+
+
+def caja(o, c, d, m, b=0., r=None):
+    """Caja girada sobre su propio centro (la de base.py gira alrededor del origen)."""
+    o.caja((0, 0, 0), d, m, b=b, r=r, t=c)
+
+
 def sello(o, c, ux, uy, R, e=.003, m="sello"):
     """El aro de la Unión partido en cuatro cuarteles, uno por corporación."""
     c, a, b = V(c, float), V(ux, float), V(uy, float); n = np.cross(a, b); n /= np.linalg.norm(n); k = 26; P = lambda r, t, z=0.: c + (a * math.cos(t) + b * math.sin(t)) * r * R + n * e * (1 + z)
@@ -132,7 +142,7 @@ def brazo(o):
     o.en("codo", "laR"); A = CODO
     cascara(o, A, "ceramica", -96, 96, .0105, 22, 2.4, labio=.004); ribete(o, A, .917, -96, 96, .0024, "plata", .009, 2.4, 20); franjas(o, tramo(A, .93, .98, 1.03, 1.075), -36, .012, w=8, sep=15, e=2.4)
     for z in (.94, 1.05): cascara(o, tramo(A, z - .008, z + .008), "correa", 96, 264, .004, 14, 2.3)
-    o.torno((x, -.045, 1.135), [(.034, .014), (.037, .0), (.03, -.014), (.012, -.022)], "azul", "y", 18); o.torno((x, -.066, 1.135), [(.014, .0), (.012, -.003), (.0005, -.004)], "plata", "y", 14, tapas=False)
+    o.torno((x, -.045, 1.135), [(.034, .014), (.037, .0), (.03, -.014), (.012, -.022)], "azul", "y", 18); torno(o, (x, -.066, 1.135), [(.014, .0), (.012, -.003), (.0005, -.004)], "plata", "y", 14)
     tor(o, (x, 0, .9), .042, .0045, "goma", n=20); C.mano(o, "guante", "azul", "azul2")
 
 
@@ -152,7 +162,7 @@ def casco(o, m="ceramica", f="azul"):
     piel(o, CASCO[3:], m, 36, 2.25); cascara(o, CASCO[:4], m, 156, 384, .004, 32, 2.25)
     for s in (1, -1): o.tubo([(s * .017, y, z) for y, z in [(punto(CASCO, z, 90, .001, 2.25)[1], z) for z in (.142, .17, .2, .222)] + [(q, .2475) for q in (.03, -.02, -.055)] + [(punto(CASCO, z, 270, .001, 2.25)[1], z) for z in (.222, .19, .15, .1, .05, .01)]], .0062, f, 6)
     ribete(o, CASCO, -.01, 156, 384, .0036, "plata", .003, 2.25, 28)
-    for s in (1, -1): o.torno((s * .1, -.006, .082), [(.0005, s * .02), (.012, s * .019), (.02, s * .015), (.025, s * .006), (.026, 0)], "azul2" if m != "azul" else "grafito", "x", 22, tapas=False); tor(o, (s * .1155, -.006, .082), .0195, .0022, "plata", "x", 20, 6); o.cil((s * .12, -.006, .082), .006, .004, "luz", "x", 12)
+    for s in (1, -1): torno(o, (s * .1, -.006, .082), [(.0005, s * .02), (.012, s * .019), (.02, s * .015), (.025, s * .006), (.026, 0)], "azul2" if m != "azul" else "grafito", "x", 22); tor(o, (s * .1155, -.006, .082), .0195, .0022, "plata", "x", 20, 6); o.cil((s * .12, -.006, .082), .006, .004, "luz", "x", 12)
 
 
 def visor(o, z0=.048, z1=.128, m="visor", a=70, marco="plata", g=.0085):
@@ -173,7 +183,7 @@ def cab_asalto(o): casco(o); boquera(o); visor(o); o.caja((.092, .075, .152), (.
 def cab_antitanque(o):
     """Casco azul con telémetro sobre un ojo."""
     casco(o, "azul", "ceramica"); boquera(o, "azul", "ceramica"); visor(o)
-    o.caja((.045, .137, .098), (.062, .03, .044), "grafito", b=.007); o.torno((.036, .15, .098), [(.017, 0), (.019, .004), (.019, .024), (.0165, .03)], "grafito", "y", 20); o.torno((.036, .176, .098), [(.0155, .0), (.008, .003), (.0005, .004)], "luz", "y", 18, tapas=False); o.cil((.066, .152, .106), .008, .03, "grafito", "y", 14); o.cil((.066, .1675, .106), .006, .002, "naranja", "y", 12); o.tubo(suave([(.076, .13, .098), (.1, .09, .1), (.11, .04, .09)], 4), .005, "goma", 6)
+    o.caja((.045, .137, .098), (.062, .03, .044), "grafito", b=.007); o.torno((.036, .15, .098), [(.017, 0), (.019, .004), (.019, .024), (.0165, .03)], "grafito", "y", 20); torno(o, (.036, .176, .098), [(.0155, .0), (.008, .003), (.0005, .004)], "luz", "y", 18); o.cil((.066, .152, .106), .008, .03, "grafito", "y", 14); o.cil((.066, .1675, .106), .006, .002, "naranja", "y", 12); o.tubo(suave([(.076, .13, .098), (.1, .09, .1), (.11, .04, .09)], 4), .005, "goma", 6)
 
 
 def cab_apoyo(o):
@@ -185,7 +195,7 @@ def cab_apoyo(o):
     for z, g in ((.05, 25), (.1, 25), (.15, 26), (.05, 155), (.1, 155), (.15, 154)): o.bulon(punto(B, z, g, .008, 2.05), normal(g), "acero", .006, .004)
     A = [(-.036, 0, -.006, .122, .124), (-.022, 0, -.006, .126, .128), (-.008, 0, -.005, .12, .123)]; piel(o, A, "ceramica2", 40, 2.05); [o.bulon(punto(A, -.022, i * 30 + 15, .0, 2.05), normal(i * 30 + 15), "plata", .0085, .005) for i in range(12)]
     for s in (1, -1): o.tubo([(s * .017, y, z) for y, z in ((.098, .2), (.066, .234), (.02, .2585), (-.03, .2595), (-.075, .244), (-.112, .2), (-.134, .14), (-.137, .07), (-.13, .01))], .0066, "azul", 6)
-    o.caja((-.128, .03, .15), (.03, .05, .04), "ceramica2", b=.006); o.torno((-.134, .06, .15), [(.022, -.02), (.028, .0), (.028, .012), (.024, .014)], "plata", "y", 20); o.torno((-.134, .072, .15), [(.0235, 0), (.012, .003), (.0005, .004)], "luz", "y", 20, tapas=False)
+    o.caja((-.128, .03, .15), (.03, .05, .04), "ceramica2", b=.006); o.torno((-.134, .06, .15), [(.022, -.02), (.028, .0), (.028, .012), (.024, .014)], "plata", "y", 20); torno(o, (-.134, .072, .15), [(.0235, 0), (.012, .003), (.0005, .004)], "luz", "y", 20)
     for s in (1, -1): P = suave([(s * .112, .05, -.02), (s * .15, .02, -.05), (s * .15, -.05, -.07), (s * .1, -.12, -.08)], 5); o.tubo(P, .013, "goma", 8); [tor(o, p, .0135, .0028, "grafito", "z", 12, 6) for p in P[2:-1:3]]
 
 
@@ -213,14 +223,14 @@ def moc_asalto(o):
     # dron
     z = .165; o.caja((0, -.07, .13), (.15, .09, .02), "grafito", b=.005); piel(o, [(-.13, 0, z, .03, .02), (-.11, 0, z, .045, .032), (-.02, 0, z + .002, .05, .034), (.0, 0, z, .036, .024)], "ceramica", 22, 3., "y"); cascara(o, [(-.1, 0, z, .0455, .033), (-.03, 0, z + .002, .05, .034)], "azul", 66, 78, .001, 4, 3., "y", .0003); cascara(o, [(-.1, 0, z, .0455, .033), (-.03, 0, z + .002, .05, .034)], "azul", 102, 114, .001, 4, 3., "y", .0003); o.caja((0, -.131, z), (.04, .008, .014), "luz", b=.002)
     for s in (1, -1):
-        for y in (-.115, -.02): o.tubo([(s * .04, y, z), (s * .1, y - .008 * (1 if y < -.05 else -1), z + .012)], .0075, "azul", 8); c = (s * .125, y - .01 * (1 if y < -.05 else -1), z + .014); tor(o, c, .042, .0052, "azul", n=26, k=7); o.cil(c, .011, .022, "grafito", "z", 14, b=.002); [o.caja(c, (.078, .008, .0022), "plata", r=rot("z", 25 + 90 * k)) for k in (0, 1)]
+        for y in (-.115, -.02): o.tubo([(s * .04, y, z), (s * .1, y - .008 * (1 if y < -.05 else -1), z + .012)], .0075, "azul", 8); c = (s * .125, y - .01 * (1 if y < -.05 else -1), z + .014); tor(o, c, .042, .0052, "azul", n=26, k=7); o.cil(c, .011, .022, "grafito", "z", 14, b=.002); [caja(o, c, (.078, .008, .0022), "plata", r=rot("z", 25 + 90 * k)) for k in (0, 1)]
 
 
 def moc_antitanque(o):
     """Tres misiles en tubos sellados, con su número de inventario."""
     o.caja((0, -.022, -.01), (.23, .044, .29), "azul2", b=.014)
     for i, x in enumerate((-.078, 0, .078)):
-        z = .05 + (.03 if not i % 2 == 0 else 0.); o.cil((x, -.088, z), .034, .44, "ceramica", "z", 24, b=.004); [o.cil((x, -.088, z + q), .0372, .022, "azul", "z", 24, b=.003) for q in (-.19, .06)]; o.torno((x, -.088, z + .22), [(.034, 0), (.036, .006), (.036, .03), (.03, .04), (.0005, .042)], "azul", "z", 24, tapas=False); o.cil((x, -.123, z - .06), .006, .006, "naranja", "y", 10); numero(o, (x, -.1222, z + .0), (1, 0, 0), (0, 0, 1), .032, "704"[i] + "3", e=.001); o.torno((x, -.088, z - .222), [(.03, 0), (.024, -.014), (.012, -.016)], "grafito", "z", 20)
+        z = .05 + (.03 if not i % 2 == 0 else 0.); o.cil((x, -.088, z), .034, .44, "ceramica", "z", 24, b=.004); [o.cil((x, -.088, z + q), .0372, .022, "azul", "z", 24, b=.003) for q in (-.19, .06)]; torno(o, (x, -.088, z + .22), [(.034, 0), (.036, .006), (.036, .03), (.03, .04), (.0005, .042)], "azul", "z", 24); o.cil((x, -.123, z - .06), .006, .006, "naranja", "y", 10); numero(o, (x, -.1222, z + .0), (1, 0, 0), (0, 0, 1), .032, "704"[i] + "3", e=.001); o.torno((x, -.088, z - .222), [(.03, 0), (.024, -.014), (.012, -.016)], "grafito", "z", 20)
     for z in (-.1, .13): o.caja((0, -.085, z), (.252, .094, .018), "correa", b=.004); o.caja((.09, -.134, z), (.028, .006, .024), "plata", b=.002)
 
 

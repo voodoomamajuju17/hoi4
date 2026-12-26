@@ -117,6 +117,7 @@ class Pieza:
         p, n, u, j, w = (np.concatenate(x) for x in (P, N, U, J, W))
         d = np.abs(p.max(0) - self.p.max(0)).max() + np.abs(p.min(0) - self.p.min(0)).max()
         print(f'  {self.nombre}: piezas sin reducir, {len(p) // 3} triángulos (antes {len(self.t)}), diferencia de tamaño {d:.3f}')
+        if d > .3 and len(p) // 3 < len(self.t) * 1.3: print('    .blend en otra posición y sin más detalle: se usa la malla del mod'); return
         clave = np.round(np.concatenate([p * 1e4, n * 400, u * 8192, j * (w > 0)], 1)).astype(np.int64)
         _, a, inv = np.unique(clave, axis=0, return_index=True, return_inverse=True)
         self.p, self.n, self.u, self.j, self.w, self.t = p[a], n[a], u[a], j[a], w[a] / np.maximum(w[a].sum(1, keepdims=True), 1e-9), inv.reshape(-1, 3)
@@ -305,6 +306,9 @@ def vehiculo(nombre, pieza, o):
     p = P.p @ G[:3, :3].T + G[:3, 3]
     bind = [ortonormal(G @ b) for b in P.bind]
     clips = {a: np.stack([[ortonormal(G @ M[f, x]) for x in range(len(h))] for f in range(len(M))]) for a, M in P.clips.items() if a in o.get('clips', ('move',))}
+    if o.get('recto'):               # huesos girados en reposo (los exportados desde glTF): se enderezan para que torre y caño giren sobre los ejes del juego
+        C = [np.block([[b[:3, :3].T, np.zeros((3, 1))], [np.zeros((1, 3)), np.ones((1, 1))]]) for b in bind]
+        bind = [b @ c for b, c in zip(bind, C)]; clips = {a: np.stack([[x @ c for x, c in zip(F, C)] for F in M]) for a, M in clips.items()}
     guardar(nombre, p, P.n, P.u, P.j, P.w, niveles(p, P.n, P.u, P.j, P.t, *o.get('lod', ((9000, 2600), (.02, .06))), poda=False, chico=(.16, .42)), h, P.padre, bind, clips,
             dict(tex=P.nombre, clase='vehiculo', caja=[p.min(0).round(3).tolist(), p.max(0).round(3).tolist()]))
 
@@ -314,9 +318,9 @@ def texturas(nombre, o):
     d = f'{VOL}/{nombre}' if VOL else ''; T = o.get('lado', 1024); im = lambda f: Image.open(f'{d}/{f}.png') if os.path.exists(f'{d}/{f}.png') else None
     col = im('color') or im('base')
     if col is not None:
-        nor, orm = im('normal'), im('orm')
+        nor, orm = im('normal') or Image.new('RGB', (64, 64), (128, 128, 255)), im('orm')
         rug, met = (orm.convert('RGB').getchannel('G'), orm.convert('RGB').getchannel('B')) if orm else (im('roughness').convert('L'), im('metallic').convert('L'))
-        emi = im('emissive') or im('emit') or im('luz') or (orm.convert('RGB').getchannel('R') if orm and o.get('em_en_orm') else None)
+        emi = im('emissive') or im('emision') or im('emit') or im('luz') or (orm.convert('RGB').getchannel('R') if orm and o.get('em_en_orm') else None)
     else:
         b = f'{MOD}/assets/modelos/{nombre}/gfx/models/units/{nombre}/{nombre}_'
         dds = lambda *f: Image.open(next(b + x + '.dds' for x in f if os.path.exists(b + x + '.dds')))

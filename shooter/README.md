@@ -77,7 +77,7 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 - **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo; la larga no tiene límite y gana el primero que llega a 18 territorios.
 - **El terreno** es el de la batalla suelta: costa, nieve o ciudad. Cada territorio tiene siempre la misma hora y el mismo clima.
 
-Imperio, Comuna, Roma, la Unión y el Shogunato tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos. Las otras cinco y las anarquías usan los de alguna de las tres primeras recoloreados, con nombres, voces y sistema propios.
+Imperio, Comuna, Roma, la Unión, el Shogunato, el Reino Celeste y el Directorio tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos. Las otras tres y las anarquías usan los de alguna de las tres primeras recoloreados, con nombres, voces y sistema propios.
 
 ### Campaña
 
@@ -263,8 +263,12 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Legionario, Cursus, Aquila, Fulmen | `NRE_tanque_medio`, `NRE_motorizada`, `NRE_apoyo_cercano`, `NRE_caza` |
 | Dividendo, Cobrador, Bono, Mercado Negro | `FCU_tanque_medio`, `FCU_motorizada`, `FCU_apoyo_cercano`, `FCU_caza` |
 | Kabuto, Kitsune, Tonbo, Hayabusa | `ZJP_tanque_medio`, `ZJP_blindado_ligero`, `ZJP_apoyo_cercano`, `ZJP_caza` |
+| Rumi Ñahui, Chasqui, Kuntur, Relámpago Illapa | `NAS_mecanizada`, `NAS_motorizada`, `NAS_apoyo_cercano`, `NAS_caza` |
+| Represa, Compuerta, Grulla, Garza | `SHD_tanque_medio`, `SHD_tanque_ligero`, `SHD_apoyo_cercano`, `SHD_caza` |
 | Contratistas de la Unión | modelados de cero sobre `FCU_infanteria`, `FCU_marina` y `FCU_montana` (`fcu_contratistas.py`) |
 | Samuráis del Shogunato | modelados de cero sobre `ZJP_infanteria` y `ZJP_montana` (`zjp_samurais.py`) |
+| Yanakuna del Reino Celeste | modelados de cero sobre `NAS_infanteria`, `NAS_marina` y `NAS_montana` (`nas_yanakuna.py`) |
+| Autómatas del Directorio | modelados de cero sobre `SHD_infanteria`, `SHD_marina` y `SHD_montana` (`shd_caudales.py`) |
 | Legionarios de Roma | modelados de cero sobre `NRE_infanteria` y `NRE_montana` (`nre_legionarios.py`) |
 | Casco de la Dialéctica | `ASC_fortaleza` |
 | Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py`, `fijas_efe.py`, `fijas_asc.py`, `fijas_nre.py`, `fijas_fcu.py`, `fijas_zjp.py`) |
@@ -281,7 +285,7 @@ Para rehacer `public/modelos/` hace falta el mod completo (rama `claude/youthful
 
 ```bash
 cd tools/modelos
-python volcar_blend.py <mod> <volcado> ASC_tanque_medio ASC_centinela FCU_tanque_medio FCU_motorizada FCU_caza ZJP_tanque_medio ZJP_blindado_ligero ZJP_caza
+python volcar_blend.py <mod> <volcado> ASC_tanque_medio ASC_centinela FCU_tanque_medio FCU_motorizada FCU_caza ZJP_tanque_medio ZJP_blindado_ligero ZJP_caza NAS_mecanizada NAS_motorizada NAS_apoyo_cercano NAS_caza SHD_tanque_medio SHD_tanque_ligero SHD_apoyo_cercano SHD_caza
 python hornear_shooter.py <mod> asc_automata <volcado>/ASC_automata 2048 4
 python hornear_shooter.py <mod> efe_infantes <volcado>/EFE_infantes 2048 4
 python hornear_shooter.py <mod> armas_efe <volcado>/EFE_armas 2048 4
@@ -297,6 +301,12 @@ python hornear_shooter.py <mod> fijas_fcu <volcado>/FCU_fijas 2048 4
 python hornear_shooter.py <mod> zjp_samurais <volcado>/ZJP_samurais 2048 4
 python hornear_shooter.py <mod> armas_zjp <volcado>/ZJP_armas 2048 4
 python hornear_shooter.py <mod> fijas_zjp <volcado>/ZJP_fijas 2048 4
+python hornear_shooter.py <mod> nas_yanakuna <volcado>/NAS_yanakuna 2048 4
+python hornear_shooter.py <mod> armas_nas <volcado>/NAS_armas 2048 4
+python hornear_shooter.py <mod> fijas_nas <volcado>/NAS_fijas 2048 4
+python hornear_shooter.py <mod> shd_caudales <volcado>/SHD_caudales 2048 4
+python hornear_shooter.py <mod> armas_shd <volcado>/SHD_armas 2048 4
+python hornear_shooter.py <mod> fijas_shd <volcado>/SHD_fijas 2048 4
 python convertir.py <mod> ../../public/modelos --volcado <volcado>
 ```
 

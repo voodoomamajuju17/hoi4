@@ -5,7 +5,7 @@ import math
 import numpy as np
 from base import V, mat, rot
 from asc_automata import piel, cascara, tor, lente
-from fcu_contratistas import MATS as MATS0, sello, numero
+from fcu_contratistas import MATS as MATS0, torno, sello, numero
 from armas import prisma, octo
 from fijas import ESC, CLASES, armar, en, giro, rueda, plato, cano, vaina, volante, manija, caja_municion, hoja
 
@@ -79,7 +79,7 @@ def fcu_obus(E):
         with en(o, giro(s * 13), (s * .3, -.1, 0)):
             piel(o, [(-2.25, 0, .2, .06, .07), (-2.1, 0, .24, .08, .085), (-1.1, 0, .44, .088, .11), (-.1, 0, .62, .1, .13), (.15, 0, .64, .09, .11)], "ceramica", 24, 4.5, "y"); [cascara(o, [(y, 0, .62 + (y + .1) * .185, .098 + y * .006, .126 + y * .02), (y + .07, 0, .633 + (y + .1) * .185, .099 + y * .006, .127 + y * .02)], "azul", 0, 359.9, .006, 26, 4.5, "y") for y in (-.5, -.62, -1.6, -1.72)]
             prisma(o, [(-2.45, -.02), (-2.2, .02), (-2.12, .3), (-2.26, .34)], .34, "acero", .01); o.caja((0, -2.12, .4), (.2, .04, .04), "naranja", b=.01); o.caja((0, -2.12, .35), (.03, .03, .1), "grafito", b=.006)
-        rueda(o, s * .96, .1, .62, .58, .24, "goma", "azul2", 0, s); o.cil((s * .96, .1, .62), .45, .13, "azul2", "x", 32); o.torno((s * (.96 + .06), .1, .62), [(.45, 0), (.43, s * .03), (.3, s * .05), (.2, s * .04), (.16, s * .08), (.0005, s * .085)], "ceramica", "x", 36, tapas=False); [o.cil((s * 1.062, .1 + math.cos(a) * .33, .62 + math.sin(a) * .33), .05, .02, "azul", "x", 18, b=.004) for a in (math.pi * i / 4 for i in range(8))]; o.caja((s * .6, .1, .68), (.5, .16, .14), "azul2", b=.03)
+        rueda(o, s * .96, .1, .62, .58, .24, "goma", "azul2", 0, s); o.cil((s * .96, .1, .62), .45, .13, "azul2", "x", 32); torno(o, (s * (.96 + .06), .1, .62), [(.45, 0), (.43, s * .03), (.3, s * .05), (.2, s * .04), (.16, s * .08), (.0005, s * .085)], "ceramica", "x", 36); [o.cil((s * 1.062, .1 + math.cos(a) * .33, .62 + math.sin(a) * .33), .05, .02, "azul", "x", 18, b=.004) for a in (math.pi * i / 4 for i in range(8))]; o.caja((s * .6, .1, .68), (.5, .16, .14), "azul2", b=.03)
         prisma(o, [(-.3, .62), (.42, .62), (.38, 1.12), (.24, Z + .12), (.02, Z + .14), (-.16, 1.14)], .09, "ceramica", .02, s * .32); prisma(o, [(-.14, .76), (.28, .76), (.25, 1.08), (.12, 1.2), (.0, 1.1)], .01, "azul", .004, s * .367); o.cil((s * .4, Y, Z), .1, .09, "azul", "x", 28, b=.02); o.cil((s * .449, Y, Z), .035, .008, "luz", "x", 18)
     o.caja((0, .05, .6), (.62, .7, .16), "azul2", b=.05); o.caja((0, .05, .3), (.5, .5, .5), "grafito", b=.06)
     f = pantalla(o, .25, .86, .74, 1.96, .6, 13, .45, .038, .22, .66, "407")

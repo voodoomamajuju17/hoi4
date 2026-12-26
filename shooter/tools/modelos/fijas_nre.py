@@ -8,6 +8,7 @@ from base import V, mat, rot
 from asc_automata import piel, cascara, tor, cerrar, lente
 from nre_legionarios import MATS as MATS0, aguila
 from armas import prisma, octo
+from nas_yanakuna import torno
 from fijas import ESC, CLASES, PIEZAS, armar, en, giro, rueda, plato, pata, cano, vaina, volante, manija, caja_municion, cinta, escudo, hoja, nudo
 
 EJE = dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.44, .0))
@@ -54,7 +55,7 @@ def pie(o, r, a, w):
 
 def rueda_n(o, s, x, y, z, R, w):
     """Rueda de camión, la del Cursus: goma con tacos y llanta ciega abulonada."""
-    rueda(o, x, y, z, R, w, "goma", "marfil2", 0, s); o.cil((x, y, z), R * .79, w * .5, "marfil2", "x", 32); o.cil((x + s * w * .22, y, z), R * .45, w * .5, "marfil", "x", 28, b=.015); o.torno((x + s * w * .3, y, z), [(R * .78, 0), (R * .74, s * w * .12), (R * .5, s * w * .16), (R * .42, s * w * .3), (.0005, s * w * .3)], "marfil", "x", 32, tapas=False); o.torno((x - s * w * .3, y, z), [(R * .78, 0), (.0005, -s * w * .06)], "marfil2", "x", 32, tapas=False)
+    rueda(o, x, y, z, R, w, "goma", "marfil2", 0, s); o.cil((x, y, z), R * .79, w * .5, "marfil2", "x", 32); o.cil((x + s * w * .22, y, z), R * .45, w * .5, "marfil", "x", 28, b=.015); torno(o, (x + s * w * .3, y, z), [(R * .78, 0), (R * .74, s * w * .12), (R * .5, s * w * .16), (R * .42, s * w * .3), (.0005, s * w * .3)], "marfil", "x", 32); torno(o, (x - s * w * .3, y, z), [(R * .78, 0), (.0005, -s * w * .06)], "marfil2", "x", 32)
     for i in range(8): a = math.pi * i / 4; o.bulon((x + s * w * .455, y + math.cos(a) * R * .6, z + math.sin(a) * R * .6), (s, 0, 0), "acero", .024, .02)
 
 
@@ -111,7 +112,7 @@ def nre_obus(E):
     o.caja((0, .2, Z + .2), (.2, .4, .05), "marfil2", b=.012)
     o = E("culata"); o.caja((0, -.52, Z), (.3, .26, .32), "acero", b=.03); o.caja((0, -.6, Z), (.2, .14, .24), "grafito", b=.02); o.tubo([(.15, -.52, Z + .06), (.24, -.55, Z + .08), (.26, -.6, Z + .2)], .015, "acero", 8); o.torno((.265, -.605, Z + .2), [(.012, 0), (.026, .02), (.026, .05), (.012, .07)], "cuero", "z", 14)
     cano(o, .3, [(.13, 0), (.13, .7), (.112, .74), (.1, 1.9), (.092, 2.35)], "marfil2", 32, 0, Z)
-    for y0, y1, r0, r1, m in ((.98, 1.32, .15, .138, "marfil"), (1.28, 1.6, .144, .13, "laca"), (1.56, 1.86, .136, .122, "laca")): o.torno((0, 0, Z), [(r0 - .014, y0), (r0, y0 + .008), (r1, y1), (.1, y1 + .01)], m, "y", 32, tapas=False); tor(o, (0, y0 + .008, Z), r0, .006, "oro", "y", 32, 6)
+    for y0, y1, r0, r1, m in ((.98, 1.32, .15, .138, "marfil"), (1.28, 1.6, .144, .13, "laca"), (1.56, 1.86, .136, .122, "laca")): torno(o, (0, 0, Z), [(r0 - .014, y0), (r0, y0 + .008), (r1, y1), (.1, y1 + .01)], m, "y", 32); tor(o, (0, y0 + .008, Z), r0, .006, "oro", "y", 32, 6)
     o.cil((0, 2.12, Z), .128, .2, "marfil", "y", 28, b=.016); [tor(o, (0, y, Z), .128, .006, "oro", "y", 28, 6) for y in (2.03, 2.21)]
     octo(o, [(2.54, Z, .1, .1), (2.58, Z, .15, .125), (2.96, Z, .15, .125), (3.0, Z, .125, .105)], "grafito", .24); o.cil((0, 3.002, Z), .064, .008, "negro", "y", 24)
     for i in range(3): [o.caja((s * .146, 2.66 + i * .1, Z), (.03, .055, .15), "negro", b=.005) for s in (1, -1)]
@@ -142,7 +143,7 @@ def nre_aa(E):
     for s in (1, -1):
         x = s * .24; cano(o, .36, [(.05, 0), (.05, .16), (.04, .2), (.033, 1.5), (.031, 1.62)], "acero", 24, x, Z); o.torno((x, .42, Z), [(.055, 0), (.062, .02), (.062, .2), (.05, .22)], "marfil", "y", 22); tor(o, (x, .44, Z), .0625, .005, "oro", "y", 24, 6)
         for i in range(10): o.torno((x, .68 + i * .036, Z), [(.036, -.011), (.047, -.008), (.047, .008), (.036, .011)], "marfil2", "y", 20)
-        o.torno((x, 1.92, Z), [(.034, 0), (.044, .012), (.05, .05), (.066, .24), (.068, .27), (.058, .275), (.03, .06)], "grafito", "y", 24, tapas=False); tor(o, (x, 2.185, Z), .067, .004, "oro", "y", 24, 6); [o.caja((x + q * .05, 1.985 + i * .045, Z), (.022, .02, .05), "negro", b=.002) for i in range(3) for q in (1, -1)]
+        torno(o, (x, 1.92, Z), [(.034, 0), (.044, .012), (.05, .05), (.066, .24), (.068, .27), (.058, .275), (.03, .06)], "grafito", "y", 24); tor(o, (x, 2.185, Z), .067, .004, "oro", "y", 24, 6); [o.caja((x + q * .05, 1.985 + i * .045, Z), (.022, .02, .05), "negro", b=.002) for i in range(3) for q in (1, -1)]
 
 
 def construir(): return armar("NRE", dict(mg=nre_mg, obus=nre_obus, aa=nre_aa))

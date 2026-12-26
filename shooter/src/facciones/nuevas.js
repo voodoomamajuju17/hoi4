@@ -1,11 +1,9 @@
 import { clamp01 } from '../battle/noise.js';
-import { ASC } from './ASC.js';
 import { derivar, refuerza } from './derivar.js';
 import { EFE } from './EFE.js';
-import { NRE } from './NRE.js';
 
 /**
- * Las cinco facciones que todavía pelean con modelos prestados, y las anarquías.
+ * Las tres facciones que todavía pelean con modelos prestados, y las anarquías.
  * tinte: a pinta el color principal del modelo base (verde, rojo o blanco), b los detalles, c multiplica lo neutro.
  */
 
@@ -26,56 +24,6 @@ export const HSN = derivar(EFE, {
     paso() { const n = war.held[t]; if (n === this.n) return; const sube = n > this.n; this.n = n; war.brilla(t, 1 + n * 0.3, 1 + n * 0.3, 1 + n * 0.25); if (sube && n === 3 && !this.dijo) { this.dijo = 1; war.anuncia(t, 'Red completa', war.me.team === t ? 'Tres nodos unidos: la tropa se cura sola' : 'Alta Mar unió tres puntos y su tropa se cura sola'); } },
     barra() { return { texto: `Red: ${this.n} ${this.n === 1 ? 'nodo' : 'nodos'}`, k: clamp01(this.n / 3) }; },
     pista: (f, d, a) => (d === t ? 'Un nodo más para Alta Mar' : a === t ? 'Alta Mar pierde un nodo' : null),
-  }),
-});
-
-export const NAS = derivar(NRE, {
-  id: 'NAS', name: 'Reino Celeste Neoandino', short: 'NAS', pais: 'el Reino', gente: 'La tropa del Reino Celeste', lema: 'Junta Inti-Soma, luz guardada. Al llenarse empieza la ceremonia: medio minuto de puntería y aguante.',
-  color: '#e2b83a', hud: '#ffd75a', claro: '#ffe07f', oscuro: '#765700', fondo: '#443610', acento: '#e2b83a', boton: ['#e2b83a', '#181204'], luz: 0xffdf70,
-  dibujo: '<circle cx="21" cy="21" r="6"/><path d="M21 8v4M21 30v4M8 21h4M30 21h4M12 12l3 3M27 27l3 3M30 12l-3 3M15 27l-3 3"/>', insignia: { galon: 'v', pieza: 'aguila' },
-  tinte: { a: 0xb07a1e, b: 0x2c9c92, c: 0xfff0d2 }, base: 'castro', caja: ['bronce', 'glowW'], marca: 'bronce', helipuerto: 'glowW', voz: 1,
-  trato: 'Runa ', nombres: ['Quispe', 'Huamán', 'Condori', 'Ccori', 'Mamani', 'Huallpa', 'Choque', 'Yupanqui', 'Sisa', 'Apaza', 'Ticona', 'Cusi', 'Inquil', 'Poma', 'Rimachi', 'Tupa', 'Chura', 'Illa', 'Ñahui', 'Waman', 'Rumi'],
-  vehiculos: ['Rumi Ñahui', 'Chasqui', 'Kuntur', 'Relámpago Illapa', 'Ametralladora Waraka', 'Antiaéreo Wayra', 'Obús Pachakutik'],
-  armas: ['Inti', 'Huayna', 'Chaski', 'Amaru', 'Puma', 'Huaico', 'Quena', 'Apu', 'Halcón', 'Kuntur', 'Ausangate', 'Illapa', 'Warak’a', 'Quilla', 'Tumi', 'Champi', 'Colibrí'],
-  rangos: ['Wawa', 'Runa', 'Runa mayor', 'Chunka kamayuq', 'Pichqa chunka', 'Pachak kamayuq', 'Pichqa pachak', 'Waranqa', 'Waranqa mayor', 'Hunu kamayuq', 'Orejón', 'Orejón mayor', 'Apusquispay', 'Tukuy rikuq', 'Apu del suyu', 'Hijo del Sol'],
-  radio: { sigue: ['Con vos, por el camino.', 'Detrás tuyo.'], punto: ['Bajamos a {x}.', 'El Sol va por {x}.'], defiende: ['{x} es piedra. No se mueve.', 'Aguantamos {x}.'], aca: ['Nos hacemos cerro.', 'Posición tomada.'], libre: ['Cada uno por su sendero.'], abatido: ['Se le apagó el día.', 'Cayó.'], cae: ['¡Me dieron!', '¡Caí!'], voy: ['¡Aguantá, hermano, voy!'], arriba: ['Arriba, que hay luz.'], gracias: ['Te debo una chicha.', 'Gracias, hermano.'], muerto: ['{x} volvió a la montaña.'], vuelve: ['Vuelvo con el Sol.', 'Presente.'] },
-  /** Inti-Soma: se carga sola y con cada punto; llena, ceremonia de 25 segundos. */
-  sistema: (war, t) => ({
-    value: 0, hasta: -1, marcas: [], get fiesta() { return this.hasta > war.time; },
-    dano() { return this.fiesta ? 0.8 : 1; }, danoVeh() { return this.fiesta ? 0.88 : 1; }, get pulso() { return this.fiesta ? 0.8 : 1; }, get dispersion() { return this.fiesta ? 0.75 : 1; }, get captura() { return this.fiesta ? 1.2 : 1; },
-    paso(dt) {
-      const f = this.fiesta; if (f !== this.era) { this.era = f; war.brilla(t, f ? 4 : 1.6, f ? 4 : 1.6, f ? 3.2 : 1.6); } if (f) return;
-      this.value += (0.75 + 0.2 * war.held[t]) * dt; if (this.value < 100) return;
-      this.value = 0; this.hasta = war.time + 25; war.anuncia(t, 'Ceremonia del Sol', war.me.team === t ? '25 segundos con mejor puntería y menos daño. ¡Ahora!' : 'El Reino gasta su luz: 25 segundos en los que aguanta y apunta mejor');
-    },
-    barra() { return this.fiesta ? { texto: `Ceremonia ${Math.ceil(this.hasta - war.time)} s`, k: (this.hasta - war.time) / 25 } : { texto: `Inti-Soma ${Math.floor(this.value)} %`, k: this.value / 100 }; },
-    pista: (f, d) => (d === t ? 'Más luz para el Reino' : null),
-    insignia(s) { return this.fiesta ? 'Ceremonia, −20 % de daño' : null; },
-  }),
-});
-
-export const SHD = derivar(ASC, {
-  id: 'SHD', name: 'Directorio Sino-Armónico', short: 'SHD', pais: 'el Directorio', gente: 'Los autómatas del Directorio', lema: 'Tres caudales: puntos, orden y tropa en pie. Con los tres parejos rinde más; si uno se vacía, falla todo.',
-  color: '#6cc3a2', hud: '#86e0bd', claro: '#a0ebcd', oscuro: '#1d6249', fondo: '#1b4437', acento: '#6cc3a2', boton: ['#4fae8b', '#04140d'], luz: 0x7affd0,
-  dibujo: '<path d="M10 16q5.5-5 11 0t11 0M10 22q5.5-5 11 0t11 0M10 28q5.5-5 11 0t11 0"/>', insignia: { galon: 'barra', pieza: 'engranaje' },
-  tinte: { a: 0x2f9470, b: 0xd2b25a, c: 0xd6f2e6 }, base: 'contenedores', caja: ['white', 'glowG'], marca: 'green', helipuerto: 'glowG',
-  trato: 'Caudal ', nombres: null,
-  vehiculos: ['Represa', 'Compuerta', 'Grulla', 'Garza', 'Ametralladora Goteo', 'Antiaéreo Llovizna', 'Obús Crecida'],
-  armas: ['Cauce', 'Presa', 'Arroyo', 'Afluente', 'Esclusa', 'Corriente', 'Acequia', 'Catarata', 'Nivel', 'Plomo Quieto', 'Fondo del Río', 'Marea Alta', 'Vertedero', 'Meandro', 'Gota', 'Cántaro', 'Rocío'],
-  rangos: ['Unidad sin asignar', 'Unidad', 'Unidad regulada', 'Unidad ejemplar', 'Enlace', 'Enlace mayor', 'Regulador', 'Regulador de sección', 'Ingeniero de campo', 'Ingeniero', 'Ingeniero mayor', 'Intendente', 'Intendente de cuenca', 'Comisario', 'Comisario del Yangtsé', 'Armonía Perfecta'],
-  radio: { sigue: ['Caudal alineado.', 'Unidad en cauce.'], punto: ['Flujo hacia {x}.', 'Corriente a {x}.'], defiende: ['{x} es dique.', 'Contención en {x}.'], abatido: ['Desborde corregido.', 'Blanco eliminado.'], libre: ['Cauce libre.'], muerto: ['Se secó {x}.'] },
-  /** Tres Caudales: puntos, orden (bajas recientes) y tropa en pie. Manda el más bajo. */
-  sistema: (war, t) => ({
-    orden: 1, a: 0.5, b: 1, c: 1, marcas: [0.3, 0.65], T: 0, get k() { return Math.min(this.a, this.b, this.c); },
-    get pulso() { return 0.92 - 0.12 * clamp01((this.k - 0.45) / 0.35); }, get dispersion() { return this.k > 0.65 ? 0.88 : 1; }, get error() { return this.k < 0.3 ? 0.3 : 0; }, dano() { return this.k > 0.65 ? 0.9 : 1; },
-    baja(m) { if (m.team === t) this.orden = Math.max(0, this.orden - 1.5 / war.size); },
-    paso(dt) {
-      this.orden = Math.min(1, this.orden + 0.022 * dt); if ((this.T -= dt) > 0) return; this.T = 0.5; let v = 0, n = 0; for (const s of war.soldiers) if (s.team === t) { n++; v += s.alive; }
-      this.a = clamp01(0.35 + 0.17 * war.held[t]); this.b = this.orden; this.c = clamp01((v / (n || 1)) * 1.15); const z = this.k < 0.3 ? 0 : this.k > 0.65 ? 2 : 1;
-      if (z !== this.z) { this.z = z; war.brilla(t, [0.6, 1.6, 3.2][z], [0.6, 1.6, 3.2][z], [0.8, 1.6, 3][z]); if (z === 0 && war.time - (this.av ?? -99) > 60) { this.av = war.time; war.anuncia(t, 'Desborde', war.me.team === t ? 'Se vació un caudal: apuntamos peor hasta recuperarlo' : 'El Directorio se desbordó: sus autómatas apuntan peor'); } }
-    },
-    barra() { const q = this.k, cual = q === this.a ? 'puntos' : q === this.b ? 'orden' : 'tropa'; return { texto: `Caudales ${Math.round(q * 100)} %${q < 0.65 ? ' · falta ' + cual : ''}`, k: q, alerta: q < 0.3 }; },
-    pista: (f, d, a) => (d === t ? 'Sube el caudal del Directorio' : a === t ? 'Baja el caudal del Directorio' : null),
   }),
 });
 

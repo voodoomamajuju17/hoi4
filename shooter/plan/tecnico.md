@@ -54,13 +54,17 @@ Lo de abajo es el plan original.
 - Rivales: puntaje por objetivo (debilidad, valor, distancia, tratados) más un rasgo por facción.
 - Guardado con número de versión, como la campaña.
 
-## 4. Facciones propias (hechas: Unión y Shogunato)
+## 4. Facciones propias (hechas: Unión, Shogunato, Reino Celeste y Directorio)
 
-- Faltan NAS y SHD, después HSN y APF, y ZAL. Las siete tienen su juego completo de unidades en el mod.
+- Faltan HSN y APF, y después ZAL. Las siete tienen su juego completo de unidades en el mod.
 - `tools/modelos/cuerpo.py` tiene lo que comparten los soldados con cuerpo de persona: tela, botas, guantes, medidas del esqueleto y armado por clases. Una facción nueva pone su armadura, cabezas, mochilas y armas (ver `fcu_contratistas.py`, sin faldones, y `zjp_samurais.py`, con faldones).
 - Por facción: `<sig>_<soldados>.py`, `armas_<sig>.py` y `fijas_<sig>.py`, sus entradas en `lista.py` (`VEHICULOS`, `OBRAS`, `TEXTURAS`, `ART_FIJAS`, `ARMAS`) y su ficha `src/facciones/<SIG>.js` con `piezas` y `restos`. Con `piezas` propias, `derivar()` deja de prestarle modelos.
 - Antes de cada tanda, traer la última versión de la rama del mod y comparar los modelos con los usados: `convertir.py` sobre los mismos archivos da lo mismo byte a byte, así que cualquier diferencia es un modelo rehecho.
 - `hornear_shooter.py` endereza las piezas cerradas que quedaron con las caras para adentro. Sin eso el horneado las saca por invisibles (pasó con el estandarte del Shogunato).
+- Una taza o tapa abierta de un solo lado (`torno` sin tapas) sale al revés si el perfil baja por el eje, y del lado izquierdo no se ve: usar `torno()` de `nas_yanakuna.py`, que la da vuelta. `Obra.caja(r=…)` gira alrededor del origen y no de la caja: usar `caja()` del mismo archivo.
+- Los vehículos exportados desde glTF traen los huesos girados en reposo: `recto=True` en su línea de `VEHICULOS` los endereza. Si el `.blend` quedó en otra posición que la malla del mod, `convertir.py` se queda con la del mod.
+- El `Visor` del Chasqui no trae cañón: `piezas.explorador.monta` le pone la torreta genérica encima.
+- Los dibujos chicos (guardas, emblemas) son lo primero que se come la reducción: NAS y SHD llevan 22.000 triángulos de cerca en vez de 16.000.
 - El juego levanta los colores: un azul que en la paleta parece correcto en pantalla sale chillón. En la paleta van apagados; en los vehículos del mod se bajan con `sat` en `TEXTURAS`.
 
 ## 4 a 6. Facciones, terrenos y bestias
