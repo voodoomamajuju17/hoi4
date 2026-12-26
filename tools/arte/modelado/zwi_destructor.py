@@ -61,7 +61,7 @@ def puente(o):
     [palo(o, s * .85, -.6, 11.4, 3.6, .05) for s in (1, -1)]; [farola(o, (s * 1.6, 9.4, 9.6), .26) for s in (1, -1)]
     q = Bloque(o, sim([(.6, -6.6), (1.0, -7.0), (1.0, -10.2), (.6, -10.6)]), 5.9, 8.4, [.0, .0, .05, .24, .05, .0, .0, .1], "ladrillo", "hollin"); cornisa(q, .06, "arena_c"); [o.cil((0, -7.8 - 1.0 * k, 8.5), .28, .4, "hollin", "z", 10) for k in range(2)]
     chhatri(o, (0, -12.4, 5.9), .8, 1.3, 6, radar=False)
-    # popa: loto donde baja el helicóptero no tripulado
+    # popa: donde baja el helicóptero no tripulado
     helipuerto(o, 0, -19.6, zc, 1.95); bitas(o, N, (29.0, 24.0, -17.4, -24.0), .4); asta(o, FLAG, 2.2)
     nombre(o, N, -19.6, 1.4, "chundan", 1.35, g=.12); nombre(o, N, 11.6, 1.4, "7", 1.0, g=.12)
 

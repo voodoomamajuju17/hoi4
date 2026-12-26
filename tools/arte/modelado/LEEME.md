@@ -271,19 +271,19 @@ bronce solo en los cantos. Nadie a la vista.
 
 ## Vehículos del Indostán
 
-Los Señores de la Guerra del Indostán son `ZWI`. Siete vehículos con `zwi_tierra.py` de kit común: rosa de Jaipur con filete de cal (`filete`), índigo en los herrajes, celosías de fleje como
-blindaje (`jali`), pintura de camión (`panel_p`, `loto`, `guarda`), nombres en hindi (`hindi`), escudos redondos (`dhal`), almenas reactivas (`merlones`), toldo (`toldo`), cadenas con borlas y
-cascabeles (`cadenas`), limón y ajíes (`limon`) y el HORN OK PLEASE en la cola (`horn_ok`). No se ve ninguna persona.
+Los Señores de la Guerra del Indostán son `ZWI`. Siete vehículos con `zwi_tierra.py` de kit común. La primera versión tenía flores, borlas, colmillos, ojos pintados y amarillo de taxi, y se rehizo
+el 2026-12-26 porque parecía de juguete. Ahora llevan la pintura de la flota y los aviones: rosa del desierto gastado y herrajes gris azulado. Lo indio queda en tres cosas: la celosía de fleje
+contra cohetes (`jali`), el nombre en hindi (`hindi`) y la rueda de la bandera (`bandera_i`). No volver a sumar adornos. No se ve ninguna persona.
 
 - `zwi_letras.py` genera `zwi_letras.json` con las palabras en devanagari ya en triángulos. Blender no ordena sílabas: solo sirven palabras sin letras unidas ni la i corta.
-- `zwi_tanque_medio.py`, el Hathi (Elefante de Guerra): colmillos cortaalambradas, dos radiadores con bisagra (`oreja_D`, `oreja_I`) que se abren después de tirar, y la howdah con cañones dobles (`chico`).
-- `zwi_tanque_ligero.py`, el Nag (Cobra): la torre sube 4,4 unidades sobre un cuello de dos tramos (`tramo` sube la mitad). Cuatro misiles que salen de verdad.
-- `zwi_mecanizada.py`, el Rajput: seis balcones de blindaje por lado, como el Palacio de los Vientos.
-- `zwi_motorizada.py`: tres tuk-tuks blindados.
-- `zwi_marina.py`, el Magar (Gavial): el hocico es la funda de un cañón de 76 mm (`grande`).
-- `zwi_montana.py`, el Palki: un obús de 122 en un palanquín que llevan dos porteadores mecánicos. Las patas se resuelven con `doblar`; para tirar se agacha y apoya las patas cortas.
-- `zwi_movil.py`, los Sowar: tres autos jugaad sin nadie al volante, con lanzas cohete, rotativa y lanzagranadas.
-- Dos caras pegadas una contra la otra se hornean negras (cada una le tapa la luz a la otra): hay que separarlas unas centésimas, como hacen `arco_rueda` y el fleco de `toldo`.
+- `zwi_tanque_medio.py`, el Hathi (Elefante de Guerra): pala topadora, dos radiadores con bisagra (`oreja_D`, `oreja_I`) que se abren después de tirar, y torreta de techo doble (`chico`).
+- `zwi_tanque_ligero.py`, el Nag (Cobra): la torre sube 4,4 unidades sobre un cuello de dos tramos (`tramo` sube la mitad). Techo separado contra drones y cuatro misiles que salen de verdad.
+- `zwi_mecanizada.py`, el Rajput: seis puestos de tiro salientes por lado y ladrillos reactivos en el techo (`ladrillos`).
+- `zwi_motorizada.py`: tres triciclos blindados.
+- `zwi_marina.py`, el Magar (Gavial): ocho ruedas, dos hélices y un cañón de 76 mm fijo en la proa (`grande`).
+- `zwi_montana.py`, el Palki: un obús de 122 que camina. Las patas se resuelven con `doblar`; para tirar se agacha y apoya las patas cortas.
+- `zwi_movil.py`, los Sowar: tres autos de caños sin nadie al volante, con cohetes, rotativa y lanzagranadas.
+- Dos caras pegadas una contra la otra se hornean negras (cada una le tapa la luz a la otra): hay que separarlas unas centésimas, como hace `arco_rueda`.
 
 ## Flota del Indostán
 
