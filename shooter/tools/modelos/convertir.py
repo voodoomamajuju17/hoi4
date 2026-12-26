@@ -1,4 +1,4 @@
-"""Unidades del mod 2100 Meganations -> modelos del shooter (public/modelos/*.bin + *.webp).
+"""Unidades del mod 2100 Meganations -> modelos del shooter (public/modelos/*.json + *.webp).
 
 Toma la malla, el esqueleto y las animaciones que ya usa el juego de estrategia (assets/modelos/<pieza>) y:
   - separa cada escuadrón en soldados sueltos, con nombres de hueso iguales para todos;
@@ -13,7 +13,7 @@ Los vehículos de la Comuna tienen en el .blend las piezas sin reducir. Si exist
 
 Necesita numpy, Pillow y meshoptimizer.
 """
-import gzip, json, os, struct, sys
+import base64, gzip, json, os, struct, sys
 import numpy as np
 from PIL import Image, ImageChops, ImageFilter
 import ctypes as ct
@@ -217,7 +217,7 @@ def guardar(nombre, p, n, u, j, w, lods, huesos, padre, bind, clips, extra):
     J['bloques'] = mapa
     cab = json.dumps(J, ensure_ascii=False, separators=(',', ':')).encode(); cab += b' ' * (-len(cab) % 4)
     dat = b'MG21' + struct.pack('<I', len(cab)) + cab + bytes(b)
-    dat = gzip.compress(dat, 9, mtime=0); open(f'{OUT}/{nombre}.bin', 'wb').write(dat)
+    dat = gzip.compress(dat, 9, mtime=0); open(f'{OUT}/{nombre}.json', 'w').write(json.dumps({'gzip': base64.b64encode(dat).decode()}))
     print(f'{nombre}: {len(p)} vértices, triángulos {J["lods"]}, {len(huesos)} huesos, {len(dat) // 1024} KB')
 
 

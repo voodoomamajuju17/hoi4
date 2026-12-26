@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 /**
  * Unidades del mod 2100 Meganations (ver tools/modelos/convertir.py).
- * Un .bin (comprimido con gzip) trae la malla en tres niveles de detalle, el esqueleto y los clips;
+ * Un .json (binario comprimido y en base64: hay hosts que no sirven .bin) trae la malla en tres niveles de detalle, el esqueleto y los clips;
  * la textura va aparte porque la comparten los soldados de un escuadrón.
  */
 const TIPOS = { uint16: Uint16Array, uint32: Uint32Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array, float32: Float32Array };
@@ -71,11 +71,11 @@ export class Modelos {
     let k = 0;
     const falta = nombres.filter((n) => !this.m[n]);
     const una = async (n) => {
-      const r = await fetch(this.base + n + '.bin');
+      const r = await fetch(this.base + n + '.json');
       if (!r.ok) throw new Error('no se pudo bajar el modelo ' + n);
-      let d = await r.arrayBuffer();
-      // algunos servidores ya lo entregan descomprimido
-      if (new DataView(d).getUint16(0) === 0x1f8b) d = await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      const t = atob((await r.json()).gzip), z = new Uint8Array(t.length);
+      for (let i = 0; i < z.length; i++) z[i] = t.charCodeAt(i);
+      const d = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
       this.m[n] = leer(d);
       avance?.(++k / (falta.length * 1.6));
     };
