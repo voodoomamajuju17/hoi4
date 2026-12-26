@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { MAPS } from '../battle/maps.js';
-import { TEAMS, CLASSES, WEAPON_NAMES, BIO_TIERS, other } from '../battle/war.js';
+import { TEAMS, CLASSES, BIO_TIERS, other } from '../battle/war.js';
+import { EQUIPO, nombreArma } from '../battle/arsenal.js';
 import { SKILL } from '../battle/bots.js';
 import { clamp, clamp01, angDiff, damp } from '../battle/noise.js';
 import { HUDSAB } from './sabotaje.js';
 import { HUDESC } from './escuadron.js';
 import { HUDCAMP } from './campana.js';
+import { HUDARM } from './armeria.js';
 
 const store = {
   get(k, d) { try { return localStorage.getItem('mag2100.' + k) ?? d; } catch { return d; } },
@@ -16,7 +18,7 @@ const ICON = {
   EFE: '<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#8fd05c" d="M21 3 36 12v18L21 39 6 30V12z" opacity=".25"/><path fill="none" stroke="#a4dc72" stroke-width="2.6" stroke-linecap="round" d="M21 35V15M21 24l-7-6M21 28l8-7M21 17l-4-5M21 18l5-6M14 35h14"/></svg>',
   ASC: '<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#ff6a5f" d="M21 3 36 12v18L21 39 6 30V12z" opacity=".25"/><circle cx="21" cy="21" r="8.5" fill="none" stroke="#ff8278" stroke-width="2.6"/><circle cx="21" cy="21" r="3" fill="#ff8278"/><path stroke="#ff8278" stroke-width="2.6" stroke-linecap="round" d="M21 12.5V7M21 35v-5.5M29.5 21H35M7 21h5.5"/></svg>',
 };
-const KEYS = [['W A S D', 'moverse'], ['Mouse', 'apuntar y disparar'], ['Clic derecho', 'mira'], ['Shift', 'correr'], ['C', 'agacharse'], ['Espacio', 'saltar'], ['R', 'recargar'], ['1 2 / rueda', 'cambiar arma'], ['G', 'granada'], ['H', 'granada de humo'], ['T', 'cambiar de munición, a pie o en un vehículo'], ['1 a 4', 'cambiar de puesto en un vehículo'], ['Q', 'habilidad de clase'], ['E', 'subir o bajar de un vehículo, avión o arma fija'], ['Z', 'orden al escuadrón según lo que mirás; mantenida, elegís'], ['E (mantener)', 'levantar a un herido'], ['F', 'golpe cuerpo a cuerpo'], ['V', 'cámara del vehículo'], ['Tab', 'marcador'], ['Esc', 'pausa'], ['E (mantener)', 'también arma o desarma la carga'], ['B', 'soltar la carga']];
+const KEYS = [['W A S D', 'moverse'], ['Mouse', 'apuntar y disparar'], ['Clic derecho', 'mira'], ['Shift', 'correr'], ['C', 'agacharse'], ['Espacio', 'saltar'], ['R', 'recargar'], ['1 2 / rueda', 'cambiar arma'], ['G', 'granada o el equipo que hayas elegido'], ['H', 'granada de humo'], ['T', 'cambiar de munición, a pie o en un vehículo'], ['1 a 4', 'cambiar de puesto en un vehículo'], ['Q', 'habilidad de clase'], ['E', 'subir o bajar de un vehículo, avión o arma fija'], ['Z', 'orden al escuadrón según lo que mirás; mantenida, elegís'], ['E (mantener)', 'levantar a un herido'], ['F', 'golpe cuerpo a cuerpo'], ['V', 'cámara del vehículo'], ['Tab', 'marcador'], ['Esc', 'pausa'], ['E (mantener)', 'también arma o desarma la carga'], ['B', 'soltar la carga']];
 const VKEYS = { land: 'Clic: cañón. Espacio: ametralladora. T: munición. 1 y 2: puestos. E: bajar.', buggy: 'Clic: ametralladora, si no hay artillero. 1 a 4: puestos. E: bajar.', fly: 'W/S: avanzar y frenar. Espacio/C: subir y bajar. Clic: autocañón. Clic derecho: cohetes. T: munición. 1 a 4: puestos. E: saltar.',
   art: 'Clic: disparar en ráfagas. Clic derecho: acercar. Números: cambiar de puesto. E: bajar.', pas: 'Vas de acompañante. Números: cambiar de puesto. E: bajar.',
   mg: 'Clic: disparar en ráfagas, se recalienta. Clic derecho: acercar. E: soltar.', aa: 'Clic: disparar. Los proyectiles estallan cerca de naves y aviones: apuntá adelante. T: munición perforante. E: bajar.', obus: 'Mouse: rumbo y alcance. Clic derecho: ver el blanco desde arriba. Clic: fuego. T: humo. E: dejar.',
@@ -38,7 +40,7 @@ export class HudSystem {
     this.screen = null; this.hitT = 0; this.notes = []; this.arcs = [];
     this.ui = document.getElementById('ui');
     this.cv = document.getElementById('over'); this.g = this.cv.getContext('2d');
-    this._campInicio(); this._build(); this._events();
+    this._campInicio(); this._armInicio(); this._build(); this._events();
     if (this.touch) { document.body.classList.add('touch'); this._touch(); }
     this.volume(+store.get('vol', 0.8));
     this.scale = 1;
@@ -60,6 +62,7 @@ export class HudSystem {
         <div id="prompt"></div><div id="notes"></div><div id="fps"></div></div>`),
       el('<div id="touch"></div>'),
       el(`<section id="menu" class="scr"><div class="in"><h1>Magallanes 2100</h1>
+        <button id="carta" class="carta"></button>
         <div class="modos"><button id="mCamp">Campaña</button><button id="mSuelta">Batalla suelta</button></div>
         <div id="bCamp"></div>
         <div id="bBando"><h2>Bando</h2><div class="sides">
@@ -75,7 +78,7 @@ export class HudSystem {
         <div class="cls">${Object.entries(CLASSES).map(([k, c], i) => `<button class="cl" data-c="${k}"><b>${c.name}</b><kbd>${i + 1}</kbd><span></span></button>`).join('')}</div>
         <div><canvas id="dmap" width="800" height="800"></canvas></div>
         <div style="grid-column:1/-1"><h2>Dónde salís</h2><div id="spw" style="margin:0"></div></div>
-        <button class="btn" id="go"></button></div></section>`),
+        <div class="row sale"><button class="btn" id="go"></button><button class="btn alt" id="equipo">Cambiar equipo</button></div></div></section>`),
       el('<section id="score" class="scr"><div class="panel"><div class="tabs" id="tabs"></div></div></section>'),
       el(`<section id="pause" class="scr"><div class="panel"><h2>Pausa</h2><button class="btn" id="resume">Seguir</button>
         <div class="sl"><span>Sensibilidad</span><input type="range" id="rS" min="0.2" max="3" step="0.05"><span class="num" id="vS"></span></div>
@@ -83,8 +86,8 @@ export class HudSystem {
         <div class="sl"><span>Volumen</span><input type="range" id="rV" min="0" max="1" step="0.05"><span class="num" id="vV"></span></div>
         <div class="keys">${KEYS.map(([k, t]) => `<div><kbd>${k}</kbd>${t}</div>`).join('')}</div>
         <div class="row"><button class="btn alt" id="suic">Volver a desplegar</button><button class="btn alt" id="quit">Salir al menú</button></div></div></section>`),
-      el('<section id="end" class="scr"><div class="panel"><h2></h2><p></p><ul class="po" id="parte"></ul><div class="tabs" id="etabs"></div><div class="row"><button class="btn" id="again">Otra batalla</button><button class="btn alt" id="toMenu">Menú</button></div></div></section>'),
-      el(this._campDom()),
+      el('<section id="end" class="scr"><div class="panel"><h2></h2><p></p><div id="carr"></div><ul class="po" id="parte"></ul><div class="tabs" id="etabs"></div><div class="row"><button class="btn" id="again">Otra batalla</button><button class="btn alt" id="eArm">Armería</button><button class="btn alt" id="toMenu">Menú</button></div></div></section>'),
+      el(this._campDom()), el(this._armDom()),
       el('<section id="load" class="scr" style="align-items:center;justify-content:center;background:#11181a;z-index:40;font-size:20px"></section>'),
     );
     const $ = (this.$ = (id) => document.getElementById(id));
@@ -97,7 +100,7 @@ export class HudSystem {
     $('oQ').onchange = (e) => { store.set('q', e.target.value); this._quality(e.target.value); };
     $('howto').onclick = () => { $('keys').hidden = !$('keys').hidden; };
     $('play').onclick = () => (this.modo === 'camp' ? this._campEntra() : this._begin());
-    $('mCamp').onclick = () => this._modo('camp'); $('mSuelta').onclick = () => this._modo('suelta'); $('nueva').onclick = () => this._campNueva(); this._campEventos();
+    $('mCamp').onclick = () => this._modo('camp'); $('mSuelta').onclick = () => this._modo('suelta'); $('nueva').onclick = () => this._campNueva(); this._campEventos(); this._armEventos();
     document.querySelectorAll('.cl').forEach((b) => (b.onclick = () => { S.cls = b.dataset.c; store.set('cls', S.cls); this._deploySync(); }));
     $('go').onclick = () => this._go();
     $('dmap').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(), H = this.world.map.half; const x = ((e.clientX - r.left) / r.width) * 2 * H - H, z = ((e.clientY - r.top) / r.height) * 2 * H - H; let b = null, bd = 46; for (const o of this.war.spawnOptions()) { const d = Math.hypot(o.x - x, o.z - z); if (o.ok && d < bd) { bd = d; b = o; } } if (b) { S.spawn = b.id; this._deploySync(); } };
@@ -175,7 +178,7 @@ export class HudSystem {
 
   show(s) {
     this.screen = s;
-    for (const id of ['menu', 'camp', 'deploy', 'pause', 'end']) this.$(id).classList.toggle('on', id === s);
+    for (const id of ['menu', 'camp', 'arm', 'deploy', 'pause', 'end']) this.$(id).classList.toggle('on', id === s);
     this.$('hud').classList.toggle('on', s === 'play' || s === 'cine'); this.$('hud').classList.toggle('cine', s === 'cine');
     this.$('touch').classList.toggle('on', this.touch && s === 'play');
     const inp = this.ctx.input;
@@ -198,7 +201,7 @@ export class HudSystem {
     const S = this.sel;
     document.querySelectorAll('.side').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === S.team));
     document.querySelectorAll('.map').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === S.map));
-    this._menuCamp();
+    this._menuCamp(); this._armTarjeta();
   }
 
   _loading(text, fn) {
@@ -219,7 +222,7 @@ export class HudSystem {
 
   _arranca(o, texto) {
     const S = this.sel;
-    this.attract = false; this._endT = null; this._parte = null; this._obj = null; this._obH = false;
+    this.attract = false; this._armArranca(); this._endT = null; this._parte = null; this._obj = null; this._obH = false;
     document.body.classList.toggle('asc', o.team === 'ASC');
     this._loading(texto, () => {
       this.war.paused = false;
@@ -246,8 +249,8 @@ export class HudSystem {
   }
 
   _deploySync() {
-    const S = this.sel, W = this.war, opts = W.spawnOptions(), N = WEAPON_NAMES[W.me.team];
-    document.querySelectorAll('.cl').forEach((b) => { const c = CLASSES[b.dataset.c]; b.setAttribute('aria-pressed', b.dataset.c === S.cls); b.lastElementChild.textContent = `${c.slots.map((s) => N[s]).join(' y ')}. ${c.ability}: ${c.abilityText[0].toLowerCase() + c.abilityText.slice(1)}.`; });
+    const S = this.sel, W = this.war, opts = W.spawnOptions(), t0 = W.me.team;
+    document.querySelectorAll('.cl').forEach((b) => { const c = CLASSES[b.dataset.c]; b.setAttribute('aria-pressed', b.dataset.c === S.cls); const q = this.K.kit[b.dataset.c]; b.lastElementChild.textContent = `${nombreArma(t0, q.p)} y ${nombreArma(t0, q.s)}. ${c.ability}: ${c.abilityText[0].toLowerCase() + c.abilityText.slice(1)}.`; });
     if (!opts.find((o) => o.id === S.spawn && o.ok)) S.spawn = 'base';
     const key = opts.map((o) => o.id + o.ok + (o.m?.name ?? '')).join() + S.spawn;
     if (key !== this._spk) {
@@ -277,7 +280,8 @@ export class HudSystem {
     p.querySelector('h2').textContent = F ? F.titulo : win ? 'Victoria' : 'Derrota';
     const mm = Math.floor(o.time / 60), ss = String(Math.floor(o.time % 60)).padStart(2, '0');
     p.querySelector('p').textContent = F ? F.texto : `${TEAMS[o.winner].name} ganó en ${mm}:${ss}, con ${W.tickets[o.winner]} refuerzos de sobra. Hiciste ${me.kills} ${me.kills === 1 ? 'baja' : 'bajas'}, ${me.caps ?? 0} ${me.caps === 1 ? 'captura' : 'capturas'}${me.levanto ? `, levantaste a ${me.levanto}` : ''} y ${me.score} puntos.`;
-    const R = (this._parte = this.enCamp ? this._campFin(o) : null), U = this.$('parte'); U.hidden = !R; U.innerHTML = R ? R.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('') : '';
+    const obj = this.enCamp && this._obj?.hecho, R = (this._parte = this.enCamp ? this._campFin(o) : null), U = this.$('parte'); U.hidden = !R; U.innerHTML = R ? R.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('') : '';
+    this.$('carr').innerHTML = this._armFin(win, obj);
     this.$('again').textContent = !R ? 'Otra batalla' : this.C.fin ? 'Ver cómo terminó' : 'Seguir la campaña';
     this.$('etabs').replaceChildren(this._table(me.team), this._table(other(me.team)));
     W.setPlayerActive(false);
@@ -312,10 +316,11 @@ export class HudSystem {
     const raw = Math.min(0.1, ctx.time.dt || 0.016), W = this.war;
     if (!this.screen) return;
     const A = ctx.get('audio'); if (A.mixer && this._volSet !== A.mixer) this.volume(this._vol);
-    this._perf(); this._campPaso(raw);
+    this._perf(); this._campPaso(raw); this._armPaso();
     if (this._rT > 0 && (this._rT -= raw) <= 0) this.$('radio').style.opacity = 0;
     if (this._bT > 0 && (this._bT -= raw) <= 0) this.$('banner').style.opacity = 0;
     for (let i = this.notes.length - 1; i >= 0; i--) { const n = this.notes[i]; n.t -= raw; if (n.t < 0.4) n.d.style.opacity = 0; if (n.t <= 0) { n.d.remove(); this.notes.splice(i, 1); } }
+    if (this.screen === 'arm') { this._armCuadro(raw); this.g.clearRect(0, 0, this.cv.width, this.cv.height); return; }
     if (this.attract) {
       if (W.over && !(W.cine?.t < 11)) this._attract();
       if (!W.cine) W.flyover(raw);
@@ -369,10 +374,10 @@ export class HudSystem {
       $('hp').querySelector('i').style.width = hp + '%'; $('hp').querySelector('i').style.background = hp < 35 ? '#ff8d5a' : '#eef0ea';
       if (this._am !== h.ammo + '/' + h.reserve + h.reloading) { this._am = h.ammo + '/' + h.reserve + h.reloading; $('ammo').innerHTML = `${h.ammo}<small>${h.reserve}</small>`; $('ammo').style.opacity = h.reloading ? 0.55 : 1; }
       this._set($('wname'), h.name);
-      const o = wp.loadout.find((i) => i !== wp.activeId); this._set($('slot2'), o ? WEAPON_NAMES[me.team][o] : '');
-      const cd = me.abilityCd, C = CLASSES[me.cls], mu = wp.muni, lleva = W.sab?.portador === me, kk = me.nades + '|' + me.humos + (cd > 0) + me.cls + (mu?.n ?? '') + lleva;
-      if (this._kitK !== kk) { this._kitK = kk; $('kit').innerHTML = `${lleva ? '<div class="kt"><kbd>B</kbd>Soltar carga</div>' : ''}<div class="kt ${me.nades ? '' : 'off'}"><kbd>G</kbd>Granadas ${me.nades}</div><div class="kt ${me.humos ? '' : 'off'}"><kbd>H</kbd>Humo ${me.humos}</div>${mu ? `<div class="kt"><kbd>T</kbd>${mu.n}</div>` : ''}<div class="kt ${cd > 0 ? 'off' : ''}"><kbd>Q</kbd>${C.ability}<i></i></div>`; }
-      const bar = $('kit').querySelector('i'); if (bar) bar.style.width = cd > 0 ? (1 - cd / C.cd) * 100 + '%' : '100%';
+      const o = wp.loadout.find((i) => i !== wp.activeId); this._set($('slot2'), o ? wp.states.get(o).def.label : '');
+      const cd = me.abilityCd, C = CLASSES[me.cls], cdm = me.abilityMax ?? C.cd, mu = wp.muni, lleva = W.sab?.portador === me, kk = me.nades + '|' + me.humos + (cd > 0) + me.cls + me.eq + (mu?.n ?? '') + lleva;
+      if (this._kitK !== kk) { this._kitK = kk; $('kit').innerHTML = `${lleva ? '<div class="kt"><kbd>B</kbd>Soltar carga</div>' : ''}<div class="kt ${me.nades ? '' : 'off'}"><kbd>G</kbd>${EQUIPO[me.eq].corto} ${me.nades}</div><div class="kt ${me.humos ? '' : 'off'}"><kbd>H</kbd>Humo ${me.humos}</div>${mu ? `<div class="kt"><kbd>T</kbd>${mu.n}</div>` : ''}<div class="kt ${cd > 0 ? 'off' : ''}"><kbd>Q</kbd>${C.ability}<i></i></div>`; }
+      const bar = $('kit').querySelector('i'); if (bar) bar.style.width = cd > 0 ? (1 - cd / cdm) * 100 + '%' : '100%';
     }
     const scoped = me.alive && !v && wp.current?.scope && wp.adsProgress > 0.82;
     if (this._sc !== scoped) { this._sc = scoped; $('scope').style.display = scoped ? 'block' : 'none'; }
@@ -640,10 +645,11 @@ export class HudSystem {
     const A = this.war.accion, ac = A && !A.aviso; const he = !ac && !v && this.war.auxilio; b.use.style.display = v || ac || he || this.war.near ? 'block' : 'none'; b.or.style.display = this.war.esc ? 'block' : 'none'; b.dr.style.display = this.war.sab?.portador === this.war.me ? 'block' : 'none';
     const tu = ac ? { agarrar: 'Agarrar', plantar: 'Armar', desarmar: 'Desarmar', devolver: 'Devolver' }[A.tipo] : he ? 'Levantar' : v ? 'Bajar' : 'Subir'; if (this._tu !== tu) { this._tu = tu; b.use.textContent = tu; }
     const m2 = !v || (!k0 && !!v.municiones), p2 = !!v && v.asientos.length > 1; if (this._tm !== m2 + '' + p2) { this._tm = m2 + '' + p2; b.mu.style.display = m2 ? 'block' : 'none'; b.pu.style.display = p2 ? 'block' : 'none'; b.hu.style.display = v ? 'none' : 'block'; b.mu.style.bottom = b.pu.style.bottom = v ? '196px' : '276px'; }
+    const eq = EQUIPO[this.war.me.eq]?.corto ?? 'Granadas'; if (this._teq !== eq) { this._teq = eq; b.nade.textContent = eq === 'Granadas' ? 'Granada' : eq; }
     if (this._tk === k) return; this._tk = k;
     b.jump.textContent = ['Saltar', 'Metralla', 'Subir'][k] ?? ''; b.ads.textContent = ['Mira', 'Mira', 'Cohetes', 'Mira', 'Bombas', 'Misiles'][k]; b.jump.style.display = k > 2 ? 'none' : 'block'; b.cr.textContent = k === 2 ? 'Bajar' : 'Agachar';
     for (const n of ['rl', 'nade', 'ab', 'sw', 'go']) b[n].style.display = v ? 'none' : 'block'; b.cr.style.display = k === 1 || k > 2 ? 'none' : 'block';
   }
 }
 
-Object.assign(HudSystem.prototype, HUDSAB, HUDESC, HUDCAMP);
+Object.assign(HudSystem.prototype, HUDSAB, HUDESC, HUDCAMP, HUDARM);

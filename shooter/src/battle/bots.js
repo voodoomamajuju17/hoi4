@@ -284,7 +284,7 @@ export class Bot {
     // ---- disparo
     this.cd -= dt; this.rocketCd -= dt; this.nadeCd -= dt;
     if (hace && dJ < rJ) return;                         // tiene las manos ocupadas
-    if (!T || !T.alive) return;
+    if (!T || !T.alive || w.time < (this.aturT ?? 0)) return;
     if (!T.isVehicle && dT < 1.9 && this.lostT < 0.3 && this.golT <= 0 && Math.abs(da) < 0.6 && Math.abs(T.pos.y - this.pos.y) < 1.2 && !(T.vehicle && !T.vehicle.def.fija)) { w._golpeBot(this, T); this.cd = 0.5; return; }
     if (this.lostT < 0.3) this.seenT += dt; else if (this.lostT > 1) this.seenT = 0;
     const ready = this.seenT > sk.react * (1 + over) * (T.isPlayer ? 1.15 : 1) && Math.abs(da) < 0.12;
@@ -337,6 +337,7 @@ export class Bot {
     const lane = (this.lane ??= (this.war.rnd() - 0.5) * 1.6), lx = _p.x - (dz / d) * lane, lz = _p.z + (dx / d) * lane;
     if (d > 2.5 && nav.clear(x, z, lx, lz)) { dx = lx - x; dz = lz - z; d = Math.hypot(dx, dz) || 1; }
     _p.x = dx / d; _p.z = dz / d;
+    if (this.war.fuegos.length && this.war._hayFuego(this, _p.x, _p.z)) _p.x = _p.z = 0;      // no se mete en el fuego: espera
   }
 
   /* ---------------------------------------------------------- vehículos */

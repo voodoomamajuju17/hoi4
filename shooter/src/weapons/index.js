@@ -294,9 +294,10 @@ export class WeaponSystem {
   }
 
   /** Equipa la clase: llena cargadores, nombra las armas según facción y saca la primera. */
-  setLoadout(ids, names, team) {
-    this.viewmodel.setTeam(team);
+  setLoadout(ids, names, team, defs = null, acabado = null) {
+    this.viewmodel.setTeam(team); this.viewmodel.pieles.acabado(acabado);
     this.loadout = ids;
+    if (defs) for (const id in defs) this.montar(id, defs[id]);
     for (const [id, s] of this.states) {
       s.muni = 0; s.mag = s.def.magSize; s.chambered = !s.def.launch; s.reserve = s.def.reserve;
       if (s.def.launch) { s.mag = 0; s.chambered = true; }
@@ -307,6 +308,21 @@ export class WeaponSystem {
     this.setWeaponImmediate(ids[0]);
     this._spread = 0; this._fireTimer = 0.25;
     this.viewmodel.play('draw');
+  }
+
+  /** Cambia los números y el aspecto de un chasis (battle/arsenal.js). */
+  montar(id, def) {
+    const s = this.states.get(id); if (!s) return;
+    if (s.def.recoil.patternSeed !== def.recoil.patternSeed || s.def.recoil.pitch !== def.recoil.pitch || s.def.recoil.yaw !== def.recoil.yaw) s.pattern = buildRecoilPattern(def, Rng);
+    s.def = def; s.mode = def.modes[0]; s.modeIndex = 0; this.viewmodel.montar(id, def);
+  }
+
+  /** Muestra un arma en la armería: sola, de costado, sin brazos. `null` la guarda. */
+  vitrina(id, def, acabado, team) {
+    const vm = this.viewmodel; this.enVitrina = !!id; vm.armL.root.visible = vm.armR.root.visible = !id;
+    if (!id) { vm.rigOverride = null; vm.adsT = 0; return; }
+    vm.setTeam(team); vm.pieles.acabado(acabado); this.montar(id, def); vm.stopClip(); vm.boltHold = 0; this._switchTo = null; this.setWeaponImmediate(id); vm.stopClip();
+    vm.rigOverride ??= { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
   }
 
   nextWeapon() {
@@ -392,8 +408,9 @@ export class WeaponSystem {
 
     // ---- deterministic recoil pattern ----
     const idx = Math.min(this._shotIndex, def.recoil.patternLength - 1);
-    const pitch = s.pattern[idx * 2];
-    const yaw = s.pattern[idx * 2 + 1];
+    const apoyo = def.bipode && this.adsProgress > 0.5 && this.player?.stance !== 'stand' ? 0.42 : 1;
+    const pitch = s.pattern[idx * 2] * apoyo;
+    const yaw = s.pattern[idx * 2 + 1] * apoyo;
     this._shotIndex++;
 
     // ---- aim: camera forward + a spread cone ----
@@ -416,9 +433,9 @@ export class WeaponSystem {
     this.viewmodel.muzzleWorld(this._muzzle);
     const seed = this.rng.u32(), M = this.muni;
     if (def.launch) this.onLaunch?.(def, this._muzzle, this._dir);
-    else this.sim.spawn({
+    else for (let i = 0, N = M?.una ? 1 : def.perdigones ?? 1; i < N; i++) this.sim.spawn({
       origin: this._muzzle,
-      dir: this._dir,
+      dir: N > 1 ? this._abanico(def.cono) : this._dir,
       speed: def.muzzleVelocity,
       damage: def.damage * (M?.dmg ?? 1),
       penetration: M?.pen ? Math.max(def.penetration, 1) * M.pen : def.penetration,
@@ -447,6 +464,23 @@ export class WeaponSystem {
     // Shell leaves the port shortly after the shot, once the bolt is back.
     this._queueShell(def.cerrojo ? 0.5 : Math.min(0.05, this._fireTimer * 0.45));
     return true;
+  }
+
+  /** Un perdigón dentro del cono. */
+  _abanico(grados) {
+    const cam = this.ctx.camera, d = this.rng.disc(this._disc ?? (this._disc = { x: 0, y: 0 })), t = Math.tan(grados * DEG);
+    this._right.set(1, 0, 0).applyQuaternion(cam.quaternion); this._up.set(0, 1, 0).applyQuaternion(cam.quaternion);
+    return (this._perd ??= new THREE.Vector3()).copy(this._dir).addScaledVector(this._right, t * d.x).addScaledVector(this._up, t * d.y).normalize();
+  }
+
+  /** Punto rojo del láser: donde pega la línea del caño. */
+  _laser() {
+    const def = this.current, on = def?.laser && !this.suspended && !this.enVitrina && !this.reloading && this.adsProgress < 0.6 && !this._state.sprint && this.viewmodel.anchor.visible;
+    if (!this._punto) { if (!on) return; this._punto = new THREE.Mesh(new THREE.CircleGeometry(1, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 0.5, 0.3), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); this._punto.userData.owNoShadow = true; this.ctx.scene.add(this._punto); }
+    this._punto.visible = !!on; if (!on) return;
+    const cam = this.ctx.camera, P = this.physics, h = P.raycast(cam.position, this._camDir.set(0, 0, -1).applyQuaternion(cam.quaternion), 90, P.MASK.WORLD | P.LAYER.ACTOR);
+    if (!h.hit) { this._punto.visible = false; return; }
+    this._punto.position.copy(h.point).addScaledVector(this._camDir, -0.02); this._punto.quaternion.copy(cam.quaternion); this._punto.scale.setScalar(0.006 + h.distance * 0.0016);
   }
 
   _queueShell(delay) {
@@ -631,7 +665,7 @@ export class WeaponSystem {
     const live = !input.frozen && input.enabled !== false && this.debugMode === null && !this.suspended;
     const anchor = this.viewmodel.anchor;
     const scoped = def.scope && this.adsProgress > 0.82;
-    if (anchor) anchor.visible = !this.suspended && !scoped;
+    if (anchor) anchor.visible = this.enVitrina || (!this.suspended && !scoped);
     ctx.config.adsFovScale = def.adsFov ?? 0.74;
     ctx.config.adsSensScale = def.scope ? def.adsFov * 1.1 : 0.65;
     st.ads = live ? input.ads || player?.adsRequested === true : this.debugMode === 'ads';
@@ -701,13 +735,14 @@ export class WeaponSystem {
     else if (st.speed > 3.2) base *= SPREAD_MODS.walking;
     if (st.sprint) base *= SPREAD_MODS.sprinting;
     if (st.airborne) base *= SPREAD_MODS.airborne;
+    if (def.bipode && st.crouch) base *= 0.6;
     return base * this.spreadScale;
   }
 
   lateUpdate(dt, ctx) {
     const vm = this.viewmodel;
     if (!vm) return;
-    vm.update(dt, this._state);
+    vm.update(dt, this._state); this._laser();
 
     // ---- muzzle flash / audio, now that the pose is final ---------------
     if (this._pendingShots > 0) {

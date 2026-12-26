@@ -83,6 +83,24 @@ Con un toque de **Z** les das la orden según lo que mirás. Si la mantenés, el
 
 **Golpe.** Con **F** pegás un culatazo. De frente saca 75 de vida, por la espalda mata.
 
+### Rangos y armería
+
+Cada batalla da experiencia, también en campaña: los puntos que hacés, un extra por ganar y más si la dificultad es Élite. Hay 16 rangos por facción, y cada uno desbloquea algo. Los accesorios se ganan aparte, con bajas de cada familia de armas. Todo queda guardado en el navegador.
+
+Se entra desde el menú, desde el despliegue (**Cambiar equipo**) o desde la pantalla final.
+
+| Se elige | Opciones |
+| --- | --- |
+| Arma principal y secundaria | 17 armas por facción: dos o tres variantes de cada una de las seis de base |
+| Accesorios | Mira (abierta, tubo, x3), boca (corta, larga, silenciador, compensador, cañón largo, choque), cargador (ampliado, rápido), agarre (vertical, angular, contrapeso, láser, bípode). Cada uno mejora algo y empeora otra cosa. |
+| Equipo (tecla G) | Granadas de fragmentación, incendiarias o de pulso, minas antitanque, carga adhesiva |
+| Mejora | Mochila, placas, botas livianas, camillero, temple, técnico |
+| Acabado | De fábrica, nocturno, condecorado |
+
+En Sabotaje no hay vehículos: si llevás minas o carga adhesiva, salís con granadas de fragmentación.
+
+### Aviones, armas fijas y vehículos
+
 En cada base hay una rampa con un avión, y en los puntos y las bases hay armas fijas. Las usan los dos bandos: también las del enemigo.
 
 | Avión | Armas |
@@ -134,7 +152,7 @@ Los bots ocupan los puestos libres. Si entrás a un vehículo que maneja un bot,
 | WASD, Shift, C, Espacio | moverse, correr, agacharse, saltar |
 | Mouse, clic derecho | disparar, apuntar |
 | R, 1, 2 o rueda | recargar, cambiar de arma |
-| G, H, Q | granada, granada de humo, habilidad de la clase |
+| G, H, Q | equipo (granada, mina o carga), granada de humo, habilidad de la clase |
 | Z | orden al escuadrón según lo que mirás; mantenida, rueda de órdenes |
 | Mantener E, F | levantar a un herido, golpe cuerpo a cuerpo |
 | T | cambiar de munición, a pie o en un vehículo |
@@ -159,6 +177,9 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/bots.js`: a quién mira cada bot y cuándo tira; manejo de tanques, exploradores y naves.
 - `src/battle/escuadron.js`: órdenes, formación, heridos y golpe. `src/hud/escuadron.js`: panel, rueda y marcas.
 - `src/battle/campana.js`: reglas de la campaña, sin nada de pantalla. `src/hud/campana.js`: menú, mapa de la guerra y partes.
+- `src/battle/arsenal.js`: rangos, armas, accesorios, equipo y mejoras, con sus números; sin nada de pantalla. `src/hud/armeria.js`: la pantalla, las insignias y el aviso de ascenso.
+- `src/battle/equipo.js`: qué hacen las granadas incendiarias y de pulso, las minas, la carga adhesiva y el misil guiado.
+- `src/weapons/taller.js`: arma las variantes y los accesorios deformando las seis armas de base.
 - `src/battle/tactica.js`: cubrirse y asomarse, caminar sin trabarse, habilidades de clase, esquivar vehículos.
 - `src/battle/nav.js`: caminos por mapa de distancias, con dos rodeos por punto y qué celdas dan cobertura.
 - `src/battle/fortificaciones.js`: trincheras (cavadas en el terreno) y búnkeres, y dónde se ubican.
@@ -178,6 +199,10 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/weapons/models.js`: las seis armas de cada bando y dónde van las manos, el cargador y la mira.
 - `tools/modelos/`: con qué se hacen los modelos (ver abajo).
 - El resto (`core`, `render`, `sky`, `physics`, `player`, `weapons`, `fx`, `audio`, `materials`) es el motor de [Claude-of-Duty](https://github.com/mshumer/Claude-of-Duty), de mshumer, con cambios. Licencia MIT, en `LICENSE-claude-of-duty`.
+
+## Lo que sigue
+
+`plan/guerra.html` es el plan de la guerra mundial por turnos con las diez facciones: se abre en el navegador y trae un simulador de cómo las fuerzas del mapa arman la batalla. `plan/tecnico.md` dice qué hay que tocar en el código.
 
 ## Modelos
 

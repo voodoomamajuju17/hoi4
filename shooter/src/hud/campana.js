@@ -5,7 +5,7 @@ import { FRENTES, COMPRAS, OPS, PAIS, nueva, operaciones, objetivo, mercado, com
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const may = (s) => s[0].toUpperCase() + s.slice(1);
 const COL = { EFE: '#8fd05c', ASC: '#ff6a5f', null: '#c9cec6' };
-const guarda = { lee(k) { try { return JSON.parse(localStorage.getItem('mag2100.' + k)); } catch { return null; } }, pone(k, v) { try { v == null ? localStorage.removeItem('mag2100.' + k) : localStorage.setItem('mag2100.' + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } } };
+export const guarda = { lee(k) { try { return JSON.parse(localStorage.getItem('mag2100.' + k)); } catch { return null; } }, pone(k, v) { try { v == null ? localStorage.removeItem('mag2100.' + k) : localStorage.setItem('mag2100.' + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } } };
 
 /* Costas de Magallanes en [longitud, latitud], a mano y simplificadas. */
 const TIERRA = [

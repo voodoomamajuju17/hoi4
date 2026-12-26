@@ -283,6 +283,9 @@ export const WEAPON_MATERIALS = {
     },
   ],
 };
+/** Accesorios (silenciador, empuñaduras, láser, bípode): el mismo anodizado que la mira, más claro para que se lea la forma. */
+WEAPON_MATERIALS.pieza = ['rubber', { ...WEAPON_MATERIALS.alu_fine[1], tint: c(0.36, 0.375, 0.39), roughness: [0.5, 0.08, 0.26], wearColor: 0x7d8288, three: { physical: true, specularIntensity: 0.4 } }];
+
 
 /**
  * Resolves and caches the weapon materials, plus the couple of custom

@@ -1,0 +1,42 @@
+# Guerra mundial 2100: notas técnicas
+
+El plan para leer está en `guerra.html`. Acá va lo que hay que tocar en el código, etapa por etapa. La batalla sigue siendo la de `src/battle/`; el mapa del mundo le pasa condiciones y recibe un resultado.
+
+## 1. Cualquiera contra cualquiera
+
+Hoy `'EFE'` y `'ASC'` están escritos a mano en 27 archivos; los que más tienen son `war.js`, `sabotaje.js`, `campana.js`, `arsenal.js` y `hud/index.js`. Son dos cosas mezcladas: el **bando** (quién ataca, qué base usa, qué refuerzos gasta) y la **facción** (nombre, modelos, voces, sistema propio).
+
+- Separarlas: `war.bandos = { A, B }`, y cada bando apunta a una ficha en `src/facciones/<TAG>.js`.
+- La ficha lleva nombre y gentilicio, colores (hoy en CSS con `body.asc`), clases, modelos por tipo de vehículo, nombres del arsenal, rangos, voces, y el sistema propio como un objeto con `arranca`, `paso`, `muere` y `texto`. Bioacero y Cómputo pasan a ser los dos primeros.
+- `modelos.js` y `weapons/models.js` cargan solo las facciones de la batalla y sueltan las de la anterior.
+- Sabotaje queda con atacante y defensor en lugar de Imperio y Comuna.
+- Red de seguridad: las pruebas de hoy tienen que dar igual antes y después, con los dos bandos.
+- Tercera facción de prueba: Neo Imperio Romano. Sus tanques, blindados, caza, bombardero y fortaleza ya existen en `.blend`; pasan por `tools/modelos/convertir.py` y `lista.py`. Los nombres de los huesos de torreta y cañón cambian de una facción a otra, y algunos modelos del Directorio no tienen esqueleto.
+
+## 2. Batallas con ejército
+
+`war.start({ cond })` ya recibe condiciones de la campaña (refuerzos, dueños de los puntos, niveles, vehículos presentes). Se amplía a un ejército por bando:
+
+```js
+cond = { A: { inf: 3, mot: 1, tan: 2, art: 1, avi: 1, flo: 0, uni: 0 }, B: { …, bun: 2, aa: 1 } }
+parte = { gana: 'A', A: { tan: 1, … }, B: { … } }   // lo que sobrevivió, vuelve al mapa
+```
+
+Los números de arranque son los del simulador de `guerra.html`. Topes por bando: 4 tanques, 3 exploradores, 2 aviones a la vez; el resto espera como repuesto. Los búnkeres y las armas fijas ya se ubican solos en cada mapa: hay que poder pedir menos.
+
+El mapa de mando reusa las órdenes del escuadrón (`escuadron.js`: ir a un punto, defender, atacar) aplicadas a los demás escuadrones del bando.
+
+## 3. El mundo
+
+- `src/mundo/reglas.js`, sin pantalla, igual que `campana.js`: así se pueden jugar cientos de guerras de prueba en segundos.
+- Mapa: `docs/enciclopedia_universal/mapa_2100.json` del mod, en la rama `claude/youthful-carson-7d9r1t`. Trae 34 países con contorno, capitales y superficie; Japón está aparte, entre los que pueden nacer. Falta partir los grandes y armar la lista de vecinos y pasos por mar.
+- Cada territorio: dueño, terreno (elige el mapa de batalla), recurso, construcciones y guarnición.
+- La batalla que no se juega se resuelve con las mismas fuerzas. La fórmula se calibra contra batallas de bots.
+- Rivales: puntaje por objetivo (debilidad, valor, distancia, tratados) más un rasgo por facción.
+- Guardado con número de versión, como la campaña.
+
+## 4 a 6. Facciones, terrenos y bestias
+
+Por facción: cuatro soldados detallados (`efe_infantes.py` y `asc_automata.py` sirven de base), seis armas en primera persona (`armas_*.py`; la armería saca las 17), armas fijas, nombres y voces. Las bestias del mod ya tienen modelo, salvo la de Albión, que no existe.
+
+Peso: `public/modelos` ocupa 27 MB con dos facciones. Por batalla se siguen bajando dos.

@@ -75,7 +75,7 @@ export function armarVisor(id) {
 /** Mallas de los dos bandos sobre el mismo esqueleto: se cuelgan juntas y se ve la del bando del jugador. */
 export class Pieles {
   constructor(modelos) {
-    this.bando = 'EFE'; this.lista = []; this.tris = 0;
+    this.modelos = modelos; this.bando = 'EFE'; this.lista = []; this.tris = 0;
     this.geos = { EFE: separar(modelos.m.EFE_armas), ASC: separar(modelos.m.ASC_armas) };
     this.mat = {
       EFE: modelos.material('EFE_armas', { glow: modelos.brillo.EFE, luz: 0xffb648 }),
@@ -88,12 +88,17 @@ export class Pieles {
       const g = this.geos[b][clave];
       if (!g) throw new Error('falta la pieza ' + b + ' ' + clave);
       const m = new THREE.Mesh(g, this.mat[b]);
-      m.name = b + '-' + clave; m.scale.set(ex, ey, ez);
+      m.name = b + '-' + clave; m.userData.base = g; m.scale.set(ex, ey, ez);
       // recibe la sombra del mundo pero no la tira; siempre está delante de la cámara
       m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; m.visible = b === this.bando;
       padre.add(m); this.lista.push(m);
       this.tris += g.index.count / 6;
     }
+  }
+
+  /** Acabado de las armas (no de los brazos): un tinte sobre el material de cada bando. */
+  acabado(A) {
+    for (const m of this.lista) { if (m.name.includes('-brazo')) continue; const b = m.name.slice(0, 3); m.material = A?.color ? (this.mat[b + A.n] ??= this.modelos.material(b + '_armas', { glow: this.modelos.brillo[b], luz: b === 'EFE' ? 0xffb648 : 0xffffff, variante: '-' + A.n, color: A.color, rug: A.rug })) : this.mat[b]; }
   }
 
   vestir(bando) { this.bando = bando; for (const m of this.lista) m.visible = m.name.startsWith(bando); }

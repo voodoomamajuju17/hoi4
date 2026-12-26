@@ -3,6 +3,7 @@ import { Arm, HAND_POSES } from './hands.js';
 import { buildClips, makeSampleResult } from './clips.js';
 import { triCount, mergeAll } from './geometry.js';
 import { ARMAS, armarVisor, Pieles } from './models.js';
+import { deformar, otroVisor, piezas } from './taller.js';
 import {
   Spring,
   Spring3,
@@ -319,22 +320,11 @@ export class Viewmodel {
     let tris = this.pieles.tris - antes;
 
     // El visor lo comparten los dos bandos: es geometría propia porque lleva vidrio, bafle y punto rojo.
-    const visor = armarVisor(id), bake = this.mats.lib?.bakeMasks?.bind(this.mats.lib) ?? null;
+    const visor = armarVisor(id);
     const base = visor.enCorredera ? parts.slide : new THREE.Object3D();
     if (!visor.enCorredera) { base.position.x = visor.x; group.add(base); }
-    const meshes = [];
-    for (const [matKey, geo] of visor.asm.build()) {
-      // desgaste en los cantos y mugre en los rincones, por vértice
-      if (bake) {
-        bake(geo, { wear: 1, grime: 1, ao: 1, edgeThreshold: 0.16, rng: this.rng });
-        const soft = matKey === 'rubber';
-        shapeMasks(geo, { wearAmp: soft ? 0.42 : 0.62, wearExp: soft ? 3.4 : 2.8, grimeAmp: 1.15, grimeExp: 1.25, aoAmp: 1.0, aoExp: 1.15 });
-      }
-      const mesh = new THREE.Mesh(geo, this.mats.get(matKey));
-      mesh.name = `${id}-visor-${matKey}`;
-      mesh.castShadow = false; mesh.receiveShadow = true; mesh.frustumCulled = false;
-      base.add(mesh); meshes.push(mesh); tris += triCount(geo);
-    }
+    const meshes = this._armar(visor.asm, base, `${id}-visor`);
+    for (const m of meshes) tris += triCount(m.geometry);
 
     // Seat the moving parts at their rest transforms.
     if (parts.magazine && n.magSeat) applyNode(parts.magazine, n.magSeat);
@@ -364,10 +354,46 @@ export class Viewmodel {
       magLen: A.magLen,
       shell: A.shell,
       lhandPose: id === 'pistol' ? 'cup' : 'clamp',
+      visor, fabrica: meshes.slice(), extra: null, clave: '',
     };
     this._fitSupportHand(entry);
     this.weapons.set(id, entry);
     return entry;
+  }
+
+  /** Pasa un conjunto a mallas, con desgaste en los cantos y mugre en los rincones por vértice. */
+  _armar(asm, padre, nombre) {
+    const bake = this.mats.lib?.bakeMasks?.bind(this.mats.lib) ?? null, L = [];
+    for (const [matKey, geo] of asm.build()) {
+      if (bake) {
+        bake(geo, { wear: 1, grime: 1, ao: 1, edgeThreshold: 0.16, rng: this.rng });
+        const soft = matKey === 'rubber';
+        shapeMasks(geo, { wearAmp: soft ? 0.42 : 0.62, wearExp: soft ? 3.4 : 2.8, grimeAmp: 1.15, grimeExp: 1.25, aoAmp: 1.0, aoExp: 1.15 });
+      }
+      const mesh = new THREE.Mesh(geo, this.mats.get(matKey));
+      mesh.name = `${nombre}-${matKey}`;
+      mesh.castShadow = false; mesh.receiveShadow = true; mesh.frustumCulled = false;
+      padre.add(mesh); L.push(mesh);
+    }
+    return L;
+  }
+
+  /** Deja el chasis `id` con los números y la forma de `def` (battle/arsenal.js): caño, cargador, mira y accesorios. */
+  montar(id, def) {
+    const w = this.weapons.get(id), F = def.forma, A = ARMAS[id]; w.def = def; w.clips = buildClips(w.nodos, def); if (!F) return w;
+    const clave = this.pieles.bando + JSON.stringify(F); if (clave === w.clave) return w; w.clave = clave;
+    const otro = !!F.mira, boca = A.boca[2] - F.canon;
+    for (const m of w.group.children) if (m.name.endsWith('-' + id + '.body')) m.geometry = m.name.startsWith(this.pieles.bando) ? deformar(m.userData.base, id, F, otro) : m.userData.base;
+    for (const m of w.parts.magazine?.children ?? []) if (m.userData.base) m.scale.set(...F.cargador);
+    w.magLen = A.magLen * F.cargador[1];
+    if (w.extra) { w.extra.removeFromParent(); w.extra.traverse((o) => o.geometry?.dispose()); }
+    const G = (w.extra = new THREE.Object3D()); w.group.add(G);
+    for (const m of w.fabrica) m.visible = !otro;
+    const V = otro ? otroVisor(id, F.mira) : w.visor; if (otro) this._armar(V.asm, G, `${id}-mira`);
+    w.optic = V.optica; w.sight.fromArray(V.sight);
+    const Z = piezas(id, F.piezas, boca, F.grueso); if (F.piezas.length) this._armar(Z.asm, G, `${id}-pieza`);
+    w.muzzle.set(A.boca[0], A.boca[1], boca - Z.avance);
+    return w;
   }
 
   /** Brazos y armas del bando del jugador. */
@@ -520,6 +546,7 @@ export class Viewmodel {
       cam.updateMatrixWorld();
       this.anchor.position.setFromMatrixPosition(cam.matrixWorld);
       this.anchor.quaternion.setFromRotationMatrix(cam.matrixWorld);
+      this.anchor.updateMatrix(); this.anchor.matrixWorld.copy(this.anchor.matrix);      // la boca del arma se lee antes de dibujar
       // Keep the viewmodel camera coincident with the world camera: the renderer
       // uses that to decide the gun can share the world's shadow cascades.
       vcam.position.copy(this.anchor.position);

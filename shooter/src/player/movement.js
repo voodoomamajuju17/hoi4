@@ -623,7 +623,7 @@ export class Movement {
       base *= lerp(1, MOVE.adsScale, clamp01(this.adsAmount));
     }
     base *= lerp(1, 0.6, clamp01(Math.abs(this.leanAmount)));
-    return base;
+    return base * (this.peso ?? 1);
   }
 
   _accelerateGround(h, wish, wishLen, rawInput) {

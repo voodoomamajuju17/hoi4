@@ -11,6 +11,8 @@ import { EFECTOS } from './efectos.js';
 import { MUNICION } from './municion.js';
 import { SABOTAJE } from './sabotaje.js';
 import { ESCUADRON } from './escuadron.js';
+import { EQUIPAMIENTO } from './equipo.js';
+import { ARSENAL } from './arsenal.js';
 
 /**
  * GUERRA — reglas de Conquista, daño, proyectiles, vehículos del jugador y las
@@ -31,10 +33,8 @@ export const CLASSES = {
   apoyo: { name: 'Apoyo', slots: ['lmg', 'pistol'], ability: 'Caja de campaña', abilityText: 'Cura y da munición a los que estén cerca', cd: 28 },
   tirador: { name: 'Tirador', slots: ['sniper', 'pistol'], ability: 'Marcar', abilityText: 'Señala a los enemigos a la vista por 9 s', cd: 20 },
 };
-export const WEAPON_NAMES = {
-  EFE: { rifle: 'Fusil Lenga-31', smg: 'Subfusil Coihue', lmg: 'Ametralladora Alerce', sniper: 'Carabina Cóndor', pistol: 'Pistola Ñire', launcher: 'Lanzacohetes Puma' },
-  ASC: { rifle: 'Fusil Norma-7', smg: 'Subfusil Turno', lmg: 'Ametralladora Cadena', sniper: 'Rifle Teodolito', pistol: 'Pistola Remache', launcher: 'Lanzacohetes Martillo' },
-};
+/** Nombre de las armas reglamentarias (las que usan los bots). */
+export const WEAPON_NAMES = Object.fromEntries(['EFE', 'ASC'].map((t) => [t, Object.fromEntries(['rifle', 'smg', 'lmg', 'sniper', 'pistol', 'launcher'].map((b) => [b, ARSENAL[b].n[t]]))]));
 export const BIO_TIERS = [
   { at: 5, name: 'Fundiciones de Bioacero', text: 'blindaje +6 %' },
   { at: 10, name: 'Industria del Bioacero', text: 'blindaje +11 % y curación' },
@@ -47,7 +47,7 @@ const SURN = ['Quiroga', 'Mansilla', 'Oyarzún', 'Barría', 'Vera', 'Cárcamo', 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _o = new THREE.Vector3(), _q = new THREE.Quaternion(), _Z = new THREE.Vector3(0, 0, -1);
 
 const _POLVO = new THREE.Color(0.3, 0.25, 0.18);
-const EXPLOTA = new Set(['Granada', 'Cañón', 'Cohete', 'Explosión', 'Vehículo', 'Artillería', 'Bomba', 'Misil']);
+const EXPLOTA = new Set(['Mina', 'Carga adhesiva', 'Granada', 'Cañón', 'Cohete', 'Explosión', 'Vehículo', 'Artillería', 'Bomba', 'Misil']);
 const CLASE = { avion: Avion, mg: Fija, aa: Fija, obus: Fija };
 /** Por proyectil: con qué nombre mata y qué explosión hace. */
 const PROY = { granada: ['Granada', 'granada'], obus: ['Cañón', 'obus'], cohete: ['Cohete', 'cohete'], proyectil: ['Artillería', 'artilleria'], bomba: ['Bomba', 'bomba'], misil: ['Misil', 'cohete'] };
@@ -58,7 +58,7 @@ export class WarSystem {
 
   constructor() {
     this.soldiers = []; this.vehicles = []; this.flags = []; this.flagById = {}; this.squads = [];
-    this.projectiles = []; this.crates = []; this.humos = [];
+    this.projectiles = []; this.crates = []; this.humos = []; this.minas = []; this.fuegos = [];
     this.running = false; this.over = null; this.time = 0;
     this.bio = { value: 0, tier: 0, rate: 0 };
     this.comp = { cap: 1, use: 0, load: 0, penalty: 0 };
@@ -93,7 +93,7 @@ export class WarSystem {
     this.weapons.onLaunch = (def, origin, dir) => {
       _v.copy(origin);
       const M = this.weapons.muni ?? {};
-      this.launch({ kind: 'cohete', pos: _v, dir, speed: M.speed ?? 95, dmg: M.dano ?? 360, r: M.r ?? 4.6, onda: M.onda, team: this.me.team, owner: this.me, grav: 3 });
+      const k = def.damage / 360; this.launch({ kind: 'cohete', pos: _v, dir, speed: (M.speed ?? 95) * (def.cohete ?? 1), dmg: (M.dano ?? 360) * k, r: (M.r ?? 4.6) * k ** 0.4, onda: M.onda && M.onda * k ** 0.6, team: this.me.team, owner: this.me, grav: def.guiado ? 0 : 3, hilo: !!def.guiado });
       this.sound('rocket', this.me.pos, true);
       // rebufo por atrás del tubo y polvo que levanta alrededor
       for (let i = 0; i < 7; i++) this.humo(_v.copy(origin).addScaledVector(dir, -1.6 - i * 0.4), 0.7, { vel: _d.copy(dir).multiplyScalar(-11 + i), gris: 0.6, vida: 1.6, alfa: 0.4, freno: 3 });
@@ -167,7 +167,7 @@ export class WarSystem {
     for (const f of this.flags) { f.group.removeFromParent(); f.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
     for (const p of this.projectiles) p.mesh.visible = false;
     for (const c of this.crates) c.mesh.removeFromParent();
-    this.soldiers = []; this.vehicles = []; this.flags = []; this.projectiles = []; this.crates = []; this.humos.length = 0; this.squads = [];
+    this._limpiaEquipo(); this.soldiers = []; this.vehicles = []; this.flags = []; this.projectiles = []; this.crates = []; this.humos.length = 0; this.squads = [];
     this.running = false; this._quitaBomba(); this.sab = this.cine = null; this.accion = this.auxilio = this.esc = null; this._ocupado = this._ocAux = this._ocSab = false; if (this.me) this.me.caido = null;
     this.setPlayerActive(false);
   }
@@ -283,7 +283,7 @@ export class WarSystem {
     this._flagsStep(dt, animate); this._sabPaso(dt, animate); this._escPaso(dt);
     this._economy(dt); if (this._fuego.length) this._fuegoPaso(dt);
     this._crates(dt);
-    this._cortinas(dt); this._ardiendo(dt);
+    this._cortinas(dt); this._ardiendo(dt); if (this.minas.length || this.fuegos.length) this._equipoPaso(dt);
     this._baseGuard(dt);
     if (!this.over && !this.sab) {
       const loser = this.tickets.EFE <= 0 ? 'EFE' : this.tickets.ASC <= 0 ? 'ASC' : null;
@@ -416,9 +416,9 @@ export class WarSystem {
   _playerHit(e) {
     const t = e.target;
     if (t.team === this.me.team) return;
-    if (t.isVehicle) { const a = e.amount * t.def.armor.bullet * (this.weapons.muni?.veh ?? 1); t.damage(a, this.me); this.ctx.events.emit('war:hit', { vehicle: true, weak: a < 3, kill: !t.alive }); return; }
+    if (t.isVehicle) { const a = e.amount * t.def.armor.bullet * (this.weapons.muni?.veh ?? 1) * (this.weapons.current?.blindaje ?? 1); t.damage(a, this.me); this.ctx.events.emit('war:hit', { vehicle: true, weak: a < 3, kill: !t.alive }); return; }
     if (this.weapons.muni?.fuego) { t.fuego = this.weapons.muni.fuego; t.fuegoDe = this.me; }
-    this.hurt(t, e.amount, this.me, WEAPON_NAMES[this.me.team][this.weapons.activeId], e.headshot);
+    this.hurt(t, e.amount, this.me, this.weapons.current.label, e.headshot);
   }
 
   hurt(t, amount, by, how, head = false, from = null) {
@@ -428,7 +428,7 @@ export class WarSystem {
     if (t.isPlayer) {
       t.golpeT = this.time;
       this._lastBy = by; this._lastHow = how; this._lastHead = head;
-      this.player.applyDamage(amount * 0.8, from ?? by?.pos ?? null);
+      this.player.applyDamage(amount * 0.8 * (t.mej?.dano ?? 1), from ?? by?.pos ?? null);
       return;
     }
     t.hp -= amount; t.regenT = 0;
@@ -580,7 +580,7 @@ export class WarSystem {
   _disparoJugador() {
     const cam = this.ctx.camera, h = this.phys.raycast(cam.position, _d.set(0, 0, -1).applyQuaternion(cam.quaternion), 160, this.phys.MASK.WORLD);
     this._suprime(cam.position, _w.copy(cam.position).addScaledVector(_d, h.hit ? h.distance : 160), this.me.team);
-    this.ruido(this.me.pos, this.me.team, this.weapons.activeId === 'pistol' ? 40 : 75);
+    this.ruido(this.me.pos, this.me.team, this.weapons.current?.suppressed ? 20 : this.weapons.activeId === 'pistol' ? 40 : 75);
   }
 
   _nearMiss(a, b) {
@@ -591,7 +591,7 @@ export class WarSystem {
     const t = clamp(_v.copy(p).sub(a).dot(_d), 0, L);
     if (t < 4) return;
     const m = _v.copy(a).addScaledVector(_d, t).distanceTo(p);
-    if (m < 2.2) { this.player.addSuppression?.(0.06 * (1 - m / 2.2)); if (this.time - (this._wz ?? 0) > 0.07) { this._wz = this.time; this.audio.play?.('whizz', _v, { miss: m, noDelay: true }); } }
+    if (m < 2.2) { this.player.addSuppression?.(0.06 * (1 - m / 2.2) * (this.me.mej?.temple ?? 1)); if (this.time - (this._wz ?? 0) > 0.07) { this._wz = this.time; this.audio.play?.('whizz', _v, { miss: m, noDelay: true }); } }
   }
 
   /* ====================================================== proyectiles */
@@ -622,12 +622,12 @@ export class WarSystem {
     for (const k in this.pool) for (let i = 0; i < 4; i++) { const g = this._mk(k); g.visible = false; this.pool[k].push(g); }
   }
 
-  launch({ kind, pos, dir, speed, dmg, r, team, owner, grav = 0, from = null, inherit = null, fuse = 9, caida = null, vuelo = 0, sigue = null, onda, humo, racimo, how }) {
+  launch({ kind, pos, dir, speed, dmg, r, team, owner, grav = 0, from = null, inherit = null, fuse = 9, caida = null, vuelo = 0, sigue = null, onda, humo, racimo, how, efecto = null, hilo = false }) {
     const mesh = this.pool[kind].find((g) => !g.visible) ?? this.pool[kind][this.pool[kind].push(this._mk(kind)) - 1];
     mesh.visible = true; mesh.position.copy(pos);
     const vel = new THREE.Vector3().copy(dir).multiplyScalar(speed);
     if (inherit) vel.addScaledVector(inherit, 0.6);
-    this.projectiles.push({ kind, mesh, pos: pos.clone(), vel, dmg, r, team, owner, grav, from, t: 0, fuse, trail: 0, caida: caida && caida.clone(), vuelo, sigue, onda, humo, racimo, how });
+    this.projectiles.push({ kind, mesh, pos: pos.clone(), vel, dmg, r, team, owner, grav, from, t: 0, fuse, trail: 0, caida: caida && caida.clone(), vuelo, sigue, onda, humo, racimo, how, efecto, hilo });
   }
 
   throwGrenade(who, from, at, kind = 'granada') {
@@ -649,11 +649,12 @@ export class WarSystem {
         const s0 = p.vel.length(); _d.copy(p.sigue.pos).addScaledVector(p.sigue.vel, 0.15).sub(p.pos); _d.y += p.sigue.def.fly ? 0 : 1; _d.normalize(); _w.copy(p.vel).multiplyScalar(1 / s0);
         const a = Math.acos(clamp(_w.dot(_d), -1, 1)); if (a > 1.3) p.sigue = null; else if (a > 1e-3) p.vel.copy(_w.lerp(_d, Math.min(1, (1.7 * dt) / a)).normalize()).multiplyScalar(s0);
       }
+      if (p.hilo) this._guia(p, dt);
       const sp = p.vel.length(), step = sp * dt;
       let boom = p.t > p.fuse, direct = null;
       if (step > 1e-4 && !boom) {
         _d.copy(p.vel).multiplyScalar(1 / sp);
-        let mask = p.kind === 'granada' ? P.MASK.WORLD : P.MASK.WORLD | P.LAYER.ACTOR | (p.team !== this.me.team ? P.LAYER.PLAYER : 0);
+        let mask = p.kind === 'granada' && p.efecto !== 'adhesiva' ? P.MASK.WORLD : P.MASK.WORLD | P.LAYER.ACTOR | (p.team !== this.me.team ? P.LAYER.PLAYER : 0);
         const off = [];
         if (p.from) off.push(p.from.collider);
         if (p.owner?.isBot) off.push(p.owner.cBody, p.owner.cHead);
@@ -666,7 +667,8 @@ export class WarSystem {
           if (h.hit && h.actor?.isBot && h.actor.team === p.team) off.push(h.actor.cBody, h.actor.cHead); else break;
         }
         if (h.hit) {
-          if (p.kind === 'granada') {
+          if (p.efecto === 'adhesiva' && (!h.actor || h.actor.isVehicle)) this._pegada(p, h);
+          else if (p.kind === 'granada') {
             p.pos.copy(h.point).addScaledVector(h.normal, 0.07);
             const vn = p.vel.dot(h.normal);
             p.vel.addScaledVector(h.normal, -1.42 * vn).multiplyScalar(0.62);
@@ -677,6 +679,7 @@ export class WarSystem {
           }
         } else p.pos.addScaledVector(p.vel, dt);
       }
+      if (p.pega) this._pegada(p);
       if (this.world.map.sea != null && !this.world.map.ice && p.pos.y < this.world.map.sea) boom = true;
       p.mesh.position.copy(p.pos);
       if (p.kind !== 'granada') p.mesh.quaternion.setFromUnitVectors(_Z, _d.copy(p.vel).normalize());
@@ -686,6 +689,7 @@ export class WarSystem {
         p.mesh.visible = false;
         this.projectiles.splice(i, 1);
         if (p.humo) { const S = this.sueloDe(p.pos); this.cortina(_v.copy(p.pos).setY(Math.max(S.y, p.pos.y - 1.5)), p.humo, p.kind === 'granada' ? 17 : 21); if (p.kind === 'granada') continue; }
+        if (p.efecto && this._efectoGranada(p)) continue;
         if (p.racimo) this.racimo(p.pos, p.racimo, p.team, p.owner);
         const [h0, tipo] = PROY[p.kind], how = p.how ?? h0;
         if (direct) { direct.damage(p.dmg * (p.kind === 'cohete' && direct.kind === 'tanque' ? 0.95 : 1), p.owner); if (p.owner?.isPlayer) { this.ctx.events.emit('war:hit', { vehicle: true, kill: !direct.alive }); this.audio.ui?.('hitmarker', 1); } }
@@ -922,11 +926,10 @@ export class WarSystem {
     if (this.over || me.alive || (this.sab && this.tickets[me.team] <= 0)) return false;
     const o = this.spawnOptions().find((q) => q.id === where) ?? this.spawnOptions()[0];
     if (!o.ok) return false;
-    me.cls = cls; me.alive = true; me.caido = null; me.nades = 2; me.humos = 1; me.abilityCd = 0; me.killer = null; me.chute = false; this._lastBy = null;
+    me.cls = cls; me.alive = true; me.caido = null; me.humos = 1; me.abilityCd = 0; me.killer = null; me.chute = false; this._lastBy = null;
     me.safeUntil = this.time + 2.2;
     this.player.health.reset(true);
-    this.weapons.setLoadout(CLASSES[cls].slots, WEAPON_NAMES[me.team], me.team);
-    this.weapons.setTeam?.(me.team);
+    this._equipar(cls);
     const enV = o.vehicle ?? o.m?.vehicle; if (enV) { me.pos.copy(enV.pos); this.enterVehicle(me, enV); this.ctx.events.emit('war:spawned', {}); return true; }
     const p = { x: o.x, z: o.z };
     const key = o.id === 'base' ? me.team : o.id;
@@ -946,6 +949,7 @@ export class WarSystem {
 
   _playerActions(dt) {
     const me = this.me, input = this.ctx.input;
+    this.player.movement.peso = (me.mej?.vel ?? 1) * (this.weapons.current?.vel ?? 1);
     if (me.chute) {
       const m = this.player.movement;
       if (m.grounded) me.chute = false; else if (m.velocity.y < -7) m.velocity.y = -7;
@@ -988,7 +992,8 @@ export class WarSystem {
       _w.set(0, 0, -1).applyQuaternion(this.ctx.camera.quaternion);
       _v.copy(this.ctx.camera.position).addScaledVector(_w, 0.5);
       _w.y += 0.18; _w.normalize();
-      this.launch({ kind: 'granada', pos: _v, dir: _w, speed: 19, dmg: 135, r: 7.5, team: me.team, owner: me, grav: 14, fuse: this._tiraH ? 1.8 : 2.8, humo: this._tiraH ? 7 : 0, inherit: this.player.movement.velocity }); this._tiraH = false;
+      if (this._tiraH) this.launch({ kind: 'granada', pos: _v, dir: _w, speed: 19, dmg: 0, r: 0, team: me.team, owner: me, grav: 14, fuse: 1.8, humo: 7, inherit: this.player.movement.velocity }); else this._tiraEquipo(_v, _w);
+      this._tiraH = false;
       this.weapons.viewmodel?.recPos && this.player.addKick?.(-0.02, 0.01, 0);
     }
     if ((input.pressed('KeyQ') || this.touchAbility) && me.abilityCd <= 0) { this.touchAbility = false; this._ability(); }
@@ -1015,7 +1020,7 @@ export class WarSystem {
       if (!n) { me.abilityCd = 3; return this.note('Nadie a la vista', ''); }
       me.score += n * 15; this.note(n === 1 ? 'Un enemigo marcado' : n + ' enemigos marcados', '+' + n * 15);
     }
-    me.abilityCd = C.cd;
+    me.abilityCd = me.abilityMax = C.cd * (me.mej?.cd ?? 1);
   }
 
   _crate(s) {
@@ -1038,7 +1043,7 @@ export class WarSystem {
       if (c.tick > 0) continue;
       c.tick = 1;
       for (const s of this.soldiers) if (s.alive && !s.vehicle && s.team === c.team && s.pos.distanceTo(c.pos) < 6) {
-        if (s.isPlayer) { this.player.heal(16); for (const w of this.weapons.states.values()) w.reserve = Math.min(w.def.reserve, w.reserve + Math.ceil(w.def.magSize * 0.34)); if (c.t % 8 < 1.01) { s.nades = Math.min(2, s.nades + 1); s.humos = 1; } }
+        if (s.isPlayer) { this.player.heal(16); for (const w of this.weapons.states.values()) w.reserve = Math.min(w.def.reserve, w.reserve + Math.ceil(w.def.magSize * 0.34)); if (c.t % 8 < 1.01) { s.nades = Math.min(s.nadesMax ?? 2, s.nades + 1); s.humos = 1; } }
         else s.hp = Math.min(100, s.hp + 16);
       }
     }
@@ -1117,4 +1122,4 @@ export class WarSystem {
   dispose() { this.stop(); this.group.removeFromParent(); }
 }
 
-Object.assign(WarSystem.prototype, EFECTOS, MUNICION, SABOTAJE, ESCUADRON);
+Object.assign(WarSystem.prototype, EFECTOS, MUNICION, SABOTAJE, ESCUADRON, EQUIPAMIENTO);
