@@ -384,7 +384,7 @@ export class Vehicle {
       if (brazo) {                                   // el brazo compensa además lo que se movió el casco
         const c = y - (s.y - t.z * s.p + t.x * s.r), L = Math.sign(t.x) * 0.5;
         B[brazo].quaternion.premultiply(_q.setFromAxisAngle(_u.set(0, 0, 1), clamp(c / L, -0.4, 0.4)));
-      } else b.position.y += y;
+      } else b.position.y = (M.clips.move?.t.includes(M.idx[k]) ? b.position.y : this._r0[k].p.y) + y;          // si el clip no repone la altura, se parte de la de reposo
     }
   }
 

@@ -5,32 +5,10 @@ import { EFE } from './EFE.js';
 import { NRE } from './NRE.js';
 
 /**
- * Las siete facciones que todavía pelean con modelos prestados, y las anarquías.
+ * Las cinco facciones que todavía pelean con modelos prestados, y las anarquías.
  * tinte: a pinta el color principal del modelo base (verde, rojo o blanco), b los detalles, c multiplica lo neutro.
  */
 
-export const FCU = derivar(EFE, {
-  id: 'FCU', name: 'Unión Libre Corporativa', short: 'FCU', pais: 'la Unión', gente: 'Los contratistas de la Unión', lema: 'Cada punto tomado paga dividendos. Cuando la caja se llena, llegan refuerzos contratados.',
-  color: '#4d69cf', hud: '#8ea6ff', claro: '#a9bbff', oscuro: '#25409c', fondo: '#1c2750', acento: '#6f8bf0', boton: ['#4d69cf', '#fff'], luz: 0x7fb0ff,
-  dibujo: '<path d="M12 30V20M18 30v-6M24 30V17M30 30V12M11 15l7 2 6-6 6-1"/>', insignia: { galon: 'barra', pieza: 'engranaje' },
-  tinte: { a: 0x2a3550, b: 0x8e959f, c: 0xe9eefc }, base: 'contenedores', caja: ['dark', 'glowW'], marca: 'white', helipuerto: 'glowW', voz: 5,
-  trato: 'Ctta. ', nombres: ['Rourke', 'Halvorsen', 'Price', 'Osei', 'Navarro', 'Whitaker', 'Boone', 'Delgado', 'Mercer', 'Quill', 'Hayes', 'Stroud', 'Kessler', 'Ortega', 'Doyle', 'Vance', 'Tully', 'Marsh', 'Coyle', 'Pruitt', 'Lang'],
-  vehiculos: ['Dividendo', 'Cobrador', 'Bono', 'Mercado Negro', 'Ametralladora Cláusula', 'Antiaéreo Póliza', 'Obús Embargo'],
-  armas: ['Meridian M4', 'Acreedor', 'Pasante', 'Viático', 'Desalojo', 'Contrato', 'Anticipo', 'Monopolio', 'Auditor', 'Balance', 'Obsidiana', 'Quiebra', 'Multa', 'Blue Chip', 'Propina', 'Soborno', 'Comisión'],
-  rangos: ['A prueba', 'Contratista', 'Contratista fijo', 'Agente', 'Agente principal', 'Supervisor', 'Supervisor de zona', 'Coordinador', 'Gerente de turno', 'Gerente', 'Gerente regional', 'Director', 'Director general', 'Vicepresidente', 'Presidente', 'Accionista mayoritario'],
-  radio: { sigue: ['Te sigo. Va a la factura.', 'Con vos, jefe.'], punto: ['Vamos a {x}.', 'Adquirimos {x}.'], defiende: ['{x} es un activo. Se cuida.', 'Aguantamos {x}.'], ataca: ['Blanco presupuestado.', 'Fuego sobre {x}.'], abatido: ['Cuenta cerrada.', 'Uno menos.'], gracias: ['Te debo una. Por escrito.', 'Gracias.'], libre: ['Trabajo por mi cuenta.'] },
-  /** Dividendos: cada punto paga; con la caja llena, refuerzos. */
-  sistema: (war, t) => ({
-    value: war.ejer ? 0 : 20, pagos: 0, marcas: [],
-    paso(dt) {
-      this.value += (0.3 + 0.4 * war.held[t]) * dt; if (this.value < 100) return;
-      this.value -= 100; this.pagos++; refuerza(war, t, 6); war.brilla(t, 2, 2, 2);
-      if (war.sab) { this.value = 0; return; } war.anuncia(t, 'Refuerzos contratados', war.me.team === t ? 'Los dividendos pagaron 6 refuerzos más' : 'La Unión pagó 6 refuerzos más. Sacale puntos y se queda sin caja');
-    },
-    barra() { return { texto: `Dividendos ${Math.floor(this.value)} %`, k: this.value / 100 }; },
-    pista: (f, d) => (d === t ? 'Suma dividendos para la Unión' : null),
-  }),
-});
 
 export const HSN = derivar(EFE, {
   id: 'HSN', name: 'Nación de Alta Mar', short: 'HSN', pais: 'Alta Mar', gente: 'La marinería de Alta Mar', lema: 'Vive de la red: con cada punto unido toma los siguientes más rápido, y con tres se repara sola.',
@@ -144,29 +122,6 @@ export const ZAL = derivar(EFE, {
   }),
 });
 
-export const ZJP = derivar(ASC, {
-  id: 'ZJP', name: 'Shogunato de los Astilleros', short: 'ZJP', pais: 'el Shogunato', gente: 'Los samuráis de acero del Shogunato', lema: 'Giri: las Casas prestan tropa cada tanto. Tomá un punto a tiempo y la deuda queda saldada; si no, se la cobran.',
-  color: '#b8385a', hud: '#ff6f95', claro: '#ff93af', oscuro: '#86183a', fondo: '#47142a', acento: '#d64a71', boton: ['#b8385a', '#fff'], luz: 0xff5a86,
-  dibujo: '<path d="M9 13q12 4 24 0M12 19h18M15 14v19M27 14v19"/>', insignia: { galon: 'barra', pieza: 'aguila' },
-  tinte: { a: 0xa52f4e, b: 0xc9a24a, c: 0x7d7788 }, base: 'contenedores', caja: ['dark', 'glowR'], marca: 'red', helipuerto: 'glowR',
-  trato: 'Ronin ', nombres: ['Mori', 'Kanemura', 'Sakaguchi', 'Akabane', 'Amano', 'Minase', 'Tachibana', 'Shimizu', 'Kuroda', 'Hayashi', 'Oda', 'Nagai', 'Uesugi', 'Ishida', 'Murata', 'Okita', 'Saitō', 'Honda', 'Date', 'Fujii', 'Endō'],
-  vehiculos: ['Kabuto', 'Kitsune', 'Tonbo', 'Hayabusa', 'Ametralladora Hachi', 'Antiaéreo Tsuru', 'Obús Raijin'],
-  armas: ['Katana-4', 'Nodachi', 'Tantō', 'Shuriken', 'Oni', 'Taiko', 'Shamisen', 'Daibutsu', 'Yumi', 'Kyūdō', 'Fuji', 'Raiden', 'Kunai', 'Kamikaze', 'Hanko', 'Kabuki', 'Semi'],
-  rangos: ['Ashigaru', 'Ronin', 'Kenin', 'Gokenin', 'Samurái', 'Samurái mayor', 'Hatamoto', 'Hatamoto mayor', 'Karō', 'Taishō menor', 'Taishō', 'Daimyō menor', 'Daimyō', 'Gran Daimyō', 'Shikken', 'Brazo de la Shōgun'],
-  radio: { sigue: ['A su lado.', 'Lo sigo.'], punto: ['Marcha a {x}.', 'Por {x} y por la Casa.'], defiende: ['{x} se guarda con la vida.', 'Defensa de {x}.'], ataca: ['Será cortado.', 'Prioridad: {x}.'], abatido: ['Un corte.', 'Honor cumplido.'], cae: ['Armadura rota.', 'Caí de pie.'], gracias: ['Queda en deuda mi Casa.'], libre: ['Sin señor, sin rumbo.'], muerto: ['{x} saldó su deuda.'], voy: ['Voy a su lado.', 'Resista.'], arriba: ['De pie, guerrero.'], vuelve: ['Vuelvo a las filas.'] },
-  /** Giri: cada 80 s una Casa presta 9 refuerzos. Con un punto tomado en 70 s queda saldado; si no, cobra 11. */
-  sistema: (war, t) => ({
-    T: 45, vence: -1, marcas: [], casa: 0, get debe() { return this.vence > 0; }, get pulso() { return this.debe ? 0.84 : 0.9; }, get dispersion() { return this.debe ? 0.88 : 1; },
-    punto(f, d) { if (d === t && this.debe) { this.vence = -1; this.T = 60; war.brilla(t, 1, 1, 2.4); war.anuncia(t, 'Deuda saldada', war.me.team === t ? `${f.name} vale lo que debíamos` : 'El Shogunato pagó su favor con un punto'); } },
-    paso(dt) {
-      if (war.sab) return; this.T -= dt; if (this.T > 0) return;
-      if (this.debe) { this.vence = -1; this.T = 60; refuerza(war, t, -11); war.brilla(t, 1, 1, 2.4); war.anuncia(t, 'Se cobran la deuda', war.me.team === t ? 'La Casa retira 11 refuerzos' : 'El Shogunato no cumplió: pierde 11 refuerzos'); return; }
-      this.vence = 1; this.T = 70; refuerza(war, t, 9); war.brilla(t, 2.6, 2.6, 4); war.anuncia(t, `Favor de la Casa ${['Kanemura', 'Sakaguchi', 'Akabane'][this.casa++ % 3]}`, war.me.team === t ? '9 refuerzos prestados. Tomá un punto en 70 segundos o se los cobran con interés' : 'El Shogunato recibió 9 refuerzos prestados');
-    },
-    barra() { return this.debe ? { texto: `Deuda: ${Math.ceil(this.T)} s`, k: clamp01(this.T / 70), alerta: this.T < 20 } : { texto: `Próximo favor ${Math.ceil(Math.max(0, this.T))} s`, k: 1 - clamp01(this.T / 60) }; },
-    pista(f, d) { return d === t || !this.debe ? null : 'Tomarlo salda la deuda del Shogunato'; },
-  }),
-});
 
 /** Las anarquías: no se eligen en el menú. En el mapa del mundo defienden lo suyo con una guarnición y no conquistan nada. */
 export const ANA = derivar(EFE, {

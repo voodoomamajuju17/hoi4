@@ -77,7 +77,7 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 - **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo; la larga no tiene límite y gana el primero que llega a 18 territorios.
 - **El terreno** es el de la batalla suelta: costa, nieve o ciudad. Cada territorio tiene siempre la misma hora y el mismo clima.
 
-Imperio, Comuna y Roma tienen modelos propios. Las otras siete y las anarquías usan esos mismos modelos recoloreados, con nombres, voces y sistema propios.
+Imperio, Comuna, Roma, la Unión y el Shogunato tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos. Las otras cinco y las anarquías usan los de alguna de las tres primeras recoloreados, con nombres, voces y sistema propios.
 
 ### Campaña
 
@@ -232,7 +232,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
 - `src/battle/fortaleza.js`: el plano de la Dialéctica, sala por sala. `src/battle/interior.js`: su luz, puertas, carteles, reactor y casco.
-- `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `nuevas.js` tiene las siete que pelean con modelos recoloreados y las anarquías.
+- `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `nuevas.js` tiene las cinco que pelean con modelos recoloreados y las anarquías. `derivar.js` arma una ficha a partir de otra: si trae sus propias `piezas`, usa sus propios modelos.
 - `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
 - `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
 - `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.
@@ -261,11 +261,15 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Tractor T-90 Comunal, Centinela, Vector | `ASC_tanque_medio`, `ASC_centinela`, `ASC_apoyo_cercano` |
 | Carancho, Saeta | `EFE_apoyo_cercano`, `ASC_caza` |
 | Legionario, Cursus, Aquila, Fulmen | `NRE_tanque_medio`, `NRE_motorizada`, `NRE_apoyo_cercano`, `NRE_caza` |
+| Dividendo, Cobrador, Bono, Mercado Negro | `FCU_tanque_medio`, `FCU_motorizada`, `FCU_apoyo_cercano`, `FCU_caza` |
+| Kabuto, Kitsune, Tonbo, Hayabusa | `ZJP_tanque_medio`, `ZJP_blindado_ligero`, `ZJP_apoyo_cercano`, `ZJP_caza` |
+| Contratistas de la Unión | modelados de cero sobre `FCU_infanteria`, `FCU_marina` y `FCU_montana` (`fcu_contratistas.py`) |
+| Samuráis del Shogunato | modelados de cero sobre `ZJP_infanteria` y `ZJP_montana` (`zjp_samurais.py`) |
 | Legionarios de Roma | modelados de cero sobre `NRE_infanteria` y `NRE_montana` (`nre_legionarios.py`) |
 | Casco de la Dialéctica | `ASC_fortaleza` |
-| Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py`, `fijas_efe.py`, `fijas_asc.py`, `fijas_nre.py`) |
+| Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py`, `fijas_efe.py`, `fijas_asc.py`, `fijas_nre.py`, `fijas_fcu.py`, `fijas_zjp.py`) |
 | Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
-| Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py`, `armas_nre.py`) |
+| Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py`, `armas_nre.py`, `armas_fcu.py`, `armas_zjp.py`) |
 
 El tren de aterrizaje de las naves se agrega en el juego porque en el mod siempre vuelan. Los vehículos quemados del mapa usan los mismos modelos. Terreno, edificios, árboles y sonidos se generan por código:
 
@@ -277,7 +281,7 @@ Para rehacer `public/modelos/` hace falta el mod completo (rama `claude/youthful
 
 ```bash
 cd tools/modelos
-python volcar_blend.py <mod> <volcado> ASC_tanque_medio ASC_centinela
+python volcar_blend.py <mod> <volcado> ASC_tanque_medio ASC_centinela FCU_tanque_medio FCU_motorizada FCU_caza ZJP_tanque_medio ZJP_blindado_ligero ZJP_caza
 python hornear_shooter.py <mod> asc_automata <volcado>/ASC_automata 2048 4
 python hornear_shooter.py <mod> efe_infantes <volcado>/EFE_infantes 2048 4
 python hornear_shooter.py <mod> armas_efe <volcado>/EFE_armas 2048 4
@@ -287,6 +291,12 @@ python hornear_shooter.py <mod> fijas_asc <volcado>/ASC_fijas 2048 4
 python hornear_shooter.py <mod> nre_legionarios <volcado>/NRE_legionarios 2048 4
 python hornear_shooter.py <mod> armas_nre <volcado>/NRE_armas 2048 4
 python hornear_shooter.py <mod> fijas_nre <volcado>/NRE_fijas 2048 4
+python hornear_shooter.py <mod> fcu_contratistas <volcado>/FCU_contratistas 2048 4
+python hornear_shooter.py <mod> armas_fcu <volcado>/FCU_armas 2048 4
+python hornear_shooter.py <mod> fijas_fcu <volcado>/FCU_fijas 2048 4
+python hornear_shooter.py <mod> zjp_samurais <volcado>/ZJP_samurais 2048 4
+python hornear_shooter.py <mod> armas_zjp <volcado>/ZJP_armas 2048 4
+python hornear_shooter.py <mod> fijas_zjp <volcado>/ZJP_fijas 2048 4
 python convertir.py <mod> ../../public/modelos --volcado <volcado>
 ```
 

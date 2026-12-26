@@ -41,7 +41,7 @@ El mapa de mando reusa las órdenes del escuadrón (`escuadron.js`: ir a un punt
 - `src/mundo/mapa.js` sale de `tools/mundo/partir.py`: 64 territorios con contorno, terreno, recursos, vecinos por tierra y pasos por mar.
 - `src/mundo/reglas.js` tiene todo el juego de tablero. El estado `G` es un objeto que se guarda como texto, con versión. `terminar()` cierra el turno y `sigue()` avanza a los rivales; frena en `G.asalto` cuando atacan al jugador.
 - Una batalla es `{ por, contra, de, a, E, D, mapa }`. `condiciones(G, B)` la convierte en el `cond` de `war.start`, con `cielo` (hora y clima del territorio) y `nombres` (los puntos, sin apellido de Magallanes). Vuelve por `peleada()` o `delegar()`.
-- `src/facciones/nuevas.js`: siete facciones y las anarquías, derivadas de Imperio, Comuna o Roma con `derivar()`. `src/battle/modelos.js` las recolorea en la placa, sin bajar archivos nuevos. En las etapas 4 y 5 cada una cambia su `piel` por modelos propios.
+- `src/facciones/nuevas.js`: siete facciones y las anarquías, derivadas de Imperio, Comuna o Roma con `derivar()`. `src/battle/modelos.js` las recolorea en la placa, sin bajar archivos nuevos. En la etapa 4 cada una cambia su `piel` por modelos propios.
 - Equilibrio medido jugando guerras solas, con el jugador manejado por la misma IA y una ayuda chica: gana cerca de seis de cada diez guerras cortas en Veterano.
 
 Lo de abajo es el plan original.
@@ -53,6 +53,13 @@ Lo de abajo es el plan original.
 - La batalla que no se juega se resuelve con las mismas fuerzas. La fórmula se calibra contra batallas de bots.
 - Rivales: puntaje por objetivo (debilidad, valor, distancia, tratados) más un rasgo por facción.
 - Guardado con número de versión, como la campaña.
+
+## 4. Facciones propias (hechas: Unión y Shogunato)
+
+- Faltan NAS y SHD, después HSN y APF, y ZAL. Las siete tienen su juego completo de unidades en el mod.
+- `tools/modelos/cuerpo.py` tiene lo que comparten los soldados con cuerpo de persona: tela, botas, guantes, medidas del esqueleto y armado por clases. Una facción nueva pone su armadura, cabezas, mochilas y armas (ver `fcu_contratistas.py`, sin faldones, y `zjp_samurais.py`, con faldones).
+- Por facción: `<sig>_<soldados>.py`, `armas_<sig>.py` y `fijas_<sig>.py`, sus entradas en `lista.py` (`VEHICULOS`, `OBRAS`, `TEXTURAS`, `ART_FIJAS`, `ARMAS`) y su ficha `src/facciones/<SIG>.js` con `piezas` y `restos`. Con `piezas` propias, `derivar()` deja de prestarle modelos.
+- El juego levanta los colores: un azul que en la paleta parece correcto en pantalla sale chillón. En la paleta van apagados; en los vehículos del mod se bajan con `sat` en `TEXTURAS`.
 
 ## 4 a 6. Facciones, terrenos y bestias
 

@@ -1,6 +1,6 @@
 /**
  * Una ficha que usa los modelos de otra facción, pintados de nuevo (ver `tinte` en Modelos.material). No baja nada extra.
- * Cuando una facción tenga modelos propios alcanza con sacarle `piel` y `tinte` y darle sus `piezas`.
+ * La que trae sus propias `piezas` tiene modelos propios: de la otra sólo hereda los datos sueltos que no define.
  */
 const FAMILIA = ['Fusil', 'Fusil', 'Carabina', 'Subfusil', 'Escopeta', 'Ametralladora', 'Ametralladora', 'Ametralladora', 'Rifle', 'Rifle', 'Rifle', 'Lanzacohetes', 'Lanzacohetes', 'Lanzamisiles', 'Pistola', 'Pistola', 'Pistola'];
 const IDS = ['rifle', 'rifle_pesado', 'rifle_corto', 'smg', 'smg_escopeta', 'lmg', 'lmg_ligera', 'lmg_pesada', 'sniper', 'sniper_semi', 'sniper_pesado', 'launcher', 'launcher_ligero', 'launcher_guiado', 'pistol', 'pistol_pesada', 'pistol_auto'];
@@ -15,7 +15,7 @@ export function derivar(base, F) {
   return {
     ...base, hex, rgb: [hex >> 16, (hex >> 8) & 255, hex & 255], prefiere: null,
     piezas, luzArmas: luz, soldado: { ...base.soldado, luz, tono: [1, 1, 1] }, aire: { luz },
-    piel: base.id, tinte,
+    ...(resto.piezas ? {} : { piel: base.id, tinte }),
     icono: escudo(F.hud, F.claro, dibujo),
     nombre: (i) => trato + (nombres ? nombres[i % nombres.length] : String(1040 + i * 37).slice(-4)),
     armas: Object.fromEntries(IDS.map((k, i) => [k, FAMILIA[i] + ' ' + armas[i]])),

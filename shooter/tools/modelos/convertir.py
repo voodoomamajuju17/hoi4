@@ -15,7 +15,7 @@ Necesita numpy, Pillow y meshoptimizer.
 """
 import base64, gzip, json, os, struct, sys
 import numpy as np
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageFilter, ImageEnhance
 import ctypes as ct
 import meshoptimizer as mo
 import meshoptimizer.simplifier as _ms
@@ -273,7 +273,7 @@ def de_obra(nombre, d, clase, art, o):
     p, n, u, j = (np.concatenate(x) for x in (P, N, U, J)); u = np.stack([u[:, 0], 1 - u[:, 1]], 1)
     p, n = (q[:, [0, 2, 1]] * [1, 1, -1] for q in (p, n)); p, n, u, j, t = soldar(p, n, u, j)
     bind = [mat4(art[h][1:]) for h in hs]; padre = [hs.index(art[h][0]) if art[h][0] else -1 for h in hs]
-    lods = niveles(p, n, u, j[:, None], t, *o.get('lod', ((6000, 2400, 900), (.01, .03, .08))))[o.get('desde', 0):]
+    lods = niveles(p, n, u, j[:, None], t, *o.get('lod', ((6000, 2400, 900), (.01, .03, .08))), chico=o.get('chico'))[o.get('desde', 0):]
     us = np.unique(np.concatenate(lods)); re = np.zeros(len(p), np.uint32); re[us] = np.arange(len(us))
     G = np.eye(len(hs) + len(telas))[j[us]][:, :len(hs)]
     for i, b in enumerate(telas): k = j[us] == len(hs) + i; G[k] = pesos(b, p[us][k], hs)
@@ -326,6 +326,7 @@ def texturas(nombre, o):
         liso = np.clip((np.asarray(sp.getchannel('A'), float) - 10) / 120, 0, 1); bri = np.asarray(sp.getchannel('G'), float)
         met = Image.fromarray(np.clip((bri - 30 - liso * 70) / 75 * 255, 0, 255).astype(np.uint8)); rug = Image.fromarray(((1 - liso) * 255).astype(np.uint8)); emi = None
     col = col.convert('RGB')
+    if 'sat' in o: col = ImageEnhance.Color(col).enhance(o['sat'])          # el juego levanta los colores: los muy puros se bajan acá
     e = Image.new('L', col.size, 0) if emi is None else ImageChops.lighter(ImageChops.lighter(*emi.convert('RGB').split()[:2]), emi.convert('RGB').split()[2])
     if o.get('vetas'):              # hilos dorados finos (vetas del bioacero, guardas): brillan con el nivel de Bioacero
         a = np.asarray(col, float); r, g, b = a[..., 0], a[..., 1], a[..., 2]

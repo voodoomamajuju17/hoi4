@@ -1,7 +1,9 @@
 import { EFE } from './EFE.js';
 import { NRE } from './NRE.js';
 import { ASC } from './ASC.js';
-import { ANA, APF, FCU, HSN, NAS, SHD, ZAL, ZJP } from './nuevas.js';
+import { FCU } from './FCU.js';
+import { ANA, APF, HSN, NAS, SHD, ZAL } from './nuevas.js';
+import { ZJP } from './ZJP.js';
 
 /**
  * FACCIONES — una ficha por país; el resto del juego no sabe cuáles son. La etiqueta de la facción hace también de bando: en una batalla
