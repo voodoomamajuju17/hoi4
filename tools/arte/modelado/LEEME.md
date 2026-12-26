@@ -284,3 +284,18 @@ cascabeles (`cadenas`), limón y ajíes (`limon`) y el HORN OK PLEASE en la cola
 - `zwi_montana.py`, el Palki: un obús de 122 en un palanquín que llevan dos porteadores mecánicos. Las patas se resuelven con `doblar`; para tirar se agacha y apoya las patas cortas.
 - `zwi_movil.py`, los Sowar: tres autos jugaad sin nadie al volante, con lanzas cohete, rotativa y lanzagranadas.
 - Dos caras pegadas una contra la otra se hornean negras (cada una le tapa la luz a la otra): hay que separarlas unas centésimas, como hacen `arco_rueda` y el fleco de `toldo`.
+
+## Flota del Indostán
+
+Barcos desguazados en la playa de Alang y vueltos a armar. Kit: `zwi_mar.py`, que toma las piezas de la flota de Eurasia (`zwe_mar`) con otros colores y suma pisos con troneras de arco
+(`palacio`), aleros (`chajja`), radomos sobre columnas (`chhatri`), balcones blindados (`jharokha`), la rueda de la bandera (`insignia`) y la torre de riel (`torre_i`). Nadie a la vista.
+
+- La primera versión tenía ojos en la proa, guirnaldas, flores, lona a rayas y un submarino con forma de tortuga. El dueño la frenó: "demasiado caricatura". Lo indio va en la arquitectura, el
+  nombre y la pintura gastada, nunca en la silueta.
+- `zwi_acorazado.py`, el Rath: ocho volantes de inercia en tambores cerrados (`volante_*`) que giran más rápido al tirar, y torre de sensores escalonada.
+- `zwi_portaaviones.py`, el Baori: a popa, un hangar abierto y escalonado (`pozo`) con drones en las gradas (`lugar`). En el ataque suben seis (`sube_*`) y salen dos por la catapulta (`vuelo_*`).
+- `zwi_crucero.py`, el Alang: tres barcos soldados, con las costuras a la vista. Cuatro contenedores sin techo esconden lanzadores que se paran (`lanza_*`). Dos entidades (`_light_cruiser`, `_heavy_cruiser`).
+- `zwi_destructor.py`, el Chundan: casco finito con dos flotadores y doce pares de tubos inclinados hacia proa.
+- `zwi_submarino.py`, el Kachhua: losetas de goma a juntas corridas (faltan algunas), doce silos, timones en X, propulsor carenado y dos torpedos-dron en el lomo.
+- `nombre` pone la palabra en un plano: si sigue la curva del casco, la sombra se mete adelante de la letra.
+- Los abanicos de triángulos van en una sola `malla`: sueltos, cada triángulo ocupa su lugar en la textura y baja la resolución de todo (pasó con `arco_p`).

@@ -6,7 +6,7 @@ import bpy
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 F=bpy.data.fonts.load(os.path.join(bpy.utils.resource_path('LOCAL'), 'datafiles/fonts/NotoSansDevanagari-Regular.woff2'))
-W={"hathi":"हाथी","nag":"नाग","rajput":"राजपूत","sawar":"सवार","magar":"मगर","palki":"पालकी","rani":"रानी","jaipur":"जयपुर","raja":"राजा","1":"१","2":"२","3":"३","7":"७","9":"९","0":"०","5":"५"}
+W={"hathi":"हाथी","nag":"नाग","rajput":"राजपूत","sawar":"सवार","magar":"मगर","palki":"पालकी","rani":"रानी","jaipur":"जयपुर","raja":"राजा","rath":"रथ","baori":"बाव\u095cी","alang":"अलंग","chundan":"चुंडन","kachhua":"कछुआ","4":"४","6":"६","8":"८","1":"१","2":"२","3":"३","7":"७","9":"९","0":"०","5":"५"}
 out={}
 for k,t in W.items():
     c=bpy.data.curves.new(k,'FONT'); c.body=t; c.font=F; c.resolution_u=2; c.fill_mode='FRONT'; c.offset=.012

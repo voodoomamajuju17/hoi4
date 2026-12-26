@@ -84,8 +84,7 @@ def arco_p(F, u, v, w, h, m, k=0., borde="cal_p", g=.09):
     """Arco de lóbulos pintado, con su filete."""
     q = F.q(u, v, k + .012); C = cuspide(w, h); c = V([0, h * .4]); f = lambda P, e: [tuple(c + (V(p) - c) * e) for p in P]; i = 1 - 2 * g / w
     for P, mm, z in ((C, borde, 0.), (f(C, i), m, .005)):
-        for a, b in zip(P, [*P[1:], P[0]]):
-            F.o.malla([q(*c, z), q(*a, z), q(*b, z)], [(0, 1, 2)], mm)
+        n = len(P); F.o.malla([q(*c, z), *[q(*a, z) for a in P]], [(0, i + 1, (i + 1) % n + 1) for i in range(n)], mm)
 
 
 def panel_p(F, u, v, w, h, fondo="violeta", motivo="loto", k=0., e=.09, txt=None, corte=.0):
