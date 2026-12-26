@@ -242,3 +242,15 @@ encendidos (`caseta`), torres de enfriamiento por chimeneas, radomos dorados en 
 - `zwe_acorazado.py`, el Batiushka: dieciséis contenedores de misiles en las bandas, tres torres triples y dos torres de enfriamiento.
 - `zwe_portaaviones.py`, el Baikonur: rampa a proa y plataforma de lanzamiento a popa. En el ataque se abren los cuatro brazos (`brazo_*`), sube el `cohete` y salen tres aviones.
 - `zwe_submarino.py`, el Vodianói: casco ancho de dos hélices, témpanos en el lomo, diez silos y el torpedo atómico trincado en la cubierta de popa.
+
+## Vehículos de la NRE
+
+Reemplazan a los cuatro de noviembre, rojos y blancos con cresta de casco. Salen del mismo arsenal que su flota y la Castrum. El kit es `nre_tierra.py`: hierro negro, rojo sangre, travertino y
+bronce solo en los cantos. Nadie a la vista.
+
+- `banda`: blindaje de lorica. Cada banda sigue las aristas de la `Piel` del casco; los cortes (`Y_`) tienen que caer en las secciones, o el casco asoma por abajo. Devuelve `faceta`, para pintar encima.
+- `capital`: letras romanas (se agregaron A, B, D, E, F, G, M, N, O y T al abecedario de la flota). `arco_vidrio` y `reja_arco`: ventanas y salidas de motor de medio punto. `vexillum`: el estandarte.
+- `nre_tanque_medio.py`, el Legionario: proa en cuña, torre sin dotación con seis bandas, cañón de 130 mm y ametralladora aparte (`arma`).
+- `nre_tanque_ligero.py`, el Vélite: cuatro ruedas grandes por lado, cañón de 60 mm y dos pares de misiles; dos salen de verdad (`misil_*`, `llama_*`, apartados con `o.libres`).
+- `nre_motorizada.py`, el Cursus: ocho por ocho con la arquería de ventanas y el portal con rampa.
+- `nre_movil.py`, la Biga: tres máquinas de dos ruedas con giróscopo. En marcha se inclinan y levantan la colita; para tirar, apoyan la rueda de cola (`cola_*`).

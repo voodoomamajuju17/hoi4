@@ -3349,24 +3349,25 @@ def test_modelos_3d() -> None:
     check("edificios: girados 180 grados y con la altura estirada (x2) sobre cimientos de 5",
           abs(_p1[0] + _p0[0]) < 1e-4 and abs(_p1[2] + _p0[2]) < 1e-4
           and abs(_cj.get("max")[1] - 50.0) < 1e-3 and abs(_cj.get("min")[1] + 5.0) < 1e-3, str((_p0, _p1, _cj.props)))
-    malla = next(base.glob("NRE_tanque_medio/gfx/models/**/*.mesh"))
+    # el tanque mediano de la NRE, que era el ejemplo, se rehízo el 2026-12-26 con menos de 50 huesos
+    malla = next(base.glob("COMUN_tanque_medio/gfx/models/**/*.mesh"))
     datos = malla.read_bytes()
     check("modelos: leer y reescribir un .mesh da el mismo archivo", pdxbin.escribir(pdxbin.leer(datos)) == datos)
     anims = {a.name: a.read_bytes() for a in malla.parent.glob("*.anim")}
     nueva, nuevas, info = modelo3d.arreglar_carpeta(datos, anims)
     m = modelo3d.Malla(nueva)
-    check("modelos: el tanque de 100 huesos queda en 50 o menos (el juego no anima más)",
-          info["huesos"][0] == 100 and m.huesos() <= 50, str(info["huesos"]))
+    check("modelos: el tanque de 56 huesos queda en 50 o menos (el juego no anima más)",
+          info["huesos"][0] == 56 and m.huesos() <= 50, str(info["huesos"]))
     nombres = {j.nombre for j in m.esqueletos()[0].hijos}
     check("modelos: se van los eslabones de oruga enteros; torreta, cañón y ruedas quedan",
-          {"turret", "barrel", "wheel0"} <= nombres and not any(n.startswith("track") for n in nombres))
+          {"turret", "elevation", "roller_00"} <= nombres and not any(n.startswith("track") for n in nombres))
     a = modelo3d.Anim(next(iter(nuevas.values())))
     check("modelos: las animaciones pierden los mismos huesos",
           {j.nombre for j in a.juntas()} <= nombres | {"root"} and a.info.get("j")[0] == len(a.juntas()))
     piel = next(p for _m, p in m.formas() if p is not None)
     check("modelos: la piel apunta solo a huesos que existen", max(piel.get("ix")) < m.huesos())
     # 2026-11-15 (captura: "caminan para atrás siempre"): como los del juego, el frente hacia -Z
-    barrel = next(j for j in m.esqueletos()[0].hijos if j.nombre == "barrel")
+    barrel = next(j for j in m.esqueletos()[0].hijos if j.nombre == "elevation")
     check("modelos: dados vuelta 180 grados, el cañón apunta a -Z como ENG_tank_medium",
           modelo3d._inv(barrel.get("tx"))[11] < 0 and info.get("girado"))
     check("modelos: sombreado PdxMeshAdvanced (el de la infantería del juego; con Standard se ve negro)",

@@ -83,8 +83,10 @@ ESCALA_PAIS = {
     # el auto blindado es solo de la ASC y es el Centinela: del tamaño del Centinela
     "ASC": {"armored_car": ("largo", 6.6), "mechanized": ("largo", 7.6), "land_cruiser": ("largo", 13.0)},
     "ZWB": {"land_cruiser": ("largo", 12.0)},
-    # camiones cortos y altos: con el largo común quedaban de más de 6 de alto
-    "NRE": {"motorized": ("largo", 7.4)}, "ZJP": {"motorized": ("largo", 7.6), "heavy_armor": ("largo", 7.3)},   # su blindado pesado es el Mecha I
+    # los cuatro de tierra rehechos de la NRE (2026-12-26): a una sola escala, con el caño contado como largo; las Bigas son tres máquinas
+    "NRE": {"light_armor": ("largo", 7.6), "medium_armor": ("largo", 10.4), "motorized": ("largo", 8.7), "cavalry": ("largo", 9.2)},
+    # camión corto y alto: con el largo común quedaba de más de 6 de alto
+    "ZJP": {"motorized": ("largo", 7.6), "heavy_armor": ("largo", 7.3)},   # su blindado pesado es el Mecha I
     # el Kongo libre: todos a la misma escala (el caño, el balde y la proa cuentan como largo). El Pousseur y el Nyiragongo son
     # vehículos, no gente; en el Mokele-Mbembe cuentan el cuello y la cola, y con el largo común el cuerpo quedaba chico
     "ZCO_LIBRE": {"marine": ("largo", 10.2), "mountaineers": ("largo", 9.0), "land_cruiser": ("largo", 17.0),
