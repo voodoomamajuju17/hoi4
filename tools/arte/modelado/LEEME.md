@@ -309,3 +309,19 @@ Aviones de guerra sin adornos: rosa del desierto gastado con manchas gris azulad
 - `zwi_bombardero_medio.py`, el Vimana: jumbo de pasajeros con los arcos pintados alrededor de las ventanillas tapadas (`ventanillas`). Es su único bombardero y lleva las cuatro entidades.
 - `manchas_ala` y `alerones` cortan en las estaciones del ala (`_cortes`): si no, la pintura se hunde donde la chapa quiebra.
 - Blender no acomoda el devanagari: la i breve se escribe delante de su consonante (ver `zwi_letras.py`).
+
+## Vehículos del Néyed
+
+El Néyed es `ZWM`. Siete vehículos con `zwm_tierra.py` de kit común, que toma piezas del Indostán y cambia pintura y fierro. La idea es una sola: el petróleo se terminó y quedaron caños, torres de
+vidrio vacías y arena. De ahí salen los caños colgados como blindaje (`caneria`, `tuberia`), el techo solar de vidrio negro (`vidrios`, `techo_solar`), el respiradero de triángulos de las casas de
+barro (`furjat`) y la torre de viento como toma de aire (`barjil`). El camuflaje es el del uniforme de su infantería. Sin adornos y sin nadie a la vista.
+
+- `zwm_letras.py` genera `zwm_letras.json`. Blender no une el árabe ni lo escribe al revés: el script elige la forma de cada letra (inicial, media, final) y da vuelta la palabra. Se dibuja con `arabe`.
+- `zwm_tanque_medio.py`, el Masmak: torre sin dotación, cañón de 130 mm y una pesada en el techo (`mg`).
+- `zwm_tanque_ligero.py`, el Dhib (Lobo): cuatro orugas triangulares (`Trenes`, una por hueso `carro_A` y `carro_P`) y misiles que salen de verdad.
+- `zwm_mecanizada.py`, la Qafila (Caravana): dos cuerpos articulados; el de atrás es el hueso `vagon`.
+- `zwm_motorizada.py`, el Jamal (Camello): camión de los campos petroleros con una doble de 23 mm.
+- `zwm_marina.py`, el Sanbuk: aerodeslizador. La pollera tiene hueso propio y las hélices giran siempre.
+- `zwm_montana.py`, el Wa'l (Íbice): seis ruedas en brazos (`brazo`) y balancines (`balancin`), como los robots de Marte.
+- `zwm_movil.py`, los Wanit: tres camionetas sin nadie al volante, cada una con otra arma.
+- La bandera va por franjas (`CAMPOS`): un paño grande de una sola pieza queda plano y la onda de la tela lo tapa.

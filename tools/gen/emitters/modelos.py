@@ -103,6 +103,9 @@ ESCALA_PAIS = {
             # aviones: el Talwar es delta y angosto; el Vimana es su único bombardero
             "fighter": ("ancho", 5.0), "light_plane": ("ancho", 5.0), "cas": ("ancho", 6.0),
             "tactical_bomber": ("ancho", 6.6), "medium_plane": ("ancho", 6.6), "naval_bomber": ("ancho", 6.2), "heavy_plane": ("ancho", 7.6)},
+    # el Néyed (2026-12-26): la misma escala para todos; la Qafila son dos cuerpos, el Sanbuk es un aerodeslizador y los Wanit son tres
+    "ZWM": {"marine": ("largo", 9.6), "mountaineers": ("largo", 7.6), "cavalry": ("largo", 8.2), "light_armor": ("largo", 8.4),
+            "medium_armor": ("largo", 10.0), "mechanized": ("largo", 9.6), "motorized": ("largo", 9.0)},
 }
 
 
