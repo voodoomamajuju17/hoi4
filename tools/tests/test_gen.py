@@ -15,6 +15,7 @@ campo que emitimos. Eso solo lo dice error.log.
 from __future__ import annotations
 
 import os
+import shutil
 import struct
 import sys
 import tempfile
@@ -2974,6 +2975,39 @@ def test_espiritus() -> None:
           bool(grandes) and all(struct.unpack("<II", g.read_bytes()[12:20]) == (42, 76) for g in grandes)
           and all(struct.unpack("<II", g.with_name(g.name.replace("_large", "_small")).read_bytes()[12:20]) == (12, 30)
                   for g in grandes))
+
+
+def test_modelos_tapan_los_del_juego() -> None:
+    """2026-12-26 (captura "modelos viejos?": soldados de 1936 con la bandera de la NRE)."""
+    section("modelos 3D: las entidades del juego se reemplazan en su archivo y el apoyo tiene dibujo propio")
+    with tempfile.TemporaryDirectory() as tmp:
+        juego = Path(tmp) / "juego"
+        shutil.copytree(FIXTURE_VANILLA, juego)
+        (juego / "gfx/entities").mkdir(parents=True, exist_ok=True)
+        (juego / "gfx/entities/units_infantry.asset").write_text(
+            '# entity = { vieja }\nentity = {\n\tname = "infantry_entity" # { \n\tpdxmesh = "soldado_1936"\n\tstate = { name = "idle" }\n}\n'
+            'entity = {\n\tclone = "infantry_entity"\n\tname = "GER_infantry_entity"\n}\n'
+            'entity = {\n\tname = "paracaidas_entity"\n\tpdxmesh = "paracaidas"\n}\n', encoding="utf-8")
+        dlc = juego / "dlc/dlc_prueba/gfx/entities"
+        dlc.mkdir(parents=True)
+        (dlc / "units_dlc.asset").write_text('entity = {\n\tclone = "infantry_entity"\n\tname = "FIN_infantry_entity"\n}\n', encoding="utf-8")
+        (juego / "common/units/zz_apoyo.txt").write_text(
+            "sub_units = { field_hospital = { sprite = field_hospital_vehicle_support group = support } }", encoding="utf-8")
+        ctx = build(Path(tmp) / "sal", vanilla_path=str(juego), quiet=True)
+        ents = ctx.mod_root / "gfx/entities"
+        inf = (ents / "units_infantry.asset").read_text(encoding="utf-8-sig")
+        todo = "".join(f.read_text(encoding="utf-8-sig") for f in ents.glob("*.asset"))
+        check("la infantería genérica del juego es la del mod, en su lugar y una sola vez",
+              todo.count('name = "infantry_entity"') == 1 and 'name = "infantry_entity"' in inf
+              and 'pdxmesh = "COMUN_infanteria_mesh"' in inf, inf)
+        check("las que el juego copia de ella siguen igual, también las de un DLC; lo demás no se toca",
+              'name = "mn_juego_infantry_entity"' in inf and inf.count('clone = "mn_juego_infantry_entity"') == 1
+              and 'clone = "mn_juego_infantry_entity"' in (ents / "units_dlc.asset").read_text(encoding="utf-8-sig")
+              and 'name = "paracaidas_entity"\n\tpdxmesh = "paracaidas"' in inf, inf)
+        check("los archivos del juego quedan con las llaves cerradas", inf.replace("# { ", "").count("{") == inf.replace("# { ", "").count("}"), inf)
+        falta = [f"{t}_{s}_entity" for t in ("NRE", "ZAN", "ZBC") for s in ("engineer", "recon", "field_hospital_vehicle_support")
+                 if f'name = "{t}_{s}_entity"' not in todo]
+        check("las compañías de apoyo tienen dibujo propio en cada país", not falta, str(falta))
 
 
 def test_modelos_respaldo() -> None:
@@ -8432,6 +8466,7 @@ def main() -> int:
         test_cuatro,
         test_albion_caminos,
         test_pantalla_doctrinas,
+        test_modelos_tapan_los_del_juego,
         test_modelos_respaldo,
         test_modelos_defensa,
         test_arboles,

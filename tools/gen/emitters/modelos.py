@@ -406,7 +406,9 @@ FAMILIAS: list[tuple[tuple[str, ...], list[str]]] = [
     (("marine",), ["marine", "infantry"]),
     (("mountain",), ["mountaineers", "infantry"]),
     (("cavalry", "camel", "horse", "bicycle", "moto"), ["cavalry", "infantry"]),
-    (("infantry", "militia", "paratrooper", "engineer", "recon", "ranger", "commando", "special", "police", "guard", "garrison", "irregular"), ["infantry"]),
+    (("infantry", "militia", "paratrooper", "engineer", "recon", "ranger", "commando", "special", "police", "guard", "garrison", "irregular",
+      # 2026-12-26: las compañías de apoyo que no son un vehículo ni un cañón
+      "support", "company", "signal", "hospital", "logistic", "maintenance", "medic", "bridge"), ["infantry"]),
 ]
 
 
@@ -429,7 +431,9 @@ def cadena(sprite: str) -> list[str]:
 
 
 def sprites_del_juego(root) -> set[str]:
-    """Los sprites de los batallones de línea del juego instalado (common/units; las compañías de apoyo no se ven)."""
+    """Los sprites de todos los batallones y compañías del juego instalado (common/units).
+    2026-12-26 (captura: soldados de 1936 con la bandera de la NRE): antes se salteaban las compañías de apoyo por creer
+    que no se veían; una división con ingenieros o exploradores podía pedir ese sprite, que ningún país del mod tenía."""
     out: set[str] = set()
     for path in sorted((root / "common" / "units").glob("*.txt")):
         texto = re.sub(r"#[^\n]*", "", path.read_text(encoding="utf-8-sig", errors="replace"))
@@ -438,9 +442,72 @@ def sprites_del_juego(root) -> set[str]:
                 continue
             for _u, cuerpo in _bloques(b[b.index("{") + 1:]):
                 sp = re.search(r"\bsprite\s*=\s*\"?(\w+)", cuerpo)
-                if sp and not re.search(r"\bgroup\s*=\s*support\b", cuerpo):
+                if sp:
                     out.add(sp.group(1))
     return out
+
+
+_ENTIDAD_JUEGO = re.compile(r"(?m)^[ \t]*entity\s*=\s*\{")
+_CLON = re.compile(r'(\bclone\s*=\s*")([^"]+)(")')
+DEL_JUEGO = "mn_juego_"      # así pasan a llamarse las entidades del juego que otras copian con clone
+
+
+def _entidades_juego(texto: str) -> list[tuple[int, int, str | None]]:
+    """(inicio, fin, nombre) de cada entidad de un .asset del juego, contando llaves fuera de comentarios."""
+    limpio = re.sub(r"#[^\n]*", lambda m: " " * len(m.group(0)), texto)      # mismas posiciones, sin comentarios
+    out = []
+    for m in _ENTIDAD_JUEGO.finditer(limpio):
+        d, j = 0, m.end() - 1
+        while j < len(limpio):
+            d += {"{": 1, "}": -1}.get(limpio[j], 0)
+            if d == 0:
+                break
+            j += 1
+        n = re.search(r'\bname\s*=\s*"([^"]+)"', limpio[m.start():j + 1])
+        out.append((m.start(), j + 1, n.group(1) if n else None))
+    return out
+
+
+def tapar_las_del_juego(ctx: BuildContext, nuestras: dict[str, str]) -> set[str]:
+    """2026-12-26 (captura con soldados de 1936; en el error.log, "Duplicate of infantry_entity added to entity system" y 50
+    más): el juego carga primero sus entidades y las nuestras con el mismo nombre llegaban repetidas. Ahora se escribe
+    el archivo del juego con el mismo nombre (el mod lo reemplaza) y la nuestra en el lugar de la suya. Las que otra
+    entidad del juego copia (clone) quedan con otro nombre, para que esa copia siga igual. Devuelve las que tapó."""
+    if ctx.vanilla is None:
+        return set()
+    root = ctx.vanilla.root
+    archivos: dict[str, str] = {}
+    for carpeta in [root / "gfx/entities"] + sorted((root / "dlc").glob("*/gfx/entities")):
+        for f in sorted(carpeta.glob("*.asset")) if carpeta.is_dir() else []:
+            archivos.setdefault(f.name, f.read_text(encoding="utf-8-sig", errors="replace"))
+    hay = {n: _entidades_juego(t) for n, t in archivos.items()}
+    tapadas = {e for l in hay.values() for _i, _j, e in l if e in nuestras}
+    clonadas = {c.group(2) for t in archivos.values() for c in _CLON.finditer(t)} & tapadas
+    puestas: set[str] = set()
+    for nombre, texto in archivos.items():
+        if not any(e in tapadas for _i, _j, e in hay[nombre]) and not any(c.group(2) in clonadas for c in _CLON.finditer(texto)):
+            continue
+        partes, ultimo = [], 0
+        for i, j, e in hay[nombre]:
+            if e not in tapadas:
+                continue
+            partes.append(texto[ultimo:i])
+            if e in clonadas:
+                partes.append(re.sub(r'(\bname\s*=\s*")' + re.escape(e) + '"', lambda m: m.group(1) + DEL_JUEGO + e + '"',
+                                     texto[i:j], count=1) + "\n")
+            if e not in puestas:
+                partes.append(nuestras[e])
+                puestas.add(e)
+            ultimo = j
+        partes.append(texto[ultimo:])
+        nuevo = _CLON.sub(lambda c: c.group(1) + (DEL_JUEGO if c.group(2) in clonadas else "") + c.group(2) + c.group(3),
+                          "".join(partes))
+        ctx.write_text(f"gfx/entities/{nombre}",
+                       banner_for(f"gfx/entities/{nombre} del juego con los modelos del mod (assets/modelos)") + nuevo)
+    if tapadas:
+        ctx.note(f"modelos de respaldo: {len(tapadas)} entidades del juego reemplazadas en su propio archivo "
+                 f"(ya no quedan repetidas): {', '.join(sorted(tapadas))}")
+    return tapadas
 
 
 def arquetipos_del_juego(root) -> set[str]:
@@ -698,6 +765,8 @@ def respaldo(ctx: BuildContext) -> None:
     if por_cultura:
         ctx.note(f"modelos de respaldo: {por_cultura} entidades por cultura gráfica y genéricas (los países que nacen "
                  f"en la partida, como las rebeliones, ya no usan los del juego)")
+    tapadas = tapar_las_del_juego(ctx, {n: b for n, b in definidas.items() if n not in originales})
+    salida = [b for b in salida if _ENTIDAD.match(b).group(1) not in tapadas]
     if salida:
         ctx.write_text("gfx/entities/zz_meganations_modelos_respaldo.asset",
                        banner_for("assets/modelos (respaldo: meganación o común)") + "\n".join(salida) + "\n")
