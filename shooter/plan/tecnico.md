@@ -73,4 +73,4 @@ Lo de abajo es el plan original.
 
 Por facción: cuatro soldados detallados (`efe_infantes.py` y `asc_automata.py` sirven de base), seis armas en primera persona (`armas_*.py`; la armería saca las 17), armas fijas, nombres y voces. Las bestias del mod ya tienen modelo, salvo la de Albión, que no existe.
 
-Peso: cada facción ocupa entre 11 y 15 MB en `public/modelos`. Por batalla se bajan dos: entre 24 y 29 MB.
+Peso: cada facción ocupa entre 11 y 16 MB en `public/modelos`. Por batalla se bajan dos: entre 24 y 31 MB.
