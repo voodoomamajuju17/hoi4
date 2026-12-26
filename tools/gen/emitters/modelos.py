@@ -99,7 +99,10 @@ ESCALA_PAIS = {
             "fighter": ("ancho", 5.0), "light_plane": ("ancho", 5.0), "cas": ("ancho", 6.0),
             "tactical_bomber": ("ancho", 6.6), "medium_plane": ("ancho", 6.6), "naval_bomber": ("ancho", 6.2), "heavy_plane": ("ancho", 7.6)},
     "ZWI": {"marine": ("largo", 9.2), "mountaineers": ("largo", 8.6), "cavalry": ("largo", 8.2), "light_armor": ("largo", 8.6),
-            "medium_armor": ("largo", 10.2), "mechanized": ("largo", 8.7), "motorized": ("largo", 8.4)},
+            "medium_armor": ("largo", 10.2), "mechanized": ("largo", 8.7), "motorized": ("largo", 8.4),
+            # aviones: el Talwar es delta y angosto; el Vimana es su único bombardero
+            "fighter": ("ancho", 5.0), "light_plane": ("ancho", 5.0), "cas": ("ancho", 6.0),
+            "tactical_bomber": ("ancho", 6.6), "medium_plane": ("ancho", 6.6), "naval_bomber": ("ancho", 6.2), "heavy_plane": ("ancho", 7.6)},
 }
 
 

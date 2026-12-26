@@ -299,3 +299,13 @@ Barcos desguazados en la playa de Alang y vueltos a armar. Kit: `zwi_mar.py`, qu
 - `zwi_submarino.py`, el Kachhua: losetas de goma a juntas corridas (faltan algunas), doce silos, timones en X, propulsor carenado y dos torpedos-dron en el lomo.
 - `nombre` pone la palabra en un plano: si sigue la curva del casco, la sombra se mete adelante de la letra.
 - Los abanicos de triángulos van en una sola `malla`: sueltos, cada triángulo ocupa su lugar en la textura y baja la resolución de todo (pasó con `arco_p`).
+
+## Fuerza aérea del Indostán
+
+Aviones de guerra sin adornos: rosa del desierto gastado con manchas gris azulado, deriva ladrillo con la rueda y nombre en hindi. Kit: `zwi_aire.py`, sobre el de Eurasia.
+
+- `zwi_caza.py`, el Talwar: ala de un solo borde curvo, pelado hasta el metal (`filo`), dos derivas inclinadas y dos motores.
+- `zwi_apoyo_cercano.py`, el Gidh: carguero de montaña con los motores arriba del ala, blindaje atornillado y cañón rotativo (`canon`) que gira al tirar.
+- `zwi_bombardero_medio.py`, el Vimana: jumbo de pasajeros con los arcos pintados alrededor de las ventanillas tapadas (`ventanillas`). Es su único bombardero y lleva las cuatro entidades.
+- `manchas_ala` y `alerones` cortan en las estaciones del ala (`_cortes`): si no, la pintura se hunde donde la chapa quiebra.
+- Blender no acomoda el devanagari: la i breve se escribe delante de su consonante (ver `zwi_letras.py`).
