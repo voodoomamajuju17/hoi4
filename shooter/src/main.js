@@ -11,6 +11,9 @@ import { AudioSystem } from './audio/index.js';
 import { prewarm } from './core/prewarm.js';
 import { WorldSystem } from './battle/world.js';
 import { WarSystem } from './battle/war.js';
+import { Modelos } from './battle/modelos.js';
+import { SOLDADOS } from './battle/soldiers.js';
+import { MODELOS_VEHICULOS } from './battle/vehicles.js';
 import { HudSystem } from './hud/index.js';
 import { drawArt } from './hud/art.js';
 
@@ -56,8 +59,14 @@ export async function boot() {
   $('bar').style.display = $('barT').style.display = 'block';
   progress(0.04, 'Preparando el motor');
   await tick();
+  // los modelos se bajan mientras se arma el resto
+  const modelos = new Modelos();
+  let bajado = 0, espera = false;
+  const listo = modelos.cargar([...SOLDADOS, ...MODELOS_VEHICULOS, 'EFE_armas', 'ASC_armas'], (p) => { bajado = p; if (espera) progress(0.54 + p * 0.06, 'Bajando modelos'); }).then(() => modelos);
+  listo.catch(() => {});
   const config = createConfig({ quality, map: params.get('map') ?? 'estrecho', sensitivity: 0.0022 * +store.get('sens', 1) });
   config.fov = +store.get('fov', 72);
+  config.modelos = listo;
   const engine = new Engine({ canvas: $('game'), config });
   engine.add(RenderSystem).add(MaterialSystem).add(SkySystem).add(WorldSystem).add(PhysicsSystem).add(PlayerSystem).add(WeaponSystem).add(FxSystem).add(AudioSystem).add(WarSystem).add(HudSystem);
   const steps = { render: 'Preparando el motor', materials: 'Fundiendo materiales', sky: 'Levantando el viento', physics: 'Midiendo el terreno', world: 'Construyendo el Estrecho', player: 'Llamando a filas', weapons: 'Armando fusiles', fx: 'Cargando explosivos', war: 'Formando escuadrones' };
@@ -68,7 +77,7 @@ export async function boot() {
     let i = 0;
     for (const s of order) {
       const init = s.init?.bind(s), id = s.constructor.id;
-      if (init) s.init = async (ctx) => { progress(0.06 + (0.54 * i++) / order.length, steps[id] ?? 'Cargando'); await tick(); return init(ctx); };
+      if (init) s.init = async (ctx) => { progress(0.06 + (0.54 * i++) / order.length, steps[id] ?? 'Cargando'); if (id === 'war') { espera = true; progress(0.54 + bajado * 0.06, 'Bajando modelos'); } await tick(); return init(ctx); };
     }
     await engine.init();
     window.__ENGINE__ = engine;

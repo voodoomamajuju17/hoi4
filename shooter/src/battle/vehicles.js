@@ -1,123 +1,58 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { glowMaterial, paint } from './glow.js';
+import { Rig, QUEMADO } from './modelos.js';
 import { clamp, clamp01, damp, lerp, angDiff, smooth } from './noise.js';
 
 /**
- * Vehículos: tanque, explorador y nave VTOL por facción. Física arcade propia:
- * terrestres pegados al terreno por cuatro apoyos; nave con empuje vectorial.
+ * Vehículos: tanque, explorador y nave VTOL por facción, con los modelos del mod.
+ * EFE: Yaguareté, Ñandú y caza de toberas basculantes. ASC: tanque medio, Centinela y dron de cuatro ductos.
+ * Física arcade propia: terrestres pegados al terreno por cuatro apoyos; nave con empuje vectorial.
  */
 export const VEHICLES = {
-  tanque: { name: { EFE: 'Yaguareté', ASC: 'Tractor T-90 Comunal' }, hp: 1000, hx: 1.75, hz: 3.3, hy: 1.15, speed: 11, rev: 5, accel: 7, turn: 1.0, turret: 1.5, eye: 2.4, cam: 9.5, respawn: 28, shell: { dmg: 420, r: 6.5, cd: 2.8, speed: 145 }, mg: { dmg: 15, rpm: 620, spread: 0.012 }, armor: { bullet: 0.03, cannon: 0.28, blast: 1 } },
-  explorador: { name: { EFE: 'Ñandú', ASC: 'Obrero-4' }, hp: 420, hx: 1.05, hz: 2.0, hy: 0.85, speed: 21, rev: 8, accel: 13, turn: 1.9, turret: 4, eye: 2.2, cam: 7, respawn: 18, shell: null, mg: { dmg: 24, rpm: 700, spread: 0.012 }, armor: { bullet: 0.4, cannon: 0.8, blast: 1.2 } },
+  tanque: { name: { EFE: 'Yaguareté', ASC: 'Tractor T-90 Comunal' }, hp: 1000, hx: 1.75, hz: 3.15, hy: 1.2, speed: 11, rev: 5, accel: 7, turn: 1.0, turret: 1.5, eye: 2.4, cam: 9.5, respawn: 28, shell: { dmg: 420, r: 6.5, cd: 2.8, speed: 145 }, mg: { dmg: 15, rpm: 620, spread: 0.012 }, armor: { bullet: 0.03, cannon: 0.28, blast: 1 } },
+  explorador: { name: { EFE: 'Ñandú', ASC: 'Centinela' }, hp: 420, hx: 1.15, hz: 2.3, hy: 1.0, speed: 21, rev: 8, accel: 13, turn: 1.9, turret: 4, eye: 2.2, cam: 7, respawn: 18, shell: null, mg: { dmg: 24, rpm: 700, spread: 0.012 }, armor: { bullet: 0.4, cannon: 0.8, blast: 1.2 } },
   nave: { name: { EFE: 'Cóndor', ASC: 'Vector' }, hp: 620, hx: 2.3, hz: 3.4, hy: 1.2, speed: 38, accel: 20, cam: 13, eye: 0.6, respawn: 40, fly: true, shell: { dmg: 150, r: 5, cd: 0.42, speed: 120, mag: 6, reload: 5 }, mg: { dmg: 34, rpm: 520, spread: 0.01, cannon: true }, armor: { bullet: 0.35, cannon: 0.7, blast: 1.3 } },
 };
 
-const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1));
-class Build {
-  constructor() { this.l = []; }
-  g(g, c, m, o) { if (m) g.applyMatrix4(m); this.l.push(paint(g, c, o)); return this; }
-  box(c, x, y, z, w, h, d, o = {}) { return this.g(new RoundedBoxGeometry(w, h, d, 1, Math.min(w, h, d) * (o.r ?? 0.16)), c, M(x, y, z, o.rx, o.ry, o.rz), o); }
-  cyl(c, x, y, z, r0, r1, h, o = {}) { return this.g(new THREE.CylinderGeometry(r1, r0, h, o.seg ?? 14), c, M(x, y, z, o.rx, o.ry, o.rz), o); }
-  /** Prisma por perfil lateral (z,y) extruido en x. */
-  hull(c, pts, w, o = {}) {
-    const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b))), { depth: w - 0.1, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 1 }).translate(0, 0, -(w - 0.1) / 2).rotateY(-Math.PI / 2);
-    return this.g(g, c, M(o.x ?? 0, o.y ?? 0, o.z ?? 0, o.rx, o.ry, o.rz), o);
-  }
-  out() { return mergeGeometries(this.l); }
-}
-const P = {
-  EFE: { a: 0x3d4a2c, b: 0x2b3426, c: 0x5b4a2f, d: 0x1b1d1a, g: 0x6bff3a, s: 0x2d322e },
-  ASC: { a: 0xaaa69c, b: 0x8f1f18, c: 0x5e6066, d: 0x1a1c20, g: 0xff3a22, s: 0x2f3339 },
+/**
+ * Qué hueso del modelo mueve cada cosa. `sabor` marca desde qué lado se toma el avance del clip de marcha.
+ * alza: corrige un cañón que en el modelo descansa levantado.
+ * boca / coax: huesos (o puntos sobre un hueso) por donde sale el tiro.
+ */
+const PIEZAS = {
+  EFE_tanque: { mira: ['canon', 0.62, 0.42, -0.9], torre: 'torre', canon: 'canon', culata: 'canon', boca: ['muzzle_canon'], coax: [['canon', 0.32, 0.12, -1.6]], luz: 0x6bff3a, rueda: 'rueda_D0' },
+  ASC_tanque: { mira: ['elevacion', 0.62, 0.62, -0.7], torre: 'torreta', canon: 'elevacion', culata: 'retroceso0', boca: ['pulso0'], coax: ['pulso1'], luz: 0xff3a22, rueda: 'wheel2' },
+  EFE_explorador: { mira: ['arma', 0, 0.5, 0.25], torre: 'arma', canon: 'arma', boca: ['muzzle_arma'], coax: ['muzzle_arma'], luz: 0x6bff3a, rueda: 'eje_D0' },
+  ASC_explorador: { alza: -0.428, mira: ['elevation', 0, 0.647, 0.075], torre: 'turret', canon: 'elevation', boca: [['recoil_L', 0, 0.762, -1.7], ['recoil_R', 0, 0.762, -1.7]], coax: [['recoil_L', 0, 0.762, -1.7], ['recoil_R', 0, 0.762, -1.7]], barre: 'scan', luz: 0xff3a22, rueda: 'wheel_R1' },
+  EFE_nave: { mira: ['hull', 0, 0.62, -2.6], boca: ['boca_canon'], pods: ['muzzle_misil_AD', 'muzzle_misil_AI', 'muzzle_misil_BD', 'muzzle_misil_BI'], motores: ['motor_D', 'motor_I'], patas: [[0, 0.02, -2.2], [0.75, 0.1, 1.2], [-0.75, 0.1, 1.2]], luz: 0x6bff3a },
+  ASC_nave: { mira: ['hull', 0, -0.25, -4.1], torre: 'torre', canon: 'canon', boca: ['boca_canon'], pods: ['muzzle_misil_0D', 'muzzle_misil_1I', 'muzzle_misil_2D', 'muzzle_misil_3I'], ductos: ['ducto_PD', 'ducto_PI', 'ducto_RD', 'ducto_RI'], palas: ['pala_PD', 'pala_PI', 'pala_RD', 'pala_RI'], patas: [[0.95, -0.1, -1.9], [-0.95, -0.1, -1.9], [0.95, -0.1, 1.7], [-0.95, -0.1, 1.7]], luz: 0xff3a22 },
 };
+export const MODELOS_VEHICULOS = Object.keys(PIEZAS);
 
-function tank(team) {
-  const p = P[team], h = new Build(), t = new Build(), g = new Build();
-  if (team === 'EFE') {
-    h.hull(p.a, [[-3.2, 0.75], [-2.7, 1.25], [-0.6, 1.62], [2.6, 1.62], [3.2, 1.2], [3.1, 0.6], [-2.6, 0.45]], 2.1);
-    for (const s of [-1, 1]) {
-      h.hull(p.d, [[-3.3, 0.72], [-2.8, 1.08], [2.8, 1.08], [3.3, 0.7], [2.6, 0.02], [-2.5, 0.02]], 0.56, { x: s * 1.42 });
-      for (let i = 0; i < 6; i++) h.cyl(p.s, s * 1.72, 0.42, -2.2 + i * 0.9, 0.38, 0.38, 0.14, { rz: Math.PI / 2, metal: 0.6 });
-      h.hull(p.a, [[-3.35, 1.05], [-2.9, 1.3], [3.0, 1.3], [3.3, 1.05], [2.6, 0.72], [-2.7, 0.72]], 0.14, { x: s * 1.76, metal: 0.5 });
-      for (let i = 0; i < 4; i++) h.box(p.g, s * 1.85, 1.03, -2.1 + i * 1.35, 0.03, 0.05, 0.75, { glow: 0.9, rx: 0.25 });
-    }
-    h.box(p.b, 0, 1.68, 2.1, 1.7, 0.2, 1.4).box(p.c, -0.9, 1.75, 1.9, 0.5, 0.35, 1.1);
-    t.hull(p.a, [[-1.7, 0.18], [-0.9, 0.72], [1.1, 0.82], [1.6, 0.5], [1.4, 0], [-1.3, 0]], 2.1, { metal: 0.35 });
-    t.hull(p.b, [[-1.9, 0.22], [-1.0, 0.62], [0.4, 0.62], [0.2, 0.1], [-1.4, 0.05]], 2.5, { metal: 0.7 });
-    t.cyl(p.s, 0.5, 0.95, 0.5, 0.36, 0.33, 0.26).box(p.g, -0.45, 0.78, -0.75, 0.3, 0.1, 0.08, { glow: 1.3 });
-    for (const s of [-1, 1]) t.box(p.c, s * 1.2, 0.4, 0.9, 0.3, 0.4, 1.0);
-  } else {
-    h.hull(p.a, [[-3.1, 0.85], [-2.5, 1.35], [2.7, 1.45], [3.1, 1.0], [2.8, 0.55], [-2.7, 0.55]], 2.3);
-    for (const s of [-1, 1]) for (const z of [-2.0, 0, 2.0]) { // vagones aerodeslizantes
-      h.box(p.d, s * 1.45, 0.62, z, 0.75, 0.55, 1.75, { r: 0.3 }).box(p.b, s * 1.6, 0.92, z, 0.62, 0.18, 1.6).box(p.g, s * 1.45, 0.33, z, 0.5, 0.04, 1.4, { glow: 0.8 });
-    }
-    h.box(p.b, 0, 1.46, 1.9, 1.5, 0.16, 1.5).box(p.g, 0, 1.12, -2.86, 1.3, 0.06, 0.06, { glow: 1.4, rx: 0.6 }).box(p.c, 0, 1.4, -1.6, 1.9, 0.1, 1.2);
-    t.box(p.a, 0, 0.4, 0.1, 1.9, 0.72, 2.3, { r: 0.35 }).box(p.d, 0, 0.42, -1.0, 1.1, 0.5, 0.5).box(p.b, 0, 0.8, 0.5, 1.2, 0.12, 1.1);
-    t.cyl(p.g, 0.55, 0.62, -1.08, 0.1, 0.1, 0.08, { rx: Math.PI / 2, glow: 1.6 }).cyl(p.s, -0.6, 1.05, 0.6, 0.05, 0.03, 0.9);
-    for (const s of [-1, 1]) t.box(p.c, s * 1.1, 0.42, 0.4, 0.35, 0.42, 1.2);
+/** Tren de aterrizaje: en el juego de estrategia siempre vuelan, así que no lo traen. */
+function patas(P) {
+  const l = [], M = (x, y, z, rx = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(1, 1, 1));
+  for (const [x, y, z] of P) {
+    const h = y + 1.05;
+    l.push(new THREE.CylinderGeometry(0.055, 0.07, h * 0.62, 12).applyMatrix4(M(x, y - h * 0.31, z)), new THREE.CylinderGeometry(0.036, 0.036, h * 0.5, 10).applyMatrix4(M(x, y - h * 0.68, z)));
+    l.push(new THREE.CylinderGeometry(0.03, 0.03, h * 0.75, 8).applyMatrix4(M(x * 0.8, y - h * 0.3, z + 0.18, 0.5)));
+    for (const s of [-1, 1]) l.push(new THREE.CylinderGeometry(0.15, 0.15, 0.09, 18).applyMatrix4(M(x + s * 0.09, y - h + 0.15, z, 0, Math.PI / 2)), new THREE.CylinderGeometry(0.075, 0.075, 0.11, 12).applyMatrix4(M(x + s * 0.09, y - h + 0.15, z, 0, Math.PI / 2)));
   }
-  g.cyl(p.s, 0, 0, -1.7, 0.1, 0.085, 3.4, { rx: -Math.PI / 2, metal: 0.8 }).cyl(p.s, 0, 0, -0.5, 0.19, 0.16, 1.2, { rx: -Math.PI / 2, metal: 0.6 }).cyl(p.s, 0, 0, -3.4, 0.14, 0.14, 0.4, { rx: -Math.PI / 2, metal: 0.8 });
-  for (let i = 0; i < 3; i++) g.cyl(p.g, 0, 0, -1.5 - i * 0.5, 0.115, 0.115, 0.05, { rx: Math.PI / 2, glow: 0.8 });
-  g.cyl(p.s, 0.32, 0.02, -0.75, 0.035, 0.035, 0.9, { rx: Math.PI / 2, metal: 0.8 });
-  return { hull: h.out(), turret: t.out(), gun: g.out(), tPos: [0, team === 'EFE' ? 1.62 : 1.5, -0.1], gPos: [0, 0.38, -1.1], muzzle: [0, 0, -3.7], coax: [0.32, 0.02, -1.3] };
-}
-
-function buggy(team) {
-  const p = P[team], h = new Build(), t = new Build(), g = new Build();
-  h.hull(p.a, [[-2.0, 0.55], [-1.9, 0.92], [-0.8, 1.06], [-0.55, 1.08], [1.7, 1.1], [1.95, 0.85], [1.9, 0.5], [-1.8, 0.42]], 1.35, { metal: 0.2 });
-  for (const s of [-1, 1]) {
-    for (const z of [-1.3, 1.3]) h.cyl(p.d, s * 0.86, 0.42, z, 0.42, 0.42, 0.32, { rz: Math.PI / 2, seg: 16 }).cyl(p.s, s * 1.0, 0.42, z, 0.2, 0.2, 0.08, { rz: Math.PI / 2, metal: 0.8 });
-    h.box(p.b, s * 0.82, 0.95, -1.3, 0.42, 0.1, 1.0).box(p.b, s * 0.82, 0.95, 1.3, 0.42, 0.1, 1.0);
-    for (const [y, z, a, L] of [[1.42, -0.55, 0.5, 0.85], [1.42, 1.1, -0.12, 0.8]]) h.cyl(p.s, s * 0.6, y, z, 0.035, 0.035, L, { rx: a, metal: 0.7 });
-    h.box(p.s, s * 0.6, 1.8, 0.35, 0.07, 0.07, 1.5).box(p.g, s * 0.5, 0.86, -1.98, 0.28, 0.09, 0.06, { glow: 1.4 });
-  }
-  h.box(p.d, 0, 1.15, 0.2, 1.15, 0.3, 1.1).box(p.c, 0, 1.2, 1.45, 1.1, 0.4, 0.6);
-  t.cyl(p.s, 0, 0, 0, 0.4, 0.4, 0.08, { seg: 18, metal: 0.6 }).box(p.a, 0, 0.25, -0.28, 0.8, 0.42, 0.07, { metal: 0.3 });
-  g.box(p.s, 0, 0, -0.1, 0.14, 0.16, 0.6, { metal: 0.6 }).cyl(p.s, -0.04, 0, -0.8, 0.03, 0.03, 0.9, { rx: Math.PI / 2, metal: 0.9 }).cyl(p.s, 0.04, 0, -0.8, 0.03, 0.03, 0.9, { rx: Math.PI / 2, metal: 0.9 }).box(p.c, 0.18, -0.03, 0, 0.2, 0.2, 0.3);
-  return { hull: h.out(), turret: t.out(), gun: g.out(), tPos: [0, 1.88, 0.35], gPos: [0, 0.32, -0.3], muzzle: [0, 0, -1.3], coax: [0, 0, -1.3] };
-}
-
-function vtol(team) {
-  const p = P[team], h = new Build(), r = new Build();
-  if (team === 'EFE') {
-    h.hull(p.a, [[-3.6, 0.05], [-2.6, 0.62], [-1.2, 0.95], [1.2, 0.8], [4.0, 0.62], [4.1, 0.35], [1.4, -0.5], [-2.2, -0.6], [-3.3, -0.35]], 1.35, { metal: 0.25 });
-    h.hull(p.d, [[-2.9, 0.42], [-1.9, 0.98], [-0.6, 1.05], [-0.4, 0.7], [-2.6, 0.2]], 0.95, { metal: 0.9 });
-    for (const s of [-1, 1]) {
-      h.hull(p.b, [[-0.9, 0], [0.7, 0.05], [0.9, -0.05], [-0.7, -0.09]], 1.9, { x: s * 1.55, y: 0.5, rz: s * 0.1 });
-      h.hull(p.a, [[3.0, 0.4], [4.0, 1.7], [4.4, 1.7], [4.1, 0.4]], 0.12, { x: s * 0.45, rz: -s * 0.3 });
-      h.box(p.g, s * 0.69, 0.32, 0.6, 0.03, 0.05, 2.4, { glow: 0.9 });
-      h.cyl(p.s, s * 1.2, 0.02, -0.5, 0.18, 0.18, 1.3, { rx: Math.PI / 2, metal: 0.4 });
-    }
-  } else {
-    h.box(p.a, 0, 0.1, -0.2, 1.7, 1.0, 4.2, { r: 0.4 }).box(p.d, 0, 0.2, -2.2, 1.2, 0.55, 0.6, { r: 0.4, metal: 0.6 }).cyl(p.g, 0, 0.2, -2.52, 0.17, 0.17, 0.08, { rx: Math.PI / 2, glow: 1.8 });
-    h.box(p.b, 0, 0.62, 0.2, 1.0, 0.14, 3.0).hull(p.a, [[1.6, 0.3], [2.9, 1.5], [3.4, 1.5], [3.0, 0.2]], 0.16);
-    for (const s of [-1, 1]) {
-      h.box(p.c, s * 1.5, 0.25, 0, 1.8, 0.16, 0.7).box(p.g, s * 0.87, 0.15, 0.2, 0.03, 0.06, 2.6, { glow: 0.9 });
-      h.box(p.s, s * 1.05, -0.35, -0.7, 0.4, 0.34, 1.4, { metal: 0.4 });
-    }
-  }
-  for (const s of [-1, 1]) for (const z of team === 'EFE' ? [0] : [-0.95, 1.05]) {
-    const R = team === 'EFE' ? 1.15 : 0.78, x = s * (team === 'EFE' ? 3.3 : 2.5);
-    h.g(new THREE.TorusGeometry(R, 0.14, 8, 24).rotateX(Math.PI / 2), p.b, M(x, 0.55, z), { metal: 0.4 });
-    h.g(new THREE.TorusGeometry(R, 0.05, 6, 24).rotateX(Math.PI / 2), p.g, M(x, 0.4, z), { glow: 0.7 });
-    h.box(p.b, x, 0.55, z, R * 2, 0.07, 0.12).cyl(p.s, x, 0.55, z, 0.2, 0.14, 0.4);
-  }
-  h.box(p.d, 0, -0.62, -2.0, 0.24, 0.24, 0.6).cyl(p.s, 0, -0.66, -2.7, 0.05, 0.05, 1.1, { rx: Math.PI / 2, metal: 0.9 });
-  for (const s of [-1, 1]) h.box(p.s, s * 0.75, -0.95, 0.2, 0.1, 0.08, 2.4).cyl(p.s, s * 0.7, -0.72, 0.9, 0.03, 0.03, 0.5).cyl(p.s, s * 0.7, -0.72, -0.6, 0.03, 0.03, 0.5);
-  for (let i = 0; i < 4; i++) r.box(p.s, 0, 0, 0, 0.12, 0.03, 2.0, { ry: (i * Math.PI) / 4 });
-  const R = team === 'EFE' ? 1.08 : 0.72;
-  const fans = (team === 'EFE' ? [[3.3, 0], [-3.3, 0]] : [[2.5, -0.95], [-2.5, -0.95], [2.5, 1.05], [-2.5, 1.05]]).map(([x, z]) => [x, 0.6, z, R]);
-  return { hull: h.out(), fan: r.out(), fans, muzzle: [0, -0.66, -3.4], pods: [[1.15, -0.1, -1.4], [-1.15, -0.1, -1.4]] };
+  return mergeGeometries(l);
 }
 
 export class VehicleFactory {
-  constructor() {
-    this.mat = { EFE: glowMaterial('vefe', { gain: 1.6, roughness: 0.66, grime: 2.6 }), ASC: glowMaterial('vasc', { gain: 3.2, roughness: 0.5, grime: 2.6 }) };
-    this.geo = {};
-    for (const t of ['EFE', 'ASC']) this.geo[t] = { tanque: tank(t), explorador: buggy(t), nave: vtol(t) };
-    this.char = new THREE.MeshStandardMaterial({ color: 0x0d0c0b, roughness: 0.95 });
+  constructor(modelos) {
+    this.M = modelos; this.mat = {}; this.patas = {}; this.ojo = new THREE.Vector3(); this.zoom = 1;
+    for (const t of ['EFE', 'ASC']) this.mat[t] = { userData: { uGlow: { value: 1 } } };
+    this.fierro = new THREE.MeshStandardMaterial({ color: 0x2a2d2c, roughness: 0.5, metalness: 0.7 });
   }
+  modelo(team, kind) { return this.M.m[team + '_' + kind]; }
+  material(team, kind, quemado) {
+    const k = team + '_' + kind;
+    return this.M.material(this.modelo(team, kind).tex, quemado ? QUEMADO : { glow: this.mat[team].userData.uGlow, luz: PIEZAS[k].luz });
+  }
+  tren(k) { return (this.patas[k] ??= patas(PIEZAS[k].patas)); }
 }
 
 const _v = new THREE.Vector3(), _u = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -129,18 +64,19 @@ export class Vehicle {
     this.isVehicle = true;
     const D = (this.def = VEHICLES[kind]);
     this.name = D.name[team];
-    const g = war.vfactory.geo[team][kind], mat = war.vfactory.mat[team];
-    this.g = g;
+    const F = war.vfactory, k = team + '_' + kind;
+    this.P = PIEZAS[k];
+    this.rig = new Rig(F.modelo(team, kind), F.material(team, kind));
+    this.rig.mesh.name = 'vehiculo'; this.rig.mesh.boundingSphere.radius += 1.5;
     this.root = new THREE.Group();
-    this.meshes = [];
-    const mesh = (geo) => { const m = new THREE.Mesh(geo, mat); this.meshes.push(m); return m; };
-    this.root.add(mesh(g.hull));
-    if (g.turret) {
-      this.turret = new THREE.Group(); this.turret.position.set(...g.tPos); this.turret.add(mesh(g.turret));
-      this.gun = new THREE.Group(); this.gun.position.set(...g.gPos); this.gun.add(mesh(g.gun));
-      this.turret.add(this.gun); this.root.add(this.turret);
-    }
-    if (g.fans) this.fans = g.fans.map(([x, y, z, r]) => { const m = mesh(g.fan); m.position.set(x, y, z); m.scale.set(r, 1, r); this.root.add(m); return m; });
+    this.root.add(this.rig.mesh);
+    const B = this.rig.b;
+    this.turret = B[this.P.torre]; this.gun = B[this.P.canon];
+    this._vista = { torre: new THREE.Quaternion(), canon: new THREE.Quaternion(), culata: B[this.P.culata]?.position.clone() };
+    if (this.turret) this._vista.torre.copy(this.turret.quaternion);
+    if (this.gun) this._vista.canon.copy(this.gun.quaternion);
+    this.marcha = 0; this.avance = this.P.rueda ? this._avance() : 1;
+    if (this.P.patas) { this.tren = new THREE.Mesh(F.tren(k), F.fierro); this.root.add(this.tren); }
     war.group.add(this.root);
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.quat = new THREE.Quaternion();
     this.ctrl = { fwd: 0, steer: 0, side: 0, up: 0, aimYaw: 0, aimPitch: 0, fire: false, alt: false };
@@ -156,24 +92,42 @@ export class Vehicle {
     this.pos.set(x, this.war.world.floor(x, z) + (this.def.fly ? 1.05 : 0), z);
     this.vel.set(0, 0, 0); this.cdShell = 0; this.cdMg = 0; this.mag = this.def.shell?.mag ?? 1; this.recoil = 0; this.age = 0;
     this.collider.enabled = true;
-    const mat = this.war.vfactory.mat[this.team];
-    for (const m of this.meshes) m.material = mat;
+    this.rig.mesh.material = this.war.vfactory.material(this.team, this.kind); this.rig.reposo(); this.marcha = 0; this.rpm = 0;
+    if (this.tren) { this.tren.visible = true; this.tren.material = this.war.vfactory.fierro; this.plega = 0; }
     this.ground = true;
     this._place(1);
+  }
+
+  /** Metros que recorre el vehículo por cuadro del clip de marcha: giro de una rueda por su radio. */
+  _avance() {
+    const M = this.rig.M, c = M.clips.move, h = M.idx[this.P.rueda], i = c.q.indexOf(h), n = c.q.length, Q = c.Q, r = M.mundo[h].t.y;
+    let a = 0;
+    for (let f = 0; f < 4; f++) { const o = (f * n + i) * 4, p = o + n * 4; let d = 0; for (let k = 0; k < 4; k++) d += (Q[o + k] / 32767) * (Q[p + k] / 32767); a += 2 * Math.acos(Math.min(1, Math.abs(d))); }
+    return Math.max(0.02, (a / 4) * r);
+  }
+
+  /** Punto de salida número `i` de la lista `l`, en el mundo. */
+  _punto(out, l, i = 0) {
+    const p = l[i % l.length], b = this.rig.b[Array.isArray(p) ? p[0] : p];
+    b.updateWorldMatrix(true, false);
+    return Array.isArray(p) ? out.set(p[1], p[2], p[3]).applyMatrix4(b.matrixWorld) : out.setFromMatrixPosition(b.matrixWorld);
   }
 
   forward(out) { return out.set(0, 0, -1).applyQuaternion(this.quat); }
   /** Dirección real del arma principal. */
   aimDir(out) {
     if (this.def.fly) return this.forward(out);
-    this.gun.updateWorldMatrix(true, false);
-    return out.set(0, 0, -1).transformDirection(this.gun.matrixWorld);
+    return out.set(-Math.sin(this.turretYaw) * Math.cos(this.gunPitch), Math.sin(this.gunPitch), -Math.cos(this.turretYaw) * Math.cos(this.gunPitch));
   }
-  muzzle(out, which = 'muzzle') {
-    const p = this.g[which];
-    if (this.def.fly) { this.root.updateWorldMatrix(true, false); return out.set(...p).applyMatrix4(this.root.matrixWorld); }
-    this.gun.updateWorldMatrix(true, false);
-    return out.set(...p).applyMatrix4(this.gun.matrixWorld);
+  muzzle(out, which = 'boca') { return this._punto(out, this.P[which] ?? this.P.boca, this._mgN ?? 0); }
+
+  /** Boca para disparar: si un muro quedó entre el casco y la punta del cañón, el tiro sale de este lado. */
+  _salida(out, which) {
+    this.muzzle(out, which);
+    if (this.def.fly) return out;
+    _r.set(this.pos.x, out.y, this.pos.z); _u.copy(out).sub(_r);
+    const L = _u.length(), h = this.war.phys.raycast(_r, _u.multiplyScalar(1 / L), L, this.war.phys.MASK.WORLD);
+    return h.hit ? out.copy(_r).addScaledVector(_u, Math.max(0, h.distance - 0.12)) : out;
   }
 
   update(dt) {
@@ -273,7 +227,7 @@ export class Vehicle {
     for (const a of ['x', 'z']) if (Math.abs(this.pos[a]) > lim) { this.pos[a] = Math.sign(this.pos[a]) * lim; this.vel[a] *= -0.3; }
     const ceil = floor + 95;
     if (this.pos.y > ceil) { this.pos.y = ceil; this.vel.y = Math.min(0, this.vel.y); }
-    this.ground = false;
+    this.ground = false; this.alt = this.pos.y - floor;
     if (this.pos.y < floor) {
       if (this.vel.y < -11 || (sp > 26 && this.vel.y < -4)) this.damage((-this.vel.y) * 14 + sp * 4, null, 'crash');
       this.pos.y = floor; this.vel.y = Math.max(0, this.vel.y); this.ground = true;
@@ -283,7 +237,6 @@ export class Vehicle {
     }
     this.speed = sp;
     this.rpm = damp(this.rpm ?? 0, on ? 1 : 0, 1.5, dt);
-    for (const f of this.fans) f.rotation.y += dt * this.rpm * 34;
   }
 
   _place(dt) {
@@ -293,20 +246,48 @@ export class Vehicle {
       const s = Math.sin(this.yaw), c = Math.cos(this.yaw), hx = D.hx * 0.8, hz = D.hz * 0.8;
       const H = (lx, lz) => w.floor(this.pos.x + lx * c + lz * s, this.pos.z - lx * s + lz * c);
       const fl = H(-hx, -hz), fr = H(hx, -hz), bl = H(-hx, hz), br = H(hx, hz), mid = H(0, 0);
-      const y = Math.max((fl + fr + bl + br) / 4, mid - 0.2) + (this.team === 'ASC' && this.kind === 'tanque' ? 0.25 + Math.sin(this.age * 2.2) * 0.04 : 0);
+      const y = Math.max((fl + fr + bl + br) / 4, mid - 0.2);
       this.pos.y = dt === 1 ? y : damp(this.pos.y, y, 14, dt);
       const p = Math.atan2((fl + fr) / 2 - (bl + br) / 2, hz * 2), r = Math.atan2((fr + br) / 2 - (fl + bl) / 2, hx * 2);
       const k = dt === 1 ? 1e3 : 9;
       this.pitch = damp(this.pitch, p, k, dt); this.roll = damp(this.roll, r, k, dt);
       this.quat.setFromEuler(_e.set(this.pitch + this.recoil * 0.02, this.yaw, this.roll, 'YXZ'));
-      this.turret.rotation.y = angDiff(this.turretYaw, this.yaw);
-      this.gun.rotation.x = this.gunPitch - this.pitch * Math.cos(this.turret.rotation.y) + this.roll * Math.sin(this.turret.rotation.y) * -1;
-      this.gun.position.z = this.g.gPos[2] + this.recoil * 0.4;
     }
+    this._animar(dt);
     this.root.position.copy(this.pos); this.root.quaternion.copy(this.quat);
     this.root.updateMatrixWorld(true);
     _m.compose(_v.set(0, D.fly ? 0.15 : D.hy, 0).applyQuaternion(this.quat).add(this.pos), this.quat, _u.set(1, 1, 1));
     this.collider.setMatrix(_m);
+  }
+
+  /** Orugas, ruedas, torreta y rotores. */
+  _animar(dt) {
+    const rig = this.rig, P = this.P, B = rig.b, F = this.war.vfactory, D = this.def;
+    const d = F.ojo.distanceTo(this.pos) * F.zoom;
+    rig.detalle(d < 26 ? 0 : d < 75 ? 1 : 2);
+    if (dt === 1) dt = 0;
+    if (P.rueda) {
+      // girando en el lugar las orugas también corren
+      const v = this.speed + (Math.abs(this.speed) < 0.6 ? this.yawRate * D.hx : 0);
+      this.marcha += (v * dt) / this.avance;
+      if (d < 90) rig.clip('move', this.marcha, 1, (h, n) => n !== P.torre && n !== P.canon && n !== P.culata && n !== 'hull' && n !== 'chassis');
+    }
+    if (this.turret) {
+      const yaw = D.fly ? 0 : angDiff(this.turretYaw, this.yaw), inc = D.fly ? 0 : this.gunPitch - this.pitch * Math.cos(yaw) - this.roll * Math.sin(yaw) + (P.alza ?? 0);
+      if (this.turret === this.gun) this.turret.quaternion.setFromEuler(_e.set(inc, yaw, 0, 'YXZ')).multiply(this._vista.torre);
+      else { this.turret.quaternion.setFromEuler(_e.set(0, yaw, 0, 'YXZ')).multiply(this._vista.torre); this.gun.quaternion.setFromAxisAngle(_u.set(1, 0, 0), inc).multiply(this._vista.canon); }
+      if (P.culata) B[P.culata].position.copy(this._vista.culata).add(_u.set(0, 0, this.recoil * 0.42).applyAxisAngle(_r.set(1, 0, 0), P.culata === P.canon ? inc : 0));
+      if (P.barre) B[P.barre].rotation.y = Math.sin(this.age * 0.8) * 1.4;
+    }
+    if (D.fly) {
+      const rpm = this.rpm ?? 0, u = _r.copy(this.vel).applyQuaternion(_q.copy(this.quat).invert());
+      if (P.palas) for (let i = 0; i < P.palas.length; i++) B[P.palas[i]].rotateY(dt * rpm * 34 * (i % 3 ? 1 : -1));
+      if (P.ductos) for (const k of P.ductos) B[k].rotation.x = damp(B[k].rotation.x, clamp(u.z * 0.016, -0.6, 0.35), 4, dt);
+      // toberas: hacia abajo para sostenerse, hacia atrás para correr
+      if (P.motores) for (const k of P.motores) B[k].rotation.x = damp(B[k].rotation.x, rpm < 0.05 ? 0 : clamp01(1 + u.z / 20) * 1.35, 2.5, dt);
+      this.plega = damp(this.plega ?? 0, this.ground || this.alt < 3.5 ? 0 : 1, 3, dt);
+      this.tren.position.y = this.plega * 1.05; this.tren.visible = this.plega < 0.93;
+    }
   }
 
   _weapons(dt, c) {
@@ -317,15 +298,15 @@ export class Vehicle {
       this.cdShell = D.shell.cd; this.recoil = 1;
       if (D.shell.mag) { this.mag--; this.reloadT = D.shell.reload; }
       this.aimDir(_f);
-      if (D.fly) { const p = this.g.pods[this.mag & 1]; this.root.updateWorldMatrix(true, false); _v.set(...p).applyMatrix4(this.root.matrixWorld); if (this.aimPoint && this.driver.isPlayer) _f.copy(this.aimPoint).sub(_v).normalize(); }
-      else this.muzzle(_v);
+      if (D.fly) { this._punto(_v, this.P.pods, this.mag); if (this.aimPoint && this.driver.isPlayer) _f.copy(this.aimPoint).sub(_v).normalize(); }
+      else this._salida(_v);
       war.launch({ kind: D.fly ? 'cohete' : 'obus', pos: _v, dir: _f, speed: D.shell.speed, dmg: D.shell.dmg, r: D.shell.r, team: this.team, owner: this.driver, grav: D.fly ? 2 : 6, from: this, inherit: D.fly ? this.vel : null });
       war.sound(D.fly ? 'rocket' : 'cannon', _v, this.driver.isPlayer);
       war.flash(_v, _f, D.fly ? 1.2 : 4);
     }
     if (mg && this.cdMg <= 0) {
       this.cdMg = 60 / D.mg.rpm;
-      this.aimDir(_f); this.muzzle(_v, D.fly ? 'muzzle' : 'coax');
+      this.aimDir(_f); this._salida(_v, 'coax');
       if (D.fly && this.aimPoint && this.driver.isPlayer) _f.copy(this.aimPoint).sub(_v).normalize();
       const s = D.mg.spread + (this.driver.isPlayer ? 0 : 0.014);
       _f.x += (Math.random() - 0.5) * 2 * s; _f.y += (Math.random() - 0.5) * 2 * s; _f.z += (Math.random() - 0.5) * 2 * s; _f.normalize();
@@ -357,7 +338,7 @@ export class Vehicle {
       this.war.vehicleKilled(this, killer);
     }
     if (d) this.war.kill(d, killer, how === 'crash' && !killer ? 'Accidente' : 'Vehículo');
-    for (const m of this.meshes) m.material = this.war.vfactory.char;
+    this.rig.mesh.material = this.war.vfactory.material(this.team, this.kind, true);
   }
 
   _wreck(dt) {
@@ -374,5 +355,5 @@ export class Vehicle {
     if (this.dead > this.def.respawn) { this.root.position.copy(this.pos); this.spawn(); }
   }
 
-  dispose() { this.war.phys.removeCollider(this.collider); this.root.removeFromParent(); }
+  dispose() { this.rig.mesh.skeleton.dispose(); this.war.phys.removeCollider(this.collider); this.root.removeFromParent(); }
 }

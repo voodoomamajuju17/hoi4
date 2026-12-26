@@ -67,8 +67,9 @@ export class WarSystem {
     this.group = new THREE.Group();
     this.group.name = 'war';
     ctx.scene.add(this.group);
-    this.factory = new SoldierFactory();
-    this.vfactory = new VehicleFactory();
+    this.modelos = await ctx.config.modelos;
+    this.factory = new SoldierFactory(this.modelos);
+    this.vfactory = new VehicleFactory(this.modelos);
     this._projMeshes();
     this.me = {
       isPlayer: true, name: 'Vos', team: 'EFE', cls: 'asalto', pos: new THREE.Vector3(), vel: new THREE.Vector3(), alive: false, vehicle: null,
@@ -210,6 +211,7 @@ export class WarSystem {
   step(dt, animate = false) {
     this.time += dt;
     const cam = this.ctx.camera.position, fr = (this._fr = (this._fr ?? 0) + 1);
+    if (animate) for (const f of [this.factory, this.vfactory]) { f.ojo.copy(cam); f.zoom = Math.tan((this.ctx.camera.fov * Math.PI) / 360) / 0.7265 * (this.ctx.config.quality === 'low' ? 1.35 : 1); }
     let i = 0;
     for (const s of this.soldiers) {
       i++;
@@ -319,6 +321,7 @@ export class WarSystem {
       const up = tier > b.tier; b.tier = tier;
       this.factory.mat.EFE.userData.uGlow.value = [1.4, 3, 5.5, 9][tier];
       this.vfactory.mat.EFE.userData.uGlow.value = [1.6, 3, 5, 8][tier];
+      this.modelos.brillo.EFE.value = [0.7, 1.4, 2.4, 3.6][tier];
       if (up) this.ctx.events.emit('war:bio', { tier, info: BIO_TIERS[tier - 1] });
     }
     const c = this.comp, n = this.size;
@@ -330,6 +333,7 @@ export class WarSystem {
     const was = c.penalty;
     c.penalty = clamp((c.load - 1) * 1.6, 0, 0.7);
     c.bonus = clamp((0.92 - c.load) * 0.7, 0, 0.13); // cómputo de sobra: puntería asistida
+    this.modelos.brillo.ASC.value = c.penalty > 0 ? 0.6 + Math.random() * 0.8 : 1.5;
     this.vfactory.mat.ASC.userData.uGlow.value = this.factory.mat.ASC.userData.uGlow.value = c.penalty > 0 ? 1.6 + Math.sin(this.time * 19) * 1.4 * (Math.sin(this.time * 7.3) > 0 ? 1 : 0.2) : 3.2;
     if (was <= 0.02 && c.penalty > 0.12 && this.time - (this._ovT ?? -99) > 45) { this._ovT = this.time; this.ctx.events.emit('war:overload', { c }); }
     this.weapons.spreadScale = this.me.team === 'ASC' ? (1 + c.penalty * 0.5) * (1 - c.bonus) : 1;
@@ -383,7 +387,7 @@ export class WarSystem {
     if (inV) t.view.mesh.visible = false;
     t.respawnT = 6 + this.rnd() * 5;
     this._scoreKill(t, by, how, head);
-    if (!inV) this.ctx.events.emit('actor:death', { actor: t, point: _v.copy(t.pos).setY(t.pos.y + 1.2).clone(), part: head ? 'head' : 'torso', dir: null });
+    if (!inV) this.ctx.events.emit('actor:death', { actor: t, point: _v.copy(t.pos).setY(t.pos.y + 1.2).clone(), part: head ? 'head' : 'torso', dir: null, robot: t.team === 'ASC' });
   }
 
   _scoreKill(t, by, how, head) {
@@ -697,8 +701,7 @@ export class WarSystem {
     if (live && input.pressed('KeyV')) this.cam.first = !this.cam.first;
     const aim = _d.set(-Math.sin(c.aimYaw) * Math.cos(c.aimPitch), Math.sin(c.aimPitch), -Math.cos(c.aimYaw) * Math.cos(c.aimPitch));
     const near = this.cam.first || this.cam.zoom > 0.5;
-    if (near && !D.fly) { v.gun.updateWorldMatrix(true, false); _v.set(0, v.kind === 'tanque' ? 0.75 : 0.55, v.kind === 'tanque' ? 0.6 : 0.3).applyMatrix4(v.gun.matrixWorld); }
-    else if (near) _v.set(0, 0.35, -3.2).applyMatrix4(v.root.matrixWorld);
+    if (near) v._punto(_v, [v.P.mira]);
     else {
       _v.copy(v.pos); _v.y += D.fly ? 2.4 : D.eye + 1.1;
       _w.copy(aim).multiplyScalar(-1);
@@ -748,7 +751,7 @@ export class WarSystem {
     me.cls = cls; me.alive = true; me.nades = 2; me.abilityCd = 0; me.killer = null; me.chute = false; this._lastBy = null;
     me.safeUntil = this.time + 2.2;
     this.player.health.reset(true);
-    this.weapons.setLoadout(CLASSES[cls].slots, WEAPON_NAMES[me.team]);
+    this.weapons.setLoadout(CLASSES[cls].slots, WEAPON_NAMES[me.team], me.team);
     this.weapons.setTeam?.(me.team);
     if (o.vehicle) { me.pos.copy(o.vehicle.pos); this.enterVehicle(me, o.vehicle); this.ctx.events.emit('war:spawned', {}); return true; }
     const p = { x: o.x, z: o.z };

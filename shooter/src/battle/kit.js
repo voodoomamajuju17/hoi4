@@ -19,6 +19,16 @@ const SURF = {
   corrG: 'metal', white: 'metal', red: 'metal', green: 'metal', black: 'metal', wood: 'wood', plank: 'wood', burlap: 'sand', rock: 'concrete', asphalt: 'concrete', glass: 'glass', ice: 'glass', bark: 'wood',
 };
 
+/** Unidades destruidas del mapa. giros: huesos torcidos; cajas: colisión [x, z, ancho, alto, largo] con el frente en −z. */
+const RESTOS = {
+  tanqueE: { modelo: 'EFE_tanque', y: -0.16, inclina: [0.03, 0.05], giros: { torre: [0, 0.9, 0], canon: [-0.12, 0, 0] }, cajas: [[0, 0, 3.4, 1.7, 6.2], [0, 0.2, 2, 2.5, 2.4]] },
+  tanqueA: { modelo: 'ASC_tanque', y: -0.2, inclina: [-0.03, -0.06], giros: { torreta: [0.05, -1.9, 0.09], elevacion: [-0.16, 0, 0] }, cajas: [[0, 0, 3.3, 1.7, 5.8], [0, 0.2, 2, 2.5, 2.4]] },
+  exploradorE: { modelo: 'EFE_explorador', y: -0.18, inclina: [0.02, -0.09], giros: { arma: [-0.3, 2.2, 0] }, cajas: [[0, 0, 2.2, 1.7, 4.7]] },
+  exploradorA: { modelo: 'ASC_explorador', y: -0.2, inclina: [0.05, 0.1], giros: { turret: [0, 1.2, 0], elevation: [-0.4, 0, 0] }, cajas: [[0, 0, 2.1, 1.6, 4.3]] },
+  nave: { modelo: 'EFE_nave', y: 0.55, inclina: [-0.13, 0.3], giros: { motor_D: [0.9, 0, 0], motor_I: [0.3, 0, 0] }, cajas: [[0, 0, 1.8, 1.4, 6.6]] },
+};
+const RESTOS_TIERRA = ['tanqueA', 'exploradorE', 'tanqueE', 'exploradorA'];
+
 export class Kit {
   constructor(terrain, seed) {
     this.t = terrain;
@@ -43,6 +53,7 @@ export class Kit {
     this.rocks = [];
     this.spin = []; // rotores animados
     this.lights = [];
+    this.wrecks = [];
     this.rects = []; // huellas para minimapa y exclusión de árboles
   }
 
@@ -273,16 +284,12 @@ export class Kit {
     this.nav.push({ x, z, hx: 0.7, hz: 0.7, yaw: 0, y0: y, y1: y + 1.2 });
   }
 
-  wreck(x, z, yaw = 0) {
+  /** Resto quemado de una unidad: la malla la pone World con el modelo del mod, acá va la colisión. */
+  wreck(x, z, yaw = 0, unidad = null) {
     if (!this.building) return;
-    const y = this.y(x, z) - 0.12, F = this.frame(x, z, yaw);
-    this.box('rust', x, y + 0.35, z, 4.2, 0.62, 1.8, yaw);
-    const [cx, cz] = F(-0.25, 0);
-    this.box('rust', cx, y + 0.95, cz, 2.1, 0.55, 1.6, yaw);
-    for (const sx of [-1.35, 1.35]) for (const sz of [-0.85, 0.85]) {
-      const [wx, wz] = F(sx, sz);
-      this.geo('black', new THREE.CylinderGeometry(0.36, 0.36, 0.24, 12), mat4(wx, y + 0.36, wz, Math.PI / 2, yaw, 0), { collide: false });
-    }
+    const R = RESTOS[unidad ?? RESTOS_TIERRA[this.wrecks.length % RESTOS_TIERRA.length]], y = this.y(x, z) + R.y;
+    this.wrecks.push({ R, x, y, z, yaw });
+    for (const [lx, lz, w, h, d] of R.cajas) { const [cx, cz] = this.frame(x, z, yaw)(lx, lz); this.box('rust', cx, y, cz, w, h, d, yaw, { invisible: true }); }
   }
 
   mast(x, z, h = 22) {

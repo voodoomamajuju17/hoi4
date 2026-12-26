@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Arm, HAND_POSES } from './hands.js';
 import { buildClips, makeSampleResult } from './clips.js';
 import { triCount, mergeAll } from './geometry.js';
+import { ARMAS, armarVisor, Pieles } from './models.js';
 import {
   Spring,
   Spring3,
@@ -97,10 +98,14 @@ function handBasis(out, finger, back) {
   return out.setFromRotationMatrix(_m);
 }
 
+/** Corrimiento de hombros (m) y de codos al apuntar con la pistola. */
+const PISTOLA = { z: 0.2, y: -0.06, p: 1.2 };
+
 export class Viewmodel {
-  constructor(ctx, mats) {
+  constructor(ctx, mats, modelos) {
     this.ctx = ctx;
     this.mats = mats;
+    this.pieles = new Pieles(modelos);
     this.rng = ctx.rng.fork();
 
     this.anchor = new THREE.Object3D();
@@ -111,12 +116,6 @@ export class Viewmodel {
     ctx.viewScene.add(this.anchor);
 
     // ---- arms -------------------------------------------------------------
-    const handMats = {
-      glove: mats.get('glove'),
-      pad: mats.get('glove_pad'),
-      seam: mats.get('glove_seam'),
-      sleeve: mats.get('sleeve'),
-    };
     // Shoulder joints in CAMERA space: ~200 mm lateral, ~210 mm below the eye
     // and only just behind it.
     //
@@ -127,7 +126,7 @@ export class Viewmodel {
     // fills half the screen. The support hand is therefore placed on the REAR of
     // the handguard instead, which buys the reach without moving the joint into
     // shot.
-    this.armR = new Arm(1, handMats, {
+    this.armR = new Arm(1, this.pieles, {
       scale: 1,
       shoulderX: 0.205,
       shoulderY: -0.2,
@@ -139,7 +138,7 @@ export class Viewmodel {
     // sleeve crosses the frame diagonally and hides the barrel and the muzzle,
     // which is precisely the failure the note above warns about. The reach is
     // bought by cheating the bones 10% long instead — see hands.js L_UPPER.
-    this.armL = new Arm(-1, handMats, {
+    this.armL = new Arm(-1, this.pieles, {
       scale: 0.97,
       shoulderX: 0.2,
       shoulderY: -0.22,
@@ -148,18 +147,6 @@ export class Viewmodel {
     });
     this.rig.add(this.armR.root);
     this.rig.add(this.armL.root);
-    /**
-     * The arms get the SAME curvature-mask treatment the weapon does. Without
-     * this every wear/grime/AO number in `sleeve`, `glove`, `glove_pad` and
-     * `glove_seam` is dead code — see Arm.bakeSurfaceMasks. It has to happen
-     * before `_fitSupportHand` runs, because that adds contact AO into the same
-     * attribute with Math.max and would otherwise be overwritten.
-     */
-    const bakeArms = this.mats.lib?.bakeMasks?.bind(this.mats.lib) ?? null;
-    if (bakeArms) {
-      this.armR.bakeSurfaceMasks(bakeArms, shapeMasks, this.rng);
-      this.armL.bakeSurfaceMasks(bakeArms, shapeMasks, this.rng);
-    }
     // Body-fixed shoulders, expressed in camera space and re-based into rig
     // space every frame so the elbows do not swing when the gun moves.
     this.shoulderR = new THREE.Vector3(0.205, -0.2, 0.06);
@@ -312,89 +299,44 @@ export class Viewmodel {
    * Turn a model description (body + moving assemblies + nodes) into meshes.
    * One mesh per material per assembly: a whole rifle lands in 7-9 draw calls.
    */
-  addWeapon(model, def) {
+  addWeapon(id, def) {
+    const A = ARMAS[id], n = A.nodos;
     const group = new THREE.Object3D();
-    group.name = `weapon-${model.id}`;
+    group.name = `weapon-${id}`;
     group.visible = false;
     this.rig.add(group);
 
-    let tris = 0;
-    const meshes = [];
-    const bake = this.mats.lib?.bakeMasks?.bind(this.mats.lib) ?? null;
-
-    const build = (asm, parent, wearScale = 1) => {
-      const map = asm.build();
-      for (const [matKey, geo] of map) {
-        // Curvature masks: convex chamfers wear to bright metal, creases fill
-        // with grime. This is what stops the gun reading as clean plastic.
-        if (bake) {
-          /**
-           * Chamfered hard-surface geometry has no interior vertices on a face,
-           * so a per-vertex edge mask interpolates linearly from the chamfer all
-           * the way to the far side of the panel: a rail tooth, a mount top face
-           * or a handguard slat comes out uniformly worn, which is what turned
-           * the rail teeth into flat near-white bars and the mount into beige MDF.
-           *
-           * Bake the mask at full amplitude and then SHAPE it (below): raising the
-           * exponent is the only knob that pulls a vertex-interpolated ramp back
-           * onto the outer millimetre or two of the edge, because it pushes
-           * everything below the chamfer's own vertices toward zero.
-           */
-          const soft = matKey === 'polymer' || matKey === 'rubber' || matKey === 'polymer_tan';
-          bake(geo, { wear: 1, grime: 1, ao: 1, edgeThreshold: 0.16, rng: this.rng });
-          shapeMasks(geo, {
-            /**
-             * wearAmp comes DOWN and grimeAmp goes UP.
-             *
-             * With the viewmodel recalibrated to be diffuse-dominant (see
-             * materials.js `alu`), the wear layer's contrast against the base
-             * albedo is what decides whether a chamfer reads as polished alloy or
-             * as a white pencil line, and on small parts — where every vertex is
-             * convex — it decides whether a takedown pin reads as steel or as a
-             * cream plastic cube. 0.9 -> 0.62 on hard surfaces.
-             *
-             * Grime is the opposite: it is the only mask that paints the CONCAVE
-             * side of the geometry, so it is what puts dirt in the magwell corners,
-             * the trigger-guard fillet, the rail slots and the seam between the
-             * handguard panels. Those creases were reading perfectly clean, which
-             * is a large part of "props read as pasted-on decals" applied to a gun.
-             */
-            wearAmp: (soft ? 0.42 : 0.62) * wearScale,
-            wearExp: soft ? 3.4 : 2.8,
-            grimeAmp: 1.15,
-            grimeExp: 1.25,
-            aoAmp: 1.0,
-            aoExp: 1.15,
-          });
-        }
-        const mesh = new THREE.Mesh(geo, this.mats.get(matKey));
-        mesh.name = `${asm.name}-${matKey}`;
-        // The viewmodel does not cast into the cascades (it is not in the world
-        // scene), but it absolutely must RECEIVE the sun shadow: without this the
-        // gun is lit at full sun while the street around it is in shade, which is
-        // the single most obvious "pasted-on sticker" tell.
-        mesh.castShadow = false;
-        mesh.receiveShadow = true;
-        mesh.frustumCulled = false;
-        parent.add(mesh);
-        meshes.push(mesh);
-        tris += triCount(geo);
-      }
-    };
-
-    build(model.body, group);
-
+    const antes = this.pieles.tris;
+    this.pieles.poner(group, id + '.body');
     const parts = {};
-    for (const [name, asm] of Object.entries(model.moving)) {
+    for (const name of A.partes) {
       const sub = new THREE.Object3D();
-      sub.name = `${model.id}-${name}`;
+      sub.name = `${id}-${name}`;
       group.add(sub);
-      build(asm, sub, name === 'magazine' ? 0.8 : 1);
+      this.pieles.poner(sub, id + '.' + name);
       parts[name] = sub;
+    }
+    let tris = this.pieles.tris - antes;
+
+    // El visor lo comparten los dos bandos: es geometría propia porque lleva vidrio, bafle y punto rojo.
+    const visor = armarVisor(id), bake = this.mats.lib?.bakeMasks?.bind(this.mats.lib) ?? null;
+    const base = visor.enCorredera ? parts.slide : new THREE.Object3D();
+    if (!visor.enCorredera) { base.position.x = visor.x; group.add(base); }
+    const meshes = [];
+    for (const [matKey, geo] of visor.asm.build()) {
+      // desgaste en los cantos y mugre en los rincones, por vértice
+      if (bake) {
+        bake(geo, { wear: 1, grime: 1, ao: 1, edgeThreshold: 0.16, rng: this.rng });
+        const soft = matKey === 'rubber';
+        shapeMasks(geo, { wearAmp: soft ? 0.42 : 0.62, wearExp: soft ? 3.4 : 2.8, grimeAmp: 1.15, grimeExp: 1.25, aoAmp: 1.0, aoExp: 1.15 });
+      }
+      const mesh = new THREE.Mesh(geo, this.mats.get(matKey));
+      mesh.name = `${id}-visor-${matKey}`;
+      mesh.castShadow = false; mesh.receiveShadow = true; mesh.frustumCulled = false;
+      base.add(mesh); meshes.push(mesh); tris += triCount(geo);
     }
 
     // Seat the moving parts at their rest transforms.
-    const n = model.nodes;
     if (parts.magazine && n.magSeat) applyNode(parts.magazine, n.magSeat);
     if (parts.charging && n.chargeRest) applyNode(parts.charging, n.chargeRest);
     if (parts.bolt && n.boltRest) applyNode(parts.bolt, n.boltRest);
@@ -403,69 +345,44 @@ export class Viewmodel {
     if (parts.selector && n.selectorPivot) applyNode(parts.selector, n.selectorPivot);
 
     const entry = {
-      id: model.id,
-      def,
-      model,
-      group,
-      parts,
-      meshes,
-      tris,
-      clips: buildClips(model.nodes, def),
-      // the sight point and its axis, in weapon space
-      sight: new THREE.Vector3().fromArray(model.nodes.sight),
-      ironSight: new THREE.Vector3().fromArray(model.nodes.ironSight ?? model.nodes.sight),
-      muzzle: new THREE.Vector3().fromArray(model.nodes.muzzle),
-      eject: new THREE.Vector3().fromArray(model.nodes.eject),
-      ejectDir: new THREE.Vector3().fromArray(model.nodes.ejectDir ?? [1, 0.4, 0.2]).normalize(),
-      optic: model.nodes.opticGlass ?? null,
-      magSeatPos: new THREE.Vector3().fromArray(model.nodes.magSeat.pos),
-      magSeatQuat: new THREE.Quaternion().setFromEuler(
-        new THREE.Euler().fromArray(model.nodes.magSeat.rot)
-      ),
-      gripR: model.nodes.gripR,
-      gripL: model.nodes.gripL,
-      chargePull: new THREE.Vector3().fromArray(model.nodes.chargePull ?? [0, 0, 0]),
-      boltTravel: new THREE.Vector3().fromArray(model.nodes.boltTravel ?? [0, 0, 0]),
-      slideTravel: new THREE.Vector3().fromArray(model.nodes.slideTravel ?? [0, 0, 0]),
-      triggerPull: model.nodes.triggerPull ?? -0.3,
-      magLen: model.magSize?.len ?? 0.2,
-      shell: model.shell,
-      lhandPose: model.id === 'pistol' ? 'cup' : 'clamp',
+      id, def, group, parts, meshes, tris, nodos: n,
+      clips: buildClips(n, def),
+      // the sight point, in weapon space
+      sight: new THREE.Vector3().fromArray(visor.sight),
+      muzzle: new THREE.Vector3().fromArray(A.boca),
+      eject: new THREE.Vector3().fromArray(n.eject),
+      ejectDir: new THREE.Vector3().fromArray(n.ejectDir).normalize(),
+      optic: visor.optica,
+      magSeatPos: new THREE.Vector3().fromArray(n.magSeat.pos),
+      magSeatQuat: new THREE.Quaternion().setFromEuler(new THREE.Euler().fromArray(n.magSeat.rot)),
+      gripR: n.gripR,
+      gripL: n.gripL,
+      chargePull: new THREE.Vector3().fromArray(n.chargePull ?? [0, 0, 0]),
+      boltTravel: new THREE.Vector3().fromArray(n.boltTravel ?? [0, 0, 0]),
+      slideTravel: new THREE.Vector3().fromArray(n.slideTravel ?? [0, 0, 0]),
+      triggerPull: n.triggerPull ?? -0.3,
+      magLen: A.magLen,
+      shell: A.shell,
+      lhandPose: id === 'pistol' ? 'cup' : 'clamp',
     };
     this._fitSupportHand(entry);
-    this.weapons.set(model.id, entry);
+    this.weapons.set(id, entry);
     return entry;
   }
 
-  /**
-   * GROUND THE SUPPORT HAND ON THE HANDGUARD — once, at build time.
-   *
-   * Two halves, and both are needed: geometry alone still reads as two floating
-   * objects, and AO alone cannot close a 10 mm gap.
-   *
-   *  1. `Arm.fitToCylinder` searches each distal joint for the rotation that puts
-   *     that fingertip's contact patch on the handguard surface (<=1 mm off, up
-   *     to 1.5 mm buried), measured through the real transform chain rather than
-   *     derived analytically — see the note there for why the analytic version
-   *     was 8-14 mm out in every frame despite the maths being right.
-   *  2. The contact points that come back are then used to bake a contact-AO
-   *     gradient into BOTH sides of the interface: the handguard here, the glove
-   *     in `Arm.bakeContactAO`. 0.55 multiply at the contact, easing to 1.0 over
-   *     12 mm.
-   *
-   * The AO mask lives in vColor.b, which the library's shader turns into
-   * `orm.r *= 1 - vColor.b * wear[2]`; wear[2] is 0.5 on every weapon material,
-   * so a mask of 0.9 is the 0.55 multiply asked for.
-   */
+  /** Brazos y armas del bando del jugador. */
+  setTeam(team) { this.pieles.vestir(team); }
+
+  /** Cierra los dedos de la mano de apoyo sobre el guardamano, una vez por arma (Arm.fitToCylinder). */
   _fitSupportHand(w) {
-    const hg = w.model.nodes.handguard;
+    const hg = w.nodos.handguard;
     const gL = w.gripL;
     if (!hg || !gL || w.id === 'pistol') return;
     this._handPosL.fromArray(gL.pos);
     handBasis(this._handQuatL, gL.finger ?? [0.82, 0.5, -0.28], gL.back ?? [-0.5, 0.32, -0.8]);
     const poseName = `clamp:${w.id}`;
     this.armL.setPose('clamp');
-    const contacts = this.armL.fitToCylinder(
+    this.armL.fitToCylinder(
       this._handPosL,
       this._handQuatL,
       hg.axis,
@@ -474,44 +391,7 @@ export class Viewmodel {
       { clearance: 0.001, poseName }
     );
     w.lhandPose = poseName;
-    // Only keep contacts that actually landed on the handguard's own extent —
-    // a fingertip that overshot past the end cap must not paint AO on the barrel.
-    const z0 = Math.max(hg.z0, hg.z1);
-    const z1 = Math.min(hg.z0, hg.z1);
-    const kept = contacts.filter((p) => p.z <= z0 + 0.012 && p.z >= z1 - 0.012);
-    this.armL.bakeContactAO(kept, 0.012, 0.7);
-    this._bakeContactAOOnWeapon(w, kept, 0.012, 0.9);
     this.armL.setPose(poseName);
-  }
-
-  /**
-   * The weapon side of the same contact gradient. The handguard geometry already
-   * carries wear/grime/AO masks from `bakeMasks`, so this only ever RAISES the
-   * AO channel — the edge-wear and grime layers are untouched.
-   */
-  _bakeContactAOOnWeapon(w, contacts, radius, peak) {
-    if (!contacts.length) return;
-    const r2 = radius * radius;
-    for (const mesh of w.meshes) {
-      const geo = mesh.geometry;
-      const pos = geo.getAttribute('position');
-      const col = geo.getAttribute('color');
-      if (!pos || !col) continue;
-      for (let i = 0; i < pos.count; i++) {
-        _v.fromBufferAttribute(pos, i);
-        let closest = Infinity;
-        for (const c of contacts) {
-          const d2 = _v.distanceToSquared(c);
-          if (d2 < closest) closest = d2;
-        }
-        if (closest > r2) continue;
-        const t = 1 - Math.sqrt(closest) / radius;
-        const s = t * t * t * (t * (t * 6 - 15) + 10);
-        const k = i * 3 + 2;
-        col.array[k] = Math.max(col.array[k], peak * s);
-      }
-      col.needsUpdate = true;
-    }
   }
 
   setActive(id) {
@@ -869,21 +749,21 @@ export class Viewmodel {
 
     if (p.bolt) {
       p.bolt.position.set(
-        w.model.nodes.boltRest.pos[0] + w.boltTravel.x * boltOff,
-        w.model.nodes.boltRest.pos[1] + w.boltTravel.y * boltOff,
-        w.model.nodes.boltRest.pos[2] + w.boltTravel.z * boltOff
+        w.nodos.boltRest.pos[0] + w.boltTravel.x * boltOff,
+        w.nodos.boltRest.pos[1] + w.boltTravel.y * boltOff,
+        w.nodos.boltRest.pos[2] + w.boltTravel.z * boltOff
       );
     }
     if (p.slide) {
       p.slide.position.set(
-        w.model.nodes.slideRest.pos[0] + w.slideTravel.x * boltOff,
-        w.model.nodes.slideRest.pos[1] + w.slideTravel.y * boltOff,
-        w.model.nodes.slideRest.pos[2] + w.slideTravel.z * boltOff
+        w.nodos.slideRest.pos[0] + w.slideTravel.x * boltOff,
+        w.nodos.slideRest.pos[1] + w.slideTravel.y * boltOff,
+        w.nodos.slideRest.pos[2] + w.slideTravel.z * boltOff
       );
     }
     if (p.charging) {
       const pull = res.active ? res.parts.charge : 0;
-      const rest = w.model.nodes.chargeRest.pos;
+      const rest = w.nodos.chargeRest.pos;
       p.charging.position.set(
         rest[0] + w.chargePull.x * pull,
         rest[1] + w.chargePull.y * pull,
@@ -929,6 +809,11 @@ export class Viewmodel {
   _solveHands(w, res) {
     // Shoulders are body-fixed: express the camera-space anchor in rig space.
     _q.copy(this.rig.quaternion).invert();
+    // Con la pistola al frente los hombros van atrás y los codos afuera: si no, el
+    // antebrazo cae a pique y la muñeca tapa la mano.
+    const ab = w.id === 'pistol' ? this.adsT : 0;
+    this.shoulderR.z = 0.06 + ab * PISTOLA.z; this.shoulderL.z = 0.02 + ab * PISTOLA.z; this.shoulderR.y = -0.2 + ab * PISTOLA.y; this.shoulderL.y = -0.22 + ab * PISTOLA.y;
+    this.armR.pole.set(0.46 + ab * PISTOLA.p, -0.86, 0.22).normalize(); this.armL.pole.set(-0.46 - ab * PISTOLA.p, -0.86, 0.22).normalize();
     _v.copy(this.shoulderR).sub(this.rig.position).applyQuaternion(_q);
     this.armR.shoulder.copy(_v);
     _v.copy(this.shoulderL).sub(this.rig.position).applyQuaternion(_q);
@@ -1075,8 +960,7 @@ export class Viewmodel {
       for (const m of w.meshes) m.geometry.dispose();
     }
     this.weapons.clear();
-    this.armL.dispose();
-    this.armR.dispose();
+    this.pieles.dispose();
     for (const g of this._reticleGeo) g.dispose();
     this.anchor.removeFromParent();
   }

@@ -8,7 +8,7 @@ Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en 
 cd shooter
 npm install
 npm run dev      # servidor de desarrollo
-npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css)
+npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css, modelos/)
 ```
 
 `dist/` se puede subir a cualquier hosting estático. Hace falta un navegador con WebGL2 y conviene una placa de video dedicada.
@@ -16,7 +16,7 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css)
 ## Reglas
 
 - Cinco puntos por mapa. Se toman parándose cerca, y sirven para salir de nuevo.
-- Cada bando arranca con 250 refuerzos. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 9 y 16 minutos.
+- Cada bando arranca con 250 refuerzos. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 8 y 14 minutos.
 - **Bioacero (Imperio).** Se junta con el vivero. A los 5, 10 y 15 la tropa gana blindaje, y desde 10 también se cura sola.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
 
@@ -55,9 +55,36 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 
 - `src/battle/`: mapas, terreno, navegación, soldados, vehículos, bots y reglas.
 - `src/hud/`: menú, pantallas, marcadores y controles táctiles.
-- `src/weapons/models/variants.js`: ametralladora, carabina y lanzacohetes.
+- `src/battle/modelos.js`: lee los modelos de `public/modelos/` y los pone en escena.
+- `src/weapons/models.js`: las seis armas de cada bando y dónde van las manos, el cargador y la mira.
+- `tools/modelos/`: con qué se hacen los modelos (ver abajo).
 - El resto (`core`, `render`, `sky`, `physics`, `player`, `weapons`, `fx`, `audio`, `materials`) es el motor de [Claude-of-Duty](https://github.com/mshumer/Claude-of-Duty), de mshumer, con cambios. Licencia MIT, en `LICENSE-claude-of-duty`.
 
-Todo se genera por código: no hay modelos, texturas ni sonidos descargados.
+## Modelos
+
+Las unidades son las del mod, en versión sin reducir y con sus texturas horneadas:
+
+| En el juego | Pieza del mod |
+| --- | --- |
+| Infantería del Imperio | `EFE_infanteria`, `EFE_marina`, `EFE_montana` |
+| Yaguareté, Ñandú, Cóndor | `EFE_tanque_medio`, `EFE_motorizada`, `EFE_caza` |
+| Tractor T-90 Comunal, Centinela, Vector | `ASC_tanque_medio`, `ASC_centinela`, `ASC_apoyo_cercano` |
+| Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
+| Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py`) |
+
+El tren de aterrizaje de las naves se agrega en el juego porque en el mod siempre vuelan. Los vehículos quemados del mapa usan los mismos modelos. Terreno, edificios, árboles y sonidos se generan por código.
+
+Para rehacer `public/modelos/` hace falta el mod completo (rama `claude/youthful-carson-7d9r1t`) y Python con `bpy numpy pillow meshoptimizer`:
+
+```bash
+cd tools/modelos
+python volcar_blend.py <mod> <volcado> EFE_infanteria EFE_marina EFE_montana ASC_tanque_medio ASC_centinela
+python hornear_shooter.py <mod> asc_automata <volcado>/ASC_automata 2048 4
+python hornear_shooter.py <mod> armas_efe <volcado>/EFE_armas 2048 4
+python hornear_shooter.py <mod> armas_asc <volcado>/ASC_armas 2048 4
+python convertir.py <mod> ../../public/modelos --volcado <volcado>
+```
+
+`lista.py` dice qué pieza usa cada unidad y cuántos triángulos lleva cada nivel de detalle.
 
 Parámetros de prueba en la URL: `?auto=1` arranca sin clic, `?map=estrecho|paso|punta`, `?q=low|medium|high|ultra`.

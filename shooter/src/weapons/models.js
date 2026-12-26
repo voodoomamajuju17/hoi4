@@ -1,0 +1,97 @@
+import * as THREE from 'three';
+import { separar } from '../battle/modelos.js';
+import { Assembly } from './geometry.js';
+import { buildOptic, buildMiniReflex } from './parts.js';
+
+/**
+ * Las seis armas. La malla sale de tools/modelos/armas.py (una por bando, mismas medidas); acá están los puntos que usa la
+ * animación, en metros y en el espacio del arma: +X derecha, +Y arriba, −Z hacia la boca, origen en la mano que dispara.
+ * Los blancos de las manos son muñecas, no palmas (ver hands.js). El visor se arma acá porque lleva el vidrio y el punto rojo.
+ */
+const BORE = 0.075, RIEL = 0.1036, BORE_S = 0.068, RIEL_S = 0.0925;
+
+const FUSIL = {
+  chamber: [0, BORE, -0.052], eject: [0.0272, 0.078, -0.052], ejectDir: [0.86, 0.44, 0.26],
+  gripR: { pos: [0.0251, 0.06, 0.1223], finger: [0.05, -0.55, -0.833], back: [1, 0.03, 0.04] },
+  gripL: { pos: [-0.1, 0.0734, -0.2098], finger: [0.8977, -0.3267, -0.2955], back: [-0.2784, -0.7648, 0.581] },
+  // cilindro donde cierran los dedos de la mano de apoyo (Arm.fitToCylinder)
+  handguard: { axis: [0, BORE, 0], dir: [0, 0, 1], r: 0.0271, z0: -0.145, z1: -0.385 },
+  magSeat: { pos: [0, 0.061, -0.058], rot: [0.08, 0, 0] }, magDrop: [0, -0.4, 0.02],
+  chargeRest: { pos: [0, 0.0867, 0.031], rot: [0, 0, 0] }, chargePull: [0, 0, 0.082],
+  boltRest: { pos: [0, BORE, 0.021], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.062],
+  triggerPivot: { pos: [0, 0.0455, -0.0055], rot: [0, 0, 0] }, triggerPull: -0.34,
+  selectorPivot: { pos: [0, 0.0525, 0.0205], rot: [0, 0, 0] },
+};
+const SUBFUSIL = {
+  chamber: [0, BORE_S, -0.042], eject: [0.0218, 0.07, -0.042], ejectDir: [0.9, 0.4, 0.18],
+  gripR: { pos: [0.024, 0.028, 0.064], finger: [-0.05, -0.4, -0.915], back: [0.97, -0.05, -0.22] },
+  gripL: { pos: [-0.056, 0.015, -0.153], finger: [0.45, 0.05, -0.89], back: [-0.88, -0.05, -0.45] },
+  magSeat: { pos: [0, 0.048, -0.052], rot: [0.05, 0, 0] }, magDrop: [0, -0.4, 0.02],
+  chargeRest: { pos: [-0.013, 0.0768, -0.06], rot: [0, 0, 0] }, chargePull: [0, 0, 0.062],
+  boltRest: { pos: [0, BORE_S, -0.01], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05],
+  triggerPivot: { pos: [0, 0.042, -0.001], rot: [0, 0, 0] }, triggerPull: -0.36,
+  selectorPivot: { pos: [0, 0.049, 0.022], rot: [0, 0, 0] },
+};
+const PISTOLA = {
+  chamber: [0, 0.036, 0.002], eject: [0.0171, 0.041, 0.002], ejectDir: [0.82, 0.52, 0.24],
+  gripR: { pos: [0.028, 0.003, 0.07], finger: [0, -0.315, -0.949], back: [0.98, 0, -0.2] },
+  gripL: { pos: [-0.03, -0.012, 0.076], finger: [0.34, -0.28, -0.9], back: [0.15, 0.93, -0.33] },
+  magSeat: { pos: [0, 0.006, 0.019], rot: [-0.32, 0, 0] }, magDrop: [0, -0.42, 0.05],
+  slideRest: { pos: [0, 0.036, 0], rot: [0, 0, 0] }, slideTravel: [0, 0, 0.0225],
+  triggerPivot: { pos: [0, 0.0225, -0.0165], rot: [0, 0, 0] }, triggerPull: -0.3,
+};
+const V556 = { caseLen: 0.0446, rimR: 0.00495 }, V9 = { caseLen: 0.0192, rimR: 0.00478 };
+const LARGO = ['magazine', 'charging', 'bolt', 'trigger', 'selector'], CORTO = ['magazine', 'trigger', 'slide'];
+
+/** visor: [y, z, riel, radio, largo, parasol] · x: corrido al costado (lanzacohetes, el tubo queda a la derecha del ojo) */
+export const ARMAS = {
+  rifle: { nodos: FUSIL, boca: [0, BORE, -0.484], visor: [0.142, -0.022, RIEL, 0.0155, 0.052, 0.007], partes: LARGO, shell: V556, magLen: 0.212 },
+  lmg: { nodos: FUSIL, boca: [0, BORE, -0.526], visor: [0.142, -0.022, RIEL, 0.0155, 0.052, 0.007], partes: LARGO, shell: V556, magLen: 0.17 },
+  sniper: { nodos: FUSIL, boca: [0, BORE, -0.77], visor: [0.142, -0.022, RIEL, 0.0155, 0.052, 0.007], partes: LARGO, shell: V556, magLen: 0.212 },
+  smg: { nodos: SUBFUSIL, boca: [0, BORE_S, -0.332], visor: [0.123, -0.008, RIEL_S, 0.0138, 0.044, 0.006], partes: LARGO, shell: V9, magLen: 0.192 },
+  launcher: { nodos: SUBFUSIL, boca: [0, 0.07, -0.61], visor: [0.128, -0.008, 0.097, 0.0138, 0.044, 0.006], x: -0.078, partes: ['magazine', 'trigger', 'selector'], shell: V9, magLen: 0.192 },
+  pistol: { nodos: PISTOLA, boca: [0, 0.036, -0.135], partes: CORTO, shell: V9, magLen: 0.108 },
+};
+
+/** Arma el visor de `id`: devuelve la pieza (a construir por el viewmodel) y sus datos ópticos. */
+export function armarVisor(id) {
+  const asm = new Assembly(id + '-visor'), A = ARMAS[id];
+  if (id === 'pistol') {                       // va sobre la corredera: el espacio es el de ella
+    const slideH = 0.0248, y = slideH * 0.5 + 0.0018;
+    const o = buildMiniReflex(asm, { w: 0.0246, h: 0.021, len: 0.0455, y, z: 0.014, matBody: 'alu_fine' });
+    return { asm, optica: o, sight: [0, 0.036 + y + 0.021 * 0.56, 0.02037], enCorredera: true };
+  }
+  const [y, z, railTop, rTube, len, hood] = A.visor, x = A.x ?? 0;
+  const o = buildOptic(asm, { rTube, len, hood, y, z, railTop, matBody: 'alu_fine', matSteel: 'steel' });
+  o.center[0] += x;
+  return { asm, optica: o, x, sight: [x, y, o.lensZ] };
+}
+
+/** Mallas de los dos bandos sobre el mismo esqueleto: se cuelgan juntas y se ve la del bando del jugador. */
+export class Pieles {
+  constructor(modelos) {
+    this.bando = 'EFE'; this.lista = []; this.tris = 0;
+    this.geos = { EFE: separar(modelos.m.EFE_armas), ASC: separar(modelos.m.ASC_armas) };
+    this.mat = {
+      EFE: modelos.material('EFE_armas', { glow: modelos.brillo.EFE, luz: 0xffb648 }),
+      ASC: modelos.material('ASC_armas', { glow: modelos.brillo.ASC }),
+    };
+  }
+
+  poner(padre, clave, ex = 1, ey = ex, ez = ex) {
+    for (const b of ['EFE', 'ASC']) {
+      const g = this.geos[b][clave];
+      if (!g) throw new Error('falta la pieza ' + b + ' ' + clave);
+      const m = new THREE.Mesh(g, this.mat[b]);
+      m.name = b + '-' + clave; m.scale.set(ex, ey, ez);
+      // recibe la sombra del mundo pero no la tira; siempre está delante de la cámara
+      m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; m.visible = b === this.bando;
+      padre.add(m); this.lista.push(m);
+      this.tris += g.index.count / 6;
+    }
+  }
+
+  vestir(bando) { this.bando = bando; for (const m of this.lista) m.visible = m.name.startsWith(bando); }
+
+  dispose() { for (const b in this.geos) for (const k in this.geos[b]) this.geos[b][k].dispose(); }
+}

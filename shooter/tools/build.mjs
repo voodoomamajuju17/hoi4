@@ -1,6 +1,6 @@
 import { build } from 'esbuild';
-import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
-/** Empaqueta el juego en dist/: index.html + game.js + style.css, sin dependencias externas. */
+import { cp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+/** Empaqueta el juego en dist/: index.html + game.js + style.css + modelos/, sin dependencias externas. */
 const root = new URL('..', import.meta.url).pathname;
 await rm(root + 'dist', { recursive: true, force: true });
 await mkdir(root + 'dist', { recursive: true });
@@ -9,3 +9,4 @@ await build({ entryPoints: [root + 'src/hud/style.css'], outfile: root + 'dist/s
 let html = await readFile(root + 'index.html', 'utf8');
 html = html.replace('/src/hud/style.css', 'style.css').replace('/src/main.js', 'game.js');
 await writeFile(root + 'dist/index.html', html);
+await cp(root + 'public/modelos', root + 'dist/modelos', { recursive: true });

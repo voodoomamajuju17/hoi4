@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { MAPS } from './maps.js';
 import { Terrain, buildWater, CELL } from './terrain.js';
 import { Kit, flushKit, mat4 } from './kit.js';
+import { OXIDADO } from './modelos.js';
 import { NavMap } from './nav.js';
 
 /**
@@ -23,6 +24,7 @@ export class WorldSystem {
 
   async init(ctx) {
     this.ctx = ctx;
+    this.modelos = await ctx.config.modelos;
     this._buildShared();
     this.load(ctx.config.map ?? 'estrecho');
   }
@@ -72,6 +74,7 @@ export class WorldSystem {
     }
     this._trees(kit);
     this._rotors(kit);
+    this._restos(kit);
     this._grass(terrain, map);
     this._weather(map);
     this._lights(kit);
@@ -99,6 +102,7 @@ export class WorldSystem {
     const render = this.ctx.get('render');
     for (const l of this._lamps ?? []) { render.removeLight(l); }
     this.ctx.scene.remove(this.root);
+    this._grassU?.tH.value.dispose();
     this.root.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.geometry && !o.userData.shared) o.geometry.dispose(); });
     this.root = null;
   }
@@ -203,6 +207,21 @@ export class WorldSystem {
       near.name = far.name = 'foliage';
       far.visible = false;
       this.groves.push({ cx, cz, near, far });
+    }
+  }
+
+  /** Vehículos quemados: el modelo del mod en pose fija, con versión lejana. */
+  _restos(kit) {
+    const T = this.terrain, n = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), e = new THREE.Euler();
+    for (const { R, x, y, z, yaw } of kit.wrecks) {
+      const l = new THREE.LOD(), mat = this.modelos.material(this.modelos.m[R.modelo].tex, OXIDADO);
+      for (const [lod, d] of [[0, 0], [1, 18], [2, 50]]) { const m = new THREE.Mesh(this.modelos.quieta(R.modelo, lod, R.giros), mat); m.userData.shared = true; l.addLevel(m, d); }
+      l.position.set(x, y, z);
+      // acostado sobre la pendiente, más la inclinación propia
+      n.set(T.height(x - 1.6, z) - T.height(x + 1.6, z), 3.2, T.height(x, z - 1.6) - T.height(x, z + 1.6)).normalize();
+      l.quaternion.setFromUnitVectors(Y, n).multiply(q.setFromEuler(e.set(R.inclina[0], yaw, R.inclina[1], 'YXZ')));
+      l.name = 'resto-' + R.modelo;
+      this.root.add(l);
     }
   }
 

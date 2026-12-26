@@ -122,31 +122,6 @@ export function tubeZ(rOuter, rInner, len, seg = 24, crown = 0.0006) {
   );
 }
 
-/** Solid cylinder along Z with chamfered rims. */
-export function rodZ(r0, r1, len, seg = 20, chamfer = 0.0008) {
-  const z0 = -len / 2;
-  const z1 = len / 2;
-  const c = Math.min(chamfer, len * 0.4, Math.min(r0, r1) * 0.5);
-  return latheZ(
-    [
-      [z0, 0],
-      [z0, r0 - c],
-      [z0 + c, r0],
-      [z1 - c, r1],
-      [z1, r1 - c],
-      [z1, 0],
-    ],
-    seg
-  );
-}
-
-/** Sphere-ish detail blob (buttons, bosses, knuckle pads). */
-export function dome(r, seg = 16, cut = 0.6) {
-  const g = new THREE.SphereGeometry(r, seg, Math.max(4, Math.round(seg * 0.5)), 0, Math.PI * 2, 0, Math.PI * cut);
-  g.rotateX(Math.PI / 2);
-  return normalizeAttributes(g);
-}
-
 /**
  * Extrude a 2-D outline (in XY) along Z with a real bevel on both faces.
  * `pts` is a flat array of [x, y]; it is closed automatically.
@@ -204,12 +179,6 @@ export function roundRect(w, h, r, seg = 3) {
   return pts;
 }
 
-/** Torus in the XY plane (sling loops, trigger guard bows, QD rings). */
-export function ring(radius, thickness, seg = 20, rings = 8, arc = Math.PI * 2) {
-  const g = new THREE.TorusGeometry(radius, thickness, rings, seg, arc);
-  return normalizeAttributes(g);
-}
-
 /**
  * Hex-socket cap screw, axis +Z, head at z=0 facing -Z.
  * The socket is a genuine counterbore (annular head + a plug at the bottom) so
@@ -261,98 +230,6 @@ export function knurlBand(radius, len, count = 28, depth = 0.0004, rows = 3) {
     }
   }
   cell.dispose();
-  return mergeAll(parts);
-}
-
-/** Fine longitudinal serrations (slide grip, handguard panels, mag ribs). */
-export function serrations(w, h, len, count, depth = 0.0006, axis = 'x') {
-  const parts = [];
-  const step = (axis === 'x' ? w : h) / count;
-  const rib = box(axis === 'x' ? step * 0.55 : w, axis === 'x' ? h : step * 0.55, len, depth * 0.9, 1);
-  for (let i = 0; i < count; i++) {
-    const t = -0.5 + (i + 0.5) / count;
-    const g = rib.clone();
-    if (axis === 'x') g.translate(t * w, 0, 0);
-    else g.translate(0, t * h, 0);
-    parts.push(g);
-  }
-  rib.dispose();
-  const merged = mergeAll(parts);
-  merged.translate(0, 0, 0);
-  return merged;
-}
-
-/**
- * MIL-STD-1913 Picatinny rail running along Z.
- *
- * Real dimensions: 21.2 mm across the top, 45-degree flanks down to a 15.7 mm
- * waist, 5.35 mm recoil slots on a 10.55 mm pitch (so a 5.2 mm crown), and the
- * slot floor 3 mm below the crown. Built as a run of crown-length blocks so the
- * slots are genuine gaps in the silhouette.
- *
- * THE UP-FACING AREA IS THE WHOLE PROBLEM. The previous cross-section put a
- * 20.4 mm flat directly on top of every tooth (the profile went from the full
- * half-width at 62% height to the full half-width minus 0.4 mm at full height —
- * a 0.4 mm chamfer, i.e. none). 21 mm x 4.65 mm of dead-flat metal pointing
- * straight up catches the entire GGX lobe of the viewmodel key at once, and the
- * measured result was a rail at 0.194 linear against a 0.076 receiver: a
- * 1.35-stop bright comb, the single most-cited "toy" tell on the weapon.
- *
- * The fix is the real cross-section: a 45-degree chamfer 1.5 mm wide on BOTH
- * top edges, which is what a machined rail actually has. That is 3 mm of the
- * 21.2 mm width converted from up-facing to 45-degree-facing, and — far more
- * importantly — it puts a hard geometric edge either side of the flat, so the
- * vertex curvature mask (which is what the wear layer rides) lands on the
- * chamfer instead of bleeding across the crown. See `alu` in materials.js.
- */
-export function picatinny(len, opts = {}) {
-  const width = opts.width ?? 0.0212;
-  const waist = opts.waist ?? 0.0157;
-  const baseH = opts.baseH ?? 0.0042;
-  const topH = opts.topH ?? 0.0032;
-  // 10.55 mm pitch - 5.35 mm slot = a 5.2 mm crown, per MIL-STD-1913.
-  const pitch = opts.pitch ?? 0.01055;
-  const slot = opts.slot ?? 0.00535;
-  const chamfer = 0.00035;
-  /** 45-degree chamfer on each top edge. Width == height, by definition. */
-  const ch = opts.crownChamfer ?? 0.0015;
-
-  // Cross-section of one tooth: base plate + trapezoid + chamfered flat top.
-  const teeth = Math.max(1, Math.floor((len + slot) / pitch));
-  const toothLen = pitch - slot;
-  const parts = [];
-
-  const base = box(width, baseH, len, chamfer, 1);
-  base.translate(0, baseH / 2, 0);
-  parts.push(base);
-
-  const profile = [
-    [-waist / 2, 0],
-    [-width / 2, topH - ch],
-    [-width / 2 + ch, topH],
-    [width / 2 - ch, topH],
-    [width / 2, topH - ch],
-    [waist / 2, 0],
-  ];
-  const tooth = extrude(profile, toothLen, { bevel: 0.00025, bevelSegments: 1 });
-  for (let i = 0; i < teeth; i++) {
-    const z = len / 2 - toothLen / 2 - i * pitch;
-    if (z - toothLen / 2 < -len / 2) break;
-    const g = tooth.clone();
-    g.translate(0, baseH, z);
-    parts.push(g);
-  }
-  tooth.dispose();
-  return mergeAll(parts);
-}
-
-/** M-LOK style slot: a recessed pocket with a raised lip, for handguard slats. */
-export function mlokSlot(len = 0.032, wide = 0.0075, depth = 0.0022) {
-  const parts = [];
-  const outer = extrude(roundRect(len, wide + 0.0028, 0.0014, 3), 0.0016, { bevel: 0.0004 });
-  const inner = extrude(roundRect(len - 0.0016, wide, 0.0012, 3), depth, { bevel: 0.0003 });
-  inner.translate(0, 0, -depth * 0.35);
-  parts.push(outer, inner);
   return mergeAll(parts);
 }
 

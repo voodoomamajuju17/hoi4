@@ -674,8 +674,8 @@ export class FxSystem {
       s.drag = 5;
       s.gravity = -3.5;
       s.rot = rng.float() * 6.283;
-      s.r0 = 0.3; s.g0 = 0.03; s.b0 = 0.026;
-      s.r1 = 0.15; s.g1 = 0.015; s.b1 = 0.013;
+      if (e.robot) { s.r0 = 0.06; s.g0 = 0.055; s.b0 = 0.05; s.r1 = 0.03; s.g1 = 0.028; s.b1 = 0.026; } // autómata: humo de aceite, no sangre
+      else { s.r0 = 0.3; s.g0 = 0.03; s.b0 = 0.026; s.r1 = 0.15; s.g1 = 0.015; s.b1 = 0.013; }
       s.alpha = rng.range(0.4, 0.75);
       s.alphaCurve = 1.5;
       s.soft = 0.2;
@@ -689,7 +689,7 @@ export class FxSystem {
         this._tmpA.set(e.point.x, gy, e.point.z);
         this._tmpB.set(0, 1, 0);
         this.addDecal(this._tmpA, this._tmpB, {
-          tile: this.rng.float() < 0.5 ? D.BLOOD_A : D.BLOOD_B,
+          tile: e.robot ? D.SCORCH : this.rng.float() < 0.5 ? D.BLOOD_A : D.BLOOD_B,
           size: this.rng.range(0.5, 0.9),
           life: 120,
           fade: 0.85,

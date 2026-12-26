@@ -3,11 +3,8 @@ import { Rng } from '../core/rng.js';
 import { WeaponMaterials, ENV_OCCLUSION } from './materials.js';
 import { Viewmodel } from './viewmodel.js';
 import { ProjectileSim } from './ballistics.js';
-import { WEAPON_DEFS, buildRecoilPattern, SPREAD_MODS } from './defs.js';
-import { buildRifle } from './models/rifle.js';
-import { buildSmg } from './models/smg.js';
-import { buildPistol } from './models/pistol.js';
-import { buildLmg, buildSniper, buildLauncher, VARIANT_DEFS } from './models/variants.js';
+import { WEAPON_DEFS, VARIANT_DEFS, buildRecoilPattern, SPREAD_MODS } from './defs.js';
+import { ARMAS } from './models.js';
 import { clamp, clamp01, lerp, damp, DEG } from './mathx.js';
 
 /**
@@ -16,14 +13,12 @@ import { clamp, clamp01, lerp, damp, DEG } from './mathx.js';
  *
  * ────────────────────────────────────────────────────────────────────────────
  * WHAT LIVES HERE
- *   geometry.js   hard-surface kit: chamfered boxes, lathes, extrusions,
- *                 Picatinny rail, M-LOK, knurling, screws, and the Assembly
- *                 that merges everything down to a handful of draw calls.
- *   parts.js      real firearm components built from published dimensions:
- *                 receivers, barrels, muzzle devices, handguards, stocks,
- *                 grips, magazines, optics, iron sights, triggers.
- *   models/*.js   the three weapons assembled from those parts.
- *   hands.js      gloved hands + sleeved arms, two-bone IK from the hand.
+ *   models.js     las seis armas: qué malla lleva cada bando y dónde van las
+ *                 manos, el cargador y la mira. Las mallas de armas y brazos
+ *                 salen de tools/modelos/armas.py.
+ *   parts.js      the two sights (tube optic and mini reflex), with glass.
+ *   geometry.js   hard-surface kit the sights are built with.
+ *   hands.js      hands + arms, two-bone IK from the hand.
  *   viewmodel.js  the animation stack (sway/bob/lag/recoil/ADS/clips).
  *   clips.js      keyframed reload / inspect / draw timelines.
  *   ballistics.js travelling projectiles with gravity and drag.
@@ -140,7 +135,7 @@ export class WeaponSystem {
     this.rng = ctx.rng.fork();
     this.mats = new WeaponMaterials(ctx);
     this.sim = new ProjectileSim(ctx);
-    this.viewmodel = new Viewmodel(ctx, this.mats);
+    this.viewmodel = new Viewmodel(ctx, this.mats, await ctx.config.modelos);
     // three only honours `material.envMapIntensity` when the material carries its
     // OWN `envMap`; for a material lit by `scene.environment` the renderer
     // overwrites that uniform with `scene.environmentIntensity` every frame
@@ -152,14 +147,12 @@ export class WeaponSystem {
     this.viewmodel.onClipEvent = (name, clip) => this._onClipEvent(name, clip);
 
     const t0 = performance.now();
-    const builders = { rifle: buildRifle, smg: buildSmg, pistol: buildPistol, lmg: buildLmg, sniper: buildSniper, launcher: buildLauncher };
     const defs = { ...WEAPON_DEFS, ...VARIANT_DEFS };
     let tris = 0;
-    for (const id of Object.keys(builders)) {
+    for (const id of Object.keys(ARMAS)) {
       const def = { ...defs[id] };
       def.cycleTime = 60 / def.rpm;
-      const model = builders[id]();
-      const entry = this.viewmodel.addWeapon(model, def);
+      const entry = this.viewmodel.addWeapon(id, def);
       tris += entry.tris;
       this.states.set(id, {
         def,
@@ -301,7 +294,8 @@ export class WeaponSystem {
   }
 
   /** Equipa la clase: llena cargadores, nombra las armas según facción y saca la primera. */
-  setLoadout(ids, names) {
+  setLoadout(ids, names, team) {
+    this.viewmodel.setTeam(team);
     this.loadout = ids;
     for (const [id, s] of this.states) {
       s.mag = s.def.magSize; s.chambered = !s.def.launch; s.reserve = s.def.reserve;
