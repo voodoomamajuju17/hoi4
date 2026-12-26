@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { clamp } from './noise.js';
 
 /**
  * Unidades del mod 2100 Meganations (ver tools/modelos/convertir.py).
@@ -39,6 +40,39 @@ function leer(buf) {
   J.huesos.forEach((h, i) => { const q = new THREE.Quaternion(...h.q), t = new THREE.Vector3(...h.t); if (h.p >= 0) { const P = mundo[h.p]; t.applyQuaternion(P.q).add(P.t); q.premultiply(P.q); } mundo[i] = { q, t }; });
   return { ...J, geos, clips, idx, mundo, esfera };
 }
+
+/**
+ * Grano fino que se suma a todos los modelos: RG = normal de una trama de tela, BA = normal de chapa pintada con rayitas.
+ * Se arma por código una vez; el azar es fijo para que salga siempre igual.
+ */
+let _grano;
+function grano() {
+  if (_grano) return _grano;
+  const N = 256, tela = new Float32Array(N * N), chapa = new Float32Array(N * N), d = new Uint8Array(N * N * 4);
+  let s = 7; const az = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const ruido = (n) => { const g = Array.from({ length: n * n }, az); return (x, y) => { const u = (x / N) * n, v = (y / N) * n, i = u | 0, j = v | 0, a = u - i, b = v - j, f = a * a * (3 - 2 * a), h = b * b * (3 - 2 * b), G = (p, q) => g[(q % n) * n + (p % n)]; return (G(i, j) * (1 - f) + G(i + 1, j) * f) * (1 - h) + (G(i, j + 1) * (1 - f) + G(i + 1, j + 1) * f) * h; }; };
+  const r1 = ruido(32), r2 = ruido(100), r3 = ruido(16);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, w = (2 * Math.PI) / 8, cruz = ((x >> 2) + (y >> 2)) & 1;
+    tela[i] = (cruz ? Math.abs(Math.sin(x * w * 0.5)) : Math.abs(Math.sin(y * w * 0.5))) * 0.8 + r1(x, y) * 1.1 + r3(x, y) * 1.4;
+    chapa[i] = r2(x, y) * 0.5 + r1(x, y) * 0.5;
+  }
+  for (let k = 0; k < 90; k++) {                    // rayones
+    let x = az() * N, y = az() * N; const a = az() * 6.28, L = 10 + az() * 46, h = 0.5 + az() * 1.1;
+    for (let t = 0; t < L; t++) { chapa[(((y | 0) + N) % N) * N + (((x | 0) + N) % N)] -= h * Math.sin((Math.PI * t) / L); x += Math.cos(a); y += Math.sin(a); }
+  }
+  const G = (T, x, y) => T[((y + N) % N) * N + ((x + N) % N)];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const o = (y * N + x) * 4;
+    [tela, chapa].forEach((T, k) => { d[o + k * 2] = 127.5 + clamp((G(T, x - 1, y) - G(T, x + 1, y)) * 60, -127, 127); d[o + k * 2 + 1] = 127.5 + clamp((G(T, x, y - 1) - G(T, x, y + 1)) * 60, -127, 127); });
+  }
+  _grano = new THREE.DataTexture(d, N, N);
+  _grano.wrapS = _grano.wrapT = THREE.RepeatWrapping; _grano.magFilter = THREE.LinearFilter; _grano.minFilter = THREE.LinearMipmapLinearFilter; _grano.generateMipmaps = true; _grano.anisotropy = 4; _grano.needsUpdate = true;
+  return _grano;
+}
+
+/** Lo que ensucia a las unidades en cada mapa: color del barro y cuánta nieve se les junta arriba. */
+export const SUELO = { barro: { value: new THREE.Color(0.1, 0.075, 0.05) }, nieve: { value: 0 } };
 
 /** Opciones de material de una unidad destruida: recién quemada, y la que lleva tiempo tirada. */
 export const QUEMADO = { variante: '-quemado', glow: { value: 0 }, color: 0x171412, rug: 1.6 };
@@ -102,18 +136,35 @@ export class Modelos {
 
   /**
    * Material por textura. El canal rojo de `_m` es la emisión: lámparas (alto) y vetas (medio).
-   * `glow` es un uniform compartido por el bando; `luz` tiñe las vetas.
+   * `glow` es un uniform compartido por el bando; `luz` tiñe las vetas. `barro`: hasta qué altura (m) trepa la suciedad;
+   * `tejido`: cuánta trama de tela llevan las partes mates; `fino`: fuerza del grano.
    */
-  material(tex, { glow, luz = 0xffffff, variante = '', color = 0xffffff, rug = 1, oxido = false } = {}) {
+  material(tex, { glow, luz = 0xffffff, variante = '', color = 0xffffff, rug = 1, oxido = false, tejido = 0, barro = 0, fino = 1 } = {}) {
     const clave = tex + variante;
     if (this.mat[clave]) return this.mat[clave];
     const T = this.tex[tex];
     const m = new THREE.MeshStandardMaterial({ map: T.c, normalMap: T.n, roughnessMap: T.m, metalnessMap: T.m, roughness: rug, metalness: 1, color, dithering: true });
     m.normalScale.set(1, -1);
-    const u = glow ?? { value: 1 }, L = { value: new THREE.Color(luz) };
+    const u = glow ?? { value: 1 }, L = { value: new THREE.Color(luz) }, lado = T.c.image.width, K = { value: lado / 128 }, D = { value: new THREE.Vector4(tejido, barro, fino, 0) };
     m.userData.uGlow = u;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uGlow = u; sh.uniforms.uLuz = L;
+      if (fino) {
+        Object.assign(sh.uniforms, { uGrano: { value: grano() }, uGranoK: K, uDet: D, uBarro: SUELO.barro, uNieve: SUELO.nieve });
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRep;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRep = position;');
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vRep; uniform sampler2D uGrano; uniform float uGranoK; uniform vec4 uDet; uniform vec3 uBarro; uniform float uNieve; float mugre = 0.;')
+          .replace('#include <map_fragment>', `#include <map_fragment>
+{ float a = texture2D(uGrano, vRep.xz * .9 + vRep.y * .37).b + texture2D(uGrano, vRep.zy * 2.3).b - 1.;
+  if (uDet.y > 0.) mugre = clamp(smoothstep(uDet.y, uDet.y * .12, vRep.y + a * uDet.y * 1.6) * (.62 + a), 0., .85);
+  diffuseColor.rgb = mix(diffuseColor.rgb * (1. + a * .22), uBarro * (.8 + a), mugre); }`)
+          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .95, mugre);')
+          .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1. - mugre;')
+          .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec4 g = texture2D(uGrano, vNormalMapUv * uGranoK) * 2. - 1.; float t = smoothstep(.72, .88, roughnessFactor) * uDet.x;
+  normal = normalize(normal + tbn * vec3(mix(g.ba * .16, g.rg * .34, t) * uDet.z, 0.));
+  if (uNieve > 0.) { float n = smoothstep(.55, .9, inverseTransformDirection(normal, viewMatrix).y + g.b * .3) * uNieve; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78, .82, .88), n); roughnessFactor = mix(roughnessFactor, .9, n); metalnessFactor *= 1. - n; } }`);
+      }
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform float uGlow; uniform vec3 uLuz;')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -127,7 +178,7 @@ export class Modelos {
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = max(roughnessFactor, .82);')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= .3;');
     };
-    m.customProgramCacheKey = () => 'magallanes-unidad' + (oxido ? '-oxido' : '');
+    m.customProgramCacheKey = () => 'magallanes-unidad' + (oxido ? '-oxido' : '') + (fino ? '-fino' : '');
     m.name = 'unidad-' + clave;
     return (this.mat[clave] = m);
   }

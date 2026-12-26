@@ -48,7 +48,7 @@ export class Bot {
     this.pos.set(x, w.world.floor(x, z), z);
     this.vel.set(0, 0, 0);
     this.yaw = yaw; this.aimPitch = 0; this.hp = 100; this.alive = true;
-    this.target = null; this.seenT = 0; this.lostT = 9; this.burst = 0; this.cd = 0.5; this.reloadT = 0; this.mag = 30;
+    this.target = null; this.seenT = 0; this.lostT = 9; this.burst = 0; this.cd = 0.5; this.reloadT = 0; this.mag = 30; this.tira = 0;
     this.stuck = 0; this.crouched = false; this.rocketCd = 2 + w.rnd() * 4; this.nadeCd = 6 + w.rnd() * 14; this.strafe = 0; this.strafeT = 0;
     this.lastPos = { x, z }; this.regenT = 0; this.spotted = 0;
     this.view.reset();
@@ -77,6 +77,7 @@ export class Bot {
       }
       return;
     }
+    if (this.tira > 0 && (this.tira -= dt) <= 0 && !this.vehicle) { this.eye(_a); w.throwGrenade(this, _a, this.aim); }
     this.thinkT -= dt;
     if (this.thinkT <= 0) { this.thinkT = 0.16 + w.rnd() * 0.1; this._think(); }
     if (this.vehicle) { this._drive(dt); return; }
@@ -263,7 +264,7 @@ export class Bot {
     }
     if (this.nadeCd <= 0 && !T.isVehicle && dT > 11 && dT < 32 && (this.lostT > 0.8 || T.crouched || w.rnd() < 0.002)) {
       this.nadeCd = 16 + w.rnd() * 18;
-      this.eye(_a); w.throwGrenade(this, _a, this.aim);
+      this.view.lanzar(); this.tira = 0.24;            // sale de la mano cuando el brazo pasa adelante
       this.cd = 0.8;
       return;
     }

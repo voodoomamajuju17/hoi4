@@ -145,11 +145,18 @@ export function buildClips(nodes, def) {
   const reloadTac = new Clip('reloadTac', tac, {
     weapon: [
       { t: 0, p: v3(0, 0, 0), r: v3(0, 0, 0) },
-      { t: 0.12 * tac, p: v3(0.014, -0.026, 0.03), r: v3(-0.14, 0.3, 0.42) },
-      { t: 0.5 * tac, p: v3(0.016, -0.03, 0.026), r: v3(-0.1, 0.34, 0.5) },
-      { t: 0.72 * tac, p: v3(0.012, -0.022, 0.022), r: v3(-0.12, 0.26, 0.44) },
-      { t: 0.78 * tac, p: v3(0.008, -0.008, 0.014), r: v3(-0.05, 0.18, 0.3), ease: 'back' },
-      { t: 1, p: v3(0, 0, 0), r: v3(0, 0, 0) },
+      { t: 0.12 * tac, p: v3(0.014, 0.024, 0.03), r: v3(0.10, 0.24, -0.40) },
+      { t: 0.19 * tac, p: v3(0.014, 0.026, 0.03), r: v3(0.12, 0.25, -0.41) },
+      { t: 0.225 * tac, p: v3(0.017, 0.010, 0.034), r: v3(0.04, 0.27, -0.47), ease: 'out' },
+      { t: 0.3 * tac, p: v3(0.015, 0.023, 0.028), r: v3(0.13, 0.26, -0.45) },
+      { t: 0.5 * tac, p: v3(0.016, 0.020, 0.026), r: v3(0.14, 0.27, -0.47) },
+      { t: 0.72 * tac, p: v3(0.012, 0.028, 0.022), r: v3(0.12, 0.21, -0.42) },
+      // el arma acusa el tirón al sacar, el golpe al encajar y la palmada
+      { t: 0.79 * tac, p: v3(0.013, 0.000, 0.024), r: v3(-0.02, 0.20, -0.40) },
+      { t: 0.815 * tac, p: v3(0.009, 0.032, 0.012), r: v3(0.12, 0.15, -0.28), ease: 'out' },
+      { t: 0.865 * tac, p: v3(0.008, -0.012, 0.014), r: v3(-0.07, 0.14, -0.26) },
+      { t: 0.885 * tac, p: v3(0.006, -0.001, 0.01), r: v3(-0.01, 0.10, -0.19), ease: 'out' },
+      { t: tac, p: v3(0, 0, 0), r: v3(0, 0, 0) },
     ],
     lhand: [
       { t: 0, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap' },
@@ -162,7 +169,7 @@ export function buildClips(nodes, def) {
       { t: 0.76 * tac, p: magHigh, finger: magFinger, back: magBack, pose: 'pinch', ease: 'out' },
       { t: 0.8 * tac, p: seated, finger: magFinger, back: magBack, pose: 'pinch' },
       { t: 0.86 * tac, p: v3(seated[0], seated[1] - 0.012, seated[2]), finger: magFinger, back: magBack, pose: 'open' },
-      { t: 1, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap', ease: 'out' },
+      { t: tac, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap', ease: 'out' },
     ],
     parts: [
       { t: 0, mag: 0, magVisible: 1 },
@@ -174,7 +181,7 @@ export function buildClips(nodes, def) {
       { t: 0.68 * tac, mag: 1, magVisible: 1 },
       { t: 0.79 * tac, mag: 1, magVisible: 1, ease: 'out' },
       { t: 0.81 * tac, mag: 0, magVisible: 1 },
-      { t: 1, mag: 0, magVisible: 1 },
+      { t: tac, mag: 0, magVisible: 1 },
     ],
     events: [
       { t: 0.02 * tac, name: 'start' },
@@ -214,7 +221,7 @@ export function buildClips(nodes, def) {
       { t: 0.92 * emp, p: v3(-0.02, seat[1] + 0.06, seat[2] - 0.06), finger: v3(0.7, -0.3, 0.65), back: v3(0.1, 0.94, 0.32), pose: 'open', ease: 'out' }
     );
   }
-  emptyLhand.push({ t: 1, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap', ease: 'out' });
+  emptyLhand.push({ t: emp, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap', ease: 'out' });
 
   const emptyParts = [
     { t: 0, mag: 0, magVisible: 1, bolt: 1, slide: 1 },
@@ -229,19 +236,21 @@ export function buildClips(nodes, def) {
     { t: 0.86 * emp, mag: 0, magVisible: 1, bolt: 1, slide: 1, charge: 0 },
     { t: 0.9 * emp, mag: 0, magVisible: 1, bolt: 1, slide: 1, charge: 1, ease: 'linear' },
     { t: 0.915 * emp, mag: 0, magVisible: 1, bolt: 0, slide: 0, charge: 0, ease: 'back' },
-    { t: 1, mag: 0, magVisible: 1, bolt: 0, slide: 0, charge: 0 },
+    { t: emp, mag: 0, magVisible: 1, bolt: 0, slide: 0, charge: 0 },
   ];
 
   const reloadEmpty = new Clip('reloadEmpty', emp, {
     weapon: [
       { t: 0, p: v3(0, 0, 0), r: v3(0, 0, 0) },
-      { t: 0.1 * emp, p: v3(0.016, -0.03, 0.032), r: v3(-0.16, 0.34, 0.46) },
-      { t: 0.44 * emp, p: v3(0.018, -0.034, 0.028), r: v3(-0.12, 0.38, 0.54) },
-      { t: 0.7 * emp, p: v3(0.014, -0.026, 0.024), r: v3(-0.14, 0.3, 0.48) },
-      { t: 0.72 * emp, p: v3(0.01, -0.014, 0.018), r: v3(-0.06, 0.24, 0.38), ease: 'back' },
+      { t: 0.1 * emp, p: v3(0.016, 0.020, 0.032), r: v3(0.08, 0.27, -0.44) },
+      { t: 0.44 * emp, p: v3(0.018, 0.016, 0.028), r: v3(0.12, 0.30, -0.51) },
+      { t: 0.7 * emp, p: v3(0.014, 0.024, 0.024), r: v3(0.10, 0.24, -0.46) },
+      { t: 0.715 * emp, p: v3(0.012, 0.052, 0.014), r: v3(0.22, 0.19, -0.34), ease: 'out' },
+      { t: 0.76 * emp, p: v3(0.01, 0.016, 0.018), r: v3(0.07, 0.21, -0.34) },
       { t: 0.86 * emp, p: v3(0.006, -0.012, 0.016), r: v3(-0.02, 0.42, 0.22) },
-      { t: 0.92 * emp, p: v3(0.004, -0.006, 0.022), r: v3(0.02, 0.44, 0.18), ease: 'linear' },
-      { t: 1, p: v3(0, 0, 0), r: v3(0, 0, 0), ease: 'out' },
+      { t: 0.9 * emp, p: v3(0.004, -0.006, 0.034), r: v3(0.05, 0.46, 0.16), ease: 'linear' },
+      { t: 0.925 * emp, p: v3(0.004, -0.006, 0.006), r: v3(-0.05, 0.36, 0.14), ease: 'out' },
+      { t: emp, p: v3(0, 0, 0), r: v3(0, 0, 0), ease: 'out' },
     ],
     lhand: emptyLhand,
     parts: emptyParts,
@@ -266,17 +275,17 @@ export function buildClips(nodes, def) {
       { t: 0.52 * insp, p: v3(0.01, -0.02, 0.07), r: v3(0.22, 0.5, 0.9) },
       { t: 0.7 * insp, p: v3(0.012, -0.024, 0.055), r: v3(0.3, 0.62, 1.15) },
       { t: 0.86 * insp, p: v3(-0.006, -0.01, 0.03), r: v3(0.06, -0.18, 0.2) },
-      { t: 1, p: v3(0, 0, 0), r: v3(0, 0, 0), ease: 'out' },
+      { t: insp, p: v3(0, 0, 0), r: v3(0, 0, 0), ease: 'out' },
     ],
     lhand: [
       { t: 0, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap' },
       { t: 0.3 * insp, p: v3(hgP[0] - 0.01, hgP[1] - 0.01, hgP[2] + 0.03), finger: wrapFinger, back: wrapBack, pose: 'clamp' },
       { t: 0.55 * insp, p: v3(hgP[0] + 0.01, hgP[1] - 0.02, hgP[2] - 0.02), finger: wrapFinger, back: wrapBack, pose: 'wrap' },
-      { t: 1, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap', ease: 'out' },
+      { t: insp, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap', ease: 'out' },
     ],
     parts: [
       { t: 0, mag: 0, magVisible: 1 },
-      { t: 1, mag: 0, magVisible: 1 },
+      { t: insp, mag: 0, magVisible: 1 },
     ],
     events: [{ t: 0.995 * insp, name: 'end' }],
   });
@@ -288,12 +297,12 @@ export function buildClips(nodes, def) {
       { t: 0, p: v3(0.05, -0.3, 0.14), r: v3(-0.85, 0.5, 0.55) },
       { t: 0.55 * drawT, p: v3(0.01, -0.03, 0.02), r: v3(-0.1, 0.06, 0.06), ease: 'out' },
       { t: 0.78 * drawT, p: v3(-0.004, 0.008, -0.006), r: v3(0.04, -0.02, -0.02) },
-      { t: 1, p: v3(0, 0, 0), r: v3(0, 0, 0), ease: 'out' },
+      { t: drawT, p: v3(0, 0, 0), r: v3(0, 0, 0), ease: 'out' },
     ],
     lhand: [
       { t: 0, p: v3(hgP[0] - 0.02, hgP[1] - 0.09, hgP[2] + 0.06), finger: wrapFinger, back: wrapBack, pose: 'open' },
       { t: 0.6 * drawT, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap', ease: 'out' },
-      { t: 1, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap' },
+      { t: drawT, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap' },
     ],
     parts: [{ t: 0, mag: 0, magVisible: 1 }],
     events: [{ t: 0.995 * drawT, name: 'end' }],
@@ -304,15 +313,40 @@ export function buildClips(nodes, def) {
     weapon: [
       { t: 0, p: v3(0, 0, 0), r: v3(0, 0, 0) },
       { t: 0.25 * holT, p: v3(0.004, 0.014, -0.01), r: v3(0.08, -0.04, -0.05) },
-      { t: 1, p: v3(0.05, -0.32, 0.15), r: v3(-0.9, 0.55, 0.6), ease: 'out' },
+      { t: holT, p: v3(0.05, -0.32, 0.15), r: v3(-0.9, 0.55, 0.6), ease: 'out' },
     ],
     lhand: [
       { t: 0, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap' },
-      { t: 1, p: v3(hgP[0] - 0.02, hgP[1] - 0.1, hgP[2] + 0.07), finger: wrapFinger, back: wrapBack, pose: 'open', ease: 'out' },
+      { t: holT, p: v3(hgP[0] - 0.02, hgP[1] - 0.1, hgP[2] + 0.07), finger: wrapFinger, back: wrapBack, pose: 'open', ease: 'out' },
     ],
     parts: [{ t: 0, mag: 0, magVisible: 1 }],
     events: [{ t: 0.995 * holT, name: 'end' }],
   });
 
-  return { reloadTac, reloadEmpty, inspect, draw, holster };
+  /* ------------------------------------------------------------- granada con la zurda */
+  const gran = 0.86, palma = v3(0, 0.3, 0.95), arriba = v3(0.12, 0.93, -0.34);
+  const lanzar = new Clip('lanzar', gran, {
+    weapon: [
+      { t: 0, p: v3(0, 0, 0), r: v3(0, 0, 0) },
+      { t: 0.13, p: v3(0.03, -0.045, 0.035), r: v3(0.1, -0.16, -0.3), ease: 'out' },
+      { t: 0.24, p: v3(0.045, -0.05, 0.05), r: v3(0.14, -0.26, -0.36) },
+      { t: 0.36, p: v3(0.0, -0.06, -0.02), r: v3(-0.12, 0.16, -0.16), ease: 'out' },
+      { t: 0.6, p: v3(0.006, -0.03, 0.01), r: v3(-0.03, 0.04, -0.06) },
+      { t: gran, p: v3(0, 0, 0), r: v3(0, 0, 0), ease: 'out' },
+    ],
+    lhand: [
+      { t: 0, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap' },
+      { t: 0.09, p: v3(hgP[0] - 0.14, hgP[1] - 0.12, hgP[2]), finger: arriba, back: palma, pose: 'pinch', ease: 'out' },
+      { t: 0.22, p: v3(-0.33, 0.05, -0.16), finger: arriba, back: palma, pose: 'pinch', ease: 'out' },
+      { t: 0.32, p: v3(-0.13, 0.09, -0.4), finger: v3(0.15, 0.25, -0.95), back: v3(0, 0.96, 0.26), pose: 'open', ease: 'linear' },
+      { t: 0.45, p: v3(-0.09, 0.0, -0.36), finger: v3(0.25, -0.25, -0.93), back: v3(-0.1, 0.96, -0.25), pose: 'open', ease: 'out' },
+      { t: 0.72, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap', ease: 'out' },
+      { t: gran, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap' },
+    ],
+    parts: [{ t: 0, mag: 0, magVisible: 1 }],
+    events: [{ t: 0.995 * gran, name: 'end' }],
+  });
+  lanzar.suelta = 0.28;            // instante en que la granada deja la mano
+
+  return { reloadTac, reloadEmpty, inspect, draw, holster, lanzar };
 }

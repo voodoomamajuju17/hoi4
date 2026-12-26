@@ -634,6 +634,21 @@ export class Viewmodel {
     rx += Math.cos(bp * 2) * 0.014 * bobAmt;
     ry += Math.sin(bp + 0.6) * 0.019 * bobAmt;
 
+    /* -------- inercia del cuerpo: el arma se queda atrás al arrancar, frenar, saltar y moverse de costado */
+    const ap = this.anchor.position;
+    if (this._antes && dt > 1e-5) {
+      _v.copy(ap).sub(this._antes).multiplyScalar(1 / dt);
+      if (_v.lengthSq() > 400) _v.set(0, 0, 0);
+      _v.applyQuaternion(_q.copy(this.anchor.quaternion).invert());
+      const c = (this._cuerpo ??= new THREE.Vector3()), k = 1 - Math.exp(-9 * dt);
+      c.x += (clamp(_v.x, -6, 6) - c.x) * k; c.y += (clamp(_v.y, -5, 5) - c.y) * k; c.z += (clamp(_v.z, -8, 8) - c.z) * k;
+      const m = lerp(1, 0.25, ads);
+      px -= c.x * 0.0016 * m; py -= c.y * 0.0036 * m; pz -= c.z * 0.0014 * m;
+      rz -= c.x * 0.0105 * m; rx += c.y * 0.011 * m; ry += c.x * 0.003 * m;
+    }
+    (this._antes ??= new THREE.Vector3()).copy(ap);
+    if (!!s.crouch !== !!this._agachado) { this._agachado = !!s.crouch; this.landSpring.kick(s.crouch ? 0.9 : -0.7); }
+
     /* -------- weapon lag ---------------------------------------------- */
     const lagScale = lerp(1, 0.42, ads);
     const av = this._angVel;
@@ -716,6 +731,14 @@ export class Viewmodel {
     /* -------- hands (first: the magazine can be held by one) ---------- */
     this._solveHands(w, res);
 
+    /* -------- granada en la mano ---------------------------------------- */
+    const tira = this.clip?.name === 'lanzar' && this.clipT > 0.05 && this.clipT < this.clip.suelta;
+    if (tira) {
+      const g = (this.granada ??= this._granada());
+      g.quaternion.copy(this._handQuatL); g.position.set(0, -0.026, -0.125).applyQuaternion(this._handQuatL).add(this._handPosL);
+    }
+    if (this.granada) this.granada.visible = tira;
+
     /* -------- moving parts -------------------------------------------- */
     this._updateParts(w, dt, s, res);
 
@@ -790,6 +813,17 @@ export class Viewmodel {
         p.magazine.quaternion.copy(w.magSeatQuat);
       }
     }
+  }
+
+  _granada() {
+    const g = new THREE.Group(), M = (color, roughness, metalness) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const pon = (geo, m, y = 0) => { const k = new THREE.Mesh(geo, m); k.position.y = y; k.receiveShadow = true; k.frustumCulled = false; g.add(k); };
+    const verde = M(0x3a4a34, 0.6, 0.2), acero = M(0x8a8c86, 0.35, 0.9), oro = M(0xc8903c, 0.35, 0.8);
+    pon(new THREE.CapsuleGeometry(0.0255, 0.026, 8, 20), verde);
+    for (const y of [-0.014, 0, 0.014]) pon(new THREE.TorusGeometry(0.0256, 0.0016, 6, 24).rotateX(Math.PI / 2), y ? verde : oro, y);
+    pon(new THREE.CylinderGeometry(0.0095, 0.012, 0.018, 14), acero, 0.044); pon(new THREE.BoxGeometry(0.009, 0.05, 0.003).translate(0.021, 0, 0), acero, 0.026);
+    this.rig.add(g);
+    return g;
   }
 
   _magFromHand(w, magGroup, weight) {

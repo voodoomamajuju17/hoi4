@@ -291,7 +291,8 @@ def moc_apoyo(o):
 def moc_tirador(o):
     o.caja((0, -.03, .02), (.17, .06, .2), "hueso2", b=.014); o.cil((0, -.08, .05), .036, .2, "grafito", "x", 20, b=.006); o.cil((0, -.08, .05), .038, .03, "carmesi", "x", 20, tapas=False)
     o.caja((0, -.068, -.05), (.1, .02, .06), "grafito", b=.005); o.caja((0, -.08, -.05), (.03, .004, .008), "ojo")
-    # paño carmesí del comisario, en tres tiras
+    # paño carmesí del comisario, en tres tiras (cuelgan de un hueso propio)
+    o.en("tiras", "tira@tirador")
     for x, L, w in ((-.075, .5, .07), (0, .58, .075), (.075, .46, .07)):
         S = [[V([x * (1 + .35 * t) + s * w / 2 * (1 - .12 * t) * k, -.03 - .11 * math.sin(min(1, t * 1.4) * 1.57) - .02 * math.sin(6 * t + x * 30) + (.004 if c else 0), .1 - L * t]) for k, c in ((-1, 0), (0, 0), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0))] for t in np.linspace(0, 1, 9) for s in (1,)]
         n = 6; v = [p for r in S for p in r[:n]]; f = [(a * n + i, a * n + (i + 1) % n, (a + 1) * n + (i + 1) % n, (a + 1) * n + i) for a in range(8) for i in range(n)] + [tuple(range(n - 1, -1, -1)), tuple(8 * n + i for i in range(n))]
@@ -302,6 +303,11 @@ MATS["tela"] = dict(c=(112, 18, 22), r=.9, me=0., g=.2, s=1., ba=0., fi=(60, 12,
 
 
 # -- armas (origen en el hueso del arma, caño hacia +Y) ----------------------------------------------------
+def suelto(o, f):
+    """Lo que se cambia al recargar va en su propio hueso, así la mano se lo lleva."""
+    j, h = o.juego, o.hueso; o.en(j.replace("arma", "carg"), h.replace("gun", "carg")); f(); o.en(j, h)
+
+
 def empunadura(o, y=-.03): o.mover(mat(rot("x", 14), (0, y, -.03))); o.caja((0, 0, -.055), (.032, .042, .1), "goma", b=.008); o.volver(); o.tubo([(0, y + .03, -.035), (0, y + .035, -.075), (0, y + .075, -.075), (0, y + .08, -.035)], .0035, "grafito", 6)
 
 
@@ -312,7 +318,7 @@ def arma_asalto(o):
     cascara(o, [(.225, 0, .012, .029, .036), (.245, 0, .012, .03, .036)], "carmesi", -58, 238, .009, 18, 3., "y")
     [o.caja((s * .032, .32 + i * .018, .014), (.006, .009, .02), "brasa") for s in (1, -1) for i in range(3)]
     o.cil((0, .44, .012), .0105, .16, "acero", "y", 14); o.torno((0, .54, .012), [(.012, -.04), (.018, -.034), (.018, .03), (.014, .036), (.009, .036)], "grafito", "y", 18); [o.caja((0, .53 + i * .014, .028), (.02, .005, .008), "negro") for i in range(3)]
-    empunadura(o); o.mover(mat(rot("x", -10), (0, .1, -.03))); o.caja((0, 0, -.07), (.028, .06, .14), "hueso2", b=.007); o.caja((0, .0, -.137), (.032, .066, .016), "carmesi", b=.004); o.volver()
+    empunadura(o); o.mover(mat(rot("x", -10), (0, .1, -.03))); suelto(o, lambda: (o.caja((0, 0, -.07), (.028, .06, .14), "hueso2", b=.007), o.caja((0, .0, -.137), (.032, .066, .016), "carmesi", b=.004))); o.volver()
     o.caja((0, .06, .062), (.018, .22, .012), "grafito", b=.003); [o.caja((0, -.03 + i * .016, .069), (.02, .007, .005), "grafito") for i in range(12)]
     o.caja((0, .03, .092), (.036, .075, .04), "grafito", b=.009); lente(o, (0, .069, .094), .012, .012); o.cil((0, -.01, .094), .013, .01, "vidrio", "y", 14)
     o.caja((.032, .1, .02), (.006, .05, .014), "ojo"); o.caja((0, .28, -.03), (.024, .05, .04), "goma", b=.007)
@@ -323,7 +329,7 @@ def arma_antitanque(o):
     o.cil((0, .1, .07), R, .92, "hueso", "y", 30, tapas=False, hueco=R - .008)
     for y, a, m in ((-.34, .05, "grafito"), (-.12, .05, "grafito"), (.13, .045, "carmesi"), (.33, .05, "grafito"), (.545, .05, "grafito")): o.cil((0, y, .07), R + .007, a, m, "y", 30, b=.004, hueco=R - .006)
     o.torno((0, -.4, .07), [(R - .01, .02), (R, .02), (R + .022, -.05), (R + .012, -.05)], "grafito", "y", 28, cerrado=True)
-    o.torno((0, .5, .07), [(.05, -.2), (.05, -.06), (.044, .02), (.02, .075), (.004, .095)], "carmesi", "y", 24)
+    suelto(o, lambda: o.torno((0, .5, .07), [(.03, -.2), (.05, -.06), (.044, .02), (.02, .075), (.004, .095)], "carmesi", "y", 24))
     o.caja((-.082, .1, .1), (.06, .14, .085), "hueso2", b=.012); lente(o, (-.082, .178, .108), .024, .024); o.cil((-.082, .02, .108), .018, .02, "vidrio", "y", 16); o.caja((-.082, .1, .15), (.03, .09, .016), "grafito", b=.004)
     empunadura(o); o.caja((0, .0, .0), (.044, .16, .035), "grafito", b=.008); o.caja((0, .26, -.02), (.034, .044, .075), "goma", b=.009); o.caja((0, -.2, -.005), (.05, .16, .03), "goma", b=.01)
     [o.caja((.062, .0 + i * .03, .07), (.006, .012, .03), "brasa") for i in range(3)]; o.caja((.06, .22, .07), (.006, .09, .04), "marca")
@@ -338,7 +344,7 @@ def arma_apoyo(o):
     o.cil((0, .4, .004), .013, .44, "junta", "y", 10); tor(o, (0, .205, .004), .047, .0045, "brasa", "y", 26, 6)
     empunadura(o, -.06); o.caja((0, -.285, .0), (.05, .05, .085), "goma", b=.01)
     o.tubo([(-.03, -.05, .066), (-.03, -.04, .11), (-.03, .12, .11), (-.03, .13, .066)], .009, "grafito", 8); o.caja((-.03, .04, .11), (.026, .1, .024), "goma", b=.006)
-    o.caja((.062, .02, -.03), (.05, .1, .07), "hueso2", b=.01); o.caja((0, .29, -.065), (.034, .05, .06), "goma", b=.009); o.caja((0, .24, -.05), (.03, .12, .03), "grafito", b=.006)
+    suelto(o, lambda: o.caja((.062, .02, -.03), (.05, .1, .07), "hueso2", b=.01)); o.caja((0, .29, -.065), (.034, .05, .06), "goma", b=.009); o.caja((0, .24, -.05), (.03, .12, .03), "grafito", b=.006)
 
 
 def arma_tirador(o):
@@ -346,7 +352,7 @@ def arma_tirador(o):
     o.caja((0, -.2, .045), (.026, .1, .02), "goma", b=.006)
     for s in (1, -1): o.caja((s * .014, .48, .012), (.012, .62, .034), "grafito", b=.004); [o.caja((s * .02, .26 + i * .075, .012), (.012, .03, .044), "hueso2", b=.004) for i in range(7)]
     o.caja((0, .47, .012), (.012, .6, .012), "brasa"); o.torno((0, .8, .012), [(.02, -.04), (.027, -.03), (.027, .03), (.02, .04), (.01, .04)], "grafito", "y", 18); cascara(o, [(.14, 0, .012, .028, .044), (.17, 0, .012, .027, .038)], "carmesi", -50, 230, .005, 18, 3.4, "y")
-    empunadura(o); o.mover(mat(rot("x", -6), (0, .1, -.03))); o.caja((0, 0, -.04), (.028, .075, .07), "hueso2", b=.007); o.volver()
+    empunadura(o); o.mover(mat(rot("x", -6), (0, .1, -.03))); suelto(o, lambda: o.caja((0, 0, -.04), (.028, .075, .07), "hueso2", b=.007)); o.volver()
     o.caja((0, .04, .056), (.018, .22, .014), "grafito", b=.003); o.torno((0, .06, .098), [(.02, -.15), (.024, -.145), (.024, -.09), (.017, -.075), (.017, .05), (.03, .08), (.03, .14), (.027, .145)], "grafito", "y", 24); lente(o, (0, .205, .098), .022, .014); o.cil((0, -.092, .098), .02, .004, "vidrio", "y", 18); o.caja((.026, .05, .1), (.02, .03, .026), "hueso2", b=.004); [o.cil((0, y, .08), .022, .016, "grafito", "y", 18, b=.003) for y in (.0, .1)]
     for s in (1, -1): o.tubo([(s * .018, .34, -.012), (s * .024, .5, -.03), (s * .026, .6, -.034)], .006, "acero", 8)
     o.caja((0, .3, -.018), (.03, .1, .03), "goma", b=.007)
@@ -361,5 +367,6 @@ def construir():
     for c in CLASES:
         for k, b, z in (("cab", "head", (0, 0, 1.54)), ("moc", "chest", (0, -.15, 1.36)), ("arma", "gun", (.1, .2, 1.34))):
             t = V(SITIO[c]) + V([0, {"cab": 0, "moc": 2.5, "arma": 5.}[k], z[2]])
-            o.en(f"{k}_{c}", f"{b}@{c}"); o.mover(mat(None, t)); g[f"{k}_{c}"](o); o.volver(); o.corre = getattr(o, "corre", {}); o.corre[f"{b}@{c}"] = (V(z) - t).tolist()
+            o.en(f"{k}_{c}", f"{b}@{c}"); o.mover(mat(None, t)); g[f"{k}_{c}"](o); o.volver(); o.corre = getattr(o, "corre", {})
+            for h in {"chest": (b, "tira"), "gun": (b, "carg")}.get(b, (b,)): o.corre[f"{h}@{c}"] = (V(z) - t).tolist()
     return o

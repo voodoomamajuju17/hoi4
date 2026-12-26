@@ -247,20 +247,37 @@ def soldar(p, n, u, j, k=2e4):
     return p[a], n[a], u[a], j[a], inv.reshape(-1, 3)
 
 
+# tela ("hueso~"): entre qué huesos se reparte y en qué franja de altura (z de abajo, z de arriba) pasa de uno a otro
+TELA = {'torso~': [('hips', 1.03, 1.17), ('chest',)], 'pierna~': [('ft', .07, .13), ('sh', .45, .59), ('th', .87, 1.0), ('hips',)], 'brazo~': [('la', 1.08, 1.2), ('ua', 1.4, 1.5), ('chest',)],
+        'fa': [('fa', .84, 1.03), ('hips',)], 'fp': [('fp', .84, 1.03), ('hips',)]}
+
+
+def pesos(b, p, hs):
+    """Pesos de los vértices de un trozo de tela según su altura."""
+    lado = b[-1] if '~' in b[:-1] else b[-2]; K = TELA.get(b if b in TELA else b[:-1] if b[:-1] in TELA else b[:2]); W = np.zeros((len(p), len(hs))); resto = np.ones(len(p))
+    for h, *f in K:
+        q = hs.index(h if h in hs else h + lado); a = resto if not f else resto * (1 - np.clip((p[:, 1] - f[0]) / (f[1] - f[0]), 0, 1) ** 2 * (3 - 2 * np.clip((p[:, 1] - f[0]) / (f[1] - f[0]), 0, 1)))
+        W[:, q] += a; resto = resto - a
+    return W
+
+
 def de_obra(nombre, d, clase, art, o):
     """Soldado hecho con el taller (hornear_shooter.py): cuerpo común + lo de su clase. art: hueso -> (padre, x, y, z) en metros."""
-    z = np.load(f'{VOL}/{d}/obra.npz'); g = [str(x) for x in z['g']]; corre = json.loads(str(z['corre'])); hs = list(art)
+    z = np.load(f'{VOL}/{d}/obra.npz'); g = [str(x) for x in z['g']]; corre = json.loads(str(z['corre'])); hs = list(art); telas = []
     P, N, U, J = [], [], [], []
     for i, x in enumerate(g):
         b, _, c = x.partition('@')
-        if c and c != clase or b not in art: continue
-        k = z['j'] == i; P.append(z['p'][k] + np.array(corre.get(x, [0, 0, 0]))); N.append(z['n'][k]); U.append(z['u'][k]); J.append(np.full(k.sum(), hs.index(b)))
+        if c and c != clase or b not in art and '~' not in b: continue
+        if '~' in b and b not in telas: telas.append(b)
+        k = z['j'] == i; P.append(z['p'][k] + np.array(corre.get(x, [0, 0, 0]))); N.append(z['n'][k]); U.append(z['u'][k]); J.append(np.full(k.sum(), len(hs) + telas.index(b) if '~' in b else hs.index(b)))
     p, n, u, j = (np.concatenate(x) for x in (P, N, U, J)); u = np.stack([u[:, 0], 1 - u[:, 1]], 1)
     p, n = (q[:, [0, 2, 1]] * [1, 1, -1] for q in (p, n)); p, n, u, j, t = soldar(p, n, u, j)
     bind = [mat4(art[h][1:]) for h in hs]; padre = [hs.index(art[h][0]) if art[h][0] else -1 for h in hs]
     lods = niveles(p, n, u, j[:, None], t, *o.get('lod', ((6000, 2400, 900), (.01, .03, .08))))[o.get('desde', 0):]
     us = np.unique(np.concatenate(lods)); re = np.zeros(len(p), np.uint32); re[us] = np.arange(len(us))
-    J4 = np.zeros((len(us), 4), int); J4[:, 0] = j[us]; W = np.zeros((len(us), 4)); W[:, 0] = 1
+    G = np.eye(len(hs) + len(telas))[j[us]][:, :len(hs)]
+    for i, b in enumerate(telas): k = j[us] == len(hs) + i; G[k] = pesos(b, p[us][k], hs)
+    J4 = np.argsort(-G, 1)[:, :4]; W = np.take_along_axis(G, J4, 1); W /= W.sum(1, keepdims=True)
     guardar(nombre, p[us], n[us], u[us], J4, W, [re[l] for l in lods], hs, padre, bind, {}, dict(tex=d, clase='soldado'))
 
 
@@ -316,8 +333,8 @@ def texturas(nombre, o):
         fino = Image.fromarray((oro * np.clip((.62 - bl) / .2, 0, 1) * 128).astype(np.uint8)); e = ImageChops.lighter(e.convert('L'), fino)
     R = lambda i: i.resize((T, T), Image.LANCZOS) if i.size != (T, T) else i
     R(col).save(f'{OUT}/{nombre}_c.webp', quality=o.get('q', 84), method=6)
-    R(nor.convert('RGB')).save(f'{OUT}/{nombre}_n.webp', quality=88, method=6)
-    Image.merge('RGB', (R(e), R(rug), R(met))).save(f'{OUT}/{nombre}_m.webp', quality=84, method=6)
+    R(nor.convert('RGB')).save(f'{OUT}/{nombre}_n.webp', quality=o.get('q_n', 88), method=6)
+    T = o.get('lado_m', T); Image.merge('RGB', (R(e), R(rug), R(met))).save(f'{OUT}/{nombre}_m.webp', quality=84, method=6)
     print(f'  texturas {nombre}: {sum(os.path.getsize(f"{OUT}/{nombre}_{s}.webp") for s in "cnm") // 1024} KB, emisión máx {np.asarray(e).max()}')
 
 

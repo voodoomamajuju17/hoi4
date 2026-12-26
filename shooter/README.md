@@ -55,6 +55,8 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 
 - `src/battle/`: mapas, terreno, navegación, soldados, vehículos, bots y reglas.
 - `src/hud/`: menú, pantallas, marcadores y controles táctiles.
+- `src/battle/soldiers.js`: los dos bandos comparten esqueleto y toda la animación sale por código: pisadas con cinemática inversa, inercia, rodilla en tierra, recarga con cargador suelto, granada, sacudón al recibir un tiro, faldones con resorte.
+- `src/battle/muneco.js`: cuerpo que cae al morir (15 puntos unidos por varillas), empujado por el tiro o la explosión. Es solo visual.
 - `src/battle/modelos.js`: lee los modelos de `public/modelos/` y los pone en escena.
 - `src/weapons/models.js`: las seis armas de cada bando y dónde van las manos, el cargador y la mira.
 - `tools/modelos/`: con qué se hacen los modelos (ver abajo).
@@ -66,7 +68,7 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 
 | En el juego | Pieza del mod |
 | --- | --- |
-| Infantería del Imperio | `EFE_infanteria`, `EFE_marina`, `EFE_montana` |
+| Infantería del Imperio | modelada de cero sobre la estética de `EFE_infanteria` y `EFE_montana` (`efe_infantes.py`) |
 | Yaguareté, Ñandú, Cóndor | `EFE_tanque_medio`, `EFE_motorizada`, `EFE_caza` |
 | Tractor T-90 Comunal, Centinela, Vector | `ASC_tanque_medio`, `ASC_centinela`, `ASC_apoyo_cercano` |
 | Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
@@ -82,8 +84,9 @@ Para rehacer `public/modelos/` hace falta el mod completo (rama `claude/youthful
 
 ```bash
 cd tools/modelos
-python volcar_blend.py <mod> <volcado> EFE_infanteria EFE_marina EFE_montana ASC_tanque_medio ASC_centinela
+python volcar_blend.py <mod> <volcado> ASC_tanque_medio ASC_centinela
 python hornear_shooter.py <mod> asc_automata <volcado>/ASC_automata 2048 4
+python hornear_shooter.py <mod> efe_infantes <volcado>/EFE_infantes 2048 4
 python hornear_shooter.py <mod> armas_efe <volcado>/EFE_armas 2048 4
 python hornear_shooter.py <mod> armas_asc <volcado>/ASC_armas 2048 4
 python convertir.py <mod> ../../public/modelos --volcado <volcado>

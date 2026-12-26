@@ -40,6 +40,9 @@ const CAP_R = 14, MAX_TICKETS = 250;
 const SURN = ['Quiroga', 'Mansilla', 'Oyarzún', 'Barría', 'Vera', 'Cárcamo', 'Sosa', 'Paredes', 'Ibarra', 'Mamani', 'Ledesma', 'Funes', 'Cayún', 'Ojeda', 'Rivas', 'Aguilar', 'Lucero', 'Bórquez', 'Godoy', 'Muñoz', 'Arce'];
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _o = new THREE.Vector3(), _q = new THREE.Quaternion(), _Z = new THREE.Vector3(0, 0, -1);
 
+const _POLVO = new THREE.Color(0.3, 0.25, 0.18);
+const EXPLOTA = new Set(['Granada', 'Cañón', 'Cohete', 'Explosión', 'Vehículo']);
+
 export class WarSystem {
   static id = 'war';
   static deps = ['world', 'physics', 'player', 'weapons', 'fx', 'audio', 'render'];
@@ -69,7 +72,8 @@ export class WarSystem {
     ctx.scene.add(this.group);
     this.modelos = await ctx.config.modelos;
     this.factory = new SoldierFactory(this.modelos);
-    this.vfactory = new VehicleFactory(this.modelos);
+    this.vfactory = new VehicleFactory(this.modelos); this.vfactory.polvo = (p, v, k) => this.polvo(p, v, k);
+    this.factory.piso = (x, z) => this.world.floor(x, z);
     this._projMeshes();
     this.me = {
       isPlayer: true, name: 'Vos', team: 'EFE', cls: 'asalto', pos: new THREE.Vector3(), vel: new THREE.Vector3(), alive: false, vehicle: null,
@@ -373,7 +377,10 @@ export class WarSystem {
     }
     t.hp -= amount; t.regenT = 0;
     if (by) t.noticed(by);
-    const dead = t.hp <= 0;
+    const dead = t.hp <= 0, o = from ?? by?.pos;
+    let dx = 0, dz = 0;
+    if (o) { dx = t.pos.x - o.x; dz = t.pos.z - o.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; }
+    if (dead) t.view?.morir(dx, dz, EXPLOTA.has(how), head); else if (!t.vehicle) t.view?.golpe(dx, dz, Math.min(1.6, amount / 28));
     if (by?.isPlayer) this.ctx.events.emit('war:hit', { head, kill: dead });
     if (dead) this.kill(t, by, how, head);
   }
@@ -598,6 +605,19 @@ export class WarSystem {
     }
   }
 
+  /** Tierra (o nieve) que levantan orugas, ruedas y chorros. `vel` es la velocidad de lo que la levanta. */
+  polvo(p, vel, s = 1) {
+    const fx = this.fx;
+    if (!fx.emitLit || this._silent || p.distanceToSquared(this.ctx.camera.position) > 120 * 120) return;
+    const S = resetSpawn(), c = this.world.polvo ?? _POLVO;
+    S.x = p.x + (Math.random() - 0.5) * 0.7 * s; S.y = p.y; S.z = p.z + (Math.random() - 0.5) * 0.7 * s;
+    S.vx = vel.x * 0.18 + (Math.random() - 0.5); S.vy = 0.7 + Math.random() * 0.8; S.vz = vel.z * 0.18 + (Math.random() - 0.5);
+    S.life = 1.3 + Math.random() * 0.9; S.size0 = 0.5 * s; S.size1 = 2.7 * s; S.drag = 1.5;
+    const k = 0.85 + Math.random() * 0.3; S.r0 = c.r * k; S.g0 = c.g * k; S.b0 = c.b * k; S.r1 = S.r0; S.g1 = S.g0; S.b1 = S.b0; S.alpha = 0.3; S.i1 = 1;
+    S.tile = Math.random() < 0.5 ? TILE.SMOKE_A : TILE.SMOKE_B; S.rot = Math.random() * 6.28; S.spin = 0.5; S.soft = 0.7; S.turb = 0.4;
+    fx.emitLit(S);
+  }
+
   flash(pos, dir, scale = 1) {
     if (pos.distanceToSquared(this.ctx.camera.position) > 180 * 180) return;
     this.fx.muzzleFlash({ position: pos, direction: dir, weapon: scale > 3 ? 'sniper' : 'lmg', view: false, intensity: scale > 3 ? 2 : 1, light: 0.6, scale });
@@ -794,6 +814,11 @@ export class WarSystem {
     this.touchUse = false;
     if ((input.pressed('KeyG') || this.touchNade) && me.nades > 0 && this.time - (this._nadeT ?? -9) > 0.7) {
       this.touchNade = false; me.nades--; this._nadeT = this.time;
+      // la granada sale cuando el brazo pasa adelante; si estaba recargando, sin gesto
+      const W = this.weapons, vm = W.viewmodel;
+      this._tira = vm && !vm.clipPlaying ? (vm.play('lanzar'), vm.clip?.suelta ?? 0.01) : 0.01;
+    }
+    if (this._tira > 0 && (this._tira -= dt) <= 0) {
       _w.set(0, 0, -1).applyQuaternion(this.ctx.camera.quaternion);
       _v.copy(this.ctx.camera.position).addScaledVector(_w, 0.5);
       _w.y += 0.18; _w.normalize();

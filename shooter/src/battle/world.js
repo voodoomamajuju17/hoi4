@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { MAPS } from './maps.js';
 import { Terrain, buildWater, CELL } from './terrain.js';
 import { Kit, flushKit, mat4 } from './kit.js';
-import { OXIDADO } from './modelos.js';
+import { OXIDADO, SUELO } from './modelos.js';
 import { NavMap } from './nav.js';
 import { Naturaleza } from './naturaleza.js';
 
@@ -93,6 +93,12 @@ export class WorldSystem {
     materials.setGroundLevel?.(-50);
     // la nieve y el suelo claro devuelven luz a lo que está en sombra
     Object.assign(ctx.get('render').settings, { groundFill: 0.06, bounceFill: 0.09, skyFill: 0.62, ...map.luz });
+    // barro (o nieve) que se les pega a las unidades y polvareda que levantan
+    const nevado = map.id === 'paso', c = map.palette.dirt;
+    if (nevado) SUELO.barro.value.setRGB(0.42, 0.45, 0.5); else SUELO.barro.value.copy(c).multiplyScalar(0.62);
+    SUELO.nieve.value = nevado ? 0.6 : 0;
+    this.sombraRoca.value = { estrecho: 2.6, punta: 1.7 }[map.id] ?? 1.25;
+    this.polvo = nevado ? new THREE.Color(0.62, 0.68, 0.76) : c.clone().multiplyScalar(1.25);
     ctx.get('render').setExposureBias?.(map.exposure ?? 0);
     ctx.get('render').taa?.reset?.();
     ctx.get('render').exposure?.reset?.();
@@ -150,6 +156,17 @@ export class WorldSystem {
         const c = new THREE.Color(0xd3dbe2), t = new THREE.Color(o.tint ?? 0xffffff);
         m = M.get(n, { ...o, dustColor: c.setRGB(c.r / t.r, c.g / t.g, c.b / t.b), weather: [2.4, 0.35, 0, 0.35] });
       } else m = M.get(n, o);
+      if ((n === 'rock' || n === 'bark') && !m.userData.sombraClara) {
+        // la cara en sombra de rocas y troncos toma más rebote del suelo, y más neutro que el azul del cielo
+        const antes = m.onBeforeCompile, clave = m.customProgramCacheKey.bind(m), u = this.sombraRoca;
+        m.userData.sombraClara = true;
+        m.onBeforeCompile = (sh, r) => {
+          antes.call(m, sh, r); sh.uniforms.uSombraRoca = u;
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSombraRoca;')
+            .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{ vec3 i = reflectedLight.indirectDiffuse; float l = dot(i, vec3(.3, .5, .2)); reflectedLight.indirectDiffuse = mix(i, l * vec3(1.1, 1., .88) * normalize(diffuseColor.rgb + .001) * 1.732, .5) * uSombraRoca; }');
+        };
+        m.customProgramCacheKey = () => clave() + '|roca';
+      }
     }
     return (this._mats[id] = m);
   }
@@ -157,7 +174,7 @@ export class WorldSystem {
   /* --------------------------------------------------------- vegetación */
 
   _buildShared() {
-    this._mats = {};
+    this._mats = {}; this.sombraRoca = { value: 1 };
     this.naturaleza = new Naturaleza();
   }
 
