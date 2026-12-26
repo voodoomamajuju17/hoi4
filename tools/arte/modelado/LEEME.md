@@ -231,3 +231,14 @@ materiales sale de `mu` + `muc` en `hornear.py`. No se ve ninguna persona: fue e
 - `zwe_marina.py`, el Burlak: anfibio sobre dos tornillos de Arquímedes (`tornillo_*`, 360 grados por vuelta de marcha), dos torres navales y cohetes.
 - `zwe_montana.py`, el Vítiaz: dos vagones de orugas articulados (`cola`) con ocho cohetes sobre rieles que salen de verdad (`cohete_*`, `llama_*`, apartados con `o.libres`).
 - `zwe_movil.py`, la Troika: tres aerosanes sin tripulación, con hélice, esquíes y oruga.
+
+## Flota de Eurasia
+
+Cinco barcos con `zwe_mar.py` de kit común: cubiertas de minio rojo, banda blanca con remiendos (`chapas`, que deja lisos los tramos del nombre), casetas con ojos de buey, algunos
+encendidos (`caseta`), torres de enfriamiento por chimeneas, radomos dorados en forma de cúpula (`cupula`) y el ícono del Culto en la frente del puente. Sin nadie a la vista.
+
+- `zwe_destructor.py`, el Lun: un ekranoplano. Quieto flota; al moverse y al atacar vuela a ras del agua (lo levanta `pose`). Seis tubos de misiles en el lomo, ocho turbinas (`fan_*`).
+- `zwe_crucero.py`, el Yermak: rompehielos nuclear con la roda de fundición, doce escotillones de misiles y dos torres dobles. Dos entidades (`_light_cruiser`, `_heavy_cruiser`).
+- `zwe_acorazado.py`, el Batiushka: dieciséis contenedores de misiles en las bandas, tres torres triples y dos torres de enfriamiento.
+- `zwe_portaaviones.py`, el Baikonur: rampa a proa y plataforma de lanzamiento a popa. En el ataque se abren los cuatro brazos (`brazo_*`), sube el `cohete` y salen tres aviones.
+- `zwe_submarino.py`, el Vodianói: casco ancho de dos hélices, témpanos en el lomo, diez silos y el torpedo atómico trincado en la cubierta de popa.

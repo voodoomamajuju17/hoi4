@@ -49,7 +49,7 @@ def main(carpeta, modulo, pieza, entidad, destino):
     ent = out / "gfx" / "entities"
     ent.mkdir(parents=True, exist_ok=True)
     if not any(ent.glob("*.asset")):
-        (ent / f"{pieza}.asset").write_text(f'entity = {{ name = "{entidad}" }}\n')
+        (ent / f"{pieza}.asset").write_text("".join(f'entity = {{ name = "{e}" }}\n' for e in entidad.split(",")))   # varias, con coma: el mismo barco es crucero ligero y pesado
     glb_pdx.REPO = destino
     glb_pdx.convertir(carpeta / f"{modulo}.glb", pieza, carpeta / "tres_cuartos.png", carpeta / f"{modulo}.blend")
     uni = out / "gfx" / "models" / "units" / pieza
