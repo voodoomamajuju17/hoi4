@@ -128,7 +128,7 @@ export class WarSystem {
     if (this.me?.vehicle) this.exitVehicle(this.me, true);
     for (const s of this.soldiers) s.dispose?.();
     for (const v of this.vehicles) v.dispose();
-    for (const f of this.flags) f.group.removeFromParent();
+    for (const f of this.flags) { f.group.removeFromParent(); f.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
     for (const p of this.projectiles) p.mesh.visible = false;
     for (const c of this.crates) c.mesh.removeFromParent();
     this.soldiers = []; this.vehicles = []; this.flags = []; this.projectiles = []; this.crates = []; this.squads = [];
@@ -688,9 +688,9 @@ export class WarSystem {
     const fwd = clamp(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') + (st.moveY ? -st.moveY : 0), -1, 1);
     const side = clamp(k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft') + (st.moveX ?? 0), -1, 1);
     c.fwd = fwd;
-    if (D.fly) { c.side = side; c.up = k('Space') - k('ControlLeft') - k('KeyC') + (this.touchUp ?? 0); if (!fwd && !c.up) c.up = 0; }
+    if (D.fly) { c.side = side; c.up = k('Space') - k('KeyC') + (this.touchUp ?? 0); if (!fwd && !c.up) c.up = 0; }
     else c.steer = -side;
-    c.fire = live && input.fire; c.alt = live && (D.fly ? input.ads : input.held('Space') || input.held('ControlLeft') || !!this.touchAlt);
+    c.fire = live && input.fire; c.alt = live && (D.fly ? input.ads : input.held('Space') || !!this.touchAlt);
     if (D.fly) c.fire = live && input.fire;
 
     // cámara

@@ -12,7 +12,7 @@ export const ACTIONS = {
   left: ['KeyA', 'ArrowLeft'],
   right: ['KeyD', 'ArrowRight'],
   jump: ['Space'],
-  crouch: ['ControlLeft', 'KeyC'],
+  crouch: ['KeyC'],
   prone: ['KeyZ'],
   sprint: ['ShiftLeft'],
   reload: ['KeyR'],
