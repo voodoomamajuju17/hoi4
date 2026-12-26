@@ -45,11 +45,11 @@ export class WorldSystem {
   height(x, z) { return this.map.interior && this.nav && !this._cargando ? this.nav.floorAt(x, z) : this.terrain.height(x, z); }
   floor(x, z) { return this.nav.floorAt(x, z); }
 
-  /** Arma el mapa para los dos bandos que se enfrentan. Si ya está así, no hace nada. */
-  load(id) {
+  /** Arma el mapa para los dos bandos que se enfrentan, con las obras de `plan` (ver _ejerPlan) o las de siempre. Si ya está así, no hace nada. */
+  load(id, plan = null) {
     const { ctx } = this;
     const t0 = performance.now();
-    const map = MAPS.find((m) => m.id === id) ?? MAPS[0], dos = bandos().join();
+    const map = MAPS.find((m) => m.id === id) ?? MAPS[0], dos = bandos().join() + JSON.stringify(plan);
     if (this.root && this.map === map && this._dos === dos) return;
     this._dos = dos; const { oeste, este } = map.bases, [O, E] = bandos(); map.bases = { oeste, este, [O]: oeste, [E]: este };
     this.unload(); this._cargando = true;
@@ -64,7 +64,7 @@ export class WorldSystem {
     if (map.interior) {
       this.fijas = map.fijas; this.rampas = null; this.fortines = null;
       for (const f of map.fijas) kit.nav.push({ x: f.x, z: f.z, hx: 0.45, hz: 0.45, yaw: f.yaw, y0: PISO, y1: PISO + 5.8 });
-    } else Object.assign(this, ubicar(kit, map, terrain));   // this.fijas, this.rampas
+    } else Object.assign(this, ubicar(kit, map, terrain, plan));   // this.fijas, this.rampas
     // el mapa habla de oeste y este; la batalla, de facciones
     this.fijas = this.fijas.map((f) => ({ ...f, bando: deLado(f.bando), clave: deLado(f.clave) }));
     if (this.rampas) this.rampas = { [O]: this.rampas.oeste, [E]: this.rampas.este };

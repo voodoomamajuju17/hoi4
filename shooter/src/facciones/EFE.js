@@ -59,7 +59,7 @@ export const EFE = {
 
   /** Bioacero: sube con el tiempo, más rápido con un vivero, y endurece a toda la tropa. */
   sistema: (war, t) => ({
-    value: war.cond?.bio ?? 0, tier: 0, rate: 0, marcas: [0.25, 0.5, 0.75],
+    value: war.cond?.bio ?? (war.ejer ? 2.5 : 0), tier: 0, rate: 0, marcas: [0.25, 0.5, 0.75],
     get cura() { return this.tier; },
     dano() { return 1 - BLINDAJE[this.tier]; }, danoVeh() { return 1 - this.tier * 0.06; },
     paso(dt) {

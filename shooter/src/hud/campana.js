@@ -1,6 +1,8 @@
 import { SKILL } from '../battle/bots.js';
-import { FRENTES, COMPRAS, OPS, PAIS, nueva, operaciones, objetivo, mercado, comprar, comprado, refuerzosDe, aguante, condiciones, resultado, mios, grado, nombreEsc } from '../battle/campana.js';
-import { FACCIONES } from '../facciones/index.js';
+import { FRENTES, COMPRAS, OPS, PAIS, PRECIO, nueva, migrar, operaciones, objetivo, mercado, comprar, comprado, condiciones, resultado, delegar, apuntar, mover, puede, reclutar, puedeReclutar, obra, puedeObra, pronostica, propio, enfrente, grado, nombreEsc } from '../battle/campana.js';
+import { UNIDADES, OBRAS, TODO, COSTA, PLAZAS, cuantas } from '../battle/ejercito.js';
+import { silueta, pasos, tiraDe, pronostico } from './ejercito.js';
+import { FACCIONES, other } from '../facciones/index.js';
 
 /** Pantallas de la campaña: menú, mapa de la guerra, parte de cada batalla y final. Se mezcla con HudSystem. */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -30,14 +32,14 @@ const RUTAS = [['paso', 'punta', [-72.0, -52.2]], ['punta', 'estrecho', [-70.75,
 const curva = (L) => { const P = L.map(([a, b]) => [px(a), py(b)]), m = (a, b) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`; let d = `M${m(P[P.length - 1], P[0])}`; P.forEach((p, i) => { d += `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${m(p, P[(i + 1) % P.length])}`; }); return d + 'Z'; };
 
 export const HUDCAMP = {
-  _campInicio() { this.C = guarda.lee('camp'); if (this.C?.v !== 1) this.C = null; this.modo = guarda.lee('modo') ?? 'camp'; this.enCamp = false; },
+  _campInicio() { const V = guarda.lee('camp'); this.C = V && migrar(V); if (V && V !== this.C) { guarda.pone('camp', this.C); guarda.pone('camp0', null); } this.modo = guarda.lee('modo') ?? 'camp'; this.enCamp = false; },
   _campGuarda() { guarda.pone('camp', this.C); },
 
   _campDom() {
-    return `<section id="camp" class="scr"><div class="mapa"><svg viewBox="0 -95 ${WM} ${Math.round(HM) + 95}" preserveAspectRatio="xMidYMid slice" aria-label="Mapa de Magallanes"></svg><div class="cab"><h1></h1><p></p></div></div><div class="hoja"><div class="cu"></div><div class="row pie"><button class="btn" id="cGo"></button><button class="btn alt" id="cMenu">Menú</button></div></div></section>`;
+    return `<section id="camp" class="scr"><div class="mapa"><svg viewBox="0 -95 ${WM} ${Math.round(HM) + 95}" preserveAspectRatio="xMidYMid slice" aria-label="Mapa de Magallanes"></svg><div class="cab"><h1></h1><p></p></div></div><div class="hoja"><div class="cu"></div><div class="row pie"><button class="btn" id="cGo"></button><button class="btn alt" id="cDel" title="La resuelven los oficiales y ves el parte">Delegar</button><button class="btn alt" id="cMenu">Menú</button></div></div></section>`;
   },
   _campEventos() {
-    this.$('cMenu').onclick = () => this.show('menu'); this.$('cGo').onclick = () => this._campSale();
+    this.$('cMenu').onclick = () => this.show('menu'); this.$('cGo').onclick = () => this._campSale(); this.$('cDel').onclick = () => { this._res = delegar(this.C, this.sitio); this._campGuarda(); this._campVe(); };
   },
 
   /* ------------------------------------------------------------- menú */
@@ -47,7 +49,7 @@ export const HUDCAMP = {
     this.$('bFrente').hidden = c; this.$('bCamp').hidden = !c; this.$('bBando').hidden = !!viva; for (const k of ['oS', 'oN']) this.$(k).closest('label').hidden = !!viva;
     this.$('nueva').hidden = !viva; this.$('play').textContent = !c ? 'Ir al frente' : !C ? 'Empezar la campaña' : C.fin ? 'Ver cómo terminó' : 'Seguir la campaña';
     if (!c) return;
-    this.$('bCamp').innerHTML = !C ? '<p>Tres frentes, una guerra. Elegís dónde pelear y en qué gastar, y lo que pase en cada batalla pesa en la siguiente. Con los tres en tu poder se juega el final en la Dialéctica. Se guarda sola.</p>'
+    this.$('bCamp').innerHTML = !C ? '<p>Tres frentes, una guerra y un ejército contado. En cada turno reclutás, repartís la tropa y elegís dónde pelear. Entrás a la batalla con lo que llevaste, y lo que perdés no vuelve. Con los tres frentes en tu poder se juega el final en la Dialéctica. Se guarda sola.</p>'
       : `<div class="res"><b>${esc(FACCIONES[C.team].name)}</b><span>${C.fin ? (C.fin.gana ? 'Guerra ganada' : 'Guerra perdida') : `Turno ${C.turno}`} · ${C.tot.batallas} ${C.tot.batallas === 1 ? 'batalla' : 'batallas'}, ${C.tot.ganadas} ${C.tot.ganadas === 1 ? 'ganada' : 'ganadas'} · ${SKILL[C.skill].name}, ${C.size} contra ${C.size}</span><ul>${Object.keys(FRENTES).map((k) => `<li><i style="background:${COL[C.frentes[k].d]}"></i>${FRENTES[k].nombre}</li>`).join('')}</ul></div>`;
   },
   _modo(m) { this.modo = m; guarda.pone('modo', m); this._seguro = false; this.$('nueva').textContent = 'Campaña nueva'; this._menuSync(); },
@@ -61,10 +63,11 @@ export const HUDCAMP = {
 
   _campVe() {
     const C = this.C, O = operaciones(C), yo = C.team, el = yo === 'EFE' ? 'ASC' : 'EFE'; this._viste(yo); this.war.paused = true;
-    const L = Object.keys(O); if (!C.fin && !(this.sitio in O) && !(C.frentes[this.sitio]?.d === yo && C.etapa === 'guerra')) this.sitio = L.find((k) => O[k] === 'disputar') ?? L.find((k) => O[k] === 'defender') ?? L[0];
+    const L = Object.keys(O); if (!C.fin && !(this.sitio in O) && !(C.frentes[this.sitio]?.d === yo)) this.sitio = L.find((k) => O[k] === 'disputar') ?? L.find((k) => O[k] === 'defender') ?? L[0];
+    if (!this._res) apuntar(C, this.sitio);
     const cab = this.$('camp').querySelector('.cab');
     cab.firstElementChild.textContent = C.fin ? (C.fin.gana ? 'Ganaste la guerra' : 'Perdiste la guerra') : { final: 'La batalla final', ultima: 'Contra las cuerdas', guerra: 'La guerra por Magallanes' }[C.etapa];
-    cab.lastElementChild.textContent = C.fin ? '' : { final: yo === 'EFE' ? 'Los tres frentes son tuyos. Queda la Dialéctica: hay que volarla desde adentro.' : 'Los tres frentes son tuyos. El Imperio junta lo que le queda y va a tratar de volar la Dialéctica.', ultima: yo === 'EFE' ? 'La Comuna tiene los tres frentes. Si este desembarco falla, se terminó.' : 'El Imperio tiene los tres frentes y va por la Dialéctica. Si cae, se terminó.', guerra: `Turno ${C.turno}. ${C.amenaza ? `${may(PAIS[el])} prepara un ataque sobre ${FRENTES[C.amenaza].corto}.` : `${may(PAIS[el])} no se mueve este turno.`}` }[C.etapa];
+    cab.lastElementChild.textContent = C.fin ? '' : { final: yo === 'EFE' ? 'Los tres frentes son tuyos. Queda la Dialéctica: hay que volarla desde adentro.' : 'Los tres frentes son tuyos. El Imperio junta lo que le queda y va a tratar de volar la Dialéctica.', ultima: yo === 'EFE' ? 'La Comuna tiene los tres frentes. Si este desembarco falla, se terminó.' : 'El Imperio tiene los tres frentes y va por la Dialéctica. Si cae, se terminó.', guerra: `Turno ${C.turno}. ${C.amenaza ? `${may(PAIS[el])} viene por ${FRENTES[C.amenaza].corto} con ${cuantas(C.ataque.E)} unidades.` : `${may(PAIS[el])} no se mueve este turno.`}` }[C.etapa];
     this._campMapa(C, O); this._campHoja(C, O);
   },
 
@@ -78,40 +81,54 @@ export const HUDCAMP = {
     h += `<g fill="none" stroke="#d9d3bd" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".55">${RUTAS.map(([a, b, m]) => `<path d="M${px(LUGAR[a][0])} ${py(LUGAR[a][1])}Q${px(m[0])} ${py(m[1])} ${px(LUGAR[b][0])} ${py(LUGAR[b][1])}"/>`).join('')}</g>`;
     h += `<g class="mar"><text x="${px(-74.9)}" y="${py(-54.6)}">Océano Pacífico</text><text x="${px(-67.3)}" y="${py(-52.3)}">Mar Argentino</text></g><g class="tie"><text x="${px(-68.5)}" y="${py(-54.0)}">Tierra del Fuego</text></g>`;
     for (const k of [...Object.keys(FRENTES), 'fortaleza']) {
-      const [lx, ly] = LUGAR[k], x = px(lx), y = py(ly), f = k === 'fortaleza', d = f ? 'ASC' : C.frentes[k].d, [an, dx, dy] = ETI[k], op = O[k], on = this.sitio === k && !C.fin, act = op || (!f && d === yo && C.etapa === 'guerra' && !C.fin), roto = f && C.fin && (C.fin.gana === (yo === 'EFE'));
+      const [lx, ly] = LUGAR[k], x = px(lx), y = py(ly), f = k === 'fortaleza', d = f ? 'ASC' : C.frentes[k].d, [an, dx, dy] = ETI[k], op = O[k], on = this.sitio === k && !C.fin, act = !this._res && (op || (!f && d === yo && !C.fin)), n = f || !d ? 0 : cuantas(C.frentes[k].E), roto = f && C.fin && (C.fin.gana === (yo === 'EFE'));
       h += `<g class="fr${act ? ' act' : ''}${on ? ' on' : ''}" data-k="${k}" ${act ? 'tabindex="0" role="button"' : ''} aria-label="${f ? 'La Dialéctica' : FRENTES[k].nombre}"><rect x="${an === 'end' ? x - 300 : x - 40}" y="${y - 40}" width="340" height="86" fill="transparent"/>`;
       if (C.amenaza === k && !C.fin) h += `<circle class="am" cx="${x}" cy="${y}" r="26" fill="none" stroke="${COL[el]}" stroke-width="3"/>`;
       if (on) h += `<circle cx="${x}" cy="${y}" r="31" fill="none" stroke="#fff" stroke-width="2.5"/>`;
-      h += f ? `<path d="M${x - 25} ${y + 9}L${x - 19} ${y - 8}H${x - 6}V${y - 16}H${x + 8}V${y - 8}H${x + 20}L${x + 26} ${y + 9}Z" fill="${roto ? '#4a4f4c' : COL.ASC}" stroke="#141a1a" stroke-width="2.5"/>${roto ? `<path d="M${x - 14} ${y - 22}L${x + 14} ${y + 14}M${x + 14} ${y - 22}L${x - 14} ${y + 14}" stroke="#fff" stroke-width="4"/>` : ''}` : `<circle cx="${x}" cy="${y}" r="18" fill="${COL[d]}" stroke="#141a1a" stroke-width="3"/>${C.frentes[k].fort ? `<path d="M${x - 9} ${y + 7}V${y - 7}H${x - 4}V${y - 3}H${x - 2.5}V${y - 7}H${x + 2.5}V${y - 3}H${x + 4}V${y - 7}H${x + 9}V${y + 7}Z" fill="#141a1a"/>` : ''}`;
-      const sub = f ? (roto ? 'destruida' : op ? OPS[op] : 'Comuna') : `${d ? (d === 'EFE' ? 'Imperio' : 'Comuna') : 'en disputa'}${C.amenaza === k && !C.fin ? ' · amenazado' : ''}`;
+      h += f ? `<path d="M${x - 25} ${y + 9}L${x - 19} ${y - 8}H${x - 6}V${y - 16}H${x + 8}V${y - 8}H${x + 20}L${x + 26} ${y + 9}Z" fill="${roto ? '#4a4f4c' : COL.ASC}" stroke="#141a1a" stroke-width="2.5"/>${roto ? `<path d="M${x - 14} ${y - 22}L${x + 14} ${y + 14}M${x + 14} ${y - 22}L${x - 14} ${y + 14}" stroke="#fff" stroke-width="4"/>` : ''}` : `<circle cx="${x}" cy="${y}" r="18" fill="${COL[d]}" stroke="#141a1a" stroke-width="3"/>${n ? `<text class="un" x="${x}" y="${y + 7}" text-anchor="middle">${n}</text>` : ''}`;
+      const sub = f ? (roto ? 'destruida' : op ? OPS[op] : 'Comuna') : `${d ? (d === 'EFE' ? 'Imperio' : 'Comuna') + (C.frentes[k].E.bun ? `, ${C.frentes[k].E.bun} ${C.frentes[k].E.bun > 1 ? 'búnkeres' : 'búnker'}` : '') : 'en disputa'}${C.amenaza === k && !C.fin ? ` · atacan con ${cuantas(C.ataque.E)}` : ''}`;
       h += `<text class="n" x="${x + dx}" y="${y + dy}" text-anchor="${an}">${f ? 'La Dialéctica' : FRENTES[k].nombre}</text><text class="s" x="${x + dx}" y="${y + dy + 21}" text-anchor="${an}">${sub}</text></g>`;
     }
     svg.innerHTML = h;
-    svg.querySelectorAll('.act').forEach((g) => { const e = () => { this.sitio = g.dataset.k; this._campVe(); }; g.onclick = e; g.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); e(); } }; });
+    svg.querySelectorAll('.act').forEach((g) => { const e = () => { this.sitio = g.dataset.k; this._campVe(); this._campGuarda(); }; g.onclick = e; g.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); e(); } }; });
   },
 
   _campHoja(C, O) {
-    const yo = C.team, el = yo === 'EFE' ? 'ASC' : 'EFE', k = this.sitio, op = O[k], cu = this.$('camp').querySelector('.cu'), go = this.$('cGo'); let h = '';
+    const yo = C.team, el = yo === 'EFE' ? 'ASC' : 'EFE', k = this.sitio, op = O[k], cu = this.$('camp').querySelector('.cu'), go = this.$('cGo'), del = this.$('cDel'); let h = ''; del.hidden = true;
+    if (this._res) {
+      const r = this._res; h = `<h2 class="gr">${!r.frente ? 'Pasó el turno' : `${r.gana ? 'Victoria' : 'Derrota'} en ${r.frente === 'fortaleza' ? 'la Dialéctica' : FRENTES[r.frente].corto}`}</h2>${r.frente ? '<p>La pelearon los oficiales.</p>' : ''}<ul class="po">${r.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('')}</ul>`;
+      go.textContent = 'Seguir'; go.disabled = go.hidden = false; cu.innerHTML = h; cu.scrollTop = 0; return;
+    }
     if (C.fin) {
       const T = C.tot, w = C.fin.gana, m = Math.round(T.tiempo / 60);
       h = `<h2 class="gr">${w ? 'Se terminó' : 'Hasta acá llegaste'}</h2><p>${esc(w ? (yo === 'EFE' ? 'La Dialéctica se partió al medio en la estepa y las lengas ya le crecen entre las orugas. Magallanes es del Imperio.' : 'El último asalto se deshizo en los pasillos. La Dialéctica sigue andando y los turnos vuelven a empezar a las seis.') : yo === 'EFE' ? 'Los barcos dieron la vuelta. Desde la cubierta se ven las luces de los datacenters, prendidas otra vez en toda la costa.' : 'Se apagó la Dialéctica y con ella las cámaras, los turnos y las fábricas. El bosque avanza sobre los galpones vacíos.')}</p>
-        <dl><dt>Batallas</dt><dd>${T.batallas}</dd><dt>Ganadas</dt><dd>${T.ganadas}</dd><dt>Bajas tuyas</dt><dd>${T.bajas}</dd><dt>Compañeros levantados</dt><dd>${T.levantados}</dd><dt>Tiempo de combate</dt><dd>${m} min</dd></dl>${this._campEsc(C)}`;
+        <dl><dt>Batallas</dt><dd>${T.batallas}</dd><dt>Ganadas</dt><dd>${T.ganadas}</dd><dt>Unidades que perdiste</dt><dd>${T.perdidas}</dd><dt>Unidades que les rompiste</dt><dd>${T.rotas}</dd><dt>Bajas tuyas</dt><dd>${T.bajas}</dd><dt>Compañeros levantados</dt><dd>${T.levantados}</dd><dt>Tiempo de combate</dt><dd>${m} min</dd></dl>${this._campEsc(C)}`;
       go.textContent = w ? 'Campaña nueva' : 'Repetir la última batalla'; go.disabled = !w && !guarda.lee('camp0'); go.hidden = go.disabled; cu.innerHTML = h; return;
     }
-    const compra = (c) => { const x = COMPRAS[c], on = comprado(C, c, k), fijo = c === 'fortificar' && C.frentes[k].fort === 1; return `<button class="co" data-c="${c}" aria-pressed="${on}" ${fijo || (!on && C.sum < x.costo) ? 'disabled' : ''}><b>${x.n}</b><i>${fijo ? 'hecho' : x.costo}</i><span>${c === 'refuerzos' && k === 'fortaleza' ? 'Más tropa para el asalto' : x.d}</span></button>`; };
-    const tienda = mercado(C, k), gastos = tienda.length ? `<h3>Suministros <b>${C.sum}</b></h3><div class="cos">${tienda.map(compra).join('')}</div>` : '';
+    const compra = (c) => { const x = COMPRAS[c], on = comprado(C, c); return `<button class="co" data-c="${c}" aria-pressed="${on}" ${!on && C.sum[yo] < x.costo ? 'disabled' : ''}><b>${x.n}</b><i>${x.costo}</i><span>${x.d}</span></button>`; };
+    const tienda = `<div class="cos">${mercado(C, k).map(compra).join('')}</div>`, fort = k === 'fortaleza', mia = !fort && C.frentes[k].d === yo;
     if (!op) {
-      h = `<h2 class="gr">${FRENTES[k].nombre}</h2><p>Es tuyo y nadie lo amenaza este turno.${FRENTES[k].vivero ? ' Tiene vivero y datacenter.' : ' Tiene datacenter.'} Fortificarlo sirve para los turnos que vienen.</p>${gastos}${this._campEsc(C)}`; go.textContent = 'Elegí un frente para pelear'; go.disabled = true; go.hidden = false;
+      h = `<h2 class="gr">${FRENTES[k].nombre}</h2><p>Es tuyo y nadie lo amenaza este turno.${FRENTES[k].vivero ? ' Tiene vivero y datacenter.' : ' Tiene datacenter.'} Podés reforzarlo, llevarte tropa o levantar obras.</p>${this._campTropa(C, k, false)}${tienda}${this._campEsc(C)}`;
+      go.textContent = 'Pasar el turno'; go.disabled = false; go.hidden = false;
     } else {
-      const { P } = condiciones(C, k), o = objetivo(C, k), otroF = C.amenaza && C.amenaza !== k ? C.amenaza : null, a = otroF && aguante(C, otroF);
-      h = `<h2 class="gr">${k === 'fortaleza' ? OPS[op] : `${OPS[op]} ${FRENTES[k].corto}`}</h2>
-        ${otroF ? `<p class="av">Si peleás acá, ${FRENTES[otroF].corto} queda ${C.frentes[otroF].d ? `con su guarnición: ${a > 0.68 ? 'debería aguantar' : a > 0.45 ? 'puede aguantar o no' : 'difícilmente aguante'}` : 'servido para el rival'}.</p>` : ''}
+      const { P } = condiciones(C, k), o = objetivo(C, k), otroF = C.amenaza && C.amenaza !== k ? C.amenaza : null, a = otroF && C.frentes[otroF].d === yo && pronostica(C, otroF), p = pronostica(C, k), n = cuantas(propio(C, k));
+      h = `<h2 class="gr">${fort ? OPS[op] : `${OPS[op]} ${FRENTES[k].corto}`}</h2>
+        ${otroF ? `<p class="av">Si peleás acá, ${FRENTES[otroF].corto} queda ${a !== false ? `con su guarnición: viene ${pronostico(a)}, ${Math.round(a * 100)} % de aguantar` : 'servido para el rival'}.</p>` : ''}
+        ${this._campTropa(C, k, true)}
+        <p>${n ? `Si peleás como uno más, viene ${pronostico(p)}: ${Math.round(p * 100)} % de ganar.` : fort ? 'No mandás a nadie: entrás con lo mínimo.' : 'No tenés a nadie acá.'} ${mia ? 'Si perdés, lo que quede se repliega a la reserva.' : fort ? 'Adentro pesa sobre todo la infantería.' : 'Si ganás, lo que quede se instala ahí.'}</p>
         <ul class="po">${P.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('')}</ul>
-        <p class="ob"><b>Objetivo extra</b> ${esc(o.texto)}. Da 2 de suministros.</p>${gastos}${this._campEsc(C)}`;
-      go.textContent = 'Al combate'; go.disabled = false; go.hidden = false;
+        <p class="ob"><b>Objetivo extra</b> ${esc(o.texto)}. Da 2 de suministros.</p>${tienda}${this._campEsc(C)}`;
+      go.textContent = 'Al combate'; go.disabled = !n && !fort && !mia; go.hidden = false; del.hidden = false; del.disabled = go.disabled;
     }
     const y = cu.scrollTop; cu.innerHTML = h; cu.scrollTop = y;
-    cu.querySelectorAll('.co').forEach((b) => (b.onclick = () => { if (comprar(C, b.dataset.c, k)) { this._campGuarda(); this.ctx.get('audio').ui?.('hitmarker', 0.6); this._campVe(); } }));
+    cu.querySelectorAll('.pa').forEach((p) => (p.onclick = (e) => { const n = +e.target.dataset?.s, D = p.dataset; if (!n) return; if (D.r ? reclutar(C, D.r, n) : D.o ? obra(C, k, D.o, n) : mover(C, k, D.m, n)) { this._campGuarda(); this.ctx.get('audio').ui?.('hitmarker', 0.5); this._campVe(); } }));
+    cu.querySelectorAll('.co').forEach((b) => (b.onclick = () => { if (comprar(C, b.dataset.c)) { this._campGuarda(); this.ctx.get('audio').ui?.('hitmarker', 0.6); this._campVe(); } }));
+  },
+  /** Planilla de tropa: lo que hay en la reserva (y se puede reclutar), lo que va a este frente y lo que hay enfrente. */
+  _campTropa(C, k, pelea) {
+    const yo = C.team, fort = k === 'fortaleza', mia = !fort && C.frentes[k].d === yo, E = propio(C, k), R = C.res[yo], B = pelea ? enfrente(C, k) : null, su = pelea && !fort && C.frentes[k].d && !mia;
+    const fila = (u) => { const ob = !!OBRAS[u], mar = u === 'flo' && !fort && !COSTA.has(k); return `<div class="fu"><span class="q">${silueta(u)}<b>${TODO[u].n}</b><small>cuesta ${PRECIO[u]}</small></span>${ob ? '<span></span>' : pasos({ r: u }, R[u], puedeReclutar(C, u, -1), puedeReclutar(C, u, 1))}${ob ? (mia ? pasos({ o: u }, E[u], puedeObra(C, k, u, -1), puedeObra(C, k, u, 1)) : '<span></span>') : mar ? '<span class="nm">sin mar</span>' : pasos({ m: u }, E[u], puede(C, k, u, -1), puede(C, k, u, 1))}${B ? `<b class="el">${B[u] || (ob && !su ? '' : '0')}</b>` : ''}</div>`; };
+    return `<h3>Suministros <b>${C.sum[yo]}</b></h3><div class="pla tr${B ? '' : ' dos'}"><div class="ca"><span>El + de la reserva recluta</span><b>Reserva<small>${cuantas(R)}</small></b><b>${mia ? 'Acá' : 'Van'}<small>${cuantas(E)} de ${PLAZAS}</small></b>${B ? `<b class="el">Ellos<small>${cuantas(B)}</small></b>` : ''}</div>${Object.keys(UNIDADES).map(fila).join('')}${mia || su ? Object.keys(OBRAS).map(fila).join('') : ''}</div>`;
   },
   _campEsc(C) {
     return `<h3>Tu escuadrón</h3><div class="ros">${C.esc.map((s, i) => { const q = s.baja ? C.supl[i] : s, cl = { asalto: 'Asalto', apoyo: 'Apoyo', antitanque: 'Antitanque' }[s.cls]; return `<div><b>${esc(nombreEsc(C.team, q.n))}</b><span>${grado(C.team, q.vet)}, ${cl.toLowerCase()}</span><em>${q.bajas} bajas${q.lev ? `, ${q.lev} ${C.team === 'EFE' ? 'levantados' : 'reparados'}` : ''}</em>${s.baja ? `<small>${esc(nombreEsc(C.team, s.n))} se recupera</small>` : ''}</div>`; }).join('')}</div>`;
@@ -120,15 +137,17 @@ export const HUDCAMP = {
   /* --------------------------------------------------- salir y volver */
 
   _campSale() {
-    const C = this.C, S = this.sel;
+    const C = this.C;
+    if (this._res) { this._res = null; this.sitio = null; this._campVe(); return; }
     if (C.fin) { if (C.fin.gana) { this.C = null; guarda.pone('camp', null); this.war.paused = false; this.show('menu'); } else { this.C = guarda.lee('camp0'); this._campGuarda(); this._campVe(); } return; }
+    if (!operaciones(C)[this.sitio]) { this._res = resultado(C, null, null); this._campGuarda(); this._campVe(); return; }
     const k = this.sitio, { K } = condiciones(C, k); guarda.pone('camp0', C); this.enCamp = k;
     this._arranca({ map: k, team: C.team, skill: C.skill, size: C.size, cond: K }, `${OPS[K.op]}${k === 'fortaleza' ? '' : ' ' + FRENTES[k].corto}`);
   },
   /** Lo que pasó en la batalla, en el formato que entiende la campaña. */
   _campR(o) {
     const W = this.war, me = W.me, cl = {}; for (const f of W.flags) if (f.kind) cl[f.kind] = f.owner;
-    return { gana: o?.winner, flags: W.flags.map((f) => f.owner), quedan: { ...W.tickets }, quedan0: W.cond.tickets?.[me.team] ?? 150, bio: W.bio.value, mios: W.cuenta.mios, propio: W.cuenta.propio, caps: me.caps ?? 0, bajas: me.kills, lev: me.levanto ?? 0, tiempo: W.time, clave: cl, esc: W.esc.members.map((m) => ({ bajas: m.kills, lev: m.levanto ?? 0, muertes: m.deaths })) };
+    return { gana: o?.winner, flags: W.flags.map((f) => f.owner), ej: W.ejer ? { [me.team]: W.parteDe(me.team), [other(me.team)]: W.parteDe(other(me.team)) } : null, quedan0: W.ejer?.[me.team].tickets0 ?? 150, bio: W.bio.value, mios: W.cuenta.mios, caps: me.caps ?? 0, bajas: me.kills, lev: me.levanto ?? 0, tiempo: W.time, clave: cl, esc: W.esc.members.map((m) => ({ bajas: m.kills, lev: m.levanto ?? 0, muertes: m.deaths })) };
   },
   /** Avisa cuando se cumple el objetivo, y arma el texto para el despliegue. */
   _campPaso(raw) {

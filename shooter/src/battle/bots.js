@@ -128,7 +128,7 @@ export class Bot {
       const hide = s.crouched && d > 45 ? 1.5 : 1;
       // prefiere al que le está tirando y al que nadie más tiene en la mira
       let n = 0; for (const q of this.squad.members) if (q !== this && q.alive && q.target === s) n++;
-      cand.push([d * hide * (s === this.target ? 0.6 : 1) * (1 + off * 0.25) * (1 + n * 0.12) * (s.target === this ? 0.7 : 1) * (s === sq.blanco ? 0.3 : 1), s]);
+      cand.push([d * hide * (s === this.target ? 0.6 : 1) * (1 + off * 0.25) * (1 + n * 0.12) * (s.target === this ? 0.7 : 1) * (s === sq.blanco || (veh && s === veh.mando?.blanco) ? 0.3 : 1), s]);
     }
     for (const v of w.vehicles) {
       if (!v.alive || v.team === this.team || !v.driver || v.def.fija) continue;
@@ -136,7 +136,7 @@ export class Bot {
       if (d > range * 1.35) continue;
       let k = 1;
       if (veh?.kind === 'aa' && v.def.fly) k = 0.2; else if (veh?.def.fija) k = v.kind === 'tanque' ? 4 : 0.8; else if (veh?.def.avion) k = v.def.avion ? 0.4 : 0.6; else if (veh) k = v.def.avion && v.alt > 4 ? 2.5 : 0.45; else if (v.def.avion && v.alt > 4) k = 5; else if (this.cls === 'antitanque') k = 0.35; else if (v.kind === 'tanque') k = 4; else k = 1.6;
-      if (v === sq.blanco) k *= 0.3;
+      if (v === sq.blanco || v === veh?.mando?.blanco) k *= 0.3;
       cand.push([d * k * (v === this.target ? 0.7 : 1), v]);
     }
     // desde el avión conviene lo que está adelante y a distancia de pasada, no lo más cercano
@@ -174,6 +174,8 @@ export class Bot {
   }
 
   /** A dónde va: lo propio, si le tocó algo con la carga, o lo del escuadrón. */
+  /** Lo mismo cuando maneja: la orden del vehículo manda sobre la del escuadrón. */
+  get metaV() { return this.vehicle?.mando?.campo ?? this.squad.goal; }
   get goal() { return this.tarea?.campo ?? this.auxilia?.campo ?? this.squad.goal; }
 
   /* --------------------------------------------------------- infantería */
@@ -355,7 +357,7 @@ export class Bot {
     const nav = w.world.nav, base = w.world.map.bases[this.team], dB = Math.hypot(base.x - v.pos.x, base.z - v.pos.z);
     // muy golpeado y la base a mano: vuelve a que lo reparen
     if (this.taller ? v.hp > v.def.hp * 0.85 : v.hp < v.def.hp * 0.36 && dB < 190 && v.hp > v.def.hp * 0.13 && this.stand > 0.92) this.taller = !this.taller;
-    const goal = this.taller ? this.team : this.squad.goal, G = this.taller ? base : w.flagById[goal];
+    const goal = this.taller ? this.team : this.metaV, G = this.taller ? base : w.flagById[goal];
     const dG = Math.hypot(G.x - v.pos.x, G.z - v.pos.z);
     c.fwd = 0; c.steer = 0;
     // el tanque mantiene distancia de la infantería y pelea desde donde ve; con gente a bordo se acerca a dejarla
@@ -365,8 +367,8 @@ export class Bot {
       const want = Math.atan2(-(_p.x - v.pos.x), -(_p.z - v.pos.z)), da = angDiff(want, v.yaw);
       c.steer = clamp(da * 2.2, -1, 1);
       c.fwd = Math.abs(da) > 1.2 ? (v.kind === 'tanque' ? 0 : 0.35) : (Math.abs(da) > 0.5 ? 0.5 : 1);
-      if (hold) c.fwd *= 0.25;
-    } else if (v.kind === 'explorador' && !this.taller && !lleva) { c.fwd = 0.4; c.steer = 0.7; }
+      if (hold) c.fwd *= dG > 24 && (v.mando || this.squad.mando) ? 0.65 : 0.25;            // con una orden desde el mapa, avanza tirando
+    } else if (v.kind === 'explorador' && !this.taller && !lleva && !v.mando && !this.squad.mando) { c.fwd = 0.4; c.steer = 0.7; }
     if (lleva && dG < 26) c.fwd = 0;
     if (c.fwd > 0) esquivar(this, dt, v, c);
     // atasco: marcha atrás un rato
@@ -402,7 +404,7 @@ export class Bot {
     const ground = w.world.height(clamp(v.pos.x + v.vel.x * 1.6, -H, H), clamp(v.pos.z + v.vel.z * 1.6, -H, H));
     const alt = v.pos.y - Math.max(ground, w.world.height(clamp(v.pos.x, -H, H), clamp(v.pos.z, -H, H)));
     this.runT = (this.runT ?? 0) - dt;
-    const G = w.flagById[this.squad.goal];
+    const G = w.flagById[this.metaV];
     const tx = T ? T.pos.x : G.x, tz = T ? T.pos.z : G.z, ty = T ? T.pos.y + 1 : G.y;
     const dx = tx - v.pos.x, dz = tz - v.pos.z, d = Math.hypot(dx, dz);
     c.fire = c.alt = false; c.side = 0;

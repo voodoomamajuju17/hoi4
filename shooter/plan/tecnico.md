@@ -15,7 +15,15 @@ Hoy `'EFE'` y `'ASC'` están escritos a mano en 27 archivos; los que más tienen
 - Red de seguridad: las pruebas de hoy tienen que dar igual antes y después, con los dos bandos.
 - Tercera facción de prueba: Neo Imperio Romano. Sus tanques, blindados, caza, bombardero y fortaleza ya existen en `.blend`; pasan por `tools/modelos/convertir.py` y `lista.py`. Los nombres de los huesos de torreta y cañón cambian de una facción a otra, y algunos modelos del Directorio no tienen esqueleto.
 
-## 2. Batallas con ejército
+## 2. Batallas con ejército (hecha)
+
+- `cond.ejercito = { EFE: {…}, ASC: {…} }` y `cond.defiende` arman la batalla; `war.parteDe(t)` devuelve lo que pasó y `bajas()` lo convierte en lo que sobrevive. Las claves son las etiquetas de las facciones, no `A` y `B`.
+- `ejercito.js` no toca pantalla ni mapa: `resolver()` y `chance()` sirven tal cual para las batallas que no se jueguen en el mundo.
+- Los pesos de `chance()` salen de 553 batallas entre bots con ejércitos al azar en los tres mapas. Cuando dice 25, 65 u 84 %, ganaron el 25, el 70 y el 90 %.
+- La unidad única (`uni`) queda para la etapa 6.
+
+Lo de abajo es el plan original.
+
 
 `war.start({ cond })` ya recibe condiciones de la campaña (refuerzos, dueños de los puntos, niveles, vehículos presentes). Se amplía a un ejército por bando:
 

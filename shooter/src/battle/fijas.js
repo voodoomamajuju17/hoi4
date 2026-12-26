@@ -188,7 +188,7 @@ export function servir(bot, dt) {
  * Elige dónde va cada arma: terreno parejo, libre de obstáculos y con campo de tiro hacia el enemigo. Corre al construir el
  * mapa, antes de la navegación, así los bots ya saben rodearlas. También ubica la rampa de los aviones.
  */
-export function ubicar(kit, map, terrain) {
+export function ubicar(kit, map, terrain, plan = null) {
   const L = [], fijo = [], rampas = {}, mar = map.sea != null && !map.ice ? map.sea : map.ice ? map.sea : -99;
   const cajas = kit.nav.filter((o) => o.y1 - o.y0 > 0.4);
   const dist = (o, x, z) => { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z, a = Math.abs(dx * c - dz * s) - o.hx, b = Math.abs(dx * s + dz * c) - o.hz; return Math.hypot(Math.max(a, 0), Math.max(b, 0)); };
@@ -224,7 +224,7 @@ export function ubicar(kit, map, terrain) {
     const B = map.bases[t], E = map.bases[o];
     rampas[t] = rampa(kit, map, terrain, B, cajas, dist, local, parejo, libre, fijo);
     const frente = Math.atan2(-(E.x - B.x), -(E.z - B.z));
-    let p = local(B, -12, 16); poner('obus', p[0], p[1], 0, 24, frente, t, 2.8, t);
+    let p = local(B, -12, 16); if (!plan || plan[t].obus) { const q = poner('obus', p[0], p[1], 0, 24, frente, t, 2.8, t); if (q && plan) q.contado = true; }
     p = local(B, 12, 16); poner('aa', p[0], p[1], 0, 13, frente, t, 2.4, t);
   }
   const medio = map.flags.reduce((a, f) => a + Math.abs(f.x), 0) / map.flags.length;
@@ -233,11 +233,17 @@ export function ubicar(kit, map, terrain) {
     for (const t of centro ? ['oeste', 'este'] : [lado]) {
       const E = map.bases[t === 'oeste' ? 'este' : 'oeste'], yaw = Math.atan2(-(E.x - f.x), -(E.z - f.z));
       poner('mg', f.x - Math.sin(yaw) * (centro ? 5 : 3), f.z - Math.cos(yaw) * (centro ? 5 : 3), 4, 15, yaw, t, 1.9, f.id);
-      if (!centro && i % 2 === (t === 'oeste' ? 0 : 1)) poner('aa', f.x, f.z, 8, 20, yaw, t, 2.6, f.id);
+      if (!plan && !centro && i % 2 === (t === 'oeste' ? 0 : 1)) poner('aa', f.x, f.z, 8, 20, yaw, t, 2.6, f.id);
     }
-    if (centro) { const t = map.seed % 2 ? 'oeste' : 'este'; poner('obus', f.x, f.z, 10, 24, Math.atan2(f.x - map.bases.oeste.x, f.z - map.bases.oeste.z) + (t === 'oeste' ? 0 : Math.PI), t, 3.2, f.id); }
+    if (centro && !plan) { const t = map.seed % 2 ? 'oeste' : 'este'; poner('obus', f.x, f.z, 10, 24, Math.atan2(f.x - map.bases.oeste.x, f.z - map.bases.oeste.z) + (t === 'oeste' ? 0 : Math.PI), t, 3.2, f.id); }
   });
-  const fortines = fortificar(kit, map, terrain, { libre, parejo, campo, fijo }, L);
+  // con ejércitos, el que defiende pone lo suyo: los obuses que sobran detrás de sus puntos y los antiaéreos en los de adelante
+  if (plan?.def) {
+    const t = plan.def, E = map.bases[t === 'oeste' ? 'este' : 'oeste'], P = plan[t], prop = map.flags.filter((f) => (f.x < 0 ? 'oeste' : 'este') === t || Math.abs(f.x) < medio * 0.4).sort((a, b) => Math.hypot(a.x - E.x, a.z - E.z) - Math.hypot(b.x - E.x, b.z - E.z));
+    const mete = (kind, n, L2, r0, r1, R) => { for (let v = 0; v < 2 && n > 0; v++) for (const f of L2) { if (n <= 0) break; const q = poner(kind, f.x, f.z, r0, r1 + v * 8, Math.atan2(-(E.x - f.x), -(E.z - f.z)), t, R, f.id); if (q) { q.contado = true; n--; } } };
+    mete('aa', P.aa, prop, 8, 20, 2.6); mete('obus', P.obus - 1, [...prop].reverse(), 10, 24, 3.2);
+  }
+  const fortines = fortificar(kit, map, terrain, { libre, parejo, campo, fijo }, L, plan);
   return { fijas: L, rampas, fortines };
 }
 

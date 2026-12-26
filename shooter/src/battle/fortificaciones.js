@@ -7,7 +7,7 @@ import { FACCIONES, deLado } from '../facciones/index.js';
  */
 const YAW = (dx, dz) => Math.atan2(-dx, -dz);
 
-export function fortificar(kit, map, terrain, U, fijas) {
+export function fortificar(kit, map, terrain, U, fijas, plan = null) {
   const mar = map.sea ?? -99, H = map.half - 14, R = { trincheras: [], bunkeres: [] };
   const local = (x, z, yaw) => { const c = Math.cos(yaw), s = Math.sin(yaw); return (a, b) => [x + a * c + b * s, z - a * s + b * c]; };
   const camino = (x, z, r) => map.paths.some(([ax, az, bx, bz, w]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t) < r + w * 0.5; });
@@ -67,6 +67,14 @@ export function fortificar(kit, map, terrain, U, fijas) {
     return true;
   };
 
+  if (plan) {
+    if (!plan.def) { for (const f of map.flags) for (const t of frentes(f)) trinchera(f, t); return R; }        // un encuentro: pozos sí, hormigón no
+    // las obras del que defiende, empezando por el punto más cercano al enemigo
+    const t = plan.def, E = map.bases[t === 'oeste' ? 'este' : 'oeste'], P = map.flags.filter((f) => frentes(f).includes(t)).sort((a, b) => Math.hypot(a.x - E.x, a.z - E.z) - Math.hypot(b.x - E.x, b.z - E.z)); let n = plan[t].bun;
+    for (const f of P.slice(0, n)) trinchera(f, t);
+    for (let v = 0; v < 2 && n > 0; v++) for (const f of P) if (n > 0 && bunker(f, t)) n--;
+    return R;
+  }
   map.flags.forEach((f, i) => {
     const L = frentes(f);
     for (const t of L) trinchera(f, t);

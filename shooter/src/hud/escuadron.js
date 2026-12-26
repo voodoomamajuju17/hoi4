@@ -35,7 +35,7 @@ export const HUDESC = {
     L.push({ tipo: 'libre', n: 'A su criterio' });
     if (abordo) L.push({ tipo: 'baja', n: 'Bajen' }); else L.push(v ? { tipo: 'sube', v, n: 'Suban', s: v.name } : { no: true, n: 'Suban', s: 'sin vehículo cerca' });
     L.push({ tipo: 'aca', pos: P, n: 'Cubran acá' });
-    if (W.apoyo) L.push(W.apoyo.tiros > 0 && c.pos ? { tipo: 'fuego', pos: c.pos, n: 'Artillería', s: `quedan ${W.apoyo.tiros}` } : { no: true, n: 'Artillería', s: W.apoyo.tiros > 0 ? 'mirá el suelo' : 'sin tiros' });
+    if (W.apoyo) { const A = W.apoyo, q = A.tiros || A.mar, n = A.tiros || !A.mar ? 'Artillería' : 'Flota'; L.push(q > 0 && c.pos ? { tipo: 'fuego', pos: c.pos, n, s: q === 1 ? 'queda 1' : `quedan ${q}` } : { no: true, n, s: q > 0 ? 'mirá el suelo' : 'sin tiros' }); }
     return L;
   },
 
@@ -81,7 +81,7 @@ export const HUDESC = {
       g.font = '500 13px Saira,sans-serif'; if (mia || d < 14) { g.fillStyle = '#fff'; sombra(`${corto(s.name)} ${Math.round(d)} m`, p.x, p.y + r + 13); } g.globalAlpha = 1;
     }
     if (W._ocAux && W.auxilio?.caido) { this._barraC(g, cx, cy, 46, W.auxilio.caido.k, ORO); g.fillStyle = '#fff'; g.font = '600 18px "Saira Condensed",sans-serif'; sombra((FACCIONES[me.team].vivo ? 'Levantando a ' : 'Reparando a ') + corto(W.auxilio.name), cx, cy + 72); }
-    for (const F of W._fuego) { const p = proj(F, 0.5); if (!p) continue; const r = clamp(8200 / Math.max(20, Math.hypot(F.x - cam.position.x, F.z - cam.position.z)), 16, 130); g.strokeStyle = ROJO; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.ellipse(p.x, p.y, r, r * 0.4, 0, 0, 7); g.stroke(); g.setLineDash([]); g.font = '600 15px Saira,sans-serif'; g.fillStyle = '#fff'; sombra(F.n === 8 ? `Artillería en ${Math.ceil(F.t)}` : 'Artillería', p.x, p.y - r * 0.4 - 14); }
+    for (const F of W._fuego) { if (F.team !== me.team && Math.hypot(F.x - me.pos.x, F.z - me.pos.z) > 45) continue; const p = proj(F, 0.5); if (!p) continue; const r = clamp(8200 / Math.max(20, Math.hypot(F.x - cam.position.x, F.z - cam.position.z)), 16, 130); g.strokeStyle = ROJO; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.ellipse(p.x, p.y, r, r * 0.4, 0, 0, 7); g.stroke(); g.setLineDash([]); g.font = '600 15px Saira,sans-serif'; g.fillStyle = '#fff'; { const q = (F.mar ? 'Cañones de la flota' : 'Artillería') + (F.team !== me.team ? ' enemiga' : ''); sombra(F.n === F.T.n ? `${q} en ${Math.ceil(F.t)}` : q, p.x, p.y - r * 0.4 - 14); } }
     if (!q) return;
     // compañeros de escuadrón, siempre a la vista
     for (const m of q.members) {

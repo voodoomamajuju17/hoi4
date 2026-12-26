@@ -162,7 +162,7 @@ export function pilotear(bot, dt, v, c, T, sk, over) {
   let muro = -99; for (const t of [0.6, 1.3, 2.1, 3]) muro = Math.max(muro, S(v.pos.x + v.vel.x * t, v.pos.z + v.vel.z * t));
   const libre = v.pos.y - muro;
   // quién es el blanco: algo en el aire o en el piso que haya visto; si no, ronda sobre el objetivo
-  const G = w.flagById[bot.squad.goal], O = T, tx = O ? O.pos.x : G.x, ty = O ? O.pos.y + (O.isVehicle ? 1 : 0.8) : G.y, tz = O ? O.pos.z : G.z;
+  const G = w.flagById[bot.metaV], O = T, tx = O ? O.pos.x : G.x, ty = O ? O.pos.y + (O.isVehicle ? 1 : 0.8) : G.y, tz = O ? O.pos.z : G.z;
   const dx = tx - v.pos.x, dz = tz - v.pos.z, d = Math.hypot(dx, dz), aire = O?.def?.fly && O.alt > 6;
   bot.brk = Math.max(0, (bot.brk ?? 0) - dt);
   c.fwd = v.gas < (bot.brk > 0 ? 0.95 : 0.6) ? 1 : v.gas > (bot.brk > 0 ? 1 : 0.68) ? -1 : 0;

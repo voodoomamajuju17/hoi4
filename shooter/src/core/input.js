@@ -102,7 +102,7 @@ export class Input {
   }
 
   _onKeyDown(e) {
-    if (!this.enabled) return;
+    if (!this.enabled || this.sordo) return;                 // el mapa de mando se queda con las teclas
     if (e.repeat) return;
     if (e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName)) return;
     if (!e.ctrlKey || e.code !== 'KeyR') e.preventDefault();

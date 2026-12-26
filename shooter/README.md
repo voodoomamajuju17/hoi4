@@ -16,7 +16,7 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 ## Reglas
 
 - Estas son las reglas de conquista, el modo de los tres mapas abiertos. Cinco puntos por mapa. Se toman parándose cerca, y sirven para salir de nuevo.
-- Cada bando arranca con 250 refuerzos. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 9 y 16 minutos.
+- Cada bando arranca con 250 refuerzos, o con los que dé su ejército. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 9 y 16 minutos.
 - **Bioacero (Imperio).** Se junta con el vivero. A los 5, 10 y 15 la tropa gana blindaje, y desde 10 también se cura sola.
 - **Gloria (Roma).** La dan las bajas y los puntos tomados, y se pierde con cada punto que cae. Tres legionarios de pie y a pocos metros están en formación y se cubren (la cobertura dura unos segundos después de abrirse). A más Gloria (25, 50 y 75), más daño atajan, mejor apunta toda la tropa y más rápido toman puntos. Si no siguen ganando, la Gloria se va apagando.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
@@ -46,26 +46,49 @@ El Imperio aborda por el hangar y tiene que volar la fortaleza desde adentro. La
 
 Gana el Imperio si la carga explota. Gana la Comuna si al Imperio se le acaban los refuerzos o los 13 minutos. La Comuna tiene refuerzos sin límite. Hay dos niveles unidos por rampas, puertas automáticas que tapan la vista y las balas, un ducto que se cruza agachado entre el Taller y las Cápsulas, y una cubierta al aire libre. El que se cae de la fortaleza muere.
 
+### Ejércitos
+
+Una batalla se puede jugar con ejércitos: hasta 8 unidades por bando, y lo que llevás es lo que aparece. En la batalla suelta se arman a mano o se elige una de las seis ya hechas; en la campaña son los que tenés.
+
+| Unidad | Qué da en la batalla |
+| --- | --- |
+| Infantería | 35 refuerzos (la base son 60) |
+| Motorizada | Un explorador, otro de repuesto y 15 refuerzos |
+| Blindados | Un tanque y otro de repuesto |
+| Artillería | Cuatro andanadas si atacás; un obús fijo si defendés |
+| Aviación | Un avión, una nave donde entran, sus repuestos y 20 refuerzos |
+| Flota | Cinco andanadas desde el mar, solo en la costa |
+| Búnker, antiaéreo | Solo del que defiende. El búnker suma 20 refuerzos |
+
+Entran hasta 4 tanques y 3 exploradores a la vez por bando; el resto espera en la base. Cuando se terminan los repuestos, ese vehículo no vuelve. El que defiende empieza con los tres puntos más cercanos a su base. El rival usa su artillería y su flota, y te avisa el silbido.
+
+**Mapa de mando (M).** Seguís siendo un soldado, pero con M se abre el mapa, el tiempo va más lento y das órdenes a grupos enteros: escuadrones, tanques, exploradores, naves y aviones. Se eligen con un toque, con una caja o con los números, y se los manda a un punto, a un lugar cualquiera o contra un enemigo a la vista. Desde ahí también se pide la artillería y la flota. En el celular es el botón Mapa.
+
 ### Campaña
 
-Una guerra por los tres frentes, con cualquiera de los dos bandos. El Imperio empieza con el Paso del Viento, la Comuna con Punta Arenas, y el Estrecho está en disputa. En cada turno peleás una batalla; mientras tanto, el rival puede atacar otro frente, y ahí decide la guarnición. Dura entre 4 y 7 batallas y se guarda sola en el navegador.
+Una guerra por los tres frentes, con cualquiera de los dos bandos. El Imperio empieza con el Paso del Viento, la Comuna con Punta Arenas, y el Estrecho está en disputa. Cada bando tiene un ejército contado: una reserva y una guarnición en cada frente suyo. Se guarda sola en el navegador.
 
-Lo que pasa en una batalla pesa en la siguiente:
+En cada turno:
+
+1. Ves dónde va a atacar el rival y con qué.
+2. Gastás suministros en reclutar, en obras o en adiestramiento, y repartís la tropa entre la reserva y los frentes.
+3. Elegís una batalla y la peleás, o la delegás en los oficiales con la probabilidad a la vista. También podés pasar el turno.
+4. Si el rival atacó en otro lado, decide la guarnición que dejaste.
 
 | Qué pasó | Consecuencia |
 | --- | --- |
-| Refuerzos gastados y frentes en tu poder | Con cuántos refuerzos arranca cada bando |
-| Quién tenía cada punto al terminar | El dueño del frente empieza con tres puntos; el que vuelve a atacar conserva hasta dos |
-| Viveros del Imperio | Bioacero con el que arranca |
-| Datacenters de la Comuna | Cómputo disponible |
-| Vos o tu escuadrón derriban su avión, dos naves o dos tanques | En la próxima no lo tienen, o traen un tanque menos |
-| Perdés tu avión, dos naves o dos tanques con vos adentro | Te faltan en la próxima, o pagás la reparación |
+| Tus vehículos destruidos y tus refuerzos gastados | Son unidades que no vuelven. El que gana recupera la mitad de los vehículos rotos |
+| Ganás un ataque | Los que quedan se instalan de guarnición |
+| Perdés | Lo que se salvó vuelve a la reserva, y el frente es del rival |
+| Un frente cambia de dueño | Se pierden un búnker y un antiaéreo; el resto queda para el nuevo dueño |
+| Quién tenía cada punto al terminar | El dueño empieza con tres puntos; el que vuelve a atacar conserva hasta dos |
+| Viveros del Imperio, datacenters de la Comuna | Bioacero o Cómputo con el que arrancan |
 | Bajas y rescates de tu escuadrón | Ascienden, y apuntan y aguantan mejor |
 | Uno de los tuyos muere demasiadas veces sin que lo levanten | Pierde la próxima batalla y entra un suplente |
 
-Los suministros salen de las batallas, los frentes y un objetivo extra. Se gastan en refuerzos, un tanque, artillería (se pide desde la rueda de órdenes), reparaciones, cortar el abastecimiento rival, adiestramiento o fortificar un frente.
+Entran 4 de suministros por turno, 2 por cada frente propio, 2 por ganar y 2 por el objetivo extra. Infantería cuesta 2, motorizada 3, blindados 4, artillería 3, aviación 4, flota 5, búnker 3 y antiaéreo 2.
 
-Con los tres frentes en la mano se juega el final en la Dialéctica: el Imperio la asalta, la Comuna la defiende. Si perdés los tres, queda una última batalla. Si perdés la guerra, podés repetir esa batalla.
+Con los tres frentes en la mano se juega el final en la Dialéctica: el Imperio la asalta, la Comuna la defiende. Ahí adentro pesa sobre todo la infantería que mandes. Si perdés los tres, queda una última batalla. Si perdés la guerra, podés repetir esa batalla. Una campaña empezada antes de los ejércitos sigue: conserva frentes y escuadrón, y recibe una tropa según cómo venía.
 
 ### Tu escuadrón
 
@@ -158,6 +181,7 @@ Los bots ocupan los puestos libres. Si entrás a un vehículo que maneja un bot,
 | G, H, Q | equipo (granada, mina o carga), granada de humo, habilidad de la clase |
 | Z | orden al escuadrón según lo que mirás; mantenida, rueda de órdenes |
 | Mantener E, F | levantar a un herido, golpe cuerpo a cuerpo |
+| M | mapa de mando: órdenes a todas tus unidades |
 | T | cambiar de munición, a pie o en un vehículo |
 | 1 a 4 en un vehículo | cambiar de puesto |
 | E, V | subir o bajar de un vehículo, un avión o un arma fija; cambiar la cámara |
@@ -179,6 +203,8 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/`: mapas, terreno, navegación, soldados, vehículos, bots y reglas.
 - `src/battle/bots.js`: a quién mira cada bot y cuándo tira; manejo de tanques, exploradores y naves.
 - `src/battle/escuadron.js`: órdenes, formación, heridos y golpe. `src/hud/escuadron.js`: panel, rueda y marcas.
+- `src/battle/ejercito.js`: qué da cada unidad en la batalla, qué se pierde y la probabilidad de ganar; sin nada de pantalla. `src/hud/ejercito.js`: el armado en el menú.
+- `src/battle/mando.js`: repuestos, andanadas de los dos bandos y órdenes a grupos. `src/hud/mando.js`: el mapa de mando.
 - `src/battle/campana.js`: reglas de la campaña, sin nada de pantalla. `src/hud/campana.js`: menú, mapa de la guerra y partes.
 - `src/battle/arsenal.js`: rangos, armas, accesorios, equipo y mejoras, con sus números; sin nada de pantalla. `src/hud/armeria.js`: la pantalla, las insignias y el aviso de ascenso.
 - `src/battle/equipo.js`: qué hacen las granadas incendiarias y de pulso, las minas, la carga adhesiva y el misil guiado.
