@@ -243,6 +243,15 @@ encendidos (`caseta`), torres de enfriamiento por chimeneas, radomos dorados en 
 - `zwe_portaaviones.py`, el Baikonur: rampa a proa y plataforma de lanzamiento a popa. En el ataque se abren los cuatro brazos (`brazo_*`), sube el `cohete` y salen tres aviones.
 - `zwe_submarino.py`, el Vodianói: casco ancho de dos hélices, témpanos en el lomo, diez silos y el torpedo atómico trincado en la cubierta de popa.
 
+## Fuerza aérea de Eurasia
+
+Salen de los cementerios de aviones de la estepa: chapa blanca de invierno, oliva y minio remachados encima, un reactor chico en vez de combustible y ningún piloto. Kit: `zwe_aire.py`, que suma los de la flota y `aereo.py`.
+
+- `zwe_caza.py`, el Halcón: un tubo con la toma y el cono en la trompa, alas en flecha invertida y canard. El reactor queda a la vista atrás del ala (`aletas_reactor`).
+- `zwe_apoyo_cercano.py`, la Baba Yagá: helicóptero de dos rotores contrarrotativos (`rotor`), patas de tres dedos que se recogen (`pata_*`) y durmientes en los flancos.
+- `zwe_bombardero_medio.py`, el Cuervo: cuatro ejes con ocho hélices, reactor en el lomo y torreta de cola. Es su único bombardero y lleva las cuatro entidades, como la Mano Invisible.
+- `parches` y `parches_ala`: chapas de otros aviones. Hay que dejar libre con `vale` o `libre` donde va un nombre o un número: el parche queda más alto que la pintura y se come las letras.
+
 ## Vehículos de la NRE
 
 Reemplazan a los cuatro de noviembre, rojos y blancos con cresta de casco. Salen del mismo arsenal que su flota y la Castrum. El kit es `nre_tierra.py`: hierro negro, rojo sangre, travertino y
@@ -254,3 +263,6 @@ bronce solo en los cantos. Nadie a la vista.
 - `nre_tanque_ligero.py`, el Vélite: cuatro ruedas grandes por lado, cañón de 60 mm y dos pares de misiles; dos salen de verdad (`misil_*`, `llama_*`, apartados con `o.libres`).
 - `nre_motorizada.py`, el Cursus: ocho por ocho con la arquería de ventanas y el portal con rampa.
 - `nre_movil.py`, la Biga: tres máquinas de dos ruedas con giróscopo. En marcha se inclinan y levantan la colita; para tirar, apoyan la rueda de cola (`cola_*`).
+- `nre_onagro.py`, el Onagro (cohetes): dos haces hexagonales de sesenta tubos sobre las orugas del Legionario. La cuna sube empujada por dos pistones que siguen el ángulo (`cilindro`, `vastago`) y
+  baja dos gatos. Diez huesos `misil_*` hacen veintiún disparos: cada uno se usa dos o tres veces. Lleva dos entidades (`NRE_onagro_entity` y `NRE_rocket_artillery_entity`): el empaquetado conserva las dos.
+- Una cara de cuatro puntas muy alabeada, al espejarse, puede hornearse negra de un lado: se parte en triángulos antes de `espejar` (como en la cabina del Onagro).

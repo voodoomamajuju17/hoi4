@@ -1041,7 +1041,7 @@ by_faction:
       heavy_tank:  {en: Mammoth Tank, es: Tanque Mamut}
       modern_tank: {en: Looted Tank, es: Tanque Saqueado}
       super_heavy: {en: Hetman's Rolling Fortress, es: Fortaleza Rodante del Hetman}
-      light_plane: {en: Hawk Biplane, es: Biplano Halcón}
+      light_plane: {en: Hawk Fighter, es: Caza Halcón}
       medium_plane: {en: Bomber Crow, es: Bombardero Cuervo}
     ZWI:   # Indostán
       rifle:       {en: Talwar Rifle, es: Fusil Talwar}
