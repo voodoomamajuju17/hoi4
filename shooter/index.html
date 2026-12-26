@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Magallanes 2100</title>
+<meta name="claude:search" content="Shooter en primera persona de batalla a gran escala, estilo Battlefield 1942, ambientado en el Magallanes de 2100: Imperio Ecofascista contra Comuna Socialista Automatizada, conquista con bots, tanques, exploradores y naves, tres mapas.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="/src/hud/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="over"></canvas>
+<div id="ui"></div>
+<section id="gate" class="scr on">
+  <canvas id="art"></canvas>
+  <div class="in">
+    <h1>Magallanes 2100</h1>
+    <p>El Imperio Ecofascista y la Comuna Socialista Automatizada pelean por el Estrecho. Doce contra doce, a pie, en tanque o en nave.</p>
+    <div class="row" id="gateRow">
+      <button class="btn" id="boot">Cargar el juego</button>
+      <label class="sel">Gráficos
+        <select id="q"><option value="low">Bajos</option><option value="medium">Medios</option><option value="high">Altos</option><option value="ultra">Máximos</option></select>
+      </label>
+    </div>
+    <div id="bar"><i></i></div><div id="barT"></div>
+  </div>
+</section>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

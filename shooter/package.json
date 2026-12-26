@@ -1,0 +1,9 @@
+{
+  "name": "magallanes-2100",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "node tools/build.mjs" },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.25.12", "vite": "7.3.6" }
+}

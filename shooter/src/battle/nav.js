@@ -1,0 +1,196 @@
+import { clamp } from './noise.js';
+
+/**
+ * Navegación por campos de flujo. Una grilla de 1 m para infantería y otra de
+ * 3 m para vehículos; por cada objetivo se precalcula la distancia caminable
+ * (Dijkstra) y los bots solo bajan la pendiente: costo por bot ~0.
+ */
+export class NavMap {
+  constructor(world, kit) {
+    this.world = world;
+    const { map, terrain } = world;
+    this.half = map.half;
+    this.n = map.half * 2;
+    const n = this.n;
+    this.walk = new Uint8Array(n * n); // 0 libre, 1 bloqueado
+    this.cost = new Uint8Array(n * n).fill(1);
+    this.fy = new Float32Array(n * n);
+    const sea = map.sea;
+    for (let j = 0; j < n; j++)
+      for (let i = 0; i < n; i++) {
+        const x = i + 0.5 - this.half, z = j + 0.5 - this.half, k = j * n + i;
+        const y = terrain.height(x, z);
+        this.fy[k] = y;
+        const s = Math.hypot(terrain.height(x + 1, z) - terrain.height(x - 1, z), terrain.height(x, z + 1) - terrain.height(x, z - 1)) / 2;
+        if (s > 0.95) this.walk[k] = 1;
+        if (sea != null && !map.ice && y < sea - 0.85) this.walk[k] = 1;
+        if (sea != null && y < sea) this.cost[k] = 2;
+        if (i < 2 || j < 2 || i > n - 3 || j > n - 3) this.walk[k] = 1;
+      }
+    this.base = Float32Array.from(this.fy);
+    for (const s of kit.slabs) this._raster(s, 0, (k) => { if (!s.soft || this.fy[k] < s.y) this.fy[k] = Math.max(this.fy[k], s.y); });
+    for (const o of kit.nav) {
+      this._raster(o, 0.3, (k) => {
+        const f = this.fy[k];
+        if (o.y1 > f + 0.55 && o.y0 < f + 1.6) this.walk[k] = 1;
+      });
+    }
+    // vehículos: celda 3 m, bloqueada si hay un obstáculo a menos de ~1.6 m
+    const m = (this.vn = Math.floor(n / 3));
+    this.vwalk = new Uint8Array(m * m);
+    const near = new Uint8Array(n * n);
+    for (const o of kit.nav) if (o.y1 - o.y0 > 0.5) this._raster(o, 1.5, (k) => { if (o.y1 > this.fy[k] + 0.5 && o.y0 < this.fy[k] + 2) near[k] = 1; });
+    this.solid = new Uint8Array(n * n); // para choque de vehículos
+    for (const o of kit.nav) this._raster(o, 0.15, (k) => { if (o.y1 > this.fy[k] + 0.7 && o.y0 < this.fy[k] + 2) this.solid[k] = 1; });
+    for (let j = 0; j < m; j++)
+      for (let i = 0; i < m; i++) {
+        let bad = 0;
+        for (let b = 0; b < 3; b++) for (let a = 0; a < 3; a++) {
+          const k = (j * 3 + b) * n + i * 3 + a;
+          if (near[k] || (this.walk[k] && !this._treeOnly)) bad++;
+        }
+        const x = i * 3 + 1.5 - this.half, z = j * 3 + 1.5 - this.half;
+        const s = Math.hypot(terrain.height(x + 2, z) - terrain.height(x - 2, z), terrain.height(x, z + 2) - terrain.height(x, z - 2)) / 4;
+        if (bad > 1 || s > 0.6 || (sea != null && !map.ice && terrain.height(x, z) < sea - 0.7)) this.vwalk[j * m + i] = 1;
+      }
+    const goals = [...map.flags.map((f) => ({ key: f.id, x: f.x, z: f.z })), { key: 'EFE', ...map.bases.EFE }, { key: 'ASC', ...map.bases.ASC }];
+    this.fields = {};
+    this.vfields = {};
+    // zona conectada con la base: un objetivo encerrado se corre a la celda alcanzable más cercana
+    const B = map.bases.EFE;
+    this._reach = null;
+    const rw = this._flood(this.walk, n, 1, B.x, B.z, null), rv = this._flood(this.vwalk, m, 3, B.x, B.z, null);
+    for (const g of goals) {
+      this._reach = rw;
+      this.fields[g.key] = this._flood(this.walk, n, 1, g.x, g.z, this.cost);
+      this._reach = rv;
+      this.vfields[g.key] = this._flood(this.vwalk, m, 3, g.x, g.z, null);
+    }
+  }
+
+  _raster(o, pad, fn) {
+    const c = Math.cos(o.yaw), s = Math.sin(o.yaw), hx = o.hx + pad, hz = o.hz + pad;
+    const ex = Math.abs(hx * c) + Math.abs(hz * s), ez = Math.abs(hx * s) + Math.abs(hz * c);
+    const { n, half } = this;
+    const i0 = clamp(Math.floor(o.x - ex + half), 0, n - 1), i1 = clamp(Math.ceil(o.x + ex + half), 0, n - 1);
+    const j0 = clamp(Math.floor(o.z - ez + half), 0, n - 1), j1 = clamp(Math.ceil(o.z + ez + half), 0, n - 1);
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) {
+        const dx = i + 0.5 - half - o.x, dz = j + 0.5 - half - o.z;
+        if (Math.abs(dx * c - dz * s) <= hx && Math.abs(dx * s + dz * c) <= hz) fn(j * n + i);
+      }
+  }
+
+  _flood(block, n, cell, gx, gz, cost) {
+    const D = new Float32Array(n * n).fill(1e9);
+    const half = this.half;
+    // cola por cubetas (costos chicos): Dijkstra aproximado, ~lineal
+    const buckets = [];
+    const push = (k, d) => { const b = d | 0; (buckets[b] ??= []).push(k); };
+    let gi = clamp(((gx + half) / cell) | 0, 0, n - 1), gj = clamp(((gz + half) / cell) | 0, 0, n - 1);
+    for (let r = 0; r < 14; r++) { // celda libre más cercana al objetivo
+      let ok = false;
+      for (let b = -r; b <= r && !ok; b++) for (let a = -r; a <= r && !ok; a++) {
+        const i = gi + a, j = gj + b;
+        if (i >= 0 && j >= 0 && i < n && j < n && !block[j * n + i] && !(this._reach && this._reach[j * n + i] > 1e8)) { gi = i; gj = j; ok = true; }
+      }
+      if (ok) break;
+    }
+    D[gj * n + gi] = 0;
+    push(gj * n + gi, 0);
+    const N8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+    for (let b = 0; b < buckets.length; b++) {
+      const q = buckets[b];
+      if (!q) continue;
+      for (let h = 0; h < q.length; h++) {
+        const k = q[h], d = D[k];
+        if ((d | 0) !== b) continue;
+        const i = k % n, j = (k / n) | 0;
+        for (const [a, c, w] of N8) {
+          const x = i + a, y = j + c;
+          if (x < 0 || y < 0 || x >= n || y >= n) continue;
+          const m = y * n + x;
+          if (block[m]) continue;
+          if (a && c && (block[j * n + x] || block[y * n + i])) continue;
+          const nd = d + w * (cost ? cost[m] : 1);
+          if (nd < D[m] - 1e-4) { D[m] = nd; push(m, nd); }
+        }
+      }
+    }
+    return D;
+  }
+
+  cell(x, z) {
+    const i = (x + this.half) | 0, j = (z + this.half) | 0;
+    return i < 0 || j < 0 || i >= this.n || j >= this.n ? -1 : j * this.n + i;
+  }
+  blocked(x, z) { const k = this.cell(x, z); return k < 0 || this.walk[k] === 1; }
+  isSolid(x, z) { const k = this.cell(x, z); return k < 0 || this.solid[k] === 1; }
+  floorAt(x, z) {
+    const k = this.cell(x, z);
+    const y = this.world.terrain.height(x, z);
+    return k < 0 ? y : this.fy[k] > this.base[k] + 0.02 ? Math.max(y, this.fy[k]) : y;
+  }
+  dist(key, x, z) { const k = this.cell(x, z); return k < 0 ? 1e9 : this.fields[key][k]; }
+
+  /** Punto unos pasos adelante bajando el campo; false si no hay camino. */
+  ahead(key, x, z, steps, out, vehicle = false) {
+    const F = vehicle ? this.vfields[key] : this.fields[key];
+    const n = vehicle ? this.vn : this.n, cell = vehicle ? 3 : 1;
+    let i = clamp(((x + this.half) / cell) | 0, 0, n - 1), j = clamp(((z + this.half) / cell) | 0, 0, n - 1);
+    let k = j * n + i;
+    if (F[k] > 1e8) { // parado en celda bloqueada: ir a la vecina alcanzable
+      let best = 1e9, bk = -1;
+      for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) {
+        const q = (j + b) * n + i + a;
+        if (i + a < 0 || i + a >= n || j + b < 0 || j + b >= n) continue;
+        if (F[q] < 1e8 && a * a + b * b < best) { best = a * a + b * b; bk = q; }
+      }
+      if (bk < 0) return false;
+      k = bk;
+    } else {
+      for (let s = 0; s < steps; s++) {
+        i = k % n; j = (k / n) | 0;
+        let best = F[k], bk = k;
+        for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+          const x2 = i + a, y2 = j + b;
+          if (x2 < 0 || y2 < 0 || x2 >= n || y2 >= n) continue;
+          const q = y2 * n + x2;
+          if (F[q] < best) { best = F[q]; bk = q; }
+        }
+        if (bk === k) break;
+        k = bk;
+        (this._path ??= new Int32Array(16))[s] = k;
+        this._pn = s + 1;
+      }
+      // el tramo recto tiene que estar libre: si corta una esquina, apunta más cerca
+      if (!vehicle && this._pn > 1) {
+        let s = Math.min(this._pn, steps) - 1;
+        for (; s > 0; s--) if (this.clear(x, z, (this._path[s] % n) + 0.5 - this.half, ((this._path[s] / n) | 0) + 0.5 - this.half)) break;
+        k = this._path[s];
+      }
+      this._pn = 0;
+    }
+    out.x = ((k % n) + 0.5) * cell - this.half;
+    out.z = (((k / n) | 0) + 0.5) * cell - this.half;
+    return true;
+  }
+
+  /** Línea recta caminable (muestreo cada medio metro). */
+  clear(x0, z0, x1, z1) {
+    const d = Math.hypot(x1 - x0, z1 - z0), m = Math.ceil(d * 2);
+    for (let i = 1; i <= m; i++) if (this.blocked(x0 + ((x1 - x0) * i) / m, z0 + ((z1 - z0) * i) / m)) return false;
+    return true;
+  }
+
+  /** Posición libre al azar cerca de un punto, alcanzable desde ese objetivo. */
+  randomNear(key, x, z, r, rnd, out) {
+    for (let t = 0; t < 40; t++) {
+      const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r;
+      const px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
+      if (!this.blocked(px, pz) && this.dist(key, px, pz) < r * 3 + 12) { out.x = px; out.z = pz; return true; }
+    }
+    out.x = x; out.z = z;
+    return false;
+  }
+}
