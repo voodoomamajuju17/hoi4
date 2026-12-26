@@ -4,6 +4,7 @@ import { Rig, QUEMADO } from './modelos.js';
 import { clamp, clamp01, damp, lerp, angDiff, smooth } from './noise.js';
 import { CON_PUESTOS } from './puestos.js';
 import { MUNI } from './municion.js';
+import { FACCIONES, other } from '../facciones/index.js';
 
 /**
  * Vehículos: tanque, explorador y nave VTOL por facción, con los modelos del mod.
@@ -11,14 +12,14 @@ import { MUNI } from './municion.js';
  * Física arcade propia: terrestres pegados al terreno por cuatro apoyos; nave con empuje vectorial.
  */
 export const VEHICLES = {
-  tanque: { name: { EFE: 'Yaguareté', ASC: 'Tractor T-90 Comunal' }, hp: 1000, hx: 1.75, hz: 3.15, hy: 1.2, speed: 11, rev: 5, accel: 7, turn: 1.0, turret: 1.5, eye: 2.4, cam: 9.5, respawn: 28, shell: { dmg: 420, r: 6.5, cd: 2.8, speed: 145 }, mg: { dmg: 15, rpm: 620, spread: 0.012 }, armor: { bullet: 0.03, cannon: 0.28, blast: 1 } },
-  explorador: { name: { EFE: 'Ñandú', ASC: 'Centinela' }, hp: 420, hx: 1.15, hz: 2.3, hy: 1.0, speed: 21, rev: 8, accel: 13, turn: 1.9, turret: 4, eye: 2.2, cam: 7, respawn: 18, shell: null, mg: { dmg: 24, rpm: 700, spread: 0.012 }, armor: { bullet: 0.4, cannon: 0.8, blast: 1.2 } },
-  nave: { name: { EFE: 'Cóndor', ASC: 'Vector' }, hp: 620, hx: 2.3, hz: 3.4, hy: 1.2, speed: 38, accel: 20, cam: 13, eye: 0.6, respawn: 40, fly: true, shell: { dmg: 150, r: 5, cd: 0.42, speed: 120, mag: 6, reload: 5 }, mg: { dmg: 34, rpm: 520, spread: 0.01, cannon: true }, armor: { bullet: 0.35, cannon: 0.7, blast: 1.3 } },
-  avion: { name: { EFE: 'Carancho', ASC: 'Saeta' }, hp: 460, hx: 2.6, hz: 4.2, hy: 0.9, panza: 0.75, speed: 58, min: 29, dobla: 1.05, accel: 15, cam: 15, eye: 0.8, respawn: 45, fly: true, avion: true, shell: { dmg: 330, r: 9, cd: 0.38, speed: 95, mag: 4, reload: 6 }, mg: { dmg: 30, rpm: 780, spread: 0.007, cannon: true }, armor: { bullet: 0.35, cannon: 0.75, blast: 1.2 } },
+  tanque: { hp: 1000, hx: 1.75, hz: 3.15, hy: 1.2, speed: 11, rev: 5, accel: 7, turn: 1.0, turret: 1.5, eye: 2.4, cam: 9.5, respawn: 28, shell: { dmg: 420, r: 6.5, cd: 2.8, speed: 145 }, mg: { dmg: 15, rpm: 620, spread: 0.012 }, armor: { bullet: 0.03, cannon: 0.28, blast: 1 } },
+  explorador: { hp: 420, hx: 1.15, hz: 2.3, hy: 1.0, speed: 21, rev: 8, accel: 13, turn: 1.9, turret: 4, eye: 2.2, cam: 7, respawn: 18, shell: null, mg: { dmg: 24, rpm: 700, spread: 0.012 }, armor: { bullet: 0.4, cannon: 0.8, blast: 1.2 } },
+  nave: { hp: 620, hx: 2.3, hz: 3.4, hy: 1.2, speed: 38, accel: 20, cam: 13, eye: 0.6, respawn: 40, fly: true, shell: { dmg: 150, r: 5, cd: 0.42, speed: 120, mag: 6, reload: 5 }, mg: { dmg: 34, rpm: 520, spread: 0.01, cannon: true }, armor: { bullet: 0.35, cannon: 0.7, blast: 1.3 } },
+  avion: { hp: 460, hx: 2.6, hz: 4.2, hy: 0.9, panza: 0.75, speed: 58, min: 29, dobla: 1.05, accel: 15, cam: 15, eye: 0.8, respawn: 45, fly: true, avion: true, shell: { dmg: 330, r: 9, cd: 0.38, speed: 95, mag: 4, reload: 6 }, mg: { dmg: 30, rpm: 780, spread: 0.007, cannon: true }, armor: { bullet: 0.35, cannon: 0.75, blast: 1.2 } },
   // armas fijas (fijas.js). arco: cuánto gira para cada lado; indirecto: tiro curvo
-  mg: { name: { EFE: 'Ametralladora Quebracho', ASC: 'Ametralladora Doble Turno' }, hp: 300, hx: 0.5, hz: 0.5, hy: 0.75, speed: 1, turret: 7, pmin: -0.38, pmax: 0.6, arco: 1.45, eye: 1.5, cam: 3.4, respawn: 40, fija: true, shell: null, mg: { dmg: 27, rpm: 560, spread: 0.0065, calor: 0.031 }, armor: { bullet: 0.12, cannon: 0.8, blast: 1 } },
-  aa: { name: { EFE: 'Antiaéreo Tero', ASC: 'Antiaéreo Cuádruple' }, hp: 420, hx: 0.85, hz: 0.85, hy: 1, speed: 1, turret: 2.6, pmin: -0.12, pmax: 1.35, eye: 1.6, cam: 5, respawn: 45, fija: true, shell: null, mg: { dmg: 24, rpm: 460, spread: 0.006, cannon: true, calor: 0.024 }, armor: { bullet: 0.1, cannon: 0.6, blast: 0.9 } },
-  obus: { name: { EFE: 'Obús Volcán', ASC: 'Obús Plan Quinquenal' }, hp: 600, hx: 1.25, hz: 1.35, hy: 1, speed: 1, turret: 0.75, pmin: 0, pmax: 1.2, eye: 1.7, cam: 8, respawn: 55, fija: true, indirecto: true, shell: { dmg: 250, r: 9.5, cd: 4.2 }, mg: null, armor: { bullet: 0.05, cannon: 0.45, blast: 0.8 } },
+  mg: { hp: 300, hx: 0.5, hz: 0.5, hy: 0.75, speed: 1, turret: 7, pmin: -0.38, pmax: 0.6, arco: 1.45, eye: 1.5, cam: 3.4, respawn: 40, fija: true, shell: null, mg: { dmg: 27, rpm: 560, spread: 0.0065, calor: 0.031 }, armor: { bullet: 0.12, cannon: 0.8, blast: 1 } },
+  aa: { hp: 420, hx: 0.85, hz: 0.85, hy: 1, speed: 1, turret: 2.6, pmin: -0.12, pmax: 1.35, eye: 1.6, cam: 5, respawn: 45, fija: true, shell: null, mg: { dmg: 24, rpm: 460, spread: 0.006, cannon: true, calor: 0.024 }, armor: { bullet: 0.1, cannon: 0.6, blast: 0.9 } },
+  obus: { hp: 600, hx: 1.25, hz: 1.35, hy: 1, speed: 1, turret: 0.75, pmin: 0, pmax: 1.2, eye: 1.7, cam: 8, respawn: 55, fija: true, indirecto: true, shell: { dmg: 250, r: 9.5, cd: 4.2 }, mg: null, armor: { bullet: 0.05, cannon: 0.45, blast: 0.8 } },
 };
 
 /**
@@ -27,24 +28,6 @@ export const VEHICLES = {
  * boca / coax: huesos (o puntos sobre un hueso) por donde sale el tiro.
  * casco: lo que se mece sobre la suspensión; resorte: [dureza, freno, cuánto se inclina]. ruedas: [hueso, cuánto dobla, brazo].
  */
-const PIEZAS = {
-  EFE_tanque: { casco: 'hull', resorte: [55, 7, 1], gira: ['arma', 0.7, 0.31], art: ['arma', 'arma', ['muzzle_arma'], ['arma', 0, 0.62, 0.62]], mira: ['canon', 0.62, 0.42, -0.9], torre: 'torre', canon: 'canon', culata: 'canon', boca: ['muzzle_canon'], coax: [['canon', 0.32, 0.12, -1.6]], luz: 0x6bff3a, rueda: 'rueda_D0' },
-  ASC_tanque: { casco: 'chassis', resorte: [55, 7, 1], gira: ['estacion', 0.9, 0.23], art: ['estacion', 'secundaria', ['pulso2'], ['estacion', 0.06, 0.74, 0.62]], mira: ['elevacion', 0.62, 0.62, -0.7], torre: 'torreta', canon: 'elevacion', culata: 'retroceso0', boca: ['pulso0'], coax: ['pulso1'], luz: 0xff3a22, rueda: 'wheel2' },
-  EFE_explorador: { casco: 'hull', resorte: [95, 8, 1.3], ruedas: [['eje_D0', 1], ['eje_I0', 1], ['eje_D1', 0.25], ['eje_I1', 0.25], ['eje_D2', 0], ['eje_I2', 0]], mastil: ['tramo1', 'tramo2', 'cabeza'], mira: ['arma', 0, 0.5, 0.25], torre: 'arma', canon: 'arma', boca: ['muzzle_arma'], coax: ['muzzle_arma'], luz: 0x6bff3a, rueda: 'eje_D0' },
-  ASC_explorador: { casco: 'hull', resorte: [80, 7, 1.25], ruedas: [['wheel_L1', 1, 'arm_L1'], ['wheel_R1', 1, 'arm_R1'], ['wheel_L2', 0, 'arm_L2'], ['wheel_R2', 0, 'arm_R2'], ['wheel_L3', -0.8, 'arm_L3'], ['wheel_R3', -0.8, 'arm_R3']], alza: -0.428, mira: ['elevation', 0, 0.647, 0.075], torre: 'turret', canon: 'elevation', boca: [['recoil_L', 0, 0.762, -1.7], ['recoil_R', 0, 0.762, -1.7]], coax: [['recoil_L', 0, 0.762, -1.7], ['recoil_R', 0, 0.762, -1.7]], barre: 'scan', luz: 0xff3a22, rueda: 'wheel_R1' },
-  EFE_nave: { mira: ['hull', 0, 0.62, -2.6], boca: ['boca_canon'], pods: ['muzzle_misil_AD', 'muzzle_misil_AI', 'muzzle_misil_BD', 'muzzle_misil_BI'], motores: ['motor_D', 'motor_I'], misiles: ['misil_AD', 'misil_AI', 'misil_BD', 'misil_BI'], ventila: 'aspa', tapas: ['tapa_D', 'tapa_I'], patas: [[0, 0.02, -2.2], [0.75, 0.1, 1.2], [-0.75, 0.1, 1.2]], luz: 0x6bff3a },
-  ASC_nave: { art: ['torre', 'canon', ['boca_canon'], ['torre', 0, -0.62, -0.2]], bocaPiloto: [['hull', 0, -0.3, -3.2]], mira: ['hull', 0, -0.25, -4.1], torre: 'torre', canon: 'canon', boca: ['boca_canon'], pods: ['muzzle_misil_0D', 'muzzle_misil_1I', 'muzzle_misil_2D', 'muzzle_misil_3I', 'muzzle_misil_4D', 'muzzle_misil_5I'], misiles: ['misil_0D', 'misil_1I', 'misil_2D', 'misil_3I', 'misil_4D', 'misil_5I'], ductos: ['ducto_PD', 'ducto_PI', 'ducto_RD', 'ducto_RI'], palas: ['pala_PD', 'pala_PI', 'pala_RD', 'pala_RI'], patas: [[0.95, -0.1, -1.9], [-0.95, -0.1, -1.9], [0.95, -0.1, 1.7], [-0.95, -0.1, 1.7]], luz: 0xff3a22 },
-  EFE_avion: { mira: ['hull', 0, 0.62, -2.5], boca: ['boca_D', 'boca_I'], pods: ['muzzle_misil_AD', 'muzzle_misil_AI', 'muzzle_misil_BD', 'muzzle_misil_BI'], misiles: ['misil_AD', 'misil_AI', 'misil_BD', 'misil_BI'], helices: ['helice_P', 'helice_R'], rotores: ['rotor_D', 'rotor_I'], punta: [5.2, 1.4, -0.2], luz: 0x6bff3a },
-  ASC_avion: { mira: ['hull', 0, 0.35, -3.6], boca: ['boca_canon'], pods: ['muzzle_misil_AD', 'muzzle_misil_AI', 'muzzle_misil_BD', 'muzzle_misil_BI'], misiles: ['misil_AD', 'misil_AI', 'misil_BD', 'misil_BI'], punta: [3.6, 0, 2.2], luz: 0xff3a22 },
-  // boca, manos y mira van respecto del muñón; asiento, en el plano de la torre [x, alto, atrás]; sentado: alto de la cadera y pies
-  EFE_mg: { torre: 'torre', canon: 'canon', culata: 'culata', retro: 0.05, boca: [['culata', 0, 0, -1.16]], mira: ['canon', 0, 0.44, 0.98], expulsa: [['canon', 0.1, 0, 0]], asiento: [0, 0, 0.98], manos: [['canon', 0.1, 0, 0.6], ['canon', -0.1, 0, 0.6]], luz: 0x6bff3a },
-  ASC_mg: { torre: 'torre', canon: 'canon', culata: 'culata', retro: 0.05, boca: [['culata', 0.055, 0, -1.12], ['culata', -0.055, 0, -1.12]], mira: ['canon', 0, 0.27, 0.72], expulsa: [['canon', 0.13, -0.05, 0], ['canon', -0.13, -0.05, 0]], asiento: [0, 0, 1.0], manos: [['canon', 0.11, 0, 0.62], ['canon', -0.11, 0, 0.62]], luz: 0xff3a22 },
-  EFE_aa: { torre: 'torre', canon: 'canon', culata: 'culata', retro: 0.16, boca: [['culata', 0.19, 0, -2.24], ['culata', -0.19, 0, -2.24]], mira: ['torre', 0, 1.88, 0.62], expulsa: [['canon', 0.32, 0, 0.1], ['canon', -0.32, 0, 0.1]], asiento: [0, 0, 0.95], sentado: [0.98, 0.5, 0.44], manos: [['torre', 0.22, 1.12, 0.6], ['torre', -0.22, 1.12, 0.6]], luz: 0x6bff3a },
-  ASC_aa: { torre: 'torre', canon: 'canon', culata: 'culata', retro: 0.12, boca: [['culata', 0.48, 0.09, -1.88], ['culata', -0.48, 0.09, -1.88], ['culata', 0.48, -0.09, -1.88], ['culata', -0.48, -0.09, -1.88]], mira: ['torre', 0, 1.72, -0.12], expulsa: [['canon', 0.7, -0.1, 0.1], ['canon', -0.7, -0.1, 0.1]], asiento: [0, 0, 0.94], sentado: [0.99, 0.6, 0.4], manos: [['torre', 0.2, 1.15, 0.63], ['torre', -0.2, 1.15, 0.63]], luz: 0xff3a22 },
-  EFE_obus: { torre: 'torre', canon: 'canon', culata: 'culata', retro: 0.72, boca: [['culata', 0, 0, -2.95]], mira: ['torre', -0.5, 1.72, 0.7], expulsa: [['canon', 0, 0, 0.7]], asiento: [-0.62, 0.1, 0.66], manos: [['torre', -0.36, 1.06, 0.2], ['torre', -0.5, 1.2, 0.22]], luz: 0x6bff3a },
-  ASC_obus: { torre: 'torre', canon: 'canon', culata: 'culata', retro: 0.6, boca: [['culata', 0, 0, -2.8]], mira: ['torre', -0.62, 1.95, 0.5], expulsa: [['canon', 0, 0, 0.7]], asiento: [-0.98, 0.12, 0.42], manos: [['torre', -0.56, 1.05, 0.2], ['torre', -0.62, 1.2, 0.05]], luz: 0xff3a22 },
-};
-export const MODELOS_VEHICULOS = Object.keys(PIEZAS);
 
 /** Tren de aterrizaje: en el juego de estrategia siempre vuelan, así que no lo traen. */
 function patas(P) {
@@ -61,15 +44,15 @@ function patas(P) {
 export class VehicleFactory {
   constructor(modelos) {
     this.M = modelos; this.mat = {}; this.patas = {}; this.ojo = new THREE.Vector3(); this.zoom = 1;
-    for (const t of ['EFE', 'ASC']) this.mat[t] = { userData: { uGlow: { value: 1 } } };
+    for (const t in FACCIONES) this.mat[t] = { userData: { uGlow: { value: 1 } } };
     this.fierro = new THREE.MeshStandardMaterial({ color: 0x2a2d2c, roughness: 0.5, metalness: 0.7 });
   }
   modelo(team, kind) { return this.M.m[team + '_' + kind]; }
   material(team, kind, quemado) {
     const k = team + '_' + kind;
-    return this.M.material(this.modelo(team, kind).tex, quemado ? QUEMADO : { glow: this.mat[team].userData.uGlow, luz: PIEZAS[k].luz, barro: VEHICLES[kind].fly ? 0 : VEHICLES[kind].fija ? 0.5 : kind === 'tanque' ? 1.15 : 0.95 });
+    return this.M.material(this.modelo(team, kind).tex, quemado ? QUEMADO : { glow: this.mat[team].userData.uGlow, luz: FACCIONES[team].piezas[kind].luz, barro: VEHICLES[kind].fly ? 0 : VEHICLES[kind].fija ? 0.5 : kind === 'tanque' ? 1.15 : 0.95 });
   }
-  tren(k) { return (this.patas[k] ??= patas(PIEZAS[k].patas)); }
+  tren(k, P) { return (this.patas[k] ??= patas(P.patas)); }
 }
 
 const _v = new THREE.Vector3(), _u = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -86,9 +69,9 @@ export class Vehicle {
     this.war = war; this.team = team; this.kind = kind; this.home = home; this.id = 'v' + _id++;
     this.isVehicle = true; this.bando = team;
     const D = (this.def = extra ? { ...VEHICLES[kind], ...extra } : VEHICLES[kind]);
-    this.name = D.name[team];
+    this.name = FACCIONES[team].vehiculos[kind];
     const F = war.vfactory, k = team + '_' + kind;
-    this.P = PIEZAS[k];
+    this.P = FACCIONES[team].piezas[kind];
     this.rig = new Rig(F.modelo(team, kind), F.material(team, kind));
     this.rig.mesh.name = 'vehiculo'; this.rig.mesh.boundingSphere.radius += 1.5;
     this.root = new THREE.Group();
@@ -101,7 +84,7 @@ export class Vehicle {
     if (this.turret) this._vista.torre.copy(this.turret.quaternion);
     if (this.gun) this._vista.canon.copy(this.gun.quaternion);
     this.marcha = 0; this.avance = this.P.rueda ? this._avance() : 1;
-    if (this.P.patas) { this.tren = new THREE.Mesh(F.tren(k), F.fierro); this.root.add(this.tren); }
+    if (this.P.patas) { this.tren = new THREE.Mesh(F.tren(k, this.P), F.fierro); this.root.add(this.tren); }
     war.group.add(this.root);
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.quat = new THREE.Quaternion();
     this.ctrl = { fwd: 0, steer: 0, side: 0, up: 0, aimYaw: 0, aimPitch: 0, fire: false, alt: false };
@@ -112,7 +95,7 @@ export class Vehicle {
   }
 
   /** Munición elegida, con lo que cambia respecto del proyectil base. */
-  get municiones() { const m = this.def.muni; return m ? (Array.isArray(m) ? m : m[this.bando]) : null; }
+  get municiones() { const m = this.def.muni; return m ? (Array.isArray(m) ? m : m[FACCIONES[this.bando].avion]) : null; }
   get bala() { const L = this.municiones, M = L?.[this.muni] ?? null; if (this._bM !== M || !this._bala) { this._bM = M; this._bala = { ...this.def.shell, ...M }; } return this._bala; }
   cambiaMuni(i = null) {
     const L = this.municiones; if (!L || L.length < 2) return false;
@@ -331,7 +314,7 @@ export class Vehicle {
       // girando en el lugar las orugas también corren
       const v = this.speed + (Math.abs(this.speed) < 0.6 ? this.yawRate * D.hx : 0);
       this.marcha += (v * dt) / this.avance;
-      if (d < 90) rig.clip('move', this.marcha, 1, (h, n) => n !== P.torre && n !== P.canon && n !== P.culata && n !== 'hull' && n !== 'chassis' && !n.startsWith('tramo'));
+      if (d < 90) rig.clip('move', this.marcha, 1, (h, n) => n !== P.torre && n !== P.canon && n !== P.culata && n !== P.casco && !n.startsWith('tramo'));
       if (P.ruedas && d < 70) this._ruedas(dt, d);
       if (P.gira && !this.artilleroDe) B[P.gira[0]].quaternion.setFromAxisAngle(_u.set(0, 1, 0), Math.sin(this.age * P.gira[2] + this.home[0]) * P.gira[1]);
       if (P.mastil) {                                // el mástil se recoge en marcha y se estira parado
@@ -440,7 +423,7 @@ export class Vehicle {
 
   damage(amount, by, how) {
     if (!this.alive || amount <= 0) return;
-    if (this.bando === 'EFE') amount *= 1 - this.war.bio.tier * 0.06;
+    if (this.war.sis[this.bando]) amount *= this.war.sis[this.bando].danoVeh(this);
     this.hp -= amount;
     this.lastBy = by ?? this.lastBy; this.lastHit = this.war.time;
     if (by) for (const s of this.ocupantes()) if (!s.isPlayer) s.noticed(by);
@@ -453,7 +436,7 @@ export class Vehicle {
     const killer = by ?? (this.war.time - (this.lastHit ?? -99) < 6 ? this.lastBy : null);
     this.driver = null; this.asientos.fill(null);
     if (how !== 'idle') {
-      this.war.explode(_v.copy(this.pos).setY(this.pos.y + 1).clone(), 7, 90, killer, eq ? (eq === 'EFE' ? 'ASC' : 'EFE') : null, { vehicleBoom: true, tipo: this.def.fly && !this.ground ? 'aire' : 'vehiculo' });
+      this.war.explode(_v.copy(this.pos).setY(this.pos.y + 1).clone(), 7, 90, killer, eq ? other(eq) : null, { vehicleBoom: true, tipo: this.def.fly && !this.ground ? 'aire' : 'vehiculo' });
       if (eq) this.war.vehicleKilled(this, killer, abordo);
     }
     for (const d of abordo) this.war.kill(d, killer, how === 'crash' && !killer ? 'Accidente' : 'Vehículo');

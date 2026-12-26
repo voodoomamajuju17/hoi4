@@ -9,6 +9,7 @@ import { NavMap } from './nav.js';
 import { Naturaleza } from './naturaleza.js';
 import { ubicar } from './fijas.js';
 import { Interior } from './interior.js';
+import { bandos, deLado } from '../facciones/index.js';
 
 /** Materiales que en la nieve quedan tapados por arriba. */
 const NEVADOS = new Set(['rock', 'bark', 'corr', 'corrR', 'corrB', 'corrG', 'burlap', 'black', 'red', 'rust', 'techo', 'moldura', 'casco']);
@@ -37,17 +38,20 @@ export class WorldSystem {
   }
 
   spawn() {
-    const b = this.map.bases.EFE;
+    const b = this.map.bases.oeste;
     return { position: new THREE.Vector3(b.x, this.floor(b.x, b.z), b.z), yaw: b.yaw };
   }
 
   height(x, z) { return this.map.interior && this.nav && !this._cargando ? this.nav.floorAt(x, z) : this.terrain.height(x, z); }
   floor(x, z) { return this.nav.floorAt(x, z); }
 
+  /** Arma el mapa para los dos bandos que se enfrentan. Si ya está así, no hace nada. */
   load(id) {
     const { ctx } = this;
     const t0 = performance.now();
-    const map = MAPS.find((m) => m.id === id) ?? MAPS[0];
+    const map = MAPS.find((m) => m.id === id) ?? MAPS[0], dos = bandos().join();
+    if (this.root && this.map === map && this._dos === dos) return;
+    this._dos = dos; const { oeste, este } = map.bases, [O, E] = bandos(); map.bases = { oeste, este, [O]: oeste, [E]: este };
     this.unload(); this._cargando = true;
     this.map = map;
     const phys = ctx.get('physics'), materials = ctx.get('materials');
@@ -61,6 +65,9 @@ export class WorldSystem {
       this.fijas = map.fijas; this.rampas = null; this.fortines = null;
       for (const f of map.fijas) kit.nav.push({ x: f.x, z: f.z, hx: 0.45, hz: 0.45, yaw: f.yaw, y0: PISO, y1: PISO + 5.8 });
     } else Object.assign(this, ubicar(kit, map, terrain));   // this.fijas, this.rampas
+    // el mapa habla de oeste y este; la batalla, de facciones
+    this.fijas = this.fijas.map((f) => ({ ...f, bando: deLado(f.bando), clave: deLado(f.clave) }));
+    if (this.rampas) this.rampas = { [O]: this.rampas.oeste, [E]: this.rampas.este };
 
     this.root = new THREE.Group();
     this.root.name = 'world';
@@ -144,7 +151,7 @@ export class WorldSystem {
       metal: ['metal_brushed', { vertexMasks: false }], rust: ['metal_rust', { vertexMasks: false }],
       corr: ['corrugated', { vertexMasks: false }], corrR: ['corrugated', { tint: 0xa8503e, vertexMasks: false }],
       corrB: ['corrugated', { tint: 0x4d7288, vertexMasks: false }], corrG: ['corrugated', { tint: 0x5f7a52, vertexMasks: false }],
-      white: ['plaster', { tint: 0xdedcd6, vertexMasks: false }], red: paintM(0xc23a30), green: paintM(0x3f6b3c), black: ['rubber', { tint: 0x55585c, vertexMasks: false }],
+      white: ['plaster', { tint: 0xdedcd6, vertexMasks: false }], red: paintM(0xc23a30), purpura: paintM(0x7a3aa0), bronce: ['metal_painted', { tint: 0xb98a3c, vertexMasks: false }], green: paintM(0x3f6b3c), black: ['rubber', { tint: 0x55585c, vertexMasks: false }],
       wood: ['wood', { tint: 0x8a6b4d, vertexMasks: false }], plank: ['wood', { vertexMasks: false }], bark: ['bark', { vertexMasks: false }],
       techo: ['concrete', { tint: 0xbdbbb6, vertexMasks: false }], moldura: ['plaster', { tint: 0xe2ddd0, vertexMasks: false }], marco: ['wood', { tint: 0xe6dfd0, vertexMasks: false }],
       casco: ['plaster', { tint: 0x4f86ad, vertexMasks: false }],

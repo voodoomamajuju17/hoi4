@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp, damp, angDiff } from './noise.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /**
  * Puestos de los vehículos: el 0 maneja; el artillero tiene su propia ametralladora, que gira aparte; los acompañantes
@@ -18,7 +19,9 @@ export const CON_PUESTOS = {
   _armarPuestos() {
     const L = PUESTOS[this.kind] ?? SOLO; this.def.puestos ??= L; this.asientos = L.map(() => null);
     const A = L[1]?.arma; this.art = A ? { arma: A, yaw: 0, pitch: 0, cd: 0, calor: 0, trabada: false, n: 0, golpe: 0, ctrl: { aimYaw: 0, aimPitch: 0, fire: false } } : null;
-    if (this.kind === 'nave' && this.bando === 'EFE' && !this.panza) this.root.add((this.panza = panza(this.war.vfactory.fierro)));
+    const T = this.P.techo; if (this.panza) return;
+    if (T) { this.panza = afuste(this.war.vfactory.fierro, true); this.panza.position.set(T[1], T[2], T[3]); this.rig.b[T[0]].add(this.panza); }
+    else if (this.kind === 'nave' && FACCIONES[this.bando].panza) this.root.add((this.panza = afuste(this.war.vfactory.fierro, false)));
   },
   en(i) { return i ? this.asientos[i] : this.driver; },
   get artilleroDe() { return this.asientos[1]?.vehicle === this && this.art ? this.asientos[1] : null; },
@@ -42,7 +45,7 @@ export const CON_PUESTOS = {
   dirArt(out) { const A = this.art; return out.set(-Math.sin(A.yaw) * Math.cos(A.pitch), Math.sin(A.pitch), -Math.cos(A.yaw) * Math.cos(A.pitch)); },
   /** Desde dónde mira el artillero. */
   ojoArt(out) {
-    if (this.panza) { this._pivoteArt(out); return out.addScaledVector(this.dirArt(_d), 0.15).setY(out.y + 0.16); }
+    if (this.panza) { this._pivoteArt(out); return this.P.techo ? out.addScaledVector(this.dirArt(_d), -0.62).setY(out.y + 0.3) : out.addScaledVector(this.dirArt(_d), 0.15).setY(out.y + 0.16); }
     return this._punto(out, [this.art.arma.torreta ? this.P.mira : this.P.art[3]], 0);
   },
 
@@ -85,12 +88,15 @@ export const CON_PUESTOS = {
   },
 };
 
-/** Torreta de panza de la nave del Imperio, que en el modelo no existe. */
-function panza(mat) {
+/** Torreta del artillero para los modelos que no la traen: colgada de la panza de una nave o parada en el techo de un tanque, con escudo. */
+function afuste(mat, techo) {
   const g = new THREE.Group(), gira = new THREE.Group(), sube = new THREE.Group(); g.position.set(0, -0.32, -0.35);
-  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.3, 0.14, 24), mat)); gira.position.y = -0.1;
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(techo ? 0.3 : 0.36, techo ? 0.36 : 0.3, 0.14, 24), mat)); gira.position.y = techo ? 0.34 : -0.1;
   const M = (geo, x, y, z) => { const m = new THREE.Mesh(geo.translate(x, y, z), mat); m.userData.owNoShadow = true; return m; };
-  gira.add(M(new THREE.SphereGeometry(0.26, 20, 12, 0, 6.3, 1.2, 2), 0, 0.05, 0));
+  if (techo) {
+    gira.add(M(new THREE.CylinderGeometry(0.09, 0.13, 0.3, 16), 0, -0.2, 0));
+    for (const s of [-1, 1]) { const p = M(new THREE.BoxGeometry(0.34, 0.56, 0.035), 0, 0, 0); p.position.set(s * 0.34, 0.05, -0.36); p.rotation.y = s * -0.42; gira.add(p); }
+  } else gira.add(M(new THREE.SphereGeometry(0.26, 20, 12, 0, 6.3, 1.2, 2), 0, 0.05, 0));
   for (const s of [-1, 1]) {
     gira.add(M(new THREE.BoxGeometry(0.05, 0.26, 0.34), s * 0.25, -0.06, 0));
     sube.add(M(new THREE.CylinderGeometry(0.03, 0.036, 1.0, 12).rotateX(Math.PI / 2), s * 0.13, -0.02, -0.62), M(new THREE.CylinderGeometry(0.046, 0.046, 0.16, 12).rotateX(Math.PI / 2), s * 0.13, -0.02, -1.08), M(new THREE.BoxGeometry(0.12, 0.15, 0.46), s * 0.13, -0.02, -0.02));
@@ -102,7 +108,7 @@ function panza(mat) {
 /* ================================================================ bots */
 
 export function artillero(bot, dt) {
-  const v = bot.vehicle, w = bot.war, A = v.art, c = A.ctrl, D = A.arma, sk = w.niveles[bot.team], over = bot.team === 'ASC' ? w.comp.penalty : 0;
+  const v = bot.vehicle, w = bot.war, A = v.art, c = A.ctrl, D = A.arma, sk = w.niveles[bot.team], over = w.sis[bot.team].error;
   bot.pos.copy(v.pos); bot.vel.copy(v.vel); bot.yaw = A.yaw; c.fire = false;
   const T = bot.target?.alive ? bot.target : null;
   if (T && bot.lostT < 0.3) bot.seenT += dt; else if (bot.lostT > 1.5) bot.seenT = 0;

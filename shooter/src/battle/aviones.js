@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { Vehicle } from './vehicles.js';
 import { RAMPA } from './fijas.js';
 import { clamp, clamp01, damp, lerp, angDiff } from './noise.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /**
- * Aviones: uno por bando. Carancho (EFE), bimotor de hélices que tira bombas; Saeta (ASC), caza a reacción con misiles.
+ * Aviones: uno por facción. Unos tiran bombas en pasada nivelada (el Carancho) y otros misiles que siguen al blanco (la Saeta, el Fulmen).
  * Salen de una rampa con cohetes de despegue y no aterrizan: se salta en paracaídas o se cae. El morro persigue a la mira
  * inclinándose en la curva, con el acelerador entre el mínimo de sustentación y el máximo.
  */
@@ -21,6 +22,7 @@ export class Avion extends Vehicle {
     this.ground = true; this._place(1);
   }
 
+  get bombardea() { return FACCIONES[this.bando].avion === 'bombas'; }
   forward(out) { return out.set(0, 0, -1).applyQuaternion(this.quat); }
 
   _suelo(x, z) { const w = this.war.world, h = w.map.half; return Math.max(Math.abs(x) < h - 3 && Math.abs(z) < h - 3 ? w.floor(x, z) : w.height(x, z), w.map.sea ?? -99); }
@@ -86,7 +88,7 @@ export class Avion extends Vehicle {
   /** Dónde pegaría una bomba soltada ahora (o a quién sigue el misil). */
   _bomba() {
     if (!this.driver) { this.impacto = null; return; }
-    if (this.bando === 'EFE') {
+    if (this.bombardea) {
       // sigue la parábola hasta que toca el terreno: en las laderas no alcanza con la altura de acá abajo
       const vx = this.vel.x * 0.95, vy = this.vel.y * 0.95, vz = this.vel.z * 0.95, alto = (t) => this.pos.y - 0.6 + vy * t - G_BOMBA * t * t / 2 - this._suelo(this.pos.x + vx * t, this.pos.z + vz * t);
       let a = 0, t = 0.15; while (t < 12 && alto(t) > 0) { a = t; t += 0.15; }
@@ -123,7 +125,7 @@ export class Avion extends Vehicle {
     if (c.alt && this.cdShell <= 0 && this.mag > 0 && this.driver) {
       this.cdShell = D.shell.cd; if (this.mag === D.shell.mag) this.recarga = D.shell.reload; this.mag--;
       this._punto(_a, this.P.pods, this.mag); const M = this.bala;
-      if (this.bando === 'EFE') {
+      if (this.bombardea) {
         war.launch({ kind: 'bomba', pos: _a, dir: _b.copy(this.vel).normalize(), speed: this.speed * 0.95, dmg: M.dmg, r: M.r, racimo: M.racimo, team: this.team, owner: this.driver, grav: G_BOMBA, from: this, caida: this.impacto, vuelo: this.cae, fuse: 16 });
         war.sound('suelta', _a, yo);
       } else {
@@ -171,7 +173,7 @@ export function pilotear(bot, dt, v, c, T, sk, over) {
   else if (O) {
     const lead = aire ? d / 420 : 0.12, px = dx + O.vel.x * lead, pz = dz + O.vel.z * lead, py = ty + O.vel.y * lead - v.pos.y, L = Math.hypot(px, pz);
     if (w.time > (bot.muT ?? 0)) { bot.muT = w.time + 6; v.cambiaMuni(O.isVehicle ? 0 : 1); }
-    const bombardea = v.bando === 'EFE' && !aire && v.mag > 0 && (O.isVehicle || bot.stand > 1.1), veo = bot.lostT < 1;
+    const bombardea = v.bombardea && !aire && v.mag > 0 && (O.isVehicle || bot.stand > 1.1), veo = bot.lostT < 1;
     c.aimYaw = Math.atan2(-px, -pz); c.aimPitch = Math.atan2(py, L);
     if (bombardea) c.aimPitch = clamp((44 - v.alt) * 0.025, -0.3, 0.3);                       // pasada nivelada por encima
     else if (!aire && L > 215) c.aimPitch = clamp((58 - v.alt) * 0.02, -0.25, 0.3);
@@ -181,13 +183,13 @@ export function pilotear(bot, dt, v, c, T, sk, over) {
     const e = Math.hypot(angDiff(Math.atan2(-px, -pz), v.yaw), Math.atan2(py, L) - v.pitch);
     c.fire = veo && e < 0.11 && L < 230 && Math.sin(w.time * 3 + bot.stand * 9) > -0.8;
     if (bombardea) c.alt = !!v.impacto && Math.hypot(v.impacto.x - tx - O.vel.x * v.cae, v.impacto.z - tz - O.vel.z * v.cae) < 6 + sk.sigma * 90 && w.rnd() < dt * 9;
-    else if (v.bando === 'ASC') c.alt = !!v.fijado && v.fijado.team !== bot.team && v.fijando > 0.8 && L < 230 && w.rnd() < dt * 1.8;
+    else if (!v.bombardea) c.alt = !!v.fijado && v.fijado.team !== bot.team && v.fijando > 0.8 && L < 230 && w.rnd() < dt * 1.8;
     // sale de la pasada: ya lo sobrevoló, viene el piso o quedó tan de costado que no llega a doblar
     if (L < (aire ? 26 : bombardea ? 7 : 46) || (!aire && libre < 19) || (off > 0.75 && L < (aire ? 70 : 125))) { bot.brk = 5; bot.brkYaw = v.yaw + (w.rnd() - 0.5) * 0.9; }
   } else {
     v.aimPoint = null; bot.vuT = (bot.vuT ?? 0) + dt;                      // ronda en círculo sobre el objetivo
     c.aimYaw = d > 95 ? rumbo : rumbo + 1.25 * (bot.stand > 1 ? 1 : -1); c.aimPitch = clamp((56 - v.alt) * 0.02, -0.25, 0.35);
-    if (v.bando === 'EFE' && v.mag > 2 && v.impacto) for (const s of w.soldiers) if (s.alive && s.team !== bot.team && !s.isPlayer && Math.hypot(s.pos.x - v.impacto.x, s.pos.z - v.impacto.z) < 6) { c.alt = w.rnd() < dt * 3; break; }
+    if (v.bombardea && v.mag > 2 && v.impacto) for (const s of w.soldiers) if (s.alive && s.team !== bot.team && !s.isPlayer && Math.hypot(s.pos.x - v.impacto.x, s.pos.z - v.impacto.z) < 6) { c.alt = w.rnd() < dt * 3; break; }
   }
   if (libre < 16 + Math.max(0, -v.vel.y) * 0.9) c.aimPitch = Math.max(c.aimPitch, 0.5);
 }

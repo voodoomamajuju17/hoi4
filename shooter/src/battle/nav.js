@@ -1,4 +1,5 @@
 import { clamp } from './noise.js';
+import { bandos } from '../facciones/index.js';
 
 /** Altura de una rampa en un punto. */
 const altura = (p, x, z) => p.ya + (p.yb - p.ya) * clamp(((p.eje === 'x' ? x : z) - p.a) / p.L, 0, 1);
@@ -71,11 +72,11 @@ export class NavMap {
     // los vehículos prefieren no pasar pegados a las armas fijas
     const vc = new Uint8Array(m * m).fill(1);
     for (const f of this.world.fijas ?? []) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const d = Math.hypot(i * 3 + 1.5 - this.half - f.x, j * 3 + 1.5 - this.half - f.z); if (d < 6.5) vc[j * m + i] = Math.max(vc[j * m + i], d < 4.6 ? 9 : 3); }
-    const goals = [...map.flags.map((f) => ({ key: f.id, x: f.x, z: f.z })), { key: 'EFE', ...map.bases.EFE }, { key: 'ASC', ...map.bases.ASC }];
+    const goals = [...map.flags.map((f) => ({ key: f.id, x: f.x, z: f.z })), ...bandos().map((t) => ({ key: t, ...map.bases[t] }))];
     this.fields = {};
     this.vfields = {};
     // zona conectada con la base: un objetivo encerrado se corre a la celda alcanzable más cercana
-    const B = map.bases.EFE;
+    const B = map.bases.oeste;
     this._reach = null;
     const rw = this._flood(this.walk, n, 1, B.x, B.z, null), rv = this._flood(this.vwalk, m, 3, B.x, B.z, null); this._rw = rw; this._rv = rv; this._vc = vc;
     for (const g of goals) {
@@ -112,8 +113,8 @@ export class NavMap {
   }
   _camposInterior(map) {
     const { n } = this; this.vn = 1; this.vwalk = new Uint8Array(1).fill(1); this.solid = Uint8Array.from(this.walk); this.fields = {}; this.vfields = {}; this._reach = null;
-    const B = map.bases.EFE; this._rw = this._flood(this.walk, n, 1, B.x, B.z, null);
-    for (const g of [...map.flags.map((f) => ({ ...f, key: f.id })), ...(map.sitios ?? []).map((s) => ({ ...s, key: s.id })), { key: 'EFE', ...map.bases.EFE }, { key: 'ASC', ...map.bases.ASC }]) {
+    const B = map.bases.oeste; this._rw = this._flood(this.walk, n, 1, B.x, B.z, null);
+    for (const g of [...map.flags.map((f) => ({ ...f, key: f.id })), ...(map.sitios ?? []).map((s) => ({ ...s, key: s.id })), ...bandos().map((t) => ({ key: t, ...map.bases[t] }))]) {
       this.campo(g.key, g.x, g.z);
       // tres caminos posibles hacia cada objetivo: el directo y uno que evita cada mitad
       if (g.name) for (const [r, sg] of [['n', -1], ['s', 1]]) {

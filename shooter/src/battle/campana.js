@@ -133,7 +133,7 @@ export function condiciones(C, k) {
   // puntos: el dueño conserva los de su lado y el que ataca, los que tenía cuando terminó la batalla anterior
   K.duenos = M.flags.map(() => null);
   if (def) {
-    const B = M.bases[def], L = M.flags.map((f, i) => [Math.hypot(f.x - B.x, f.z - B.z), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    const B = M.bases[def === 'EFE' ? 'oeste' : 'este'], L = M.flags.map((f, i) => [Math.hypot(f.x - B.x, f.z - B.z), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     L.slice(0, F.fort ? 4 : 3).forEach((i) => (K.duenos[i] = def)); let n = 0;
     for (const i of [...L].reverse()) if (F.f?.[i] === atk && n < 2 && !K.duenos[i]) { K.duenos[i] = atk; n++; }
     const a = K.duenos.filter((d) => d === yo).length, b = K.duenos.filter((d) => d === el).length;

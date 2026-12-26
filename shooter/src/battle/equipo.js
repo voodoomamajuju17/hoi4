@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clamp } from './noise.js';
 import { armado, EQUIPO } from './arsenal.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /**
  * Lo que el jugador trae de la armería a la batalla: armas con accesorios, granadas especiales, minas y mejoras.
@@ -33,7 +34,7 @@ export const EQUIPAMIENTO = {
   _ponMina() {
     const me = this.me, x = me.pos.x - Math.sin(this.player.movement.yaw) * 0.9, z = me.pos.z - Math.cos(this.player.movement.yaw) * 0.9, y = this.world.floor(x, z);
     const g = new THREE.Group(), M = (k) => this.world.mat(k);
-    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.075, 18).translate(0, 0.04, 0), M('metal') ?? M('green')), new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 12).translate(0, 0.085, 0), M(me.team === 'EFE' ? 'glowG' : 'glowR')));
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.075, 18).translate(0, 0.04, 0), M('metal') ?? M('green')), new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 12).translate(0, 0.085, 0), M(FACCIONES[me.team].helipuerto)));
     g.position.set(x, y, z); this.group.add(g); this.minas.push({ mesh: g, x, y, z, team: me.team, owner: me, t: 0 });
     const mias = this.minas.filter((m) => m.owner === me); if (mias.length > 6) this._sacaMina(mias[0]);
     this.audio.play?.('impact', g.position, { surface: 'metal', energy: 0.4 }); this.note('Mina puesta', '');

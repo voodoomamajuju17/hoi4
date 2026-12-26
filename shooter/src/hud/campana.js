@@ -1,5 +1,6 @@
 import { SKILL } from '../battle/bots.js';
 import { FRENTES, COMPRAS, OPS, PAIS, nueva, operaciones, objetivo, mercado, comprar, comprado, refuerzosDe, aguante, condiciones, resultado, mios, grado, nombreEsc } from '../battle/campana.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /** Pantallas de la campaña: menú, mapa de la guerra, parte de cada batalla y final. Se mezcla con HudSystem. */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -47,20 +48,19 @@ export const HUDCAMP = {
     this.$('nueva').hidden = !viva; this.$('play').textContent = !c ? 'Ir al frente' : !C ? 'Empezar la campaña' : C.fin ? 'Ver cómo terminó' : 'Seguir la campaña';
     if (!c) return;
     this.$('bCamp').innerHTML = !C ? '<p>Tres frentes, una guerra. Elegís dónde pelear y en qué gastar, y lo que pase en cada batalla pesa en la siguiente. Con los tres en tu poder se juega el final en la Dialéctica. Se guarda sola.</p>'
-      : `<div class="res"><b>${esc(C.team === 'EFE' ? 'Imperio Ecofascista' : 'Comuna Socialista Automatizada')}</b><span>${C.fin ? (C.fin.gana ? 'Guerra ganada' : 'Guerra perdida') : `Turno ${C.turno}`} · ${C.tot.batallas} ${C.tot.batallas === 1 ? 'batalla' : 'batallas'}, ${C.tot.ganadas} ${C.tot.ganadas === 1 ? 'ganada' : 'ganadas'} · ${SKILL[C.skill].name}, ${C.size} contra ${C.size}</span><ul>${Object.keys(FRENTES).map((k) => `<li><i style="background:${COL[C.frentes[k].d]}"></i>${FRENTES[k].nombre}</li>`).join('')}</ul></div>`;
-    if (!viva) document.body.classList.toggle('asc', S.team === 'ASC');
+      : `<div class="res"><b>${esc(FACCIONES[C.team].name)}</b><span>${C.fin ? (C.fin.gana ? 'Guerra ganada' : 'Guerra perdida') : `Turno ${C.turno}`} · ${C.tot.batallas} ${C.tot.batallas === 1 ? 'batalla' : 'batallas'}, ${C.tot.ganadas} ${C.tot.ganadas === 1 ? 'ganada' : 'ganadas'} · ${SKILL[C.skill].name}, ${C.size} contra ${C.size}</span><ul>${Object.keys(FRENTES).map((k) => `<li><i style="background:${COL[C.frentes[k].d]}"></i>${FRENTES[k].nombre}</li>`).join('')}</ul></div>`;
   },
   _modo(m) { this.modo = m; guarda.pone('modo', m); this._seguro = false; this.$('nueva').textContent = 'Campaña nueva'; this._menuSync(); },
   _campNueva() {
     if (this.C && !this.C.fin && !this._seguro) { this._seguro = true; this.$('nueva').textContent = 'Se borra la actual. ¿Seguro?'; return; }
     this._seguro = false; this.C = null; guarda.pone('camp', null); guarda.pone('camp0', null); this.$('nueva').textContent = 'Campaña nueva'; this._menuSync();
   },
-  _campEntra() { const S = this.sel; if (!this.C) { this.C = nueva(S.team, S.skill, S.size); this._campGuarda(); } this.show('camp'); },
+  _campEntra() { const S = this.sel; if (!this.C) { this.C = nueva(this._miBando(), S.skill, S.size); this._campGuarda(); } this.show('camp'); },
 
   /* ------------------------------------------------------------- mapa */
 
   _campVe() {
-    const C = this.C, O = operaciones(C), yo = C.team, el = yo === 'EFE' ? 'ASC' : 'EFE'; document.body.classList.toggle('asc', yo === 'ASC'); this.war.paused = true;
+    const C = this.C, O = operaciones(C), yo = C.team, el = yo === 'EFE' ? 'ASC' : 'EFE'; this._viste(yo); this.war.paused = true;
     const L = Object.keys(O); if (!C.fin && !(this.sitio in O) && !(C.frentes[this.sitio]?.d === yo && C.etapa === 'guerra')) this.sitio = L.find((k) => O[k] === 'disputar') ?? L.find((k) => O[k] === 'defender') ?? L[0];
     const cab = this.$('camp').querySelector('.cab');
     cab.firstElementChild.textContent = C.fin ? (C.fin.gana ? 'Ganaste la guerra' : 'Perdiste la guerra') : { final: 'La batalla final', ultima: 'Contra las cuerdas', guerra: 'La guerra por Magallanes' }[C.etapa];

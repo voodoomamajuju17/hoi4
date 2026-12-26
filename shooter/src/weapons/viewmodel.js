@@ -1,3 +1,4 @@
+import { bandos } from '../facciones/index.js';
 import * as THREE from 'three';
 import { Arm, HAND_POSES } from './hands.js';
 import { buildClips, makeSampleResult } from './clips.js';
@@ -106,7 +107,7 @@ export class Viewmodel {
   constructor(ctx, mats, modelos) {
     this.ctx = ctx;
     this.mats = mats;
-    this.pieles = new Pieles(modelos);
+    this.pieles = new Pieles(modelos, bandos()[0]);
     this.rng = ctx.rng.fork();
 
     this.anchor = new THREE.Object3D();
@@ -383,7 +384,7 @@ export class Viewmodel {
     const w = this.weapons.get(id), F = def.forma, A = ARMAS[id]; w.def = def; w.clips = buildClips(w.nodos, def); if (!F) return w;
     const clave = this.pieles.bando + JSON.stringify(F); if (clave === w.clave) return w; w.clave = clave;
     const otro = !!F.mira, boca = A.boca[2] - F.canon;
-    for (const m of w.group.children) if (m.name.endsWith('-' + id + '.body')) m.geometry = m.name.startsWith(this.pieles.bando) ? deformar(m.userData.base, id, F, otro) : m.userData.base;
+    for (const m of w.group.children) if (m.name === `piel-${id}.body`) m.geometry = deformar(m.userData.base, id, F, otro);
     for (const m of w.parts.magazine?.children ?? []) if (m.userData.base) m.scale.set(...F.cargador);
     w.magLen = A.magLen * F.cargador[1];
     if (w.extra) { w.extra.removeFromParent(); w.extra.traverse((o) => o.geometry?.dispose()); }
@@ -397,7 +398,7 @@ export class Viewmodel {
   }
 
   /** Brazos y armas del bando del jugador. */
-  setTeam(team) { this.pieles.vestir(team); }
+  setTeam(team) { if (this.pieles.vestir(team)) for (const w of this.weapons.values()) w.clave = null; }
 
   /** Cierra los dedos de la mano de apoyo sobre el guardamano, una vez por arma (Arm.fitToCylinder). */
   _fitSupportHand(w) {

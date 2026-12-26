@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MAPS } from '../battle/maps.js';
-import { TEAMS, CLASSES, BIO_TIERS, other } from '../battle/war.js';
+import { CLASSES } from '../battle/war.js';
+import { FACCIONES, ORDEN, bandos, other } from '../facciones/index.js';
 import { EQUIPO, nombreArma } from '../battle/arsenal.js';
 import { SKILL } from '../battle/bots.js';
 import { clamp, clamp01, angDiff, damp } from '../battle/noise.js';
@@ -13,18 +14,22 @@ const store = {
   get(k, d) { try { return localStorage.getItem('mag2100.' + k) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('mag2100.' + k, v); } catch { /* sin almacenamiento */ } },
 };
-const COL = { EFE: '#8fd05c', ASC: '#ff6a5f' };
-const ICON = {
-  EFE: '<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#8fd05c" d="M21 3 36 12v18L21 39 6 30V12z" opacity=".25"/><path fill="none" stroke="#a4dc72" stroke-width="2.6" stroke-linecap="round" d="M21 35V15M21 24l-7-6M21 28l8-7M21 17l-4-5M21 18l5-6M14 35h14"/></svg>',
-  ASC: '<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#ff6a5f" d="M21 3 36 12v18L21 39 6 30V12z" opacity=".25"/><circle cx="21" cy="21" r="8.5" fill="none" stroke="#ff8278" stroke-width="2.6"/><circle cx="21" cy="21" r="3" fill="#ff8278"/><path stroke="#ff8278" stroke-width="2.6" stroke-linecap="round" d="M21 12.5V7M21 35v-5.5M29.5 21H35M7 21h5.5"/></svg>',
-};
+const COL = Object.fromEntries(ORDEN.map((t) => [t, FACCIONES[t].hud]));
 const KEYS = [['W A S D', 'moverse'], ['Mouse', 'apuntar y disparar'], ['Clic derecho', 'mira'], ['Shift', 'correr'], ['C', 'agacharse'], ['Espacio', 'saltar'], ['R', 'recargar'], ['1 2 / rueda', 'cambiar arma'], ['G', 'granada o el equipo que hayas elegido'], ['H', 'granada de humo'], ['T', 'cambiar de munición, a pie o en un vehículo'], ['1 a 4', 'cambiar de puesto en un vehículo'], ['Q', 'habilidad de clase'], ['E', 'subir o bajar de un vehículo, avión o arma fija'], ['Z', 'orden al escuadrón según lo que mirás; mantenida, elegís'], ['E (mantener)', 'levantar a un herido'], ['F', 'golpe cuerpo a cuerpo'], ['V', 'cámara del vehículo'], ['Tab', 'marcador'], ['Esc', 'pausa'], ['E (mantener)', 'también arma o desarma la carga'], ['B', 'soltar la carga']];
 const VKEYS = { land: 'Clic: cañón. Espacio: ametralladora. T: munición. 1 y 2: puestos. E: bajar.', buggy: 'Clic: ametralladora, si no hay artillero. 1 a 4: puestos. E: bajar.', fly: 'W/S: avanzar y frenar. Espacio/C: subir y bajar. Clic: autocañón. Clic derecho: cohetes. T: munición. 1 a 4: puestos. E: saltar.',
   art: 'Clic: disparar en ráfagas. Clic derecho: acercar. Números: cambiar de puesto. E: bajar.', pas: 'Vas de acompañante. Números: cambiar de puesto. E: bajar.',
   mg: 'Clic: disparar en ráfagas, se recalienta. Clic derecho: acercar. E: soltar.', aa: 'Clic: disparar. Los proyectiles estallan cerca de naves y aviones: apuntá adelante. T: munición perforante. E: bajar.', obus: 'Mouse: rumbo y alcance. Clic derecho: ver el blanco desde arriba. Clic: fuego. T: humo. E: dejar.',
-  EFE_avion: 'El morro sigue a la mira. W/S: acelerador. A/D: ladear. Clic: cañones. Clic derecho: bombas en el círculo. T: munición. E: saltar.', ASC_avion: 'El morro sigue a la mira. W/S: acelerador. A/D: ladear. Clic: cañones. Clic derecho: misiles, siguen al blanco marcado. T: munición. E: saltar.' };
-const ayuda = (v, i = 0) => VKEYS[i ? (v.def.puestos[i].arma ? 'art' : 'pas') : v.def.avion ? v.bando + '_avion' : v.def.fija ? v.kind : v.def.fly ? 'fly' : v.kind === 'tanque' ? 'land' : 'buggy'];
-const ARMA = { mg: 'Ametralladora pesada', aa: 'Cañones antiaéreos', obus: 'Obús', EFE_avion: 'Cañones y bombas', ASC_avion: 'Cañones y misiles' };
+  bombas: 'El morro sigue a la mira. W/S: acelerador. A/D: ladear. Clic: cañones. Clic derecho: bombas en el círculo. T: munición. E: saltar.', misiles: 'El morro sigue a la mira. W/S: acelerador. A/D: ladear. Clic: cañones. Clic derecho: misiles, siguen al blanco marcado. T: munición. E: saltar.' };
+const ayuda = (v, i = 0) => VKEYS[i ? (v.def.puestos[i].arma ? 'art' : 'pas') : v.def.avion ? FACCIONES[v.bando].avion : v.def.fija ? v.kind : v.def.fly ? 'fly' : v.kind === 'tanque' ? 'land' : 'buggy'];
+const ARMA = { mg: 'Ametralladora pesada', aa: 'Cañones antiaéreos', obus: 'Obús', bombas: 'Cañones y bombas', misiles: 'Cañones y misiles' };
+/** Los dos bandos elegidos la última vez (o los de la dirección: ?bandos=NRE,ASC). El primero es el del jugador. */
+export function parLeido() {
+  const q = new URLSearchParams(location.search).get('bandos')?.split(','), vale = (t) => ORDEN.includes(t);
+  const team = [q?.[0], store.get('team', 'EFE')].find(vale) ?? 'EFE';
+  return { team, rival: [q?.[1], store.get('rival', null), 'ASC', 'EFE'].find((t) => vale(t) && t !== team) };
+}
+/** La campaña es del Imperio y la Comuna. */
+const DE_CAMPANA = ['EFE', 'ASC'];
 const _v = new THREE.Vector3();
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -35,7 +40,7 @@ export class HudSystem {
 
   init(ctx) {
     this.ctx = ctx; this.war = ctx.get('war'); this.world = ctx.get('world');
-    this.sel = { map: this.world.map.id, team: store.get('team', 'EFE'), skill: store.get('skill', 'veterano'), size: +store.get('size', 12), cls: store.get('cls', 'asalto'), spawn: 'base' };
+    this.sel = { map: this.world.map.id, ...parLeido(), skill: store.get('skill', 'veterano'), size: +store.get('size', 12), cls: store.get('cls', 'asalto'), spawn: 'base' };
     this.touch = matchMedia('(pointer:coarse)').matches;
     this.screen = null; this.hitT = 0; this.notes = []; this.arcs = [];
     this.ui = document.getElementById('ui');
@@ -52,12 +57,12 @@ export class HudSystem {
     const u = this.ui;
     u.append(
       el(`<div id="hud"><div id="scope"></div>
-        <div id="top"><div class="t"><span class="tk" id="tkE"></span><div id="flags"></div><span class="tk" id="tkA"></span></div>
-          <div id="eco"><div id="ecE"><span></span><div class="b"><i style="background:#8fd05c"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s></div></div><div id="ecA"><span></span><div class="b"><i style="background:#ff6a5f"></i><s style="left:66.6%"></s></div></div></div></div>
+        <div id="top"><div class="t"><span class="tk" id="tkO"></span><div id="flags"></div><span class="tk" id="tkE"></span></div>
+          <div id="eco"></div></div>
         <div id="reloj" hidden><b></b><span></span></div>
         <div id="banner"></div><div id="feed"></div>
         <div id="radio"></div><div id="esc" hidden><div class="or"><kbd>Z</kbd><span></span></div><div class="ms"></div></div><div id="caido" hidden><b></b><p></p><div class="b"><i></i></div><small></small></div>
-        <div id="left"><canvas id="mini" width="392" height="392"></canvas><div id="hp"><b></b><span></span><div class="b"><i></i></div></div></div>
+        <div id="left"><canvas id="mini" width="392" height="392"></canvas><div id="hp"><em id="sis" hidden></em><b></b><span></span><div class="b"><i></i></div></div></div>
         <div id="right"><div id="seats"></div><div id="ammo"></div><div id="wname"></div><div id="slot2"></div><div id="kit"></div></div>
         <div id="prompt"></div><div id="notes"></div><div id="fps"></div></div>`),
       el('<div id="touch"></div>'),
@@ -65,9 +70,8 @@ export class HudSystem {
         <button id="carta" class="carta"></button>
         <div class="modos"><button id="mCamp">Campaña</button><button id="mSuelta">Batalla suelta</button></div>
         <div id="bCamp"></div>
-        <div id="bBando"><h2>Bando</h2><div class="sides">
-          <button class="side" data-t="EFE">${ICON.EFE}<b>Imperio Ecofascista</b><span>Junta Bioacero: con 5, 10 y 15 la tropa se vuelve cada vez más dura.</span></button>
-          <button class="side" data-t="ASC">${ICON.ASC}<b>Comuna Socialista Automatizada</b><span>Autómatas precisos, si el Cómputo alcanza. Sin datacenter se saturan.</span></button></div></div>
+        <div id="bBando"><h2>Tu bando</h2><div class="sides">${ORDEN.map((t) => `<button class="side" data-t="${t}">${FACCIONES[t].icono}<b>${FACCIONES[t].pais.replace(/^(el|la) /, '')}</b><span>${FACCIONES[t].name}</span></button>`).join('')}</div><p id="lema"></p>
+          <div id="contra"><span>Contra</span>${ORDEN.map((t) => `<button class="riv" data-t="${t}">${FACCIONES[t].icono}${FACCIONES[t].name}</button>`).join('')}</div></div>
         <div id="bFrente"><h2>Frente</h2><div class="maps">${MAPS.map((m) => `<button class="map" data-m="${m.id}"><b>${m.name}</b><span>${m.blurb}</span></button>`).join('')}</div></div>
         <div class="opts"><label>Rivales<select id="oS">${Object.entries(SKILL).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('')}</select></label>
           <label>Tamaño<select id="oN"><option value="8">8 contra 8</option><option value="12">12 contra 12</option><option value="16">16 contra 16</option></select></label>
@@ -93,7 +97,9 @@ export class HudSystem {
     const $ = (this.$ = (id) => document.getElementById(id));
     const S = this.sel, cfg = this.ctx.config;
     $('oS').value = S.skill; $('oN').value = S.size; $('oQ').value = cfg.quality;
-    document.querySelectorAll('.side').forEach((b) => (b.onclick = () => { S.team = b.dataset.t; store.set('team', S.team); this._menuSync(); }));
+    document.querySelectorAll('.side').forEach((b) => (b.onclick = () => this._elige(b.dataset.t, S.rival === b.dataset.t ? S.team : S.rival)));
+    document.querySelectorAll('.riv').forEach((b) => (b.onclick = () => this._elige(S.team, b.dataset.t)));
+    this._estilos();
     document.querySelectorAll('.map').forEach((b) => (b.onclick = () => this._pickMap(b.dataset.m)));
     $('oS').onchange = (e) => { S.skill = e.target.value; store.set('skill', S.skill); };
     $('oN').onchange = (e) => { S.size = +e.target.value; store.set('size', S.size); };
@@ -114,6 +120,34 @@ export class HudSystem {
     $('again').onclick = () => { if (this._parte) { this._attract(); this.show('camp'); } else this._begin(); };
   }
 
+  /** Reglas de color de cada facción: tarjetas del menú y registro de bajas. */
+  _estilos() {
+    const e = document.createElement('style');
+    e.textContent = ORDEN.map((t) => { const F = FACCIONES[t]; return `.side[data-t=${t}][aria-pressed=true],.riv[data-t=${t}][aria-pressed=true]{background:${F.fondo};box-shadow:inset 0 0 0 2px ${F.acento}}#feed .${t}{color:${F.claro}}#feed .me .${t}{color:${F.oscuro}}`; }).join('');
+    document.head.append(e);
+  }
+
+  /** Pinta la interfaz con los colores de una facción. */
+  _viste(t) {
+    const F = FACCIONES[t], r = document.documentElement.style; r.setProperty('--me', F.acento); r.setProperty('--bo', F.boton[0]); r.setProperty('--bot', F.boton[1]);
+  }
+
+  /** Elige bando y rival para la batalla suelta. Los modelos que falten empiezan a bajar ya. */
+  _elige(team, rival) {
+    const S = this.sel;
+    if (this.modo === 'camp') { S.team = team; if (S.rival === team) S.rival = ORDEN.find((t) => t !== team); }
+    else { S.team = team; S.rival = rival; }
+    store.set('team', S.team); store.set('rival', S.rival);
+    // la fortaleza es de la Comuna: sin ella no hay a quién defenderla
+    if (!this._hay(S.map)) S.map = 'estrecho';
+    this._menuSync();
+    this.ctx.config.modelos.then((M) => M.traer([S.team, S.rival].filter((t) => !M.tiene(t)))).catch(() => {});
+  }
+  /** Si un mapa se puede jugar con los bandos elegidos. */
+  _hay(id) { return id !== 'fortaleza' || this.sel.team === 'ASC' || this.sel.rival === 'ASC'; }
+  /** El bando elegido en el menú, según el modo. */
+  _miBando() { const t = this.sel.team; return this.modo !== 'camp' ? t : this.C ? this.C.team : DE_CAMPANA.includes(t) ? t : 'EFE'; }
+
   volume(x) { const A = this.ctx.get('audio'); this._vol = x; const m = A.mixer; if (m) { m.masterVolume = 0.95 * x; if (m.masterSum) m.masterSum.gain.value = x; this._volSet = m; } }
 
   _quality(q) {
@@ -133,18 +167,17 @@ export class HudSystem {
     ev.on('war:flag', ({ flag, owner, prev }) => {
       if (!this._live() || W.over) return;
       const mine = owner === W.me.team;
-      if (owner) this.banner(mine ? `Tomamos ${flag.name}` : `Perdimos ${flag.name}`, this._flagHint(flag, owner), owner);
+      if (owner) this.banner(mine ? `Tomamos ${flag.name}` : `Perdimos ${flag.name}`, this._flagHint(flag, owner, prev), owner);
       else if (prev === W.me.team) this.banner(`${flag.name} está cayendo`, '', other(W.me.team));
       if (owner) this.ctx.get('audio').ui?.(mine ? 'kill' : 'damage', 0.6);
     });
     ev.on('war:bomba', (e) => this._sabAviso(e));
     ev.on('war:radio', (e) => this._radio(e));
     ev.on('war:rendido', () => { this._diedT = 1.6; });
-    ev.on('war:bio', ({ tier, info }) => this._live() && this.banner(info.name, `${W.me.team === 'EFE' ? 'Nuestra' : 'Su'} tropa: ${info.text}`, 'EFE'));
-    ev.on('war:overload', () => this._live() && this.banner('Cómputo saturado', W.me.team === 'ASC' ? 'Hay más unidades que capacidad: todos disparamos peor. Hace falta el datacenter.' : 'Los autómatas están fallando. Es el momento de avanzar.', 'ASC'));
+    ev.on('war:sistema', ({ team, titulo, texto }) => this._live() && this.banner(titulo, texto, team));
     ev.on('war:died', () => { this._diedT = 0; });
-    ev.on('war:end', (o) => { if (this.attract) return; this._endT = W.cine ? (o.winner === 'EFE' ? 11.5 : 8) : 3.2; this._endO = o; if (W.cine) { this.show('cine'); this.banner(this._sabFinal(o).titulo, '', o.winner); this._bT = 5; } });
-    ev.on('war:start', () => { this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this.$('banner').style.opacity = 0; this._flagsDom(); this._mapImg = null; });
+    ev.on('war:end', (o) => { if (this.attract) return; this._endT = W.cine ? (o.winner === W.sab?.ataca ? 11.5 : 8) : 3.2; this._endO = o; if (W.cine) { this.show('cine'); this.banner(this._sabFinal(o).titulo, '', o.winner); this._bT = 5; } });
+    ev.on('war:start', () => { this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this.$('banner').style.opacity = 0; this._flagsDom(); this._sisDom(); this._mapImg = null; });
     ev.on('war:vehicle', ({ v, on }) => { if (on && !this.touch) this.banner(v.asientos.length > 1 ? `${v.name}: ${v.def.puestos[W.me.asiento].n.toLowerCase()}` : v.name, ayuda(v, W.me.asiento), v.team); });
     document.addEventListener('pointerlockchange', () => {
       const locked = !!document.pointerLockElement;
@@ -167,10 +200,10 @@ export class HudSystem {
   }
 
   _live() { return !this.attract && this.screen && this.screen !== 'menu'; }
-  _flagHint(f, owner) {
+  _flagHint(f, owner, prev) {
     if (this.war.sab) return this._sabPista(f, owner);
-    if (f.kind === 'vivero') return owner === 'EFE' ? 'El Bioacero crece más rápido' : 'El Imperio se queda sin Bioacero';
-    if (f.kind === 'datacenter') return owner === 'ASC' ? 'La Comuna recupera Cómputo' : 'Los autómatas pierden Cómputo';
+    // primero lo que le cambia al que lo tomó; si no le cambia nada, lo que pierde el otro
+    for (const t of [owner, other(owner)]) { const x = this.war.sis[t].pista(f, owner, prev); if (x) return x; }
     return '';
   }
 
@@ -192,21 +225,30 @@ export class HudSystem {
   }
 
   _attract() {
-    this.attract = true; document.body.classList.remove('asc');
-    this.war.start({ map: this.sel.map, team: 'EFE', skill: 'recluta', size: this.ctx.config.quality === 'low' ? 6 : 10, spectate: true });
+    this.attract = true; const M = this.war.modelos, S = this.sel, dos = [S.team, S.rival].every((t) => M.tiene(t)) ? [S.team, S.rival] : [...bandos()]; this._viste(this._miBando());
+    if (S.map === 'fortaleza' && !dos.includes('ASC')) S.map = 'estrecho';
+    this.war.start({ map: S.map, team: dos[0], rival: dos[1], skill: 'recluta', size: this.ctx.config.quality === 'low' ? 6 : 10, spectate: true });
     this.war._foy = null;
   }
 
   _menuSync() {
-    const S = this.sel;
-    document.querySelectorAll('.side').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === S.team));
-    document.querySelectorAll('.map').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === S.map));
+    const S = this.sel, mio = this._miBando();
+    document.querySelectorAll('.side').forEach((b) => { const c = this.modo === 'camp'; b.hidden = c && !DE_CAMPANA.includes(b.dataset.t); b.setAttribute('aria-pressed', b.dataset.t === mio); });
+    document.querySelectorAll('.riv').forEach((b) => { b.hidden = b.dataset.t === mio; b.setAttribute('aria-pressed', b.dataset.t === S.rival); });
+    this.$('contra').hidden = this.modo === 'camp'; this.$('lema').textContent = FACCIONES[mio].lema; this._viste(mio);
+    document.querySelectorAll('.map').forEach((b) => { const m = MAPS.find((q) => q.id === b.dataset.m), si = this._hay(m.id); b.disabled = !si; b.setAttribute('aria-pressed', m.id === S.map); this._set(b.lastElementChild, si ? m.blurb : 'Es la fortaleza de la Comuna: tiene que ser uno de los dos bandos.'); });
     this._menuCamp(); this._armTarjeta();
   }
 
   _loading(text, fn) {
     const L = this.$('load'); L.textContent = text; L.classList.add('on');
     setTimeout(() => { try { fn(); } finally { requestAnimationFrame(() => requestAnimationFrame(() => L.classList.remove('on'))); } }, 40);
+  }
+  /** Espera a tener los modelos de esas facciones y recién ahí sigue. Si ya están, sigue en el acto. */
+  _conModelos(ts, texto, fn) {
+    const M = this.war.modelos, falta = ts.filter((t) => !M.tiene(t)); if (!falta.length) return this._loading(texto, fn);
+    const L = this.$('load'), di = (p) => { L.textContent = `Bajando a ${falta.map((t) => FACCIONES[t].name).join(' y ')}: ${Math.round(p * 100)} %`; }; di(0); L.classList.add('on');
+    M.traer(falta, di).then(() => this._loading(texto, fn), (e) => { console.error(e); L.textContent = 'No se pudieron bajar los modelos. Revisá la conexión y probá de nuevo.'; setTimeout(() => L.classList.remove('on'), 3500); });
   }
 
   _pickMap(id) {
@@ -217,16 +259,15 @@ export class HudSystem {
 
   _begin() {
     const S = this.sel; this.enCamp = false;
-    this._arranca({ map: S.map, team: S.team, skill: S.skill, size: S.size }, 'Formando escuadrones');
+    this._arranca({ map: S.map, team: S.team, rival: S.rival === S.team ? null : S.rival, skill: S.skill, size: S.size }, 'Formando escuadrones');
   }
 
   _arranca(o, texto) {
-    const S = this.sel;
-    this.attract = false; this._armArranca(); this._endT = null; this._parte = null; this._obj = null; this._obH = false;
-    document.body.classList.toggle('asc', o.team === 'ASC');
-    this._loading(texto, () => {
+    const S = this.sel; o.rival ??= o.team === 'ASC' ? 'EFE' : 'ASC';
+    this._conModelos([o.team, o.rival], texto, () => {
+      this.attract = false; this._armArranca(); this._endT = null; this._parte = null; this._obj = null; this._obH = false; this._viste(o.team);
       this.war.paused = false;
-      this.war.start(o);
+      this.war.start(o); this.war.modelos.soltar(bandos());
       this.war.me.deadT = 99; S.spawn = 'base'; this._firstSpawn = true;
       this.show('deploy');
     });
@@ -259,7 +300,7 @@ export class HudSystem {
       for (const o of opts) { const b = el(`<button class="sp"></button>`); b.textContent = (o.vehicle || o.m || o.id === 'base' ? '' : o.id + ' · ') + o.name + (o.vehicle ? { tanque: ' (tanque)', explorador: ' (explorador)', nave: ' (nave)', avion: ' (avión)' }[o.vehicle.kind] : '') + (o.ok ? '' : o.m ? ' (en combate)' : ' (en disputa)'); b.disabled = !o.ok; b.setAttribute('aria-pressed', o.id === S.spawn); b.onclick = () => { S.spawn = o.id; this._deploySync(); }; box.append(b); }
     }
     const me = W.me, why = this.$('why');
-    why.textContent = me.killer ? `Te abatió ${me.killer.name} (${me.killedHow ?? 'Fusil'})` : this._firstSpawn ? `${TEAMS[me.team].name}. Elegí clase y lugar.` : '';
+    why.textContent = me.killer ? `Te abatió ${me.killer.name} (${me.killedHow ?? 'Fusil'})` : this._firstSpawn ? `${FACCIONES[me.team].name}. Elegí clase y lugar.` : '';
     if (this.enCamp && this._obj) why.textContent += `${why.textContent ? ' ' : ''}Objetivo extra: ${this._obj.texto[0].toLowerCase() + this._obj.texto.slice(1)}${this._obj.hecho && this._obj.n > 1 ? ' (cumplido)' : this._obj.n > 1 ? ` (${this._obj.van} de ${this._obj.n})` : ''}.`;
     const t = this._firstSpawn ? 0 : Math.ceil(me.respawnT ?? 0), go = this.$('go');
     const sin = W.sab && W.tickets[me.team] <= 0; go.disabled = t > 0 || sin; go.textContent = sin ? 'Sin refuerzos: queda la última tanda' : t > 0 ? `Refuerzos en ${t}` : 'Desplegar';
@@ -268,7 +309,7 @@ export class HudSystem {
 
   _table(t) {
     const W = this.war, L = W.soldiers.filter((s) => s.team === t).sort((a, b) => b.score - a.score);
-    const e = el(`<table><caption style="color:${COL[t]}">${TEAMS[t].name}</caption><thead><tr><th>Soldado</th><th>Puntos</th><th>Bajas</th><th>Muertes</th></tr></thead><tbody></tbody></table>`);
+    const e = el(`<table><caption style="color:${COL[t]}">${FACCIONES[t].name}</caption><thead><tr><th>Soldado</th><th>Puntos</th><th>Bajas</th><th>Muertes</th></tr></thead><tbody></tbody></table>`);
     for (const s of L) e.tBodies[0].append(el(`<tr class="${s.isPlayer ? 'me' : s.squad?.mia ? 'mia' : ''} ${s.alive ? '' : 'dead'}"><td>${esc(s.name)}</td><td>${s.score}</td><td>${s.kills}</td><td>${s.deaths}</td></tr>`));
     return e;
   }
@@ -279,7 +320,7 @@ export class HudSystem {
     const F = W.sab ? this._sabFinal(o) : null;
     p.querySelector('h2').textContent = F ? F.titulo : win ? 'Victoria' : 'Derrota';
     const mm = Math.floor(o.time / 60), ss = String(Math.floor(o.time % 60)).padStart(2, '0');
-    p.querySelector('p').textContent = F ? F.texto : `${TEAMS[o.winner].name} ganó en ${mm}:${ss}, con ${W.tickets[o.winner]} refuerzos de sobra. Hiciste ${me.kills} ${me.kills === 1 ? 'baja' : 'bajas'}, ${me.caps ?? 0} ${me.caps === 1 ? 'captura' : 'capturas'}${me.levanto ? `, levantaste a ${me.levanto}` : ''} y ${me.score} puntos.`;
+    p.querySelector('p').textContent = F ? F.texto : `${FACCIONES[o.winner].name} ganó en ${mm}:${ss}, con ${W.tickets[o.winner]} refuerzos de sobra. Hiciste ${me.kills} ${me.kills === 1 ? 'baja' : 'bajas'}, ${me.caps ?? 0} ${me.caps === 1 ? 'captura' : 'capturas'}${me.levanto ? `, levantaste a ${me.levanto}` : ''} y ${me.score} puntos.`;
     const obj = this.enCamp && this._obj?.hecho, R = (this._parte = this.enCamp ? this._campFin(o) : null), U = this.$('parte'); U.hidden = !R; U.innerHTML = R ? R.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('') : '';
     this.$('carr').innerHTML = this._armFin(win, obj);
     this.$('again').textContent = !R ? 'Otra batalla' : this.C.fin ? 'Ver cómo terminó' : 'Seguir la campaña';
@@ -307,6 +348,12 @@ export class HudSystem {
   }
 
   _flagsDom() { this.$('flags').replaceChildren(...this.war.flags.map((f) => { const e = el(`<div class="fl" title="${esc(f.name)}"><i></i><b>${f.id}</b></div>`); f.dom = e; return e; })); }
+
+  /** Refuerzos y barra del sistema de cada bando, el del oeste a la izquierda. */
+  _sisDom() {
+    this._eco = {}; const [O, E] = bandos(); this.$('tkO').style.color = FACCIONES[O].claro; this.$('tkE').style.color = FACCIONES[E].claro;
+    this.$('eco').replaceChildren(...[O, E].map((t) => (this._eco[t] = el(`<div><span></span><div class="b"><i style="background:${FACCIONES[t].hud}"></i>${this.war.sis[t].marcas.map((k) => `<s style="left:${k * 100}%"></s>`).join('')}</div></div>`))));
+  }
 
   /* =========================================================== cuadro */
 
@@ -341,17 +388,17 @@ export class HudSystem {
 
   _hud(dt) {
     const W = this.war, me = W.me, $ = this.$;
-    this._set($('tkE'), W.tickets.EFE); this._set($('tkA'), W.sab ? '∞' : W.tickets.ASC); this._sabReloj(); this._escPanel(); this._caidoVe();
+    const [O, E] = bandos(); this._set($('tkO'), W.tickets[O]); this._set($('tkE'), W.sab ? '∞' : W.tickets[E]); this._sabReloj(); this._escPanel(); this._caidoVe();
     for (const f of W.flags) {
-      const i = f.dom.firstElementChild, p = Math.abs(f.prog), t = f.prog > 0 ? 'EFE' : 'ASC';
-      i.style.height = p * 100 + '%'; i.style.background = TEAMS[t].color; i.style.opacity = f.owner ? 1 : 0.65;
-      f.dom.classList.toggle('hot', f.contested || (f.count.EFE + f.count.ASC > 0 && p < 1));
+      const i = f.dom.firstElementChild, p = Math.abs(f.prog), t = f.prog > 0 ? O : E;
+      i.style.height = p * 100 + '%'; i.style.background = FACCIONES[t].color; i.style.opacity = f.owner ? 1 : 0.65;
+      f.dom.classList.toggle('hot', f.contested || (f.count[O] + f.count[E] > 0 && p < 1));
     }
-    const b = W.bio, c = W.comp, eE = $('ecE'), eA = $('ecA');
-    this._set(eE.firstElementChild, `Bioacero ${b.value.toFixed(1)}${b.tier ? ' · nivel ' + b.tier : ''}`);
-    eE.querySelector('i').style.width = b.value * 5 + '%';
-    this._set(eA.firstElementChild, `Cómputo ${c.use} / ${c.cap}${c.penalty > 0.02 ? ' saturado' : ''}`);
-    eA.querySelector('i').style.width = clamp01(c.load / 1.5) * 100 + '%'; eA.classList.toggle('over', c.penalty > 0.02);
+    for (const t of [O, E]) {
+      const b = W.sis[t].barra(), e = this._eco[t]; if (!b) continue;
+      this._set(e.firstElementChild, b.texto); e.querySelector('i').style.width = clamp01(b.k) * 100 + '%'; e.classList.toggle('over', !!b.alerta);
+    }
+    { const x = W.sis[me.team].insignia(me), q = $('sis'); if (q.hidden === !!x) q.hidden = !x; if (x) this._set(q, x); }
     // vida y armas
     const v = me.vehicle, P = W.player, wp = W.weapons;
     if (v) {
@@ -449,7 +496,7 @@ export class HudSystem {
     const f2 = big ? 2 : 1;
     for (const f of W.flags) {
       const x = clamp(X(f.x), 16 * u, n - 16 * u), y = clamp(Y(f.z), 16 * u, n - 16 * u), r = 14 * u * (big ? 0.82 : 1) * (big ? 1.15 : 1);
-      g.fillStyle = f.owner ? TEAMS[f.owner].color : '#5d6566'; g.strokeStyle = '#fff'; g.lineWidth = 2 * u; g.beginPath(); g.rect(x - r, y - r, r * 2, r * 2); g.fill(); g.stroke();
+      g.fillStyle = f.owner ? FACCIONES[f.owner].color : '#5d6566'; g.strokeStyle = '#fff'; g.lineWidth = 2 * u; g.beginPath(); g.rect(x - r, y - r, r * 2, r * 2); g.fill(); g.stroke();
       g.fillStyle = '#fff'; g.font = `700 ${r * 1.5}px "Saira Condensed",sans-serif`; g.fillText(f.id, x, y + 1);
       if (big) { g.font = `500 ${17 * u}px Saira,sans-serif`; g.lineWidth = 4 * u; g.strokeStyle = 'rgba(0,0,0,.75)'; const yy = y + r + 12 * u; g.strokeText(f.name, clamp(x, 80 * u, n - 80 * u), yy); g.fillText(f.name, clamp(x, 80 * u, n - 80 * u), yy); }
     }
@@ -480,7 +527,7 @@ export class HudSystem {
       if (!p || p.x < -30 || p.x > w + 30 || p.y < 0) continue;
       const near = Math.hypot(p.x - cx, p.y - cy) < 90, al = near ? 0.35 : 0.85, r = 11;
       p.y = Math.max(p.y, 132);
-      g.globalAlpha = al; g.fillStyle = f.owner ? TEAMS[f.owner].color : '#667072'; g.strokeStyle = '#fff'; g.lineWidth = 1.5;
+      g.globalAlpha = al; g.fillStyle = f.owner ? FACCIONES[f.owner].color : '#667072'; g.strokeStyle = '#fff'; g.lineWidth = 1.5;
       g.beginPath(); g.rect(p.x - r, p.y - r, r * 2, r * 2); g.fill(); g.stroke();
       g.fillStyle = '#fff'; g.font = '700 17px "Saira Condensed",sans-serif'; g.fillText(f.id, p.x, p.y + 1);
       g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(Math.round(d) + ' m', p.x, p.y + r + 10); g.shadowBlur = 0;
@@ -583,7 +630,7 @@ export class HudSystem {
 
   /** Avión: punto de caída de las bombas, acelerador y horizonte. */
   _miraAvion(g, v, proj, stroke, cx, cy) {
-    if (v.bando === 'EFE' && v.impacto && v.mag > 0) { const q = proj(v.impacto, 0); if (q) stroke(() => { g.beginPath(); g.arc(q.x, q.y, 14, 0, 7); g.moveTo(q.x - 3, q.y); g.lineTo(q.x + 3, q.y); g.stroke(); }, '#f0b45a', 2); }
+    if (v.bombardea && v.impacto && v.mag > 0) { const q = proj(v.impacto, 0); if (q) stroke(() => { g.beginPath(); g.arc(q.x, q.y, 14, 0, 7); g.moveTo(q.x - 3, q.y); g.lineTo(q.x + 3, q.y); g.stroke(); }, '#f0b45a', 2); }
     const x = cx - 150, y0 = cy + 60, H = 120; g.globalAlpha = 0.85;
     stroke(() => { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 - H); g.stroke(); }, 'rgba(255,255,255,.35)', 3);
     stroke(() => { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 - H * v.gas); g.stroke(); }, '#fff', 3);
@@ -641,7 +688,7 @@ export class HudSystem {
   }
 
   _touchSync() {
-    const v = this.war.me.vehicle, b = this.tb, k0 = this.war.me.asiento, k = !v ? 0 : k0 ? 3 : v.def.fija ? 3 : v.def.avion ? v.bando === 'EFE' ? 4 : 5 : v.def.fly ? 2 : 1;
+    const v = this.war.me.vehicle, b = this.tb, k0 = this.war.me.asiento, k = !v ? 0 : k0 ? 3 : v.def.fija ? 3 : v.def.avion ? v.bombardea ? 4 : 5 : v.def.fly ? 2 : 1;
     const A = this.war.accion, ac = A && !A.aviso; const he = !ac && !v && this.war.auxilio; b.use.style.display = v || ac || he || this.war.near ? 'block' : 'none'; b.or.style.display = this.war.esc ? 'block' : 'none'; b.dr.style.display = this.war.sab?.portador === this.war.me ? 'block' : 'none';
     const tu = ac ? { agarrar: 'Agarrar', plantar: 'Armar', desarmar: 'Desarmar', devolver: 'Devolver' }[A.tipo] : he ? 'Levantar' : v ? 'Bajar' : 'Subir'; if (this._tu !== tu) { this._tu = tu; b.use.textContent = tu; }
     const m2 = !v || (!k0 && !!v.municiones), p2 = !!v && v.asientos.length > 1; if (this._tm !== m2 + '' + p2) { this._tm = m2 + '' + p2; b.mu.style.display = m2 ? 'block' : 'none'; b.pu.style.display = p2 ? 'block' : 'none'; b.hu.style.display = v ? 'none' : 'block'; b.mu.style.bottom = b.pu.style.bottom = v ? '196px' : '276px'; }

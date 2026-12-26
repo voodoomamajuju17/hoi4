@@ -5,6 +5,7 @@ import { pilotear } from './aviones.js';
 import { planear, enCubierta, caminar, atropello, oficio, guardia, esquivar } from './tactica.js';
 import { artillero, acompanante, subirse } from './puestos.js';
 import { formar } from './escuadron.js';
+import { FACCIONES, other } from '../facciones/index.js';
 
 /**
  * Cerebro de los bots. Se piensa a baja frecuencia (objetivo, blanco) y se
@@ -37,7 +38,7 @@ export class Bot {
     this.view = war.factory.make(team, cls);
     war.group.add(this.view.mesh);
     this.view.mesh.visible = false;
-    const P = war.phys, surface = team === 'EFE' ? 'flesh' : 'metal';
+    const P = war.phys, surface = FACCIONES[team].vivo ? 'flesh' : 'metal';
     this.cBody = P.addCollider({ shape: 'capsule', layer: P.LAYER.ACTOR, surface, owner: this, part: 'torso', radius: 0.3, enabled: false });
     this.cHead = P.addCollider({ shape: 'sphere', layer: P.LAYER.ACTOR, surface, owner: this, part: 'head', radius: 0.17, damageScale: 2.3, enabled: false });
     this.thinkT = war.rnd() * 0.3;
@@ -45,7 +46,7 @@ export class Bot {
     this.id = name;
   }
 
-  get enemy() { return this.team === 'EFE' ? 'ASC' : 'EFE'; }
+  get enemy() { return other(this.team); }
   eye(out) { return out.set(this.pos.x, this.pos.y + (this.crouched ? 1.12 : 1.6), this.pos.z); }
 
   spawn(x, z, yaw) {
@@ -179,8 +180,8 @@ export class Bot {
 
   _act(dt) {
     const w = this.war, nav = w.world.nav, sq = this.squad, gun = BOT_GUNS[this.cls];
-    const sk = w.niveles[this.team], over = this.team === 'ASC' ? w.comp.penalty : 0;
-    const bio = this.team === 'EFE' ? w.bio.tier : 0;
+    const sk = w.niveles[this.team], over = w.sis[this.team].error;
+    const bio = w.sis[this.team].cura;
     this.regenT += dt;
     if (this.regenT > 5 && this.hp < 100) this.hp = Math.min(100, this.hp + dt * (7 + (bio >= 2 ? 8 : 0) + (bio >= 3 ? 10 : 0)));
     if (this.reloadT > 0) { this.reloadT -= dt; if (this.reloadT <= 0) this.mag = this.cls === 'apoyo' ? 80 : this.cls === 'tirador' ? 5 : 30; }
@@ -247,7 +248,7 @@ export class Bot {
       if (d > 0.8) { llega = this.wander; speed = 3.4; } else this.crouched = this.wander.t % 5 > 3.4 && (this.id.length & 1) === 0;
     } else {
       this._camino(goal, sq, dGoal); mx = _p.x; mz = _p.z;
-      if (dGoal > 16 || w.time < (this.avanzaT ?? 0)) { this.sprinting = true; speed = 6.1; }
+      if (dGoal > 16 || w.time < (this.avanzaT ?? 0)) { this.sprinting = true; speed = w.sis[this.team]?.marcha?.(this, 6.1) ?? 6.1; }
       if (J?.lento) { this.sprinting = false; speed = 3.1; }
     }
     if (llega) {
@@ -317,7 +318,7 @@ export class Bot {
     this.eye(_a);
     const tv = Math.hypot(T.vel.x, T.vel.z), mv = Math.hypot(this.vel.x, this.vel.z);
     let s = sk.sigma * gun.k * lerp(1.5, 0.75, clamp01(this.seenT / 2.2)) * (1 + tv * 0.09 + mv * 0.08) * (this.crouched ? 0.8 : 1) * (1 + over * 0.9) * (1 + this.supr * 0.7) * (ciego ? 1.7 : 1);
-    if (this.team === 'ASC') s *= 0.9 * (1 - (w.comp.bonus ?? 0));
+    s *= w.sis[this.team].pulso;
     if (T.isPlayer) s *= 1.18;
     if (this.vet) s *= 1 - 0.09 * this.vet;
     const g = () => (w.rnd() + w.rnd() + w.rnd() - 1.5) * 1.15;
@@ -346,7 +347,7 @@ export class Bot {
     const v = this.vehicle, w = this.war, c = v.ctrl;
     this.pos.copy(v.pos); this.vel.copy(v.vel); this.yaw = v.yaw;
     const T = this.target?.alive ? this.target : null;
-    const sk = w.niveles[this.team], over = this.team === 'ASC' ? w.comp.penalty : 0;
+    const sk = w.niveles[this.team], over = w.sis[this.team].error;
     if (T && this.lostT < 0.3) this.seenT += dt; else if (this.lostT > 1.5) this.seenT = 0;
     if (v.def.avion) return pilotear(this, dt, v, c, T, sk, over);
     if (v.def.fly) return this._pilot(dt, v, c, T, sk, over);

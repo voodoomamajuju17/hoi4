@@ -104,14 +104,14 @@ def escudo(o, poli, y, g, m, canto, hueco=None, inclina=0., x=0.):
         P = [(p[0] * s, p[1]) for p in poli]; P = P if s < 0 else P[::-1]
         z0 = min(p[1] for p in poli); f = lambda p, d: (p[0] + x, y + d - (p[1] - z0) * math.tan(math.radians(inclina)), p[1])
         a = [f(p, 0) for p in P]; k = len(P); c = V(P).mean(0); q = [f((p[0] + (c[0] - p[0]) * .06, p[1] + (c[1] - p[1]) * .06), g) for p in P]; b = [f(p, g * .6) for p in P]
-        cerrar(o, a + b + q, [tuple(range(k)), tuple(2 * k + i for i in range(k))[::-1]] + [(r * k + i, r * k + (i + 1) % k, (r + 1) * k + (i + 1) % k, (r + 1) * k + i) for r in (0, 1) for i in range(k)], m)
+        cerrar(o, a + b + q, [tuple(range(k))[::-1], tuple(2 * k + i for i in range(k))] + [(r * k + i, r * k + (i + 1) % k, (r + 1) * k + (i + 1) % k, (r + 1) * k + i) for r in (0, 1) for i in range(k)], m)
         o.tubo([f(p, g * .3) for p in P + P[:1]], g * .62, canto, 8)
 
 
 def hoja(o, q, m, e=.03, ch=.01):
     """Chapa maciza sobre un cuadrilátero, con espesor e hacia los dos lados y la cara de afuera achaflanada."""
     q = V(q, float); n = np.cross(q[1] - q[0], q[2] - q[0]); n /= np.linalg.norm(n); c = q.mean(0); k = len(q); d = q - c; d = d * (1 - ch / np.linalg.norm(d, axis=1, keepdims=True))
-    v = np.concatenate([c + d - n * e / 2, q - n * e * .2, q + n * e * .2, c + d + n * e / 2]); cerrar(o, v, [tuple(range(k)), tuple(3 * k + i for i in range(k))[::-1]] + [(r * k + i, r * k + (i + 1) % k, (r + 1) * k + (i + 1) % k, (r + 1) * k + i) for r in range(3) for i in range(k)], m)
+    v = np.concatenate([c + d - n * e / 2, q - n * e * .2, q + n * e * .2, c + d + n * e / 2]); cerrar(o, v, [tuple(range(k))[::-1], tuple(3 * k + i for i in range(k))] + [(r * k + i, r * k + (i + 1) % k, (r + 1) * k + (i + 1) % k, (r + 1) * k + i) for r in range(3) for i in range(k)], m)
 
 
 # == EFE ====================================================================================================

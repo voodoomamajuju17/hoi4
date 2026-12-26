@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { separar } from '../battle/modelos.js';
 import { Assembly } from './geometry.js';
 import { buildOptic, buildMiniReflex } from './parts.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /**
  * Las seis armas. La malla sale de tools/modelos/armas.py (una por bando, mismas medidas); acá están los puntos que usa la
@@ -72,36 +73,44 @@ export function armarVisor(id) {
   return { asm, optica: o, x, sight: [x, y, o.lensZ] };
 }
 
-/** Mallas de los dos bandos sobre el mismo esqueleto: se cuelgan juntas y se ve la del bando del jugador. */
+/** Las armas y los brazos en primera persona, con la malla de la facción que esté puesta. Todas comparten medidas y nombres de piezas. */
 export class Pieles {
-  constructor(modelos) {
-    this.modelos = modelos; this.bando = 'EFE'; this.lista = []; this.tris = 0;
-    this.geos = { EFE: separar(modelos.m.EFE_armas), ASC: separar(modelos.m.ASC_armas) };
-    this.mat = {
-      EFE: modelos.material('EFE_armas', { glow: modelos.brillo.EFE, luz: 0xffb648 }),
-      ASC: modelos.material('ASC_armas', { glow: modelos.brillo.ASC }),
-    };
+  constructor(modelos, bando = 'EFE') {
+    this.modelos = modelos; this.bando = bando; this.lista = []; this.tris = 0; this.geos = {}; this.A = null;
+    this._abre(bando);
+  }
+
+  _abre(b) {
+    if (this.geos[b]) return this.geos[b];
+    const M = this.modelos.m[b + '_armas']; if (!M) throw new Error('faltan las armas de ' + b);
+    return (this.geos[b] = separar(M));
+  }
+
+  _material(brazo) {
+    const b = this.bando, A = brazo ? null : this.A, o = { glow: this.modelos.brillo[b], luz: FACCIONES[b].luzArmas };
+    return this.modelos.material(b + '_armas', A?.color ? { ...o, variante: '-' + A.n, color: A.color, rug: A.rug } : o);
   }
 
   poner(padre, clave, ex = 1, ey = ex, ez = ex) {
-    for (const b of ['EFE', 'ASC']) {
-      const g = this.geos[b][clave];
-      if (!g) throw new Error('falta la pieza ' + b + ' ' + clave);
-      const m = new THREE.Mesh(g, this.mat[b]);
-      m.name = b + '-' + clave; m.userData.base = g; m.scale.set(ex, ey, ez);
-      // recibe la sombra del mundo pero no la tira; siempre está delante de la cámara
-      m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; m.visible = b === this.bando;
-      padre.add(m); this.lista.push(m);
-      this.tris += g.index.count / 6;
-    }
+    const g = this.geos[this.bando][clave]; if (!g) throw new Error('falta la pieza ' + this.bando + ' ' + clave);
+    const brazo = clave.startsWith('brazo'), m = new THREE.Mesh(g, this._material(brazo));
+    m.name = 'piel-' + clave; Object.assign(m.userData, { base: g, clave, brazo }); m.scale.set(ex, ey, ez);
+    // recibe la sombra del mundo pero no la tira; siempre está delante de la cámara
+    m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false;
+    padre.add(m); this.lista.push(m); this.tris += g.index.count / 3;
   }
 
-  /** Acabado de las armas (no de los brazos): un tinte sobre el material de cada bando. */
-  acabado(A) {
-    for (const m of this.lista) { if (m.name.includes('-brazo')) continue; const b = m.name.slice(0, 3); m.material = A?.color ? (this.mat[b + A.n] ??= this.modelos.material(b + '_armas', { glow: this.modelos.brillo[b], luz: b === 'EFE' ? 0xffb648 : 0xffffff, variante: '-' + A.n, color: A.color, rug: A.rug })) : this.mat[b]; }
-  }
+  /** Acabado de las armas (no de los brazos): un tinte sobre el material de la facción. */
+  acabado(A) { this.A = A; for (const m of this.lista) m.material = this._material(m.userData.brazo); }
 
-  vestir(bando) { this.bando = bando; for (const m of this.lista) m.visible = m.name.startsWith(bando); }
+  /** Cambia de facción. Devuelve false si ya estaba puesta. */
+  vestir(bando) {
+    if (bando === this.bando) return false;
+    const G = this._abre(bando), antes = this.bando; this.bando = bando;
+    for (const m of this.lista) { m.geometry = m.userData.base = G[m.userData.clave]; m.material = this._material(m.userData.brazo); }
+    for (const k in this.geos[antes]) this.geos[antes][k].dispose(); delete this.geos[antes];
+    return true;
+  }
 
   dispose() { for (const b in this.geos) for (const k in this.geos[b]) this.geos[b][k].dispose(); }
 }

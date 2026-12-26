@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { rocaColision } from './naturaleza.js';
 import { Detalles } from './detalles.js';
 import { bunker } from './fortificaciones.js';
+import { FACCIONES, deLado } from '../facciones/index.js';
 
 /**
  * Kit de construcción. Los mapas llaman a estos métodos y cada pieza aporta a
@@ -20,18 +21,11 @@ export const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) 
 const SURF = {
   concrete: 'concrete', dark: 'concrete', plaster: 'plaster', brick: 'concrete', metal: 'metal', rust: 'metal', corr: 'metal', corrR: 'metal', corrB: 'metal',
   corrG: 'metal', white: 'metal', red: 'metal', green: 'metal', black: 'metal', wood: 'wood', plank: 'wood', burlap: 'sand', rock: 'concrete', asphalt: 'concrete', glass: 'glass', ice: 'glass', bark: 'wood',
-  chapaB: 'metal', chapaR: 'metal', chapaG: 'metal', piso: 'metal', pisoO: 'metal', negro: 'metal',
+  purpura: 'metal', bronce: 'metal', chapaB: 'metal', chapaR: 'metal', chapaG: 'metal', piso: 'metal', pisoO: 'metal', negro: 'metal',
 };
 
-/** Unidades destruidas del mapa. giros: huesos torcidos; cajas: colisión [x, z, ancho, alto, largo] con el frente en −z. */
-const RESTOS = {
-  tanqueE: { modelo: 'EFE_tanque', y: -0.16, inclina: [0.03, 0.05], giros: { torre: [0, 0.9, 0], canon: [-0.12, 0, 0] }, cajas: [[0, 0, 3.4, 1.7, 6.2], [0, 0.2, 2, 2.5, 2.4]] },
-  tanqueA: { modelo: 'ASC_tanque', y: -0.2, inclina: [-0.03, -0.06], giros: { torreta: [0.05, -1.9, 0.09], elevacion: [-0.16, 0, 0] }, cajas: [[0, 0, 3.3, 1.7, 5.8], [0, 0.2, 2, 2.5, 2.4]] },
-  exploradorE: { modelo: 'EFE_explorador', y: -0.18, inclina: [0.02, -0.09], giros: { arma: [-0.3, 2.2, 0] }, cajas: [[0, 0, 2.2, 1.7, 4.7]] },
-  exploradorA: { modelo: 'ASC_explorador', y: -0.2, inclina: [0.05, 0.1], giros: { turret: [0, 1.2, 0], elevation: [-0.4, 0, 0] }, cajas: [[0, 0, 2.1, 1.6, 4.3]] },
-  nave: { modelo: 'EFE_nave', y: 0.55, inclina: [-0.13, 0.3], giros: { motor_D: [0.9, 0, 0], motor_I: [0.3, 0, 0] }, cajas: [[0, 0, 1.8, 1.4, 6.6]] },
-};
-const RESTOS_TIERRA = ['tanqueA', 'exploradorE', 'tanqueE', 'exploradorA'];
+/** Unidades destruidas del mapa, de las dos facciones que pelean. */
+const RESTOS_TIERRA = [['este', 'tanque'], ['oeste', 'explorador'], ['oeste', 'tanque'], ['este', 'explorador']];
 
 export class Kit {
   constructor(terrain, seed) {
@@ -304,9 +298,20 @@ export class Kit {
   /** Resto quemado de una unidad: la malla la pone World con el modelo del mod, acá va la colisión. */
   wreck(x, z, yaw = 0, unidad = null) {
     if (!this.building) return;
-    const R = RESTOS[unidad ?? RESTOS_TIERRA[this.wrecks.length % RESTOS_TIERRA.length]], y = this.y(x, z) + R.y;
+    const [lado, pieza] = unidad ? ['oeste', unidad] : RESTOS_TIERRA[this.wrecks.length % RESTOS_TIERRA.length], t = deLado(lado), R = { ...FACCIONES[t].restos[pieza], modelo: t + '_' + pieza }, y = this.y(x, z) + R.y;
     this.wrecks.push({ R, x, y, z, yaw });
     for (const [lx, lz, w, h, d] of R.cajas) { const [cx, cz] = this.frame(x, z, yaw)(lx, lz); this.box('rust', cx, y, cz, w, h, d, yaw, { invisible: true }); }
+  }
+
+  /** Vexillum: asta, travesaño con el paño colgando y remate de bronce. */
+  estandarte(x, z, yaw, pano) {
+    const y = this.y(x, z), F = this.frame(x, z, yaw), O = { collide: false, nav: false };
+    this.cyl('dark', x, y - 0.2, z, 0.28, 0.24, 0.5, 14, { nav: false });
+    this.cyl('wood', x, y, z, 0.05, 0.045, 5.2, 10, { nav: false });
+    this.box('bronce', x, y + 4.55, z, 1.5, 0.07, 0.07, yaw, O);
+    const [px, pz] = F(0, -0.05); this.box(pano, px, y + 2.5, pz, 1.25, 2.05, 0.03, yaw, O); this.box('bronce', px, y + 2.42, pz, 1.25, 0.09, 0.04, yaw, O);
+    this.geo('bronce', new THREE.SphereGeometry(0.13, 12, 8), mat4(x, y + 5.3, z), { collide: false });
+    for (const s of [-1, 1]) this.geo('bronce', new THREE.BoxGeometry(0.55, 0.2, 0.04), mat4(...((q) => [q[0], y + 5.5, q[1]])(F(s * 0.3, 0)), 0, yaw, s * 0.45), { collide: false });
   }
 
   mast(x, z, h = 22) {
@@ -469,7 +474,8 @@ export class Kit {
     this.lights.push({ x: cx, y: fy + 3.4, z: cz, color: 0x8dff5a, i: 24, range: 22 });
   }
 
-  base(team, x, z, yaw) {
+  base(lado, x, z, yaw) {
+    const team = FACCIONES[deLado(lado)];
     const F = this.frame(x, z, yaw);
     this.pad(x, z, 24, 24, yaw, null, 14);
     const P = (lx, lz) => { const [a, b] = F(lx, lz); return [a, b]; };
@@ -477,14 +483,18 @@ export class Kit {
     if (this.building) {
       const [hx, hz] = P(0, 19);
       this.cyl('dark', hx, y - 0.5, hz, 7.2, 7, 0.65, 28, { nav: false });
-      this.geo(team === 'EFE' ? 'glowG' : 'glowR', new THREE.TorusGeometry(5.4, 0.1, 5, 40), mat4(hx, y + 0.17, hz, Math.PI / 2), { collide: false });
+      this.geo(team.helipuerto, new THREE.TorusGeometry(5.4, 0.1, 5, 40), mat4(hx, y + 0.17, hz, Math.PI / 2), { collide: false });
       this.slabs.push({ x: hx, z: hz, hx: 5, hz: 5, yaw: 0, y: y + 0.15 });
     }
-    if (team === 'EFE') {
+    if (team.base === 'cabanas') {
       const [ax, az] = P(-17, 2);
       this.house({ x: ax, z: az, w: 11, d: 8, yaw: yaw + Math.PI / 2, mat: 'plank', trim: 'wood', roof: 'gable', doors: 'nsew' });
       const [bx, bz] = P(17, 4);
       this.house({ x: bx, z: bz, w: 9, d: 7, yaw: yaw + Math.PI / 2, mat: 'plank', trim: 'wood', roof: 'gable', doors: 'nsew' });
+    } else if (team.base === 'castro') {
+      // cuarteles de legión: revoque claro, techo de tejas y estandartes a los lados del camino
+      for (const [lx, lz, w, d] of [[-17, 2, 11, 8], [17, 4, 9, 7]]) { const [a, b] = P(lx, lz); this.house({ x: a, z: b, w, d, yaw: yaw + Math.PI / 2, mat: 'plaster', trim: 'purpura', roof: 'gable', doors: 'nsew' }); }
+      if (this.building) for (const lx of [-9.5, 9.5]) for (const lz of [-19, -11]) this.estandarte(...P(lx, lz), yaw, team.marca);
     } else {
       for (const [lx, lz, l, m] of [[-18, 8, 0, 'white'], [-18, 4.9, 0, 'corrR'], [-18, 6.4, 1, 'corrR'], [18, 9, 0, 'white'], [18, 5.9, 0, 'corrR'], [18, 0, 0, 'corr']]) {
         const [cx, cz] = P(lx, lz);

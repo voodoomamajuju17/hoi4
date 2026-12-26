@@ -9,6 +9,10 @@ VEHICULOS = {
     'ASC_explorador': ('ASC_centinela', dict(casco=['hull'], largo=4.6, lod=((9000, 4000), (.02, .06)))),
     'EFE_avion': ('EFE_apoyo_cercano', dict(casco=['hull'], largo=8.8, vuela=True, lod=((8000, 3000), (.015, .03)))),
     'ASC_avion': ('ASC_caza', dict(casco=['hull'], largo=10.4, vuela=True, lod=((6000, 2600), (.015, .03)))),
+    'NRE_tanque': ('NRE_tanque_medio', dict(casco=['hull'], largo=6.6, lod=((12000, 4500), (.02, .06)))),
+    'NRE_explorador': ('NRE_motorizada', dict(casco=['hull'], largo=4.9, lod=((9000, 3500), (.02, .06)))),
+    'NRE_nave': ('NRE_apoyo_cercano', dict(casco=['hull'], largo=7.6, vuela=True, lod=((8000, 3000), (.015, .03)))),
+    'NRE_avion': ('NRE_caza', dict(casco=['hull'], largo=9.6, vuela=True, lod=((7000, 2800), (.015, .03)))),
     # la fortaleza 'Dialéctica' por afuera: el nivel de adentro va en la misma escala (casco de 118 m)
     'ASC_fortaleza': ('ASC_fortaleza', dict(casco=['hull'], largo=118, lod=((36000, 9000), (.01, .03)))),
     'ASC_nave': ('ASC_apoyo_cercano', dict(casco=['hull'], largo=6.6, vuela=True, lod=((6000, 2500), (.015, .05)))),
@@ -21,12 +25,13 @@ ART = dict(hips=(None, 0, .98, 0), chest=('hips', 0, 1.1, 0), head=('chest', 0, 
 ART_EFE = dict(ART, faR=('hips', .1, 1.02, -.085), faL=('hips', -.1, 1.02, -.085), fpR=('hips', .085, 1.02, .1), fpL=('hips', -.085, 1.02, .1))
 OBRAS = {'ASC_' + c: ('ASC_automata', c, dict(ART, tira=('chest', 0, 1.46, .18)), dict(desde=1, lod=((14000, 4000, 1000), (.004, .025, .08)))) for c in ('asalto', 'antitanque', 'apoyo', 'tirador')}
 OBRAS.update({'EFE_' + c: ('EFE_infantes', c, ART_EFE, dict(desde=1, lod=((16000, 4600, 1300), (.004, .025, .08)))) for c in ('asalto', 'antitanque', 'apoyo', 'tirador')})
-TEXTURAS['ASC_automata'] = TEXTURAS['EFE_infantes'] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
+OBRAS.update({'NRE_' + c: ('NRE_legionarios', c, ART_EFE, dict(desde=1, lod=((16000, 4600, 1300), (.004, .025, .08)))) for c in ('asalto', 'antitanque', 'apoyo', 'tirador')})
+TEXTURAS['NRE_legionarios'] = TEXTURAS['ASC_automata'] = TEXTURAS['EFE_infantes'] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
 for _n in ('EFE_tanque_medio', 'EFE_motorizada', 'EFE_caza', 'EFE_apoyo_cercano'): TEXTURAS[_n] = dict(vetas=9)
 # armas fijas (fijas.py): la torre gira sobre el origen; caño y culata comparten el muñón, a la altura y avance de cada una
 ART_FIJAS = {b: {p: dict(base=(None, 0, 0, 0), torre=('base', 0, 0, 0), canon=('torre', 0, z, -y), culata=('canon', 0, z, -y)) for p, (z, y) in e.items()} for b, e in
-             dict(EFE=dict(mg=(1.18, .06), obus=(1.3, .12), aa=(1.42, 0.)), ASC=dict(mg=(1.2, .06), obus=(1.42, .05), aa=(1.5, 0.))).items()}
+             dict(EFE=dict(mg=(1.18, .06), obus=(1.3, .12), aa=(1.42, 0.)), ASC=dict(mg=(1.2, .06), obus=(1.42, .05), aa=(1.5, 0.)), NRE=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.44, 0.))).items()}
 OBRAS.update({f'{b}_{p}': (f'{b}_fijas', p, a, dict(desde=1, lod=((15000, 5200, 1700), (.004, .02, .06)))) for b in ART_FIJAS for p, a in ART_FIJAS[b].items()})
-for _n in ('EFE_fijas', 'ASC_fijas'): TEXTURAS[_n] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
-ARMAS = {'EFE_armas': ('EFE_armas', {}), 'ASC_armas': ('ASC_armas', {})}
+for _n in ('EFE_fijas', 'ASC_fijas', 'NRE_fijas'): TEXTURAS[_n] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
+ARMAS = {'EFE_armas': ('EFE_armas', {}), 'ASC_armas': ('ASC_armas', {}), 'NRE_armas': ('NRE_armas', {})}
 for _n in ARMAS: TEXTURAS[_n] = dict(em_en_orm=True, lado=2048, q=82)

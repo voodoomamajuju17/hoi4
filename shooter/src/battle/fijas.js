@@ -151,7 +151,7 @@ export function buscarPuesto(bot) {
 
 /** El bot en el puesto: apunta, tira y decide cuándo irse. */
 export function servir(bot, dt) {
-  const v = bot.vehicle, w = bot.war, c = v.ctrl, sk = w.niveles[bot.team], over = bot.team === 'ASC' ? w.comp.penalty : 0;
+  const v = bot.vehicle, w = bot.war, c = v.ctrl, sk = w.niveles[bot.team], over = w.sis[bot.team].error;
   v.asiento(bot.pos); bot.vel.set(0, 0, 0); bot.yaw = v.turretYaw; bot.aimPitch = v.def.indirecto ? 0 : v.gunPitch * 0.4; bot.sprinting = bot.crouched = false;
   bot.regenT += dt; bot.puestoN = (bot.puestoN ?? 0) + dt;
   c.fire = false;
@@ -193,7 +193,7 @@ export function ubicar(kit, map, terrain) {
   const cajas = kit.nav.filter((o) => o.y1 - o.y0 > 0.4);
   const dist = (o, x, z) => { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z, a = Math.abs(dx * c - dz * s) - o.hx, b = Math.abs(dx * s + dz * c) - o.hz; return Math.hypot(Math.max(a, 0), Math.max(b, 0)); };
   const local = (B, lx, lz) => { const c = Math.cos(B.yaw), s = Math.sin(B.yaw); return [B.x + lx * c + lz * s, B.z - lx * s + lz * c]; };
-  for (const t of ['EFE', 'ASC']) for (const [a, b, r] of [[-8, -8, 5], [8, -8, 5], [0, -8, 5], [0, 19, 7.4], [5, 1, 3]]) { const [x, z] = local(map.bases[t], a, b); fijo.push({ x, z, r }); }
+  for (const t of ['oeste', 'este']) for (const [a, b, r] of [[-8, -8, 5], [8, -8, 5], [0, -8, 5], [0, 19, 7.4], [5, 1, 3]]) { const [x, z] = local(map.bases[t], a, b); fijo.push({ x, z, r }); }
   // grilla de 8 m: cada celda sabe qué cajas puede tener a menos de 8 m, así no hay que mirarlas todas
   const G = new Map(), clave2 = (x, z) => (Math.floor(x / 8) + 512) * 1024 + Math.floor(z / 8) + 512, NADA = [];
   for (const o of cajas) { const R = o.hx + o.hz + 8; for (let i = Math.floor((o.x - R) / 8); i <= Math.floor((o.x + R) / 8); i++) for (let j = Math.floor((o.z - R) / 8); j <= Math.floor((o.z + R) / 8); j++) { const k = (i + 512) * 1024 + j + 512; let l = G.get(k); if (!l) G.set(k, (l = [])); l.push(o); } }
@@ -220,7 +220,7 @@ export function ubicar(kit, map, terrain) {
     kit.nav.push({ x: best.x, z: best.z, hx: h, hz: h, yaw, y0: best.y, y1: best.y + 1.3 });
     return best;
   };
-  for (const [t, o] of [['EFE', 'ASC'], ['ASC', 'EFE']]) {
+  for (const [t, o] of [['oeste', 'este'], ['este', 'oeste']]) {
     const B = map.bases[t], E = map.bases[o];
     rampas[t] = rampa(kit, map, terrain, B, cajas, dist, local, parejo, libre, fijo);
     const frente = Math.atan2(-(E.x - B.x), -(E.z - B.z));
@@ -229,13 +229,13 @@ export function ubicar(kit, map, terrain) {
   }
   const medio = map.flags.reduce((a, f) => a + Math.abs(f.x), 0) / map.flags.length;
   map.flags.forEach((f, i) => {
-    const lado = f.x < 0 ? 'EFE' : 'ASC', centro = Math.abs(f.x) < medio * 0.4;
-    for (const t of centro ? ['EFE', 'ASC'] : [lado]) {
-      const E = map.bases[t === 'EFE' ? 'ASC' : 'EFE'], yaw = Math.atan2(-(E.x - f.x), -(E.z - f.z));
+    const lado = f.x < 0 ? 'oeste' : 'este', centro = Math.abs(f.x) < medio * 0.4;
+    for (const t of centro ? ['oeste', 'este'] : [lado]) {
+      const E = map.bases[t === 'oeste' ? 'este' : 'oeste'], yaw = Math.atan2(-(E.x - f.x), -(E.z - f.z));
       poner('mg', f.x - Math.sin(yaw) * (centro ? 5 : 3), f.z - Math.cos(yaw) * (centro ? 5 : 3), 4, 15, yaw, t, 1.9, f.id);
-      if (!centro && i % 2 === (t === 'EFE' ? 0 : 1)) poner('aa', f.x, f.z, 8, 20, yaw, t, 2.6, f.id);
+      if (!centro && i % 2 === (t === 'oeste' ? 0 : 1)) poner('aa', f.x, f.z, 8, 20, yaw, t, 2.6, f.id);
     }
-    if (centro) { const t = map.seed % 2 ? 'EFE' : 'ASC'; poner('obus', f.x, f.z, 10, 24, Math.atan2(f.x - map.bases.EFE.x, f.z - map.bases.EFE.z) + (t === 'EFE' ? 0 : Math.PI), t, 3.2, f.id); }
+    if (centro) { const t = map.seed % 2 ? 'oeste' : 'este'; poner('obus', f.x, f.z, 10, 24, Math.atan2(f.x - map.bases.oeste.x, f.z - map.bases.oeste.z) + (t === 'oeste' ? 0 : Math.PI), t, 3.2, f.id); }
   });
   const fortines = fortificar(kit, map, terrain, { libre, parejo, campo, fijo }, L);
   return { fijas: L, rampas, fortines };

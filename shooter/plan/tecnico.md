@@ -2,7 +2,9 @@
 
 El plan para leer está en `guerra.html`. Acá va lo que hay que tocar en el código, etapa por etapa. La batalla sigue siendo la de `src/battle/`; el mapa del mundo le pasa condiciones y recibe un resultado.
 
-## 1. Cualquiera contra cualquiera
+## 1. Cualquiera contra cualquiera (hecha)
+
+Quedó en `src/facciones/`: una ficha por facción y `index.js` con la pareja que pelea. La etiqueta de la facción sigue siendo la del equipo (`s.team`), y dos facciones distintas siempre son enemigas; por eso en lugar de `A` y `B` hay oeste y este (`bandos()`). Una batalla entre dos ejércitos de la misma facción no está contemplada. Lo de abajo es el plan original.
 
 Hoy `'EFE'` y `'ASC'` están escritos a mano en 27 archivos; los que más tienen son `war.js`, `sabotaje.js`, `campana.js`, `arsenal.js` y `hud/index.js`. Son dos cosas mezcladas: el **bando** (quién ataca, qué base usa, qué refuerzos gasta) y la **facción** (nombre, modelos, voces, sistema propio).
 

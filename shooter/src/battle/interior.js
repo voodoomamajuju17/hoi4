@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clamp } from './noise.js';
 import { PISO } from './fortaleza.js';
+import { FACCIONES, deLado } from '../facciones/index.js';
 
 /**
  * Lo que hace andar un mapa de interior: luz de las lámparas horneada en un volumen 3D, puertas automáticas, carteles,
@@ -161,8 +162,8 @@ export class Interior {
   _adornos() {
     const M = this.w.modelos;
     for (const a of this.kit.adornos) {
-      const l = new THREE.LOD(), mat = M.material(M.m[a.modelo].tex, { glow: { value: 1 }, variante: '-parado', luz: a.modelo[0] === 'A' ? 0xff5a48 : 0x9dff6a });
-      for (const [lod, d] of [[0, 0], [1, 20], [2, 55]]) { const m = new THREE.Mesh(M.quieta(a.modelo, lod, {}), mat); m.userData.shared = true; l.addLevel(m, d); }
+      const [lado, pieza] = a.modelo.split('_'), t = deLado(lado), n = t + '_' + pieza, l = new THREE.LOD(), mat = M.material(M.m[n].tex, { glow: { value: 1 }, variante: '-parado', luz: FACCIONES[t].aire.luz });
+      for (const [lod, d] of [[0, 0], [1, 20], [2, 55]]) { const m = new THREE.Mesh(M.quieta(n, lod, {}), mat); m.userData.shared = true; l.addLevel(m, d); }
       const b = l.levels[0].object.geometry; b.computeBoundingBox(); l.position.set(a.x, a.y - b.boundingBox.min.y, a.z); l.rotation.y = a.yaw; this.grupo.add(l);
     }
 

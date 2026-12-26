@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp } from './noise.js';
+import { FACCIONES, modelosDe } from '../facciones/index.js';
 
 /**
  * Unidades del mod 2100 Meganations (ver tools/modelos/convertir.py).
@@ -99,11 +100,26 @@ export function separar(M) {
 }
 
 export class Modelos {
-  constructor(base = 'modelos/') { this.base = base; this.m = {}; this.tex = {}; this.mat = {}; this.brillo = { EFE: { value: 1.4 }, ASC: { value: 3.2 } }; }
+  constructor(base = 'modelos/') { this.base = base; this.m = {}; this.tex = {}; this.mat = {}; this.brillo = {}; for (const t in FACCIONES) this.brillo[t] = { value: FACCIONES[t].brillo.armas }; }
+
+  /** Si ya está bajado todo lo de una facción. */
+  tiene(t) { return modelosDe(t).every((n) => this.m[n] && this.tex[this.m[n].tex]); }
+
+  /** Baja todo lo de las facciones pedidas. */
+  async traer(ts, avance) { this.van ??= {}; const k = ts.join(); try { await (this.van[k] ??= this.cargar(ts.flatMap(modelosDe), avance)); } finally { delete this.van[k]; } }
+
+  /** Suelta mallas, texturas y materiales de las facciones que no están en `ts`: solo queda en memoria lo que pelea. */
+  soltar(ts) {
+    const fuera = (n) => n.slice(0, 3) in FACCIONES && !ts.includes(n.slice(0, 3)) && !n.endsWith('_fortaleza');
+    for (const n in this.m) if (fuera(n)) { for (const g of this.m[n].geos) g.dispose(); delete this.m[n]; }
+    for (const k in this.quietas) if (fuera(k)) { this.quietas[k].dispose(); delete this.quietas[k]; }
+    for (const k in this.mat) if (fuera(k)) { this.mat[k].dispose(); delete this.mat[k]; }
+    for (const t in this.tex) if (fuera(t)) { for (const x of Object.values(this.tex[t])) x.dispose(); delete this.tex[t]; }
+  }
 
   async cargar(nombres, avance) {
     let k = 0;
-    const falta = nombres.filter((n) => !this.m[n]);
+    const falta = nombres.filter((n) => !this.m[n]), otros = nombres.filter((n) => this.m[n] && !this.tex[this.m[n].tex]);
     const una = async (n) => {
       const r = await fetch(this.base + n + '.json');
       if (!r.ok) throw new Error('no se pudo bajar el modelo ' + n);
@@ -114,7 +130,7 @@ export class Modelos {
       avance?.(++k / (falta.length * 1.6));
     };
     await Promise.all(falta.map(una));
-    const T = [...new Set(falta.map((n) => this.m[n].tex))].filter((t) => !this.tex[t]);
+    const T = [...new Set([...falta, ...otros].map((n) => this.m[n].tex))].filter((t) => !this.tex[t]);
     let q = 0;
     await Promise.all(T.map(async (t) => {
       const [c, n, m] = await Promise.all(['c', 'n', 'm'].map((s) => this._img(t + '_' + s + '.webp', s === 'c')));

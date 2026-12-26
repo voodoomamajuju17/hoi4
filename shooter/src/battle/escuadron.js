@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp, clamp01, lerp, angDiff } from './noise.js';
+import { FACCIONES, porBando } from '../facciones/index.js';
 
 /**
  * TU ESCUADRÓN — tres bots que van con el jugador y le hacen caso, los heridos que se pueden levantar y el golpe cuerpo a cuerpo.
@@ -9,30 +10,17 @@ import { clamp, clamp01, lerp, angDiff } from './noise.js';
  */
 export const HERIDO = { jugador: 18, espera: 20, cura: 3.2, apoyo: 1.7, vida: 55, alcance: 2.3 };
 /** De esto no se vuelve: explosiones grandes, choques y las defensas de la base. */
-const SIN_VUELTA = new Set(['Cañón', 'Cohete', 'Explosión', 'Vehículo', 'Artillería', 'Bomba', 'Misil', 'Atropello', 'Accidente', 'Defensa de la base', 'Repliegue', 'Carga de Bioacero', 'Caída de la fortaleza']);
+const SIN_VUELTA = new Set(['Cañón', 'Cohete', 'Explosión', 'Vehículo', 'Artillería', 'Bomba', 'Misil', 'Atropello', 'Accidente', 'Defensa de la base', 'Repliegue', 'Carga de Bioacero', 'Carga de demolición', 'Caída de la fortaleza']);
 const LEJOS = 85, CERCA = 55;                          // a partir de acá el escuadrón pelea por su cuenta hasta que te acerques
 const PUESTO = [[-2.8, 2.2], [2.9, 2.6], [0.5, 5.2]];  // formación en marcha: al costado y atrás
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _p = new THREE.Vector3(), _e = new THREE.Euler(), _q = { x: 0, z: 0 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-/** Lo que contestan por radio. {x} es el nombre del lugar o del blanco. */
-const RADIO = {
-  EFE: {
-    sigue: ['Vamos con vos.', 'Detrás tuyo.', 'Te seguimos.'], punto: ['Vamos a {x}.', 'Tomamos {x}.', 'En marcha a {x}.'], defiende: ['Aguantamos {x}.', '{x} no se entrega.'],
-    aca: ['Cubrimos acá.', 'Nos quedamos.', 'Posición tomada.'], ataca: ['Lo tengo.', 'A ese.', 'Fuego sobre {x}.'], sube: ['Subimos.', 'A bordo.'], baja: ['Bajamos.'], libre: ['Nos arreglamos.', 'Vamos por la nuestra.'],
-    abatido: ['Cayó.', 'Uno menos.', 'Blanco abatido.'], cae: ['¡Me dieron!', '¡Estoy en el suelo!'], voy: ['¡Aguantá, voy!', '¡Ya llego, no te duermas!'], arriba: ['Arriba, que falta.', 'Listo, seguí.'], gracias: ['Te debo una.', 'Gracias.'], muerto: ['Perdimos a {x}.'], vuelve: ['Me reincorporo.', 'Ya estoy con ustedes.'], nadie: ['No llego, hay demasiado fuego.'], artilleria: ['Fuego en camino.'],
-  },
-  ASC: {
-    sigue: ['Seguimiento activo.', 'Unidad en formación.'], punto: ['Trayecto a {x}.', 'Objetivo: {x}.'], defiende: ['Defensa de {x}.', '{x}: posición asignada.'],
-    aca: ['Posición fijada.', 'Cobertura en curso.'], ataca: ['Blanco asignado.', 'Prioridad: {x}.'], sube: ['Embarcando.'], baja: ['Descenso.'], libre: ['Criterio propio habilitado.'],
-    abatido: ['Blanco eliminado.', 'Tarea cumplida.'], cae: ['Chasis dañado.', 'Unidad fuera de servicio.'], voy: ['Reparación en camino.', 'Mantenga la posición.'], arriba: ['Reparación completa.', 'Unidad operativa.'], gracias: ['Agradecimiento registrado.'], muerto: ['Se perdió a {x}.'], vuelve: ['Unidad repuesta.', 'Reincorporado al turno.'], nadie: ['Ruta bloqueada.'], artilleria: ['Tiro confirmado.'],
-  },
-};
 
 export const ESCUADRON = {
   _escInicio(sq) {
     this.esc = sq; if (!sq) return;
-    const B = this.world.map.bases[sq.team], y = this.world.floor(B.x, B.z), nada = { EFE: 0, ASC: 0 };
+    const B = this.world.map.bases[sq.team], y = this.world.floor(B.x, B.z), nada = porBando(0);
     Object.assign(sq, { mia: true, orden: { tipo: 'sigue', t: 0 }, visto: this.time, lejos: false, blanco: null });
     this.flagById.yo = { id: 'yo', name: 'vos', x: B.x, z: B.z, y, owner: null, count: nada, propio: true };
     this.flagById.ord = { id: 'ord', name: 'ahí', x: B.x, z: B.z, y, owner: sq.team, count: nada, propio: true };
@@ -169,9 +157,9 @@ export const ESCUADRON = {
   _contesta(que, x = '', quien = null, prob = 1) {
     if (this._silent || this.time - this._radioT < 1.6 || this.rnd() > prob) return;
     const q = this.esc; quien ??= q?.members.filter((m) => m.alive).sort((a, b) => dist(a.pos, this.me.pos) - dist(b.pos, this.me.pos))[0]; if (!quien) return;
-    const L = RADIO[quien.team][que]; if (!L) return; this._radioT = this.time;
+    const L = FACCIONES[quien.team].radio[que]; if (!L) return; this._radioT = this.time;
     const t = L[(this.rnd() * L.length) | 0].replace('{x}', x); this.ctx.events.emit('war:radio', { quien, texto: t[0].toUpperCase() + t.slice(1) });
-    if (quien.team === 'EFE') this.audio.bark?.(que === 'cae' ? 'hurt' : que === 'punto' || que === 'voy' ? 'advance' : 'copy', null, { radio: true, level: 0.55, voice: quien.name.length * 7 + quien.name.charCodeAt(6) });
+    if (FACCIONES[quien.team].vivo) this.audio.bark?.(que === 'cae' ? 'hurt' : que === 'punto' || que === 'voy' ? 'advance' : 'copy', null, { radio: true, level: 0.55, voice: (FACCIONES[quien.team].voz ?? 0) + quien.name.length * 7 + quien.name.charCodeAt(6) });
     else this.audio.play?.('tonos', null, { level: 0.16, sube: que !== 'cae' && que !== 'muerto', bus: 'ui' });
   },
 
@@ -313,12 +301,12 @@ export const ESCUADRON = {
     }
     if (b) {
       const atras = Math.cos(angDiff(b.yaw, Math.atan2(-(b.pos.x - me.pos.x), -(b.pos.z - me.pos.z)))) > 0.35 && !(b.target === me && b.lostT < 0.6), x = b.pos.x, y = b.pos.y + 1.2, z = b.pos.z;
-      this.audio.play?.('impact', _w.set(x, y, z), { surface: b.team === 'EFE' ? 'flesh' : 'metal', energy: 1.3 }); this.player.addKick?.(0.02, -0.03, 0);
+      this.audio.play?.('impact', _w.set(x, y, z), { surface: FACCIONES[b.team].vivo ? 'flesh' : 'metal', energy: 1.3 }); this.player.addKick?.(0.02, -0.03, 0);
       this.hurt(b, atras ? 400 : 75, me, atras ? 'Golpe por la espalda' : 'Golpe'); this.audio.ui?.('hitmarker', 1);
     } else { const h = P.raycast(cam.position, dir, 1.9, P.MASK.WORLD); if (h.hit) { this.audio.play?.('impact', h.point, { surface: h.surface, energy: 0.9 }); this.player.addKick?.(0.015, 0.02, 0); } }
   },
   _golpeBot(b, T) {
-    b.golT = 1.35; b.view.culatazo(); this.audio.play?.('impact', T.pos, { surface: T.team === 'EFE' ? 'flesh' : 'metal', energy: 1 });
+    b.golT = 1.35; b.view.culatazo(); this.audio.play?.('impact', T.pos, { surface: FACCIONES[T.team].vivo ? 'flesh' : 'metal', energy: 1 });
     this.hurt(T, 48 * (0.7 + this.niveles[b.team].dmg * 0.4), b, 'Golpe', false, b.pos);
   },
 };

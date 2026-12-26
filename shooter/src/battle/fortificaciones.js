@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FACCIONES, deLado } from '../facciones/index.js';
 
 /**
  * Trincheras y búnkeres. Se ubican solos al construir el mapa, después de las armas fijas: buscan terreno parejo y libre
@@ -11,10 +12,10 @@ export function fortificar(kit, map, terrain, U, fijas) {
   const local = (x, z, yaw) => { const c = Math.cos(yaw), s = Math.sin(yaw); return (a, b) => [x + a * c + b * s, z - a * s + b * c]; };
   const camino = (x, z, r) => map.paths.some(([ax, az, bx, bz, w]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t) < r + w * 0.5; });
   const medio = map.flags.reduce((a, f) => a + Math.abs(f.x), 0) / map.flags.length;
-  const frentes = (f) => { const m = Math.abs(f.x) < medio * 0.4; return m ? ['EFE', 'ASC'] : [f.x < 0 ? 'EFE' : 'ASC']; };
+  const frentes = (f) => { const m = Math.abs(f.x) < medio * 0.4; return m ? ['oeste', 'este'] : [f.x < 0 ? 'oeste' : 'este']; };
 
   const bunker = (f, t) => {
-    const E = map.bases[t === 'EFE' ? 'ASC' : 'EFE'], y0 = YAW(E.x - f.x, E.z - f.z); let best = null, bs = 1e9;
+    const E = map.bases[t === 'oeste' ? 'este' : 'oeste'], y0 = YAW(E.x - f.x, E.z - f.z); let best = null, bs = 1e9;
     for (let r = 9; r <= 30; r += 3) for (let i = 0; i < 24; i++) for (const da of [0, 0.35, -0.35]) {
       const a = i * 0.2618, x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r, yaw = y0 + da;
       if (Math.max(Math.abs(x), Math.abs(z)) > H || camino(x, z, 4.6)) continue;
@@ -37,7 +38,7 @@ export function fortificar(kit, map, terrain, U, fijas) {
   };
 
   const trinchera = (f, t) => {
-    const E = map.bases[t === 'EFE' ? 'ASC' : 'EFE'], y0 = YAW(E.x - f.x, E.z - f.z); let best = null, bs = 1e9;
+    const E = map.bases[t === 'oeste' ? 'este' : 'oeste'], y0 = YAW(E.x - f.x, E.z - f.z); let best = null, bs = 1e9;
     for (const largo of [22, 17, 12.5]) {
       for (let r = 11; r <= 34; r += 2.5) for (let i = -7; i <= 7; i++) for (const da of [0, 0.4, -0.4, 0.8, -0.8]) for (const sg of [1, -1]) {
         const a = y0 + i * 0.22, x = f.x - Math.sin(a) * r, z = f.z - Math.cos(a) * r, L = local(x, z, y0 + da), pts = [[-0.5, 0], [-0.17, 0.09], [0.17, -0.09], [0.5, 0]].map(([p, q]) => L(p * largo, q * largo * sg));
@@ -73,7 +74,7 @@ export function fortificar(kit, map, terrain, U, fijas) {
     if (L.length === 2 || i % 2 === 0) for (const t of L) bunker(f, t);
   });
   // si algún bando se quedó sin búnker (mapa muy ocupado), prueba en los otros puntos propios
-  for (const t of ['EFE', 'ASC']) if (!R.bunkeres.some((b) => b.bando === t)) for (const f of map.flags) if (frentes(f)[0] === t && bunker(f, t)) break;
+  for (const t of ['oeste', 'este']) if (!R.bunkeres.some((b) => b.bando === t)) for (const f of map.flags) if (frentes(f)[0] === t && bunker(f, t)) break;
   return R;
 }
 
@@ -129,8 +130,8 @@ export function bunker(kit, x, z, yaw, team) {
   for (const s of [-1, 1]) { [px, pz] = P(s * (hw + 0.27), -hd + 1.75); kit.box('dark', px, fy + 1.66, pz, 0.12, 0.1, 1.5, yaw, O); kit.box('dark', px, fy + 0.95, pz, 0.12, 0.1, 1.5, yaw, O); }
   // vigas del techo, franja del bando y lámpara
   for (const b of [-1.4, 0, 1.4]) { [px, pz] = P(0, b); kit.box('wood', px, fy + h - 0.14, pz, hw * 2 - 0.5, 0.14, 0.16, yaw, O); }
-  const E = team === 'EFE'; for (const s of [-1, 1]) { [px, pz] = P(s * (hw - 0.15), -hd - 0.262); kit.box(E ? 'green' : 'red', px, fy + 1.0, pz, 0.34, 0.7, 0.02, yaw, O); }
-  [px, pz] = P(2.2, hd - 0.3); kit.box(E ? 'glowG' : 'glowR', px, fy + 1.95, pz, 0.3, 0.07, 0.07, yaw, O);
+  const FI = FACCIONES[deLado(team)]; for (const s of [-1, 1]) { [px, pz] = P(s * (hw - 0.15), -hd - 0.262); kit.box(FI.marca, px, fy + 1.0, pz, 0.34, 0.7, 0.02, yaw, O); }
+  [px, pz] = P(2.2, hd - 0.3); kit.box(FI.helipuerto, px, fy + 1.95, pz, 0.3, 0.07, 0.07, yaw, O);
   // tierra y bolsas contra los costados; respiradero y antena arriba
   for (const s of [-1, 1]) {
     for (const [a, b, l, g] of [[hw + 0.62, 0.9, 2.7, Math.PI / 2], [hw + 0.35, -hd - 0.75, 1.4, s * 0.7]]) { const [sx, sz] = P(s * a, b); kit.sandbags(sx, sz, l, yaw + g, 3); }

@@ -1,11 +1,12 @@
 import { clamp, clamp01, angDiff } from '../battle/noise.js';
 import { CLASSES } from '../battle/war.js';
 import { HERIDO } from '../battle/escuadron.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /** Interfaz del escuadrón: panel, radio, rueda de órdenes (Z), marcas de compañeros y heridos. Se mezcla con HudSystem. */
 const ORO = '#ffcf6b', ROJO = '#ff6a5f';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const corto = (n) => n.replace('Gdia. ', '');
+const corto = (n) => n.replace(/^(Gdia|Leg)\. /, '');
 const nombre = (f) => (f.sitio ? 'el ' + f.name.toLowerCase() : f.name);
 
 export const HUDESC = {
@@ -60,7 +61,7 @@ export const HUDESC = {
   _caidoVe() {
     const W = this.war, me = W.me, C = me.caido, D = this.$('caido'); if (D.hidden !== !C) D.hidden = !C; if (!C) return;
     const a = C.ayuda, d = a ? Math.hypot(a.pos.x - me.pos.x, a.pos.z - me.pos.z) : 0;
-    const maq = me.team === 'ASC';
+    const maq = !FACCIONES[me.team].vivo;
     this._set(D.children[0], C.k > 0 ? (maq ? 'Te están reparando' : 'Te están levantando') : maq ? 'Unidad dañada' : 'Estás herido');
     this._set(D.children[1], C.k > 0 ? corto(C.por.name) : a ? `${corto(a.name)} viene a ${maq ? 'repararte' : 'levantarte'}, está a ${Math.round(d)} m` : 'Nadie puede llegar todavía');
     D.children[2].firstElementChild.style.width = (C.k > 0 ? C.k : 1 - C.t / HERIDO.jugador) * 100 + '%'; D.children[2].classList.toggle('sube', C.k > 0);
@@ -79,7 +80,7 @@ export const HUDESC = {
       g.fillStyle = C.k > 0 ? '#a4dc72' : '#fff'; const k = r * 0.24, l = r * 0.62; g.fillRect(p.x - k, p.y - l, k * 2, l * 2); g.fillRect(p.x - l, p.y - k, l * 2, k * 2);
       g.font = '500 13px Saira,sans-serif'; if (mia || d < 14) { g.fillStyle = '#fff'; sombra(`${corto(s.name)} ${Math.round(d)} m`, p.x, p.y + r + 13); } g.globalAlpha = 1;
     }
-    if (W._ocAux && W.auxilio?.caido) { this._barraC(g, cx, cy, 46, W.auxilio.caido.k, ORO); g.fillStyle = '#fff'; g.font = '600 18px "Saira Condensed",sans-serif'; sombra((me.team === 'ASC' ? 'Reparando a ' : 'Levantando a ') + corto(W.auxilio.name), cx, cy + 72); }
+    if (W._ocAux && W.auxilio?.caido) { this._barraC(g, cx, cy, 46, W.auxilio.caido.k, ORO); g.fillStyle = '#fff'; g.font = '600 18px "Saira Condensed",sans-serif'; sombra((FACCIONES[me.team].vivo ? 'Levantando a ' : 'Reparando a ') + corto(W.auxilio.name), cx, cy + 72); }
     for (const F of W._fuego) { const p = proj(F, 0.5); if (!p) continue; const r = clamp(8200 / Math.max(20, Math.hypot(F.x - cam.position.x, F.z - cam.position.z)), 16, 130); g.strokeStyle = ROJO; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.ellipse(p.x, p.y, r, r * 0.4, 0, 0, 7); g.stroke(); g.setLineDash([]); g.font = '600 15px Saira,sans-serif'; g.fillStyle = '#fff'; sombra(F.n === 8 ? `Artillería en ${Math.ceil(F.t)}` : 'Artillería', p.x, p.y - r * 0.4 - 14); }
     if (!q) return;
     // compañeros de escuadrón, siempre a la vista
@@ -113,5 +114,5 @@ export const HUDESC = {
     if (!q) return; for (const m of q.members) if (m.alive && !(m.vehicle && !m.vehicle.def.fija)) tri(X(m.pos.x), Y(m.pos.z), m.yaw, 8.5 * u, ORO);
     if (q.orden.tipo === 'aca') { const O = W.flagById.ord, x = X(O.x), y = Y(O.z); g.strokeStyle = ORO; g.lineWidth = 2.5 * u; g.beginPath(); g.arc(x, y, 8 * u, 0, 7); g.moveTo(x - 4 * u, y); g.lineTo(x + 4 * u, y); g.moveTo(x, y - 4 * u); g.lineTo(x, y + 4 * u); g.stroke(); }
   },
-  _escPrompt() { const W = this.war; return W._ocAux || !W.auxilio ? '' : `<kbd>E</kbd>Mantené para ${W.me.team === 'ASC' ? 'reparar' : 'levantar'} a ${esc(corto(W.auxilio.name))}`; },
+  _escPrompt() { const W = this.war; return W._ocAux || !W.auxilio ? '' : `<kbd>E</kbd>Mantené para ${FACCIONES[W.me.team].vivo ? 'levantar' : 'reparar'} a ${esc(corto(W.auxilio.name))}`; },
 };

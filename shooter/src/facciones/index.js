@@ -1,0 +1,56 @@
+import { EFE } from './EFE.js';
+import { NRE } from './NRE.js';
+import { ASC } from './ASC.js';
+
+/**
+ * FACCIONES — una ficha por país; el resto del juego no sabe cuáles son. La etiqueta de la facción hace también de bando: en una batalla
+ * pelean siempre dos distintas, así que `s.team` alcanza para saber de quién es cada uno y qué ficha mirar.
+ *
+ * Para sumar una facción: su ficha acá, sus modelos en public/modelos/ (los mismos nombres con otra etiqueta) y nada más.
+ *   vivo      personas (respiran, sangran, se levantan) o máquinas (se reparan)
+ *   avion     'bombas' o 'misiles'; helice: cómo suena y cómo se mueve
+ *   piezas    qué hueso del modelo hace de torre, caño, rueda… (ver Vehicle)
+ *   sistema   lo propio de la facción durante la batalla (ver SISTEMA)
+ */
+export const FACCIONES = { EFE, NRE, ASC };
+/** De oeste a este: la que está antes sale por la base oeste. También es el orden del menú. */
+export const ORDEN = Object.keys(FACCIONES);
+export const TIPOS_VEHICULO = ['tanque', 'explorador', 'nave', 'avion', 'mg', 'aa', 'obus'];
+export const CLASES_SOLDADO = ['asalto', 'antitanque', 'apoyo', 'tirador'];
+/** Todos los modelos que hay que tener bajados para que una facción pelee. */
+export const modelosDe = (t) => [...CLASES_SOLDADO, ...TIPOS_VEHICULO, 'armas'].map((k) => t + '_' + k);
+
+/** Los dos bandos de la batalla: [oeste, este]. Hay una sola batalla a la vez. */
+const frente = ['EFE', 'ASC'];
+export const bandos = () => frente;
+export function enfrentar(a, b) {
+  if (!FACCIONES[a] || !FACCIONES[b] || a === b) throw new Error(`no pueden pelear ${a} y ${b}`);
+  if (ORDEN.indexOf(a) > ORDEN.indexOf(b)) [a, b] = [b, a];
+  frente[0] = a; frente[1] = b; return frente;
+}
+export const other = (t) => (t === frente[0] ? frente[1] : frente[0]);
+/** 'oeste' o 'este' a la facción que sale de ahí. Una etiqueta queda como está. */
+export const deLado = (l) => (l === 'oeste' ? frente[0] : l === 'este' ? frente[1] : l);
+/** Un contador por bando. */
+export const porBando = (f) => ({ [frente[0]]: typeof f === 'function' ? f(frente[0]) : f, [frente[1]]: typeof f === 'function' ? f(frente[1]) : f });
+
+/** «del Imperio», «de Roma» · «al Imperio», «a la Comuna» · «El Imperio». */
+export const de = (t) => { const p = FACCIONES[t].pais; return p.startsWith('el ') ? 'd' + p : 'de ' + p; };
+export const al = (t) => { const p = FACCIONES[t].pais; return p.startsWith('el ') ? 'a' + p.slice(1) : 'a ' + p; };
+export const El = (t) => { const p = FACCIONES[t].pais; return p[0].toUpperCase() + p.slice(1); };
+
+/**
+ * Lo que puede tocar el sistema de una facción. Todo es opcional: se completa con estos valores, que no cambian nada.
+ *   dano(s) / danoVeh(v)   por cuánto se multiplica lo que reciben       cura      0 a 3: cuánto se curan solos
+ *   error                  0 a 0.7: cuánto peor apuntan los bots         pulso     por cuánto se multiplica su dispersión
+ *   dispersion             la del arma del jugador                       captura   velocidad al tomar puntos
+ *   paso(dt)               cada cuadro                                   punto(f, dueno, antes) · baja(muerto, por)   avisos
+ *   barra()                { texto, k: 0 a 1, alerta }                   marcas    dónde van las rayitas de la barra
+ *   pista(f, dueno, antes) qué cambia al tomar un punto (o nada)         insignia(s)  cartel corto para el jugador (o nada)
+ */
+const SISTEMA = { dano: () => 1, danoVeh: () => 1, cura: 0, error: 0, pulso: 1, dispersion: 1, captura: 1, marcas: [], paso() {}, punto() {}, baja() {}, barra: () => null, pista: () => null, insignia: () => null };
+export function sistemaDe(t, war) {
+  const S = FACCIONES[t].sistema(war, t);
+  for (const k in SISTEMA) if (!(k in S)) S[k] = SISTEMA[k];
+  return S;
+}

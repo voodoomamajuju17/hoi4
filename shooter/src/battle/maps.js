@@ -30,7 +30,7 @@ export const MAPS = [
       h += (N.ridge(x * 0.0028, z * 0.0028 + 9) * 270 - 30) * smooth(560, 900, z);
       return h;
     },
-    bases: { EFE: { x: -186, z: 0, yaw: -Math.PI / 2 }, ASC: { x: 186, z: 5, yaw: Math.PI / 2 } },
+    bases: { oeste: { x: -186, z: 0, yaw: -Math.PI / 2 }, este: { x: 186, z: 5, yaw: Math.PI / 2 } },
     flags: [
       { id: 'A', name: 'Faro San Isidro', x: -92, z: 62 },
       { id: 'B', name: 'Vivero de bioacero', x: -78, z: -84, kind: 'vivero' },
@@ -73,7 +73,7 @@ export const MAPS = [
       K.sandbags(52, -102, 6, 0.6); K.sandbags(65, -96, 6, -0.2);
       // hidrógeno verde: molinos en el viento
       [[-140, -120, 0], [-108, -152, 1.3], [110, -165, 2.2], [150, -120, 0.7]].forEach(([x, z, p]) => K.turbine(x, z, 36, p));
-      K.base('EFE', -186, 0, -Math.PI / 2); K.base('ASC', 186, 5, Math.PI / 2);
+      K.base('oeste', -186, 0, -Math.PI / 2); K.base('este', 186, 5, Math.PI / 2);
       for (const [x, z, a, n] of [[-20, 14, 0.2, 2], [24, 18, 1.2, 2], [-52, 6, 1.3, 2], [52, 14, 1.8, 2], [6, -40, 0, 2], [140, 24, 1.5, 2], [-140, 14, 1.6, 2]]) K.jersey(x, z, a, n);
       for (const [x, z, a] of [[-86, 44, 0.1], [-60, -70, 1.1], [-94, -66, -0.4], [88, 38, 0], [118, 62, 1.4], [-14, -22, 0.4], [24, -24, -0.3]]) K.sandbags(x, z, 5.4, a);
       for (const [x, z] of [[-36, 24], [-30, 28], [42, 30], [48, 26], [60, -20], [-50, -30]]) K.hedgehog(x, z);
@@ -106,7 +106,7 @@ export const MAPS = [
       }
       return h;
     },
-    bases: { EFE: { x: -178, z: 6, yaw: -Math.PI / 2 }, ASC: { x: 178, z: -8, yaw: Math.PI / 2 } },
+    bases: { oeste: { x: -178, z: 6, yaw: -Math.PI / 2 }, este: { x: 178, z: -8, yaw: Math.PI / 2 } },
     flags: [
       { id: 'A', name: 'Refugio Las Torres', x: -86, z: 42 },
       { id: 'B', name: 'Vivero de altura', x: -78, z: -54, kind: 'vivero' },
@@ -124,7 +124,7 @@ export const MAPS = [
       K.mast(108, 34, 20); K.house({ x: -14, z: 68, w: 7, d: 7, yaw: 0.1, mat: 'concrete', roof: 'terrace', doors: 'es' }); K.house({ x: 15, z: 66, w: 7, d: 7, yaw: -0.1, mat: 'concrete', roof: 'terrace', doors: 'ws' });
       if (K.building) for (let i = 0; i < 9; i++) K.box('rust', 96 - i * 4, K.y(96 - i * 4, 62) - 0.1, 62, 4, 0.16, 1.6, 0, { nav: false });
       for (const [x, z, a, m, l] of [[90, 58, 0.4, 'corrB', 0], [84, 50, 1.4, 'corrR', 0], [-60, -40, 0.3, 'corrG', 0], [62, -38, 1.2, 'corrR', 0], [98, -40, 0.2, 'corr', 0]]) K.container(x, z, a, m, l);
-      K.base('EFE', -178, 6, -Math.PI / 2); K.base('ASC', 178, -8, Math.PI / 2);
+      K.base('oeste', -178, 6, -Math.PI / 2); K.base('este', 178, -8, Math.PI / 2);
       for (const [x, z, a, n] of [[-40, 56, 1.5, 2], [40, 54, 1.6, 2], [-36, -62, 1.5, 2], [34, -62, 1.6, 2], [-128, 22, 1.4, 2], [130, 16, 1.7, 2], [0, 48, 0, 3]]) K.jersey(x, z, a, n);
       for (const [x, z, a] of [[-6, 74, 0.2], [8, 50, 0], [-70, 48, 1.2], [-92, -38, 0.2], [64, -66, 1.4], [92, 28, 0], [-62, -66, 1.2]]) K.sandbags(x, z, 5.4, a);
       for (const [x, z] of [[-20, -56], [18, -58], [50, 44], [-52, 50]]) K.hedgehog(x, z);
@@ -151,7 +151,7 @@ export const MAPS = [
       h += N.ridge(x * 0.003 + 7, z * 0.003) * 210 * smooth(620, 950, z);
       return h;
     },
-    bases: { EFE: { x: -144, z: -14, yaw: -Math.PI / 2 }, ASC: { x: 144, z: -14, yaw: Math.PI / 2 } },
+    bases: { oeste: { x: -144, z: -14, yaw: -Math.PI / 2 }, este: { x: 144, z: -14, yaw: Math.PI / 2 } },
     flags: [
       { id: 'A', name: 'Zona Franca', x: -72, z: -58 },
       { id: 'B', name: 'Costanera inundada', x: -62, z: 58 },
@@ -187,7 +187,7 @@ export const MAPS = [
       K.house({ x: -84, z: -64, w: 14, d: 11, mat: 'corrB', trim: 'black', roof: 'gable', h: 4.4, doors: 'nsew' });
       K.house({ x: 76, z: 62, w: 13, d: 10, mat: 'plasterY', floors: 2, roof: 'terrace', doors: 'nsew' });
       for (const [x, z, a, m, l] of [[-62, -66, 0.1, 'corrR', 0], [-62, -63, 0.1, 'corrG', 0], [-62, -64.4, 0.1, 'corrB', 1], [-74, -46, 1.5, 'corrR', 0], [54, 62, 0.4, 'corrB', 0], [60, 46, 1.4, 'corrR', 0]]) K.container(x, z, a, m, l);
-      K.base('EFE', -144, -14, -Math.PI / 2); K.base('ASC', 144, -14, Math.PI / 2);
+      K.base('oeste', -144, -14, -Math.PI / 2); K.base('este', 144, -14, Math.PI / 2);
       for (const x of [-68, -34, 34, 68]) for (const z of [-84, -30, 20]) K.lamp(x + 4.6, z, Math.PI);
       for (const [x, z, a, u] of [[-34, -12, 1.5], [34, 6, 0.2], [2, 44, 1.6], [-4, -56, 1.4], [68, 14, 0.4], [-68, 6, 2.6, 'nave'], [30, -72, 0.1], [-36, 62, 1]]) K.wreck(x, z, a, u);
       for (const [x, z, a, n] of [[-34, 30, 0, 2], [34, -36, 0, 2], [0, 26, 0, 2], [0, -34, 0, 2], [-68, -20, 0, 2], [68, 26, 0, 2], [-102, 14, 0, 2], [102, 10, 0, 2]]) K.jersey(x + 1, z, a, n);

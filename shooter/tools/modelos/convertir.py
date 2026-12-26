@@ -319,7 +319,8 @@ def texturas(nombre, o):
         emi = im('emissive') or im('emit') or im('luz') or (orm.convert('RGB').getchannel('R') if orm and o.get('em_en_orm') else None)
     else:
         b = f'{MOD}/assets/modelos/{nombre}/gfx/models/units/{nombre}/{nombre}_'
-        col = Image.open(b + 'diffuse.dds'); nn = Image.open(b + 'normal.dds').convert('RGBA'); sp = Image.open(b + 'specular.dds').convert('RGBA')
+        dds = lambda *f: Image.open(next(b + x + '.dds' for x in f if os.path.exists(b + x + '.dds')))
+        col = dds('diffuse', 'diff'); nn = dds('normal').convert('RGBA'); sp = dds('specular', 'spec').convert('RGBA')
         x = np.asarray(nn.getchannel('G'), float) / 127.5 - 1; y = -(np.asarray(nn.getchannel('A'), float) / 127.5 - 1)
         z = np.sqrt(np.maximum(0, 1 - x * x - y * y)); nor = Image.fromarray(np.round((np.stack([x, y, z], 2) + 1) * 127.5).astype(np.uint8))
         liso = np.clip((np.asarray(sp.getchannel('A'), float) - 10) / 120, 0, 1); bri = np.asarray(sp.getchannel('G'), float)

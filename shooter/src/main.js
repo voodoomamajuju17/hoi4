@@ -12,8 +12,8 @@ import { prewarm } from './core/prewarm.js';
 import { WorldSystem } from './battle/world.js';
 import { WarSystem } from './battle/war.js';
 import { Modelos } from './battle/modelos.js';
-import { SOLDADOS } from './battle/soldiers.js';
-import { MODELOS_VEHICULOS } from './battle/vehicles.js';
+import { enfrentar } from './facciones/index.js';
+import { parLeido } from './hud/index.js';
 import { HudSystem } from './hud/index.js';
 import { drawArt } from './hud/art.js';
 
@@ -60,9 +60,9 @@ export async function boot() {
   progress(0.04, 'Preparando el motor');
   await tick();
   // los modelos se bajan mientras se arma el resto
-  const modelos = new Modelos();
+  const modelos = new Modelos(), par = parLeido(); if (params.get('map') === 'fortaleza' && par.team !== 'ASC') par.rival = 'ASC';
   let bajado = 0, espera = false;
-  const listo = modelos.cargar([...SOLDADOS, ...MODELOS_VEHICULOS, 'EFE_armas', 'ASC_armas'], (p) => { bajado = p; if (espera) progress(0.54 + p * 0.06, 'Bajando modelos'); }).then(() => modelos);
+  const listo = modelos.traer(enfrentar(par.team, par.rival), (p) => { bajado = p; if (espera) progress(0.54 + p * 0.06, 'Bajando modelos'); }).then(() => modelos);
   listo.catch(() => {});
   const config = createConfig({ quality, map: params.get('map') ?? 'estrecho', sensitivity: 0.0022 * +store.get('sens', 1) });
   config.fov = +store.get('fov', 72);

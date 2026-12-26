@@ -1,6 +1,7 @@
 import { clamp, clamp01 } from '../battle/noise.js';
 import { MUROS, PUERTAS } from '../battle/fortaleza.js';
 import { SAB } from '../battle/sabotaje.js';
+import { FACCIONES, El, al, de } from '../facciones/index.js';
 
 /** Interfaz del modo Sabotaje: reloj, marcas de los sitios y de la carga, avisos, plano y textos del final. Se mezcla con HudSystem. */
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -9,19 +10,19 @@ const VERBO = { plantar: 'Armando la carga', desarmar: 'Desarmando la carga', de
 export const HUDSAB = {
   _sabReloj() {
     const W = this.war, S = W.sab, R = this.$('reloj'); if (R.hidden !== !S) R.hidden = !S; if (!S) return;
-    const yo = W.me.team === 'EFE', puesta = S.estado === 'puesta', n = W.held?.EFE ?? 0, p = S.portador;
+    const yo = W.me.team === S.ataca, puesta = S.estado === 'puesta', n = W.held?.[S.ataca] ?? 0, p = S.portador;
     this._set(R.children[0], puesta ? `${S.sitio.name} ${S.t.toFixed(1)}` : mmss(S.rest)); R.classList.toggle('ya', puesta);
     let t;
     if (S.estado === 'rota') t = '';
     else if (puesta) t = yo ? 'Que no la desarmen' : 'Hay que desarmarla';
-    else if (p) t = p === W.me ? (W.libreDeRed() ? 'Llevás la carga: armala en R o en M' : `Interferencia: falta${SAB.salas - n > 1 ? 'n' : ''} ${SAB.salas - n} sala${SAB.salas - n > 1 ? 's' : ''}`) : yo ? `${p.name} lleva la carga` : W.time - S.vista < 4 ? 'La carga está a la vista' : 'El Imperio lleva la carga';
+    else if (p) t = p === W.me ? (W.libreDeRed() ? 'Llevás la carga: armala en R o en M' : `Interferencia: falta${SAB.salas - n > 1 ? 'n' : ''} ${SAB.salas - n} sala${SAB.salas - n > 1 ? 's' : ''}`) : yo ? `${p.name} lleva la carga` : W.time - S.vista < 4 ? 'La carga está a la vista' : `${El(S.ataca)} lleva la carga`;
     else if (S.estado === 'nada') t = 'La carga quedó inutilizada';
     else if (!S.enCasa) t = `Carga en el suelo · vuelve en ${Math.ceil(SAB.vuelve - S.quieta)}`;
-    else t = W.libreDeRed() ? 'Detonador libre · la carga está en el hangar' : `Interferencia · salas del Imperio ${n} de ${SAB.salas}`;
+    else t = W.libreDeRed() ? 'Detonador libre · la carga está en el hangar' : `Interferencia · salas ${de(S.ataca)} ${n} de ${SAB.salas}`;
     this._set(R.children[1], t);
   },
-  /** Qué ve cada bando de la carga: el Imperio siempre; la Comuna si está armada, tirada, o si alguien la vio. */
-  _sabSeVe() { const W = this.war, S = W.sab; return S && S.estado !== 'nada' && S.estado !== 'rota' && S.portador !== W.me && (W.me.team === 'EFE' || S.estado === 'puesta' || (S.estado === 'suelo' && !S.enCasa) || (S.estado === 'lleva' && W.time - S.vista < 4)); },
+  /** Qué ve cada bando de la carga: los que atacan, siempre; los que defienden, si está armada, tirada, o si alguien la vio. */
+  _sabSeVe() { const W = this.war, S = W.sab; return S && S.estado !== 'nada' && S.estado !== 'rota' && S.portador !== W.me && (W.me.team === S.ataca || S.estado === 'puesta' || (S.estado === 'suelo' && !S.enCasa) || (S.estado === 'lleva' && W.time - S.vista < 4)); },
 
   _sabMarcas(g, proj, w, h) {
     const W = this.war, S = W.sab, cam = this.ctx.camera, me = W.me; if (!S) return;
@@ -32,33 +33,33 @@ export const HUDSAB = {
       g.fillStyle = '#fff'; g.font = `700 ${16 * k}px "Saira Condensed",sans-serif`; g.fillText(letra, p.x, p.y + 1); g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(Math.round(d) + ' m', p.x, p.y + r * 1.3 + 10); g.shadowBlur = 0; g.globalAlpha = 1; return p;
     };
     const puesta = S.estado === 'puesta', H = S.hace;
-    for (const s of S.sitios) if (!puesta) marca(s, 3, s.letra, me.team === 'EFE' ? (W.libreDeRed() ? '#c8452f' : '#6f5a56') : '#a63328');
+    for (const s of S.sitios) if (!puesta) marca(s, 3, s.letra, me.team === S.ataca ? (W.libreDeRed() ? '#c8452f' : '#6f5a56') : '#a63328');
     let pb = null;
-    if (this._sabSeVe()) pb = marca({ x: S.pos.x, y: S.pos.y, z: S.pos.z }, S.portador ? 2.7 : 1.5, puesta ? S.sitio.letra : '✦', puesta ? '#e0281a' : '#4f9a34', 1, puesta ? S.brillo ?? 0 : 0);
+    if (this._sabSeVe()) pb = marca({ x: S.pos.x, y: S.pos.y, z: S.pos.z }, S.portador ? 2.7 : 1.5, puesta ? S.sitio.letra : '✦', puesta ? '#e0281a' : FACCIONES[S.ataca].color, 1, puesta ? S.brillo ?? 0 : 0);
     const barra = (x, y, r, k, col) => { g.lineCap = 'round'; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 9; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp01(k)); g.stroke(); g.lineCap = 'butt'; };
-    if (H?.quien === me) { barra(w / 2, h / 2, 46, H.k, H.tipo === 'plantar' ? '#a4dc72' : '#ffb39c'); g.fillStyle = '#fff'; g.font = '600 18px "Saira Condensed",sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 5; g.fillText(VERBO[H.tipo], w / 2, h / 2 + 72); g.shadowBlur = 0; }
-    else if (H && pb) barra(pb.x, pb.y, 25, H.k, H.quien.team === 'EFE' ? '#a4dc72' : '#ffb39c');
+    if (H?.quien === me) { barra(w / 2, h / 2, 46, H.k, H.tipo === 'plantar' ? FACCIONES[S.ataca].claro : '#ffb39c'); g.fillStyle = '#fff'; g.font = '600 18px "Saira Condensed",sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 5; g.fillText(VERBO[H.tipo], w / 2, h / 2 + 72); g.shadowBlur = 0; }
+    else if (H && pb) barra(pb.x, pb.y, 25, H.k, H.quien.team === S.ataca ? FACCIONES[S.ataca].claro : '#ffb39c');
   },
   _sabPrompt() { const A = this.war.accion; return !A || this.war.sab.hace?.quien === this.war.me ? '' : A.aviso ? A.texto : `<kbd>E</kbd>${A.mantener ? 'Mantené para ' : ''}${A.mantener ? A.texto[0].toLowerCase() + A.texto.slice(1) : A.texto}`; },
 
   _sabAviso({ tipo, quien, sitio, que, bando }) {
-    if (!this._live() || this.screen === 'cine') return; const me = this.war.me, efe = me.team === 'EFE', yo = quien === me, b = (t, s, c) => this.banner(t, s, c);
-    if (tipo === 'agarra') yo ? b('Llevás la carga', `Hay que armarla en el reactor (R) o en el cerebro central (M)${this.touch ? '' : '. B la suelta'}`, 'EFE') : efe && b(`${quien.name} lleva la carga`, 'Acompañala hasta el sitio', 'EFE');
-    else if (tipo === 'cae') !yo && b('La carga quedó en el suelo', efe ? 'Hay que levantarla antes de que vuelva al hangar' : 'Mantené E al lado para devolverla', 'EFE');
-    else if (tipo === 'vuelve') b('La carga volvió al hangar', quien ? `La devolvió ${yo ? 'tu mano' : quien.name}` : '', 'ASC');
-    else if (tipo === 'nueva') b('Hay otra carga en el hangar', '', 'EFE');
-    else if (tipo === 'planta') b(`Carga armada: ${sitio.name}`, efe ? `Defendela ${SAB.mecha} segundos` : `Quedan ${SAB.mecha} segundos para desarmarla`, 'EFE');
-    else if (tipo === 'desarma') b('Carga desarmada', efe ? 'En unos segundos llega otra al hangar' : 'La fortaleza respira', 'ASC');
-    else if (tipo === 'empieza' && !yo) { if (que === 'plantar' && !efe) b('Están armando la carga', '', 'EFE'); else if (que === 'desarmar' && efe) b('Están desarmando la carga', '', 'ASC'); }
+    if (!this._live() || this.screen === 'cine') return; const me = this.war.me, { ataca: A, defiende: D } = this.war.sab, efe = me.team === A, yo = quien === me, b = (t, s, c) => this.banner(t, s, c);
+    if (tipo === 'agarra') yo ? b('Llevás la carga', `Hay que armarla en el reactor (R) o en el cerebro central (M)${this.touch ? '' : '. B la suelta'}`, A) : efe && b(`${quien.name} lleva la carga`, 'Acompañala hasta el sitio', A);
+    else if (tipo === 'cae') !yo && b('La carga quedó en el suelo', efe ? 'Hay que levantarla antes de que vuelva al hangar' : 'Mantené E al lado para devolverla', A);
+    else if (tipo === 'vuelve') b('La carga volvió al hangar', quien ? `La devolvió ${yo ? 'tu mano' : quien.name}` : '', D);
+    else if (tipo === 'nueva') b('Hay otra carga en el hangar', '', A);
+    else if (tipo === 'planta') b(`Carga armada: ${sitio.name}`, efe ? `Defendela ${SAB.mecha} segundos` : `Quedan ${SAB.mecha} segundos para desarmarla`, A);
+    else if (tipo === 'desarma') b('Carga desarmada', efe ? 'En unos segundos llega otra al hangar' : 'La fortaleza respira', D);
+    else if (tipo === 'empieza' && !yo) { if (que === 'plantar' && !efe) b('Están armando la carga', '', A); else if (que === 'desarmar' && efe) b('Están desarmando la carga', '', D); }
     else if (tipo === 'camaras') this.note({ text: bando === me.team ? 'Cámaras de la Asamblea: enemigos marcados' : 'Las cámaras de la Asamblea te muestran' });
   },
   _sabPista(f, owner) {
-    const n = this.war.flags.filter((q) => q.owner === 'EFE').length, u = f.uso[0].toUpperCase() + f.uso.slice(1);
-    return owner === 'EFE' ? (n >= SAB.salas ? `Detonador libre. ${u}.` : `Falta otra sala para liberar el detonador. ${u}.`) : n < SAB.salas ? 'La red vuelve a interferir el detonador' : u + '.';
+    const n = this.war.flags.filter((q) => q.owner === this.war.sab.ataca).length, u = f.uso[0].toUpperCase() + f.uso.slice(1);
+    return owner === this.war.sab.ataca ? (n >= SAB.salas ? `Detonador libre. ${u}.` : `Falta otra sala para liberar el detonador. ${u}.`) : n < SAB.salas ? 'La red vuelve a interferir el detonador' : u + '.';
   },
   _sabFinal(o) {
-    const efe = o.winner === 'EFE', me = this.war.me, win = o.winner === me.team;
-    return { titulo: efe ? 'Cayó la Dialéctica' : 'La Dialéctica sigue en pie', texto: `${{ bomba: `La carga explotó en ${o.sitio?.id === 's1' ? 'el reactor' : 'el cerebro central'}`, tiempo: 'Al Imperio se le terminó el tiempo', refuerzos: 'El Imperio se quedó sin refuerzos' }[o.motivo]} a los ${mmss(o.time)}. ${win ? 'Ganaste' : 'Perdiste'} con ${me.kills} bajas, ${me.caps ?? 0} capturas y ${me.score} puntos.` };
+    const A = this.war.sab.ataca, efe = o.winner === A, me = this.war.me, win = o.winner === me.team;
+    return { titulo: efe ? 'Cayó la Dialéctica' : 'La Dialéctica sigue en pie', texto: `${{ bomba: `La carga explotó en ${o.sitio?.id === 's1' ? 'el reactor' : 'el cerebro central'}`, tiempo: `${al(A)[0].toUpperCase() + al(A).slice(1)} se le terminó el tiempo`, refuerzos: `${El(A)} se quedó sin refuerzos` }[o.motivo]} a los ${mmss(o.time)}. ${win ? 'Ganaste' : 'Perdiste'} con ${me.kills} bajas, ${me.caps ?? 0} capturas y ${me.score} puntos.` };
   },
 
   /** Plano de la fortaleza para el minimapa: piso bajo oscuro, piso alto claro, rampas en degradé y los muros con sus puertas. */

@@ -2,18 +2,19 @@ import * as THREE from 'three';
 import { ARSENAL, CLASE_ARMAS, PIEZAS, RANURAS, FAMILIA, EQUIPO, MEJORAS, ACABADOS, MAX_RANGO, XP_NIVEL, XP_FINAL, xpDe, rango, nombreRango, nombreArma, piezasDe, premios, nombrePremio, sanear, sumarXp, sumarBaja, tieneArma, tienePieza, componer, armado, barras } from '../battle/arsenal.js';
 import { CLASSES } from '../battle/war.js';
 import { guarda } from './campana.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /** Rangos y armería en pantalla: tarjeta del menú, ascensos en batalla, cierre y la pantalla para equiparse. Se mezcla con HudSystem. */
 const _x = new THREE.Vector3();
 const num = (x) => Math.round(x).toLocaleString('es-AR');
 const FAM = { rifle: 'fusiles', smg: 'subfusiles y escopeta', lmg: 'ametralladoras', sniper: 'rifles de precisión', pistol: 'pistolas' };
-const GALON = { EFE: ['#a4dc72', '#24401c'], ASC: ['#ff8d84', '#4e1a18'] };
 
-/** Insignia de cada grado. Tropa: galones. Suboficiales: galones y barras. Oficiales: hojas (EFE) o engranajes (ASC). */
+/** Insignia de cada grado. Tropa: galones. Suboficiales: galones y barras. Oficiales: la pieza de su facción (hojas, engranajes, águilas). */
 export function insignia(t, n) {
-  const [c, f] = GALON[t], E = t === 'EFE', L = [];
-  const galon = (y) => (E ? `<path d="M11 ${y + 7}L24 ${y}l13 7" />` : `<path d="M12 ${y - 0.5}h24" />`), barra = (y) => `<path d="M12 ${y}h24" stroke-width="2.6"/>`;
-  const pieza = (x, y, r) => (E ? `<path d="M${x} ${y + r}C${x - r * 1.1} ${y + r * 0.2} ${x - r * 0.7} ${y - r * 0.8} ${x} ${y - r}C${x + r * 0.7} ${y - r * 0.8} ${x + r * 1.1} ${y + r * 0.2} ${x} ${y + r}Z" fill="${c}" stroke="none"/><path d="M${x} ${y + r * 1.3}V${y - r * 0.3}" stroke="${f}" stroke-width="1.5"/>`
+  const { claro: c, fondo: f, insignia: I } = FACCIONES[t], E = I.galon === 'v', R = I.galon === 'columna', L = [];
+  // Roma: el galón es un festón, media corona de laurel vista de frente
+  const galon = (y) => (R ? `<path d="M12 ${y - 2}q12 7.5 24 0" />` : E ? `<path d="M11 ${y + 7}L24 ${y}l13 7" />` : `<path d="M12 ${y - 0.5}h24" />`), barra = (y) => `<path d="M12 ${y}h24" stroke-width="2.6"/>`;
+  const pieza = (x, y, r) => (I.pieza === 'aguila' ? `<path d="M${x} ${y + r}L${x - r * 0.42} ${y + r * 0.2}L${x - r * 1.15} ${y - r * 0.05}Q${x - r * 1.1} ${y - r * 0.75} ${x - r * 0.75} ${y - r * 0.95}Q${x - r * 0.6} ${y - r * 0.35} ${x - r * 0.24} ${y - r * 0.3}L${x} ${y - r}L${x + r * 0.24} ${y - r * 0.3}Q${x + r * 0.6} ${y - r * 0.35} ${x + r * 0.75} ${y - r * 0.95}Q${x + r * 1.1} ${y - r * 0.75} ${x + r * 1.15} ${y - r * 0.05}L${x + r * 0.42} ${y + r * 0.2}Z" fill="${c}" stroke="none"/>` : E ? `<path d="M${x} ${y + r}C${x - r * 1.1} ${y + r * 0.2} ${x - r * 0.7} ${y - r * 0.8} ${x} ${y - r}C${x + r * 0.7} ${y - r * 0.8} ${x + r * 1.1} ${y + r * 0.2} ${x} ${y + r}Z" fill="${c}" stroke="none"/><path d="M${x} ${y + r * 1.3}V${y - r * 0.3}" stroke="${f}" stroke-width="1.5"/>`
     : `<circle cx="${x}" cy="${y}" r="${r * 0.66}" stroke-width="${r * 0.5}"/>` + Array.from({ length: 6 }, (_, i) => { const a = i * 1.0472; return `<path d="M${(x + Math.cos(a) * r * 0.85).toFixed(1)} ${(y + Math.sin(a) * r * 0.85).toFixed(1)}L${(x + Math.cos(a) * r * 1.2).toFixed(1)} ${(y + Math.sin(a) * r * 1.2).toFixed(1)}" stroke-width="${r * 0.42}"/>`; }).join(''));
   if (n === 1) L.push('<circle cx="24" cy="27" r="3.4" fill="' + c + '" stroke="none"/>');
   else if (n <= 5) for (let i = 0; i < n - 1; i++) L.push(galon(33 - i * 6.4 - (E ? 1 : 0)));
@@ -21,7 +22,7 @@ export function insignia(t, n) {
   else if (n <= 12) { const k = n - 9, r = [10, 8, 6.4][k - 1]; for (let i = 0; i < k; i++) L.push(pieza(24 + (i - (k - 1) / 2) * (r * 1.75), 23, r)); }
   else if (n <= 15) { const k = n - 12, r = [8.6, 7.6, 6.4][k - 1]; L.push(barra(35)); L.push('<path d="M17 39.5h14" stroke-width="2.6"/>'); for (let i = 0; i < k; i++) L.push(pieza(24 + (i - (k - 1) / 2) * (r * 1.75), 19, r)); }
   else { L.push(pieza(24, 24, 11)); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) L.push(`<path d="M${24 + s * (10.5 + i * 1.6)} ${39 - i * 7}q${s * 5} ${-1} ${s * 4.5} ${-6}" stroke="#ffcf6b" stroke-width="2.4"/>`); }
-  return `<svg class="ins" viewBox="0 0 48 50" aria-hidden="true"><path d="M5 5h38v26L24 47 5 31z" fill="${f}" stroke="${n === 16 ? '#ffcf6b' : c}" stroke-width="1.6"/><g fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="${E ? 'round' : 'butt'}" stroke-linejoin="round">${L.join('')}</g></svg>`;
+  return `<svg class="ins" viewBox="0 0 48 50" aria-hidden="true"><path d="M5 5h38v26L24 47 5 31z" fill="${f}" stroke="${n === 16 ? '#ffcf6b' : c}" stroke-width="1.6"/><g fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="${E || R ? 'round' : 'butt'}" stroke-linejoin="round">${L.join('')}</g></svg>`;
 }
 
 const avance = (K) => { const n = rango(K), a = xpDe(n), b = n < MAX_RANGO ? xpDe(n + 1) : a; return { n, a, b, k: b > a ? (K.xp - a) / (b - a) : 1, txt: b > a ? `${num(K.xp)} de ${num(b)} de experiencia` : `${num(K.xp)} de experiencia, rango máximo` }; };
@@ -33,12 +34,12 @@ export const HUDARM = {
     this.ctx.events.on('war:kill', (e) => { if (e.by?.isPlayer && !this.attract) this._armBaja(e); });
   },
   _armGuarda() { guarda.pone('carrera', this.K); },
-  _armTeam() { return this._armDe === 'deploy' || this._armDe === 'end' ? this.war.me.team : this._armDe === 'camp' || (this.modo === 'camp' && this.C) ? this.C.team : this.sel.team; },
+  _armTeam() { return this._armDe === 'deploy' || this._armDe === 'end' ? this.war.me.team : this._armDe === 'camp' ? this.C.team : this._miBando(); },
 
   /* ------------------------------------------------- tarjeta del menú */
 
   _armTarjeta() {
-    const t = this.modo === 'camp' && this.C ? this.C.team : this.sel.team, A = avance(this.K);
+    const t = this._miBando(), A = avance(this.K);
     this.$('carta').innerHTML = `${insignia(t, A.n)}<b>${nombreRango(t, A.n)}</b><span>Rango ${A.n}. ${A.txt}</span><div class="b"><i style="width:${A.k * 100}%"></i></div><em>Armería</em>`;
   },
 
@@ -94,7 +95,8 @@ export const HUDARM = {
     if (this._armF) this._armF.visible = on;
   },
   _armAbre(de) {
-    this._armFondo(true); this._armDe = de; this._armP = this.war.paused; this.war.paused = true; this.ar = { c: this.sel.cls, m: 'p' }; document.body.classList.toggle('asc', this._armTeam() === 'ASC'); this.show('arm'); this._armVe(true);
+    this._armDe = de; const t = this._armTeam(), M = this.war.modelos; if (!M.tiene(t)) return this._conModelos([t], 'Abriendo la armería', () => this._armAbre(de));
+    this._armFondo(true); this._armP = this.war.paused; this.war.paused = true; this.ar = { c: this.sel.cls, m: 'p' }; this._viste(t); this.show('arm'); this._armVe(true);
   },
   _armSale() {
     const de = this._armDe; this.war.weapons.vitrina(null); this._armFondo(false); this.war.paused = this._armP; this.war._foy = null; this.sel.cls = this.ar.c; this.show(de); this._armDe = null;

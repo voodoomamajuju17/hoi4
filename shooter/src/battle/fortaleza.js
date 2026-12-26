@@ -50,7 +50,7 @@ export const SITIOS = [
 
 export const FORTALEZA = {
   id: 'fortaleza', name: 'La Dialéctica', modo: 'sabotaje', interior: true,
-  blurb: 'Adentro de la fortaleza de la Comuna. El Imperio aborda por el hangar y tiene que plantar una bomba en el reactor o en el cerebro central; la Comuna lo evita.',
+  blurb: 'Adentro de la fortaleza de la Comuna. El rival aborda por el hangar y tiene que plantar una bomba en el reactor o en el cerebro central; la Comuna lo evita.',
   seed: 2100, compBase: 1.35, bioRate: 1.6, half: 72, sea: null, hour: 19.35, exposure: 0, luz: { groundFill: 0.05, bounceFill: 0.07, skyFill: 0.9 },
   weather: { cloudCoverage: 0.5, cloudDensity: 1.5, turbidity: 2.6, fogDensity: 0.8 },
   particles: null, wind: 1.3,
@@ -62,7 +62,7 @@ export const FORTALEZA = {
     h += (N.ridge(x * 0.0028 + 3, z * 0.0028) * 280 - 30) * smooth(330, 900, r + N.fbm(x * 0.004, z * 0.004, 2) * 140);
     return h;
   },
-  bases: { EFE: { x: -50, z: 0, yaw: -Math.PI / 2, r: 7 }, ASC: { x: 52, z: 18, yaw: Math.PI / 2, r: 9 } },
+  bases: { oeste: { x: -50, z: 0, yaw: -Math.PI / 2, r: 7 }, este: { x: 52, z: 18, yaw: Math.PI / 2, r: 9 } },
   flags: [
     { id: 'A', name: 'Taller', x: -8, z: -28, r: 8, uso: 'con esta sala la carga se arma en la mitad de tiempo' },
     { id: 'B', name: 'Asamblea', x: 0, z: 0, r: 8, uso: 'las cámaras muestran al enemigo cada tanto' },
@@ -72,8 +72,8 @@ export const FORTALEZA = {
   /** Dónde aparece la carga y a dónde vuelve. */
   carga: { x: -46, z: 4 },
   fijas: [
-    { kind: 'mg', x: -30.2, z: 0, yaw: Math.PI / 2, bando: 'ASC', clave: 'B' }, { kind: 'mg', x: 40, z: 4.5, yaw: Math.PI / 2, bando: 'ASC', clave: 's1' },
-    { kind: 'mg', x: 21.5, z: 29.5, yaw: Math.PI / 2, bando: 'ASC', clave: 's2' }, { kind: 'mg', x: -41, z: -7, yaw: -Math.PI / 2, bando: 'EFE', clave: 'EFE' },
+    { kind: 'mg', x: -30.2, z: 0, yaw: Math.PI / 2, bando: 'este', clave: 'B' }, { kind: 'mg', x: 40, z: 4.5, yaw: Math.PI / 2, bando: 'este', clave: 's1' },
+    { kind: 'mg', x: 21.5, z: 29.5, yaw: Math.PI / 2, bando: 'este', clave: 's2' }, { kind: 'mg', x: -41, z: -7, yaw: -Math.PI / 2, bando: 'oeste', clave: 'oeste' },
   ],
   /** Tomas de la cámara del menú: [desde, hacia]. Alturas desde el piso de la fortaleza. */
   tomas: [
@@ -318,7 +318,7 @@ class Obra {
     // puente grúa
     for (const s of [-1, 1]) this.caja('chapaG', -42, 11.2, s * 15, 31, 0.35, 0.4, 0, { nav: false }); this.reticulado([-44, 11, -15], [-44, 11, 15], 0.8, 0.07); this.caja('chapaR', -44, 10.2, 4, 1.4, 0.8, 1.6, 0, { nav: false, collide: false }); this.cano([-44, 10.2, 4], [-44, 7.4, 4], 0.04, 'negro'); this.dron(-44, 6.9, 4, 0.7);
     // aparatos estacionados y pertrechos
-    K.adornos.push({ modelo: 'ASC_nave', x: -38, y: P + 0.05, z: 13.5, yaw: 2.2, caja: [2.2, 2, 5.6] }, { modelo: 'ASC_avion', x: -42.5, y: P + 0.05, z: -14.2, yaw: -1.25, caja: [2, 2.2, 8.6] }, { modelo: 'EFE_nave', x: -56.2, y: P + 0.15, z: 9.6, yaw: -1.35, caja: [2, 2, 6.4] });
+    K.adornos.push({ modelo: 'este_nave', x: -38, y: P + 0.05, z: 13.5, yaw: 2.2, caja: [2.2, 2, 5.6] }, { modelo: 'este_avion', x: -42.5, y: P + 0.05, z: -14.2, yaw: -1.25, caja: [2, 2.2, 8.6] }, { modelo: 'oeste_nave', x: -56.2, y: P + 0.15, z: 9.6, yaw: -1.35, caja: [2, 2, 6.4] });
     this.bulto(-46, -1.5, 0, 0.15); this.bulto(-39, 3.8, 0, 1.5, 3, 1.9, 1.6, 'chapaR'); this.bulto(-36.5, -5.6, 0, 0.2, 3, 2.1, 1.7); this.pila(-50.5, -8, 0, 0.4); this.pila(-34.6, 8.2, 0, 1.2); this.cajon(-41.5, 8.6, 0, 1.2, 0.5, 'chapaR'); this.cajon(-52.5, -3.8, 0, 1, 0.2);
     for (const [x, z] of [[-33.3, -20], [-34.2, -20.6], [-33.6, 20.4], [-55.6, -19.8], [-54.8, -20.4]]) this.tambor(x, z); this.pila(-31.5, 20, 0, 0); this.cajon(-47.5, 18.6, 0, 1.4, 0.2, 'chapaR');
     // pertrechos del abordaje: ganchos, cajas verdes y el pedestal de la carga

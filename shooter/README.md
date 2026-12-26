@@ -1,6 +1,6 @@
 # Magallanes 2100
 
-Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. El Imperio Ecofascista y la Comuna Socialista Automatizada pelean por la Patagonia austral con infantería, tanques, exploradores, naves, aviones y armas fijas. Además hay un nivel de sabotaje adentro de una fortaleza andante. Jugás contra bots, sin conexión.
+Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. El Imperio Ecofascista, la Comuna Socialista Automatizada y el Neo Imperio Romano pelean por la Patagonia austral con infantería, tanques, exploradores, naves, aviones y armas fijas. Además hay un nivel de sabotaje adentro de una fortaleza andante. Jugás contra bots, sin conexión.
 
 ## Cómo correrlo
 
@@ -18,7 +18,10 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 - Estas son las reglas de conquista, el modo de los tres mapas abiertos. Cinco puntos por mapa. Se toman parándose cerca, y sirven para salir de nuevo.
 - Cada bando arranca con 250 refuerzos. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 9 y 16 minutos.
 - **Bioacero (Imperio).** Se junta con el vivero. A los 5, 10 y 15 la tropa gana blindaje, y desde 10 también se cura sola.
+- **Gloria (Roma).** La dan las bajas y los puntos tomados, y se pierde con cada punto que cae. Tres legionarios de pie y a pocos metros están en formación y se cubren (la cobertura dura unos segundos después de abrirse). A más Gloria (25, 50 y 75), más daño atajan, mejor apunta toda la tropa y más rápido toman puntos. Si no siguen ganando, la Gloria se va apagando.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
+
+En la batalla suelta se eligen el bando y el rival entre tres facciones: Imperio, Comuna y Roma. La campaña y la Dialéctica siguen siendo de Imperio contra Comuna. En una prueba se puede forzar la pareja con `?bandos=NRE,ASC`.
 
 | Mapa | Terreno |
 | --- | --- |
@@ -187,6 +190,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
 - `src/battle/fortaleza.js`: el plano de la Dialéctica, sala por sala. `src/battle/interior.js`: su luz, puertas, carteles, reactor y casco.
+- `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos.
 - `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
 - `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
 - `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.
@@ -214,10 +218,12 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Yaguareté, Ñandú, Cóndor | `EFE_tanque_medio`, `EFE_motorizada`, `EFE_caza` |
 | Tractor T-90 Comunal, Centinela, Vector | `ASC_tanque_medio`, `ASC_centinela`, `ASC_apoyo_cercano` |
 | Carancho, Saeta | `EFE_apoyo_cercano`, `ASC_caza` |
+| Legionario, Cursus, Aquila, Fulmen | `NRE_tanque_medio`, `NRE_motorizada`, `NRE_apoyo_cercano`, `NRE_caza` |
+| Legionarios de Roma | modelados de cero sobre `NRE_infanteria` y `NRE_montana` (`nre_legionarios.py`) |
 | Casco de la Dialéctica | `ASC_fortaleza` |
-| Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py`, `fijas_efe.py`, `fijas_asc.py`) |
+| Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py`, `fijas_efe.py`, `fijas_asc.py`, `fijas_nre.py`) |
 | Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
-| Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py`) |
+| Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py`, `armas_nre.py`) |
 
 El tren de aterrizaje de las naves se agrega en el juego porque en el mod siempre vuelan. Los vehículos quemados del mapa usan los mismos modelos. Terreno, edificios, árboles y sonidos se generan por código:
 
@@ -236,6 +242,9 @@ python hornear_shooter.py <mod> armas_efe <volcado>/EFE_armas 2048 4
 python hornear_shooter.py <mod> armas_asc <volcado>/ASC_armas 2048 4
 python hornear_shooter.py <mod> fijas_efe <volcado>/EFE_fijas 2048 4
 python hornear_shooter.py <mod> fijas_asc <volcado>/ASC_fijas 2048 4
+python hornear_shooter.py <mod> nre_legionarios <volcado>/NRE_legionarios 2048 4
+python hornear_shooter.py <mod> armas_nre <volcado>/NRE_armas 2048 4
+python hornear_shooter.py <mod> fijas_nre <volcado>/NRE_fijas 2048 4
 python convertir.py <mod> ../../public/modelos --volcado <volcado>
 ```
 

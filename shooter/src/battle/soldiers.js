@@ -2,19 +2,16 @@ import * as THREE from 'three';
 import { Rig } from './modelos.js';
 import { angDiff, clamp, clamp01, damp, lerp, smooth } from './noise.js';
 import { Muneco } from './muneco.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /**
- * Infantería de los dos bandos sobre un mismo esqueleto (tools/modelos/efe_infantes.py y asc_automata.py).
+ * Infantería de todas las facciones sobre un mismo esqueleto (tools/modelos/efe_infantes.py, asc_automata.py, nre_legionarios.py).
  *
  * Nada de clips grabados: cada pie sigue su recorrido (apoya, empuja, vuela) y la pierna se resuelve hacia atrás, así vale para
  * cualquier velocidad y dirección sin patinar. El arma se pone donde toca (al hombro, baja, cruzada al correr, inclinada al recargar) y
  * las manos van a buscarla. Al morir el cuerpo pasa a ser un muñeco con física (muneco.js).
  */
 export const CLASES = ['asalto', 'antitanque', 'apoyo', 'tirador'];
-export const SOLDADOS = CLASES.flatMap((c) => ['EFE_' + c, 'ASC_' + c]);
-const LUZ = { EFE: 0xffc24a, ASC: 0xff3a22 };
-// el verde de la EFE se pierde contra la estepa a la sombra: se levanta un poco
-const TONO = { EFE: new THREE.Color(1.62, 1.42, 1.42), ASC: new THREE.Color(1, 1, 1) };
 
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 const DOWN = new V3(0, -1, 0);
@@ -47,18 +44,18 @@ function preparar(M) {
 export class SoldierFactory {
   constructor(modelos) {
     this.M = modelos; this.mat = {};
-    for (const t of ['EFE', 'ASC']) this.mat[t] = { userData: { uGlow: { value: 1 } } };
+    for (const t in FACCIONES) this.mat[t] = { userData: { uGlow: { value: 1 } } };
     this.ojo = new V3(); this.zoom = 1;
     this.piso = () => 0;           // altura del suelo, la pone la batalla
   }
   modelo(team, cls) { return this.M.m[team + '_' + cls]; }
-  material(team, cls) { const m = this.modelo(team, cls); return this.M.material(m.tex, { glow: this.mat[team].userData.uGlow, luz: LUZ[team], color: TONO[team], tejido: team === 'EFE' ? 1 : 0.35, barro: 0.42 }); }
+  material(team, cls) { const m = this.modelo(team, cls), S = FACCIONES[team].soldado; return this.M.material(m.tex, { glow: this.mat[team].userData.uGlow, luz: S.luz, color: new THREE.Color(...S.tono), tejido: S.tejido, barro: 0.42 }); }
   make(team, cls) { return new SoldierView(this, team, cls); }
 }
 
 export class SoldierView {
   constructor(factory, team, cls) {
-    this.f = factory; this.team = team; this.vivo = team === 'EFE';      // la gente respira; las máquinas apuntan a saltos
+    this.f = factory; this.team = team; this.vivo = FACCIONES[team].vivo;      // la gente respira; las máquinas apuntan a saltos
     this.rig = new Rig(factory.modelo(team, cls), factory.material(team, cls));
     this.mesh = this.rig.mesh;
     this.mesh.name = 'soldier';
