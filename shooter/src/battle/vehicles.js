@@ -454,7 +454,7 @@ export class Vehicle {
     this.driver = null; this.asientos.fill(null);
     if (how !== 'idle') {
       this.war.explode(_v.copy(this.pos).setY(this.pos.y + 1).clone(), 7, 90, killer, eq ? (eq === 'EFE' ? 'ASC' : 'EFE') : null, { vehicleBoom: true, tipo: this.def.fly && !this.ground ? 'aire' : 'vehiculo' });
-      if (eq) this.war.vehicleKilled(this, killer);
+      if (eq) this.war.vehicleKilled(this, killer, abordo);
     }
     for (const d of abordo) this.war.kill(d, killer, how === 'crash' && !killer ? 'Accidente' : 'Vehículo');
     this.rig.mesh.material = this.war.vfactory.material(this.bando, this.kind, true);

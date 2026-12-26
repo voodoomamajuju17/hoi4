@@ -43,6 +43,27 @@ El Imperio aborda por el hangar y tiene que volar la fortaleza desde adentro. La
 
 Gana el Imperio si la carga explota. Gana la Comuna si al Imperio se le acaban los refuerzos o los 13 minutos. La Comuna tiene refuerzos sin límite. Hay dos niveles unidos por rampas, puertas automáticas que tapan la vista y las balas, un ducto que se cruza agachado entre el Taller y las Cápsulas, y una cubierta al aire libre. El que se cae de la fortaleza muere.
 
+### Campaña
+
+Una guerra por los tres frentes, con cualquiera de los dos bandos. El Imperio empieza con el Paso del Viento, la Comuna con Punta Arenas, y el Estrecho está en disputa. En cada turno peleás una batalla; mientras tanto, el rival puede atacar otro frente, y ahí decide la guarnición. Dura entre 4 y 7 batallas y se guarda sola en el navegador.
+
+Lo que pasa en una batalla pesa en la siguiente:
+
+| Qué pasó | Consecuencia |
+| --- | --- |
+| Refuerzos gastados y frentes en tu poder | Con cuántos refuerzos arranca cada bando |
+| Quién tenía cada punto al terminar | El dueño del frente empieza con tres puntos; el que vuelve a atacar conserva hasta dos |
+| Viveros del Imperio | Bioacero con el que arranca |
+| Datacenters de la Comuna | Cómputo disponible |
+| Vos o tu escuadrón derriban su avión, dos naves o dos tanques | En la próxima no lo tienen, o traen un tanque menos |
+| Perdés tu avión, dos naves o dos tanques con vos adentro | Te faltan en la próxima, o pagás la reparación |
+| Bajas y rescates de tu escuadrón | Ascienden, y apuntan y aguantan mejor |
+| Uno de los tuyos muere demasiadas veces sin que lo levanten | Pierde la próxima batalla y entra un suplente |
+
+Los suministros salen de las batallas, los frentes y un objetivo extra. Se gastan en refuerzos, un tanque, artillería (se pide desde la rueda de órdenes), reparaciones, cortar el abastecimiento rival, adiestramiento o fortificar un frente.
+
+Con los tres frentes en la mano se juega el final en la Dialéctica: el Imperio la asalta, la Comuna la defiende. Si perdés los tres, queda una última batalla. Si perdés la guerra, podés repetir esa batalla.
+
 ### Tu escuadrón
 
 Tres bots van con vos: asalto, apoyo y antitanque. Te siguen en formación, se cubren cuando parás, suben al vehículo que manejás y reaparecen a tu lado. Si te alejás más de 85 metros pelean por su cuenta hasta que vuelvas.
@@ -137,6 +158,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/`: mapas, terreno, navegación, soldados, vehículos, bots y reglas.
 - `src/battle/bots.js`: a quién mira cada bot y cuándo tira; manejo de tanques, exploradores y naves.
 - `src/battle/escuadron.js`: órdenes, formación, heridos y golpe. `src/hud/escuadron.js`: panel, rueda y marcas.
+- `src/battle/campana.js`: reglas de la campaña, sin nada de pantalla. `src/hud/campana.js`: menú, mapa de la guerra y partes.
 - `src/battle/tactica.js`: cubrirse y asomarse, caminar sin trabarse, habilidades de clase, esquivar vehículos.
 - `src/battle/nav.js`: caminos por mapa de distancias, con dos rodeos por punto y qué celdas dan cobertura.
 - `src/battle/fortificaciones.js`: trincheras (cavadas en el terreno) y búnkeres, y dónde se ubican.

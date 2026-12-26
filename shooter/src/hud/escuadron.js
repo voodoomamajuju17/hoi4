@@ -80,6 +80,7 @@ export const HUDESC = {
       g.font = '500 13px Saira,sans-serif'; if (mia || d < 14) { g.fillStyle = '#fff'; sombra(`${corto(s.name)} ${Math.round(d)} m`, p.x, p.y + r + 13); } g.globalAlpha = 1;
     }
     if (W._ocAux && W.auxilio?.caido) { this._barraC(g, cx, cy, 46, W.auxilio.caido.k, ORO); g.fillStyle = '#fff'; g.font = '600 18px "Saira Condensed",sans-serif'; sombra((me.team === 'ASC' ? 'Reparando a ' : 'Levantando a ') + corto(W.auxilio.name), cx, cy + 72); }
+    for (const F of W._fuego) { const p = proj(F, 0.5); if (!p) continue; const r = clamp(8200 / Math.max(20, Math.hypot(F.x - cam.position.x, F.z - cam.position.z)), 16, 130); g.strokeStyle = ROJO; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.ellipse(p.x, p.y, r, r * 0.4, 0, 0, 7); g.stroke(); g.setLineDash([]); g.font = '600 15px Saira,sans-serif'; g.fillStyle = '#fff'; sombra(F.n === 8 ? `Artillería en ${Math.ceil(F.t)}` : 'Artillería', p.x, p.y - r * 0.4 - 14); }
     if (!q) return;
     // compañeros de escuadrón, siempre a la vista
     for (const m of q.members) {

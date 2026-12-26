@@ -33,7 +33,8 @@ export const SABOTAJE = {
     this.world.nav.campo('bomba', casa.x, casa.z);
     // la fortaleza es de la Comuna: arranca con todo tomado
     for (const f of this.flags) { f.owner = 'ASC'; f.prog = -1; f.cloth.material.color.set(0xc93a36); f.cloth.material.emissive.set(0xc93a36).multiplyScalar(0.25); }
-    this.tickets.EFE = refuerzos(this.size); this.tickets.ASC = 1;
+    this.tickets.EFE = Math.round(refuerzos(this.size) * (this.cond?.sab ?? 1)); this.tickets.ASC = 1;
+    if (this.cond?.sala != null) this._ponDueno(this.flags[this.cond.sala], 'EFE');
     this.world.interior.alarma = 0; this.world.interior.caer(0);
     this._bomba();
   },

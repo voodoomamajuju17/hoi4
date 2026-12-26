@@ -12,7 +12,7 @@ export const HERIDO = { jugador: 18, espera: 20, cura: 3.2, apoyo: 1.7, vida: 55
 const SIN_VUELTA = new Set(['Cañón', 'Cohete', 'Explosión', 'Vehículo', 'Artillería', 'Bomba', 'Misil', 'Atropello', 'Accidente', 'Defensa de la base', 'Repliegue', 'Carga de Bioacero', 'Caída de la fortaleza']);
 const LEJOS = 85, CERCA = 55;                          // a partir de acá el escuadrón pelea por su cuenta hasta que te acerques
 const PUESTO = [[-2.8, 2.2], [2.9, 2.6], [0.5, 5.2]];  // formación en marcha: al costado y atrás
-const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Euler(), _q = { x: 0, z: 0 };
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _p = new THREE.Vector3(), _e = new THREE.Euler(), _q = { x: 0, z: 0 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Lo que contestan por radio. {x} es el nombre del lugar o del blanco. */
@@ -129,8 +129,9 @@ export const ESCUADRON = {
     if ((q.goal === 'yo' || me.caido) && this.time > this._campoT.yo && (!N.fields.yo || Math.hypot(Y.x - Y.fx, Y.z - Y.fz) > 2 || falta('yo'))) this._campoEsc('yo');
     if (q.goal === 'ord' && this.time > this._campoT.ord && (!N.fields.ord || Math.hypot(O.x - O.fx, O.z - O.fz) > 1 || falta('ord'))) this._campoEsc('ord');
     if ((this._mandoT -= dt) > 0) return; this._mandoT = 0.4;
-    // lejos del jugador pelean solos; al acercarse vuelven a seguirlo
-    if (vivos.length && q.orden.tipo === 'sigue') { let x = 0, z = 0; for (const m of vivos) { x += m.pos.x / vivos.length; z += m.pos.z / vivos.length; } const d = Math.hypot(x - Y.x, z - Y.z), antes = q.lejos; q.lejos = this.time - q.orden.t < 25 ? false : antes ? d > CERCA : d > LEJOS; if (antes !== q.lejos) q.until = 0; }
+    // lejos del jugador, o si hace rato que no está, pelean solos; al acercarse vuelven a seguirlo
+    if (this.time - q.visto > 20) { if (!q.lejos && q.orden.tipo === 'sigue') { q.lejos = true; q.until = 0; } }
+    else if (vivos.length && q.orden.tipo === 'sigue') { let x = 0, z = 0; for (const m of vivos) { x += m.pos.x / vivos.length; z += m.pos.z / vivos.length; } const d = Math.hypot(x - Y.x, z - Y.z), antes = q.lejos; q.lejos = this.time - q.orden.t < 25 ? false : antes ? d > CERCA : d > LEJOS; if (antes !== q.lejos) q.until = 0; }
     const v = me.vehicle && !me.vehicle.def.fija ? me.vehicle : null, o = q.orden;
     for (const m of vivos) {
       if (q.goal === 'yo' && !m.vehicle && dist(m.pos, Y) > 19) { m.cub = null; m.cubT = m.avanzaT = this.time + 0.9; }       // que no se queden cubiertos allá atrás
@@ -147,6 +148,21 @@ export const ESCUADRON = {
       else if (this.time - o.t > 60) { q.orden = { tipo: 'sigue', t: this.time }; q.blanco = null; q.until = 0; }
       else if (vivos.some((m) => m.target === b && m.visible) || b.spotted > this.time) { b.spotted = Math.max(b.spotted ?? 0, this.time + 1); if (Math.hypot(b.pos.x - O.x, b.pos.z - O.z) > 4) { O.x = b.pos.x; O.z = b.pos.z; O.y = this.world.floor(O.x, O.z); } }
     }
+  },
+
+  /** Artillería de la campaña: ocho proyectiles sobre el lugar marcado, cuatro segundos después. */
+  pideFuego(pos) {
+    const A = this.apoyo; if (!A || A.tiros <= 0 || this.over || this._fuego.length) return false;
+    A.tiros--; this._radioT = -9; this._contesta('artilleria'); this._fuego.push({ x: pos.x, z: pos.z, y: this.world.floor(pos.x, pos.z), t: 4, n: 8 }); return true;
+  },
+  _fuegoPaso(dt) {
+    for (const F of this._fuego) {
+      if ((F.t -= dt) > 0) continue; F.t = 0.3 + this.rnd() * 0.45; F.n--;
+      const a = this.rnd() * 6.283, r = Math.sqrt(this.rnd()) * 12, x = F.x + Math.cos(a) * r, z = F.z + Math.sin(a) * r, B = this.world.map.bases[this.me.team], l = Math.hypot(F.x - B.x, F.z - B.z) || 1;
+      _v.set(((F.x - B.x) / l) * 0.42, -1, ((F.z - B.z) / l) * 0.42).normalize(); const y = this.world.floor(x, z), h = 130; _w.set(x + (_v.x / _v.y) * h, y + h, z + (_v.z / _v.y) * h);
+      this.launch({ kind: 'proyectil', pos: _w, dir: _v, speed: 85, dmg: 170, r: 8, team: this.me.team, owner: this.me, fuse: 6, how: 'Artillería', caida: _p.set(x, y, z), vuelo: h / (-_v.y * 85) });
+    }
+    this._fuego = this._fuego.filter((F) => F.n > 0);
   },
 
   /** Radio: corto y sin pisarse. */

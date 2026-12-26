@@ -107,21 +107,24 @@ export class WarSystem {
 
   /* =========================================================== partida */
 
-  start({ map, team = 'EFE', skill = 'veterano', size = 12, spectate = false } = {}) {
-    this.stop();
+  start({ map, team = 'EFE', skill = 'veterano', size = 12, spectate = false, cond = null } = {}) {
+    this.stop(); const K = (this.cond = cond);                     // condiciones de la campaña, si hay
     if (map && map !== this.world.map.id) this.world.load(map);
     const M = this.world.map;
     this.world.sight = M.id === 'paso' ? 0.85 : 1;
     this.niveles = { EFE: SKILL[skill], ASC: SKILL[skill] }; this.skillId = skill; this.size = size;
+    if (K?.nivel) for (const t of ['EFE', 'ASC']) { const s = SKILL[skill], f = K.nivel[t]; this.niveles[t] = { ...s, sigma: s.sigma * f, react: s.react * f, dmg: s.dmg * (2 - f) ** 0.5 }; }
+    this.cuenta = { mios: {}, propio: {} }; this.apoyo = K?.tiros ? { tiros: K.tiros } : null; this._fuego = [];
     this.time = 0; this.over = null; this.endT = 0;
-    this.tickets = { EFE: MAX_TICKETS, ASC: MAX_TICKETS };
-    this.bio = { value: 0, tier: 0, rate: 0 };
+    this.tickets = { EFE: MAX_TICKETS, ASC: MAX_TICKETS, ...K?.tickets };
+    this.bio = { value: K?.bio ?? 0, tier: 0, rate: 0 };
     this.comp = { cap: size, use: 0, load: 0, penalty: 0 };
     this.bleed = { EFE: 0, ASC: 0 };
     const me = this.me;
     Object.assign(me, { team, alive: false, vehicle: null, kills: 0, deaths: 0, score: 0, caps: 0, spotted: 0, killer: null, caido: null, levanto: 0, golpeT: -9 });
     this.flags = M.flags.map((f) => this._makeFlag(f));
     this.flagById = Object.fromEntries(this.flags.map((f) => [f.id, f]));
+    K?.duenos?.forEach((t, i) => t && this._ponDueno(this.flags[i], t));
     this.soldiers = spectate ? [] : [me];
     this.squads = [];
     let nE = 0, nA = 0;
@@ -133,15 +136,22 @@ export class WarSystem {
         if ((mio ? i + 1 : i) % 4 === 0 || !i) { sq = { team: t, members: [], goal: null, until: 0, n: this.squads.length }; this.squads.push(sq); }
         const name = t === 'EFE' ? 'Gdia. ' + SURN[nE++ % SURN.length] : 'U-' + String(1040 + nA++ * 37).slice(-4);
         const b = new Bot(this, t, (mio && i < 3 ? ['asalto', 'apoyo', 'antitanque'] : cl)[i % cl.length], name, sq);
+        if (mio && i < 3) { const q = K?.esc?.[i]; b.vet = q?.vet ?? 1; if (q) b.name = q.name; }
         sq.members.push(b); this.soldiers.push(b);
       }
       const B = M.bases[t], s = Math.sin(B.yaw), c = Math.cos(B.yaw);
       const at = (lx, lz) => [B.x + lx * c + lz * s, B.z - lx * s + lz * c, B.yaw];
       const list = M.interior ? [] : M.id === 'punta' ? [['tanque', -8, -8], ['explorador', 0, -8], ['explorador', 8, -8]] : [['tanque', -8, -8], ['explorador', 8, -8], ['nave', 0, 19]];
       if (M.id === 'estrecho' && size >= 12) list.push(['tanque', 0, -8]);
+      const Kv = K?.veh?.[t];
+      if (Kv && list.length) {
+        if (!Kv.nave) list.splice(0, list.length, ...list.filter((x) => x[0] !== 'nave'));
+        if (Kv.tanque < 0) list.splice(list.findIndex((x) => x[0] === 'tanque'), 1);
+        if (Kv.tanque > 0) { const N = this.world.nav, libre = [[0, -8], [-16, -8], [16, -8], [-8, -17], [8, -17], [0, -17], [-16, 2], [16, 2]].find(([a, b]) => !list.some((q) => Math.hypot(q[1] - a, q[2] - b) < 7) && [[0, 0], [2, 3.5], [-2, 3.5], [2, -3.5], [-2, -3.5]].every(([dx, dz]) => { const p = at(a + dx, b + dz); return !N.blocked(p[0], p[1]); })); if (libre) list.push(['tanque', ...libre]); }
+      }
       for (const [k, lx, lz] of list) this.vehicles.push(new Vehicle(this, t, k, at(lx, lz)));
       const R = this.world.rampas?.[t];
-      if (R && !R.sin) this.vehicles.push(new Avion(this, t, 'avion', [R.x, R.z, R.yaw]));
+      if (R && !R.sin && Kv?.avion !== false) this.vehicles.push(new Avion(this, t, 'avion', [R.x, R.z, R.yaw]));
     }
     for (const f of this.world.fijas ?? []) this.vehicles.push(new CLASE[f.kind](this, f.bando, f.kind, [f.x, f.z, f.yaw], f.extra));
     this._sabInicio(M);
@@ -167,6 +177,8 @@ export class WarSystem {
     this.weapons.suspended = !on;
     this.player.noHitbox = !on;
   }
+
+  _ponDueno(f, t) { f.owner = t; f.prog = t === 'EFE' ? 1 : -1; f.cloth.material.color.set(TEAMS[t].hex); f.cloth.material.emissive.set(TEAMS[t].hex).multiplyScalar(0.25); }
 
   _makeFlag(f) {
     const y = this.world.floor(f.x, f.z);
@@ -269,7 +281,7 @@ export class WarSystem {
     for (const v of this.vehicles) v.update(dt);
     this._projectiles(dt);
     this._flagsStep(dt, animate); this._sabPaso(dt, animate); this._escPaso(dt);
-    this._economy(dt);
+    this._economy(dt); if (this._fuego.length) this._fuegoPaso(dt);
     this._crates(dt);
     this._cortinas(dt); this._ardiendo(dt);
     this._baseGuard(dt);
@@ -343,7 +355,7 @@ export class WarSystem {
       }
     }
     this.held = { EFE: e, ASC: a };
-    if (!this.over && !this.sab && this.time > 20) {
+    if (!this.over && !this.sab && this.time > (this.cond?.gracia ?? 20)) {
       const diff = e - a, lose = diff > 0 ? 'ASC' : diff < 0 ? 'EFE' : null;
       if (lose) {
         this.bleed[lose] += (dt * Math.abs(diff)) / 9;
@@ -371,6 +383,7 @@ export class WarSystem {
     for (const s of this.soldiers) if (s.alive && s.team === 'ASC') use += s.vehicle && !s.asiento ? 2 : 1;
     const dc = this.flags.find((f) => f.kind === 'datacenter');
     c.cap = Math.round(n * (this.world.map.compBase ?? 0.8) + this.held.ASC * n * 0.09 + (dc?.owner === 'ASC' ? n * 0.4 : 0) + n * 0.3 * clamp01(1.4 - this.time / 75)); // reserva inicial
+    if (this.cond?.comp) c.cap = Math.round(c.cap * this.cond.comp);
     c.use = use; c.load = use / c.cap;
     const was = c.penalty;
     c.penalty = clamp((c.load - 1) * 1.6, 0, 0.7);
@@ -465,8 +478,8 @@ export class WarSystem {
     this.ctx.events.emit('war:died', { by: me.killer, how: this._lastHow });
   }
 
-  vehicleKilled(v, by) {
-    this.ctx.events.emit('war:vehiculo', { v, by });
+  vehicleKilled(v, by, abordo = []) {
+    const q = this.cuenta, k = v.kind; if (!v.def.fija) { if (by && by.team !== v.team && (by.isPlayer || by.squad?.mia)) q.mios[k] = (q.mios[k] ?? 0) + 1; if (abordo.some((s) => s.isPlayer)) q.propio[k] = (q.propio[k] ?? 0) + 1; }
     if (by && by.team !== v.team) { by.score += 250; if (by.isPlayer) { this.note(v.def.avion ? 'Avión derribado' : v.def.fly ? 'Nave derribada' : v.def.fija ? 'Arma fija destruida' : 'Vehículo destruido', '+250', v.name); this.ctx.events.emit('war:hit', { kill: true, vehicle: true }); } }
   }
 

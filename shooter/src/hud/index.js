@@ -5,6 +5,7 @@ import { SKILL } from '../battle/bots.js';
 import { clamp, clamp01, angDiff, damp } from '../battle/noise.js';
 import { HUDSAB } from './sabotaje.js';
 import { HUDESC } from './escuadron.js';
+import { HUDCAMP } from './campana.js';
 
 const store = {
   get(k, d) { try { return localStorage.getItem('mag2100.' + k) ?? d; } catch { return d; } },
@@ -37,7 +38,7 @@ export class HudSystem {
     this.screen = null; this.hitT = 0; this.notes = []; this.arcs = [];
     this.ui = document.getElementById('ui');
     this.cv = document.getElementById('over'); this.g = this.cv.getContext('2d');
-    this._build(); this._events();
+    this._campInicio(); this._build(); this._events();
     if (this.touch) { document.body.classList.add('touch'); this._touch(); }
     this.volume(+store.get('vol', 0.8));
     this.scale = 1;
@@ -59,14 +60,16 @@ export class HudSystem {
         <div id="prompt"></div><div id="notes"></div><div id="fps"></div></div>`),
       el('<div id="touch"></div>'),
       el(`<section id="menu" class="scr"><div class="in"><h1>Magallanes 2100</h1>
-        <div><h2>Bando</h2><div class="sides">
+        <div class="modos"><button id="mCamp">Campaña</button><button id="mSuelta">Batalla suelta</button></div>
+        <div id="bCamp"></div>
+        <div id="bBando"><h2>Bando</h2><div class="sides">
           <button class="side" data-t="EFE">${ICON.EFE}<b>Imperio Ecofascista</b><span>Junta Bioacero: con 5, 10 y 15 la tropa se vuelve cada vez más dura.</span></button>
           <button class="side" data-t="ASC">${ICON.ASC}<b>Comuna Socialista Automatizada</b><span>Autómatas precisos, si el Cómputo alcanza. Sin datacenter se saturan.</span></button></div></div>
-        <div><h2>Frente</h2><div class="maps">${MAPS.map((m) => `<button class="map" data-m="${m.id}"><b>${m.name}</b><span>${m.blurb}</span></button>`).join('')}</div></div>
+        <div id="bFrente"><h2>Frente</h2><div class="maps">${MAPS.map((m) => `<button class="map" data-m="${m.id}"><b>${m.name}</b><span>${m.blurb}</span></button>`).join('')}</div></div>
         <div class="opts"><label>Rivales<select id="oS">${Object.entries(SKILL).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('')}</select></label>
           <label>Tamaño<select id="oN"><option value="8">8 contra 8</option><option value="12">12 contra 12</option><option value="16">16 contra 16</option></select></label>
           <label>Gráficos<select id="oQ"><option value="low">Bajos</option><option value="medium">Medios</option><option value="high">Altos</option><option value="ultra">Máximos</option></select></label></div>
-        <div class="row"><button class="btn" id="play">Ir al frente</button><button class="btn alt" id="howto">Controles</button></div>
+        <div class="row"><button class="btn" id="play">Ir al frente</button><button class="btn alt" id="nueva" hidden>Campaña nueva</button><button class="btn alt" id="howto">Controles</button></div>
         <div class="keys" id="keys" hidden>${KEYS.map(([k, t]) => `<div><kbd>${k}</kbd>${t}</div>`).join('')}</div></div></section>`),
       el(`<section id="deploy" class="scr"><div class="in"><div id="why"></div>
         <div class="cls">${Object.entries(CLASSES).map(([k, c], i) => `<button class="cl" data-c="${k}"><b>${c.name}</b><kbd>${i + 1}</kbd><span></span></button>`).join('')}</div>
@@ -80,7 +83,8 @@ export class HudSystem {
         <div class="sl"><span>Volumen</span><input type="range" id="rV" min="0" max="1" step="0.05"><span class="num" id="vV"></span></div>
         <div class="keys">${KEYS.map(([k, t]) => `<div><kbd>${k}</kbd>${t}</div>`).join('')}</div>
         <div class="row"><button class="btn alt" id="suic">Volver a desplegar</button><button class="btn alt" id="quit">Salir al menú</button></div></div></section>`),
-      el('<section id="end" class="scr"><div class="panel"><h2></h2><p></p><div class="tabs" id="etabs"></div><div class="row"><button class="btn" id="again">Otra batalla</button><button class="btn alt" id="toMenu">Menú</button></div></div></section>'),
+      el('<section id="end" class="scr"><div class="panel"><h2></h2><p></p><ul class="po" id="parte"></ul><div class="tabs" id="etabs"></div><div class="row"><button class="btn" id="again">Otra batalla</button><button class="btn alt" id="toMenu">Menú</button></div></div></section>'),
+      el(this._campDom()),
       el('<section id="load" class="scr" style="align-items:center;justify-content:center;background:#11181a;z-index:40;font-size:20px"></section>'),
     );
     const $ = (this.$ = (id) => document.getElementById(id));
@@ -92,7 +96,8 @@ export class HudSystem {
     $('oN').onchange = (e) => { S.size = +e.target.value; store.set('size', S.size); };
     $('oQ').onchange = (e) => { store.set('q', e.target.value); this._quality(e.target.value); };
     $('howto').onclick = () => { $('keys').hidden = !$('keys').hidden; };
-    $('play').onclick = () => this._begin();
+    $('play').onclick = () => (this.modo === 'camp' ? this._campEntra() : this._begin());
+    $('mCamp').onclick = () => this._modo('camp'); $('mSuelta').onclick = () => this._modo('suelta'); $('nueva').onclick = () => this._campNueva(); this._campEventos();
     document.querySelectorAll('.cl').forEach((b) => (b.onclick = () => { S.cls = b.dataset.c; store.set('cls', S.cls); this._deploySync(); }));
     $('go').onclick = () => this._go();
     $('dmap').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(), H = this.world.map.half; const x = ((e.clientX - r.left) / r.width) * 2 * H - H, z = ((e.clientY - r.top) / r.height) * 2 * H - H; let b = null, bd = 46; for (const o of this.war.spawnOptions()) { const d = Math.hypot(o.x - x, o.z - z); if (o.ok && d < bd) { bd = d; b = o; } } if (b) { S.spawn = b.id; this._deploySync(); } };
@@ -102,8 +107,8 @@ export class HudSystem {
     range('rV', 'vV', +store.get('vol', 0.8), (x) => Math.round(x * 100) + ' %', (x) => { this.volume(x); store.set('vol', x); });
     $('resume').onclick = () => this.pause(false);
     $('suic').onclick = () => { this.pause(false); this.war.kill(this.war.me, null, 'Repliegue'); };
-    $('quit').onclick = $('toMenu').onclick = () => { this.war.paused = false; this._attract(); this.show('menu'); };
-    $('again').onclick = () => this._begin();
+    $('quit').onclick = $('toMenu').onclick = () => { const c = this.enCamp; this.enCamp = false; this.war.paused = false; this.ctx.time.scale = 1; this._attract(); this.show(c ? 'camp' : 'menu'); };
+    $('again').onclick = () => { if (this._parte) { this._attract(); this.show('camp'); } else this._begin(); };
   }
 
   volume(x) { const A = this.ctx.get('audio'); this._vol = x; const m = A.mixer; if (m) { m.masterVolume = 0.95 * x; if (m.masterSum) m.masterSum.gain.value = x; this._volSet = m; } }
@@ -170,14 +175,16 @@ export class HudSystem {
 
   show(s) {
     this.screen = s;
-    for (const id of ['menu', 'deploy', 'pause', 'end']) this.$(id).classList.toggle('on', id === s);
+    for (const id of ['menu', 'camp', 'deploy', 'pause', 'end']) this.$(id).classList.toggle('on', id === s);
     this.$('hud').classList.toggle('on', s === 'play' || s === 'cine'); this.$('hud').classList.toggle('cine', s === 'cine');
     this.$('touch').classList.toggle('on', this.touch && s === 'play');
     const inp = this.ctx.input;
     inp.frozen = s !== 'play';
     if (s !== 'play') { inp._onBlur(); if (document.pointerLockElement) { this._noPause = true; document.exitPointerLock(); } }
     this.war.freeCam = false;
-    if (s === 'menu') { if (!this.war.running) this._attract(); this._menuSync(); }
+    if (s === 'menu') { this.war.paused = false; if (!this.war.running) this._attract(); this._menuSync(); }
+    if (s === 'camp') this._campVe();
+    if (s === 'pause') this.$('quit').textContent = this.enCamp ? 'Dejar la batalla (no cuenta)' : 'Salir al menú';
     if (s === 'deploy') this._deploySync();
   }
 
@@ -191,6 +198,7 @@ export class HudSystem {
     const S = this.sel;
     document.querySelectorAll('.side').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === S.team));
     document.querySelectorAll('.map').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === S.map));
+    this._menuCamp();
   }
 
   _loading(text, fn) {
@@ -205,12 +213,17 @@ export class HudSystem {
   }
 
   _begin() {
+    const S = this.sel; this.enCamp = false;
+    this._arranca({ map: S.map, team: S.team, skill: S.skill, size: S.size }, 'Formando escuadrones');
+  }
+
+  _arranca(o, texto) {
     const S = this.sel;
-    this.attract = false; this._endT = null;
-    document.body.classList.toggle('asc', S.team === 'ASC');
-    this._loading('Formando escuadrones', () => {
+    this.attract = false; this._endT = null; this._parte = null; this._obj = null; this._obH = false;
+    document.body.classList.toggle('asc', o.team === 'ASC');
+    this._loading(texto, () => {
       this.war.paused = false;
-      this.war.start({ map: S.map, team: S.team, skill: S.skill, size: S.size });
+      this.war.start(o);
       this.war.me.deadT = 99; S.spawn = 'base'; this._firstSpawn = true;
       this.show('deploy');
     });
@@ -220,6 +233,7 @@ export class HudSystem {
     if (this.war.me.respawnT > 0 && !this._firstSpawn) return;
     const inp = this.ctx.input;
     if (!this.war.deploy(this.sel.cls, this.sel.spawn)) return;
+    const n = +store.get('avisoEsc', 0); if (this._firstSpawn && this.war.esc && n < 2) { store.set('avisoEsc', n + 1); this.banner('Tu escuadrón va con vos', this.touch ? 'Un toque en Órdenes los manda a donde mirás. Mantenido, elegís.' : 'Un toque de Z los manda a donde mirás. Mantenida, elegís.'); this._bT = 7; }
     this._firstSpawn = false;
     this.show('play');
     if (!this.touch && !inp.dragLook) inp.requestPointerLock();
@@ -243,6 +257,7 @@ export class HudSystem {
     }
     const me = W.me, why = this.$('why');
     why.textContent = me.killer ? `Te abatió ${me.killer.name} (${me.killedHow ?? 'Fusil'})` : this._firstSpawn ? `${TEAMS[me.team].name}. Elegí clase y lugar.` : '';
+    if (this.enCamp && this._obj) why.textContent += `${why.textContent ? ' ' : ''}Objetivo extra: ${this._obj.texto[0].toLowerCase() + this._obj.texto.slice(1)}${this._obj.hecho && this._obj.n > 1 ? ' (cumplido)' : this._obj.n > 1 ? ` (${this._obj.van} de ${this._obj.n})` : ''}.`;
     const t = this._firstSpawn ? 0 : Math.ceil(me.respawnT ?? 0), go = this.$('go');
     const sin = W.sab && W.tickets[me.team] <= 0; go.disabled = t > 0 || sin; go.textContent = sin ? 'Sin refuerzos: queda la última tanda' : t > 0 ? `Refuerzos en ${t}` : 'Desplegar';
     this._map(this.$('dmap'), true);
@@ -261,7 +276,9 @@ export class HudSystem {
     const F = W.sab ? this._sabFinal(o) : null;
     p.querySelector('h2').textContent = F ? F.titulo : win ? 'Victoria' : 'Derrota';
     const mm = Math.floor(o.time / 60), ss = String(Math.floor(o.time % 60)).padStart(2, '0');
-    p.querySelector('p').textContent = F ? F.texto : `${TEAMS[o.winner].name} ganó en ${mm}:${ss}, con ${W.tickets[o.winner]} refuerzos de sobra. Hiciste ${me.kills} bajas, ${me.caps ?? 0} capturas${me.levanto ? `, levantaste a ${me.levanto}` : ''} y ${me.score} puntos.`;
+    p.querySelector('p').textContent = F ? F.texto : `${TEAMS[o.winner].name} ganó en ${mm}:${ss}, con ${W.tickets[o.winner]} refuerzos de sobra. Hiciste ${me.kills} ${me.kills === 1 ? 'baja' : 'bajas'}, ${me.caps ?? 0} ${me.caps === 1 ? 'captura' : 'capturas'}${me.levanto ? `, levantaste a ${me.levanto}` : ''} y ${me.score} puntos.`;
+    const R = (this._parte = this.enCamp ? this._campFin(o) : null), U = this.$('parte'); U.hidden = !R; U.innerHTML = R ? R.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('') : '';
+    this.$('again').textContent = !R ? 'Otra batalla' : this.C.fin ? 'Ver cómo terminó' : 'Seguir la campaña';
     this.$('etabs').replaceChildren(this._table(me.team), this._table(other(me.team)));
     W.setPlayerActive(false);
     me.vehicle?.saca(me);
@@ -295,7 +312,7 @@ export class HudSystem {
     const raw = Math.min(0.1, ctx.time.dt || 0.016), W = this.war;
     if (!this.screen) return;
     const A = ctx.get('audio'); if (A.mixer && this._volSet !== A.mixer) this.volume(this._vol);
-    this._perf();
+    this._perf(); this._campPaso(raw);
     if (this._rT > 0 && (this._rT -= raw) <= 0) this.$('radio').style.opacity = 0;
     if (this._bT > 0 && (this._bT -= raw) <= 0) this.$('banner').style.opacity = 0;
     for (let i = this.notes.length - 1; i >= 0; i--) { const n = this.notes[i]; n.t -= raw; if (n.t < 0.4) n.d.style.opacity = 0; if (n.t <= 0) { n.d.remove(); this.notes.splice(i, 1); } }
@@ -629,4 +646,4 @@ export class HudSystem {
   }
 }
 
-Object.assign(HudSystem.prototype, HUDSAB, HUDESC);
+Object.assign(HudSystem.prototype, HUDSAB, HUDESC, HUDCAMP);
