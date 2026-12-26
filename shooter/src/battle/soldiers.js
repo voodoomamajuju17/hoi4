@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Rig } from './modelos.js';
 import { angDiff, clamp, clamp01, damp, lerp, smooth } from './noise.js';
 import { Muneco } from './muneco.js';
-import { FACCIONES } from '../facciones/index.js';
+import { FACCIONES, modelo } from '../facciones/index.js';
 
 /**
  * Infantería de todas las facciones sobre un mismo esqueleto (tools/modelos/efe_infantes.py, asc_automata.py, nre_legionarios.py).
@@ -48,8 +48,8 @@ export class SoldierFactory {
     this.ojo = new V3(); this.zoom = 1;
     this.piso = () => 0;           // altura del suelo, la pone la batalla
   }
-  modelo(team, cls) { return this.M.m[team + '_' + cls]; }
-  material(team, cls) { const m = this.modelo(team, cls), S = FACCIONES[team].soldado; return this.M.material(m.tex, { glow: this.mat[team].userData.uGlow, luz: S.luz, color: new THREE.Color(...S.tono), tejido: S.tejido, barro: 0.42 }); }
+  modelo(team, cls) { return this.M.m[modelo(team, cls)]; }
+  material(team, cls) { const m = this.modelo(team, cls), S = FACCIONES[team].soldado; return this.M.material(m.tex, { de: team, glow: this.mat[team].userData.uGlow, luz: S.luz, color: new THREE.Color(...S.tono), tejido: S.tejido, barro: 0.42 }); }
   make(team, cls) { return new SoldierView(this, team, cls); }
 }
 

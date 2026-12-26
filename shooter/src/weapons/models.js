@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { separar } from '../battle/modelos.js';
 import { Assembly } from './geometry.js';
 import { buildOptic, buildMiniReflex } from './parts.js';
-import { FACCIONES } from '../facciones/index.js';
+import { FACCIONES, modelo } from '../facciones/index.js';
 
 /**
  * Las seis armas. La malla sale de tools/modelos/armas.py (una por bando, mismas medidas); acá están los puntos que usa la
@@ -82,13 +82,13 @@ export class Pieles {
 
   _abre(b) {
     if (this.geos[b]) return this.geos[b];
-    const M = this.modelos.m[b + '_armas']; if (!M) throw new Error('faltan las armas de ' + b);
+    const M = this.modelos.m[modelo(b, 'armas')]; if (!M) throw new Error('faltan las armas de ' + b);
     return (this.geos[b] = separar(M));
   }
 
   _material(brazo) {
-    const b = this.bando, A = brazo ? null : this.A, o = { glow: this.modelos.brillo[b], luz: FACCIONES[b].luzArmas };
-    return this.modelos.material(b + '_armas', A?.color ? { ...o, variante: '-' + A.n, color: A.color, rug: A.rug } : o);
+    const b = this.bando, A = brazo ? null : this.A, o = { de: b, glow: this.modelos.brillo[b], luz: FACCIONES[b].luzArmas };
+    return this.modelos.material(modelo(b, 'armas'), A?.color ? { ...o, variante: '-' + A.n, color: A.color, rug: A.rug } : o);
   }
 
   poner(padre, clave, ex = 1, ey = ex, ez = ex) {

@@ -33,7 +33,7 @@ export const HUDEJER = {
     };
   },
   _ejerVe() {
-    const J = this.ej, S = this.sel, M = S.map, box = this.$('bEjer'), camp = this.modo === 'camp', fort = M === 'fortaleza'; box.hidden = camp || fort; if (box.hidden) return;
+    const J = this.ej, S = this.sel, M = S.map, box = this.$('bEjer'), camp = this.modo !== 'suelta', fort = M === 'fortaleza'; box.hidden = camp || fort; if (box.hidden) return;
     if (!COSTA.has(M)) J.A.flo = J.B.flo = 0; for (const l of ['A', 'B']) if (!cuantas(J[l])) J[l].inf = 1; guarda.pone('ej', J);
     const d = J.post === 'defender' ? 'A' : J.post === 'atacar' ? 'B' : null, yo = FACCIONES[S.team], el = FACCIONES[S.rival] ?? FACCIONES[S.team === 'ASC' ? 'EFE' : 'ASC'];
     let h = `<h2>Ejércitos</h2><div class="modos"><button data-lim="1" aria-pressed="${J.on}">Con lo que lleves</button><button data-lim="0" aria-pressed="${!J.on}">Sin límite</button></div>`;
@@ -56,7 +56,7 @@ export const HUDEJER = {
   },
   /** Parte de bajas de la batalla suelta: qué se perdió y qué quedó de cada lado. */
   _ejerParte() {
-    const W = this.war, yo = W.me.team, L = []; if (!W.ejer || this.enCamp) return null;
+    const W = this.war, yo = W.me.team, L = []; if (!W.ejer || this.enCamp || this.enMundo) return null;
     for (const t of [yo, other(yo)]) {
       const E = W.cond.ejercito[t], r = W.parteDe(t), q = bajas(E, r), p = {}; for (const k in UNIDADES) p[k] = (E[k] ?? 0) - q[k]; const mio = t === yo, n = cuantas(p);
       L.push({ b: mio ? n === 0 || r.gana : n > 0, t: n ? `${mio ? 'Perdiste' : 'Perdieron'} ${enPalabras(p)}` : mio ? 'No perdiste ninguna unidad' : 'No perdieron ninguna unidad' });

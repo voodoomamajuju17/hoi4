@@ -108,7 +108,7 @@ function afuste(mat, techo) {
 /* ================================================================ bots */
 
 export function artillero(bot, dt) {
-  const v = bot.vehicle, w = bot.war, A = v.art, c = A.ctrl, D = A.arma, sk = w.niveles[bot.team], over = w.sis[bot.team].error;
+  const v = bot.vehicle, w = bot.war, A = v.art, c = A.ctrl, D = A.arma, sk = w.niveles[bot.team], over = w.errorDe(bot.team);
   bot.pos.copy(v.pos); bot.vel.copy(v.vel); bot.yaw = A.yaw; c.fire = false;
   const T = bot.target?.alive ? bot.target : null;
   if (T && bot.lostT < 0.3) bot.seenT += dt; else if (bot.lostT > 1.5) bot.seenT = 0;

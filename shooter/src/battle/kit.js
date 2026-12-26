@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { rocaColision } from './naturaleza.js';
 import { Detalles } from './detalles.js';
 import { bunker } from './fortificaciones.js';
-import { FACCIONES, deLado } from '../facciones/index.js';
+import { FACCIONES, deLado, modelo } from '../facciones/index.js';
 
 /**
  * Kit de construcción. Los mapas llaman a estos métodos y cada pieza aporta a
@@ -298,7 +298,7 @@ export class Kit {
   /** Resto quemado de una unidad: la malla la pone World con el modelo del mod, acá va la colisión. */
   wreck(x, z, yaw = 0, unidad = null) {
     if (!this.building) return;
-    const [lado, pieza] = unidad ? ['oeste', unidad] : RESTOS_TIERRA[this.wrecks.length % RESTOS_TIERRA.length], t = deLado(lado), R = { ...FACCIONES[t].restos[pieza], modelo: t + '_' + pieza }, y = this.y(x, z) + R.y;
+    const [lado, pieza] = unidad ? ['oeste', unidad] : RESTOS_TIERRA[this.wrecks.length % RESTOS_TIERRA.length], t = deLado(lado), R = { ...FACCIONES[t].restos[pieza], modelo: modelo(t, pieza) }, y = this.y(x, z) + R.y;
     this.wrecks.push({ R, x, y, z, yaw });
     for (const [lx, lz, w, h, d] of R.cajas) { const [cx, cz] = this.frame(x, z, yaw)(lx, lz); this.box('rust', cx, y, cz, w, h, d, yaw, { invisible: true }); }
   }

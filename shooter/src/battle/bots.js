@@ -182,7 +182,7 @@ export class Bot {
 
   _act(dt) {
     const w = this.war, nav = w.world.nav, sq = this.squad, gun = BOT_GUNS[this.cls];
-    const sk = w.niveles[this.team], over = w.sis[this.team].error;
+    const sk = w.niveles[this.team], over = w.errorDe(this.team);
     const bio = w.sis[this.team].cura;
     this.regenT += dt;
     if (this.regenT > 5 && this.hp < 100) this.hp = Math.min(100, this.hp + dt * (7 + (bio >= 2 ? 8 : 0) + (bio >= 3 ? 10 : 0)));
@@ -349,7 +349,7 @@ export class Bot {
     const v = this.vehicle, w = this.war, c = v.ctrl;
     this.pos.copy(v.pos); this.vel.copy(v.vel); this.yaw = v.yaw;
     const T = this.target?.alive ? this.target : null;
-    const sk = w.niveles[this.team], over = w.sis[this.team].error;
+    const sk = w.niveles[this.team], over = w.errorDe(this.team);
     if (T && this.lostT < 0.3) this.seenT += dt; else if (this.lostT > 1.5) this.seenT = 0;
     if (v.def.avion) return pilotear(this, dt, v, c, T, sk, over);
     if (v.def.fly) return this._pilot(dt, v, c, T, sk, over);

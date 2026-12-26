@@ -4,7 +4,7 @@ import { Rig, QUEMADO } from './modelos.js';
 import { clamp, clamp01, damp, lerp, angDiff, smooth } from './noise.js';
 import { CON_PUESTOS } from './puestos.js';
 import { MUNI } from './municion.js';
-import { FACCIONES, other } from '../facciones/index.js';
+import { FACCIONES, modelo, other } from '../facciones/index.js';
 
 /**
  * Vehículos: tanque, explorador y nave VTOL por facción, con los modelos del mod.
@@ -47,10 +47,9 @@ export class VehicleFactory {
     for (const t in FACCIONES) this.mat[t] = { userData: { uGlow: { value: 1 } } };
     this.fierro = new THREE.MeshStandardMaterial({ color: 0x2a2d2c, roughness: 0.5, metalness: 0.7 });
   }
-  modelo(team, kind) { return this.M.m[team + '_' + kind]; }
+  modelo(team, kind) { return this.M.m[modelo(team, kind)]; }
   material(team, kind, quemado) {
-    const k = team + '_' + kind;
-    return this.M.material(this.modelo(team, kind).tex, quemado ? QUEMADO : { glow: this.mat[team].userData.uGlow, luz: FACCIONES[team].piezas[kind].luz, barro: VEHICLES[kind].fly ? 0 : VEHICLES[kind].fija ? 0.5 : kind === 'tanque' ? 1.15 : 0.95 });
+    return this.M.material(this.modelo(team, kind).tex, quemado ? QUEMADO : { de: team, chapa: true, glow: this.mat[team].userData.uGlow, luz: FACCIONES[team].piezas[kind].luz, barro: VEHICLES[kind].fly ? 0 : VEHICLES[kind].fija ? 0.5 : kind === 'tanque' ? 1.15 : 0.95 });
   }
   tren(k, P) { return (this.patas[k] ??= patas(P.patas)); }
 }
@@ -70,7 +69,7 @@ export class Vehicle {
     this.isVehicle = true; this.bando = team;
     const D = (this.def = extra ? { ...VEHICLES[kind], ...extra } : VEHICLES[kind]);
     this.name = FACCIONES[team].vehiculos[kind];
-    const F = war.vfactory, k = team + '_' + kind;
+    const F = war.vfactory, k = modelo(team, kind);
     this.P = FACCIONES[team].piezas[kind];
     this.rig = new Rig(F.modelo(team, kind), F.material(team, kind));
     this.rig.mesh.name = 'vehiculo'; this.rig.mesh.boundingSphere.radius += 1.5;
@@ -423,7 +422,7 @@ export class Vehicle {
 
   damage(amount, by, how) {
     if (!this.alive || amount <= 0) return;
-    if (this.war.sis[this.bando]) amount *= this.war.sis[this.bando].danoVeh(this);
+    if (this.war.sis[this.bando]) amount *= this.war.sis[this.bando].danoVeh(this) * (by?.team && by.team !== this.bando ? this.war.sis[by.team]?.pega(this) ?? 1 : 1);
     this.hp -= amount;
     this.lastBy = by ?? this.lastBy; this.lastHit = this.war.time;
     if (by) for (const s of this.ocupantes()) if (!s.isPlayer) s.noticed(by);

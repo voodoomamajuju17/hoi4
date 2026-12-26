@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clamp } from './noise.js';
-import { FACCIONES, modelosDe } from '../facciones/index.js';
+import { FACCIONES, modelosDe, piel } from '../facciones/index.js';
 
 /**
  * Unidades del mod 2100 Meganations (ver tools/modelos/convertir.py).
@@ -79,6 +79,20 @@ export const SUELO = { barro: { value: new THREE.Color(0.1, 0.075, 0.05) }, niev
 export const QUEMADO = { variante: '-quemado', glow: { value: 0 }, color: 0x171412, rug: 1.6 };
 export const OXIDADO = { variante: '-oxidado', glow: { value: 0 }, oxido: true };
 
+/**
+ * Pintura para modelos prestados. Separa cada punto de color en principal, detalles y neutro según de quién es el modelo, y los repinta
+ * respetando claros y oscuros. El 4.º valor de uPa y uPb es la luz media de esa parte; el de uPc dice qué modelo es (0: sin pintar).
+ */
+const BASES = { EFE: [1, 0.05, 0.13], NRE: [2, 0.042, 0.1], ASC: [3, 0.085, 0.1] };
+const vec4 = (hex, w) => { const c = new THREE.Color(hex); return { value: new THREE.Vector4(c.r, c.g, c.b, w) }; };
+const pintura = (Z, b, chapa) => ({ uPa: chapa && b === 'EFE' ? vec4(new THREE.Color(Z.a).lerp(new THREE.Color(0x4a4a46), 0.3), 0.085) : vec4(Z.a, BASES[b][1]), uPb: vec4(chapa ? new THREE.Color(Z.b).lerp(new THREE.Color(0x6a5a46), 0.75) : Z.b, BASES[b][2]), uPc: vec4(Z.c, BASES[b][0]) });
+const SIN_PINTURA = { uPa: vec4(0, 1), uPb: vec4(0, 1), uPc: vec4(0, 0) };
+const PINTAR = `#include <map_fragment>
+if (uPc.a > 0.) { vec3 k = diffuseColor.rgb; float mx = max(k.r, max(k.g, k.b)) + 1e-4, l = dot(k, vec3(.2126, .7152, .0722));
+  float v = smoothstep(.08, .3, (k.g - max(k.r, k.b)) / mx), r = smoothstep(.45, .75, (k.r - max(k.g, k.b)) / mx), d = smoothstep(.3, .65, (k.r - k.b) / mx) * (1. - r) * (1. - v);
+  float a = uPc.a < 1.5 ? v : r, b = uPc.a < 1.5 ? max(d, r) : d;
+  diffuseColor.rgb = mix(mix(k * uPc.rgb, uPb.rgb * min(l / uPb.a, 3.), b), uPa.rgb * min(l / uPa.a, 3.), a); }`;
+
 /** Parte un modelo rígido en una geometría por hueso (armas en primera persona: { 'rifle.body': …, 'brazo.palma': … }). */
 export function separar(M) {
   const g = M.geos[0], I = g.index.array, S = g.attributes.skinIndex.array, P = g.attributes.position.array, U = g.attributes.uv.array, N = g.attributes.normal.data.array;
@@ -106,14 +120,14 @@ export class Modelos {
   tiene(t) { return modelosDe(t).every((n) => this.m[n] && this.tex[this.m[n].tex]); }
 
   /** Baja todo lo de las facciones pedidas. */
-  async traer(ts, avance) { this.van ??= {}; const k = ts.join(); try { await (this.van[k] ??= this.cargar(ts.flatMap(modelosDe), avance)); } finally { delete this.van[k]; } }
+  async traer(ts, avance) { this.van ??= {}; const k = ts.join(); try { await (this.van[k] ??= this.cargar([...new Set(ts.flatMap(modelosDe))], avance)); } finally { delete this.van[k]; } }
 
   /** Suelta mallas, texturas y materiales de las facciones que no están en `ts`: solo queda en memoria lo que pelea. */
   soltar(ts) {
-    const fuera = (n) => n.slice(0, 3) in FACCIONES && !ts.includes(n.slice(0, 3)) && !n.endsWith('_fortaleza');
+    const P = ts.map(piel), fuera = (n) => n.slice(0, 3) in FACCIONES && !P.includes(n.slice(0, 3)) && !n.endsWith('_fortaleza'), otra = (k) => { const t = k.split('@')[1]; return t && !ts.includes(t.slice(0, 3)); };
     for (const n in this.m) if (fuera(n)) { for (const g of this.m[n].geos) g.dispose(); delete this.m[n]; }
     for (const k in this.quietas) if (fuera(k)) { this.quietas[k].dispose(); delete this.quietas[k]; }
-    for (const k in this.mat) if (fuera(k)) { this.mat[k].dispose(); delete this.mat[k]; }
+    for (const k in this.mat) if (fuera(k) || otra(k)) { this.mat[k].dispose(); delete this.mat[k]; }
     for (const t in this.tex) if (fuera(t)) { for (const x of Object.values(this.tex[t])) x.dispose(); delete this.tex[t]; }
   }
 
@@ -154,17 +168,19 @@ export class Modelos {
    * Material por textura. El canal rojo de `_m` es la emisión: lámparas (alto) y vetas (medio).
    * `glow` es un uniform compartido por el bando; `luz` tiñe las vetas. `barro`: hasta qué altura (m) trepa la suciedad;
    * `tejido`: cuánta trama de tela llevan las partes mates; `fino`: fuerza del grano.
+   * `de`: la facción que lo usa; si el modelo es prestado, lo pinta con su `tinte`. `chapa`: es un vehículo (las orugas y el barro quedan marrones).
    */
-  material(tex, { glow, luz = 0xffffff, variante = '', color = 0xffffff, rug = 1, oxido = false, tejido = 0, barro = 0, fino = 1 } = {}) {
-    const clave = tex + variante;
+  material(tex, { glow, luz = 0xffffff, variante = '', color = 0xffffff, rug = 1, oxido = false, tejido = 0, barro = 0, fino = 1, de = null, chapa = false } = {}) {
+    const Z = de && FACCIONES[de].tinte, clave = tex + (Z ? '@' + de : '') + variante;
     if (this.mat[clave]) return this.mat[clave];
     const T = this.tex[tex];
     const m = new THREE.MeshStandardMaterial({ map: T.c, normalMap: T.n, roughnessMap: T.m, metalnessMap: T.m, roughness: rug, metalness: 1, color, dithering: true });
     m.normalScale.set(1, -1);
     const u = glow ?? { value: 1 }, L = { value: new THREE.Color(luz) }, lado = T.c.image.width, K = { value: lado / 128 }, D = { value: new THREE.Vector4(tejido, barro, fino, 0) };
-    m.userData.uGlow = u;
+    m.userData.uGlow = u; const P = Z ? pintura(Z, tex.slice(0, 3), chapa) : SIN_PINTURA;
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uGlow = u; sh.uniforms.uLuz = L;
+      sh.uniforms.uGlow = u; sh.uniforms.uLuz = L; Object.assign(sh.uniforms, P);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', PINTAR).replace('#include <common>', '#include <common>\nuniform vec4 uPa, uPb, uPc;');
       if (fino) {
         Object.assign(sh.uniforms, { uGrano: { value: grano() }, uGranoK: K, uDet: D, uBarro: SUELO.barro, uNieve: SUELO.nieve });
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRep;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRep = position;');

@@ -3,7 +3,7 @@ import { MAPS } from '../battle/maps.js';
 import { HUDMANDO } from './mando.js';
 import { HUDEJER } from './ejercito.js';
 import { CLASSES } from '../battle/war.js';
-import { FACCIONES, ORDEN, bandos, other } from '../facciones/index.js';
+import { FACCIONES, ORDEN, PRINCIPALES, bandos, other } from '../facciones/index.js';
 import { EQUIPO, nombreArma } from '../battle/arsenal.js';
 import { SKILL } from '../battle/bots.js';
 import { clamp, clamp01, angDiff, damp } from '../battle/noise.js';
@@ -11,6 +11,7 @@ import { HUDSAB } from './sabotaje.js';
 import { HUDESC } from './escuadron.js';
 import { HUDCAMP } from './campana.js';
 import { HUDARM } from './armeria.js';
+import { HUDMUNDO } from './mundo.js';
 
 const store = {
   get(k, d) { try { return localStorage.getItem('mag2100.' + k) ?? d; } catch { return d; } },
@@ -33,6 +34,8 @@ export function parLeido() {
 /** La campaña es del Imperio y la Comuna. */
 const DE_CAMPANA = ['EFE', 'ASC'];
 const _v = new THREE.Vector3();
+/** «Imperio», «Roma», «Alta Mar»: para donde no entra el nombre entero. */
+const corto = (t) => FACCIONES[t].pais.replace(/^(el|la|las) /, '');
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -47,7 +50,7 @@ export class HudSystem {
     this.screen = null; this.hitT = 0; this.notes = []; this.arcs = [];
     this.ui = document.getElementById('ui');
     this.cv = document.getElementById('over'); this.g = this.cv.getContext('2d');
-    this._campInicio(); this._armInicio(); this._ejerInicio(); this._build(); this._events();
+    this._campInicio(); this._muInicio(); this._armInicio(); this._ejerInicio(); this._build(); this._events();
     if (this.touch) { document.body.classList.add('touch'); this._touch(); }
     this.volume(+store.get('vol', 0.8));
     this.scale = 1;
@@ -70,10 +73,11 @@ export class HudSystem {
       el('<div id="touch"></div>'),
       el(`<section id="menu" class="scr"><div class="in"><h1>Magallanes 2100</h1>
         <button id="carta" class="carta"></button>
-        <div class="modos"><button id="mCamp">Campaña</button><button id="mSuelta">Batalla suelta</button></div>
+        <div class="modos"><button id="mMundo">Guerra mundial</button><button id="mCamp">Magallanes</button><button id="mSuelta">Batalla suelta</button></div>
         <div id="bCamp"></div>
-        <div id="bBando"><h2>Tu bando</h2><div class="sides">${ORDEN.map((t) => `<button class="side" data-t="${t}">${FACCIONES[t].icono}<b>${FACCIONES[t].pais.replace(/^(el|la) /, '')}</b><span>${FACCIONES[t].name}</span></button>`).join('')}</div><p id="lema"></p>
-          <div id="contra"><span>Contra</span>${ORDEN.map((t) => `<button class="riv" data-t="${t}">${FACCIONES[t].icono}${FACCIONES[t].name}</button>`).join('')}</div></div>
+        <div id="bBando"><h2>Tu bando</h2><div class="sides">${PRINCIPALES.map((t) => `<button class="side" data-t="${t}" title="${FACCIONES[t].name}">${FACCIONES[t].icono}<b>${corto(t)}</b></button>`).join('')}</div><p id="lema"></p>
+          <div id="contra"><span>Contra</span>${PRINCIPALES.map((t) => `<button class="riv" data-t="${t}" title="${FACCIONES[t].name}">${FACCIONES[t].icono}${corto(t)}</button>`).join('')}</div></div>
+        <div id="bMundo"></div>
         <div id="bFrente"><h2>Frente</h2><div class="maps">${MAPS.map((m) => `<button class="map" data-m="${m.id}"><b>${m.name}</b><span>${m.blurb}</span></button>`).join('')}</div></div>
         <div id="bEjer"></div>
         <div class="opts"><label>Rivales<select id="oS">${Object.entries(SKILL).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('')}</select></label>
@@ -94,7 +98,7 @@ export class HudSystem {
         <div class="keys">${KEYS.map(([k, t]) => `<div><kbd>${k}</kbd>${t}</div>`).join('')}</div>
         <div class="row"><button class="btn alt" id="suic">Volver a desplegar</button><button class="btn alt" id="quit">Salir al menú</button></div></div></section>`),
       el('<section id="end" class="scr"><div class="panel"><h2></h2><p></p><div id="carr"></div><ul class="po" id="parte"></ul><div class="tabs" id="etabs"></div><div class="row"><button class="btn" id="again">Otra batalla</button><button class="btn alt" id="eArm">Armería</button><button class="btn alt" id="toMenu">Menú</button></div></div></section>'),
-      el(this._campDom()), el(this._armDom()), el(this._mandoDom()),
+      el(this._campDom()), el(this._muDom()), el(this._armDom()), el(this._mandoDom()),
       el('<section id="load" class="scr" style="align-items:center;justify-content:center;background:#11181a;z-index:40;font-size:20px"></section>'),
     );
     const $ = (this.$ = (id) => document.getElementById(id));
@@ -108,8 +112,8 @@ export class HudSystem {
     $('oN').onchange = (e) => { S.size = +e.target.value; store.set('size', S.size); };
     $('oQ').onchange = (e) => { store.set('q', e.target.value); this._quality(e.target.value); };
     $('howto').onclick = () => { $('keys').hidden = !$('keys').hidden; };
-    $('play').onclick = () => (this.modo === 'camp' ? this._campEntra() : this._begin());
-    $('mCamp').onclick = () => this._modo('camp'); $('mSuelta').onclick = () => this._modo('suelta'); $('nueva').onclick = () => this._campNueva(); this._campEventos(); this._armEventos(); this._mandoEventos(); this._ejerEventos();
+    $('play').onclick = () => (this.modo === 'camp' ? this._campEntra() : this.modo === 'mundo' ? this._muEntra() : this._begin());
+    $('mCamp').onclick = () => this._modo('camp'); $('mSuelta').onclick = () => this._modo('suelta'); $('mMundo').onclick = () => this._modo('mundo'); $('nueva').onclick = () => (this.modo === 'mundo' ? this._muNueva() : this._campNueva()); this._campEventos(); this._muEventos(); this._armEventos(); this._mandoEventos(); this._ejerEventos();
     document.querySelectorAll('.cl').forEach((b) => (b.onclick = () => { S.cls = b.dataset.c; store.set('cls', S.cls); this._deploySync(); }));
     $('go').onclick = () => this._go(); $('dMando').onclick = () => this.mando(true);
     $('dmap').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(), H = this.world.map.half; const x = ((e.clientX - r.left) / r.width) * 2 * H - H, z = ((e.clientY - r.top) / r.height) * 2 * H - H; let b = null, bd = 46; for (const o of this.war.spawnOptions()) { const d = Math.hypot(o.x - x, o.z - z); if (o.ok && d < bd) { bd = d; b = o; } } if (b) { S.spawn = b.id; this._deploySync(); } };
@@ -119,8 +123,8 @@ export class HudSystem {
     range('rV', 'vV', +store.get('vol', 0.8), (x) => Math.round(x * 100) + ' %', (x) => { this.volume(x); store.set('vol', x); });
     $('resume').onclick = () => this.pause(false);
     $('suic').onclick = () => { this.pause(false); this.war.kill(this.war.me, null, 'Repliegue'); };
-    $('quit').onclick = $('toMenu').onclick = () => { const c = this.enCamp; this.enCamp = false; this.war.paused = false; this.ctx.time.scale = 1; this._attract(); this.show(c ? 'camp' : 'menu'); };
-    $('again').onclick = () => { if (this._parte) { this._attract(); this.show('camp'); } else this._begin(); };
+    $('quit').onclick = $('toMenu').onclick = () => { const c = this.enCamp ? 'camp' : this.enMundo || this._parte?.mundo ? 'mun' : 'menu'; this.enCamp = this.enMundo = false; this.war.paused = false; this.ctx.time.scale = 1; this._attract(); this.show(c); };
+    $('again').onclick = () => { if (this._parte) { this._attract(); this.show(this._parte.mundo ? 'mun' : 'camp'); } else this._begin(); };
   }
 
   /** Reglas de color de cada facción: tarjetas del menú y registro de bajas. */
@@ -138,7 +142,7 @@ export class HudSystem {
   /** Elige bando y rival para la batalla suelta. Los modelos que falten empiezan a bajar ya. */
   _elige(team, rival) {
     const S = this.sel;
-    if (this.modo === 'camp') { S.team = team; if (S.rival === team) S.rival = ORDEN.find((t) => t !== team); }
+    if (this.modo !== 'suelta') { S.team = team; if (S.rival === team) S.rival = ORDEN.find((t) => t !== team); }
     else { S.team = team; S.rival = rival; }
     store.set('team', S.team); store.set('rival', S.rival);
     // la fortaleza es de la Comuna: sin ella no hay a quién defenderla
@@ -149,7 +153,7 @@ export class HudSystem {
   /** Si un mapa se puede jugar con los bandos elegidos. */
   _hay(id) { return id !== 'fortaleza' || this.sel.team === 'ASC' || this.sel.rival === 'ASC'; }
   /** El bando elegido en el menú, según el modo. */
-  _miBando() { const t = this.sel.team; return this.modo !== 'camp' ? t : this.C ? this.C.team : DE_CAMPANA.includes(t) ? t : 'EFE'; }
+  _miBando() { const t = this.sel.team; return this.modo === 'mundo' && this.G ? this.G.yo : this.modo !== 'camp' ? t : this.C ? this.C.team : DE_CAMPANA.includes(t) ? t : 'EFE'; }
 
   volume(x) { const A = this.ctx.get('audio'); this._vol = x; const m = A.mixer; if (m) { m.masterVolume = 0.95 * x; if (m.masterSum) m.masterSum.gain.value = x; this._volSet = m; } }
 
@@ -217,7 +221,7 @@ export class HudSystem {
   show(s) {
     this.screen = s;
     if (this.screen !== 'mando' && this.ctx.input.sordo) { this.ctx.input.sordo = false; if (this.ctx.time.scale) this.ctx.time.scale = 1; }
-    for (const id of ['menu', 'camp', 'arm', 'deploy', 'mando', 'pause', 'end']) this.$(id).classList.toggle('on', id === s);
+    for (const id of ['menu', 'camp', 'mun', 'arm', 'deploy', 'mando', 'pause', 'end']) this.$(id).classList.toggle('on', id === s);
     this.$('hud').classList.toggle('on', s === 'play' || s === 'cine'); this.$('hud').classList.toggle('cine', s === 'cine');
     this.$('touch').classList.toggle('on', this.touch && s === 'play');
     const inp = this.ctx.input;
@@ -225,8 +229,8 @@ export class HudSystem {
     if (s !== 'play') { inp._onBlur(); if (document.pointerLockElement) { this._noPause = true; document.exitPointerLock(); } }
     this.war.freeCam = false;
     if (s === 'menu') { this.war.paused = false; if (!this.war.running) this._attract(); this._menuSync(); }
-    if (s === 'camp') this._campVe();
-    if (s === 'pause') this.$('quit').textContent = this.enCamp ? 'Dejar la batalla (no cuenta)' : 'Salir al menú';
+    if (s === 'camp') this._campVe(); if (s === 'mun') this._muVe();
+    if (s === 'pause') this.$('quit').textContent = this.enCamp || this.enMundo ? 'Dejar la batalla (no cuenta)' : 'Salir al menú';
     if (s === 'deploy') this._deploySync();
   }
 
@@ -241,9 +245,9 @@ export class HudSystem {
     const S = this.sel, mio = this._miBando();
     document.querySelectorAll('.side').forEach((b) => { const c = this.modo === 'camp'; b.hidden = c && !DE_CAMPANA.includes(b.dataset.t); b.setAttribute('aria-pressed', b.dataset.t === mio); });
     document.querySelectorAll('.riv').forEach((b) => { b.hidden = b.dataset.t === mio; b.setAttribute('aria-pressed', b.dataset.t === S.rival); });
-    this.$('contra').hidden = this.modo === 'camp'; this.$('lema').textContent = FACCIONES[mio].lema; this._viste(mio);
+    this.$('contra').hidden = this.modo !== 'suelta'; this.$('lema').innerHTML = `<b>${FACCIONES[mio].name}.</b> ${FACCIONES[mio].lema}`; this.$('bBando').classList.toggle('duo', this.modo === 'camp'); this._viste(mio);
     document.querySelectorAll('.map').forEach((b) => { const m = MAPS.find((q) => q.id === b.dataset.m), si = this._hay(m.id); b.disabled = !si; b.setAttribute('aria-pressed', m.id === S.map); this._set(b.lastElementChild, si ? m.blurb : 'Es la fortaleza de la Comuna: tiene que ser uno de los dos bandos.'); });
-    this._menuCamp(); this._armTarjeta(); this._ejerVe();
+    this._menuCamp(); this._menuMundo(); this._armTarjeta(); this._ejerVe();
   }
 
   _loading(text, fn) {
@@ -264,7 +268,7 @@ export class HudSystem {
   }
 
   _begin() {
-    const S = this.sel; this.enCamp = false;
+    const S = this.sel; this.enCamp = this.enMundo = false;
     this._arranca({ map: S.map, team: S.team, rival: S.rival === S.team ? null : S.rival, skill: S.skill, size: S.size, cond: this._ejerCond() }, 'Formando escuadrones');
   }
 
@@ -328,9 +332,9 @@ export class HudSystem {
     p.querySelector('h2').textContent = F ? F.titulo : win ? 'Victoria' : 'Derrota';
     const mm = Math.floor(o.time / 60), ss = String(Math.floor(o.time % 60)).padStart(2, '0');
     p.querySelector('p').textContent = F ? F.texto : `${FACCIONES[o.winner].name} ganó en ${mm}:${ss}, con ${W.tickets[o.winner]} refuerzos de sobra. Hiciste ${me.kills} ${me.kills === 1 ? 'baja' : 'bajas'}, ${me.caps ?? 0} ${me.caps === 1 ? 'captura' : 'capturas'}${me.levanto ? `, levantaste a ${me.levanto}` : ''} y ${me.score} puntos.`;
-    const obj = this.enCamp && this._obj?.hecho, R = (this._parte = this.enCamp ? this._campFin(o) : null), U = this.$('parte'), Q = R ?? this._ejerParte(); U.hidden = !Q; U.innerHTML = Q ? Q.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('') : '';
+    const obj = this.enCamp && this._obj?.hecho, R = (this._parte = this.enCamp ? this._campFin(o) : this.enMundo ? { ...this._muCierra(o), mundo: true } : null), U = this.$('parte'), Q = R ?? this._ejerParte(); U.hidden = !Q; U.innerHTML = Q ? Q.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('') : '';
     this.$('carr').innerHTML = this._armFin(win, obj);
-    this.$('again').textContent = !R ? 'Otra batalla' : this.C.fin ? 'Ver cómo terminó' : 'Seguir la campaña';
+    this.$('again').textContent = !R ? 'Otra batalla' : R.mundo ? (this.G.fin ? 'Ver cómo terminó' : 'Seguir la guerra') : this.C.fin ? 'Ver cómo terminó' : 'Seguir la campaña';
     this.$('etabs').replaceChildren(this._table(me.team), this._table(other(me.team)));
     W.setPlayerActive(false);
     me.vehicle?.saca(me);
@@ -707,4 +711,4 @@ export class HudSystem {
   }
 }
 
-Object.assign(HudSystem.prototype, HUDSAB, HUDESC, HUDCAMP, HUDARM, HUDMANDO, HUDEJER);
+Object.assign(HudSystem.prototype, HUDSAB, HUDESC, HUDCAMP, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO);

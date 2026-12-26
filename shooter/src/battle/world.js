@@ -105,8 +105,8 @@ export class WorldSystem {
 
     const sky = ctx.get('sky');
     Object.assign(sky.celestial.site, { latitudeDeg: -53, dayOfYear: 330 }); // Magallanes, fin de primavera: el sol va por el norte
-    sky.setWeather({ cirrusCoverage: 0.3, cirrusOpacity: 0.35, ...map.weather });
-    sky.setTimeOfDay(map.hour);
+    sky.setWeather({ cirrusCoverage: 0.3, cirrusOpacity: 0.35, ...map.weather, ...plan?.cielo?.weather });
+    sky.setTimeOfDay(plan?.cielo?.hour ?? map.hour);
     materials.setGroundLevel?.(-50);
     // la nieve y el suelo claro devuelven luz a lo que está en sombra
     Object.assign(ctx.get('render').settings, { groundFill: 0.06, bounceFill: 0.09, skyFill: 0.85, ...map.luz });

@@ -1,0 +1,199 @@
+import { SKILL } from '../battle/bots.js';
+import { UNIDADES, OBRAS, TODO, PLAZAS, vacio, tropa, cuantas } from '../battle/ejercito.js';
+import { FACCIONES, El, de, plural } from '../facciones/index.js';
+import { ANA, DATO, DOMINIO, EDIFICIOS, F, IDS, PACTO, RECURSO, TURNOS, atacar, condiciones, costo, cupo, delegar, devolver, integrar, integrarCuesta, interes, libre, meta, mover, nafta, nueva, pacto, peleada, pronostico as suerte, proponer, puedeDevolver, puedeIntegrar, puedeReclutar, reclutar, renta, romper, sigue, tabla, tantea, terminar, traba, tropas, vecinos } from '../mundo/reglas.js';
+import { MAPA } from '../mundo/mapa.js';
+import { guarda } from './campana.js';
+import { pasos, pronostico, silueta } from './ejercito.js';
+
+/** Guerra mundial en pantalla: menú, mapa con zoom, hoja del territorio, ataques y partes. Se mezcla con HudSystem. */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const may = (s) => s[0].toUpperCase() + s.slice(1), pc = (p) => Math.round(p * 100) + ' %', plu = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const TERRENO = { costa: 'Costa', nieve: 'Montaña y nieve', ciudad: 'Ciudad en ruinas' };
+const corto = (t) => FACCIONES[t].pais.replace(/^(el|la|las) /, '');
+const color = (t) => (t === ANA ? '#707a74' : FACCIONES[t].color);
+/** Recursos: industria, gente y combustible. */
+const IC = ['<path d="M3 21V10l6 4v-4l6 4V4h5v17z"/>', '<path d="M12 4a3.4 3.4 0 1 1 0 6.8A3.4 3.4 0 0 1 12 4zM5 21c0-5 3-8 7-8s7 3 7 8z"/>', '<path d="M12 3c4 5.5 6 8 6 11.5a6 6 0 0 1-12 0C6 11 8 8.5 12 3z"/>'];
+const ico = (i) => `<svg class="rc r${i}" viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg>`;
+const cuesta = (c) => c.map((n, i) => (n ? `<span title="${RECURSO[i]}">${ico(i)}${n}</span>` : '')).join('');
+const X0 = -268, Y0 = -142, W0 = 536, H0 = 250;
+const ESTRELLA = Array.from({ length: 10 }, (_, i) => { const a = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 ? 13 : 22; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ');
+
+export const HUDMUNDO = {
+  _muInicio() { const G = guarda.lee('mundo'); this.G = G?.v === 1 ? G : null; this.enMundo = false; this.mu = { sel: null, desde: null, E: null, res: null }; this.largo = guarda.lee('largo') ?? 'corta'; },
+  _muGuarda() { guarda.pone('mundo', this.G); },
+  _muDom() {
+    return `<section id="mun" class="scr"><div class="mapa"><svg aria-label="Mapa del mundo"></svg><div class="cab"><h1></h1><p></p></div><div class="zo"><button data-z="1" aria-label="Acercar">+</button><button data-z="-1" aria-label="Alejar">−</button><button data-z="0" aria-label="Ver todo el mundo">◯</button></div></div>
+      <div class="hoja"><div class="rec"></div><div class="cu"></div><div class="row pie"><button class="btn" id="uGo"></button><button class="btn alt" id="uDel" title="La resuelven los oficiales y ves el parte">Delegar</button><button class="btn alt" id="uMenu">Menú</button></div></div></section>`;
+  },
+  _muEventos() {
+    this.$('uGo').onclick = () => this._muSigue(); this.$('uDel').onclick = () => this._muDelega(); this.$('uMenu').onclick = () => this._muAtras();
+    const box = this.$('mun').querySelector('.mapa'), svg = box.querySelector('svg'), P = new Map(); let mov = 0, d0 = 0, w0 = 0;
+    box.querySelector('.zo').onclick = (e) => { const z = e.target.dataset?.z; if (z == null) return; if (z === '0') this._muVista({ x: X0, y: Y0, w: 1e4 }); else this._muZoom(z === '1' ? 0.66 : 1.5); };
+    svg.addEventListener('wheel', (e) => { e.preventDefault(); this._muZoom(e.deltaY > 0 ? 1.18 : 0.85, e.clientX, e.clientY); }, { passive: false });
+    svg.onpointerdown = (e) => { P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) mov = 0; else { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); w0 = this.vis.w; } };
+    svg.onpointermove = (e) => {
+      const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
+      if (P.size === 1) { mov += Math.abs(dx) + Math.abs(dy); if (mov > 7) { try { svg.setPointerCapture(e.pointerId); } catch { /* ya se soltó */ } this._muVista({ x: this.vis.x - dx * this.vis.k, y: this.vis.y - dy * this.vis.k, w: this.vis.w }); } }
+      else { mov = 99; const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0 > 10 && d > 10) this._muZoom((w0 * d0) / d / this.vis.w, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+    };
+    const fin = (e) => { P.delete(e.pointerId); }; svg.onpointerup = fin; svg.onpointercancel = fin;
+    svg.onclick = (e) => { if (mov > 7) return; const k = e.target.closest?.('[data-k]')?.dataset.k; this._muToca(k ?? null); };
+    svg.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this._muToca(e.target.dataset?.k ?? null); } };
+    new ResizeObserver(() => { if (this.screen === 'mun' && this.vis) this._muVista(this.vis); }).observe(box);
+    this.$('mun').querySelector('.cu').onclick = (e) => this._muClic(e);
+  },
+
+  /* ------------------------------------------------------------- menú */
+
+  _menuMundo() {
+    const on = this.modo === 'mundo', G = this.G, B = this.$('bMundo'); this.$('mMundo').setAttribute('aria-pressed', on); B.hidden = !on; if (!on) return;
+    this.$('bBando').hidden = !!G; for (const k of ['oS', 'oN']) this.$(k).closest('label').hidden = !!G; this.$('nueva').hidden = !G; this.$('play').textContent = !G ? 'Empezar la guerra' : G.fin ? 'Ver cómo terminó' : 'Seguir la guerra';
+    if (G) { const n = tabla(G); B.innerHTML = `<div class="res"><b>${esc(FACCIONES[G.yo].name)}</b><span>${G.fin ? (G.fin.gana ? 'Guerra ganada' : 'Guerra perdida') : `Turno ${G.turno}${G.max ? ` de ${G.max}` : ''}`} · ${plu(meta(G).n, 'territorio', 'territorios')}, puesto ${n.findIndex((x) => x[0] === G.yo) + 1} de 10 · ${SKILL[G.skill].name}, ${G.size} contra ${G.size}</span></div>`; return; }
+    const t = this._miBando(), O = F[t].obj; B.innerHTML = `<p><b>${esc(F[t].don[0])}.</b> ${esc(F[t].don[1])}</p><div class="dur"><button data-l="corta" aria-pressed="${this.largo === 'corta'}"><b>Guerra corta</b><span>${TURNOS} turnos. ${esc(O[0])}: tomá ${(O[3] ?? 3) < 4 ? `${O[3] ?? 3} de estos cuatro` : 'estos cuatro'} (${O[1].map((k) => DATO[k].n).join(', ')}) y terminá con ${O[2] ?? 3} territorios más que al empezar.</span></button><button data-l="larga" aria-pressed="${this.largo === 'larga'}"><b>Guerra larga</b><span>Sin límite. Gana el primero que tenga ${DOMINIO} territorios.</span></button></div>`;
+    B.querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => { this.largo = b.dataset.l; guarda.pone('largo', this.largo); this._menuMundo(); }));
+  },
+  _muNueva() {
+    if (this.G && !this.G.fin && !this._seguro) { this._seguro = true; this.$('nueva').textContent = 'Se borra la actual. ¿Seguro?'; return; }
+    this._seguro = false; this.G = null; guarda.pone('mundo', null); this.vis = null; this._menuSync();
+  },
+  _muEntra() { const S = this.sel; if (!this.G) { this.G = nueva(this._miBando(), { skill: S.skill, size: S.size, larga: this.largo === 'larga' }); this.vis = null; this.mu = { sel: null }; this._muGuarda(); } this.show('mun'); },
+
+  /* ------------------------------------------------------------- mapa */
+
+  _muVista({ x, y, w }) {
+    const svg = this.$('mun').querySelector('svg'), r = svg.getBoundingClientRect(); if (!r.width) return; const a = r.width / r.height, W = Math.max(W0, H0 * a); w = Math.min(W, Math.max(70, w)); const h = w / a;
+    const lim = (v, lo, tam, tot) => (tam >= tot ? lo + (tot - tam) / 2 : Math.max(lo - 20, Math.min(lo + tot - tam + 20, v))); x = lim(x, X0, w, W0); y = lim(y, Y0, h, H0);
+    this.vis = { x, y, w, h, k: w / r.width }; svg.setAttribute('viewBox', `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+    const px = 1 / this.vis.k, e = Math.min(1, 0.52 + px * 0.13) * this.vis.k; for (const g of svg.querySelectorAll('.mk')) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${e.toFixed(4)})`);
+    svg.classList.toggle('lejos', px < 3.1);
+  },
+  _muZoom(f, cx, cy) { const V = this.vis, r = this.$('mun').querySelector('svg').getBoundingClientRect(), u = cx == null ? 0.5 : (cx - r.left) / r.width, v = cy == null ? 0.5 : (cy - r.top) / r.height, w = Math.max(70, Math.min(V.w * f, Math.max(W0, (H0 * V.w) / V.h))); this._muVista({ x: V.x + (V.w - w) * u, y: V.y + (V.h - (w * V.h) / V.w) * v, w }); },
+  _muCentra(k, w = 190) { const D = DATO[k], svg = this.$('mun').querySelector('svg').getBoundingClientRect(), a = (svg.width || 1) / (svg.height || 1); if (a < 1) w *= 0.8; this._muVista({ x: D.x - w / 2, y: D.y - w / a / 2, w }); },
+  _muMapa() {
+    const G = this.G, svg = this.$('mun').querySelector('svg'), yo = G.yo, s = this.mu.sel, cambio = new Set(G.parte.filter((x) => x.k).map((x) => x.k)), O = new Set(meta(G).L.map((x) => x[0]));
+    if (!svg.firstChild) svg.innerHTML = `<rect x="-900" y="-700" width="1800" height="1400" fill="#1a2b31"/><g class="tr">${MAPA.map((m) => `<path data-k="${m.id}" d="${m.d}"/>`).join('')}</g><g class="ru"></g><g class="ms">${MAPA.map((m) => `<g class="mk" data-k="${m.id}" data-x="${m.x}" data-y="${m.y}" tabindex="0" role="button"></g>`).join('')}</g>`;
+    svg.querySelectorAll('.tr path').forEach((p) => { const k = p.dataset.k, d = G.T[k].d; p.setAttribute('fill', color(d)); p.setAttribute('class', `${d === yo ? 'mio' : d === ANA ? 'an' : ''}${s === k || this.mu.desde === k ? ' on' : ''}${cambio.has(k) && G.fase === 'ordenes' ? ' nu' : ''}`); });
+    const base = this.mu.desde ?? s, V = base ? vecinos(base) : []; svg.querySelector('.ru').innerHTML = V.filter((x) => x[1]).map(([x]) => { const a = DATO[base], b = DATO[x], lejos = Math.abs(a.x - b.x) > 270; return lejos ? [[a, b], [b, a]].map(([p, q]) => `<path d="M${p.x} ${p.y}L${q.x + (q.x < p.x ? 1 : -1) * 520} ${q.y}"/>`).join('') : `<path d="M${a.x} ${a.y}L${b.x} ${b.y}"/>`; }).join('');
+    svg.querySelectorAll('.mk').forEach((g) => {
+      const k = g.dataset.k, T = G.T[k], n = cuantas(T.E), c = T.d === ANA ? '#c3cabb' : FACCIONES[T.d].claro, q = libre(G, k); g.setAttribute('aria-label', `${DATO[k].n}, ${FACCIONES[T.d].name}, ${plu(n, 'unidad', 'unidades')}`);
+      g.setAttribute('class', `mk${base && V.some((x) => x[0] === k) ? ' ve' : ''}${s === k ? ' on' : ''}`);
+      g.innerHTML = `${T.cap ? `<polygon points="${ESTRELLA}" fill="#ffd66e" stroke="#141a1a" stroke-width="2"/>` : ''}<circle r="12.5" fill="${c}" stroke="${s === k ? '#fff' : T.d === yo ? '#fff' : '#141a1a'}" stroke-width="${s === k ? 3.5 : 2}"/><text y="5.3">${n}</text>${T.d === yo && cuantas(q) && G.fase === 'ordenes' && !G.fin ? '<circle class="li" cx="11" cy="-10" r="4"/>' : ''}${O.has(k) ? `<path class="obj" d="M-19 -9V-27l13 5-11 5" stroke="#141a1a"/>` : ''}${T.E.bun ? `<path class="bu" d="M-9 13h18v5H-9z"/>` : ''}<text class="no" y="${T.E.bun ? 32 : 28}">${DATO[k].n}</text>`;
+    });
+    if (!this.vis) this._muCentra(IDS.find((k) => G.T[k].cap === yo) ?? IDS.find((k) => G.T[k].d === yo) ?? 'rom'); else this._muVista(this.vis);
+  },
+
+  /* ------------------------------------------------------------- hoja */
+
+  _muVe() {
+    const G = this.G, M = this.mu; if (!G) return this.show('menu'); this._viste(G.yo); this.war.paused = true;
+    if (G.fase === 'rivales' && !G.asalto && !M.res && !G.fin) { sigue(G); M.sel = M.desde = null; this._muGuarda(); }
+    if (M.desde && (G.T[M.desde].d !== G.yo || !M.sel)) M.desde = null;
+    const cab = this.$('mun').querySelector('.cab'), Q = meta(G), B = G.asalto ?? G.mia, c = G.max && Q.hecho === false ? G.max - G.turno : null;
+    cab.firstElementChild.textContent = G.fin ? (G.fin.gana ? 'Ganaste la guerra' : 'Perdiste la guerra') : `Turno ${G.turno}${G.max ? ` de ${G.max}` : ''}`;
+    cab.lastElementChild.textContent = G.fin ? '' : B && !M.res ? `Hay una batalla en ${DATO[B.a].n}.` : `${Q.nombre}: ${Q.pide ? `${Q.van} de ${Q.pide} objetivos y ` : ''}${Q.n} de ${Q.total} territorios.${c != null && c <= 5 ? ` ${c ? `Quedan ${plu(c, 'turno', 'turnos')}` : 'Es el último turno'}.` : ''}`;
+    if (B && !M.res) M.sel = B.a; this._muMapa(); this._muRec(); this._muHoja();
+  },
+  _muRec() {
+    const G = this.G, r = G.F[G.yo].r, d = renta(G, G.yo), q = tropas(G);
+    this.$('mun').querySelector('.rec').innerHTML = r.map((x, i) => `<div title="${may(RECURSO[i])}: tenés ${x}, cobrás ${d[i]} por turno">${ico(i)}<b>${x}</b><small>+${d[i]}</small></div>`).join('') + `<div title="Órdenes: mover, atacar o pactar gasta una"><b>${G.ordenes}</b><small>${G.ordenes === 1 ? 'orden' : 'órdenes'}</small></div><div title="Unidades que tenés y las que podés sostener"><b>${q.n}</b><small>de ${q.tope} tropas</small></div>`;
+  },
+  _muHoja() {
+    const G = this.G, M = this.mu, yo = G.yo, cu = this.$('mun').querySelector('.cu'), go = this.$('uGo'), del = this.$('uDel'), me = this.$('uMenu'), B = G.asalto ?? G.mia; go.disabled = go.hidden = false; del.hidden = true; me.textContent = 'Menú'; let h = '';
+    if (M.res) { const r = M.res; h = `<h2 class="gr">${esc(r.t)}</h2>${r.p ? `<p>${esc(r.p)}</p>` : ''}<ul class="po">${r.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('')}</ul>`; go.textContent = 'Seguir'; me.hidden = true; }
+    else if (G.fin) { h = this._muFin(G); go.textContent = 'Guerra nueva'; }
+    else if (B) {
+      const mio = B.por === yo, p = suerte(B), q = mio ? p : 1 - p;
+      h = `<h2 class="gr">${mio ? `Ataque a ${DATO[B.a].n}` : `${El(B.por)} ataca ${DATO[B.a].n}`}</h2><p>${mio ? 'La batalla quedó sin terminar.' : `Viene${plural(B.por) ? 'n' : ''} desde ${DATO[B.de].n}. ${G.T[B.a].cap === yo ? 'Es tu capital: si cae, se llevan la mitad de tus reservas.' : 'Si perdés, lo que quede se repliega a un territorio tuyo vecino.'}`}</p>${this._muCompara(mio ? B.E : B.D, mio ? B.D : B.E, !mio)}<p>Si peleás como uno más, viene ${pronostico(q)}: ${pc(q)} de ganar. Con vos adentro, bastante mejor.</p>`;
+      go.textContent = mio ? 'Pelear' : 'Defender'; del.hidden = false;
+    } else if (M.desde) h = this._muSalida(G, M, go, del, me);
+    else if (M.sel) { h = G.T[M.sel].d === yo ? this._muMio(G, M.sel) : this._muAjeno(G, M.sel); go.textContent = 'Terminar turno'; me.textContent = 'Volver'; }
+    else { h = this._muGeneral(G); go.textContent = 'Terminar turno'; }
+    if (!M.res) me.hidden = false; const clave = `${M.sel}${M.desde}${!!M.res}${!!B}`, y = this._muK === clave ? cu.scrollTop : 0; this._muK = clave; cu.innerHTML = h; cu.scrollTop = y;
+  },
+  _muGeneral(G) {
+    const Q = meta(G), yo = G.yo, N = this._muNoticias(G), T = tabla(G);
+    return `<h2 class="gr">${esc(Q.nombre)}</h2><p>${Q.pide ? `Tené ${Q.pide < 4 ? `${Q.pide} de estos 4 territorios` : 'estos 4 territorios'} y ${Q.total} en total, antes de que termine el turno ${G.max}.` : `Llegá a ${Q.total} territorios antes que los demás.`}</p>
+      ${Q.L.length ? `<div class="chs">${Q.L.map(([k, si]) => `<button data-ve="${k}" class="${si ? 'ok' : ''}"><i style="background:${color(G.T[k].d)}"></i>${DATO[k].n}</button>`).join('')}</div>` : ''}
+      ${N.length ? `<h3>Mientras tanto</h3><ul class="no">${N.join('')}</ul>` : G.turno === 1 ? `<p>Tocá un territorio tuyo para reclutar y construir, o uno ajeno para ver quién lo cuida y desde dónde atacarlo. Mover, atacar o pactar gasta una orden. Cuando termines, juegan los demás.</p>` : ''}
+      <h3>El mundo</h3><div class="tb">${T.map(([t, n]) => `<button data-fac="${t}" class="${t === yo ? 'yo' : ''}" ${n ? '' : 'disabled'}><i style="background:${color(t)}"></i><b>${corto(t)}</b>${t !== yo && pacto(G, yo, t) ? `<em>pacto, ${plu(pacto(G, yo, t) - 1, 'turno', 'turnos')}</em>` : '<em></em>'}<span>${n || 'afuera'}</span></button>`).join('')}</div>`;
+  },
+  _muNoticias(G) {
+    const yo = G.yo, P = G.parte.map((x) => ({ ...x, mio: x.t === yo || x.de === yo || x.por === yo })), L = [...P.filter((x) => x.mio), ...P.filter((x) => !x.mio && x.q !== 'toma'), ...P.filter((x) => !x.mio && x.q === 'toma')].slice(0, 9), n = (t) => (t === yo ? 'vos' : FACCIONES[t].pais);
+    const di = { toma: (x) => `${El(x.t)} ${plural(x.t) ? 'tomaron' : 'tomó'} ${DATO[x.k].n}${x.de === yo ? ', que era tuyo' : x.de === ANA ? '' : `, que era ${de(x.de)}`}`, cae: (x) => `${El(x.t)} ${plural(x.t) ? 'quedaron' : 'quedó'} afuera de la guerra`, traicion: (x) => `${El(x.t)} rompió su pacto con ${n(x.de)}`, pacto: (x) => `${El(x.t)} y ${n(x.de)} firmaron un pacto`, vence: (x) => `Venció tu pacto con ${n(x.t)}`, integra: (x) => `${DATO[x.k].n} se sumó a la Federación sin pelear` };
+    return L.filter((x) => !(x.q === 'toma' && x.t === yo)).map((x) => `<li${x.mio ? ' class="mi"' : ''}${x.k ? ` data-ve="${x.k}"` : ''}><i style="background:${color(x.t)}"></i>${esc(di[x.q](x))}</li>`);
+  },
+  _muFicha(G, k) { const D = DATO[k], T = G.T[k], r = [D.i + (T.fab ? 2 : 0), D.g, D.c]; return `<h2 class="gr">${D.n}</h2><p class="fi"><i style="background:${color(T.d)}"></i>${T.d === G.yo ? 'Tuyo' : FACCIONES[T.d].name}${T.cap === T.d ? ', capital' : ''}. ${TERRENO[D.t]}. <span class="cst">${cuesta(r) || 'No da recursos'}</span></p>`; },
+  _muMio(G, k) {
+    const T = G.T[k], yo = G.yo, L = libre(G, k), n = cuantas(T.E), nl = cuantas(L), q = tropas(G), falta = q.n >= q.tope ? `Ya sostenés ${q.tope} tropas, el máximo. Con más territorios entran más.` : n >= PLAZAS ? 'No entra más tropa acá.' : (T.n ?? 0) >= cupo(G, k) ? 'Este turno no se recluta más acá.' : `Acá podés reclutar ${plu(cupo(G, k) - (T.n ?? 0), 'unidad', 'unidades')} más este turno.${yo === 'FCU' ? '' : ' Lo que reclutás se mueve recién el que viene.'}`;
+    const fila = (u) => (u === 'flo' && !DATO[k].costa ? '' : `<div class="fu"><span class="q">${silueta(u)}<b>${TODO[u].n}</b><small class="cst">${cuesta(costo(yo, u))}</small></span>${pasos({ r: u }, T.E[u], puedeDevolver(G, k, u), puedeReclutar(G, k, u))}</div>`);
+    const obra = (u) => `<button class="co" data-ob="${u}" ${puedeReclutar(G, k, u) ? '' : 'disabled'} aria-pressed="${!!T[u]}"><b>${EDIFICIOS[u].n}</b><i class="cst">${T[u] ? 'lista' : cuesta(costo(yo, u))}</i><span>${EDIFICIOS[u].d}</span></button>`;
+    return `${this._muFicha(G, k)}<div class="pla uno"><div class="ca"><span>${falta}</span><b>${n}<small>de ${PLAZAS}</small></b></div>${Object.keys(UNIDADES).map(fila).join('')}${Object.keys(OBRAS).map(fila).join('')}</div>
+      <h3>Desde acá <small>${nl ? plu(nl, 'unidad lista', 'unidades listas') : 'nadie listo para moverse'}</small></h3><div class="chs ds">${vecinos(k).map(([x, mar]) => this._muDestino(G, k, x, mar, L)).join('')}</div><div class="cos">${Object.keys(EDIFICIOS).map(obra).join('')}</div>`;
+  },
+  /** Un destino posible: mover o atacar, con la chance si va todo lo que está listo. */
+  _muDestino(G, a, b, mar, L) {
+    const T = G.T[b], mio = T.d === G.yo, P = !mio && pacto(G, G.yo, T.d), E = tropa(L); if (!DATO[b].costa) E.flo = 0; const t = !cuantas(L) || !G.ordenes || P || (mar && !E.flo && G.yo !== 'HSN') || (mio && cuantas(T.E) >= PLAZAS);
+    const por = P ? 'pacto' : mar && !E.flo && G.yo !== 'HSN' ? 'falta flota' : mio ? (cuantas(T.E) >= PLAZAS ? 'lleno' : 'mover') : cuantas(E) - E.flo > 0 ? `atacar, ${pc(tantea(G, a, b, E))}` : 'atacar';
+    return `<button data-a="${a}" data-b="${b}" ${t ? 'disabled' : ''}><i style="background:${color(T.d)}"></i>${DATO[b].n}<em>${por}</em></button>`;
+  },
+  _muAjeno(G, k) {
+    const T = G.T[k], t = T.d, yo = G.yo, L = vecinos(k).filter(([x]) => G.T[x].d === yo), P = t !== ANA && pacto(G, yo, t), n = cuantas(T.E); let h = this._muFicha(G, k);
+    h += `<p>${t === ANA ? `Tierra sin gobierno: ${plu(n, 'unidad la defiende', 'unidades la defienden')} y no salen de ahí.` : F[t].don ? `<b>${F[t].don[0]}.</b> ${F[t].don[1]}` : ''}</p>${this._muCompara(null, T.E, false)}`;
+    h += L.length ? `<h3>Atacar desde</h3><div class="chs ds">${L.map(([x, mar]) => { const s = this._muDestino(G, x, k, mar, libre(G, x)); return s.replace(/<i style="[^"]*"><\/i>[^<]*/, `<i style="background:${color(yo)}"></i>${DATO[x].n}`).replace('atacar, ', ''); }).join('')}</div>` : '<p>No tenés territorios al lado.</p>';
+    if (yo === 'APF' && t === ANA && L.length) h += `<div class="cos"><button class="co" data-int="${k}" ${puedeIntegrar(G, k) ? '' : 'disabled'}><b>Integrarla</b><i class="cst">${cuesta([0, integrarCuesta(G), 0])}</i><span>${G.F.APF.integra > 0 ? `Hay que esperar ${plu(G.F.APF.integra, 'turno', 'turnos')}.` : 'Se suma a la Federación sin pelear, con su guarnición.'}</span></button></div>`;
+    if (t !== ANA) { const i = interes(G, t, yo), dijo = G.F[t].no === G.turno; h += `<h3>Diplomacia</h3><div class="cos">${P ? `<button class="co" data-rom="${t}" aria-pressed="${this._muSeg === t}"><b>${this._muSeg === t ? 'Tocá de nuevo para romperlo' : 'Romper el pacto'}</b><i></i><span>${P - 1 > 0 ? `Quedan ${plu(P - 1, 'turno', 'turnos')}. ` : ''}Podés atacar ya, pero nadie más firma con vos por 8 turnos.</span></button>` : `<button class="co" data-pac="${t}" ${dijo || !G.ordenes ? 'disabled' : ''}><b>Proponer un pacto</b><i>1 orden</i><span>${dijo ? 'Dijeron que no. Probá el turno que viene.' : `No se atacan por ${PACTO} turnos. ${G.F[yo].traidor > 0 ? 'Por la traición, van a decir que no.' : i > 0.6 ? 'Es probable que acepten.' : i > 0.35 ? 'Puede ser que acepten.' : 'Lo más probable es que digan que no.'}`}</span></button>`}</div>`; }
+    return h;
+  },
+  /** Elegir qué va: para mover o atacar. */
+  _muSalida(G, M, go, del, me) {
+    const a = M.desde, b = M.sel, yo = G.yo, T = G.T[b], mio = T.d === yo, L = libre(G, a), E = M.E, mar = vecinos(a).find((x) => x[0] === b)?.[1], no = traba(G, a, b, E), p = !mio && cuantas(E) ? tantea(G, a, b, E) : 0, na = nafta(E), U = Object.keys(UNIDADES).filter((u) => L[u] || (!mio && T.E[u])), D = { ...T.E };
+    if (T.d === 'NAS' && DATO[b].t === 'nieve') D.bun = Math.min(3, D.bun + 1);
+    me.textContent = 'Volver'; go.textContent = mio ? 'Mover' : 'Atacar'; go.disabled = !!no || !G.ordenes; if (!mio) { del.hidden = false; del.disabled = go.disabled; }
+    const fila = (u) => `<div class="fu"><span class="q">${silueta(u)}<b>${TODO[u].n}</b><small>${UNIDADES[u] ? `${L[u]} ${L[u] === 1 ? 'lista' : 'listas'}` : ''}</small></span>${UNIDADES[u] ? pasos({ e: u }, E[u], E[u] > 0, E[u] < L[u]) : '<span></span>'}${mio ? '' : `<b class="el">${D[u] || 0}</b>`}</div>`;
+    return `<h2 class="gr">${mio ? `Mover a ${DATO[b].n}` : `Atacar ${DATO[b].n}`}</h2><p>Salen de ${DATO[a].n}${mar ? ', por mar' : ''}. ${mio ? `Allá hay ${plu(cuantas(T.E), 'unidad', 'unidades')} y entran ${PLAZAS}.` : `${TERRENO[DATO[b].t]}. Si ganás, los que queden se instalan ahí; si perdés, vuelven.`}</p>
+      <div class="pla tr un"><div class="ca"><span></span><b>Van<small>${cuantas(E)}</small></b>${mio ? '' : `<b class="el">Ellos<small>${cuantas(T.E)}</small></b>`}</div>${U.map(fila).join('')}${mio ? '' : Object.keys(OBRAS).filter((u) => D[u]).map(fila).join('')}</div>
+      ${no ? `<p class="av">${esc(no)}.</p>` : mio ? '' : `<p>Si peleás como uno más, viene ${pronostico(p)}: ${pc(p)} de ganar.${na ? ` Gasta ${na} de combustible.` : ''}${T.d === 'ZAL' && (E.tan || E.mot || E.avi) && cuantas(E) > 1 ? ' La Rotura te va a dejar un vehículo en el camino.' : ''}</p>`}${!mio && cuantas(L) === cuantas(E) && cuantas(G.T[a].E) === cuantas(E) ? `<p class="av">${DATO[a].n} queda sin nadie que lo cuide.</p>` : ''}${mio ? '' : `<div class="chs"><button data-inf="1"><i style="background:${color(T.d)}"></i>Ver ${DATO[b].n}</button></div>`}`;
+  },
+  _muCompara(A, B, defiendo) {
+    const L = Object.keys(TODO).filter((u) => A?.[u] || B?.[u]); return `<div class="pla tr un${A ? '' : ' so'}"><div class="ca"><span></span>${A ? `<b>Vos<small>${cuantas(A)}</small></b>` : ''}<b class="el">Ellos<small>${cuantas(B)}</small></b></div>${L.map((u) => `<div class="fu"><span class="q">${silueta(u)}<b>${TODO[u].n}</b><small></small></span>${A ? `<b class="yo">${A[u] || (OBRAS[u] && !defiendo ? '' : 0)}</b>` : ''}<b class="el">${B[u] || 0}</b></div>`).join('')}</div>`;
+  },
+  _muFin(G) {
+    const T = G.tot, w = G.fin.gana, n = tabla(G); return `<h2 class="gr">${w ? esc(meta(G).nombre) : { tiempo: 'Se acabó el tiempo', afuera: 'Te quedaste sin territorios', dominio: `${El(G.fin.t ?? 'NRE')} domina el mundo` }[G.fin.por]}</h2><p>${w ? `Lo lograste en ${plu(G.turno, 'turno', 'turnos')}. El mapa de 2100 se dibuja de nuevo, y esta vez con tu color.` : { tiempo: 'Los veinticinco turnos pasaron y el objetivo quedó a medias.', afuera: 'La última guarnición entregó las armas. La guerra sigue sin vos.', dominio: 'Nadie llegó a tiempo a frenarlos.' }[G.fin.por]}</p>
+      <dl><dt>Territorios</dt><dd>${meta(G).n}</dd><dt>Puesto</dt><dd>${n.findIndex((x) => x[0] === G.yo) + 1} de 10</dd><dt>Batallas</dt><dd>${T.batallas}</dd><dt>Ganadas</dt><dd>${T.ganadas}</dd><dt>Peleadas por vos</dt><dd>${T.peleadas}</dd><dt>Territorios tomados</dt><dd>${T.tomados}</dd><dt>Perdidos</dt><dd>${T.perdidos}</dd></dl>`;
+  },
+
+  /* ----------------------------------------------------------- acciones */
+
+  _muToca(k) {
+    const G = this.G, M = this.mu; if (!G || M.res || G.fin || G.asalto || G.mia) return; this._muSeg = null;
+    if (k && M.sel && !M.desde && G.T[M.sel].d === G.yo && k !== M.sel && G.T[k].d !== G.yo && vecinos(M.sel).some((x) => x[0] === k) && cuantas(libre(G, M.sel)) && !pacto(G, G.yo, G.T[k].d)) return this._muDesde(M.sel, k);
+    M.desde = null; M.sel = k && k !== M.sel ? k : null; this.ctx.get('audio').ui?.('hitmarker', 0.35); this._muVe();
+  },
+  _muDesde(a, b) { const G = this.G, L = libre(G, a), E = { ...vacio(), ...L }, mio = G.T[b].d === G.yo, mar = vecinos(a).find((x) => x[0] === b)?.[1]; if (!DATO[b].costa || (mio && !mar)) E.flo = 0; if (mio) { let n = PLAZAS - cuantas(G.T[b].E); for (const u in UNIDADES) { E[u] = Math.min(E[u], n, UNIDADES[u].max - G.T[b].E[u]); n -= E[u]; } } while (!mio && nafta(E) > G.F[G.yo].r[2]) { if (E.avi) E.avi--; else E.tan--; } this.mu.desde = a; this.mu.sel = b; this.mu.E = E; this._muVe(); },
+  _muClic(e) {
+    const b = e.target.closest('[data-ve],button'), G = this.G, M = this.mu; if (!b || b.disabled) return; const D = b.dataset, hecho = (ok) => { if (ok === false) return; this._muGuarda(); this.ctx.get('audio').ui?.('hitmarker', 0.5); this._muVe(); };
+    if (D.rom && this._muSeg !== D.rom) { this._muSeg = D.rom; return this._muVe(); } this._muSeg = null;
+    if (D.inf) { M.desde = null; this._muVe(); } else if (D.ve) { M.sel = D.ve; M.desde = null; this._muCentra(D.ve, Math.min(this.vis.w, 220)); this._muVe(); }
+    else if (D.fac) { const k = IDS.find((q) => G.T[q].d === D.fac && G.T[q].cap === D.fac) ?? IDS.find((q) => G.T[q].d === D.fac); M.sel = k; this._muCentra(k); this._muVe(); }
+    else if (D.a) this._muDesde(D.a, D.b); else if (D.ob) hecho(reclutar(G, M.sel, D.ob)); else if (D.int) hecho(integrar(G, D.int)); else if (D.rom) hecho(romper(G, G.yo, D.rom));
+    else if (D.pac) { const si = proponer(G, D.pac); if (si != null) { M.res = { t: si ? 'Pacto firmado' : 'Dijeron que no', L: [{ t: si ? `${El(D.pac)} y ${FACCIONES[G.yo].pais} no se atacan por ${PACTO} turnos` : `${El(D.pac)} no quiere atarse las manos con vos`, b: si }] }; hecho(true); } }
+    else if (D.s) { const p = b.closest('.pa').dataset, n = +D.s; if (p.e) { M.E[p.e] += n; this._muVe(); } else hecho(n > 0 ? reclutar(G, M.sel, p.r) : devolver(G, M.sel, p.r)); }
+  },
+  _muAtras() { const M = this.mu, G = this.G; if (G && !G.fin && !(G.asalto ?? G.mia) && (M.desde || M.sel)) { if (M.desde && G.T[M.sel].d === G.yo) M.sel = M.desde; else if (!M.desde) M.sel = null; M.desde = null; this._muVe(); } else this.show('menu'); },
+  _muSigue() {
+    const G = this.G, M = this.mu; if (M.res) { M.res = null; M.sel = M.desde = null; return this._muVe(); }
+    if (G.fin) { this.G = null; guarda.pone('mundo', null); this.vis = null; this.war.paused = false; this.modo = 'mundo'; return this.show('menu'); }
+    if (G.asalto ?? G.mia) return this._muPelea();
+    if (M.desde) { if (G.T[M.sel].d === G.yo) { if (mover(G, M.desde, M.sel, M.E)) { M.sel = M.desde; M.desde = null; this._muGuarda(); } return this._muVe(); } const B = atacar(G, M.desde, M.sel, M.E); if (!B) return; G.mia = B; M.desde = null; this._muGuarda(); return this._muPelea(); }
+    M.sel = null; terminar(G); this._muVe();
+  },
+  _muDelega() { const G = this.G, M = this.mu; let B = G.asalto ?? G.mia; if (!B) { B = atacar(G, M.desde, M.sel, M.E); if (!B) return; } G.asalto = null; delete G.mia; M.desde = null; this._muParte(B, delegar(G, B), true); this._muGuarda(); this._muVe(); },
+  _muParte(B, r, solo) { const mio = B.por === this.G.yo, g = mio === r.gana; this.mu.res = { t: `${g ? 'Victoria' : 'Derrota'} en ${DATO[B.a].n}`, p: solo ? 'La pelearon los oficiales.' : '', L: r.L }; return { gana: g, L: r.L }; },
+  _muPelea() { const G = this.G, B = G.asalto ?? G.mia; this.enMundo = B; this._arranca(condiciones(G, B), `${B.por === G.yo ? 'Atacando' : 'Defendiendo'} ${DATO[B.a].n}`); },
+  /** Terminó la batalla peleada: aplica las bajas y devuelve el parte para la pantalla de cierre. */
+  _muCierra(o) {
+    const G = this.G, B = this.enMundo, W = this.war; this.enMundo = false; G.asalto = null; delete G.mia;
+    const r = peleada(G, B, o.winner, { [B.por]: W.parteDe(B.por), [B.contra]: W.parteDe(B.contra) }), p = this._muParte(B, r); this.mu.res = null; this.mu.sel = B.a; this._muGuarda(); return p;
+  },
+};

@@ -32,7 +32,7 @@ const RUTAS = [['paso', 'punta', [-72.0, -52.2]], ['punta', 'estrecho', [-70.75,
 const curva = (L) => { const P = L.map(([a, b]) => [px(a), py(b)]), m = (a, b) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`; let d = `M${m(P[P.length - 1], P[0])}`; P.forEach((p, i) => { d += `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${m(p, P[(i + 1) % P.length])}`; }); return d + 'Z'; };
 
 export const HUDCAMP = {
-  _campInicio() { const V = guarda.lee('camp'); this.C = V && migrar(V); if (V && V !== this.C) { guarda.pone('camp', this.C); guarda.pone('camp0', null); } this.modo = guarda.lee('modo') ?? 'camp'; this.enCamp = false; },
+  _campInicio() { const V = guarda.lee('camp'); this.C = V && migrar(V); if (V && V !== this.C) { guarda.pone('camp', this.C); guarda.pone('camp0', null); } this.modo = guarda.lee('modo') ?? (V ? 'camp' : 'mundo'); this.enCamp = false; },
   _campGuarda() { guarda.pone('camp', this.C); },
 
   _campDom() {
@@ -45,14 +45,14 @@ export const HUDCAMP = {
   /* ------------------------------------------------------------- menú */
 
   _menuCamp() {
-    const c = this.modo === 'camp', C = this.C, viva = c && C, S = this.sel; this.$('mCamp').setAttribute('aria-pressed', c); this.$('mSuelta').setAttribute('aria-pressed', !c);
-    this.$('bFrente').hidden = c; this.$('bCamp').hidden = !c; this.$('bBando').hidden = !!viva; for (const k of ['oS', 'oN']) this.$(k).closest('label').hidden = !!viva;
+    const c = this.modo === 'camp', C = this.C, viva = c && C, S = this.sel; this.$('mCamp').setAttribute('aria-pressed', c); this.$('mSuelta').setAttribute('aria-pressed', this.modo === 'suelta');
+    this.$('bFrente').hidden = this.modo !== 'suelta'; this.$('bCamp').hidden = !c; this.$('bBando').hidden = !!viva; for (const k of ['oS', 'oN']) this.$(k).closest('label').hidden = !!viva;
     this.$('nueva').hidden = !viva; this.$('play').textContent = !c ? 'Ir al frente' : !C ? 'Empezar la campaña' : C.fin ? 'Ver cómo terminó' : 'Seguir la campaña';
     if (!c) return;
     this.$('bCamp').innerHTML = !C ? '<p>Tres frentes, una guerra y un ejército contado. En cada turno reclutás, repartís la tropa y elegís dónde pelear. Entrás a la batalla con lo que llevaste, y lo que perdés no vuelve. Con los tres frentes en tu poder se juega el final en la Dialéctica. Se guarda sola.</p>'
       : `<div class="res"><b>${esc(FACCIONES[C.team].name)}</b><span>${C.fin ? (C.fin.gana ? 'Guerra ganada' : 'Guerra perdida') : `Turno ${C.turno}`} · ${C.tot.batallas} ${C.tot.batallas === 1 ? 'batalla' : 'batallas'}, ${C.tot.ganadas} ${C.tot.ganadas === 1 ? 'ganada' : 'ganadas'} · ${SKILL[C.skill].name}, ${C.size} contra ${C.size}</span><ul>${Object.keys(FRENTES).map((k) => `<li><i style="background:${COL[C.frentes[k].d]}"></i>${FRENTES[k].nombre}</li>`).join('')}</ul></div>`;
   },
-  _modo(m) { this.modo = m; guarda.pone('modo', m); this._seguro = false; this.$('nueva').textContent = 'Campaña nueva'; this._menuSync(); },
+  _modo(m) { this.modo = m; guarda.pone('modo', m); this._seguro = false; this.$('nueva').textContent = m === 'mundo' ? 'Guerra nueva' : 'Campaña nueva'; this._menuSync(); },
   _campNueva() {
     if (this.C && !this.C.fin && !this._seguro) { this._seguro = true; this.$('nueva').textContent = 'Se borra la actual. ¿Seguro?'; return; }
     this._seguro = false; this.C = null; guarda.pone('camp', null); guarda.pone('camp0', null); this.$('nueva').textContent = 'Campaña nueva'; this._menuSync();

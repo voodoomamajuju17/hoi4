@@ -96,12 +96,14 @@ export class WarSystem {
   get bio() { return this.sis.EFE ?? SIN_BIO; }
   get comp() { return this.sis.ASC ?? SIN_COMP; }
   /** Cuánto brillan las luces de un bando: la tropa, los vehículos y las armas en mano. */
+  /** Cuánto peor apunta un bando: por lo suyo y por lo que le hace el otro. */
+  errorDe(t) { return Math.min(0.8, this.sis[t].error + this.sis[other(t)].estorba()); }
   brilla(t, soldado, vehiculo, armas) { this.factory.mat[t].userData.uGlow.value = soldado; this.vfactory.mat[t].userData.uGlow.value = vehiculo; this.modelos.brillo[t].value = armas; }
   anuncia(team, titulo, texto) { this.ctx.events.emit('war:sistema', { team, titulo, texto }); }
 
   start({ map, team = 'EFE', rival = team === 'ASC' ? 'EFE' : 'ASC', skill = 'veterano', size = 12, spectate = false, cond = null } = {}) {
     this.stop(); const K = (this.cond = cond);                     // condiciones de la campaña, si hay
-    const dos = enfrentar(team, rival), id = map ?? this.world.map.id; this.world.load(id, this._ejerPlan(K, id)); const J = this.ejer;
+    const dos = enfrentar(team, rival), id = map ?? this.world.map.id; const plan = this._ejerPlan(K, id); this.world.load(id, K?.cielo ? { ...plan, cielo: K.cielo } : plan); const J = this.ejer;
     const M = this.world.map;
     this.world.sight = M.id === 'paso' ? 0.85 : 1;
     this.niveles = porBando(SKILL[skill]); this.skillId = skill; this.size = size;
@@ -113,7 +115,7 @@ export class WarSystem {
     for (const t of dos) { const b = FACCIONES[t].brillo; this.brilla(t, b.soldado, b.vehiculo, b.armas); }
     const me = this.me;
     Object.assign(me, { team, alive: false, vehicle: null, kills: 0, deaths: 0, score: 0, caps: 0, spotted: 0, killer: null, caido: null, levanto: 0, golpeT: -9 });
-    this.flags = M.flags.map((f) => this._makeFlag(f));
+    this.flags = M.flags.map((f) => this._makeFlag(K?.nombres?.[f.name] ? { ...f, name: K.nombres[f.name] } : f));
     this.flagById = Object.fromEntries(this.flags.map((f) => [f.id, f]));
     if (J && K.defiende && !K.duenos) { const B = M.bases[K.defiende], L = M.flags.map((f, i) => [Math.hypot(f.x - B.x, f.z - B.z), i]).sort((a, b) => a[0] - b[0]); for (const [, i] of L.slice(0, 3)) this._ponDueno(this.flags[i], K.defiende); }       // el que defiende ya está plantado en lo suyo
     K?.duenos?.forEach((t, i) => t && this._ponDueno(this.flags[i], t));
@@ -394,7 +396,7 @@ export class WarSystem {
 
   hurt(t, amount, by, how, head = false, from = null) {
     if (!t.alive || amount <= 0 || (t.isPlayer && this.time < t.safeUntil)) return;
-    amount *= this.sis[t.team].dano(t);
+    amount *= this.sis[t.team].dano(t); if (by?.team && by.team !== t.team) { if (!FACCIONES[t.team].vivo) t.maquina = true; amount *= this.sis[by.team]?.pega(t) ?? 1; }
     if (t.vet) amount *= 1 - 0.07 * t.vet;
     if (t.isPlayer) {
       t.golpeT = this.time;
