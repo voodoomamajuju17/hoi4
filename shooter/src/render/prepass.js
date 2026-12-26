@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Recortes } from './recorte.js';
 import { COMMON } from './glsl.js';
 
 /**
@@ -136,6 +137,7 @@ export class GBuffer {
           : 1;
       this.material.uniformsNeedUpdate = true;
     };
+    this._recortes = new Recortes(this.material);
   }
 
   setSize(w, h) {
@@ -189,7 +191,7 @@ export class GBuffer {
    * @param {boolean} clear  clear colour+depth (world pass) or depth only
    *                         (viewmodel pass, composited over the same buffer)
    */
-  render(renderer, scene, camera, currVP, prevVP, clear) {
+  render(renderer, scene, camera, currVP, prevVP, clear, draws = null, nDraws = 0) {
     const u = this.material.uniforms;
     u.owCurrVP.value.copy(currVP);
     u.owPrevVP.value.copy(prevVP);
@@ -199,7 +201,9 @@ export class GBuffer {
     renderer.setRenderTarget(this.rt);
     if (clear) renderer.clear(true, true, false);
     else renderer.clear(false, true, false);
+    this._recortes.poner(draws, nDraws);
     renderer.render(scene, camera);
+    this._recortes.sacar();
     scene.overrideMaterial = prevOverride;
   }
 

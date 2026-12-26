@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Recortes } from './recorte.js';
 
 /**
  * Cascaded shadow maps, done properly.
@@ -103,6 +104,9 @@ export class CascadedShadowMaps {
         void main() { gl_FragColor = vec4( gl_FragCoord.z, 0.0, 0.0, 1.0 ); }
       `,
     });
+
+    /** Mallas recortadas por textura (hojas): ver recorte.js. */
+    this._recortes = new Recortes(this.depthMaterial);
 
     this._splits = new Float32Array(this.cascades + 1);
     this._prevClear = new THREE.Color();
@@ -337,6 +341,7 @@ export class CascadedShadowMaps {
     const prevAlpha = renderer.getClearAlpha();
 
     scene.overrideMaterial = this.depthMaterial;
+    this._recortes.poner(casters, nCasters, true);
     renderer.autoClear = false;
     renderer.setClearColor(0xffffff, 1);
     this.emptyCascades = 0;
@@ -351,6 +356,7 @@ export class CascadedShadowMaps {
       if (casters !== null) this._restoreCulled();
     }
 
+    this._recortes.sacar();
     scene.overrideMaterial = prevOverride;
     renderer.autoClear = prevAutoClear;
     renderer.setClearColor(this._prevClear, prevAlpha);

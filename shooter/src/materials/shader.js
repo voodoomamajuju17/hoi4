@@ -492,7 +492,7 @@ const MAIN_FRAGMENT = /* glsl */ `
   // ------------------------------------------------------ weathering ----
   #ifdef OW_WEATHER
     float up = clamp( owNw.y, 0.0, 1.0 );
-    float dust = up * up * owWeatherP.x * smoothstep( 0.30, 0.80, mac1.b * 0.7 + mac2.g * 0.5 );
+    float dust = min( up * up * owWeatherP.x * smoothstep( 0.30, 0.80, mac1.b * 0.7 + mac2.g * 0.5 ), 1.3 );
     alb.rgb = mix( alb.rgb, owDustCol, dust * 0.75 );
     orm.g = clamp( orm.g + dust * 0.30, 0.0, 1.0 );
     orm.b *= 1.0 - dust * 0.85;
@@ -666,7 +666,7 @@ const CLOTH_LIGHT = /* glsl */ `
 
 /** Chunk overrides applied after the main injection. */
 const OVERRIDES = [
-  ['#include <color_fragment>', '// vertex colours are masks here, see OW_VCOL_MASKS'],
+  ['#include <color_fragment>', '// vertex colours are masks here (OW_VCOL_MASKS); otherwise the colour is the instance tint\n#if defined( USE_COLOR ) && ! defined( OW_VCOL_MASKS )\n  diffuseColor.rgb *= vColor.rgb;\n#endif'],
   ['#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + CLOTH_LIGHT],
   ['#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * owORM.g;'],
   ['#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * owORM.b;'],

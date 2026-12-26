@@ -72,7 +72,11 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
 | Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py`) |
 
-El tren de aterrizaje de las naves se agrega en el juego porque en el mod siempre vuelan. Los vehículos quemados del mapa usan los mismos modelos. Terreno, edificios, árboles y sonidos se generan por código.
+El tren de aterrizaje de las naves se agrega en el juego porque en el mod siempre vuelan. Los vehículos quemados del mapa usan los mismos modelos. Terreno, edificios, árboles y sonidos se generan por código:
+
+- `src/battle/naturaleza.js`: lengas (bandera, altas y secas), matas, troncos caídos y rocas, con tres niveles de detalle por distancia.
+- `src/battle/detalles.js`: terminaciones de los edificios (marcos, vidrios rotos, postigos, cornisas, chimeneas, tanques, escombros), contenedores, faro, pesquero y datacenter. Lo chico se apaga por distancia; no cambia la navegación de los bots.
+- `src/render/recorte.js`: hace que la sombra y el prepaso recorten las hojas igual que la imagen.
 
 Para rehacer `public/modelos/` hace falta el mod completo (rama `claude/youthful-carson-7d9r1t`) y Python con `bpy numpy pillow meshoptimizer`:
 

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { rocaColision } from './naturaleza.js';
+import { Detalles } from './detalles.js';
 
 /**
  * Kit de construcción. Los mapas llaman a estos métodos y cada pieza aporta a
@@ -54,6 +56,7 @@ export class Kit {
     this.spin = []; // rotores animados
     this.lights = [];
     this.wrecks = [];
+    this.det = new Detalles(this);
     this.rects = []; // huellas para minimapa y exclusión de árboles
   }
 
@@ -73,9 +76,11 @@ export class Kit {
     for (const k of Object.keys(c.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') c.deleteAttribute(k);
     if (!c.attributes.uv) c.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(c.attributes.position.count * 2), 2));
     if (m) c.applyMatrix4(m);
-    let l = this.vis.get(mat);
-    if (!l) this.vis.set(mat, (l = []));
-    if (!o.invisible) l.push(c);
+    if (!o.invisible) {
+      let l = this.vis.get(mat);
+      if (!l) this.vis.set(mat, (l = []));
+      l.push(c);
+    }
     if (o.collide !== false) {
       const sf = o.surface ?? SURF[mat] ?? 'concrete';
       let cl = this.col.get(sf);
@@ -141,6 +146,7 @@ export class Kit {
     const hw = w / 2, hd = d / 2, th = 0.28;
     const stairs = floors > 1 || roof === 'terrace';
     this.slab(x, y, z, w + 0.3, d + 0.3, yaw, 'concrete');
+    const paredes = [];
     for (let f = 0; f < floors; f++) {
       const fy = y + 0.12 + f * (h + 0.22);
       const sides = [
@@ -157,14 +163,18 @@ export class Kit {
           else if (this.rnd() < 0.78) holes.push({ c, w: 1.35, y0: 0.95, y1: 2.2, frame: trim });
         }
         const hh = ruin ? h * (1 - ruin * this.r(0.1, 0.95)) : h;
-        this.wall(mat, F, yaw, ax, az, bx, bz, fy, ruin ? Math.max(1.0, hh) : h, th, holes.filter((q) => !ruin || q.y1 < hh));
+        const alto = ruin ? Math.max(1.0, hh) : h, abiertos = holes.filter((q) => !ruin || q.y1 < hh);
+        this.wall(mat, F, yaw, ax, az, bx, bz, fy, alto, th, abiertos);
+        paredes.push({ k, f, ax, az, bx, bz, y: fy, h: alto, holes: abiertos });
       }
       const top = fy + h;
       const last = f === floors - 1;
       if (ruin && last) {
         for (let i = 0; i < 9; i++) {
           const [rx, rz] = F(this.r(-hw, hw), this.r(-hd, hd));
-          this.box(mat, rx, y - 0.1, rz, this.r(0.5, 1.8), this.r(0.3, 0.8), this.r(0.4, 1.4), this.r(0, 3), { rx: this.r(-0.3, 0.3) });
+          const bw = this.r(0.5, 1.8), bh = this.r(0.3, 0.8), bd = this.r(0.4, 1.4), by = this.r(0, 3), brx = this.r(-0.3, 0.3);
+          this.box(mat, rx, y - 0.1, rz, bw, bh, bd, by, { rx: brx, invisible: true });
+          if (this.building) this.det.pieza('lejos', mat, this.det.cascote(i % 4), mat4(rx, y - 0.1 + bh / 2, rz, brx, by, 0, bw * 1.05, bh * 1.15, bd * 1.05));
         }
         break;
       }
@@ -181,12 +191,13 @@ export class Kit {
         }
         const hx0 = 0.2 + sw + 0.1, hz1 = L + 0.55;
         let [px, pz] = F(hx0 / 2, 0);
-        this.box('concrete', px, top, pz, w - hx0, 0.22, d, yaw, so);
+        const losa = last ? 'techo' : 'concrete';
+        this.box(losa, px, top, pz, w - hx0, 0.22, d, yaw, so);
         [px, pz] = F(-hw + hx0 / 2, hz1 / 2);
-        this.box('concrete', px, top, pz, hx0, 0.22, d - hz1, yaw, so);
+        this.box(losa, px, top, pz, hx0, 0.22, d - hz1, yaw, so);
       } else {
         const [px, pz] = F(0, 0);
-        this.box(roof === 'gable' ? 'plank' : 'concrete', px, top, pz, w + (last ? 0.5 : 0), 0.22, d + (last ? 0.5 : 0), yaw, so);
+        this.box(roof === 'gable' ? 'plank' : last ? 'techo' : 'concrete', px, top, pz, w + (last ? 0.5 : 0), 0.22, d + (last ? 0.5 : 0), yaw, so);
       }
       if (last && roof !== 'gable') {
         for (const [, ax, az, bx, bz] of sides) this.wall(trim, F, yaw, ax, az, bx, bz, top + 0.22, 0.75, 0.22, [], { nav: false });
@@ -196,10 +207,13 @@ export class Kit {
         const n = Math.floor((w * d) / 28);
         for (let i = 0; i < n; i++) {
           const [cx, cz] = F(this.r(-hw * 0.35, hw * 0.75), (this.rnd() < 0.5 ? -1 : 1) * hd * this.r(0.5, 0.75));
-          this.box('plank', cx, fy, cz, this.r(0.7, 1.3), this.r(0.6, 1.1), this.r(0.6, 1), yaw + this.r(-0.3, 0.3));
+          const bw = this.r(0.7, 1.3), bh = this.r(0.6, 1.1), bd = this.r(0.6, 1), by = yaw + this.r(-0.3, 0.3);
+          this.box('plank', cx, fy, cz, bw, bh, bd, by);
+          if (this.building) this.det.bulto(cx, fy, cz, bw, bh, bd, by);
         }
       }
     }
+    if (this.building) this.det.casa({ x, z, y, w, d, floors, h, yaw, mat, trim, roof, ruin, paredes });
   }
 
   slab(x, y, z, w, d, yaw, mat = 'concrete', h = 0.12) {
@@ -224,17 +238,8 @@ export class Kit {
 
   container(x, z, yaw = 0, mat = 'corrR', lvl = 0) {
     const y = this.y(x, z) + lvl * 2.6 - 0.05;
-    this.box(mat, x, y, z, 6.1, 2.6, 2.44, yaw);
-    if (!this.building) return;
-    const F = this.frame(x, z, yaw), o = { nav: false, collide: false };
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      const [px, pz] = F(sx * 3.0, sz * 1.18);
-      this.box('black', px, y - 0.02, pz, 0.2, 2.68, 0.2, yaw, o);
-    }
-    for (const sz of [-1, 1]) for (const yy of [0, 2.5]) {
-      const [px, pz] = F(0, sz * 1.18);
-      this.box('black', px, y + yy, pz, 6.1, 0.14, 0.16, yaw, o);
-    }
+    this.box(mat, x, y, z, 6.1, 2.6, 2.44, yaw, { invisible: true });
+    if (this.building) this.det.contenedor(x, y, z, yaw, mat);
   }
 
   crates(x, z, n = 4) {
@@ -322,6 +327,7 @@ export class Kit {
     this.cyl('white', x, y - 0.5, z, 1.0, 0.5, h, 14);
     if (!this.building) return;
     this.geo('white', new THREE.BoxGeometry(1.5, 1.5, 4.2), mat4(x, y + h, z - 0.4), { collide: false });
+    this.det.turbina(x, y, z, h);
     this.spin.push({ x, y: y + h, z: z + 2.0, phase, r: h * 0.52 });
   }
 
@@ -345,18 +351,11 @@ export class Kit {
 
   rock(x, z, s = 1.5) {
     if (!this.building) return;
-    const g = (this._rk ??= [1, 2, 3].map((k) => {
-      const q = new THREE.IcosahedronGeometry(1, 2), p = q.attributes.position, N = this.t.noise;
-      for (let i = 0; i < p.count; i++) {
-        _p.fromBufferAttribute(p, i);
-        const f = 1 + N.n2(_p.x * 1.3 + k * 9, _p.y * 1.3 + _p.z * 1.7) * 0.42;
-        p.setXYZ(i, _p.x * f * 1.2, _p.y * f * 0.8, _p.z * f);
-      }
-      q.computeVertexNormals();
-      return q;
-    }))[(this.rnd() * 3) | 0];
-    const y = this.t.height(x, z);
-    this.geo('rock', g, mat4(x, y + s * 0.18, z, this.r(-0.3, 0.3), this.r(0, 6), this.r(-0.3, 0.3), s, s * this.r(0.7, 1.1), s));
+    // la elección gasta un número del azar; la vista la pone naturaleza.js con la misma matriz
+    const k = (this.rnd() * 5) | 0, g = ((this._rk ??= [])[k] ??= rocaColision(k));
+    const y = this.t.height(x, z), m = mat4(x, y + s * 0.18, z, this.r(-0.3, 0.3), this.r(0, 6), this.r(-0.3, 0.3), s, s * this.r(0.7, 1.1), s);
+    this.geo('rock', g, m, { invisible: true });
+    this.rocks.push({ x, z, s, k, m });
     if (s > 0.6) this.nav.push({ x, z, hx: s * 0.95, hz: s * 0.95, yaw: 0.7, y0: y, y1: y + s });
   }
 
@@ -394,7 +393,8 @@ export class Kit {
     this.wall('white', F, yaw, hw, -hd, hw, hd, fy, h, 0.4, [gate(8.5)]);
     this.wall('white', F, yaw, -hw, hd, -hw, -hd, fy, h, 0.4, [gate(8.5)]);
     let [px, pz] = F(0, 0);
-    this.box('dark', px, fy + h, pz, w + 1.4, 0.35, d + 1.4, yaw, { nav: false });
+    this.box('techo', px, fy + h, pz, w + 1.4, 0.35, d + 1.4, yaw, { nav: false });
+    this.det.datacenter(x, fy, z, yaw, w, d, h);
     for (const lx of [-8.6, -2.6, 2.6, 8.6]) for (const lz of [-4.6, 4.6]) {
       if (Math.abs(lx) > 5 && Math.abs(lz) < 2) continue;
       const [rx, rz] = F(lx, lz * 0.72);
@@ -499,6 +499,7 @@ export class Kit {
 /** Fusiona lo acumulado en mallas y registra la colisión. */
 export function flushKit(kit, group, getMat, physics) {
   const ids = [];
+  kit.celdas = kit.det.volcar(group, getMat);
   // una malla por material y sector: así lo que queda a la espalda no se dibuja
   const S = 110;
   for (const [k, list] of kit.vis) {

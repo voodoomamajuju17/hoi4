@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CONCRETE, BRICK, PLASTER, TILE } from './glsl/surfaces-arch.js';
 import { ASPHALT, SAND, DIRT, GRAVEL } from './glsl/surfaces-ground.js';
 import { METAL_RUST, METAL_PAINTED, METAL_BRUSHED, CORRUGATED } from './glsl/surfaces-metal.js';
+import { ROCK, BARK } from './glsl/surfaces-nature.js';
 import { WOOD, FABRIC, BURLAP, FOLIAGE, RUBBER, GLASS } from './glsl/surfaces-organic.js';
 
 /**
@@ -274,6 +275,26 @@ export const LIBRARY = {
       wearColor: 0xa88b62,
       wearMaterial: [0.5, 0.0, 0, 0.7],
     },
+  },
+  rock: {
+    glsl: ROCK,
+    surface: 'concrete',
+    bake: { size: 1024, worldSize: 3.0, relief: 0.11, seed: 17 },
+    mat: {
+      scale: 3.0,
+      uvMode: 'triplanar',
+      detail: [11, 1.1, 0.5, 20],
+      macro: [0.07, 0.34, 0.14, 0.4],
+      weather: [0.4, 0, 0, 0.3],
+      normalStrength: 1.1,
+      dustColor: 0x6a6b45,
+    },
+  },
+  bark: {
+    glsl: BARK,
+    surface: 'wood',
+    bake: { size: 512, worldSize: 1.1, relief: 0.02, seed: 9 },
+    mat: { scale: 1.1, uvMode: 'triplanar', detail: [6, 0.5, 0.3, 10], macro: [0.2, 0.3, 0.1, 0.4], weather: [0.35, 0, 0, 0.4], dustColor: 0x66693f },
   },
   fabric: {
     glsl: FABRIC,

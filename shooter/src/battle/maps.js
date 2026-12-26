@@ -45,6 +45,7 @@ export const MAPS = [
       const fy = K.pad(fx, fz, 4, 4);
       K.cyl('white', fx, fy, fz, 2.4, 1.7, 7, 20); K.cyl('red', fx, fy + 7, fz, 1.7, 1.45, 5, 20, { nav: false }); K.cyl('white', fx, fy + 12, fz, 1.45, 1.3, 3, 20, { nav: false });
       K.cyl('black', fx, fy + 15, fz, 2.1, 2.1, 0.25, 20, { nav: false }); K.cyl('glowW', fx, fy + 15.25, fz, 0.8, 0.8, 1.5, 12, { nav: false }); K.cyl('red', fx, fy + 16.75, fz, 1.5, 0.1, 1.3, 20, { nav: false });
+      if (K.building) K.det.faro(fx, fy, fz);
       K.house({ x: -107, z: 60, w: 9, d: 7, yaw: 0.2, mat: 'plaster', roof: 'gable', doors: 'nse' });
       K.house({ x: -78, z: 52, w: 8, d: 6.5, yaw: -0.3, mat: 'plank', trim: 'wood', roof: 'gable', doors: 'nsw' });
       // muelle: galpones y contenedores
@@ -57,13 +58,14 @@ export const MAPS = [
           const z = 78 + i * 3;
           if (K.y(98, z) > 1.3) continue;
           K.box('plank', 98, py, z, 5, 0.22, 2.94, 0, { nav: false });
-          for (const s of [-2.2, 2.2]) K.cyl('bark', 98 + s, -9, z, 0.2, 0.2, 11.4, 7, { nav: false });
+          for (const s of [-2.2, 2.2]) K.cyl('wood', 98 + s, -9, z, 0.2, 0.2, 11.4, 7, { nav: false });
         }
+        K.det.muelle(98, py, 78, 16);
         K.crates(97, 100, 3); K.box('red', 98, py + 0.2, 118, 1.2, 1, 1.2, 0.3);
         // pesquero varado
-        const m = (a, b, c, w, h, d, k) => K.box(k, a, b, c, w, h, d, 0.5, { rz: 0.12 });
+        const m = (a, b, c, w, h, d, k) => K.box(k, a, b, c, w, h, d, 0.5, { rz: 0.12, invisible: true });
         const by = K.y(62, 96);
-        m(62, by - 0.4, 96, 13, 2.6, 4.2, 'rust'); m(59, by + 2, 97.6, 3.6, 2.6, 3, 'white'); K.beam('black', new THREE.Vector3(66, by + 2, 94), new THREE.Vector3(66.8, by + 9, 94), 0.1);
+        m(62, by - 0.4, 96, 13, 2.6, 4.2, 'rust'); m(59, by + 2, 97.6, 3.6, 2.6, 3, 'white'); K.det.barco(62, by - 0.4, 96, 0.5, 0.12);
       }
       // repetidora en la loma
       K.mast(62, -116, 26); K.house({ x: 73, z: -106, w: 8, d: 7, yaw: 0.3, mat: 'concrete', roof: 'terrace', doors: 'ws' });
@@ -83,7 +85,7 @@ export const MAPS = [
   },
   {
     id: 'paso', name: 'Paso del Viento', blurb: 'Valle nevado al pie de las Torres. Laguna congelada en el medio: cruzarla es rápido y te ven todos.',
-    seed: 2100, compBase: 0.77, half: 200, sea: -1.2, ice: true, hour: 10.2, exposure: -0.35,
+    seed: 2100, compBase: 0.77, half: 200, sea: -1.2, ice: true, hour: 10.2, exposure: -0.35, luz: { groundFill: 0.25, bounceFill: 0.3, skyFill: 0.95 },
     weather: { cloudCoverage: 0.4, cloudDensity: 1.3, turbidity: 1.9, fogDensity: 1.5 },
     particles: 'snow', wind: 1.4,
     palette: { a: C(0x7d7760), b: C(0x6d6a55), dirt: C(0x5d5347), rock: C(0x5c5f66), beach: C(0xb9c4cc), path: C(0x8a8478), snow: C(0xdfe7ee) },

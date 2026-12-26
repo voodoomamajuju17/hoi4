@@ -679,7 +679,9 @@ export class RenderSystem {
           camera,
           this._currVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
           this._currVP,
-          true
+          true,
+          this._draw,
+          this._nDraw
         );
         this._showList(this._hide, this._nHide);
         ctx.scene.background = bg;
@@ -1330,7 +1332,7 @@ export class RenderSystem {
     if (this.needsPrepass) {
       scene.background = null;
       this._hideList(this._hide, this._nHide);
-      gb.render(renderer, scene, camera, this._currVP, this._prevVP, true);
+      gb.render(renderer, scene, camera, this._currVP, this._prevVP, true, this._draw, this._nDraw);
       this._showList(this._hide, this._nHide);
       scene.background = bg;
     }
