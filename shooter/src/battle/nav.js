@@ -35,6 +35,14 @@ export class NavMap {
         if (o.y1 > f + 0.55 && o.y0 < f + 1.6) this.walk[k] = 1;
       });
     }
+    // trincheras: el fondo se camina, las paredes no; se entra y se sale por las rampas de las puntas
+    this.enZanja = new Uint8Array(n * n);
+    for (const Z of terrain.zanjas) this._porZanja(Z, 2.2, (k, d, prof) => {
+      if (d < 1.02 && prof > 0.5) this.enZanja[k] = 1;
+      if (prof > 0.5 && d > 1.02 && d < 1.75) this.walk[k] = 1;
+      if (d < 1.02 && prof > 0.2 && this.walk[k] && !this._ocupa(kit, k)) this.walk[k] = 0;
+    });
+    this._cobertura(kit);
     // vehículos: celda 3 m, bloqueada si hay un obstáculo a menos de ~1.6 m
     const m = (this.vn = Math.floor(n / 3));
     this.vwalk = new Uint8Array(m * m);
@@ -53,6 +61,10 @@ export class NavMap {
         const s = Math.hypot(terrain.height(x + 2, z) - terrain.height(x - 2, z), terrain.height(x, z + 2) - terrain.height(x, z - 2)) / 4;
         if (bad > 1 || s > 0.6 || (sea != null && !map.ice && terrain.height(x, z) < sea - 0.7)) this.vwalk[j * m + i] = 1;
       }
+    for (const Z of terrain.zanjas) this._porZanja(Z, 2.4, (k) => { const i = k % n, j = (k / n) | 0, q = ((j / 3) | 0) * m + ((i / 3) | 0); if (i / 3 < m && j / 3 < m) this.vwalk[q] = 1; });
+    // los vehículos prefieren no pasar pegados a las armas fijas
+    const vc = new Uint8Array(m * m).fill(1);
+    for (const f of this.world.fijas ?? []) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const d = Math.hypot(i * 3 + 1.5 - this.half - f.x, j * 3 + 1.5 - this.half - f.z); if (d < 6.5) vc[j * m + i] = Math.max(vc[j * m + i], d < 4.6 ? 9 : 3); }
     const goals = [...map.flags.map((f) => ({ key: f.id, x: f.x, z: f.z })), { key: 'EFE', ...map.bases.EFE }, { key: 'ASC', ...map.bases.ASC }];
     this.fields = {};
     this.vfields = {};
@@ -63,9 +75,57 @@ export class NavMap {
     for (const g of goals) {
       this._reach = rw;
       this.fields[g.key] = this._flood(this.walk, n, 1, g.x, g.z, this.cost);
+      // dos rodeos por punto, uno por cada lado: así los escuadrones no van todos por el mismo camino
+      if (g.key.length === 1) for (const [r, sg] of [['n', -1], ['s', 1]]) {
+        const c = Uint8Array.from(this.cost);
+        for (let j = 0; j < n; j++) { const z = (j + 0.5 - this.half - g.z) * sg, q = z < 6 ? 2 : 0; if (q) for (let i = 0; i < n; i++) { const x = Math.abs(i + 0.5 - this.half - g.x); if (x > 16 && x < 95) c[j * n + i] *= q; } }
+        this.fields[g.key + r] = this._flood(this.walk, n, 1, g.x, g.z, c);
+      }
       this._reach = rv;
-      this.vfields[g.key] = this._flood(this.vwalk, m, 3, g.x, g.z, null);
+      this.vfields[g.key] = this._flood(this.vwalk, m, 3, g.x, g.z, vc);
     }
+  }
+
+  /** Recorre las celdas a menos de `r` de una trinchera: fn(celda, distancia al eje, profundidad ahí). */
+  _porZanja(Z, r, fn) {
+    const { n, half } = this;
+    for (let j = Math.max(0, Math.floor(Z.z0 - r + half)); j <= Math.min(n - 1, Math.ceil(Z.z1 + r + half)); j++)
+      for (let i = Math.max(0, Math.floor(Z.x0 - r + half)); i <= Math.min(n - 1, Math.ceil(Z.x1 + r + half)); i++) {
+        const q = this.world.terrain.enZanja(Z, i + 0.5 - half, j + 0.5 - half);
+        if (q.d < r) fn(j * n + i, q.d, q.prof);
+      }
+  }
+  _ocupa(kit, k) {
+    const x = (k % this.n) + 0.5 - this.half, z = ((k / this.n) | 0) + 0.5 - this.half;
+    return kit.nav.some((o) => { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c - dz * s) < o.hx + 0.3 && Math.abs(dx * s + dz * c) < o.hz + 0.3 && o.y1 > this.fy[k] + 0.55; });
+  }
+
+  /** De qué lados tapa cada celda libre a alguien agachado: un bit por cada uno de los 8 rumbos. */
+  _cobertura(kit) {
+    const { n, fy, walk } = this, tope = Float32Array.from(fy), C = (this.cub = new Uint8Array(n * n));
+    for (const o of kit.nav) this._raster(o, 0.3, (k) => { if (o.y0 < fy[k] + 0.7) tope[k] = Math.max(tope[k], o.y1); });
+    const D = NavMap.RUMBOS;
+    for (let j = 3; j < n - 3; j++) for (let i = 3; i < n - 3; i++) {
+      const k = j * n + i; if (walk[k]) continue;
+      let m = 0;
+      for (let d = 0; d < 8; d++) { const q = D[d][1] * n + D[d][0]; if (tope[k + q] - fy[k] > 0.85 || tope[k + q * 2] - fy[k] > 1.15) m |= 1 << d; }
+      C[k] = m;
+    }
+  }
+  /** ¿La celda de (x,z) tapa de lo que viene desde (tx,tz)? 0 nada, 1 de costado, 2 de frente. */
+  cubre(x, z, tx, tz) {
+    const k = this.cell(x, z); if (k < 0 || !this.cub[k]) return 0;
+    const d = Math.round(Math.atan2(tz - z, tx - x) / 0.7854) & 7, m = this.cub[k];
+    return m & (1 << d) ? 2 : m & ((1 << ((d + 1) & 7)) | (1 << ((d + 7) & 7))) ? 1 : 0;
+  }
+  /** Celda libre y alcanzable más cercana a un punto; false si no hay a menos de `r`. */
+  libreCerca(key, x, z, r, out) {
+    const { n, half } = this, ci = (x + half) | 0, cj = (z + half) | 0; let b = 1e9;
+    for (let j = Math.max(0, cj - r); j <= Math.min(n - 1, cj + r); j++) for (let i = Math.max(0, ci - r); i <= Math.min(n - 1, ci + r); i++) {
+      const k = j * n + i; if (this.walk[k] || this.fields[key][k] > 1e8) continue;
+      const px = i + 0.5 - half, pz = j + 0.5 - half, d = (px - x) ** 2 + (pz - z) ** 2; if (d < b) { b = d; out.x = px; out.z = pz; }
+    }
+    return b < 1e9;
   }
 
   _raster(o, pad, fn) {
@@ -164,9 +224,9 @@ export class NavMap {
         this._pn = s + 1;
       }
       // el tramo recto tiene que estar libre: si corta una esquina, apunta más cerca
-      if (!vehicle && this._pn > 1) {
+      if (this._pn > 1) {
         let s = Math.min(this._pn, steps) - 1;
-        for (; s > 0; s--) if (this.clear(x, z, (this._path[s] % n) + 0.5 - this.half, ((this._path[s] / n) | 0) + 0.5 - this.half)) break;
+        for (; s > 0; s--) if (this.clear(x, z, ((this._path[s] % n) + 0.5) * cell - this.half, (((this._path[s] / n) | 0) + 0.5) * cell - this.half, vehicle)) break;
         k = this._path[s];
       }
       this._pn = 0;
@@ -176,10 +236,19 @@ export class NavMap {
     return true;
   }
 
-  /** Línea recta caminable (muestreo cada medio metro). */
-  clear(x0, z0, x1, z1) {
-    const d = Math.hypot(x1 - x0, z1 - z0), m = Math.ceil(d * 2);
-    for (let i = 1; i <= m; i++) if (this.blocked(x0 + ((x1 - x0) * i) / m, z0 + ((z1 - z0) * i) / m)) return false;
+  /** Línea recta caminable: recorre todas las celdas que toca, así no roza esquinas. */
+  clear(x0, z0, x1, z1, vehicle = false) {
+    const h = this.half, n = vehicle ? this.vn : this.n, W = vehicle ? this.vwalk : this.walk, e = vehicle ? 1 / 3 : 1;
+    x0 = (x0 + h) * e; z0 = (z0 + h) * e; x1 = (x1 + h) * e; z1 = (z1 + h) * e;
+    let i = Math.floor(x0), j = Math.floor(z0); const ie = Math.floor(x1), je = Math.floor(z1);
+    if (Math.min(i, j, ie, je) < 0 || Math.max(i, j, ie, je) >= n) return false;
+    const dx = x1 - x0, dz = z1 - z0, si = Math.sign(dx), sj = Math.sign(dz), ax = Math.abs(1 / (dx || 1e-9)), az = Math.abs(1 / (dz || 1e-9));
+    let tx = (si > 0 ? i + 1 - x0 : x0 - i) * ax, tz = (sj > 0 ? j + 1 - z0 : z0 - j) * az;
+    for (let q = 0; q < 200 && (i !== ie || j !== je); q++) {
+      if (Math.abs(tx - tz) < 1e-6) { if (W[j * n + i + si] || W[(j + sj) * n + i]) return false; i += si; j += sj; tx += ax; tz += az; }
+      else if (tx < tz) { i += si; tx += ax; } else { j += sj; tz += az; }
+      if (i < 0 || j < 0 || i >= n || j >= n || W[j * n + i]) return false;
+    }
     return true;
   }
 
@@ -194,3 +263,4 @@ export class NavMap {
     return false;
   }
 }
+NavMap.RUMBOS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];

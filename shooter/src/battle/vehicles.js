@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Rig, QUEMADO } from './modelos.js';
 import { clamp, clamp01, damp, lerp, angDiff, smooth } from './noise.js';
+import { CON_PUESTOS } from './puestos.js';
+import { MUNI } from './municion.js';
 
 /**
  * Vehículos: tanque, explorador y nave VTOL por facción, con los modelos del mod.
@@ -26,12 +28,12 @@ export const VEHICLES = {
  * casco: lo que se mece sobre la suspensión; resorte: [dureza, freno, cuánto se inclina]. ruedas: [hueso, cuánto dobla, brazo].
  */
 const PIEZAS = {
-  EFE_tanque: { casco: 'hull', resorte: [55, 7, 1], gira: ['arma', 0.7, 0.31], mira: ['canon', 0.62, 0.42, -0.9], torre: 'torre', canon: 'canon', culata: 'canon', boca: ['muzzle_canon'], coax: [['canon', 0.32, 0.12, -1.6]], luz: 0x6bff3a, rueda: 'rueda_D0' },
-  ASC_tanque: { casco: 'chassis', resorte: [55, 7, 1], gira: ['estacion', 0.9, 0.23], mira: ['elevacion', 0.62, 0.62, -0.7], torre: 'torreta', canon: 'elevacion', culata: 'retroceso0', boca: ['pulso0'], coax: ['pulso1'], luz: 0xff3a22, rueda: 'wheel2' },
+  EFE_tanque: { casco: 'hull', resorte: [55, 7, 1], gira: ['arma', 0.7, 0.31], art: ['arma', 'arma', ['muzzle_arma'], ['arma', 0, 0.62, 0.62]], mira: ['canon', 0.62, 0.42, -0.9], torre: 'torre', canon: 'canon', culata: 'canon', boca: ['muzzle_canon'], coax: [['canon', 0.32, 0.12, -1.6]], luz: 0x6bff3a, rueda: 'rueda_D0' },
+  ASC_tanque: { casco: 'chassis', resorte: [55, 7, 1], gira: ['estacion', 0.9, 0.23], art: ['estacion', 'secundaria', ['pulso2'], ['estacion', 0.06, 0.74, 0.62]], mira: ['elevacion', 0.62, 0.62, -0.7], torre: 'torreta', canon: 'elevacion', culata: 'retroceso0', boca: ['pulso0'], coax: ['pulso1'], luz: 0xff3a22, rueda: 'wheel2' },
   EFE_explorador: { casco: 'hull', resorte: [95, 8, 1.3], ruedas: [['eje_D0', 1], ['eje_I0', 1], ['eje_D1', 0.25], ['eje_I1', 0.25], ['eje_D2', 0], ['eje_I2', 0]], mastil: ['tramo1', 'tramo2', 'cabeza'], mira: ['arma', 0, 0.5, 0.25], torre: 'arma', canon: 'arma', boca: ['muzzle_arma'], coax: ['muzzle_arma'], luz: 0x6bff3a, rueda: 'eje_D0' },
   ASC_explorador: { casco: 'hull', resorte: [80, 7, 1.25], ruedas: [['wheel_L1', 1, 'arm_L1'], ['wheel_R1', 1, 'arm_R1'], ['wheel_L2', 0, 'arm_L2'], ['wheel_R2', 0, 'arm_R2'], ['wheel_L3', -0.8, 'arm_L3'], ['wheel_R3', -0.8, 'arm_R3']], alza: -0.428, mira: ['elevation', 0, 0.647, 0.075], torre: 'turret', canon: 'elevation', boca: [['recoil_L', 0, 0.762, -1.7], ['recoil_R', 0, 0.762, -1.7]], coax: [['recoil_L', 0, 0.762, -1.7], ['recoil_R', 0, 0.762, -1.7]], barre: 'scan', luz: 0xff3a22, rueda: 'wheel_R1' },
   EFE_nave: { mira: ['hull', 0, 0.62, -2.6], boca: ['boca_canon'], pods: ['muzzle_misil_AD', 'muzzle_misil_AI', 'muzzle_misil_BD', 'muzzle_misil_BI'], motores: ['motor_D', 'motor_I'], misiles: ['misil_AD', 'misil_AI', 'misil_BD', 'misil_BI'], ventila: 'aspa', tapas: ['tapa_D', 'tapa_I'], patas: [[0, 0.02, -2.2], [0.75, 0.1, 1.2], [-0.75, 0.1, 1.2]], luz: 0x6bff3a },
-  ASC_nave: { mira: ['hull', 0, -0.25, -4.1], torre: 'torre', canon: 'canon', boca: ['boca_canon'], pods: ['muzzle_misil_0D', 'muzzle_misil_1I', 'muzzle_misil_2D', 'muzzle_misil_3I', 'muzzle_misil_4D', 'muzzle_misil_5I'], misiles: ['misil_0D', 'misil_1I', 'misil_2D', 'misil_3I', 'misil_4D', 'misil_5I'], ductos: ['ducto_PD', 'ducto_PI', 'ducto_RD', 'ducto_RI'], palas: ['pala_PD', 'pala_PI', 'pala_RD', 'pala_RI'], patas: [[0.95, -0.1, -1.9], [-0.95, -0.1, -1.9], [0.95, -0.1, 1.7], [-0.95, -0.1, 1.7]], luz: 0xff3a22 },
+  ASC_nave: { art: ['torre', 'canon', ['boca_canon'], ['torre', 0, -0.62, -0.2]], bocaPiloto: [['hull', 0, -0.3, -3.2]], mira: ['hull', 0, -0.25, -4.1], torre: 'torre', canon: 'canon', boca: ['boca_canon'], pods: ['muzzle_misil_0D', 'muzzle_misil_1I', 'muzzle_misil_2D', 'muzzle_misil_3I', 'muzzle_misil_4D', 'muzzle_misil_5I'], misiles: ['misil_0D', 'misil_1I', 'misil_2D', 'misil_3I', 'misil_4D', 'misil_5I'], ductos: ['ducto_PD', 'ducto_PI', 'ducto_RD', 'ducto_RI'], palas: ['pala_PD', 'pala_PI', 'pala_RD', 'pala_RI'], patas: [[0.95, -0.1, -1.9], [-0.95, -0.1, -1.9], [0.95, -0.1, 1.7], [-0.95, -0.1, 1.7]], luz: 0xff3a22 },
   EFE_avion: { mira: ['hull', 0, 0.62, -2.5], boca: ['boca_D', 'boca_I'], pods: ['muzzle_misil_AD', 'muzzle_misil_AI', 'muzzle_misil_BD', 'muzzle_misil_BI'], misiles: ['misil_AD', 'misil_AI', 'misil_BD', 'misil_BI'], helices: ['helice_P', 'helice_R'], rotores: ['rotor_D', 'rotor_I'], punta: [5.2, 1.4, -0.2], luz: 0x6bff3a },
   ASC_avion: { mira: ['hull', 0, 0.35, -3.6], boca: ['boca_canon'], pods: ['muzzle_misil_AD', 'muzzle_misil_AI', 'muzzle_misil_BD', 'muzzle_misil_BI'], misiles: ['misil_AD', 'misil_AI', 'misil_BD', 'misil_BI'], punta: [3.6, 0, 2.2], luz: 0xff3a22 },
   // boca, manos y mira van respecto del muñón; asiento, en el plano de la torre [x, alto, atrás]; sentado: alto de la cadera y pies
@@ -80,10 +82,10 @@ function F_culata(v) {
 }
 
 export class Vehicle {
-  constructor(war, team, kind, home) {
+  constructor(war, team, kind, home, extra = null) {
     this.war = war; this.team = team; this.kind = kind; this.home = home; this.id = 'v' + _id++;
     this.isVehicle = true; this.bando = team;
-    const D = (this.def = VEHICLES[kind]);
+    const D = (this.def = extra ? { ...VEHICLES[kind], ...extra } : VEHICLES[kind]);
     this.name = D.name[team];
     const F = war.vfactory, k = team + '_' + kind;
     this.P = PIEZAS[k];
@@ -95,7 +97,7 @@ export class Vehicle {
     this.turret = B[this.P.torre]; this.gun = B[this.P.canon];
     this._vista = { torre: new THREE.Quaternion(), canon: new THREE.Quaternion(), culata: B[this.P.culata]?.position.clone() };
     const R0 = (k) => ({ p: B[k].position.clone(), q: B[k].quaternion.clone() });
-    this._r0 = {}; for (const k of [this.P.casco, this.P.torre, this.P.gira?.[0], ...(this.P.ruedas ?? []).flatMap((w) => [w[0], w[2]]), ...(this.P.mastil ?? []), ...(this.P.tapas ?? [])]) if (k) this._r0[k] = R0(k);
+    this._r0 = {}; for (const k of [this.P.casco, this.P.torre, this.P.gira?.[0], ...(this.P.ruedas ?? []).flatMap((w) => [w[0], w[2]]), ...(this.P.mastil ?? []), ...(this.P.tapas ?? []), ...(this.P.art ? [this.P.art[0], this.P.art[1]] : [])]) if (k) this._r0[k] = R0(k);
     if (this.turret) this._vista.torre.copy(this.turret.quaternion);
     if (this.gun) this._vista.canon.copy(this.gun.quaternion);
     this.marcha = 0; this.avance = this.P.rueda ? this._avance() : 1;
@@ -105,12 +107,23 @@ export class Vehicle {
     this.ctrl = { fwd: 0, steer: 0, side: 0, up: 0, aimYaw: 0, aimPitch: 0, fire: false, alt: false };
     this.collider = war.phys.addCollider({ shape: 'box', layer: war.phys.LAYER.ACTOR, surface: 'metal', owner: this, part: 'hull', hx: D.hx, hy: D.hy, hz: D.hz });
     this.collider.shape = 'box';
+    this._armarPuestos();
     this.spawn();
+  }
+
+  /** Munición elegida, con lo que cambia respecto del proyectil base. */
+  get municiones() { const m = this.def.muni; return m ? (Array.isArray(m) ? m : m[this.bando]) : null; }
+  get bala() { const L = this.municiones, M = L?.[this.muni] ?? null; if (this._bM !== M || !this._bala) { this._bM = M; this._bala = { ...this.def.shell, ...M }; } return this._bala; }
+  cambiaMuni(i = null) {
+    const L = this.municiones; if (!L || L.length < 2) return false;
+    i ??= (this.muni + 1) % L.length; if (i === this.muni) return false;
+    this.muni = i; if (this.kind === 'aa') this.cdMg = 0.9; else this.cdShell = Math.max(this.cdShell, this.def.fly ? 1 : 1.6); if (this.lleno !== undefined) this.lleno = 0;
+    return true;
   }
 
   spawn() {
     const [x, z, yaw] = this.home;
-    this.hp = this.def.hp; this.alive = true; this.driver = null; this.dead = 0; this.idle = 0;
+    this.hp = this.def.hp; this.alive = true; this.driver = null; this.asientos?.fill(null); this.muni = 0; if (this.art) { this.art.calor = 0; this.art.trabada = false; this.art.yaw = yaw; } this.dead = 0; this.idle = 0;
     this.yaw = yaw; this.turretYaw = yaw; this.pitch = 0; this.roll = 0; this.gunPitch = 0; this.speed = 0; this.yawRate = 0;
     this.pos.set(x, this.war.world.floor(x, z) + (this.def.fly ? 1.05 : 0), z);
     this.vel.set(0, 0, 0); this.cdShell = 0; this.cdMg = 0; this.mag = this.def.shell?.mag ?? 1; this.recoil = 0; this.age = 0;
@@ -160,13 +173,15 @@ export class Vehicle {
     const c = this.ctrl;
     if (!this.driver) { this.override = null; c.fwd = c.steer = c.side = c.up = 0; c.fire = c.alt = false; }
     this.cdShell -= dt; this.cdMg -= dt; this.recoil = damp(this.recoil, 0, this.def.mg?.calor ? 22 : this.def.indirecto ? 2.6 : 5, dt);
+    this._relevo(dt);
     if (this.def.fly) this._fly(dt, c); else this._drive(dt, c);
+    this._artilleria(dt);
     this._place(dt);
     if (this.driver) this._weapons(dt, c);
     if (this.humea > 0) { this.humea -= dt; if ((this._hu = (this._hu ?? 0) - dt) < 0) { this._hu = 0.09; this.muzzle(_v); this.war.humo(_v, 0.3 * Math.min(1, this.humea + 0.2), { gris: 0.5, vida: 1.2, alfa: 0.2 }); } }
     // vuelve a la base si quedó abandonado lejos
     const far = Math.hypot(this.pos.x - this.home[0], this.pos.z - this.home[1]) > 14;
-    this.idle = !this.driver && far ? this.idle + dt : 0;
+    this.idle = !this.ocupado && far ? this.idle + dt : 0;
     if (this.idle > 40) this.damage(9999, null, 'idle');
     if (this.hp < this.def.hp * 0.35) {
       this._smoke = (this._smoke ?? 0) - dt;
@@ -183,32 +198,52 @@ export class Vehicle {
     this.speed += clamp(target * inWater - this.speed, -a * dt, a * dt) - slope * dt * 0.35 * (Math.abs(this.speed) > 0.3 ? 1 : 0);
     const grip = D.kindTurn ?? (this.kind === 'tanque' ? 1 : clamp01(Math.abs(this.speed) / 4));
     this.yawRate = damp(this.yawRate, c.steer * D.turn * grip * (this.speed < -0.5 && this.kind !== 'tanque' ? -1 : 1), 7, dt);
-    this.yaw += this.yawRate * dt;
+    this._yawA = this.yaw; this.yaw += this.yawRate * dt; const x0 = this.pos.x, z0 = this.pos.z;
+    if (this._yawR && !this.idle) this._despega(dt);
     const nx = this.pos.x - Math.sin(this.yaw) * this.speed * dt, nz = this.pos.z - Math.cos(this.yaw) * this.speed * dt;
     if (this._free(nx, nz, this.yaw)) { this.pos.x = nx; this.pos.z = nz; }
     else {
       // desliza por el eje libre; si no hay, rebota
-      if (this._free(nx, this.pos.z, this.yaw)) { this.pos.x = nx; this.speed *= 1 - 2.2 * dt; }
-      else if (this._free(this.pos.x, nz, this.yaw)) { this.pos.z = nz; this.speed *= 1 - 2.2 * dt; }
-      else { if (Math.abs(this.speed) > 7) this.damage(Math.abs(this.speed) * 2, null, 'crash'); this.speed *= -0.25; this.yaw -= this.yawRate * dt; }
+      if (this._free(nx, this.pos.z, this.yaw)) { const r = Math.abs(nx - this.pos.x) / dt; this.pos.x = nx; this.speed += (Math.sign(this.speed) * r - this.speed) * Math.min(1, 7 * dt); }
+      else if (this._free(this.pos.x, nz, this.yaw)) { const r = Math.abs(nz - this.pos.z) / dt; this.pos.z = nz; this.speed += (Math.sign(this.speed) * r - this.speed) * Math.min(1, 7 * dt); }
+      else { if (Math.abs(this.speed) > 7) this.damage(Math.abs(this.speed) * 2, null, 'crash'); this.speed *= -0.25; if (this._roce(this.pos.x, this.pos.z, this.yaw) > Math.max(1, this._roce(this.pos.x, this.pos.z, this._yawA))) this.yaw = this._yawA; }
     }
+    this.anda = damp(this.anda ?? 0, Math.hypot(this.pos.x - x0, this.pos.z - z0) / dt, 4, dt);
+    this._yawR = this._roce(this.pos.x, this.pos.z, this.yaw) > 0;
     this.vel.set(-Math.sin(this.yaw) * this.speed, 0, -Math.cos(this.yaw) * this.speed);
-    const aim = this.override ?? { yaw: c.aimYaw, pitch: c.aimPitch };
+    const g = this.art?.arma.torreta && this.artilleroDe ? this.art : null, k = g ? g.ctrl : c, aim = (g ?? this).override ?? { yaw: k.aimYaw, pitch: k.aimPitch };
     this.turretYaw += clamp(angDiff(aim.yaw, this.turretYaw), -D.turret * dt, D.turret * dt);
     this.gunPitch = damp(this.gunPitch, clamp(aim.pitch, -0.2, 0.5), 8, dt);
     // atropellos
     if (Math.abs(this.speed) > 4) war.runOver(this);
   }
 
+  /** Con una esquina adentro de un obstáculo, se corre despacio hacia donde no roza. */
+  _despega(dt) {
+    let bx = 0, bz = 0; const D = this.def, s = Math.sin(this.yaw), c = Math.cos(this.yaw), nav = this.war.world.nav;
+    for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]) { const ox = lx * D.hx * 0.92 * c + lz * D.hz * 0.95 * s, oz = -lx * D.hx * 0.92 * s + lz * D.hz * 0.95 * c; if (nav.isSolid(this.pos.x + ox, this.pos.z + oz)) { bx -= ox; bz -= oz; } }
+    const l = Math.hypot(bx, bz); if (l < 0.1) return; const x = this.pos.x + (bx / l) * dt * 2.6, z = this.pos.z + (bz / l) * dt * 2.6;
+    if (this._cabe(x, z) && this._roce(x, z, this.yaw) <= this._roce(this.pos.x, this.pos.z, this.yaw)) { this.pos.x = x; this.pos.z = z; }
+  }
+
+  /** ¿Entra acá? Si ya está rozando algo, alcanza con que el movimiento no lo meta más adentro: así nunca queda clavado. */
   _free(x, z, yaw) {
-    const D = this.def, s = Math.sin(yaw), c = Math.cos(yaw), nav = this.war.world.nav;
+    const n = this._roce(x, z, yaw); if (!n) { return this._cabe(x, z); }
+    return n <= this._roce(this.pos.x, this.pos.z, this._yawA ?? this.yaw) && this._cabe(x, z);
+  }
+  _roce(x, z, yaw) {
+    let n = 0; const D = this.def, s = Math.sin(yaw), c = Math.cos(yaw), nav = this.war.world.nav;
     for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]) {
       const px = x + lx * D.hx * 0.92 * c + lz * D.hz * 0.95 * s, pz = z - lx * D.hx * 0.92 * s + lz * D.hz * 0.95 * c;
-      if (nav.isSolid(px, pz)) return false;
-      if (this.war.world.map.sea != null && !this.war.world.map.ice && this.war.world.height(px, pz) < this.war.world.map.sea - 1.5) return false;
+      if (nav.isSolid(px, pz)) n++;
+      if (this.war.world.map.sea != null && !this.war.world.map.ice && this.war.world.height(px, pz) < this.war.world.map.sea - 1.5) n += 2;
     }
+    return n;
+  }
+  _cabe(x, z) {
+    const D = this.def;
     for (const o of this.war.vehicles) {
-      if (o === this || Math.abs(o.pos.y - this.pos.y) > 3 || (!o.alive && o.dead > 6)) continue;
+      if (o === this || Math.abs(o.pos.y - this.pos.y) > 3 || (o.def.fija && this.war.time < (this.pasaT ?? 0)) || (!o.alive && o.dead > 6)) continue;
       const d = Math.hypot(o.pos.x - x, o.pos.z - z), r = (o.def.hz + D.hz) * 0.72;
       if (d < r && d < Math.hypot(o.pos.x - this.pos.x, o.pos.z - this.pos.z)) return false;
     }
@@ -298,7 +333,7 @@ export class Vehicle {
       this.marcha += (v * dt) / this.avance;
       if (d < 90) rig.clip('move', this.marcha, 1, (h, n) => n !== P.torre && n !== P.canon && n !== P.culata && n !== 'hull' && n !== 'chassis' && !n.startsWith('tramo'));
       if (P.ruedas && d < 70) this._ruedas(dt, d);
-      if (P.gira) B[P.gira[0]].quaternion.setFromAxisAngle(_u.set(0, 1, 0), Math.sin(this.age * P.gira[2] + this.home[0]) * P.gira[1]);
+      if (P.gira && !this.artilleroDe) B[P.gira[0]].quaternion.setFromAxisAngle(_u.set(0, 1, 0), Math.sin(this.age * P.gira[2] + this.home[0]) * P.gira[1]);
       if (P.mastil) {                                // el mástil se recoge en marcha y se estira parado
         this.mast = damp(this.mast, Math.abs(this.speed) > 2 ? 0.22 : 1, 1.6, dt);
         for (const k of P.mastil) B[k].position.copy(this._r0[k].p).multiplyScalar(k === 'cabeza' ? 1 : this.mast);
@@ -309,13 +344,14 @@ export class Vehicle {
         if (this._pol < 0) { this._pol += 1; const l = (this._lad = -(this._lad ?? 1)), z = D.hz * 0.8 * Math.sign(this.speed), sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), x = l * D.hx * 0.75; F.polvo?.(_v.set(this.pos.x + x * cs + z * sn, this.pos.y + 0.15, this.pos.z - x * sn + z * cs), this.vel, this.kind === 'tanque' ? 1 : 0.75); }
       }
     }
-    if (this.turret) {
+    if (this.turret && !(D.fly && this.artilleroDe)) {
       const yaw = D.fly ? 0 : angDiff(this.turretYaw, this.yaw), pv = this.pitch + (this.sus.p ?? 0), rv = this.roll + this.sus.r, inc = D.fly ? 0 : this.gunPitch - pv * Math.cos(yaw) - rv * Math.sin(yaw) + (P.alza ?? 0) + this.recoil * this.recoil * (this.kind === 'tanque' ? 0.035 : 0);
       if (this.turret === this.gun) this.turret.quaternion.setFromEuler(_e.set(inc, yaw, 0, 'YXZ')).multiply(this._vista.torre);
       else { this.turret.quaternion.setFromEuler(_e.set(0, yaw, 0, 'YXZ')).multiply(this._vista.torre); this.gun.quaternion.setFromAxisAngle(_u.set(1, 0, 0), inc).multiply(this._vista.canon); }
       if (P.culata) B[P.culata].position.copy(this._vista.culata).add(_u.set(0, 0, this.recoil * (P.retro ?? 0.42)).applyAxisAngle(_r.set(1, 0, 0), P.culata === P.canon ? inc : 0));
       if (P.barre) B[P.barre].rotation.y = Math.sin(this.age * 0.8) * 1.4;
     }
+    if (this.art && (this.artilleroDe || this.panza) && d < 160) this._animarArt(dt);
     if (D.fly) {
       const rpm = this.rpm ?? 0, u = _r.copy(this.vel).applyQuaternion(_q.copy(this.quat).invert());
       if (P.palas) for (let i = 0; i < P.palas.length; i++) B[P.palas[i]].rotateY(dt * rpm * 34 * (i % 3 ? 1 : -1));
@@ -375,19 +411,21 @@ export class Vehicle {
     if (D.shell?.mag && this.mag <= 0) { this.reloadT = (this.reloadT ?? D.shell.reload) - dt; if (this.reloadT <= 0) { this.mag = D.shell.mag; this.reloadT = D.shell.reload; } }
     const main = this.kind === 'tanque' ? c.fire : c.alt, mg = this.kind === 'tanque' ? c.alt : c.fire;
     if (main && D.shell && this.cdShell <= 0 && this.mag > 0) {
-      this.cdShell = D.shell.cd; this.recoil = 1;
+      const M = this.bala;
+      this.cdShell = M.cd; this.recoil = 1;
       if (!D.fly) { const g = angDiff(this.turretYaw, this.yaw); this.sus.vp += Math.cos(g) * 0.62; this.sus.vr -= Math.sin(g) * 0.75; F_culata(this); }
       if (D.shell.mag) { this.mag--; this.reloadT = D.shell.reload; }
       this.aimDir(_f);
       if (D.fly) { this._punto(_v, this.P.pods, this.mag); if (this.aimPoint && yo) _f.copy(this.aimPoint).sub(_v).normalize(); }
       else this._salida(_v);
-      war.launch({ kind: D.fly ? 'cohete' : 'obus', pos: _v, dir: _f, speed: D.shell.speed, dmg: D.shell.dmg, r: D.shell.r, team: this.team, owner: quien, grav: D.fly ? 2 : 6, from: this, inherit: D.fly ? this.vel : null });
+      if (M.perdigones) war.metralla(_v, _f, M, this, quien);
+      else war.launch({ kind: D.fly ? 'cohete' : 'obus', pos: _v, dir: _f, speed: M.speed, dmg: M.dmg, r: M.r, onda: M.onda, team: this.team, owner: quien, grav: M.grav ?? (D.fly ? 2 : 6), from: this, inherit: D.fly ? this.vel : null });
       war.sound(D.fly ? 'rocket' : 'cannon', _v, yo);
       war.boca(D.fly ? 'cohete' : 'canon', _v, _f, this);
     }
-    if (mg && this.cdMg <= 0 && this.driver) {
+    if (mg && this.cdMg <= 0 && this.driver && !(this.art?.arma.torreta && this.artilleroDe)) {
       this.cdMg = 60 / D.mg.rpm;
-      this.aimDir(_f); this._salida(_v, 'coax');
+      this.aimDir(_f); this._salida(_v, this.P.bocaPiloto && this.artilleroDe ? 'bocaPiloto' : 'coax');
       if (D.fly && this.aimPoint && yo) _f.copy(this.aimPoint).sub(_v).normalize();
       const s = D.mg.spread + (yo ? 0 : 0.014);
       _f.x += (Math.random() - 0.5) * 2 * s; _f.y += (Math.random() - 0.5) * 2 * s; _f.z += (Math.random() - 0.5) * 2 * s; _f.normalize();
@@ -405,20 +443,20 @@ export class Vehicle {
     if (this.bando === 'EFE') amount *= 1 - this.war.bio.tier * 0.06;
     this.hp -= amount;
     this.lastBy = by ?? this.lastBy; this.lastHit = this.war.time;
-    if (this.driver && !this.driver.isPlayer && by) this.driver.noticed(by);
+    if (by) for (const s of this.ocupantes()) if (!s.isPlayer) s.noticed(by);
     if (this.hp <= 0) this._explode(by, how);
   }
 
   _explode(by, how) {
     this.alive = false; this.dead = 0; this.collider.enabled = false;
-    const d = this.driver, eq = this.team;
+    const abordo = this.ocupantes(), eq = this.team;
     const killer = by ?? (this.war.time - (this.lastHit ?? -99) < 6 ? this.lastBy : null);
-    this.driver = null;
+    this.driver = null; this.asientos.fill(null);
     if (how !== 'idle') {
       this.war.explode(_v.copy(this.pos).setY(this.pos.y + 1).clone(), 7, 90, killer, eq ? (eq === 'EFE' ? 'ASC' : 'EFE') : null, { vehicleBoom: true, tipo: this.def.fly && !this.ground ? 'aire' : 'vehiculo' });
       if (eq) this.war.vehicleKilled(this, killer);
     }
-    if (d) this.war.kill(d, killer, how === 'crash' && !killer ? 'Accidente' : 'Vehículo');
+    for (const d of abordo) this.war.kill(d, killer, how === 'crash' && !killer ? 'Accidente' : 'Vehículo');
     this.rig.mesh.material = this.war.vfactory.material(this.bando, this.kind, true);
     // la santabárbara del tanque a veces hace volar la torre
     if (this.kind === 'tanque' && how !== 'idle' && Math.random() < 0.65) { const a = Math.random() * 6.283; this.salta = { v: new THREE.Vector3(Math.cos(a) * 2.1, 8 + Math.random() * 2.5, Math.sin(a) * 2.1), g: new THREE.Vector3((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 4) }; }
@@ -455,3 +493,5 @@ export class Vehicle {
 
   dispose() { this.rig.mesh.skeleton.dispose(); this.war.phys.removeCollider(this.collider); this.root.removeFromParent(); }
 }
+for (const k in MUNI) VEHICLES[k].muni = MUNI[k];
+Object.defineProperties(Vehicle.prototype, Object.getOwnPropertyDescriptors(CON_PUESTOS));

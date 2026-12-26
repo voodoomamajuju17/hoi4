@@ -16,7 +16,7 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 ## Reglas
 
 - Cinco puntos por mapa. Se toman parándose cerca, y sirven para salir de nuevo.
-- Cada bando arranca con 250 refuerzos. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 8 y 14 minutos.
+- Cada bando arranca con 250 refuerzos. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 9 y 16 minutos.
 - **Bioacero (Imperio).** Se junta con el vivero. A los 5, 10 y 15 la tropa gana blindaje, y desde 10 también se cura sola.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
 
@@ -41,6 +41,28 @@ Los aviones no aterrizan: se salta en paracaídas o se cae. Si se van lejos del 
 | Antiaéreo | Contra naves y aviones. Los proyectiles estallan cerca del blanco. |
 | Obús | Tiro curvo de hasta 340 m, con vista desde arriba. |
 
+Alrededor de los puntos hay trincheras y búnkeres con ametralladora, mirando hacia donde llega el enemigo. También los usan los dos bandos.
+
+| Vehículo | Puestos |
+| --- | --- |
+| Tanque | Conductor con el cañón, ametralladora de techo |
+| Explorador | Conductor, torreta, dos acompañantes. Sin artillero, la torreta la usa el conductor. |
+| Nave | Piloto, torreta de panza, dos acompañantes |
+
+Los bots ocupan los puestos libres. Si entrás a un vehículo que maneja un bot, tomás el mando y el bot pasa a otro puesto o se baja. Los vehículos de tierra y las naves se reparan solos quietos en su base.
+
+| Arma | Munición (tecla T) |
+| --- | --- |
+| Fusil y carabina | Común o perforante (atraviesa paredes finas, daña blindaje liviano) |
+| Subfusil | Común o expansiva (más daño, no atraviesa nada) |
+| Ametralladora | Común o incendiaria |
+| Lanzacohetes | Antitanque o fragmentación |
+| Tanque | Perforante, explosiva o metralla |
+| Nave | Cohetes explosivos o perforantes |
+| Avión | Carancho: bomba común o de racimo. Saeta: misil guiado o de fragmentación. |
+| Obús | Explosiva o humo |
+| Antiaéreo | Proximidad o perforante |
+
 | Clase | Armas | Habilidad |
 | --- | --- | --- |
 | Asalto | Fusil y pistola | Se cura |
@@ -55,7 +77,9 @@ Los aviones no aterrizan: se salta en paracaídas o se cae. Si se van lejos del 
 | WASD, Shift, C, Espacio | moverse, correr, agacharse, saltar |
 | Mouse, clic derecho | disparar, apuntar |
 | R, 1, 2 o rueda | recargar, cambiar de arma |
-| G, Q | granada, habilidad de la clase |
+| G, H, Q | granada, granada de humo, habilidad de la clase |
+| T | cambiar de munición, a pie o en un vehículo |
+| 1 a 4 en un vehículo | cambiar de puesto |
 | E, V | subir o bajar de un vehículo, un avión o un arma fija; cambiar la cámara |
 | Espacio y C en la nave | subir y bajar |
 | Avión: mouse, W y S, A y D | dirigir el morro, acelerador, ladear |
@@ -72,6 +96,12 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 ## Código
 
 - `src/battle/`: mapas, terreno, navegación, soldados, vehículos, bots y reglas.
+- `src/battle/bots.js`: a quién mira cada bot y cuándo tira; manejo de tanques, exploradores y naves.
+- `src/battle/tactica.js`: cubrirse y asomarse, caminar sin trabarse, habilidades de clase, esquivar vehículos.
+- `src/battle/nav.js`: caminos por mapa de distancias, con dos rodeos por punto y qué celdas dan cobertura.
+- `src/battle/fortificaciones.js`: trincheras (cavadas en el terreno) y búnkeres, y dónde se ubican.
+- `src/battle/puestos.js`: puestos de los vehículos, torretas de los artilleros y sus bots.
+- `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
 - `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
 - `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.

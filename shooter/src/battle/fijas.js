@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Vehicle, VEHICLES } from './vehicles.js';
+import { fortificar } from './fortificaciones.js';
 import { clamp, clamp01, damp, lerp, angDiff } from './noise.js';
 
 /**
@@ -76,9 +77,9 @@ export class Fija extends Vehicle {
     const D = this.def, war = this.war, quien = this.driver, yo = quien.isPlayer;     // lo que revienta cerca puede matar al que tira
     if (D.indirecto) {
       if (!c.fire || this.cdShell > 0 || !this.lista) return;
-      this.cdShell = D.shell.cd; this.recoil = 1;
+      this.cdShell = D.shell.cd; this.recoil = 1; const M = this.bala;
       this.muzzle(_a); const s = tiroCurvo(_a, this.destino, _b);
-      war.launch({ kind: 'proyectil', pos: _a, dir: _b, speed: s.v, dmg: D.shell.dmg, r: D.shell.r, team: this.team, owner: this.driver, grav: G_OBUS, from: this, caida: this.destino, vuelo: s.t, fuse: 14 });
+      war.launch({ kind: 'proyectil', pos: _a, dir: _b, speed: s.v, dmg: M.dmg, r: M.r, humo: M.humo, team: this.team, owner: this.driver, grav: G_OBUS, from: this, caida: this.destino, vuelo: s.t, fuse: 14 });
       war.boca('obus', _a, _b, this); war.sound('obus', _a, yo);
       for (let i = 0; i < 9; i++) { const a = this.turretYaw + (i - 4) * 0.4, x = -Math.sin(a), z = -Math.cos(a); war.polvo(_c.set(this.pos.x + x * 2.4, this.pos.y + 0.2, this.pos.z + z * 2.4), _u.set(x * 9, 0, z * 9), 1.3); }
       return;
@@ -91,8 +92,9 @@ export class Fija extends Vehicle {
     const s = D.mg.spread * (1 + this.calor) + (yo ? 0 : 0.006);
     _b.x += (Math.random() - 0.5) * 2 * s; _b.y += (Math.random() - 0.5) * 2 * s; _b.z += (Math.random() - 0.5) * 2 * s; _b.normalize();
     this._mgN = (this._mgN ?? 0) + 1;
-    if (this.kind === 'aa' && this._flak(_a, _b)) { /* la espoleta de proximidad ya hizo lo suyo */ }
-    else war.bullet({ origin: _a, dir: _b, dmg: D.mg.dmg, range: 280, shooter: this.driver, bot: this.driver.isBot ? this.driver : null, team: this.team, cannon: true, liviano: this.kind === 'mg', skip: this, weapon: this.kind === 'aa' ? 'Antiaéreo' : 'Ametralladora fija', vehicle: this, tracer: this.kind === 'aa' || this._mgN % 2 === 0 });
+    const M = this.kind === 'aa' ? this.bala : null;
+    if (M?.prox && this._flak(_a, _b)) { /* la espoleta de proximidad ya hizo lo suyo */ }
+    else war.bullet({ origin: _a, dir: _b, dmg: D.mg.dmg * (M?.k ?? 1), range: 280, shooter: this.driver, bot: this.driver.isBot ? this.driver : null, team: this.team, cannon: true, liviano: this.kind === 'mg', skip: this, weapon: this.kind === 'aa' ? 'Antiaéreo' : 'Ametralladora fija', vehicle: this, tracer: this.kind === 'aa' || this._mgN % 2 === 0 });
     war.boca(this.kind, _a, _b, this); war.sound(this.kind === 'aa' ? 'flak' : 'pesada', _a, yo);
     if (this.kind === 'mg' || this._mgN % 2) war.vaina(this._punto(_c, this.P.expulsa, this._mgN), this.turretYaw, this.kind === 'aa' ? 2.4 : 1.5);
     if (quien.view) quien.view.kick = 0.7;
@@ -161,9 +163,11 @@ export function servir(bot, dt) {
       bot.obT = w.time + 2.4; const B = w.blancoObus(v, bot.team);
       if (B) { const e = 5 + sk.sigma * 150 * (1 + over); v.destino.set(B.x + (w.rnd() - 0.5) * 2 * e, 0, B.z + (w.rnd() - 0.5) * 2 * e); v.destino.y = w.world.floor(v.destino.x, v.destino.z); bot.obuses = (bot.obuses ?? 0) + 1; bot.puestoN = 0; } else bot.obuses = 99;
     }
+    if (v.muni) v.cambiaMuni(0);
     c.fire = v.lista && v.cdShell <= 0 && bot.obuses < 90 && w.time > (bot.obT ?? 0) - 1.4;
     irse = bot.obuses > 7 || (O && O.pos.distanceTo(v.pos) < 26);
   } else if (O && bot.lostT < 2) {
+    if (v.kind === 'aa') v.cambiaMuni(O.isVehicle && !O.def.fly ? 1 : 0);
     v.gun.getWorldPosition(_a); _b.copy(O.pos); _b.y += O.isVehicle ? (O.def.fly ? 0 : 1) : O.crouched ? 0.7 : 1.1;
     if (O.def?.fly) _b.addScaledVector(O.vel, 0.05);
     bot.errT = (bot.errT ?? 0) - dt;
@@ -190,9 +194,13 @@ export function ubicar(kit, map, terrain) {
   const dist = (o, x, z) => { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z, a = Math.abs(dx * c - dz * s) - o.hx, b = Math.abs(dx * s + dz * c) - o.hz; return Math.hypot(Math.max(a, 0), Math.max(b, 0)); };
   const local = (B, lx, lz) => { const c = Math.cos(B.yaw), s = Math.sin(B.yaw); return [B.x + lx * c + lz * s, B.z - lx * s + lz * c]; };
   for (const t of ['EFE', 'ASC']) for (const [a, b, r] of [[-8, -8, 5], [8, -8, 5], [0, -8, 5], [0, 19, 7.4], [5, 1, 3]]) { const [x, z] = local(map.bases[t], a, b); fijo.push({ x, z, r }); }
+  // grilla de 8 m: cada celda sabe qué cajas puede tener a menos de 8 m, así no hay que mirarlas todas
+  const G = new Map(), clave2 = (x, z) => (Math.floor(x / 8) + 512) * 1024 + Math.floor(z / 8) + 512, NADA = [];
+  for (const o of cajas) { const R = o.hx + o.hz + 8; for (let i = Math.floor((o.x - R) / 8); i <= Math.floor((o.x + R) / 8); i++) for (let j = Math.floor((o.z - R) / 8); j <= Math.floor((o.z + R) / 8); j++) { const k = (i + 512) * 1024 + j + 512; let l = G.get(k); if (!l) G.set(k, (l = [])); l.push(o); } }
+  const cerca = (x, z) => G.get(clave2(x, z)) ?? NADA;
   const parejo = (x, z, r) => { let lo = 1e9, hi = -1e9; for (let i = 0; i < 9; i++) { const a = i * 0.785, q = i === 8 ? 0 : r, y = terrain.height(x + Math.cos(a) * q, z + Math.sin(a) * q); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [hi - lo, lo]; };
-  const libre = (x, z, r) => { for (const o of cajas) if (Math.hypot(o.x - x, o.z - z) < o.hx + o.hz + r && dist(o, x, z) < r) return false; for (const f of fijo) if (Math.hypot(f.x - x, f.z - z) < f.r + r) return false; return true; };
-  const campo = (x, z, yaw, y, h) => { let m = 0; for (const da of [-0.5, -0.25, 0, 0.25, 0.5]) for (let d = 2; d < 60; d += d < 8 ? 2 : 4) { const px = x - Math.sin(yaw + da) * d, pz = z - Math.cos(yaw + da) * d; if (terrain.height(px, pz) > y + h + d * 0.02) { m += (60 - d) / 60; break; } if (d < 26 && cajas.some((o) => o.y1 > y + h && dist(o, px, pz) < 0.6)) { m += (60 - d) / 60; break; } } return m; };
+  const libre = (x, z, r) => { for (const o of cerca(x, z)) if (Math.hypot(o.x - x, o.z - z) < o.hx + o.hz + r && dist(o, x, z) < r) return false; for (const f of fijo) if (Math.hypot(f.x - x, f.z - z) < f.r + r) return false; return true; };
+  const campo = (x, z, yaw, y, h) => { let m = 0; for (const da of [-0.5, -0.25, 0, 0.25, 0.5]) for (let d = 2; d < 60; d += d < 8 ? 2 : 4) { const px = x - Math.sin(yaw + da) * d, pz = z - Math.cos(yaw + da) * d; if (terrain.height(px, pz) > y + h + d * 0.02) { m += (60 - d) / 60; break; } if (d < 26 && cerca(px, pz).some((o) => o.y1 > y + h && dist(o, px, pz) < 0.6)) { m += (60 - d) / 60; break; } } return m; };
   const poner = (kind, cx, cz, r0, r1, yaw, bando, R, clave) => {
     let best = null, bs = 1e9;
     for (let r = r0; r <= r1; r += 1.5) for (let i = 0; i < 28; i++) {
@@ -229,7 +237,8 @@ export function ubicar(kit, map, terrain) {
     }
     if (centro) { const t = map.seed % 2 ? 'EFE' : 'ASC'; poner('obus', f.x, f.z, 10, 24, Math.atan2(f.x - map.bases.EFE.x, f.z - map.bases.EFE.z) + (t === 'EFE' ? 0 : Math.PI), t, 3.2, f.id); }
   });
-  return { fijas: L, rampas };
+  const fortines = fortificar(kit, map, terrain, { libre, parejo, campo, fijo }, L);
+  return { fijas: L, rampas, fortines };
 }
 
 export const RAMPA = { inclina: 0.3, largo: 11 };

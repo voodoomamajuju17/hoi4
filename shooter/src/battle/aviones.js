@@ -122,12 +122,12 @@ export class Avion extends Vehicle {
     }
     if (c.alt && this.cdShell <= 0 && this.mag > 0 && this.driver) {
       this.cdShell = D.shell.cd; if (this.mag === D.shell.mag) this.recarga = D.shell.reload; this.mag--;
-      this._punto(_a, this.P.pods, this.mag);
+      this._punto(_a, this.P.pods, this.mag); const M = this.bala;
       if (this.bando === 'EFE') {
-        war.launch({ kind: 'bomba', pos: _a, dir: _b.copy(this.vel).normalize(), speed: this.speed * 0.95, dmg: 330, r: 9.5, team: this.team, owner: this.driver, grav: G_BOMBA, from: this, caida: this.impacto, vuelo: this.cae, fuse: 16 });
+        war.launch({ kind: 'bomba', pos: _a, dir: _b.copy(this.vel).normalize(), speed: this.speed * 0.95, dmg: M.dmg, r: M.r, racimo: M.racimo, team: this.team, owner: this.driver, grav: G_BOMBA, from: this, caida: this.impacto, vuelo: this.cae, fuse: 16 });
         war.sound('suelta', _a, yo);
       } else {
-        war.launch({ kind: 'misil', pos: _a, dir: this._mira(_a, _b), speed: 95, dmg: 235, r: 6, team: this.team, owner: this.driver, grav: 0, from: this, sigue: this.fijado && this.fijando > 0.7 ? this.fijado : null, fuse: 5 });
+        war.launch({ kind: 'misil', pos: _a, dir: this._mira(_a, _b), speed: 95, dmg: M.dmg, r: M.r, onda: M.onda, team: this.team, owner: this.driver, grav: 0, from: this, sigue: M.guia && this.fijado && this.fijando > 0.7 ? this.fijado : null, fuse: 5 });
         war.sound('cohete', _a, yo); war.boca('cohete', _a, _b, this);
       }
     }
@@ -170,7 +170,8 @@ export function pilotear(bot, dt, v, c, T, sk, over) {
   if (bot.brk > 0) { c.aimYaw = bot.brkYaw; c.aimPitch = v.alt < 60 ? 0.42 : 0.05; if (Math.max(Math.abs(v.pos.x), Math.abs(v.pos.z)) > H * 0.95) bot.brkYaw = Math.atan2(v.pos.x, v.pos.z); }
   else if (O) {
     const lead = aire ? d / 420 : 0.12, px = dx + O.vel.x * lead, pz = dz + O.vel.z * lead, py = ty + O.vel.y * lead - v.pos.y, L = Math.hypot(px, pz);
-    const bombardea = v.bando === 'EFE' && !aire && v.mag > 0 && (O.isVehicle || bot.stand > 1.25), veo = bot.lostT < 1;
+    if (w.time > (bot.muT ?? 0)) { bot.muT = w.time + 6; v.cambiaMuni(O.isVehicle ? 0 : 1); }
+    const bombardea = v.bando === 'EFE' && !aire && v.mag > 0 && (O.isVehicle || bot.stand > 1.1), veo = bot.lostT < 1;
     c.aimYaw = Math.atan2(-px, -pz); c.aimPitch = Math.atan2(py, L);
     if (bombardea) c.aimPitch = clamp((44 - v.alt) * 0.025, -0.3, 0.3);                       // pasada nivelada por encima
     else if (!aire && L > 215) c.aimPitch = clamp((58 - v.alt) * 0.02, -0.25, 0.3);

@@ -13,11 +13,12 @@ const ICON = {
   EFE: '<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#8fd05c" d="M21 3 36 12v18L21 39 6 30V12z" opacity=".25"/><path fill="none" stroke="#a4dc72" stroke-width="2.6" stroke-linecap="round" d="M21 35V15M21 24l-7-6M21 28l8-7M21 17l-4-5M21 18l5-6M14 35h14"/></svg>',
   ASC: '<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#ff6a5f" d="M21 3 36 12v18L21 39 6 30V12z" opacity=".25"/><circle cx="21" cy="21" r="8.5" fill="none" stroke="#ff8278" stroke-width="2.6"/><circle cx="21" cy="21" r="3" fill="#ff8278"/><path stroke="#ff8278" stroke-width="2.6" stroke-linecap="round" d="M21 12.5V7M21 35v-5.5M29.5 21H35M7 21h5.5"/></svg>',
 };
-const KEYS = [['W A S D', 'moverse'], ['Mouse', 'apuntar y disparar'], ['Clic derecho', 'mira'], ['Shift', 'correr'], ['C', 'agacharse'], ['Espacio', 'saltar'], ['R', 'recargar'], ['1 2 / rueda', 'cambiar arma'], ['G', 'granada'], ['Q', 'habilidad de clase'], ['E', 'subir o bajar de un vehículo, avión o arma fija'], ['V', 'cámara del vehículo'], ['Tab', 'marcador'], ['Esc', 'pausa']];
-const VKEYS = { land: 'Clic: cañón. Espacio: ametralladora. Clic derecho: acercar. E: bajar.', buggy: 'Clic: ametralladora. Clic derecho: acercar. E: bajar.', fly: 'W/S: avanzar y frenar. Espacio/C: subir y bajar. Clic: autocañón. Clic derecho: cohetes. E: saltar.',
-  mg: 'Clic: disparar en ráfagas, se recalienta. Clic derecho: acercar. E: soltar.', aa: 'Clic: disparar. Los proyectiles estallan cerca de naves y aviones: apuntá adelante. E: bajar.', obus: 'Mouse: rumbo y alcance. Clic derecho: ver el blanco desde arriba. Clic: fuego. E: dejar.',
-  EFE_avion: 'El morro sigue a la mira. W/S: acelerador. A/D: ladear. Clic: cañones. Clic derecho: bombas en el círculo. E: saltar.', ASC_avion: 'El morro sigue a la mira. W/S: acelerador. A/D: ladear. Clic: cañones. Clic derecho: misiles, siguen al blanco marcado. E: saltar.' };
-const ayuda = (v) => VKEYS[v.def.avion ? v.bando + '_avion' : v.def.fija ? v.kind : v.def.fly ? 'fly' : v.kind === 'tanque' ? 'land' : 'buggy'];
+const KEYS = [['W A S D', 'moverse'], ['Mouse', 'apuntar y disparar'], ['Clic derecho', 'mira'], ['Shift', 'correr'], ['C', 'agacharse'], ['Espacio', 'saltar'], ['R', 'recargar'], ['1 2 / rueda', 'cambiar arma'], ['G', 'granada'], ['H', 'granada de humo'], ['T', 'cambiar de munición, a pie o en un vehículo'], ['1 a 4', 'cambiar de puesto en un vehículo'], ['Q', 'habilidad de clase'], ['E', 'subir o bajar de un vehículo, avión o arma fija'], ['V', 'cámara del vehículo'], ['Tab', 'marcador'], ['Esc', 'pausa']];
+const VKEYS = { land: 'Clic: cañón. Espacio: ametralladora. T: munición. 1 y 2: puestos. E: bajar.', buggy: 'Clic: ametralladora, si no hay artillero. 1 a 4: puestos. E: bajar.', fly: 'W/S: avanzar y frenar. Espacio/C: subir y bajar. Clic: autocañón. Clic derecho: cohetes. T: munición. 1 a 4: puestos. E: saltar.',
+  art: 'Clic: disparar en ráfagas. Clic derecho: acercar. Números: cambiar de puesto. E: bajar.', pas: 'Vas de acompañante. Números: cambiar de puesto. E: bajar.',
+  mg: 'Clic: disparar en ráfagas, se recalienta. Clic derecho: acercar. E: soltar.', aa: 'Clic: disparar. Los proyectiles estallan cerca de naves y aviones: apuntá adelante. T: munición perforante. E: bajar.', obus: 'Mouse: rumbo y alcance. Clic derecho: ver el blanco desde arriba. Clic: fuego. T: humo. E: dejar.',
+  EFE_avion: 'El morro sigue a la mira. W/S: acelerador. A/D: ladear. Clic: cañones. Clic derecho: bombas en el círculo. T: munición. E: saltar.', ASC_avion: 'El morro sigue a la mira. W/S: acelerador. A/D: ladear. Clic: cañones. Clic derecho: misiles, siguen al blanco marcado. T: munición. E: saltar.' };
+const ayuda = (v, i = 0) => VKEYS[i ? (v.def.puestos[i].arma ? 'art' : 'pas') : v.def.avion ? v.bando + '_avion' : v.def.fija ? v.kind : v.def.fly ? 'fly' : v.kind === 'tanque' ? 'land' : 'buggy'];
 const ARMA = { mg: 'Ametralladora pesada', aa: 'Cañones antiaéreos', obus: 'Obús', EFE_avion: 'Cañones y bombas', ASC_avion: 'Cañones y misiles' };
 const _v = new THREE.Vector3();
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
@@ -50,7 +51,7 @@ export class HudSystem {
           <div id="eco"><div id="ecE"><span></span><div class="b"><i style="background:#8fd05c"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s></div></div><div id="ecA"><span></span><div class="b"><i style="background:#ff6a5f"></i><s style="left:66.6%"></s></div></div></div></div>
         <div id="banner"></div><div id="feed"></div>
         <div id="left"><canvas id="mini" width="392" height="392"></canvas><div id="hp"><b></b><span></span><div class="b"><i></i></div></div></div>
-        <div id="right"><div id="ammo"></div><div id="wname"></div><div id="slot2"></div><div id="kit"></div></div>
+        <div id="right"><div id="seats"></div><div id="ammo"></div><div id="wname"></div><div id="slot2"></div><div id="kit"></div></div>
         <div id="prompt"></div><div id="notes"></div><div id="fps"></div></div>`),
       el('<div id="touch"></div>'),
       el(`<section id="menu" class="scr"><div class="in"><h1>Magallanes 2100</h1>
@@ -129,7 +130,7 @@ export class HudSystem {
     ev.on('war:died', () => { this._diedT = 0; });
     ev.on('war:end', (o) => { this._endT = 3.2; this._endO = o; });
     ev.on('war:start', () => { this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this.$('banner').style.opacity = 0; this._flagsDom(); this._mapImg = null; });
-    ev.on('war:vehicle', ({ v, on }) => { if (on && !this.touch) this.banner(v.name, ayuda(v), v.team); });
+    ev.on('war:vehicle', ({ v, on }) => { if (on && !this.touch) this.banner(v.asientos.length > 1 ? `${v.name}: ${v.def.puestos[W.me.asiento].n.toLowerCase()}` : v.name, ayuda(v, W.me.asiento), v.team); });
     document.addEventListener('pointerlockchange', () => {
       const locked = !!document.pointerLockElement;
       if (locked) this._hadLock = true;
@@ -254,7 +255,7 @@ export class HudSystem {
     p.querySelector('p').textContent = `${TEAMS[o.winner].name} ganó en ${mm}:${ss}, con ${W.tickets[o.winner]} refuerzos de sobra. Hiciste ${me.kills} bajas, ${me.caps ?? 0} capturas y ${me.score} puntos.`;
     this.$('etabs').replaceChildren(this._table(me.team), this._table(other(me.team)));
     W.setPlayerActive(false);
-    if (me.vehicle) { me.vehicle.driver = null; me.vehicle = null; }
+    me.vehicle?.saca(me);
     me.alive = false; me.deadT = 99; me.killer = null;
     this.show('end');
   }
@@ -324,20 +325,25 @@ export class HudSystem {
       const hp = Math.max(0, Math.ceil((v.hp / v.def.hp) * 100));
       this._set($('hp').children[0], hp); this._set($('hp').children[1], v.name);
       $('hp').querySelector('i').style.width = hp + '%'; $('hp').querySelector('i').style.background = hp < 35 ? '#ff8d5a' : '#eef0ea';
-      const s = v.def.shell, D = v.def;
-      this._set($('ammo'), D.mg?.calor ? (v.trabada ? 'Recalentada' : '') : D.avion ? String(v.mag) : !s ? '' : s.mag ? (v.mag > 0 ? String(v.mag) : 'Recargando') : v.cdShell > 0 ? v.cdShell.toFixed(1) : 'Listo');
-      this._set($('wname'), ARMA[v.kind] ?? ARMA[v.bando + '_' + v.kind] ?? (v.def.fly ? 'Autocañón y cohetes' : v.kind === 'tanque' ? 'Cañón y ametralladora' : 'Ametralladora pesada'));
+      this._enV = true; $('ammo').style.opacity = 1;
+      const s = v.def.shell, D = v.def, i = me.asiento, A = i === 1 ? v.art : null, L = v.municiones, M = !i && L ? L[v.muni] : null;
+      this._set($('ammo'), i ? (A?.trabada ? 'Recalentada' : '') : D.mg?.calor ? (v.trabada ? 'Recalentada' : '') : D.avion ? String(v.mag) : !s ? '' : s.mag ? (v.mag > 0 ? String(v.mag) : 'Recargando') : v.cdShell > 0 ? v.cdShell.toFixed(1) : 'Listo');
+      this._set($('wname'), i ? (A ? (A.arma.torreta ? 'Ametralladora pesada' : 'Ametralladora') : 'Acompañante') : v.kind === 'explorador' && v.artilleroDe ? 'La torreta la maneja el artillero' : ARMA[v.kind] ?? ARMA[v.bando + '_' + v.kind] ?? (v.def.fly ? 'Autocañón y cohetes' : v.kind === 'tanque' ? 'Cañón y ametralladora' : 'Ametralladora pesada'));
       this._set($('slot2'), D.indirecto ? `Alcance ${Math.round(v.alcance)} m` : D.fija ? '' : D.avion && !v.volando ? 'Encendiendo motores' : v.def.fly ? `${Math.round(Math.abs(v.speed) * 3.6)} km/h · ${Math.max(0, Math.round(v.pos.y - W.world.height(clamp(v.pos.x, -W.world.map.half, W.world.map.half), clamp(v.pos.z, -W.world.map.half, W.world.map.half))))} m` : `${Math.round(Math.abs(v.speed) * 3.6)} km/h`);
-      if (this._kitK !== 'v') { this._kitK = 'v'; $('kit').textContent = ''; }
+      const kv = 'v' + (M?.n ?? ''); if (this._kitK !== kv) { this._kitK = kv; $('kit').innerHTML = M ? `<div class="kt"><kbd>T</kbd>${esc(M.n)}</div>` : ''; }
+      const ks = v.asientos.length > 1 ? v.id + v.asientos.map((_, q) => { const o = v.en(q); return o ? (o.isPlayer ? 2 : 1) : 0; }).join('') : '';
+      if (this._ks !== ks) { this._ks = ks; $('seats').innerHTML = ks ? v.asientos.map((_, q) => { const o = v.en(q); return `<div class="${o?.isPlayer ? 'yo' : o ? '' : 'li'}"><kbd>${q + 1}</kbd>${v.def.puestos[q].n}<span>${o ? (o.isPlayer ? 'vos' : esc(o.name)) : 'libre'}</span></div>`; }).join('') : ''; }
     } else {
+      if (this._ks) { this._ks = ''; $('seats').textContent = ''; }
+      if (this._enV) { this._enV = false; this._am = null; $('ammo')._v = null; }
       const hp = me.alive ? Math.max(1, Math.ceil(P.health.value)) : 0, h = wp.getHudState();
       this._set($('hp').children[0], hp); this._set($('hp').children[1], CLASSES[me.cls].name);
       $('hp').querySelector('i').style.width = hp + '%'; $('hp').querySelector('i').style.background = hp < 35 ? '#ff8d5a' : '#eef0ea';
       if (this._am !== h.ammo + '/' + h.reserve + h.reloading) { this._am = h.ammo + '/' + h.reserve + h.reloading; $('ammo').innerHTML = `${h.ammo}<small>${h.reserve}</small>`; $('ammo').style.opacity = h.reloading ? 0.55 : 1; }
       this._set($('wname'), h.name);
       const o = wp.loadout.find((i) => i !== wp.activeId); this._set($('slot2'), o ? WEAPON_NAMES[me.team][o] : '');
-      const cd = me.abilityCd, C = CLASSES[me.cls], kk = me.nades + '|' + (cd > 0) + me.cls;
-      if (this._kitK !== kk) { this._kitK = kk; $('kit').innerHTML = `<div class="kt ${me.nades ? '' : 'off'}"><kbd>G</kbd>Granadas ${me.nades}</div><div class="kt ${cd > 0 ? 'off' : ''}"><kbd>Q</kbd>${C.ability}<i></i></div>`; }
+      const cd = me.abilityCd, C = CLASSES[me.cls], mu = wp.muni, kk = me.nades + '|' + me.humos + (cd > 0) + me.cls + (mu?.n ?? '');
+      if (this._kitK !== kk) { this._kitK = kk; $('kit').innerHTML = `<div class="kt ${me.nades ? '' : 'off'}"><kbd>G</kbd>Granadas ${me.nades}</div><div class="kt ${me.humos ? '' : 'off'}"><kbd>H</kbd>Humo ${me.humos}</div>${mu ? `<div class="kt"><kbd>T</kbd>${mu.n}</div>` : ''}<div class="kt ${cd > 0 ? 'off' : ''}"><kbd>Q</kbd>${C.ability}<i></i></div>`; }
       const bar = $('kit').querySelector('i'); if (bar) bar.style.width = cd > 0 ? (1 - cd / C.cd) * 100 + '%' : '100%';
     }
     const scoped = me.alive && !v && wp.current?.scope && wp.adsProgress > 0.82;
@@ -371,7 +377,7 @@ export class HudSystem {
     const P = (v) => ((v + H) / (2 * H)) * n;
     for (const t of this.world.kit.trees) { g.fillStyle = 'rgba(38,56,32,.55)'; g.beginPath(); g.arc(P(t.x), P(t.z), 1.3, 0, 7); g.fill(); }
     g.fillStyle = 'rgba(226,224,214,.9)';
-    for (const r of this.world.kit.rects) if (r.hx < 20) { g.save(); g.translate(P(r.x), P(r.z)); g.rotate(-r.yaw); const w = (r.hx / H) * n, h = (r.hz / H) * n; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); }
+    for (const r of this.world.kit.rects) if (r.hx < 20) { g.save(); g.translate(P(r.x), P(r.z)); g.rotate(-r.yaw); g.fillStyle = r.zanja ? 'rgba(92,70,46,.95)' : 'rgba(226,224,214,.9)'; const w = (r.hx / H) * n, h = (r.hz / H) * n; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); }
     return c;
   }
 
@@ -415,7 +421,7 @@ export class HudSystem {
       const o = W.spawnOptions().find((q) => q.id === this.sel.spawn);
       if (o) { const x = X(o.x), y = Y(o.z); g.strokeStyle = '#f0b45a'; g.lineWidth = 4 * u; g.beginPath(); g.arc(x, y, 24 * u, 0, 7); g.stroke(); }
       const B = this.world.map.bases[me.team]; g.fillStyle = COL[me.team]; g.strokeStyle = '#fff'; g.lineWidth = 2 * u; g.beginPath(); g.arc(X(B.x) + (B.x < 0 ? 6 : -6) * u, Y(B.z), 9 * u, 0, 7); g.fill(); g.stroke();
-    } else if (me.alive) tri(X(me.pos.x), Y(me.pos.z), me.vehicle ? me.vehicle.ctrl.aimYaw : me.yaw, 11 * u, '#fff');
+    } else if (me.alive) tri(X(me.pos.x), Y(me.pos.z), me.vehicle ? (me.asiento ? (me.asiento === 1 && me.vehicle.art ? me.vehicle.art.yaw : W._mirada?.aimYaw ?? me.yaw) : me.vehicle.ctrl.aimYaw) : me.yaw, 11 * u, '#fff');
   }
 
   /* ======================================================== superpuesto */
@@ -483,12 +489,15 @@ export class HudSystem {
     const v = me.vehicle;
     const line = (a, b, c, d) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
     const stroke = (fn, col = 'rgba(255,255,255,.95)', lw = 2) => { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = lw + 2; fn(); g.strokeStyle = col; g.lineWidth = lw; fn(); };
-    if (v) {
+    if (v && me.asiento) {
+      const A = me.asiento === 1 ? v.art : null;
+      if (A) { stroke(() => { g.beginPath(); g.arc(cx, cy, 15, 0, 7); g.stroke(); line(cx - 2, cy, cx + 2, cy); }, 'rgba(255,255,255,.85)', 1.5); if (A.calor > 0.02) { g.lineCap = 'round'; this._arcoCalor(g, cx, cy, A.calor, A.trabada, stroke); g.lineCap = 'butt'; } }
+    } else if (v) {
       if (!v.def.indirecto) stroke(() => { g.beginPath(); g.arc(cx, cy, v.def.fly ? 17 : 13, 0, 7); g.stroke(); }, 'rgba(255,255,255,.85)', 1.5);
       if (!v.def.indirecto) stroke(() => line(cx - 2, cy, cx + 2, cy));
       if (v.def.indirecto) this._miraObus(g, v, proj, stroke, line);
       else if (v.def.mg?.calor) {                      // calor del arma, en arco bajo la mira
-        const c = v.calor; if (c > 0.02) { g.lineCap = 'round'; stroke(() => { g.beginPath(); g.arc(cx, cy, 30, Math.PI * 0.75, Math.PI * 0.25, true); g.stroke(); }, 'rgba(255,255,255,.25)', 3); stroke(() => { g.beginPath(); g.arc(cx, cy, 30, Math.PI * 0.75, Math.PI * (0.75 - 0.5 * c), true); g.stroke(); }, v.trabada ? '#ff5146' : c > 0.7 ? '#ffae4a' : '#fff', 3); g.lineCap = 'butt'; }
+        if (v.calor > 0.02) { g.lineCap = 'round'; this._arcoCalor(g, cx, cy, v.calor, v.trabada, stroke); g.lineCap = 'butt'; }
         if (v.kind === 'aa') for (const r of [38, 74]) { g.globalAlpha = 0.35; stroke(() => { g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); }, '#fff', 1); g.globalAlpha = 1; }
       }
       if (v.def.avion && v.volando) this._miraAvion(g, v, proj, stroke, cx, cy);
@@ -520,9 +529,14 @@ export class HudSystem {
     g.globalAlpha = 1;
   }
 
+  _arcoCalor(g, cx, cy, c, trabada, stroke) {
+    stroke(() => { g.beginPath(); g.arc(cx, cy, 30, Math.PI * 0.75, Math.PI * 0.25, true); g.stroke(); }, 'rgba(255,255,255,.25)', 3);
+    stroke(() => { g.beginPath(); g.arc(cx, cy, 30, Math.PI * 0.75, Math.PI * (0.75 - 0.5 * c), true); g.stroke(); }, trabada ? '#ff5146' : c > 0.7 ? '#ffae4a' : '#fff', 3);
+  }
+
   /** Dónde cae el obús: círculo sobre el terreno, distancia y tiempo de vuelo. */
   _miraObus(g, v, proj, stroke, line) {
-    const P = v.destino, r = v.def.shell.r, w = this.world, listo = v.cdShell <= 0 && v.lista, col = listo ? '#fff' : '#f0b45a';
+    const P = v.destino, r = v.bala.humo ?? v.def.shell.r, w = this.world, listo = v.cdShell <= 0 && v.lista, col = listo ? '#fff' : '#f0b45a';
     stroke(() => { g.beginPath(); let a = false; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2, x = P.x + Math.cos(t) * r, z = P.z + Math.sin(t) * r, q = proj({ x, y: Math.max(w.height(x, z), w.map.sea ?? -99) + 0.3, z }, 0); if (!q) { a = false; continue; } a ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); a = true; } g.stroke(); }, col, 2);
     const q = proj(P, 0.3); if (!q) return;
     stroke(() => { line(q.x - 7, q.y, q.x + 7, q.y); line(q.x, q.y - 7, q.x, q.y + 7); }, col, 2);
@@ -568,7 +582,7 @@ export class HudSystem {
     this.tb = {
       fire: btn('f', 'Fuego', 28, 96, ...key('Mouse0'), 84), ads: btn('a', 'Mira', 126, 128, () => { this._ads = !this._ads; (this._ads ? inp._pendingDown : inp._pendingUp).add('Mouse2'); if (W.me.vehicle?.def.fly) this._ads = false; }, () => { if (W.me.vehicle) { inp._pendingUp.add('Mouse2'); this._ads = false; } }),
       jump: btn('j', 'Saltar', 28, 22, ...key('Space')), cr: btn('c', 'Agachar', 98, 40, ...key('KeyC')), rl: btn('r', 'Cargar', 168, 40, ...key('KeyR')),
-      nade: btn('g', 'Granada', 28, 194, () => (W.touchNade = true)), ab: btn('q', 'Clase', 98, 206, () => (W.touchAbility = true)), sw: btn('x', 'Arma', 168, 206, ...key('KeyX')), use: btn('e', 'Subir', 196, 124, () => (W.touchUse = true)),
+      nade: btn('g', 'Granada', 28, 194, () => (W.touchNade = true)), ab: btn('q', 'Clase', 98, 206, () => (W.touchAbility = true)), sw: btn('x', 'Arma', 168, 206, ...key('KeyX')), hu: btn('h', 'Humo', 28, 264, () => (W.touchHumo = true)), mu: btn('t', 'Munición', 98, 276, () => (W.touchMuni = true)), pu: btn('s', 'Puesto', 168, 276, () => (W.touchPuesto = true)), use: btn('e', 'Subir', 196, 124, () => (W.touchUse = true)),
       pause: btn('p', 'Pausa', 14, 0, () => this.pause(true)),
     };
     Object.assign(this.tb.pause.style, { bottom: 'auto', top: '10px', width: '48px', height: '48px' });
@@ -587,8 +601,9 @@ export class HudSystem {
   }
 
   _touchSync() {
-    const v = this.war.me.vehicle, b = this.tb, k = !v ? 0 : v.def.fija ? 3 : v.def.avion ? v.bando === 'EFE' ? 4 : 5 : v.def.fly ? 2 : 1;
+    const v = this.war.me.vehicle, b = this.tb, k0 = this.war.me.asiento, k = !v ? 0 : k0 ? 3 : v.def.fija ? 3 : v.def.avion ? v.bando === 'EFE' ? 4 : 5 : v.def.fly ? 2 : 1;
     b.use.style.display = v || this.war.near ? 'block' : 'none';
+    const m2 = !v || (!k0 && !!v.municiones), p2 = !!v && v.asientos.length > 1; if (this._tm !== m2 + '' + p2) { this._tm = m2 + '' + p2; b.mu.style.display = m2 ? 'block' : 'none'; b.pu.style.display = p2 ? 'block' : 'none'; b.hu.style.display = v ? 'none' : 'block'; b.mu.style.bottom = b.pu.style.bottom = v ? '196px' : '276px'; }
     if (this._tk === k) return; this._tk = k;
     b.use.textContent = v ? 'Bajar' : 'Subir'; b.jump.textContent = ['Saltar', 'Metralla', 'Subir'][k] ?? ''; b.ads.textContent = ['Mira', 'Mira', 'Cohetes', 'Mira', 'Bombas', 'Misiles'][k]; b.jump.style.display = k > 2 ? 'none' : 'block'; b.cr.textContent = k === 2 ? 'Bajar' : 'Agachar';
     for (const n of ['rl', 'nade', 'ab', 'sw']) b[n].style.display = v ? 'none' : 'block'; b.cr.style.display = k === 1 || k > 2 ? 'none' : 'block';

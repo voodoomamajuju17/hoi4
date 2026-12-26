@@ -59,11 +59,12 @@ export class WorldSystem {
 
     this.root = new THREE.Group();
     this.root.name = 'world';
-    const { mesh, farMesh } = terrain.build(materials);
+    const { mesh, farMesh, fina } = terrain.build(materials);
     mesh.userData.owNoShadow = farMesh.userData.owNoShadow = true;
     this.root.add(mesh, farMesh);
     mesh.updateMatrixWorld(true);
     this._statics.push(phys.addStatic(mesh, map.snowLine != null && map.snowLine < 20 ? 'sand' : 'dirt'));
+    if (fina) { this.root.add(fina); fina.userData.owNoShadow = true; fina.updateMatrixWorld(true); this._statics.push(phys.addStatic(fina, map.snowLine != null && map.snowLine < 20 ? 'sand' : 'dirt')); }
     this._statics.push(...flushKit(kit, this.root, (k) => this.matMapa(k), phys));
     this.water = null;
     if (map.sea != null) {

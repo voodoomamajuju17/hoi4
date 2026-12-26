@@ -103,6 +103,7 @@ export const EFECTOS = {
       case 'silbido': A.play?.('silbido', pos, { level: 1, dur: mine || 1.2, noDelay: true, occlusion: 0, maxDist: 160, bus: 'weapons', priority: 0.9 }); break;
       case 'vapor': A.play?.('vapor', mine ? null : pos, { level: mine ? 0.8 : 0.6 }); break;
       case 'fijado': A.play?.('fijado', null, { level: 0.5, bus: 'ui', send: 0 }); break;
+      case 'carga': A.play?.('carga', mine ? null : pos, { level: 0.7 }); break;
       case 'salta': A.play?.('salta', null, { level: 0.9 }); break;
     }
   },

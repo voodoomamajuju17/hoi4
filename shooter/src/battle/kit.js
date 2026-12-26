@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rocaColision } from './naturaleza.js';
 import { Detalles } from './detalles.js';
+import { bunker } from './fortificaciones.js';
 
 /**
  * Kit de construcción. Los mapas llaman a estos métodos y cada pieza aporta a
@@ -250,6 +251,15 @@ export class Kit {
       this.box('plank', px, y, pz, s, s, s, yw);
       if (this.building) for (const k of [0.06, 0.88]) this.box('wood', px, y + s * k, pz, s * 1.04, s * 0.1, s * 1.04, yw, { nav: false, collide: false });
     }
+  }
+
+  bunker(x, z, yaw, team) { bunker(this, x, z, yaw, team); }
+
+  /** Una bolsa de arena suelta, sin colisión. */
+  saco(x, y, z, yaw) {
+    if (!this.building) return;
+    this._bag ??= new THREE.CapsuleGeometry(0.17, 0.42, 3, 7).rotateZ(Math.PI / 2).scale(1, 0.82, 1.25);
+    this.geo('burlap', this._bag, mat4(x, y, z, this.r(-0.06, 0.06), yaw, this.r(-0.05, 0.05)), { collide: false });
   }
 
   sandbags(x, z, len, yaw = 0, rows = 4) {

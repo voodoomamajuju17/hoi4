@@ -354,6 +354,7 @@ export class AudioSystem {
       case 'silbido': return silbido(actx, bank, rng, { when, dur: o.dur, level: o.level });
       case 'estallido': return estallido(actx, bank, rng, { when, distance: dist, level: o.level });
       case 'suelta': return suelta(actx, bank, rng, { when, level: o.level });
+      case 'carga': return reloadPhase(actx, bank, rng, 'magin', { when, heavy: 1.4 });
       case 'vapor': return vapor(actx, bank, rng, { when, level: o.level });
       case 'fijado': return fijado(actx, bank, rng, { when, level: o.level });
       case 'salta': return salta(actx, bank, rng, { when, level: o.level });

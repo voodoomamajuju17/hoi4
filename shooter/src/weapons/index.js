@@ -298,7 +298,7 @@ export class WeaponSystem {
     this.viewmodel.setTeam(team);
     this.loadout = ids;
     for (const [id, s] of this.states) {
-      s.mag = s.def.magSize; s.chambered = !s.def.launch; s.reserve = s.def.reserve;
+      s.muni = 0; s.mag = s.def.magSize; s.chambered = !s.def.launch; s.reserve = s.def.reserve;
       if (s.def.launch) { s.mag = 0; s.chambered = true; }
       if (names?.[id]) s.def.label = names[id];
     }
@@ -313,6 +313,19 @@ export class WeaponSystem {
     const ids = this.loadout;
     const i = ids.indexOf(this.activeId);
     return this.setWeapon(ids[(i + 1) % ids.length]);
+  }
+
+  /** Tipo de munición puesto en el arma en mano. */
+  get muni() { const s = this.state, L = s?.def.muni; return L ? L[s.muni ?? 0] : null; }
+
+  /** Pasa al otro tipo de munición: descarga lo que haya y recarga. Devuelve el nuevo tipo, o null si no se puede. */
+  cambiaMuni() {
+    const s = this.state, L = s?.def.muni;
+    if (!L || this.reloading || this.switching) return null;
+    s.muni = ((s.muni ?? 0) + 1) % L.length;
+    s.reserve += s.mag + (s.chambered ? 1 : 0); s.mag = 0; s.chambered = false;
+    if (s.reserve > 0) this.reload();
+    return L[s.muni];
   }
 
   cycleFireMode() {
@@ -401,19 +414,19 @@ export class WeaponSystem {
 
     // ---- projectile ----
     this.viewmodel.muzzleWorld(this._muzzle);
-    const seed = this.rng.u32();
+    const seed = this.rng.u32(), M = this.muni;
     if (def.launch) this.onLaunch?.(def, this._muzzle, this._dir);
     else this.sim.spawn({
       origin: this._muzzle,
       dir: this._dir,
       speed: def.muzzleVelocity,
-      damage: def.damage,
-      penetration: def.penetration,
+      damage: def.damage * (M?.dmg ?? 1),
+      penetration: M?.pen ? Math.max(def.penetration, 1) * M.pen : def.penetration,
       dragK: def.dragK,
-      dropoff: def.dropoff,
+      dropoff: def.dropoff * (M?.caida ?? 1),
       maxRange: def.maxRange,
       weapon: def,
-      tracer: this.stats.fired % def.tracerEvery === 0,
+      tracer: M?.trazo || this.stats.fired % def.tracerEvery === 0,
     });
 
     // ---- feedback ----

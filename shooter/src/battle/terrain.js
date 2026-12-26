@@ -9,6 +9,8 @@ import { makeNoise, clamp, clamp01, smooth, lerp } from './noise.js';
  * BVH, así que ambos interpolan EXACTAMENTE la misma grilla triangulada.
  */
 export const CELL = 2.5;
+/** Divisiones de una celda donde hay trinchera. */
+const FINO = 8;
 
 export class Terrain {
   constructor(map) {
@@ -17,6 +19,7 @@ export class Terrain {
     this.half = Math.ceil((map.half + 45) / CELL) * CELL;
     this.n = Math.round((this.half * 2) / CELL) + 1;
     this.pads = [];
+    this.zanjas = []; this.fina = new Map();             // trincheras y las celdas que llevan malla fina
     this.h = null;
   }
 
@@ -51,7 +54,58 @@ export class Terrain {
       for (let i = 0; i < n; i++) this.h[j * n + i] = this.shaped(i * CELL - half, j * CELL - half);
   }
 
+  /** Empareja el piso debajo de algo que se decide después de armar el mapa. */
+  nivelar(x, z, hx, hz, yaw, y, blend = 2.5) {
+    this.addPad(x, z, hx, hz, yaw, y, blend);
+    const { n, half } = this, r = Math.hypot(hx, hz) + blend + CELL;
+    for (let j = Math.max(0, Math.floor((z - r + half) / CELL)); j <= Math.min(n - 1, Math.ceil((z + r + half) / CELL)); j++)
+      for (let i = Math.max(0, Math.floor((x - r + half) / CELL)); i <= Math.min(n - 1, Math.ceil((x + r + half) / CELL)); i++) this.h[j * n + i] = this.shaped(i * CELL - half, j * CELL - half);
+  }
+
+  /** Distancia de un punto al eje de una trinchera y cuánto hay cavado ahí (las puntas suben en rampa). */
+  enZanja(Z, x, z) {
+    let d = 1e9, s = 0, a = 0;
+    for (let k = 1; k < Z.pts.length; k++) {
+      const [ax, az] = Z.pts[k - 1], [bx, bz] = Z.pts[k], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), t = clamp01(((x - ax) * dx + (z - az) * dz) / (L * L)), q = Math.hypot(x - ax - dx * t, z - az - dz * t);
+      if (q < d) { d = q; s = a + L * t; }
+      a += L;
+    }
+    return { d, s, prof: Z.prof * smooth(0, 4.2, Math.min(s, a - s)) };
+  }
+
+  /** Cava una trinchera: las celdas que toca pasan a una malla de 31 cm; el resto del terreno queda igual. */
+  cavar(pts, prof = 1.1) {
+    const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+    const Z = { pts, prof, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+    this.zanjas.push(Z);
+    const { n, half } = this, R = 2.9, c = CELL / FINO;
+    for (let j = Math.floor((Z.z0 - R + half) / CELL); j <= Math.floor((Z.z1 + R + half) / CELL); j++)
+      for (let i = Math.floor((Z.x0 - R + half) / CELL); i <= Math.floor((Z.x1 + R + half) / CELL); i++) {
+        const x0 = i * CELL - half, z0 = j * CELL - half, k = j * n + i, P = [], base = this.fina.get(k); let toca = false;
+        for (let b = 0; b <= FINO; b++) for (let a = 0; a <= FINO; a++) {
+          const x = x0 + a * c, z = z0 + b * c, q = this.enZanja(Z, x, z), y = base ? base[b * (FINO + 1) + a] : this._grueso(x, z);
+          let e = 0;
+          if (q.d < 2.6) { e = q.d < 1.28 ? -q.prof * (1 - clamp01((q.d - 0.98) / 0.3)) : 0; e += 0.16 * (q.prof / prof) * smooth(1.2, 1.5, q.d) * (1 - smooth(1.9, 2.6, q.d)); toca = true; }
+          P.push(y + e);
+        }
+        if (toca) this.fina.set(k, Float32Array.from(P));
+      }
+    return Z;
+  }
+
   height(x, z) {
+    if (this.fina.size) {
+      const { n, half } = this, fx = clamp((x + half) / CELL, 0, n - 1.001), fz = clamp((z + half) / CELL, 0, n - 1.001), F = this.fina.get((fz | 0) * n + (fx | 0));
+      if (F) {
+        const gx = (fx - (fx | 0)) * FINO, gz = (fz - (fz | 0)) * FINO, i = Math.min(FINO - 1, gx | 0), j = Math.min(FINO - 1, gz | 0), u = gx - i, v = gz - j, m = FINO + 1;
+        const a = F[j * m + i], b = F[j * m + i + 1], c = F[(j + 1) * m + i], d = F[(j + 1) * m + i + 1];
+        return u + v <= 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
+      }
+    }
+    return this._grueso(x, z);
+  }
+
+  _grueso(x, z) {
     const { n, half, h } = this;
     const fx = clamp((x + half) / CELL, 0, n - 1.001);
     const fz = clamp((z + half) / CELL, 0, n - 1.001);
@@ -158,8 +212,10 @@ export class Terrain {
   build(materials) {
     const { half, n } = this;
     const mat = terrainMaterial(materials);
-    const near = this._grid(-half, -half, CELL, n, n, (x, z) => (Math.abs(x) <= half && Math.abs(z) <= half ? this.height(x, z) : this.shaped(x, z)));
+    const near = this._grid(-half, -half, CELL, n, n, (x, z) => (Math.abs(x) <= half && Math.abs(z) <= half ? this._grueso(x, z) : this.shaped(x, z)),
+      this.fina.size ? (x, z) => this.fina.has(Math.floor((z + half) / CELL) * n + Math.floor((x + half) / CELL)) : null);
     this.grass = near.grassMap;
+    for (const Z of this.zanjas) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (this.enZanja(Z, i * CELL - half, j * CELL - half).d < 4.4) this.grass[j * n + i] = 0;
     const mesh = new THREE.Mesh(near.g, mat);
     mesh.name = 'terrain';
     const R = 1125, step = 18;
@@ -172,7 +228,30 @@ export class Terrain {
     const farMesh = new THREE.Mesh(far.g, mat);
     farMesh.name = 'terrain-far';
     farMesh.userData.owNoShadow = true;
-    return { mesh, farMesh, mat };
+    const fina = this.fina.size ? new THREE.Mesh(this._mallaFina(), mat) : null;
+    if (fina) fina.name = 'terrain-fina';
+    return { mesh, farMesh, mat, fina };
+  }
+
+  /** Malla de las celdas cavadas, con tierra removida adentro y en los bordes. */
+  _mallaFina() {
+    const { n, half, fina } = this, m = FINO + 1, c = CELL / FINO, V = fina.size * m * m, pos = new Float32Array(V * 3), nor = new Float32Array(V * 3), col = new Float32Array(V * 3), mix = new Float32Array(V * 2), idx = [];
+    const o = { color: new THREE.Color(), rock: 0, grass: 0, snow: 0 }, tierra = this.map.palette.dirt.clone().multiplyScalar(0.8); let v = 0;
+    for (const [k, F] of fina) {
+      const x0 = (k % n) * CELL - half, z0 = ((k / n) | 0) * CELL - half, v0 = v;
+      for (let b = 0; b < m; b++) for (let a = 0; a < m; a++, v++) {
+        const x = x0 + a * c, z = z0 + b * c, y = F[b * m + a], e = 0.16, dx = this.height(x + e, z) - this.height(x - e, z), dz = this.height(x, z + e) - this.height(x, z - e), L = Math.hypot(dx, 2 * e, dz);
+        pos.set([x, y, z], v * 3); nor.set([-dx / L, (2 * e) / L, -dz / L], v * 3);
+        let g = 0; for (const Z of this.zanjas) { const q = this.enZanja(Z, x, z); g = Math.max(g, (1 - smooth(1.5, 2.7, q.d)) * Math.min(1, q.prof * 1.6)); }
+        this._paint(x, z, this._grueso(x, z), Math.min(0.3, Math.hypot(dx, dz) / (2 * e)), o);
+        o.color.lerp(tierra, g * (o.snow > 0.3 ? 0.72 : 0.92)); col.set([o.color.r, o.color.g, o.color.b], v * 3); mix.set([0, o.snow * (1 - g)], v * 2);
+      }
+      for (let b = 0; b < FINO; b++) for (let a = 0; a < FINO; a++) { const q = v0 + b * m + a; idx.push(q, q + m, q + 1, q + 1, q + m, q + m + 1); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aMix', new THREE.BufferAttribute(mix, 2));
+    g.setIndex(idx); g.computeBoundingSphere(); g.computeBoundingBox();
+    return g;
   }
 
   /** Textura R=altura G=densidad de pasto para el pasto que sigue a la cámara. */
