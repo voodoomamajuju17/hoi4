@@ -265,4 +265,22 @@ bronce solo en los cantos. Nadie a la vista.
 - `nre_movil.py`, la Biga: tres máquinas de dos ruedas con giróscopo. En marcha se inclinan y levantan la colita; para tirar, apoyan la rueda de cola (`cola_*`).
 - `nre_onagro.py`, el Onagro (cohetes): dos haces hexagonales de sesenta tubos sobre las orugas del Legionario. La cuna sube empujada por dos pistones que siguen el ángulo (`cilindro`, `vastago`) y
   baja dos gatos. Diez huesos `misil_*` hacen veintiún disparos: cada uno se usa dos o tres veces. Lleva dos entidades (`NRE_onagro_entity` y `NRE_rocket_artillery_entity`): el empaquetado conserva las dos.
+- `nre_mecanizada.py`, el Testudo: caparazón de tres hileras de chapas encimadas y corridas medio paso, cañón de 40 mm y cuatro misiles que salen. `partir` corta igual las caras del casco y las de
+  las bandas; sin eso el casco asoma en las esquinas.
 - Una cara de cuatro puntas muy alabeada, al espejarse, puede hornearse negra de un lado: se parte en triángulos antes de `espejar` (como en la cabina del Onagro).
+
+## Vehículos del Indostán
+
+Los Señores de la Guerra del Indostán son `ZWI`. Siete vehículos con `zwi_tierra.py` de kit común: rosa de Jaipur con filete de cal (`filete`), índigo en los herrajes, celosías de fleje como
+blindaje (`jali`), pintura de camión (`panel_p`, `loto`, `guarda`), nombres en hindi (`hindi`), escudos redondos (`dhal`), almenas reactivas (`merlones`), toldo (`toldo`), cadenas con borlas y
+cascabeles (`cadenas`), limón y ajíes (`limon`) y el HORN OK PLEASE en la cola (`horn_ok`). No se ve ninguna persona.
+
+- `zwi_letras.py` genera `zwi_letras.json` con las palabras en devanagari ya en triángulos. Blender no ordena sílabas: solo sirven palabras sin letras unidas ni la i corta.
+- `zwi_tanque_medio.py`, el Hathi (Elefante de Guerra): colmillos cortaalambradas, dos radiadores con bisagra (`oreja_D`, `oreja_I`) que se abren después de tirar, y la howdah con cañones dobles (`chico`).
+- `zwi_tanque_ligero.py`, el Nag (Cobra): la torre sube 4,4 unidades sobre un cuello de dos tramos (`tramo` sube la mitad). Cuatro misiles que salen de verdad.
+- `zwi_mecanizada.py`, el Rajput: seis balcones de blindaje por lado, como el Palacio de los Vientos.
+- `zwi_motorizada.py`: tres tuk-tuks blindados.
+- `zwi_marina.py`, el Magar (Gavial): el hocico es la funda de un cañón de 76 mm (`grande`).
+- `zwi_montana.py`, el Palki: un obús de 122 en un palanquín que llevan dos porteadores mecánicos. Las patas se resuelven con `doblar`; para tirar se agacha y apoya las patas cortas.
+- `zwi_movil.py`, los Sowar: tres autos jugaad sin nadie al volante, con lanzas cohete, rotativa y lanzagranadas.
+- Dos caras pegadas una contra la otra se hornean negras (cada una le tapa la luz a la otra): hay que separarlas unas centésimas, como hacen `arco_rueda` y el fleco de `toldo`.

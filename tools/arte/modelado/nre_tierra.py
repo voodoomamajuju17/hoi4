@@ -54,10 +54,20 @@ def lados(o, C, D, k=.0):
     C, D = V(C, dtype=float), V(D, dtype=float); e = V([-1., 1, 1]); return tuple(Cara(o, (c + d) / 2 + unir(np.cross(u, d - c)) * k, u, d - c) for c, d, u in ((C, D, Y), (C * e, D * e, -Y)))
 
 
+def partir(v, F):
+    """Las caras de cuatro puntas, cortadas por su diagonal corta: así el casco y las bandas que lo cubren se doblan igual, y también igual de los dos lados."""
+    v = V(v, dtype=float); out = []
+    for c in F:
+        if len(c) != 4:
+            out.append(list(c)); continue
+        a, b, d, e = c; out += [[a, b, d], [a, d, e]] if np.linalg.norm(v[a] - v[d]) <= np.linalg.norm(v[b] - v[e]) + 1e-6 else [[a, b, e], [b, d, e]]
+    return out
+
+
 def _hacia_afuera(o, P, F, m, c):
     """Malla con todas las caras mirando lejos de la línea que pasa por c a lo largo del vehículo."""
     P = V(P, dtype=float); A = []
-    for f in F:
+    for f in partir(P, F):
         q = P[list(f)]; n = np.cross(q[1] - q[0], q[-1] - q[0]); d = q.mean(0) - V(c); d[1] = 0; A.append(f if n @ d > 0 else f[::-1])
     o.malla(P, A, m)
 

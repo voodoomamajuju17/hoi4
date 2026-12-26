@@ -1,0 +1,64 @@
+# zwi_tanque_medio.glb -> formato del juego (tools/arte/glb_pdx.py)
+animation = {
+    name = "ZWI_tanque_medio_idle_animation"
+    file = "gfx/models/units/ZWI_tanque_medio/ZWI_tanque_medio_idle.anim"
+}
+
+animation = {
+    name = "ZWI_tanque_medio_move_animation"
+    file = "gfx/models/units/ZWI_tanque_medio/ZWI_tanque_medio_move.anim"
+}
+
+animation = {
+    name = "ZWI_tanque_medio_attack_animation"
+    file = "gfx/models/units/ZWI_tanque_medio/ZWI_tanque_medio_attack.anim"
+}
+
+pdxmesh = {
+    name = "ZWI_tanque_medio_mesh"
+    file = "gfx/models/units/ZWI_tanque_medio/ZWI_tanque_medio.mesh"
+    scale = 1.0
+    animation = { id = "idle" type = "ZWI_tanque_medio_idle_animation" }
+    animation = { id = "move" type = "ZWI_tanque_medio_move_animation" }
+    animation = { id = "attack" type = "ZWI_tanque_medio_attack_animation" }
+}
+
+entity = {
+    name = "ZWI_medium_armor_entity"
+    pdxmesh = "ZWI_tanque_medio_mesh"
+    default_state = "idle"
+    state = {
+        name = "idle"
+        animation = "idle"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "move"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+    state = {
+        name = "attack"
+        animation = "attack"
+        looping = yes
+        animation_blend_time = 0.12
+        event = { time = 0.1667 node = "muzzle_chico" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.2917 node = "muzzle_chico" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.4167 node = "muzzle_chico" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 0.5417 node = "muzzle_chico" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 1.2500 node = "muzzle_canon" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 2.0000 node = "muzzle_chico" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 2.1250 node = "muzzle_chico" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 2.2500 node = "muzzle_chico" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 2.3750 node = "muzzle_chico" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+        event = { time = 2.5000 node = "muzzle_chico" particle = "light_tank_attack_barrel_particle" keep_particle = yes }
+    }
+    state = {
+        name = "retreat"
+        animation = "move"
+        looping = yes
+        animation_blend_time = 0.12
+    }
+}

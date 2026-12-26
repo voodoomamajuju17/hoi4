@@ -33,14 +33,6 @@ entity = {
 }
 # 2026-11-10: las cinco anarquías usan este modelo común (si una recibe uno propio, se saca su línea)
 entity = {
-    name = "ZWI_cavalry_entity"
-    pdxmesh = "ANARQUIA_movil_mesh"
-    default_state = "idle"
-    state = { name = "idle" animation = "idle" looping = yes }
-    state = { name = "move" animation = "move" looping = yes }
-    state = { name = "attack" animation = "attack" looping = yes }
-}
-entity = {
     name = "ZWM_cavalry_entity"
     pdxmesh = "ANARQUIA_movil_mesh"
     default_state = "idle"
