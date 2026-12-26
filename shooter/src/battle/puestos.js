@@ -22,7 +22,7 @@ export const CON_PUESTOS = {
     const T = this.P.techo, N = this.P.monta; if (this.panza) return;
     if (N) { const g = afuste(this.war.vfactory.fierro, true); g.position.set(N[1], N[2], N[3]); this.rig.b[N[0]].add(g); }        // torreta que en el modelo del mod es sólo un visor
     if (T) { this.panza = afuste(this.war.vfactory.fierro, true); this.panza.position.set(T[1], T[2], T[3]); this.rig.b[T[0]].add(this.panza); }
-    else if (this.kind === 'nave' && FACCIONES[this.bando].panza) this.root.add((this.panza = afuste(this.war.vfactory.fierro, false)));
+    else if (this.kind === 'nave' && FACCIONES[this.bando].panza) { this.root.add((this.panza = afuste(this.war.vfactory.fierro, false))); this.panza.position.y = this.P.vientre ?? 0; }
   },
   en(i) { return i ? this.asientos[i] : this.driver; },
   get artilleroDe() { return this.asientos[1]?.vehicle === this && this.art ? this.asientos[1] : null; },

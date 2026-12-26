@@ -77,7 +77,7 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 - **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo; la larga no tiene límite y gana el primero que llega a 18 territorios.
 - **El terreno** es el de la batalla suelta: costa, nieve o ciudad. Cada territorio tiene siempre la misma hora y el mismo clima.
 
-Imperio, Comuna, Roma, la Unión, el Shogunato, el Reino Celeste, el Directorio, Alta Mar y los Pueblos Africanos tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos. Albión y las anarquías usan los de alguna de las tres primeras recoloreados, con nombres, voces y sistema propios.
+Las diez facciones tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos. Sólo las anarquías usan los del Imperio recoloreados, porque arman lo que encuentran.
 
 ### Campaña
 
@@ -232,7 +232,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
 - `src/battle/fortaleza.js`: el plano de la Dialéctica, sala por sala. `src/battle/interior.js`: su luz, puertas, carteles, reactor y casco.
-- `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `nuevas.js` tiene las cinco que pelean con modelos recoloreados y las anarquías. `derivar.js` arma una ficha a partir de otra: si trae sus propias `piezas`, usa sus propios modelos.
+- `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `ANA.js` son las anarquías, las únicas que pelean con modelos recoloreados. `derivar.js` arma una ficha a partir de otra: si trae sus propias `piezas`, usa sus propios modelos.
 - `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
 - `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
 - `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.
@@ -267,12 +267,14 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Represa, Compuerta, Grulla, Garza | `SHD_tanque_medio`, `SHD_tanque_ligero`, `SHD_apoyo_cercano`, `SHD_caza` |
 | Rompeolas, Cangrejo, Albatros, Fragata | `HSN_mecanizada`, `HSN_motorizada`, `HSN_apoyo_cercano`, `HSN_caza` |
 | Kifaru, Duma, Tai, Mwewe | `APF_tanque_medio`, `APF_kiboko`, `APF_caza`, `APF_apoyo_cercano` |
+| Yunque, Carbonero, Cernícalo, Tormenta | `ZAL_tanque_ligero`, `ZAL_blindado_ligero`, `ZAL_caza`, `ZAL_apoyo_cercano` |
 | Contratistas de la Unión | modelados de cero sobre `FCU_infanteria`, `FCU_marina` y `FCU_montana` (`fcu_contratistas.py`) |
 | Samuráis del Shogunato | modelados de cero sobre `ZJP_infanteria` y `ZJP_montana` (`zjp_samurais.py`) |
 | Yanakuna del Reino Celeste | modelados de cero sobre `NAS_infanteria`, `NAS_marina` y `NAS_montana` (`nas_yanakuna.py`) |
 | Autómatas del Directorio | modelados de cero sobre `SHD_infanteria`, `SHD_marina` y `SHD_montana` (`shd_caudales.py`) |
 | Marinería de Alta Mar | modelada de cero sobre `HSN_infanteria`, `HSN_marina` y `HSN_montana` (`hsn_marineros.py`) |
 | Milicia de los Pueblos Africanos | modelada de cero sobre `APF_infanteria` y `APF_marina` (`apf_federados.py`) |
+| Brigadas obreras de Albión | modeladas de cero sobre `ZAL_infanteria`, `ZAL_marina`, `ZAL_montana` y la gorra de la enciclopedia (`zal_obreros.py`) |
 | Legionarios de Roma | modelados de cero sobre `NRE_infanteria` y `NRE_montana` (`nre_legionarios.py`) |
 | Casco de la Dialéctica | `ASC_fortaleza` |
 | Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py` y un `fijas_<sigla>.py` por facción) |
@@ -289,7 +291,7 @@ Para rehacer `public/modelos/` hace falta el mod completo (rama `claude/youthful
 
 ```bash
 cd tools/modelos
-python volcar_blend.py <mod> <volcado> ASC_tanque_medio ASC_centinela FCU_tanque_medio FCU_motorizada FCU_caza ZJP_tanque_medio ZJP_blindado_ligero ZJP_caza NAS_mecanizada NAS_motorizada NAS_apoyo_cercano NAS_caza SHD_tanque_medio SHD_tanque_ligero SHD_apoyo_cercano SHD_caza HSN_mecanizada HSN_motorizada HSN_apoyo_cercano HSN_caza APF_tanque_medio APF_kiboko APF_caza APF_apoyo_cercano
+python volcar_blend.py <mod> <volcado> ASC_tanque_medio ASC_centinela FCU_tanque_medio FCU_motorizada FCU_caza ZJP_tanque_medio ZJP_blindado_ligero ZJP_caza NAS_mecanizada NAS_motorizada NAS_apoyo_cercano NAS_caza SHD_tanque_medio SHD_tanque_ligero SHD_apoyo_cercano SHD_caza HSN_mecanizada HSN_motorizada HSN_apoyo_cercano HSN_caza APF_tanque_medio APF_kiboko APF_caza APF_apoyo_cercano ZAL_tanque_ligero ZAL_blindado_ligero ZAL_caza ZAL_apoyo_cercano
 python hornear_shooter.py <mod> asc_automata <volcado>/ASC_automata 2048 4
 python hornear_shooter.py <mod> efe_infantes <volcado>/EFE_infantes 2048 4
 python hornear_shooter.py <mod> armas_efe <volcado>/EFE_armas 2048 4
@@ -317,6 +319,9 @@ python hornear_shooter.py <mod> fijas_hsn <volcado>/HSN_fijas 2048 4
 python hornear_shooter.py <mod> apf_federados <volcado>/APF_federados 2048 4
 python hornear_shooter.py <mod> armas_apf <volcado>/APF_armas 2048 4
 python hornear_shooter.py <mod> fijas_apf <volcado>/APF_fijas 2048 4
+python hornear_shooter.py <mod> zal_obreros <volcado>/ZAL_obreros 2048 4
+python hornear_shooter.py <mod> armas_zal <volcado>/ZAL_armas 2048 4
+python hornear_shooter.py <mod> fijas_zal <volcado>/ZAL_fijas 2048 4
 python convertir.py <mod> ../../public/modelos --volcado <volcado>
 ```
 

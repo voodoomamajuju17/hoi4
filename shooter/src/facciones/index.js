@@ -1,3 +1,4 @@
+import { ANA } from './ANA.js';
 import { APF } from './APF.js';
 import { EFE } from './EFE.js';
 import { NRE } from './NRE.js';
@@ -5,8 +6,8 @@ import { ASC } from './ASC.js';
 import { FCU } from './FCU.js';
 import { NAS } from './NAS.js';
 import { HSN } from './HSN.js';
-import { ANA, ZAL } from './nuevas.js';
 import { SHD } from './SHD.js';
+import { ZAL } from './ZAL.js';
 import { ZJP } from './ZJP.js';
 
 /**

@@ -41,7 +41,7 @@ El mapa de mando reusa las órdenes del escuadrón (`escuadron.js`: ir a un punt
 - `src/mundo/mapa.js` sale de `tools/mundo/partir.py`: 64 territorios con contorno, terreno, recursos, vecinos por tierra y pasos por mar.
 - `src/mundo/reglas.js` tiene todo el juego de tablero. El estado `G` es un objeto que se guarda como texto, con versión. `terminar()` cierra el turno y `sigue()` avanza a los rivales; frena en `G.asalto` cuando atacan al jugador.
 - Una batalla es `{ por, contra, de, a, E, D, mapa }`. `condiciones(G, B)` la convierte en el `cond` de `war.start`, con `cielo` (hora y clima del territorio) y `nombres` (los puntos, sin apellido de Magallanes). Vuelve por `peleada()` o `delegar()`.
-- `src/facciones/nuevas.js`: siete facciones y las anarquías, derivadas de Imperio, Comuna o Roma con `derivar()`. `src/battle/modelos.js` las recolorea en la placa, sin bajar archivos nuevos. En la etapa 4 cada una cambia su `piel` por modelos propios.
+- `src/facciones/ANA.js`: las anarquías, derivadas del Imperio con `derivar()`. `src/battle/modelos.js` las recolorea en la placa, sin bajar archivos nuevos. Las siete que empezaron así tienen modelos propios desde la etapa 4.
 - Equilibrio medido jugando guerras solas, con el jugador manejado por la misma IA y una ayuda chica: gana cerca de seis de cada diez guerras cortas en Veterano.
 
 Lo de abajo es el plan original.
@@ -54,9 +54,9 @@ Lo de abajo es el plan original.
 - Rivales: puntaje por objetivo (debilidad, valor, distancia, tratados) más un rasgo por facción.
 - Guardado con número de versión, como la campaña.
 
-## 4. Facciones propias (hechas todas menos Albión)
+## 4. Facciones propias (hechas las diez)
 
-- Falta sólo ZAL. Las siete tienen su juego completo de unidades en el mod.
+- Las diez tienen lo suyo; las anarquías siguen con modelos del Imperio recoloreados (`src/facciones/ANA.js`).
 - `tools/modelos/cuerpo.py` tiene lo que comparten los soldados con cuerpo de persona: tela, botas, guantes, medidas del esqueleto y armado por clases. Una facción nueva pone su armadura, cabezas, mochilas y armas (ver `fcu_contratistas.py`, sin faldones, y `zjp_samurais.py`, con faldones).
 - Por facción: `<sig>_<soldados>.py`, `armas_<sig>.py` y `fijas_<sig>.py`, sus entradas en `lista.py` (`VEHICULOS`, `OBRAS`, `TEXTURAS`, `ART_FIJAS`, `ARMAS`) y su ficha `src/facciones/<SIG>.js` con `piezas` y `restos`. Con `piezas` propias, `derivar()` deja de prestarle modelos.
 - Antes de cada tanda, traer la última versión de la rama del mod y comparar los modelos con los usados: `convertir.py` sobre los mismos archivos da lo mismo byte a byte, así que cualquier diferencia es un modelo rehecho.
@@ -66,6 +66,8 @@ Lo de abajo es el plan original.
 - El `Visor` del Chasqui no trae cañón: `piezas.explorador.monta` le pone la torreta genérica encima.
 - Los dibujos chicos (guardas, emblemas) son lo primero que se come la reducción: NAS y SHD llevan 22.000 triángulos de cerca en vez de 16.000.
 - El juego levanta los colores: un azul que en la paleta parece correcto en pantalla sale chillón. En la paleta van apagados; en los vehículos del mod se bajan con `sat` en `TEXTURAS`.
+
+- La torreta de artillero de las naves cuelga del origen del modelo: si la panza queda alta, `piezas.nave.vientre` la sube.
 
 ## 4 a 6. Facciones, terrenos y bestias
 
