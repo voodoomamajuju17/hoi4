@@ -1,0 +1,72 @@
+/**
+ * AUDIO / ARMAS PESADAS — lo que pasa por el aire y lo que hacen los fierros: cohete, silbido de lo que cae, estallido
+ * antiaéreo, bomba que se suelta, arma recalentada, tono de misil y salto en paracaídas. Todo sintetizado.
+ */
+import { ad, biquad, clamp, gain, hit, osc, saturationCurve, series, shaper, struckResonator, sweep } from './dsp.js';
+
+const ruido = (actx, bank, rng, out, t0, { color = 'white', tipo = 'bandpass', f0, f1, q = 0.8, nivel, ataque = 0.01, dur, vel = 1 }) => {
+  const s = bank.source(color, rng, vel * rng.range(0.9, 1.1)), f = biquad(actx, tipo, f0, q), g = gain(actx, 0);
+  series(s, f, g).connect(out); if (f1) sweep(f.frequency, t0, f0, f1, dur); ad(g.gain, t0, nivel, ataque, dur); s.start(t0, s._offset, dur * 1.5 + ataque + 0.05);
+  return t0 + dur * 1.5 + ataque + 0.05;
+};
+
+/** Lanzamiento: golpe seco, chorro que se aleja y cola grave. */
+export function cohete(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.5 * (o.level ?? 1)), lejos = clamp((o.distance ?? 0) / 90, 0, 1);
+  const b = osc(actx, 'sine', 120), bg = gain(actx, 0); b.connect(bg); bg.connect(out); sweep(b.frequency, t0, 170, 42, 0.16); ad(bg.gain, t0, 0.8, 0.003, 0.2); b.start(t0); b.stop(t0 + 0.5);
+  ruido(actx, bank, rng, out, t0, { f0: 3400, f1: 700, q: 0.6, nivel: 0.8 * (1 - lejos * 0.7), ataque: 0.004, dur: 0.16 });
+  const e = ruido(actx, bank, rng, out, t0 + 0.04, { color: 'pink', f0: 1500, f1: 330, q: 0.7, nivel: 1.05, ataque: 0.07, dur: 1.1 });
+  ruido(actx, bank, rng, out, t0 + 0.02, { color: 'brown', tipo: 'lowpass', f0: 520, f1: 130, nivel: 0.8, ataque: 0.03, dur: 0.9 });
+  return { node: out, end: e, send: 0.7 };
+}
+
+/** Silbido descendente de un obús o una bomba: el tono baja y crece hasta el impacto. */
+export function silbido(actx, bank, rng, o) {
+  const t0 = o.when, dur = clamp(o.dur ?? 1.2, 0.35, 1.8), out = gain(actx, 0.34 * (o.level ?? 1)), f = rng.range(1750, 2150), fin = t0 + dur;
+  const g = gain(actx, 0); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.55, fin - 0.05); g.gain.linearRampToValueAtTime(0.0001, fin); g.connect(out);
+  for (const [tipo, k, n] of [['sine', 1, 0.8], ['sine', 1.507, 0.25], ['triangle', 0.5, 0.2]]) { const w = osc(actx, tipo, f * k), wg = gain(actx, n); w.connect(wg); wg.connect(g); w.frequency.setValueAtTime(f * k, t0); w.frequency.exponentialRampToValueAtTime(f * k * 0.42, fin); w.start(t0); w.stop(fin + 0.02); }
+  const s = bank.source('pink', rng, 1), bp = biquad(actx, 'bandpass', 1300, 1.4), sg = gain(actx, 1.5); series(s, bp, sg).connect(g); bp.frequency.setValueAtTime(1900, t0); bp.frequency.exponentialRampToValueAtTime(620, fin); s.start(t0, s._offset, dur + 0.05);
+  return { node: out, end: fin + 0.05, send: 0.35 };
+}
+
+/** Granada antiaérea que revienta en el cielo: «pum» hueco. */
+export function estallido(actx, bank, rng, o) {
+  const t0 = o.when, near = clamp(1 - (o.distance ?? 0) / 200, 0.15, 1), out = gain(actx, 0.5 * (o.level ?? 1));
+  const b = osc(actx, 'triangle', 100), g = gain(actx, 0), d = shaper(actx, saturationCurve(5, 0.4), '2x'); series(b, g, d).connect(out); sweep(b.frequency, t0, rng.range(140, 175), 44, 0.18); ad(g.gain, t0, 0.75, 0.002, 0.18); b.start(t0); b.stop(t0 + 0.5);
+  ruido(actx, bank, rng, out, t0, { f0: 1500, f1: 380, q: 0.7, nivel: 0.8 * near, ataque: 0.002, dur: 0.16 });
+  const e = ruido(actx, bank, rng, out, t0, { color: 'brown', tipo: 'lowpass', f0: 700, f1: 150, nivel: 0.65, ataque: 0.012, dur: 0.75 });
+  return { node: out, end: e, send: 0.9 };
+}
+
+/** Cierre que suelta la bomba. */
+export function suelta(actx, bank, rng, o) {
+  const t0 = o.when, L = o.level ?? 1, out = gain(actx, 11 * L);
+  struckResonator(actx, bank, rng, t0, [{ f: 420, q: 16, g: 0.7, decay: 0.09 }, { f: 1130, q: 20, g: 0.4, decay: 0.05 }, { f: 2700, q: 16, g: 0.2, decay: 0.025 }], 0.004).connect(out);
+  struckResonator(actx, bank, rng, t0 + 0.07, [{ f: 300, q: 14, g: 0.6, decay: 0.12 }, { f: 860, q: 18, g: 0.3, decay: 0.06 }], 0.004).connect(out);
+  return { node: out, end: t0 + 0.5, send: 0.2 };
+}
+
+/** Arma recalentada: chistido de vapor y chapa que se contrae. */
+export function vapor(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.64 * (o.level ?? 1));
+  const e = ruido(actx, bank, rng, out, t0, { tipo: 'highpass', f0: 3600, f1: 5600, nivel: 0.42, ataque: 0.05, dur: 1.3 });
+  for (let i = 0; i < 6; i++) struckResonator(actx, bank, rng, t0 + 0.15 + i * rng.range(0.14, 0.24), [{ f: rng.range(1700, 3600), q: 34, g: 0.16, decay: 0.06 }], 0.002).connect(out);
+  return { node: out, end: e + 0.3, send: 0.15 };
+}
+
+/** Dos tonos cortos: el misil tiene blanco. */
+export function fijado(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.5 * (o.level ?? 1));
+  for (let i = 0; i < 3; i++) { const w = osc(actx, 'square', i < 2 ? 1180 : 1570), g = gain(actx, 0), l = biquad(actx, 'lowpass', 3200, 0.7); series(w, l, g).connect(out); hit(g.gain, t0 + i * 0.085, 0.4, 0.06); w.start(t0 + i * 0.085); w.stop(t0 + i * 0.085 + 0.09); }
+  return { node: out, end: t0 + 0.4, send: 0 };
+}
+
+/** Cúpula que vuela, viento y el tirón del paracaídas. */
+export function salta(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.176 * (o.level ?? 1));
+  struckResonator(actx, bank, rng, t0, [{ f: 260, q: 9, g: 0.9, decay: 0.1 }, { f: 1500, q: 12, g: 0.4, decay: 0.04 }], 0.006).connect(out);
+  ruido(actx, bank, rng, out, t0 + 0.02, { color: 'pink', f0: 700, f1: 1500, q: 0.6, nivel: 0.9, ataque: 0.1, dur: 0.6 });
+  ruido(actx, bank, rng, out, t0 + 0.62, { color: 'brown', tipo: 'lowpass', f0: 900, f1: 160, nivel: 1, ataque: 0.012, dur: 0.22 });
+  const e = ruido(actx, bank, rng, out, t0 + 0.75, { color: 'pink', f0: 420, f1: 260, q: 0.6, nivel: 0.4, ataque: 0.2, dur: 1.6 });
+  return { node: out, end: e, send: 0.2 };
+}

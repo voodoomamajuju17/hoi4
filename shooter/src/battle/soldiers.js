@@ -168,7 +168,7 @@ export class SoldierView {
     this.crouch = damp(this.crouch, s.crouched ? 1 : 0, 9, dt);
     this.amp = damp(this.amp, sp > 0.25 ? clamp01(0.35 + sp / 3.2) : 0, sp > 0.25 ? 12 : 9, dt);
     this.corre = damp(this.corre, clamp01((sp - 1.8) / 3.2), 8, dt);
-    this.kick = damp(this.kick, 0, 15, dt);
+    this.kick = damp(this.kick, 0, 13, dt); this.pega = this.kick * (this.culata ?? 1); this.tw = this.kick > 0.9 ? (this.ladea = -(this.ladea ?? 1)) : this.ladea ?? 1;
     if (this.kick > 0.5) this.calma = 2.4; this.calma -= dt;
     const recarga = s.reloadT > 0;
     this.alerta = damp(this.alerta, (s.target && (s.lostT ?? 0) < 4) || this.calma > 0 || s.target === undefined ? 1 : 0, 6, dt);
@@ -217,16 +217,19 @@ export class SoldierView {
     const bob = this.corre * A * 0.028 * Math.sin(this.fase * 12.566 + 2.4) + (this.vivo ? Math.sin(this.t * 1.7) * 0.003 : 0);
     this.alto = this.alto === null ? techo : damp(this.alto, techo, 24, dt);
     b.hips.quaternion.copy(_wHip); b.hips.position.set(-this.lz * 0.03 + bal * 0.012 * (1 - A), Math.min(this.alto + bob, techo + 0.02), 0);
+    // sentado en un arma fija: la cadera va al asiento y los pies a los estribos
+    const V = s.vehicle?.def.fija ? s.vehicle : null, T = V?.P.sentado;
+    if (T) { b.hips.position.set(0, T[0], 0); giro(_wHip, 0.05, 0, 0); b.hips.quaternion.copy(_wHip); for (const k of ['R', 'L']) { this.pies[k].set(k === 'R' ? 0.17 : -0.17, T[1], -T[2]); est[k].yaw = k === 'R' ? -0.15 : 0.15; est[k].p = 0.1; } }
     const mus = {};
     for (const k of ['R', 'L']) { _p.copy(R['c' + k]).applyQuaternion(_wHip).add(b.hips.position); mus[k] = this._pierna(k, _p, this.pies[k], est[k].yaw, est[k].p); }
 
     /* -- torso: respira, contrapesa la zancada y absorbe el retroceso */
     const pitch = s.aimPitch ?? 0, resp = this.vivo ? Math.sin(this.t * 1.7) : 0, lean = r * 0.26 + cr * 0.2 + 0.07 + this.lx + this.corre * 0.05;
     const perfil = -0.3 * (1 - r) * (0.35 + 0.65 * al);              // de perfil, el hombro izquierdo adelante
-    giro(_wChest, -lean + pitch * 0.55 + this.kick * 0.055 + resp * 0.012 - this.gx * 0.9, perfil - wob * 0.12 * A * (0.5 + r), this.lz * -0.5 - wob * 0.03 * A + this.gz * -0.8);
+    giro(_wChest, -lean + pitch * 0.55 + this.pega * 0.095 + resp * 0.012 - this.gx * 0.9, perfil - wob * 0.12 * A * (0.5 + r), this.lz * -0.5 - wob * 0.03 * A + this.gz * -0.8);
     this._pon('chest', _wChest, _wHip);
     this._cabeza(dt, s, pitch, al * (1 - r), lean, wob);
-    this._brazos(dt, s, pitch, r, al, recarga, resp, wob);
+    if (V) this._puesto(V); else { if (this.enPuesto) { this.enPuesto = false; b.gun.scale.setScalar(1); } this._brazos(dt, s, pitch, r, al, recarga, resp, wob); }
     if (b.faR) this._faldones(dt, vf, vl, mus);
     if (b.tira) { this.ti = damp(this.ti ?? 0, clamp(0.05 + vf * 0.16, -0.1, 1), 5, dt); b.tira.rotation.set(-this.ti - Math.sin(this.t * 7) * 0.05 * (0.3 + A) + lean, 0, Math.sin(this.t * 5.1) * 0.05 * A + this.lz); }
   }
@@ -240,13 +243,22 @@ export class SoldierView {
     this._pon('head', _q, _wChest);
   }
 
+  /** Artillero: suelta el fusil y agarra las manijas del arma fija. */
+  _puesto(v) {
+    const b = this.rig.b, R = this.R;
+    this.enPuesto = true; b.gun.scale.setScalar(0.001);
+    b.chest.updateWorldMatrix(true, false); _m.copy(b.chest.matrixWorld).invert();
+    v._punto(_s, v.P.manos, 0).applyMatrix4(_m); this._arm('R', R.hR, _s, 1);
+    v._punto(_s, v.P.manos, 1).applyMatrix4(_m); this._arm('L', R.hL, _s, -1);
+  }
+
   /** El arma en su lugar y las dos manos a buscarla. */
   _brazos(dt, s, pitch, r, al, recarga, resp, wob) {
     const g = this.rig.b.gun, R = this.R, cub = this.rig.b.carg, laz = this.cls === 'antitanque';
     // apuntando / descansada / cruzada al trote largo
     const baja = (1 - al) * (1 - r) * (laz ? 0.45 : 1);
-    _p.set(0.085 - r * 0.045 + baja * 0.015, 0.3 - r * 0.17 - baja * 0.1 + resp * 0.003, -0.205 - r * 0.045 + this.kick * 0.05);
-    giro(_wGun, pitch * (1 - baja * 0.7) - r * 0.32 - baja * 0.5 + this.kick * 0.03 + this.gx * 0.3, r * 0.92 + baja * 0.42 + wob * 0.09 * this.amp * (0.4 + r), r * 0.28 + this.gz * -0.4);
+    _p.set(0.085 - r * 0.045 + baja * 0.015, 0.3 - r * 0.17 - baja * 0.1 + resp * 0.003, -0.205 - r * 0.045 + this.pega * 0.085);
+    giro(_wGun, pitch * (1 - baja * 0.7) - r * 0.32 - baja * 0.5 + this.pega * 0.07 + this.gx * 0.3, r * 0.92 + baja * 0.42 + wob * 0.09 * this.amp * (0.4 + r), r * 0.28 + this.gz * -0.4 + this.pega * 0.05 * this.tw);
     /* recarga */
     let k = -1;
     if (recarga) { if (!this.rec0 || s.reloadT > this.rec0) this.rec0 = s.reloadT; k = clamp01(1 - s.reloadT / this.rec0); }

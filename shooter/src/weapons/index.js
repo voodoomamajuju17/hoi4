@@ -432,7 +432,7 @@ export class WeaponSystem {
     this._fireSeed = seed;
 
     // Shell leaves the port shortly after the shot, once the bolt is back.
-    this._queueShell(Math.min(0.05, this._fireTimer * 0.45));
+    this._queueShell(def.cerrojo ? 0.5 : Math.min(0.05, this._fireTimer * 0.45));
     return true;
   }
 
@@ -469,6 +469,7 @@ export class WeaponSystem {
           this._completeReload(clipName === 'reloadEmpty');
         }
         break;
+      case 'cerrojo': this._emitReload('cerrojo'); break;
       case 'boltrelease':
         this.viewmodel.boltHold = 0;
         break;

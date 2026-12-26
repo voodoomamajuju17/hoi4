@@ -98,6 +98,8 @@ export class Ambience {
     e.dark = o.dark ?? 0.14;
     e.life = o.life ?? 3.2;
     e.growth = o.growth ?? 3;
+    e.alfa = o.alfa ?? 0;
+    e.curva = o.curva ?? 1.7;
     e.ember = o.ember ?? 0;
     e.haze = o.haze ?? 0;
     e.object = null;
@@ -158,8 +160,8 @@ export class Ambience {
     const d = e.dark;
     s.r0 = d; s.g0 = d * 0.97; s.b0 = d * 0.94;
     s.r1 = d * 1.9; s.g1 = d * 1.86; s.b1 = d * 1.8;
-    s.alpha = rng.range(0.3, 0.55);
-    s.alphaCurve = 1.7;
+    s.alpha = e.alfa || rng.range(0.3, 0.55);
+    s.alphaCurve = e.curva ?? 1.7;
     s.soft = 0.8;
     s.turb = r * 0.5;
     s.turbFreq = 0.55;

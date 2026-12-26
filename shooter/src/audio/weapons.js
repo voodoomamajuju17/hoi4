@@ -77,6 +77,37 @@ export const WEAPON_PROFILES = {
     midF: 610, midDecay: 0.065, tailDecay: 0.5, tailF: 4000, tailEndF: 520,
     mechDelay: 0.03, mechLevel: 0.6, mechPartials: [1330, 2480, 4100], send: 0.58,
   },
+  // ---- armas pesadas: más graves, más largas y con la acción a la vista
+  pesada: {
+    level: 1.3, bodyF: 98, bodyF2: 36, bodyDecay: 0.13, subF: 44, subDecay: 0.2,
+    crackF: 1560, crackQ: 0.8, crackDecay: 0.085, drive: 9.5, asym: 0.55,
+    midF: 520, midDecay: 0.075, tailDecay: 0.62, tailF: 3700, tailEndF: 440,
+    mechDelay: 0.036, mechLevel: 0.85, mechPartials: [860, 1640, 2950], send: 0.62,
+  },
+  flak: {
+    level: 1.35, bodyF: 112, bodyF2: 38, bodyDecay: 0.12, subF: 48, subDecay: 0.18,
+    crackF: 1980, crackQ: 1.1, crackDecay: 0.08, drive: 11, asym: 0.6,
+    midF: 700, midDecay: 0.07, tailDecay: 0.7, tailF: 4300, tailEndF: 420,
+    mechDelay: 0.045, mechLevel: 0.95, mechPartials: [620, 1290, 2380], send: 0.7,
+  },
+  avion: {
+    level: 1.05, bodyF: 136, bodyF2: 52, bodyDecay: 0.075, subF: 58, subDecay: 0.1,
+    crackF: 2250, crackQ: 1.2, crackDecay: 0.05, drive: 9, asym: 0.5,
+    midF: 840, midDecay: 0.05, tailDecay: 0.34, tailF: 4600, tailEndF: 600,
+    mechDelay: 0.02, mechLevel: 0.3, mechPartials: [1100, 2100, 3900], send: 0.5,
+  },
+  canon: {
+    level: 1.65, bodyF: 74, bodyF2: 25, bodyDecay: 0.27, subF: 34, subDecay: 0.5,
+    crackF: 980, crackQ: 0.6, crackDecay: 0.17, drive: 13, asym: 0.65,
+    midF: 330, midDecay: 0.17, tailDecay: 1.5, tailF: 2900, tailEndF: 230,
+    mechDelay: 0.34, mechLevel: 0.9, mechPartials: [410, 930, 1900], send: 0.85,
+  },
+  obus: {
+    level: 1.8, bodyF: 62, bodyF2: 21, bodyDecay: 0.36, subF: 30, subDecay: 0.7,
+    crackF: 760, crackQ: 0.55, crackDecay: 0.22, drive: 14, asym: 0.7,
+    midF: 260, midDecay: 0.22, tailDecay: 2.1, tailF: 2300, tailEndF: 170,
+    mechDelay: 0.52, mechLevel: 1, mechPartials: [320, 760, 1620], send: 1,
+  },
   suppressed: {
     level: 0.5, bodyF: 132, bodyF2: 64, bodyDecay: 0.055, subF: 70, subDecay: 0.07,
     crackF: 900, crackQ: 0.6, crackDecay: 0.03, drive: 2.5, asym: 0.2,

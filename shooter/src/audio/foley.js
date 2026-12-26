@@ -422,7 +422,7 @@ export function shellCasing(actx, bank, rng, o = {}) {
  * locked to the animation whatever its length.
  */
 /** The four phases are wildly different in energy; level them per phase. */
-const RELOAD_TRIM = { start: 3.2, magout: 3.0, magin: 1.0, end: 1.5 };
+const RELOAD_TRIM = { cerrojo: 8.5, start: 3.2, magout: 3.0, magin: 1.0, end: 1.5 };
 
 export function reloadPhase(actx, bank, rng, phase, o = {}) {
   const t0 = o.when ?? actx.currentTime;
@@ -444,6 +444,13 @@ export function reloadPhase(actx, bank, rng, phase, o = {}) {
   };
 
   switch (phase) {
+    case 'cerrojo':
+      // cerrojo manual: destrabar, atrás hasta el tope, adelante y trabar
+      for (const [d, f, g] of [[0, 1900, 0.5], [0.1, 1250, 0.95], [0.27, 1500, 0.8], [0.38, 2300, 0.7]]) metal(t0 + d, [
+        { f: f * semis(rng.range(-1, 1)), q: 24, g, decay: 0.045 }, { f: f * 2.3, q: 16, g: g * 0.45, decay: 0.02 }, { f: f * 0.42, q: 9, g: g * 0.4, decay: 0.05 }]);
+      rustle(t0 + 0.02, 0.09, 0.16, 3200); rustle(t0 + 0.2, 0.09, 0.14, 2700);
+      break;
+
     case 'start':
       // Hand leaves the grip, palm slaps the magwell, mag catch is pressed.
       rustle(t0, 0.18, 0.2, rng.range(1400, 2200));
@@ -546,15 +553,19 @@ export function reloadPhase(actx, bank, rng, phase, o = {}) {
 /* Explosions                                                         */
 /* ------------------------------------------------------------------ */
 
+/** Peso de cada tipo de explosión respecto de su radio. */
+const EXPL = { granada: 0.8, cohete: 1, obus: 1.05, artilleria: 1.2, bomba: 1.35, vehiculo: 1.15, avion: 1.25, aire: 0.95 };
+
 /**
- * @param {object} o { when, distance, radius, level }
+ * @param {object} o { when, distance, radius, level, tipo, suelo }
  * Near: a violent transient, a huge sub sweep and a bright shrapnel spatter.
  * Far: almost no transient, a long rolling low rumble, and a big wet tail.
  */
 export function explosion(actx, bank, rng, o = {}) {
   const t0 = o.when ?? actx.currentTime;
   const dist = Math.max(0, o.distance ?? 0);
-  const size = clamp((o.radius ?? 6) / 6, 0.5, 2.4);
+  const tipo = o.tipo ?? 'obus', agua = o.suelo === 'agua';
+  const size = clamp((o.radius ?? 6) / 6, 0.5, 2.4) * (EXPL[tipo] ?? 1);
   const near = clamp(1 - dist / 70, 0, 1);
   const far = 1 - near;
   const lvl = (o.level ?? 1) * size;
@@ -568,7 +579,7 @@ export function explosion(actx, bank, rng, o = {}) {
     const drv = shaper(actx, saturationCurve(14, 0.7), '4x');
     const g = gain(actx, 0);
     series(src, hp, drv, g).connect(out);
-    hit(g.gain, t0, 0.85 * near * lvl, 0.02);
+    hit(g.gain, t0, 0.85 * near * lvl * (agua ? 0.35 : 1), 0.02);
     src.start(t0, src._offset, 0.1);
   }
 
@@ -605,7 +616,8 @@ export function explosion(actx, bank, rng, o = {}) {
   }
 
   /* debris / shrapnel: grains scattered over the following second */
-  const grains = Math.round(lerp(26, 4, far) * size);
+  const metal = tipo === 'vehiculo' || tipo === 'avion' || tipo === 'aire';
+  const grains = agua ? 0 : Math.round(lerp(26, 4, far) * size);
   for (let i = 0; i < grains; i++) {
     const gt = t0 + rng.range(0.02, 0.9) * rng.range(0.3, 1);
     struckResonator(actx, bank, rng, gt, [
@@ -625,6 +637,23 @@ export function explosion(actx, bank, rng, o = {}) {
     ad(g.gain, t0 + 0.05, 0.2 * lvl * (0.4 + near * 0.6), 0.12, dur);
     src.start(t0 + 0.05, src._offset, dur * 1.3);
     end = Math.max(end, t0 + dur * 1.3);
+  }
+
+  /* segunda detonación: munición y combustible de un vehículo */
+  if (metal) {
+    const t1 = t0 + rng.range(0.13, 0.24), src = bank.source('brown', rng, rng.range(0.8, 1.2)), lp = biquad(actx, 'lowpass', 2400, 0.9), g = gain(actx, 0);
+    series(src, lp, g).connect(out); sweep(lp.frequency, t1, 3200, 240, 0.7); ad(g.gain, t1, 0.7 * lvl, 0.01, 0.7); src.start(t1, src._offset, 1.1); end = Math.max(end, t1 + 1.1);
+    for (let i = 0; i < 7; i++) { const gt = t0 + rng.range(0.25, 1.7); struckResonator(actx, bank, rng, gt, [{ f: rng.range(260, 900), q: rng.range(18, 40), g: rng.range(0.05, 0.14) * near, decay: rng.range(0.08, 0.35) }, { f: rng.range(1400, 3200), q: 20, g: 0.05 * near, decay: 0.08 }], 0.004).connect(out); end = Math.max(end, gt + 0.5); }
+  }
+  /* agua: la columna sube y vuelve a caer */
+  if (agua) {
+    const src = bank.source('white', rng, rng.range(0.7, 1)), bp = biquad(actx, 'bandpass', 1500, 0.5), g = gain(actx, 0), dur = 1.6 + size * 0.7;
+    series(src, bp, g).connect(out); sweep(bp.frequency, t0, 2600, 700, dur); ad(g.gain, t0 + 0.04, 0.4 * lvl * (0.3 + near * 0.7), 0.3, dur); src.start(t0 + 0.04, src._offset, dur * 1.3); end = Math.max(end, t0 + dur * 1.35);
+  }
+  /* las grandes retumban contra los cerros */
+  if (size > 1.25) for (let i = 1; i < 4; i++) {
+    const t1 = t0 + i * rng.range(0.32, 0.5), src = bank.source('brown', rng, rng.range(0.5, 0.8)), lp = biquad(actx, 'lowpass', 300 - i * 50, 0.8), g = gain(actx, 0);
+    series(src, lp, g).connect(out); ad(g.gain, t1, 0.42 * lvl / i, 0.12, 0.9); src.start(t1, src._offset, 1.6); end = Math.max(end, t1 + 1.6);
   }
 
   return { node: out, end: end + 0.1, send: 0.85 + far * 0.5 };

@@ -38,6 +38,7 @@ import {
   surfaceImpact, footstep, shellCasing, reloadPhase, explosion, bodyFall, uiSound,
   heartbeat, cloth,
 } from './foley.js';
+import { cohete, silbido, estallido, suelta, vapor, fijado, salta } from './pesadas.js';
 import { bark as voxBark, barkFor } from './vox.js';
 import { classifySpace } from './ir.js';
 
@@ -348,7 +349,14 @@ export class AudioSystem {
       case 'step': return footstep(actx, bank, rng, { when, surface: o.surface, gait: o.gait, level: o.level, gear: o.gear });
       case 'shell': return shellCasing(actx, bank, rng, { when, surface: o.surface, level: o.level, flight: o.flight });
       case 'reload': return reloadPhase(actx, bank, rng, o.phase, { when, heavy: o.heavy });
-      case 'explosion': return explosion(actx, bank, rng, { when, distance: dist, radius: o.radius, level: o.level });
+      case 'explosion': return explosion(actx, bank, rng, { when, distance: dist, radius: o.radius, level: o.level, tipo: o.tipo, suelo: o.suelo });
+      case 'cohete': return cohete(actx, bank, rng, { when, distance: dist, level: o.level });
+      case 'silbido': return silbido(actx, bank, rng, { when, dur: o.dur, level: o.level });
+      case 'estallido': return estallido(actx, bank, rng, { when, distance: dist, level: o.level });
+      case 'suelta': return suelta(actx, bank, rng, { when, level: o.level });
+      case 'vapor': return vapor(actx, bank, rng, { when, level: o.level });
+      case 'fijado': return fijado(actx, bank, rng, { when, level: o.level });
+      case 'salta': return salta(actx, bank, rng, { when, level: o.level });
       case 'bodyfall': return bodyFall(actx, bank, rng, { when, level: o.level });
       case 'cloth': return cloth(actx, bank, rng, { when, level: o.level });
       case 'heartbeat': return heartbeat(actx, bank, rng, { when, level: o.level });
@@ -648,7 +656,7 @@ export class AudioSystem {
     const pos = p.position;
     const dist = this.field.distanceTo(pos.x, pos.y, pos.z);
     this._playAt('explosion', pos.x, pos.y, pos.z, {
-      radius: p.radius ?? 6, level: 1, send: 1.0,
+      radius: p.radius ?? 6, level: 1, send: 1.0, tipo: p.tipo, suelo: p.suelo, maxDist: 420,
     }, 'weapons', 1);
     this.mixer.duck(0.85, 0.35);
     // Concussion: total inside ~4 m, nothing past ~22 m.

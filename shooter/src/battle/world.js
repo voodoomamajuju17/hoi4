@@ -6,6 +6,7 @@ import { Kit, flushKit, mat4 } from './kit.js';
 import { OXIDADO, SUELO } from './modelos.js';
 import { NavMap } from './nav.js';
 import { Naturaleza } from './naturaleza.js';
+import { ubicar } from './fijas.js';
 
 /** Materiales que en la nieve quedan tapados por arriba. */
 const NEVADOS = new Set(['rock', 'bark', 'corr', 'corrR', 'corrB', 'corrG', 'burlap', 'black', 'red', 'rust', 'techo', 'moldura', 'casco']);
@@ -54,6 +55,7 @@ export class WorldSystem {
     terrain.bake();
     kit.reset('build');
     map.build(kit);
+    Object.assign(this, ubicar(kit, map, terrain));   // this.fijas, this.rampas
 
     this.root = new THREE.Group();
     this.root.name = 'world';

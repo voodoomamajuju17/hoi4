@@ -404,7 +404,7 @@ export class Viewmodel {
     this.recRot.reset();
     this.settle.reset();
     this.boltCycle = 0;
-    this.boltHold = 0;
+    this.tiroT = 9; this.racha = 0; this.boltHold = 0;
     this.magInHand = 0;
     this.magVisible = true;
     this.armR.setPose('grip');
@@ -484,7 +484,8 @@ export class Viewmodel {
       0.0018 * scale * ws,
       this.rng.signed() * 0.003 * scale * ws
     );
-    this.boltCycle = 1;
+    this.boltCycle = w.def.cerrojo ? 0 : 1;
+    this.tiroT = 0; this.activeCerrojo = w.id; this._corrio = false; this.racha = Math.min(1, (this.racha ?? 0) + (w.def.empuje ?? 0.11)); this.lado = -(this.lado ?? 1);
   }
 
   jump() {
@@ -675,6 +676,24 @@ export class Viewmodel {
     this.recPos.step(dt, 0, 0, 0);
     this.recRot.step(dt, 0, 0, 0);
     this.settle.step(dt, 0, 0, 0);
+    /* ráfaga sostenida: el arma se apoya contra el hombro, tiembla al ritmo de los tiros y afloja al soltar */
+    this.tiroT = (this.tiroT ?? 9) + dt;
+    this.racha = Math.max(0, (this.racha ?? 0) - dt * (this.tiroT > 0.16 ? 2.6 : 0.25));
+    this.apoyo = damp(this.apoyo ?? 0, this.racha, 14, dt);
+    if (this.apoyo > 0.01) {
+      const f = this.apoyo * lerp(1, 0.4, ads), g = Math.exp(-this.tiroT * 26) * f, K = def.tiembla ?? 1;
+      pz += 0.011 * f; py -= 0.0035 * f; rx -= 0.012 * f;
+      px += this.lado * 0.0026 * g * K; rz += this.lado * 0.021 * g * K; ry += this.lado * 0.006 * g * K;
+    }
+    /* cerrojo manual: después de cada tiro la mano deja el puño, tira y empuja; el arma se inclina para mostrarlo */
+    this.manija = 0; this.corre = 0;
+    if (def.cerrojo && !this.clip && this.tiroT < 1.1 && w.id === this.activeCerrojo) {
+      const c = this.tiroT, S = (a, b) => smootherstep(a, b, c);
+      this.manija = S(0.24, 0.4) * (1 - S(0.86, 1.04)); this.corre = S(0.42, 0.56) * (1 - S(0.66, 0.82));
+      const m = this.manija * lerp(1, 0.3, ads), t = this.corre * lerp(1, 0.35, ads);
+      rz += 0.2 * m; rx += 0.045 * m - 0.03 * t; px -= 0.02 * m; py -= 0.012 * m; pz += 0.012 * t;
+      if (c > 0.44 && !this._corrio) { this._corrio = true; this.onClipEvent?.('cerrojo', 'tiro'); }
+    }
     px += this.recPos.x;
     py += this.recPos.y;
     pz += this.recPos.z;
@@ -768,7 +787,7 @@ export class Viewmodel {
     // 1 -> 0 over the cycle: out fast, back with a small bounce.
     const stroke = cyc > 0.55 ? (1 - cyc) / 0.45 : cyc / 0.55;
     const clipBolt = res.active ? res.parts.bolt : 0;
-    const boltOff = Math.max(stroke, this.boltHold, clipBolt * this.boltHold);
+    const boltOff = Math.max(stroke, this.corre ?? 0, this.boltHold, clipBolt * this.boltHold);
 
     if (p.bolt) {
       p.bolt.position.set(
@@ -857,6 +876,11 @@ export class Viewmodel {
     const gR = w.gripR;
     this._handPos.fromArray(gR.pos);
     handBasis(this._handQuat, gR.finger ?? [0, -0.35, -0.94], gR.back ?? [0.95, 0.25, 0.18]);
+    if (this.manija > 0.001) {                       // la muñeca va hasta la bola del cerrojo y la acompaña
+      const b = w.nodos.boltRest.pos, k = this.manija;
+      _v.set(b[0] + 0.088, b[1] - 0.012, b[2] + 0.118 + w.boltTravel.z * this.corre); this._handPos.lerp(_v, k); this._handPos.y += Math.sin(k * Math.PI) * 0.018;
+      handBasis(_q2, [-0.4, 0.12, -0.91], [0.72, 0.66, -0.23]); this._handQuat.slerp(_q2, k);
+    }
     this.armR.solve(this._handPos, this._handQuat);
     this.armR.setTrigger(this.triggerT);
 

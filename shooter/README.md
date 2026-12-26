@@ -1,6 +1,6 @@
 # Magallanes 2100
 
-Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. El Imperio Ecofascista y la Comuna Socialista Automatizada pelean por la Patagonia austral con infantería, tanques, exploradores y naves. Jugás contra bots, sin conexión.
+Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. El Imperio Ecofascista y la Comuna Socialista Automatizada pelean por la Patagonia austral con infantería, tanques, exploradores, naves, aviones y armas fijas. Jugás contra bots, sin conexión.
 
 ## Cómo correrlo
 
@@ -26,6 +26,21 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 | Paso del Viento | Nieve, lago helado y torres de granito. |
 | Punta Arenas | Ciudad en ruinas. Infantería, sin naves. |
 
+En cada base hay una rampa con un avión, y en los puntos y las bases hay armas fijas. Las usan los dos bandos: también las del enemigo.
+
+| Avión | Armas |
+| --- | --- |
+| Carancho (Imperio), bimotor de hélices | Cañones y cuatro bombas. Un círculo marca dónde caen. |
+| Saeta (Comuna), caza a reacción | Cañones y cuatro misiles, que siguen al blanco marcado. |
+
+Los aviones no aterrizan: se salta en paracaídas o se cae. Si se van lejos del frente pegan la vuelta solos.
+
+| Arma fija | Para qué |
+| --- | --- |
+| Ametralladora pesada | Contra infantería y vehículos livianos. Se recalienta. |
+| Antiaéreo | Contra naves y aviones. Los proyectiles estallan cerca del blanco. |
+| Obús | Tiro curvo de hasta 340 m, con vista desde arriba. |
+
 | Clase | Armas | Habilidad |
 | --- | --- | --- |
 | Asalto | Fusil y pistola | Se cura |
@@ -41,8 +56,11 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 | Mouse, clic derecho | disparar, apuntar |
 | R, 1, 2 o rueda | recargar, cambiar de arma |
 | G, Q | granada, habilidad de la clase |
-| E, V | subir o bajar de un vehículo, cambiar la cámara |
+| E, V | subir o bajar de un vehículo, un avión o un arma fija; cambiar la cámara |
 | Espacio y C en la nave | subir y bajar |
+| Avión: mouse, W y S, A y D | dirigir el morro, acelerador, ladear |
+| Avión: clic, clic derecho | cañones, bombas o misiles |
+| Obús: mouse o W y S, clic derecho | rumbo y alcance, ver el blanco desde arriba |
 | Tab, Esc, F3 | marcador, pausa, cuadros por segundo |
 
 En el celular aparecen controles táctiles.
@@ -54,6 +72,11 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 ## Código
 
 - `src/battle/`: mapas, terreno, navegación, soldados, vehículos, bots y reglas.
+- `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
+- `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
+- `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.
+- `src/fx/explosions.js`: explosiones según el arma (granada, cohete, obús, bomba, vehículo, avión) y el piso (tierra, nieve, agua, metal, piedra).
+- `src/audio/`: todos los sonidos se sintetizan en el momento, no hay archivos de audio. `pesadas.js` y `weapons.js` tienen los de las armas.
 - `src/hud/`: menú, pantallas, marcadores y controles táctiles.
 - `src/battle/soldiers.js`: los dos bandos comparten esqueleto y toda la animación sale por código: pisadas con cinemática inversa, inercia, rodilla en tierra, recarga con cargador suelto, granada, sacudón al recibir un tiro, faldones con resorte.
 - `src/battle/muneco.js`: cuerpo que cae al morir (15 puntos unidos por varillas), empujado por el tiro o la explosión. Es solo visual.
@@ -71,6 +94,8 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Infantería del Imperio | modelada de cero sobre la estética de `EFE_infanteria` y `EFE_montana` (`efe_infantes.py`) |
 | Yaguareté, Ñandú, Cóndor | `EFE_tanque_medio`, `EFE_motorizada`, `EFE_caza` |
 | Tractor T-90 Comunal, Centinela, Vector | `ASC_tanque_medio`, `ASC_centinela`, `ASC_apoyo_cercano` |
+| Carancho, Saeta | `EFE_apoyo_cercano`, `ASC_caza` |
+| Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py`, `fijas_efe.py`, `fijas_asc.py`) |
 | Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
 | Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py`) |
 
@@ -89,6 +114,8 @@ python hornear_shooter.py <mod> asc_automata <volcado>/ASC_automata 2048 4
 python hornear_shooter.py <mod> efe_infantes <volcado>/EFE_infantes 2048 4
 python hornear_shooter.py <mod> armas_efe <volcado>/EFE_armas 2048 4
 python hornear_shooter.py <mod> armas_asc <volcado>/ASC_armas 2048 4
+python hornear_shooter.py <mod> fijas_efe <volcado>/EFE_fijas 2048 4
+python hornear_shooter.py <mod> fijas_asc <volcado>/ASC_fijas 2048 4
 python convertir.py <mod> ../../public/modelos --volcado <volcado>
 ```
 

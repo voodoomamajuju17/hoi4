@@ -323,20 +323,20 @@ export const DEG2RAD = DEG;
 const R = WEAPON_DEFS.rifle, S = WEAPON_DEFS.smg;
 export const VARIANT_DEFS = {
   lmg: {
-    ...R, id: 'lmg', class: 'lmg', rpm: 690, modes: ['auto'], magSize: 80, reserve: 240, damage: 29, spreadHip: 3.1, spreadAds: 0.36, spreadPerShot: 0.2, spreadMax: 4,
+    ...R, id: 'lmg', class: 'lmg', rpm: 690, modes: ['auto'], magSize: 80, reserve: 240, damage: 29, spreadHip: 3.1, spreadAds: 0.36, spreadPerShot: 0.2, spreadMax: 4, empuje: 0.16, tiembla: 1.7,
     recoil: { ...R.recoil, pitch: 0.0062, yaw: 0.0028, kickBack: 0.016, patternLength: 80, patternSeed: 0x71e3 },
     adsTime: 0.36, adsFov: 0.76, reloadTac: 3.5, reloadEmpty: 4.3, drawTime: 0.85, tracerEvery: 2, magLen: 0.17,
   },
   sniper: {
     ...R, id: 'sniper', class: 'sniper', rpm: 46, modes: ['semi'], magSize: 5, reserve: 40, damage: 74, muzzleVelocity: 960, dropoff: 0.92, maxRange: 700, penetration: 1.5, tracerEvery: 1,
-    spreadHip: 4.5, spreadAds: 0.015, spreadPerShot: 1.2, spreadMax: 6, spreadDecay: 5, scope: true,
-    recoil: { ...R.recoil, pitch: 0.034, yaw: 0.004, kickBack: 0.045, kickUp: 0.02, punch: 0.9, patternLength: 5, patternSeed: 0x5a1 },
+    spreadHip: 4.5, spreadAds: 0.015, spreadPerShot: 1.2, spreadMax: 6, spreadDecay: 5, scope: true, cerrojo: true, empuje: 0,
+    recoil: { ...R.recoil, pitch: 0.034, yaw: 0.004, kickBack: 0.062, kickUp: 0.024, roll: 0.045, freq: 6, punch: 0.9, patternLength: 5, patternSeed: 0x5a1 },
     adsTime: 0.3, adsFov: 0.24, viewFov: 0.8, reloadTac: 2.7, reloadEmpty: 3.3, drawTime: 0.75,
   },
   launcher: {
     ...S, id: 'launcher', class: 'launcher', launch: true, rpm: 40, modes: ['semi'], magSize: 1, reserve: 5, damage: 360, tracerEvery: 999,
-    spreadHip: 1.6, spreadAds: 0.1, spreadPerShot: 1.5, spreadMax: 4,
-    recoil: { ...S.recoil, pitch: 0.03, yaw: 0.006, kickBack: 0.05, kickUp: 0.02, punch: 1, patternLength: 4, patternSeed: 0x91 },
+    empuje: 0, spreadHip: 1.6, spreadAds: 0.1, spreadPerShot: 1.5, spreadMax: 4,
+    recoil: { ...S.recoil, pitch: 0.03, yaw: 0.006, kickBack: 0.075, kickUp: 0.03, roll: 0.06, freq: 5.5, punch: 1, patternLength: 4, patternSeed: 0x91 },
     adsTime: 0.34, adsFov: 0.62, reloadTac: 3, reloadEmpty: 3, drawTime: 0.8, hipPos: [0.15, -0.2, -0.3],
   },
 };

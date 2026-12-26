@@ -521,10 +521,10 @@ export function buildMiniReflex(asm, o) {
 
   // Hood over the front, and the emitter housing at the front floor.
   const hood = box(w, 0.0035, 0.011, 0.0008, 1);
-  asm.add(hood, matBody, { y: y + h * 0.98, z: z - len * 0.36 });
+  if (!o.fino) asm.add(hood, matBody, { y: y + h * 0.98, z: z - len * 0.36 });
   hood.dispose();
-  const emitter = blob(w - 0.007, 0.0075, 0.012, 0.0016, 2);
-  asm.add(emitter, matBody, { y: y + 0.0075, z: z - len * 0.3 });
+  const emitter = o.fino ? blob(w * 0.4, 0.005, 0.01, 0.0014, 2) : blob(w - 0.007, 0.0075, 0.012, 0.0016, 2);
+  asm.add(emitter, matBody, { y: y + (o.fino ? 0.0045 : 0.0075), z: z - len * 0.3 });
   emitter.dispose();
   const led = latheZ(
     [
@@ -535,17 +535,17 @@ export function buildMiniReflex(asm, o) {
     ],
     10
   );
-  asm.add(led, 'steel_bright', { y: y + 0.0105, z: z - len * 0.28, rx: -0.5 });
+  asm.add(led, 'steel_bright', { y: y + (o.fino ? 0.0072 : 0.0105), z: z - len * 0.28, rx: -0.5 });
   led.dispose();
 
   // Battery tray + adjustment screws.
   addScrew(asm, 'steel', 0, y + 0.004, z + len * 0.4, 0.0026, 'y', 0.008);
-  addScrew(asm, 'steel', w * 0.5 - 0.002, y + h * 0.5, z + len * 0.28, 0.0022, 'x', 0.006);
-  addScrew(asm, 'steel', 0, y + h * 0.86, z + len * 0.1, 0.0022, 'y', 0.006);
+  if (!o.fino) addScrew(asm, 'steel', w * 0.5 - 0.002, y + h * 0.5, z + len * 0.28, 0.0022, 'x', 0.006);
+  if (!o.fino) addScrew(asm, 'steel', 0, y + h * 0.86, z + len * 0.1, 0.0022, 'y', 0.006);
 
   // The window: a real pane, canted back, in a bevelled frame.
-  const glassW = w - 0.007;
-  const glassH = h * 0.72;
+  const glassW = w - (o.fino ? 0.0055 : 0.007);
+  const glassH = h * (o.fino ? 0.82 : 0.72);
   const pane = extrude(roundRect(glassW, glassH, 0.0015, 3), 0.0012, { bevel: 0.0003 });
   asm.add(pane, 'glass', { y: y + h * 0.56, z: z + len * 0.14, rx: glassTilt });
   pane.dispose();

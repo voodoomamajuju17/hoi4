@@ -13,8 +13,12 @@ const ICON = {
   EFE: '<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#8fd05c" d="M21 3 36 12v18L21 39 6 30V12z" opacity=".25"/><path fill="none" stroke="#a4dc72" stroke-width="2.6" stroke-linecap="round" d="M21 35V15M21 24l-7-6M21 28l8-7M21 17l-4-5M21 18l5-6M14 35h14"/></svg>',
   ASC: '<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#ff6a5f" d="M21 3 36 12v18L21 39 6 30V12z" opacity=".25"/><circle cx="21" cy="21" r="8.5" fill="none" stroke="#ff8278" stroke-width="2.6"/><circle cx="21" cy="21" r="3" fill="#ff8278"/><path stroke="#ff8278" stroke-width="2.6" stroke-linecap="round" d="M21 12.5V7M21 35v-5.5M29.5 21H35M7 21h5.5"/></svg>',
 };
-const KEYS = [['W A S D', 'moverse'], ['Mouse', 'apuntar y disparar'], ['Clic derecho', 'mira'], ['Shift', 'correr'], ['C', 'agacharse'], ['Espacio', 'saltar'], ['R', 'recargar'], ['1 2 / rueda', 'cambiar arma'], ['G', 'granada'], ['Q', 'habilidad de clase'], ['E', 'subir o bajar de un vehículo'], ['V', 'cámara del vehículo'], ['Tab', 'marcador'], ['Esc', 'pausa']];
-const VKEYS = { land: 'Clic: cañón. Espacio: ametralladora. Clic derecho: acercar. E: bajar.', buggy: 'Clic: ametralladora. Clic derecho: acercar. E: bajar.', fly: 'W/S: avanzar y frenar. Espacio/C: subir y bajar. Clic: autocañón. Clic derecho: cohetes. E: saltar.' };
+const KEYS = [['W A S D', 'moverse'], ['Mouse', 'apuntar y disparar'], ['Clic derecho', 'mira'], ['Shift', 'correr'], ['C', 'agacharse'], ['Espacio', 'saltar'], ['R', 'recargar'], ['1 2 / rueda', 'cambiar arma'], ['G', 'granada'], ['Q', 'habilidad de clase'], ['E', 'subir o bajar de un vehículo, avión o arma fija'], ['V', 'cámara del vehículo'], ['Tab', 'marcador'], ['Esc', 'pausa']];
+const VKEYS = { land: 'Clic: cañón. Espacio: ametralladora. Clic derecho: acercar. E: bajar.', buggy: 'Clic: ametralladora. Clic derecho: acercar. E: bajar.', fly: 'W/S: avanzar y frenar. Espacio/C: subir y bajar. Clic: autocañón. Clic derecho: cohetes. E: saltar.',
+  mg: 'Clic: disparar en ráfagas, se recalienta. Clic derecho: acercar. E: soltar.', aa: 'Clic: disparar. Los proyectiles estallan cerca de naves y aviones: apuntá adelante. E: bajar.', obus: 'Mouse: rumbo y alcance. Clic derecho: ver el blanco desde arriba. Clic: fuego. E: dejar.',
+  EFE_avion: 'El morro sigue a la mira. W/S: acelerador. A/D: ladear. Clic: cañones. Clic derecho: bombas en el círculo. E: saltar.', ASC_avion: 'El morro sigue a la mira. W/S: acelerador. A/D: ladear. Clic: cañones. Clic derecho: misiles, siguen al blanco marcado. E: saltar.' };
+const ayuda = (v) => VKEYS[v.def.avion ? v.bando + '_avion' : v.def.fija ? v.kind : v.def.fly ? 'fly' : v.kind === 'tanque' ? 'land' : 'buggy'];
+const ARMA = { mg: 'Ametralladora pesada', aa: 'Cañones antiaéreos', obus: 'Obús', EFE_avion: 'Cañones y bombas', ASC_avion: 'Cañones y misiles' };
 const _v = new THREE.Vector3();
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -125,7 +129,7 @@ export class HudSystem {
     ev.on('war:died', () => { this._diedT = 0; });
     ev.on('war:end', (o) => { this._endT = 3.2; this._endO = o; });
     ev.on('war:start', () => { this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this.$('banner').style.opacity = 0; this._flagsDom(); this._mapImg = null; });
-    ev.on('war:vehicle', ({ v, on }) => { if (on && !this.touch) this.banner(v.name, VKEYS[v.def.fly ? 'fly' : v.kind === 'tanque' ? 'land' : 'buggy'], v.team); });
+    ev.on('war:vehicle', ({ v, on }) => { if (on && !this.touch) this.banner(v.name, ayuda(v), v.team); });
     document.addEventListener('pointerlockchange', () => {
       const locked = !!document.pointerLockElement;
       if (locked) this._hadLock = true;
@@ -226,7 +230,7 @@ export class HudSystem {
     if (key !== this._spk) {
       this._spk = key;
       const box = this.$('spw'); box.textContent = '';
-      for (const o of opts) { const b = el(`<button class="sp"></button>`); b.textContent = (o.vehicle ? '' : o.id === 'base' ? '' : o.id + ' · ') + o.name + (o.vehicle ? { tanque: ' (tanque)', explorador: ' (explorador)', nave: ' (nave)' }[o.vehicle.kind] : '') + (o.ok ? '' : ' (en disputa)'); b.disabled = !o.ok; b.setAttribute('aria-pressed', o.id === S.spawn); b.onclick = () => { S.spawn = o.id; this._deploySync(); }; box.append(b); }
+      for (const o of opts) { const b = el(`<button class="sp"></button>`); b.textContent = (o.vehicle ? '' : o.id === 'base' ? '' : o.id + ' · ') + o.name + (o.vehicle ? { tanque: ' (tanque)', explorador: ' (explorador)', nave: ' (nave)', avion: ' (avión)' }[o.vehicle.kind] : '') + (o.ok ? '' : ' (en disputa)'); b.disabled = !o.ok; b.setAttribute('aria-pressed', o.id === S.spawn); b.onclick = () => { S.spawn = o.id; this._deploySync(); }; box.append(b); }
     }
     const me = W.me, why = this.$('why');
     why.textContent = me.killer ? `Te abatió ${me.killer.name} (${me.killedHow ?? 'Fusil'})` : this._firstSpawn ? `${TEAMS[me.team].name}. Elegí clase y lugar.` : '';
@@ -320,10 +324,10 @@ export class HudSystem {
       const hp = Math.max(0, Math.ceil((v.hp / v.def.hp) * 100));
       this._set($('hp').children[0], hp); this._set($('hp').children[1], v.name);
       $('hp').querySelector('i').style.width = hp + '%'; $('hp').querySelector('i').style.background = hp < 35 ? '#ff8d5a' : '#eef0ea';
-      const s = v.def.shell;
-      this._set($('ammo'), !s ? '' : s.mag ? (v.mag > 0 ? String(v.mag) : 'Recargando') : v.cdShell > 0 ? v.cdShell.toFixed(1) : 'Listo');
-      this._set($('wname'), v.def.fly ? 'Autocañón y cohetes' : v.kind === 'tanque' ? 'Cañón y ametralladora' : 'Ametralladora pesada');
-      this._set($('slot2'), v.def.fly ? `${Math.round(Math.abs(v.speed) * 3.6)} km/h · ${Math.max(0, Math.round(v.pos.y - W.world.height(clamp(v.pos.x, -W.world.map.half, W.world.map.half), clamp(v.pos.z, -W.world.map.half, W.world.map.half))))} m` : `${Math.round(Math.abs(v.speed) * 3.6)} km/h`);
+      const s = v.def.shell, D = v.def;
+      this._set($('ammo'), D.mg?.calor ? (v.trabada ? 'Recalentada' : '') : D.avion ? String(v.mag) : !s ? '' : s.mag ? (v.mag > 0 ? String(v.mag) : 'Recargando') : v.cdShell > 0 ? v.cdShell.toFixed(1) : 'Listo');
+      this._set($('wname'), ARMA[v.kind] ?? ARMA[v.bando + '_' + v.kind] ?? (v.def.fly ? 'Autocañón y cohetes' : v.kind === 'tanque' ? 'Cañón y ametralladora' : 'Ametralladora pesada'));
+      this._set($('slot2'), D.indirecto ? `Alcance ${Math.round(v.alcance)} m` : D.fija ? '' : D.avion && !v.volando ? 'Encendiendo motores' : v.def.fly ? `${Math.round(Math.abs(v.speed) * 3.6)} km/h · ${Math.max(0, Math.round(v.pos.y - W.world.height(clamp(v.pos.x, -W.world.map.half, W.world.map.half), clamp(v.pos.z, -W.world.map.half, W.world.map.half))))} m` : `${Math.round(Math.abs(v.speed) * 3.6)} km/h`);
       if (this._kitK !== 'v') { this._kitK = 'v'; $('kit').textContent = ''; }
     } else {
       const hp = me.alive ? Math.max(1, Math.ceil(P.health.value)) : 0, h = wp.getHudState();
@@ -341,7 +345,8 @@ export class HudSystem {
     // avisos de contexto
     let pr = '';
     if (me.inEnemyBase) pr = 'Base enemiga: sus defensas te están pegando';
-    else if (!v && me.alive && W.near) pr = `<kbd>E</kbd>${W.near.driver ? 'Tomar el mando' : 'Subir'}: ${W.near.name}`;
+    else if (!v && me.alive && W.near) pr = `<kbd>E</kbd>${W.near.driver ? 'Tomar el mando' : W.near.def.fija ? 'Usar' : 'Subir'}: ${W.near.name}`;
+    else if (v?.vuelta) pr = 'Fuera del frente: el avión pega la vuelta';
     else if (me.alive) { const f = W.flags.find((q) => Math.hypot(q.x - me.pos.x, q.z - me.pos.z) < 14); if (f && f.owner !== me.team) pr = f.contested ? `${f.name}: en disputa` : `Capturando ${f.name}`; }
     if (this._pr !== pr) { this._pr = pr; $('prompt').innerHTML = pr; $('prompt').style.display = pr ? 'block' : 'none'; }
     this._mT = (this._mT ?? 0) - dt;
@@ -380,18 +385,24 @@ export class HudSystem {
     const u = n / 392;
     const tri = (x, y, a, r, c) => { g.save(); g.translate(x, y); g.rotate(-a); g.fillStyle = c; g.strokeStyle = 'rgba(0,0,0,.65)'; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.4); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.stroke(); g.fill(); g.restore(); };
     for (const s of W.soldiers) {
-      if (!s.alive || s.vehicle || s.isPlayer) continue;
+      if (!s.alive || (s.vehicle && !s.vehicle.def.fija) || s.isPlayer) continue;
       const mine = s.team === me.team;
       if (!mine && !(s.spotted > W.time) && !(s.alive && me.alive && s.pos.distanceToSquared(me.pos) < 900 && s.cd > 0)) continue;
       tri(X(s.pos.x), Y(s.pos.z), s.yaw, 7 * u, COL[s.team]);
     }
     for (const v of W.vehicles) {
-      if (!v.alive || (v.team !== me.team && !v.driver)) continue;
+      if (!v.alive || (v.team !== me.team && !v.driver && !v.def.fija)) continue;
+      if (v.def.fija) {                                // armas fijas: triángulo (MG), cruz (AA) o círculo (obús)
+        const x = X(v.pos.x), y = Y(v.pos.z), r = 6.5 * u; g.strokeStyle = '#000c'; g.fillStyle = v.team ? COL[v.team] : '#e8e4d4'; g.lineWidth = 2 * u; g.beginPath();
+        if (v.kind === 'obus') g.arc(x, y, r * 0.85, 0, 7); else if (v.kind === 'mg') { g.moveTo(x, y - r); g.lineTo(x + r, y + r * 0.8); g.lineTo(x - r, y + r * 0.8); g.closePath(); } else { const a = r * 0.34; for (const [i, j] of [[-a, -r], [a, -r], [a, -a], [r, -a], [r, a], [a, a], [a, r], [-a, r], [-a, a], [-r, a], [-r, -a], [-a, -a]]) g.lineTo(x + i, y + j); g.closePath(); }
+        g.stroke(); g.fill(); continue;
+      }
       const x = X(v.pos.x), y = Y(v.pos.z), r = 9 * u;
       g.save(); g.translate(x, y); g.rotate(-v.yaw); g.fillStyle = COL[v.team]; g.strokeStyle = '#000a'; g.lineWidth = 2 * u;
-      if (v.def.fly) { g.beginPath(); g.moveTo(0, -r * 1.2); g.lineTo(r * 1.2, r * 0.3); g.lineTo(0, r * 0.8); g.lineTo(-r * 1.2, r * 0.3); g.closePath(); } else { g.beginPath(); g.rect(-r * 0.6, -r, r * 1.2, r * 2); }
+      if (v.def.avion) { g.beginPath(); for (const [i, j] of [[0, -1.35], [0.22, -0.5], [1.35, 0.15], [1.35, 0.42], [0.22, 0.25], [0.18, 0.85], [0.55, 1.15], [-0.55, 1.15], [-0.18, 0.85], [-0.22, 0.25], [-1.35, 0.42], [-1.35, 0.15], [-0.22, -0.5]]) g.lineTo(i * r, j * r); g.closePath(); } else if (v.def.fly) { g.beginPath(); g.moveTo(0, -r * 1.2); g.lineTo(r * 1.2, r * 0.3); g.lineTo(0, r * 0.8); g.lineTo(-r * 1.2, r * 0.3); g.closePath(); } else { g.beginPath(); g.rect(-r * 0.6, -r, r * 1.2, r * 2); }
       g.stroke(); g.globalAlpha = v.driver ? 1 : 0.55; g.fill(); g.restore();
     }
+    if (me.vehicle?.def.indirecto) { const v = me.vehicle, x = X(v.destino.x), y = Y(v.destino.z); g.strokeStyle = '#f0b45a'; g.lineWidth = 2.5 * u; g.setLineDash([6 * u, 5 * u]); g.beginPath(); g.moveTo(X(v.pos.x), Y(v.pos.z)); g.lineTo(x, y); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(x, y, Math.max(6 * u, (v.def.shell.r / H) * (n / 2) * k), 0, 7); g.stroke(); }
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const f2 = big ? 2 : 1;
     for (const f of W.flags) {
@@ -434,7 +445,7 @@ export class HudSystem {
     g.globalAlpha = 1;
     // aliados y marcados
     for (const s of W.soldiers) {
-      if (!s.alive || s.isPlayer || s.vehicle) continue;
+      if (!s.alive || s.isPlayer || (s.vehicle && !s.vehicle.def.fija)) continue;
       const mine = s.team === me.team, d = s.pos.distanceTo(cam.position);
       if (mine ? d > 90 : !(s.spotted > W.time)) continue;
       const p = proj(s.pos, 2.15); if (!p) continue;
@@ -447,8 +458,21 @@ export class HudSystem {
       g.globalAlpha = 1;
     }
     for (const v of W.vehicles) {
-      if (!v.alive || v === me.vehicle || v.team !== me.team) continue;
-      const d = v.pos.distanceTo(cam.position); if (d > 140) continue;
+      if (!v.alive || v === me.vehicle) continue;
+      const d = v.pos.distanceTo(cam.position);
+      if (v.def.fija) {
+        if (v.driver || d > 45 || me.vehicle) continue; const p = proj(v.pos, 2.1); if (!p) continue;
+        g.globalAlpha = clamp(1.2 - d / 45, 0, 0.9); g.fillStyle = '#f3efe0'; g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(v.name, p.x, p.y); g.shadowBlur = 0; g.globalAlpha = 1; continue;
+      }
+      if (v.team !== me.team) {                        // aeronave enemiga a la vista: solo desde el antiaéreo o desde otra aeronave
+        const M = me.vehicle; if (!v.def.fly || !v.driver || !M || !(M.kind === 'aa' || M.def.fly) || d > 320) continue;
+        const p = proj(v.pos, 0); if (!p) continue; const f = M.fijado === v ? M.fijando > 0.7 ? 2 : 1 : 0, r = clamp(900 / d, 12, 60);
+        g.globalAlpha = 0.9; g.strokeStyle = f === 2 ? '#ffd27a' : COL[v.team]; g.lineWidth = f ? 3 : 1.6; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { g.beginPath(); g.moveTo(p.x + a * r, p.y + b * r * 0.45); g.lineTo(p.x + a * r, p.y + b * r); g.lineTo(p.x + a * r * 0.45, p.y + b * r); g.stroke(); }
+        g.fillStyle = g.strokeStyle; g.font = '500 13px Saira,sans-serif'; g.fillText(Math.round(d) + ' m', p.x, p.y + r + 11);
+        if (M.def.mg) { const t = d / 300, q = proj(_v.copy(v.pos).addScaledVector(v.vel, M.kind === 'aa' ? 0.05 : t * 0.2).clone(), 0); if (q) { g.beginPath(); g.arc(q.x, q.y, 4, 0, 7); g.stroke(); } }
+        g.globalAlpha = 1; continue;
+      }
+      if (d > 140) continue;
       const p = proj(v.pos, v.def.fly ? 2.2 : 3.4); if (!p) continue;
       g.globalAlpha = 0.8; g.fillStyle = COL[v.team]; g.fillRect(p.x - 16, p.y, 32 * clamp01(v.hp / v.def.hp), 3.5); g.strokeStyle = '#0008'; g.lineWidth = 1; g.strokeRect(p.x - 16.5, p.y - 0.5, 33, 4.5);
       if (!v.driver && d < 40) { g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(v.name + ' libre', p.x, p.y - 10); g.shadowBlur = 0; }
@@ -460,9 +484,15 @@ export class HudSystem {
     const line = (a, b, c, d) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
     const stroke = (fn, col = 'rgba(255,255,255,.95)', lw = 2) => { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = lw + 2; fn(); g.strokeStyle = col; g.lineWidth = lw; fn(); };
     if (v) {
-      stroke(() => { g.beginPath(); g.arc(cx, cy, v.def.fly ? 17 : 13, 0, 7); g.stroke(); }, 'rgba(255,255,255,.85)', 1.5);
-      stroke(() => line(cx - 2, cy, cx + 2, cy));
-      if (!v.def.fly) { v.muzzle(_v); const a = _v.clone(); v.aimDir(_v); const D = v.aimPoint ? a.distanceTo(v.aimPoint) : 100, q = proj(a.addScaledVector(_v, D), 0); if (q) stroke(() => { line(q.x - 9, q.y, q.x - 3, q.y); line(q.x + 3, q.y, q.x + 9, q.y); line(q.x, q.y + 3, q.x, q.y + 9); }, v.cdShell > 0 && v.def.shell ? '#f0b45a' : COL[v.team]); }
+      if (!v.def.indirecto) stroke(() => { g.beginPath(); g.arc(cx, cy, v.def.fly ? 17 : 13, 0, 7); g.stroke(); }, 'rgba(255,255,255,.85)', 1.5);
+      if (!v.def.indirecto) stroke(() => line(cx - 2, cy, cx + 2, cy));
+      if (v.def.indirecto) this._miraObus(g, v, proj, stroke, line);
+      else if (v.def.mg?.calor) {                      // calor del arma, en arco bajo la mira
+        const c = v.calor; if (c > 0.02) { g.lineCap = 'round'; stroke(() => { g.beginPath(); g.arc(cx, cy, 30, Math.PI * 0.75, Math.PI * 0.25, true); g.stroke(); }, 'rgba(255,255,255,.25)', 3); stroke(() => { g.beginPath(); g.arc(cx, cy, 30, Math.PI * 0.75, Math.PI * (0.75 - 0.5 * c), true); g.stroke(); }, v.trabada ? '#ff5146' : c > 0.7 ? '#ffae4a' : '#fff', 3); g.lineCap = 'butt'; }
+        if (v.kind === 'aa') for (const r of [38, 74]) { g.globalAlpha = 0.35; stroke(() => { g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); }, '#fff', 1); g.globalAlpha = 1; }
+      }
+      if (v.def.avion && v.volando) this._miraAvion(g, v, proj, stroke, cx, cy);
+      if (v.def.indirecto) { /* ya está */ } else if (!v.def.fly) { v.muzzle(_v); const a = _v.clone(); v.aimDir(_v); const D = v.aimPoint ? a.distanceTo(v.aimPoint) : 100, q = proj(a.addScaledVector(_v, D), 0); if (q) stroke(() => { line(q.x - 9, q.y, q.x - 3, q.y); line(q.x + 3, q.y, q.x + 9, q.y); line(q.x, q.y + 3, q.x, q.y + 9); }, v.cdShell > 0 && v.def.shell ? '#f0b45a' : COL[v.team]); }
       else { v.forward(_v); const q = proj(v.pos.clone().addScaledVector(_v, 120), 0); if (q) stroke(() => { g.beginPath(); g.moveTo(q.x - 12, q.y); g.lineTo(q.x - 4, q.y); g.lineTo(q.x, q.y + 5); g.lineTo(q.x + 4, q.y); g.lineTo(q.x + 12, q.y); g.stroke(); }, COL[v.team]); }
     } else {
       const wp = W.weapons, a = wp.adsProgress;
@@ -487,6 +517,26 @@ export class HudSystem {
       g.save(); g.translate(cx, cy); g.rotate(a); g.globalAlpha = clamp01(1 - i.life / 1.6);
       g.strokeStyle = '#ff4b3c'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, Math.min(h * 0.2, 150), -Math.PI / 2 - 0.22, -Math.PI / 2 + 0.22); g.stroke(); g.restore();
     }
+    g.globalAlpha = 1;
+  }
+
+  /** Dónde cae el obús: círculo sobre el terreno, distancia y tiempo de vuelo. */
+  _miraObus(g, v, proj, stroke, line) {
+    const P = v.destino, r = v.def.shell.r, w = this.world, listo = v.cdShell <= 0 && v.lista, col = listo ? '#fff' : '#f0b45a';
+    stroke(() => { g.beginPath(); let a = false; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2, x = P.x + Math.cos(t) * r, z = P.z + Math.sin(t) * r, q = proj({ x, y: Math.max(w.height(x, z), w.map.sea ?? -99) + 0.3, z }, 0); if (!q) { a = false; continue; } a ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); a = true; } g.stroke(); }, col, 2);
+    const q = proj(P, 0.3); if (!q) return;
+    stroke(() => { line(q.x - 7, q.y, q.x + 7, q.y); line(q.x, q.y - 7, q.x, q.y + 7); }, col, 2);
+    g.fillStyle = '#fff'; g.font = '500 14px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(`${Math.round(v.alcance)} m · ${(v.sol?.t ?? 0).toFixed(1)} s`, q.x, q.y - 34); g.shadowBlur = 0;
+  }
+
+  /** Avión: punto de caída de las bombas, acelerador y horizonte. */
+  _miraAvion(g, v, proj, stroke, cx, cy) {
+    if (v.bando === 'EFE' && v.impacto && v.mag > 0) { const q = proj(v.impacto, 0); if (q) stroke(() => { g.beginPath(); g.arc(q.x, q.y, 14, 0, 7); g.moveTo(q.x - 3, q.y); g.lineTo(q.x + 3, q.y); g.stroke(); }, '#f0b45a', 2); }
+    const x = cx - 150, y0 = cy + 60, H = 120; g.globalAlpha = 0.85;
+    stroke(() => { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 - H); g.stroke(); }, 'rgba(255,255,255,.35)', 3);
+    stroke(() => { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 - H * v.gas); g.stroke(); }, '#fff', 3);
+    g.save(); g.translate(cx, cy); g.rotate(-v.roll); stroke(() => { g.beginPath(); g.moveTo(-64, 0); g.lineTo(-40, 0); g.moveTo(40, 0); g.lineTo(64, 0); g.stroke(); }, 'rgba(255,255,255,.55)', 1.5); g.restore();
+    if (v.alt < 22 && v.vel.y < -4) { g.fillStyle = '#ff5146'; g.font = '700 22px "Saira Condensed",sans-serif'; g.fillText('Subí', cx, cy - 78); }
     g.globalAlpha = 1;
   }
 
@@ -537,10 +587,10 @@ export class HudSystem {
   }
 
   _touchSync() {
-    const v = this.war.me.vehicle, b = this.tb, k = !v ? 0 : v.def.fly ? 2 : 1;
+    const v = this.war.me.vehicle, b = this.tb, k = !v ? 0 : v.def.fija ? 3 : v.def.avion ? v.bando === 'EFE' ? 4 : 5 : v.def.fly ? 2 : 1;
     b.use.style.display = v || this.war.near ? 'block' : 'none';
     if (this._tk === k) return; this._tk = k;
-    b.use.textContent = v ? 'Bajar' : 'Subir'; b.jump.textContent = ['Saltar', 'Metralla', 'Subir'][k]; b.ads.textContent = ['Mira', 'Mira', 'Cohetes'][k]; b.cr.textContent = k === 2 ? 'Bajar' : 'Agachar';
-    for (const n of ['rl', 'nade', 'ab', 'sw']) b[n].style.display = v ? 'none' : 'block'; b.cr.style.display = k === 1 ? 'none' : 'block';
+    b.use.textContent = v ? 'Bajar' : 'Subir'; b.jump.textContent = ['Saltar', 'Metralla', 'Subir'][k] ?? ''; b.ads.textContent = ['Mira', 'Mira', 'Cohetes', 'Mira', 'Bombas', 'Misiles'][k]; b.jump.style.display = k > 2 ? 'none' : 'block'; b.cr.textContent = k === 2 ? 'Bajar' : 'Agachar';
+    for (const n of ['rl', 'nade', 'ab', 'sw']) b[n].style.display = v ? 'none' : 'block'; b.cr.style.display = k === 1 || k > 2 ? 'none' : 'block';
   }
 }

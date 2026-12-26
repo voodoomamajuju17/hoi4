@@ -43,12 +43,13 @@ const PISTOLA = {
 const V556 = { caseLen: 0.0446, rimR: 0.00495 }, V9 = { caseLen: 0.0192, rimR: 0.00478 };
 const LARGO = ['magazine', 'charging', 'bolt', 'trigger', 'selector'], CORTO = ['magazine', 'trigger', 'slide'];
 
-/** visor: [y, z, riel, radio, largo, parasol] · x: corrido al costado (lanzacohetes, el tubo queda a la derecha del ojo) */
+/** reflex: [base, z, ancho, alto, largo] (coincide con REFLEX en armas.py)
+ * visor: [y, z, riel, radio, largo, parasol] · x: corrido al costado (lanzacohetes, el tubo queda a la derecha del ojo) */
 export const ARMAS = {
   rifle: { nodos: FUSIL, boca: [0, BORE, -0.484], visor: [0.142, -0.022, RIEL, 0.0155, 0.052, 0.007], partes: LARGO, shell: V556, magLen: 0.212 },
-  lmg: { nodos: FUSIL, boca: [0, BORE, -0.526], visor: [0.142, -0.022, RIEL, 0.0155, 0.052, 0.007], partes: LARGO, shell: V556, magLen: 0.17 },
+  lmg: { nodos: FUSIL, boca: [0, BORE, -0.526], reflex: [0.1212, -0.022, 0.0486, 0.041, 0.034], partes: LARGO, shell: V556, magLen: 0.17 },
   sniper: { nodos: FUSIL, boca: [0, BORE, -0.77], visor: [0.142, -0.022, RIEL, 0.0155, 0.052, 0.007], partes: LARGO, shell: V556, magLen: 0.212 },
-  smg: { nodos: SUBFUSIL, boca: [0, BORE_S, -0.332], visor: [0.123, -0.008, RIEL_S, 0.0138, 0.044, 0.006], partes: LARGO, shell: V9, magLen: 0.192 },
+  smg: { nodos: SUBFUSIL, boca: [0, BORE_S, -0.332], reflex: [0.1066, -0.004, 0.0366, 0.031, 0.03], partes: LARGO, shell: V9, magLen: 0.192 },
   launcher: { nodos: SUBFUSIL, boca: [0, 0.07, -0.61], visor: [0.128, -0.008, 0.097, 0.0138, 0.044, 0.006], x: -0.078, partes: ['magazine', 'trigger', 'selector'], shell: V9, magLen: 0.192 },
   pistol: { nodos: PISTOLA, boca: [0, 0.036, -0.135], partes: CORTO, shell: V9, magLen: 0.108 },
 };
@@ -56,6 +57,10 @@ export const ARMAS = {
 /** Arma el visor de `id`: devuelve la pieza (a construir por el viewmodel) y sus datos ópticos. */
 export function armarVisor(id) {
   const asm = new Assembly(id + '-visor'), A = ARMAS[id];
+  if (A.reflex) {                              // visor abierto sobre un alza: tapa menos que el tubo
+    const [y, z, w, h, len] = A.reflex, o = buildMiniReflex(asm, { w, h, len, y, z, fino: true, matBody: 'alu_fine' });
+    return { asm, optica: o, x: 0, sight: [0, y + h * 0.56, z + len * 0.14] };
+  }
   if (id === 'pistol') {                       // va sobre la corredera: el espacio es el de ella
     const slideH = 0.0248, y = slideH * 0.5 + 0.0018;
     const o = buildMiniReflex(asm, { w: 0.0246, h: 0.021, len: 0.0455, y, z: 0.014, matBody: 'alu_fine' });
