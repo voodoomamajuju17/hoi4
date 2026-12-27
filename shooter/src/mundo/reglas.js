@@ -16,7 +16,7 @@ export const BATALLA = { costa: 'estrecho', nieve: 'paso', ciudad: 'punta', desi
 const URBANO = new Set(['ciudad', 'puerto']);
 export const ORDENES = 4, TURNOS = 25, DOMINIO = 18, PACTO = 6, ANA = 'ANA';
 /** Lo que cuesta cada cosa: industria, gente y combustible. */
-export const PRECIO = { inf: [1, 3, 0], mot: [3, 2, 0], tan: [5, 1, 1], art: [4, 1, 0], avi: [5, 1, 2], flo: [6, 1, 1], uni: [9, 2, 2], bun: [4, 0, 0], aa: [3, 0, 0], fab: [9, 0, 0], hos: [5, 2, 0] };
+export const PRECIO = { inf: [1, 3, 0], mot: [3, 2, 0], tan: [5, 1, 1], art: [4, 1, 0], avi: [5, 1, 2], flo: [6, 1, 1], uni: [7, 2, 2], bun: [4, 0, 0], aa: [3, 0, 0], fab: [9, 0, 0], hos: [5, 2, 0] };
 export const EDIFICIOS = { fab: { n: 'Fábrica', d: '+2 de industria por turno', max: 1 }, hos: { n: 'Hospital', d: 'Salva a la mitad de la infantería que cae acá o al lado', max: 1 } };
 export const RECURSO = ['industria', 'gente', 'combustible'];
 

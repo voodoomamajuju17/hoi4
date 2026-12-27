@@ -104,7 +104,7 @@ Una batalla se puede jugar con ejércitos: hasta 8 unidades por bando, y lo que 
 | Artillería | Cuatro andanadas si atacás; un obús fijo si defendés |
 | Aviación | Un avión, una nave donde entran, sus repuestos y 20 refuerzos |
 | Flota | Cinco andanadas desde el mar, solo en la costa |
-| Unidad única | La bestia de la facción. Una sola |
+| Unidad única | 40 refuerzos y la bestia de la facción. Una sola |
 | Búnker, antiaéreo | Solo del que defiende. El búnker suma 20 refuerzos |
 
 Entran hasta 4 tanques y 3 exploradores a la vez por bando; el resto espera en la base. Cuando se terminan los repuestos, ese vehículo no vuelve. El que defiende empieza con los tres puntos más cercanos a su base. El rival usa su artillería y su flota, y te avisa el silbido.
@@ -119,7 +119,7 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 - **Cada territorio** aguanta hasta 8 unidades, más búnkeres y antiaéreos. La fábrica suma industria y el hospital salva infantería. Lo que hay en el territorio es lo que aparece en la batalla, de los dos lados.
 - **El mar** se cruza con flota. Alta Mar no la necesita.
 - **Atacar gasta combustible**: uno por cada blindado, cada aviación y la unidad única.
-- **La unidad única** cuesta 9 de industria, 2 de gente y 2 de combustible. Cada facción puede tener una a la vez.
+- **La unidad única** cuesta 7 de industria, 2 de gente y 2 de combustible. Cada facción puede tener una a la vez.
 - **La fortaleza** cuida la capital de su dueña: vale por un búnker más. Con dos de infantería en un territorio vecino se le puede dar un **golpe**: se juega el sabotaje. Si sale, cae la mitad de la guarnición y por 6 turnos no hay fortaleza. Los rivales también lo intentan con la tuya.
 - **Las anarquías** son los territorios grises: tienen una guarnición que se repone de a poco, y nunca atacan ni se mueven.
 - **Los pactos** duran 6 turnos. Se pueden romper, pero por 8 turnos nadie firma con vos.
@@ -150,7 +150,7 @@ En cada turno:
 | Bajas y rescates de tu escuadrón | Ascienden, y apuntan y aguantan mejor |
 | Uno de los tuyos muere demasiadas veces sin que lo levanten | Pierde la próxima batalla y entra un suplente |
 
-Entran 4 de suministros por turno, 2 por cada frente propio, 2 por ganar y 2 por el objetivo extra. Infantería cuesta 2, motorizada 3, blindados 4, artillería 3, aviación 4, flota 5, unidad única 9, búnker 3 y antiaéreo 2.
+Entran 4 de suministros por turno, 2 por cada frente propio, 2 por ganar y 2 por el objetivo extra. Infantería cuesta 2, motorizada 3, blindados 4, artillería 3, aviación 4, flota 5, unidad única 7, búnker 3 y antiaéreo 2.
 
 Con los tres frentes en la mano se juega el final en la Dialéctica: el Imperio la asalta, la Comuna la defiende. Ahí adentro pesa sobre todo la infantería que mandes. Si perdés los tres, queda una última batalla. Si perdés la guerra, podés repetir esa batalla. Una campaña empezada antes de los ejércitos sigue: conserva frentes y escuadrón, y recibe una tropa según cómo venía.
 

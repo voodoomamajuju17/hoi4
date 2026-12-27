@@ -21,7 +21,7 @@ export const FRENTES = {
 };
 const IDS = Object.keys(FRENTES);
 /** Lo que cuesta cada unidad y cada obra, en suministros. */
-export const PRECIO = { inf: 2, mot: 3, tan: 4, art: 3, avi: 4, flo: 5, uni: 9, bun: 3, aa: 2 };
+export const PRECIO = { inf: 2, mot: 3, tan: 4, art: 3, avi: 4, flo: 5, uni: 7, bun: 3, aa: 2 };
 export const COMPRAS = {
   entrenar: { n: 'Adiestramiento', costo: 4, d: 'Los tuyos apuntan y reaccionan mejor por el resto de la guerra' },
   infiltrar: { n: 'Infiltrados', costo: 3, d: 'Arrancás con una sala de la fortaleza ya tomada' },

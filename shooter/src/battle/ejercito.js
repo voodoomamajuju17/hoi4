@@ -14,7 +14,7 @@ export const UNIDADES = {
   art: { n: 'Artillería', uno: 'una de artillería', max: 3, d: 'Atacando, 4 andanadas. Defendiendo, un obús fijo' },
   avi: { n: 'Aviación', uno: 'una de aviación', max: 2, d: '20 refuerzos, un avión y una nave de apoyo, con sus repuestos' },
   flo: { n: 'Flota', uno: 'una flota', max: 2, d: '5 andanadas pesadas desde el mar. Solo en la costa' },
-  uni: { n: 'Unidad única', uno: 'la unidad única', max: 1, d: 'La bestia de la facción. Entra con la batalla empezada' },
+  uni: { n: 'Unidad única', uno: 'la unidad única', max: 1, d: '40 refuerzos y la bestia de la facción, que entra con la batalla empezada' },
 };
 export const OBRAS = {
   bun: { n: 'Búnkeres', uno: 'un búnker', max: 3, d: 'Un búnker con su trinchera, y 20 refuerzos' },
@@ -41,7 +41,7 @@ export function enPalabras(E) {
   const L = [...U, ...O].filter((k) => E?.[k]).map((k) => `${E[k]} ${E[k] > 1 ? P[k] ?? N[k] : N[k]}`); return L.length ? L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L.at(-1) : L[0] : 'nada';
 }
 
-export const refuerzos = (E, defiende = false) => BASE + 35 * (E.inf ?? 0) + 15 * (E.mot ?? 0) + 20 * (E.avi ?? 0) + (defiende ? 20 * (E.bun ?? 0) : 0);
+export const refuerzos = (E, defiende = false) => BASE + 35 * (E.inf ?? 0) + 15 * (E.mot ?? 0) + 20 * (E.avi ?? 0) + (E.uni ? 40 : 0) + (defiende ? 20 * (E.bun ?? 0) : 0);
 
 /**
  * Lo que hay en el campo. `E` = { [bando]: ejército }, `defiende` el bando que está en su casa (o null si es un encuentro).
@@ -80,7 +80,7 @@ export function bajas(E, r) {
 }
 
 /* Cuánto pesa cada cosa en refuerzos equivalentes. Sale de comparar batallas de bots. */
-const PESO = { tan: 50, mot: 8, avi: 14, art: 16, obus: 5, flo: 22, bun: 5, aa: 5, uni: 60 };
+const PESO = { tan: 50, mot: 8, avi: 14, art: 16, obus: 5, flo: 22, bun: 5, aa: 5, uni: 25 };
 export function fuerza(E, mapa, defiende = false, contra = null) {
   let f = refuerzos(E, defiende); const p = PESO;
   f += p.tan * Math.min(E.tan ?? 0, 4) + p.tan * 0.4 * Math.max(0, (E.tan ?? 0) - 4) + p.mot * (E.mot ?? 0) + (E.uni ? p.uni : 0);
