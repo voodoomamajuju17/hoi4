@@ -55,7 +55,7 @@ export function aCampo(E, mapa, defiende = null) {
       tickets: refuerzos(e, d),
       campo: { tanque: Math.min(4, e.tan ?? 0), explorador: Math.min(3, e.mot ?? 0), nave, avion: e.avi ?? 0, bestia: e.uni ? 1 : 0 },
       vidas: { tanque: 2 * (e.tan ?? 0), explorador: 2 * (e.mot ?? 0), nave: nave * 2 * (e.avi ?? 0), avion: 2 * (e.avi ?? 0), bestia: e.uni ? 1 : 0 },
-      art: d && !mapa.startsWith('cap_') ? 0 : 4 * (e.art ?? 0),        // en su capital no hay obuses: la artillería tira desde atrás mar: COSTA.has(mapa) ? 5 * (e.flo ?? 0) : 0,
+      art: d && !mapa.startsWith('cap_') ? 0 : 4 * (e.art ?? 0), mar: COSTA.has(mapa) ? 5 * (e.flo ?? 0) : 0,        // en su capital no hay obuses: la artillería tira desde atrás
       obras: d ? { bun: e.bun ?? 0, aa: e.aa ?? 0, obus: e.art ?? 0 } : { bun: 0, aa: 0, obus: 0 },
     };
   }

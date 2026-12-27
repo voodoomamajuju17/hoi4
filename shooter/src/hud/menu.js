@@ -67,7 +67,7 @@ export const HUDMENU = {
     for (const i of document.querySelectorAll('#menu img')) i.onerror = () => { i.style.visibility = 'hidden'; };
     $('oS').onchange = (e) => { S.skill = e.target.value; store.set('skill', S.skill); };
     $('oN').onchange = (e) => { S.size = +e.target.value; store.set('tam', S.size); };
-    S.fort = store.get('fort', 'suya'); $('oF').onchange = (e) => { S.fort = e.target.value; store.set('fort', S.fort); if (S.map === 'fortaleza') this._loading('Abriendo el hangar', () => { this._attract(); this._menuSync(); }); else if (this._esCap()) this._pickMap('capital'); };
+    S.fort = store.get('fort', 'suya'); $('oF').onchange = (e) => { S.fort = e.target.value; store.set('fort', S.fort); if (S.map === 'fortaleza') this._conModelos([S.team, S.rival], 'Abriendo el hangar', () => { this._attract(); this._menuSync(); }); else if (this._esCap()) this._pickMap('capital'); };
     $('oC').value = S.cielo = CIELOS[store.get('cielo', 'mapa')] ? store.get('cielo', 'mapa') : 'azar'; $('oC').onchange = (e) => { S.cielo = e.target.value; store.set('cielo', S.cielo); if (S.cielo !== 'azar') this._loading('Esperando el tiempo justo', () => { this._attract(); this._menuSync(); }); };
     $('oQ').onchange = (e) => { store.set('q', e.target.value); this._quality(e.target.value); };
     $('play').onclick = () => (this.modo === 'camp' ? this._campEntra() : this.modo === 'mundo' ? this._muEntra() : this._begin());
@@ -180,7 +180,8 @@ export const HUDMENU = {
     if (id === this.world.map.id) { this.sel.map = id; return this._menuSync(); }
     this.sel.map = id; this._menuSync();
     if (this._esCap()) return this._conModelos([this.sel.team, this.sel.rival], 'Viajando a ' + CAPITAL[id.slice(4)].n, () => { if (this.sel.map !== id) return; this._attract(); this._menuSync(); }, { map: id });
-    this._loading('Viajando a ' + MAPS.find((m) => m.id === id).name, () => { this._attract(); this._menuSync(); });
+    const ir = () => { if (this.sel.map !== id) return; this._attract(); this._menuSync(); }, va = 'Viajando a ' + MAPS.find((m) => m.id === id).name;
+    if (id === 'fortaleza') this._conModelos([this.sel.team, this.sel.rival], va, ir); else this._loading(va, ir);      // la fortaleza que se ve es la elegida: hacen falta sus modelos
   },
   _attract() {
     this.attract = true; const M = this.war.modelos, S = this.sel, dos = [S.team, S.rival].every((t) => M.tiene(t)) ? [S.team, S.rival] : [...bandos()]; this._viste(this._miBando());

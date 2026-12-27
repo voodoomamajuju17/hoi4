@@ -48,7 +48,7 @@ export const HUDCAPITAL = {
   _tomaAviso({ que, n, de, cayo, sigue, sitio, quien, v, punto }) {
     if (!this._live() || this.screen === 'cine') return; const W = this.war, S = W.cap, D = S.D, T = D.final, me = W.me, ataco = me.team === S.A, M = S.def.D, b = (t, s, c, seg) => { this.banner(t, s, c); if (seg) this._bT = seg; }, nota = (text) => this.note({ text });
     const ids = () => { const L = this._tomaAbiertos(); return L.join(' y '); };
-    if (que === 'empieza') b(ataco ? `A la toma ${deCap(S.F)}` : `En defensa ${deCap(S.F)}`, `${ataco ? 'Primera etapa' : 'Vienen por la primera etapa'}: ${D.etapas[0]}. ${ataco ? `El punto que sostengas ${CAP.asegura} segundos queda asegurado.` : `El punto que sostengan ${CAP.asegura} segundos ya no se recupera.`}`, S.F, 6);
+    if (que === 'empieza') b(ataco ? `A la toma ${deCap(S.F)}` : `En defensa ${deCap(S.F)}`, ataco ? `Primero, A y B. Sostené un punto ${CAP.asegura} segundos y queda asegurado.` : `Vienen por A y B. Lo que sostengan ${CAP.asegura} segundos no se recupera.`, S.F, 6);
     else if (que === 'etapa') b(`Cayó: ${cayo}`, ataco ? `Ahora ${sigue}: ${ids()}. Llegaron refuerzos.` : `Retrocedan a ${ids()}: ${sigue}.`, S.A, 5.5);
     else if (que === 'seguro') b(`${punto.id} asegurado`, ataco ? `Falta ${ids()}` : `Queda ${ids()}`, S.A);
     else if (que === 'final') b(D.etapas[2], ataco ? T.pide : T.cuida, S.A, 6.5);

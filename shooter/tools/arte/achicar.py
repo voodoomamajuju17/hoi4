@@ -1,13 +1,13 @@
 """Fotos de los mapas a webp y portada con las diez facciones, a partir de lo que sacan mapas.cjs y retratos.cjs.
    python3 tools/arte/achicar.py mapas carpeta public/arte      carpeta/<mapa>_<fase>.png  ->  <mapa>.webp
    python3 tools/arte/achicar.py portada fondo.png public/arte  usa public/arte/<FAC>.webp ->  portada.webp"""
-import sys, glob, os
+import sys, glob, os, re
 from PIL import Image, ImageEnhance, ImageFilter, ImageChops
 
 que, ent, sal = sys.argv[1:4]
 if que == 'mapas':
     for f in sorted(glob.glob(f'{ent}/*.png')):
-        m = os.path.basename(f).split('_')[0]
+        m = re.sub(r'(_[\d.]+)?\.png$', '', os.path.basename(f))
         im = Image.open(f).convert('RGB').point(lambda v: int(255 * (v / 255) ** .8))
         ImageEnhance.Color(im).enhance(1.12).save(f'{sal}/{m}.webp', quality=78, method=6)
         print(m, os.path.getsize(f'{sal}/{m}.webp') // 1024, 'KB')

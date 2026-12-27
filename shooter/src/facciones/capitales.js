@@ -66,7 +66,7 @@ export const CAPITAL = {
     gana: 'El núcleo se apagó para no fundirse. Por primera vez en años, alguien tiene que decidir a mano.', aguanta: 'Temperatura normal. La asamblea sigue mañana a las nueve.',
   },
   ZAL: {
-    vuelve: .92, k: 1.1, n: 'Londres', g: 'f', lema: 'Dios y el Rey, en ese orden', etapas: ['Docklands y Peckham', 'Horse Guards y Whitehall', 'El Palacio'],
+    vuelve: .8, k: 1.05, n: 'Londres', g: 'f', lema: 'Dios y el Rey, en ese orden', etapas: ['Docklands y Peckham', 'Horse Guards y Whitehall', 'El Palacio'],
     final: { tipo: 'campanas', n: 12, cada: 5.6, mira: [118, 34, 0], sitios: [], pide: 'Aguantá frente al Palacio: a la duodécima campanada, el Rey capitula', cuida: 'Recuperá la plaza antes de la duodécima campanada' },
     defensa: { t: 'lluvia', n: 'El dirigible pasa', d: 'El dirigible de la corona suelta bombas sobre las calles donde se junta el ataque.', cada: 60, tiros: 7, r: 14, dirigible: true },
     gana: 'Doce campanadas y silencio. El Rey firma con la pluma del abuelo.', aguanta: 'El reloj no se paró. Té a las cinco.',
