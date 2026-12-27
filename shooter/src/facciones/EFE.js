@@ -3,11 +3,11 @@ import { clamp } from '../battle/noise.js';
 const LUZ = 0x6bff3a;
 const FIJA = { torre: 'torre', canon: 'canon', culata: 'culata', luz: LUZ };
 const NIVELES = [
-  { at: 5, name: 'Fundiciones de Bioacero', text: 'blindaje +6 %' },
-  { at: 10, name: 'Industria del Bioacero', text: 'blindaje +11 % y curación' },
+  { at: 5, name: 'Fundiciones de Bioacero', text: 'blindaje +8 %' },
+  { at: 10, name: 'Industria del Bioacero', text: 'blindaje +13 % y curación' },
   { at: 15, name: 'Armadura Viviente', text: 'blindaje +18 % y curación rápida' },
 ];
-const BLINDAJE = [0, 0.06, 0.11, 0.18];
+const BLINDAJE = [0, 0.08, 0.13, 0.18];
 const APELLIDOS = ['Quiroga', 'Mansilla', 'Oyarzún', 'Barría', 'Vera', 'Cárcamo', 'Sosa', 'Paredes', 'Ibarra', 'Mamani', 'Ledesma', 'Funes', 'Cayún', 'Ojeda', 'Rivas', 'Aguilar', 'Lucero', 'Bórquez', 'Godoy', 'Muñoz', 'Arce'];
 
 export const EFE = {
@@ -59,13 +59,13 @@ export const EFE = {
 
   /** Bioacero: sube con el tiempo, más rápido con un vivero, y endurece a toda la tropa. */
   sistema: (war, t) => ({
-    value: war.cond?.bio ?? (war.ejer ? 2.5 : 0), tier: 0, rate: 0, marcas: [0.25, 0.5, 0.75],
+    value: war.cond?.bio ?? (war.ejer ? 4 : 0), tier: 0, rate: 0, marcas: [0.25, 0.5, 0.75],
     get cura() { return this.tier; },
     dano() { return 1 - BLINDAJE[this.tier]; }, danoVeh() { return 1 - this.tier * 0.06; },
     paso(dt) {
       const viv = war.flags.find((f) => f.kind === 'vivero');
       let r = viv ? (viv.owner === t ? 0.03 * (war.world.map.bioRate ?? 1) : -0.006) : 0.01;
-      r += war.held[t] * 0.008; this.rate = r; this.value = clamp(this.value + r * dt, 0, 20);
+      r += 0.006 + war.held[t] * 0.008; this.rate = r; this.value = clamp(this.value + r * dt, 0, 20);
       const n = this.value >= 15 ? 3 : this.value >= 10 ? 2 : this.value >= 5 ? 1 : 0; if (n === this.tier) return;
       const sube = n > this.tier; this.tier = n;
       war.brilla(t, [1.4, 3, 5.5, 9][n], [1.6, 3, 5, 8][n], [0.7, 1.4, 2.4, 3.6][n]);
