@@ -438,7 +438,7 @@ export class WarSystem {
     if (t.vehicle) t.vehicle.saca(t);
     t.die();
     if (inV) t.view.mesh.visible = false;
-    t.respawnT = (6 + this.rnd() * 5) * this._demora(t); t.auxilia = null;
+    t.respawnT = (6 + this.rnd() * 5) * this._demora(t); if (this.cap) this._ola(t); t.auxilia = null;
     this._scoreKill(t, by, how, head);
     const jefe = !!t.caudillo; if (jefe) this._cauCae(t, by);
     if (!inV && !t.unico && !jefe && this._puedeCaer(t, how)) { t.caido = { t: 0, k: 0, x: t.pos.x, y: t.pos.y, z: t.pos.z, desc: t.descontado }; if (t.squad.mia) this._contesta('cae', '', t, 0.8); } else if (t.squad.mia) this._contesta('muerto', t.name, null, 0.6);

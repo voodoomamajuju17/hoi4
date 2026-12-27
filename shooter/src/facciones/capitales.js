@@ -12,37 +12,37 @@
  */
 export const CAPITAL = {
   EFE: {
-    vuelve: 1.2, k: 1.15, n: 'Buenos Aires', g: 'f', lema: 'La ciudad del agua no se rinde', etapas: ['La 9 de Julio', 'Camino a la Plaza', 'El Palacio del Agua'],
+    vuelve: 1.1, k: 1.15, n: 'Buenos Aires', g: 'f', lema: 'La ciudad del agua no se rinde', etapas: ['La 9 de Julio', 'Camino a la Plaza', 'El Palacio del Agua'],
     final: { tipo: 'llaves', T: 7, mira: [84, 26, 12], sitios: [{ id: 'k1', n: 'Compuerta central', x: 74, z: 18 }, { id: 'k2', n: 'Compuerta norte', x: 108, z: -72 }, { id: 'k3', n: 'Compuerta sur', x: 108, z: 53 }], verbo: 'Cerrar la compuerta', haciendo: 'Cerrando la compuerta', hecho: 'Compuerta cerrada', pide: 'Cerrá las tres compuertas del Palacio', cuida: 'Que no cierren las compuertas' },
     defensa: { t: 'agua', n: 'Crece el acuífero', d: 'El Imperio suelta el agua por las calles bajas: el que ataca avanza a los tumbos.', cada: 62, dura: 13 },
     gana: 'Las cascadas se callaron y sonaron las campanas. Buenos Aires se entrega.', aguanta: 'El agua sigue corriendo. La Plaza de Mayo canta.',
   },
   NAS: {
-    vuelve: .88, n: 'Cusco', g: 'm', lema: 'Inti mira', etapas: ['Sacsayhuamán y San Blas', 'La Haukaypata', 'El Qorikancha'],
+    vuelve: .84, k: 1.0, n: 'Cusco', g: 'm', lema: 'Inti mira', etapas: ['Sacsayhuamán y San Blas', 'La Haukaypata', 'El Qorikancha'],
     final: { tipo: 'llaves', T: 7, mira: [112, 34, 0], sitios: [{ id: 'k1', n: 'Espejo del poniente', x: 68, z: 0 }, { id: 'k2', n: 'Espejo del norte', x: 100, z: -46 }, { id: 'k3', n: 'Espejo del sur', x: 100, z: 46 }], verbo: 'Girar el espejo', haciendo: 'Girando el espejo', hecho: 'Espejo girado', pide: 'Girá los tres espejos para apagar el disco', cuida: 'Que no toquen los espejos' },
     defensa: { t: 'rayo', n: 'El Rayo de Inti', d: 'El disco junta la luz y quema una calle entera. Cuando brille, buscá sombra.', cada: 58 },
     gana: 'El disco se apagó a pleno día. El Sapa Inti baja la escalinata sin corona.', aguanta: 'Inti sigue arriba. El Qorikancha arde de luz.',
   },
   FCU: {
-    vuelve: .48, k: .9, n: 'Nueva York', g: 'f', lema: 'Todo tiene precio', etapas: ['El puente', 'Times Square y Wall Street', 'La Bolsa'],
+    vuelve: .52, k: .95, n: 'Nueva York', g: 'f', lema: 'Todo tiene precio', etapas: ['El puente', 'Times Square y Wall Street', 'La Bolsa'],
     final: { tipo: 'medidor', T: 4, ritmo: 0.36, meta: 51, unidad: '%', que: 'de las acciones', mira: [112, 40, 0], sitios: [{ id: 'k1', n: 'Terminal 1', x: 85, z: -27 }, { id: 'k2', n: 'Terminal 2', x: 85, z: 27 }, { id: 'k3', n: 'Terminal 3', x: 139, z: -27 }, { id: 'k4', n: 'Terminal 4', x: 139, z: 27 }], verbo: 'Entrar en la terminal', haciendo: 'Comprando acciones', hecho: 'Terminal tomada', vuelve: 'Echarlos de la terminal', pide: 'Tomá las terminales y juntá el 51 % de las acciones', cuida: 'Recuperá las terminales antes de que lleguen al 51 %' },
     defensa: { t: 'gente', n: 'Contrato de urgencia', d: 'La ciudad paga y llegan contratistas: sus caídos vuelven en el acto y suman refuerzos.', cada: 74, suma: 0.05 },
     gana: 'Cincuenta y uno por ciento. La Gran Manhattan cambió de dueño sin que cerrara la rueda.', aguanta: 'La oferta fue rechazada. La campana de cierre la toca la Unión.',
   },
   HSN: {
-    vuelve: .58, k: .95, n: 'Singapur', g: 'f', lema: 'El mar cobra sus deudas', etapas: ['Barrio Chino y Clarke Quay', 'El río', 'La Cámara de Compensación'],
+    vuelve: .53, k: .95, n: 'Singapur', g: 'f', lema: 'El mar cobra sus deudas', etapas: ['Barrio Chino y Clarke Quay', 'El río', 'La Cámara de Compensación'],
     final: { tipo: 'llaves', T: 5.5, mira: [114, 30, 0], sitios: [{ id: 'k1', n: 'Amarra noroeste', x: 97, z: -16 }, { id: 'k2', n: 'Amarra suroeste', x: 97, z: 16 }, { id: 'k3', n: 'Amarra noreste', x: 131, z: -16 }, { id: 'k4', n: 'Amarra sureste', x: 131, z: 16 }], verbo: 'Cortar la amarra', haciendo: 'Cortando la amarra', hecho: 'Amarra cortada', pide: 'Cortá las cuatro amarras de la flota', cuida: 'Que no corten las amarras' },
     defensa: { t: 'lluvia', n: 'Andanada de la flota', d: 'Los barcos amarrados tiran por encima de los techos. Si suena la bocina, no te quedes quieto.', cada: 56, tiros: 9, r: 17, bocina: true },
     gana: 'La flota se va con la corriente y el faro se apagó. No queda nada que compensar.', aguanta: 'El faro sigue girando. Las cuentas cierran.',
   },
   ZJP: {
-    vuelve: .38, k: .8, n: 'Tokio', g: 'm', lema: 'El acero recuerda', etapas: ['Shibuya y el santuario', 'El Gran Torii y Akihabara', 'El dique de Yokosuka'],
+    vuelve: .5, k: .96, n: 'Tokio', g: 'm', lema: 'El acero recuerda', etapas: ['Shibuya y el santuario', 'El Gran Torii y Akihabara', 'El dique de Yokosuka'],
     final: { tipo: 'jefe', quien: 'bestia', aguante: 2.4, x: 98, z: 0, yaw: Math.PI / 2, mira: [116, 24, 0], pide: 'El mecha del Shogun salió del dique: hay que derribarlo', cuida: 'Cubrí al mecha del Shogun' },
     defensa: { t: 'ojos', n: 'Enjambre de drones', d: 'Los drones de la ciudad marcan a todos los que atacan y afinan la puntería de la guardia.', cada: 54, dura: 11, punteria: true },
     gana: 'Cayó el mecha y atrás se vino abajo el gigante del dique. El Shogun ordena envainar.', aguanta: 'El mecha vuelve caminando a su dique. Tokio prende las luces.',
   },
   SHD: {
-    vuelve: 1.55, k: 1.3, n: 'Pekín', g: 'm', lema: 'La armonía se mantiene', etapas: ['La Puerta del Sur y los hutong', 'La Avenida de la Armonía', 'La Gran Represa'],
+    vuelve: 1.05, k: 1.1, n: 'Pekín', g: 'm', lema: 'La armonía se mantiene', etapas: ['La Puerta del Sur y los hutong', 'La Avenida de la Armonía', 'La Gran Represa'],
     final: { tipo: 'llaves', T: 9, mira: [106, 26, 0], sitios: [{ id: 'k1', n: 'Turbina norte', x: 92, z: -37 }, { id: 'k2', n: 'Turbina sur', x: 92, z: 37 }], verbo: 'Abrir la turbina', haciendo: 'Abriendo la turbina', hecho: 'Turbina abierta', pide: 'Abrí las dos turbinas para vaciar la represa', cuida: 'Que no abran las turbinas' },
     defensa: { t: 'agua', n: 'Vertido controlado', d: 'La represa abre un vertedero y el agua corre por las avenidas: el que ataca queda en el barro.', cada: 66, dura: 14 },
     gana: 'El agua bajó por el canal y apagó las pantallas una por una. El Directorio firma.', aguanta: 'La represa sigue cerrada. Las pantallas dicen que hoy no pasó nada.',
@@ -54,7 +54,7 @@ export const CAPITAL = {
     gana: 'Seiscientos uno. El Congreso votó la paz y nadie discute un voto en Lagos.', aguanta: 'La moción no pasó. Se baila en Balogun.',
   },
   NRE: {
-    vuelve: 1.25, k: 1.4, n: 'Roma', g: 'f', lema: 'Senatus Populusque Romanus', etapas: ['El Arco y el acueducto', 'El Foro y el mercado', 'El Nuevo Coliseo'],
+    vuelve: .95, k: 1.22, n: 'Roma', g: 'f', lema: 'Senatus Populusque Romanus', etapas: ['El Arco y el acueducto', 'El Foro y el mercado', 'El Nuevo Coliseo'],
     final: { tipo: 'jefe', quien: 'hombre', nombre: 'Prefecto Cayo Druso', guardia: 5, x: 116, z: 0, yaw: Math.PI / 2, mira: [104, 14, 0], pide: 'El Prefecto salió a la arena: hay que vencerlo', cuida: 'Que no caiga el Prefecto' },
     defensa: { t: 'animo', n: 'Ruge el Coliseo', d: 'La multitud grita y se oye en toda Roma: los que defienden corren más y tiran mejor.', cada: 60, dura: 11 },
     gana: 'El Prefecto dejó el gladio en la arena. El público, de pie, no sabe a quién aplaudir.', aguanta: 'Pulgar arriba. Roma sigue siendo Roma.',

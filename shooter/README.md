@@ -100,6 +100,8 @@ Se pelea en tres etapas. Los puntos de la próxima están cerrados hasta que cae
 
 Con cada etapa que cae, al que ataca le llega un 20 % más de refuerzos, y a la dueña un 10 %. Tener más puntos acá no le saca refuerzos a nadie. Gana el que ataca si cumple el final o deja a la dueña sin refuerzos. Gana la dueña si al que ataca se le acaban. Dos minutos después de empezar el final, la dueña empieza a perder refuerzos de a poco.
 
+En la última etapa los que atacan vuelven en oleadas, y la dueña no se encierra: dos escuadrones salen a cortar el paso. Si la sede aguanta más de dos minutos, a la dueña le cuesta cada vez más traer gente.
+
 Hasta que cae la sede, cada tanto la ciudad **se defiende** sola.
 
 | Capital | De quién | El final | La defensa |

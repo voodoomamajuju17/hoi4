@@ -15,7 +15,7 @@ import { Y0 } from './capitales/urbe.js';
  * Lo que cae queda cerrado y da refuerzos a los dos. No hay desgaste por puntos: el que ataca pierde si se queda sin refuerzos.
  * Mientras tenga la sede, la ciudad se defiende sola cada tanto. Se mezcla con WarSystem; el estado vive en `war.cap`.
  */
-export const CAP = { gente: 1.08, asegura: 40, tregua: 120, sangra: 2.6, ataca: 0.2, dueña: 0.1, afloja: 0.05, estorbo: 0.66 };
+export const CAP = { gente: 0.98, asegura: 40, ola: 13, asedio: 120, tregua: 120, sangra: 2.6, ataca: 0.2, dueña: 0.1, afloja: 0.05, estorbo: 0.66 };
 const ETAPA = { A: 0, B: 0, C: 1, D: 1, E: 2 };
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _q = { x: 0, z: 0 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -68,7 +68,7 @@ export const TOMA = {
     this._capDefensa(dt); if ((S.ordenT -= dt) < 0) { S.ordenT = 0.5; this._capOrdenes(); } if (animate) this._capVe(dt);
   },
   _capAvanza(L) {
-    const S = this.cap; for (const f of L) f.cerrado = true; const n = S.etapa++;
+    const S = this.cap; for (const f of L) f.cerrado = true; const n = S.etapa++; S.tE = this.time;
     refuerza(this, S.A, Math.round(S.T0[S.A] * CAP.ataca)); refuerza(this, S.Q, Math.round(S.T0[S.Q] * CAP.dueña));
     for (const f of this.flags) if (f.etapa === S.etapa) f.cerrado = false; for (const q of this.squads) q.until = Math.min(q.until, this.time + this.rnd() * 1.5);
     if (S.etapa > 2) return this._capAbreFinal();
@@ -179,12 +179,16 @@ export const TOMA = {
     for (const o of S.sitios) { if (o.quien?.isPlayer && o.vivo > 0) continue; if (T.tipo === 'llaves') { if (!o.hecho) for (const s of cerca(S.A, o.id, 1)) da(s, o); } else if (o.due !== S.A) for (const s of cerca(S.A, o.id, 1)) da(s, o); else for (const s of cerca(S.Q, o.id, 2)) da(s, o); }
     for (const s of this.soldiers) if (s.tarea && !ya.has(s)) s.tarea = null;
   },
+  /** Contra la sede se vuelve en oleadas: de a uno no entra nadie. */
+  _ola(s) { const S = this.cap; if (S.etapa >= 2 && s.team === S.A && s.isBot) s.respawnT = Math.ceil((this.time + s.respawnT) / CAP.ola) * CAP.ola - this.time + this.rnd() * 1.4; },
+  /** Si la sede aguanta mucho, a la dueña le cuesta cada vez más traer gente. */
+  _asedio() { const S = this.cap; return S.etapa >= 2 ? 1 + 1.2 * clamp01((this.time - (S.tE ?? this.time) - CAP.asedio) / 180) : 1; },
   /** Objetivo de cada escuadrón: los puntos de la etapa, o los sitios del final. */
   _metaCap(sq) {
     const S = this.cap, t = sq.team, ataca = t === S.A, mios = this.squads.filter((q) => q.team === t), i = mios.indexOf(sq), m = sq.members.find((s) => s.alive), { x, z } = m?.pos ?? this.world.map.bases[t], nav = this.world.nav; let g = null;
     const elige = (L, peso) => { let b = null, bs = -1e9; for (const f of L) { const s = peso(f) - Math.min(nav.dist(f.id, x, z), 600) * 0.16 - mios.filter((q) => q !== sq && q.goal === f.id).length * 30 + this.rnd() * 28; if (s > bs) { bs = s; b = f.id; } } return b; };
     if (sq.jefe) g = 'jefe';
-    else if (S.fase === 'final' && S.D.final.tipo === 'jefe') g = 'jefe';
+    else if (S.fase === 'final' && S.D.final.tipo === 'jefe') g = ataca || i % 5 !== 3 || sq.members.some((s) => s.isPlayer) ? 'jefe' : 'D';
     else if (S.fase === 'final' && S.sitios.length) {
       const L = S.sitios.map((o) => this.flagById[o.id]);
       if (S.D.final.tipo === 'llaves') g = elige(L.filter((f) => !f.cap.hecho), (f) => f.cap.k * 40);
@@ -193,6 +197,8 @@ export const TOMA = {
       const L = this.flags.filter((f) => !f.cerrado); if (L.length) g = elige(L, (f) => (f.owner !== t ? 50 : f.contested || f.count[other(t)] > 0 ? 45 : 0) + (ataca ? 0 : f.prog > -0.95 ? 20 : 0));
       // la dueña guarda algo en la sede cuando ya está cerca
       if (!ataca && S.etapa === 1 && i > 1 && i % 4 === 3) g = 'E';
+      // en la última no se encierran todos en la sede: algunos salen a cortarle el paso al que llega
+      if (!ataca && S.etapa === 2 && S.fase === 'etapas' && !sq.members.some((s) => s.isPlayer)) { if (i % 5 === 1) g = 'C'; else if (i % 5 === 3) g = 'D'; }
     }
     sq.goal = g ?? this.flags[Math.min(4, S.etapa * 2)].id; sq.until = this.time + 8 + this.rnd() * 8; const r = this.rnd(); sq.ruta = r < 0.4 ? 'n' : r < 0.8 ? 's' : null;
   },

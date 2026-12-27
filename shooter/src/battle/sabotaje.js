@@ -132,7 +132,7 @@ export const SABOTAJE = {
     if (this.tickets[this.sab.ataca] <= 0 && !this.soldiers.some((s) => s.alive && s.team === this.sab.ataca)) this._gana(this.sab.defiende, 'refuerzos');
   },
   /** Con la sala C en manos del que ataca, los refuerzos de la dueña tardan más en volver. */
-  _demora(s) { return this.sis[s.team].demora() * (this.cap && s.team === this.cap.Q ? (this.cap.D.vuelve ?? 1) * (1 + 0.6 * clamp01((this.size - 12) / 8)) : 1) * (!this.sab || s.team === this.sab.ataca ? 1 : (this.flagById.C?.owner === this.sab.ataca ? 1.25 : 0.75) * this.manaDemora(s)); },
+  _demora(s) { return this.sis[s.team].demora() * (this.cap && s.team === this.cap.Q ? (this.cap.D.vuelve ?? 1) * this._asedio() * (1 + 0.6 * clamp01((this.size - 12) / 8)) : 1) * (!this.sab || s.team === this.sab.ataca ? 1 : (this.flagById.C?.owner === this.sab.ataca ? 1.25 : 0.75) * this.manaDemora(s)); },
   /** ¿El detonador está libre de interferencia? */
   libreDeRed() { return (this.held?.[this.sab.ataca] ?? 0) >= SAB.salas; },
   _masCerca(p) { let b = null, bd = 1e9; for (const s of this.sab.sitios) { const d = this.world.nav.dist(s.id, p.x, p.z); if (d < bd) { bd = d; b = s; } } return b ?? this.sab.sitios[0]; },
