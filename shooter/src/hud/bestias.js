@@ -22,7 +22,7 @@ export const HUDBESTIAS = {
   _besAviso({ team, F, fase, x, z, lejos }) {
     if (!this._live() || this.war.over) return; const me = this.war.me, mio = team === me.team, b = (t, s, d = 4.5) => { this.banner(t, s, team); this._bT = d; }, A = this.ctx.get('audio');
     if (fase === 'viene') b(F.n, mio ? 'Llega en diez segundos' : 'Viene del lado enemigo', 4);
-    else if (fase === 'llega') b(mio ? `${F.n} de tu lado` : `${F.n} en el campo`, mio ? (lejos ? F.lejos : F.que) : lejos ? 'Tira desde el mar, y desde acá no se lo puede tocar. Son cuatro andanadas.' : F.contra, 7);
+    else if (fase === 'llega') b(mio ? `${F.n} de tu lado` : `${F.n} en el campo`, mio ? (lejos ? F.lejos : F.que) : lejos ? 'Tira desde el mar, y desde acá no se lo puede tocar. Son ocho andanadas.' : F.contra, 7);
     else if (fase === 'lista') b(`${F.n}: listo para tirar`, this.touch ? 'Abrí el mapa de mando y tocá dónde. Si no, elige solo' : 'M abre el mapa de mando: tocá dónde. Si no, elige solo', 4);
     else if (fase === 'cae') { b(`${F.n} fuera de combate`, mio ? 'No hay otro' : 'No vuelve más', 5); A.ui?.(mio ? 'damage' : 'kill', 1); }
     else if (fase === 'agota') b(`${F.n}: era la última andanada`, '', 3.6);

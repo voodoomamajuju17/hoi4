@@ -37,8 +37,8 @@ export const BESTIAS = {
     piezas: { casco: 'Body', resorte: [60, 8, 1], ruedas: [['RWheel4', 1], ['LWheel4', 1], ['RWheel3', 0.6], ['LWheel3', 0.6], ['RWheel2', 0], ['LWheel2', 0], ['RWheel1', 0], ['LWheel1', 0]], art: ['Remote', 'Remote', [['Remote', 0.05, 0.25, -0.9]], ['Remote', 0, 0.5, 0.55]], mira: ['Elevation', 0, 0.75, 0.3], torre: 'Turret', canon: 'Elevation', culata: 'Breech', retro: 0.3, boca: [['Breech', 0, 0.21, -1.7]], coax: [['Breech', 0.14, 0.18, -0.8]], rueda: 'RWheel4' },
   },
   HSN: {
-    n: 'Leviatán', tipo: 'barco', que: 'Tira desde el mar cada vez que recarga. Abrí el mapa de mando para elegirle el blanco.', contra: 'Un acorazado frente a la costa. Se lo puede hundir con cohetes, aviones o artillería.', lejos: 'No llega a la costa: son cuatro andanadas desde el mar y nada más.',
-    uni: 'Un acorazado frente a la costa que tira cada veinte segundos. Tierra adentro, cuatro andanadas',
+    n: 'Leviatán', tipo: 'barco', que: 'Tira desde el mar cada vez que recarga. Abrí el mapa de mando para elegirle el blanco.', contra: 'Un acorazado frente a la costa. Se lo puede hundir con cohetes, aviones o artillería.', lejos: 'No llega a la costa: son ocho andanadas desde el mar y nada más.',
+    uni: 'Un acorazado frente a la costa que tira cada veinte segundos. Tierra adentro, ocho andanadas',
     def: { hp: 6500, hx: 12, hz: 42, hy: 9, eye: 14, armor: { bullet: 0.01, cannon: 0.3, blast: 0.8 }, turret: 0.35 },
     piezas: { torre: 'turret', canon: 'elevation', retros: ['recoil0', 'recoil1'], retro: 2.4, boca: [['recoil0', 0, 0.2, -28.6], ['recoil1', 0, 0.2, -28.6]], mira: ['turret', 0, 6, 0], radar: 'radar' },
     fuego: { cada: 20, T: { n: 4, r: 10, dano: 300, radio: 11.5, pausa: [0.5, 0.4], how: 'Leviatán', t: 4.5, vel: 85 } },
@@ -51,11 +51,11 @@ export const BESTIAS = {
     fuego: { cada: 40, T: { n: 1, r: 0.5, dano: 1100, radio: 21, pausa: [0, 0], how: 'Dragón del Canal', t: 5.5, vel: 150, colosal: true } },
   },
   NRE: {
-    n: 'Onagro', tipo: 'fija', que: 'Vacía la carga de cohetes y vuelve a cargar. Abrí el mapa de mando para elegirle el blanco.', contra: 'Doce cohetes en nueve segundos sobre un mismo lugar. Entre una carga y otra, conviene ir a romperlo.',
+    n: 'Onagro', tipo: 'fija', que: 'Vacía la carga de cohetes y vuelve a cargar. Abrí el mapa de mando para elegirle el blanco.', contra: 'Doce cohetes en seis segundos sobre un mismo lugar. Entre una carga y otra, conviene ir a romperlo.',
     uni: 'Doce cohetes seguidos sobre el lugar que elijas, y medio minuto para volver a cargar',
     def: { hp: 2700, hx: 2, hz: 4.3, hy: 1.9, eye: 3, armor: { bullet: 0.02, cannon: 0.35, blast: 0.9 }, turret: 0.5 },
     piezas: { torre: 'torre', canon: 'cuna', retros: [], boca: ['boca_D', 'boca_I'], mira: ['torre', 0, 2.4, 0.6] },
-    fuego: { cada: 32, T: { n: 12, r: 12, dano: 190, radio: 8.5, pausa: [0.55, 0.35], how: 'Onagro', t: 4, vel: 85, cohetes: true } },
+    fuego: { cada: 32, T: { n: 12, r: 10, dano: 190, radio: 8.5, pausa: [0.36, 0.24], how: 'Onagro', t: 4, vel: 85, cohetes: true } },
   },
   FCU: {
     n: 'Ala de Obsidiana', tipo: 'pasada', que: 'Cruza el mapa y larga un tanque con su gente detrás del frente. Vuelve mientras no la bajen.', contra: 'Larga tanques en paracaídas a espaldas nuestras. Con antiaéreos o aviones se la baja.',

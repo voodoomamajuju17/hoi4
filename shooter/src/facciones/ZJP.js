@@ -37,7 +37,7 @@ export const ZJP = derivar(ASC, {
   },
   /** Giri: cada 80 s una Casa presta 9 refuerzos. Con un punto tomado en 70 s queda saldado; si no, cobra 11. */
   sistema: (war, t) => ({
-    T: 45, vence: -1, marcas: [], casa: 0, get debe() { return this.vence > 0; }, get pulso() { return this.debe ? 0.84 : 0.9; }, get dispersion() { return this.debe ? 0.88 : 1; },
+    T: 45, vence: -1, marcas: [], casa: 0, get debe() { return this.vence > 0; }, get pulso() { return this.debe ? 0.88 : 0.94; }, get dispersion() { return this.debe ? 0.92 : 1; },
     punto(f, d) { if (d === t && this.debe) { this.vence = -1; this.T = 60; war.brilla(t, 1, 1, 2.4); war.anuncia(t, 'Deuda saldada', war.me.team === t ? `${f.name} vale lo que debíamos` : 'El Shogunato pagó su favor con un punto'); } },
     paso(dt) {
       if (war.sab) return; this.T -= dt; if (this.T > 0) return;

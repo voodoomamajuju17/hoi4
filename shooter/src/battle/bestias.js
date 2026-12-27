@@ -203,7 +203,7 @@ export const BESTIARIO = {
   _bestiaLlega(E) {
     const { t, F } = E, T = F.tipo; E.fase = 'activa'; E.entro = this.time; let lugar = null;
     if (T === 'brigada') { this._brigada(E); lugar = E.sq.members[0].pos; }
-    else if (T === 'barco') { const p = this._lugarMar(); if (p) { E.v = new Bestia(this, t, p); lugar = E.v.pos; } else { E.salvas = 4; E.lejos = true; } }
+    else if (T === 'barco') { const p = this._lugarMar(); if (p) { E.v = new Bestia(this, t, p); lugar = E.v.pos; } else { E.salvas = 8; E.lejos = true; } }
     else if (F.def.fly) { E.v = new Bestia(this, t, [0, 0, 0]); this._fuera(E.v, true); E.sub = 'afuera'; E.t2 = 1; }
     else { const p = this._lugarBestia(t, T === 'fija', F.def); E.v = new Bestia(this, t, p); lugar = E.v.pos; if (T !== 'fija') this._tripula(E.v, F.def.puestos.length > 1 ? 2 : 1); }
     if (E.v) { this.vehicles.push(E.v); E.quien.pos = E.v.pos; }

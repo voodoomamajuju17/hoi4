@@ -82,7 +82,7 @@ La unidad única de cada facción. Entra con la batalla ya empezada, con aviso a
 | Imperio | Gliptodonte | Tanque enorme. Se cura si nadie le pega por ocho segundos |
 | Comuna | Centinela III | Caminante de seis patas con dos cañones. Marca a los enemigos cercanos |
 | Unión | Ala de Obsidiana | Cruza el frente y larga tanques en paracaídas. Vuelve mientras no la bajen |
-| Alta Mar | Leviatán | Acorazado que tira desde el mar. Tierra adentro son cuatro andanadas |
+| Alta Mar | Leviatán | Acorazado que tira desde el mar. Tierra adentro son ocho andanadas |
 | Reino Celeste | Hijos del Cóndor | Una nave descuelga soldados de élite detrás del frente |
 | Directorio | Dragón del Canal | Un solo tiro enorme cada cuarenta segundos. Se ve dónde va a caer |
 | Pueblos Africanos | Kiboko | Anfibio de ocho ruedas. Los que vuelven pueden salir de ahí |
