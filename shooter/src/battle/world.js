@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MAPS } from './maps.js';
+import { CAPITALES } from './capitales/index.js';
+import { monumento, horizonte, letreros } from './capitales/mundo.js';
 import { PISO } from './fortaleza.js';
 import { Terrain, buildWater, CELL } from './terrain.js';
 import { Kit, flushKit } from './kit.js';
@@ -67,7 +69,7 @@ export class WorldSystem {
   load(id, plan = null, cielo = null) {
     const { ctx } = this;
     const t0 = performance.now();
-    const map = MAPS.find((m) => m.id === id) ?? MAPS[0], dos = bandos().join() + JSON.stringify(plan) + (cielo?.id ?? '');
+    const map = MAPS.find((m) => m.id === id) ?? CAPITALES.find((m) => m.id === id) ?? MAPS[0], dos = bandos().join() + JSON.stringify(plan) + (cielo?.id ?? '');
     if (this.root && this.map === map && this._dos === dos) return;
     this._dos = dos; const { oeste, este } = map.bases, [O, E] = bandos(); map.bases = { oeste, este, [O]: oeste, [E]: este }; map.viste?.(E);
     this.unload(); this._cargando = true;
@@ -97,6 +99,7 @@ export class WorldSystem {
     if (fina) { this.root.add(fina); fina.userData.owNoShadow = true; fina.updateMatrixWorld(true); this._statics.push(phys.addStatic(fina, map.snowLine != null && map.snowLine < 20 ? 'sand' : map.suelo ?? 'dirt')); }
     const casa = map.interior ? new THREE.Group() : this.root;
     this._statics.push(...flushKit(kit, casa, (k) => this.matMapa(k), phys));
+    this.monumento = map.capital ? monumento(this, kit, phys) : null; if (map.capital) { horizonte(this, kit); letreros(this, kit); }
     this.water = null;
     if (map.sea != null) {
       this.water = buildWater(terrain, map.sea, map.ice ? { ice: true, color: 0x6f94a6 } : map.agua ?? {});
@@ -113,7 +116,7 @@ export class WorldSystem {
     this.naturaleza.armar({ raiz: this.root, kit, terreno: terrain, mapa: map, calidad: ctx.config.quality, mat: (k) => this.matMapa(k) });
     this._rotors(kit); this._balancines(kit);
     this._restos(kit);
-    if (map.interior) this._grassU = null; else this._grass(terrain, map);
+    if (map.interior || map.capital) this._grassU = null; else this._grass(terrain, map);
     this._weather(cielo?.particles ?? map.particles, map, cielo?.id === 'noche'); terrain.uMojado.value = cielo?.mojado ?? map.mojado ?? 0; this.lluvia = this.tipoWx === 'rain' ? 1 : 0; this.cielo = cielo;
     this._lights(kit);
     ctx.scene.add(this.root);
@@ -143,7 +146,7 @@ export class WorldSystem {
 
   unload() {
     if (!this.root) return;
-    this.interior?.soltar(); this.interior = null;
+    this.interior?.soltar(); this.interior = null; for (const q of this._sueltos ?? []) q.dispose(); this._sueltos = null; this.monumento = null;
     const phys = this.ctx.get('physics');
     for (const id of this._statics) phys.removeStatic(id);
     this._statics.length = 0;
@@ -156,7 +159,8 @@ export class WorldSystem {
   }
 
   mat(k) {
-    const suyo = this.map?.interior ? this.map.estilo?.mats?.[k] : null, de = suyo || (this.map?.interior && this.map.de !== 'ASC' && TENIDOS.has(k)) ? this.map.fort : null, id = this.map?.nevado ? k + '~' : de ? `${k}@${this.map.de}` : k; // el Paso usa tintes más claros; las fortalezas, los colores de su dueña
+    const propio = this.map?.mats?.[k];
+    const suyo = propio ?? (this.map?.interior ? this.map.estilo?.mats?.[k] : null), de = !propio && (suyo || (this.map?.interior && this.map.de !== 'ASC' && TENIDOS.has(k))) ? this.map.fort : null, id = propio ? `${k}@${this.map.id}` : this.map?.nevado ? k + '~' : de ? `${k}@${this.map.de}` : k; // el Paso usa tintes más claros; las fortalezas, los colores de su dueña
     if (this._mats[id]) return this._mats[id];
     const M = this.ctx.get('materials');
     const chapa = (tint) => ['metal_painted', { tint, vertexMasks: false, bake: { tintA: 0xd2cfc8, tintB: 0xa19d95, seed: 62 } }]; // esmalte claro de la ASC
@@ -182,7 +186,8 @@ export class WorldSystem {
     // estas bases salen muy oscuras a la sombra: se aclaran por tinte
     const claro = { corrugated: 2.6, wood: 1.5, brick: 1.35, plaster: 1.12 };
     // los estilos de las fortalezas viven a la luz de las lámparas: necesitan bases más claras
-    if (suyo) Object.assign(claro, { concrete: 1.9, rock: 1.6, wood: 2.1, brick: 1.8, plaster: 1.25, metal_painted: 1.5, bark: 1.9, tile: 1.35, burlap: 1.35 });
+    if (propio) Object.assign(claro, { plaster: 1.55, concrete: 1.5, concrete_floor: 1.3, metal_painted: 1.7, brick: 1.25, wood: 1.5, rock: 1.4, corrugated: 1.35 });
+    if (suyo && !propio) Object.assign(claro, { concrete: 1.9, rock: 1.6, wood: 2.1, brick: 1.8, plaster: 1.25, metal_painted: 1.5, bark: 1.9, tile: 1.35, burlap: 1.35 });
     let m;
     const glow = { glowR: [de?.luz ?? 0xff3a24, 5], glowG: [0x7dff48, 3.2], glowW: [0xffe2b8, 5], glowF: [0xdfeaff, 6], glowC: [0xffd49a, 6], pantallaR: [de?.luz ?? 0xff4a34, 1.4], pantallaB: [0xffd9c4, 1.1] }[k];
     if (suyo && !Array.isArray(suyo)) m = new THREE.MeshStandardMaterial({ color: suyo.c, roughness: suyo.r ?? 0.6, metalness: suyo.m ?? 0, ...(suyo.e ? { emissive: suyo.e, emissiveIntensity: suyo.i ?? 1 } : null), ...(suyo.doble ? { side: THREE.DoubleSide } : null), ...(suyo.o ? { transparent: true, opacity: suyo.o, depthWrite: false } : null) });
@@ -214,6 +219,7 @@ export class WorldSystem {
         m.customProgramCacheKey = () => clave() + '|roca';
       }
     }
+    const pega = propio && { calle: 1, ace: 2, plaza: 2, pint: 4 }[k]; if (pega) { m.polygonOffset = true; m.polygonOffsetFactor = -pega; m.polygonOffsetUnits = -pega * 3; }   // el piso de la ciudad va encima del terreno sin parpadear de lejos
     return (this._mats[id] = m);
   }
 

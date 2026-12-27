@@ -117,12 +117,13 @@ export class Modelos {
   /** Si ya está bajado todo lo de una facción. */
   tiene(t) { return modelosDe(t).every((n) => this.m[n] && this.tex[this.m[n].tex]); }
 
-  /** Baja todo lo de las facciones pedidas. */
-  async traer(ts, avance) { this.van ??= {}; const k = ts.join(); try { await (this.van[k] ??= this.cargar([...new Set(ts.flatMap(modelosDe))], avance)); } finally { delete this.van[k]; } }
+  /** Baja todo lo de las facciones pedidas, y los modelos sueltos de `mas` (lo propio de una capital). */
+  async traer(ts, avance, mas = []) { this.van ??= {}; const k = ts.join() + mas.join(); try { await (this.van[k] ??= this.cargar([...new Set([...ts.flatMap(modelosDe), ...mas])], avance)); } finally { delete this.van[k]; } }
+  tieneLos(L) { return L.every((n) => this.m[n] && this.tex[this.m[n].tex]); }
 
   /** Suelta mallas, texturas y materiales de las facciones que no están en `ts`: solo queda en memoria lo que pelea. */
-  soltar(ts) {
-    const N = new Set(ts.flatMap(modelosDe)), T = new Set([...N].map((n) => this.m[n]?.tex)), fijo = (n) => n.endsWith('_fortaleza');
+  soltar(ts, mas = []) {
+    const N = new Set([...ts.flatMap(modelosDe), ...mas]), T = new Set([...N].map((n) => this.m[n]?.tex)), fijo = (n) => n.endsWith('_fortaleza');
     const fuera = (n) => !N.has(n) && !fijo(n), sobra = (t) => !T.has(t) && !fijo(t); for (const n in this.m) if (fijo(n)) T.add(this.m[n].tex);
     for (const n in this.m) if (fuera(n)) { for (const g of this.m[n].geos) g.dispose(); delete this.m[n]; }
     for (const k in this.quietas) if (fuera(k.split('|')[0])) { this.quietas[k].dispose(); delete this.quietas[k]; }

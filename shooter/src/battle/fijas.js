@@ -227,6 +227,7 @@ export function ubicar(kit, map, terrain, plan = null) {
     let p = local(B, -12, 16); if (!plan || plan[t].obus) { const q = poner('obus', p[0], p[1], 0, 24, frente, t, 2.8, t); if (q && plan) q.contado = true; }
     p = local(B, 12, 16); poner('aa', p[0], p[1], 0, 13, frente, t, 2.4, t);
   }
+  if (map.capital) { for (const f of map.fijas ?? []) L.push({ ...f, y: terrain.height(f.x, f.z) }); return { fijas: L, rampas, fortines: null }; }
   const medio = map.flags.reduce((a, f) => a + Math.abs(f.x), 0) / map.flags.length;
   map.flags.forEach((f, i) => {
     const lado = f.x < 0 ? 'oeste' : 'este', centro = Math.abs(f.x) < medio * 0.4;

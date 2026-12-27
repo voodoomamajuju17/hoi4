@@ -40,6 +40,7 @@ export class NavMap {
         if (o.y1 > f + 0.55 && o.y0 < f + 1.6) this.walk[k] = 1;
       });
     }
+    const malla = kit.mallas?.length ? this._mallas(kit.mallas) : null;
     if (map.interior) this._bordes();
     // trincheras: el fondo se camina, las paredes no; se entra y se sale por las rampas de las puntas
     this.enZanja = new Uint8Array(n * n);
@@ -57,6 +58,7 @@ export class NavMap {
     for (const o of kit.nav) if (o.y1 - o.y0 > 0.5) this._raster(o, 1.5, (k) => { if (o.y1 > this.fy[k] + 0.5 && o.y0 < this.fy[k] + 2) near[k] = 1; });
     this.solid = new Uint8Array(n * n); // para choque de vehículos
     for (const o of kit.nav) this._raster(o, 0.15, (k) => { if (o.y1 > this.fy[k] + 0.7 && o.y0 < this.fy[k] + 2) this.solid[k] = 1; });
+    if (malla) for (const k of malla) { this.solid[k] = 1; for (const q of [k, k - 1, k + 1, k - n, k + n]) near[q] = 1; }
     for (let j = 0; j < m; j++)
       for (let i = 0; i < m; i++) {
         let bad = 0;
@@ -92,6 +94,27 @@ export class NavMap {
       this._reach = rv;
       this.vfields[g.key] = this._flood(this.vwalk, m, 3, g.x, g.z, vc);
     }
+  }
+
+  /** Mallas sueltas (el monumento de una capital): bloquea las celdas donde algún triángulo pasa a la altura del cuerpo. Devuelve las celdas. */
+  _mallas(L) {
+    const { n, half, fy, walk } = this, R = new Set(), A = [0, 1, 2].map(() => [0, 0, 0]), nivel = (k) => Math.round(fy[k] * 2) / 2, ij = (v) => Math.max(2, Math.min(n - 3, Math.floor(v + half)));
+    let ny = 0; const marca = (x, z) => { const i = Math.floor(x + half), j = Math.floor(z + half); if (i > 1 && j > 1 && i < n - 2 && j < n - 2 && nivel(j * n + i) === ny) R.add(j * n + i); };
+    const corta = (P, y0, s) => { const q = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], da = s * (a[1] - y0), db = s * (b[1] - y0); if (da >= 0) q.push(a); if ((da >= 0) !== (db >= 0)) { const k = da / (da - db); q.push([a[0] + (b[0] - a[0]) * k, 0, a[2] + (b[2] - a[2]) * k]); q[q.length - 1][1] = y0; } } return q; };
+    for (const o of L) {
+      const g = o.geometry, p = g.attributes.position, I = g.index, e = o.matrixWorld.elements, V = (v, d) => { const x = p.getX(v), y = p.getY(v), z = p.getZ(v); d[0] = e[0] * x + e[4] * y + e[8] * z + e[12]; d[1] = e[1] * x + e[5] * y + e[9] * z + e[13]; d[2] = e[2] * x + e[6] * y + e[10] * z + e[14]; };
+      for (let t = 0; t < I.count; t += 3) {
+        for (let c = 0; c < 3; c++) V(I.getX(t + c), A[c]); const y0 = Math.min(A[0][1], A[1][1], A[2][1]), y1 = Math.max(A[0][1], A[1][1], A[2][1]);
+        // un triángulo grande puede pasar por encima de pisos distintos (un canal y su puente): se mira contra cada uno
+        const x0 = ij(Math.min(A[0][0], A[1][0], A[2][0])), x1 = ij(Math.max(A[0][0], A[1][0], A[2][0])), z0 = ij(Math.min(A[0][2], A[1][2], A[2][2])), z1 = ij(Math.max(A[0][2], A[1][2], A[2][2])), N = new Set(); for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) N.add(nivel(j * n + i));
+        for (ny of N) {
+          const lo = ny + 0.5, hi = ny + 1.7; if (y1 < lo || y0 > hi) continue; let P = corta(A.map((a) => [...a]), lo, 1); if (P.length) P = corta(P, hi, -1); if (!P.length) continue;
+          for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], N = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.4) || 1; for (let q = 0; q <= N; q++) marca(a[0] + ((b[0] - a[0]) * q) / N, a[2] + ((b[2] - a[2]) * q) / N); }
+          if (P.length > 2) { const xs = P.map((q) => q[0]), zs = P.map((q) => q[2]); for (let z = Math.floor(Math.min(...zs)) + 0.5; z < Math.max(...zs); z++) for (let x = Math.floor(Math.min(...xs)) + 0.5; x < Math.max(...xs); x++) { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][2] > z !== P[j][2] > z && x < ((P[j][0] - P[i][0]) * (z - P[i][2])) / (P[j][2] - P[i][2]) + P[i][0]) d = !d; if (d) marca(x, z); } }
+        }
+      }
+    }
+    for (const k of R) walk[k] = 1; return R;
   }
 
   /** Interiores: el piso sale de las losas y las rampas (`pend`). Todo lo demás es vacío. */

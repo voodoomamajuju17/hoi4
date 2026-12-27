@@ -349,7 +349,7 @@ export function buildWater(terrain, sea, opts = {}) {
       const x = ax[i], z = ax[j];
       pos.push(x, sea, z);
       const h = Math.abs(x) < hi && Math.abs(z) < hi ? terrain.height(x, z) : terrain.raw(x, z);
-      dep.push(clamp(sea - h, -3, 12));
+      { const d = clamp(sea - h, -3, 12); dep.push(opts.fondo && d > 0.5 ? Math.max(d, opts.fondo) : d); }
     }
   for (let j = 0; j < N; j++)
     for (let i = 0; i < N; i++) {
