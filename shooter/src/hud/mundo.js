@@ -20,6 +20,9 @@ const X0 = -268, Y0 = -142, W0 = 536, H0 = 250;
 const GRATI = Array.from({ length: 22 }, (_, i) => `M${-440 + i * 40} -400V400M-600 ${-400 + i * 40}H600`).join('');
 const ESTRELLA = Array.from({ length: 10 }, (_, i) => { const a = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 ? 13 : 22; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ');
 
+/** Ancho real de un cartel del mapa, con la letra que usa. */
+let regla; const ancho = (t) => { regla ??= document.createElement('canvas').getContext('2d'); regla.font = '600 13.5px Saira,sans-serif'; return regla.measureText(t).width; };
+
 export const HUDMUNDO = {
   _muInicio() { const G = guarda.lee('mundo'); this.G = G?.v === 1 ? repara(G) : null; this.enMundo = false; this.mu = { sel: null, desde: null, E: null, res: null }; this.largo = guarda.lee('largo') ?? 'corta'; },
   _muGuarda() { guarda.pone('mundo', this.G); },
@@ -77,10 +80,12 @@ export const HUDMUNDO = {
   /** Qué nombres se ven y dónde: primero lo elegido, después vecinos, lo tuyo, capitales y el resto. Abajo del círculo, arriba o al costado: donde no pise nada. */
   _muRotulos(px, e) {
     const L = this._muMk; if (!L) return; const V = this.vis, A = [], cho = (q) => A.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]);
-    for (const m of L) { const x = (m.q[0] = (m.x - V.x) * px), y = (m.q[1] = (m.y - V.y) * px), k = 11 * e; A.push([x - k, y - k, x + k, y + k]); }
+    // un cartel más cerca del círculo de al lado que del suyo se lee como nombre del otro
+    const ajeno = (q, m) => { const x = (q[0] + q[2]) / 2, y = (q[1] + q[3]) / 2, d = Math.hypot(x - m.q[0], y - m.q[1]); return L.some((o) => o !== m && Math.hypot(x - o.q[0], y - o.q[1]) < d * 1.05); };
+    for (const m of L) { const x = (m.q[0] = (m.x - V.x) * px), y = (m.q[1] = (m.y - V.y) * px), k = 11 * e; A.push([x - k, y - k, x + k, y + k]); if (m.obj) A.push([x - 19 * e, y - 27 * e, x - 5 * e, y - 12 * e]); }
     for (const m of [...L].sort((a, b) => a.o - b.o)) {
-      const [x, y] = m.q, ab = m.b ? 21 : 15, ar = m.cap ? 24 : 15, co = m.cap ? 24 : 16, n = m.w, P = px > 1.7 || m.o < 2 ? [[-n, ab, 0, ab + 11.5, 'middle'], ...(m.obj ? [] : [[-n, -ar - 14, 0, -ar - 3, 'middle']]), [co, -7, co, 5, 'start'], [-co - 2 * n, -7, -co, 5, 'end']] : [];
-      const r = (p) => [x + p[0] * e, y + p[1] * e, x + (p[0] + 2 * n) * e, y + (p[1] + 14) * e], p = P.find((q) => !cho(r(q))) ?? (m.o ? null : P[0]); if (p) A.push(r(p));
+      const [x, y] = m.q, ab = m.b ? 21 : 15, ar = m.cap ? 24 : 15, co = m.cap ? 24 : 16, n = m.w, P = px > 1.7 || m.o < 2 ? [[-n, ab, 0, ab + 11.5, 'middle'], ...(m.obj ? [] : [[-n, -ar - 14, 0, -ar - 3, 'middle']]), [co, -7, co, 5, 'start'], [-co - 2 * n, -7, -co, 5, 'end'], [8 - 2 * n, ab, 8, ab + 11.5, 'end'], [-8, ab, -8, ab + 11.5, 'start']] : [];
+      const r = (p) => [x + p[0] * e, y + p[1] * e, x + (p[0] + 2 * n) * e, y + (p[1] + 14) * e], p = P.find((q) => !cho(r(q)) && !ajeno(r(q), m)) ?? (m.o > 2 ? null : P.find((q) => !cho(r(q))) ?? (m.o ? null : P[0])); if (p) A.push(r(p));
       const k = p ? p[4] + p[3] : ''; if (m.k !== k) { m.k = k; m.g.classList.toggle('mudo', !p); if (p) { const t = m.g.lastElementChild; t.setAttribute('x', p[2]); t.setAttribute('y', p[3]); t.style.textAnchor = p[4]; } }
     }
   },
@@ -95,7 +100,7 @@ export const HUDMUNDO = {
     svg.querySelectorAll('.mk').forEach((g) => {
       const k = g.dataset.k, T = G.T[k], n = cuantas(T.E), c = T.d === ANA ? '#c3cabb' : FACCIONES[T.d].claro, q = libre(G, k); g.setAttribute('aria-label', `${DATO[k].n}, ${FACCIONES[T.d].name}, ${plu(n, 'unidad', 'unidades')}`);
       const ve = base && V.some((x) => x[0] === k), mia = T.d === yo; g.setAttribute('class', `mk${ve ? ' ve' : ''}${s === k ? ' on' : ''}${mia ? ' mia' : ''}`);
-      LM.push({ g, x: DATO[k].x, y: DATO[k].y, q: [0, 0], w: DATO[k].n.length * 3.6 + 3, b: !!T.E.bun, cap: !!T.cap, obj: O.has(k), o: s === k || this.mu.desde === k ? 0 : ve ? 1 : mia ? 2 : T.cap || O.has(k) ? 3 : 4 });
+      LM.push({ g, x: DATO[k].x, y: DATO[k].y, q: [0, 0], w: ancho(DATO[k].n) / 2 + 1, b: !!T.E.bun, cap: !!T.cap, obj: O.has(k), o: s === k || this.mu.desde === k ? 0 : ve ? 1 : mia ? 2 : T.cap || O.has(k) ? 3 : 4 });
       g.innerHTML = `${T.cap ? `<polygon points="${ESTRELLA}" fill="#ffd66e" stroke="#141a1a" stroke-width="2"/>` : ''}<circle r="12.5" fill="${c}" stroke="${s === k ? '#fff' : T.d === yo ? '#fff' : '#141a1a'}" stroke-width="${s === k ? 3.5 : 2}"/><text y="5.3">${n}</text>${T.d === yo && cuantas(q) && G.fase === 'ordenes' && !G.fin ? '<circle class="li" cx="11" cy="-10" r="4"/>' : ''}${O.has(k) ? `<path class="obj" d="M-19 -9V-27l13 5-11 5" stroke="#141a1a"/>` : ''}${T.E.bun ? `<path class="bu" d="M-9 13h18v5H-9z"/>` : ''}<text class="no" y="${T.E.bun ? 32 : 28}">${DATO[k].n}</text>`;
     });
     if (!this.vis) this._muCentra(IDS.find((k) => G.T[k].cap === yo) ?? IDS.find((k) => G.T[k].d === yo) ?? 'rom'); else this._muVista(this.vis);
