@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clamp } from './noise.js';
-import { PISO } from './fortaleza.js';
+import { PISO, FORTALEZA } from './fortaleza.js';
 import { FACCIONES, deLado, modelo } from '../facciones/index.js';
 
 /**
@@ -128,7 +128,7 @@ export class Interior {
     for (const o of orden) { const k = o.c.texto + o.c.estilo + o.w; if (hechos.has(k)) { lugar[o.i] = hechos.get(k); continue; } if (x + o.w + 4 > W) { x = 4; y += alto + 6; alto = 0; } lugar[o.i] = { x, y, w: o.w, h: o.h, c: o.c }; hechos.set(k, lugar[o.i]); x += o.w + 6; alto = Math.max(alto, o.h); }
     const H = 2 ** Math.ceil(Math.log2(y + alto + 4)); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     for (const q of new Set(lugar)) {
-      const E = { rojo: ['#b3261d', '#fff4ea', '#7c130d'], blanco: ['#24282c', '#f4f1e8', '#d0342a'], amarillo: ['#e2a51d', '#15130c', '#15130c'] }[q.c.estilo];
+      const CF = FORTALEZA.fort.cartel, E = { rojo: CF, blanco: ['#24282c', '#f4f1e8', CF[2] === '#7c130d' ? '#d0342a' : CF[2]], amarillo: ['#e2a51d', '#15130c', '#15130c'] }[q.c.estilo];
       g.fillStyle = E[0]; g.fillRect(q.x, q.y, q.w, q.h); g.fillStyle = E[2]; const b = Math.max(2, q.h * 0.06); if (q.c.estilo === 'blanco') g.fillRect(q.x, q.y, b * 3, q.h); else { g.fillRect(q.x, q.y, q.w, b); g.fillRect(q.x, q.y + q.h - b, q.w, b); }
       let f = q.h * 0.7; g.font = `700 ${f}px "Saira Condensed","Arial Narrow",sans-serif`; const m = g.measureText(q.c.texto).width; if (m > q.w * 0.9) { f *= (q.w * 0.9) / m; g.font = `700 ${f}px "Saira Condensed","Arial Narrow",sans-serif`; }
       g.fillStyle = E[1]; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.c.texto, q.x + q.w / 2 + (q.c.estilo === 'blanco' ? b : 0), q.y + q.h * 0.54);
@@ -154,9 +154,9 @@ export class Interior {
     this.aros = [3.9, 6.5, 9.1].map((y, i) => { const m = new THREE.Mesh(aro, this.w.mat(i === 1 ? 'chapaR' : 'chapaG')); m.position.set(34, PISO + y, 0); m.userData.owNoShadow = true; this.grupo.add(m); return m; });
   }
   _holo() {
-    this.uH = { uT: { value: 0 }, uA: { value: 0 } }; this.holo = new THREE.Group(); this.holo.position.set(0, PISO + 4.5 + 1.15, 0); this.grupo.add(this.holo);
+    this.uH = { uT: { value: 0 }, uA: { value: 0 }, uC: { value: new THREE.Color(FORTALEZA.fort.patas ? 0xff9476 : FORTALEZA.fort.luz) } }; this.holo = new THREE.Group(); this.holo.position.set(0, PISO + 4.5 + 1.15, 0); this.grupo.add(this.holo);
     this.matH = new THREE.ShaderMaterial({ uniforms: this.uH, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying vec3 vN, vV; varying float vY; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); vY = position.y; gl_Position = projectionMatrix * p; }',
-      fragmentShader: 'uniform float uT, uA; varying vec3 vN, vV; varying float vY; void main() { float f = pow(1. - abs(dot(vN, vV)), 2.), l = .55 + .45 * sin(vY * 3.6 - uT * 5.), b = smoothstep(.96, 1., fract(vY * .012 - uT * .22)); gl_FragColor = vec4(mix(vec3(1., .3, .2), vec3(1., .08, .03), uA) * (f * .9 + .05) * l + vec3(1.2, .5, .4) * b * .3, 1.); }' });
+      fragmentShader: 'uniform float uT, uA; uniform vec3 uC; varying vec3 vN, vV; varying float vY; void main() { float f = pow(1. - abs(dot(vN, vV)), 2.), l = .55 + .45 * sin(vY * 3.6 - uT * 5.), b = smoothstep(.96, 1., fract(vY * .012 - uT * .22)); gl_FragColor = vec4(mix(uC, vec3(1., .08, .03), uA) * (f * .9 + .05) * l + (uC * .8 + .35) * b * .3, 1.); }' });
   }
 
   _adornos() {
@@ -173,18 +173,19 @@ export class Interior {
 
   _exterior() {
     const M = this.w.modelos, G = this.fueraG;
-    M.cargar(['ASC_fortaleza']).then(() => {
+    const F = (this.F = FORTALEZA.fort), id = FORTALEZA.de + '_fortaleza'; this.baseY = this.w.terrain.height(0, 0) - 0.6; this.alto = F.alto;
+    M.cargar([id]).then(() => {
       if (!G.parent) return;                         // ya se cambió de mapa
-      const mat = M.material('ASC_fortaleza', { glow: { value: 1.2 }, luz: 0xff5a48, fino: 0.6 }), pata = (h) => /^(coxa|tibia|tarsus)/.test(h), y = this.w.terrain.height(0, 0) - 0.6;
-      const pon = (filtro) => { const m = new THREE.Mesh(M.quieta('ASC_fortaleza', 0, {}, filtro), mat); m.rotation.y = Math.PI / 2; m.position.y = y; m.userData.shared = true; G.add(m); return m; };
-      this.patas = pon(pata); this.casco = pon((h) => !pata(h)); this.casco.visible = this.afuera !== false; this.baseY = y;
-      const e = 1 / 46, h = new THREE.Mesh(M.quieta('ASC_fortaleza', 2, {}), this.matH); h.scale.setScalar(e); h.rotation.y = Math.PI / 2; h.userData.owNoShadow = h.userData.owNoPrepass = h.userData.shared = true; this.holo.add(h);
+      const mat = M.material(id, { glow: { value: 1.2 }, luz: F.patas ? 0xff5a48 : F.luz, fino: 0.6 }), pata = (h) => /^(coxa|tibia|tarsus)/.test(h), y = this.baseY;
+      const pon = (filtro) => { const m = new THREE.Mesh(M.quieta(id, 0, {}, filtro), mat); m.rotation.y = Math.PI / 2; m.position.y = y; m.userData.shared = true; G.add(m); return m; };
+      if (F.patas) this.patas = pon(pata); this.casco = pon(F.patas ? (h) => !pata(h) : undefined); this.casco.visible = this.afuera !== false;
+      const e = 1 / 46, h = new THREE.Mesh(M.quieta(id, 2, {}), this.matH); h.scale.setScalar(e); h.rotation.y = Math.PI / 2; h.userData.owNoShadow = h.userData.owNoPrepass = h.userData.shared = true; this.holo.add(h);
     }).catch((e) => console.warn('[interior] sin el modelo de afuera:', e.message));
   }
 
   /** Cambia entre la vista de adentro (salas) y la de afuera (casco). */
   _vista(cam) {
-    const f = Math.abs(cam.x + 2) > 63 || Math.abs(cam.z) > 41 || cam.y < PISO - 5 || cam.y > PISO + 34;
+    const f = Math.abs(cam.x + 2) > 63 || Math.abs(cam.z) > 41 || cam.y < PISO - 5 || (!this.F.patas && cam.y > PISO + 22) || cam.y > PISO + 34;
     if (f === this.afuera) return; this.afuera = f;
     this.grupo.visible = !f; if (this.casco) this.casco.visible = f; const war = this.ctx.peek('war'); if (war?.group) war.group.visible = !f;
     this.U.owIndirect.value.z = f ? 0 : TECHADO.length; this.ctx.get('render').taa?.reset?.();
@@ -216,7 +217,9 @@ export class Interior {
 
   /** Derrumbe del final: k de 0 (en pie) a 1 (vencida, con las patas hundidas). */
   caer(k) {
-    const g = k * k; this.fueraG.position.y = -7 * g; this.fueraG.rotation.set(0.04 * k, 0, 0.07 * g);
+    const g = k * k;
+    if (!this.F?.patas) { this.fueraG.position.y = -4.5 * g; this.fueraG.rotation.set(0.035 * g, 0, 0.055 * g); return; }     // las de oruga se hunden de un lado
+    this.fueraG.position.y = -7 * g; this.fueraG.rotation.set(0.04 * k, 0, 0.07 * g);
     if (this.casco) { this.casco.position.y = this.baseY - 29 * g; this.casco.rotation.set(0.05 * g, Math.PI / 2, 0.06 * g, 'YXZ'); }     // el casco se desploma entre las patas
     if (this.patas) this.patas.scale.set(1 + 0.12 * g, 1 - 0.18 * g, 1 + 0.12 * g);
   }

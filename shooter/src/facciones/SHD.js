@@ -38,10 +38,10 @@ export const SHD = derivar(ASC, {
   /** Tres Caudales: puntos, orden (bajas recientes) y tropa en pie. Manda el más bajo. */
   sistema: (war, t) => ({
     orden: 1, a: 0.5, b: 1, c: 1, marcas: [0.3, 0.65], T: 0, get k() { return Math.min(this.a, this.b, this.c); },
-    get pulso() { return 0.92 - 0.12 * clamp01((this.k - 0.45) / 0.35); }, get dispersion() { return this.k > 0.65 ? 0.88 : 1; }, get error() { return this.k < 0.3 ? 0.3 : 0; }, dano() { return this.k > 0.65 ? 0.9 : 1; },
-    baja(m) { if (m.team === t) this.orden = Math.max(0, this.orden - 1.5 / war.size); },
+    get pulso() { return 0.9 - 0.12 * clamp01((this.k - 0.45) / 0.35); }, get dispersion() { return this.k > 0.65 ? 0.88 : 1; }, get error() { return this.k < 0.3 ? 0.18 : 0; }, dano() { return this.k > 0.65 ? 0.86 : this.k > 0.3 ? 0.95 : 1; },
+    baja(m) { if (m.team === t) this.orden = Math.max(0, this.orden - 1.15 / war.size); },
     paso(dt) {
-      this.orden = Math.min(1, this.orden + 0.022 * dt); if ((this.T -= dt) > 0) return; this.T = 0.5; let v = 0, n = 0; for (const s of war.soldiers) if (s.team === t) { n++; v += s.alive; }
+      this.orden = Math.min(1, this.orden + 0.028 * dt); if ((this.T -= dt) > 0) return; this.T = 0.5; let v = 0, n = 0; for (const s of war.soldiers) if (s.team === t) { n++; v += s.alive; }
       this.a = clamp01(0.35 + 0.17 * war.held[t]); this.b = this.orden; this.c = clamp01((v / (n || 1)) * 1.15); const z = this.k < 0.3 ? 0 : this.k > 0.65 ? 2 : 1;
       if (z !== this.z) { this.z = z; war.brilla(t, [0.6, 1.6, 3.2][z], [0.6, 1.6, 3.2][z], [0.8, 1.6, 3][z]); if (z === 0 && war.time - (this.av ?? -99) > 60) { this.av = war.time; war.anuncia(t, 'Desborde', war.me.team === t ? 'Se vació un caudal: apuntamos peor hasta recuperarlo' : 'El Directorio se desbordó: sus autómatas apuntan peor'); } }
     },

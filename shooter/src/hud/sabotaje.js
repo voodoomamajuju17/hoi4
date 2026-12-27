@@ -2,6 +2,7 @@ import { clamp, clamp01 } from '../battle/noise.js';
 import { MUROS, PUERTAS } from '../battle/fortaleza.js';
 import { SAB } from '../battle/sabotaje.js';
 import { FACCIONES, El, al, de } from '../facciones/index.js';
+import { deSala } from '../facciones/fortalezas.js';
 
 /** Interfaz del modo Sabotaje: reloj, marcas de los sitios y de la carga, avisos, plano y textos del final. Se mezcla con HudSystem. */
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -44,14 +45,14 @@ export const HUDSAB = {
 
   _sabAviso({ tipo, quien, sitio, que, bando }) {
     if (!this._live() || this.screen === 'cine') return; const me = this.war.me, { ataca: A, defiende: D } = this.war.sab, efe = me.team === A, yo = quien === me, b = (t, s, c) => this.banner(t, s, c);
-    if (tipo === 'agarra') yo ? b('Llevás la carga', `Hay que armarla en el reactor (R) o en el cerebro central (M)${this.touch ? '' : '. B la suelta'}`, A) : efe && b(`${quien.name} lleva la carga`, 'Acompañala hasta el sitio', A);
+    if (tipo === 'agarra') yo ? b('Llevás la carga', `Hay que armarla en ${this.war.sab.sitios.map((s) => `${s.en} (${s.letra})`).join(' o en ')}${this.touch ? '' : '. B la suelta'}`, A) : efe && b(`${quien.name} lleva la carga`, 'Acompañala hasta el sitio', A);
     else if (tipo === 'cae') !yo && b('La carga quedó en el suelo', efe ? 'Hay que levantarla antes de que vuelva al hangar' : 'Mantené E al lado para devolverla', A);
     else if (tipo === 'vuelve') b('La carga volvió al hangar', quien ? `La devolvió ${yo ? 'tu mano' : quien.name}` : '', D);
     else if (tipo === 'nueva') b('Hay otra carga en el hangar', '', A);
     else if (tipo === 'planta') b(`Carga armada: ${sitio.name}`, efe ? `Defendela ${SAB.mecha} segundos` : `Quedan ${SAB.mecha} segundos para desarmarla`, A);
     else if (tipo === 'desarma') b('Carga desarmada', efe ? 'En unos segundos llega otra al hangar' : 'La fortaleza respira', D);
     else if (tipo === 'empieza' && !yo) { if (que === 'plantar' && !efe) b('Están armando la carga', '', A); else if (que === 'desarmar' && efe) b('Están desarmando la carga', '', D); }
-    else if (tipo === 'camaras') this.note({ text: bando === me.team ? 'Cámaras de la Asamblea: enemigos marcados' : 'Las cámaras de la Asamblea te muestran' });
+    else if (tipo === 'camaras') this.note({ text: bando === me.team ? `Cámaras ${deSala(this.world.map.fort.B)}: enemigos marcados` : `Las cámaras ${deSala(this.world.map.fort.B)} te muestran` });
   },
   _sabPista(f, owner) {
     const n = this.war.flags.filter((q) => q.owner === this.war.sab.ataca).length, u = f.uso[0].toUpperCase() + f.uso.slice(1);
@@ -59,7 +60,7 @@ export const HUDSAB = {
   },
   _sabFinal(o) {
     const A = this.war.sab.ataca, efe = o.winner === A, me = this.war.me, win = o.winner === me.team;
-    return { titulo: efe ? 'Cayó la Dialéctica' : 'La Dialéctica sigue en pie', texto: `${{ bomba: `La carga explotó en ${o.sitio?.id === 's1' ? 'el reactor' : 'el cerebro central'}`, tiempo: `${al(A)[0].toUpperCase() + al(A).slice(1)} se le terminó el tiempo`, refuerzos: `${El(A)} se quedó sin refuerzos` }[o.motivo]} a los ${mmss(o.time)}. ${win ? 'Ganaste' : 'Perdiste'} con ${me.kills} bajas, ${me.caps ?? 0} capturas y ${me.score} puntos.` };
+    return { titulo: efe ? `Cayó la ${this.world.map.fort.n}` : `La ${this.world.map.fort.n} sigue en pie`, texto: `${{ bomba: `La carga explotó en ${o.sitio?.en}`, tiempo: `${al(A)[0].toUpperCase() + al(A).slice(1)} se le terminó el tiempo`, refuerzos: `${El(A)} se quedó sin refuerzos` }[o.motivo]} a los ${mmss(o.time)}. ${win ? 'Ganaste' : 'Perdiste'} con ${me.kills} bajas, ${me.caps ?? 0} capturas y ${me.score} puntos.` };
   },
 
   /** Plano de la fortaleza para el minimapa: piso bajo oscuro, piso alto claro, rampas en degradé y los muros con sus puertas. */

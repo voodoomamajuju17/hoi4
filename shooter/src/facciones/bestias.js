@@ -52,10 +52,10 @@ export const BESTIAS = {
   },
   NRE: {
     n: 'Onagro', tipo: 'fija', que: 'Vacía la carga de cohetes y vuelve a cargar. Abrí el mapa de mando para elegirle el blanco.', contra: 'Doce cohetes en nueve segundos sobre un mismo lugar. Entre una carga y otra, conviene ir a romperlo.',
-    uni: 'Doce cohetes seguidos sobre el lugar que elijas, y cuarenta segundos para volver a cargar',
+    uni: 'Doce cohetes seguidos sobre el lugar que elijas, y medio minuto para volver a cargar',
     def: { hp: 2700, hx: 2, hz: 4.3, hy: 1.9, eye: 3, armor: { bullet: 0.02, cannon: 0.35, blast: 0.9 }, turret: 0.5 },
     piezas: { torre: 'torre', canon: 'cuna', retros: [], boca: ['boca_D', 'boca_I'], mira: ['torre', 0, 2.4, 0.6] },
-    fuego: { cada: 38, T: { n: 12, r: 14, dano: 170, radio: 8, pausa: [0.55, 0.35], how: 'Onagro', t: 4, vel: 85, cohetes: true } },
+    fuego: { cada: 32, T: { n: 12, r: 12, dano: 190, radio: 8.5, pausa: [0.55, 0.35], how: 'Onagro', t: 4, vel: 85, cohetes: true } },
   },
   FCU: {
     n: 'Ala de Obsidiana', tipo: 'pasada', que: 'Cruza el mapa y larga un tanque con su gente detrás del frente. Vuelve mientras no la bajen.', contra: 'Larga tanques en paracaídas a espaldas nuestras. Con antiaéreos o aviones se la baja.',

@@ -4,17 +4,17 @@ import { PISO } from './fortaleza.js';
 import { bandos, porBando } from '../facciones/index.js';
 
 /**
- * SABOTAJE — el Imperio lleva una carga hasta el reactor o el cerebro central y la arma; la Comuna lo evita.
+ * SABOTAJE — el que ataca lleva una carga hasta el reactor o el segundo sitio y la arma; la dueña de la fortaleza lo evita.
  *   suelo   la carga está en el piso (en el hangar o donde cayó el que la llevaba)
- *   lleva   alguien del Imperio la carga
- *   puesta  armada, con cuenta regresiva: la Comuna puede desarmarla
+ *   lleva   alguien del que ataca la carga
+ *   puesta  armada, con cuenta regresiva: la dueña puede desarmarla
  *   nada    recién desarmada; al rato aparece otra en el hangar
- * La red de la fortaleza interfiere el detonador: solo se puede armar con dos de las tres salas en poder del Imperio.
- * Gana el Imperio si explota. Gana la Comuna si al Imperio se le acaban los refuerzos o el tiempo.
+ * La red de la fortaleza interfiere el detonador: solo se puede armar con dos de las tres salas en poder del que ataca.
+ * Gana el que ataca si explota. Gana la dueña si al otro se le acaban los refuerzos o el tiempo.
  * Se mezcla con WarSystem; el estado vive en `war.sab` (null en los mapas de conquista).
  */
 export const SAB = { limite: 780, salas: 2, mecha: 50, plantar: 5, plantarRapido: 2.5, desarmar: 4.5, devolver: 2.5, vuelve: 40, radio: 3.4 };
-/** Refuerzos del Imperio según cuántos son: con más gente en los pasillos, cada muerte rinde menos. 8 → 72, 12 → 144, 16 → 240. */
+/** Refuerzos del que ataca según cuántos son: con más gente en los pasillos, cada muerte rinde menos. 8 → 72, 12 → 144, 16 → 240. */
 export const refuerzos = (n) => Math.round(n * (3 + n * 0.75) * 0.86);
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3();
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -33,7 +33,7 @@ export const SABOTAJE = {
     });
     for (const s of S.sitios) this.flagById[s.id] = s; this.flagById.bomba = S.suelta;
     this.world.nav.campo('bomba', casa.x, casa.z);
-    // la fortaleza es de la Comuna: arranca con todo tomado
+    // la fortaleza es del que defiende: arranca con todo tomado
     for (const f of this.flags) { this._ponDueno(f, S.defiende); }
     this.tickets[S.ataca] = Math.round(refuerzos(this.size) * (this.cond?.sab ?? 1)); this.tickets[S.defiende] = 1;
     if (this.cond?.sala != null) this._ponDueno(this.flags[this.cond.sala], S.ataca);
@@ -119,23 +119,23 @@ export const SABOTAJE = {
       S.t -= dt; if ((S.pip -= dt) <= 0) { S.pip = clamp(S.t / SAB.mecha, 0.09, 1); S.brillo = 1; this.sound('pitido', S.pos, S.t < 10); }
       if (S.t <= 0) return this._estalla();
     } else if ((S.t -= dt) <= 0) this._aCasa('nueva');
-    // cámaras de la Asamblea: cada tanto muestran al enemigo
+    // cámaras de la sala B: cada tanto muestran al enemigo
     if ((S.camT -= dt) < 0) { S.camT = 15; const o = this.flagById.B?.owner; if (o) { for (const s of this.soldiers) if (s.alive && s.team !== o) s.spotted = Math.max(s.spotted ?? 0, this.time + 3.2); this.ctx.events.emit('war:bomba', { tipo: 'camaras', bando: o }); } }
     if ((S.ordenT -= dt) < 0) { S.ordenT = 0.5; this._ordenes(); }
     this._caidos(); if (animate) this._bombaVe(dt);
-    // finales de la Comuna. Con la carga armada, o a medio armar, se juega hasta que se resuelva.
+    // finales de la dueña. Con la carga armada, o a medio armar, se juega hasta que se resuelva.
     if (S.estado === 'puesta' || S.hace?.tipo === 'plantar') return;
     if (S.rest <= 0) return this._gana(this.sab.defiende, 'tiempo');
     if (this.tickets[this.sab.ataca] <= 0 && !this.soldiers.some((s) => s.alive && s.team === this.sab.ataca)) this._gana(this.sab.defiende, 'refuerzos');
   },
-  /** Con las Cápsulas en manos del Imperio, los autómatas tardan más en volver. */
+  /** Con la sala C en manos del que ataca, los refuerzos de la dueña tardan más en volver. */
   _demora(s) { return !this.sab || s.team === this.sab.ataca ? 1 : this.flagById.C?.owner === this.sab.ataca ? 1.25 : 0.75; },
   /** ¿El detonador está libre de interferencia? */
   libreDeRed() { return (this.held?.[this.sab.ataca] ?? 0) >= SAB.salas; },
   _masCerca(p) { let b = null, bd = 1e9; for (const s of this.sab.sitios) { const d = this.world.nav.dist(s.id, p.x, p.z); if (d < bd) { bd = d; b = s; } } return b ?? this.sab.sitios[0]; },
   _gana(quien, motivo) { this.over = { winner: quien, time: this.time, motivo, sitio: this.sab.sitio }; this._cineInicio(); this.ctx.events.emit('war:end', this.over); },
   /** El que cae de la fortaleza no vuelve. */
-  _caidos() { const m = this.me; if (m.alive && !m.vehicle && m.pos.y < PISO - 32) { this._lastBy = null; this._lastHow = 'Caída de la fortaleza'; this.player.health.value = 0; this.player.health.dead = true; this.ctx.events.emit('player:death', {}); } },
+  _caidos() { const m = this.me; if (m.alive && !m.vehicle && m.pos.y < Math.max(PISO - 32, this.world.interior.baseY + 5)) { this._lastBy = null; this._lastHow = 'Caída de la fortaleza'; this.player.health.value = 0; this.player.health.dead = true; this.ctx.events.emit('player:death', {}); } },
 
   _estalla() {
     const S = this.sab, p = S.pos.clone(); p.y += 0.6;
@@ -162,7 +162,7 @@ export const SABOTAJE = {
     const S = this.sab, nav = this.world.nav, B = this.soldiers.filter((s) => s.isBot && s.alive && !s.vehicle), ya = new Set(), da = (s, t) => { ya.add(s); if (s.tarea?.tipo === t.tipo && s.tarea.campo === t.campo) Object.assign(s.tarea, t); else { s.tarea = t; s.cub = null; } };
     const cerca = (eq, campo, n, f = () => true) => B.filter((s) => s.team === eq && f(s)).map((s) => [nav.dist(campo, s.pos.x, s.pos.z) - (s.tarea?.campo === campo ? 6 : 0) + (s.vehicle ? 40 : 0) + (s.squad.mia && !['libre', 'punto'].includes(s.squad.orden.tipo) && !s.squad.lejos ? 25 : 0) + (s.auxilia ? 60 : 0), s]).filter((q) => q[0] < 1e8).sort((a, b) => a[0] - b[0]).slice(0, n).map((q) => q[1]);
     if (S.estado === 'suelo') {
-      // si el jugador del Imperio está al lado, se la dejan un rato
+      // si el jugador ataca y está al lado, se la dejan un rato
       const m = this.me, cede = m.alive && m.team === this.sab.ataca && dist(m.pos, S.pos) < 9 && (S.cede = (S.cede ?? 0) + 0.5) < 8;
       if (!cede && this.time > 5 && (!S.enCasa || (this.held?.[this.sab.ataca] ?? 0) > 0)) for (const s of cerca(this.sab.ataca, 'bomba', 1)) da(s, { tipo: 'agarrar', campo: 'bomba', x: S.pos.x, z: S.pos.z });
       if (!S.enCasa) for (const s of cerca(this.sab.defiende, 'bomba', 1, (q) => nav.dist('bomba', q.pos.x, q.pos.z) < 26)) da(s, { tipo: 'devolver', campo: 'bomba', x: S.pos.x, z: S.pos.z });
@@ -217,7 +217,7 @@ export const SABOTAJE = {
     const S = this.sab, m = this.me; if (!S || this.over || !m.alive || m.vehicle) return null;
     if (S.estado === 'suelo' && enRadio(m, S.pos, 2.3)) { if (m.team === this.sab.ataca) return { tipo: 'agarrar', texto: 'Agarrar la carga' }; return S.enCasa ? null : { tipo: 'devolver', texto: 'Devolver la carga al hangar', mantener: true }; }
     if (S.portador === m) { const L = S.sitios.find((s) => enRadio(m, s, s.r)); if (L && !this.libreDeRed()) return { tipo: 'nada', texto: 'Hay interferencia: tu bando tiene que dominar dos salas para armar la carga', aviso: true };
-      if (L) return { tipo: 'plantar', texto: `Armar la carga en el ${L.name.toLowerCase()}`, mantener: true }; }
+      if (L) return { tipo: 'plantar', texto: `Armar la carga en ${L.en}`, mantener: true }; }
     if (S.estado === 'puesta' && m.team === this.sab.defiende && enRadio(m, S.pos, 2.3)) return { tipo: 'desarmar', texto: 'Desarmar la carga', mantener: true };
     return null;
   },
@@ -243,7 +243,7 @@ export const SABOTAJE = {
   },
   _boom(p, r, tipo = 'bomba') { this.ctx.events.emit('explosion', { position: p.clone(), radius: r, damage: 0, impulse: 0, tipo, suelo: 'metal', piso: p.y - 1, polvo: this.world.polvo }); },
   _cinePaso(dt) {
-    const C = this.cine, cam = this.ctx.camera, I = this.world.interior; C.t += dt; const t = C.t, R = (a) => (Math.random() - 0.5) * 2 * a;
+    const C = this.cine, cam = this.ctx.camera, I = this.world.interior, pie = I.F.patas, G = pie ? 0 : I.baseY; C.t += dt; const t = C.t, R = (a) => (Math.random() - 0.5) * 2 * a;
     I.alarma = C.gana === this.sab.ataca ? 1 : Math.max(0, I.alarma - dt);
     if (C.gana === this.sab.ataca) {
       if (t < 2.4 && C.p) {                              // adentro: el sitio revienta
@@ -252,28 +252,28 @@ export const SABOTAJE = {
         return;
       }
       const u = t - 2.4, k = smooth(0, 1, clamp01((u - 0.6) / 6.4)), a = 2.55 + u * 0.035; I.caer(k); I.falla = 1;
-      const D = Math.max(112, 150 - u * 2); cam.position.set(Math.cos(a) * D, Math.min(60, 26 + u * 1.6), Math.sin(a) * D); cam.position.x += R(0.35 * (1 - k)); cam.position.y += R(0.35 * (1 - k)); cam.lookAt(0, lerp(60, 30, k), 0); this._setFov(60);
-      const baja = 36 * k * k, s = Math.sin(a), c = Math.cos(a), cara = (alto) => (Math.random() < 0.5 ? _v.set(Math.sign(c) * 61, alto - baja, R(34)) : _v.set(R(54), alto - baja, Math.sign(s) * 42));   // un punto del casco del lado de la cámara
+      const D = pie ? Math.max(112, 150 - u * 2) : Math.max(108, 132 - u * 2); cam.position.set(Math.cos(a) * D, pie ? Math.min(60, 26 + u * 1.6) : G + 20 + u * 1.5, Math.sin(a) * D); cam.position.x += R(0.35 * (1 - k)); cam.position.y += R(0.35 * (1 - k)); cam.lookAt(0, pie ? lerp(60, 30, k) : G + lerp(22, 17, k), 0); this._setFov(60);
+      const baja = pie ? 36 * k * k : 4 * k * k, piso = pie ? 50 : G + 8, alza = pie ? 32 : I.alto * 0.6, s = Math.sin(a), c = Math.cos(a), cara = (alto) => (Math.random() < 0.5 ? _v.set(Math.sign(c) * 61, alto - baja, R(34)) : _v.set(R(54), alto - baja, Math.sign(s) * 42));   // un punto del casco del lado de la cámara
       if ((C.prox -= dt) < 0 && u < 9) {
-        C.prox = u < 5 ? 0.12 : 0.3; this._boom(cara(50 + Math.random() * 32), 9 + Math.random() * 9, C.n++ % 3 ? 'bomba' : 'artilleria');
+        C.prox = u < 5 ? 0.12 : 0.3; this._boom(cara(piso + Math.random() * alza), 9 + Math.random() * 9, C.n++ % 3 ? 'bomba' : 'artilleria');
         for (let i = 0; i < 3; i++) this.humo(_w.copy(_v), 8 + Math.random() * 6, { vel: _d.set(R(3), 7 + Math.random() * 7, R(3)), gris: 0.09, vida: 6, alfa: 0.6, freno: 0.4, fuego: 0.9 });
       }
-      if (u > 0.6 && Math.random() < dt * 12) this.humo(cara(78 + Math.random() * 10), 15, { vel: _d.set(2, 10, 0), gris: 0.07, vida: 9, alfa: 0.6, freno: 0.2, fuego: 0.35 });
+      if (u > 0.6 && Math.random() < dt * 12) this.humo(cara(pie ? 78 + Math.random() * 10 : G + I.alto * 0.7), 15, { vel: _d.set(2, 10, 0), gris: 0.07, vida: 9, alfa: 0.6, freno: 0.2, fuego: 0.35 });
       if (k > 0.86 && !C.piso) {                         // toca el suelo: polvo por todo el contorno
         C.piso = true; this.sound('retumbo', null); const y0 = this.world.terrain.height(0, 0);
         for (let i = 0; i < 34; i++) { const b = i / 34 * Math.PI * 2, x = Math.cos(b), z = Math.sin(b); this.humo(_w.set(x * 62, y0 + 3, z * 46), 20 + Math.random() * 10, { vel: _d.set(x * 16, 3 + Math.random() * 4, z * 16), gris: 0.62, vida: 7, alfa: 0.75, freno: 0.8 }); }
       }
       if (C.piso && (C.sac = (C.sac ?? 1) - dt) > 0) { cam.position.x += R(0.9 * C.sac); cam.position.y += R(0.9 * C.sac); }
     } else {                                             // la fortaleza sigue en pie y saluda con los cañones
-      const a = 2.7 + t * 0.045 * C.a, D = Math.max(140, 172 - t * 3); cam.position.set(Math.cos(a) * D, Math.min(40, 9 + t * 1.1), Math.sin(a) * D); cam.lookAt(0, 62, 0); this._setFov(60);
-      if ((C.prox -= dt) < 0 && t > 0.7) { C.prox = t < 9 ? 1.5 : 5; const z = [-16, 16, -8, 8][C.n++ % 4]; _v.set(-46, 92, z); this.boca('obus', _v, _w.set(-0.9, 0.35, z * 0.01).normalize()); this._boom(_v, 2.2, 'obus'); this.sound('retumbo', null); }
+      const a = 2.7 + t * 0.045 * C.a, D = Math.max(pie ? 140 : 118, (pie ? 172 : 146) - t * 3); cam.position.set(Math.cos(a) * D, pie ? Math.min(40, 9 + t * 1.1) : G + 10 + t, Math.sin(a) * D); cam.lookAt(0, pie ? 62 : G + I.alto * 0.42, 0); this._setFov(60);
+      if ((C.prox -= dt) < 0 && t > 0.7) { C.prox = t < 9 ? 1.5 : 5; const z = [-16, 16, -8, 8][C.n++ % 4]; _v.set(pie ? -46 : -58, pie ? 92 : G + I.alto * 0.55, z); this.boca('obus', _v, _w.set(-0.9, 0.35, z * 0.01).normalize()); this._boom(_v, 2.2, 'obus'); this.sound('retumbo', null); }
     }
   },
 
   /** Tomas del menú y del despliegue: por afuera, y después sala por sala. */
   _tomas(dt) {
     const M = this.world.map, cam = this.ctx.camera; this._toT = (this._toT ?? 0) + dt; const L = 9, n = M.tomas.length * 2, i = Math.floor(this._toT / L) % n, u = (this._toT % L) / L;
-    if (i % 2 === 0) { const a = 2.2 + i * 0.7 + u * 0.22; cam.position.set(Math.cos(a) * 158, 16 + 10 * u + (i % 4) * 9, Math.sin(a) * 158); cam.lookAt(0, 48, 0); this._setFov(56); return; }
+    if (i % 2 === 0) { const a = 2.2 + i * 0.7 + u * 0.22; const I = this.world.interior, G = I.F.patas ? null : I.baseY, D = G == null ? 158 : 138; cam.position.set(Math.cos(a) * D, G == null ? 16 + 10 * u + (i % 4) * 9 : G + 14 + 8 * u + (i % 4) * 7, Math.sin(a) * D); cam.lookAt(0, G == null ? 48 : G + I.alto * 0.36, 0); this._setFov(56); return; }
     const [a, b] = M.tomas[(i - 1) / 2]; _v.set(b[0] - a[0], 0, b[2] - a[2]).normalize(); cam.position.set(a[0] - _v.z * (u - 0.5) * 2.6 + _v.x * u, PISO + a[1], a[2] + _v.x * (u - 0.5) * 2.6 + _v.z * u); cam.lookAt(b[0], PISO + b[1], b[2]); this._setFov(66);
   },
 };

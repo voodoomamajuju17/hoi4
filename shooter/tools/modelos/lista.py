@@ -51,8 +51,10 @@ VEHICULOS = {
     'APF_bestia': ('APF_kiboko', dict(casco=['Body'], largo=8., lod=((9000, 3500), (.02, .06)))),
     'NRE_bestia': ('NRE_onagro', dict(casco=['hull'], largo=8.7, lod=((16000, 5500), (.01, .04)))),
     'ZJP_bestia': ('ZJP_mecha_3', dict(casco=['chest'], largo=2.95, clips=('move', 'idle', 'attack'), lod=((14000, 5000), (.01, .035)))),
-    # la fortaleza 'Dialéctica' por afuera: el nivel de adentro va en la misma escala (casco de 118 m)
+    # la fortaleza 'Dialéctica' por afuera: el nivel de adentro va en la misma escala (casco de 118 m). Las otras nueve, a una medida que lo envuelve
     'ASC_fortaleza': ('ASC_fortaleza', dict(casco=['hull'], largo=118, lod=((36000, 9000), (.01, .03)))),
+    **{f'{t}_fortaleza': (f'{t}_fortaleza', dict(casco=['hull'], largo=n, lod=((26000, 7000), (.01, .03)))) for t, n in
+       dict(EFE=126, FCU=130, HSN=126, NAS=122, SHD=124, APF=112, NRE=134, ZAL=118, ZJP=126).items()},
     'ASC_nave': ('ASC_apoyo_cercano', dict(casco=['hull'], largo=6.6, vuela=True, lod=((6000, 2500), (.015, .05)))),
 }
 ART = dict(hips=(None, 0, .98, 0), chest=('hips', 0, 1.1, 0), head=('chest', 0, 1.54, 0),

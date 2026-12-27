@@ -14,6 +14,8 @@ import { cieloPara } from './cielos.js';
 
 const _arr = new THREE.Vector3(), _sube = new THREE.Vector3(0, 1, 0);
 /** Materiales que en la nieve quedan tapados por arriba. */
+/** Lo que cada facción pinta de lo suyo en su fortaleza. */
+const TENIDOS = new Set(['chapaB', 'chapaR', 'chapaG', 'glowR', 'pantallaR', 'tela']);
 const NEVADOS = new Set(['rock', 'bark', 'corr', 'corrR', 'corrB', 'corrG', 'burlap', 'black', 'red', 'rust', 'techo', 'moldura', 'casco']);
 
 /** Lo que flota en el aire: cantidad, color, velocidad (m/s), tamaño y forma de cada mota. */
@@ -67,7 +69,7 @@ export class WorldSystem {
     const t0 = performance.now();
     const map = MAPS.find((m) => m.id === id) ?? MAPS[0], dos = bandos().join() + JSON.stringify(plan) + (cielo?.id ?? '');
     if (this.root && this.map === map && this._dos === dos) return;
-    this._dos = dos; const { oeste, este } = map.bases, [O, E] = bandos(); map.bases = { oeste, este, [O]: oeste, [E]: este };
+    this._dos = dos; const { oeste, este } = map.bases, [O, E] = bandos(); map.bases = { oeste, este, [O]: oeste, [E]: este }; map.viste?.(E);
     this.unload(); this._cargando = true;
     this.map = map;
     const phys = ctx.get('physics'), materials = ctx.get('materials');
@@ -154,7 +156,7 @@ export class WorldSystem {
   }
 
   mat(k) {
-    const id = this.map?.nevado ? k + '~' : k; // el Paso usa tintes más claros
+    const de = this.map?.interior && this.map.de !== 'ASC' && TENIDOS.has(k) ? this.map.fort : null, id = this.map?.nevado ? k + '~' : de ? `${k}@${this.map.de}` : k; // el Paso usa tintes más claros; las fortalezas, los colores de su dueña
     if (this._mats[id]) return this._mats[id];
     const M = this.ctx.get('materials');
     const chapa = (tint) => ['metal_painted', { tint, vertexMasks: false, bake: { tintA: 0xd2cfc8, tintB: 0xa19d95, seed: 62 } }]; // esmalte claro de la ASC
@@ -173,17 +175,17 @@ export class WorldSystem {
       adobe: ['plaster', { tint: 0xb39f82, vertexMasks: false }], palma: ['burlap', { tint: 0xb5ad92, vertexMasks: false }], piedra: ['concrete', { tint: 0xe2dfc6, vertexMasks: false }],
       grua: paintM(0x2f6fa3), grua2: paintM(0xd98a1e), naval: paintM(0x23303d), naranja: paintM(0xc4581e),
       casco: ['plaster', { tint: 0x4f86ad, vertexMasks: false }],
-      chapaB: chapa(0xeceae4), chapaR: chapa(0xc42a20), chapaG: chapa(0x53575c), negro: ['rubber', { tint: 0x3a3d40, vertexMasks: false }],
+      chapaB: chapa(de?.col[0] ?? 0xeceae4), chapaR: chapa(de?.col[1] ?? 0xc42a20), chapaG: chapa(de?.col[2] ?? 0x53575c), negro: ['rubber', { tint: 0x3a3d40, vertexMasks: false }],
       piso: chapa(0x73777c), pisoO: chapa(0x5a5e63),
       burlap: ['burlap', { vertexMasks: false }], rock: ['rock', { vertexMasks: false }], asphalt: ['asphalt', { vertexMasks: false }],
     };
     // estas bases salen muy oscuras a la sombra: se aclaran por tinte
     const claro = { corrugated: 2.6, wood: 1.5, brick: 1.35, plaster: 1.12 };
     let m;
-    const glow = { glowR: [0xff3a24, 5], glowG: [0x7dff48, 3.2], glowW: [0xffe2b8, 5], glowF: [0xdfeaff, 6], glowC: [0xffd49a, 6], pantallaR: [0xff4a34, 1.4], pantallaB: [0xffd9c4, 1.1] }[k];
+    const glow = { glowR: [de?.luz ?? 0xff3a24, 5], glowG: [0x7dff48, 3.2], glowW: [0xffe2b8, 5], glowF: [0xdfeaff, 6], glowC: [0xffd49a, 6], pantallaR: [de?.luz ?? 0xff4a34, 1.4], pantallaB: [0xffd9c4, 1.1] }[k];
     if (glow) m = new THREE.MeshStandardMaterial({ color: 0x050505, emissive: glow[0], emissiveIntensity: glow[1], roughness: 0.4 });
     else if (k === 'vidrio') m = new THREE.MeshStandardMaterial({ color: 0xa9c2cc, transparent: true, opacity: 0.42, roughness: 0.08, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
-    else if (k === 'tela') m = new THREE.MeshStandardMaterial({ color: 0xa81c16, roughness: 0.92 });
+    else if (k === 'tela') m = new THREE.MeshStandardMaterial({ color: de?.col[3] ?? 0xa81c16, roughness: 0.92 });
     else if (k === 'surco') m = new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.85 });
     else if (k === 'zinc') m = new THREE.MeshStandardMaterial({ color: 0x8f9698, roughness: 0.55, metalness: 0.25 });
     else if (k === 'amarillo') m = new THREE.MeshStandardMaterial({ color: 0xd8a01c, roughness: 0.6 });

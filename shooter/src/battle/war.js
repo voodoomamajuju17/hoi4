@@ -107,7 +107,8 @@ export class WarSystem {
 
   start({ map, team = 'EFE', rival = team === 'ASC' ? 'EFE' : 'ASC', skill = 'veterano', size = 12, spectate = false, cond = null } = {}) {
     this.stop(); const K = (this.cond = cond);                     // condiciones de la campaña, si hay
-    const dos = enfrentar(team, rival, !!cond?.vuelta), id = map ?? this.world.map.id; const plan = this._ejerPlan(K, id); this.world.load(id, plan, K?.cielo ?? null); const J = this.ejer;
+    const id = map ?? this.world.map.id, dos = enfrentar(team, rival, id !== 'fortaleza' && !!cond?.vuelta); if (id === 'fortaleza' && dos[1] !== (K?.fort ?? (dos.includes('ASC') ? 'ASC' : rival))) enfrentar(team, rival, true);   // la dueña de la fortaleza defiende: sale del este
+    const plan = this._ejerPlan(K, id); this.world.load(id, plan, K?.cielo ?? null); const J = this.ejer;
     const M = this.world.map;
     this.world.sight = (M.ve ?? 1) * (K?.cielo?.ve ?? 1);
     this.niveles = porBando(SKILL[skill]); this.skillId = skill; this.size = size;

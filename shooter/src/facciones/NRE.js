@@ -9,7 +9,7 @@ const COGNOMEN = ['Varrón', 'Longino', 'Cicuta', 'Serrano', 'Corvino', 'Galba',
  * después de abrirse, para que valga en el tiroteo), cuánto afirma el pulso de toda la tropa y cuánto apura la toma de puntos. `merma` es la
  * parte de lo ganado que se va por segundo: para quedarse arriba hay que seguir ganando.
  */
-export const GLORIA = { ataja: [0.18, 0.24, 0.3, 0.36], pulso: [0.97, 0.92, 0.86, 0.8], captura: [1, 1.1, 1.2, 1.3], junto: 12, hacen: 3, dura: 6, toma: 9, pierde: 9, baja: 11, merma: 0.006 };
+export const GLORIA = { ataja: [0.18, 0.24, 0.3, 0.36], pulso: [0.97, 0.92, 0.86, 0.8], captura: [1, 1.1, 1.2, 1.3], junto: 12, hacen: 3, dura: 6, toma: 9, pierde: 9, baja: 11, merma: 0.005 };
 const TITULOS = ['', 'Ovación', 'Triunfo', 'Gloria Eterna'];
 
 export const NRE = {
@@ -59,7 +59,7 @@ export const NRE = {
    * formación (tres o más de pie y a pocos metros), y cuanta más Gloria, más ataja. Un vehículo cuenta si lo acompañan a pie.
    */
   sistema: (war, t) => ({
-    value: war.cond?.gloria ?? (war.ejer ? 8 : 20), tier: 0, n: 0, T: 0, marcas: [0.25, 0.5, 0.75], de: new Map(),        // de: hasta cuándo vale la formación de cada uno
+    value: war.cond?.gloria ?? (war.ejer ? 16 : 20), tier: 0, n: 0, T: 0, marcas: [0.25, 0.5, 0.75], de: new Map(),        // de: hasta cuándo vale la formación de cada uno
     get pulso() { return GLORIA.pulso[this.tier]; }, get dispersion() { return GLORIA.pulso[this.tier]; },
     get captura() { return GLORIA.captura[this.tier]; },
     formado(s) { return (this.de.get(s) ?? -1) > war.time; },

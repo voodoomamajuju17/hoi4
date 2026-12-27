@@ -1,6 +1,7 @@
 import { MAPA } from './mapa.js';
 import { UNIDADES, OBRAS, PLAZAS, vacio, copia, tropa, cuantas, suma, bajas, chance, fuerza, resolver, enPalabras } from '../battle/ejercito.js';
 import { CLIMA, cieloPara } from '../battle/cielos.js';
+import { FORTALEZAS } from '../facciones/fortalezas.js';
 
 /**
  * GUERRA MUNDIAL — solo las reglas. El estado es un objeto simple que se guarda como texto; acá no hay pantalla ni batalla.
@@ -71,7 +72,9 @@ export function meta(G, t = G.yo) {
   const O = objetivo(G, t), L = O.map((k) => [k, G.T[k].d === t]); const van = L.filter((x) => x[1]).length; return { nombre: F[t].obj[0], L, van, pide: G.F[t].pide, n, total: G.F[t].total, hecho: n >= G.F[t].total && van >= G.F[t].pide };
 }
 export const valor = (k) => { const D = DATO[k]; return D.i * 1.6 + D.g + D.c * 1.1 + (URBANO.has(D.t) ? 0.5 : 0); };
-const guardia = (G, k, de) => { const E = { ...G.T[k].E }; if (G.T[k].d === 'NAS' && DATO[k].t === 'nieve') E.bun = Math.min(OBRAS.bun.max, E.bun + 1); return E; };
+const guardia = (G, k) => { const E = { ...G.T[k].E }; if (G.T[k].d === 'NAS' && DATO[k].t === 'nieve') E.bun++; if (fortaleza(G, k)?.pie) E.bun++; E.bun = Math.min(OBRAS.bun.max, E.bun); return E; };
+/** La fortaleza de una capital que sigue en manos de su dueña: { t, n, pie, falta: turnos para que vuelva a andar }. */
+export const fortaleza = (G, k) => { const T = G.T[k]; if (!T.cap || T.cap !== T.d) return null; const r = G.F[T.d].ruina ?? 0; return { t: T.d, n: FORTALEZAS[T.d].n, pie: r <= 0, falta: r }; };
 
 /* ---------------------------------------------------------------- empezar */
 
@@ -143,14 +146,49 @@ export function atacar(G, a, b, E, t = G.yo) {
   if (contra === 'ZAL') { const u = ['tan', 'mot', 'avi'].find((q) => B.E[q]); if (u && cuantas(B.E) > 1) { B.E[u]--; B.roto = u; } }
   if (contra !== ANA) G.F[contra].enojo[t] = (G.F[contra].enojo[t] ?? 0) + 1; return B;
 }
-export const pronostico = (B) => chance(B.E, B.D, B.mapa, 'B');
+export const pronostico = (B) => B.golpe ? golpeChance(B.D) : chance(B.E, B.D, B.mapa, 'B');
 /** Lo que daría un ataque, sin hacerlo. */
 export const tantea = (G, a, b, E, t = G.yo) => { const e = { ...vacio(), ...tropa(E) }; if (G.T[b].d === 'ZAL') { const u = ['tan', 'mot', 'avi'].find((q) => e[q]); if (u && cuantas(e) > 1) e[u]--; } return chance(e, guardia(G, b), mapaDe(b), 'B'); };
 
+/* ------------------------------------------------ golpe a la fortaleza */
+
+/** Dos de infantería se meten en la fortaleza de una capital vecina para volarla. Si sale, cae la mitad de la guarnición y no hay fortaleza por unos turnos. */
+export const GOLPE = { inf: 2, cuesta: [3, 2, 0], ruina: 6 };
+/** Desde qué territorio saldría el golpe, o null. */
+export const golpeDe = (G, k, t = G.yo) => VEC[k].filter(([x, mar]) => G.T[x].d === t && libre(G, x).inf >= GOLPE.inf && (!mar || t === 'HSN' || G.T[x].E.flo > 0)).map((x) => x[0]).sort((a, b) => libre(G, b).inf - libre(G, a).inf)[0] ?? null;
+/** Por qué no se puede dar el golpe; null si se puede. */
+export function golpeTraba(G, k, t = G.yo) {
+  const Q = fortaleza(G, k); if (!Q || Q.t === t) return 'No hay fortaleza'; if (!Q.pie) return `En ruinas por ${Q.falta} ${Q.falta === 1 ? 'turno' : 'turnos'} más`;
+  if (pacto(G, t, Q.t)) return 'Hay un pacto'; if (G.F[t].golpe === G.turno) return 'Ya diste un golpe este turno'; if (!golpeDe(G, k, t)) return `Hacen falta ${GOLPE.inf} de infantería listas en un territorio vecino`;
+  if (!alcanza(G, t, GOLPE.cuesta)) return 'No alcanzan los recursos'; if (t === G.yo && G.ordenes < 1) return 'No quedan órdenes'; return null;
+}
+export function golpear(G, k, t = G.yo) {
+  if (golpeTraba(G, k, t)) return null; const de = golpeDe(G, k, t), contra = G.T[k].d; if (t === G.yo) G.ordenes--; paga(G, t, GOLPE.cuesta); saca(G, de, { inf: GOLPE.inf }); G.F[t].golpe = G.turno;
+  G.F[contra].enojo[t] = (G.F[contra].enojo[t] ?? 0) + 1; return { golpe: true, por: t, contra, de, a: k, E: copia({ inf: GOLPE.inf }), D: { ...G.T[k].E }, mapa: 'fortaleza' };
+}
+/** Cuánto le cuesta al que entra: con más infantería en la guarnición hay más gente en los pasillos. */
+export const golpeChance = (D) => lim(0.6 - 0.045 * D.inf, 0.3, 0.55);
+function cierraGolpe(G, B, R) {
+  const { por, contra, de, a } = B, T = G.T[a], n = FORTALEZAS[contra].n, mio = por === G.yo ? 'A' : contra === G.yo ? 'B' : null, L = [], di = (t, b = null) => L.push({ t, b }), p = vacio();
+  if (R.gana) {
+    G.F[contra].ruina = GOLPE.ruina; let c = Math.floor(cuantas(T.E) / 2); for (let v = 0; c > 0 && v < 40; v++) { const u = ['inf', 'mot', 'tan', 'art', 'avi'][v % 5]; if (T.E[u] > 0) { T.E[u]--; p[u]++; c--; } }
+    if (T.m) for (const u in T.m) T.m[u] = Math.min(T.m[u], T.E[u]); mete(G, G.T[de].d === por && cuantas(G.T[de].E) < PLAZAS ? de : suyos(G, por).find((k) => cuantas(G.T[k].E) < PLAZAS) ?? de, { inf: 1 });
+  }
+  if (mio) {
+    const g = (mio === 'A') === R.gana; G.tot.batallas++; if (g) G.tot.ganadas++; if (!R.solo) G.tot.peleadas++;
+    di(R.gana ? `Cayó la ${n}` : `La ${n} sigue en pie`, g);
+    if (R.gana) { di(cuantas(p) ? `Con ella ${mio === 'A' ? 'perdieron' : 'perdiste'} ${enPalabras(p)}` : 'No había guarnición adentro', mio === 'A'); di(`Vuelve a andar en ${GOLPE.ruina} turnos. Hasta entonces, la capital tiene un búnker menos`, mio === 'A'); }
+    di(mio === 'A' ? (R.gana ? 'De los tuyos, volvió la mitad' : 'Los que entraron no volvieron') : R.gana ? 'La mitad de los que entraron se escapó' : 'No volvió ninguno de los que entraron', mio === 'A' ? (R.gana ? null : false) : !R.gana);
+  }
+  anota(G, 'golpe', { t: por, de: contra, k: a, si: R.gana }); return { gana: R.gana, k: a, L };
+}
+
 /** La batalla resuelta por los oficiales. */
-export function delegar(G, B, rnd = Math.random) { const r = resolver(B.E, B.D, B.mapa, 'B', rnd); return cierra(G, B, { gana: r.ganaA, A: r.A, B: r.B, solo: true }); }
+export function delegar(G, B, rnd = Math.random) {
+  if (B.golpe) return cierraGolpe(G, B, { gana: rnd() < golpeChance(B.D), solo: true });
+  const r = resolver(B.E, B.D, B.mapa, 'B', rnd); return cierra(G, B, { gana: r.ganaA, A: r.A, B: r.B, solo: true }); }
 /** La batalla peleada. ej = { [bando]: parte } como en mando.js. */
-export function peleada(G, B, ganador, ej) { return cierra(G, B, { gana: ganador === B.por, A: bajas(B.E, ej[B.por]), B: bajas(B.D, ej[B.contra]) }); }
+export function peleada(G, B, ganador, ej) { if (B.golpe) return cierraGolpe(G, B, { gana: ganador === B.por }); return cierra(G, B, { gana: ganador === B.por, A: bajas(B.E, ej[B.por]), B: bajas(B.D, ej[B.contra]) }); }
 
 /** Aplica el final de una batalla y devuelve el parte { gana (el que atacó), L: [{ t, b }] } desde el lado del jugador. */
 function cierra(G, B, R) {
@@ -206,7 +244,7 @@ export function integrar(G, k, t = G.yo) { if (!puedeIntegrar(G, k, t)) return f
 const anota = (G, q, o) => { G.parte.push({ q, ...o }); };
 function _cobra(G, t) {
   const X = G.F[t], r = renta(G, t); if (t === 'SHD' && X.r.every((x) => x > 0)) r.forEach((x, i) => { r[i] += i === 2 ? 1 : 2; });
-  X.r = X.r.map((x, i) => Math.min(x + r[i], 40)); X.cobro = r; if (X.integra > 0) X.integra--; if (X.traidor > 0) X.traidor--;
+  X.r = X.r.map((x, i) => Math.min(x + r[i], 40)); X.cobro = r; if (X.integra > 0) X.integra--; if (X.ruina > 0) X.ruina--; if (X.traidor > 0) X.traidor--;
   for (const k of suyos(G, t)) { const T = G.T[k]; T.m = T.r = T.o = undefined; T.n = 0; }
   if (t === 'EFE') { const L = suyos(G, t).filter((k) => cuantas(G.T[k].E) < PLAZAS).sort((a, b) => cuantas(G.T[a].E) - cuantas(G.T[b].E)); if (L[0]) { G.T[L[0]].E.inf++; X.brote = L[0]; } }
 }
@@ -267,6 +305,11 @@ function _ataque(G, t, rnd) {
       const p = tantea(G, a, b, E, t); if (p < pide) continue; const w = ganas(G, t, b) * p * (P ? 0.7 : 1) * (0.85 + 0.3 * rnd()) * (q === G.yo ? { recluta: 0.55, veterano: 0.75, elite: 1 }[G.skill] : 1); if (w > (m?.w ?? 0)) m = { w, a, b, E, P, q };
     }
   }
+  // de vez en cuando, en lugar de ir de frente, tratan de volar la fortaleza de una capital vecina
+  if (G.turno > 3 && X.golpe !== G.turno && X.probo !== G.turno) {
+    X.probo = G.turno; const k = IDS.find((q) => !golpeTraba(G, q, t) && (G.T[q].d !== G.yo || (G.golpes ?? 0) < GOLPES[G.skill]) && fuerza(guardia(G, q), mapaDe(q), true) > 160);
+    if (k && rnd() < (G.T[k].d === G.yo ? { recluta: 0.12, veterano: 0.22, elite: 0.3 }[G.skill] : 0.22)) return golpear(G, k, t);
+  }
   if (!m) return null; if (m.P) romper(G, t, m.q); return atacar(G, m.a, m.b, m.E, t);
 }
 /** El próximo golpe: desde dónde y hacia dónde. Se mantiene unos turnos para que la tropa llegue a juntarse. */
@@ -318,6 +361,7 @@ const NOMBRES = { 'Faro San Isidro': 'Faro', 'Vivero de bioacero': 'Vivero', 'Da
 /** Con qué arranca la batalla si la peleás vos: { map, team, rival, cond, P: líneas para mostrar }. */
 export function condiciones(G, B) {
   const yo = G.yo, el = B.por === yo ? B.contra : B.por;
+  if (B.golpe) return { map: 'fortaleza', team: yo, rival: el, skill: G.skill, size: G.size, cond: { mundo: true, fort: B.contra, sab: lim(1.15 - 0.04 * B.D.inf, 0.88, 1.12) } };
   return { map: B.mapa, team: yo, rival: el, skill: G.skill, size: G.size, cond: { mundo: true, ejercito: { [B.por]: copia(B.E), [B.contra]: copia(B.D) }, defiende: B.contra, gracia: 60, cielo: cieloDe(G, B.a), vuelta: !!((azar(G, B.a) >>> 9) & 1), nombres: NOMBRES } };
 }
 /** Para los simuladores: jugar una facción como la juega la computadora. */

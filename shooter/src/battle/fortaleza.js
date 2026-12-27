@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import { clamp01, smooth } from './noise.js';
+import { FORTALEZAS, sala, traduce } from '../facciones/fortalezas.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /**
- * Adentro de la «Dialéctica», la fortaleza terrestre de la ASC. El casco mide 118 × 77 m, igual que el modelo del mod
+ * Adentro de una fortaleza terrestre. El plano es el de la «Dialéctica» de la ASC, y las otras nueve lo comparten: cambian colores,
+ * nombres, lemas y casco (facciones/fortalezas.js, `FORTALEZA.viste`). El casco mide 118 × 77 m, igual que el modelo del mod
  * por fuera, y camina con el piso a 45 m del suelo. El frente (la boca del hangar) mira a −x.
  *
  *   z −38 ┌──────────────── Taller ───────────────┬──────── Cubierta exterior ────────┐
@@ -44,13 +47,19 @@ export const MUROS = [
 ];
 
 export const SITIOS = [
-  { id: 's1', letra: 'R', name: 'Reactor', x: 27, z: 3, y: 0, mira: [34, 0], pega: 'La carga está contra el blindaje del reactor' },
-  { id: 's2', letra: 'M', name: 'Cerebro central', x: 9, z: 27, y: 0, mira: [14, 27], pega: 'La carga está entre los núcleos de memoria' },
+  { id: 's1', letra: 'R', name: 'Reactor', en: 'el reactor', x: 27, z: 3, y: 0, mira: [34, 0], pega: 'La carga está contra el blindaje del reactor' },
+  { id: 's2', letra: 'M', name: 'Cerebro central', en: 'el cerebro central', x: 9, z: 27, y: 0, mira: [14, 27], pega: 'La carga está entre los núcleos de memoria' },
 ];
 
 export const FORTALEZA = {
-  id: 'fortaleza', name: 'La Dialéctica', modo: 'sabotaje', interior: true,
-  blurb: 'Adentro de la fortaleza de la Comuna. El rival aborda por el hangar y tiene que plantar una bomba en el reactor o en el cerebro central; la Comuna lo evita.',
+  id: 'fortaleza', name: 'Fortaleza terrestre', modo: 'sabotaje', interior: true,
+  blurb: 'Adentro de la fortaleza de una facción. Uno aborda por el hangar y tiene que volarla con una bomba; el otro lo evita.',
+  /** De quién es: cambia el casco, los nombres de las salas y los sitios. Lo llama world.load antes de armar. */
+  viste(t) {
+    const F = (this.fort = FORTALEZAS[t]), [A, B, C] = this.flags, M = this.sitios[1], may = (s) => s[0].toUpperCase() + s.slice(1); this.de = t;
+    A.name = sala(F.A); B.name = sala(F.B); C.name = sala(F.C); C.uso = `los refuerzos ${FACCIONES[t].pais.startsWith('el ') ? 'd' + FACCIONES[t].pais : 'de ' + FACCIONES[t].pais} salen más lento`;
+    M.name = may(sala(F.M)); M.en = F.M[0].toLowerCase() + F.M.slice(1);
+  },
   seed: 2100, compBase: 1.35, bioRate: 1.6, half: 72, sea: null, hour: 19.35, exposure: 0, luz: { groundFill: 0.05, bounceFill: 0.07, skyFill: 0.9 },
   weather: { cloudCoverage: 0.5, cloudDensity: 1.5, turbidity: 2.6, fogDensity: 0.8 },
   particles: null, wind: 1.3,
@@ -58,7 +67,7 @@ export const FORTALEZA = {
   paths: [], snowLine: 120,
   height(x, z, N) {
     const r = Math.hypot(x, z);
-    let h = N.fbm(x * 0.012, z * 0.012, 4) * 9 * smooth(60, 160, r) + N.fbm(x * 0.05, z * 0.05, 3) * 1.1;
+    let h = (this.fort?.suelo ?? 0) + N.fbm(x * 0.012, z * 0.012, 4) * 9 * smooth(60, 160, r) + N.fbm(x * 0.05, z * 0.05, 3) * 1.1;
     h += (N.ridge(x * 0.0028 + 3, z * 0.0028) * 280 - 30) * smooth(330, 900, r + N.fbm(x * 0.004, z * 0.004, 2) * 140);
     return h;
   },
@@ -89,7 +98,7 @@ class Obra {
   constructor(K) { this.K = K; }
 
   todo() {
-    const K = this.K;
+    const K = this.K; LUZ.roja = FORTALEZA.fort.patas ? 0xff4a34 : FORTALEZA.fort.luz;
     K.celda = 40; K.seg = 7; K.lamparas = []; K.carteles = []; K.puertas = PUERTAS.map((p) => ({ ...p, y: p.y + P })); K.vapores = []; K.adornos = [];
     this.D = K.building ? K.det.en(K.det.marco(0, P, 0, 0)) : null;
     if (!K.building) { K.scatter(90, 150, (x, z) => Math.hypot(x, z) > 40, (x, z) => K.rock(x, z, K.r(0.6, 2.6))); return; }
@@ -214,7 +223,7 @@ class Obra {
   /** Aplique de pared. */
   aplique(x, y, z, yaw, mat = 'glowR', color = LUZ.roja, i = 2) { this.D.L('chapaG', x, y, z, 0.5, 0.26, 0.12, 0, yaw, 0); this.D.L(mat, x + Math.sin(yaw) * 0.07, y, z + Math.cos(yaw) * 0.07, 0.4, 0.14, 0.05, 0, yaw, 0); this.luz(x + Math.sin(yaw) * 0.5, y, z + Math.cos(yaw) * 0.5, color, i, 9); }
   /** Cartel. yaw: hacia dónde mira la cara (0 = +z). */
-  cartel(x, y, z, yaw, w, h, texto, estilo = 'blanco') { this.K.carteles.push({ x, y: P + y, z, yaw, w, h, texto, estilo }); }
+  cartel(x, y, z, yaw, w, h, texto, estilo = 'blanco') { this.K.carteles.push({ x, y: P + y, z, yaw, w, h, texto: traduce(FORTALEZA.fort, texto), estilo }); }
   cano(a, b, r = 0.12, mat = 'metal') { this.K.beam(mat, V(...a), V(...b), r, false); }
 
   /* ------------------------------------------------ utilería */

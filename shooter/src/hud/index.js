@@ -9,6 +9,7 @@ import { EQUIPO, nombreArma } from '../battle/arsenal.js';
 import { SKILL } from '../battle/bots.js';
 import { clamp, clamp01, angDiff, damp } from '../battle/noise.js';
 import { HUDSAB } from './sabotaje.js';
+import { FORTALEZAS } from '../facciones/fortalezas.js';
 import { HUDBESTIAS } from './bestias.js';
 import { HUDESC } from './escuadron.js';
 import { HUDCAMP } from './campana.js';
@@ -84,6 +85,7 @@ export class HudSystem {
         <div id="bEjer"></div>
         <div class="opts"><label>Rivales<select id="oS">${Object.entries(SKILL).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('')}</select></label>
           <label>Tamaño<select id="oN"><option value="8">8 contra 8</option><option value="12">12 contra 12</option><option value="16">16 contra 16</option></select></label>
+          <label id="lF">Fortaleza<select id="oF"></select></label>
           <label id="lC">Cielo<select id="oC"><option value="azar">Al azar</option>${Object.entries(CIELOS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select></label>
           <label>Gráficos<select id="oQ"><option value="low">Bajos</option><option value="medium">Medios</option><option value="high">Altos</option><option value="ultra">Máximos</option></select></label></div>
         <div class="row"><button class="btn" id="play">Ir al frente</button><button class="btn alt" id="nueva" hidden>Campaña nueva</button><button class="btn alt" id="howto">Controles</button></div>
@@ -112,6 +114,7 @@ export class HudSystem {
     this._estilos();
     document.querySelectorAll('.map').forEach((b) => (b.onclick = () => this._pickMap(b.dataset.m)));
     $('oS').onchange = (e) => { S.skill = e.target.value; store.set('skill', S.skill); };
+    S.fort = store.get('fort', 'suya'); $('oF').onchange = (e) => { S.fort = e.target.value; store.set('fort', S.fort); if (S.map === 'fortaleza') this._loading('Abriendo el hangar', () => { this._attract(); this._menuSync(); }); };
     $('oC').value = S.cielo = CIELOS[store.get('cielo', 'mapa')] ? store.get('cielo', 'mapa') : 'azar'; $('oC').onchange = (e) => { S.cielo = e.target.value; store.set('cielo', S.cielo); if (S.cielo !== 'azar') this._loading('Esperando el tiempo justo', () => { this._attract(); this._menuSync(); }); };
     $('oN').onchange = (e) => { S.size = +e.target.value; store.set('size', S.size); };
     $('oQ').onchange = (e) => { store.set('q', e.target.value); this._quality(e.target.value); };
@@ -149,13 +152,11 @@ export class HudSystem {
     if (this.modo !== 'suelta') { S.team = team; if (S.rival === team) S.rival = ORDEN.find((t) => t !== team); }
     else { S.team = team; S.rival = rival; }
     store.set('team', S.team); store.set('rival', S.rival);
-    // la fortaleza es de la Comuna: sin ella no hay a quién defenderla
-    if (!this._hay(S.map)) S.map = 'estrecho';
     this._menuSync();
     this.ctx.config.modelos.then((M) => M.traer([S.team, S.rival].filter((t) => !M.tiene(t)))).catch(() => {});
   }
-  /** Si un mapa se puede jugar con los bandos elegidos. */
-  _hay(id) { return id !== 'fortaleza' || this.sel.team === 'ASC' || this.sel.rival === 'ASC'; }
+  /** De quién es la fortaleza en la batalla suelta: la tuya (defendés) o la del rival (la vas a volar). */
+  _fuerte(dos = [this.sel.team, this.sel.rival]) { return this.sel.fort === 'mia' ? dos[0] : dos[1]; }
   /** El bando elegido en el menú, según el modo. */
   _miBando() { const t = this.sel.team; return this.modo === 'mundo' && this.G ? this.G.yo : this.modo !== 'camp' ? t : this.C ? this.C.team : DE_CAMPANA.includes(t) ? t : 'EFE'; }
 
@@ -241,8 +242,7 @@ export class HudSystem {
 
   _attract() {
     this.attract = true; const M = this.war.modelos, S = this.sel, dos = [S.team, S.rival].every((t) => M.tiene(t)) ? [S.team, S.rival] : [...bandos()]; this._viste(this._miBando());
-    if (S.map === 'fortaleza' && !dos.includes('ASC')) S.map = 'estrecho';
-    this.war.start({ map: S.map, team: dos[0], rival: dos[1], skill: 'recluta', size: this.ctx.config.quality === 'low' ? 6 : 10, spectate: true, cond: S.cielo && S.cielo !== 'azar' && this.modo === 'suelta' ? { cielo: cieloPara(S.cielo, S.map) } : null });
+    this.war.start({ map: S.map, team: dos[0], rival: dos[1], skill: 'recluta', size: this.ctx.config.quality === 'low' ? 6 : 10, spectate: true, cond: S.map === 'fortaleza' ? { fort: this._fuerte(dos) } : S.cielo && S.cielo !== 'azar' && this.modo === 'suelta' ? { cielo: cieloPara(S.cielo, S.map) } : null });
     this.war._foy = null;
   }
 
@@ -250,8 +250,8 @@ export class HudSystem {
     const S = this.sel, mio = this._miBando();
     document.querySelectorAll('.side').forEach((b) => { const c = this.modo === 'camp'; b.hidden = c && !DE_CAMPANA.includes(b.dataset.t); b.setAttribute('aria-pressed', b.dataset.t === mio); });
     document.querySelectorAll('.riv').forEach((b) => { b.hidden = b.dataset.t === mio; b.setAttribute('aria-pressed', b.dataset.t === S.rival); });
-    this.$('contra').hidden = this.modo !== 'suelta'; this.$('lC').hidden = this.modo !== 'suelta' || S.map === 'fortaleza'; this.$('lema').innerHTML = `<b>${FACCIONES[mio].name}.</b> ${FACCIONES[mio].lema}`; this.$('bBando').classList.toggle('duo', this.modo === 'camp'); this._viste(mio);
-    document.querySelectorAll('.map').forEach((b) => { const m = MAPS.find((q) => q.id === b.dataset.m), si = this._hay(m.id); b.disabled = !si; b.setAttribute('aria-pressed', m.id === S.map); this._set(b.lastElementChild, si ? m.blurb : 'Es la fortaleza de la Comuna: tiene que ser uno de los dos bandos.'); });
+    this.$('contra').hidden = this.modo !== 'suelta'; this.$('lC').hidden = this.modo !== 'suelta' || S.map === 'fortaleza'; this.$('lF').hidden = this.modo !== 'suelta' || S.map !== 'fortaleza'; if (!this.$('lF').hidden) { const [a, b] = [S.team, S.rival].map((t) => FORTALEZAS[t].n); this.$('oF').innerHTML = `<option value="suya">Volar la ${b}</option><option value="mia">Defender la ${a}</option>`; this.$('oF').value = S.fort; } this.$('lema').innerHTML = `<b>${FACCIONES[mio].name}.</b> ${FACCIONES[mio].lema}`; this.$('bBando').classList.toggle('duo', this.modo === 'camp'); this._viste(mio);
+    document.querySelectorAll('.map').forEach((b) => { const m = MAPS.find((q) => q.id === b.dataset.m); b.setAttribute('aria-pressed', m.id === S.map); this._set(b.lastElementChild, m.blurb); });
     this._menuCamp(); this._menuMundo(); this._armTarjeta(); this._ejerVe();
   }
 
@@ -279,7 +279,7 @@ export class HudSystem {
 
   /** Ejércitos, cielo y de qué lado sale cada uno: la batalla suelta cambia de punta la mitad de las veces. */
   _condSuelta() {
-    const S = this.sel, K = this._ejerCond(); if (S.map === 'fortaleza') return K; const bestias = this.ej.bes !== false; const L = Object.keys(CIELOS);
+    const S = this.sel, K = this._ejerCond(); if (S.map === 'fortaleza') return { ...K, fort: this._fuerte() }; const bestias = this.ej.bes !== false; const L = Object.keys(CIELOS);
     return { ...K, bestias, cielo: cieloPara(S.cielo === 'azar' ? L[(Math.random() * L.length) | 0] : S.cielo, S.map), vuelta: Math.random() < 0.5 };
   }
 
