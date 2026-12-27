@@ -161,20 +161,29 @@ Entran hasta 4 tanques y 3 exploradores a la vez por bando; el resto espera en l
 
 Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras nueve juegan solas. Se guarda sola en el navegador.
 
-- **Cada turno** cobrás industria, gente y combustible de tus territorios, reclutás y construís, y gastás órdenes (4, más una cada seis territorios) en mover, atacar o proponer un pacto. Después juegan los demás. Si te atacan, el turno se frena: peleás vos o lo delegás en los oficiales.
-- **Cada territorio** aguanta hasta 8 unidades, más búnkeres y antiaéreos. La fábrica suma industria y el hospital salva infantería. Lo que hay en el territorio es lo que aparece en la batalla, de los dos lados.
-- **El mar** se cruza con flota. Alta Mar no la necesita.
-- **Atacar gasta combustible**: uno por cada blindado, cada aviación y la unidad única.
+- **Cada turno** cobrás industria, gente y combustible, pagás el mantenimiento de la tropa, reclutás y construís, y gastás órdenes (4, más una cada seis territorios) en mover, atacar o hacer diplomacia. Después juegan los demás. Si te atacan, el turno se frena: peleás vos o lo delegás en los oficiales.
+- **Mantener la tropa cuesta.** No hay un máximo de unidades: cada una gasta por turno, y las primeras van gratis (cuántas, depende de la facción). Desde el noveno territorio, cada uno encarece toda la tropa un 3 %. Si algo no alcanza, deserta una unidad por turno. La hoja **Economía** muestra las cuentas y tiene un **mercado**: tres cambios por turno, 3 por 1.
+- **Cada territorio** aguanta hasta 8 unidades, más búnkeres y antiaéreos, y tiene lugar para uno, dos o tres **edificios**: fábrica, viviendas, refinería, cuartel, hospital y astillero. Lo que hay en el territorio es lo que aparece en la batalla, de los dos lados.
+- **Las regiones** son 15. El que tiene una entera cobra un premio todos los turnos. Nadie arranca con una completa.
+- **Los enclaves** son once lugares únicos (rombos celestes): El Salar abarata los vehículos, el Canal de Suez cobra peaje, los Silos de Minot tiran un misil cada seis turnos.
+- **Lo recién conquistado** rinde la mitad por tres turnos. Lo que queda **cortado de la capital** rinde la mitad y solo recluta infantería. Las dos cosas se suman.
+- **Los proyectos** son nueve, en tres ramas: producción, logística y guerra. Uno por turno, y quedan para siempre.
+- **Los sucesos** aparecen cada tres turnos y piden una decisión. Además, los rivales pueden ofrecerte un pacto o exigirte tributo, y cada tanto una región entera tiene sequía, apagón o cosecha récord.
+- **El mar** se cruza con flota o desde un territorio con astillero. Alta Mar no los necesita.
+- **Atacar gasta combustible**: uno por cada motorizada y blindado, dos por la aviación y la unidad única.
 - **La unidad única** cuesta 7 de industria, 2 de gente y 2 de combustible. Cada facción puede tener una a la vez.
 - **La fortaleza** cuida la capital de su dueña: vale por un búnker más. Con dos de infantería en un territorio vecino se le puede dar un **golpe**: se juega el sabotaje. Si sale, cae la mitad de la guarnición y por 6 turnos no hay fortaleza. Los rivales también lo intentan con la tuya.
 - **Las tierras libres** son los 16 territorios rayados. Cada una es de uno de los cinco pueblos libres y tiene su caudillo. Su guarnición se repone de a poco, y nunca atacan ni se mueven.
 - **Los caudillos** pelean con los suyos cuando atacás una tierra libre. Si derrotás a uno y tomás su tierra, te quedás con 2 de cada recurso. Si cae y la tierra resiste, esa guarnición ya no se repone y no vuelve a tener jefe.
-- **Los pactos** duran 6 turnos. Se pueden romper, pero por 8 turnos nadie firma con vos.
-- **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo; la larga no tiene límite y gana el primero que llega a 18 territorios.
+- **Los pactos** duran 6 turnos, y mientras duran los dos comercian: cada uno cobra 2 de lo que al otro le sobra. Un regalo ayuda a que acepten. A un socio se le puede pedir que ataque a otro. Se pueden romper, pero por 8 turnos nadie firma con vos.
+- **La coalición**: si una facción pasa los 12 territorios y le saca dos o más a la segunda, las demás la atacan más y firman entre ellas. También si sos vos.
+- **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo, o terminando primero en puntos (uno por territorio, tres por capital ajena, dos por región). La larga no tiene límite: gana el primero que llega a 16 territorios o a 4 capitales.
 - **Las capitales** que siguen en manos de su dueña se pelean en su ciudad, por etapas (ver Toma de una capital). Ahí la artillería del que defiende también tira andanadas.
 - **El terreno** decide el mapa de las demás: costa, montaña, ciudad, desierto, selva, estepa o puerto. La hora y el clima cambian cada turno, y la ficha del territorio los dice antes de que ataques.
 
 Las diez facciones tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos.
+
+**El mapa** tiene tres capas: dueños, regiones y recursos. Un círculo rojo marca un territorio tuyo que un vecino podría ganar hoy.
 
 ### Tierras libres
 

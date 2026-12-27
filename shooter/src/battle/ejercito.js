@@ -41,7 +41,7 @@ export function enPalabras(E) {
   const L = [...U, ...O].filter((k) => E?.[k]).map((k) => `${E[k]} ${E[k] > 1 ? P[k] ?? N[k] : N[k]}`); return L.length ? L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L.at(-1) : L[0] : 'nada';
 }
 
-export const refuerzos = (E, defiende = false) => BASE + 35 * (E.inf ?? 0) + 15 * (E.mot ?? 0) + 20 * (E.avi ?? 0) + (E.uni ? 40 : 0) + (defiende ? 20 * (E.bun ?? 0) : 0);
+export const refuerzos = (E, defiende = false) => BASE + 35 * (E.inf ?? 0) + 15 * (E.mot ?? 0) + 20 * (E.avi ?? 0) + (E.uni ? 40 : 0) + (E.ref ?? 0) + (defiende ? 20 * (E.bun ?? 0) : 0);
 
 /**
  * Lo que hay en el campo. `E` = { [bando]: ejército }, `defiende` el bando que está en su casa (o null si es un encuentro).
