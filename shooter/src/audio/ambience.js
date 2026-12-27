@@ -245,6 +245,7 @@ export const LUGARES = {
   selva: { L: ['loro', 'loro', 'mono', 'birds', 'birds', 'shout'], bichos: 1, agua: 0.3, ciudad: 0 },
   estepa: { L: ['birds', 'birds', 'tren', 'dog', 'creak', 'vehicle'], bichos: 0.35, ciudad: 0 },
   puerto: { L: ['gaviota', 'gaviota', 'bocina', 'creak', 'creak', 'vehicle', 'siren'], agua: 0.6, ciudad: 0.8 },
+  fortaleza: { L: ['casa', 'casa', 'casa', 'creak', 'settle', 'shout'], ciudad: 0 },
 };
 
 export function ambientOneShot(actx, bank, rng, kind, o = {}) {

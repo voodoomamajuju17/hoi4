@@ -3,6 +3,7 @@ import { CIELOS, cieloPara } from '../battle/cielos.js';
 import { SKILL } from '../battle/bots.js';
 import { FACCIONES, ORDEN, PRINCIPALES, bandos } from '../facciones/index.js';
 import { FORTALEZAS } from '../facciones/fortalezas.js';
+import { MANAS } from '../battle/manas.js';
 import { cuantas, refuerzos, chance } from '../battle/ejercito.js';
 import { pronostico } from './ejercito.js';
 import { icono } from './iconos.js';
@@ -129,6 +130,8 @@ export const HUDMENU = {
     document.querySelectorAll('.map').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === S.map));
     this._menuCamp(); this._menuMundo(); this._armTarjeta(); this._ejerVe(); this._resumen();
   },
+  /** La fortaleza elegida, con su maña. */
+  _resumenFort() { const t = this._fuerte(), i = document.querySelector('.map[data-m=fortaleza] img'), u = foto('fort_' + t); if (i && !i.src.endsWith(u)) i.src = u; const D = MANAS[t], mia = t === this.sel.team; return `<b>${mia ? 'Defender' : 'Volar'} la ${FORTALEZAS[t].n}</b>${D.n}: ${D.d[0].toLowerCase() + D.d.slice(1)}`; },
   _retrato(i, t) {
     if (i._t === t) return; i._t = t; i.style.visibility = ''; i.hidden = !t; if (!t) return; i.src = retrato(t); i.classList.remove('entra'); void i.offsetWidth; i.classList.add('entra');
   },
@@ -137,7 +140,7 @@ export const HUDMENU = {
     const S = this.sel, J = this.ej, M = MAPS.find((m) => m.id === S.map), ej = J.on && S.map !== 'fortaleza', d = J.post === 'defender' ? 'A' : J.post === 'atacar' ? 'B' : null;
     if (ej) { const [a, b] = [refuerzos(J.A, d === 'A'), refuerzos(J.B, d === 'B')], n = [cuantas(J.A), cuantas(J.B)]; this.$('bArmar').innerHTML = `<span><b>${{ atacar: 'Atacás', defender: 'Defendés', encuentro: 'Encuentro' }[J.post]}, ${n[0]} contra ${n[1]}</b><small>${a} y ${b} refuerzos, ${pronostico(chance(J.A, J.B, S.map, d))}</small></span>`; }
     else this.$('bArmar').innerHTML = `<span><b>Sin límite</b><small>${J.bes !== false ? 'Con bestias' : 'Sin bestias'}</small></span>`;
-    this.$('resumen').innerHTML = this.modo === 'suelta' ? `<b>${M.name}</b>${M.blurb}` : this.modo === 'mundo' ? '<b>Guerra mundial</b>Sesenta territorios y diez facciones, por turnos. Cada ataque lo peleás vos o lo delegás. Se guarda sola.' : '<b>La guerra por Magallanes</b>Tres frentes y un ejército contado. Lo que perdés no vuelve. Se guarda sola.';
+    this.$('resumen').innerHTML = this.modo === 'suelta' ? S.map === 'fortaleza' ? this._resumenFort() : `<b>${M.name}</b>${M.blurb}` : this.modo === 'mundo' ? '<b>Guerra mundial</b>Sesenta territorios y diez facciones, por turnos. Cada ataque lo peleás vos o lo delegás. Se guarda sola.' : '<b>La guerra por Magallanes</b>Tres frentes y un ejército contado. Lo que perdés no vuelve. Se guarda sola.';
   },
 
   /* ------------------------------------------------- carga */

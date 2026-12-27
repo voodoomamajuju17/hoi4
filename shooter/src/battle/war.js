@@ -10,6 +10,7 @@ import { Avion } from './aviones.js';
 import { EFECTOS } from './efectos.js';
 import { MUNICION } from './municion.js';
 import { SABOTAJE } from './sabotaje.js';
+import { MANIAS } from './manas.js';
 import { BESTIARIO } from './bestias.js';
 import { MANDO } from './mando.js';
 import { ESCUADRON } from './escuadron.js';
@@ -101,7 +102,7 @@ export class WarSystem {
   get comp() { return this.sis.ASC ?? SIN_COMP; }
   /** Cuánto brillan las luces de un bando: la tropa, los vehículos y las armas en mano. */
   /** Cuánto peor apunta un bando: por lo suyo y por lo que le hace el otro. */
-  errorDe(t) { return Math.min(0.8, this.sis[t].error + this.sis[other(t)].estorba()); }
+  errorDe(t) { return Math.min(0.8, this.sis[t].error + this.sis[other(t)].estorba() + this.manaError(t)); }
   brilla(t, soldado, vehiculo, armas) { this.factory.mat[t].userData.uGlow.value = soldado; this.vfactory.mat[t].userData.uGlow.value = vehiculo; this.modelos.brillo[t].value = armas; }
   anuncia(team, titulo, texto) { this.ctx.events.emit('war:sistema', { team, titulo, texto }); }
 
@@ -935,7 +936,7 @@ export class WarSystem {
 
   _playerActions(dt) {
     const me = this.me, input = this.ctx.input;
-    this.player.movement.peso = (me.mej?.vel ?? 1) * (this.weapons.current?.vel ?? 1);
+    this.player.movement.peso = (me.mej?.vel ?? 1) * (this.weapons.current?.vel ?? 1) * (this.sab ? this.manaVel(me) : 1);
     if (me.chute) {
       const m = this.player.movement;
       if (m.grounded) me.chute = false; else if (m.velocity.y < -7) m.velocity.y = -7;
@@ -1108,5 +1109,5 @@ export class WarSystem {
   dispose() { this.stop(); this.group.removeFromParent(); }
 }
 
-Object.assign(WarSystem.prototype, EFECTOS, MUNICION, SABOTAJE, ESCUADRON, EQUIPAMIENTO, { _fv: new THREE.Vector3(), _fw: new THREE.Vector3(), _fp: new THREE.Vector3() });
+Object.assign(WarSystem.prototype, EFECTOS, MUNICION, SABOTAJE, MANIAS, ESCUADRON, EQUIPAMIENTO, { _fv: new THREE.Vector3(), _fw: new THREE.Vector3(), _fp: new THREE.Vector3() });
 for (const M of [MANDO, BESTIARIO]) Object.defineProperties(WarSystem.prototype, Object.getOwnPropertyDescriptors(M));

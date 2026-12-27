@@ -39,6 +39,7 @@ import {
   heartbeat, cloth,
 } from './foley.js';
 import { cohete, silbido, estallido, suelta, vapor, fijado, salta, puerta, pitido, tecla, tonos, sirena, retumbo, pisada, bocina } from './pesadas.js';
+import { casa, tieneAlarma } from './casas.js';
 import { bark as voxBark, barkFor } from './vox.js';
 import { classifySpace } from './ir.js';
 
@@ -364,7 +365,8 @@ export class AudioSystem {
       case 'pitido': return pitido(actx, bank, rng, { when, level: o.level, agudo: o.agudo });
       case 'tecla': return tecla(actx, bank, rng, { when, level: o.level });
       case 'tonos': return tonos(actx, bank, rng, { when, level: o.level, sube: o.sube });
-      case 'sirena': return sirena(actx, bank, rng, { when, level: o.level });
+      case 'sirena': return tieneAlarma(o.de) ? casa(actx, bank, rng, { when, level: o.level, de: o.de, que: 'alarma' }) : sirena(actx, bank, rng, { when, level: o.level });
+      case 'casa': return casa(actx, bank, rng, { when, level: o.level, de: o.de, que: o.que });
       case 'retumbo': return retumbo(actx, bank, rng, { when, level: o.level });
       case 'pisada': return pisada(actx, bank, rng, { when, level: o.level });
       case 'bocina': return bocina(actx, bank, rng, { when, level: o.level });
@@ -373,7 +375,7 @@ export class AudioSystem {
       case 'cloth': return cloth(actx, bank, rng, { when, level: o.level });
       case 'heartbeat': return heartbeat(actx, bank, rng, { when, level: o.level });
       case 'bark': return voxBark(actx, bank, rng, { when, bark: o.bark, f0: o.f0, tract: o.tract, level: o.level, radio: o.radio });
-      case 'ambient': return ambientOneShot(actx, bank, rng, o.which, { when, level: o.level });
+      case 'ambient': return o.which === 'casa' ? casa(actx, bank, rng, { when, level: o.level, de: this.ctx.peek('world')?.map?.de, que: 'fondo' }) : ambientOneShot(actx, bank, rng, o.which, { when, level: o.level });
       default: return uiSound(actx, bank, rng, kind, { when, level: o.level });
     }
   }

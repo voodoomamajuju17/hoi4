@@ -3,6 +3,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { clamp } from './noise.js';
 import { PISO, FORTALEZA } from './fortaleza.js';
 import { FACCIONES, deLado, modelo } from '../facciones/index.js';
+import { dibuja } from './paneles.js';
+import { nucleo } from './nucleos.js';
 
 /**
  * Lo que hace andar un mapa de interior: luz de las lámparas horneada en un volumen 3D, puertas automáticas, carteles,
@@ -99,7 +101,7 @@ export class Interior {
       this.puT = 0.1;
       for (const q of this.puertas) {
         const { p } = q; let a = false;
-        for (const s of war.soldiers) if (s.alive && Math.abs(s.pos.x - p.x) < 3.6 && Math.abs(s.pos.z - p.z) < 3.6 && Math.abs(s.pos.y - p.y) < 2.4 && Math.hypot(s.pos.x - p.x, s.pos.z - p.z) < 3.6) { a = true; break; }
+        for (const s of war.soldiers) if (s.alive && Math.abs(s.pos.x - p.x) < 3.6 && Math.abs(s.pos.z - p.z) < 3.6 && Math.abs(s.pos.y - p.y) < 2.4 && Math.hypot(s.pos.x - p.x, s.pos.z - p.z) < 3.6) { a = !q.cerrada; break; }
         if (a !== q.abre) { q.abre = a; if (war.ctx.camera.position.distanceToSquared(_v.set(p.x, p.y + 1.5, p.z)) < 900) war.sound(a ? 'puerta' : 'puertaC', _v, false); }
       }
     }
@@ -125,9 +127,10 @@ export class Interior {
     const L = this.kit.carteles, W = 2048, cv = document.createElement('canvas'), esc = 70, lugar = []; let x = 4, y = 4, alto = 0;
     const orden = L.map((c, i) => ({ c, i, w: Math.min(1000, Math.round(c.w * esc)), h: Math.round(c.h * esc) })).sort((a, b) => b.h - a.h);
     const hechos = new Map();
-    for (const o of orden) { const k = o.c.texto + o.c.estilo + o.w; if (hechos.has(k)) { lugar[o.i] = hechos.get(k); continue; } if (x + o.w + 4 > W) { x = 4; y += alto + 6; alto = 0; } lugar[o.i] = { x, y, w: o.w, h: o.h, c: o.c }; hechos.set(k, lugar[o.i]); x += o.w + 6; alto = Math.max(alto, o.h); }
+    for (const o of orden) { const k = o.c.texto + o.c.estilo + (o.c.estilo === 'dibujo' ? Math.round((o.w / o.h) * 2.5) : o.w); if (hechos.has(k)) { lugar[o.i] = hechos.get(k); continue; } if (x + o.w + 4 > W) { x = 4; y += alto + 6; alto = 0; } lugar[o.i] = { x, y, w: o.w, h: o.h, c: o.c }; hechos.set(k, lugar[o.i]); x += o.w + 6; alto = Math.max(alto, o.h); }
     const H = 2 ** Math.ceil(Math.log2(y + alto + 4)); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     for (const q of new Set(lugar)) {
+      if (q.c.estilo === 'dibujo') { dibuja(g, q.c.texto, q.x, q.y, q.w, q.h, FORTALEZA.fort); continue; }
       const CF = FORTALEZA.fort.cartel, E = { rojo: CF, blanco: ['#24282c', '#f4f1e8', CF[2] === '#7c130d' ? '#d0342a' : CF[2]], amarillo: ['#e2a51d', '#15130c', '#15130c'] }[q.c.estilo];
       g.fillStyle = E[0]; g.fillRect(q.x, q.y, q.w, q.h); g.fillStyle = E[2]; const b = Math.max(2, q.h * 0.06); if (q.c.estilo === 'blanco') g.fillRect(q.x, q.y, b * 3, q.h); else { g.fillRect(q.x, q.y, q.w, b); g.fillRect(q.x, q.y + q.h - b, q.w, b); }
       let f = q.h * 0.7; g.font = `700 ${f}px "Saira Condensed","Arial Narrow",sans-serif`; const m = g.measureText(q.c.texto).width; if (m > q.w * 0.9) { f *= (q.w * 0.9) / m; g.font = `700 ${f}px "Saira Condensed","Arial Narrow",sans-serif`; }
@@ -141,18 +144,7 @@ export class Interior {
 
   /* ------------------------------------------------- reactor y holograma */
 
-  _reactor() {
-    const u = (this.uP = { uT: { value: 0 }, uF: { value: 1 } }), vs = 'varying vec2 vU; varying vec3 vN, vV; void main() { vU = uv; vec4 p = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }';
-    const ruido = 'float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); } ';
-    const nucleo = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 7.9, 28, 1, true), new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: `uniform float uT, uF; varying vec2 vU; varying vec3 vN, vV; ${ruido}
-      void main() { vec2 q = vec2(vU.x * 12., vU.y * 7.); float a = n(q + vec2(uT * .9, -uT * 3.1)), b = n(q * 2.3 + vec2(-uT * 1.7, -uT * 5.)); float k = pow(a * .65 + b * .5, 2.2); float c = pow(abs(dot(vN, vV)), .7);
-      vec3 col = mix(vec3(2.4, .32, .06), vec3(9., 3.4, 1.3), k) * (.5 + c) * uF; gl_FragColor = vec4(col, 1.); }` }));
-    const halo = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 7.9, 28, 1, true), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: vs, fragmentShader: `uniform float uT, uF; varying vec2 vU; varying vec3 vN, vV; ${ruido}
-      void main() { float c = pow(abs(dot(vN, vV)), 2.2), a = n(vec2(vU.x * 9. + uT, vU.y * 4. - uT * 1.4)); gl_FragColor = vec4(vec3(1.3, .34, .1) * c * (.35 + a) * uF, 1.); }` }));
-    for (const m of [nucleo, halo]) { m.position.set(34, PISO + 6.5, 0); m.userData.owNoShadow = true; m.name = 'reactor'; this.grupo.add(m); } halo.userData.owNoPrepass = true;
-    const an = new THREE.TorusGeometry(2.55, 0.13, 8, 40).rotateX(Math.PI / 2), dientes = [...Array(6)].map((_, i) => new THREE.BoxGeometry(0.5, 0.42, 0.36).translate(2.55, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationY((i * Math.PI) / 3)).toNonIndexed()), aro = mergeGeometries([an.toNonIndexed(), ...dientes]);
-    this.aros = [3.9, 6.5, 9.1].map((y, i) => { const m = new THREE.Mesh(aro, this.w.mat(i === 1 ? 'chapaR' : 'chapaG')); m.position.set(34, PISO + y, 0); m.userData.owNoShadow = true; this.grupo.add(m); return m; });
-  }
+  _reactor() { this.uP = { uT: { value: 0 }, uF: { value: 1 } }; this.nucleo = nucleo(FORTALEZA.de, this); }
   _holo() {
     this.uH = { uT: { value: 0 }, uA: { value: 0 }, uC: { value: new THREE.Color(FORTALEZA.fort.patas ? 0xff9476 : FORTALEZA.fort.luz) } }; this.holo = new THREE.Group(); this.holo.position.set(0, PISO + 4.5 + 1.15, 0); this.grupo.add(this.holo);
     this.matH = new THREE.ShaderMaterial({ uniforms: this.uH, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying vec3 vN, vV; varying float vY; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); vY = position.y; gl_Position = projectionMatrix * p; }',
@@ -197,11 +189,11 @@ export class Interior {
     this.t += dt; this._vista(cam); this._moverPuertas(dt);
     const t = this.t, war = this.ctx.peek('war'), U = this.U, on = !this.afuera;
     if (this.casco && !this.casco.visible && this.afuera) this.casco.visible = true;
-    this.uP.uT.value = this.uH.uT.value = t; this.uH.uA.value = this.alarma; this.uP.uF.value = 1 + 0.12 * Math.sin(t * 2.3) + this.alarma * 0.35 * Math.sin(t * 9) + this.falla * (Math.random() - 0.3);
-    this.aros[0].rotation.y = t * 0.6; this.aros[1].rotation.y = -t * 0.95; this.aros[2].rotation.y = t * 0.75; this.holo.rotation.y = t * 0.22;
+    this.uP.uT.value = this.uH.uT.value = t; this.uH.uA.value = this.alarma; this.uP.uF.value = 1 + 0.12 * Math.sin(t * 2.3) + this.pulso + this.alarma * 0.35 * Math.sin(t * 9) + this.falla * (Math.random() - 0.3);
+    if (on) this.nucleo(t, dt, this.alarma, cam); this.holo.rotation.y = t * 0.22;
     // luz general: late en rojo con la alarma y titila con cada cañonazo
     this.falla = Math.max(0, this.falla - dt * 1.1); const tit = this.falla > 0.02 ? 1 - this.falla * (0.35 + 0.5 * Math.random()) : 1, a = this.alarma, lat = 0.5 + 0.5 * Math.sin(t * 5.2);
-    const lz = 1.4 * tit; U.owVolTint.value.set(lz * (1 + a * (0.5 + 0.5 * lat)), lz * (1 - a * (0.1 + 0.3 * lat)), lz * (1 - a * (0.18 + 0.3 * lat)), on ? 1 : 0); if (this.matC) this.matC.emissiveIntensity = 0.35 * tit;
+    const ap = this.apagon ?? 0, lz = 1.4 * tit * (1 - 0.8 * ap); U.owVolTint.value.set(lz * (1 + a * (0.5 + 0.5 * lat)), lz * (1 - a * (0.1 + 0.3 * lat)), lz * (1 - a * (0.18 + 0.3 * lat)), on ? 1 : 0); if (this.matC) this.matC.emissiveIntensity = 0.35 * tit * (1 - 0.7 * ap); if (ap > 0.01 || this._ap) for (const k of ['glowF', 'glowC']) { const m = this.w.mat(k); m.userData.e0 ??= m.emissiveIntensity; m.emissiveIntensity = m.userData.e0 * (1 - 0.96 * ap); } this._ap = ap > 0.01;
     const L = this.w._lamps?.[0]; if (L) L.intensity = 60 * this.uP.uF.value * tit;
     if (!war || war.paused) return;
     if ((this.vapT -= dt) < 0) { this.vapT = 0.16; for (const [x, y, z, k] of this.kit.vapores) { if (k !== 'humo' && Math.sin(t * 0.7 + x) < 0.35) continue; if (this.afuera && k !== 'humo') continue; war.humo?.(_v.set(x, PISO + y, z), k === 'humo' ? 2.6 : 0.5, { vel: _w.set(k === 'humo' ? 1.6 : 0, k === 'humo' ? 4.5 : 1.8, 0.3), gris: k === 'humo' ? 0.3 : 0.75, vida: k === 'humo' ? 5 : 1.3, alfa: k === 'humo' ? 0.34 : 0.13, freno: 0.5 }); } }
@@ -226,7 +218,7 @@ export class Interior {
 
   soltar() {
     const P = this.ctx.get('physics'), U = this.U; for (const q of this.puertas) P.removeCollider(q.col);
-    U.owVolTint.value.set(1, 1, 1, 0); U.owIndirect.value.z = 0; this.texA?.dispose(); this.texB?.dispose(); this.texC?.dispose();
+    U.owVolTint.value.set(1, 1, 1, 0); U.owIndirect.value.z = 0; this.texA?.dispose(); this.texB?.dispose(); this.texC?.dispose(); for (const x of this.sueltas ?? []) x.dispose();
     const war = this.ctx.peek('war'); if (war?.group) war.group.visible = true;
   }
 }

@@ -46,6 +46,21 @@ Agachado en el trigo o entre el follaje tupido, a más de 20 metros los bots no 
 
 Cada facción tiene su fortaleza terrestre, y cualquiera puede entrar a volar la de otra. Uno aborda por el hangar con una bomba; la dueña lo tiene que evitar. En la batalla suelta elegís si volás la del rival o defendés la tuya.
 
+El plano es el mismo para las diez; todo lo demás es de la casa: muros, pisos, columnas, muebles, lámparas, el corazón del foso, la máquina del segundo sitio, la alarma y una **maña** que juega a favor de la dueña mientras tenga la sala de mando (la B). Si el que ataca la toma, la maña se corta.
+
+| Fortaleza | Cómo es por dentro | En el foso | Maña |
+|---|---|---|---|
+| Dialéctica (Comuna) | Cerámica blanca, marcos rojos, ojos que siguen | Plasma en anillos | **Mil ojos**: las cámaras marcan al que ataca cada 8 segundos |
+| Megaterio (Imperio) | Corteza, costillas y savia: crecida, no construida | Un corazón que late | **Paredes vivas**: los de la casa se curan a los 2 segundos |
+| Sacsayhuamán (Reino Celeste) | Piedra encastrada, tejidos, oro | El sol en andas bajo un óculo | **Espejos del sol**: encandilan al que esté en el foso |
+| Monopoly (Unión) | Vidrio, mármol negro y pantallas | La cinta de cotizaciones | **Seguridad contratada**: cuatro torretas de techo, que se rompen |
+| Kraken (Alta Mar) | Casco de barco: contenedores, ojos de buey, cubierta | Algo vivo en una columna de agua | **Mamparos estancos**: las puertas hacen esperar al que ataca |
+| Gran Zimbabue (Pueblos Africanos) | Barro, piedra seca, telas, un baobab | Una torre cónica con fuego | **Tambores de guerra**: con la carga armada, todos vuelven y corren más |
+| Castrum (Roma) | Mármol, rojo pompeyano, águilas | La llama sagrada en su templo | **Guardia pretoriana**: uno de cada tres aguanta casi el doble |
+| Stonehenge (Albión) | Ladrillo, roble, bronce y caños | Una caldera con dos volantes | **Purga de calderas**: vapor que quema y tapa la vista |
+| Taishan (Directorio) | Hormigón, jade, laca roja y agua | Una presa con sus turbinas | **Esclusas**: se inunda el piso de abajo y el que ataca va más lento |
+| Daibutsu (Shogunato) | Madera, papel, laca y neón | Un sol de neón bajo una campana | **Apagón**: el que ataca apunta peor, y la casa lo ve igual |
+
 1. La carga está en el hangar. La agarra cualquiera de los que atacan; si lo matan queda en el piso, y a los 40 segundos vuelve sola al hangar. La dueña la puede devolver antes.
 2. La red de la fortaleza interfiere el detonador. Para armar la carga hay que dominar dos de las tres salas.
 3. La carga se arma en el **reactor (R)** o en el **segundo sitio (M)**, que cambia de nombre en cada una. Explota a los 50 segundos, y en ese tiempo la dueña la puede desarmar. Si la desarma, aparece otra en el hangar.
@@ -290,7 +305,8 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
 - `src/battle/bestias.js`: las diez bestias: llegada, tiro, paracaidistas, brigada y bots. `src/facciones/bestias.js`: sus números y textos. `src/hud/bestias.js`: barras, avisos y marcas.
-- `src/battle/fortaleza.js`: el plano de la fortaleza, sala por sala. `src/facciones/fortalezas.js`: qué cambia en la de cada facción. `src/battle/interior.js`: su luz, puertas, carteles, reactor y casco.
+- `src/battle/fortaleza.js`: el plano de la fortaleza, sala por sala. `src/facciones/fortalezas.js`: qué cambia en la de cada facción. `src/battle/interior.js`: su luz, puertas, carteles y casco.
+- `src/battle/estilos/<sigla>.js`: con qué está hecha por dentro cada una (materiales, muros, columnas, muebles); `formas.js` y `paneles.js` son las formas y los dibujos que comparten. `nucleos.js`: lo que se mueve en el foso y en el segundo sitio. `manas.js`: la maña de cada casa. `src/audio/casas.js`: su alarma, su núcleo y lo que se oye por los pasillos.
 - `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `ANA.js` son las anarquías, las únicas que pelean con modelos recoloreados. `derivar.js` arma una ficha a partir de otra: si trae sus propias `piezas`, usa sus propios modelos.
 - `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
 - `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.

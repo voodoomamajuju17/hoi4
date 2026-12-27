@@ -191,6 +191,7 @@ const geoDe = (o) => {
 const PORTE = {
   ceiba: { alto: 10.5, radio: 0.34, hijos: 10, desde: 0.6, largo: 4.4, cae: 0.2, sube: 0.55, hoja: 1.75, raices: true },
   acacia: { alto: 3.5, radio: 0.17, hijos: 9, desde: 0.5, largo: 3.1, cae: 0.5, sube: 0.7, hoja: 0.95, plana: true },
+  cerezo: { alto: 3.4, radio: 0.2, hijos: 11, desde: 0.36, largo: 2.6, cae: 0.35, sube: 0.95, hoja: 0.95 },
   alamo: { alto: 9.4, radio: 0.19, hijos: 24, desde: 0.14, largo: 1.9, cae: 0.75, sube: 1.9, hoja: 1.1 },
 };
 /** Hace crecer un árbol y devuelve sus ramas; las mallas de cada nivel salen todas del mismo esqueleto. */
@@ -471,7 +472,7 @@ class Manto {
 /* -------------------------------------------------------------- por mapa */
 
 /** Color de las especies nuevas: hoja [tono, saturación, luz, cuánto varía] y tronco. */
-const VERDE = { palmera: [0.215, 0.42, 0.2, 0.1, [0.08, 0.14, 0.62]], ceiba: [0.27, 0.46, 0.13, 0.1, [0.1, 0.08, 0.72]], acacia: [0.19, 0.3, 0.2, 0.08, [0.07, 0.14, 0.5]], alamo: [0.2, 0.42, 0.2, 0.1, [0.13, 0.06, 0.85]] };
+const VERDE = { palmera: [0.215, 0.42, 0.2, 0.1, [0.08, 0.14, 0.62]], ceiba: [0.27, 0.46, 0.13, 0.1, [0.1, 0.08, 0.72]], acacia: [0.19, 0.3, 0.2, 0.08, [0.07, 0.14, 0.5]], alamo: [0.2, 0.42, 0.2, 0.1, [0.13, 0.06, 0.85]], cerezo: [0.95, 0.62, 0.66, 0.08, [0.04, 0.2, 0.42]] };
 const DIST = { low: [13, 40, 60], medium: [18, 50, 75], high: [30, 90, 110], ultra: [44, 130, 140] };
 
 export class Naturaleza {

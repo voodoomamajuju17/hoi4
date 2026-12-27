@@ -109,7 +109,9 @@ export const EFECTOS = {
       case 'pitido': A.play?.('pitido', pos, { level: 1, agudo: !!mine, maxDist: 90, noDelay: true, priority: 0.8 }); break;
       case 'tecla': A.play?.('tecla', mine ? null : pos, { level: 0.6, maxDist: 24 }); break;
       case 'armada': case 'desarmada': A.play?.('tonos', pos, { level: 1, sube: kind === 'armada', maxDist: 80, priority: 0.8 }); break;
-      case 'sirena': A.play?.('sirena', null, { level: 0.5, bus: 'ui', send: 0.5 }); break;
+      case 'sirena': A.play?.('sirena', null, { level: 0.5, bus: 'ui', send: 0.5, de: this.world.map.de }); break;
+      case 'nucleo': A.play?.('casa', pos, { level: 0.8, que: 'nucleo', de: this.world.map.de, maxDist: 34, noDelay: true, priority: 0.3 }); break;
+      case 'mania': A.play?.('casa', pos, { level: 0.8, que: 'mania', de: this.world.map.de, ...(pos ? { maxDist: 60 } : { bus: 'ui', send: 0.6 }) }); break;
       case 'pisada': A.play?.('pisada', pos, { level: 0.9, maxDist: 130, bus: 'weapons', priority: 0.7 }); break;
       case 'bocina': A.play?.('bocina', null, { level: 0.6, bus: 'ui', send: 0.7 }); break;
       case 'retumbo': A.play?.('retumbo', null, { level: 0.9, bus: 'weapons', send: 0.6 }); break;

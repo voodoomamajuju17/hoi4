@@ -54,10 +54,10 @@ export class HudSystem {
 
   _build() {
     this.ui.append(
-      el(`<div id="hud"><div id="scope"></div>
+      el(`<div id="hud"><div id="scope"></div><div id="ciega"></div>
         <div id="top"><div class="t"><div class="lad"><span class="tk" id="tkY"></span><div class="b"><i></i></div></div><div id="flags"></div><div class="lad"><span class="tk" id="tkR"></span><div class="b"><i></i></div></div></div>
           <div id="eco"></div><div id="bes" hidden></div></div>
-        <div id="reloj" hidden><b></b><span></span></div>
+        <div id="reloj" hidden><b></b><span></span><em></em></div>
         <div id="cap" hidden><i class="hx"></i><div><span></span><div class="b"><i></i></div></div><em></em></div>
         <div id="banner"></div><div id="feed"></div>
         <div id="caido" hidden><b></b><p></p><div class="b"><i></i></div><small></small></div>
@@ -92,6 +92,7 @@ export class HudSystem {
     });
     ev.on('war:bestia', (e) => this._besAviso(e));
     ev.on('war:bomba', (e) => this._sabAviso(e));
+    ev.on('war:mana', (e) => this._manaAviso(e));
     ev.on('war:radio', (e) => this._radio(e));
     ev.on('war:rendido', () => { this._diedT = 1.6; });
     ev.on('war:sistema', ({ team, titulo, texto }) => this._live() && this.banner(titulo, texto, team));
@@ -171,7 +172,7 @@ export class HudSystem {
       this.war.start(o); this.war.modelos.soltar(bandos());
       this.war.me.deadT = 99; S.spawn = 'base'; this._firstSpawn = true;
       this.show('deploy');
-    }, { map: o.map, dos: [o.team, o.rival] });
+    }, { map: o.map === 'fortaleza' ? 'fort_' + (o.cond?.fort ?? 'ASC') : o.map, dos: [o.team, o.rival] });
   }
 
   _go() {

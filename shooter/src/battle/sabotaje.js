@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clamp, clamp01, lerp, smooth } from './noise.js';
 import { PISO } from './fortaleza.js';
+import { MANAS } from './manas.js';
 import { bandos, porBando } from '../facciones/index.js';
 
 /**
@@ -22,7 +23,7 @@ const enRadio = (s, p, r) => dist(s.pos, p) < r && Math.abs(s.pos.y - p.y) < 2;
 
 export const SABOTAJE = {
   _sabInicio(M) {
-    this.sab = null; this.cine = null; this._quitaBomba();
+    this._manaSuelta(); this.sab = null; this.cine = null; this._quitaBomba();
     if (M.modo !== 'sabotaje') return;
     const y = (p) => this.world.floor(p.x, p.z), casa = { x: M.carga.x, z: M.carga.z, y: y(M.carga) + 0.42 };
     const S = (this.sab = {
@@ -35,10 +36,10 @@ export const SABOTAJE = {
     this.world.nav.campo('bomba', casa.x, casa.z);
     // la fortaleza es del que defiende: arranca con todo tomado
     for (const f of this.flags) { this._ponDueno(f, S.defiende); }
-    this.tickets[S.ataca] = Math.round(refuerzos(this.size) * (this.cond?.sab ?? 1)); this.tickets[S.defiende] = 1;
+    this.tickets[S.ataca] = Math.round(refuerzos(this.size) * (this.cond?.sab ?? 1) * MANAS[S.defiende].k); this.tickets[S.defiende] = 1;
     if (this.cond?.sala != null) this._ponDueno(this.flags[this.cond.sala], S.ataca);
     this.world.interior.alarma = 0; this.world.interior.caer(0);
-    this._bomba();
+    this._bomba(); this._manaInicio();
   },
 
   /* ----------------------------------------------------------- la carga */
@@ -96,7 +97,7 @@ export const SABOTAJE = {
     if (tipo === 'plantar') {
       const L = S.sitios.reduce((a, b) => (dist(s.pos, a) < dist(s.pos, b) ? a : b)), q = { x: s.pos.x, z: s.pos.z }; if (this.world.nav.blocked(q.x, q.z)) this.world.nav.libreCerca(L.id, q.x, q.z, 3, q);
       S.estado = 'puesta'; S.portador = null; S.sitio = S.blanco = L; S.t = SAB.mecha; S.pos.set(q.x, this.world.floor(q.x, q.z), q.z); L.owner = this.sab.ataca; S.pip = 0; s.score += 400; if (s.isPlayer) this.note('Carga armada', '+400');
-      this.sound('armada', S.pos); this._mueveMeta(); this._avisa('planta', { quien: s, sitio: L });
+      this.sound('armada', S.pos); this._mueveMeta(); this._avisa('planta', { quien: s, sitio: L }); if (S.mana.t === 'APF' && S.mana.on) this._manaArranca();
     } else if (tipo === 'desarmar') {
       const L = S.sitio; S.fallos[L.id]++; L.owner = this.sab.defiende; S.estado = 'nada'; S.t = 8; S.sitio = S.blanco = null; s.score += 500; if (s.isPlayer) this.note('Carga desarmada', '+500');
       this.sound('desarmada', S.pos); this._avisa('desarma', { quien: s, sitio: L });
@@ -120,16 +121,16 @@ export const SABOTAJE = {
       if (S.t <= 0) return this._estalla();
     } else if ((S.t -= dt) <= 0) this._aCasa('nueva');
     // cámaras de la sala B: cada tanto muestran al enemigo
-    if ((S.camT -= dt) < 0) { S.camT = 15; const o = this.flagById.B?.owner; if (o) { for (const s of this.soldiers) if (s.alive && s.team !== o) s.spotted = Math.max(s.spotted ?? 0, this.time + 3.2); this.ctx.events.emit('war:bomba', { tipo: 'camaras', bando: o }); } }
+    if ((S.camT -= dt) < 0) { const o = this.flagById.B?.owner; S.camT = o === 'ASC' && o === S.defiende ? 8 : 15; if (o) { for (const s of this.soldiers) if (s.alive && s.team !== o) s.spotted = Math.max(s.spotted ?? 0, this.time + 3.2); this.ctx.events.emit('war:bomba', { tipo: 'camaras', bando: o }); } }
     if ((S.ordenT -= dt) < 0) { S.ordenT = 0.5; this._ordenes(); }
-    this._caidos(); if (animate) this._bombaVe(dt);
+    this._manaPaso(dt, animate); this._caidos(); if (animate) this._bombaVe(dt);
     // finales de la dueña. Con la carga armada, o a medio armar, se juega hasta que se resuelva.
     if (S.estado === 'puesta' || S.hace?.tipo === 'plantar') return;
     if (S.rest <= 0) return this._gana(this.sab.defiende, 'tiempo');
     if (this.tickets[this.sab.ataca] <= 0 && !this.soldiers.some((s) => s.alive && s.team === this.sab.ataca)) this._gana(this.sab.defiende, 'refuerzos');
   },
   /** Con la sala C en manos del que ataca, los refuerzos de la dueña tardan más en volver. */
-  _demora(s) { return !this.sab || s.team === this.sab.ataca ? 1 : this.flagById.C?.owner === this.sab.ataca ? 1.25 : 0.75; },
+  _demora(s) { return !this.sab || s.team === this.sab.ataca ? 1 : (this.flagById.C?.owner === this.sab.ataca ? 1.25 : 0.75) * this.manaDemora(s); },
   /** ¿El detonador está libre de interferencia? */
   libreDeRed() { return (this.held?.[this.sab.ataca] ?? 0) >= SAB.salas; },
   _masCerca(p) { let b = null, bd = 1e9; for (const s of this.sab.sitios) { const d = this.world.nav.dist(s.id, p.x, p.z); if (d < bd) { bd = d; b = s; } } return b ?? this.sab.sitios[0]; },

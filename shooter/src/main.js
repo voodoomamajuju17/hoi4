@@ -58,7 +58,7 @@ export async function boot() {
   progress(0.04, 'Preparando el motor');
   await tick();
   // los modelos se bajan mientras se arma el resto
-  const modelos = new Modelos(), par = parLeido(); if (params.get('map') === 'fortaleza' && par.team !== 'ASC') par.rival = 'ASC';
+  const modelos = new Modelos(), par = parLeido(); if (params.get('map') === 'fortaleza' && !params.get('bandos') && par.team !== 'ASC') par.rival = 'ASC';
   let bajado = 0, espera = false;
   const listo = modelos.traer(enfrentar(par.team, par.rival), (p) => { bajado = p; if (espera) progress(0.54 + p * 0.06, 'Bajando modelos'); }).then(() => modelos);
   listo.catch(() => {});

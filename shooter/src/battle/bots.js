@@ -145,6 +145,7 @@ export class Bot {
       if (v === sq.blanco || v === veh?.mando?.blanco) k *= 0.3;
       cand.push([d * k * (v === this.target ? 0.7 : 1), v]);
     }
+    if (!veh && w.sab) for (const v of w.manaBlancos(this.team) ?? []) { const d = v.boca.distanceTo(from); if (v.alive && d < 22) cand.push([d * (v === this.target ? 0.8 : 1.15), v]); }
     // desde el avión conviene lo que está adelante y a distancia de pasada, no lo más cercano
     if (veh?.def.avion) for (const c of cand) { const q = c[1], dx = q.pos.x - from.x, dz = q.pos.z - from.z, off = Math.abs(angDiff(Math.atan2(-dx, -dz), fwdYaw)), aire = q.def?.fly; c[0] = (Math.abs(Math.hypot(dx, dz) - (aire ? 90 : 165)) * 0.5 + 40) * (1 + off * 2.2) * (q === this.target ? 0.55 : 1) * (q.def?.avion ? 1.15 : q.isVehicle ? 0.8 : 1); }
     cand.sort((a, b) => a[0] - b[0]);
@@ -275,7 +276,7 @@ export class Bot {
       }
       const f = Math.min(1, d / 0.5 + 0.25); mx *= f; mz *= f;
     }
-    speed *= this.stand * (this.reloadT > 0 ? 0.85 : 1);
+    speed *= this.stand * (this.reloadT > 0 ? 0.85 : 1) * (w.sab ? w.manaVel(this) : 1);
     caminar(this, dt, mx, mz, speed, clave);
     this.pos.y = damp(this.pos.y, w.world.floor(this.pos.x, this.pos.z), 16, dt);
 
@@ -301,7 +302,7 @@ export class Bot {
     if (!T.isVehicle && dT < 1.9 && this.lostT < 0.3 && this.golT <= 0 && Math.abs(da) < 0.6 && Math.abs(T.pos.y - this.pos.y) < 1.2 && !(T.vehicle && !T.vehicle.def.fija)) { w._golpeBot(this, T); this.cd = 0.5; return; }
     if (this.lostT < 0.3) this.seenT += dt; else if (this.lostT > 1) this.seenT = 0;
     const ready = this.seenT > sk.react * (1 + over) * (T.isPlayer ? 1.15 : 1) && Math.abs(da) < 0.12;
-    if (this.cls === 'antitanque' && T.isVehicle && ready && this.rocketCd <= 0 && dT > 8 && this.lostT < 0.3) {
+    if (this.cls === 'antitanque' && T.isVehicle && !T.torreta && ready && this.rocketCd <= 0 && dT > 8 && this.lostT < 0.3) {
       this.rocketCd = 6.5 + w.rnd() * 3;
       this.eye(_a);
       const t = dT / 90;

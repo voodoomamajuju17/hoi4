@@ -156,7 +156,7 @@ export class WorldSystem {
   }
 
   mat(k) {
-    const de = this.map?.interior && this.map.de !== 'ASC' && TENIDOS.has(k) ? this.map.fort : null, id = this.map?.nevado ? k + '~' : de ? `${k}@${this.map.de}` : k; // el Paso usa tintes más claros; las fortalezas, los colores de su dueña
+    const suyo = this.map?.interior ? this.map.estilo?.mats?.[k] : null, de = suyo || (this.map?.interior && this.map.de !== 'ASC' && TENIDOS.has(k)) ? this.map.fort : null, id = this.map?.nevado ? k + '~' : de ? `${k}@${this.map.de}` : k; // el Paso usa tintes más claros; las fortalezas, los colores de su dueña
     if (this._mats[id]) return this._mats[id];
     const M = this.ctx.get('materials');
     const chapa = (tint) => ['metal_painted', { tint, vertexMasks: false, bake: { tintA: 0xd2cfc8, tintB: 0xa19d95, seed: 62 } }]; // esmalte claro de la ASC
@@ -181,19 +181,22 @@ export class WorldSystem {
     };
     // estas bases salen muy oscuras a la sombra: se aclaran por tinte
     const claro = { corrugated: 2.6, wood: 1.5, brick: 1.35, plaster: 1.12 };
+    // los estilos de las fortalezas viven a la luz de las lámparas: necesitan bases más claras
+    if (suyo) Object.assign(claro, { concrete: 1.9, rock: 1.6, wood: 2.1, brick: 1.8, plaster: 1.25, metal_painted: 1.5, bark: 1.9, tile: 1.35, burlap: 1.35 });
     let m;
     const glow = { glowR: [de?.luz ?? 0xff3a24, 5], glowG: [0x7dff48, 3.2], glowW: [0xffe2b8, 5], glowF: [0xdfeaff, 6], glowC: [0xffd49a, 6], pantallaR: [de?.luz ?? 0xff4a34, 1.4], pantallaB: [0xffd9c4, 1.1] }[k];
-    if (glow) m = new THREE.MeshStandardMaterial({ color: 0x050505, emissive: glow[0], emissiveIntensity: glow[1], roughness: 0.4 });
+    if (suyo && !Array.isArray(suyo)) m = new THREE.MeshStandardMaterial({ color: suyo.c, roughness: suyo.r ?? 0.6, metalness: suyo.m ?? 0, ...(suyo.e ? { emissive: suyo.e, emissiveIntensity: suyo.i ?? 1 } : null), ...(suyo.doble ? { side: THREE.DoubleSide } : null), ...(suyo.o ? { transparent: true, opacity: suyo.o, depthWrite: false } : null) });
+    else if (glow) m = new THREE.MeshStandardMaterial({ color: 0x050505, emissive: glow[0], emissiveIntensity: glow[1], roughness: 0.4 });
     else if (k === 'vidrio') m = new THREE.MeshStandardMaterial({ color: 0xa9c2cc, transparent: true, opacity: 0.42, roughness: 0.08, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
     else if (k === 'tela') m = new THREE.MeshStandardMaterial({ color: de?.col[3] ?? 0xa81c16, roughness: 0.92 });
     else if (k === 'surco') m = new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.85 });
     else if (k === 'zinc') m = new THREE.MeshStandardMaterial({ color: 0x8f9698, roughness: 0.55, metalness: 0.25 });
-    else if (k === 'amarillo') m = new THREE.MeshStandardMaterial({ color: 0xd8a01c, roughness: 0.6 });
+    else if (k === 'amarillo' || k === 'filo') m = new THREE.MeshStandardMaterial({ color: 0xd8a01c, roughness: 0.6 });
     else if (k === 'panel') m = new THREE.MeshStandardMaterial({ color: 0x0d1a38, roughness: 0.18, metalness: 0.35 });
     else if (k === 'pane') m = new THREE.MeshStandardMaterial({ color: 0x9fc4a8, transparent: true, opacity: 0.28, roughness: 0.12, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
     else {
-      const nieve = k.endsWith('*'), [n, op] = T[nieve ? k.slice(0, -1) : k] ?? T.concrete, o = { ...op, clave: id }; // la clave distingue tintes que superan el blanco
-      if (claro[n]) o.tint = new THREE.Color(o.tint ?? 0xffffff).multiplyScalar(claro[n] * (this.map.nevado ? 1.25 : 1));
+      const nieve = k.endsWith('*'), [n, op] = suyo?.[0] === 'esmalte' ? chapa(suyo[1]) : suyo ? [suyo[0], { tint: suyo[1], vertexMasks: false, ...suyo[2] }] : T[nieve ? k.slice(0, -1) : k] ?? T.concrete, o = { ...op, clave: id }; // la clave distingue tintes que superan el blanco
+      if (claro[n] && suyo?.[0] !== 'esmalte') o.tint = new THREE.Color(o.tint ?? 0xffffff).multiplyScalar(claro[n] * (this.map.nevado ? 1.25 : 1));
       if (nieve) {
         // el tinte se aplica después del polvo: la nieve va dividida para que salga blanca
         const c = new THREE.Color(0xd3dbe2), t = new THREE.Color(o.tint ?? 0xffffff);

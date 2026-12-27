@@ -8,9 +8,11 @@ import { mmss } from './util.js';
 /** Interfaz del modo Sabotaje: reloj, marcas de los sitios y de la carga, avisos, plano y textos del final. Se mezcla con HudSystem. */
 const VERBO = { plantar: 'Armando la carga', desarmar: 'Desarmando la carga', devolver: 'Devolviendo la carga' };
 
+const AVISO = { NAS: 'Se mueven los espejos del foso', SHD: 'Se abren las esclusas', ZJP: 'Están por cortar la luz' };
+
 export const HUDSAB = {
   _sabReloj() {
-    const W = this.war, S = W.sab, R = this.$('reloj'); if (R.hidden !== !S) R.hidden = !S; if (!S) return;
+    const W = this.war, S = W.sab, R = this.$('reloj'); if (R.hidden !== !S) { R.hidden = !S; this.$('ciega').style.opacity = 0; } if (!S) return;
     const yo = W.me.team === S.ataca, puesta = S.estado === 'puesta', n = W.held?.[S.ataca] ?? 0, p = S.portador;
     this._set(R.children[0], puesta ? `${S.sitio.name} ${S.t.toFixed(1)}` : mmss(S.rest)); R.classList.toggle('ya', puesta);
     let t;
@@ -20,7 +22,7 @@ export const HUDSAB = {
     else if (S.estado === 'nada') t = 'La carga quedó inutilizada';
     else if (!S.enCasa) t = `Carga en el suelo, vuelve en ${Math.ceil(SAB.vuelve - S.quieta)}`;
     else t = W.libreDeRed() ? 'Detonador libre, la carga está en el hangar' : `Interferencia: salas ${de(S.ataca)} ${n} de ${SAB.salas}`;
-    this._set(R.children[1], t);
+    this._set(R.children[1], t); const m = S.mana, D = m.D, e = R.children[2]; this._set(e, !m.on ? `${D.n}: cortada` : m.act ? D.n : D.cada ? `${D.n} en ${Math.max(1, Math.ceil(m.prox - W.time))}` : D.n); e.className = !m.on ? 'no' : m.act ? 'ya' : ''; const c = W.encandila(), q = this.$('ciega'); if (q._o !== c) { q._o = c; q.style.opacity = c; }
   },
   /** Qué ve cada bando de la carga: los que atacan, siempre; los que defienden, si está armada, tirada, o si alguien la vio. */
   _sabSeVe() { const W = this.war, S = W.sab; return S && S.estado !== 'nada' && S.estado !== 'rota' && S.portador !== W.me && (W.me.team === S.ataca || S.estado === 'puesta' || (S.estado === 'suelo' && !S.enCasa) || (S.estado === 'lleva' && W.time - S.vista < 4)); },
@@ -53,6 +55,14 @@ export const HUDSAB = {
     else if (tipo === 'desarma') b('Carga desarmada', efe ? 'En unos segundos llega otra al hangar' : 'La fortaleza respira', D);
     else if (tipo === 'empieza' && !yo) { if (que === 'plantar' && !efe) b('Están armando la carga', '', A); else if (que === 'desarmar' && efe) b('Están desarmando la carga', '', D); }
     else if (tipo === 'camaras') this.note({ text: bando === me.team ? `Cámaras ${deSala(this.world.map.fort.B)}: enemigos marcados` : `Las cámaras ${deSala(this.world.map.fort.B)} te muestran` });
+  },
+  /** Avisos de la maña de la casa: la primera vez se explica, después alcanza con el nombre. */
+  _manaAviso({ que, de: T, D }) {
+    if (!this._live() || this.screen === 'cine') return; const mia = this.war.me.team === T, sb = this.world.map.fort.B;
+    if (que === 'hay') this.banner(D.n, `${D.d} ${mia ? `Dura mientras tengan ${sb}.` : `Se corta si toman ${sb}.`}`, T);
+    else if (que === 'corta') this.banner(`${D.n}: cortada`, mia ? `Hay que recuperar ${sb}` : `Mientras tengan ${sb}, no vuelve`, mia ? this.war.sab.ataca : T);
+    else if (que === 'vuelve') this.banner(`Vuelve: ${D.n}`, mia ? '' : `Perdieron ${sb}`, T);
+    else if (que === 'aviso') this.note({ text: AVISO[T] ?? D.n }); else if (que === 'empieza') this.note({ text: D.n });
   },
   _sabPista(f, owner) {
     const n = this.war.flags.filter((q) => q.owner === this.war.sab.ataca).length, u = f.uso[0].toUpperCase() + f.uso.slice(1);
