@@ -1,6 +1,7 @@
 /**
  * Números del juego. Las tablas de balance son las de plan/simulador/datos.mjs, copiadas tal cual:
- * si cambia una, tiene que cambiar la otra. Más abajo está lo que el simulador no necesitaba (cuerpo, giro, proyectiles).
+ * si cambia una, tiene que cambiar la otra. La excepción, hasta que estén las tablas nuevas (pocas unidades, obreros y etapas): el tanque
+ * vale, aguanta y pega el doble que en el plan, para que haya pocos y cada uno pese. Más abajo está lo que el simulador no necesitaba (cuerpo, giro, proyectiles).
  */
 export const RITMO = 20;                       // segundos de fabricación por cada 1000 créditos
 export const CAJA = { ataca: 8000, defiende: 2000, capital: 5000, anarquia: 1000, suelta: 10000 };   // créditos de arranque; el que defiende ya tiene la base puesta
@@ -24,7 +25,7 @@ export const UNI = {
   at:  { n: 'Antitanque', cola: 'inf', $: 250, hp: 90, bl: 'inf', arma: 'cohete', dmg: 90, cd: 3, ran: 36, v: 3.8, aire: 1 },
   ing: { n: 'Ingeniero', cola: 'inf', $: 400, hp: 60, bl: 'inf', arma: null, dmg: 0, cd: 1, ran: 0, v: 4 },
   exp: { n: 'Explorador', cola: 'veh', $: 450, hp: 300, bl: 'lig', arma: 'bala', dmg: 12, cd: 0.25, ran: 30, v: 11, aire: 1 },
-  tan: { n: 'Tanque', cola: 'veh', $: 750, hp: 450, bl: 'pes', arma: 'perforante', dmg: 75, cd: 2, ran: 36, v: 6 },
+  tan: { n: 'Tanque', cola: 'veh', $: 1500, hp: 900, bl: 'pes', arma: 'perforante', dmg: 150, cd: 2, ran: 36, v: 6 },
   art: { n: 'Artillería', cola: 'veh', $: 900, hp: 180, bl: 'lig', arma: 'explosivo', dmg: 80, cd: 5, ran: 68, min: 25, area: 5, v: 4.5, pide: 'radar' },
   cos: { n: 'Cosechadora', cola: 'veh', $: 900, hp: 900, bl: 'pes', arma: null, dmg: 0, cd: 1, ran: 0, v: 5.5 },
   nav: { n: 'Nave', cola: 'air', $: 1100, hp: 550, bl: 'aire', arma: 'cohete', dmg: 90, cd: 1.6, ran: 34, v: 16, pide: 'pista' },

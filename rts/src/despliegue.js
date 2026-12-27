@@ -38,6 +38,6 @@ export function encuadre(P, ids) {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const i of ids) { x0 = Math.min(x0, P.x[i] - 3); x1 = Math.max(x1, P.x[i] + 3); z0 = Math.min(z0, P.z[i] - 3); z1 = Math.max(z1, P.z[i] + 3); }
   if (!ids.length) return { x: 0, z: 0, dist: 95 };
   // el campo visible mide unos 0,95 × dist de ancho y 0,7 × dist de fondo; abajo lo tapa la barra
-  const dist = Math.min(160, Math.max(80, Math.max((x1 - x0) / 0.72, (z1 - z0) / 0.56)));
+  const dist = Math.min(160, Math.max(58, Math.max((x1 - x0) / 0.72, (z1 - z0) / 0.56)));
   return { x: (x0 + x1) / 2, z: (z0 + z1) / 2 + dist * 0.05, dist };
 }

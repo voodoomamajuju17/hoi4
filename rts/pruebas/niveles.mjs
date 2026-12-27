@@ -3,7 +3,7 @@ import { Partida, estepa, vale, resumen } from './base.mjs';
 import { despliega } from '../src/despliegue.js';
 import { reparto } from '../src/mando/fichas.js';
 import { Azar } from '../src/nucleo/azar.js';
-const S = 10, N = 50, M = estepa(1);
+const S = 16, N = 16, M = estepa(1);
 const medio = (P, b) => { let x = 0, z = 0; const n = P.cuantas[b]; for (let k = 0; k < n; k++) { const i = P.lista[b][k]; x += P.x[i] / n; z += P.z[i] / n; } return { x, z }; };
 const persona = {
   ataca: (P, L, m) => { const e = medio(P, 1); if (!m.ya || (P.n % 200 === 0 && L.filter((i) => !P.ord[i] && P.blanco[i] < 0).length > L.length / 2)) { m.ya = 1; P.orden(0, { q: 'avanzar', ids: L, x: e.x, z: e.z }); } },

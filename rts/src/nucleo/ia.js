@@ -13,7 +13,7 @@ export const NIVELES = {
   // Fácil y Normal van en tres partes iguales y cada una entra por su cuenta: la que se adelanta pelea sola, y ahí está la ventaja de la persona. Difícil llega junta y rodea
   1: { cada: 10, grupos: 3, sale: 12, tarde: 14, rodea: false, junto: false, afloja: 0, cuida: false },
   2: { cada: 7, grupos: 3, sale: 10, tarde: 5, rodea: false, junto: false, afloja: 0.35, cuida: false },
-  3: { cada: 4, grupos: 2, sale: 10, tarde: 0, rodea: true, junto: true, afloja: 0.45, cuida: true },
+  3: { cada: 3, grupos: 2, sale: 10, tarde: 0, rodea: true, junto: true, afloja: 0.45, cuida: true },
 };
 export const JUNTA = 0, ATACA = 1, RODEA = 2, HUYE = 3;
 const NT = F.precio.length;
@@ -53,7 +53,8 @@ export class Computadora {
     // el 1 es el de rodear: lo rápido. El 2 (difícil), un tercio de los tanques con los antitanques. El 0 es el grueso. En fácil, partes iguales
     const van = new Int32Array(NT); for (const i of sueltas) { const t = P.tipo[i], q = van[t]++; let g = 0; if (K < 2) g = 0; else if (!this.c.rodea) g = q % K; else if (F.v[t] > 8) g = 1; else if (K > 2) g = t === 1 || (t === 3 && q % 3 === 2) ? 2 : 0; this.de.set(i, { g, gen: P.gen[i] }); this.grupos[g].ids.push(i); this.grupos[g].mandado = null; }
     // el que quedó en nada se suma al que tenga más cerca
-    for (const g of this.grupos) if (g.ids.length && g.ids.length < 4 && n > g.ids.length) { const s = this.suma(g.ids); let m = null, md = 1e9; for (const o of this.grupos) if (o !== g && o.ids.length >= 4) { const u = this.suma(o.ids), d = lejos(s.x, s.z, u.x, u.z); if (d < md) { md = d; m = o; } } if (m) { for (const i of g.ids) { this.de.set(i, { g: this.grupos.indexOf(m), gen: P.gen[i] }); m.ids.push(i); } g.ids = []; m.mandado = null; } }
+    const pocos = this.c.rodea && n < 24 ? 2 : 4;   // en un ejército chico, dos exploradores por el costado ya hacen la diferencia
+    for (const g of this.grupos) if (g.ids.length && g.ids.length < pocos && n > g.ids.length) { const s = this.suma(g.ids); let m = null, md = 1e9; for (const o of this.grupos) if (o !== g && o.ids.length >= pocos) { const u = this.suma(o.ids), d = lejos(s.x, s.z, u.x, u.z); if (d < md) { md = d; m = o; } } if (m) { for (const i of g.ids) { this.de.set(i, { g: this.grupos.indexOf(m), gen: P.gen[i] }); m.ids.push(i); } g.ids = []; m.mandado = null; } }
     if (this.de.size > 2 * n + 50) for (const [i, d] of this.de) if (!P.vivo[i] || P.gen[i] !== d.gen) this.de.delete(i);
   }
   manda(g, q, x, z, cola = false) {
@@ -105,7 +106,7 @@ export class Computadora {
     if (g.hace === JUNTA) {
       // se juntan antes de salir; si alguno ya está peleando, se terminó la espera
       const p = this.punto, cerca = g.ids.filter((i) => lejos(P.x[i], P.z[i], p.x, p.z) < 34).length;
-      if (!g.fugas) { if (!g.mandado) this.manda(g, 'avanzar', p.x + (orden === 2 ? -10 : 0), p.z + (orden ? (orden === 1 ? 26 : -26) : 0)); if (!alguien && (P.t - this.empezo < this.sale + orden * C.tarde * this.de0 / 50 || (cerca < g.ids.length * 0.75 && hace < 16 + this.sale))) return; }
+      if (!g.fugas) { if (!g.mandado) this.manda(g, 'avanzar', p.x + (orden === 2 ? -10 : 0), p.z + (orden ? (orden === 1 ? 26 : -26) : 0)); if (!alguien && (P.t - this.empezo < this.sale + orden * C.tarde * Math.max(0.6, this.de0 / 50) || (cerca < g.ids.length * 0.75 && hace < 16 + this.sale))) return; }
       this.pasa(g, rapido ? RODEA : ATACA);
     }
     if (g.hace === RODEA) {

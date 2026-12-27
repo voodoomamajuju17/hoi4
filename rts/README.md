@@ -2,7 +2,7 @@
 
 Juego de estrategia en tiempo real para el navegador, en el mundo de Magallanes 2100. Convive con el shooter (`../shooter`): son dos juegos distintos.
 
-Hoy se puede jugar **el arenero**: Imperio contra Comuna en la Estepa, de 25 a 200 unidades por bando, con cuatro tipos (fusilero, antitanque, explorador y tanque), contra la computadora en tres niveles. Todavía no hay base, economía, superarma ni voces; desde el primer tiro, la pelea dura cerca de un minuto con 50 por bando y de uno a dos con 200. Lo que viene está en `plan/`.
+Hoy se puede jugar **el arenero**: Imperio contra Comuna en la Estepa, de 8 a 60 unidades por bando (lo normal, 16), con cuatro tipos (fusilero, antitanque, explorador y tanque), contra la computadora en tres niveles. Todavía no hay base, economía, superarma ni voces; desde el primer tiro, la pelea dura cerca de un minuto con cualquiera de los tamaños. Lo que viene está en `plan/`.
 
 ## Correrlo
 
@@ -16,7 +16,7 @@ python3 -m http.server -d dist 8080
 
 y abrir http://localhost:8080. `dist/` (unos 3,7 MB) se sube tal cual a cualquier hosting de archivos: rutas relativas y nada por red. Con `node tools/build.mjs --chico no` el código queda legible para depurar.
 
-La primera vez el juego elige la calidad según la placa de video. «Prueba de rendimiento», en el inicio, pone 400 unidades, mide 40 segundos y deja un texto para copiar.
+La primera vez el juego elige la calidad según la placa de video. «Prueba de rendimiento», en el inicio, pone 200 unidades, más de las que va a tener una batalla, mide 40 segundos y deja un texto para copiar.
 
 ## Mandar
 

@@ -19,7 +19,7 @@
 import { icono, ESCUDO } from './iconos.js';
 import { TIPOS } from '../nucleo/datos.js';
 import { frase } from '../vista/son/frases.js';
-import { FICHA, BANDO, LUGARES, reparto } from './fichas.js';
+import { FICHA, BANDO, LUGARES, reparto, TAMANOS } from './fichas.js';
 import { Radar } from './radar.js';
 import { Rendimiento } from './rendimiento.js';
 
@@ -48,7 +48,7 @@ const seg = (k, ops, v, rot) => `<div class="seg" role="radiogroup" aria-label="
 export class Hud {
   constructor(raiz, cb = {}) {
     this.raiz = raiz; this.cb = cb; this.vel = 1; this.pausada = false; this.lista = []; this.lugares = []; this.reloj = 0;
-    this.op = { tamano: +guarda.get('tamano', 50), bando: guarda.get('bando', 'EFE'), nivel: +guarda.get('nivel', 2), calidad: guarda.get('calidad') ?? cb.sugiere?.() ?? 'media' };
+    this.op = { tamano: TAMANOS.includes(+guarda.get('tamano')) ? +guarda.get('tamano') : 16, bando: guarda.get('bando', 'EFE'), nivel: +guarda.get('nivel', 2), calidad: guarda.get('calidad') ?? cb.sugiere?.() ?? 'media' };
     this.aj = { borde: guarda.get('borde', 'si'), dedos: guarda.get('dedos', 'auto'), cps: guarda.get('cps', 'no'), volumen: +guarda.get('volumen', 0.7) };
     raiz.className = 'hud'; raiz.innerHTML = armazon(); this.$ = (s) => raiz.querySelector(s); this._botones();
     window.addEventListener('keydown', (e) => this._tecla(e)); document.addEventListener('visibilitychange', () => { if (document.hidden && this.P && this.modoJuego === 'partida' && !this.pausada) this.pausa(true); });
@@ -75,7 +75,7 @@ export class Hud {
   }
   _empieza(modo) {
     const o = this.op, prueba = modo === 'prueba'; this.ultima = modo; for (const k of ['tamano', 'bando', 'nivel', 'calidad']) guarda.set(k, o[k]);
-    const tamano = prueba ? 200 : o.tamano; this.carga(0, 'Preparando el campo');
+    const tamano = prueba ? 100 : o.tamano; this.carga(0, 'Preparando el campo');
     this.cb.alEmpezar?.({ modo, tamano, bando: o.bando, rival: o.bando === 'EFE' ? 'ASC' : 'EFE', nivel: prueba ? 2 : o.nivel, calidad: o.calidad, ejercito: reparto(tamano) });
   }
 
@@ -243,11 +243,11 @@ const armazon = () => `
   <h1>Magallanes<span>desde arriba</span></h1>
   <p class="intro">Dos ejércitos en la Estepa. Sin base: sólo tropa, y lo que hagas con ella.</p>
   <div class="elige" role="radiogroup" aria-label="Tu bando" data-op="bando">${['EFE', 'ASC'].map((f) => `<button type="button" role="radio" data-v="${f}" data-fac="${f}"><i class="foto" ${retrato(f, 2)}></i>${ESCUDO[f]}<b>${BANDO[f].n}</b></button>`).join('')}</div>
-  <dl><dt>Por bando</dt><dd>${seg('tamano', [[25, 25], [50, 50], [100, 100], [200, 200]], 50, 'Unidades por bando')}</dd></dl><div class="tropa"></div>
+  <dl><dt>Por bando</dt><dd>${seg('tamano', TAMANOS.map((n) => [n, n]), 16, 'Unidades por bando')}</dd></dl><div class="tropa"></div>
   <dl><dt>Computadora</dt><dd>${seg('nivel', [[1, 'Fácil'], [2, 'Normal'], [3, 'Difícil']], 2, 'Nivel de la computadora')}</dd><dt>Calidad</dt><dd>${seg('calidad', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']], 'media', 'Calidad del dibujo')}</dd></dl>
   <button type="button" class="btn foco" data-a="partida">A la batalla</button>
   <div class="fila"><button type="button" class="btn alt" data-a="teclas">Teclas</button><button type="button" class="btn alt" data-a="prueba">Prueba de rendimiento</button></div>
-  <p class="nota">La prueba pone 400 unidades y mide tu PC durante 40 segundos.</p>
+  <p class="nota">La prueba pone 200 unidades, más de las que va a tener una batalla, y mide tu PC durante 40 segundos.</p>
 </div></div>
 
 <div class="velo" data-v="celular" hidden><div class="hoja chica"><h2>Esto se juega en una PC</h2><p>Necesita mouse, teclado y una pantalla más grande. Desde acá podés mirar una batalla: un dedo mueve la cámara y dos la acercan.</p><button type="button" class="btn foco" data-a="mirar">Mirar una batalla</button><button type="button" class="btn alt" data-a="pc">Entrar igual</button></div></div>

@@ -22,7 +22,7 @@ import { despliega, encuadre } from './despliegue.js';
 import { vidriera } from './vidriera.js';
 
 const PASOS = 5;                                        // por cuadro, como mucho
-const MARCHA = 80;                                      // segundos de marcha que la prueba de rendimiento se saltea: el primer tiro llega a los 85
+const MARCHA = 80;                                      // la prueba de rendimiento se saltea la marcha: hasta el primer tiro, o hasta estos segundos
 let canvas = document.getElementById('campo'); const respiro = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok)));
 
 const hud = new Hud(document.getElementById('hud'), { alEmpezar: empieza, alInicio: vuelve, alBando: () => { if (j && !j.op) arma(vidriera(mapa, hud.op.bando), null); }, alCalidad: (c) => { motor.calidad(c); return c !== motor.nacio; }, sugiere });
@@ -80,7 +80,7 @@ async function empieza(op) {
   const ids = [0, 1].map((b) => despliega(P, b, op.ejercito));
   if (op.modo !== 'partida') P.computadora(0, { nivel: 2 }); P.computadora(1, { nivel: op.nivel });
   // la prueba mide 40 s: si arrancara en las mesetas terminaría antes del primer tiro, y diría cómo anda la marcha y no la pelea
-  if (op.modo === 'prueba') while (P.t < MARCHA) { for (let k = 0; k < 100; k++) P.paso(); P.eventos.length = 0; hud.carga(P.t / MARCHA, 'Llevando la tropa al frente'); await respiro(); if (este !== turno) return; }
+  if (op.modo === 'prueba') for (let tiro = false; P.t < MARCHA && !tiro;) { for (let k = 0; k < 100 && !tiro; k++) { P.paso(); tiro = P.eventos.some((e) => e.q === 'tiro'); P.eventos.length = 0; } hud.carga(P.t / MARCHA, 'Llevando la tropa al frente'); await respiro(); if (este !== turno) return; }
   arma({ P, foco: encuadre(P, ids[0]) }, op);
 }
 /** De vuelta al inicio. */

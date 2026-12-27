@@ -19,7 +19,8 @@ export const BANDO = {
 };
 
 /** Cuántas de cada tipo hay en un ejército de `n`: la pantalla de inicio lo anuncia y main.js lo planta. */
+export const TAMANOS = [8, 16, 30, 60];                // por bando: lo que se elige en el inicio. El tanque es caro: pocos, y cada uno pesa
 export function reparto(n) {
-  const at = Math.round(n * 0.2), exp = Math.round(n * 0.12), tan = Math.round(n * 0.24);
+  const at = Math.round(n * 0.23), exp = Math.round(n * 0.13), tan = Math.round(n * 0.13);
   return { fus: n - at - exp - tan, at, exp, tan };
 }

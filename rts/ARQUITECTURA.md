@@ -110,6 +110,6 @@ new Sonido() ; .arranca() (desde un clic) ; .evento(e, camara) ; .ui(nombre) ; .
 
 ## Límites
 
-400 unidades en pantalla (hasta 200 por bando): no más de 150 dibujos y 1,3 millones de triángulos por cuadro contando la sombra, y no más de 6 ms de media por paso del núcleo en node (12 ms el peor).
+400 unidades en pantalla (el doble de la prueba de rendimiento y varias veces una batalla normal): no más de 150 dibujos y 1,3 millones de triángulos por cuadro contando la sombra, y no más de 6 ms de media por paso del núcleo en node (12 ms el peor).
 En baja, además, tiene que andar en una placa integrada: el humo es lo que más cuesta ahí, porque se pisa a sí mismo en la pantalla. `Efectos` suelta la mitad de los copos y los hace más tapados; trazas, fogonazos y bolas de fuego quedan igual en todas las calidades.
 La página pública corre dentro de un marco sin red a otros sitios: nada de CDN; los modelos van en `.json` (hay hosts que no sirven `.bin`) y las imágenes en `.webp`.
