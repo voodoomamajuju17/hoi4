@@ -1,0 +1,289 @@
+/**
+ * Los efectos de la batalla: traduce los eventos del núcleo y el andar de las unidades a partículas. Seis dibujos en
+ * total, siempre los mismos, y ninguna cuenta por partícula después de nacer (ver fx/capas.js).
+ *
+ *   const fx = new Efectos(motor, P, unidades, mapa);
+ *   for (const e of P.eventos) fx.evento(e);  fx.actualiza(dt, camara);  motor.cuadro();
+ *
+ * `camara.actualiza` va antes que `fx.actualiza`: el recorte de lo que no se ve usa la cámara ya puesta.
+ */
+import * as THREE from 'three';
+import { TIPOS, PROYECTIL } from '../nucleo/datos.js';
+import { atlas, ruido, C } from './fx/texturas.js';
+import { Humo, Fuego, Trazas, Estelas, Pedazos, Suelo, MARCA } from './fx/capas.js';
+
+const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
+const POLVO = lin(0xb9a07a), POLVAREDA = lin(0xd6c09a), POLVO2 = lin(0xa58d68), TIERRA = lin(0x5a452f), NEGRO = lin(0x24211f), HOLLIN = lin(0x3a3633), GRIS = lin(0x98948c), CLARO = lin(0xd2ccbe), CHAPA = lin(0x35332f), QUEMADO = lin(0x15110d), HUELLA = lin(0x33271a);
+const LLAMA = [1.3, 0.5, 0.1], BRASA = [1.15, 0.25, 0.02], NARANJA = [1.35, 0.42, 0.07], AMARILLO = [1.3, 0.72, 0.22], CHISPA = [1.4, 0.8, 0.32], BLANCA = [1.2, 1.05, 0.75];
+/** Trazadoras: lima para el Imperio, roja para la Comuna. El claro y el oscuro también las separan sin depender del tono. */
+const TRAZA = { EFE: [0.55, 1.25, 0.12], ASC: [1.4, 0.13, 0.05], otra: [1.3, 0.75, 0.2] };
+
+/** Lo que cada tipo deja al andar y al romperse. ma: medio ancho; ml: medio largo; tam: tamaño de la explosión; boca: alto de tiro si nadie lo dice. */
+const CUERPO = {
+  fus: { alto: 1.2, boca: 1.4 }, at: { alto: 1.2, boca: 1.6 },
+  exp: { veh: 1, ma: 1.15, ml: 2.2, alto: 1.3, boca: 2, tam: 0.78, huella: MARCA.rueda },
+  tan: { veh: 1, ma: 1.75, ml: 3.2, alto: 1.5, boca: 2, tam: 1, huella: MARCA.oruga },
+  art: { veh: 1, ma: 1.6, ml: 3, alto: 1.5, boca: 2.4, tam: 0.9, huella: MARCA.oruga },
+  nav: { veh: 1, aire: 1, ma: 2, ml: 3, alto: 1, boca: 0, tam: 0.95 },
+};
+const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', nav: 'cohete', tan: 'canon', art: 'obus' }, POR_BALA = { bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', antiaereo: 'ametralla' };
+const RESTOS = 48;
+/** Cuánto humo según la calidad. Lo que se pisa en la pantalla es lo que más cuesta en una placa floja: menos copos, apenas más chicos y más tapados. Trazas, fogonazos y bolas de fuego no se tocan: son lo que se juega. */
+const HUMO = { baja: 0.5, media: 0.8, alta: 1 };
+const R = Math.random, az = (a, b) => a + (b - a) * R();
+
+export class Efectos {
+  constructor(motor, P, unidades, mapa) {
+    this.motor = motor; this.P = P; this.unidades = unidades; this.mapa = mapa; this.t = 0; this.carga = 0; this.tiros = 0; this.fino = 1;
+    const U = this.U = { uT: { value: 0 }, uPx: { value: 0.001 }, uAspecto: { value: 1 }, uViento: { value: new THREE.Vector3(1.5, 0, 0.7) }, uAtlas: { value: atlas() }, uRuido: { value: ruido() }, uSol: { value: new THREE.Vector3(0.5, 0.8, 0.3) }, uSolV: { value: new THREE.Vector3(0, 1, 0) }, uSolC: { value: new THREE.Color(0.8, 0.66, 0.5) }, uCieloC: { value: new THREE.Color(0.36, 0.36, 0.37) }, uBruma: { value: new THREE.Vector2(1e6, 2e6) }, uBrumaC: { value: new THREE.Vector3() } };
+    const E = motor.escena, alto = (x, z) => mapa.alto(x, z);
+    this.suelo = new Suelo(E, U, 640, 5120, alto); this.pedazos = new Pedazos(E, U, 768); this.humo = new Humo(E, U, 5120); this.estelas = new Estelas(E, U, 320); this.fuego = new Fuego(E, U, 2560); this.trazas = new Trazas(E, U, 1024);
+    this.capas = [this.suelo, this.pedazos, this.humo, this.estelas, this.fuego, this.trazas];
+    const n = P?.vivo?.length ?? 1024;
+    this.hx = new Float32Array(n).fill(NaN); this.hz = new Float32Array(n); this.largo = new Float32Array(n); this.junta = new Float32Array(n); this.dano = new Float32Array(n);
+    // restos que humean: x, z, nace, dura, tamaño, próximo copo
+    this.restos = new Float32Array(RESTOS * 6); this.ardia = new Uint8Array(RESTOS); this.iResto = 0;
+    this.VP = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.golpe = this.temblor = 0; this._cuanto(); if (unidades) unidades.alHundir = (x, z) => this.apaga(x, z);
+  }
+  _cuanto() { const q = (this.q = HUMO[this.motor.nivel] ?? 1); this.copoT = q < 0.6 ? 0.88 : 1; this.copoA = q < 0.6 ? 1.3 : 1; }
+  /** El resto que estaba ahí se hundió: deja de humear. */
+  apaga(x, z) { const r = this.restos; for (let o = 0; o < r.length; o += 6) if (Math.abs(r[o] - x) < 2 && Math.abs(r[o + 1] - z) < 2) r[o + 3] = 0; }
+
+  /** Dentro del cuadro, con un margen (0,2 = un quinto de pantalla de más). */
+  enCuadro(x, y, z, m = 0.15) {
+    const e = this.VP.elements, w = e[3] * x + e[7] * y + e[11] * z + e[15]; if (w <= 0) return false;
+    const l = w * (1 + m); return Math.abs(e[0] * x + e[4] * y + e[8] * z + e[12]) < l && Math.abs(e[1] * x + e[5] * y + e[9] * z + e[13]) < l;
+  }
+  _tipo(id) { return TIPOS[this.P?.tipo?.[id]] ?? 'fus'; }
+  _color(bando) { return TRAZA[this.P?.bandos?.[bando]?.fac ?? (bando ? 'ASC' : 'EFE')] ?? TRAZA.otra; }
+
+  evento(e) {
+    if (e.q === 'tiro') this._tiro(e);
+    else if (e.q === 'muere') this._muere(e);
+  }
+
+  /* ---------- disparos ---------- */
+  _tiro(e) {
+    this.tiros++;
+    const tipo = this._tipo(e.de), arma = ARMA[tipo] ?? POR_BALA[e.arma] ?? 'fusil', cu = CUERPO[tipo], H = this.mapa, v = this.v, t = this.t;
+    const g0 = H.alto(e.x0, e.z0), g1 = H.alto(e.x1, e.z1), ve0 = this.enCuadro(e.x0, g0 + 1, e.z0), ve1 = this.enCuadro(e.x1, g1 + 1, e.z1);
+    if (!ve0 && !ve1) return;
+    v.set(NaN, 0, 0); this.unidades?.boca?.(e.de, v);
+    if (!(Math.abs(v.x - e.x0) + Math.abs(v.z - e.z0) < 14)) { const d = Math.hypot(e.x1 - e.x0, e.z1 - e.z0) || 1, l = cu.veh ? cu.ml * 1.25 : 0.7; v.set(e.x0 + (e.x1 - e.x0) / d * l, g0 + cu.boca, e.z0 + (e.z1 - e.z0) / d * l); }
+    const x0 = v.x, y0 = v.y, z0 = v.z, ta = e.a >= 0 ? this._tipo(e.a) : null, blanco = ta ? CUERPO[ta] : null, y1 = (blanco?.aire ? this.unidades?.altura?.(e.a) ?? g1 + 13 : g1) + (blanco ? blanco.alto * 0.75 : 0.1);
+    const dx = e.x1 - x0, dy = y1 - y0, dz = e.z1 - z0, D = Math.hypot(dx, dy, dz) || 1, ux = dx / D, uy = dy / D, uz = dz / D, col = this._color(this.P?.bando?.[e.de] ?? 0);
+    // el golpe se ve cuando entra el daño: el núcleo cuenta el vuelo de centro a centro
+    const T = e.vuela > 0 ? Math.max(0.03, e.vuela) : Math.max(0.03, Math.hypot(e.x1 - e.x0, e.z1 - e.z0) / (PROYECTIL[e.arma]?.v ?? 200));
+    this[arma](t, x0, y0, z0, e.x1, y1, e.z1, ux, uy, uz, D, col, blanco, g1, ve0, ve1, T);
+  }
+
+  /** Dos o tres trazas finas por ráfaga; una se va de largo y pica en la tierra. */
+  fusil(t, x0, y0, z0, x1, y1, z1, ux, uy, uz, D, col, blanco, g1, ve0, ve1, T) {
+    const n = this.fino > 0.6 ? 3 : 2, t0 = t + R() * 0.05;
+    for (let i = 0; i < n; i++) {
+      const ti = t0 + i * 0.075, pasa = i === 1 && R() < 0.7 ? az(1.5, 5) : 0, ax = x1 + ux * pasa + az(-0.55, 0.55), az1 = z1 + uz * pasa + az(-0.55, 0.55), ay = pasa ? this.mapa.alto(ax, az1) + 0.05 : y1 + az(-0.5, 0.4);
+      const v = this.trazas.pon(ti, x0, y0, z0, ax, ay, az1, D / T, 5.5, 0.075, 1.25, col, 0.95);
+      if (ve0) this.fuego.pon(ti, x0 + ux * 0.25, y0 + uy * 0.2, z0 + uz * 0.25, 0, 0, 0, 0.05, az(0.42, 0.6), 0.3, 0, 0, C.estrella, 0, 0, AMARILLO, 0.95);
+      if (ve1 && R() < this.fino) this._pica(ti + v, ax, ay, az1, pasa ? null : blanco, 0.75);
+    }
+  }
+  /** Trazas largas y gordas, en pares apurados. */
+  ametralla(t, x0, y0, z0, x1, y1, z1, ux, uy, uz, D, col, blanco, g1, ve0, ve1, T) {
+    const n = this.fino > 0.7 ? 2 : 1, t0 = t + R() * 0.05;
+    for (let i = 0; i < n; i++) {
+      const ti = t0 + i * 0.11, pasa = R() < 0.35 ? az(1, 6) : 0, ax = x1 + ux * pasa + az(-0.7, 0.7), az1 = z1 + uz * pasa + az(-0.7, 0.7), ay = pasa ? this.mapa.alto(ax, az1) + 0.05 : y1 + az(-0.5, 0.5);
+      const v = this.trazas.pon(ti, x0, y0, z0, ax, ay, az1, D / T, 9, 0.13, 1.7, col, 1.25);
+      if (ve0) this.fuego.pon(ti, x0, y0, z0, ux, uy, uz, 0.055, az(0.34, 0.46), 0.26, 0, 0, C.lengua, 2.4, 0.9, AMARILLO, 1);
+      if (ve1 && R() < this.fino) this._pica(ti + v, ax, ay, az1, pasa ? null : blanco, 1.1);
+    }
+  }
+  /** Bala que llega: chispa en la chapa, terrón y polvo en la tierra. */
+  _pica(t, x, y, z, blanco, k) {
+    if (blanco?.veh) {
+      this.fuego.pon(t, x, y, z, 0, 0, 0, 0.07, 0.5 * k, 0.2, 0, 0, C.estrella, 0, 0, CHISPA, 0.9);
+      for (let i = 0; i < 2; i++) this.fuego.pon(t, x, y, z, az(-5, 5), az(2, 6), az(-5, 5), az(0.14, 0.3), 0.07, 0.03, 1, 14, C.chispa, 5, 0, CHISPA, 1);
+    } else {
+      const g = blanco ? y - blanco.alto * 0.7 : y;
+      this.humo.pon(t, x, g + 0.2, z, az(-0.8, 0.8), az(1.4, 2.6), az(-0.8, 0.8), az(0.45, 0.8), 0.22 * k, 0.95 * k, 4, 0.2, C.polvo + (R() * 2 | 0), 0, POLVO, 0.5 * this.fino);
+      if (k > 1) this.fuego.pon(t, x, g + 0.3, z, 0, 1, 0, 0.12, 0.3, 0.75, 0, 0, C.tierra, 0, 0, TIERRA, 0.5);
+    }
+  }
+
+  /** Lanzamiento con chorro hacia atrás, estela que queda y golpe naranja. */
+  cohete(t, x0, y0, z0, x1, y1, z1, ux, uy, uz, D, col, blanco, g1, ve0, ve1, T) {
+    const arco = D * 0.035, F = this.fuego, H = this.humo;
+    if (ve0) {
+      F.pon(t, x0, y0, z0, 0, 0, 0, 0.09, 1.2, 0.7, 0, 0, C.brillo, 0, 0, NARANJA, 1);
+      F.pon(t, x0 - ux * 0.8, y0, z0 - uz * 0.8, -ux, 0.05, -uz, 0.1, 0.5, 0.75, 0, 0, C.lengua, 2.6, 0.9, LLAMA, 1);
+      for (let i = 0; i < 4; i++) { const s = az(3, 11); H.pon(t + 0.02, x0 - ux, y0 - 0.3, z0 - uz, -ux * s + az(-1, 1), az(-0.4, 0.8), -uz * s + az(-1, 1), az(0.7, 1.3), 0.35, az(1.1, 1.7), 4, 0.35, C.humo + (R() * 4 | 0), 0, CLARO, 0.42 * this.fino); }
+    }
+    this.estelas.pon(t, x0, y0, z0, x1, y1, z1, T, arco, 0.16, 0.85, az(1.15, 1.6), CLARO, 0.72);
+    const vx = (x1 - x0) / T, vy = (y1 - y0 + 4 * arco) / T, vz = (z1 - z0) / T, g = 8 * arco / (T * T);
+    F.pon(t, x0, y0, z0, vx, vy, vz, T, 0.62, 0.62, 0, g, C.brillo, 0, 0, NARANJA, 1.3);
+    F.pon(t, x0, y0, z0, vx, vy, vz, T, 0.17, 0.17, 0, g, C.lengua, 5, -0.9, AMARILLO, 1.2);
+    if (ve1) this._golpe(t + T, x1, y1, z1, g1, blanco, 1);
+  }
+  /** Golpe naranja del cohete. */
+  _golpe(t, x, y, z, g, blanco, S) {
+    const F = this.fuego, H = this.humo, chapa = blanco?.veh, y0 = chapa ? y : g + 0.4;
+    F.pon(t, x, y0, z, 0, 0, 0, 0.16, 2.6 * S, 1.3 * S, 0, 0, C.brillo, 0, 0, NARANJA, 1.35);
+    F.pon(t, x, y0, z, 0, 0, 0, 0.08, 1.9 * S, 1.2 * S, 0, 0, C.estrella, 0, 0, AMARILLO, 1);
+    this.suelo.pon(0, MARCA.luz, t, x, z, 6.5 * S, 6.5 * S, 0, 0.3, NARANJA, 0.75);
+    for (let i = 0; i < 5; i++) H.pon(t, x, y0, z, az(-3.4, 3.4), az(0.6, 4.2), az(-3.4, 3.4), az(0.55, 1.05), 0.45 * S, az(1.1, 1.6) * S, 4.5, 1.2, C.humo + (R() * 4 | 0), 1.45, HOLLIN, 0.85);
+    for (let i = 0; i < 2; i++) H.pon(t + 0.12, x, y0 + 0.4, z, az(-0.6, 0.6), 1.4, az(-0.6, 0.6), az(1.4, 2.1), 0.7 * S, 1.9 * S, 2, 1.1, C.humo + (R() * 4 | 0), 0, HOLLIN, 0.5 * this.fino);
+    for (let i = 0; i < 7; i++) F.pon(t, x, y0, z, az(-11, 11), az(3, 11), az(-11, 11), az(0.22, 0.5), 0.1, 0.04, 1.5, 16, C.chispa, 6, 0, CHISPA, 1.1);
+    if (!chapa) { this._terron(t, x, g, z, 0.8 * S); this.suelo.pon(0, MARCA.quemadura, t, x, z, 1.5 * S, 1.5 * S, R() * 6, 70, QUEMADO, 0.7); }
+  }
+
+  /** Fogonazo grande, polvo que se levanta bajo el caño, bala que se ve pasar y golpe seco. */
+  canon(t, x0, y0, z0, x1, y1, z1, ux, uy, uz, D, col, blanco, g1, ve0, ve1, T) {
+    const F = this.fuego, H = this.humo, V = D / T;
+    if (ve0) {
+      F.pon(t, x0 - ux * 0.3, y0, z0 - uz * 0.3, ux, uy, uz, 0.1, 0.95, 1.25, 0, 0, C.lengua, 2.5, 0.92, LLAMA, 1.4);
+      F.pon(t, x0, y0, z0, -uz, 0, ux, 0.075, 0.4, 0.55, 0, 0, C.lengua, 2.6, 0.92, NARANJA, 1); F.pon(t, x0, y0, z0, uz, 0, -ux, 0.075, 0.4, 0.55, 0, 0, C.lengua, 2.6, 0.92, NARANJA, 1);
+      F.pon(t, x0 + ux * 0.6, y0, z0 + uz * 0.6, 0, 0, 0, 0.13, 2.5, 1.5, 0, 0, C.brillo, 0, 0, AMARILLO, 1.25);
+      const gx = x0 + ux * 1.2, gz = z0 + uz * 1.2, g0 = this.mapa.alto(gx, gz); this.suelo.pon(0, MARCA.luz, t, gx, gz, 6.5, 6.5, 0, 0.16, AMARILLO, 0.7);
+      for (let i = 0; i < 4; i++) { const s = 5 + i * 5; H.pon(t + 0.02, x0 + ux * 0.4, y0, z0 + uz * 0.4, ux * s + az(-0.8, 0.8), az(0, 0.7), uz * s + az(-0.8, 0.8), az(0.8, 1.35), 0.5, az(1.3, 1.9), 5, 0.4, C.humo + (R() * 4 | 0), i < 2 ? 0.7 : 0, CLARO, 0.5); }
+      for (let i = 0; i < 6; i++) { const l = (i % 2 ? 1 : -1) * az(4, 8), s = az(1, 6); H.pon(t + 0.03, gx, g0 + 0.3, gz, -uz * l + ux * s, az(0.2, 0.9), ux * l + uz * s, az(0.9, 1.5), 0.6, az(1.7, 2.4), 4, 0.25, C.polvo + (R() * 2 | 0), 0, POLVO, 0.4 * this.fino); }
+    }
+    this.trazas.pon(t, x0, y0, z0, x1, y1, z1, V, 8, 0.24, 2.2, col, 1.5); this.estelas.pon(t, x0, y0, z0, x1, y1, z1, D / V, 0, 0.1, 0.42, 0.5, CLARO, 0.4);
+    if (ve1) this._seco(t + D / V, x1, y1, z1, ux, uz, g1, blanco);
+  }
+  /** Golpe seco del cañón: blanco y corto en la chapa; columna de tierra en el suelo. */
+  _seco(t, x, y, z, ux, uz, g, blanco) {
+    const F = this.fuego, H = this.humo;
+    if (blanco?.veh) {
+      const px = x - ux * blanco.ma, pz = z - uz * blanco.ma;
+      F.pon(t, px, y, pz, 0, 0, 0, 0.09, 1.7, 0.8, 0, 0, C.estrella, 0, 0, BLANCA, 1.3); F.pon(t, px, y, pz, 0, 0, 0, 0.12, 1.9, 1, 0, 0, C.brillo, 0, 0, AMARILLO, 1);
+      for (let i = 0; i < 11; i++) F.pon(t, px, y, pz, -ux * az(0, 11) + az(-9, 9), az(2, 11), -uz * az(0, 11) + az(-9, 9), az(0.2, 0.45), 0.1, 0.04, 1.5, 16, C.chispa, 7, 0, CHISPA, 1.2);
+      for (let i = 0; i < 3; i++) H.pon(t, px, y, pz, -ux * az(1, 4) + az(-1.5, 1.5), az(0.6, 2), -uz * az(1, 4) + az(-1.5, 1.5), az(0.7, 1.3), 0.35, az(1, 1.5), 4, 0.8, C.humo + (R() * 4 | 0), i ? 0 : 0.9, HOLLIN, 0.65);
+      if (R() < 0.6) this.pedazos.pon(t, px, y, pz, az(-5, 5), az(4, 8), az(-5, 5), 0.9, az(0.16, 0.3), az(4, 7), 0.6, CHAPA);
+    } else { this._terron(t, x, g, z, 1.15); F.pon(t, x, g + 0.4, z, 0, 0, 0, 0.09, 1.6, 0.8, 0, 0, C.brillo, 0, 0, AMARILLO, 1); this.suelo.pon(0, MARCA.quemadura, t, x, z, 1.7, 1.7, R() * 6, 80, QUEMADO, 0.75); }
+  }
+  /** Columna de tierra con cascotes. */
+  _terron(t, x, g, z, S) {
+    const H = this.humo;
+    this.fuego.pon(t, x, g + 0.6 * S, z, 0, 1.5, 0, 0.2, 0.8 * S, 2 * S, 0, 0, C.tierra, 0, 0, TIERRA, 0.9);
+    for (let i = 0; i < 4; i++) H.pon(t, x, g + 0.2, z, az(-1.6, 1.6), az(3.5, 8) * S, az(-1.6, 1.6), az(0.7, 1.2), 0.4 * S, az(1, 1.5) * S, 3.2, -0.6, C.polvo + (R() * 2 | 0), 0, TIERRA, 0.85);
+    for (let i = 0; i < 4; i++) { const a = R() * 6.283; H.pon(t, x, g + 0.3, z, Math.cos(a) * 5 * S, 0.5, Math.sin(a) * 5 * S, az(0.9, 1.5), 0.5 * S, 1.8 * S, 4, 0.25, C.polvo + (R() * 2 | 0), 0, POLVO, 0.42 * this.fino); }
+    for (let i = 0; i < 5; i++) this._vuela(t, x, g + 0.2, z, 5 * S, 9 * S, az(0.12, 0.28), 0, TIERRA, 2.5);
+  }
+  /** Un pedazo al azar; calcula cuándo toca el suelo. Devuelve los segundos de vuelo. */
+  _vuela(t, x, y, z, lado, arriba, tam, calor, col, vida) {
+    tam *= 0.62; vida = Math.min(vida, 5);
+    const a = R() * 6.283, s = lado * Math.sqrt(R()), vx = Math.cos(a) * s, vz = Math.sin(a) * s, vy = arriba * az(0.5, 1), aire = vy / 7, gy = this.mapa.alto(x + vx * aire, z + vz * aire) + tam * 0.25;
+    const cae = (vy + Math.sqrt(Math.max(0, vy * vy + 28 * (y - gy)))) / 14; this.pedazos.pon(t, x, y, z, vx, vy, vz, cae, tam, cae + vida, calor, col);
+    this.px = x + vx * cae; this.pz = z + vz * cae; this.py = gy; this.arco = 14 * cae * cae / 8; return cae;
+  }
+
+  /** Tiro curvo de artillería. */
+  obus(t, x0, y0, z0, x1, y1, z1, ux, uy, uz, D, col, blanco, g1, ve0, ve1, T) {
+    const h = D * 0.28; this.canon(t, x0, y0, z0, x0 + ux, y0, z0 + uz, ux, uy, uz, 1, col, null, g1, ve0, false, 0.02);
+    this.estelas.pon(t, x0, y0, z0, x1, g1, z1, T, h, 0.08, 0.35, 0.5, GRIS, 0.35); this.fuego.pon(t, x0, y0, z0, (x1 - x0) / T, (g1 - y0 + 4 * h) / T, (z1 - z0) / T, T, 0.4, 0.4, 0, 8 * h / (T * T), C.brillo, 0, 0, col, 1);
+    if (ve1) { this._golpe(t + T, x1, g1 + 0.4, z1, g1, null, 1.5); this._terron(t + T, x1, g1, z1, 1.4); }
+  }
+
+  /* ---------- muertes ---------- */
+  _muere(e) {
+    const tipo = TIPOS[e.tipo] ?? e.tipo, cu = CUERPO[tipo] ?? CUERPO.fus, g = this.mapa.alto(e.x, e.z), ve = this.enCuadro(e.x, g + 1, e.z, 0.35); this.hx[e.id] = NaN;
+    if (!cu.veh) {
+      if (!ve) return;
+      for (let i = 0; i < 3; i++) this.humo.pon(this.t + 0.15, e.x + az(-0.4, 0.4), g + 0.25, e.z + az(-0.4, 0.4), az(-1.6, 1.6), az(0.3, 0.9), az(-1.6, 1.6), az(0.6, 1), 0.35, az(0.9, 1.3), 4, 0.2, C.polvo + (R() * 2 | 0), 0, POLVO, 0.42);
+      if ((this.P?.bandos?.[e.bando]?.fac ?? (e.bando ? 'ASC' : 'EFE')) === 'ASC') for (let i = 0; i < 5; i++) this.fuego.pon(this.t, e.x, g + 1, e.z, az(-5, 5), az(3, 7), az(-5, 5), az(0.2, 0.45), 0.08, 0.03, 1, 14, C.chispa, 5, 0, CHISPA, 1);   // los autómatas chispean
+      return;
+    }
+    this.suelo.pon(0, MARCA.quemadura, this.t, e.x, e.z, 4.6 * cu.tam, 4.6 * cu.tam, R() * 6, 150, QUEMADO, 0.88);
+    const o = this.iResto * 6, r = this.restos; this.ardia[this.iResto] = ve ? 1 : 0; this.iResto = (this.iResto + 1) % RESTOS; r[o] = e.x; r[o + 1] = e.z; r[o + 2] = this.t; r[o + 3] = az(23, 28); r[o + 4] = cu.tam; r[o + 5] = this.t + 0.5;
+    if (ve) this._revienta(this.t, e.x, g, e.z, cu.tam);
+  }
+  /** Vehículo que explota: bola de fuego que se vuelve humo negro, segunda detonación, aro de polvo y chapas con estela. */
+  _revienta(t, x, g, z, S) {
+    const F = this.fuego, H = this.humo, y = g + 1.4 * S;
+    F.pon(t, x, y, z, 0, 0, 0, 0.2, 9.5 * S, 5 * S, 0, 0, C.brillo, 0, 0, NARANJA, 1.35); F.pon(t, x, y, z, 0, 0, 0, 0.1, 6 * S, 4 * S, 0, 0, C.estrella, 0, 0, AMARILLO, 1.2);
+    this.suelo.pon(0, MARCA.luz, t, x, z, 17 * S, 17 * S, 0, 0.6, NARANJA, 0.75); this.suelo.pon(0, MARCA.aro, t, x, z, 11.5 * S, 11.5 * S, R() * 6, 0.9, POLVO, 0.6);
+    for (let i = 0; i < 12; i++) { const a = R() * 6.283, s = az(2.5, 10) * S; H.pon(t, x, y, z, Math.cos(a) * s, az(1, 11) * S, Math.sin(a) * s, az(1.1, 1.9), 1.2 * S, az(2.6, 3.8) * S, 3.3, 1.8, C.humo + (R() * 4 | 0), az(1.5, 2), NEGRO, 0.96); }
+    const t2 = t + az(0.16, 0.32), bx = x + az(-1.6, 1.6), bz = z + az(-1.6, 1.6); F.pon(t2, bx, y, bz, 0, 0, 0, 0.15, 6 * S, 3.2 * S, 0, 0, C.brillo, 0, 0, NARANJA, 1.15);
+    for (let i = 0; i < 5; i++) H.pon(t2, bx, y, bz, az(-4, 4), az(6, 13) * S, az(-4, 4), az(1.1, 1.8), 0.9 * S, az(2.2, 3.2) * S, 3, 2, C.humo + (R() * 4 | 0), 1.7, NEGRO, 0.96);
+    for (let i = 0; i < 8; i++) H.pon(t + 0.15 + i * 0.13, x + az(-1.3, 1.3), y + 0.8, z + az(-1.3, 1.3), az(-0.8, 0.8), az(1.5, 3.5), az(-0.8, 0.8), az(2, 3), 1.2 * S, az(2.4, 3.4) * S, 1.6, az(2.4, 3.4), C.humo + (R() * 4 | 0), 0.3, NEGRO, 0.62);
+    for (let i = 0; i < 10; i++) { const a = i * 0.628 + R() * 0.5; H.pon(t, x + Math.cos(a) * 1.5, g + 0.5, z + Math.sin(a) * 1.5, Math.cos(a) * 16 * S, 0.5, Math.sin(a) * 16 * S, az(1.1, 1.9), 1 * S, az(2.6, 3.5) * S, 3.4, 0.3, C.polvo + (R() * 2 | 0), 0, POLVO2, 0.5); }
+    for (let i = 0; i < 16; i++) F.pon(t, x, y, z, az(-20, 20), az(6, 20), az(-20, 20), az(0.35, 0.85), 0.15, 0.06, 1.2, 15, C.chispa, 6, 0, CHISPA, 1.2);
+    for (let i = 0; i < 9; i++) { const cae = this._vuela(t, x, y, z, 10 * S, 15 * S, (i < 2 ? az(0.5, 0.68) : az(0.16, 0.38)) * S, i < 5 ? 1.4 : 0.5, CHAPA, az(6, 11)); if (i < 4) this.estelas.pon(t, x, y, z, this.px, this.py, this.pz, cae, this.arco, 0.18, 0.75, az(0.7, 1.1), HOLLIN, 0.75); }
+    if (this.enCuadro(x, y, z, 0)) this.golpe = Math.max(this.golpe, 0.34 * S);
+  }
+
+  /* ---------- lo que pasa cuadro a cuadro ---------- */
+  actualiza(dt, camara) {
+    const m = this.motor, cam = m.camara, U = this.U;
+    this.t += dt; const t = this.t; U.uT.value = t; this._cuanto();
+    // cuanto más tiroteo, menos polvo por tiro: se ve la batalla y no una sopa
+    if (dt > 0) { this.carga += (this.tiros / dt - this.carga) * Math.min(1, dt * 3); this.tiros = 0; this.fino = Math.max(0.35, Math.min(1, 1.15 - this.carga / 700)); }
+    // sacudón: poco, y con techo aunque explote media columna junta
+    if (this.golpe > 0) { const f = Math.min(this.golpe, 0.5 - this.temblor); if (f > 0.02) { camara?.sacude?.(f); this.temblor += f; } this.golpe = 0; } this.temblor = Math.max(0, this.temblor - dt * 1.6);
+    cam.updateMatrixWorld(); this.VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    const el = m.renderer.domElement; U.uAspecto.value = cam.aspect ?? 1; U.uPx.value = 2 * Math.tan((cam.fov ?? 40) * Math.PI / 360) / Math.max(1, el.height) * (el.height / Math.max(1, el.clientHeight || el.height));
+    if (m.sol) { U.uSol.value.copy(m.sol.position); if (m.sol.target) U.uSol.value.sub(m.sol.target.position); U.uSol.value.normalize(); }
+    const n = m.escena.fog; if (n) { U.uBruma.value.set(n.near, n.far); U.uBrumaC.value.set(n.color.r, n.color.g, n.color.b); }
+    U.uSolV.value.copy(U.uSol.value).transformDirection(cam.matrixWorldInverse);
+    if (dt > 0) { this._anda(dt); this._humean(); }
+    for (const c of this.capas) c.sube(t);
+  }
+
+  /** Huellas y polvo de los vehículos que andan; humo de los que vienen golpeados. */
+  _anda(dt) {
+    const P = this.P; if (!P?.vivo) return;
+    const { vivo, tipo, x: X, z: Z, vel, giro, hp, hpMax } = P, t = this.t, n = P.tope ?? vivo.length;
+    for (let i = 0; i < n; i++) {
+      if (!vivo[i]) { this.hx[i] = NaN; continue; }
+      const cu = CUERPO[TIPOS[tipo[i]]]; if (!cu?.veh || cu.aire) continue;
+      const x = X[i], z = Z[i], dx = x - this.hx[i], dz = z - this.hz[i], d2 = dx * dx + dz * dz;
+      if (!(d2 < 200)) { this.hx[i] = x; this.hz[i] = z; }                      // recién aparecida
+      else if (d2 > 7.3) {
+        const d = Math.sqrt(d2), co = this.largo[i]; this.largo[i] = (co + d / 8) % 1;
+        this.suelo.pon(1, cu.huella, t, (x + this.hx[i]) / 2, (z + this.hz[i]) / 2, cu.ma, d / 2 + 0.12, Math.atan2(dx, dz), 60, HUELLA, cu.huella === MARCA.oruga ? 0.26 : 0.2, co * 0.99); this.hx[i] = x; this.hz[i] = z;
+      }
+      const v = Math.abs(vel[i]), herida = hp ? hp[i] / hpMax[i] : 1; if (v < 0.8 && herida > 0.5) continue;
+      const y = this.mapa.alto(x, z); if (!this.enCuadro(x, y, z, 0.1)) continue;
+      const s = Math.sin(giro[i]), c = Math.cos(giro[i]);
+      if (v >= 0.8) {
+        this.junta[i] += dt * (0.8 + v) * (cu.ma > 1.5 ? 1.15 : 0.62) * this.fino;
+        while (this.junta[i] > 1) {
+          this.junta[i]--; const l = (R() < 0.5 ? 1 : -1) * cu.ma * 0.8, a = -cu.ml * az(0.55, 1), f = Math.min(1, v / 6);
+          this.humo.pon(t, x + c * l + s * a, y + 0.35, z - s * l + c * a, -s * v * 0.25 + az(-0.7, 0.7), az(0.3, 0.9), -c * v * 0.25 + az(-0.7, 0.7), az(1.3, 2.4), az(0.6, 0.9), az(2, 3.2), 1.8, 0.4, C.polvo + (R() * 2 | 0), 0, POLVAREDA, 0.36 * f + 0.05);
+        }
+      }
+      if (herida < 0.5) {
+        this.dano[i] += dt * (herida < 0.25 ? 6 : 3) * this.q;
+        while (this.dano[i] > 1) { this.dano[i]--; this.humo.pon(t, x - s * cu.ml * 0.55, y + cu.alto * 1.1, z - c * cu.ml * 0.55, az(-0.3, 0.3), az(0.8, 1.6), az(-0.3, 0.3), az(1.1, 1.9), 0.35, az(1, 1.6) * this.copoT, 1.5, 1.7, C.humo + (R() * 4 | 0), herida < 0.25 && R() < 0.5 ? 1.2 : 0, herida < 0.25 ? NEGRO : HOLLIN, (herida < 0.25 ? 0.6 : 0.4) * this.copoA); }
+      }
+    }
+  }
+
+  /** Restos: llamas al principio, después humo negro cada vez más ralo. */
+  _humean() {
+    const r = this.restos, t = this.t;
+    for (let j = 0; j < RESTOS; j++) {
+      const o = j * 6, edad = t - r[o + 2]; if (!(r[o + 3] > 0) || edad >= r[o + 3]) continue;
+      const ve = this.enCuadro(r[o], this.mapa.alto(r[o], r[o + 1]) + 3, r[o + 1], 0.3), entra = ve && !this.ardia[j]; this.ardia[j] = ve;
+      // recién entra en cuadro: la columna ya estaba, así que se la dibuja con los copos de hace un rato
+      if (entra) for (let k = Math.min(3.4, edad - 0.5); k > 0; k -= 0.24) this._copo(o, t - k);
+      if (t < r[o + 5]) continue; const k = edad / r[o + 3]; r[o + 5] = t + az(0.16, 0.26) * (1 + k * 1.5) / Math.max(0.6, this.fino) / this.q; if (ve && !this._tapado(j)) this._copo(o, t);
+    }
+  }
+  /** Al lado hay otro resto más nuevo humeando: una columna alcanza para los dos. */
+  _tapado(j) {
+    const r = this.restos, o = j * 6, t = this.t; for (let a = 0; a < r.length; a += 6) if (a !== o && r[a + 2] > r[o + 2] && t - r[a + 2] < r[a + 3] && Math.abs(r[a] - r[o]) < 4 && Math.abs(r[a + 1] - r[o + 1]) < 4) return true; return false;
+  }
+  _copo(o, t) {
+    const r = this.restos, k = (t - r[o + 2]) / r[o + 3], S = r[o + 4], x = r[o], z = r[o + 1], y = this.mapa.alto(x, z) + 1.1 * S;
+    this.humo.pon(t, x + az(-0.8, 0.8) * S, y, z + az(-0.8, 0.8) * S, az(-0.4, 0.4), az(1, 2), az(-0.4, 0.4), az(2.2, 3.2), 0.5 * S, az(1.4, 2.1) * S * this.copoT * (1 - k * 0.4), 1.3, az(2.2, 3), C.humo + (R() * 4 | 0), 0, NEGRO, 0.5 * this.copoA * (1 - k * 0.75));
+    if (k > 0.5) return;
+    for (let i = 0; i < 6; i++) this.fuego.pon(t + i * 0.03, x + az(-0.8, 0.8) * S, y + az(0.2, 0.7) * S, z + az(-0.9, 0.9) * S, az(-0.2, 0.9), 2, az(-0.2, 0.5), az(0.3, 0.6), az(0.8, 1.35) * S, 0.35 * S, 0.5, -1, C.lengua, az(1, 1.4), 0.8, i % 2 ? BRASA : LLAMA, 0.62 * (1.1 - k));
+    this.humo.pon(t, x + az(-0.9, 0.9) * S, y - 0.2, z + az(-1.2, 1.2) * S, 0, az(1.5, 2.5), 0, az(0.7, 1.1), 0.5 * S, 1.1 * S, 1.5, 1.8, C.humo + (R() * 4 | 0), 1.1 * (1 - k), NEGRO, 0.8); this.suelo.pon(0, MARCA.luz, t, x, z, 4.5 * S, 4.5 * S, 0, 0.4, LLAMA, 0.2 * (1 - k));
+  }
+
+  /** Saca todo de la escena al terminar la partida. */
+  suelta() { for (const c of this.capas) c.suelta(); }
+
+  /** Para medir: partículas vivas por capa. */
+  medida() { const t = this.t; return { suelo: this.suelo.vivos(t, 9, 10), pedazos: this.pedazos.vivos(t, 3, 15), humo: this.humo.vivos(t, 3, 7), estelas: this.estelas.vivos(t, 3, 11), fuego: this.fuego.vivos(t, 3, 7), trazas: this.trazas.vivos(t, 3, 15), carga: Math.round(this.carga), fino: +this.fino.toFixed(2) }; }
+}

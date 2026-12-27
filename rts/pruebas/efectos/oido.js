@@ -1,0 +1,36 @@
+/** Banco de sonido: corre la misma clase Sonido adentro de un OfflineAudioContext y mide lo que sale. */
+import { Sonido } from '../../src/vista/sonido.js';
+import { Falsa, az } from './falso.js';
+
+const RATE = 44100; let base = null;
+const nuevo = async (ctx) => { const s = new Sonido({ ctx, hornear: false }); s.M = base; s.arranca(); return s; };
+const db = (v) => +(20 * Math.log10(Math.max(v, 1e-6))).toFixed(1);
+const mide = (b, d = 0.5) => {
+  const L = b.getChannelData(0), R = b.getChannelData(1), i0 = Math.floor(d * RATE), w = Math.floor(RATE * 0.4); let p = 0, s = 0, n = 0, corte = 0, m = 0, a = 0;
+  for (let i = i0; i < L.length; i++) { const l = Math.abs(L[i]), r = Math.abs(R[i]), e = (L[i] ** 2 + R[i] ** 2) / 2; p = Math.max(p, l, r); if (l > 0.99 || r > 0.99) corte++; s += e; n++; a += e; if (n % w === 0) { m = Math.max(m, a / w); a = 0; } }
+  return { pico: db(p), rms: db(Math.sqrt(s / n)), rms400ms: db(Math.sqrt(m)), cresta: +(db(p) - db(Math.sqrt(s / n))).toFixed(1), recortes: corte };
+};
+const wav = (b) => { const n = b.length, v = new DataView(new ArrayBuffer(44 + n * 4)), t = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, RATE, true); v.setUint32(28, RATE * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, n * 4, true); for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) v.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, b.getChannelData(c)[i])) * 32767, true); let s = ''; const u = new Uint8Array(v.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+
+/** Corre `seg` segundos de partida de mentira; `arma(P)` la prepara y `hace(t, P, s)` agrega cosas. */
+async function corre(seg, arma, { dist = 95, hace, dano = 0 } = {}) {
+  const ctx = new OfflineAudioContext(2, Math.ceil(seg * RATE), RATE), s = await nuevo(ctx), P = new Falsa(), cam = { foco: { x: 0, z: 0 }, dist, giro: Math.PI }; arma(P); let voces = 0, tiros = 0, largadas = 0; const oye = s._suena.bind(s); s._suena = (...a) => { const r = oye(...a); if (r) largadas++; return r; };
+  const paso = (t) => { P.paso(0.05, dano); for (const e of P.eventos) { if (e.q === 'tiro') tiros++; s.evento(e, cam); } P.eventos.length = 0; s.actualiza(0.05, P, cam); hace?.(t, P, s); let v = 0; for (const f in s.voces) for (const w of s.voces[f]) if (w.fin > ctx.currentTime) v++; voces = Math.max(voces, v); };
+  for (let t = 0; t < seg - 0.05; t += 0.05) ctx.suspend(t).then(() => { paso(t); ctx.resume(); });
+  const b = await ctx.startRendering(); return { b, r: { ...mide(b), tirosPorSeg: Math.round(tiros / seg), vocesMax: voces, sonidosPorSeg: Math.round(largadas / seg) } };
+}
+const frente = (n, mezcla, ancho = 60) => (P) => { if (n === 1) { P.crea(0, mezcla(0), 0, -8, 0); P.crea(1, 'tan', 0, 10, Math.PI); P.cd[0] = 0.4; P.cd[1] = 1e9; return; } for (let b = 0; b < 2; b++) for (let i = 0; i < n / 2; i++) P.crea(b, mezcla(i), (az() - 0.5) * ancho, (b ? 1 : -1) * (8 + az() * 5), b ? Math.PI : 0); };
+const MEZCLA = (i) => ['fus', 'fus', 'at', 'fus', 'exp', 'fus', 'tan', 'fus', 'at', 'tan'][i % 10];
+
+window.S = {
+  async hornea() { const t = performance.now(), hecho = {}; let u = t; const s = new Sonido(); const I = setInterval(() => {}, 1e9); const M = s.M; s.M = new Proxy(M, { set: (o, k, v) => { const n = performance.now(); hecho[k] = Math.round(n - u); u = n; o[k] = v; return true; } }); await s.listo; clearInterval(I); s.M = M; base = s.M; let seg = 0, n = 0; for (const q in base) for (const b of base[q]) { seg += b.duration; n++; } return { ms: Math.round(performance.now() - t), muestras: n, segundos: +seg.toFixed(1), megas: +(seg * RATE * 4 / 1e6).toFixed(1), lentas: Object.entries(hecho).sort((a, b) => b[1] - a[1]).slice(0, 8) }; },
+  /** Cuántos golpes se despegan (suben 6 dB en 30 ms) y cuánto duran hasta caer 20 dB. */
+  golpes(ids) { const r = {}; for (const q of ids) { const d = base[q][0].getChannelData(0), k = Math.floor(RATE * 0.006), e = []; let h = 0, x = 0; for (let i = 0; i + k < d.length; i += k) { let s = 0; for (let j = i; j < i + k; j++) { h = 0.965 * (h + d[j] - x); x = d[j]; s += h * h; } e.push(10 * Math.log10(s / k + 1e-9)); } const m = Math.max(...e); let n = 0, u = -9; e.forEach((v, i) => { const antes = Math.min(...e.slice(Math.max(0, i - 5), i), i ? 99 : -90); if (v > m - 12 && v - antes > 6 && i - u > 6) { n++; u = i; } }); r[q] = { golpes: n, cae20: +((e.findLastIndex((v) => v > m - 20) * k) / RATE).toFixed(2), env: e.slice(0, 60).map((v) => Math.round(v - m)).join(' ') }; } return r; },
+  muestras() { const r = {}; for (const q in base) { const v = base[q].map((b) => { const d = b.getChannelData(0); let p = 0, s = 0, m = 0, a = 0; const w = Math.floor(RATE * 0.06); for (let i = 0; i < d.length; i++) { p = Math.max(p, Math.abs(d[i])); if (Number.isNaN(d[i])) p = NaN; a += d[i] ** 2; if (i % w === w - 1) { m = Math.max(m, a / w); a = 0; } } return [db(p), db(Math.sqrt(m))]; }); r[q] = v[0].join(' / '); } return r; },
+  async armas(n, tipo, opt = {}) { const { b, r } = await corre(5, frente(n, tipo ? () => tipo : MEZCLA, Math.min(140, 20 + n)), opt); window.ult = b; return r; },
+  async guion() {   // un minuto corto para escuchar: quietud, órdenes, una columna que llega y la batalla entera
+    const { b, r } = await corre(24, (P) => { for (let i = 0; i < 6; i++) { const a = P.crea(0, 'tan', -30 + i * 8, -60, 0); P.va[a * 2 + 1] = -14; } for (let i = 0; i < 4; i++) { const a = P.crea(0, 'exp', -20 + i * 9, -70, 0); P.va[a * 2 + 1] = -10; } for (let i = 0; i < 40; i++) { const a = P.crea(0, i % 4 ? 'fus' : 'at', -40 + i * 2, -34, 0); P.va[a * 2 + 1] = -8 - (i % 3) * 2; } for (let i = 0; i < 50; i++) { const a = P.crea(1, MEZCLA(i), -45 + i * 1.8, 46, Math.PI); P.va[a * 2 + 1] = 12 + (i % 4) * 2; } }, { dano: 0.8, dist: 80, hace: (t, P, s) => { const en = (q) => Math.abs(t - q) < 0.02; if (en(0.6)) s.ui('elige', { fac: 'EFE', tipo: 'tan' }); if (en(1.2)) s.ui('mover', { fac: 'EFE', tipo: 'tan' }); if (en(2)) s.ui('elige', { fac: 'EFE', tipo: 'fus' }); if (en(2.6)) s.ui('atacar', { fac: 'EFE', tipo: 'fus' }); if (en(3.4)) s.ui('elige', { fac: 'ASC', tipo: 'exp' }); if (en(4)) s.ui('mover', { fac: 'ASC', tipo: 'exp' }); if (en(9)) s.aviso('atacan'); if (en(14)) s.aviso('perdida'); if (en(20)) s.ui('victoria'); } }); window.ult = b; return r;
+  },
+  wav: () => wav(window.ult), async uis() { const q = ['boton', 'elige', 'mover', 'atacar', 'parar', 'grupo', 'error', 'atacan', 'perdida', 'llega', 'galon', 'victoria', 'derrota'], ctx = new OfflineAudioContext(2, RATE * 24, RATE), s = await nuevo(ctx); q.forEach((n, i) => ctx.suspend(0.1 + i * 1.6).then(() => { s.ui(n); ctx.resume(); })); const b = await ctx.startRendering(); window.ult = b; const d = b.getChannelData(0); return Object.fromEntries(q.map((n, i) => { let p = 0, a = 0; const i0 = Math.floor((0.1 + i * 1.6) * RATE); for (let k = 0; k < RATE; k++) { p = Math.max(p, Math.abs(d[i0 + k] ?? 0)); a += (d[i0 + k] ?? 0) ** 2; } return [n, db(p)]; })); },
+};
+window.listo = true;

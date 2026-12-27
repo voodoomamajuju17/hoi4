@@ -1,0 +1,76 @@
+/**
+ * Radar en canvas 2D. Arriba del radar es adelante de la cámara, para que «a la derecha» quiera decir lo mismo en los dos lados.
+ * Clic y arrastre para ir; clic derecho manda (con Mayús, a la cola); con A apretada antes, el clic izquierdo también manda.
+ */
+const VERDE = '#8cff4a', ROJO = '#ff5136', CLARO = '#f2ffe6', CADA = 1 / 15;
+
+const PINTADOS = new WeakMap();                         // el dibujo del campo se hace una vez por mapa
+
+export class Radar {
+  constructor(canvas, { P, mapa, camara, seleccion, entrada }) {
+    Object.assign(this, { canvas, P, mapa, camara, seleccion, entrada }); this.g = canvas.getContext('2d'); this.destellos = []; this.t = 0; this.falta = 0; this.lleva = false;
+    this.fondo = PINTADOS.get(mapa) ?? pinta(mapa); PINTADOS.set(mapa, this.fondo); this.quita = [];
+    const on = (o, e, f) => { o.addEventListener(e, f); this.quita.push(() => o.removeEventListener(e, f)); };
+    on(canvas, 'pointerdown', (e) => {
+      e.preventDefault(); const p = this.mundo(e); if (e.button === 2) { if (this.seleccion.n) this.entrada.apunta(null, p.x, p.z, -1, e.shiftKey); return; } if (e.button !== 0) return;
+      if (this.entrada.modo) { this.entrada.apunta(this.entrada.modo, p.x, p.z, -1, e.shiftKey); if (!e.shiftKey) this.entrada._modo(null); return; }
+      this.lleva = true; try { canvas.setPointerCapture(e.pointerId); } catch { /* el puntero ya no está */ } this.entrada.va(p.x, p.z); this.falta = 0;
+    });
+    on(canvas, 'pointermove', (e) => { if (!this.lleva) return; if (e.pointerType === 'mouse' && !(e.buttons & 1)) { this.lleva = false; return; } const p = this.mundo(e); this.entrada.va(p.x, p.z); this.falta = 0; });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) on(canvas, n, () => { this.lleva = false; });
+  }
+
+  /** Rumbo de la cámara y píxeles por metro para que el campo entre justo, esté como esté girado. */
+  _ejes() {
+    const w = this.canvas.width, h = this.canvas.height, c = this.camara, el = this.entrada.canvas, W = el.clientWidth, H = el.clientHeight, a = c.suelo(W / 2 - 60, H / 2), b = c.suelo(W / 2 + 60, H / 2);
+    let x = -1, z = 0; if (a && b) { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1; x = (b.x - a.x) / l; z = (b.z - a.z) / l; } if (Math.abs(x) < 1e-3) x = 0; if (Math.abs(z) < 1e-3) z = 0;
+    this.e = { rx: x, rz: z, ax: z, az: -x, k: Math.min(w, h) / (2 * this.mapa.medio * (Math.abs(x) + Math.abs(z))) * 0.985, w, h }; return this.e;
+  }
+  px(x, z) { const e = this.e; return [e.w / 2 + (x * e.rx + z * e.rz) * e.k, e.h / 2 - (x * e.ax + z * e.az) * e.k]; }
+  mundo(ev) {
+    const r = this.canvas.getBoundingClientRect(), e = this.e ?? this._ejes(), u = ((ev.clientX - r.left) / r.width * e.w - e.w / 2) / e.k, v = -((ev.clientY - r.top) / r.height * e.h - e.h / 2) / e.k, m = this.mapa.medio - 2, c = (n) => Math.max(-m, Math.min(m, n));
+    return { x: c(u * e.rx + v * e.ax), z: c(u * e.rz + v * e.az) };
+  }
+  /** Ondas donde pasó algo. */
+  destello(x, z, color = ROJO) { const d = this.destellos.find((o) => Math.hypot(o.x - x, o.z - z) < 25 && this.t - o.t < 1.5); if (d) return; this.destellos.push({ x, z, color, t: this.t }); if (this.destellos.length > 12) this.destellos.shift(); }
+
+  actualiza(dt) {
+    this.t += dt; this.falta -= dt; if (this.falta > 0) return; this.falta = CADA;
+    const c = this.canvas, d = Math.min(2, globalThis.devicePixelRatio || 1), W = Math.round(c.clientWidth * d), H = Math.round(c.clientHeight * d); if (!W) return; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const e = this._ejes(), g = this.g, m = this.mapa.medio, P = this.P, s = Math.max(2, Math.round(W / 105)); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0a0f07'; g.fillRect(0, 0, W, H);
+    g.setTransform(e.k * e.rx, -e.k * e.ax, e.k * e.rz, -e.k * e.az, W / 2, H / 2); g.imageSmoothingEnabled = true; const b = this.fondo.m; g.drawImage(this.fondo.c, -b, -b, 2 * b, 2 * b); g.setTransform(1, 0, 0, 1, 0, 0);
+    for (const cual of [0, 1, 2]) {                                            // propias, enemigas y arriba de todo lo elegido
+      const yo = Math.max(0, this.seleccion.bando); g.fillStyle = cual === 2 ? CLARO : P.bandos[cual ? 1 - yo : yo].fac === 'ASC' ? ROJO : VERDE;   // cada ejército con su color, no "yo verde y el otro rojo"
+      for (let i = 0; i < P.tope; i++) {
+        if (!P.vivo[i]) continue; const mia = P.bando[i] === Math.max(0, this.seleccion.bando), el = this.seleccion.ids.has(i); if (cual !== (el ? 2 : mia ? 0 : 1)) continue;
+        const [x, y] = this.px(P.x[i], P.z[i]), a = P.tipo[i] > 1 ? s + 1 : s; g.fillRect(Math.round(x - a / 2), Math.round(y - a / 2), a, a);
+      }
+    }
+    this.destellos = this.destellos.filter((o) => this.t - o.t < 2.4);
+    for (const o of this.destellos) { const f = ((this.t - o.t) * 1.25) % 1, [x, y] = this.px(o.x, o.z); g.strokeStyle = o.color; g.globalAlpha = 1 - f; g.lineWidth = 2 * d; g.beginPath(); g.arc(x, y, (2 + f * 15) * d, 0, 6.29); g.stroke(); } g.globalAlpha = 1;
+    const v = this.camara.vista()?.filter(Boolean); if (v?.length > 2) {
+      const p = v.map((q) => this.px(q.x, q.z)), cx = p.reduce((a, q) => a + q[0], 0) / p.length, cy = p.reduce((a, q) => a + q[1], 0) / p.length; p.sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+      g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.lineWidth = 3.2 * d; g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke(); g.lineWidth = 1.4 * d; g.strokeStyle = '#eaffd8'; g.stroke();
+    }
+  }
+  suelta() { this.quita.forEach((f) => f()); }
+}
+
+/** El campo visto desde arriba, una sola vez: relieve con luz de costado, monte, agua, caminos y casas. x a la derecha, z hacia abajo. */
+function pinta(mapa) {
+  const L = 400, juega = mapa.medio, m = Math.max(juega, mapa.borde ?? 0), c = document.createElement('canvas'); c.width = c.height = L; const g = c.getContext('2d'), im = g.createImageData(L, L), H = new Float32Array((L + 1) ** 2), k = (2 * m) / L; let lo = 1e9, hi = -1e9;
+  for (let j = 0; j <= L; j++) for (let i = 0; i <= L; i++) { const h = mapa.alto(-m + i * k, -m + j * k); H[j * (L + 1) + i] = h; lo = Math.min(lo, h); hi = Math.max(hi, h); }
+  for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) {
+    const o = j * (L + 1) + i, fuera = Math.max(Math.abs((i + 0.5) * k - m), Math.abs((j + 0.5) * k - m)) > juega, h = (H[o] - lo) / (hi - lo || 1), l = Math.max(-0.5, Math.min(0.7, ((H[o] - H[o + 1]) + (H[o] - H[o + L + 1])) / k * 1.5)), ci = Math.floor((i * k - m + juega) / mapa.celda), cj = Math.floor((j * k - m + juega) / mapa.celda), p = fuera ? 0 : (mapa.paso?.[cj * mapa.n + ci] ?? 0), b = (0.72 + h * 0.5) * (1 + l) * (p === 2 ? 0.55 : p === 1 ? 0.78 : 1), q = (j * L + i) * 4;
+    im.data[q] = 62 * b; im.data[q + 1] = 82 * b; im.data[q + 2] = 40 * b; im.data[q + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); g.setTransform(1 / k, 0, 0, 1 / k, L / 2, L / 2);
+  for (const t of mapa.trigo ?? []) { g.save(); g.translate(t.x, t.z); g.rotate(-t.giro); g.fillStyle = 'rgba(190,170,80,.5)'; g.fillRect(-t.ancho / 2, -t.largo / 2, t.ancho, t.largo); g.restore(); }
+  g.fillStyle = 'rgba(22,40,16,.75)'; for (const a of mapa.arboles ?? []) { g.beginPath(); g.arc(a.x, a.z, 1.9 * (a.esc ?? 1), 0, 6.29); g.fill(); }
+  const via = (v, ancho, color) => { if (!v?.length) return; g.beginPath(); v.forEach((p, i) => (i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z))); g.lineWidth = ancho; g.strokeStyle = color; g.stroke(); }, cada = (v, a, co) => { if (Array.isArray(v) && v.length) (Array.isArray(v[0]) ? v : [v]).forEach((x) => via(x, a, co)); };
+  cada(mapa.arroyo, 9, 'rgba(120,140,140,.55)'); cada(mapa.vias, 3, 'rgba(30,30,24,.9)'); g.lineJoin = 'round'; cada(mapa.caminos, 7, 'rgba(168,150,108,.85)');
+  for (const a of mapa.casas ?? []) { g.save(); g.translate(a.x, a.z); g.rotate(-a.giro); g.fillStyle = '#14180f'; g.fillRect(-a.ancho / 2 - 1.5, -a.largo / 2 - 1.5, a.ancho + 3, a.largo + 3); g.fillStyle = '#c9c4a8'; g.fillRect(-a.ancho / 2, -a.largo / 2, a.ancho, a.largo); g.restore(); }
+  // lo de afuera del campo queda a media luz, con el límite marcado
+  g.fillStyle = 'rgba(8,12,5,.62)'; g.beginPath(); g.rect(-m, -m, 2 * m, 2 * m); g.rect(-juega, -juega, 2 * juega, 2 * juega); g.fill('evenodd'); g.strokeStyle = 'rgba(140,255,74,.28)'; g.lineWidth = 2.5; g.strokeRect(-juega, -juega, 2 * juega, 2 * juega);
+  return { c, m };
+}

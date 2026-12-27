@@ -1,0 +1,299 @@
+import * as THREE from 'three';
+import { COLORES, RELOJ, TIPOS, materiales } from './modelos.js';
+
+/**
+ * Dibuja la tropa. Lee los arreglos de la partida y no los toca.
+ *
+ * Por tipo y bando hay dos InstancedMesh, cerca y lejos. La de lejos lleva además, al final de su lista, a las que se ven de cerca y a las que
+ * están fuera de cuadro pero tiran sombra adentro: en la pasada de sombra se dibujan todas y en la de color sólo las primeras. Así la
+ * sombra sale siempre de la malla liviana y no gasta ni un dibujo de más.
+ *
+ * Los tiros y las muertes se notan solos (el arma que se recarga, el que deja de estar vivo); `evento(e)` es optativo y mejora la caída.
+ */
+export const ESCALA_INFANTERIA = 1.6;
+const VUELO = 13;                                         // altura de las aéreas sobre el suelo (m)
+const CERCA = 30, HISTERESIS = 0.86, TOPE_CERCA = 420e3;  // píxeles por metro para la malla de cerca, y triángulos que se le permiten
+const QUEDA = { infanteria: 16, vehiculo: 26, aerea: 26 }, SE_HUNDE = 3, MAX_RESTOS = 260;
+/** En calidad baja los caídos se van antes: 200 contra 200 deja el campo lleno y cada uno se dibuja como si estuviera vivo. */
+const POCO = { infanteria: 7, max: 120 };
+const { PI, sin, cos, tan, abs, min, max, hypot, atan2, floor, exp } = Math;
+const sujeta = (v, a, b) => min(b, max(a, v)), vuelta = (a) => a - 2 * PI * Math.round(a / (2 * PI)), azar = (i) => { const s = sin(i * 127.1 + 11.7) * 43758.5453; return s - floor(s); };
+const arrima = (a, b, k, dt) => b + (a - b) * exp(-k * dt);
+
+/** Una clase de unidad de un bando: sus dos mallas y los datos por instancia. */
+class Lote {
+  constructor(m, T, color, motor) {
+    this.m = m; this.inf = m.clase === 'infanteria'; this.esc = this.inf ? ESCALA_INFANTERIA : 1;
+    const { mat, som, u } = materiales(m, T, color); this.mat = mat; this.som = som; this.u = u; this.cap = 0; this.grupo = new THREE.Group();
+    this.mallas = m.geos.map((g, k) => {
+      const geo = new THREE.BufferGeometry(); for (const a in g.attributes) geo.setAttribute(a, g.attributes[a]); geo.setIndex(g.index); geo.boundingSphere = g.boundingSphere; geo.boundingBox = g.boundingBox;
+      const M = new THREE.InstancedMesh(geo, mat, 1); M.count = 0; M.frustumCulled = false; M.receiveShadow = true; M.castShadow = k === 1; M.name = 'unidades-' + m.nombre + (k ? '-lejos' : '-cerca'); M.matrixAutoUpdate = false;
+      if (k === 1) { M.customDepthMaterial = som;         // la sombra sale de una malla todavía más liviana, que va en el mismo índice después de la otra. En baja la infantería no la tira: le alcanza la mancha del suelo
+        const [n, s] = m.sombra; geo.setDrawRange(0, n);
+        M.onBeforeShadow = () => { M.count = this.inf && motor.nivel === 'baja' ? 0 : this.nSombra; geo.setDrawRange(n, s); }; M.onAfterShadow = () => { M.count = this.nLejos; geo.setDrawRange(0, n); };
+      }
+      this.grupo.add(M); return M;
+    });
+    this.crece(64); this.n = [0, 0, 0]; this.nLejos = this.nSombra = 0;
+  }
+  /** Lugar para `n` instancias por malla. */
+  crece(n) {
+    if (n <= this.cap) return; n = Math.ceil(n / 64) * 64; this.cap = n;
+    this.mallas.forEach((M) => {
+      M.instanceMatrix.array.length && M.dispose();
+      const at = (k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(THREE.DynamicDrawUsage); return a; };
+      M.instanceMatrix = at(16); for (const a of this.inf ? ['iA', 'iB'] : ['iA', 'iB', 'iC']) M.geometry.setAttribute(a, at(4));
+    });
+    // borrador: tres listas (lejos, cerca, sólo sombra)
+    const an = this.inf ? 24 : 28, viejo = this.lista; this.an = an; this.lista = [0, 1, 2].map((k) => { const a = new Float32Array(n * an); if (viejo) a.set(viejo[k]); return a; });
+  }
+  vacia() { this.n[0] = this.n[1] = this.n[2] = 0; }
+  /** Lugar para una instancia más en la lista `k`; devuelve el arreglo y deja en `this.o` desde dónde escribir. */
+  suma(k) { if (this.n[0] + this.n[1] + this.n[2] + 1 > this.cap) this.crece(this.cap * 2); this.o = this.n[k]++ * this.an; return this.lista[k]; }
+  sube() {
+    const [a, b, c] = this.n, [L, C] = [this.mallas[1], this.mallas[0]]; this.nLejos = a; this.nSombra = a + b + c;
+    this._copia(L, [[this.lista[0], a], [this.lista[1], b], [this.lista[2], c]]); this._copia(C, [[this.lista[1], b]]);
+    L.count = a; C.count = b; C.visible = b > 0; L.visible = this.nSombra > 0;
+  }
+  _copia(M, partes) {
+    const A = [M.instanceMatrix, M.geometry.attributes.iA, M.geometry.attributes.iB, M.geometry.attributes.iC], an = this.an; let i = 0;
+    for (const [D, n] of partes) for (let j = 0; j < n; j++, i++) {
+      const o = j * an; for (let k = 0; k < 16; k++) A[0].array[i * 16 + k] = D[o + k];
+      for (let q = 1; q < 4 && A[q]; q++) for (let k = 0; k < 4; k++) A[q].array[i * 4 + k] = D[o + 12 + q * 4 + k];
+    }
+    if (!i) return; for (const a of A) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, i * a.itemSize); a.needsUpdate = true; }
+  }
+  suelta() { this.grupo.removeFromParent(); this.mat.dispose(); this.som.dispose(); for (const M of this.mallas) { M.dispose(); M.geometry.dispose(); } }
+}
+
+/** La penumbra que cada una deja en el suelo justo debajo: sin eso parecen flotar. Un dibujo para todas, apoyado en la pendiente. */
+const MANCHA_V = /* glsl */`
+attribute vec3 aP; attribute vec4 aF; attribute vec3 aS; varying vec2 vQ; varying float vA;
+void main() {
+  vQ = position.xy; vA = aS.z; vec2 q = position.xy * aF.zw, o = vec2(-aF.y, aF.x) * q.x + aF.xy * q.y;
+  vec4 mv = viewMatrix * vec4(aP + vec3(o.x, aS.x * q.y - aS.y * q.x + .05, o.y), 1.); mv.xyz *= 1. - min(.3, .22 / length(mv.xyz)); gl_Position = projectionMatrix * mv;
+}`, MANCHA_F = /* glsl */`
+varying vec2 vQ; varying float vA;
+void main() { vec2 q = abs(vQ); float d = length(max(q - .42, 0.)) / .58; gl_FragColor = vec4(.012, .012, .004, vA * (1. - smoothstep(0., 1., d))); }`;
+class Manchas {
+  constructor(escena, max) {
+    const g = new THREE.InstancedBufferGeometry(), b = (this.b = new THREE.InstancedInterleavedBuffer(new Float32Array(max * 10), 10).setUsage(THREE.DynamicDrawUsage)); this.v = b.array; this.max = max; this.n = 0;
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); let o = 0; for (const [n, k] of [['aP', 3], ['aF', 4], ['aS', 3]]) { g.setAttribute(n, new THREE.InterleavedBufferAttribute(b, k, o)); o += k; }
+    const m = (this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: MANCHA_V, fragmentShader: MANCHA_F, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }))); m.frustumCulled = false; m.renderOrder = 1; m.name = 'unidades-manchas'; m.matrixAutoUpdate = false; escena.add(m);
+  }
+  pon(x, y, z, giro, ancho, largo, sube, ladea, a) { if (this.n >= this.max) return; const v = this.v; let o = this.n++ * 10; v[o++] = x; v[o++] = y; v[o++] = z; v[o++] = sin(giro); v[o++] = cos(giro); v[o++] = ancho; v[o++] = largo; v[o++] = sube; v[o++] = ladea; v[o] = a; }
+  sube() { this.m.geometry.instanceCount = this.n; this.m.visible = this.n > 0; if (this.n) { this.b.clearUpdateRanges(); this.b.addUpdateRange(0, this.n * 10); this.b.needsUpdate = true; } this.n = 0; }
+  suelta() { this.m.removeFromParent(); this.m.geometry.dispose(); this.m.material.dispose(); }
+}
+
+export class Unidades {
+  constructor(motor, modelos, P, mapa) {
+    this.motor = motor; this.modelos = modelos; this.P = P; this.mapa = mapa; this.t = 0;
+    this.grupo = new THREE.Group(); this.grupo.name = 'unidades'; motor.escena.add(this.grupo);
+    this.lotes = [[], []]; const fac = [0, 1].map((b) => P.bandos?.[b]?.fac ?? modelos.facs[b] ?? modelos.facs[0]);
+    for (const b of [0, 1]) for (const [i, t] of TIPOS.entries()) {
+      const m = modelos.m[fac[b] + '_' + t]; if (!m) continue;
+      // si pelean dos de la misma facción, el rival va con otro color
+      const l = new Lote(m, modelos.tex[m.tex], b && fac[0] === fac[1] ? 0xffd23c : COLORES[fac[b]] ?? 0xffffff, motor); this.lotes[b][i] = l; this.grupo.add(l.grupo);
+    }
+    const N = P.vivo.length, F = (k = 1) => new Float32Array(N * k);
+    this.N = N; this.esta = new Uint8Array(N); this.lote = new Array(N).fill(null); this.x = F(); this.y = F(); this.z = F(); this.g = F(); this.ip = F(); this.ir = F(); this.tg = F(); this.alza = F();
+    this.fase = F(); this.clip = new Array(N).fill(null); this.tc = F(); this.f0 = F(); this.f1 = F(); this.mez = F(); this.fv = F(); this.tm = F(); this.dm = F(); this.tor = F();
+    this.tiro = F().fill(99); this.quieta = F(); this.nt = new Uint16Array(N); this.pide = new Uint8Array(N); this.ret = F(); this.v = F(); this.sp = F(); this.sr = F(); this.vp = F(); this.vr = F(); this.dt0 = F();
+    this.golpe = F(); this.hp = F(); this.cd = F(); this.cerca = new Uint8Array(N); this.mata = new Array(N).fill(null);
+    this.restos = []; this.umbral = CERCA; this.medida = { cerca: 0, lejos: 0, sombra: 0, triangulos: 0, restos: 0 };
+    this.manchas = new Manchas(this.grupo, N);
+    this._f = new THREE.Frustum(); this._m = new THREE.Matrix4(); this._pl = new Float32Array(24); this._mat = new Float32Array(16);
+  }
+
+  /** Avisos del núcleo: 'tiro' y 'muere'. No hace falta mandarlos, pero con ellos la caída sabe de dónde vino el golpe. */
+  evento(e) {
+    if (e.q === 'tiro') { if (e.de >= 0 && this.tiro[e.de] > 0.15) this.pide[e.de] = 1; }
+    else if (e.q === 'muere') {
+      const P = this.P, d = e.por >= 0 ? { x: P.x[e.por], z: P.z[e.por], fuerte: ['at', 'tan', 'art', 'nav'].includes(TIPOS[P.tipo[e.por]]) } : { fuerte: azar(e.id) < 0.3 };
+      if (this.esta[e.id]) this.mata[e.id] = d; else { const r = this.restos.findLast?.((q) => q.id === e.id); if (r && r.t < 0.12) this._cae(r, d); }
+    }
+  }
+
+  actualiza(alfa, dt) {
+    const P = this.P, N = P.tope ?? this.N; dt = min(dt, 0.1); this.t += dt; RELOJ.value = this.t;
+    for (const e of P.eventos ?? []) if (e.q === 'muere' && this.esta[e.id] && !this.mata[e.id]) this.evento(e);
+    this._mira(); for (const L of this.lotes) for (const l of L) l?.vacia();
+    for (let i = 0; i < max(N, this.ultimo ?? 0); i++) {
+      if (!P.vivo[i]) { if (this.esta[i]) this._muere(i); continue; }
+      const l = this.lotes[P.bando[i]]?.[P.tipo[i]]; if (!l) continue;
+      // el número se puede reusar: si de golpe es otra, la anterior cayó
+      if (this.esta[i] && (this.lote[i] !== l || abs(P.px[i] - this.x[i]) + abs(P.pz[i] - this.z[i]) > 14)) this._muere(i);
+      if (!this.esta[i]) this._nace(i, l);
+      this._una(i, l, alfa, dt);
+    }
+    this.ultimo = N; this._restos(dt); this.manchas.sube();
+    let c = 0, f = 0, s = 0, tri = 0, tc = 0;
+    for (const L of this.lotes) for (const l of L) { if (!l) continue; l.sube(); const [a, b, d] = l.n, T = l.m.niveles; c += b; f += a; s += d; tc += b * T[0].t; tri += b * T[0].t + a * T[1].t + (a + b + d) * l.m.sombra[1] / 3; }
+    // si hay demasiadas de cerca, se corre el límite; cuando afloja, vuelve
+    this.umbral = tc > TOPE_CERCA ? this.umbral * 1.06 : max(CERCA, this.umbral * 0.995);
+    const M = this.medida; M.cerca = c; M.lejos = f; M.sombra = s; M.triangulos = tri; M.restos = this.restos.length;
+  }
+
+  /* ------------------------------------------------------------------ una unidad */
+  _nace(i, l) {
+    const P = this.P; this.esta[i] = 1; this.lote[i] = l; this.x[i] = P.x[i]; this.z[i] = P.z[i]; this.g[i] = P.giro[i]; this.v[i] = 0;
+    this.y[i] = this.mapa.alto(P.x[i], P.z[i]) + (l.m.clase === 'aerea' ? VUELO : 0); this.ip[i] = this.ir[i] = this.tg[i] = this.alza[i] = 0;
+    this.fase[i] = azar(i) * 4; this.clip[i] = null; this.mez[i] = this.tm[i] = this.tor[i] = this.golpe[i] = this.ret[i] = this.quieta[i] = 0; this.tiro[i] = 99; this.nt[i] = 0; this.pide[i] = 0; this.cerca[i] = 0; this.mata[i] = null;
+    this.sp[i] = this.sr[i] = this.vp[i] = this.vr[i] = this.dt0[i] = 0; this.hp[i] = P.hp[i]; this.cd[i] = P.cd[i]; if (!l.inf) this._apoya(i, l, 1e3);
+  }
+
+  _una(i, l, alfa, dt) {
+    const P = this.P, x = P.px[i] + (P.x[i] - P.px[i]) * alfa, z = P.pz[i] + (P.z[i] - P.pz[i]) * alfa, giro = P.pgiro[i] + vuelta(P.giro[i] - P.pgiro[i]) * alfa, torre = P.ptorre[i] + vuelta(P.torre[i] - P.ptorre[i]) * alfa;
+    const dx = x - this.x[i], dz = z - this.z[i]; this.x[i] = x; this.z[i] = z;
+    this.tiro[i] += dt; const hubo = P.cd[i] > this.cd[i] + 0.04 && this.tiro[i] > 0.12; this.cd[i] = P.cd[i];
+    const tira = hubo || (this.pide[i] && this.tiro[i] > 0.12); this.pide[i] = 0; if (tira) { this.tiro[i] = 0; this.nt[i]++; }
+    const dano = this.hp[i] - P.hp[i]; if (dano > 0.5) this.golpe[i] = l.inf ? 0.8 : max(this.golpe[i], min(0.34, 0.05 + (dano / P.hpMax[i]) * 1.6)); this.hp[i] = P.hp[i]; this.golpe[i] = max(0, this.golpe[i] - dt * 7);
+    if (l.inf) this._infante(i, l, giro, torre, dx, dz, tira, dt); else this._vehiculo(i, l, giro, torre, dx, dz, tira, dt);
+    const k = this._donde(i, x, this.y[i], z, l); if (k < 0) return; if (k < 2) this._mancha(l, x, this.y[i], z, this.g[i], this.ip[i], this.ir[i], 1);
+    const D = l.suma(k), o = l.o; this._matriz(D, o, x, this.y[i], z, this.g[i], this.ip[i], this.ir[i], l.esc);
+    if (l.inf) { D[o + 16] = this.f0[i]; D[o + 17] = this.f1[i]; D[o + 18] = this.mez[i]; D[o + 19] = this.tor[i]; D[o + 20] = 0; D[o + 21] = 0; }
+    else { D[o + 16] = this.f0[i]; D[o + 17] = this.tg[i]; D[o + 18] = this.alza[i] + l.m.alza; D[o + 19] = this.ret[i]; D[o + 20] = this.sp[i]; D[o + 21] = this.sr[i]; D[o + 24] = D[o + 25] = D[o + 26] = D[o + 27] = 0; }
+    D[o + 22] = 0; D[o + 23] = this.golpe[i];
+  }
+
+  _infante(i, l, giro, torre, dx, dz, tira, dt) {
+    const P = this.P, C = l.m.clips, paso = hypot(dx, dz), v = (this.v[i] = arrima(this.v[i], dt > 0 ? min(paso / dt, 14) : 0, 14, dt)), anda = v > (this.quieta[i] > 0 ? 0.9 : 0.45), pelea = P.estado[i] === 2 || this.tiro[i] < 2.2;
+    this.quieta[i] = anda ? 0 : this.quieta[i] + dt; this.y[i] = this.mapa.alto(this.x[i], this.z[i]);
+    this.fase[i] += paso * (dx * sin(giro) + dz * cos(giro) < -paso * 0.4 ? -1 : 1);
+    // el cuerpo mira para donde camina; parado y peleando, para donde apunta
+    const meta = anda || !pelea ? giro : torre; this.g[i] += vuelta(meta - this.g[i]) * (1 - exp(-(anda ? 16 : 9) * dt));
+    this.tor[i] = arrima(this.tor[i], pelea ? sujeta(vuelta(torre - this.g[i]), -1.25, 1.25) : 0, 12, dt);
+    // en tierra se agachan casi la mitad, después de un momento quietos
+    const abajo = azar(i * 3 + 1) < 0.45 && this.quieta[i] > 0.5 + azar(i) * 0.8, C1 = C[abajo ? 'tirarod' : 'tira'];
+    let n; if (anda) n = pelea ? 'avanza' : v / l.esc < 1.7 ? 'camina' : 'corre'; else if (pelea) n = this.tiro[i] < (C1.n - 1) / C1.fps ? (abajo ? 'tirarod' : 'tira') : abajo ? 'rodilla' : 'apunta'; else n = 'quieto';
+    // el disparo no espera a que termine la pose anterior
+    if (this.clip[i] !== n || (tira && !C[n].ciclo)) { this.fv[i] = this.mez[i] < 0.5 ? this.f0[i] : this.f1[i]; this.tm[i] = this.dm[i] = this.clip[i] === null ? 0 : n[0] === 't' ? 0.06 : anda ? 0.14 : 0.22; this.clip[i] = n; this.tc[i] = C[n].ciclo ? azar(i * 7 + 2) * 6 : this.tiro[i]; }
+    this.tc[i] += dt; const c = C[n]; let f;
+    if (c.avance) { f = (this.fase[i] / (c.avance * l.esc)) * c.n; f = ((f % c.n) + c.n) % c.n; } else if (c.ciclo) f = (this.tc[i] * c.fps) % c.n; else f = min(this.tiro[i] * c.fps, c.n - 1);
+    if ((this.tm[i] = max(0, this.tm[i] - dt)) > 0) { this.f0[i] = this.fv[i]; this.f1[i] = c.i + (Math.round(f) % c.n); this.mez[i] = 1 - this.tm[i] / this.dm[i]; }
+    else { const a = floor(f), b = c.ciclo ? (a + 1) % c.n : min(a + 1, c.n - 1); this.f0[i] = c.i + a; this.f1[i] = c.i + b; this.mez[i] = f - a; }
+  }
+
+  _mancha(l, x, y, z, g, ip, ir, a) {
+    if (l.inf) return this.manchas.pon(x, y, z, g, 0.95, 0.95, 0, 0, 0.5 * a); if (l.m.clase === 'aerea') return;
+    const c = l.m.caja; this.manchas.pon(x, y, z, g, c[1][0] + 0.75, min(-c[0][2], c[1][2]) + 0.8, tan(ip), tan(ir), 0.8 * a);
+  }
+  /** Copia la inclinación del terreno con cuatro apoyos. */
+  _apoya(i, l, dt) {
+    const H = this.mapa.alto, c = l.m.caja, x = this.x[i], z = this.z[i], s = sin(this.g[i]), q = cos(this.g[i]), a = c[1][0] * 0.8, b = min(-c[0][2], c[1][2]) * 0.8;
+    const ad = H(x + s * b, z + q * b), at = H(x - s * b, z - q * b), de = H(x - q * a, z + s * a), iz = H(x + q * a, z - s * a), y = max((ad + at + de + iz) / 4, H(x, z) - 0.15);
+    const k = 1 - exp(-10 * dt); this.ip[i] += (atan2(ad - at, 2 * b) - this.ip[i]) * k; this.ir[i] += (atan2(de - iz, 2 * a) - this.ir[i]) * k; this.y[i] += (y - this.y[i]) * (1 - exp(-16 * dt));
+  }
+
+  _vehiculo(i, l, giro, torre, dx, dz, tira, dt) {
+    const m = l.m, C = m.clips.marcha, vuela = m.clase === 'aerea', avanza = dx * sin(giro) + dz * cos(giro), dg = vuelta(giro - this.g[i]), va = this.v[i], h = min(dt, 0.05); this.g[i] = giro;
+    const v = (this.v[i] = dt > 0 ? arrima(va, sujeta(avanza / dt, -30, 30), 18, dt) : va), ac = dt > 0 ? sujeta((v - va) / dt, -18, 18) : 0, wg = dt > 0 ? sujeta(dg / dt, -3, 3) : 0;
+    if (tira) { const g = torre - giro, F = m.retro > 0.3 && l.m.tipo !== 'exp' ? 1 : 0.16; this.ret[i] = m.retro * (F < 1 ? 0.25 : 1.5); this.vp[i] += cos(g) * 1.15 * F; this.vr[i] -= sin(g) * 1.35 * F; }
+    this.ret[i] = arrima(this.ret[i], 0, l.m.tipo === 'exp' ? 18 : 5.5, dt);
+    // resorte de la suspensión: arranque, frenada, curva y culatazo
+    const [k, c, inc] = m.resorte, tp = sujeta(ac * 0.0105 * inc, -0.11, 0.11) + (vuela ? -v * 0.012 : 0), tr = sujeta(-wg * v * 0.009 * inc, -0.13, 0.13) * (vuela ? 3 : 1);
+    this.vp[i] += ((tp - this.sp[i]) * k - this.vp[i] * c) * h; this.vr[i] += ((tr - this.sr[i]) * k - this.vr[i] * c) * h; this.sp[i] = sujeta(this.sp[i] + this.vp[i] * h, -0.3, 0.16); this.sr[i] = sujeta(this.sr[i] + this.vr[i] * h, -0.2, 0.2);
+    if (vuela) { this.y[i] = arrima(this.y[i], this.mapa.alto(this.x[i], this.z[i]) + VUELO + sin(this.t * 1.1 + i) * 0.35, 3, dt); this.fase[i] += dt * C.fps; }
+    else { this._apoya(i, l, dt); this.fase[i] += ((avanza + abs(dg) * m.caja[1][0] * 0.5) / C.avance) * C.n; }
+    this.f0[i] = ((this.fase[i] % C.n) + C.n) % C.n; this.tg[i] = vuela && !m.gira ? 0 : vuelta(torre - giro);
+    const P = this.P, a = P.blanco?.[i] ?? -1, d = a >= 0 && P.vivo[a] ? hypot(P.x[a] - this.x[i], P.z[a] - this.z[i]) : 0;
+    const quiere = (m.tipo === 'art' ? (d ? 0.42 + d * 0.004 : 0.12) : d ? atan2(this.mapa.alto(P.x[a], P.z[a]) - this.y[i] + (this.lotes[P.bando[a]]?.[P.tipo[a]]?.m.clase === 'aerea' ? VUELO : 0), d) - this.ip[i] * cos(this.tg[i]) : 0.02);
+    this.alza[i] = arrima(this.alza[i], sujeta(quiere, -0.12, 0.9), 5, dt);
+  }
+
+  /* ------------------------------------------------------------------ caídos y restos */
+  _muere(i) {
+    const l = this.lote[i], m = l.m, P = this.P; this.esta[i] = 0;
+    const r = { id: i, l, x: this.x[i], y: this.y[i], z: this.z[i], g: this.g[i], ga: this.g[i], ip: this.ip[i], ir: this.ir[i], t: 0, fv: this.mez[i] < 0.5 ? this.f0[i] : this.f1[i], tg: this.tg[i], alza: this.alza[i], sp: this.sp[i], sr: this.sr[i], cerca: this.cerca[i], s: i * 13 + this.t * 7 };
+    this._cae(r, this.mata[i] ?? { fuerte: azar(r.s) < 0.3 }); this.mata[i] = null;
+    if (!l.inf) {
+      r.piso = this.mapa.alto(r.x, r.z); const a = azar(r.s + 1) * 6.28, u = azar(r.s + 2);
+      r.fp = (azar(r.s + 3) - 0.5) * 0.1; r.fr = (azar(r.s + 4) - 0.5) * 0.14; r.ftg = r.tg + (azar(r.s + 5) - 0.5) * 1.2;
+      // la torreta del tanque a veces salta: cae torcida sobre el casco o al costado
+      if (m.tipo === 'tan' && u < 0.6) { const lejos = u < 0.25, R = lejos ? 3.1 : 0.45; r.salto = { x: cos(a) * R, z: sin(a) * R, y: lejos ? 0.55 - m.torre[1] : 0.16, w: (azar(r.s + 6) < 0.5 ? -1 : 1) * (lejos ? 0.5 : 0.24), v: lejos ? 8.5 : 5 }; const q = r.salto; q.T = (q.v + Math.sqrt(q.v * q.v - 4 * 9 * q.y)) / 18; }
+    }
+    this.restos.push(r); while (this.restos.length > (this.motor.nivel === 'baja' ? POCO.max : MAX_RESTOS)) this.restos.shift();
+  }
+  /** Elige la caída: de un tiro, de espaldas al que tiró; de una explosión, por el aire. */
+  _cae(r, d) {
+    r.clip = d.fuerte ? 'vuela' : 'muere'; if (d.x === undefined) return;
+    r.ga = atan2(d.x - r.x, d.z - r.z) + (azar(r.s + 8) - 0.5) * 0.9;
+  }
+
+  /** Un vehículo le pasa por encima: atravesado se ve como dos tanques fundidos, así que se hunde ya. */
+  _pisado(r) {
+    const P = this.P; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && (P.tipo[i] === 2 || P.tipo[i] === 3) && abs(P.x[i] - r.x) < 3 && abs(P.z[i] - r.z) < 3) return true; return false;
+  }
+  _restos(dt) {
+    let q = 0, n = 0; const vez = (this.vez = ((this.vez ?? 0) + 1) % 8);
+    for (const r of this.restos) {
+      r.t += dt; const l = r.l, m = l.m, dura = l.inf && this.motor.nivel === 'baja' ? POCO.infanteria : QUEDA[m.clase]; if (r.t > dura + SE_HUNDE) continue; this.restos[q++] = r;
+      if (n++ % 8 === vez && !l.inf && r.t > 1.5 && r.t < dura && this._pisado(r)) { r.t = dura; this.alHundir?.(r.x, r.z); }
+      const hunde = max(0, r.t - dura) / SE_HUNDE; let y, w = min(1, r.t / 0.3);
+      if (l.inf) { r.g += vuelta(r.ga - r.g) * (1 - exp(-7 * dt)); y = r.y - hunde * 0.7; }
+      else {
+        if (m.clase === 'aerea') { r.vy = (r.vy ?? 0) - 14 * dt; r.y = max(r.piso - m.caja[0][1] - 0.35, r.y + r.vy * dt); } else r.hu = min(0.16, r.t * 0.6);
+        y = r.y - (r.hu ?? 0) - hunde * 3.4; r.sp = arrima(r.sp, r.fp, 5, dt); r.sr = arrima(r.sr, r.fr, 5, dt); r.alza = arrima(r.alza, -0.13, 4, dt); r.tg = arrima(r.tg, r.ftg, 2.5, dt);
+      }
+      const k = this._donde(-1, r.x, y, r.z, l, r); if (k < 0) continue; if (k < 2 && !hunde && !l.inf) this._mancha(l, r.x, y, r.z, r.g, r.ip, r.ir, 1);
+      const D = l.suma(k), o = l.o; this._matriz(D, o, r.x, y, r.z, r.g, r.ip, r.ir, l.esc);
+      if (l.inf) {
+        const c = m.clips[r.clip], f = min(r.t * c.fps, c.n - 1), a = floor(f);
+        if (r.t < 0.09) { D[o + 16] = r.fv; D[o + 17] = c.i + Math.round(f); D[o + 18] = r.t / 0.09; } else { D[o + 16] = c.i + a; D[o + 17] = c.i + min(a + 1, c.n - 1); D[o + 18] = f - a; }
+        D[o + 19] = 0; D[o + 20] = D[o + 21] = 0; D[o + 22] = r.clip === 'vuela' ? w * 0.55 : min(0.25, r.t * 0.02); D[o + 23] = max(0, 1 - r.t * 8);
+      } else {
+        D[o + 16] = floor(r.fv) % m.clips.marcha.n; D[o + 17] = r.tg; D[o + 18] = r.alza + m.alza; D[o + 19] = 0; D[o + 20] = r.sp; D[o + 21] = r.sr; D[o + 22] = w; D[o + 23] = max(0, 1 - r.t * 2.5);
+        const s = r.salto; if (s) { const u = min(1, r.t / s.T), t = u * s.T; D[o + 24] = s.x * u; D[o + 25] = u < 1 ? s.v * t - 9 * t * t : s.y; D[o + 26] = s.z * u; D[o + 27] = s.w * u + (u < 1 ? sin(u * PI) * s.w * 2.2 : 0); } else D[o + 24] = D[o + 25] = D[o + 26] = D[o + 27] = 0;
+      }
+    }
+    this.restos.length = q;
+  }
+
+  /* ------------------------------------------------------------------ cámara */
+  _mira() {
+    const c = this.motor.camara; c.updateMatrixWorld?.(); this._m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); this._f.setFromProjectionMatrix(this._m, c.coordinateSystem);
+    this._f.planes.forEach((p, k) => this._pl.set([p.normal.x, p.normal.y, p.normal.z, p.constant], k * 4));
+    const e = this.motor.renderer?.domElement; this._ojo = c.position; this._px = min(e?.height || 1000, 1200) / (2 * tan((c.fov * PI) / 360) / (c.zoom || 1));
+  }
+  /** Lista que le toca: 0 lejos, 1 cerca, 2 sólo su sombra, -1 nada. */
+  _donde(i, x, y, z, l, r = null) {
+    const R = l.m.radio * l.esc, p = this._pl; let d = 1e9;
+    for (let k = 0; k < 20; k += 4) d = min(d, p[k] * x + p[k + 1] * (y + 1) + p[k + 2] * z + p[k + 3]);
+    if (d < -R) return d < -R - (l.m.clase === 'aerea' ? 24 : 9) ? -1 : 2;
+    const o = this._ojo, px = this._px / hypot(x - o.x, y - o.y, z - o.z), era = r ? r.cerca : this.cerca[i], es = px > this.umbral * (era ? HISTERESIS : 1) ? 1 : 0;
+    if (r) r.cerca = es; else this.cerca[i] = es; return es;
+  }
+  /** Lugar, rumbo (0 mira a +z; los modelos miran a -z), inclinación y tamaño. */
+  _matriz(D, o, x, y, z, g, p, r, e) {
+    const a = g + PI, c1 = cos(a), s1 = sin(a), c2 = cos(p), s2 = sin(p), c3 = cos(r), s3 = sin(r);      // Y · X · Z
+    D[o] = (c1 * c3 + s1 * s2 * s3) * e; D[o + 1] = c2 * s3 * e; D[o + 2] = (-s1 * c3 + c1 * s2 * s3) * e; D[o + 3] = 0;
+    D[o + 4] = (-c1 * s3 + s1 * s2 * c3) * e; D[o + 5] = c2 * c3 * e; D[o + 6] = (s1 * s3 + c1 * s2 * c3) * e; D[o + 7] = 0;
+    D[o + 8] = s1 * c2 * e; D[o + 9] = -s2 * e; D[o + 10] = c1 * c2 * e; D[o + 11] = 0; D[o + 12] = x; D[o + 13] = y; D[o + 14] = z; D[o + 15] = 1;
+  }
+
+  /* ------------------------------------------------------------------ para efectos y barras */
+  /** Altura de los pies (o de la panza, si vuela), en el mundo. */
+  altura(i) { return this.esta[i] ? this.y[i] : this.mapa.alto(this.P.x[i], this.P.z[i]) + (TIPOS[this.P.tipo[i]] === 'nav' ? VUELO : 0); }
+  /** Alto de lo que se dibuja, en metros: para poner la barra de vida encima. */
+  alto(i) { const l = this.lote[i] ?? this.lotes[this.P.bando[i]]?.[this.P.tipo[i]]; return l ? l.m.caja[1][1] * l.esc : 2; }
+
+  /** Punta del arma, en el mundo. Vale también para el que acaba de caer. */
+  boca(i, v) {
+    const P = this.P; if (!this.esta[i]) { const l = this.lotes[P.bando[i]]?.[P.tipo[i]]; if (!l) return v.set(P.x[i], this.mapa.alto(P.x[i], P.z[i]) + 1.8, P.z[i]); if (P.vivo[i]) this._nace(i, l); }
+    const l = this.lote[i] ?? this.lotes[P.bando[i]][P.tipo[i]], m = l.m; let x, y, z;
+    if (l.inf) {
+      const c = m.clips[azar(i * 3 + 1) < 0.45 && this.quieta[i] > 1.3 ? 'rodilla' : 'apunta'], D = m.D, o = (c.i * m.huesos + m.arma) * 8, [a, b, d] = m.boca, q0 = D[o], q1 = D[o + 1], q2 = D[o + 2], w = D[o + 3];
+      const tx = 2 * (q1 * d - q2 * b), ty = 2 * (q2 * a - q0 * d), tz = 2 * (q0 * b - q1 * a); x = a + w * tx + q1 * tz - q2 * ty + D[o + 4]; y = b + w * ty + q2 * tx - q0 * tz + D[o + 5]; z = d + w * tz + q0 * ty - q1 * tx + D[o + 6];
+      const t = vuelta(P.torre[i] - this.g[i]), s = sin(t), k = cos(t); [x, z] = [k * x + s * z, k * z - s * x];
+    } else {
+      const L = m.clase === 'aerea' && m.pods.length ? m.pods : m.bocas; [x, y, z] = L[this.nt[i] % L.length] ?? [0, 1.5, -2];
+      const gira = (cx, cy, cz, a, b) => { x -= cx; y -= cy; z -= cz; if (b) { const s = sin(a), k = cos(a); [y, z] = [k * y - s * z, s * y + k * z]; } else { const s = sin(a), k = cos(a); [x, z] = [k * x + s * z, k * z - s * x]; } x += cx; y += cy; z += cz; };
+      if (m.gira && m.clase !== 'aerea') { gira(...m.canon, this.alza[i] + m.alza, true); gira(...m.torre, this.tg[i], false); }
+    }
+    const D = this._mat; this._matriz(D, 0, this.x[i], this.y[i], this.z[i], this.g[i], this.ip[i], this.ir[i], l.esc);
+    return v.set(D[0] * x + D[4] * y + D[8] * z + D[12], D[1] * x + D[5] * y + D[9] * z + D[13], D[2] * x + D[6] * y + D[10] * z + D[14]);
+  }
+
+  suelta() { for (const L of this.lotes) for (const l of L) l?.suelta(); this.manchas.suelta(); this.grupo.removeFromParent(); }
+}
