@@ -54,7 +54,7 @@ export const HUDSAB = {
     else if (tipo === 'planta') b(`Carga armada: ${sitio.name}`, efe ? `Defendela ${SAB.mecha} segundos` : `Quedan ${SAB.mecha} segundos para desarmarla`, A);
     else if (tipo === 'desarma') b('Carga desarmada', efe ? 'En unos segundos llega otra al hangar' : 'La fortaleza respira', D);
     else if (tipo === 'empieza' && !yo) { if (que === 'plantar' && !efe) b('Están armando la carga', '', A); else if (que === 'desarmar' && efe) b('Están desarmando la carga', '', D); }
-    else if (tipo === 'camaras') this.note({ text: bando === me.team ? `Cámaras ${deSala(this.world.map.fort.B)}: enemigos marcados` : `Las cámaras ${deSala(this.world.map.fort.B)} te muestran` });
+    else if (tipo === 'camaras' && !(Math.abs(this.war.time - (this._camT ?? -99)) < 20) && ((this._camT = this.war.time), true)) this.note({ text: bando === me.team ? `Cámaras ${deSala(this.world.map.fort.B)}: enemigos marcados` : `Las cámaras ${deSala(this.world.map.fort.B)} te muestran` });
   },
   /** Avisos de la maña de la casa: la primera vez se explica, después alcanza con el nombre. */
   _manaAviso({ que, de: T, D }) {
