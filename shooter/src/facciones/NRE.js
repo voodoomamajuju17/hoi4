@@ -9,7 +9,7 @@ const COGNOMEN = ['Varrón', 'Longino', 'Cicuta', 'Serrano', 'Corvino', 'Galba',
  * después de abrirse, para que valga en el tiroteo), cuánto afirma el pulso de toda la tropa y cuánto apura la toma de puntos. `merma` es la
  * parte de lo ganado que se va por segundo: para quedarse arriba hay que seguir ganando.
  */
-export const GLORIA = { ataja: [0.23, 0.3, 0.37, 0.43], pulso: [0.9, 0.86, 0.81, 0.76], captura: [1, 1.1, 1.2, 1.3], junto: 12, hacen: 3, dura: 6, toma: 9, pierde: 9, baja: 11, merma: 0.005, techo: 0.55, juntoT: 7 };  // techo: bajo techo van siempre pegados, así que la formación cubre menos y pide estar más cerca
+export const GLORIA = { ataja: [0.23, 0.3, 0.37, 0.43], pulso: [0.9, 0.86, 0.81, 0.76], captura: [1, 1.1, 1.2, 1.3], junto: 12, hacen: 3, dura: 6, toma: 9, pierde: 9, baja: 11, merma: 0.005, techo: 0.26, juntoT: 7 };  // techo: bajo techo van siempre pegados, así que la formación cubre mucho menos y pide estar más cerca
 const TITULOS = ['', 'Ovación', 'Triunfo', 'Gloria Eterna'];
 
 export const NRE = {
@@ -63,7 +63,7 @@ export const NRE = {
     get pulso() { return GLORIA.pulso[this.tier]; }, get dispersion() { return GLORIA.pulso[this.tier]; },
     get captura() { return GLORIA.captura[this.tier]; },
     formado(s) { return (this.de.get(s) ?? -1) > war.time; },
-    /** Cuánto ataja la formación acá: adentro de una fortaleza, poco más de la mitad. */
+    /** Cuánto ataja la formación acá: adentro de una fortaleza, un cuarto de lo que ataja afuera. */
     ataja(n = this.tier) { return GLORIA.ataja[n] * (war.world.map.interior ? GLORIA.techo : 1); },
     dano(s) { return this.formado(s) ? 1 - this.ataja() : 1; },
     danoVeh(v) { return this.formado(v) ? 1 - this.ataja() * 0.7 : 1; },
@@ -93,6 +93,6 @@ export const NRE = {
       for (const q of s.squad.members) if (q !== s && q.alive && !q.vehicle && Math.hypot(q.pos.x - s.pos.x, q.pos.z - s.pos.z) < 45) { const d = Math.hypot(G.x - q.pos.x, G.z - q.pos.z) - mio; k++; if (d > 5) atras++; else if (d < -5) adelante++; }
       return !k ? vel : atras > adelante ? vel * 0.74 : adelante ? vel * 1.08 : vel;
     },
-    insignia(s) { const c = this.formado(s.vehicle && !s.vehicle.def.fija ? s.vehicle : s); return c ? `En formación, −${Math.round(GLORIA.ataja[this.tier] * (s.vehicle ? 70 : 100))} % de daño` : null; },
+    insignia(s) { const c = this.formado(s.vehicle && !s.vehicle.def.fija ? s.vehicle : s); return c ? `En formación, −${Math.round(this.ataja() * (s.vehicle ? 70 : 100))} % de daño` : null; },
   }),
 };
