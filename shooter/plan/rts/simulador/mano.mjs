@@ -1,0 +1,9 @@
+/** ¿Jugar o delegar? Batallas de guerra repetidas 8 veces, con el que ataca (o el que defiende) sacándole a su tropa 20 % menos de daño, lo mismo o 25 % más. Dice cuántas están decididas y cuántas cambian según quién juegue. Uso: node mano.mjs [batallas] [desde] */
+import fs from 'node:fs'; import { reparte } from './batalla.mjs'; const N = +process.argv[2] || 60, d0 = +process.argv[3] || 0, V = 8, MA = [.8, 1, 1.25];
+const M = JSON.parse(fs.readFileSync(new URL('./muestra2.json', import.meta.url))), K = ['inf', 'mot', 'tan', 'art', 'avi', 'uni'], n = (E) => K.reduce((s, k) => s + (E[k] ?? 0), 0);
+const T = M.filter((x) => n(x.A) >= 3 && (n(x.B) || x.B.bun || x.terr.cap)), L = Array.from({ length: N }, (_, j) => T[(d0 + j * 7) % T.length]);
+const casos = L.flatMap((x) => MA.map((m) => [x.A, { ...x.B, bun: Math.max(0, (x.B.bun ?? 0) - (x.terr.cap ? 1 : 0)), fab: x.terr.fab, cap: x.terr.cap, ana: x.ana ? 1 : 0 }, { i: x.terr.i, [x.tag === 'A' ? 'A' : 'B']: { mana: m } }]));
+const R = await reparte(casos, V), F = L.map((x, j) => { const g = MA.map((_, i) => R[j * 3 + i].filter((r) => r.gana === (x.tag === 'A')).length / V); return { g, cap: x.terr.cap, nA: n(x.A), nB: n(x.B) }; });
+fs.writeFileSync(new URL(`./jugadas_mano_${d0}.json`, import.meta.url), JSON.stringify(F));
+const pc = (f) => Math.round(100 * F.filter(f).length / F.length), pr = (i) => Math.round(100 * F.reduce((s, x) => s + x.g[i], 0) / F.length);
+console.log(`${N} batallas del jugador, ${V} veces cada una. Gana ${pr(0)} / ${pr(1)} / ${pr(2)} % jugando peor, igual y mejor. Jugando igual: perdidas (0-1 de 8) ${pc((x) => x.g[1] <= .13)} %, ganadas (7-8) ${pc((x) => x.g[1] >= .87)} %, abiertas ${pc((x) => x.g[1] > .13 && x.g[1] < .87)} %. Cambian 30 puntos o más según quién juegue: ${pc((x) => x.g[2] - x.g[0] >= .3)} %.`);

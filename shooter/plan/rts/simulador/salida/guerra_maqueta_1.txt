@@ -1,0 +1,5 @@
+
+Reglas del RTS (vuelve {"ag":0.8,"ap":0.1,"dg":0.85,"dp":0.06}): 120 guerras, gana 36 %, {"pierde tiempo":73,"gana objetivo":43,"pierde dominio":4}
+  batallas del jugador por guerra: media 15.1, p10 3, mediana 14, p90 28; atacante 5.6 contra 2.7; para jugar (20-80 o capital) 3.8 por guerra; turnos 20.3; contra territorio vacío 3 %
+  chance del jugador: <15 % 30 · 15-35 % 13 · 35-65 % 4 · 65-85 % 15 · >85 % 38
+  por facción {"EFE":4,"NAS":2,"FCU":4,"HSN":1,"APF":5,"NRE":3,"ZAL":8,"ASC":8,"SHD":3,"ZJP":5}

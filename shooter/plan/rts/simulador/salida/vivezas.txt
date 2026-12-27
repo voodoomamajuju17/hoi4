@@ -1,0 +1,23 @@
+| Caso | gana el que ataca % | duración mediana | vuelven si gana | vuelven si pierde | salva el que defiende si pierde | si gana | fabricadas A/D | pico de unidades | al límite % |
+|---|---|---|---|---|---|---|---|---|---|
+| Paciente: 3 contra 6, normal | 0 | 8:03 | NaN | 0.6 | NaN | 5.9 | 25/17 | 109 | 0 |
+| Paciente: 3 contra 6, espera a los 9:00 | 0 | 11:32 | NaN | 0.7 | NaN | 5.6 | 40/23 | 121 | 0 |
+| Paciente: 3 contra 3 y búnker, normal | 13 | 6:55 | 1.2 | 0.1 | 0.0 | 2.6 | 26/13 | 80 | 1 |
+| Paciente: 3 contra 3 y búnker, espera | 5 | 11:51 | 1.8 | 0.5 | 0.1 | 2.4 | 43/22 | 103 | 1 |
+| Paciente: 1 contra 3, espera | 1 | 9:59 | 1.0 | 0.0 | 0.0 | 2.4 | 33/20 | 59 | 1 |
+| El que defiende sale ya: 6 contra 4 | 100 | 4:01 | 4.6 | NaN | 0.0 | NaN | 17/4 | 52 | 0 |
+|    normal | 94 | 5:19 | 4.0 | 0.6 | 0.3 | 3.0 | 28/8 | 88 | 1 |
+| El que defiende sale ya: 8 contra 6 | 100 | 4:47 | 5.2 | NaN | 0.1 | NaN | 20/6 | 65 | 0 |
+|    normal | 43 | 9:01 | 3.3 | 0.8 | 0.4 | 5.1 | 39/17 | 128 | 2 |
+| Encerrado: 6 contra 4 | 67 | 8:14 | 3.2 | 0.8 | 0.6 | 3.0 | 37/13 | 94 | 1 |
+| Encerrado: 8 contra 6 | 74 | 9:02 | 3.6 | 1.0 | 0.8 | 5.2 | 41/9 | 124 | 0 |
+| Escondo lo traído: 6 contra 4 | 9 | 15:23 | 5.6 | 5.9 | 1.2 | 3.9 | 53/24 | 123 | 91 |
+| Escondo lo traído: 8 contra 6 | 11 | 15:23 | 6.6 | 7.3 | 0.8 | 5.7 | 48/27 | 153 | 88 |
+| Desgasto con lo fabricado y me retiro a los 8:00: 5 contra 5 y búnker | 9 | 8:23 | 4.0 | 3.6 | 0.1 | 4.5 | 31/21 | 95 | 0 |
+|    normal: 5 contra 5 y búnker | 5 | 7:09 | 2.3 | 0.5 | 0.0 | 4.6 | 28/16 | 98 | 0 |
+| Desgasto con lo fabricado y me retiro a los 8:00: 6 contra 6 | 3 | 8:25 | 4.0 | 2.7 | 0.0 | 4.4 | 29/15 | 99 | 0 |
+|    normal: 6 contra 6 | 3 | 6:42 | 2.8 | 0.1 | 0.5 | 5.3 | 27/12 | 108 | 0 |
+| Desgasto con lo fabricado y me retiro a los 8:00: 8 contra 6 | 0 | 8:23 | NaN | 8.0 | NaN | 6.0 | 34/19 | 130 | 0 |
+|    normal: 8 contra 6 | 43 | 9:01 | 3.3 | 0.8 | 0.4 | 5.1 | 39/17 | 128 | 2 |
+| Sin base: 8 contra 6 | 0 | 7:55 | NaN | 0.7 | NaN | 5.9 | 0/19 | 107 | 0 |
+| Uno de cada tipo: 6 contra 4 | 96 | 6:00 | 3.1 | 0.8 | 0.7 | 3.0 | 30/11 | 83 | 1 |

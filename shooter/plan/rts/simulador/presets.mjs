@@ -1,0 +1,6 @@
+/** Los cuatro botones de la página, jugados muchas veces. Uso: node presets.mjs [semillas] → salida/presets.json */
+import fs from 'node:fs'; import { reparte } from './batalla.mjs'; import { TIPOS } from './motor.mjs'; const N = +process.argv[2] || 200;
+export const PRE = { 'El ataque típico': [{ inf: 2, mot: 1, tan: 2 }, { inf: 2, tan: 1, bun: 1 }], 'Uno parejo': [{ inf: 1, mot: 1, tan: 2 }, { inf: 2, art: 1, fab: 1 }], 'Asalto a una capital': [{ inf: 3, mot: 1, tan: 2, art: 1, uni: 1 }, { inf: 3, tan: 1, art: 1, bun: 2, fab: 1, cap: 1 }], 'Atacar con poco': [{ inf: 2, tan: 1 }, { inf: 2, mot: 1, tan: 1, bun: 1 }] };
+const R = await reparte(Object.values(PRE), N), m = (L, f) => L.length ? +(L.reduce((s, x) => s + f(x), 0) / L.length).toFixed(2) : 0, H = {};
+Object.values(PRE).forEach(([A, D], i) => { const L = R[i], g = L.filter((x) => x.gana), p = L.filter((x) => !x.gana); H[JSON.stringify([TIPOS.map((k) => A[k] ?? 0), [...TIPOS, 'bun', 'fab', 'cap'].map((k) => D[k] ?? 0)])] = { n: L.length, g: g.length, t: Math.round(m(L, (x) => x.t)), h: m(L, (x) => x.hechasA), qg: m(g, (x) => x.qA), qp: m(p, (x) => x.qA) }; });
+fs.writeFileSync(new URL('./salida/presets.json', import.meta.url), JSON.stringify({ PRE, HECHO: H })); console.log(H);

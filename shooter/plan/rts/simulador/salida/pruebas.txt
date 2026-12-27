@@ -1,0 +1,12 @@
+Gana el que ataca con 0, 1 y 2 búnkeres enfrente (150 veces):
+  2 inf, 1 tan contra 2 inf, 1 tan: 23 · 13 · 9
+  2 inf, 1 tan, 1 art contra 2 inf, 1 tan: 61 · 63 · 47
+  2 inf, 1 mot, 1 tan contra 2 inf, 1 tan: 76 · 51 · 36
+  2 inf, 2 tan contra 2 inf, 1 mot, 1 tan: 39 · 39 · 24
+  2 inf, 1 mot, 2 tan contra 2 inf, 1 tan, 1 art: 49 · 23 · 20
+  2 inf, 1 mot, 2 tan contra 2 inf, 1 mot, 1 tan, 1 art: 4 · 5 · 5
+  3 inf, 1 mot, 2 tan contra 3 inf, 1 mot, 1 tan, 1 art: 0 · 2 · 3
+  3 inf, 1 mot, 2 tan, 1 art contra 3 inf, 2 tan, 1 art: 10 · 5 · 9
+  todos: 33 · 25 · 19
+152 asaltos a capital, 2 veces: con la fortaleza en pie gana 24 % (9:34); en ruinas, con la misma guarnición, 34 % (7:09)
+324 batallas de guerra: la computadora que defiende se rinde, mediana 5:28 y p10 4:01; no se rinde, mediana 6:45 y p10 5:00

@@ -1,0 +1,32 @@
+
+Tanques primero
+  sale: Usina 0:13 · Refinería 0:51 · Cuartel 1:05 · Fábrica 1:43 · Radar 4:25 · Laboratorio — · Superarma —
+  primer tanque 1:58 · primer disparo de superarma — · segundos sin plata 533
+  ingreso por minuto 0 1000 1000 2253 4142 0 4000 0 4000 0 1485 1733 0 4000 0
+  a los 5 min {"fabricadas":24,"valor":5900,"cosechadoras":4,"edificios":9,"caja":492}
+  a los 10 min {"fabricadas":41,"valor":10650,"cosechadoras":4,"edificios":11,"caja":1945}
+  a los 15 min {"fabricadas":41,"valor":10650,"cosechadoras":4,"edificios":11,"caja":9163}
+
+Normal
+  sale: Usina 0:13 · Refinería 0:51 · Cuartel 1:05 · Fábrica 1:43 · Radar 2:44 · Laboratorio 10:31 · Superarma 13:04
+  primer tanque 1:58 · primer disparo de superarma — · segundos sin plata 774
+  ingreso por minuto 0 1000 1000 2293 2000 2164 0 3000 549 3000 1000 3293 493 204 1000
+  a los 5 min {"fabricadas":22,"valor":5700,"cosechadoras":3,"edificios":8,"caja":0}
+  a los 10 min {"fabricadas":40,"valor":10550,"cosechadoras":4,"edificios":11,"caja":355}
+  a los 15 min {"fabricadas":41,"valor":11450,"cosechadoras":4,"edificios":15,"caja":0}
+
+Normal (defiende: arranca con usina, refinería y cuartel)
+  sale: Usina 0:00 · Refinería 0:00 · Cuartel 0:00 · Fábrica 0:33 · Radar 2:55 · Laboratorio 10:46 · Superarma —
+  primer tanque 1:04 · primer disparo de superarma — · segundos sin plata 1006
+  ingreso por minuto 1000 1000 1000 1365 2000 2223 0 1000 2596 1000 3000 1000 2840 205 2000
+  a los 5 min {"fabricadas":8,"valor":2750,"cosechadoras":2,"edificios":7,"caja":0}
+  a los 10 min {"fabricadas":20,"valor":6500,"cosechadoras":4,"edificios":11,"caja":0}
+  a los 15 min {"fabricadas":37,"valor":12550,"cosechadoras":4,"edificios":14,"caja":0}
+
+Superarma de una
+  sale: Usina 0:13 · Refinería 0:51 · Cuartel 1:05 · Fábrica 1:43 · Radar 3:20 · Laboratorio 4:14 · Superarma 6:42
+  primer tanque 1:58 · primer disparo de superarma 10:12 · segundos sin plata 442
+  ingreso por minuto 0 1000 1000 3220 3136 1000 3000 1000 3000 1516 1524 0 4000 0 4000
+  a los 5 min {"fabricadas":16,"valor":4650,"cosechadoras":4,"edificios":10,"caja":0}
+  a los 10 min {"fabricadas":26,"valor":9700,"cosechadoras":4,"edificios":14,"caja":572}
+  a los 15 min {"fabricadas":41,"valor":15400,"cosechadoras":4,"edificios":14,"caja":4895}

@@ -1,0 +1,6 @@
+/** Cuántas de las batallas del jugador quedan abiertas, medido con la maqueta y no con la fórmula: toma batallas al azar de las guerras que dejó guerra.mjs y juega cada una 20 veces. Uso: node abiertas.mjs [batallas] [guerras que se corrieron] */
+import fs from 'node:fs'; import { reparte } from './batalla.mjs'; import { azar } from './motor.mjs';
+const T = JSON.parse(fs.readFileSync(new URL('./batallas_guerra.json', import.meta.url))), N = +process.argv[2] || 200, G = +process.argv[3] || 300, z = azar(99), n = (E) => ['inf', 'mot', 'tan', 'art', 'avi', 'uni'].reduce((s, k) => s + (E[k] ?? 0), 0);
+const L = Array.from({ length: N }, () => T[z() * T.length | 0]), hay = L.filter((x) => n(x.D) || x.D.bun || x.cap), R = await reparte(hay.map((x) => [x.E, x.D, { i: x.i }]), 20, 4, true);
+const g = R.map((r, j) => r.filter((x) => x.gana === (hay[j].yo === 'A')).length / 20), ab = g.filter((p, j) => (p > .2 && p < .8) || hay[j].cap).length, por = T.length / G;
+console.log(`${N} batallas de ${T.length} (${por.toFixed(1)} por guerra), 20 veces cada una: entre 20 y 80 % o de capital ${ab}, o sea ${(100 * ab / N).toFixed(0)} % y ${(por * ab / N).toFixed(1)} por guerra. Sólo entre 20 y 80 %: ${g.filter((p) => p > .2 && p < .8).length}.`);

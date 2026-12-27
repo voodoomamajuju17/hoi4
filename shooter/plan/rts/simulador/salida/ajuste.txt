@@ -1,0 +1,25 @@
+900 batallas; pesos {
+  inf: 34.5,
+  mot: 42.8,
+  tan: 55.2,
+  art: 47.5,
+  avi: 41.3,
+  uni: 105.4,
+  bun: 15.3,
+  aa: 1,
+  fab: 25.3,
+  cap: 85.2,
+  ana: -8.2,
+  casa: -7.7,
+  q: 1.5,
+  k: 9.6
+} error 0.327
+dice→pasa, todas   4→1 (76)  19→22 (106)  39→43 (65)  60→57 (103)  81→80 (152)  97→97 (398)
+dice→pasa, reales  4→1 (76)  19→22 (106)  39→43 (65)  60→57 (103)  81→80 (152)  97→97 (398)
+la de hoy, reales  NaN→NaN (0)  NaN→NaN (0)  NaN→NaN (0)  65→40 (242)  79→75 (479)  94→93 (179)
+reales: 900, gana 69 %, dura 4:01 / 5:30 / 9:48, por reloj 1 %, trajo 5.4 contra 3.2, fabricadas 24/14, pico 84/116/175, medio gastado 17 %, superarma 8 %
+reñidas (20-80): 277, gana 53 %, dura 4:27 / 6:25 / 11:07, por reloj 2 %, trajo 5.4 contra 3.6, fabricadas 27/19, pico 87/117/151, medio gastado 26 %, superarma 12 %
+capitales: 71, gana 32 %, dura 6:05 / 9:27 / 11:05, por reloj 0 %, trajo 5.7 contra 3.4, fabricadas 33/40, pico 119/145/175, medio gastado 58 %, superarma 100 %
+cantadas: 623, gana 76 %, dura 4:01 / 5:09 / 9:13, por reloj 0 %, trajo 5.4 contra 3.0, fabricadas 23/12, pico 82/115/175, medio gastado 13 %, superarma 6 %
+primera ola 3:01 · nadie toca el mineral del medio 61 % · superarma fuera de las capitales 0 de 829 · el que defiende pierde con el patio en pie 615 de 620
+vuelve: ataca y gana 0.80 ataca y pierde 0.10 defiende y gana 0.85 defiende y pierde 0.06

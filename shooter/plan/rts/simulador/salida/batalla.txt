@@ -1,0 +1,17 @@
+| Caso | gana el que ataca % | duración mediana | vuelven si gana | vuelven si pierde | salva el que defiende si pierde | si gana | fabricadas A/D | pico de unidades | al límite % |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 contra 3 (inf) | 8 | 5:04 | 1.0 | 0.2 | 0.0 | 2.8 | 22/7 | 56 | 0 |
+| 2 contra 3 | 0 | 7:08 | NaN | 0.2 | NaN | 2.8 | 22/10 | 69 | 0 |
+| 3 contra 3 | 15 | 7:02 | 1.0 | 0.1 | 0.0 | 2.6 | 27/11 | 77 | 3 |
+| 4 contra 3 | 63 | 6:56 | 1.2 | 0.0 | 0.0 | 2.3 | 30/11 | 79 | 5 |
+| 5 contra 3 y búnker (lo típico) | 100 | 4:06 | 4.3 | NaN | 0.1 | NaN | 17/4 | 79 | 0 |
+| 6 contra 3 y búnker (lo típico) | 100 | 4:39 | 5.9 | NaN | 0.0 | NaN | 20/4 | 84 | 0 |
+| 8 contra 3 y búnker | 100 | 6:04 | 6.9 | NaN | 0.3 | NaN | 24/7 | 106 | 0 |
+| 8 contra 6, 2 búnkeres y antiaéreo («ataque parejo») | 38 | 8:25 | 3.3 | 0.8 | 0.3 | 5.1 | 38/17 | 128 | 3 |
+| 8 con bestia contra capital (4, fábrica, 2 búnkeres) | 28 | 9:39 | 4.3 | 2.1 | 0.1 | 4.0 | 33/47 | 146 | 0 |
+| 8 con bestia contra capital con la fortaleza en ruinas | 100 | 5:39 | 6.4 | NaN | 0.1 | NaN | 23/28 | 116 | 0 |
+| 6 contra vacío | 100 | 4:01 | 6.0 | NaN | 0.0 | NaN | 17/4 | 65 | 0 |
+| 3 contra 6 y búnker | 5 | 7:12 | 1.0 | 0.1 | 0.0 | 4.8 | 26/14 | 94 | 0 |
+
+480 batallas en 25.1 s. Duración: p10 4:01, mediana 6:11, p90 10:11. Primer tanque del que ataca 2:01; primera ola 4:01; con disparo de superarma 17 % (mediana 5:00); retiradas 100 %.
+Lo traído contra lo fabricado (valor en créditos), el que ataca con 6: 12500 contra 5001

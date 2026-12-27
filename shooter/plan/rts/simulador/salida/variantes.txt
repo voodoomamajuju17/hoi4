@@ -1,0 +1,35 @@
+== elegido: caja 8.000 y 2.000, cupo 10 + 5
+reales: 454, gana 69 %, dura 4:01 / 5:27 / 9:53, por reloj 1 %, trajo 5.5 contra 3.2, fabricadas 24/14, pico 84/119/175, medio gastado 17 %, superarma 7 %
+reñidas (20-80): 113, gana 52 %, dura 4:25 / 6:38 / 12:06, por reloj 4 %, trajo 5.6 contra 3.8, fabricadas 28/20, pico 92/120/151, medio gastado 29 %, superarma 13 %
+Reglas del RTS (vuelve {"ag":0.81,"ap":0.1,"dg":0.86,"dp":0.07}): 200 guerras, gana 36 %, {"pierde tiempo":125,"gana objetivo":71,"pierde dominio":4}
+  batallas del jugador por guerra: media 15.8, p10 4, mediana 14, p90 31; atacante 5.5 contra 2.7; para jugar (20-80 o capital) 3.4 por guerra; turnos 20.5; contra territorio vacío 4 %
+== batallones más chicos
+reales: 454, gana 67 %, dura 4:01 / 5:34 / 10:03, por reloj 2 %, trajo 5.5 contra 3.2, fabricadas 25/15, pico 71/100/149, medio gastado 20 %, superarma 7 %
+reñidas (20-80): 123, gana 51 %, dura 4:20 / 7:15 / 11:31, por reloj 4 %, trajo 5.5 contra 3.7, fabricadas 29/20, pico 77/95/116, medio gastado 36 %, superarma 10 %
+Reglas del RTS (vuelve {"ag":0.8,"ap":0.12,"dg":0.84,"dp":0.09}): 200 guerras, gana 33 %, {"pierde tiempo":133,"gana objetivo":66,"pierde dominio":1}
+  batallas del jugador por guerra: media 14.9, p10 4, mediana 13, p90 27; atacante 5.5 contra 2.8; para jugar (20-80 o capital) 3.6 por guerra; turnos 21.0; contra territorio vacío 3 %
+== defiende con 3.000
+reales: 454, gana 60 %, dura 4:11 / 5:52 / 10:10, por reloj 1 %, trajo 5.5 contra 3.2, fabricadas 25/19, pico 89/122/175, medio gastado 23 %, superarma 8 %
+reñidas (20-80): 157, gana 53 %, dura 4:29 / 6:26 / 11:08, por reloj 2 %, trajo 5.3 contra 3.3, fabricadas 28/23, pico 87/120/151, medio gastado 32 %, superarma 11 %
+Reglas del RTS (vuelve {"ag":0.75,"ap":0.09,"dg":0.86,"dp":0.06}): 200 guerras, gana 24 %, {"gana objetivo":47,"pierde tiempo":144,"pierde dominio":9}
+  batallas del jugador por guerra: media 10.5, p10 3, mediana 9, p90 20; atacante 5.8 contra 2.7; para jugar (20-80 o capital) 3.0 por guerra; turnos 21.9; contra territorio vacío 4 %
+== defiende con 4.000
+reales: 454, gana 53 %, dura 4:36 / 6:42 / 10:09, por reloj 1 %, trajo 5.5 contra 3.2, fabricadas 26/24, pico 94/128/191, medio gastado 32 %, superarma 8 %
+reñidas (20-80): 199, gana 48 %, dura 4:59 / 7:03 / 10:31, por reloj 2 %, trajo 5.4 contra 3.2, fabricadas 27/26, pico 92/121/152, medio gastado 36 %, superarma 11 %
+Reglas del RTS (vuelve {"ag":0.67,"ap":0.12,"dg":0.87,"dp":0.05}): 200 guerras, gana 20 %, {"pierde tiempo":154,"gana objetivo":40,"pierde dominio":6}
+  batallas del jugador por guerra: media 7.8, p10 2, mediana 7, p90 16; atacante 6.0 contra 2.7; para jugar (20-80 o capital) 3.3 por guerra; turnos 22.6; contra territorio vacío 3 %
+== defiende con 4.000, cupo 16 + 4
+reales: 454, gana 50 %, dura 4:36 / 6:45 / 10:13, por reloj 1 %, trajo 5.5 contra 3.2, fabricadas 26/25, pico 94/128/191, medio gastado 33 %, superarma 8 %
+reñidas (20-80): 196, gana 46 %, dura 4:53 / 6:57 / 10:10, por reloj 2 %, trajo 5.3 contra 3.1, fabricadas 27/26, pico 92/118/146, medio gastado 35 %, superarma 6 %
+Reglas del RTS (vuelve {"ag":0.67,"ap":0.13,"dg":0.87,"dp":0.05}): 200 guerras, gana 19 %, {"pierde tiempo":157,"gana objetivo":37,"pierde dominio":6}
+  batallas del jugador por guerra: media 7.3, p10 3, mediana 7, p90 13; atacante 6.0 contra 2.6; para jugar (20-80 o capital) 2.8 por guerra; turnos 22.5; contra territorio vacío 4 %
+== 10.000 y 5.000, cupo 20 + 4
+reales: 454, gana 51 %, dura 4:40 / 6:39 / 10:21, por reloj 1 %, trajo 5.5 contra 3.2, fabricadas 36/29, pico 107/140/199, medio gastado 38 %, superarma 8 %
+reñidas (20-80): 181, gana 51 %, dura 5:11 / 6:49 / 10:51, por reloj 2 %, trajo 5.3 contra 3.1, fabricadas 38/30, pico 104/131/159, medio gastado 42 %, superarma 7 %
+Reglas del RTS (vuelve {"ag":0.65,"ap":0.09,"dg":0.85,"dp":0.05}): 200 guerras, gana 19 %, {"pierde tiempo":158,"gana objetivo":37,"pierde dominio":5}
+  batallas del jugador por guerra: media 9.0, p10 3, mediana 8, p90 17; atacante 6.0 contra 2.7; para jugar (20-80 o capital) 3.3 por guerra; turnos 22.7; contra territorio vacío 3 %
+== 12.000 y 8.000, cupo 25 + 3, batallones más chicos
+reales: 454, gana 38 %, dura 5:26 / 6:59 / 9:48, por reloj 1 %, trajo 5.5 contra 3.2, fabricadas 45/40, pico 115/136/172, medio gastado 48 %, superarma 12 %
+reñidas (20-80): 163, gana 49 %, dura 5:44 / 7:00 / 10:32, por reloj 1 %, trajo 5.5 contra 2.8, fabricadas 47/40, pico 114/133/151, medio gastado 52 %, superarma 13 %
+Reglas del RTS (vuelve {"ag":0.63,"ap":0.13,"dg":0.85,"dp":0.06}): 200 guerras, gana 25 %, {"pierde tiempo":151,"gana objetivo":49}
+  batallas del jugador por guerra: media 5.5, p10 1, mediana 5, p90 11; atacante 5.9 contra 3.0; para jugar (20-80 o capital) 2.3 por guerra; turnos 21.1; contra territorio vacío 4 %
