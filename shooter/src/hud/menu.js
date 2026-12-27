@@ -41,7 +41,7 @@ export const HUDMENU = {
         <div class="opts" id="bOpts">
           <div class="op" id="lE"><h3>Ejércitos</h3><button class="ib" id="bArmar"></button></div>
           <div class="op"><h3>Rivales</h3><select id="oS">${Object.entries(SKILL).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('')}</select></div>
-          <div class="op"><h3>Tamaño</h3><select id="oN"><option value="8">8 v 8</option><option value="12">12 v 12</option><option value="16">16 v 16</option></select></div>
+          <div class="op"><h3>Por bando</h3><select id="oN"><option value="8">8</option><option value="12">12</option><option value="16">16</option><option value="20">20</option></select></div>
           <div class="op" id="lF"><h3>Misión</h3><select id="oF"></select></div>
           <div class="op" id="lC"><h3>Cielo</h3><select id="oC"><option value="azar">Al azar</option>${Object.entries(CIELOS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select></div></div>
         <div id="bFrente"><div class="maps">${[...MAPS, { id: 'capital', name: 'Capital', blurb: 'La ciudad de la facción elegida, en tres etapas y con su propio final.', foto: 'cap_ASC' }].map((m) => `<button class="map" data-m="${m.id}" title="${esc(m.blurb)}"><img src="${foto(m.foto ?? m.id)}" alt="" loading="lazy"><b>${m.name}</b></button>`).join('')}</div></div></div>
@@ -66,7 +66,7 @@ export const HUDMENU = {
     document.querySelectorAll('.map').forEach((b) => (b.onclick = () => this._pickMap(b.dataset.m)));
     for (const i of document.querySelectorAll('#menu img')) i.onerror = () => { i.style.visibility = 'hidden'; };
     $('oS').onchange = (e) => { S.skill = e.target.value; store.set('skill', S.skill); };
-    $('oN').onchange = (e) => { S.size = +e.target.value; store.set('size', S.size); };
+    $('oN').onchange = (e) => { S.size = +e.target.value; store.set('tam', S.size); };
     S.fort = store.get('fort', 'suya'); $('oF').onchange = (e) => { S.fort = e.target.value; store.set('fort', S.fort); if (S.map === 'fortaleza') this._loading('Abriendo el hangar', () => { this._attract(); this._menuSync(); }); else if (this._esCap()) this._pickMap('capital'); };
     $('oC').value = S.cielo = CIELOS[store.get('cielo', 'mapa')] ? store.get('cielo', 'mapa') : 'azar'; $('oC').onchange = (e) => { S.cielo = e.target.value; store.set('cielo', S.cielo); if (S.cielo !== 'azar') this._loading('Esperando el tiempo justo', () => { this._attract(); this._menuSync(); }); };
     $('oQ').onchange = (e) => { store.set('q', e.target.value); this._quality(e.target.value); };
@@ -132,11 +132,11 @@ export const HUDMENU = {
     document.querySelectorAll('.side').forEach((b) => { const c = this.modo === 'camp'; b.hidden = c && !DE_CAMPANA.includes(b.dataset.t); b.setAttribute('aria-pressed', b.dataset.t === mio); });
     document.querySelectorAll('.riv').forEach((b) => { b.disabled = b.dataset.t === mio; b.setAttribute('aria-pressed', b.dataset.t === S.rival); });
     $('bBando').hidden = viva; $('contra').hidden = !suelta; $('bOpts').hidden = viva; $('lE').hidden = !suelta || S.map === 'fortaleza'; $('lC').hidden = !suelta || S.map === 'fortaleza'; $('lF').hidden = !suelta || (S.map !== 'fortaleza' && !this._esCap());
-    if (!$('lF').hidden && this._esCap()) { const [a, b] = [S.team, S.rival].map((t) => CAPITAL[t]?.n); $('oF').innerHTML = `${b ? `<option value="suya">Tomar ${b}</option>` : ''}${a ? `<option value="mia">Defender ${a}</option>` : ''}`; $('oF').value = this._ciudad() === S.team ? 'mia' : 'suya'; $('oF').ve(); }
+    if (!$('lF').hidden && this._esCap()) { const [a, b] = [S.team, S.rival].map((t) => CAPITAL[t]?.n); $('oF').innerHTML = `${b ? '<option value="suya">Atacar</option>' : ''}${a ? '<option value="mia">Defender</option>' : ''}`; $('oF').value = this._ciudad() === S.team ? 'mia' : 'suya'; $('oF').ve(); }
     else if (!$('lF').hidden) { const [a, b] = [S.team, S.rival].map((t) => FORTALEZAS[t]?.n); $('oF').innerHTML = `${b ? `<option value="suya">Volar la ${b}</option>` : ''}${a ? `<option value="mia">Defender la ${a}</option>` : ''}`; $('oF').value = this._fuerte() === S.team ? 'mia' : 'suya'; $('oF').ve(); }
     const ficha = (t) => `<b style="color:${FACCIONES[t].claro}">${FACCIONES[t].name}</b><p>${FACCIONES[t].lema}</p>`; $('lema').innerHTML = ficha(mio); $('lemaB').innerHTML = ficha(S.rival); this._viste(mio);
     this._retrato($('rA'), mio); this._retrato($('rB'), suelta ? S.rival : this.modo === 'camp' ? (mio === 'EFE' ? 'ASC' : 'EFE') : null);
-    document.querySelectorAll('.map').forEach((b) => { const cap = b.dataset.m === 'capital'; b.disabled = cap ? !this._ciudad() : b.dataset.m === 'fortaleza' && !this._fuerte(); b.setAttribute('aria-pressed', cap ? this._esCap() : b.dataset.m === S.map); if (cap) { const c = this._ciudad(), i = b.querySelector('img'), u = foto('cap_' + c); if (c && !i.src.endsWith(u)) { i.src = u; i.style.visibility = ''; } } });
+    document.querySelectorAll('.map').forEach((b) => { const cap = b.dataset.m === 'capital'; b.disabled = cap ? !this._ciudad() : b.dataset.m === 'fortaleza' && !this._fuerte(); b.setAttribute('aria-pressed', cap ? this._esCap() : b.dataset.m === S.map); if (cap) { const c = this._ciudad(), i = b.querySelector('img'), u = foto('cap_' + c); if (c && !i.src.endsWith(u)) { i.src = u; i.style.visibility = ''; } b.querySelector('b').textContent = c ? `Capital: ${CAPITAL[c].n}` : 'Capital'; } });
     this._menuCamp(); this._menuMundo(); this._armTarjeta(); this._ejerVe(); this._resumen();
   },
   /** La fortaleza elegida, con su maña. */

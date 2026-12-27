@@ -3,7 +3,7 @@ import { FRENTES, COMPRAS, OPS, PAIS, PRECIO, nueva, migrar, operaciones, objeti
 import { UNIDADES, OBRAS, COSTA, PLAZAS, cuantas } from '../battle/ejercito.js';
 import { nombreU, silueta, pasos, pronostico } from './ejercito.js';
 import { corto } from './menu.js';
-import { esc, may, plu } from './util.js';
+import { esc, masGente, may, plu } from './util.js';
 import { FACCIONES, other } from '../facciones/index.js';
 
 /** Pantallas de la campaña: menú, mapa de la guerra, parte de cada batalla y final. Se mezcla con HudSystem. */
@@ -34,7 +34,7 @@ const curva = (L) => { const P = L.map(([a, b]) => [px(a), py(b)]), m = (a, b) =
 const CAJA = '<svg class="rc r0" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM12 9.200l5.400-2.400L12 4.500 6.600 6.800zM5 8.800v7l6 2.700v-7zM19 8.800l-6 2.700v7l6-2.700z" fill-rule="evenodd"/></svg>';
 
 export const HUDCAMP = {
-  _campInicio() { const V = guarda.lee('camp'); this.C = V && migrar(V); if (V && V !== this.C) { guarda.pone('camp', this.C); guarda.pone('camp0', null); } this.modo = guarda.lee('modo') ?? (V ? 'camp' : 'mundo'); this.enCamp = false; },
+  _campInicio() { const V = guarda.lee('camp'); this.C = V && masGente(migrar(V)); if (V && V !== this.C) { guarda.pone('camp', this.C); guarda.pone('camp0', null); } this.modo = guarda.lee('modo') ?? (V ? 'camp' : 'mundo'); this.enCamp = false; },
   _campGuarda() { guarda.pone('camp', this.C); },
 
   _campDom() {

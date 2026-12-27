@@ -29,3 +29,6 @@ export const teclas = (t) => t.split(/\.\s+|\.$/).filter(Boolean).map((x) => { c
 
 /** Un hexágono de punta para arriba: la forma de los puntos en la barra, en el mapa y en el campo. */
 export function hexa(g, x, y, r) { g.beginPath(); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 - Math.PI / 2; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); }
+
+/** Las guerras guardadas de cuando el tope era 16 por bando pasan a 20, una sola vez. Las que se armaron a propósito con 8 quedan como están. */
+export const masGente = (G) => { if (!G.gente20) { G.gente20 = true; if (G.size >= 12) G.size = 20; } return G; };

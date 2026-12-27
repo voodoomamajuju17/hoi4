@@ -1,6 +1,6 @@
 # Magallanes 2100
 
-Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. Diez facciones pelean por el mapa del 2100, territorio por territorio, y cinco pueblos libres defienden lo suyo con sus caudillos. Hay infantería, tanques, exploradores, naves, aviones, armas fijas y una bestia por facción. Además se puede volar la fortaleza terrestre de cualquiera, desde adentro. Jugás contra bots, sin conexión.
+Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. Diez facciones pelean por el mapa del 2100, territorio por territorio, y cinco pueblos libres defienden lo suyo con sus caudillos. Hay infantería, tanques, exploradores, naves, aviones, armas fijas y una bestia por facción. Además se puede volar la fortaleza terrestre de cualquiera, desde adentro. Y se puede tomar la capital de cada una, calle por calle. Jugás contra bots, sin conexión.
 
 ## Cómo correrlo
 
@@ -16,7 +16,7 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 ## Reglas
 
 - Estas son las reglas de conquista, el modo de los siete mapas abiertos. Cinco puntos por mapa. Se toman parándose cerca, y sirven para salir de nuevo.
-- Cada bando arranca con 250 refuerzos, o con los que dé su ejército. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 9 y 16 minutos.
+- Pelean 20 por bando a la vez; en el menú se puede bajar a 16, 12 u 8. Cada bando arranca con 360 refuerzos (250 si son 12), o con los que dé su ejército. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 6 y 12 minutos.
 - **Bioacero (Imperio).** Crece solo de a poco, y mucho más rápido con el vivero. A los 5, 10 y 15 la tropa gana blindaje (8, 13 y 18 %), y desde 10 también se cura sola.
 - **Gloria (Roma).** La dan las bajas y los puntos tomados, y se pierde con cada punto que cae. Tres legionarios de pie y a pocos metros están en formación y se cubren (la cobertura dura unos segundos después de abrirse). A más Gloria (25, 50 y 75), más daño atajan, mejor apunta toda la tropa y más rápido toman puntos. Adentro de una fortaleza la formación ataja la cuarta parte que afuera y hay que estar más juntos. Si no siguen ganando, la Gloria se va apagando.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
@@ -88,6 +88,35 @@ El plano de adentro es el mismo en las diez. Cambian el casco, los colores, la l
 | Albión | Stonehenge | Forja, Mesa redonda, Barracas | Máquina analítica |
 | Shogunato | Daibutsu | Armería, Sala del trono, Dormitorios | Mando del Shogun |
 
+### Toma de una capital
+
+Cada facción tiene su capital, con mapa propio: calles, techos, monumento y armas fijas de la ciudad. En la batalla suelta se elige el mapa Capital y si tomás la del rival o defendés la tuya. En la guerra mundial, atacar una capital que sigue en manos de su dueña se pelea ahí.
+
+Se pelea en tres etapas. Los puntos de la próxima están cerrados hasta que cae la anterior.
+
+1. **A y B.** Hay que tomar los dos. El punto que el que ataca sostiene 40 segundos sin pelea queda asegurado y ya no se recupera.
+2. **C y D.** Lo mismo.
+3. **E**, la sede. Cuando cae empieza el **final**, distinto en cada ciudad.
+
+Con cada etapa que cae, al que ataca le llega un 20 % más de refuerzos, y a la dueña un 10 %. Tener más puntos acá no le saca refuerzos a nadie. Gana el que ataca si cumple el final o deja a la dueña sin refuerzos. Gana la dueña si al que ataca se le acaban. Dos minutos después de empezar el final, la dueña empieza a perder refuerzos de a poco.
+
+Hasta que cae la sede, cada tanto la ciudad **se defiende** sola.
+
+| Capital | De quién | El final | La defensa |
+| --- | --- | --- | --- |
+| Buenos Aires | Imperio | Cerrar las tres compuertas del Palacio del Agua | Crece el acuífero: el que ataca avanza lento por las calles |
+| Cusco | Reino Celeste | Girar los tres espejos para apagar el disco | El Rayo de Inti quema una calle; bajo techo no llega |
+| Nueva York | Unión | Tomar las terminales y juntar el 51 % de las acciones | Contratistas: los caídos de la dueña vuelven en el acto |
+| Singapur | Alta Mar | Cortar las cuatro amarras de la flota | Andanada de los barcos; antes suena la bocina |
+| Tokio | Shogunato | Derribar al mecha del Shogun | Drones que marcan a todos los que atacan |
+| Pekín | Directorio | Abrir las dos turbinas de la represa | La represa inunda las avenidas |
+| Lagos | Pueblos Africanos | Convencer a los consejos: 601 votos | Sale el barrio: los caídos vuelven en el acto |
+| Roma | Roma | Vencer al Prefecto y su guardia en la arena | Ruge el Coliseo: los de la casa corren y apuntan mejor |
+| Berlín | Comuna | Cortar la refrigeración hasta los 100 °C | Las cámaras marcan a todos los que atacan |
+| Londres | Albión | Aguantar la plaza doce campanadas | El dirigible bombardea donde se junta el ataque |
+
+Compuertas, espejos, amarras, turbinas, terminales, consejos y circuitos se operan manteniendo **E** al lado. Las terminales, los consejos y los circuitos se pueden recuperar.
+
 ### Bestias
 
 La unidad única de cada facción. Entra con la batalla ya empezada, con aviso a los dos lados, y no se repone.
@@ -140,7 +169,8 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 - **Los caudillos** pelean con los suyos cuando atacás una tierra libre. Si derrotás a uno y tomás su tierra, te quedás con 2 de cada recurso. Si cae y la tierra resiste, esa guarnición ya no se repone y no vuelve a tener jefe.
 - **Los pactos** duran 6 turnos. Se pueden romper, pero por 8 turnos nadie firma con vos.
 - **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo; la larga no tiene límite y gana el primero que llega a 18 territorios.
-- **El terreno** decide el mapa: costa, montaña, ciudad, desierto, selva, estepa o puerto. La hora y el clima cambian cada turno, y la ficha del territorio los dice antes de que ataques.
+- **Las capitales** que siguen en manos de su dueña se pelean en su ciudad, por etapas (ver Toma de una capital). Ahí la artillería del que defiende también tira andanadas.
+- **El terreno** decide el mapa de las demás: costa, montaña, ciudad, desierto, selva, estepa o puerto. La hora y el clima cambian cada turno, y la ficha del territorio los dice antes de que ataques.
 
 Las diez facciones tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos.
 
@@ -325,6 +355,8 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `ANA.js` es el nombre que tienen en el mapa todas las tierras libres juntas; `ZWE`, `ZWI`, `ZWM`, `ZWB` y `ZAN` son los cinco pueblos (`libre: true`), y `caudillos.js` dice de quién es cada tierra y quién la defiende. Una ficha puede tomar prestadas piezas de otra sigla (`presta`) y teñirlas (`tinte`): así comparten las armas `GEN` y las aeronaves `COM`. `derivar.js` arma una ficha a partir de otra: si trae sus propias `piezas`, usa sus propios modelos.
 - `src/battle/caudillos.js`: quién es el caudillo, su estandarte, lo que les da a los suyos y qué pasa cuando cae. `src/hud/caudillos.js`: su cara, su vida y sus marcas.
 - `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
+- `src/facciones/capitales.js`: qué se pelea en cada capital, su final y su defensa, solo datos. `src/battle/capital.js`: las reglas de la toma, las órdenes a los bots y el cierre. `src/hud/capital.js`: reloj, marcas y avisos.
+- `src/battle/capitales/<ciudad>.js`: el mapa de cada capital. `urbe.js` arma cuadras, fachadas, veredas y autos; `piezas.js`, el mobiliario; `mundo.js` pone el monumento, los edificios del fondo y los letreros; `final.js` anima lo que se opera y cada monumento.
 - `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
 - `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.
 - `src/fx/explosions.js`: explosiones según el arma (granada, cohete, obús, bomba, vehículo, avión) y el piso (tierra, nieve, agua, metal, piedra).

@@ -15,7 +15,7 @@ import { Y0 } from './capitales/urbe.js';
  * Lo que cae queda cerrado y da refuerzos a los dos. No hay desgaste por puntos: el que ataca pierde si se queda sin refuerzos.
  * Mientras tenga la sede, la ciudad se defiende sola cada tanto. Se mezcla con WarSystem; el estado vive en `war.cap`.
  */
-export const CAP = { gente: 0.9, tregua: 120, sangra: 2.6, ataca: 0.2, dueña: 0.1, afloja: 0.05, estorbo: 0.66 };
+export const CAP = { gente: 1.08, asegura: 40, tregua: 120, sangra: 2.6, ataca: 0.2, dueña: 0.1, afloja: 0.05, estorbo: 0.66 };
 const ETAPA = { A: 0, B: 0, C: 1, D: 1, E: 2 };
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _q = { x: 0, z: 0 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -26,7 +26,7 @@ export const TOMA = {
   _cv: new THREE.Vector3(), _cw: new THREE.Vector3(),
   _capInicio(M) {
     this._capSuelta(); const F = M.capital; if (!F) return; const D = CAPITAL[F], [A, Q] = bandos(), N = this.world.nav, Mo = this.world.monumento;
-    if (!this.ejer && !this.cond?.tickets) { const n = refuerzos(this.size) * (this.cond?.sab ?? 1); this.tickets[A] = Math.round(n * CAP.gente * (D.k ?? 1)); this.tickets[Q] = Math.round(n * 1.2); }
+    if (!this.ejer && !this.cond?.tickets) { const n = (refuerzos(this.size) + 12 * Math.max(0, this.size - 16)) * (this.cond?.sab ?? 1); this.tickets[A] = Math.round(n * CAP.gente * (D.k ?? 1)); this.tickets[Q] = Math.round(n * 1.2); }
     const S = (this.cap = { F, Q, A, D, etapa: 0, fase: 'etapas', T0: { ...this.tickets }, sitios: [], final: null, def: { D: D.defensa, prox: D.defensa.cada * 0.75, act: false, hasta: 0, avisado: false, k: 0, t2: 0 }, ordenT: 0, u: 0, k: 0, aps: [], g: new THREE.Group() });
     this.group.add(S.g); repara(Mo); for (const f of this.flags) { f.etapa = ETAPA[f.id]; f.cerrado = f.etapa !== 0; this._ponDueno(f, Q); }
     for (const s of D.final.sitios ?? []) {
@@ -58,8 +58,12 @@ export const TOMA = {
     const S = this.cap; if (!S) return;
     if (this.over) { S.u += dt; if (animate) this._capVe(dt); return; }
     if (!S.dicho && this.time > 2.5) { S.dicho = true; this._capAvisa('empieza'); }
-    if (S.fase === 'etapas') { const L = this.flags.filter((f) => f.etapa === S.etapa); if (L.length && L.every((f) => f.owner === S.A)) this._capAvanza(L); }
-    else this._capFinal(dt);
+    if (S.fase === 'etapas') {
+      const L = this.flags.filter((f) => f.etapa === S.etapa);
+      // el punto que se sostiene un rato queda asegurado: no hace falta tener los dos a la vez
+      if (L.length > 1) for (const f of L) { if (f.cerrado) continue; f.firme = f.owner !== S.A ? 0 : (f.firme ?? 0) + (f.contested || f.count[S.Q] > 0 ? 0 : dt); if (f.firme >= CAP.asegura) { f.cerrado = true; this._capAvisa('seguro', { punto: f }); for (const q of this.squads) if (q.goal === f.id) q.until = Math.min(q.until, this.time + this.rnd()); } }
+      if (L.length && L.every((f) => f.owner === S.A)) this._capAvanza(L);
+    } else this._capFinal(dt);
     if (this.over) return;
     this._capDefensa(dt); if ((S.ordenT -= dt) < 0) { S.ordenT = 0.5; this._capOrdenes(); } if (animate) this._capVe(dt);
   },
@@ -115,7 +119,7 @@ export const TOMA = {
     const S = this.cap, T = S.D.final, F = S.final;
     // con la sede tomada la ciudad se desangra: el final no se estira para siempre
     F.desde ??= this.time; if (this.time - F.desde > CAP.tregua && (F.sang = (F.sang ?? 0) - dt) < 0) { F.sang = CAP.sangra; this.tickets[S.Q] = Math.max(0, this.tickets[S.Q] - 1); }
-    for (const o of S.sitios) { o.ayuda = Math.max(0, (o.ayuda ?? 0) - dt); if ((o.vivo -= dt) < 0) { o.quien = o.vivo < -2.5 ? null : o.quien; if (!o.hecho && o.k > 0) o.k = Math.max(0, o.k - dt * CAP.afloja); } }
+    for (const o of S.sitios) { o.ayuda = Math.max(0, (o.ayuda ?? 0) - dt); if ((o.vivo -= dt) < 0) { o.quien = o.vivo < -2.5 ? null : o.quien; if (!o.hecho && o.k > 0) o.k = Math.max(0, o.k - dt * (T.tipo === 'llaves' ? 0.015 : CAP.afloja)); } }
     if (T.tipo === 'llaves') S.k = S.sitios.reduce((a, o) => a + (o.hecho ? 1 : o.k), 0) / S.sitios.length;
     else if (T.tipo === 'medidor') {
       const n = F.hechos, N = S.sitios.length, b = T.base ?? 0; F.v += (n * T.ritmo - (T.enfria ? (T.enfria * (N - n)) / N : 0)) * dt; F.v = clamp(F.v, b, T.meta); S.k = (F.v - b) / (T.meta - b);
@@ -250,7 +254,7 @@ export const TOMA = {
   /** Vuelo sobre la ciudad en el menú y al desplegar: por encima de los techos, siempre con el monumento a la vista. */
   _vueloCap(dt) {
     const cam = this.ctx.camera, S = this.cap, [mx, , mz] = S.D.final.mira; this._fo = (this._fo ?? 0.6) + dt * 0.022; const a = Math.PI + Math.sin(this._fo * 1.9) * 0.95, x = 22 + Math.cos(a) * 128, z = Math.sin(a) * 112;
-    if (S.vx !== x) { S.vx = x; S.vt = (S.vt ?? 0) - dt; if (S.vt < 0) { S.vt = 0.4; S.vy = Math.max(Y0 + 46, this._techo(_d.set(x, 0, z)) + 13); } } cam.position.set(x, this._foy = this._foy == null || Math.abs(this._foy - S.vy) > 60 ? S.vy : damp(this._foy, S.vy, 0.8, dt), z); cam.lookAt(mx * 0.72, 9, mz * 0.5); this._setFov(60);
+    if (S.vx !== x) { S.vx = x; S.vt = (S.vt ?? 0) - dt; if (S.vt < 0 || S.vy == null) { S.vt = 0.4; S.vy = Math.max(Y0 + 46, this._techo(_d.set(x, 0, z)) + 13); } } cam.position.set(x, this._foy = this._foy == null || Math.abs(this._foy - S.vy) > 60 ? S.vy : damp(this._foy, S.vy, 0.8, dt), z); cam.lookAt(mx * 0.72, 9, mz * 0.5); this._setFov(60);
   },
   /** Qué tan alto es lo que hay debajo de la cámara. */
   _techo(p) { const h = this.phys.raycast(_v.set(p.x, 160, p.z), _w.set(0, -1, 0), 200, this.phys.MASK.WORLD); return h?.hit ? h.point.y : Y0; },

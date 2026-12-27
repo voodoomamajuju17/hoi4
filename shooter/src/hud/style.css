@@ -87,7 +87,7 @@ kbd{font:600 .82rem/1 var(--f);background:rgba(241,243,238,.92);color:#151b1d;bo
 .rets .entra{animation:entra .32s ease-out}@keyframes entra{from{opacity:0;translate:0 1rem}}
 .opts{display:flex;gap:1.1rem 2rem;flex-wrap:wrap;align-items:start;z-index:1}[data-modo=suelta] .opts{padding:.95rem 1.1rem;background:rgba(19,26,29,.92);border-radius:.3rem}
 #bArmar{padding:.42rem .95rem;text-align:left;min-width:15rem}#bArmar span{display:grid}#bArmar b{font-weight:600;line-height:1.2}#bArmar small{font-size:.88rem;color:var(--dim)}#bArmar:after{content:"Cambiar";margin-left:auto;color:var(--mec);font-weight:600;padding-left:1rem}
-.maps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.6rem}
+.maps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.5rem}
 .map{position:relative;aspect-ratio:16/8.6;border-radius:.25rem;overflow:hidden;background:var(--n2)}.map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.75) brightness(.72);transition:filter .15s}.map b{position:absolute;left:0;right:0;bottom:0;padding:1.3rem .7rem .5rem;font:600 1.08rem/1.05 var(--fc);background:linear-gradient(0deg,rgba(8,13,15,.88),rgba(8,13,15,0))}
 .map:hover img{filter:none}.map[aria-pressed=true]{box-shadow:0 0 0 .16rem var(--n0),0 0 0 .34rem var(--me)}.map[aria-pressed=true] img{filter:none}
 :is(#bMundo,#bCamp){z-index:1;display:grid;align-content:start;gap:.8rem}:is(#bMundo,#bCamp)>p{font-size:1.05rem;color:#dde3dc}:is(#bMundo,#bCamp)>h2:not(:first-child){margin-top:.7rem}
@@ -221,7 +221,7 @@ ul.no{list-style:none;display:grid;gap:.5rem}ul.no li{display:grid;grid-template
 #caido{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:17vh;gap:.6rem;text-align:center;background:radial-gradient(ellipse at 50% 50%,rgba(60,6,4,0) 32%,rgba(50,5,3,.62) 100%)}#caido b{font:700 2.9rem/1 var(--fc)}#caido p{font-size:1.15rem}#caido small{font-size:1rem;color:#dfe5de}#caido .b{width:21rem;height:.45rem;background:rgba(0,0,0,.55)}#caido .b i{background:var(--mal)}#caido .b.sube i{background:var(--sun)}
 
 /* ---------- pantalla angosta (ventana chica) */
-@media(max-width:1180px){#menu .esc[data-modo=suelta]{grid-template-columns:21rem minmax(0,1fr) 21rem}#menu .esc[data-modo=mundo]{grid-template-columns:22rem minmax(0,1fr) 25rem}.maps{grid-template-columns:repeat(4,minmax(0,1fr))}.map{aspect-ratio:16/6}#tips{max-width:26rem}.barra{gap:1rem;padding:0 1.2rem}.gu .mt em{display:none}}
+@media(max-width:1180px){#menu .esc[data-modo=suelta]{grid-template-columns:21rem minmax(0,1fr) 21rem}#menu .esc[data-modo=mundo]{grid-template-columns:22rem minmax(0,1fr) 25rem}.maps{grid-template-columns:repeat(5,minmax(0,1fr))}.map{aspect-ratio:16/6}#tips{max-width:26rem}.barra{gap:1rem;padding:0 1.2rem}.gu .mt em{display:none}}
 @media(prefers-reduced-motion:reduce){.am,.fl.hot b,.rets .entra,#mun .tr .nu{animation:none}}
 
 /* ---------- táctil: lo que había, sin más trabajo */

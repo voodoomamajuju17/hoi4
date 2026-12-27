@@ -10,7 +10,7 @@ import { cara } from './caudillos.js';
 import { guarda } from './campana.js';
 import { nombreU, pasos, pronostico, silueta } from './ejercito.js';
 import { corto } from './menu.js';
-import { esc, may, pc, plu } from './util.js';
+import { esc, masGente, may, pc, plu } from './util.js';
 
 /** Guerra mundial en pantalla: menú, mapa con zoom, hoja del territorio, ataques y partes. Se mezcla con HudSystem. */
 const TERRENO = { costa: 'Costa', nieve: 'Montaña y nieve', ciudad: 'Ciudad en ruinas', desierto: 'Desierto', selva: 'Selva', estepa: 'Estepa', puerto: 'Puerto' };
@@ -31,7 +31,7 @@ const ESTRELLA = Array.from({ length: 10 }, (_, i) => { const a = (i * Math.PI) 
 let regla; const ancho = (t) => { regla ??= document.createElement('canvas').getContext('2d'); regla.font = '600 13.5px Saira,sans-serif'; return regla.measureText(t).width; };
 
 export const HUDMUNDO = {
-  _muInicio() { const G = guarda.lee('mundo'); this.G = G?.v === 1 ? repara(G) : null; this.enMundo = false; this.mu = { sel: null, desde: null, E: null, res: null }; this.largo = guarda.lee('largo') ?? 'corta'; },
+  _muInicio() { const G = guarda.lee('mundo'); this.G = G?.v === 1 ? masGente(repara(G)) : null; this.enMundo = false; this.mu = { sel: null, desde: null, E: null, res: null }; this.largo = guarda.lee('largo') ?? 'corta'; },
   _muGuarda() { guarda.pone('mundo', this.G); },
   _muDom() {
     return `<section id="mun" class="scr"><header class="barra gu"><div class="yo"></div><div class="mt"></div><div class="rec"></div><button class="ib" id="uMenu">Menú</button></header>

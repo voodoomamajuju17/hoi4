@@ -41,7 +41,7 @@ export class HudSystem {
 
   init(ctx) {
     this.ctx = ctx; this.war = ctx.get('war'); this.world = ctx.get('world');
-    this.sel = { map: this.world.map.id, ...parLeido(), skill: store.get('skill', 'veterano'), size: +store.get('size', 12), cls: store.get('cls', 'asalto'), spawn: 'base' };
+    this.sel = { map: this.world.map.id, ...parLeido(), skill: store.get('skill', 'veterano'), size: +store.get('tam', 20), cls: store.get('cls', 'asalto'), spawn: 'base' };
     if (!CLASSES[this.sel.cls]) this.sel.cls = 'asalto';
     this.touch = matchMedia('(pointer:coarse)').matches;
     this.screen = null; this.hitT = 0; this.notes = [];

@@ -119,7 +119,8 @@ export class WarSystem {
     if (K?.nivel) for (const t of dos) { const s = SKILL[skill], f = K.nivel[t]; this.niveles[t] = { ...s, sigma: s.sigma * f, react: s.react * f, dmg: s.dmg * (2 - f) ** 0.5 }; }
     this.cuenta = { mios: {}, propio: {} };
     this.time = 0; this.over = null; this.endT = 0;
-    this.tickets = { ...porBando((t) => J?.[t].tickets ?? MAX_TICKETS), ...K?.tickets };
+    const tope = Math.round((MAX_TICKETS * Math.max(1, size / 12) ** 0.7) / 10) * 10;                  // más gente a la vez, más refuerzos: que la batalla dure parecido
+    this.tickets = { ...porBando((t) => J?.[t].tickets ?? tope), ...K?.tickets };
     this.held = porBando(0); this.bleed = porBando(0); this.sis = porBando((t) => sistemaDe(t, this));
     for (const t of dos) { const b = FACCIONES[t].brillo; this.brilla(t, b.soldado, b.vehiculo, b.armas); }
     const me = this.me;
@@ -320,7 +321,7 @@ export class WarSystem {
     let best = null, bd = Math.hypot(B.x - G.x, B.z - G.z) * 0.95;
     for (const f of this.flags) {
       if (f.owner !== b.team || f.count[other(b.team)] > 0) continue;
-      const d = Math.hypot(f.x - G.x, f.z - G.z);
+      const d = Math.hypot(f.x - G.x, f.z - G.z); if (this.cap && b.team === this.cap.Q && f !== G && d < 45) continue;       // en su ciudad no brotan pegados a la pelea
       if (d < bd) { bd = d; best = f; }
     }
     const p = { x: 0, z: 0 };
