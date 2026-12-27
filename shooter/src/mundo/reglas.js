@@ -15,7 +15,7 @@ export const BATALLA = { costa: 'estrecho', nieve: 'paso', ciudad: 'punta', desi
 const URBANO = new Set(['ciudad', 'puerto']);
 export const ORDENES = 4, TURNOS = 25, DOMINIO = 18, PACTO = 6, ANA = 'ANA';
 /** Lo que cuesta cada cosa: industria, gente y combustible. */
-export const PRECIO = { inf: [1, 3, 0], mot: [3, 2, 0], tan: [5, 1, 1], art: [4, 1, 0], avi: [5, 1, 2], flo: [6, 1, 1], bun: [4, 0, 0], aa: [3, 0, 0], fab: [9, 0, 0], hos: [5, 2, 0] };
+export const PRECIO = { inf: [1, 3, 0], mot: [3, 2, 0], tan: [5, 1, 1], art: [4, 1, 0], avi: [5, 1, 2], flo: [6, 1, 1], uni: [9, 2, 2], bun: [4, 0, 0], aa: [3, 0, 0], fab: [9, 0, 0], hos: [5, 2, 0] };
 export const EDIFICIOS = { fab: { n: 'Fábrica', d: '+2 de industria por turno', max: 1 }, hos: { n: 'Hospital', d: 'Salva a la mitad de la infantería que cae acá o al lado', max: 1 } };
 export const RECURSO = ['industria', 'gente', 'combustible'];
 
@@ -78,6 +78,9 @@ const guardia = (G, k, de) => { const E = { ...G.T[k].E }; if (G.T[k].d === 'NAS
 const guarnicion = (D, capital) => (capital ? copia({ inf: 3, mot: 1, tan: 1, art: 1, bun: 1 }) : copia({ inf: D.g > 1 ? 2 : 1, tan: D.i >= 2 ? 1 : 0, art: D.i >= 3 || D.c >= 3 ? 1 : 0 }));
 const anarquia = (D) => copia({ inf: 1 + Math.min(3, D.g), mot: 1, art: D.i ? 1 : 0, tan: D.i > 1 ? 1 : 0, bun: 1 + (URBANO.has(D.t) ? 1 : 0) });
 
+/** Una guerra guardada antes de las unidades únicas: le faltan casilleros. */
+export function repara(G) { for (const B of [G?.asalto, G?.mia]) if (B) { B.E = copia(B.E); B.D = copia(B.D); } if (G?.T) for (const k in G.T) G.T[k].E = copia(G.T[k].E); return G; }
+
 export function nueva(yo, { skill = 'veterano', size = 12, larga = false } = {}, rnd = Math.random) {
   const G = { v: 1, yo, skill, size, max: larga ? 0 : TURNOS, turno: 1, fase: 'ordenes', T: {}, F: {}, pactos: {}, asalto: null, cola: [], parte: [], fin: null, ordenes: ORDENES, tot: { batallas: 0, ganadas: 0, peleadas: 0, tomados: 0, perdidos: 0 } };
   const cap = new Set(); for (const D of MAPA) {
@@ -98,8 +101,10 @@ export function puedeReclutar(G, k, u, t = G.yo) {
   const T = G.T[k]; if (T.d !== t || !alcanza(G, t, costo(t, u))) return false;
   if (u in EDIFICIOS) return !T[u];
   if (u in OBRAS) return T.E[u] < OBRAS[u].max && !(T.o?.[u] >= 1);
-  const Q = tropas(G, t); return Q.n < Q.tope && (T.n ?? 0) < cupo(G, k) && cuantas(T.E) < PLAZAS && T.E[u] < UNIDADES[u].max && (u !== 'flo' || !!DATO[k].costa);
+  const Q = tropas(G, t); return Q.n < Q.tope && (T.n ?? 0) < cupo(G, k) && cuantas(T.E) < PLAZAS && T.E[u] < UNIDADES[u].max && (u !== 'flo' || !!DATO[k].costa) && (u !== 'uni' || !conUnica(G, t));
 }
+/** Dónde tiene una facción su unidad única, si la tiene. */
+export const conUnica = (G, t = G.yo) => suyos(G, t).find((k) => G.T[k].E.uni > 0) ?? null;
 export function reclutar(G, k, u, t = G.yo) {
   if (!puedeReclutar(G, k, u, t)) return false; const T = G.T[k]; paga(G, t, costo(t, u));
   if (u in EDIFICIOS) T[u] = 1; else if (u in OBRAS) { T.E[u]++; (T.o ??= {})[u] = 1; }
@@ -123,8 +128,8 @@ export function traba(G, a, b, E, t = G.yo) {
   if (pacto(G, t, G.T[b].d)) return 'Hay un pacto'; if (nafta(E) > G.F[t].r[2]) return 'Falta combustible';
   if (E.flo && cuantas(E) === E.flo) return 'La flota sola no toma un territorio'; return null;
 }
-/** Atacar gasta combustible: uno por cada blindado y cada aviación. */
-export const nafta = (E) => (E.tan ?? 0) + (E.avi ?? 0);
+/** Atacar gasta combustible: uno por cada blindado, cada aviación y la unidad única. */
+export const nafta = (E) => (E.tan ?? 0) + (E.avi ?? 0) + (E.uni ?? 0);
 const saca = (G, k, E) => { const T = G.T[k]; for (const u in UNIDADES) { const n = E[u] ?? 0; T.E[u] -= n; if (T.r?.[u]) T.r[u] = Math.min(T.r[u], T.E[u]); } };
 const mete = (G, k, E, quieta = true) => { const T = G.T[k]; for (const u in UNIDADES) { const n = E[u] ?? 0; T.E[u] += n; if (quieta && n) (T.m ??= {})[u] = (T.m[u] ?? 0) + n; } };
 
@@ -173,7 +178,7 @@ function cierra(G, B, R) {
   if (R.gana) anota(G, 'toma', { t: por, de: contra, k: a }); G.pactos && _final(G); return { gana: R.gana, k: a, L };
 }
 /** Lo que entra de `E` en un ejército sin pasarse de los topes. */
-function entra(Q, E, costa) { const r = vacio(); let n = PLAZAS - cuantas(Q); for (const u of ['tan', 'avi', 'art', 'inf', 'mot', 'flo']) { if (u === 'flo' && !costa) continue; const x = lim(Math.min(E[u] ?? 0, UNIDADES[u].max - Q[u]), 0, n); r[u] = x; n -= x; } return r; }
+function entra(Q, E, costa) { const r = vacio(); let n = PLAZAS - cuantas(Q); for (const u of ['uni', 'tan', 'avi', 'art', 'inf', 'mot', 'flo']) { if (u === 'flo' && !costa) continue; const x = lim(Math.min(E[u] ?? 0, UNIDADES[u].max - Q[u]), 0, n); r[u] = x; n -= x; } return r; }
 
 /* ---------------------------------------------------------------- pactos */
 
@@ -258,7 +263,7 @@ function _ataque(G, t, rnd) {
       const E = tropa(L), otro = VEC[a].some(([x, w]) => x !== b && G.T[x].d !== t && G.T[x].d !== ANA && enemigo(G, t, G.T[x].d) && (!w || porMar(G, G.T[x].d, G.T[x].E)));
       if (!DATO[b].costa || (!mar && !DATO[b].costa)) E.flo = 0; const queda = cuantas(G.T[a].E) - cuantas(E); let deja = Math.max(0, (otro ? 2 : 1) - queda);
       for (const u of ['inf', 'art', 'mot']) while (deja > 0 && E[u] > (u === 'inf' ? 1 : 0)) { E[u]--; deja--; }
-      while (nafta(E) > X.r[2]) { if (E.avi) E.avi--; else E.tan--; } if (cuantas(E) - E.flo < 2) continue;
+      while (nafta(E) > X.r[2]) { if (E.avi) E.avi--; else if (E.tan) E.tan--; else E.uni--; } if (cuantas(E) - E.flo < 2) continue;
       const p = tantea(G, a, b, E, t); if (p < pide) continue; const w = ganas(G, t, b) * p * (P ? 0.7 : 1) * (0.85 + 0.3 * rnd()) * (q === G.yo ? { recluta: 0.55, veterano: 0.75, elite: 1 }[G.skill] : 1); if (w > (m?.w ?? 0)) m = { w, a, b, E, P, q };
     }
   }
@@ -281,6 +286,8 @@ function _prepara(G, t, rnd) {
   if (X.r[0] >= 13 && rnd() < 0.5) { const k = S.filter((q) => puedeReclutar(G, q, 'fab', t) && peligro(G, q, t) < fuerza(G.T[q].E, mapaDe(q), true)).sort((a, b) => DATO[b].i - DATO[a].i)[0]; if (k) reclutar(G, k, 'fab', t); }
   const P = _plan(G, t, rnd), W0 = { ...F[t].gusta, flo: 0 }, mete1 = (k, W) => { const E = G.T[k].E, u = Object.keys(W).filter((q) => W[q] > 0 && puedeReclutar(G, k, q, t)).sort((a, b) => W[b] / (1 + E[b]) - W[a] / (1 + E[a]))[0]; return !!u && reclutar(G, k, u, t); };
   const flota = P?.mar && t !== 'HSN' && !G.T[P.a].E.flo; if (flota) reclutar(G, P.a, 'flo', t);
+  // la unidad única, cuando la guerra ya está en marcha
+  if (P && G.turno >= 3 && rnd() < 0.5) reclutar(G, P.a, 'uni', t);
   // primero lo que está en peligro, después la punta de lanza, y lo que sobre donde entre
   const pide = S.map((k) => [k, peligro(G, k, t) / fuerza(guardia(G, k), mapaDe(k), true)]).filter((x) => x[1] > 0.95 && cuantas(G.T[x[0]].E) < 6).sort((a, b) => b[1] * valor(b[0]) - a[1] * valor(a[0])).slice(0, 2); for (const [k] of pide) for (let i = 0; i < 2; i++) mete1(k, { ...W0, inf: W0.inf + 1 });
   if (P) { while (mete1(P.a, W0)); for (const [k, mar] of VEC[P.a]) if (!mar && G.T[k].d === t) while (mete1(k, W0)); }

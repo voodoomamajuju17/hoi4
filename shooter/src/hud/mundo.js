@@ -1,10 +1,10 @@
 import { SKILL } from '../battle/bots.js';
 import { UNIDADES, OBRAS, TODO, PLAZAS, vacio, tropa, cuantas } from '../battle/ejercito.js';
 import { FACCIONES, El, de, plural } from '../facciones/index.js';
-import { ANA, cieloDe, DATO, DOMINIO, EDIFICIOS, F, IDS, PACTO, RECURSO, TURNOS, atacar, condiciones, costo, cupo, delegar, devolver, integrar, integrarCuesta, interes, libre, meta, mover, nafta, nueva, pacto, peleada, pronostico as suerte, proponer, puedeDevolver, puedeIntegrar, puedeReclutar, reclutar, renta, romper, sigue, tabla, tantea, terminar, traba, tropas, vecinos } from '../mundo/reglas.js';
+import { ANA, cieloDe, DATO, DOMINIO, EDIFICIOS, F, IDS, PACTO, RECURSO, TURNOS, atacar, condiciones, costo, cupo, delegar, devolver, integrar, integrarCuesta, interes, libre, meta, mover, nafta, nueva, pacto, peleada, pronostico as suerte, proponer, puedeDevolver, puedeIntegrar, puedeReclutar, reclutar, renta, repara, romper, sigue, tabla, tantea, terminar, traba, tropas, vecinos } from '../mundo/reglas.js';
 import { MAPA } from '../mundo/mapa.js';
 import { guarda } from './campana.js';
-import { pasos, pronostico, silueta } from './ejercito.js';
+import { nombreU, pasos, pronostico, silueta } from './ejercito.js';
 
 /** Guerra mundial en pantalla: menú, mapa con zoom, hoja del territorio, ataques y partes. Se mezcla con HudSystem. */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -20,7 +20,7 @@ const X0 = -268, Y0 = -142, W0 = 536, H0 = 250;
 const ESTRELLA = Array.from({ length: 10 }, (_, i) => { const a = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 ? 13 : 22; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ');
 
 export const HUDMUNDO = {
-  _muInicio() { const G = guarda.lee('mundo'); this.G = G?.v === 1 ? G : null; this.enMundo = false; this.mu = { sel: null, desde: null, E: null, res: null }; this.largo = guarda.lee('largo') ?? 'corta'; },
+  _muInicio() { const G = guarda.lee('mundo'); this.G = G?.v === 1 ? repara(G) : null; this.enMundo = false; this.mu = { sel: null, desde: null, E: null, res: null }; this.largo = guarda.lee('largo') ?? 'corta'; },
   _muGuarda() { guarda.pone('mundo', this.G); },
   _muDom() {
     return `<section id="mun" class="scr"><div class="mapa"><svg aria-label="Mapa del mundo"></svg><div class="cab"><h1></h1><p></p></div><div class="zo"><button data-z="1" aria-label="Acercar">+</button><button data-z="-1" aria-label="Alejar">−</button><button data-z="0" aria-label="Ver todo el mundo">◯</button></div></div>
@@ -126,7 +126,7 @@ export const HUDMUNDO = {
   _muFicha(G, k) { const D = DATO[k], T = G.T[k], r = [D.i + (T.fab ? 2 : 0), D.g, D.c]; return `<h2 class="gr">${D.n}</h2><p class="fi"><i style="background:${color(T.d)}"></i>${T.d === G.yo ? 'Tuyo' : FACCIONES[T.d].name}${T.cap === T.d ? ', capital' : ''}. ${TERRENO[D.t]}${cieloDe(G, k) ? ', este turno ' + cieloDe(G, k).en.toLowerCase() : ''}. <span class="cst">${cuesta(r) || 'No da recursos'}</span></p>`; },
   _muMio(G, k) {
     const T = G.T[k], yo = G.yo, L = libre(G, k), n = cuantas(T.E), nl = cuantas(L), q = tropas(G), falta = q.n >= q.tope ? `Ya sostenés ${q.tope} tropas, el máximo. Con más territorios entran más.` : n >= PLAZAS ? 'No entra más tropa acá.' : (T.n ?? 0) >= cupo(G, k) ? 'Este turno no se recluta más acá.' : `Acá podés reclutar ${plu(cupo(G, k) - (T.n ?? 0), 'unidad', 'unidades')} más este turno.${yo === 'FCU' ? '' : ' Lo que reclutás se mueve recién el que viene.'}`;
-    const fila = (u) => (u === 'flo' && !DATO[k].costa ? '' : `<div class="fu"><span class="q">${silueta(u)}<b>${TODO[u].n}</b><small class="cst">${cuesta(costo(yo, u))}</small></span>${pasos({ r: u }, T.E[u], puedeDevolver(G, k, u), puedeReclutar(G, k, u))}</div>`);
+    const fila = (u) => (u === 'flo' && !DATO[k].costa ? '' : `<div class="fu"><span class="q">${silueta(u)}<b>${nombreU(u, yo)}</b><small class="cst">${cuesta(costo(yo, u))}</small></span>${pasos({ r: u }, T.E[u], puedeDevolver(G, k, u), puedeReclutar(G, k, u))}</div>`);
     const obra = (u) => `<button class="co" data-ob="${u}" ${puedeReclutar(G, k, u) ? '' : 'disabled'} aria-pressed="${!!T[u]}"><b>${EDIFICIOS[u].n}</b><i class="cst">${T[u] ? 'lista' : cuesta(costo(yo, u))}</i><span>${EDIFICIOS[u].d}</span></button>`;
     return `${this._muFicha(G, k)}<div class="pla uno"><div class="ca"><span>${falta}</span><b>${n}<small>de ${PLAZAS}</small></b></div>${Object.keys(UNIDADES).map(fila).join('')}${Object.keys(OBRAS).map(fila).join('')}</div>
       <h3>Desde acá <small>${nl ? plu(nl, 'unidad lista', 'unidades listas') : 'nadie listo para moverse'}</small></h3><div class="chs ds">${vecinos(k).map(([x, mar]) => this._muDestino(G, k, x, mar, L)).join('')}</div><div class="cos">${Object.keys(EDIFICIOS).map(obra).join('')}</div>`;
@@ -150,7 +150,7 @@ export const HUDMUNDO = {
     const a = M.desde, b = M.sel, yo = G.yo, T = G.T[b], mio = T.d === yo, L = libre(G, a), E = M.E, mar = vecinos(a).find((x) => x[0] === b)?.[1], no = traba(G, a, b, E), p = !mio && cuantas(E) ? tantea(G, a, b, E) : 0, na = nafta(E), U = Object.keys(UNIDADES).filter((u) => L[u] || (!mio && T.E[u])), D = { ...T.E };
     if (T.d === 'NAS' && DATO[b].t === 'nieve') D.bun = Math.min(3, D.bun + 1);
     me.textContent = 'Volver'; go.textContent = mio ? 'Mover' : 'Atacar'; go.disabled = !!no || !G.ordenes; if (!mio) { del.hidden = false; del.disabled = go.disabled; }
-    const fila = (u) => `<div class="fu"><span class="q">${silueta(u)}<b>${TODO[u].n}</b><small>${UNIDADES[u] ? `${L[u]} ${L[u] === 1 ? 'lista' : 'listas'}` : ''}</small></span>${UNIDADES[u] ? pasos({ e: u }, E[u], E[u] > 0, E[u] < L[u]) : '<span></span>'}${mio ? '' : `<b class="el">${D[u] || 0}</b>`}</div>`;
+    const fila = (u) => `<div class="fu"><span class="q">${silueta(u)}<b>${E[u] || L[u] ? nombreU(u, yo) : nombreU(u, T.d)}</b><small>${UNIDADES[u] ? `${L[u]} ${L[u] === 1 ? 'lista' : 'listas'}` : ''}</small></span>${UNIDADES[u] ? pasos({ e: u }, E[u], E[u] > 0, E[u] < L[u]) : '<span></span>'}${mio ? '' : `<b class="el">${D[u] || 0}</b>`}</div>`;
     return `<h2 class="gr">${mio ? `Mover a ${DATO[b].n}` : `Atacar ${DATO[b].n}`}</h2><p>Salen de ${DATO[a].n}${mar ? ', por mar' : ''}. ${mio ? `Allá hay ${plu(cuantas(T.E), 'unidad', 'unidades')} y entran ${PLAZAS}.` : `${TERRENO[DATO[b].t]}${cieloDe(G, b) ? ', ' + cieloDe(G, b).en.toLowerCase() : ''}. Si ganás, los que queden se instalan ahí; si perdés, vuelven.`}</p>
       <div class="pla tr un"><div class="ca"><span></span><b>Van<small>${cuantas(E)}</small></b>${mio ? '' : `<b class="el">Ellos<small>${cuantas(T.E)}</small></b>`}</div>${U.map(fila).join('')}${mio ? '' : Object.keys(OBRAS).filter((u) => D[u]).map(fila).join('')}</div>
       ${no ? `<p class="av">${esc(no)}.</p>` : mio ? '' : `<p>Si peleás como uno más, viene ${pronostico(p)}: ${pc(p)} de ganar.${na ? ` Gasta ${na} de combustible.` : ''}${T.d === 'ZAL' && (E.tan || E.mot || E.avi) && cuantas(E) > 1 ? ' La Rotura te va a dejar un vehículo en el camino.' : ''}</p>`}${!mio && cuantas(L) === cuantas(E) && cuantas(G.T[a].E) === cuantas(E) ? `<p class="av">${DATO[a].n} queda sin nadie que lo cuide.</p>` : ''}${mio ? '' : `<div class="chs"><button data-inf="1"><i style="background:${color(T.d)}"></i>Ver ${DATO[b].n}</button></div>`}`;
@@ -170,7 +170,7 @@ export const HUDMUNDO = {
     if (k && M.sel && !M.desde && G.T[M.sel].d === G.yo && k !== M.sel && G.T[k].d !== G.yo && vecinos(M.sel).some((x) => x[0] === k) && cuantas(libre(G, M.sel)) && !pacto(G, G.yo, G.T[k].d)) return this._muDesde(M.sel, k);
     M.desde = null; M.sel = k && k !== M.sel ? k : null; this.ctx.get('audio').ui?.('hitmarker', 0.35); this._muVe();
   },
-  _muDesde(a, b) { const G = this.G, L = libre(G, a), E = { ...vacio(), ...L }, mio = G.T[b].d === G.yo, mar = vecinos(a).find((x) => x[0] === b)?.[1]; if (!DATO[b].costa || (mio && !mar)) E.flo = 0; if (mio) { let n = PLAZAS - cuantas(G.T[b].E); for (const u in UNIDADES) { E[u] = Math.min(E[u], n, UNIDADES[u].max - G.T[b].E[u]); n -= E[u]; } } while (!mio && nafta(E) > G.F[G.yo].r[2]) { if (E.avi) E.avi--; else E.tan--; } this.mu.desde = a; this.mu.sel = b; this.mu.E = E; this._muVe(); },
+  _muDesde(a, b) { const G = this.G, L = libre(G, a), E = { ...vacio(), ...L }, mio = G.T[b].d === G.yo, mar = vecinos(a).find((x) => x[0] === b)?.[1]; if (!DATO[b].costa || (mio && !mar)) E.flo = 0; if (mio) { let n = PLAZAS - cuantas(G.T[b].E); for (const u in UNIDADES) { E[u] = Math.min(E[u], n, UNIDADES[u].max - G.T[b].E[u]); n -= E[u]; } } while (!mio && nafta(E) > G.F[G.yo].r[2]) { if (E.avi) E.avi--; else if (E.tan) E.tan--; else E.uni--; } this.mu.desde = a; this.mu.sel = b; this.mu.E = E; this._muVe(); },
   _muClic(e) {
     const b = e.target.closest('[data-ve],button'), G = this.G, M = this.mu; if (!b || b.disabled) return; const D = b.dataset, hecho = (ok) => { if (ok === false) return; this._muGuarda(); this.ctx.get('audio').ui?.('hitmarker', 0.5); this._muVe(); };
     if (D.rom && this._muSeg !== D.rom) { this._muSeg = D.rom; return this._muVe(); } this._muSeg = null;

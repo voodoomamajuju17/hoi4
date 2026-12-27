@@ -35,6 +35,8 @@ const CAP_R = 14, MAX_TICKETS = 250;
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _o = new THREE.Vector3(), _q = new THREE.Quaternion(), _Z = new THREE.Vector3(0, 0, -1);
 
 const _POLVO = new THREE.Color(0.3, 0.25, 0.18);
+/** Cuánto de la explosión pasa a través de una pared: solo la artillería de las bestias. */
+const PASA = { 'Dragón del Canal': 0.7, Leviatán: 0.45 };
 const EXPLOTA = new Set(['Mina', 'Carga adhesiva', 'Granada', 'Cañón', 'Cohete', 'Explosión', 'Vehículo', 'Artillería', 'Andanada naval', 'Bomba', 'Misil', 'Leviatán', 'Dragón del Canal', 'Onagro', 'Mazazo']);
 const CLASE = { avion: Avion, mg: Fija, aa: Fija, obus: Fija };
 /** Por proyectil: con qué nombre mata y qué explosión hace. */
@@ -487,8 +489,8 @@ export class WarSystem {
       _w.copy(s.pos); _w.y += 1;
       const d = _w.distanceTo(pos);
       if (d > r * 1.15) continue;
-      if (d > 1.6 && !P.lineOfSight(_o, _w, P.MASK.WORLD)) continue;
-      this.hurt(s, dmg * (s === owner ? 0.4 : 1) * Math.pow(1 - d / (r * 1.25), 0.8) * (dmg > 250 ? 0.8 : 1.25), owner, o.how ?? 'Explosión', false, pos);
+      let tapa = 1; if (d > 1.6 && !P.lineOfSight(_o, _w, P.MASK.WORLD)) { tapa = PASA[o.how] ?? 0; if (!tapa) continue; }
+      this.hurt(s, dmg * tapa * (s === owner ? 0.4 : 1) * Math.pow(1 - d / (r * 1.25), 0.8) * (dmg > 250 ? 0.8 : 1.25), owner, o.how ?? 'Explosión', false, pos);
     }
     if (o.vehicleBoom) return;
     for (const v of this.vehicles) {

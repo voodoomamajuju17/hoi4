@@ -266,9 +266,20 @@ export const BESTIARIO = {
     if (this._fuego.some((q) => q.bestia === E)) return; if (E.v) E.v.alza = 0;
     if (!E.lista) { E.carga += dt; if (E.carga < F.cada) return; E.carga = F.cada; E.lista = true; E.esperaJ = mio ? 18 : 1 + this.rnd() * 3; if (mio) this._bestiaAvisa(E, 'lista'); }
     if ((E.esperaJ -= dt) > 0) return; E.esperaJ = 2;
-    let b = this.blancoObus(E.ojo, E.t); const O = this.world.map.bases[E.t];
+    let b = this._bestiaBlanco(E) ?? this.blancoObus(E.ojo, E.t); const O = this.world.map.bases[E.t];
     if (!b && (E.nadie = (E.nadie ?? 0) + 1) > 6) { const f = this.flags.filter((q) => q.owner !== E.t && q.count[E.t] === 0).sort((p, q) => Math.hypot(p.x - O.x, p.z - O.z) - Math.hypot(q.x - O.x, q.z - O.z))[0]; if (f) b = f; }
-    if (!b) return; E.nadie = 0; const e = 3 + this.niveles[E.t].sigma * 110; this.bestiaTira({ x: b.x + (this.rnd() - 0.5) * 2 * e, z: b.z + (this.rnd() - 0.5) * 2 * e }, E.t, E.quien);
+    if (!b) return; E.nadie = 0; const e = 1.5 + this.niveles[E.t].sigma * 60; this.bestiaTira({ x: b.x + (this.rnd() - 0.5) * 2 * e, z: b.z + (this.rnd() - 0.5) * 2 * e }, E.t, E.quien);
+  },
+  /** Donde haya más gente del otro bando junta y quieta, que alguien esté viendo, y sin los propios abajo. */
+  _bestiaBlanco(E) {
+    const R = Math.max(E.F.fuego.T.r, E.F.fuego.T.radio) * 0.9, el = this.soldiers.filter((s) => s.alive && s.team !== E.t && !(s.vehicle?.def.fly)), yo = this.soldiers.filter((s) => s.alive && s.team === E.t), C = this.vehicles.filter((v) => v.alive && !v.def.fly && v.team && v.team !== E.t && v.viva); let b = null, bs = 1.7;
+    for (const s of el) {
+      if (!(s.spotted > this.time) && !yo.some((q) => Math.hypot(q.pos.x - s.pos.x, q.pos.z - s.pos.z) < 75)) continue;
+      let n = 0; for (const q of el) { const d = Math.hypot(q.pos.x - s.pos.x, q.pos.z - s.pos.z); if (d < R) n += (1 - (d / R) * 0.4) * (Math.hypot(q.vel?.x ?? 0, q.vel?.z ?? 0) > 2.5 ? 0.45 : 1); }
+      for (const v of C) if (Math.hypot(v.pos.x - s.pos.x, v.pos.z - s.pos.z) < R) n += v.pesado ? 1.2 : 0.6; for (const q of yo) if (Math.hypot(q.pos.x - s.pos.x, q.pos.z - s.pos.z) < R + 5) n -= q.isPlayer ? 6 : 1.1;
+      if (n > bs) { bs = n; b = { x: s.pos.x, z: s.pos.z }; }
+    }
+    return b;
   },
   /** ¿La artillería del jugador está esperando que le digan dónde? */
   get bestiaLista() { const E = this.bestias?.[this.me.team]; return E?.fase === 'activa' && E.lista ? E : null; },
@@ -277,6 +288,7 @@ export const BESTIARIO = {
     E.lista = false; E.carga = 0; if (v) { v.apunta = Math.atan2(-(pos.x - v.pos.x), -(pos.z - v.pos.z)); v.alza = v.F.tipo === 'barco' ? 0.24 : v.P.sube ? 0.2 : 0.75; }
     if (team === this.me.team && !quien) { this._radioT = -9; this._contesta('artilleria'); }
     this._fuego.push({ T, bestia: E, mar: !v, team, quien: quien ?? this.me, x: pos.x, z: pos.z, y: this.world.floor(pos.x, pos.z), t: T.t, n: T.n });
+    E.aro = { x: pos.x, z: pos.z, r: Math.max(T.r, T.radio), colosal: T.colosal, hasta: this.time + T.t + T.n * (T.pausa[0] + T.pausa[1] / 2) + (T.colosal ? 1.6 : 1) };
     if (T.colosal) this.sound('bocina', null); this._bestiaAvisa(E, 'tira', { x: pos.x, z: pos.z }); return true;
   },
   _bestiaSalva(E) { if (E.lejos && --E.salvas <= 0) { E.fase = 'cayo'; E.cayoT = -99; this._bestiaAvisa(E, 'agota'); } },

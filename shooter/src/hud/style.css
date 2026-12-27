@@ -105,13 +105,14 @@ h2{font:600 19px/1.2 var(--f);margin-bottom:9px}
 #eco{display:flex;gap:16px;font-size:13px;line-height:1.2;color:#e6e9e2;text-shadow:0 1px 3px #000}
 #eco div{width:178px}#eco .b{position:relative;height:5px;background:rgba(0,0,0,.5);margin-top:3px;border-radius:1px}
 #eco .b i{position:absolute;left:0;top:0;bottom:0;border-radius:1px}#eco .b s{position:absolute;top:-1px;bottom:-1px;width:2px;background:#fff}
-#eco>:last-child{text-align:right}#eco .over{color:#ffc36b;font-weight:600}
+#eco>:last-child{text-align:right}
+#bes{display:flex;gap:16px;font:600 14px/1.15 var(--f);text-shadow:0 1px 3px #000}#bes[hidden]{display:none}#bes>div{width:178px}#bes>:last-child{text-align:right}#bes .b{height:6px;background:rgba(0,0,0,.55);margin-top:3px;border-radius:1px}#bes .b i{display:block;height:100%;background:var(--c);border-radius:1px}#bes>:last-child i{margin-left:auto}#bes .ca{height:3px;margin-top:2px}#bes .ca[hidden]{display:none}#bes .ca i{background:#d8dcd2}#bes .ca.ya i{background:#ffcf6b}#eco .over{color:#ffc36b;font-weight:600}
 #banner{position:absolute;top:122px;left:50%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .3s;font:600 24px/1.2 var(--f);text-shadow:0 2px 10px #000,0 0 3px #000;width:min(90vw,700px)}
 #banner small{display:block;font-weight:400;font-size:16px;color:#e4e8e0}
 #reloj{position:absolute;top:92px;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:10px;white-space:nowrap;text-shadow:0 1px 4px #000;font-size:15px}#reloj[hidden]{display:none}
 #reloj b{font:700 24px/1 var(--fc);font-variant-numeric:tabular-nums}#reloj.ya b{color:#ff6a4d;font-size:30px}
 body.touch #prompt kbd{display:none}
-#reloj:not([hidden])~#banner{top:136px}body.touch #reloj:not([hidden])~#banner{top:108px}
+#reloj:not([hidden])~#banner{top:136px}#top:has(#bes:not([hidden]))~#banner{top:150px}body.touch #top:has(#bes:not([hidden]))~#banner{top:132px}body.touch #bes{font-size:12.5px}body.touch #bes>div{width:120px}body.touch #reloj:not([hidden])~#banner{top:108px}
 #hud.cine>:not(#banner){display:none!important}#hud.cine #banner{top:12vh;font-size:40px}
 body.touch #reloj{top:74px;font-size:13px}body.touch #reloj b{font-size:19px}
 #feed{position:absolute;right:max(14px,env(safe-area-inset-right));top:14px;display:flex;flex-direction:column;gap:3px;align-items:flex-end;font-size:14px}
@@ -210,7 +211,7 @@ body.touch #top .tk{font-size:26px;min-width:44px}body.touch .fl{width:28px;heig
 body.touch #right{top:62px}
 /* vertical en el teléfono: los marcadores arriba, el mapa y el arma debajo */
 @media(max-width:560px){body.touch #top{left:12px;transform:none;align-items:flex-start}body.touch #top .t{gap:8px}body.touch #top .tk{min-width:0}body.touch #eco{gap:12px}
-body.touch #left{top:76px}body.touch #right{top:76px}body.touch #banner{top:232px}#end .panel,#score .panel{padding:14px 12px}td,th{padding:2px 5px}td:first-child,th:first-child{min-width:96px}}
+body.touch #bes{gap:12px}body.touch #left{top:76px}body.touch #right{top:76px}body.touch #banner{top:232px}body.touch #esc{top:242px}body.touch #radio{top:206px;left:64%;width:66vw}body.touch #top:has(#bes:not([hidden]))~:is(#left,#right){top:112px}body.touch #top:has(#bes:not([hidden]))~#banner{top:268px}body.touch #top:has(#bes:not([hidden]))~#esc{top:278px}body.touch #top:has(#bes:not([hidden]))~#radio{top:242px}#end .panel,#score .panel{padding:14px 12px}td,th{padding:2px 5px}td:first-child,th:first-child{min-width:96px}}
 @media(max-height:480px){body.touch #right{top:10px;right:96px}.cl span{display:none}.cl[aria-pressed=true] span{display:inline}}
 @media(max-width:1100px){body:not(.touch) #kit{flex-wrap:wrap;justify-content:flex-end;max-width:52vw}}
 @media(max-height:780px){#menu h1{font-size:38px}#menu .in{gap:9px;padding-top:12px}#menu .map{padding:6px 12px}#menu .maps{gap:4px}#menu .side{padding:6px 4px 8px}#menu .side svg{width:28px;height:28px}#menu h2{margin-bottom:4px}}

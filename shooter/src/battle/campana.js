@@ -21,7 +21,7 @@ export const FRENTES = {
 };
 const IDS = Object.keys(FRENTES);
 /** Lo que cuesta cada unidad y cada obra, en suministros. */
-export const PRECIO = { inf: 2, mot: 3, tan: 4, art: 3, avi: 4, flo: 5, bun: 3, aa: 2 };
+export const PRECIO = { inf: 2, mot: 3, tan: 4, art: 3, avi: 4, flo: 5, uni: 9, bun: 3, aa: 2 };
 export const COMPRAS = {
   entrenar: { n: 'Adiestramiento', costo: 4, d: 'Los tuyos apuntan y reaccionan mejor por el resto de la guerra' },
   infiltrar: { n: 'Infiltrados', costo: 3, d: 'Arrancás con una sala de la fortaleza ya tomada' },
@@ -50,7 +50,7 @@ export function nueva(team, skill = 'veterano', size = 12, rnd = Math.random) {
 }
 /** Una campaña guardada antes de los ejércitos: conserva frentes, escuadrón y cuentas, y le arma tropa según cómo venía. */
 export function migrar(V, rnd = Math.random) {
-  if (V?.v === 2) return V; if (V?.v !== 1 || V.fin) return null;
+  if (V?.v === 2) { for (const k of IDS) V.frentes[k].E = copia(V.frentes[k].E); for (const t in V.res) V.res[t] = copia(V.res[t]); for (const q of ['manda', 'ataque']) if (V[q]) V[q].E = copia(V[q].E); if (V.avanzada) V.avanzada = copia(V.avanzada); return V; } if (V?.v !== 1 || V.fin) return null;
   const C = nueva(V.team, V.skill, V.size, rnd), el = otro(V.team);
   for (const k of IDS) { const F = V.frentes[k]; C.frentes[k] = { d: F.d, f: F.f, E: F.d ? copia({ inf: 3, mot: 1, art: 1, bun: F.fort ? 2 : 1 }) : vacio() }; }
   for (const t of [V.team, el]) { C.res[t] = copia({ inf: Math.round(lim(V.res[t] / 18, 2, 6)), mot: 1, tan: V.sin[t].tanque ? 1 : 2, art: 1, avi: V.sin[t].avion ? 0 : 1 }); C.sum[t] = 4; } C.sum[V.team] = Math.max(4, V.sum);
@@ -83,7 +83,7 @@ function _turno(C, rnd, sinPaga = false) {
 export function mejorDe(S, n = PLAZAS, mapa = null) {
   const E = vacio(), Q = copia(S), O = ['inf', 'tan', 'inf', 'mot', 'avi', 'tan', 'art', 'inf']; if (mapa && !COSTA.has(mapa)) Q.flo = 0; if (mapa === 'fortaleza') O.splice(0, 8, 'inf');
   const saca = (k) => { if (Q[k] > 0 && cuantas(E) < n && cabe(E, k)) { Q[k]--; E[k]++; return true; } return false; };
-  if (mapa !== 'fortaleza') saca('flo'); for (let v = 0; v < 8; v++) for (const k of O) saca(k); for (const k in UNIDADES) while (saca(k)); return E;
+  if (mapa !== 'fortaleza') { saca('flo'); saca('uni'); } for (let v = 0; v < 8; v++) for (const k of O) saca(k); for (const k in UNIDADES) while (saca(k)); return E;
 }
 const resta = (S, E) => { for (const k in UNIDADES) S[k] -= E[k] ?? 0; };
 /** Turno del rival: recluta, cubre lo suyo y prepara un ataque, que el jugador ve venir. */
@@ -91,6 +91,7 @@ function _rival(C, rnd) {
   const yo = C.team, el = otro(yo), S = C.res[el], suyos = mios(C, el), todo = () => suyos.reduce((E, k) => suma(E, C.frentes[k].E), copia(S));
   for (let i = 0; i < 12 && C.sum[el] >= 2; i++) {
     const T = todo(), n = cuantas(T) + 1, peso = { inf: 0.4, mot: 0.13, tan: 0.24, art: 0.12, avi: 0.08, flo: 0.05 }; let b = null, bs = -1e9;
+    if (C.turno >= 3 && !T.uni && C.sum[el] >= PRECIO.uni) { C.sum[el] -= PRECIO.uni; S.uni++; continue; }
     for (const k in peso) { if (PRECIO[k] > C.sum[el]) continue; const s = peso[k] - (T[k] ?? 0) / n + rnd() * 0.12; if (s > bs) { bs = s; b = k; } } if (!b) break;
     C.sum[el] -= PRECIO[b]; S[b]++;
   }
@@ -116,11 +117,11 @@ export function apuntar(C, k) {
 }
 /** Pasa una unidad de la reserva a un frente (n = 1) o al revés (n = -1). */
 export function puede(C, k, u, n) {
-  const E = propio(C, k), R = C.res[C.team]; if (n < 0) return E[u] > 0; return R[u] > 0 && cabe(E, u, k === 'fortaleza' ? null : k);
+  const E = propio(C, k), R = C.res[C.team]; if (n < 0) return E[u] > 0; return R[u] > 0 && cabe(E, u, k === 'fortaleza' && u !== 'uni' ? null : k);
 }
 export function mover(C, k, u, n) { if (!puede(C, k, u, n)) return false; propio(C, k)[u] += n; C.res[C.team][u] -= n; return true; }
 /** Recluta para la reserva (n = 1) o deshace lo reclutado este turno (n = -1). */
-export function puedeReclutar(C, u, n) { return n > 0 ? C.sum[C.team] >= PRECIO[u] && (!UNIDADES[u] || u !== 'flo' || C.res[C.team].flo < 3) : (C.nuevas[u] ?? 0) > 0 && C.res[C.team][u] > 0; }
+export function puedeReclutar(C, u, n) { return n > 0 ? C.sum[C.team] >= PRECIO[u] && (u !== 'flo' || C.res[C.team].flo < 3) && (u !== 'uni' || !(C.res[C.team].uni || C.manda?.E.uni || IDS.some((k) => C.frentes[k].d === C.team && C.frentes[k].E.uni))) : (C.nuevas[u] ?? 0) > 0 && C.res[C.team][u] > 0; }
 export function reclutar(C, u, n) { if (!puedeReclutar(C, u, n)) return false; C.sum[C.team] -= n * PRECIO[u]; C.nuevas[u] = (C.nuevas[u] ?? 0) + n; C.res[C.team][u] += n; return true; }
 /** Levanta una obra en un frente propio, o deshace la de este turno. */
 export function puedeObra(C, k, u, n) { const F = C.frentes[k]; return F?.d === C.team && (n > 0 ? C.sum[C.team] >= PRECIO[u] && F.E[u] < OBRAS[u].max : (F.obras?.[u] ?? 0) > 0); }

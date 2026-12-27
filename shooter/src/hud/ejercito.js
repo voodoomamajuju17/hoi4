@@ -10,24 +10,26 @@ const SIL = {
   inf: '<path d="M12 3a2.6 2.6 0 1 1 0 5.2A2.6 2.6 0 0 1 12 3zM8 21l1.3-6H8V9.8h8V15h-1.3l1.3 6h-2.6L12 15.6 10.6 21z"/>', mot: '<path d="M3 15v-4l3-1 2-4h7l3 4 3 1v4h-1.6a2.7 2.7 0 0 1-5.2 0H9.8a2.7 2.7 0 0 1-5.2 0z"/>',
   tan: '<path d="M7 7h7v1.4h8v1.8h-8V12H7zM3 13h18l-2.4 5H5.4z"/>', art: '<path d="M4 15.5 19.6 5.6l1.1 1.8L11 14.2a3.6 3.6 0 1 1-6.6 2.6L2 18.3l-.9-1.5z"/>',
   avi: '<path d="M12 2.5 13.3 9 22 13v2l-8.7-2-.5 5 2.6 2v1.2L12 20.3l-3.4.9V20l2.6-2-.5-5L2 15v-2l8.7-4z"/>', flo: '<path d="M11 4h2v3h3v4h5l-2.6 7H4.6L2.5 11H8V7h3z"/>',
+  uni: '<path d="M12 2l2.2 4.3L19 5l-1.3 4.8L22 12l-4.3 2.2L19 19l-4.8-1.3L12 22l-2.2-4.3L5 19l1.3-4.8L2 12l4.3-2.2L5 5l4.8 1.3zM9.4 10.6l1 3.2h3.2l1-3.2-2.6 1.3z" fill-rule="evenodd"/>',
   bun: '<path d="M3 18v-7l3-3h12l3 3v7zm3-6v2h12v-2z" fill-rule="evenodd"/>', aa: '<path d="M8 13 14 3l1.7 1-4.9 8.4zM11.6 14 17.6 4l1.7 1-4.9 9zM5 14h14v3h-5l2 4H8l2-4H5z"/>',
 };
 export const silueta = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SIL[k]}</svg>`;
 /** Fila de siluetas con su cantidad: «▮3 ▮1 ▮2». */
 export const tiraDe = (E) => { const L = Object.keys(TODO).filter((k) => E?.[k]); return L.length ? `<span class="tira">${L.map((k) => `<span title="${TODO[k].n}">${silueta(k)}<b>${E[k]}</b></span>`).join('')}</span>` : '<span class="tira na">nada</span>'; };
 /** Botones − n +. `d` son los datos que vuelven en el clic. */
+export const nombreU = (u, t) => (u === 'uni' && FACCIONES[t]?.bestia?.n) || TODO[u].n;
 export const pasos = (d, n, menos, mas) => `<span class="pa" ${Object.entries(d).map(([k, v]) => `data-${k}="${v}"`).join(' ')}><button data-s="-1" ${menos ? '' : 'disabled'} aria-label="Menos">−</button><b>${n}</b><button data-s="1" ${mas ? '' : 'disabled'} aria-label="Más">+</button></span>`;
 /** Qué tan pareja viene una batalla, en palabras. */
 export const pronostico = (p) => (p > 0.8 ? 'muy a favor' : p > 0.6 ? 'a favor' : p >= 0.4 ? 'parejo' : p >= 0.2 ? 'en contra' : 'muy en contra');
 
 export const HUDEJER = {
   _ejerInicio() {
-    const g = guarda.lee('ej'), v = g && POST[g.post] && g.A && g.B; this.ej = v ? { on: !!g.on, post: g.post, A: copia(g.A), B: copia(g.B) } : { on: true, post: ARMADAS[0][1], A: copia(ARMADAS[0][2]), B: copia(ARMADAS[0][3]) };
+    const g = guarda.lee('ej'), v = g && POST[g.post] && g.A && g.B; this.ej = v ? { on: !!g.on, bes: g.bes !== false, post: g.post, A: copia(g.A), B: copia(g.B) } : { on: true, bes: true, post: ARMADAS[0][1], A: copia(ARMADAS[0][2]), B: copia(ARMADAS[0][3]) };
   },
   _ejerEventos() {
     this.$('bEjer').onclick = (e) => {
       const b = e.target.closest('button'), J = this.ej; if (!b) return; const D = b.dataset;
-      if (D.lim) J.on = D.lim === '1'; else if (D.post) { J.post = D.post; } else if (D.arm) { const [, post, A, B] = ARMADAS[+D.arm]; Object.assign(J, { post, A: copia(A), B: copia(B) }); }
+      if (D.lim) J.on = D.lim === '1'; else if (D.bes) J.bes = D.bes === '1'; else if (D.post) { J.post = D.post; } else if (D.arm) { const [, post, A, B] = ARMADAS[+D.arm]; Object.assign(J, { post, A: copia(A), B: copia(B) }); }
       else if (D.s) { const p = b.closest('.pa').dataset, E = J[p.l]; E[p.k] += +D.s; } else return;
       this._ejerVe();
     };
@@ -37,13 +39,13 @@ export const HUDEJER = {
     if (!COSTA.has(M)) J.A.flo = J.B.flo = 0; for (const l of ['A', 'B']) if (!cuantas(J[l])) J[l].inf = 1; guarda.pone('ej', J);
     const d = J.post === 'defender' ? 'A' : J.post === 'atacar' ? 'B' : null, yo = FACCIONES[S.team], el = FACCIONES[S.rival] ?? FACCIONES[S.team === 'ASC' ? 'EFE' : 'ASC'];
     let h = `<h2>Ejércitos</h2><div class="modos"><button data-lim="1" aria-pressed="${J.on}">Con lo que lleves</button><button data-lim="0" aria-pressed="${!J.on}">Sin límite</button></div>`;
-    if (!J.on) h += '<p class="nota">Los vehículos vuelven siempre y los dos bandos tienen lo mismo.</p>';
+    if (!J.on) h += `<p class="nota">Los vehículos vuelven siempre y los dos bandos tienen lo mismo.</p><div class="modos"><button data-bes="1" aria-pressed="${J.bes !== false}">Con bestias</button><button data-bes="0" aria-pressed="${J.bes === false}">Sin bestias</button></div>${J.bes !== false ? `<p class="nota">Entran con la batalla empezada, una por bando. Vos: <b>${yo.bestia.n}</b>. ${yo.bestia.uni}. Ellos: <b>${el.bestia.n}</b>. ${el.bestia.uni}.</p>` : ''}`;
     else {
       const igual = (a, b) => Object.keys(TODO).every((k) => (a[k] ?? 0) === (b[k] ?? 0)), p = chance(J.A, J.B, M, d);
       h += `<div class="fi">${ARMADAS.map(([n, post, A, B], i) => (B.flo || A.flo) && !COSTA.has(M) ? '' : `<button data-arm="${i}" aria-pressed="${J.post === post && igual(J.A, A) && igual(J.B, B)}">${n}</button>`).join('')}</div>
         <div class="fi tres">${Object.entries(POST).map(([k, n]) => `<button data-post="${k}" aria-pressed="${J.post === k}">${n}</button>`).join('')}</div>
         <div class="pla"><div class="ca"><span>${COSTA.has(M) ? 'Hasta 8 unidades' : 'Hasta 8 unidades, sin salida al mar'}</span><b style="color:${yo.claro}">Vos<small>${cuantas(J.A)} de ${PLAZAS}</small></b><b style="color:${el.claro}">Ellos<small>${cuantas(J.B)} de ${PLAZAS}</small></b></div>`;
-      const fila = (k, solo) => `<div class="fu"><span class="q">${silueta(k)}<b>${TODO[k].n}</b><small>${k === 'avi' && !CON_NAVE.has(M) ? '20 refuerzos y un avión, con otro de repuesto' : TODO[k].d}</small></span>${['A', 'B'].map((l) => solo && solo !== l ? '<span></span>' : pasos({ l, k }, J[l][k], J[l][k] > 0 && (OBRAS[k] || cuantas(J[l]) > 1), cabe(J[l], k, M))).join('')}</div>`;
+      const fila = (k, solo) => `<div class="fu"><span class="q">${silueta(k)}<b>${TODO[k].n}</b><small>${k === 'avi' && !CON_NAVE.has(M) ? '20 refuerzos y un avión, con otro de repuesto' : k === 'uni' ? `Entra con la batalla empezada. Vos: ${yo.bestia.n}. Ellos: ${el.bestia.n}` : TODO[k].d}</small></span>${['A', 'B'].map((l) => solo && solo !== l ? '<span></span>' : pasos({ l, k }, J[l][k], J[l][k] > 0 && (OBRAS[k] || cuantas(J[l]) > 1), cabe(J[l], k, M))).join('')}</div>`;
       h += Object.keys(UNIDADES).filter((k) => k !== 'flo' || COSTA.has(M)).map((k) => fila(k)).join('') + (d ? Object.keys(OBRAS).map((k) => fila(k, d)).join('') : '');
       h += `</div><p class="nota">${refuerzos(J.A, d === 'A')} refuerzos contra ${refuerzos(J.B, d === 'B')}. Si peleás como uno más, viene ${pronostico(p)}: ${Math.round(p * 100)} % de ganar.</p>`;
     }

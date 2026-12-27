@@ -1,7 +1,7 @@
 import { SKILL } from '../battle/bots.js';
 import { FRENTES, COMPRAS, OPS, PAIS, PRECIO, nueva, migrar, operaciones, objetivo, mercado, comprar, comprado, condiciones, resultado, delegar, apuntar, mover, puede, reclutar, puedeReclutar, obra, puedeObra, pronostica, propio, enfrente, grado, nombreEsc } from '../battle/campana.js';
 import { UNIDADES, OBRAS, TODO, COSTA, PLAZAS, cuantas } from '../battle/ejercito.js';
-import { silueta, pasos, tiraDe, pronostico } from './ejercito.js';
+import { nombreU, silueta, pasos, tiraDe, pronostico } from './ejercito.js';
 import { FACCIONES, other } from '../facciones/index.js';
 
 /** Pantallas de la campaña: menú, mapa de la guerra, parte de cada batalla y final. Se mezcla con HudSystem. */
@@ -127,7 +127,7 @@ export const HUDCAMP = {
   /** Planilla de tropa: lo que hay en la reserva (y se puede reclutar), lo que va a este frente y lo que hay enfrente. */
   _campTropa(C, k, pelea) {
     const yo = C.team, fort = k === 'fortaleza', mia = !fort && C.frentes[k].d === yo, E = propio(C, k), R = C.res[yo], B = pelea ? enfrente(C, k) : null, su = pelea && !fort && C.frentes[k].d && !mia;
-    const fila = (u) => { const ob = !!OBRAS[u], mar = u === 'flo' && !fort && !COSTA.has(k); return `<div class="fu"><span class="q">${silueta(u)}<b>${TODO[u].n}</b><small>cuesta ${PRECIO[u]}</small></span>${ob ? '<span></span>' : pasos({ r: u }, R[u], puedeReclutar(C, u, -1), puedeReclutar(C, u, 1))}${ob ? (mia ? pasos({ o: u }, E[u], puedeObra(C, k, u, -1), puedeObra(C, k, u, 1)) : '<span></span>') : mar ? '<span class="nm">sin mar</span>' : pasos({ m: u }, E[u], puede(C, k, u, -1), puede(C, k, u, 1))}${B ? `<b class="el">${B[u] || (ob && !su ? '' : '0')}</b>` : ''}</div>`; };
+    const fila = (u) => { const ob = !!OBRAS[u], mar = u === 'flo' && !fort && !COSTA.has(k); return `<div class="fu"><span class="q">${silueta(u)}<b>${nombreU(u, yo)}</b><small>cuesta ${PRECIO[u]}</small></span>${ob ? '<span></span>' : pasos({ r: u }, R[u], puedeReclutar(C, u, -1), puedeReclutar(C, u, 1))}${ob ? (mia ? pasos({ o: u }, E[u], puedeObra(C, k, u, -1), puedeObra(C, k, u, 1)) : '<span></span>') : mar ? '<span class="nm">sin mar</span>' : u === 'uni' && fort ? '<span class="nm">no entra</span>' : pasos({ m: u }, E[u], puede(C, k, u, -1), puede(C, k, u, 1))}${B ? `<b class="el">${B[u] || (ob && !su ? '' : '0')}</b>` : ''}</div>`; };
     return `<h3>Suministros <b>${C.sum[yo]}</b></h3><div class="pla tr${B ? '' : ' dos'}"><div class="ca"><span>El + de la reserva recluta</span><b>Reserva<small>${cuantas(R)}</small></b><b>${mia ? 'Acá' : 'Van'}<small>${cuantas(E)} de ${PLAZAS}</small></b>${B ? `<b class="el">Ellos<small>${cuantas(B)}</small></b>` : ''}</div>${Object.keys(UNIDADES).map(fila).join('')}${mia || su ? Object.keys(OBRAS).map(fila).join('') : ''}</div>`;
   },
   _campEsc(C) {

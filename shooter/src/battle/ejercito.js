@@ -1,6 +1,6 @@
 /**
  * EJÉRCITOS — qué lleva cada bando y qué le queda después. Reglas puras: nada de esto toca la pantalla ni la batalla.
- *   Un ejército es { inf, mot, tan, art, avi, flo }: hasta 8 unidades. El que defiende suma { bun, aa }, que no ocupan lugar.
+ *   Un ejército es { inf, mot, tan, art, avi, flo, uni }: hasta 8 unidades. `uni` es la bestia de cada facción: una sola. El que defiende suma { bun, aa }, que no ocupan lugar.
  *   aCampo()  convierte dos ejércitos en lo que hay en el mapa: refuerzos, vehículos con repuestos contados, artillería, obras
  *   bajas()   dice qué sobrevive de cada uno según cómo terminó la batalla
  *   chance()  estima quién gana sin pelear; está ajustada con batallas de bots
@@ -14,6 +14,7 @@ export const UNIDADES = {
   art: { n: 'Artillería', uno: 'una de artillería', max: 3, d: 'Atacando, 4 andanadas. Defendiendo, un obús fijo' },
   avi: { n: 'Aviación', uno: 'una de aviación', max: 2, d: '20 refuerzos, un avión y una nave de apoyo, con sus repuestos' },
   flo: { n: 'Flota', uno: 'una flota', max: 2, d: '5 andanadas pesadas desde el mar. Solo en la costa' },
+  uni: { n: 'Unidad única', uno: 'la unidad única', max: 1, d: 'La bestia de la facción. Entra con la batalla empezada' },
 };
 export const OBRAS = {
   bun: { n: 'Búnkeres', uno: 'un búnker', max: 3, d: 'Un búnker con su trinchera, y 20 refuerzos' },
@@ -31,12 +32,12 @@ export const cuantas = (E) => U.reduce((n, k) => n + (E?.[k] ?? 0), 0);
 export const suma = (a, b) => { const r = vacio(); for (const k in r) r[k] = (a?.[k] ?? 0) + (b?.[k] ?? 0); return r; };
 /** ¿Se le puede sumar una unidad (o una obra) más a este ejército en este mapa? */
 export function cabe(E, k, mapa = null) {
-  if ((E[k] ?? 0) >= TODO[k].max || (k === 'flo' && mapa && !COSTA.has(mapa))) return false;
+  if ((E[k] ?? 0) >= TODO[k].max || (k === 'flo' && mapa && !COSTA.has(mapa)) || (k === 'uni' && mapa === 'fortaleza')) return false;
   return O.includes(k) || cuantas(E) < PLAZAS;
 }
 /** «3 de infantería, 1 de blindados y 2 búnkeres». */
 export function enPalabras(E) {
-  const N = { inf: 'de infantería', mot: 'motorizada', tan: 'de blindados', art: 'de artillería', avi: 'de aviación', flo: 'flota', bun: 'búnker', aa: 'antiaéreo' }, P = { mot: 'motorizadas', flo: 'flotas', bun: 'búnkeres', aa: 'antiaéreos' };
+  const N = { inf: 'de infantería', mot: 'motorizada', tan: 'de blindados', art: 'de artillería', avi: 'de aviación', flo: 'flota', uni: 'unidad única', bun: 'búnker', aa: 'antiaéreo' }, P = { mot: 'motorizadas', flo: 'flotas', bun: 'búnkeres', aa: 'antiaéreos' };
   const L = [...U, ...O].filter((k) => E?.[k]).map((k) => `${E[k]} ${E[k] > 1 ? P[k] ?? N[k] : N[k]}`); return L.length ? L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L.at(-1) : L[0] : 'nada';
 }
 
@@ -52,8 +53,8 @@ export function aCampo(E, mapa, defiende = null) {
     const e = E[t], d = t === defiende, nave = CON_NAVE.has(mapa) && e.avi ? 1 : 0;
     R[t] = {
       tickets: refuerzos(e, d),
-      campo: { tanque: Math.min(4, e.tan ?? 0), explorador: Math.min(3, e.mot ?? 0), nave, avion: e.avi ?? 0 },
-      vidas: { tanque: 2 * (e.tan ?? 0), explorador: 2 * (e.mot ?? 0), nave: nave * 2 * (e.avi ?? 0), avion: 2 * (e.avi ?? 0) },
+      campo: { tanque: Math.min(4, e.tan ?? 0), explorador: Math.min(3, e.mot ?? 0), nave, avion: e.avi ?? 0, bestia: e.uni ? 1 : 0 },
+      vidas: { tanque: 2 * (e.tan ?? 0), explorador: 2 * (e.mot ?? 0), nave: nave * 2 * (e.avi ?? 0), avion: 2 * (e.avi ?? 0), bestia: e.uni ? 1 : 0 },
       art: d ? 0 : 4 * (e.art ?? 0), mar: COSTA.has(mapa) ? 5 * (e.flo ?? 0) : 0,
       obras: d ? { bun: e.bun ?? 0, aa: e.aa ?? 0, obus: e.art ?? 0 } : { bun: 0, aa: 0, obus: 0 },
     };
@@ -72,16 +73,17 @@ export function bajas(E, r) {
   // el que se queda con el campo remolca y arregla la mitad de lo que le rompieron
   const de = (n, k) => { const x = Math.min(2 * n, v[k] ?? 2 * n); return Math.min(n, Math.ceil((r.gana ? x + Math.floor((2 * n - x) / 2) : x) / 2)); };
   q.tan = de(E.tan ?? 0, 'tanque'); q.mot = Math.max(de(E.mot ?? 0, 'explorador'), Math.round((E.mot ?? 0) * sano * 0.5)); q.avi = de(E.avi ?? 0, 'avion');
+  q.uni = E.uni && (v.bestia ?? 1) > 0 ? 1 : 0;
   if (r.gana) { if (r.defiende && v.obus != null) q.art = Math.min(E.art ?? 0, Math.max(v.obus, Math.ceil((E.art ?? 0) / 2))); }
   else q.art = r.defiende ? 0 : Math.floor(((E.art ?? 0) + 1) / 2);          // el que se va, deja cañones en el camino
   return q;
 }
 
 /* Cuánto pesa cada cosa en refuerzos equivalentes. Sale de comparar batallas de bots. */
-const PESO = { tan: 50, mot: 8, avi: 14, art: 16, obus: 5, flo: 22, bun: 5, aa: 5 };
+const PESO = { tan: 50, mot: 8, avi: 14, art: 16, obus: 5, flo: 22, bun: 5, aa: 5, uni: 60 };
 export function fuerza(E, mapa, defiende = false, contra = null) {
   let f = refuerzos(E, defiende); const p = PESO;
-  f += p.tan * Math.min(E.tan ?? 0, 4) + p.tan * 0.4 * Math.max(0, (E.tan ?? 0) - 4) + p.mot * (E.mot ?? 0);
+  f += p.tan * Math.min(E.tan ?? 0, 4) + p.tan * 0.4 * Math.max(0, (E.tan ?? 0) - 4) + p.mot * (E.mot ?? 0) + (E.uni ? p.uni : 0);
   f += p.avi * (E.avi ?? 0) * (contra?.aa ? 0.8 : 1);
   f += (defiende ? p.obus : p.art) * (E.art ?? 0) + (COSTA.has(mapa) ? p.flo * (E.flo ?? 0) : 0);
   if (defiende) f += p.bun * (E.bun ?? 0) + p.aa * (E.aa ?? 0) + 25;
@@ -96,7 +98,7 @@ export function resolver(A, B, mapa, defiende = null, rnd = Math.random, sinSali
   const p = chance(A, B, mapa, defiende), ganaA = rnd() < p, q = ganaA ? p : 1 - p;
   const parte = (E, gana, d, sin) => {
     const resto = gana ? lim(0.1 + 0.6 * q + (rnd() - 0.5) * 0.3, 0.05, 0.85) : 0, de = (n) => { let v = 0; for (let i = 0; i < 2 * n; i++) v += rnd() < (gana ? 0.2 + 0.4 * resto : 0.28) ? 1 : 0; return v; };
-    return bajas(E, { gana, resto, defiende: d, sinSalida: sin, vidas: { tanque: de(E.tan ?? 0), explorador: de(E.mot ?? 0), avion: de(E.avi ?? 0) } });
+    return bajas(E, { gana, resto, defiende: d, sinSalida: sin, vidas: { tanque: de(E.tan ?? 0), explorador: de(E.mot ?? 0), avion: de(E.avi ?? 0), bestia: E.uni && rnd() < (gana ? 0.72 : 0.4) ? 1 : 0 } });
   };
   return { ganaA, p, A: parte(A, ganaA, defiende === 'A', sinSalida.A), B: parte(B, !ganaA, defiende === 'B', sinSalida.B) };
 }
@@ -109,4 +111,5 @@ export const ARMADAS = [
   ['Aguantar la posición', 'defender', { inf: 4, art: 2, bun: 3, aa: 1 }, { inf: 3, mot: 1, tan: 3, avi: 1 }],
   ['Desembarco', 'atacar', { inf: 4, tan: 1, avi: 1, flo: 2 }, { inf: 3, mot: 1, art: 2, bun: 2 }],
   ['Choque de columnas', 'encuentro', { inf: 2, mot: 2, tan: 3, avi: 1 }, { inf: 2, mot: 2, tan: 3, avi: 1 }],
+  ['Duelo de bestias', 'encuentro', { inf: 4, mot: 1, tan: 1, avi: 1, uni: 1 }, { inf: 4, mot: 1, tan: 1, avi: 1, uni: 1 }],
 ];
