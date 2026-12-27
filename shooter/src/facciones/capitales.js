@@ -6,11 +6,12 @@
  *            medidor   cada sitio en manos del que ataca suma por segundo; el que defiende los puede recuperar
  *            jefe      hay que bajar a uno: `quien` 'bestia' (la máquina de la facción) o 'hombre' (con su guardia)
  *            campanas  con el punto E tomado suena una campanada cada tanto; a las doce, se terminó
+ *   k        cuánta gente trae el que ataca comparado con lo normal (para emparejar)
  *   defensa  lo que hace la ciudad cada tanto mientras el punto E no cae: { t: lluvia|rayo|agua|gente|ojos|animo, ... }
  */
 export const CAPITAL = {
   EFE: {
-    n: 'Buenos Aires', g: 'f', lema: 'La ciudad del agua no se rinde', etapas: ['La 9 de Julio', 'Camino a la Plaza', 'El Palacio del Agua'],
+    k: 1.1, n: 'Buenos Aires', g: 'f', lema: 'La ciudad del agua no se rinde', etapas: ['La 9 de Julio', 'Camino a la Plaza', 'El Palacio del Agua'],
     final: { tipo: 'llaves', T: 7, mira: [84, 26, 12], sitios: [{ id: 'k1', n: 'Compuerta central', x: 74, z: 18 }, { id: 'k2', n: 'Compuerta norte', x: 108, z: -72 }, { id: 'k3', n: 'Compuerta sur', x: 108, z: 53 }], verbo: 'Cerrar la compuerta', haciendo: 'Cerrando la compuerta', hecho: 'Compuerta cerrada', pide: 'Cerrá las tres compuertas del Palacio', cuida: 'Que no cierren las compuertas' },
     defensa: { t: 'agua', n: 'Crece el acuífero', d: 'El Imperio suelta el agua por las calles bajas: el que ataca avanza a los tumbos.', cada: 62, dura: 13 },
     gana: 'Las cascadas se callaron y sonaron las campanas. Buenos Aires se entrega.', aguanta: 'El agua sigue corriendo. La Plaza de Mayo canta.',
@@ -28,16 +29,16 @@ export const CAPITAL = {
     gana: 'Cincuenta y uno por ciento. La Gran Manhattan cambió de dueño sin que cerrara la rueda.', aguanta: 'La oferta fue rechazada. La campana de cierre la toca la Unión.',
   },
   HSN: {
-    n: 'Singapur', g: 'f', lema: 'El mar cobra sus deudas', etapas: ['Barrio Chino y Clarke Quay', 'El río', 'La Cámara de Compensación'],
+    k: 1.05, n: 'Singapur', g: 'f', lema: 'El mar cobra sus deudas', etapas: ['Barrio Chino y Clarke Quay', 'El río', 'La Cámara de Compensación'],
     final: { tipo: 'llaves', T: 5.5, mira: [114, 30, 0], sitios: [{ id: 'k1', n: 'Amarra noroeste', x: 97, z: -16 }, { id: 'k2', n: 'Amarra suroeste', x: 97, z: 16 }, { id: 'k3', n: 'Amarra noreste', x: 131, z: -16 }, { id: 'k4', n: 'Amarra sureste', x: 131, z: 16 }], verbo: 'Cortar la amarra', haciendo: 'Cortando la amarra', hecho: 'Amarra cortada', pide: 'Cortá las cuatro amarras de la flota', cuida: 'Que no corten las amarras' },
     defensa: { t: 'lluvia', n: 'Andanada de la flota', d: 'Los barcos amarrados tiran por encima de los techos. Si suena la bocina, no te quedes quieto.', cada: 56, tiros: 9, r: 17, bocina: true },
     gana: 'La flota se va con la corriente y el faro se apagó. No queda nada que compensar.', aguanta: 'El faro sigue girando. Las cuentas cierran.',
   },
   ZJP: {
     n: 'Tokio', g: 'm', lema: 'El acero recuerda', etapas: ['Shibuya y el santuario', 'El Gran Torii y Akihabara', 'El dique de Yokosuka'],
-    final: { tipo: 'jefe', quien: 'bestia', x: 116, z: 0, yaw: Math.PI / 2, mira: [116, 20, 0], pide: 'El mecha se despertó: hay que derribarlo', cuida: 'Cubrí al mecha' },
+    final: { tipo: 'jefe', quien: 'bestia', aguante: 1.7, x: 98, z: 0, yaw: Math.PI / 2, mira: [116, 24, 0], pide: 'El mecha del Shogun salió del dique: hay que derribarlo', cuida: 'Cubrí al mecha del Shogun' },
     defensa: { t: 'ojos', n: 'Enjambre de drones', d: 'Los drones de la ciudad marcan a todos los que atacan y afinan la puntería de la guardia.', cada: 54, dura: 11, punteria: true },
-    gana: 'El mecha cayó de rodillas en su propio dique. El Shogun ordena envainar.', aguanta: 'El mecha vuelve a su dique caminando. Tokio prende las luces.',
+    gana: 'Cayó el mecha y atrás se vino abajo el gigante del dique. El Shogun ordena envainar.', aguanta: 'El mecha vuelve caminando a su dique. Tokio prende las luces.',
   },
   SHD: {
     n: 'Pekín', g: 'm', lema: 'La armonía se mantiene', etapas: ['La Puerta del Sur y los hutong', 'La Avenida de la Armonía', 'La Gran Represa'],
@@ -52,19 +53,19 @@ export const CAPITAL = {
     gana: 'Seiscientos uno. El Congreso votó la paz y nadie discute un voto en Lagos.', aguanta: 'La moción no pasó. Se baila en Balogun.',
   },
   NRE: {
-    n: 'Roma', g: 'f', lema: 'Senatus Populusque Romanus', etapas: ['El Arco y el acueducto', 'El Foro y el mercado', 'El Nuevo Coliseo'],
+    k: 1.12, n: 'Roma', g: 'f', lema: 'Senatus Populusque Romanus', etapas: ['El Arco y el acueducto', 'El Foro y el mercado', 'El Nuevo Coliseo'],
     final: { tipo: 'jefe', quien: 'hombre', nombre: 'Prefecto Cayo Druso', guardia: 5, x: 116, z: 0, yaw: Math.PI / 2, mira: [104, 14, 0], pide: 'El Prefecto salió a la arena: hay que vencerlo', cuida: 'Que no caiga el Prefecto' },
-    defensa: { t: 'animo', n: 'Ruge el Coliseo', d: 'La multitud grita y se oye en toda Roma: los que defienden corren más y tiran mejor.', cada: 52, dura: 14 },
+    defensa: { t: 'animo', n: 'Ruge el Coliseo', d: 'La multitud grita y se oye en toda Roma: los que defienden corren más y tiran mejor.', cada: 60, dura: 11 },
     gana: 'El Prefecto dejó el gladio en la arena. El público, de pie, no sabe a quién aplaudir.', aguanta: 'Pulgar arriba. Roma sigue siendo Roma.',
   },
   ASC: {
-    n: 'Berlín', g: 'f', lema: 'Cada uno según su capacidad de cálculo', etapas: ['La Puerta y el Muro', 'La Alexanderplatz y la Allee', 'La Planta de Brandeburgo'],
+    k: 0.94, n: 'Berlín', g: 'f', lema: 'Cada uno según su capacidad de cálculo', etapas: ['La Puerta y el Muro', 'La Alexanderplatz y la Allee', 'La Planta de Brandeburgo'],
     final: { tipo: 'medidor', T: 5, ritmo: 0.42, base: 38, meta: 100, unidad: '°C', que: 'en el núcleo', enfria: 0.5, mira: [116, 30, 0], sitios: [{ id: 'k1', n: 'Circuito oeste', x: 86, z: 0 }, { id: 'k2', n: 'Circuito norte', x: 116, z: -28 }, { id: 'k3', n: 'Circuito sur', x: 116, z: 28 }], verbo: 'Cortar el circuito', haciendo: 'Cortando la refrigeración', hecho: 'Circuito cortado', vuelve: 'Reabrir el circuito', pide: 'Cortá la refrigeración hasta que el núcleo pase los 100 °C', cuida: 'Reabrí los circuitos antes de los 100 °C' },
     defensa: { t: 'ojos', n: 'Barrido de cámaras', d: 'Las cámaras de toda la ciudad cruzan datos: por unos segundos los que atacan no tienen dónde esconderse.', cada: 50, dura: 9 },
     gana: 'El núcleo se apagó para no fundirse. Por primera vez en años, alguien tiene que decidir a mano.', aguanta: 'Temperatura normal. La asamblea sigue mañana a las nueve.',
   },
   ZAL: {
-    n: 'Londres', g: 'f', lema: 'Dios y el Rey, en ese orden', etapas: ['Docklands y Peckham', 'Horse Guards y Whitehall', 'El Palacio'],
+    k: 1.08, n: 'Londres', g: 'f', lema: 'Dios y el Rey, en ese orden', etapas: ['Docklands y Peckham', 'Horse Guards y Whitehall', 'El Palacio'],
     final: { tipo: 'campanas', n: 12, cada: 5.6, mira: [118, 34, 0], sitios: [], pide: 'Aguantá frente al Palacio: a la duodécima campanada, el Rey capitula', cuida: 'Recuperá la plaza antes de la duodécima campanada' },
     defensa: { t: 'lluvia', n: 'El dirigible pasa', d: 'El dirigible de la corona suelta bombas sobre las calles donde se junta el ataque.', cada: 60, tiros: 7, r: 14, dirigible: true },
     gana: 'Doce campanadas y silencio. El Rey firma con la pluma del abuelo.', aguanta: 'El reloj no se paró. Té a las cinco.',

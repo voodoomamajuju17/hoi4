@@ -59,7 +59,7 @@ export const MANDO = {
 
   /** Pide una andanada. Sin decir cuál, gasta la artillería y después la flota. */
   pideFuego(pos, { team = this.me.team, mar = null, quien = null } = {}) {
-    const A = this.apoyos?.[team]; if (!A || this.over || this._fuego.some((F) => F.team === team && !F.bestia) || this.time < A.listo) return false;
+    const A = this.apoyos?.[team]; if (!A || this.over || this._fuego.some((F) => F.team === team && !F.bestia && !F.ciudad) || this.time < A.listo) return false;
     mar ??= A.tiros <= 0; if ((mar ? A.mar : A.tiros) <= 0) return false;
     if (mar) A.mar--; else A.tiros--; const T = FUEGO[mar ? 'mar' : 'art'], yo = team === this.me.team;
     if (yo) { this._radioT = -9; this._contesta('artilleria'); }
@@ -74,7 +74,7 @@ export const MANDO = {
       const k = 1 / Math.hypot(0.42, 1), vy = -k, y = this.world.floor(x, z), h = 130;
       const V = this._fv, W = this._fw; V.set(dx * 0.42 * k, vy, dz * 0.42 * k); W.set(x + (V.x / vy) * h, y + h, z + (V.z / vy) * h);
       const s = T.vel ?? 85; this.launch({ kind: T.cohetes ? 'misil' : 'proyectil', pos: W, dir: V, speed: s, dmg: T.dano, onda: T.colosal ? T.dano : undefined, r: T.radio, team: F.team, owner: F.quien, fuse: 6, how: T.how, caida: this._fp.set(x, y, z), vuelo: h / (-vy * s) });
-      if (F.bestia) { F.bestia.v?.alive && F.bestia.v.dispara(T); if (F.n <= 0) this._bestiaSalva(F.bestia); } else if (F.n <= 0) this.apoyos[F.team].listo = this.time + 7;
+      if (F.bestia) { F.bestia.v?.alive && F.bestia.v.dispara(T); if (F.n <= 0) this._bestiaSalva(F.bestia); } else if (F.n <= 0 && !F.ciudad) this.apoyos[F.team].listo = this.time + 7;
     }
     this._fuego = this._fuego.filter((F) => F.n > 0);
   },

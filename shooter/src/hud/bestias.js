@@ -11,7 +11,7 @@ export const HUDBESTIAS = {
   _besVe() {
     const W = this.war, B = this.$('bes'); if (!W.bestias) return; let hay = false;
     for (const t of bandos()) {
-      const d = this._bes[t], q = W.bestiaBarra(t); if (!d) continue; d.style.visibility = q ? '' : 'hidden'; if (!q) continue; hay = true;
+      const d = this._bes[t], E = W.bestias[t], q = E?.capital || E?.fase === 'duerme' ? null : W.bestiaBarra(t); if (!d) continue; d.style.visibility = q ? '' : 'hidden'; if (!q) continue; hay = true;
       this._set(d.firstElementChild, q.llega != null ? `${q.n} en ${q.llega}` : q.cayo ? `${q.n}, afuera` : q.salvas != null ? `${q.n}: ${q.salvas === 1 ? 'última andanada' : `${q.salvas} andanadas`}` : q.n);
       d.children[1].firstElementChild.style.width = q.k * 100 + '%'; const c = d.children[2], ca = t === W.me.team && q.carga != null; c.hidden = !ca; if (ca) { c.firstElementChild.style.width = q.carga * 100 + '%'; c.classList.toggle('ya', q.lista); }
     }
@@ -38,7 +38,7 @@ export const HUDBESTIAS = {
         g.stroke(); g.globalAlpha = 1;
       }
       // nombre y vida sobre la bestia
-      const v = E?.v; if (!v || !v.alive || v.fuera || v === me.vehicle) continue; const d = v.pos.distanceTo(cam.position); if (d > 420) continue;
+      const v = E?.v; if (!v || !v.alive || v.fuera || v === me.vehicle || E.capital) continue; const d = v.pos.distanceTo(cam.position); if (d > 420) continue;
       const p = proj(v.pos, v.def.fly ? v.def.hy + 2 : v.def.hy * 2 + (v.def.hz > 20 ? 16 : 1.6)); if (!p || p.x < -40 || p.x > w + 40 || p.y < 0) continue; p.y = Math.max(p.y, 150); const a = clamp(1.25 - d / 420, 0.3, 0.92) * (Math.hypot(p.x - w / 2, p.y - h / 2) < 60 ? 0.45 : 1);
       g.globalAlpha = a; g.fillStyle = FACCIONES[t].hud; g.strokeStyle = '#000a'; g.lineWidth = 1; g.fillRect(p.x - 30, p.y, 60 * clamp01(v.hp / v.def.hp), 4); g.strokeRect(p.x - 30.5, p.y - 0.5, 61, 5);
       g.fillStyle = t === me.team ? '#fff' : FACCIONES[t].claro; g.font = '600 14px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(v.name + (t === me.team && !v.driver && !v.sola && d < 60 ? ' libre' : ''), p.x, p.y - 10); g.shadowBlur = 0; g.globalAlpha = 1;
@@ -48,7 +48,7 @@ export const HUDBESTIAS = {
     const W = this.war, me = W.me; if (!W.bestias) return;
     for (const t of bandos()) {
       const E = W.bestias[t], O = E?.aro, k = X(1) - X(0); if (O && W.time < O.hasta && (t === me.team || O.colosal)) { g.strokeStyle = t === me.team ? '#ffcf6b' : '#ff5a47'; g.lineWidth = 2.6 * u; g.beginPath(); g.arc(X(O.x), Y(O.z), Math.max(O.r * k, 8 * u), 0, 7); g.stroke(); }
-      const v = E?.v; if (!v || !v.alive || v.fuera) continue; const x = clamp(X(v.pos.x), 15 * u, n - 15 * u), y = clamp(Y(v.pos.z), 15 * u, n - 15 * u), r = 13 * u;
+      const v = E?.v; if (!v || !v.alive || v.fuera || E.capital) continue; const x = clamp(X(v.pos.x), 15 * u, n - 15 * u), y = clamp(Y(v.pos.z), 15 * u, n - 15 * u), r = 13 * u;
       g.fillStyle = FACCIONES[t].hud; g.strokeStyle = '#fff'; g.lineWidth = 2 * u; g.save(); g.translate(x, y); g.rotate(-v.yaw); g.beginPath(); for (const [i, j] of [[0, -1.25], [0.85, -0.45], [0.85, 0.85], [-0.85, 0.85], [-0.85, -0.45]]) g.lineTo(i * r, j * r); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, r * 0.15, r * 0.3, 0, 7); g.fill(); g.restore();
     }
   },

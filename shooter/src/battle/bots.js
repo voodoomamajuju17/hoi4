@@ -235,7 +235,7 @@ export class Bot {
       else if ((C.t += dt) > 3.5) { this.cub = null; this.cubT = w.time + 1.5; }
       else { llega = C; speed = 6.2; this.sprinting = d > 3; }
     } else if (hace) {
-      if (dJ < rJ) { this.crouched = true; if (cura) { w._levantar(this, J.quien, dt); this.curaT = 0.25; } else w._hacer(this, J.tipo, dt); } else { llega = J; speed = dJ < 3 ? 4 : 5.8; }
+      if (dJ < rJ) { this.crouched = true; if (cura) { w._levantar(this, J.quien, dt); this.curaT = 0.25; } else if (J.tipo === 'sitio') w._capHacer(this, J.campo, dt); else w._hacer(this, J.tipo, dt); } else { llega = J; speed = dJ < 3 ? 4 : 5.8; }
     } else if (goal === 'yo' && !engaged && dGoal < 34) {              // con el jugador, en formación
       formar(this, w, dt, _F);
       if (_F.fila) { if (!_F.para) { this._camino(goal, sq, 0); mx = _p.x; mz = _p.z; } }

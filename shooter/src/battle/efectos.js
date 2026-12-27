@@ -63,6 +63,12 @@ export const EFECTOS = {
   /** Nube del despegue: se abre a ras del piso. */
   humareda(p, s = 1) { for (let i = 0; i < 16; i++) { const a = i * 0.393; this.humo(_v.set(p.x + Math.cos(a) * 1.5, p.y - 0.8, p.z + Math.sin(a) * 1.5), 1.4 * s, { vel: _w.set(Math.cos(a) * 9, 1, Math.sin(a) * 9), gris: 0.6, vida: 3, alfa: 0.4, freno: 2.2 }); } },
 
+  /** Una chispa de fuego artificial. */
+  chispa(p, vel, c) {
+    const S = resetSpawn(); S.x = p.x; S.y = p.y; S.z = p.z; S.vx = vel.x; S.vy = vel.y; S.vz = vel.z; S.tile = TILE.STREAK; S.size0 = 0.34; S.size1 = 0.08; S.stretch = 0.16; S.life = 1.3 + Math.random() * 0.9; S.drag = 1.5; S.gravity = -3.4; S.r0 = S.r1 = c.r; S.g0 = S.g1 = c.g; S.b0 = S.b1 = c.b; S.i0 = 26; S.i1 = 2; S.alphaCurve = 0.7;
+    this.fx.emitAdd(S);
+  },
+
   /** Vaina servida: salta para el costado del arma. */
   vaina(p, yaw, s = 1) {
     if (this._silent || p.distanceToSquared(this.ctx.camera.position) > 900) return;

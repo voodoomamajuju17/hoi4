@@ -67,11 +67,11 @@ export const HUDPANT = {
   },
   _score(on) {
     const s = this.$('score'), W = this.war;
-    if (on && !s.classList.contains('on')) { const m = W.me.team, mias = W.flags.filter((f) => f.owner === m).length; s.querySelector('header').innerHTML = `<h2>${esc(this._lugar ?? this.world.map.name)}</h2><span>${mmss(W.time)}</span><span>${W.sab ? `${mias} de ${W.flags.length} salas` : `${mias} de ${W.flags.length} puntos`}</span>`; this.$('tabs').replaceChildren(this._table(m), this._table(other(m))); }
+    if (on && !s.classList.contains('on')) { const m = W.me.team, mias = W.flags.filter((f) => f.owner === m).length; s.querySelector('header').innerHTML = `<h2>${esc(this._lugar ?? this.world.map.name)}</h2><span>${mmss(W.time)}</span><span>${W.cap ? (W.cap.fase === 'final' ? 'Final' : `Etapa ${W.cap.etapa + 1} de 3`) : W.sab ? `${mias} de ${W.flags.length} salas` : `${mias} de ${W.flags.length} puntos`}</span>`; this.$('tabs').replaceChildren(this._table(m), this._table(other(m))); }
     s.classList.toggle('on', on);
   },
   _end(o) {
-    const W = this.war, me = W.me, win = o.winner === me.team, p = this.$('end'), F = W.sab ? this._sabFinal(o) : null, u = o.winner;
+    const W = this.war, me = W.me, win = o.winner === me.team, p = this.$('end'), F = W.sab ? this._sabFinal(o) : W.cap ? this._tomaFinal(o) : null, u = o.winner;
     p.classList.toggle('gana', win); p.querySelector('h2').textContent = win ? 'Victoria' : 'Derrota';
     p.querySelector('p').textContent = F ? `${F.titulo}. ${F.texto}` : `${El(u)} ${plural(u) ? 'ganaron' : 'ganó'} en ${mmss(o.time)}, con ${plu(W.tickets[u], 'refuerzo', 'refuerzos')} de sobra.`;
     p.querySelector('.nums').innerHTML = [[me.kills, me.kills === 1 ? 'baja' : 'bajas'], [me.deaths, me.deaths === 1 ? 'muerte' : 'muertes'], [me.caps ?? 0, me.caps === 1 ? 'captura' : 'capturas'], [me.levanto ?? 0, me.levanto === 1 ? 'levantado' : 'levantados'], [me.score, 'puntos']].map(([n, x]) => `<div><b>${n}</b>${x}</div>`).join('');

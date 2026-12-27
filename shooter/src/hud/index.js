@@ -7,6 +7,8 @@ import { clamp, clamp01, angDiff } from '../battle/noise.js';
 import { EQUIPO } from '../battle/arsenal.js';
 import { CIELOS, cieloPara } from '../battle/cielos.js';
 import { HUDSAB } from './sabotaje.js';
+import { modelosCapital } from '../battle/capitales/index.js';
+import { HUDCAPITAL } from './capital.js';
 import { HUDBESTIAS } from './bestias.js';
 import { HUDCAUDILLOS } from './caudillos.js';
 import { HUDESC } from './escuadron.js';
@@ -95,12 +97,13 @@ export class HudSystem {
     ev.on('war:caudillo', (e) => this._cauAviso(e));
     ev.on('war:bomba', (e) => this._sabAviso(e));
     ev.on('war:mana', (e) => this._manaAviso(e));
+    ev.on('war:capital', (e) => this._tomaAviso(e));
     ev.on('war:radio', (e) => this._radio(e));
     ev.on('war:rendido', () => { this._diedT = 1.6; });
     ev.on('war:sistema', ({ team, titulo, texto }) => this._live() && this.banner(titulo, texto, team));
     ev.on('war:died', () => { this._diedT = 0; });
-    ev.on('war:end', (o) => { if (this.attract) return; this._endT = W.cine ? (o.winner === W.sab?.ataca ? 11.5 : 8) : 3.2; this._endO = o; if (W.cine) { this.show('cine'); this.banner(this._sabFinal(o).titulo, '', o.winner); this._bT = 5; } });
-    ev.on('war:start', () => { this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this._tkM = {}; this._tT = 0; for (const k of ['banner', 'tips', 'radio']) this.$(k).style.opacity = 0; this._flagsDom(); this._sisDom(); this._besDom(); this._cauDom(); this._mapImg = null; });
+    ev.on('war:end', (o) => { if (this.attract) return; this._endT = W.cine ? (W.cap ? (o.winner === W.cap.A ? 11 : 9) : o.winner === W.sab?.ataca ? 11.5 : 8) : 3.2; this._endO = o; if (W.cine) { this.show('cine'); this.banner((W.cap ? this._tomaFinal(o) : this._sabFinal(o)).titulo, '', o.winner); this._bT = 5; } });
+    ev.on('war:start', () => { this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this._tkM = {}; this._tT = 0; for (const k of ['banner', 'tips', 'radio']) this.$(k).style.opacity = 0; this._flagsDom(); this._sisDom(); this._besDom(); this._cauDom(); this._mapImg = null; this.$('hud').classList.toggle('toma', !!this.war.cap); const R = this.$('reloj'); R.hidden = true; R._k = 0; R.style.setProperty('--k', 0); });
     ev.on('war:vehicle', ({ v, on }) => { if (!on) { this._tT = 0; this.$('tips').style.opacity = 0; return; } if (this.touch) return; this.$('tips').innerHTML = teclas(ayuda(v, W.me.asiento)); this.$('tips').style.opacity = 1; this._tT = 9; });
     document.addEventListener('pointerlockchange', () => {
       const locked = !!document.pointerLockElement;
@@ -129,7 +132,7 @@ export class HudSystem {
   }
   _live() { return !this.attract && this.screen && this.screen !== 'menu'; }
   _flagHint(f, owner, prev) {
-    if (this.war.sab) return this._sabPista(f, owner);
+    if (this.war.sab) return this._sabPista(f, owner); if (this.war.cap) return this._tomaPista(f, owner);
     // primero lo que le cambia al que lo tomó; si no le cambia nada, lo que pierde el otro
     for (const t of [owner, other(owner)]) { const x = this.war.sis[t].pista(f, owner, prev); if (x) return x; }
     return '';
@@ -161,7 +164,7 @@ export class HudSystem {
 
   /** Ejércitos, cielo y de qué lado sale cada uno: la batalla suelta cambia de punta la mitad de las veces. */
   _condSuelta() {
-    const S = this.sel, K = this._ejerCond(); if (S.map === 'fortaleza') return { ...K, fort: this._fuerte() }; const bestias = this.ej.bes !== false; const L = Object.keys(CIELOS);
+    const S = this.sel, K = this._ejerCond(); if (S.map === 'fortaleza') return { ...K, fort: this._fuerte() }; if (this._esCap()) return { ...K, bestias: this.ej.bes !== false, cielo: S.cielo === 'azar' ? null : cieloPara(S.cielo, S.map) }; const bestias = this.ej.bes !== false; const L = Object.keys(CIELOS);
     return { ...K, bestias, cielo: cieloPara(S.cielo === 'azar' ? L[(Math.random() * L.length) | 0] : S.cielo, S.map), vuelta: Math.random() < 0.5 };
   }
 
@@ -171,7 +174,7 @@ export class HudSystem {
     this._conModelos([o.team, o.rival], texto, () => {
       this.attract = false; this._armArranca(); this._endT = null; this._parte = null; this._obj = null; this._obH = false; this._lugar = lugar; this._viste(o.team);
       this.war.paused = false;
-      this.war.start(o); this.war.modelos.soltar(bandos());
+      this.war.start(o); this.war.modelos.soltar(bandos(), modelosCapital(this.world.map.id));
       this.war.me.deadT = 99; S.spawn = 'base'; this._firstSpawn = true;
       this.show('deploy');
     }, { map: o.map === 'fortaleza' ? 'fort_' + (o.cond?.fort ?? 'ASC') : o.map, dos: [o.team, o.rival] });
@@ -225,15 +228,15 @@ export class HudSystem {
     if (this._bT > 0 && (this._bT -= raw) <= 0) this.$('banner').style.opacity = 0;
     if (this._tT > 0 && (this._tT -= raw) <= 0) this.$('tips').style.opacity = 0;
     for (let i = this.notes.length - 1; i >= 0; i--) { const n = this.notes[i]; n.t -= raw; if (n.t < 0.4) n.d.style.opacity = 0; if (n.t <= 0) { n.d.remove(); this.notes.splice(i, 1); } }
-    if (this.screen === 'arm') { this._armCuadro(raw); this.g.clearRect(0, 0, this.cv.width, this.cv.height); return; }
+    if (this.screen === 'arm') { this._armCuadro(raw); this._limpia(); return; }
     if (this.attract) {
       if (W.over && !(W.cine?.t < 11)) this._attract();
       if (!W.cine) W.flyover(raw);
-      this.g.clearRect(0, 0, this.cv.width, this.cv.height);
+      this._limpia();
       return;
     }
     if (this._endT != null && (this._endT -= raw) <= 0) { this._endT = null; this._end(this._endO); }
-    if (this.screen === 'end' || this.screen === 'cine') { if (!W.cine) W.flyover(raw); this.g.clearRect(0, 0, this.cv.width, this.cv.height); return; }
+    if (this.screen === 'end' || this.screen === 'cine') { if (!W.cine) W.flyover(raw); this._limpia(); return; }
     if (this.screen === 'play' && W.me.caido) this._diedT = 0;
     else if (this.screen === 'play' && !W.me.alive) { this._diedT = (this._diedT ?? 0) + raw; if (this._diedT > 2.8 && !W.over) this.show('deploy'); }
     if (this.screen === 'mando') this._mandoCuadro(raw);
@@ -243,17 +246,18 @@ export class HudSystem {
     this.touch && this._touchSync();
   }
 
+  _limpia() { this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.cv.width, this.cv.height); }
   _set(e, v) { if (e._v !== v) { e._v = v; e.textContent = v; } }
   _ancho(i, k) { k = Math.round(clamp01(k) * 1000) / 10; if (i._k !== k) { i._k = k; i.style.width = k + '%'; } }
 
   _hud(dt) {
     const W = this.war, me = W.me, $ = this.$;
-    const [O, E] = bandos(), yo = me.team; this._sabReloj(); this._besVe(); this._cauVe(); this._escPanel(); this._caidoVe();
+    const [O, E] = bandos(), yo = me.team; W.cap ? this._tomaReloj() : this._sabReloj(); this._besVe(); this._cauVe(); this._escPanel(); this._caidoVe();
     for (const [t, id] of [[yo, 'tkY'], [other(yo), 'tkR']]) { const inf = W.sab && t !== W.sab.ataca, n = W.tickets[t], M = (this._tkM[t] = Math.max(this._tkM[t] ?? 1, n)); this._set($(id), inf ? '∞' : n); this._ancho($(id).nextElementSibling.firstElementChild, inf ? 1 : n / M); }
     for (const f of W.flags) {
       const i = f.dom.firstElementChild, p = Math.abs(f.prog), t = f.prog > 0 ? O : E, k = `${Math.round(p * 50)}${t}${f.owner ?? ''}`;
       if (f.dom._k !== k) { f.dom._k = k; i.style.height = p * 100 + '%'; i.style.background = FACCIONES[t].color; i.style.opacity = f.owner ? 1 : 0.6; }
-      f.dom.classList.toggle('hot', f.contested || (f.count[O] + f.count[E] > 0 && p < 1));
+      f.dom.classList.toggle('cer', !!f.cerrado); f.dom.classList.toggle('hot', f.contested || (!f.cerrado && f.count[O] + f.count[E] > 0 && p < 1));
     }
     for (const t of [O, E]) {
       const b = W.sis[t].barra(), e = this._eco[t]; if (!b) continue;
@@ -289,7 +293,7 @@ export class HudSystem {
     if (this._sc !== scoped) { this._sc = scoped; $('scope').style.display = scoped ? 'block' : 'none'; }
     // avisos de contexto
     let pr = '';
-    if (W.accion && me.alive) pr = this._sabPrompt();
+    if (W.accion && me.alive) pr = W.cap ? this._tomaPrompt() : this._sabPrompt();
     else if (W.auxilio && me.alive) pr = this._escPrompt();
     else if (me.inEnemyBase) pr = '<em>Base enemiga</em>Sus defensas te están pegando';
     else if (!v && me.alive && W.near) pr = `<kbd>E</kbd>${W.near.driver ? 'Tomar el mando' : W.near.def.fija ? 'Usar' : 'Subir'}: ${W.near.name}`;
@@ -302,7 +306,7 @@ export class HudSystem {
 
   /** El punto donde estás parado: de quién es, cuánto falta y cuántos hay de cada lado. */
   _capVe(me, yo, rival, O) {
-    const C = this.$('cap'), W = this.war, f = me.alive && !(me.vehicle?.def.fly) ? W.flags.find((q) => Math.hypot(q.x - me.pos.x, q.z - me.pos.z) < (q.r ?? 14) && Math.abs(q.y - me.pos.y) < (q.r ? 2.4 : 12)) : null, p = f ? (yo === O ? f.prog : -f.prog) : 0;
+    const C = this.$('cap'), W = this.war, f = me.alive && !(me.vehicle?.def.fly) ? W.flags.find((q) => !q.cerrado && Math.hypot(q.x - me.pos.x, q.z - me.pos.z) < (q.r ?? 14) && Math.abs(q.y - me.pos.y) < (q.r ? 2.4 : 12)) : null, p = f ? (yo === O ? f.prog : -f.prog) : 0;
     const ver = !!f && (p < 0.995 || f.contested); if (C.hidden === ver) C.hidden = !ver; if (!ver) return;
     const t = p < 0 ? rival : yo, [h, q, n] = C.children; this._set(h, f.id); const c = FACCIONES[f.owner ?? t].color; if (h._c !== c) { h._c = c; h.style.setProperty('--c', c); }
     this._set(q.firstElementChild, f.contested ? `${f.name}: en disputa` : f.count[yo] ? `${f.owner === yo ? 'Asegurando' : p < 0 ? 'Quitando' : 'Tomando'} ${f.name}` : f.name); const i = q.lastElementChild.firstElementChild; this._ancho(i, Math.abs(p)); if (i._c !== t) { i._c = t; i.style.background = FACCIONES[t].hud; }
@@ -365,12 +369,12 @@ export class HudSystem {
     if (me.vehicle?.def.indirecto) { const v = me.vehicle, x = X(v.destino.x), y = Y(v.destino.z); g.strokeStyle = '#f0b45a'; g.lineWidth = 2.5 * u; g.setLineDash([6 * u, 5 * u]); g.beginPath(); g.moveTo(X(v.pos.x), Y(v.pos.z)); g.lineTo(x, y); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(x, y, Math.max(6 * u, (v.def.shell.r / H) * (n / 2) * k), 0, 7); g.stroke(); }
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const f of W.flags) {
-      const x = clamp(X(f.x), 16 * u, n - 16 * u), y = clamp(Y(f.z), 16 * u, n - 16 * u), r = 14 * u * (big ? 0.82 : 1) * (big ? 1.15 : 1);
+      const x = clamp(X(f.x), 16 * u, n - 16 * u), y = clamp(Y(f.z), 16 * u, n - 16 * u), r = 14 * u * (big ? 0.82 : 1) * (big ? 1.15 : 1) * (f.cerrado ? 0.8 : 1); g.globalAlpha = f.cerrado ? 0.55 : 1;
       g.fillStyle = f.owner ? FACCIONES[f.owner].color : '#5d6566'; g.strokeStyle = '#fff'; g.lineWidth = 2 * u; hexa(g, x, y, r * 1.2); g.fill(); g.stroke();
       g.fillStyle = '#fff'; g.font = `700 ${r * 1.4}px "Saira Condensed",sans-serif`; g.fillText(f.id, x, y + 1);
-      if (big) { g.font = `500 ${17 * u}px Saira,sans-serif`; g.lineWidth = 4 * u; g.strokeStyle = 'rgba(0,0,0,.75)'; const yy = y + r + 12 * u; g.strokeText(f.name, clamp(x, 80 * u, n - 80 * u), yy); g.fillText(f.name, clamp(x, 80 * u, n - 80 * u), yy); }
+      if (big && !f.cerrado) { g.font = `500 ${17 * u}px Saira,sans-serif`; g.lineWidth = 4 * u; g.strokeStyle = 'rgba(0,0,0,.75)'; const yy = y + r + 12 * u; g.strokeText(f.name, clamp(x, 80 * u, n - 80 * u), yy); g.fillText(f.name, clamp(x, 80 * u, n - 80 * u), yy); }
     }
-    this._sabMapa(g, X, Y, u, n, big); this._besMapa(g, X, Y, u, n); this._cauMapa(g, X, Y, u); this._escMapa(g, X, Y, u, tri);
+    g.globalAlpha = 1; this._sabMapa(g, X, Y, u, n, big); this._tomaMapa(g, X, Y, u, n); this._besMapa(g, X, Y, u, n); this._cauMapa(g, X, Y, u); this._escMapa(g, X, Y, u, tri);
     if (big) {
       const o = W.spawnOptions().find((q) => q.id === this.sel.spawn);
       if (o && this.screen === 'deploy') { const x = X(o.x), y = Y(o.z); g.strokeStyle = '#f0b45a'; g.lineWidth = 4 * u; g.beginPath(); g.arc(x, y, 24 * u, 0, 7); g.stroke(); }
@@ -395,7 +399,7 @@ export class HudSystem {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     // banderas
     for (const f of W.flags) {
-      const d = Math.hypot(f.x - cam.position.x, f.z - cam.position.z), p = proj({ x: f.px, y: f.y, z: f.pz }, 12.5 * (f.cloth.userData.k ?? 1) + (f.r ? 0.6 : 0));
+      if (f.cerrado) continue; const d = Math.hypot(f.x - cam.position.x, f.z - cam.position.z), p = proj({ x: f.px, y: f.y, z: f.pz }, 12.5 * (f.cloth.userData.k ?? 1) + (f.r ? 0.6 : 0));
       if (!p || p.x < -30 || p.x > w + 30 || p.y < 0) continue;
       const near = Math.hypot(p.x - cx, p.y - cy) < 90, al = near ? 0.35 : 0.85, r = 11;
       p.y = Math.max(p.y, 132);
@@ -404,7 +408,7 @@ export class HudSystem {
       g.fillStyle = '#fff'; g.font = '700 16px "Saira Condensed",sans-serif'; g.fillText(f.id, p.x, p.y + 1);
       g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(Math.round(d) + ' m', p.x, p.y + r + 10); g.shadowBlur = 0;
     }
-    g.globalAlpha = 1; this._sabMarcas(g, proj, w, h); this._besMarcas(g, w, h, cam, proj); this._cauMarcas(g, w, h, cam, proj); this._escMarcas(g, proj, w, h);
+    g.globalAlpha = 1; this._sabMarcas(g, proj, w, h); this._tomaMarcas(g, proj, w, h); this._besMarcas(g, w, h, cam, proj); this._cauMarcas(g, w, h, cam, proj); this._escMarcas(g, proj, w, h);
     // aliados y marcados; de los aliados, el nombre del que más cerca está de la mira
     let cerca = null;
     for (const s of W.soldiers) {
@@ -573,4 +577,4 @@ export class HudSystem {
   }
 }
 
-for (const M of [HUDSAB, HUDESC, HUDCAMP, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO, HUDBESTIAS, HUDCAUDILLOS, HUDMENU, HUDPANT]) for (const k of Object.keys(M)) { if (k in HudSystem.prototype) throw new Error(`Método repetido en la interfaz: ${k}`); HudSystem.prototype[k] = M[k]; }
+for (const M of [HUDSAB, HUDCAPITAL, HUDESC, HUDCAMP, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO, HUDBESTIAS, HUDCAUDILLOS, HUDMENU, HUDPANT]) for (const k of Object.keys(M)) { if (k in HudSystem.prototype) throw new Error(`Método repetido en la interfaz: ${k}`); HudSystem.prototype[k] = M[k]; }

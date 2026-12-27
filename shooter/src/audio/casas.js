@@ -81,11 +81,13 @@ const PAREJO = {
   nucleo: { ASC: 0.64, EFE: 0.56, NAS: 0.88, FCU: 3.21, HSN: 0.8, APF: 1.15, NRE: 1.29, ZAL: 6, SHD: 1.05, ZJP: 0.27 },
   mania: { ASC: 3.04, EFE: 0.68, NAS: 1.08, FCU: 2.02, HSN: 6, APF: 1.25, NRE: 1.04, ZAL: 2.02, SHD: 0.34, ZJP: 1.35 },
 };
-const TOCA = { alarma: [ALARMA, 0.3, 0.7], fondo: [FONDO, 0.5, 0.8], nucleo: [NUCLEO, 0.5, 0.35], mania: [MANIA, 0.42, 0.5] };
+/** La campana grande del reloj, una por hora. */
+const HORA = { ASC: (B) => { B.campana(98, 0, 4.6, 0.75).soplo(900, 0, 0.05, 0.35, { at: 0.001 }).soplo(180, 0, 0.5, 0.4, { color: 'brown', tipo: 'lowpass', at: 0.002 }); } };
+const TOCA = { hora: [HORA, 0.5, 0.8], alarma: [ALARMA, 0.3, 0.7], fondo: [FONDO, 0.5, 0.8], nucleo: [NUCLEO, 0.5, 0.35], mania: [MANIA, 0.42, 0.5] };
 export const cadaNucleo = (t) => (NUCLEO[t] ?? NUCLEO.ASC)[0];
 export const tieneAlarma = (t) => !!ALARMA[t];
 
-/** `que`: alarma, fondo, nucleo o mania. `de`: de quién es la fortaleza. */
+/** `que`: alarma, fondo, nucleo, mania u hora. `de`: de quién es la fortaleza. */
 export function casa(actx, bank, rng, o) {
   const [L, trim, send] = TOCA[o.que] ?? TOCA.fondo, f = L[o.de] ?? L.ASC, B = new Banda(actx, bank, rng, o, trim * (PAREJO[o.que]?.[o.de] ?? 1)); (Array.isArray(f) ? f[1] : f)(B);
   let node = B.out; if (o.que === 'alarma') { const s = shaper(actx, saturationCurve(2.2, 0.1), '2x'), k = gain(actx, 0.8); series(B.out, s, k); node = k; }     // pasa por los parlantes viejos del pasillo

@@ -4,6 +4,8 @@ import { SKILL } from '../battle/bots.js';
 import { FACCIONES, LIBRES, ORDEN, PRINCIPALES, bandos } from '../facciones/index.js';
 import { FORTALEZAS } from '../facciones/fortalezas.js';
 import { MANAS } from '../battle/manas.js';
+import { modelosCapital } from '../battle/capitales/index.js';
+import { CAPITAL } from '../facciones/capitales.js';
 import { cuantas, refuerzos, chance } from '../battle/ejercito.js';
 import { pronostico } from './ejercito.js';
 import { icono } from './iconos.js';
@@ -42,7 +44,7 @@ export const HUDMENU = {
           <div class="op"><h3>Tamaño</h3><select id="oN"><option value="8">8 v 8</option><option value="12">12 v 12</option><option value="16">16 v 16</option></select></div>
           <div class="op" id="lF"><h3>Misión</h3><select id="oF"></select></div>
           <div class="op" id="lC"><h3>Cielo</h3><select id="oC"><option value="azar">Al azar</option>${Object.entries(CIELOS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select></div></div>
-        <div id="bFrente"><div class="maps">${MAPS.map((m) => `<button class="map" data-m="${m.id}" title="${esc(m.blurb)}"><img src="${foto(m.id)}" alt="" loading="lazy"><b>${m.name}</b></button>`).join('')}</div></div></div>
+        <div id="bFrente"><div class="maps">${[...MAPS, { id: 'capital', name: 'Capital', blurb: 'La ciudad de la facción elegida, en tres etapas y con su propio final.', foto: 'cap_ASC' }].map((m) => `<button class="map" data-m="${m.id}" title="${esc(m.blurb)}"><img src="${foto(m.foto ?? m.id)}" alt="" loading="lazy"><b>${m.name}</b></button>`).join('')}</div></div></div>
       <footer class="acc"><p id="resumen"></p><button class="btn alt" id="nueva" hidden>Campaña nueva</button><button class="btn" id="play">Ir al frente</button></footer>
       <div class="velo" id="vEjer" hidden><div class="panel ejer"><div id="bEjer"></div><div class="row pie"><button class="btn" id="eListo">Listo</button></div></div></div></section>`;
   },
@@ -65,7 +67,7 @@ export const HUDMENU = {
     for (const i of document.querySelectorAll('#menu img')) i.onerror = () => { i.style.visibility = 'hidden'; };
     $('oS').onchange = (e) => { S.skill = e.target.value; store.set('skill', S.skill); };
     $('oN').onchange = (e) => { S.size = +e.target.value; store.set('size', S.size); };
-    S.fort = store.get('fort', 'suya'); $('oF').onchange = (e) => { S.fort = e.target.value; store.set('fort', S.fort); if (S.map === 'fortaleza') this._loading('Abriendo el hangar', () => { this._attract(); this._menuSync(); }); };
+    S.fort = store.get('fort', 'suya'); $('oF').onchange = (e) => { S.fort = e.target.value; store.set('fort', S.fort); if (S.map === 'fortaleza') this._loading('Abriendo el hangar', () => { this._attract(); this._menuSync(); }); else if (this._esCap()) this._pickMap('capital'); };
     $('oC').value = S.cielo = CIELOS[store.get('cielo', 'mapa')] ? store.get('cielo', 'mapa') : 'azar'; $('oC').onchange = (e) => { S.cielo = e.target.value; store.set('cielo', S.cielo); if (S.cielo !== 'azar') this._loading('Esperando el tiempo justo', () => { this._attract(); this._menuSync(); }); };
     $('oQ').onchange = (e) => { store.set('q', e.target.value); this._quality(e.target.value); };
     $('play').onclick = () => (this.modo === 'camp' ? this._campEntra() : this.modo === 'mundo' ? this._muEntra() : this._begin());
@@ -103,11 +105,15 @@ export const HUDMENU = {
     else { S.team = team; S.rival = rival; }
     store.set('team', S.team); store.set('rival', S.rival);
     if (S.map === 'fortaleza' && !this._fuerte()) return this._pickMap(MAPS[0].id);   // los pueblos libres no tienen fortaleza
+    if (this._esCap()) return this._pickMap(this._ciudad() ? 'capital' : MAPS[0].id);
     this._menuSync();
     this.ctx.config.modelos.then((M) => M.traer([S.team, S.rival].filter((t) => !M.tiene(t)))).catch(() => {});
   },
   /** De quién es la fortaleza en la batalla suelta: la tuya (defendés) o la del rival (la vas a volar). */
   _fuerte(dos = [this.sel.team, this.sel.rival]) { const [a, b] = this.sel.fort === 'mia' ? dos : [dos[1], dos[0]]; return FORTALEZAS[a] ? a : FORTALEZAS[b] ? b : null; },
+  _esCap(m = this.sel.map) { return m.startsWith('cap_'); },
+  /** De quién es la capital: la del rival (la atacás) o la tuya (la defendés). Usa la misma elección que la fortaleza. */
+  _ciudad() { const [a, b] = this.sel.fort === 'mia' ? [this.sel.team, this.sel.rival] : [this.sel.rival, this.sel.team]; return CAPITAL[a] ? a : CAPITAL[b] ? b : null; },
   /** El bando elegido en el menú, según el modo. */
   _miBando() { const t = this.sel.team; return this.modo === 'mundo' && this.G ? this.G.yo : this.modo !== 'camp' ? t : this.C ? this.C.team : DE_CAMPANA.includes(t) ? t : 'EFE'; },
 
@@ -125,24 +131,27 @@ export const HUDMENU = {
     const E = $('menu').querySelector('.esc'); E.dataset.modo = this.modo; E.classList.toggle('viva', viva);
     document.querySelectorAll('.side').forEach((b) => { const c = this.modo === 'camp'; b.hidden = c && !DE_CAMPANA.includes(b.dataset.t); b.setAttribute('aria-pressed', b.dataset.t === mio); });
     document.querySelectorAll('.riv').forEach((b) => { b.disabled = b.dataset.t === mio; b.setAttribute('aria-pressed', b.dataset.t === S.rival); });
-    $('bBando').hidden = viva; $('contra').hidden = !suelta; $('bOpts').hidden = viva; $('lE').hidden = !suelta || S.map === 'fortaleza'; $('lC').hidden = !suelta || S.map === 'fortaleza'; $('lF').hidden = !suelta || S.map !== 'fortaleza';
-    if (!$('lF').hidden) { const [a, b] = [S.team, S.rival].map((t) => FORTALEZAS[t]?.n); $('oF').innerHTML = `${b ? `<option value="suya">Volar la ${b}</option>` : ''}${a ? `<option value="mia">Defender la ${a}</option>` : ''}`; $('oF').value = this._fuerte() === S.team ? 'mia' : 'suya'; $('oF').ve(); }
+    $('bBando').hidden = viva; $('contra').hidden = !suelta; $('bOpts').hidden = viva; $('lE').hidden = !suelta || S.map === 'fortaleza'; $('lC').hidden = !suelta || S.map === 'fortaleza'; $('lF').hidden = !suelta || (S.map !== 'fortaleza' && !this._esCap());
+    if (!$('lF').hidden && this._esCap()) { const [a, b] = [S.team, S.rival].map((t) => CAPITAL[t]?.n); $('oF').innerHTML = `${b ? `<option value="suya">Tomar ${b}</option>` : ''}${a ? `<option value="mia">Defender ${a}</option>` : ''}`; $('oF').value = this._ciudad() === S.team ? 'mia' : 'suya'; $('oF').ve(); }
+    else if (!$('lF').hidden) { const [a, b] = [S.team, S.rival].map((t) => FORTALEZAS[t]?.n); $('oF').innerHTML = `${b ? `<option value="suya">Volar la ${b}</option>` : ''}${a ? `<option value="mia">Defender la ${a}</option>` : ''}`; $('oF').value = this._fuerte() === S.team ? 'mia' : 'suya'; $('oF').ve(); }
     const ficha = (t) => `<b style="color:${FACCIONES[t].claro}">${FACCIONES[t].name}</b><p>${FACCIONES[t].lema}</p>`; $('lema').innerHTML = ficha(mio); $('lemaB').innerHTML = ficha(S.rival); this._viste(mio);
     this._retrato($('rA'), mio); this._retrato($('rB'), suelta ? S.rival : this.modo === 'camp' ? (mio === 'EFE' ? 'ASC' : 'EFE') : null);
-    document.querySelectorAll('.map').forEach((b) => { b.disabled = b.dataset.m === 'fortaleza' && !this._fuerte(); b.setAttribute('aria-pressed', b.dataset.m === S.map); });
+    document.querySelectorAll('.map').forEach((b) => { const cap = b.dataset.m === 'capital'; b.disabled = cap ? !this._ciudad() : b.dataset.m === 'fortaleza' && !this._fuerte(); b.setAttribute('aria-pressed', cap ? this._esCap() : b.dataset.m === S.map); if (cap) { const c = this._ciudad(), i = b.querySelector('img'), u = foto('cap_' + c); if (c && !i.src.endsWith(u)) { i.src = u; i.style.visibility = ''; } } });
     this._menuCamp(); this._menuMundo(); this._armTarjeta(); this._ejerVe(); this._resumen();
   },
   /** La fortaleza elegida, con su maña. */
   _resumenFort() { const t = this._fuerte(), i = document.querySelector('.map[data-m=fortaleza] img'), u = foto('fort_' + t); if (i && !i.src.endsWith(u)) i.src = u; const D = MANAS[t], mia = t === this.sel.team; return `<b>${mia ? 'Defender' : 'Volar'} la ${FORTALEZAS[t].n}</b>${D.n}: ${D.d[0].toLowerCase() + D.d.slice(1)}`; },
+  /** La capital elegida: qué se pelea al final y con qué se defiende la ciudad. */
+  _resumenCap() { const t = this.sel.map.slice(4), C = CAPITAL[t], mia = t === this.sel.team, d = C.defensa; return `<b>${mia ? 'Defender' : 'Tomar'} ${C.n}</b>Tres etapas: ${C.etapas.map((e) => e.replace(/^(El|La|Los|Las) /, (x) => x.toLowerCase())).join('; ')}. ${mia ? C.final.cuida : C.final.pide}. ${d.n}: ${d.d[0].toLowerCase() + d.d.slice(1)}`; },
   _retrato(i, t) {
     if (i._t === t) return; i._t = t; i.style.visibility = ''; i.hidden = !t; if (!t) return; i.src = retrato(t); i.classList.remove('entra'); void i.offsetWidth; i.classList.add('entra');
   },
   /** Una línea al pie: qué va a pasar si apretás el botón. */
   _resumen() {
-    const S = this.sel, J = this.ej, M = MAPS.find((m) => m.id === S.map), ej = J.on && S.map !== 'fortaleza', d = J.post === 'defender' ? 'A' : J.post === 'atacar' ? 'B' : null;
-    if (ej) { const [a, b] = [refuerzos(J.A, d === 'A'), refuerzos(J.B, d === 'B')], n = [cuantas(J.A), cuantas(J.B)]; this.$('bArmar').innerHTML = `<span><b>${{ atacar: 'Atacás', defender: 'Defendés', encuentro: 'Encuentro' }[J.post]}, ${n[0]} contra ${n[1]}</b><small>${a} y ${b} refuerzos, ${pronostico(chance(J.A, J.B, S.map, d))}</small></span>`; }
+    const S = this.sel, J = this.ej, M = MAPS.find((m) => m.id === S.map), post = this._post(), ej = J.on && S.map !== 'fortaleza', d = post === 'defender' ? 'A' : post === 'atacar' ? 'B' : null;
+    if (ej) { const [a, b] = [refuerzos(J.A, d === 'A'), refuerzos(J.B, d === 'B')], n = [cuantas(J.A), cuantas(J.B)]; this.$('bArmar').innerHTML = `<span><b>${{ atacar: 'Atacás', defender: 'Defendés', encuentro: 'Encuentro' }[post]}, ${n[0]} contra ${n[1]}</b><small>${a} y ${b} refuerzos, ${pronostico(chance(J.A, J.B, S.map, d))}</small></span>`; }
     else this.$('bArmar').innerHTML = `<span><b>Sin límite</b><small>${J.bes !== false ? 'Con bestias' : 'Sin bestias'}</small></span>`;
-    this.$('resumen').innerHTML = this.modo === 'suelta' ? S.map === 'fortaleza' ? this._resumenFort() : `<b>${M.name}</b>${M.blurb}` : this.modo === 'mundo' ? '<b>Guerra mundial</b>Sesenta territorios y diez facciones, por turnos. Cada ataque lo peleás vos o lo delegás. Se guarda sola.' : '<b>La guerra por Magallanes</b>Tres frentes y un ejército contado. Lo que perdés no vuelve. Se guarda sola.';
+    this.$('resumen').innerHTML = this.modo === 'suelta' ? S.map === 'fortaleza' ? this._resumenFort() : this._esCap() ? this._resumenCap() : `<b>${M.name}</b>${M.blurb}` : this.modo === 'mundo' ? '<b>Guerra mundial</b>Sesenta territorios y diez facciones, por turnos. Cada ataque lo peleás vos o lo delegás. Se guarda sola.' : '<b>La guerra por Magallanes</b>Tres frentes y un ejército contado. Lo que perdés no vuelve. Se guarda sola.';
   },
 
   /* ------------------------------------------------- carga */
@@ -150,7 +159,8 @@ export const HUDMENU = {
   _cargaDom() { return '<section id="load"><div class="fondo"></div><div class="in"><div class="vs"></div><h2></h2><div class="b"><i></i></div><p></p></div></section>'; },
   /** Muestra la carga. `D`: { map, dos } para la pantalla entera; sin eso, un aviso chico sobre lo que ya se ve. */
   _carga(texto, k, D) {
-    const L = this.$('load'), I = L.querySelector('.in'); L.classList.toggle('chica', !D);
+    const L = this.$('load'), I = L.querySelector('.in');
+    if (!D?.dos) D = null; L.classList.toggle('chica', !D);
     if (D && !L.classList.contains('on')) { L.querySelector('.fondo').style.backgroundImage = `url(${foto(D.map)})`; I.querySelector('.vs').innerHTML = D.dos.map((t) => `<span style="color:${FACCIONES[t].claro}">${FACCIONES[t].icono}<b>${corto(t)}</b></span>`).join('<em>contra</em>'); I.querySelector('p').textContent = CONSEJOS[(Math.random() * CONSEJOS.length) | 0]; }
     I.querySelector('h2').textContent = texto; I.querySelector('.b').hidden = k == null; I.querySelector('i').style.width = (k ?? 0) * 100 + '%'; L.classList.add('on');
   },
@@ -160,14 +170,16 @@ export const HUDMENU = {
   },
   /** Espera a tener los modelos de esas facciones y recién ahí sigue. Si ya están, sigue en el acto. */
   _conModelos(ts, texto, fn, D) {
-    const M = this.war.modelos, falta = ts.filter((t) => !M.tiene(t)); if (!falta.length) return this._loading(texto, fn, D);
-    const di = (p) => this._carga(`Bajando a ${falta.map((t) => FACCIONES[t].name).join(' y ')}`, p, D ?? null); di(0);
-    M.traer(falta, di).then(() => this._loading(texto, fn, D), (e) => { console.error(e); this._carga('No se pudieron bajar los modelos. Revisá la conexión y probá de nuevo.', null, D); setTimeout(() => this.$('load').classList.remove('on'), 3500); });
+    const M = this.war.modelos, falta = ts.filter((t) => !M.tiene(t)), ciudad = modelosCapital(D?.map), mas = M.tieneLos(ciudad) ? [] : ciudad; if (!falta.length && !mas.length) return this._loading(texto, fn, D);
+    const di = (p) => this._carga(`Bajando a ${[...falta.map((t) => FACCIONES[t].name), ...(mas.length ? [CAPITAL[D.map.slice(4)].n] : [])].join(' y ')}`, p, D ?? null); di(0);
+    M.traer(falta, di, mas).then(() => this._loading(texto, fn, D), (e) => { console.error(e); this._carga('No se pudieron bajar los modelos. Revisá la conexión y probá de nuevo.', null, D); setTimeout(() => this.$('load').classList.remove('on'), 3500); });
   },
 
   _pickMap(id) {
+    if (id === 'capital') { const c = this._ciudad(); if (!c) return this._menuSync(); id = 'cap_' + c; }
     if (id === this.world.map.id) { this.sel.map = id; return this._menuSync(); }
     this.sel.map = id; this._menuSync();
+    if (this._esCap()) return this._conModelos([this.sel.team, this.sel.rival], 'Viajando a ' + CAPITAL[id.slice(4)].n, () => { if (this.sel.map !== id) return; this._attract(); this._menuSync(); }, { map: id });
     this._loading('Viajando a ' + MAPS.find((m) => m.id === id).name, () => { this._attract(); this._menuSync(); });
   },
   _attract() {

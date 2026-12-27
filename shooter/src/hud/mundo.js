@@ -4,6 +4,7 @@ import { UNIDADES, OBRAS, TODO, PLAZAS, vacio, tropa, cuantas } from '../battle/
 import { FACCIONES, LIBRES, El, de, plural } from '../facciones/index.js';
 import { ANA, BOTIN, caudillo, cieloDe, DATO, defiende, DOMINIO, EDIFICIOS, F, IDS, PACTO, RECURSO, TURNOS, atacar, condiciones, costo, cupo, delegar, devolver, fortaleza, gente, GOLPE, golpear, golpeChance, golpeDe, golpeTraba, integrar, integrarCuesta, interes, libre, meta, mover, nafta, nueva, pacto, peleada, pronostico as suerte, proponer, puedeDevolver, puedeIntegrar, puedeReclutar, reclutar, renta, repara, romper, sigue, tabla, tantea, terminar, traba, tropas, vecinos } from '../mundo/reglas.js';
 import { DONES, TIERRAS } from '../facciones/caudillos.js';
+import { CAPITAL, deCap } from '../facciones/capitales.js';
 import { MAPA } from '../mundo/mapa.js';
 import { cara } from './caudillos.js';
 import { guarda } from './campana.js';
@@ -133,7 +134,7 @@ export const HUDMUNDO = {
     else if (G.fin) { h = this._muFin(G); go.textContent = 'Guerra nueva'; }
     else if (B) {
       const mio = B.por === yo, p = suerte(B), q = mio ? p : 1 - p;
-      h = B.golpe ? this._muGolpe(G, B, mio, q) : `<h2 class="gr">${mio ? `Ataque a ${DATO[B.a].n}` : `${El(B.por)} ataca ${DATO[B.a].n}`}</h2><p>${mio ? 'La batalla quedó sin terminar.' : `Viene${plural(B.por) ? 'n' : ''} desde ${DATO[B.de].n}. ${G.T[B.a].cap === yo ? 'Es tu capital: si cae, se llevan la mitad de tus reservas.' : 'Si perdés, lo que quede se repliega a un territorio tuyo vecino.'}`}</p>${this._muCompara(mio ? B.E : B.D, mio ? B.D : B.E, !mio)}<p>Si peleás como uno más, viene ${pronostico(q)}: ${pc(q)} de ganar. Con vos adentro, bastante mejor.</p>`;
+      h = B.golpe ? this._muGolpe(G, B, mio, q) : `<h2 class="gr">${mio ? `Ataque a ${DATO[B.a].n}` : `${El(B.por)} ataca ${DATO[B.a].n}`}</h2><p>${mio ? 'La batalla quedó sin terminar.' : `Viene${plural(B.por) ? 'n' : ''} desde ${DATO[B.de].n}. ${G.T[B.a].cap === yo ? 'Es tu capital: si cae, se llevan la mitad de tus reservas. Se pelea en las calles, por etapas.' : 'Si perdés, lo que quede se repliega a un territorio tuyo vecino.'}`}</p>${this._muCompara(mio ? B.E : B.D, mio ? B.D : B.E, !mio)}<p>Si peleás como uno más, viene ${pronostico(q)}: ${pc(q)} de ganar. Con vos adentro, bastante mejor.</p>`;
       go.textContent = mio ? 'Pelear' : 'Defender'; del.hidden = false;
     } else if (M.desde) { h = this._muSalida(G, M, go, del); at.hidden = false; }
     else if (M.sel) { h = G.T[M.sel].d === yo ? this._muMio(G, M.sel) : this._muAjeno(G, M.sel); go.textContent = 'Terminar turno'; at.hidden = false; }
@@ -159,6 +160,8 @@ export const HUDMUNDO = {
       <p><b>${MANAS[B.contra].n}.</b> ${MANAS[B.contra].d}</p>
       <p>Si peleás como uno más, viene ${pronostico(q)}: ${pc(q)} de ganar. Con vos adentro, bastante mejor.</p>`;
   },
+  /** Si es una capital en manos de su dueña, dónde y cómo se pelea. */
+  _muToma(G, k) { const T = G.T[k], C = T.cap === T.d && CAPITAL[T.d]; return C ? `Se pelea por las calles de ${C.n}, en tres etapas. Al final, ${C.final.pide[0].toLowerCase() + C.final.pide.slice(1)}` : ''; },
   /** Cómo está la fortaleza de una capital. */
   _muFort(G, k) { const Q = fortaleza(G, k); return Q.pie ? `La ${Q.n} la defiende: vale por un búnker` : `La ${Q.n} está en ruinas: vuelve en ${plu(Q.falta, 'turno', 'turnos')}`; },
   _muFicha(G, k) { const D = DATO[k], T = G.T[k], r = [D.i + (T.fab ? 2 : 0), D.g, D.c]; return `<h2 class="gr">${D.n}</h2><p class="fi"><i style="background:${color(T.d, k)}"></i>${T.d === G.yo ? 'Tuyo' : T.d === ANA ? `Tierra libre: ${FACCIONES[gente(G, k)].name}` : FACCIONES[T.d].name}${T.cap === T.d ? ', capital' : ''}.${fortaleza(G, k) ? ` ${this._muFort(G, k)}.` : ''} ${TERRENO[D.t]}${cieloDe(G, k) ? ', este turno ' + cieloDe(G, k).en.toLowerCase() : ''}. <span class="cst">${cuesta(r) || 'No da recursos'}</span></p>`; },
@@ -192,7 +195,7 @@ export const HUDMUNDO = {
     if (T.d === 'NAS' && DATO[b].t === 'nieve') D.bun = Math.min(3, D.bun + 1);
     go.textContent = mio ? 'Mover' : 'Atacar'; go.disabled = !!no || !G.ordenes; if (!mio) { del.hidden = false; del.disabled = go.disabled; }
     const fila = (u) => `<div class="fu"><span class="q">${silueta(u)}<b>${E[u] || L[u] ? nombreU(u, yo) : nombreU(u, gente(G, b))}</b><small>${UNIDADES[u] ? `${L[u]} ${L[u] === 1 ? 'lista' : 'listas'}` : ''}</small></span>${UNIDADES[u] ? pasos({ e: u }, E[u], E[u] > 0, E[u] < L[u]) : '<span></span>'}${mio ? '' : `<b class="el">${D[u] || 0}</b>`}</div>`;
-    return `<h2 class="gr">${mio ? `Mover a ${DATO[b].n}` : `Atacar ${DATO[b].n}`}</h2><p>Salen de ${DATO[a].n}${mar ? ', por mar' : ''}. ${mio ? `Allá hay ${plu(cuantas(T.E), 'unidad', 'unidades')} y entran ${PLAZAS}.` : `${TERRENO[DATO[b].t]}${cieloDe(G, b) ? ', ' + cieloDe(G, b).en.toLowerCase() : ''}. Si ganás, los que queden se instalan ahí; si perdés, vuelven.${caudillo(G, b)?.vivo ? ` La defiende ${esc(caudillo(G, b).t)}.` : ''}`}</p>
+    return `<h2 class="gr">${mio ? `Mover a ${DATO[b].n}` : `Atacar ${DATO[b].n}`}</h2><p>Salen de ${DATO[a].n}${mar ? ', por mar' : ''}. ${mio ? `Allá hay ${plu(cuantas(T.E), 'unidad', 'unidades')} y entran ${PLAZAS}.` : `${this._muToma(G, b) || TERRENO[DATO[b].t]}${cieloDe(G, b) ? ', ' + cieloDe(G, b).en.toLowerCase() : ''}. Si ganás, los que queden se instalan ahí; si perdés, vuelven.${caudillo(G, b)?.vivo ? ` La defiende ${esc(caudillo(G, b).t)}.` : ''}`}</p>
       <div class="pla tr un"><div class="ca"><span></span><b>Van<small>${cuantas(E)}</small></b>${mio ? '' : `<b class="el">Ellos<small>${cuantas(T.E)}</small></b>`}</div>${U.map(fila).join('')}${mio ? '' : Object.keys(OBRAS).filter((u) => D[u]).map(fila).join('')}</div>
       ${no ? `<p class="av">${esc(no)}.</p>` : mio ? '' : `<p>Si peleás como uno más, viene ${pronostico(p)}: ${pc(p)} de ganar.${na ? ` Gasta ${na} de combustible.` : ''}${T.d === 'ZAL' && (E.tan || E.mot || E.avi) && cuantas(E) > 1 ? ' La Rotura te va a dejar un vehículo en el camino.' : ''}</p>`}${!mio && cuantas(L) === cuantas(E) && cuantas(G.T[a].E) === cuantas(E) ? `<p class="av">${DATO[a].n} queda sin nadie que lo cuide.</p>` : ''}${mio ? '' : `<div class="chs"><button data-inf="1"><i style="background:${color(T.d, b)}"></i>Ver ${DATO[b].n}</button></div>`}`;
   },
@@ -232,7 +235,7 @@ export const HUDMUNDO = {
   },
   _muDelega() { const G = this.G, M = this.mu; let B = G.asalto ?? G.mia; if (!B) { B = atacar(G, M.desde, M.sel, M.E); if (!B) return; } G.asalto = null; delete G.mia; M.desde = null; this._muParte(B, delegar(G, B), true); this._muGuarda(); this._muVe(); },
   _muParte(B, r, solo) { const mio = B.por === this.G.yo, g = mio === r.gana; this.mu.res = { t: `${g ? 'Victoria' : 'Derrota'} en ${B.golpe ? `la fortaleza de ${DATO[B.a].n}` : DATO[B.a].n}`, p: solo ? 'La pelearon los oficiales.' : '', L: r.L }; return { gana: g, L: r.L }; },
-  _muPelea() { const G = this.G, B = G.asalto ?? G.mia; this.enMundo = B; this._arranca(condiciones(G, B), B.golpe ? (B.por === G.yo ? 'Entrando por el hangar' : 'Corriendo a la fortaleza') : `${B.por === G.yo ? 'Atacando' : 'Defendiendo'} ${DATO[B.a].n}`, B.golpe ? null : DATO[B.a].n); },
+  _muPelea() { const G = this.G, B = G.asalto ?? G.mia; this.enMundo = B; this._arranca(condiciones(G, B), B.golpe ? (B.por === G.yo ? 'Entrando por el hangar' : 'Corriendo a la fortaleza') : this._muToma(G, B.a) ? `${B.por === G.yo ? 'A la toma' : 'En defensa'} ${deCap(B.contra)}` : `${B.por === G.yo ? 'Atacando' : 'Defendiendo'} ${DATO[B.a].n}`, B.golpe ? null : DATO[B.a].n); },
   /** Terminó la batalla peleada: aplica las bajas y devuelve el parte para la pantalla de cierre. */
   _muCierra(o) {
     const G = this.G, B = this.enMundo, W = this.war; this.enMundo = false; G.asalto = null; delete G.mia;

@@ -23,7 +23,7 @@ export const OBRAS = {
 export const TODO = { ...UNIDADES, ...OBRAS };
 const U = Object.keys(UNIDADES), O = Object.keys(OBRAS);
 /** Mapas con salida al mar, y mapas donde entran las naves. */
-export const COSTA = new Set(['estrecho', 'punta', 'puerto']), CON_NAVE = new Set(['estrecho', 'paso', 'desierto', 'selva', 'estepa']);
+export const COSTA = new Set(['estrecho', 'punta', 'puerto', 'cap_EFE', 'cap_FCU', 'cap_HSN', 'cap_ZJP', 'cap_APF', 'cap_ZAL']), CON_NAVE = new Set(['estrecho', 'paso', 'desierto', 'selva', 'estepa']);
 
 export const vacio = () => Object.fromEntries([...U, ...O].map((k) => [k, 0]));
 export const copia = (E) => ({ ...vacio(), ...E });
@@ -55,7 +55,7 @@ export function aCampo(E, mapa, defiende = null) {
       tickets: refuerzos(e, d),
       campo: { tanque: Math.min(4, e.tan ?? 0), explorador: Math.min(3, e.mot ?? 0), nave, avion: e.avi ?? 0, bestia: e.uni ? 1 : 0 },
       vidas: { tanque: 2 * (e.tan ?? 0), explorador: 2 * (e.mot ?? 0), nave: nave * 2 * (e.avi ?? 0), avion: 2 * (e.avi ?? 0), bestia: e.uni ? 1 : 0 },
-      art: d ? 0 : 4 * (e.art ?? 0), mar: COSTA.has(mapa) ? 5 * (e.flo ?? 0) : 0,
+      art: d && !mapa.startsWith('cap_') ? 0 : 4 * (e.art ?? 0),        // en su capital no hay obuses: la artillería tira desde atrás mar: COSTA.has(mapa) ? 5 * (e.flo ?? 0) : 0,
       obras: d ? { bun: e.bun ?? 0, aa: e.aa ?? 0, obus: e.art ?? 0 } : { bun: 0, aa: 0, obus: 0 },
     };
   }

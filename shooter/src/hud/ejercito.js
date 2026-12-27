@@ -22,6 +22,8 @@ export const pasos = (d, n, menos, mas) => `<span class="pa" ${Object.entries(d)
 /** Qué tan pareja viene una batalla, en palabras. */
 export const pronostico = (p) => (p > 0.8 ? 'muy a favor' : p > 0.6 ? 'a favor' : p >= 0.4 ? 'parejo' : p >= 0.2 ? 'en contra' : 'muy en contra');
 
+/** Lo que cambia peleando en una capital: las armas fijas ya son las de la ciudad. */
+const EN_CIUDAD = { art: '4 andanadas', bun: '20 refuerzos' };
 export const HUDEJER = {
   _ejerInicio() {
     const g = guarda.lee('ej'), v = g && POST[g.post] && g.A && g.B; this.ej = v ? { on: !!g.on, bes: g.bes !== false, post: g.post, A: copia(g.A), B: copia(g.B) } : { on: true, bes: true, post: ARMADAS[0][1], A: copia(ARMADAS[0][2]), B: copia(ARMADAS[0][3]) };
@@ -34,29 +36,31 @@ export const HUDEJER = {
       this._ejerVe(); this._resumen();
     };
   },
+  /** Qué hace el jugador: en una capital lo dice la dueña de la ciudad. */
+  _post() { const M = this.sel.map; return M.startsWith('cap_') ? (M.slice(4) === this.sel.team ? 'defender' : 'atacar') : this.ej.post; },
   _ejerVe() {
-    const J = this.ej, S = this.sel, M = S.map, box = this.$('bEjer'), camp = this.modo !== 'suelta', fort = M === 'fortaleza'; box.hidden = camp || fort; if (box.hidden) return;
+    const J = this.ej, S = this.sel, M = S.map, post = this._post(), toma = M.startsWith('cap_'), box = this.$('bEjer'), camp = this.modo !== 'suelta', fort = M === 'fortaleza'; box.hidden = camp || fort; if (box.hidden) return;
     if (!COSTA.has(M)) J.A.flo = J.B.flo = 0; for (const l of ['A', 'B']) if (!cuantas(J[l])) J[l].inf = 1; 
-    const d = J.post === 'defender' ? 'A' : J.post === 'atacar' ? 'B' : null, yo = FACCIONES[S.team], el = FACCIONES[S.rival] ?? FACCIONES[S.team === 'ASC' ? 'EFE' : 'ASC'], conB = [yo, el].filter((F) => F.bestia), tapa = { A: !yo.bestia, B: !el.bestia };
+    const d = post === 'defender' ? 'A' : post === 'atacar' ? 'B' : null, yo = FACCIONES[S.team], el = FACCIONES[S.rival] ?? FACCIONES[S.team === 'ASC' ? 'EFE' : 'ASC'], conB = [yo, el].filter((F) => F.bestia), tapa = { A: !yo.bestia, B: !el.bestia };
     // los pueblos libres no tienen unidad única
     for (const l of ['A', 'B']) if (tapa[l] && J[l].uni) { J[l].uni = 0; if (!cuantas(J[l])) J[l].inf = 1; } guarda.pone('ej', J);
     let h = `<header><h2>Ejércitos</h2><div class="seg"><button data-lim="0" aria-pressed="${!J.on}">Sin límite</button><button data-lim="1" aria-pressed="${J.on}">Contados</button></div></header>`;
     if (!J.on) h += `<p>Los vehículos vuelven siempre y los dos bandos tienen lo mismo.</p>${conB.length ? `<div class="op"><h3>Unidades únicas</h3><div class="seg"><button data-bes="1" aria-pressed="${J.bes !== false}">Con bestias</button><button data-bes="0" aria-pressed="${J.bes === false}">Sin bestias</button></div></div>${J.bes !== false ? `<p class="nota">${conB.length > 1 ? 'Entra una por bando' : 'Entra'}, con la batalla empezada.</p><dl class="bes">${conB.map((F) => `<dt style="color:${F.claro}">${F.bestia.n}</dt><dd>${F.bestia.uni}.</dd>`).join('')}</dl>` : ''}` : ''}`;
     else {
       const igual = (a, b) => Object.keys(TODO).every((k) => (a[k] ?? 0) === (b[k] ?? 0)), p = chance(J.A, J.B, M, d);
-      h += `<p>Cada bando pelea con lo que lleva: lo que se rompe no vuelve.</p><div class="op"><h3>Armados</h3><div class="fi">${ARMADAS.map(([n, post, A, B], i) => ((B.flo || A.flo) && !COSTA.has(M)) || (A.uni && tapa.A) || (B.uni && tapa.B) ? '' : `<button data-arm="${i}" aria-pressed="${J.post === post && igual(J.A, A) && igual(J.B, B)}">${n}</button>`).join('')}</div></div>
-        <div class="op"><h3>Vos</h3><div class="seg">${Object.entries(POST).map(([k, n]) => `<button data-post="${k}" aria-pressed="${J.post === k}">${n}</button>`).join('')}</div></div>
+      h += `<p>Cada bando pelea con lo que lleva: lo que se rompe no vuelve.</p><div class="op"><h3>Armados</h3><div class="fi">${ARMADAS.map(([n, po, A, B], i) => (toma && po !== post) || ((B.flo || A.flo) && !COSTA.has(M)) || (A.uni && tapa.A) || (B.uni && tapa.B) ? '' : `<button data-arm="${i}" aria-pressed="${post === po && igual(J.A, A) && igual(J.B, B)}">${n}</button>`).join('')}</div></div>
+        <div class="op"${toma ? ' hidden' : ''}><h3>Vos</h3><div class="seg">${Object.entries(POST).map(([k, n]) => `<button data-post="${k}" aria-pressed="${J.post === k}">${n}</button>`).join('')}</div></div>
         <div class="pla"><div class="ca"><span>${COSTA.has(M) ? 'Hasta 8 unidades' : 'Hasta 8 unidades, sin salida al mar'}</span><b style="color:${yo.claro}">Vos<small>${cuantas(J.A)} de ${PLAZAS}</small></b><b style="color:${el.claro}">Ellos<small>${cuantas(J.B)} de ${PLAZAS}</small></b></div>`;
-      const fila = (k, solo) => `<div class="fu"><span class="q">${silueta(k)}<b>${TODO[k].n}</b><small>${k === 'avi' && !CON_NAVE.has(M) ? '20 refuerzos y un avión, con otro de repuesto' : k === 'uni' ? `Entra con la batalla empezada. ${yo.bestia ? `Vos: ${yo.bestia.n}. ` : ''}${el.bestia ? `Ellos: ${el.bestia.n}` : ''}` : TODO[k].d}</small></span>${['A', 'B'].map((l) => (solo && solo !== l) || (k === 'uni' && tapa[l]) ? '<span></span>' : pasos({ l, k }, J[l][k], J[l][k] > 0 && (OBRAS[k] || cuantas(J[l]) > 1), cabe(J[l], k, M))).join('')}</div>`;
-      h += Object.keys(UNIDADES).filter((k) => (k !== 'flo' || COSTA.has(M)) && (k !== 'uni' || conB.length)).map((k) => fila(k)).join('') + (d ? Object.keys(OBRAS).map((k) => fila(k, d)).join('') : '');
+      const fila = (k, solo) => `<div class="fu"><span class="q">${silueta(k)}<b>${TODO[k].n}</b><small>${k === 'avi' && !CON_NAVE.has(M) ? '20 refuerzos y un avión, con otro de repuesto' : k === 'uni' ? `Entra con la batalla empezada. ${yo.bestia ? `Vos: ${yo.bestia.n}. ` : ''}${el.bestia ? `Ellos: ${el.bestia.n}` : ''}` : toma && EN_CIUDAD[k] ? EN_CIUDAD[k] : TODO[k].d}</small></span>${['A', 'B'].map((l) => (solo && solo !== l) || (k === 'uni' && tapa[l]) ? '<span></span>' : pasos({ l, k }, J[l][k], J[l][k] > 0 && (OBRAS[k] || cuantas(J[l]) > 1), cabe(J[l], k, M))).join('')}</div>`;
+      h += Object.keys(UNIDADES).filter((k) => (k !== 'flo' || COSTA.has(M)) && (k !== 'uni' || conB.length)).map((k) => fila(k)).join('') + (d ? Object.keys(OBRAS).filter((k) => !toma || k !== 'aa').map((k) => fila(k, d)).join('') : '');
       h += `</div><p class="nota">${refuerzos(J.A, d === 'A')} refuerzos contra ${refuerzos(J.B, d === 'B')}. Si peleás como uno más, viene ${pronostico(p)}: ${Math.round(p * 100)} % de ganar.</p>`;
     }
     box.innerHTML = h;
   },
   /** Condiciones para `war.start`, o null si es sin límite. */
   _ejerCond() {
-    const J = this.ej, S = this.sel; if (!J.on || S.map === 'fortaleza') return null; const limpio = (E, obras) => { const q = copia(E); if (!obras) q.bun = q.aa = 0; return q; }, r = S.rival === S.team ? (S.team === 'ASC' ? 'EFE' : 'ASC') : S.rival;
-    return { ejercito: { [S.team]: limpio(J.A, J.post === 'defender'), [r]: limpio(J.B, J.post === 'atacar') }, defiende: J.post === 'defender' ? S.team : J.post === 'atacar' ? r : null, gracia: 60 };
+    const J = this.ej, S = this.sel, post = this._post(); if (!J.on || S.map === 'fortaleza') return null; const limpio = (E, obras) => { const q = copia(E); if (!obras) q.bun = q.aa = 0; return q; }, r = S.rival === S.team ? (S.team === 'ASC' ? 'EFE' : 'ASC') : S.rival;
+    return { ejercito: { [S.team]: limpio(J.A, post === 'defender'), [r]: limpio(J.B, post === 'atacar') }, defiende: post === 'defender' ? S.team : post === 'atacar' ? r : null, gracia: 60 };
   },
   /** Parte de bajas de la batalla suelta: qué se perdió y qué quedó de cada lado. */
   _ejerParte() {

@@ -45,7 +45,8 @@ export const suyos = (G, t) => IDS.filter((k) => G.T[k].d === t);
 /** Órdenes por turno: cuatro, y una más cada seis territorios desde el séptimo. */
 export const ordenesDe = (G, t) => ORDENES + Math.max(0, Math.floor((suyos(G, t).length - 1) / 6));
 export const vivas = (G) => FACS.filter((t) => IDS.some((k) => G.T[k].d === t));
-export const mapaDe = (k) => BATALLA[DATO[k].t];
+/** El mapa donde se pelea por un territorio. Una capital que sigue en manos de su dueña es su ciudad, con sus reglas. */
+export const mapaDe = (k, G) => { const T = G?.T[k] ?? {}; return T.cap && T.cap === T.d ? 'cap_' + T.cap : BATALLA[DATO[k].t]; };
 /** Vecinos: [id, por mar]. */
 export const vecinos = (k) => VEC[k];
 const VEC = Object.fromEntries(MAPA.map((m) => [m.id, [...m.v.map((x) => [x, false]), ...m.m.map((x) => [x, true])]]));
@@ -150,13 +151,13 @@ export function mover(G, a, b, E, t = G.yo) { if (G.T[b].d !== t || traba(G, a, 
 export function atacar(G, a, b, E, t = G.yo) {
   if (G.T[b].d === t || traba(G, a, b, E, t)) return null; if (t === G.yo) { if (G.ordenes < 1) return null; G.ordenes--; }
   const A = tropa(E), contra = G.T[b].d; saca(G, a, A); G.F[t].r[2] -= nafta(A);
-  const B = { por: t, contra, de: a, a: b, E: { ...vacio(), ...A }, D: guardia(G, b), mapa: mapaDe(b) };
+  const B = { por: t, contra, de: a, a: b, E: { ...vacio(), ...A }, D: guardia(G, b), mapa: mapaDe(b, G) };
   if (contra === 'ZAL') { const u = ['tan', 'mot', 'avi'].find((q) => B.E[q]); if (u && cuantas(B.E) > 1) { B.E[u]--; B.roto = u; } }
   if (contra !== ANA) G.F[contra].enojo[t] = (G.F[contra].enojo[t] ?? 0) + 1; return B;
 }
 export const pronostico = (B) => B.golpe ? golpeChance(B.D) : chance(B.E, B.D, B.mapa, 'B');
 /** Lo que daría un ataque, sin hacerlo. */
-export const tantea = (G, a, b, E, t = G.yo) => { const e = { ...vacio(), ...tropa(E) }; if (G.T[b].d === 'ZAL') { const u = ['tan', 'mot', 'avi'].find((q) => e[q]); if (u && cuantas(e) > 1) e[u]--; } return chance(e, guardia(G, b), mapaDe(b), 'B'); };
+export const tantea = (G, a, b, E, t = G.yo) => { const e = { ...vacio(), ...tropa(E) }; if (G.T[b].d === 'ZAL') { const u = ['tan', 'mot', 'avi'].find((q) => e[q]); if (u && cuantas(e) > 1) e[u]--; } return chance(e, guardia(G, b), mapaDe(b, G), 'B'); };
 
 /* ------------------------------------------------ golpe a la fortaleza */
 
@@ -292,7 +293,7 @@ export const tabla = (G) => FACS.map((t) => [t, suyos(G, t).length]).sort((a, b)
 const porMar = (G, t, E) => t === 'HSN' || E.flo > 0;
 /** Lo más fuerte que le puede caer encima a un territorio desde un vecino. */
 function peligro(G, k, t) {
-  let p = 0; for (const [x, mar] of VEC[k]) { const T = G.T[x]; if (T.d === ANA || T.d === t || pacto(G, t, T.d) || (mar && !porMar(G, T.d, T.E))) continue; p = Math.max(p, fuerza(tropa(T.E), mapaDe(k)) * (1 + 0.1 * Math.min(3, G.F[t].enojo[T.d] ?? 0))); } return p;
+  let p = 0; for (const [x, mar] of VEC[k]) { const T = G.T[x]; if (T.d === ANA || T.d === t || pacto(G, t, T.d) || (mar && !porMar(G, T.d, T.E))) continue; p = Math.max(p, fuerza(tropa(T.E), mapaDe(k, G)) * (1 + 0.1 * Math.min(3, G.F[t].enojo[T.d] ?? 0))); } return p;
 }
 const frente = (G, k, t) => VEC[k].some(([x, mar]) => G.T[x].d !== t && enemigo(G, t, G.T[x].d) && (!mar || t === 'HSN' || DATO[k].costa));
 /** Cuánto quiere una facción un territorio ajeno. */
@@ -316,7 +317,7 @@ function _ataque(G, t, rnd) {
   }
   // de vez en cuando, en lugar de ir de frente, tratan de volar la fortaleza de una capital vecina
   if (G.turno > 3 && X.golpe !== G.turno && X.probo !== G.turno) {
-    X.probo = G.turno; const k = IDS.find((q) => !golpeTraba(G, q, t) && (G.T[q].d !== G.yo || (G.golpes ?? 0) < GOLPES[G.skill]) && fuerza(guardia(G, q), mapaDe(q), true) > 160);
+    X.probo = G.turno; const k = IDS.find((q) => !golpeTraba(G, q, t) && (G.T[q].d !== G.yo || (G.golpes ?? 0) < GOLPES[G.skill]) && fuerza(guardia(G, q), mapaDe(q, G), true) > 160);
     if (k && rnd() < (G.T[k].d === G.yo ? { recluta: 0.12, veterano: 0.22, elite: 0.3 }[G.skill] : 0.22)) return golpear(G, k, t);
   }
   if (!m) return null; if (m.P) romper(G, t, m.q); return atacar(G, m.a, m.b, m.E, t);
@@ -325,7 +326,7 @@ function _ataque(G, t, rnd) {
 function _plan(G, t, rnd) {
   const X = G.F[t], P = X.plan, vale = P && P.hasta >= G.turno && G.T[P.a].d === t && enemigo(G, t, G.T[P.b].d); if (vale) return P; let m = null;
   for (const a of suyos(G, t)) for (const [b, mar] of VEC[a]) {
-    if (!enemigo(G, t, G.T[b].d) || (mar && t !== 'HSN' && !DATO[a].costa)) continue; const d = fuerza(guardia(G, b), mapaDe(b), true), ya = fuerza(tropa(G.T[a].E), mapaDe(b));
+    if (!enemigo(G, t, G.T[b].d) || (mar && t !== 'HSN' && !DATO[a].costa)) continue; const d = fuerza(guardia(G, b), mapaDe(b, G), true), ya = fuerza(tropa(G.T[a].E), mapaDe(b, G));
     const w = ganas(G, t, b) * (0.7 + 0.6 * rnd()) * lim(1.5 - d / 420, 0.25, 1.1) * (0.8 + ya / 900) * (mar && t !== 'HSN' ? 0.75 : 1); if (w > (m?.w ?? 0)) m = { w, a, b, mar, hasta: G.turno + 4 };
   }
   return (X.plan = m);
@@ -335,13 +336,13 @@ const cuida = (G, k, t) => { const p = peligro(G, k, t); return p <= 0 ? 0 : p >
 /** Recluta y construye antes de atacar. */
 function _prepara(G, t, rnd) {
   const X = G.F[t], S = suyos(G, t); if (t === 'APF') { const k = IDS.filter((q) => puedeIntegrar(G, q, t)).sort((a, b) => ganas(G, t, b) - ganas(G, t, a))[0]; if (k) integrar(G, k, t); }
-  if (X.r[0] >= 13 && rnd() < 0.5) { const k = S.filter((q) => puedeReclutar(G, q, 'fab', t) && peligro(G, q, t) < fuerza(G.T[q].E, mapaDe(q), true)).sort((a, b) => DATO[b].i - DATO[a].i)[0]; if (k) reclutar(G, k, 'fab', t); }
+  if (X.r[0] >= 13 && rnd() < 0.5) { const k = S.filter((q) => puedeReclutar(G, q, 'fab', t) && peligro(G, q, t) < fuerza(G.T[q].E, mapaDe(q, G), true)).sort((a, b) => DATO[b].i - DATO[a].i)[0]; if (k) reclutar(G, k, 'fab', t); }
   const P = _plan(G, t, rnd), W0 = { ...F[t].gusta, flo: 0 }, mete1 = (k, W) => { const E = G.T[k].E, u = Object.keys(W).filter((q) => W[q] > 0 && puedeReclutar(G, k, q, t)).sort((a, b) => W[b] / (1 + E[b]) - W[a] / (1 + E[a]))[0]; return !!u && reclutar(G, k, u, t); };
   const flota = P?.mar && t !== 'HSN' && !G.T[P.a].E.flo; if (flota) reclutar(G, P.a, 'flo', t);
   // la unidad única, cuando la guerra ya está en marcha
   if (P && G.turno >= 3 && rnd() < 0.5) reclutar(G, P.a, 'uni', t);
   // primero lo que está en peligro, después la punta de lanza, y lo que sobre donde entre
-  const pide = S.map((k) => [k, peligro(G, k, t) / fuerza(guardia(G, k), mapaDe(k), true)]).filter((x) => x[1] > 0.95 && cuantas(G.T[x[0]].E) < 6).sort((a, b) => b[1] * valor(b[0]) - a[1] * valor(a[0])).slice(0, 2); for (const [k] of pide) for (let i = 0; i < 2; i++) mete1(k, { ...W0, inf: W0.inf + 1 });
+  const pide = S.map((k) => [k, peligro(G, k, t) / fuerza(guardia(G, k), mapaDe(k, G), true)]).filter((x) => x[1] > 0.95 && cuantas(G.T[x[0]].E) < 6).sort((a, b) => b[1] * valor(b[0]) - a[1] * valor(a[0])).slice(0, 2); for (const [k] of pide) for (let i = 0; i < 2; i++) mete1(k, { ...W0, inf: W0.inf + 1 });
   if (P) { while (mete1(P.a, W0)); for (const [k, mar] of VEC[P.a]) if (!mar && G.T[k].d === t) while (mete1(k, W0)); }
   if (X.r[0] > 12) for (const k of S) mete1(k, W0);
   const r = pide.find(([k]) => puedeReclutar(G, k, 'bun', t)); if (r && X.r[0] >= 5) reclutar(G, r[0], 'bun', t);
@@ -362,7 +363,7 @@ function _reparte(G, t) {
 /** Un número fijo para ese territorio en ese turno: lo que ves antes de atacar es lo que te toca. */
 const azar = (G, k) => { let h = 2166136261 ^ (G.turno * 7919); for (const c of k + 'cielo') h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; };
 /** Hora y tiempo que hay este turno en un territorio (null: los de siempre del mapa). */
-export const cieloDe = (G, k) => { const L = CLIMA[DATO[k].t]; return cieloPara(L[azar(G, k) % L.length], mapaDe(k)); };
+export const cieloDe = (G, k) => { const L = CLIMA[DATO[k].t]; return cieloPara(L[azar(G, k) % L.length], mapaDe(k, G)); };
 
 /** Los puntos de los mapas llevan nombres de Magallanes; en el resto del mundo van sin apellido. */
 const NOMBRES = { 'Faro San Isidro': 'Faro', 'Vivero de bioacero': 'Vivero', 'Datacenter Austral': 'Datacenter', 'Muelle Hambre': 'Muelle', 'Refugio Las Torres': 'Refugio', 'Datacenter Glaciar': 'Datacenter', 'Zona Franca': 'Depósitos', 'Datacenter Sur': 'Datacenter' };

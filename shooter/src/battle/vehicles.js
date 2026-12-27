@@ -479,7 +479,7 @@ export class Vehicle {
 
   _wreck(dt) {
     this.dead += dt; if (this.agotado) return;
-    if (this.cola) { if (!this.war.ejer[this.bando].vidas[this.kind]) this.agotado = true; else if (this.dead > this.def.respawn && this.war.hayRepuesto(this) && !this.war._ocupadoLugar(this)) { this.cola = false; this.root.visible = true; this.spawn(); } return; }
+    if (this.cola) { if (this.war.ejer && !this.war.ejer[this.bando].vidas[this.kind]) this.agotado = true; else if (this.dead > this.def.respawn && this.war.hayRepuesto(this) && !this.war._ocupadoLugar(this)) { this.cola = false; this.root.visible = true; this.spawn(); } return; }
     if (this.salta) this._torreta(dt);
     if (this.def.fly) {
       const f = this.war.world.floor(clamp(this.pos.x, -this.war.world.map.half + 3, this.war.world.map.half - 3), clamp(this.pos.z, -this.war.world.map.half + 3, this.war.world.map.half - 3)) + 0.7;
@@ -492,7 +492,7 @@ export class Vehicle {
     if (this.dead > 14) this.root.position.y -= (this.dead - 14) * 0.6;
     if (this.dead > this.def.respawn) {
       if (this.prestado) { this.agotado = true; this.root.visible = false; return; }
-      if (!this.war.hayRepuesto(this)) { this.agotado = !this.war.ejer[this.bando].vidas[this.kind]; if (this.agotado) this.root.visible = false; else this.enCola(); return; }
+      if (!this.war.hayRepuesto(this)) { this.agotado = !this.war.ejer?.[this.bando].vidas[this.kind]; if (this.agotado) this.root.visible = false; else this.enCola(); return; }
       if (this.def.avion && this.war._ocupadoLugar(this)) return this.enCola();
       this.root.position.copy(this.pos); this.spawn();
     }
