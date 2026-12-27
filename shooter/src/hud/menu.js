@@ -120,6 +120,7 @@ export const HUDMENU = {
   },
 
   _menuSync() {
+    if (this.modo !== 'suelta' && FACCIONES[this.sel.team].libre) { this.sel.team = 'EFE'; if (this.sel.rival === 'EFE') this.sel.rival = 'ASC'; }   // los pueblos libres sólo se juegan en la batalla suelta
     const S = this.sel, $ = this.$, mio = this._miBando(), suelta = this.modo === 'suelta', viva = this.modo === 'mundo' ? !!this.G : this.modo === 'camp' && !!this.C;
     const E = $('menu').querySelector('.esc'); E.dataset.modo = this.modo; E.classList.toggle('viva', viva);
     document.querySelectorAll('.side').forEach((b) => { const c = this.modo === 'camp'; b.hidden = c && !DE_CAMPANA.includes(b.dataset.t); b.setAttribute('aria-pressed', b.dataset.t === mio); });

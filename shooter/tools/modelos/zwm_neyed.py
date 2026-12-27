@@ -26,7 +26,7 @@ def torso(o):
     panuelo(o, "crudo", False)
 def cadera(o): cintura(o, "cuero2", "laton", ((150, "cuero"), (30, "cuero")), "indigo"); cantimplora(o, .078, "laton", "lona"); cantimplora(o, -.005, "laton", "lona"); riñonera(o, "lona", -.085)
 def faldas(o): faldones(o, "arena", "arena2", .5, roto=.05, dibujo=zigzag)
-def pierna(o): vendas(o, [(.13, .1, -.004, .054, .063)] + CANILLA, "venda", .15, .34, 7); rodillera(o, "oscuro", "cuero2", "laton"); C.bota(o, "cuero", "goma", None, None, "correa", "laton"); musleras(o, "pantalon")
+def pierna(o): o.en("cana", "shR"); vendas(o, [(.13, .1, -.004, .054, .063)] + CANILLA, "venda", .15, .34, 7); rodillera(o, "oscuro", "cuero2", "laton"); C.bota(o, "cuero", "goma", None, None, "correa", "laton"); musleras(o, "pantalon")
 def brazo(o):
     """Hombro acolchado de cuero, con la correa de siempre."""
     H = HOMBRO; o.en("hombro", "uaR")

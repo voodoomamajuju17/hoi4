@@ -57,6 +57,7 @@ export const FORTALEZA = {
   blurb: 'Adentro de la fortaleza de una facción. Uno aborda por el hangar y tiene que volarla con una bomba; el otro lo evita.',
   /** De quién es: cambia el casco, los nombres de las salas y los sitios. Lo llama world.load antes de armar. */
   viste(t) {
+    if (!FORTALEZAS[t]) t = 'ASC';
     const F = (this.fort = FORTALEZAS[t]), [A, B, C] = this.flags, [R, M] = this.sitios, may = (s) => s[0].toUpperCase() + s.slice(1); this.de = t; this.estilo = ESTILOS[t] ?? {};
     A.name = sala(F.A); B.name = sala(F.B); C.name = sala(F.C); C.uso = `los refuerzos ${FACCIONES[t].pais.startsWith('el ') ? 'd' + FACCIONES[t].pais : 'de ' + FACCIONES[t].pais} salen más lento`;
     M.name = may(sala(F.M)); M.en = F.M; R.name = may(sala(F.R)); R.en = F.R; this.hour = F.hora;

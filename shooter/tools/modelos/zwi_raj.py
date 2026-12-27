@@ -25,7 +25,7 @@ def torso(o):
     panuelo(o, "naranja", True, True)
 def cadera(o): cintura(o, "cuero2", "oro", ((150, "cuero"), (30, "cuero")), "rojo"); o.en("cinto", "hips"); [lienzo(o, lambda u, v, d, x=x, L=L: V([x + (u - .5) * (.05 + .02 * (1 - v)), .128 + .012 * (1 - v) + .004 * math.sin(v * 7 + x * 40) + d, 1.06 - L * (1 - v)]), "rojo", 3, 8, .005) for x, L in ((-.07, .3), (-.1, .22))]; cantimplora(o, .07, "oro2", "kurta2")
 def faldas(o): faldones(o, "kurta", None, .68, dibujo=guarda_oro)
-def pierna(o): vendas(o, [(.13, .1, -.004, .054, .063)] + CANILLA, "naranja", .15, .43, 9); rodillera(o, "oro2", "cuero2", "oro", "oro"); C.bota(o, "cuero", "goma", None, None, "correa", "oro"); musleras(o, "salvar", False)
+def pierna(o): o.en("cana", "shR"); vendas(o, [(.13, .1, -.004, .054, .063)] + CANILLA, "naranja", .15, .43, 9); rodillera(o, "oro2", "cuero2", "oro", "oro"); C.bota(o, "cuero", "goma", None, None, "correa", "oro"); musleras(o, "salvar", False)
 def brazo(o):
     H = HOMBRO
     for z0, z1, d in ((1.335, 1.372, .01), (1.362, 1.402, .015), (1.394, 1.44, .021), (1.43, 1.476, .024)):

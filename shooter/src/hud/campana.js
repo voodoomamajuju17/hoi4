@@ -55,7 +55,8 @@ export const HUDCAMP = {
     this.$('bCamp').innerHTML = !C ? '<h2>Cómo se juega</h2><ol class="pasos"><li><b>Reclutás.</b> Los suministros alcanzan para poco: hay que elegir.</li><li><b>Repartís.</b> La tropa va a uno de los tres frentes o queda en reserva.</li><li><b>Peleás.</b> Entrás a la batalla con lo que llevaste. Lo que perdés no vuelve.</li><li><b>Cerrás.</b> Con los tres frentes tuyos se juega el final, en la fortaleza Dialéctica.</li></ol>'
       : `<div class="res"><div class="qn">${FACCIONES[C.team].icono}<b>${esc(FACCIONES[C.team].name)}</b></div><div class="nums"><div><b>${C.turno}</b>turno</div><div><b>${C.tot.batallas}</b>${C.tot.batallas === 1 ? 'batalla' : 'batallas'}</div><div><b>${C.tot.ganadas}</b>${C.tot.ganadas === 1 ? 'ganada' : 'ganadas'}</div></div>${C.fin ? `<p><b>${C.fin.gana ? 'Guerra ganada.' : 'Guerra perdida.'}</b></p>` : ''}<ul class="fre">${Object.keys(FRENTES).map((k) => `<li><i style="background:${COL[C.frentes[k].d]}"></i><b>${FRENTES[k].nombre}</b><span>${C.frentes[k].d ? corto(C.frentes[k].d) : 'en disputa'}</span></li>`).join('')}</ul><p class="nota">Rivales: ${SKILL[C.skill].name}. Batallas de ${C.size} contra ${C.size}.</p></div>`;
   },
-  _modo(m) { this.modo = m; if (m !== 'suelta' && FACCIONES[this.sel.team]?.libre) this.sel.team = 'EFE';   // los pueblos libres sólo se juegan en la batalla suelta
+  _modo(m) {
+    this.modo = m;
     guarda.pone('modo', m); this._seguro = false; this.$('nueva').textContent = m === 'mundo' ? 'Guerra nueva' : 'Campaña nueva'; this._menuSync(); },
   _campNueva() {
     if (this.C && !this.C.fin && !this._seguro) { this._seguro = true; this.$('nueva').textContent = 'Se borra la actual. ¿Seguro?'; return; }

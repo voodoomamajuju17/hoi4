@@ -212,7 +212,8 @@ export class Bot {
     const C = this.cub, salto = (this.saltoT = (this.saltoT ?? 0) - dt) > 0 ? this.salto : atropello(this);
     if (salto && this.saltoT <= 0) { this.salto = salto; this.saltoT = 0.6; }
     let U = this.subeA; if (U && (this.caudillo || !U.alive || U.team !== this.team || w.time > this.subeFin || w._plaza(U) < 0 || !w._enTierra(U))) U = this.subeA = null;
-    if (!this.quiere && !this.caudillo && !C && !J && !U && !(sq.mia && sq.orden.tipo !== 'libre' && sq.goal === 'yo') && (this.quiere = buscarPuesto(this))) this.quiereT = 0;
+    const O = sq.mia ? sq.orden : null, enOrden = O && O.tipo !== 'libre' && (sq.goal === 'yo' || (O.tipo === 'punto' && Math.hypot(O.f.x - this.pos.x, O.f.z - this.pos.z) > 32));   // camino a lo que le mandaste no se queda en una ametralladora
+    if (!this.quiere && !this.caudillo && !C && !J && !U && !enOrden && (this.quiere = buscarPuesto(this))) this.quiereT = 0;
     // la carga manda: el que la agarra, la planta o la desarma sigue derecho salvo que tenga a alguien encima
     const dJ = J ? Math.hypot(J.x - this.pos.x, J.z - this.pos.z) : 0, hace = J && dJ < (cura && !J.campo ? 24 : 14) && (J.ya || dJ < 1.2 || !engaged || dT > 13);
     if (cura && J.ya) { this.cub = null; this.avanzaT = w.time + 0.5; }
