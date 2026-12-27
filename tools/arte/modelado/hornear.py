@@ -171,7 +171,18 @@ def torcida(P, tol=.004):
 
 
 def tapadas(obra, v, f, j):
-    """Caras maestras que no se ven desde ningún lado en ninguna copia (todos los rayos chocan enseguida)."""
+    """Caras maestras que no se ven desde ningún lado en ninguna copia.
+
+    Un cuadrado torcido cambia de forma según por qué diagonal se parta: medido de una sola manera se perdían chapas que se ven.
+    Se mide entero y con las dos diagonales, y solo sale lo que está tapado en las tres."""
+    fuera = tapadas_con(obra, v, f, j, None)
+    if any(len(q) == 4 and torcida(v[q]) for q in f):
+        fuera &= tapadas_con(obra, v, f, j, 0) & tapadas_con(obra, v, f, j, 1)
+    return fuera
+
+
+def tapadas_con(obra, v, f, j, diagonal):
+    """Las tapadas (todos los rayos chocan enseguida), con los cuadrados torcidos enteros (None) o partidos por esa diagonal (0 o 1)."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     por = {}
@@ -188,8 +199,11 @@ def tapadas(obra, v, f, j):
             for k in caras:
                 q = [idx[i] for i in f[k]]
                 q = q[::-1] if esp else q
-                # un cuadrado torcido se parte en dos: medido entero, el rayo sale de atrás de su propio doblez y la chapa se perdía
-                for x in ((q[:3], [q[0], q[2], q[3]]) if len(q) == 4 and torcida(w[f[k]]) else (q,)):
+                partes = (q,)
+                if diagonal is not None and len(q) == 4 and torcida(w[f[k]]):
+                    r = q[diagonal:] + q[:diagonal]
+                    partes = (r[:3], [r[0], r[2], r[3]])
+                for x in partes:
                     FF.append(x)
                     orig.append((k, c))
             base += len(us)

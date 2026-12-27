@@ -339,5 +339,5 @@ en los aserraderos y en los puertos. Máquinas forestales amarillas repintadas d
 - `zwb_motorizada.py`, el Toreiro: camión forestal articulado de ocho ruedas; la caja y la grúa van en `vagon`.
 - `zwb_movil.py`, los Queixada: tres todoterrenos de pantano con ruedas de baja presión.
 
-**Huecos en el casco (2026-12-26).** `tapadas` sacaba también cuadrados torcidos que sí se veían, porque el rayo salía de atrás del propio doblez. Ahora los parte en dos triángulos. Los modelos horneados
-antes de esa fecha pueden tener algún hueco; se arreglan horneando de nuevo.
+**Huecos en el casco (2026-12-27).** `tapadas` sacaba cuadrados torcidos que sí se veían: según por qué diagonal se parta, el rayo sale de atrás del propio doblez. Partirlos siempre por
+la misma diagonal arreglaba unos y perdía otros. Ahora se miden enteros y con las dos diagonales, y solo sale lo tapado en las tres. Los modelos que perdían 2 unidades cuadradas o más se hornearon de nuevo.
