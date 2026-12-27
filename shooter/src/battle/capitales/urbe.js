@@ -29,7 +29,7 @@ const FICHA = {
 };
 
 export class Urbe {
-  constructor(K, E = {}) { this.K = K; this.E = { ...FICHA, ...E }; this.r = azar(K.seed * 31 + 7); K.letreros ??= []; if (K.mode === 'pads') K.letreros = []; else K.letreros.length = 0; K.mallas = []; K.siluetas = []; this.y = Y0; this.G = 0; }
+  constructor(K, E = {}) { this.K = K; this.E = { ...FICHA, ...E }; this.r = azar(K.seed * 31 + 7); K.letreros ??= []; if (K.mode === 'pads') K.letreros = []; else K.letreros.length = 0; K.mallas = []; K.celda = 150; K.siluetas = []; this.y = Y0; this.G = 0; }
   get on() { return this.K.building; }
   el(L) { return L[(this.r() * L.length) | 0]; }
   en(a, b) { return a + (b - a) * this.r(); }

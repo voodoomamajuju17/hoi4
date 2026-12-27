@@ -14,6 +14,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const _l = new THREE.Matrix4(), _w = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = V(0, 0, 0), _s = V(1, 1, 1), _n = new THREE.Matrix3();
 const UNI = new THREE.BoxGeometry(1, 1, 1);
 const CELDA = 55;
+/** Lo fino de las fachadas (marcos, vidrios, rejas, puertas, zócalos): se ve de lejos, pero no hace sombra, y los marcos se apagan cuando ya miden menos de un píxel. */
+const FINO = new Set(['marc', 'vid', 'vidL', 'reja', 'neg', 'puer', 'zoc', 'moldura', 'post', 'vidrio', 'corr']), LEJANO = new Set(['marc', 'reja']);
 
 /** Mallas en construcción de un material y una celda. */
 class Lote {
@@ -407,6 +409,9 @@ export class Detalles {
         const c = cx + '|' + cz;
         if (!celdas.has(c)) celdas.set(c, { x: cx * CELDA, z: cz * CELDA, mallas: [] });
         celdas.get(c).mallas.push(m);
+      } else if (FINO.has(k)) {
+        m.userData.owNoShadow = m.userData.owNoPrepass = true;
+        if (LEJANO.has(k)) { const S = this.kit.celda ?? 110, c = 'f|' + cx + '|' + cz; if (!celdas.has(c)) celdas.set(c, { x: cx * S, z: cz * S, fino: S * 0.6, mallas: [] }); celdas.get(c).mallas.push(m); }
       } else if (k.startsWith('glow') || k === 'vidrio') m.userData.owNoShadow = true;
       grupo.add(m);
     }

@@ -389,7 +389,7 @@ void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${T.v});
     if (this.root && (this._detT = (this._detT ?? 0) - dt) <= 0) {
       this._detT = 0.3;
       const R = { low: 28, medium: 50, high: 80 }[ctx.config.quality] ?? 120, k = Math.tan((ctx.camera.fov * Math.PI) / 360) / 0.7;
-      for (const c of this.kit.celdas) { const v = Math.hypot(c.x - cam.x, c.z - cam.z) * k < R + 28; for (const m of c.mallas) m.visible = v; }
+      for (const c of this.kit.celdas) { const v = Math.hypot(c.x - cam.x, c.z - cam.z) * k < (c.fino ? R * 1.9 + c.fino : R + 28); for (const m of c.mallas) m.visible = v; }
     }
     if (this.root) this.naturaleza.actualizar(t, ctx.camera);
     if (this.interior && !this._cargando) this.interior.update(dt, cam);
