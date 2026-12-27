@@ -94,7 +94,7 @@ export class Avion extends Vehicle {
       let a = 0, t = 0.15; while (t < 12 && alto(t) > 0) { a = t; t += 0.15; }
       for (let i = 0; i < 4; i++) { const m = (a + t) / 2; if (alto(m) > 0) a = m; else t = m; }
       const x = this.pos.x + vx * t, z = this.pos.z + vz * t;
-      (this.impacto ??= new THREE.Vector3()).set(x, this._suelo(x, z), z); this.cae = t;
+      (this.impacto ??= new THREE.Vector3()).set(x, this._suelo(x, z), z); this.caeBomba = t;
     } else {
       let m = null, bm = 0.17; this.forward(_a);
       for (const v of this.war.vehicles) { if (!v.alive || !v.viva || v.team === this.team) continue; const d = _b.copy(v.pos).sub(this.pos).length(); if (d > 260 || d < 14) continue; const a = Math.acos(clamp(_b.dot(_a) / d, -1, 1)); if (a < bm) { bm = a; m = v; } }
@@ -126,7 +126,7 @@ export class Avion extends Vehicle {
       this.cdShell = D.shell.cd; if (this.mag === D.shell.mag) this.recarga = D.shell.reload; this.mag--;
       this._punto(_a, this.P.pods, this.mag); const M = this.bala;
       if (this.bombardea) {
-        war.launch({ kind: 'bomba', pos: _a, dir: _b.copy(this.vel).normalize(), speed: this.speed * 0.95, dmg: M.dmg, r: M.r, racimo: M.racimo, team: this.team, owner: this.driver, grav: G_BOMBA, from: this, caida: this.impacto, vuelo: this.cae, fuse: 16 });
+        war.launch({ kind: 'bomba', pos: _a, dir: _b.copy(this.vel).normalize(), speed: this.speed * 0.95, dmg: M.dmg, r: M.r, racimo: M.racimo, team: this.team, owner: this.driver, grav: G_BOMBA, from: this, caida: this.impacto, vuelo: this.caeBomba, fuse: 16 });
         war.sound('suelta', _a, yo);
       } else {
         war.launch({ kind: 'misil', pos: _a, dir: this._mira(_a, _b), speed: 95, dmg: M.dmg, r: M.r, onda: M.onda, team: this.team, owner: this.driver, grav: 0, from: this, sigue: M.guia && this.fijado && this.fijando > 0.7 ? this.fijado : null, fuse: 5 });
@@ -182,7 +182,7 @@ export function pilotear(bot, dt, v, c, T, sk, over) {
     (v.aimPoint ??= new THREE.Vector3()).set(tx + O.vel.x * lead + bot.er[0], ty + O.vel.y * lead + bot.er[1], tz + O.vel.z * lead + bot.er[2]);
     const e = Math.hypot(angDiff(Math.atan2(-px, -pz), v.yaw), Math.atan2(py, L) - v.pitch);
     c.fire = veo && e < 0.11 && L < 230 && Math.sin(w.time * 3 + bot.stand * 9) > -0.8;
-    if (bombardea) c.alt = !!v.impacto && Math.hypot(v.impacto.x - tx - O.vel.x * v.cae, v.impacto.z - tz - O.vel.z * v.cae) < 6 + sk.sigma * 90 && w.rnd() < dt * 9;
+    if (bombardea) c.alt = !!v.impacto && Math.hypot(v.impacto.x - tx - O.vel.x * v.caeBomba, v.impacto.z - tz - O.vel.z * v.caeBomba) < 6 + sk.sigma * 90 && w.rnd() < dt * 9;
     else if (!v.bombardea) c.alt = !!v.fijado && v.fijado.team !== bot.team && v.fijando > 0.8 && L < 230 && w.rnd() < dt * 1.8;
     // sale de la pasada: ya lo sobrevoló, viene el piso o quedó tan de costado que no llega a doblar
     if (L < (aire ? 26 : bombardea ? 7 : 46) || (!aire && libre < 19) || (off > 0.75 && L < (aire ? 70 : 125))) { bot.brk = 5; bot.brkYaw = v.yaw + (w.rnd() - 0.5) * 0.9; }
