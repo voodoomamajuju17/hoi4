@@ -97,7 +97,7 @@ export class Avion extends Vehicle {
       (this.impacto ??= new THREE.Vector3()).set(x, this._suelo(x, z), z); this.cae = t;
     } else {
       let m = null, bm = 0.17; this.forward(_a);
-      for (const v of this.war.vehicles) { if (!v.alive || !v.driver || v.team === this.team) continue; const d = _b.copy(v.pos).sub(this.pos).length(); if (d > 260 || d < 14) continue; const a = Math.acos(clamp(_b.dot(_a) / d, -1, 1)); if (a < bm) { bm = a; m = v; } }
+      for (const v of this.war.vehicles) { if (!v.alive || !v.viva || v.team === this.team) continue; const d = _b.copy(v.pos).sub(this.pos).length(); if (d > 260 || d < 14) continue; const a = Math.acos(clamp(_b.dot(_a) / d, -1, 1)); if (a < bm) { bm = a; m = v; } }
       if (m !== this.fijado) { this.fijado = m; this.fijando = 0; }
       if (m) { const t0 = this.fijando; this.fijando += 1 / 60; if (t0 < 0.7 && this.fijando >= 0.7 && this.driver.isPlayer) this.war.sound('fijado', null, true); }
     }

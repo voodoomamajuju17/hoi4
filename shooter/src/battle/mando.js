@@ -30,10 +30,10 @@ export const MANDO = {
     if (C.nave) L.push(['nave', 0, 19]);
     return L;
   },
-  _vivosDe(v) { let n = 0; for (const q of this.vehicles) if (q !== v && q.alive && q.bando === v.bando && q.kind === v.kind && q.contado === v.contado) n++; return n; },
-  _cuenta(v) { return this.ejer && (!v.def.fija || v.contado) ? this.ejer[v.bando].vidas : null; },
+  _vivosDe(v) { let n = 0; for (const q of this.vehicles) if (q !== v && !q.prestado && q.alive && q.bando === v.bando && q.kind === v.kind && q.contado === v.contado) n++; return n; },
+  _cuenta(v) { return this.ejer && !v.prestado && v.kind !== 'bestia' && (!v.def.fija || v.contado) ? this.ejer[v.bando].vidas : null; },
   /** ¿Hay repuesto para que este vehículo vuelva? */
-  hayRepuesto(v) { const V = this._cuenta(v); return !V || V[v.kind] > this._vivosDe(v); },
+  hayRepuesto(v) { if (v.prestado || v.kind === 'bestia') return false; const V = this._cuenta(v); return !V || V[v.kind] > this._vivosDe(v); },
   /** El lugar de la base está ocupado por otro: espera. */
   _ocupadoLugar(v) { return !v.def.fija && this.vehicles.some((q) => q !== v && q.alive && Math.hypot(q.pos.x - v.home[0], q.pos.z - v.home[1]) < 6.5 && Math.abs(q.pos.y - this.world.floor(v.home[0], v.home[1])) < 5); },
   /** Se perdió uno de verdad. */
@@ -59,7 +59,7 @@ export const MANDO = {
 
   /** Pide una andanada. Sin decir cuál, gasta la artillería y después la flota. */
   pideFuego(pos, { team = this.me.team, mar = null, quien = null } = {}) {
-    const A = this.apoyos?.[team]; if (!A || this.over || this._fuego.some((F) => F.team === team) || this.time < A.listo) return false;
+    const A = this.apoyos?.[team]; if (!A || this.over || this._fuego.some((F) => F.team === team && !F.bestia) || this.time < A.listo) return false;
     mar ??= A.tiros <= 0; if ((mar ? A.mar : A.tiros) <= 0) return false;
     if (mar) A.mar--; else A.tiros--; const T = FUEGO[mar ? 'mar' : 'art'], yo = team === this.me.team;
     if (yo) { this._radioT = -9; this._contesta('artilleria'); }
@@ -69,12 +69,12 @@ export const MANDO = {
   _fuegoPaso(dt) {
     for (const F of this._fuego) {
       if ((F.t -= dt) > 0) continue; const T = F.T; F.t = T.pausa[0] + this.rnd() * T.pausa[1]; F.n--;
-      const a = this.rnd() * 6.283, r = Math.sqrt(this.rnd()) * T.r, x = F.x + Math.cos(a) * r, z = F.z + Math.sin(a) * r, B = this.world.map.bases[F.team];
+      const a = this.rnd() * 6.283, r = Math.sqrt(this.rnd()) * T.r, x = F.x + Math.cos(a) * r, z = F.z + Math.sin(a) * r, B = F.bestia?.v?.pos ?? this.world.map.bases[F.team];
       let dx = F.x - B.x, dz = F.z - B.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; if (F.mar && this._marYaw != null) { dx = -Math.cos(this._marYaw); dz = -Math.sin(this._marYaw); }
       const k = 1 / Math.hypot(0.42, 1), vy = -k, y = this.world.floor(x, z), h = 130;
       const V = this._fv, W = this._fw; V.set(dx * 0.42 * k, vy, dz * 0.42 * k); W.set(x + (V.x / vy) * h, y + h, z + (V.z / vy) * h);
-      this.launch({ kind: 'proyectil', pos: W, dir: V, speed: 85, dmg: T.dano, r: T.radio, team: F.team, owner: F.quien, fuse: 6, how: T.how, caida: this._fp.set(x, y, z), vuelo: h / (-vy * 85) });
-      if (F.n <= 0) this.apoyos[F.team].listo = this.time + 7;
+      const s = T.vel ?? 85; this.launch({ kind: T.cohetes ? 'misil' : 'proyectil', pos: W, dir: V, speed: s, dmg: T.dano, onda: T.colosal ? T.dano : undefined, r: T.radio, team: F.team, owner: F.quien, fuse: 6, how: T.how, caida: this._fp.set(x, y, z), vuelo: h / (-vy * s) });
+      if (F.bestia) { F.bestia.v?.alive && F.bestia.v.dispara(T); if (F.n <= 0) this._bestiaSalva(F.bestia); } else if (F.n <= 0) this.apoyos[F.team].listo = this.time + 7;
     }
     this._fuego = this._fuego.filter((F) => F.n > 0);
   },
@@ -98,10 +98,10 @@ export const MANDO = {
     for (const sq of this.squads) {
       if (sq.team !== t) continue; n++; const V = sq.members.filter((m) => m.alive), pie = V.filter((m) => !m.vehicle || m.vehicle.def.fija), D = pie.length ? pie : V;
       let x = 0, z = 0; for (const m of D) { x += m.pos.x / D.length; z += m.pos.z / D.length; }
-      L.push({ id: 'e' + n, k: 'esc', n, sq, nombre: sq.mia ? 'Tu escuadrón' : `${n}.º escuadrón`, mia: !!sq.mia, vivos: V.length, total: sq.members.length, hay: D.length > 0, x, z });
+      L.push({ id: 'e' + n, k: 'esc', n, sq, nombre: sq.nombre ?? (sq.mia ? 'Tu escuadrón' : `${n}.º escuadrón`), mia: !!sq.mia, vivos: V.length, total: sq.members.length, hay: D.length > 0, x, z });
     }
     for (const v of this.vehicles) {
-      if (v.bando !== t || v.def.fija || v.agotado || v === this.me.vehicle || v.driver?.isPlayer || (!v.alive && !this.hayRepuesto(v))) continue; cu[v.kind] = (cu[v.kind] ?? 0) + 1;
+      if (v.bando !== t || v.def.fija || v.agotado || v.sola || v.fuera || (!v.alive && (v.prestado || v.kind === 'bestia')) || v === this.me.vehicle || v.driver?.isPlayer || (!v.alive && !this.hayRepuesto(v))) continue; cu[v.kind] = (cu[v.kind] ?? 0) + 1;
       L.push({ id: 'v' + v.id, k: v.kind, n: cu[v.kind], v, nombre: v.name, vivos: v.alive ? 1 : 0, total: 1, hay: v.alive, vida: v.hp / v.def.hp, vacio: !v.driver, x: v.pos.x, z: v.pos.z });
     }
     for (const g of L) { if (g.v && cu[g.k] > 1) g.nombre += ' ' + g.n; g.orden = g.mia ? g.sq.orden : (g.sq ?? g.v).mando ?? null; }

@@ -17,7 +17,7 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 /** Se mezcla con Vehicle. */
 export const CON_PUESTOS = {
   _armarPuestos() {
-    const L = PUESTOS[this.kind] ?? SOLO; this.def.puestos ??= L; this.asientos = L.map(() => null);
+    const L = this.def.puestos ?? PUESTOS[this.kind] ?? SOLO; this.def.puestos ??= L; this.asientos = L.map(() => null);
     const A = L[1]?.arma; this.art = A ? { arma: A, yaw: 0, pitch: 0, cd: 0, calor: 0, trabada: false, n: 0, golpe: 0, ctrl: { aimYaw: 0, aimPitch: 0, fire: false } } : null;
     const T = this.P.techo, N = this.P.monta; if (this.panza) return;
     if (N) { const g = afuste(this.war.vfactory.fierro, true); g.position.set(N[1], N[2], N[3]); this.rig.b[N[0]].add(g); }        // torreta que en el modelo del mod es sólo un visor
@@ -120,7 +120,7 @@ export function artillero(bot, dt) {
     if (bot.errT <= 0) { bot.errT = 0.6; const e = 0.75 * sk.sigma * (1 + over) * (T.isPlayer || T.driver?.isPlayer ? 1.35 : 1) * (1 + Math.abs(v.speed) * 0.04); bot.ex = (w.rnd() - 0.5) * 2 * e; bot.ey = (w.rnd() - 0.5) * 1.3 * e; }
     c.aimYaw = Math.atan2(-(_b.x - _a.x), -(_b.z - _a.z)) + bot.ex; c.aimPitch = Math.atan2(_b.y - _a.y, Math.hypot(_b.x - _a.x, _b.z - _a.z)) + bot.ey;
     const ok = c.aimPitch > D.pmin - 0.05 && c.aimPitch < D.pmax + 0.05;
-    c.fire = ok && Math.abs(angDiff(c.aimYaw, A.yaw)) < 0.05 && Math.abs(c.aimPitch - A.pitch) < 0.07 && bot.seenT > sk.react * 1.2 * (1 + over) && bot.lostT < 0.35 && A.calor < 0.85 && Math.sin(w.time * 2.5 + bot.stand * 9) > -0.4 && !(T.kind === 'tanque');
+    c.fire = ok && Math.abs(angDiff(c.aimYaw, A.yaw)) < 0.05 && Math.abs(c.aimPitch - A.pitch) < 0.07 && bot.seenT > sk.react * 1.2 * (1 + over) && bot.lostT < 0.35 && A.calor < 0.85 && Math.sin(w.time * 2.5 + bot.stand * 9) > -0.4 && !T.pesado;
   } else { c.aimYaw = (bot.peligro && w.time - bot.peligro.t < 4 ? Math.atan2(-(bot.peligro.x - v.pos.x), -(bot.peligro.z - v.pos.z)) : (v.def.fly ? v.yaw : v.yaw) + Math.sin(w.time * 0.45 + bot.stand * 20) * 1.2); c.aimPitch = v.def.fly ? -0.35 : 0; }
   if (v.hp < v.def.hp * 0.13 && !v.def.fly && w.rnd() < dt * 0.4) w.exitVehicle(bot);
 }

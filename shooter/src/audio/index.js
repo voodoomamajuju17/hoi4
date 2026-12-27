@@ -38,7 +38,7 @@ import {
   surfaceImpact, footstep, shellCasing, reloadPhase, explosion, bodyFall, uiSound,
   heartbeat, cloth,
 } from './foley.js';
-import { cohete, silbido, estallido, suelta, vapor, fijado, salta, puerta, pitido, tecla, tonos, sirena, retumbo } from './pesadas.js';
+import { cohete, silbido, estallido, suelta, vapor, fijado, salta, puerta, pitido, tecla, tonos, sirena, retumbo, pisada, bocina } from './pesadas.js';
 import { bark as voxBark, barkFor } from './vox.js';
 import { classifySpace } from './ir.js';
 
@@ -366,6 +366,8 @@ export class AudioSystem {
       case 'tonos': return tonos(actx, bank, rng, { when, level: o.level, sube: o.sube });
       case 'sirena': return sirena(actx, bank, rng, { when, level: o.level });
       case 'retumbo': return retumbo(actx, bank, rng, { when, level: o.level });
+      case 'pisada': return pisada(actx, bank, rng, { when, level: o.level });
+      case 'bocina': return bocina(actx, bank, rng, { when, level: o.level });
       case 'salta': return salta(actx, bank, rng, { when, level: o.level });
       case 'bodyfall': return bodyFall(actx, bank, rng, { when, level: o.level });
       case 'cloth': return cloth(actx, bank, rng, { when, level: o.level });

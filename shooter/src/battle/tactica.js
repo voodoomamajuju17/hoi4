@@ -40,7 +40,7 @@ export function buscarCubierta(bot, tx, ty, tz, R, asoma) {
 export function planear(bot) {
   const w = bot.war, T = bot.target, P = bot.peligro, reciente = P && w.time - P.t < 2.5, enemigo = T && bot.lostT < 1.5;
   if (bot.vehicle || bot.quiere) { bot.cub = null; return; }
-  const C = bot.cub, herido = bot.hp < 45, tanque = T?.isVehicle && T.kind === 'tanque' && bot.cls !== 'antitanque';
+  const C = bot.cub, herido = bot.hp < 45, tanque = T?.isVehicle && T.pesado && bot.cls !== 'antitanque';
   if (C) {
     // el enemigo se corrió y ya no tapa, o pasó el peligro
     const x = enemigo ? T.pos.x : P?.x, z = enemigo ? T.pos.z : P?.z;

@@ -22,9 +22,9 @@ const giro = (q, x, y, z) => q.setFromEuler(_e.set(x, y, z, 'YXZ'));
 const frac = (x) => x - Math.floor(x);
 
 // mano de apoyo, en el espacio del arma: [x, y, z]
-const GUARDA = { asalto: [-0.02, -0.045, -0.29], antitanque: [-0.02, -0.06, -0.25], apoyo: [-0.02, -0.05, -0.27], tirador: [-0.02, -0.04, -0.3] };
+const GUARDA = { asalto: [-0.02, -0.045, -0.29], antitanque: [-0.02, -0.06, -0.25], apoyo: [-0.02, -0.05, -0.27], tirador: [-0.02, -0.04, -0.3], martillo: [0, -0.42, 0.045] };
 // de dónde se toma lo que se cambia al recargar
-const TOMA = { asalto: [0, -0.12, -0.11], antitanque: [0, 0.03, -0.62], apoyo: [-0.03, -0.12, -0.03], tirador: [0, -0.09, -0.09] };
+const TOMA = { asalto: [0, -0.12, -0.11], antitanque: [0, 0.03, -0.62], apoyo: [-0.03, -0.12, -0.03], tirador: [0, -0.09, -0.09], martillo: [0, 0, 0] };
 
 /** Medidas de un modelo, calculadas una vez. */
 function preparar(M) {
@@ -48,7 +48,7 @@ export class SoldierFactory {
     this.ojo = new V3(); this.zoom = 1;
     this.piso = () => 0;           // altura del suelo, la pone la batalla
   }
-  modelo(team, cls) { return this.M.m[modelo(team, cls)]; }
+  modelo(team, cls) { return this.M.m[modelo(team, cls === 'martillo' ? 'bestia' : cls)]; }
   material(team, cls) { const m = this.modelo(team, cls), S = FACCIONES[team].soldado; return this.M.material(m.tex, { de: team, glow: this.mat[team].userData.uGlow, luz: S.luz, color: new THREE.Color(...S.tono), tejido: S.tejido, barro: 0.42 }); }
   make(team, cls) { return new SoldierView(this, team, cls); }
 }
@@ -269,7 +269,10 @@ export class SoldierView {
     if (gr >= 0) { const c = smooth(0, 0.15, gr) * (1 - smooth(0.7, 0.95, gr)); _wGun.multiply(giro(_q, c * 0.35, -c * 0.3, 0)); _p.y -= c * 0.06; }
     /* culatazo: el arma cruza de derecha a izquierda y vuelve */
     this.cul += dt;
-    if (this.cul < 0.6) { const a = smooth(0, 0.1, this.cul) * (1 - smooth(0.1, 0.2, this.cul)), c = smooth(0.09, 0.19, this.cul) * (1 - smooth(0.26, 0.6, this.cul)); _wGun.multiply(giro(_q, a * 0.3 - c * 0.25, a * -0.5 + c * 1.25, c * 0.5 - a * 0.3)); _p.z += a * 0.08 - c * 0.24; _p.x += a * 0.06 - c * 0.1; _p.y += c * 0.12; }
+    if (this.cls === 'martillo') {                     // maza al hombro; el golpe la trae de atrás hasta el piso
+      const c = this.cul, a = smooth(0, 0.17, c) * (1 - smooth(0.2, 0.31, c)), h = smooth(0.2, 0.31, c) * (1 - smooth(0.5, 1, c));
+      giro(_wGun, 0.55 + a * 0.75 - h * 2.25 + wob * 0.05 * this.amp, 0.1 - h * 0.1, -0.42 * (1 - h) + a * 0.2); _p.set(0.13 - h * 0.1, 0.1 + a * 0.3 + h * 0.02, -0.26 - h * 0.2 + a * 0.05);
+    } else if (this.cul < 0.6) { const a = smooth(0, 0.1, this.cul) * (1 - smooth(0.1, 0.2, this.cul)), c = smooth(0.09, 0.19, this.cul) * (1 - smooth(0.26, 0.6, this.cul)); _wGun.multiply(giro(_q, a * 0.3 - c * 0.25, a * -0.5 + c * 1.25, c * 0.5 - a * 0.3)); _p.z += a * 0.08 - c * 0.24; _p.x += a * 0.06 - c * 0.1; _p.y += c * 0.12; }
     /* atendiendo a un herido: el arma cuelga a un costado y las manos trabajan abajo */
     const md = this.med; if (md > 0.01) { _wGun.multiply(giro(_q, -0.7 * md, 0.5 * md, 0.9 * md)); _p.x += 0.16 * md; _p.y -= 0.16 * md; _p.z += 0.12 * md; }
     _qi.copy(_wChest).invert();

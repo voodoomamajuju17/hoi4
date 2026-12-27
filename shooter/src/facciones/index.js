@@ -9,6 +9,7 @@ import { HSN } from './HSN.js';
 import { SHD } from './SHD.js';
 import { ZAL } from './ZAL.js';
 import { ZJP } from './ZJP.js';
+import { BESTIAS } from './bestias.js';
 
 /**
  * FACCIONES — una ficha por país; el resto del juego no sabe cuáles son. La etiqueta de la facción hace también de bando: en una batalla
@@ -20,8 +21,10 @@ import { ZJP } from './ZJP.js';
  *   piezas    qué hueso del modelo hace de torre, caño, rueda… (ver Vehicle)
  *   piel, tinte  si pelea con los modelos de otra, de cuál y de qué colores (ver derivar.js)
  *   sistema   lo propio de la facción durante la batalla (ver SISTEMA)
+ *   bestia    su unidad única (ver bestias.js); las anarquías no tienen
  */
 export const FACCIONES = { EFE, NAS, FCU, APF, HSN, NRE, ZAL, ASC, SHD, ZJP, ANA };
+for (const t in BESTIAS) { const F = FACCIONES[t], B = (F.bestia = BESTIAS[t]); F.vehiculos.bestia = B.n; if (B.piezas) F.piezas.bestia = { luz: F.piezas.tanque.luz, ...B.piezas }; }
 /** De oeste a este: la que está antes sale por la base oeste. */
 export const ORDEN = Object.keys(FACCIONES);
 /** Las que se pueden elegir, en el orden del menú: todas menos las anarquías. */
@@ -29,7 +32,7 @@ export const PRINCIPALES = ORDEN.filter((t) => !FACCIONES[t].libre);
 export const TIPOS_VEHICULO = ['tanque', 'explorador', 'nave', 'avion', 'mg', 'aa', 'obus'];
 export const CLASES_SOLDADO = ['asalto', 'antitanque', 'apoyo', 'tirador'];
 /** Todos los modelos que hay que tener bajados para que una facción pelee. */
-export const modelosDe = (t) => [...CLASES_SOLDADO, ...TIPOS_VEHICULO, 'armas'].map((k) => modelo(t, k));
+export const modelosDe = (t) => [...CLASES_SOLDADO, ...TIPOS_VEHICULO, 'armas', ...(FACCIONES[t].bestia ? ['bestia'] : [])].map((k) => modelo(t, k));
 /** El nombre del modelo de una facción: el suyo o el que le prestan. */
 export const piel = (t) => FACCIONES[t].piel ?? t;
 export const modelo = (t, k) => piel(t) + '_' + k;

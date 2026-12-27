@@ -117,3 +117,20 @@ export function retumbo(actx, bank, rng, o) {
   for (let i = 0; i < 5; i++) struckResonator(actx, bank, rng, t0 + 0.12 + i * rng.range(0.07, 0.13), [{ f: rng.range(180, 520), q: 22, g: 0.35 / (i + 1), decay: 0.12 }], 0.004).connect(out);
   return { node: out, end: e + 0.4, send: 0.5 };
 }
+
+/** Una pata de varias toneladas que apoya: golpe grave, tierra y fierro. */
+export function pisada(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.8 * (o.level ?? 1)), b = osc(actx, 'sine', 60), g = gain(actx, 0); b.connect(g); g.connect(out); sweep(b.frequency, t0, 92, 34, 0.16); ad(g.gain, t0, 0.9, 0.004, 0.22); b.start(t0); b.stop(t0 + 0.7);
+  const e = ruido(actx, bank, rng, out, t0, { color: 'brown', tipo: 'lowpass', f0: 480, f1: 110, nivel: 0.8, ataque: 0.005, dur: 0.32 });
+  struckResonator(actx, bank, rng, t0 + 0.02, [{ f: rng.range(210, 330), q: 16, g: 0.3, decay: 0.14 }, { f: rng.range(640, 860), q: 20, g: 0.12, decay: 0.08 }], 0.004).connect(out);
+  return { node: out, end: e + 0.2, send: 0.35 };
+}
+
+/** Bocina grave y larga: entra una bestia. */
+export function bocina(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.42 * (o.level ?? 1)), l = biquad(actx, 'lowpass', 520, 1.1), g = gain(actx, 0), fin = t0 + 3.2; series(l, g).connect(out);
+  for (const [k, d] of [[1, 0], [1.007, 0], [1.498, 0], [0.5, 0], [2.005, 0.05]]) { const w = osc(actx, 'sawtooth', 73 * k); w.connect(l); w.frequency.setValueAtTime(69 * k, t0); w.frequency.linearRampToValueAtTime(73 * k, t0 + 0.35); w.frequency.setValueAtTime(73 * k, t0 + 2.3); w.frequency.linearRampToValueAtTime(66 * k, fin); w.start(t0 + d); w.stop(fin + 0.1); }
+  l.frequency.setValueAtTime(260, t0); l.frequency.linearRampToValueAtTime(900, t0 + 0.7); l.frequency.linearRampToValueAtTime(300, fin);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.9, t0 + 0.22); g.gain.setValueAtTime(0.9, t0 + 2.2); g.gain.linearRampToValueAtTime(0.0001, fin);
+  return { node: out, end: fin + 0.15, send: 0.8 };
+}

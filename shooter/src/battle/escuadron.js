@@ -66,7 +66,7 @@ export const ESCUADRON = {
     for (const s of this.soldiers) if (s.alive && s.team !== t && !(s.vehicle && !s.vehicle.def.fija)) prueba(s.pos.x, s.pos.y + 1.1, s.pos.z, 1.1, 200, { tipo: 'ataca', blanco: s });
     for (const v of this.vehicles) {
       if (!v.alive || v === me.vehicle) continue;
-      if (v.team !== t) { if (v.driver) prueba(v.pos.x, v.pos.y + 1.2, v.pos.z, 3, 300, { tipo: 'ataca', blanco: v }, v); }
+      if (v.team !== t) { if (v.viva) prueba(v.pos.x, v.pos.y + 1.2, v.pos.z, 3, 300, { tipo: 'ataca', blanco: v }, v); }
       else if (!v.def.fija && !v.def.avion && this._enTierra(v) && this._plaza(v) >= 0) prueba(v.pos.x, v.pos.y + 1.2, v.pos.z, 2.6, 60, { tipo: 'sube', v }, v);
     }
     if (b) return b;

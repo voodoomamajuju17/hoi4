@@ -110,6 +110,8 @@ export const EFECTOS = {
       case 'tecla': A.play?.('tecla', mine ? null : pos, { level: 0.6, maxDist: 24 }); break;
       case 'armada': case 'desarmada': A.play?.('tonos', pos, { level: 1, sube: kind === 'armada', maxDist: 80, priority: 0.8 }); break;
       case 'sirena': A.play?.('sirena', null, { level: 0.5, bus: 'ui', send: 0.5 }); break;
+      case 'pisada': A.play?.('pisada', pos, { level: 0.9, maxDist: 130, bus: 'weapons', priority: 0.7 }); break;
+      case 'bocina': A.play?.('bocina', null, { level: 0.6, bus: 'ui', send: 0.7 }); break;
       case 'retumbo': A.play?.('retumbo', null, { level: 0.9, bus: 'weapons', send: 0.6 }); break;
     }
   },

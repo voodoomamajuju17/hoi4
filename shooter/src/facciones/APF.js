@@ -22,7 +22,7 @@ export const APF = derivar(EFE, {
   avion: 'bombas', helice: true, armonico: 0.502, panza: true,
   piezas: {
     tanque: { casco: 'Hull', resorte: [55, 7, 1], techo: ['Turret', 0.45, 0.95, 0.5], mira: ['Mantlet', 0.55, 0.66, 0.2], torre: 'Turret', canon: 'Mantlet', culata: 'Recoil', boca: [['Recoil', 0, 0, -3.06]], coax: [['Mantlet', 0.3, 0.05, -0.5]], luz: LUZ, rueda: 'LRoll3' },
-    explorador: { casco: 'Body', resorte: [80, 8, 1.35], ruedas: [['RWheel4', 1], ['LWheel4', 1], ['RWheel3', 0.6], ['LWheel3', 0.6], ['RWheel2', 0], ['LWheel2', 0], ['RWheel1', -0.3], ['LWheel1', -0.3]], mira: ['Elevation', 0, 0.62, 0.5], torre: 'Turret', canon: 'Elevation', culata: 'Breech', boca: [['Breech', 0, 0, -1.2]], coax: [['Breech', 0, 0, -1.2]], luz: LUZ, rueda: 'RWheel4' },
+    explorador: { casco: 'Carriage', resorte: [80, 8, 1.35], ruedas: [['RWheel0', 1], ['LWheel0', 1], ['RWheel1', 0], ['LWheel1', 0], ['RWheel2', 0], ['LWheel2', 0]], monta: ['CabMount', 0, -0.02, 0], mira: ['CabMount', 0, 0.62, 0.45], torre: 'CabMount', canon: 'CabMount', boca: [['CabMount', 0, 0.22, -1.2]], coax: [['CabMount', 0, 0.22, -1.2]], luz: LUZ, rueda: 'RWheel0' },
     nave: { mira: ['Fuselage', 0, 0.72, -2.3], boca: [['LPulse', 0, 0, -0.3], ['RPulse', 0, 0, -0.3]], pods: ['RMissile0', 'LMissile0', 'RMissile1', 'LMissile1'], misiles: ['RMissile0', 'LMissile0', 'RMissile1', 'LMissile1'], turbinas: [[1.28, 0.92, 3.7, 0.16], [-1.28, 0.92, 3.7, 0.16]], patas: [[0, 0.5, -2], [1.2, 0.5, 1], [-1.2, 0.5, 1]], luz: LUZ },
     avion: { mira: ['hull', 0, 1.2, -3], boca: ['boca_canon'], pods: ['muzzle_misil_AD', 'muzzle_misil_AI', 'muzzle_misil_BD', 'muzzle_misil_BI'], misiles: ['misil_AD', 'misil_AI', 'misil_BD', 'misil_BI'], helices: ['helice_0D', 'helice_0I', 'helice_1D', 'helice_1I', 'helice_2D', 'helice_2I', 'helice_3D', 'helice_3I'], punta: [6.4, 1.1, -0.6], luz: LUZ },
     mg: { ...FIJA, retro: 0.05, boca: [['culata', 0, 0, -1.2]], mira: ['canon', 0, 0.36, 0.86], expulsa: [['canon', 0.12, 0, 0]], asiento: [0, 0, 1.0], manos: [['canon', 0.1, 0, 0.62], ['canon', -0.1, 0, 0.62]] },
@@ -31,7 +31,7 @@ export const APF = derivar(EFE, {
   },
   restos: {
     tanque: { y: -0.16, inclina: [0.02, -0.06], giros: { Turret: [0.02, 1, 0.04], Mantlet: [-0.13, 0, 0] }, cajas: [[0, 0, 3.2, 1.7, 6.4], [0, 0.4, 2.2, 2.5, 2.8]] },
-    explorador: { y: -0.18, inclina: [0.03, 0.09], giros: { Turret: [0.02, 2, 0.03], Elevation: [-0.2, 0, 0] }, cajas: [[0, 0, 2.3, 1.8, 5.5]] },
+    explorador: { y: -0.18, inclina: [0.03, 0.09], giros: { CabMount: [0.02, 2, 0.03] }, cajas: [[0, 0, 2.2, 1.8, 5.6]] },
     nave: { y: -0.3, inclina: [-0.08, 0.16], giros: {}, cajas: [[0, 0, 1.6, 1.3, 5], [0, 2.9, 2.8, 1.2, 1.6]] },
   },
   /** Integración: el primero que toma cada punto trae más gente. */

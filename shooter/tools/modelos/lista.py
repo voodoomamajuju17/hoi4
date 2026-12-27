@@ -34,13 +34,23 @@ VEHICULOS = {
     'HSN_nave': ('HSN_apoyo_cercano', dict(casco=['Chasis'], largo=7.8, vuela=True, lod=((9000, 3000), (.015, .03)))),
     'HSN_avion': ('HSN_caza', dict(casco=['airframe'], largo=10., vuela=True, lod=((6000, 2600), (.015, .03)))),
     'APF_tanque': ('APF_tanque_medio', dict(casco=['Hull'], largo=6.6, lod=((11000, 4500), (.02, .06)))),
-    'APF_explorador': ('APF_kiboko', dict(casco=['Body'], largo=5.7, lod=((9000, 3500), (.02, .06)))),
+    'APF_explorador': ('APF_motorizada', dict(casco=['Carriage'], largo=5.7, lod=((9000, 3500), (.02, .06)))),
     'APF_nave': ('APF_caza', dict(casco=['Fuselage'], largo=7.8, vuela=True, lod=((5000, 2400), (.015, .03)))),
     'APF_avion': ('APF_apoyo_cercano', dict(casco=['hull'], largo=10.4, vuela=True, lod=((9000, 3000), (.015, .03)))),
     'ZAL_tanque': ('ZAL_tanque_ligero', dict(casco=['body'], largo=6.5, lod=((12000, 4600), (.02, .06)))),
     'ZAL_explorador': ('ZAL_blindado_ligero', dict(casco=['body'], largo=5., lod=((9000, 3500), (.02, .06)))),
     'ZAL_nave': ('ZAL_caza', dict(casco=['airframe'], largo=7.8, vuela=True, lod=((6000, 2600), (.015, .03)))),
     'ZAL_avion': ('ZAL_apoyo_cercano', dict(casco=['body'], largo=9.2, vuela=True, lod=((8000, 3000), (.015, .03)))),
+    # las bestias: la unidad única de cada facción. La de Albión es infantería (zal_obreros.py, clase martillo)
+    'EFE_bestia': ('EFE_gliptodonte', dict(casco=['hull'], largo=8.8, lod=((20000, 6500), (.01, .04)))),
+    'ASC_bestia': ('ASC_centinela_3', dict(casco=['body'], largo=4.9, clips=('move', 'idle'), lod=((14000, 5000), (.015, .05)))),
+    'FCU_bestia': ('FCU_ala_de_obsidiana', dict(casco=['fuselage'], largo=30., vuela=True, clips=(), lod=((7000, 2600), (.01, .03)))),
+    'HSN_bestia': ('HSN_leviatan', dict(casco=['body'], largo=92., vuela=True, lod=((14000, 5000), (.004, .012)))),
+    'NAS_bestia': ('NAS_hijos_del_condor', dict(casco=['hull'], largo=15.5, vuela=True, clips=('idle',), lod=((9000, 3200), (.01, .03)))),
+    'SHD_bestia': ('SHD_dragon_del_canal', dict(casco=['Chasis'], largo=16.5, clips=('idle',), lod=((12000, 4500), (.01, .03)))),
+    'APF_bestia': ('APF_kiboko', dict(casco=['Body'], largo=8., lod=((9000, 3500), (.02, .06)))),
+    'NRE_bestia': ('NRE_onagro', dict(casco=['hull'], largo=8.7, lod=((16000, 5500), (.01, .04)))),
+    'ZJP_bestia': ('ZJP_mecha_3', dict(casco=['chest'], largo=2.95, clips=('move', 'idle', 'attack'), lod=((14000, 5000), (.01, .035)))),
     # la fortaleza 'Dialéctica' por afuera: el nivel de adentro va en la misma escala (casco de 118 m)
     'ASC_fortaleza': ('ASC_fortaleza', dict(casco=['hull'], largo=118, lod=((36000, 9000), (.01, .03)))),
     'ASC_nave': ('ASC_apoyo_cercano', dict(casco=['hull'], largo=6.6, vuela=True, lod=((6000, 2500), (.015, .05)))),
@@ -66,6 +76,8 @@ ART_FIJAS = {b: {p: dict(base=(None, 0, 0, 0), torre=('base', 0, 0, 0), canon=('
                   FCU=dict(mg=(1.2, .05), obus=(1.36, .1), aa=(1.46, 0.)), ZJP=dict(mg=(1.16, .06), obus=(1.32, .1), aa=(1.44, 0.)),
                   NAS=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.46, 0.)), SHD=dict(mg=(1.18, .06), obus=(1.36, .1), aa=(1.46, 0.)),
                   HSN=dict(mg=(1.18, .06), obus=(1.36, .1), aa=(1.46, 0.)), APF=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.46, 0.)), ZAL=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.46, 0.))).items()}
+# la Brigada del Martillo es la bestia de Albión: un soldado más, con su propio horneado
+OBRAS['ZAL_bestia'] = ('ZAL_martillo', 'martillo', ART_EFE, dict(desde=1, lod=((18000, 5000, 1500), (.003, .03, .1)), chico=(.0, .04, .1))); TEXTURAS['ZAL_martillo'] = dict(TEXTURAS['ZAL_obreros'], lado=1024)
 OBRAS.update({f'{b}_{p}': (f'{b}_fijas', p, a, dict(desde=1, lod=((15000, 5200, 1700), (.004, .02, .06)))) for b in ART_FIJAS for p, a in ART_FIJAS[b].items()})
 for _n in ('EFE_fijas', 'ASC_fijas', 'NRE_fijas', 'FCU_fijas', 'ZJP_fijas', 'NAS_fijas', 'SHD_fijas', 'HSN_fijas', 'APF_fijas', 'ZAL_fijas'): TEXTURAS[_n] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
 ARMAS = {'EFE_armas': ('EFE_armas', {}), 'ASC_armas': ('ASC_armas', {}), 'NRE_armas': ('NRE_armas', {}), 'FCU_armas': ('FCU_armas', {}), 'ZJP_armas': ('ZJP_armas', {}), 'NAS_armas': ('NAS_armas', {}), 'SHD_armas': ('SHD_armas', {}), 'HSN_armas': ('HSN_armas', {}), 'APF_armas': ('APF_armas', {}), 'ZAL_armas': ('ZAL_armas', {})}

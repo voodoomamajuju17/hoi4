@@ -5,6 +5,7 @@ import { clamp, clamp01, damp, lerp, angDiff, smooth } from './noise.js';
 import { CON_PUESTOS } from './puestos.js';
 import { MUNI } from './municion.js';
 import { FACCIONES, modelo, other } from '../facciones/index.js';
+import { BASE_BESTIA } from '../facciones/bestias.js';
 
 /**
  * Vehículos: tanque, explorador y nave VTOL por facción, con los modelos del mod.
@@ -16,6 +17,7 @@ export const VEHICLES = {
   explorador: { hp: 420, hx: 1.15, hz: 2.3, hy: 1.0, speed: 21, rev: 8, accel: 13, turn: 1.9, turret: 4, eye: 2.2, cam: 7, respawn: 18, shell: null, mg: { dmg: 24, rpm: 700, spread: 0.012 }, armor: { bullet: 0.4, cannon: 0.8, blast: 1.2 } },
   nave: { hp: 620, hx: 2.3, hz: 3.4, hy: 1.2, speed: 38, accel: 20, cam: 13, eye: 0.6, respawn: 40, fly: true, shell: { dmg: 150, r: 5, cd: 0.42, speed: 120, mag: 6, reload: 5 }, mg: { dmg: 34, rpm: 520, spread: 0.01, cannon: true }, armor: { bullet: 0.35, cannon: 0.7, blast: 1.3 } },
   avion: { hp: 460, hx: 2.6, hz: 4.2, hy: 0.9, panza: 0.75, speed: 58, min: 29, dobla: 1.05, accel: 15, cam: 15, eye: 0.8, respawn: 45, fly: true, avion: true, shell: { dmg: 330, r: 9, cd: 0.38, speed: 95, mag: 4, reload: 6 }, mg: { dmg: 30, rpm: 780, spread: 0.007, cannon: true }, armor: { bullet: 0.35, cannon: 0.75, blast: 1.2 } },
+  bestia: BASE_BESTIA,            // la unidad única de cada facción (bestias.js)
   // armas fijas (fijas.js). arco: cuánto gira para cada lado; indirecto: tiro curvo
   mg: { hp: 300, hx: 0.5, hz: 0.5, hy: 0.75, speed: 1, turret: 7, pmin: -0.38, pmax: 0.6, arco: 1.45, eye: 1.5, cam: 3.4, respawn: 40, fija: true, shell: null, mg: { dmg: 27, rpm: 560, spread: 0.0065, calor: 0.031 }, armor: { bullet: 0.12, cannon: 0.8, blast: 1 } },
   aa: { hp: 420, hx: 0.85, hz: 0.85, hy: 1, speed: 1, turret: 2.6, pmin: -0.12, pmax: 1.35, eye: 1.6, cam: 5, respawn: 45, fija: true, shell: null, mg: { dmg: 24, rpm: 460, spread: 0.006, cannon: true, calor: 0.024 }, armor: { bullet: 0.1, cannon: 0.6, blast: 0.9 } },
@@ -49,7 +51,7 @@ export class VehicleFactory {
   }
   modelo(team, kind) { return this.M.m[modelo(team, kind)]; }
   material(team, kind, quemado) {
-    return this.M.material(this.modelo(team, kind).tex, quemado ? QUEMADO : { de: team, chapa: true, glow: this.mat[team].userData.uGlow, luz: FACCIONES[team].piezas[kind].luz, barro: VEHICLES[kind].fly ? 0 : VEHICLES[kind].fija ? 0.5 : kind === 'tanque' ? 1.15 : 0.95 });
+    return this.M.material(this.modelo(team, kind).tex, quemado ? QUEMADO : { de: team, chapa: true, glow: this.mat[team].userData.uGlow, luz: FACCIONES[team].piezas[kind].luz, barro: VEHICLES[kind].fly ? 0 : VEHICLES[kind].fija ? 0.5 : kind === 'tanque' ? 1.15 : kind === 'bestia' ? (['maneja', 'camina', 'fija'].includes(FACCIONES[team].bestia.tipo) ? 1.3 : 0) : 0.95 });
   }
   tren(k, P) { return (this.patas[k] ??= patas(P.patas)); }
 }
@@ -92,6 +94,11 @@ export class Vehicle {
     this._armarPuestos();
     this.spawn();
   }
+
+  /** Blindado de verdad: las balas comunes no le hacen nada y maneja como un tanque. */
+  get pesado() { return this.kind === 'tanque' || !!this.def.pesado; }
+  /** Hay alguien adentro, o anda sola: vale como blanco. */
+  get viva() { return !!this.driver || !!this.sola; }
 
   /** Munición elegida, con lo que cambia respecto del proyectil base. */
   get municiones() { const m = this.def.muni; return m ? (Array.isArray(m) ? m : m[FACCIONES[this.bando].avion]) : null; }
@@ -153,6 +160,7 @@ export class Vehicle {
     this.age += dt;
     if (!this.alive) return this._wreck(dt);
     const c = this.ctrl;
+    if (this.cae > 0) { c.fwd = c.steer = 0; c.fire = c.alt = false; }          // todavía viene en paracaídas
     if (!this.driver) { this.override = null; c.fwd = c.steer = c.side = c.up = 0; c.fire = c.alt = false; }
     this.cdShell -= dt; this.cdMg -= dt; this.recoil = damp(this.recoil, 0, this.def.mg?.calor ? 22 : this.def.indirecto ? 2.6 : 5, dt);
     this._relevo(dt);
@@ -164,7 +172,7 @@ export class Vehicle {
     // vuelve a la base si quedó abandonado lejos
     const far = Math.hypot(this.pos.x - this.home[0], this.pos.z - this.home[1]) > 14;
     this.idle = !this.ocupado && far ? this.idle + dt : 0;
-    if (this.idle > 40) this.damage(9999, null, 'idle');
+    if (this.idle > 40 && this.kind !== 'bestia') this.damage(9999, null, 'idle');
     if (this.hp < this.def.hp * 0.35) {
       this._smoke = (this._smoke ?? 0) - dt;
       if (this._smoke < 0) { this._smoke = 0.16; this.war.smoke(_v.copy(this.pos).setY(this.pos.y + 1.4), 1, this.hp < this.def.hp * 0.17 ? 0.7 : 0.12); }
@@ -174,12 +182,12 @@ export class Vehicle {
   _drive(dt, c) {
     const D = this.def, war = this.war;
     const target = c.fwd > 0 ? c.fwd * D.speed : c.fwd * D.rev;
-    const inWater = war.world.map.sea != null && !war.world.map.ice && this.pos.y < war.world.map.sea - 0.2 ? 0.45 : 1;
+    const inWater = war.world.map.sea != null && !war.world.map.ice && this.pos.y < war.world.map.sea - 0.2 ? (D.anfibio ? 0.7 : 0.45) : 1;
     const slope = Math.sin(this.pitch) * 9;
     const a = Math.sign(target) !== Math.sign(this.speed) || target === 0 ? D.accel * 1.8 : D.accel;
     this.speed += clamp(target * inWater - this.speed, -a * dt, a * dt) - slope * dt * 0.35 * (Math.abs(this.speed) > 0.3 ? 1 : 0);
-    const grip = D.kindTurn ?? (this.kind === 'tanque' ? 1 : clamp01(Math.abs(this.speed) / 4));
-    this.yawRate = damp(this.yawRate, c.steer * D.turn * grip * (this.speed < -0.5 && this.kind !== 'tanque' ? -1 : 1), 7, dt);
+    const grip = D.kindTurn ?? (this.kind === 'tanque' || (this.def.pesado && !this.P.ruedas) ? 1 : clamp01(Math.abs(this.speed) / 4));
+    this.yawRate = damp(this.yawRate, c.steer * D.turn * grip * (this.speed < -0.5 && !(this.pesado && !this.P.ruedas) ? -1 : 1), 7, dt);
     this._yawA = this.yaw; this.yaw += this.yawRate * dt; const x0 = this.pos.x, z0 = this.pos.z;
     if (this._yawR && !this.idle) this._despega(dt);
     const nx = this.pos.x - Math.sin(this.yaw) * this.speed * dt, nz = this.pos.z - Math.cos(this.yaw) * this.speed * dt;
@@ -195,7 +203,7 @@ export class Vehicle {
     this.vel.set(-Math.sin(this.yaw) * this.speed, 0, -Math.cos(this.yaw) * this.speed);
     const g = this.art?.arma.torreta && this.artilleroDe ? this.art : null, k = g ? g.ctrl : c, aim = (g ?? this).override ?? { yaw: k.aimYaw, pitch: k.aimPitch };
     this.turretYaw += clamp(angDiff(aim.yaw, this.turretYaw), -D.turret * dt, D.turret * dt);
-    this.gunPitch = damp(this.gunPitch, clamp(aim.pitch, -0.2, 0.5), 8, dt);
+    this.gunPitch = damp(this.gunPitch, clamp(aim.pitch, D.pmin ?? -0.2, 0.5), 8, dt);
     // atropellos
     if (Math.abs(this.speed) > 4) war.runOver(this);
   }
@@ -218,7 +226,7 @@ export class Vehicle {
     for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]) {
       const px = x + lx * D.hx * 0.92 * c + lz * D.hz * 0.95 * s, pz = z - lx * D.hx * 0.92 * s + lz * D.hz * 0.95 * c;
       if (nav.isSolid(px, pz)) n++;
-      if (this.war.world.map.sea != null && !this.war.world.map.ice && this.war.world.floor(px, pz) < this.war.world.map.sea - 1.5) n += 2;
+      if (!D.anfibio && this.war.world.map.sea != null && !this.war.world.map.ice && this.war.world.floor(px, pz) < this.war.world.map.sea - 1.5) n += 2;
     }
     return n;
   }
@@ -286,7 +294,7 @@ export class Vehicle {
     if (D.fly) this.quat.setFromEuler(_e.set(this.pitch, this.yaw, this.roll, 'YXZ'));
     else {
       const s = Math.sin(this.yaw), c = Math.cos(this.yaw), hx = D.hx * 0.8, hz = D.hz * 0.8;
-      const H = (lx, lz) => w.floor(this.pos.x + lx * c + lz * s, this.pos.z - lx * s + lz * c);
+      const flota = D.anfibio && w.map.sea != null && !w.map.ice ? w.map.sea - 1.1 : -99, H = (lx, lz) => Math.max(flota, w.floor(this.pos.x + lx * c + lz * s, this.pos.z - lx * s + lz * c));
       const fl = H(-hx, -hz), fr = H(hx, -hz), bl = H(-hx, hz), br = H(hx, hz), mid = H(0, 0);
       const y = Math.max((fl + fr + bl + br) / 4, mid - 0.2);
       this.pos.y = dt === 1 ? y : damp(this.pos.y, y, 14, dt);
@@ -322,12 +330,12 @@ export class Vehicle {
         B.cabeza.rotation.y = Math.sin(this.age * 0.6) * 1.2 * this.mast;
       }
       if (this.driver && dt && Math.abs(this.speed) > 2.5 && d < 110) {
-        this._pol = (this._pol ?? 0) - dt * Math.abs(this.speed) * (this.kind === 'tanque' ? 1.5 : 0.9);
-        if (this._pol < 0) { this._pol += 1; const l = (this._lad = -(this._lad ?? 1)), z = D.hz * 0.8 * Math.sign(this.speed), sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), x = l * D.hx * 0.75; F.polvo?.(_v.set(this.pos.x + x * cs + z * sn, this.pos.y + 0.15, this.pos.z - x * sn + z * cs), this.vel, this.kind === 'tanque' ? 1 : 0.75); }
+        this._pol = (this._pol ?? 0) - dt * Math.abs(this.speed) * (this.pesado ? 1.5 : 0.9);
+        if (this._pol < 0) { this._pol += 1; const l = (this._lad = -(this._lad ?? 1)), z = D.hz * 0.8 * Math.sign(this.speed), sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), x = l * D.hx * 0.75; F.polvo?.(_v.set(this.pos.x + x * cs + z * sn, this.pos.y + 0.15, this.pos.z - x * sn + z * cs), this.vel, this.kind === 'tanque' ? 1 : this.pesado ? 1.35 : 0.75); }
       }
     }
     if (this.turret && !(D.fly && this.artilleroDe)) {
-      const yaw = D.fly ? 0 : angDiff(this.turretYaw, this.yaw), pv = this.pitch + (this.sus.p ?? 0), rv = this.roll + this.sus.r, inc = D.fly ? 0 : this.gunPitch - pv * Math.cos(yaw) - rv * Math.sin(yaw) + (P.alza ?? 0) + this.recoil * this.recoil * (this.kind === 'tanque' ? 0.035 : 0);
+      const yaw = D.fly ? 0 : angDiff(this.turretYaw, this.yaw), pv = this.pitch + (this.sus.p ?? 0), rv = this.roll + this.sus.r, inc = D.fly ? 0 : this.gunPitch - pv * Math.cos(yaw) - rv * Math.sin(yaw) + (P.alza ?? 0) + this.recoil * this.recoil * (this.pesado ? 0.035 : 0);
       if (this.turret === this.gun) this.turret.quaternion.setFromEuler(_e.set(inc, yaw, 0, 'YXZ')).multiply(this._vista.torre);
       else { this.turret.quaternion.setFromEuler(_e.set(0, yaw, 0, 'YXZ')).multiply(this._vista.torre); this.gun.quaternion.setFromAxisAngle(_u.set(1, 0, 0), inc).multiply(this._vista.canon); }
       if (P.culata) B[P.culata].position.copy(this._vista.culata).add(_u.set(0, 0, this.recoil * (P.retro ?? 0.42)).applyAxisAngle(_r.set(1, 0, 0), P.culata === P.canon ? inc : 0));
@@ -392,7 +400,7 @@ export class Vehicle {
   _weapons(dt, c) {
     const D = this.def, war = this.war, quien = this.driver, yo = quien.isPlayer;
     if (D.shell?.mag && this.mag <= 0) { this.reloadT = (this.reloadT ?? D.shell.reload) - dt; if (this.reloadT <= 0) { this.mag = D.shell.mag; this.reloadT = D.shell.reload; } }
-    const main = this.kind === 'tanque' ? c.fire : c.alt, mg = this.kind === 'tanque' ? c.alt : c.fire;
+    const main = this.pesado ? c.fire : c.alt, mg = this.pesado ? c.alt : c.fire;
     if (main && D.shell && this.cdShell <= 0 && this.mag > 0) {
       const M = this.bala;
       this.cdShell = M.cd; this.recoil = 1;
@@ -406,16 +414,16 @@ export class Vehicle {
       war.sound(D.fly ? 'rocket' : 'cannon', _v, yo);
       war.boca(D.fly ? 'cohete' : 'canon', _v, _f, this);
     }
-    if (mg && this.cdMg <= 0 && this.driver && !(this.art?.arma.torreta && this.artilleroDe)) {
+    if (mg && D.mg && this.cdMg <= 0 && this.driver && !(this.art?.arma.torreta && this.artilleroDe)) {
       this.cdMg = 60 / D.mg.rpm;
       this.aimDir(_f); this._salida(_v, this.P.bocaPiloto && this.artilleroDe ? 'bocaPiloto' : 'coax');
       if (D.fly && this.aimPoint && yo) _f.copy(this.aimPoint).sub(_v).normalize();
       const s = D.mg.spread + (yo ? 0 : 0.014);
       _f.x += (Math.random() - 0.5) * 2 * s; _f.y += (Math.random() - 0.5) * 2 * s; _f.z += (Math.random() - 0.5) * 2 * s; _f.normalize();
       war.bullet({ origin: _v, dir: _f, dmg: D.mg.dmg, range: 260, shooter: quien, team: this.team, cannon: !!D.mg.cannon, skip: this, weapon: D.mg.cannon ? 'Autocañón' : 'Ametralladora', vehicle: this, tracer: true });
-      war.sound(D.fly ? 'nave' : this.kind === 'tanque' ? 'coax' : 'mg', _v, yo);
+      war.sound(D.fly ? 'nave' : this.pesado ? 'coax' : 'mg', _v, yo);
       this._mgN = (this._mgN ?? 0) + 1;
-      war.boca(D.fly ? 'nave' : this.kind === 'tanque' ? 'coax' : 'pesada', _v, _f, this);
+      war.boca(D.fly ? 'nave' : this.pesado ? 'coax' : 'pesada', _v, _f, this);
     }
   }
 
@@ -477,13 +485,14 @@ export class Vehicle {
     if (this.dead < 14 && this._smoke < 0) { this._smoke = 0.13; this.war.smoke(_v.copy(this.pos).setY(this.pos.y + 1.2), 1.7, this.dead < 5 ? 0.6 : 0); }
     if (this.dead > 14) this.root.position.y -= (this.dead - 14) * 0.6;
     if (this.dead > this.def.respawn) {
+      if (this.prestado) { this.agotado = true; this.root.visible = false; return; }
       if (!this.war.hayRepuesto(this)) { this.agotado = !this.war.ejer[this.bando].vidas[this.kind]; if (this.agotado) this.root.visible = false; else this.enCola(); return; }
       if (this.def.avion && this.war._ocupadoLugar(this)) return this.enCola();
       this.root.position.copy(this.pos); this.spawn();
     }
   }
 
-  dispose() { this.rig.mesh.skeleton.dispose(); this.war.phys.removeCollider(this.collider); this.root.removeFromParent(); }
+  dispose() { this.tela?.userData.suelta(); this.rig.mesh.skeleton.dispose(); this.war.phys.removeCollider(this.collider); this.root.removeFromParent(); }
 }
 for (const k in MUNI) VEHICLES[k].muni = MUNI[k];
 Object.defineProperties(Vehicle.prototype, Object.getOwnPropertyDescriptors(CON_PUESTOS));

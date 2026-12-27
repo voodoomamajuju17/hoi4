@@ -105,7 +105,7 @@ export class Fija extends Vehicle {
     const war = this.war, quien = this.driver;
     let best = null, bm = 5.5, bt = 0;
     for (const v of war.vehicles) {
-      if (!v.alive || !v.def.fly || !v.driver || v.team === this.team) continue;
+      if (!v.alive || !v.def.fly || !v.viva || v.team === this.team) continue;
       const t = _c.copy(v.pos).sub(o).dot(d); if (t < 12 || t > 300) continue;
       const m = _c.copy(o).addScaledVector(d, t).distanceTo(v.pos);
       if (m < bm) { bm = m; best = v; bt = t; }
@@ -139,7 +139,7 @@ export function buscarPuesto(bot) {
     const d = Math.hypot(v.pos.x - bot.pos.x, v.pos.z - bot.pos.z);
     if (d > (v.kind === 'aa' ? 24 : 15)) continue;
     let k = 0;
-    if (v.kind === 'aa') k = w.vehicles.some((q) => q.alive && q.def.fly && q.driver && q.team !== bot.team && q.pos.distanceTo(v.pos) < 210) ? 0.8 : 0;
+    if (v.kind === 'aa') k = w.vehicles.some((q) => q.alive && q.def.fly && q.viva && q.team !== bot.team && q.pos.distanceTo(v.pos) < 210) ? 0.8 : 0;
     else if (v.kind === 'mg') k = bot.cls === 'antitanque' || bot.cls === 'tirador' ? 0.12 : 0.34;
     else k = w.blancoObus(v, bot.team) ? 0.4 : 0;
     if (w.rnd() > k) continue;
@@ -176,7 +176,7 @@ export function servir(bot, dt) {
     c.aimYaw = Math.atan2(-(_b.x - _a.x), -(_b.z - _a.z)) + bot.ex; c.aimPitch = Math.atan2(_b.y - _a.y, Math.hypot(_b.x - _a.x, _b.z - _a.z)) + bot.ey;
     const fuera = v.def.arco && Math.abs(angDiff(c.aimYaw, v.home[2])) > v.def.arco + 0.05;
     if (fuera) bot.puestoN += dt * 3;
-    c.fire = !fuera && Math.abs(angDiff(c.aimYaw, v.turretYaw)) < 0.05 && Math.abs(c.aimPitch - v.gunPitch) < 0.06 && bot.seenT > sk.react * (1 + over) && bot.lostT < 0.35 && v.calor < 0.9 && Math.sin(w.time * 2.3 + bot.stand * 9) > (v.kind === 'aa' ? -0.75 : -0.35) && !(O.kind === 'tanque' && v.kind === 'mg');
+    c.fire = !fuera && Math.abs(angDiff(c.aimYaw, v.turretYaw)) < 0.05 && Math.abs(c.aimPitch - v.gunPitch) < 0.06 && bot.seenT > sk.react * (1 + over) && bot.lostT < 0.35 && v.calor < 0.9 && Math.sin(w.time * 2.3 + bot.stand * 9) > (v.kind === 'aa' ? -0.75 : -0.35) && !(O.pesado && v.kind === 'mg');
   } else { c.aimYaw = v.home[2] + Math.sin(w.time * 0.5 + bot.stand * 20) * 0.5; c.aimPitch = v.kind === 'aa' ? 0.35 : 0; }
   // que no abandone el puesto si el punto está peleado, pero sí si el escuadrón se fue lejos
   if (irse || (v.hp < v.def.hp * 0.2 && w.rnd() < dt)) { w.exitVehicle(bot); bot.puestoN = 0; bot.obuses = 0; bot.quiere = null; bot.puestoT = w.time + 22 + w.rnd() * 20; }
