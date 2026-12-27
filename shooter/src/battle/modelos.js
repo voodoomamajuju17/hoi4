@@ -146,15 +146,27 @@ export class Modelos {
     const T = [...new Set([...falta, ...otros].map((n) => this.m[n].tex))].filter((t) => !this.tex[t]);
     let q = 0;
     await Promise.all(T.map(async (t) => {
-      const [c, n, m] = await Promise.all(['c', 'n', 'm'].map((s) => this._img(t + '_' + s + '.webp', s === 'c')));
-      this.tex[t] = { c, n, m };
+      this.tex[t] = await this._trio(t);
       avance?.(0.625 + (0.375 * ++q) / T.length);
     }));
   }
 
+  /** Color, normal y metal de un modelo: van juntas en un solo WebP (las une tools/build.mjs) o, sin compilar, en tres. */
+  async _trio(t) {
+    const r = await fetch(this.base + t + '.webp'), F = { c: 0, n: 0, m: 0 };
+    if (!r.ok) { for (const s in F) F[s] = this.base + t + '_' + s + '.webp'; }
+    else {
+      const b = await r.arrayBuffer(), v = new DataView(b), url = (...p) => URL.createObjectURL(new Blob([new Uint8Array(b, ...p)], { type: 'image/webp' })); F.c = url();
+      for (let i = 12; i + 8 <= b.byteLength; ) { const k = v.getUint32(i), z = v.getUint32(i + 4, true); if (k === 0x6e6f726d) F.n = url(i + 8, z); else if (k === 0x6d65746c) F.m = url(i + 8, z); i += 8 + z + (z & 1); }
+    }
+    const [c, n, m] = await Promise.all([this._img(F.c, true), this._img(F.n), this._img(F.m)]);
+    if (r.ok) for (const s in F) URL.revokeObjectURL(F[s]);
+    return { c, n, m };
+  }
+
   async _img(f, srgb) {
     const img = new Image();
-    img.src = this.base + f;
+    img.src = f;
     await img.decode();
     const t = new THREE.Texture(img);
     t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;

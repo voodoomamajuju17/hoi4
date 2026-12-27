@@ -389,6 +389,8 @@ El tren de aterrizaje de las naves se agrega en el juego porque en el mod siempr
 - `src/battle/detalles.js`: terminaciones de los edificios (marcos, vidrios rotos, postigos, cornisas, chimeneas, tanques, escombros), contenedores, faro, pesquero y datacenter. Lo chico se apaga por distancia; no cambia la navegación de los bots.
 - `src/render/recorte.js`: hace que la sombra y el prepaso recorten las hojas igual que la imagen.
 
+En `public/modelos/` cada modelo tiene tres texturas (`_c`, `_n`, `_m`); `tools/build.mjs` las junta en un solo WebP en `dist/`, porque el sitio donde vive el juego admite 512 archivos.
+
 Para rehacer `public/modelos/` hace falta el mod completo (rama `claude/youthful-carson-7d9r1t`) y Python con `bpy numpy pillow meshoptimizer`:
 
 ```bash
