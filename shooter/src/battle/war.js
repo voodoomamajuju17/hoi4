@@ -217,9 +217,10 @@ export class WarSystem {
     const m = sq.members.find((s) => s.alive) ?? sq.members[0];
     const base = this.world.map.bases[t];
     const x = m?.alive ? m.pos.x : base.x, z = m?.alive ? m.pos.z : base.z;
+    const cuida = sq.cau && F.filter((f) => f.owner === t).length * 2 > F.length;   // el caudillo cuida lo suyo cuando van ganando; si no, sale al frente con los demás
     for (const f of F) {
       let s = 0;
-      const mine = f.owner === t; if (sq.cau) s += mine ? 90 : -40;           // el caudillo se queda en lo suyo
+      const mine = f.owner === t; if (cuida) s += mine ? 90 : -40;
       if (!mine) s += 60; else if (f.contested || f.count[other(t)] > 0) s += 52; else s -= 25;
       if (f.kind && f.kind === FACCIONES[t].prefiere) s += 16;
       if (f.kind) s += 6;

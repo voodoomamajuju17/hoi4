@@ -156,7 +156,7 @@ Cinco pueblos que no son de ninguna facción. En la guerra mundial defienden sus
 | Amazonia del Coronel | Amazonia, el Nordeste, San Pablo | La selva resiste: trampas alrededor de sus puntos, que pegan más con los minutos |
 | Las Tierras Sin Ley | El Yukón, Las Llanuras, Sonora | Emboscada y chatarra: el primer tiro pega más fuerte, y con lo que se rompe arreglan sus máquinas |
 
-**Los caudillos.** Cada pueblo pelea con el suyo en el campo: lleva un estandarte a la espalda, aguanta casi tres veces más que un soldado y se queda cuidando los puntos propios. Mientras vive, los que tiene cerca aguantan más, tiran mejor, corren más o se curan, según quién sea. Si cae no vuelve: los suyos pierden refuerzos y por un rato apuntan peor. Su cara, su vida y el punto donde está se ven arriba. En la batalla suelta sale el caudillo de la tierra que se parece al mapa.
+**Los caudillos.** Cada pueblo pelea con el suyo en el campo: lleva un estandarte a la espalda, aguanta casi tres veces más que un soldado y, si los suyos tienen más de la mitad de los puntos, se queda cuidándolos; si no, sale al frente con ellos. Mientras vive, los que tiene cerca aguantan más, tiran mejor, corren más o se curan, según quién sea. Si cae no vuelve: los suyos pierden refuerzos y por un rato apuntan peor. Su cara, su vida y el punto donde está se ven arriba. En la batalla suelta sale el caudillo de la tierra que se parece al mapa.
 
 ### Campaña
 
