@@ -15,7 +15,7 @@ export const MANAS = {
   FCU: { n: 'Seguridad contratada', d: 'Cuatro torretas de techo cuidan los accesos. Se rompen a tiros, y al rato mandan otra.', k: 1.0 },
   HSN: { n: 'Mamparos estancos', d: 'Las compuertas hacen esperar al que ataca. A los de la casa les abren enseguida.', k: 1.04 },
   APF: { n: 'Tambores de guerra', d: 'Si arman la carga suenan los tambores: todos los de la casa vuelven enseguida y corren más.', dura: 14, k: 0.96 },
-  NRE: { n: 'Guardia pretoriana', d: 'Uno de cada tres defensores es pretoriano y aguanta la mitad más.', k: 1.13 },
+  NRE: { n: 'Guardia pretoriana', d: 'Uno de cada tres defensores es pretoriano y aguanta la mitad más.', k: 1.32 },
   ZAL: { n: 'Purga de calderas', d: 'Los caños largan vapor donde se junta el que ataca: quema y no deja ver.', cada: 17, dura: 4.5, k: 0.97 },
   SHD: { n: 'Esclusas', d: 'Cada tanto se inunda el piso de abajo y el que ataca avanza más lento.', cada: 40, dura: 15, k: 1.08 },
   ZJP: { n: 'Apagón', d: 'Cada tanto cortan la luz: el que ataca apunta peor, y los de la casa lo ven igual.', cada: 40, dura: 11, k: 1.06 },
