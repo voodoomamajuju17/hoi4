@@ -33,7 +33,7 @@ export const BESTIAS = {
   APF: {
     n: 'Kiboko', tipo: 'maneja', que: 'Está en la base: se puede manejar. Cruza aguas hondas, y los que vuelven pueden salir de ahí.', contra: 'Trae gente al frente todo el tiempo, y puede venir por el agua.',
     uni: 'Un anfibio de ocho ruedas que cruza el agua y lleva los refuerzos al frente',
-    def: { hp: 3300, hx: 1.6, hz: 3.9, hy: 1.6, speed: 14, rev: 6, accel: 7, turn: 1.15, turret: 1.6, eye: 3.3, cam: 13, anfibio: true, salida: true, shell: { dmg: 260, onda: 190, r: 5.4, cd: 1.6, speed: 150, grav: 5 }, mg: COAX, puestos: [{ n: 'Conductor' }, PUESTO_MG, { n: 'Acompañante' }, { n: 'Acompañante' }, { n: 'Acompañante' }, { n: 'Acompañante' }] },
+    def: { hp: 3800, hx: 1.6, hz: 3.9, hy: 1.6, speed: 14, rev: 6, accel: 7, turn: 1.15, turret: 1.6, eye: 3.3, cam: 13, anfibio: true, salida: true, shell: { dmg: 260, onda: 190, r: 5.4, cd: 1.6, speed: 150, grav: 5 }, mg: COAX, puestos: [{ n: 'Conductor' }, PUESTO_MG, { n: 'Acompañante' }, { n: 'Acompañante' }, { n: 'Acompañante' }, { n: 'Acompañante' }] },
     piezas: { casco: 'Body', resorte: [60, 8, 1], ruedas: [['RWheel4', 1], ['LWheel4', 1], ['RWheel3', 0.6], ['LWheel3', 0.6], ['RWheel2', 0], ['LWheel2', 0], ['RWheel1', 0], ['LWheel1', 0]], art: ['Remote', 'Remote', [['Remote', 0.05, 0.25, -0.9]], ['Remote', 0, 0.5, 0.55]], mira: ['Elevation', 0, 0.75, 0.3], torre: 'Turret', canon: 'Elevation', culata: 'Breech', retro: 0.3, boca: [['Breech', 0, 0.21, -1.7]], coax: [['Breech', 0.14, 0.18, -0.8]], rueda: 'RWheel4' },
   },
   HSN: {
@@ -41,7 +41,7 @@ export const BESTIAS = {
     uni: 'Un acorazado frente a la costa que tira cada veinte segundos. Tierra adentro, cuatro andanadas',
     def: { hp: 6500, hx: 12, hz: 42, hy: 9, eye: 14, armor: { bullet: 0.01, cannon: 0.3, blast: 0.8 }, turret: 0.35 },
     piezas: { torre: 'turret', canon: 'elevation', retros: ['recoil0', 'recoil1'], retro: 2.4, boca: [['recoil0', 0, 0.2, -28.6], ['recoil1', 0, 0.2, -28.6]], mira: ['turret', 0, 6, 0], radar: 'radar' },
-    fuego: { cada: 22, T: { n: 4, r: 11, dano: 250, radio: 10.5, pausa: [0.5, 0.4], how: 'Leviatán', t: 4.5, vel: 85 } },
+    fuego: { cada: 20, T: { n: 4, r: 10, dano: 300, radio: 11.5, pausa: [0.5, 0.4], how: 'Leviatán', t: 4.5, vel: 85 } },
   },
   SHD: {
     n: 'Dragón del Canal', tipo: 'fija', que: 'Carga un solo tiro, y es una catástrofe. Abrí el mapa de mando para elegirle el blanco.', contra: 'Un solo tiro enorme cada cuarenta segundos. Se ve dónde va a caer: hay que correr. O ir a romperlo.',
@@ -73,7 +73,7 @@ export const BESTIAS = {
   },
   ZAL: {
     n: 'Brigada del Martillo', tipo: 'brigada', que: 'Cinco obreros con coraza y maza de vapor que rompen vehículos a mano.', contra: 'Cinco de coraza que rompen tanques a mazazos. De lejos no hacen nada: no hay que dejarlos llegar.',
-    uni: 'Cinco obreros con coraza que rompen tanques y búnkeres a mazazos', gente: 5, vidas: 12, dura: 0.26, piezas: null,
+    uni: 'Cinco obreros con coraza que rompen tanques y búnkeres a mazazos', gente: 5, vidas: 9, dura: 0.32, piezas: null,
   },
 };
 /** Vida, blindaje y demás de una bestia, si su ficha no dice otra cosa. */

@@ -1,6 +1,6 @@
 # Magallanes 2100
 
-Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. Diez facciones pelean por el mapa del 2100, territorio por territorio, con infantería, tanques, exploradores, naves, aviones y armas fijas. Además hay un nivel de sabotaje adentro de una fortaleza andante. Jugás contra bots, sin conexión.
+Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. Diez facciones pelean por el mapa del 2100, territorio por territorio, con infantería, tanques, exploradores, naves, aviones, armas fijas y una bestia por facción. Además se puede volar la fortaleza terrestre de cualquiera, desde adentro. Jugás contra bots, sin conexión.
 
 ## Cómo correrlo
 
@@ -21,7 +21,7 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 - **Gloria (Roma).** La dan las bajas y los puntos tomados, y se pierde con cada punto que cae. Tres legionarios de pie y a pocos metros están en formación y se cubren (la cobertura dura unos segundos después de abrirse). A más Gloria (25, 50 y 75), más daño atajan, mejor apunta toda la tropa y más rápido toman puntos. Si no siguen ganando, la Gloria se va apagando.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
 
-En la batalla suelta se eligen el bando y el rival entre las diez facciones. La campaña de Magallanes y la Dialéctica siguen siendo de Imperio contra Comuna. En una prueba se puede forzar la pareja con `?bandos=NRE,ASC`.
+En la batalla suelta se eligen el bando y el rival entre las diez facciones. La campaña de Magallanes sigue siendo de Imperio contra Comuna. En una prueba se puede forzar la pareja con `?bandos=NRE,ASC`.
 
 | Mapa | Terreno |
 | --- | --- |
@@ -32,7 +32,7 @@ En la batalla suelta se eligen el bando y el rival entre las diez facciones. La 
 | Selva | Un río con dos puentes y un vado, y mucho follaje donde esconderse. |
 | Estepa | Llanura, trigo alto y un tren parado que parte el mapa en dos. |
 | Puerto | Grúas, un carguero y calles entre contenedores. De cerca, sin naves. |
-| La Dialéctica | Interior de la fortaleza andante de la Comuna. Modo sabotaje. |
+| Fortaleza terrestre | Interior de la fortaleza de una de las dos facciones. Modo sabotaje. |
 
 ### Hora y clima
 
@@ -42,21 +42,55 @@ En la batalla suelta, además, la mitad de las veces se sale de la otra punta de
 
 Agachado en el trigo o entre el follaje tupido, a más de 20 metros los bots no te ven, salvo que hayas disparado recién o alguien te haya marcado. A ellos los tapa igual. El trigo no frena balas.
 
-### Sabotaje en la Dialéctica
+### Sabotaje en una fortaleza
 
-El Imperio aborda por el hangar y tiene que volar la fortaleza desde adentro. La Comuna lo tiene que evitar.
+Cada facción tiene su fortaleza terrestre, y cualquiera puede entrar a volar la de otra. Uno aborda por el hangar con una bomba; la dueña lo tiene que evitar. En la batalla suelta elegís si volás la del rival o defendés la tuya.
 
-1. La carga está en el hangar. La agarra cualquiera del Imperio; si lo matan queda en el piso, y a los 40 segundos vuelve sola al hangar. La Comuna la puede devolver antes.
-2. La red de la fortaleza interfiere el detonador. Para armar la carga, el Imperio tiene que dominar dos de las tres salas.
-3. La carga se arma en el **reactor (R)** o en el **cerebro central (M)**. Explota a los 50 segundos, y en ese tiempo la Comuna la puede desarmar. Si la desarma, aparece otra en el hangar.
+1. La carga está en el hangar. La agarra cualquiera de los que atacan; si lo matan queda en el piso, y a los 40 segundos vuelve sola al hangar. La dueña la puede devolver antes.
+2. La red de la fortaleza interfiere el detonador. Para armar la carga hay que dominar dos de las tres salas.
+3. La carga se arma en el **reactor (R)** o en el **segundo sitio (M)**, que cambia de nombre en cada una. Explota a los 50 segundos, y en ese tiempo la dueña la puede desarmar. Si la desarma, aparece otra en el hangar.
 
 | Sala | Qué da |
 | --- | --- |
-| A, Taller | El Imperio arma la carga en la mitad de tiempo |
-| B, Asamblea | Las cámaras marcan cada tanto a los enemigos |
-| C, Cápsulas | Los autómatas tardan más en volver |
+| A | El que ataca arma la carga en la mitad de tiempo |
+| B | Las cámaras marcan cada tanto a los enemigos |
+| C | Los refuerzos de la dueña tardan más en volver |
 
-Gana el Imperio si la carga explota. Gana la Comuna si al Imperio se le acaban los refuerzos o los 13 minutos. La Comuna tiene refuerzos sin límite. Hay dos niveles unidos por rampas, puertas automáticas que tapan la vista y las balas, un ducto que se cruza agachado entre el Taller y las Cápsulas, y una cubierta al aire libre. El que se cae de la fortaleza muere.
+Gana el que ataca si la carga explota. Gana la dueña si al otro se le acaban los refuerzos o los 13 minutos; ella tiene refuerzos sin límite. Hay dos niveles unidos por rampas, puertas automáticas que tapan la vista y las balas, un ducto que se cruza agachado y una cubierta al aire libre. El que se cae de la fortaleza muere.
+
+El plano de adentro es el mismo en las diez. Cambian el casco, los colores, la luz, los nombres de las salas y los lemas de las paredes.
+
+| Facción | Fortaleza | A, B, C | M |
+| --- | --- | --- | --- |
+| Imperio | Megaterio | Fundición, Sala del Laurel, Cuadras | Mando de campaña |
+| Comuna | Dialéctica | Taller, Asamblea, Cápsulas | Cerebro central |
+| Unión | Monopoly | Taller, Junta de accionistas, Contrataciones | Mercado central |
+| Alta Mar | Kraken | Astillero, Puente, Camarotes | Máquina de rumbos |
+| Reino Celeste | Sacsayhuamán | Herrería, Templo del Sol, Tambos | Memoria de los quipus |
+| Directorio | Taishan | Talleres, Sala del Canal, Barracas | Mando del Directorio |
+| Pueblos Africanos | Gran Zimbabue | Fragua, Gran Palabra, Aldeas | Memoria de los pueblos |
+| Roma | Castrum | Fábrica, Senado, Cuarteles | Mando de las legiones |
+| Albión | Stonehenge | Forja, Mesa redonda, Barracas | Máquina analítica |
+| Shogunato | Daibutsu | Armería, Sala del trono, Dormitorios | Mando del Shogun |
+
+### Bestias
+
+La unidad única de cada facción. Entra con la batalla ya empezada, con aviso a los dos lados, y no se repone.
+
+| Facción | Bestia | Qué hace |
+| --- | --- | --- |
+| Imperio | Gliptodonte | Tanque enorme. Se cura si nadie le pega por ocho segundos |
+| Comuna | Centinela III | Caminante de seis patas con dos cañones. Marca a los enemigos cercanos |
+| Unión | Ala de Obsidiana | Cruza el frente y larga tanques en paracaídas. Vuelve mientras no la bajen |
+| Alta Mar | Leviatán | Acorazado que tira desde el mar. Tierra adentro son cuatro andanadas |
+| Reino Celeste | Hijos del Cóndor | Una nave descuelga soldados de élite detrás del frente |
+| Directorio | Dragón del Canal | Un solo tiro enorme cada cuarenta segundos. Se ve dónde va a caer |
+| Pueblos Africanos | Kiboko | Anfibio de ocho ruedas. Los que vuelven pueden salir de ahí |
+| Roma | Onagro | Doce cohetes seguidos sobre un lugar, y medio minuto para recargar |
+| Albión | Brigada del Martillo | Cinco obreros con coraza que rompen tanques a mazazos |
+| Shogunato | Mecha III | Nueve metros de alto, cañones de riel y katana |
+
+El Gliptodonte, el Centinela III, el Kiboko y el Mecha se manejan: están en la base, con una marca. Al Leviatán, el Dragón y el Onagro les elegís el blanco en el mapa de mando (tecla F). Las otras van solas. Arriba, debajo del marcador, está la vida de cada una. En la batalla suelta sin ejércitos se pueden sacar.
 
 ### Ejércitos
 
@@ -70,6 +104,7 @@ Una batalla se puede jugar con ejércitos: hasta 8 unidades por bando, y lo que 
 | Artillería | Cuatro andanadas si atacás; un obús fijo si defendés |
 | Aviación | Un avión, una nave donde entran, sus repuestos y 20 refuerzos |
 | Flota | Cinco andanadas desde el mar, solo en la costa |
+| Unidad única | La bestia de la facción. Una sola |
 | Búnker, antiaéreo | Solo del que defiende. El búnker suma 20 refuerzos |
 
 Entran hasta 4 tanques y 3 exploradores a la vez por bando; el resto espera en la base. Cuando se terminan los repuestos, ese vehículo no vuelve. El que defiende empieza con los tres puntos más cercanos a su base. El rival usa su artillería y su flota, y te avisa el silbido.
@@ -83,7 +118,9 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 - **Cada turno** cobrás industria, gente y combustible de tus territorios, reclutás y construís, y gastás órdenes (4, más una cada seis territorios) en mover, atacar o proponer un pacto. Después juegan los demás. Si te atacan, el turno se frena: peleás vos o lo delegás en los oficiales.
 - **Cada territorio** aguanta hasta 8 unidades, más búnkeres y antiaéreos. La fábrica suma industria y el hospital salva infantería. Lo que hay en el territorio es lo que aparece en la batalla, de los dos lados.
 - **El mar** se cruza con flota. Alta Mar no la necesita.
-- **Atacar gasta combustible**: uno por cada blindado y cada aviación.
+- **Atacar gasta combustible**: uno por cada blindado, cada aviación y la unidad única.
+- **La unidad única** cuesta 9 de industria, 2 de gente y 2 de combustible. Cada facción puede tener una a la vez.
+- **La fortaleza** cuida la capital de su dueña: vale por un búnker más. Con dos de infantería en un territorio vecino se le puede dar un **golpe**: se juega el sabotaje. Si sale, cae la mitad de la guarnición y por 6 turnos no hay fortaleza. Los rivales también lo intentan con la tuya.
 - **Las anarquías** son los territorios grises: tienen una guarnición que se repone de a poco, y nunca atacan ni se mueven.
 - **Los pactos** duran 6 turnos. Se pueden romper, pero por 8 turnos nadie firma con vos.
 - **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo; la larga no tiene límite y gana el primero que llega a 18 territorios.
@@ -113,7 +150,7 @@ En cada turno:
 | Bajas y rescates de tu escuadrón | Ascienden, y apuntan y aguantan mejor |
 | Uno de los tuyos muere demasiadas veces sin que lo levanten | Pierde la próxima batalla y entra un suplente |
 
-Entran 4 de suministros por turno, 2 por cada frente propio, 2 por ganar y 2 por el objetivo extra. Infantería cuesta 2, motorizada 3, blindados 4, artillería 3, aviación 4, flota 5, búnker 3 y antiaéreo 2.
+Entran 4 de suministros por turno, 2 por cada frente propio, 2 por ganar y 2 por el objetivo extra. Infantería cuesta 2, motorizada 3, blindados 4, artillería 3, aviación 4, flota 5, unidad única 9, búnker 3 y antiaéreo 2.
 
 Con los tres frentes en la mano se juega el final en la Dialéctica: el Imperio la asalta, la Comuna la defiende. Ahí adentro pesa sobre todo la infantería que mandes. Si perdés los tres, queda una última batalla. Si perdés la guerra, podés repetir esa batalla. Una campaña empezada antes de los ejércitos sigue: conserva frentes y escuadrón, y recibe una tropa según cómo venía.
 
@@ -244,7 +281,8 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/puestos.js`: puestos de los vehículos, torretas de los artilleros y sus bots.
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
-- `src/battle/fortaleza.js`: el plano de la Dialéctica, sala por sala. `src/battle/interior.js`: su luz, puertas, carteles, reactor y casco.
+- `src/battle/bestias.js`: las diez bestias: llegada, tiro, paracaidistas, brigada y bots. `src/facciones/bestias.js`: sus números y textos. `src/hud/bestias.js`: barras, avisos y marcas.
+- `src/battle/fortaleza.js`: el plano de la fortaleza, sala por sala. `src/facciones/fortalezas.js`: qué cambia en la de cada facción. `src/battle/interior.js`: su luz, puertas, carteles, reactor y casco.
 - `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `ANA.js` son las anarquías, las únicas que pelean con modelos recoloreados. `derivar.js` arma una ficha a partir de otra: si trae sus propias `piezas`, usa sus propios modelos.
 - `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
 - `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
@@ -279,7 +317,7 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Rumi Ñahui, Chasqui, Kuntur, Relámpago Illapa | `NAS_mecanizada`, `NAS_motorizada`, `NAS_apoyo_cercano`, `NAS_caza` |
 | Represa, Compuerta, Grulla, Garza | `SHD_tanque_medio`, `SHD_tanque_ligero`, `SHD_apoyo_cercano`, `SHD_caza` |
 | Rompeolas, Cangrejo, Albatros, Fragata | `HSN_mecanizada`, `HSN_motorizada`, `HSN_apoyo_cercano`, `HSN_caza` |
-| Kifaru, Duma, Tai, Mwewe | `APF_tanque_medio`, `APF_kiboko`, `APF_caza`, `APF_apoyo_cercano` |
+| Kifaru, Duma, Tai, Mwewe | `APF_tanque_medio`, `APF_motorizada`, `APF_caza`, `APF_apoyo_cercano` |
 | Yunque, Carbonero, Cernícalo, Tormenta | `ZAL_tanque_ligero`, `ZAL_blindado_ligero`, `ZAL_caza`, `ZAL_apoyo_cercano` |
 | Contratistas de la Unión | modelados de cero sobre `FCU_infanteria`, `FCU_marina` y `FCU_montana` (`fcu_contratistas.py`) |
 | Samuráis del Shogunato | modelados de cero sobre `ZJP_infanteria` y `ZJP_montana` (`zjp_samurais.py`) |
@@ -289,7 +327,9 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Milicia de los Pueblos Africanos | modelada de cero sobre `APF_infanteria` y `APF_marina` (`apf_federados.py`) |
 | Brigadas obreras de Albión | modeladas de cero sobre `ZAL_infanteria`, `ZAL_marina`, `ZAL_montana` y la gorra de la enciclopedia (`zal_obreros.py`) |
 | Legionarios de Roma | modelados de cero sobre `NRE_infanteria` y `NRE_montana` (`nre_legionarios.py`) |
-| Casco de la Dialéctica | `ASC_fortaleza` |
+| Fortalezas por afuera | `<sigla>_fortaleza`, las diez |
+| Bestias | `EFE_gliptodonte`, `ASC_centinela_3`, `FCU_ala_de_obsidiana`, `HSN_leviatan`, `NAS_hijos_del_condor`, `SHD_dragon_del_canal`, `APF_kiboko`, `NRE_onagro`, `ZJP_mecha_3` |
+| Brigada del Martillo | modelada de cero sobre las brigadas obreras (`zal_martillo.py`) |
 | Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py` y un `fijas_<sigla>.py` por facción) |
 | Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
 | Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py` y un `armas_<sigla>.py` por facción) |
@@ -333,6 +373,7 @@ python hornear_shooter.py <mod> apf_federados <volcado>/APF_federados 2048 4
 python hornear_shooter.py <mod> armas_apf <volcado>/APF_armas 2048 4
 python hornear_shooter.py <mod> fijas_apf <volcado>/APF_fijas 2048 4
 python hornear_shooter.py <mod> zal_obreros <volcado>/ZAL_obreros 2048 4
+python hornear_shooter.py <mod> zal_martillo <volcado>/ZAL_martillo 2048 4
 python hornear_shooter.py <mod> armas_zal <volcado>/ZAL_armas 2048 4
 python hornear_shooter.py <mod> fijas_zal <volcado>/ZAL_fijas 2048 4
 python convertir.py <mod> ../../public/modelos --volcado <volcado>

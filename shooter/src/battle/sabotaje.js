@@ -14,8 +14,8 @@ import { bandos, porBando } from '../facciones/index.js';
  * Se mezcla con WarSystem; el estado vive en `war.sab` (null en los mapas de conquista).
  */
 export const SAB = { limite: 780, salas: 2, mecha: 50, plantar: 5, plantarRapido: 2.5, desarmar: 4.5, devolver: 2.5, vuelve: 40, radio: 3.4 };
-/** Refuerzos del que ataca según cuántos son: con más gente en los pasillos, cada muerte rinde menos. 8 → 72, 12 → 144, 16 → 240. */
-export const refuerzos = (n) => Math.round(n * (3 + n * 0.75) * 0.86);
+/** Refuerzos del que ataca según cuántos son: con más gente en los pasillos, cada muerte rinde menos. 8 → 66, 12 → 132, 16 → 221. */
+export const refuerzos = (n) => Math.round(n * (3 + n * 0.75) * 0.92);
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3();
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const enRadio = (s, p, r) => dist(s.pos, p) < r && Math.abs(s.pos.y - p.y) < 2;

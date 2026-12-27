@@ -20,7 +20,7 @@ Hoy `'EFE'` y `'ASC'` están escritos a mano en 27 archivos; los que más tienen
 - `cond.ejercito = { EFE: {…}, ASC: {…} }` y `cond.defiende` arman la batalla; `war.parteDe(t)` devuelve lo que pasó y `bajas()` lo convierte en lo que sobrevive. Las claves son las etiquetas de las facciones, no `A` y `B`.
 - `ejercito.js` no toca pantalla ni mapa: `resolver()` y `chance()` sirven tal cual para las batallas que no se jueguen en el mundo.
 - Los pesos de `chance()` salen de 553 batallas entre bots con ejércitos al azar en los tres mapas. Cuando dice 25, 65 u 84 %, ganaron el 25, el 70 y el 90 %.
-- La unidad única (`uni`) queda para la etapa 6.
+- La unidad única (`uni`) entra desde la etapa 6: ver abajo.
 
 Lo de abajo es el plan original.
 
@@ -81,6 +81,12 @@ Lo de abajo es el plan original.
 
 ## 4 a 6. Facciones, terrenos y bestias
 
-Por facción: cuatro soldados detallados (`efe_infantes.py` y `asc_automata.py` sirven de base), seis armas en primera persona (`armas_*.py`; la armería saca las 17), armas fijas, nombres y voces. Las bestias del mod ya tienen modelo, salvo la de Albión, que no existe.
+Por facción: cuatro soldados detallados (`efe_infantes.py` y `asc_automata.py` sirven de base), seis armas en primera persona (`armas_*.py`; la armería saca las 17), armas fijas, nombres y voces. Las bestias del mod tienen modelo, salvo la de Albión, que se hizo acá (`zal_martillo.py`).
+
+**Bestias (hecho).** Los datos están en `src/facciones/bestias.js` y el comportamiento en `src/battle/bestias.js`, por `tipo`: `maneja`, `camina`, `barco`, `fija`, `pasada`, `descuelga` y `brigada`. `Bestia` hereda de `Vehicle` y arma lo suyo en `_nace()`, porque el constructor de `Vehicle` ya la ubica. `E.falta` es el reloj de la fase; `E.t` es el bando. La artillería de las bestias elige blanco con `_bestiaBlanco` y atraviesa en parte los techos (`PASA` en `war.js`).
+
+**Fortalezas (hecho).** El plano de `fortaleza.js` es uno solo. `FORTALEZA.viste(t)` lo viste con `src/facciones/fortalezas.js` antes de armar el mapa, y `world.mat` guarda los colores por dueña (`chapaB@NRE`). La dueña es siempre el lado este: `cond.fort` dice quién es. Las de oruga suben el terreno (`suelo`) para que el casco quede apoyado; la de la Comuna camina a 45 m.
+
+**Golpe a la fortaleza.** `golpear(G, k)` en `reglas.js` devuelve una batalla con `golpe: true`, que se cierra en `cierraGolpe`. `G.F[t].ruina` son los turnos que faltan para que vuelva.
 
 Peso: cada facción ocupa entre 11 y 16 MB en `public/modelos`. Por batalla se bajan dos: entre 24 y 31 MB.
