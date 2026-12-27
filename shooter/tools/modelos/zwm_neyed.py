@@ -32,7 +32,7 @@ def brazo(o):
     H = HOMBRO; o.en("hombro", "uaR")
     for z0, z1, d in ((1.345, 1.39, .012), (1.385, 1.432, .017), (1.428, 1.472, .02)): L = [(z, a, b, c + e, f + e) for (z, a, b, c, f), e in zip(tramo(H, z0, (z0 + z1) / 2, z1), (d - .005, d + .004, d - .004))]; cascara(o, L, "oscuro", -98, 98, .009, 24, 2.3, labio=.004); [o.tubo([punto(L, z, g, .0085, 2.3) for z in np.linspace(z0 + .006, z1 - .006, 4)], .0022, "correa", 4) for g in (-60, -20, 20, 60)]
     piel(o, [(z, a, b, c + .02, d + .02) for z, a, b, c, d in tramo(H, 1.462, 1.482, 1.496)] + [(1.518, .15, 0, .022, .032), (1.524, .148, 0, .008, .012)], "oscuro", 28, 2.3); cascara(o, tramo(H, 1.4, 1.42), "correa", 100, 260, .005, 14, 2.4)
-    vendas(o, CODO, "venda", .93, 1.08, 6); punos(o, "arena2", (1.13, 1.165)); C.mano(o, "guante", "oscuro"); codera(o, "oscuro")
+    o.en("codo", "laR"); vendas(o, CODO, "venda", .93, 1.08, 6); punos(o, "arena2", (1.13, 1.165)); C.mano(o, "guante", "oscuro"); codera(o, "oscuro")
 def unicos(o):
     """Daga curva al frente de la faja."""
     o.en("daga", "hips"); o.mover(mat(rot("y", -24), (.075, .15, 1.075))); P = [(0, 0), (.004, -.05), (.018, -.1), (.044, -.135), (.074, -.145)]; o.tubo(suave([(x, 0, z) for x, z in P], 4), .0145, "cuero2", 10); [tor(o, (x, 0, z), .0155, .0034, "laton", "z", 14, 6) for x, z in P[1:4]]; o.caja((0, 0, .004), (.046, .022, .012), "laton", b=.003); piel(o, [(.01, 0, 0, .01, .01), (.045, 0, 0, .008, .008), (.075, 0, 0, .015, .011), (.082, 0, 0, .012, .009)], "madera", 14, 2.3); o.volver()

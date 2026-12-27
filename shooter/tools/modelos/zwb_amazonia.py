@@ -20,7 +20,7 @@ def torso(o):
 def cadera(o): cintura(o, "cuero2", "laton", ((148, "lona"), (166, "lona"), (32, "lona"))); cantimplora(o, .076, "hierro", "encerado2"); riñonera(o, "lona", -.03)
 def faldas(o): faldones(o, "encerado", "encerado2", .84, (14, 78), (282, 354), roto=.05)
 def pierna(o): polaina(o, "goma", None, .4); rodillera(o, "cuero", "cuero2", "laton"); C.bota(o, "goma", "goma", "encerado2", None, None, "laton"); musleras(o, "pantalon"); o.en("cana", "shR"); cascara(o, tramo(CANILLA, .385, .41), "encerado2", 0, 359.9, .01, 26, 2.4)
-def brazo(o): vendas(o, CODO, "venda", .92, 1.04, 5); punos(o, "camisa", (1.11, 1.15)); C.mano(o, "guante", "cuero2")
+def brazo(o): o.en("codo", "laR"); vendas(o, CODO, "venda", .92, 1.04, 5); punos(o, "camisa", (1.11, 1.15)); C.mano(o, "guante", "cuero2")
 def unicos(o): machete(o)
 
 

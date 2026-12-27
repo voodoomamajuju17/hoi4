@@ -17,7 +17,7 @@ export const ZAN = derivar(EFE, pueblo({
   },
   soldado: { luz: 0xffa850, tono: [1.18, 1.15, 1.12], tejido: 1 }, aire: { luz: 0xffc98a }, avion: 'bombas', armonico: 0.5,
   piezas: {
-    tanque: { casco: 'tank_hull', resorte: [50, 6, 1.2], techo: ['turret', 0.4, 1.2, 0.6], mira: ['cannon', 0.6, 0.5, 0.2], torre: 'turret', canon: 'cannon', culata: 'cannon', boca: [['cannon', 0, 0, -2.85]], coax: [['cannon', 0.3, 0.05, -0.6]], rueda: 'rollL2' },
+    tanque: { casco: 'tank_hull', resorte: [50, 6, 1.2], techo: ['turret', 0.5, 0.86, 0.35], mira: ['cannon', 0.6, 0.5, 0.2], torre: 'turret', canon: 'cannon', culata: 'cannon', boca: [['cannon', 0, 0, -2.85]], coax: [['cannon', 0.3, 0.05, -0.6]], rueda: 'rollL2' },
     explorador: { casco: 'truck_hull', resorte: [70, 7, 1.6], ruedas: [['wheel_tL1', 1], ['wheel_tR1', 1], ['wheel_tL0', 0], ['wheel_tR0', 0]], mira: ['truck_gun', 0, 0.5, 0.5], torre: 'truck_gun', canon: 'truck_gun', boca: [['truck_gun', 0, 0.2, -1.25]], coax: [['truck_gun', 0, 0.2, -1.25]], rueda: 'wheel_tL1' },
   },
   restos: {

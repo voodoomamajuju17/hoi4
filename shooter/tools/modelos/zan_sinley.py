@@ -38,7 +38,7 @@ def brazo(o):
     for z in (1.35, 1.385, 1.42, 1.452): [cascara(o, [corte(H, z - .011), corte(H, z + .011)], "goma", g, g + 12, .019, 3, 2.3, labio=.002) for g in range(-84 + (6 if z in (1.385, 1.452) else 0), 80, 21)]
     piel(o, [(z, a, b, c + .018, d + .018) for z, a, b, c, d in tramo(HOMBRO, 1.462, 1.482, 1.496)] + [(1.516, .15, 0, .022, .032), (1.522, .148, 0, .008, .012)], "oxido", 26, 2.3)
     for g, z in ((-42, 1.47), (0, 1.478), (42, 1.47)): p = V(punto(H, min(z, 1.465), g, .008, 2.3)); pua(o, p, (math.cos(math.radians(g)), math.sin(math.radians(g)) * .8, .9), .085, .015)
-    cascara(o, tramo(HOMBRO, 1.4, 1.42), "correa", 90, 270, .005, 14, 2.4); vendas(o, CODO, "venda", .92, 1.0, 4); guantelete(o, "cuero2", "hierro", "laton"); C.mano(o, "guante", "cuero2"); torno(o, (.2, -.045, 1.135), [(.034, .014), (.037, .0), (.03, -.014), (.0005, -.024)], "hierro", "y", 18); pua(o, (.2, -.066, 1.135), (0, -1, 0), .045, .01)
+    cascara(o, tramo(HOMBRO, 1.4, 1.42), "correa", 90, 270, .005, 14, 2.4); o.en("codo", "laR"); vendas(o, CODO, "venda", .92, 1.0, 4); guantelete(o, "cuero2", "hierro", "laton"); C.mano(o, "guante", "cuero2"); torno(o, (.2, -.045, 1.135), [(.034, .014), (.037, .0), (.03, -.014), (.0005, -.024)], "hierro", "y", 18); pua(o, (.2, -.066, 1.135), (0, -1, 0), .045, .01)
 def unicos(o): machete(o, vaina="cuero2", mango_="venda")
 
 
