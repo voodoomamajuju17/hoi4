@@ -1,4 +1,5 @@
 import { MAPS } from './maps.js';
+import { CLIMA, cieloPara } from './cielos.js';
 import { UNIDADES, OBRAS, PLAZAS, COSTA, vacio, copia, tropa, cuantas, suma, cabe, refuerzos, bajas, chance, resolver, enPalabras } from './ejercito.js';
 
 /**
@@ -177,6 +178,7 @@ export function condiciones(C, k) {
   }
   const F = C.frentes[k], M = MAPS.find((m) => m.id === k), def = F.d ?? null, atk = def && otro(def);
   K.ejercito = { [yo]: copia(mi), [el]: copia(su) }; K.defiende = def; K.gracia = 60;
+  const L0 = CLIMA[{ estrecho: 'costa', paso: 'nieve', punta: 'ciudad' }[k]]; K.cielo = C.turno > 1 ? cieloPara(L0[(C.turno * 5 + k.length * 3) % L0.length], k) : null; if (K.cielo) di(`Se pelea ${K.cielo.en.toLowerCase()}`, null);
   const r = refuerzos(mi, def === yo), q = refuerzos(su, def === el); di(`Refuerzos: ${r} contra ${q}`, r >= q);
   // puntos: el dueño conserva los de su lado y el que ataca, los que tenía cuando terminó la batalla anterior
   K.duenos = M.flags.map(() => null);

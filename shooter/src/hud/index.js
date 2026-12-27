@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MAPS } from '../battle/maps.js';
+import { CIELOS, cieloPara } from '../battle/cielos.js';
 import { HUDMANDO } from './mando.js';
 import { HUDEJER } from './ejercito.js';
 import { CLASSES } from '../battle/war.js';
@@ -82,6 +83,7 @@ export class HudSystem {
         <div id="bEjer"></div>
         <div class="opts"><label>Rivales<select id="oS">${Object.entries(SKILL).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('')}</select></label>
           <label>Tamaño<select id="oN"><option value="8">8 contra 8</option><option value="12">12 contra 12</option><option value="16">16 contra 16</option></select></label>
+          <label id="lC">Cielo<select id="oC"><option value="azar">Al azar</option>${Object.entries(CIELOS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select></label>
           <label>Gráficos<select id="oQ"><option value="low">Bajos</option><option value="medium">Medios</option><option value="high">Altos</option><option value="ultra">Máximos</option></select></label></div>
         <div class="row"><button class="btn" id="play">Ir al frente</button><button class="btn alt" id="nueva" hidden>Campaña nueva</button><button class="btn alt" id="howto">Controles</button></div>
         <div class="keys" id="keys" hidden>${KEYS.map(([k, t]) => `<div><kbd>${k}</kbd>${t}</div>`).join('')}</div></div></section>`),
@@ -109,6 +111,7 @@ export class HudSystem {
     this._estilos();
     document.querySelectorAll('.map').forEach((b) => (b.onclick = () => this._pickMap(b.dataset.m)));
     $('oS').onchange = (e) => { S.skill = e.target.value; store.set('skill', S.skill); };
+    $('oC').value = S.cielo = CIELOS[store.get('cielo', 'mapa')] ? store.get('cielo', 'mapa') : 'azar'; $('oC').onchange = (e) => { S.cielo = e.target.value; store.set('cielo', S.cielo); if (S.cielo !== 'azar') this._loading('Esperando el tiempo justo', () => { this._attract(); this._menuSync(); }); };
     $('oN').onchange = (e) => { S.size = +e.target.value; store.set('size', S.size); };
     $('oQ').onchange = (e) => { store.set('q', e.target.value); this._quality(e.target.value); };
     $('howto').onclick = () => { $('keys').hidden = !$('keys').hidden; };
@@ -237,7 +240,7 @@ export class HudSystem {
   _attract() {
     this.attract = true; const M = this.war.modelos, S = this.sel, dos = [S.team, S.rival].every((t) => M.tiene(t)) ? [S.team, S.rival] : [...bandos()]; this._viste(this._miBando());
     if (S.map === 'fortaleza' && !dos.includes('ASC')) S.map = 'estrecho';
-    this.war.start({ map: S.map, team: dos[0], rival: dos[1], skill: 'recluta', size: this.ctx.config.quality === 'low' ? 6 : 10, spectate: true });
+    this.war.start({ map: S.map, team: dos[0], rival: dos[1], skill: 'recluta', size: this.ctx.config.quality === 'low' ? 6 : 10, spectate: true, cond: S.cielo && S.cielo !== 'azar' && this.modo === 'suelta' ? { cielo: cieloPara(S.cielo, S.map) } : null });
     this.war._foy = null;
   }
 
@@ -245,7 +248,7 @@ export class HudSystem {
     const S = this.sel, mio = this._miBando();
     document.querySelectorAll('.side').forEach((b) => { const c = this.modo === 'camp'; b.hidden = c && !DE_CAMPANA.includes(b.dataset.t); b.setAttribute('aria-pressed', b.dataset.t === mio); });
     document.querySelectorAll('.riv').forEach((b) => { b.hidden = b.dataset.t === mio; b.setAttribute('aria-pressed', b.dataset.t === S.rival); });
-    this.$('contra').hidden = this.modo !== 'suelta'; this.$('lema').innerHTML = `<b>${FACCIONES[mio].name}.</b> ${FACCIONES[mio].lema}`; this.$('bBando').classList.toggle('duo', this.modo === 'camp'); this._viste(mio);
+    this.$('contra').hidden = this.modo !== 'suelta'; this.$('lC').hidden = this.modo !== 'suelta' || S.map === 'fortaleza'; this.$('lema').innerHTML = `<b>${FACCIONES[mio].name}.</b> ${FACCIONES[mio].lema}`; this.$('bBando').classList.toggle('duo', this.modo === 'camp'); this._viste(mio);
     document.querySelectorAll('.map').forEach((b) => { const m = MAPS.find((q) => q.id === b.dataset.m), si = this._hay(m.id); b.disabled = !si; b.setAttribute('aria-pressed', m.id === S.map); this._set(b.lastElementChild, si ? m.blurb : 'Es la fortaleza de la Comuna: tiene que ser uno de los dos bandos.'); });
     this._menuCamp(); this._menuMundo(); this._armTarjeta(); this._ejerVe();
   }
@@ -269,7 +272,13 @@ export class HudSystem {
 
   _begin() {
     const S = this.sel; this.enCamp = this.enMundo = false;
-    this._arranca({ map: S.map, team: S.team, rival: S.rival === S.team ? null : S.rival, skill: S.skill, size: S.size, cond: this._ejerCond() }, 'Formando escuadrones');
+    this._arranca({ map: S.map, team: S.team, rival: S.rival === S.team ? null : S.rival, skill: S.skill, size: S.size, cond: this._condSuelta() }, 'Formando escuadrones');
+  }
+
+  /** Ejércitos, cielo y de qué lado sale cada uno: la batalla suelta cambia de punta la mitad de las veces. */
+  _condSuelta() {
+    const S = this.sel, K = this._ejerCond(); if (S.map === 'fortaleza') return K; const L = Object.keys(CIELOS);
+    return { ...K, cielo: cieloPara(S.cielo === 'azar' ? L[(Math.random() * L.length) | 0] : S.cielo, S.map), vuelta: Math.random() < 0.5 };
   }
 
   _arranca(o, texto) {
@@ -465,12 +474,15 @@ export class HudSystem {
       const s = clamp((T.height(x - e, z - e) - T.height(x + e, z + e)) * 0.16 + 0.55, 0.15, 1.1), k = (j * n + i) * 4;
       let r, gg, b;
       if (M.sea != null && y < M.sea) { const d = clamp01((M.sea - y) / 6); [r, gg, b] = M.ice ? [150, 178, 190] : [62 - d * 26, 88 - d * 28, 96 - d * 22]; }
-      else { const h = clamp01(y / 34), sn = M.id === 'paso' ? 1 : 0; r = (128 + h * 60 + sn * 60) * s + 22; gg = (138 + h * 50 + sn * 66) * s + 22; b = (104 + h * 60 + sn * 96) * s + 22; }
+      else { const h = clamp01(y / 34), sn = M.nevado ? 1 : 0, [mr, mg, mb] = M.mini ?? [128, 138, 104]; r = (mr + h * 60 + sn * 60) * s + 22; gg = (mg + h * 50 + sn * 66) * s + 22; b = (mb + h * 60 + sn * 96) * s + 22; }
       im.data[k] = r; im.data[k + 1] = gg; im.data[k + 2] = b; im.data[k + 3] = 255;
     }
     g.putImageData(im, 0, 0);
     const P = (v) => ((v + H) / (2 * H)) * n;
     for (const t of this.world.kit.trees) { g.fillStyle = 'rgba(38,56,32,.55)'; g.beginPath(); g.arc(P(t.x), P(t.z), 1.3, 0, 7); g.fill(); }
+    const caja = (r, c) => { g.save(); g.translate(P(r.x), P(r.z)); g.rotate(-r.yaw); g.fillStyle = c; const w = (r.hx / H) * n, h = (r.hz / H) * n; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); };
+    for (const c of M.cultivos ?? []) caja({ ...c, hx: c.hx, hz: c.hz }, 'rgba(214,176,84,.5)');
+    for (const r of this.world.kit.slabs) if (r.puente) caja(r, '#b9ad93');
     g.fillStyle = 'rgba(226,224,214,.9)';
     for (const r of this.world.kit.rects) if (r.hx < 20) { g.save(); g.translate(P(r.x), P(r.z)); g.rotate(-r.yaw); g.fillStyle = r.zanja ? 'rgba(92,70,46,.95)' : 'rgba(226,224,214,.9)'; const w = (r.hx / H) * n, h = (r.hz / H) * n; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); }
     return c;

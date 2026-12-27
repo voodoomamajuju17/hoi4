@@ -123,6 +123,7 @@ export class Bot {
       if (!s.alive || s.team === this.team || (s.vehicle && !s.vehicle.def.fija) || (s.isPlayer && w.time < s.safeUntil)) continue;
       const dx = s.pos.x - from.x, dz = s.pos.z - from.z, d = Math.hypot(dx, dz);
       if (d > range) continue;
+      if (d > 20 && s.crouched && s !== this.target && w.time - (s.tiroT ?? -9) > 3 && !(s.spotted > w.time) && w.world.esconde(s.pos.x, s.pos.z)) continue; // agachado en el trigo o el follaje
       const off = Math.abs(angDiff(Math.atan2(-dx, -dz), fwdYaw));
       if (off > 1.15 && d > 14 && s !== this.target && !(s.spotted > w.time)) continue;
       const hide = s.crouched && d > 45 ? 1.5 : 1;
@@ -316,7 +317,7 @@ export class Bot {
     if (this.lostT > (this.cls === 'apoyo' ? 2.8 : this.cls === 'asalto' ? 1.5 : 0.55) || (ciego ? Math.abs(da) > 0.1 || this.crouched || T.isVehicle : !ready) || this.cd > 0 || this.reloadT > 0 || this.sprinting) return;
     if (T.isVehicle && T.kind === 'tanque') return;
     if (this.burst <= 0) { this.burst = gun.burst[0] + ((w.rnd() * (gun.burst[1] - gun.burst[0] + 1)) | 0); if (this.cls !== 'tirador') this.burst = Math.max(2, Math.round(this.burst * (dT < 16 ? 1.5 : dT > 60 ? 0.7 : 1))); w.ruido(this.pos, this.team, 62); }
-    this.burst--; this.mag--;
+    this.burst--; this.mag--; this.tiroT = w.time;
     this.cd = this.burst > 0 ? 60 / gun.rpm : lerp(gun.pause[0], gun.pause[1], w.rnd()) * (dT > 60 ? 1.25 : dT < 16 ? 0.7 : 1);
     // error: baja con el tiempo de puntería, sube con la velocidad del blanco y la propia
     this.eye(_a);

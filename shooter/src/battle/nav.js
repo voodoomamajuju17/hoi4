@@ -31,9 +31,9 @@ export class NavMap {
         if (sea != null && y < sea) this.cost[k] = 2;
         if (i < 2 || j < 2 || i > n - 3 || j > n - 3) this.walk[k] = 1;
       }
-    this.base = Float32Array.from(this.fy);
+    this.base = Float32Array.from(this.fy); this.puente = new Uint8Array(n * n);
     if (map.interior) this._losas(kit);
-    else for (const s of kit.slabs) this._raster(s, 0, (k) => { if (!s.soft || this.fy[k] < s.y) this.fy[k] = Math.max(this.fy[k], s.y); });
+    else for (const s of kit.slabs) this._raster(s, 0, (k) => { this.fy[k] = Math.max(this.fy[k], s.y); if (s.puente) { this.walk[k] = 0; this.cost[k] = 1; this.puente[k] = 1; } });
     for (const o of kit.nav) {
       this._raster(o, 0.3, (k) => {
         const f = this.fy[k];
@@ -66,7 +66,8 @@ export class NavMap {
         }
         const x = i * 3 + 1.5 - this.half, z = j * 3 + 1.5 - this.half;
         const s = Math.hypot(terrain.height(x + 2, z) - terrain.height(x - 2, z), terrain.height(x, z + 2) - terrain.height(x, z - 2)) / 4;
-        if (bad > 1 || s > 0.6 || (sea != null && !map.ice && terrain.height(x, z) < sea - 0.7)) this.vwalk[j * m + i] = 1;
+        const pu = this.puente[(j * 3 + 1) * n + i * 3 + 1];
+        if (bad > 1 || (s > 0.6 && !pu) || (sea != null && !pu && !map.ice && terrain.height(x, z) < sea - 0.7)) this.vwalk[j * m + i] = 1;
       }
     for (const Z of terrain.zanjas) this._porZanja(Z, 2.4, (k) => { const i = k % n, j = (k / n) | 0, q = ((j / 3) | 0) * m + ((i / 3) | 0); if (i / 3 < m && j / 3 < m) this.vwalk[q] = 1; });
     // los vehículos prefieren no pasar pegados a las armas fijas

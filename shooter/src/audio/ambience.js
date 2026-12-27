@@ -111,7 +111,29 @@ export class Ambience {
       this._warGain = g;
     }
 
+    /* ---- lo propio de cada lugar: lluvia, bichos y agua ----------- */
+    {
+      const cama = (tipo, vel, hp, lp, res = 0.7) => {
+        const src = bank.source(tipo, rng, vel, true), a = biquad(actx, 'highpass', hp, res), b = biquad(actx, 'lowpass', lp, res), g = gain(actx, 0);
+        series(src, a, b, g).connect(outdoorLP); src.start(0, src._offset); this.nodes.push(src, a, b, g); return g;
+      };
+      this._lluvia = cama('white', 0.9, 900, 7200); this._gotas = cama('pink', 1.1, 180, 1500); this._arena = cama('white', 0.6, 1400, 4200, 1.4); this._olas = cama('brown', 1.3, 90, 700);
+      // grillos y chicharras: dos tonos agudos cortados a un ritmo parejo
+      this._bichos = gain(actx, 0); this._bichos.connect(outdoorLP); this.nodes.push(this._bichos);
+      for (const [f, r, pan] of [[4300, 17, -0.6], [5150, 23, 0.5], [3650, 11, 0.1]]) {
+        const o = osc(actx, 'sine', f), m = gain(actx, 0), p = actx.createStereoPanner(), q = osc(actx, 'square', r), k = gain(actx, 0.5); p.pan.value = pan; o.connect(m); m.connect(p); p.connect(this._bichos); q.connect(k); k.connect(m.gain); o.start(); q.start(); this.nodes.push(o, m, p, q, k); this._lfo(0.05 + r * 0.004, 0.4, m.gain);
+      }
+    }
+    if (this._lugar) this.lugar(this._lugar);
+
     this._reseedTimers();
+  }
+
+  /** Cambia el fondo según dónde se pelea. { agua, bichos, lluvia, arena, viento, ciudad } de 0 a 1. */
+  lugar(L) {
+    this._lugar = L; if (!this.started) return; const t = this.actx.currentTime, pon = (g, v) => g.gain.setTargetAtTime(v, t, 0.8);
+    pon(this._lluvia, 0.085 * (L.lluvia ?? 0)); pon(this._gotas, 0.16 * (L.lluvia ?? 0)); pon(this._arena, 0.07 * (L.arena ?? 0)); pon(this._olas, 0.3 * (L.agua ?? 0)); pon(this._bichos, 0.011 * (L.bichos ?? 0)); pon(this._cityGain, 0.06 * (L.ciudad ?? 0.5));
+    this.truena = !!L.truena; this._timers.trueno = 5;
   }
 
   /** Attach a slow oscillator to an AudioParam. */
@@ -167,6 +189,8 @@ export class Ambience {
       api?.distantBoom?.();
     }
 
+    if (this.truena && (T.trueno -= dt) <= 0) { T.trueno = r.range(9, 26); api?.trueno?.(); }
+
     T.oneshot -= dt;
     if (T.oneshot <= 0) {
       T.oneshot = r.range(6, 20);
@@ -212,6 +236,16 @@ export class Ambience {
 
 /** Weighted table used by the scheduler. */
 export const ONE_SHOTS = ['dog', 'siren', 'creak', 'settle', 'birds', 'vehicle', 'heli', 'shout'];
+/** Lo que se oye de fondo en cada mapa: qué sonidos sueltos y qué camas (ver `lugar`). */
+export const LUGARES = {
+  estrecho: { L: ['gaviota', 'gaviota', 'bocina', 'birds', 'creak', 'vehicle', 'shout'], agua: 0.7, ciudad: 0.15 },
+  paso: { L: ['settle', 'creak', 'heli', 'shout', 'vehicle'], ciudad: 0 },
+  punta: { L: ONE_SHOTS, agua: 0.25, ciudad: 1 },
+  desierto: { L: ['settle', 'creak', 'dog', 'vehicle', 'heli', 'shout'], ciudad: 0 },
+  selva: { L: ['loro', 'loro', 'mono', 'birds', 'birds', 'shout'], bichos: 1, agua: 0.3, ciudad: 0 },
+  estepa: { L: ['birds', 'birds', 'tren', 'dog', 'creak', 'vehicle'], bichos: 0.35, ciudad: 0 },
+  puerto: { L: ['gaviota', 'gaviota', 'bocina', 'creak', 'creak', 'vehicle', 'siren'], agua: 0.6, ciudad: 0.8 },
+};
 
 export function ambientOneShot(actx, bank, rng, kind, o = {}) {
   const t0 = o.when ?? actx.currentTime;
@@ -220,6 +254,38 @@ export function ambientOneShot(actx, bank, rng, kind, o = {}) {
   let end = t0 + 1;
 
   switch (kind) {
+    case 'gaviota': {
+      // tres o cuatro graznidos que caen
+      const n = 3 + (rng.u32() % 3);
+      for (let i = 0; i < n; i++) {
+        const bt = t0 + i * rng.range(0.3, 0.42), o1 = osc(actx, 'sawtooth', 1200), bp = biquad(actx, 'bandpass', 1900, 3), g = gain(actx, 0);
+        series(o1, bp, g).connect(out); sweep(o1.frequency, bt, rng.range(1250, 1500), rng.range(760, 900), 0.24); ad(g.gain, bt, 0.13 * lvl, 0.03, 0.2); o1.start(bt); o1.stop(bt + 0.5); end = bt + 0.6;
+      }
+      return { node: out, end, send: 0.9 };
+    }
+    case 'loro': case 'mono': {
+      // un chillido áspero (loro) o un aullido grave que sube (mono)
+      const mono = kind === 'mono', n = mono ? 2 : 3 + (rng.u32() % 3);
+      for (let i = 0; i < n; i++) {
+        const d = mono ? rng.range(0.7, 1.2) : 0.13, bt = t0 + i * (mono ? 1.3 : rng.range(0.17, 0.3)), o1 = osc(actx, 'sawtooth', 400), m = osc(actx, 'sine', mono ? 27 : 90), mg = gain(actx, mono ? 60 : 320), bp = biquad(actx, 'bandpass', mono ? 620 : 2300, 2.4), g = gain(actx, 0);
+        m.connect(mg); mg.connect(o1.frequency); series(o1, bp, g).connect(out); sweep(o1.frequency, bt, mono ? 230 : 1100, mono ? 420 : 1500, d); ad(g.gain, bt, (mono ? 0.16 : 0.1) * lvl, d * 0.25, d); o1.start(bt); m.start(bt); o1.stop(bt + d * 2); m.stop(bt + d * 2); end = bt + d * 2 + 0.1;
+      }
+      return { node: out, end, send: 1.1 };
+    }
+    case 'bocina': case 'tren': {
+      // barco: dos notas graves y largas; tren: acorde más agudo, dos toques
+      const tren = kind === 'tren', L = tren ? [311, 370, 466] : [87, 131, 175];
+      for (const [bt, d] of tren ? [[t0, 0.9], [t0 + 1.3, 1.8]] : [[t0, 3.2]]) {
+        const lp = biquad(actx, 'lowpass', tren ? 1900 : 620, 0.8), g = gain(actx, 0); series(lp, g).connect(out); ad(g.gain, bt, (tren ? 0.07 : 0.16) * lvl, 0.12, d);
+        for (const f of L) { const o1 = osc(actx, 'sawtooth', f * rng.range(0.995, 1.005)); o1.connect(lp); o1.start(bt); o1.stop(bt + d * 1.6); } end = bt + d * 1.7;
+      }
+      return { node: out, end, send: 1.4 };
+    }
+    case 'trueno': {
+      const d = rng.range(3, 5.5), src = bank.source('brown', rng, 0.8), lp = biquad(actx, 'lowpass', 300, 0.7), g = gain(actx, 0); series(src, lp, g).connect(out);
+      sweep(lp.frequency, t0, rng.range(420, 900), 90, d * 0.8); g.gain.setValueAtTime(0, t0); for (let i = 0; i < 7; i++) g.gain.linearRampToValueAtTime((1.5 - i * 0.19) * rng.range(0.45, 1) * lvl, t0 + 0.05 + (i * d) / 7); g.gain.linearRampToValueAtTime(0.0001, t0 + d * 1.1);
+      src.start(t0, src._offset, d * 1.2); return { node: out, end: t0 + d * 1.25, send: 1.2 };
+    }
     case 'dog': {
       // Two or three barks, each a short formant-ish yelp.
       const n = 2 + ((rng.u32() % 2) | 0);

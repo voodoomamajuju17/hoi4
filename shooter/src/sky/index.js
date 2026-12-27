@@ -161,6 +161,9 @@ export class SkySystem {
       windSpeed: 0.0042, // km/s at the cloud deck (~4 m/s)
       windAngle: 0.7,
       horizonMurk: 0.13,
+      /** Manto parejo que tapa el cielo y el sol: 0 despejado, 1 cerrado. `manto` es su tono (nubes grises, arena, niebla). */
+      cubierto: 0,
+      manto: [0.86, 0.94, 1],
     };
 
     /**
@@ -248,6 +251,7 @@ export class SkySystem {
       // only warm fill a shaded alley gets once the sun is off it.
       uGroundAlbedo: { value: new THREE.Vector3(0.33, 0.29, 0.225) },
       uHorizonMurk: { value: this.weather.horizonMurk },
+      uManto: { value: new THREE.Vector4(0, 0, 0, 0) },
       // Sky highlight roll-off: knee in scene radiance, overshoot room above it.
       // Driven off the beam luminance every time the sun moves — see skRolloff.
       uSkyRolloff: { value: new THREE.Vector2(0.30, 1.5) },
@@ -640,7 +644,8 @@ export class SkySystem {
     // ---- moon --------------------------------------------------------------
     const muM = Math.sin(c.moonAlt);
     const discM = THREE.MathUtils.clamp(0.5 + muM / (2 * 0.004516), 0, 1);
-    transmittanceToSpace(Math.max(muM, 0.0008), mie, this._moonT);
+    // (desde 20 grados: más abajo la luna sale ámbar y la noche entera se ve amarilla)
+    transmittanceToSpace(Math.max(muM, 0.34), mie, this._moonT);
     const MT = this._moonT;
     // Moonlight is physically warm (lunar regolith is reddish) but reads cool
     // because scotopic vision peaks blue — the Purkinje shift. Cinema has
@@ -707,7 +712,10 @@ export class SkySystem {
     // of the key): a moonlit sky is a much larger fraction of its own key than a
     // daylit one, and it is the only thing separating a night shadow from black.
     const aLevel = SKY_AMBIENT_FRACTION * this._baseSunIntensity + 0.9 * moonI;
-    this.ambientColor.setRGB(ar * aLevel, ag * aLevel, ab * aLevel);
+    const cub = this.weather.cubierto, man = this.weather.manto, aL = aLevel * (1 + 0.5 * cub), mez = THREE.MathUtils.lerp;
+    this.ambientColor.setRGB(mez(ar, man[0], cub) * aL, mez(ag, man[1], cub) * aL, mez(ab, man[2], cub) * aL);
+    const nivel = 0.14 * this._beamLuminance * beamAlive + 0.5 * moonI;
+    s.uManto.value.set(man[0] * nivel, man[1] * nivel, man[2] * nivel, cub);
 
     // ---- indirect budget, published for the renderer ------------------------
     // The other half of the beam floor. A low sun does not just redden: the whole
@@ -811,7 +819,7 @@ export class SkySystem {
     // the exposure rather than as weather. Real broken cover on the ground swings
     // maybe a stop, which is what 0.58..1.0 gives.
     const occ = 0.58 + 0.42 * this._cloudOcclusion;
-    this.sunLight.intensity = this._baseSunIntensity * occ * SUN_KEY_GAIN;
+    this.sunLight.intensity = this._baseSunIntensity * occ * SUN_KEY_GAIN * (1 - 0.86 * this.weather.cubierto);
 
     const sunI = this.sunLight.intensity;
     const moonI = this.moonLight.intensity;

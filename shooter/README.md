@@ -28,7 +28,19 @@ En la batalla suelta se eligen el bando y el rival entre las diez facciones. La 
 | Estrecho de Magallanes | Costa abierta, bosque de lengas. Tanque y nave. |
 | Paso del Viento | Nieve, lago helado y torres de granito. |
 | Punta Arenas | Ciudad en ruinas. Infantería, sin naves. |
+| Desierto | Dunas, caravasar, pozos y un oasis. Tanque y largo alcance. |
+| Selva | Un río con dos puentes y un vado, y mucho follaje donde esconderse. |
+| Estepa | Llanura, trigo alto y un tren parado que parte el mapa en dos. |
+| Puerto | Grúas, un carguero y calles entre contenedores. De cerca, sin naves. |
 | La Dialéctica | Interior de la fortaleza andante de la Comuna. Modo sabotaje. |
+
+### Hora y clima
+
+En la batalla suelta se elige el **cielo**: el de siempre del mapa, mañana, mediodía, atardecer, nublado, niebla, tormenta, noche o al azar. La tormenta cambia con el lugar: ventisca en el Paso, tormenta de arena en el desierto, aguacero en la selva. No es sólo para mirar: con niebla, tormenta o de noche los soldados de los dos bandos ven menos lejos.
+
+En la batalla suelta, además, la mitad de las veces se sale de la otra punta del mapa.
+
+Agachado en el trigo o entre el follaje tupido, a más de 20 metros los bots no te ven, salvo que hayas disparado recién o alguien te haya marcado. A ellos los tapa igual. El trigo no frena balas.
 
 ### Sabotaje en la Dialéctica
 
@@ -75,7 +87,7 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 - **Las anarquías** son los territorios grises: tienen una guarnición que se repone de a poco, y nunca atacan ni se mueven.
 - **Los pactos** duran 6 turnos. Se pueden romper, pero por 8 turnos nadie firma con vos.
 - **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo; la larga no tiene límite y gana el primero que llega a 18 territorios.
-- **El terreno** es el de la batalla suelta: costa, nieve o ciudad. Cada territorio tiene siempre la misma hora y el mismo clima.
+- **El terreno** decide el mapa: costa, montaña, ciudad, desierto, selva, estepa o puerto. La hora y el clima cambian cada turno, y la ficha del territorio los dice antes de que ataques.
 
 Las diez facciones tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos. Sólo las anarquías usan los del Imperio recoloreados, porque arman lo que encuentran.
 
@@ -227,6 +239,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/weapons/taller.js`: arma las variantes y los accesorios deformando las seis armas de base.
 - `src/battle/tactica.js`: cubrirse y asomarse, caminar sin trabarse, habilidades de clase, esquivar vehículos.
 - `src/battle/nav.js`: caminos por mapa de distancias, con dos rodeos por punto y qué celdas dan cobertura.
+- `src/battle/maps.js` y `terrenos.js`: los mapas. `obras.js` tiene las construcciones de los cuatro terrenos nuevos y `cielos.js` las horas y climas.
 - `src/battle/fortificaciones.js`: trincheras (cavadas en el terreno) y búnkeres, y dónde se ubican.
 - `src/battle/puestos.js`: puestos de los vehículos, torretas de los artilleros y sus bots.
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
@@ -327,4 +340,4 @@ python convertir.py <mod> ../../public/modelos --volcado <volcado>
 
 `lista.py` dice qué pieza usa cada unidad y cuántos triángulos lleva cada nivel de detalle.
 
-Parámetros de prueba en la URL: `?auto=1` arranca sin clic, `?map=estrecho|paso|punta|fortaleza`, `?q=low|medium|high|ultra`.
+Parámetros de prueba en la URL: `?auto=1` arranca sin clic, `?map=estrecho|paso|punta|desierto|selva|estepa|puerto|fortaleza`, `?q=low|medium|high|ultra`.

@@ -132,7 +132,7 @@ export class Terrain {
     const n2 = N.fbm(x * 0.11 + 40, z * 0.11, 3) + 0.5;
     out.color.copy(P.a).lerp(P.b, clamp01(n1 * 1.5 - 0.25));
     out.color.lerp(P.dirt, smooth(0.55, 0.8, n2) * 0.75);
-    let rock = smooth(0.62, 0.86, slope + (n2 - 0.5) * 0.18);
+    let rock = smooth(0.62, 0.86, slope + (n2 - 0.5) * 0.18), duro = 0;
     let grass = (1 - smooth(0.55, 0.8, n2)) * (1 - smooth(0.25, 0.5, slope));
     if (this.map.sea != null) {
       const beach = 1 - smooth(0.7, 2.3, y - this.map.sea + (n2 - 0.5) * 1.2);
@@ -143,12 +143,17 @@ export class Terrain {
       const d = segDist(x, z, r) + (n2 - 0.5) * 2.2;
       const k = 1 - smooth(r[4] * 0.5, r[4] * 0.5 + 2.4, d);
       if (k > 0) {
-        out.color.lerp(P.path, k * 0.9);
+        out.color.lerp(P.path, k * 0.9); duro = Math.max(duro, k);
         grass *= 1 - k;
         rock *= 1 - k * 0.7;
       }
     }
+    for (const c of this.map.cultivos ?? []) {
+      const [lx, lz] = enCultivo(c, x, z), k = 1 - smooth(-0.6, 1.4, Math.max(Math.abs(lx) - c.hx, Math.abs(lz) - c.hz));
+      if (k > 0) { out.color.lerp(_col.copy(P.cultivo).multiplyScalar(0.86 + 0.28 * n2), k); grass *= 1 - k * 0.8; rock *= 1 - k; }
+    }
     out.color.lerp(P.rock, rock);
+    if (this.map.duro) rock = Math.max(rock, duro * 0.85);           // patio de hormigón: textura de losa, color de calle
     if (this.map.snowLine != null) {
       const s = smooth(this.map.snowLine - 9, this.map.snowLine + 9, y + (n1 - 0.5) * 16) * (1 - smooth(0.7, 1.0, slope));
       out.color.lerp(P.snow, s);
@@ -167,7 +172,7 @@ export class Terrain {
       }
     }
     out.rock = rock;
-    out.grass = clamp01(grass);
+    out.grass = clamp01(grass * (this.map.pasto?.dens ?? 1));
   }
 
   _grid(x0, z0, step, nx, nz, hFn, skip) {
@@ -211,7 +216,7 @@ export class Terrain {
 
   build(materials) {
     const { half, n } = this;
-    const mat = terrainMaterial(materials);
+    const mat = terrainMaterial(materials); this.uMojado = MOJADO; MOJADO.value = 0;
     const near = this._grid(-half, -half, CELL, n, n, (x, z) => (Math.abs(x) <= half && Math.abs(z) <= half ? this._grueso(x, z) : this.shaped(x, z)),
       this.fina.size ? (x, z) => this.fina.has(Math.floor((z + half) / CELL) * n + Math.floor((x + half) / CELL)) : null);
     this.grass = near.grassMap;
@@ -276,6 +281,12 @@ function segDist(x, z, r) {
   return Math.hypot(x - ax - dx * t, z - az - dz * t);
 }
 
+const _col = new THREE.Color();
+/** Punto en el marco de un sembrado { x, z, hx, hz, yaw }. */
+export function enCultivo(c, x, z) { const dx = x - c.x, dz = z - c.z, q = Math.cos(c.yaw ?? 0), s = Math.sin(c.yaw ?? 0); return [dx * q - dz * s, dx * s + dz * q]; }
+
+/** 1 cuando llueve: el suelo se oscurece y brilla, más en los charcos. */
+const MOJADO = { value: 0 };
 let _terrainMat = null;
 function terrainMaterial(materials) {
   if (_terrainMat) return _terrainMat;
@@ -286,13 +297,14 @@ function terrainMaterial(materials) {
     sh.uniforms.tDirt = { value: dirt.albedo };
     sh.uniforms.tDirtN = { value: dirt.normal };
     sh.uniforms.tRock = { value: rock.albedo };
-    sh.uniforms.tRockN = { value: rock.normal };
+    sh.uniforms.tRockN = { value: rock.normal }; sh.uniforms.uMojado = MOJADO;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 aMix; varying vec2 vMix; varying vec3 vWp; varying vec3 vWn;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMix = aMix; vWp = (modelMatrix * vec4(position,1.0)).xyz; vWn = normal;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform sampler2D tDirt, tDirtN, tRock, tRockN; varying vec2 vMix; varying vec3 vWp; varying vec3 vWn;
+uniform sampler2D tDirt, tDirtN, tRock, tRockN; uniform float uMojado; varying vec2 vMix; varying vec3 vWp; varying vec3 vWn;
+float tCharco(){ if (uMojado < .01) return 0.; vec2 p = vWp.xz; float n = texture2D(tDirt, p/23.).g/max(texture2D(tDirt, p/23., 11.).g, .015)*.5 + texture2D(tRock, p/41.).g/max(texture2D(tRock, p/41., 11.).g, .015)*.5; return uMojado*smoothstep(1.02, .9, n)*smoothstep(.93, .985, vWn.y); }
 vec3 tDet(sampler2D t, vec2 uv){ return texture2D(t, uv).rgb / max(texture2D(t, uv, 11.0).rgb, vec3(0.015)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 {
@@ -304,17 +316,18 @@ vec3 tDet(sampler2D t, vec2 uv){ return texture2D(t, uv).rgb / max(texture2D(t, 
   vec3 det = mix(d, r * r, vMix.x);
   det = mix(det, vec3(1.0) + (d - 1.0) * 0.22, vMix.y);
   diffuseColor.rgb *= clamp(det, 0.25, 2.2);
+  diffuseColor.rgb *= 1. - uMojado*.38; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*.45, tCharco());
 }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62, vMix.y);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62, vMix.y); roughnessFactor = mix(roughnessFactor, .5, uMojado*.8); roughnessFactor = mix(roughnessFactor, .06, tCharco());')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
   vec2 a = texture2D(tDirtN, vWp.xz / 2.1).xy * 2.0 - 1.0;
   vec2 b = texture2D(tRockN, vWp.xz / 7.0).xy * 2.0 - 1.0;
-  vec2 t = mix(a * 0.75, b * 1.5, vMix.x) * (1.0 - vMix.y * 0.7);
+  vec2 t = mix(a * 0.75, b * 1.5, vMix.x) * (1.0 - vMix.y * 0.7) * (1. - tCharco());
   normal = normalize(normal + (viewMatrix * vec4(t.x, 0.0, t.y, 0.0)).xyz);
 }`);
   };
-  m.customProgramCacheKey = () => 'magallanes-terrain';
+  m.customProgramCacheKey = () => 'magallanes-terrain2';
   _terrainMat = m;
   return m;
 }
@@ -370,19 +383,19 @@ float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs
 {
   float foam = smoothstep(.55,.0,vDep + sin(uTime*.8+vWp.x*.12)*.22) * smoothstep(-.6,.1,vDep);
   foam *= .35 + .65*vn(vWp.xz*1.7+uTime*.4);
-  float crest = smoothstep(.72,.98, wh(vWp.xz)*.5+.5) * vn(vWp.xz*2.3) * ${opts.ice ? '0.0' : '0.5'};
+  float crest = smoothstep(.72,.98, wh(vWp.xz)*.5+.5) * vn(vWp.xz*2.3) * ${opts.ice || opts.calma ? '0.0' : '0.5'};
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.68,.68), clamp(foam+crest,0.,1.));
   diffuseColor.a = clamp(smoothstep(-.25,2.2,vDep)*.95 + foam*.6, 0., .97);
 }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
-  float dist = length(vViewPosition); float k = ${opts.ice ? '0.05' : '0.55'} / (1.0 + dist*.012);
+  float dist = length(vViewPosition); float k = ${opts.ice ? '0.05' : opts.calma ? '0.22' : '0.55'} / (1.0 + dist*.012);
   float e=.12; float h0=wh(vWp.xz);
   vec3 wn = normalize(vec3(-(wh(vWp.xz+vec2(e,0.))-h0)/e*k, 1., -(wh(vWp.xz+vec2(0.,e))-h0)/e*k));
   normal = normalize((viewMatrix*vec4(wn,0.)).xyz);
 }`);
   };
-  m.customProgramCacheKey = () => 'magallanes-water' + (opts.ice ? 'ice' : '');
+  m.customProgramCacheKey = () => 'magallanes-water' + (opts.ice ? 'ice' : opts.calma ? 'calma' : '');
   const mesh = new THREE.Mesh(g, m);
   mesh.name = 'water';
   mesh.renderOrder = 1;

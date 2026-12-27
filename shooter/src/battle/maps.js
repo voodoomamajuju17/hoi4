@@ -1,18 +1,19 @@
 import * as THREE from 'three';
 import { smooth, clamp01, lerp } from './noise.js';
 import { FORTALEZA } from './fortaleza.js';
+import { TERRENOS, nearFlag, nearPath } from './terrenos.js';
 
 const C = (h) => new THREE.Color(h);
 const gauss = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r));
 
 /**
- * Tres frentes de la guerra por Magallanes. El choque EFE–ASC y los nombres de
+ * Tres frentes de la guerra por Magallanes, los cuatro terrenos del resto del mundo (terrenos.js) y la fortaleza. El choque EFE–ASC y los nombres de
  * los puntos son propuesta de este juego, no canon del spec (ver README).
  */
 export const MAPS = [
   {
     id: 'estrecho', name: 'Estrecho de Magallanes', blurb: 'Costa, bosque de lengas y un datacenter en medio del llano. Mapa abierto: el mejor para tanque y nave.',
-    seed: 1520, compBase: 0.95, bioRate: 0.8, half: 210, sea: 0, hour: 8.1, hemisphere: 1, luz: { groundFill: 0.09, bounceFill: 0.12, skyFill: 0.9 },
+    seed: 1520, compBase: 0.95, bioRate: 0.8, half: 210, sea: 0, hour: 8.1, tanques: true, sombraRoca: 2.6, flora: { arboles: [['bandera', 0.6], ['alta', 0.93], ['seca', 1]], otono: true, matas: 420 }, luz: { groundFill: 0.09, bounceFill: 0.12, skyFill: 0.9 },
     weather: { cloudCoverage: 0.42, cloudDensity: 1.7, turbidity: 1.7, fogDensity: 0.9 },
     particles: null, wind: 1,
     palette: { a: C(0x8a7f4a), b: C(0x5f6b38), dirt: C(0x6b5a43), rock: C(0x6d6a66), beach: C(0x86807a), path: C(0x74654f), snow: C(0xe6ebef) },
@@ -86,7 +87,7 @@ export const MAPS = [
   },
   {
     id: 'paso', name: 'Paso del Viento', blurb: 'Valle nevado al pie de las Torres. Laguna congelada en el medio: cruzarla es rápido y te ven todos.',
-    seed: 2100, compBase: 0.77, half: 200, sea: -1.2, ice: true, hour: 10.2, exposure: -0.35, luz: { groundFill: 0.25, bounceFill: 0.3, skyFill: 0.95 },
+    seed: 2100, compBase: 0.77, half: 200, sea: -1.2, ice: true, nevado: true, ve: 0.85, hour: 10.2, flora: { arboles: [['bandera', 0.42], ['alta', 0.8], ['seca', 1]], matas: 260 }, exposure: -0.35, luz: { groundFill: 0.25, bounceFill: 0.3, skyFill: 0.95 },
     weather: { cloudCoverage: 0.4, cloudDensity: 1.3, turbidity: 1.9, fogDensity: 1.5 },
     particles: 'snow', wind: 1.4,
     palette: { a: C(0x7d7760), b: C(0x6d6a55), dirt: C(0x5d5347), rock: C(0x5c5f66), beach: C(0xb9c4cc), path: C(0x8a8478), snow: C(0xdfe7ee) },
@@ -137,7 +138,7 @@ export const MAPS = [
   },
   {
     id: 'punta', name: 'Punta Arenas', blurb: 'La ciudad en ruinas, medio tapada por el mar. Combate casa por casa: la infantería manda.',
-    seed: 1848, compBase: 0.92, bioRate: 0.85, half: 170, sea: 0, hour: 18.85,
+    seed: 1848, compBase: 0.92, bioRate: 0.85, half: 170, sea: 0, hour: 18.85, sombraRoca: 1.7, flora: { arboles: [['bandera', 0.45], ['alta', 0.62], ['seca', 1]], matas: 190 },
     weather: { cloudCoverage: 0.36, cloudDensity: 1.6, turbidity: 2.6, fogDensity: 1.0 },
     particles: 'ash', wind: 0.7,
     palette: { a: C(0x6a6a4e), b: C(0x4c5638), dirt: C(0x57493c), rock: C(0x5c5c5e), beach: C(0x6c6862), path: C(0x3d3e40), snow: C(0xe6ebef) },
@@ -197,17 +198,6 @@ export const MAPS = [
       K.scatter(46, 168, (x, z) => Math.abs(((x + 340 + 17) % 34) - 17) > 6, (x, z) => K.rock(x, z, K.r(0.3, 1)));
     },
   },
+  ...TERRENOS,
   FORTALEZA,
 ];
-
-function nearFlag(map, x, z, r) {
-  return map.flags.some((f) => Math.hypot(f.x - x, f.z - z) < r);
-}
-function nearPath(map, x, z, r) {
-  for (const [ax, az, bx, bz] of map.paths) {
-    const dx = bx - ax, dz = bz - az;
-    const t = clamp01(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz));
-    if (Math.hypot(x - ax - dx * t, z - az - dz * t) < r) return true;
-  }
-  return false;
-}

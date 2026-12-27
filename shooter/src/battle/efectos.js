@@ -117,10 +117,10 @@ export const EFECTOS = {
   /** Qué hay donde explota: agua, nieve, aire, metal, piedra o tierra. */
   sueloDe(p) {
     const w = this.world, M = w.map, P = this.phys;
-    if (M.sea != null && !M.ice && p.y < M.sea + 1.2 && w.height(clamp(p.x, -M.half, M.half), clamp(p.z, -M.half, M.half)) < M.sea - 0.25) return { s: 'agua', y: M.sea };
+    if (M.sea != null && !M.ice && p.y < M.sea + 1.2 && w.floor(clamp(p.x, -M.half, M.half), clamp(p.z, -M.half, M.half)) < M.sea - 0.25) return { s: 'agua', y: M.sea };
     const h = P.raycast(_v.set(p.x, p.y + 0.4, p.z), _w.set(0, -1, 0), 5, P.MASK.WORLD);
     if (!h.hit) return { s: 'aire', y: p.y };
-    const c = h.surface; return { s: c === 'dirt' ? 'tierra' : c === 'sand' ? (M.id === 'paso' ? 'nieve' : 'tierra') : c === 'glass' && M.ice ? 'nieve' : c === 'metal' ? 'metal' : c === 'wood' ? 'madera' : 'piedra', y: h.point.y };
+    const c = h.surface; return { s: c === 'dirt' ? 'tierra' : c === 'sand' ? (M.nevado ? 'nieve' : 'tierra') : c === 'glass' && M.ice ? 'nieve' : c === 'metal' ? 'metal' : c === 'wood' ? 'madera' : 'piedra', y: h.point.y };
   },
 
   /** Mejor lugar para que tire el obús de `team`: donde hay más enemigos juntos y ninguno propio cerca. */

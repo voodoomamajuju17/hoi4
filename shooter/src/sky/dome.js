@@ -51,6 +51,7 @@ uniform vec3 uMoonDiscRadiance;
 uniform vec4 uDisc;               // x sun ang. radius, y moon ang. radius,
                                   // z sun draw scale, w moon draw scale
 uniform vec3 uGroundAlbedo;
+uniform vec4 uManto;             // rgb brillo del cielo cubierto, a cuánto tapa
 uniform float uHorizonMurk;       // city haze piled up at eye level
 uniform vec2 uSkyRolloff;         // x knee (scene radiance), y overshoot room
 
@@ -261,13 +262,17 @@ vec3 skSample( vec3 rayDir, int quality ) {
   float murk = uHorizonMurk * exp( -abs( rayDir.y ) * 26.0 );
   col = mix( col, ambHor * 1.15, clamp( murk, 0.0, 0.85 ) );
 
+  // ---- cielo cubierto: un manto parejo con las nubes apenas marcadas ------
+  if ( uManto.a > 0.0 ) col = mix( col, uManto.rgb * mix( 1.0, mix( 1.22, 0.72, smoothstep( 0.15, 0.95, cl.a ) ), smoothstep( 0.0, 0.3, rayDir.y ) ), uManto.a * step( -0.12, rayDir.y ) );
+
   // ---- horizon roll-off ---------------------------------------------------
   col = skRolloff( col );
 
   // The discs go in AFTER the roll-off: they are supposed to clip and bloom,
   // and they are the only thing in the sky that is.
-  if ( quality > 0 ) col += skSunDisc( rayDir, thetaS );
-  col += skMoonDisc( rayDir, thetaM, quality > 0 ? 4 : 2 );
+  float claro = 1.0 - min( 1.0, uManto.a * 1.15 );
+  if ( quality > 0 ) col += skSunDisc( rayDir, thetaS ) * claro;
+  col += skMoonDisc( rayDir, thetaM, quality > 0 ? 4 : 2 ) * claro;
 
   return max( col, vec3( 0.0 ) );
 }

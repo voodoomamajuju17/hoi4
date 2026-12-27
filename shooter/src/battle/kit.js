@@ -21,7 +21,7 @@ export const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) 
 const SURF = {
   concrete: 'concrete', dark: 'concrete', plaster: 'plaster', brick: 'concrete', metal: 'metal', rust: 'metal', corr: 'metal', corrR: 'metal', corrB: 'metal',
   corrG: 'metal', white: 'metal', red: 'metal', green: 'metal', black: 'metal', wood: 'wood', plank: 'wood', burlap: 'sand', rock: 'concrete', asphalt: 'concrete', glass: 'glass', ice: 'glass', bark: 'wood',
-  purpura: 'metal', bronce: 'metal', chapaB: 'metal', chapaR: 'metal', chapaG: 'metal', piso: 'metal', pisoO: 'metal', negro: 'metal',
+  adobe: 'plaster', palma: 'wood', piedra: 'concrete', grua: 'metal', grua2: 'metal', naval: 'metal', naranja: 'metal', panel: 'glass', purpura: 'metal', bronce: 'metal', chapaB: 'metal', chapaR: 'metal', chapaG: 'metal', piso: 'metal', pisoO: 'metal', negro: 'metal',
 };
 
 /** Unidades destruidas del mapa, de las dos facciones que pelean. */
@@ -358,12 +358,12 @@ export class Kit {
     this.box('glowW', bx, y + 5.2, bz, 0.6, 0.08, 0.24, yaw, { nav: false, collide: false });
   }
 
-  tree(x, z, s = 1) {
+  tree(x, z, s = 1, tipo = null) {
     if (!this.building) return;
-    this.trees.push({ x, z, y: this.t.height(x, z) - 0.15, s, yaw: this.r(-0.35, 0.35), tone: this.rnd() });
-    const y = this.t.height(x, z);
-    this.geo('bark', new THREE.CylinderGeometry(0.16 * s, 0.24 * s, 4, 6), mat4(x, y + 1.9, z), { invisible: true, surface: 'wood' });
-    this.nav.push({ x, z, hx: 0.22 * s, hz: 0.22 * s, yaw: 0, y0: y, y1: y + 3, tree: true });
+    this.trees.push({ x, z, y: this.t.height(x, z) - 0.15, s, yaw: this.r(-0.35, 0.35), tone: this.rnd(), tipo });
+    const y = this.t.height(x, z), g = tipo === 'ceiba' ? 1.9 : 1;
+    this.geo('bark', new THREE.CylinderGeometry(0.16 * s * g, 0.24 * s * g, 4, 6), mat4(x, y + 1.9, z), { invisible: true, surface: 'wood' });
+    this.nav.push({ x, z, hx: 0.22 * s * g, hz: 0.22 * s * g, yaw: 0, y0: y, y1: y + 3, tree: true });
   }
 
   rock(x, z, s = 1.5) {

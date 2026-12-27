@@ -75,7 +75,7 @@ export class Detalles {
   casa({ x, z, y, w, d, floors, h, yaw, mat, trim, roof, ruin, paredes }) {
     const r = azar((huella(x, z, 90) * 1e9) | 0), base = this.marco(x, 0, z, yaw), D = this.en(base), hw = w / 2, hd = d / 2, th = 0.28;
     const revoque = REVOQUES.has(mat), madera = mat === 'plank', chapa = mat.startsWith('corr'), piedra = mat === 'brick' || mat === 'rockwall';
-    const mold = revoque ? 'moldura' : piedra ? 'moldura' : madera ? 'wood' : chapa ? 'zinc' : 'techo';
+    const mold = mat === 'adobe' ? 'adobe' : revoque ? 'moldura' : piedra ? 'moldura' : madera ? 'wood' : chapa ? 'zinc' : 'techo';
     const postigo = (revoque || madera || mat === 'rockwall') && r() < 0.75, colPost = ['green', 'red', 'wood', 'wood', 'corrB'][(r() * 5) | 0];
     const toldo = !madera && !chapa && r() < 0.6, balcon = floors > 1 && r() < 0.7 ? ['n', 's', 'e', 'w'][(r() * 4) | 0] : '';
     for (const P of paredes) {

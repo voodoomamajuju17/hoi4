@@ -1,5 +1,6 @@
 import { MAPA } from './mapa.js';
 import { UNIDADES, OBRAS, PLAZAS, vacio, copia, tropa, cuantas, suma, bajas, chance, fuerza, resolver, enPalabras } from '../battle/ejercito.js';
+import { CLIMA, cieloPara } from '../battle/cielos.js';
 
 /**
  * GUERRA MUNDIAL — solo las reglas. El estado es un objeto simple que se guarda como texto; acá no hay pantalla ni batalla.
@@ -10,7 +11,8 @@ import { UNIDADES, OBRAS, PLAZAS, vacio, copia, tropa, cuantas, suma, bajas, cha
  */
 const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 export const DATO = Object.fromEntries(MAPA.map((m) => [m.id, m])), IDS = MAPA.map((m) => m.id);
-export const BATALLA = { costa: 'estrecho', nieve: 'paso', ciudad: 'punta' };
+export const BATALLA = { costa: 'estrecho', nieve: 'paso', ciudad: 'punta', desierto: 'desierto', selva: 'selva', estepa: 'estepa', puerto: 'puerto' };
+const URBANO = new Set(['ciudad', 'puerto']);
 export const ORDENES = 4, TURNOS = 25, DOMINIO = 18, PACTO = 6, ANA = 'ANA';
 /** Lo que cuesta cada cosa: industria, gente y combustible. */
 export const PRECIO = { inf: [1, 3, 0], mot: [3, 2, 0], tan: [5, 1, 1], art: [4, 1, 0], avi: [5, 1, 2], flo: [6, 1, 1], bun: [4, 0, 0], aa: [3, 0, 0], fab: [9, 0, 0], hos: [5, 2, 0] };
@@ -68,13 +70,13 @@ export function meta(G, t = G.yo) {
   const n = suyos(G, t).length; if (!G.max) return { nombre: 'Dominar el mundo', L: [], van: 0, pide: 0, n, total: DOMINIO, hecho: n >= DOMINIO };
   const O = objetivo(G, t), L = O.map((k) => [k, G.T[k].d === t]); const van = L.filter((x) => x[1]).length; return { nombre: F[t].obj[0], L, van, pide: G.F[t].pide, n, total: G.F[t].total, hecho: n >= G.F[t].total && van >= G.F[t].pide };
 }
-export const valor = (k) => { const D = DATO[k]; return D.i * 1.6 + D.g + D.c * 1.1 + (D.t === 'ciudad' ? 0.5 : 0); };
+export const valor = (k) => { const D = DATO[k]; return D.i * 1.6 + D.g + D.c * 1.1 + (URBANO.has(D.t) ? 0.5 : 0); };
 const guardia = (G, k, de) => { const E = { ...G.T[k].E }; if (G.T[k].d === 'NAS' && DATO[k].t === 'nieve') E.bun = Math.min(OBRAS.bun.max, E.bun + 1); return E; };
 
 /* ---------------------------------------------------------------- empezar */
 
 const guarnicion = (D, capital) => (capital ? copia({ inf: 3, mot: 1, tan: 1, art: 1, bun: 1 }) : copia({ inf: D.g > 1 ? 2 : 1, tan: D.i >= 2 ? 1 : 0, art: D.i >= 3 || D.c >= 3 ? 1 : 0 }));
-const anarquia = (D) => copia({ inf: 1 + Math.min(3, D.g), mot: 1, art: D.i ? 1 : 0, tan: D.i > 1 ? 1 : 0, bun: 1 + (D.t === 'ciudad' ? 1 : 0) });
+const anarquia = (D) => copia({ inf: 1 + Math.min(3, D.g), mot: 1, art: D.i ? 1 : 0, tan: D.i > 1 ? 1 : 0, bun: 1 + (URBANO.has(D.t) ? 1 : 0) });
 
 export function nueva(yo, { skill = 'veterano', size = 12, larga = false } = {}, rnd = Math.random) {
   const G = { v: 1, yo, skill, size, max: larga ? 0 : TURNOS, turno: 1, fase: 'ordenes', T: {}, F: {}, pactos: {}, asalto: null, cola: [], parte: [], fin: null, ordenes: ORDENES, tot: { batallas: 0, ganadas: 0, peleadas: 0, tomados: 0, perdidos: 0 } };
@@ -298,15 +300,10 @@ function _reparte(G, t) {
 
 /* -------------------------------------------------- condiciones de batalla */
 
-/** Hora y tiempo de cada territorio: el mismo terreno no se ve igual en Irlanda que en el Cuerno de África. El primero es el del mapa tal cual. */
-const cielo = (hour, cloudCoverage, fogDensity, turbidity = 1.8) => ({ hour, weather: { cloudCoverage, fogDensity, turbidity } });
-export const CIELOS = {
-  costa: [null, cielo(13.2, 0.16, 0.7, 1.5), cielo(18.6, 0.42, 1.1, 2.6), cielo(10.4, 0.95, 4.5, 3.4), cielo(6.9, 0.4, 2.2, 2.3)],
-  nieve: [null, cielo(14.6, 0.14, 0.9, 1.5), cielo(18.9, 0.45, 1.3, 2.8), cielo(11.6, 0.95, 5.5, 3), cielo(6.9, 0.4, 2.4, 2.4)],
-  ciudad: [null, cielo(12.6, 0.18, 0.8, 1.7), cielo(7.4, 0.35, 1.8, 2.3), cielo(15.4, 0.95, 5, 3)],
-};
-const orden = { costa: 0, nieve: 0, ciudad: 0 }, CIELO = Object.fromEntries(MAPA.map((D) => [D.id, orden[D.t]++ % CIELOS[D.t].length]));
-export const cieloDe = (k) => CIELOS[DATO[k].t][CIELO[k]];
+/** Un número fijo para ese territorio en ese turno: lo que ves antes de atacar es lo que te toca. */
+const azar = (G, k) => { let h = 2166136261 ^ (G.turno * 7919); for (const c of k + 'cielo') h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; };
+/** Hora y tiempo que hay este turno en un territorio (null: los de siempre del mapa). */
+export const cieloDe = (G, k) => { const L = CLIMA[DATO[k].t]; return cieloPara(L[azar(G, k) % L.length], mapaDe(k)); };
 
 /** Los puntos de los mapas llevan nombres de Magallanes; en el resto del mundo van sin apellido. */
 const NOMBRES = { 'Faro San Isidro': 'Faro', 'Vivero de bioacero': 'Vivero', 'Datacenter Austral': 'Datacenter', 'Muelle Hambre': 'Muelle', 'Refugio Las Torres': 'Refugio', 'Datacenter Glaciar': 'Datacenter', 'Zona Franca': 'Depósitos', 'Datacenter Sur': 'Datacenter' };
@@ -314,7 +311,7 @@ const NOMBRES = { 'Faro San Isidro': 'Faro', 'Vivero de bioacero': 'Vivero', 'Da
 /** Con qué arranca la batalla si la peleás vos: { map, team, rival, cond, P: líneas para mostrar }. */
 export function condiciones(G, B) {
   const yo = G.yo, el = B.por === yo ? B.contra : B.por;
-  return { map: B.mapa, team: yo, rival: el, skill: G.skill, size: G.size, cond: { mundo: true, ejercito: { [B.por]: copia(B.E), [B.contra]: copia(B.D) }, defiende: B.contra, gracia: 60, cielo: cieloDe(B.a), nombres: NOMBRES } };
+  return { map: B.mapa, team: yo, rival: el, skill: G.skill, size: G.size, cond: { mundo: true, ejercito: { [B.por]: copia(B.E), [B.contra]: copia(B.D) }, defiende: B.contra, gracia: 60, cielo: cieloDe(G, B.a), vuelta: !!((azar(G, B.a) >>> 9) & 1), nombres: NOMBRES } };
 }
 /** Para los simuladores: jugar una facción como la juega la computadora. */
 export const _ia = { prepara: _prepara, ataque: _ataque, reparte: _reparte };

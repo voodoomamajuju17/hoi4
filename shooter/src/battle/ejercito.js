@@ -22,7 +22,7 @@ export const OBRAS = {
 export const TODO = { ...UNIDADES, ...OBRAS };
 const U = Object.keys(UNIDADES), O = Object.keys(OBRAS);
 /** Mapas con salida al mar, y mapas donde entran las naves. */
-export const COSTA = new Set(['estrecho', 'punta']), CON_NAVE = new Set(['estrecho', 'paso']);
+export const COSTA = new Set(['estrecho', 'punta', 'puerto']), CON_NAVE = new Set(['estrecho', 'paso', 'desierto', 'selva', 'estepa']);
 
 export const vacio = () => Object.fromEntries([...U, ...O].map((k) => [k, 0]));
 export const copia = (E) => ({ ...vacio(), ...E });

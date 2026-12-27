@@ -13,6 +13,7 @@ import { SABOTAJE } from './sabotaje.js';
 import { MANDO } from './mando.js';
 import { ESCUADRON } from './escuadron.js';
 import { EQUIPAMIENTO } from './equipo.js';
+import { CON_NAVE } from './ejercito.js';
 import { FACCIONES, bandos, enfrentar, other, porBando, sistemaDe } from '../facciones/index.js';
 
 /**
@@ -86,7 +87,7 @@ export class WarSystem {
       for (let i = 0; i < 4; i++) this.humo(_v.copy(origin).addScaledVector(dir, 0.3 + i * 0.5), 0.35, { vel: _d.copy(dir).multiplyScalar(7), gris: 0.6, vida: 0.9, alfa: 0.22 });
     };
     // el caño del jugador junta calor y humea cuando se corta la ráfaga
-    this.ctx.events.on('weapon:fire', (p) => { if (p.firstPerson === false || this._fs === p) return; this._disparoJugador(); const c = p.weapon?.class; this._cano = Math.min(1, (this._cano ?? 0) + ({ lmg: 0.045, sniper: 0.6, pistol: 0.07, launcher: 1 }[c] ?? 0.06)); this._canoT = 0.14; });
+    this.ctx.events.on('weapon:fire', (p) => { if (p.firstPerson === false || this._fs === p) return; this.me.tiroT = this.time; this._disparoJugador(); const c = p.weapon?.class; this._cano = Math.min(1, (this._cano ?? 0) + ({ lmg: 0.045, sniper: 0.6, pistol: 0.07, launcher: 1 }[c] ?? 0.06)); this._canoT = 0.14; });
     this.setPlayerActive(false);
   }
 
@@ -103,9 +104,9 @@ export class WarSystem {
 
   start({ map, team = 'EFE', rival = team === 'ASC' ? 'EFE' : 'ASC', skill = 'veterano', size = 12, spectate = false, cond = null } = {}) {
     this.stop(); const K = (this.cond = cond);                     // condiciones de la campaña, si hay
-    const dos = enfrentar(team, rival), id = map ?? this.world.map.id; const plan = this._ejerPlan(K, id); this.world.load(id, K?.cielo ? { ...plan, cielo: K.cielo } : plan); const J = this.ejer;
+    const dos = enfrentar(team, rival, !!cond?.vuelta), id = map ?? this.world.map.id; const plan = this._ejerPlan(K, id); this.world.load(id, plan, K?.cielo ?? null); const J = this.ejer;
     const M = this.world.map;
-    this.world.sight = M.id === 'paso' ? 0.85 : 1;
+    this.world.sight = (M.ve ?? 1) * (K?.cielo?.ve ?? 1);
     this.niveles = porBando(SKILL[skill]); this.skillId = skill; this.size = size;
     if (K?.nivel) for (const t of dos) { const s = SKILL[skill], f = K.nivel[t]; this.niveles[t] = { ...s, sigma: s.sigma * f, react: s.react * f, dmg: s.dmg * (2 - f) ** 0.5 }; }
     this.cuenta = { mios: {}, propio: {} };
@@ -134,8 +135,8 @@ export class WarSystem {
       }
       const B = M.bases[t], s = Math.sin(B.yaw), c = Math.cos(B.yaw);
       const at = (lx, lz) => [B.x + lx * c + lz * s, B.z - lx * s + lz * c, B.yaw];
-      const list = M.interior ? [] : J ? this._ejerVehiculos(t, at) : M.id === 'punta' ? [['tanque', -8, -8], ['explorador', 0, -8], ['explorador', 8, -8]] : [['tanque', -8, -8], ['explorador', 8, -8], ['nave', 0, 19]];
-      if (!J && M.id === 'estrecho' && size >= 12) list.push(['tanque', 0, -8]);
+      const list = M.interior ? [] : J ? this._ejerVehiculos(t, at) : !CON_NAVE.has(M.id) ? [['tanque', -8, -8], ['explorador', 0, -8], ['explorador', 8, -8]] : [['tanque', -8, -8], ['explorador', 8, -8], ['nave', 0, 19]];
+      if (!J && M.tanques && size >= 12) list.push(['tanque', 0, -8]);
       const Kv = K?.veh?.[t];
       if (Kv && list.length) {
         if (!Kv.nave) list.splice(0, list.length, ...list.filter((x) => x[0] !== 'nave'));

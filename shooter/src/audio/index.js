@@ -32,7 +32,7 @@
 import { NoiseBank, SPEED_OF_SOUND, clamp, gain as mkGain } from './dsp.js';
 import { Mixer } from './mixer.js';
 import { SpatialField } from './spatial.js';
-import { Ambience, ambientOneShot, ONE_SHOTS } from './ambience.js';
+import { Ambience, ambientOneShot, ONE_SHOTS, LUGARES } from './ambience.js';
 import { WEAPON_PROFILES, resolveProfile, weaponShot, bulletWhizz, dryFire } from './weapons.js';
 import {
   surfaceImpact, footstep, shellCasing, reloadPhase, explosion, bodyFall, uiSound,
@@ -45,6 +45,7 @@ import { classifySpace } from './ir.js';
 const PROBE_RAYS = 9;
 const PROBE_DIST = 40;
 const DRY_SLOTS = 48;
+const LEJOS = new Set(['heli', 'siren', 'bocina', 'tren', 'trueno']);
 const GESTURES = ['pointerdown', 'mousedown', 'keydown', 'touchstart', 'wheel'];
 
 /** Names other subsystems already use, mapped onto our voices. */
@@ -169,6 +170,7 @@ export class AudioSystem {
       this.mixer.buildReverbs();
       this.field = new SpatialField(actx, this.mixer, this.ctx);
       this.ambience = new Ambience(actx, this.bank, this.mixer, this.field, this.rng.fork());
+      const mapa = this.ctx.peek('world')?.map; if (mapa) this._lugarNuevo(mapa);
       this.ambience.start();
       this.mixer.setSpace(this._space, 0.001);
 
@@ -246,6 +248,7 @@ export class AudioSystem {
           distantVolley: () => this._distantVolley(),
           distantBoom: () => this._distantBoom(),
           oneShot: () => this._ambientOneShot(),
+          trueno: () => this._ambientOneShot('trueno'),
           distantChatter: () => this._distantChatter(),
         };
       }
@@ -540,6 +543,7 @@ export class AudioSystem {
     on('explosion', (p) => this._onExplosion(p));
     on('player:footstep', (p) => this._onFootstep(p));
     on('player:land', (p) => this._onLand(p));
+    on('world:loaded', (p) => this._lugarNuevo(p.map));
     on('player:state', (p) => this._onPlayerState(p));
     on('damage:dealt', (p) => this._onDamageDealt(p));
     on('damage:taken', (p) => this._onDamageTaken(p));
@@ -779,12 +783,19 @@ export class AudioSystem {
     }, 'weapons', 0.25);
   }
 
-  _ambientOneShot() {
+  /** El fondo cambia con el mapa y con el tiempo: lluvia, grillos de noche, viento con arena. */
+  _lugarNuevo(map) {
+    const w = this.ctx.peek('world'), wx = w?.tipoWx, q = LUGARES[map.id] ?? {}, noche = w?.cielo?.id === 'noche', agua = wx === 'rain';
+    this._sueltos = q.L; this._lugar = { ...q, lluvia: agua ? (map.id === 'selva' ? 1.25 : 1) : 0, truena: agua, arena: wx === 'arena' ? 1 : wx === 'ventisca' ? 0.7 : 0, bichos: agua || map.nevado ? 0 : noche ? Math.max(0.7, q.bichos ?? 0) : q.bichos ?? 0 };
+    this.ambience?.lugar(this._lugar);
+  }
+
+  _ambientOneShot(quien = null) {
     if (!this.running) return;
     const rng = this.rng;
     const lp = this.field.listenerPos;
-    const which = rng.pick(ONE_SHOTS);
-    const far = which === 'heli' || which === 'siren';
+    const which = quien ?? rng.pick(this._sueltos ?? ONE_SHOTS);
+    const far = LEJOS.has(which);
     const d = far ? rng.range(90, 260) : rng.range(14, 90);
     const a = rng.range(0, Math.PI * 2);
     this._playAt('ambient',

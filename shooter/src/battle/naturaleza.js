@@ -29,9 +29,9 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 const UMBRAL = 0.42;
 
-/** Atlas de 2 celdas: ramita suelta (izq.) y mata tupida (der.). Mipmaps propios para que de lejos no se pelen. */
+/** Atlas de 4 celdas: ramita suelta, mata tupida, fronda de palmera o helecho, y la última partida en hoja ancha y espigas. Mipmaps propios para que de lejos no se pelen. */
 function texturaHojas() {
-  const W = 512, H = 256, cv = document.createElement('canvas');
+  const W = 1024, H = 256, Q = 4, cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const c = cv.getContext('2d', { willReadFrequently: true }), r = azar(41);
   const hoja = (x, y, a, l) => {
@@ -68,22 +68,48 @@ function texturaHojas() {
     hoja(384 + Math.cos(a) * q * R, 132 + Math.sin(a) * q * R, r() * 6.283, 13 + r() * 9);
   }
   c.restore();
-  const base = c.getImageData(0, 0, W, H).data;
-  let n0 = new Float32Array(W * H * 4), mr = [0, 0], mg = [0, 0], mb = [0, 0], cnt = [0, 0];
-  for (let i = 0; i < W * H; i++) { const k = i % W < W / 2 ? 0 : 1; if (base[i * 4 + 3] > 200) { mr[k] += base[i * 4]; mg[k] += base[i * 4 + 1]; mb[k] += base[i * 4 + 2]; cnt[k]++; } }
+  // fronda: nervio y foliolos largos a los dos lados
+  c.save(); c.beginPath(); c.rect(514, 2, 252, 252); c.clip();
+  for (const s of [-1, 1]) for (let k = 0; k < 44; k++) {
+    const t = k / 44, y = 250 - t * 236, l = 118 * Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.88)) * (0.9 + r() * 0.14) + 8, a = 0.5 + t * 0.35 + r() * 0.08, v = 150 + r() * 80;
+    const ex = 640 + s * Math.cos(a) * l, ey = y - Math.sin(a) * l * 0.62, w = 4.6 - t * 1.6;
+    c.fillStyle = `rgb(${v},${v},${v * 0.86})`; c.beginPath(); c.moveTo(640, y - w); c.quadraticCurveTo(640 + s * l * 0.5, y - l * 0.3 - w, ex, ey); c.quadraticCurveTo(640 + s * l * 0.5, y - l * 0.24 + w, 640, y + w); c.fill();
+  }
+  c.strokeStyle = 'rgb(150,140,96)'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(640, 256); c.lineTo(640, 12); c.stroke();
+  c.restore();
+  // hoja ancha (banano): lámina entera con rajaduras hasta el nervio
+  c.save(); c.beginPath(); c.rect(770, 2, 124, 252); c.clip();
+  { const an = (t) => 58 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.07 + t * 0.93)), 0.55); c.fillStyle = 'rgb(205,205,176)'; c.beginPath(); c.moveTo(832, 254);
+    for (let k = 0; k <= 40; k++) c.lineTo(832 + an(k / 40) * (0.94 + r() * 0.08), 252 - k * 6.2); for (let k = 40; k >= 0; k--) c.lineTo(832 - an(k / 40) * (0.94 + r() * 0.08), 252 - k * 6.2); c.closePath(); c.fill();
+    for (const s of [-1, 1]) for (let k = 0; k < 46; k++) { const y = 246 - k * 5.3, v = 120 + r() * 120; c.strokeStyle = `rgba(${v},${v},${v * 0.8},.5)`; c.lineWidth = 2; c.beginPath(); c.moveTo(832, y); c.lineTo(832 + s * 62, y - 16); c.stroke(); }
+    c.globalCompositeOperation = 'destination-out'; for (const s of [-1, 1]) for (let k = 0; k < 8; k++) { const y = 226 - k * 27 - r() * 10, w = 2 + r() * 5; c.beginPath(); c.moveTo(832 + s * (6 + r() * 14), y); c.lineTo(832 + s * 64, y - 17 - w); c.lineTo(832 + s * 64, y - 17 + w); c.fill(); } c.globalCompositeOperation = 'source-over';
+    c.strokeStyle = 'rgb(232,228,170)'; c.lineWidth = 4; c.beginPath(); c.moveTo(832, 254); c.lineTo(832, 14); c.stroke(); }
+  c.restore();
+  // espigas de trigo
+  c.save(); c.beginPath(); c.rect(898, 2, 124, 252); c.clip();
+  for (let k = 0; k < 26; k++) {
+    const x = 902 + r() * 116, x1 = x + (r() - 0.5) * 22, y1 = 16 + r() * 62, v = 165 + r() * 70;
+    c.strokeStyle = `rgb(${v * 0.82},${v * 0.8},${v * 0.62})`; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x, 256); c.quadraticCurveTo(x, 130, x1, y1 + 30); c.stroke();
+    for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { c.save(); c.translate(x1, y1 + 32 - i * 5); c.rotate(s * 0.42); c.fillStyle = `rgb(${v},${v * 0.95},${v * 0.78})`; c.beginPath(); c.ellipse(0, -4, 2.5, 6, 0, 0, 7); c.fill(); c.restore(); }
+    if (k % 3 === 0) { c.strokeStyle = `rgb(${v * 0.75},${v * 0.75},${v * 0.55})`; c.lineWidth = 4; c.beginPath(); c.moveTo(x, 200); c.quadraticCurveTo(x + 10, 150, x + (r() < 0.5 ? -1 : 1) * 26, 160); c.stroke(); }
+  }
+  c.restore();
+  const base = c.getImageData(0, 0, W, H).data, cel = (x, w) => Math.min(Q - 1, ((x * Q) / w) | 0);
+  let n0 = new Float32Array(W * H * 4), mr = [0, 0, 0, 0], mg = [0, 0, 0, 0], mb = [0, 0, 0, 0], cnt = [0, 0, 0, 0];
+  for (let i = 0; i < W * H; i++) { const k = cel(i % W, W); if (base[i * 4 + 3] > 200) { mr[k] += base[i * 4]; mg[k] += base[i * 4 + 1]; mb[k] += base[i * 4 + 2]; cnt[k]++; } }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = (y * W + x) * 4, o = ((H - 1 - y) * W + x) * 4, k = x < W / 2 ? 0 : 1, a = base[i + 3] / 255;
+    const i = (y * W + x) * 4, o = ((H - 1 - y) * W + x) * 4, k = cel(x, W), a = base[i + 3] / 255;
     // el hueco lleva el color medio: si no, los mips mezclan con negro
     n0[o] = base[i] * a + (mr[k] / cnt[k]) * (1 - a); n0[o + 1] = base[i + 1] * a + (mg[k] / cnt[k]) * (1 - a); n0[o + 2] = base[i + 2] * a + (mb[k] / cnt[k]) * (1 - a); n0[o + 3] = a;
   }
-  const cubre = (d, w, h, k, esc) => { let n = 0; for (let y = 0; y < h; y++) for (let x = (k * w) / 2; x < ((k + 1) * w) / 2; x++) if (d[(y * w + x) * 4 + 3] * esc > UMBRAL) n++; return n / ((w * h) / 2); };
-  const meta = [cubre(n0, W, H, 0, 1), cubre(n0, W, H, 1, 1)];
+  const cubre = (d, w, h, k, esc) => { let n = 0; for (let y = 0; y < h; y++) for (let x = (k * w) / Q; x < ((k + 1) * w) / Q; x++) if (d[(y * w + x) * 4 + 3] * esc > UMBRAL) n++; return n / ((w * h) / Q); };
+  const meta = [0, 1, 2, 3].map((k) => cubre(n0, W, H, k, 1));
   const mips = [];
   for (let w = W, h = H, d = n0; ; ) {
-    const esc = [1, 1];
-    if (w < W && w >= 8) for (const k of [0, 1]) { let a = 0.5, b = 4; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (cubre(d, w, h, k, m) < meta[k]) a = m; else b = m; } esc[k] = b; }
+    const esc = [1, 1, 1, 1];
+    if (w < W && w >= 16) for (const k of [0, 1, 2, 3]) { let a = 0.5, b = 4; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (cubre(d, w, h, k, m) < meta[k]) a = m; else b = m; } esc[k] = b; }
     const u = new Uint8Array(w * h * 4);
-    for (let i = 0; i < w * h; i++) { const e = esc[i % w < w / 2 ? 0 : 1]; u[i * 4] = d[i * 4]; u[i * 4 + 1] = d[i * 4 + 1]; u[i * 4 + 2] = d[i * 4 + 2]; u[i * 4 + 3] = Math.min(255, d[i * 4 + 3] * e * 255); }
+    for (let i = 0; i < w * h; i++) { const e = esc[cel(i % w, w)]; u[i * 4] = d[i * 4]; u[i * 4 + 1] = d[i * 4 + 1]; u[i * 4 + 2] = d[i * 4 + 2]; u[i * 4 + 3] = Math.min(255, d[i * 4 + 3] * e * 255); }
     mips.push({ data: u, width: w, height: h });
     if (w === 1 && h === 1) break;
     const w2 = Math.max(1, w >> 1), h2 = Math.max(1, h >> 1), s = new Float32Array(w2 * h2 * 4);
@@ -161,9 +187,16 @@ const geoDe = (o) => {
   return g;
 };
 
+/** Porte de las especies nuevas: alto, radio, ramas, desde dónde, largo, cuánto suben (`sube`) y tamaño de hoja. */
+const PORTE = {
+  ceiba: { alto: 10.5, radio: 0.34, hijos: 10, desde: 0.6, largo: 4.4, cae: 0.2, sube: 0.55, hoja: 1.75, raices: true },
+  acacia: { alto: 3.5, radio: 0.17, hijos: 9, desde: 0.5, largo: 3.1, cae: 0.5, sube: 0.7, hoja: 0.95, plana: true },
+  alamo: { alto: 9.4, radio: 0.19, hijos: 24, desde: 0.14, largo: 1.9, cae: 0.75, sube: 1.9, hoja: 1.1 },
+};
 /** Hace crecer un árbol y devuelve sus ramas; las mallas de cada nivel salen todas del mismo esqueleto. */
 function esqueleto(tipo, seed) {
   const r = azar(seed), ramas = [], d = V();
+  const E = PORTE[tipo];
   const viento = tipo === 'bandera' ? 0.42 : tipo === 'seca' ? 0.24 : 0.05;
   const crece = (p, dir, largo, radio, nivel) => {
     const n = nivel === 0 ? 8 : nivel === 1 ? 5 : 3, P = [p.clone()], R = [radio], q = p.clone();
@@ -173,26 +206,28 @@ function esqueleto(tipo, seed) {
       const t = i / n, w = nivel === 0 ? viento * Math.pow(t, 1.3) * 0.95 : viento * 0.45;
       local.x += w * 0.9 + (r() - 0.5) * (nivel ? 0.42 : 0.2); local.z += (r() - 0.5) * (nivel ? 0.42 : 0.2);
       local.y += nivel === 0 ? 0.05 : nivel === 1 ? (0.1 - local.y) * 0.24 + 0.05 : (r() - 0.4) * 0.3;
+      if (E?.plana && nivel) local.y *= 0.35; if (tipo === 'alamo' && nivel === 1) local.y += 0.32;
       local.normalize();
       q.addScaledVector(local, largo / n);
       P.push(q.clone()); R.push(radio * (1 - t * (nivel === 0 ? 0.74 : 0.8)));
     }
     ramas.push({ P, R, nivel });
-    const hijos = nivel === 0 ? (tipo === 'alta' ? 15 : tipo === 'seca' ? 9 : 12) : nivel === 1 ? 5 : tipo === 'seca' && nivel === 2 ? 2 : 0;
-    const desde = nivel === 0 ? (tipo === 'alta' ? 0.3 : 0.36) : 0.25;
+    const hijos = nivel === 0 ? E?.hijos ?? (tipo === 'alta' ? 15 : tipo === 'seca' ? 9 : 12) : nivel === 1 ? 5 : tipo === 'seca' && nivel === 2 ? 2 : 0;
+    const desde = nivel === 0 ? E?.desde ?? (tipo === 'alta' ? 0.3 : 0.36) : 0.25;
     for (let i = 0; i < hijos; i++) {
       const t = desde + (1 - desde) * ((i + r() * 0.7) / hijos), k = Math.min(n - 1, Math.floor(t * n)), f = t * n - k;
       const o = P[k].clone().lerp(P[k + 1], f), eje = P[k + 1].clone().sub(P[k]).normalize();
-      const az = i * 2.4 + r() * 0.9, h = V(Math.cos(az), nivel ? 0.15 : 0.35, Math.sin(az));
+      const az = i * 2.4 + r() * 0.9, h = V(Math.cos(az), nivel ? 0.15 : E?.sube ?? 0.35, Math.sin(az));
       // árbol bandera: del lado del viento casi no quedan ramas
       if (tipo === 'bandera' && nivel === 0) { h.x = h.x * 0.55 + 0.62; }
       h.addScaledVector(eje, nivel ? 0.9 : 0.35).normalize();
-      const L = nivel === 0 ? (tipo === 'alta' ? 2.5 * (1.12 - t * 0.85) : 2.15 * (1.15 - t * 0.55)) : largo * (0.6 - t * 0.2);
+      const L = nivel === 0 ? E ? E.largo * (1.1 - t * E.cae) : (tipo === 'alta' ? 2.5 * (1.12 - t * 0.85) : 2.15 * (1.15 - t * 0.55)) : largo * (0.6 - t * 0.2);
       crece(o, h, L * (0.8 + r() * 0.4), Math.max(0.012, (R[k] * (1 - f) + R[k + 1] * f) * (nivel ? 0.6 : 0.52)), nivel + 1);
     }
   };
-  const alto = { bandera: 4.7, alta: 6.2, seca: 4.9 }[tipo];
-  crece(V(0, -0.1, 0), V(tipo === 'bandera' ? 0.06 : 0, 1, 0), alto, { bandera: 0.21, alta: 0.2, seca: 0.19 }[tipo], 0);
+  const alto = E?.alto ?? { bandera: 4.7, alta: 6.2, seca: 4.9 }[tipo];
+  crece(V(0, -0.1, 0), V(tipo === 'bandera' ? 0.06 : 0, 1, 0), alto, E?.radio ?? { bandera: 0.21, alta: 0.2, seca: 0.19 }[tipo], 0);
+  if (E?.raices) for (let i = 0; i < 6; i++) { const a = i * 1.047 + r() * 0.5, c = Math.cos(a), s = Math.sin(a); ramas.push({ P: [V(c * 0.18, 1.9, s * 0.18), V(c * 0.42, 0.85, s * 0.42), V(c * 0.95, 0.2, s * 0.95), V(c * 1.5, -0.15, s * 1.5)], R: [0.05, 0.13, 0.12, 0.05], nivel: 1, raiz: true }); }
   return ramas;
 }
 
@@ -210,7 +245,7 @@ function mallaTronco(ramas, lod) {
 }
 
 /** Hojas: tarjetas prendidas de las ramas finas, casi horizontales, que es como se arma la copa de la lenga. */
-function mallaHojas(ramas, lod, seed) {
+function mallaHojas(ramas, lod, seed, talla = 1) {
   const r = azar(seed + lod * 91), o = { pos: [], nor: [], uv: [], col: [], idx: [] };
   const finas = ramas.filter((b) => b.nivel === 2), centro = V(), box = new THREE.Box3();
   for (const b of finas) box.expandByPoint(b.P.at(-1));
@@ -226,7 +261,7 @@ function mallaHojas(ramas, lod, seed) {
       a.subVectors(b.P[k + 1], b.P[k]).normalize().add(V((r() - 0.5) * 1.5, (r() - 0.45) * 0.7, (r() - 0.5) * 1.5)).normalize();
       n.set((r() - 0.5) * 1.5, 1, (r() - 0.5) * 1.5); l.crossVectors(a, n).normalize(); n.crossVectors(l, a).normalize();
       if (n.y < 0) n.negate();
-      const L = (0.62 + r() * 0.3) * esc, W = L * (0.46 + r() * 0.06), mata = lod > 0 || r() < 0.3;
+      const L = (0.62 + r() * 0.3) * esc * talla, W = L * (0.46 + r() * 0.06), mata = lod > 0 || r() < 0.3;
       N.subVectors(p, centro).divide(tam).multiplyScalar(2); const borde = Math.min(1, N.length() / 1.25);
       N.normalize().multiplyScalar(0.9).addScaledVector(n, 0.55).add(V(0, 0.35, 0)).normalize();
       const s = (0.42 + 0.5 * borde + 0.16 * THREE.MathUtils.clamp((p.y - centro.y) / tam.y + 0.5, 0, 1)) * (0.86 + r() * 0.28);
@@ -236,11 +271,56 @@ function mallaHojas(ramas, lod, seed) {
         for (const u of [-1, 1]) {
           o.pos.push(p.x + a.x * L * (v - atras) + l.x * W * u + n.x * cae, p.y + a.y * L * (v - atras) + l.y * W * u + n.y * cae, p.z + a.z * L * (v - atras) + l.z * W * u + n.z * cae);
           o.nor.push(N.x, N.y, N.z); o.col.push(s, s, s);
-          o.uv.push((mata ? 0.5 : 0) + 0.5 * (0.01 + 0.98 * (u * 0.5 + 0.5)), 0.005 + 0.99 * v);
+          o.uv.push(((mata ? 1 : 0) + 0.01 + 0.98 * (u * 0.5 + 0.5)) / 4, 0.005 + 0.99 * v);
         }
         if (j) { const q = i0 + j * 2; o.idx.push(q - 2, q - 1, q, q, q - 1, q + 1); }
       }
     }
+  }
+  return geoDe(o);
+}
+
+/** Palmera: tronco anillado que se arquea y corona de frondas que caen; las de abajo, secas. */
+function palmera(seed, lod) {
+  const r = azar(seed), H = 6.4 + r() * 2.2, dx = 0.5 + r() * 1.1, P = [], R = [], n = [14, 6, 3][lod];
+  for (let i = 0; i <= n; i++) { const t = i / n; P.push(V(dx * t * t, -0.15 + t * H, Math.sin(t * 2) * 0.2)); R.push((0.21 - 0.09 * t + 0.16 * Math.pow(1 - t, 9)) * (lod === 0 && i % 2 ? 0.88 : 1)); }
+  const o = { pos: [], nor: [], idx: [] }; tubo(P, R, [9, 6, 4][lod], o);
+  const top = P.at(-1), h = { pos: [], nor: [], uv: [], col: [], idx: [] }, N = [22, 15, 9][lod];
+  for (let i = 0; i < N; i++) { const t = i / N, seca = t > 0.8; fronda(h, top, i * 2.4 + r() * 0.4, seca ? -1.0 - r() * 0.25 : 1.15 - t * 1.35, (seca ? 1.5 : 2.6 + r() * 0.5) * (lod === 2 ? 1.1 : 1), (seca ? 0.34 : 0.52) * [1, 1.15, 1.6][lod], [5, 3, 2][lod], seca ? 0.5 : 1.15, 2, seca ? [1.25, 0.8, 0.42] : [0.7 + 0.3 * r(), 0.7 + 0.3 * r(), 0.7]); }
+  return { tronco: geoDe(o), hojas: geoDe(h) };
+}
+/** Hoja larga en tira: sale de `p` hacia el rumbo `az` con elevación `el` y se dobla `cae` hacia el piso. `cel` es la celda del atlas (2 fronda, 3 hoja ancha). */
+function fronda(o, p, az, el, L, W, S, cae, cel, col) {
+  const c = Math.cos(az), s = Math.sin(az), i0 = o.pos.length / 3, q = p.clone(), u0 = cel === 3 ? 0.75 : cel / 4, uw = cel === 3 ? 0.125 : 0.25;
+  for (let i = 0; i <= S; i++) {
+    const t = i / S, e = el - cae * t * t * 1.5, ce = Math.cos(e), se = Math.sin(e);
+    if (i) { q.x += c * ce * (L / S); q.y += se * (L / S); q.z += s * ce * (L / S); }
+    for (const u of [-1, 0, 1]) {
+      const y = u ? -0.28 * W : 0, k = 0.55 + 0.45 * t;
+      o.pos.push(q.x - s * u * W - c * se * -y, q.y + y * ce, q.z + c * u * W - s * se * -y);
+      const n = V(-c * se - s * u * 0.35, Math.abs(ce) + 0.35, -s * se + c * u * 0.35).normalize(); o.nor.push(n.x, n.y, n.z);
+      o.col.push(col[0] * k, col[1] * k, col[2] * k); o.uv.push(u0 + uw * (0.5 + u * 0.485), 0.008 + 0.984 * t);
+    }
+    if (i) for (const j of [0, 1]) { const b = i0 + i * 3 + j; o.idx.push(b - 3, b - 2, b, b, b - 2, b + 1); }
+  }
+}
+/** Plantas del sotobosque: helecho y banano. */
+function planta(tipo, seed, lod) {
+  const r = azar(seed), o = { pos: [], nor: [], uv: [], col: [], idx: [] }, he = tipo === 'helecho', n = (he ? [15, 9, 5] : [11, 8, 5])[lod];
+  for (let i = 0; i < n; i++) {
+    const az = i * 2.4 + r() * 0.5, k = 0.6 + r() * 0.4, c = [k, k, k * 0.9];
+    if (he) fronda(o, V(Math.cos(az) * 0.05, 0.02, Math.sin(az) * 0.05), az, 0.75 + r() * 0.5, 1.05 + r() * 0.45, [0.24, 0.3, 0.42][lod], [4, 2, 2][lod], 0.95, 2, c);
+    else { const b = 0.25 + r() * 1.1, a2 = az + 1; fronda(o, V(Math.cos(a2) * 0.12, b, Math.sin(a2) * 0.12), az, 1.0 + r() * 0.35, 1.5 + r() * 0.7, [0.27, 0.32, 0.42][lod], [5, 3, 2][lod], 1.0, 3, c); }
+  }
+  return geoDe(o);
+}
+/** Manojo de trigo: tarjetas cruzadas. */
+function trigo(seed, lod) {
+  const r = azar(seed), o = { pos: [], nor: [], uv: [], col: [], idx: [] };
+  for (let i = 0; i < [5, 2][lod]; i++) {
+    const a = (i * Math.PI) / [5, 2][lod] + r() * 0.3, c = Math.cos(a), s = Math.sin(a), w = 0.72, h = 1.02 + r() * 0.2, dx = (r() - 0.5) * 0.4, dz = (r() - 0.5) * 0.4, i0 = o.pos.length / 3;
+    for (const v of [0, 1]) for (const u of [-1, 1]) { o.pos.push(dx + c * w * u, v * h - 0.04, dz + s * w * u); o.nor.push(0, 1, 0); const k = 0.5 + 0.5 * v; o.col.push(k, k, k); o.uv.push(0.875 + 0.125 * (0.5 + u * 0.48), 0.01 + 0.98 * v); }
+    o.idx.push(i0, i0 + 1, i0 + 2, i0 + 2, i0 + 1, i0 + 3);
   }
   return geoDe(o);
 }
@@ -253,11 +333,11 @@ function mata(seed, lod) {
     const az = r() * 6.283, q = Math.sqrt(r()), h = Math.sqrt(1 - q * q * 0.9) * (0.35 + r() * 0.65);
     const p = V(Math.cos(az) * q * 0.62, h * 0.52, Math.sin(az) * q * 0.62), N = V(p.x, p.y * 1.3 + 0.12, p.z).normalize();
     const a = V(N.x + (r() - 0.5), N.y * 0.8 + 0.3, N.z + (r() - 0.5)).normalize(), l = V(r() - 0.5, r() - 0.5, r() - 0.5).cross(a).normalize();
-    const L = (0.32 + r() * 0.2) * esc, s = (0.35 + h * 0.8) * (0.85 + r() * 0.3), i0 = o.pos.length / 3, u0 = lod === 0 && r() < 0.5 ? 0 : 0.5;
+    const L = (0.32 + r() * 0.2) * esc, s = (0.35 + h * 0.8) * (0.85 + r() * 0.3), i0 = o.pos.length / 3, u0 = lod === 0 && r() < 0.5 ? 0 : 1;
     for (const [u, v] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) {
       const c = v - 0.5;
       o.pos.push(p.x + a.x * L * c + l.x * L * 0.5 * u, Math.max(-0.05, p.y + a.y * L * c + l.y * L * 0.5 * u), p.z + a.z * L * c + l.z * L * 0.5 * u);
-      o.nor.push(N.x, N.y, N.z); o.col.push(s, s, s); o.uv.push(u0 + 0.5 * (0.01 + 0.98 * (u * 0.5 + 0.5)), 0.005 + 0.99 * v);
+      o.nor.push(N.x, N.y, N.z); o.col.push(s, s, s); o.uv.push((u0 + 0.01 + 0.98 * (u * 0.5 + 0.5)) / 4, 0.005 + 0.99 * v);
     }
     o.idx.push(i0, i0 + 1, i0 + 2, i0 + 2, i0 + 1, i0 + 3);
   }
@@ -390,8 +470,8 @@ class Manto {
 
 /* -------------------------------------------------------------- por mapa */
 
-/** Mezcla de especies por mapa: [bandera, alta, seca] acumulado. */
-const BOSQUE = { estrecho: [0.6, 0.93], paso: [0.42, 0.8], punta: [0.45, 0.62] };
+/** Color de las especies nuevas: hoja [tono, saturación, luz, cuánto varía] y tronco. */
+const VERDE = { palmera: [0.215, 0.42, 0.2, 0.1, [0.08, 0.14, 0.62]], ceiba: [0.27, 0.46, 0.13, 0.1, [0.1, 0.08, 0.72]], acacia: [0.19, 0.3, 0.2, 0.08, [0.07, 0.14, 0.5]], alamo: [0.2, 0.42, 0.2, 0.1, [0.13, 0.06, 0.85]] };
 const DIST = { low: [13, 40, 60], medium: [18, 50, 75], high: [30, 90, 110], ultra: [44, 130, 140] };
 
 export class Naturaleza {
@@ -402,6 +482,7 @@ export class Naturaleza {
       const e = esqueleto(tipo, seed);
       return [0, 1, 2].map((l) => ({ tronco: mallaTronco(e, l), hojas: tipo === 'seca' ? null : mallaHojas(e, l, seed) }));
     };
+    this._arbol = arbol; this._hecho = {};
     this.arboles = { bandera: [11, 23, 58].map((s) => arbol('bandera', s)), alta: [31, 47].map((s) => arbol('alta', s)), seca: [71, 83].map((s) => arbol('seca', s)) };
     this.matas = [5, 6].map((s) => [0, 1, 2].map((l) => mata(s, l)));
     this.caidos = [tronco(3, true), tronco(8, true)];
@@ -409,24 +490,30 @@ export class Naturaleza {
     this.rocas = [0, 1, 2, 3, 4].map((k) => [13, 6, 2].map((d) => rocaVista(k, d)));
   }
 
+  /** Las especies de los mapas nuevos se arman la primera vez que hacen falta. */
+  _especie(tipo) {
+    return (this.arboles[tipo] ??= tipo === 'palmera' ? [17, 29, 43, 61].map((s) => [0, 1, 2].map((l) => palmera(s, l))) : [19, 37].map((s) => { const e = esqueleto(tipo, s); return [0, 1, 2].map((l) => ({ tronco: mallaTronco(e, l), hojas: mallaHojas(e, l, s, PORTE[tipo].hoja) })); }));
+  }
+  _planta(tipo) { return (this._hecho[tipo] ??= tipo === 'trigo' ? [5, 9].map((s) => [0, 1].map((l) => trigo(s, l))) : [7, 13].map((s) => [0, 1, 2].map((l) => planta(tipo, s, l)))); }
+
   /** @param {object} o { raiz, kit, terreno, mapa, calidad, mat } */
   armar({ raiz, kit, terreno, mapa, calidad, mat }) {
-    const M = (this.manto = new Manto(raiz)), D = DIST[calidad] ?? DIST.medium, nieve = mapa.id === 'paso', otono = mapa.id === 'estrecho';
+    const M = (this.manto = new Manto(raiz)), D = DIST[calidad] ?? DIST.medium, nieve = !!mapa.nevado, FL = mapa.flora ?? {}, otono = !!FL.otono, mar = mapa.sea ?? -99; this.tupido = new Set();
     this._t = -1e9;
     this.U.uV.value = mapa.wind ?? 1; this.U.uN.value = nieve ? 1 : 0;
     const matriz = (x, y, z, yaw, s, sy = s, rx = 0, rz = 0) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, yaw, rz, 'YXZ')), V(s, sy, s));
     const corteza = mat('bark'), { m: hoja, recorte } = this.hoja;
 
     const listas = new Map(), a = (k, v) => { let l = listas.get(k); if (!l) listas.set(k, (l = [])); l.push(v); };
-    const [pb, pa] = BOSQUE[mapa.id] ?? BOSQUE.estrecho;
     for (const t of kit.trees) {
       const q = huella(t.x, t.z), q2 = huella(t.x, t.z, 1), q3 = huella(t.x, t.z, 2);
-      const tipo = q < pb ? 'bandera' : q < pa ? 'alta' : 'seca', nv = this.arboles[tipo].length;
+      const tipo = t.tipo ?? (FL.arboles ?? []).find((e) => q < e[1])?.[0] ?? 'seca', nv = this._especie(tipo).length, V2 = VERDE[tipo];
       const h = new THREE.Color(), tr = new THREE.Color();
-      if (nieve) h.setHSL(0.24 + q3 * 0.05, 0.3, 0.17 + t.tone * 0.1);
+      if (V2) h.setHSL(V2[0] + (q3 - 0.5) * 0.04, V2[1], V2[2] + t.tone * V2[3]);
+      else if (nieve) h.setHSL(0.24 + q3 * 0.05, 0.3, 0.17 + t.tone * 0.1);
       else if (otono && t.tone > 0.4) { const k = (t.tone - 0.4) / 0.6; h.setHSL(0.012 + k * k * 0.1 + q3 * 0.02, 0.8 - k * 0.1, 0.24 + k * 0.13); }
       else h.setHSL(0.21 + q3 * 0.05, 0.5, 0.17 + t.tone * 0.12);
-      if (tipo === 'seca') tr.setHSL(0.09, 0.05, 0.8 + q3 * 0.2); else tr.setHSL(0.07, 0.1, 0.62 + q3 * 0.3);
+      if (tipo === 'seca') tr.setHSL(0.09, 0.05, 0.8 + q3 * 0.2); else if (V2) tr.setHSL(...V2[4]); else tr.setHSL(0.07, 0.1, 0.62 + q3 * 0.3);
       a(tipo + ((q2 * nv) | 0), { x: t.x, z: t.z, m: matriz(t.x, t.y + 0.05, t.z, tipo === 'bandera' ? t.yaw : q3 * 6.283, t.s, t.s * (0.92 + q2 * 0.16)), c: [tr, h] });
     }
     for (const [k, cosas] of listas) {
@@ -439,7 +526,7 @@ export class Naturaleza {
     const tono = (x, z) => new THREE.Color().setHSL(0.08, 0.05 + huella(x, z, 3) * 0.08, 0.74 + huella(x, z, 4) * 0.26);
     const suelta = (x, z, s) => {
       const y = terreno.height(x, z);
-      if (kit.taken(x, z, 0.4) || y < mapa.sea - 0.6) return;
+      if (kit.taken(x, z, 0.4) || y < mar - 0.6) return;
       chicas.push({ x, z, m: matriz(x, y + s * 0.15, z, huella(x, z, 5) * 6.283, s, s * 0.75, huella(x, z, 6) - 0.5, huella(x, z, 7) - 0.5), c: [tono(x, z)], k: (huella(x, z, 8) * 5) | 0 });
     };
     for (const k of kit.rocks) {
@@ -453,18 +540,42 @@ export class Naturaleza {
     // sotobosque: matas donde hay pasto, troncos y tocones cerca de los árboles
     const r = azar(mapa.seed * 31 + 5), matas = [[], []], caidos = [[], []], tocones = [];
     const libre = (x, z) => !kit.taken(x, z, 1.2) && !mapa.paths.some(([ax, az, bx, bz, w]) => { const dx = bx - ax, dz = bz - az, t = THREE.MathUtils.clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - ax - dx * t, z - az - dz * t) < w * 0.5 + 1.2; });
-    const total = { estrecho: 420, paso: 260, punta: 190 }[mapa.id] ?? 250, H = mapa.half - 6;
+    const total = FL.matas ?? 0, H = mapa.half - 6, CM = FL.mata;
     for (let i = 0, k = 0; i < total && k < total * 9; k++) {
       const x = (r() * 2 - 1) * H, z = (r() * 2 - 1) * H, y = terreno.height(x, z);
-      if (y < mapa.sea + 1.2 || y > 42 || terreno.noise.fbm(x * 0.03 + 9, z * 0.03, 3) < 0.02 || !libre(x, z)) continue;
+      if (y < mar + 1.2 || y > 42 || terreno.noise.fbm(x * 0.03 + 9, z * 0.03, 3) < 0.02 || !libre(x, z)) continue;
       i++;
       const c = new THREE.Color(), s = 0.6 + r() * 0.75;
-      if (nieve) c.setHSL(0.2, 0.2, 0.17 + r() * 0.08); else c.setHSL(0.17 + r() * 0.09, 0.34 + r() * 0.15, 0.13 + r() * 0.1);
+      if (nieve) c.setHSL(0.2, 0.2, 0.17 + r() * 0.08); else if (CM) c.setHSL(CM[0] + (r() - 0.5) * 0.04, CM[1], CM[2] + r() * CM[3]); else c.setHSL(0.17 + r() * 0.09, 0.34 + r() * 0.15, 0.13 + r() * 0.1);
       matas[r() < 0.5 ? 0 : 1].push({ x, z, m: matriz(x, y - 0.03, z, r() * 6.283, s, s * (0.75 + r() * 0.35)), c: [c] });
+    }
+    // follaje alto: helechos y bananos en manchones; tapan al que se agacha
+    for (const [tipo, n, esc, hsl, umbral] of FL.plantas ?? []) {
+      const L = [[], []];
+      for (let i = 0, k = 0; i < n && k < n * 9; k++) {
+        const x = (r() * 2 - 1) * (mapa.half + 14), z = (r() * 2 - 1) * (mapa.half + 14), y = terreno.height(x, z);
+        if (y < mar + 0.45 || y > 60 || terreno.noise.fbm(x * 0.045 + (tipo === 'helecho' ? 3 : 21), z * 0.045, 2) < umbral || !libre(x, z)) continue;
+        i++; const s = esc * (0.75 + r() * 0.5); L[r() < 0.5 ? 0 : 1].push({ x, z, m: matriz(x, y - 0.04, z, r() * 6.283, s), c: [new THREE.Color().setHSL(hsl[0] + (r() - 0.5) * 0.03, hsl[1], hsl[2] + r() * hsl[3])] });
+        this.tupido.add(Math.floor(x / 2) * 4096 + Math.floor(z / 2));
+      }
+      L.forEach((l, k) => M.poner(tipo + k, this._planta(tipo)[k].map((g, i) => ({ hasta: [D[0] * 0.75, D[1] * 0.8, D[2] * 1.5][i], partes: [{ g, m: hoja, recorte, sombra: i < 2 ? undefined : false }] })), l));
+    }
+    // sembrados
+    if (mapa.cultivos) {
+      const L = [[], []], paso = 0.95;
+      for (const c of mapa.cultivos) {
+        const co = Math.cos(c.yaw ?? 0), si = Math.sin(c.yaw ?? 0);
+        for (let a = -c.hx + 0.5; a < c.hx; a += paso) for (let b = -c.hz + 0.5; b < c.hz; b += paso) {
+          const u = a + (r() - 0.5) * 0.4, v = b + (r() - 0.5) * 0.4, x = c.x + u * co + v * si, z = c.z - u * si + v * co; if (kit.taken(x, z, 0.5) || !libre(x, z)) continue;
+          const s = 0.85 + r() * 0.3; L[r() < 0.5 ? 0 : 1].push({ x, z, m: matriz(x, terreno.height(x, z), z, r() * 6.283, s, s * (0.9 + r() * 0.2)), c: [new THREE.Color().setHSL(0.115 + r() * 0.015, 0.5, 0.3 + r() * 0.08)] });
+          this.tupido.add(Math.floor(x / 2) * 4096 + Math.floor(z / 2));
+        }
+      }
+      L.forEach((l, k) => M.poner('trigo' + k, this._planta('trigo')[k].map((g, i) => ({ hasta: [D[0], D[2]][i], partes: [{ g, m: hoja, recorte, sombra: false }] })), l));
     }
     for (const t of kit.trees) {
       const q = huella(t.x, t.z, 11);
-      if (q > 0.24) continue;
+      if (q > 0.24 || t.tipo || FL.caidos === false) continue;
       const an = huella(t.x, t.z, 12) * 6.283, d = 1.6 + huella(t.x, t.z, 13) * 2.4, x = t.x + Math.cos(an) * d, z = t.z + Math.sin(an) * d, yaw = huella(t.x, t.z, 14) * 6.283;
       if (!libre(x, z)) continue;
       const y = terreno.height(x, z), c = [new THREE.Color().setHSL(0.08, 0.08, 0.5 + q)];

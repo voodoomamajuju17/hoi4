@@ -13,7 +13,7 @@ from shapely.geometry import MultiPolygon, Point, Polygon
 from shapely.ops import unary_union
 
 # dueño inicial: [país(es) del mod, [(id, nombre, capital, lon, lat, terreno, gente, industria, combustible)]]
-# terreno: 'costa' | 'nieve' | 'ciudad' (elige el mapa de batalla). La primera de cada facción es su capital.
+# terreno: 'costa' | 'nieve' | 'ciudad' | 'desierto' | 'selva' | 'estepa' | 'puerto' (elige el mapa de batalla). La primera de cada facción es su capital.
 from territorios import EXTRA, FACCION, FORZAR, MAR, NO_TIERRA, TERR
 
 

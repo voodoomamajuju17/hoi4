@@ -116,7 +116,7 @@ export const HUDCAMP = {
         ${otroF ? `<p class="av">Si peleás acá, ${FRENTES[otroF].corto} queda ${a !== false ? `con su guarnición: viene ${pronostico(a)}, ${Math.round(a * 100)} % de aguantar` : 'servido para el rival'}.</p>` : ''}
         ${this._campTropa(C, k, true)}
         <p>${n ? `Si peleás como uno más, viene ${pronostico(p)}: ${Math.round(p * 100)} % de ganar.` : fort ? 'No mandás a nadie: entrás con lo mínimo.' : 'No tenés a nadie acá.'} ${mia ? 'Si perdés, lo que quede se repliega a la reserva.' : fort ? 'Adentro pesa sobre todo la infantería.' : 'Si ganás, lo que quede se instala ahí.'}</p>
-        <ul class="po">${P.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('')}</ul>
+        <ul class="po">${P.map((x) => `<li class="${x.b == null ? "" : x.b ? "si" : "no"}">${esc(x.t)}</li>`).join('')}</ul>
         <p class="ob"><b>Objetivo extra</b> ${esc(o.texto)}. Da 2 de suministros.</p>${tienda}${this._campEsc(C)}`;
       go.textContent = 'Al combate'; go.disabled = !n && !fort && !mia; go.hidden = false; del.hidden = false; del.disabled = go.disabled;
     }

@@ -1,3 +1,4 @@
+import { CON_NAVE } from '../battle/ejercito.js';
 import { FACCIONES, other } from '../facciones/index.js';
 
 /**
@@ -49,7 +50,7 @@ export const HUDMANDO = {
   _bajo(D) {
     const W = this.war, me = W.me, cerca = (L, max, y = (q) => q) => { let b = null, bd = max; for (const o of L) { const p = y(o), d = Math.hypot((p.x + D.H) / D.k - D.x, (p.z + D.H) / D.k - D.y); if (d < bd) { bd = d; b = o; } } return b; };
     const ene = [...W.soldiers.filter((s) => s.alive && s.team !== me.team && !(s.vehicle && !s.vehicle.def.fija) && s.spotted > W.time), ...W.vehicles.filter((v) => v.alive && v.team === other(me.team) && v.driver)];
-    return { g: cerca(W.grupos().filter((g) => g.hay), 17), e: cerca(ene, 15, (s) => s.pos), f: cerca(W.flags, 24), pos: { x: D.x * D.k - D.H, z: D.y * D.k - D.H } };
+    return { g: cerca(W.grupos().filter((g) => g.hay), 17), e: cerca(ene, 15, (s) => s.pos), f: cerca(W.flags, 24), toca: cerca(W.flags, 11), pos: { x: D.x * D.k - D.H, z: D.y * D.k - D.H } };
   },
   _mandoCaja(D, suma) {
     const a = Math.min(D.x, D.x1), b = Math.max(D.x, D.x1), c = Math.min(D.y, D.y1), d = Math.max(D.y, D.y1); if (!suma) this._mS.clear();
@@ -63,7 +64,7 @@ export const HUDMANDO = {
     }
     if (B.g && !D.b && !(S.size && !S.has(B.g.id) && !suma && (B.f || B.e))) { if (S.has(B.g.id)) S.delete(B.g.id); else { if (!suma && !this.touch) S.clear(); S.add(B.g.id); } return; }
     if (!S.size) { this._mAviso = 'Primero elegí a quién mandar'; return; }
-    if (B.e) this._manda('ataca', { blanco: B.e }); else if (B.f) this._manda('punto', { f: B.f });
+    if (B.e && !B.toca) this._manda('ataca', { blanco: B.e }); else if (B.f) this._manda('punto', { f: B.f });
     else {
       const N = W.world.nav, L = W.grupos().filter((g) => S.has(g.id)), q = { x: B.pos.x, z: B.pos.z }; if (N.blocked(q.x, q.z)) N.libreCerca(W.me.team, q.x, q.z, 10, q);
       if (N.dist(W.me.team, q.x, q.z) > 1e8 && !L.every((g) => g.v?.def.fly)) { this._mAviso = 'Ahí no se puede llegar'; son('damage'); return; } this._manda('aca', { pos: q });
@@ -75,7 +76,7 @@ export const HUDMANDO = {
   },
   /** «132 refuerzos, 3 tanques y 1 avión», o nada si la batalla es sin límite. */
   _reservas(t = this.war.me.team) {
-    const J = this.war.ejer?.[t]; if (!J) return ''; const L = [`${this.war.tickets[t]} refuerzos`]; for (const k in COSAS) if (J.campo[k] && (k !== 'nave' || this.world.map.id !== 'punta')) L.push(J.vidas[k] ? `${J.vidas[k]} ${COSAS[k][J.vidas[k] === 1 ? 0 : 1]}` : `ni ${{ tanque: 'un tanque', explorador: 'un explorador', nave: 'una nave', avion: 'un avión' }[k]}`);
+    const J = this.war.ejer?.[t]; if (!J) return ''; const L = [`${this.war.tickets[t]} refuerzos`]; for (const k in COSAS) if (J.campo[k] && (k !== 'nave' || CON_NAVE.has(this.world.map.id))) L.push(J.vidas[k] ? `${J.vidas[k]} ${COSAS[k][J.vidas[k] === 1 ? 0 : 1]}` : `ni ${{ tanque: 'un tanque', explorador: 'un explorador', nave: 'una nave', avion: 'un avión' }[k]}`);
     return L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L.at(-1) : L[0];
   },
 

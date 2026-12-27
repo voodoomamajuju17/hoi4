@@ -51,6 +51,7 @@ uniform vec4 uPhase;    // x g fwd, y g back, z back weight, w noise scale
 uniform vec3 uKeyDir;
 uniform vec3 uKeyIrr;
 uniform vec3 uFogDrift;
+uniform vec4 uManto;
 
 /**
  * Colour of the haze, as a function of the angle to the key.
@@ -75,7 +76,8 @@ vec3 skFogAmbient( float cosKey ) {
   // covering the whole sunward hemisphere.
   float f = 0.5 + 0.5 * clamp( cosKey, -1.0, 1.0 );
   vec3 warm = hor * mix( vec3( 1.0 ), keyHue, 0.55 ) * 1.3;
-  return mix( cool, warm, f * f );
+  // con el cielo tapado, la niebla espesa termina en el mismo tono que el manto
+  return mix( mix( cool, warm, f * f ), uManto.rgb * uFog2.x / max( 1.0e-6, uFog.x * uFog2.z ), uManto.a );
 }
 
 /** Dual-lobe HG: a forward peak for the shafts, a broad back lobe so the fog
@@ -423,6 +425,7 @@ export class Volumetrics {
       uKeyDir: shared.uKeyDir,
       uKeyIrr: shared.uKeyIrr,
       uFogDrift: shared.uFogDrift,
+      uManto: shared.uManto,
     };
 
     if (this.marchEnabled) {

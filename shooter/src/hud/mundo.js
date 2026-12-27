@@ -1,7 +1,7 @@
 import { SKILL } from '../battle/bots.js';
 import { UNIDADES, OBRAS, TODO, PLAZAS, vacio, tropa, cuantas } from '../battle/ejercito.js';
 import { FACCIONES, El, de, plural } from '../facciones/index.js';
-import { ANA, DATO, DOMINIO, EDIFICIOS, F, IDS, PACTO, RECURSO, TURNOS, atacar, condiciones, costo, cupo, delegar, devolver, integrar, integrarCuesta, interes, libre, meta, mover, nafta, nueva, pacto, peleada, pronostico as suerte, proponer, puedeDevolver, puedeIntegrar, puedeReclutar, reclutar, renta, romper, sigue, tabla, tantea, terminar, traba, tropas, vecinos } from '../mundo/reglas.js';
+import { ANA, cieloDe, DATO, DOMINIO, EDIFICIOS, F, IDS, PACTO, RECURSO, TURNOS, atacar, condiciones, costo, cupo, delegar, devolver, integrar, integrarCuesta, interes, libre, meta, mover, nafta, nueva, pacto, peleada, pronostico as suerte, proponer, puedeDevolver, puedeIntegrar, puedeReclutar, reclutar, renta, romper, sigue, tabla, tantea, terminar, traba, tropas, vecinos } from '../mundo/reglas.js';
 import { MAPA } from '../mundo/mapa.js';
 import { guarda } from './campana.js';
 import { pasos, pronostico, silueta } from './ejercito.js';
@@ -9,7 +9,7 @@ import { pasos, pronostico, silueta } from './ejercito.js';
 /** Guerra mundial en pantalla: menú, mapa con zoom, hoja del territorio, ataques y partes. Se mezcla con HudSystem. */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const may = (s) => s[0].toUpperCase() + s.slice(1), pc = (p) => Math.round(p * 100) + ' %', plu = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-const TERRENO = { costa: 'Costa', nieve: 'Montaña y nieve', ciudad: 'Ciudad en ruinas' };
+const TERRENO = { costa: 'Costa', nieve: 'Montaña y nieve', ciudad: 'Ciudad en ruinas', desierto: 'Desierto', selva: 'Selva', estepa: 'Estepa', puerto: 'Puerto' };
 const corto = (t) => FACCIONES[t].pais.replace(/^(el|la|las) /, '');
 const color = (t) => (t === ANA ? '#707a74' : FACCIONES[t].color);
 /** Recursos: industria, gente y combustible. */
@@ -123,7 +123,7 @@ export const HUDMUNDO = {
     const di = { toma: (x) => `${El(x.t)} ${plural(x.t) ? 'tomaron' : 'tomó'} ${DATO[x.k].n}${x.de === yo ? ', que era tuyo' : x.de === ANA ? '' : `, que era ${de(x.de)}`}`, cae: (x) => `${El(x.t)} ${plural(x.t) ? 'quedaron' : 'quedó'} afuera de la guerra`, traicion: (x) => `${El(x.t)} rompió su pacto con ${n(x.de)}`, pacto: (x) => `${El(x.t)} y ${n(x.de)} firmaron un pacto`, vence: (x) => `Venció tu pacto con ${n(x.t)}`, integra: (x) => `${DATO[x.k].n} se sumó a la Federación sin pelear` };
     return L.filter((x) => !(x.q === 'toma' && x.t === yo)).map((x) => `<li${x.mio ? ' class="mi"' : ''}${x.k ? ` data-ve="${x.k}"` : ''}><i style="background:${color(x.t)}"></i>${esc(di[x.q](x))}</li>`);
   },
-  _muFicha(G, k) { const D = DATO[k], T = G.T[k], r = [D.i + (T.fab ? 2 : 0), D.g, D.c]; return `<h2 class="gr">${D.n}</h2><p class="fi"><i style="background:${color(T.d)}"></i>${T.d === G.yo ? 'Tuyo' : FACCIONES[T.d].name}${T.cap === T.d ? ', capital' : ''}. ${TERRENO[D.t]}. <span class="cst">${cuesta(r) || 'No da recursos'}</span></p>`; },
+  _muFicha(G, k) { const D = DATO[k], T = G.T[k], r = [D.i + (T.fab ? 2 : 0), D.g, D.c]; return `<h2 class="gr">${D.n}</h2><p class="fi"><i style="background:${color(T.d)}"></i>${T.d === G.yo ? 'Tuyo' : FACCIONES[T.d].name}${T.cap === T.d ? ', capital' : ''}. ${TERRENO[D.t]}${cieloDe(G, k) ? ', este turno ' + cieloDe(G, k).en.toLowerCase() : ''}. <span class="cst">${cuesta(r) || 'No da recursos'}</span></p>`; },
   _muMio(G, k) {
     const T = G.T[k], yo = G.yo, L = libre(G, k), n = cuantas(T.E), nl = cuantas(L), q = tropas(G), falta = q.n >= q.tope ? `Ya sostenés ${q.tope} tropas, el máximo. Con más territorios entran más.` : n >= PLAZAS ? 'No entra más tropa acá.' : (T.n ?? 0) >= cupo(G, k) ? 'Este turno no se recluta más acá.' : `Acá podés reclutar ${plu(cupo(G, k) - (T.n ?? 0), 'unidad', 'unidades')} más este turno.${yo === 'FCU' ? '' : ' Lo que reclutás se mueve recién el que viene.'}`;
     const fila = (u) => (u === 'flo' && !DATO[k].costa ? '' : `<div class="fu"><span class="q">${silueta(u)}<b>${TODO[u].n}</b><small class="cst">${cuesta(costo(yo, u))}</small></span>${pasos({ r: u }, T.E[u], puedeDevolver(G, k, u), puedeReclutar(G, k, u))}</div>`);
@@ -151,7 +151,7 @@ export const HUDMUNDO = {
     if (T.d === 'NAS' && DATO[b].t === 'nieve') D.bun = Math.min(3, D.bun + 1);
     me.textContent = 'Volver'; go.textContent = mio ? 'Mover' : 'Atacar'; go.disabled = !!no || !G.ordenes; if (!mio) { del.hidden = false; del.disabled = go.disabled; }
     const fila = (u) => `<div class="fu"><span class="q">${silueta(u)}<b>${TODO[u].n}</b><small>${UNIDADES[u] ? `${L[u]} ${L[u] === 1 ? 'lista' : 'listas'}` : ''}</small></span>${UNIDADES[u] ? pasos({ e: u }, E[u], E[u] > 0, E[u] < L[u]) : '<span></span>'}${mio ? '' : `<b class="el">${D[u] || 0}</b>`}</div>`;
-    return `<h2 class="gr">${mio ? `Mover a ${DATO[b].n}` : `Atacar ${DATO[b].n}`}</h2><p>Salen de ${DATO[a].n}${mar ? ', por mar' : ''}. ${mio ? `Allá hay ${plu(cuantas(T.E), 'unidad', 'unidades')} y entran ${PLAZAS}.` : `${TERRENO[DATO[b].t]}. Si ganás, los que queden se instalan ahí; si perdés, vuelven.`}</p>
+    return `<h2 class="gr">${mio ? `Mover a ${DATO[b].n}` : `Atacar ${DATO[b].n}`}</h2><p>Salen de ${DATO[a].n}${mar ? ', por mar' : ''}. ${mio ? `Allá hay ${plu(cuantas(T.E), 'unidad', 'unidades')} y entran ${PLAZAS}.` : `${TERRENO[DATO[b].t]}${cieloDe(G, b) ? ', ' + cieloDe(G, b).en.toLowerCase() : ''}. Si ganás, los que queden se instalan ahí; si perdés, vuelven.`}</p>
       <div class="pla tr un"><div class="ca"><span></span><b>Van<small>${cuantas(E)}</small></b>${mio ? '' : `<b class="el">Ellos<small>${cuantas(T.E)}</small></b>`}</div>${U.map(fila).join('')}${mio ? '' : Object.keys(OBRAS).filter((u) => D[u]).map(fila).join('')}</div>
       ${no ? `<p class="av">${esc(no)}.</p>` : mio ? '' : `<p>Si peleás como uno más, viene ${pronostico(p)}: ${pc(p)} de ganar.${na ? ` Gasta ${na} de combustible.` : ''}${T.d === 'ZAL' && (E.tan || E.mot || E.avi) && cuantas(E) > 1 ? ' La Rotura te va a dejar un vehículo en el camino.' : ''}</p>`}${!mio && cuantas(L) === cuantas(E) && cuantas(G.T[a].E) === cuantas(E) ? `<p class="av">${DATO[a].n} queda sin nadie que lo cuide.</p>` : ''}${mio ? '' : `<div class="chs"><button data-inf="1"><i style="background:${color(T.d)}"></i>Ver ${DATO[b].n}</button></div>`}`;
   },

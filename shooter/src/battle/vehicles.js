@@ -218,7 +218,7 @@ export class Vehicle {
     for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]) {
       const px = x + lx * D.hx * 0.92 * c + lz * D.hz * 0.95 * s, pz = z - lx * D.hx * 0.92 * s + lz * D.hz * 0.95 * c;
       if (nav.isSolid(px, pz)) n++;
-      if (this.war.world.map.sea != null && !this.war.world.map.ice && this.war.world.height(px, pz) < this.war.world.map.sea - 1.5) n += 2;
+      if (this.war.world.map.sea != null && !this.war.world.map.ice && this.war.world.floor(px, pz) < this.war.world.map.sea - 1.5) n += 2;
     }
     return n;
   }

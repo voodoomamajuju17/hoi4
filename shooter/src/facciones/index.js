@@ -37,9 +37,10 @@ export const modelo = (t, k) => piel(t) + '_' + k;
 /** Los dos bandos de la batalla: [oeste, este]. Hay una sola batalla a la vez. */
 const frente = ['EFE', 'ASC'];
 export const bandos = () => frente;
-export function enfrentar(a, b) {
+/** `vuelta` cambia de base a los dos: el mismo mapa peleado desde la otra punta. */
+export function enfrentar(a, b, vuelta = false) {
   if (!FACCIONES[a] || !FACCIONES[b] || a === b) throw new Error(`no pueden pelear ${a} y ${b}`);
-  if (ORDEN.indexOf(a) > ORDEN.indexOf(b)) [a, b] = [b, a];
+  if (ORDEN.indexOf(a) > ORDEN.indexOf(b) !== vuelta) [a, b] = [b, a];
   frente[0] = a; frente[1] = b; return frente;
 }
 export const other = (t) => (t === frente[0] ? frente[1] : frente[0]);

@@ -10,9 +10,22 @@ import { Naturaleza } from './naturaleza.js';
 import { ubicar } from './fijas.js';
 import { Interior } from './interior.js';
 import { bandos, deLado } from '../facciones/index.js';
+import { cieloPara } from './cielos.js';
 
+const _arr = new THREE.Vector3(), _sube = new THREE.Vector3(0, 1, 0);
 /** Materiales que en la nieve quedan tapados por arriba. */
 const NEVADOS = new Set(['rock', 'bark', 'corr', 'corrR', 'corrB', 'corrG', 'burlap', 'black', 'red', 'rust', 'techo', 'moldura', 'casco']);
+
+/** Lo que flota en el aire: cantidad, color, velocidad (m/s), tamaño y forma de cada mota. */
+const CAIDA = {
+  snow: { n: 5200, col: [0.4125, 0.44, 0.473], v: '7.5,-3.1,1.2', tam: '34.', alfa: '.8' },
+  ventisca: { n: 9500, col: [0.4, 0.43, 0.47], v: '15.,-4.2,3.', tam: '36.', alfa: '.85' },
+  ash: { n: 900, col: [0.7, 0.238, 0.07], v: '1.6,.35,.5', tam: '16.', alfa: '.6' },
+  rain: { n: 6500, R: 20, col: [0.42, 0.47, 0.52], v: '1.8,-19.,.7', baila: '.05', tam: '210.', min: '3.', max: '46.', alfa: '.5', forma: 'c.x+=c.y*.09; float a=smoothstep(.035,.0,abs(c.x))*smoothstep(.5,.1,abs(c.y));' },
+  arena: { n: 7000, col: [0.52, 0.36, 0.2], v: '17.,-.5,5.', tam: '60.', max: '16.', alfa: '.55', forma: 'float a=smoothstep(.09,.0,abs(c.y))*smoothstep(.5,.1,abs(c.x));' },
+  polvo: { n: 700, col: [0.5, 0.38, 0.24], v: '2.6,.12,.9', tam: '12.', alfa: '.5' },
+  luci: { n: 260, col: [0.9, 1.5, 0.35], v: '.15,.0,.1', baila: '1.6', sube: true, late: true, tam: '26.', alfa: '.9' },
+};
 
 /**
  * WORLD — carga y descarga mapas de Magallanes.
@@ -22,6 +35,7 @@ const NEVADOS = new Set(['rock', 'bark', 'corr', 'corrR', 'corrB', 'corrG', 'bur
  */
 export class WorldSystem {
   static id = 'world';
+  static cieloPara = cieloPara;
   static deps = ['render', 'materials', 'physics', 'sky'];
 
   constructor() {
@@ -44,12 +58,14 @@ export class WorldSystem {
 
   height(x, z) { return this.map.interior && this.nav && !this._cargando ? this.nav.floorAt(x, z) : this.terrain.height(x, z); }
   floor(x, z) { return this.nav.floorAt(x, z); }
+  /** ¿Hay trigo alto o follaje tupido acá? Agachado adentro no te ven de lejos. */
+  esconde(x, z) { return this.naturaleza.tupido?.has(Math.floor(x / 2) * 4096 + Math.floor(z / 2)) ?? false; }
 
-  /** Arma el mapa para los dos bandos que se enfrentan, con las obras de `plan` (ver _ejerPlan) o las de siempre. Si ya está así, no hace nada. */
-  load(id, plan = null) {
+  /** Arma el mapa para los dos bandos que se enfrentan, con las obras de `plan` (ver _ejerPlan) o las de siempre, bajo `cielo` (ver cielos.js). Si ya está así, no hace nada. */
+  load(id, plan = null, cielo = null) {
     const { ctx } = this;
     const t0 = performance.now();
-    const map = MAPS.find((m) => m.id === id) ?? MAPS[0], dos = bandos().join() + JSON.stringify(plan);
+    const map = MAPS.find((m) => m.id === id) ?? MAPS[0], dos = bandos().join() + JSON.stringify(plan) + (cielo?.id ?? '');
     if (this.root && this.map === map && this._dos === dos) return;
     this._dos = dos; const { oeste, este } = map.bases, [O, E] = bandos(); map.bases = { oeste, este, [O]: oeste, [E]: este };
     this.unload(); this._cargando = true;
@@ -75,13 +91,13 @@ export class WorldSystem {
     mesh.userData.owNoShadow = farMesh.userData.owNoShadow = true;
     this.root.add(mesh, farMesh);
     mesh.updateMatrixWorld(true);
-    this._statics.push(phys.addStatic(mesh, map.snowLine != null && map.snowLine < 20 ? 'sand' : 'dirt'));
-    if (fina) { this.root.add(fina); fina.userData.owNoShadow = true; fina.updateMatrixWorld(true); this._statics.push(phys.addStatic(fina, map.snowLine != null && map.snowLine < 20 ? 'sand' : 'dirt')); }
+    this._statics.push(phys.addStatic(mesh, map.snowLine != null && map.snowLine < 20 ? 'sand' : map.suelo ?? 'dirt'));
+    if (fina) { this.root.add(fina); fina.userData.owNoShadow = true; fina.updateMatrixWorld(true); this._statics.push(phys.addStatic(fina, map.snowLine != null && map.snowLine < 20 ? 'sand' : map.suelo ?? 'dirt')); }
     const casa = map.interior ? new THREE.Group() : this.root;
     this._statics.push(...flushKit(kit, casa, (k) => this.matMapa(k), phys));
     this.water = null;
     if (map.sea != null) {
-      this.water = buildWater(terrain, map.sea, map.ice ? { ice: true, color: 0x6f94a6 } : {});
+      this.water = buildWater(terrain, map.sea, map.ice ? { ice: true, color: 0x6f94a6 } : map.agua ?? {});
       this.root.add(this.water);
       if (map.ice) {
         // la laguna congelada se camina
@@ -93,10 +109,10 @@ export class WorldSystem {
       }
     }
     this.naturaleza.armar({ raiz: this.root, kit, terreno: terrain, mapa: map, calidad: ctx.config.quality, mat: (k) => this.matMapa(k) });
-    this._rotors(kit);
+    this._rotors(kit); this._balancines(kit);
     this._restos(kit);
     if (map.interior) this._grassU = null; else this._grass(terrain, map);
-    this._weather(map);
+    this._weather(cielo?.particles ?? map.particles, map, cielo?.id === 'noche'); terrain.uMojado.value = cielo?.mojado ?? map.mojado ?? 0; this.lluvia = this.tipoWx === 'rain' ? 1 : 0; this.cielo = cielo;
     this._lights(kit);
     ctx.scene.add(this.root);
     phys.rebuildStatic();
@@ -104,19 +120,19 @@ export class WorldSystem {
     this.interior = map.interior ? new Interior(this, kit) : null; this.interior?.armar([...casa.children]);
 
     const sky = ctx.get('sky');
-    Object.assign(sky.celestial.site, { latitudeDeg: -53, dayOfYear: 330 }); // Magallanes, fin de primavera: el sol va por el norte
-    sky.setWeather({ cirrusCoverage: 0.3, cirrusOpacity: 0.35, ...map.weather, ...plan?.cielo?.weather });
-    sky.setTimeOfDay(plan?.cielo?.hour ?? map.hour);
+    Object.assign(sky.celestial.site, { latitudeDeg: -53, dayOfYear: 330, ...map.sol }); // Magallanes, fin de primavera: el sol va por el norte
+    sky.setWeather({ cirrusCoverage: 0.3, cirrusOpacity: 0.35, fogHeight: 18, cubierto: 0, manto: [0.86, 0.94, 1], ...map.weather, ...cielo?.weather });
+    sky.setTimeOfDay(cielo?.hour ?? map.hour);
     materials.setGroundLevel?.(-50);
     // la nieve y el suelo claro devuelven luz a lo que está en sombra
-    Object.assign(ctx.get('render').settings, { groundFill: 0.06, bounceFill: 0.09, skyFill: 0.85, ...map.luz });
+    Object.assign(ctx.get('render').settings, { groundFill: 0.06, bounceFill: 0.09, skyFill: 0.85, ...map.luz, ...cielo?.luz });
     // barro (o nieve) que se les pega a las unidades y polvareda que levantan
-    const nevado = map.id === 'paso', c = map.palette.dirt;
+    const nevado = !!map.nevado, c = map.palette.dirt;
     if (nevado) SUELO.barro.value.setRGB(0.42, 0.45, 0.5); else SUELO.barro.value.copy(c).multiplyScalar(0.62);
     SUELO.nieve.value = nevado ? 0.6 : 0;
-    this.sombraRoca.value = { estrecho: 2.6, punta: 1.7 }[map.id] ?? 1.25;
+    this.sombraRoca.value = map.sombraRoca ?? 1.25;
     this.polvo = nevado ? new THREE.Color(0.62, 0.68, 0.76) : c.clone().multiplyScalar(1.25);
-    ctx.get('render').setExposureBias?.(map.exposure ?? 0);
+    ctx.get('render').setExposureBias?.((map.exposure ?? 0) + (cielo?.exposure ?? 0));
     ctx.get('render').taa?.reset?.();
     ctx.get('render').exposure?.reset?.();
     console.info(`[world] ${map.id} en ${(performance.now() - t0).toFixed(0)} ms · ${phys.triangleCount} tris de colisión · ${kit.trees.length} árboles`);
@@ -138,7 +154,7 @@ export class WorldSystem {
   }
 
   mat(k) {
-    const id = this.map?.id === 'paso' ? k + '~' : k; // el Paso usa tintes más claros
+    const id = this.map?.nevado ? k + '~' : k; // el Paso usa tintes más claros
     if (this._mats[id]) return this._mats[id];
     const M = this.ctx.get('materials');
     const chapa = (tint) => ['metal_painted', { tint, vertexMasks: false, bake: { tintA: 0xd2cfc8, tintB: 0xa19d95, seed: 62 } }]; // esmalte claro de la ASC
@@ -154,6 +170,8 @@ export class WorldSystem {
       white: ['plaster', { tint: 0xdedcd6, vertexMasks: false }], red: paintM(0xc23a30), purpura: paintM(0x7a3aa0), bronce: ['metal_painted', { tint: 0xb98a3c, vertexMasks: false }], green: paintM(0x3f6b3c), black: ['rubber', { tint: 0x55585c, vertexMasks: false }],
       wood: ['wood', { tint: 0x8a6b4d, vertexMasks: false }], plank: ['wood', { vertexMasks: false }], bark: ['bark', { vertexMasks: false }],
       techo: ['concrete', { tint: 0xbdbbb6, vertexMasks: false }], moldura: ['plaster', { tint: 0xe2ddd0, vertexMasks: false }], marco: ['wood', { tint: 0xe6dfd0, vertexMasks: false }],
+      adobe: ['plaster', { tint: 0xb39f82, vertexMasks: false }], palma: ['burlap', { tint: 0xb5ad92, vertexMasks: false }], piedra: ['concrete', { tint: 0xe2dfc6, vertexMasks: false }],
+      grua: paintM(0x2f6fa3), grua2: paintM(0xd98a1e), naval: paintM(0x23303d), naranja: paintM(0xc4581e),
       casco: ['plaster', { tint: 0x4f86ad, vertexMasks: false }],
       chapaB: chapa(0xeceae4), chapaR: chapa(0xc42a20), chapaG: chapa(0x53575c), negro: ['rubber', { tint: 0x3a3d40, vertexMasks: false }],
       piso: chapa(0x73777c), pisoO: chapa(0x5a5e63),
@@ -173,7 +191,7 @@ export class WorldSystem {
     else if (k === 'pane') m = new THREE.MeshStandardMaterial({ color: 0x9fc4a8, transparent: true, opacity: 0.28, roughness: 0.12, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
     else {
       const nieve = k.endsWith('*'), [n, op] = T[nieve ? k.slice(0, -1) : k] ?? T.concrete, o = { ...op, clave: id }; // la clave distingue tintes que superan el blanco
-      if (claro[n]) o.tint = new THREE.Color(o.tint ?? 0xffffff).multiplyScalar(claro[n] * (this.map.id === 'paso' ? 1.25 : 1));
+      if (claro[n]) o.tint = new THREE.Color(o.tint ?? 0xffffff).multiplyScalar(claro[n] * (this.map.nevado ? 1.25 : 1));
       if (nieve) {
         // el tinte se aplica después del polvo: la nieve va dividida para que salga blanca
         const c = new THREE.Color(0xd3dbe2), t = new THREE.Color(o.tint ?? 0xffffff);
@@ -202,7 +220,7 @@ export class WorldSystem {
   }
 
   /** En la nieve, lo que está a la intemperie usa la versión nevada del material. */
-  matMapa(k) { return this.mat(this.map.id === 'paso' && NEVADOS.has(k) ? k + '*' : k); }
+  matMapa(k) { return this.mat(this.map.nevado && NEVADOS.has(k) ? k + '*' : k); }
 
   /** Vehículos quemados: el modelo del mod en pose fija, con versión lejana. */
   _restos(kit) {
@@ -230,6 +248,15 @@ export class WorldSystem {
     });
   }
 
+  /** Bombas de petróleo: el balancín sube y baja. */
+  _balancines(kit) {
+    this.vaiven = (kit.vaiven ?? []).map((b) => {
+      const g = new THREE.Group(), caja = (k, x, y, z, w, h, d, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), this.mat(k)); m.position.set(x, y, z); m.rotation.z = rz; g.add(m); };
+      caja('grua2', 0, 0, 0, 6.6, 0.46, 0.4); caja('grua2', 3.35, -0.35, 0, 0.7, 1.7, 0.5); caja('rust', 3.62, -2.4, 0, 0.07, 3.2, 0.07); caja('black', -3, -0.2, 0, 0.9, 0.9, 0.7);
+      g.position.set(b.x, b.y, b.z); g.rotation.order = 'YXZ'; g.rotation.y = b.yaw; g.userData.fase = b.fase; this.root.add(g); return g;
+    });
+  }
+
   /** Coirón: matas que se reciclan alrededor de la cámara leyendo la altura. */
   _grass(terrain, map) {
     const q = this.ctx.config.quality;
@@ -254,7 +281,7 @@ export class WorldSystem {
     g.instanceCount = count;
     const U = (this._grassU = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, tH: { value: terrain.heightTexture() }, uW: { value: map.wind ?? 1 } });
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, side: THREE.DoubleSide });
-    const ca = map.palette.a.clone().lerp(new THREE.Color(0xd2bd7a), 0.35), cb = map.palette.b;
+    const P = map.pasto ?? {}, ca = P.a ?? map.palette.a.clone().lerp(new THREE.Color(0xd2bd7a), 0.35), cb = P.b ?? map.palette.b;
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader
@@ -273,7 +300,7 @@ attribute vec4 aOff; attribute float aTip; uniform vec3 uCam; uniform float uTim
   float an = aOff.w*6.283; mat2 ro = mat2(cos(an),-sin(an),sin(an),cos(an));
   vec3 transformed = position; transformed.xz = ro*transformed.xz;
   float gust = (sin(uTime*2.1+w.x*.21+w.y*.13)+sin(uTime*3.7+w.x*.5))*.07*uW + .12*uW;
-  transformed.x += gust*aTip; transformed *= sc; transformed += vec3(w.x, gy-.02, w.y);
+  transformed.x += gust*aTip;${P.alto ? ` transformed.y *= ${P.alto.toFixed(2)}; transformed.xz *= ${(P.ancho ?? 1.2).toFixed(2)};` : ''} transformed *= sc; transformed += vec3(w.x, gy-.02, w.y);
   vGc = mix(vec3(${cb.r.toFixed(3)},${cb.g.toFixed(3)},${cb.b.toFixed(3)})*.6, vec3(${ca.r.toFixed(3)},${ca.g.toFixed(3)},${ca.b.toFixed(3)})*1.25, aTip*(.5+aOff.z*.5));`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vGc;')
@@ -289,24 +316,25 @@ attribute vec4 aOff; attribute float aTip; uniform vec3 uCam; uniform float uTim
     this.root.add(mesh);
   }
 
-  _weather(map) {
-    this._wx = null;
-    if (!map.particles) return;
-    const snow = map.particles === 'snow';
-    const n = snow ? 5200 : 900, R = 24;
+  /** Lo que cae o vuela alrededor de la cámara. Bajo techo se corre hacia afuera (uCub). */
+  _weather(tipo, map, noche) {
+    this._wx = null; if (noche && map.luci && !tipo) tipo = 'luci'; this.tipoWx = tipo;
+    const T = CAIDA[tipo]; if (!T) return;
+    const low = this.ctx.config.quality === 'low' && T.n > 6000 ? 0.7 : 1, n = Math.round(T.n * low), R = T.R ?? 24;
     const p = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i++) p[i] = Math.random() * R * 2;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    const U = (this._wx = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uCol: { value: new THREE.Color(snow ? 0.75 : 0.5, snow ? 0.8 : 0.17, snow ? 0.86 : 0.05) } });
+    const U = (this._wx = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uCub: { value: 0 }, uCol: { value: new THREE.Color(...T.col) } });
+    if (T.dia && !noche) U.uCol.value.multiplyScalar(T.dia);
     const m = new THREE.ShaderMaterial({
       uniforms: U, transparent: true, depthWrite: false,
-      vertexShader: `uniform vec3 uCam; uniform float uTime; varying float vA;
-void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${snow ? '7.5,-3.1,1.2' : '1.6,.35,.5'});
- vec3 q=position+v*uTime+vec3(sin(uTime*1.3+position.y),0.,cos(uTime*1.1+position.x))*.5;
+      vertexShader: `uniform vec3 uCam; uniform float uTime,uCub; varying float vA;
+void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${T.v});
+ vec3 q=position+v*uTime+vec3(sin(uTime*1.3+position.y),${T.sube ? 'sin(uTime*.7+position.x*3.)*2.' : '0.'},cos(uTime*1.1+position.x))*${T.baila ?? '.5'};
  q=mod(q-uCam,2.*R)-R+uCam; vec4 mv=viewMatrix*vec4(q,1.); float d=length(mv.xyz);
- vA=(1.-smoothstep(R*.6,R,d))*smoothstep(.5,2.,d); gl_PointSize=clamp(${snow ? '34.' : '16.'}/d,1.2,7.); gl_Position=projectionMatrix*mv; }`,
-      fragmentShader: `uniform vec3 uCol; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.15,d)*vA*${snow ? '.8' : '.6'}; if(a<.01) discard; gl_FragColor=vec4(uCol*${snow ? '.55' : '1.4'},a); }`,
+ vA=(1.-smoothstep(R*.6,R,d))*smoothstep(.5+uCub,2.+uCub*1.4,d)${T.late ? '*(.5+.5*sin(uTime*3.+position.z*40.))' : ''}; gl_PointSize=clamp(${T.tam}/d,${T.min ?? '1.2'},${T.max ?? '7.'}); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `uniform vec3 uCol; varying float vA; void main(){ vec2 c=gl_PointCoord-.5; ${T.forma ?? 'float a=smoothstep(.5,.15,length(c));'} a*=vA*${T.alfa}; if(a<.01) discard; gl_FragColor=vec4(uCol,a); }`,
     });
     const pts = new THREE.Points(g, m);
     pts.frustumCulled = false;
@@ -333,7 +361,11 @@ void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${snow ? '7.5,-3.1,1.2' : '1.6
     const t = this._time, cam = ctx.camera.position;
     if (this.water) this.water.userData.uTime.value = this.map.ice ? 0 : t;
     if (this._grassU) { this._grassU.uCam.value.copy(cam); this._grassU.uTime.value = t; }
-    if (this._wx) { this._wx.uCam.value.copy(cam); this._wx.uTime.value = t; }
+    if (this._wx) {
+      this._wx.uCam.value.copy(cam); this._wx.uTime.value = t;
+      if ((this._cubT = (this._cubT ?? 0) - dt) <= 0) { this._cubT = 0.25; const P = ctx.get('physics'); this._cub = P.raycastAny(_arr.copy(cam), _sube, 14, P.MASK.WORLD) ? 1 : 0; }
+      this._wx.uCub.value += ((this._cub ? 4.5 : 0) - this._wx.uCub.value) * Math.min(1, dt * 5);
+    }
     if (this.root && (this._detT = (this._detT ?? 0) - dt) <= 0) {
       this._detT = 0.3;
       const R = { low: 28, medium: 50, high: 80 }[ctx.config.quality] ?? 120, k = Math.tan((ctx.camera.fov * Math.PI) / 360) / 0.7;
@@ -341,6 +373,7 @@ void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${snow ? '7.5,-3.1,1.2' : '1.6
     }
     if (this.root) this.naturaleza.actualizar(t, ctx.camera);
     if (this.interior && !this._cargando) this.interior.update(dt, cam);
+    for (const g of this.vaiven ?? []) g.rotation.z = Math.sin(t * 1.1 + g.userData.fase) * 0.24;
     for (const r of this.rotors ?? []) r.rotation.z += dt * 0.9 * (this.map.wind ?? 1);
   }
 

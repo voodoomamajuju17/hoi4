@@ -1245,7 +1245,7 @@ export class RenderSystem {
       const e = this.lights[i];
       // If the owner animated the intensity since we last wrote it, adopt the
       // new value as the base rather than fighting them (flickering lamps).
-      if (e.applied !== undefined && e.light.intensity !== e.applied) {
+      if (e.light.intensity !== e.applied) {
         e.baseIntensity = e.light.intensity;
       }
       const d = e.light.position.distanceTo(camPos);
