@@ -142,6 +142,7 @@ export class Avion extends Vehicle {
     const rpm = this.rpm ?? 0;
     if (P.helices) P.helices.forEach((k, i) => B[k].rotateZ(dt * rpm * (i ? -46 : 46)));
     if (P.rotores) P.rotores.forEach((k, i) => B[k].rotateZ(dt * rpm * (this.driver && this.ctrl.fire ? 40 : 4)));
+    if (P.ruedines) this._ruedines((this.plega = damp(this.plega ?? 0, this.volando && this.sale >= DESPEGUE * 0.5 ? 1 : 0, 2.4, dt)));
     P.misiles.forEach((k, i) => { const b = B[k], e = damp(b.scale.x, i < this.mag ? 1 : 0.001, i < this.mag ? 5 : 60, dt); b.scale.setScalar(Math.max(0.001, e)); });
   }
 

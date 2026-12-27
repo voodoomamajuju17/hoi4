@@ -116,6 +116,7 @@ class Pieza:
             U.append(np.stack([z[o + '|u'][:, 0], 1 - z[o + '|u'][:, 1]], 1)); J.append(m[z[o + '|j']]); W.append(z[o + '|w'])
         p, n, u, j, w = (np.concatenate(x) for x in (P, N, U, J, W))
         d = np.abs(p.max(0) - self.p.max(0)).max() + np.abs(p.min(0) - self.p.min(0)).max()
+        d = max(d, np.abs(np.abs(p).mean(0) - np.abs(self.p).mean(0)).max() * 2)      # misma caja pero dada vuelta
         print(f'  {self.nombre}: piezas sin reducir, {len(p) // 3} triángulos (antes {len(self.t)}), diferencia de tamaño {d:.3f}')
         if d > .3 and len(p) // 3 < len(self.t) * 1.3: print('    .blend en otra posición y sin más detalle: se usa la malla del mod'); return
         clave = np.round(np.concatenate([p * 1e4, n * 400, u * 8192, j * (w > 0)], 1)).astype(np.int64)
@@ -294,13 +295,22 @@ def armas(nombre, d, o):
 def mat4(t): m = np.eye(4); m[:3, 3] = t; return m
 
 
+def aislar(P, solo):
+    """Uno de los vehículos de una pieza que trae varios: solo los huesos de `solo` (los que cuelguen de uno que se va quedan sueltos)."""
+    k = [i for i, x in enumerate(P.huesos) if x in solo]; re = np.full(len(P.huesos), -1); re[k] = np.arange(len(k)); Q = Pieza.__new__(Pieza)
+    v = np.isin(P.j[np.arange(len(P.j)), P.w.argmax(1)], k); t = P.t[v[P.t].all(1)]; ids = np.unique(t); nv = np.full(len(P.p), -1); nv[ids] = np.arange(len(ids))
+    j = re[P.j[ids]]; w = np.where(j < 0, 0, P.w[ids]); Q.nombre, Q.base = P.nombre, P.base; Q.p, Q.n, Q.u, Q.j, Q.w, Q.t = P.p[ids], P.n[ids], P.u[ids], np.maximum(j, 0), w / w.sum(1, keepdims=True), nv[t]
+    Q.huesos = [P.huesos[i] for i in k]; Q.padre = [int(re[P.padre[i]]) if P.padre[i] >= 0 else -1 for i in k]; Q.bind = [P.bind[i] for i in k]; Q.clips = {a: M[:, k] for a, M in P.clips.items()}; return Q
+
+
 def vehiculo(nombre, pieza, o):
     P = pieza; h = P.huesos
+    if 'solo' in o: P = aislar(P, o['solo']); h = P.huesos
     casco = [k for k, x in enumerate(h) if x in o['casco']]
     dom = P.j[np.arange(len(P.j)), P.w.argmax(1)]
     q = P.p[np.isin(dom, casco)]
     k = o['largo'] / (q[:, 2].max() - q[:, 2].min())
-    y0 = 0 if o.get('vuela') else P.p[:, 1].min()
+    y0 = 0 if o.get('vuela') and not o.get('apoyo') else P.p[:, 1].min() + o.get('apoyo', 0) / k      # apoyo: vuela, pero está modelado parado sobre sus ruedas
     c = [(q[:, 0].max() + q[:, 0].min()) / 2, y0, (q[:, 2].max() + q[:, 2].min()) / 2]
     G = np.diag([k, k, k, 1.]) @ np.block([[np.eye(3), -np.array(c)[:, None]], [np.zeros((1, 3)), np.ones((1, 1))]])
     p = P.p @ G[:3, :3].T + G[:3, 3]

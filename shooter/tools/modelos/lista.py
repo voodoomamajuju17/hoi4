@@ -41,6 +41,23 @@ VEHICULOS = {
     'ZAL_explorador': ('ZAL_blindado_ligero', dict(casco=['body'], largo=5., lod=((9000, 3500), (.02, .06)))),
     'ZAL_nave': ('ZAL_caza', dict(casco=['airframe'], largo=7.8, vuela=True, lod=((6000, 2600), (.015, .03)))),
     'ZAL_avion': ('ZAL_apoyo_cercano', dict(casco=['body'], largo=9.2, vuela=True, lod=((8000, 3000), (.015, .03)))),
+    # los pueblos sin gobierno. `solo`: de los grupos de tres, uno; los aviones de los que no tienen propios son los comunes del mod, pintados en el juego
+    'ZWE_tanque': ('ZWE_tanque_medio', dict(casco=['hull'], largo=6.5, lod=((12000, 4600), (.02, .06)))),
+    'ZWE_explorador': ('ZWE_motorizada', dict(casco=['hull'], largo=5.9, lod=((10000, 3800), (.02, .06)))),
+    'ZWE_nave': ('ZWE_apoyo_cercano', dict(casco=['hull'], largo=7.8, vuela=True, lod=((7000, 2800), (.015, .03)))),
+    'ZWE_avion': ('ZWE_caza', dict(casco=['hull'], largo=9.8, vuela=True, lod=((5000, 2400), (.015, .03)))),
+    'ZWI_tanque': ('ZWI_tanque_medio', dict(casco=['hull'], largo=6.4, lod=((12000, 4600), (.02, .06)))),
+    'ZWI_explorador': ('ZWI_motorizada', dict(casco=['tuk_C'], largo=4.2, solo=('tuk_C', 'arma_C', 'muzzle_C', 'del_C', 'tra_C'), lod=((6000, 2400), (.02, .06)))),
+    'ZWI_nave': ('ZWI_apoyo_cercano', dict(casco=['hull'], largo=8., vuela=True, lod=((6000, 2600), (.015, .03)))),
+    'ZWI_avion': ('ZWI_caza', dict(casco=['hull'], largo=9.8, vuela=True, lod=((4600, 2400), (.015, .03)))),
+    'ZWM_tanque': ('ZWM_tanque_medio', dict(casco=['hull'], largo=6.4, lod=((12000, 4600), (.02, .06)))),
+    'ZWM_explorador': ('ZWM_motorizada', dict(casco=['hull'], largo=5.3, lod=((10000, 3800), (.02, .06)))),
+    'ZWB_tanque': ('ZWB_tanque_medio', dict(casco=['hull'], largo=6.5, lod=((12000, 4600), (.02, .06)))),
+    'ZWB_explorador': ('ZWB_movil', dict(casco=['auto_A'], largo=4., solo=('auto_A', 'arma_A', 'muzzle_A', 'latigo_A', 'rueda_Ad', 'rueda_At'), lod=((6500, 2600), (.02, .06)))),
+    'ZAN_tanque': ('ANARQUIA_tanque_chatarra', dict(casco=['tank_hull'], largo=6., lod=((12000, 4600), (.02, .06)))),
+    'ZAN_explorador': ('ANARQUIA_technical', dict(casco=['truck_hull'], largo=5., clips=('move', 'idle'), lod=((10000, 3800), (.02, .06)))),
+    'COM_nave': ('COMUN_apoyo_cercano', dict(casco=['body'], largo=8., vuela=True, apoyo=1.04, lod=((7000, 2800), (.015, .03)))),
+    'COM_avion': ('COMUN_caza', dict(casco=['body'], largo=9.8, vuela=True, apoyo=.76, lod=((7000, 2800), (.015, .03)))),
     # las bestias: la unidad única de cada facción. La de Albión es infantería (zal_obreros.py, clase martillo)
     'EFE_bestia': ('EFE_gliptodonte', dict(casco=['hull'], largo=8.8, lod=((20000, 6500), (.01, .04)))),
     'ASC_bestia': ('ASC_centinela_3', dict(casco=['body'], largo=4.9, clips=('move', 'idle'), lod=((14000, 5000), (.015, .05)))),
@@ -67,8 +84,11 @@ OBRAS = {'ASC_' + c: ('ASC_automata', c, dict(ART, tira=('chest', 0, 1.46, .18))
 OBRAS.update({'EFE_' + c: ('EFE_infantes', c, ART_EFE, dict(desde=1, lod=((16000, 4600, 1300), (.004, .025, .08)))) for c in ('asalto', 'antitanque', 'apoyo', 'tirador')})
 OBRAS.update({'NRE_' + c: ('NRE_legionarios', c, ART_EFE, dict(desde=1, lod=((16000, 4600, 1300), (.004, .025, .08)))) for c in ('asalto', 'antitanque', 'apoyo', 'tirador')})
 # los cordones de las láminas son miles de piezas sueltas: de media distancia para allá se sacan (chico: metros de cada pieza)
-OBRAS.update({f + '_' + c: (d, c, a, dict(desde=1, lod=((22000 if f in ('NAS', 'SHD', 'HSN', 'APF', 'ZAL') else 16000, 4600, 1300), e), chico=q)) for f, d, a, e, q in (('FCU', 'FCU_contratistas', ART, (.004, .025, .08), None), ('ZJP', 'ZJP_samurais', ART_EFE, (.006, .035, .1), (.0, .05, .11)), ('NAS', 'NAS_yanakuna', ART_EFE, (.003, .03, .1), (.0, .04, .1)), ('SHD', 'SHD_caudales', ART, (.003, .03, .09), (.0, .03, .08)),
-             ('HSN', 'HSN_marineros', ART, (.003, .03, .09), (.0, .03, .08)), ('APF', 'APF_federados', ART, (.003, .03, .1), (.0, .04, .1)), ('ZAL', 'ZAL_obreros', ART_EFE, (.003, .03, .1), (.0, .04, .1))) for c in ('asalto', 'antitanque', 'apoyo', 'tirador')})
+LIBRES = (('ZWE', 'ZWE_atamanes'), ('ZWI', 'ZWI_raj'), ('ZWM', 'ZWM_neyed'), ('ZWB', 'ZWB_amazonia'), ('ZAN', 'ZAN_sinley'))      # los pueblos sin gobierno
+OBRAS.update({f + '_' + c: (d, c, a, dict(desde=1, lod=((22000 if f in ('NAS', 'SHD', 'HSN', 'APF', 'ZAL', 'ZWE', 'ZWI', 'ZWM', 'ZWB', 'ZAN') else 16000, 4600, 1300), e), chico=q)) for f, d, a, e, q in (('FCU', 'FCU_contratistas', ART, (.004, .025, .08), None), ('ZJP', 'ZJP_samurais', ART_EFE, (.006, .035, .1), (.0, .05, .11)), ('NAS', 'NAS_yanakuna', ART_EFE, (.003, .03, .1), (.0, .04, .1)), ('SHD', 'SHD_caudales', ART, (.003, .03, .09), (.0, .03, .08)),
+             ('HSN', 'HSN_marineros', ART, (.003, .03, .09), (.0, .03, .08)), ('APF', 'APF_federados', ART, (.003, .03, .1), (.0, .04, .1)), ('ZAL', 'ZAL_obreros', ART_EFE, (.003, .03, .1), (.0, .04, .1)),
+             *((f, d, ART_EFE, (.003, .03, .1), (.0, .04, .1)) for f, d in LIBRES)) for c in ('asalto', 'antitanque', 'apoyo', 'tirador')})
+for _f, _d in LIBRES: TEXTURAS[_d] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
 TEXTURAS['FCU_contratistas'] = TEXTURAS['ZJP_samurais'] = TEXTURAS['NAS_yanakuna'] = TEXTURAS['SHD_caudales'] = TEXTURAS['HSN_marineros'] = TEXTURAS['APF_federados'] = TEXTURAS['ZAL_obreros'] = TEXTURAS['NRE_legionarios'] = TEXTURAS['ASC_automata'] = TEXTURAS['EFE_infantes'] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
 for _n, _s in dict(FCU_tanque_medio=.62, FCU_motorizada=.62, FCU_apoyo_cercano=.7, FCU_caza=.66, ZJP_tanque_medio=.78, ZJP_blindado_ligero=.78, ZJP_apoyo_cercano=.85, ZJP_caza=.85).items(): TEXTURAS[_n] = dict(sat=_s)
 for _n in ('EFE_tanque_medio', 'EFE_motorizada', 'EFE_caza', 'EFE_apoyo_cercano'): TEXTURAS[_n] = dict(vetas=9)
@@ -77,10 +97,10 @@ ART_FIJAS = {b: {p: dict(base=(None, 0, 0, 0), torre=('base', 0, 0, 0), canon=('
              dict(EFE=dict(mg=(1.18, .06), obus=(1.3, .12), aa=(1.42, 0.)), ASC=dict(mg=(1.2, .06), obus=(1.42, .05), aa=(1.5, 0.)), NRE=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.44, 0.)),
                   FCU=dict(mg=(1.2, .05), obus=(1.36, .1), aa=(1.46, 0.)), ZJP=dict(mg=(1.16, .06), obus=(1.32, .1), aa=(1.44, 0.)),
                   NAS=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.46, 0.)), SHD=dict(mg=(1.18, .06), obus=(1.36, .1), aa=(1.46, 0.)),
-                  HSN=dict(mg=(1.18, .06), obus=(1.36, .1), aa=(1.46, 0.)), APF=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.46, 0.)), ZAL=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.46, 0.))).items()}
+                  HSN=dict(mg=(1.18, .06), obus=(1.36, .1), aa=(1.46, 0.)), APF=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.46, 0.)), ZAL=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.46, 0.)), GEN=dict(mg=(1.18, .06), obus=(1.32, .1), aa=(1.44, 0.))).items()}
 # la Brigada del Martillo es la bestia de Albión: un soldado más, con su propio horneado
 OBRAS['ZAL_bestia'] = ('ZAL_martillo', 'martillo', ART_EFE, dict(desde=1, lod=((18000, 5000, 1500), (.003, .03, .1)), chico=(.0, .04, .1))); TEXTURAS['ZAL_martillo'] = dict(TEXTURAS['ZAL_obreros'], lado=1024)
 OBRAS.update({f'{b}_{p}': (f'{b}_fijas', p, a, dict(desde=1, lod=((15000, 5200, 1700), (.004, .02, .06)))) for b in ART_FIJAS for p, a in ART_FIJAS[b].items()})
-for _n in ('EFE_fijas', 'ASC_fijas', 'NRE_fijas', 'FCU_fijas', 'ZJP_fijas', 'NAS_fijas', 'SHD_fijas', 'HSN_fijas', 'APF_fijas', 'ZAL_fijas'): TEXTURAS[_n] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
-ARMAS = {'EFE_armas': ('EFE_armas', {}), 'ASC_armas': ('ASC_armas', {}), 'NRE_armas': ('NRE_armas', {}), 'FCU_armas': ('FCU_armas', {}), 'ZJP_armas': ('ZJP_armas', {}), 'NAS_armas': ('NAS_armas', {}), 'SHD_armas': ('SHD_armas', {}), 'HSN_armas': ('HSN_armas', {}), 'APF_armas': ('APF_armas', {}), 'ZAL_armas': ('ZAL_armas', {})}
+for _n in ('EFE_fijas', 'ASC_fijas', 'NRE_fijas', 'FCU_fijas', 'ZJP_fijas', 'NAS_fijas', 'SHD_fijas', 'HSN_fijas', 'APF_fijas', 'ZAL_fijas', 'GEN_fijas'): TEXTURAS[_n] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
+ARMAS = {'EFE_armas': ('EFE_armas', {}), 'ASC_armas': ('ASC_armas', {}), 'NRE_armas': ('NRE_armas', {}), 'FCU_armas': ('FCU_armas', {}), 'ZJP_armas': ('ZJP_armas', {}), 'NAS_armas': ('NAS_armas', {}), 'SHD_armas': ('SHD_armas', {}), 'HSN_armas': ('HSN_armas', {}), 'APF_armas': ('APF_armas', {}), 'ZAL_armas': ('ZAL_armas', {}), 'GEN_armas': ('GEN_armas', {})}
 for _n in ARMAS: TEXTURAS[_n] = dict(em_en_orm=True, lado=2048, q=82)

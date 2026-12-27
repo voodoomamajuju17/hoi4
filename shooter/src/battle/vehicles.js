@@ -28,6 +28,7 @@ export const VEHICLES = {
  * Qué hueso del modelo mueve cada cosa. `sabor` marca desde qué lado se toma el avance del clip de marcha.
  * alza: corrige un cañón que en el modelo descansa levantado.
  * boca / coax: huesos (o puntos sobre un hueso) por donde sale el tiro.
+ * ruedines: huesos del tren de aterrizaje que se guardan al volar; zancas: [hueso, cuánto se dobla posada]. Las naves sin tren llevan `patas` agregadas.
  * casco: lo que se mece sobre la suspensión; resorte: [dureza, freno, cuánto se inclina]. ruedas: [hueso, cuánto dobla, brazo].
  */
 
@@ -51,7 +52,7 @@ export class VehicleFactory {
   }
   modelo(team, kind) { return this.M.m[modelo(team, kind)]; }
   material(team, kind, quemado) {
-    return this.M.material(this.modelo(team, kind).tex, quemado ? QUEMADO : { de: team, chapa: true, glow: this.mat[team].userData.uGlow, luz: FACCIONES[team].piezas[kind].luz, barro: VEHICLES[kind].fly ? 0 : VEHICLES[kind].fija ? 0.5 : kind === 'tanque' ? 1.15 : kind === 'bestia' ? (['maneja', 'camina', 'fija'].includes(FACCIONES[team].bestia.tipo) ? 1.3 : 0) : 0.95 });
+    return this.M.material(this.modelo(team, kind).tex, quemado ? QUEMADO : { de: team, glow: this.mat[team].userData.uGlow, luz: FACCIONES[team].piezas[kind].luz, barro: VEHICLES[kind].fly ? 0 : VEHICLES[kind].fija ? 0.5 : kind === 'tanque' ? 1.15 : kind === 'bestia' ? (['maneja', 'camina', 'fija'].includes(FACCIONES[team].bestia.tipo) ? 1.3 : 0) : 0.95 });
   }
   tren(k, P) { return (this.patas[k] ??= patas(P.patas)); }
 }
@@ -81,7 +82,7 @@ export class Vehicle {
     this.turret = B[this.P.torre]; this.gun = B[this.P.canon];
     this._vista = { torre: new THREE.Quaternion(), canon: new THREE.Quaternion(), culata: B[this.P.culata]?.position.clone() };
     const R0 = (k) => ({ p: B[k].position.clone(), q: B[k].quaternion.clone() });
-    this._r0 = {}; for (const k of [this.P.casco, this.P.torre, this.P.gira?.[0], ...(this.P.ruedas ?? []).flatMap((w) => [w[0], w[2]]), ...(this.P.mastil ?? []), ...(this.P.tapas ?? []), ...(this.P.art ? [this.P.art[0], this.P.art[1]] : [])]) if (k) this._r0[k] = R0(k);
+    this._r0 = {}; for (const k of [this.P.casco, this.P.torre, this.P.gira?.[0], ...(this.P.ruedas ?? []).flatMap((w) => [w[0], w[2]]), ...(this.P.mastil ?? []), ...(this.P.tapas ?? []), ...(this.P.zancas ?? []).map((z) => z[0]), ...(this.P.art ? [this.P.art[0], this.P.art[1]] : [])]) if (k) this._r0[k] = R0(k);
     if (this.turret) this._vista.torre.copy(this.turret.quaternion);
     if (this.gun) this._vista.canon.copy(this.gun.quaternion);
     this.marcha = 0; this.avance = this.P.rueda ? this._avance() : 1;
@@ -361,9 +362,14 @@ export class Vehicle {
         this._pol = (this._pol ?? 0) - dt * (16 - this.alt * 1.4);
         if (this._pol < 0) { this._pol += 1; const a = Math.random() * 6.283, R = 1.6 + this.alt * 0.25; F.polvo?.(_v.set(this.pos.x + Math.cos(a) * R, this.pos.y - this.alt - 0.8, this.pos.z + Math.sin(a) * R), _f.set(Math.cos(a) * 9, 0, Math.sin(a) * 9), 1.1); }
       }
-      this.tren.position.y = this.plega * 1.05; this.tren.visible = this.plega < 0.93;
+      if (this.tren) { this.tren.position.y = this.plega * 1.05; this.tren.visible = this.plega < 0.93; }
+      this._ruedines(this.plega);
+      if (P.zancas) for (const [k, a] of P.zancas) B[k].quaternion.setFromAxisAngle(_u.set(1, 0, 0), a * (1 - this.plega) - u.z * 0.006 * this.plega).multiply(this._r0[k].q);
     }
   }
+
+  /** Tren propio del modelo: se guarda encogiéndose hacia adentro del casco. */
+  _ruedines(k) { if (this.P.ruedines) for (const n of this.P.ruedines) this.rig.b[n].scale.setScalar(Math.max(0.001, 1 - k)); }
 
   /** El casco se mece sobre las ruedas: arranques, frenadas, curvas, baches y el culatazo del cañón. */
   _suspension(dt, d) {

@@ -1,6 +1,6 @@
 # Magallanes 2100
 
-Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. Diez facciones pelean por el mapa del 2100, territorio por territorio, con infantería, tanques, exploradores, naves, aviones, armas fijas y una bestia por facción. Además se puede volar la fortaleza terrestre de cualquiera, desde adentro. Jugás contra bots, sin conexión.
+Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en el mundo del mod **2100 Meganations**. Diez facciones pelean por el mapa del 2100, territorio por territorio, y cinco pueblos libres defienden lo suyo con sus caudillos. Hay infantería, tanques, exploradores, naves, aviones, armas fijas y una bestia por facción. Además se puede volar la fortaleza terrestre de cualquiera, desde adentro. Jugás contra bots, sin conexión.
 
 ## Cómo correrlo
 
@@ -21,7 +21,7 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 - **Gloria (Roma).** La dan las bajas y los puntos tomados, y se pierde con cada punto que cae. Tres legionarios de pie y a pocos metros están en formación y se cubren (la cobertura dura unos segundos después de abrirse). A más Gloria (25, 50 y 75), más daño atajan, mejor apunta toda la tropa y más rápido toman puntos. Adentro de una fortaleza la formación ataja la cuarta parte que afuera y hay que estar más juntos. Si no siguen ganando, la Gloria se va apagando.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
 
-En la batalla suelta se eligen el bando y el rival entre las diez facciones. La campaña de Magallanes sigue siendo de Imperio contra Comuna. En una prueba se puede forzar la pareja con `?bandos=NRE,ASC`.
+En la batalla suelta se eligen el bando y el rival entre las diez facciones y los cinco pueblos libres. La campaña de Magallanes sigue siendo de Imperio contra Comuna. En una prueba se puede forzar la pareja con `?bandos=NRE,ASC`.
 
 | Mapa | Terreno |
 | --- | --- |
@@ -136,12 +136,27 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 - **Atacar gasta combustible**: uno por cada blindado, cada aviación y la unidad única.
 - **La unidad única** cuesta 7 de industria, 2 de gente y 2 de combustible. Cada facción puede tener una a la vez.
 - **La fortaleza** cuida la capital de su dueña: vale por un búnker más. Con dos de infantería en un territorio vecino se le puede dar un **golpe**: se juega el sabotaje. Si sale, cae la mitad de la guarnición y por 6 turnos no hay fortaleza. Los rivales también lo intentan con la tuya.
-- **Las anarquías** son los territorios grises: tienen una guarnición que se repone de a poco, y nunca atacan ni se mueven.
+- **Las tierras libres** son los 16 territorios rayados. Cada una es de uno de los cinco pueblos libres y tiene su caudillo. Su guarnición se repone de a poco, y nunca atacan ni se mueven.
+- **Los caudillos** pelean con los suyos cuando atacás una tierra libre. Si derrotás a uno y tomás su tierra, te quedás con 2 de cada recurso. Si cae y la tierra resiste, esa guarnición ya no se repone y no vuelve a tener jefe.
 - **Los pactos** duran 6 turnos. Se pueden romper, pero por 8 turnos nadie firma con vos.
 - **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo; la larga no tiene límite y gana el primero que llega a 18 territorios.
 - **El terreno** decide el mapa: costa, montaña, ciudad, desierto, selva, estepa o puerto. La hora y el clima cambian cada turno, y la ficha del territorio los dice antes de que ataques.
 
-Las diez facciones tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos. Sólo las anarquías usan los del Imperio recoloreados, porque arman lo que encuentran.
+Las diez facciones tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos.
+
+### Tierras libres
+
+Cinco pueblos que no son de ninguna facción. En la guerra mundial defienden sus territorios; en la batalla suelta se pueden elegir de los dos lados, en la fila de abajo. No tienen bestia ni fortaleza. Los soldados, el tanque y el vehículo liviano son de cada uno; las armas de mano y las fijas son las mismas para todos, con trapos del color de cada pueblo.
+
+| Pueblo | Dónde | Su sistema |
+| --- | --- | --- |
+| Eurasia de los Atamanes | Ucrania, Moscovia, el Volga | El peaje: en sus puntos aguantan más, y cada punto que les sacan cuesta 2 refuerzos |
+| Principados del Raj | El Indo, el Ganges, el Decán | La Leva Incontable: vuelven antes, y cada tanto llega otra aldea con refuerzos |
+| El Néyed | Arabia, Mesopotamia, Persia, el Sahel | La tormenta de arena: cada poco más de un minuto se levanta una de 20 segundos, y el rival ve menos y apunta peor |
+| Amazonia del Coronel | Amazonia, el Nordeste, San Pablo | La selva resiste: trampas alrededor de sus puntos, que pegan más con los minutos |
+| Las Tierras Sin Ley | El Yukón, Las Llanuras, Sonora | Emboscada y chatarra: el primer tiro pega más fuerte, y con lo que se rompe arreglan sus máquinas |
+
+**Los caudillos.** Cada pueblo pelea con el suyo en el campo: lleva un estandarte a la espalda, aguanta casi tres veces más que un soldado y se queda cuidando los puntos propios. Mientras vive, los que tiene cerca aguantan más, tiran mejor, corren más o se curan, según quién sea. Si cae no vuelve: los suyos pierden refuerzos y por un rato apuntan peor. Su cara, su vida y el punto donde está se ven arriba. En la batalla suelta sale el caudillo de la tierra que se parece al mapa.
 
 ### Campaña
 
@@ -307,7 +322,8 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/bestias.js`: las diez bestias: llegada, tiro, paracaidistas, brigada y bots. `src/facciones/bestias.js`: sus números y textos. `src/hud/bestias.js`: barras, avisos y marcas.
 - `src/battle/fortaleza.js`: el plano de la fortaleza, sala por sala. `src/facciones/fortalezas.js`: qué cambia en la de cada facción. `src/battle/interior.js`: su luz, puertas, carteles y casco.
 - `src/battle/estilos/<sigla>.js`: con qué está hecha por dentro cada una (materiales, muros, columnas, muebles); `formas.js` y `paneles.js` son las formas y los dibujos que comparten. `nucleos.js`: lo que se mueve en el foso y en el segundo sitio. `manas.js`: la maña de cada casa. `src/audio/casas.js`: su alarma, su núcleo y lo que se oye por los pasillos.
-- `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `ANA.js` son las anarquías, las únicas que pelean con modelos recoloreados. `derivar.js` arma una ficha a partir de otra: si trae sus propias `piezas`, usa sus propios modelos.
+- `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `ANA.js` es el nombre que tienen en el mapa todas las tierras libres juntas; `ZWE`, `ZWI`, `ZWM`, `ZWB` y `ZAN` son los cinco pueblos (`libre: true`), y `caudillos.js` dice de quién es cada tierra y quién la defiende. Una ficha puede tomar prestadas piezas de otra sigla (`presta`) y teñirlas (`tinte`): así comparten las armas `GEN` y las aeronaves `COM`. `derivar.js` arma una ficha a partir de otra: si trae sus propias `piezas`, usa sus propios modelos.
+- `src/battle/caudillos.js`: quién es el caudillo, su estandarte, lo que les da a los suyos y qué pasa cuando cae. `src/hud/caudillos.js`: su cara, su vida y sus marcas.
 - `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
 - `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
 - `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.
@@ -351,6 +367,15 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Milicia de los Pueblos Africanos | modelada de cero sobre `APF_infanteria` y `APF_marina` (`apf_federados.py`) |
 | Brigadas obreras de Albión | modeladas de cero sobre `ZAL_infanteria`, `ZAL_marina`, `ZAL_montana` y la gorra de la enciclopedia (`zal_obreros.py`) |
 | Legionarios de Roma | modelados de cero sobre `NRE_infanteria` y `NRE_montana` (`nre_legionarios.py`) |
+| Reaktor, Orda 08, Baba Yagá, Sokol | `ZWE_tanque_medio`, `ZWE_motorizada`, `ZWE_apoyo_cercano`, `ZWE_caza` |
+| Hathi, Mototaxi artillado, Garuda, Vayu | `ZWI_tanque_medio`, `ZWI_motorizada`, `ZWI_apoyo_cercano`, `ZWI_caza` |
+| Pozo Negro, Yamal | `ZWM_tanque_medio`, `ZWM_motorizada` |
+| Mapinguari, Bugre | `ZWB_tanque_medio`, `ZWB_movil` |
+| Tres en Uno, Technical | `ANARQUIA_tanque_chatarra`, `ANARQUIA_technical` |
+| Aeronaves compradas (las usan tres pueblos libres) | `COMUN_apoyo_cercano`, `COMUN_caza` |
+| Gente de los pueblos libres | modelada de cero sobre las infanterías del mod, con las piezas de `gente.py` (`zwe_atamanes.py`, `zwi_raj.py`, `zwm_neyed.py`, `zwb_amazonia.py`, `zan_sinley.py`) |
+| Armas de los pueblos libres | nuevas (`armas_gen.py` y `fijas_gen.py`) |
+| Retratos de los caudillos | los del mod, `assets/<sigla>/leaders/` |
 | Fortalezas por afuera | `<sigla>_fortaleza`, las diez |
 | Bestias | `EFE_gliptodonte`, `ASC_centinela_3`, `FCU_ala_de_obsidiana`, `HSN_leviatan`, `NAS_hijos_del_condor`, `SHD_dragon_del_canal`, `APF_kiboko`, `NRE_onagro`, `ZJP_mecha_3` |
 | Brigada del Martillo | modelada de cero sobre las brigadas obreras (`zal_martillo.py`) |
@@ -368,7 +393,7 @@ Para rehacer `public/modelos/` hace falta el mod completo (rama `claude/youthful
 
 ```bash
 cd tools/modelos
-python volcar_blend.py <mod> <volcado> ASC_tanque_medio ASC_centinela FCU_tanque_medio FCU_motorizada FCU_caza ZJP_tanque_medio ZJP_blindado_ligero ZJP_caza NAS_mecanizada NAS_motorizada NAS_apoyo_cercano NAS_caza SHD_tanque_medio SHD_tanque_ligero SHD_apoyo_cercano SHD_caza HSN_mecanizada HSN_motorizada HSN_apoyo_cercano HSN_caza APF_tanque_medio APF_kiboko APF_caza APF_apoyo_cercano ZAL_tanque_ligero ZAL_blindado_ligero ZAL_caza ZAL_apoyo_cercano
+python volcar_blend.py <mod> <volcado> ASC_tanque_medio ASC_centinela FCU_tanque_medio FCU_motorizada FCU_caza ZJP_tanque_medio ZJP_blindado_ligero ZJP_caza NAS_mecanizada NAS_motorizada NAS_apoyo_cercano NAS_caza SHD_tanque_medio SHD_tanque_ligero SHD_apoyo_cercano SHD_caza HSN_mecanizada HSN_motorizada HSN_apoyo_cercano HSN_caza APF_tanque_medio APF_kiboko APF_caza APF_apoyo_cercano ZAL_tanque_ligero ZAL_blindado_ligero ZAL_caza ZAL_apoyo_cercano ZWE_tanque_medio ZWE_motorizada ZWE_apoyo_cercano ZWE_caza ZWI_tanque_medio ZWI_motorizada ZWI_apoyo_cercano ZWI_caza ZWM_tanque_medio ZWM_motorizada ZWB_tanque_medio ZWB_movil ANARQUIA_tanque_chatarra ANARQUIA_technical COMUN_apoyo_cercano COMUN_caza
 python hornear_shooter.py <mod> asc_automata <volcado>/ASC_automata 2048 4
 python hornear_shooter.py <mod> efe_infantes <volcado>/EFE_infantes 2048 4
 python hornear_shooter.py <mod> armas_efe <volcado>/EFE_armas 2048 4
@@ -400,6 +425,13 @@ python hornear_shooter.py <mod> zal_obreros <volcado>/ZAL_obreros 2048 4
 python hornear_shooter.py <mod> zal_martillo <volcado>/ZAL_martillo 2048 4
 python hornear_shooter.py <mod> armas_zal <volcado>/ZAL_armas 2048 4
 python hornear_shooter.py <mod> fijas_zal <volcado>/ZAL_fijas 2048 4
+python hornear_shooter.py <mod> zwe_atamanes <volcado>/ZWE_atamanes 2048 4
+python hornear_shooter.py <mod> zwi_raj <volcado>/ZWI_raj 2048 4
+python hornear_shooter.py <mod> zwm_neyed <volcado>/ZWM_neyed 2048 4
+python hornear_shooter.py <mod> zwb_amazonia <volcado>/ZWB_amazonia 2048 4
+python hornear_shooter.py <mod> zan_sinley <volcado>/ZAN_sinley 2048 4
+python hornear_shooter.py <mod> armas_gen <volcado>/GEN_armas 2048 4
+python hornear_shooter.py <mod> fijas_gen <volcado>/GEN_fijas 2048 4
 python convertir.py <mod> ../../public/modelos --volcado <volcado>
 ```
 

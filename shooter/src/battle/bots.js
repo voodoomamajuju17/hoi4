@@ -120,7 +120,7 @@ export class Bot {
     // blanco
     const veh = this.vehicle, art = veh && this.asiento ? veh.art : null;
     if (veh && this.asiento && !veh.def.puestos[this.asiento].arma) { this.target = null; return; }
-    const range = veh ? (veh.def.avion ? 300 : veh.def.fly ? 210 : veh.kind === 'aa' ? 200 : 170) : BOT_GUNS[this.cls].range * w.world.sight;
+    const range = veh ? (veh.def.avion ? 300 : veh.def.fly ? 210 : veh.kind === 'aa' ? 200 : 170) : BOT_GUNS[this.cls].range * w.world.sight * (1 - w.sis[this.enemy].tapa());
     const from = art ? veh.ojoArt(_a) : veh ? _a.copy(veh.pos).setY(veh.pos.y + veh.def.eye) : this.eye(_a);
     const cand = [];
     const fwdYaw = art ? art.yaw : veh ? (veh.def.fly ? veh.yaw : veh.turretYaw) : this.yaw;
@@ -191,7 +191,7 @@ export class Bot {
 
   _act(dt) {
     const w = this.war, nav = w.world.nav, sq = this.squad, gun = BOT_GUNS[this.cls];
-    const sk = w.niveles[this.team], over = w.errorDe(this.team);
+    const sk = w.niveles[this.team], over = Math.max(0, w.errorDe(this.team) - (this.aura === 'punteria' ? 0.2 : 0));
     const bio = w.sis[this.team].cura;
     this.regenT += dt;
     if (this.regenT > 5 && this.hp < 100) this.hp = Math.min(100, this.hp + dt * (7 + (bio >= 2 ? 8 : 0) + (bio >= 3 ? 10 : 0)));
@@ -211,8 +211,8 @@ export class Bot {
     this.sprinting = false; this.crouched = false;
     const C = this.cub, salto = (this.saltoT = (this.saltoT ?? 0) - dt) > 0 ? this.salto : atropello(this);
     if (salto && this.saltoT <= 0) { this.salto = salto; this.saltoT = 0.6; }
-    let U = this.subeA; if (U && (!U.alive || U.team !== this.team || w.time > this.subeFin || w._plaza(U) < 0 || !w._enTierra(U))) U = this.subeA = null;
-    if (!this.quiere && !C && !J && !U && !(sq.mia && sq.orden.tipo !== 'libre' && sq.goal === 'yo') && (this.quiere = buscarPuesto(this))) this.quiereT = 0;
+    let U = this.subeA; if (U && (this.caudillo || !U.alive || U.team !== this.team || w.time > this.subeFin || w._plaza(U) < 0 || !w._enTierra(U))) U = this.subeA = null;
+    if (!this.quiere && !this.caudillo && !C && !J && !U && !(sq.mia && sq.orden.tipo !== 'libre' && sq.goal === 'yo') && (this.quiere = buscarPuesto(this))) this.quiereT = 0;
     // la carga manda: el que la agarra, la planta o la desarma sigue derecho salvo que tenga a alguien encima
     const dJ = J ? Math.hypot(J.x - this.pos.x, J.z - this.pos.z) : 0, hace = J && dJ < (cura && !J.campo ? 24 : 14) && (J.ya || dJ < 1.2 || !engaged || dT > 13);
     if (cura && J.ya) { this.cub = null; this.avanzaT = w.time + 0.5; }
@@ -276,7 +276,7 @@ export class Bot {
       }
       const f = Math.min(1, d / 0.5 + 0.25); mx *= f; mz *= f;
     }
-    speed *= this.stand * (this.reloadT > 0 ? 0.85 : 1) * (w.sab ? w.manaVel(this) : 1);
+    speed *= this.stand * (this.reloadT > 0 ? 0.85 : 1) * (w.sab ? w.manaVel(this) : 1) * w.paso(this);
     caminar(this, dt, mx, mz, speed, clave);
     this.pos.y = damp(this.pos.y, w.world.floor(this.pos.x, this.pos.z), 16, dt);
 

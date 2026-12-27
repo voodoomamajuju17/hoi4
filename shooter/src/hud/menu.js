@@ -1,7 +1,7 @@
 import { MAPS } from '../battle/maps.js';
 import { CIELOS, cieloPara } from '../battle/cielos.js';
 import { SKILL } from '../battle/bots.js';
-import { FACCIONES, ORDEN, PRINCIPALES, bandos } from '../facciones/index.js';
+import { FACCIONES, LIBRES, ORDEN, PRINCIPALES, bandos } from '../facciones/index.js';
 import { FORTALEZAS } from '../facciones/fortalezas.js';
 import { MANAS } from '../battle/manas.js';
 import { cuantas, refuerzos, chance } from '../battle/ejercito.js';
@@ -14,7 +14,7 @@ import { el, esc, segmenta, store } from './util.js';
 /** La campaña es del Imperio y la Comuna. */
 const DE_CAMPANA = ['EFE', 'ASC'];
 /** «Imperio», «Roma», «Alta Mar»: para donde no entra el nombre entero. */
-export const corto = (t) => FACCIONES[t].pais.replace(/^(el|la|las) /, '');
+export const corto = (t) => FACCIONES[t].corto ?? FACCIONES[t].pais.replace(/^(el|la|los|las) /, '');
 export const retrato = (t) => `arte/${t}.webp`;
 export const foto = (m) => `arte/${m}.webp`;
 
@@ -27,7 +27,7 @@ const CONSEJOS = ['Un toque de Z manda a tu escuadrón adonde mirás. Mantenida,
 
 export const HUDMENU = {
   _menuDom() {
-    const lista = (c, id) => `<div class="sides">${PRINCIPALES.map((t) => `<button class="${c}" data-t="${t}" title="${FACCIONES[t].name}">${FACCIONES[t].icono}<b>${corto(t)}</b></button>`).join('')}</div><div class="ficha" id="${id}"></div>`;
+    const fila = (c, L) => `<div class="sides">${L.map((t) => `<button class="${c}" data-t="${t}" title="${FACCIONES[t].name}">${FACCIONES[t].icono}<b>${corto(t)}</b></button>`).join('')}</div>`, lista = (c, id) => `${fila(c, PRINCIPALES)}<div class="libs"><h3>Tierras libres</h3>${fila(c, LIBRES)}</div><div class="ficha" id="${id}"></div>`;
     return `<section id="menu" class="scr"><header class="barra"><h1>Magallanes 2100</h1>
         <nav class="pest"><button id="mMundo">Guerra mundial</button><button id="mCamp">Campaña</button><button id="mSuelta">Batalla suelta</button></nav>
         <button id="carta" class="carta" title="Rangos y armería"></button><button id="bOpc" class="ib">${icono('engranaje')}Opciones</button></header>
@@ -99,14 +99,15 @@ export const HUDMENU = {
   /** Elige bando y rival para la batalla suelta. Los modelos que falten empiezan a bajar ya. */
   _elige(team, rival) {
     const S = this.sel;
-    if (this.modo !== 'suelta') { S.team = team; if (S.rival === team) S.rival = ORDEN.find((t) => t !== team); }
+    if (this.modo !== 'suelta') { S.team = team; if (S.rival === team) S.rival = PRINCIPALES.find((t) => t !== team); }
     else { S.team = team; S.rival = rival; }
     store.set('team', S.team); store.set('rival', S.rival);
+    if (S.map === 'fortaleza' && !this._fuerte()) return this._pickMap(MAPS[0].id);   // los pueblos libres no tienen fortaleza
     this._menuSync();
     this.ctx.config.modelos.then((M) => M.traer([S.team, S.rival].filter((t) => !M.tiene(t)))).catch(() => {});
   },
   /** De quién es la fortaleza en la batalla suelta: la tuya (defendés) o la del rival (la vas a volar). */
-  _fuerte(dos = [this.sel.team, this.sel.rival]) { return this.sel.fort === 'mia' ? dos[0] : dos[1]; },
+  _fuerte(dos = [this.sel.team, this.sel.rival]) { const [a, b] = this.sel.fort === 'mia' ? dos : [dos[1], dos[0]]; return FORTALEZAS[a] ? a : FORTALEZAS[b] ? b : null; },
   /** El bando elegido en el menú, según el modo. */
   _miBando() { const t = this.sel.team; return this.modo === 'mundo' && this.G ? this.G.yo : this.modo !== 'camp' ? t : this.C ? this.C.team : DE_CAMPANA.includes(t) ? t : 'EFE'; },
 
@@ -124,10 +125,10 @@ export const HUDMENU = {
     document.querySelectorAll('.side').forEach((b) => { const c = this.modo === 'camp'; b.hidden = c && !DE_CAMPANA.includes(b.dataset.t); b.setAttribute('aria-pressed', b.dataset.t === mio); });
     document.querySelectorAll('.riv').forEach((b) => { b.disabled = b.dataset.t === mio; b.setAttribute('aria-pressed', b.dataset.t === S.rival); });
     $('bBando').hidden = viva; $('contra').hidden = !suelta; $('bOpts').hidden = viva; $('lE').hidden = !suelta || S.map === 'fortaleza'; $('lC').hidden = !suelta || S.map === 'fortaleza'; $('lF').hidden = !suelta || S.map !== 'fortaleza';
-    if (!$('lF').hidden) { const [a, b] = [S.team, S.rival].map((t) => FORTALEZAS[t].n); $('oF').innerHTML = `<option value="suya">Volar la ${b}</option><option value="mia">Defender la ${a}</option>`; $('oF').value = S.fort; $('oF').ve(); }
+    if (!$('lF').hidden) { const [a, b] = [S.team, S.rival].map((t) => FORTALEZAS[t]?.n); $('oF').innerHTML = `${b ? `<option value="suya">Volar la ${b}</option>` : ''}${a ? `<option value="mia">Defender la ${a}</option>` : ''}`; $('oF').value = this._fuerte() === S.team ? 'mia' : 'suya'; $('oF').ve(); }
     const ficha = (t) => `<b style="color:${FACCIONES[t].claro}">${FACCIONES[t].name}</b><p>${FACCIONES[t].lema}</p>`; $('lema').innerHTML = ficha(mio); $('lemaB').innerHTML = ficha(S.rival); this._viste(mio);
     this._retrato($('rA'), mio); this._retrato($('rB'), suelta ? S.rival : this.modo === 'camp' ? (mio === 'EFE' ? 'ASC' : 'EFE') : null);
-    document.querySelectorAll('.map').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === S.map));
+    document.querySelectorAll('.map').forEach((b) => { b.disabled = b.dataset.m === 'fortaleza' && !this._fuerte(); b.setAttribute('aria-pressed', b.dataset.m === S.map); });
     this._menuCamp(); this._menuMundo(); this._armTarjeta(); this._ejerVe(); this._resumen();
   },
   /** La fortaleza elegida, con su maña. */

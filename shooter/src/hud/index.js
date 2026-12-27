@@ -8,6 +8,7 @@ import { EQUIPO } from '../battle/arsenal.js';
 import { CIELOS, cieloPara } from '../battle/cielos.js';
 import { HUDSAB } from './sabotaje.js';
 import { HUDBESTIAS } from './bestias.js';
+import { HUDCAUDILLOS } from './caudillos.js';
 import { HUDESC } from './escuadron.js';
 import { HUDCAMP } from './campana.js';
 import { HUDARM } from './armeria.js';
@@ -56,7 +57,7 @@ export class HudSystem {
     this.ui.append(
       el(`<div id="hud"><div id="scope"></div><div id="ciega"></div>
         <div id="top"><div class="t"><div class="lad"><span class="tk" id="tkY"></span><div class="b"><i></i></div></div><div id="flags"></div><div class="lad"><span class="tk" id="tkR"></span><div class="b"><i></i></div></div></div>
-          <div id="eco"></div><div id="bes" hidden></div></div>
+          <div id="eco"></div><div id="bes" hidden></div><div id="cau" hidden></div></div>
         <div id="reloj" hidden><b></b><span></span><em></em></div>
         <div id="cap" hidden><i class="hx"></i><div><span></span><div class="b"><i></i></div></div><em></em></div>
         <div id="banner"></div><div id="feed"></div>
@@ -91,6 +92,7 @@ export class HudSystem {
       if (owner) this.ctx.get('audio').ui?.(mine ? 'kill' : 'damage', 0.6);
     });
     ev.on('war:bestia', (e) => this._besAviso(e));
+    ev.on('war:caudillo', (e) => this._cauAviso(e));
     ev.on('war:bomba', (e) => this._sabAviso(e));
     ev.on('war:mana', (e) => this._manaAviso(e));
     ev.on('war:radio', (e) => this._radio(e));
@@ -98,7 +100,7 @@ export class HudSystem {
     ev.on('war:sistema', ({ team, titulo, texto }) => this._live() && this.banner(titulo, texto, team));
     ev.on('war:died', () => { this._diedT = 0; });
     ev.on('war:end', (o) => { if (this.attract) return; this._endT = W.cine ? (o.winner === W.sab?.ataca ? 11.5 : 8) : 3.2; this._endO = o; if (W.cine) { this.show('cine'); this.banner(this._sabFinal(o).titulo, '', o.winner); this._bT = 5; } });
-    ev.on('war:start', () => { this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this._tkM = {}; this._tT = 0; for (const k of ['banner', 'tips', 'radio']) this.$(k).style.opacity = 0; this._flagsDom(); this._sisDom(); this._besDom(); this._mapImg = null; });
+    ev.on('war:start', () => { this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this._tkM = {}; this._tT = 0; for (const k of ['banner', 'tips', 'radio']) this.$(k).style.opacity = 0; this._flagsDom(); this._sisDom(); this._besDom(); this._cauDom(); this._mapImg = null; });
     ev.on('war:vehicle', ({ v, on }) => { if (!on) { this._tT = 0; this.$('tips').style.opacity = 0; return; } if (this.touch) return; this.$('tips').innerHTML = teclas(ayuda(v, W.me.asiento)); this.$('tips').style.opacity = 1; this._tT = 9; });
     document.addEventListener('pointerlockchange', () => {
       const locked = !!document.pointerLockElement;
@@ -188,7 +190,7 @@ export class HudSystem {
 
   /* =========================================================== avisos */
 
-  banner(t, sub, team) { const b = this.$('banner'); b.innerHTML = `<b>${esc(t)}</b>` + (sub ? `<small>${esc(sub)}</small>` : ''); b.style.setProperty('--c', team ? COL[team] : '#ffffff'); b.style.opacity = 1; this._bT = 3.6; }
+  banner(t, sub, team, foto) { const b = this.$('banner'); b.innerHTML = `${foto ? `<img src="${foto}" alt="">` : ''}<b>${esc(t)}</b>` + (sub ? `<small>${esc(sub)}</small>` : ''); b.style.setProperty('--c', team ? COL[team] : '#ffffff'); b.style.opacity = 1; this._bT = 3.6; }
   note({ text, pts, who }) {
     const d = el(`<div>${esc(text)}${who ? ` <span>${esc(who)}</span>` : ''}${pts ? `<b>${esc(pts)}</b>` : ''}</div>`);
     this.$('notes').prepend(d); this.notes.push({ d, t: 2.6 });
@@ -246,7 +248,7 @@ export class HudSystem {
 
   _hud(dt) {
     const W = this.war, me = W.me, $ = this.$;
-    const [O, E] = bandos(), yo = me.team; this._sabReloj(); this._besVe(); this._escPanel(); this._caidoVe();
+    const [O, E] = bandos(), yo = me.team; this._sabReloj(); this._besVe(); this._cauVe(); this._escPanel(); this._caidoVe();
     for (const [t, id] of [[yo, 'tkY'], [other(yo), 'tkR']]) { const inf = W.sab && t !== W.sab.ataca, n = W.tickets[t], M = (this._tkM[t] = Math.max(this._tkM[t] ?? 1, n)); this._set($(id), inf ? '∞' : n); this._ancho($(id).nextElementSibling.firstElementChild, inf ? 1 : n / M); }
     for (const f of W.flags) {
       const i = f.dom.firstElementChild, p = Math.abs(f.prog), t = f.prog > 0 ? O : E, k = `${Math.round(p * 50)}${t}${f.owner ?? ''}`;
@@ -368,7 +370,7 @@ export class HudSystem {
       g.fillStyle = '#fff'; g.font = `700 ${r * 1.4}px "Saira Condensed",sans-serif`; g.fillText(f.id, x, y + 1);
       if (big) { g.font = `500 ${17 * u}px Saira,sans-serif`; g.lineWidth = 4 * u; g.strokeStyle = 'rgba(0,0,0,.75)'; const yy = y + r + 12 * u; g.strokeText(f.name, clamp(x, 80 * u, n - 80 * u), yy); g.fillText(f.name, clamp(x, 80 * u, n - 80 * u), yy); }
     }
-    this._sabMapa(g, X, Y, u, n, big); this._besMapa(g, X, Y, u, n); this._escMapa(g, X, Y, u, tri);
+    this._sabMapa(g, X, Y, u, n, big); this._besMapa(g, X, Y, u, n); this._cauMapa(g, X, Y, u); this._escMapa(g, X, Y, u, tri);
     if (big) {
       const o = W.spawnOptions().find((q) => q.id === this.sel.spawn);
       if (o && this.screen === 'deploy') { const x = X(o.x), y = Y(o.z); g.strokeStyle = '#f0b45a'; g.lineWidth = 4 * u; g.beginPath(); g.arc(x, y, 24 * u, 0, 7); g.stroke(); }
@@ -402,7 +404,7 @@ export class HudSystem {
       g.fillStyle = '#fff'; g.font = '700 16px "Saira Condensed",sans-serif'; g.fillText(f.id, p.x, p.y + 1);
       g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(Math.round(d) + ' m', p.x, p.y + r + 10); g.shadowBlur = 0;
     }
-    g.globalAlpha = 1; this._sabMarcas(g, proj, w, h); this._besMarcas(g, w, h, cam, proj); this._escMarcas(g, proj, w, h);
+    g.globalAlpha = 1; this._sabMarcas(g, proj, w, h); this._besMarcas(g, w, h, cam, proj); this._cauMarcas(g, w, h, cam, proj); this._escMarcas(g, proj, w, h);
     // aliados y marcados; de los aliados, el nombre del que más cerca está de la mira
     let cerca = null;
     for (const s of W.soldiers) {
@@ -571,4 +573,4 @@ export class HudSystem {
   }
 }
 
-for (const M of [HUDSAB, HUDESC, HUDCAMP, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO, HUDBESTIAS, HUDMENU, HUDPANT]) for (const k of Object.keys(M)) { if (k in HudSystem.prototype) throw new Error(`Método repetido en la interfaz: ${k}`); HudSystem.prototype[k] = M[k]; }
+for (const M of [HUDSAB, HUDESC, HUDCAMP, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO, HUDBESTIAS, HUDCAUDILLOS, HUDMENU, HUDPANT]) for (const k of Object.keys(M)) { if (k in HudSystem.prototype) throw new Error(`Método repetido en la interfaz: ${k}`); HudSystem.prototype[k] = M[k]; }

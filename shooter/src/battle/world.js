@@ -323,14 +323,15 @@ attribute vec4 aOff; attribute float aTip; uniform vec3 uCam; uniform float uTim
 
   /** Lo que cae o vuela alrededor de la cámara. Bajo techo se corre hacia afuera (uCub). */
   _weather(tipo, map, noche) {
-    this._wx = null; if (noche && map.luci && !tipo) tipo = 'luci'; this.tipoWx = tipo;
-    const T = CAIDA[tipo]; if (!T) return;
-    const low = this.ctx.config.quality === 'low' && T.n > 6000 ? 0.7 : 1, n = Math.round(T.n * low), R = T.R ?? 24;
+    if (noche && map.luci && !tipo) tipo = 'luci'; this.tipoWx = tipo; this._tor = null; this._wx = CAIDA[tipo] ? this._caida(tipo, noche).U : null;
+  }
+  _caida(tipo, noche = false) {
+    const T = CAIDA[tipo], low = this.ctx.config.quality === 'low' && T.n > 6000 ? 0.7 : 1, n = Math.round(T.n * low), R = T.R ?? 24;
     const p = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i++) p[i] = Math.random() * R * 2;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    const U = (this._wx = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uCub: { value: 0 }, uCol: { value: new THREE.Color(...T.col) } });
+    const U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uCub: { value: 0 }, uK: { value: 1 }, uCol: { value: new THREE.Color(...T.col) } };
     if (T.dia && !noche) U.uCol.value.multiplyScalar(T.dia);
     const m = new THREE.ShaderMaterial({
       uniforms: U, transparent: true, depthWrite: false,
@@ -339,12 +340,19 @@ void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${T.v});
  vec3 q=position+v*uTime+vec3(sin(uTime*1.3+position.y),${T.sube ? 'sin(uTime*.7+position.x*3.)*2.' : '0.'},cos(uTime*1.1+position.x))*${T.baila ?? '.5'};
  q=mod(q-uCam,2.*R)-R+uCam; vec4 mv=viewMatrix*vec4(q,1.); float d=length(mv.xyz);
  vA=(1.-smoothstep(R*.6,R,d))*smoothstep(.5+uCub,2.+uCub*1.4,d)${T.late ? '*(.5+.5*sin(uTime*3.+position.z*40.))' : ''}; gl_PointSize=clamp(${T.tam}/d,${T.min ?? '1.2'},${T.max ?? '7.'}); gl_Position=projectionMatrix*mv; }`,
-      fragmentShader: `uniform vec3 uCol; varying float vA; void main(){ vec2 c=gl_PointCoord-.5; ${T.forma ?? 'float a=smoothstep(.5,.15,length(c));'} a*=vA*${T.alfa}; if(a<.01) discard; gl_FragColor=vec4(uCol,a); }`,
+      fragmentShader: `uniform vec3 uCol; uniform float uK; varying float vA; void main(){ vec2 c=gl_PointCoord-.5; ${T.forma ?? 'float a=smoothstep(.5,.15,length(c));'} a*=vA*uK*${T.alfa}; if(a<.01) discard; gl_FragColor=vec4(uCol,a); }`,
     });
     const pts = new THREE.Points(g, m);
     pts.frustumCulled = false;
     pts.renderOrder = 5;
-    this.root.add(pts);
+    this.root.add(pts); return { U, pts };
+  }
+  /** Tormenta de arena en plena batalla (la levanta el Néyed): `k` de 0 a 1. Espesa la niebla de siempre y suma arena volando. */
+  tormentaArena(k) {
+    if (!this.root || (!k && !this._tor)) return; const sky = this.ctx.get('sky'), F = sky.fog;
+    this._tor ??= { ...this._caida('arena'), k: 0, s: F.scatter, e: F.extinction, h: F.heightScale }; const Q = this._tor; Q.k = k; Q.U.uK.value = k; Q.pts.visible = k > 0.02;
+    F.scatter = Q.s + 0.03 * k; F.extinction = Q.e + 0.0125 * k; F.heightScale = Q.h + (42 - Q.h) * Math.max(0, k); sky._applyFog(); const A = this.ctx.get('audio'); if (Math.abs(k - (Q.a ?? 0)) > 0.2 || (!k && Q.a)) { Q.a = k; A.ambience?.lugar?.({ ...A._lugar, arena: Math.max(k * 1.4, A._lugar?.arena ?? 0) }); }
+    if (!k) { F.scatter = Q.s; F.extinction = Q.e; F.heightScale = Q.h; sky._applyFog(); }
   }
 
   _lights(kit) {
@@ -371,6 +379,7 @@ void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${T.v});
       if ((this._cubT = (this._cubT ?? 0) - dt) <= 0) { this._cubT = 0.25; const P = ctx.get('physics'); this._cub = P.raycastAny(_arr.copy(cam), _sube, 14, P.MASK.WORLD) ? 1 : 0; }
       this._wx.uCub.value += ((this._cub ? 4.5 : 0) - this._wx.uCub.value) * Math.min(1, dt * 5);
     }
+    if (this._tor?.k) { this._tor.U.uCam.value.copy(cam); this._tor.U.uTime.value = t; }
     if (this.root && (this._detT = (this._detT ?? 0) - dt) <= 0) {
       this._detT = 0.3;
       const R = { low: 28, medium: 50, high: 80 }[ctx.config.quality] ?? 120, k = Math.tan((ctx.camera.fov * Math.PI) / 360) / 0.7;
