@@ -37,8 +37,8 @@ export const ZAL = derivar(EFE, {
   /** La Rotura: se junta rompiendo cosas; al llenarse, 12 segundos en que las máquinas del rival fallan. */
   sistema: (war, t) => ({
     value: 0, hasta: -1, marcas: [], get rota() { return this.hasta > war.time; },
-    pega(o) { return o.isVehicle || o.def ? (this.rota ? 1.32 : 1.1) : o.maquina ? (this.rota ? 1.24 : 1.08) : 1; }, estorba() { return this.rota ? 0.35 : 0; },
-    baja(m, por) { if (por?.team === t) this.value += 26 / war.size; },
+    pega(o) { return o.isVehicle || o.def ? (this.rota ? 1.25 : 1.05) : o.maquina ? (this.rota ? 1.18 : 1.04) : 1; }, estorba() { return this.rota ? 0.28 : 0; },
+    baja(m, por) { if (por?.team === t) this.value += 22 / war.size; },
     paso(dt) {
       const r = this.rota; if (r !== this.era) { this.era = r; war.brilla(t, r ? 3.4 : 1, r ? 3.4 : 1, r ? 2.6 : 1.4); } if (r) return;
       this.value += 0.55 * dt; if (this.value < 100) return; this.value = 0; this.hasta = war.time + 12;

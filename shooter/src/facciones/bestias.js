@@ -41,7 +41,7 @@ export const BESTIAS = {
     uni: 'Un acorazado frente a la costa que tira cada veinte segundos. Tierra adentro, ocho andanadas',
     def: { hp: 6500, hx: 12, hz: 42, hy: 9, eye: 14, armor: { bullet: 0.01, cannon: 0.3, blast: 0.8 }, turret: 0.35 },
     piezas: { torre: 'turret', canon: 'elevation', retros: ['recoil0', 'recoil1'], retro: 2.4, boca: [['recoil0', 0, 0.2, -28.6], ['recoil1', 0, 0.2, -28.6]], mira: ['turret', 0, 6, 0], radar: 'radar' },
-    fuego: { cada: 20, T: { n: 4, r: 10, dano: 300, radio: 11.5, pausa: [0.5, 0.4], how: 'Leviatán', t: 4.5, vel: 85 } },
+    fuego: { cada: 20, T: { n: 4, r: 10, dano: 300, radio: 13, pausa: [0.5, 0.4], how: 'Leviatán', t: 4.5, vel: 85 } },
   },
   SHD: {
     n: 'Dragón del Canal', tipo: 'fija', que: 'Carga un solo tiro, y es una catástrofe. Abrí el mapa de mando para elegirle el blanco.', contra: 'Un solo tiro enorme cada cuarenta segundos. Se ve dónde va a caer: hay que correr. O ir a romperlo.',

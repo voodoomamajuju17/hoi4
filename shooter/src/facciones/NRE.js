@@ -9,7 +9,7 @@ const COGNOMEN = ['Varrón', 'Longino', 'Cicuta', 'Serrano', 'Corvino', 'Galba',
  * después de abrirse, para que valga en el tiroteo), cuánto afirma el pulso de toda la tropa y cuánto apura la toma de puntos. `merma` es la
  * parte de lo ganado que se va por segundo: para quedarse arriba hay que seguir ganando.
  */
-export const GLORIA = { ataja: [0.2, 0.27, 0.34, 0.4], pulso: [0.94, 0.89, 0.84, 0.78], captura: [1, 1.1, 1.2, 1.3], junto: 12, hacen: 3, dura: 6, toma: 9, pierde: 9, baja: 11, merma: 0.005 };
+export const GLORIA = { ataja: [0.23, 0.3, 0.37, 0.43], pulso: [0.9, 0.86, 0.81, 0.76], captura: [1, 1.1, 1.2, 1.3], junto: 12, hacen: 3, dura: 6, toma: 9, pierde: 9, baja: 11, merma: 0.005 };
 const TITULOS = ['', 'Ovación', 'Triunfo', 'Gloria Eterna'];
 
 export const NRE = {

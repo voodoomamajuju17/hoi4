@@ -37,7 +37,7 @@ export const HSN = derivar(EFE, {
   },
   /** Red de Nodos: puntos seguidos en la mano. */
   sistema: (war, t) => ({
-    n: 0, marcas: [0.333, 0.667], get captura() { return 1 + 0.13 * Math.min(4, this.n); }, get cura() { return this.n >= 3 ? 1 : 0; }, get pulso() { return 0.97 - 0.03 * Math.min(4, this.n); }, get dispersion() { return 0.98 - 0.02 * Math.min(4, this.n); },
+    n: 0, marcas: [0.333, 0.667], get captura() { return 1 + 0.16 * Math.min(4, this.n); }, get cura() { return this.n >= 3 ? 1 : 0; }, get pulso() { return 0.94 - 0.03 * Math.min(4, this.n); }, get dispersion() { return 0.96 - 0.03 * Math.min(4, this.n); },
     paso() { const n = war.held[t]; if (n === this.n) return; const sube = n > this.n; this.n = n; war.brilla(t, 1 + n * 0.3, 1 + n * 0.3, 1 + n * 0.25); if (sube && n === 3 && !this.dijo) { this.dijo = 1; war.anuncia(t, 'Red completa', war.me.team === t ? 'Tres nodos unidos: la tropa se cura sola' : 'Alta Mar unió tres puntos y su tropa se cura sola'); } },
     barra() { return { texto: `Red: ${this.n} ${this.n === 1 ? 'nodo' : 'nodos'}`, k: clamp01(this.n / 3) }; },
     pista: (f, d, a) => (d === t ? 'Un nodo más para Alta Mar' : a === t ? 'Alta Mar pierde un nodo' : null),
