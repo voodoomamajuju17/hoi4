@@ -18,7 +18,7 @@ npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css,
 - Estas son las reglas de conquista, el modo de los siete mapas abiertos. Cinco puntos por mapa. Se toman parándose cerca, y sirven para salir de nuevo.
 - Cada bando arranca con 250 refuerzos, o con los que dé su ejército. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 9 y 16 minutos.
 - **Bioacero (Imperio).** Crece solo de a poco, y mucho más rápido con el vivero. A los 5, 10 y 15 la tropa gana blindaje (8, 13 y 18 %), y desde 10 también se cura sola.
-- **Gloria (Roma).** La dan las bajas y los puntos tomados, y se pierde con cada punto que cae. Tres legionarios de pie y a pocos metros están en formación y se cubren (la cobertura dura unos segundos después de abrirse). A más Gloria (25, 50 y 75), más daño atajan, mejor apunta toda la tropa y más rápido toman puntos. Si no siguen ganando, la Gloria se va apagando.
+- **Gloria (Roma).** La dan las bajas y los puntos tomados, y se pierde con cada punto que cae. Tres legionarios de pie y a pocos metros están en formación y se cubren (la cobertura dura unos segundos después de abrirse). A más Gloria (25, 50 y 75), más daño atajan, mejor apunta toda la tropa y más rápido toman puntos. Adentro de una fortaleza la formación ataja poco más de la mitad y hay que estar más juntos. Si no siguen ganando, la Gloria se va apagando.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
 
 En la batalla suelta se eligen el bando y el rival entre las diez facciones. La campaña de Magallanes sigue siendo de Imperio contra Comuna. En una prueba se puede forzar la pareja con `?bandos=NRE,ASC`.
@@ -56,7 +56,7 @@ El plano es el mismo para las diez; todo lo demás es de la casa: muros, pisos, 
 | Monopoly (Unión) | Vidrio, mármol negro y pantallas | La cinta de cotizaciones | **Seguridad contratada**: cuatro torretas de techo, que se rompen |
 | Kraken (Alta Mar) | Casco de barco: contenedores, ojos de buey, cubierta | Algo vivo en una columna de agua | **Mamparos estancos**: las puertas hacen esperar al que ataca |
 | Gran Zimbabue (Pueblos Africanos) | Barro, piedra seca, telas, un baobab | Una torre cónica con fuego | **Tambores de guerra**: con la carga armada, todos vuelven y corren más |
-| Castrum (Roma) | Mármol, rojo pompeyano, águilas | La llama sagrada en su templo | **Guardia pretoriana**: uno de cada tres aguanta casi el doble |
+| Castrum (Roma) | Mármol, rojo pompeyano, águilas | La llama sagrada en su templo | **Guardia pretoriana**: uno de cada tres aguanta la mitad más |
 | Stonehenge (Albión) | Ladrillo, roble, bronce y caños | Una caldera con dos volantes | **Purga de calderas**: vapor que quema y tapa la vista |
 | Taishan (Directorio) | Hormigón, jade, laca roja y agua | Una presa con sus turbinas | **Esclusas**: se inunda el piso de abajo y el que ataca va más lento |
 | Daibutsu (Shogunato) | Madera, papel, laca y neón | Un sol de neón bajo una campana | **Apagón**: el que ataca apunta peor, y la casa lo ve igual |

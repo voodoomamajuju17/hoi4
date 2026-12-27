@@ -10,12 +10,12 @@ import { cadaNucleo } from '../audio/casas.js';
  */
 export const MANAS = {
   ASC: { n: 'Mil ojos', d: 'Las cámaras marcan a los que atacan cada ocho segundos.', k: 1.06 },
-  EFE: { n: 'Paredes vivas', d: 'La fortaleza cura a los suyos: a los dos segundos sin recibir un tiro ya se recuperan.', k: 1.1 },
-  NAS: { n: 'Espejos del sol', d: 'Cada tanto los espejos apuntan al foso y encandilan al que ataca. No mires al sol.', cada: 34, dura: 5, k: 0.97 },
+  EFE: { n: 'Paredes vivas', d: 'La fortaleza cura a los suyos: a los dos segundos sin recibir un tiro ya se recuperan.', k: 1.2 },
+  NAS: { n: 'Espejos del sol', d: 'Cada tanto los espejos apuntan al foso y encandilan al que ataca. No mires al sol.', cada: 34, dura: 5, k: 1.04 },
   FCU: { n: 'Seguridad contratada', d: 'Cuatro torretas de techo cuidan los accesos. Se rompen a tiros, y al rato mandan otra.', k: 1.0 },
   HSN: { n: 'Mamparos estancos', d: 'Las compuertas hacen esperar al que ataca. A los de la casa les abren enseguida.', k: 1.04 },
   APF: { n: 'Tambores de guerra', d: 'Si arman la carga suenan los tambores: todos los de la casa vuelven enseguida y corren más.', dura: 14, k: 0.96 },
-  NRE: { n: 'Guardia pretoriana', d: 'Uno de cada tres defensores es pretoriano y aguanta casi el doble.', k: 1.13 },
+  NRE: { n: 'Guardia pretoriana', d: 'Uno de cada tres defensores es pretoriano y aguanta la mitad más.', k: 1.13 },
   ZAL: { n: 'Purga de calderas', d: 'Los caños largan vapor donde se junta el que ataca: quema y no deja ver.', cada: 17, dura: 4.5, k: 0.97 },
   SHD: { n: 'Esclusas', d: 'Cada tanto se inunda el piso de abajo y el que ataca avanza más lento.', cada: 40, dura: 15, k: 1.08 },
   ZJP: { n: 'Apagón', d: 'Cada tanto cortan la luz: el que ataca apunta peor, y los de la casa lo ven igual.', cada: 40, dura: 11, k: 1.06 },
@@ -86,7 +86,7 @@ export const MANIAS = {
     if (on && M.D.cada && !M.act) { if (!M.avisado && this.time > M.prox - 2) { M.avisado = true; if (t !== 'ZAL') this._manaAvisa('aviso'); } if (this.time > M.prox) this._manaArranca(); }
     M.k += ((M.act ? 1 : 0) - M.k) * Math.min(1, dt * (t === 'ZJP' ? 7 : 1.1));
     if (on && t === 'EFE') { const me = this.me; for (const s of this.soldiers) if (s.team === t && s.alive) { if (s.isBot) { if (s.regenT > 2 && s.hp < 100) s.hp = Math.min(100, s.hp + 16 * dt); } else if (this.time - me.golpeT > 2) { const h = this.player.health; if (!h.dead && h.value < h.max) h.value = Math.min(h.max, h.value + 14 * dt); } } }
-    if ((M.curaT -= dt) < 0) { M.curaT = 0.5; if (t === 'NRE') for (const s of this.soldiers) if (s.guardia) s.dura = on ? 0.56 : undefined; if (t === 'ZJP' && M.act) for (const s of this.soldiers) if (s.alive && s.team !== t) s.spotted = Math.max(s.spotted ?? 0, this.time + 0.8); }
+    if ((M.curaT -= dt) < 0) { M.curaT = 0.5; if (t === 'NRE') for (const s of this.soldiers) if (s.guardia) s.dura = on ? 0.67 : undefined; if (t === 'ZJP' && M.act) for (const s of this.soldiers) if (s.alive && s.team !== t) s.spotted = Math.max(s.spotted ?? 0, this.time + 0.8); }
     if (t === 'HSN') this._manaPuertas(on); if (t === 'ZJP') I.apagon = M.k; if (this._torretas) for (const x of this._torretas) x.paso(dt, on);
     if (M.act && t === 'ZAL') this._manaQuema(dt); if (this._aguaM) { this._aguaM.visible = M.k > 0.02; this._aguaM.position.y = PISO - 0.12 + 0.55 * M.k; this._aguaM.material.uniforms.uT.value = this.time; }
     if (animate && !I.afuera && (M.nuc -= dt) < 0) { M.nuc = cadaNucleo(t) / (1 + I.alarma * 0.8); this.sound('nucleo', _v.set(FOSO.x, PISO + 3, FOSO.z)); }

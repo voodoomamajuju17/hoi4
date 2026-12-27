@@ -9,7 +9,7 @@ const COGNOMEN = ['Varrón', 'Longino', 'Cicuta', 'Serrano', 'Corvino', 'Galba',
  * después de abrirse, para que valga en el tiroteo), cuánto afirma el pulso de toda la tropa y cuánto apura la toma de puntos. `merma` es la
  * parte de lo ganado que se va por segundo: para quedarse arriba hay que seguir ganando.
  */
-export const GLORIA = { ataja: [0.23, 0.3, 0.37, 0.43], pulso: [0.9, 0.86, 0.81, 0.76], captura: [1, 1.1, 1.2, 1.3], junto: 12, hacen: 3, dura: 6, toma: 9, pierde: 9, baja: 11, merma: 0.005 };
+export const GLORIA = { ataja: [0.23, 0.3, 0.37, 0.43], pulso: [0.9, 0.86, 0.81, 0.76], captura: [1, 1.1, 1.2, 1.3], junto: 12, hacen: 3, dura: 6, toma: 9, pierde: 9, baja: 11, merma: 0.005, techo: 0.55, juntoT: 7 };  // techo: bajo techo van siempre pegados, así que la formación cubre menos y pide estar más cerca
 const TITULOS = ['', 'Ovación', 'Triunfo', 'Gloria Eterna'];
 
 export const NRE = {
@@ -63,8 +63,10 @@ export const NRE = {
     get pulso() { return GLORIA.pulso[this.tier]; }, get dispersion() { return GLORIA.pulso[this.tier]; },
     get captura() { return GLORIA.captura[this.tier]; },
     formado(s) { return (this.de.get(s) ?? -1) > war.time; },
-    dano(s) { return this.formado(s) ? 1 - GLORIA.ataja[this.tier] : 1; },
-    danoVeh(v) { return this.formado(v) ? 1 - GLORIA.ataja[this.tier] * 0.7 : 1; },
+    /** Cuánto ataja la formación acá: adentro de una fortaleza, poco más de la mitad. */
+    ataja(n = this.tier) { return GLORIA.ataja[n] * (war.world.map.interior ? GLORIA.techo : 1); },
+    dano(s) { return this.formado(s) ? 1 - this.ataja() : 1; },
+    danoVeh(v) { return this.formado(v) ? 1 - this.ataja() * 0.7 : 1; },
     suma(x) { this.value = clamp(this.value + x, 0, 100); },
     punto(f, d, antes) { if (d === t) this.suma(GLORIA.toma); else if (antes === t) this.suma(-GLORIA.pierde); },
     baja(m, por) { if (por?.team === t) this.suma(GLORIA.baja / war.size); },
@@ -73,10 +75,10 @@ export const NRE = {
       const n = this.value >= 75 ? 3 : this.value >= 50 ? 2 : this.value >= 25 ? 1 : 0;
       if (n !== this.tier) {
         const sube = n > this.tier; this.tier = n; war.brilla(t, [1.2, 2, 3, 4.5][n], [1.2, 2, 3, 4.5][n], [1.2, 1.8, 2.4, 3.2][n]);
-        if (sube && (this.tope ?? 0) < n) { this.tope = n; war.anuncia(t, TITULOS[n], `${war.me.team === t ? 'Nuestra' : 'Su'} formación ataja ${Math.round(GLORIA.ataja[n] * 100)} % del daño y la tropa apunta mejor`); }
+        if (sube && (this.tope ?? 0) < n) { this.tope = n; war.anuncia(t, TITULOS[n], `${war.me.team === t ? 'Nuestra' : 'Su'} formación ataja ${Math.round(this.ataja(n) * 100)} % del daño y la tropa apunta mejor`); }
       }
       if ((this.T -= dt) > 0) return; this.T = 0.4;
-      const L = war.soldiers.filter((s) => s.team === t && s.alive && !s.vehicle), R2 = GLORIA.junto ** 2, hasta = war.time + GLORIA.dura; for (const [q] of this.de) if (!q.alive) this.de.delete(q);
+      const L = war.soldiers.filter((s) => s.team === t && s.alive && !s.vehicle), R2 = (war.world.map.interior ? GLORIA.juntoT : GLORIA.junto) ** 2, hasta = war.time + GLORIA.dura; for (const [q] of this.de) if (!q.alive) this.de.delete(q);
       const junto = (a, y) => { let k = 0; for (const b of L) { const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z; if (dx * dx + dz * dz < R2 && Math.abs(a.pos.y - b.pos.y) < y) k++; } return k; };
       for (const s of L) if (junto(s, 2.5) >= GLORIA.hacen) this.de.set(s, hasta);                           // se cuenta a sí mismo
       for (const v of war.vehicles) if (v.alive && v.team === t && !v.def.fly && v.driver && junto(v, 4) + 1 >= GLORIA.hacen) this.de.set(v, hasta);

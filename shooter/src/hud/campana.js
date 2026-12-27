@@ -142,7 +142,7 @@ export const HUDCAMP = {
   _campSale() {
     const C = this.C;
     if (this._res) { this._res = null; this.sitio = null; this._campVe(); return; }
-    if (C.fin) { if (C.fin.gana) { this.C = null; guarda.pone('camp', null); this.war.paused = false; this.show('menu'); } else { this.C = guarda.lee('camp0'); this._campGuarda(); this._campVe(); } return; }
+    if (C.fin) { if (C.fin.gana) { this.C = null; guarda.pone('camp', null); this.war.paused = false; this.show('menu'); } else { this.C = migrar(guarda.lee('camp0')); this._campGuarda(); this._campVe(); } return; }
     if (!operaciones(C)[this.sitio]) { this._res = resultado(C, null, null); this._campGuarda(); this._campVe(); return; }
     const k = this.sitio, { K } = condiciones(C, k); guarda.pone('camp0', C); this.enCamp = k;
     this._arranca({ map: k, team: C.team, skill: C.skill, size: C.size, cond: K }, `${OPS[K.op]}${k === 'fortaleza' ? '' : ' ' + FRENTES[k].corto}`);
