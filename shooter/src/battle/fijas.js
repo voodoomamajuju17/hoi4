@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Vehicle, VEHICLES } from './vehicles.js';
+import { Vehicle } from './vehicles.js';
 import { fortificar } from './fortificaciones.js';
 import { clamp, clamp01, damp, lerp, angDiff } from './noise.js';
 

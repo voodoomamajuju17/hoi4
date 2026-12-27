@@ -117,10 +117,6 @@ export class Spring3 {
     this.a.z = this.b.z = this.c.z = v;
   }
 
-  get z() {
-    return this.a.z;
-  }
-
   kick(x, y, z) {
     this.a.kick(x);
     this.b.kick(y);

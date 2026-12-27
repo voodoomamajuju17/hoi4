@@ -2,12 +2,11 @@ import { clamp, clamp01 } from '../battle/noise.js';
 import { FACCIONES, bandos, other } from '../facciones/index.js';
 
 /** Las bestias en pantalla: cuándo llegan, cuánto les queda, dónde están y dónde va a caer lo que tiran. Se mezcla con HudSystem. */
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export const HUDBESTIAS = {
   _besDom() {
     const B = this.$('bes'), W = this.war; this._bes = {}; if (!W.bestias) { B.hidden = true; B.textContent = ''; return; }
-    B.innerHTML = bandos().map((t) => `<div data-t="${t}" style="--c:${FACCIONES[t].hud}"><span></span><div class="b"><i></i></div><div class="b ca"><i></i></div></div>`).join(''); for (const d of B.children) this._bes[d.dataset.t] = d; B.hidden = true;
+    B.innerHTML = [W.me.team, other(W.me.team)].map((t) => `<div data-t="${t}" style="--c:${FACCIONES[t].hud}"><span></span><div class="b"><i></i></div><div class="b ca"><i></i></div></div>`).join(''); for (const d of B.children) this._bes[d.dataset.t] = d; B.hidden = true;
   },
   _besVe() {
     const W = this.war, B = this.$('bes'); if (!W.bestias) return; let hay = false;

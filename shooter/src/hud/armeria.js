@@ -3,6 +3,8 @@ import { ARSENAL, CLASE_ARMAS, PIEZAS, RANURAS, FAMILIA, EQUIPO, MEJORAS, ACABAD
 import { CLASSES } from '../battle/war.js';
 import { guarda } from './campana.js';
 import { FACCIONES } from '../facciones/index.js';
+import { icono } from './iconos.js';
+import { store } from './util.js';
 
 /** Rangos y armería en pantalla: tarjeta del menú, ascensos en batalla, cierre y la pantalla para equiparse. Se mezcla con HudSystem. */
 const _x = new THREE.Vector3();
@@ -40,7 +42,7 @@ export const HUDARM = {
 
   _armTarjeta() {
     const t = this._miBando(), A = avance(this.K);
-    this.$('carta').innerHTML = `${insignia(t, A.n)}<b>${nombreRango(t, A.n)}</b><span>Rango ${A.n}. ${A.txt}</span><div class="b"><i style="width:${A.k * 100}%"></i></div><em>Armería</em>`;
+    this.$('carta').innerHTML = `${insignia(t, A.n)}<span><b>${nombreRango(t, A.n)}</b><i class="b"><i style="width:${A.k * 100}%"></i></i></span><em>Armería</em>`; this.$('carta').title = `Rango ${A.n}. ${A.txt}`;
   },
 
   /* ------------------------------------------------- experiencia */
@@ -73,8 +75,8 @@ export const HUDARM = {
   /* ------------------------------------------------- la pantalla */
 
   _armDom() {
-    return `<section id="arm" class="scr"><div class="izq"><div class="cab"></div><div class="vit" aria-label="Arrastrá para girar el arma"></div><div class="fi"></div></div>
-      <div class="hoja"><div class="cl4">${Object.entries(CLASSES).map(([k, c]) => `<button data-c="${k}">${c.name}</button>`).join('')}</div><div class="cu"></div><div class="row pie"><button class="btn" id="aVolver">Listo</button></div></div></section>`;
+    return `<section id="arm" class="scr"><header class="barra"><div class="cab"></div><nav class="pest cl4">${Object.entries(CLASSES).map(([k, c]) => `<button data-c="${k}">${icono(k)}${c.name}</button>`).join('')}</nav><button class="btn" id="aVolver">Listo</button></header>
+      <div class="esc"><div class="izq"><div class="vit" aria-label="Arrastrá para girar el arma"></div><div class="fi"></div></div><aside class="hoja"><div class="cu"></div></aside></div></section>`;
   },
   _armEventos() {
     const A = this.$('arm'), v = A.querySelector('.vit'); let u = null;
@@ -100,7 +102,7 @@ export const HUDARM = {
   },
   _armSale() {
     const de = this._armDe; this.war.weapons.vitrina(null); this._armFondo(false); this.war.paused = this._armP; this.war._foy = null; this.sel.cls = this.ar.c; this.show(de); this._armDe = null;
-    if (de === 'menu') this._menuSync();
+    store.set('cls', this.sel.cls); if (de === 'menu') this._menuSync();
   },
 
   _armVe(arriba) {

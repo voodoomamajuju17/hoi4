@@ -5,31 +5,33 @@ import { ANA, cieloDe, DATO, DOMINIO, EDIFICIOS, F, IDS, PACTO, RECURSO, TURNOS,
 import { MAPA } from '../mundo/mapa.js';
 import { guarda } from './campana.js';
 import { nombreU, pasos, pronostico, silueta } from './ejercito.js';
+import { corto } from './menu.js';
+import { esc, may, pc, plu } from './util.js';
 
 /** Guerra mundial en pantalla: menú, mapa con zoom, hoja del territorio, ataques y partes. Se mezcla con HudSystem. */
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const may = (s) => s[0].toUpperCase() + s.slice(1), pc = (p) => Math.round(p * 100) + ' %', plu = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const TERRENO = { costa: 'Costa', nieve: 'Montaña y nieve', ciudad: 'Ciudad en ruinas', desierto: 'Desierto', selva: 'Selva', estepa: 'Estepa', puerto: 'Puerto' };
-const corto = (t) => FACCIONES[t].pais.replace(/^(el|la|las) /, '');
 const color = (t) => (t === ANA ? '#707a74' : FACCIONES[t].color);
 /** Recursos: industria, gente y combustible. */
 const IC = ['<path d="M3 21V10l6 4v-4l6 4V4h5v17z"/>', '<path d="M12 4a3.4 3.4 0 1 1 0 6.8A3.4 3.4 0 0 1 12 4zM5 21c0-5 3-8 7-8s7 3 7 8z"/>', '<path d="M12 3c4 5.5 6 8 6 11.5a6 6 0 0 1-12 0C6 11 8 8.5 12 3z"/>'];
 const ico = (i) => `<svg class="rc r${i}" viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg>`;
 const cuesta = (c) => c.map((n, i) => (n ? `<span title="${RECURSO[i]}">${ico(i)}${n}</span>` : '')).join('');
 const X0 = -268, Y0 = -142, W0 = 536, H0 = 250;
+/** Meridianos y paralelos cada 40 unidades. */
+const GRATI = Array.from({ length: 22 }, (_, i) => `M${-440 + i * 40} -400V400M-600 ${-400 + i * 40}H600`).join('');
 const ESTRELLA = Array.from({ length: 10 }, (_, i) => { const a = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 ? 13 : 22; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ');
 
 export const HUDMUNDO = {
   _muInicio() { const G = guarda.lee('mundo'); this.G = G?.v === 1 ? repara(G) : null; this.enMundo = false; this.mu = { sel: null, desde: null, E: null, res: null }; this.largo = guarda.lee('largo') ?? 'corta'; },
   _muGuarda() { guarda.pone('mundo', this.G); },
   _muDom() {
-    return `<section id="mun" class="scr"><div class="mapa"><svg aria-label="Mapa del mundo"></svg><div class="cab"><h1></h1><p></p></div><div class="zo"><button data-z="1" aria-label="Acercar">+</button><button data-z="-1" aria-label="Alejar">−</button><button data-z="0" aria-label="Ver todo el mundo">◯</button></div></div>
-      <div class="hoja"><div class="rec"></div><div class="cu"></div><div class="row pie"><button class="btn" id="uGo"></button><button class="btn alt" id="uDel" title="La resuelven los oficiales y ves el parte">Delegar</button><button class="btn alt" id="uMenu">Menú</button></div></div></section>`;
+    return `<section id="mun" class="scr"><header class="barra gu"><div class="yo"></div><div class="mt"></div><div class="rec"></div><button class="ib" id="uMenu">Menú</button></header>
+      <div class="esc"><div class="mapa"><svg aria-label="Mapa del mundo"></svg><div class="zo"><button data-z="1" aria-label="Acercar" title="Acercar">+</button><button data-z="-1" aria-label="Alejar" title="Alejar">−</button><button data-z="0" aria-label="Ver todo el mundo" title="Ver todo el mundo"><svg viewBox="0 0 24 24"><path d="M3 9V3h6v2.400H5.400V9zM15 3h6v6h-2.400V5.400H15zM3 15h2.400v3.600H9V21H3zM18.600 15H21v6h-6v-2.400h3.600z"/></svg></button></div></div>
+      <aside class="hoja"><button class="ib atras" id="uAtras">Volver</button><div class="cu"></div><div class="row pie"><button class="btn alt" id="uDel" title="La resuelven los oficiales y ves el parte">Delegar</button><button class="btn" id="uGo"></button></div></aside></div></section>`;
   },
   _muEventos() {
-    this.$('uGo').onclick = () => this._muSigue(); this.$('uDel').onclick = () => this._muDelega(); this.$('uMenu').onclick = () => this._muAtras();
+    this.$('uGo').onclick = () => this._muSigue(); this.$('uDel').onclick = () => this._muDelega(); this.$('uMenu').onclick = () => this.show('menu'); this.$('uAtras').onclick = () => this._muAtras();
     const box = this.$('mun').querySelector('.mapa'), svg = box.querySelector('svg'), P = new Map(); let mov = 0, d0 = 0, w0 = 0;
-    box.querySelector('.zo').onclick = (e) => { const z = e.target.dataset?.z; if (z == null) return; if (z === '0') this._muVista({ x: X0, y: Y0, w: 1e4 }); else this._muZoom(z === '1' ? 0.66 : 1.5); };
+    box.querySelector('.zo').onclick = (e) => { const z = e.target.closest('[data-z]')?.dataset.z; if (z == null) return; if (z === '0') this._muVista({ x: X0, y: Y0, w: 1e4 }); else this._muZoom(z === '1' ? 0.66 : 1.5); };
     svg.addEventListener('wheel', (e) => { e.preventDefault(); this._muZoom(e.deltaY > 0 ? 1.18 : 0.85, e.clientX, e.clientY); }, { passive: false });
     svg.onpointerdown = (e) => { P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) mov = 0; else { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); w0 = this.vis.w; } };
     svg.onpointermove = (e) => {
@@ -48,9 +50,13 @@ export const HUDMUNDO = {
 
   _menuMundo() {
     const on = this.modo === 'mundo', G = this.G, B = this.$('bMundo'); this.$('mMundo').setAttribute('aria-pressed', on); B.hidden = !on; if (!on) return;
-    this.$('bBando').hidden = !!G; for (const k of ['oS', 'oN']) this.$(k).closest('label').hidden = !!G; this.$('nueva').hidden = !G; this.$('play').textContent = !G ? 'Empezar la guerra' : G.fin ? 'Ver cómo terminó' : 'Seguir la guerra';
-    if (G) { const n = tabla(G); B.innerHTML = `<div class="res"><b>${esc(FACCIONES[G.yo].name)}</b><span>${G.fin ? (G.fin.gana ? 'Guerra ganada' : 'Guerra perdida') : `Turno ${G.turno}${G.max ? ` de ${G.max}` : ''}`} · ${plu(meta(G).n, 'territorio', 'territorios')}, puesto ${n.findIndex((x) => x[0] === G.yo) + 1} de 10 · ${SKILL[G.skill].name}, ${G.size} contra ${G.size}</span></div>`; return; }
-    const t = this._miBando(), O = F[t].obj; B.innerHTML = `<p><b>${esc(F[t].don[0])}.</b> ${esc(F[t].don[1])}</p><div class="dur"><button data-l="corta" aria-pressed="${this.largo === 'corta'}"><b>Guerra corta</b><span>${TURNOS} turnos. ${esc(O[0])}: tomá ${(O[3] ?? 3) < 4 ? `${O[3] ?? 3} de estos cuatro` : 'estos cuatro'} (${O[1].map((k) => DATO[k].n).join(', ')}) y terminá con ${O[2] ?? 3} territorios más que al empezar.</span></button><button data-l="larga" aria-pressed="${this.largo === 'larga'}"><b>Guerra larga</b><span>Sin límite. Gana el primero que tenga ${DOMINIO} territorios.</span></button></div>`;
+    this.$('nueva').hidden = !G; this.$('play').textContent = !G ? 'Empezar la guerra' : G.fin ? 'Ver cómo terminó' : 'Seguir la guerra';
+    if (G) {
+      const n = tabla(G), Q = meta(G); B.innerHTML = `<div class="res"><div class="qn">${FACCIONES[G.yo].icono}<b>${esc(FACCIONES[G.yo].name)}</b></div><div class="nums"><div><b>${G.turno}</b>${G.max ? `turno de ${G.max}` : 'turno'}</div><div><b>${Q.n}</b>${Q.n === 1 ? 'territorio' : 'territorios'}</div><div><b>${n.findIndex((x) => x[0] === G.yo) + 1}.º</b>de diez</div></div>
+        ${G.fin ? `<p><b>${G.fin.gana ? 'Guerra ganada.' : 'Guerra perdida.'}</b></p>` : `<p><b>${esc(Q.nombre)}.</b> ${Q.pide ? `${Q.van} de ${Q.pide} objetivos y ` : ''}${Q.n} de ${Q.total} territorios.</p>`}<p class="nota">Rivales: ${SKILL[G.skill].name}. Batallas de ${G.size} contra ${G.size}.</p></div>
+        <svg class="planis" viewBox="${X0} ${Y0} ${W0} ${H0}" aria-hidden="true">${MAPA.map((m) => `<path d="${m.d}" fill="${color(G.T[m.id].d)}" class="${G.T[m.id].d === ANA ? 'an' : G.T[m.id].d === G.yo ? 'mio' : ''}"/>`).join('')}</svg>`; return;
+    }
+    const t = this._miBando(), O = F[t].obj, n = O[3] ?? 3; B.innerHTML = `<h2>Su ventaja</h2><p><b>${esc(F[t].don[0])}.</b> ${esc(F[t].don[1])}</p><h2>Cómo se gana</h2><div class="dur"><button data-l="corta" aria-pressed="${this.largo === 'corta'}"><b>Guerra corta</b><em>${TURNOS} turnos</em><span>${esc(O[0])}: tomá ${n < 4 ? `${n} de estos` : 'estos'} cuatro (${O[1].map((k) => DATO[k].n).join(', ')}) y terminá con ${O[2] ?? 3} territorios más que al empezar.</span></button><button data-l="larga" aria-pressed="${this.largo === 'larga'}"><b>Guerra larga</b><em>Sin límite</em><span>Gana el primero que tenga ${DOMINIO} territorios.</span></button></div>`;
     B.querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => { this.largo = b.dataset.l; guarda.pone('largo', this.largo); this._menuMundo(); }));
   },
   _muNueva() {
@@ -62,22 +68,34 @@ export const HUDMUNDO = {
   /* ------------------------------------------------------------- mapa */
 
   _muVista({ x, y, w }) {
-    const svg = this.$('mun').querySelector('svg'), r = svg.getBoundingClientRect(); if (!r.width) return; const a = r.width / r.height, W = Math.max(W0, H0 * a); w = Math.min(W, Math.max(70, w)); const h = w / a;
+    const svg = this.$('mun').querySelector('.mapa>svg'), r = svg.getBoundingClientRect(); if (!r.width) return; const a = r.width / r.height, W = Math.max(W0, H0 * a); w = Math.min(W, Math.max(70, w)); const h = w / a;
     const lim = (v, lo, tam, tot) => (tam >= tot ? lo + (tot - tam) / 2 : Math.max(lo - 20, Math.min(lo + tot - tam + 20, v))); x = lim(x, X0, w, W0); y = lim(y, Y0, h, H0);
     this.vis = { x, y, w, h, k: w / r.width }; svg.setAttribute('viewBox', `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
-    const px = 1 / this.vis.k, e = Math.min(1, 0.52 + px * 0.13) * this.vis.k; for (const g of svg.querySelectorAll('.mk')) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${e.toFixed(4)})`);
-    svg.classList.toggle('lejos', px < 3.1);
+    const px = 1 / this.vis.k, e = Math.min(1, 0.42 + px * 0.165) * this.vis.k; for (const g of svg.querySelectorAll('.mk')) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${e.toFixed(4)})`);
+    this._muRotulos(px, e / this.vis.k);
   },
-  _muZoom(f, cx, cy) { const V = this.vis, r = this.$('mun').querySelector('svg').getBoundingClientRect(), u = cx == null ? 0.5 : (cx - r.left) / r.width, v = cy == null ? 0.5 : (cy - r.top) / r.height, w = Math.max(70, Math.min(V.w * f, Math.max(W0, (H0 * V.w) / V.h))); this._muVista({ x: V.x + (V.w - w) * u, y: V.y + (V.h - (w * V.h) / V.w) * v, w }); },
-  _muCentra(k, w = 190) { const D = DATO[k], svg = this.$('mun').querySelector('svg').getBoundingClientRect(), a = (svg.width || 1) / (svg.height || 1); if (a < 1) w *= 0.8; this._muVista({ x: D.x - w / 2, y: D.y - w / a / 2, w }); },
+  /** Qué nombres se ven y dónde: primero lo elegido, después vecinos, lo tuyo, capitales y el resto. Abajo del círculo, arriba o al costado: donde no pise nada. */
+  _muRotulos(px, e) {
+    const L = this._muMk; if (!L) return; const V = this.vis, A = [], cho = (q) => A.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]);
+    for (const m of L) { const x = (m.q[0] = (m.x - V.x) * px), y = (m.q[1] = (m.y - V.y) * px), k = 11 * e; A.push([x - k, y - k, x + k, y + k]); }
+    for (const m of [...L].sort((a, b) => a.o - b.o)) {
+      const [x, y] = m.q, ab = m.b ? 21 : 15, ar = m.cap ? 24 : 15, co = m.cap ? 24 : 16, n = m.w, P = px > 1.7 || m.o < 2 ? [[-n, ab, 0, ab + 11.5, 'middle'], ...(m.obj ? [] : [[-n, -ar - 14, 0, -ar - 3, 'middle']]), [co, -7, co, 5, 'start'], [-co - 2 * n, -7, -co, 5, 'end']] : [];
+      const r = (p) => [x + p[0] * e, y + p[1] * e, x + (p[0] + 2 * n) * e, y + (p[1] + 14) * e], p = P.find((q) => !cho(r(q))) ?? (m.o ? null : P[0]); if (p) A.push(r(p));
+      const k = p ? p[4] + p[3] : ''; if (m.k !== k) { m.k = k; m.g.classList.toggle('mudo', !p); if (p) { const t = m.g.lastElementChild; t.setAttribute('x', p[2]); t.setAttribute('y', p[3]); t.style.textAnchor = p[4]; } }
+    }
+  },
+  _muZoom(f, cx, cy) { const V = this.vis, r = this.$('mun').querySelector('.mapa>svg').getBoundingClientRect(), u = cx == null ? 0.5 : (cx - r.left) / r.width, v = cy == null ? 0.5 : (cy - r.top) / r.height, w = Math.max(70, Math.min(V.w * f, Math.max(W0, (H0 * V.w) / V.h))); this._muVista({ x: V.x + (V.w - w) * u, y: V.y + (V.h - (w * V.h) / V.w) * v, w }); },
+  _muCentra(k, w = 190) { const D = DATO[k], svg = this.$('mun').querySelector('.mapa>svg').getBoundingClientRect(), a = (svg.width || 1) / (svg.height || 1); if (a < 1) w *= 0.8; this._muVista({ x: D.x - w / 2, y: D.y - w / a / 2, w }); },
   _muMapa() {
-    const G = this.G, svg = this.$('mun').querySelector('svg'), yo = G.yo, s = this.mu.sel, cambio = new Set(G.parte.filter((x) => x.k).map((x) => x.k)), O = new Set(meta(G).L.map((x) => x[0]));
-    if (!svg.firstChild) svg.innerHTML = `<rect x="-900" y="-700" width="1800" height="1400" fill="#1a2b31"/><g class="tr">${MAPA.map((m) => `<path data-k="${m.id}" d="${m.d}"/>`).join('')}</g><g class="ru"></g><g class="ms">${MAPA.map((m) => `<g class="mk" data-k="${m.id}" data-x="${m.x}" data-y="${m.y}" tabindex="0" role="button"></g>`).join('')}</g>`;
+    const G = this.G, svg = this.$('mun').querySelector('.mapa>svg'), yo = G.yo, s = this.mu.sel, cambio = new Set(G.parte.filter((x) => x.k).map((x) => x.k)), O = new Set(meta(G).L.map((x) => x[0]));
+    if (!svg.firstChild) svg.innerHTML = `<defs><radialGradient id="mar" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#1d333b"/><stop offset="1" stop-color="#0e191d"/></radialGradient></defs><rect x="-900" y="-700" width="1800" height="1400" fill="#0e191d"/><rect x="${X0 - 40}" y="${Y0 - 40}" width="${W0 + 80}" height="${H0 + 80}" fill="url(#mar)"/><path class="grati" d="${GRATI}"/><g class="cs">${MAPA.map((m) => `<path d="${m.d}"/>`).join('')}</g><g class="tr">${MAPA.map((m) => `<path data-k="${m.id}" d="${m.d}"/>`).join('')}</g><g class="ru"></g><g class="ms">${MAPA.map((m) => `<g class="mk" data-k="${m.id}" data-x="${m.x}" data-y="${m.y}" tabindex="0" role="button"></g>`).join('')}</g>`;
     svg.querySelectorAll('.tr path').forEach((p) => { const k = p.dataset.k, d = G.T[k].d; p.setAttribute('fill', color(d)); p.setAttribute('class', `${d === yo ? 'mio' : d === ANA ? 'an' : ''}${s === k || this.mu.desde === k ? ' on' : ''}${cambio.has(k) && G.fase === 'ordenes' ? ' nu' : ''}`); });
     const base = this.mu.desde ?? s, V = base ? vecinos(base) : []; svg.querySelector('.ru').innerHTML = V.filter((x) => x[1]).map(([x]) => { const a = DATO[base], b = DATO[x], lejos = Math.abs(a.x - b.x) > 270; return lejos ? [[a, b], [b, a]].map(([p, q]) => `<path d="M${p.x} ${p.y}L${q.x + (q.x < p.x ? 1 : -1) * 520} ${q.y}"/>`).join('') : `<path d="M${a.x} ${a.y}L${b.x} ${b.y}"/>`; }).join('');
+    const LM = (this._muMk = []);
     svg.querySelectorAll('.mk').forEach((g) => {
       const k = g.dataset.k, T = G.T[k], n = cuantas(T.E), c = T.d === ANA ? '#c3cabb' : FACCIONES[T.d].claro, q = libre(G, k); g.setAttribute('aria-label', `${DATO[k].n}, ${FACCIONES[T.d].name}, ${plu(n, 'unidad', 'unidades')}`);
-      g.setAttribute('class', `mk${base && V.some((x) => x[0] === k) ? ' ve' : ''}${s === k ? ' on' : ''}`);
+      const ve = base && V.some((x) => x[0] === k), mia = T.d === yo; g.setAttribute('class', `mk${ve ? ' ve' : ''}${s === k ? ' on' : ''}${mia ? ' mia' : ''}`);
+      LM.push({ g, x: DATO[k].x, y: DATO[k].y, q: [0, 0], w: DATO[k].n.length * 3.6 + 3, b: !!T.E.bun, cap: !!T.cap, obj: O.has(k), o: s === k || this.mu.desde === k ? 0 : ve ? 1 : mia ? 2 : T.cap || O.has(k) ? 3 : 4 });
       g.innerHTML = `${T.cap ? `<polygon points="${ESTRELLA}" fill="#ffd66e" stroke="#141a1a" stroke-width="2"/>` : ''}<circle r="12.5" fill="${c}" stroke="${s === k ? '#fff' : T.d === yo ? '#fff' : '#141a1a'}" stroke-width="${s === k ? 3.5 : 2}"/><text y="5.3">${n}</text>${T.d === yo && cuantas(q) && G.fase === 'ordenes' && !G.fin ? '<circle class="li" cx="11" cy="-10" r="4"/>' : ''}${O.has(k) ? `<path class="obj" d="M-19 -9V-27l13 5-11 5" stroke="#141a1a"/>` : ''}${T.E.bun ? `<path class="bu" d="M-9 13h18v5H-9z"/>` : ''}<text class="no" y="${T.E.bun ? 32 : 28}">${DATO[k].n}</text>`;
     });
     if (!this.vis) this._muCentra(IDS.find((k) => G.T[k].cap === yo) ?? IDS.find((k) => G.T[k].d === yo) ?? 'rom'); else this._muVista(this.vis);
@@ -89,27 +107,27 @@ export const HUDMUNDO = {
     const G = this.G, M = this.mu; if (!G) return this.show('menu'); this._viste(G.yo); this.war.paused = true;
     if (G.fase === 'rivales' && !G.asalto && !M.res && !G.fin) { sigue(G); M.sel = M.desde = null; this._muGuarda(); }
     if (M.desde && (G.T[M.desde].d !== G.yo || !M.sel)) M.desde = null;
-    const cab = this.$('mun').querySelector('.cab'), Q = meta(G), B = G.asalto ?? G.mia, c = G.max && Q.hecho === false ? G.max - G.turno : null;
-    cab.firstElementChild.textContent = G.fin ? (G.fin.gana ? 'Ganaste la guerra' : 'Perdiste la guerra') : `Turno ${G.turno}${G.max ? ` de ${G.max}` : ''}`;
-    cab.lastElementChild.textContent = G.fin ? '' : B && !M.res ? (B.golpe ? `Hay gente adentro de la fortaleza, en ${DATO[B.a].n}.` : `Hay una batalla en ${DATO[B.a].n}.`) : `${Q.nombre}: ${Q.pide ? `${Q.van} de ${Q.pide} objetivos y ` : ''}${Q.n} de ${Q.total} territorios.${c != null && c <= 5 ? ` ${c ? `Quedan ${plu(c, 'turno', 'turnos')}` : 'Es el último turno'}.` : ''}`;
+    const Q = meta(G), B = G.asalto ?? G.mia, c = G.max && Q.hecho === false ? G.max - G.turno : null, bar = this.$('mun').querySelector('.barra'), av = G.fin ? '' : B && !M.res ? (B.golpe ? `Hay gente adentro de la fortaleza, en ${DATO[B.a].n}` : `Hay una batalla en ${DATO[B.a].n}`) : c != null && c <= 5 ? (c ? `Quedan ${plu(c, 'turno', 'turnos')}` : 'Es el último turno') : '';
+    bar.children[0].innerHTML = `${FACCIONES[G.yo].icono}<div><b>${corto(G.yo)}</b><span>${G.fin ? (G.fin.gana ? 'Ganaste la guerra' : 'Perdiste la guerra') : `Turno ${G.turno}${G.max ? ` de ${G.max}` : ''}`}</span></div>`;
+    bar.children[1].innerHTML = G.fin ? '' : `<button data-meta="1" title="Ver el objetivo"><b>${esc(Q.nombre)}</b><span>${Q.pide ? `${Q.van} de ${Q.pide} objetivos, ` : ''}${Q.n} de ${Q.total} territorios</span><div class="b"><i style="width:${Math.min(1, Q.n / Q.total) * 100}%"></i></div></button>${av ? `<em>${av}</em>` : ''}`; const bm = bar.querySelector('[data-meta]'); if (bm) bm.onclick = () => { if (!(G.asalto ?? G.mia) && !M.res) { M.sel = M.desde = null; this._muVe(); } };
     if (B && !M.res) M.sel = B.a; this._muMapa(); this._muRec(); this._muHoja();
   },
   _muRec() {
-    const G = this.G, r = G.F[G.yo].r, d = renta(G, G.yo), q = tropas(G);
-    this.$('mun').querySelector('.rec').innerHTML = r.map((x, i) => `<div title="${may(RECURSO[i])}: tenés ${x}, cobrás ${d[i]} por turno">${ico(i)}<b>${x}</b><small>+${d[i]}</small></div>`).join('') + `<div title="Órdenes: mover, atacar o pactar gasta una"><b>${G.ordenes}</b><small>${G.ordenes === 1 ? 'orden' : 'órdenes'}</small></div><div title="Unidades que tenés y las que podés sostener"><b>${q.n}</b><small>de ${q.tope} tropas</small></div>`;
+    const G = this.G, r = G.F[G.yo].r, d = renta(G, G.yo), q = tropas(G), of = Math.max(3, G.ordenes);
+    this.$('mun').querySelector('.rec').innerHTML = r.map((x, i) => `<div title="${may(RECURSO[i])}: tenés ${x}, cobrás ${d[i]} por turno">${ico(i)}<b>${x}</b><small>+${d[i]}</small></div>`).join('') + `<div class="trp${q.n >= q.tope ? ' lleno' : ''}" title="Unidades que tenés y las que podés sostener">${silueta('inf')}<b>${q.n}</b><small>de ${q.tope}</small></div><div class="ord" title="Órdenes que te quedan: mover, atacar o pactar gasta una"><span>${Array.from({ length: of }, (_, i) => `<i class="${i < G.ordenes ? 'si' : ''}"></i>`).join('')}</span><small>${plu(G.ordenes, 'orden', 'órdenes')}</small></div>`;
   },
   _muHoja() {
-    const G = this.G, M = this.mu, yo = G.yo, cu = this.$('mun').querySelector('.cu'), go = this.$('uGo'), del = this.$('uDel'), me = this.$('uMenu'), B = G.asalto ?? G.mia; go.disabled = go.hidden = false; del.hidden = true; me.textContent = 'Menú'; let h = '';
-    if (M.res) { const r = M.res; h = `<h2 class="gr">${esc(r.t)}</h2>${r.p ? `<p>${esc(r.p)}</p>` : ''}<ul class="po">${r.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('')}</ul>`; go.textContent = 'Seguir'; me.hidden = true; }
+    const G = this.G, M = this.mu, yo = G.yo, cu = this.$('mun').querySelector('.cu'), go = this.$('uGo'), del = this.$('uDel'), at = this.$('uAtras'), B = G.asalto ?? G.mia; go.disabled = go.hidden = false; del.hidden = at.hidden = true; let h;
+    if (M.res) { const r = M.res; h = `<h2 class="gr">${esc(r.t)}</h2>${r.p ? `<p>${esc(r.p)}</p>` : ''}<ul class="po">${r.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('')}</ul>`; go.textContent = 'Seguir'; }
     else if (G.fin) { h = this._muFin(G); go.textContent = 'Guerra nueva'; }
     else if (B) {
       const mio = B.por === yo, p = suerte(B), q = mio ? p : 1 - p;
       h = B.golpe ? this._muGolpe(G, B, mio, q) : `<h2 class="gr">${mio ? `Ataque a ${DATO[B.a].n}` : `${El(B.por)} ataca ${DATO[B.a].n}`}</h2><p>${mio ? 'La batalla quedó sin terminar.' : `Viene${plural(B.por) ? 'n' : ''} desde ${DATO[B.de].n}. ${G.T[B.a].cap === yo ? 'Es tu capital: si cae, se llevan la mitad de tus reservas.' : 'Si perdés, lo que quede se repliega a un territorio tuyo vecino.'}`}</p>${this._muCompara(mio ? B.E : B.D, mio ? B.D : B.E, !mio)}<p>Si peleás como uno más, viene ${pronostico(q)}: ${pc(q)} de ganar. Con vos adentro, bastante mejor.</p>`;
       go.textContent = mio ? 'Pelear' : 'Defender'; del.hidden = false;
-    } else if (M.desde) h = this._muSalida(G, M, go, del, me);
-    else if (M.sel) { h = G.T[M.sel].d === yo ? this._muMio(G, M.sel) : this._muAjeno(G, M.sel); go.textContent = 'Terminar turno'; me.textContent = 'Volver'; }
+    } else if (M.desde) { h = this._muSalida(G, M, go, del); at.hidden = false; }
+    else if (M.sel) { h = G.T[M.sel].d === yo ? this._muMio(G, M.sel) : this._muAjeno(G, M.sel); go.textContent = 'Terminar turno'; at.hidden = false; }
     else { h = this._muGeneral(G); go.textContent = 'Terminar turno'; }
-    if (!M.res) me.hidden = false; const clave = `${M.sel}${M.desde}${!!M.res}${!!B}`, y = this._muK === clave ? cu.scrollTop : 0; this._muK = clave; cu.innerHTML = h; cu.scrollTop = y;
+    const clave = `${M.sel}${M.desde}${!!M.res}${!!B}`, y = this._muK === clave ? cu.scrollTop : 0; this._muK = clave; cu.innerHTML = h; cu.scrollTop = y;
   },
   _muGeneral(G) {
     const Q = meta(G), yo = G.yo, N = this._muNoticias(G), T = tabla(G);
@@ -155,10 +173,10 @@ export const HUDMUNDO = {
     return h;
   },
   /** Elegir qué va: para mover o atacar. */
-  _muSalida(G, M, go, del, me) {
+  _muSalida(G, M, go, del) {
     const a = M.desde, b = M.sel, yo = G.yo, T = G.T[b], mio = T.d === yo, L = libre(G, a), E = M.E, mar = vecinos(a).find((x) => x[0] === b)?.[1], no = traba(G, a, b, E), p = !mio && cuantas(E) ? tantea(G, a, b, E) : 0, na = nafta(E), U = Object.keys(UNIDADES).filter((u) => L[u] || (!mio && T.E[u])), D = { ...T.E };
     if (T.d === 'NAS' && DATO[b].t === 'nieve') D.bun = Math.min(3, D.bun + 1);
-    me.textContent = 'Volver'; go.textContent = mio ? 'Mover' : 'Atacar'; go.disabled = !!no || !G.ordenes; if (!mio) { del.hidden = false; del.disabled = go.disabled; }
+    go.textContent = mio ? 'Mover' : 'Atacar'; go.disabled = !!no || !G.ordenes; if (!mio) { del.hidden = false; del.disabled = go.disabled; }
     const fila = (u) => `<div class="fu"><span class="q">${silueta(u)}<b>${E[u] || L[u] ? nombreU(u, yo) : nombreU(u, T.d)}</b><small>${UNIDADES[u] ? `${L[u]} ${L[u] === 1 ? 'lista' : 'listas'}` : ''}</small></span>${UNIDADES[u] ? pasos({ e: u }, E[u], E[u] > 0, E[u] < L[u]) : '<span></span>'}${mio ? '' : `<b class="el">${D[u] || 0}</b>`}</div>`;
     return `<h2 class="gr">${mio ? `Mover a ${DATO[b].n}` : `Atacar ${DATO[b].n}`}</h2><p>Salen de ${DATO[a].n}${mar ? ', por mar' : ''}. ${mio ? `Allá hay ${plu(cuantas(T.E), 'unidad', 'unidades')} y entran ${PLAZAS}.` : `${TERRENO[DATO[b].t]}${cieloDe(G, b) ? ', ' + cieloDe(G, b).en.toLowerCase() : ''}. Si ganás, los que queden se instalan ahí; si perdés, vuelven.`}</p>
       <div class="pla tr un"><div class="ca"><span></span><b>Van<small>${cuantas(E)}</small></b>${mio ? '' : `<b class="el">Ellos<small>${cuantas(T.E)}</small></b>`}</div>${U.map(fila).join('')}${mio ? '' : Object.keys(OBRAS).filter((u) => D[u]).map(fila).join('')}</div>
@@ -189,7 +207,8 @@ export const HUDMUNDO = {
     else if (D.pac) { const si = proponer(G, D.pac); if (si != null) { M.res = { t: si ? 'Pacto firmado' : 'Dijeron que no', L: [{ t: si ? `${El(D.pac)} y ${FACCIONES[G.yo].pais} no se atacan por ${PACTO} turnos` : `${El(D.pac)} no quiere atarse las manos con vos`, b: si }] }; hecho(true); } }
     else if (D.s) { const p = b.closest('.pa').dataset, n = +D.s; if (p.e) { M.E[p.e] += n; this._muVe(); } else hecho(n > 0 ? reclutar(G, M.sel, p.r) : devolver(G, M.sel, p.r)); }
   },
-  _muAtras() { const M = this.mu, G = this.G; if (G && !G.fin && !(G.asalto ?? G.mia) && (M.desde || M.sel)) { if (M.desde && G.T[M.sel].d === G.yo) M.sel = M.desde; else if (!M.desde) M.sel = null; M.desde = null; this._muVe(); } else this.show('menu'); },
+  /** Un paso atrás: de la salida al territorio, y del territorio a la vista general. */
+  _muAtras() { const M = this.mu, G = this.G; if (!G || G.fin || M.res || (G.asalto ?? G.mia) || !(M.desde || M.sel)) return; if (M.desde) { if (G.T[M.sel].d === G.yo) M.sel = M.desde; M.desde = null; } else M.sel = null; this._muVe(); },
   _muSigue() {
     const G = this.G, M = this.mu; if (M.res) { M.res = null; M.sel = M.desde = null; return this._muVe(); }
     if (G.fin) { this.G = null; guarda.pone('mundo', null); this.vis = null; this.war.paused = false; this.modo = 'mundo'; return this.show('menu'); }
@@ -199,7 +218,7 @@ export const HUDMUNDO = {
   },
   _muDelega() { const G = this.G, M = this.mu; let B = G.asalto ?? G.mia; if (!B) { B = atacar(G, M.desde, M.sel, M.E); if (!B) return; } G.asalto = null; delete G.mia; M.desde = null; this._muParte(B, delegar(G, B), true); this._muGuarda(); this._muVe(); },
   _muParte(B, r, solo) { const mio = B.por === this.G.yo, g = mio === r.gana; this.mu.res = { t: `${g ? 'Victoria' : 'Derrota'} en ${B.golpe ? `la fortaleza de ${DATO[B.a].n}` : DATO[B.a].n}`, p: solo ? 'La pelearon los oficiales.' : '', L: r.L }; return { gana: g, L: r.L }; },
-  _muPelea() { const G = this.G, B = G.asalto ?? G.mia; this.enMundo = B; this._arranca(condiciones(G, B), B.golpe ? (B.por === G.yo ? 'Entrando por el hangar' : 'Corriendo a la fortaleza') : `${B.por === G.yo ? 'Atacando' : 'Defendiendo'} ${DATO[B.a].n}`); },
+  _muPelea() { const G = this.G, B = G.asalto ?? G.mia; this.enMundo = B; this._arranca(condiciones(G, B), B.golpe ? (B.por === G.yo ? 'Entrando por el hangar' : 'Corriendo a la fortaleza') : `${B.por === G.yo ? 'Atacando' : 'Defendiendo'} ${DATO[B.a].n}`, B.golpe ? null : DATO[B.a].n); },
   /** Terminó la batalla peleada: aplica las bajas y devuelve el parte para la pantalla de cierre. */
   _muCierra(o) {
     const G = this.G, B = this.enMundo, W = this.war; this.enMundo = false; G.asalto = null; delete G.mia;

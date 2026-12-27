@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Rig, QUEMADO } from './modelos.js';
-import { clamp, clamp01, damp, lerp, angDiff, smooth } from './noise.js';
+import { clamp, clamp01, damp, lerp, angDiff } from './noise.js';
 import { CON_PUESTOS } from './puestos.js';
 import { MUNI } from './municion.js';
 import { FACCIONES, modelo, other } from '../facciones/index.js';

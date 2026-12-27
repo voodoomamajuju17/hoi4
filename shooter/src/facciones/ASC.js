@@ -66,7 +66,7 @@ export const ASC = {
         war.anuncia(t, 'Cómputo saturado', war.me.team === t ? 'Hay más unidades que capacidad: todos disparamos peor. Hace falta el datacenter.' : 'Los autómatas están fallando. Es el momento de avanzar.');
       }
     },
-    barra() { return { texto: `Cómputo ${this.use} / ${this.cap}${this.penalty > 0.02 ? ' saturado' : ''}`, k: clamp01(this.load / 1.5), alerta: this.penalty > 0.02 }; },
+    barra() { return { texto: `Cómputo ${this.use} de ${this.cap}${this.penalty > 0.02 ? ', saturado' : ''}`, k: clamp01(this.load / 1.5), alerta: this.penalty > 0.02 }; },
     pista: (f, d) => (f.kind !== 'datacenter' ? null : d === t ? 'La Comuna recupera Cómputo' : 'Los autómatas pierden Cómputo'),
   }),
 };

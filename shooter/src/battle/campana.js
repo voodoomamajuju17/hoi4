@@ -192,8 +192,8 @@ export function condiciones(C, k) {
   }
   const viv = IDS.filter((q) => FRENTES[q].vivero && C.frentes[q].d === 'EFE').length, dc = mios(C, 'ASC').length;
   K.bio = Math.min(8, Math.round((C.bio * 0.5 + viv * 1.8) * 10) / 10); K.comp = 0.92 + 0.07 * dc;
-  if (yo === 'EFE') di(viv ? `Bioacero de entrada: ${K.bio.toFixed(1)}, por ${viv === 2 ? 'los dos viveros' : 'el vivero'}` : 'Sin viveros: arrancás casi sin Bioacero', viv > 0);
-  else di(viv ? `El Imperio arranca con ${K.bio.toFixed(1)} de Bioacero` : 'El Imperio no tiene viveros', viv === 0);
+  if (yo === 'EFE') di(viv ? `Bioacero de entrada: ${K.bio.toFixed(1).replace('.', ',')}, por ${viv === 2 ? 'los dos viveros' : 'el vivero'}` : 'Sin viveros: arrancás casi sin Bioacero', viv > 0);
+  else di(viv ? `El Imperio arranca con ${K.bio.toFixed(1).replace('.', ',')} de Bioacero` : 'El Imperio no tiene viveros', viv === 0);
   if (dc !== 1) di(dc ? `${dc} datacenters: ${yo === 'ASC' ? 'tenés' : 'la Comuna tiene'} Cómputo de sobra` : `${yo === 'ASC' ? 'Sin' : 'La Comuna está sin'} datacenters: Cómputo corto`, (dc > 1) === (yo === 'ASC'));
   return { K, P };
 }

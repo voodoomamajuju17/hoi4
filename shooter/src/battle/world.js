@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { MAPS } from './maps.js';
 import { PISO } from './fortaleza.js';
 import { Terrain, buildWater, CELL } from './terrain.js';
-import { Kit, flushKit, mat4 } from './kit.js';
+import { Kit, flushKit } from './kit.js';
 import { OXIDADO, SUELO } from './modelos.js';
 import { NavMap } from './nav.js';
 import { Naturaleza } from './naturaleza.js';

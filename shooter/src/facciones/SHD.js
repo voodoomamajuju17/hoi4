@@ -45,7 +45,7 @@ export const SHD = derivar(ASC, {
       this.a = clamp01(0.35 + 0.17 * war.held[t]); this.b = this.orden; this.c = clamp01((v / (n || 1)) * 1.15); const z = this.k < 0.3 ? 0 : this.k > 0.65 ? 2 : 1;
       if (z !== this.z) { this.z = z; war.brilla(t, [0.6, 1.6, 3.2][z], [0.6, 1.6, 3.2][z], [0.8, 1.6, 3][z]); if (z === 0 && war.time - (this.av ?? -99) > 60) { this.av = war.time; war.anuncia(t, 'Desborde', war.me.team === t ? 'Se vació un caudal: apuntamos peor hasta recuperarlo' : 'El Directorio se desbordó: sus autómatas apuntan peor'); } }
     },
-    barra() { const q = this.k, cual = q === this.a ? 'puntos' : q === this.b ? 'orden' : 'tropa'; return { texto: `Caudales ${Math.round(q * 100)} %${q < 0.65 ? ' · falta ' + cual : ''}`, k: q, alerta: q < 0.3 }; },
+    barra() { const q = this.k, cual = q === this.a ? 'puntos' : q === this.b ? 'orden' : 'tropa'; return { texto: `Caudales ${Math.round(q * 100)} %${q < 0.65 ? ', falta ' + cual : ''}`, k: q, alerta: q < 0.3 }; },
     pista: (f, d, a) => (d === t ? 'Sube el caudal del Directorio' : a === t ? 'Baja el caudal del Directorio' : null),
   }),
 });

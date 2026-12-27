@@ -1,20 +1,20 @@
 import { CON_NAVE } from '../battle/ejercito.js';
 import { FACCIONES, other } from '../facciones/index.js';
+import { esc } from './util.js';
 
 /**
  * MAPA DE MANDO (M) — la batalla desde arriba, en cámara lenta: se eligen escuadrones y vehículos y se les dice adónde ir.
  * También pide la artillería y los cañones de la flota. Se mezcla con HudSystem.
  */
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const ORO = '#ffcf6b', ROJO = '#ff6a5f', LENTO = 0.2;
 const COSAS = { tanque: ['tanque', 'tanques'], explorador: ['explorador', 'exploradores'], nave: ['nave', 'naves'], avion: ['avión', 'aviones'] };
 const SIN = { tanque: 'tanques', explorador: 'exploradores', nave: 'naves', avion: 'aviones', obus: 'obuses', aa: 'antiaéreos' };
 
 export const HUDMANDO = {
   _mandoDom() {
-    return `<section id="mando" class="scr"><div class="mm"><canvas id="mmap"></canvas></div><div class="mp"><div class="mc"><h2>Mapa de mando</h2><p id="mAy" role="status"></p>
+    return `<section id="mando" class="scr"><div class="mm"><canvas id="mmap"></canvas></div><div class="mp"><div class="mc"><h2>Mapa de mando</h2><p id="mAy" role="status"></p><h3>Elegir</h3>
       <div class="fi"><button data-f="todo">Todos</button><button data-f="pie">A pie</button><button data-f="motor">Vehículos</button><button data-f="nada">Ninguno</button></div>
-      <div class="fi" id="mO"><button data-o="libre">Por su cuenta</button><button data-o="sigue">Que me siga mi escuadrón</button></div><div id="mF"></div><div id="mG"></div><p id="mR"></p></div>
+      <div id="mG"></div><h3>Orden directa</h3><div class="fi" id="mO"><button data-o="libre">Por su cuenta</button><button data-o="sigue">Que me siga mi escuadrón</button></div><div id="mF"></div><p id="mR"></p></div>
       <div class="pie"><button class="btn" id="mX">Volver al combate</button></div></div></section>`;
   },
   _mandoEventos() {

@@ -8,14 +8,14 @@ Shooter de conquista en el navegador, al estilo Battlefield 1942, ambientado en 
 cd shooter
 npm install
 npm run dev      # servidor de desarrollo
-npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css, modelos/)
+npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css, modelos/, arte/)
 ```
 
 `dist/` se puede subir a cualquier hosting estático. Hace falta un navegador con WebGL2 y conviene una placa de video dedicada.
 
 ## Reglas
 
-- Estas son las reglas de conquista, el modo de los tres mapas abiertos. Cinco puntos por mapa. Se toman parándose cerca, y sirven para salir de nuevo.
+- Estas son las reglas de conquista, el modo de los siete mapas abiertos. Cinco puntos por mapa. Se toman parándose cerca, y sirven para salir de nuevo.
 - Cada bando arranca con 250 refuerzos, o con los que dé su ejército. Se pierden con cada muerte y mientras el rival tenga más puntos. El que llega a cero pierde. Una batalla dura entre 9 y 16 minutos.
 - **Bioacero (Imperio).** Se junta con el vivero. A los 5, 10 y 15 la tropa gana blindaje, y desde 10 también se cura sola.
 - **Gloria (Roma).** La dan las bajas y los puntos tomados, y se pierde con cada punto que cae. Tres legionarios de pie y a pocos metros están en formación y se cubren (la cobertura dura unos segundos después de abrirse). A más Gloria (25, 50 y 75), más daño atajan, mejor apunta toda la tropa y más rápido toman puntos. Si no siguen ganando, la Gloria se va apagando.
@@ -254,9 +254,17 @@ Los bots ocupan los puestos libres. Si entrás a un vehículo que maneja un bot,
 | Avión: clic, clic derecho | cañones, bombas o misiles |
 | Obús: mouse o W y S, clic derecho | rumbo y alcance, ver el blanco desde arriba |
 | Sabotaje: E, mantener E, B | agarrar la carga; armarla, desarmarla o devolverla; soltarla |
-| Tab, Esc, F3 | marcador, pausa, cuadros por segundo |
+| Tab, Esc, F3 | marcador, pausa (también al desplegar), cuadros por segundo |
 
-En el celular aparecen controles táctiles.
+## Interfaz
+
+- El juego está pensado para computadora. Los controles táctiles que había siguen andando, pero ya no se trabajan.
+- Todo mide en `rem` y el `rem` crece con el alto de la pantalla, así que se lee igual en 1280×720 que en 4K. Las marcas que se dibujan sobre la escena usan la misma escala.
+- Cada color significa una sola cosa. El de tu facción marca lo elegido y el botón principal. El dorado es lo tuyo: escuadrón, objetivos, novedades. El rojo es peligro. Lo demás es neutro.
+- Tu bando va siempre a la izquierda: refuerzos, sistema propio y bestia.
+- Los puntos son hexágonos en todos lados: arriba, en el minimapa, en el mapa de despliegue y sobre la escena.
+- La tipografía es Saira, incluida en `src/hud/fuentes/` (licencia OFL). El juego no pide nada a otros sitios.
+- Los retratos, las fotos de los mapas y la portada (`public/arte/`) salen del mismo juego, con lo que hay en `tools/arte/`. Si cambia el modelo de un soldado, hay que volver a sacarlos.
 
 ## Qué sale del lore y qué es inventado
 
@@ -289,12 +297,12 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.
 - `src/fx/explosions.js`: explosiones según el arma (granada, cohete, obús, bomba, vehículo, avión) y el piso (tierra, nieve, agua, metal, piedra).
 - `src/audio/`: todos los sonidos se sintetizan en el momento, no hay archivos de audio. `pesadas.js` y `weapons.js` tienen los de las armas.
-- `src/hud/`: menú, pantallas, marcadores y controles táctiles.
+- `src/hud/`: toda la interfaz. `index.js` es el HUD de combate y el paso de una pantalla a otra; `menu.js`, el menú, las opciones y la carga; `pantallas.js`, despliegue, marcador, pausa y final; `iconos.js`, los íconos; `util.js`, lo que comparten; `style.css`, los colores y medidas. Cada archivo se mezcla en la misma clase, y si dos usan el mismo nombre de método el juego avisa al arrancar.
 - `src/battle/soldiers.js`: los dos bandos comparten esqueleto y toda la animación sale por código: pisadas con cinemática inversa, inercia, rodilla en tierra, recarga con cargador suelto, granada, sacudón al recibir un tiro, faldones con resorte.
 - `src/battle/muneco.js`: cuerpo que cae al morir (15 puntos unidos por varillas), empujado por el tiro o la explosión. Es solo visual.
 - `src/battle/modelos.js`: lee los modelos de `public/modelos/` y los pone en escena.
 - `src/weapons/models.js`: las seis armas de cada bando y dónde van las manos, el cargador y la mira.
-- `tools/modelos/`: con qué se hacen los modelos (ver abajo).
+- `tools/modelos/`: con qué se hacen los modelos (ver abajo). `tools/arte/`: retratos (`retratos.cjs` y `recortar.py`), fotos de los mapas y portada (`mapas.cjs` y `achicar.py`).
 - El resto (`core`, `render`, `sky`, `physics`, `player`, `weapons`, `fx`, `audio`, `materials`) es el motor de [Claude-of-Duty](https://github.com/mshumer/Claude-of-Duty), de mshumer, con cambios. Licencia MIT, en `LICENSE-claude-of-duty`.
 
 ## Lo que sigue

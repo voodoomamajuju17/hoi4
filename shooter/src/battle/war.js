@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { SoldierFactory } from './soldiers.js';
-import { VehicleFactory, Vehicle, VEHICLES } from './vehicles.js';
+import { VehicleFactory, Vehicle } from './vehicles.js';
 import { Bot, SKILL } from './bots.js';
 import { clamp, clamp01, damp, lerp, angDiff } from './noise.js';
-import { SP, resetSpawn } from '../fx/particles.js';
+import { resetSpawn } from '../fx/particles.js';
 import { P as TILE } from '../fx/atlas.js';
 import { Fija } from './fijas.js';
 import { Avion } from './aviones.js';

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp01, smooth } from './noise.js';
+import { smooth } from './noise.js';
 import { FORTALEZAS, sala, traduce } from '../facciones/fortalezas.js';
 import { FACCIONES } from '../facciones/index.js';
 

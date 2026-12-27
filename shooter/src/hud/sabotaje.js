@@ -3,9 +3,9 @@ import { MUROS, PUERTAS } from '../battle/fortaleza.js';
 import { SAB } from '../battle/sabotaje.js';
 import { FACCIONES, El, al, de } from '../facciones/index.js';
 import { deSala } from '../facciones/fortalezas.js';
+import { mmss } from './util.js';
 
 /** Interfaz del modo Sabotaje: reloj, marcas de los sitios y de la carga, avisos, plano y textos del final. Se mezcla con HudSystem. */
-const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const VERBO = { plantar: 'Armando la carga', desarmar: 'Desarmando la carga', devolver: 'Devolviendo la carga' };
 
 export const HUDSAB = {
@@ -18,8 +18,8 @@ export const HUDSAB = {
     else if (puesta) t = yo ? 'Que no la desarmen' : 'Hay que desarmarla';
     else if (p) t = p === W.me ? (W.libreDeRed() ? 'Llevás la carga: armala en R o en M' : `Interferencia: falta${SAB.salas - n > 1 ? 'n' : ''} ${SAB.salas - n} sala${SAB.salas - n > 1 ? 's' : ''}`) : yo ? `${p.name} lleva la carga` : W.time - S.vista < 4 ? 'La carga está a la vista' : `${El(S.ataca)} lleva la carga`;
     else if (S.estado === 'nada') t = 'La carga quedó inutilizada';
-    else if (!S.enCasa) t = `Carga en el suelo · vuelve en ${Math.ceil(SAB.vuelve - S.quieta)}`;
-    else t = W.libreDeRed() ? 'Detonador libre · la carga está en el hangar' : `Interferencia · salas ${de(S.ataca)} ${n} de ${SAB.salas}`;
+    else if (!S.enCasa) t = `Carga en el suelo, vuelve en ${Math.ceil(SAB.vuelve - S.quieta)}`;
+    else t = W.libreDeRed() ? 'Detonador libre, la carga está en el hangar' : `Interferencia: salas ${de(S.ataca)} ${n} de ${SAB.salas}`;
     this._set(R.children[1], t);
   },
   /** Qué ve cada bando de la carga: los que atacan, siempre; los que defienden, si está armada, tirada, o si alguien la vio. */
@@ -59,8 +59,8 @@ export const HUDSAB = {
     return owner === this.war.sab.ataca ? (n >= SAB.salas ? `Detonador libre. ${u}.` : `Falta otra sala para liberar el detonador. ${u}.`) : n < SAB.salas ? 'La red vuelve a interferir el detonador' : u + '.';
   },
   _sabFinal(o) {
-    const A = this.war.sab.ataca, efe = o.winner === A, me = this.war.me, win = o.winner === me.team;
-    return { titulo: efe ? `Cayó la ${this.world.map.fort.n}` : `La ${this.world.map.fort.n} sigue en pie`, texto: `${{ bomba: `La carga explotó en ${o.sitio?.en}`, tiempo: `${al(A)[0].toUpperCase() + al(A).slice(1)} se le terminó el tiempo`, refuerzos: `${El(A)} se quedó sin refuerzos` }[o.motivo]} a los ${mmss(o.time)}. ${win ? 'Ganaste' : 'Perdiste'} con ${me.kills} bajas, ${me.caps ?? 0} capturas y ${me.score} puntos.` };
+    const A = this.war.sab.ataca, efe = o.winner === A;
+    return { titulo: efe ? `Cayó la ${this.world.map.fort.n}` : `La ${this.world.map.fort.n} sigue en pie`, texto: `${{ bomba: `La carga explotó en ${o.sitio?.en}`, tiempo: `${al(A)[0].toUpperCase() + al(A).slice(1)} se le terminó el tiempo`, refuerzos: `${El(A)} se quedó sin refuerzos` }[o.motivo]} a los ${mmss(o.time)}.` };
   },
 
   /** Plano de la fortaleza para el minimapa: piso bajo oscuro, piso alto claro, rampas en degradé y los muros con sus puertas. */

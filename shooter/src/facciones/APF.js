@@ -38,7 +38,7 @@ export const APF = derivar(EFE, {
   sistema: (war, t) => ({
     vistos: new Set(), n: 0, marcas: [], get cura() { return war.held[t] >= 2 ? 1 : 0; }, get captura() { return 1.12; },
     punto(f, d) { if (d !== t) return; const k = f.id, nuevo = !this.vistos.has(k); this.vistos.add(k); refuerza(war, t, nuevo ? 7 : 2); this.n += nuevo ? 7 : 2; war.brilla(t, 2.4, 2.4, 2); if (nuevo && !war.sab) war.anuncia(t, 'Se sumó un pueblo', `${f.name} manda gente: 7 refuerzos más para la Federación`); },
-    barra() { return { texto: `Pueblos sumados ${this.vistos.size} de ${war.flags.length}`, k: this.vistos.size / (war.flags.length || 1) }; },
+    barra() { return { texto: `Pueblos ${this.vistos.size} de ${war.flags.length}`, k: this.vistos.size / (war.flags.length || 1) }; },
     pista(f, d) { return d === t ? null : this.vistos.has(f.id) ? null : 'Ese pueblo todavía no se sumó a la Federación'; },
   }),
 });

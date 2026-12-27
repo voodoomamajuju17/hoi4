@@ -71,7 +71,7 @@ export const EFE = {
       war.brilla(t, [1.4, 3, 5.5, 9][n], [1.6, 3, 5, 8][n], [0.7, 1.4, 2.4, 3.6][n]);
       if (sube) { const I = NIVELES[n - 1]; war.anuncia(t, I.name, `${war.me.team === t ? 'Nuestra' : 'Su'} tropa: ${I.text}`); }
     },
-    barra() { return { texto: `Bioacero ${this.value.toFixed(1)}${this.tier ? ' · nivel ' + this.tier : ''}`, k: this.value / 20 }; },
+    barra() { return { texto: `Bioacero ${this.value.toFixed(1).replace('.', ',')}${this.tier ? ` (nivel ${this.tier})` : ''}`, k: this.value / 20 }; },
     pista: (f, d) => (f.kind !== 'vivero' ? null : d === t ? 'El Bioacero crece más rápido' : 'El Imperio se queda sin Bioacero'),
   }),
 };

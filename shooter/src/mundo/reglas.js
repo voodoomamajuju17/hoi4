@@ -1,5 +1,5 @@
 import { MAPA } from './mapa.js';
-import { UNIDADES, OBRAS, PLAZAS, vacio, copia, tropa, cuantas, suma, bajas, chance, fuerza, resolver, enPalabras } from '../battle/ejercito.js';
+import { UNIDADES, OBRAS, PLAZAS, vacio, copia, tropa, cuantas, bajas, chance, fuerza, resolver, enPalabras } from '../battle/ejercito.js';
 import { CLIMA, cieloPara } from '../battle/cielos.js';
 import { FORTALEZAS } from '../facciones/fortalezas.js';
 

@@ -15,7 +15,6 @@ import { Modelos } from './battle/modelos.js';
 import { enfrentar } from './facciones/index.js';
 import { parLeido } from './hud/index.js';
 import { HudSystem } from './hud/index.js';
-import { drawArt } from './hud/art.js';
 
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -41,7 +40,6 @@ function guess() {
   return 'medium';
 }
 
-drawArt($('art'));
 const g = guess();
 $('q').value = params.get('q') ?? store.get('q', g ?? 'low');
 if (!g) { $('boot').disabled = true; $('barT').style.display = 'block'; $('barT').textContent = 'Este navegador no tiene WebGL 2, que el juego necesita. Probá con Chrome, Edge o Firefox actualizados.'; }

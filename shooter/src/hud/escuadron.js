@@ -1,11 +1,11 @@
-import { clamp, clamp01, angDiff } from '../battle/noise.js';
-import { CLASSES } from '../battle/war.js';
+import { clamp, clamp01 } from '../battle/noise.js';
 import { HERIDO } from '../battle/escuadron.js';
 import { FACCIONES } from '../facciones/index.js';
+import { icono } from './iconos.js';
+import { esc } from './util.js';
 
 /** Interfaz del escuadrón: panel, radio, rueda de órdenes (Z), marcas de compañeros y heridos. Se mezcla con HudSystem. */
 const ORO = '#ffcf6b', ROJO = '#ff6a5f';
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const corto = (n) => n.replace(/^(Gdia|Leg)\. /, '');
 const nombre = (f) => (f.sitio ? 'el ' + f.name.toLowerCase() : f.name);
 
@@ -17,7 +17,7 @@ export const HUDESC = {
     if (I.pressed('KeyZ') || this._ordT) { this._ordT = false; this._z = { t: 0, c: W.contexto() }; }
     const z = this._z; if (!z) return;
     const fin = this.touch ? this._ordFin : !I.held('KeyZ'); this._ordFin = false; z.t += dt;
-    if (!z.L && z.t > 0.24 && !fin) { z.L = this._opciones(z.c); I.desvia = z.d = { x: 0, y: 0 }; }
+    if (!z.L && z.t > 0.24 && !fin) { this._bT = 0; this.$('banner').style.opacity = 0; z.L = this._opciones(z.c); I.desvia = z.d = { x: 0, y: 0 }; }
     if (z.L) { const k = Math.hypot(z.d.x, z.d.y), m = 120; if (k > m) { z.d.x *= m / k; z.d.y *= m / k; } z.x = z.d.x; z.y = z.d.y; this.$('radio').style.opacity = 0; const n = z.L.length; z.i = Math.hypot(z.x, z.y) < 26 ? -1 : Math.round((Math.atan2(z.x, -z.y) / (Math.PI * 2)) * n + n) % n; }
     if (!fin) return;
     const o = z.L ? z.L[z.i] : z.c; this._cierraRueda();
@@ -47,11 +47,11 @@ export const HUDESC = {
   /** Panel: orden vigente y estado de cada uno. */
   _escPanel() {
     const W = this.war, q = W.esc, E = this.$('esc'); if (E.hidden !== !q) E.hidden = !q; if (!q) return;
-    if (this._escN !== q) { this._escN = q; E.lastElementChild.innerHTML = q.members.map((m) => `<div class="mi"><b>${esc(corto(m.name))}</b><span></span><div class="b"><i></i></div></div>`).join(''); }
+    if (this._escN !== q) { this._escN = q; E.lastElementChild.innerHTML = q.members.map((m) => `<div class="mi">${icono(m.cls)}<b>${esc(corto(m.name))}</b><span></span><div class="b"><i></i></div></div>`).join(''); }
     this._set(E.children[0].lastElementChild, this._escTexto());
     q.members.forEach((m, i) => {
-      const d = E.lastElementChild.children[i], C = m.caido, st = m.alive ? (m.auxilia ? 'socorre' : m.vehicle ? m.vehicle.name : CLASSES[m.cls].name) : C ? (C.k > 0 ? 'lo levantan' : `herido ${Math.max(0, Math.ceil(HERIDO.espera - C.t))}`) : `vuelve en ${Math.max(1, Math.ceil(m.respawnT))}`;
-      this._set(d.children[1], st); const c = m.alive ? '' : C ? 'he' : 'mu'; if (d._c !== c) { d._c = c; d.className = 'mi ' + c; }
+      const d = E.lastElementChild.children[i], C = m.caido, st = m.alive ? (m.auxilia ? 'socorre' : m.vehicle ? m.vehicle.name : '') : C ? (C.k > 0 ? 'lo levantan' : `herido ${Math.max(0, Math.ceil(HERIDO.espera - C.t))}`) : `vuelve en ${Math.max(1, Math.ceil(m.respawnT))}`;
+      this._set(d.children[2], st); const c = m.alive ? '' : C ? 'he' : 'mu'; if (d._c !== c) { d._c = c; d.className = 'mi ' + c; }
       d.lastElementChild.firstElementChild.style.width = (m.alive ? m.hp : C ? (1 - C.t / HERIDO.espera) * 100 : 0) + '%';
     });
   },
@@ -59,7 +59,7 @@ export const HUDESC = {
 
   /** Pantalla del jugador herido. */
   _caidoVe() {
-    const W = this.war, me = W.me, C = me.caido, D = this.$('caido'); if (D.hidden !== !C) D.hidden = !C; if (!C) return;
+    const W = this.war, me = W.me, C = me.caido, D = this.$('caido'); if (D.hidden !== !C) { D.hidden = !C; this.$('hud').classList.toggle('herido', !!C); } if (!C) return;
     const a = C.ayuda, d = a ? Math.hypot(a.pos.x - me.pos.x, a.pos.z - me.pos.z) : 0;
     const maq = !FACCIONES[me.team].vivo;
     this._set(D.children[0], C.k > 0 ? (maq ? 'Te están reparando' : 'Te están levantando') : maq ? 'Unidad dañada' : 'Estás herido');

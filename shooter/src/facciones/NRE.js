@@ -82,7 +82,7 @@ export const NRE = {
       for (const v of war.vehicles) if (v.alive && v.team === t && !v.def.fly && v.driver && junto(v, 4) + 1 >= GLORIA.hacen) this.de.set(v, hasta);
       this.n = L.reduce((a, s) => a + this.formado(s), 0);
     },
-    barra() { return { texto: `Gloria ${Math.round(this.value)}${this.tier ? ' · ' + TITULOS[this.tier] : ''}`, k: this.value / 100 }; },
+    barra() { return { texto: `Gloria ${Math.round(this.value)}${this.tier ? `, ${TITULOS[this.tier]}` : ''}`, k: this.value / 100 }; },
     pista: (f, d, antes) => (d === t ? 'Suma Gloria para Roma' : antes === t ? 'Roma pierde Gloria' : null),
     /** Paso de los bots en marcha: el que va adelante espera a los de su escuadra y el que quedó atrás apura. */
     marcha(s, vel) {
