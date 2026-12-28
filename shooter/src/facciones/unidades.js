@@ -23,7 +23,7 @@ export const UNIDADES = {
     tanque: { n: 'El Yaguareté tiene el casco vivo: si no le pegan por seis segundos, el Bioacero cierra las heridas. Recarga más lento.', x: { hp: 0.97, speed: 1.05 }, canon: { cd: 1.1 }, sana: 7 },
     explorador: { n: 'El Ñandú es el más rápido del llano, y no aguanta mucho.', x: { hp: 0.93, speed: 1.12, accel: 1.15 } },
     nave: { x: { hp: 0.95 }, sana: 5 }, obus: { x: { hp: 1.1 } },
-    gente: { n: 'La Guardia Verde se mimetiza: agachada en el follaje hay que tenerla encima para verla.', verde: 0.6, aguante: 0.96 },
+    gente: { n: 'La Guardia Verde se mimetiza: agachada en el follaje hay que tenerla encima para verla.', verde: 0.6, aguante: 0.95 },
   },
   ASC: {
     tanque: { n: 'El T-90 Comunal carga solo: tira más seguido, con granadas más livianas. Marca para todos lo que tiene cerca.', x: { hp: 0.95, turret: 1.1 }, canon: { cd: 0.8, dano: 0.85, onda: 0.9 }, marca: 45 },
@@ -47,13 +47,13 @@ export const UNIDADES = {
     tanque: { n: 'El Rumi Ñahui trepa sin perder velocidad y su tiro llega casi recto. Poca chapa: conviene pelear de lejos.', x: { hp: 0.88, speed: 1.12, accel: 1.15 }, canon: { vel: 1.3, dano: 1.1, cd: 0.94 }, trepa: true },
     explorador: { n: 'El Chasqui sube las cuestas a fondo.', x: { hp: 0.94, speed: 1.1, accel: 1.1 }, trepa: true },
     nave: { x: { speed: 1.1, accel: 1.15 } }, avion: { x: { speed: 1.06, dobla: 1.12, hp: 1.08 }, canon: { dano: 1.08 } },
-    gente: { n: 'La tropa de montaña no afloja en subida, y se mueve más rápido que ninguna.', trepa: 1.35, paso: 1.04, pulso: 0.97, aguante: 0.97 },
+    gente: { n: 'La tropa de montaña no afloja en subida, y se mueve más rápido que ninguna.', trepa: 1.35, paso: 1.04, pulso: 0.97, aguante: 0.96 },
   },
   SHD: {
     tanque: { n: 'La Represa tiene el frente más grueso de todos y camina como una represa. De atrás es otra historia.', x: { hp: 1.08, speed: 0.8, accel: 0.8, turn: 0.85, turret: 0.88 }, canon: { cd: 1.05, onda: 1.15, r: 1.1 }, coraza: { frente: 0.74, torre: 0.8, atras: 1.2, torreA: 1.15 } },
     explorador: { n: 'La Compuerta es un cajón blindado con ruedas: lenta y dura.', x: { hp: 1.3, speed: 0.82, accel: 0.85 } },
     nave: { x: { hp: 1.08, speed: 0.9 } }, avion: { x: { hp: 0.95, speed: 0.96 } }, obus: { canon: { cd: 0.82 } },
-    gente: { n: 'El Mandato pelea con el número: cada uno vale un poco menos, vuelven antes, y una de cada doce bajas no le cuesta refuerzos.', aguante: 1.04, pulso: 1.01, vuelve: 0.88, numero: 0.085 },
+    gente: { n: 'El Mandato pelea con el número: cada uno vale un poco menos, vuelven antes, y una de cada veinte bajas no le cuesta refuerzos.', aguante: 1.045, pulso: 1.02, vuelve: 0.88, numero: 0.05 },
   },
   APF: {
     tanque: { n: 'El Kifaru sale barato y se arregla en el campo: vuelve pronto y las averías le duran la mitad. Embiste.', x: { hp: 0.95, respawn: 0.72, accel: 1.1, speed: 1.05 }, taller: 0.5, embiste: 26 },
@@ -65,7 +65,7 @@ export const UNIDADES = {
     tanque: { n: 'El Legionario lleva faldones de escudo: de costado aguanta casi como de frente, y cuesta cortarle la oruga. Es lento.', x: { speed: 0.9, accel: 0.9, turret: 0.95 }, canon: { cd: 1.06 }, coraza: { costado: 0.82, torreC: 0.86 }, faldon: 0.35 },
     explorador: { n: 'El Cursus corre sobre ruedas enormes: con una rota sigue andando.', x: { speed: 1.12, hp: 0.93 }, rueda: 0.85 },
     nave: { x: { hp: 1.08, speed: 0.95 } }, avion: { x: { speed: 0.97, hp: 1.05 } }, mg: { x: { hp: 1.3 } },
-    gente: { n: 'La infantería pesada de Roma camina despacio y pega fuerte de cerca.', aguante: 0.965, paso: 0.95, cuerpo: 1.5, temple: 0.8 },
+    gente: { n: 'La infantería pesada de Roma camina despacio y pega fuerte de cerca.', aguante: 0.985, paso: 0.95, cuerpo: 1.5, temple: 0.8 },
   },
   ZJP: {
     tanque: { n: 'El Kabuto casi no se perfora de frente y arranca como un auto. El motor, atrás, es de papel.', x: { hp: 0.94, speed: 1.1, accel: 1.4, turret: 1.2 }, canon: { vel: 1.2 }, coraza: { frente: 0.82, torre: 0.82, atras: 1.3, torreA: 1.2 }, arde: 1.4 },
@@ -88,17 +88,17 @@ export const UNIDADES = {
   ZWB: {
     tanque: { n: 'El Mapinguari cruza ríos y dobla en un pañuelo.', x: { hp: 0.94, turn: 1.25, accel: 1.1 }, anfibio: true },
     explorador: { n: 'El Bugre va por el agua y por el monte.', x: { hp: 0.95 }, anfibio: true },
-    gente: { n: 'La gente del Coronel desaparece en el follaje.', verde: 0.45, agua: 1.35, aguante: 0.955 },
+    gente: { n: 'La gente del Coronel desaparece en el follaje.', verde: 0.45, agua: 1.35, aguante: 0.92 },
   },
   ZWE: {
     tanque: { n: 'El Reaktor pega fuerte y corre. Si revienta, que no sea al lado tuyo.', x: { speed: 1.08, hp: 1.02 }, canon: { dano: 1.1 }, coraza: { atras: 1.25 }, revienta: 260 },
     explorador: { n: 'El Orda 08 tiene más chapa que motor.', x: { hp: 1.12, speed: 0.93 } },
-    gente: { n: 'Los hombres de los atamanes reciben y siguen. Apuntar, apuntan más o menos.', aguante: 0.94, temple: 0.6, pulso: 1.05 },
+    gente: { n: 'Los hombres de los atamanes reciben y siguen. Apuntar, apuntan más o menos.', aguante: 0.925, temple: 0.6, pulso: 1.05 },
   },
   ZWM: {
     tanque: { n: 'Al Pozo Negro le pegás y larga una cortina de humo de petróleo.', x: { speed: 0.96 }, humea: true, arde: 1.25 },
     explorador: { n: 'El Yamal aguanta frío, golpes y mal combustible.', x: { hp: 1.12, speed: 0.94 } },
-    gente: { n: 'La gente del Néyed camina despacio y aguanta mucho.', aguante: 0.92, paso: 0.97 },
+    gente: { n: 'La gente del Néyed camina despacio y aguanta mucho.', aguante: 0.89, paso: 0.97 },
   },
   ZWI: {
     tanque: { n: 'El Hathi es enorme y la chapa es finita: hay mucho para romper.', x: { hp: 1.32, speed: 0.88, respawn: 0.95 }, coraza: { todo: 1.2 } },
