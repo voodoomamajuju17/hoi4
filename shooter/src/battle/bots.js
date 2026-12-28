@@ -344,7 +344,7 @@ export class Bot {
     // error: baja con el tiempo de puntería, sube con la velocidad del blanco y la propia
     this.eye(_a);
     const tv = Math.hypot(T.vel.x, T.vel.z), mv = Math.hypot(this.vel.x, this.vel.z);
-    let s = sk.sigma * gun.k * lerp(1.5, 0.75, clamp01(this.seenT / 2.2)) * (1 + tv * 0.09 + mv * 0.08) * (this.crouched ? 0.8 : 1) * (1 + over * 0.9) * (1 + this.supr * 0.7) * (ciego ? 1.7 : 1);
+    let s = sk.sigma * gun.k * lerp(1.5, 0.75, clamp01(this.seenT / 2.2)) * (1 + tv * (R.recto ? 0.03 : 0.09) + mv * 0.08) * (this.crouched ? 0.8 : 1) * (1 + over * 0.9) * (1 + this.supr * 0.7) * (ciego ? 1.7 : 1);
     s *= w.sis[this.team].pulso * gente(this.team).pulso * w._pulsoArma(this, R) * (X.spread ?? 1) * (corte ? 0.5 : k < 0 ? 1 + R.caudal.cierra * k : 1); if (k <= 0) k = 1;
     if (T.isPlayer) s *= 1.18;
     if (this.vet) s *= 1 - 0.09 * this.vet;
