@@ -43,6 +43,9 @@ class Torreta {
     if (!this.alive || by?.team === this.team) return; this.hp -= k; if (this.hp > 0) return;
     this.alive = false; this.t = 55; this.collider.enabled = false; this.h.visible = false; this.w._boom(this.boca, 1.6, 'granada'); if (by) { by.score += 100; if (by.isPlayer) this.w.note('Torreta rota', '+100'); }
   }
+  /** No tiene placas: todo le entra igual (ver blindaje.js). */
+  golpear(k, tipo, by) { if (!this.alive || !(k > 0)) return null; this.damage(k, by); return { r: 'entra', zona: 'costado', dano: k, que: null }; }
+  expone() { return 1; }
   paso(dt, on) {
     const w = this.w; if (!this.alive) { if ((this.t -= dt) <= 0) this.nace(); return; }
     if ((this.busca -= dt) < 0) { this.busca = 0.3; let b = null, bd = 21 * 21; if (on) for (const s of w.soldiers) { if (!s.alive || s.team === this.team || s.vehicle || (s.isPlayer && w.time < s.safeUntil)) continue; const d = s.pos.distanceToSquared(this.boca); if (d < bd && w.phys.lineOfSight(this.boca, _v.copy(s.pos).setY(s.pos.y + 1.2), w.phys.MASK.WORLD) && !w.tapaHumo(this.boca, _v)) { b = s; bd = d; } } if (b !== this.T) { this.T = b; this.mira = 0; if (b?.isPlayer) w.sound('fijado', null); } }
