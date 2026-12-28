@@ -191,7 +191,7 @@ export class Bot {
 
   _act(dt) {
     const w = this.war, nav = w.world.nav, sq = this.squad, gun = BOT_GUNS[this.cls];
-    const sk = w.niveles[this.team], over = Math.max(0, w.errorDe(this.team) - (this.aura === 'punteria' ? 0.2 : 0));
+    const sk = w.niveles[this.team], over = Math.max(-0.45, w.errorDe(this.team) - (this.aura === 'punteria' ? 0.2 : 0));
     const bio = w.sis[this.team].cura;
     this.regenT += dt;
     if (this.regenT > 5 && this.hp < 100) this.hp = Math.min(100, this.hp + dt * (7 + (bio >= 2 ? 8 : 0) + (bio >= 3 ? 10 : 0)));
@@ -202,7 +202,7 @@ export class Bot {
     const T = this.target;
     const goal = this.goal, G = w.flagById[goal], J = this.tarea ?? this.auxilia, cura = J?.tipo === 'levantar', rJ = cura ? 1.35 : 0.9;
     const dGoal = G ? Math.hypot(G.x - this.pos.x, G.z - this.pos.z) : 0;
-    const engaged = T && this.lostT < 1.2;
+    const engaged = T && this.lostT < 1.2, atras = this.caudillo?.gen && w.genEspera(this, goal, dGoal);
     const dT = T ? Math.hypot(T.pos.x - this.pos.x, T.pos.z - this.pos.z) : 0;
 
     // ---- a dónde camino
@@ -241,7 +241,7 @@ export class Bot {
       if (_F.fila) { if (!_F.para) { this._camino(goal, sq, 0); mx = _p.x; mz = _p.z; } }
       else if (!_F.para) llega = _F;
       speed = _F.vel; this.sprinting = _F.corre; this.crouched = _F.bajo;
-    } else if (engaged && !(w.time < (this.avanzaT ?? 0) && dGoal > 12)) {
+    } else if (engaged && (atras || !(w.time < (this.avanzaT ?? 0) && dGoal > 12))) {
       const wantStop = this.cls === 'tirador' || this.cls === 'apoyo' ? 0.85 : dT > 45 ? 0.35 : 0.5;
       this.strafeT -= dt;
       if (this.strafeT <= 0) {
@@ -250,6 +250,7 @@ export class Bot {
         this.mode = r < wantStop ? (w.rnd() < 0.55 && dT > 14 ? 'agachado' : 'costado') : 'avanza';
         this.strafe = w.rnd() < 0.5 ? -1 : 1;
       }
+      if (atras && this.mode === 'avanza') this.mode = 'agachado';
       const tx = (T.pos.x - this.pos.x) / (dT || 1), tz = (T.pos.z - this.pos.z) / (dT || 1);
       if (this.mode === 'costado' || (this.mode === 'avanza' && dGoal < 3)) { mx = -tz * this.strafe; mz = tx * this.strafe; speed = 2.7; clave = null; }
       else if (this.mode === 'avanza') { speed = 3.7; this._camino(goal, sq, dGoal); mx = _p.x; mz = _p.z; }
@@ -260,7 +261,8 @@ export class Bot {
       if (this.wander.t <= 0) { guardia(this, G, this.wander); this.wander.t = 5 + w.rnd() * 7; }
       const d = Math.hypot(this.wander.x - this.pos.x, this.wander.z - this.pos.z);
       if (d > 0.8) { llega = this.wander; speed = 3.4; } else this.crouched = this.wander.t % 5 > 3.4 && (this.id.length & 1) === 0;
-    } else {
+    } else if (atras) this.crouched = true;
+    else {
       this._camino(goal, sq, dGoal); mx = _p.x; mz = _p.z;
       if (dGoal > 16 || w.time < (this.avanzaT ?? 0)) { this.sprinting = true; speed = w.sis[this.team]?.marcha?.(this, 6.1) ?? 6.1; }
       if (J?.lento) { this.sprinting = false; speed = 3.1; }

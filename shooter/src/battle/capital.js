@@ -195,8 +195,10 @@ export const TOMA = {
       else g = elige(L, (f) => (f.owner !== t ? 60 : f.cap.quien && f.cap.vivo > 0 && f.cap.quien.team !== t ? 55 : 0));
     } else {
       const L = this.flags.filter((f) => !f.cerrado); if (L.length) g = elige(L, (f) => (f.owner !== t ? 50 : f.contested || f.count[other(t)] > 0 ? 45 : 0) + (ataca ? 0 : f.prog > -0.95 ? 20 : 0));
+      // su general espera un paso atrás de donde se pelea
+      if (!ataca && sq.cau?.gen && S.etapa < 2) g = this.flags[S.etapa * 2 + 2]?.id ?? g;
       // la dueña guarda algo en la sede cuando ya está cerca
-      if (!ataca && S.etapa === 1 && i > 1 && i % 4 === 3) g = 'E';
+      else if (!ataca && S.etapa === 1 && i > 1 && i % 4 === 3) g = 'E';
       // en la última no se encierran todos en la sede: algunos salen a cortarle el paso al que llega
       if (!ataca && S.etapa === 2 && S.fase === 'etapas' && !sq.members.some((s) => s.isPlayer)) { if (i % 5 === 1) g = 'C'; else if (i % 5 === 3) g = 'D'; }
     }

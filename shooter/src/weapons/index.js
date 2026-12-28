@@ -243,7 +243,7 @@ export class WeaponSystem {
 
   /** Current spread cone half-angle in degrees — the crosshair should use this. */
   get spreadDegrees() {
-    return this._spread;
+    return this._spread * (this.firme ?? 1);
   }
 
   muzzleWorld(out) {
@@ -418,7 +418,7 @@ export class WeaponSystem {
     cam.updateMatrixWorld();
     this._camDir.set(0, 0, -1).applyQuaternion(cam.quaternion).normalize();
     this._dir.copy(this._camDir);
-    const spreadRad = this._spread * DEG;
+    const spreadRad = this.spreadDegrees * DEG;
     if (spreadRad > 1e-5) {
       const d = this.rng.disc(this._disc ?? (this._disc = { x: 0, y: 0 }));
       this._right.set(1, 0, 0).applyQuaternion(cam.quaternion);

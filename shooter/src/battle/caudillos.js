@@ -3,10 +3,12 @@ import { FACCIONES, bandos, other } from '../facciones/index.js';
 import { DONES, TIERRAS, tierrasDe } from '../facciones/caudillos.js';
 import { refuerza } from '../facciones/derivar.js';
 import { mapaDe } from '../mundo/reglas.js';
+import { GENERALES } from '../facciones/generales.js';
 
 /**
  * CAUDILLOS — cada pueblo libre pelea con el suyo en el campo. Es un soldado con nombre, estandarte y mucho aguante, que se queda cuidando los puntos propios.
  * Mientras vive, los que tiene cerca pelean mejor (su don). Si cae no vuelve: los suyos pierden refuerzos y por un rato apuntan peor.
+ * Los generales de las diez facciones usan lo mismo, con su uniforme de oficial en vez del estandarte, y además dan órdenes (ver generales.js).
  */
 const CERCA = 24, DURA = 0.36, DUDA = 18;
 const _v = new THREE.Vector3();
@@ -33,17 +35,17 @@ export const CAUDILLOS = {
   },
 
   _cauInicio(K) {
-    this._cauSuelta(); this.caudillos = {}; if (this.sab || !this.soldiers.length) return;
+    this._cauSuelta(); this.caudillos = {}; if (this.sab || !this.soldiers.length) return; this._genInicio();
     for (const t of bandos()) {
-      if (!FACCIONES[t].libre || K?.sinCaudillo) continue;
-      const L = tierrasDe(t), k = K?.caudillo ?? L.find((q) => mapaDe(q) === this.world.map.id) ?? L[0], C = TIERRAS[k];
+      const gen = this.ejer?.[t]?.gen ?? null; if (!gen && (!FACCIONES[t].libre || K?.sinCaudillo)) continue;
+      const L = gen ? null : tierrasDe(t), k = gen?.id ?? K?.caudillo ?? L.find((q) => mapaDe(q) === this.world.map.id) ?? L[0], C = gen ? GENERALES[k] : TIERRAS[k];
       // va con el último escuadrón de su bando: el primero puede ser el del jugador
       const sq = this.squads.filter((q) => q.team === t && !q.mia && !q.unico && q.members.some((m) => m.isBot)).pop(); if (!sq) continue;
       const b = sq.members.find((m) => m.cls === C.cls) ?? sq.members[0]; if (b.cls !== C.cls) { b.cls = C.cls; b.view.setClass?.(C.cls); }
-      const E = (this.caudillos[t] = { t, k, C, b, sq, vivo: true, salio: false, nombre: b.name, vet: b.vet, G: estandarte(this, t), por: null }); b.caudillo = E; b.name = C.n; b.dura = DURA; b.vet = 3; b.respawnT = 0; sq.cau = E; E.hueso = b.view.rig.b.chest ?? b.view.rig.b.spine; E.G.visible = false; this.group.add(E.G);
+      const E = (this.caudillos[t] = { t, k, C, b, sq, gen, vivo: true, salio: false, nombre: b.name, vet: b.vet, G: gen ? null : estandarte(this, t), por: null, dura: DURA, cerca: CERCA }); if (gen) this._genFicha(E); b.caudillo = E; b.name = C.n; b.dura = E.dura; b.vet = 3; b.respawnT = 0; sq.cau = E; if (gen) { if (this.factory.modelo(t, 'general')) b.view.setClass('general'); } else { E.hueso = b.view.rig.b.chest ?? b.view.rig.b.spine; E.G.visible = false; this.group.add(E.G); }
     }
   },
-  _cauSuelta() { for (const t in this.caudillos ?? {}) this._cauGuarda(this.caudillos[t]); this.caudillos = null; },
+  _cauSuelta() { for (const t in this.caudillos ?? {}) this._cauGuarda(this.caudillos[t]); this.caudillos = null; this._genSuelta(); },
   _cauGuarda(E) { const G = E.G; if (!G) return; G.removeFromParent(); G.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material !== this.vfactory.fierro) o.material.dispose(); } }); E.G = null; },
 
   _cauPaso(dt, animate) {
@@ -62,7 +64,7 @@ export const CAUDILLOS = {
       if (!E.salio && b.alive && this.time > 2.5) { E.salio = true; this._cauAvisa(E, 'sale'); }
       if (!toca) continue;
       const da = E.vivo && b.alive ? E.C.da : null;
-      for (const s of this.soldiers) if (s.team === t) { s.aura = da && s !== b && s.alive && Math.hypot(s.pos.x - b.pos.x, s.pos.z - b.pos.z) < CERCA ? da : null; if (s.aura === 'cura') { if (s.isBot) { if (s.regenT > 1.5) s.hp = Math.min(100, s.hp + 2.6); } else if (this.time - (s.golpeT ?? -9) > 1.5) { const h = this.player.health; if (!h.dead && h.value < h.max) h.value = Math.min(h.max, h.value + 2.6); } } }
+      for (const s of this.soldiers) if (s.team === t) { s.aura = da && s !== b && s.alive && Math.hypot(s.pos.x - b.pos.x, s.pos.z - b.pos.z) < E.cerca ? da : null; if (s.aura === 'cura') { if (s.isBot) { if (s.regenT > 1.5) s.hp = Math.min(100, s.hp + 2.6); } else if (this.time - (s.golpeT ?? -9) > 1.5) { const h = this.player.health; if (!h.dead && h.value < h.max) h.value = Math.min(h.max, h.value + 2.6); } } }
     }
   },
   /** Cuánto peor apunta un bando desde que se quedó sin jefe. */
@@ -70,10 +72,10 @@ export const CAUDILLOS = {
   _cauCae(b, por) {
     const E = b.caudillo; if (!E?.vivo) return; E.vivo = false; E.cayo = this.time; E.por = por ?? null; E.x = b.pos.x; E.z = b.pos.z; const t = E.t, n = Math.max(3, Math.round(this.tickets[t] * 0.1)); E.pierde = n; refuerza(this, t, -n); this._cauGuarda(E);
     b.caudillo = null; b.dura = undefined; b.vet = E.vet; E.sq.cau = null; for (const s of this.soldiers) if (s.team === t) s.aura = null;
-    if (por && por.team !== t) { por.score += 300; if (por.isPlayer) this.note('Caudillo abatido', '+300', E.C.n); } this._cauAvisa(E, 'cae');
+    if (por && por.team !== t) { por.score += 300; if (por.isPlayer) this.note(E.gen ? 'General abatido' : 'Caudillo abatido', '+300', E.C.n); } this._cauAvisa(E, 'cae');
   },
   /** El soldado que era el caudillo vuelve como uno más. */
-  _cauReemplazo(b) { for (const t in this.caudillos ?? {}) { const E = this.caudillos[t]; if (E.b === b && !E.vivo && b.name === E.C.n) b.name = E.nombre; } },
+  _cauReemplazo(b) { for (const t in this.caudillos ?? {}) { const E = this.caudillos[t]; if (E.b === b && !E.vivo && b.name === E.C.n) { b.name = E.nombre; if (E.gen) b.view.setClass(b.cls); } } },
   _cauAvisa(E, que) { this.ctx.events.emit('war:caudillo', { que, E, don: DONES[E.C.da] }); },
   /** En qué punto está, para decirlo en pantalla. */
   cauDonde(E) { let m = null, d = 1e9; for (const f of this.flags) { const q = Math.hypot(f.x - E.b.pos.x, f.z - E.b.pos.z); if (q < d) { d = q; m = f; } } return m; },
@@ -83,5 +85,5 @@ export const CAUDILLOS = {
     if (s.isPlayer) this.ctx.events.emit('war:sistema', { team: t, titulo: 'Una trampa', texto: 'Los senderos cerca de sus puntos están sembrados' }); this.hurt(s, dmg, null, 'Trampa de la selva', false, s.pos);
   },
   /** Cuánto corre alguien por su caudillo o por una trampa. */
-  paso(s) { return (s.frenaT > this.time ? 0.35 : 1) * (s.aura === 'corre' ? 1.14 : 1) * (this.cap ? this._capVel(s) : 1); },
+  paso(s) { return (s.frenaT > this.time ? 0.35 : 1) * (s.aura === 'corre' ? 1.14 : 1) * this.genPaso(s) * (this.cap ? this._capVel(s) : 1); },
 };

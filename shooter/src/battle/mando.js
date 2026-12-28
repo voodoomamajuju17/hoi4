@@ -59,7 +59,7 @@ export const MANDO = {
 
   /** Pide una andanada. Sin decir cuál, gasta la artillería y después la flota. */
   pideFuego(pos, { team = this.me.team, mar = null, quien = null } = {}) {
-    const A = this.apoyos?.[team]; if (!A || this.over || this._fuego.some((F) => F.team === team && !F.bestia && !F.ciudad) || this.time < A.listo) return false;
+    const A = this.apoyos?.[team]; if (!A || this.over || this._fuego.some((F) => F.team === team && !F.bestia && !F.ciudad && !F.gen) || this.time < A.listo) return false;
     mar ??= A.tiros <= 0; if ((mar ? A.mar : A.tiros) <= 0) return false;
     if (mar) A.mar--; else A.tiros--; const T = FUEGO[mar ? 'mar' : 'art'], yo = team === this.me.team;
     if (yo) { this._radioT = -9; this._contesta('artilleria'); }
@@ -69,12 +69,13 @@ export const MANDO = {
   _fuegoPaso(dt) {
     for (const F of this._fuego) {
       if ((F.t -= dt) > 0) continue; const T = F.T; F.t = T.pausa[0] + this.rnd() * T.pausa[1]; F.n--;
-      const a = this.rnd() * 6.283, r = Math.sqrt(this.rnd()) * T.r, x = F.x + Math.cos(a) * r, z = F.z + Math.sin(a) * r, B = F.bestia?.v?.pos ?? this.world.map.bases[F.team];
+      const a = this.rnd() * 6.283, r = Math.sqrt(this.rnd()) * T.r, A = F.avanza, u = A && (this.rnd() - 0.5) * 2 * A.ancho, w = A && (this.rnd() - 0.5) * 7, x = F.x + (A ? A.x * w - A.z * u : Math.cos(a) * r), z = F.z + (A ? A.z * w + A.x * u : Math.sin(a) * r), B = F.bestia?.v?.pos ?? this.world.map.bases[F.team];
       let dx = F.x - B.x, dz = F.z - B.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; if (F.mar && this._marYaw != null) { dx = -Math.cos(this._marYaw); dz = -Math.sin(this._marYaw); }
       const k = 1 / Math.hypot(0.42, 1), vy = -k, y = this.world.floor(x, z), h = 130;
       const V = this._fv, W = this._fw; V.set(dx * 0.42 * k, vy, dz * 0.42 * k); W.set(x + (V.x / vy) * h, y + h, z + (V.z / vy) * h);
       const s = T.vel ?? 85; this.launch({ kind: T.cohetes ? 'misil' : 'proyectil', pos: W, dir: V, speed: s, dmg: T.dano, onda: T.colosal ? T.dano : undefined, r: T.radio, team: F.team, owner: F.quien, fuse: 6, how: T.how, caida: this._fp.set(x, y, z), vuelo: h / (-vy * s) });
-      if (F.bestia) { F.bestia.v?.alive && F.bestia.v.dispara(T); if (F.n <= 0) this._bestiaSalva(F.bestia); } else if (F.n <= 0 && !F.ciudad) this.apoyos[F.team].listo = this.time + 7;
+      if (A) { F.x += A.x * A.paso; F.z += A.z * A.paso; }
+      if (F.bestia) { F.bestia.v?.alive && F.bestia.v.dispara(T); if (F.n <= 0) this._bestiaSalva(F.bestia); } else if (F.n <= 0 && !F.ciudad && !F.gen) this.apoyos[F.team].listo = this.time + 7;
     }
     this._fuego = this._fuego.filter((F) => F.n > 0);
   },

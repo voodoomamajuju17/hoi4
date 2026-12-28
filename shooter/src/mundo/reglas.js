@@ -5,6 +5,8 @@ import { FORTALEZAS } from '../facciones/fortalezas.js';
 import { TIERRAS } from '../facciones/caudillos.js';
 import { EDIFICIOS, ENCLAVES, DISTANCIA, GRATIS, HOLGADO, PROYECTOS, RAMAS, REGION, REGIONES, SOSTEN, TIEMPOS, deRama } from './datos.js';
 import { SUCESOS } from './sucesos.js';
+import { GENERALES } from '../facciones/generales.js';
+import { acompaña, cierreG, empiezaG, enG, ficha, iaG, parte, sale, turnoG } from './generales.js';
 export { EDIFICIOS, ENCLAVES, DISTANCIA, GRATIS, HOLGADO, PROYECTOS, RAMAS, REGION, REGIONES, SOSTEN, SUCESOS, TIEMPOS, deRama };
 
 /**
@@ -76,7 +78,7 @@ export const costo = (G, t, u) => {
   if (u === 'avi' && conEnclave(G, t, 'raras')) { c[0] -= 2; c[2]--; } if (u in OBRAS && tiene(G, t, 'fort')) c[0] = Math.ceil(c[0] / 2); return c;
 };
 export const alcanza = (G, t, c) => c.every((x, i) => x <= 0 || G.F[t].r[i] >= x);
-const paga = (G, t, c, s = 1) => c.forEach((x, i) => { G.F[t].r[i] -= s * x; });
+export const paga = (G, t, c, s = 1) => c.forEach((x, i) => { G.F[t].r[i] -= s * x; });
 /** Cuántas unidades se pueden reclutar por turno en un territorio. */
 export const cupo = (G, k) => { const T = G.T[k], i = DATO[k].i + (T.fab ? 2 : 0); return (i >= 5 ? 4 : i >= 3 ? 3 : i >= 1 ? 2 : 1) + (T.cua ? 1 : 0); };
 /** Lugares para edificios: uno, dos con algo de industria, tres en las ciudades grandes. */
@@ -147,7 +149,7 @@ export function meta(G, t = G.yo) {
 export const capitales = (G, t) => suyos(G, t).filter((k) => G.T[k].cap).length;
 export const domina = (G, t) => suyos(G, t).length >= DOMINIO || capitales(G, t) >= CAPITALES;
 export const valor = (k) => { const D = DATO[k]; return D.i * 1.6 + D.g + D.c * 1.1 + (URBANO.has(D.t) ? 0.5 : 0); };
-const guardia = (G, k) => { const T = G.T[k], E = { ...T.E }; if (T.d === 'NAS' && DATO[k].t === 'nieve') E.bun++; if (fortaleza(G, k)?.pie) E.bun++; if (T.cap === T.d && tiene(G, T.d, 'fort')) E.bun++; const x = Math.max(0, E.bun - OBRAS.bun.max); E.bun -= x; const ref = 20 * x + (tiene(G, T.d, 'elit') ? ELITE : 0); if (ref) E.ref = ref; return E; };
+const guardia = (G, k) => { const T = G.T[k], E = { ...T.E }; if (T.d === 'NAS' && DATO[k].t === 'nieve') E.bun++; if (fortaleza(G, k)?.pie) E.bun++; if (T.cap === T.d && tiene(G, T.d, 'fort')) E.bun++; const x = Math.max(0, E.bun - OBRAS.bun.max); E.bun -= x; const ref = 20 * x + (tiene(G, T.d, 'elit') ? ELITE : 0); if (ref) E.ref = ref; if (enG(G, k)) E.gen = ficha(G, enG(G, k)); return E; };
 const ELITE = 40;
 /** La fortaleza de una capital que sigue en manos de su dueña: { t, n, pie, falta: turnos para que vuelva a andar }. */
 export const fortaleza = (G, k) => { const T = G.T[k]; if (!T.cap || T.cap !== T.d) return null; const r = G.F[T.d].ruina ?? 0; return { t: T.d, n: FORTALEZAS[T.d].n, pie: r <= 0, falta: r }; };
@@ -158,7 +160,7 @@ const guarnicion = (D, capital) => (capital ? copia({ inf: 3, mot: 1, tan: 1, ar
 const anarquia = (D) => copia({ inf: 1 + Math.min(3, D.g), mot: 1, art: D.i ? 1 : 0, tan: D.i > 1 ? 1 : 0, bun: 1 + (URBANO.has(D.t) ? 1 : 0) });
 
 /** Una guerra guardada antes de las unidades únicas: le faltan casilleros. */
-export function repara(G) { for (const B of [G?.asalto, G?.mia]) if (B) { B.E = copia(B.E); B.D = copia(B.D); } if (G?.T) for (const k in G.T) { G.T[k].E = copia(G.T[k].E); } if (G?.F) for (const t of FACS) { G.F[t].proy ??= {}; if (G.T) _une(G, t); } return G; }
+export function repara(G) { for (const B of [G?.asalto, G?.mia]) if (B) { B.E = copia(B.E); B.D = copia(B.D); } if (G?.T) for (const k in G.T) { G.T[k].E = copia(G.T[k].E); } if (G?.F) for (const t of FACS) { G.F[t].proy ??= {}; if (G.T) _une(G, t); } if (G?.T && !G.gen) empiezaG(G); return G; }
 
 export function nueva(yo, { skill = 'veterano', size = 12, larga = false } = {}, rnd = Math.random) {
   const G = { v: 1, yo, skill, size, max: larga ? 0 : TURNOS, turno: 1, fase: 'ordenes', T: {}, F: {}, pactos: {}, asalto: null, cola: [], parte: [], fin: null, ordenes: ORDENES, tot: { batallas: 0, ganadas: 0, peleadas: 0, tomados: 0, perdidos: 0 } };
@@ -171,7 +173,7 @@ export function nueva(yo, { skill = 'veterano', size = 12, larga = false } = {},
   for (const [t, k] of [['ZAL', 'lon'], ['ZJP', 'tok']]) if (G.T[k].d === t) G.T[k].E.flo = 1;
   // alguna guerra ya está evitada
   for (let i = 0; i < 4; i++) { const a = FACS[(rnd() * 10) | 0], b = FACS[(rnd() * 10) | 0]; if (a !== b && a !== yo && b !== yo) ponePacto(G, a, b, 3 + ((rnd() * 5) | 0)); }
-  G.ordenes = ordenesDe(G, yo); for (const t of FACS) _une(G, t); _cobra(G, yo); return G;
+  G.ordenes = ordenesDe(G, yo); for (const t of FACS) _une(G, t); empiezaG(G, rnd); _cobra(G, yo); return G;
 }
 
 /* ---------------------------------------------------------------- órdenes */
@@ -201,36 +203,36 @@ export function devolver(G, k, u, t = G.yo) {
   if (u in OBRAS) delete T.o[u]; else { T.r[u]--; T.n--; if (T.m?.[u]) T.m[u]--; } return true;
 }
 
-/** Por qué no se puede ir de `a` a `b` con ese ejército; null si se puede. */
-export function traba(G, a, b, E, t = G.yo) {
+/** Por qué no se puede ir de `a` a `b` con ese ejército; null si se puede. `con`: si va el general que está ahí. */
+export function traba(G, a, b, E, t = G.yo, con = true) {
   if (G.T[a].d !== t) return 'Ese territorio no es tuyo'; const v = VEC[a].find((x) => x[0] === b) ?? (enTren(G, a, t).includes(b) ? [b, false] : null); if (!v) return 'No son vecinos';
   const n = cuantas(E); if (!n) return 'Elegí qué mandar'; const L = libre(G, a); for (const u in UNIDADES) if ((E[u] ?? 0) > L[u]) return 'Esa tropa ya se movió este turno';
   if (v[1] && !cruza(G, a, E, t)) return 'Para cruzar el mar hace falta una flota o un astillero';
   if (E.flo && !DATO[b].costa) return 'La flota no puede entrar tierra adentro';
   if (G.T[b].d === t) { if (cuantas(G.T[b].E) + n > PLAZAS) return 'No entran: hay lugar para ' + (PLAZAS - cuantas(G.T[b].E)); for (const u in UNIDADES) if ((E[u] ?? 0) + G.T[b].E[u] > UNIDADES[u].max) return `No entran más: ${UNIDADES[u].n.toLowerCase()}, ${UNIDADES[u].max} como mucho`; return null; }
-  if (pacto(G, t, G.T[b].d)) return 'Hay un pacto'; if (nafta(E, G, t) > G.F[t].r[2]) return 'Falta combustible';
+  if (pacto(G, t, G.T[b].d)) return 'Hay un pacto'; if (nafta(E, G, t, con ? sale(G, a, t) : null) > G.F[t].r[2]) return 'Falta combustible';
   if (E.flo && cuantas(E) === E.flo) return 'La flota sola no toma un territorio'; return null;
 }
-/** Atacar gasta combustible: uno por cada motorizada y blindado, dos por la aviación y la unidad única. */
-export const nafta = (E, G, t) => (G && tiene(G, t, 'punt') ? 0 : (E.mot ?? 0) + (E.tan ?? 0) + 2 * (E.avi ?? 0) + 2 * (E.uni ?? 0));
+/** Atacar gasta combustible: uno por cada motorizada y blindado, dos por la aviación y la unidad única. Un general de logística lo baja. */
+export const nafta = (E, G, t, g = null) => { if (G && (tiene(G, t, 'punt') || (g && G.gen[g].ras.includes('logistica')))) return 0; const n = (E.mot ?? 0) + (E.tan ?? 0) + 2 * (E.avi ?? 0) + 2 * (E.uni ?? 0); return g && GENERALES[g].es === 'log' ? Math.ceil(n / 2) : n; };
 /** Con ferrocarriles: territorios propios a dos o tres pasos por tierra propia. */
 export function enTren(G, a, t = G.yo) { if (!tiene(G, t, 'tren')) return []; const d = { [a]: 0 }, Q = [a], L = []; while (Q.length) { const k = Q.shift(); if (d[k] < 3) for (const [x, mar] of VEC[k]) if (!mar && G.T[x].d === t && d[x] == null) { d[x] = d[k] + 1; Q.push(x); if (d[x] > 1) L.push(x); } } return L; }
 const saca = (G, k, E) => { const T = G.T[k]; for (const u in UNIDADES) { const n = E[u] ?? 0; T.E[u] -= n; if (T.r?.[u]) T.r[u] = Math.min(T.r[u], T.E[u]); } };
 const mete = (G, k, E, quieta = true) => { const T = G.T[k]; for (const u in UNIDADES) { const n = E[u] ?? 0; T.E[u] += n; if (quieta && n) (T.m ??= {})[u] = (T.m[u] ?? 0) + n; } };
 
-export function mover(G, a, b, E, t = G.yo) { if (G.T[b].d !== t || traba(G, a, b, E, t)) return false; if (t === G.yo) { if (G.ordenes < 1) return false; G.ordenes--; } saca(G, a, E); mete(G, b, E); return true; }
+export function mover(G, a, b, E, t = G.yo, con = true) { if (G.T[b].d !== t || traba(G, a, b, E, t, con)) return false; if (t === G.yo) { if (G.ordenes < 1) return false; G.ordenes--; } saca(G, a, E); mete(G, b, E); if (con) acompaña(G, a, b, t); return true; }
 
 /** Sale un ataque: descuenta la tropa y la nafta y devuelve la batalla { por, contra, de, a, E, D, mapa }, todavía sin pelear. */
-export function atacar(G, a, b, E, t = G.yo) {
-  if (G.T[b].d === t || traba(G, a, b, E, t)) return null; if (t === G.yo) { if (G.ordenes < 1) return null; G.ordenes--; }
-  const A = tropa(E), contra = G.T[b].d; saca(G, a, A); G.F[t].r[2] -= nafta(A, G, t);
-  const B = { por: t, contra, de: a, a: b, E: { ...vacio(), ...A, ...(tiene(G, t, 'elit') ? { ref: ELITE } : {}) }, D: guardia(G, b), mapa: mapaDe(b, G) };
+export function atacar(G, a, b, E, t = G.yo, con = true) {
+  if (G.T[b].d === t || traba(G, a, b, E, t, con)) return null; if (t === G.yo) { if (G.ordenes < 1) return null; G.ordenes--; }
+  const A = tropa(E), contra = G.T[b].d, id = con ? sale(G, a, t) : null; saca(G, a, A); G.F[t].r[2] -= nafta(A, G, t, id);
+  const B = { por: t, contra, de: a, a: b, E: { ...vacio(), ...A, ...(tiene(G, t, 'elit') ? { ref: ELITE } : {}), ...(id ? { gen: ficha(G, id) } : {}) }, D: guardia(G, b), mapa: mapaDe(b, G) }; if (id) parte(G, id);
   if (contra === 'ZAL') { const u = ['tan', 'mot', 'avi'].find((q) => B.E[q]); if (u && cuantas(B.E) > 1) { B.E[u]--; B.roto = u; } }
   if (contra !== ANA) G.F[contra].enojo[t] = (G.F[contra].enojo[t] ?? 0) + 1; return B;
 }
 export const pronostico = (B) => B.golpe ? golpeChance(B.D) : chance(B.E, B.D, B.mapa, 'B');
 /** Lo que daría un ataque, sin hacerlo. */
-export const tantea = (G, a, b, E, t = G.yo) => { const e = { ...vacio(), ...tropa(E), ...(tiene(G, t, 'elit') ? { ref: ELITE } : {}) }; if (G.T[b].d === 'ZAL') { const u = ['tan', 'mot', 'avi'].find((q) => e[q]); if (u && cuantas(e) > 1) e[u]--; } return chance(e, guardia(G, b), mapaDe(b, G), 'B'); };
+export const tantea = (G, a, b, E, t = G.yo, con = true) => { const id = con ? sale(G, a, t) : null, e = { ...vacio(), ...tropa(E), ...(tiene(G, t, 'elit') ? { ref: ELITE } : {}), ...(id ? { gen: ficha(G, id) } : {}) }; if (G.T[b].d === 'ZAL') { const u = ['tan', 'mot', 'avi'].find((q) => e[q]); if (u && cuantas(e) > 1) e[u]--; } return chance(e, guardia(G, b), mapaDe(b, G), 'B'); };
 
 /* ------------------------------------------------ golpe a la fortaleza */
 
@@ -268,14 +270,14 @@ function cierraGolpe(G, B, R) {
 /** La batalla resuelta por los oficiales. */
 export function delegar(G, B, rnd = Math.random) {
   if (B.golpe) return cierraGolpe(G, B, { gana: rnd() < golpeChance(B.D), solo: true });
-  const r = resolver(B.E, B.D, B.mapa, 'B', rnd); return cierra(G, B, { gana: r.ganaA, A: r.A, B: r.B, solo: true }); }
-/** La batalla peleada. ej = { [bando]: parte } como en mando.js. */
-export function peleada(G, B, ganador, ej, cayo = false) { if (B.golpe) return cierraGolpe(G, B, { gana: ganador === B.por }); return cierra(G, B, { gana: ganador === B.por, A: bajas(B.E, ej[B.por]), B: bajas(B.D, ej[defiende(B)]), cayo: cayo && B.contra === ANA }); }
+  const r = resolver(B.E, B.D, B.mapa, 'B', rnd); return cierra(G, B, { gana: r.ganaA, A: r.A, B: r.B, solo: true }, rnd); }
+/** La batalla peleada. ej = { [bando]: parte } como en mando.js; gens = { [bando]: { cayo } }, qué fue de cada general. */
+export function peleada(G, B, ganador, ej, cayo = false, gens = {}, rnd = Math.random) { if (B.golpe) return cierraGolpe(G, B, { gana: ganador === B.por }); return cierra(G, B, { gana: ganador === B.por, A: bajas(B.E, ej[B.por]), B: bajas(B.D, ej[defiende(B)]), cayo: cayo && B.contra === ANA, gens }, rnd); }
 
 /** Aplica el final de una batalla y devuelve el parte { gana (el que atacó), L: [{ t, b }] } desde el lado del jugador. */
-function cierra(G, B, R) {
+function cierra(G, B, R, rnd = Math.random) {
   const { por, contra, de, a } = B, T = G.T[a], L = [], mio = por === G.yo ? 'A' : contra === G.yo ? 'B' : null, di = (t, b = null) => L.push({ t, b }), D = DATO[a].n, perdio = (E, q) => { const p = vacio(); for (const u in UNIDADES) p[u] = Math.max(0, E[u] - q[u]); return p; };
-  const salva = (t, k, E, q) => { const c = E.inf - q.inf, h = c > 0 && [k, ...VEC[k].map((x) => x[0])].some((j) => G.T[j].d === t && G.T[j].hos); if (h) q.inf += Math.ceil(c / 2); if (tiene(G, t, 'sani')) q.inf += Math.min(E.inf - q.inf, Math.ceil(c / 4)); return h; };
+  const salva = (t, k, E, q) => { const c = E.inf - q.inf, h = c > 0 && [k, ...VEC[k].map((x) => x[0])].some((j) => G.T[j].d === t && G.T[j].hos); if (h) q.inf += Math.ceil(c / 2); if (tiene(G, t, 'sani')) q.inf += Math.min(E.inf - q.inf, Math.ceil(c / 4)); if (E.gen?.ras.includes('recupera')) q.inf += Math.min(1, E.inf - q.inf); return h; };
   const qa = tropa(R.A), qb = tropa(R.B), ha = salva(por, R.gana ? a : de, B.E, qa), hb = contra !== ANA && salva(contra, a, B.D, qb), pa = perdio(B.E, qa), pb = perdio(B.D, qb);
   const obras = { bun: T.E.bun, aa: T.E.aa }, jefe = R.cayo ? TIERRAS[a].n : null; if (jefe) { T.cayo = G.turno; if (R.gana) G.F[por].r.forEach((_, i, r) => (r[i] += BOTIN)); }
   if (R.gana) {
@@ -287,11 +289,13 @@ function cierra(G, B, R) {
     if (contra === 'ZJP') G.F.ZJP.r[0] = Math.max(0, G.F.ZJP.r[0] - 6);
     if (T.cap === contra) { const r = G.F[contra].r; r.forEach((x, i) => { const b = Math.floor(x / 2); r[i] -= b; G.F[por].r[i] += b; }); }
   } else { T.E = { ...T.E, ...qb }; mete(G, de, qa); if (contra === ANA && !cuantas(T.E)) T.E.inf = 1; }
+  const gg = cierreG(G, B, R, rnd);
   if (mio) {
     const g = (mio === 'A') === R.gana; G.tot.batallas++; if (g) G.tot.ganadas++; if (!R.solo) G.tot.peleadas++; if (R.gana) G.tot[mio === 'A' ? 'tomados' : 'perdidos']++;
     di(mio === 'A' ? (R.gana ? `Tomaste ${D}` : `${D} resistió`) : R.gana ? `Perdiste ${D}` : `${D} sigue en tus manos`, g);
     const [mi, su] = mio === 'A' ? [pa, pb] : [pb, pa]; di(cuantas(mi) ? `Perdiste ${enPalabras(mi)}` : 'No perdiste ninguna unidad', !cuantas(mi)); di(cuantas(su) ? `Perdieron ${enPalabras(su)}` : 'Se fueron sin perder unidades', cuantas(su) > 0);
     if (mio === 'A' ? ha : hb) di('El hospital salvó a la mitad de los heridos', true); if (B.roto && mio === 'A') di('La Rotura te dejó un vehículo en el camino', false);
+    for (const x of gg) di(x.t, x.b);
     if (jefe) di(R.gana ? `${jefe} cayó: te quedaste con lo que tenía guardado, ${BOTIN} de cada cosa` : `${jefe} cayó: sin jefe, ${D} no va a reponer gente`, true);
     if (R.gana && T.cap === contra) di(mio === 'A' ? 'Era su capital: te quedaste con la mitad de sus reservas' : 'Era tu capital: se llevaron la mitad de tus reservas', mio === 'A');
   }
@@ -339,7 +343,7 @@ export function integrar(G, k, t = G.yo) { if (!puedeIntegrar(G, k, t)) return f
 
 /* ---------------------------------------------------------------- turnos */
 
-const anota = (G, q, o) => { G.parte.push({ q, ...o }); };
+export const anota = (G, q, o) => { G.parte.push({ q, ...o }); };
 function _cobra(G, t) {
   const X = G.F[t]; _une(G, t); const r = renta(G, t);
   X.r = X.r.map((x, i) => Math.min(x + r[i], DEPOSITO)); X.cobro = r; if (X.integra > 0) X.integra--; if (X.ruina > 0) X.ruina--; if (X.traidor > 0) X.traidor--; if (X.deuda && --X.deuda.n <= 0) delete X.deuda;
@@ -372,7 +376,7 @@ function _nuevoTurno(G, rnd) {
   if (G.turno % 3 === 0) for (const D of MAPA) if (G.T[D.id].d === ANA && !G.T[D.id].cayo) { const q = anarquia(D), E = G.T[D.id].E, u = ['inf', 'mot', 'art', 'tan', 'bun'].find((x) => E[x] < q[x]); if (u) E[u]++; }
   // los rivales firman entre ellos cuando a los dos les conviene
   const V = vivas(G).filter((t) => t !== G.yo); for (let i = 0; i < 2; i++) { const a = V[(rnd() * V.length) | 0], b = V[(rnd() * V.length) | 0]; if (a && a !== b && !pacto(G, a, b) && rnd() < interes(G, a, b) * interes(G, b, a)) { ponePacto(G, a, b, PACTO); anota(G, 'pacto', { t: a, de: b }); } }
-  G.turno++; G.fase = 'ordenes'; G.hizo = null; if (G.max && G.turno > G.max) { G.turno = G.max; const P = FACS.map((t) => [t, puntos(G, t)]).sort((a, b) => b[1] - a[1]), yo = puntos(G, G.yo); G.fin = yo >= P[0][1] ? { gana: true, por: 'puntos' } : { gana: false, por: 'tiempo', t: P[0][0] }; return; }
+  G.turno++; G.fase = 'ordenes'; G.hizo = null; turnoG(G, rnd); if (G.max && G.turno > G.max) { G.turno = G.max; const P = FACS.map((t) => [t, puntos(G, t)]).sort((a, b) => b[1] - a[1]), yo = puntos(G, G.yo); G.fin = yo >= P[0][1] ? { gana: true, por: 'puntos' } : { gana: false, por: 'tiempo', t: P[0][0] }; return; }
   G.ordenes = ordenesDe(G, G.yo); _cobra(G, G.yo); _tiempo(G, rnd); const c = coalicion(G); if (c !== (G.coa ?? null)) { G.coa = c; if (c) anota(G, 'coalicion', { t: c }); } _suceso(G, rnd); _final(G);
 }
 /** Cada cuatro turnos le cambia la suerte a una región, por tres turnos. */
@@ -412,7 +416,7 @@ export const tabla = (G) => FACS.map((t) => [t, suyos(G, t).length]).sort((a, b)
 
 /** Lo más fuerte que le puede caer encima a un territorio desde un vecino. */
 function peligro(G, k, t) {
-  let p = 0; for (const [x, mar] of VEC[k]) { const T = G.T[x]; if (T.d === ANA || T.d === t || pacto(G, t, T.d) || (mar && !cruza(G, x, T.E, T.d))) continue; p = Math.max(p, fuerza(tropa(T.E), mapaDe(k, G)) * (1 + 0.1 * Math.min(3, G.F[t].enojo[T.d] ?? 0))); } return p;
+  let p = 0; for (const [x, mar] of VEC[k]) { const T = G.T[x]; if (T.d === ANA || T.d === t || pacto(G, t, T.d) || (mar && !cruza(G, x, T.E, T.d))) continue; p = Math.max(p, fuerza(T.g ? { ...tropa(T.E), gen: ficha(G, T.g) } : tropa(T.E), mapaDe(k, G)) * (1 + 0.1 * Math.min(3, G.F[t].enojo[T.d] ?? 0))); } return p;
 }
 /** ¿Hay un vecino que hoy ganaría si ataca? Para marcarlo en el mapa. */
 export const amenaza = (G, k, t = G.yo) => VEC[k].some(([x, mar]) => { const T = G.T[x]; if (T.d === ANA || T.d === t || pacto(G, t, T.d) || (mar && !cruza(G, x, T.E, T.d)) || cuantas(T.E) < 2) return false; return tantea(G, x, k, T.E, T.d) > 0.55; });
@@ -433,7 +437,7 @@ function _ataque(G, t, rnd) {
       const E = tropa(L), otro = VEC[a].some(([x, w]) => x !== b && G.T[x].d !== t && G.T[x].d !== ANA && enemigo(G, t, G.T[x].d) && (!w || cruza(G, x, G.T[x].E, G.T[x].d)));
       if (!DATO[b].costa || (!mar && !DATO[b].costa)) E.flo = 0; const queda = cuantas(G.T[a].E) - cuantas(E); let deja = Math.max(0, (otro ? 2 : 1) - queda);
       for (const u of ['inf', 'art', 'mot']) while (deja > 0 && E[u] > (u === 'inf' ? 1 : 0)) { E[u]--; deja--; }
-      while (nafta(E, G, t) > X.r[2]) { if (E.avi) E.avi--; else if (E.mot) E.mot--; else if (E.tan) E.tan--; else E.uni--; } if (cuantas(E) - E.flo < 2) continue;
+      while (nafta(E, G, t, sale(G, a, t)) > X.r[2]) { if (E.avi) E.avi--; else if (E.mot) E.mot--; else if (E.tan) E.tan--; else E.uni--; } if (cuantas(E) - E.flo < 2) continue;
       const p = tantea(G, a, b, E, t); if (p < pide) continue; const w = ganas(G, t, b) * p * (P ? 0.7 : 1) * (0.85 + 0.3 * rnd()) * (q === G.yo ? { recluta: 0.55, veterano: 0.75, elite: 1 }[G.skill] : 1); if (w > (m?.w ?? 0)) m = { w, a, b, E, P, q };
     }
   }
@@ -463,6 +467,7 @@ function _prepara(G, t, rnd) {
   const banca = (u, col = 4) => { const c = costo(G, t, u); return SOSTEN[u].every((x, i) => X.r[i] - c[i] + col * (neta[i] - x * fs) >= 0); };
   const recl = (k, u, col) => { if (!banca(u, col) || !reclutar(G, k, u, t)) return false; SOSTEN[u].forEach((x, i) => { neta[i] -= x * fs; }); return true; };
   const mete1 = (k, W, col) => { const E = G.T[k].E, u = Object.keys(W).filter((q) => W[q] > 0 && puedeReclutar(G, k, q, t) && banca(q, col)).sort((a, b) => W[b] / (1 + E[b]) - W[a] / (1 + E[a]))[0]; return !!u && recl(k, u, col); };
+  iaG(G, t, P, (k) => peligro(G, k, t) / fuerza(guardia(G, k), mapaDe(k, G), true), rnd);
   // cambia lo que sobra por lo que falta
   for (let v = 0; v < CAMBIOS; v++) { const m = [0, 1, 2].map((i) => X.r[i] + 3 * neta[i]), i = m.indexOf(Math.max(...m)), j = m.indexOf(Math.min(...m)); if (X.r[i] < 16 || X.r[j] > 4 || !cambiar(G, i, j, t)) break; }
   if (P?.mar && !cruza(G, P.a, G.T[P.a].E, t)) recl(P.a, 'flo');

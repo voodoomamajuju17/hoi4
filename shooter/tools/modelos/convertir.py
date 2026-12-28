@@ -251,13 +251,17 @@ def soldar(p, n, u, j, k=2e4):
 
 # tela ("hueso~"): entre qué huesos se reparte y en qué franja de altura (z de abajo, z de arriba) pasa de uno a otro
 TELA = {'torso~': [('hips', 1.03, 1.17), ('chest',)], 'pierna~': [('ft', .07, .13), ('sh', .45, .59), ('th', .87, 1.0), ('hips',)], 'brazo~': [('la', 1.08, 1.2), ('ua', 1.4, 1.5), ('chest',)],
-        'fa': [('fa', .84, 1.03), ('hips',)], 'fp': [('fp', .84, 1.03), ('hips',)]}
+        'capa~': [('fpL|fpR', .74, 1.02), ('hips', 1.0, 1.24), ('chest',)], 'fa': [('fa', .84, 1.03), ('hips',)], 'fp': [('fp', .84, 1.03), ('hips',)]}
 
 
 def pesos(b, p, hs):
     """Pesos de los vértices de un trozo de tela según su altura."""
-    lado = b[-1] if '~' in b[:-1] else b[-2]; K = TELA.get(b if b in TELA else b[:-1] if b[:-1] in TELA else b[:2]); W = np.zeros((len(p), len(hs))); resto = np.ones(len(p))
+    lado = b[-1] if '~' in b[:-1] else b[-2:-1]; K = TELA.get(b if b in TELA else b[:-1] if b[:-1] in TELA else b[:2]); W = np.zeros((len(p), len(hs))); resto = np.ones(len(p))
     for h, *f in K:
+        if '|' in h:           # una sola pieza para los dos lados: se reparte de izquierda a derecha
+            t = np.clip((p[:, 0] + .13) / .26, 0, 1); t = t * t * (3 - 2 * t); a = resto * (1 - np.clip((p[:, 1] - f[0]) / (f[1] - f[0]), 0, 1) ** 2 * (3 - 2 * np.clip((p[:, 1] - f[0]) / (f[1] - f[0]), 0, 1)))
+            for g, k in zip(h.split('|'), (1 - t, t)): W[:, hs.index(g)] += a * k
+            resto = resto - a; continue
         q = hs.index(h if h in hs else h + lado); a = resto if not f else resto * (1 - np.clip((p[:, 1] - f[0]) / (f[1] - f[0]), 0, 1) ** 2 * (3 - 2 * np.clip((p[:, 1] - f[0]) / (f[1] - f[0]), 0, 1)))
         W[:, q] += a; resto = resto - a
     return W

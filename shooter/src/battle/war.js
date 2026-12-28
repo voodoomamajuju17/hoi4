@@ -12,6 +12,7 @@ import { MUNICION } from './municion.js';
 import { SABOTAJE } from './sabotaje.js';
 import { TOMA } from './capital.js';
 import { CAUDILLOS } from './caudillos.js';
+import { GENERALATO } from './generales.js';
 import { MANIAS } from './manas.js';
 import { BESTIARIO } from './bestias.js';
 import { MANDO } from './mando.js';
@@ -104,7 +105,7 @@ export class WarSystem {
   get comp() { return this.sis.ASC ?? SIN_COMP; }
   /** Cuánto brillan las luces de un bando: la tropa, los vehículos y las armas en mano. */
   /** Cuánto peor apunta un bando: por lo suyo y por lo que le hace el otro. */
-  errorDe(t) { return Math.min(0.8, this.sis[t].error + this.sis[other(t)].estorba() + this.manaError(t) + this._capError(t) + this.cauError(t)); }
+  errorDe(t) { return Math.min(0.8, this.sis[t].error + this.sis[other(t)].estorba() + this.manaError(t) + this._capError(t) + this.cauError(t) + this.genError(t)); }
   brilla(t, soldado, vehiculo, armas) { this.factory.mat[t].userData.uGlow.value = soldado; this.vfactory.mat[t].userData.uGlow.value = vehiculo; this.modelos.brillo[t].value = armas; }
   anuncia(team, titulo, texto) { this.ctx.events.emit('war:sistema', { team, titulo, texto }); }
 
@@ -165,7 +166,7 @@ export class WarSystem {
   }
 
   stop() {
-    if (this.me?.vehicle) this.exitVehicle(this.me, true); this._cauSuelta(); this._capSuelta(); if (this.me) { this.me.aura = null; this.me.frenaT = this.me.trampaT = 0; } this.world?.tormentaArena?.(0);
+    if (this.me?.vehicle) this.exitVehicle(this.me, true); this._cauSuelta(); this._capSuelta(); if (this.me) { this.me.aura = null; this.me.frenaT = this.me.trampaT = this.me.lodoT = 0; } this.world?.tormentaArena?.(0);
     for (const s of this.soldiers) s.dispose?.();
     for (const v of this.vehicles) v.dispose();
     for (const f of this.flags) { f.group.removeFromParent(); f.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
@@ -286,7 +287,7 @@ export class WarSystem {
     }
     for (const v of this.vehicles) v.update(dt);
     this._projectiles(dt);
-    this._flagsStep(dt, animate); this._sabPaso(dt, animate); this._capPaso(dt, animate); this._escPaso(dt); this._cauPaso(dt, animate);
+    this._flagsStep(dt, animate); this._sabPaso(dt, animate); this._capPaso(dt, animate); this._escPaso(dt); this._cauPaso(dt, animate); this._genPaso(dt, animate);
     this._economy(dt); if (this._fuego.length) this._fuegoPaso(dt); this._fuegoRival(dt); this._mandoPaso(dt); this._bestiaPaso(dt);
     this._crates(dt);
     this._cortinas(dt); this._ardiendo(dt); if (this.minas.length || this.fuegos.length) this._equipoPaso(dt);
@@ -347,7 +348,7 @@ export class WarSystem {
       const net = f.cerrado ? 0 : clamp(f.count[O] - f.count[E], -4, 4);
       f.contested = !f.cerrado && f.count[O] > 0 && f.count[E] > 0;
       const prev = f.owner;
-      if (net) f.prog = clamp(f.prog + Math.sign(net) * (0.55 + 0.45 * Math.abs(net)) * (this.sab ? 0.06 : 0.11) * this.sis[net > 0 ? O : E].captura * dt, -1, 1);
+      if (net) f.prog = clamp(f.prog + Math.sign(net) * (0.55 + 0.45 * Math.abs(net)) * (this.sab ? 0.06 : 0.11) * this.sis[net > 0 ? O : E].captura * this.genToma(net > 0 ? O : E) * dt, -1, 1);
       else if (!f.contested && f.owner) f.prog = damp(f.prog, f.owner === O ? 1 : -1, 0.3, dt);
       if (f.owner === O && f.prog <= 0) f.owner = null;
       if (f.owner === E && f.prog >= 0) f.owner = null;
@@ -413,7 +414,7 @@ export class WarSystem {
 
   hurt(t, amount, by, how, head = false, from = null) {
     if (!t.alive || amount <= 0 || (t.isPlayer && this.time < t.safeUntil)) return;
-    amount *= this.sis[t.team].dano(t) * (t.dura ?? 1) * (t.aura === 'firme' ? 0.78 : 1); if (by?.team && by.team !== t.team) { if (!FACCIONES[t.team].vivo) t.maquina = true; amount *= this.sis[by.team]?.pega(t) ?? 1; }
+    amount *= this.sis[t.team].dano(t) * (t.dura ?? 1) * (t.aura === 'firme' ? 0.78 : 1) * this.genDano(t, by); if (by?.team && by.team !== t.team) { if (!FACCIONES[t.team].vivo) t.maquina = true; amount *= this.sis[by.team]?.pega(t) ?? 1; }
     if (t.vet) amount *= 1 - 0.07 * t.vet;
     if (t.isPlayer) {
       t.golpeT = this.time;
@@ -943,7 +944,7 @@ export class WarSystem {
 
   _playerActions(dt) {
     const me = this.me, input = this.ctx.input;
-    this.player.movement.peso = (me.mej?.vel ?? 1) * (this.weapons.current?.vel ?? 1) * (this.sab ? this.manaVel(me) : 1) * this.paso(me);
+    this.player.movement.peso = (me.mej?.vel ?? 1) * (this.weapons.current?.vel ?? 1) * (this.sab ? this.manaVel(me) : 1) * this.paso(me); this.weapons.firme = me.aura === 'punteria' || this.genVa(me.team, 'ojos') ? 0.7 : 1;
     if (me.chute) {
       const m = this.player.movement;
       if (m.grounded) me.chute = false; else if (m.velocity.y < -7) m.velocity.y = -7;
@@ -1116,5 +1117,5 @@ export class WarSystem {
   dispose() { this.stop(); this.group.removeFromParent(); }
 }
 
-Object.assign(WarSystem.prototype, EFECTOS, MUNICION, SABOTAJE, MANIAS, TOMA, CAUDILLOS, ESCUADRON, EQUIPAMIENTO, { _fv: new THREE.Vector3(), _fw: new THREE.Vector3(), _fp: new THREE.Vector3() });
+Object.assign(WarSystem.prototype, EFECTOS, MUNICION, SABOTAJE, MANIAS, TOMA, CAUDILLOS, GENERALATO, ESCUADRON, EQUIPAMIENTO, { _fv: new THREE.Vector3(), _fw: new THREE.Vector3(), _fp: new THREE.Vector3() });
 for (const M of [MANDO, BESTIARIO]) Object.defineProperties(WarSystem.prototype, Object.getOwnPropertyDescriptors(M));

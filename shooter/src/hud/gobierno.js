@@ -14,10 +14,10 @@ const signo = (x) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : '0');
 export const premio = (c) => c.map((n, i) => (n ? `<span title="${RECURSO[i]}">${ico(i)}${signo(n)}</span>` : '')).join('');
 /** Nombres de una facción para los sucesos: «la Unión» en medio de la frase, «La Unión» al empezar. */
 const nom = (t) => ({ pais: FACCIONES[t].pais, quien: El(t) });
-export const HOJAS = { sit: 'Situación', eco: 'Economía', pro: 'Proyectos', reg: 'Regiones' };
+export const HOJAS = { sit: 'Situación', eco: 'Economía', gen: 'Generales', pro: 'Proyectos', reg: 'Regiones' };
 
 export const GOBIERNO = {
-  _muPestañas() { const G = this.G, H = this.mu.hoja ?? 'sit', av = { sit: !!G.suceso, pro: G.F[G.yo].inv !== G.turno && Object.keys(PROYECTOS).some((p) => !trabaProyecto(G, p)) }; return `<div class="pes" role="tablist">${Object.entries(HOJAS).map(([k, n]) => `<button role="tab" data-hoja="${k}" aria-selected="${H === k}" class="${av[k] ? 'pun' : ''}">${n}</button>`).join('')}</div>`; },
+  _muPestañas() { const G = this.G, H = this.mu.hoja ?? 'sit', av = { sit: !!G.suceso, gen: this._muJefesAviso(G), pro: G.F[G.yo].inv !== G.turno && Object.keys(PROYECTOS).some((p) => !trabaProyecto(G, p)) }; return `<div class="pes" role="tablist">${Object.entries(HOJAS).map(([k, n]) => `<button role="tab" data-hoja="${k}" aria-selected="${H === k}" class="${av[k] ? 'pun' : ''}">${n}</button>`).join('')}</div>`; },
 
   /* ---------------------------------------------------------- economía */
 
@@ -84,7 +84,7 @@ export const GOBIERNO = {
   /** Los clics de estas hojas. Devuelve true si lo atendió. */
   _muGobierna(D, hecho) {
     const G = this.G, M = this.mu, F1 = (t) => FACCIONES[t].pais;
-    if (D.hoja) { M.hoja = D.hoja; M.rg = null; if (D.hoja === 'reg') this.capa = 'reg'; else if (this.capa === 'reg') this.capa = 'pol'; this._muVe(); return true; }
+    if (D.hoja) { M.hoja = D.hoja; M.rg = null; M.gen = null; if (D.hoja === 'reg') this.capa = 'reg'; else if (this.capa === 'reg') this.capa = 'pol'; this._muVe(); return true; }
     if (D.cara) { M.cara = D.cara; this._muVe(); return true; }
     if (D.capa) { this.capa = D.capa; this._muVe(); return true; }
     if (D.rg) { M.rg = M.rg === D.rg ? null : D.rg; const L = REGIONES[D.rg].L.map((k) => DATO[k]), x = L.reduce((s, d) => s + d.x, 0) / L.length, y = L.reduce((s, d) => s + d.y, 0) / L.length, w = Math.max(150, 1.5 * (Math.max(...L.map((d) => d.x)) - Math.min(...L.map((d) => d.x)) + 60)); const V = this.vis; if (V) this._muVista({ x: x - w / 2, y: y - (w * V.h) / V.w / 2, w }); this.capa = 'reg'; this._muVe(); return true; }

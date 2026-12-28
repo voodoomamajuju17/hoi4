@@ -1,6 +1,6 @@
 """Hornea un módulo de este directorio con el taller del mod y deja obra.npz + texturas para convertir.py.
 
-    python hornear_shooter.py <raíz del mod> <módulo> <carpeta del volcado> [lado] [muestras]
+    python hornear_shooter.py <raíz del mod> <módulo | módulo:parte> <carpeta del volcado> [lado] [muestras]
 """
 import importlib, json, os, sys, time
 import numpy as np
@@ -12,7 +12,7 @@ sys.path[:0] = [AQUI, MOD + '/tools/arte/modelado']
 import pathlib
 import hornear as H
 bpy.ops.wm.read_factory_settings(use_empty=True)
-m = importlib.import_module(NOM); H.MATS.clear()
+m = importlib.import_module(NOM.split(':')[0]); m = m.de(NOM.split(':')[1]) if ':' in NOM else m; H.MATS.clear()      # generales:EFE
 for k, x in m.MATS.items(): H.MATS[k] = {**dict(g=.6, s=1., me=0., r=.5), **x}
 _mat = H.material
 def material(n, d):

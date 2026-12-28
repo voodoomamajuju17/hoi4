@@ -100,6 +100,9 @@ ART_FIJAS = {b: {p: dict(base=(None, 0, 0, 0), torre=('base', 0, 0, 0), canon=('
                   HSN=dict(mg=(1.18, .06), obus=(1.36, .1), aa=(1.46, 0.)), APF=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.46, 0.)), ZAL=dict(mg=(1.18, .06), obus=(1.34, .1), aa=(1.46, 0.)), GEN=dict(mg=(1.18, .06), obus=(1.32, .1), aa=(1.44, 0.))).items()}
 # la Brigada del Martillo es la bestia de Albión: un soldado más, con su propio horneado
 OBRAS['ZAL_bestia'] = ('ZAL_martillo', 'martillo', ART_EFE, dict(desde=1, lod=((18000, 5000, 1500), (.003, .03, .1)), chico=(.0, .04, .1))); TEXTURAS['ZAL_martillo'] = dict(TEXTURAS['ZAL_obreros'], lado=1024)
+# los generales (generales.py): un oficial por facción, cada uno con su textura
+for _f in ('EFE', 'NAS', 'FCU', 'APF', 'HSN', 'NRE', 'ZAL', 'ASC', 'SHD', 'ZJP'):
+    OBRAS[_f + '_general'] = (_f + '_general', 'general', ART_EFE, dict(desde=1, lod=((22000, 6000, 1700), (.003, .028, .09)), chico=(.0, .035, .09))); TEXTURAS[_f + '_general'] = dict(TEXTURAS['EFE_infantes'], lado=1024)
 OBRAS.update({f'{b}_{p}': (f'{b}_fijas', p, a, dict(desde=1, lod=((15000, 5200, 1700), (.004, .02, .06)))) for b in ART_FIJAS for p, a in ART_FIJAS[b].items()})
 for _n in ('EFE_fijas', 'ASC_fijas', 'NRE_fijas', 'FCU_fijas', 'ZJP_fijas', 'NAS_fijas', 'SHD_fijas', 'HSN_fijas', 'APF_fijas', 'ZAL_fijas', 'GEN_fijas'): TEXTURAS[_n] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
 ARMAS = {'EFE_armas': ('EFE_armas', {}), 'ASC_armas': ('ASC_armas', {}), 'NRE_armas': ('NRE_armas', {}), 'FCU_armas': ('FCU_armas', {}), 'ZJP_armas': ('ZJP_armas', {}), 'NAS_armas': ('NAS_armas', {}), 'SHD_armas': ('SHD_armas', {}), 'HSN_armas': ('HSN_armas', {}), 'APF_armas': ('APF_armas', {}), 'ZAL_armas': ('ZAL_armas', {}), 'GEN_armas': ('GEN_armas', {})}

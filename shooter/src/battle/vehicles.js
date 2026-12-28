@@ -182,7 +182,7 @@ export class Vehicle {
 
   _drive(dt, c) {
     const D = this.def, war = this.war;
-    const target = c.fwd > 0 ? c.fwd * D.speed : c.fwd * D.rev;
+    const target = (c.fwd > 0 ? c.fwd * D.speed : c.fwd * D.rev) * war.genMarcha(this);
     const inWater = war.world.map.sea != null && !war.world.map.ice && this.pos.y < war.world.map.sea - 0.2 ? (D.anfibio ? 0.7 : 0.45) : 1;
     const slope = Math.sin(this.pitch) * 9;
     const a = Math.sign(target) !== Math.sign(this.speed) || target === 0 ? D.accel * 1.8 : D.accel;
@@ -253,7 +253,7 @@ export class Vehicle {
       this.roll = damp(this.roll, clamp(-this.yawRate * 0.42 - c.side * 0.3, -0.75, 0.75), 4, dt);
       _f.set(-Math.sin(this.yaw) * Math.cos(this.pitch * 0.7), Math.sin(this.pitch * 0.7), -Math.cos(this.yaw) * Math.cos(this.pitch * 0.7));
       _r.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-      _u.set(0, 0, 0).addScaledVector(_f, c.fwd * D.speed * (c.fwd < 0 ? 0.45 : 1)).addScaledVector(_r, c.side * D.speed * 0.5);
+      const km = this.war.genMarcha(this); _u.set(0, 0, 0).addScaledVector(_f, c.fwd * D.speed * km * (c.fwd < 0 ? 0.45 : 1)).addScaledVector(_r, c.side * D.speed * km * 0.5);
       _u.y += c.up * 14;
       const k = D.accel * dt;
       _v.copy(_u).sub(this.vel); const L = _v.length();

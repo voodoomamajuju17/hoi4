@@ -1,6 +1,7 @@
 import { CON_NAVE } from '../battle/ejercito.js';
 import { FACCIONES, other } from '../facciones/index.js';
 import { esc } from './util.js';
+import { ORDEN } from '../facciones/generales.js';
 
 /**
  * MAPA DE MANDO (M) — la batalla desde arriba, en cámara lenta: se eligen escuadrones y vehículos y se les dice adónde ir.
@@ -23,7 +24,7 @@ export const HUDMANDO = {
     $('mando').querySelector('.fi').onclick = (e) => { const f = e.target.dataset.f; if (!f) return; this._mS.clear(); for (const g of this.war.grupos()) if (f === 'todo' || (f === 'pie' && g.sq) || (f === 'motor' && g.v)) this._mS.add(g.id); this._mf = null; this._mandoVe(true); };
     $('mG').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.g; this._mS.has(id) ? this._mS.delete(id) : this._mS.add(id); this._mf = null; this._mandoVe(true); };
     $('mO').onclick = (e) => { const o = e.target.dataset.o; if (!o) return; if (o === 'sigue') this.war.ordenar('sigue'); else this._manda(o); this._mandoVe(true); };
-    $('mF').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; this._mf = this._mf === b.dataset.u ? null : b.dataset.u; this._mandoVe(true); };
+    $('mF').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.u === 'gen' && !ORDEN[this.war.generalDe().C.o].apunta) { this._mAviso = this.war.ordenGeneral(this.war.me.team, null, this.war.me) ? 'Orden dada' : 'Ahora no se puede'; this._mf = null; return this._mandoVe(true); } this._mf = this._mf === b.dataset.u ? null : b.dataset.u; this._mandoVe(true); };
     const lugar = (e) => { const r = cv.getBoundingClientRect(), H = this.world.map.half; return { x: e.clientX - r.left, y: e.clientY - r.top, k: (2 * H) / r.width, H }; };
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
     cv.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = lugar(e); this._mD = { ...p, x1: p.x, y1: p.y, b: e.button }; try { cv.setPointerCapture(e.pointerId); } catch { /* evento sintético */ } });
@@ -40,7 +41,7 @@ export const HUDMANDO = {
     if (si) {
       if (W.over || W.sab || !W.running || this.attract || !['play', 'deploy'].includes(this.screen)) return;
       const V = new Set(W.grupos().map((g) => g.id)); for (const id of this._mS) if (!V.has(id)) this._mS.delete(id);
-      this._mf = W.bestiaLista ? 'bes' : null; this._mD = null; this._mAviso = ''; this.show('mando'); this.ctx.input.sordo = true; this.ctx.time.scale = LENTO; this._mandoVe(true);
+      this._mf = W.bestiaLista ? 'bes' : null; if (this._mf === 'gen') this._mf = null; this._mD = null; this._mAviso = ''; this.show('mando'); this.ctx.input.sordo = true; this.ctx.time.scale = LENTO; this._mandoVe(true);
     } else {
       this.show(W.me.alive || W.me.caido ? 'play' : 'deploy'); if (this.screen === 'play' && !this.touch && !this.ctx.input.dragLook) this.ctx.input.requestPointerLock();
     }
@@ -59,6 +60,7 @@ export const HUDMANDO = {
   },
   _mandoClic(D, suma) {
     const W = this.war, B = this._bajo(D), S = this._mS, son = (k) => this.ctx.get('audio').ui?.(k, 0.6); this._mAviso = '';
+    if (this._mf === 'gen') { const q = B.e?.pos ?? B.f ?? B.pos; if (W.ordenGeneral(W.me.team, { x: q.x, z: q.z }, W.me)) { this._mAviso = 'Orden dada'; son('kill'); } else { this._mAviso = 'Ahora no se puede'; son('damage'); } this._mf = null; return; }
     if (this._mf) {
       if (this._mf === 'bes') { const q = B.e?.pos ?? B.f ?? B.pos; if (W.bestiaTira({ x: q.x, z: q.z })) { this._mf = null; this._mAviso = 'Va para allá. No te acerques'; son('kill'); } else { this._mAviso = 'Todavía está cargando'; son('damage'); } return; }
       const mar = this._mf === 'mar', p = B.f ?? B.pos, q = B.e?.pos ?? p; if (W.pideFuego({ x: q.x, z: q.z }, { mar })) { this._mf = null; this._mAviso = 'Va la andanada. No te acerques'; son('kill'); } else { this._mAviso = 'Todavía están cargando'; son('damage'); } return;
@@ -102,16 +104,17 @@ export const HUDMANDO = {
     }
     if (me.alive) { const x = X(me.pos.x), y = Y(me.pos.z), a = 10 * u; g.save(); g.translate(x, y); g.rotate(-me.yaw); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(0, -a); g.lineTo(a * 0.7, a * 0.8); g.lineTo(0, a * 0.4); g.lineTo(-a * 0.7, a * 0.8); g.closePath(); g.stroke(); g.fill(); g.restore(); }
     const D = this._mD, P = this._mP; if (D?.mueve && !this._mf) { const k = n / r.width; g.strokeStyle = ORO; g.fillStyle = 'rgba(255,207,107,.14)'; g.lineWidth = 1.5 * u; g.beginPath(); g.rect(D.x * k, D.y * k, (D.x1 - D.x) * k, (D.y1 - D.y) * k); g.fill(); g.stroke(); }
-    if (this._mf && P) { const k = n / r.width; this._mandoAro(g, P.x * k, P.y * k, ((this._mf === 'bes' ? Math.max(FACCIONES[me.team].bestia.fuego.T.r, FACCIONES[me.team].bestia.fuego.T.radio) : this._mf === 'mar' ? 15 : 12) / (2 * H)) * n, ROJO, u); }
+    if (this._mf === 'gen' && P && W.generalDe()) { const k = n / r.width, q = 2 * H / n; this._genTraza(g, this._genForma(W.generalDe().C.o, me.team, { x: P.x * k * q - H, z: P.y * k * q - H }).map((p) => ({ x: X(p.x), y: Y(p.z) })), ORO, u); }
+    else if (this._mf && P) { const k = n / r.width; this._mandoAro(g, P.x * k, P.y * k, ((this._mf === 'bes' ? Math.max(FACCIONES[me.team].bestia.fuego.T.r, FACCIONES[me.team].bestia.fuego.T.radio) : this._mf === 'mar' ? 15 : 12) / (2 * H)) * n, ROJO, u); }
   },
   _mandoAro(g, x, y, r, col, u) { r = Math.max(r, 9 * u); g.strokeStyle = col; g.fillStyle = 'rgba(255,106,95,.2)'; g.lineWidth = 2.4 * u; g.setLineDash([6 * u, 4 * u]); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); g.setLineDash([]); },
 
   _mandoPanel(G) {
     const W = this.war, $ = this.$, S = this._mS, A = W.apoyo;
     const h = G.map((g) => `<button data-g="${g.id}" aria-pressed="${S.has(g.id)}" class="${g.hay ? '' : 'no'}"><b>${g.sq ? `<i class="nu${g.mia ? ' mi' : ''}">${g.n}</i>` : ''}${esc(g.nombre)}</b><em>${g.sq ? `${g.vivos} de ${g.total}` : g.hay ? Math.round(g.vida * 100) + ' %' : ''}</em><span>${esc(W.ordenEnPalabras(g))}</span></button>`).join(''); if (this._mGh !== h) { this._mGh = h; $('mG').innerHTML = h; }
-    const Z = this._besFuego(); if (this._mf === 'bes' && !Z?.lista) this._mf = null;
-    const n = S.size, f = A ? [['art', 'Artillería', A.tiros], ['mar', 'Cañones de la flota', A.mar]].filter((x, i) => W.ejer ? W.ejer[W.me.team][i ? 'mar' : 'art'] : !i) : [], carga = W._fuego.some((F) => F.team === W.me.team && !F.bestia) || W.time < (A?.listo ?? 0);
-    const hf = f.map(([k, t, q]) => `<button data-u="${k}" aria-pressed="${this._mf === k}" ${q ? '' : 'disabled'}><b>${t}</b><em>${q ? (q === 1 ? 'queda 1' : `quedan ${q}`) : 'sin tiros'}</em>${q && carga ? '<span>Cargando</span>' : ''}</button>`).join('') + (Z ? `<button data-u="bes" aria-pressed="${this._mf === 'bes'}" ${Z.lista ? '' : 'disabled'}><b>${esc(Z.n)}</b><em>${Z.lista ? 'listo' : Z.tira ? 'tirando' : `${Math.round(Z.k * 20) * 5} %`}</em>${Z.salvas != null ? `<span>${Z.salvas === 1 ? 'Queda una andanada' : `Quedan ${Z.salvas} andanadas`}</span>` : ''}</button>` : ''); if (this._mFh !== hf) { this._mFh = hf; $('mF').innerHTML = hf; }
+    const Z = this._besFuego(); if ((this._mf === 'bes' && !Z?.lista) || (this._mf === 'gen' && W.genTraba())) this._mf = null;
+    const n = S.size, f = A ? [['art', 'Artillería', A.tiros], ['mar', 'Cañones de la flota', A.mar]].filter((x, i) => W.ejer ? W.ejer[W.me.team][i ? 'mar' : 'art'] : !i) : [], carga = W._fuego.some((F) => F.team === W.me.team && !F.bestia && !F.ciudad && !F.gen) || W.time < (A?.listo ?? 0);
+    const hf = this._genBoton() + f.map(([k, t, q]) => `<button data-u="${k}" aria-pressed="${this._mf === k}" ${q ? '' : 'disabled'}><b>${t}</b><em>${q ? (q === 1 ? 'queda 1' : `quedan ${q}`) : 'sin tiros'}</em>${q && carga ? '<span>Cargando</span>' : ''}</button>`).join('') + (Z ? `<button data-u="bes" aria-pressed="${this._mf === 'bes'}" ${Z.lista ? '' : 'disabled'}><b>${esc(Z.n)}</b><em>${Z.lista ? 'listo' : Z.tira ? 'tirando' : `${Math.round(Z.k * 20) * 5} %`}</em>${Z.salvas != null ? `<span>${Z.salvas === 1 ? 'Queda una andanada' : `Quedan ${Z.salvas} andanadas`}</span>` : ''}</button>` : ''); if (this._mFh !== hf) { this._mFh = hf; $('mF').innerHTML = hf; }
     $('mO').querySelector('[data-o=libre]').disabled = !n; $('mO').querySelector('[data-o=sigue]').hidden = !W.esc;
     this._set($('mAy'), this._mf ? 'Tocá dónde tiene que caer.' : this._mAviso ? this._mAviso + '.' : n ? 'Tocá el mapa: un punto para tomarlo o defenderlo, un enemigo para atacarlo, o cualquier lugar para ir.' : `Elegí a quién mandar, en la lista o en el mapa.${this.touch ? '' : ' Arrastrando elegís varios.'}`);
     const q = this._reservas(); this._set($('mR'), q ? `Te quedan ${q}.` : ''); this._set($('mX'), W.me.alive || W.me.caido ? 'Volver al combate' : 'Volver al despliegue');

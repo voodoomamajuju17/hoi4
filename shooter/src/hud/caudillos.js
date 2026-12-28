@@ -1,17 +1,19 @@
 import { clamp, clamp01 } from '../battle/noise.js';
 import { FACCIONES, bandos, other } from '../facciones/index.js';
 import { esc } from './util.js';
+import { retratoGen } from './generales.js';
 
 /** Los caudillos en pantalla: cara, vida y por dónde andan, el cartel sobre la cabeza y el punto en el mapa. Se mezcla con HudSystem. */
 /** «a Grigorenko», «al Coronel», «a la Rani». */
 const aEl = (n) => (n.startsWith('El ') ? 'al ' + n.slice(3) : n.startsWith('La ') ? 'a la ' + n.slice(3) : 'a ' + n);
 export const cara = (k) => `arte/cau_${k}.webp`;
+const foto = (E) => (E.gen ? retratoGen(E.k) : cara(E.k));
 
 export const HUDCAUDILLOS = {
   _cauDom() {
     const B = this.$('cau'), W = this.war, Q = W.caudillos ?? {}; this._cau = {}; B.hidden = !Object.keys(Q).length; B.textContent = ''; if (B.hidden) return;
-    B.innerHTML = [W.me.team, other(W.me.team)].map((t) => { const E = Q[t]; return `<div data-t="${t}" style="--c:${FACCIONES[t].hud}">${E ? `<img src="${cara(E.k)}" alt=""><p><b>${esc(E.C.n)}</b><small></small></p><div class="b"><i></i></div>` : ''}</div>`; }).join('');
-    for (const d of B.children) if (Q[d.dataset.t]) this._cau[d.dataset.t] = { d, s: d.querySelector('small'), i: d.querySelector('i') };
+    B.innerHTML = [W.me.team, other(W.me.team)].map((t) => { const E = Q[t]; return `<div data-t="${t}" style="--c:${FACCIONES[t].hud}">${E ? `${E.gen ? retratoGen(E.k) : `<img src="${cara(E.k)}" alt="">`}<p><b>${esc(E.C.n)}</b><small></small></p><div class="b"><i></i></div>` : ''}</div>`; }).join('');
+    for (const d of B.children) if (Q[d.dataset.t]) this._cau[d.dataset.t] = { d, s: d.querySelector('small'), i: d.querySelector('.b i') };
   },
   _cauVe() {
     const W = this.war, Q = W.caudillos; if (!Q) return;
@@ -22,8 +24,8 @@ export const HUDCAUDILLOS = {
   },
   _cauAviso({ que, E, don }) {
     if (!this._live() || this.war.over) return; const me = this.war.me, mio = E.t === me.team, A = this.ctx.get('audio');
-    if (que === 'sale') this.banner(mio ? `${E.C.n} pelea con vos` : `${E.C.n} está en el campo`, mio ? `Mientras viva, ${don.d}. No dejes que lo volteen` : `Mientras viva, ${don.d}. Si cae, se desordenan`, E.t, cara(E.k));
-    else { this.banner(mio ? `Cayó ${E.C.n}` : E.por?.isPlayer ? `Derrotaste ${aEl(E.C.n)}` : `Cayó ${E.C.n}`, mio ? `Perdimos ${E.pierde} refuerzos, y la gente está desorientada` : `Pierden ${E.pierde} refuerzos y por un rato tiran peor`, E.t, cara(E.k)); A.ui?.(mio ? 'damage' : 'kill', 1); }
+    if (que === 'sale') this.banner(mio ? `${E.C.n} pelea con vos` : `${E.C.n} está en el campo`, mio ? E.gen ? `Mientras viva, ${don.d}. ${this.touch ? `Su orden, «${E.C.on}», se da desde el mapa de mando` : `Su orden es «${E.C.on}»: se da con N`}` : `Mientras viva, ${don.d}. No dejes que lo volteen` : `Mientras viva, ${don.d}. Si cae, se desordenan`, E.t, foto(E));
+    else { this.banner(mio ? `Cayó ${E.C.n}` : E.por?.isPlayer ? `Derrotaste ${aEl(E.C.n)}` : `Cayó ${E.C.n}`, mio ? `Perdimos ${E.pierde} refuerzos, y la gente está desorientada` : `Pierden ${E.pierde} refuerzos y por un rato tiran peor`, E.t, foto(E)); A.ui?.(mio ? 'damage' : 'kill', 1); }
     this._bT = 6;
   },
   /** Nombre y vida sobre el caudillo: el propio siempre, el rival cuando está cerca o en la mira. */

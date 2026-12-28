@@ -22,9 +22,9 @@ const giro = (q, x, y, z) => q.setFromEuler(_e.set(x, y, z, 'YXZ'));
 const frac = (x) => x - Math.floor(x);
 
 // mano de apoyo, en el espacio del arma: [x, y, z]
-const GUARDA = { asalto: [-0.02, -0.045, -0.29], antitanque: [-0.02, -0.06, -0.25], apoyo: [-0.02, -0.05, -0.27], tirador: [-0.02, -0.04, -0.3], martillo: [0, -0.42, 0.045] };
+const GUARDA = { asalto: [-0.02, -0.045, -0.29], antitanque: [-0.02, -0.06, -0.25], apoyo: [-0.02, -0.05, -0.27], tirador: [-0.02, -0.04, -0.3], martillo: [0, -0.42, 0.045] }; GUARDA.general = GUARDA.asalto;      // el oficial lleva el fusil de asalto de su facción
 // de dónde se toma lo que se cambia al recargar
-const TOMA = { asalto: [0, -0.12, -0.11], antitanque: [0, 0.03, -0.62], apoyo: [-0.03, -0.12, -0.03], tirador: [0, -0.09, -0.09], martillo: [0, 0, 0] };
+const TOMA = { asalto: [0, -0.12, -0.11], antitanque: [0, 0.03, -0.62], apoyo: [-0.03, -0.12, -0.03], tirador: [0, -0.09, -0.09], martillo: [0, 0, 0] }; TOMA.general = TOMA.asalto;
 
 /** Medidas de un modelo, calculadas una vez. */
 function preparar(M) {

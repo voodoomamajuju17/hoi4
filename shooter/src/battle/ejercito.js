@@ -1,10 +1,13 @@
 /**
  * EJÉRCITOS — qué lleva cada bando y qué le queda después. Reglas puras: nada de esto toca la pantalla ni la batalla.
+ *   `gen` = { id, n, ras } es el general que lo manda, si tiene: lo que suma sale de efecto().
  *   Un ejército es { inf, mot, tan, art, avi, flo, uni }: hasta 8 unidades. `uni` es la bestia de cada facción: una sola. El que defiende suma { bun, aa }, que no ocupan lugar.
  *   aCampo()  convierte dos ejércitos en lo que hay en el mapa: refuerzos, vehículos con repuestos contados, artillería, obras
  *   bajas()   dice qué sobrevive de cada uno según cómo terminó la batalla
  *   chance()  estima quién gana sin pelear; está ajustada con batallas de bots
  */
+import { efecto, presencia } from '../facciones/generales.js';
+
 const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 export const PLAZAS = 8, BASE = 60;
 export const UNIDADES = {
@@ -50,12 +53,12 @@ export const refuerzos = (E, defiende = false) => BASE + 35 * (E.inf ?? 0) + 15 
 export function aCampo(E, mapa, defiende = null) {
   const R = {};
   for (const t in E) {
-    const e = E[t], d = t === defiende, nave = CON_NAVE.has(mapa) && e.avi ? 1 : 0;
+    const e = E[t], d = t === defiende, nave = CON_NAVE.has(mapa) && e.avi ? 1 : 0, g = e.gen ? efecto(e.gen, e, mapa, d) : { ref: 0, art: 0, mar: 0, tan: 0, avi: 0, ala: 0 }, av = Math.max(e.avi ?? 0, g.ala);
     R[t] = {
-      tickets: refuerzos(e, d),
-      campo: { tanque: Math.min(4, e.tan ?? 0), explorador: Math.min(3, e.mot ?? 0), nave, avion: e.avi ?? 0, bestia: e.uni ? 1 : 0 },
-      vidas: { tanque: 2 * (e.tan ?? 0), explorador: 2 * (e.mot ?? 0), nave: nave * 2 * (e.avi ?? 0), avion: 2 * (e.avi ?? 0), bestia: e.uni ? 1 : 0 },
-      art: d && !mapa.startsWith('cap_') ? 0 : 4 * (e.art ?? 0), mar: COSTA.has(mapa) ? 5 * (e.flo ?? 0) : 0,        // en su capital no hay obuses: la artillería tira desde atrás
+      tickets: refuerzos(e, d) + g.ref, gen: e.gen ?? null,
+      campo: { tanque: Math.min(4, e.tan ?? 0), explorador: Math.min(3, e.mot ?? 0), nave, avion: av, bestia: e.uni ? 1 : 0 },
+      vidas: { tanque: 2 * (e.tan ?? 0) + g.tan, explorador: 2 * (e.mot ?? 0), nave: nave * 2 * (e.avi ?? 0), avion: 2 * (e.avi ?? 0) + (av ? g.avi : 0), bestia: e.uni ? 1 : 0 },
+      art: (d && !mapa.startsWith('cap_') ? 0 : 4 * (e.art ?? 0)) + g.art, mar: (COSTA.has(mapa) ? 5 * (e.flo ?? 0) : 0) + g.mar,        // en su capital no hay obuses: la artillería tira desde atrás
       obras: d ? { bun: e.bun ?? 0, aa: e.aa ?? 0, obus: e.art ?? 0 } : { bun: 0, aa: 0, obus: 0 },
     };
   }
@@ -87,6 +90,7 @@ export function fuerza(E, mapa, defiende = false, contra = null) {
   f += p.avi * (E.avi ?? 0) * (contra?.aa ? 0.8 : 1);
   f += (defiende ? p.obus : p.art) * (E.art ?? 0) + (COSTA.has(mapa) ? p.flo * (E.flo ?? 0) : 0);
   if (defiende) f += p.bun * (E.bun ?? 0) + p.aa * (E.aa ?? 0) + 25;
+  if (E.gen) { const g = efecto(E.gen, E, mapa, defiende); f += g.ref + 4 * g.art + 4.4 * g.mar + ((E.tan ?? 0) ? 20 : 0) * g.tan + 8 * g.avi + (E.avi ? 0 : 12 * g.ala) + presencia(E.gen); }
   return f;
 }
 /** Probabilidad de que gane A. `defiende`: 'A', 'B' o null. */

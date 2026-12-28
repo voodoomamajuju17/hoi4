@@ -175,6 +175,7 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 - **La fortaleza** cuida la capital de su dueña: vale por un búnker más. Con dos de infantería en un territorio vecino se le puede dar un **golpe**: se juega el sabotaje. Si sale, cae la mitad de la guarnición y por 6 turnos no hay fortaleza. Los rivales también lo intentan con la tuya.
 - **Las tierras libres** son los 16 territorios rayados. Cada una es de uno de los cinco pueblos libres y tiene su caudillo. Su guarnición se repone de a poco, y nunca atacan ni se mueven.
 - **Los caudillos** pelean con los suyos cuando atacás una tierra libre. Si derrotás a uno y tomás su tierra, te quedás con 2 de cada recurso. Si cae y la tierra resiste, esa guarnición ya no se repone y no vuelve a tener jefe.
+- **Los generales** son seis por facción (ver abajo). Arrancás con dos y hay un puesto más cada cinco territorios, hasta cinco. Mandan de a uno por territorio: suman cuando lo defienden, y salen con la tropa cuando ataca. Viajar no gasta órdenes, pero el que viaja no ataca ese turno. Con las batallas aprenden y ascienden, y en cada ascenso elegís uno de dos rasgos. Si caen y ganaste, vuelven en tres turnos; si perdiste, pueden quedar presos o morir. A los presos se los rescata o se los canjea, y cada turno pueden escaparse.
 - **Los pactos** duran 6 turnos, y mientras duran los dos comercian: cada uno cobra 2 de lo que al otro le sobra. Un regalo ayuda a que acepten. A un socio se le puede pedir que ataque a otro. Se pueden romper, pero por 8 turnos nadie firma con vos.
 - **La coalición**: si una facción pasa los 12 territorios y le saca dos o más a la segunda, las demás la atacan más y firman entre ellas. También si sos vos.
 - **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo, o terminando primero en puntos (uno por territorio, tres por capital ajena, dos por región). La larga no tiene límite: gana el primero que llega a 16 territorios o a 4 capitales.
@@ -184,6 +185,27 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 Las diez facciones tienen modelos propios: soldados, armas en la mano, armas fijas y vehículos.
 
 **El mapa** tiene tres capas: dueños, regiones y recursos. Un círculo rojo marca un territorio tuyo que un vecino podría ganar hoy.
+
+### Generales
+
+Los sesenta tienen retrato, historia, una especialidad (refuerzos, tanques, aviones o andanadas para su ejército) y una orden propia. En la batalla son un cuerpo más: visten el uniforme de oficial de su facción, aguantan el triple que un soldado y mientras viven los que tienen cerca pelean mejor. Si caen, su lado pierde un décimo de los refuerzos que le quedan.
+
+**La orden** se da con **N**, dos o tres veces por batalla según el nivel. Las que caen en un lugar se apuntan: mantenés N, mirás al suelo y soltás. También se dan desde el mapa de mando (M). El rival usa la suya cuando le conviene. Hay doce: barrera rodante, pasada aérea, cortina de humo, terreno imposible, golpe por atrás, carga, ni un paso atrás, segunda ola, hospital de campaña, todo a la vista, apagón y reserva blindada.
+
+En la batalla suelta con ejércitos se elige el general de cada lado, o ninguno. La campaña de Magallanes, el sabotaje y las batallas sin límite van sin generales.
+
+| Facción | Generales y su orden |
+| --- | --- |
+| Imperio Ecofascista | Irupé (terreno imposible), Ybarra (reserva blindada), Potiguara (todo a la vista), Arandú (hospital de campaña), Etchegaray (ni un paso atrás), Ferrero (segunda ola) |
+| Reino Celeste Neoandino | Huamán (golpe por atrás), Condori (carga), Huallpa (ni un paso atrás), Ccori (cortina de humo), Rímac (segunda ola), Soto (barrera rodante) |
+| Unión Libre Corporativa | Osei (carga), Navarro (reserva blindada), Burke (terreno imposible), Quintero (segunda ola), Harrington (apagón), Kowalski (pasada aérea) |
+| Pueblos Africanos | Dube (carga), Tesfaye (golpe por atrás), Wanjiru (terreno imposible), Ba (barrera rodante), Bello (segunda ola), Zulu (ni un paso atrás) |
+| Nación de Alta Mar | Kealoha (segunda ola), Nguyen-Strand (golpe por atrás), Te Rangi (ni un paso atrás), Arriaga (barrera rodante), Arakawa (cortina de humo), Walker (pasada aérea) |
+| Neo Imperio Romano | Ardeatino (ni un paso atrás), Valli (reserva blindada), Kallistos (segunda ola), Corvino (golpe por atrás), Arbogast (carga), Vasilescu (barrera rodante) |
+| República de Albión | Pryce (barrera rodante), Sutherland (carga), Okoro (apagón), Penderyn (hospital de campaña), Kelly (ni un paso atrás), Pritchard (cortina de humo) |
+| Comuna Socialista Automatizada | Vogt (todo a la vista), Mirković (pasada aérea), Kroes (terreno imposible), Saarinen (apagón), Kraus (segunda ola), Fabre (cortina de humo) |
+| Directorio Sino-Armónico | Lu (barrera rodante), Bayar (reserva blindada), Qiu (terreno imposible), Zheng (pasada aérea), Yunfeng (ni un paso atrás), Lihua (segunda ola) |
+| Shogunato de los Astilleros | Amano (ni un paso atrás), Ōtsuka (reserva blindada), Kirishima (barrera rodante), Minase (apagón), Kuze (carga), Yamada (golpe por atrás) |
 
 ### Tierras libres
 
@@ -317,6 +339,7 @@ Los bots ocupan los puestos libres. Si entrás a un vehículo que maneja un bot,
 | Z | orden al escuadrón según lo que mirás; mantenida, rueda de órdenes |
 | Mantener E, F | levantar a un herido, golpe cuerpo a cuerpo |
 | M | mapa de mando: órdenes a todas tus unidades |
+| N | la orden del general; las que se apuntan, mantener, mirar al suelo y soltar |
 | T | cambiar de munición, a pie o en un vehículo |
 | 1 a 4 en un vehículo | cambiar de puesto |
 | E, V | subir o bajar de un vehículo, un avión o un arma fija; cambiar la cámara |
@@ -339,7 +362,7 @@ Los bots ocupan los puestos libres. Si entrás a un vehículo que maneja un bot,
 
 ## Qué sale del lore y qué es inventado
 
-Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15) y la mecánica de Poder de Cómputo con su saturación. La guerra entre ambos por Magallanes, los mapas, los nombres de armas y vehículos y los nombres de los puntos son inventados para el juego.
+Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15) y la mecánica de Poder de Cómputo con su saturación. La guerra entre ambos por Magallanes, los mapas, los nombres de armas y vehículos y los nombres de los puntos son inventados para el juego. De los sesenta generales, el nombre y el retrato son del mod; la historia también, menos la de quince que en el mod solo tenían rasgos, y sus órdenes en batalla son inventadas.
 
 ## Código
 
@@ -365,6 +388,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/estilos/<sigla>.js`: con qué está hecha por dentro cada una (materiales, muros, columnas, muebles); `formas.js` y `paneles.js` son las formas y los dibujos que comparten. `nucleos.js`: lo que se mueve en el foso y en el segundo sitio. `manas.js`: la maña de cada casa. `src/audio/casas.js`: su alarma, su núcleo y lo que se oye por los pasillos.
 - `src/facciones/`: una ficha por facción con sus colores, nombres, voces, armas, vehículos, sistema propio y qué hueso mueve cada cosa. `index.js` arma la pareja que pelea (oeste y este) y el juego carga sólo los modelos de esas dos. `ANA.js` es el nombre que tienen en el mapa todas las tierras libres juntas; `ZWE`, `ZWI`, `ZWM`, `ZWB` y `ZAN` son los cinco pueblos (`libre: true`), y `caudillos.js` dice de quién es cada tierra y quién la defiende. Una ficha puede tomar prestadas piezas de otra sigla (`presta`) y teñirlas (`tinte`): así comparten las armas `GEN` y las aeronaves `COM`. `derivar.js` arma una ficha a partir de otra: si trae sus propias `piezas`, usa sus propios modelos.
 - `src/battle/caudillos.js`: quién es el caudillo, su estandarte, lo que les da a los suyos y qué pasa cuando cae. `src/hud/caudillos.js`: su cara, su vida y sus marcas.
+- `src/facciones/generales.js`: los sesenta generales, sus especialidades, órdenes y rasgos, solo datos. `src/mundo/generales.js`: su carrera (puestos, viajes, ascensos, heridas, prisioneros) y cómo los usan los rivales. `src/battle/generales.js`: las doce órdenes y cuándo las da la computadora; el cuerpo en el campo lo lleva `caudillos.js`. `src/hud/generales.js`: la orden en pantalla. `src/hud/estadomayor.js`: la hoja, el legajo y lo que aparece en las demás hojas de la guerra mundial.
 - `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
 - `src/facciones/capitales.js`: qué se pelea en cada capital, su final y su defensa, solo datos. `src/battle/capital.js`: las reglas de la toma, las órdenes a los bots y el cierre. `src/hud/capital.js`: reloj, marcas y avisos.
 - `src/battle/capitales/<ciudad>.js`: el mapa de cada capital. `urbe.js` arma cuadras, fachadas, veredas y autos; `piezas.js`, el mobiliario; `mundo.js` pone el monumento, los edificios del fondo y los letreros; `final.js` anima lo que se opera y cada monumento.
@@ -418,7 +442,8 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Aeronaves compradas (las usan tres pueblos libres) | `COMUN_apoyo_cercano`, `COMUN_caza` |
 | Gente de los pueblos libres | modelada de cero sobre las infanterías del mod, con las piezas de `gente.py` (`zwe_atamanes.py`, `zwi_raj.py`, `zwm_neyed.py`, `zwb_amazonia.py`, `zan_sinley.py`) |
 | Armas de los pueblos libres | nuevas (`armas_gen.py` y `fijas_gen.py`) |
-| Retratos de los caudillos | los del mod, `assets/<sigla>/leaders/` |
+| Retratos de los caudillos y los generales | los del mod, `assets/<sigla>/leaders/` |
+| Oficiales de las diez facciones | un soldado propio de cada una con piezas nuevas encima: gorra o casco, charreteras, capa, insignias (`generales.py`) |
 | Fortalezas por afuera | `<sigla>_fortaleza`, las diez |
 | Bestias | `EFE_gliptodonte`, `ASC_centinela_3`, `FCU_ala_de_obsidiana`, `HSN_leviatan`, `NAS_hijos_del_condor`, `SHD_dragon_del_canal`, `APF_kiboko`, `NRE_onagro`, `ZJP_mecha_3` |
 | Brigada del Martillo | modelada de cero sobre las brigadas obreras (`zal_martillo.py`) |
