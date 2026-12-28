@@ -353,7 +353,7 @@ Los vehículos y la tropa de cada facción tienen lo suyo, sacado de las doctrin
 
 | Facción | Tanque | Explorador | Tropa |
 | --- | --- | --- | --- |
-| Imperio | Yaguareté: se cura si no le pegan por seis segundos; recarga más lento | Ñandú: rápido y frágil | Se esconde mejor en el follaje |
+| Imperio | Yaguareté: se cura si no le pegan por seis segundos; recarga más lento | Ñandú: rápido y frágil | Se esconde mejor en el follaje y aguanta algo más |
 | Comuna | T-90 Comunal: tira más seguido con menos daño, y marca lo que tiene cerca | Centinela: marca a 60 metros | Apunta bien y casi no se agacha; tarda más en volver |
 | Unión | Dividendo: cada cara absorbe el primer golpe fuerte; tarda más en volver | Cobrador: ametralladora más pesada | Mejor equipo y recarga rápida; tarda más en volver |
 | Alta Mar | Rompeolas: cruza el agua; liviano | Cangrejo: cruza el agua | No pierde paso en el agua |
@@ -364,7 +364,7 @@ Los vehículos y la tropa de cada facción tienen lo suyo, sacado de las doctrin
 | Shogunato | Kabuto: frente muy duro y arranque rápido; el motor es de papel | Kitsune: lo ven tarde | Rápida y de reflejos cortos |
 | Albión | Yunque: el que más pega, la torre no se traba; lento | Carbonero: duro | No se asusta y aguanta |
 | Tierras Sin Ley | Tres en Uno: el lado derecho es más duro que el izquierdo | Technical: rápida y descartable | Conoce el terreno |
-| Amazonia del Coronel | Mapinguari: cruza el agua y dobla en poco lugar | Bugre: cruza el agua | Desaparece en el follaje |
+| Amazonia del Coronel | Mapinguari: cruza el agua y dobla en poco lugar | Bugre: cruza el agua | Desaparece en el follaje y aguanta más |
 | Eurasia de los Atamanes | Reaktor: pega fuerte, y al reventar lastima a todos alrededor | Orda 08: más chapa que motor | Aguanta y apunta peor |
 | El Néyed | Pozo Negro: larga humo cuando le pegan | Yamal: duro | Lenta y dura |
 | Principados del Raj | Hathi: enorme, de chapa fina | Mototaxi artillado: dura poco y vuelve enseguida | Frágil, vuelve enseguida y una de cada siete bajas no gasta refuerzos |
