@@ -91,8 +91,8 @@ export class HudSystem {
     ev.on('war:flag', ({ flag, owner, prev }) => {
       if (!this._live() || W.over) return;
       const mine = owner === W.me.team;
-      if (owner) this.banner(mine ? `Tomamos ${flag.name}` : `Perdimos ${flag.name}`, this._flagHint(flag, owner, prev), owner);
-      else if (prev === W.me.team) this.banner(`${flag.name} está cayendo`, '', other(W.me.team));
+      if (owner) this.aviso(mine ? `Tomamos ${flag.name}` : `Perdimos ${flag.name}`, this._flagHint(flag, owner, prev), owner);
+      else if (prev === W.me.team) this.aviso(`${flag.name} está cayendo`, '', other(W.me.team));
       if (owner) this.ctx.get('audio').ui?.(mine ? 'kill' : 'damage', 0.6);
     });
     ev.on('war:bestia', (e) => this._besAviso(e));
@@ -103,10 +103,10 @@ export class HudSystem {
     ev.on('war:capital', (e) => this._tomaAviso(e));
     ev.on('war:radio', (e) => this._radio(e));
     ev.on('war:rendido', () => { this._diedT = 1.6; });
-    ev.on('war:sistema', ({ team, titulo, texto }) => this._live() && this.banner(titulo, texto, team));
+    ev.on('war:sistema', ({ team, titulo, texto }) => this._live() && this.aviso(titulo, texto, team));
     ev.on('war:died', () => { this._diedT = 0; });
     ev.on('war:end', (o) => { if (this.attract) return; this._endT = W.cine ? (W.cap ? (o.winner === W.cap.A ? 11 : 9) : o.winner === W.sab?.ataca ? 11.5 : 8) : 3.2; this._endO = o; if (W.cine) { this.show('cine'); this.banner((W.cap ? this._tomaFinal(o) : this._sabFinal(o)).titulo, '', o.winner); this._bT = 5; } });
-    ev.on('war:start', () => { this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this._tkM = {}; this._tT = 0; for (const k of ['banner', 'tips', 'radio']) this.$(k).style.opacity = 0; this._flagsDom(); this._sisDom(); this._besDom(); this._cauDom(); this._mapImg = null; this.$('hud').classList.toggle('toma', !!this.war.cap); const R = this.$('reloj'); R.hidden = true; R._k = 0; R.style.setProperty('--k', 0); });
+    ev.on('war:start', () => { this._bF = 0; this._bQ = null; this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this._tkM = {}; this._tT = 0; for (const k of ['banner', 'tips', 'radio']) this.$(k).style.opacity = 0; this._flagsDom(); this._sisDom(); this._besDom(); this._cauDom(); this._mapImg = null; this.$('hud').classList.toggle('toma', !!this.war.cap); const R = this.$('reloj'); R.hidden = true; R._k = 0; R.style.setProperty('--k', 0); });
     ev.on('war:vehicle', ({ v, on }) => { if (!on) { this._tT = 0; this.$('tips').style.opacity = 0; return; } if (this.touch) return; this.$('tips').innerHTML = teclas(ayuda(v, W.me.asiento)); this.$('tips').style.opacity = 1; this._tT = 9; });
     document.addEventListener('pointerlockchange', () => {
       const locked = !!document.pointerLockElement;
@@ -196,6 +196,8 @@ export class HudSystem {
 
   /* =========================================================== avisos */
 
+  /** Un aviso común: si hay uno importante recién puesto (`_bF`), espera a que se lea. Se guarda sólo el último. */
+  aviso(...a) { if (this._bF > 0) this._bQ = a; else this.banner(...a); }
   banner(t, sub, team, foto) { const b = this.$('banner'); b.innerHTML = `${foto ? (foto[0] === '<' ? foto : `<img src="${foto}" alt="">`) : ''}<b>${esc(t)}</b>` + (sub ? `<small>${esc(sub)}</small>` : ''); b.style.setProperty('--c', team ? COL[team] : '#ffffff'); b.style.opacity = 1; this._bT = 3.6; }
   note({ text, pts, who }) {
     const d = el(`<div>${esc(text)}${who ? ` <span>${esc(who)}</span>` : ''}${pts ? `<b>${esc(pts)}</b>` : ''}</div>`);
@@ -229,6 +231,7 @@ export class HudSystem {
     this._perf(); this._campPaso(raw); this._armPaso();
     if (this._rT > 0 && (this._rT -= raw) <= 0) this.$('radio').style.opacity = 0;
     if (this._bT > 0 && (this._bT -= raw) <= 0) this.$('banner').style.opacity = 0;
+    if (this._bF > 0 && (this._bF -= raw) <= 0 && this._bQ) { const q = this._bQ; this._bQ = null; if (this._live() && !this.war.over) this.banner(...q); }
     if (this._tT > 0 && (this._tT -= raw) <= 0) this.$('tips').style.opacity = 0;
     for (let i = this.notes.length - 1; i >= 0; i--) { const n = this.notes[i]; n.t -= raw; if (n.t < 0.4) n.d.style.opacity = 0; if (n.t <= 0) { n.d.remove(); this.notes.splice(i, 1); } }
     if (this.screen === 'arm') { this._armCuadro(raw); this._limpia(); return; }

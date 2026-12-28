@@ -25,7 +25,7 @@ export const HUDCAUDILLOS = {
   _cauAviso({ que, E, don }) {
     if (!this._live() || this.war.over) return; const me = this.war.me, mio = E.t === me.team, A = this.ctx.get('audio');
     if (que === 'sale') this.banner(mio ? `${E.C.n} pelea con vos` : `${E.C.n} está en el campo`, mio ? E.gen ? `Mientras viva, ${don.d}. ${this.touch ? `Su orden, «${E.C.on}», se da desde el mapa de mando` : `Su orden es «${E.C.on}»: se da con N`}` : `Mientras viva, ${don.d}. No dejes que lo volteen` : `Mientras viva, ${don.d}. Si cae, se desordenan`, E.t, foto(E));
-    else { this.banner(mio ? `Cayó ${E.C.n}` : E.por?.isPlayer ? `Derrotaste ${aEl(E.C.n)}` : `Cayó ${E.C.n}`, mio ? `Perdimos ${E.pierde} refuerzos, y la gente está desorientada` : `Pierden ${E.pierde} refuerzos y por un rato tiran peor`, E.t, foto(E)); A.ui?.(mio ? 'damage' : 'kill', 1); }
+    else { this.banner(mio ? `Cayó ${E.C.n}` : E.por?.isPlayer ? `Derrotaste ${aEl(E.C.n)}` : `Cayó ${E.C.n}`, mio ? `Perdimos ${E.pierde} refuerzos, y la gente está desorientada` : `Pierden ${E.pierde} refuerzos y por un rato tiran peor`, E.t, foto(E)); this._bF = 2.8; A.ui?.(mio ? 'damage' : 'kill', 1); }
     this._bT = 6;
   },
   /** Nombre y vida sobre el caudillo: el propio siempre, el rival cuando está cerca o en la mira. */
