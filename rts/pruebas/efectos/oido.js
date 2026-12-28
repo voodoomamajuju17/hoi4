@@ -1,8 +1,9 @@
 /** Banco de sonido: corre la misma clase Sonido adentro de un OfflineAudioContext y mide lo que sale. */
-import { Sonido } from '../../src/vista/sonido.js';
+import { Sonido, SUPLE } from '../../src/vista/sonido.js';
+import { Horno, RECETAS } from '../../src/vista/son/recetas.js';
 import { Falsa, az } from './falso.js';
 
-const RATE = 44100; let base = null;
+const RATE = 44100, DISPAROS = [['fusil', 'fusil_EFE'], ['fusil', 'fusil_ASC'], ['ametralla', 'ametralla_EFE'], ['ametralla', 'ametralla_ASC'], ['canon', 'canon_EFE'], ['canon', 'canon_ASC'], ['cohete', 'cohete'], ['reviento', 'reviento'], ['chapazo', 'chapazo'], ['terrazo', 'terrazo'], ['pared', 'pared'], ['explota', 'explota'], ['derrumbe', 'derrumbe'], ['centro', 'centro'], ['cae', 'cae_EFE'], ['cae', 'cae_ASC']]; let base = null;
 const nuevo = async (ctx) => { const s = new Sonido({ ctx, hornear: false }); s.M = base; s.arranca(); return s; };
 const db = (v) => +(20 * Math.log10(Math.max(v, 1e-6))).toFixed(1);
 const mide = (b, d = 0.5) => {
@@ -30,7 +31,17 @@ const frente = (n, mezcla, ancho = 60) => (P) => { if (n === 1) { P.crea(0, mezc
 const MEZCLA = (i) => ['fus', 'fus', 'at', 'fus', 'exp', 'fus', 'tan', 'fus', 'at', 'tan'][i % 10];
 
 window.S = {
-  async hornea() { const t = performance.now(), hecho = {}; let u = t; const s = new Sonido(); const I = setInterval(() => {}, 1e9); const M = s.M; s.M = new Proxy(M, { set: (o, k, v) => { const n = performance.now(); hecho[k] = Math.round(n - u); u = n; o[k] = v; return true; } }); await s.listo; clearInterval(I); s.M = M; base = s.M; let seg = 0, n = 0; for (const q in base) for (const b of base[q]) { seg += b.duration; n++; } return { ms: Math.round(performance.now() - t), muestras: n, segundos: +seg.toFixed(1), megas: +(seg * RATE * 4 / 1e6).toFixed(1), lentas: Object.entries(hecho).sort((a, b) => b[1] - a[1]).slice(0, 8) }; },
+  /** Fabrica todo y dice cuándo salió la primera de cada cosa. `desde`: el momento desde el que ningún disparo queda mudo (tiene lo suyo o un suplente). */
+  async hornea() {
+    const t = performance.now(), hecho = {}, s = new Sonido(), M = s.M; let desde = -1, listos = 0; performance.mark('horno');
+    s.M = new Proxy(M, { set: (o, k, v) => { const n = Math.round(performance.now() - t); hecho[k] ??= n; o[k] = v; if (desde < 0 && DISPAROS.every(([f, id]) => o[id] || SUPLE[f].some((q) => o[q]))) desde = n; return true; } });
+    s.horno.pide('campana'); await s.listo; s.M = M; base = s.M; let seg = 0, n = 0; for (const q in base) for (const b of base[q]) { seg += b.duration; n++; } listos = Math.round(performance.now() - t);
+    return { ms: listos, muestras: n, segundos: +seg.toFixed(1), megas: +(seg * RATE * 4 / 1e6).toFixed(1), desde, tanda: +s.horno.medida.tanda.toFixed(1), en: s.horno.medida.en, faltan: Object.keys(RECETAS).filter((k) => base[k]?.length !== (RECETAS[k].ronda ? 1 : RECETAS[k][0])), hecho };
+  },
+  /** El Centro se arma con otras dos: si ésas todavía esperan su eco y en el medio sale una seca, igual tiene que salir. */
+  async apurado() { const h = new Horno(RATE); h.fila.splice(0, 1e9, ['explota', 0], ['derrumbe', 0], ['boton', 0], ['centro', 0]); try { await h.listo; return Object.keys(h.hechas).length === 4 ? '' : 'salieron ' + Object.keys(h.hechas); } catch (e) { return String(e); } },
+  /** Con lo suyo todavía sin hacer, cada disparo y cada golpe tiene que sonar igual con lo que haya. Devuelve los que quedan mudos. */
+  async mudos() { const r = []; for (const [f, id] of DISPAROS) { const s = await nuevo(new OfflineAudioContext(2, RATE, RATE)); s.M = { ...base }; delete s.M[id]; s.actualiza(0.1, null, { foco: { x: 0, z: 0 }, dist: 80, giro: Math.PI }); if (!s._suena(f, id, 0, 0)) r.push(id); } return r; },
   /** Cuántos golpes se despegan (suben 6 dB en 30 ms) y cuánto duran hasta caer 20 dB. */
   golpes(ids) { const r = {}; for (const q of ids) { const d = base[q][0].getChannelData(0), k = Math.floor(RATE * 0.006), e = []; let h = 0, x = 0; for (let i = 0; i + k < d.length; i += k) { let s = 0; for (let j = i; j < i + k; j++) { h = 0.965 * (h + d[j] - x); x = d[j]; s += h * h; } e.push(10 * Math.log10(s / k + 1e-9)); } const m = Math.max(...e); let n = 0, u = -9; e.forEach((v, i) => { const antes = Math.min(...e.slice(Math.max(0, i - 5), i), i ? 99 : -90); if (v > m - 12 && v - antes > 6 && i - u > 6) { n++; u = i; } }); r[q] = { golpes: n, cae20: +((e.findLastIndex((v) => v > m - 20) * k) / RATE).toFixed(2), env: e.slice(0, 60).map((v) => Math.round(v - m)).join(' ') }; } return r; },
   muestras() { const r = {}; for (const q in base) { const v = base[q].map((b) => { const d = b.getChannelData(0); let p = 0, s = 0, m = 0, a = 0; const w = Math.floor(RATE * 0.06); for (let i = 0; i < d.length; i++) { p = Math.max(p, Math.abs(d[i])); if (Number.isNaN(d[i])) p = NaN; a += d[i] ** 2; if (i % w === w - 1) { m = Math.max(m, a / w); a = 0; } } return [db(p), db(Math.sqrt(m))]; }); r[q] = v[0].join(' / '); } return r; },

@@ -1,10 +1,21 @@
 /**
  * La base de mentira (base.js), en capturas. Sin argumentos corre lo justo para saber que nada se rompe y que los dibujos entran en el límite.
  * Uso: NODE_PATH=$(npm root -g) node base.cjs [carpeta de salida] [escena…]
+ * La escena `peso` (sólo en Linux) dice qué parte del cuadro se lleva el suelo, en milisegundos de procesador del proceso gráfico: sin placa de video es lo que hay para comparar un antes y un después en la misma máquina.
  */
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), cp = require('child_process');
 const sale = process.argv[2] || '/tmp/efectos', pide = process.argv.slice(3), rts = path.resolve(__dirname, '../..'), LIMITE = { dibujos: 150, triangulos: 1.3e6 };
+/** Procesador que lleva gastado el proceso gráfico de ESTE navegador, en ms. */
+let grafico = 0; const gasto = () => {
+  if (!grafico) { const T = cp.execSync('ps -eo pid,ppid,args').toString().split('\n').map((l) => l.trim().split(/\s+/)), mio = new Set([String(process.pid)]); for (let k = 0; k < 5; k++) for (const m of T) if (mio.has(m[1])) mio.add(m[0]); grafico = T.find((m) => mio.has(m[0]) && m.includes('--type=gpu-process'))[0]; }
+  const a = fs.readFileSync(`/proc/${grafico}/stat`, 'utf8').split(') ')[1].split(' '); return (+a[11] + +a[12]) * 10;
+};
 const ESCENAS = {
+  peso: async (e) => {
+    const mitad = (L) => L.sort((a, b) => a - b)[L.length >> 1]; await e('B.base(); B.corre(1)');
+    for (const c of ['baja', 'media', 'alta']) for (const d of [140, 60]) { await e(`B.calidad('${c}'); B.mira(0, 0, ${d}); B.corre(.1); B.dibuja(2)`); const T = [], S = []; for (let k = 0; k < 5; k++) for (const [L, v] of [[T, true], [S, false]]) { await e(`B.dibuja(1, ${v})`); const a = gasto(); await e(`B.dibuja(2, ${v})`); L.push((gasto() - a) / 2); } await e('B.dibuja(1)'); const t = mitad(T), s = t - mitad(S); console.log(`  ${c} a ${d} m: ${t} ms el cuadro, ${s} el suelo (${Math.round((s / t) * 100)} %)`); }
+    await e("B.calidad('media')");
+  },
   obreros: async (e, c) => { await e('B.base(); B.mira(12, -4, 62); B.corre(6)'); await c(); await e('B.mira(18, -6, 38); B.corre(.3)'); await c(); await e('B.mira(8, -20, 95); B.corre(.2)'); await c(); },
   /** Un campo lejos de su Centro: la fila que va y la que vuelve, a la distancia de siempre. */
   fila: async (e, c) => { await e(`B.base(); { const p = B.P(), o = B.o; ['c', 'h', 'l'].forEach((k, j) => { const f = p.campo(k, B.X + 46, B.Z - 14 + j * 15, 4, 900, 10, ['trigal', 'fierros', 'veta'][j]); for (let i = 0; i < 10; i++) p.junta(0, f, o.centro, i, 10); }); B.siembra(); } B.mira(26, 0, 95, 0); B.corre(9)`); await c(); await e('B.mira(26, 0, 140, 0); B.corre(.3)'); await c(); },
@@ -43,6 +54,7 @@ const ESCENAS = {
   try {
     await p.goto('http://banco/'); await p.waitForFunction('window.listo', null, { timeout: 60000 }); console.log('modelos', await p.evaluate('B.trae()'));
     for (const q of pide.length ? pide : ['obreros', 'marcas', 'ataque']) { let n = 0; const t = Date.now(); await ESCENAS[q]((x) => p.evaluate(x), async () => { await p.screenshot({ path: path.join(sale, `${q}_${n++}.png`) }); }); const m = await p.evaluate('B.cuenta()'), ok = m.dibujos <= LIMITE.dibujos && m.triangulos <= LIMITE.triangulos; if (!ok) mal++; console.log(ok ? 'bien' : 'MAL ', q, ((Date.now() - t) / 1000).toFixed(0) + ' s', JSON.stringify(m)); }
+    { const q = await p.evaluate('B.suelo()'), C = Object.entries(q.clases), ok = C.length > 1 && C.every(([k, [n, s]]) => n > 0 && s > 0 && n <= (k === 'LEJOS' ? 4 : 2) && s <= 9) && q.ultimo; if (!ok) mal++; console.log(ok ? 'bien' : 'MAL ', 'suelo: lecturas por punto (propias, y las de sombra sumando las tres calidades)', JSON.stringify(q)); }
   } finally { await b.close(); }
   process.exit(mal ? 1 : 0);
 })();

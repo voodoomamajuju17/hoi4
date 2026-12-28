@@ -77,6 +77,11 @@ export class Seleccion {
 
   /* grupos */
   guarda(n) { this.grupos[n] = new Set(this.ids); this.version++; return this.ids.size; }
+  /** Suma lo elegido a un grupo que ya existe. Gente con gente y edificios de una misma clase: si no pegan contesta 0 y el grupo queda como estaba. */
+  engrosa(n) { const g = this.grupo(n), t = g[0], v = this.lista(); if (!v.length) return 0; if (g.length && (this.edif(t) !== this.edif(v[0]) || (this.edif(t) && this.P.tipo[t] !== this.P.tipo[v[0]]))) return 0; this.grupos[n] = new Set([...g, ...v]); this.version++; return this.grupos[n].size; }
+  /** El primer número sin usar, del 1 al 9 y al final el 0; -1 si están los diez. Y el número del grupo que es exactamente lo elegido, o -1. */
+  numeroLibre() { for (let k = 1; k <= 10; k++) if (!this.grupo(k % 10).length) return k % 10; return -1; }
+  cualGrupo() { for (let k = 1; k <= 10; k++) { const g = this.grupo(k % 10); if (g.length && g.length === this.n && g.every((i) => this.ids.has(i))) return k % 10; } return -1; }
   grupo(n) { return [...this.grupos[n]].filter((id) => this.propia(id)); }
   llama(n, mayus = false) { const v = this.grupo(n); if (!v.length) return 0; if (mayus) this.suma(v); else this.pon(v); return v.length; }
 

@@ -134,8 +134,8 @@ export class Panel {
 export const precio = ($, falta = {}) => RES.filter((k) => $[k] > 0).map((k) => `<span class="${falta[k] ? 'falta' : ''}">${recurso(k)}${num($[k])}</span>`).join('');
 /** En qué anda un obrero. */
 export function haceObrero(P, i) {
-  const k = RECURSO[P.campos[P.campoDe_[i]]?.k ?? RES[P.cargaDe[i]]], n = Math.floor(P.carga[i]);
-  if (P.oficio[i] === 1) return P.fase[i] === 2 ? `Lleva ${n} de ${k}` : P.fase[i] === 1 ? `Junta ${k}` : `Va a juntar ${k}`; if (P.oficio[i] === 3) return 'A resguardo';
+  const k = RECURSO[P.campos[P.campoDe_[i]]?.k ?? RES[P.cargaDe[i]]], n = Math.floor(P.carga[i]);   // lo que lleva encima puede no ser lo del campo que tiene asignado: si lo cambiaron de campo, primero descarga lo viejo
+  if (P.oficio[i] === 1) return P.fase[i] === 2 ? `Lleva ${n} de ${RECURSO[RES[P.cargaDe[i]]]}` : P.fase[i] === 1 ? `Junta ${k}` : `Va a juntar ${k}`; if (P.oficio[i] === 3) return 'A resguardo';
   if (P.oficio[i] === 2) { const e = P.tarea[i], c = e >= 0 && TIPOS[P.tipo[e]]; return c ? `${P.obra[e] < 1 ? 'Levanta' : 'Repara'} ${c === 'pueblo' ? 'un pueblo' : un(c)}` : 'Trabaja'; } return P.ord[i] ? 'En camino' : 'Sin trabajo';
 }
 function resumen(P, v) {

@@ -81,13 +81,15 @@ export function soldarForma(G, fino = 1e-3) {
 /**
  * Baja a `meta` triángulos a la vista mirando sólo la forma. Trabaja con las piezas enteras (cerradas se achican bien; con agujeros se deshacen en astillas)
  * y recién al final saca lo que no se ve. `ver(G, cuenta)`: devuelve los triángulos visibles y suma en `cuenta` cuánto ocupa cada uno.
+ * `minimo`: qué parte de todo lo que se ve tiene que ocupar una pieza suelta para quedarse. `queda(hueso)`: las que se quedan igual. El caño de la Bestia del Imperio viene en
+ * tramos y el del medio, finito, no llegaba: quedaba la boca flotando en el aire.
  */
-export function reducir(G, meta, ver, { error = 1, hueso = 0.02, minimo = 0 } = {}) {
+export function reducir(G, meta, ver, { error = 1, hueso = 0.02, minimo = 0, queda = () => false } = {}) {
   let F = soldarForma(G); const T = F.I.length / 3, c = new Float64Array(T); ver(F, c);
   // piezas sueltas: afuera las que casi no se ven
   const g = Array.from({ length: F.P.length / 3 }, (_, i) => i), raiz = (i) => { while (g[i] !== i) i = g[i] = g[g[i]]; return i; }; for (let i = 0; i < F.I.length; i += 3) { g[raiz(F.I[i])] = raiz(F.I[i + 1]); g[raiz(F.I[i + 1])] = raiz(F.I[i + 2]); }
   const S = new Map(); let todo = 0; for (let t = 0; t < T; t++) { const r = raiz(F.I[t * 3]); S.set(r, (S.get(r) ?? 0) + c[t]); todo += c[t]; }
-  F = usar(F, F.I.filter((_, i) => S.get(raiz(F.I[i - (i % 3)])) > todo * minimo));
+  F = usar(F, F.I.filter((_, i) => { const v = F.I[i - (i % 3)]; return S.get(raiz(v)) > todo * minimo || queda(F.H[v * 2]); }));
   const m = F.P.length / 3, B = new Float32Array(m * 2); for (let i = 0; i < m; i++) B.set([(F.H[i * 2] * 0.618) % 1, F.W[i]], i * 2);
   let mejor = null, dif = 1e9;
   for (let pide = meta * 1.6, k = 0; k < 8; k++) {

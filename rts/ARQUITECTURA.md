@@ -8,10 +8,10 @@ Capas, de abajo hacia arriba. Una capa no importa a la de arriba.
 |---|---|---|
 | `src/nucleo/` | La partida: mapa, caminos, unidades, armas, edificios, obreros, economía, pueblos, computadoras | Sin three, sin DOM, sin `Math.random` ni reloj: corre en node y repite igual con la misma semilla |
 | `src/vista/` | Dibujo y sonido | Lee el núcleo, no lo cambia |
-| `src/mando/` | Mouse, teclado, paneles, radar, guía y final | Convierte lo que hace la persona en órdenes al núcleo |
+| `src/mando/` | Mouse, teclado, paneles, radar, guía, consejos y final | Convierte lo que hace la persona en órdenes al núcleo |
 | `src/main.js` | Junta todo y lleva el reloj | |
 | `src/despliegue.js`, `src/vidriera.js` | Por dónde se empieza a mirar, dónde arranca cada ejército del arenero y la base en marcha de atrás del inicio | Usan el núcleo; las pruebas también |
-| `pruebas/` | De node (`todas.mjs`) y del juego terminado en Chromium (`pantalla.cjs`) | Ver `README.md` |
+| `pruebas/` | De node (`todas.mjs`), del juego terminado en Chromium (`pantalla.cjs`) y de la vista y el sonido por separado, también en Chromium (`efectos/*.cjs`) | Ver `README.md` |
 | `tools/` | Empaquetado y conversión de modelos | |
 
 Medidas en metros y segundos. El suelo es el plano `x, z`; la altura es `y`. Ángulos en radianes, `giro` 0 mira hacia **+z** y crece hacia **+x** (`dx = sin(giro)`, `dz = cos(giro)`). Bando 0 es el jugador, 1 el rival, 2 nadie (sólo pueblos). Nombres, comentarios y textos en castellano; textos de pantalla en rioplatense, cortos.
@@ -189,7 +189,13 @@ new Sonido() ; .arranca() (desde un clic) ; .evento(e, camara) ; .ui(nombre) ; .
 
 **Sombra de las unidades.** Cada modelo trae dos mallas (cerca y lejos). Al cargarlo se arma una tercera, sólo para la sombra, juntando vértices (`agrupa` en `modelos.js`): va en el mismo índice que la de lejos, y `Unidades` corre el `drawRange` en la pasada de sombra. En baja, la infantería no tira sombra propia: le queda la mancha del suelo.
 
-**Color.** Todo lo que distingue ejércitos (radar, marcador, barras, trazadoras, techos) va con el color de la facción, no con «yo verde, el otro rojo»: Imperio verde, Comuna roja. Lo propio se reconoce por el aro de selección, que siempre es verde, y porque sus barras viran a ámbar al bajar.
+**Color.** Hay dos, y no se mezclan. Lo que dice **de quién es** (aros, barras, tomas, trazadoras, bengalas, radar, pueblos de arriba, gráficos del final) va por dueño: lo tuyo verde y lo del otro rojo, juegues con quien juegues. Sale todo de `vista/fx/bandos.js` (`deQuien`, `marcaDe`); escribir esos colores en otro archivo de la vista es un error que `pruebas/efectos/vista.mjs` busca. El de la **facción** queda en uniformes, techos, banderas y escudos: Imperio verde, Comuna roja. Como uno de cada doce varones no separa rojo de verde, lo ajeno lleva siempre otra señal: filo claro en barras, radar y pueblos, aro cortado en el campo, línea cortada en los gráficos. El obrero va de casco blanco, para que se vea sobre el trigo.
+
+**El suelo** es lo que más pantalla ocupa y se dibuja último, así no se pinta lo que otra cosa tapa. Tiene dos versiones del mismo dibujo: una corta, para donde sólo hay pasto y tierra, y la entera; `esLlano` (`campo/suelo.js`) dice cuál alcanza en cada pedazo. La sombra se lee de una textura de profundidad con la comparación hecha por la placa.
+
+**El sonido** se fabrica en el navegador al construir `Sonido`, mientras ya se juega. `Horno` (`son/recetas.js`) saca primero lo que contesta un clic o una orden, después una variante de cada cosa y al final las repeticiones; suelta el hilo cada `TANDA` milisegundos, y lo que hace falta ya se adelanta (`pide`). Si algo todavía no está, suena lo más parecido que haya.
+
+**Los modelos** convertidos se miden antes de guardarlos (`tools/modelos/medir.mjs`, que usan `convertir.mjs` y `pruebas/efectos/modelos.mjs`): que a ningún cañón le falte un pedazo ni de lejos ni en la sombra, y que las herramientas vayan en la mano.
 
 ## Mando
 
@@ -200,13 +206,15 @@ new Sonido() ; .arranca() (desde un clic) ; .evento(e, camara) ; .ui(nombre) ; .
 //                op: { juego: 'base'|'arenero', modo: 'partida'|'prueba'|'mirar', tamano, bando, rival, nivel, calidad, ejercito }
 // mando/panel.js — lo elegido y lo que se puede hacer con eso: construir, fabricar, la cola, mejoras, trueque
 // mando/fichas.js — nombres, teclas y consejos de cada cosa; los números, siempre de datos.js · mando/razones.js — cada «no se puede», en palabras
-// mando/guia.js — los cinco pasos del principio · mando/final.js — por qué terminó y cómo creció cada uno
+// mando/guia.js — los seis pasos del principio · mando/consejos.js — los consejos sueltos y el aviso de obra sola · mando/final.js — por qué terminó y cómo creció cada uno
 // mando/radar.js — radar en canvas 2D: terreno, unidades, edificios, campos y pueblos, recuadro de la cámara, clic para ir, clic derecho para mandar
 ```
 
 - La caja toma primero tropa y, si no hay, obreros. Elegir obreros abre los edificios que se pueden levantar; elegir un edificio, lo que fabrica, su cola y sus mejoras. Cada botón muestra costo, tecla y, si está apagado, por qué.
 - Clic derecho con obreros: campo => juntar; obra o edificio propio golpeado => ayudar; suelo => mover. Con un edificio que fabrica cambia el punto de reunión, y si es un campo los obreros que salgan van derecho a trabajar.
 - Las teclas de los botones no pisan las de siempre (`teclaDe`, en `fichas.js`).
+- **Consejos.** `CONSEJOS` es una lista, en orden de urgencia, de `{ k, tras, paso, mira(P, b) }`: `mira` contesta null o el texto, el lugar y el botón; `tras` son los segundos que tiene que seguir siendo cierto antes de salir. Uno por vez, ninguno en plena pelea, ninguno de lo que la guía todavía está enseñando, y cada uno una sola vez por partida, salvo que una pelea lo haya sacado antes de poder leerse. Al que se le hace caso no sale nunca más en ninguna (`sabe`, que `hud.js` guarda en el navegador). Lo que un consejo manda a hacer se le pregunta antes al núcleo: `paraDeposito`, `abreCampo` y `masCampo` (`razones.js`) prueban con `P.cabe` antes de nombrar un Depósito.
+- **El final.** Si cayó un Centro, la cámara va hasta ahí y el cartel espera a que termine de volar (`CAE`, en `hud.js`); un clic o Entrar lo adelantan. Si terminó de otra manera, sale enseguida (`CIERRA`).
 
 `window.arenero` (consola y pruebas): `j` (la partida en curso: `P`, `seleccion`, `entrada`, `marcas`...), `motor`, `camara`, `terreno`, `mapa`, `hud`, `sonido`, `TIPOS`, `lista` (promesa de la carga) y `corre(seg)`, que adelanta el tiempo sin dibujar.
 

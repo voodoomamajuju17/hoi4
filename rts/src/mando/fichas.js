@@ -19,8 +19,11 @@ const baja = (s) => s[0].toLowerCase() + s.slice(1), pc = (f) => Math.round(f * 
  * Las teclas no pisan ninguna de las de siempre (A M S G X Q P O C B Z H) ni otra del mismo grupo de botones.
  */
 const MURO = Math.max(...Object.values(EDI).filter((e) => e.def && e.et < 9).map((e) => e.ran), EDI.centro.ran);   // lo más lejos que llega algo que no se mueve
+/** Lo que `k` le saca por segundo a `a`, con las tablas de hoy: de acá sale contra qué sirve cada uno, así un cambio de números no deja a un texto mintiendo. */
+export const pega = (k, a) => { const t = TIPOS.indexOf(k); return N.arma[t] ? (N.dmg[t] / N.cd[t]) * N.contra[t][TIPOS.indexOf(a)] : 0; };
+const RINDE = (k, a) => pega(k, a) / N.pob[TIPOS.indexOf(k)], FLOJO = (k, a) => RINDE(k, a) < Math.max(RINDE('at', a), RINDE('tan', a)) * .35;   // por lugar que ocupa, que es lo que limita cuántos se mandan: el flojo casi no le hace nada
 const D = {
-  fus: { pl: 'Fusileros', foto: 0, t: 'F', gana: 'antitanque, explorador y nave', pierde: 'tanque y artillería', hace: 'Barato, tira a todo', mas: 'Barre a los antitanques. Contra blindaje casi no hace nada.' },
+  fus: { pl: 'Fusileros', foto: 0, t: 'F', gana: 'antitanque, explorador y nave', pierde: 'tanque y artillería', hace: 'Barato, tira a todo', mas: `Barre a los antitanques. Contra blindaje${FLOJO('fus', 'pueblo') ? ' y contra edificios' : ''} casi no hace nada.` },
   at: { pl: 'Antitanques', foto: 1, t: 'T', gana: 'tanque, explorador y nave', pierde: 'fusilero y artillería', hace: 'Rompe tanques', mas: 'A la infantería le hace poco. Un par solo no alcanza contra un tanque: juntá cuatro.' },
   exp: { pl: 'Exploradores', foto: 3, t: 'E', gana: 'obreros sin custodia', pierde: 'casi toda la tropa', hace: 'Rápido, caza obreros', mas: 'Llega primero a los pueblos y a los obreros del otro.' },
   tan: { pl: 'Tanques', foto: 2, t: 'T', gana: 'fusilero, explorador y artillería', pierde: 'antitanque y nave', hace: 'Caro, y se nota', mas: 'Aguanta y pega fuerte. Conviene que no vaya solo.' },
@@ -75,12 +78,17 @@ export function da(k, eco) {
   if (k === 'serie') return { hace: `Tanque ${pc(1 - SUBE.serie.precio)} más barato`, mas: `Y sale en ${Math.round(UNI.tan.t * SUBE.serie.t)} s en vez de ${UNI.tan.t}.` };
   const f = POR[k], s = SACA[k]?.filter((x) => UNI[x] && x !== 'obr') ?? []; let mas = f.mas; if (s.length) mas = `De acá sale: ${lista(s.map((x) => baja(UNI[x].n)))}.`; if (k === 'arsenal') mas = `Hace ${lista(SACA.arsenal.map((x) => MEJORAS[x].n))}.`; return { hace: f.hace, mas };
 }
+/** Con qué se rinde un pueblo ajeno: de lo que se puede tener en las dos primeras etapas, lo que le pega en serio; y los que no conviene mandar. */
+export const RINDEN = Object.keys(UNI).filter((k) => UNI[k].et <= 2 && pega(k, 'pueblo') > 0 && !FLOJO(k, 'pueblo')).sort((a, b) => pega(b, 'pueblo') - pega(a, 'pueblo')), FLOJOS = Object.keys(UNI).filter((k) => UNI[k].et <= 2 && pega(k, 'pueblo') > 0 && FLOJO(k, 'pueblo'));
 export { COLA, ALCE, ETAPAS, MEJORAS, PUEBLO, TRUEQUE, POB, UNI, EDI, UNIDADES, TIPOS };
 
 export const BANDO = {
   EFE: { n: 'Imperio', el: 'el Imperio', largo: 'Imperio Ecofascista', tinta: '#a4dc72', apodo: { exp: 'Ñandú', tan: 'Yaguareté', nav: 'Cóndor', art: 'Volcán', bes: 'Gliptodonte' } },
   ASC: { n: 'Comuna', el: 'la Comuna', largo: 'Comuna Socialista Automatizada', tinta: '#ff8d84', apodo: { exp: 'Centinela', tan: 'T-90 Comunal', nav: 'Vector', art: 'Plan Quinquenal', bes: 'Centinela III' } },
 };
+
+/** Los niveles de la computadora, por número. El 0 no existe. */
+export const NIVELES = ['', 'Fácil', 'Normal', 'Difícil'];
 
 /** Cuántas de cada tipo hay en un ejército de `n`: la pantalla de inicio lo anuncia y main.js lo planta. */
 export const TAMANOS = [8, 16, 30, 60];                // por bando, en la pelea suelta. El tanque es caro: pocos, y cada uno pesa

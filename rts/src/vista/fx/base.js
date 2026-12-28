@@ -6,7 +6,7 @@ import { TIPOS, LADO, F, T } from '../../nucleo/datos.js';
 import { MEJORAS } from '../../nucleo/tablas.js';
 import { C } from './texturas.js';
 import { MARCA } from './capas.js';
-import { REC_COLOR, delBando } from './colores.js';
+import { REC_COLOR, colorDe } from './colores.js';
 import { AMARILLO, az, BLANCA, brilla, CAL, CHAPA, CHISPA, CLARO, HERRUMBRE, HIELO, HOLLIN, LLAMA, NARANJA, NEGRO, PAJA, POLVAREDA, POLVO, POLVO2, QUEMADO, R, REVOQUE, TIERRA } from './paleta.js';
 
 const { sin, cos, abs, min, max, sign, PI } = Math, TAU = 2 * PI, humo = () => C.humo + (R() * 4 | 0), polvo = () => C.polvo + (R() * 2 | 0);
@@ -56,9 +56,9 @@ export const BASE = {
     }
     for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const X = x + a * m, Z = z + b * m, y = H(X, Z), ti = t + az(0, 0.12); this.fuego.pon(ti, X, y + 0.4, Z, 0, 1, 0, 0.16, 0.4, 1, 0, 0, C.tierra, 0, 0, TIERRA, 0.8); for (let k = 0; k < 2; k++) this.humo.pon(ti, X, y + 0.2, Z, az(-1.8, 1.8), az(1, 2.2), az(-1.8, 1.8), az(0.9, 1.4), 0.5, 1.9, 3.5, 0.2, polvo(), 0, POLVAREDA, 0.55); }
   },
-  /** Obra terminada: se sacude el polvo y un brillo corto del bando la recorre. */
+  /** Obra terminada: se sacude el polvo y un brillo corto la recorre, verde si es tuya y rojo si no. */
   _levantado(t, e) {
-    const m = this._medio(e.tipo), y = this.mapa.alto(e.x, e.z), alto = this._alto(e.id, m), n = Math.round(m * 2), col = brilla(delBando(this.P, e.bando), 1.1);
+    const m = this._medio(e.tipo), y = this.mapa.alto(e.x, e.z), alto = this._alto(e.id, m), n = Math.round(m * 2), col = brilla(colorDe(e.bando, this.bando), 1.1);
     for (let i = 0; i < n; i++) { const [a, b, nx, nz] = borde((i + R()) / n, m), v = az(2, 5); this.humo.pon(t + az(0, 0.12), e.x + a, y + 0.4, e.z + b, nx * v, az(0.4, 1), nz * v, az(1, 1.7), 0.6, az(1.7, 2.5), 3, 0.25, polvo(), 0, POLVAREDA, 0.5); }
     this.suelo.pon(0, MARCA.onda, t, e.x, e.z, m * 2.1, m * 2.1, 0, 0.8, col, 0.8);
     for (let i = 0; i < 10; i++) { const [a, b] = borde(R(), m * 0.7); this.fuego.pon(t + az(0, 0.45), e.x + a, y + alto * az(0.5, 1), e.z + b, az(-0.8, 0.8), az(0.8, 2.4), az(-0.8, 0.8), az(0.3, 0.6), 0.32, 0.05, 1, 0, C.estrella, 0, 0, R() < 0.5 ? BLANCA : col, 0.85); }
@@ -66,7 +66,7 @@ export const BASE = {
   _sale(t, x, z) { const y = this.mapa.alto(x, z); if (this.enCuadro(x, y, z, 0.1)) for (let i = 0; i < 6; i++) this.humo.pon(t, x + az(-1.5, 1.5), y + 0.4, z + az(-1.5, 1.5), az(-2, 2), az(0.4, 1), az(-2, 2), az(1, 1.6), 0.6, az(1.8, 2.5), 3, 0.3, polvo(), 0, POLVAREDA, 0.38); },
 
   /* ---------- crecer ---------- */
-  /** Bengala: sube con estela, se abre en el color del bando y cae despacio. */
+  /** Bengala: sube con estela, se abre en el color de quien la tira (tuya o ajena) y cae despacio. */
   _bengala(t, x, y, z, col, h, S = 1) {
     const T = az(0.65, 0.85), X = x + az(-5, 5) * S, Z = z + az(-5, 5) * S, Y = y + h, F = this.fuego, claro = col.map((v) => v * 0.6 + 0.55);
     this.estelas.pon(t, x, y, z, X, Y, Z, T, 1.5, 0.1, 0.45, 0.8, CLARO, 0.55); F.pon(t, x, y, z, (X - x) / T, h / T + 6, (Z - z) / T, T, 0.5, 0.4, 0, 12 / T, C.brillo, 0, 0, claro, 1.2);
@@ -77,7 +77,7 @@ export const BASE = {
   },
   /** Etapa nueva: una onda de luz sale de cada Centro y barre la base, y suben bengalas. Dura unos tres segundos; con cada etapa hay más. */
   _etapa(t, bando, et = 2) {
-    const col = brilla(delBando(this.P, bando), 1.3);
+    const col = brilla(colorDe(bando, this.bando), 1.3);
     for (const i of this._suyos(bando, 'centro')) {
       const x = this.P.x[i], z = this.P.z[i], y = this.mapa.alto(x, z), m = this._medio('centro'), alto = this._alto(i, m); if (!this.enCuadro(x, y + 8, z, 0.8)) continue;
       this.suelo.pon(0, MARCA.luz, t, x, z, 30, 30, 0, 1.4, col, 0.7); for (let k = 0; k < 2; k++) this.suelo.pon(0, MARCA.onda, t + k * 0.35, x, z, 52 - k * 14, 52 - k * 14, 0, 1.7, k ? BLANCA : col, 0.95 - k * 0.35);
@@ -88,11 +88,11 @@ export const BASE = {
   },
   /** Mejora lista: un par de brillos sobre los edificios donde se hace. */
   _mejora(t, e) {
-    const col = brilla(delBando(this.P, e.bando), 1.1); for (const i of this._suyos(e.bando, MEJORAS[e.k]?.de)) { const x = this.P.x[i], z = this.P.z[i], y = this.mapa.alto(x, z), m = this._medio(this.P.tipo[i]), alto = this._alto(i, m); if (!this.enCuadro(x, y, z)) continue; this.suelo.pon(0, MARCA.onda, t, x, z, m * 2, m * 2, 0, 0.9, col, 0.7); for (let k = 0; k < 8; k++) this.fuego.pon(t + k * 0.05, x + az(-m, m) * 0.7, y + alto * az(0.4, 1), z + az(-m, m) * 0.7, 0, az(1.5, 3), 0, az(0.4, 0.8), 0.36, 0.05, 1, 0, C.estrella, 0, 0, k % 2 ? BLANCA : col, 0.9); }
+    const col = brilla(colorDe(e.bando, this.bando), 1.1); for (const i of this._suyos(e.bando, MEJORAS[e.k]?.de)) { const x = this.P.x[i], z = this.P.z[i], y = this.mapa.alto(x, z), m = this._medio(this.P.tipo[i]), alto = this._alto(i, m); if (!this.enCuadro(x, y, z)) continue; this.suelo.pon(0, MARCA.onda, t, x, z, m * 2, m * 2, 0, 0.9, col, 0.7); for (let k = 0; k < 8; k++) this.fuego.pon(t + k * 0.05, x + az(-m, m) * 0.7, y + alto * az(0.4, 1), z + az(-m, m) * 0.7, 0, az(1.5, 3), 0, az(0.4, 0.8), 0.36, 0.05, 1, 0, C.estrella, 0, 0, k % 2 ? BLANCA : col, 0.9); }
   },
   /** Un pueblo cambió de mano. */
   _pueblo(t, e) {
-    const y = this.mapa.alto(e.x, e.z); if (!this.enCuadro(e.x, y, e.z, 0.4)) return; const m = this._medio('pueblo'), alto = this._alto(e.id, m), nadie = e.bando > 1, col = nadie ? CLARO : brilla(delBando(this.P, e.bando), 1.3);
+    const y = this.mapa.alto(e.x, e.z); if (!this.enCuadro(e.x, y, e.z, 0.4)) return; const m = this._medio('pueblo'), alto = this._alto(e.id, m), nadie = e.bando > 1, col = nadie ? CLARO : brilla(colorDe(e.bando, this.bando), 1.3);
     this.suelo.pon(0, MARCA.onda, t, e.x, e.z, 26, 26, 0, 1.3, col, 0.95); this.suelo.pon(0, MARCA.luz, t, e.x, e.z, 17, 17, 0, 1, col, 0.6);
     for (let k = 0; k < 14; k++) { const [a, b, nx, nz] = borde(R(), m), v = az(3, 7); this.humo.pon(t, e.x + a, y + 0.4, e.z + b, nx * v, az(0.4, 1.2), nz * v, az(1, 1.7), 0.7, az(1.8, 2.6), 3, 0.3, polvo(), 0, POLVAREDA, 0.45); }
     if (!nadie) for (let k = 0; k < 3; k++) this._bengala(t + 0.1 + k * 0.22, e.x + az(-3, 3), y + alto * 0.7, e.z + az(-3, 3), k === 1 ? BLANCA : col, az(8, 12), 0.9);

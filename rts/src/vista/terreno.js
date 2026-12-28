@@ -14,7 +14,6 @@ export class Terreno {
     this.plantas = new Plantas(motor, mapa, this.suelo.U.tDetalle, this.suelo.U);
     this.obras = new Obras(motor, mapa, this.suelo.U.tDetalle, this.suelo.U);
     Object.assign(motor.U, { tDetalle: this.suelo.U.tDetalle, tNubes: this.suelo.U.tNubes });   // para lo que se dibuja aparte y tiene que verse del mismo campo (vista/campos.js)
-    const antes = motor.alCalidad; motor.alCalidad = (c) => { antes?.(c); this.suelo.calidad(c); };
   }
 
   /** Vehículo que pasa: voltea los árboles sueltos que toca (el monte es de paso cerrado). Devuelve cuántos cayeron. */

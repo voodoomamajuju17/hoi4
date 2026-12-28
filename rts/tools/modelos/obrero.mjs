@@ -1,8 +1,9 @@
 /**
- * El obrero: un soldado del shooter sin arma, con casco amarillo, chaleco del color del bando y herramientas.
+ * El obrero: un soldado del shooter sin arma, con casco blanco, chaleco del color del bando y herramientas.
  * La pala, el mazo y lo que carga son huesos más del mismo modelo. Cada uno tiene su lugar de reposo lejos del cuerpo (así no se manchan al hornear) y
- * en los cuadros donde no van quedan bajo tierra: el que dibuja no tiene que prender ni apagar nada.
+ * en los cuadros donde no van quedan bajo tierra: el que dibuja no tiene que prender ni apagar nada. Al terminar, `centrar` los trae al origen.
  */
+import { qGira } from './leer.mjs';
 import { Pieza } from './solidos.mjs';
 
 /** De quién sale cada uno. */
@@ -10,18 +11,18 @@ export const CUERPO = { EFE: 'tirador', ASC: 'asalto' };
 /** Las herramientas, en el orden de sus huesos: las dos primeras ocupan los del arma y su cargador. */
 export const COSAS = ['pala', 'mazo', 'bolsa', 'fierros', 'cajon'], REPOSO = COSAS.map((_, i) => [3 + i * 2.5, 1.2, 0]);
 
-const AMARILLO = [0.95, 0.56, 0.015], MADERA = [0.36, 0.2, 0.085], ACERO = [0.34, 0.35, 0.36], OSCURO = [0.05, 0.05, 0.055], ARPILLERA = [0.6, 0.43, 0.2], OXIDO = [0.34, 0.13, 0.05], LITIO = [0.42, 0.9, 0.95];
+const CASCO = [0.88, 0.9, 0.86], AMARILLO = [0.95, 0.56, 0.015], MADERA = [0.36, 0.2, 0.085], ACERO = [0.2, 0.21, 0.22], OSCURO = [0.05, 0.05, 0.055], ARPILLERA = [0.6, 0.43, 0.2], OXIDO = [0.34, 0.13, 0.05], LITIO = [0.42, 0.9, 0.95];
 const grano = (p, k) => { const s = Math.sin(p[0] * 127.1 * k + p[1] * 311.7 * k + p[2] * 74.7 * k) * 43758.5; return s - Math.floor(s); }, liso = (c, r = 0.85, e = 0) => (p) => { const g = 0.9 + 0.2 * grano(p.map((v) => Math.round(v * 40) / 40), 1); return { c: c.map((v) => v * g), r, e }; };
 /** Material de cada pieza, por número (0 es la textura del soldado). */
-export const PINTURAS = [null, liso(AMARILLO, 0.45), liso(MADERA), liso(ACERO, 0.5), liso(OSCURO), (p) => { const c = liso(ARPILLERA)(p), k = Math.abs(Math.sin(p[0] * 40)) > 0.93 ? 0.7 : 1; return { ...c, c: c.c.map((v) => v * k) }; }, liso(OXIDO, 0.9), liso(LITIO, 0.25, 0.75), liso([0.7, 0.62, 0.45])];
+export const PINTURAS = [null, liso(AMARILLO, 0.45), liso(MADERA), liso(ACERO, 0.5), liso(OSCURO), (p) => { const c = liso(ARPILLERA)(p), k = Math.abs(Math.sin(p[0] * 40)) > 0.93 ? 0.7 : 1; return { ...c, c: c.c.map((v) => v * k) }; }, liso(OXIDO, 0.9), liso(LITIO, 0.25, 0.75), liso([0.7, 0.62, 0.45]), liso(CASCO, 0.45)];
 
 /** Suma casco y herramientas a la malla del soldado, sin el arma. Devuelve la malla con `mat` y los huesos nuevos. */
 export function armar(M, G) {
   const { head, gun, carg } = M.idx, o = new Pieza(), n = M.huesos.length, H = [gun, carg, n, n + 1, n + 2];
   const alto = (t) => Math.max(...[0, 1, 2].map((k) => G.P[G.I[t * 3 + k] * 3 + 1]));
   o.malla(G, 0, { hueso: (h) => h, sirve: (t) => { const h = G.H[G.I[t * 3] * 2]; return h !== gun && h !== carg && !(h === head && alto(t) > 1.7); } });
-  // casco de obra, un poco grande: es lo que lo distingue desde arriba
-  o.de(1, head).en([[1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 1.655, -0.005]], (c) => { c.cupula(0.168, 14, 4, { alto: 0.165 }); c.torno([[0.168, 0], [0.215, -0.02], [0.21, -0.035], [0.15, -0.03]], 14); c.perfil([[-0.125, 0.115], [-0.07, 0.16], [0, 0.18], [0.07, 0.16], [0.125, 0.115]].map(([a, b]) => [a, b]), -0.03, 0.03, { cerrado: true }); c.tronco([[-0.12, -0.13], [0.12, -0.13], [0.08, -0.26], [-0.08, -0.26]], [[-0.036, 0], [-0.014, 0]], { sin: '' }); });
+  // casco de obra, un poco grande: es lo que lo distingue desde arriba. Blanco y con el pantalón oscuro: de amarillo y con ropa clara, desde 110 m se perdía en el trigal, que es donde más está
+  o.de(9, head).en([[1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 1.655, -0.005]], (c) => { c.cupula(0.168, 14, 4, { alto: 0.165 }); c.torno([[0.168, 0], [0.215, -0.02], [0.21, -0.035], [0.15, -0.03]], 14); c.perfil([[-0.125, 0.115], [-0.07, 0.16], [0, 0.18], [0.07, 0.16], [0.125, 0.115]].map(([a, b]) => [a, b]), -0.03, 0.03, { cerrado: true }); c.tronco([[-0.12, -0.13], [0.12, -0.13], [0.08, -0.26], [-0.08, -0.26]], [[-0.036, 0], [-0.014, 0]], { sin: '' }); });
   const en = (i, m, f) => o.en([[1, 0, 0], [0, 1, 0], [0, 0, 1], REPOSO[i]], (q) => f(q.de(m, H[i])));
   // pala: el mango es el eje y, la hoja abajo; el frente de la hoja mira a -z
   en(0, 2, (q) => { q.barra([0, -0.6, 0], [0, 0.42, 0], 0.028, 6); q.barra([-0.09, 0.44, 0], [0.09, 0.44, 0], 0.028, 6); q.de(3).en([[1, 0, 0], [0, 0, 1], [0, -1, 0], [0, 0, 0]], (h) => h.tronco([[-0.16, 0.58], [0.16, 0.58], [0.17, 0.8], [0.09, 0.93], [0, 0.98], [-0.09, 0.93], [-0.17, 0.8]], [[-0.02, 0], [0.015, 0]], { sin: '' })); });
@@ -33,9 +34,19 @@ export function armar(M, G) {
   return { G: o.cierra(), huesos: [...M.huesos.map((h, i) => (i === gun ? { ...h, n: 'pala' } : i === carg ? { ...h, n: 'mazo' } : h)), { n: 'bolsa', p: -1 }, { n: 'fierros', p: -1 }, { n: 'cajon', p: -1 }], H };
 }
 
+/**
+ * Lo último antes de guardar: cada herramienta vuelve de su lugar de reposo al origen, y lo que corría cada pose se lo lleva el corrimiento. Los cuadros quedan idénticos;
+ * lo que cambia es lo del medio. El sombreador mezcla giro y corrimiento por separado: con la pieza a 5 m del eje, entre dos cuadros que giran distinto barría un arco de
+ * varios metros y el mazo se veía volando lejos de la mano. `mallas`: las que se guardan; `poses`: { huesos, datos }, siete números por hueso; `H`: huesos de las herramientas.
+ */
+export function centrar(mallas, poses, H) {
+  for (const G of mallas) for (let i = 0; i < G.P.length / 3; i++) { const q = H.indexOf(G.H[i * 2]); if (q >= 0) for (let k = 0; k < 3; k++) G.P[i * 3 + k] -= REPOSO[q][k]; }
+  const D = poses.datos, n = poses.huesos; for (let f = 0; f < D.length / 7 / n; f++) H.forEach((h, q) => { const o = (f * n + h) * 7, r = qGira(D.subarray(o, o + 4), REPOSO[q]); for (let k = 0; k < 3; k++) D[o + 4 + k] += r[k]; });
+}
+
 /** La ropa: chaleco del bando con tiras claras, pantalón de trabajo y mochila de lona. */
 export function ropa(M, fac) {
-  const n = M.huesos.map((h) => h.n), pierna = fac === 'ASC' ? [0.3, 0.33, 0.38] : [0.62, 0.4, 0.2], lona = fac === 'ASC' ? [0.35, 0.37, 0.4] : [0.55, 0.38, 0.2];
+  const n = M.huesos.map((h) => h.n), pierna = fac === 'ASC' ? [0.1, 0.12, 0.17] : [0.12, 0.1, 0.09], lona = fac === 'ASC' ? [0.35, 0.37, 0.4] : [0.55, 0.38, 0.2];
   return (p, m, c, h) => {
     const k = n[h], l = c[0] * 0.21 + c[1] * 0.72 + c[2] * 0.07, x = Math.abs(p[0]), tela = (t, a = 0.18, b = 1.1) => ({ c: t.map((v) => v * (a + b * Math.sqrt(l))) });
     if (k === 'chest') {

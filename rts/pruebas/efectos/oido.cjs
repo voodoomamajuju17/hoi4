@@ -9,7 +9,14 @@ const sale = process.argv[2] || '/tmp/efectos', rts = path.resolve(__dirname, '.
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log('[' + m.type() + ']', m.text().slice(0, 600)); }); p.on('pageerror', (e) => { mal++; console.log('[falla]', e.stack); });
   try {
     await p.goto('file://' + path.join(sale, 'oido.html')); await p.waitForFunction('window.listo');
-    console.log('fabricar', JSON.stringify(await p.evaluate('S.hornea()')));
+    // fabricar no puede trabar el dibujo: se mira cada tarea del hilo principal, contando sólo el procesador que gastó ella (el reloj de pared también cuenta lo que le sacan los demás programas)
+    await b.startTracing(p, { categories: ['toplevel', 'blink.user_timing', 'cppgc'] }); const H = await p.evaluate('S.hornea()'), Z = JSON.parse((await b.stopTracing()).toString()).traceEvents, hilo = Z.find((e) => e.name === 'horno'), peor = Math.max(...Z.filter((e) => e.tid === hilo.tid && e.pid === hilo.pid && e.ph === 'X' && /RunTask/.test(e.name)).map((e) => (e.tdur ?? 0) / 1000));
+    const { hecho, ...R } = H; console.log('fabricar', JSON.stringify({ ...R, peorTarea: +peor.toFixed(1) })); console.log('  primeras:', Object.entries(hecho).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k} ${v}`).join(' · '));
+    const exige = (si, que) => { if (!si) { mal++; console.log('NO', que); } }, antes = (a, b) => Math.max(...a.map((k) => hecho[k])) < Math.min(...b.map((k) => hecho[k]));
+    exige(peor < 12, `una tarea de ${peor.toFixed(1)} ms por fabricar sonidos`); exige(!H.faltan.length, 'faltan ' + H.faltan); exige(H.desde >= 0 && H.desde < H.ms * 0.6, `recién a los ${H.desde} ms ningún disparo queda mudo`);
+    exige(antes(['boton', 'error', 'orden', 'radio_EFE_elige_fus', 'radio_EFE_mover_fus', 'radio_ASC_mover_fus', 'radio_EFE_atacar_tan'], ['fusil_EFE', 'canon_EFE', 'r_batalla', 'centro']) && antes(['atacan', 'base', 'pala', 'martillo'], ['r_viento', 'centro', 'victoria']), 'lo que contesta al que juega no sale primero'); exige(antes(['campana'], ['orden', 'fusil_EFE']), 'lo que se pide no se adelanta');
+    { const m = await p.evaluate('S.apurado()'); exige(!m, 'pidiendo el Centro antes de tiempo: ' + m); }
+    { const m = await p.evaluate('S.mudos()'); exige(!m.length, 'quedan mudos: ' + m); }
     if (process.argv.includes('muestras')) console.log(JSON.stringify(await p.evaluate('S.muestras()'), null, 1));
     const G = await p.evaluate("S.golpes(['fusil_EFE','fusil_ASC','ametralla_EFE','ametralla_ASC','canon_EFE','canon_ASC','cohete','reviento','chapazo','terrazo','explota'])"), quiero = { fusil_EFE: 3, fusil_ASC: 3, ametralla_EFE: 2, ametralla_ASC: 2 };
     for (const q in G) { const bien = !quiero[q] || G[q].golpes === quiero[q]; if (!bien) mal++; console.log(bien ? '  ' : 'NO', q.padEnd(14), 'golpes', G[q].golpes, 'cae 20 dB en', G[q].cae20, 's', process.argv.includes('muestras') ? G[q].env : ''); }

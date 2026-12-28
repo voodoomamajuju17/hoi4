@@ -18,8 +18,8 @@ const vuelta = (a) => a - 2 * PI * Math.round(a / (2 * PI)), sujeta = (v, a, b) 
 const LUGARES = 512, ENTERO = 1e3, HUERTA = TIPOS.indexOf('huerta'), PUEBLO = TIPOS.indexOf('pueblo');
 /** Cuánto espera cada uno antes de venirse abajo (las explosiones de adentro van primero) y cuánto tarda en caer. Los segundos son los mismos que usa efectos.js. */
 const CAIDA = (lado) => (lado === 6 ? [1.05, 1.3] : lado === 5 ? [0.45, 0.95] : [0.08, 0.7]);
-/** Cuánto quedan los escombros, y cuánto tardan en hundirse al final. */
-const QUEDAN = (lado) => (lado === 6 ? 75 : lado === 5 ? 45 : 28), SE_HUNDEN = 5, MAX_ESCOMBROS = 48;
+/** Cuánto quedan los escombros, y cuánto tardan en hundirse al final. La Huerta no se cae: se quema y se achata en ARDE segundos. */
+const QUEDAN = (lado) => (lado === 6 ? 75 : lado === 5 ? 45 : 28), SE_HUNDEN = 5, MAX_ESCOMBROS = 48, ARDE = 1.1;
 const ESCOMBRO = { 2: ['escombro3', 0.72], 3: ['escombro3', 1.08], 4: ['escombro4', 1.02], 5: ['escombro6', 0.9], 6: ['escombro6', 1.1] };
 const VERDE = new THREE.Color(0x6fe04a), ROJO = new THREE.Color(0xff3a22);
 
@@ -122,10 +122,10 @@ export class Edificios {
   }
   _deja(r) {
     const [k, e] = ESCOMBRO[r.lado], q = r.tipo === HUERTA; if (this.escombros.length >= MAX_ESCOMBROS) this.escombros.shift();
-    this.escombros.push({ m: q ? r.m : this.modelos.m[k], x: r.x, z: r.z, y: q ? r.y : (r.y + r.suelo) / 2, r: r.lado * CELDA / 2, esc: q ? 1 : e * (r.obra < 1 ? 0.7 : 1), giro: q ? 0 : Math.floor(r.semilla * 4) * PI / 2, t: 0, dura: QUEDAN(r.lado) * (r.obra < 1 ? 0.4 : 1), color: r.color, quema: q ? 1 : 0.35, corte: q ? 0.55 : ENTERO, sx: r.sx, sz: r.sz, semilla: r.semilla });
+    this.escombros.push({ m: q ? r.m : this.modelos.m[k], x: r.x, z: r.z, y: q ? r.y : (r.y + r.suelo) / 2, r: r.lado * CELDA / 2, esc: q ? 1 : e * (r.obra < 1 ? 0.7 : 1), giro: q ? 0 : Math.floor(r.semilla * 4) * PI / 2, t: 0, dura: QUEDAN(r.lado) * (r.obra < 1 ? 0.4 : 1), color: r.color, quema: q ? r.quema : 0.35, corte: q ? r.m.alto + 0.2 : ENTERO, arde: q, sx: r.sx, sz: r.sz, semilla: r.semilla });
   }
   _restos(dt) {
-    for (let i = this.escombros.length - 1; i >= 0; i--) { const s = this.escombros[i]; s.t += dt; if (s.t >= s.dura) { this.escombros.splice(i, 1); continue; } const f = s.corte < ENTERO ? 1 : min(1, s.t / 0.55), b = sujeta((s.dura - s.t) / min(SE_HUNDEN, s.dura), 0, 1); this._pon(s.m, s.x, s.y - (1 - b) * 3.2, s.z, { giro: s.giro, esc: s.esc, ey: 0.15 + 0.85 * f * (2 - f), tx: -Math.atan(s.sz), tz: Math.atan(s.sx), corte: s.corte, quema: s.quema, color: s.color, semilla: s.semilla }); }
+    for (let i = this.escombros.length - 1; i >= 0; i--) { const s = this.escombros[i]; s.t += dt; if (s.t >= s.dura) { this.escombros.splice(i, 1); continue; } if (s.arde) { const a = min(1, dt / max(dt, ARDE - s.t + dt)); s.quema += (1 - s.quema) * a; s.corte += (0.55 - s.corte) * a; } const f = s.arde ? 1 : min(1, s.t / 0.55), b = sujeta((s.dura - s.t) / min(SE_HUNDEN, s.dura), 0, 1); this._pon(s.m, s.x, s.y - (1 - b) * 3.2, s.z, { giro: s.giro, esc: s.esc, ey: 0.15 + 0.85 * f * (2 - f), tx: -Math.atan(s.sz), tz: Math.atan(s.sx), corte: s.corte, quema: s.quema, color: s.color, semilla: s.semilla }); }
   }
 
   /* ---------- el que se está por poner ---------- */

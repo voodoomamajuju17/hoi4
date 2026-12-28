@@ -14,13 +14,13 @@ import { TALLE } from '../vista/marcas.js';
 import { CURSOR } from './cursores.js';
 import { F, TIPOS } from '../nucleo/datos.js';
 import { SACA, OBRAS, teclaDe, esMejora, POR } from './fichas.js';
-import { frasea, faltan, traba } from './razones.js';
+import { frasea, faltan, traba, sobraron, masCampo } from './razones.js';
 
 const MAC = /Mac|iP(hone|ad)/.test(globalThis.navigator?.platform ?? '');
 const ARRASTRE = 5, TEMBLOR = 14, LINEA = 16, DOBLE = 340, BORDE = 14;      // píxeles, píxeles, píxeles, milisegundos, píxeles
-const LETRA = { a: 'avanzar', m: 'mover', s: 'parar', g: 'guardia', x: 'dispersar', q: 'todas', p: 'pausa' };
-const DE_BASE = { o: 'obrero', c: 'centro', b: 'construir', z: 'campana', Delete: 'demoler', Backspace: 'quitar' };   // sólo cuando hay base
-const TECLA = { ' ': 'aviso', Home: 'ejercito', h: 'ejercito', Pause: 'pausa', ',': 'lento', '.': 'rapido', F1: 'teclas', '?': 'teclas', Escape: 'escape' };
+const LETRA = { a: 'avanzar', m: 'mover', s: 'parar', g: 'guardia', x: 'dispersar', q: 'todas', p: 'pausa', w: 'grupo' };
+const DE_BASE = { o: 'obrero', '.': 'obrero', c: 'centro', b: 'construir', z: 'campana', Delete: 'demoler', Backspace: 'quitar' };   // sólo cuando hay base
+const TECLA = { ' ': 'aviso', Home: 'ejercito', h: 'ejercito', Pause: 'pausa', F2: 'lento', F3: 'rapido', F1: 'teclas', '?': 'teclas', Escape: 'escape' };
 const FLECHA = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 const EN_PUNTO = new Set(['avanzar', 'mover', 'atacar']);     // las que después piden un clic en el campo
 const CON_LUGAR = new Set(['mover', 'atacar', 'avanzar', 'juntar', 'construir', 'ayudar']);
@@ -104,7 +104,7 @@ export class Entrada {
   /** Orden al núcleo, marca y sonido, en ese orden y en el mismo cuadro. Lo que sobra en el pedido (campo, tipo) pasa derecho. */
   ordena(q, { x = 0, z = 0, blanco = -1, cola = false, ...mas } = {}, ids = this.seleccion.edificio < 0 ? this.seleccion.lista() : []) {
     if (!ids.length) { this.sonido?.ui?.('error'); this.hud?.aviso?.('elegi'); return false; }
-    if (this.P.orden(this.mio, { q, ids, x, z, blanco, cola, ...mas }) === false && this.P.no) return this._no(this.P.no, { q });
+    if (this.P.orden(this.mio, { q, ids, x, z, blanco, cola, ...mas }) === false && this.P.no) return this._no(this.P.no, { q, salida: q === 'juntar' && this.P.no === 'ocupado' ? masCampo(this.P, this.mio) : '' });
     const c = CON_LUGAR.has(q) ? { x, z } : this.seleccion.centro();
     this.marcas.orden(q, c.x, c.z, blanco); this.sonido?.ui?.(q); this.hud?.dice?.(q, ids); return true;
   }
@@ -122,12 +122,17 @@ export class Entrada {
       if (de !== this.mio && de !== 2) return tropa.length || !obr.length ? this.ordena('atacar', { ...l, blanco, cola }, tropa) : this._no('Los obreros no pelean');
       if (F.edif[P.tipo[blanco]]) {                                          // un pueblo vacío se toma parándose al lado; lo propio se ayuda, se trabaja o se cuida
         const lado = this._alLado(blanco), huerta = P.campos?.findIndex((c) => c.huerta === blanco) ?? -1; let ok = false;
-        if (obr.length) ok = de === 2 ? this.ordena('mover', { ...lado, cola }, obr) : P.obra[blanco] < 1 || P.hp[blanco] < P.hpMax[blanco] - 0.5 ? this.ordena('ayudar', { ...l, blanco, cola }, obr) : huerta >= 0 ? this.ordena('juntar', { ...l, campo: huerta, cola }, obr) : this.ordena('mover', { ...lado, cola }, obr);
+        if (obr.length) ok = de === 2 ? this.ordena('mover', { ...lado, cola }, obr) : P.obra[blanco] < 1 || P.hp[blanco] < P.hpMax[blanco] - 0.5 ? this.ordena('ayudar', { ...l, blanco, cola }, obr) : huerta >= 0 ? this._junta({ ...l, campo: huerta, cola }, obr) : this.ordena('mover', { ...lado, cola }, obr);
         return tropa.length ? this.ordena(va, { ...lado, cola }, tropa) : ok;
       }
     }
-    if (campo >= 0 && obr.length && modo !== 'mover') { const ok = this.ordena('juntar', { x, z, campo, cola }, obr); return tropa.length ? this.ordena(va, { x, z, cola }, tropa) : ok; }
+    if (campo >= 0 && obr.length && modo !== 'mover') { const ok = this._junta({ x, z, campo, cola }, obr); return tropa.length ? this.ordena(va, { x, z, cola }, tropa) : ok; }
     return this.ordena(va, { x, z, cola });
+  }
+  /** A juntar. Los que no entran en ese campo ni en otro igual siguen con lo suyo sin que el núcleo diga nada: se cuentan acá y se avisa. */
+  _junta(d, obr) {
+    const P = this.P, k = P.campos[d.campo].k; if (!this.ordena('juntar', d, obr)) return false; if (d.cola) return true;
+    const van = obr.filter((i) => P.campoDe_[i] === d.campo).length, quedan = obr.filter((i) => P.campos[P.campoDe_[i]]?.k !== k).length; if (van && quedan) this.hud?.aviso?.('sobran', sobraron(van, quedan), P.campos[d.campo].x, P.campos[d.campo].z); return true;
   }
   /** El punto pegado a un edificio, del lado del que viene lo elegido. */
   _alLado(id) { const P = this.P, c = this.seleccion.centro() ?? { x: 0, z: 0 }, h = F.radio[P.tipo[id]] + 3.5, dx = c.x - P.x[id], dz = c.z - P.z[id], k = h / Math.max(0.01, Math.abs(dx), Math.abs(dz)); return Math.max(Math.abs(dx), Math.abs(dz)) < h + 6 ? { x: c.x, z: c.z } : { x: P.x[id] + dx * k, z: P.z[id] + dz * k }; }
@@ -193,6 +198,10 @@ export class Entrada {
     if (q === 'parar' && edif >= 0) q = 'quitar';
     if (q === 'parar' || q === 'guardia' || q === 'dispersar') { this._modo(null); return this.ordena(q, { cola: q !== 'parar' && cola }); }
     if (q === 'todas') { this._modo(null); s.todas(); return this._elegi(); }
+    if (q === 'grupo') {                                                      // el que sigue, sin pensar en números ni en qué hace Ctrl en cada navegador
+      if (!s.n) return this.ordena(q); const ya = s.cualGrupo(), n = ya < 0 ? s.numeroLibre() : -1; if (n < 0) { this.sonido?.ui?.('error'); return hud?.aviso?.('grupo', ya >= 0 ? `Ya es el grupo ${ya}` : 'Los diez grupos están ocupados'); }
+      s.guarda(n); this.sonido?.ui?.('grupo'); hud?.grupoGuardado?.(n); return hud?.aviso?.('grupo', `Grupo ${n}: lo llama la tecla ${n}`);
+    }
     if (q === 'aviso') { const a = hud?.ultimoAviso?.(); if (a) this.va(a.x, a.z); else this.sonido?.ui?.('error'); return; }
     if (q === 'ejercito') { const c = s.centro(s.n ? s.ids : s.ejercito()); if (c) this.va(c.x, c.z); return; }
     if (q === 'escape') { if (this.modo) return this._modo(null); if (s.n || s.mira >= 0) return s.limpia(); return hud?.menu?.(); }
@@ -366,11 +375,13 @@ export class Entrada {
     if (!repite) { if (e >= 0) this.produce(k, mayus ? 5 : 1); else this.construye(k); } return true;
   }
   _suelta(e) { this._mayus(e.shiftKey); this.teclas.delete(e.key); if (e.key === 'Shift' && this.obra?.hechas) this._modo(null); }   // soltó Mayús: no quiere poner más
-  /** Ctrl o Mayús + número guarda; el número solo llama; dos veces seguidas, además centra. */
+  /** Ctrl + número guarda y reemplaza; Mayús + número suma; el número solo llama; dos veces seguidas, además centra. En Chrome, con preventDefault, Ctrl + número no cambia de pestaña (probado con teclas de verdad y tres pestañas). */
   _grupo(n, ctrl, mayus) {
-    const s = this.seleccion; if (ctrl || mayus) { if (s.n) { s.guarda(n); this.sonido?.ui?.('grupo'); this.hud?.grupoGuardado?.(n); } else this.sonido?.ui?.('error'); return; }
+    const s = this.seleccion; if (ctrl || mayus) { if (s.n) return this.engrosa(n, !mayus); this.sonido?.ui?.('error'); return; }
     this.llama(n, this.hora);
   }
+  /** Lo elegido pasa a estar en el grupo `n`, junto con lo que ya había o, si `reemplaza`, solo. */
+  engrosa(n, reemplaza = false) { const s = this.seleccion; if (!s.n) return this.sonido?.ui?.('error'); if (!(reemplaza ? s.guarda(n) : s.engrosa(n))) return this._no('Tropa y edificios van en grupos aparte'); this.sonido?.ui?.('grupo'); this.hud?.grupoGuardado?.(n); return true; }
   llama(n, ya = performance.now()) {
     const s = this.seleccion, doble = this.ultGrupo.n === n && ya - this.ultGrupo.t < 420; this.ultGrupo = { n, t: ya }; this._modo(null);
     if (!s.llama(n)) return this.sonido?.ui?.('error'); if (doble) { const c = s.centro(); this.va(c.x, c.z); } else this._elegi();
@@ -398,6 +409,7 @@ export class Entrada {
   _miraCampo(quieta) {
     const P = this.P, si = this.encima && this.adentro && !this.medio && !quieta && !this.izq?.caja && !this.obra, p = si && this.uno < 0 ? this.camara.suelo(this.px, this.py) : null;
     this.campo = p ? this.campoEn(p.x, p.z) : si && this.uno >= 0 && TIPOS[P.tipo[this.uno]] === 'huerta' ? P.campos.findIndex((c) => c.huerta === this.uno) : -1; this.marcas.campo?.(this.campo);
+    const c = P.campos[this.campo]; this.lleno = !!c && c.g >= c.lug && P.mejorCampo(Math.max(0, this.mio), c.x, c.z, c.k) < 0 && !this.seleccion.obreros().some((i) => P.campoDe_[i] === this.campo);   // no entra nadie más, ni hay otro igual a donde ir
   }
   _cursor(bx, by) {
     const P = this.P, s = this.seleccion, id = this.uno, de = id >= 0 ? P.bando[id] : -1, en = id >= 0 && de !== this.mio && de !== 2, nadie = de === 2, obr = this.base && s.obreros().length > 0; let c;
@@ -406,7 +418,7 @@ export class Entrada {
     else if (this.modo) c = en && this.modo !== 'mover' ? CURSOR.atacar : this.modo === 'mover' ? CURSOR.mover : CURSOR.avanzar;
     else if (!s.n || s.edificio >= 0) c = id >= 0 ? CURSOR.elige : CURSOR.normal;
     else if (en) c = obr && s.soloObreros ? CURSOR.nada : CURSOR.atacar; else if (nadie) c = s.soloObreros ? CURSOR.mover : CURSOR.bandera;
-    else if (obr && id >= 0 && F.edif[P.tipo[id]] && (P.obra[id] < 1 || P.hp[id] < P.hpMax[id] - 0.5)) c = CURSOR.obra; else if (obr && (this.campo >= 0 || (id >= 0 && TIPOS[P.tipo[id]] === 'huerta'))) c = CURSOR.junta;
+    else if (obr && id >= 0 && F.edif[P.tipo[id]] && (P.obra[id] < 1 || P.hp[id] < P.hpMax[id] - 0.5)) c = CURSOR.obra; else if (obr && this.campo >= 0) c = this.lleno ? CURSOR.nada : CURSOR.junta;
     else if (id >= 0 && !s.ids.has(id)) c = CURSOR.elige;
     else { const p = this.camara.suelo(this.px, this.py); c = p && !this._cerrado(p.x, p.z) ? CURSOR.mover : CURSOR.nada; }
     if (c !== this._c) this.canvas.style.cursor = this._c = c;

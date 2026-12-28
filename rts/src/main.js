@@ -104,8 +104,6 @@ function cuadro(ya) {
 function avanza(dt) {
   const { P, op, campos, edificios, unidades, fx, marcas, entrada, seleccion } = j, sigue = !op || (hud.termino && op.modo !== 'prueba'), factor = sigue ? 1 : hud.factor, anda = dt * factor;   // detrás del cartel del final el campo sigue ardiendo
   if ((factor === 0) !== callado) { callado = factor === 0; sonido.pausa(callado); }
-  if (op && sigue && !j.mostro) { j.mostro = true; const u = j.ultima; if (u && Math.hypot(u.x - camara.foco.x, u.z - camara.foco.z) > camara.dist * 0.4) camara.va(u.x, u.z, { dist: 90 }); }   // el final se ve donde fue
-
   j.acu += anda; let n = 0;
   if (j.acu >= DT) {
     const t0 = performance.now(); while (j.acu >= DT && n < PASOS) { P.paso(); j.acu -= DT; n++; } if (j.acu >= DT) j.acu = 0;
@@ -113,11 +111,20 @@ function avanza(dt) {
   }
   const alfa = j.acu / DT; viento += factor ? dt : 0; j.n++;
 
-  entrada?.actualiza(dt); camara.actualiza(Math.min(dt, 0.1));
-  for (const e of P.eventos) { hud.evento(e); unidades.evento(e); edificios?.evento(e); fx.evento(e); sonido.evento(e, camara); if (e.q === 'cimientos') despeja(e.tipo, e.x, e.z); else if (e.q === 'muere' && (!edificios || e.tipo === 'centro')) j.ultima = e; }
+  entrada?.actualiza(dt); camara.actualiza(Math.min(dt, 0.1)); if (op && P.fin && !j.mostro) muestra();
+  for (const e of P.eventos) { hud.evento(e); unidades.evento(e); edificios?.evento(e); fx.evento(e); sonido.evento(e, camara); if (e.q === 'cimientos') despeja(e.tipo, e.x, e.z); else if (e.q === 'muere' && (!edificios || esCentro(e))) j.ultima = e; }
   campos.actualiza(dt, camara); unidades.actualiza(alfa, anda, camara); edificios?.actualiza(alfa, anda, camara); P.eventos.length = 0; if (n) voltean(P);
   fx.actualiza(Math.min(anda, 0.1), camara); sonido.actualiza(dt, P, camara, seleccion);
   terreno.actualiza(viento, camara); if (entrada) marcas.actualiza(alfa, seleccion, entrada.sobre); hud.actualiza(dt);   // detrás del inicio, ni barras ni aros
+}
+/**
+ * El final se ve donde fue: apenas cae lo último, la cámara va para allá. Antes de repartir los eventos, porque los efectos no hacen la explosión de lo que está fuera de cuadro; por eso, si está lejos, salta en vez de deslizarse,
+ * y se le pasa la cámara nueva a los efectos (con tiempo cero). El cartel espera: ver Hud._cierre.
+ */
+const esCentro = (e) => e.tipo === 'centro' || TIPOS[e.tipo] === 'centro';
+function muestra() {
+  j.mostro = true; const { P, fx } = j, cae = P.fin.por === 'centro' ? esCentro : P.fin.por ? () => false : () => true, u = P.eventos.findLast((e) => e.q === 'muere' && cae(e)) ?? (P.fin.por === 'pueblos' || P.fin.por === 'rinde' ? null : j.ultima); if (!u) return; const visto = u !== j.ultima || fx.enCuadro(u.x, mapa.alto(u.x, u.z), u.z, 0.6);
+  const lejos = Math.hypot(u.x - camara.foco.x, u.z - camara.foco.z); if (lejos > camara.dist * 0.15 || camara.dist < 75) camara.va(u.x, u.z, { dist: 90, ya: lejos > camara.dist * 0.4 }); fx.actualiza(0, camara); if (!visto) fx.evento(u);   // cayó un paso antes de darse por terminada, fuera de cuadro: la explosión todavía no se hizo
 }
 /** Los vehículos que andan se llevan por delante los árboles sueltos. Se miran por tandas: uno de cada seis por vez. La cuenta es propia: con la de cuadros, a 40 por segundo siempre tocaban los mismos. */
 function voltean(P) {

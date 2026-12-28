@@ -59,7 +59,28 @@ export class Base {
 const mapa = estepa(1), motor = new Motor(document.querySelector('canvas'), { calidad: 'media', escalaAuto: false }), camara = new Camara(motor, mapa), sel = { ids: new Set(), mira: -1, edificio: -1, version: 0 };
 let P, uni, edi, fx, marcas, matas, terreno, modelos, medi = null, junta = 0, reloj = 0, ms = []; const X = -48, Z = 0;
 function monta(p) { for (const o of [uni, edi, fx, marcas, matas]) o?.suelta(); P = p; edi = medi ? new Edificios(motor, medi, P, mapa) : new Bloques(motor, P, mapa); uni = new Unidades(motor, modelos, P, mapa, { edificios: edi }); fx = new Efectos(motor, P, uni, mapa, { edificios: edi, bando: 0 }); marcas = new Marcas(motor, P, uni, mapa, { edificios: edi }); sel.ids.clear(); sel.mira = sel.edificio = -1; ms.length = 0; }
+/** Lecturas de textura que se hacen por punto: se aparta lo que la placa no compila (#if, #ifdef) y se sigue desde `main` lo que se llega a llamar, también adentro de los #define con parámetros. */
+function lecturas(src, desde) {
+  const D = new Map(), F = {}, pila = [], sale = [], vivo = () => pila.every((q) => q.va);
+  const vale = (e) => { e = e.replace(/\/\/.*/, '').replace(/defined\s*\(?\s*(\w+)\s*\)?/g, (_, k) => (D.has(k) ? '1' : '0')); for (let i = 0; i < 4; i++) e = e.replace(/[A-Za-z_]\w*/g, (k) => (D.has(k) ? D.get(k) || '1' : '0')); try { return !!Function('return (' + e + ')')(); } catch { return false; } };
+  for (const l of src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')) {
+    const m = l.match(/^\s*#\s*(\w+)\s*(.*)$/); if (!m) { if (vivo()) sale.push(l.replace(/\/\/.*/, '')); continue; } const [, k, r] = m;
+    if (k === 'ifdef' || k === 'ifndef' || k === 'if') { const si = vivo() && (k === 'if' ? vale(r) : D.has(r.trim().split(/\W/)[0]) === (k === 'ifdef')); pila.push({ va: si, hubo: si }); }
+    else if (k === 'elif' || k === 'else') { const q = pila.pop(), si = vivo() && !q.hubo && (k === 'else' || vale(r)); pila.push({ va: si, hubo: q.hubo || si }); } else if (k === 'endif') pila.pop();
+    else if (k === 'define' && vivo()) { const q = r.match(/^(\w+)(\([^)]*\))?\s*(.*)$/); if (q?.[2]) F[q[1]] = q[3]; else if (q) D.set(q[1], q[3].trim()); }
+  }
+  const t = sale.join('\n'); for (const m of t.matchAll(/^[ \t]*\w+\s+(\w+)\s*\(([^)]*)\)\s*\{/gm)) { const a = m.index + m[0].length; let i = a, n = 1; for (; n && i < t.length; i++) n += t[i] === '{' ? 1 : t[i] === '}' ? -1 : 0; F[m[1]] = t.slice(a, i); }
+  const lee = (k, h = 0) => { let n = 0; if (h < 9) for (const m of (F[k] ?? '').matchAll(/\b(\w+)\s*\(/g)) n += /^texture/.test(m[1]) ? 1 : F[m[1]] !== undefined && m[1] !== k && m[1] !== 'getShadow' ? lee(m[1], h + 1) : 0; return n; }; return lee(desde);
+}
 window.B = {
+  /** Lo que cuesta pintar el suelo, contado: lecturas propias y de sombra de cada clase (el suelo es media pantalla: cada lectura de más se paga entera), y si va después de todo lo que lo tapa. */
+  suelo() {
+    motor.cuadro(); const R = motor.renderer, gl = R.getContext(), o = { clases: {}, ultimo: true }; let orden = 1e9, tapan = -1e9;
+    motor.escena.traverse((m) => { if (!m.isMesh || !m.visible || !m.material || m.material.transparent) return; if (m.name !== 'suelo') { if (m.material.depthWrite) tapan = Math.max(tapan, m.renderOrder); return; } orden = Math.min(orden, m.renderOrder); const p = R.properties.get(m.material).currentProgram; if (!p) return; const s = gl.getShaderSource(p.fragmentShader), k = ['LLANO', 'LLENO', 'LEJOS'].find((q) => q in (m.material.defines ?? {})) ?? '?'; o.clases[k] = [lecturas(s, 'main'), lecturas(s, 'getShadow')]; });
+    o.ultimo = orden > tapan; return o;
+  },
+  dibuja(n, suelo = true) { const gl = motor.renderer.getContext(), px = new Uint8Array(4); motor.escena.traverse((m) => { if (m.name === 'suelo' && !m.isMesh) m.visible = suelo; }); for (let i = 0; i < n; i++) { motor.cuadro(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } },
+  calidad: (c) => motor.calidad(c),
   X, Z, sel, P: () => P, fx: () => fx, uni: () => uni, marcas: () => marcas, T, F,
   async trae(facs = ['EFE', 'ASC']) { medi = await ModelosEdi.traer(facs, null, { base: '/public/edificios/' }).catch(() => null); modelos = await Modelos.traer(facs, null, { base: '/public/unidades/' }); terreno ??= new Terreno(motor, mapa); return Object.keys(modelos.m).length; },
   /** Una base andando: tres campos con su fila de obreros, una obra, defensas, una fábrica trabajando y un pueblo al costado. */

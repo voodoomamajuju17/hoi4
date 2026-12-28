@@ -16,7 +16,8 @@ export const COLORES = { EFE: 0x8fe03a, ASC: 0xe8180f, NRE: 0xa34dff, FCU: 0x3f6
 
 const ARREGLO = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array };
 
-function leer(buf) {
+/** De los bytes del .json (ya sin comprimir) a las mallas y las poses. Lo usan también las pruebas, así miden lo mismo que se dibuja. */
+export function leer(buf) {
   const dv = new DataView(buf);
   if (dv.getUint32(0, true) !== 0x3155474d) throw new Error('modelo dañado');
   const n = dv.getUint32(4, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), b0 = 8 + n;
@@ -26,7 +27,7 @@ function leer(buf) {
   const geos = J.niveles.map(({ v }, i) => {
     const p = B('p' + i), u = B('u' + i), n3 = B('n' + i), h3 = B('h' + i), P = new Float32Array(v * 3), U = new Float32Array(v * 2), N = new Int8Array(v * 4), H = new Uint8Array(v * 4);
     for (let a = 0; a < v; a++) { for (let k = 0; k < 3; k++) { P[a * 3 + k] = J.lo[k] + (p[a * 3 + k] / 65535) * J.esc[k]; N[a * 4 + k] = n3[a * 3 + k]; H[a * 4 + k] = h3[a * 3 + k]; } for (let k = 0; k < 2; k++) U[a * 2 + k] = J.uv[k] + (u[a * 2 + k] / 65535) * J.uv[2 + k]; }
-    const A = { P, U, N, H, I: B('i' + i) }; if (asta) banderin(A, asta, i ? 2 : 5); if (J.apoyo) zocalo(A, J); if (i === 1) sombra = agrupa(A, J.clase === 'infanteria' ? 0.13 : 0.3);
+    const A = { P, U, N, H, I: B('i' + i) }; if (asta) banderin(A, asta, i ? 2 : 5); if (J.apoyo) zocalo(A, J); if (i === 1) sombra = agrupa(A, J.clase === 'infanteria' ? 0.13 : 0.3, (h) => J.partes[h] >= 3);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(A.P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(A.U, 2));
     g.setAttribute('normal', new THREE.BufferAttribute(A.N, 4, true)); g.setAttribute('aHueso', new THREE.BufferAttribute(A.H, 4));
@@ -42,10 +43,11 @@ function leer(buf) {
 /**
  * Una versión más, sólo para tirar sombra: junta los vértices que caen en el mismo cubito y descarta los triángulos que quedaron en nada.
  * Va al final del mismo índice, así no ocupa vértices ni buffers. Devuelve [cuántos índices tiene la malla de siempre, cuántos ésta].
+ * `flaco(hueso)`: el cañón, que es más fino que un cubito, va casi como está, con cubitos ocho veces más chicos; si no, el aro entero caía en uno solo y la sombra salía sin caño.
  */
-function agrupa(A, paso) {
+function agrupa(A, paso, flaco) {
   const n = A.I.length, V = A.P.length / 3, casa = new Map(), de = new Int32Array(V).fill(-1), I = [], vistos = new Set();
-  const clave = (v) => { let k = A.H[v * 4] * 4 + A.H[v * 4 + 3]; for (let q = 0; q < 3; q++) k = k * 128 + Math.round(A.P[v * 3 + q] / paso) + 64; return k; };
+  const clave = (v) => { const p = flaco(A.H[v * 4]) && !A.H[v * 4 + 3] ? paso / 8 : paso; let k = A.H[v * 4] * 4 + A.H[v * 4 + 3]; for (let q = 0; q < 3; q++) k = k * 512 + Math.round(A.P[v * 3 + q] / p) + 256; return k; };
   for (let v = 0; v < V; v++) { const k = clave(v), c = casa.get(k); if (c) { c.s++; for (let q = 0; q < 3; q++) c.m[q] += A.P[v * 3 + q]; } else casa.set(k, { s: 1, m: [A.P[v * 3], A.P[v * 3 + 1], A.P[v * 3 + 2]], d: 1e9, v }); }
   for (let v = 0; v < V; v++) { const c = casa.get(clave(v)), d = Math.hypot(...c.m.map((m, q) => m / c.s - A.P[v * 3 + q])); if (d < c.d) { c.d = d; c.v = v; } }   // queda el más cercano al medio
   for (let v = 0; v < V; v++) de[v] = casa.get(clave(v)).v;
@@ -189,7 +191,7 @@ totalEmissiveRadiance += diffuseColor.rgb * smoothstep(.55, .9, datos.r) * 2.2 *
 #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => 'unidad' + (inf ? '-inf' : '-veh') + (T.n ? '-n' : '');
-  const som = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  const som = new THREE.MeshDepthMaterial({ colorWrite: false, side: THREE.DoubleSide });
   som.defines = { ...som.defines, ...defines };
   som.onBeforeCompile = (sh) => {
     conPoses(sh, u);

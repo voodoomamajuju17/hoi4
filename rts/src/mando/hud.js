@@ -1,6 +1,6 @@
 /**
  * Todo lo que se ve encima del campo: inicio, barra de arriba, avisos, radar, botones, menú, prueba de rendimiento y final.
- * El panel del medio está en panel.js, la guía en guia.js, los dibujos del final en final.js y las palabras de cada «no se puede» en razones.js.
+ * El panel del medio está en panel.js, la guía en guia.js, los consejos en consejos.js, los dibujos del final en final.js y las palabras de cada «no se puede» en razones.js.
  *
  * Cómo lo usa main.js:
  *   const hud = new Hud(document.getElementById('hud'), { alEmpezar(op), alInicio(), alCalidad(c), alVolumen(v), sugiere() });
@@ -21,16 +21,22 @@
 import { icono, recurso, ESCUDO } from './iconos.js';
 import { TIPOS, UNIDADES, OBREROS, CAJA } from '../nucleo/datos.js';
 import { frase } from '../vista/son/frases.js';
-import { FICHA, BANDO, POR, reparto, TAMANOS, RECURSO, PUEBLO, ETAPAS, EDI, POB, TRUEQUE, mmss, num, lista, plu, abre, nombre, tipoDe } from './fichas.js';
-import { dominio, textoDominio, puebloDe, cualEs, comoSeToma, DOMINIO } from './razones.js';
+import { FICHA, BANDO, NIVELES, POR, reparto, TAMANOS, RECURSO, PUEBLO, ETAPAS, EDI, POB, TRUEQUE, mmss, num, lista, plu, abre, nombre, tipoDe } from './fichas.js';
+import { dominio, textoDominio, puebloDe, cualEs, comoSeToma, parados, hayCampo, masCampo, perdiste, CAMPO, DOMINIO } from './razones.js';
 import { Panel, retrato, figura, pon } from './panel.js';
 import { Guia } from './guia.js';
+import { Consejos } from './consejos.js';
 import { arma as armaFinal, atiende, porque, consejo } from './final.js';
 import { Radar } from './radar.js';
 import { Rendimiento } from './rendimiento.js';
+import { TONO, deQuien } from '../vista/fx/bandos.js';
 
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
-const guarda = { get(k, d) { try { return localStorage.getItem('mag2100.rts.' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('mag2100.rts.' + k, v); } catch { /* sin almacenamiento */ } } };
+const AHORA = {}, guarda = { get(k, d) { try { return localStorage.getItem('mag2100.rts.' + k) ?? AHORA[k] ?? d; } catch { return AHORA[k] ?? d; } }, set(k, v) { AHORA[k] = String(v); try { localStorage.setItem('mag2100.rts.' + k, v); } catch { /* sin almacenamiento: dura lo que dura la página */ } } };
+/** El nivel con el que se arranca: el que eligió la persona y, si nunca eligió, Fácil hasta que gane una. La clave no es la vieja (`nivel`), que se guardaba sola con el de fábrica. */
+const nivelDeFabrica = () => { const n = +guarda.get('computadora', 0); return NIVELES[n] ? n : guarda.get('ganada') ? 2 : 1; };
+/** El final: segundos que se mira cómo cae el último Centro antes del cartel (la grande es al segundo, lo que sigue reventando abajo termina a los cuatro y a los siete la columna de humo ya está arriba; ver vista/fx/base.js), los de cualquier otro final, y lo que tarda en hacer caso a un clic: el que estaba mandando tropa no se lo pierde por el clic que venía. */
+const CAE = 7, CIERRA = 2.2, SORDO = 1.3;
 const VELOCIDAD = [0.5, 1, 2], CELULAR = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 
 /** Los botones de la derecha: nombre, tecla y qué hacen. Cuáles se ven depende de lo elegido. */
@@ -46,40 +52,39 @@ const JUEGOS = {
 };
 const botonera = (k) => JUEGOS[k].map((q) => { const [n, t, h, hace = q] = ORDEN[q]; return `<button type="button" data-q="${hace}" data-globo="t:${h}">${icono(q === 'obrero' ? 'libre' : q)}<span>${n}</span><kbd>${t}</kbd></button>`; }).join('');
 const VECINOS = [0, 2, 4, 3, 1];                       // los pueblos de tu lado al del otro, como están en el campo
-const AGOTO = { trigal: 'Se agotó el trigal', fierros: 'Se agotaron los fierros', veta: 'Se agotó la veta', ruinas: 'Se agotaron las ruinas' }, CAMPO = { trigal: 'Trigal', fierros: 'Fierros', veta: 'Veta de litio', ruinas: 'Ruinas' };
 /** Texto de fábrica, ícono y tono. `CORTOS`: los que contestan a un clic, que se van enseguida y sacuden si se repiten. */
-const CORTOS = new Set(['elegi', 'no', 'libres', 'campana', 'completa']), LEVES = new Set(['levantado', 'mejora', 'cayo']);
+const CORTOS = new Set(['elegi', 'no', 'libres', 'campana', 'completa', 'grupo', 'velocidad']), LEVES = new Set(['levantado', 'mejora', 'cayo']);
 const AVISO = {
   atacan: ['Atacan a tu tropa', 'aviso', 'mal'], nohaypaso: ['Por ahí no hay paso', 'nohaypaso', 'ambar'], galon: ['Subió de grado', 'galon', 'ambar'], elegi: ['Primero elegí tropa', 'todas', 'ambar'], perdida: ['', 'perdida', 'mal'],
   no: ['', 'nohaypaso', 'ambar'], libres: ['Todos tus obreros están trabajando', 'llega', 'bien'], base: ['', 'aviso', 'mal'], obreros: ['Atacan a tus obreros', 'aviso', 'mal'], cupo: [`Sin lugar: levantá una ${EDI.vivienda.n}`, 'gente', 'ambar'],
-  agotado: ['', 'aviso', 'ambar'], sintrabajo: ['', 'libre', 'ambar'], dominio: ['', 'reunion', 'ambar'], levantado: ['', 'construir', 'bien'], etapa: ['', 'galon', 'bien'], mejora: ['', 'galon', 'bien'], pueblo: ['', 'reunion', 'bien'], cayo: ['', 'demoler', 'bien'], campana: ['', 'campana', 'ambar'], completa: ['', 'aviso', 'ambar'],
+  agotado: ['', 'aviso', 'ambar'], sintrabajo: ['', 'libre', 'ambar'], dominio: ['', 'reunion', 'ambar'], levantado: ['', 'construir', 'bien'], etapa: ['', 'galon', 'bien'], etapaajena: ['', 'galon', 'ambar'], sobran: ['', 'libre', 'ambar'], sola: ['', 'obra', 'ambar'], grupo: ['', 'todas', 'bien'], velocidad: ['', 'sigue', 'ambar'], mejora: ['', 'galon', 'bien'], pueblo: ['', 'reunion', 'bien'], cayo: ['', 'demoler', 'bien'], campana: ['', 'campana', 'ambar'], completa: ['', 'aviso', 'ambar'],
 };
 const TECLAS = [   // en tres columnas, para que entre entera en 1280 × 720
-  [['Elegir', [['Clic', 'una unidad o un edificio'], ['Arrastrar', 'una caja: primero la tropa'], ['Doble clic|Ctrl + clic', 'todo lo de esa clase a la vista'], ['Mayús + clic', 'suma o saca'], ['Q', 'toda la tropa de pelea'], ['Ctrl + 1…9|Mayús + 1…9', 'guarda un grupo, también de edificios'], ['1…9', 'lo llama; dos veces, va hasta ahí']]],
-   ['Cámara', [['Flechas|Borde de pantalla', 'moverla'], ['Botón del medio|Alt + arrastrar', 'agarrar el campo'], ['Rueda|+ y −', 'acercar hacia el cursor'], ['Dos dedos|Pellizco', 'mover y acercar en un trackpad'], ['Espacio', 'ir al último aviso'], ['Inicio|H', 'volver a tu tropa']]]],
+  [['Elegir', [['Clic', 'una unidad o un edificio'], ['Arrastrar', 'una caja: primero la tropa'], ['Doble clic|Ctrl + clic', 'todo lo de esa clase a la vista'], ['Mayús + clic', 'suma o saca'], ['Q', 'toda la tropa de pelea'], ['W', 'hace un grupo con lo elegido'], ['1…9', 'elige ese grupo; dos veces, va'], ['Mayús + 1…9', 'le suma lo elegido'], ['Ctrl + 1…9', 'lo arma de nuevo con lo elegido']]],
+   ['Cámara', [['Flechas|Borde de pantalla', 'moverla'], ['Botón del medio|Alt + arrastrar', 'agarrar el campo'], ['Rueda|+ y −', 'acercar hacia el cursor'], ['Dos dedos|Pellizco', 'mover y acercar'], ['Espacio', 'ir al último aviso'], ['Inicio|H', 'volver a tu tropa']]]],
   [['Mandar', [['Clic derecho', 'mover, o atacar si hay un enemigo'], ['Derecho y arrastrar', 'formar en línea'], ['A, después clic', 'avanzar tirando'], ['M, después clic', 'mover, sin botón derecho'], ['S', 'parar'], ['G', 'guardia en el lugar'], ['X', 'dispersarse'], ['Mayús', 'suma la orden a la cola y muestra el recorrido']]],
-   ['Partida', [['P', 'pausa: podés dar órdenes igual'], [', y .', 'más lento y más rápido'], ['Esc', 'soltar la orden, la selección, y al final el menú'], ['F1', 'esta ayuda']]]],
-  [['La base', [['Clic derecho', 'con obreros: juntar, levantar o reparar'], ['O', 'el próximo obrero sin trabajo'], ['B', 'construir'], ['C', `tu ${EDI.centro.n}; dos veces, va hasta ahí`], ['Z', 'la campana: todos a resguardo, o de vuelta'], ['Mayús + clic', 'en un botón, encarga cinco; al ubicar, pone varios'], ['M', 'con un edificio, a dónde va lo que sale'], ['Retroceso|S', 'saca lo último de la cola'], ['Supr', 'demoler, si lo apretás dos veces']]]],
+   ['Partida', [['P', 'pausa: podés dar órdenes igual'], ['F2|F3', 'más lento, más rápido'], ['Esc', 'soltar la orden, la selección, y al final el menú'], ['F1', 'esta ayuda']]]],
+  [['La base', [['Clic derecho', 'con obreros: juntar, levantar o reparar'], ['O|.', 'el próximo obrero sin trabajo'], ['B', 'construir'], ['C', `tu ${EDI.centro.n}; dos veces, va hasta ahí`], ['Z', 'la campana: todos a resguardo, o de vuelta'], ['Mayús + clic', 'en un botón, encarga cinco; al ubicar, pone varios'], ['M', 'con un edificio, a dónde va lo que sale'], ['Retroceso|S', 'saca lo último de la cola'], ['Supr', 'demoler, si lo apretás dos veces']]]],
 ];
 const seg = (k, ops, v, rot) => `<div class="seg" role="radiogroup" aria-label="${rot}" data-op="${k}">${ops.map(([a, b]) => `<button type="button" role="radio" data-v="${a}" aria-checked="${String(a) === String(v)}">${b}</button>`).join('')}</div>`;
 
 export class Hud {
   constructor(raiz, cb = {}) {
     this.raiz = raiz; this.cb = cb; this.vel = 1; this.pausada = false; this.lista = []; this.lugares = []; this.reloj = 0;
-    this.op = { juego: guarda.get('juego', 'base') === 'arenero' ? 'arenero' : 'base', tamano: TAMANOS.includes(+guarda.get('tamano')) ? +guarda.get('tamano') : 16, bando: guarda.get('bando', 'EFE'), nivel: +guarda.get('nivel', 2), calidad: guarda.get('calidad') ?? cb.sugiere?.() ?? 'media' };
-    this.aj = { borde: guarda.get('borde', 'si'), dedos: guarda.get('dedos', 'auto'), cps: guarda.get('cps', 'no'), guia: guarda.get('guia') === 'hecha' ? 'no' : 'si', volumen: +guarda.get('volumen', 0.7) };
+    this.op = { juego: guarda.get('juego', 'base') === 'arenero' ? 'arenero' : 'base', tamano: TAMANOS.includes(+guarda.get('tamano')) ? +guarda.get('tamano') : 16, bando: guarda.get('bando', 'EFE'), nivel: nivelDeFabrica(), calidad: guarda.get('calidad') ?? cb.sugiere?.() ?? 'media' };
+    this.aj = { borde: guarda.get('borde', 'si'), dedos: guarda.get('dedos', 'auto'), cps: guarda.get('cps', 'no'), guia: guarda.get('guia') === 'hecha' ? 'no' : 'si', consejos: guarda.get('consejos', 'si'), volumen: +guarda.get('volumen', 0.7) };
     raiz.className = 'hud'; raiz.innerHTML = armazon(); this.$ = (s) => raiz.querySelector(s); this.panel = new Panel(this); this._botones();
-    window.addEventListener('keydown', (e) => this._tecla(e)); document.addEventListener('visibilitychange', () => { if (document.hidden && this.P && this.modoJuego === 'partida' && !this.pausada) this.pausa(true); });
+    window.addEventListener('keydown', (e) => this._tecla(e)); for (const n of ['pointerdown', 'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'touchstart', 'touchmove', 'touchend', 'keydown', 'keyup']) window.addEventListener(n, (e) => this._adelanta(e), { capture: true, passive: false }); document.addEventListener('visibilitychange', () => { if (document.hidden && this.P && this.modoJuego === 'partida' && !this.pausada) this.pausa(true); });
   }
   /** Lo que multiplica al reloj de la partida. */
-  get factor() { return !this.P || this.pausada || this.enMenu || this.termino ? 0 : this.vel; }
-  /** Hay una ventana encima: el campo no recibe teclas. */
-  get abierto() { return this.raiz.dataset.ventana ? true : false; }
+  get factor() { return this.cierre ? 1 : !this.P || this.pausada || this.enMenu || this.termino ? 0 : this.vel; }
+  /** Hay una ventana encima, o se está mirando el final: el campo no recibe teclas. */
+  get abierto() { return !!(this.raiz.dataset.ventana || this.cierre); }
   ajuste(k) { return k === 'borde' && this.prueba ? 'no' : this.aj[k]; }
 
   /* ---------- pantallas */
   _ventana(n) { if (n) this.raiz.dataset.ventana = n; else delete this.raiz.dataset.ventana; for (const v of this.raiz.querySelectorAll('.velo')) v.hidden = v.dataset.v !== n; this._globo(null); this.rotulo(null); if (n) document.hasFocus() && this.raiz.querySelector(`.velo[data-v="${n}"] .hoja:not([hidden]) .foco`)?.focus({ preventScroll: true }); else document.activeElement?.blur?.(); }
-  inicio() { this.desconecta(); this.raiz.dataset.estado = 'inicio'; this.carga(null); this._opciones(); this._ventana(CELULAR() && !this.sinAviso ? 'celular' : 'inicio'); }
+  inicio() { this.desconecta(); this.op.nivel = nivelDeFabrica(); this.raiz.dataset.estado = 'inicio'; this.carga(null); this._opciones(); this._ventana(CELULAR() && !this.sinAviso ? 'celular' : 'inicio'); }
   carga(f, texto = '') {
     if (f == null) { if (this.raiz.dataset.ventana === 'carga') this._ventana(null); return; }
     if (this.raiz.dataset.ventana !== 'carga') this._ventana('carga'); this.$('.carga i').style.width = Math.round(f * 100) + '%'; if (texto) this.$('.carga p').textContent = texto;
@@ -92,7 +97,7 @@ export class Hud {
     this.raiz.dataset.elige = o.juego; this.$('.tropa').innerHTML = [['fus', r.fus], ['at', r.at], ['exp', r.exp], ['tan', r.tan]].map(([k, n]) => { const f = FICHA.find((x) => x.clave === k); return `<span><i class="foto" ${retrato(o.bando, f.foto)}></i><b>${n}</b> ${(n === 1 ? f.n : f.pl).toLowerCase()}</span>`; }).join('');
   }
   _empieza(modo) {
-    const o = this.op, prueba = modo === 'prueba', juego = modo === 'partida' ? o.juego : 'arenero'; this.ultima = modo; for (const k of ['juego', 'tamano', 'bando', 'nivel', 'calidad']) guarda.set(k, o[k]);
+    const o = this.op, prueba = modo === 'prueba', juego = modo === 'partida' ? o.juego : 'arenero'; this.ultima = modo; this.jugado = o.nivel; for (const k of ['juego', 'tamano', 'bando', 'calidad']) guarda.set(k, o[k]);
     const tamano = prueba ? 100 : o.tamano; this.carga(0, 'Preparando el campo');
     this.cb.alEmpezar?.({ juego, modo, tamano, bando: o.bando, rival: o.bando === 'EFE' ? 'ASC' : 'EFE', nivel: prueba ? 2 : o.nivel, calidad: o.calidad, ejercito: reparto(tamano) });
   }
@@ -107,9 +112,10 @@ export class Hud {
     this.$('.avisos').innerHTML = ''; this.$('.dice').textContent = ''; this.$('.dominio').hidden = true; this.rotulo(null); this._globo(null); this.modo(null); this._velocidad(); this.volumen(this.aj.volumen);
     this.radar = new Radar(this.$('.radar canvas'), { P: this.P, mapa: this.mapa, camara: this.camara, seleccion: this.sel, entrada: this.entrada });
     this.prueba = this.modoJuego === 'prueba' ? new Rendimiento({ P: this.P, camara: this.camara, motor: this.motor }) : null; this.guia = this.base && this.yo === 0 && this.aj.guia === 'si' ? new Guia(this, this.$('.guia'), () => { guarda.set('guia', 'hecha'); this.aj.guia = 'no'; }) : null; if (!this.guia) this.$('.guia').hidden = true;
+    this.consejos = this.base && this.yo === 0 ? new Consejos(this, this.$('.consejo'), { sabe: guarda.get('sabe', '').split(' ').filter(Boolean), apagados: this.aj.consejos === 'no', alSaber: (k) => guarda.set('sabe', `${guarda.get('sabe', '')} ${k}`.trim()) }) : null; if (!this.consejos) this.$('.consejo').hidden = true;
     if (this.base) { this.$('.etapa .esc').innerHTML = ESCUDO[this.fac[Math.max(0, this.yo)]]; this._pueblos(true); } this._arriba(); this._panel(true);
   }
-  desconecta() { this.radar?.suelta(); this.prueba?.suelta(); this.radar = this.P = this.prueba = this.guia = null; clearTimeout(this.tFin); this.tEspera = false; }
+  desconecta() { this.radar?.suelta(); this.prueba?.suelta(); this.radar = this.P = this.prueba = this.guia = this.consejos = this.cierre = this.tFin = null; this.$('.mirando').hidden = true; }
   /** Lo que hay en el campo, por bando y por tipo. */
   _cuenta() { const v = [FICHA.map(() => 0), FICHA.map(() => 0)], P = this.P; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && v[P.bando[i]]) v[P.bando[i]][P.tipo[i]]++; return v; }
 
@@ -119,9 +125,9 @@ export class Hud {
     if (e.q === 'muere') {
       const tipo = typeof e.tipo === 'string' ? TIPOS.indexOf(e.tipo) : e.tipo; if (e.por >= 0) { const m = this.matadores.get(e.por); if (m) m.n++; else if (e.por < P.vivo.length) this.matadores.set(e.por, { n: 1, tipo: P.tipo[e.por], bando: P.bando[e.por] }); }
       if (e.bando === yo && this.tirados.delete(e.id)) ;   // lo tiró uno mismo: no es una pérdida
-      else if (e.bando === yo) { this.radar?.destello(e.x, e.z, '#ffc53d'); const p = (this.perdidas ??= { t: this.reloj, n: FICHA.map(() => 0), x: e.x, z: e.z }); p.n[tipo]++; p.x = e.x; p.z = e.z; }
+      else if (e.bando === yo) { this.radar?.destello(e.x, e.z, TONO.ambar); const p = (this.perdidas ??= { t: this.reloj, n: FICHA.map(() => 0), x: e.x, z: e.z }); p.n[tipo]++; p.x = e.x; p.z = e.z; }
       else if (yo >= 0 && e.bando === 1 - yo && tipo >= UNIDADES) this.aviso('cayo', `Cayó ${FICHA[tipo].f ? 'una' : 'un'} ${FICHA[tipo].n} de ${BANDO[this.fac[e.bando]].el}`, e.x, e.z); this.sel?.murio(e.id);
-    } else if (e.q === 'aviso' && e.bando === yo) this._avisa(e);
+    } else if (e.q === 'aviso' && e.bando === yo && !P.fin) this._avisa(e);   // ya terminada, a nadie le sirve saber que un obrero no tiene campo
     else if (e.q === 'galon' && P.bando[e.id] === yo) this.aviso('galon', `${FICHA[P.tipo[e.id]].n}: subió de grado`, P.x[e.id], P.z[e.id]);
     else if (yo >= 0 && this.base) this._deBase(e);
   }
@@ -130,27 +136,29 @@ export class Hud {
     const P = this.P, m = this.mapa, c = e.clase; if (c === 'atacan' || c === 'base' || c === 'obreros') this.radar?.destello(e.x, e.z);
     if (c === 'atacan' || c === 'nohaypaso' || c === 'obreros') return this.aviso(c, null, e.x, e.z); if (c === 'base') return this.aviso(c, `Atacan ${cualEs(P, m, this.yo, e.x, e.z)}`, e.x, e.z);
     if (c === 'cupo') return this.aviso(c, P.eco[this.yo].cupo >= POB ? `No entra más gente: el tope es ${POB}` : null, e.x, e.z, () => this.entrada?.accion('construir'));
-    if (c === 'agotado') return this.aviso(c, AGOTO[P.campos[e.campo]?.clase] ?? `Se agotó un campo de ${RECURSO[e.k]}`, e.x, e.z);
-    if (c === 'sintrabajo') { const n = Math.max(1, this.sel.libres().length); return this.aviso(c, plu(n, 'obrero sin trabajo', 'obreros sin trabajo'), e.x, e.z, () => this.entrada?.accion('obrero', false)); }
+    if (c === 'agotado') return this.aviso(c, CAMPO[P.campos[e.campo]?.clase]?.agoto ?? `Se agotó un campo de ${RECURSO[e.k]}`, e.x, e.z);
+    if (c === 'sintrabajo') { const n = Math.max(1, this.sel.libres().length); return this.aviso(c, parados(n, hayCampo(P, this.yo) ? '' : masCampo(P, this.yo)), e.x, e.z, () => this.entrada?.accion('obrero', false)); }
     if (c === 'dominio') return this.aviso(c, e.corta ? (e.de === this.yo ? 'Perdiste un pueblo: se cortó tu cuenta' : 'Se les cortó la cuenta de los cinco pueblos') : e.de === this.yo ? 'Tenés los cinco pueblos: aguantalos' : `${BANDO[this.fac[e.de]].el[0].toUpperCase()}${BANDO[this.fac[e.de]].el.slice(1)} tiene los cinco pueblos: recuperá uno`, e.x, e.z, null, e.corta ? (e.de === this.yo ? 'ambar' : 'bien') : e.de === this.yo ? 'bien' : 'mal');
   }
   /** Lo que pasa en las dos bases. */
   _deBase(e) {
     const P = this.P, yo = this.yo, mia = e.bando === yo, el_ = BANDO[this.fac[1 - yo]].el, El = el_[0].toUpperCase() + el_.slice(1);
     if (e.q === 'levantado' && mia) { const f = POR[e.tipo] ?? FICHA[e.tipo]; this.aviso('levantado', `${f.n}: ${f.f ? 'lista' : 'listo'}`, e.x, e.z, () => { this.camara.va(e.x, e.z); if (this.sel.propia(e.id)) this.sel.pon([e.id]); }); }
-    else if (e.q === 'etapa') { if (mia) { this.aviso('etapa', `Llegaste a ${ETAPAS[e.et].n}. Se abre: ${lista(abre(e.et))}`); const c = this.$('.etapa'); c.classList.remove('late'); void c.offsetWidth; c.classList.add('late'); } else this.aviso('etapa', `${El} pasó a ${ETAPAS[e.et].n}`, null, null, null, 'ambar'); }
+    else if (e.q === 'etapa') { if (mia) { this.aviso('etapa', `Llegaste a ${ETAPAS[e.et].n}. Se abre: ${lista(abre(e.et))}`); const c = this.$('.etapa'); c.classList.remove('late'); void c.offsetWidth; c.classList.add('late'); } else this.aviso('etapaajena', `${El} pasó a ${ETAPAS[e.et].n}`); }
     else if (e.q === 'mejora' && mia) this.aviso('mejora', `Mejora lista: ${nombre(e.k, { mej: { [e.k]: e.nivel - 1 } })}`);
     else if (e.q === 'pueblo') { const n = puebloDe(P, this.mapa, e.id, true); if (mia) this.aviso('pueblo', `Tomaste ${n}`, e.x, e.z); else if (e.antes === yo) { this.radar?.destello(e.x, e.z); this.aviso('pueblo', `${El} te sacó ${n}`, e.x, e.z, null, 'mal'); } else this.aviso('pueblo', `${El} tomó ${n}`, e.x, e.z, null, 'ambar'); }
   }
   /** Cartelito arriba al centro. Los repetidos no se apilan: renuevan el que está. */
   aviso(clase, texto, x, z, alTocar, tono_) {
     const [t0, ic, tono0] = AVISO[clase] ?? ['', 'aviso', 'ambar'], t = texto ?? t0, caja = this.$('.avisos'), ya = performance.now(), corto = CORTOS.has(clase);
-    if (x != null && clase !== 'galon' && !LEVES.has(clase)) { const u = this.lugares[0]; if (!u || Math.hypot(u.x - x, u.z - z) > 45) this.lugares.unshift({ x, z }); else Object.assign(u, { x, z }); this.lugares.length = Math.min(4, this.lugares.length); this.turno = 0; }
+    if (x != null && clase !== 'galon' && !LEVES.has(clase)) this.marcaLugar(x, z);
     let a = this.lista.find((o) => o.clase === clase && ((clase !== 'atacan' && clase !== 'base' && clase !== 'pueblo') || Math.hypot(o.x - x, o.z - z) < 70));
     const tono = tono_ ?? tono0; if (a) { Object.assign(a, { t: ya, x, z, alTocar }); a.e.className = `aviso ${tono}`; a.e.querySelector('span').textContent = t; if (!corto) return; void a.e.offsetWidth; a.e.classList.add('late'); return; }
     a = { clase, x, z, t: ya, alTocar, e: el(`<button type="button" class="aviso ${tono}">${icono(ic)}<span></span></button>`) }; a.e.querySelector('span').textContent = t; a.e.onclick = () => { if (a.alTocar) a.alTocar(); else if (a.x != null) this.camara.va(a.x, a.z); a.e.blur(); };
     this.lista.push(a); caja.append(a.e); while (this.lista.length > 3) { const k = this.lista.findIndex((o) => LEVES.has(o.clase)); this.lista.splice(Math.max(0, k), 1)[0].e.remove(); } if (clase === 'perdida') this.sonido?.ui?.('perdida');   // si no entran, primero se van los que sólo cuentan algo. El resto los hace sonar sonido.evento
   }
+  /** Un lugar para la tecla Espacio. */
+  marcaLugar(x, z) { const u = this.lugares[0]; if (!u || Math.hypot(u.x - x, u.z - z) > 45) this.lugares.unshift({ x, z }); else Object.assign(u, { x, z }); this.lugares.length = Math.min(4, this.lugares.length); this.turno = 0; }
   /** Espacio: el último lugar; si se aprieta de nuevo enseguida, el anterior. */
   ultimoAviso() { if (!this.lugares.length) return null; const ya = performance.now(); this.turno = ya - (this.tAviso ?? -1e9) < 1600 ? ((this.turno ?? 0) + 1) % this.lugares.length : 0; this.tAviso = ya; return this.lugares[this.turno]; }
 
@@ -172,7 +180,7 @@ export class Hud {
   /** Lo que se apoya un momento sobre un campo o un pueblo sin nada en la mano: qué es, cuánto le queda y qué se puede hacer. */
   apoya(uno, campo, px, py, dt) {
     const P = this.P, k = uno >= 0 ? 'u' + uno : campo >= 0 ? 'c' + campo : ''; if (k !== this.apoyo) { this.apoyo = k; this.tApoyo = 0; } if (!k || (this.tApoyo += dt) < 0.4) return this.rotulo(null); let t = null; const obr = this.sel.obreros().length > 0;
-    if (campo >= 0) { const c = P.campos[campo], sin = c.baja?.[0] < 0; t = `${c.huerta >= 0 ? POR.huerta.n : CAMPO[c.clase]}${c.huerta >= 0 ? '' : `: queda${c.q === 1 ? '' : 'n'} ${num(c.q)} de ${RECURSO[c.k]}`}. ${c.g ?? 0} de ${c.lug} obreros.${sin && !(c.huerta >= 0) ? ` Falta un ${EDI.deposito.n} al lado para descargar.` : obr ? ' Clic derecho: juntar.' : ''}`; }
+    if (campo >= 0) { const c = P.campos[campo], sin = c.baja?.[0] < 0; t = `${c.huerta >= 0 ? POR.huerta.n : CAMPO[c.clase].n}${c.huerta >= 0 ? '' : `: queda${c.q === 1 ? '' : 'n'} ${num(c.q)} de ${RECURSO[c.k]}`}. ${c.g ?? 0} de ${c.lug} obreros.${sin && !(c.huerta >= 0) ? ` Falta un ${EDI.deposito.n} al lado para descargar.` : (c.g ?? 0) >= c.lug ? ' Está completo.' : obr ? ' Clic derecho: juntar.' : ''}`; }
     else if (TIPOS[P.tipo[uno]] === 'pueblo') { const da = this.mapa.pueblos[P.pueblos.indexOf(uno)]?.da; t = `${puebloDe(P, this.mapa, uno)}: da ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto. ${P.bando[uno] === 0 ? 'Es tuyo.' : comoSeToma(P.bando[uno]) + '.'}`; }
     else if (P.tipo[uno] >= UNIDADES && P.bando[uno] === 0 && obr && (P.obra[uno] < 1 || P.hp[uno] < P.hpMax[uno] - 0.5)) t = `Clic derecho: ${P.obra[uno] < 1 ? 'levantar' : 'reparar'}`;
     this.rotulo(t, px, py);
@@ -185,11 +193,11 @@ export class Hud {
   grupoGuardado() { this.vGr = -1; }
 
   /* ---------- reloj */
-  pausa(si = !this.pausada) { if (!this.P || this.termino || this.prueba) return; this.pausada = si; this._velocidad(); this.sonido?.ui?.('boton'); }
-  velocidad(d) { if (!this.P || this.prueba) return; const i = VELOCIDAD.indexOf(this.vel) + d; if (VELOCIDAD[i]) { this.vel = VELOCIDAD[i]; this._velocidad(); this.sonido?.ui?.('boton'); } }
+  pausa(si = !this.pausada) { if (!this.P || this.termino || this.cierre || this.prueba) return; this.pausada = si; this._velocidad(); this.sonido?.ui?.('boton'); }
+  velocidad(d) { if (!this.P || this.prueba) return; const i = VELOCIDAD.indexOf(this.vel) + d; if (VELOCIDAD[i]) { this.vel = VELOCIDAD[i]; this._velocidad(); this.sonido?.ui?.('boton'); this.aviso('velocidad', `Velocidad ×${num(this.vel * 10) / 10}`.replace('.', ',')); } }
   _velocidad() { this.raiz.classList.toggle('quieta', this.pausada); for (const b of this.raiz.querySelectorAll('.vel button')) b.setAttribute('aria-pressed', String(+b.dataset.v === this.vel)); const p = this.$('[data-a=pausa]'); p.innerHTML = icono(this.pausada ? 'sigue' : 'pausa'); p.setAttribute('aria-label', this.pausada ? 'Seguir' : 'Pausa'); p.setAttribute('aria-pressed', String(this.pausada)); }
   volumen(v) { this.aj.volumen = v; guarda.set('volumen', v); this.sonido?.volumen?.(v); this.cb.alVolumen?.(v); this.$('[data-a=sonido]').innerHTML = icono(v > 0 ? 'sonido' : 'mudo'); }
-  menu() { if (!this.P || this.termino) return; if (this.prueba) return this._hace('inicio'); this.enMenu = true; this.$('[data-v=menu] .nota').hidden = true; this._ajustes(); this._ventana('menu'); }
+  menu() { if (!this.P || this.termino || this.cierre) return; if (this.prueba) return this._hace('inicio'); this.enMenu = true; this.$('[data-v=menu] .nota').hidden = true; this._ajustes(); this._ventana('menu'); }
   teclas() { this.antesTeclas = this.raiz.dataset.ventana; if (this.P) this.enMenu = true; this._ventana('teclas'); }
   /** Dejar una partida con base muestra antes cómo venía cada uno. */
   _deja() { this.enMenu = false; this._final(true); }
@@ -206,13 +214,13 @@ export class Hud {
       if (b.dataset.n) { if (b.dataset.hay) this.entrada?.cancela(this.sel.edificio, +b.dataset.n); return; } if (b.dataset.edif) return this.sel.pon([+b.dataset.edif]);
       if (b.dataset.de) return this.entrada?.trueca(b.dataset.de, b.dataset.a2, e.shiftKey ? 5 : 1); if (b.dataset.paso) return this.guia?.va(b.dataset.paso);
       if (b.dataset.p) { const p = this.P.pueblos[+b.dataset.p]; return this.camara.va(this.P.x[p], this.P.z[p]); }
-      if (b.dataset.g) return this.entrada?.llama(+b.dataset.g);
+      if (b.dataset.g) return e.shiftKey ? this.entrada?.engrosa(+b.dataset.g) : this.entrada?.llama(+b.dataset.g);
       if (b.dataset.t) return this._tarjeta(+b.dataset.t, e.shiftKey || e.ctrlKey || e.metaKey);
       const op = b.closest('[data-op]')?.dataset.op;
       if (op) {
         const v = b.dataset.v; this.sonido?.ui?.('boton'); if (op === 'vel') { this.vel = +v; if (this.pausada) this.pausada = false; return this._velocidad(); }
-        if (op in this.aj) { this.aj[op] = v; guarda.set(op, v); return this._ajustes(); }
-        this.op[op] = op === 'tamano' || op === 'nivel' ? +v : v; if (op === 'calidad') { guarda.set(op, v); this.$('[data-v=menu] .nota').hidden = !(this.cb.alCalidad?.(v) && this.P); } if (op === 'bando') this.cb.alBando?.(v); if (this.raiz.dataset.ventana === 'menu') this._ajustes(); else this._opciones(); return;
+        if (op in this.aj) { this.aj[op] = v; guarda.set(op, v); if (op === 'consejos') this.consejos?.apaga(v === 'no'); return this._ajustes(); }
+        this.op[op] = op === 'tamano' || op === 'nivel' ? +v : v; if (op === 'nivel') guarda.set('computadora', v); if (op === 'calidad') { guarda.set(op, v); this.$('[data-v=menu] .nota').hidden = !(this.cb.alCalidad?.(v) && this.P); } if (op === 'bando') this.cb.alBando?.(v); if (this.raiz.dataset.ventana === 'menu') this._ajustes(); else this._opciones(); return;
       }
       const a = b.dataset.a; if (a) this._hace(a);
     });
@@ -220,10 +228,10 @@ export class Hud {
     this.$('.volumen').addEventListener('input', (e) => this.volumen(+e.target.value));
   }
   _hace(a) {
-    if (a === 'partida' || a === 'prueba' || a === 'mirar') return this._empieza(a); if (a === 'otra') return this._empieza(this.ultima ?? 'partida');
+    if (a === 'partida' || a === 'prueba' || a === 'mirar') return this._empieza(a); if (a === 'otra' || a === 'otronivel') { this.op.nivel = a === 'otra' ? this.jugado ?? this.op.nivel : this.ofrece; if (a === 'otronivel') guarda.set('computadora', this.ofrece); return this._empieza(this.ultima ?? 'partida'); }
     if (a === 'pausa') return this.pausa(); if (a === 'menu') return this.menu(); if (a === 'teclas') return this.teclas(); if (a === 'cierra') return this._cierra();
     if (a === 'sonido') return this.volumen(this.aj.volumen > 0 ? 0 : 0.7); if (a === 'pc') { this.sinAviso = true; return this._ventana('inicio'); }
-    if (a === 'guia') { this.guia?.cierra(); this.guia = null; return; }
+    if (a === 'guia') { this.guia?.cierra(); this.guia = null; return; } if (a === 'cierraconsejo') return this.consejos?.cierra(); if (a === 'hazconsejo') return this.consejos?.hace(); if (a === 'sinconsejos') { this.aj.consejos = 'no'; guarda.set('consejos', 'no'); return this.consejos?.apaga(true); }
     if (a === 'inicio' && this.base && this.P && !this.termino && this.enMenu) return this._deja(); if (a === 'inicio') { this.cb.alInicio?.(); return this.inicio(); } if (a === 'copiar') return this._copia(); if (a === 'completa') return this._completa();
   }
   /** Adentro de un marco el navegador puede negarla: se avisa y se sigue. */
@@ -234,15 +242,27 @@ export class Hud {
   actualiza(dt) {
     if (!this.P) return; this.reloj += dt; const P = this.P, s = this.sel;
     if (s.version !== this.vSel) { this.vSel = s.version; this._panel(true); } if ((this.tMedio -= dt) <= 0) { this.tMedio = 0.12; this._panel(false); if (this.base) this._cuentas(); if (this.eGlobo) this._globo(this.eGlobo); }
-    if ((this.tLento -= dt) <= 0) { this.tLento = 0.25; this._arriba(); this._vence(); if (this.base) this._pueblos(); } if (this.guia) { this.guia.actualiza(dt); if (this.guia.cerrada) this.guia = null; } this.radar.actualiza(dt);
-    if (this.perdidas && this.reloj - this.perdidas.t > 1.2) { const p = this.perdidas, q = p.n.map((n, t) => (n ? plu(n, FICHA[t].n.toLowerCase(), FICHA[t].pl.toLowerCase()) : 0)).filter(Boolean); this.perdidas = null; this.aviso('perdida', `Perdiste ${q.length > 1 ? q.slice(0, -1).join(', ') + ' y ' + q.at(-1) : q[0]}`, p.x, p.z); }
+    if ((this.tLento -= dt) <= 0) { this.tLento = 0.25; this._arriba(); this._vence(); if (this.base) this._pueblos(); } if (this.guia) { this.guia.actualiza(dt); if (this.guia.cerrada) this.guia = null; } if (!P.fin) this.consejos?.actualiza(dt); this.radar.actualiza(dt);
+    if (this.perdidas && this.reloj - this.perdidas.t > 1.2) { const p = this.perdidas; this.perdidas = null; this.aviso('perdida', perdiste(p.n), p.x, p.z); }
     if (this.prueba) { this.prueba.actualiza(); const f = this.prueba.falta; if (f !== this.fPrueba) { this.fPrueba = f; this.$('.probando b').textContent = this.prueba.t < 0 ? 'Calentando' : `Faltan ${f} s`; } if (this.prueba.listo) this._resultado(); return; }
-    if (P.fin && !this.termino && !this.tEspera) { this.tEspera = true; this.tFin = setTimeout(() => { this.tEspera = false; if (this.P === P) this._final(); }, 1700); }
+    if (P.fin && !this.termino) this._cierre(dt);
   }
-  _vence() { const ya = performance.now(); for (const a of [...this.lista]) if (ya - a.t > (CORTOS.has(a.clase) ? 2400 : LEVES.has(a.clase) ? 3600 : a.clase === 'etapa' ? 9000 : 5200)) { a.e.remove(); this.lista.splice(this.lista.indexOf(a), 1); } }
+  /** Se terminó. El campo sigue andando para que se vea cómo cae lo último (main.js lleva la cámara) y recién después sale el cartel. Un clic o una tecla lo adelanta. */
+  _cierre(dt) {
+    if (!this.cierre) { this.cierre = { t: 0, dura: this.P.fin.por === 'centro' ? CAE : CIERRA }; this.tFin = this.P.t; pon(this.$('.hora'), 't', mmss(this.tFin)); this.pausada = false; this._velocidad(); this.entrada?.olvida?.(); this.entrada?._modo?.(null); this.rotulo(null); this._globo(null); this.consejos?._saca(); return; }
+    const c = this.cierre; c.t += dt; this.$('.mirando').hidden = c.t < SORDO || c.dura < CAE; if (c.t >= c.dura || c.ya) this._final();
+  }
+  /** Mientras se mira el final, nada de lo que se toque llega a la partida ni al cartel: el clic entero (apretar, soltar y lo que el navegador saca de ahí) se queda acá, y lo mismo la tecla hasta que se suelta. */
+  _adelanta(e) {
+    const c = this.cierre, tecla = e.type.startsWith('key'); if (tecla && this.traga && e.code === this.traga) { if (e.type === 'keyup') this.traga = null; else if (!e.repeat) { this.traga = null; if (!c) return; } if (this.traga || e.type === 'keyup') { e.preventDefault(); e.stopImmediatePropagation(); return; } }
+    if (!c) return; if (tecla && (e.ctrlKey || e.metaKey || e.altKey || /^(F\d+|Shift|Control|Alt|Meta|AltGraph|CapsLock)$/.test(e.key))) return;
+    e.stopImmediatePropagation(); if (e.type === 'keydown') e.preventDefault(); if (c.t < SORDO) { if (e.type === 'keydown') this.traga = e.code; return; }
+    if (e.type === 'keydown') { this.traga = e.code; c.ya = true; } else if (e.type === 'mousedown') c.baja = true; else if (e.type === 'mouseup' && c.baja) setTimeout(() => { c.ya = true; });   // después del clic que sale de este soltar
+  }
+  _vence() { const ya = performance.now(); for (const a of [...this.lista]) if (ya - a.t > (CORTOS.has(a.clase) ? 2400 : LEVES.has(a.clase) ? 3600 : a.clase === 'etapa' ? 9000 : Math.max(5200, a.e.textContent.length * 90))) { a.e.remove(); this.lista.splice(this.lista.indexOf(a), 1); } }
   _arriba() {
     if (!this.base) { const c = this._cuenta(); [0, 1].forEach((b) => { const n = c[b].reduce((a, x) => a + x, 0), t = this.empezo[b].reduce((a, x) => a + x, 0) || 1, e = this.$(b ? '.suyo' : '.mio'); pon(e.querySelector('b'), 't', String(n)); pon(e.querySelector('i'), 'width', Math.round((n / t) * 100) + '%'); }); }
-    if (!this.termino) pon(this.$('.hora'), 't', mmss(this.P.t)); const f = this.$('.cps'); f.hidden = this.aj.cps !== 'si' && !this.prueba; if (!f.hidden) pon(f, 't', `${Math.round(this.motor?.medida?.fps ?? 0)} fps`);
+    if (!this.termino && !this.cierre) pon(this.$('.hora'), 't', mmss(this.P.t)); const f = this.$('.cps'); f.hidden = this.aj.cps !== 'si' && !this.prueba; if (!f.hidden) pon(f, 't', `${Math.round(this.motor?.medida?.fps ?? 0)} fps`);
   }
   /** La barra de la base: lo que hay, quién lo junta, cuánta gente, la etapa y los que están de brazos cruzados. */
   _cuentas() {
@@ -258,20 +278,22 @@ export class Hud {
   /** Los cinco pueblos con su dueño y, si alguien los tiene todos, la cuenta. */
   _pueblos(nuevo) {
     const P = this.P, c = this.$('.pueblos'); if (nuevo) c.innerHTML = VECINOS.map((p) => `<button type="button" data-p="${p}" data-globo="pueblo:${p}" aria-label="${this.mapa.pueblos[p]?.n ?? ''}"><i><u></u></i>${recurso(this.mapa.pueblos[p]?.da ?? 'c')}</button>`).join('');
-    for (const e of c.children) { const i = P.pueblos[+e.dataset.p], b = P.bando[i], de = this.fac[b] ?? '', t = b === 2 ? P.toma[i] ?? 0 : 0; if (e.dataset.fac !== de) e.dataset.fac = de; const q = t > 0 ? this.fac[P.tomaDe[i]] ?? '' : ''; if (e.dataset.toma !== q) e.dataset.toma = q; pon(e.querySelector('u'), 'height', Math.round(t * 100) + '%'); }
+    for (const e of c.children) { const i = P.pueblos[+e.dataset.p], b = P.bando[i], de = deQuien(b, this.yo), t = b === 2 ? P.toma[i] ?? 0 : 0; if (e.dataset.de !== de) e.dataset.de = de; const q = t > 0 ? deQuien(P.tomaDe[i], this.yo) : ''; if (e.dataset.toma !== q) e.dataset.toma = q; pon(e.querySelector('u'), 'height', Math.round(t * 100) + '%'); }
     const d = this.termino ? null : dominio(P), m = this.$('.dominio'); m.hidden = !d; if (!d) return; m.dataset.fac = this.fac[d.de]; m.classList.toggle('mal', d.de !== this.yo); pon(m.querySelector('span'), 't', textoDominio(d)); pon(m.querySelector('i'), 'width', d.antes ? '0%' : ((1 - d.falta / DOMINIO.aguante) * 100).toFixed(1) + '%');
   }
 
   /** El cartel que explica: arriba de lo que está abajo y al revés. */
   _globo(e) {
     const g = this.$('.globo'); this.eGlobo = e?.isConnected && e.dataset.globo ? e : null; const t = this.eGlobo && this._explica(e.dataset.globo); if (!t) { g.hidden = true; return; } pon(g, 'h', t); g.hidden = false;
-    const r = e.getBoundingClientRect(), w = g.offsetWidth, h = g.offsetHeight, x = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)), arr = r.top > innerHeight / 2; g.style.transform = `translate(${Math.round(x)}px,${Math.round(arr ? r.top - h - 8 : r.bottom + 8)}px)`;
+    const r = e.getBoundingClientRect(), w = g.offsetWidth, h = g.offsetHeight, x = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)), arr = r.top > innerHeight / 2, placa = arr ? Math.min(r.top, ...[...this.raiz.querySelectorAll('.abajo .pz')].map((p) => p.getBoundingClientRect()).filter((p) => p.width && p.top < r.bottom && p.left < x + w && p.right > x).map((p) => p.top)) : 0;   // arriba de las placas enteras que pise: si no, tapa la cola o los otros botones
+    g.style.transform = `translate(${Math.round(x)}px,${Math.round(arr ? Math.max(6, placa - h - 8) : r.bottom + 8)}px)`;
   }
   _explica(q) {
     const i = q.indexOf(':'), que = i < 0 ? q : q.slice(0, i), v = q.slice(i + 1); if (que === 't') return `<p>${v}</p>`; const P = this.P; if (!P?.eco) return ''; const b = Math.max(0, this.yo), eco = P.eco[b];
     if (que === 'k') return this.panel.ayuda(v); if (que === 'cola') { const c = P.cola[this.sel.edificio]?.[+v]; return c ? `<p><b>${nombre(c.k, eco)}</b>. Clic: cancelar, y vuelve lo pagado.</p>` : ''; }
     if (que === 'r') { const n = this.juntan?.[v] ?? 0, lo = v === 'l' ? 'lo' : 'la'; return `<h3>${RECURSO[v][0].toUpperCase() + RECURSO[v].slice(1)}</h3><p>Entran <b>${num(eco.entra[v])}</b> por minuto.<br>${n ? plu(n, `obrero ${lo} junta`, `obreros ${lo} juntan`) : `Nadie ${lo} junta`}.</p>`; }
     if (que === 'gente') return `<h3>Gente ${eco.pob} de ${eco.cupo}</h3><p>${eco.cupo >= POB ? 'Es el tope.' : `Cada ${EDI.vivienda.n} suma ${EDI.vivienda.pob} y cada ${EDI.centro.n} ${EDI.centro.pob}, hasta ${POB}.`}</p>`;
+    if (que === 'grupo') return `<p><b>Grupo ${v}</b>. Clic, o la tecla <kbd>${v}</kbd>: elegirlo. Dos veces: ir hasta ahí.</p><p>Con Mayús: sumarle lo elegido.</p>`;
     if (que === 'libres') return `<p>${this.sel.libres().length ? 'Están sin trabajo. Clic: el próximo. Con Mayús, todos juntos.' : 'Todos tus obreros están trabajando.'} <kbd>O</kbd></p>`;
     if (que === 'etapa') { const otra = P.eco[1 - b].et, v2 = abre(eco.et + 1); return `<h3>${ETAPAS[eco.et].n}</h3><p>${eco.et < ETAPAS.length - 1 ? `Sigue ${ETAPAS[eco.et + 1].n}, y abre ${lista(v2)}. Se pasa en el ${EDI.centro.n}.` : 'Es la última etapa.'}</p><p>${BANDO[this.fac[1 - b]].n}: ${ETAPAS[otra].n}.</p>`; }
     if (que === 'pueblo') { const m = this.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : de === b ? 'Es tuyo' : `Es de ${BANDO[this.fac[de]].el}`}. Da ${num(PUEBLO.da * 60)} de ${RECURSO[m.da]} por minuto.</p><p>${de === b ? '' : comoSeToma(de) + '. '}Con los cinco durante ${mmss(DOMINIO.aguante)}, ganás.</p>`; }
@@ -280,22 +302,27 @@ export class Hud {
 
   /** Panel del medio. `todo`: cambió lo elegido y se rehace; si no, sólo se refrescan los números. */
   _panel(todo) { if (todo) this._grupos(); this.panel.pinta(todo); if (todo && this.base) this._cuentas(); }
-  _grupos() { const s = this.sel, v = []; for (let k = 1; k <= 10; k++) { const n = k % 10, g = s.grupo(n); if (g.length) { const m = [...s.porTipo(g)].sort((a, b) => b[1].length - a[1].length)[0][0], ig = g.length === s.n && g.every((i) => s.ids.has(i)); v.push(`<button type="button" data-g="${n}" aria-pressed="${ig}"><kbd>${n}</kbd>${figura(FICHA[m].clave, this.fac[0])}${g.length}</button>`); } } const h = v.join(''); if (h !== this.hGr) { this.hGr = h; this.$('.grupos').innerHTML = h; } }
+  _grupos() { const s = this.sel, v = []; for (let k = 1; k <= 10; k++) { const n = k % 10, g = s.grupo(n); if (g.length) { const m = [...s.porTipo(g)].sort((a, b) => b[1].length - a[1].length)[0][0], ig = g.length === s.n && g.every((i) => s.ids.has(i)); v.push(`<button type="button" data-g="${n}" data-globo="grupo:${n}" aria-pressed="${ig}"><kbd>${n}</kbd>${figura(FICHA[m].clave, this.fac[0])}${g.length}</button>`); } } if ((s.n > 1 || s.pelea([...s.ids][0] ?? 0)) && s.n && s.bando >= 0 && s.cualGrupo() < 0 && s.numeroLibre() >= 0) v.push(`<button type="button" class="mas" data-q="grupo" data-globo="t:Hace un grupo con lo elegido. Después lo llama su número.">+ Grupo <kbd>W</kbd></button>`); const h = v.join(''); if (h !== this.hGr) { this.hGr = h; this.$('.grupos').innerHTML = h; } }
 
   /* ---------- cierres */
   _final(dejo = false) {
-    const conBase = this.$('.hoja.fin'); this.$('.hoja.simple').hidden = this.base; conBase.hidden = !this.base; this.$('[data-v=final]').classList.toggle('grandota', this.base); if (this.base) return this._finalBase(dejo);
-    this.termino = true; const P = this.P, gana = P.fin?.gana, mirar = this.modoJuego === 'mirar', q = this._cuenta(), v = this.$('[data-v=final]'), suma = (a) => a.reduce((x, y) => x + y, 0);
+    const conBase = this.$('.hoja.fin'); this.$('.hoja.simple').hidden = this.base; conBase.hidden = !this.base; this.$('[data-v=final]').classList.toggle('grandota', this.base); this.cierre = null; this.$('.mirando').hidden = true; this._ofrece(dejo); if (this.base) return this._finalBase(dejo);
+    this.termino = true; const P = this.P, gana = P.fin?.gana, mirar = this.modoJuego === 'mirar', dura = mmss(this.tFin ?? P.t), q = this._cuenta(), v = this.$('[data-v=final]'), suma = (a) => a.reduce((x, y) => x + y, 0);
     const bien = gana === 0; v.dataset.gana = mirar ? 'no' : bien ? 'si' : gana === 1 ? 'mal' : 'no'; v.querySelector('h1').textContent = mirar ? (gana == null || gana < 0 ? 'Empate' : `Ganó ${this.fac[gana] === 'EFE' ? 'el Imperio' : 'la Comuna'}`) : bien ? 'Victoria' : gana === 1 ? 'Derrota' : 'Empate';
-    const [yo, el_] = this.empezo.map(suma), qy = suma(q[0]), qe = suma(q[1]); v.querySelector('.res').textContent = mirar ? `Duró ${mmss(P.t)}.` : bien ? (qy > yo * 0.8 ? `En ${mmss(P.t)} y casi sin despeinarte.` : qy > yo * 0.25 ? `Costó, pero la Estepa es tuya. ${mmss(P.t)}.` : `Por un pelo. ${mmss(P.t)}.`) : gana === 1 ? (qe < el_ * 0.3 ? `Se la hiciste difícil hasta el final. ${mmss(P.t)}.` : `Duró ${mmss(P.t)}. Probá avanzar con A y no mandar a la gente de a poco.`) : `Nadie quedó en pie. ${mmss(P.t)}.`;
+    const [yo, el_] = this.empezo.map(suma), qy = suma(q[0]), qe = suma(q[1]); v.querySelector('.res').textContent = mirar ? `Duró ${dura}.` : bien ? (qy > yo * 0.8 ? `En ${dura} y casi sin despeinarte.` : qy > yo * 0.25 ? `Costó, pero la Estepa es tuya. ${dura}.` : `Por un pelo. ${dura}.`) : gana === 1 ? (qe < el_ * 0.3 ? `Se la hiciste difícil hasta el final. ${dura}.` : `Duró ${dura}. Probá avanzar con A y no mandar a la gente de a poco.`) : `Nadie quedó en pie. ${dura}.`;
     v.querySelector('table').innerHTML = `<thead><tr><th></th>${[0, 1].map((b) => `<th>${ESCUDO[this.fac[b]]}${BANDO[this.fac[b]].n}</th>`).join('')}</tr></thead><tbody>${FICHA.map((f, t) => (this.empezo[0][t] + this.empezo[1][t] ? `<tr><th>${f.pl}</th>${[0, 1].map((b) => `<td><b>${q[b][t]}</b> de ${this.empezo[b][t]}</td>`).join('')}</tr>` : '')).join('')}<tr class="tot"><th>En pie</th><td><b>${qy}</b> de ${yo}</td><td><b>${qe}</b> de ${el_}</td></tr></tbody>`;
     v.querySelector('.lema').textContent = mirar || (gana !== 0 && gana !== 1) ? '' : frase(this.fac[0], bien ? 'victoria' : 'derrota');
     let m = null; for (const x of this.matadores.values()) if ((mirar || x.bando === 0) && (!m || x.n > m.n)) m = x; const fm = m && FICHA[m.tipo]; v.querySelector('.brava').textContent = m ? `La unidad más brava: un ${fm.n.toLowerCase()}${BANDO[this.fac[m.bando]].apodo[fm.clave] ? ' ' + BANDO[this.fac[m.bando]].apodo[fm.clave] : ''}, con ${plu(m.n, 'baja', 'bajas')}.` : '';
     this._ventana('final'); this.sonido?.ui?.(mirar || bien ? 'gana' : 'pierde');
   }
+  /** En qué nivel se jugó, y cuál se ofrece: al que perdió, el de abajo, que es lo primero que hay que tener a mano; al que ganó, el de arriba. */
+  _ofrece(dejo) {
+    const n = this.jugado ?? this.op.nivel, mia = this.modoJuego === 'partida', gana = dejo ? null : this.P.fin?.gana, o = !mia ? 0 : gana === 1 ? n - 1 : gana === 0 ? n + 1 : 0, si = !!NIVELES[o], v = this.$('[data-v=final]'); this.ofrece = si ? o : null; if (gana === 0 && mia && this.base) guarda.set('ganada', Math.max(n, +guarda.get('ganada', 0)));
+    for (const h of v.querySelectorAll('.hoja')) { const t = h.querySelector('.nivel'), b = h.querySelector('[data-a=otronivel]'), otra = h.querySelector('[data-a=otra]'), baja = si && gana === 1; t.hidden = !mia; t.innerHTML = `Computadora en <b>${NIVELES[n] ?? ''}</b>`; b.hidden = !si; b.textContent = si ? `${gana === 1 ? 'Probar' : 'Subir a'}${gana === 1 ? ' en' : ''} ${NIVELES[o]}` : ''; otra.textContent = mia && si ? `Otra vez en ${NIVELES[n]}` : 'Otra vez'; b.classList.toggle('foco', baja); b.classList.toggle('alt', !baja); otra.classList.toggle('foco', !baja); otra.classList.toggle('alt', baja); }
+  }
   _finalBase(dejo) {
     this.termino = true; const P = this.P, gana = P.fin?.gana, v = this.$('[data-v=final]'), bien = !dejo && gana === 0, mal = !dejo && gana === 1, h = v.querySelector('.fin'), x = (c) => h.querySelector(c); v.dataset.gana = bien ? 'si' : mal ? 'mal' : 'no';
-    x('h1').textContent = bien ? 'Victoria' : mal ? 'Derrota' : dejo ? 'Hasta acá' : 'Empate'; x('.lema').textContent = bien || mal ? frase(this.fac[0], bien ? 'victoria' : 'derrota') : ''; x('.res').textContent = [porque(P, this.fac, dejo), consejo(P)].filter(Boolean).join(' ');
+    x('h1').textContent = bien ? 'Victoria' : mal ? 'Derrota' : dejo ? 'Hasta acá' : 'Empate'; x('.lema').textContent = bien || mal ? frase(this.fac[0], bien ? 'victoria' : 'derrota') : ''; x('.res').textContent = [porque(P, this.fac, dejo, dejo ? P.t : this.tFin ?? P.t), consejo(P)].filter(Boolean).join(' ');
     x('.cuentas').innerHTML = armaFinal(P, this.fac, dejo); atiende(x('.cuentas'), P, this.fac); this.rotulo(null); this._globo(null); this.$('.dominio').hidden = true; this._ventana('final'); this.sonido?.ui?.(bien ? 'gana' : mal ? 'pierde' : 'boton');
   }
   _resultado() {
@@ -322,7 +349,8 @@ const armazon = () => `
 </div>
 <div class="mandos"><span class="cps" hidden></span><div class="seg vel" data-op="vel" role="group" aria-label="Velocidad"><button type="button" data-v="0.5">×0,5</button><button type="button" data-v="1">×1</button><button type="button" data-v="2">×2</button></div><button type="button" class="ib" data-a="pausa" data-globo="t:Pausa: podés mirar y dar órdenes. <kbd>P</kbd>"></button><button type="button" class="ib" data-a="sonido" aria-label="Sonido" data-globo="t:Sonido"></button><button type="button" class="ib" data-a="completa" aria-label="Pantalla completa" data-globo="t:Pantalla completa">${icono('completa')}</button><button type="button" class="ib" data-a="teclas" aria-label="Teclas" data-globo="t:Todas las teclas. <kbd>F1</kbd>">${icono('teclas')}</button><button type="button" class="ib" data-a="menu" aria-label="Menú" data-globo="t:Menú. <kbd>Esc</kbd>">${icono('menu')}</button></div>
 <div class="centro"><p class="enpausa"><b>En pausa</b> Podés mirar y dar órdenes. <kbd>P</kbd> sigue.</p><p class="probando"><span>Prueba de rendimiento</span> <b></b><button type="button" data-a="inicio">Cancelar</button></p><p class="dominio" hidden><span></span><i></i></p><div class="avisos" role="status"></div></div>
-<aside class="guia" hidden></aside>
+<p class="mirando" hidden>Un clic o una tecla: ver cómo le fue a cada uno</p>
+<div class="costado"><aside class="guia" hidden></aside><aside class="consejo" role="status" hidden></aside></div>
 <div class="abajo">
   <div class="pz radar"><canvas aria-label="Radar del campo"></canvas></div>
   <div class="medio"><p class="modo" hidden></p><p class="dice" aria-live="off"></p><div class="grupos"></div><div class="pz elegido"></div></div>
@@ -336,7 +364,7 @@ const armazon = () => `
   <div class="elige" role="radiogroup" aria-label="Tu bando" data-op="bando">${['EFE', 'ASC'].map((f) => `<button type="button" role="radio" data-v="${f}" data-fac="${f}"><i class="foto" ${retrato(f, 2)}></i>${ESCUDO[f]}<b>${BANDO[f].n}</b></button>`).join('')}</div>
   <p class="reglas de-base">Los dos arrancan iguales: un ${EDI.centro.n}, ${OBREROS} obreros y ${CAJA.suelta.c} de comida${CAJA.suelta.c === CAJA.suelta.h ? ' y de chatarra' : ` y ${CAJA.suelta.h} de chatarra`}. Gana el que deja al otro sin ${POR.centro.pl}, o el que aguanta los cinco pueblos ${Math.round(DOMINIO.aguante / 60)} minutos.</p>
   <div class="de-arenero"><dl><dt>Por bando</dt><dd>${seg('tamano', TAMANOS.map((n) => [n, n]), 16, 'Unidades por bando')}</dd></dl><div class="tropa"></div></div>
-  <dl><dt>Computadora</dt><dd>${seg('nivel', [[1, 'Fácil'], [2, 'Normal'], [3, 'Difícil']], 2, 'Nivel de la computadora')}</dd><dt>Calidad</dt><dd>${seg('calidad', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']], 'media', 'Calidad del dibujo')}</dd></dl>
+  <dl><dt>Computadora</dt><dd>${seg('nivel', [1, 2, 3].map((n) => [n, NIVELES[n]]), 1, 'Nivel de la computadora')}</dd><dt>Calidad</dt><dd>${seg('calidad', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']], 'media', 'Calidad del dibujo')}</dd></dl>
   <button type="button" class="btn foco" data-a="partida">A la batalla</button>
   <div class="fila"><button type="button" class="btn alt" data-a="teclas">Teclas</button><button type="button" class="btn alt" data-a="prueba">Prueba de rendimiento</button></div>
   <p class="nota">La prueba pone 200 unidades, más de las que va a tener una batalla, y mide tu PC durante 40 segundos.</p>
@@ -346,12 +374,12 @@ const armazon = () => `
 <div class="velo" data-v="carga" hidden><div class="hoja chica carga"><h2>Magallanes desde arriba</h2><p>Preparando el campo</p><u><i></i></u></div></div>
 
 <div class="velo" data-v="menu" hidden><div class="hoja chica"><h2>Menú</h2>
-  <dl><dt>Calidad</dt><dd>${seg('calidad', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']], 'media', 'Calidad del dibujo')}</dd><dt>Volumen</dt><dd><input type="range" class="volumen" min="0" max="1" step="0.05" aria-label="Volumen"></dd><dt>Mover con el borde</dt><dd>${seg('borde', [['si', 'Sí'], ['no', 'No']], 'si', 'Mover la cámara con el borde de la pantalla')}</dd><dt>Dos dedos o rueda fina</dt><dd>${seg('dedos', [['auto', 'Mueve'], ['acerca', 'Acerca']], 'auto', 'Qué hacen dos dedos en el trackpad')}</dd><dt>Guía del principio</dt><dd>${seg('guia', [['si', 'Sí'], ['no', 'No']], 'si', 'Mostrar la guía al empezar una partida')}</dd><dt>Cuadros por segundo</dt><dd>${seg('cps', [['si', 'Ver'], ['no', 'No']], 'no', 'Mostrar cuadros por segundo')}</dd></dl><p class="nota" hidden>Los bordes suaves y las texturas del campo cambian en la próxima batalla.</p>
+  <dl><dt>Calidad</dt><dd>${seg('calidad', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']], 'media', 'Calidad del dibujo')}</dd><dt>Volumen</dt><dd><input type="range" class="volumen" min="0" max="1" step="0.05" aria-label="Volumen"></dd><dt>Mover con el borde</dt><dd>${seg('borde', [['si', 'Sí'], ['no', 'No']], 'si', 'Mover la cámara con el borde de la pantalla')}</dd><dt>Dos dedos o rueda fina</dt><dd>${seg('dedos', [['auto', 'Mueve'], ['acerca', 'Acerca']], 'auto', 'Qué hacen dos dedos en el trackpad')}</dd><dt>Guía del principio</dt><dd>${seg('guia', [['si', 'Sí'], ['no', 'No']], 'si', 'Mostrar la guía al empezar una partida')}</dd><dt>Consejos</dt><dd>${seg('consejos', [['si', 'Sí'], ['no', 'No']], 'si', 'Mostrar consejos durante la partida')}</dd><dt>Cuadros por segundo</dt><dd>${seg('cps', [['si', 'Ver'], ['no', 'No']], 'no', 'Mostrar cuadros por segundo')}</dd></dl><p class="nota" hidden>Los bordes suaves y las texturas del campo cambian en la próxima batalla.</p>
   <button type="button" class="btn foco" data-a="cierra">Seguir</button><div class="fila"><button type="button" class="btn alt" data-a="teclas">Teclas</button><button type="button" class="btn alt" data-a="inicio">Dejar la batalla</button></div></div></div>
 
 <div class="velo" data-v="teclas" hidden><div class="hoja ancha"><h2>Teclas</h2><div class="cols">${TECLAS.map((c) => `<div>${c.map(([t, v]) => `<section><h3>${t}</h3><table>${v.map(([k, d]) => `<tr><td>${tecla(k)}</td><td>${d}</td></tr>`).join('')}</table></section>`).join('')}</div>`).join('')}</div>
   <p class="nota">WASD no mueve la cámara a propósito: A es avanzar y S es parar, y una orden equivocada en plena pelea sale cara. Con las flechas o el borde de la pantalla la otra mano queda libre para mandar.</p><button type="button" class="btn foco" data-a="cierra">Listo</button></div></div>
 
-<div class="velo" data-v="final" hidden><div class="hoja simple"><h1></h1><p class="lema"></p><p class="res"></p><table></table><p class="brava"></p><button type="button" class="btn foco" data-a="otra">Otra vez</button><div class="fila"><button type="button" class="btn alt" data-a="inicio">Cambiar ejércitos</button></div></div><div class="hoja fin" hidden><header><h1></h1><div><p class="lema"></p><p class="res"></p></div></header><div class="cuentas"></div><div class="fila"><button type="button" class="btn alt" data-a="inicio">Volver al inicio</button><button type="button" class="btn foco" data-a="otra">Otra vez</button></div></div></div>
+<div class="velo" data-v="final" hidden><div class="hoja simple"><h1></h1><p class="lema"></p><p class="res"></p><p class="nivel"></p><table></table><p class="brava"></p><button type="button" class="btn foco" data-a="otra">Otra vez</button><button type="button" class="btn" data-a="otronivel" hidden></button><div class="fila"><button type="button" class="btn alt" data-a="inicio">Cambiar ejércitos</button></div></div><div class="hoja fin" hidden><header><h1></h1><div><p class="lema"></p><p class="res"></p><p class="nivel"></p></div></header><div class="cuentas"></div><div class="fila"><button type="button" class="btn alt" data-a="inicio">Volver al inicio</button><button type="button" class="btn foco" data-a="otra">Otra vez</button><button type="button" class="btn" data-a="otronivel" hidden></button></div></div></div>
 <div class="velo" data-v="resultado" hidden><div class="hoja media"><h2>Prueba de rendimiento</h2><div class="grande"></div><p class="res"></p><textarea readonly rows="12" aria-label="Resultado para copiar"></textarea><button type="button" class="btn foco" data-a="copiar">Copiar</button><div class="fila"><button type="button" class="btn alt" data-a="prueba">Repetir</button><button type="button" class="btn alt" data-a="inicio">Volver al inicio</button></div></div></div>
 `;

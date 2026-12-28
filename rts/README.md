@@ -22,11 +22,11 @@ La primera vez el juego elige la calidad según la placa de video. «Prueba de r
 
 ## Mandar
 
-Clic o caja para elegir; clic derecho para mover, atacar, juntar, levantar o reparar, según lo que haya abajo. Una guía de cinco pasos acompaña la primera partida.
+Clic o caja para elegir; clic derecho para mover, atacar, juntar, levantar o reparar, según lo que haya abajo. Una guía de seis pasos acompaña la primera partida, y después queda algún consejo suelto: de a uno, sólo si lo que dice se puede hacer, y nunca más cuando ya se le hizo caso. Las dos cosas se apagan ahí mismo o en el menú.
 
-- **La base**: **B** construir (cada edificio tiene su letra), **C** el Centro, **O** el próximo obrero sin trabajo, **Z** la campana (todos a resguardo). Con un edificio elegido, clic derecho pone a dónde va lo que sale; sobre un campo, los obreros nuevos van derecho a juntar.
-- **La tropa**: **Q** toda, **A** y clic para avanzar peleando, **S** para, **G** se planta en el lugar, **X** se dispersa, clic derecho arrastrando forma en línea, Mayús suma a la cola, Ctrl + número guarda un grupo.
-- **Espacio** lleva al último aviso, **P** pausa, la coma y el punto cambian la velocidad. **F1** muestra todas las teclas.
+- **La base**: **B** construir (cada edificio tiene su letra), **C** el Centro, **O** o el punto el próximo obrero sin trabajo, **Z** la campana (todos a resguardo). Con un edificio elegido, clic derecho pone a dónde va lo que sale; sobre un campo, los obreros nuevos van derecho a juntar.
+- **La tropa**: **Q** toda, **A** y clic para avanzar peleando, **S** para, **G** se planta en el lugar, **X** se dispersa, clic derecho arrastrando forma en línea, Mayús suma a la cola. **W** (o «+ Grupo») hace un grupo con lo elegido; el número lo elige, Mayús + número le suma y Ctrl + número lo arma de nuevo.
+- **Espacio** lleva al último aviso, **P** pausa, **F2** y **F3** cambian la velocidad. **F1** muestra todas las teclas.
 
 ## Probarlo
 
@@ -34,8 +34,11 @@ Clic o caja para elegir; clic derecho para mover, atacar, juntar, levantar o rep
 node pruebas/todas.mjs                       # el núcleo y el mando: unos cuatro minutos
 node pruebas/todas.mjs obreros pueblos       # sólo algunas
 node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas    # juega dist/ entero con mouse y teclado y saca capturas; necesita Playwright
+NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas --en=/tmp/armado        # lo mismo, sobre otro armado: el de `node tools/build.mjs --en /tmp/armado`
 ```
 
 `pantalla.cjs` corre cuatro partes, y se puede pedir una sola: `--partida` (con base, de los primeros obreros al primer tanque, más dos bases enormes para contar dibujos y triángulos), `--arenero`, `--rendimiento` y `--marco` (adentro de un marco cerrado, y con una carga que falla). También `--calidad=baja|media|alta`. Sin placa de video tarda cerca de media hora, y valen los dibujos, los triángulos y las imágenes, no los cuadros por segundo.
+
+Los `pruebas/efectos/*.cjs` dibujan una base o una batalla de mentira para mirarlas de cerca (`base.cjs`, `real.cjs`, `captura.cjs`) y miden el sonido sin parlantes (`oido.cjs`); cada uno dice arriba cómo se usa.
 
 Cómo está armado por dentro: `ARQUITECTURA.md`.

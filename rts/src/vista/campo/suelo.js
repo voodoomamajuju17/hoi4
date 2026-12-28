@@ -9,6 +9,11 @@ import { SOL } from '../motor.js';
  *   mezcla   qué hay en cada lugar del campo (tierra, camino, grava, sembrado);
  *   tinte    el color del pasto a lo grande, la hojarasca y la sombra de contacto.
  * Los bordes entre un suelo y otro los decide el detalle, así salen dentados y nítidos aunque la mezcla sea gruesa.
+ *
+ * Es lo que más puntos pinta, y por eso lo que más se cuida:
+ *   - mezcla y tinte son tan gruesos como la grilla: van en los vértices y por punto quedan dos lecturas, el detalle y un canal suelto para el tamaño grande;
+ *   - cada sector va en dos dibujos, `llano` (pasto y tierra, casi todo) y `lleno` (donde hay camino, sembrado, grava, sal o borde). Dan lo mismo: el llano sólo se saltea lo que ahí vale cero;
+ *   - se dibuja después de todo lo opaco: lo que tapan edificios, árboles y tropa no se pinta.
  */
 const TRAMO = 105;                                      // lado de cada sector
 export const LADO = 11;                                 // metros que cubre el detalle
@@ -68,6 +73,17 @@ export function texturaDetalle(T = 1024) {
   });
   const t = new THREE.DataTexture(out, T, T, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return t;
+}
+
+/**
+ * El canal de la tierra del detalle, solo y a 512: es lo que se lee a lo grande para romper la repetición. Son 8 cm por punto, lo que mide un píxel mirando de lejos: no hace falta la
+ * pirámide de tamaños y sale en una lectura de las simples. Al achicarlo pierde contraste; se le devuelve para que los bordes queden igual de comidos.
+ */
+function texturaGruesa(det) {
+  const { data, width: T } = det.image, n = 512, k = T / n, v = new Float32Array(n * n), d = new Uint8Array(n * n); let s0 = 0, s1 = 0;
+  for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { const x = data[(j * T + i) * 4 + 1] - 127.5; s0 += x * x; v[Math.floor(j / k) * n + Math.floor(i / k)] += x / (k * k); }
+  for (const x of v) s1 += x * x; const g = Math.sqrt(s0 / (T * T) / (s1 / (n * n))); for (let q = 0; q < d.length; q++) d[q] = Math.min(255, Math.max(0, 128 + v[q] * g));
+  const t = new THREE.DataTexture(d, n, n, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 
 /** Distancia al centro de un trigal contada de modo que sus bordes sean casi rectos: la parcela es un cuadrado de puntas redondas, apenas girado. */
@@ -139,94 +155,128 @@ export function texturaNubes() {
   const t = datos(d, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
-function material(U) {
-  const m = new THREE.MeshLambertMaterial({ dithering: true });
+/** `clase`: LLANO, LLENO o LEJOS. El marco de afuera (LEJOS) tiene la grilla cuatro veces más abierta y lee las texturas por punto. */
+function material(U, clase) {
+  const m = new THREE.MeshLambertMaterial(); m.defines = { [clase]: '' };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec2 vP; varying float vMancha; ${NUBES}`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position.xz; vNube = nube( vP ); vMancha = textureLod( tNubes, vP / 61., 0. ).r;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec2 vP; varying float vMancha; ${NUBES}
+#ifndef LEJOS
+attribute vec4 aTi, aMz; varying vec4 vTi, vMz;
+#endif`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvP = position.xz; vNube = nube( vP );
+#ifndef LLANO
+vMancha = textureLod( tNubes, vP / 61., 0. ).r;
+#endif
+#ifndef LEJOS
+vTi = aTi; vMz = aMz;
+#endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec2 vP; varying float vNube, vMancha; uniform sampler2D tDetalle, tMezcla, tTinte; uniform vec2 uCampo;`)
+varying vec2 vP; varying float vNube, vMancha; uniform sampler2D tDetalle, tGruesa; uniform vec2 uCampo;
+#ifdef LEJOS
+uniform sampler2D tMezcla, tTinte;
+#else
+varying vec4 vTi, vMz;
+#endif`)
       .replace('#include <color_fragment>', `
 {
-  vec2 g = vP / ( uCampo.y * 2. ) + .5;
-  vec4 mz = texture2D( tMezcla, g ), ti = texture2D( tTinte, g ); vec3 pasto = ti.rgb * ti.rgb;
+#ifdef LEJOS
+  vec2 g = vP / ( uCampo.y * 2. ) + .5; vec4 mz = texture2D( tMezcla, g ), ti = texture2D( tTinte, g );
+#else
+  vec4 mz = vMz, ti = vTi;
+#endif
+  vec3 pasto = ti.rgb * ti.rgb;
+#ifndef LLANO
   // ningún pasto tiene tanto azul: ahí hay sal, y el pasto de la orilla va reseco
   float ms = clamp( ( ti.b - .36 ) * 2., 0., 1. ); pasto = mix( pasto, vec3( .19, .165, .09 ), smoothstep( 0., .4, ms ) );
+#endif
   // el mismo detalle a dos tamaños y girado: la repetición no se llega a leer
-  vec4 d = texture2D( tDetalle, vP / ${LADO.toFixed(1)} ), e = texture2D( tDetalle, mat2( .803, .596, -.596, .803 ) * vP / 41.3 );
-  vec4 q = clamp( d + ( e.g - .5 ) * .7, 0., 1. );
+  vec4 d = texture2D( tDetalle, vP / ${LADO.toFixed(1)} ); float e = texture2D( tGruesa, mat2( .803, .596, -.596, .803 ) * vP / 41.3 ).r - .5;
+  vec4 q = clamp( d + e * .7, 0., 1. );
   vec3 c = pasto * mix( vec3( .4, .46, .42 ), vec3( 1.62, 1.54, 1.36 ), q.r );
   // tierra: entra por los huecos del pasto
-  float w = smoothstep( -.16, .24, mz.r + ( e.g - .5 ) * .9 - .2 - q.r * .62 );
+  float w = smoothstep( -.16, .24, mz.r + e * .9 - .2 - q.r * .62 );
   vec3 tierra = mix( vec3( .122, .094, .068 ), vec3( .285, .228, .168 ), q.g );
   c = mix( c, tierra, w * .86 );
+#ifndef LLANO
   // sembrado: rastrojo dorado en surcos
   float s = smoothstep( -.12, .12, mz.a - .3 - q.r * .4 );
   c = mix( c, mix( vec3( .2, .13, .055 ), vec3( .56, .4, .165 ), q.a ), s );
   // sal: costra blanca y cuarteada
-  float sal = smoothstep( -.1, .1, ms - .62 + ( q.g - .5 ) * .45 + ( e.g - .5 ) * .5 );
+  float sal = smoothstep( -.1, .1, ms - .62 + ( q.g - .5 ) * .45 + e * .5 );
   c = mix( c, mix( vec3( .3, .285, .25 ), vec3( .8, .79, .74 ), smoothstep( .2, .62, q.g ) ), sal * .92 );
   // camino: polvo claro, dos huellas hundidas y el lomo del medio con algo de pasto
-  float t = ( 1. - mz.g ) * 3. + ( e.g - .5 ) * .5, k = 1. - smoothstep( .78, 1.22, t + ( q.r - .5 ) * .7 );
-  float hu = exp( -pow( ( t - .47 ) * 5.2, 2. ) );
-  vec3 polvo = mix( vec3( .19, .148, .108 ), vec3( .4, .32, .235 ), q.g ) * ( 1. - hu * .3 );
+  float t = ( 1. - mz.g ) * 3. + e * .5, k = 1. - smoothstep( .78, 1.22, t + ( q.r - .5 ) * .7 ), hu = ( t - .47 ) * 5.2;
+  vec3 polvo = mix( vec3( .19, .148, .108 ), vec3( .4, .32, .235 ), q.g ) * ( 1. - exp( -hu * hu ) * .3 );
   polvo = mix( polvo, c, ( 1. - smoothstep( .06, .26, t ) ) * .5 * smoothstep( .35, .7, q.r ) );
   c = mix( c, polvo, k * .92 );
   // grava
-  float r = smoothstep( -.1, .14, mz.b + ( e.g - .5 ) * .5 - .24 - q.r * .5 ), hondo = smoothstep( .72, 1., mz.b );
+  float r = smoothstep( -.1, .14, mz.b + e * .5 - .24 - q.r * .5 ), hondo = smoothstep( .72, 1., mz.b );
   vec3 piedras = mix( vec3( .08, .07, .057 ), vec3( .45, .4, .33 ), q.b ), arena = mix( vec3( .23, .185, .13 ), vec3( .46, .385, .285 ), q.g );
   // bancos de arena de un lado, lo húmedo y algún charco del otro
-  float man = vMancha + ( e.g - .5 ) * .35, seco = step( vP.y, 0. ), charco = smoothstep( .6, .63, man ) * hondo * seco;
+  float man = vMancha + e * .35, seco = step( vP.y, 0. ), charco = smoothstep( .6, .63, man ) * hondo * seco;
   piedras = mix( piedras * mix( 1.08, .7, hondo * smoothstep( .4, .6, man ) ), arena, smoothstep( .47, .36, man ) * .85 * seco );
   c = mix( c, mix( piedras, vec3( .045, .066, .072 ) + q.b * q.b * .05, charco * .9 ), r );
   // fuera de lo que se juega se apaga
-  float f = smoothstep( -1., 15., max( abs( vP.x ), abs( vP.y ) ) - uCampo.x + ( e.g - .5 ) * 9. );
+  float f = smoothstep( -1., 15., max( abs( vP.x ), abs( vP.y ) ) - uCampo.x + e * 9. );
   c = mix( c, mix( c, vec3( dot( c, vec3( .3, .5, .2 ) ) ), .4 ) * vec3( .5, .52, .55 ), f );
+#endif
   diffuseColor.rgb = c * ti.a;
 }`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= vNube;');
   };
-  m.customProgramCacheKey = () => 'rts-suelo';
+  m.customProgramCacheKey = () => 'rts-suelo-' + clase;
   return m;
 }
+/** ¿Alcanza el dibujo llano en un punto con esta mezcla y este tinte (0 a 255)? Los topes salen de las cuentas de arriba con el ruido en su peor valor: camino < 0,39, grava < 0,06, sembrado < 0,17 y azul del pasto hasta 0,36. */
+const esLlano = (mz, ti, k) => mz[k + 1] < 99 && mz[k + 2] < 15 && mz[k + 3] < 43 && ti[k + 2] < 92;
 
 export class Suelo {
   constructor(motor, mapa, { hojas = [] } = {}) {
     const q = motor.opciones, an = Math.min(q.aniso, motor.renderer.capabilities.getMaxAnisotropy());
     this.motor = motor; this.alto = mapa.alto; this.medio = mapa.medio; this.grupo = new THREE.Group(); this.grupo.name = 'suelo'; this.piezas = [];
     const det = texturaDetalle(motor.nivel === 'baja' ? 512 : 1024); det.anisotropy = an;
-    this.U = { tDetalle: { value: det }, tNubes: { value: texturaNubes() }, uT: motor.U.uT, tMezcla: { value: texturaMezcla(mapa, q.mezcla) }, tTinte: { value: texturaTinte(mapa, 512, hojas) }, uCampo: { value: new THREE.Vector2(mapa.medio, mapa.borde) } };
-    this.mat = material(this.U);
+    this.U = { tDetalle: { value: det }, tGruesa: { value: texturaGruesa(det) }, tNubes: { value: texturaNubes() }, uT: motor.U.uT, tMezcla: { value: texturaMezcla(mapa, q.mezcla) }, tTinte: { value: texturaTinte(mapa, 512, hojas) }, uCampo: { value: new THREE.Vector2(mapa.medio, mapa.borde) } };
+    this.mats = { llano: material(this.U, 'LLANO'), lleno: material(this.U, 'LLENO'), lejos: material(this.U, 'LEJOS') };
     const { fino, grueso } = mapa.grillas, k = Math.round(TRAMO / fino.paso), n = Math.round((fino.medio * 2) / TRAMO);
-    this.indices = [this._indice(k, k, 1), this._indice(k, k, 2)];
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) this._pieza(fino, i * k, j * k, k, k, this.indices[0], true);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) this._pieza(fino, i * k, j * k, k, k, true);
     // el marco: cuatro lados y cuatro esquinas de la grilla gruesa
     const a = Math.round((mapa.borde - mapa.medio) / grueso.paso), b = grueso.n - 1 - a * 2;
-    for (const [i, j, w, h] of [[0, 0, a, a], [a, 0, b, a], [a + b, 0, a, a], [0, a, a, b], [a + b, a, a, b], [0, a + b, a, a], [a, a + b, b, a], [a + b, a + b, a, a]]) this._pieza(grueso, i, j, w, h, this._indice(w, h, 1), false);
-    this.calidad(motor.nivel); motor.escena.add(this.grupo);
+    for (const [i, j, w, h] of [[0, 0, a, a], [a, 0, b, a], [a + b, 0, a, a], [0, a, a, b], [a + b, a, a, b], [0, a + b, a, a], [a, a + b, b, a], [a + b, a + b, a, a]]) this._pieza(grueso, i, j, w, h, false);
+    motor.escena.add(this.grupo);
   }
 
-  _indice(w, h, s) {
-    const o = [], m = w + 1; for (let j = 0; j < h; j += s) for (let i = 0; i < w; i += s) { const a = j * m + i, b = a + s, c = a + m * s, d = c + s; o.push(a, c, b, b, c, d); }
+  /** Los cuadraditos de una pieza que cumplen `sirve(a, b, c, d)`, por número de vértice. */
+  _indice(w, h, sirve) {
+    const o = [], m = w + 1; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = j * m + i, b = a + 1, c = a + m, d = c + 1; if (!sirve || sirve(a, b, c, d)) o.push(a, c, b, b, c, d); }
     return new THREE.BufferAttribute((w + 1) * (h + 1) > 65535 ? Uint32Array.from(o) : Uint16Array.from(o), 1);
   }
 
-  _pieza(G, i0, j0, w, h, indice, fina) {
-    const V = (w + 1) * (h + 1), pos = new Float32Array(V * 3), nor = new Int8Array(V * 4), H = G.h, n = G.n, at = (i, j) => H[Math.min(n - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))];
+  /** Mezcla o tinte en un punto, como los leería la placa: entre los cuatro vecinos. */
+  _lee(tex, x, z, sale, k) {
+    const { data: D, width: n } = tex.image, B = this.U.uCampo.value.y, u = Math.min(n - 1, Math.max(0, ((x + B) / (B * 2)) * n - 0.5)), v = Math.min(n - 1, Math.max(0, ((z + B) / (B * 2)) * n - 0.5)), i = Math.min(n - 2, u | 0), j = Math.min(n - 2, v | 0), a = u - i, b = v - j;
+    for (let q = 0, o = (j * n + i) * 4; q < 4; q++, o++) sale[k + q] = Math.round((D[o] * (1 - a) + D[o + 4] * a) * (1 - b) + (D[o + n * 4] * (1 - a) + D[o + n * 4 + 4] * a) * b);
+  }
+
+  _pieza(G, i0, j0, w, h, fina) {
+    const V = (w + 1) * (h + 1), pos = new Float32Array(V * 3), nor = new Int8Array(V * 4), mz = new Uint8Array(V * 4), ti = new Uint8Array(V * 4), H = G.h, n = G.n, at = (i, j) => H[Math.min(n - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))], llano = new Uint8Array(V);
     let y0 = 1e9, y1 = -1e9, v = 0;
     for (let j = j0; j <= j0 + h; j++) for (let i = i0; i <= i0 + w; i++, v++) {
       const x = i * G.paso - G.medio, z = j * G.paso - G.medio, y = at(i, j); let dx = (at(i + 1, j) - at(i - 1, j)) / (2 * G.paso), dz = (at(i, j + 1) - at(i, j - 1)) / (2 * G.paso);
       // en la costura de las dos grillas, la misma cuenta de los dos lados: si no, se ve una raya de luz
       if (Math.abs(Math.max(Math.abs(x), Math.abs(z)) - this.medio) < 1) { dx = (this.alto(x + 6, z) - this.alto(x - 6, z)) / 12; dz = (this.alto(x, z + 6) - this.alto(x, z - 6)) / 12; }
       const L = 127 / Math.hypot(dx, 1, dz); pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = z; nor[v * 4] = -dx * L; nor[v * 4 + 1] = L; nor[v * 4 + 2] = -dz * L; y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      if (fina) { this._lee(this.U.tMezcla.value, x, z, mz, v * 4); this._lee(this.U.tTinte.value, x, z, ti, v * 4); llano[v] = esLlano(mz, ti, v * 4) && Math.max(Math.abs(x), Math.abs(z)) < this.medio - 6 ? 1 : 0; }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setIndex(indice);
-    const x0 = i0 * G.paso - G.medio, z0 = j0 * G.paso - G.medio, x1 = x0 + w * G.paso, z1 = z0 + h * G.paso; g.boundingBox = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
-    const m = new THREE.Mesh(g, this.mat); m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'suelo'; m.castShadow = fina && x0 < 40 && x1 > -40 && Math.abs(z0 + z1) > 100; this.grupo.add(m); this.piezas.push({ m, fina, x0, x1, z0, z1 });
+    const A = { position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nor, 4, true) }; if (fina) { A.aMz = new THREE.BufferAttribute(mz, 4, true); A.aTi = new THREE.BufferAttribute(ti, 4, true); }
+    const x0 = i0 * G.paso - G.medio, z0 = j0 * G.paso - G.medio, x1 = x0 + w * G.paso, z1 = z0 + h * G.paso, caja = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)), todo = (a, b, c, d) => llano[a] && llano[b] && llano[c] && llano[d], p = { x0, x1, z0, z1, m: [] };
+    for (const [mat, sirve] of fina ? [['llano', todo], ['lleno', (...q) => !todo(...q)]] : [['lejos', null]]) {
+      const g = new THREE.BufferGeometry(), I = this._indice(w, h, sirve); if (!I.count) continue; for (const k in A) g.setAttribute(k, A[k]); g.setIndex(I); g.boundingBox = caja; g.boundingSphere = caja.getBoundingSphere(new THREE.Sphere());
+      const m = new THREE.Mesh(g, this.mats[mat]); m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'suelo'; m.renderOrder = 1; m.castShadow = fina && x0 < 40 && x1 > -40 && Math.abs(z0 + z1) > 100; this.grupo.add(m); p.m.push(m);
+    }
+    this.piezas.push(p);
   }
 
-  calidad(c) { const i = this.indices[c === 'baja' ? 1 : 0]; for (const p of this.piezas) if (p.fina) p.m.geometry.setIndex(i); }
   /** `toca(x0, x1, z0, z1)` dice si un rectángulo entra en lo que se ve. */
-  actualiza(toca) { for (const p of this.piezas) p.m.visible = toca(p.x0, p.x1, p.z0, p.z1); }
+  actualiza(toca) { for (const p of this.piezas) { const v = toca(p.x0, p.x1, p.z0, p.z1); for (const m of p.m) m.visible = v; } }
 }

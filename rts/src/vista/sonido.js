@@ -2,7 +2,7 @@
  * El sonido de la batalla, oído desde donde mira la cámara. Las muestras se fabrican solas al construir (ver
  * son/recetas.js); acá se decide qué suena, cuánto y desde dónde.
  *
- *   const sonido = new Sonido();            // empieza a fabricar las muestras, sin pedir permiso
+ *   const sonido = new Sonido();            // empieza a fabricar las muestras, sin pedir permiso: en un segundo hay una de cada cosa y en unos cuantos, todas las variantes
  *   boton.onclick = () => sonido.arranca(); // el navegador sólo deja sonar desde un clic
  *   for (const e of P.eventos) sonido.evento(e, camara);
  *   sonido.actualiza(dt, P, camara, seleccion);   // cada cuadro: motores, viento y batalla de fondo
@@ -14,7 +14,7 @@
  */
 import { TIPOS, UNIDADES, PROYECTIL, F } from '../nucleo/datos.js';
 import { limiterCurve } from '../../../shooter/src/audio/dsp.js';
-import { hornea } from './son/recetas.js';
+import { Horno } from './son/recetas.js';
 export { FRASES, frase } from './son/frases.js';
 
 /** cupo: voces a la vez · cada: segundos entre dos arranques · db: nivel · junta: a partir de cuántas en medio segundo empieza a agacharse */
@@ -25,6 +25,12 @@ const FAMILIAS = {
   pala: { cupo: 2, cada: 0.2, db: -29, junta: 1, desde: 0.5 }, martillo: { cupo: 3, cada: 0.17, db: -29, junta: 1, desde: 0.5 }, bulto: { cupo: 2, cada: 0.3, db: -28, junta: 1, desde: 0.5 }, cimiento: { cupo: 2, cada: 0.4, db: -15, junta: 2 },
   pared: { cupo: 5, cada: 0.06, db: -11, junta: 3 }, derrumbe: { cupo: 3, cada: 0.2, db: -3, junta: 2 }, centro: { cupo: 1, cada: 1, db: 5, junta: 9 },
   ping: { cupo: 4, cada: 0.08, db: -21, junta: 3 }, pica: { cupo: 3, cada: 0.1, db: -23, junta: 3 }, explota: { cupo: 5, cada: 0.07, db: 0, junta: 2 }, cae: { cupo: 3, cada: 0.12, db: -19, junta: 2 },
+};
+/** Con qué suena una familia mientras lo suyo se está fabricando: lo primero que haya. */
+const TIROS = ['fusil_EFE', 'fusil_ASC', 'ametralla_EFE', 'ametralla_ASC'], GOLPES = ['chapazo', 'terrazo', 'pared', 'reviento', 'explota'];
+export const SUPLE = {
+  fusil: TIROS, ametralla: TIROS, canon: ['canon_EFE', 'canon_ASC', 'reviento', 'explota'], cohete: ['reviento', 'canon_EFE', 'explota'], reviento: ['explota', 'terrazo', 'canon_EFE'], chapazo: GOLPES, terrazo: GOLPES, pared: GOLPES,
+  explota: ['reviento', 'canon_EFE', 'canon_ASC'], derrumbe: ['explota', 'reviento', 'pared'], centro: ['explota', 'derrumbe', 'reviento'], cae: ['cae_EFE', 'cae_ASC'],
 };
 const CAPAS = { r_viento: -28, r_batalla: -5, r_tanque: -18, r_explorador: -20, r_tropa: -27 };      // rondas y su nivel a pleno
 /** Cada cuántos segundos, como mínimo, se repite cada aviso. */
@@ -46,7 +52,7 @@ export class Sonido {
   constructor({ ctx = null, bando = 0, hornear = true } = {}) {
     this.ctx = ctx; this.bando = bando; this.P = null; this.seleccion = null; this.M = {}; this._v = 0.8; this._oido = { x: 0, z: 0, dist: 95, rx: 1, rz: 0 };
     this._sobra = 0; this._tic = 0; this._avisos = {}; this._armado = false; this._ultUi = -1; this._ultQ = ''; this._ultBala = new Map();
-    this.listo = hornear && globalThis.OfflineAudioContext ? hornea(44100, (id, l) => { this.M[id] = l; if (id.startsWith('r_')) this._ronda(id); }).catch((e) => console.warn('Sin sonido:', e)) : Promise.resolve();
+this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l) => { this.M[id] = l; if (id.startsWith('r_')) this._ronda(id); }) : null; this.listo = this.horno?.listo.catch((e) => console.warn('Sin sonido:', e)) ?? Promise.resolve();
   }
 
   /** Desde un clic o una tecla. Se puede llamar más de una vez. */
@@ -80,7 +86,7 @@ export class Sonido {
 
   /** Larga una muestra si hay lugar en su familia; si no, la suma al fondo. */
   _suena(f, id, x, z, { en = 0, db = 0, tono = 1 } = {}) {
-    const l = this.M[id]; if (!l || !this._armado) return false;
+    if (!this._armado) return false; const l = this.M[id] ?? this._falta(id, SUPLE[f]); if (!l) return false;
     const F = FAMILIAS[f], V = this.voces[f], t = this.ctx.currentTime, cerca = this._cerca(x, z);
     V.densa = V.densa * Math.exp((V.ult - t) * 2) + 1; V.ult = t;
     if (cerca < (F.desde ?? 0.035)) return false;
@@ -96,6 +102,9 @@ export class Sonido {
     const d = Math.hypot(x - o.x, z - o.z); v.fil.frequency.setValueAtTime(lim(17000 / (1 + d / 75 + o.dist / 170), 900, 16000), cu); v.pan.pan.setValueAtTime(this._lado(x, z), cu); g.setValueAtTime(vale, cu);
     v.src = s; v.vale = vale; v.fin = cu + l[V.i].duration / r; this._sobra += cerca * 0.12; return true;
   }
+
+  /** Todavía no está hecha: se adelanta en la cola y, mientras, va la primera de `suple` que haya. */
+  _falta(id, suple = []) { this.horno?.pide(id); return this.M[suple.find((q) => this.M[q])]; }
 
   /* ---------- eventos del núcleo ---------- */
   evento(e, camara) {
@@ -145,7 +154,7 @@ export class Sonido {
     if (nombre === 'alerta' && t - (this._ultAviso ?? -9) < 1.5) return; if (AVISOS[q]) { this._avisos[q] = t; if (ALARMA.has(q)) this._ultAviso = t; }   // el tablero y el núcleo avisan lo mismo: suena una vez
     const radio = q === 'elige' || q === 'mover' || q === 'atacar'; let id = q, tono = 1;
     if (radio) { const w = de ?? this._elegida(), [v, k] = RADIO[w.tipo] ?? RADIO.fus; tono = k; id = `radio_${w.fac === 'ASC' ? 'ASC' : 'EFE'}_${q}_${v}`; }
-    const b = (this.M[id] ?? this.M.boton)?.[0]; if (!b) return;
+    const b = (this.M[id] ?? this._falta(id, ['boton']))?.[0]; if (!b) return;
     // la radio es una sola: la respuesta nueva corta la anterior
     if (radio && this._radio) { const r = this._radio; r.g.gain.setTargetAtTime(0, t, 0.006); r.s.stop(t + 0.04); this._radio = null; }
     const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = radio ? tono : q === 'victoria' || q === 'derrota' || q === 'etapa' ? 1 : az(0.985, 1.015); g.gain.value = dB(radio ? UI_DB.radio : (UI_DB[q] ?? -15) + db); s.connect(g); g.connect(this.interfaz); s.start(t); s.onended = () => g.disconnect(); if (radio) this._radio = { s, g };

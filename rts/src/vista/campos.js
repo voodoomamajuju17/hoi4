@@ -146,7 +146,7 @@ totalEmissiveRadiance += diffuseColor.rgb * claro * ( .3 + vDestello * .5 );
   m.customProgramCacheKey = () => 'rts-campo-' + clase; return m;
 }
 function sombra() {
-  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  const m = new THREE.MeshDepthMaterial({ colorWrite: false, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + PIDE).replace('#include <begin_vertex>', '#include <begin_vertex>' + GASTA); }; m.customProgramCacheKey = () => 'rts-campo-sombra'; return m;
 }
 const gris = () => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.needsUpdate = true; return t; };

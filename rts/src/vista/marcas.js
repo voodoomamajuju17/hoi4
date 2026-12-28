@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { TIPOS, UNIDADES, LADO, ALCE, F } from '../nucleo/datos.js';
 import { PUEBLO, REFUGIO } from '../nucleo/tablas.js';
 import { cifras, CIFRAS } from './fx/texturas.js';
-import { REC_COLOR, delBando } from './fx/colores.js';
+import { REC_COLOR, colorDe } from './fx/colores.js';
+import { FILO, MARCA, TONO, deQuien } from './fx/bandos.js';
 
 /** Alto de los edificios si edificios.js no lo dice, y en cuántas celdas se parte su barra de vida. */
 const PORTE = { centro: [13, 16], vivienda: [6, 5], huerta: [2, 4], deposito: [6, 6], cuartel: [6, 8], fabrica: [8, 10], arsenal: [7, 8], pista: [6, 8], nido: [4, 6], canon: [5, 8], pueblo: [8, 8] };
@@ -26,7 +27,9 @@ export const TALLE = [
   ...TIPOS.slice(8).map((k) => ({ r: LADO[k] * 1.5, alto: PORTE[k]?.[0] ?? 6, barra: Math.max(5.5, LADO[k] * 2.5), celdas: PORTE[k]?.[1] ?? 6, lado: LADO[k] * 3 })),
 ];
 const C = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
-const VERDE = C('#8cff4a'), CLARO = C('#e9ffd6'), AMBAR = C('#ffc53d'), ROJO = C('#ff5136'), CELESTE = C('#7fe6ff'), NARANJA = C('#ff9a2e');
+const VERDE = C(MARCA.propio), ROJO = C(MARCA.ajeno), CLARO = C(TONO.claro), AMBAR = C(TONO.ambar), CELESTE = C(TONO.celeste), NARANJA = C(TONO.naranja), CREMA = C(FILO), FILOS = CREMA.map((v) => v.toFixed(3)).join();
+/** En lugar de cuántas celdas tiene una barra: es de otro. Va entera y con filo claro (ver fx/bandos.js). */
+const AJENA = -1;
 const COLOR = { mover: VERDE, atacar: ROJO, avanzar: NARANJA, guardia: CELESTE, parar: AMBAR, dispersar: AMBAR, juntar: CLARO, construir: AMBAR, ayudar: CELESTE, reunion: VERDE };
 const ESTILO = { mover: 0, atacar: 1, avanzar: 2, guardia: 3, parar: 3, dispersar: 3, juntar: 0, construir: 3, ayudar: 0, reunion: 3 };
 const MAX_SUELO = 2400, MAX_CARTEL = 1024, DURA = 0.75, HERIDA = 3.2;
@@ -49,10 +52,10 @@ uniform float uT; varying vec2 vP; varying vec2 vH; varying vec4 vC; varying vec
 float raya(float d, float g){ float w = fwidth(d) + 1e-5, m = max(g, w * 1.25) * .5; return 1. - smoothstep(m - w * .5, m + w * .7, abs(d)); }
 void main(){
   float k = vK.x, a = 0., s = 0., d = length(vP); vec3 c = vC.rgb;
-  if (k < .5) {                                      // elegida: aro fino, cuatro muescas y un velo que se apaga hacia adentro
-    float r = vK.y; vec2 q = abs(vP); float e = min(q.x, q.y), m = 1. - smoothstep(-fwidth(e), fwidth(e), e - r * .02 - .02);
-    a = raya(d - r, r * .025 + .06); s = raya(d - r, r * .06 + .2) * .5;
-    a = max(a, m * (1. - smoothstep(r * 1.09, r * 1.11, d)) * step(r * .9, d));
+  if (k < .5) {                                      // elegida: aro fino, cuatro muescas y un velo que se apaga hacia adentro. La ajena (vK.w), como una mira: cortada en las diagonales y con las muescas largas
+    float r = vK.y; vec2 q = abs(vP); float e = min(q.x, q.y), m = 1. - smoothstep(-fwidth(e), fwidth(e), e - r * .02 - .02 - vK.w * r * .02), g = mix(1., smoothstep(.26, .34, abs(q.x - q.y) / r), vK.w);
+    a = raya(d - r, r * .025 + .06 + vK.w * r * .03) * g; s = raya(d - r, r * .06 + .2 + vK.w * r * .03) * .5 * g;
+    a = max(a, m * (1. - smoothstep(r * 1.09, r * 1.11, d)) * step(r * mix(.9, .62, vK.w), d));
     a += .13 * smoothstep(r * .35, r, d) * step(d, r);
     a *= 1. + vK.z * .6;
   } else if (k < 1.5) {                              // bajo el cursor: cuatro arcos
@@ -105,7 +108,7 @@ void main(){
   } else {
     // las barras de los edificios pueden ser más largas; aG.y es el renglón, contando desde el techo para arriba
     float an = floor(clamp(aV.z * ppm, 15. * uPx, (aV.z > 5.2 ? 112. : 74.) * uPx)), al = floor(clamp(ppm * .3, 4., 6.) * uPx + .5), lado = 9. * uPx;   // lado: lugar para los galones, a la izquierda
-    vT = vec2(an, al); mi = vec2(-lado - 2., -lado * .5 - 2.); ma = vec2(an + 2., al + lado * .7 + 2.); corre = vec2(-floor(an * .5), aG.y * (al + floor(3. * uPx)));
+    vT = vec2(an, al); mi = vec2(-lado - 2., -lado * .5 - 2.); ma = vec2(an + 2. * uPx, al + lado * .7 + 2.); corre = vec2(-floor(an * .5), aG.y * (al + floor(3. * uPx)));
   }
   vQ = mix(mi, ma, position.xy * .5 + .5);
   vec2 s = floor((c.xy / c.w * .5 + .5) * uRes) + vQ + corre;
@@ -123,13 +126,14 @@ void main(){
     float on = sin(p.x * 5. - uT * 5.) * .05 * p.x, y = p.y - on, t = step(0., p.x) * step(p.x, .95) * step(.52 + p.x * .22, y) * step(y, .98 - p.x * .22), b = step(-.05, p.x) * step(p.x, 1.03) * step(.46 + p.x * .22, y) * step(y, 1.04 - p.x * .22);
     float pie = length((q - vec2(0., 1.)) / vec2(3.4, 2.) / uPx); o = vec4(vec3(.01, .02, .005), max(max(borde, b) * .85, step(pie, 1.) * .7)); if (t > 0.) o = vec4(vC.rgb * (.75 + .4 * cos(p.x * 5. - uT * 5.)), 1.); if (asta > 0.) o = vec4(.9, .93, .85, 1.); o.a *= vC.a;
   } else {
-  if (vV.w > .5 && q.x > -1. && q.x < vT.x + 1. && q.y > -1. && q.y < vT.y + 1.) {
+  float filo = vV.w < 0. ? max(1., floor(uPx + .5)) : 1.;   // la de otro: sin celdas y con filo claro
+  if (abs(vV.w) > .5 && q.x > -filo && q.x < vT.x + filo && q.y > -filo && q.y < vT.y + filo) {
     float u = q.x / vT.x, cel = fract(u * vV.w), px = vV.w / vT.x;
-    vec3 c = vec3(.012, .02, .008); float a = .78;
+    vec3 c = vV.w < 0. ? vec3(${FILOS}) : vec3(.012, .02, .008); float a = vV.w < 0. ? .95 : .78;
     bool d = q.x > 0. && q.x < vT.x && q.y > 0. && q.y < vT.y;
     if (d) {
       if (u < vV.x) c = vC.rgb * mix(.62, 1.12, q.y / vT.y); else if (u < vV.y) c = vec3(1., .93, .8); else { c = vec3(.05, .06, .045); }
-      if (cel < px * max(1., uPx * .8) && u > px * .5) c *= .22;
+      if (vV.w > 0. && cel < px * max(1., uPx * .8) && u > px * .5) c *= .22;
       a = u < vV.y ? 1. : .8;
     }
     o = vec4(c, a * vC.a);
@@ -233,10 +237,10 @@ export class Marcas {
     const L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.05) return; const n = Math.ceil(L / 6), dx = (x1 - x0) / L, dz = (z1 - z0) / L, h = L / n / 2, m = this.mapa; let y0 = m.alto(x0, z0);
     for (let i = 0; i < n; i++) { const s = (i * 2 + 1) * h, y1 = m.alto(x0 + dx * (s + h), z0 + dz * (s + h)), p = (y1 - y0) / (2 * h); this._piso(x0 + dx * s, z0 + dz * s, (y0 + y1) / 2 + 0.1, dx, dz, g * 1.3 + 0.3, h, c, a, 6, g, s - h, raya, p * dx, p * dz); y0 = y1; }
   }
-  /** Marco cuadrado de medio lado `m`: cuatro esquinas gordas y los lados finitos. */
-  _marco(x, z, m, c, a, lados = 0.4) {
+  /** Marco cuadrado de medio lado `m`: cuatro esquinas gordas y los lados finitos. `raya`: los lados van cortados, que es la señal de lo ajeno. */
+  _marco(x, z, m, c, a, lados = 0.4, raya = 0) {
     const e = Math.min(m * 0.55, 3); for (const s of [1, -1]) for (const q of [1, -1]) { const X = x + s * m, Z = z + q * m; this._tramo(X + s * 0.16, Z, X - s * e, Z, 0.32, c, a); this._tramo(X, Z + q * 0.16, X, Z - q * e, 0.32, c, a); }
-    if (lados) for (const s of [1, -1]) { this._tramo(x - m + e, z + s * m, x + m - e, z + s * m, 0.1, c, a * lados); this._tramo(x + s * m, z - m + e, x + s * m, z + m - e, 0.1, c, a * lados); }
+    if (lados) for (const s of [1, -1]) { this._tramo(x - m + e, z + s * m, x + m - e, z + s * m, raya ? 0.2 : 0.1, c, a * lados, raya); this._tramo(x + s * m, z - m + e, x + s * m, z + m - e, raya ? 0.2 : 0.1, c, a * lados, raya); }
   }
   /**
    * Borde grande apoyado en el terreno, de tramos cortos: un círculo o, con `caja`, todo lo que queda a `r` metros de un cuadrado de ese medio lado (así mide el núcleo).
@@ -269,7 +273,7 @@ export class Marcas {
    */
   actualiza(alfa, seleccion, sobre = -1) {
     const ya = performance.now(), dt = Math.min(0.1, (ya - this.antes) / 1000); this.antes = ya; this.t += dt; this.uT.value = this.t % 1000; this._mide();
-    const { P, S, B, mapa } = this, t = this.t, mio = seleccion?.bando ?? 0, ids = seleccion?.ids; S.n = B.n = 0;
+    const { P, S, B, mapa } = this, t = this.t, mio = (this.mio = Math.max(0, seleccion?.bando ?? 0)), ids = seleccion?.ids; S.n = B.n = 0;
     const uno = typeof sobre === 'number' ? sobre : -1, varios = typeof sobre === 'number' ? null : sobre instanceof Set ? sobre : new Set(sobre);
     const X = (i) => P.px[i] + (P.x[i] - P.px[i]) * alfa, Z = (i) => P.pz[i] + (P.z[i] - P.pz[i]) * alfa;
     const muchas = ids?.size > 30 ? 0.75 : 0.95; if (this.conCola && ids?.size) this._cola(ids, X, Z);
@@ -287,11 +291,11 @@ export class Marcas {
       const g = P.galon[i]; if (!eleg && !en && !mira && !herida && !g) continue;
       const k = TALLE[P.tipo[i]] ?? TALLE[0], x = X(i), z = Z(i);
       if (eleg) this._aro(x, z, k.r * 1.25, VERDE, muchas, 0, k.r, en ? 1 : 0, 0);
-      else if (mira) this._aro(x, z, k.r * 1.25, ROJO, 0.9, 0, k.r, 0, 0);
+      else if (mira) this._aro(x, z, k.r * 1.25, ROJO, 0.9, 0, k.r, 0, 1);
       if (en && !eleg) this._aro(x, z, k.r * 1.45, propia ? CLARO : ROJO, 0.95, 1, k.r * 1.12, 0, 0);
       if (this.toque?.id === i && t - this.toque.t < 0.9 && ((t - this.toque.t) * 7 | 0) % 2 === 0) this._aro(x, z, k.r * 1.5, this.toque.c, 1, 0, k.r * 1.12, 1, 0);
-      const ve = eleg || en || mira || herida, suyo = this._suyo(P.bando[i]), c = !propia || f > 0.55 ? suyo : f > 0.28 ? AMBAR : NARANJA;
-      this._cartel(x, this._pies(i, x, z) + Math.min(this.unidades?.alto?.(i) ?? k.alto, k.alto) + 0.25, z, ve ? f : 0, ve ? this.hp[i] : 0, k.barra, ve ? k.celdas : 0, c, en || (eleg && (muchas > 0.8 || f < 0.999)) ? 1 : eleg ? 0.5 : 0.88, g);
+      const ve = eleg || en || mira || herida;
+      this._cartel(x, this._pies(i, x, z) + Math.min(this.unidades?.alto?.(i) ?? k.alto, k.alto) + 0.25, z, ve ? f : 0, ve ? this.hp[i] : 0, k.barra, !ve ? 0 : propia ? k.celdas : AJENA, this._vida(P.bando[i], f), en || (eleg && (muchas > 0.8 || f < 0.999)) ? 1 : eleg ? 0.5 : 0.88, g);
     }
 
     this.destinos = this.destinos.filter((d) => t - d.t < DURA);
@@ -305,13 +309,13 @@ export class Marcas {
     }
     sube(S); sube(B); this.suelo.visible = S.n > 0; this.carteles.visible = B.n > 0;
   }
-  /** Verde el Imperio, rojo la Comuna y, si pelea otra facción, el suyo. */
-  _suyo(b) { const f = this.P.bandos[b]?.fac; return f === 'EFE' ? VERDE : f === 'ASC' ? ROJO : delBando(this.P, b); }
+  /** Color de una barra de vida: la propia vira a ámbar y a naranja cuando baja; la ajena va siempre en rojo y la de nadie en arena. */
+  _vida(b, f) { return b !== this.mio || f > 0.55 ? colorDe(b, this.mio) : f > 0.28 ? AMBAR : NARANJA; }
 
   /* ---- la base */
   _edificio(i, f, mio, sel, en) {
-    const P = this.P, t = this.t, k = TALLE[P.tipo[i]], x = P.x[i], z = P.z[i], b = P.bando[i], propio = b === mio, obra = P.obra?.[i] ?? 1, eleg = sel?.edificio === i, mira = sel?.mira === i, c = P.cola?.[i]?.[0], pega = t - this.golpe[i] < HERIDA, m = k.r + 0.7, color = this._suyo(b);
-    if (eleg) this._marco(x, z, m, VERDE, 1); else if (mira) this._marco(x, z, m, b === 2 ? CLARO : ROJO, 0.95);
+    const P = this.P, t = this.t, k = TALLE[P.tipo[i]], x = P.x[i], z = P.z[i], b = P.bando[i], propio = b === mio, obra = P.obra?.[i] ?? 1, eleg = sel?.edificio === i, mira = sel?.mira === i, c = P.cola?.[i]?.[0], pega = t - this.golpe[i] < HERIDA, m = k.r + 0.7, raya = deQuien(b, mio) === 'ajeno' ? 1.3 : 0;
+    if (eleg) this._marco(x, z, m, VERDE, 1); else if (mira) this._marco(x, z, m, b === 2 ? CLARO : ROJO, 0.95, raya ? 0.8 : 0.4, raya);
     if (en && !eleg) this._marco(x, z, m + 0.5, propio ? CLARO : b === 2 ? CLARO : ROJO, 0.9, 0);
     if (this.toque?.id === i && t - this.toque.t < 0.9 && ((t - this.toque.t) * 7 | 0) % 2 === 0) this._marco(x, z, m + 1, this.toque.c, 1);
     const R = F.ran[P.tipo[i]]; if (R > 0 && F.arma[P.tipo[i]] && obra >= 1 && (eleg || mira)) this._ronda(x, z, R, 0.2, propio ? CLARO : ROJO, 0.65, 4);
@@ -319,10 +323,10 @@ export class Marcas {
     // de abajo para arriba: vida, después lo que lleva la obra o la fabricación, después los que están adentro
     const toma = P.tipo[i] === TIPOS.length - 1 ? P.toma?.[i] ?? 0 : 0, gente = propio ? P.gente?.[i] ?? 0 : 0, ve = eleg || en || mira || pega; if (!ve && obra >= 1 && !c && !(toma > 0.01) && !gente) return;
     const y = this.mapa.alto(x, z) + (this.edificios?.alto?.(i) ?? k.alto) + 0.6; let n = 0;
-    if (ve && (obra >= 1 || pega)) this._cartel(x, y, z, f, this.hp[i], k.barra, k.celdas, !propio || f > 0.55 ? color : f > 0.28 ? AMBAR : NARANJA, 1, 0, n++);
+    if (ve && (obra >= 1 || pega)) this._cartel(x, y, z, f, this.hp[i], k.barra, raya ? AJENA : k.celdas, this._vida(b, f), 1, 0, n++);
     if (obra < 1 && (propio || en || mira)) this._cartel(x, y, z, obra, obra, k.barra, 1, AMBAR, 1, 0, n++);
     else if (c && propio) this._cartel(x, y, z, Math.min(1, c.t / (c.T || 1)), 0, k.barra, 1, CELESTE, ve ? 1 : 0.8, 0, n++);
-    if (toma > 0.01) this._cartel(x, y, z, toma, toma, k.barra, 1, delBando(P, P.tomaDe[i]), 1, 0, n++);
+    if (toma > 0.01) this._cartel(x, y, z, toma, toma, k.barra, deQuien(P.tomaDe[i], mio) === 'ajeno' ? AJENA : 1, colorDe(P.tomaDe[i], mio), 1, 0, n++);
     if (gente) this._cartel(x, y, z, gente / REFUGIO.caben, 0, k.barra * 0.6, REFUGIO.caben, CLARO, ve ? 1 : 0.8, 0, n++);
   }
   /** Banderita donde se junta lo que sale, con su línea desde la pared. Si es un campo, además se le marca el borde. */
@@ -344,9 +348,12 @@ export class Marcas {
     this._cartel(c.x, y, c.z, (c.g ?? 0) / c.lug, 0, 4.4, c.lug, VERDE, 1, 0, 0); if (!sigue) return;
     this._cartel(c.x, y, c.z, c.q / (c.max || c.q), 0, 7, 1, col, 1, 0, 1); const v = Math.ceil(c.q); this._cartel(c.x, y, c.z, v, String(v).length, 0, 0, CLARO, 1, NUMERO, 21);
   }
-  /** Un pueblo que alguien está tomando: el lugar donde hay que pararse, y cuánto lleva, con el color del que lo toma. */
+  /** Un pueblo que alguien está tomando: el lugar donde hay que pararse, y cuánto lleva. Verde y entero si lo tomás vos; rojo, cortado y con filo claro (el rojo solo se pierde en el pasto para quien no lo distingue) si es el otro. */
   _tomas() {
-    const P = this.P; for (const i of P.pueblos ?? []) { const v = P.toma?.[i] ?? 0; if (v > 0.005 && P.vivo[i]) this._ronda(P.x[i], P.z[i], PUEBLO.cerca, 0.5, delBando(P, P.tomaDe[i]), 0.95, 0, v); }
+    const P = this.P; for (const i of P.pueblos ?? []) {
+      const v = P.toma?.[i] ?? 0; if (!(v > 0.005) || !P.vivo[i]) continue; const x = P.x[i], z = P.z[i], R = PUEBLO.cerca, otro = deQuien(P.tomaDe[i], this.mio) === 'ajeno';
+      this._ronda(x, z, R, 0.5, colorDe(P.tomaDe[i], this.mio), 0.95, otro ? 2.2 : 0, v); if (otro) this._ronda(x, z, R + 0.5, 0.26, CREMA, 0.95, 2.2, v);
+    }
   }
 
   /** La marca de una orden mide parecido en pantalla con la cámara cerca o lejos. */

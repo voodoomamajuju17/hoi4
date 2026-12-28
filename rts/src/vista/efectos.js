@@ -9,15 +9,14 @@
  */
 import * as THREE from 'three';
 import { TIPOS, UNIDADES, PROYECTIL } from '../nucleo/datos.js';
-import { COLORES } from './modelos.js';
 import { atlas, ruido, cifras, C } from './fx/texturas.js';
 import { Humo, Fuego, Trazas, Estelas, Pedazos, Suelo, Numeros, MARCA } from './fx/capas.js';
-import { lineal } from './fx/colores.js';
+import { deQuien } from './fx/bandos.js';
 import { AMARILLO, az, BLANCA, BRASA, brilla, CHAPA, CHISPA, CLARO, HOLLIN, HUELLA, LLAMA, NARANJA, NEGRO, POLVAREDA, POLVO, POLVO2, QUEMADO, R, TIERRA } from './fx/paleta.js';
 import { BASE } from './fx/base.js';
 
-/** Trazadoras: lima para el Imperio, roja para la Comuna y, para las demás, su color. El claro y el oscuro también las separan sin depender del tono. */
-const TRAZA = { EFE: [0.55, 1.25, 0.12], ASC: [1.4, 0.13, 0.05] }, traza = (f) => (TRAZA[f] ??= COLORES[f] === undefined ? [1.3, 0.75, 0.2] : brilla(lineal(COLORES[f]), 1.35));
+/** Trazadoras: lima las propias, rojas las ajenas, igual que las barras. El claro y el oscuro también las separan, sin depender del tono. */
+const TRAZA = { propio: [0.55, 1.25, 0.12], ajeno: [1.4, 0.13, 0.05], nadie: [1.3, 0.75, 0.2] };
 
 /** Lo que cada tipo deja al andar y al romperse. ma: medio ancho; ml: medio largo; tam: tamaño de la explosión; boca: alto de tiro si nadie lo dice. */
 const CUERPO = {
@@ -60,7 +59,7 @@ export class Efectos {
     const l = w * (1 + m); return Math.abs(e[0] * x + e[4] * y + e[8] * z + e[12]) < l && Math.abs(e[1] * x + e[5] * y + e[9] * z + e[13]) < l;
   }
   _tipo(id) { return TIPOS[this.P?.tipo?.[id]] ?? 'fus'; }
-  _color(bando) { return traza(this.P?.bandos?.[bando]?.fac ?? (bando === 1 ? 'ASC' : bando ? '' : 'EFE')); }
+  _color(bando) { return TRAZA[deQuien(bando, this.bando)]; }
 
   evento(e) {
     if (e.q === 'tiro') this._tiro(e);

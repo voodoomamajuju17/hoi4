@@ -1,11 +1,12 @@
 /**
  * Juega el juego terminado (dist/) con mouse y teclado de verdad, y mira que no falle nada.
- *   node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs [carpeta de capturas] [--partida] [--arenero] [--rendimiento] [--marco] [--calidad=baja|media|alta]
+ *   node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs [carpeta de capturas] [--partida] [--arenero] [--rendimiento] [--marco] [--calidad=baja|media|alta] [--en=carpeta]
  * Sin nombrar ninguna corre las cuatro partes: la partida con base, el arenero, la prueba de rendimiento y el juego adentro de un marco cerrado, sin red ni memoria.
+ * Con `--en`, juega lo que haya en esa carpeta en vez de dist/ (la que se le dio a `node tools/build.mjs --en`): así se prueba un armado propio sin tocar el que está puesto.
  * Sin placa los cuadros por segundo no dicen nada, pero sí valen los dibujos, los triángulos y las imágenes.
  */
 const { chromium } = require('playwright'), http = require('node:http'), fs = require('node:fs'), path = require('node:path');
-const DIST = path.resolve(__dirname, '../dist'), SALE = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('-')) ?? '/tmp/rts-pantalla'), PARTES = ['partida', 'arenero', 'rendimiento', 'marco'].filter((k, _, L) => process.argv.includes('--' + k) || !L.some((q) => process.argv.includes('--' + q))), va = (k) => PARTES.includes(k), CAL = process.argv.find((a) => a.startsWith('--calidad='))?.slice(10) ?? 'media';
+const DIST = path.resolve(process.argv.find((a) => a.startsWith('--en='))?.slice(5) || path.join(__dirname, '../dist')), SALE = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('-')) ?? '/tmp/rts-pantalla'), PARTES = ['partida', 'arenero', 'rendimiento', 'marco'].filter((k, _, L) => process.argv.includes('--' + k) || !L.some((q) => process.argv.includes('--' + q))), va = (k) => PARTES.includes(k), CAL = process.argv.find((a) => a.startsWith('--calidad='))?.slice(10) ?? 'media';
 const TOPE = { dibujos: 150, triangulos: 1.3e6 }, MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 let bien = 0, mal = 0; const dice = (si, que, extra = '') => { si ? bien++ : mal++; console.log(`${si ? '  bien' : '  MAL '}  ${que}${extra !== '' ? '  (' + extra + ')' : ''}`); return si; };
 

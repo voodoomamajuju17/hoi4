@@ -17,45 +17,56 @@ export const SOL = new THREE.Vector3(0.66, 0.6, 0.36).normalize();
 const PISO = 0.6;                                       // hasta dónde puede bajar la resolución
 const BRUMA = [0.62, 0.6, 0.53];                        // color de la niebla, ya en valores de pantalla
 
-/** Placas integradas y dibujo por programa: con ellas se arranca en baja, que igual se puede cambiar. Las Arc son Intel pero sobradas. */
-const FLOJAS = /Intel(?!.*Arc)|Radeon\(TM\) (Vega \d+ )?Graphics|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render/i;
+/**
+ * Placas con las que se arranca en baja, que igual se puede cambiar: las integradas, las de portátil más chicas y el dibujo por programa. Las Arc son Intel pero sobradas.
+ * Las de AMD dicen lo que son por cómo termina el nombre: «Vega 8 Graphics», «RX Vega 10 Graphics», «R5 Graphics», «780M» y «Radeon Graphics» a secas van adentro del procesador; «RX 6600» y «RX Vega 64», no.
+ */
+const FLOJAS = /Intel(?!.*Arc)|Radeon ?(\(TM\))? ?(((RX )?Vega \d+ |R\d |HD \d{4} )?Graphics|\d{3}M\b|R[2-7] M\d|HD \d{4}[DG]\b)|GeForce (MX|GT |\d{3}MX?\b)|Mali|Adreno|PowerVR|VideoCore|SwiftShader|llvmpipe|softpipe|SVGA3D|Basic Render/i;
+export const esFloja = (nombre) => FLOJAS.test(nombre);
 /** Qué calidad le conviene a esta máquina, por el nombre de la placa. Si el navegador no lo dice, media: la resolución se acomoda sola. */
 export function sugiere() {
   try {
     const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER));
-    g.getExtension('WEBGL_lose_context')?.loseContext(); return FLOJAS.test(n) ? 'baja' : 'media';
+    g.getExtension('WEBGL_lose_context')?.loseContext(); return esFloja(n) ? 'baja' : 'media';
   } catch { return 'media'; }
 }
 
 let parchado = false;
-/** Cambia dos trozos de three para todo lo que se dibuje: el tono y el filtro de la sombra. */
+/** Cambia cuatro trozos de three para todo lo que se dibuje: el tono, el paso a la pantalla, el grano y el filtro de la sombra. Se paga por punto: son la mitad de lo que cuesta un cuadro. */
 function parcha() {
   if (parchado) return; parchado = true;
-  const C = THREE.ShaderChunk;
-  // AgX con más contraste y color: el AgX pelado queda lavado visto desde arriba
-  C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `
+  const C = THREE.ShaderChunk, pone = (k, a, b) => { if (!C[k].includes(a)) throw new Error('three cambió: ' + k); C[k] = C[k].replace(a, b); };
+  /*
+   * AgX con más contraste y color: el AgX pelado queda lavado visto desde arriba. Es la misma cuenta que AgXToneMapping de three, con las dos primeras matrices ya multiplicadas, el
+   * polinomio anidado y las dos últimas potencias (el contraste, a la 1,3, y la curva de la pantalla, a la 1/2,4) hechas en una: x^1,3 · 1,2 pasado a sRGB es 1,055 · 1,2^(1/2,4) · x^0,5417 - 0,055.
+   * Por eso el color ya sale en valores de pantalla, y `colorspace_fragment` sólo trabaja donde no hubo tono.
+   */
+  pone('tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', `
 vec3 CustomToneMapping( vec3 color ) {
-  color = AgXToneMapping( color );
-  float l = dot( color, vec3( .2126, .7152, .0722 ) );
-  color = max( mix( vec3( l ), color, 1.14 ), 0. );
-  return clamp( pow( color, vec3( 1.3 ) ) * 1.2, 0., 1. );
+  const mat3 entra = mat3( .544812, .140419, .088817, .373797, .754108, .17886, .081381, .105397, .732315 );
+  const mat3 sale = mat3( 1.1271005818, -.1413297635, -.1413297635, -.1106066431, 1.1578237022, -.1106066431, -.0164939387, -.0164939387, 1.2519364066 );
+  color = clamp( log2( max( entra * ( color * toneMappingExposure ), 1e-10 ) ) * .06060606 + .75599576, 0., 1. );
+  color = ( ( ( ( ( 15.5 * color - 40.14 ) * color + 31.96 ) * color - 6.868 ) * color + .4298 ) * color + .1191 ) * color - .00232;
+  color = clamp( LINEAR_REC2020_TO_LINEAR_SRGB * pow( max( sale * color, 0. ), vec3( 2.2 ) ), 0., 1. );
+  color = max( mix( vec3( dot( color, vec3( .2126, .7152, .0722 ) ) ), color, 1.14 ), 0. );
+  return min( mix( 1.138268 * pow( color, vec3( .5416667 ) ) - .055, color * ( 2.0155 + color * 186. ), step( color, vec3( .0103 ) ) ), 1. );
 }`);
-  // PCF propio con bordes suaves: 4, 9 o 16 lecturas según la calidad (el de three gasta 17 siempre)
+  C.colorspace_fragment = `#ifndef TONE_MAPPING\n${C.colorspace_fragment}\n#endif`;
+  pone('dithering_pars_fragment', 'rand( gl_FragCoord.xy )', 'fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) )');   // el azar de three pide un seno por punto
+  // PCF propio con bordes suaves. La placa compara y promedia cuatro puntos en cada lectura: 1 en baja (2 x 2), 4 en media (tienda de 3 x 3) y 4 en alta (4 x 4). El de three gasta 17 siempre
+  pone('shadowmap_pars_fragment', 'uniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];', 'uniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ]; uniform highp sampler2DShadow tSombra[ 1 ];');
   const a = C.shadowmap_pars_fragment.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'), b = C.shadowmap_pars_fragment.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');
   C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, a) + `#if defined( SHADOWMAP_TYPE_PCF )
-      vec2 tx = 1. / shadowMapSize, st = shadowCoord.xy * shadowMapSize - .5, f = fract( st ), o = ( floor( st ) + .5 ) * tx;
-      #define SM(i,j) texture2DCompare( shadowMap, o + vec2( i, j ) * tx, shadowCoord.z )
+      vec2 tx = 1. / shadowMapSize, uv = shadowCoord.xy;
+      #define SM(p) texture( tSombra[ 0 ], vec3( p, shadowCoord.z ) )
       if ( shadowRadius < 1.5 ) {
-        shadow = mix( mix( SM(0,0), SM(1,0), f.x ), mix( SM(0,1), SM(1,1), f.x ), f.y );
+        shadow = SM( uv );
       } else if ( shadowRadius < 2.5 ) {
-        // tienda de 3 x 3: promedio de 4 lecturas bilineales corridas, juntando las repetidas
-        f = fract( st + .5 ); o = ( floor( st + .5 ) + .5 ) * tx;
-        vec3 wx = vec3( .5 * ( 1. - f.x ) * ( 1. - f.x ), .5 + f.x - f.x * f.x, .5 * f.x * f.x ), wy = vec3( .5 * ( 1. - f.y ) * ( 1. - f.y ), .5 + f.y - f.y * f.y, .5 * f.y * f.y );
-        shadow = wy.x * ( wx.x * SM(-1,-1) + wx.y * SM(0,-1) + wx.z * SM(1,-1) ) + wy.y * ( wx.x * SM(-1,0) + wx.y * SM(0,0) + wx.z * SM(1,0) ) + wy.z * ( wx.x * SM(-1,1) + wx.y * SM(0,1) + wx.z * SM(1,1) );
+        vec2 h = .5 * tx, k = vec2( h.x, - h.y ); shadow = .25 * ( SM( uv - h ) + SM( uv + k ) + SM( uv - k ) + SM( uv + h ) );
       } else {
-        vec4 wx = vec4( 1. - f.x, 1., 1., f.x ), wy = vec4( 1. - f.y, 1., 1., f.y ); shadow = 0.;
-        for ( int j = 0; j < 4; j ++ ) shadow += wy[ j ] * ( wx.x * SM(-1,j-1) + SM(0,j-1) + SM(1,j-1) + wx.w * SM(2,j-1) );
-        shadow /= 9.;
+        // pesos 1-f, 1, 1, f a lo ancho y a lo largo: de a dos vecinos por lectura, corrida para que cada uno pese lo suyo
+        vec2 st = uv * shadowMapSize - .5, f = fract( st ), o = ( floor( st ) + .5 ) * tx, m = 2. - f, n = 1. + f, p = o + ( 1. / m - 1. ) * tx, q = o + ( 1. + f / n ) * tx;
+        shadow = ( m.y * ( m.x * SM( p ) + n.x * SM( vec2( q.x, p.y ) ) ) + n.y * ( m.x * SM( vec2( p.x, q.y ) ) + n.x * SM( q ) ) ) / 9.;
       }
     ` + C.shadowmap_pars_fragment.slice(b);
 }
@@ -92,6 +103,10 @@ export class Motor {
 
     const sol = (this.sol = new THREE.DirectionalLight(0xffe7c8, 4.7)); sol.castShadow = true;
     sol.shadow.bias = -0.0006; sol.shadow.camera.near = 1; sol.shadow.camera.far = 460;
+    // la sombra se lee de la profundidad misma y no del color donde three la empaqueta (por eso los materiales de sombra propios van con `colorWrite: false`). El arreglo de un lugar no es adorno: three copia los uniformes de cada material, y a una textura suelta la duplicaría
+    const n = q.sombra, D = (this._hondo = new THREE.DepthTexture(n, n, THREE.UnsignedIntType)); D.compareFunction = THREE.LessEqualCompare; D.minFilter = D.magFilter = THREE.LinearFilter;
+    sol.shadow.mapSize.set(n, n); sol.shadow.map = new THREE.WebGLRenderTarget(n, n, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: D });
+    for (const k of ['lambert', 'phong', 'standard', 'physical', 'toon', 'shadow']) THREE.ShaderLib[k].uniforms.tSombra = { value: [D] };
     this.escena.add(sol, sol.target);
     this.cielo = new THREE.HemisphereLight(0xbec4cd, 0x6b6250, 1.6); this.escena.add(this.cielo);
     // ejes de la luz: los mismos que arma three con lookAt
@@ -119,7 +134,7 @@ export class Motor {
   calidad(c = this.nivel) {
     if (!CALIDADES[c]) return this.nivel;
     this.nivel = c; const q = this.opciones, s = this.sol.shadow;
-    if (s.mapSize.x !== q.sombra) { s.mapSize.set(q.sombra, q.sombra); s.map?.dispose(); s.map = null; }
+    if (s.mapSize.x !== q.sombra) { s.mapSize.set(q.sombra, q.sombra); s.map.setSize(q.sombra, q.sombra); }
     s.radius = { 4: 1, 9: 2, 16: 3 }[q.muestras]; this._luz.w = 0;
     this._reflejos(); this._sucio = true; this.escala = 1; this.alCalidad?.(c);
     return c;

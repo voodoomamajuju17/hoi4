@@ -1,6 +1,7 @@
 /**
  * Modelos del shooter -> versiones livianas para verlas desde arriba (public/unidades).
- *   node tools/modelos/convertir.mjs [EFE ASC ...] [--tipos fus,tan] [--sin-texturas]
+ *   node tools/modelos/convertir.mjs [EFE ASC ...] [--tipos fus,tan] [--sin-texturas] [--en carpeta]
+ * Con «--en» sale en otro lado y public/unidades no se toca: para comparar antes de pisar.
  * Por cada facción y tipo sale un .json (binario comprimido y en base64) con dos niveles de malla y sus poses, y por cada juego de texturas tres .webp de 512.
  */
 import fs from 'node:fs';
@@ -17,9 +18,10 @@ import { acomodar, moldes, pesar } from './desplegar.mjs';
 import { Arbol, cerrarHoja, hornear, nuevaHoja } from './hornear.mjs';
 import { marca } from './marca.mjs';
 import { apoyo } from './apoyo.mjs';
-import { CUERPO, COSAS, PINTURAS, REPOSO, armar, ropa } from './obrero.mjs';
+import { abre, quejas } from './medir.mjs';
+import { CUERPO, PINTURAS, REPOSO, armar, centrar, ropa } from './obrero.mjs';
 
-const AQUI = path.dirname(fileURLToPath(import.meta.url)), SALIDA = path.resolve(AQUI, '../../public/unidades');
+const AQUI = path.dirname(fileURLToPath(import.meta.url)), EN = process.argv.indexOf('--en'), SALIDA = EN > 0 ? path.resolve(process.argv[EN + 1]) : path.resolve(AQUI, '../../public/unidades');
 export const TODAS = ['EFE', 'ASC', 'NRE', 'FCU', 'ZJP', 'NAS', 'SHD', 'HSN', 'APF', 'ZAL'];
 export const DE = { fus: 'asalto', at: 'antitanque', exp: 'explorador', tan: 'tanque', art: 'obus', nav: 'nave', bes: 'bestia', obr: 'obrero' };
 /** Triángulos de cerca y de lejos. */
@@ -111,7 +113,7 @@ async function unidad(fac, tipo, hoja) {
   if (inf) {
     poses = await grabarSoldado(fac, obr ? CUERPO[fac] ?? 'asalto' : DE[tipo], obr ? REPOSO : null); clips = poses.clips;
     dib = (obr ? [clips.quieto.i, clips.camina.i + 5, clips.corre.i + 12, clips.carga_c.i, clips.carga_h.i, clips.carga_l.i + 8, clips.trabaja.i + 6, clips.trabaja.i + 20, clips.martilla.i, clips.martilla.i + 12, clips.muere.i + 38, clips.vuela.i + 38] : [clips.apunta.i, clips.rodilla.i, clips.corre.i, clips.corre.i + 12, clips.quieto.i, clips.muere.i + 38, clips.vuela.i + 38]).map((f) => Array.from({ length: poses.huesos }, (_, h) => { const o = (f * poses.huesos + h) * 7; return { q: poses.datos.subarray(o, o + 4), t: poses.datos.subarray(o + 4, o + 7) }; }));
-    cab = { clase: 'infanteria', partes: arr, clips, boca: poses.boca, arma: M.idx.gun };
+    cab = { clase: 'infanteria', partes: arr, clips, boca: poses.boca, arma: M.idx.gun, ...(obr && { cosas: [...cosas] }) };
   } else {
     const { L, avance } = marcha(M, P, nav), piv = (h) => (h ? M.mundo[M.idx[h]].t : [0, 0, 0]), punto = (p) => { if (typeof p === 'string') return M.mundo[M.idx[p]].t; const b = M.mundo[M.idx[p[0]]], v = qGira(b.q, p.slice(1)); return v.map((x, k) => x + b.t[k]); };
     poses = { huesos: M.huesos.length, datos: cinta(L) }; clips = { marcha: { i: 0, n: L.length, fps: 24, ciclo: true, avance } };
@@ -124,7 +126,7 @@ async function unidad(fac, tipo, hoja) {
   // qué piezas se pintan entre sí: en los vehículos, cada hueso lo suyo; en los soldados, el arma aparte y cada miembro por su lado
   const miembro = M.huesos.map((h, i) => (!inf || cosas?.has(i) ? i + (inf ? 10 : 0) : /gun|carg/.test(h.n) ? 1 : /^(ua|la)R/.test(h.n) ? 2 : /^(ua|la)L/.test(h.n) ? 3 : /R$/.test(h.n) ? 4 : /L$/.test(h.n) ? 5 : 0));
   META[tipo].forEach((m, k) => {
-    const R = reducir(entera, Math.min(m, visto), ver, { minimo: k ? 0.0012 : 0.0002 }), [x0, y0, w, h] = (LUGAR[tipo] ?? ENTERA)[k]; let area = 0; const areas = []; for (let t = 0; t < R.I.length; t += 3) { const [a, b, c] = R.I.subarray(t, t + 3), e = [0, 1, 2].map((q) => R.P[b * 3 + q] - R.P[a * 3 + q]), f = [0, 1, 2].map((q) => R.P[c * 3 + q] - R.P[a * 3 + q]); areas.push(Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]) / 2); area += areas.at(-1); }
+    const R = reducir(entera, Math.min(m, visto), ver, { minimo: k ? 0.0012 : 0.0002, queda: (h) => !inf && pt[h] >= 3 }), [x0, y0, w, h] = (LUGAR[tipo] ?? ENTERA)[k]; let area = 0; const areas = []; for (let t = 0; t < R.I.length; t += 3) { const [a, b, c] = R.I.subarray(t, t + 3), e = [0, 1, 2].map((q) => R.P[b * 3 + q] - R.P[a * 3 + q]), f = [0, 1, 2].map((q) => R.P[c * 3 + q] - R.P[a * 3 + q]); areas.push(Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]) / 2); area += areas.at(-1); }
     const celda = Math.sqrt(area / (w * h * 0.6)), Ms = moldes(R, celda, celda * Math.min(w * 0.5, h * 0.9));
     // más puntos de textura para lo que se ve desde la altura del juego
     const ve = new Float64Array(areas.length), D3 = inf ? dib : [dib[0]], nv = 8 * 2 * D3.length; visibles(R, D3.map((Z) => posar(R, Z)), inf ? undefined : (t) => (pt[R.H[R.I[t * 3] * 2]] >= 2 ? 1 : 0), { alturas: [38, 55], lados: 8, R: 360, cuenta: ve }); pesar(Ms, areas, (t) => ve[t] / nv / areas[t] / 0.42);
@@ -132,7 +134,9 @@ async function unidad(fac, tipo, hoja) {
     if (hoja) { const f = hornear(hoja, V, entera, arbol, T, { alcance: (inf ? 0.03 : 0.1) * (k ? 1.7 : 1), rincon: inf ? 0.3 : 1.1, grupo: (b) => miembro[b], marca: marca(tipo, M, pt, caja, P), fuerzaRincon: inf ? 0.75 : 0.85, mats: obr ? [{ ...T, retoca: viste }, ...PINTURAS.slice(1)] : [] }); dato.push(`${Ms.length} moldes, ${escala | 0} p/m, falla ${(f * 100).toFixed(1)} %`); }
     for (let i = 0; i < V.U.length; i++) V.U[i] /= LADO; N.push(V);
   });
+  if (obr) centrar(N, poses, [...cosas]);
   const peso = guardar(fac + '_' + tipo, { fac, tipo, tex: fac + '_' + ({ fus: 'inf', at: 'inf' }[tipo] ?? tipo), caja: caja.map((c) => c.map((v) => +v.toFixed(3))), ...cab }, N, poses);
+  const mal = quejas(abre(SALIDA, fac + '_' + tipo)); if (mal.length) { console.error('  MAL ' + mal.join('\n  MAL ')); process.exitCode = 1; }   // caños enteros y herramientas en la mano
   console.log(`${fac}_${tipo}: ${antes} -> se ven ${visto} -> ${N.map((g, k) => `${g.I.length / 3} (${g.P.length / 3} v${dato[k] ? ', ' + dato[k] : ''})`).join(' / ')} · ${M.huesos.length} huesos · ${(peso / 1024) | 0} KB · ${((performance.now() - t0) / 1000).toFixed(1)} s`);
 }
 

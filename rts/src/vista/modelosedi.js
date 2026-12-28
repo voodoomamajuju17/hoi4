@@ -108,7 +108,7 @@ export function materialesEdi(M, u, { fantasma = false, aniso = 4 } = {}) {
   };
   mat.customProgramCacheKey = () => 'edificio' + (fantasma ? '-fantasma' : '');
   if (fantasma) return { mat, tinte: U.uTinte.value };
-  const som = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  const som = new THREE.MeshDepthMaterial({ colorWrite: false, side: THREE.DoubleSide });
   som.onBeforeCompile = (sh) => { enchufa(sh, U); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vEst; varying vec3 vLoc; varying float vCorte;').replace('void main() {', 'void main() { if (vEst.x < -.5 && vLoc.y > vCorte - .03) discard;'); sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3(position), nada = vec3(0., 1., 0.); edificio(int(getIndirectIndex(gl_DrawID)), transformed, nada);'); }; som.customProgramCacheKey = () => 'edificio-sombra';
   return { mat, som };
 }
