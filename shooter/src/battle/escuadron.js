@@ -288,7 +288,7 @@ export const ESCUADRON = {
     if (b) {
       const atras = Math.cos(angDiff(b.yaw, Math.atan2(-(b.pos.x - me.pos.x), -(b.pos.z - me.pos.z)))) > 0.35 && !(b.target === me && b.lostT < 0.6), x = b.pos.x, y = b.pos.y + 1.2, z = b.pos.z;
       this.audio.play?.('impact', _w.set(x, y, z), { surface: FACCIONES[b.team].vivo ? 'flesh' : 'metal', energy: 1.3 }); this.player.addKick?.(0.02, -0.03, 0);
-      this.hurt(b, atras ? 400 : 75, me, atras ? 'Golpe por la espalda' : 'Golpe'); this.audio.ui?.('hitmarker', 1);
+      this.hurt(b, atras ? 400 : 75 * gente(me.team).cuerpo, me, atras ? 'Golpe por la espalda' : 'Golpe'); this.audio.ui?.('hitmarker', 1);
     } else { const h = P.raycast(cam.position, dir, 1.9, P.MASK.WORLD); if (h.hit) { this.audio.play?.('impact', h.point, { surface: h.surface, energy: 0.9 }); this.player.addKick?.(0.015, 0.02, 0); } }
   },
   _golpeBot(b, T) {

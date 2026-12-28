@@ -452,7 +452,7 @@ export class WarSystem {
   }
 
   _scoreKill(t, by, how, head) {
-    t.deaths++; t.descontado = !this.over && !t.unico && this.sab?.defiende !== t.team && this.tickets[t.team] > 0;
+    t.deaths++; t.descontado = !this.over && !t.unico && this.sab?.defiende !== t.team && this.tickets[t.team] > 0 && !(this.rnd() < gente(t.team).numero);
     if (t.descontado) this.tickets[t.team] = Math.max(0, this.tickets[t.team] - 1);
     for (const b of bandos()) this.sis[b].baja(t, by);
     if (by && by !== t && by.team !== t.team) {

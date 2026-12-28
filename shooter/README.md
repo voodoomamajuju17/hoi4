@@ -358,7 +358,7 @@ Los vehículos y la tropa de cada facción tienen lo suyo, sacado de las doctrin
 | Unión | Dividendo: cada cara absorbe el primer golpe fuerte; tarda más en volver | Cobrador: ametralladora más pesada | Mejor equipo y recarga rápida; tarda más en volver |
 | Alta Mar | Rompeolas: cruza el agua; liviano | Cangrejo: cruza el agua | No pierde paso en el agua |
 | Reino Celeste | Rumi Ñahui: sube sin perder velocidad, tiro casi recto; poca chapa | Chasqui: sube a fondo | Rápida, y más en subida |
-| Directorio | Represa: el frente más grueso; lento y blando de atrás | Compuerta: lenta y dura | Aguanta menos y vuelve antes |
+| Directorio | Represa: el frente más grueso; lento y blando de atrás | Compuerta: lenta y dura | Aguanta menos, vuelve antes y una de cada doce bajas no gasta refuerzos |
 | Pueblos Africanos | Kifaru: vuelve pronto, se arregla en la mitad del tiempo y embiste | Duma: el más rápido, frágil, vuelve pronto | Antitanques que recargan antes y apuntan mejor |
 | Roma | Legionario: costados duros y orugas protegidas; lento | Cursus: anda igual con una rueda rota | Aguanta más, camina más despacio, pega fuerte de cerca |
 | Shogunato | Kabuto: frente muy duro y arranque rápido; el motor es de papel | Kitsune: lo ven tarde | Rápida y de reflejos cortos |
@@ -367,7 +367,7 @@ Los vehículos y la tropa de cada facción tienen lo suyo, sacado de las doctrin
 | Amazonia del Coronel | Mapinguari: cruza el agua y dobla en poco lugar | Bugre: cruza el agua | Desaparece en el follaje |
 | Eurasia de los Atamanes | Reaktor: pega fuerte, y al reventar lastima a todos alrededor | Orda 08: más chapa que motor | Aguanta y apunta peor |
 | El Néyed | Pozo Negro: larga humo cuando le pegan | Yamal: duro | Lenta y dura |
-| Principados del Raj | Hathi: enorme, de chapa fina | Mototaxi artillado: dura poco y vuelve enseguida | Frágil, vuelve enseguida |
+| Principados del Raj | Hathi: enorme, de chapa fina | Mototaxi artillado: dura poco y vuelve enseguida | Frágil, vuelve enseguida y una de cada siete bajas no gasta refuerzos |
 
 Las naves, los aviones y las armas fijas también cambian un poco: el Directorio tira el obús más seguido, la Comuna tiene el antiaéreo más rápido, el Reino Celeste la mejor aviación.
 
