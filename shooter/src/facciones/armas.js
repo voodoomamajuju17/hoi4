@@ -38,19 +38,19 @@ export const ARMAS = {
   NRE: {
     n: 'Pilum', d: 'Balas pesadas que se clavan como un pilum: frenan al que las recibe. Pega más, tira más lento y patea.',
     c: 'El pilum de Roma frena: al que le dan camina a media marcha. No cruces a campo abierto delante de una centuria.',
-    x: { damage: 1.12, rpm: 0.86, recoil: 1.15, muzzleVelocity: 0.92 }, clava: { k: 0.55, dura: 1.3 }, luz: [1, 0.62, 0.16],
+    x: { damage: 1.07, rpm: 0.86, recoil: 1.15, muzzleVelocity: 0.92 }, clava: { k: 0.55, dura: 1.3 }, luz: [1, 0.62, 0.16],
     tono: { level: 1.05, bodyF: 0.8, bodyF2: 0.85, bodyDecay: 1.25, subDecay: 1.4, crackF: 0.88, tailDecay: 1.25, mechPartials: 0.85 },
   },
   FCU: {
     n: 'Arma de riel', d: 'El tiro llega derecho y en el acto, atraviesa paredes finas y al que tenga adelante, y le pega al de atrás. Cada tiro hace algo menos de daño.',
     c: 'El riel de la Unión atraviesa: ponerse uno detrás del otro contra ellos sale caro.',
-    x: { damage: 0.95, muzzleVelocity: 1.9, penetration: 2.1, dropoff: 1.1 }, atraviesa: 0.65, recto: true, rayo: true, luz: [0.25, 0.85, 1],
+    x: { damage: 0.98, muzzleVelocity: 1.9, penetration: 2.1, dropoff: 1.1 }, atraviesa: 0.65, recto: true, rayo: true, luz: [0.25, 0.85, 1],
     tono: { bodyF: 1.9, bodyDecay: 0.7, crackF: 1.65, crackQ: 2, crackDecay: 0.85, midF: 1.4, tailDecay: 0.8, mechLevel: 0.5, mechPartials: 1.5 },
   },
   NAS: {
     n: 'Pulsos de sol', d: 'Tira luz concentrada: casi no patea y no pierde fuerza con la distancia. Si dejás de tirar se carga sola, rápido de día y despacio de noche. El humo la apaga.',
     c: 'Los fusiles del Reino se cargan con el sol. De noche o bajo techo rinden menos, y el humo les corta el rayo.',
-    x: { damage: 0.9, muzzleVelocity: 2.2, dropoff: 9, recoil: 0.6 }, sol: { espera: 1.1, llena: 5 }, recto: true, rayo: true, luz: [1, 0.86, 0.36],
+    x: { damage: 0.96, muzzleVelocity: 2.2, dropoff: 9, recoil: 0.6 }, sol: { espera: 1.1, llena: 5 }, recto: true, rayo: true, luz: [1, 0.86, 0.36],
     tono: { level: 0.9, bodyF: 2.4, bodyF2: 1.5, bodyDecay: 0.8, subDecay: 0.6, crackF: 1.8, crackQ: 1.7, crackDecay: 0.6, tailDecay: 0.55, mechLevel: 0.2, mechPartials: 1.8 },
   },
   SHD: {
@@ -62,25 +62,25 @@ export const ARMAS = {
   HSN: {
     n: 'Bala que pica', d: 'Munición de abordaje: pica en chapa, hormigón y piedra, y sigue hacia el enemigo que tenga cerca. Sirve para pegar a la vuelta de la esquina.',
     c: 'Las balas de Alta Mar pican en las paredes. Contra ellos no te pegues al hormigón: asomate desde el pasto o la tierra.',
-    x: { damage: 1.02, muzzleVelocity: 0.95 }, rebota: 0.7, luz: [0.3, 0.95, 0.9],
+    x: { damage: 0.98, muzzleVelocity: 0.95 }, rebota: 0.6, luz: [0.3, 0.95, 0.9],
     tono: { bodyF: 0.92, crackF: 0.9, tailDecay: 1.45, tailF: 0.85, mechLevel: 1.2, mechPartials: 1.15 },
   },
   APF: {
     n: 'Cargadores encintados', d: 'Dos cargadores unidos con cinta: una recarga de cada dos es dar vuelta la mano. Aguanta cualquier trato.',
     c: 'La Federación lleva los cargadores encintados de a dos: no cuentes con que estén recargando.',
-    x: { damage: 1.02, reload: 0.95 }, cinta: 0.4, luz: [1, 0.72, 0.12],
+    x: { damage: 1.05, reload: 0.95 }, cinta: 0.4, luz: [1, 0.72, 0.12],
     tono: { bodyF: 0.94, crackF: 0.84, crackDecay: 1.15, midF: 0.9, tailDecay: 1.1, mechLevel: 1.35, mechPartials: 0.88 },
   },
   ZJP: {
     n: 'Primer corte', d: 'El primer tiro después de una pausa sale derecho y pega mucho más. Los que siguen, un poco menos. Desenfunda enseguida.',
     c: 'El Shogunato pelea de un solo golpe: el primer tiro es el que mata. Si lo aguantaste, es tu turno.',
-    x: { damage: 0.95, drawTime: 0.65, adsTime: 0.92 }, corte: { espera: 0.85, k: 1.7, lento: 1.22 }, luz: [1, 0.2, 0.32],
+    x: { damage: 0.93, drawTime: 0.65, adsTime: 0.92 }, corte: { espera: 0.85, k: 1.58, lento: 1.22 }, luz: [1, 0.2, 0.32],
     tono: { crackF: 1.35, crackQ: 1.6, crackDecay: 0.75, bodyDecay: 0.85, tailDecay: 0.85, mechLevel: 1.5, mechPartials: 1.6 },
   },
   ZAL: {
     n: 'Remaches', d: 'Remaches hechos a martillo: al que le dan le rompen la mira y apunta mal por unos segundos. Contra máquinas y chapa liviana pegan el doble. Lenta.',
     c: 'Los remaches de Albión rompen miras: si te dan, tirá de cerca o esperá a que se te pase.',
-    x: { damage: 1.1, rpm: 0.86, recoil: 1.1 }, rompe: { k: 1.45, dura: 2.4 }, veh: 2, luz: [1, 0.48, 0.14],
+    x: { damage: 1.15, rpm: 0.86, recoil: 1.1 }, rompe: { k: 1.45, dura: 2.4 }, veh: 2, luz: [1, 0.48, 0.14],
     tono: { level: 1.04, bodyF: 0.78, crackF: 0.75, crackDecay: 1.2, midF: 0.85, tailDecay: 1.3, mechLevel: 1.5, mechPartials: 0.72 },
   },
   /* ---- tierras libres: hechas con lo que hay. Cada tanto se traban */
