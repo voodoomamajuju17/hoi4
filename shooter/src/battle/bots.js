@@ -7,6 +7,7 @@ import { artillero, acompanante, subirse } from './puestos.js';
 import { formar } from './escuadron.js';
 import { FACCIONES, other } from '../facciones/index.js';
 import { gente } from '../facciones/unidades.js';
+import { armaDe } from '../facciones/armas.js';
 
 /**
  * Cerebro de los bots. Se piensa a baja frecuencia (objetivo, blanco) y se
@@ -59,7 +60,7 @@ export class Bot {
     this.target = null; this.seenT = 0; this.lostT = 9; this.burst = 0; this.cd = 0.5; this.reloadT = 0; this.mag = 30; this.tira = 0;
     this.stuck = 0; this.crouched = false; this.rocketCd = 2 + w.rnd() * 4; this.nadeCd = 6 + w.rnd() * 14; this.strafe = 0; this.strafeT = 0;
     this.lastPos = { x, z }; this.regenT = 0; this.spotted = 0; this.quiere = null; this.puestoT = w.time + 4;
-    this.traba = this.finoT = this.medT = this.quiso = this.supr = 0; this.medX = x; this.medZ = z; this.cub = this.peligro = this.rodea = null; this.asiento = 0; this.taller = false; this.lane = undefined; this.wander.t = 0; this.fuego = 0;
+    this.traba = this.finoT = this.medT = this.quiso = this.supr = 0; this.medX = x; this.medZ = z; this.cub = this.peligro = this.rodea = null; this.asiento = 0; this.taller = false; this.lane = undefined; this.wander.t = 0; this.fuego = 0; w._sanaArma(this); this.caud = 0; this.vuelta = true;
     this.caido = this.auxilia = this.subeA = this.form = null; this.golT = 0.5; this.golD = this.cuelga = 0; this.esperaJ = 0; this.curaT = 0;
     this.view.reset();
     this.view.mesh.visible = true;
@@ -324,19 +325,27 @@ export class Bot {
       this.lanza('granada', this.aim.x, this.aim.y, this.aim.z);
       return;
     }
-    if (this.mag <= 0 && this.reloadT <= 0) { this.reloadT = (this.cls === 'apoyo' ? 3.6 : 2.3) * gente(this.team).recarga; return; }
+    const R = armaDe(this.team), X = R.x, lleno = this.cls === 'apoyo' ? 80 : this.cls === 'tirador' ? 5 : 30, callado = w.time - (this.tiroT ?? -9);
+    if (R.sol && callado > R.sol.espera && this.mag < lleno && this.reloadT <= 0) this.mag = Math.min(lleno, this.mag + (dt * lleno * w.sol) / R.sol.llena);
+    if (this.mag < 1 && this.reloadT <= 0) {
+      this.reloadT = (this.cls === 'apoyo' ? 3.6 : 2.3) * gente(this.team).recarga * (X.reload ?? 1) * (R.cinta && this.vuelta ? R.cinta : 1) / (R.sol ? 0.5 + w.sol : 1); this.vuelta = !this.vuelta; return;
+    }
     // lo perdió de vista: el de apoyo y el de asalto siguen batiendo el lugar para que no se asome
     const ciego = this.lostT > 0.55;
     if (this.lostT > (this.cls === 'apoyo' ? 2.8 : this.cls === 'asalto' ? 1.5 : 0.55) || (ciego ? Math.abs(da) > 0.1 || this.crouched || T.isVehicle : !ready) || this.cd > 0 || this.reloadT > 0 || this.sprinting) return;
     if (T.isVehicle && T.pesado) return;
-    if (this.burst <= 0) { this.burst = gun.burst[0] + ((w.rnd() * (gun.burst[1] - gun.burst[0] + 1)) | 0); if (this.cls !== 'tirador') this.burst = Math.max(2, Math.round(this.burst * (dT < 16 ? 1.5 : dT > 60 ? 0.7 : 1))); w.ruido(this.pos, this.team, 62); }
+    if (this.burst <= 0) { this.burst = gun.burst[0] + ((w.rnd() * (gun.burst[1] - gun.burst[0] + 1)) | 0); if (this.cls !== 'tirador') this.burst = Math.max(2, Math.round(this.burst * (dT < 16 ? 1.5 : dT > 60 ? 0.7 : 1))); w.ruido(this.pos, this.team, 62 * (R.mudo ?? 1)); }
+    if (R.traba && w.rnd() < R.traba) { this.burst = 0; this.cd = 1.2; w._ruidoTraba(this); return; }
+    const corte = R.corte && callado >= R.corte.espera; let prisa = X.rpm ?? 1, k = 1;
+    if (corte) k = this.cls === 'tirador' ? R.corte.lento : R.corte.k;
+    if (R.caudal) { if (callado > 1.4) this.caud = 0; const q = Math.min(1, this.caud++ / R.caudal.tiros); prisa *= lerp(R.caudal.de, R.caudal.a, q); k = -q; }
     this.burst--; this.mag--; this.tiroT = w.time;
-    this.cd = this.burst > 0 ? 60 / gun.rpm : lerp(gun.pause[0], gun.pause[1], w.rnd()) * (dT > 60 ? 1.25 : dT < 16 ? 0.7 : 1);
+    this.cd = this.burst > 0 ? 60 / (gun.rpm * prisa) : lerp(gun.pause[0], gun.pause[1], w.rnd()) * (dT > 60 ? 1.25 : dT < 16 ? 0.7 : 1) / (this.cls === 'tirador' ? prisa : 1);
     // error: baja con el tiempo de puntería, sube con la velocidad del blanco y la propia
     this.eye(_a);
     const tv = Math.hypot(T.vel.x, T.vel.z), mv = Math.hypot(this.vel.x, this.vel.z);
     let s = sk.sigma * gun.k * lerp(1.5, 0.75, clamp01(this.seenT / 2.2)) * (1 + tv * 0.09 + mv * 0.08) * (this.crouched ? 0.8 : 1) * (1 + over * 0.9) * (1 + this.supr * 0.7) * (ciego ? 1.7 : 1);
-    s *= w.sis[this.team].pulso * gente(this.team).pulso;
+    s *= w.sis[this.team].pulso * gente(this.team).pulso * w._pulsoArma(this, R) * (X.spread ?? 1) * (corte ? 0.5 : k < 0 ? 1 + R.caudal.cierra * k : 1); if (k <= 0) k = 1;
     if (T.isPlayer) s *= 1.18;
     if (this.vet) s *= 1 - 0.09 * this.vet;
     const g = () => (w.rnd() + w.rnd() + w.rnd() - 1.5) * 1.15;
@@ -344,7 +353,7 @@ export class Bot {
     const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw), e1 = g() * s, e2 = g() * s * 0.75;
     _b.x += rx * e1; _b.z += rz * e1; _b.y += e2; _b.normalize();
     this.view.kick = 1; this.view.culata = { tirador: 2.1, apoyo: 0.8, antitanque: 0.7 }[this.cls] ?? 1;
-    w.bullet({ origin: _a, dir: _b, dmg: gun.dmg * sk.dmg, range: gun.range * 1.6, shooter: this, team: this.team, bot: this, weapon: w.gunName(this), fuego: this.cls === 'apoyo' && this.stand > 1.04 ? 1.5 : 0, tracer: w.rnd() < 0.4 || this.cls === 'tirador' });
+    w.bullet({ origin: _a, dir: _b, dmg: gun.dmg * sk.dmg * (X.damage ?? 1) * k, rasgo: R, range: gun.range * 1.6, shooter: this, team: this.team, bot: this, weapon: w.gunName(this), fuego: this.cls === 'apoyo' && this.stand > 1.04 ? 1.5 : 0, tracer: !R.sinTraza && (w.rnd() < (R.rayo || R.traza ? 0.8 : 0.4) || this.cls === 'tirador') });
     w.botShotFx(this, gun, _b);
   }
 

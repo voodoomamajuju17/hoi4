@@ -111,7 +111,7 @@ export const GENERALATO = {
   _o_cura(E) {
     const t = E.t; for (const s of this.soldiers) {
       if (s.team !== t) continue; if (s.caido && !s.alive) { this._revive(s, E.b); continue; } if (!s.alive) continue;
-      if (s.isPlayer) this.player.heal(100); else s.hp = 100; s.fuego = 0;
+      if (s.isPlayer) this.player.heal(100); else s.hp = 100; s.fuego = 0; this._sanaArma(s);
     }
     for (const v of this.vehicles) if (v.alive && v.team === t && v.kind !== 'bestia') v.repair(v.def.hp * 0.35); this.sound('vapor', E.b.pos);
   },

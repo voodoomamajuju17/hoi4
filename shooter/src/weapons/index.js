@@ -299,7 +299,7 @@ export class WeaponSystem {
     this.loadout = ids;
     if (defs) for (const id in defs) this.montar(id, defs[id]);
     for (const [id, s] of this.states) {
-      s.muni = 0; s.mag = s.def.magSize; s.chambered = !s.def.launch; s.reserve = s.def.reserve;
+      s.vuelta = true; s.muni = 0; s.mag = s.def.magSize; s.chambered = !s.def.launch; s.reserve = s.def.reserve;
       if (s.def.launch) { s.mag = 0; s.chambered = true; }
       if (names?.[id]) s.def.label = names[id];
     }
@@ -360,6 +360,8 @@ export class WeaponSystem {
     this.viewmodel.stopClip();
     const empty = s.mag === 0 && !s.chambered;
     this.viewmodel.play(empty ? 'reloadEmpty' : 'reloadTac');
+    // cargadores encintados: una recarga de cada dos es dar vuelta la mano
+    if (s.def.rasgo?.cinta && s.vuelta) this.viewmodel.ritmo = 1 / s.def.rasgo.cinta;
     this._pendingReloadEmpty = empty;
     return true;
   }
@@ -395,7 +397,12 @@ export class WeaponSystem {
     }
     if (this.inspecting || this.viewmodel.clipName === 'lanzar' || this.viewmodel.clipName === 'golpe') this.viewmodel.stopClip();
 
-    const def = s.def;
+    const def = s.def, R = def.rasgo;
+    // ---- lo de cada facción (facciones/armas.js) ----
+    if (R?.traba && s.mag > 1 && this.stats.fired > 0 && this.rng.float() < R.traba) { this._fireTimer = this._trabada = 1; this._burstLeft = 0; this.viewmodel.boltHold = 1; this.onTraba?.(); return false; }
+    let fuerza = 1, cierra = 1, prisa = 1;
+    if (R?.caudal) { const C = R.caudal; if (this._sinceShot > 102 / def.rpm + 0.3) this._caudal = 0; const k = Math.min(1, (this._caudal ?? 0) / C.tiros); this._caudal = (this._caudal ?? 0) + 1; prisa = lerp(C.de, C.a, k); cierra = 1 - C.cierra * k; }
+    if (R?.corte) { if (this._sinceShot >= R.corte.espera) { fuerza = def.rpm < 120 ? R.corte.lento : R.corte.k; cierra = 0.1; } }
     const first = this._sinceShot > 0.35;
     // ---- feed the next round ----
     s.chambered = false;
@@ -418,7 +425,7 @@ export class WeaponSystem {
     cam.updateMatrixWorld();
     this._camDir.set(0, 0, -1).applyQuaternion(cam.quaternion).normalize();
     this._dir.copy(this._camDir);
-    const spreadRad = this.spreadDegrees * DEG;
+    const spreadRad = this.spreadDegrees * DEG * cierra;
     if (spreadRad > 1e-5) {
       const d = this.rng.disc(this._disc ?? (this._disc = { x: 0, y: 0 }));
       this._right.set(1, 0, 0).applyQuaternion(cam.quaternion);
@@ -437,7 +444,7 @@ export class WeaponSystem {
       origin: this._muzzle,
       dir: N > 1 ? this._abanico(def.cono) : this._dir,
       speed: def.muzzleVelocity,
-      damage: def.damage * (M?.dmg ?? 1),
+      damage: def.damage * (M?.dmg ?? 1) * fuerza, recto: R?.recto,
       penetration: M?.pen ? Math.max(def.penetration, 1) * M.pen : def.penetration,
       dragK: def.dragK,
       dropoff: def.dropoff * (M?.caida ?? 1),
@@ -454,7 +461,7 @@ export class WeaponSystem {
       p.addRecoil(pitch, yaw, def.recoil.roll * 0.35, def.recoil.punch);
     }
     this._spread = Math.min(def.spreadMax, this._spread + def.spreadPerShot);
-    this._fireTimer = 60 / def.rpm;
+    this._fireTimer = 60 / (def.rpm * prisa); this._prisa = prisa;
     this._sinceShot = 0;
     this.stats.fired++;
     this._pendingShots++;
@@ -549,7 +556,7 @@ export class WeaponSystem {
     if (!s) return;
     const want = s.def.magSize - s.mag;
     const take = Math.min(want, s.reserve);
-    s.reserve -= take;
+    s.reserve -= take; s.vuelta = !s.vuelta;
     s.mag += take;
     if (empty && !s.chambered && s.mag > 0) {
       s.mag--;
@@ -654,6 +661,13 @@ export class WeaponSystem {
 
     this._sinceShot += dt;
     if (this._fireTimer > 0) this._fireTimer -= dt;
+    if (this._trabada > 0 && (this._trabada -= dt) <= 0) this.viewmodel.boltHold = 0;
+    // las armas de sol se cargan solas
+    const S = def.rasgo?.sol, falta = def.magSize - s.mag;
+    if (S && this._sinceShot > S.espera && !this.reloading && !this.switching && !this.suspended && (falta > 0 || !s.chambered)) {
+      s.sol = (s.sol ?? 0) + (dt * def.magSize * (this.sol ?? 1)) / S.llena;
+      while (s.sol >= 1) { s.sol--; if (!s.chambered) { s.chambered = true; this.viewmodel.boltHold = 0; } else if (s.mag < def.magSize) s.mag++; }
+    }
     if (this._burstCooldown > 0) this._burstCooldown -= dt;
 
     // ---- spread recovery -------------------------------------------------
@@ -714,7 +728,7 @@ export class WeaponSystem {
         if (this._burstLeft > 0 && this._fireTimer <= 0) {
           if (this.tryFire()) {
             this._burstLeft--;
-            this._fireTimer = 60 / def.burstRpm;
+            this._fireTimer = 60 / (def.burstRpm * (this._prisa ?? 1));
             if (this._burstLeft === 0) this._burstCooldown = def.burstDelay;
           } else {
             this._burstLeft = 0;

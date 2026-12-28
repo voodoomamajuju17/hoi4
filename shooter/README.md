@@ -371,6 +371,30 @@ Los vehículos y la tropa de cada facción tienen lo suyo, sacado de las doctrin
 
 Las naves, los aviones y las armas fijas también cambian un poco: el Directorio tira el obús más seguido, la Comuna tiene el antiaéreo más rápido, el Reino Celeste la mejor aviación.
 
+### Armas de cada facción
+
+Las armas de mano no son las mismas con otra pintura: cada facción tira a su manera, según cómo las describe el mod. Vale igual para vos y para los bots. El lanzacohetes y las armas fijas no cambian.
+
+| Facción | Arma | Qué hace | Qué paga |
+| --- | --- | --- | --- |
+| Imperio | Espinas | Quedan clavadas y siguen lastimando casi tres segundos; se oyen menos | El impacto pega menos y viaja más lento |
+| Comuna | Tiro corregido | Cada acierto seguido cierra la dispersión, y el que lo recibe queda marcado | Pega un poco menos |
+| Roma | Pilum | Frena al que lo recibe | Tira más lento y patea |
+| Unión | Arma de riel | Llega derecho y en el acto, y atraviesa a uno para pegarle al de atrás | Pega algo menos |
+| Reino Celeste | Pulsos de sol | No pierde fuerza con la distancia, casi no patea y se carga sola | De noche o bajo techo se carga despacio, y el humo la apaga |
+| Directorio | Caudal | Mientras no soltás, tira cada vez más rápido y más junto | Arranca lento |
+| Alta Mar | Bala que pica | Pica en hormigón y chapa y sigue hacia el enemigo cercano | En tierra o pasto casi no pica |
+| Pueblos Africanos | Cargadores encintados | Una recarga de cada dos tarda menos de la mitad | Nada especial de cerca ni de lejos |
+| Shogunato | Primer corte | El primer tiro después de una pausa sale derecho y pega mucho más | Los que siguen pegan menos |
+| Albión | Remaches | Al que le dan apunta mal por unos segundos; contra chapa liviana pegan el doble | Tira más lento |
+| Tierras Sin Ley | Caños y chatarra | Terribles de cerca | Flojas de lejos, y se traban |
+| Amazonia del Coronel | Cañón envuelto | Se oye recién de cerca y no deja trazadora | Se traba |
+| Eurasia de los Atamanes | Cartucho de depósito | Hay tiros que pegan como un cañón | Hay tiros que no hacen nada, y se traba |
+| El Néyed | Mira importada | Apunta mejor que ninguna | Lleva menos munición |
+| Principados del Raj | Pólvora de fiesta | El estruendo agacha a cualquiera | Se traba |
+
+Se reconocen de lejos por el color de la trazadora y por el sonido. El Estimulante del asalto también saca las espinas, el pilum y la mira rota. La ficha de cada arma, en la armería, dice cómo tira.
+
 ## Controles
 
 | Tecla | Acción |
@@ -425,6 +449,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/fortificaciones.js`: trincheras (cavadas en el terreno) y búnkeres, y dónde se ubican.
 - `src/battle/puestos.js`: puestos de los vehículos, torretas de los artilleros y sus bots.
 - `src/battle/blindaje.js`: en qué placa pega cada tiro, rebotes, averías y sus efectos. Todo el daño a un vehículo pasa por `golpear`. `src/facciones/unidades.js`: en qué se aparta cada facción del vehículo y del soldado comunes, solo datos.
+- `src/facciones/armas.js`: cómo tira cada facción (rasgo, números, color y timbre), solo datos. `src/battle/rasgos.js`: qué le pasa al que recibe y las balas que pican.
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
 - `src/battle/bestias.js`: las diez bestias: llegada, tiro, paracaidistas, brigada y bots. `src/facciones/bestias.js`: sus números y textos. `src/hud/bestias.js`: barras, avisos y marcas.

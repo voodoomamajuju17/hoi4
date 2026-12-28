@@ -82,7 +82,7 @@ export class ProjectileSim {
     p.maxRange = o.maxRange ?? 400;
     p.travelled = 0;
     p.age = 0;
-    p.weapon = o.weapon ?? null;
+    p.weapon = o.weapon ?? null; p.recto = !!o.recto; p.pico = !!o.pico;
     p.mask = o.mask;
     this.live.push(p);
     this.stats.fired++;
@@ -102,7 +102,7 @@ export class ProjectileSim {
     }
     this._tracerTo.copy(p.pos).addScaledVector(p.dir, dist);
     this._tracerPayload.speed = speed;
-    this._tracerPayload.weapon = p.weapon;
+    this._tracerPayload.weapon = p.weapon; this._tracerPayload.rasgo = p.weapon?.rasgo ?? null;
     this.ctx.events.emit('bullet:tracer', this._tracerPayload);
   }
 
@@ -112,7 +112,7 @@ export class ProjectileSim {
       const p = this.live[i];
       p.prev.copy(p.pos);
       // gravity + a linear drag term (good enough over game distances)
-      p.vel.y += GRAVITY * h;
+      if (!p.recto) p.vel.y += GRAVITY * h;
       const decay = Math.max(0, 1 - p.dragK * h);
       p.vel.multiplyScalar(decay);
       p.pos.addScaledVector(p.vel, h);
@@ -130,7 +130,7 @@ export class ProjectileSim {
           // `bullet:impact` for every entry and exit face it goes through.
           const range01 = Math.min(1, p.travelled / p.maxRange);
           const falloff = 1 - (1 - p.dropoff) * range01 * range01;
-          phys.fireBullet({
+          const L = phys.fireBullet({
             origin: p.prev,
             dir: this._hitDir,
             maxDist: Math.min(24, Math.max(1.5, p.maxRange - p.travelled + segLen)),
@@ -139,6 +139,7 @@ export class ProjectileSim {
             dropoff: 1,
             mask: p.mask,
           });
+          if (p.weapon?.rasgo?.rebota && !p.pico && L.length === 1) this.alPicar?.(p, L[0], p.damage * falloff);
           this.stats.impacts++;
           this._retire(p);
           this.live.splice(i, 1);

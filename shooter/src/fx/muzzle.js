@@ -126,17 +126,19 @@ export function muzzleFlash(fx, o) {
   // per shot is what stops consecutive frames of automatic fire matching.
   const coreK = 3800 + rng.float() * 600;
   blackbody(C, coreK * temp);
-  const cr = C.r;
-  const cg = C.g;
-  const cb = C.b;
+  // tinte de la facción (facciones/armas.js): el corazón sigue casi blanco, el gas toma el color
+  const L = o.luz;
+  const cr = L ? C.r * (0.6 + 0.4 * L[0]) : C.r;
+  const cg = L ? C.g * (0.6 + 0.6 * L[1]) : C.g;
+  const cb = L ? C.b * (0.6 + 1.6 * L[2]) : C.b;
   blackbody(C, coreK * 0.62 * temp); // ~2400 K: the choked gas around the core
-  const gr = C.r;
-  const gg = C.g;
-  const gb = C.b;
+  const gr = L ? L[0] : C.r;
+  const gg = L ? L[1] : C.g;
+  const gb = L ? L[2] : C.b;
   blackbody(C2, 2200); // the shredding, burnt-out lobe tips
-  const tr = C2.r;
-  const tg = C2.g;
-  const tb = C2.b;
+  const tr = L ? L[0] * 0.8 : C2.r;
+  const tg = L ? L[1] * 0.8 : C2.g;
+  const tb = L ? L[2] * 0.8 : C2.b;
 
   // --- incandescent core at the crown --------------------------------------
   // Two nested sprites, both sitting ON the bore axis with no lead offset: the
@@ -271,8 +273,8 @@ export function muzzleFlash(fx, o) {
   s.stretch = 0.28 * prof.jet;
   s.life = 0.044;
   s.drag = 14;
-  s.r0 = 1; s.g0 = 0.8; s.b0 = 0.5; s.i0 = 9 * gain;
-  s.r1 = 1; s.g1 = 0.4; s.b1 = 0.1; s.i1 = 0;
+  if (L) { s.r0 = s.r1 = L[0]; s.g0 = s.g1 = L[1]; s.b0 = s.b1 = L[2]; } else { s.r0 = 1; s.g0 = 0.8; s.b0 = 0.5; s.r1 = 1; s.g1 = 0.4; s.b1 = 0.1; }
+  s.i0 = 9 * gain; s.i1 = 0;
   s.alphaCurve = 0.6;
   s.soft = 0.12;
   s.seed = rng.float();

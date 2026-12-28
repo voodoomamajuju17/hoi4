@@ -451,7 +451,7 @@ export class Viewmodel {
     if (!clip) return 0;
     this.clip = clip;
     this.clipT = 0;
-    this.clipPrevT = -1;
+    this.clipPrevT = -1; this.ritmo = 1;
     return clip.duration;
   }
 
@@ -738,7 +738,7 @@ export class Viewmodel {
     /* -------- clip (reload / inspect / draw) -------------------------- */
     const res = this.clipResult;
     if (this.clip) {
-      this.clipT += dt;
+      this.clipT += dt * (this.ritmo ?? 1);
       const c = this.clip;
       const tt = clamp(this.clipT, 0, c.duration);
       c.sample(tt, res);

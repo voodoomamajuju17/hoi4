@@ -85,5 +85,5 @@ export const CAUDILLOS = {
     if (s.isPlayer) this.ctx.events.emit('war:sistema', { team: t, titulo: 'Una trampa', texto: 'Los senderos cerca de sus puntos están sembrados' }); this.hurt(s, dmg, null, 'Trampa de la selva', false, s.pos);
   },
   /** Cuánto corre alguien por su caudillo o por una trampa. */
-  paso(s) { return (s.frenaT > this.time ? 0.35 : 1) * (s.aura === 'corre' ? 1.14 : 1) * this.genPaso(s) * this.pisa(s) * (this.cap ? this._capVel(s) : 1); },
+  paso(s) { return (s.frenaT > this.time ? 0.35 : 1) * this._pasoArma(s) * (s.aura === 'corre' ? 1.14 : 1) * this.genPaso(s) * this.pisa(s) * (this.cap ? this._capVel(s) : 1); },
 };

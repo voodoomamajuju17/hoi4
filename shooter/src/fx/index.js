@@ -165,7 +165,7 @@ export class FxSystem {
     };
     this._off = [];
     on('bullet:impact', (e) => this.onImpact(e));
-    on('bullet:tracer', (e) => this.tracer(e.from, e.to, e.speed));
+    on('bullet:tracer', (e) => this.tracer(e.from, e.to, e.speed, e.rasgo));
     on('weapon:fire', (e) => this.onWeaponFire(e));
     on('weapon:shell', (e) => this.spawnShell(e.position, e.velocity, e));
     on('explosion', (e) => this.explosion(e));
@@ -399,7 +399,7 @@ export class FxSystem {
     this.muzzleFlash({
       position: e.origin,
       direction: e.dir,
-      weapon: e.weapon,
+      weapon: e.weapon, luz: e.weapon?.rasgo?.luz,
       view: firstPerson,
       intensity: e.intensity,
       light: e.light,
@@ -436,7 +436,7 @@ export class FxSystem {
     this._flashArg.position = pos;
     this._flashArg.direction = dir;
     this._flashArg.lightPos = this._lightPos;
-    this._flashArg.weapon = o.weapon;
+    this._flashArg.weapon = o.weapon; this._flashArg.luz = o.luz;
     this._flashArg.intensity = o.intensity;
     this._flashArg.light = o.light;
     this._flashArg.scale = o.scale;
@@ -488,10 +488,10 @@ export class FxSystem {
   }
 
   /** A travelling tracer round. */
-  tracer(from, to, speed) {
+  tracer(from, to, speed, rasgo = null) {
     if (!from || !to) return;
     this.now = this.ctx.time.elapsed;
-    spawnTracer(this, from, to, speed);
+    spawnTracer(this, from, to, speed, rasgo);
   }
 
   /** Full explosion: fireball, shockwave, debris, smoke column, light, scorch. */

@@ -1,5 +1,6 @@
 import { WEAPON_DEFS, VARIANT_DEFS } from '../weapons/defs.js';
 import { FACCIONES } from '../facciones/index.js';
+import { conRasgo } from '../facciones/armas.js';
 
 /**
  * RANGOS Y ARMERÍA — solo datos y reglas; nada de esto toca la pantalla ni la batalla.
@@ -198,6 +199,7 @@ const BASES = { ...WEAPON_DEFS, ...VARIANT_DEFS };
 /** Los números y el aspecto finales de un arma con sus accesorios. */
 export function componer(id, pz = {}, team = 'EFE') {
   const A = ARSENAL[id], B = BASES[A.base], d = { ...B, ...A.def, recoil: { ...B.recoil, ...A.recoil }, arma: id, label: nombreArma(team, id) }, F = A.forma ?? {};
+  conRasgo(d, team);
   const f = (d.forma = { canon: F.canon ?? 0, grueso: F.grueso ?? 1, culata: F.culata ?? 1, cargador: F.cargador ? [...F.cargador] : [1, 1, 1], piezas: [...(F.piezas ?? [])], mira: null });
   for (const q in RANURAS) {
     const p = pz[q]; if (!p) continue; PIEZAS[p].f(d);

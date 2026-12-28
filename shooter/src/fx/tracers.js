@@ -18,6 +18,9 @@ import { resetSpawn } from './particles.js';
 const MIN_SPEED = 55;
 const MAX_SPEED = 340;
 
+/** Color de la chispa: el de la facción, o el naranja de siempre. */
+function tinte(s, L, g0, b0, g1, b1) { if (L) { s.r0 = s.r1 = L[0]; s.g0 = s.g1 = L[1]; s.b0 = s.b1 = L[2]; } else { s.r0 = s.r1 = 1; s.g0 = g0; s.b0 = b0; s.g1 = g1; s.b1 = b1; } }
+
 export function spawnTracer(fx, from, to, speed, opts) {
   const rng = fx.rng;
   let dx = to.x - from.x;
@@ -28,9 +31,10 @@ export function spawnTracer(fx, from, to, speed, opts) {
   dx /= dist;
   dy /= dist;
   dz /= dist;
-  const v = Math.min(MAX_SPEED, Math.max(MIN_SPEED, speed || 260));
+  // lo de cada facción (facciones/armas.js): color, y el rayo, que cruza casi en el acto y deja una raya larga
+  const L = opts?.luz, rayo = opts?.rayo ? 2.6 : 1;
+  const v = opts?.rayo ? 900 : Math.min(MAX_SPEED, Math.max(MIN_SPEED, speed || 260));
   const life = dist / v;
-  const warm = opts?.warm ?? 1;
   // Start a little out of the bore so the tracer is not born inside the flash.
   const ox = from.x + dx * 0.25;
   const oy = from.y + dy * 0.25;
@@ -43,12 +47,11 @@ export function spawnTracer(fx, from, to, speed, opts) {
   s.tile = P.STREAK;
   s.size0 = 0.055;
   s.size1 = 0.04;
-  s.stretch = 0.26;
+  s.stretch = 0.26 * rayo;
   s.life = life;
   s.drag = 0.02;
   s.gravity = -1.2;
-  s.r0 = 1; s.g0 = 0.52 * warm; s.b0 = 0.18 * warm; s.i0 = 26;
-  s.r1 = 1; s.g1 = 0.4 * warm; s.b1 = 0.12 * warm; s.i1 = 16;
+  tinte(s, L, 0.52, 0.18, 0.4, 0.12); s.i0 = 26; s.i1 = 16;
   s.alphaCurve = 0.25;
   s.soft = 0.1;
   s.seed = rng.float();
@@ -61,12 +64,11 @@ export function spawnTracer(fx, from, to, speed, opts) {
   s.tile = P.STREAK;
   s.size0 = 0.09;
   s.size1 = 0.07;
-  s.stretch = 0.6;
+  s.stretch = 0.6 * rayo;
   s.life = life;
   s.drag = 0.02;
   s.gravity = -1.2;
-  s.r0 = 1; s.g0 = 0.33 * warm; s.b0 = 0.1 * warm; s.i0 = 5.5;
-  s.r1 = 1; s.g1 = 0.24 * warm; s.b1 = 0.06 * warm; s.i1 = 2.5;
+  tinte(s, L, 0.33, 0.1, 0.24, 0.06); s.i0 = 5.5; s.i1 = 2.5;
   s.alphaCurve = 0.3;
   s.soft = 0.14;
   s.seed = rng.float();
@@ -82,8 +84,7 @@ export function spawnTracer(fx, from, to, speed, opts) {
   s.life = life;
   s.drag = 0.02;
   s.gravity = -1.2;
-  s.r0 = 1; s.g0 = 0.85; s.b0 = 0.6; s.i0 = 30;
-  s.r1 = 1; s.g1 = 0.6; s.b1 = 0.3; s.i1 = 18;
+  tinte(s, L && [L[0] * 0.5 + 0.5, L[1] * 0.5 + 0.5, L[2] * 0.5 + 0.5], 0.85, 0.6, 0.6, 0.3); s.i0 = 30; s.i1 = 18;
   s.alphaCurve = 0.2;
   s.soft = 0.08;
   s.seed = rng.float();

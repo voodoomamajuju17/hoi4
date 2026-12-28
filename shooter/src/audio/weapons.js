@@ -132,6 +132,15 @@ export function resolveProfile(name) {
   return WEAPON_PROFILES.rifle;
 }
 
+const _tonos = new Map();
+/** El mismo disparo con el timbre de una facción: `T` multiplica las partes del perfil. Se arma una vez por perfil. */
+export function conTono(P, T) {
+  let M = _tonos.get(T); if (!M) _tonos.set(T, (M = new Map()));
+  let Q = M.get(P); if (Q) return Q;
+  Q = { ...P, _rr: null }; for (const k in T) if (Q[k] != null) Q[k] = Array.isArray(Q[k]) ? Q[k].map((v) => v * T[k]) : Q[k] * T[k];
+  M.set(P, Q); return Q;
+}
+
 /* ------------------------------------------------------------------ */
 /* Round robin                                                        */
 /* ------------------------------------------------------------------ */

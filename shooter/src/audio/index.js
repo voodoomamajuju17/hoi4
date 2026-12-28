@@ -33,7 +33,7 @@ import { NoiseBank, SPEED_OF_SOUND, clamp, gain as mkGain } from './dsp.js';
 import { Mixer } from './mixer.js';
 import { SpatialField } from './spatial.js';
 import { Ambience, ambientOneShot, ONE_SHOTS, LUGARES } from './ambience.js';
-import { WEAPON_PROFILES, resolveProfile, weaponShot, bulletWhizz, dryFire } from './weapons.js';
+import { WEAPON_PROFILES, resolveProfile, conTono, weaponShot, bulletWhizz, dryFire } from './weapons.js';
 import {
   surfaceImpact, footstep, shellCasing, reloadPhase, explosion, bodyFall, uiSound,
   heartbeat, cloth,
@@ -568,6 +568,7 @@ export class AudioSystem {
     const name = typeof w === 'string' ? w : (w?.audio ?? w?.id ?? w?.name ?? w?.kind);
     let profile = resolveProfile(name);
     if (w && typeof w === 'object' && w.suppressed) profile = WEAPON_PROFILES.suppressed;
+    const T = p.tono ?? w?.rasgo?.tono; if (T) profile = conTono(profile, T);
 
     if (p.empty) {
       this._playDry('dryfire', {}, 'weapons', 0.15);

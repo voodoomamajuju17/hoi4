@@ -1,4 +1,5 @@
 import { avisos } from '../facciones/unidades.js';
+import { avisosArmas } from '../facciones/armas.js';
 import { MAPS } from '../battle/maps.js';
 import { CIELOS, cieloPara } from '../battle/cielos.js';
 import { SKILL } from '../battle/bots.js';
@@ -162,7 +163,7 @@ export const HUDMENU = {
   _carga(texto, k, D) {
     const L = this.$('load'), I = L.querySelector('.in');
     if (!D?.dos) D = null; L.classList.toggle('chica', !D);
-    if (D && !L.classList.contains('on')) { L.querySelector('.fondo').style.backgroundImage = `url(${foto(D.map)})`; I.querySelector('.vs').innerHTML = D.dos.map((t) => `<span style="color:${FACCIONES[t].claro}">${FACCIONES[t].icono}<b>${corto(t)}</b></span>`).join('<em>contra</em>'); const A = Math.random() < 0.6 ? avisos(D.dos) : CONSEJOS; I.querySelector('p').textContent = A[(Math.random() * A.length) | 0]; }
+    if (D && !L.classList.contains('on')) { L.querySelector('.fondo').style.backgroundImage = `url(${foto(D.map)})`; I.querySelector('.vs').innerHTML = D.dos.map((t) => `<span style="color:${FACCIONES[t].claro}">${FACCIONES[t].icono}<b>${corto(t)}</b></span>`).join('<em>contra</em>'); const A = Math.random() < 0.7 ? [...avisos(D.dos), ...avisosArmas(D.dos)] : CONSEJOS; I.querySelector('p').textContent = A[(Math.random() * A.length) | 0]; }
     I.querySelector('h2').textContent = texto; I.querySelector('.b').hidden = k == null; I.querySelector('i').style.width = (k ?? 0) * 100 + '%'; L.classList.add('on');
   },
   _loading(text, fn, D) {
