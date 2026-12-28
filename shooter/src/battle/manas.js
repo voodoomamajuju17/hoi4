@@ -8,6 +8,8 @@ import { cadaNucleo } from '../audio/casas.js';
  * se corta. `n`: nombre · `d`: qué hace, dicho para el menú · `corto`: para el reloj · `k`: cuántos refuerzos más o menos trae el que ataca, para emparejar.
  * Las que tienen `cada` y `dura` van por tandas: primera a los `cada / 2`, con aviso dos segundos antes.
  */
+/** Con cuántos refuerzos ataca cada una, si no es lo común: la formación romana rinde de más en los pasillos. */
+export const ASALTA = { NRE: 0.65 };
 export const MANAS = {
   ASC: { n: 'Mil ojos', d: 'Las cámaras marcan a los que atacan cada ocho segundos.', k: 1.06 },
   EFE: { n: 'Paredes vivas', d: 'La fortaleza cura a los suyos: a los dos segundos sin recibir un tiro ya se recuperan.', k: 1.2 },

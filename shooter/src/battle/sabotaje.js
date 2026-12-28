@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, clamp01, lerp, smooth } from './noise.js';
 import { PISO } from './fortaleza.js';
-import { MANAS } from './manas.js';
+import { ASALTA, MANAS } from './manas.js';
 import { bandos, porBando } from '../facciones/index.js';
 import { gente } from '../facciones/unidades.js';
 
@@ -39,7 +39,7 @@ export const SABOTAJE = {
     this.world.nav.campo('bomba', casa.x, casa.z);
     // la fortaleza es del que defiende: arranca con todo tomado
     for (const f of this.flags) { this._ponDueno(f, S.defiende); }
-    this.tickets[S.ataca] = Math.round(refuerzos(this.size) * (this.cond?.sab ?? 1) * MANAS[S.defiende].k); this.tickets[S.defiende] = 1;
+    this.tickets[S.ataca] = Math.round(refuerzos(this.size) * (this.cond?.sab ?? 1) * MANAS[S.defiende].k * (ASALTA[S.ataca] ?? 1)); this.tickets[S.defiende] = 1;
     if (this.cond?.sala != null) this._ponDueno(this.flags[this.cond.sala], S.ataca);
     this.world.interior.alarma = 0; this.world.interior.caer(0);
     this._bomba(); this._manaInicio();

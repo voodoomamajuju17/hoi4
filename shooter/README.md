@@ -71,7 +71,7 @@ El plano es el mismo para las diez; todo lo demás es de la casa: muros, pisos, 
 | B | Las cámaras marcan cada tanto a los enemigos |
 | C | Los refuerzos de la dueña tardan más en volver |
 
-Gana el que ataca si la carga explota. Gana la dueña si al otro se le acaban los refuerzos o los 13 minutos; ella tiene refuerzos sin límite. Hay dos niveles unidos por rampas, puertas automáticas que tapan la vista y las balas, un ducto que se cruza agachado y una cubierta al aire libre. El que se cae de la fortaleza muere.
+Gana el que ataca si la carga explota. Gana la dueña si al otro se le acaban los refuerzos o los 13 minutos; ella tiene refuerzos sin límite. Roma ataca con un tercio menos de refuerzos, porque su formación rinde de más en los pasillos. Hay dos niveles unidos por rampas, puertas automáticas que tapan la vista y las balas, un ducto que se cruza agachado y una cubierta al aire libre. El que se cae de la fortaleza muere.
 
 El plano de adentro es el mismo en las diez. Cambian el casco, los colores, la luz, los nombres de las salas y los lemas de las paredes.
 
