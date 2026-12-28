@@ -137,7 +137,7 @@ export class ProjectileSim {
             damage: p.damage * falloff,
             penetration: p.penetration,
             dropoff: 1,
-            mask: p.mask,
+            mask: p.mask, unCuerpo: !!p.weapon?.rasgo?.atraviesa,
           });
           if (p.weapon?.rasgo?.rebota && !p.pico && L.length === 1) this.alPicar?.(p, L[0], p.damage * falloff);
           this.stats.impacts++;

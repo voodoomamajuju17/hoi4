@@ -426,7 +426,9 @@ export class WarSystem {
     if (t.isVehicle) { const a = e.amount * t.def.armor.bullet * (this.weapons.muni?.veh ?? 1) * (this.weapons.current?.blindaje ?? 1) * fz * (R?.veh ?? 1); const Q = t.golpear(a, 'bala', this.me, _d.copy(e.point).sub(this.ctx.camera.position).normalize(), e.point); this.ctx.events.emit('war:hit', { vehicle: true, weak: !Q || Q.r === 'rebota' || Q.dano < 3, kill: !t.alive }); return; }
     if (this.weapons.muni?.fuego) { t.fuego = this.weapons.muni.fuego; t.fuegoDe = this.me; }
     if (R) this._alPegar(t, this.me, R);
+    if (R?.atraviesa) { _sal.copy(this.weapons.sim._hitDir); _salO.copy(e.point).addScaledVector(_sal, 0.1); }
     this.hurt(t, e.amount * fz, this.me, this.weapons.current.label, e.headshot);
+    if (R?.atraviesa) this.bullet({ origin: _salO, dir: _sal, dmg: this.weapons.current.damage * R.atraviesa, range: 40, shooter: this.me, team: this.me.team, weapon: this.weapons.current.label, rasgo: R, pasa: t });
   }
 
   hurt(t, amount, by, how, head = false, from = null) {

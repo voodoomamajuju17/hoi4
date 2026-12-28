@@ -117,6 +117,9 @@ export class Ballistics {
         );
       }
 
+      // el arma de riel atraviesa cuerpos por su cuenta (battle/war.js): acá termina en el primero
+      if (o.unCuerpo && hit.actor) break;
+
       // ---- can we get through? ----
       const budget = props.penDepth * power;
       if (budget <= 1e-4) break;
