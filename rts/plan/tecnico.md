@@ -2,7 +2,7 @@
 
 > **Ojo: estas notas son de la primera versión del plan (27 de diciembre),** con créditos, energía, cosechadoras y batallas de 4 a 15 minutos. El juego cambió: obreros, tres recursos, etapas, pueblos y partidas de media hora. Lo que manda hoy es `index.html` (el plan), `../ARQUITECTURA.md` (cómo está hecho) y `../src/nucleo/tablas.js` (los números). De acá sigue valiendo el contrato con el mapa, para cuando llegue la guerra mundial; los números de la batalla y el `simulador/` son de las reglas viejas.
 >
-> **Lo propio de cada facción** es una etapa del plan: se diseña ahora y se programa después de la cosecha lenta y del aspecto de las diez. Lo que se probó de los sistemas de cada una está en «Lo medido» y «Las bestias», y sirve de antecedente.
+> **Lo propio de cada facción** es una etapa del plan: ya está diseñado, en `facciones/FACCIONES.md`, y se programa después de la cosecha lenta y del aspecto de las diez. Lo que se probó de los sistemas de cada una está en «Lo medido» y «Las bestias», y sirve de antecedente.
 
 Acompaña a `index.html`, que es el plan para leer. Acá está lo que hace falta para construirlo: arquitectura, contrato con el mapa, números y pruebas. Lo que dice «medido» sale de correr código; el resto es propuesta.
 
