@@ -18,7 +18,7 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 export const CON_PUESTOS = {
   _armarPuestos() {
     const L = this.def.puestos ?? PUESTOS[this.kind] ?? SOLO; this.def.puestos ??= L; this.asientos = L.map(() => null);
-    const A = L[1]?.arma; this.art = A ? { arma: A, yaw: 0, pitch: 0, cd: 0, calor: 0, trabada: false, n: 0, golpe: 0, ctrl: { aimYaw: 0, aimPitch: 0, fire: false } } : null;
+    let A = L[1]?.arma; const K = this.def.artillero; if (A && K) A = { ...A, dmg: A.dmg * (K.dano ?? 1), rpm: A.rpm * (K.rpm ?? 1), calor: A.calor && A.calor * (K.calor ?? 1) }; this.art = A ? { arma: A, yaw: 0, pitch: 0, cd: 0, calor: 0, trabada: false, n: 0, golpe: 0, ctrl: { aimYaw: 0, aimPitch: 0, fire: false } } : null;
     const T = this.P.techo, N = this.P.monta; if (this.panza) return;
     if (N) { const g = afuste(this.war.vfactory.fierro, true); g.position.set(N[1], N[2], N[3]); this.rig.b[N[0]].add(g); }        // torreta que en el modelo del mod es sólo un visor
     if (T) { this.panza = afuste(this.war.vfactory.fierro, true); this.panza.position.set(T[1], T[2], T[3]); this.rig.b[T[0]].add(this.panza); }

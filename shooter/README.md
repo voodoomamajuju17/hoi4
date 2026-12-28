@@ -328,6 +328,49 @@ Los bots ocupan los puestos libres. Si entrás a un vehículo que maneja un bot,
 | Apoyo | Ametralladora y pistola | Deja una caja de cura y munición |
 | Tirador | Carabina con mira y pistola | Marca enemigos |
 
+### Blindaje y averías
+
+Un vehículo no aguanta lo mismo por todos lados. El frente es duro, los costados son medianos, y atrás y el techo son blandos. La torre cuenta aparte y mira a donde apunta.
+
+| Dónde pega | Qué pasa en un tanque |
+| --- | --- |
+| Frente | Entra algo más de la mitad del daño |
+| Costado | Entra casi todo. Un tiro bajo puede cortar la oruga |
+| Atrás | Entra una vez y media, y puede prender el motor |
+| Techo | Entra más que de costado: por ahí llegan las bombas y la artillería |
+
+- **Ángulo.** El proyectil perforante rinde menos si pega cruzado. Pasado cierto ángulo rebota, y puede terminar en otro lado. Los cohetes casi no rebotan.
+- **Oruga cortada o rueda rota.** El vehículo renguea hacia ese lado. Si se queda quieto, la dotación la arregla en unos trece segundos; andando tarda mucho más.
+- **Torre trabada.** Gira muy despacio por diez segundos.
+- **Motor en llamas.** Pierde vida y velocidad por nueve segundos. El agua lo apaga.
+- El soplete del Antitanque (**Q**) y la base arreglan todo.
+
+Nada de esto agrega cosas a la pantalla: se nota en las chispas, el sonido, el humo y en cómo anda el vehículo. Los bots lo saben: los tanques dan el frente, se retiran marcha atrás y a veces buscan el costado, y los antitanques esperan a que el blindado lo muestre.
+
+### Unidades de cada facción
+
+Los vehículos y la tropa de cada facción tienen lo suyo, sacado de las doctrinas y las fichas técnicas del mod. Lo que una unidad tiene de más en algo lo paga en otra cosa.
+
+| Facción | Tanque | Explorador | Tropa |
+| --- | --- | --- | --- |
+| Imperio | Yaguareté: se cura si no le pegan por seis segundos; recarga más lento | Ñandú: rápido y frágil | Se esconde mejor en el follaje |
+| Comuna | T-90 Comunal: tira más seguido con menos daño, y marca lo que tiene cerca | Centinela: marca a 60 metros | Apunta bien y casi no se agacha; tarda más en volver |
+| Unión | Dividendo: cada cara absorbe el primer golpe fuerte; tarda más en volver | Cobrador: ametralladora más pesada | Mejor equipo y recarga rápida; tarda más en volver |
+| Alta Mar | Rompeolas: cruza el agua; liviano | Cangrejo: cruza el agua | No pierde paso en el agua |
+| Reino Celeste | Rumi Ñahui: sube sin perder velocidad, tiro casi recto; poca chapa | Chasqui: sube a fondo | Rápida, y más en subida |
+| Directorio | Represa: el frente más grueso; lento y blando de atrás | Compuerta: lenta y dura | Aguanta menos y vuelve antes |
+| Pueblos Africanos | Kifaru: vuelve pronto, se arregla en la mitad del tiempo y embiste | Duma: el más rápido, frágil, vuelve pronto | Antitanques que recargan antes y apuntan mejor |
+| Roma | Legionario: costados duros y orugas protegidas; lento | Cursus: anda igual con una rueda rota | Aguanta más, camina más despacio, pega fuerte de cerca |
+| Shogunato | Kabuto: frente muy duro y arranque rápido; el motor es de papel | Kitsune: lo ven tarde | Rápida y de reflejos cortos |
+| Albión | Yunque: el que más pega, la torre no se traba; lento | Carbonero: duro | No se asusta y aguanta |
+| Tierras Sin Ley | Tres en Uno: el lado derecho es más duro que el izquierdo | Technical: rápida y descartable | Conoce el terreno |
+| Amazonia del Coronel | Mapinguari: cruza el agua y dobla en poco lugar | Bugre: cruza el agua | Desaparece en el follaje |
+| Eurasia de los Atamanes | Reaktor: pega fuerte, y al reventar lastima a todos alrededor | Orda 08: más chapa que motor | Aguanta y apunta peor |
+| El Néyed | Pozo Negro: larga humo cuando le pegan | Yamal: duro | Lenta y dura |
+| Principados del Raj | Hathi: enorme, de chapa fina | Mototaxi artillado: dura poco y vuelve enseguida | Frágil, vuelve enseguida |
+
+Las naves, los aviones y las armas fijas también cambian un poco: el Directorio tira el obús más seguido, la Comuna tiene el antiaéreo más rápido, el Reino Celeste la mejor aviación.
+
 ## Controles
 
 | Tecla | Acción |
@@ -381,6 +424,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/maps.js` y `terrenos.js`: los mapas. `obras.js` tiene las construcciones de los cuatro terrenos nuevos y `cielos.js` las horas y climas.
 - `src/battle/fortificaciones.js`: trincheras (cavadas en el terreno) y búnkeres, y dónde se ubican.
 - `src/battle/puestos.js`: puestos de los vehículos, torretas de los artilleros y sus bots.
+- `src/battle/blindaje.js`: en qué placa pega cada tiro, rebotes, averías y sus efectos. Todo el daño a un vehículo pasa por `golpear`. `src/facciones/unidades.js`: en qué se aparta cada facción del vehículo y del soldado comunes, solo datos.
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
 - `src/battle/bestias.js`: las diez bestias: llegada, tiro, paracaidistas, brigada y bots. `src/facciones/bestias.js`: sus números y textos. `src/hud/bestias.js`: barras, avisos y marcas.

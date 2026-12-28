@@ -38,7 +38,7 @@ import {
   surfaceImpact, footstep, shellCasing, reloadPhase, explosion, bodyFall, uiSound,
   heartbeat, cloth,
 } from './foley.js';
-import { cohete, silbido, estallido, suelta, vapor, fijado, salta, puerta, pitido, tecla, tonos, sirena, retumbo, pisada, bocina } from './pesadas.js';
+import { cohete, silbido, estallido, suelta, vapor, fijado, salta, puerta, pitido, tecla, tonos, sirena, retumbo, pisada, bocina, rebote, chapa, perfora, traba, prende, arregla } from './pesadas.js';
 import { casa, tieneAlarma } from './casas.js';
 import { bark as voxBark, barkFor } from './vox.js';
 import { classifySpace } from './ir.js';
@@ -369,6 +369,12 @@ export class AudioSystem {
       case 'casa': return casa(actx, bank, rng, { when, level: o.level, de: o.de, que: o.que });
       case 'retumbo': return retumbo(actx, bank, rng, { when, level: o.level });
       case 'pisada': return pisada(actx, bank, rng, { when, level: o.level });
+      case 'rebote': return rebote(actx, bank, rng, { when, level: o.level, silba: o.silba });
+      case 'chapa': return chapa(actx, bank, rng, { when, level: o.level });
+      case 'perfora': return perfora(actx, bank, rng, { when, level: o.level });
+      case 'traba': return traba(actx, bank, rng, { when, level: o.level, corto: o.corto });
+      case 'prende': return prende(actx, bank, rng, { when, level: o.level });
+      case 'arregla': return arregla(actx, bank, rng, { when, level: o.level });
       case 'bocina': return bocina(actx, bank, rng, { when, level: o.level });
       case 'salta': return salta(actx, bank, rng, { when, level: o.level });
       case 'bodyfall': return bodyFall(actx, bank, rng, { when, level: o.level });

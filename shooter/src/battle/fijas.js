@@ -114,7 +114,7 @@ export class Fija extends Vehicle {
       _c.copy(o).addScaledVector(d, bt - Math.random() * 3);
       war.fx.tracer?.(o, _c, 420); war.flak(_c);
       const k = this.def.mg.dmg * best.def.armor.cannon * (1 - bm / 7) * (quien.isPlayer ? 1 : 0.8);
-      best.damage(k, quien);
+      best.golpear(k, 'onda', quien, null, _c);
       if (quien.isPlayer) { war.ctx.events.emit('war:hit', { vehicle: true, kill: !best.alive }); war.audio.ui?.('hitmarker', 0.7); }
       return true;
     }

@@ -20,7 +20,7 @@ export const EQUIPAMIENTO = {
     this.weapons.setLoadout(K.slots, null, me.team, K.defs, K.acabado); this.weapons.setTeam?.(me.team);
   },
 
-  _limpiaEquipo() { for (const m of this.minas ?? []) m.mesh.removeFromParent(); this.minas = []; this.fuegos = []; },
+  _limpiaEquipo() { for (const m of this.minas ?? []) m.mesh.removeFromParent(); this.minas = []; this.fuegos = []; this._barreChatarra(); },
 
   /** Lo que sale de la mano con G. */
   _tiraEquipo(pos, dir) {
@@ -50,7 +50,7 @@ export const EQUIPAMIENTO = {
         if (!v.alive || v.def.fly || v.def.avion || v.def.fija || v.team === m.team || Math.abs(v.pos.y - m.y) > 1.6) continue;
         const dx = m.x - v.pos.x, dz = m.z - v.pos.z, c = Math.cos(v.yaw), s = Math.sin(v.yaw);
         if (Math.abs(dx * c - dz * s) > v.def.hx + 0.25 || Math.abs(dx * s + dz * c) > v.def.hz + 0.35) continue;
-        this._sacaMina(m); v.damage(MINA.dmg, m.owner); if (m.owner.isPlayer) this.ctx.events.emit('war:hit', { vehicle: true, kill: !v.alive });
+        this._sacaMina(m); v.golpear(MINA.dmg, 'mina', m.owner, null, _d.set(m.x, m.y, m.z)); if (m.owner.isPlayer) this.ctx.events.emit('war:hit', { vehicle: true, kill: !v.alive });
         this.explode(_v.set(m.x, m.y + 0.2, m.z).clone(), 4, 140, m.owner, m.team, { direct: v, how: 'Mina', tipo: 'obus' }); break;
       }
     }
@@ -98,7 +98,7 @@ export const EQUIPAMIENTO = {
       return true;
     }
     if (p.efecto === 'adhesiva') {
-      const v = p.pega?.v; if (v?.alive) { v.damage(480, p.owner); if (p.owner?.isPlayer) this.ctx.events.emit('war:hit', { vehicle: true, kill: !v.alive }); }
+      const v = p.pega?.v; if (v?.alive) { v.golpear(480, 'pegada', p.owner, null, p.pos); if (p.owner?.isPlayer) this.ctx.events.emit('war:hit', { vehicle: true, kill: !v.alive }); }
       this.explode(p.pos.clone(), 5, 220, p.owner, p.team, { direct: v, how: 'Carga adhesiva', tipo: 'obus' }); return true;
     }
     return false;

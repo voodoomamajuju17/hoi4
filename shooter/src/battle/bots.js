@@ -6,6 +6,7 @@ import { planear, enCubierta, caminar, atropello, oficio, guardia, esquivar } fr
 import { artillero, acompanante, subirse } from './puestos.js';
 import { formar } from './escuadron.js';
 import { FACCIONES, other } from '../facciones/index.js';
+import { gente } from '../facciones/unidades.js';
 
 /**
  * Cerebro de los bots. Se piensa a baja frecuencia (objetivo, blanco) y se
@@ -128,7 +129,7 @@ export class Bot {
       if (!s.alive || s.team === this.team || (s.vehicle && !s.vehicle.def.fija) || (s.isPlayer && w.time < s.safeUntil)) continue;
       const dx = s.pos.x - from.x, dz = s.pos.z - from.z, d = Math.hypot(dx, dz);
       if (d > range) continue;
-      if (d > 20 && s.crouched && s !== this.target && w.time - (s.tiroT ?? -9) > 3 && !(s.spotted > w.time) && w.world.esconde(s.pos.x, s.pos.z)) continue; // agachado en el trigo o el follaje
+      if (d > 20 * gente(s.team).verde && s.crouched && s !== this.target && w.time - (s.tiroT ?? -9) > 3 && !(s.spotted > w.time) && w.world.esconde(s.pos.x, s.pos.z)) continue; // agachado en el trigo o el follaje
       const off = Math.abs(angDiff(Math.atan2(-dx, -dz), fwdYaw));
       if (off > 1.15 && d > 14 && s !== this.target && !(s.spotted > w.time)) continue;
       const hide = s.crouched && d > 45 ? 1.5 : 1;
@@ -139,10 +140,10 @@ export class Bot {
     for (const v of w.vehicles) {
       if (!v.alive || v.team === this.team || !v.viva || v.def.fija) continue;
       const d = v.pos.distanceTo(from);
-      if (d > range * 1.35) continue;
+      if (d > range * 1.35 * (v.def.sigilo && v !== this.target ? v.def.sigilo : 1)) continue;
       let k = 1;
       if (veh?.kind === 'aa' && v.def.fly) k = 0.2; else if (veh?.def.fija) k = v.pesado ? 4 : 0.8; else if (veh?.def.avion) k = v.def.avion ? 0.4 : 0.6; else if (veh) k = v.def.avion && v.alt > 4 ? 2.5 : 0.45; else if (v.def.avion && v.alt > 4) k = 5; else if (this.cls === 'antitanque') k = 0.35; else if (v.pesado) k = 4; else k = 1.6;
-      if (v === sq.blanco || v === veh?.mando?.blanco) k *= 0.3;
+      if (v === sq.blanco || v === veh?.mando?.blanco) k *= 0.3; else if (this.cls === 'antitanque' || veh?.pesado) k *= v.expone(this.pos) < 0.8 ? 1.2 : 0.85;       // antes el que muestra el costado
       cand.push([d * k * (v === this.target ? 0.7 : 1), v]);
     }
     if (!veh && w.sab) for (const v of w.manaBlancos(this.team) ?? []) { const d = v.boca.distanceTo(from); if (v.alive && d < 22) cand.push([d * (v === this.target ? 0.8 : 1.15), v]); }
@@ -248,11 +249,11 @@ export class Bot {
         this.strafeT = 0.7 + w.rnd() * 1.6;
         const r = w.rnd();
         this.mode = r < wantStop ? (w.rnd() < 0.55 && dT > 14 ? 'agachado' : 'costado') : 'avanza';
-        this.strafe = w.rnd() < 0.5 ? -1 : 1;
+        this.strafe = w.rnd() < 0.5 ? -1 : 1; if (this.cls === 'antitanque' && T.isVehicle && !T.def.fly && w.rnd() < 0.8) { this.strafe = this._haciaAtras(T); if (this.mode === 'agachado' && T.expone?.(this.pos) < 0.8) this.mode = 'costado'; }
       }
       if (atras && this.mode === 'avanza') this.mode = 'agachado';
       const tx = (T.pos.x - this.pos.x) / (dT || 1), tz = (T.pos.z - this.pos.z) / (dT || 1);
-      if (this.mode === 'costado' || (this.mode === 'avanza' && dGoal < 3)) { mx = -tz * this.strafe; mz = tx * this.strafe; speed = 2.7; clave = null; }
+      if (this.mode === 'costado' || (this.mode === 'avanza' && dGoal < 3)) { mx = -tz * this.strafe; mz = tx * this.strafe; speed = T.isVehicle && this.cls === 'antitanque' ? 4.4 : 2.7; clave = null; }
       else if (this.mode === 'avanza') { speed = 3.7; this._camino(goal, sq, dGoal); mx = _p.x; mz = _p.z; }
       this.crouched = this.mode === 'agachado';
     } else if (dGoal < 10 && Math.abs(this.pos.y - (G?.y ?? this.pos.y)) < 3) {
@@ -305,15 +306,16 @@ export class Bot {
     if (!T.isVehicle && dT < 1.9 && this.lostT < 0.3 && this.golT <= 0 && Math.abs(da) < 0.6 && Math.abs(T.pos.y - this.pos.y) < 1.2 && !(T.vehicle && !T.vehicle.def.fija)) { w._golpeBot(this, T); this.cd = 0.5; return; }
     if (this.lostT < 0.3) this.seenT += dt; else if (this.lostT > 1) this.seenT = 0;
     const ready = this.seenT > sk.react * (1 + over) * (T.isPlayer ? 1.15 : 1) && Math.abs(da) < 0.12;
-    if (this.cls === 'antitanque' && T.isVehicle && !T.torreta && ready && this.rocketCd <= 0 && dT > 8 && this.lostT < 0.3) {
-      this.rocketCd = 6.5 + w.rnd() * 3;
+    const AT = gente(this.team).cohete;
+    if (this.cls === 'antitanque' && T.isVehicle && !T.torreta && ready && this.rocketCd <= 0 && dT > 8 && this.lostT < 0.3 && !this._esperaCostado(T, dT, dt)) {
+      this.rocketCd = (6.5 + w.rnd() * 3) * AT.cd; this.espC = 0;
       this.eye(_a);
       const t = dT / 90;
       _b.copy(T.pos).addScaledVector(T.vel, t).sub(_a); _b.y += 1 + 0.5 * 4 * t * t;
       _b.normalize();
-      const e = sk.sigma * 0.55 * (1 + over);
+      const e = sk.sigma * 0.55 * (1 + over) * AT.pulso;
       _b.x += (w.rnd() - 0.5) * 2 * e; _b.y += (w.rnd() - 0.5) * 1.4 * e; _b.z += (w.rnd() - 0.5) * 2 * e; _b.normalize();
-      w.launch({ kind: 'cohete', pos: _a.addScaledVector(_b, 0.9), dir: _b, speed: 90, dmg: 330, r: 4.2, team: this.team, owner: this, grav: 4 });
+      w.launch({ kind: 'cohete', pos: _a.addScaledVector(_b, 0.9), dir: _b, speed: 90, dmg: 330 * AT.dano, r: 4.2, team: this.team, owner: this, grav: 4 });
       w.sound('rocket', this.pos, false);
       return;
     }
@@ -322,7 +324,7 @@ export class Bot {
       this.lanza('granada', this.aim.x, this.aim.y, this.aim.z);
       return;
     }
-    if (this.mag <= 0 && this.reloadT <= 0) { this.reloadT = this.cls === 'apoyo' ? 3.6 : 2.3; return; }
+    if (this.mag <= 0 && this.reloadT <= 0) { this.reloadT = (this.cls === 'apoyo' ? 3.6 : 2.3) * gente(this.team).recarga; return; }
     // lo perdió de vista: el de apoyo y el de asalto siguen batiendo el lugar para que no se asome
     const ciego = this.lostT > 0.55;
     if (this.lostT > (this.cls === 'apoyo' ? 2.8 : this.cls === 'asalto' ? 1.5 : 0.55) || (ciego ? Math.abs(da) > 0.1 || this.crouched || T.isVehicle : !ready) || this.cd > 0 || this.reloadT > 0 || this.sprinting) return;
@@ -334,7 +336,7 @@ export class Bot {
     this.eye(_a);
     const tv = Math.hypot(T.vel.x, T.vel.z), mv = Math.hypot(this.vel.x, this.vel.z);
     let s = sk.sigma * gun.k * lerp(1.5, 0.75, clamp01(this.seenT / 2.2)) * (1 + tv * 0.09 + mv * 0.08) * (this.crouched ? 0.8 : 1) * (1 + over * 0.9) * (1 + this.supr * 0.7) * (ciego ? 1.7 : 1);
-    s *= w.sis[this.team].pulso;
+    s *= w.sis[this.team].pulso * gente(this.team).pulso;
     if (T.isPlayer) s *= 1.18;
     if (this.vet) s *= 1 - 0.09 * this.vet;
     const g = () => (w.rnd() + w.rnd() + w.rnd() - 1.5) * 1.15;
@@ -345,6 +347,14 @@ export class Bot {
     w.bullet({ origin: _a, dir: _b, dmg: gun.dmg * sk.dmg, range: gun.range * 1.6, shooter: this, team: this.team, bot: this, weapon: w.gunName(this), fuego: this.cls === 'apoyo' && this.stand > 1.04 ? 1.5 : 0, tracer: w.rnd() < 0.4 || this.cls === 'tirador' });
     w.botShotFx(this, gun, _b);
   }
+
+  /** De frente un cohete casi no entra: si el blindado no lo está mirando, espera un poco a que muestre el costado. */
+  _esperaCostado(T, d, dt) {
+    if (d < 26 || !T.pesado || T.def.fly || T.expone(this.pos) >= 0.8) { this.espC = 0; return false; }
+    return (this.espC = (this.espC ?? 0) + dt) < 3 + this.stand * 1.5 && !(T.hp < T.def.hp * 0.25);
+  }
+  /** Para qué lado hay que correrse para verle la espalda al blindado: -1 o 1. */
+  _haciaAtras(T) { const dx = T.pos.x - this.pos.x, dz = T.pos.z - this.pos.z; return dx * Math.cos(T.yaw) - dz * Math.sin(T.yaw) > 0 ? 1 : -1; }
 
   /** Rumbo por el camino al objetivo, por la ruta que le tocó al escuadrón y con su propio carril. Queda en _p. */
   _camino(goal, sq, dGoal) {
@@ -377,12 +387,15 @@ export class Bot {
     // el tanque mantiene distancia de la infantería y pelea desde donde ve; con gente a bordo se acerca a dejarla
     const hold = v.pesado && !this.taller && T && this.lostT < 1 && dG < 70;
     const lleva = v.asientos.some((s, i) => s && !v.def.puestos[i].arma);
-    if (dG > (this.taller ? 14 : 9) && nav.ahead(goal, v.pos.x, v.pos.z, this.vFails > 1 ? 1 : 3, _p, true)) {
+    const ruta = dG > (this.taller ? 14 : 9) && nav.ahead(goal, v.pos.x, v.pos.z, this.vFails > 1 ? 1 : 3, _p, true);
+    if (ruta) {
       const want = Math.atan2(-(_p.x - v.pos.x), -(_p.z - v.pos.z)), da = angDiff(want, v.yaw);
       c.steer = clamp(da * 2.2, -1, 1);
       c.fwd = Math.abs(da) > 1.2 ? (v.pesado && !v.P.ruedas ? 0 : 0.35) : (Math.abs(da) > 0.5 ? 0.5 : 1);
       if (hold) c.fwd *= dG > 24 && (v.mando || this.squad.mando) ? 0.65 : 0.25;            // con una orden desde el mapa, avanza tirando
     } else if (v.kind === 'explorador' && !this.taller && !lleva && !v.mando && !this.squad.mando) { c.fwd = 0.4; c.steer = 0.7; }
+    if (v.pesado && v.kind !== 'bestia') this._comoTanque(dt, v, c, T, hold, ruta, dG, nav);
+    else if (v.mal.oruga > 0 && !v.P.ruedas) c.fwd = 0;
     if (lleva && dG < 26) c.fwd = 0;
     if (c.fwd > 0) esquivar(this, dt, v, c);
     // atasco: marcha atrás un rato
@@ -411,6 +424,35 @@ export class Bot {
       else c.fire = on && mg && Math.sin(w.time * 3 + this.stand * 9) > -0.2;
     } else { c.aimYaw = v.yaw; c.aimPitch = 0; }
     if (v.hp < v.def.hp * 0.13 && w.rnd() < dt * 0.35 && v.kind !== 'nave' && v.kind !== 'bestia') w.exitVehicle(this);
+  }
+
+  /** Lo que sabe el que maneja un blindado: da el frente a lo que lo puede romper, busca el costado del otro, se va marcha atrás y con la oruga cortada no camina. */
+  _comoTanque(dt, v, c, T, hold, ruta, dG, nav) {
+    const w = this.war, reciente = w.time - v.golpeT < 4.5, blindado = T?.isVehicle && T.pesado, malo = T && this.lostT < 2 && (blindado || T.cls === 'antitanque') ? T.pos : reciente ? v.golpeDe : null;
+    const hacia = (x, z) => Math.atan2(-(x - v.pos.x), -(z - v.pos.z)), gira = (y) => clamp(angDiff(y, v.yaw) * 2.4, -1, 1);
+    if (v.mal.oruga > 0) { this.flanco = null; c.fwd = 0; c.steer = malo ? gira(hacia(malo.x, malo.z)) : 0; return; }
+    if (!malo) { this.flanco = null; return; }
+    const yM = hacia(malo.x, malo.z);
+    if (this.taller) {                                 // se retira sin darle la espalda, si la base queda para atrás
+      if (ruta) { const y = hacia(_p.x, _p.z); if (Math.abs(angDiff(y, yM)) > 1.8) { const da = angDiff(y + Math.PI, v.yaw); c.steer = clamp(da * 2.2, -1, 1); c.fwd = Math.abs(da) > 0.9 ? 0 : -1; } }
+      return;
+    }
+    // un rodeo corto para pegarle donde es blando
+    const F = this.flanco;
+    if (F) {
+      const d = Math.hypot(F.x - v.pos.x, F.z - v.pos.z);
+      if ((F.t -= dt) < 0 || d < 5 || !T || T !== F.de || T.expone(v.pos) > 1.2) this.flanco = null;
+      else { const da = angDiff(hacia(F.x, F.z), v.yaw); c.steer = clamp(da * 2.2, -1, 1); c.fwd = Math.abs(da) > 1.1 ? 0 : 1; return; }
+    } else if (blindado && w.time > (this.flancoT ?? 0)) {
+      this.flancoT = w.time + 3 + w.rnd() * 3; const dx = v.pos.x - T.pos.x, dz = v.pos.z - T.pos.z, d = Math.hypot(dx, dz);
+      if (this.stand > 0.98 && !v.mando && d > 22 && d < 105 && v.hp > v.def.hp * 0.45 && T.expone(v.pos) < 0.8) {
+        const b = Math.atan2(dx, dz), R = clamp(d * 0.75, 18, 55), H = w.world.map.half - 8, l = w.rnd() < 0.5 ? 1 : -1;
+        for (const s of [l, -l]) for (const a of [1.2, 0.9, 0.6]) { const x = T.pos.x + Math.sin(b + s * a) * R, z = T.pos.z + Math.cos(b + s * a) * R; if (!this.flanco && Math.abs(x) < H && Math.abs(z) < H && nav.clear(v.pos.x, v.pos.z, x, z, true)) this.flanco = { x, z, t: 8, de: T }; }
+      }
+    }
+    // peleando parado o despacio: el casco mira a la amenaza. Cada tanto empuja, para no quedarse a vivir ahí
+    const c0 = w.time % 15 + this.stand * 7;
+    if ((hold || reciente) && c0 % 15 < 10 && !(v.mando || this.squad.mando)) { c.steer = gira(yM); c.fwd = Math.abs(angDiff(yM, v.yaw)) < 0.5 && blindado && Math.hypot(malo.x - v.pos.x, malo.z - v.pos.z) > 75 && dG > 24 ? 0.35 : 0; }
   }
 
   _pilot(dt, v, c, T, sk, over) {

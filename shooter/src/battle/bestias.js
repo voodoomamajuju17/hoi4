@@ -128,7 +128,7 @@ export class Bestia extends Vehicle {
     const w = this.war, K = this.def.katana, fx = -Math.sin(this.turretYaw), fz = -Math.cos(this.turretYaw), q = this.driver;
     const ok = (o, m) => { const dx = o.pos.x - this.pos.x, dz = o.pos.z - this.pos.z, d = Math.hypot(dx, dz) || 1; return d - m < K.r && (dx * fx + dz * fz) / d > 0.2 && Math.abs(o.pos.y - this.pos.y) < 5; };
     for (const s of w.soldiers) if (s.alive && s.team !== this.team && !(s.vehicle && !s.vehicle.def.fija) && ok(s, 0)) w.hurt(s, 400, q, 'Katana', false, this.pos);
-    for (const v of w.vehicles) if (v.alive && v !== this && v.team !== this.team && ok(v, v.def.hz * 0.7)) { v.damage(K.dmg, q); w.audio.play?.('impact', v.pos, { surface: 'metal', energy: 3 }); if (q?.isPlayer) w.ctx.events.emit('war:hit', { vehicle: true, kill: !v.alive }); }
+    for (const v of w.vehicles) if (v.alive && v !== this && v.team !== this.team && ok(v, v.def.hz * 0.7)) { v.golpear(K.dmg, 'golpe', q, null, this.pos); w.audio.play?.('impact', v.pos, { surface: 'metal', energy: 3 }); if (q?.isPlayer) w.ctx.events.emit('war:hit', { vehicle: true, kill: !v.alive }); }
     const x = this.pos.x + fx * 4.4, z = this.pos.z + fz * 4.4; for (let i = 0; i < 6; i++) w.polvo(_v.set(x, w.world.floor(x, z) + 0.2, z), _d.set((Math.random() - 0.5) * 14, 0, (Math.random() - 0.5) * 14), 1.2);
   }
   /** Sale un tiro de la andanada: culatazo, fogonazo y ruido en la bestia. */
@@ -395,7 +395,7 @@ export const BESTIARIO = {
   _mazazo(b, T) {
     if (!T?.alive) return; const caja = T.isVehicle ? alCasco(T, b.pos) : Math.hypot(T.pos.x - b.pos.x, T.pos.z - b.pos.z); if (caja > 2.3) return;
     _v.set(b.pos.x - Math.sin(b.yaw) * 1.2, b.pos.y + 0.9, b.pos.z - Math.cos(b.yaw) * 1.2);
-    if (T.isVehicle) { T.damage(T.def.fija ? 330 : 270, b); this.audio.play?.('impact', _v, { surface: 'metal', energy: 3 }); this.humo(_v, 0.5, { vel: _d.set(0, 1.5, 0), gris: 0.85, vida: 0.8, alfa: 0.4 }); if (T.driver?.isPlayer) this.player.addTrauma?.(0.35); }
+    if (T.isVehicle) { T.golpear(T.def.fija ? 330 : 270, 'golpe', b, null, b.pos); this.audio.play?.('impact', _v, { surface: 'metal', energy: 3 }); this.humo(_v, 0.5, { vel: _d.set(0, 1.5, 0), gris: 0.85, vida: 0.8, alfa: 0.4 }); if (T.driver?.isPlayer) this.player.addTrauma?.(0.35); }
     else for (const s of this.soldiers) if (s.alive && s.team !== b.team && !(s.vehicle && !s.vehicle.def.fija) && Math.hypot(s.pos.x - _v.x, s.pos.z - _v.z) < 1.7 && Math.abs(s.pos.y - b.pos.y) < 2) { this.audio.play?.('impact', s.pos, { surface: FACCIONES[s.team].vivo ? 'flesh' : 'metal', energy: 1.8 }); this.hurt(s, 170, b, 'Mazazo', false, b.pos); }
   },
 };

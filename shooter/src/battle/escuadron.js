@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clamp, clamp01, lerp, angDiff } from './noise.js';
 import { FACCIONES, porBando } from '../facciones/index.js';
+import { gente } from '../facciones/unidades.js';
 
 /**
  * TU ESCUADRÓN — tres bots que van con el jugador y le hacen caso, los heridos que se pueden levantar y el golpe cuerpo a cuerpo.
@@ -292,7 +293,7 @@ export const ESCUADRON = {
   },
   _golpeBot(b, T) {
     b.golT = 1.35; b.view.culatazo(); this.audio.play?.('impact', T.pos, { surface: FACCIONES[T.team].vivo ? 'flesh' : 'metal', energy: 1 });
-    this.hurt(T, 48 * (0.7 + this.niveles[b.team].dmg * 0.4), b, 'Golpe', false, b.pos);
+    this.hurt(T, 48 * gente(b.team).cuerpo * (0.7 + this.niveles[b.team].dmg * 0.4), b, 'Golpe', false, b.pos);
   },
 };
 

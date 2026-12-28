@@ -134,3 +134,60 @@ export function bocina(actx, bank, rng, o) {
   g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.9, t0 + 0.22); g.gain.setValueAtTime(0.9, t0 + 2.2); g.gain.linearRampToValueAtTime(0.0001, fin);
   return { node: out, end: fin + 0.15, send: 0.8 };
 }
+
+/* ------------------------------------------------- chapa: cómo suena un blindado al que le pegan */
+
+/** El proyectil que resbala en el blindaje: campanazo seco y, si es grande, el silbido del que sigue de largo. */
+export function rebote(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.8 * (o.level ?? 1)), f = rng.range(0.88, 1.14);
+  struckResonator(actx, bank, rng, t0, [{ f: 640 * f, q: 40, g: 0.8, decay: 0.34 }, { f: 1510 * f, q: 55, g: 0.55, decay: 0.26 }, { f: 2740 * f, q: 60, g: 0.34, decay: 0.16 }, { f: 4300 * f, q: 50, g: 0.18, decay: 0.08 }], 0.003).connect(out);
+  const b = osc(actx, 'sine', 150), g = gain(actx, 0); b.connect(g); g.connect(out); sweep(b.frequency, t0, 190, 70, 0.08); ad(g.gain, t0, 0.7, 0.002, 0.09); b.start(t0); b.stop(t0 + 0.3);
+  let fin = t0 + 0.6;
+  if (o.silba) {
+    const w = osc(actx, 'triangle', 2400), v = gain(actx, 0), l = biquad(actx, 'bandpass', 1900, 2.4), d = rng.range(0.5, 0.8); w.connect(l); series(l, v).connect(out); sweep(w.frequency, t0 + 0.02, 2500 * f, 620 * f, d);
+    const vib = osc(actx, 'sine', rng.range(24, 36)), vg = gain(actx, 90); vib.connect(vg); vg.connect(w.frequency); ad(v.gain, t0 + 0.02, 0.2, 0.02, d * 0.7); w.start(t0); vib.start(t0); w.stop(t0 + d + 0.1); vib.stop(t0 + d + 0.1); fin = t0 + d + 0.15;
+  }
+  return { node: out, end: fin, send: 0.5 };
+}
+
+/** La chapa aguantó: golpe grave de portón. */
+export function chapa(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.85 * (o.level ?? 1)), f = rng.range(0.9, 1.1);
+  struckResonator(actx, bank, rng, t0, [{ f: 210 * f, q: 18, g: 0.9, decay: 0.3 }, { f: 520 * f, q: 26, g: 0.5, decay: 0.2 }, { f: 1240 * f, q: 30, g: 0.2, decay: 0.09 }], 0.004).connect(out);
+  const b = osc(actx, 'sine', 90), g = gain(actx, 0); b.connect(g); g.connect(out); sweep(b.frequency, t0, 120, 44, 0.12); ad(g.gain, t0, 0.9, 0.002, 0.16); b.start(t0); b.stop(t0 + 0.5);
+  return { node: out, end: t0 + 0.7, send: 0.35 };
+}
+
+/** Entró: el crujido de la chapa que se abre y lo que revienta adentro. */
+export function perfora(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.9 * (o.level ?? 1));
+  ruido(actx, bank, rng, out, t0, { color: 'white', tipo: 'bandpass', f0: 3200, f1: 700, nivel: 0.8, ataque: 0.001, dur: 0.14 });
+  const e = ruido(actx, bank, rng, out, t0 + 0.05, { color: 'brown', tipo: 'lowpass', f0: 900, f1: 120, nivel: 1, ataque: 0.004, dur: 0.5 });
+  const b = osc(actx, 'sine', 80), g = gain(actx, 0); b.connect(g); g.connect(out); sweep(b.frequency, t0 + 0.04, 105, 32, 0.24); ad(g.gain, t0 + 0.04, 0.95, 0.003, 0.3); b.start(t0); b.stop(t0 + 0.9);
+  for (let i = 0; i < 6; i++) struckResonator(actx, bank, rng, t0 + 0.06 + i * rng.range(0.04, 0.09), [{ f: rng.range(700, 2600), q: 28, g: 0.22 / (1 + i * 0.4), decay: 0.07 }], 0.002).connect(out);
+  return { node: out, end: e + 0.3, send: 0.45 };
+}
+
+/** Engranajes que muerden y no giran. */
+export function traba(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.5 * (o.level ?? 1)), n = o.corto ? 4 : 9; let t = t0 + (o.corto ? 0.18 : 0);
+  for (let i = 0; i < n; i++) { ruido(actx, bank, rng, out, t, { color: 'pink', tipo: 'bandpass', f0: rng.range(500, 1100), f1: rng.range(300, 700), nivel: 0.7, ataque: 0.006, dur: 0.09 }); struckResonator(actx, bank, rng, t, [{ f: rng.range(320, 900), q: 20, g: 0.4, decay: 0.09 }], 0.004).connect(out); t += rng.range(0.07, 0.14); }
+  return { node: out, end: t + 0.3, send: 0.25 };
+}
+
+/** Prende el combustible: soplido que crece y queda crepitando. */
+export function prende(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.75 * (o.level ?? 1));
+  ruido(actx, bank, rng, out, t0, { color: 'brown', tipo: 'lowpass', f0: 240, f1: 1300, nivel: 1, ataque: 0.16, dur: 0.5 });
+  const e = ruido(actx, bank, rng, out, t0 + 0.3, { color: 'pink', tipo: 'bandpass', f0: 700, f1: 420, nivel: 0.4, ataque: 0.1, dur: 1.3 });
+  for (let i = 0; i < 12; i++) ruido(actx, bank, rng, out, t0 + 0.4 + rng.range(0, 1.3), { color: 'white', tipo: 'highpass', f0: 2600, f1: 2000, nivel: rng.range(0.1, 0.35), ataque: 0.001, dur: 0.014 });
+  return { node: out, end: e + 0.2, send: 0.3 };
+}
+
+/** La dotación terminó: llave de criquet, dos mazazos y listo. */
+export function arregla(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.5 * (o.level ?? 1)); let t = t0;
+  for (let i = 0; i < 6; i++) { struckResonator(actx, bank, rng, t, [{ f: rng.range(1900, 2300), q: 26, g: 0.35, decay: 0.03 }], 0.002).connect(out); t += 0.055; }
+  t += 0.12; for (let i = 0; i < 2; i++) { struckResonator(actx, bank, rng, t, [{ f: 430, q: 22, g: 0.8, decay: 0.16 }, { f: 1180, q: 30, g: 0.35, decay: 0.09 }], 0.003).connect(out); t += 0.24; }
+  return { node: out, end: t + 0.2, send: 0.2 };
+}

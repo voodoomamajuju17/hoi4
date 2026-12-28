@@ -4,6 +4,8 @@ import { Rig, QUEMADO } from './modelos.js';
 import { clamp, clamp01, damp, lerp, angDiff } from './noise.js';
 import { CON_PUESTOS } from './puestos.js';
 import { MUNI } from './municion.js';
+import { CON_BLINDAJE, CORAZA } from './blindaje.js';
+import { deFaccion } from '../facciones/unidades.js';
 import { FACCIONES, modelo, other } from '../facciones/index.js';
 import { BASE_BESTIA } from '../facciones/bestias.js';
 
@@ -70,7 +72,7 @@ export class Vehicle {
   constructor(war, team, kind, home, extra = null) {
     this.war = war; this.team = team; this.kind = kind; this.home = home; this.id = 'v' + _id++;
     this.isVehicle = true; this.bando = team;
-    const D = (this.def = extra ? { ...VEHICLES[kind], ...extra } : VEHICLES[kind]);
+    const D = (this.def = extra ? { ...VEHICLES[kind], ...extra } : deFaccion(team, kind, VEHICLES[kind], CORAZA[kind]));
     this.name = FACCIONES[team].vehiculos[kind];
     const F = war.vfactory, k = modelo(team, kind);
     this.P = FACCIONES[team].piezas[kind];
@@ -103,7 +105,7 @@ export class Vehicle {
 
   /** Munición elegida, con lo que cambia respecto del proyectil base. */
   get municiones() { const m = this.def.muni; return m ? (Array.isArray(m) ? m : m[FACCIONES[this.bando].avion]) : null; }
-  get bala() { const L = this.municiones, M = L?.[this.muni] ?? null; if (this._bM !== M || !this._bala) { this._bM = M; this._bala = { ...this.def.shell, ...M }; } return this._bala; }
+  get bala() { const L = this.municiones, M = L?.[this.muni] ?? null; if (this._bM !== M || !this._bala) { this._bM = M; const C = this.def.canon, B = (this._bala = { ...this.def.shell, ...M }); if (C && M) { if (M.dmg) B.dmg *= C.dano ?? 1; if (M.onda) B.onda *= C.onda ?? 1; if (M.cd) B.cd *= C.cd ?? 1; if (M.speed) B.speed *= C.vel ?? 1; if (M.r) B.r *= C.r ?? 1; } } return this._bala; }
   cambiaMuni(i = null) {
     const L = this.municiones; if (!L || L.length < 2) return false;
     i ??= (this.muni + 1) % L.length; if (i === this.muni) return false;
@@ -113,7 +115,7 @@ export class Vehicle {
 
   spawn() {
     const [x, z, yaw] = this.home; this.mando = null;
-    this.hp = this.def.hp; this.alive = true; this.driver = null; this.asientos?.fill(null); this.muni = 0; if (this.art) { this.art.calor = 0; this.art.trabada = false; this.art.yaw = yaw; } this.dead = 0; this.idle = 0;
+    this.hp = this.def.hp; this.alive = true; this.driver = null; this.mal = { oruga: 0, torre: 0, motor: 0, lado: 1 }; this.cojea = 0; this.gastadas = null; this.golpeT = -99; this.humeaT = 0; this._falta = null; this.asientos?.fill(null); this.muni = 0; if (this.art) { this.art.calor = 0; this.art.trabada = false; this.art.yaw = yaw; } this.dead = 0; this.idle = 0;
     this.yaw = yaw; this.turretYaw = yaw; this.pitch = 0; this.roll = 0; this.gunPitch = 0; this.speed = 0; this.yawRate = 0;
     this.pos.set(x, this.war.world.floor(x, z) + (this.def.fly ? 1.05 : 0), z);
     this.vel.set(0, 0, 0); this.cdShell = 0; this.cdMg = 0; this.mag = this.def.shell?.mag ?? 1; this.recoil = 0; this.age = 0;
@@ -164,7 +166,7 @@ export class Vehicle {
     if (this.cae > 0) { c.fwd = c.steer = 0; c.fire = c.alt = false; }          // todavía viene en paracaídas
     if (!this.driver) { this.override = null; c.fwd = c.steer = c.side = c.up = 0; c.fire = c.alt = false; }
     this.cdShell -= dt; this.cdMg -= dt; this.recoil = damp(this.recoil, 0, this.def.mg?.calor ? 22 : this.def.indirecto ? 2.6 : 5, dt);
-    this._relevo(dt);
+    this._relevo(dt); this._averias(dt); if (!this.alive) return; if (this.kind !== 'bestia') this._rasgos(dt);
     if (this.def.fly) this._fly(dt, c); else this._drive(dt, c);
     this._artilleria(dt);
     this._place(dt);
@@ -182,13 +184,13 @@ export class Vehicle {
 
   _drive(dt, c) {
     const D = this.def, war = this.war;
-    const target = (c.fwd > 0 ? c.fwd * D.speed : c.fwd * D.rev) * war.genMarcha(this);
+    const target = (c.fwd > 0 ? c.fwd * D.speed : c.fwd * D.rev) * war.genMarcha(this) * this.renguea, rota = this.mal.oruga > 0 ? (this.P.ruedas ? 0.4 : 1) : 0;
     const inWater = war.world.map.sea != null && !war.world.map.ice && this.pos.y < war.world.map.sea - 0.2 ? (D.anfibio ? 0.7 : 0.45) : 1;
-    const slope = Math.sin(this.pitch) * 9;
+    const slope = Math.sin(this.pitch) * (D.trepa && this.pitch * this.speed > 0 ? 1 : 9);
     const a = Math.sign(target) !== Math.sign(this.speed) || target === 0 ? D.accel * 1.8 : D.accel;
     this.speed += clamp(target * inWater - this.speed, -a * dt, a * dt) - slope * dt * 0.35 * (Math.abs(this.speed) > 0.3 ? 1 : 0);
     const grip = D.kindTurn ?? (this.kind === 'tanque' || (this.def.pesado && !this.P.ruedas) ? 1 : clamp01(Math.abs(this.speed) / 4));
-    this.yawRate = damp(this.yawRate, c.steer * D.turn * grip * (this.speed < -0.5 && !(this.pesado && !this.P.ruedas) ? -1 : 1), 7, dt);
+    this.yawRate = damp(this.yawRate, (c.steer * (1 - 0.45 * rota) - rota * this.mal.lado * 0.4 * clamp(this.speed / 2.5, -1, 1)) * D.turn * grip * (this.speed < -0.5 && !(this.pesado && !this.P.ruedas) ? -1 : 1), 7, dt);
     this._yawA = this.yaw; this.yaw += this.yawRate * dt; const x0 = this.pos.x, z0 = this.pos.z;
     if (this._yawR && !this.idle) this._despega(dt);
     const nx = this.pos.x - Math.sin(this.yaw) * this.speed * dt, nz = this.pos.z - Math.cos(this.yaw) * this.speed * dt;
@@ -197,13 +199,13 @@ export class Vehicle {
       // desliza por el eje libre; si no hay, rebota
       if (this._free(nx, this.pos.z, this.yaw)) { const r = Math.abs(nx - this.pos.x) / dt; this.pos.x = nx; this.speed += (Math.sign(this.speed) * r - this.speed) * Math.min(1, 7 * dt); }
       else if (this._free(this.pos.x, nz, this.yaw)) { const r = Math.abs(nz - this.pos.z) / dt; this.pos.z = nz; this.speed += (Math.sign(this.speed) * r - this.speed) * Math.min(1, 7 * dt); }
-      else { if (Math.abs(this.speed) > 7) this.damage(Math.abs(this.speed) * 2, null, 'crash'); this.speed *= -0.25; if (this._roce(this.pos.x, this.pos.z, this.yaw) > Math.max(1, this._roce(this.pos.x, this.pos.z, this._yawA))) this.yaw = this._yawA; }
+      else { if (!this._embiste() && Math.abs(this.speed) > 7) this.damage(Math.abs(this.speed) * 2, null, 'crash'); this.speed *= -0.25; if (this._roce(this.pos.x, this.pos.z, this.yaw) > Math.max(1, this._roce(this.pos.x, this.pos.z, this._yawA))) this.yaw = this._yawA; }
     }
     this.anda = damp(this.anda ?? 0, Math.hypot(this.pos.x - x0, this.pos.z - z0) / dt, 4, dt);
     this._yawR = this._roce(this.pos.x, this.pos.z, this.yaw) > 0;
     this.vel.set(-Math.sin(this.yaw) * this.speed, 0, -Math.cos(this.yaw) * this.speed);
     const g = this.art?.arma.torreta && this.artilleroDe ? this.art : null, k = g ? g.ctrl : c, aim = (g ?? this).override ?? { yaw: k.aimYaw, pitch: k.aimPitch };
-    this.turretYaw += clamp(angDiff(aim.yaw, this.turretYaw), -D.turret * dt, D.turret * dt);
+    const gira = D.turret * dt * (this.mal.torre > 0 ? 0.1 : 1); this.turretYaw += clamp(angDiff(aim.yaw, this.turretYaw), -gira, gira);
     this.gunPitch = damp(this.gunPitch, clamp(aim.pitch, D.pmin ?? -0.2, 0.5), 8, dt);
     // atropellos
     if (Math.abs(this.speed) > 4) war.runOver(this);
@@ -253,7 +255,7 @@ export class Vehicle {
       this.roll = damp(this.roll, clamp(-this.yawRate * 0.42 - c.side * 0.3, -0.75, 0.75), 4, dt);
       _f.set(-Math.sin(this.yaw) * Math.cos(this.pitch * 0.7), Math.sin(this.pitch * 0.7), -Math.cos(this.yaw) * Math.cos(this.pitch * 0.7));
       _r.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-      const km = this.war.genMarcha(this); _u.set(0, 0, 0).addScaledVector(_f, c.fwd * D.speed * km * (c.fwd < 0 ? 0.45 : 1)).addScaledVector(_r, c.side * D.speed * km * 0.5);
+      const km = this.war.genMarcha(this) * this.renguea; _u.set(0, 0, 0).addScaledVector(_f, c.fwd * D.speed * km * (c.fwd < 0 ? 0.45 : 1)).addScaledVector(_r, c.side * D.speed * km * 0.5);
       _u.y += c.up * 14;
       const k = D.accel * dt;
       _v.copy(_u).sub(this.vel); const L = _v.length();
@@ -302,7 +304,7 @@ export class Vehicle {
       const p = Math.atan2((fl + fr) / 2 - (bl + br) / 2, hz * 2), r = Math.atan2((fr + br) / 2 - (fl + bl) / 2, hx * 2);
       const k = dt === 1 ? 1e3 : 9;
       this.pitch = damp(this.pitch, p, k, dt); this.roll = damp(this.roll, r, k, dt);
-      this.quat.setFromEuler(_e.set(this.pitch + this.recoil * 0.02, this.yaw, this.roll, 'YXZ'));
+      this.quat.setFromEuler(_e.set(this.pitch + this.recoil * 0.02, this.yaw, this.roll - (this.cojea ?? 0) * (this.P.ruedas ? 0.055 : 0.035), 'YXZ'));
     }
     this._animar(dt);
     this.root.position.copy(this.pos); this.root.quaternion.copy(this.quat);
@@ -416,7 +418,7 @@ export class Vehicle {
       if (D.fly) { this._punto(_v, this.P.pods, this.mag); if (this.aimPoint && yo) _f.copy(this.aimPoint).sub(_v).normalize(); }
       else this._salida(_v);
       if (M.perdigones) war.metralla(_v, _f, M, this, quien);
-      else war.launch({ kind: D.fly ? 'cohete' : 'obus', pos: _v, dir: _f, speed: M.speed, dmg: M.dmg, r: M.r, onda: M.onda, team: this.team, owner: quien, grav: M.grav ?? (D.fly ? 2 : 6), from: this, inherit: D.fly ? this.vel : null });
+      else war.launch({ kind: D.fly ? 'cohete' : 'obus', pos: _v, dir: _f, speed: M.speed, dmg: M.dmg, r: M.r, onda: M.onda, team: this.team, owner: quien, grav: M.grav ?? (D.fly ? 2 : 6), tipo: D.fly ? null : (M.onda ?? 0) > M.dmg * 0.7 ? 'explosiva' : 'perfora', from: this, inherit: D.fly ? this.vel : null });
       war.sound(D.fly ? 'rocket' : 'cannon', _v, yo);
       war.boca(D.fly ? 'cohete' : 'canon', _v, _f, this);
     }
@@ -433,7 +435,7 @@ export class Vehicle {
     }
   }
 
-  repair(a) { if (this.alive) this.hp = Math.min(this.def.hp, this.hp + a); }
+  repair(a) { if (this.alive) { this.hp = Math.min(this.def.hp, this.hp + a); this.componer(); } }
 
   damage(amount, by, how) {
     if (!this.alive || amount <= 0) return;
@@ -445,12 +447,13 @@ export class Vehicle {
   }
 
   _explode(by, how) {
-    this.alive = false; this.dead = 0; this.collider.enabled = false;
+    this.alive = false; this.dead = 0; this.collider.enabled = false; this.mal.oruga = this.mal.torre = this.mal.motor = 0; this.cojea = 0;
     const abordo = this.ocupantes(), eq = this.team;
     const killer = by ?? (this.war.time - (this.lastHit ?? -99) < 6 ? this.lastBy : null);
     this.driver = null; this.asientos.fill(null);
     if (how !== 'idle') {
       this.war.explode(_v.copy(this.pos).setY(this.pos.y + 1).clone(), 7, 90, killer, eq ? other(eq) : null, { vehicleBoom: true, tipo: this.def.fly && !this.ground ? 'aire' : 'vehiculo' });
+      if (this.def.revienta) this.war.explode(_v.copy(this.pos).setY(this.pos.y + 1).clone(), 12, this.def.revienta, null, null, { direct: this, how: 'Reaktor', tipo: 'vehiculo' });
       if (eq) this.war.vehicleKilled(this, killer, abordo);
       this.war.pierdeUno(this);
     }
@@ -501,4 +504,4 @@ export class Vehicle {
   dispose() { this.tela?.userData.suelta(); this.rig.mesh.skeleton.dispose(); this.war.phys.removeCollider(this.collider); this.root.removeFromParent(); }
 }
 for (const k in MUNI) VEHICLES[k].muni = MUNI[k];
-Object.defineProperties(Vehicle.prototype, Object.getOwnPropertyDescriptors(CON_PUESTOS));
+Object.defineProperties(Vehicle.prototype, { ...Object.getOwnPropertyDescriptors(CON_PUESTOS), ...Object.getOwnPropertyDescriptors(CON_BLINDAJE) });

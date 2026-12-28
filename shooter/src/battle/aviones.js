@@ -49,7 +49,7 @@ export class Avion extends Vehicle {
     const techo = 135; if (this.alt > techo) ap = Math.min(ap, (techo + 15 - this.alt) * 0.05);
 
     this.gas = clamp(this.gas + c.fwd * dt * 0.75, 0.15, 1);
-    const quiere = lerp(D.min, D.speed, this.gas) - Math.sin(this.pitch) * 13 + (lanza ? 14 : 0);
+    const quiere = lerp(D.min, D.speed, this.gas) * this.renguea - Math.sin(this.pitch) * 13 + (lanza ? 14 : 0);
     this.speed += clamp(quiere - this.speed, -16 * dt, (lanza ? 34 : 15) * dt);
     // alabeo primero, giro después: dobla lo que está inclinado
     const dy = angDiff(ay, this.yaw), rq = clamp(-dy * 2.1, -1.22, 1.22) - (this.vuelta || lanza ? 0 : c.side * 0.75);
