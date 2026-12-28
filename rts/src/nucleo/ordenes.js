@@ -18,7 +18,7 @@ export function puede(P, b, o) {
     case 'construir': return puedeConstruir(P, b, o);
     case 'producir': return puedeProducir(P, b, o.k, e);
     case 'juntar': { const c = P.campos[o.campo]; return !c || c.q <= 0 || (c.huerta >= 0 && P.bando[c.huerta] !== b) ? 'nada' : c.baja[b] < 0 ? 'lejos' : ''; }
-    case 'ayudar': return mio(P, b, o.blanco) && (P.obra[o.blanco] < 1 || P.hp[o.blanco] < P.hpMax[o.blanco]) ? '' : 'nada';
+    case 'ayudar': return mio(P, b, o.blanco) && (P.obra[o.blanco] < 1 || P.hp[o.blanco] < P.hpMax[o.blanco]) ? (P.obra[o.blanco] >= 1 && P.eco[b].r.h < 1 ? 'h' : '') : 'nada';
     case 'cancelar': return mio(P, b, e) && P.tipo[e] !== T.pueblo && (P.obra[e] < 1 || P.cola[e][o.n ?? 0]) ? '' : 'nada';
     case 'reunion': return mio(P, b, e) && Number.isFinite(o.x ?? P.campos[o.campo]?.x) ? '' : 'nada';
     case 'trueque': return !REC.includes(o.de) || !REC.includes(o.a) || o.de === o.a || !P.edis[b].some((q) => P.tipo[q] === T.centro && P.obra[q] >= 1) ? 'nada' : P.eco[b].r[o.de] < TRUEQUE.da ? o.de : '';
@@ -50,7 +50,7 @@ export const HACE = {
     let e = o.edif; if (e === undefined && !puedeProducir(P, b, o.k)) for (const q of P.edis[b]) if (!puedeProducir(P, b, o.k, q) && (e === undefined || P.cola[q].length < P.cola[e].length)) e = q;   // sin decir dónde, en el más desocupado
     const no = puedeProducir(P, b, o.k, e); return no || encarga(P, b, e, o.k);
   },
-  cancelar(P, b, o) { const no = puede(P, b, o); if (no) return no; if (P.obra[o.edif] >= 1) return cancela(P, b, o.edif, o.n ?? 0); if (P.pago[o.edif]) paga(P, b, P.pago[o.edif], -1); P.desarma(o.edif); return ''; },
+  cancelar(P, b, o) { const no = puede(P, b, o); if (no) return no; if (P.obra[o.edif] >= 1) return cancela(P, b, o.edif, o.n ?? 0); if (P.pago[o.edif]) paga(P, b, P.pago[o.edif], -Math.min(1, P.hp[o.edif] / (P.hpMax[o.edif] * (0.1 + 0.9 * P.obra[o.edif])) + 0.02)); P.desarma(o.edif); return ''; },
   reunion(P, b, o) { const no = puede(P, b, o); if (no) return no; const c = P.campos[o.campo]; P.reune[o.edif] = { x: o.x ?? c.x, z: o.z ?? c.z, campo: c && c.q > 0 ? o.campo : -1 }; return ''; },
   trueque(P, b, o) { const no = puede(P, b, o); if (no) return no; P.eco[b].r[o.de] -= TRUEQUE.da; P.eco[b].r[o.a] += TRUEQUE.recibe; return ''; },
   campana(P, b, o) { const si = o.si !== false, no = puede(P, b, o); if (si && no) return no; P.eco[b].campana = si; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (!esObrero(P, i)) continue; P.firme[i] = 0; P.susto[i] = si ? P.t + 1.5 : 0; if (si && P.oficio[i] === LIBRE && P.ord[i]) { libera(P, i); P.hx[i] = P.x[i]; P.hz[i] = P.z[i]; } } return ''; },

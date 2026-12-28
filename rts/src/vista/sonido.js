@@ -128,7 +128,7 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
     else if (e.q === 'sale') { if (e.bando === this.bando) { if (e.tipo === 'bes') this.aviso('mejora'); else if (e.tipo === 'obr') this.aviso('lista', 9, -6); else this.aviso('lista'); } }   // obreros salen toda la partida: apenas se oyen
     else if (e.q === 'etapa' || e.q === 'mejora') { if (e.bando === this.bando) this.aviso(e.q); }
     else if (e.q === 'pueblo') { if (e.bando === this.bando) this.aviso('pueblo'); else if (e.antes === this.bando) this.aviso('perdido'); }
-    else if (e.q === 'aviso') { if (e.bando === this.bando) this.aviso(e.corta ? 'llega' : e.clase); }
+    else if (e.q === 'aviso') { if (e.bando === this.bando && !e.visto) this.aviso(e.corta ? 'llega' : e.clase); }
     else if (e.q === 'galon') { if (P?.bando?.[e.id] === this.bando) this.aviso('galon', 3); }
   }
   /** Un edificio que se viene abajo. El Centro se oye desde cualquier lado: con él se termina la batalla. */

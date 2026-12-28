@@ -112,6 +112,7 @@ function avanza(dt) {
   const alfa = j.acu / DT; viento += factor ? dt : 0; j.n++;
 
   entrada?.actualiza(dt); camara.actualiza(Math.min(dt, 0.1)); if (op && P.fin && !j.mostro) muestra();
+  for (const e of P.eventos) if (e.clase === 'atacan') { const s = camara.pantalla(e.x, mapa.alto(e.x, e.z), e.z), r = canvas.getBoundingClientRect(); e.visto = s.z <= 1 && s.x > 0 && s.x < r.width && s.y > 0 && s.y < r.height; }   // la pelea que se está mirando no necesita sirena
   for (const e of P.eventos) { hud.evento(e); unidades.evento(e); edificios?.evento(e); fx.evento(e); sonido.evento(e, camara); if (e.q === 'cimientos') despeja(e.tipo, e.x, e.z); else if (e.q === 'muere' && (!edificios || esCentro(e))) j.ultima = e; }
   campos.actualiza(dt, camara); unidades.actualiza(alfa, anda, camara); edificios?.actualiza(alfa, anda, camara); P.eventos.length = 0; if (n) voltean(P);
   fx.actualiza(Math.min(anda, 0.1), camara); sonido.actualiza(dt, P, camara, seleccion);

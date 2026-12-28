@@ -133,7 +133,7 @@ export class Hud {
   }
   /** Avisos del núcleo: qué dicen y qué hacen si se los toca. */
   _avisa(e) {
-    const P = this.P, m = this.mapa, c = e.clase; if (c === 'atacan' || c === 'base' || c === 'obreros') this.radar?.destello(e.x, e.z);
+    const P = this.P, m = this.mapa, c = e.clase; if (c === 'atacan' || c === 'base' || c === 'obreros') this.radar?.destello(e.x, e.z); if (e.visto) return;
     if (c === 'atacan' || c === 'nohaypaso' || c === 'obreros') return this.aviso(c, null, e.x, e.z); if (c === 'base') return this.aviso(c, `Atacan ${cualEs(P, m, this.yo, e.x, e.z)}`, e.x, e.z);
     if (c === 'cupo') return this.aviso(c, P.eco[this.yo].cupo >= POB ? `No entra más gente: el tope es ${POB}` : null, e.x, e.z, () => this.entrada?.accion('construir'));
     if (c === 'agotado') return this.aviso(c, CAMPO[P.campos[e.campo]?.clase]?.agoto ?? `Se agotó un campo de ${RECURSO[e.k]}`, e.x, e.z);
@@ -259,7 +259,8 @@ export class Hud {
     e.stopImmediatePropagation(); if (e.type === 'keydown') e.preventDefault(); if (c.t < SORDO) { if (e.type === 'keydown') this.traga = e.code; return; }
     if (e.type === 'keydown') { this.traga = e.code; c.ya = true; } else if (e.type === 'mousedown') c.baja = true; else if (e.type === 'mouseup' && c.baja) setTimeout(() => { c.ya = true; });   // después del clic que sale de este soltar
   }
-  _vence() { const ya = performance.now(); for (const a of [...this.lista]) if (ya - a.t > (CORTOS.has(a.clase) ? 2400 : LEVES.has(a.clase) ? 3600 : a.clase === 'etapa' ? 9000 : Math.max(5200, a.e.textContent.length * 90))) { a.e.remove(); this.lista.splice(this.lista.indexOf(a), 1); } }
+  _vence() { const ya = performance.now(), va = ya - (this.tV ?? ya); this.tV = ya; if (!this.factor) for (const a of this.lista) if (!CORTOS.has(a.clase)) a.t += va;   // en pausa, lo que pasó en el campo se queda a la vista
+    for (const a of [...this.lista]) if (ya - a.t > (CORTOS.has(a.clase) ? 2400 : LEVES.has(a.clase) ? 3600 : a.clase === 'etapa' ? 9000 : Math.max(5200, a.e.textContent.length * 90))) { a.e.remove(); this.lista.splice(this.lista.indexOf(a), 1); } }
   _arriba() {
     if (!this.base) { const c = this._cuenta(); [0, 1].forEach((b) => { const n = c[b].reduce((a, x) => a + x, 0), t = this.empezo[b].reduce((a, x) => a + x, 0) || 1, e = this.$(b ? '.suyo' : '.mio'); pon(e.querySelector('b'), 't', String(n)); pon(e.querySelector('i'), 'width', Math.round((n / t) * 100) + '%'); }); }
     if (!this.termino && !this.cierre) pon(this.$('.hora'), 't', mmss(this.P.t)); const f = this.$('.cps'); f.hidden = this.aj.cps !== 'si' && !this.prueba; if (!f.hidden) pon(f, 't', `${Math.round(this.motor?.medida?.fps ?? 0)} fps`);

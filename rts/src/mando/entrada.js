@@ -71,7 +71,8 @@ export class Entrada {
   bajo(px, py, quiere) {
     const s = this.camara.suelo(px, py); if (!s) return -1; if (!this.ppm) this._escala();
     const P = this.P, m = this.ppm, piso = 12; let mejor = -1, dm = 1.2;
-    for (const id of P.cerca(s.x, s.z, 10 + 16 / m)) {
+    const cerca = P.cerca(s.x, s.z, 10 + 16 / m); for (let i = 0; i < P.tope; i++) if (P.vivo[i] && F.clase[P.tipo[i]] === 2 && !cerca.includes(i)) cerca.push(i);   // lo que vuela se dibuja lejos del suelo que tiene abajo: se mide sólo en la pantalla
+    for (const id of cerca) {
       if (!P.vivo[id] || F.edif[P.tipo[id]] || P.oficio?.[id] === 3) continue; const c = this._pantalla(id), k = TALLE[P.tipo[id]], propia = P.bando[id] === this.mio;
       const d = Math.hypot((px - c.x) / Math.max(piso, k.r * 0.95 * m), (py - c.y) / Math.max(piso, (k.r * 0.55 + k.alto * 0.45) * m)) - (quiere && (quiere === 'propia') === propia ? 0.25 : 0);
       if (d < dm) { dm = d; mejor = id; }

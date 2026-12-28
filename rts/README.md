@@ -37,6 +37,7 @@ node pruebas/todas.mjs                       # el núcleo y el mando: unos cuatr
 node pruebas/todas.mjs obreros pueblos       # sólo algunas
 node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas    # juega dist/ entero con mouse y teclado y saca capturas; necesita Playwright
 NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas --en=/tmp/armado        # lo mismo, sobre otro armado: el de `node tools/build.mjs --en /tmp/armado`
+NODE_PATH=$(npm root -g) node pruebas/clic.cjs        # el clic justo sobre cada unidad y edificio, propio y enemigo, con la cámara a varias distancias
 ```
 
 `pantalla.cjs` corre cuatro partes, y se puede pedir una sola: `--partida` (con base, de los primeros obreros al primer tanque, más dos bases enormes para contar dibujos y triángulos), `--arenero`, `--rendimiento` y `--marco` (adentro de un marco cerrado, y con una carga que falla). También `--calidad=baja|media|alta`. Sin placa de video tarda cerca de media hora, y valen los dibujos, los triángulos y las imágenes, no los cuadros por segundo.

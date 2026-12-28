@@ -96,11 +96,11 @@ const DATOS = ['pDe', 'pGenDe', 'pBando', 'pA', 'pGenA', 'pT', 'pDano', 'pCuenta
 export function vuelan(P) {
   for (let k = 0; k < P.nProy;) {
     if ((P.pT[k] -= DT) > 0) { k++; continue; }
-    const e = P.pA[k], t = P.pTipo[k], de = P.gen[P.pDe[k]] === P.pGenDe[k] ? P.pDe[k] : -1, bd = P.pBando[k], dano = P.pDano[k], cuenta = P.pCuenta[k], edif = F.edif[P.tipo[e]] === 1, x = edif ? P.pX[k] : P.x[e], z = edif ? P.pZ[k] : P.z[e], vive = P.vivo[e] && P.gen[e] === P.pGenA[k] && P.bando[e] !== bd && (!P.fuera[e] || edif);
+    const e = P.pA[k], t = P.pTipo[k], de = P.gen[P.pDe[k]] === P.pGenDe[k] ? P.pDe[k] : -1, bd = P.pBando[k], dano = P.pDano[k], cuenta = P.pCuenta[k], suyo = P.pGenA[k], edif = F.edif[P.tipo[e]] === 1, x = edif ? P.pX[k] : P.x[e], z = edif ? P.pZ[k] : P.z[e], vive = P.vivo[e] && P.gen[e] === P.pGenA[k] && P.bando[e] !== bd && (!P.fuera[e] || edif);
     const u = --P.nProy; for (let a = 0; a < DATOS.length; a++) { const V = P[DATOS[a]]; V[k] = V[u]; }
-    if (!vive) continue; const b = P.bando[e];
+    if (P.vivo[e] && P.gen[e] === suyo) P.vuelo[e] = P.vuelo[e] - cuenta < 0.01 ? 0 : P.vuelo[e] - cuenta; if (!vive) continue; const b = P.bando[e];
     if (F.arma[t] !== 'bala') P.avisa({ q: 'golpe', de, a: e, x, z, arma: F.arma[t] });
-    P.vuelo[e] = P.vuelo[e] - cuenta < 0.01 ? 0 : P.vuelo[e] - cuenta; dana(P, e, dano * F.contra[t][P.tipo[e]], de, bd);
+    dana(P, e, dano * F.contra[t][P.tipo[e]], de, bd);
     const R = F.area[t]; if (R) { const L = P.lista[b]; for (let a = 0; a < P.cuantas[b]; a++) { const o = L[a]; if (o === e || !P.vivo[o] || P.fuera[o] || F.clase[P.tipo[o]] === 2) continue; const d2 = (P.x[o] - x) ** 2 + (P.z[o] - z) ** 2; if (d2 < R * R) dana(P, o, dano * F.contra[t][P.tipo[o]] * (1 - (0.6 * Math.sqrt(d2)) / R), de, bd); } }
   }
 }
@@ -108,7 +108,7 @@ export function vuelan(P) {
 /** Le pegan. `de`: quién (o -1, si ya no está) · `bd`: de qué bando venía el tiro. */
 export function dana(P, e, v, de, bd = 1 - P.bando[e]) {
   if (!P.vivo[e] || v <= 0) return; const t = P.tipo[e], b = P.bando[e], edif = F.edif[t], x = P.x[e], z = P.z[e]; P.hp[e] -= v / aguante(P, e); if (!edif && P.alerta[e] <= 0 && P.blanco[e] < 0) P.tb[e] = Math.min(P.tb[e], 2);
-  if (edif ? P.t - P.golpeT[e] > 1 : P.alerta[e] < 3) for (let a = 0; a < P.cuantas[b]; a++) { const o = P.lista[b][a]; if (P.alerta[o] < 3 && Math.abs(P.x[o] - x) < 70 && Math.abs(P.z[o] - z) < 70) { P.alerta[o] = 3; if (P.blanco[o] < 0) P.tb[o] = Math.min(P.tb[o], 3); } }   // le pegaron a uno: los de alrededor van a ayudar, nadie mira la pelea de al lado
+  if (edif ? P.t - P.golpeT[e] > 1 : P.alerta[e] < 3) for (let a = 0; a < P.cuantas[b]; a++) { const o = P.lista[b][a]; if (P.alerta[o] < 3 && P.hp[o] > 0.5 * P.hpMax[o] && Math.abs(P.x[o] - x) < 70 && Math.abs(P.z[o] - z) < 70) { P.alerta[o] = 3; if (P.blanco[o] < 0) P.tb[o] = Math.min(P.tb[o], 3); } }   // le pegaron a uno: los de alrededor van a ayudar, nadie mira la pelea de al lado
   P.alerta[e] = 4; P.golpeT[e] = P.t; P.alarma(b, edif ? 'base' : t === OBR ? 'obreros' : 'atacan', x, z); if (P.hp[e] > 0) return;
   if (t === PUEBLO) cambia(P, e, bd); else P.mata(e, de, bd);
 }

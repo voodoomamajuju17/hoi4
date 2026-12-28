@@ -134,7 +134,7 @@ export function esquiva(P, i, dx, dz, s) {
       const rx = P.x[j] - x, rz = P.z[j] - z, ej = F.eje[u], al = rx * dx + rz * dz; if (al < -r - ej || al > alc + ej) continue;
       const suyo = P.bando[j] === b, lat = Math.abs(rx * dz - rz * dx); if (lat > r + F.radio[u] + ej + s * 0.8) continue;
       if (suyo && (P.oficio[j] || (faena && (cj === 0 || fant)))) continue;   // al que trabaja lo esquiva él mismo, si puede, y a la gente de a pie ni la mira
-      if (suyo ? fant && P.marcha[j] !== QUIETA : F.aplasta[t] && F.inf[u]) continue;
+      if (suyo ? fant && (P.marcha[j] !== QUIETA || (P.ord[i] === ATACAR && P.marcha[i] === SIGUE && P.atasco[i] >= 4)) : F.aplasta[t] && F.inf[u]) continue;
       const jq = P.marcha[j] === QUIETA || P.marcha[j] === CEDE;
       if (suyo && jq && pide && al > 0 && al < llega && lat < r + F.radio[u] + 0.5 && al < r + eje + 2 + s * 0.9 && P.ord[j] !== PARAR && (P.estado[j] !== 2 || P.ord[i] === MOVER) && (cj === 0 || P.atasco[i])) {
         // está parado en el camino: se le pide que se corra. A un vehículo, sólo si de verdad no hay por dónde; y al que está tirando no se lo molesta, salvo para irse
@@ -207,7 +207,7 @@ export function revisa(P, i) {
   if (P.enFila[i] && P.filaT[i]++ < 25) return; P.filaT[i] = 0;
   const a = ++P.atasco[i]; P.sucio[i] = 1; P.lado[i] = 0;
   if (m === VUELVE) { if (a > 4) { P.hx[i] = P.x[i]; P.hz[i] = P.z[i]; } else if (a > 1) { quieta(P, i); P.libreDe[i] = 1.5; } return; }
-  if (m === SIGUE) { if (a === 1) flanco(P, i); else if (a >= 6 && P.ord[i] !== ATACAR) { P.miope[i] = 8; P.ponBlanco(i, -1); P.atasco[i] = 0; quieta(P, i); }   // no hay cómo llegarle: por un rato sólo mira lo que tiene a tiro, y sigue con lo suyo
+  if (m === SIGUE) { if (a === 1 || (a % 4 === 0 && F.edif[P.tipo[P.blanco[i]]])) flanco(P, i); else if (a >= 6 && P.ord[i] !== ATACAR) { P.miope[i] = 8; P.ponBlanco(i, -1); P.atasco[i] = 0; quieta(P, i); }   // no hay cómo llegarle: por un rato sólo mira lo que tiene a tiro, y sigue con lo suyo
     else if (a >= 3) { quieta(P, i); P.espera[i] = 0.8 + (i % 5) * 0.1; P.tb[i] = 0; P.fant[i] = a > 3 ? 2 : 0; } return; }
   const cerca = P.resta[i] < 4 + (P.manda[i]?.radio ?? 0) * 0.6;
   if ((cerca && a >= 2) || (P.resta[i] < 25 && a >= 6) || a >= 14) return P.termina(i, true);

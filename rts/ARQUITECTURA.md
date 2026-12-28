@@ -84,7 +84,7 @@ Qué hace cada orden cuando hay enemigos:
 
 | `ord` | Orden | Con el enemigo |
 |---|---|---|
-| 0 | nada (o parada, o ya llegó) | Se defiende y persigue hasta 12 m más allá de su alcance. Si le pegan a uno propio a menos de 70 m, va a ayudar hasta 110 m, y después vuelve a su lugar |
+| 0 | nada (o parada, o ya llegó) | Se defiende y persigue hasta 12 m más allá de su alcance. Si le pegan a uno propio a menos de 70 m, va a ayudar hasta 110 m, y después vuelve a su lugar. El que tiene menos de media vida no va, y el que acaba de llegar de un `mover` tampoco sigue la pelea que dejó |
 | 1 | mover | La infantería no se distrae; el vehículo tira andando |
 | 2 | atacar | Va por ese blanco hasta que cae |
 | 3 | avanzar | Pelea con lo que se cruza y sigue |
@@ -108,15 +108,15 @@ Un edificio es una unidad más, quieta y con `F.clase` 3: mismo `id` y mismos ar
 
 ### Órdenes
 
-Todo pasa por `P.orden(bando, {...})`, igual para la persona y para las computadoras. De la tropa: `{ q, ids, x, z, blanco, cola }` con `q` `'mover' 'atacar' 'avanzar' 'parar' 'guardia' 'dispersar'`; `cola: true` la suma al final (Mayús). Valen también para obreros, que dejan lo que estaban haciendo. De la base (`nucleo/ordenes.js`):
+Todo pasa por `P.orden(bando, {...})`, igual para la persona y para las computadoras. De la tropa: `{ q, ids, x, z, blanco, cola }` con `q` `'mover' 'atacar' 'avanzar' 'parar' 'guardia' 'dispersar'`; `cola: true` la suma al final (Mayús). A los que no le hacen nada al blanco (un tanque contra una nave), `'atacar'` los manda avanzando peleando hasta ahí. Valen también para obreros, que dejan lo que estaban haciendo. De la base (`nucleo/ordenes.js`):
 
 | `q` | Qué lleva | Qué hace |
 |---|---|---|
 | `'juntar'` | `ids, campo` (índice en `P.campos`), `cola` | Esos obreros trabajan ahí. Si está lleno, van al más cercano del mismo recurso |
 | `'construir'` | `ids, tipo, x, z, cola` | Paga, pone los cimientos y esos obreros van a levantarlo. Con `cola`, después de la obra o la marcha en que estén; al que junta lo saca ya mismo |
-| `'ayudar'` | `ids, blanco, cola` | Esos obreros terminan de levantar o reparan un edificio propio |
+| `'ayudar'` | `ids, blanco, cola` | Esos obreros terminan de levantar o reparan un edificio propio. Reparar sin nada de chatarra se rechaza con `'h'` |
 | `'producir'` | `edif, k` | Encarga `k`: una unidad, `'etapa'`, `'herr'`, `'armas'` o `'serie'`. Sin `edif`, en el más desocupado |
-| `'cancelar'` | `edif, n` | Saca el lugar `n` de la cola. Si el edificio está sin terminar, lo desarma y devuelve lo pagado |
+| `'cancelar'` | `edif, n` | Saca el lugar `n` de la cola. Si el edificio está sin terminar, lo desarma y devuelve lo pagado, menos la parte que le hayan roto |
 | `'reunion'` | `edif, x, z, campo` | Cambia el punto de reunión |
 | `'trueque'` | `de, a` | Cambia `TRUEQUE.da` de uno por `TRUEQUE.recibe` de otro. Pide un Centro |
 | `'campana'` | `si` | `true`: todos los obreros al Centro. `false`: vuelven a lo suyo |
@@ -145,6 +145,7 @@ Todo pasa por `P.orden(bando, {...})`, igual para la persona y para las computad
 
 - De siempre: `{q:'tiro', de, a, x0, z0, x1, z1, arma}` · `{q:'muere', id, tipo, bando, x, z, giro, por}` (también edificios; con `propio`, lo tiró su dueño) · `{q:'galon', id}` · `{q:'aviso', bando, clase, x, z}`.
 - De la base: `{q:'cimientos' | 'levantado', id, tipo, bando, x, z}` · `{q:'sale', id, edif, tipo, bando}` · `{q:'etapa', bando, et}` · `{q:'mejora', bando, k, nivel}` · `{q:'descarga', id, k, n, x, z, bando}` · `{q:'pueblo', id, antes, bando, x, z}` · `{q:'golpea', id, x, z}` (un martillazo o un palazo, a lo sumo uno por segundo por obrero).
+- `visto` en un `aviso` lo pone `main.js` si el lugar está en pantalla: entonces «Atacan a tu tropa» sólo hace el destello del radar.
 - Clases de `aviso`: `'atacan' 'perdida' 'llega' 'nohaypaso'`; `'base'` (le pegan a un edificio), `'obreros'`, `'cupo'`, `'agotado'` (`k`, `campo`), `'sintrabajo'` y `'dominio'` (`de`: bando, `falta`: segundos, `corta`: se cortó; sale a los 0, 5, 8 y 9 minutos y al cortarse).
 
 Otras consultas: `P.cerca(x, z, r, bando = -1)` => ids de unidades; `P.ruta(id)` => puntos que faltan (para dibujarlos); `P.huella()` => número que cambia con cualquier diferencia de estado.

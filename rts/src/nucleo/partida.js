@@ -117,7 +117,7 @@ export class Partida {
     if (q === 'parar' || q === 'guardia') { const o = this._grupo(tipo, quien.length); for (const i of quien) { this._entrega(i, o, this.x[i], this.z[i], cola); if (tipo === PARAR) { this._deja(i); this.ord[i] = NADA; } } return true; }
     if (q === 'dispersar') return this._dispersa(quien);
     if (q === 'atacar') {
-      if (!(blanco >= 0) || !this.vivo[blanco] || this.bando[blanco] === bando) return false; const o = this._grupo(ATACAR, quien.length); o.blanco = blanco; o.gen = this.gen[blanco]; o.x = this.x[blanco]; o.z = this.z[blanco]; o.edif = F.edif[this.tipo[blanco]] === 1; this._campos(o, quien, false);
+      if (!(blanco >= 0) || !this.vivo[blanco] || this.bando[blanco] === bando) return false; const u = this.tipo[blanco], nada = quien.filter((i) => !F.contra[this.tipo[i]][u]); if (nada.length) { this._tropa(bando, { q: 'avanzar', ids: nada, x: this.x[blanco], z: this.z[blanco], cola }); if (nada.length === quien.length) return true; quien.splice(0, quien.length, ...quien.filter((i) => !nada.includes(i))); } const o = this._grupo(ATACAR, quien.length); o.blanco = blanco; o.gen = this.gen[blanco]; o.x = this.x[blanco]; o.z = this.z[blanco]; o.edif = F.edif[this.tipo[blanco]] === 1; this._campos(o, quien, false);
       for (const i of quien) this._entrega(i, o, o.x, o.z, cola); return true;
     }
     if (!Number.isFinite(x) || !Number.isFinite(z)) return false; const o = this._grupo(tipo, quien.length); o.x = x; o.z = z;
@@ -168,7 +168,7 @@ export class Partida {
     const o = this.manda[i], q = this.ord[i];
     if (q === MOVER || q === AVANZAR) { this.rumbo[i] = o.rumbo; if (!o.avisado && ++o.llegaron >= o.n * 0.8) { o.avisado = true; this.avisa({ q: 'aviso', bando: this.bando[i], clase: 'llega', x: o.x, z: o.z }); } }
     this._deja(i); this.ord[i] = NADA; if (this.pendientes[i].length && retoma(this, i)) return;
-    const suyo = !aMedias && (q === MOVER || q === AVANZAR); this.hx[i] = suyo ? this.lx[i] : this.x[i]; this.hz[i] = suyo ? this.lz[i] : this.z[i]; this.marcha[i] = QUIETA; this.gv[i] = 0; this.atasco[i] = 0;
+    if (q === MOVER) this.alerta[i] = 0; const suyo = !aMedias && (q === MOVER || q === AVANZAR); this.hx[i] = suyo ? this.lx[i] : this.x[i]; this.hz[i] = suyo ? this.lz[i] : this.z[i]; this.marcha[i] = QUIETA; this.gv[i] = 0; this.atasco[i] = 0;
   }
   campoDe(i) { return this.manda[i]?.campo[F.clase[this.tipo[i]]] ?? null; }
   /** El campo de flujo del obrero que va a lo suyo. Se pide recién cuando no puede ir derecho, y se comparte con los que van al mismo lugar. */

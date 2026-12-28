@@ -27,7 +27,7 @@ export const parados = (n, salida = '') => plu(n, 'obrero sin trabajo', 'obreros
 /** Una clave del núcleo, en palabras. `d`: { q, k, falta, eco, salida }, lo que se sepa: qué orden era, de qué cosa, cuánto faltaba y, si el campo está lleno, qué hacer (`masCampo`). */
 export function frasea(no, { q, k, falta, eco, salida } = {}) {
   if (q === 'juntar') return no === 'lejos' ? `No hay dónde descargar cerca: levantá un ${EDI.deposito.n} al lado` : no === 'ocupado' ? `Ese campo está completo${salida ? '. ' + salida : ''}` : 'Ahí no queda nada para juntar';
-  if (q === 'ayudar') return 'Ya está entero'; if (q === 'demoler' && no === 'unico') return `Es tu único ${EDI.centro.n}`; if ((q === 'campana' || q === 'trueque') && no === 'nada') return `Hace falta un ${EDI.centro.n}`;
+  if (q === 'ayudar') return no === 'h' ? 'Falta chatarra para reparar' : 'Ya está entero'; if (q === 'demoler' && no === 'unico') return `Es tu único ${EDI.centro.n}`; if ((q === 'campana' || q === 'trueque') && no === 'nada') return `Hace falta un ${EDI.centro.n}`;
   switch (no) {
     case '': return '';
     case 'c': case 'h': case 'l': return falta?.length ? plata(falta) + trueca(falta, eco?.r) : `Falta ${RECURSO[no]}`;
