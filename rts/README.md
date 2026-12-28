@@ -18,6 +18,8 @@ python3 -m http.server -d dist 8080
 
 y abrir http://localhost:8080. `dist/` (unos 7,7 MB; el empaquetado falla si pasa de 9) se sube tal cual a cualquier hosting de archivos: rutas relativas y nada por red. Con `--chico no` el código queda legible para depurar, y con `--en carpeta` sale en otro lado sin tocar `dist/`.
 
+Para pasárselo a alguien en un solo archivo que se abre con doble clic, sin servidor ni red: `node tools/suelto.mjs JUGAR.html` después de empaquetar (unos 9 MB, con los modelos adentro).
+
 La primera vez el juego elige la calidad según la placa de video. «Prueba de rendimiento», en el inicio, pone 200 unidades, más de las que va a tener una batalla, mide 40 segundos y deja un texto para copiar.
 
 ## Mandar
