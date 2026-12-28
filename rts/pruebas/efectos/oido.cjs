@@ -1,4 +1,4 @@
-/** Mide el sonido sin parlantes. Uso: NODE_PATH=$(npm root -g) node oido.cjs [carpeta de salida] */
+/** Mide el sonido sin parlantes. Uso: NODE_PATH=$(npm root -g) node oido.cjs [carpeta de salida] [muestras] [todo]: con `todo`, cada arma sola en 1, 20 y 200 */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const sale = process.argv[2] || '/tmp/efectos', rts = path.resolve(__dirname, '../..');
 (async () => {
@@ -13,8 +13,15 @@ const sale = process.argv[2] || '/tmp/efectos', rts = path.resolve(__dirname, '.
     if (process.argv.includes('muestras')) console.log(JSON.stringify(await p.evaluate('S.muestras()'), null, 1));
     const G = await p.evaluate("S.golpes(['fusil_EFE','fusil_ASC','ametralla_EFE','ametralla_ASC','canon_EFE','canon_ASC','cohete','reviento','chapazo','terrazo','explota'])"), quiero = { fusil_EFE: 3, fusil_ASC: 3, ametralla_EFE: 2, ametralla_ASC: 2 };
     for (const q in G) { const bien = !quiero[q] || G[q].golpes === quiero[q]; if (!bien) mal++; console.log(bien ? '  ' : 'NO', q.padEnd(14), 'golpes', G[q].golpes, 'cae 20 dB en', G[q].cae20, 's', process.argv.includes('muestras') ? G[q].env : ''); }
-    console.log('interfaz (pico dB)', JSON.stringify(await p.evaluate('S.uis()'))); await graba('interfaz');
-    for (const t of ['fus', 'exp', 'at', 'tan', null]) for (const n of [1, 20, 200]) { const r = await p.evaluate(([n, t]) => S.armas(n, t), [n, t]); console.log((t ?? 'mezcla').padEnd(7), String(n).padStart(3), 'armas', JSON.stringify(r)); if (r.pico > -0.1 || r.recortes) { mal++; console.log('  SATURA'); } if (!t) await graba('batalla' + n); }
+    const U = await p.evaluate('S.uis()'), tabla = (T) => { for (const q in T) console.log('  ' + q.padEnd(22), 'pico', T[q].pico, ' fuerte', T[q].fuerte, ' agudo', T[q].agudo + ' %', ' dura', T[q].dura + ' s'); }; console.log('avisos'); tabla(U); await graba('interfaz');
+    const B = await p.evaluate('S.base()'); console.log('la base'); tabla(B);
+    const F = await p.evaluate('S.faena()'), F1 = await p.evaluate('S.faena(true)'); await graba('faena'); console.log('base tranquila, 20 obreros', JSON.stringify(F), '\n  sin el viento', JSON.stringify(F1));
+    // lo que se repite toda la partida no puede ser fuerte ni agudo; las alarmas y el final, sí tienen que atravesar
+    const pide = (si, que) => { if (!si) { mal++; console.log('NO', que); } };
+    for (const q of ['pala', 'martillo', 'bulto']) { pide(B[q].fuerte < -38 && B[q].fuerte > -62, `${q}: se tiene que oír apenas`); pide(B[q].agudo < 6, `${q}: agudo`); } pide(F1.rms < -36, 'el trabajo de 20 obreros es demasiado fuerte'); pide(F1.agudo < 12, 'la base tranquila es aguda');
+    for (const q of ['lista', 'levantado', 'llega', 'plata', 'cupo', 'edificio']) pide(U[q].agudo < 12 && U[q].fuerte < U.base.fuerte - 5, `${q}: suena de más al lado de una alarma`);
+    pide(B['cae Centro'].fuerte > B['cae fábrica'].fuerte + 2 && B['cae fábrica'].fuerte > B['cae depósito'].fuerte, 'los derrumbes no crecen con el edificio'); pide(B['cae Centro'].dura > 4, 'el Centro se apaga muy rápido'); for (const T of [U, B]) for (const q in T) pide(T[q].pico < -0.1, `${q}: satura`);
+    for (const t of process.argv.includes('todo') ? ['fus', 'exp', 'at', 'tan', null] : [null]) for (const n of [1, 20, 200]) { const r = await p.evaluate(([n, t]) => S.armas(n, t), [n, t]); console.log((t ?? 'mezcla').padEnd(7), String(n).padStart(3), 'armas', JSON.stringify(r)); if (r.pico > -0.1 || r.recortes) { mal++; console.log('  SATURA'); } if (!t) await graba('batalla' + n); }
     for (const d of [40, 160]) console.log('mezcla  200 armas a', d, 'm', JSON.stringify(await p.evaluate((d) => S.armas(200, null, { dist: d }), d)));
     console.log('guion', JSON.stringify(await p.evaluate('S.guion()'))); await graba('guion');
   } finally { await b.close(); }

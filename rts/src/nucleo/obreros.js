@@ -1,0 +1,177 @@
+/**
+ * Obreros: juntar, llevar, levantar, reparar y esconderse. Cada uno sigue solo con lo suyo hasta que se acaba o le mandan otra cosa.
+ * Van y vienen por los mismos caminos que la tropa (`marcha.js`), con un campo de flujo por lugar al que se va, que se comparte. Mientras trabajan pasan a través de los propios:
+ * a la gente de a pie ni la miran, a los vehículos los rodean si pueden y, si no, los cruzan. Por eso una fila de seis no se puede trabar.
+ */
+import { F, T, REC, HERR, JUNTA, REFUGIO, REPARAR, MIEDO } from './datos.js';
+import { NADA, QUIETA, FAENA } from './marcha.js';
+import { alBorde, afuera } from './edificios.js';
+import { fuerza } from './economia.js';
+
+const DT = 1 / 20, HUERTA = T.huerta, CENTRO = T.centro, DEPOSITO = T.deposito, OBR = T.obr;
+export const LIBRE = 0, JUNTAR = 1, LEVANTAR = 2, ADENTRO = 3;              // P.oficio
+const VA = 0, TRABAJA = 1, LLEVA = 2;                                       // P.fase
+const MANO = 1.9, PEGADO = 2.2;                                             // a cuántos metros de la pared alcanza a dejar la carga, y a levantar
+const FILA = [0, 1.9, -1.9, 3.8, -3.8, 5.7, -5.7, 7.6];                     // el lugar de cada uno a lo largo de la pared donde descarga
+const punto = { x: 0, z: 0 };
+
+/** Lo que junta de más por herramientas y etapa: vale para el ritmo y para la carga. */
+export const provecho = (P, b) => 1 + HERR * P.eco[b].mej.herr + JUNTA.etapa * (P.eco[b].et - 1);
+export const esObrero = (P, i) => P.tipo[i] === OBR;
+
+/* ------------------------------------------------------------ campos */
+/** Quién descarga dónde: el Centro o Depósito terminado más cercano, si está a menos de JUNTA.baja. Se rehace cuando cambia algún edificio. */
+export function rehaceCampos(P) {
+  for (const c of P.campos) for (let b = 0; b < 2; b++) {
+    c.lugar[b] = null; let m = -1, md = JUNTA.baja; if (c.huerta < 0 || P.bando[c.huerta] === b) for (const e of P.edis[b]) if ((P.tipo[e] === CENTRO || P.tipo[e] === DEPOSITO) && P.obra[e] >= 1) { const d = alBorde(P, e, c.x, c.z); if (d < md) { md = d; m = e; } } c.baja[b] = m;
+  }
+}
+/** Los puestos de un campo: en arco, del lado de donde se descarga, a unos pasos uno del otro. Si ahí no se puede pisar (fierros, veta), en el borde. */
+function puestos(P, c, b) {
+  if (c.lugar[b]) return c.lugar[b]; const N = P.nav, Z = N.zona[0], e = c.baja[b], q = e >= 0 ? { x: P.x[e], z: P.z[e] } : P.mapa.bases[b], a0 = Math.atan2(q.x - c.x, q.z - c.z), r0 = Math.min(5, c.r * 0.6), L = new Float32Array(c.lug * 2);
+  for (let s = 0; s < c.lug; s++) {
+    const a = a0 + ((s + 1) >> 1) * (s & 1 ? 1 : -1) * (2.5 / r0); let x = 0, z = 0, va = false;
+    for (let r = r0; r < c.r + 7 && !va; r += 0.75) { x = c.x + Math.sin(a) * r; z = c.z + Math.cos(a) * r; va = Math.abs(x) < N.borde && Math.abs(z) < N.borde && Z[N.celdaDe(x, z)] === N.mayor[0]; }
+    if (!va) { const k = N.cercana(0, c.x, c.z, N.mayor[0]); x = N.cx(k); z = N.cz(k); } L[2 * s] = x; L[2 * s + 1] = z;
+  }
+  return (c.lugar[b] = L);
+}
+/** El mejor campo de un recurso para un obrero que está en (x, z): cerca de donde se descarga, con lugar y sin enemigos. Con `solo`, sólo los que descargan en ese edificio. */
+export function elige(P, b, x, z, k, salvo = -1, solo = -1) {
+  let m = -1, md = Infinity;
+  for (let j = 0; j < P.campos.length; j++) {
+    const c = P.campos[j], e = c.baja[b]; if (j === salvo || (k && c.k !== k) || c.q <= 0 || c.g >= c.lug || e < 0 || (solo >= 0 && e !== solo) || c.mal[b]) continue;
+    const d = (Math.sqrt((c.x - P.x[e]) ** 2 + (c.z - P.z[e]) ** 2) * 2) / c.rinde + Math.sqrt((c.x - x) ** 2 + (c.z - z) ** 2) * 0.3; if (d < md) { md = d; m = j; }
+  }
+  return m;
+}
+/** Le da un lugar en ese campo. Si trae otra cosa encima, primero la deja. */
+export function asigna(P, i, j) {
+  const c = P.campos[j]; if (P.campoDe_[i] !== j) { sueltaCampo(P, i); let s = 0; while (s < c.lug - 1 && c.quien[s] >= 0) s++; c.quien[s] = i; c.g++; P.campoDe_[i] = j; P.puesto[i] = s; }
+  P.oficio[i] = JUNTAR; P.tarea[i] = -1; P.espera[i] = 0; const k = REC.indexOf(c.k); P.fase[i] = P.carga[i] > 0.01 && (P.cargaDe[i] !== k || P.carga[i] >= JUNTA.carga * provecho(P, P.bando[i]) - 0.01) ? LLEVA : VA; quieto(P, i); return true;
+}
+export function sueltaCampo(P, i) { const j = P.campoDe_[i]; if (j < 0) return; const c = P.campos[j]; if (c.quien[P.puesto[i]] === i) { c.quien[P.puesto[i]] = -1; c.g--; } P.campoDe_[i] = -1; }
+/** Deja todo lo que estaba haciendo (menos lo que lleva encima). */
+export function olvida(P, i) {
+  if (P.oficio[i] === ADENTRO) sale(P, i); sueltaCampo(P, i); P.oficio[i] = LIBRE; P.fase[i] = VA; P.tarea[i] = -1; P.susto[i] = 0; P.fant[i] = 0; P.sueltaFlujo(i); quieto(P, i);
+}
+const quieto = (P, i) => { P.marcha[i] = QUIETA; P.gv[i] = 0; P.atasco[i] = 0; };
+
+/* ------------------------------------------------------------ tareas */
+/** Va a levantar (o a reparar) ese edificio. Su lugar en el campo se le guarda. */
+export function tomaObra(P, i, e) {
+  let s = 0; for (let a = 0, b = P.bando[i], L = P.lista[b]; a < P.cuantas[b]; a++) { const j = L[a]; if (j !== i && P.oficio[j] === LEVANTAR && P.tarea[j] === e) s++; }
+  P.oficio[i] = LEVANTAR; P.fase[i] = VA; P.tarea[i] = e; P.genTarea[i] = P.gen[e]; P.repara[i] = P.obra[e] >= 1 ? 1 : 0; P.puesto2[i] = Math.min(s, FILA.length - 1); enPared(P, e, P.x[i], P.z[i], P.puesto2[i], punto); P.lx[i] = punto.x; P.lz[i] = punto.z; quieto(P, i); return true;
+}
+/** Un punto pegado a la pared de un edificio, del lado de (x, z) y corrido según el turno. */
+function enPared(P, e, x, z, s, out) {
+  const r = F.radio[P.tipo[e]], h = r + 1.1, X = P.x[e], Z = P.z[e], dx = x - X, dz = z - Z, deX = Math.abs(dx) > Math.abs(dz), N = P.nav, lim = (v, m) => Math.max(-m, Math.min(m, v));
+  for (let q = 0; q < FILA.length; q++) { const o = FILA[(s + q) % FILA.length], a = deX ? X + Math.sign(dx) * h : X + lim(lim(dx, r - 1.5) + o, r), b = deX ? Z + lim(lim(dz, r - 1.5) + o, r) : Z + (Math.sign(dz) || 1) * h; if (N.zona[0][N.celdaDe(a, b)] === N.mayor[0]) { out.x = a; out.z = b; return; } }
+  Object.assign(out, afuera(P, e, x, z, 0, 1.1));
+}
+/** Lo próximo de su cola, si le queda algo. */
+export function retoma(P, i) {
+  for (let p; (p = P.pendientes[i].shift()); ) {
+    if (p.obra !== undefined) { if (P.vivo[p.obra] && P.gen[p.obra] === p.gen && P.obra[p.obra] < 1) return tomaObra(P, i, p.obra); continue; }
+    if (p.campo !== undefined) { const c = P.campos[p.campo], b = P.bando[i], j = c.q > 0 && c.g < c.lug && c.baja[b] >= 0 ? p.campo : elige(P, b, c.x, c.z, c.k, p.campo); if (j >= 0) return asigna(P, i, j); continue; }
+    olvida(P, i); P._empieza(i, p.o, p.x, p.z); return true;
+  }
+  return false;
+}
+/** Terminó (o se quedó sin) lo que estaba levantando: lo próximo de la cola, el campo de al lado, o lo de antes. */
+function acaba(P, i, e = -1) {
+  P.tarea[i] = -1; P.fase[i] = VA; quieto(P, i); if (retoma(P, i)) return; const b = P.bando[i], t = e >= 0 ? P.tipo[e] : -1, antes = P.campoDe_[i]; let j = -1;
+  if (e >= 0 && !P.repara[i]) { if (t === CENTRO || t === DEPOSITO) { if (antes >= 0) j = elige(P, b, P.x[i], P.z[i], P.campos[antes].k, -1, e); if (j < 0) j = elige(P, b, P.x[i], P.z[i], null, -1, e); } else if (t === HUERTA) j = P.campos.findIndex((c) => c.huerta === e && c.g < c.lug); }
+  if (j >= 0) return void asigna(P, i, j); if (antes >= 0) return void asigna(P, i, antes); desocupa(P, i, true);
+}
+/** Se quedó sin trabajo: parado donde está, y se avisa. */
+function desocupa(P, i, avisa) { sueltaCampo(P, i); P.oficio[i] = LIBRE; P.fase[i] = VA; P.tarea[i] = -1; P.sueltaFlujo(i); quieto(P, i); P.ord[i] = NADA; P.hx[i] = P.x[i]; P.hz[i] = P.z[i]; if (avisa) P.alarma(P.bando[i], 'sintrabajo', P.x[i], P.z[i], { id: i }); }
+
+/** Terminaron un edificio: los que lo estaban levantando siguen con otra cosa. */
+export function alTerminar(P, e) { const b = P.bando[e]; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (P.tarea[i] === e && P.oficio[i] === LEVANTAR && P.genTarea[i] === P.gen[e]) acaba(P, i, e); } }
+/** Se cayó un edificio: los que estaban adentro salen vivos, y los que lo levantaban o reparaban siguen con otra cosa. */
+export function alCaer(P, e) {
+  const b = P.bando[e]; if (b > 1) return;
+  for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (P.oficio[i] === ADENTRO && P.tarea[i] === e) { sale(P, i); P.susto[i] = 0; } if (P.oficio[i] === LEVANTAR && P.tarea[i] === e) acaba(P, i); }
+}
+
+/* ------------------------------------------------------------ un paso */
+function camina(P, i, x, z, meta) {
+  const a = x - P.gx[i], b = z - P.gz[i]; if (P.marcha[i] !== FAENA || a * a + b * b > 1) { P.sucio[i] = 1; P.esqgx[i] = 1e9; }
+  P.marcha[i] = FAENA; P.gx[i] = x; P.gz[i] = z; P.ga[i] = 0; P.gv[i] = F.v[OBR]; P.metaF[i] = meta;
+}
+const mira2 = (P, i, x, z) => { P.marcha[i] = QUIETA; P.gv[i] = 0; P.rumbo[i] = Math.atan2(x - P.x[i], z - P.z[i]); };
+const golpea = (P, i, x, z) => { if ((P.n + i * 7) % 20) return; const a = x - P.x[i], b = z - P.z[i], d = Math.sqrt(a * a + b * b) || 1; P.avisa({ q: 'golpea', id: i, x: P.x[i] + a / d, z: P.z[i] + b / d }); };
+
+/** Lo que hace en este paso el que tiene oficio, o el que está huyendo. */
+export function trabaja(P, i) {
+  if (P.susto[i] > P.t && huye(P, i)) return;
+  if (P.oficio[i] === JUNTAR) junta(P, i); else if (P.oficio[i] === LEVANTAR) levanta(P, i); else quieto(P, i);
+}
+function junta(P, i) {
+  const b = P.bando[i], j = P.campoDe_[i], c = j >= 0 ? P.campos[j] : null, S = P.eco[b];
+  if (P.fase[i] === LLEVA) {
+    let e = c ? c.baja[b] : -1; if (e < 0) e = descarga(P, i); if (e < 0) return mira2(P, i, P.x[i], P.z[i] + 1);
+    if (alBorde(P, e, P.x[i], P.z[i]) > MANO) { const L = c ? puestos(P, c, b) : null, s = c ? P.puesto[i] : i % 6; enPared(P, e, L ? L[2 * s] : P.x[i], L ? L[2 * s + 1] : P.z[i], s, punto); return camina(P, i, punto.x, punto.z, P.nav.celdaDe(P.x[e], P.z[e])); }
+    const k = REC[P.cargaDe[i]], n = P.carga[i]; S.r[k] += n; S.juntado[k] += n; P.carga[i] = 0; P.fase[i] = VA; if (n > 0.01) P.avisa({ q: 'descarga', id: i, k, n, x: P.x[i], z: P.z[i], bando: b }); quieto(P, i);
+  }
+  if (!c || c.q <= 0 || c.baja[b] < 0) {                                      // se agotó, o se quedó sin dónde dejarlo: lo que lleva encima, primero
+    if (P.carga[i] > 0.01 && descarga(P, i) >= 0) { P.fase[i] = LLEVA; return; } const k = c ? c.k : REC[P.cargaDe[i]], o = elige(P, b, P.x[i], P.z[i], k); if (o >= 0) return void asigna(P, i, o); if (!retoma(P, i)) desocupa(P, i, true); return;
+  }
+  const L = puestos(P, c, b), s = P.puesto[i], x = L[2 * s], z = L[2 * s + 1], d2 = (P.x[i] - x) ** 2 + (P.z[i] - z) ** 2;
+  if (P.fase[i] === VA) {
+    if (c.mal[b] && !P.firme[i] && (P.x[i] - c.x) ** 2 + (P.z[i] - c.z) ** 2 > MIEDO.espera ** 2) {   // hay enemigos en el campo: espera al lado de donde descarga a que se despeje y, si va para largo, busca otro
+      P.espera[i] += DT; if (P.espera[i] > 8 && (P.n + i) % 20 === 0) { const o = elige(P, b, P.x[i], P.z[i], c.k, j); if (o >= 0) return void asigna(P, i, o); }
+      const e = c.baja[b]; if (alBorde(P, e, P.x[i], P.z[i]) < 6) return quieto(P, i); enPared(P, e, P.x[i], P.z[i], s, punto); return camina(P, i, punto.x, punto.z, P.nav.celdaDe(P.x[e], P.z[e]));
+    }
+    P.espera[i] = d2 < 12 ? P.espera[i] + DT : 0; if (d2 > 0.5 && P.espera[i] < 1.2) return camina(P, i, x, z, P.nav.celdaDe(x, z)); P.fase[i] = TRABAJA; const k = REC.indexOf(c.k); if (P.cargaDe[i] !== k) { P.carga[i] = 0; P.cargaDe[i] = k; } P.atasco[i] = 0; P.espera[i] = 0;   // si algo le tapa el puesto (un tanque estacionado), trabaja desde ahí al lado
+  }
+  if (d2 > 25) { P.fase[i] = VA; return; }                                  // lo corrieron de su lugar
+  const h = Math.max(0.1, Math.sqrt((c.x - x) ** 2 + (c.z - z) ** 2)); mira2(P, i, P.x[i] + (c.x - x) / h, P.z[i] + (c.z - z) / h); golpea(P, i, c.x, c.z);
+  const mas = provecho(P, b), tope = JUNTA.carga * mas, v = Math.max(0, Math.min(JUNTA.ritmo * c.rinde * mas * DT, c.q, tope - P.carga[i])); P.carga[i] += v; if (c.huerta < 0) c.q -= v; if (c.q < 1e-6) c.q = 0;
+  if (P.carga[i] >= tope - 0.01 || c.q <= 0) { P.fase[i] = LLEVA; if (c.q <= 0 && !(c.dicho & (1 << b))) { c.dicho |= 1 << b; P.avisa({ q: 'aviso', bando: b, clase: 'agotado', k: c.k, campo: j, x: c.x, z: c.z }); } }
+}
+/** El Centro o Depósito propio más cercano, para el que se quedó sin campo con la carga encima. */
+function descarga(P, i) { let m = -1, md = Infinity; for (const e of P.edis[P.bando[i]]) if ((P.tipo[e] === CENTRO || P.tipo[e] === DEPOSITO) && P.obra[e] >= 1) { const d = alBorde(P, e, P.x[i], P.z[i]); if (d < md) { md = d; m = e; } } return m; }
+
+function levanta(P, i) {
+  const e = P.tarea[i], b = P.bando[i]; if (e < 0 || !P.vivo[e] || P.gen[e] !== P.genTarea[i] || P.bando[e] !== b) return acaba(P, i);
+  const lista = P.obra[e] >= 1; if (lista && (!P.repara[i] || P.hp[e] >= P.hpMax[e])) return acaba(P, i, e);
+  const d = alBorde(P, e, P.x[i], P.z[i]); if (d > PEGADO) { P.fase[i] = VA; return camina(P, i, P.lx[i], P.lz[i], P.nav.celdaDe(P.x[e], P.z[e])); }
+  if (P.fase[i] === VA) { const a = (P.x[i] - P.lx[i]) ** 2 + (P.z[i] - P.lz[i]) ** 2; if (a > 0.5 && P.atasco[i] < 2 && !(P.espera[i] > 1.5)) { P.espera[i] += DT; camina(P, i, P.lx[i], P.lz[i], P.nav.celdaDe(P.x[e], P.z[e])); } else { P.fase[i] = TRABAJA; P.espera[i] = 0; P.atasco[i] = 0; } }   // ya trabaja: el último par de pasos es para no quedar encimados
+  if (P.fase[i] === TRABAJA) { mira2(P, i, Math.max(P.x[e] - 1, Math.min(P.x[e] + 1, P.x[i])), Math.max(P.z[e] - 1, Math.min(P.z[e] + 1, P.z[i]))); }
+  const v = DT * (P.mano[e] ? 0.5 : 1), t = P.tipo[e], T0 = P.durObra(e);    // cada obrero más suma la mitad
+  if (!lista) { P.mano[e]++; golpea(P, i, P.x[e], P.z[e]); P.hp[e] = Math.min(P.hpMax[e], P.hp[e] + (P.hpMax[e] * 0.9 * v) / T0); if ((P.obra[e] += v / T0) >= 1 - 1e-6) P.levantado(e); return; }
+  if (P.t - P.golpeT[e] < REPARAR.calma) return; const S = P.eco[b], $ = F.precio[t] * REPARAR.cuesta * REPARAR.ritmo * v; if (S.r.h < $) return acaba(P, i);   // reparar: con el edificio en calma, y mientras haya chatarra
+  P.mano[e]++; golpea(P, i, P.x[e], P.z[e]); S.r.h -= $; P.hp[e] = Math.min(P.hpMax[e], P.hp[e] + P.hpMax[e] * REPARAR.ritmo * v);
+}
+
+/* ------------------------------------------------------------ miedo */
+/** Corre al Centro más cercano que tenga lugar. false si no hay ninguno: sigue con lo suyo. */
+function huye(P, i) {
+  let m = -1, md = Infinity, lleno = true; for (const e of P.edis[P.bando[i]]) if (P.tipo[e] === CENTRO && P.obra[e] >= 1) { const cabe = P.gente[e] < REFUGIO.caben, d = alBorde(P, e, P.x[i], P.z[i]); if ((cabe && lleno) || (cabe !== lleno && d < md)) { m = e; md = d; lleno = !cabe; } } if (m < 0) return false;
+  if (md > MANO) { enPared(P, m, P.x[i], P.z[i], i % 5, punto); camina(P, i, punto.x, punto.z, P.nav.celdaDe(P.x[m], P.z[m])); return true; }
+  if (lleno) { mira2(P, i, P.x[m], P.z[m]); return true; }                   // no entran más: se queda pegado a la pared
+  P.ofi0[i] = P.oficio[i]; P.tarea0[i] = P.tarea[i]; P.genT0[i] = P.genTarea[i]; P.oficio[i] = ADENTRO; P.tarea[i] = m; P.genTarea[i] = P.gen[m]; P.fuera[i] = 1; P.gente[m]++; P.blanco[i] = -1; P.v[i] = P.mx[i] = P.mz[i] = P.vel[i] = 0; P.estado[i] = 0; P.sueltaFlujo(i); quieto(P, i); return true;
+}
+/** Un paso del que está adentro de un Centro. */
+export function adentro(P, i) { P.hp[i] = Math.min(P.hpMax[i], P.hp[i] + DT); if (P.susto[i] <= P.t) sale(P, i); }
+function sale(P, i) {
+  const e = P.tarea[i]; if (P.vivo[e] && P.gen[e] === P.genTarea[i]) P.gente[e]--; P.fuera[i] = 0; P.oficio[i] = P.ofi0[i]; P.tarea[i] = P.tarea0[i]; P.genTarea[i] = P.genT0[i];
+  const N = P.nav; if (N.zona[0][N.celdaDe(P.x[i], P.z[i])] !== N.mayor[0]) { const h = P._hueco(0, F.radio[OBR], P.x[i], P.z[i]); if (h) { P.x[i] = h.x; P.z[i] = h.z; } } P.px[i] = P.qx[i] = P.x[i]; P.pz[i] = P.qz[i] = P.z[i]; if (P.oficio[i] === LIBRE) { P.hx[i] = P.x[i]; P.hz[i] = P.z[i]; } quieto(P, i);
+}
+/** ¿Hay enemigos como para correr alrededor de ese punto? Con tropa propia de sobra al lado, no. */
+export const peligro = (P, b, x, z, R) => { const e = fuerza(P, 1 - b, x, z, R); return e > 0 && e > MIEDO.parte * fuerza(P, b, x, z, MIEDO.propios); };
+/** Una vez por segundo, cada obrero: si hay que correr, y si está avanzando. */
+export function revisaObrero(P, i) {
+  const b = P.bando[i], en = P.oficio[i] === ADENTRO ? P.tarea[i] : i, malo = peligro(P, b, P.x[en], P.z[en], en === i ? REFUGIO.susto : MIEDO.adentro);
+  if (malo && !P.firme[i]) P.susto[i] = Math.max(P.susto[i], P.t + REFUGIO.calma); else if (!malo && P.firme[i] && (P.oficio[i] === JUNTAR ? P.fase[i] !== VA && !P.campos[P.campoDe_[i]]?.mal[b] : P.oficio[i] ? P.fase[i] !== VA : P.ord[i] === NADA)) P.firme[i] = 0;
+  if (P.eco[b].campana && !P.firme[i]) P.susto[i] = P.t + 1.5; if (en !== i || P.marcha[i] !== FAENA) return;
+  const dx = P.x[i] - P.qx[i], dz = P.z[i] - P.qz[i], hizo = Math.sqrt(dx * dx + dz * dz); P.qx[i] = P.x[i]; P.qz[i] = P.z[i]; if (hizo > 0.35 * P.gv[i]) { if (P.atasco[i]) P.atasco[i]--; return; }
+  const a = ++P.atasco[i]; P.sucio[i] = 1; P.lado[i] = 0; P.esqgx[i] = 1e9; if (a >= 2) P.fant[i] = 1.6;   // primero prueba por otro lado; después se cuela entre los propios
+  if (a >= 9) { const N = P.nav, f = P.flujoDe(i), k = N.apoyo(0, P.x[i], P.z[i]); if (k >= 0 && f.listo) { const q = N.baja(f, k); P.x[i] = N.cx(q); P.z[i] = N.cz(q); } }   // último recurso, por si queda encajado contra algo: un paso a la fuerza por el camino
+}
+/** Una vez por segundo: qué campos tienen al enemigo encima. */
+export function miraCampos(P) {
+  for (const c of P.campos) for (let b = 0; b < 2; b++) { if (c.q <= 0 || c.baja[b] < 0) { c.mal[b] = 0; continue; } const e = fuerza(P, 1 - b, c.x, c.z, MIEDO.campo); c.mal[b] = e > 0 && e > MIEDO.campoParte * fuerza(P, b, c.x, c.z, MIEDO.campoPropios) ? 1 : 0; }
+}

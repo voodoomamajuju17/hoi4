@@ -1,8 +1,10 @@
 /**
  * Radar en canvas 2D. Arriba del radar es adelante de la cámara, para que «a la derecha» quiera decir lo mismo en los dos lados.
+ * Con base se ven también los campos (del color de lo que dan), los edificios (cuadrados, de su tamaño) y los pueblos (rombos, del color del dueño).
  * Clic y arrastre para ir; clic derecho manda (con Mayús, a la cola); con A apretada antes, el clic izquierdo también manda.
  */
-const VERDE = '#8cff4a', ROJO = '#ff5136', CLARO = '#f2ffe6', CADA = 1 / 15;
+import { TIPOS, UNIDADES, LADO, CELDA } from '../nucleo/datos.js';
+const VERDE = '#8cff4a', ROJO = '#ff5136', CLARO = '#f2ffe6', NADIE = '#c3ccb4', CADA = 1 / 15, CAMPO = { c: '#e3bd55', h: '#d07a45', l: '#69dcf2' }, CERCA = 9;   // CERCA: metros de más para acertarle a un campo con un clic en el radar
 
 const PINTADOS = new WeakMap();                         // el dibujo del campo se hace una vez por mapa
 
@@ -12,7 +14,9 @@ export class Radar {
     this.fondo = PINTADOS.get(mapa) ?? pinta(mapa); PINTADOS.set(mapa, this.fondo); this.quita = [];
     const on = (o, e, f) => { o.addEventListener(e, f); this.quita.push(() => o.removeEventListener(e, f)); };
     on(canvas, 'pointerdown', (e) => {
-      e.preventDefault(); const p = this.mundo(e); if (e.button === 2) { if (this.seleccion.n) this.entrada.apunta(null, p.x, p.z, -1, e.shiftKey); return; } if (e.button !== 0) return;
+      e.preventDefault(); const p = this.mundo(e); if (e.button === 2) { if (this.seleccion.n) this.entrada.apunta(null, p.x, p.z, -1, e.shiftKey, this.entrada.campoEn(p.x, p.z, CERCA)); return; } if (e.button !== 0) return;
+      if (this.entrada.modo === 'construir') return void this.entrada.va(p.x, p.z);
+      if (this.entrada.modo === 'reunion') { this.entrada.reune(p.x, p.z, this.entrada.campoEn(p.x, p.z, CERCA)); this.entrada._modo(null); return; }
       if (this.entrada.modo) { this.entrada.apunta(this.entrada.modo, p.x, p.z, -1, e.shiftKey); if (!e.shiftKey) this.entrada._modo(null); return; }
       this.lleva = true; try { canvas.setPointerCapture(e.pointerId); } catch { /* el puntero ya no está */ } this.entrada.va(p.x, p.z); this.falta = 0;
     });
@@ -39,10 +43,11 @@ export class Radar {
     const c = this.canvas, d = Math.min(2, globalThis.devicePixelRatio || 1), W = Math.round(c.clientWidth * d), H = Math.round(c.clientHeight * d); if (!W) return; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
     const e = this._ejes(), g = this.g, m = this.mapa.medio, P = this.P, s = Math.max(2, Math.round(W / 105)); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0a0f07'; g.fillRect(0, 0, W, H);
     g.setTransform(e.k * e.rx, -e.k * e.ax, e.k * e.rz, -e.k * e.az, W / 2, H / 2); g.imageSmoothingEnabled = true; const b = this.fondo.m; g.drawImage(this.fondo.c, -b, -b, 2 * b, 2 * b); g.setTransform(1, 0, 0, 1, 0, 0);
+    if (P.modo === 'base') this._base(d);
     for (const cual of [0, 1, 2]) {                                            // propias, enemigas y arriba de todo lo elegido
       const yo = Math.max(0, this.seleccion.bando); g.fillStyle = cual === 2 ? CLARO : P.bandos[cual ? 1 - yo : yo].fac === 'ASC' ? ROJO : VERDE;   // cada ejército con su color, no "yo verde y el otro rojo"
       for (let i = 0; i < P.tope; i++) {
-        if (!P.vivo[i]) continue; const mia = P.bando[i] === Math.max(0, this.seleccion.bando), el = this.seleccion.ids.has(i); if (cual !== (el ? 2 : mia ? 0 : 1)) continue;
+        if (!P.vivo[i] || P.tipo[i] >= UNIDADES || P.oficio?.[i] === 3) continue; const mia = P.bando[i] === Math.max(0, this.seleccion.bando), el = this.seleccion.ids.has(i); if (cual !== (el ? 2 : mia ? 0 : 1)) continue;
         const [x, y] = this.px(P.x[i], P.z[i]), a = P.tipo[i] > 1 ? s + 1 : s; g.fillRect(Math.round(x - a / 2), Math.round(y - a / 2), a, a);
       }
     }
@@ -52,6 +57,13 @@ export class Radar {
       const p = v.map((q) => this.px(q.x, q.z)), cx = p.reduce((a, q) => a + q[0], 0) / p.length, cy = p.reduce((a, q) => a + q[1], 0) / p.length; p.sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
       g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.lineWidth = 3.2 * d; g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke(); g.lineWidth = 1.4 * d; g.strokeStyle = '#eaffd8'; g.stroke();
     }
+  }
+  /** Lo que no se mueve. Los edificios van a escala; un campo gastado se achica. */
+  _base(d) {
+    const P = this.P, g = this.g, k = this.e.k, yo = Math.max(0, this.seleccion.bando), color = (b) => (b === 2 ? NADIE : P.bandos[b].fac === 'ASC' ? ROJO : VERDE);
+    for (const c of P.campos) if (c.q > 0 && !(c.huerta >= 0)) { const [x, y] = this.px(c.x, c.z); g.fillStyle = CAMPO[c.k]; g.globalAlpha = 0.95; g.beginPath(); g.arc(x, y, Math.max(1.6 * d, c.r * k * (0.45 + 0.55 * Math.sqrt(c.q / (c.max || c.q)))), 0, 6.29); g.fill(); } g.globalAlpha = 1;
+    for (const b of [1 - yo, yo]) for (const i of P.edis[b]) { if (P.pueblos.includes(i)) continue; const [x, y] = this.px(P.x[i], P.z[i]), a = Math.max(3 * d, LADO[TIPOS[P.tipo[i]]] * CELDA * k); g.fillStyle = 'rgba(6,10,4,.8)'; g.fillRect(x - a / 2 - d, y - a / 2 - d, a + 2 * d, a + 2 * d); g.fillStyle = this.seleccion.ids.has(i) ? CLARO : color(b); g.globalAlpha = P.obra[i] < 1 ? 0.45 : 1; g.fillRect(x - a / 2, y - a / 2, a, a); g.globalAlpha = 1; }
+    for (const i of P.pueblos) { const [x, y] = this.px(P.x[i], P.z[i]), a = 5 * d; g.beginPath(); g.moveTo(x, y - a); g.lineTo(x + a, y); g.lineTo(x, y + a); g.lineTo(x - a, y); g.closePath(); g.lineWidth = 2.4 * d; g.strokeStyle = 'rgba(6,10,4,.85)'; g.stroke(); if (P.bando[i] === 2) { g.fillStyle = 'rgba(20,28,14,.9)'; g.fill(); g.lineWidth = 1.3 * d; g.strokeStyle = NADIE; g.stroke(); } else { g.fillStyle = color(P.bando[i]); g.fill(); } if (P.toma?.[i] > 0 && P.bando[i] === 2) { g.fillStyle = color(P.tomaDe[i]); g.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(this.t * 4)); g.beginPath(); g.arc(x, y, 2.2 * d, 0, 6.29); g.fill(); g.globalAlpha = 1; } }
   }
   suelta() { this.quita.forEach((f) => f()); }
 }

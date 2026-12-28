@@ -1,8 +1,9 @@
 /**
- * Las capas de los efectos: seis dibujos en total. Cada partícula se escribe una sola vez, al nacer, en un anillo de
+ * Las capas de los efectos: siete dibujos en total (el de los números, sólo cuando hay alguno a la vista). Cada partícula se escribe una sola vez, al nacer, en un anillo de
  * memoria; de ahí en más la mueve la placa de video con una fórmula. Lo viejo se pisa: nunca crece ni crea basura.
  */
 import * as THREE from 'three';
+import { CIFRAS } from './texturas.js';
 
 const NUNCA = -1e4;
 
@@ -211,8 +212,8 @@ export class Pedazos extends Capa {
   }
 }
 
-/* ---------- suelo: quemaduras, huellas, resplandores y aros de polvo, apoyados en el relieve por las cuatro puntas ---------- */
-export const MARCA = { quemadura: 0, oruga: 1, rueda: 2, luz: 3, aro: 4 };
+/* ---------- suelo: quemaduras, huellas, resplandores, aros de polvo y ondas de luz, apoyados en el relieve por las cuatro puntas ---------- */
+export const MARCA = { quemadura: 0, oruga: 1, rueda: 2, luz: 3, aro: 4, onda: 5 };
 export class Suelo extends Capa {
   constructor(escena, U, marcas, huellas, alto) {
     super(escena, cuadrado(), 4, [marcas, huellas], new THREE.ShaderMaterial({ ...PREMULT, side: THREE.DoubleSide, uniforms: U, vertexShader: `
@@ -221,7 +222,7 @@ export class Suelo extends Capa {
         float e = uT - i2.y, k = e / i2.z; if (e < 0. || k >= 1.) { ${AFUERA} }
         float tipo = floor(i2.w), cr = tipo > 3.5 ? mix(.25, 1., 1. - pow(1. - k, 3.)) : 1.; vec2 q = position.xy, m = (q * cr) * .5 + .5; float s = sin(i2.x), c = cos(i2.x);
         vec2 o = vec2(q.x * i0.z, q.y * i0.w) * cr; vec3 p = vec3(i0.x + c * o.x + s * o.y, mix(mix(i1.x, i1.y, m.x), mix(i1.z, i1.w, m.x), m.y) + .04, i0.y - s * o.x + c * o.y);
-        vec4 mv = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; ${ARRIMA('.2 + i0.z * (tipo > 3.5 ? .16 : tipo > 2.5 ? .42 : .05)')}
+        vec4 mv = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; ${ARRIMA('.2 + min(i0.z * (tipo > 3.5 ? .16 : tipo > 2.5 ? .42 : .05), 4.5)')}
         vQ = q; vW = p.xz; vCol = i3; vK = vec3(k, tipo, o.y + fract(i2.w) * 8.);
       }`, fragmentShader: BR + `
       uniform sampler2D uRuido; uniform vec3 uSolC, uCieloC; varying vec2 vQ, vW; varying vec4 vCol; varying vec3 vK;
@@ -235,6 +236,7 @@ export class Suelo extends Capa {
           a *= (.55 + .6 * n.r) * (.75 + .5 * n2.g) * (1. - smoothstep(.35, 1., k)) * clamp((1. - abs(vQ.y)) / .165, 0., 1.);
         }
         else if (vK.y < 3.5) { float r = length(vQ); a = pow(max(1. - r, 0.), 1.7) * (1. - k) * (1. - k); tapa = .12; }
+        else if (vK.y > 4.5) { float r = length(vQ); a = (smoothstep(.72, .97, r) * .55 + smoothstep(.9, .965, r)) * smoothstep(1., .985, r) * pow(1. - k, 1.4); tapa = .25; }
         else { float r = length(vQ); a = smoothstep(.45, .85, r + (n.g - .5) * .3) * smoothstep(1., .82, r + (n2.g - .5) * .2) * (1. - k) * (1. - k) * (.5 + n2.r); c *= uCieloC + uSolC * .7; }
         a *= vCol.a; if (a < .004) discard;
         ${SALIDA('c', 'min(a, 1.)', 'min(a, 1.) * tapa')}
@@ -247,5 +249,30 @@ export class Suelo extends Capa {
     a[o] = x; a[o + 1] = z; a[o + 2] = ma; a[o + 3] = ml;
     a[o + 4] = H(x - c * ma - s * ml, z + s * ma - c * ml); a[o + 5] = H(x + c * ma - s * ml, z - s * ma - c * ml); a[o + 6] = H(x - c * ma + s * ml, z + s * ma + c * ml); a[o + 7] = H(x + c * ma + s * ml, z - s * ma + c * ml);
     a[o + 8] = giro; a[o + 9] = nace; a[o + 10] = vida; a[o + 11] = tipo + corrida; a[o + 12] = col[0]; a[o + 13] = col[1]; a[o + 14] = col[2]; a[o + 15] = alfa;
+  }
+}
+
+/* ---------- números que suben: lo que se acaba de descargar ---------- */
+export class Numeros extends Capa {
+  constructor(escena, U, cap) {
+    super(escena, cuadrado(), 3, [cap], new THREE.ShaderMaterial({ ...PREMULT, depthTest: false, uniforms: U, vertexShader: `
+      attribute vec4 i0, i1, i2; uniform float uT; uniform vec3 uPantalla; varying vec2 vQ; varying vec4 vCol; varying vec3 vN;
+      void main() {
+        float e = uT - i0.w, k = e / i1.w; if (e < 0. || k >= 1.) { ${AFUERA} }
+        vec4 c = projectionMatrix * viewMatrix * vec4(i0.xyz, 1.); float px = uPantalla.z, n = i1.y + 1.; vec2 t = vec2(n * .6, 1.) * i1.z * px;
+        vec2 s = (c.xy / c.w * .5 + .5) * uPantalla.xy + position.xy * t * .5 + vec2(0., (1. - pow(1. - k, 2.)) * i1.z * 1.5 * px);
+        gl_Position = vec4(s / uPantalla.xy * 2. - 1., 0., 1.); vQ = position.xy * .5 + .5; vN = vec3(i1.x, i1.y, n); vCol = vec4(i2.rgb, i2.a * smoothstep(0., .08, k) * (1. - smoothstep(.6, 1., k)));
+      }`, fragmentShader: `
+      uniform sampler2D uCifras; varying vec2 vQ; varying vec4 vCol; varying vec3 vN;
+      void main() {
+        float u = vQ.x * vN.z, i = clamp(floor(u), 0., vN.z - 1.), v = i < .5 ? 10. : floor(mod(floor(vN.x / pow(10., vN.y - i) + .001), 10.));
+        vec4 x = textureGrad(uCifras, vec2((v + clamp(u - i, .02, .98)) / ${CIFRAS}., vQ.y), vec2(dFdx(vQ.x) * vN.z / ${CIFRAS}., 0.), vec2(0., dFdy(vQ.y)));
+        float a = max(x.r, x.g * .7) * vCol.a; if (a < .01) discard; gl_FragColor = vec4(mix(vec3(.01, .015, .005), vCol.rgb, x.r), 1.);
+        #include <colorspace_fragment>
+        gl_FragColor = vec4(gl_FragColor.rgb * a, a); }` }), 60);
+  }
+  /** `alto`: de la letra, en puntos de pantalla. */
+  pon(nace, x, y, z, valor, alto, vida, col, alfa) {
+    const o = this.anillos[0].toma(nace + vida), a = this.a, v = Math.max(0, Math.round(valor)); a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = nace; a[o + 4] = v; a[o + 5] = String(v).length; a[o + 6] = alto; a[o + 7] = vida; a[o + 8] = col[0]; a[o + 9] = col[1]; a[o + 10] = col[2]; a[o + 11] = alfa;
   }
 }

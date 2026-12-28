@@ -2,7 +2,7 @@
  * Todos los sonidos, fabricados al arrancar: cada receta se dibuja una vez sin conexión y queda como muestra. En la
  * batalla sonar es sólo largar una muestra, que cuesta casi nada. Las piezas de base son las del shooter.
  */
-import { ad, biquad, gain, hit, NoiseBank, osc, saturationCurve, series, shaper, struckResonator, sweep } from '../../../../shooter/src/audio/dsp.js';
+import { ad, biquad, gain, NoiseBank, osc, saturationCurve, series, shaper, struckResonator, sweep } from '../../../../shooter/src/audio/dsp.js';
 import { WEAPON_PROFILES, weaponShot } from '../../../../shooter/src/audio/weapons.js';
 import { bodyFall, explosion, surfaceImpact } from '../../../../shooter/src/audio/foley.js';
 import { cohete } from '../../../../shooter/src/audio/pesadas.js';
@@ -81,6 +81,23 @@ export const RECETAS = {
   explota: [4, 3.4, (c, o) => { const e = eq(c, o, 42, [450, 5], [1300, 6], [3200, 3]); explosion(c.actx, c.bank, c.rng, { when: T, radius: 8.5, distance: 8, tipo: 'vehiculo' }).node.connect(pega(c, e, T, 2.2, 0.09, 0.5)); soplo(c, e, T, { f0: 2100, f1: 260, q: 0.45, nivel: 2.2, ataque: 0.002, dur: 0.26 }); golpe(c, o, T, 38, 0.5, 0.35); }, 0.8],
   cae_EFE: [3, 0.6, (c, o) => bodyFall(c.actx, c.bank, c.rng, { when: T }).node.connect(o), 0.1],
   cae_ASC: [3, 0.7, (c, o) => { bodyFall(c.actx, c.bank, c.rng, { when: T, level: 0.7 }).node.connect(o); for (let i = 0; i < 4; i++) struckResonator(c.actx, c.bank, c.rng, T + i * c.rng.range(0.04, 0.09), [{ f: c.rng.range(700, 1500), q: 20, g: 0.16, decay: 0.09 }], 0.003).connect(o); nota(c, o, T, { tipo: 'square', f: 900, f1: 120, nivel: 0.07, dur: 0.3, corte: 2400 }); }, 0.15],
+  // la base. Lo que se repite sin parar (pala, martillo, bulto) es apagado y sin nada arriba de 2 kHz: treinta minutos de fondo no pueden cansar
+  pala: [5, 0.34, (c, o) => { const e = biquad(c.actx, 'lowpass', 1500, 0.4); e.connect(o); soplo(c, e, T, { color: 'pink', f0: c.rng.range(780, 980), f1: 380, q: 0.6, nivel: 0.5, ataque: 0.018, dur: 0.1 }); soplo(c, e, T + 0.09, { color: 'brown', tipo: 'lowpass', f0: 620, f1: 200, nivel: 0.6, ataque: 0.012, dur: 0.14 }); golpe(c, e, T + 0.01, c.rng.range(88, 104), 0.06, 0.22); }, 0.12],
+  martillo: [5, 0.4, (c, o) => { const e = biquad(c.actx, 'lowpass', 1900, 0.5), f = c.rng.range(300, 370); e.connect(o); golpe(c, e, T, c.rng.range(118, 138), 0.05, 0.5); struckResonator(c.actx, c.bank, c.rng, T, [{ f, q: 9, g: 0.42, decay: 0.07 }, { f: f * 2.4, q: 10, g: 0.13, decay: 0.045 }], 0.006).connect(e); soplo(c, e, T, { color: 'pink', f0: 900, f1: 420, nivel: 0.3, dur: 0.03 }); }, 0.2],
+  bulto: [4, 0.4, (c, o) => { const e = biquad(c.actx, 'lowpass', 1200, 0.4); e.connect(o); golpe(c, e, T, c.rng.range(66, 80), 0.09, 0.5); soplo(c, e, T, { color: 'brown', tipo: 'lowpass', f0: 760, f1: 240, nivel: 0.55, ataque: 0.008, dur: 0.12 }); soplo(c, e, T + 0.07, { color: 'crackle', f0: 900, f1: 600, q: 0.5, nivel: 0.12, ataque: 0.02, dur: 0.12 }); }, 0.15],
+  // estacas y zanja, al mismo paso que las nubes de tierra
+  cimiento: [3, 1.1, (c, o) => { for (let i = 0; i < 6; i++) { const t = T + i * 0.095 + c.rng.range(0, 0.02); golpe(c, o, t, c.rng.range(70, 96), 0.1, 0.5 - i * 0.04); soplo(c, o, t, { color: 'brown', tipo: 'lowpass', f0: 1100, f1: 240, nivel: 0.5, dur: 0.1 }); if (i % 2) struckResonator(c.actx, c.bank, c.rng, t, [{ f: c.rng.range(420, 560), q: 10, g: 0.16, decay: 0.06 }], 0.005).connect(o); } }, 0.3],
+  // un golpe contra la pared: ladrillo que se parte y cascotes que caen, sin el campanazo de la chapa
+  pared: [5, 1.1, (c, o) => { const e = eq(c, o, 70, [520, 4], [1500, 3]); golpe(c, o, T, 58, 0.16, 0.5); soplo(c, e, T, { color: 'pink', f0: 1900, f1: 420, q: 0.5, nivel: 1, ataque: 0.002, dur: 0.11 }); soplo(c, e, T + 0.03, { color: 'crackle', f0: 1400, f1: 700, q: 0.4, nivel: 0.55, ataque: 0.03, dur: 0.4 }); for (let i = 0; i < 6; i++) struckResonator(c.actx, c.bank, c.rng, T + c.rng.range(0.1, 0.65), [{ f: c.rng.range(500, 1300), q: 7, g: c.rng.range(0.05, 0.14), decay: 0.03 }], 0.003).connect(e); }, 0.4],
+  // se viene abajo: crujido, el peso que cae y el ripio que sigue corriendo
+  derrumbe: [3, 2.6, (c, o) => { const e = eq(c, o, 46, [380, 4], [1200, 4]); golpe(c, o, T, 46, 0.4, 0.5); soplo(c, e, T, { color: 'pink', f0: 1500, f1: 300, q: 0.5, nivel: 1.1, ataque: 0.01, dur: 0.3 }); for (let i = 0; i < 5; i++) { const t = T + 0.12 + i * 0.13 + c.rng.range(0, 0.07); golpe(c, o, t, c.rng.range(52, 84), 0.16, 0.34 - i * 0.04); soplo(c, e, t, { color: 'brown', tipo: 'lowpass', f0: 1500, f1: 260, nivel: 0.8 - i * 0.1, dur: 0.22 }); } soplo(c, e, T + 0.2, { color: 'crackle', f0: 1500, f1: 620, q: 0.4, nivel: 0.7, ataque: 0.15, dur: 1.5 }); for (let i = 0; i < 14; i++) struckResonator(c.actx, c.bank, c.rng, T + c.rng.range(0.25, 1.9), [{ f: c.rng.range(350, 1300), q: 7, g: c.rng.range(0.04, 0.16), decay: 0.04 }], 0.003).connect(e); }, 0.6],
+  // el Centro: revienta por partes durante un segundo, después todo junto, y el ruido se va rodando. Los tiempos son los de fx/base.js
+  centro: [1, 9, (c, o) => {
+    const e = eq(c, o, 34, [220, 3], [900, 4]), larga = (id, t, g, r) => { const l = c.hechas[id], s = c.actx.createBufferSource(), v = gain(c.actx, g); s.buffer = l[c.rng.u32() % l.length]; s.playbackRate.value = r; series(s, v, e); s.start(t); };
+    for (let i = 0; i < 7; i++) larga('explota', T + i * 0.145, 0.4 + i * 0.04, c.rng.range(0.95, 1.25)); const b = T + 1.05;
+    larga('explota', b, 1.7, 0.62); larga('explota', b + 0.02, 1.3, 0.82); golpe(c, o, b, 30, 1.6, 0.9); golpe(c, o, b, 52, 0.5, 0.7); soplo(c, e, b, { f0: 3000, f1: 160, q: 0.4, nivel: 2.6, ataque: 0.002, dur: 0.7 });
+    soplo(c, e, b + 0.1, { color: 'brown', tipo: 'lowpass', f0: 900, f1: 90, nivel: 3, ataque: 0.2, dur: 4.6 }); larga('derrumbe', b + 0.35, 0.9, 0.7); larga('derrumbe', b + 1.3, 0.6, 0.8); for (let i = 0; i < 6; i++) larga('explota', b + 0.6 + i * 0.42 + c.rng.range(0, 0.2), 0.3 - i * 0.03, c.rng.range(0.9, 1.2)); larga('derrumbe', b + 2.8, 0.4, 0.75);
+  }, 0.9],
   // rondas
   r_tanque: { ronda: 3, hace: (c, o, d) => motor(c, eq(c, o, 75, [240, 5], [700, 5]), d, { f: 41, corte: 900, oruga: 15 }) },
   r_explorador: { ronda: 2.6, hace: (c, o, d) => motor(c, eq(c, o, 110, [420, 5], [1100, 4]), d, { f: 68, corte: 1500, silba: 860 }) },
@@ -103,6 +120,24 @@ export const RECETAS = {
   // te atacan: dos bocinazos cortos, el sonido que más tiene que atravesar la batalla
   atacan: [1, 0.95, (c, o) => { for (const t of [0, 0.3]) for (const f of [440, 554, 660]) nota(c, o, t, { tipo: 'sawtooth', f: f * 0.94, f1: f, nivel: 0.24, ataque: 0.012, dur: 0.2, corte: 2600 }); }, 0.15],
   perdida: [1, 0.8, (c, o) => { [[0, 392], [0.16, 311], [0.32, 233]].forEach(([t, f]) => nota(c, o, t, { tipo: 'triangle', f, nivel: 0.42, ataque: 0.01, dur: t > 0.3 ? 0.35 : 0.14 })); soplo(c, o, 0, { f0: 1800, f1: 700, nivel: 0.16, dur: 0.12 }); }, 0.2],
+  // avisos de la base. Todos por debajo de 1,3 kHz y con ataque redondo menos los tres de alarma
+  plata: [1, 0.35, (c, o) => { for (const [t, f] of [[0, 330], [0.1, 262]]) { nota(c, o, t, { tipo: 'sine', f, nivel: 0.42, dur: 0.09 }); nota(c, o, t, { f: f * 2, nivel: 0.1, dur: 0.04 }); } }, 0],
+  cupo: [1, 0.35, (c, o) => { for (const t of [0, 0.12]) { nota(c, o, t, { tipo: 'sine', f: 294, nivel: 0.42, dur: 0.08 }); soplo(c, o, t, { color: 'brown', tipo: 'lowpass', f0: 800, f1: 300, nivel: 0.3, dur: 0.05 }); } }, 0],
+  edificio: [1, 0.3, (c, o) => { golpe(c, o, 0, 120, 0.06, 0.4); struckResonator(c.actx, c.bank, c.rng, 0, [{ f: 430, q: 12, g: 0.3, decay: 0.08 }, { f: 1010, q: 14, g: 0.1, decay: 0.05 }], 0.004).connect(o); }, 0.1],
+  levantado: [1, 0.7, (c, o) => { for (const [t, f] of [[0, 392], [0.11, 494], [0.22, 587]]) { nota(c, o, t, { f, nivel: 0.36, ataque: 0.004, dur: t > 0.2 ? 0.3 : 0.11 }); nota(c, o, t, { tipo: 'sine', f: f / 2, nivel: 0.2, dur: 0.12 }); } }, 0.2],
+  lista: [1, 0.4, (c, o) => { for (const [t, f] of [[0, 440], [0.09, 587]]) nota(c, o, t, { f, nivel: 0.34, ataque: 0.008, dur: t ? 0.16 : 0.08, corte: 1800 }); }, 0.1],
+  mejora: [1, 0.9, (c, o) => { [[0, 440], [0.1, 554], [0.2, 659], [0.32, 880]].forEach(([t, f]) => { nota(c, o, t, { f, nivel: 0.28, ataque: 0.01, dur: t > 0.3 ? 0.4 : 0.13 }); nota(c, o, t, { tipo: 'sine', f: f / 2, nivel: 0.18, ataque: 0.01, dur: 0.15 }); }); }, 0.3],
+  // etapa nueva: metales que suben una quinta por vez sobre un golpe de bombo. Dura dos segundos y medio y pasa tres veces por batalla
+  etapa: [1, 2.9, (c, o) => { [[0, 196], [0.24, 294], [0.48, 392], [0.78, 494]].forEach(([t, f]) => { const l = t > 0.7; golpe(c, o, t, l ? 46 : 62, l ? 0.7 : 0.18, l ? 0.5 : 0.28); for (const [m, n] of l ? [[1, 0.2], [1.19, 0.15], [1.5, 0.17], [0.5, 0.16], [2, 0.05]] : [[1, 0.24], [1.5, 0.1], [0.5, 0.12]]) nota(c, o, t, { tipo: 'sawtooth', f: f * m, nivel: n, ataque: 0.03, dur: l ? 1.6 : 0.22, corte: l ? 1900 : 1500 }); }); }, 0.6],
+  // le pegan a la base: tres campanazos roncos y seguidos; a los obreros: dos silbatos cortos, más chicos
+  base: [1, 1.3, (c, o) => { for (const t of [0, 0.24, 0.48]) { for (const [f, n] of [[262, 0.26], [370, 0.2], [525, 0.12]]) nota(c, o, t, { tipo: 'sawtooth', f: f * 1.02, f1: f, nivel: n, ataque: 0.006, dur: t > 0.4 ? 0.5 : 0.17, corte: 1900 }); golpe(c, o, t, 66, 0.12, 0.3); } }, 0.3],
+  obreros: [1, 0.8, (c, o) => { for (const t of [0, 0.2]) { nota(c, o, t, { f: 620, f1: 840, nivel: 0.34, ataque: 0.012, dur: 0.12 }); nota(c, o, t, { tipo: 'sine', f: 1240, f1: 1680, nivel: 0.08, ataque: 0.012, dur: 0.1 }); } }, 0.15],
+  pueblo: [1, 1.4, (c, o) => { [[0, 330], [0.13, 440], [0.26, 554], [0.42, 659]].forEach(([t, f]) => { for (const [m, n] of [[1, 0.24], [0.5, 0.12]]) nota(c, o, t, { tipo: 'sawtooth', f: f * m, nivel: n, ataque: 0.02, dur: t > 0.4 ? 0.7 : 0.14, corte: 2000 }); }); }, 0.4],
+  perdido: [1, 1.4, (c, o) => { [[0, 440], [0.18, 392], [0.36, 294]].forEach(([t, f]) => { for (const [m, n] of [[1, 0.24], [0.5, 0.16]]) nota(c, o, t, { tipo: 'sawtooth', f: f * m, nivel: n, ataque: 0.02, dur: t > 0.3 ? 0.7 : 0.17, corte: 1300 }); }); golpe(c, o, 0.36, 55, 0.4, 0.3); }, 0.4],
+  // la campana de la base: bronce golpeado, con los parciales corridos que tiene una campana de verdad
+  campana: [1, 3, (c, o) => { for (const t of [0, 0.42, 0.84, 1.26]) for (const [m, n, d] of [[0.5, 0.2, 1.2], [1, 0.3, 0.9], [1.19, 0.17, 0.7], [1.5, 0.12, 0.5], [2, 0.14, 0.4], [2.74, 0.06, 0.2]]) nota(c, o, t, { tipo: 'sine', f: 415 * m, nivel: n, ataque: 0.003, dur: t > 1 ? d * 1.3 : d * 0.7 }); }, 0.3],
+  // corre la cuenta de los cinco pueblos: un latido grave y dos notas que no cierran
+  dominio: [1, 2.4, (c, o) => { for (const t of [0, 0.2, 0.9, 1.1]) golpe(c, o, t, 50, 0.16, t % 0.9 < 0.1 ? 0.6 : 0.4); for (const [t, f] of [[0, 220], [0.9, 233]]) for (const [m, n] of [[1, 0.2], [1.5, 0.12], [0.5, 0.14]]) nota(c, o, t, { tipo: 'sawtooth', f: f * m, nivel: n, ataque: 0.08, dur: 0.7, corte: 1100 }); }, 0.4],
   victoria: [1, 2.6, (c, o) => { [[0, 392], [0.18, 523], [0.36, 659], [0.62, 784]].forEach(([t, f]) => { for (const m of [1, 0.5, 1.5]) nota(c, o, t, { tipo: 'sawtooth', f: f * m, nivel: m === 1 ? 0.24 : 0.1, ataque: 0.03, dur: t > 0.6 ? 1.5 : 0.26, corte: 2200 }); }); golpe(c, o, 0.62, 49, 0.7, 0.4); }, 0.6],
   derrota: [1, 2.6, (c, o) => { [[0, 392], [0.3, 349], [0.6, 311], [0.95, 262]].forEach(([t, f]) => { for (const m of [1, 0.5]) nota(c, o, t, { tipo: 'sawtooth', f: f * m, nivel: m === 1 ? 0.24 : 0.16, ataque: 0.05, dur: t > 0.9 ? 1.4 : 0.32, corte: 1300 }); }); golpe(c, o, 0.95, 41, 0.9, 0.4); }, 0.6],
 };
@@ -134,7 +169,7 @@ export async function hornea(rate = 44100, alHacer) {
     if (humedo) { const cv = a.createConvolver(); cv.normalize = false; cv.buffer = ir; const g = gain(a, humedo); out.connect(cv); cv.connect(g); g.connect(a.destination); }
     hace({ actx: a, bank, rng, hechas: sale }, out); return a.startRendering();
   };
-  const orden = Object.keys(RECETAS).sort((a, b) => (/^r(adio)?_/.test(a) ? 1 : 0) - (/^r(adio)?_/.test(b) ? 1 : 0));
+  const ultimo = (q) => (/^r(adio)?_/.test(q) ? 1 : 0), orden = Object.keys(RECETAS).sort((a, b) => ultimo(a) - ultimo(b));
   for (const id of orden) {
     const r = RECETAS[id], l = [];
     if (r.ronda) {

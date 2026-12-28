@@ -45,8 +45,10 @@ const RAYOS = Array.from({ length: 18 }, (_, i) => { const r = Math.sqrt((i + 0.
  * Hornea una malla liviana (B: P, N, U en puntos de la hoja, I, H) desde la original (O: P, N, U, H, I) en `hoja` (lado L, con `S` muestras por lado de punto).
  * T: { c, n, m, lc, ln, lm } texturas originales en flotante. alcance: cuánto se despega el rayo; rincon: hasta dónde busca lo que tapa.
  * grupo(hueso): qué piezas se pueden pintar entre sí. marca(p, n, hueso): dónde va el color del bando.
+ * O.mat (por triángulo) y `mats`: de dónde sale la pintura si no es de T. Una función (p, n) => { c: color lineal, r: aspereza, e: luz, b: color del bando } o
+ * otro juego de texturas, con `retoca(p, n, color, hueso)` si hay que cambiarle el color; retoca puede devolver también el lugar del bando.
  */
-export function hornear(hoja, B, O, ar, T, { alcance, rincon, grupo, marca, fuerzaRincon = 1 }) {
+export function hornear(hoja, B, O, ar, T, { alcance, rincon, grupo, marca, fuerzaRincon = 1, mats = [] }) {
   const { L, S } = hoja, R = L * S, gO = Uint8Array.from({ length: O.I.length / 3 }, (_, t) => grupo(O.H[O.I[t * 3] * 2])), a3 = [0, 0, 0], n3 = [0, 0, 0], m3 = [0, 0, 0], tri = B.I.length / 3; let fallas = 0, total = 0;
   // marco de relieve de cada triángulo original
   const marco = (P, U, i, j, k, f = 1) => {
@@ -66,8 +68,11 @@ export function hornear(hoja, B, O, ar, T, { alcance, rincon, grupo, marca, fuer
       const p = [0, 1, 2].map((q) => B.P[i * 3 + q] * a + B.P[j * 3 + q] * b + B.P[k * 3 + q] * c); let n = [0, 1, 2].map((q) => B.N[i * 3 + q] * a + B.N[j * 3 + q] * b + B.N[k * 3 + q] * c); const l = Math.hypot(...n) || 1; n = n.map((v) => v / l); total++;
       const tira = (h, vale) => { const r = ar.rayo(p[0] + n[0] * h, p[1] + n[1] * h, p[2] + n[2] * h, -n[0], -n[1], -n[2], h * 2.2, vale); return r; };
       let d = tira(alcance, (q, atras) => !atras && gO[q] === g); if (d < 0) d = tira(alcance * 2.5, (q, atras) => !atras && gO[q] === g); if (d < 0) { fallas++; d = tira(alcance * 3, (q) => gO[q] === g); if (d < 0) d = tira(alcance * 3, null); if (d < 0) continue; }
-      const [A, D, E] = [O.I[d * 3], O.I[d * 3 + 1], O.I[d * 3 + 2]], u = ar.u, v = ar.v, w = 1 - u - v, tu = O.U[A * 2] * w + O.U[D * 2] * u + O.U[E * 2] * v, tv = O.U[A * 2 + 1] * w + O.U[D * 2 + 1] * u + O.U[E * 2 + 1] * v; lee(T.c, T.lc, tu, tv, a3); lee(T.m, T.lm, tu, tv, m3); lee(T.n, T.ln, tu, tv, n3);
-      let m = [0, 1, 2].map((q) => O.N[A * 3 + q] * w + O.N[D * 3 + q] * u + O.N[E * 3 + q] * v); const M = marcoO(d); if (M) m = m.map((z, q) => z * (n3[2] * 2 - 1) + M[0][q] * (n3[0] * 2 - 1) - M[1][q] * (n3[1] * 2 - 1)); const lm = Math.hypot(...m) || 1; m = m.map((z) => z / lm);
+      const [A, D, E] = [O.I[d * 3], O.I[d * 3 + 1], O.I[d * 3 + 2]], u = ar.u, v = ar.v, w = 1 - u - v, tu = O.U[A * 2] * w + O.U[D * 2] * u + O.U[E * 2] * v, tv = O.U[A * 2 + 1] * w + O.U[D * 2 + 1] * u + O.U[E * 2 + 1] * v, mt = mats[O.mat ? O.mat[d] : 0] ?? T, po = [0, 1, 2].map((q) => O.P[A * 3 + q] * w + O.P[D * 3 + q] * u + O.P[E * 3 + q] * v);
+      let m = [0, 1, 2].map((q) => O.N[A * 3 + q] * w + O.N[D * 3 + q] * u + O.N[E * 3 + q] * v), suya = 0; const liso = typeof mt === 'function', M = liso || !mt.n ? null : marcoO(d);
+      if (liso) { const l0 = Math.hypot(...m) || 1, z = mt(po, m.map((q) => q / l0)); for (let q = 0; q < 3; q++) a3[q] = z.c[q]; m3[0] = z.e ?? 0; m3[1] = z.r ?? 0.9; m3[2] = 0; suya = z.b ?? 0; }
+      else { lee(mt.c, mt.lc, tu, tv, a3); if (mt.m) lee(mt.m, mt.lm, tu, tv, m3); else m3.splice(0, 3, 0, 0.9, 0); if (mt.n) lee(mt.n, mt.ln, tu, tv, n3); if (mt.retoca) { const z = mt.retoca(po, m, a3, O.H[A * 2], m3); if (z) { for (let q = 0; q < 3; q++) a3[q] = z.c[q]; suya = z.b ?? 0; } } }
+      if (M) m = m.map((z, q) => z * (n3[2] * 2 - 1) + M[0][q] * (n3[0] * 2 - 1) - M[1][q] * (n3[1] * 2 - 1)); const lm = Math.hypot(...m) || 1; m = m.map((z) => z / lm);
       hoja.va[o] = pr; hoja.fu[o] = fu; for (let q = 0; q < 3; q++) hoja.c[o * 3 + q] = a3[q]; hoja.m[o * 3] = m3[0]; hoja.m[o * 3 + 1] = m3[1]; hoja.m[o * 3 + 2] = m3[2];
       // relieve en el marco del triángulo nuevo
       if (F) { const [tt, bb] = F, e = [m[0] - 0, m[1], m[2]], cn = e[0] * n[0] + e[1] * n[1] + e[2] * n[2], r = [e[0] - n[0] * cn, e[1] - n[1] * cn, e[2] - n[2] * cn], g11 = tt[0] ** 2 + tt[1] ** 2 + tt[2] ** 2, g12 = tt[0] * bb[0] + tt[1] * bb[1] + tt[2] * bb[2], g22 = bb[0] ** 2 + bb[1] ** 2 + bb[2] ** 2, q1 = r[0] * tt[0] + r[1] * tt[1] + r[2] * tt[2], q2 = r[0] * bb[0] + r[1] * bb[1] + r[2] * bb[2], De = g11 * g22 - g12 * g12 || 1; hoja.n[o * 3] = (g22 * q1 - g12 * q2) / De; hoja.n[o * 3 + 1] = (g11 * q2 - g12 * q1) / De; hoja.n[o * 3 + 2] = Math.max(0.15, cn); }
@@ -75,7 +80,7 @@ export function hornear(hoja, B, O, ar, T, { alcance, rincon, grupo, marca, fuer
       if (((x | y) & 1) === 0 || S === 1) {
         const ph = [0, 1, 2].map((q) => O.P[A * 3 + q] * w + O.P[D * 3 + q] * u + O.P[E * 3 + q] * v + m[q] * rincon * 0.012), t1 = Math.abs(m[1]) < 0.9 ? [m[2], 0, -m[0]] : [0, -m[2], m[1]], lt = Math.hypot(...t1), t2 = t1.map((z) => z / lt), t3 = [m[1] * t2[2] - m[2] * t2[1], m[2] * t2[0] - m[0] * t2[2], m[0] * t2[1] - m[1] * t2[0]]; let luz = 0; const gi = ((x * 7 + y * 13) % 16) * 0.393, cg = Math.cos(gi), sg = Math.sin(gi);
         for (const [rx0, ry0, rz] of RAYOS) { const rx = rx0 * cg - ry0 * sg, ry = rx0 * sg + ry0 * cg, dx = t2[0] * rx + t3[0] * ry + m[0] * rz, dy = t2[1] * rx + t3[1] * ry + m[1] * rz, dz = t2[2] * rx + t3[2] * ry + m[2] * rz; if (ar.rayo(ph[0], ph[1], ph[2], dx, dy, dz, rincon, null) < 0) luz++; else luz += Math.min(1, (ar.t / rincon) ** 2 * 0.8); }
-        hoja.a[o] = 1 - (1 - luz / RAYOS.length) * fuerzaRincon; hoja.b[o] = marca ? marca(p, m, B.H[i * 2]) : 0; hoja.hay[o] = 1;
+        hoja.a[o] = 1 - (1 - luz / RAYOS.length) * fuerzaRincon; hoja.b[o] = Math.max(suya, marca ? marca(p, m, B.H[i * 2]) : 0); hoja.hay[o] = 1;
       }
     }
   }

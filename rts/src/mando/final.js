@@ -1,0 +1,65 @@
+/**
+ * El final de una partida con base: por qué terminó, cómo creció cada uno y las cuentas.
+ * Tres dibujos chicos con el mismo tiempo abajo (obreros, tropa, lo juntado por minuto), uno por medida para no mezclar escalas, y abajo la tabla con los mismos dos.
+ */
+import { recurso, ESCUDO } from './iconos.js';
+import { BANDO, ETAPAS, EDI, UNI, POR, RECURSO, num, mmss } from './fichas.js';
+
+const TINTA = { EFE: '#8cff4a', ASC: '#ff6a4d' };                          // el color de cada facción en todo el juego; sobre este fondo se distinguen también con daltonismo
+const RES = ['c', 'h', 'l'], suma = (o, si = () => true) => Object.entries(o ?? {}).reduce((a, [k, n]) => a + (si(k) ? n : 0), 0), total = (j) => (typeof j === 'number' ? j : j ? j.c + j.h + j.l : 0);
+
+/** Las tres series de un bando, sacadas de su historia. Lo juntado viene acumulado: por minuto es lo que subió en el último minuto. */
+export function series(historia) {
+  const H = historia ?? []; return { t: H.map((h) => h.t), obreros: H.map((h) => h.obreros), tropa: H.map((h) => h.tropa), juntado: H.map((h, i) => { let k = i; while (k > 0 && h.t - H[k].t < 60) k--; const dt = h.t - (k === i ? 0 : H[k].t); return dt > 0 ? Math.max(0, ((total(h.juntado) - (k === i ? 0 : total(H[k].juntado))) / dt) * 60) : 0; }) };
+}
+/** Cuándo llegó a cada etapa: [{ et, t }]. */
+export const pasos = (historia) => { const v = []; let et = 1; for (const h of historia ?? []) while (et < h.et) v.push({ et: ++et, t: h.t }); return v; };
+/** Un tope redondo para el eje, y en cuántas rayas se parte. */
+export function tope(m) { if (m <= 4) return [4, 2]; const p = 10 ** Math.floor(Math.log10(m)); for (const k of [1, 1.5, 2, 3, 4, 5, 6, 8, 10]) if (k * p >= m) return [k * p, k === 1.5 || k === 3 || k === 6 ? 3 : 2]; return [m, 2]; }
+
+const W = 320, H = 150, IZQ = 40, DER = 38, ARR = 10, ABA = 20;
+function dibuja(titulo, clave, S, fac, dura) {
+  const [max, n] = tope(Math.max(...S.flatMap((s) => s[clave]), 1)), X = (t) => IZQ + (t / dura) * (W - IZQ - DER), Y = (v) => H - ABA - (v / max) * (H - ARR - ABA), cada = [1, 2, 5, 10, 15, 20, 30].find((m) => dura / 60 / m <= 5) ?? 60; let h = '';
+  for (let k = 0; k <= n; k++) { const v = (max * k) / n; h += `<path class="raya" d="M${IZQ} ${Y(v).toFixed(1)}H${W - DER}"/><text x="${IZQ - 6}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${num(v)}</text>`; }
+  for (let m = 0; m * 60 <= dura; m += cada) h += `<text x="${X(m * 60).toFixed(1)}" y="${H - 5}" text-anchor="middle">${m}${m ? '' : ' min'}</text>`;
+  const fin = S.map((s) => ({ x: X(s.t.at(-1)), y: Y(s[clave].at(-1)), v: s[clave].at(-1) })), dy = fin[0].y - fin[1].y, corre = Math.abs(dy) < 12 ? (12 - Math.abs(dy)) / 2 : 0;   // los dos números del final no se pisan
+  S.forEach((s, b) => { h += `<path class="linea" stroke="${TINTA[fac[b]]}" d="${s.t.map((t, i) => `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(s[clave][i]).toFixed(1)}`).join('')}"/>`; });
+  fin.forEach((f, b) => { const s = (dy > 0 || (dy === 0 && b === 0) ? 1 : -1) * (b ? -1 : 1); h += `<circle cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" r="4" fill="${TINTA[fac[b]]}"/><text class="fin" x="${(f.x + 8).toFixed(1)}" y="${Math.min(H - ABA + 3, f.y + 4 + s * corre).toFixed(1)}">${num(f.v)}</text>`; });
+  return `<figure data-s="${clave}"><figcaption>${titulo}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${titulo}: ${[0, 1].map((b) => `${BANDO[fac[b]].n} terminó con ${num(S[b][clave].at(-1))}`).join(', ')}">${h}<path class="cruz" d="M0 0" /></svg></figure>`;
+}
+
+/** Una frase con lo que pasó. `dejo`: la persona se fue antes. */
+export function porque(P, fac, dejo) {
+  const t = mmss(P.t), el = BANDO[fac[1]].el, El = el[0].toUpperCase() + el.slice(1), C = EDI.centro.n, f = P.fin; if (dejo || !f) return `Te retiraste a los ${t}.`;
+  if (f.por === 'pueblos') return f.gana === 0 ? `Aguantaste los cinco pueblos hasta el final. ${t}.` : `${El} aguantó los cinco pueblos hasta el final. ${t}.`; if (f.por === 'rinde') return f.gana === 0 ? `${El} se rindió: ya no tenía con qué volver. ${t}.` : `Te rendiste a los ${t}.`;
+  return f.gana === 0 ? `${El} se quedó sin ningún ${C}. ${t}.` : f.gana === 1 ? `Te quedaste sin ningún ${C}. ${t}.` : `Cayeron los últimos dos ${POR.centro.pl} a la vez. ${t}.`;
+}
+/** Qué se le puede decir al que perdió, mirando dónde se separaron. */
+export function consejo(P) {
+  if (P.fin?.gana !== 1) return ''; const [a, b] = [0, 1].map((x) => P.eco[x]), m = (e) => { const h = e.historia.filter((q) => q.t <= P.t * 0.6); return h.length ? h.reduce((s, q) => s + q.obreros, 0) / h.length : 0; }, oa = m(a), ob = m(b), ja = suma(a.juntado), jb = suma(b.juntado);
+  if (ob > oa * 1.25) return 'Tuvo más obreros desde temprano. Que el Centro no pare nunca de sacar.'; const [mas, medio] = Object.keys(a.r).sort((x, y) => a.r[y] - a.r[x]); if (suma(a.r) > ja * 0.2 && a.r.h < a.r[mas] * 0.15 && a.r[medio] < a.r[mas] * 0.5) return `Te sobró ${RECURSO[mas]} y te faltó chatarra. En el ${POR.centro.n} se cambia una cosa por otra, y los pueblos abren más fierros.`; if (suma(a.r) > ja * 0.2) return 'Te quedó mucho sin gastar. Con otro Cuartel o una Fábrica más, eso es tropa.'; if (jb > ja * 1.2) return 'Juntó más que vos. Los pueblos dan solos: tomá uno temprano y cuidalo.';
+  return suma(b.perdidas, (k) => k in UNI) < suma(a.perdidas, (k) => k in UNI) * 0.7 ? 'Juntaste parecido, pero perdiste más tropa. Mandala junta y no de a poco.' : 'Estuvo parejo. La próxima es tuya.';
+}
+
+export function arma(P, fac, dejo) {
+  const S = [0, 1].map((b) => series(P.eco[b].historia)), hay = S.every((s) => s.t.length > 1), dura = hay ? Math.max(...S.map((s) => s.t.at(-1))) : 0, eco = P.eco, esU = (k) => k in UNI, esE = (k) => k in EDI;
+  const fila = (t, f, clase = '') => `<tr class="${clase}"><th>${t}</th>${[0, 1].map((b) => `<td>${f(eco[b], b)}</td>`).join('')}</tr>`, cuales = (o, si) => { const v = Object.entries(o ?? {}).filter(([k, n]) => si(k) && n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3); return v.length ? `<small>${v.map(([k, n]) => `${n} ${(n === 1 ? POR[k].n : POR[k].pl).toLowerCase()}`).join(', ')}</small>` : ''; };
+  return `<div class="leyenda">${[0, 1].map((b) => `<span><i style="background:${TINTA[fac[b]]}"></i>${BANDO[fac[b]].n}${b ? '' : ' (vos)'}</span>`).join('')}</div>
+  <div class="graficos">${hay ? dibuja('Obreros', 'obreros', S, fac, dura) + dibuja('Tropa', 'tropa', S, fac, dura) + dibuja('Juntado por minuto', 'juntado', S, fac, dura) : '<p class="nota">Duró muy poco para dibujar cómo creció cada uno.</p>'}<div class="lee" hidden></div></div>
+  <table><thead><tr><th></th>${[0, 1].map((b) => `<th>${ESCUDO[fac[b]]}${BANDO[fac[b]].n}</th>`).join('')}</tr></thead><tbody>
+  ${fila('Etapas', (e) => { const v = pasos(e.historia); return v.length ? `<div class="etapas">${v.map((x) => `<span>${ETAPAS[x.et].n} <b>${mmss(x.t)}</b></span>`).join('')}</div>` : `Se quedó en ${ETAPAS[e.et].n}`; })}
+  ${fila('Juntado', (e) => `<b>${num(suma(e.juntado))}</b><small class="res3">${RES.map((k) => recurso(k) + num(e.juntado[k])).join(' ')}</small>`)}
+  ${fila('Hecho', (e) => `<b>${num(suma(e.hechas, esU))}</b> ${suma(e.hechas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.hechas, esE)}</b> ${suma(e.hechas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.hechas, (k) => esU(k))}`)}
+  ${fila('Perdido', (e) => `<b>${num(suma(e.perdidas, esU))}</b> ${suma(e.perdidas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.perdidas, esE)}</b> ${suma(e.perdidas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.perdidas, (k) => esU(k))}`)}
+  ${fila('Rompió', (e) => `Tropa y edificios por <b>${num(e.roto ?? 0)}</b>`)}</tbody></table>`;
+}
+/** Al pasar por cualquiera de los tres se marca el mismo momento en todos, y un solo cartel dice los dos valores. */
+export function atiende(caja, P, fac) {
+  const g = caja.querySelector('.graficos'), lee = caja.querySelector('.lee'), S = [0, 1].map((b) => series(P.eco[b].historia)), dura = Math.max(...S.map((s) => s.t.at(-1) ?? 0)); if (!g || !dura) return; const cruces = [...g.querySelectorAll('.cruz')], fuera = () => { lee.hidden = true; for (const c of cruces) c.setAttribute('d', 'M0 0'); };
+  g.onpointerleave = fuera; g.onpointermove = (e) => {
+    const f = e.target.closest('figure'); if (!f) return fuera(); const r = f.querySelector('svg').getBoundingClientRect(), u = ((e.clientX - r.left) / r.width) * W, t = ((u - IZQ) / (W - IZQ - DER)) * dura; if (t < -dura * 0.04 || t > dura * 1.06) return fuera();
+    const i = S.map((s) => { let m = 0; s.t.forEach((x, k) => { if (Math.abs(x - t) < Math.abs(s.t[m] - t)) m = k; }); return m; }), x = (IZQ + (S[0].t[i[0]] / dura) * (W - IZQ - DER)).toFixed(1); for (const c of cruces) c.setAttribute('d', `M${x} ${ARR}V${H - ABA}`);
+    lee.hidden = false; lee.innerHTML = `<b>${mmss(S[0].t[i[0]])}</b>${[0, 1].map((b) => `<span><i style="background:${TINTA[fac[b]]}"></i>${num(S[b][f.dataset.s][i[b]])}</span>`).join('')}`;
+    const q = g.getBoundingClientRect(), px = r.left + (x / W) * r.width - q.left; lee.style.left = Math.min(q.width - lee.offsetWidth, px + 10) + 'px'; lee.style.top = r.top - q.top + r.height * 0.08 + 'px';
+  };
+}

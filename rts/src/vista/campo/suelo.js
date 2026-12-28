@@ -70,6 +70,9 @@ export function texturaDetalle(T = 1024) {
   return t;
 }
 
+/** Distancia al centro de un trigal contada de modo que sus bordes sean casi rectos: la parcela es un cuadrado de puntas redondas, apenas girado. */
+export const enTrigal = (c, x, z) => { const g = c.x < 0 ? 0.14 : -0.14, s = Math.sin(g), q = Math.cos(g), a = (x - c.x) * q - (z - c.z) * s, b = (x - c.x) * s + (z - c.z) * q; return (a ** 4 + b ** 4) ** 0.25; };
+
 const datos = (d, n) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
 
 /** Qué hay en cada lugar. Canales: tierra pelada · camino (1 en el eje, 2/3 en el borde) · grava · sembrado. */
@@ -87,15 +90,21 @@ function texturaMezcla(mapa, n) {
     d[k] = 255 * clamp01(t);
   });
   for (const c of mapa.caminos) { const w = c.ancho / 2; tramo(c, w * 3, (k, e) => pon(k + 1, 1 - e / (w * 3))); }
-  tramo(mapa.arroyo, 13, (k, e, x, z) => pon(k + 2, smooth(-54, -78, z) * (1 - smooth(4, 10.5, e + N.n2(x * 0.11, z * 0.11) * 3))));
+  tramo(mapa.arroyo, 13, (k, e, x, z) => pon(k + 2, smooth(-157, -186, z + N.n2(x * 0.13, z * 0.13) * 16) * (1 - smooth(4, 10.5, e + N.n2(x * 0.11, z * 0.11) * 3))));
   tramo(mapa.vias, 9, (k, e, x, z) => pon(k + 2, 0.95 * (1 - smooth(2.6, 6, e + N.n2(x * 0.2, z * 0.2) * 1.4))));
-  for (const t of mapa.trigo) { const r = Math.hypot(t.ancho, t.largo) / 2 + 12; zona(t.x - r, t.x + r, t.z - r, t.z + r, (k, x, z) => { const lado = Math.sign(t.x) || 1; const e = Math.min(aRecto(t, x, z), aRecto({ ...t, x: t.x + lado * 7, ancho: t.ancho + 2 }, x, z)); pon(k + 3, 1 - smooth(-1.5, 1.8, e + N.n2(x * 0.2, z * 0.2) * 1.2)); }); }
+  // rastrojo viejo: a medio tapar por el pasto, para que no se confunda con un trigal
+  for (const t of mapa.trigo) { const r = Math.hypot(t.ancho, t.largo) / 2 + 12; zona(t.x - r, t.x + r, t.z - r, t.z + r, (k, x, z) => { const lado = Math.sign(t.x) || 1; const e = Math.min(aRecto(t, x, z), aRecto({ ...t, x: t.x + lado * 7, ancho: t.ancho + 2 }, x, z)); pon(k + 3, (0.43 + N.n2(x * 0.09, z * 0.09) * 0.2) * (1 - smooth(-1.5, 1.8, e + N.n2(x * 0.2, z * 0.2) * 1.2))); }); }
+  // lo que queda cuando el campo se gasta: el rastrojo recién cortado, la tierra removida, el pedregullo
+  for (const c of mapa.campos) zona(c.x - c.r - 8, c.x + c.r + 8, c.z - c.r - 8, c.z + c.r + 8, (k, x, z) => {
+    if (c.clase === 'trigal') return pon(k + 3, 1 - smooth(-0.6, 0.9, enTrigal(c, x, z) - c.r)); const e = Math.hypot(x - c.x, z - c.z) + N.n2(x * 0.14, z * 0.14) * 3;
+    pon(k, 0.95 * (1 - smooth(c.r - 1, c.r + 6, e))); if (c.clase === 'ruinas') pon(k + 2, 0.75 * (1 - smooth(c.r - 3, c.r + 3, e)));
+  });
   for (const c of mapa.casas) { if (c.tipo === 'vagon' || c.tipo === 'tolva' || c.tipo === 'cisterna' || c.tipo === 'locomotora') continue; const r = Math.hypot(c.ancho, c.largo) / 2 + 8; zona(c.x - r, c.x + r, c.z - r, c.z + r, (k, x, z) => pon(k, 0.92 * (1 - smooth(0, 6.5, aRecto(c, x, z) + N.n2(x * 0.13, z * 0.13) * 3)))); }
   return datos(d, n);
 }
 
 const col = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
-const VERDE = col(0x5c6b39), SECO = col(0x868451), OCRE = col(0x7b6c49), OSCURO = col(0x445130), HOJA = col(0x7a5a38);
+const VERDE = col(0x5c6b39), SECO = col(0x868451), OCRE = col(0x7b6c49), OSCURO = col(0x445130), HOJA = col(0x7a5a38), SAL = [0.86, 0.86, 0.82];
 
 /** Color grande del pasto (rgb, en raíz para no perder los oscuros) y sombra de contacto (a). */
 function texturaTinte(mapa, n, hojas) {
@@ -111,6 +120,9 @@ function texturaTinte(mapa, n, hojas) {
   const mancha = (x, z, r, fn) => { for (let j = I(z - r); j <= I(z + r); j++) for (let i = I(x - r); i <= I(x + r); i++) { const px = -B + (i + 0.5) * paso, pz = -B + (j + 0.5) * paso, e = Math.hypot(px - x, pz - z) / r; if (e < 1) fn((j * n + i) * 4, 1 - e, px, pz); } };
   // hojarasca del color de cada árbol, y la copa que le quita cielo al suelo
   for (const { x, z, r, color } of hojas) mancha(x, z, r * 2.1, (k, e, px, pz) => { const q = clamp01(e * 1.25) * (0.55 + N.n2(px * 0.4, pz * 0.4) * 0.5); if (color) for (let c = 0; c < 3; c++) d[k + c] = lerp(d[k + c], color[c] * 0.36 + HOJA[c] * 0.5, q * 0.55); d[k + 3] = Math.min(d[k + 3], 1 - 0.42 * smooth(0.35, 0.95, e)); });
+  // costra de sal alrededor de cada veta, y el salar entero donde muere el arroyo. En el sombreador, lo que tira a blanco es sal
+  const sal = (x, z, a, b, corte) => mancha(x, z, Math.max(a, b) * 1.5, (k, e, px, pz) => { const q = Math.hypot((px - x) / a, (pz - z) / b) + N.fbm(px * 0.09 + 40, pz * 0.09, 4) * corte, m = 1 - smooth(0.8, 1.1, q); if (m > 0) for (let c = 0; c < 3; c++) d[k + c] = lerp(d[k + c], SAL[c], m); });
+  for (const c of mapa.campos) if (c.clase === 'veta') sal(c.x, c.z, c.r + 3.5, c.r + 2.5, 0.7); { const p = mapa.pueblos[2]; sal(p.x, p.z + 25, 36, 15, 0.75); sal(p.x - 6, p.z - 32, 25, 13, 0.9); }
   for (const r of mapa.rocas) if (r.esc > 0.6) mancha(r.x, r.z, r.esc * 1.9, (k, e) => { d[k + 3] = Math.min(d[k + 3], 1 - 0.5 * smooth(0.1, 0.6, e)); });
   for (const c of mapa.casas) { const r = Math.hypot(c.ancho, c.largo) / 2 + 3; mancha(c.x, c.z, r, (k, e, px, pz) => { d[k + 3] = Math.min(d[k + 3], 1 - 0.5 * (1 - smooth(-1, 2.6, aRecto(c, px, pz)))); }); }
   const u = new Uint8Array(n * n * 4); for (let k = 0; k < u.length; k++) u[k] = 255 * (k % 4 === 3 ? d[k] : Math.sqrt(clamp01(d[k])));
@@ -139,6 +151,8 @@ varying vec2 vP; varying float vNube, vMancha; uniform sampler2D tDetalle, tMezc
 {
   vec2 g = vP / ( uCampo.y * 2. ) + .5;
   vec4 mz = texture2D( tMezcla, g ), ti = texture2D( tTinte, g ); vec3 pasto = ti.rgb * ti.rgb;
+  // ningún pasto tiene tanto azul: ahí hay sal, y el pasto de la orilla va reseco
+  float ms = clamp( ( ti.b - .36 ) * 2., 0., 1. ); pasto = mix( pasto, vec3( .19, .165, .09 ), smoothstep( 0., .4, ms ) );
   // el mismo detalle a dos tamaños y girado: la repetición no se llega a leer
   vec4 d = texture2D( tDetalle, vP / ${LADO.toFixed(1)} ), e = texture2D( tDetalle, mat2( .803, .596, -.596, .803 ) * vP / 41.3 );
   vec4 q = clamp( d + ( e.g - .5 ) * .7, 0., 1. );
@@ -150,6 +164,9 @@ varying vec2 vP; varying float vNube, vMancha; uniform sampler2D tDetalle, tMezc
   // sembrado: rastrojo dorado en surcos
   float s = smoothstep( -.12, .12, mz.a - .3 - q.r * .4 );
   c = mix( c, mix( vec3( .2, .13, .055 ), vec3( .56, .4, .165 ), q.a ), s );
+  // sal: costra blanca y cuarteada
+  float sal = smoothstep( -.1, .1, ms - .62 + ( q.g - .5 ) * .45 + ( e.g - .5 ) * .5 );
+  c = mix( c, mix( vec3( .3, .285, .25 ), vec3( .8, .79, .74 ), smoothstep( .2, .62, q.g ) ), sal * .92 );
   // camino: polvo claro, dos huellas hundidas y el lomo del medio con algo de pasto
   float t = ( 1. - mz.g ) * 3. + ( e.g - .5 ) * .5, k = 1. - smoothstep( .78, 1.22, t + ( q.r - .5 ) * .7 );
   float hu = exp( -pow( ( t - .47 ) * 5.2, 2. ) );

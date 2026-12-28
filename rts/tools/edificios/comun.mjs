@@ -1,0 +1,48 @@
+/** Lo que no es de ningún bando: el pueblo, los andamios y la grúa de las obras, y los escombros. */
+import { arbol, azar, baliza, cajon, lugar, mastil, parapeto, poli, reticulado, ronda, tambor, techo } from './muebles.mjs';
+const { sin, cos, PI } = Math;
+
+/** Andamios de un edificio de lado `m` (metros): se arman hasta arriba y la vista los corta a la altura de la obra. */
+function andamio(p, m) {
+  const h = m / 2 - 0.32, n = Math.max(2, Math.round(m / 3)), paso = (2 * h) / n, pisos = m > 13 ? 6 : 4, R = azar(m * 7);
+  for (let l = 0; l < 4; l++) p.en(lugar(0, 0, 0, { gy: (l * PI) / 2 }), (o) => {
+    o.pone('cano'); for (let i = 0; i < n; i++) o.barra([-h + i * paso, -2.5, h], [-h + i * paso, pisos * 2 + 1, h], 0.07, 4, { puntas: false });
+    for (let k = 1; k <= pisos; k++) { const y = k * 2; if ((k + l) % 3) o.pone('tablon').caja(-h, y - 0.06, h - 0.55, h, y + 0.03, h + 0.05, { sin: '' }); o.pone('cano'); o.fino(() => { o.barra([-h, y + 0.95, h], [h, y + 0.95, h], 0.05, 3, { puntas: false }); if ((k + l) & 1) for (let i = 0; i < n; i += 2) o.barra([-h + i * paso, y - 2, h], [-h + (i + 1) * paso, y, h], 0.045, 3, { puntas: false }); }); }
+  });
+  // tierra removida, pilas de material y estacas con cinta
+  p.pone('tierra'); for (const [x, z, r] of [[-h * 0.55, h + 0.1, 1], [h + 0.1, -h * 0.4, 0.85]]) p.en(lugar(x, 0, z, { gy: R() * 6, e: [r, r, r * 0.7] }), (o) => o.torno([[1.35, -0.4], [0.9, 0.35], [0.35, 0.62], [0, 0.68]], 8)); p.pone('ladrillo').caja(h * 0.45, -0.3, h + 0.02, h * 0.45 + 1.1, 0.7, h + 0.7);
+}
+/** Montaña de cascotes con paredes rotas y vigas torcidas. r: medio lado. */
+function escombro(p, r, semilla, trozos) {
+  const R = azar(semilla), az = (a, b) => a + (b - a) * R(), n = 11, alto = 0.5 + r * 0.17, F = [[1, 0], [0.72, 0.55], [0.4, 0.95], [0, 1]], A = F.map(([k, y], q) => Array.from({ length: q === 3 ? 1 : n }, (_, i) => { const a = (i / n) * PI * 2, c = Math.min(1.25, 1 / Math.max(Math.abs(cos(a)), Math.abs(sin(a)))); return p.v([cos(a) * r * k * c * az(0.82, 1), q ? y * alto * az(0.65, 1.15) : -0.6, sin(a) * r * k * c * az(0.82, 1)]); }));
+  p.pone('escombro'); for (let q = 0; q < 3; q++) for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (q === 2) p.t(A[2][i], A[3][0], A[2][j], 60); else p.q(A[q][i], A[q + 1][i], A[q + 1][j], A[q][j], 60); }
+  for (let i = 0; i < trozos; i++) { const a = az(0, 6.28), d = r * az(0.15, 0.85), e = az(0.5, 1) * (0.6 + r * 0.13), y = alto * (1 - (d / r) ** 1.6) * 0.8; p.en(lugar(cos(a) * d, y, sin(a) * d, { gy: az(0, 6), gx: az(-0.9, 0.9), gz: az(-0.6, 0.6) }), (o) => { const k = i % 4; if (k === 0) o.pone('viga').caja(-e * 1.7, -0.12, -0.12, e * 1.7, 0.14, 0.12, { sin: '' }); else if (k === 1) o.pone('obra').caja(-e, -e * 0.5, -0.14, e, e * 0.7, 0.14, { sin: '' }); else if (k === 2) o.pone('bando', { tono: 0.8 }).caja(-e * 0.8, -0.05, -e * 0.6, e * 0.8, 0.08, e * 0.6, { sin: '' }); else o.pone('obra', { tono: 0.8 }).caja(-e * 0.6, -e * 0.4, -e * 0.5, e * 0.6, e * 0.35, e * 0.5, { sin: 'y-' }); }); }
+  // una esquina que quedó en pie
+  if (r > 3.5) for (const s of [1, -1]) p.en(lugar(-r * 0.72 * s, 0, -r * 0.72 * s, { gy: s > 0 ? 0 : PI }), (o) => { const h = alto + az(0.7, 1.6); o.pone('ladrillo'); for (const g of [0, PI / 2]) { const L = [[-0.2, -0.4], [r * 0.5, -0.4], [r * 0.46, h * 0.35], [r * 0.3, h * 0.45], [r * 0.22, h * 0.8], [r * 0.08, h * 0.85], [-0.2, h]].map(([x, y]) => (g ? [x, y] : [x, y])); o.en(lugar(0, 0, 0, { gy: -g }), (q) => q.perfil(L, -0.17, 0.17, { cerrado: true, suave: 0 })); } });
+}
+
+export const PLANOS = {
+  /** Caserío de llanura: almacén de ochava, rancho de tejas, galpón, tanque de agua y, en la plaza, la bandera del dueño. */
+  pueblo(p) {
+    p.pone('tierra', { tono: 1.35 }).losa(11.6, 11.6, 0.12, { n: 7, hondo: 2.5, bisel: 0.3, chaflan: 1 }); const v = { ajusta: true };
+    // almacén
+    p.pone('postigo', v).tronco([[-5.4, 0.4], [-1, 0.4], [-1, 3.3], [-2.2, 4.5], [-5.4, 4.5]], [[0.1, 0], [3.4, 0]], { sin: 'y-y+' }); p.pone('revoque').tronco([[-5.5, 0.3], [-0.9, 0.3], [-0.9, 3.35], [-2.15, 4.6], [-5.5, 4.6]], [[3.35, 0], [3.95, 0], [3.95, 0.25], [3.55, 0.25]], { sin: 'y-' }); p.pone('bando').caja(-5.2, 2.55, 4.45, -2.4, 2.65, 5.7, { sin: '' }); p.fino(() => { p.pone('viga', { tono: 1.4 }); for (const x of [-5.1, -3.8, -2.5]) p.barra([x, 0.1, 5.6], [x, 2.6, 5.6], 0.06, 4); }); p.pone('bando').caja(-4.6, 3.56, 0.9, -1.8, 3.66, 2.6);
+    // rancho y galpón
+    p.pone('postigo', v).caja(-5.2, 0.1, -5.2, -0.6, 2.7, -2, { sin: 'y-y+' }); techo(p, -5.2, -0.6, -5.2, -2, 2.7, 1.5, { capa: 'colonial', timpano: 'ladrillo', alero: 0.5 }); p.pone('ladrillo').caja(-1.7, 3, -4.7, -1.1, 4.9, -4.1);
+    p.pone('zinc').caja(2.2, 0.1, 1.9, 5.3, 2.3, 5.2, { sin: 'y-y+' }); techo(p, 2.2, 5.3, 1.9, 5.2, 2.3, 0.8, { eje: 'z', capa: 'zinc', timpano: 'zinc', alero: 0.3, grueso: 0.1, tono: 1.15, faja: [0, 1.3, 'bando'] });
+    // tanque
+    const X = 3.6, Z = -3.7; p.pone('viga', { tono: 1.6 }); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) p.barra([X + a * 1.35, 0, Z + b * 1.35], [X + a * 0.95, 4.3, Z + b * 0.95], 0.12, 4, { puntas: false }); p.fino(() => { for (const s of [-1, 1]) { p.barra([X - 1.2, 0.8, Z + s * 1.25], [X + 1, 3.6, Z + s * 1.02], 0.05, 3); p.barra([X + s * 1.25, 0.8, Z - 1.2], [X + s * 1.02, 3.6, Z + 1], 0.05, 3); } });
+    p.en(lugar(X, 0, Z), (o) => { o.pone('zinc').torno([[0, 4.2], [1.45, 4.3], [1.45, 6.4]], 14); o.pone('bando').torno([[1.48, 5], [1.48, 5.8]], 14); o.pone('zinc', { tono: 1.1 }).torno([[1.62, 6.36], [0, 7.2]], 14); });
+    // plaza: bandera grande y puesto con cañón
+    p.pone('revoque').en(lugar(0.7, 0, -0.6), (o) => o.torno([[1.1, 0], [1.1, 0.35], [0.8, 0.4], [0.75, 0.7], [0, 0.72]], 8, { suave: 0 })); mastil(p, 0.7, 0.7, -0.6, 7.6, { ancho: 3, caida: 1.9, palo: 'zinc', r: 0.1 });
+    const T = [0.9, 2.9]; p.en(lugar(T[0], 0, T[1]), (o) => parapeto(o, poli(6, 1.35), 0.08, 0.8, 0.5)); p.pone('viga', { tono: 1.5 }).en(lugar(T[0], 0, T[1]), (o) => o.torno([[0.55, 0], [0.4, 0.8], [0, 0.8]], 8)); p.parte('torre', [T[0], 0, T[1]], () => { p.pone('bando'); p.caja(T[0] - 0.75, 0.75, T[1] + 0.25, T[0] + 0.75, 1.75, T[1] + 0.4, { sin: '' }); p.pone('zinc', { tono: 0.7 }).caja(T[0] - 0.3, 0.8, T[1] - 0.6, T[0] + 0.3, 1.4, T[1] + 0.4, { bisel: 0.1 }); }); p.parte('canon', [T[0], 0, T[1]], () => { p.pone('viga', { tono: 1.3 }).barra([T[0], 1.18, T[1] + 0.3], [T[0], 1.4, T[1] + 2.5], 0.11, 6); p.barra([T[0], 1.38, T[1] + 2.3], [T[0], 1.42, T[1] + 2.7], 0.17, 6); }); p.boca(0, 1.42, 2.75);
+    arbol(p, 5, 0.1, -0.6, 1.15, 2); arbol(p, -0.2, 0.1, -4.9, 0.9, 7); arbol(p, 1.2, 0.1, -5.2, 0.7, 9); cajon(p, -0.2, 0.1, 4.9, 0.7, 0.2); tambor(p, 5.4, 0.1, 1.2, 'zinc', 0.35, 0.9); tambor(p, 4.7, 0.1, 1, 'cano', 0.35, 0.9);
+  },
+  andamio6: (p) => andamio(p, 6), andamio9: (p) => andamio(p, 9), andamio12: (p) => andamio(p, 12), andamio15: (p) => andamio(p, 15), andamio18: (p) => andamio(p, 18),
+  /** Grúa de obra: gira despacio mientras dura la obra. */
+  grua(p) {
+    p.pone('obra').caja(-0.8, -2.5, -0.8, 0.8, 0.45, 0.8, { bisel: 0.1 }); p.pone('cano'); reticulado(p, [0, 0.4, 0], [0, 11, 0], 0.75, 1.3, 0.09);
+    p.parte('gira', [0, 11, 0], () => { p.pone('cano'); reticulado(p, [0, 11.3, -2.6], [0, 11.5, 8.2], 0.6, 1.2, 0.07); p.barra([0, 11.4, 0], [0, 13, 0], 0.12, 4); p.barra([0, 12.9, 0], [0, 11.8, 6.4], 0.04, 3); p.barra([0, 12.9, 0], [0, 11.6, -2.4], 0.04, 3); p.pone('obra').caja(-0.6, 10.6, -3.1, 0.6, 11.7, -2, { sin: '' }); p.pone('bando').caja(-0.55, 10.7, 0.1, 0.55, 11.7, 1.1, { sin: '' }); p.pone('viga').barra([0, 11.3, 6.2], [0, 7.4, 6.2], 0.045, 3); p.pone('tablon').caja(-0.9, 6.9, 5.9, 0.9, 7.35, 6.5, { sin: '' }); }, { eje: 1, v: 0.22 });
+  },
+  escombro3: (p) => escombro(p, 4, 11, 12), escombro4: (p) => escombro(p, 5.5, 23, 18), escombro6: (p) => escombro(p, 8, 31, 30),
+};

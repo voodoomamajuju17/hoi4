@@ -41,3 +41,7 @@ export function encuadre(P, ids) {
   const dist = Math.min(160, Math.max(58, Math.max((x1 - x0) / 0.72, (z1 - z0) / 0.56)));
   return { x: (x0 + x1) / 2, z: (z0 + z1) / 2 + dist * 0.05, dist };
 }
+/** Por dónde empieza a mirar una partida con base: el Centro con sus tres campos a la vista, que es de lo que se trata el primer minuto. */
+export function primera(P, bando = 0) {
+  const b = P.mapa.bases[bando], C = P.mapa.campos.filter((c) => c.sitio === 'casa' + bando), n = C.length + 1, m = (k) => (b[k] + C.reduce((a, c) => a + c[k], 0)) / n; return { x: m('x') - 11, z: m('z') + 8, dist: 114 };   // corrido: abajo tapa el panel de lo elegido, y a la izquierda la guía del principio
+}

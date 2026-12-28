@@ -4,7 +4,7 @@ import { makeNoise, clamp01, smooth, lerp } from '../../../../shooter/src/battle
 import { NUBES, LADO } from './suelo.js';
 
 /**
- * Árboles, matas, trigo y piedras: formas hechas por código y repetidas en instancias.
+ * Árboles, matas y piedras (y la mata de trigo que usa vista/campos.js): formas hechas por código y repetidas en instancias.
  * Una forma = un dibujo (y otro en la sombra) para todo el campo. `Siembra` le pasa a la placa sólo las que se ven,
  * de a cuadros de 15 m que ya están guardados uno detrás del otro.
  */
@@ -46,7 +46,7 @@ function texturaHojas() {
 const CELDAS = { copa: [0, 0.5, 0.5, 1], rama: [0.5, 0.5, 1, 1], hebra: [0, 0, 0.25, 0.5], espiga: [0.25, 0, 0.5, 0.5], corteza: [0.6, 0.1, 0.9, 0.4] };
 
 /** Un solo material para todo lo que tiene hojas. En `color` viaja (sombra propia, cuánto toma el color de la instancia, matiz). */
-function materialPlantas(U) {
+export function materialPlantas(U) {
   const m = new THREE.MeshLambertMaterial({ map: texturaHojas(), vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.5, alphaToCoverage: true });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
@@ -148,7 +148,7 @@ function mata(seed, rico) { const r = azar(seed), F = new Forma(), b = []; for (
 /** Coirón: penacho de pasto duro. */
 function coiron(seed) { const r = azar(seed), F = new Forma(); for (let i = 0; i < 4; i++) { const a = i * 0.785 + r() * 0.4, l = V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(0.52), n = V(-Math.sin(a), 0, Math.cos(a)), t = V(0, 0.36, 0).addScaledVector(n, (r() - 0.5) * 0.2); F.tarjeta(V(0, 0.31, 0).addScaledVector(n, (r() - 0.5) * 0.15), t, l, V(0, 1, 0), 'hebra', [0.55, 1, r()], [1.15, 1, r()]); } return F.geo(); }
 /** Un cuadrado de 2,5 m de trigo: hileras cruzadas de tarjetas. */
-function trigo(seed) {
+export function trigo(seed) {
   const r = azar(seed), F = new Forma();
   for (let i = 0; i < 16; i++) { const a = i * 1.1 + r() * 0.5, h = 0.4 + r() * 0.16, l = V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(0.36 + r() * 0.14), x = ((i % 4) - 1.5) * 0.5 + (r() - 0.5) * 0.4, z = (Math.floor(i / 4) - 1.5) * 0.5 + (r() - 0.5) * 0.4, m = 0.88 + r() * 0.24; F.tarjeta(V(x, h - 0.05, z), V((r() - 0.5) * 0.55, h, (r() - 0.5) * 0.55), l, V(0, 1, 0), 'espiga', [0.74 * m, 1, r()], [1.08 * m, 1, r()]); }
   return F.geo();
@@ -202,7 +202,7 @@ class Siembra {
     // en la sombra alcanza con parte de las hojas
     if (sombra && g.index && g.userData.sombra < g.index.count) { m.onBeforeShadow = () => g.setDrawRange(0, g.userData.sombra); m.onAfterShadow = () => g.setDrawRange(0, Infinity); }
   }
-  pone(i) { const c = this.cosas[i]; Q4.setFromEuler(EU.set(c.rx ?? 0, c.g, c.rz ?? 0, 'YXZ')); if (c.cae) Q4.premultiply(c.cae); M4.compose(P4.set(c.x, c.y, c.z), Q4, S4.set(c.s, c.sy ?? c.s, c.s)).toArray(this.mat, i * 16); }
+  pone(i) { const c = this.cosas[i]; if (c.oculta) return void this.mat.fill(0, i * 16, i * 16 + 16); Q4.setFromEuler(EU.set(c.rx ?? 0, c.g, c.rz ?? 0, 'YXZ')); if (c.cae) Q4.premultiply(c.cae); M4.compose(P4.set(c.x, c.y, c.z), Q4, S4.set(c.s, c.sy ?? c.s, c.s)).toArray(this.mat, i * 16); }
   /** Copia a la placa las de los cuadros marcados como visibles. */
   llena(cuadros) {
     const M = this.m.instanceMatrix, C = this.m.instanceColor; let k = 0;
@@ -240,7 +240,7 @@ export class Plantas {
     const K = Math.ceil((B * 2) / 3), veda = new Uint8Array(K * K), I3 = (v) => Math.min(K - 1, Math.max(0, Math.floor((v + B) / 3)));     // 1 nada crece, 2 orilla
     const disco = (x, z, d, v) => { for (let j = I3(z - d); j <= I3(z + d); j++) for (let i = I3(x - d); i <= I3(x + d); i++) if (Math.hypot((i + 0.5) * 3 - B - x, (j + 0.5) * 3 - B - z) < d && veda[j * K + i] !== 1) veda[j * K + i] = v; };
     for (const p of mapa.arroyo) { disco(p.x, p.z, 15, 2); disco(p.x, p.z, 9, 1); } for (const p of mapa.vias) disco(p.x, p.z, 6.5, 1); for (const c of mapa.caminos) for (const p of c) disco(p.x, p.z, c.ancho / 2 + 2.6, 1);
-    for (const c of mapa.casas) disco(c.x, c.z, (c.ancho + c.largo) / 3 + 1.5, 1); for (const b of mapa.bases) disco(b.x, b.z, 46, 1); for (const t of mapa.trigo) for (let u = -t.ancho / 2 - 3; u <= t.ancho / 2 + 3; u += 3) for (let v = -t.largo / 2 - 3; v <= t.largo / 2 + 3; v += 3) disco(t.x + u, t.z + v, 2.4, 1);
+    for (const c of mapa.casas) disco(c.x, c.z, (c.ancho + c.largo) / 3 + 1.5, 1); for (const b of mapa.bases) disco(b.x, b.z, 46, 1); for (const p of mapa.pueblos) disco(p.x, p.z, 13, 1); for (const q of mapa.campos) disco(q.x, q.z, q.r + 2.5, 1); for (const t of mapa.trigo) for (let u = -t.ancho / 2 - 3; u <= t.ancho / 2 + 3; u += 3) for (let v = -t.largo / 2 - 3; v <= t.largo / 2 + 3; v += 3) disco(t.x + u, t.z + v, 2.4, 1);
     const que = (x, z) => veda[I3(z) * K + I3(x)];
     const matas = [[], []], co = [], Cc = () => new THREE.Color();
     for (let i = 0, n = 0; i < 40000 && n < (rico ? 4200 : 2400); i++) {
@@ -252,10 +252,6 @@ export class Plantas {
       const s = 0.55 + r() ** 1.5 * 0.85; co.push({ x, z, y: y(x, z) - 0.03, g: r() * 6.283, s, c: Cc().setHSL(0.115 + r() * 0.045, 0.42, 0.34 + r() * 0.16) });
     }
     matas.forEach((l, k) => pon('mata' + k, mata([5, 6][k], rico), hojas, l, rico)); pon('coiron', coiron(9), hojas, co, false);
-
-    const tr = [];
-    for (const t of mapa.trigo) { const c = Math.cos(t.giro), s = Math.sin(t.giro), P = 1.85; for (let u = -t.ancho / 2 + 1.2; u < t.ancho / 2 - 0.4; u += P) for (let v = -t.largo / 2 + 1.2; v < t.largo / 2 - 0.4; v += P) { const uu = u + (r() - 0.5) * 0.7, vv = v + (r() - 0.5) * 0.7, x = t.x + uu * c + vv * s, z = t.z - uu * s + vv * c; if (N.fbm(x * 0.07, z * 0.07, 2) < -0.33 || Math.abs(((u + 40) % 14.8) - 7) < 0.8) continue; tr.push({ x, z, y: y(x, z), g: r() * 6.283, s: 1 + (r() - 0.5) * 0.08, sy: 0.92 + N.n2(x * 0.12, z * 0.12) * 0.35 + r() * 0.12, c: Cc().setHSL(0.113 + r() * 0.014, 0.5, 0.47 + N.n2(x * 0.05, z * 0.05) * 0.12 + r() * 0.06) }); } }
-    pon('trigo', trigo(5), hojas, tr, false);
 
     const ro = [[], [], []], hundida = (e) => e * 0.22;
     for (const p of mapa.rocas) ro[p.tipo % 3].push({ x: p.x, z: p.z, y: y(p.x, p.z) + hundida(p.esc), g: p.giro, s: p.esc, sy: p.esc * (0.78 + (p.giro % 0.5)), rx: (p.giro % 0.4) - 0.2, c: Cc().setHSL(0.09, 0.08 + (p.giro % 1) * 0.08, 0.36 + (p.giro % 0.3) * 0.4) });
@@ -272,8 +268,15 @@ export class Plantas {
     return n;
   }
 
-  /** Partida nueva: los árboles que se cayeron vuelven a estar parados. */
-  levanta() { this._cae.length = 0; for (const s of this.arboles) s.cosas.forEach((c, k) => { if (c.caido) { c.caido = false; c.cae = null; s.pone(k); } }); this._clave = null; }
+  /** Limpia el cuadrado donde se levanta un edificio: se van las matas, los pastos, las piedritas y los árboles que asomarían por el piso. `m`: medio lado, en metros. */
+  despeja(x, z, m) {
+    const L = this.lado, I = (v) => Math.min(L - 1, Math.max(0, Math.floor((v + this.borde) / CUADRO))); let n = 0;
+    for (const s of this.lista) for (let j = I(z - m); j <= I(z + m); j++) for (let i = I(x - m); i <= I(x + m); i++) for (let k = s.ini[j * L + i]; k < s.ini[j * L + i + 1]; k++) { const c = s.cosas[k]; if (c.oculta || Math.abs(c.x - x) > m || Math.abs(c.z - z) > m) continue; c.oculta = true; s.pone(k); n++; }
+    if (n) this._clave = null; return n;
+  }
+
+  /** Partida nueva: los árboles que se cayeron vuelven a estar parados, y crece todo lo que se limpió. */
+  levanta() { this._cae.length = 0; for (const s of this.lista) s.cosas.forEach((c, k) => { if (c.caido || c.oculta) { c.caido = c.oculta = false; c.cae = null; s.pone(k); } }); this._clave = null; }
 
   actualiza(dt, quad, toca, clave) {
     if (this._cae.length) { for (const e of this._cae) { e.t += dt; const a = Math.min(1, e.t / 0.85) ** 2.2 * 1.46 - (e.t > 0.85 ? Math.sin(Math.min(1, (e.t - 0.85) / 0.4) * Math.PI) * 0.09 : 0); e.s.cosas[e.k].cae = new THREE.Quaternion().setFromAxisAngle(e.eje, a); e.s.pone(e.k); } this._cae = this._cae.filter((e) => e.t < 1.25); this._clave = null; }

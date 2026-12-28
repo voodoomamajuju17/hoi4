@@ -1,6 +1,7 @@
 /**
  * Lo que contesta la tropa. Texto para el mando; el sonido pone sólo el tono de radio.
- * Las claves son las mismas órdenes de `P.orden` más `elige` y los avisos. `tipos` suma frases propias de cada unidad.
+ * Las claves son las mismas órdenes de `P.orden` más `elige`, los avisos (`base`, `obreros`, `agotado`…) y los eventos de la base (`levantado`, `sale`, `etapa`, `mejora`; `pueblo` y `perdido`, el que se gana y el que se pierde).
+ * `plata` y `cupo` son para cuando no alcanza. `tipos` suma frases propias de cada unidad.
  */
 export const FRASES = {
   EFE: {
@@ -15,6 +16,26 @@ export const FRASES = {
     perdida: ['Perdimos a uno.', 'Cayó uno de los nuestros.'],
     llega: ['Llegamos.', 'Ya estamos.'],
     nohaypaso: ['Por ahí no se pasa.', 'No hay camino.'],
+    juntar: ['A juntar.', 'Vamos al campo.', 'Con las manos, como siempre.'],
+    construir: ['Lo levantamos.', 'Marcá y arrancamos.', 'Manos a la obra.'],
+    ayudar: ['Damos una mano.', 'Lo dejamos entero.'],
+    reunion: ['Nos juntamos ahí.', 'Ahí los espero.'],
+    producir: ['Anotado.', 'Ya se larga.'],
+    campana: ['¡Todos adentro!', '¡Al Centro, corriendo!'],
+    trueque: ['Trato hecho.'],
+    levantado: ['Quedó en pie.', 'Obra terminada.'],
+    sale: ['Uno más.', 'Listo para salir.'],
+    etapa: ['Crecimos. Ahora se puede más.', 'La base ya es otra cosa.'],
+    mejora: ['Esto rinde más.', 'Mejora lista.'],
+    plata: ['No alcanza.', 'Falta juntar.'],
+    cupo: ['No hay dónde dormir.', 'Falta lugar para la gente.'],
+    base: ['¡Atacan la base!', '¡Nos están rompiendo todo!'],
+    obreros: ['¡Les tiran a los obreros!', '¡Cuiden a la gente!'],
+    agotado: ['Este campo no da más.', 'Acá no queda nada.'],
+    sintrabajo: ['Hay gente de brazos cruzados.'],
+    pueblo: ['El pueblo está con nosotros.', 'Pueblo recuperado.'],
+    perdido: ['Perdimos el pueblo.', 'Nos sacaron un pueblo.'],
+    dominio: ['Los cinco pueblos. Hay que aguantar.'],
     victoria: ['El campo es nuestro. Que vuelva a crecer el pasto.'],
     derrota: ['Nos vamos. Esto no terminó.'],
     tipos: {
@@ -22,6 +43,10 @@ export const FRASES = {
       at: { elige: ['Tubo al hombro.', 'Traeme un tanque.'], atacar: ['Ese fierro se abre.'] },
       exp: { elige: ['El Ñandú no se cansa.', 'Motor en marcha.'], mover: ['Voy y vengo.', 'Pisalo.'] },
       tan: { elige: ['Yaguareté despierto.', 'Blindaje entero.'], mover: ['Pesado, pero llega.'], atacar: ['Cañón al blanco.'] },
+      art: { elige: ['Volcán en posición.', 'Marcame dónde.'], mover: ['Levantamos el caño.'], atacar: ['Va por arriba.'] },
+      nav: { elige: ['Cóndor en el aire.', 'Buen viento.'], mover: ['Planeamos.'], atacar: ['Bajo y tiro.'] },
+      obr: { elige: ['Pala en mano.', '¿Qué levantamos?', 'Acá, trabajando.'], mover: ['Voy.'], juntar: ['Hay cosecha para rato.'], construir: ['Dame un rato y está.'] },
+      bes: { elige: ['El Gliptodonte escucha.', 'Tiembla el piso.'], mover: ['Correte del camino.'], atacar: ['Eso ya no está más.'] },
     },
   },
   ASC: {
@@ -36,6 +61,26 @@ export const FRASES = {
     perdida: ['Baja registrada.', 'Una unidad menos en planilla.'],
     llega: ['Trayecto cumplido.'],
     nohaypaso: ['Ruta inexistente.'],
+    juntar: ['Recolección asignada.', 'Cuota en curso.'],
+    construir: ['Plano aprobado.', 'Montaje iniciado.'],
+    ayudar: ['Mantenimiento en curso.', 'Se repara.'],
+    reunion: ['Punto de encuentro fijado.'],
+    producir: ['Pedido en línea.', 'Orden de fábrica.'],
+    campana: ['Repliegue general.', 'Personal al Centro.'],
+    trueque: ['Canje registrado.'],
+    levantado: ['Montaje completo.', 'Edificio habilitado.'],
+    sale: ['Unidad entregada.', 'Sale de línea.'],
+    etapa: ['Nueva etapa del plan.', 'El plan avanza.'],
+    mejora: ['Norma actualizada.', 'Rendimiento corregido.'],
+    plata: ['Existencias insuficientes.', 'Faltan insumos.'],
+    cupo: ['Sin plazas disponibles.', 'Hacen falta viviendas.'],
+    base: ['Ataque en la planta.', 'Daño en las instalaciones.'],
+    obreros: ['Personal bajo fuego.', 'Cuadrilla atacada.'],
+    agotado: ['Yacimiento agotado.', 'Fuente sin existencias.'],
+    sintrabajo: ['Personal sin tarea.'],
+    pueblo: ['Comuna incorporada.', 'Pueblo en planilla.'],
+    perdido: ['Pueblo dado de baja.', 'Comuna perdida.'],
+    dominio: ['Cinco pueblos en planilla. Se sostiene.'],
     victoria: ['Plan cumplido. Fin del turno.'],
     derrota: ['Meta no alcanzada. Se reprograma.'],
     tipos: {
@@ -43,6 +88,10 @@ export const FRASES = {
       at: { elige: ['Carga montada.', 'Martillo listo.'], atacar: ['Se remacha.'] },
       exp: { elige: ['Centinela en línea.', 'Sensores activos.'], mover: ['Recorrido en curso.'] },
       tan: { elige: ['Tractor en temperatura.', 'Presión nominal.'], atacar: ['Prensa en marcha.'] },
+      art: { elige: ['Batería calculada.', 'Coordenadas, por favor.'], atacar: ['Parábola resuelta.'] },
+      nav: { elige: ['Vector en altura.', 'Rotores parejos.'], mover: ['Corredor aéreo asignado.'] },
+      obr: { elige: ['Operario presente.', 'Herramienta retirada.'], mover: ['Me traslado.'], construir: ['Según plano.'] },
+      bes: { elige: ['Centinela III operativo.', 'Seis patas, un turno.'], mover: ['Despejen la vía.'], atacar: ['Demolición autorizada.'] },
     },
   },
 };
@@ -50,7 +99,7 @@ export const FRASES = {
 const ultima = {};
 /** Una frase que no repite la anterior. `frase('EFE', 'mover', 'tan')`; '' si no hay. */
 export function frase(fac, clave, tipo) {
-  if (clave === 'seleccionar') clave = 'elige';
+  if (clave === 'seleccionar') clave = 'elige'; if (clave === 'c' || clave === 'h' || clave === 'l') clave = 'plata';
   const F = FRASES[fac] ?? FRASES.EFE, l = [...(F[clave] ?? []), ...(F.tipos[tipo]?.[clave] ?? [])]; if (!l.length) return '';
   const k = fac + clave; let i = Math.floor(Math.random() * l.length); if (l.length > 1 && l[i] === ultima[k]) i = (i + 1) % l.length;
   return (ultima[k] = l[i]);

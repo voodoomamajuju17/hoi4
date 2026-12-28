@@ -62,8 +62,8 @@ const FORMAS = {
 };
 
 /* Las dos texturas son siempre las mismas: se hacen una vez y las comparten todas las partidas. */
-let elAtlas, elRuido;
-export const atlas = () => (elAtlas ??= haceAtlas()), ruido = () => (elRuido ??= haceRuido());
+let elAtlas, elRuido, lasCifras;
+export const atlas = () => (elAtlas ??= haceAtlas()), ruido = () => (elRuido ??= haceRuido()), cifras = () => (lasCifras ??= haceCifras());
 
 function haceAtlas() {
   const N = LADO * FILAS, px = new Uint8Array(N * N * 4);
@@ -87,4 +87,13 @@ function haceRuido() {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * N + i) * 4; px[k] = lim(a(i / 32, j / 32) * 1.5 - 0.25) * 255; px[k + 1] = lim(b(i / 16, j / 16) * 1.5 - 0.25) * 255; px[k + 2] = c(i / 4, j / 4) * 255; px[k + 3] = 255; }
   const t = new THREE.DataTexture(px, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
   return t;
+}
+
+/** Los diez números y el más, en fila: r la cifra, g la cifra con su borde. Con eso cualquier número sale de un solo cuadrado. */
+export const CIFRAS = 11;
+function haceCifras() {
+  const W = 28, H = 40, c = document.createElement('canvas'); c.width = W * CIFRAS; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, H);
+  x.font = '700 38px "Saira Condensed", "Arial Narrow", "Liberation Sans Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 7; x.strokeStyle = '#0f0'; x.fillStyle = '#ff0';
+  [...'0123456789+'].forEach((t, i) => { const a = x.measureText(t).width, k = Math.min(1, (W - 7) / a); x.save(); x.beginPath(); x.rect(i * W, 0, W, H); x.clip(); x.translate((i + 0.5) * W, H / 2 + 2); x.scale(k, 1); x.strokeText(t, 0, 0); x.fillText(t, 0, 0); x.restore(); });
+  const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; return t;
 }

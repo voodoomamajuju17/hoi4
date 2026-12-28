@@ -6,6 +6,7 @@
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { Seleccion } from '../src/mando/seleccion.js';
+import { TIPOS as TODOS } from '../src/nucleo/datos.js';
 
 let mal = 0, bien = 0;
 const ve = (que, ok, dato) => { if (ok) bien++; else { mal++; console.log('MAL  ' + que + (dato === undefined ? '' : '  ' + JSON.stringify(dato))); } };
@@ -13,9 +14,9 @@ const igual = (que, a, b) => ve(que, JSON.stringify(a) === JSON.stringify(b), { 
 
 /* ------------------------------------------------ selección, sin navegador */
 {
-  const TIPOS = ['fus', 'at', 'exp', 'tan', 'art', 'nav', 'cos'], P = { tope: 0, vivo: [], bando: [], tipo: [], x: [], z: [] };
+  const TIPOS = ['fus', 'at', 'exp', 'tan', 'art', 'nav', 'obr'], P = { tope: 0, vivo: [], bando: [], tipo: [], x: [], z: [] };
   const crea = (b, t, x = 0, z = 0) => { const i = P.tope++; P.vivo[i] = 1; P.bando[i] = b; P.tipo[i] = TIPOS.indexOf(t); P.x[i] = x; P.z[i] = z; return i; };
-  const f1 = crea(0, 'fus', 0, 0), f2 = crea(0, 'fus', 2, 0), t1 = crea(0, 'tan', 10, 0), c1 = crea(0, 'cos', 5, 5), e1 = crea(1, 'tan', 50, 0), e2 = crea(1, 'fus', 52, 0), s = new Seleccion(P, { bando: 0, tipos: TIPOS });
+  const f1 = crea(0, 'fus', 0, 0), f2 = crea(0, 'fus', 2, 0), t1 = crea(0, 'tan', 10, 0), c1 = crea(0, 'obr', 5, 5), e1 = crea(1, 'tan', 50, 0), e2 = crea(1, 'fus', 52, 0), s = new Seleccion(P, { bando: 0, tipos: TIPOS });
   igual('la caja toma sólo propias', (s.caja([f1, e1, e2, t1]), s.lista()), [f1, t1]);
   igual('la caja prefiere las de pelea', (s.caja([c1, f1]), s.lista()), [f1]);
   igual('si no hay de pelea, toma lo que haya', (s.caja([c1]), s.lista()), [c1]);
@@ -34,14 +35,26 @@ const igual = (que, a, b) => ve(que, JSON.stringify(a) === JSON.stringify(b), { 
   s.limpia(); igual('sin nada no hay centro', s.centro(), null);
 }
 
+{ /* con base: edificios y obreros */
+  const P = { tope: 0, vivo: [], bando: [], tipo: [], x: [], z: [], oficio: [], ord: [], obra: [] }, crea = (b, t, x = 0, z = 0) => { const i = P.tope++; Object.assign(P.vivo, { [i]: 1 }); P.bando[i] = b; P.tipo[i] = TODOS.indexOf(t); P.x[i] = x; P.z[i] = z; P.oficio[i] = P.ord[i] = 0; P.obra[i] = 1; return i; };
+  const f = crea(0, 'fus', 3), o1 = crea(0, 'obr', 5), o2 = crea(0, 'obr', 6), o3 = crea(0, 'obr', 7), c = crea(0, 'centro'), q1 = crea(0, 'cuartel', 30), q2 = crea(0, 'cuartel', 50), pu = crea(2, 'pueblo', 90), s = new Seleccion(P, { bando: 0, tipos: TODOS });
+  igual('un edificio elegido', (s.pon([c]), [s.edificio, s.lista()]), [c, [c]]); igual('mezclados, manda la gente', (s.pon([c, f, o1]), [s.edificio, s.lista()]), [-1, [f, o1]]);
+  igual('de los edificios quedan los de una clase', (s.pon([q1, c, q2]), s.edificios), [q1, q2]); igual('la caja no toma edificios', (s.caja([c, q1, o1]), s.lista()), [o1]); igual('ni obreros si hay tropa', (s.caja([c, o1, o2, f]), s.lista()), [f]);
+  igual('Mayús no suma un edificio a la tropa: la cambia', (s.pon([f]), s.alterna([c]), s.lista()), [c]); igual('Mayús suma otro igual', (s.pon([q1]), s.alterna([q2]), s.lista()), [q1, q2]);
+  igual('doble clic toma todos los de su clase', (s.delTipo(q1, [q1, q2, c, f]), s.lista()), [q1, q2]); s.guarda(5); s.pon([f]); igual('un grupo de edificios', (s.llama(5), s.edificio), q1);
+  igual('Q deja afuera obreros y edificios', (s.todas(), s.lista()), [f]); P.oficio[o1] = 1; P.ord[o2] = 1; igual('sin trabajo: ni oficio ni orden', s.libres(), [o3]);
+  s.pon([o1, o2, o3]); s.guarda(6); igual('todos obreros', s.soloObreros, true); P.oficio[o2] = 3; s.filtra(); igual('el que entra al Centro se suelta', s.lista(), [o1, o3]); P.oficio[o2] = 0; igual('y sigue en su grupo', s.grupo(6), [o1, o2, o3]);
+  igual('un pueblo de nadie se mira', (s.pon([pu]), [s.n, s.mira]), [0, pu]); P.bando[pu] = 0; s.filtra(); igual('y si pasa a ser propio, queda elegido', [s.edificio, s.mira], [pu, -1]); igual('sin tropa, el ejército es el Centro', (P.vivo[f] = 0, s.ejercito()), [c]);
+}
+
 /* ------------------------------------------------ entrada, en el navegador */
 let chromium; if (!process.argv.includes('--rapida')) try { chromium = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright').chromium; } catch { console.log('Sin Playwright: se saltean las pruebas de mouse y teclado.'); }
 if (chromium) {
   const { sirve } = await import('./mando/servir.mjs'), web = await sirve(), b = await chromium.launch();
   try {
     const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errores = []; p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
-    await p.goto(web.url); await p.waitForFunction(() => window.J, null, { timeout: 60000 }); await p.evaluate(() => { window.CERCA = window.QUIETOS = 1; J().motor.escalaAuto = false; J().motor.escala = 0.5; });
-    ve('arranca en la pantalla de inicio', await p.isVisible('[data-v=inicio]')); await p.click('[data-op=tamano] [data-v="30"]'); await p.click('[data-v=inicio] [data-op=calidad] [data-v=baja]'); await p.click('[data-a=partida]'); await p.waitForFunction(() => J().P); await p.keyboard.press('p');   // en pausa nadie se mueve, y las órdenes igual tienen que salir
+    await p.goto(web.url); await p.waitForFunction(() => window.J, null, { timeout: 60000 }); await p.evaluate(() => { window.CERCA = window.QUIETOS = window.CIEGO = 1; J().motor.escalaAuto = false; J().motor.escala = 0.5; });
+    ve('arranca en la pantalla de inicio', await p.isVisible('[data-v=inicio]')); await p.click('[data-op=juego] [data-v=arenero]'); await p.click('[data-op=tamano] [data-v="30"]'); await p.click('[data-v=inicio] [data-op=calidad] [data-v=baja]'); await p.click('[data-a=partida]'); await p.waitForFunction(() => J().P); await p.keyboard.press('p');   // en pausa nadie se mueve, y las órdenes igual tienen que salir
     /* ayudas: todo se mide con la cámara de verdad */
     await p.evaluate(() => {
       window.Q = { de: (b, t) => { const P = J().P, v = []; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && P.bando[i] === b && (t == null || P.tipo[i] === t)) v.push(i); return v; },

@@ -1,0 +1,155 @@
+import * as THREE from 'three';
+import { TIPOS, UNIDADES, LADO, CELDA } from '../nucleo/datos.js';
+import { SOL } from './motor.js';
+import { colorDe, materialesEdi } from './modelosedi.js';
+
+/**
+ * Dibuja los edificios, los pueblos y las obras en marcha. Lee la partida y no la toca. El humo, el fuego y la polvareda los pone efectos.js; acá está lo sólido:
+ * la obra que sube entre andamios, el hollín del golpeado, la torreta que apunta, lo que se mueve cuando fabrica, el que se viene abajo y los escombros que deja.
+ *
+ *   const E = new Edificios(motor, modelosEdi, P, mapa);
+ *   for (const e of P.eventos) E.evento(e);  E.actualiza(alfa, dt, camara);
+ *
+ * Todo sale en un dibujo más uno de sombra, por muchos edificios que haya: es una sola malla y cada edificio es un tramo (WEBGL_multi_draw; donde no está, three hace un dibujo por tramo).
+ * Mientras se elige dónde poner uno (`fantasma`) hay dos dibujos más: el edificio transparente y sus celdas.
+ */
+const { sin, cos, max, min, hypot, PI, exp, abs } = Math;
+const vuelta = (a) => a - 2 * PI * Math.round(a / (2 * PI)), sujeta = (v, a, b) => min(b, max(a, v)), azar = (i) => { const s = sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+const LUGARES = 512, ENTERO = 1e3, HUERTA = TIPOS.indexOf('huerta'), PUEBLO = TIPOS.indexOf('pueblo');
+/** Cuánto espera cada uno antes de venirse abajo (las explosiones de adentro van primero) y cuánto tarda en caer. Los segundos son los mismos que usa efectos.js. */
+const CAIDA = (lado) => (lado === 6 ? [1.05, 1.3] : lado === 5 ? [0.45, 0.95] : [0.08, 0.7]);
+/** Cuánto quedan los escombros, y cuánto tardan en hundirse al final. */
+const QUEDAN = (lado) => (lado === 6 ? 75 : lado === 5 ? 45 : 28), SE_HUNDEN = 5, MAX_ESCOMBROS = 48;
+const ESCOMBRO = { 2: ['escombro3', 0.72], 3: ['escombro3', 1.08], 4: ['escombro4', 1.02], 5: ['escombro6', 0.9], 6: ['escombro6', 1.1] };
+const VERDE = new THREE.Color(0x6fe04a), ROJO = new THREE.Color(0xff3a22);
+
+/** Muchos tramos de una misma malla en un solo dibujo. three ya sabe hacerlo con BatchedMesh; esto es lo mismo sin su contabilidad, y con una lista para el color y otra para la sombra. */
+class Tramos extends THREE.Mesh {
+  constructor(geo, mat, som, lugares) {
+    super(geo, mat); const L = Math.ceil(Math.sqrt(lugares * 4) / 4) * 4, tex = (T, f, t) => { const x = new THREE.DataTexture(new T(L * L * (f === THREE.RGBAFormat ? 4 : 1)), L, L, f, t); return x; };
+    this.isBatchedMesh = true; this._multiDrawInstances = null; this._colorsTexture = this.colorTexture = null; this._matricesTexture = tex(Float32Array, THREE.RGBAFormat, THREE.FloatType); this.datos = tex(Float32Array, THREE.RGBAFormat, THREE.FloatType);
+    const lista = () => ({ desde: new Int32Array(lugares), n: new Int32Array(lugares), k: 0, cual: tex(Uint32Array, THREE.RedIntegerFormat, THREE.UnsignedIntType) }); this.luz = lista(); this.sombra = lista(); this.lugares = lugares; this.i = 0; this._pone(this.luz);
+    this.frustumCulled = false; this.matrixAutoUpdate = false; this.receiveShadow = true; this.castShadow = !!som; if (som) this.customDepthMaterial = som;
+  }
+  _pone(l) { this._multiDrawStarts = l.desde; this._multiDrawCounts = l.n; this._multiDrawCount = l.k; this._indirectTexture = l.cual; }
+  onBeforeShadow() { this._pone(this.sombra); }
+  onAfterShadow() { this._pone(this.luz); }
+  vacia() { this.i = this.luz.k = this.sombra.k = 0; }
+  /** Un lugar más: devuelve desde dónde escribir en `mat` y `datos`, o -1. */
+  suma(m, seVe, fino, da) {
+    const i = this.i; if (i >= this.lugares) return -1; this.i++; const entra = (l, n) => { const k = l.k++; l.desde[k] = m.desde * 4; l.n[k] = n; l.cual.image.data[k] = i; }; if (seVe) entra(this.luz, fino ? m.n : m.grueso); if (da) entra(this.sombra, m.grueso); return i * 16;
+  }
+  sube() { this._pone(this.luz); this.visible = this.luz.k + this.sombra.k > 0; for (const t of [this._matricesTexture, this.datos, this.luz.cual, this.sombra.cual]) t.needsUpdate = true; }
+  dispose() { for (const t of [this._matricesTexture, this.datos, this.luz.cual, this.sombra.cual]) t.dispose(); this.geometry.dispose(); }
+}
+
+/** Las celdas del que se está por poner. */
+const CELDAS_V = 'attribute vec4 aC; attribute vec2 aQ; varying vec4 vC; varying vec2 vQ; void main() { vC = aC; vQ = aQ; vec4 mv = viewMatrix * vec4(position, 1.); mv.xyz *= 1. - min(.3, .5 / length(mv.xyz)); gl_Position = projectionMatrix * mv; }';
+const CELDAS_F = 'varying vec4 vC; varying vec2 vQ; void main() { vec2 q = abs(vQ); float d = max(q.x, q.y), w = fwidth(d) + 1e-4, b = smoothstep(.86 - w, .86, d) * (1. - smoothstep(.97 - w, .97, d)); gl_FragColor = vec4(vC.rgb * (1. + b * .5), vC.a * (.2 + b * .7) * (1. - smoothstep(.97 - w, .97, d))); }';
+
+export class Edificios {
+  constructor(motor, modelos, P, mapa) {
+    Object.assign(this, { motor, modelos, P, mapa }); this.t = 0; this.uT = { value: 0 }; this.facs = [0, 1].map((b) => P.bandos?.[b]?.fac ?? modelos.facs[b] ?? modelos.facs[0]); this.color = [0, 1, 2].map((b) => colorDe(this.facs, b));
+    this.grupo = new THREE.Group(); this.grupo.name = 'edificios'; motor.escena.add(this.grupo); const u = { uT: this.uT, uInst: { value: null } }, { mat, som } = materialesEdi(modelos, u, { aniso: motor.opciones?.aniso ?? 4 });
+    this.malla = new Tramos(modelos.geometria(), mat, som, LUGARES); this.malla.name = 'edificios'; u.uInst.value = this.malla.datos; this.grupo.add(this.malla); this.mat = mat; this.som = som;
+    /** Uno por edificio en pie: lo que la vista recuerda de él. */
+    this.de = new Map(); this.caen = []; this.escombros = []; this.murio = new Set(); this.fan = null; this.medida = { edificios: 0, tramos: 0, sombra: 0 };
+    this._fr = new THREE.Frustum(); this._m = new THREE.Matrix4(); this._e = new THREE.Sphere(); this._q = new THREE.Quaternion(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3(); this._mano = new THREE.Quaternion(); this._eul = new THREE.Euler();
+  }
+
+  _modelo(tipo, bando) { const k = TIPOS[tipo]; return this.modelos.m[k === 'pueblo' ? k : this.facs[bando > 1 ? 0 : bando] + '_' + k]; }
+  /** Altura a la que se apoya: la del punto más alto de lo que pisa, para que la tierra no asome por el piso; del lado bajo queda la pared del cimiento. La Huerta, que se pisa, sigue la pendiente. */
+  _apoya(r) {
+    const H = this.mapa.alto, m = r.lado * CELDA / 2, { x, z } = r; r.suelo = H(x, z); let y = -1e9; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) y = max(y, H(x + (i / 2) * m, z + (j / 2) * m)); r.y = y + 0.02; r.sx = r.sz = 0;
+    if (r.tipo === HUERTA) { const d = m * 0.7; r.sx = (H(x + d, z) - H(x - d, z)) / (2 * d); r.sz = (H(x, z + d) - H(x, z - d)) / (2 * d); let e = 0; for (const [a, b] of [[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) e = max(e, H(x + a * d, z + b * d) - r.suelo - r.sx * a * d - r.sz * b * d); r.y = r.suelo + e * 0.5 + 0.02; }
+  }
+  _nuevo(id) {
+    const P = this.P, tipo = P.tipo[id], bando = P.bando[id], r = { id, gen: P.gen?.[id], tipo, bando, lado: LADO[TIPOS[tipo]], x: P.x[id], z: P.z[id], m: this._modelo(tipo, bando), obra: P.obra?.[id] ?? 1, fab: 0, marcha: azar(id) * 9, ret: 0, golpe: 0, hp: P.hp[id], quema: 0, torre: P.torre?.[id] ?? 0, semilla: azar(id * 3.7 + 1), color: this.color[bando].clone(), andamio: 0 }; if (!r.m) return null; if (r.obra < 1) r.andamio = 0.01;
+    this._apoya(r); r.quema = this._quema(id); this.de.set(id, r); return r;
+  }
+  /** Hollín: empieza apenas pasada la mitad de la vida. */
+  _quema(id) { const f = this.P.hp[id] / (this.P.hpMax[id] || 1); return (this.P.obra?.[id] ?? 1) < 1 ? 0 : sujeta((0.62 - f) / 0.55, 0, 1); }
+
+  /** Avisos del núcleo. Con ellos el derrumbe distingue al que rompieron del que desarmaron, y el cañón retrocede. */
+  evento(e) {
+    if (e.q === 'tiro') { const r = this.de.get(e.de); if (r) r.ret = r.m.retro; }
+    else if (e.q === 'muere') { if ((typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo)) >= UNIDADES) this.murio.add(e.id); }
+    else if (e.q === 'cimientos') { const m = LADO[typeof e.tipo === 'number' ? TIPOS[e.tipo] : e.tipo] * CELDA / 2; for (const s of this.escombros) if (abs(s.x - e.x) < m + s.r && abs(s.z - e.z) < m + s.r) s.dura = min(s.dura, s.t + 1.2); }   // la obra nueva los barre
+  }
+
+  /** De dónde sale el tiro. Deja el punto en `v` y lo devuelve. */
+  boca(id, v) { const P = this.P, r = this.de.get(id) ?? (P.vivo[id] && P.tipo[id] >= UNIDADES ? this._nuevo(id) : null); if (!r) return v; const b = r.m.bocas[0], e = r.m.eje; if (!b || !e) return v.set(r.x, r.y + r.m.alto * 0.7, r.z); const s = sin(r.torre), c = cos(r.torre); return v.set(r.x + e[0] + c * b[0] + s * b[2], r.y + b[1], r.z + e[2] + c * b[2] - s * b[0]); }
+  /** Metros del suelo al techo; si está en obra, hasta donde va. */
+  alto(id) { const r = this.de.get(id); if (!r) return LADO[TIPOS[this.P.tipo?.[id]]] ?? 4; return r.y - r.suelo + (r.obra < 1 ? max(0.5, r.m.alto * r.obra) : r.m.alto); }
+
+  /** Escribe una instancia. `hunde`: metros bajo tierra; `tx`, `tz`: cuánto se tumba. */
+  _pon(m, x, y, z, { giro = 0, esc = 1, ey = 1, tx = 0, tz = 0, corte = ENTERO, quema = 0, torre = 0, marcha = 0, color, fab = 0, ret = 0, golpe = 0, semilla = 0, sombra = true }) {
+    const e = this._e, R = m.radio * esc; e.center.set(x, y + m.medio, z); e.radius = R; const ve = this._fr.intersectsSphere(e); let da = false;
+    if (sombra) { da = ve; if (!da) { const l = (m.alto * esc) / SOL.y; e.center.x -= SOL.x * l; e.center.z -= SOL.z * l; e.radius = R; da = this._fr.intersectsSphere(e); if (!da) { e.center.x += SOL.x * l * 0.5; e.center.z += SOL.z * l * 0.5; da = this._fr.intersectsSphere(e); } } } if (!ve && !da) return;
+    const M = this.malla, d = hypot(x - this._ojo.x, y - this._ojo.y, z - this._ojo.z), o = M.suma(m, ve, d < this._fino, da); if (o < 0) return;
+    this._mano.setFromEuler(this._eul.set(tx, giro, tz, 'YXZ')); this._m.compose(this._v.set(x, y, z), this._mano, this._s.set(esc, esc * ey, esc)); this._m.toArray(M._matricesTexture.image.data, o);
+    const D = M.datos.image.data; D[o] = corte; D[o + 1] = quema; D[o + 2] = torre; D[o + 3] = marcha; D[o + 4] = color.r; D[o + 5] = color.g; D[o + 6] = color.b; D[o + 7] = fab; D[o + 8] = ret; D[o + 9] = golpe; D[o + 10] = semilla; D[o + 11] = m.fila;
+  }
+
+  /** `alfa`: entre el paso anterior y el último (0-1); `dt`: segundos de juego del cuadro. */
+  actualiza(alfa, dt, camara) {
+    const P = this.P, c = this.motor.camara; this.t += dt; this.uT.value = this.t; c.updateMatrixWorld(); this._fr.setFromProjectionMatrix(this._m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); this._ojo = c.position; this._fino = this.motor.nivel === 'baja' ? 75 : 170; this.malla.vacia(); this.vistos = 0;
+    // los que ya no están
+    for (const [id, r] of this.de) if (!P.vivo[id] || (r.gen !== undefined && P.gen[id] !== r.gen) || P.tipo[id] !== r.tipo) { this.de.delete(id); this._cae(r, this.murio.has(id)); } this.murio.clear();
+    if (P.edis) for (const L of P.edis) for (const id of L) this._uno(id, alfa, dt); else for (let id = 0; id < P.tope; id++) if (P.vivo[id] && P.tipo[id] >= UNIDADES) this._uno(id, alfa, dt);
+    this._cayendo(dt); this._restos(dt); this.malla.sube(); this.medida.edificios = this.de.size; this.medida.tramos = this.malla.luz.k; this.medida.sombra = this.malla.sombra.k; if (this.fan) this._fantasma();
+  }
+
+  _uno(id, alfa, dt) {
+    const P = this.P, r = this.de.get(id) ?? this._nuevo(id); if (!r) return; const obra = P.obra?.[id] ?? 1, k = (v) => 1 - exp(-v * dt);
+    if (r.bando !== P.bando[id]) { r.bando = P.bando[id]; if (r.tipo !== PUEBLO) r.m = this._modelo(r.tipo, r.bando); } r.color.lerp(this.color[r.bando], k(2.2));
+    r.obra += (obra - r.obra) * (obra >= 1 ? 1 : k(6)); const listo = r.obra >= 1, sirve = listo && (P.cola?.[id]?.length ?? 0) > 0 ? 1 : 0; r.fab += (sirve - r.fab) * k(1.6); if (r.fab < 0.01) r.fab = 0; r.marcha += dt * r.fab;
+    const t = P.torre?.[id] ?? 0, t0 = P.ptorre?.[id] ?? t; r.torre = t0 + vuelta(t - t0) * alfa; r.ret *= exp(-5.5 * dt); if (r.ret < 0.003) r.ret = 0; if (P.hp[id] < r.hp - 0.5) r.golpe = min(1, r.golpe + (r.hp - P.hp[id]) / P.hpMax[id] * 6 + 0.12); r.hp = P.hp[id]; r.golpe *= exp(-7 * dt); r.quema += (this._quema(id) - r.quema) * k(1.5);
+    const corte = listo ? ENTERO : 0.1 + r.obra * (r.m.alto + 0.2); this._pon(r.m, r.x, r.y, r.z, { tx: -Math.atan(r.sz), tz: Math.atan(r.sx), corte, quema: r.quema, torre: r.torre, marcha: r.marcha, color: r.color, fab: r.fab, ret: r.ret, golpe: r.golpe, semilla: r.semilla });
+    // andamios y grúa: suben un poco por delante de la obra, y al terminar se bajan
+    if (r.tipo === HUERTA) return; r.andamio += ((listo ? 0 : 1) - r.andamio) * k(listo ? 7 : 5); if (r.andamio < 0.03) { r.andamio = 0; return; }
+    const A = this.modelos.m['andamio' + r.lado * CELDA], h = min(r.m.alto + 0.6, max(1.4, 0.1 + min(1, r.obra) * r.m.alto + 1.7)) * r.andamio; if (A) this._pon(A, r.x, r.y - 0.3, r.z, { corte: h, quema: -1, color: r.color, semilla: r.semilla }); const G = this.modelos.m.grua, m = r.lado * CELDA / 2 - 1.1; if (G && r.lado > 3) this._pon(G, r.x + m, r.y - 0.2, r.z - m, { giro: r.semilla * 6, esc: r.lado === 4 ? 0.85 : 1, ey: r.andamio, color: r.color, semilla: r.semilla * 40 });
+  }
+
+  /* ---------- venirse abajo ---------- */
+  _cae(r, roto) { const [espera, dura] = CAIDA(r.lado), entero = r.obra >= 1; if (!roto && entero) roto = true; r.caeT = 0; r.espera = roto && entero ? espera : 0; r.caeEn = entero ? dura : 0.45; r.roto = roto; r.tx = (azar(r.id + this.t) - 0.5) * 0.22; r.tz = (azar(r.id * 2 + this.t) - 0.5) * 0.22; r.quema = max(r.quema, 0.55); r.dejo = false; this.caen.push(r); }
+  _cayendo(dt) {
+    for (let i = this.caen.length - 1; i >= 0; i--) {
+      const r = this.caen[i]; r.caeT += dt; const s = sujeta((r.caeT - r.espera) / r.caeEn, 0, 1), alto = r.obra < 1 ? r.m.alto * r.obra + 0.3 : r.m.alto, tiembla = r.caeT < r.espera ? 0.06 : 0.12 * (1 - s), b = r.caeT * 41 + r.semilla * 9; if (r.tipo === HUERTA) { this.caen.splice(i, 1); if (r.roto && r.obra >= 1) this._deja(r); continue; }
+      if (r.roto && !r.dejo && s > 0.3) { r.dejo = true; this._deja(r); } if (s >= 1) { this.caen.splice(i, 1); continue; }
+      r.quema = min(1, r.quema + dt * 0.8); this._pon(r.m, r.x + sin(b) * tiembla, r.y - alto * 1.08 * s * s, r.z + cos(b * 1.3) * tiembla, { tx: r.tx * s, tz: r.tz * s, corte: r.obra < 1 ? 0.1 + r.obra * (r.m.alto + 0.2) : ENTERO, quema: r.quema, torre: r.torre, marcha: r.marcha, color: r.color, semilla: r.semilla });
+    }
+  }
+  _deja(r) {
+    const [k, e] = ESCOMBRO[r.lado], q = r.tipo === HUERTA; if (this.escombros.length >= MAX_ESCOMBROS) this.escombros.shift();
+    this.escombros.push({ m: q ? r.m : this.modelos.m[k], x: r.x, z: r.z, y: q ? r.y : (r.y + r.suelo) / 2, r: r.lado * CELDA / 2, esc: q ? 1 : e * (r.obra < 1 ? 0.7 : 1), giro: q ? 0 : Math.floor(r.semilla * 4) * PI / 2, t: 0, dura: QUEDAN(r.lado) * (r.obra < 1 ? 0.4 : 1), color: r.color, quema: q ? 1 : 0.35, corte: q ? 0.55 : ENTERO, sx: r.sx, sz: r.sz, semilla: r.semilla });
+  }
+  _restos(dt) {
+    for (let i = this.escombros.length - 1; i >= 0; i--) { const s = this.escombros[i]; s.t += dt; if (s.t >= s.dura) { this.escombros.splice(i, 1); continue; } const f = s.corte < ENTERO ? 1 : min(1, s.t / 0.55), b = sujeta((s.dura - s.t) / min(SE_HUNDEN, s.dura), 0, 1); this._pon(s.m, s.x, s.y - (1 - b) * 3.2, s.z, { giro: s.giro, esc: s.esc, ey: 0.15 + 0.85 * f * (2 - f), tx: -Math.atan(s.sz), tz: Math.atan(s.sx), corte: s.corte, quema: s.quema, color: s.color, semilla: s.semilla }); }
+  }
+
+  /* ---------- el que se está por poner ---------- */
+  /** null, o { tipo, bando, x, z, no }: transparente en su lugar, con cada celda en verde o en rojo. `no`: lo que dijo P.cabe(). */
+  fantasma(q) {
+    if (!q) { this.fan = null; if (this.fMalla) this.fMalla.visible = this.fCeldas.visible = false; return; } this._prepara(); const tipo = typeof q.tipo === 'number' ? TIPOS[q.tipo] : q.tipo, p = this.P.ajusta?.(tipo, q.x, q.z) ?? q;
+    this.fan = { tipo: TIPOS.indexOf(tipo), lado: LADO[tipo], bando: q.bando ?? 0, x: p.x, z: p.z, no: q.no ?? '' }; this._celdas(); this._fantasma();
+  }
+  _prepara() {
+    if (this.fMalla) return; const u = { uT: this.uT, uInst: { value: null } }, { mat, tinte } = materialesEdi(this.modelos, u, { fantasma: true }); this.fTinte = tinte; this.fMalla = new Tramos(this.malla.geometry, mat, null, 4); this.fMalla.name = 'edificio-fantasma'; this.fMalla.renderOrder = 6; this.fMalla.receiveShadow = false; u.uInst.value = this.fMalla.datos;
+    const n = 36 * 4, g = new THREE.BufferGeometry(), I = []; for (let i = 0; i < 36; i++) I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aC', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); g.setAttribute('aQ', new THREE.BufferAttribute(Float32Array.from({ length: n * 2 }, (_, i) => [-1, -1, -1, 1, 1, 1, 1, -1][i % 8]), 2)); g.setIndex(I);
+    this.fCeldas = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: CELDAS_V, fragmentShader: CELDAS_F, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })); this.fCeldas.frustumCulled = false; this.fCeldas.renderOrder = 7; this.fCeldas.name = 'edificio-celdas'; this.fCeldas.matrixAutoUpdate = false; this.grupo.add(this.fCeldas, this.fMalla);
+  }
+  /** Si se puede decir cuál celda es la que molesta, esa va en rojo y las demás en verde; si no, todas en rojo. */
+  _celdas() {
+    const f = this.fan, P = this.P, M = this.mapa, n = f.lado, x0 = f.x - n * CELDA / 2, z0 = f.z - n * CELDA / 2, g = this.fCeldas.geometry, V = g.attributes.position.array, C = g.attributes.aC.array, mal = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * CELDA, z = z0 + (j + 0.5) * CELDA; let q = false; if (f.no) { const k = Math.floor((z + M.medio) / CELDA) * M.n + Math.floor((x + M.medio) / CELDA); q = (P.ocupa?.[k] ?? -1) >= 0 || (M.paso?.[k] ?? 0) !== 0; if (!q && f.no === 'campo') q = (P.campos ?? []).some((c) => c.q > 0 && hypot(c.x - x, c.z - z) < c.r + CELDA * 0.6); } mal.push(q); }
+    const alguna = mal.includes(true); let v = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const m = mal[j * n + i], c = f.no && (m || !alguna) ? ROJO : VERDE, a = m ? 1.6 : 0.85; for (const [p, q] of [[0, 0], [0, 1], [1, 1], [1, 0]]) { const x = x0 + (i + p) * CELDA, z = z0 + (j + q) * CELDA; V[v * 3] = x; V[v * 3 + 1] = M.alto(x, z) + 0.06; V[v * 3 + 2] = z; C[v * 4] = c.r; C[v * 4 + 1] = c.g; C[v * 4 + 2] = c.b; C[v * 4 + 3] = a; v++; } }
+    g.setDrawRange(0, n * n * 6); g.attributes.position.needsUpdate = g.attributes.aC.needsUpdate = true; this.fCeldas.visible = true;
+  }
+  _fantasma() {
+    const f = this.fan, m = this._modelo(f.tipo, f.bando), F = this.fMalla; if (!m) { F.visible = false; return; } this._apoya(f); F.vacia(); F.suma(m, true, true, false); this._mano.setFromEuler(this._eul.set(-Math.atan(f.sz), 0, Math.atan(f.sx), 'YXZ')); this._m.compose(this._v.set(f.x, f.y, f.z), this._mano, this._s.set(1, 1, 1)); this._m.toArray(F._matricesTexture.image.data, 0);
+    const c = this.color[f.bando], t = f.no ? ROJO : VERDE; F.datos.image.data.set([ENTERO, 0, f.x < 0 ? PI / 2 : -PI / 2, 0, c.r, c.g, c.b, 0, 0, 0, 0, m.fila], 0); this.fTinte.set(t.r, t.g, t.b, 0.66 + 0.08 * sin(this.t * 4)); F.sube();
+  }
+
+  suelta() { this.grupo.removeFromParent(); this.mat.dispose(); this.som.dispose(); this.malla.dispose(); if (this.fMalla) { this.fMalla.material.dispose(); this.fMalla.dispose(); this.fCeldas.geometry.dispose(); this.fCeldas.material.dispose(); } this.de.clear(); }
+}

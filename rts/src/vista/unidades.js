@@ -1,8 +1,10 @@
 import * as THREE from 'three';
+import { TIPOS as TODOS, UNIDADES, LADO } from '../nucleo/datos.js';
 import { COLORES, RELOJ, TIPOS, materiales } from './modelos.js';
 
 /**
- * Dibuja la tropa. Lee los arreglos de la partida y no los toca.
+ * Dibuja la tropa y los obreros. Lee los arreglos de la partida y no los toca. Los edificios también son unidades del núcleo, pero los dibuja
+ * edificios.js: acá se saltean, y si alguien pregunta por la boca o el alto de uno se le pregunta a él (`{ edificios }` al crear, o la propiedad después).
  *
  * Por tipo y bando hay dos InstancedMesh, cerca y lejos. La de lejos lleva además, al final de su lista, a las que se ven de cerca y a las que
  * están fuera de cuadro pero tiran sombra adentro: en la pasada de sombra se dibujan todas y en la de color sólo las primeras. Así la
@@ -16,6 +18,10 @@ const CERCA = 30, HISTERESIS = 0.86, TOPE_CERCA = 420e3;  // píxeles por metro 
 const QUEDA = { infanteria: 16, vehiculo: 26, aerea: 26 }, SE_HUNDE = 3, MAX_RESTOS = 260;
 /** En calidad baja los caídos se van antes: 200 contra 200 deja el campo lleno y cada uno se dibuja como si estuviera vivo. */
 const POCO = { infanteria: 7, max: 120 };
+/** Con qué clip anda el obrero cargado, por `P.cargaDe`: el bulto y la herramienta son huesos del modelo y aparecen con cada clip. */
+const CARGA = ['carga_c', 'carga_h', 'carga_l'], OBR = TIPOS.indexOf('obr');
+/** De éstos se vuela por el aire; de los demás se cae en el lugar. */
+const FUERTE = new Set(['at', 'tan', 'art', 'nav', 'bes', 'centro', 'canon', 'pueblo']), PISA = [0, 0, 1, 1, 1, 0, 0, 1];
 const { PI, sin, cos, tan, abs, min, max, hypot, atan2, floor, exp } = Math;
 const sujeta = (v, a, b) => min(b, max(a, v)), vuelta = (a) => a - 2 * PI * Math.round(a / (2 * PI)), azar = (i) => { const s = sin(i * 127.1 + 11.7) * 43758.5453; return s - floor(s); };
 const arrima = (a, b, k, dt) => b + (a - b) * exp(-k * dt);
@@ -87,8 +93,8 @@ class Manchas {
 }
 
 export class Unidades {
-  constructor(motor, modelos, P, mapa) {
-    this.motor = motor; this.modelos = modelos; this.P = P; this.mapa = mapa; this.t = 0;
+  constructor(motor, modelos, P, mapa, { edificios = null } = {}) {
+    this.motor = motor; this.modelos = modelos; this.P = P; this.mapa = mapa; this.edificios = edificios; this.t = 0;
     this.grupo = new THREE.Group(); this.grupo.name = 'unidades'; motor.escena.add(this.grupo);
     this.lotes = [[], []]; const fac = [0, 1].map((b) => P.bandos?.[b]?.fac ?? modelos.facs[b] ?? modelos.facs[0]);
     for (const b of [0, 1]) for (const [i, t] of TIPOS.entries()) {
@@ -99,18 +105,20 @@ export class Unidades {
     const N = P.vivo.length, F = (k = 1) => new Float32Array(N * k);
     this.N = N; this.esta = new Uint8Array(N); this.lote = new Array(N).fill(null); this.x = F(); this.y = F(); this.z = F(); this.g = F(); this.ip = F(); this.ir = F(); this.tg = F(); this.alza = F();
     this.fase = F(); this.clip = new Array(N).fill(null); this.tc = F(); this.f0 = F(); this.f1 = F(); this.mez = F(); this.fv = F(); this.tm = F(); this.dm = F(); this.tor = F();
-    this.tiro = F().fill(99); this.quieta = F(); this.nt = new Uint16Array(N); this.pide = new Uint8Array(N); this.ret = F(); this.v = F(); this.sp = F(); this.sr = F(); this.vp = F(); this.vr = F(); this.dt0 = F();
+    this.tiro = F().fill(99); this.quieta = F(); this.nt = new Uint16Array(N); this.pide = new Uint8Array(N); this.ret = F(); this.v = F(); this.sp = F(); this.sr = F(); this.vp = F(); this.vr = F(); this.dt0 = F(); this.ritmo = F(); this.ultGolpe = F();
     this.golpe = F(); this.hp = F(); this.cd = F(); this.cerca = new Uint8Array(N); this.mata = new Array(N).fill(null);
     this.restos = []; this.umbral = CERCA; this.medida = { cerca: 0, lejos: 0, sombra: 0, triangulos: 0, restos: 0 };
     this.manchas = new Manchas(this.grupo, N);
     this._f = new THREE.Frustum(); this._m = new THREE.Matrix4(); this._pl = new Float32Array(24); this._mat = new Float32Array(16);
   }
 
-  /** Avisos del núcleo: 'tiro' y 'muere'. No hace falta mandarlos, pero con ellos la caída sabe de dónde vino el golpe. */
+  /** Avisos del núcleo: 'tiro', 'muere' y 'golpea'. No hace falta mandarlos, pero con ellos la caída sabe de dónde vino el golpe y la pala entra cuando saltan las chispas. */
   evento(e) {
     if (e.q === 'tiro') { if (e.de >= 0 && this.tiro[e.de] > 0.15) this.pide[e.de] = 1; }
+    else if (e.q === 'golpea') this._acorde(e.id);
     else if (e.q === 'muere') {
-      const P = this.P, d = e.por >= 0 ? { x: P.x[e.por], z: P.z[e.por], fuerte: ['at', 'tan', 'art', 'nav'].includes(TIPOS[P.tipo[e.por]]) } : { fuerte: azar(e.id) < 0.3 };
+      if ((typeof e.tipo === 'number' ? e.tipo : TODOS.indexOf(e.tipo)) >= UNIDADES) return;
+      const P = this.P, d = e.por >= 0 ? { x: P.x[e.por], z: P.z[e.por], fuerte: FUERTE.has(TODOS[P.tipo[e.por]]) } : { fuerte: azar(e.id) < 0.3 };
       if (this.esta[e.id]) this.mata[e.id] = d; else { const r = this.restos.findLast?.((q) => q.id === e.id); if (r && r.t < 0.12) this._cae(r, d); }
     }
   }
@@ -121,7 +129,8 @@ export class Unidades {
     this._mira(); for (const L of this.lotes) for (const l of L) l?.vacia();
     for (let i = 0; i < max(N, this.ultimo ?? 0); i++) {
       if (!P.vivo[i]) { if (this.esta[i]) this._muere(i); continue; }
-      const l = this.lotes[P.bando[i]]?.[P.tipo[i]]; if (!l) continue;
+      const l = this.lotes[P.bando[i]]?.[P.tipo[i]]; if (!l) { if (this.esta[i]) this._muere(i); continue; }     // un edificio, o un número que pasó de una unidad a un edificio
+      if (P.tipo[i] === OBR && P.oficio?.[i] === 3) { this.esta[i] = 0; continue; }                               // adentro del Centro: se va sin caerse, y al salir aparece de nuevo
       // el número se puede reusar: si de golpe es otra, la anterior cayó
       if (this.esta[i] && (this.lote[i] !== l || abs(P.px[i] - this.x[i]) + abs(P.pz[i] - this.z[i]) > 14)) this._muere(i);
       if (!this.esta[i]) this._nace(i, l);
@@ -140,7 +149,7 @@ export class Unidades {
     const P = this.P; this.esta[i] = 1; this.lote[i] = l; this.x[i] = P.x[i]; this.z[i] = P.z[i]; this.g[i] = P.giro[i]; this.v[i] = 0;
     this.y[i] = this.mapa.alto(P.x[i], P.z[i]) + (l.m.clase === 'aerea' ? VUELO : 0); this.ip[i] = this.ir[i] = this.tg[i] = this.alza[i] = 0;
     this.fase[i] = azar(i) * 4; this.clip[i] = null; this.mez[i] = this.tm[i] = this.tor[i] = this.golpe[i] = this.ret[i] = this.quieta[i] = 0; this.tiro[i] = 99; this.nt[i] = 0; this.pide[i] = 0; this.cerca[i] = 0; this.mata[i] = null;
-    this.sp[i] = this.sr[i] = this.vp[i] = this.vr[i] = this.dt0[i] = 0; this.hp[i] = P.hp[i]; this.cd[i] = P.cd[i]; if (!l.inf) this._apoya(i, l, 1e3);
+    this.sp[i] = this.sr[i] = this.vp[i] = this.vr[i] = this.dt0[i] = this.ultGolpe[i] = 0; this.ritmo[i] = 1; this.hp[i] = P.hp[i]; this.cd[i] = P.cd[i]; if (!l.inf) this._apoya(i, l, 1e3);
   }
 
   _una(i, l, alfa, dt) {
@@ -149,7 +158,7 @@ export class Unidades {
     this.tiro[i] += dt; const hubo = P.cd[i] > this.cd[i] + 0.04 && this.tiro[i] > 0.12; this.cd[i] = P.cd[i];
     const tira = hubo || (this.pide[i] && this.tiro[i] > 0.12); this.pide[i] = 0; if (tira) { this.tiro[i] = 0; this.nt[i]++; }
     const dano = this.hp[i] - P.hp[i]; if (dano > 0.5) this.golpe[i] = l.inf ? 0.8 : max(this.golpe[i], min(0.34, 0.05 + (dano / P.hpMax[i]) * 1.6)); this.hp[i] = P.hp[i]; this.golpe[i] = max(0, this.golpe[i] - dt * 7);
-    if (l.inf) this._infante(i, l, giro, torre, dx, dz, tira, dt); else this._vehiculo(i, l, giro, torre, dx, dz, tira, dt);
+    if (P.tipo[i] === OBR) this._obrero(i, l, giro, dx, dz, dt); else if (l.inf) this._infante(i, l, giro, torre, dx, dz, tira, dt); else this._vehiculo(i, l, giro, torre, dx, dz, tira, dt);
     const k = this._donde(i, x, this.y[i], z, l); if (k < 0) return; if (k < 2) this._mancha(l, x, this.y[i], z, this.g[i], this.ip[i], this.ir[i], 1);
     const D = l.suma(k), o = l.o; this._matriz(D, o, x, this.y[i], z, this.g[i], this.ip[i], this.ir[i], l.esc);
     if (l.inf) { D[o + 16] = this.f0[i]; D[o + 17] = this.f1[i]; D[o + 18] = this.mez[i]; D[o + 19] = this.tor[i]; D[o + 20] = 0; D[o + 21] = 0; }
@@ -167,17 +176,44 @@ export class Unidades {
     // en tierra se agachan casi la mitad, después de un momento quietos
     const abajo = azar(i * 3 + 1) < 0.45 && this.quieta[i] > 0.5 + azar(i) * 0.8, C1 = C[abajo ? 'tirarod' : 'tira'];
     let n; if (anda) n = pelea ? 'avanza' : v / l.esc < 1.7 ? 'camina' : 'corre'; else if (pelea) n = this.tiro[i] < (C1.n - 1) / C1.fps ? (abajo ? 'tirarod' : 'tira') : abajo ? 'rodilla' : 'apunta'; else n = 'quieto';
+    this._pose(i, l, n, tira, anda, dt);
+  }
+  /** Pone el cuadro que toca del clip `n` y funde con la pose anterior al cambiar. */
+  _pose(i, l, n, tira, anda, dt) {
+    const C = l.m.clips;
     // el disparo no espera a que termine la pose anterior
-    if (this.clip[i] !== n || (tira && !C[n].ciclo)) { this.fv[i] = this.mez[i] < 0.5 ? this.f0[i] : this.f1[i]; this.tm[i] = this.dm[i] = this.clip[i] === null ? 0 : n[0] === 't' ? 0.06 : anda ? 0.14 : 0.22; this.clip[i] = n; this.tc[i] = C[n].ciclo ? azar(i * 7 + 2) * 6 : this.tiro[i]; }
-    this.tc[i] += dt; const c = C[n]; let f;
+    if (this.clip[i] !== n || (tira && !C[n].ciclo)) { this.fv[i] = this.mez[i] < 0.5 ? this.f0[i] : this.f1[i]; this.tm[i] = this.dm[i] = this.clip[i] === null ? 0 : n.startsWith('tira') ? 0.06 : anda ? 0.14 : 0.22; this.clip[i] = n; this.tc[i] = C[n].ciclo ? azar(i * 7 + 2) * 6 : this.tiro[i]; }
+    this.tc[i] += dt * this.ritmo[i]; const c = C[n]; let f;
     if (c.avance) { f = (this.fase[i] / (c.avance * l.esc)) * c.n; f = ((f % c.n) + c.n) % c.n; } else if (c.ciclo) f = (this.tc[i] * c.fps) % c.n; else f = min(this.tiro[i] * c.fps, c.n - 1);
     if ((this.tm[i] = max(0, this.tm[i] - dt)) > 0) { this.f0[i] = this.fv[i]; this.f1[i] = c.i + (Math.round(f) % c.n); this.mez[i] = 1 - this.tm[i] / this.dm[i]; }
     else { const a = floor(f), b = c.ciclo ? (a + 1) % c.n : min(a + 1, c.n - 1); this.f0[i] = c.i + a; this.f1[i] = c.i + b; this.mez[i] = f - a; }
   }
 
+  /** El obrero: va corriendo vacío, vuelve cargado, junta o martilla. Trabajando mira a lo que trabaja, aunque el núcleo lo haya dejado de costado. */
+  _obrero(i, l, giro, dx, dz, dt) {
+    const P = this.P, C = l.m.clips, paso = hypot(dx, dz), v = (this.v[i] = arrima(this.v[i], dt > 0 ? min(paso / dt, 14) : 0, 14, dt)), anda = v > (this.quieta[i] > 0 ? 0.9 : 0.45), oficio = P.oficio?.[i] ?? 0, lleva = (P.carga?.[i] ?? 0) > 0.5 ? CARGA[P.cargaDe?.[i] ?? 0] : null;
+    this.quieta[i] = anda ? 0 : this.quieta[i] + dt; this.y[i] = this.mapa.alto(this.x[i], this.z[i]); this.fase[i] += paso; this.tor[i] = 0; let n = lleva ?? 'quieto', meta = giro;
+    if (anda) n = lleva ?? (v / l.esc < 2.7 ? 'camina' : 'corre');
+    else if (oficio === 1 && P.fase[i] === 1) { n = 'trabaja'; const c = P.campos?.[P.campoDe_[i]]; if (c && abs(c.x - this.x[i]) + abs(c.z - this.z[i]) > 1) meta = atan2(c.x - this.x[i], c.z - this.z[i]); }
+    else if (oficio === 2 && P.tarea[i] >= 0) {
+      const o = P.tarea[i], m = (LADO[TODOS[P.tipo[o]]] ?? 3) * 1.5, ox = P.x[o] - this.x[i], oz = P.z[o] - this.z[i], ex = max(0, abs(ox) - m) * Math.sign(ox), ez = max(0, abs(oz) - m) * Math.sign(oz);
+      if (abs(ex) + abs(ez) < 5) { n = 'martilla'; meta = ex || ez ? atan2(ex, ez) : atan2(ox, oz); }                // de cara a la pared más cercana
+    }
+    if (!C[n]) n = anda ? 'camina' : 'quieto'; if (n !== 'trabaja' && n !== 'martilla') this.ritmo[i] = 1;
+    this.g[i] += vuelta(meta - this.g[i]) * (1 - exp(-(anda ? 16 : 9) * dt)); this._pose(i, l, n, false, anda, dt);
+  }
+  /** Cayó un palazo o un martillazo: el gesto se acomoda para pegar justo ahí, y de paso toma el compás del núcleo. */
+  _acorde(i) {
+    const c = this.esta[i] && this.lote[i].m.clips[this.clip[i]]; if (!c || c.golpe === undefined) return;
+    const T = c.n / c.fps, va = this.t - this.ultGolpe[i], falta = (((c.golpe - this.tc[i]) % T) + T) % T, d = falta > T / 2 ? falta - T : falta; this.ultGolpe[i] = this.t;
+    if (va > T * 0.6 && va < T * 1.7) this.ritmo[i] += (T / va - this.ritmo[i]) * 0.5;
+    if (abs(d) > T * 0.12) { this.fv[i] = this.mez[i] < 0.5 ? this.f0[i] : this.f1[i]; this.tm[i] = this.dm[i] = 0.1; } this.tc[i] += d;
+  }
+
   _mancha(l, x, y, z, g, ip, ir, a) {
     if (l.inf) return this.manchas.pon(x, y, z, g, 0.95, 0.95, 0, 0, 0.5 * a); if (l.m.clase === 'aerea') return;
-    const c = l.m.caja; this.manchas.pon(x, y, z, g, c[1][0] + 0.75, min(-c[0][2], c[1][2]) + 0.8, tan(ip), tan(ir), 0.8 * a);
+    // una pieza de artillería es puro caño y patas, y la bestia de la Comuna camina: por debajo se ve el piso y la mancha entera quedaría como un pozo
+    const c = l.m.caja, q = l.m.tipo, aire = q === 'art' ? 0.4 : q === 'bes' ? 0.55 : 0.8; this.manchas.pon(x, y, z, g, c[1][0] + 0.75, min(-c[0][2], c[1][2]) + 0.8, tan(ip), tan(ir), aire * a);
   }
   /** Copia la inclinación del terreno con cuatro apoyos. */
   _apoya(i, l, dt) {
@@ -208,7 +244,8 @@ export class Unidades {
     const r = { id: i, l, x: this.x[i], y: this.y[i], z: this.z[i], g: this.g[i], ga: this.g[i], ip: this.ip[i], ir: this.ir[i], t: 0, fv: this.mez[i] < 0.5 ? this.f0[i] : this.f1[i], tg: this.tg[i], alza: this.alza[i], sp: this.sp[i], sr: this.sr[i], cerca: this.cerca[i], s: i * 13 + this.t * 7 };
     this._cae(r, this.mata[i] ?? { fuerte: azar(r.s) < 0.3 }); this.mata[i] = null;
     if (!l.inf) {
-      r.piso = this.mapa.alto(r.x, r.z); const a = azar(r.s + 1) * 6.28, u = azar(r.s + 2);
+      r.piso = this.mapa.alto(r.x, r.z); if (m.clase === 'aerea') { r.vx = sin(r.g) * this.v[i] * 0.8; r.vz = cos(r.g) * this.v[i] * 0.8; r.vy = 0; r.vg = (azar(r.s + 7) - 0.5) * 3; }
+      const a = azar(r.s + 1) * 6.28, u = azar(r.s + 2);
       r.fp = (azar(r.s + 3) - 0.5) * 0.1; r.fr = (azar(r.s + 4) - 0.5) * 0.14; r.ftg = r.tg + (azar(r.s + 5) - 0.5) * 1.2;
       // la torreta del tanque a veces salta: cae torcida sobre el casco o al costado
       if (m.tipo === 'tan' && u < 0.6) { const lejos = u < 0.25, R = lejos ? 3.1 : 0.45; r.salto = { x: cos(a) * R, z: sin(a) * R, y: lejos ? 0.55 - m.torre[1] : 0.16, w: (azar(r.s + 6) < 0.5 ? -1 : 1) * (lejos ? 0.5 : 0.24), v: lejos ? 8.5 : 5 }; const q = r.salto; q.T = (q.v + Math.sqrt(q.v * q.v - 4 * 9 * q.y)) / 18; }
@@ -223,7 +260,7 @@ export class Unidades {
 
   /** Un vehículo le pasa por encima: atravesado se ve como dos tanques fundidos, así que se hunde ya. */
   _pisado(r) {
-    const P = this.P; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && (P.tipo[i] === 2 || P.tipo[i] === 3) && abs(P.x[i] - r.x) < 3 && abs(P.z[i] - r.z) < 3) return true; return false;
+    const P = this.P; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && PISA[P.tipo[i]] && abs(P.x[i] - r.x) < 3 && abs(P.z[i] - r.z) < 3) return true; return false;
   }
   _restos(dt) {
     let q = 0, n = 0; const vez = (this.vez = ((this.vez ?? 0) + 1) % 8);
@@ -233,8 +270,9 @@ export class Unidades {
       const hunde = max(0, r.t - dura) / SE_HUNDE; let y, w = min(1, r.t / 0.3);
       if (l.inf) { r.g += vuelta(r.ga - r.g) * (1 - exp(-7 * dt)); y = r.y - hunde * 0.7; }
       else {
-        if (m.clase === 'aerea') { r.vy = (r.vy ?? 0) - 14 * dt; r.y = max(r.piso - m.caja[0][1] - 0.35, r.y + r.vy * dt); } else r.hu = min(0.16, r.t * 0.6);
-        y = r.y - (r.hu ?? 0) - hunde * 3.4; r.sp = arrima(r.sp, r.fp, 5, dt); r.sr = arrima(r.sr, r.fr, 5, dt); r.alza = arrima(r.alza, -0.13, 4, dt); r.tg = arrima(r.tg, r.ftg, 2.5, dt);
+        // la nave cae girando para donde iba; cuando toca, Efectos la hace explotar otra vez
+        if (m.clase === 'aerea' && !r.toco) { r.vy -= 14 * dt; r.x += r.vx * dt; r.z += r.vz * dt; r.g += r.vg * dt; r.piso = this.mapa.alto(r.x, r.z); const p = r.piso - m.caja[0][1] - 0.35; r.y = max(p, r.y + r.vy * dt); if (r.y <= p) { r.toco = 1; this.alCaer?.(r.x, r.z); } } else if (m.clase !== 'aerea') r.hu = min(0.16, r.t * 0.6);
+        const cae = m.clase === 'aerea' && !r.toco; y = r.y - (r.hu ?? 0) - hunde * 3.4; r.sp = arrima(r.sp, cae ? -0.55 : r.fp, cae ? 2 : 5, dt); r.sr = arrima(r.sr, cae ? r.fr * 8 : r.fr, cae ? 2 : 5, dt); r.alza = arrima(r.alza, -0.13, 4, dt); r.tg = arrima(r.tg, r.ftg, 2.5, dt);
       }
       const k = this._donde(-1, r.x, y, r.z, l, r); if (k < 0) continue; if (k < 2 && !hunde && !l.inf) this._mancha(l, r.x, y, r.z, r.g, r.ip, r.ir, 1);
       const D = l.suma(k), o = l.o; this._matriz(D, o, r.x, y, r.z, r.g, r.ip, r.ir, l.esc);
@@ -274,14 +312,15 @@ export class Unidades {
 
   /* ------------------------------------------------------------------ para efectos y barras */
   /** Altura de los pies (o de la panza, si vuela), en el mundo. */
-  altura(i) { return this.esta[i] ? this.y[i] : this.mapa.alto(this.P.x[i], this.P.z[i]) + (TIPOS[this.P.tipo[i]] === 'nav' ? VUELO : 0); }
+  altura(i) { if (this.P.tipo[i] >= UNIDADES) return this.mapa.alto(this.P.x[i], this.P.z[i]); return this.esta[i] ? this.y[i] : this.mapa.alto(this.P.x[i], this.P.z[i]) + (TIPOS[this.P.tipo[i]] === 'nav' ? VUELO : 0); }
   /** Alto de lo que se dibuja, en metros: para poner la barra de vida encima. */
-  alto(i) { const l = this.lote[i] ?? this.lotes[this.P.bando[i]]?.[this.P.tipo[i]]; return l ? l.m.caja[1][1] * l.esc : 2; }
+  alto(i) { if (this.P.tipo[i] >= UNIDADES) return this.edificios?.alto?.(i) ?? 5; const l = this.lote[i] ?? this.lotes[this.P.bando[i]]?.[this.P.tipo[i]]; return l ? l.m.caja[1][1] * l.esc : 2; }
 
   /** Punta del arma, en el mundo. Vale también para el que acaba de caer. */
   boca(i, v) {
-    const P = this.P; if (!this.esta[i]) { const l = this.lotes[P.bando[i]]?.[P.tipo[i]]; if (!l) return v.set(P.x[i], this.mapa.alto(P.x[i], P.z[i]) + 1.8, P.z[i]); if (P.vivo[i]) this._nace(i, l); }
-    const l = this.lote[i] ?? this.lotes[P.bando[i]][P.tipo[i]], m = l.m; let x, y, z;
+    const P = this.P; if (P.tipo[i] >= UNIDADES) return this.edificios?.boca?.(i, v) ?? v.set(P.x[i], this.mapa.alto(P.x[i], P.z[i]) + this.alto(i) * 0.8, P.z[i]);
+    if (!this.esta[i]) { const l = this.lotes[P.bando[i]]?.[P.tipo[i]]; if (!l) return v.set(P.x[i], this.mapa.alto(P.x[i], P.z[i]) + 1.8, P.z[i]); if (P.vivo[i]) this._nace(i, l); }
+    const l = this.lote[i] ?? this.lotes[P.bando[i]][P.tipo[i]], m = l.m; let x, y, z; if (l.inf && !m.boca) return v.set(this.x[i], this.y[i] + 1.8, this.z[i]);
     if (l.inf) {
       const c = m.clips[azar(i * 3 + 1) < 0.45 && this.quieta[i] > 1.3 ? 'rodilla' : 'apunta'], D = m.D, o = (c.i * m.huesos + m.arma) * 8, [a, b, d] = m.boca, q0 = D[o], q1 = D[o + 1], q2 = D[o + 2], w = D[o + 3];
       const tx = 2 * (q1 * d - q2 * b), ty = 2 * (q2 * a - q0 * d), tz = 2 * (q0 * b - q1 * a); x = a + w * tx + q1 * tz - q2 * ty + D[o + 4]; y = b + w * ty + q2 * tx - q0 * tz + D[o + 5]; z = d + w * tz + q0 * ty - q1 * tx + D[o + 6];

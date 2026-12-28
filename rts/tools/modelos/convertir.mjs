@@ -17,43 +17,46 @@ import { acomodar, moldes, pesar } from './desplegar.mjs';
 import { Arbol, cerrarHoja, hornear, nuevaHoja } from './hornear.mjs';
 import { marca } from './marca.mjs';
 import { apoyo } from './apoyo.mjs';
+import { CUERPO, COSAS, PINTURAS, REPOSO, armar, ropa } from './obrero.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), SALIDA = path.resolve(AQUI, '../../public/unidades');
 export const TODAS = ['EFE', 'ASC', 'NRE', 'FCU', 'ZJP', 'NAS', 'SHD', 'HSN', 'APF', 'ZAL'];
-export const DE = { fus: 'asalto', at: 'antitanque', exp: 'explorador', tan: 'tanque', art: 'obus', nav: 'nave' };
+export const DE = { fus: 'asalto', at: 'antitanque', exp: 'explorador', tan: 'tanque', art: 'obus', nav: 'nave', bes: 'bestia', obr: 'obrero' };
 /** Triángulos de cerca y de lejos. */
 const LADO = 512;
-const META = { fus: [1400, 450], at: [1400, 450], exp: [5600, 1900], tan: [6000, 2200], art: [4200, 1500], nav: [4600, 1700] };
+const META = { fus: [1400, 450], at: [1400, 450], exp: [5600, 1900], tan: [6000, 2200], art: [4200, 1500], nav: [4600, 1700], bes: [6000, 2600], obr: [1900, 700] };
 
 const arg = process.argv.slice(2), op = (n) => { const i = arg.indexOf('--' + n); return i < 0 ? null : arg[i + 1] ?? true; };
 const facs = arg.filter((a) => TODAS.includes(a)), tipos = op('tipos')?.split(',') ?? Object.keys(DE), tmp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? os.tmpdir(), 'unidades-'));
 
 /* ------------------------------------------------------------------ poses */
 let _grabar;
-async function grabarSoldado(fac, cls) {
+async function grabarSoldado(fac, cls, reposo = null) {
   if (!_grabar) {
     const f = path.join(tmp, 'grabar.mjs');
     await esbuild.build({ entryPoints: [path.join(AQUI, 'grabar.mjs')], bundle: true, platform: 'node', format: 'esm', outfile: f, nodePaths: [path.resolve(AQUI, '../../node_modules')], logLevel: 'warning' });
-    _grabar = (await import(pathToFileURL(f))).grabar;
+    _grabar = await import(pathToFileURL(f));
   }
-  return _grabar(MODELOS, fac, cls);
+  return reposo ? _grabar.grabarObrero(MODELOS, fac, cls, reposo) : _grabar.grabar(MODELOS, fac, cls);
 }
 
 /** Partes de un vehículo: 0 tren de rodaje, 1 casco, 2 torreta, 3 cañón, 4 lo que retrocede. */
 function partes(M, P) {
   const de = (h, n) => { for (let i = h; i >= 0; i = M.huesos[i].p) if (M.huesos[i].n === n) return true; return false; };
-  return M.huesos.map((_, i) => (P.culata && de(i, P.culata) ? 4 : P.canon && de(i, P.canon) ? 3 : P.torre && de(i, P.torre) ? 2 : !P.casco || de(i, P.casco) ? 1 : 0));
+  const atras = [P.culata, ...(P.retros ?? [])].filter(Boolean);
+  return M.huesos.map((_, i) => (atras.some((n) => de(i, n)) ? 4 : P.canon && de(i, P.canon) ? 3 : P.torre && de(i, P.torre) ? 2 : !P.casco || de(i, P.casco) ? 1 : 0));
 }
 
 /** El clip de marcha del vehículo como cuadros de { q, t } por hueso; lo que mueve el juego (torreta, cañón, casco) queda en reposo. */
 function marcha(M, P, vuela) {
-  const c = M.clips.move, fijos = new Set([P.torre, P.canon, P.culata, P.casco].filter(Boolean)), quieto = (n) => fijos.has(n) || /^(tramo|cabeza|muzzle|boca_|mast|scan|optic)/.test(n);
+  const c = M.clips.move, fijos = new Set([P.torre, P.canon, P.culata, P.casco, ...(P.retros ?? [])].filter(Boolean)), quieto = (n) => fijos.has(n) || /^(tramo|cabeza|muzzle|boca_|mast|scan|optic)/.test(n);
   if (!c) return { L: [pose(M)], avance: 1 };
   const n = c.f - 1, paso = Math.max(1, Math.round(n / 32)), L = [];
   for (let f = 0; f < n; f += paso) L.push(pose(M, 'move', f, quieto));
   // metros por ciclo: giro de una rueda por su radio (en las aéreas el ciclo va por reloj)
   let a = 0; const i = c.q.indexOf(M.idx[P.rueda]);
   if (!vuela && i >= 0) { const m = c.q.length; for (let f = 0; f < n; f++) { let d = 0, l = 0, e = 0; for (let k = 0; k < 4; k++) { const x = c.Q[(f * m + i) * 4 + k], y = c.Q[((f + 1) * m + i) * 4 + k]; d += x * y; l += x * x; e += y * y; } a += 2 * Math.acos(Math.min(1, Math.abs(d) / Math.sqrt(l * e))); } a *= M.mundo[M.idx[P.rueda]].t[1]; }
+  if (P.paso) a = P.paso * n;                            // los que caminan: metros por cuadro del clip
   return { L, avance: vuela ? 1 : Math.max(0.05, a) };
 }
 /** Cuadros sueltos -> un solo arreglo, con giros vecinos del mismo lado. */
@@ -101,31 +104,32 @@ function texturas(tex, tono) {
 }
 
 async function unidad(fac, tipo, hoja) {
-  const M = leer(fac + '_' + DE[tipo]), inf = tipo === 'fus' || tipo === 'at', nav = tipo === 'nav', P = FACCIONES[fac].piezas[DE[tipo]] ?? {}, t0 = performance.now();
-  let G = soldar({ ...M, I: M.I[0] }), poses, clips, cab, dib, grupo; const entera = G;
-  const arr = M.huesos.map((_, i) => { for (let h = i; h >= 0; h = M.huesos[h].p) if (h === M.idx.chest) return 1; return 0; }), pt = inf ? arr : partes(M, P);
+  const obr = tipo === 'obr', M = leer(fac + '_' + (obr ? CUERPO[fac] ?? 'asalto' : DE[tipo])), inf = tipo === 'fus' || tipo === 'at' || obr, nav = tipo === 'nav', P = { ...FACCIONES[fac].piezas[DE[tipo]] }, t0 = performance.now(); if (P.paso) P.casco ??= 'body';
+  let G = soldar({ ...M, I: M.I[0] }), poses, clips, cab, dib, grupo, cosas = null; const viste = obr && ropa(M, fac); if (obr) { const A = armar(M, G); G = A.G; M.huesos = A.huesos; cosas = new Set(A.H); }
+  const entera = G;
+  const arr = M.huesos.map((_, i) => { if (cosas?.has(i)) return 1; for (let h = i; h >= 0; h = M.huesos[h].p) if (h === M.idx.chest) return 1; return 0; }), pt = inf ? arr : partes(M, P);
   if (inf) {
-    poses = await grabarSoldado(fac, DE[tipo]); clips = poses.clips;
-    dib = [clips.apunta.i, clips.rodilla.i, clips.corre.i, clips.corre.i + 12, clips.quieto.i, clips.muere.i + 38, clips.vuela.i + 38].map((f) => Array.from({ length: poses.huesos }, (_, h) => { const o = (f * poses.huesos + h) * 7; return { q: poses.datos.subarray(o, o + 4), t: poses.datos.subarray(o + 4, o + 7) }; }));
+    poses = await grabarSoldado(fac, obr ? CUERPO[fac] ?? 'asalto' : DE[tipo], obr ? REPOSO : null); clips = poses.clips;
+    dib = (obr ? [clips.quieto.i, clips.camina.i + 5, clips.corre.i + 12, clips.carga_c.i, clips.carga_h.i, clips.carga_l.i + 8, clips.trabaja.i + 6, clips.trabaja.i + 20, clips.martilla.i, clips.martilla.i + 12, clips.muere.i + 38, clips.vuela.i + 38] : [clips.apunta.i, clips.rodilla.i, clips.corre.i, clips.corre.i + 12, clips.quieto.i, clips.muere.i + 38, clips.vuela.i + 38]).map((f) => Array.from({ length: poses.huesos }, (_, h) => { const o = (f * poses.huesos + h) * 7; return { q: poses.datos.subarray(o, o + 4), t: poses.datos.subarray(o + 4, o + 7) }; }));
     cab = { clase: 'infanteria', partes: arr, clips, boca: poses.boca, arma: M.idx.gun };
   } else {
     const { L, avance } = marcha(M, P, nav), piv = (h) => (h ? M.mundo[M.idx[h]].t : [0, 0, 0]), punto = (p) => { if (typeof p === 'string') return M.mundo[M.idx[p]].t; const b = M.mundo[M.idx[p[0]]], v = qGira(b.q, p.slice(1)); return v.map((x, k) => x + b.t[k]); };
     poses = { huesos: M.huesos.length, datos: cinta(L) }; clips = { marcha: { i: 0, n: L.length, fps: 24, ciclo: true, avance } };
     dib = [0, 0.25, 0.5, 0.75].map((k) => L[Math.floor(k * L.length)]); grupo = (t) => (pt[G.H[G.I[t * 3] * 2]] >= 2 ? 1 : 0);
-    cab = { clase: nav ? 'aerea' : 'vehiculo', partes: pt, clips, torre: piv(P.torre), canon: piv(P.canon), casco: piv(P.casco), alza: P.alza ?? 0, retro: P.retro ?? 0.42, resorte: P.resorte ?? [55, 7, 1], bocas: (P.boca ?? []).map(punto), pods: (P.pods ?? []).map(punto), gira: !!P.torre, apoyo: tipo === 'tan' || tipo === 'exp' ? apoyo(M, pt) : null };
+    cab = { clase: nav ? 'aerea' : 'vehiculo', partes: pt, clips, torre: piv(P.torre), canon: piv(P.canon), casco: piv(P.casco), alza: P.alza ?? 0, retro: P.retro ?? 0.42, resorte: P.resorte ?? [55, 7, 1], bocas: (P.boca ?? []).map(punto), pods: (P.pods ?? []).map(punto), gira: !!P.torre, apoyo: tipo === 'tan' || tipo === 'exp' || (tipo === 'bes' && P.rueda) ? apoyo(M, pt) : null };
   }
   const antes = G.I.length / 3, ver = (g, cuenta) => visibles(g, dib.map((Z) => posar(g, Z)), grupo && ((t) => (pt[g.H[g.I[t * 3] * 2]] >= 2 ? 1 : 0)), { cuenta }); G = usar(G, ver(G));
-  const visto = G.I.length / 3, N = [], caja = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]; G.P.forEach((v, i) => { caja[0][i % 3] = Math.min(caja[0][i % 3], v); caja[1][i % 3] = Math.max(caja[1][i % 3], v); });
+  const visto = G.I.length / 3, N = [], caja = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]; G.P.forEach((v, i) => { if (cosas?.has(G.H[Math.floor(i / 3) * 2])) return; caja[0][i % 3] = Math.min(caja[0][i % 3], v); caja[1][i % 3] = Math.max(caja[1][i % 3], v); });
   const T = hoja && texturas(M.tex, inf ? FACCIONES[fac].soldado.tono : [1, 1, 1]), arbol = hoja && new Arbol(entera.P, entera.I), dato = [];
   // qué piezas se pintan entre sí: en los vehículos, cada hueso lo suyo; en los soldados, el arma aparte y cada miembro por su lado
-  const miembro = M.huesos.map((h, i) => (!inf ? i : /gun|carg/.test(h.n) ? 1 : /^(ua|la)R/.test(h.n) ? 2 : /^(ua|la)L/.test(h.n) ? 3 : /R$/.test(h.n) ? 4 : /L$/.test(h.n) ? 5 : 0));
+  const miembro = M.huesos.map((h, i) => (!inf || cosas?.has(i) ? i + (inf ? 10 : 0) : /gun|carg/.test(h.n) ? 1 : /^(ua|la)R/.test(h.n) ? 2 : /^(ua|la)L/.test(h.n) ? 3 : /R$/.test(h.n) ? 4 : /L$/.test(h.n) ? 5 : 0));
   META[tipo].forEach((m, k) => {
     const R = reducir(entera, Math.min(m, visto), ver, { minimo: k ? 0.0012 : 0.0002 }), [x0, y0, w, h] = (LUGAR[tipo] ?? ENTERA)[k]; let area = 0; const areas = []; for (let t = 0; t < R.I.length; t += 3) { const [a, b, c] = R.I.subarray(t, t + 3), e = [0, 1, 2].map((q) => R.P[b * 3 + q] - R.P[a * 3 + q]), f = [0, 1, 2].map((q) => R.P[c * 3 + q] - R.P[a * 3 + q]); areas.push(Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]) / 2); area += areas.at(-1); }
     const celda = Math.sqrt(area / (w * h * 0.6)), Ms = moldes(R, celda, celda * Math.min(w * 0.5, h * 0.9));
     // más puntos de textura para lo que se ve desde la altura del juego
     const ve = new Float64Array(areas.length), D3 = inf ? dib : [dib[0]], nv = 8 * 2 * D3.length; visibles(R, D3.map((Z) => posar(R, Z)), inf ? undefined : (t) => (pt[R.H[R.I[t * 3] * 2]] >= 2 ? 1 : 0), { alturas: [38, 55], lados: 8, R: 360, cuenta: ve }); pesar(Ms, areas, (t) => ve[t] / nv / areas[t] / 0.42);
     const { escala, uv } = acomodar(Ms, { x0, y0, w, h }, 1), V = ordenar(vestir(R, uv, inf ? 62 : 40));
-    if (hoja) { const f = hornear(hoja, V, entera, arbol, T, { alcance: (inf ? 0.03 : 0.1) * (k ? 1.7 : 1), rincon: inf ? 0.3 : 1.1, grupo: (b) => miembro[b], marca: marca(tipo, M, pt, caja, P), fuerzaRincon: inf ? 0.75 : 0.85 }); dato.push(`${Ms.length} moldes, ${escala | 0} p/m, falla ${(f * 100).toFixed(1)} %`); }
+    if (hoja) { const f = hornear(hoja, V, entera, arbol, T, { alcance: (inf ? 0.03 : 0.1) * (k ? 1.7 : 1), rincon: inf ? 0.3 : 1.1, grupo: (b) => miembro[b], marca: marca(tipo, M, pt, caja, P), fuerzaRincon: inf ? 0.75 : 0.85, mats: obr ? [{ ...T, retoca: viste }, ...PINTURAS.slice(1)] : [] }); dato.push(`${Ms.length} moldes, ${escala | 0} p/m, falla ${(f * 100).toFixed(1)} %`); }
     for (let i = 0; i < V.U.length; i++) V.U[i] /= LADO; N.push(V);
   });
   const peso = guardar(fac + '_' + tipo, { fac, tipo, tex: fac + '_' + ({ fus: 'inf', at: 'inf' }[tipo] ?? tipo), caja: caja.map((c) => c.map((v) => +v.toFixed(3))), ...cab }, N, poses);

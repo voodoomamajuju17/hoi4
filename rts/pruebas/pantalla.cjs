@@ -1,10 +1,11 @@
 /**
  * Juega el juego terminado (dist/) con mouse y teclado de verdad, y mira que no falle nada.
- *   node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs [carpeta de capturas] [--rapida | --rendimiento] [--calidad=baja|media|alta]
- * --rapida saltea la prueba de rendimiento; --rendimiento corre sólo esa. Sin placa los cuadros por segundo no dicen nada, pero sí valen los dibujos, los triángulos y las imágenes.
+ *   node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs [carpeta de capturas] [--partida] [--arenero] [--rendimiento] [--marco] [--calidad=baja|media|alta]
+ * Sin nombrar ninguna corre las cuatro partes: la partida con base, el arenero, la prueba de rendimiento y el juego adentro de un marco cerrado, sin red ni memoria.
+ * Sin placa los cuadros por segundo no dicen nada, pero sí valen los dibujos, los triángulos y las imágenes.
  */
 const { chromium } = require('playwright'), http = require('node:http'), fs = require('node:fs'), path = require('node:path');
-const DIST = path.resolve(__dirname, '../dist'), SALE = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('-')) ?? '/tmp/rts-pantalla'), RAPIDA = process.argv.includes('--rapida'), SOLO = process.argv.includes('--rendimiento'), CAL = process.argv.find((a) => a.startsWith('--calidad='))?.slice(10) ?? 'media';
+const DIST = path.resolve(__dirname, '../dist'), SALE = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('-')) ?? '/tmp/rts-pantalla'), PARTES = ['partida', 'arenero', 'rendimiento', 'marco'].filter((k, _, L) => process.argv.includes('--' + k) || !L.some((q) => process.argv.includes('--' + q))), va = (k) => PARTES.includes(k), CAL = process.argv.find((a) => a.startsWith('--calidad='))?.slice(10) ?? 'media';
 const TOPE = { dibujos: 150, triangulos: 1.3e6 }, MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 let bien = 0, mal = 0; const dice = (si, que, extra = '') => { si ? bien++ : mal++; console.log(`${si ? '  bien' : '  MAL '}  ${que}${extra !== '' ? '  (' + extra + ')' : ''}`); return si; };
 
@@ -14,7 +15,7 @@ let bien = 0, mal = 0; const dice = (si, que, extra = '') => { si ? bien++ : mal
   await new Promise((ok) => s.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${s.address().port}/`, nav = await chromium.launch();
   try {
     const p = await (await nav.newContext({ viewport: { width: 1920, height: 1080 } })).newPage(), quejas = [], afuera = [], maximo = { dibujos: 0, triangulos: 0 }; p.setDefaultTimeout(180000);   // sin placa, un cuadro con mucho humo tarda segundos, y un clic espera varios
-    if (CAL) await p.addInitScript((c) => { if (!localStorage.getItem('mag2100.rts.calidad')) localStorage.setItem('mag2100.rts.calidad', c); }, CAL);   // sin placa el juego elegiría baja
+    if (CAL) await p.addInitScript((c) => { try { if (!localStorage.getItem('mag2100.rts.calidad')) localStorage.setItem('mag2100.rts.calidad', c); } catch { /* una página en blanco no guarda */ } }, CAL);   // sin placa el juego elegiría baja
     p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|GL Driver Message/i.test(m.text())) quejas.push(m.text().slice(0, 400)); }); p.on('pageerror', (e) => quejas.push(e.stack ?? String(e)));
     p.on('request', (r) => { if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url())) afuera.push(r.url()); }); p.on('response', (r) => { if (r.status() >= 400) quejas.push(r.status() + ' ' + r.url()); });
     const ve = (f, a) => p.evaluate(f, a), cuadros = (n = 2) => ve((n) => new Promise((k) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : k()); f(); }), n);
@@ -26,14 +27,16 @@ let bien = 0, mal = 0; const dice = (si, que, extra = '') => { si ? bien++ : mal
     const mira = (x, z, dist) => ve(([x, z, dist]) => arenero.camara.va(x, z, { ya: true, dist }), [x, z, dist]);
     /** Medio de la pelea (o de toda la tropa, si nadie tira). */
     const pelea = () => ve(() => { const P = arenero.j.P, m = [0, 0, 0], t = [0, 0, 0]; for (let i = 0; i < P.tope; i++) if (P.vivo[i]) for (const v of P.estado[i] === 2 ? [m, t] : [t]) { v[0] += P.x[i]; v[1] += P.z[i]; v[2]++; } const v = m[2] ? m : t; return { x: v[0] / v[2], z: v[1] / v[2], n: m[2] }; });
-    const empieza = async (tam) => { await p.waitForSelector('.velo[data-v=inicio]:not([hidden])'); if (tam) await p.click(`[data-v=inicio] [data-op=tamano] [data-v="${tam}"]`); await p.click('[data-v=inicio] [data-a=partida]'); await p.waitForFunction(() => arenero.j?.op && !arenero.hud.abierto, null, { timeout: 180000 }); };
+    const empieza = async (tam) => { await p.waitForSelector('.velo[data-v=inicio]:not([hidden])'); await p.click(`[data-v=inicio] [data-op=juego] [data-v=${tam ? 'arenero' : 'base'}]`); if (tam) await p.click(`[data-v=inicio] [data-op=tamano] [data-v="${tam}"]`); else await p.click('[data-v=inicio] [data-op=nivel] [data-v="1"]'); await p.click('[data-v=inicio] [data-a=partida]'); await p.waitForFunction(() => arenero.j?.op && !arenero.hud.abierto, null, { timeout: 180000 }); };
     // three sube cada malla recién cuando entra en cuadro: para comparar dos momentos hay que llegar al mismo segundo de batalla y haber mirado lo mismo
     const recorre = async () => { await ve(() => { const a = arenero; a.vuelve = { ...a.camara.foco, dist: a.camara.dist }; while (a.j.P.t < 8) a.corre(0.05); }); for (const x of [-200, 0, 200]) for (const z of [-200, 0, 200]) { await ve(([x, z]) => arenero.camara.va(x, z, { dist: 160 }), [x, z]); await corre(0.5); await cuadros(1); } for (const b of [0, 1]) { await ve((b) => { const a = arenero, i = a.j.P.lista[b][0]; a.camara.va(a.j.P.x[i], a.j.P.z[i], { dist: 40 }); }, b); await corre(0.5); await cuadros(1); } await ve(() => { const { x, z, dist } = arenero.vuelve; arenero.camara.va(x, z, { dist }); }); };
     const memoria = () => ve(() => { const { motor: m } = arenero, i = m.renderer.info; let caidos = 0; for (const s of arenero.terreno.plantas.arboles) for (const c of s.cosas) if (c.caido) caidos++; return { escena: m.escena.children.length, geometrias: i.memory.geometries, texturas: i.memory.textures, programas: i.programs.length, restos: arenero.j.unidades.restos.length, caidos }; });
 
     console.log('Inicio'); const t0 = Date.now(); await p.goto(base); await p.waitForSelector('.velo[data-v=inicio]:not([hidden])'); const t1 = Date.now() - t0; await ve(() => arenero.lista); dice(true, 'abre', `inicio a los ${t1} ms, todo cargado a los ${Date.now() - t0} ms`); await foto('1-inicio');
 
-    if (!SOLO) {
+    if (va('partida')) await require('./pantalla-partida.cjs')({ p, ve, cuadros, corre, mide, foto, px, mira, empieza, memoria, dice, maximo });
+
+    if (va('arenero')) {
     console.log('Despliegue'); await empieza(60); await ve(() => { arenero.motor.escalaAuto = false; }); await foto('2-despliegue'); await p.keyboard.press('p');
     const d = await ve(() => { const P = arenero.j.P, r = [0, 1].map((b) => { let lejos = 0, mira = 0, n = 0; const c = arenero.mapa.bases[b]; for (let i = 0; i < P.tope; i++) if (P.bando[i] === b) { n++; lejos = Math.max(lejos, Math.hypot(P.x[i] - c.x, P.z[i] - c.z)); mira += Math.sin(P.giro[i]) * (b ? -1 : 1); } return { n, lejos: Math.round(lejos), mira: mira / n }; }); return r; });
     dice(d.every((q) => q.n === 60), '60 por bando', d.map((q) => q.n)); dice(d.every((q) => q.lejos < 90) && d[0].mira > 0.9, 'en su meseta, y la propia mirando al enemigo', `la más alejada, a ${d.map((q) => q.lejos)} m`);
@@ -78,13 +81,15 @@ let bien = 0, mal = 0; const dice = (si, que, extra = '') => { si ? bien++ : mal
     await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.click(`[data-v=menu] [data-op=calidad] [data-v=${CAL}]`); await p.click('[data-v=menu] [data-a=inicio]');
     }
 
-    if (!RAPIDA) {
+    if (va('rendimiento')) {
       console.log('Prueba de rendimiento');
       // sin placa va un cuadro cada tanto, y en 43 s de reloj la batalla casi no avanza. Acá el reloj de la prueba sigue al de la batalla, como en una PC que va a tiempo, y termina por ése (si no, los cuadros que pasan mientras se saca la foto se la comen): de a 2 s de juego, con cuadros dibujados en el medio
       let pico = 0; const alDia = () => ve(() => { const h = arenero.hud, r = h.prueba, P = arenero.j.P; if (r && !r.listo) { if (arenero.desde === undefined) { arenero.desde = P.t; Object.defineProperty(r, 'listo', { get() { return this.t >= this.dura && P.t - arenero.desde - 3 >= this.dura; } }); } h.prueba = null; arenero.corre(2, 0.05); h.prueba = r; r.antes = 0; r.t = Math.min(r.dura - 0.01, P.t - arenero.desde - 3); } let n = 0; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && P.estado[i] === 2) n++; return n; }).then((n) => { pico = Math.max(pico, n); }); await p.waitForSelector('.velo[data-v=inicio]:not([hidden])'); await p.click('[data-v=inicio] [data-a=prueba]'); await p.waitForFunction(() => arenero.hud.prueba, null, { timeout: 180000 }); while (await ve(() => arenero.hud.prueba?.t < 20)) { await alDia(); await cuadros(1); } await foto('13-prueba'); for (let k = 0; k < 120 && !(await p.isVisible('.velo[data-v=resultado]')); k++) { await alDia(); await cuadros(1); await mide(); }
       const pelean = await ve(() => arenero.j.P.cuantas[0] + arenero.j.P.cuantas[1]); dice(pelean < 150 && pico > 50, 'la prueba mide una pelea y no sólo la marcha', `hasta ${pico} peleando a la vez; quedan ${pelean} de 200 a los ${await ve(() => Math.round(arenero.j.P.t))} s de batalla`);
       const t = await p.inputValue('[data-v=resultado] textarea'); dice(/Promedio: .+cuadros/.test(t) && t.includes(`Unidades: 200 al empezar, ${pelean} al terminar`), 'llega al resultado, y cuenta las que quedaron de verdad'); console.log(t.replace(/^/gm, '    ')); await foto('14-resultado'); await p.click('[data-v=resultado] [data-a=inicio]'); await p.waitForSelector('.velo[data-v=inicio]:not([hidden])');
     }
+
+    if (va('marco')) { await p.goto('about:blank'); await require('./pantalla-marco.cjs')({ nav, base, foto: (q, n) => q.screenshot({ path: path.join(SALE, n + '.png') }), dice }); }   // la otra página sigue dibujando atrás: sin placa, le saca toda la máquina a ésta
 
     console.log('Cuentas'); dice(maximo.dibujos <= TOPE.dibujos, 'dibujos por cuadro', `${maximo.dibujos} de ${TOPE.dibujos}`); dice(maximo.triangulos <= TOPE.triangulos, 'triángulos por cuadro', `${(maximo.triangulos / 1e6).toFixed(2)} de ${TOPE.triangulos / 1e6} millones`);
     dice(!afuera.length, 'nada por red', afuera.slice(0, 3)); dice(!quejas.length, 'consola limpia', quejas.slice(0, 5).join(' | '));

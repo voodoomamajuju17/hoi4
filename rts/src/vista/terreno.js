@@ -13,11 +13,15 @@ export class Terreno {
     this.suelo = new Suelo(motor, mapa, { hojas });
     this.plantas = new Plantas(motor, mapa, this.suelo.U.tDetalle, this.suelo.U);
     this.obras = new Obras(motor, mapa, this.suelo.U.tDetalle, this.suelo.U);
+    Object.assign(motor.U, { tDetalle: this.suelo.U.tDetalle, tNubes: this.suelo.U.tNubes });   // para lo que se dibuja aparte y tiene que verse del mismo campo (vista/campos.js)
     const antes = motor.alCalidad; motor.alCalidad = (c) => { antes?.(c); this.suelo.calidad(c); };
   }
 
   /** Vehículo que pasa: voltea los árboles sueltos que toca (el monte es de paso cerrado). Devuelve cuántos cayeron. */
   voltea(x, z, radio = 2, dx = 0, dz = 1) { return this.plantas.voltea(x, z, radio, dx, dz); }
+
+  /** Se ponen los cimientos de algo: saca las matas, los pastos y los árboles de abajo. `lado`: en metros. */
+  despeja(x, z, lado) { return this.plantas.despeja(x, z, lado / 2 + 0.8); }
 
   /** Deja el campo como al empezar. */
   levanta() { this.plantas.levanta(); }

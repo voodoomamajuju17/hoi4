@@ -15,7 +15,7 @@ function juega(nivel, como, s) {
   for (const b of [0, 1]) despliega(P, b, reparto(N)); P.computadora(1, { nivel }); let desde = 0;
   while (!P.fin && P.t < 600) {
     if (P.n % 20 === 0) persona[como](P, [...P.lista[0].subarray(0, P.cuantas[0])], m); P.paso(); if (!desde && P.eventos.some((e) => e.q === 'tiro')) desde = P.t; P.eventos.length = 0;
-    if (desde && P.t - desde > 10 && P.n % 10 === 0) for (let k = 0; k < P.cuantas[0]; k++) { const i = P.lista[0][k]; if (P.blanco[i] < 0) continue; ocio.todo++; if (P.estado[i] !== 2 && (P.modo[i] === 0 || P.modo[i] === 3)) ocio.mira++; }
+    if (desde && P.t - desde > 10 && P.n % 10 === 0) for (let k = 0; k < P.cuantas[0]; k++) { const i = P.lista[0][k]; if (P.blanco[i] < 0) continue; ocio.todo++; if (P.estado[i] !== 2 && (P.marcha[i] === 0 || P.marcha[i] === 3)) ocio.mira++; }
   }
   return P.fin?.gana === 0;
 }

@@ -41,7 +41,7 @@ export function formar(nav, P, ids, metas, dx, dz, parados) {
   const reparte = (quienes, L, m) => {
     if (!quienes.length) return; const cual = quienes.slice();
     // el más pesado adelante; después se cambian de a dos mientras se crucen menos
-    const orden = [3, 2, 4]; if (L.length && F.clase[P.tipo[ids[cual[0]]]] === 1) { cual.sort((a, b) => orden.indexOf(P.tipo[ids[a]]) - orden.indexOf(P.tipo[ids[b]]) || a - b); L.sort((a, b) => b.u - a.u || a.v - b.v); }
+    const orden = [7, 3, 2, 4]; if (L.length && F.clase[P.tipo[ids[cual[0]]]] === 1) { cual.sort((a, b) => orden.indexOf(P.tipo[ids[a]]) - orden.indexOf(P.tipo[ids[b]]) || a - b); L.sort((a, b) => b.u - a.u || a.v - b.v); }
     for (let v = 0, cambio = true; v < 6 && cambio; v++) {
       cambio = false;
       for (let a = 0; a < cual.length; a++) for (let b = a + 1; b < cual.length; b++) {

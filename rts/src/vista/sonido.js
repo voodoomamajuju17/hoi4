@@ -7,11 +7,12 @@
  *   for (const e of P.eventos) sonido.evento(e, camara);
  *   sonido.actualiza(dt, P, camara, seleccion);   // cada cuadro: motores, viento y batalla de fondo
  *   sonido.ui('mover');                     // contesta la tropa elegida, con el tono de su bando y tipo
+ *   sonido.no(P.no);                        // por qué no se pudo: falta plata, falta lugar o no va
  *
  * Con muchas armas a la vez cada familia tiene su cupo: suena lo más cercano, y lo que sobra alimenta un fondo de
  * batalla. Así 400 armas crecen en densidad y no en volumen.
  */
-import { TIPOS, PROYECTIL, UNI } from '../nucleo/datos.js';
+import { TIPOS, UNIDADES, PROYECTIL, F } from '../nucleo/datos.js';
 import { limiterCurve } from '../../../shooter/src/audio/dsp.js';
 import { hornea } from './son/recetas.js';
 export { FRASES, frase } from './son/frases.js';
@@ -20,12 +21,25 @@ export { FRASES, frase } from './son/frases.js';
 const FAMILIAS = {
   fusil: { cupo: 9, cada: 0.026, db: -12, junta: 5 }, ametralla: { cupo: 7, cada: 0.034, db: -11.5, junta: 4 }, canon: { cupo: 6, cada: 0.045, db: -4, junta: 3 },
   cohete: { cupo: 5, cada: 0.06, db: -9, junta: 3 }, reviento: { cupo: 5, cada: 0.05, db: -6.5, junta: 3 }, chapazo: { cupo: 5, cada: 0.05, db: -9, junta: 3 }, terrazo: { cupo: 4, cada: 0.06, db: -10, junta: 3 },
+  // el trabajo: muy bajo y sólo de cerca (`desde`), para que la base se oiga viva sin que nadie la escuche
+  pala: { cupo: 2, cada: 0.2, db: -29, junta: 1, desde: 0.5 }, martillo: { cupo: 3, cada: 0.17, db: -29, junta: 1, desde: 0.5 }, bulto: { cupo: 2, cada: 0.3, db: -28, junta: 1, desde: 0.5 }, cimiento: { cupo: 2, cada: 0.4, db: -15, junta: 2 },
+  pared: { cupo: 5, cada: 0.06, db: -11, junta: 3 }, derrumbe: { cupo: 3, cada: 0.2, db: -3, junta: 2 }, centro: { cupo: 1, cada: 1, db: 5, junta: 9 },
   ping: { cupo: 4, cada: 0.08, db: -21, junta: 3 }, pica: { cupo: 3, cada: 0.1, db: -23, junta: 3 }, explota: { cupo: 5, cada: 0.07, db: 0, junta: 2 }, cae: { cupo: 3, cada: 0.12, db: -19, junta: 2 },
 };
 const CAPAS = { r_viento: -28, r_batalla: -5, r_tanque: -18, r_explorador: -20, r_tropa: -27 };      // rondas y su nivel a pleno
-const AVISOS = { atacan: 9, perdida: 2.5, llega: 4, nohaypaso: 1 };                                     // cada cuántos segundos se repite uno
-const ALIAS = { seleccionar: 'elige', seleccion: 'elige', clic: 'boton', click: 'boton', nohaypaso: 'error', ataque: 'atacar', alerta: 'atacan', gana: 'victoria', pierde: 'derrota', avanzar: 'atacar', parar: 'orden', guardia: 'orden', dispersar: 'orden' };
-const UI_DB = { boton: -20, grupo: -15, error: -15, orden: -15, llega: -17, galon: -13, atacan: -8, perdida: -9, victoria: -6, derrota: -6, radio: -11 };
+/** Cada cuántos segundos, como mínimo, se repite cada aviso. */
+const AVISOS = { atacan: 9, perdida: 2.5, llega: 4, nohaypaso: 1, base: 12, obreros: 12, cupo: 20, plata: 0.8, agotado: 6, sintrabajo: 20, lista: 5, levantado: 2.5, mejora: 1, etapa: 1, pueblo: 1, perdido: 1, dominio: 8, campana: 1.5 };
+/** Los que se pisan entre sí: si acaba de sonar uno, el que sigue se calla. */
+const ALARMA = new Set(['atacan', 'perdida', 'base', 'obreros']);
+/** Los que bajan un poco la batalla mientras suenan. */
+const MANDA = new Set(['atacan', 'perdida', 'victoria', 'derrota', 'base', 'etapa', 'perdido', 'dominio', 'campana']);
+const ALIAS = {
+  seleccionar: 'elige', seleccion: 'elige', clic: 'boton', click: 'boton', nohaypaso: 'error', ataque: 'atacar', alerta: 'atacan', gana: 'victoria', pierde: 'derrota', avanzar: 'atacar', parar: 'orden', guardia: 'orden', dispersar: 'orden',
+  juntar: 'mover', ayudar: 'mover', construir: 'orden', reunion: 'orden', demoler: 'orden', producir: 'boton', cancelar: 'boton', encarga: 'boton', trueque: 'grupo', sale: 'lista', agotado: 'llega', sintrabajo: 'llega', c: 'plata', h: 'plata', l: 'plata',
+};
+const UI_DB = { boton: -20, grupo: -15, error: -15, orden: -15, llega: -17, galon: -13, atacan: -8, perdida: -9, victoria: -6, derrota: -6, radio: -11, plata: -14, cupo: -14, edificio: -16, levantado: -15, lista: -18, mejora: -13, etapa: -7, base: -8, obreros: -11, pueblo: -10, perdido: -9, campana: -11, dominio: -8 };
+/** Con qué radio habla cada tipo, y a qué velocidad: el obrero es un fusilero más finito; la bestia, un tanque más lento. */
+const RADIO = { fus: ['fus', 1], at: ['at', 1], exp: ['exp', 1], tan: ['tan', 1], art: ['tan', 1.1], nav: ['exp', 0.9], obr: ['fus', 1.18], bes: ['tan', 0.8] };
 const dB = (v) => 10 ** (v / 20), lim = (v, a, b) => Math.min(b, Math.max(a, v)), az = (a, b) => a + (b - a) * Math.random();
 
 export class Sonido {
@@ -69,7 +83,7 @@ export class Sonido {
     const l = this.M[id]; if (!l || !this._armado) return false;
     const F = FAMILIAS[f], V = this.voces[f], t = this.ctx.currentTime, cerca = this._cerca(x, z);
     V.densa = V.densa * Math.exp((V.ult - t) * 2) + 1; V.ult = t;
-    if (cerca < 0.035) return false;
+    if (cerca < (F.desde ?? 0.035)) return false;
     // lo que cae junto se reparte: nunca dos arranques pegados, que suenan a uno solo y más fuerte
     let cu = t + en + 0.004; if (cu < V.prox) cu = V.prox; if (cu - t - en > 0.14) { this._sobra += cerca; return false; }
     const vale = cerca * dB(F.db + db) * Math.max(0.66, (1 + V.densa / F.junta) ** -0.2); let v = null, menos = null;
@@ -88,41 +102,59 @@ export class Sonido {
     if (!this._armado) return; this._escucha(camara); const P = this.P;
     if (e.q === 'tiro') {
       const tipo = P ? TIPOS[P.tipo[e.de]] : this._adivina(e), fac = P?.bandos?.[P.bando[e.de]]?.fac === 'ASC' ? 'ASC' : 'EFE', T = e.vuela > 0 ? e.vuela : Math.hypot(e.x1 - e.x0, e.z1 - e.z0) / (PROYECTIL[e.arma]?.v ?? 200);
-      const chapa = P && e.a >= 0 ? UNI[TIPOS[P.tipo[e.a]]]?.bl !== 'inf' : e.arma !== 'bala';
-      if (e.arma === 'bala' || e.arma === 'antiaereo') { const f = tipo === 'exp' ? 'ametralla' : 'fusil'; this._suena(f, `${f}_${fac}`, e.x0, e.z0); if (Math.random() < 0.4) this._suena(chapa ? 'ping' : 'pica', chapa ? 'ping' : 'pica', e.x1, e.z1, { en: T }); }
-      else if (e.arma === 'cohete') { this._suena('cohete', 'cohete', e.x0, e.z0); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T }); }
-      else { this._suena('canon', `canon_${fac}`, e.x0, e.z0, { tono: e.arma === 'explosivo' ? 0.82 : 1 }); this._suena(chapa ? 'chapazo' : 'terrazo', chapa ? 'chapazo' : 'terrazo', e.x1, e.z1, { en: T }); }
+      const ta = P && e.a >= 0 ? P.tipo[e.a] : -1, casa = ta >= UNIDADES, chapa = ta >= 0 ? !F.inf[ta] : e.arma !== 'bala', golpe = casa ? 'pared' : chapa ? 'chapazo' : 'terrazo';
+      if (e.arma === 'bala' || e.arma === 'antiaereo') { const f = tipo === 'fus' ? 'fusil' : 'ametralla', b = chapa && !casa ? 'ping' : 'pica'; this._suena(f, `${f}_${fac}`, e.x0, e.z0); if (Math.random() < 0.4) this._suena(b, b, e.x1, e.z1, { en: T }); }
+      else if (e.arma === 'cohete') { this._suena('cohete', 'cohete', e.x0, e.z0); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T }); if (casa) this._suena('pared', 'pared', e.x1, e.z1, { en: T + 0.03, db: -5 }); }
+      else if (e.arma === 'explosivo' || e.arma === 'demoledor') {                                       // artillería, Centro y bestia: salen más graves que un tanque y lo que llega revienta
+        const bes = e.arma === 'demoledor'; this._suena('canon', `canon_${fac}`, e.x0, e.z0, { tono: bes ? 0.62 : 0.76, db: bes ? 2.5 : 0 }); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T, tono: 0.78, db: 1 }); this._suena(casa ? 'pared' : 'terrazo', casa ? 'pared' : 'terrazo', e.x1, e.z1, { en: T + 0.02, tono: 0.85 }); }
+      else { this._suena('canon', `canon_${fac}`, e.x0, e.z0, { tono: tipo === 'canon' ? 0.86 : 1 }); this._suena(golpe, golpe, e.x1, e.z1, { en: T }); }
     } else if (e.q === 'muere') {
-      const t = TIPOS[e.tipo] ?? e.tipo, fac = P?.bandos?.[e.bando]?.fac === 'ASC' ? 'ASC' : 'EFE';
-      if (UNI[t]?.bl === 'inf') this._suena('cae', `cae_${fac}`, e.x, e.z); else this._suena('explota', 'explota', e.x, e.z, { db: t === 'exp' ? -3 : 0, tono: t === 'exp' ? 1.16 : 1 });
-    } else if (e.q === 'aviso') { if (e.bando === this.bando) this.aviso(e.clase); }
+      const k = typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo), t = TIPOS[k], fac = P?.bandos?.[e.bando]?.fac === 'ASC' ? 'ASC' : 'EFE';
+      if (k >= UNIDADES) this._cae(t, e.x, e.z); else if (t === 'nav') { this._suena('explota', 'explota', e.x, e.z, { db: -6, tono: 1.25 }); this._suena('explota', 'explota', e.x, e.z, { en: 1.34, tono: 0.95 }); }     // revienta arriba y otra vez cuando toca el piso
+      else if (F.inf[k]) this._suena('cae', `cae_${fac}`, e.x, e.z); else this._suena('explota', 'explota', e.x, e.z, t === 'exp' ? { db: -3, tono: 1.16 } : t === 'bes' ? { db: 2, tono: 0.72 } : {});
+    } else if (e.q === 'golpea') { const j = P?.campoDe_?.[e.id], q = P?.oficio?.[e.id] === 2 || P?.campos?.[j]?.k === 'h' ? 'martillo' : 'pala'; if (Math.random() < 0.7) this._suena(q, q, e.x, e.z, { tono: az(0.9, 1.1), db: az(-3, 0) }); }
+    else if (e.q === 'descarga') { if (e.bando === this.bando) this._suena('bulto', 'bulto', e.x, e.z, { tono: az(0.92, 1.08) }); }
+    else if (e.q === 'cimientos') this._suena('cimiento', 'cimiento', e.x, e.z);
+    else if (e.q === 'levantado') { if (e.bando === this.bando) this.aviso('levantado'); }
+    else if (e.q === 'sale') { if (e.bando === this.bando) { if (e.tipo === 'bes') this.aviso('mejora'); else if (e.tipo === 'obr') this.aviso('lista', 9, -6); else this.aviso('lista'); } }   // obreros salen toda la partida: apenas se oyen
+    else if (e.q === 'etapa' || e.q === 'mejora') { if (e.bando === this.bando) this.aviso(e.q); }
+    else if (e.q === 'pueblo') { if (e.bando === this.bando) this.aviso('pueblo'); else if (e.antes === this.bando) this.aviso('perdido'); }
+    else if (e.q === 'aviso') { if (e.bando === this.bando) this.aviso(e.corta ? 'llega' : e.clase); }
     else if (e.q === 'galon') { if (P?.bando?.[e.id] === this.bando) this.aviso('galon', 3); }
+  }
+  /** Un edificio que se viene abajo. El Centro se oye desde cualquier lado: con él se termina la batalla. */
+  _cae(t, x, z) {
+    if (t === 'centro') { const o = this._oido, d = Math.hypot(x - o.x, z - o.z), k = Math.min(1, 45 / (d + 1)); this._suena('centro', 'centro', o.x + (x - o.x) * k, o.z + (z - o.z) * k); return; }
+    const g = F.radio[TIPOS.indexOf(t)], def = t === 'nido' || t === 'canon'; this._suena('derrumbe', 'derrumbe', x, z, { db: g > 7 ? -1.5 : -3, tono: g > 7 ? 0.8 : g > 5 ? 0.92 : 1.1 }); if (g > 7 || def || t === 'arsenal') this._suena('explota', 'explota', x, z, { db: def ? -5 : -4, tono: def ? 1.05 : 0.86 });
   }
   /** Sin la partida a mano: quien tira balas dos veces en medio segundo es un explorador. */
   _adivina(e) { const t = this.ctx.currentTime, a = this._ultBala.get(e.de) ?? -9; this._ultBala.set(e.de, t); return e.arma === 'bala' && t - a < 0.5 ? 'exp' : 'fus'; }
   /** Aviso con espera propia, para que una emboscada no sea una sirena. */
-  aviso(clase, cada = AVISOS[clase] ?? 2) { if (!this._armado) return; const t = this.ctx.currentTime; if (t - (this._avisos[clase] ?? -99) < cada) return; this._avisos[clase] = t; if ((clase === 'atacan' || clase === 'perdida') && t - (this._ultAviso ?? -9) < 1.5) return; this.ui(clase); }
+  aviso(clase, cada = AVISOS[clase] ?? 2, db = 0) { if (!this._armado) return; const t = this.ctx.currentTime; if (t - (this._avisos[clase] ?? -99) < cada) return; this._avisos[clase] = t; if (ALARMA.has(clase) && t - (this._ultAviso ?? -9) < 1.5) return; this.ui(clase, null, db); }
+  /** Una orden que no se pudo, con la clave de `P.no`: falta plata, falta lugar para la gente, o cualquier otra cosa. */
+  no(por) { this.ui(por === 'c' || por === 'h' || por === 'l' ? 'plata' : por === 'cupo' ? 'cupo' : 'error'); }
 
   /* ---------- interfaz y radio ---------- */
   /**
-   * elige, mover, atacar, avanzar, parar, guardia, dispersar, boton, grupo, error, llega, galon, atacan, perdida, victoria, derrota.
+   * elige, mover, atacar, avanzar, parar, guardia, dispersar, juntar, ayudar, construir, reunion, producir, cancelar, trueque, campana, demoler, boton, grupo, error, plata, cupo, edificio,
+   * llega, galon, atacan, perdida, base, obreros, levantado, lista, mejora, etapa, pueblo, perdido, dominio, victoria, derrota. Con un edificio elegido, `elige` suena a edificio.
    * Las órdenes suenan con la voz de radio de lo elegido; `de` = { fac, tipo } la fija a mano.
    */
-  ui(nombre, de = null) {
-    if (!this._armado) return; const t = this.ctx.currentTime, q = ALIAS[nombre] ?? nombre; if (q === this._ultQ && t - this._ultUi < 0.05) return; this._ultQ = q; this._ultUi = t;
-    if (nombre === 'alerta' && t - (this._ultAviso ?? -9) < 1.5) return; if (AVISOS[q]) { this._avisos[q] = t; if (q === 'atacan' || q === 'perdida') this._ultAviso = t; }   // el tablero y el núcleo avisan lo mismo: suena una vez
-    const radio = q === 'elige' || q === 'mover' || q === 'atacar'; let id = q;
-    if (radio) { const w = de ?? this._elegida(); id = `radio_${w.fac === 'ASC' ? 'ASC' : 'EFE'}_${q}_${{ fus: 'fus', at: 'at', exp: 'exp', tan: 'tan', art: 'tan', nav: 'exp' }[w.tipo] ?? 'fus'}`; }
+  ui(nombre, de = null, db = 0) {
+    if (!this._armado) return; const t = this.ctx.currentTime; let q = ALIAS[nombre] ?? nombre; if (q === 'elige' && !de && this.seleccion?.edificio >= 0) q = 'edificio'; if (q === this._ultQ && t - this._ultUi < 0.05) return; this._ultQ = q; this._ultUi = t;
+    if (nombre === 'alerta' && t - (this._ultAviso ?? -9) < 1.5) return; if (AVISOS[q]) { this._avisos[q] = t; if (ALARMA.has(q)) this._ultAviso = t; }   // el tablero y el núcleo avisan lo mismo: suena una vez
+    const radio = q === 'elige' || q === 'mover' || q === 'atacar'; let id = q, tono = 1;
+    if (radio) { const w = de ?? this._elegida(), [v, k] = RADIO[w.tipo] ?? RADIO.fus; tono = k; id = `radio_${w.fac === 'ASC' ? 'ASC' : 'EFE'}_${q}_${v}`; }
     const b = (this.M[id] ?? this.M.boton)?.[0]; if (!b) return;
     // la radio es una sola: la respuesta nueva corta la anterior
     if (radio && this._radio) { const r = this._radio; r.g.gain.setTargetAtTime(0, t, 0.006); r.s.stop(t + 0.04); this._radio = null; }
-    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; if (!radio && q !== 'victoria' && q !== 'derrota') s.playbackRate.value = az(0.985, 1.015); g.gain.value = dB(radio ? UI_DB.radio : UI_DB[q] ?? -15); s.connect(g); g.connect(this.interfaz); s.start(t); s.onended = () => g.disconnect(); if (radio) this._radio = { s, g };
-    if (q === 'atacan' || q === 'perdida' || q === 'victoria' || q === 'derrota') { const a = this.agacha.gain; if (!this._pausa) { a.cancelScheduledValues(t); a.setTargetAtTime(0.55, t, 0.03); a.setTargetAtTime(1, t + b.duration * 0.8, 0.25); } }
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = radio ? tono : q === 'victoria' || q === 'derrota' || q === 'etapa' ? 1 : az(0.985, 1.015); g.gain.value = dB(radio ? UI_DB.radio : (UI_DB[q] ?? -15) + db); s.connect(g); g.connect(this.interfaz); s.start(t); s.onended = () => g.disconnect(); if (radio) this._radio = { s, g };
+    if (MANDA.has(q)) { const a = this.agacha.gain; if (!this._pausa) { a.cancelScheduledValues(t); a.setTargetAtTime(0.55, t, 0.03); a.setTargetAtTime(1, t + b.duration * 0.8, 0.25); } }
   }
   /** El tipo que más hay en lo elegido. */
   _elegida() {
     const P = this.P, ids = this.seleccion?.ids; if (!P || !ids) return { fac: 'EFE', tipo: 'fus' };
-    const n = [0, 0, 0, 0, 0, 0]; let m = 0; for (const i of ids) if (++n[P.tipo[i]] > n[m]) m = P.tipo[i];
+    const n = new Uint16Array(TIPOS.length); let m = 0; for (const i of ids) if (++n[P.tipo[i]] > n[m]) m = P.tipo[i];
     return { fac: P.bandos?.[this.bando]?.fac ?? 'EFE', tipo: TIPOS[m] };
   }
 
@@ -136,8 +168,8 @@ export class Sonido {
     // motores: suma de energía de lo que se oye, así diez tanques no son diez veces uno
     const S = this._suma ??= new Float64Array(12); S.fill(0); const p = this.P; if (!p?.vivo) return;
     for (let i = 0, n = p.tope ?? p.vivo.length; i < n; i++) {
-      if (!p.vivo[i]) continue; const k = p.tipo[i], c = k === 3 || k === 4 ? 0 : k === 2 || k === 5 ? 4 : 8, v = lim(p.vel[i] / (UNI[TIPOS[k]]?.v ?? 6), 0, 1); if (c === 8 && v < 0.1) continue;
-      const g = this._cerca(p.x[i], p.z[i]) * (c === 8 ? v : 0.16 + 0.84 * v), e = g * g; if (e < 0.001) continue; S[c] += e; S[c + 1] += e * this._lado(p.x[i], p.z[i]); S[c + 2] += e * v;
+      const k = p.tipo[i]; if (!p.vivo[i] || k >= UNIDADES) continue; const c = k === 3 || k === 4 || k === 7 ? 0 : k === 2 || k === 5 ? 4 : 8, v = lim(p.vel[i] / (F.v[k] || 6), 0, 1); if (c === 8 && v < 0.1) continue;
+      const g = this._cerca(p.x[i], p.z[i]) * (k === 6 ? v * 0.4 : c === 8 ? v : 0.16 + 0.84 * v) * (k === 7 ? 1.6 : 1), e = g * g; if (e < 0.001) continue; S[c] += e; S[c + 1] += e * this._lado(p.x[i], p.z[i]); S[c + 2] += e * v;
     }
     const capa = (q, c, r) => { const e = S[c], n = Math.sqrt(e); pon(q, n / (1 + n * 0.32), e > 0 ? S[c + 1] / e : 0, e > 0 ? r + 0.3 * (S[c + 2] / e) : r); };
     capa('r_tanque', 0, 0.8); capa('r_explorador', 4, 0.78); capa('r_tropa', 8, 0.85);

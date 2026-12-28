@@ -2,6 +2,7 @@
 const rampa = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a))), franja = (a, b, x, s = 0.02) => rampa(a - s, a + s, x) * (1 - rampa(b - s, b + s, x));
 
 export function marca(tipo, M, partes, caja, P) {
+  if (tipo === 'obr') { const { uaR, uaL } = M.idx, ho = M.mundo[uaR].t[1]; return (p, n, h) => (h === uaR || h === uaL ? rampa(ho - 0.05, ho - 0.04, p[1]) : 0); }      // el chaleco lo pinta obrero.mjs; el casco va amarillo
   if (tipo === 'fus' || tipo === 'at') {
     // copa del casco y hombreras
     const { head, uaR, uaL } = M.idx, ho = M.mundo[uaR].t[1]; let alto = 0, bajo = 9;

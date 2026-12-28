@@ -1,15 +1,26 @@
-/** Lo que se ve detrás de la pantalla de inicio: las dos tropas formadas en el campo, a punto de encontrarse. Nadie tira ni se mueve. */
+/**
+ * Lo que se ve detrás de la pantalla de inicio: una base propia trabajando. Los obreros van y vienen, crece una obra, la Fábrica arma un tanque que no termina nunca y una patrulla da vueltas.
+ * Es una partida de verdad que nadie juega: el otro bando no hace nada y está lejos.
+ */
 import { Partida } from './nucleo/partida.js';
 import { GIRO } from './vista/camara.js';
 
-/** Devuelve { P, foco } para main.js. `fac`: el bando elegido, que queda adelante. */
+/** Corridos del Centro, en metros: el inicio tapa la izquierda, así que lo lindo va del medio a la derecha. */
+const BASE = [['fabrica', 28, -20], ['cuartel', 27, 24], ['deposito', -14, -33], ['arsenal', 24, -45], ['vivienda', 24, 42], ['vivienda', 36, 42], ['vivienda', 48, 42], ['vivienda', 60, 42], ['pista', 60, 16], ['huerta', -24, 24], ['canon', 63, -9], ['nido', 63, 30]], OBRA = ['vivienda', 42, 27];
+const TROPA = [['tan', 52, -34, 2, 8], ['tan', 64, -34, 1, 8], ['fus', 46, -8, 8, 2.4], ['at', 49.5, -8, 4, 2.4], ['exp', 66, 4, 2, 7]], RONDA = [[78, 30], [92, -34], [60, -62]];
+
+/** Devuelve { P, foco } para main.js. `fac`: el bando elegido, que es el que se ve. */
 export function vidriera(mapa, fac = 'EFE') {
-  const P = new Partida({ mapa, semilla: 3, bandos: [{ fac }, { fac: fac === 'EFE' ? 'ASC' : 'EFE' }] }), cx = -124, cz = 6;
-  // todo se piensa en la pantalla: d, metros a la derecha; a, metros hacia arriba
-  const lugar = (d, a) => [cx - Math.cos(GIRO) * d + Math.sin(GIRO) * a, cz + Math.sin(GIRO) * d + Math.cos(GIRO) * a], rumbo = GIRO - 0.95;
-  /** Un cuadro de tropa con el frente en (d, a): `ancho` por fila, y las filas hacia atrás. */
-  const cuadro = (b, t, d, a, ancho, filas, sep, fondo) => { const [x, z] = lugar(d, a), g = rumbo + (b ? Math.PI : 0), s = Math.sin(g), c = Math.cos(g); for (let f = 0; f < filas; f++) for (let k = 0; k < ancho; k++) { const u = (k - (ancho - 1) / 2) * sep; P.crea(b, t, x + c * u - s * f * fondo, z - s * u - c * f * fondo, g); } };
-  cuadro(0, 'tan', 5, -5, 3, 2, 9, 11); cuadro(0, 'exp', 19, -22, 2, 2, 7.5, 9); cuadro(0, 'fus', -12, 11, 5, 4, 2.6, 2.6); cuadro(0, 'at', -4, -25, 5, 2, 2.6, 2.6);
-  cuadro(1, 'tan', 33, 14, 3, 2, 9, 11); cuadro(1, 'fus', 21, 29, 5, 3, 2.6, 2.6); cuadro(1, 'exp', 45, 1, 2, 1, 7.5, 9);
-  P.paso = () => {}; return { P, foco: { x: cx, z: cz, dist: 114 } };
+  const P = new Partida({ mapa, semilla: 3, modo: 'base', bandos: [{ fac }, { fac: fac === 'EFE' ? 'ASC' : 'EFE' }] }), c = mapa.bases[0], S = P.eco[0]; P.arranca(); S.et = 3; Object.assign(S.r, { c: 9000, h: 9000, l: 9000 });
+  const pone = (k, x, z) => (P.cabe(0, k, c.x + x, c.z + z) ? -1 : P.crea(0, k, c.x + x, c.z + z)), edif = Object.fromEntries(BASE.map(([k, x, z]) => [k, pone(k, x, z)])), van = [];
+  for (const [k, x, z, n, sep] of TROPA) for (let i = 0; i < n; i++) { const id = P.crea(0, k, c.x + x, c.z + z + i * sep, Math.PI / 2); if (k === 'exp') van.push(id); }
+  const mas = []; for (let i = 0; i < 9; i++) mas.push(P.crea(0, 'obr', c.x + 8 + (i % 3) * 3, c.z - 14 + i * 3)); const cerca = (k) => P.mejorCampo(0, c.x, c.z, k); for (const [k, n] of [['h', 4], ['l', 2]]) P.orden(0, { q: 'juntar', ids: mas.splice(0, n), campo: cerca(k) });
+  P.orden(0, { q: 'construir', ids: mas, tipo: OBRA[0], x: c.x + OBRA[1], z: c.z + OBRA[2] }); const obra = P.edis[0].at(-1); if (P.obra[obra] < 1) P.obra[obra] = 0.3;
+  for (const [e, k] of [[edif.fabrica, 'tan'], [edif.cuartel, 'fus']]) if (e >= 0) { P.orden(0, { q: 'producir', edif: e, k }); const q = P.cola[e][0]; if (q) q.T = 1e9; }
+  let turno = 0; const paso = P.paso.bind(P); P.paso = () => {
+    const antes = P.obra[obra]; paso(); if (P.vivo[obra] && antes < 1) P.obra[obra] = Math.min(0.97, antes + (P.obra[obra] - antes) * 0.06);   // en cámara lenta: nadie espera a que termine
+    if (P.n % 280 === 1) { const [x, z] = RONDA[turno++ % RONDA.length]; P.orden(0, { q: 'mover', ids: van, x: c.x + x, z: c.z + z }); }
+  };
+  for (let i = 0; i < 240; i++) P.paso(); P.eventos.length = 0;                // que ya haya gente en camino
+  return { P, foco: { x: c.x + 5, z: c.z - 4, dist: 128 }, giro: GIRO };
 }

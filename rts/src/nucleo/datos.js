@@ -1,82 +1,34 @@
 /**
- * Números del juego. Las tablas de balance son las de plan/simulador/datos.mjs, copiadas tal cual:
- * si cambia una, tiene que cambiar la otra. La excepción, hasta que estén las tablas nuevas (pocas unidades, obreros y etapas): el tanque
- * vale, aguanta y pega el doble que en el plan, para que haya pocos y cada uno pese. Más abajo está lo que el simulador no necesitaba (cuerpo, giro, proyectiles).
+ * Lo que el núcleo necesita saber de cada cosa. Los números de balance vienen todos de tablas.js, que es copia del simulador y no se toca:
+ * acá está sólo lo que el simulador no tenía porque allá todo era un punto: cuerpos, proyectiles, tamaños en celdas y los arreglos por tipo (`F`).
  */
-export const RITMO = 20;                       // segundos de fabricación por cada 1000 créditos
-export const CAJA = { ataca: 8000, defiende: 2000, capital: 5000, anarquia: 1000, suelta: 10000 };   // créditos de arranque; el que defiende ya tiene la base puesta
-export const COSE = { carga: 1000, ritmo: 40, descarga: 6 };   // cosechadora: créditos por viaje, créditos por segundo cargando, segundos en la rampa
-export const REBROTE = 2;                      // créditos por segundo que rebrota cada campo
-export const FABRICA_EXTRA = 0.8;              // cada fábrica de más multiplica el tiempo por esto
-export const ENERGIA_BAJA = [0.5, 0.8];        // piso y techo de la velocidad de producción con apagón
+import { REC, UNI, EDI, CONTRA } from './tablas.js';
+export * from './tablas.js';
 
-/* arma -> blindaje, en % */
-export const CONTRA = {
-  //            inf  lig  pes  aire edif def
-  bala:       { inf: 100, lig: 35, pes: 5, aire: 35, edif: 15, def: 10 },
-  perforante: { inf: 30, lig: 100, pes: 100, aire: 0, edif: 45, def: 45 },
-  cohete:     { inf: 10, lig: 50, pes: 110, aire: 90, edif: 35, def: 35 },
-  explosivo:  { inf: 80, lig: 50, pes: 35, aire: 0, edif: 110, def: 110 },
-  antiaereo:  { inf: 40, lig: 30, pes: 10, aire: 100, edif: 5, def: 5 },
-};
-/* cola: inf cuartel, veh fábrica, air pista */
-export const UNI = {
-  fus: { n: 'Fusilero', cola: 'inf', $: 100, hp: 90, bl: 'inf', arma: 'bala', dmg: 11, cd: 1, ran: 26, v: 4.2, aire: 1 },
-  at:  { n: 'Antitanque', cola: 'inf', $: 250, hp: 90, bl: 'inf', arma: 'cohete', dmg: 90, cd: 3, ran: 36, v: 3.8, aire: 1 },
-  ing: { n: 'Ingeniero', cola: 'inf', $: 400, hp: 60, bl: 'inf', arma: null, dmg: 0, cd: 1, ran: 0, v: 4 },
-  exp: { n: 'Explorador', cola: 'veh', $: 450, hp: 300, bl: 'lig', arma: 'bala', dmg: 12, cd: 0.25, ran: 30, v: 11, aire: 1 },
-  tan: { n: 'Tanque', cola: 'veh', $: 1500, hp: 900, bl: 'pes', arma: 'perforante', dmg: 150, cd: 2, ran: 36, v: 6 },
-  art: { n: 'Artillería', cola: 'veh', $: 900, hp: 180, bl: 'lig', arma: 'explosivo', dmg: 80, cd: 5, ran: 68, min: 25, area: 5, v: 4.5, pide: 'radar' },
-  cos: { n: 'Cosechadora', cola: 'veh', $: 900, hp: 900, bl: 'pes', arma: null, dmg: 0, cd: 1, ran: 0, v: 5.5 },
-  nav: { n: 'Nave', cola: 'air', $: 1100, hp: 550, bl: 'aire', arma: 'cohete', dmg: 90, cd: 1.6, ran: 34, v: 16, pide: 'pista' },
-  bes: { n: 'Bestia', cola: null, $: 4500, hp: 3800, bl: 'pes', arma: 'perforante', dmg: 330, cd: 2.4, ran: 40, area: 5, v: 5 },
-};
-export const EDI = {
-  patio:  { n: 'Patio de obras', $: 2500, e: 0, hp: 3600, r: 9 },
-  usina:  { n: 'Usina', $: 600, e: 100, hp: 1200, r: 6 },
-  refi:   { n: 'Refinería', $: 1600, e: -30, hp: 2000, r: 8, pide: ['usina'] },
-  cuartel:{ n: 'Cuartel', $: 400, e: -10, hp: 1300, r: 5, pide: ['usina'] },
-  fabrica:{ n: 'Fábrica', $: 1600, e: -30, hp: 2200, r: 8, pide: ['refi', 'cuartel'] },
-  radar:  { n: 'Radar', $: 700, e: -40, hp: 1200, r: 5, pide: ['refi'] },
-  pista:  { n: 'Pista', $: 900, e: -20, hp: 1300, r: 9, pide: ['radar'] },
-  lab:    { n: 'Laboratorio', $: 1200, e: -60, hp: 1200, r: 6, pide: ['fabrica', 'radar'] },
-  super:  { n: 'Superarma', $: 2500, e: -100, hp: 2000, r: 8, pide: ['lab'] },
-  nido:   { n: 'Nido', $: 400, e: 0, hp: 800, r: 3, def: 1, pide: ['cuartel'], arma: 'bala', dmg: 14, cd: 0.25, ran: 36, aire: 1 },
-  canon:  { n: 'Cañón', $: 900, e: -30, hp: 1200, r: 3, def: 1, pide: ['cuartel'], arma: 'perforante', dmg: 150, cd: 2, ran: 48 },
-  fuerte: { n: 'Fortaleza', $: 5000, e: 0, hp: 9000, r: 14, def: 1, arma: 'perforante', dmg: 260, cd: 2, ran: 55, unico: 1 },
-  anti:   { n: 'Antiaérea', $: 700, e: -25, hp: 700, r: 3, def: 1, pide: ['cuartel'], arma: 'antiaereo', dmg: 40, cd: 0.5, ran: 70, aire: 1, soloAire: 1 },
-};
-export const SUPER = { carga: 210, dmg: 1400, area: 26 };
-export const RELOJ_CAPITAL = 300;              // en una capital la superarma ya está puesta y tira a los 5:00
-/** Batallón: lo que aparece por cada unidad del mapa. */
-export const BATALLON = {
-  inf: { fus: 7, at: 3 }, mot: { exp: 4 }, tan: { tan: 4 }, art: { art: 2 }, avi: { nav: 3 }, uni: { bes: 1 },
-};
-export const CONVOY = { ya: 2, cada: 45 };       // dos unidades con el patio, y otra cada tantos segundos
-export const MANDO = { base: 10, por: 5 };       // fabricadas vivas a la vez: base + por cada unidad traída del mapa
-export const DEFENSAS = 4;                      // defensas fijas que se pueden construir, además de las del territorio
-export const LITIO = { casa: 4000, medio: 4000, porIndustria: 2500 };   // créditos por campo: dos en cada casa y dos en el medio
-export const MANDO_ANARQUIA = 5;                // las anarquías tienen menos cupo de base
-export const FUGA = 170;                        // segundos para que lo traído llegue al borde: hasta 600 m y el antitanque hace 3,8 por segundo
-export const LIMITE = 900;                      // a los 15:00 el que ataca se tiene que retirar
-export const BESTIA_DESDE = 240;                // la bestia no entra antes de los 4:00
-export const RINDE = { desde: 240, con: 5000, defiende: 0.25, ataca: 0.7, muro: 0.7 };   // la que defiende se rinde desde los 4:00 si el otro tiene más de 5000 en tropa y a ella le queda un cuarto; la que ataca se va si le fracasó una ola y no llega a 0,7 de la tropa enemiga más 0,7 del precio de sus defensas
-export const GALON = { dano: [1, 1.25, 1.5], aguante: [1, 1.2, 1.4], uno: 3, dos: 6 };   // se gana rompiendo 3 y 6 veces lo que cuesta la unidad
-export const VENDER = 0.5, REPARAR = 0.15;      // parte del precio que devuelve vender y que cuesta reparar entero; la maqueta todavía no vende ni repara
+/** Orden de los tipos: `P.tipo` guarda el índice en esta lista. Hasta `UNIDADES`, gente y máquinas; de ahí para arriba, edificios. */
+export const TIPOS = ['fus', 'at', 'exp', 'tan', 'art', 'nav', 'obr', 'bes', 'centro', 'vivienda', 'huerta', 'deposito', 'cuartel', 'fabrica', 'arsenal', 'pista', 'nido', 'canon', 'pueblo'];
+export const UNIDADES = 8, T = Object.fromEntries(TIPOS.map((k, t) => [k, t]));
+/** Lado de cada edificio en celdas de `CELDA` metros. */
+export const LADO = { centro: 6, vivienda: 3, huerta: 4, deposito: 3, cuartel: 4, fabrica: 5, arsenal: 4, pista: 5, nido: 2, canon: 2, pueblo: 4 }, CELDA = 3;
+/** Hasta dónde se construye: metros desde el borde de un Centro propio terminado, o de un pueblo propio. */
+export const ALCE = { centro: 66, pueblo: 45 };
+/**
+ * El miedo de los obreros, en metros y partes, como en el motor del simulador: el de adentro de un Centro mira hasta `adentro`; si hay tropa propia a menos de `propios` que valga más que
+ * la enemiga por `parte`, nadie corre. Un campo está tomado si a menos de `campo` hay enemigos que valgan más que `campoParte` de lo propio a menos de `campoPropios`. El que iba para ahí espera en casa, salvo que ya esté a menos de `espera`.
+ */
+export const MIEDO = { adentro: 58, propios: 55, parte: 0.6, campo: 50, campoPropios: 70, campoParte: 0.7, espera: 12 };
+/** Lugares en la cola de un edificio, contando lo que está haciendo. */
+export const COLA = 5;
 
 /**
- * Ritmo de la pelea: por cuánto se multiplica el daño de todas las armas. La tabla de arriba es la del plan y no se toca.
- * Con 1, cincuenta contra cincuenta se resuelve en 20 a 30 segundos y no da tiempo a mandar; así, en 33 a 49.
- * La artillería lleva el suyo porque hace la diferencia antes de que la alcancen: con 0,45 perdería contra la infantería, al revés que en el plan.
+ * Ritmo de la pelea: por cuánto se multiplica el daño de todas las armas. Las tablas ya están pensadas para pocas unidades, así que va en 1:
+ * un duelo de tanques dura de 12 a 20 segundos y ocho contra ocho, de 30 a 60 (lo mide contras.mjs). Si algún día no da, se corrige acá y no en las tablas.
  */
-export const PULSO = 0.45, PULSO_DE = { art: 0.7 };
-
-/** Orden de los tipos: `P.tipo` guarda el índice en esta lista. */
-export const TIPOS = ['fus', 'at', 'exp', 'tan', 'art', 'nav'];
+export const PULSO = 1, PULSO_DE = {};
 
 /**
  * Cuerpo y manejo, por tipo.
- * clase: 0 a pie, 1 vehículo, 2 aérea · radio: medio ancho · eje: del centro al centro de cada punta (el vehículo choca como dos círculos: largo = 2·(eje+radio))
+ * clase: 0 a pie, 1 vehículo, 2 aérea, 3 edificio · radio: medio ancho · eje: del centro al centro de cada punta (el vehículo choca como dos círculos: largo = 2·(eje+radio))
  * gira: rad/s · torre: rad/s de la torreta (en infantería, de los brazos) · anda: tira andando · acel y frena: m/s² · masa: quién corre a quién · aplasta: pisa infantería
  */
 export const CUERPO = {
@@ -86,7 +38,12 @@ export const CUERPO = {
   tan: { clase: 1, radio: 1.75, eje: 1.75, gira: 1.9, torre: 2.6, anda: true, acel: 8, frena: 14, masa: 14, aplasta: true },
   art: { clase: 1, radio: 1.6, eje: 1.6, gira: 1.6, torre: 1.4, anda: false, acel: 6, frena: 12, masa: 10 },
   nav: { clase: 2, radio: 2.4, eje: 0, gira: 2.6, torre: 6, anda: true, acel: 9, frena: 12, masa: 5 },
+  obr: { clase: 0, radio: 0.5, eje: 0, gira: 14, torre: 14, anda: false, acel: 24, frena: 40, masa: 1 },
+  bes: { clase: 1, radio: 2.4, eje: 2, gira: 1.3, torre: 1.8, anda: true, acel: 5, frena: 10, masa: 40, aplasta: true },
 };
+/** Lo que gira el cañón de cada edificio que tira, en rad/s. */
+const GIRA_EDIF = { centro: 5, nido: 8, canon: 3.5, pueblo: 4 };
+for (const k in LADO) CUERPO[k] = { clase: 3, radio: (LADO[k] * CELDA) / 2, eje: 0, gira: 0, torre: GIRA_EDIF[k] ?? 0, anda: false, acel: 0, frena: 1, masa: 1e6 };
 
 /**
  * Proyectiles, por arma. v: metros por segundo (el daño entra cuando llega, así el golpe se ve y se siente a la vez)
@@ -97,19 +54,24 @@ export const PROYECTIL = {
   perforante: { v: 150, disp: 0.5 },
   cohete:     { v: 62, disp: 0.6 },
   explosivo:  { v: 45, disp: 2.5 },
+  demoledor:  { v: 130, disp: 0.8 },
   antiaereo:  { v: 240, disp: 2.0 },
 };
+/** El Centro tira de cerca y desde arriba: con la parábola lenta de la artillería, el que camina no recibiría nunca el primero a tiempo. */
+const VPROY = { centro: 90 };
 
-/** Lo mismo que UNI y CUERPO pero en arreglos por índice de tipo, que es como lo lee el núcleo en cada paso. */
-const por = (f, A = Float32Array) => A.from(TIPOS.map((k) => f(UNI[k], CUERPO[k])));
-const BLINDAJES = ['inf', 'lig', 'pes', 'aire', 'edif', 'def'];
+/** Todo lo de la tabla de unidades y la de edificios, junto y por clave. */
+export const COSA = { ...UNI, ...EDI };
+/** Lo mismo que COSA y CUERPO pero en arreglos por índice de tipo, que es como lo lee el núcleo en cada paso. */
+const por = (f, A = Float32Array) => A.from(TIPOS.map((k) => f(COSA[k], CUERPO[k], k)));
+const BLINDAJES = ['inf', 'lig', 'pes', 'aire', 'edif', 'def'], blinda = (d) => d.bl ?? (d.def ? 'def' : 'edif');
 export const F = {
-  precio: por((u) => u.$), hp: por((u) => u.hp), dmg: Float32Array.from(TIPOS, (k) => UNI[k].dmg * (PULSO_DE[k] ?? PULSO)), cd: por((u) => u.cd), ran: por((u) => u.ran), min: por((u) => u.min ?? 0), area: por((u) => u.area ?? 0), v: por((u) => u.v),
-  arma: TIPOS.map((k) => UNI[k].arma),
+  precio: por((u) => u.val), hp: por((u) => u.hp), dmg: por((u, c, k) => (u.dmg ?? 0) * (PULSO_DE[k] ?? PULSO)), cd: por((u) => u.cd ?? 1), ran: por((u) => u.ran ?? 0), min: por((u) => u.min ?? 0), area: por((u) => u.area ?? 0), v: por((u) => u.v ?? 0),
+  arma: TIPOS.map((k) => COSA[k].arma ?? null), edif: por((u, c) => (c.clase === 3 ? 1 : 0), Uint8Array), def: por((u) => (u.def ? 1 : 0), Uint8Array), pob: por((u, c) => (c.clase === 3 ? 0 : u.pob), Uint8Array), cupo: por((u, c) => (c.clase === 3 ? u.pob ?? 0 : 0), Uint8Array), peso: por((u) => u.peso ?? 0),
   clase: por((u, c) => c.clase, Uint8Array), radio: por((u, c) => c.radio), eje: por((u, c) => c.eje), gira: por((u, c) => c.gira), torre: por((u, c) => c.torre), anda: por((u, c) => (c.anda ? 1 : 0), Uint8Array),
   acel: por((u, c) => c.acel), frena: por((u, c) => c.frena), masa: por((u, c) => c.masa), aplasta: por((u, c) => (c.aplasta ? 1 : 0), Uint8Array), inf: por((u) => (u.bl === 'inf' ? 1 : 0), Uint8Array),
-  vproy: por((u) => PROYECTIL[u.arma]?.v ?? 200), disp: por((u) => PROYECTIL[u.arma]?.disp ?? 0),
+  vproy: por((u, c, k) => VPROY[k] ?? PROYECTIL[u.arma]?.v ?? 200), disp: por((u) => PROYECTIL[u.arma]?.disp ?? 0),
   /** contra[tirador][blanco]: qué parte del daño le entra; 0 si no lo puede tirar. */
-  contra: TIPOS.map((a) => Float32Array.from(TIPOS.map((b) => { const u = UNI[a], e = UNI[b]; return !u.arma || (e.bl === 'aire' && !u.aire) ? 0 : CONTRA[u.arma][e.bl] / 100; }))),
+  contra: TIPOS.map((a) => Float32Array.from(TIPOS.map((b) => { const u = COSA[a], e = COSA[b]; return !u.arma || (e.bl === 'aire' && !u.aire) ? 0 : CONTRA[u.arma][blinda(e)] / 100; }))),
 };
-if (BLINDAJES.some((b) => CONTRA.bala[b] === undefined)) throw new Error('falta un blindaje en CONTRA');
+if (TIPOS.some((k) => !COSA[k]) || BLINDAJES.some((b) => CONTRA.bala[b] === undefined) || REC.length !== 3) throw new Error('las tablas cambiaron de forma: revisar datos.js');

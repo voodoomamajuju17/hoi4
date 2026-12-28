@@ -5,9 +5,11 @@ import * as THREE from 'three';
  * por cuadro y por hueso, el giro y el corrimiento que lo llevan del reposo a la pose. El sombreador lee dos cuadros y los mezcla, así cada
  * instancia se anima sola sin costo de procesador.
  */
-export const TIPOS = ['fus', 'at', 'exp', 'tan', 'art', 'nav'];
-/** Lo que baja el arenero. */
-export const ARENERO = ['fus', 'at', 'exp', 'tan'];
+export const TIPOS = ['fus', 'at', 'exp', 'tan', 'art', 'nav', 'obr', 'bes'];   // mismo orden que las unidades de nucleo/datos.js
+/** Las cuatro del arenero viejo: las usa el banco de tools/modelos. */
+export const ARENERO = TIPOS.slice(0, 4);
+/** Si a una facción todavía le falta un modelo, con cuál se la dibuja: el obrero como un fusilero que no tira, la bestia como un tanque. */
+const SUPLE = { obr: 'fus', bes: 'tan' };
 
 /** Color de bando: se pinta en cascos, hombros, torretas y banderines. */
 export const COLORES = { EFE: 0x8fe03a, ASC: 0xe8180f, NRE: 0xa34dff, FCU: 0x3f6bff, ZJP: 0xff3d78, NAS: 0xffc21f, SHD: 0x35e0a4, HSN: 0x19c6e6, APF: 0xff8a1f, ZAL: 0x6db4ff };
@@ -67,7 +69,7 @@ function lugarDelBanderin(J, B) {
     }
     if (y > 0) break;
   }
-  if (y < 0) return null; const k = J.tipo === 'tan' ? 1 : 0.85; return { x, y: y - 0.06, z, hueso, alto: 1.6 * k, ancho: 1.05 * k, caida: 0.62 * k };
+  if (y < 0) return null; const k = J.tipo === 'bes' ? 1.35 : J.tipo === 'tan' ? 1 : 0.85; return { x, y: y - 0.06, z, hueso, alto: 1.6 * k, ancho: 1.05 * k, caida: 0.62 * k };
 }
 /** Agrega asta y paño. En estos vértices las uv no son de textura: llevan qué tan lejos del asta está el punto, y aHueso.w dice qué es (1 paño, 2 asta, 3 zócalo). */
 function banderin(A, { x, y, z, hueso, alto, ancho, caida }, n) {
@@ -87,10 +89,10 @@ function agrega(A, P, U, N, H, I) {
 }
 /** Las mallas livianas no traen la panza ni lo que queda detrás de los faldones: unas cajas negras ahí abajo tapan la luz y el vehículo se ve apoyado (aHueso.w = 3). */
 function zocalo(A, J) {
-  const { x0, x1 } = J.apoyo, corta = J.tipo === 'tan' ? 0 : 0.35, z0 = J.apoyo.z0 + corta, z1 = J.apoyo.z1 - corta, b = Math.max(0, J.partes.indexOf(0)), P = [], N = [], I = [], v0 = A.P.length / 3;
+  const oruga = J.tipo === 'tan' || J.tipo === 'bes', { x0, x1 } = J.apoyo, corta = oruga ? 0 : 0.35, z0 = J.apoyo.z0 + corta, z1 = J.apoyo.z1 - corta, b = Math.max(0, J.partes.indexOf(0)), P = [], N = [], I = [], v0 = A.P.length / 3;
   const caja = (a, c, y, h) => { for (const [n, u, v] of [[0, 1, 2], [2, 0, 1], [1, 2, 0]]) for (const s of [0, 1]) { const lo = [a, y, z0], hi = [c, h, z1], q = v0 + P.length / 3; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const p = []; p[n] = s ? hi[n] : lo[n]; p[u] = i ? hi[u] : lo[u]; p[v] = j ? hi[v] : lo[v]; P.push(...p); const m = [0, 0, 0, 0]; m[n] = s ? 127 : -127; N.push(...m); } I.push(...(s ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((k) => q + k)); } };
-  if (J.tipo === 'tan') { for (const s of [1, -1]) { const e = [s * (x0 + 0.03), s * (x1 - 0.06)].sort((p, q) => p - q); caja(e[0], e[1], 0, 0.55); } caja(-x0, x0, 0.32, 0.6); } else caja(-x0 * 0.92, x0 * 0.92, 0.3, 0.65);
-  const n = P.length / 3, U = []; for (let i = 0; i < n; i++) U.push(J.tipo === 'tan' ? P[i * 3 + 2] : 0, P[i * 3 + 1]);   // en vez de textura: lugar a lo largo y alto, para dibujar el rodado
+  if (oruga) { for (const s of [1, -1]) { const e = [s * (x0 + 0.03), s * (x1 - 0.06)].sort((p, q) => p - q); caja(e[0], e[1], 0, 0.55); } caja(-x0, x0, 0.32, 0.6); } else caja(-x0 * 0.92, x0 * 0.92, 0.3, 0.65);
+  const n = P.length / 3, U = []; for (let i = 0; i < n; i++) U.push(oruga ? P[i * 3 + 2] : 0, P[i * 3 + 1]);   // en vez de textura: lugar a lo largo y alto, para dibujar el rodado
   agrega(A, P, U, N, Array.from({ length: n }, () => [b, b, 0, 3]).flat(), I);
 }
 
@@ -206,20 +208,23 @@ export class Modelos {
 
   /**
    * Baja lo que hace falta para que peleen esas facciones. `alProgresar(0-1)`.
-   * `tipos`: qué unidades (por omisión, las del arenero); `normales`: con relieve fino (en calidad baja se puede ahorrar).
+   * `tipos`: qué unidades (por omisión, todas); `normales`: con relieve fino (en calidad baja se puede ahorrar).
    */
-  static async traer(facs, alProgresar, { base = 'unidades/', tipos = ARENERO, normales = true } = {}) {
+  static async traer(facs, alProgresar, { base = 'unidades/', tipos = TIPOS, normales = true } = {}) {
     const M = new Modelos(base); M.facs = [...facs];
-    const F = [...new Set(facs)], nombres = F.flatMap((f) => tipos.map((t) => f + '_' + t)), juegos = [...new Set(F.flatMap((f) => tipos.map((t) => f + '_' + (t === 'fus' || t === 'at' ? 'inf' : t))))];
-    const capas = normales ? ['c', 'm', 'n'] : ['c', 'm'], total = nombres.length + juegos.length * capas.length; let k = 0; const uno = () => alProgresar?.(++k / total);
+    const F = [...new Set(facs)], capas = normales ? ['c', 'm', 'n'] : ['c', 'm'], de = (f, t) => f + '_' + (t === 'fus' || t === 'at' ? 'inf' : t), pide = (j) => capas.map(async (c) => { (M.tex[j] ??= {})[c] = await imagen(base + j + '_' + c + '.webp', c === 'c'); uno(); });
+    // las texturas se piden sin esperar a la malla, salvo las de los que pueden faltar
+    const juegos = [...new Set(F.flatMap((f) => tipos.filter((t) => !SUPLE[t]).map((t) => de(f, t))))], falta = [], total = F.length * tipos.length + (juegos.length + F.length * tipos.filter((t) => SUPLE[t]).length) * capas.length; let k = 0; const uno = (n = 1) => alProgresar?.((k += n) / total);
     await Promise.all([
-      ...nombres.map(async (n) => {
-        const r = await fetch(base + n + '.json'); if (!r.ok) throw new Error('no se pudo bajar ' + n);
-        const t = atob((await r.json()).gzip), z = new Uint8Array(t.length); for (let i = 0; i < z.length; i++) z[i] = t.charCodeAt(i);
+      ...juegos.flatMap(pide),
+      ...F.flatMap((f) => tipos.map(async (t) => {
+        const n = f + '_' + t, r = await fetch(base + n + '.json'); if (r.status === 404 && SUPLE[t]) { falta.push([f, t]); return uno(1 + capas.length); } if (!r.ok) throw new Error('no se pudo bajar ' + n);
+        const b = atob((await r.json()).gzip), z = new Uint8Array(b.length); for (let i = 0; i < z.length; i++) z[i] = b.charCodeAt(i);
         M.m[n] = leer(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); uno();
-      }),
-      ...juegos.flatMap((j) => capas.map(async (c) => { (M.tex[j] ??= {})[c] = await imagen(base + j + '_' + c + '.webp', c === 'c'); uno(); })),
+        if (SUPLE[t]) await Promise.all(pide(M.m[n].tex));
+      })),
     ]);
+    for (const [f, t] of falta) if (M.m[f + '_' + SUPLE[t]]) M.m[f + '_' + t] = M.m[f + '_' + SUPLE[t]];
     return M;
   }
 

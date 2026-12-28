@@ -1,0 +1,121 @@
+/** Edificios de la Comuna: chapa blanca, pizarra y rojo; todo en planos rectos, sobre patas o plataformas. El frente mira a +z. */
+import { baliza, cajon, cano, escalera, lugar, mastil, parapeto, poli, reticulado, ronda, tambor, ventilador } from './muebles.mjs';
+const { sin, cos, PI } = Math;
+
+/** Módulo de seis u ocho lados acostado sobre x, con aros en las puntas. */
+function capsula(p, x0, x1, y, z, w, h, { capa = 'gajo', aro = 'bando', frente = 'ventana', chanfle = 0.7, tapa = 'pizarra' } = {}) {
+  const c = chanfle, L = [[-w / 2, y + c * 0.5], [-w / 2, y + h - c], [-w / 2 + c, y + h], [w / 2 - c, y + h], [w / 2, y + h - c], [w / 2, y + c * 0.5], [w / 2 - c * 0.5, y], [-w / 2 + c * 0.5, y]], M = (d) => { const cy = y + h / 2; return L.map(([a, b]) => [a * (1 + (2 * d) / w), cy + (b - cy) * (1 + (2 * d) / h)]); };
+  p.en(lugar(0, 0, z, { gy: PI / 2 }), (o) => { o.pone(capa).perfil(L, x0, x1, { cerrado: true, tapas: false, suave: 0 }); o.pone(tapa); o.tapa(M(-0.12).map(([a, b]) => [a, b, x0 + 0.1])); o.tapa(M(-0.12).map(([a, b]) => [a, b, x1 - 0.1]).reverse()); o.pone(aro); for (const q of [x0, x1]) { o.perfil(M(0.12), q - 0.22, q + 0.22, { cerrado: true, tapas: false, suave: 0 }); o.tapa(M(0.12).map(([a, b]) => [a, b, q - 0.22])); o.tapa(M(0.12).map(([a, b]) => [a, b, q + 0.22]).reverse()); } });
+  if (frente) for (const s of [1, -1]) p.pone(frente, { ajusta: true }).en(lugar((x0 + x1) / 2, 0, z, { gy: s > 0 ? 0 : PI }), (o) => { const a = (x1 - x0) / 2 - 0.35, y0 = y + c * 0.55, y1 = y + h - c * 1.05, q = [[-a, y0, w / 2 + 0.03], [a, y0, w / 2 + 0.03], [a, y1, w / 2 + 0.03], [-a, y1, w / 2 + 0.03]].map((v) => o.v(v)); o.q(...q, 0); });
+}
+const placa = (p, x0, z0, x1, z1, y, capa = 'bando', e = 0.08) => p.pone(capa).caja(x0, y, z0, x1, y + e, z1);
+/** Chimenea blanca con aros rojos y boca negra. */
+function chimenea(p, x, y, z, r, alto) { p.en(lugar(x, y, z), (o) => { o.pone('pizarra').tronco(poli(8, r * 1.7), [[0, 0], [0.5, 0], [0.9, r * 0.6]]); o.pone('gajo').torno([[r, 0.7], [r * 0.86, alto]], 12); o.pone('bando').torno([[r * 0.96, alto * 0.72], [r * 0.93, alto * 0.86]].map(([a, b]) => [a + 0.03, b]), 12); o.pone('pizarra').torno([[r * 0.88, alto - 0.35], [r * 1.12, alto - 0.2], [r * 1.12, alto + 0.12], [r * 0.7, alto + 0.12], [r * 0.7, alto - 0.3], [0, alto - 0.3]], 12, { suave: 20 }); }); }
+/** Plato de seis lados con celdas, sobre un pie que gira. */
+function plato(p, x, y, z, r, { v = 0.5, clase = 'gira', alza = 0.7 } = {}) { p.parte(clase, [x, y, z], () => { p.pone('pizarra').barra([x, y, z], [x, y + r * 0.6, z], 0.18, 6); p.en(lugar(x, y + r * 0.7, z, { gx: alza }), (o) => { o.pone('solar').torno([[0, 0.02], [r, 0.32]].reverse(), 6, { suave: 0 }); o.pone('bando').torno([[r, 0.32], [r * 1.1, 0.34], [r * 1.06, 0.1], [r * 0.3, -0.12], [0, -0.12]].reverse(), 6, { suave: 0 }); o.torno([[r * 1.02, 0.3], [r * 1.1, 0.42], [r * 1.12, 0.28]].reverse(), 6, { suave: 0 }); o.pone('pizarra').barra([0, 0, 0], [0, r * 0.7, 0], 0.07, 4); }); }, { eje: 1, v }); }
+
+export const PLANOS = {
+  /** El Centro: la fortaleza caminante echada, con las patas afirmadas en las esquinas, chimeneas, radar, grúa y estandartes. */
+  centro(p) {
+    p.pone('piso').losa(17.5, 17.5, 0.35, { n: 9, chaflan: 1.6, borde: 'pizarra' });
+    const pl = (a, b, c) => [[-a + c, -b], [a - c, -b], [a, -b + c], [a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c]];
+    p.pone('pizarra').tronco(pl(6.2, 5.8, 1), [[0.3, 0], [1.5, 0]], { sin: 'y-y+' }); p.pone('metal').tronco(pl(7, 6.6, 1.2), [[1.4, 0.7], [1.9, 0]], { sin: 'y+' }); p.pone('ventana', { ajusta: true }).tronco(pl(7, 6.6, 1.2), [[1.9, 0], [4.9, 0]], { sin: 'y-y+' }); p.pone('pizarra').tronco(pl(7.25, 6.85, 1.2), [[4.8, 0.2], [5, 0], [5.45, 0], [5.6, 0.15]], { sin: 'y+' });
+    p.en(lugar(0, 5.55, 0), (o) => o.pone('cubierta').losa(14.1, 13.3, 0.02, { n: 8, hondo: 0.1, chaflan: 1.15 })); placa(p, -6.2, 3.7, 6.2, 5.9, 5.58); placa(p, -6.9, -4.2, -5.9, 3.2, 5.58); placa(p, 5.9, -4.2, 6.9, 3.2, 5.58);
+    // patas: el perfil mira para afuera; abajo la zapata y arriba el hombro, del color del bando
+    for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) p.en(lugar(a * 6.6, 0, b * 6.3, { gy: Math.atan2(-b, a) }), (o) => { o.pone('gajo').perfil([[-1.2, 5.7], [0.3, 6.35], [1.9, 4.7], [2.2, 0.9], [1.3, 0.9], [0.6, 3.6]], -0.85, 0.85, { cerrado: true, suave: 0 }); o.pone('bando').caja(0.95, 0.2, -1.05, 2.55, 1.1, 1.05, { bisel: 0.2 }); o.perfil([[0.28, 6.43], [1.95, 4.75]], -0.6, 0.6, { tapas: false }); });
+    p.pone('porton').cartel([-1.7, 0.4, 6.72], [1.7, 0.4, 6.72], [1.7, 3.8, 6.66], [-1.7, 3.8, 6.66]); p.pone('pizarra'); for (const s of [-1, 1]) p.caja(s * 2 - 0.3, 0.3, 6.2, s * 2 + 0.3, 4.2, 7.1); p.pone('bando').caja(-2.3, 4.1, 6.2, 2.3, 4.7, 7.25); p.pone('piso').caja(-2.2, 0.3, 6.7, 2.2, 0.55, 8.3, { bisel: 0.1 });
+    for (const x of [-4.1, 4.1]) p.pone('estandarte').cartel([x - 0.75, 1.15, 6.75], [x + 0.75, 1.15, 6.75], [x + 0.75, 5.2, 6.92], [x - 0.75, 5.2, 6.92]); for (const s of [-1, 1]) p.en(lugar(0, 0, 0, { gy: s * PI / 2 }), (o) => { for (const x of [-2.6, 2.6]) o.pone('estandarte').cartel([x - 0.75, 1.15, 7.15], [x + 0.75, 1.15, 7.15], [x + 0.75, 5.2, 7.32], [x - 0.75, 5.2, 7.32]); });
+    chimenea(p, -5, 5.55, -4.6, 0.72, 7.6); chimenea(p, -2.9, 5.55, -5.1, 0.6, 5.8); chimenea(p, -5.1, 5.55, -2.5, 0.5, 4.4);
+    // casa de mando con la torreta
+    p.pone('ventana', { ajusta: true }).tronco(pl(2.5, 2.1, 0.6), [[5.6, 0], [8.1, 0.12]], { sin: 'y-y+' }); p.pone('pizarra').tronco(pl(2.7, 2.3, 0.65), [[8, 0], [8.35, 0]], { sin: '' });
+    p.parte('torre', [0, 8.35, 0], () => { p.pone('gajo').tronco([[-1.3, -1.6], [1.3, -1.6], [1.6, -0.4], [1.15, 1.3], [-1.15, 1.3], [-1.6, -0.4]], [[8.45, 0], [9.1, 0], [9.6, 0.45]]); placa(p, -0.65, -1.05, 0.65, 0.75, 9.58); p.pone('pizarra').torno([[1.2, 8.3], [1.2, 8.5]], 10); });
+    p.parte('canon', [0, 8.35, 0], () => { for (const s of [-0.45, 0.45]) { p.pone('metal').barra([s, 9, 1], [s, 9.35, 4], 0.17, 7); p.pone('bando').barra([s, 9.08, 1.7], [s, 9.2, 2.6], 0.23, 7); p.pone('pizarra').barra([s, 9.3, 3.6], [s, 9.37, 4.25], 0.25, 7); } }); p.boca(0, 9.4, 4.3);
+    p.en(lugar(4.4, 0, -4), (o) => { o.pone('gajo').tronco(poli(6, 1.35), [[5.55, 0], [7.5, 0.5]]); o.pone('pizarra').tronco(poli(6, 0.95), [[7.4, 0], [7.8, 0.1]]); }); plato(p, 4.4, 7.7, -4, 1.9);
+    // grúa: gira mientras hay gente en la cola
+    p.pone('pizarra').en(lugar(5.2, 5.55, 2), (o) => o.torno([[0.75, 0], [0.7, 0.5], [0, 0.5]], 8)); p.parte('trabaja', [5.2, 6, 2], () => { p.pone('bando'); reticulado(p, [5.2, 6, 2], [5.2, 9.4, 2], 0.55, 1.1, 0.07); reticulado(p, [5.2, 9.3, 0.9], [5.2, 10.2, 6.2], 0.45, 1.2, 0.06); p.pone('metal').barra([5.2, 10.1, 6], [5.2, 7.6, 6], 0.04, 3); p.pone('pizarra').caja(4.9, 7.2, 5.7, 5.5, 7.65, 6.3, { sin: '' }); p.caja(4.8, 9, 0.5, 5.6, 9.7, 1.1, { sin: '' }); }, { eje: 1, v: 0.5 });
+    ventilador(p, -2.2, 5.57, 2.6, 0.65, { aro: 'pizarra' }); ventilador(p, 2.4, 5.57, -3.3, 0.65, { aro: 'pizarra' }); p.fino(() => { p.pone('metal').caja(-0.8, 5.57, -5.2, 1, 6.2, -3.9); p.caja(-4.6, 5.57, 0.4, -3.4, 6, 2.2); }); mastil(p, -6, 5.6, 5.4, 4.6, { ancho: 2.6, caida: 1.6, palo: 'gajo', r: 0.09, tela: 'estandarte' }); baliza(p, -6.2, 5.6, 3.3, 0.2); baliza(p, 6.2, 5.6, 5.5, 0.2);
+  },
+
+  /** Tres cápsulas encimadas con aros rojos, paneles al sol y escalera de servicio. */
+  vivienda(p) {
+    p.pone('piso').losa(8.5, 8.5, 0.2, { n: 5, borde: 'pizarra' }); p.pone('pizarra'); for (const x of [-3, 0, 3]) p.caja(x - 0.3, 0.15, -3.2, x + 0.3, 0.6, 1.4);
+    capsula(p, -3.75, 3.75, 0.5, -0.9, 3.5, 2.7); p.en(lugar(1.9, 0, 0, { gy: PI / 2 }), (o) => capsula(o, -3.7, 2.9, 3.2, 0, 3, 2.5)); p.en(lugar(-2.2, 0, 2.6), (o) => capsula(o, -1.6, 1.7, 0.4, 0, 2.3, 2.2, { chanfle: 0.55 }));
+    p.pone('pizarra').caja(-3.3, 3.15, -2.2, -0.2, 3.35, 0.3); p.pone('solar').en(lugar(-1.75, 3.5, -0.95, { gx: 0.35 }), (o) => o.caja(-1.5, 0, -1.2, 1.5, 0.12, 1.2, { sin: '' })); p.pone('solar').en(lugar(1.9, 5.75, 0.2), (o) => o.caja(-0.75, 0, -2.3, 0.75, 0.1, 2.1)); placa(p, 1.05, 2.5, 2.75, 3.3, 5.7);
+    p.fino(() => { p.pone('rojo'); reticulado(p, [-0.15, 0.2, 2.2], [-0.15, 3.3, 0.9], 0.6, 0.7, 0.05); p.pone('metal').barra([-3.2, 3.2, 0.1], [-3.2, 6.4, 0.1], 0.05, 4); }); p.pone('metal').en(lugar(-3.1, 0.2, -3.5), (o) => o.torno([[0.55, 0], [0.55, 1.7], [0.2, 2], [0, 2]], 9, { suave: 40 })); cajon(p, 3.4, 0.2, 3.4, 0.8, 0.3, 'panel'); mastil(p, -3.9, 0.2, 3.9, 4.6, { ancho: 1.2, caida: 0.7, tela: 'bando', palo: 'metal', r: 0.05 });
+  },
+
+  /** Tubos de algas en bandejas, con su bomba y su tanque. */
+  huerta(p) {
+    p.pone('piso').losa(11.7, 11.7, 0.1, { n: 5, hondo: 0.8, bisel: 0.2, borde: 'pizarra' });
+    for (let i = 0; i < 6; i++) { const z = -3.6 + i * 1.72, x1 = i < 2 ? 3 : 5.1; p.en(lugar(0, 0.72, z, { gy: PI / 2 }), (o) => o.en(lugar(0, 0, 0, { gx: PI / 2 }), (q) => { q.pone('algas').torno([[0.44, -5], [0.44, x1 - 0.1]], 8); q.pone('pizarra'); for (const [a, b] of [[-5.25, -4.85], [x1 - 0.25, x1 + 0.15]]) q.torno([[0, a], [0.52, a], [0.52, b], [0, b]], 8, { suave: 20 }); })); p.fino(() => { p.pone('gajo'); for (const x of [-3.6, -0.8, 2]) p.caja(x - 0.1, 0.05, z - 0.5, x + 0.1, 0.62, z + 0.5); }); }
+    p.pone('rojo'); cano(p, [[-5.35, 0.72, -3.7], [-5.35, 0.72, 5]], 0.16); cano(p, [[5.4, 0.72, -0.2], [5.4, 0.72, 5]], 0.16);
+    p.pone('gajo').caja(3.3, 0.05, -5.5, 5.6, 1.7, -3.6, { bisel: 0.2 }); placa(p, 3.6, -5.2, 5.3, -3.9, 1.7); p.en(lugar(-0.2, 0.05, -5), (o) => { for (const x of [0, 1.7]) o.en(lugar(x, 0, 0), (q) => { q.pone('gajo').torno([[0.68, 0], [0.68, 1.9], [0.3, 2.3], [0, 2.3]], 10, { suave: 40 }); q.pone('bando').torno([[0.7, 1.15], [0.7, 1.6]], 10); }); }); p.pone('solar').en(lugar(-3.4, 0.9, -5, { gx: 0.5 }), (o) => o.caja(-1.6, 0, -0.75, 1.6, 0.1, 0.75, { sin: '' })); p.pone('pizarra').caja(-3.6, 0.05, -5.1, -3.2, 0.95, -4.9);
+    ventilador(p, 4.45, 1.76, -4.55, 0.55, { aro: 'pizarra', alto: 0.3 }); for (const [x, z] of [[-5.6, 5.6], [5.6, 5.6], [-5.6, -5.6]]) mastil(p, x, 0, z, 2.3, { ancho: 0.9, caida: 0.55, tela: 'bando', palo: 'gajo', r: 0.05 });
+  },
+
+  /** Dos esferas de gas sobre patas negras, un tanque alto y la plataforma de descarga con rayas de aviso. */
+  deposito(p) {
+    p.pone('piso').losa(8.5, 8.5, 0.2, { n: 5, borde: 'pizarra' });
+    const bola = (x, z, r, y) => { p.pone('pizarra'); ronda(5, (a) => p.barra([x + sin(a) * r * 1.02, 0.1, z + cos(a) * r * 1.02], [x + sin(a) * r * 0.86, y, z + cos(a) * r * 0.86], 0.13, 4, { puntas: false })); p.en(lugar(x, y, z), (o) => { const f = (a, d = 0) => [Math.max(0, cos(a)) * (r + d) < 1e-3 ? 0 : cos(a) * (r + d), sin(a) * (r + d)]; o.pone('gajo').torno(Array.from({ length: 9 }, (_, i) => f(-1.2 + ((PI / 2 + 1.2) * i) / 8)), 14); o.pone('bando').torno([f(0.05, 0.04), f(0.2, 0.05), f(0.38, 0.04)], 14); o.pone('pizarra').torno([[0.5, r - 0.12], [0.45, r + 0.22], [0, r + 0.22]], 8, { suave: 20 }); }); };
+    bola(-2.2, -2, 1.85, 2.9); bola(1.9, -2.2, 1.7, 2.7); p.en(lugar(-2.9, 0.2, 2.2), (o) => { o.pone('pizarra').torno([[1.1, 0], [1.1, 0.4]], 12); o.pone('gajo').torno([[1, 0.3], [1, 5], [0.75, 5.5], [0, 5.75]], 12, { suave: 45 }); o.pone('bando').torno([[1.03, 3.7], [1.03, 4.6]], 12); }); p.fino(() => reticulado(p.pone('rojo'), [-1.75, 0.2, 2.2], [-1.75, 5.4, 2.2], 0.4, 0.6, 0.04));
+    p.pone('rojo'); cano(p, [[-2.2, 1, -2], [-2.2, 0.55, 0.4], [1.9, 0.55, 0.4], [1.9, 1, -2.2]], 0.15); cano(p, [[-0.2, 0.55, 0.4], [-0.2, 0.55, 2.2], [-1.9, 0.55, 2.2]], 0.15);
+    p.pone('aviso').caja(0.3, 0.15, 1.1, 4, 0.75, 4, { bisel: 0.05 }); p.pone('cubierta').caja(0.5, 0.75, 1.3, 3.8, 0.8, 3.8); for (const [x, z, a, c] of [[1.2, 1.9, 0.95, 'rojo'], [2.35, 1.9, 0.95, 'panel'], [1.3, 3.1, 0.85, 'panel'], [2.6, 3, 1, 'pizarra']]) cajon(p, x, 0.8, z, a, 0, c); cajon(p, 1.8, 1.56, 1.9, 0.8, 0.2, 'rojo');
+    p.parte('trabaja', [3.5, 0.8, 1.6], () => { p.pone('bando').caja(3.2, 0.8, 1.3, 3.8, 1.3, 1.9); p.barra([3.5, 1.3, 1.6], [3.5, 3.2, 1.6], 0.14, 5); p.barra([3.5, 3.1, 1.6], [2.2, 3.6, 3.1], 0.11, 5); p.pone('pizarra').barra([2.2, 3.6, 3.1], [2.2, 2.5, 3.1], 0.05, 4); }, { eje: 1, v: 0.7 });
+  },
+
+  /** Nave facetada con costillas negras, faja roja en el lomo y portón de persiana. */
+  cuartel(p) {
+    p.pone('piso').losa(11.5, 11.5, 0.22, { n: 7, borde: 'pizarra' }); const z = -1.7, L = (d) => [[-3.7 - d, 0.2], [-3.7 - d, 2.1 + d * 0.4], [-2 - d * 0.4, 4.5 + d], [2 + d * 0.4, 4.5 + d], [3.7 + d, 2.1 + d * 0.4], [3.7 + d, 0.2]];
+    p.en(lugar(0, 0, z, { gy: PI / 2 }), (o) => { o.pone('gajo').perfil(L(0), -5.1, 5.1, { tapas: false, suave: 0 }); o.pone('panel').tapa(L(-0.05).map(([x, y]) => [x, y, -4.95])); o.tapa(L(-0.05).map(([x, y]) => [x, y, 4.95]).reverse()); o.pone('pizarra'); for (const q of [-5.1, -1.7, 1.7, 5.1]) o.perfil(L(0.2), q - 0.25, q + 0.25, { tapas: true, suave: 0 }); o.pone('bando').perfil([[-1.1, 4.56], [-1.05, 4.64], [1.05, 4.64], [1.1, 4.56]], -4.8, 4.8, { tapas: false, suave: 0 }); for (const s of [-1, 1]) for (const q of [-3.4, 0, 3.4]) o.pone('ventana').cartel([s * 3.74, 0.35, q + s * 1.3], [s * 3.74, 0.35, q - s * 1.3], [s * 3.74, 2.05, q - s * 1.3], [s * 3.74, 2.05, q + s * 1.3]); });
+    p.pone('panel').caja(-2.1, 0.2, 1, 2.1, 3.5, 3, { bisel: 0.25 }); p.pone('porton').cartel([-1.55, 0.25, 3.04], [1.55, 0.25, 3.04], [1.55, 3, 3.04], [-1.55, 3, 3.04]); p.pone('bando').caja(-2.25, 3.2, 1.1, 2.25, 3.62, 3.2, { bisel: 0.1 }); p.pone('aviso').caja(-1.55, 0.2, 3.1, 1.55, 0.27, 4.2);
+    for (const x of [-3.4, 0, 3.4]) ventilador(p, x, 4.6, z, 0.7, { aro: 'pizarra', aspas: 'gajo' }); p.pone('porton').en(lugar(-5.12, 0, z, { gy: -PI / 2 }), (o) => o.cartel([-1.3, 0.25, 0.02], [1.3, 0.25, 0.02], [1.3, 2.9, 0.02], [-1.3, 2.9, 0.02]));
+    parapeto(p, [[-5.2, 3], [-5.2, 5.2], [-2.9, 5.2]], 0.2, 0.95, 0.5, { cerrado: false, capa: 'panel', arriba: 'rojo' }); parapeto(p, [[2.9, 5.2], [5.2, 5.2], [5.2, 3]], 0.2, 0.95, 0.5, { cerrado: false, capa: 'panel', arriba: 'rojo' }); mastil(p, 4.4, 0.2, 4.2, 6.6, { ancho: 1.9, caida: 1.25, palo: 'gajo', tela: 'estandarte' });
+    cajon(p, -4.2, 0.22, 4.1, 0.9, 0.2, 'panel'); cajon(p, -3.2, 0.22, 4.3, 0.7, 0.8, 'rojo'); p.pone('metal').barra([4.6, 2.9, -4.6], [4.6, 7.4, -4.6], 0.06, 4); baliza(p, -1.9, 3.6, 2.9); baliza(p, 1.9, 3.6, 2.9);
+  },
+
+  /** Taller de techo solar con la boca abierta, brazo de montaje y pórtico rojo sobre el patio. */
+  fabrica(p) {
+    p.pone('piso').losa(14.5, 14.5, 0.22, { n: 8, borde: 'pizarra' });
+    p.pone('ventana', { ajusta: true }).caja(-6.9, 0.2, -6.7, 2.2, 3.2, 2.4, { sin: 'y-y+z+' }); p.pone('panel').caja(-6.9, 3.2, -6.7, 2.2, 5.3, 2.4, { sin: 'y-y+z+' }); p.pone('panel').caja(-6.9, 0.2, 1.6, -5.6, 5.3, 2.4, { sin: 'y-y+' }); p.caja(0.9, 0.2, 1.6, 2.2, 5.3, 2.4, { sin: 'y-y+' }); p.pone('aviso').caja(-5.6, 4.3, 1.8, 0.9, 5.3, 2.4, { sin: 'y+' }); p.pone('viga', { tono: 0.35 }).cartel([-5.6, 0.25, 0.6], [0.9, 0.25, 0.6], [0.9, 4.4, 0.6], [-5.6, 4.4, 0.6]);
+    p.pone('pizarra').caja(-7.1, 5.2, -6.9, 2.4, 5.65, 2.6, { sin: 'y-y+' }); p.en(lugar(-2.35, 5.6, -2.15), (o) => o.pone('cubierta').losa(9.5, 9.5, 0.03, { n: 5, hondo: 0.1 })); for (const z of [-5.2, -3, -0.8]) p.pone('solar').en(lugar(-3.5, 6.05, z, { gx: 0.38 }), (o) => o.caja(-3, 0, -0.9, 3, 0.14, 0.9, { sin: '' })); placa(p, -7, 0.75, 2.3, 2.5, 5.64); placa(p, 0.2, -6.7, 2.2, 0.4, 5.64);
+    ventilador(p, 1.2, 5.75, -5.4, 0.75, { aro: 'pizarra', aspas: 'gajo' }); ventilador(p, 1.2, 5.75, -3.2, 0.75, { aro: 'pizarra', aspas: 'gajo' }); ventilador(p, 1.2, 5.75, -1, 0.75, { aro: 'pizarra', aspas: 'gajo' });
+    // escapes
+    for (const [x, z, h] of [[3.5, -5.8, 8.6], [5, -5.8, 7.4], [6.4, -5.8, 6.2]]) chimenea(p, x, 0.2, z, 0.55, h); p.pone('metal').caja(2.2, 0.2, -4.6, 6.6, 2.4, -2.6, { bisel: 0.2 }); p.pone('rojo'); cano(p, [[3.4, 2.3, -3.6], [3.4, 3.2, -5.8]], 0.2); cano(p, [[5, 2.3, -3.6], [5, 3.2, -5.8]], 0.2);
+    // pórtico
+    for (const x of [-6.4, 6.4]) { p.pone('aviso').caja(x - 0.3, 0.2, 3.1, x + 0.3, 0.5, 6.9); } p.parte('vaiven', [0, 0, 0], () => { p.pone('bando'); for (const x of [-6.4, 6.4]) { p.barra([x, 0.5, 4], [x, 5, 4.9], 0.17, 4, { puntas: false }); p.barra([x, 0.5, 6], [x, 5, 5.1], 0.17, 4, { puntas: false }); } p.caja(-6.8, 4.9, 4.65, 6.8, 5.45, 5.35, { sin: '' }); p.pone('pizarra').caja(-1, 4.5, 4.4, 0.6, 5.75, 5.6, { sin: '' }); p.pone('metal').barra([-0.2, 2.2, 5], [-0.2, 4.6, 5], 0.06, 4); p.pone('pizarra').caja(-0.6, 1.95, 4.7, 0.2, 2.3, 5.3, { sin: '' }); }, { eje: 2, v: 0.75 });
+    // brazo y lo que se está armando
+    p.pone('pizarra').en(lugar(3.6, 0.2, 1.4), (o) => o.torno([[0.9, 0], [0.8, 0.6], [0, 0.6]], 8, { suave: 20 })); p.parte('trabaja', [3.6, 0.8, 1.4], () => { p.pone('bando').barra([3.6, 0.7, 1.4], [3.2, 3.2, 1.9], 0.3, 6); p.pone('gajo').barra([3.2, 3.1, 1.9], [1.9, 2.3, 3.6], 0.22, 6); p.pone('pizarra').en(lugar(3.2, 3.15, 1.9), (o) => o.torno([[0, -0.42], [0.42, 0], [0, 0.42]], 8)); p.barra([1.9, 2.35, 3.6], [1.9, 1.7, 3.8], 0.14, 5); }, { eje: 1, v: 0.9 });
+    p.pone('pizarra').caja(-2.6, 0.22, 3.9, 1.6, 0.85, 6.1); p.pone('panel').tronco([[-2.4, 4.1], [1.2, 4.1], [1.8, 5], [1.2, 5.9], [-2.4, 5.9]], [[0.8, 0], [1.4, 0.35]]); cajon(p, 4.5, 0.22, 4.2, 1, 0.2, 'panel'); cajon(p, 5.3, 0.22, 5.4, 0.9, 0.5, 'rojo'); tambor(p, 3.8, 0.22, 5.6, 'rojo'); baliza(p, -6.3, 5.7, 2.2, 0.2); baliza(p, 1.6, 5.7, 2.2, 0.2);
+  },
+
+  /** El laboratorio: domo facetado, anillo que gira alrededor y dos torres de enfriamiento. */
+  arsenal(p) {
+    p.pone('piso').losa(11.5, 11.5, 0.25, { n: 7, chaflan: 2.6, borde: 'pizarra' }); const X = 0.9, Z = 0.6;
+    p.en(lugar(X, 0, Z), (o) => { o.pone('pizarra').torno([[4, 0.2], [4, 0.9], [3.7, 1.1]], 12, { suave: 0 }); o.pone('ventana', { ajusta: true }).torno([[3.6, 1], [3.6, 2.4]], 12, { suave: 0, veces: 8 }); const f = (a) => [cos(a) * 3.6, 2.4 + sin(a) * 3.3]; o.pone('gajo').torno([f(0), f(0.42), f(0.82)], 12, { suave: 0 }); o.pone('bando').torno([f(0.82), f(1.14)], 12, { suave: 0 }); o.pone('vidriera').torno([f(1.14), [0, 5.75]], 12, { suave: 0 }); });
+    p.parte('trabaja', [X, 0, Z], () => { p.en(lugar(X, 3.05, Z, { gx: 0.09 }), (o) => { o.pone('pizarra').torno([[4.15, -0.12], [4.45, -0.12], [4.45, 0.16], [4.15, 0.16], [4.15, -0.12]], 20, { suave: 20 }); o.pone('bando'); ronda(4, (a) => o.en(lugar(0, 0, 0, { gy: a }), (q) => q.caja(-0.45, -0.25, 4.05, 0.45, 0.32, 4.65, { sin: '' }))); }); }, { eje: 1, v: 1.6 }); p.pone('pizarra'); ronda(3, (a) => p.barra([X + sin(a) * 4.3, 0.2, Z + cos(a) * 4.3], [X + sin(a) * 4.3, 2.75, Z + cos(a) * 4.3], 0.12, 5), 0.5);
+    const torre = (x, z, r, h) => p.en(lugar(x, 0.2, z), (o) => { o.pone('gajo').torno([[r, 0], [r * 0.72, h * 0.55], [r * 0.7, h * 0.75], [r * 0.82, h]], 12); o.pone('bando').torno([[r * 0.73, h * 0.72], [r * 0.83, h * 0.93]], 12); o.pone('pizarra').torno([[r * 0.82, h - 0.02], [r * 0.9, h + 0.12], [r * 0.68, h + 0.12], [r * 0.6, h * 0.8], [0, h * 0.78]], 12, { suave: 20 }); }); torre(-3.9, -3.6, 1.6, 5.4); torre(-0.7, -4.4, 1.25, 4.3);
+    p.pone('panel').caja(-5.2, 0.2, 1.4, -3.2, 2.5, 5, { bisel: 0.2 }); placa(p, -5, 1.7, -3.4, 4.7, 2.5); p.pone('porton').cartel([-4.9, 0.25, 5.04], [-3.5, 0.25, 5.04], [-3.5, 2, 5.04], [-4.9, 2, 5.04]); p.pone('rojo'); cano(p, [[-3.9, 1, -2.2], [-3.9, 1.2, 1.5]], 0.2); cano(p, [[-3.2, 1.2, 2.4], [-2.4, 1.2, 1.8]], 0.2);
+    p.pone('metal').barra([4.6, 0.2, -4.2], [4.6, 8, -4.2], 0.09, 5); p.fino(() => reticulado(p.pone('rojo'), [4.6, 0.2, -4.2], [4.6, 5.4, -4.2], 0.6, 1, 0.05)); baliza(p, 4.6, 8, -4.2, 0.18); p.pone('solar').en(lugar(4.2, 0.8, 4.4, { gx: 0.4, gy: 0.6 }), (o) => o.caja(-0.9, 0, -0.7, 0.9, 0.1, 0.7, { sin: '' })); tambor(p, -2.4, 0.22, 4.7, 'rojo', 0.4, 1.1); tambor(p, -1.5, 0.22, 4.9, 'panel', 0.4, 1.1);
+  },
+
+  /** Plataforma de seis lados con anillo rojo, torre de control negra y hangar facetado. */
+  pista(p) {
+    p.pone('piso').losa(14.5, 14.5, 0.3, { n: 8, chaflan: 1.4, borde: 'pizarra' }); p.en(lugar(-0.8, 0, 1.1), (o) => { o.pone('pizarra').tronco(poli(12, 6.05), [[0.25, 0], [0.75, 0], [0.9, 0.15]]); o.pone('cubierta').torno([[5.7, 0.92], [0, 0.92]], 12, { suave: 0 }); o.pone('bando').torno([[5.35, 0.92], [5.3, 0.98], [4.1, 0.98], [4.05, 0.92]], 12, { suave: 0 }); o.pone('gajo'); o.caja(-2, 0.92, -2.3, -1.15, 0.98, 2.3); o.caja(1.15, 0.92, -2.3, 2, 0.98, 2.3); o.caja(-1.15, 0.92, -0.42, 1.15, 0.98, 0.42); ronda(12, (a, i) => i % 2 || baliza(p, sin(a) * 5.75, 0.92, cos(a) * 5.75, 0.17), PI / 12); });
+    p.en(lugar(5.2, 0, -5), (o) => { o.pone('gajo').tronco(poli(6, 1.25), [[0.2, 0], [5, 0.45]]); o.pone('bando').tronco(poli(6, 1.0), [[2.6, -0.08], [3.4, 0]], { sin: '' }); o.pone('pizarra').tronco(poli(6, 1.8), [[4.6, 0.8], [5.1, 0]], { sin: 'y+' }); o.pone('vidriera').tronco(poli(6, 1.75), [[5.1, 0], [6.1, -0.15]], { sin: 'y-y+' }); o.pone('bando').tronco(poli(6, 2), [[6.1, 0], [6.4, 0], [6.6, 0.4]]); }); plato(p, 5.2, 6.55, -5, 0.85, { v: 1.1, alza: 1 });
+    p.en(lugar(-4.2, 0.25, -5.3, { gy: PI / 2 }), (o) => { const L = (d) => [[-1.65 - d, 0], [-1.65 - d, 1.6], [-0.8, 2.7 + d], [0.8, 2.7 + d], [1.65 + d, 1.6], [1.65 + d, 0]]; o.pone('gajo').perfil(L(0), -2.7, 2.7, { tapas: false, suave: 0 }); o.pone('pizarra').tapa(L(-0.05).map(([x, y]) => [x, y, -2.55])); o.tapa(L(-0.05).map(([x, y]) => [x, y, 2.55]).reverse()); for (const q of [-2.7, 2.7]) o.perfil(L(0.14), q - 0.18, q + 0.18, { suave: 0 }); o.pone('bando').perfil([[-0.75, 2.76], [-0.7, 2.82], [0.7, 2.82], [0.75, 2.76]], -2.4, 2.4, { tapas: false, suave: 0 }); });
+    for (const x of [0.5, 2]) p.en(lugar(x, 0.95, -6), (o) => { o.pone('gajo').torno([[0, -0.62], [0.62, 0], [0, 0.62]].flatMap((q, i, A) => (i < 2 ? [q, [(q[0] + A[i + 1][0]) / 2 * 1.42, (q[1] + A[i + 1][1]) / 2 * 1.42]] : [q])), 9, { suave: 60 }); o.pone('bando').torno([[0.65, -0.12], [0.65, 0.12]], 9); }); cajon(p, 3.4, 0.3, -4.2, 0.9, 0.2, 'panel'); mastil(p, -6.6, 0.3, 6.6, 4.2, { ancho: 1.5, caida: 0.9, tela: 'bando', palo: 'gajo', r: 0.06 });
+  },
+
+  /** Puesto alto de seis lados con aleta blindada y la ametralladora arriba. */
+  nido(p, { arma }) {
+    p.pone('piso').losa(5.4, 5.4, 0.2, { n: 3, chaflan: 1.2, borde: 'pizarra' }); const y = 2.7; p.pone('gajo').tronco(poli(6, 1.75), [[0.15, 0], [2.3, 0.6]], { sin: 'y-y+' }); p.pone('pizarra'); ronda(3, (a) => p.en(lugar(0, 0, 0, { gy: a }), (o) => o.perfil([[-2.5, 0.15], [-1.6, 0.15], [-0.7, 2.3], [-1.3, 2.3]], -0.2, 0.2, { cerrado: true, suave: 0 })), 0.52);
+    p.pone('pizarra').tronco(poli(6, 2.1), [[2.1, 0.7], [y, 0]], { sin: '' }); p.pone('cubierta').tronco(poli(6, 2), [[y, 0], [y + 0.03, 0]]); parapeto(p, poli(6, 1.95), y, 0.72, 0.32, { capa: 'panel', arriba: 'bando', mete: 0.05 }); p.pone('porton').cartel([-0.5, 0.2, 1.56], [0.5, 0.2, 1.56], [0.42, 1.8, 1.18], [-0.42, 1.8, 1.18]);
+    p.fino(() => { p.pone('rojo'); reticulado(p, [1.9, 0.2, -1.2], [1.75, y + 0.5, -1.1], 0.4, 0.5, 0.04); }); cajon(p, -1.7, 0.2, 1.7, 0.7, 0.4, 'rojo'); arma('mg', [0, y, 0], 1.75);
+  },
+
+  /** Batería: explanada blindada de ocho lados con placas inclinadas y el cañón pesado al medio. */
+  canon(p, { arma }) {
+    p.pone('piso').losa(5.7, 5.7, 0.15, { n: 3, chaflan: 1.6, borde: 'pizarra' }); p.pone('pizarra').tronco(poli(8, 2.95), [[0.1, 0], [0.95, 0.3]]); p.pone('gajo'); ronda(8, (a, i) => p.en(lugar(0, 0, 0, { gy: a }), (o) => { o.pone(i % 2 ? 'gajo' : 'panel').tronco([[-0.92, 2.1], [0.92, 2.1], [1.05, 2.72], [-1.05, 2.72]], [[0.4, 0], [1.35, 0.1]]); o.pone('bando').caja(-0.82, 1.33, 2.16, 0.82, 1.42, 2.6); }));
+    for (const s of [-1, 1]) p.en(lugar(s * 2.45, 0, -1.9), (o) => { o.pone('pizarra').caja(-0.3, 0.1, -0.3, 0.3, 1.7, 0.3); baliza(p, 0, 1.7, 0, 0.15); }); arma('obus', [0, 1, 0], 1.18);
+  },
+};

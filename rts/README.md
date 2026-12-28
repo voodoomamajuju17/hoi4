@@ -2,7 +2,9 @@
 
 Juego de estrategia en tiempo real para el navegador, en el mundo de Magallanes 2100. Convive con el shooter (`../shooter`): son dos juegos distintos.
 
-Hoy se puede jugar **el arenero**: Imperio contra Comuna en la Estepa, de 8 a 60 unidades por bando (lo normal, 16), con cuatro tipos (fusilero, antitanque, explorador y tanque), contra la computadora en tres niveles. Todavía no hay base, economía, superarma ni voces; desde el primer tiro, la pelea dura cerca de un minuto con cualquiera de los tamaños. Lo que viene está en `plan/`.
+Se juega **una partida entera** contra la computadora, Imperio o Comuna, en la Estepa: arrancás con un Centro y seis obreros, juntás comida, chatarra y litio, levantás la base, pasás de etapa (Campamento, Villa, Ciudad, Meganación), tomás los pueblos del medio y sacás tropa, tanques, artillería y naves. Hay pocas unidades a la vez y cada tanque cuesta. Gana el que deja al otro sin Centros o el que aguanta los cinco pueblos. Dura alrededor de media hora.
+
+También está la **pelea suelta** (el arenero): tropa contra tropa, sin base, de 8 a 60 por bando. La computadora tiene tres niveles y nunca hace trampa. Todavía no hay superarma, niebla, campaña ni voces grabadas: por ahora los avisos son texto y tonos. Lo que viene está en `plan/`.
 
 ## Correrlo
 
@@ -14,22 +16,26 @@ node tools/build.mjs            # deja el juego en dist/
 python3 -m http.server -d dist 8080
 ```
 
-y abrir http://localhost:8080. `dist/` (unos 3,7 MB) se sube tal cual a cualquier hosting de archivos: rutas relativas y nada por red. Con `node tools/build.mjs --chico no` el código queda legible para depurar.
+y abrir http://localhost:8080. `dist/` (unos 7,7 MB; el empaquetado falla si pasa de 9) se sube tal cual a cualquier hosting de archivos: rutas relativas y nada por red. Con `--chico no` el código queda legible para depurar, y con `--en carpeta` sale en otro lado sin tocar `dist/`.
 
 La primera vez el juego elige la calidad según la placa de video. «Prueba de rendimiento», en el inicio, pone 200 unidades, más de las que va a tener una batalla, mide 40 segundos y deja un texto para copiar.
 
 ## Mandar
 
-Clic o caja para elegir, clic derecho para mover o atacar, **A** y clic para avanzar peleando, **S** para, **G** se planta en el lugar, **X** se dispersa, clic derecho arrastrando forma en línea, Mayús suma a la cola, Ctrl + número guarda un grupo. **F1** muestra todas las teclas.
+Clic o caja para elegir; clic derecho para mover, atacar, juntar, levantar o reparar, según lo que haya abajo. Una guía de cinco pasos acompaña la primera partida.
+
+- **La base**: **B** construir (cada edificio tiene su letra), **C** el Centro, **O** el próximo obrero sin trabajo, **Z** la campana (todos a resguardo). Con un edificio elegido, clic derecho pone a dónde va lo que sale; sobre un campo, los obreros nuevos van derecho a juntar.
+- **La tropa**: **Q** toda, **A** y clic para avanzar peleando, **S** para, **G** se planta en el lugar, **X** se dispersa, clic derecho arrastrando forma en línea, Mayús suma a la cola, Ctrl + número guarda un grupo.
+- **Espacio** lleva al último aviso, **P** pausa, la coma y el punto cambian la velocidad. **F1** muestra todas las teclas.
 
 ## Probarlo
 
 ```
-node pruebas/todas.mjs                  # el núcleo y el mando: unos cuatro minutos
-node pruebas/todas.mjs ordenes cruce    # sólo algunas
-NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas    # juega dist/ entero y saca capturas; necesita Playwright
+node pruebas/todas.mjs                       # el núcleo y el mando: unos cuatro minutos
+node pruebas/todas.mjs obreros pueblos       # sólo algunas
+node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas    # juega dist/ entero con mouse y teclado y saca capturas; necesita Playwright
 ```
 
-`pantalla.cjs` acepta `--rapida`, `--rendimiento` y `--calidad=baja|media|alta`. Sin placa de video tarda unos quince minutos, y valen los dibujos, los triángulos y las imágenes, no los cuadros por segundo.
+`pantalla.cjs` corre cuatro partes, y se puede pedir una sola: `--partida` (con base, de los primeros obreros al primer tanque, más dos bases enormes para contar dibujos y triángulos), `--arenero`, `--rendimiento` y `--marco` (adentro de un marco cerrado, y con una carga que falla). También `--calidad=baja|media|alta`. Sin placa de video tarda cerca de media hora, y valen los dibujos, los triángulos y las imágenes, no los cuadros por segundo.
 
 Cómo está armado por dentro: `ARQUITECTURA.md`.

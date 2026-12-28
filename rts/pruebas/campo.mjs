@@ -2,7 +2,7 @@
 import { Azar } from '../src/nucleo/azar.js';
 export function campo({ medio = 315, arma = null, nombre = 'prueba' } = {}) {
   const celda = 3, n = Math.round(2 * medio / celda), paso = new Uint8Array(n * n);
-  const M = { nombre, medio, alto: () => 0, bases: [{ x: -medio + 60, z: 0 }, { x: medio - 60, z: 0 }], celda, n, paso, arboles: [], rocas: [], casas: [], caminos: [], trigo: [] };
+  const M = { nombre, medio, alto: () => 0, bases: [{ x: -medio + 60, z: 0 }, { x: medio - 60, z: 0 }], celda, n, paso, arboles: [], rocas: [], casas: [], caminos: [], trigo: [], campos: [], pueblos: [] };
   const pon = (x0, z0, x1, z1, v = 2) => { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = -medio + (i + 0.5) * celda, z = -medio + (j + 0.5) * celda; if (x > x0 && x < x1 && z > z0 && z < z1) paso[j * n + i] = v; } };
   arma?.(pon, M); return M;
 }

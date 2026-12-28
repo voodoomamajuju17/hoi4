@@ -12,6 +12,9 @@ export const CURSOR = {
   atacar: svg(`<circle cx="16" cy="16" r="8.500" stroke="${N}" stroke-width="5"/><circle cx="16" cy="16" r="8.500" stroke="#ff5136" stroke-width="2.400"/>` + doble('M16 2.500v8M16 21.500v8M2.500 16h8M21.500 16h8', '#ff5136', 2.4) + '<circle cx="16" cy="16" r="1.500" fill="#ffd9d0"/>', 16, 16, 'crosshair'),
   avanzar: svg(`<circle cx="16" cy="16" r="9.500" stroke="${N}" stroke-width="5" stroke-dasharray="9.900 5"/><circle cx="16" cy="16" r="9.500" stroke="#ff9a2e" stroke-width="2.400" stroke-dasharray="9.900 5"/>` + doble('M11.500 18l4.500-4.500 4.500 4.500M11.500 23l4.500-4.500 4.500 4.500', '#ff9a2e'), 16, 16, 'crosshair'),
   nada: svg(`<circle cx="16" cy="16" r="9" stroke="${N}" stroke-width="5"/><circle cx="16" cy="16" r="9" stroke="#ffc53d" stroke-width="2.400"/>` + doble('M10 10l12 12', '#ffc53d', 2.4), 16, 16, 'not-allowed'),
+  bandera: svg(doble('M9 28V5M9 6h14l-4 5 4 5H9', '#8cff4a', 2.4), 9, 28, 'crosshair'),
+  junta: svg(doble('M7 27L22 10', '#c9a06a', 2.6) + doble('M12 5c6-1.500 13 2 15.500 9', '#f0c659', 3), 8, 26, 'crosshair'),
+  obra: svg(doble('M6 27L18 13', '#c9a06a', 2.6) + doble('M13 8l5-3 9 8-3.500 4.500-3-2.500-2.500 1z', '#e9ffd6', 2.2), 7, 26, 'crosshair'),
   agarra: svg(doble('M16 4v24M4 16h24M12.500 7.500L16 4l3.500 3.500M12.500 24.500L16 28l3.500-3.500M7.500 12.500L4 16l3.500 3.500M24.500 12.500L28 16l-3.500 3.500', '#e9ffd6', 2), 16, 16, 'grabbing'),
   // borde de pantalla: x derecha, y abajo
   borde: (x, y) => BORDES[`${Math.sign(x)},${Math.sign(y)}`],

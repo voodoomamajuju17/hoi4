@@ -1,30 +1,50 @@
 /**
  * Lo que está elegido y los grupos. Sin DOM ni three: sólo lee los arreglos de la partida, así se prueba en node.
  *
- * `ids` es un Set con las unidades propias elegidas. `mira` es una enemiga (o -1) que se está mirando sin poder mandarla.
+ * `ids` es un Set con lo propio elegido: unidades, o edificios de una misma clase; nunca mezclados. `edificio`: el primero de ellos, o -1.
+ * `mira` es algo ajeno (o -1) que se está mirando sin poder mandarlo: una enemiga, un edificio del otro, un pueblo.
  * `version` cambia cada vez que cambia lo elegido o un grupo: el que dibuja compara el número y no rehace nada de más.
  */
-const SIN_PELEA = new Set(['ing', 'cos']);           // etapas siguientes: ingeniero y cosechadora no entran en «todas las de pelea»
+import { EDI } from '../nucleo/datos.js';
+const SIN_PELEA = new Set(['obr']);                  // los que no entran en «todas las de pelea»
 
 export class Seleccion {
   constructor(P, { bando = 0, tipos = [] } = {}) {
-    this.P = P; this.bando = bando; this.tipos = tipos;
+    this.P = P; this.bando = bando; this.tipos = tipos; this.esEdi = tipos.map((k) => k in EDI);
     this.ids = new Set(); this.mira = -1; this.version = 0;
     this.grupos = Array.from({ length: 10 }, () => new Set());
   }
 
   get n() { return this.ids.size; }
-  propia(id) { return id >= 0 && this.P.vivo[id] === 1 && this.P.bando[id] === this.bando; }
-  pelea(id) { return !SIN_PELEA.has(this.tipos[this.P.tipo[id]]); }
+  edif(id) { return !!this.esEdi[this.P.tipo[id]]; }
+  viva(id) { return id >= 0 && this.P.vivo[id] === 1 && this.P.bando[id] === this.bando; }
+  /** Se puede elegir: propia, viva y no metida adentro del Centro. */
+  propia(id) { return this.viva(id) && this.P.oficio?.[id] !== 3; }
+  pelea(id) { return !this.edif(id) && !SIN_PELEA.has(this.tipos[this.P.tipo[id]]); }
+  obrera(id) { return this.tipos[this.P.tipo[id]] === 'obr'; }
 
-  /** Reemplaza lo elegido. Una sola enemiga queda como «mirada». Devuelve cuántas propias quedaron. */
+  /** El edificio elegido (el primero, si hay varios iguales), o -1. */
+  get edificio() { for (const id of this.ids) return this.edif(id) ? id : -1; return -1; }
+  get edificios() { return this.edificio < 0 ? [] : [...this.ids]; }
+  obreros() { return [...this.ids].filter((id) => this.obrera(id)); }
+  get soloObreros() { if (!this.ids.size) return false; for (const id of this.ids) if (!this.obrera(id)) return false; return true; }
+
+  /** Gente por un lado, edificios por el otro: si vienen mezclados manda la gente, y de los edificios quedan los que son como el primero. */
+  _pura(lista) {
+    const v = [...lista].filter((id) => this.propia(id)), u = v.filter((id) => !this.edif(id)); if (u.length || !v.length) return u;
+    const t = this.P.tipo[v[0]]; return v.filter((id) => this.P.tipo[id] === t);
+  }
+  /** ¿Se puede sumar a lo que ya está? */
+  _pega(id) { const e = this.edificio; return !this.ids.size || (e < 0 ? !this.edif(id) : this.P.tipo[id] === this.P.tipo[e]); }
+
+  /** Reemplaza lo elegido. Una sola ajena queda como «mirada». Devuelve cuántas propias quedaron. */
   pon(lista) {
     const v = [...lista]; this.ids.clear(); this.mira = -1;
-    for (const id of v) if (this.propia(id)) this.ids.add(id);
-    if (!this.ids.size && v.length === 1 && this.P.vivo[v[0]]) this.mira = v[0];
+    for (const id of this._pura(v)) this.ids.add(id);
+    if (!this.ids.size && v.length === 1 && this.P.vivo[v[0]] && !this.viva(v[0])) this.mira = v[0];
     this.version++; return this.ids.size;
   }
-  suma(lista) { let c = 0; for (const id of lista) if (this.propia(id) && !this.ids.has(id)) { this.ids.add(id); c++; } if (c) { this.mira = -1; this.version++; } return c; }
+  suma(lista) { const v = this._pura(lista); if (v.length && !this._pega(v[0])) return this.pon(v); let c = 0; for (const id of v) if (!this.ids.has(id)) { this.ids.add(id); c++; } if (c) { this.mira = -1; this.version++; } return c; }
   saca(lista) { let c = 0; for (const id of lista) if (this.ids.delete(id)) c++; if (c) this.version++; return c; }
   limpia() { if (!this.ids.size && this.mira < 0) return; this.ids.clear(); this.mira = -1; this.version++; }
 
@@ -34,9 +54,9 @@ export class Seleccion {
     return v.every((id) => this.ids.has(id)) ? -this.saca(v) : this.suma(v);
   }
 
-  /** De lo que cayó adentro de una caja, qué se elige: sólo propias y, si hay de pelea, sólo ésas. */
+  /** De lo que cayó adentro de una caja, qué se elige: la tropa; si no hay, los obreros. Los edificios no se toman con caja. */
   filtraCaja(lista) {
-    const v = [...lista].filter((id) => this.propia(id)), p = v.filter((id) => this.pelea(id));
+    const v = [...lista].filter((id) => this.propia(id) && !this.edif(id)), p = v.filter((id) => this.pelea(id));
     return p.length ? p : v;
   }
   /** Suelta una caja. Sin nada adentro y sin Mayús, se deselecciona. */
@@ -48,19 +68,25 @@ export class Seleccion {
     return mayus ? this.suma(v) : this.pon(v);
   }
   /** Q: todas las unidades de pelea del bando. */
-  todas() { const v = []; for (let i = 0; i < this.P.tope; i++) if (this.propia(i) && this.pelea(i)) v.push(i); return this.pon(v); }
+  todas() { return this.pon(this._las((i) => this.pelea(i))); }
+  _las(si) { const v = []; for (let i = 0; i < this.P.tope; i++) if (this.propia(i) && si(i)) v.push(i); return v; }
+  /** Los obreros que no están haciendo nada: ni oficio ni orden. */
+  libres() { const P = this.P; return P.oficio ? this._las((i) => this.obrera(i) && P.oficio[i] === 0 && !P.ord[i]) : []; }
+  /** Los edificios propios de una clase, terminados. */
+  deClase(k) { const t = this.tipos.indexOf(k); return this._las((i) => this.P.tipo[i] === t && !(this.P.obra?.[i] < 1)); }
 
   /* grupos */
   guarda(n) { this.grupos[n] = new Set(this.ids); this.version++; return this.ids.size; }
   grupo(n) { return [...this.grupos[n]].filter((id) => this.propia(id)); }
   llama(n, mayus = false) { const v = this.grupo(n); if (!v.length) return 0; if (mayus) this.suma(v); else this.pon(v); return v.length; }
 
-  /** Saca las que murieron. Se llama una vez por cuadro; `murio` hace lo mismo apenas llega el aviso, por si el lugar se vuelve a usar. */
+  /** Saca las que murieron. Se llama una vez por cuadro; `murio` hace lo mismo apenas llega el aviso, por si el lugar se vuelve a usar. El obrero que se metió en el Centro deja de estar elegido, pero sigue en su grupo. */
   filtra() {
     let c = false;
     for (const id of this.ids) if (!this.propia(id)) { this.ids.delete(id); c = true; }
-    for (const g of this.grupos) for (const id of g) if (!this.propia(id)) { g.delete(id); c = true; }
+    for (const g of this.grupos) for (const id of g) if (!this.viva(id)) { g.delete(id); c = true; }
     if (this.mira >= 0 && !this.P.vivo[this.mira]) { this.mira = -1; c = true; }
+    if (this.mira >= 0 && this.viva(this.mira)) { this.pon([this.mira]); c = true; }   // el pueblo que se estaba mirando pasó a ser propio
     if (c) this.version++; return c;
   }
   murio(id) {
@@ -83,6 +109,6 @@ export class Seleccion {
     let m = null, d = Infinity; for (const id of lista) { const e = (this.P.x[id] - x) ** 2 + (this.P.z[id] - z) ** 2; if (e < d) { d = e; m = id; } }
     return { x: this.P.x[m], z: this.P.z[m], id: m };
   }
-  /** Todo el ejército propio (Inicio). */
-  ejercito() { const v = []; for (let i = 0; i < this.P.tope; i++) if (this.propia(i)) v.push(i); return v; }
+  /** Todo el ejército propio (Inicio). Sin tropa, los Centros: es a donde se quiere volver al principio. */
+  ejercito() { const v = this._las((i) => this.pelea(i)); return v.length ? v : this.deClase('centro'); }
 }

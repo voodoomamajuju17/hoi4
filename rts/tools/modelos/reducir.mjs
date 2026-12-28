@@ -39,7 +39,7 @@ export function posar(G, Z) {
 export function visibles(G, poses, grupo = () => 0, { alturas = [22, 45, 68], lados = 10, R = 340, cuenta = null } = {}) {
   const T = G.I.length / 3, si = new Uint8Array(T), Z = new Float32Array(R * R), Q = new Int32Array(R * R), gs = Array.from({ length: T }, (_, t) => grupo(t)), nG = Math.max(...gs) + 1;
   for (const P of poses) {
-    let r = 0; for (let i = 0; i < P.length; i += 3) r = Math.max(r, Math.hypot(P[i], P[i + 1] - 0.9, P[i + 2]));
+    let r = 0; for (let i = 0; i < P.length; i += 3) if (P[i + 1] > -1.2) r = Math.max(r, Math.hypot(P[i], P[i + 1] - 0.9, P[i + 2]));      // lo que está guardado bajo tierra no cuenta
     for (let g = 0; g < nG; g++) for (const al of alturas) for (let l = 0; l < lados; l++) {
       const a = ((l + (al % 7) / 7) / lados) * 2 * Math.PI, e = (al * Math.PI) / 180, X = [Math.cos(a), 0, -Math.sin(a)], D = [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)], Y = [D[1] * X[2] - D[2] * X[1], D[2] * X[0] - D[0] * X[2], D[0] * X[1] - D[1] * X[0]], k = R / 2 / r;
       Z.fill(-1e9); Q.fill(-1);
