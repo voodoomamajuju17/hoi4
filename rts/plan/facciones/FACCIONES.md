@@ -10,7 +10,7 @@ Segunda versión, del 28 de diciembre de 2026. Entró el lore verdadero del mod,
 
 **Cómo se cierra cada cosa.** Al final de cada hoja hay una lista, **Qué queda abierto**, con tres marcas:
 - **Va**: es una de las cinco que preguntaba la nota. Están contestadas que sí (consta en la conversación del 28 de diciembre) y no se vuelven a preguntar. Queda escrito cómo se saca, por si un día se saca.
-- **Decide él**: es de quien hace el juego. Son seis, están todas en la página del plan, y cada una dice qué queda si la respuesta es que no.
+- **Decidido**: lo contestó quien hace el juego el 28 de diciembre. No se vuelve a preguntar; queda escrito cómo se vuelve atrás.
 - **Decide la prueba**: no se pregunta, se mide. Dice qué se saca si sobra.
 
 Todo lo marcado se puede sacar sin romper el resto. Están juntas al final de la parte 6.
@@ -166,7 +166,7 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 
 **Qué queda abierto**
 - **Va: la cuba se come el monte que la tapa.** Si un día se saca: la cuba es un depósito adentro del monte, el talado rebrota gratis en 45 s y da 400, y tapa a 90 m igual.
-- **Decide él: sin Artillería.** El mod le da una, el Obús Quebracho; acá se la saco para que el monte sea su manera de llegar. Si la quiere: llega en Ciudad y **nunca queda tapada**.
+- **Decidido: sin Artillería.** El mod le da una, el Obús Quebracho; acá se la saco para que el monte sea su manera de llegar. Si la quiere: llega en Ciudad y **nunca queda tapada**.
 - Decide la prueba: los 90 m (de 70 a 110) y los 4 obreros. Si la segunda cuba no se pone nunca, los vehículos no se tapan y listo.
 - Contestado por el mod, no se pregunta: que los desalojados planten («media Gaia marcha a las plantaciones»).
 
@@ -445,8 +445,8 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 - *La computadora no cuenta obreros y se rinde* → `pesa` 25.
 
 **Qué queda abierto**
-- **Decide él: sin gente con fusil.** El mod se los da entero —Fusiles sin Circuitos: «Nada que interferir, nada que hackear, nada que se rompa con la lluvia»— y es de lo que más los define, junto con el martillo. Acá se los saco para que pelear sea martillar. Si los quiere: Fusileros del Depósito, desde Villa, al doble de tiempo.
-- **Decide él: el nombre de la bestia**, que el mod no define (propongo **Percherón**).
+- **Decidido: sin gente con fusil.** El mod se los da entero —Fusiles sin Circuitos: «Nada que interferir, nada que hackear, nada que se rompa con la lluvia»— y es de lo que más los define, junto con el martillo. Acá se los saco para que pelear sea martillar. Si los quiere: Fusileros del Depósito, desde Villa, al doble de tiempo.
+- **Decidido: la bestia se llama Percherón**, como uno de sus tanques pesados; el mod no le define una.
 - Decide la prueba: **los que arman se suben y dejan de cosechar**. Si pesa, la persona va dibujada pero no cuenta, las máquinas vuelven a costar comida (50, 140 y 60) y ocupar lugar, y nadie salta cuando se rompen.
 
 **Lore.** *Del mod:* la Noche de los Servidores Rotos, Manchester, 2086; «Traigan martillos. No traigan fuego: los edificios son nuestros», y por eso los paran más de lo que los rompen; las Brigadas del Martillo; «Ninguna máquina decide por una persona»; la Comuna del otro lado del agua, que «todavía maneja medio continente con robots», y los obreros del Ruhr «que nunca pidieron que los reemplacen»: por eso ése es su cruce; Ashworth: «Rompimos las máquinas porque eran del dueño y el dueño vivía en Zúrich». *Del shooter:* «La que no sirve al obrero, se rompe», «Remachado y listo», «Con vos, compañera», dura contra autómatas. *Nuestro:* armar en el campo, los restos, que salten con el martillo y que no use litio. Que sus tanques lleven gente adentro se deduce de la regla del mod y así lo pide la nota; textual no está.
@@ -683,7 +683,7 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 
 **Qué queda abierto**
 - **Va: el peaje**, en versión simple. Si un día se saca: salen las reglas 9 y 10, el flete vuelve a 6, y la barcaza anclada queda para cuidar. Nada más cuelga de ahí.
-- **Decide él: sin gente armada a pie.** El mod le da una rama entera, la Infantería de Cubierta («pelean del barco a la playa y de vuelta»). Acá van arriba de la barcaza, asomados a la baranda. Si los quiere sueltos: dos bajan de la barcaza anclada y vuelven a subir cuando leva.
+- **Decidido: sin gente armada a pie.** El mod le da una rama entera, la Infantería de Cubierta («pelean del barco a la playa y de vuelta»). Acá van arriba de la barcaza, asomados a la baranda. Si los quiere sueltos: dos bajan de la barcaza anclada y vuelven a subir cuando leva.
 
 **Lore.** *Del mod:* el Libro de Fletes y la cámara de compensación, los Nodos, «Cada barco que pasa, paga», «No tenemos frontera: tenemos una ruta. Y cobramos el paso», los seguros («La Alta Mar no conquista: asegura»; de ahí sale lo que dicen cuando les rompen un carguero), las Aduanas Flotantes («barcos aduaneros anclados en cada estrecho»), los marines, y el Leviatán, que fondea en un estrecho y lo vuelve un peaje; y que la facción dependa «más del control de rutas y de la red mercantil que de la simple posesión territorial», que por eso no toma pueblos. *Del shooter:* «Ningún puerto es ajeno», «De cada barco, su peaje», «Tierra adentro también se navega». *Nuestro:* los barcos con orugas, la cuenta del flete, los precios del peaje y que el mapa tenga cinco pasos. La sigla vieja de su recurso no se usa: nadie sabe qué quiere decir.
 
@@ -824,9 +824,9 @@ Las reglas escritas tampoco subieron: EFE 11, ASC 9, FCU 9, **ZJP 8** (eran 9), 
 | 4 | FCU: las **cuatro corporaciones** | Una sola empresa sin nombre, y sin válvula |
 | 5 | NRE: la legión famosa **deja de obedecer** | La fama sólo hace pelear mejor |
 
-**Lo que decide quien hace el juego** (es lo que está en la página del plan):
+**Lo que ya decidió quien hace el juego** (28 de diciembre: van las seis; la columna es cómo se vuelve atrás). Las tres primeras las contestó; de los apodos, el nombre y la salida se le avisó y no dijo nada en contra:
 
-| | Qué | Si dice que no |
+| | Qué | Para volver atrás |
 |---|---|---|
 | 6 | ZAL **sin gente con fusil**, aunque el mod se lo da entero | Fusileros del Depósito desde Villa, al doble de tiempo |
 | 7 | EFE **sin Artillería**, aunque el mod le da una | Llega en Ciudad y nunca queda tapada |
@@ -970,7 +970,7 @@ Las etapas de la Federación llevan nombre del mod en un orden que pusimos nosot
 | APF | **Fusil Uhuru** | **Lanzador Nyati** | **Guepardo** (Duma) | **Simba** (Kifaru) | **Kilimanjaro** (Radi) | Tai | Kiboko |
 | HSN | no tiene | no tiene | no tiene | **Orca** (Rompeolas) | **Tifón** (Marejada) | **Petrel** (Albatros) | Leviatán |
 
-**Por qué cambiar los que ya había.** Varios son otra cosa en el mod: el Ñandú es un camión, el Cóndor un portadrones, el Kitsune y el Duma son tanques livianos, el Plan Quinquenal un tanque pesado, el Albatros un bombardero. Al cambiar un apodo **hay que cambiar también las frases de `tipos` que lo nombran** («El Ñandú no se cansa», «Kifaru escucha», «Rompeolas firme», «Big Ned está despierto»). **Lo decide quien hace el juego** (la página del plan): si prefiere los que ya están, no se toca `apodo` y esta tabla queda para la ficha.
+**Por qué cambiar los que ya había.** Varios son otra cosa en el mod: el Ñandú es un camión, el Cóndor un portadrones, el Kitsune y el Duma son tanques livianos, el Plan Quinquenal un tanque pesado, el Albatros un bombardero. Al cambiar un apodo **hay que cambiar también las frases de `tipos` que lo nombran** («El Ñandú no se cansa», «Kifaru escucha», «Rompeolas firme», «Big Ned está despierto»). **Van los del mod.** Donde la tabla dice «no tiene» y esa facción todavía juega con las reglas comunes, esa tropa va sin apodo hasta que se programe la suya.
 
 **Tres avisos.** La artillería romana del mod se llama Onager, y **Ballista**, que es del mod, allá es un lanzacohetes: la usamos igual porque la bestia ya es Onagro y dos iguales se confunden. El **Percherón** es un tanque pesado de Albión en el mod; que sea su bestia es propuesta. Los **Hijos del Cóndor** y el **Ala de Obsidiana** no son bestias que caminan: uno es tropa que cae del cielo y el otro, un avión; hasta que lleguen las bestias propias (parte 9) quedan como nombre del modelo que ya está.
 
