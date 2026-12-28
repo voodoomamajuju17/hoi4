@@ -1,3 +1,5 @@
+> **Primera lectura, hecha sin los textos del mod.** Tiene cosas que resultaron falsas (qué presta cada Casa, de dónde sale el Bioacero, qué es la Armonía). Vale `FACCIONES.md`, que se comprobó contra la enciclopedia. Queda por las perillas: qué cuesta tocar cada parte del juego.
+
 # Las diez facciones: qué hay escrito, qué se ve y qué se puede tocar
 
 Para quien diseñe lo propio de cada facción del RTS. Junta lo escrito hasta el 28 de diciembre, dice de dónde sale cada cosa y marca lo que falta. No propone reglas: la última parte es la lista de **perillas**, con lo que cuesta cada una.

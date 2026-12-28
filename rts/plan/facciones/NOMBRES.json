@@ -1,0 +1,282 @@
+{
+ "EFE": {
+  "corto": "Imperio",
+  "conArticulo": "el Imperio",
+  "largo": "Imperio Ecofascista",
+  "capital": "Gaia",
+  "manda": "Emperador Aurelio IV",
+  "recurso": "Bioacero",
+  "unidadPropia": "Gliptodonte",
+  "fortaleza": "Megaterio",
+  "edificios": {
+   "centro": "Custodia de la Tierra",
+   "cuartel": "Arsenal Verde de Gaia",
+   "fabrica": "Bioforjas de la Pampa",
+   "pista": "Aeroforjas Cóndor",
+   "arsenal": "Laboratorio de Gaia",
+   "canon": "Cañones del Monte",
+   "cuba": "Cuba"
+  },
+  "frases": [
+   "El monte no pregunta quién manda. Yo tampoco.",
+   "Primero la Tierra. Siempre.",
+   "El monte se acuerda de quién lo plantó.",
+   "La cuba 7 de Zárate rinde cuarenta toneladas de Bioacero por mes.",
+   "Que entren. El monte se cierra atrás.",
+   "¡Caparazón arriba y adelante!",
+   "Que se vacíen las ciudades.",
+   "MENOS CUBAS, MÁS PAN."
+  ]
+ },
+ "ASC": {
+  "corto": "Comuna",
+  "conArticulo": "la Comuna",
+  "largo": "Comuna Socialista Automatizada",
+  "capital": "Kommune Berlin",
+  "manda": "Consejo de Asignación",
+  "recurso": "Cómputo",
+  "unidadPropia": "Centinela",
+  "fortaleza": "Dialéctica",
+  "edificios": {
+   "centro": "Núcleo del Plan",
+   "cuartel": "Arsenal Colectivo de Lieja",
+   "fabrica": "Kombinat Panzerwerk 7",
+   "pista": "Aerokombinat Automático",
+   "canon": "Kombinat de Artillería del Ruhr",
+   "datacenter": "Datacenter"
+  },
+  "frases": [
+   "Nadie sobra. Nada se pierde.",
+   "Las llaves las teníamos nosotros.",
+   "Enjambre, despierten.",
+   "Cada uno recibe lo que necesita. Exactamente.",
+   "Todo va más rápido, hasta que algo se funde.",
+   "El Plan quedó tuerto.",
+   "Ocupación: ninguna requerida.",
+   "Me preguntan si el sistema puede equivocarse. Sí. Lo que no hace es avisar.",
+   "Voté que no dos veces."
+  ]
+ },
+ "FCU": {
+  "corto": "Unión",
+  "conArticulo": "la Unión",
+  "largo": "Unión Libre de Capital Corporativo",
+  "capital": "Gran Manhattan",
+  "manda": "Presidenta Valeria Castellane",
+  "recurso": "Dividendos",
+  "unidadPropia": "Ala de Obsidiana",
+  "fortaleza": "Monopoly",
+  "edificios": {
+   "arsenal": "Meridian Armor Systems",
+   "canon": "Meridian Ordnance"
+  },
+  "frases": [
+   "Todo tiene precio. Hasta el silencio.",
+   "El dividendo primero.",
+   "Resultados garantizados, o le devolvemos su dinero.",
+   "El que bebe, paga.",
+   "Adquirir. Fusionar. Repetir.",
+   "Eso va a salir caro. Para ellos.",
+   "Hablemos de números.",
+   "Se vende en el estado en que se encuentra."
+  ]
+ },
+ "ZJP": {
+  "corto": "Shogunato",
+  "conArticulo": "el Shogunato",
+  "largo": "Shogunato de los Astilleros",
+  "capital": "Edo de los Diques",
+  "manda": "Shōgun Almirante Kaede Mori",
+  "recurso": "Giri",
+  "unidadPropia": "Mecha",
+  "fortaleza": "Daibutsu",
+  "edificios": {
+   "cuartel": "Arsenal de Sendai",
+   "arsenal": "Kurogane Jūkō",
+   "canon": "Raijin Hōjutsu"
+  },
+  "frases": [
+   "La deuda se paga. Con acero o con sangre.",
+   "Nadie se olvida de lo que debe. Yo me ocupo.",
+   "Construimos para el que pague.",
+   "Primero, pagarles a las viudas.",
+   "¡Mecha, de pie!",
+   "Desde hoy, los astilleros responden a mí.",
+   "No volvió ninguno."
+  ]
+ },
+ "NRE": {
+  "corto": "Roma",
+  "conArticulo": "Roma",
+  "largo": "Neo Imperio Romano",
+  "capital": "Roma",
+  "manda": "Imperator Lucius Varro",
+  "recurso": "Gloria",
+  "unidadPropia": "Onagro",
+  "fortaleza": "Castrum",
+  "edificios": {
+   "centro": "Foro",
+   "cuartel": "Armería Pretoriana",
+   "fabrica": "Blindados Legio",
+   "pista": "Águilas de Júpiter",
+   "arsenal": "Forjas Imperiales",
+   "canon": "Tormenta de Marte",
+   "campamento": "Castra",
+   "colonia": "Colonias de Veteranos",
+   "deposito": "La Annona"
+  },
+  "frases": [
+   "Roma no se pide. Se toma.",
+   "Marchamos con el águila adelante.",
+   "¡Formen la tortuga!",
+   "Ave, Imperator.",
+   "Agua para cuatro días. Del enemigo, solamente huellas.",
+   "Faltan vendas y sobran estandartes.",
+   "Roma come catorce mil toneladas de trigo por día.",
+   "Ustedes me hicieron. Ustedes me pueden deshacer."
+  ]
+ },
+ "ZAL": {
+  "corto": "Albión",
+  "conArticulo": "Albión",
+  "largo": "República Obrera de Albión",
+  "capital": "Ciudad de los Telares",
+  "manda": "Presidente Tom Ashworth",
+  "recurso": null,
+  "unidadPropia": null,
+  "fortaleza": "Stonehenge",
+  "edificios": {
+   "centro": "Parlamento Obrero",
+   "arsenal": "Brunel & Hale Ironworks",
+   "canon": "Woolwich Royal Ordnance"
+  },
+  "frases": [
+   "Dios salve a lo que quede.",
+   "Traigan martillos. No traigan fuego: los edificios son nuestros.",
+   "Ninguna máquina decide por una persona.",
+   "Rompimos las máquinas porque eran del dueño y el dueño vivía en Zúrich.",
+   "Nada que interferir, nada que hackear, nada que se rompa con la lluvia."
+  ]
+ },
+ "NAS": {
+  "corto": "Reino Celeste",
+  "conArticulo": "el Reino Celeste",
+  "largo": "Reino Celeste Neoandino",
+  "capital": "Qosqo",
+  "manda": "Sapa Inti Amaru Quispe II",
+  "recurso": "Inti-Soma",
+  "unidadPropia": "Hijos del Cóndor",
+  "fortaleza": "Sacsayhuamán",
+  "edificios": {
+   "centro": "El Trono del Sol",
+   "cuartel": "Armería de Cusco",
+   "fabrica": "Forjas del Inti",
+   "pista": "Cóndores del Sol",
+   "arsenal": "Observatorio del Sol",
+   "canon": "Cañones de la Cordillera",
+   "huerta": "Andenes",
+   "templo1": "Templo del Lago",
+   "templo2": "Templo de la Costa",
+   "templo3": "Templo del Ecuador",
+   "templo4": "Templo Blanco",
+   "templo5": "Templo del Desierto"
+  },
+  "frases": [
+   "El Sol no se negocia.",
+   "Que el Sol nos vea.",
+   "La luz se puede guardar.",
+   "Que suban.",
+   "La montaña pelea con nosotros.",
+   "¡Desde el cielo, como el cóndor!",
+   "Cayó el Templo del Lago.",
+   "Los sacerdotes hablan de castigo.",
+   "El Sol va a volver a salir.",
+   "El Sol no cede nada.",
+   "Mi padre contaba papas.",
+   "Cayó el Templo de la Costa.",
+   "Cayó el Templo del Ecuador.",
+   "Cayó el Templo Blanco.",
+   "Cayó el Templo del Desierto."
+  ]
+ },
+ "SHD": {
+  "corto": "Directorio",
+  "conArticulo": "el Directorio",
+  "largo": "Directorio Sino-Armónico",
+  "capital": "Hexie Jing",
+  "manda": "Director de la Armonía Lin Wenzhao",
+  "recurso": "Mandato del Cielo",
+  "unidadPropia": "Dragón del Gran Canal",
+  "fortaleza": "Taishan",
+  "edificios": {
+   "centro": "Sala de Control",
+   "cuartel": "Armería del Directorio",
+   "fabrica": "Talleres del Río Amarillo",
+   "pista": "Alas de Jade",
+   "canon": "Artillería de las Compuertas"
+  },
+  "frases": [
+   "Cuando los ríos obedecen, el Cielo calla.",
+   "Ajuste aprobado.",
+   "El sistema zumba.",
+   "Abran las compuertas.",
+   "El arroz también se ahoga.",
+   "Por mantenimiento, se interrumpe el agua.",
+   "Nadie en Wuhan lo notó. Ese es nuestro trabajo.",
+   "¿Y quién decide cuándo hace falta?"
+  ]
+ },
+ "APF": {
+  "corto": "Federación",
+  "conArticulo": "la Federación",
+  "largo": "Federación de los Pueblos Africanos",
+  "capital": "Èkó",
+  "manda": "Portavoz Amara Nwosu-Keïta",
+  "recurso": "Ubuntu",
+  "unidadPropia": "Kiboko",
+  "fortaleza": "Gran Zimbabue",
+  "edificios": {
+   "milicia": "Milicias de Aldea",
+   "aceria": "Acerías de Katanga",
+   "aerodromo": "Red de Aeródromos",
+   "granero": "Bancos de Granos",
+   "canon": "Artillería del Sahel"
+  },
+  "frases": [
+   "Nadie se salva solo.",
+   "Donde se levanta un consejo, se levantan todos.",
+   "Adelante, juntos.",
+   "El calor que mata a los invasores para nosotros es casa.",
+   "Evacuar el consejo.",
+   "Vamos a volver a preguntar.",
+   "Soy porque somos."
+  ]
+ },
+ "HSN": {
+  "corto": "Alta Mar",
+  "conArticulo": "la Alta Mar",
+  "largo": "Nación de Mercado de Alta Mar",
+  "capital": "no tiene capital fija",
+  "manda": "Capitán General de Puertos Kofi Aldana",
+  "recurso": "Peaje",
+  "unidadPropia": "Leviatán de Malaca",
+  "fortaleza": "Kraken",
+  "edificios": {
+   "centro": "Cámara de Compensación",
+   "cuartel": "Astilleros Flotantes",
+   "fabrica": "Kaiyo Armor Works",
+   "pista": "Pacific Wing",
+   "arsenal": "Harbor Arms",
+   "canon": "Straits Ordnance",
+   "aduana": "Aduanas Flotantes"
+  },
+  "frases": [
+   "Cada barco que pasa, paga.",
+   "No tenemos frontera: tenemos una ruta. Y cobramos el paso.",
+   "Casillas nuevas, los mismos precios.",
+   "Todos pagan. Con gusto.",
+   "Salvar los libros contables.",
+   "El mar se acuerda de las deudas."
+  ]
+ }
+}
