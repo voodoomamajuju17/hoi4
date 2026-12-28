@@ -170,7 +170,7 @@ export function perfora(actx, bank, rng, o) {
 
 /** Engranajes que muerden y no giran. */
 export function traba(actx, bank, rng, o) {
-  const t0 = o.when, out = gain(actx, 0.5 * (o.level ?? 1)), n = o.corto ? 4 : 9; let t = t0 + (o.corto ? 0.18 : 0);
+  const t0 = o.when, out = gain(actx, 3.6 * (o.level ?? 1)), n = o.corto ? 4 : 9; let t = t0 + (o.corto ? 0.18 : 0);
   for (let i = 0; i < n; i++) { ruido(actx, bank, rng, out, t, { color: 'pink', tipo: 'bandpass', f0: rng.range(500, 1100), f1: rng.range(300, 700), nivel: 0.7, ataque: 0.006, dur: 0.09 }); struckResonator(actx, bank, rng, t, [{ f: rng.range(320, 900), q: 20, g: 0.4, decay: 0.09 }], 0.004).connect(out); t += rng.range(0.07, 0.14); }
   return { node: out, end: t + 0.3, send: 0.25 };
 }
@@ -186,7 +186,7 @@ export function prende(actx, bank, rng, o) {
 
 /** La dotación terminó: llave de criquet, dos mazazos y listo. */
 export function arregla(actx, bank, rng, o) {
-  const t0 = o.when, out = gain(actx, 0.5 * (o.level ?? 1)); let t = t0;
+  const t0 = o.when, out = gain(actx, 13 * (o.level ?? 1)); let t = t0;
   for (let i = 0; i < 6; i++) { struckResonator(actx, bank, rng, t, [{ f: rng.range(1900, 2300), q: 26, g: 0.35, decay: 0.03 }], 0.002).connect(out); t += 0.055; }
   t += 0.12; for (let i = 0; i < 2; i++) { struckResonator(actx, bank, rng, t, [{ f: 430, q: 22, g: 0.8, decay: 0.16 }, { f: 1180, q: 30, g: 0.35, decay: 0.09 }], 0.003).connect(out); t += 0.24; }
   return { node: out, end: t + 0.2, send: 0.2 };

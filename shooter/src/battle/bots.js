@@ -441,13 +441,20 @@ export class Bot {
     const F = this.flanco;
     if (F) {
       const d = Math.hypot(F.x - v.pos.x, F.z - v.pos.z);
+      if (d < 5 && F.sigue) { F.x = F.sigue.x; F.z = F.sigue.z; F.sigue = null; F.t = 8; return; }
       if ((F.t -= dt) < 0 || d < 5 || !T || T !== F.de || T.expone(v.pos) > 1.2) this.flanco = null;
       else { const da = angDiff(hacia(F.x, F.z), v.yaw); c.steer = clamp(da * 2.2, -1, 1); c.fwd = Math.abs(da) > 1.1 ? 0 : 1; return; }
     } else if (blindado && w.time > (this.flancoT ?? 0)) {
       this.flancoT = w.time + 3 + w.rnd() * 3; const dx = v.pos.x - T.pos.x, dz = v.pos.z - T.pos.z, d = Math.hypot(dx, dz);
-      if (this.stand > 0.98 && !v.mando && d > 22 && d < 105 && v.hp > v.def.hp * 0.45 && T.expone(v.pos) < 0.8) {
+      if (this.stand > 0.95 && !v.mando && d > 22 && d < 105 && v.hp > v.def.hp * 0.45 && T.expone(v.pos) < 0.8) {
         const b = Math.atan2(dx, dz), R = clamp(d * 0.75, 18, 55), H = w.world.map.half - 8, l = w.rnd() < 0.5 ? 1 : -1;
-        for (const s of [l, -l]) for (const a of [1.2, 0.9, 0.6]) { const x = T.pos.x + Math.sin(b + s * a) * R, z = T.pos.z + Math.cos(b + s * a) * R; if (!this.flanco && Math.abs(x) < H && Math.abs(z) < H && nav.clear(v.pos.x, v.pos.z, x, z, true)) this.flanco = { x, z, t: 8, de: T }; }
+        for (const s of [l, -l]) for (const a of [1.2, 0.9, 0.6]) {
+          const x = T.pos.x + Math.sin(b + s * a) * R, z = T.pos.z + Math.cos(b + s * a) * R; if (this.flanco || Math.abs(x) > H || Math.abs(z) > H) continue;
+          if (nav.clear(v.pos.x, v.pos.z, x, z, true)) { this.flanco = { x, z, t: 8, de: T }; continue; }
+          // derecho no se puede: en dos tramos, abriéndose primero
+          const L = d * 0.98, mx = T.pos.x + Math.sin(b + s * a * 0.55) * L, mz = T.pos.z + Math.cos(b + s * a * 0.55) * L;
+          if (Math.abs(mx) < H && Math.abs(mz) < H && nav.clear(v.pos.x, v.pos.z, mx, mz, true) && nav.clear(mx, mz, x, z, true)) this.flanco = { x: mx, z: mz, sigue: { x, z }, t: 8, de: T };
+        }
       }
     }
     // peleando parado o despacio: el casco mira a la amenaza. Cada tanto empuja, para no quedarse a vivir ahí

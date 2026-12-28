@@ -88,17 +88,17 @@ export const UNIDADES = {
   ZWB: {
     tanque: { n: 'El Mapinguari cruza ríos y dobla en un pañuelo.', x: { hp: 0.94, turn: 1.25, accel: 1.1 }, anfibio: true },
     explorador: { n: 'El Bugre va por el agua y por el monte.', x: { hp: 0.95 }, anfibio: true },
-    gente: { n: 'La gente del Coronel desaparece en el follaje.', verde: 0.45, agua: 1.35, aguante: 1.04 },
+    gente: { n: 'La gente del Coronel desaparece en el follaje.', verde: 0.45, agua: 1.35, aguante: 0.955 },
   },
   ZWE: {
     tanque: { n: 'El Reaktor pega fuerte y corre. Si revienta, que no sea al lado tuyo.', x: { speed: 1.08, hp: 1.02 }, canon: { dano: 1.1 }, coraza: { atras: 1.25 }, revienta: 260 },
     explorador: { n: 'El Orda 08 tiene más chapa que motor.', x: { hp: 1.12, speed: 0.93 } },
-    gente: { n: 'Los hombres de los atamanes reciben y siguen. Apuntar, apuntan más o menos.', aguante: 0.95, temple: 0.6, pulso: 1.08 },
+    gente: { n: 'Los hombres de los atamanes reciben y siguen. Apuntar, apuntan más o menos.', aguante: 0.94, temple: 0.6, pulso: 1.05 },
   },
   ZWM: {
     tanque: { n: 'Al Pozo Negro le pegás y larga una cortina de humo de petróleo.', x: { speed: 0.96 }, humea: true, arde: 1.25 },
     explorador: { n: 'El Yamal aguanta frío, golpes y mal combustible.', x: { hp: 1.12, speed: 0.94 } },
-    gente: { n: 'La gente del Néyed camina despacio y aguanta mucho.', aguante: 0.94, paso: 0.97, vuelve: 1.03 },
+    gente: { n: 'La gente del Néyed camina despacio y aguanta mucho.', aguante: 0.92, paso: 0.97 },
   },
   ZWI: {
     tanque: { n: 'El Hathi es enorme y la chapa es finita: hay mucho para romper.', x: { hp: 1.32, speed: 0.88, respawn: 0.95 }, coraza: { todo: 1.2 } },
