@@ -23,7 +23,7 @@ export const UNIDADES = {
     tanque: { n: 'El Yaguareté tiene el casco vivo: si no le pegan por seis segundos, el Bioacero cierra las heridas. Recarga más lento.', x: { hp: 1, speed: 1.05 }, canon: { cd: 1.07 }, sana: 7 },
     explorador: { n: 'El Ñandú es el más rápido del llano, y no aguanta mucho.', x: { hp: 0.93, speed: 1.12, accel: 1.15 } },
     nave: { x: { hp: 0.95 }, sana: 5 }, obus: { x: { hp: 1.1 } },
-    gente: { n: 'La Guardia Verde se mimetiza: agachada en el follaje hay que tenerla encima para verla.', verde: 0.6, aguante: 0.905, pulso: 0.97 },
+    gente: { n: 'La Guardia Verde se mimetiza: agachada en el follaje hay que tenerla encima para verla.', verde: 0.6, aguante: 0.92, pulso: 0.985 },
   },
   ASC: {
     tanque: { n: 'El T-90 Comunal carga solo: tira más seguido, con granadas más livianas. Marca para todos lo que tiene cerca.', x: { hp: 0.95, turret: 1.1 }, canon: { cd: 0.8, dano: 0.85, onda: 0.9 }, marca: 45 },
