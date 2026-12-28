@@ -62,7 +62,7 @@ export const GENERALATO = {
     const E = this.generalDe(t); if (this.over || this.genTraba(t)) return false; const o = E.C.o, O = ORDEN[o]; if (O.apunta && !pos) return false;
     if (this['_o_' + o](E, pos, quien ?? E.b) === false) return false;
     E.cargas--; E.uso++; E.listo = this.time + espera(E.gen); E.b.score += 50;
-    this.ctx.events.emit('war:orden', { E, team: t, o, pos: O.apunta ? pos : null, mia: !!quien?.isPlayer }); return true;
+    this.ctx.events.emit('war:general', { E, team: t, o, pos: O.apunta ? pos : null, mia: !!quien?.isPlayer }); return true;
   },
 
   /** Para dónde queda el enemigo desde la base propia, pasando por el punto. */

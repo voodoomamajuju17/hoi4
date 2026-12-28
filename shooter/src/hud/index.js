@@ -97,7 +97,7 @@ export class HudSystem {
     });
     ev.on('war:bestia', (e) => this._besAviso(e));
     ev.on('war:caudillo', (e) => this._cauAviso(e));
-    ev.on('war:orden', (e) => this._genAviso(e));
+    ev.on('war:general', (e) => this._genAviso(e));
     ev.on('war:bomba', (e) => this._sabAviso(e));
     ev.on('war:mana', (e) => this._manaAviso(e));
     ev.on('war:capital', (e) => this._tomaAviso(e));
