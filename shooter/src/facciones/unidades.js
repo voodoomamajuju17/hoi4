@@ -20,10 +20,10 @@
  */
 export const UNIDADES = {
   EFE: {
-    tanque: { n: 'El Yaguareté tiene el casco vivo: si no le pegan por seis segundos, el Bioacero cierra las heridas. Recarga más lento.', x: { hp: 0.97, speed: 1.05 }, canon: { cd: 1.1 }, sana: 7 },
+    tanque: { n: 'El Yaguareté tiene el casco vivo: si no le pegan por seis segundos, el Bioacero cierra las heridas. Recarga más lento.', x: { hp: 1, speed: 1.05 }, canon: { cd: 1.07 }, sana: 7 },
     explorador: { n: 'El Ñandú es el más rápido del llano, y no aguanta mucho.', x: { hp: 0.93, speed: 1.12, accel: 1.15 } },
     nave: { x: { hp: 0.95 }, sana: 5 }, obus: { x: { hp: 1.1 } },
-    gente: { n: 'La Guardia Verde se mimetiza: agachada en el follaje hay que tenerla encima para verla.', verde: 0.6, aguante: 0.95 },
+    gente: { n: 'La Guardia Verde se mimetiza: agachada en el follaje hay que tenerla encima para verla.', verde: 0.6, aguante: 0.925 },
   },
   ASC: {
     tanque: { n: 'El T-90 Comunal carga solo: tira más seguido, con granadas más livianas. Marca para todos lo que tiene cerca.', x: { hp: 0.95, turret: 1.1 }, canon: { cd: 0.8, dano: 0.85, onda: 0.9 }, marca: 45 },
@@ -35,7 +35,7 @@ export const UNIDADES = {
     tanque: { n: 'El Dividendo tiene placas cerámicas: cada cara absorbe el primer golpe fuerte. Es caro y tarda en llegar otro.', x: { speed: 1.08, respawn: 1.3, hp: 0.98 }, canon: { dano: 1.05 }, ceramica: 0.3 },
     explorador: { n: 'El Cobrador lleva la ametralladora más pesada de su clase.', x: { hp: 1.05, respawn: 1.25, speed: 0.95 }, arma: { dano: 1.25 } },
     nave: { x: { hp: 1.06, respawn: 1.15 }, canon: { dano: 1.08 } }, avion: { x: { hp: 1.06, respawn: 1.15 } }, obus: { canon: { cd: 0.92 } },
-    gente: { n: 'Los contratistas llevan el mejor equipo que se puede comprar. Cada baja se liquida, y el reemplazo demora.', aguante: 0.96, pulso: 0.97, recarga: 0.85, vuelve: 1.1 },
+    gente: { n: 'Los contratistas llevan el mejor equipo que se puede comprar. Cada baja se liquida, y el reemplazo demora.', aguante: 0.975, pulso: 0.97, recarga: 0.85, vuelve: 1.1 },
   },
   HSN: {
     tanque: { n: 'El Rompeolas flota: cruza por donde no hay puente. Es liviano, y el frente no es gran cosa.', x: { hp: 0.9, speed: 1.2, accel: 1.25, turret: 1.15, respawn: 0.92 }, coraza: { frente: 1.12, torre: 1.08 }, anfibio: true },
@@ -88,12 +88,12 @@ export const UNIDADES = {
   ZWB: {
     tanque: { n: 'El Mapinguari cruza ríos y dobla en un pañuelo.', x: { hp: 0.94, turn: 1.25, accel: 1.1 }, anfibio: true },
     explorador: { n: 'El Bugre va por el agua y por el monte.', x: { hp: 0.95 }, anfibio: true },
-    gente: { n: 'La gente del Coronel desaparece en el follaje.', verde: 0.45, agua: 1.35, aguante: 0.92 },
+    gente: { n: 'La gente del Coronel desaparece en el follaje.', verde: 0.45, agua: 1.35, aguante: 0.9 },
   },
   ZWE: {
     tanque: { n: 'El Reaktor pega fuerte y corre. Si revienta, que no sea al lado tuyo.', x: { speed: 1.08, hp: 1.02 }, canon: { dano: 1.1 }, coraza: { atras: 1.25 }, revienta: 260 },
     explorador: { n: 'El Orda 08 tiene más chapa que motor.', x: { hp: 1.12, speed: 0.93 } },
-    gente: { n: 'Los hombres de los atamanes reciben y siguen. Apuntar, apuntan más o menos.', aguante: 0.925, temple: 0.6, pulso: 1.05 },
+    gente: { n: 'Los hombres de los atamanes reciben y siguen. Apuntar, apuntan más o menos.', aguante: 0.91, temple: 0.6, pulso: 1.05 },
   },
   ZWM: {
     tanque: { n: 'Al Pozo Negro le pegás y larga una cortina de humo de petróleo.', x: { speed: 0.96 }, humea: true, arde: 1.25 },
