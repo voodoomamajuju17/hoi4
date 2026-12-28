@@ -27,7 +27,7 @@ Todavía no entran: superarma, niebla, convoy, capitales, bonus, fortaleza ni an
 
 ## Números
 
-`src/nucleo/tablas.js` es **copia exacta** de `plan/simulador/datos.mjs` y no se edita: cuando el simulador cambie, se copia de nuevo y listo. Todo lo demás sale de ahí o de `src/nucleo/datos.js` (cuerpos, proyectiles, tamaños en celdas y los arreglos `F`). **Ningún número de balance se escribe a mano en otro lado, ni en un texto de pantalla.**
+`src/nucleo/tablas.js` es donde viven los números del juego (`plan/simulador/` quedó con las reglas de la primera versión). Todo lo demás sale de ahí o de `src/nucleo/datos.js` (cuerpos, proyectiles, tamaños en celdas y los arreglos `F`). **Ningún número de balance se escribe a mano en otro lado, ni en un texto de pantalla.**
 
 Costos `$`: `{ c, h, l }` = comida, chatarra, litio. `REC = ['c','h','l']`.
 

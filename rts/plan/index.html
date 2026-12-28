@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Magallanes desde arriba</title>
-<meta name="claude:search" content="Plan de un RTS con base, cosecha y superarmas, inspirado en Red Alert 2, hecho con el mapa, las unidades y los edificios de 2100 Meganations y Magallanes 2100. Tiene una barra de construcción que responde y un simulador que muestra qué ejército del mapa aparece en la batalla y qué chance tiene. Incluye economía, edificios, unidades, diez facciones, etapas, pruebas, riesgos y decisiones.">
+<meta name="claude:search" content="Plan de un RTS para el navegador con obreros, base, etapas y tanques, en el mundo de 2100 Meganations. Cuenta qué se juega hoy, qué se está haciendo, cómo se va a jugar distinta cada una de las diez facciones, en qué orden sigue el trabajo, las superarmas, la guerra mundial y los riesgos. Con capturas del juego.">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#12170f);--ink:light-dark(#171d12,#e8eee0);--dim:light-dark(#4d5945,#abb8a0);--zo:light-dark(#edf1e6,#1b2217);--li:light-dark(#cbd4c0,#364230);--ac:light-dark(#2a7310,#86dd55);--pan:#161d13;--pan2:#232d1e;--lit:#7fe04a;--ambar:#ffc53d;--mal:light-dark(#b3301b,#ff8d72);--f:"Saira","Segoe UI",system-ui,sans-serif;--fc:"Saira Condensed","Arial Narrow",system-ui,sans-serif;--g:max(5vw,16px,(100vw - 1240px)/2)}
@@ -12,256 +12,108 @@ section{padding:clamp(34px,4.6vw,66px) var(--g)}.zo{background:var(--zo)}
 h1,h2,h3{font-family:var(--fc);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(38px,5.4vw,62px)}h2{font-size:clamp(30px,3.8vw,42px);margin-bottom:12px}h3{font-size:24px}
 p{margin:0;max-width:68ch}.in{color:var(--dim);margin-bottom:24px}.nota{font-size:15px;color:var(--dim);margin-top:16px}
 button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.ic{display:block;aspect-ratio:4/3;background:var(--s) calc(var(--n)*100%/(var(--c,10) - 1)) 50%/calc(var(--c,10)*100%) 100% no-repeat}.ed{--s:url(img/edificios.webp);--c:14}
+.ic{display:block;aspect-ratio:4/3;background:var(--s) calc(var(--n)*100%/(var(--c,10) - 1)) 50%/calc(var(--c,10)*100%) 100% no-repeat}
 /* tapa */
 header{background:var(--pan);color:#eef3e6}.ti{padding:clamp(20px,2.6vw,34px) var(--g) clamp(16px,2vw,24px)}.ti p{font-size:19px;color:#ccd7c0;margin-top:8px;max-width:74ch}
-.jue{display:grid;grid-template-columns:minmax(0,1fr) 312px;height:clamp(584px,70vh,720px)}
-#esc{display:block;width:100%;height:100%;background:#59603a}#esc .m{fill:none;stroke:var(--lit);stroke-width:4;opacity:0}#esc .m.on{animation:mar 1.8s ease-out}@keyframes mar{0%{opacity:1;stroke-width:16}70%{opacity:1}100%{opacity:0}}
-#barra{background:var(--pan2);padding:12px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
-.cab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cab div{background:var(--pan);padding:5px 9px 4px;border-radius:3px}.cab span{display:block;font-size:13px;line-height:1.3;color:#aebba2}.cab b{font:700 25px/1.05 var(--fc);color:var(--lit)}.cab .mal b{color:#ff8d72}
-#tabs{display:grid;grid-template-columns:1fr 1.15fr 1.3fr 1.2fr;gap:4px}#tabs button{border:0;border-radius:3px;background:var(--pan);color:#cdd8c1;min-height:44px;font:600 16px var(--fc);padding:0 2px;position:relative}#tabs .av::after{content:'';position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--ambar)}#tabs button[aria-pressed=true]{background:var(--lit);color:#14200d}
-#cam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;grid-auto-rows:max-content;align-content:start;flex:1;overflow:auto}
-#cam button{position:relative;border:0;border-radius:3px;background:#3c4a34;padding:2px 2px 4px;text-align:center;line-height:1.1;overflow:hidden;min-height:84px}#cam button b{display:block;font:600 14px/1.1 var(--fc);color:#fff}#cam button small{font-size:13px;color:#c5d1b9}
-#cam [aria-disabled=true]{background:#29331f}#cam [aria-disabled=true] .ico{opacity:.45}#cam [aria-disabled=true] b,#cam [aria-disabled=true] small{color:#aebba2}#barra :focus-visible{outline-color:var(--lit)}#cam button:focus-visible{outline-offset:-3px}#cam .rel{position:absolute;inset:0;background:conic-gradient(#0000 var(--p,0%),#0c1208b8 0)}
-#cam .li{position:absolute;inset:auto 0 0;background:var(--ambar);color:#241a00;font:700 16px/1.5 var(--fc)}#cam .cu{position:absolute;top:3px;right:5px;font:700 16px/1 var(--fc);color:var(--lit)}
-#dice{font-size:15px;line-height:1.35;min-height:2.7em;color:#e5eddb}.pie{display:flex;gap:6px}.pie select,.pie button{font:500 15px var(--f);min-height:44px;border:0;border-radius:3px;background:var(--pan);color:#e8efdf;padding:0 10px}.pie select{flex:1}
-.cap{padding:10px var(--g) 16px;font-size:15px;color:#b7c4aa;max-width:none}
+.foto{display:block;width:100%;height:auto}header .foto{min-height:230px;max-height:680px;object-fit:cover;object-position:45% 50%}.cap{padding:10px var(--g) 16px;font-size:15px;color:#b7c4aa;max-width:none}
+figure{margin:30px 0 0}figcaption{font-size:15px;color:var(--dim);margin-top:8px}figure .foto{border-radius:5px}
 /* regla */
 .tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 38px;margin-bottom:34px}.tres h3{margin-bottom:6px}
 table{border-collapse:collapse;width:100%}th{text-align:start;font-weight:600;color:var(--dim);font-size:15px}th,td{padding:10px 18px 10px 0;border-bottom:1px solid var(--li);vertical-align:top}td:first-child{font:700 20px/1.25 var(--fc)}td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
-/* simulador */
-.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.pre button{border:1px solid var(--li);background:none;border-radius:3px;min-height:44px;padding:8px 15px;font-weight:500}.pre button:hover{background:var(--bg)}
-#sim{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:26px 34px}#sim h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}#sim h3 span{font:500 15px var(--f);color:var(--dim)}
-.fu{display:grid;grid-template-columns:56px 1fr auto;gap:0 10px;align-items:center;border-top:1px solid var(--li);padding:3px 0}.fu .ic{width:56px}.fu b{font-weight:600;line-height:1.2}.fu small{display:block;font-size:14px;line-height:1.25;color:var(--dim)}.fu>div:last-child{display:flex;align-items:center}.fu button{width:44px;height:44px;border:0;background:none;font:600 24px/1 var(--f)}.fu button:disabled{opacity:.25;cursor:default}.fu output{width:18px;text-align:center;font:700 22px/1 var(--fc)}
-.fu.ob{min-height:51px}.fu input{width:24px;height:24px;accent-color:var(--ac);margin:10px}
-#res{background:var(--pan);color:#eaf1e1;border-radius:5px;padding:20px 22px}#res .ch{font:700 64px/1 var(--fc);color:var(--lit)}#res .ch.no{color:#ff8d72}#res .ch.me{color:var(--ambar)}#res .ba{height:8px;background:#2f3b28;border-radius:4px;margin:6px 0 10px;overflow:hidden}#res .ba i{display:block;height:100%;background:currentColor;transition:width .25s}
-#res .av{color:#b7c4aa;font-size:15px;min-height:1.55em}#res dl{display:grid;gap:9px;margin:14px 0 0}#res dt{font-weight:600;font-size:15px;color:#aebba2}#res dd{margin:0}
 /* listas */
-ol.pa{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px 28px}ol.pa b{display:block;font:700 34px/1 var(--fc);color:var(--ac)}ol.pa h3{margin:4px 0 6px;font-size:22px}ol.pa p{font-size:16px}
-.eds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:6px 30px;margin-bottom:44px}.eds>div{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--li)}.eds b{font:700 20px/1.1 var(--fc)}.eds em{font-style:normal;color:var(--ac);font-weight:600;font-size:15px;white-space:nowrap}.eds p{font-size:15px;line-height:1.35}
-.fi{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center}.ba10 th:first-child{width:250px}.un th:first-child{width:205px}.fi small{display:block;font:500 15px/1.3 var(--f);color:var(--dim)}
+ol.pa{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr));gap:24px 28px}ol.pa b{display:block;font:700 34px/1 var(--fc);color:var(--ac)}ol.pa h3{margin:4px 0 6px;font-size:22px}ol.pa p{font-size:16px}
+.fi{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center}.ba10 th:first-child{width:250px}.fi small{display:block;font:500 15px/1.3 var(--f);color:var(--dim)}
 .col{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px 40px}.col ul{margin:8px 0 0;padding-left:19px;display:grid;gap:6px}
 .et{display:grid}.et>div{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:6px 34px;padding:18px 0;border-top:1px solid var(--li)}.et p+p{margin-top:7px}.et strong{font-weight:600}
-@media(max-width:1000px){#sim{grid-template-columns:1fr 1fr}#res{grid-column:1/-1}}
-@media(max-width:820px){.jue{grid-template-columns:minmax(0,1fr);height:auto}#esc{height:58vw;min-height:230px}#cam{overflow:visible}#barra{padding-inline:16px}}
-@media(max-width:700px){#sim,.et>div{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--li)}.stack td{border:0;padding:3px 0}.stack td[data-l]::before{content:attr(data-l)": ";font-weight:600}}
-#mini{display:none}@media(max-width:1000px){#mini{display:block;position:sticky;top:0;z-index:2;background:var(--pan);color:#eaf1e1;padding:9px 14px;border-radius:5px;font:700 21px/1.2 var(--fc);margin-bottom:14px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}#esc .m.on{animation-duration:3s;stroke-width:6}}
+@media(max-width:700px){.et>div{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--li)}.stack td{border:0;padding:3px 0}.stack td[data-l]::before{content:attr(data-l)": ";font-weight:600}}
+.est{display:inline-block;font:600 15px/1.3 var(--f);color:var(--dim);margin-top:4px}.est.va{color:var(--ac)}.sup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 40px;margin:0}.sup div{padding:10px 0;border-top:1px solid var(--li)}.sup dt{font:700 20px/1.2 var(--fc)}.sup dd{margin:2px 0 0}
 </style></head><body>
 
 <header>
-<div class="ti"><h1>Magallanes desde arriba</h1><p>El plan para jugar las batallas de la guerra mundial como un RTS, en la línea del Red Alert 2. Usa el mismo mapa táctico de 64 territorios, los mismos turnos y las mismas facciones. Lo que cambia es la batalla: la mandás desde arriba, con base, cosecha y tanques.</p></div>
-<div class="jue">
-<svg id="esc" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Base del Imperio vista desde arriba: reactores, refinería, fábrica, radar y cohetes, con una fila de tanques verdes frente a tanques blancos y rojos de la Comuna"><image href="img/tapa.webp" width="1920" height="1080"/><g id="sel"></g><circle class="m" id="marca" r="110"/></svg>
-<div id="barra" aria-label="Barra de construcción de muestra"><div class="cab"><div><span>Créditos</span><b id="caja">8.000</b></div><div id="cen"><span>Energía</span><b id="ener">0</b></div><div><span>Cupo</span><b id="cupo">0/40</b></div></div>
-<div id="tabs"></div><div id="cam"></div><p id="dice" aria-live="polite"></p>
-<div class="pie"><select id="fac" aria-label="Facción"></select><button id="cero">Empezar de nuevo</button></div></div>
-</div>
-<p class="cap">El campo es una imagen de concepto hecha con los edificios del mod y las unidades del shooter: todavía no se juega. La barra sí responde, seis veces más rápido que en el juego. Cosechadora, cuartel e ingeniero llevan un dibujo provisorio.</p>
+<div class="ti"><h1>Magallanes desde arriba</h1><p>Un juego de estrategia en el mundo de 2100 Meganations: se pelea como en un Red Alert 2 y se crece como en un Age of Empires 2. Este es el plan al 28 de diciembre: qué se juega hoy, qué estoy haciendo y qué viene.</p></div>
+<img class="foto" src="img/base.webp" width="1920" height="751" alt="Captura del juego: la base del Imperio a los 15 minutos, con Centro, Viviendas, Huertas, Cuartel, un edificio en obra y obreros cosechando trigo">
+<p class="cap">Captura del juego: la base del Imperio a los 15 minutos.</p>
 </header>
 
-<section><h2>Lo que llevás vuelve; lo que fabricás se queda</h2>
-<p class="in">El principio de la guerra mundial es que lo que llevás es lo que aparece. Acá sigue igual, con un agregado: en el campo fabricás más tropa, y esa no vuelve al mapa.</p>
-<div class="tres">
-<div><h3>Lo que llevás</h3><p>Cada unidad del mapa entra como un batallón: diez soldados, cuatro tanques. Son veteranos, con más daño y más aguante. Dos llegan con vos y después entra otro cada 45 segundos, en el orden que elijas. Para atacar hacen falta tres, sin contar la flota.</p></div>
-<div><h3>Lo que fabricás</h3><p>Hay un cupo de unidades fabricadas vivas a la vez: 10, más 5 por cada batallón que trajiste. Con seis batallones son 40. Un soldado ocupa un lugar y un tanque también.</p></div>
-<div><h3>Lo que vuelve</h3><p>Si ganás, los que siguen en pie más la mitad de los caídos. Si perdés o te retirás, los que lleguen a tu borde. La flota sólo cruza el mar: no pelea en tierra y vuelve entera.</p></div>
-<div><h3>Cómo se gana</h3><p>Pierde el que se queda sin patio, cuartel, fábrica ni pista. La computadora afloja antes: si defiende, se rinde cuando casi no le queda tropa; si ataca, se va cuando le fracasa una ola y ya no te supera. A los 15 minutos el que ataca se tiene que retirar.</p></div>
-<div><h3>Cuando te atacan a vos</h3><p>Tu guarnición está completa desde el arranque, con patio, usina, refinería y cuartel en pie. A cambio, empezás con 2.000 créditos en vez de 8.000. Si perdés, los que se salven van a un territorio tuyo que esté al lado por tierra y tenga lugar. Si no hay, se pierden.</p></div>
-</div>
-<p class="in" style="margin-bottom:8px"><strong>Un ejemplo.</strong> Entrás con seis batallones y al final queda en pie más o menos la mitad.</p>
-<table class="stack"><thead><tr><th>Entrás con</th><th>Entran</th><th>Quedan en pie</th><th>Si ganás, vuelven</th><th>Si te retirás y llegan todos</th></tr></thead><tbody>
-<tr><td>3 de infantería</td><td data-l="Entran">30 soldados</td><td data-l="Quedan en pie">16</td><td data-l="Si ganás, vuelven">2 de 3</td><td data-l="Si te retirás y llegan todos">2 de 3</td></tr>
-<tr><td>2 de blindados</td><td data-l="Entran">8 tanques</td><td data-l="Quedan en pie">5</td><td data-l="Si ganás, vuelven">2 de 2</td><td data-l="Si te retirás y llegan todos">1 de 2</td></tr>
-<tr><td>1 de artillería</td><td data-l="Entran">2 piezas</td><td data-l="Quedan en pie">0</td><td data-l="Si ganás, vuelven">0 de 1</td><td data-l="Si te retirás y llegan todos">0 de 1</td></tr>
+<section><h2>Dónde estamos</h2>
+<div class="col" style="margin-top:0">
+<div><h3>Ya se juega</h3><ul><li>Una partida entera contra la computadora, de una media hora.</li><li>Imperio y Comuna, en la Estepa.</li><li>Obreros, comida, chatarra y litio, base, cuatro etapas y cinco pueblos para tomar.</li><li>Tropa, tanques, artillería, naves y una bestia por bando.</li><li>Tres niveles de dificultad, sin trampa.</li></ul></div>
+<div><h3>En marcha</h3><ul><li>Una cosecha más lenta, con más obreros y plata que nunca sobra.</li><li>Guardar la partida, seguirla y volver a verla.</li><li>El aspecto de las ocho facciones que faltan: base, obrero, bestia y nombres.</li><li>El diseño, en papel, de lo que hace única a cada una.</li></ul></div>
+<div><h3>Después</h3><ul><li>Programar lo propio de cada facción.</li><li>Más campos y niebla.</li><li>Las superarmas.</li><li>La guerra mundial, con el mapa de 64 territorios.</li><li>Voces.</li></ul></div>
+</div></section>
+
+<section class="zo"><h2>Diez facciones, diez maneras de jugar</h2>
+<p class="in">No van a ser diez pinturas de lo mismo. Cada una crece y pelea a su manera, y sale de lo que ya está escrito en el mod y en el shooter.</p>
+<table class="stack ba10"><thead><tr><th>Facción</th><th>Qué la hace única</th><th>Qué hacés distinto</th><th>Cómo se le gana</th></tr></thead><tbody>
+<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/EFE.webp)"></i><span>Imperio</span></div></td><td data-l="Qué la hace única">El monte avanza. Planta bosque alrededor de sus edificios, y ahí adentro su tropa se cura y se endurece.</td><td data-l="Qué hacés distinto">Crecés despacio, peleás cerca del monte y lo vas corriendo hacia el otro.</td><td data-l="Cómo se le gana">Pegarle temprano y hacerlo pelear lejos del monte.</td></tr>
+<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/ASC.webp)"></i><span>Comuna</span></div></td><td data-l="Qué la hace única">Sus máquinas no comen: no usa comida ni Viviendas. La limita el Cómputo.</td><td data-l="Qué hacés distinto">Levantás centros de datos en vez de casas. Podés pasarte del límite, sabiendo que todo va a andar peor.</td><td data-l="Cómo se le gana">Volarle los centros de datos: se le frena el ejército.</td></tr>
+<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/FCU.webp)"></i><span>Unión</span></div></td><td data-l="Qué la hace única">La plata trabaja. Lo que guarda le rinde, y con plata contrata tropa al instante.</td><td data-l="Qué hacés distinto">Decidís cuánto guardar y cuándo gastarlo de golpe. Los pueblos los comprás.</td><td data-l="Cómo se le gana">Atacar cuando tiene la caja llena: esa plata es tropa que no está.</td></tr>
+<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/ZJP.webp)"></i><span>Shogunato</span></div></td><td data-l="Qué la hace única">Las Casas le prestan tanques. En 90 segundos tiene que romper el doble de lo que valen, o se los cobran con interés.</td><td data-l="Qué hacés distinto">Pedís prestado y salís a pelear con el reloj corriendo.</td><td data-l="Cómo se le gana">Encerrarse esos 90 segundos y no regalarle nada.</td></tr>
+<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/NRE.webp)"></i><span>Roma</span></div></td><td data-l="Qué la hace única">Saca legiones enteras, que pelean en formación y levantan defensas donde acampan.</td><td data-l="Qué hacés distinto">Mandás pocos bloques grandes y avanzás de campamento en campamento.</td><td data-l="Cómo se le gana">Artillería, y no chocarla de frente.</td></tr>
+<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/ZAL.webp)"></i><span>Albión</span></div></td><td data-l="Qué la hace única">Sus obreros pelean a martillazos y sacan chatarra de las máquinas rotas.</td><td data-l="Qué hacés distinto">Vas a la pelea con los obreros. Con La Rotura frenás los vehículos ajenos.</td><td data-l="Cómo se le gana">Mandarle infantería: no hay máquina que romper.</td></tr>
+<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/NAS.webp)"></i><span>Reino Celeste</span></div></td><td data-l="Qué la hace única">Vive de lo alto. Tiene naves antes que nadie y una Ceremonia del Sol que la hace más fuerte un rato.</td><td data-l="Qué hacés distinto">Elegís el momento de la Ceremonia y dejás tropa detrás del otro.</td><td data-l="Cómo se le gana">Retroceder durante la Ceremonia y volver después.</td></tr>
+<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/SHD.webp)"></i><span>Directorio</span></div></td><td data-l="Qué la hace única">Todo parejo. Con los tres recursos parejos rinde mucho más; si uno se vacía, falla todo.</td><td data-l="Qué hacés distinto">Movés obreros todo el tiempo para que no se te caiga ninguno.</td><td data-l="Cómo se le gana">Cortarle el recurso más flojo.</td></tr>
+<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/APF.webp)"></i><span>Pueblos Africanos</span></div></td><td data-l="Qué la hace única">Los pueblos se le suman sin tiros, y cada uno le da gente y una unidad distinta.</td><td data-l="Qué hacés distinto">Te abrís por todo el mapa en vez de crecer en un solo lugar.</td><td data-l="Cómo se le gana">Sacarle los pueblos uno por uno.</td></tr>
+<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/HSN.webp)"></i><span>Alta Mar</span></div></td><td data-l="Qué la hace única">Casi no cultiva: vive de caravanas entre los pueblos.</td><td data-l="Qué hacés distinto">Cuidás los caminos, no los campos.</td><td data-l="Cómo se le gana">Asaltarle las caravanas, que se ven.</td></tr>
 </tbody></table>
-<p class="nota">Se cuenta por tipo y se redondea. La mitad justa va para abajo, salvo para el que defiende y aguanta: está en su casa. Lo que todavía no había llegado al campo vuelve intacto.</p>
-</section>
+<p class="nota">Es el primer borrador y puede cambiar. Las fotos son las bestias.</p>
+<div class="tres" style="margin:34px 0 0">
+<div><h3>La vara</h3><p>Sin colores ni nombres, mirando un minuto, tenés que saber cuál es. Se tiene que notar antes del minuto 3, y cada una tiene que tener algo que hacés seguido y las otras no pueden.</p></div>
+<div><h3>Cuándo se programa</h3><p>Cuando cierre la cosecha nueva y estén dibujadas las ocho que faltan. Casi todo lo propio se apoya en la plata, y hacerlo antes sería hacerlo dos veces. Hasta entonces las diez juegan con las mismas reglas.</p></div>
+<div><h3>Lo que falta en el lore</h3><p>La Armonía del Directorio, el Inti-Soma del Reino Celeste y las Legiones de Roma figuran en los archivos sólo con el nombre, sin decir cómo funcionan. Lo de esas tres sale del shooter o lo completé yo.</p></div>
+</div></section>
 
-<section class="zo"><h2>Del mapa a la batalla</h2>
-<p class="in">Armá un ataque y la página lo juega 20 veces, de punta a punta, con la maqueta que hice para probar estas reglas. Cada batalla sale distinta: cambian el campo y las mañas de los dos generales. Los cuatro ejemplos ya vienen jugados 200 veces.</p>
-<div class="pre" id="pre"></div>
-<div id="mini" aria-hidden="true"></div><div id="sim"><div id="ata"></div><div id="def"></div><div id="res" aria-live="polite"></div></div>
-<p class="nota">Con 20 batallas el número puede errar unos 10 puntos; con 200, unos 3. Es la chance de la computadora contra ella misma. Repetí 180 batallas de guerra cambiando cuánto daño hace tu tropa: con 20&nbsp;% menos ganás 44&nbsp;%, igual 52 y con 25&nbsp;% más, 59.</p>
-</section>
-
-<section><h2>Una batalla, minuto a minuto</h2>
-<p class="in">Tiempos medidos con la computadora contra ella misma. Vos jugás contra la computadora, así que podés pausar, dar órdenes con el juego parado y elegir entre tres velocidades.</p>
+<section><h2>Una partida, minuto a minuto</h2>
+<p class="in">Tiempos de la cosecha nueva, con la computadora en Normal contra ella misma. Todavía no está en el juego que tenés, y se pueden mover un poco.</p>
 <ol class="pa">
-<li><b>0:00</b><h3>Se planta el patio</h3><p>Tu base rodante llega al borde, un clic y queda desplegada. Tenés 8.000 créditos y dos batallones.</p></li>
-<li><b>1:00</b><h3>Sale la cosechadora</h3><p>Usina, refinería y ya va sola a buscar litio: trae 1.000 por viaje. Mientras, sigue llegando tu ejército.</p></li>
-<li><b>2:00</b><h3>Primer tanque</h3><p>La fábrica está lista a los 1:43. Explorás, le corrés las cosechadoras al otro, mirás qué fabrica y hacés lo que le gana.</p></li>
-<li><b>3:00</b><h3>Primer choque</h3><p>Sale la primera ola. Si la batalla se alarga, el litio de casa se acaba y hay que ir a pelear el del medio.</p></li>
-<li><b>5:30</b><h3>Se define</h3><p>La mitad de las batallas termina antes. Las reñidas duran unos 6:30 y las de capital, 9:30. Si hay que voltear la base entera, sumá un minuto o más.</p></li>
+<li><b>0:00</b><h3>Un Centro y seis obreros</h3><p>Los mandás al trigo y a los fierros, y seguís sacando más.</p></li>
+<li><b>4:00</b><h3>Primer choque</h3><p>Unos pocos soldados se pelean por el pueblo más cercano.</p></li>
+<li><b>5:30</b><h3>Villa</h3><p>Se abre la Fábrica. El primer tanque sale cerca de los 9:00 y es todo un gasto.</p></li>
+<li><b>13:00</b><h3>Ciudad</h3><p>Se acabó el trigo de casa: hay que hacer Huertas o un segundo Centro.</p></li>
+<li><b>21:00</b><h3>Meganación</h3><p>Llegan las mejoras grandes y, unos minutos después, la bestia.</p></li>
+<li><b>30:00</b><h3>Final</h3><p>Gana el que deja al otro sin Centros o el que aguanta los cinco pueblos.</p></li>
 </ol>
-<p class="nota">Llamo reñida a la que arranca con entre 20 y 80&nbsp;% de chance.</p></section>
-
-<section class="zo"><h2>La base</h2>
-<p class="in">Doce edificios y ocho unidades, iguales para todos los bandos. Se paga de a poco mientras se construye: 20 segundos cada 1.000 créditos. Edificios, defensas, infantería, vehículos y naves se fabrican a la vez, cada uno en su cola. Si falta energía, todo va más lento y se apagan el radar, los cañones y el reloj de la superarma.</p>
-<div class="eds" id="eds"></div>
-<h3 style="margin-bottom:10px">Quién le gana a quién</h3>
-<p class="in">El tanque destroza al explorador, el explorador caza fusileros y el antitanque revienta al tanque. Probado con igual plata de cada lado.</p>
-<table class="stack un"><thead><tr><th>Unidad</th><th>Cuesta</th><th>Le gana a</th><th>Pierde contra</th><th>Para qué está</th></tr></thead><tbody id="uns"></tbody></table>
-<p class="nota">La bestia de cada facción no se fabrica: aparece a los 4:00 si la trajiste del mapa, con aviso para los dos.</p>
+<figure><img class="foto" src="img/asalto.webp" width="1600" height="1000" loading="lazy" alt="Captura del juego: tanques e infantería del Imperio atacan la base blanca y roja de la Comuna"><figcaption>Captura del juego: el Imperio llega a la base de la Comuna a los 17 minutos.</figcaption></figure>
 </section>
 
-<section><h2>Cada territorio pelea distinto</h2>
-<p class="in">Casi todo lo que construiste en el mapa está puesto en el campo, y lo que se rompe en la batalla queda roto en el mapa.</p>
-<table class="stack"><thead><tr><th>En el mapa</th><th>En la batalla</th></tr></thead><tbody>
-<tr><td>Industria</td><td>Más mineral en el medio: 2.500 por punto en cada uno de los dos campos. Desde 3 puntos, uno es de cobalto y rinde el doble por viaje.</td></tr>
-<tr><td>Fábrica</td><td>Ya está en pie y funcionando. El que ataca la puede capturar con un ingeniero en vez de romperla.</td></tr>
-<tr><td>Búnker y antiaéreo</td><td>Cada búnker es un cañón y un nido ya puestos; con el primero viene una usina más. Si cae uno de los dos, perdés el búnker. Cada antiaéreo, una torreta contra naves.</td></tr>
-<tr><td>Hospital</td><td>No está en el campo. En el mapa sigue salvando a la mitad de tu infantería caída, como hoy.</td></tr>
-<tr><td>Gente</td><td>Casas que la infantería puede ocupar para tirar desde adentro.</td></tr>
-<tr><td>Combustible</td><td>Pozos neutrales. El que los toma con un ingeniero cobra mientras los tenga.</td></tr>
-<tr><td>Capital</td><td>La fortaleza enemiga adelante y su superarma ya cargando: tira a los 5:00. Es el asalto más difícil. Si antes le hiciste el golpe, la fortaleza no está y la guarnición es la mitad.</td></tr>
-<tr><td>Terreno y clima</td><td>Los siete campos que ya existen, estirados una vez y media. La niebla y la tormenta achican lo que ven tus unidades.</td></tr>
-<tr><td>Anarquía</td><td>Un campamento con cuartel y nidos. Fabrica sólo infantería y no sale a atacarte.</td></tr>
-</tbody></table></section>
-
-<section class="zo"><h2>Diez bandos, diez costumbres</h2>
-<p class="in">Las unidades comunes valen lo mismo para todos. Cambian el sistema propio, la bestia, la superarma y cómo se le gana. Salen de lo que cada facción ya tiene escrito en el mod. Están en el orden en que entrarían, de a pares.</p>
-<table class="stack ba10"><thead><tr><th>Bando y bestia</th><th>Lo suyo</th><th>Superarma</th><th>Cómo se le gana</th></tr></thead><tbody id="bandos"></tbody></table>
-<p class="nota">Cuatro bestias se manejan como un tanque enorme: Gliptodonte, Centinela, Mecha y Kiboko. El Onagro y el Dragón se plantan y tiran de lejos. El Ala y los Cóndores pasan volando y dejan tropa. La Brigada son cinco a pie. El Leviatán es un barco: tira desde afuera del campo.</p>
-<p class="nota">Lo propio de cada bando lo probé en otra maqueta, sin bestias ni superarmas. Alta Mar salió floja y es la que más extraña el agua: por eso va última.</p>
-</section>
-
-<section><h2>Qué cambia respecto del Red Alert 2</h2>
-<div class="col">
-<div><h3>Igual</h3><ul><li>Patio desplegable, barra de construcción, mineral a la vista y cosechadoras que hay que cuidar.</li><li>Energía y apagón. Más fábricas, más velocidad. Vender y reparar.</li><li>Ingeniero que roba edificios, casas ocupables y tanques que aplastan infantería.</li><li>Radar, niebla, ascensos y superarma con el reloj a la vista de los dos.</li></ul></div>
-<div><h3>Distinto</h3><ul><li>Parte del ejército viene del mapa, y es la única tropa que podés perder de verdad.</li><li>Hay un cupo de unidades fabricadas.</li><li>Podés construir hasta cuatro defensas, además de las que ya tenga el territorio.</li><li>No hace falta romper todo para ganar.</li></ul></div>
-<div><h3>Queda afuera por ahora</h3><ul><li>Pelear en el agua.</li><li>Espías, perros, comandos, transportes, muros y cajas.</li><li>Campaña con misiones: la campaña es la guerra mundial.</li></ul></div>
-</div></section>
-
-<section class="zo"><h2>Qué ya está y qué hay que hacer</h2>
-<div class="col">
-<div><h3>Se usa como está</h3><ul><li>Del mapa táctico: los 64 territorios, los turnos, los pactos y la economía.</li><li>Las diez facciones, con sus colores, sus nombres y su historia.</li><li>Los cielos, los efectos y la mayoría de los sonidos.</li></ul></div>
-<div><h3>Se adapta</h3><ul><li>La pantalla del mapa, que hoy está pegada al shooter.</li><li>El cierre de cada batalla en el mapa: qué tropa vuelve y qué obras quedan rotas.</li><li>Los rivales del mapa: tienen que calcular estas batallas y atacar con tres batallones o más.</li><li>Cien modelos de soldados, vehículos, bestias y fortalezas, con una versión más simple para verse de a cientos.</li><li>Veinte edificios del mod: hay que traerlos al juego, ponerlos a la misma escala y pintarlos de cada bando.</li><li>Los siete campos, más grandes y con lugar para dos bases. Hoy sus edificios están pegados al paisaje y no se pueden romper.</li></ul></div>
-<div><h3>Es nuevo</h3><ul><li>Cámara desde arriba, selección y órdenes a grupos.</li><li>Base, barra, energía, cosecha y colocación.</li><li>Una computadora que construye, explora, ataca y se retira. En la batalla no hace trampa con la plata.</li><li>Cinco modelos: cosechadora, cuartel, mineral, ingeniero y una artillería que se mueva.</li><li>Los avisos: unidad lista, energía baja, atacan la base. Las 334 frases de radio que hay son texto y hablan de otra cosa.</li></ul></div>
-</div>
-<p class="nota">El shooter se sigue jugando igual: esto es una segunda página del mismo juego. Del Red Alert 2 se toman las reglas. Los nombres, los dibujos, la música y las voces son nuestros.</p>
-</section>
-
-<section><h2>Etapas</h2>
-<p class="in">Cada una se juega y tiene una prueba para saber si está lista. Si no la pasa, no se sigue.</p>
+<section class="zo"><h2>Cómo sigue</h2>
+<p class="in">En este orden. Cada etapa se juega y tiene una prueba para saber si está lista.</p>
 <div class="et">
-<div><h3>Primero, el arenero</h3><div><p>Dos ejércitos en la Estepa, vistos desde arriba. Seleccionás, mandás y se pelean. Imperio contra Comuna, cuatro tipos de unidad, sin base.</p><p><strong>Lista cuando</strong> 400 unidades andan a 45 cuadros por segundo o más en tu PC y un grupo de 40 cruza el campo sin trabarse. Es lo único que puede frenar el proyecto, por eso va primero.</p></div></div>
-<div><h3>La primera batalla</h3><div><p>Una batalla completa: patio, usina, refinería, cuartel, fábrica, radar, nidos y cañones; cosechadora, apagón, vender y reparar, tu ejército entrando de a poco, la retirada y la cuenta de lo que vuelve. Con los avisos básicos y todavía sin niebla. Acá ya se tiene que sentir a Red Alert.</p><p><strong>Lista cuando</strong> el primer tanque sale cerca de los 2:00, un grupo de 40 cruza tu base llena de edificios, 200 batallas de la computadora contra ella misma terminan sin trabarse, y le ganás en fácil y perdés alguna en difícil. Y cuando te den ganas de jugar otra.</p></div></div>
-<div><h3>El mapa manda</h3><div><p>Primero, la pantalla del mapa. Después, la guerra corta entera con las diez facciones, todavía con números iguales: atacás, jugás las que quieras y delegás el resto. Entran artillería, naves, antiaérea, bestias, los campamentos de las anarquías y las capitales con su fortaleza, todavía sin superarma. Tres campos listos; los demás territorios usan el más parecido y el mapa lo avisa.</p><p><strong>Lista cuando</strong> terminás una guerra peleando tres o cuatro batallas, la chance que muestra el mapa acierta con 10 puntos de margen, y cerrar la página en el medio no te regala nada.</p></div></div>
-<div><h3>Lo que falta para Red Alert</h3><div><p>Ingeniero, casas ocupables, pozos, laboratorio, superarma, también en las capitales, ascensos y niebla. Los otros cuatro campos y la partida suelta sin guerra.</p><p><strong>Lista cuando</strong> ninguna unidad les gana a todas, la superarma tiene respuesta y las avivadas de más abajo siguen sin rendir.</p></div></div>
-<div><h3>Los diez bandos</h3><div><p>De a dos: Imperio y Comuna, Unión y Shogunato, Roma y Albión, Reino Celeste y Directorio, Pueblos Africanos y Alta Mar. Se prueban en partida suelta y entran a la guerra todos juntos, para no desarmarla.</p><p><strong>Lista cuando</strong> cada bando gana entre 40 y 60&nbsp;% contra el resto, y reconocés contra quién jugás sin ver el nombre.</p></div></div>
-<div><h3>Terminado</h3><div><p>Edificios que se ven construir y romper, voces, música, el resto del clima y la guerra larga. Si gusta, también la flota tirando desde el mar, los muros y el golpe a la fortaleza como misión.</p><p><strong>Lista cuando</strong> terminás una guerra larga sin errores y, sin mirar la pantalla, el sonido te alcanza para saber que te atacan la base.</p></div></div>
+<div><div><h3>La cosecha lenta</h3><span class="est va">En marcha</span></div><div><p>Más obreros, menos plata por viaje, Depósitos que conviene poner cerca y Huertas que hay que volver a sembrar. La computadora y sus tres niveles se ajustan a eso.</p><p><strong>Lista cuando</strong> siempre tenés que elegir en qué gastar, perder obreros duele y una partida sigue durando media hora.</p></div></div>
+<div><div><h3>Guardar y volver a ver</h3><span class="est va">En marcha</span></div><div><p>Cerrás la página y seguís después. Al terminar, la partida se puede mirar otra vez o pasársela a alguien como un texto.</p><p><strong>Lista cuando</strong> la repetición da exactamente el mismo final que la partida.</p></div></div>
+<div><div><h3>Las ocho que faltan</h3><span class="est va">En marcha</span></div><div><p>Unión, Shogunato, Roma, Albión, Reino Celeste, Directorio, Pueblos Africanos y Alta Mar, para elegirlas y jugarlas. En esta etapa cambia el aspecto, no las reglas.</p><p><strong>Lista cuando</strong> reconocés las diez bases por la forma, no sólo por el color.</p></div></div>
+<div><div><h3>Que cada facción se juegue distinto</h3><span class="est va">En diseño</span></div><div><p>Lo de la tabla de arriba, hecho juego. Van de a pares, y empiezo por las que más se distinguen con menos trabajo. Con cada una, la computadora aprende a jugarla y a jugar en contra.</p><p><strong>Lista cuando</strong> cada una pasa la vara, gana entre 42 y 58&nbsp;% contra el promedio de las otras y ningún cruce queda peor que 35 a 65.</p></div></div>
+<div><div><h3>Más campos y niebla</h3></div><div><p>Hoy hay un solo campo. Entran los otros seis del shooter, agrandados y con lugar para dos bases, y la niebla: ves sólo donde tenés gente.</p><p><strong>Lista cuando</strong> ningún campo favorece a un lado y conviene mandar a explorar.</p></div></div>
+<div><div><h3>Las superarmas</h3></div><div><p>Una por facción, con el reloj a la vista de los dos. En partida suelta están siempre; en la guerra, sólo en las capitales.</p><p><strong>Lista cuando</strong> se puede ver venir y hay algo que hacer para frenarla.</p></div></div>
+<div><div><h3>La guerra mundial</h3></div><div><p>El mapa táctico de 64 territorios que ya usa el shooter, con las batallas jugadas desde arriba. El shooter queda como está: son dos juegos distintos.</p><p><strong>Lista cuando</strong> terminás una guerra peleando las batallas que elijas y delegando el resto.</p></div></div>
+<div><div><h3>Voces y terminación</h3></div><div><p>Hoy los avisos son texto y tonos. Acá se decide si van voces grabadas o sintéticas.</p><p><strong>Lista cuando</strong> sin mirar la pantalla te enterás de que te atacan la base.</p></div></div>
 </div></section>
 
-<section class="zo"><h2>Lo que ya probé</h2>
-<p class="in">Armé la batalla sin gráficos, con dos computadoras que construyen, cosechan y pelean, y busqué maneras de romperla. Los números son batallones; cada caso se jugó 160 veces, así que cada porcentaje puede errar unos 4 puntos.</p>
-<table class="stack"><thead><tr><th>Avivada</th><th>Qué pasa</th></tr></thead><tbody>
-<tr><td>Traer poco y sentarse a fabricar</td><td>3 contra 3 y un búnker: atacando normal ganás 13&nbsp;%; si esperás hasta el minuto 9, sólo 5&nbsp;%.</td></tr>
-<tr><td>Esconder lo que trajiste</td><td>8 contra 6: bajás de 43 a 11&nbsp;%, y casi siempre se acaba el tiempo.</td></tr>
-<tr><td>Atacar sin hacer base</td><td>El mismo ataque: de 43 a 0&nbsp;%.</td></tr>
-<tr><td>Defender encerrado detrás de cañones</td><td>Con 6 contra 8 aguantás 26&nbsp;%; saliendo a contraatacar, 57. Con 4 contra 6, en cambio, encerrarse es lo mejor: 33&nbsp;% contra 6. Sin resolver.</td></tr>
-<tr><td>Defender saliendo con todo al empezar</td><td>Con 6 contra 8 perdiste las 160.</td></tr>
-<tr><td>Entrar, desgastar con lo fabricado y retirarse</td><td>Perdés más de lo que le sacás: en 6 contra 6, 3,3 batallones contra 1,7. Antes era al revés y lo arreglé con el redondeo a favor del que aguanta. Igual, si están parejos todavía rinde más que atacar en serio. Sin resolver.</td></tr>
-</tbody></table>
-<p style="margin-top:22px">También jugué guerras cortas enteras con la computadora en tu lugar. Con las reglas de hoy gana 40&nbsp;% y con estas 33: algo más difícil. Te tocan unas 15 batallas por guerra, casi siempre entre 3 y 30. Reñidas o de capital son dos o tres; con las reglas de hoy son nueve.</p>
-<p class="nota">Es una maqueta: no tiene obstáculos, niebla, casas ni ingenieros. Los números sirven para arrancar y se vuelven a medir en cada etapa con el juego de verdad.</p>
-</section>
+<section><h2>La guerra: qué vuelve y qué se queda</h2>
+<div class="tres" style="margin-bottom:0">
+<div><h3>Lo que llevás vuelve</h3><p>El ejército que traés del mapa entra a la batalla, y los que se salvan vuelven al territorio.</p></div>
+<div><h3>Lo que fabricás se queda</h3><p>La tropa hecha en el campo se pierde al terminar. Si volviera, cada batalla te regalaría un ejército.</p></div>
+<div><h3>Queda un premio</h3><p>Lo que construiste y cómo peleaste te dejan un bonus en el mapa. Cuánto y de qué tipo se define en esa etapa.</p></div>
+</div></section>
+
+<section class="zo"><h2>Las superarmas, para más adelante</h2>
+<dl class="sup">
+<div><dt>Imperio: Selva de Acero</dt><dd>Un bosque que traba vehículos y daña edificios.</dd></div>
+<div><dt>Comuna: Fuego de Prometeo</dt><dd>Un solo golpe, el más fuerte de todos.</dd></div>
+<div><dt>Unión: OPA Hostil</dt><dd>Se queda con un edificio tuyo, salvo que pagues la contraoferta.</dd></div>
+<div><dt>Shogunato: CyberShogun</dt><dd>Un mecha gigante por dos minutos.</dd></div>
+<div><dt>Roma: Águila de Arbogast</dt><dd>Algunos vehículos tuyos le obedecen un rato.</dd></div>
+<div><dt>Albión: Gran Rotura</dt><dd>12 segundos con todos tus vehículos parados.</dd></div>
+<div><dt>Reino Celeste: Solsticio de Guerra</dt><dd>Un rayo que se dibuja sobre el campo.</dd></div>
+<div><dt>Directorio: Abrir las Compuertas</dt><dd>Una franja de agua que arrastra y deja barro.</dd></div>
+<div><dt>Pueblos Africanos: La Lluvia Larga</dt><dd>Un minuto en que tus vehículos ven y andan mucho menos.</dd></div>
+<div><dt>Alta Mar: Estrechos Cerrados</dt><dd>45 segundos sin que te entre nada.</dd></div>
+</dl></section>
 
 <section><h2>Riesgos</h2><div class="et">
-<div><h3>Que no dé el rendimiento</h3><p>Nadie midió cientos de unidades en una PC de verdad. Como dibuja hoy el shooter no alcanza: está hecho para pocas unidades de cerca. Hacen falta modelos más simples y dibujar de un saque todos los que son iguales. Si aun así no llega, bajo el cupo.</p></div>
-<div><h3>Que las unidades se amontonen</h3><p>Es la queja de siempre en este género, y mi maqueta no tiene obstáculos. Por eso cruzar el mapa en grupo es parte de la primera prueba.</p></div>
-<div><h3>Que haya pocas batallas reñidas</h3><p>Es lo que más empeora: quedan dos o tres por guerra, contra nueve de hoy. Repetí 180 batallas ocho veces cada una y, jugando siempre igual, en 85&nbsp;% gana casi siempre el mismo. Después cambié cuánto rinde tu tropa, y eso movió mucho el resultado en una de cada cinco. El mapa te va a decir cuáles están cantadas y te propone delegarlas. Probé seis repartos distintos de plata y cupo y ninguno lo arregló: es lo primero para afinar cuando juegue una persona.</p></div>
-<div><h3>Que las bases se parezcan</h3><p>Los edificios del mod son los mismos para todos. Cada bando los lleva con su color y su luz. Propios de cada uno son el patio, la antiaérea y el aspecto de las unidades.</p></div>
+<div><h3>Que una facción gane siempre</h3><p>Con diez que juegan distinto hay 45 cruces para emparejar. Se miden con la computadora contra ella misma, y por eso primero tiene que saber jugar cada una.</p></div>
+<div><h3>Que lo propio canse</h3><p>Algo que divierte la primera vez puede ser una obligación la décima. Lo que haya que tocar a cada rato sin decidir nada, se saca.</p></div>
+<div><h3>Que en tu PC ande lento</h3><p>Todavía no lo medí en una computadora con placa de video. En el inicio del juego, «Prueba de rendimiento» mide 40 segundos y deja un texto para copiar: si me lo pasás, ajusto con eso.</p></div>
+<div><h3>Que la computadora no alcance</h3><p>Casi todo se probó con ella jugando contra sí misma. Una persona encuentra cosas que ella no.</p></div>
 </div></section>
-
-<section class="zo"><h2>Lo que tenés que decidir</h2>
-<p class="in">Si estás de acuerdo con lo recomendado, alcanza con que me digas «dale».</p><div class="et">
-<div><h3>¿Reemplaza al shooter?</h3><div><p><strong>Recomiendo que convivan.</strong> Al empezar una guerra elegís si las batallas se juegan desde adentro o desde arriba.</p></div></div>
-<div><h3>¿Lo fabricado se pierde al terminar?</h3><div><p><strong>Recomiendo que sí.</strong> Si volviera al mapa, cada batalla te regalaría un ejército. La otra opción es no fabricar tropa, sólo base y defensas: más fiel al mapa y mucho menos Red Alert.</p></div></div>
-<div><h3>¿Batallas cortas o largas?</h3><div><p><strong>Recomiendo cortas,</strong> de 4 a 10 minutos. Si peleás sólo las que valen la pena, es menos de una hora de batallas por guerra, más los turnos del mapa. La partida larga, de unos 15, queda para jugar suelta.</p></div></div>
-<div><h3>¿Cuánto querés ver la superarma?</h3><div><p><strong>Recomiendo que en la guerra sea cosa de capitales:</strong> ahí ya está cargando y tira a los 5:00. En el resto se puede construir, pero tardaría unos 10 minutos y casi todas terminan antes: en 829 batallas no tiró ninguna. En la partida suelta aparece siempre. Si la querés seguido, la hago más barata y rápida; eso no lo probé.</p></div></div>
-<div><h3>¿Quién pone las voces?</h3><div><p>Hoy no hay ninguna grabada. <strong>Recomiendo arrancar con texto y tonos,</strong> y decidir antes de los diez bandos si las graban ustedes o usamos voz sintética.</p></div></div>
-<div><h3>Lo que doy por hecho</h3><div><p>Contra la computadora, no contra otra persona. En PC, con mouse y teclado, como el shooter. Y arranco con Imperio contra Comuna, que son los que mejor se distinguen. Si querés otra cosa, decime.</p></div></div>
-</div></section>
-
-<script src="maqueta.js"></script>
-<script>
-{
-const $=(s)=>document.querySelector(s),el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},f=(n)=>Math.round(n).toLocaleString('es-AR');
-const FAC={EFE:'Imperio',ASC:'Comuna',FCU:'Unión',ZJP:'Shogunato',NRE:'Roma',ZAL:'Albión',NAS:'Reino Celeste',SHD:'Directorio',APF:'Pueblos Africanos',HSN:'Alta Mar'};
-// n: lugar en la tira de íconos; ed: edificio del mod
-const E={usina:{n:'Usina',$:600,e:100,i:1,ed:1,q:[],h:'Da energía. Dañada, da menos.',m:[633,174]},refi:{n:'Refinería',$:1600,e:-30,i:2,ed:1,q:['usina'],h:'Trae una cosechadora y convierte el litio en créditos.',m:[223,468]},cuartel:{n:'Cuartel',$:400,e:-10,i:10,ed:1,q:['usina'],h:'Fabrica infantería y habilita las defensas.',m:[548,535]},fabrica:{n:'Fábrica',$:1600,e:-30,i:0,ed:1,q:['refi','cuartel'],h:'Fabrica y repara vehículos. Con dos fábricas salen más rápido.',m:[854,381]},radar:{n:'Radar',$:700,e:-40,i:4,ed:1,q:['refi'],h:'Enciende el minimapa. Habilita artillería y pista.',m:[1139,291]},pista:{n:'Pista',$:900,e:-20,i:11,ed:1,q:['radar'],h:'Fabrica y recarga naves.'},lab:{n:'Laboratorio',$:1200,e:-60,i:5,ed:1,q:['fabrica','radar'],h:'Habilita la superarma.',m:[373,147]},super:{n:'Superarma',$:2500,e:-100,i:7,ed:1,q:['lab'],h:'Una por bando. Reloj de 3:30 a la vista de los dos.',m:[1329,284]},nido:{n:'Nido',$:400,e:0,i:9,ed:1,q:['cuartel'],h:'Ametralladora contra infantería. Tira aunque no haya luz.'},canon:{n:'Cañón',$:900,e:-30,i:8,ed:1,q:['cuartel'],h:'Contra vehículos. Sin energía se apaga.'},anti:{n:'Antiaérea',$:700,e:-25,i:7,q:['cuartel'],h:'Sólo contra naves. Sin energía se apaga.',m:[1122,415]}};
-const U={fus:{n:'Fusilero',$:100,i:0,q:['cuartel'],g:'antitanque, nave',p:'explorador, tanque, artillería',h:'Masa barata. Ocupa casas y tira al aire.'},at:{n:'Antitanque',$:250,i:1,q:['cuartel'],g:'tanque, nave',p:'fusilero, artillería',h:'Rompe tanques. Hay que cuidarlo.'},ing:{n:'Ingeniero',$:400,i:-1,q:['cuartel'],g:'nadie: no pelea',p:'todos',h:'Toma un edificio de un solo golpe y se gasta.'},exp:{n:'Explorador',$:450,i:3,q:['fabrica'],g:'fusilero, artillería, nave',p:'tanque',h:'Ojos, y caza cosechadoras sueltas.'},tan:{n:'Tanque',$:750,i:2,q:['fabrica'],g:'fusilero, explorador, artillería',p:'antitanque, nave',h:'La base de todo.'},art:{n:'Artillería',$:900,i:6,q:['fabrica','radar'],g:'defensas, infantería',p:'explorador, tanque, nave',h:'Abre bases sin que le contesten. Sola, muere.'},nav:{n:'Nave',$:1100,i:4,q:['pista'],g:'tanque, artillería',p:'fusilero, antitanque, explorador',h:'Cruza lo que sea.'},cos:{n:'Cosechadora',$:900,i:-2,q:['fabrica','refi'],g:'nadie: no pelea',p:'todos',h:'La plata. Si se queda quieta, avisa sola.'}};
-const llave='<svg viewBox="0 0 184 138" fill="none" stroke="#dfe8d4" stroke-width="9" stroke-linecap="round"><path d="M62 104 108 58M100 40a24 24 0 1 0 28 28l-15 4-14-14z"/></svg>';
-const cose='<svg viewBox="0 0 184 138" fill="none" stroke="#dfe8d4" stroke-width="8" stroke-linejoin="round"><path d="M52 90V52h58l22 20v18zM110 52v20h22M34 100l18-14"/><circle cx="72" cy="98" r="10"/><circle cx="114" cy="98" r="10"/></svg>';
-const ico=(d,fa)=>d.i<0?`<span class="ico" style="display:block;aspect-ratio:4/3;background:#4b5a41">${d.i===-2?cose:llave}</span>`:d.ed?`<i class="ic ed ico" style="--n:${d.i}"></i>`:`<i class="ic ico" style="--n:${d.i};--s:url(img/${fa}.webp)"></i>`;
-let fa='EFE';
-/* barra de construcción */
-const TAB={Base:['usina','refi','cuartel','fabrica','radar','pista','lab','super'],Defensas:['nido','canon','anti'],Infantería:['fus','at','ing'],Vehículos:['exp','tan','art','nav','cos']},VEL=6;let S,tab='Base',ult=0,vivo=0;
-const nuevo=()=>{S={c:8000,h:{},u:0,cos:0,q:{},viaje:0,di:'Empezá por la usina: tocala y se va pagando sola.'};tab='Base'};nuevo();
-const dato=(k)=>E[k]??U[k],de=(k)=>Object.keys(TAB).find((t)=>TAB[t].includes(k)),col=(k)=>k==='nav'?'Naves':de(k),fem=(k)=>!['cuartel','radar','lab','nido','canon'].includes(k);
-const luz=()=>{let p=0,g=0;for(const k in S.h)if(E[k])E[k].e>0?p+=E[k].e*S.h[k]:g-=E[k].e*S.h[k];return[p,g]};
-/* por qué no se puede, dicho en palabras */
-const traba=(k)=>{const d=dato(k),q=S.q[col(k)],f=d.q.filter((x)=>!S.h[x]).map((x)=>dato(x).n.toLowerCase());
- if(q?.k===k)return q.listo?'':`${d.n}: ya se está haciendo.`;
- if(f.length)return`${d.n}: antes hace falta ${f.join(' y ')}.`;
- if(k==='super'&&S.h.super)return'Hay una sola superarma por bando.';
- if(TAB.Defensas.includes(k)&&TAB.Defensas.reduce((s,x)=>s+(S.h[x]??0),0)>=4)return'Ya tenés las cuatro defensas que se pueden construir.';
- if(q)return q.listo?`Antes poné en el campo ${fem(q.k)?'la':'el'} ${dato(q.k).n.toLowerCase()}: tocal${fem(q.k)?'a':'o'} otra vez.`:`Esta cola está con ${dato(q.k).n.toLowerCase()}. Las otras colas siguen libres.`;
- if(U[k]&&k!=='cos'&&k!=='ing'&&S.u+['Infantería','Vehículos','Naves'].filter((c)=>S.q[c]&&!['ing','cos'].includes(S.q[c].k)).length>=40)return'Cupo lleno, contando lo que está en marcha.';return''};
-for(const k in FAC)$('#fac').append(new Option(FAC[k],k));
-const pinta=()=>{const a=document.activeElement?.dataset??{},fo=a.k?`[data-k="${a.k}"]`:a.t?`[data-t="${a.t}"]`:'';
- $('#tabs').replaceChildren(...Object.keys(TAB).map((t)=>{const l=t!==tab&&S.q[t]?.listo,b=el(`<button data-t="${t}" aria-pressed="${t===tab}" ${l?`class="av" aria-label="${t}: hay algo listo"`:''}>${t}</button>`);b.onclick=()=>{tab=t;pinta()};return b}));
- $('#cam').replaceChildren(...TAB[tab].map((k)=>{const d=dato(k),q=S.q[col(k)],mio=q?.k===k,b=el(`<button data-k="${k}" aria-disabled="${!!traba(k)&&!mio}">${ico(d,fa)}<b>${d.n}</b><small>${mio&&q.listo?'&nbsp;':f(d.$)}</small>${S.h[k]?`<span class="cu">${S.h[k]}</span>`:''}${mio?(q.listo?'<span class="li">LISTO</span>':'<span class="rel"></span>'):''}</button>`);b.onclick=()=>toca(k);return b}));
- if(fo)$('#barra '+fo)?.focus({preventScroll:true});nums()};
-const nums=()=>{const[p,g]=luz(),e=p-g;$('#caja').textContent=f(S.c);$('#ener').textContent=(e>0?'+':'')+e;$('#cen').className=e<0?'mal':'';$('#cupo').textContent=S.u+'/40';if($('#dice').textContent!==S.di)$('#dice').textContent=S.di;for(const c in S.q){const q=S.q[c];if(!q.listo)$(`#cam [data-k="${q.k}"] .rel`)?.style.setProperty('--p',100*q.p/q.$+'%')}};
-const corre=()=>{if(!vivo){ult=performance.now();vivo=requestAnimationFrame(anda)}};
-const toca=(k)=>{const t=col(k),q=S.q[t],d=dato(k),no=traba(k);if(no){S.di=no;nums();return}
- if(!q){S.q[t]={k,$:d.$,p:0};S.di=`${d.n}. ${d.h}`}
- else{S.h[k]=(S.h[k]??0)+1;delete S.q[t];if(d.m){const m=$('#marca');m.setAttribute('cx',d.m[0]);m.setAttribute('cy',d.m[1]);m.classList.remove('on');m.getBoundingClientRect();m.classList.add('on')}if(k==='refi')S.cos++;
-  const[p,g]=luz(),abre=Object.keys({...E,...U}).filter((x)=>dato(x).q.includes(k)&&dato(x).q.every((y)=>S.h[y])&&S.h[k]===1).map((x)=>dato(x).n.toLowerCase());S.di=p<g?'Falta energía: se frena la producción y se apagan los cañones. Hacé otra usina.':`${d.n} en su lugar.`+(abre.length?` Ahora podés hacer: ${abre.join(', ')}.`:'')}
- corre();pinta()};
-function anda(t){vivo=0;const dt=Math.min(.1,(t-ult)/1000)*VEL,[p,g]=luz(),v=p<g?Math.max(.5,Math.min(.8,p/g)):1;let otra=false,falta=false;ult=t;if(S.cos){S.viaje+=dt*S.cos;if(S.viaje>=40){S.viaje-=40;S.c+=1000}}
- for(const c in S.q){const q=S.q[c];if(q.listo)continue;const de2={Infantería:'cuartel',Vehículos:'fabrica',Naves:'pista'}[c],x=Math.min(q.$-q.p,dt*50*v/.8**Math.max(0,(S.h[de2]??1)-1),S.c);q.p+=x;S.c-=x;if(S.c<.01&&q.p<q.$-.01)falta=true;if(q.p>=q.$-.01){otra=true;const d=dato(q.k);if(E[q.k]){q.listo=1;S.di=fem(q.k)?`${d.n} lista. Tocala otra vez para ponerla en el campo.`:`${d.n} listo. Tocalo otra vez para ponerlo en el campo.`}else{S.h[q.k]=(S.h[q.k]??0)+1;if(q.k==='cos')S.cos++;else if(q.k!=='ing')S.u++;delete S.q[c];S.di=`${d.n}: a la orden.`}}}
- if(falta&&!otra)S.di=S.cos?'No hay créditos: esperá a la cosechadora.':S.q.Base?.k==='refi'&&S.q.Base.listo?'No hay créditos: poné en el campo la refinería, en Base.':'Te quedaste sin créditos y sin refinería: nadie trae más. Tocá «Empezar de nuevo».';else if(S.di.startsWith('No hay créditos')&&S.c>=.01)S.di='Entraron 1.000 créditos.';
- if(otra)pinta();else nums();if(S.cos||(!falta&&Object.values(S.q).some((q)=>!q.listo)))corre()}
-$('#cero').onclick=()=>{nuevo();pinta()};
-/* tanques seleccionados sobre la imagen */
-$('#sel').innerHTML=[[1365,671],[1304,715],[1245,757],[1181,806],[1250,606],[1191,642],[1133,687],[1068,730]].map(([x,y],i)=>{const v=[72,90,58,84,96,66,90,78][i];return `<g transform="translate(${x} ${y})"><path d="M-54-26v-14h14M54-26v-14H40M-54 26v14h14M54 26v14H40" fill="none" stroke="#fff" stroke-width="3"/><rect x="-44" y="-54" width="88" height="8" fill="#0c1208"/><rect x="-43" y="-53" width="${86*v/100}" height="6" fill="#7fe04a"/></g>`}).join('');
-/* edificios, unidades y bandos */
-$('#eds').innerHTML=`<div><i class="ic" style="--n:9;--s:url(img/EFE.webp)"></i><div><b>Patio de obras</b><p>Llega rodando, se despliega y se puede volver a mover. Es la fortaleza de tu facción en chico: la verdadera se queda en la capital.</p></div></div>`+Object.values(E).map((d)=>`<div>${ico(d,'EFE')}<div><b>${d.n}</b> <em>${f(d.$)}${d.e?` · ${d.e>0?'+':'−'}${Math.abs(d.e)} energía`:''}</em><p>${d.h}</p></div></div>`).join('');
-$('#uns').innerHTML=Object.values(U).map((d)=>`<tr><td><div class="fi">${ico(d,'EFE')}<span>${d.n}</span></div></td><td class="n" data-l="Cuesta">${f(d.$)}</td><td data-l="Le gana a">${d.g}</td><td data-l="Pierde contra">${d.p}</td><td data-l="Para qué está">${d.h}</td></tr>`).join('');
-const B=[['EFE','Gliptodonte','Bioacero: cada refinería en pie endurece y cura a su tropa. Pega, se va, se cura y vuelve.','Selva de Acero: un bosque que traba vehículos y daña edificios.','Romperle las refinerías temprano y rematar a los heridos.'],['ASC','Centinela III','Cómputo: con energía de sobra tira más rápido y puede pasarse de su cupo.','Fuego de Prometeo: un solo golpe, el más fuerte de todos.','Volarle las usinas: se le frena todo el ejército.'],['FCU','Ala de Obsidiana','Dividendos: la plata guardada rinde, y puede contratar tropa al instante.','OPA Hostil: se queda con un edificio tuyo, salvo que pagues la contraoferta.','Atacar cuando tiene la caja llena: esa plata es tropa que no está.'],['ZJP','Mecha III','Giri: el clan le presta tanques y tiene 90 segundos para romper el doble de lo que valen. Si no llega, se los llevan.','CyberShogun: un mecha gigante por dos minutos.','Encerrarse esos 90 segundos y no regalarle nada.'],['NRE','Onagro','Gloria: la infantería en formación aguanta mucho más, y más todavía si viene ganando.','Águila de Arbogast: algunos vehículos tuyos le obedecen un rato.','Artillería, y no chocarla de frente.'],['ZAL','Brigada del Martillo','La Rotura: junta bronca rompiendo cosas y con un botón frena los vehículos ajenos.','Gran Rotura: 12 segundos con todos tus vehículos parados.','Mandarle infantería.'],['NAS','Hijos del Cóndor','Inti-Soma: llena una barra y elige cuándo hacer la Ceremonia, 20 segundos más fuerte.','Solsticio de Guerra: un rayo que se dibuja sobre el campo.','Retroceder durante la Ceremonia y volver después.'],['SHD','Dragón del Canal','Tres Caudales: cosecha, orden, que baja con cada muerto, y energía. Si están altos todo mejora; manda el más bajo.','Abrir las Compuertas: una franja de agua que arrastra y deja barro.','Pegarle al caudal más flojo.'],['APF','Kiboko','Integración: cada pueblo del campo que ocupa le da plata, soldados y cupo.','La Lluvia Larga: un minuto en que tus vehículos ven y andan mucho menos.','Sacarle los pueblos uno por uno.'],['HSN','Leviatán','Red de Nodos: los pozos y puertos que toma le rinden más y curan a su tropa.','Estrechos Cerrados: 45 segundos sin que te entre un crédito.','Cortarle los pozos.']];
-$('#bandos').innerHTML=B.map(([s,b,p,a,c])=>`<tr><td><div class="fi"><i class="ic" style="--n:8;--s:url(img/${s}.webp)"></i><span>${FAC[s]}<small>${b}</small></span></div></td><td data-l="Lo suyo">${p}</td><td data-l="Superarma">${a}</td><td data-l="Cómo se le gana">${c}</td></tr>`).join('');
-/* del mapa a la batalla: juega con simulador/pelea.mjs, empaquetado en maqueta.js */
-const T=[['inf','Infantería','7 fusileros y 3 antitanque',0,8,[[7,'fusilero'],[3,'antitanque']]],['mot','Motorizada','4 exploradores',3,4,[[4,'explorador']]],['tan','Blindados','4 tanques',2,6,[[4,'tanque']]],['art','Artillería','2 piezas',6,3,[[2,'pieza']]],['avi','Aviación','3 naves',4,2,[[3,'nave']]],['uni','Unidad única','la bestia, a los 4:00',8,1,[[1,'bestia']]]];
-const PRE={"El ataque típico":[{"inf":2,"mot":1,"tan":2},{"inf":2,"tan":1,"bun":1}],"Uno parejo":[{"inf":1,"mot":1,"tan":2},{"inf":2,"art":1,"fab":1}],"Asalto a una capital":[{"inf":3,"mot":1,"tan":2,"art":1,"uni":1},{"inf":3,"tan":1,"art":1,"bun":2,"fab":1,"cap":1}],"Atacar con poco":[{"inf":2,"tan":1},{"inf":2,"mot":1,"tan":1,"bun":1}]};
-const HECHO={"[[2,1,2,0,0,0],[2,0,1,0,0,0,1,0,0]]":{"n":200,"g":200,"t":256,"h":17.76,"qg":4.21,"qp":0},"[[1,1,2,0,0,0],[2,0,0,1,0,0,0,1,0]]":{"n":200,"g":82,"t":419,"h":28.45,"qg":2.22,"qp":0.07},"[[3,1,2,1,0,1],[3,0,1,1,0,0,2,1,1]]":{"n":200,"g":55,"t":581,"h":34.02,"qg":4.29,"qp":1.88},"[[2,0,1,0,0,0],[2,1,1,0,0,0,1,0,0]]":{"n":200,"g":2,"t":488,"h":25.07,"qg":1,"qp":0.3}};
-let A={...PRE['Uno parejo'][0]},D={...PRE['Uno parejo'][1]};const n=(X)=>T.reduce((s,t)=>s+(X[t[0]]??0),0);
-for(const k in PRE){const b=el(`<button>${k}</button>`);b.onclick=()=>{A={...PRE[k][0]};D={...PRE[k][1]};simu()};$('#pre').append(b)}
-const lado=(X,cual,tit,sg)=>{const c=$(cual),t=n(X),fo=document.activeElement?.dataset?.f;c.innerHTML=`<h3>${tit}<span>${t} de 8 batallones</span></h3>`+T.map(([k,no,de,i,mx])=>`<div class="fu"><i class="ic" style="--n:${i};--s:url(img/${sg}.webp)"></i><div><b>${no}</b><small>${k==='uni'&&cual==='#def'?'la bestia, ya en el campo':de}</small></div><div><button data-f="${cual+k}-" aria-label="Sacar ${no.toLowerCase()}" ${X[k]?'':'disabled'}>−</button><output>${X[k]??0}</output><button data-f="${cual+k}+" aria-label="Sumar ${no.toLowerCase()}" ${t<8&&(X[k]??0)<mx?'':'disabled'}>+</button></div></div>`).join('')+(cual==='#def'?`<div class="fu ob"><i class="ic ed" style="--n:9"></i><div><b>Búnkeres</b><small>un cañón y un nido</small></div><div><button data-f="#defbun-" aria-label="Sacar búnker" ${X.bun?'':'disabled'}>−</button><output>${X.bun??0}</output><button data-f="#defbun+" aria-label="Sumar búnker" ${(X.bun??0)<3?'':'disabled'}>+</button></div></div>`+[['fab','Tiene fábrica','ya está en pie',0],['cap','Es una capital','fortaleza y superarma',7]].map(([k,no,de,i])=>`<label class="fu ob"><i class="ic ed" style="--n:${i}"></i><div><b>${no}</b><small>${de}</small></div><div><input type="checkbox" data-f="${k}" ${X[k]?'checked':''}></div></label>`).join(''):'');
- c.querySelectorAll('button').forEach((b)=>b.onclick=()=>{const m=b.dataset.f.match(/^#...(...)(.)$/);X[m[1]]=(X[m[1]]??0)+(m[2]==='+'?1:-1);simu()});c.querySelectorAll('input').forEach((b)=>b.onchange=()=>{X[b.dataset.f]=b.checked?1:0;simu()});if(fo){let g=c.querySelector(`[data-f="${fo}"]`);if(g?.disabled)g=g.parentNode.querySelector('button:not(:disabled)');g?.focus()}};
-const lista=(X)=>{const L=[];for(const [k,,,,,h] of T)if(X[k])for(const [c,no] of h)L.push([c*X[k],no]);return L.map(([c,no])=>`${c} ${c>1?({fusilero:'fusileros',antitanque:'antitanque',explorador:'exploradores',tanque:'tanques',pieza:'piezas de artillería',nave:'naves',bestia:'bestias'})[no]:no==='pieza'?'pieza de artillería':no}`).join(', ')};
-const VECES=20;let vez=0;
-new MutationObserver(()=>{const h=$('#res h3');$('#mini').textContent=h?h.textContent:`Chance de ganar: ${$('#chn').textContent}`}).observe($('#res'),{childList:true,subtree:true,characterData:true});
-const simu=()=>{vez++;lado(A,'#ata','Atacás con','EFE');lado(D,'#def','Defienden','ASC');const a=n(A),d=n(D),r=$('#res');
- if(!a){r.innerHTML='<h3>Elegí con qué atacar</h3>';return}
- if(!d&&!D.bun&&!D.cap){r.innerHTML='<h3>Territorio vacío</h3><p style="margin-top:8px">Se ocupa caminando, sin batalla.</p>';return}
- if(a<3){r.innerHTML='<h3>Hacen falta tres batallones</h3><p style="margin-top:8px">Con menos no se abre un patio de obras. Así nadie conquista el mundo mandando un soldado a fabricar tanques.</p>';return}
- const conv=a-(A.uni?1:0),ul=Math.max(0,conv-2)*45,ut=A.uni?Math.max(240,ul):ul,mm=(x)=>`${x/60|0}:${String(Math.round(x)%60).padStart(2,'0')}`;
- r.innerHTML=`<p>Chance de ganar</p><div class="ch" id="chn">…</div><p id="chd"></p><p class="av" id="chv"></p><dl><div><dt>Tu ejército en el campo</dt><dd>${lista(A)}. ${ut?`El último entra a los ${mm(ut)}.`:'Entran todos juntos.'}</dd></div><div><dt>Cupo de fabricadas</dt><dd>${10+5*a} a la vez, además de esas. Ellos, ${10+5*d}.</dd></div><div><dt>Te esperan</dt><dd>${lista(D)||'Sin tropa'}. En pie: patio, usina, refinería, cuartel${D.fab?', fábrica':''}${D.cap?', radar, fortaleza y superarma cargando':''}${D.bun?`, ${D.bun>1?D.bun+' cañones y '+D.bun+' nidos':'un cañón y un nido'}`:''}${D.cap||D.bun?`, y ${['','una usina','dos usinas','tres usinas'][(D.cap?2:0)+(D.bun?1:0)]} más`:''}.</dd></div><div><dt>Qué pasó en esas batallas</dt><dd id="chq"></dd></div></dl>`;
- const med=(L)=>L.length?L.reduce((s,x)=>s+x,0)/L.length:0;
- const muestra=(x,fin)=>{if(!fin&&x.n<5){$('#chv').textContent=`Jugando: van ${x.n} de ${VECES}.`;return}const v=Math.round(100*x.g/x.n),c=$('#chn');c.className='ch '+(v<40?'no':v<60?'me':'');c.innerHTML=`${v}&nbsp;%<div class="ba"><i style="width:${v}%"></i></div>`;
-  $('#chd').textContent=v<15?a<8?'Casi perdida. Juntá más antes de atacar.':'Casi perdida, aun con los ocho. Buscá otro territorio.':v<40?'Difícil. Sólo si jugás mejor que la computadora.':v<60?'Pareja. Es de las que hay que jugar.':v<85?'A favor, pero se puede perder. Conviene jugarla.':'Cantada. Delegala, o jugala por gusto.';
-  $('#chv').textContent=fin?`Ganaste ${x.g} de ${x.n}.`:`Jugando: van ${x.n} de ${VECES}.`;
-  $('#chq').textContent=`Duraron unos ${mm(x.t)} y fabricaste unas ${Math.round(x.h)} unidades. `+[x.g?`Cuando ganaste, volvieron ${f1(x.qg)} de ${a}.`:'',x.g<x.n?`Cuando perdiste, ${x.qp<.05?'no volvió ninguno':`${x.g?'':'volvieron '}${f1(x.qp)}`}.`:''].join(' ')};
- const f1=(x)=>x.toLocaleString('es-AR',{maximumFractionDigits:1}),clave=JSON.stringify([T.map(([k])=>A[k]??0),[...T.map(([k])=>k),'bun','fab','cap'].map((k)=>D[k]??0)]),yo=++vez;
- if(HECHO[clave]){muestra(HECHO[clave],true);return}
- const R=[];let g=null,i=0;$('#chv').textContent='Jugando la primera batalla…';
- const res=()=>{const G=R.filter((x)=>x.gana),P=R.filter((x)=>!x.gana);return{n:R.length,g:G.length,t:med(R.map((x)=>x.t)),h:med(R.map((x)=>x.hechasA)),qg:med(G.map((x)=>x.qA)),qp:med(P.map((x)=>x.qA))}};
- const paso=()=>{if(yo!==vez)return;const hasta=performance.now()+14;while(performance.now()<hasta){g??=Maqueta.segundos(A,D,{s:1000+7*i++});const x=g.next();if(x.done){R.push(x.value);g=null;const fin=R.length===VECES,z=res();if(fin)HECHO[clave]=z;muestra(z,fin);if(fin)return}}setTimeout(paso,0)};
- setTimeout(paso,300)};
-$('#fac').onchange=(e)=>{fa=e.target.value;S.di=`${FAC[fa]}: cambian la tropa y la antiaérea. Lo demás es igual para todos.`;pinta()};
-pinta();simu();
-}
-</script></body></html>
+</body></html>
