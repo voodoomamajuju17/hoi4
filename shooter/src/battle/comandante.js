@@ -106,7 +106,7 @@ export const COMANDANTE = {
     if (P) {
       const p = C.parte[P.f.id], van = (P.sq = A.sq); A.que = 'plan'; for (const q of van) q.cmd.que = 'plan';
       // junta: los que llegan primero esperan a los que vienen atrás, si hay con quién pelear y vienen cerca
-      if (P.fase === 'nada') { P.fase = van.length > 1 && p.el >= 2.5 && S.junta > 0 ? 'junta' : 'asalto'; P.t0 = now; if (P.fase === 'junta') this._cmdDice(C, C.postura === 'todo' ? 'todo' : 'junta', P.f); }
+      if (P.fase === 'nada') { P.fase = van.length > 1 && p.el >= 2.5 && S.junta > 0 ? 'junta' : 'asalto'; P.t0 = now; this._cmdDice(C, C.postura === 'todo' ? 'todo' : P.fase === 'junta' ? 'junta' : 'asalto', P.f, true); }
       if (P.fase === 'junta') {
         let ya = 0, atras = 0; for (const q of van) for (const m of q.members) if (m.alive && !(m.vehicle && !m.vehicle.def.fija)) { const d = N.dist(P.f.id, m.pos.x, m.pos.z); if (d < LISTOS) ya++; else if (d < LISTOS + 75) atras++; }
         if (ya) P.t1 ??= now; if ((P.t1 && now - P.t1 > S.junta * C.M.junta) || (ya > 3 && atras < 2) || P.f.count[t] > 1 || now - P.t0 > 45) { P.fase = 'asalto'; P.t0 = now; P.va = true; } else for (const q of van) q.espera = CERCA;
@@ -161,9 +161,9 @@ export const COMANDANTE = {
   _cmdRastro(Z, m) { const f = this.flags.reduce((a, q) => (dist(q, m) < dist(a, m) ? q : a)); Z.sq.goal = f.id; Z.sq.until = this.time + 6; },
 
   /** Una línea por radio a los del jugador, muy de vez en cuando. */
-  _cmdDice(C, que, f) {
-    if (!this.esc || C.t !== this.me.team || this._silent || this.time < 14 || this.time - C.dijo < (que === 'asalto' && C.dijoF === f ? 6 : 34)) return;
-    if (que === 'asalto' && C.dijoF !== f) return; const L = DICE[que], E = this.caudillos?.[C.t];
+  _cmdDice(C, que, f, nuevo = false) {
+    if (!this.esc || C.t !== this.me.team || this._silent || this.time < 14 || this.time - C.dijo < (que === 'asalto' && !nuevo && C.dijoF === f ? 6 : 34)) return;
+    if (que === 'asalto' && !nuevo && C.dijoF !== f) return; const L = DICE[que], E = this.caudillos?.[C.t];
     C.dijo = this.time; C.dijoF = f; this.ctx.events.emit('war:radio', { quien: { name: E?.vivo ? E.C.n : 'Comando', team: C.t }, texto: L[(this.rnd() * L.length) | 0].replace('{x}', f.name), comando: true });
     this.audio.play?.('tonos', null, { level: 0.14, sube: que !== 'cambia', bus: 'ui' });
   },
