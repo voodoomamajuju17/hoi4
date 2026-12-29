@@ -28,8 +28,8 @@ export const ESTILOS = {
   ZJP: E('Un solo golpe', 'Se junta callado y entra de golpe', { masa: 0.6, junta: 11 }),
   ZAL: E('La Línea', 'Avanza despacio, detrás de su artillería', { junta: 12, guarda: 1.25, fuego: 1.5, rodeo: 0.25, terco: 70 }),
   ZAN: E('Cada banda por la suya', 'Casi no se ponen de acuerdo', { masa: 0.35, junta: 3, guarda: 0.7 }),
-  ZWB: E('Emboscada', 'Espera en lo suyo y pega de costado', { guarda: 1.4, rodeo: 1, miedo: 17 }),
-  ZWE: E('La horda', 'Todos juntos y para adelante', { masa: 0.75, junta: 4, miedo: 5, rodeo: 0.3, guarda: 0.8 }),
+  ZWB: E('Emboscada', 'Espera en lo suyo y pega de costado', { guarda: 1.15, rodeo: 1, miedo: 17 }),
+  ZWE: E('La horda', 'Todos juntos y para adelante', { masa: 0.7, junta: 4, miedo: 9, rodeo: 0.3, guarda: 0.9 }),
   ZWM: E('Aguantar', 'Se planta en lo suyo y no se mueve', { masa: 0.45, guarda: 1.6 }),
   ZWI: E('La multitud', 'Mucha gente, muchas veces', { masa: 0.65, junta: 4, miedo: 8, terco: 30 }),
 };
