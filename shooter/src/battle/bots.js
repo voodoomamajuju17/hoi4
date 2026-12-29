@@ -227,7 +227,7 @@ export class Bot {
     if (cura && J.ya) { this.cub = null; this.avanzaT = w.time + 0.5; }
     if (J) { if (this.quiere) this.quiere = null; if (hace && C) this.cub = null; this.puestoT = w.time + 3; }
     const Q = this.quiere;
-    if (salto && !U) { mx = salto.x; mz = salto.z; speed = 6.3; }
+    if (salto && !U && !(hace && salto === this.esp?.S.rumbo)) { mx = salto.x; mz = salto.z; speed = 6.3; }
     else if (U && !hace) {                             // le toca subirse a un vehículo
       if (C) this.cub = null;
       if (Math.hypot(U.pos.x - this.pos.x, U.pos.z - this.pos.z) < U.def.hz + 1.9) { this.subeA = null; this.viaje = 0; w.enterVehicle(this, U, w._plaza(U)); if (this.vehicle) return; } else { llega = U.pos; speed = 6.6; this.sprinting = true; }

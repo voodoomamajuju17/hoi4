@@ -164,6 +164,7 @@ export class FxSystem {
       this._off.push(off);
     };
     this._off = [];
+    on('world:loaded', () => this.decals.clear());
     on('bullet:impact', (e) => this.onImpact(e));
     on('bullet:tracer', (e) => this.tracer(e.from, e.to, e.speed, e.rasgo));
     on('weapon:fire', (e) => this.onWeaponFire(e));

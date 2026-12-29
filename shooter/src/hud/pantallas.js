@@ -81,7 +81,7 @@ export const HUDPANT = {
     this.$('etabs').replaceChildren(this._table(me.team), this._table(other(me.team)));
     W.setPlayerActive(false);
     me.vehicle?.saca(me);
-    me.alive = false; me.deadT = 99; me.killer = null;
+    W._espCae(me); me.alive = false; me.deadT = 99; me.killer = null;
     this.show('end');
   },
 

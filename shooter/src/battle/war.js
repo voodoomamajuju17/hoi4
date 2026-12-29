@@ -142,7 +142,7 @@ export class WarSystem {
     this.held = porBando(0); this.bleed = porBando(0); this.sis = porBando((t) => sistemaDe(t, this));
     for (const t of dos) { const b = FACCIONES[t].brillo; this.brilla(t, b.soldado, b.vehiculo, b.armas); }
     const me = this.me;
-    Object.assign(me, { team, alive: false, vehicle: null, kills: 0, deaths: 0, score: 0, caps: 0, spotted: 0, killer: null, caido: null, levanto: 0, golpeT: -9 });
+    Object.assign(me, { team, alive: false, vehicle: null, kills: 0, deaths: 0, score: 0, caps: 0, spotted: 0, killer: null, caido: null, levanto: 0, golpeT: -9 }); this.player.health.reset(true); this.player.health.effect = 0;
     this.flags = M.flags.map((f) => this._makeFlag(K?.nombres?.[f.name] ? { ...f, name: K.nombres[f.name] } : f));
     this.flagById = Object.fromEntries(this.flags.map((f) => [f.id, f]));
     if (J && K.defiende && !K.duenos) { const B = M.bases[K.defiende], L = M.flags.map((f, i) => [Math.hypot(f.x - B.x, f.z - B.z), i]).sort((a, b) => a[0] - b[0]); for (const [, i] of L.slice(0, 3)) this._ponDueno(this.flags[i], K.defiende); }       // el que defiende ya está plantado en lo suyo
@@ -183,7 +183,7 @@ export class WarSystem {
   }
 
   stop() {
-    if (this.me?.vehicle) this.exitVehicle(this.me, true); this._espSuelta(); this._cauSuelta(); this._capSuelta(); if (this.me) { this.me.aura = null; this.me.frenaT = this.me.trampaT = this.me.lodoT = 0; } this.world?.tormentaArena?.(0);
+    if (this.me?.vehicle) this.exitVehicle(this.me, true); this._espSuelta(); this._cauSuelta(); this._capSuelta(); if (this.me) { this.me.aura = null; this.me.frenaT = this.me.trampaT = this.me.lodoT = 0; } this.world?.tormentaArena?.(0); if (this.weapons) this.weapons.llevaCarga = false;
     for (const s of this.soldiers) s.dispose?.();
     for (const v of this.vehicles) v.dispose();
     for (const f of this.flags) { f.group.removeFromParent(); f.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
@@ -262,7 +262,7 @@ export class WarSystem {
   update(dt) {
     const me = this.me;
     if (!this.running) return;
-    if (this.paused) return;
+    if (this.paused) { this._engines(dt); return; }       // en pausa los motores se callan
     this.step(dt, true);
     if (this.cine) this.cap ? this._cineCap(dt) : this._cinePaso(dt);
     else if (me.vehicle) this._playerVehicle(dt);
@@ -436,7 +436,7 @@ export class WarSystem {
 
   hurt(t, amount, by, how, head = false, from = null) {
     if (!t.alive || amount <= 0 || (t.isPlayer && this.time < t.safeUntil)) return;
-    amount *= gente(t.team).aguante * this.sis[t.team].dano(t) * (t.dura ?? 1) * (t.aura === 'firme' ? 0.78 : 1) * this.genDano(t, by); if (by?.team && by.team !== t.team) { if (!FACCIONES[t.team].vivo) t.maquina = true; amount *= this.sis[by.team]?.pega(t) ?? 1; }
+    amount *= gente(t.team).aguante * this.sis[t.team].dano(t) * (t.dura ?? 1) * (t.aura === 'firme' ? 0.78 : 1) * this.genDano(t, by); if (by?.team && by.team !== t.team) { t.maquina = !FACCIONES[t.team].vivo; amount *= this.sis[by.team]?.pega(t) ?? 1; }
     if (t.vet) amount *= 1 - 0.07 * t.vet; if (by?.team && by.team !== t.team) { t.lastBy = by; t.lastByT = this.time; } if (t.esp) { const A = t.esp.A; if (A.bot.busca) amount *= t.isPlayer ? 0.8 : 0.65; if (A.ampara) amount *= A.ampara(this, t.esp, from ?? by?.pos, how); }      // las de cerca vienen con coraza
     if (t.isPlayer) {
       t.golpeT = this.time;
@@ -483,7 +483,7 @@ export class WarSystem {
     const me = this.me;
     if (!me.alive) return;
     me.alive = false; const enV = !!me.vehicle && !me.vehicle.def.fija;
-    me.vehicle?.saca(me); this._espCae(me); me.fuego = 0; this._sanaArma(me); this.auxilio = null; if (this._ocupado) this._ocupado = this._ocAux = this._ocSab = false;
+    me.vehicle?.saca(me); this._espCae(me); me.fuego = 0; this._tira = 0; this._tiraH = false; this._sanaArma(me); this.auxilio = null; if (this._ocupado) this._ocupado = this._ocAux = this._ocSab = false;
     me.killer = this._lastBy ?? null; me.killedHow = this._lastHow;
     me.respawnT = 6 * this._demora(me); me.deadT = 0;
     this._scoreKill(me, me.killer, this._lastHow, this._lastHead);
@@ -798,6 +798,7 @@ export class WarSystem {
     if (i < 0 || v.en(i)) return false;
     v.sienta(s, i); v.idle = 0; if (!i) { v.override = null; v.aimPoint = null; }
     if (s.isBot) { s.puestoN = s.obuses = 0; s.obT = this.time + 1; s.cub = s.quiere = null; if (!v.def.fija) { s.view.mesh.visible = false; s.cBody.enabled = s.cHead.enabled = false; } return true; }
+    if (this._tira > 0) { if (this._tiraH) s.humos++; else s.nades++; } this._tira = 0; this._tiraH = false;       // la granada que no llegó a salir vuelve al cinturón
     this.setPlayerActive(false);
     this._alPuesto(v);
     if (v.def.fija) { this.player.noHitbox = false; if (v.def.indirecto) v.alcance = 130; }

@@ -267,6 +267,7 @@ export class AudioSystem {
       }
 
       /* ---- low-health heartbeat ---------------------------------- */
+      const H = ctx.peek('player')?.health; if (H) this._health = !H.dead ? H.value : ctx.peek('war')?.me?.caido ? 8 : 100;       // la vida de ahora, no la del último golpe; tirado herido también late
       if (this._health < 34) {
         this._heartTimer -= dt;
         if (this._heartTimer <= 0) {

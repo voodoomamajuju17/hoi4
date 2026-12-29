@@ -241,7 +241,7 @@ export const SABOTAJE = {
   /* ------------------------------------------------------------ final */
 
   _cineInicio() {
-    if (this._silent) return; const m = this.me; m.vehicle?.saca(m); this.setPlayerActive(false); this._ocupado = false; m.alive = false; m.deadT = 99;
+    if (this._silent) return; const m = this.me; m.vehicle?.saca(m); this.setPlayerActive(false); this._ocupado = false; this._espCae(m); m.alive = false; m.deadT = 99;
     this.cine = { t: 0, gana: this.over.winner, motivo: this.over.motivo, prox: 0, n: 0, a: this.rnd() < 0.5 ? -1 : 1 }; const S = this.sab.sitio;
     if (S) this.cine.p = S.id === 's1' ? new THREE.Vector3(17.5, PISO + 6.4, -5) : new THREE.Vector3(3, PISO + 5.4, 15); if (this.over.motivo === 'bomba') this.player.addTrauma?.(1);
   },

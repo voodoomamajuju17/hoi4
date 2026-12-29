@@ -48,7 +48,7 @@ export const ESPECIALES = {
   _espSuelta() {
     for (const c of [...(this.cajas ?? [])]) this._espBorra(c, true); for (const E of this.manos ?? []) this._espGuarda(E); for (const d of [...(this.drones ?? [])]) d.quita();
     // el reloj vuelve a cero en cada batalla: lo del jugador que vencía a una hora quedaría pegado
-    for (const s of this.soldiers) { s.esp = s.suDron = s.emp = null; } if (this.me) { const m = this.me; m.esp = m.suDron = m.emp = m.lastBy = null; m.lastByT = -99; for (const k of ['aturT', 'frenaT', 'lodoT', 'clavT', 'rotaT', 'venT', 'tiroT', 'corrT', 'spotted', 'velado']) m[k] = 0; } this._dronV = this._wz = this._flT = 0; this._nadeT = -9; this.dronApunta = this._dronMirado = null;
+    for (const s of this.soldiers) { s.esp = s.suDron = s.emp = null; } if (this.me) { const m = this.me; m.esp = m.suDron = m.emp = m.lastBy = null; m.lastByT = -99; for (const k of ['aturT', 'frenaT', 'lodoT', 'clavT', 'rotaT', 'venT', 'tiroT', 'corrT', 'spotted', 'velado']) m[k] = 0; } this._dronV = this._wz = this._flT = 0; this._nadeT = -9; this._tira = 0; this._tiraH = false; this.dronApunta = this._dronMirado = null;
     for (const r of this._restosD ?? []) r.o.removeFromParent(); for (const q of this._vacios ?? []) { sueltaTela(q.g); q.g.removeFromParent(); } this._restosD = []; this._vacios = []; this._dronVuelven = [];
     this.cajas = []; this.manos = []; this.drones = []; this.esp = null; this.cercaE = null; this._cintas?.limpia(); this._bucles?.barre(true); this.weapons?.soltarEspecial?.(true);
   },
@@ -72,7 +72,7 @@ export const ESPECIALES = {
 
   /** Un lugar abierto cerca del frente de `t`. */
   _espLugar(t, p) {
-    const M = this.world.map, nav = this.world.nav, B = M.bases[t], R = M.bases[other(t)], propias = this.flags.filter((f) => f.owner === t && !f.cerrado), ajenas = this.flags.filter((f) => f.owner !== t && !f.cerrado);
+    const M = this.world.map, nav = this.world.nav, B = M.bases[t], R = M.bases[other(t)], abiertas = this.flags.filter((f) => !f.cerrado), L = abiertas.length ? abiertas : this.flags.filter((f) => f.etapa === 2), propias = L.filter((f) => f.owner === t), ajenas = L.filter((f) => f.owner !== t);      // en el final de una capital no queda punto abierto: vale la sede
     const cerca = (f) => Math.min(...(ajenas.length ? ajenas : [{ x: R.x, z: R.z }]).map((q) => Math.hypot(q.x - f.x, q.z - f.z))); let F = null, bd = 1e9;
     for (const f of propias) { const d = cerca(f) + (f.contested ? 30 : 0); if (d < bd) { bd = d; F = f; } }
     // sin nada propio todavía: a mitad de camino del primer punto
@@ -210,7 +210,7 @@ export const ESPECIALES = {
     }
     E.aprieta = E.gatillo && !antes; E.suelta = !E.gatillo && antes; if (E.gatillo) E.usoT = 0; E.dt = dt;
     if (E.mio) W.viewmodel.pose = E.enMano ? E.pose : null;
-    if (s.alive) A.paso(this, E, dt, animate); if (animate && (E.mio || E.g?.visible)) A.vista?.(this, E, dt, E.piezas);
+    if (s.alive) A.paso(this, E, dt, animate); if (animate && (E.mio ? s.alive : E.g?.visible)) A.vista?.(this, E, dt, E.piezas);
     if (E.tiros <= 0 && !A.ocupada?.(E) && s.esp === E) this._espVacia(E);
   },
   /** El arma sigue la mano del bot y la mochila su espalda. */

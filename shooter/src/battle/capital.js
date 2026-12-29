@@ -245,7 +245,7 @@ export const TOMA = {
   /* ------------------------------------------------------------ cierre */
 
   _cineCapInicio() {
-    if (this._silent) return; const m = this.me, S = this.cap; m.vehicle?.saca(m); this.setPlayerActive(false); this._ocupado = false; m.alive = false; m.deadT = 99; S.u = 0; if (S.haz) S.haz.visible = S.aro.visible = false; S.rayo = null;
+    if (this._silent) return; const m = this.me, S = this.cap; m.vehicle?.saca(m); this.setPlayerActive(false); this._ocupado = false; this._espCae(m); m.alive = false; m.deadT = 99; S.u = 0; if (S.haz) S.haz.visible = S.aro.visible = false; S.rayo = null;
     this.cine = { t: 0, gana: this.over.winner, motivo: this.over.motivo, prox: 0, n: 0, a: this.rnd() < 0.5 ? -1 : 1 }; if (!S.aps.length) this._capAparatos();
   },
   /** Vuelta alrededor del monumento: se apaga si cayó la ciudad, o hay salvas si aguantó. */

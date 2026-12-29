@@ -391,6 +391,9 @@ export class DecalSystem {
     this.uvs[w * 2 + 1] = (v + ty) / cols;
   }
 
+  /** Mapa nuevo: las marcas del anterior quedarían flotando. */
+  clear() { this.cursor = this.highWater = 0; this._wrapped = false; this.expireAt = -1; }
+
   flush(now) {
     this.uNow.value = now;
     if (this._dirtyHi >= this._dirtyLo) {
