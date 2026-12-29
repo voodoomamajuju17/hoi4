@@ -83,7 +83,7 @@ export const COMANDANTE = {
     const L = F.filter((f) => !f.cerrado || f.owner === t).map((f) => {
       const p = C.parte[f.id], mio = f.owner === t, peligra = mio && (f.contested || f.count[r] > 0 || p.cerca - p.mio > 1.5); let v, pide;
       if (peligra) { v = 46 + 8 * S.guarda + Math.min(p.viene, 8); pide = Math.min(3, Math.max(1, Math.ceil((p.viene - p.mio * 0.35) / FICHA))); }
-      else if (mio) { v = -25 + (C.postura === 'sostiene' ? 30 * S.guarda : 0) - dist(f, O) * 0.03; pide = 1; }
+      else if (mio) { v = S.quieto + (C.postura === 'sostiene' ? 30 * S.guarda : 0) - dist(f, O) * 0.03; pide = 1; }
       else { v = 60 + (f.owner ? 5 : 0) - p.el * S.miedo * 0.4 + (P?.f === f ? 40 * S.masa : 0) - (C.falla[f.id] > now ? 22 : 0); pide = Math.max(1, Math.ceil((p.el + 1) / FICHA)) + (P?.f === f ? 1 : 0); }
       if (f.kind) v += f.kind === FACCIONES[t].prefiere ? 16 : 6;
       return { f, v, pide, n: 0, sq: [], peligra, que: peligra ? 'defiende' : mio ? 'guarda' : 'toma' };
@@ -118,7 +118,7 @@ export const COMANDANTE = {
 
   /** Tanques, exploradores y naves: con el ataque, o adonde estén por perder un punto. El último tanque pelea de lejos. */
   _cmdMotor(C, peligra) {
-    const t = C.t, P = C.plan, J = this.ejer?.[t]?.vidas, urge = peligra.find(({ P: p }) => p.viene > 3)?.f; let i = 0;
+    const t = C.t, S = C.S, P = C.plan, J = this.ejer?.[t]?.vidas, urge = peligra.find(({ P: p }) => p.viene > 3)?.f; let i = 0;
     for (const v of this.vehicles) {
       if (v.bando !== t || v.def.fija || v.def.avion || v.kind === 'bestia') continue; const d = v.driver;
       if (C.S.motor === 0 || !v.alive || !d?.isBot || v.mando || d.squad.mando || (d.squad.mia && d.squad.orden.tipo !== 'libre') || !C.tareas) { v.meta = null; v.espera = 0; v.empuja = false; continue; }
@@ -127,7 +127,7 @@ export const COMANDANTE = {
       else { const def = urge && (i++ % 2 === 1 || !P || dist(v.pos, urge) < dist(v.pos, P.f) * 0.6); f = def ? urge : P?.f; asalta = !def && P?.fase === 'asalto'; }
       if (!f) { v.meta = null; v.espera = 0; v.empuja = false; continue; }
       const ultimo = v.kind === 'tanque' && J && J.tanque <= C.S.cuida && C.postura !== 'todo';
-      v.meta = f.id; v.empuja = asalta && !ultimo; v.espera = v.kind === 'explorador' || f.owner === t ? 0 : ultimo ? 50 : asalta ? 0 : 58;
+      v.meta = f.id; v.empuja = asalta && !ultimo; v.espera = v.kind === 'explorador' || f.owner === t ? 0 : v.pesado && S.lejos ? S.lejos : ultimo ? 50 : asalta ? 0 : 58; v.cuida = S.taller;
     }
   },
 

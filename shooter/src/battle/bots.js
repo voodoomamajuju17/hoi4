@@ -389,7 +389,7 @@ export class Bot {
 
     const nav = w.world.nav, base = w.world.map.bases[this.team], dB = Math.hypot(base.x - v.pos.x, base.z - v.pos.z);
     // muy golpeado y la base a mano: vuelve a que lo reparen
-    if (v.kind === 'bestia') this.taller = false; else if (this.taller ? v.hp > v.def.hp * 0.85 : v.hp < v.def.hp * 0.36 && dB < 190 && v.hp > v.def.hp * 0.13 && this.stand > 0.92) this.taller = !this.taller;
+    if (v.kind === 'bestia') this.taller = false; else if (this.taller ? v.hp > v.def.hp * 0.85 : v.hp < v.def.hp * (v.cuida ?? 0.36) && dB < 190 && v.hp > v.def.hp * 0.13 && this.stand > 0.92) this.taller = !this.taller;
     const goal = this.taller ? this.team : this.metaV, G = this.taller ? base : w.flagById[goal];
     const dG = Math.hypot(G.x - v.pos.x, G.z - v.pos.z);
     c.fwd = 0; c.steer = 0;
