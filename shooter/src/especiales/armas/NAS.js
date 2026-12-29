@@ -69,13 +69,15 @@ export default {
   },
 
   agarra(w, E) {
-    const S = E.S; S.p = new THREE.Vector3(); S.n = new THREE.Vector3(); S.ancla = new THREE.Vector3(); S.t = null; S.junto = 0; S.k = 0; S.c = 0; S.corta = 0;
+    const S = E.S; S.p = new THREE.Vector3(); S.n = new THREE.Vector3(); S.ancla = new THREE.Vector3(); S.t = null; S.junto = E.memo ?? 0; S.k = 0; S.c = 0; S.corta = 0;
     if (!E.mio && E.who._think) { const s = E.who, P = Object.getPrototypeOf(s)._think; s._think = function () { const t0 = this.target, s0 = this.seenT; P.call(this); const q = this.esp === E ? elige(w, E) : null; if (q && q !== this.target) { this.target = q; this.seenT = q === t0 ? s0 : 0; this.lostT = 0; this.visible = true; } }; }
     const c = E.piezas.cuerpo?.[0]; if (!c || w._silent) return;      // suman luz sin tocar el alfa: el arma en la mano se compone aparte
     const g = (S.luces = new THREE.Group()), M = () => new THREE.MeshBasicMaterial({ color: 0, vertexColors: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
     S.lente = suelto(new THREE.Mesh(disco(false), M())); S.lente.position.fromArray(E.F.puntos.lente[0]); S.halo = suelto(new THREE.Mesh(disco(true), M())); S.halo.position.set(0, 0.078, -0.305); g.add(S.lente, S.halo); c.add(g);
   },
   guarda(w, E) { const S = E.S, s = E.who; if (Object.hasOwn(s, '_think')) delete s._think; if (!S.luces) return; S.luces.removeFromParent(); for (const m of S.luces.children) m.material.dispose(); S.luces = null; },
+  /** Lo que ya juntó va con el arma: soltarla y volverla a agarrar no la llena. */
+  memo: (E) => E.S.junto,
   /** Vacía pero al sol y con vida para seguir juntando: no la tira. */
   ocupada: (E) => !!E.S.sol && E.S.junto < SOL.max,
 

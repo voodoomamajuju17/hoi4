@@ -93,8 +93,8 @@ export const ESPECIALES = {
     const c = this._espDeja(k, t, new THREE.Vector3(p.x, p.y, p.z), { de: t, cae: !dentro }); this.ctx.events.emit('war:cajon', { tipo: 'cae', c, de: t }); return c;
   },
   /** Pone algo para agarrar en `pos`. `suelta`: el arma sola, tirada por alguien. */
-  _espDeja(k, fac, pos, { de = fac, cae = false, suelta = false, tiros = null, yaw = this.rnd() * 6.283 } = {}) {
-    const n = this._cajN++, c = { k, fac, de, suelta, tiros: tiros ?? (k === 'arma' ? ESPECIAL[fac].tiros : 0), pos, y0: pos.y, estado: cae ? 'cae' : 'piso', alto: cae ? CAE.alto : 0, t: 0, vida: suelta ? CAE.vidaSuelta : CAE.vida, key: 'cajon' + n, id: 'cajon' + n, x: pos.x, z: pos.z, cede: 0, yaw };
+  _espDeja(k, fac, pos, { de = fac, cae = false, suelta = false, tiros = null, memo = null, yaw = this.rnd() * 6.283 } = {}) {
+    const n = this._cajN++, c = { k, fac, de, suelta, tiros: tiros ?? (k === 'arma' ? ESPECIAL[fac].tiros : 0), pos, y0: pos.y, estado: cae ? 'cae' : 'piso', alto: cae ? CAE.alto : 0, t: 0, vida: suelta ? CAE.vidaSuelta : CAE.vida, key: 'cajon' + n, id: 'cajon' + n, x: pos.x, z: pos.z, cede: 0, yaw, memo };
     if (!this._silent) {
       const o = this._espObjeto(fac, k); o.userData.detalle(1);
       if (suelta) { const B = new THREE.Box3().setFromObject(o); c.g = new THREE.Group(); o.quaternion.copy(_TIRADA); const C = B.getCenter(_v); o.position.set(0, 0.09 + (B.max.x - B.min.x) * 0.35, -C.z); c.g.add(o); const l = baliza(k, 7); c.g.add(l); c.g.userData = { luz: l, adentro: o }; }
@@ -121,17 +121,17 @@ export const ESPECIALES = {
     if (c.k === 'dron') { s.suDron?.quita(); s.suDron = this._dronNace(s, c.fac, c.pos); }
     else {
       const E = s.esp; if (E?.fac === c.fac) { E.tiros = Math.min(E.max, E.tiros + c.tiros); if (s.isPlayer) this.note(`${E.A.n}: más ${E.A.unidad.replace(/^de /, '')}`, ''); }
-      else { if (E) { s.esp = null; this._espGuarda(E); this.manos.splice(this.manos.indexOf(E), 1); if (E.tiros > E.max * 0.06) this._espDeja('arma', E.fac, this._espAlPiso(s, 0.9), { suelta: true, tiros: E.tiros }); }
-      this._espDa(s, c.fac, c.tiros); }
+      else { if (E) { s.esp = null; this._espGuarda(E); this.manos.splice(this.manos.indexOf(E), 1); if (E.tiros > E.max * 0.06) this._espDeja('arma', E.fac, this._espAlPiso(s, 0.9), { suelta: true, tiros: E.tiros, memo: E.A.memo?.(E) }); }
+      this._espDa(s, c.fac, c.tiros, c.memo); }
     }
     s.score += 40; if (robada && !c.suelta) s.score += 40; this.suena(c.k === 'dron' ? 'dron_nace' : 'agarra', s.pos, s.isPlayer, { level: 0.9, maxDist: 40 });
     this._espBorra(c); this.ctx.events.emit('war:cajon', { tipo: 'agarra', c, quien: s, robada }); return true;
   },
   /** Le pone un arma especial en la mano, venga de donde venga. */
-  _espDa(s, fac, tiros = null) {
+  _espDa(s, fac, tiros = null, memo = null) {
     const E = (s.esp = new Mano(this, s, fac, tiros)); this.manos.push(E); if (!this._silent && !E.mio) { const o = (E.g = this._espObjeto(fac, 'arma')); E.piezas = o.userData.piezas; o.visible = false; this.group.add(o); const m = this._espMochila(fac); if (m) { E.moch = m; m.visible = false; this.group.add(m); } }
     if (E.mio) { this.weapons.agarrarEspecial('esp_' + fac, E); E.piezas = this.weapons.piezasEspecial('esp_' + fac); } else { s.reloadT = 0; }
-    E.A.agarra?.(this, E); return E;
+    E.memo = memo; E.A.agarra?.(this, E); return E;
   },
   _espAlPiso(s, d = 0) { const x = s.pos.x - Math.sin(s.yaw) * d, z = s.pos.z - Math.cos(s.yaw) * d, b = this.world.nav.blocked(x, z), p = new THREE.Vector3(b ? s.pos.x : x, 0, b ? s.pos.z : z); p.y = this.world.floor(p.x, p.z); return p; },
   /** Saca de la vista el arma de una mano que ya no la tiene. */
@@ -139,7 +139,7 @@ export const ESPECIALES = {
   /** El que la llevaba cayó: queda en el piso con lo que tenía. */
   _espCae(s) {
     s.suDron?.huerfano?.(); const E = s.esp; if (!E) return; s.esp = null; this._espGuarda(E); const i = this.manos.indexOf(E); if (i >= 0) this.manos.splice(i, 1);
-    if (E.tiros > E.max * 0.06 && !this.over) this._espDeja('arma', E.fac, this._espAlPiso(s), { suelta: true, tiros: E.tiros, yaw: s.yaw });
+    if (E.tiros > E.max * 0.06 && !this.over) this._espDeja('arma', E.fac, this._espAlPiso(s), { suelta: true, tiros: E.tiros, yaw: s.yaw, memo: E.A.memo?.(E) });
   },
   /** Se terminó: la tira y vuelve a lo suyo. */
   _espVacia(E) { const s = E.who; s.esp = null; this._espGuarda(E); const i = this.manos.indexOf(E); if (i >= 0) this.manos.splice(i, 1); if (E.mio) this.note('Se terminó: ' + E.A.n, ''); else s.cd = 0.8; },
