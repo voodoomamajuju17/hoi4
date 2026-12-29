@@ -47,6 +47,8 @@ function cadena(w, E, L) {
 const campo = (w) => { if (w._fulmina?.esp !== w.esp) { for (const q of w._fulmina?.quietos ?? []) if (q.v.update === dormido) delete q.v.update; w._fulmina = { esp: w.esp, arcos: [], tocados: [], quietos: [], n: 0 }; } return w._fulmina; };
 
 /** Lo que dice la marca de un vehículo que ya recibió: apagado, o recién prendido y todavía a salvo. */
+/** Un dron en el aire. (Un soldado también tiene `dron`: el suyo.) */
+const esDron = (t) => t.isVehicle && t.dron;
 const sinLuz = (w, t) => { if (!t.isVehicle || t.dron) return undefined; const q = w._fulmina?.quietos.find((x) => x.v === t); return !q ? undefined : q.vuelve ? 'recién vuelve' : 'apagado'; };
 /** Un vehículo sin corriente: rueda hasta parar, la torreta no gira y no sale un tiro. Los que vuelan se vienen abajo. */
 function dormido(dt) {
@@ -86,10 +88,10 @@ function dispara(w, E, animate) {
     const { t, p, n: nor } = L[i], de = i ? L[i - 1].p : E, k = [1, 0.8, 0.66, 0.55, 0.5][i];
     if (animate) { tramo(w, de, p, k, t, i * 0.045); estalla(w, p, nor, k); if (i) w.suena('fulminata_salto', p, false, { level: 0.8, maxDist: 90 }); if (nor) quema(w, p, nor, 1.3); else if (t && !t.isVehicle) { const y = w.world.floor(p.x, p.z); if (p.y - y < 2) quema(w, _c.set(p.x, y, p.z), PISO, 0.75); } }
     if (!t) continue; n++; const dano = DANO[i] * sk;
-    if (t.dron) { w.lastima(E.who, t, 70 * sk, N, { ignora: true }); if (t.alive) t.apaga(6); }
+    if (esDron(t)) { w.lastima(E.who, t, 70 * sk, N, { ignora: true }); if (t.alive) t.apaga?.(6); }
     else if (t.isVehicle) { w.lastima(E.who, t, 45 * sk, N, { ignora: true }); apaga(w, t, E); }
     else { _p.copy(i ? L[i - 1].p : E.boca); w.lastima(E.who, t, dano, N, { punto: _p }); w.aturde(t, 1.5); if (t.alive || animate) F.tocados.push({ t, hasta: w.time + 1.5, x: [], q: 0 }); }
-    if (t.isVehicle && animate) F.tocados.push({ t, hasta: w.time + (t.dron ? 3 : CORTE), x: [], q: 0 });
+    if (t.isVehicle && animate) F.tocados.push({ t, hasta: w.time + (esDron(t) ? 3 : CORTE), x: [], q: 0 });
   }
   if (E.mio && n >= 3) { E.who.score += 20 * (n - 1); w.note(`Cadena de ${n}`, `+${20 * (n - 1)}`); }
 }
@@ -160,17 +162,17 @@ export default {
     // los que quedaron cargados: arquitos que les caminan por encima
     let mas = null, md = 34 * 34;
     for (let i = F.tocados.length - 1; i >= 0; i--) {
-      const q = F.tocados[i], t = q.t; if (w.time > q.hasta || (t.isVehicle && !t.alive)) { F.tocados.splice(i, 1); continue; } const c = t.dron ? t.c : t.pos, d2 = c.distanceToSquared(cam); if (t.isPlayer) {
+      const q = F.tocados[i], t = q.t; if (w.time > q.hasta || (t.isVehicle && !t.alive)) { F.tocados.splice(i, 1); continue; } const c = esDron(t) ? t.c : t.pos, d2 = c.distanceToSquared(cam); if (t.isPlayer) {
         if (t.vehicle || !t.alive) continue; const f = clamp01((q.hasta - w.time) / 0.6); w.bucle('fulmyo', CREPITA, 0.5 * f, null, 1.1); if (Math.random() < dt * 14 * f) w.luz(cam, LILA, 9, 0.07, 5, 1);
         if (Math.random() < dt * 40 * f) { _a.set(r() * 0.55, r() * 0.38, -0.75).applyQuaternion(w.ctx.camera.quaternion).add(cam); w.destello(_a, { vel: _w.set(r() * 1.2, r() * 1.2 + 0.4, r() * 1.2), s: 0.014, s1: 0.004, vida: 0.22, k: 16, c: CELESTE, estira: 0.03, cae: 4, tile: TILE.STREAK, gira: false }); } continue;
       }
       if (d2 > 75 * 75) continue; if (d2 < md) { md = d2; mas = q; }
-      const D = t.isVehicle && !t.dron ? t.def : null, sx = D ? D.hx * 1.1 : 0.27, sz = D ? D.hz * 1.05 : 0.27, alto = D ? D.hy * 2.1 : t.dron ? 0.5 : t.alive ? 1.75 : 0.5, y0 = t.dron ? -0.25 : 0.05, f = clamp01((q.hasta - w.time) / 0.6);
+      const D = t.isVehicle && !t.dron ? t.def : null, sx = D ? D.hx * 1.1 : 0.27, sz = D ? D.hz * 1.05 : 0.27, alto = D ? D.hy * 2.1 : esDron(t) ? 0.5 : t.alive ? 1.75 : 0.5, y0 = esDron(t) ? -0.25 : 0.05, f = clamp01((q.hasta - w.time) / 0.6);
       if ((q.q -= dt) < 0) { q.q = 0.05 + Math.random() * 0.05; const cs = Math.cos(t.yaw ?? 0), sn = Math.sin(t.yaw ?? 0), pt = (o, u) => { const l = u ?? Math.floor(Math.random() * 4), x = (l === 0 ? 1 : l === 1 ? -1 : r()) * sx, z = (l === 2 ? 1 : l === 3 ? -1 : r()) * sz; o.set(x * cs + z * sn, y0 + Math.random() * alto, -x * sn + z * cs); return l; }; for (let j = 0; j < (D ? 9 : 3); j++) { const X = (q.x[j] ??= { a: new THREE.Vector3(), b: new THREE.Vector3(), v: true }), l = pt(X.a); pt(X.b, Math.random() < 0.7 ? l : undefined); if (D && X.a.distanceTo(X.b) > 2.6) X.b.lerp(X.a, 0.4); X.v = Math.random() < 0.45 + 0.45 * f; } }
       q.x.forEach((X, j) => { if (X.v) w.cinta(`fulmt${i}_${j}`, _a.copy(X.a).add(c), _b.copy(X.b).add(c), { ancho: D ? 0.17 : 0.055, color: 0xa4b0ff, brillo: 2, k: 0.8 + 1.1 * f, quiebra: D ? 0.2 : 0.1 }); });
       if (Math.random() < dt * (D ? 26 : 12)) { const X = q.x[0]; w.destello(_a.copy(X.a).add(c), { vel: _w.set(r() * 1.6, 1.4 + Math.random(), r() * 1.6), s: 0.035, s1: 0.008, vida: 0.4, k: 22, c: CELESTE, cae: 8, estira: 0.03, tile: TILE.STREAK, gira: false }); } if (D && Math.random() < dt * 7) w.nube(_a.set(c.x + r() * sx * 0.6, c.y + alto * 0.8, c.z + r() * sz * 0.6), { vel: _w.set(0, 0.8, 0), c: [0.3, 0.3, 0.33], s: 0.3, s1: 1.5, vida: 1.4, alfa: 0.22, cae: -0.8 });
       if (Math.random() < dt * 9 * f) w.luz(_a.copy(c).setY(c.y + alto * 0.6), LILA, D ? 32 : 15, 0.07, D ? 11 : 6, 0);
     }
-    if (mas) w.bucle('fulmcrep', CREPITA, 0.6 * clamp01((mas.hasta - w.time) / 0.5), mas.t.dron ? mas.t.c : mas.t.pos, 1, 34);
+    if (mas) w.bucle('fulmcrep', CREPITA, 0.6 * clamp01((mas.hasta - w.time) / 0.5), esDron(mas.t) ? mas.t.c : mas.t.pos, 1, 34);
   },
 };

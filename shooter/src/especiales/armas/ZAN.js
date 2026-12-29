@@ -11,7 +11,7 @@ import { TILE, clamp, clamp01, damp, lerp } from '../ayuda.js';
  */
 const esDron = (t) => !!(t.isVehicle && t.dron);      // ojo: en un soldado, .dron es el dron que mandó
 const N = 'Electroimán de Desguace', LEJOS = 16, GRADOS = 20, SIN_ARMA = 3.5, V = 70;
-const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), r = () => (Math.random() - 0.5) * 2;
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _p = new THREE.Vector3(), _o = new THREE.Vector3(), _q = new THREE.Quaternion(), r = () => (Math.random() - 0.5) * 2;
 const NARANJA = [1, 0.5, 0.14], ZUMBA = { osc: [{ t: 'sawtooth', f: 50, g: 0.13 }, { t: 'square', f: 100, g: 0.07 }, { t: 'sawtooth', f: 201, g: 0.045 }], lp: 950, ruido: { tipo: 'bandpass', f: 420, q: 2, g: 0.13 }, am: { f: 50, k: 0.35 } };
 const CHAPAS = { ruido: [{ tipo: 'bandpass', f: 1750, q: 7, g: 0.5 }, { tipo: 'bandpass', f: 3150, q: 9, g: 0.28 }], am: { f: 19, k: 0.85, t: 'square' } }, CHISPEA = { ruido: { tipo: 'highpass', f: 4600, q: 0.6, g: 0.16 }, am: { f: 63, k: 0.95, t: 'square' } };
 
@@ -59,7 +59,7 @@ function revienta(w, B, t, n) {
   const k = B.k, R = lerp(1.5, 3.5, k), D = lerp(60, 420, k) * B.sk; _p.copy(B.p); w.suena('iman_choca', _p, false, { level: 0.7 + 0.5 * k, maxDist: 260 });
   if (t) { _d.copy(B.v).normalize(); w.lastima(B.who, t, t.isVehicle ? D : D * 0.8, N, { tipo: 'canon', punto: _p, dir: _d }); }
   w.porEnemigo(B.team, (q, m) => {
-    if (q === t) return; const gordo = q.isVehicle && !esDron(q) ? q.def.hz * 0.7 : 0.3, d = Math.max(0, m.distanceTo(B.p) - gordo); if (d > R * 2) return; _a.copy(m); if (!w.seVen(_b.copy(B.p).addScaledVector(n, 0.25), _a)) return;
+    if (q === t) return; const gordo = q.isVehicle && !esDron(q) ? q.def.hz * 0.7 : 0.3, d = Math.max(0, m.distanceTo(B.p) - gordo); if (d > R * 2) return; _a.copy(m); if (!w.seVen(_o.copy(B.p).addScaledVector(n, 0.25), _a)) return;      // ojo: n suele ser _b
     if (d < R) { w.lastima(B.who, q, D * 0.42 * (1 - 0.65 * d / R), N, { tipo: 'onda', punto: B.p }); if (!q.isVehicle) { const l = Math.hypot(_a.x - B.p.x, _a.z - B.p.z) || 1; w.empuja(q, ((_a.x - B.p.x) / l) * (4 + 5 * k), 2.5 + 2 * k, ((_a.z - B.p.z) / l) * (4 + 5 * k)); } }
     else if (w.rnd() < 0.55) w.lastima(B.who, q, (12 + 14 * k) * B.sk, N, { punto: B.p });       // una esquirla suelta
   });

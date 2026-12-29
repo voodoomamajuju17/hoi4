@@ -29,12 +29,12 @@ function irradia(w, E, t, k, dentro = false) {
 function vaciado(w, E, v) {
   if (v.kind === 'bestia' || v.def.fija) return; const F = campo(w).sueltos, i = F.findIndex((x) => x.v === v); if (w.seMira(v.pos, 120)) ventea(w, v); w.suena('desolador_vacio', v.pos, false, { level: 0.9, maxDist: 110 });
   if (E.team === v.bando) { if (i >= 0) devuelve(F, i); }
-  else { const q = i >= 0 ? F[i] : (F.push({ v, mira: 0 }), F[F.length - 1]); q.team = E.team; q.de = E.who; q.hasta = w.time + VACIO; q.manda = w.time + (E.mio ? 7 : 0.6); q.aire = v.def.fly && !v.ground; v.reserved = true; v.idle = 0; if (!q.aire) v.team = E.team; }
+  else { const q = i >= 0 ? F[i] : (F.push({ v, mira: 0 }), F[F.length - 1]); q.team = E.team; q.desde = w.time; q.de = E.who; q.hasta = w.time + VACIO; q.manda = w.time + (E.mio ? 7 : 0.6); q.aire = v.def.fly && !v.ground; v.reserved = true; v.idle = 0; if (!q.aire) v.team = E.team; }
   if (E.mio) { E.who.score += 120; w.note(v.def.fly ? 'Quedó sin piloto' : 'Vehículo vacío: subite', '+120', v.name); }
 }
 /** Vuelve a ser de los suyos. `reserved`: mientras está en disputa nadie reaparece adentro. */
 function devuelve(L, i) { const v = L[i].v; v.team = v.bando; v.reserved = false; L.splice(i, 1); }
-function sueltos(w) {
+function sueltos(w, dt, animate) {
   const L = campo(w).sueltos;
   for (let i = L.length - 1; i >= 0; i--) {
     const q = L[i], v = q.v, d = v.alive ? v.driver ?? v.ocupantes()[0] : null; if (!v.alive || d?.team === v.bando || (!d && w.time > q.hasta)) { devuelve(L, i); continue; }
@@ -43,6 +43,7 @@ function sueltos(w) {
       for (const s of w.soldiers) if (s.subeA === v && s.team !== d.team) s.subeA = null; continue;
     }
     q.sube = null; v.mando = v.meta = null; if (q.aire) { if (!v.ground) { v.lastBy = q.de; v.lastHit = w.time; continue; } q.aire = false; }
+    if (animate) respira(w, q, dt);
     // vacío y en el piso: de los que lo perdieron solo si uno de ellos está pegado y nadie llegó antes
     if ((q.mira -= 1) <= 0) { q.mira = 6; let a = 9, b = 9; for (const s of w.soldiers) { if (!s.alive || s.vehicle || s.caido) continue; const c = s.pos.distanceTo(v.pos); if (s.team === v.bando) a = Math.min(a, c); else b = Math.min(b, c); } v.team = a < b ? v.bando : q.team; }
     // si nadie se sube, va uno de los nuestros que ande cerca sin nada mejor
@@ -60,8 +61,14 @@ function apagon(w, p, k) {
 }
 /** El vehículo que se quedó sin nadie: sale vapor verdoso por las tapas y las rendijas. */
 function ventea(w, v) {
-  const D = v.def, y = v.pos.y + D.hy * (D.fly ? 0.6 : 1.9); apagon(w, _o.set(v.pos.x, y, v.pos.z), 1.7);
-  for (let i = 0; i < 16; i++) { const a = i * 0.393, l = i % 2 ? 0.9 : 0.35; _v.set(v.pos.x + Math.cos(a) * D.hx * l, y - (i % 2 ? D.hy * 0.7 : 0), v.pos.z + Math.sin(a) * D.hx * l); w.nube(_v, { vel: _w.set(Math.cos(a) * 1.7 * l, 1.6 + Math.random() * 1.2, Math.sin(a) * 1.7 * l), c: [0.44, 0.62, 0.38], s: 0.35, s1: 2, vida: 1.8, alfa: 0.3, cae: -0.4 }); }
+  const D = v.def, y = v.pos.y + D.hy * (D.fly ? 0.7 : 2.05); apagon(w, _o.set(v.pos.x, y + 0.3, v.pos.z), 1.9);
+  for (let i = 0; i < 18; i++) { const a = i * 0.349, l = i % 3 ? 1.15 : 0.3; _v.set(v.pos.x + Math.cos(a) * D.hx * l, y - (i % 3 ? D.hy * 0.8 : 0), v.pos.z + Math.sin(a) * D.hx * l); w.nube(_v, { vel: _w.set(Math.cos(a) * 2.2 * l, 1.8 + Math.random() * 1.6, Math.sin(a) * 2.2 * l), c: [1.5, 2, 1.15], s: 0.7, s1: 3, vida: 2.4, alfa: 0.85, cae: -0.5, suave: 0.12 }); }
+}
+/** Mientras espera dueño: un hilo de vapor por la tapa, que se afina, y motas. */
+function respira(w, q, dt) {
+  const v = q.v; if (!w.seMira(v.pos, 90)) return; const D = v.def, k = Math.exp(-(w.time - q.desde) / 5), y = v.pos.y + D.hy * (D.fly ? 0.7 : 2.05);
+  if (Math.random() < dt * (2 + 14 * k)) w.nube(_v.set(v.pos.x + r() * 0.35, y + 0.1, v.pos.z + r() * 0.35), { vel: _w.set(r() * 0.3, 1 + 1.4 * k, r() * 0.3), c: [1.4, 1.9, 1.1], s: 0.35, s1: 1.5 + k, vida: 2, alfa: 0.45 + 0.35 * k, cae: -0.4, suave: 0.12 });
+  if (Math.random() < dt * 9) { const a = Math.random() * 6.283; w.destello(_v.set(v.pos.x + Math.cos(a) * D.hx * 1.05, v.pos.y + D.hy * (0.4 + 1.5 * Math.random()), v.pos.z + Math.sin(a) * D.hx * 1.05), { vel: _w.set(r() * 0.15, 0.6, r() * 0.15), s: 0.05, s1: 0.015, vida: 1.2, k: 11, c: PALIDO, c1: VERDE, turb: 0.5 }); }
 }
 
 /* ------------------------------------------------------------------------- el haz */
@@ -165,7 +172,7 @@ export default {
       S.V.length = 0; let mx = 0;
       for (const { t } of w.enCono(E.ojo, E.mira, LEJOS, GRADOS, E.team, { ve: false })) {
         w.medio(t, _w); const f = pasa(w, E.ojo, _w); if (!f) continue; const h = 0.1 * f;
-        if (t.dron) { w.lastima(E.who, t, 40 * h * sk, N, { ignora: true, callado: E.t - (S.av ?? -9) < 0.3 }); S.av = E.t; S.V.push({ t, k: 1 - t.hp / t.max }); continue; }
+        if (t.isVehicle && t.dron) { w.lastima(E.who, t, 40 * h * sk, N, { ignora: true, callado: E.t - (S.av ?? -9) < 0.3 }); S.av = E.t; S.V.push({ t, k: 1 - t.hp / t.max }); continue; }
         if (t.isVehicle) {
           const G = t.ocupantes(), habia = G.length; if (t.def.fija) continue; if (!habia) { if (t.sola) w.lastima(E.who, t, 45 * h * sk, N, { ignora: true, callado: true }); continue; }
           let k = 0; for (const s of [...G]) { irradia(w, E, s, (t.kind === 'bestia' ? 0.1 : s.isPlayer ? CARRO * 0.8 : CARRO) * h * sk, true); k = Math.max(k, campo(w).dosis.get(s)?.k ?? 0); } if (E.mio && E.t - (S.av ?? -9) > 0.35) { S.av = E.t; w.ctx.events.emit('war:hit', { vehicle: true }); }
@@ -192,14 +199,14 @@ export default {
     if (!S.on || (!w.seMira(E.boca, 120) && !w.seMira(S.p, 120))) return;
     // casi no se ve: el aire que tiembla, una hebra violeta y motas que se encienden
     const L = E.boca.distanceTo(S.p), g = E.mio ? 0.35 : 0.8, u = 0.75 + 0.25 * Math.sin(T * 23);
-    w.cinta(E.id + 'a', E.boca, S.p, { ancho: 0.5 * g, punta: 2.2 / g, color: 0x4d9a4a, k: 0.34 * k * u, onda: 0.06 }); w.cinta(E.id + 'b', E.boca, S.p, { ancho: 0.2 * g, punta: 1.6 / g, color: 0x5fd06a, k: 0.24 * k, onda: Math.min(0.12, L * 0.006) }); w.cinta(E.id + 'c', E.boca, S.p, { ancho: 0.07 * g, punta: 1 / g, color: 0x6a58ff, brillo: 1.5, k: (0.3 + 0.25 * Math.random()) * k });
+    w.cinta(E.id + 'a', E.boca, S.p, { ancho: 0.5 * g, punta: 2.2 / g, color: 0x4d9a4a, k: 0.5 * k * u, onda: 0.06 }); w.cinta(E.id + 'b', E.boca, S.p, { ancho: 0.2 * g, punta: 1.6 / g, color: 0x5fd06a, k: 0.38 * k, onda: Math.min(0.12, L * 0.006) }); w.cinta(E.id + 'c', E.boca, S.p, { ancho: 0.07 * g, punta: 1 / g, color: 0x6a58ff, brillo: 1.5, k: (0.3 + 0.25 * Math.random()) * k });
     for (let n = E.tic(dt, 60, 'mo'); n > 0; n--) { const e = Math.pow(Math.random(), 0.7), a = 0.05 + 0.5 * e; _v.lerpVectors(E.boca, S.p, e); _v.x += r() * a; _v.y += r() * a; _v.z += r() * a; w.destello(_v, { vel: _w.copy(E.dir).multiplyScalar(1.4).add(_p.set(r() * 0.3, r() * 0.3 + 0.15, r() * 0.3)), s: 0.024 + 0.03 * e, s1: 0.01, vida: 0.4 + Math.random() * 0.5, k: 13, c: Math.random() < 0.25 ? [0.62, 0.5, 1] : PALIDO, c1: VERDE, turb: 0.4 }); }
     if (E.tic(dt, 7, 'an')) w.destello(E.boca, { vel: _w.copy(E.dir).multiplyScalar(30), s: 0.09, s1: 0.75, vida: Math.min(0.55, L / 30), k: 2.6, c: VERDE, c1: [0.4, 0.4, 1], freno: 0, tile: TILE.RING });
     if (E.tic(dt, 8, 'lu')) { w.luz(E.boca, [1, 0.24, 0.08], 5 * S.rojo, 0.16, 4, 0); if (S.pega) w.luz(_p.copy(S.p).addScaledVector(S.n, 0.4), VERDE, 9, 0.17, 6, 0); }
     if (S.pega && Math.random() < dt * 16) w.destello(_p.copy(S.p).addScaledVector(S.n, 0.05), { vel: _w.set(r() * 0.7, r() * 0.7, r() * 0.7).addScaledVector(S.n, 0.8), s: 0.03, s1: 0.01, vida: 0.6, k: 8, c: PALIDO, c1: VERDE });
     // las víctimas: el aire se les enciende encima; en un vehículo, por las rendijas
-    for (const x of S.V) { if (Math.random() > dt * (8 + 26 * x.k)) continue; const t = x.t; if (!t.alive) continue; if (x.carro) { const D = t.def, a = Math.random() * 6.283; _v.set(t.pos.x + Math.cos(a) * D.hx, t.pos.y + D.hy * (0.8 + Math.random() * 1.2), t.pos.z + Math.sin(a) * D.hx); w.destello(_v, { vel: _w.set(Math.cos(a) * 0.5, 0.9, Math.sin(a) * 0.5), s: 0.1, s1: 0.03, vida: 1, k: 13, c: PALIDO, c1: VERDE, turb: 0.5 }); if (Math.random() < 0.3) w.nube(_v, { vel: _w, c: [0.34, 0.46, 0.3], s: 0.2, s1: 1, vida: 1.2, alfa: 0.16 }); } else { w.medio(t, _v); _v.x += r() * 0.35; _v.y += r() * 0.6; _v.z += r() * 0.35; w.destello(_v, { vel: _w.set(r() * 0.3, 0.7, r() * 0.3), s: 0.06, s1: 0.015, vida: 0.8, k: 14, c: PALIDO, c1: VERDE, turb: 0.5 }); } }
+    const lv = E.tic(dt, 7, 'lv'); for (let i = 0; i < S.V.length; i++) { const x = S.V[i]; if (lv && i < 3 && x.t.alive) w.luz(w.medio(x.t, _v), VERDE, (x.carro ? 14 : 5) + 26 * x.k, 0.2, x.carro ? 7 : 3.6, 0); if (Math.random() > dt * (12 + 46 * x.k)) continue; const t = x.t; if (!t.alive) continue; if (x.carro) { const D = t.def, a = Math.random() * 6.283; _v.set(t.pos.x + Math.cos(a) * D.hx, t.pos.y + D.hy * (0.8 + Math.random() * 1.2), t.pos.z + Math.sin(a) * D.hx); w.destello(_v, { vel: _w.set(Math.cos(a) * 0.5, 0.9, Math.sin(a) * 0.5), s: 0.1, s1: 0.03, vida: 1, k: 13, c: PALIDO, c1: VERDE, turb: 0.5 }); if (Math.random() < 0.3) w.nube(_v, { vel: _w, c: [0.34, 0.46, 0.3], s: 0.2, s1: 1, vida: 1.2, alfa: 0.16 }); } else { w.medio(t, _v); _v.x += r() * 0.35; _v.y += r() * 0.6; _v.z += r() * 0.35; w.destello(_v, { vel: _w.set(r() * 0.3, 0.7, r() * 0.3), s: 0.07, s1: 0.015, vida: 0.9, k: 17, c: PALIDO, c1: VERDE, turb: 0.5 }); } }
   },
 
-  siempre(w, dt, animate) { if (!w._desola) return; const F = campo(w); if (F.sueltos.length) sueltos(w); if (F.dosis.size) dosis(w, dt, animate); if (F.manchas.length) manchas(w, dt, animate); },
+  siempre(w, dt, animate) { if (!w._desola) return; const F = campo(w); if (F.sueltos.length) sueltos(w, dt, animate); if (F.dosis.size) dosis(w, dt, animate); if (F.manchas.length) manchas(w, dt, animate); },
 };

@@ -41,7 +41,7 @@ vNo = normalize(transformedNormal); vPo = mvPosition.xyz;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT, uK, uF, uG; varying vec3 vNo, vPo; varying float vAl;')
       .replace('#include <opaque_fragment>', `float bo = pow(1. - abs(dot(normalize(vNo), normalize(-vPo))), 1.5), li = .62 + .38 * sin(vAl * 190. - uT * 16.), ba = exp(-pow((fract(vAl * .42 - uT * .62 + uF) - .5) * 15., 2.));
 float gr = dot(diffuseColor.rgb, vec3(.3, .55, .15)), pa = .86 + .14 * sin(uT * 37. + uF * 5.) * sin(uT * 23. + uF), pie = smoothstep(-.02, .5, vAl);
-vec3 lu = mix(vec3(1., .4, .07), vec3(1., .62, .2), sqrt(gr)) * (.16 + 1.15 * sqrt(gr)) * li + vec3(1., .68, .28) * bo * 2.1 + vec3(1., .84, .52) * (ba * 1.1 + uG * 2.2);
+vec3 lu = mix(vec3(1., .4, .07), vec3(1., .62, .2), sqrt(gr)) * (.16 + 1.15 * sqrt(gr)) * li + vec3(1., .68, .28) * bo * 2.1 + vec3(1., .84, .52) * ba * 1.1 + vec3(1., .66, .26) * uG * (.35 + 1.1 * li * li);
 outgoingLight = lu * pa * 1.7; diffuseColor.a = clamp((.5 + .4 * sqrt(gr) + bo * .7 + ba * .4) * (.68 + .32 * li) * pie, 0., 1.) * uK * pa;
 #include <opaque_fragment>`);
   };
@@ -93,7 +93,7 @@ class Figura {
     });
     w.ruido(c, team, 40); w.suena('espejo_revienta', c, false, { level: 1.1, maxDist: 110 });
     if (w.seMira(c, 140)) {
-      this.polvo(34, 2.2); w.luz(c, [1, 0.86, 0.55], 210, 0.22, 16, 2); w.destello(c, { s: 0.5, s1: 3.4, vida: 0.13, k: 26, c: CLARO, c1: ORO, tile: TILE.FLASH_CORE }); w.destello(c, { s: 0.4, s1: 2.6, vida: 0.2, k: 10, c: ORO, c1: BRASA, tile: TILE.FLASH_LOBE }); w.destello(_a.copy(c).setY(this.pos.y + 0.15), { s: 0.4, s1: 5.6, vida: 0.34, k: 5, c: ORO, c1: BRASA, tile: TILE.RING });
+      this.polvo(34, 2.2); w.luz(c, [1, 0.86, 0.55], 210, 0.22, 16, 2); w.destello(c, { s: 0.7, s1: 3.8, vida: 0.19, k: 26, c: CLARO, c1: ORO, tile: TILE.FLASH_CORE }); w.destello(c, { s: 0.5, s1: 3.2, vida: 0.3, k: 12, c: ORO, c1: BRASA, tile: TILE.FLASH_LOBE }); w.destello(_a.copy(c).setY(this.pos.y + 0.15), { s: 0.4, s1: 6.4, vida: 0.42, k: 6, c: ORO, c1: BRASA, tile: TILE.RING });
       for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, y = r(); w.destello(c, { vel: _b.set(Math.cos(a) * (5 + Math.random() * 7), y * 5 + 2, Math.sin(a) * (5 + Math.random() * 7)), s: 0.07, vida: 0.28 + Math.random() * 0.2, k: 24, c: CLARO, c1: BRASA, tile: TILE.STREAK, estira: 0.05, freno: 3, gira: false }); }
       for (let i = 0; i < 5; i++) w.nube(c, { vel: _b.set(r() * 1.6, 0.5 + Math.random(), r() * 1.6), c: [0.85, 0.68, 0.4], s: 0.5, s1: 2.2, vida: 0.9, alfa: 0.16 });
     }
@@ -175,7 +175,7 @@ export default {
   },
 
   larga(w, E, animate) {
-    const S = E.S, s = E.who, p = s.pos; E.gasta(1); E.cd = 3; S.otra = w.time + 6; S.luz = 1; S.n = 4; let D = clamp(E.mio ? E.dist : E.blanco ? E.blanco.pos.distanceTo(p) * 0.95 : 30, 10, LEJOS); _d.copy(E.mira).setY(0); if (_d.lengthSq() < 0.01) _d.set(-Math.sin(s.yaw), 0, -Math.cos(s.yaw)); _d.normalize(); const a0 = Math.atan2(_d.x, _d.z);
+    const S = E.S, s = E.who, p = s.pos; E.gasta(1); E.cd = 3; S.otra = w.time + 4.5; S.luz = 1; S.n = 4; let D = clamp(E.mio ? E.dist : E.blanco ? E.blanco.pos.distanceTo(p) * 0.95 : 30, 10, LEJOS); _d.copy(E.mira).setY(0); if (_d.lengthSq() < 0.01) _d.set(-Math.sin(s.yaw), 0, -Math.cos(s.yaw)); _d.normalize(); const a0 = Math.atan2(_d.x, _d.z);
     for (let i = 0; i < 4; i++) {
       const k = i - 1.5, a = a0 + k * 0.26 * (12 / D + 0.55), L = D * (1 - Math.abs(k) * 0.08), f = { x: p.x + Math.sin(a) * L, z: p.z + Math.cos(a) * L }; let x = p.x, z = p.z; for (const l of [2.1, 1.4, 0.8]) { const b = a0 + k * 0.55, nx = p.x + Math.sin(b) * l, nz = p.z + Math.cos(b) * l; if (!w.world.nav.blocked(nx, nz) && Math.abs(w.world.floor(nx, nz) - p.y) < 1.3) { x = nx; z = nz; break; } }
       const F = new Figura(w, E, i, x, z, f); F.yaw = Math.atan2(-_d.x, -_d.z); w.drones.push(F);

@@ -56,13 +56,13 @@ function sordos(v, fn) { const g = v.golpeT; let f = fn; for (const s of v.ocupa
 /** Entró en alguien. Devuelve true si sigue de largo. */
 function enGente(w, c, t, cabeza, animate) {
   const mio = c.de.isPlayer, sk = mio ? 1 : w.niveles[c.team].dmg, sigue = c.k >= LLENA && !c.n; let k = (c.n ? 110 : dano(c.k)) * sk; if (cabeza) k = t.hp > 160 ? 320 : 999;
-  if (t.isPlayer && c.rec > 9) k = Math.min(k, cabeza ? 112 : 84);      // de lejos y sin aviso no te mata de una
+  if (t.isPlayer && _p.distanceToSquared(c.de.pos) > 42) k = Math.min(k, cabeza ? 112 : 84);      // a más de seis metros y medio no te mata de una (al jugador le entra el 80 %)
   // si atrás tiene una pared, el clavo se lo lleva puesto hasta ahí
   let pared = null; if (c.k > 0.7 && t.isBot && !t.vehicle) { const h = w.phys.raycast(_p, _d, 6, w.phys.MASK.WORLD); if (h.hit && !h.actor && Math.abs(h.normal.y) < 0.4) pared = { p: h.point.clone(), n: h.normal.clone(), l: h.distance }; }
   if (t.isBot && !t.vehicle && k >= t.hp) t.vel.addScaledVector(_d, pared ? clamp(pared.l * 2.4, 2.5, 8) : 3.6 * c.k);
   callado(w, c.de, t, k, cabeza, _w.copy(_p).addScaledVector(_d, -2)); if (t.alive && c.k > 0.5) w.empuja(t, _d.x * 3.2 * c.k, 0, _d.z * 3.2 * c.k);
   if (mio && t.alive) w.audio.ui?.('hitmarker', 1);
-  if (!t.alive && pared && t.view && !w._silent) { pared.p.y = Math.min(pared.p.y, t.pos.y + 1.42); w._pinchados.push({ s: t, V: t.view, p: pared.p, n: pared.n, t: 0 }); if (w._pinchados.length > 6) w._pinchados.shift(); }
+  if (!t.alive && pared && t.view && !w._silent && pared.p.y - w.world.floor(pared.p.x + pared.n.x * 0.3, pared.p.z + pared.n.z * 0.3) > 0.45) { w._pinchados.push({ s: t, V: t.view, p: pared.p, n: pared.n, t: 0 }); if (w._pinchados.length > 6) w._pinchados.shift(); }
   if (animate) { w.suena('vagon_carne', _p, t.isPlayer, { level: 0.9, maxDist: 45 }); if (w.seMira(_p, 70)) for (let i = 0; i < 9; i++) w.nube(_p, { vel: _v.set(_d.x * 5 + r() * 1.8, 0.8 + r() * 1.6, _d.z * 5 + r() * 1.8), c: t.maquina || t.view?.vivo === false ? [0.08, 0.08, 0.09] : [0.2, 0.02, 0.02], s: 0.05, s1: 0.34, vida: 0.45, alfa: 0.55, cae: 5 }); }
   c.n++; return sigue;
 }
@@ -112,18 +112,22 @@ function pinta(w, c, dt) {
   if (c.q === 'vuela') {
     if (!c.cae) c.giro += dt * 26; m.quaternion.copy(_q).multiply(_q2.setFromAxisAngle(c.cae ? ARRIBA : ATRAS, c.giro)); m.position.copy(c.p).addScaledVector(c.dir, -LARGO); if (c.off) m.position.addScaledVector(c.off, Math.max(0, 1 - c.rec / 12)); const l = w.ctx.camera.position.distanceTo(c.p); m.scale.setScalar(clamp(l / 16, 1, 2.2));
     if (!c.cae && Math.random() < dt * 34) w.destello(m.position, { vel: _v.copy(c.v).multiplyScalar(0.25), s: 0.05 + l * 0.0016, s1: 0.01, vida: 0.1, k: 9, c: [1, 0.93, 0.8], tile: TILE.SPARK });      // brilla al girar
+    if (!c.cae && c.de.isPlayer && c.rec > 1) w.cinta((c.id ??= 'clavo' + ++w._espN), m.position, _b.copy(m.position).addScaledVector(c.dir, -Math.min(16, c.rec * 0.8)), { ancho: 0.05 + l * 0.0035, color: 0xffeccb, brillo: 1.4, k: 0.55, punta: 0.15 });      // el que lo tiró ve el aire que corta
     return;
   }
   // clavado vibra un instante; después cada tanto le pega la luz
   c.vib = Math.max(0, c.vib - dt * 1.7); const g = c.q === 'clavo' ? Math.sin(c.vib * 95) * 0.09 * c.vib * c.vib : 0; m.scale.setScalar(1.12); m.quaternion.copy(_q).multiply(_q2.setFromAxisAngle(_a.set(1, 0, 0), g)); m.position.copy(c.p).addScaledVector(c.dir, c.q === 'clavo' ? 0.1 - LARGO : -LARGO / 2);
   if (c.vida < 1.2) m.position.y -= (1.2 - c.vida) * 0.25;
 }
-/** El cuerpo clavado a la pared cuelga de los hombros. */
+/** El cuerpo clavado a la pared cuelga de los hombros, con el clavo a la altura del pecho y las piernas flojas. */
 function pincha(w, dt) {
   const L = w._pinchados; for (let i = L.length - 1; i >= 0; i--) {
     const q = L[i], M = q.V.muneco; q.t += dt; if (q.s.alive || q.t > 12 || (q.t > 0.6 && !M)) { L.splice(i, 1); continue; } if (!M || M.t > 6.8) continue;
-    const P = M.p, O = M.o; _a.copy(P[2]).add(P[3]).multiplyScalar(0.5); _b.copy(q.p).addScaledVector(q.n, 0.17).sub(_a); const l = _b.length(), f = l > 1e-3 ? Math.min(1, (12 * dt) / l) : 1;
+    if (q.t > 2.4 && M.quieto >= 25) continue;      // ya se durmió
+    const P = M.p, O = M.o; if (!q.y) { const f = w.world.floor(q.p.x + q.n.x * 0.3, q.p.z + q.n.z * 0.3); q.y = clamp(q.p.y + 0.2, f + 1.24, f + 1.62); }
+    _a.copy(P[2]).add(P[3]).multiplyScalar(0.5); _b.copy(q.p).setY(q.y).addScaledVector(q.n, 0.17).sub(_a); const l = _b.length(), f = l > 1e-3 ? Math.min(1, (12 * dt) / l) : 1;
     for (const j of [2, 3]) { P[j].addScaledVector(_b, f); O[j].copy(P[j]); } if (l > 0.35) for (const j of [0, 1, 4]) P[j].addScaledVector(_b, f * 0.6); if (q.t < 2.4) M.quieto = 0;
+    for (let j = 0; j < 13; j++) O[j].lerp(P[j], Math.min(1, dt * 5)); for (const j of [0, 1]) { P[j].x += (q.p.x + q.n.x * 0.16 - P[j].x) * Math.min(1, dt * 3); P[j].z += (q.p.z + q.n.z * 0.16 - P[j].z) * Math.min(1, dt * 3); if (P[j].y > q.y - 0.34) P[j].y -= dt * 1.6; }
     for (let j = 0; j < 13; j++) { const e = 0.09 - _a.copy(P[j]).sub(q.p).dot(q.n); if (e > 0) P[j].addScaledVector(q.n, e); }
   }
 }
@@ -140,7 +144,7 @@ export default {
   def: { vel: 0.94, hipPos: [0.085, -0.195, -0.3], hipRot: [-0.03, 0.1, -0.1], adsFov: 0.6, adsTime: 0.32, spreadHip: 0.6, spreadAds: 0.2, recoil: { kickBack: 0.03, kickUp: 0.006, roll: 0.03, pitch: 0.004, freq: 6 } },
   mira: { tipo: 'arco', carga: true, lejos: 120 }, sonidos: S1,
   bot: {
-    de: 7, a: 75, veh: 1, aire: true, drones: true, error: 0.0165,
+    de: 7, a: 75, veh: 1, aire: true, drones: true, error: 0.02,
     quiere: (w, E, T, d) => E.tiros > 0 && !(T.def?.fly && !T.dron && d > 48) && !(T.pesado && (d > 55 || T.expone?.(E.who.pos) < 0.8)),
     // tensa con el blanco a la vista y suelta recién con la cuerda trabada y el blanco delante
     gatillo(w, E, T, d, dt) { const S = E.S; if (E.cd > 0) return false; if (E.carga < 1) { S.fija = 0; return true; } S.fija = (S.fija ?? 0) + dt; return !(S.fija > 0.28 && E.who.lostT < 0.3 && (!T.vel || S.fija > 1.4 || Math.hypot(T.vel.x, T.vel.z) < 6.5)); },

@@ -11,7 +11,7 @@ import { TILE, clamp, clamp01, damp, lerp } from '../ayuda.js';
  *   E.S.cola    los que faltan salir: [{ t, celda }]
  *   w._asa      { esp, L: cohetes en el aire, E: estelas }: de la batalla en curso
  */
-const N = 'Lanzaenjambre Asamblea', CUPO = 8, LEJOS = 85, GRADOS = 9, NUEVO = 0.16, OTRA = 0.3, SALE = 0.045, RECARGA = 2.3, GENTE = 36, CHAPA = 62, RADIO = 1.9, VIDA = 3.2, CIEGO = 6.5;
+const N = 'Lanzaenjambre Asamblea', CUPO = 8, LEJOS = 85, GRADOS = 9, NUEVO = 0.16, OTRA = 0.3, SALE = 0.045, RECARGA = 2.3, GENTE = 36, CHAPA = 62, RADIO = 1.9, VIDA = 4.2, CIEGO = 6.5, CIEGO_YO = 11;      // CIEGO: metros finales en los que ya no doblan (al jugador le dan más aire para salir corriendo)
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _u = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quaternion(), ARRIBA = new THREE.Vector3(0, 1, 0), FRENTE = new THREE.Vector3(0, 0, -1);
 const r = () => (Math.random() - 0.5) * 2, vivo = (t) => !!t?.alive && !(t.vehicle && !t.vehicle.def.fija);
 
@@ -112,6 +112,8 @@ const revienta = (w, A, m, R, animate) => {
 const atajado = (w, m) => { for (const d of w.drones) if (d.alive && d.team !== m.team && d.modo === 'cuidar' && d.listo <= 0 && d.dueno?.alive && !(w.time < (d.tonto ?? 0)) && d.c.distanceTo(m.p) < 9 && d.dueno.pos.distanceTo(m.p) < 9 && w.seVen(d.c, m.p)) { d.listo = 5; d.atajo = { p: m.p.clone(), t: 0.14 }; w.suena('dron_tira', d.c, false, { maxDist: 80 }); if (d.dueno.isPlayer) w.note(`${d.name} bajó un cohetito`, '+25'); d.dueno.score += 25; return true; } return false; };
 
 /** El siguiente a fijar: primero el que menos tenga, después el más centrado. */
+/** Se murió el que buscaba y no queda ninguno de los fijados cerca: va por otro que esté al lado (al jugador no, que no tuvo aviso). */
+const otro = (w, m) => { let bd = 81; w.porEnemigo(m.team, (t) => { if (t.isVehicle || t.isPlayer || t.senuelo) return; const q = t.pos.distanceToSquared(m.meta); if (q < bd && !w.tapaHumo(m.p, w.medio(t, _a))) { bd = q; m.T = t; } }); };
 const elige = (w, E) => { const F = E.S.F; let b = null, bk = 1e9; for (const { t, c } of w.enCono(E.ojo, E.mira, LEJOS, GRADOS, E.team, { solo: (t) => !t.def?.avion && !t.senuelo })) { let n = 0; for (const f of F) if (f.t === t) n++; const k = n * 10 + (1 - c) * 100; if (k < bk && !w.tapaHumo(E.ojo, w.medio(t, _a))) { bk = k; b = t; b._asaN = n; } } return b; };
 const avisa = (w, texto) => { const A = cielo(w); if (w.time - A.aviso > 5) { A.aviso = w.time; w.note(texto, ''); } };
 const esYo = (w, t) => !!t && (t.isPlayer || (t.isVehicle && w.me.vehicle === t));
@@ -121,9 +123,9 @@ export default {
   n: N, d: 'Fija hasta ocho enemigos y les larga un cohetito a cada uno, por arriba de la cobertura.', como: 'Mantené el gatillo y pasales la mira por encima: cada tic es uno fijado. Soltá y salen todos.', tiros: 72, unidad: 'cohetitos',
   def: { vel: 0.86, hipPos: [0.17, -0.235, -0.3], hipRot: [-0.02, 0.1, -0.06], adsFov: 0.86, adsTime: 0.36, recoil: { kickBack: 0.03, kickUp: 0.006, roll: 0.03, pitch: 0.004 } },
   mira: { tipo: 'guia', carga: true, get r() { return conoPx; } },
-  bot: { de: 9, a: 80, veh: 1, drones: true, aire: true, error: 0.012,
-    /** El bot aprieta, junta de cinco a ocho y suelta. */
-    gatillo(w, E, T, d, dt) { const S = E.S; if (E.cd > 0 || S.cola?.length) { S.junta = 0; S.bt = 0.15 + w.rnd() * 0.35; return false; } if ((S.bt -= dt) > 0) return false; S.junta ||= 4 + ((w.rnd() * 5) | 0); S.apT = (S.apT ?? 0) + dt; const n = S.F?.length ?? 0; if (n >= Math.min(S.junta, E.tiros) || (S.apT > 1.9 && n > 1)) { S.apT = 0; S.bt = 0.4; return false; } return true; } },
+  bot: { de: 9, a: 75, busca: 110, veh: 1, drones: true, aire: true, error: 0.012,
+    /** El bot aprieta, junta de cuatro a ocho y suelta (cinco si es para uno solo). */
+    gatillo(w, E, T, d, dt) { const S = E.S; if (E.cd > 0 || S.cola?.length) { S.junta = 0; S.bt = 0.15 + w.rnd() * 0.35; return false; } if ((S.bt -= dt) > 0) return false; S.junta ||= 4 + ((w.rnd() * 5) | 0); S.apT = (S.apT ?? 0) + dt; const n = S.F?.length ?? 0; if (n >= Math.min(S.junta, E.tiros) || (n > 4 && S.F.every((f) => f.t === S.F[0].t)) || (S.apT > 1.9 && n > 1)) { S.apT = 0; S.bt = 0.4; return false; } return true; } },
   sonidos: { ...SON,
     asa_lleno: [{ onda: 'square', f: 1175, n: 0.12, a: 0.002, d: 0.07, lp: 4200 }, { onda: 'square', f: 1760, n: 0.12, a: 0.002, d: 0.12, lp: 4200, t: 0.07 }],
     asa_nada: [{ onda: 'square', f: 330, f1: 260, n: 0.12, a: 0.002, d: 0.09, lp: 2000 }],
@@ -177,11 +179,11 @@ export default {
   siempre(w, dt, animate) {
     if (!w._asa || (w._asa.esp === w.esp && !w._asa.L.length && !w._asa.E?.mesh.visible)) return; const A = cielo(w), L = A.L;
     for (let j = L.length - 1; j >= 0; j--) {
-      const m = L[j]; m.t += dt; if (m.T && !m.fin && !vivo(m.T)) { m.T = null; let bd = 15 * 15; for (const t of m.ts) if (vivo(t)) { const q = t.pos.distanceToSquared(m.meta); if (q < bd) { bd = q; m.T = t; } } }
+      const m = L[j]; m.t += dt; if (m.T && !m.fin && !vivo(m.T)) { m.T = null; let bd = 15 * 15; for (const t of m.ts) if (vivo(t)) { const q = t.pos.distanceToSquared(m.meta); if (q < bd) { bd = q; m.T = t; } } if (!m.T) otro(w, m); }
       const aire = m.T && (m.T.dron || m.T.def?.fly);
       if (m.T && !m.fin) { w.medio(m.T, _c); if ((m.hum -= dt) <= 0) { m.hum = 0.16; if (w.tapaHumo(m.p, _c)) { m.T = null; m.meta.x += r1(w) * 3.5; m.meta.z += r1(w) * 3.5; } } if (m.T) m.meta.copy(_c); }
       _d.copy(m.meta).sub(m.p); const D = _d.length(), dh = Math.hypot(_d.x, _d.z); m.v = lerp(Math.min(15, m.vm), m.vm, clamp01(m.t / 0.45));
-      if (!m.fin && D < (aire ? 2.5 : CIEGO) && m.t > 0.12) { m.fin = true; if (animate && m.i % 2 === 0) w.suena('asa_silba' + (m.n % 4), m.p, false, { level: 0.8, maxDist: 70 }); }
+      if (!m.fin && D < (aire ? 2.5 : m.T?.isPlayer ? CIEGO_YO : CIEGO) && m.t > 0.12) { m.fin = true; if (animate && m.i % 2 === 0) w.suena('asa_silba' + (m.n % 4), m.p, false, { level: 0.8, maxDist: 70 }); }
       if (m.fin && !aire && _d.dot(m.d) < 0) m.paso = true;
       if (!m.paso && m.t > 0.1 && D > 0.3) {
         // persigue un punto del arco un poco más adelante: así sube, se abre y termina siempre en el blanco
