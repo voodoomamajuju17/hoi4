@@ -199,8 +199,8 @@ export class HudSystem {
 
   /* =========================================================== avisos */
 
-  /** Un aviso común: si hay uno importante recién puesto (`_bF`), espera a que se lea. Se guarda sólo el último. */
-  aviso(...a) { if (this._bF > 0) this._bQ = a; else this.banner(...a); }
+  /** Un aviso común: si hay uno importante recién puesto (`_bF`), espera a que se lea. Esperan dos como mucho. */
+  aviso(...a) { if (!(this._bF > 0)) return this.banner(...a); (this._bQ ??= []).push(a); if (this._bQ.length > 2) this._bQ.shift(); }
   banner(t, sub, team, foto) { const b = this.$('banner'); b.innerHTML = `${foto ? (foto[0] === '<' ? foto : `<img src="${foto}" alt="">`) : ''}<b>${esc(t)}</b>` + (sub ? `<small>${esc(sub)}</small>` : ''); b.style.setProperty('--c', team ? COL[team] : '#ffffff'); b.style.opacity = 1; this._bT = 3.6; }
   note({ text, pts, who }) {
     const d = el(`<div>${esc(text)}${who ? ` <span>${esc(who)}</span>` : ''}${pts ? `<b>${esc(pts)}</b>` : ''}</div>`);
@@ -234,7 +234,7 @@ export class HudSystem {
     this._perf(); this._campPaso(raw); this._armPaso();
     if (this._rT > 0 && (this._rT -= raw) <= 0) this.$('radio').style.opacity = 0;
     if (this._bT > 0 && (this._bT -= raw) <= 0) this.$('banner').style.opacity = 0;
-    if (this._bF > 0 && (this._bF -= raw) <= 0 && this._bQ) { const q = this._bQ; this._bQ = null; if (this._live() && !this.war.over) this.banner(...q); }
+    if (this._bF > 0 && (this._bF -= raw) <= 0 && this._bQ?.length) { const q = this._bQ.shift(); if (this._live() && !this.war.over) { this.banner(...q); if (this._bQ.length) this._bF = 2.4; } else this._bQ = null; }
     if (this._tT > 0 && (this._tT -= raw) <= 0) this.$('tips').style.opacity = 0;
     for (let i = this.notes.length - 1; i >= 0; i--) { const n = this.notes[i]; n.t -= raw; if (n.t < 0.4) n.d.style.opacity = 0; if (n.t <= 0) { n.d.remove(); this.notes.splice(i, 1); } }
     if (this.screen === 'arm') { this._armCuadro(raw); this._limpia(); return; }
