@@ -9,7 +9,7 @@ import { DICE, MANDOS, estiloDe } from '../facciones/comandantes.js';
  *   plan = { f, fase 'junta' | 'asalto', t0, sq [escuadrones], n0 }
  * Si es un general o un caudillo el que manda y cae, su bando pelea un rato sin plan.
  */
-const CERCA = 42, LISTOS = 78, MUDO = 24, FICHA = 4;
+const CERCA = 42, LISTOS = 78, MUDO = 24;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export const COMANDANTE = {
@@ -82,11 +82,11 @@ export const COMANDANTE = {
     // ---- cuánto vale cada punto y cuántos escuadrones pide
     const L = F.filter((f) => !f.cerrado || f.owner === t).map((f) => {
       const p = C.parte[f.id], mio = f.owner === t, peligra = mio && (f.contested || f.count[r] > 0 || p.cerca - p.mio > 1.5); let v, pide;
-      if (peligra) { v = 46 + 8 * S.guarda + Math.min(p.viene, 8); pide = Math.min(3, Math.max(1, Math.ceil((p.viene - p.mio * 0.35) / FICHA))); }
+      if (peligra) { v = 46 + 8 * S.guarda + Math.min(p.viene, 8); pide = Math.min(3, Math.max(1, Math.ceil((p.viene - p.mio * 0.35) / S.ficha))); }
       else if (mio) { // plantarse rinde más que atacar: con ventaja, la gente va a los puntos propios que dan al enemigo
         const planta = C.postura === 'sostiene', frente = planta ? F.reduce((a, q) => (q.owner === t ? a : Math.min(a, dist(q, f))), 400) : 0;
         v = S.quieto + (planta ? S.planta * S.guarda - frente * 0.18 : 0) - dist(f, O) * 0.03; pide = planta && S.planta > 50 && frente < 170 ? 2 : 1; }
-      else { v = 60 + (f.owner ? 5 : 0) - p.el * S.miedo * 0.4 + (P?.f === f ? 40 * S.masa : 0) - (C.falla[f.id] > now ? 22 : 0); pide = Math.max(1, Math.ceil((p.el + 1) / FICHA)) + (P?.f === f ? 1 : 0); }
+      else { v = 60 + (f.owner ? 5 : 0) - p.el * S.miedo * 0.4 + (P?.f === f ? 40 * S.masa : 0) - (C.falla[f.id] > now ? 22 : 0); pide = Math.max(1, Math.ceil((p.el + 1) / S.ficha)) + (P?.f === f ? 1 : 0); }
       if (f.kind) v += f.kind === FACCIONES[t].prefiere ? 16 : 6;
       return { f, v, pide, n: 0, sq: [], peligra, que: peligra ? 'defiende' : mio ? 'guarda' : 'toma' };
     });
@@ -94,7 +94,7 @@ export const COMANDANTE = {
     const libre = [...Q], azar = (q, f) => { if (!(q.gustoT > now)) { q.gustoT = now + 25 + this.rnd() * 10; q.gusto = {}; } return (q.gusto[f.id] ??= this.rnd() * 14); };       // un gusto que dura: sin dudar a cada rato
     while (libre.length && L.length) {
       let bq = 0, bl = 0, bs = -1e9;
-      libre.forEach((q, i) => L.forEach((T, j) => { const s = T.v - lejos(q, T.f) * 0.22 - (T.n < T.pide ? T.n * 7 : (T.n - T.pide + 1) * (T.que === 'toma' ? 26 : 58)) + (q.cmd?.f === T.f ? S.fijo : 0) + azar(q, T.f); if (s > bs) { bs = s; bq = i; bl = j; } }));
+      libre.forEach((q, i) => L.forEach((T, j) => { const s = T.v - lejos(q, T.f) * S.paso - (T.n < T.pide ? T.n * 7 : (T.n - T.pide + 1) * (T.que === 'toma' ? 26 : 58)) + (q.cmd?.f === T.f ? S.fijo : 0) + azar(q, T.f); if (s > bs) { bs = s; bq = i; bl = j; } }));
       const q = libre.splice(bq, 1)[0], T = L[bl], viejo = q.cmd; T.n++; T.sq.push(q);
       if (viejo?.f !== T.f) { const k = this.rnd(); q.ruta = k < S.rodeo ? (this.rnd() < 0.5 ? 'n' : 's') : null; }
       q.cmd = { f: T.f, que: T.que }; q.goal = T.f.id; q.until = now + 9 * C.M.ritmo; q.espera = 0;

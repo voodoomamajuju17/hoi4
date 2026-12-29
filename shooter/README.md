@@ -410,8 +410,6 @@ En tu bando el comandante habla por radio de vez en cuando, y en el mapa de mand
 
 Cada facción manda a su manera: la Legión junta a todos y entra por un solo lado, el Imperio rodea, la Unión va a lo barato y cuida los tanques, los Pueblos Africanos atacan varios puntos a la vez, la Horda se tira de cabeza. La especialidad del general también cambia algo. En recluta el comandante rival piensa más lento y ve menos.
 
-Contra la misma máquina sin comandante gana unas seis de cada diez batallas parejas (58 de 96).
-
 ## Controles
 
 | Tecla | Acción |

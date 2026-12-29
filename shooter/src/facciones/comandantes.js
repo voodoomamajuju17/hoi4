@@ -11,10 +11,11 @@ import { GENERALES } from './generales.js';
  *   rodeo    con qué frecuencia entra por un costado
  *   fuego    con qué facilidad gasta la artillería
  *   cuida    cuánto cuida los últimos tanques
+ *   ficha    a cuántos enemigos le alcanza un escuadrón; paso: cuánto le pesa la distancia
  *   sost     con cuántos puntos de ventaja se planta a defender; planta: con cuánta gente
  *   terco    segundos que insiste con un ataque que no sale
  */
-const BASE = { masa: 0.55, junta: 0, guarda: 1, miedo: 13, rodeo: 0.55, fuego: 1, cuida: 1, terco: 55, fijo: 28, quieto: -25, lejos: 0, taller: 0.36, empuje: 5, sost: 3, planta: 30 };
+const BASE = { masa: 0.55, junta: 0, guarda: 1, miedo: 13, rodeo: 0.55, fuego: 1, cuida: 1, terco: 55, fijo: 28, quieto: -25, lejos: 0, taller: 0.36, empuje: 5, sost: 3, planta: 30, ficha: 4, paso: 0.22 };
 const E = (n, d, o) => ({ ...BASE, n, d, ...o });
 export const ESTILOS = {
   EFE: E('Monte adentro', 'Rodea y entra por donde hay menos gente', { rodeo: 0.95, miedo: 17 }),
