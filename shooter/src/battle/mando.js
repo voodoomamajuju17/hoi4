@@ -111,7 +111,7 @@ export const MANDO = {
   /** Qué está haciendo un grupo, en palabras. */
   ordenEnPalabras(g) {
     const o = g.orden, t = this.me.team; if (!g.hay) return g.v ? (g.v.cola ? 'Espera lugar en la base' : 'En camino uno nuevo') : 'Esperan para volver';
-    if (!o || o.tipo === 'libre') return g.vacio ? 'Sin tripulación' : 'Por su cuenta'; const falta = g.vacio ? ' (espera tripulación)' : '';
+    if (!o || o.tipo === 'libre') return g.vacio ? 'Sin tripulación' : this._cmdPalabras(g) ?? 'Por su cuenta'; const falta = g.vacio ? ' (espera tripulación)' : '';
     return ({ sigue: 'Con vos', sube: 'Suben a un vehículo', aca: ((q) => (q && dist(q, g) > 18 ? 'Va adonde marcaste' : 'Mantiene la posición'))(this.flagById[g.mia ? 'ord' : o.campo]) }[o.tipo] ?? (o.tipo === 'punto' ? `${o.f.owner === t ? 'Defiende' : 'Va a tomar'} ${o.f.name}` : `Ataca: ${o.blanco.name}`)) + falta;
   },
   /** Orden desde el mapa a uno o más grupos. tipo: punto { f } · aca { pos } · ataca { blanco } · libre · sigue (solo tu escuadrón). */

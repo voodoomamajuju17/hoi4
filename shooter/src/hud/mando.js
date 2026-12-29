@@ -13,9 +13,9 @@ const SIN = { tanque: 'tanques', explorador: 'exploradores', nave: 'naves', avio
 
 export const HUDMANDO = {
   _mandoDom() {
-    return `<section id="mando" class="scr"><div class="mm"><canvas id="mmap"></canvas></div><div class="mp"><div class="mc"><h2>Mapa de mando</h2><p id="mAy" role="status"></p><h3>Elegir</h3>
+    return `<section id="mando" class="scr"><div class="mm"><canvas id="mmap"></canvas></div><div class="mp"><div class="mc"><h2>Mapa de mando</h2><p id="mPl" hidden></p><p id="mAy" role="status"></p><h3>Elegir</h3>
       <div class="fi"><button data-f="todo">Todos</button><button data-f="pie">A pie</button><button data-f="motor">Vehículos</button><button data-f="nada">Ninguno</button></div>
-      <div id="mG"></div><h3>Orden directa</h3><div class="fi" id="mO"><button data-o="libre">Por su cuenta</button><button data-o="sigue">Que me siga mi escuadrón</button></div><div id="mF"></div><p id="mR"></p></div>
+      <div id="mG"></div><h3>Orden directa</h3><div class="fi" id="mO"><button data-o="libre">Que decida el comando</button><button data-o="sigue">Que me siga mi escuadrón</button></div><div id="mF"></div><p id="mR"></p></div>
       <div class="pie"><button class="btn" id="mX">Volver al combate</button></div></div></section>`;
   },
   _mandoEventos() {
@@ -90,6 +90,14 @@ export const HUDMANDO = {
     const G = W.grupos(), me = W.me; if (panel) { this._mVT = 0.2; this._mandoPanel(G); }
     this._map(cv, true); const g = cv.getContext('2d'), H = this.world.map.half, X = (x) => ((x + H) / (2 * H)) * n, Y = (z) => ((z + H) / (2 * H)) * n, u = cv._u;
     for (const F of W._fuego) if (F.team === me.team) this._mandoAro(g, X(F.x), Y(F.z), (Math.max(F.T.r, F.T.colosal ? F.T.radio : 0) / (2 * H)) * n, ROJO, u);
+    // el plan del comandante: adónde manda a los que no tienen una orden tuya
+    const pl = W.planEnPalabras?.(); g.lineWidth = 1.6 * u; g.strokeStyle = 'rgba(255,255,255,.42)'; g.fillStyle = 'rgba(255,255,255,.6)';
+    for (const q of G) {
+      if (!q.hay || q.vacio || (q.orden && q.orden.tipo !== 'libre')) continue; const f = q.sq ? q.sq.cmd?.f : W.flagById[q.v.meta]; if (!f) continue;
+      const a = X(q.x), b = Y(q.z), dx = X(f.x) - a, dy = Y(f.z) - b, l = Math.hypot(dx, dy); if (l < 40 * u) continue; const i = 13 * u / l, e = 1 - 17 * u / l, x = a + dx * e, y = b + dy * e, c = Math.atan2(dy, dx);
+      g.beginPath(); g.moveTo(a + dx * i, b + dy * i); g.lineTo(x, y); g.stroke(); g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(c - 0.45) * 9 * u, y - Math.sin(c - 0.45) * 9 * u); g.lineTo(x - Math.cos(c + 0.45) * 9 * u, y - Math.sin(c + 0.45) * 9 * u); g.fill();
+    }
+    if (pl?.f) { g.strokeStyle = ORO; g.lineWidth = 2.2 * u; g.beginPath(); g.arc(X(pl.f.x), Y(pl.f.z), 19 * u, 0, 7); g.stroke(); }
     // adónde va cada uno
     for (const q of G) {
       const o = q.orden, on = this._mS.has(q.id); if (!q.hay || !o || ['libre', 'sigue', 'sube'].includes(o.tipo)) continue; const O = o.tipo === 'punto' ? o.f : W.flagById[q.mia ? 'ord' : o.campo]; if (!O) continue;
@@ -117,6 +125,7 @@ export const HUDMANDO = {
     const hf = this._genBoton() + f.map(([k, t, q]) => `<button data-u="${k}" aria-pressed="${this._mf === k}" ${q ? '' : 'disabled'}><b>${t}</b><em>${q ? (q === 1 ? 'queda 1' : `quedan ${q}`) : 'sin tiros'}</em>${q && carga ? '<span>Cargando</span>' : ''}</button>`).join('') + (Z ? `<button data-u="bes" aria-pressed="${this._mf === 'bes'}" ${Z.lista ? '' : 'disabled'}><b>${esc(Z.n)}</b><em>${Z.lista ? 'listo' : Z.tira ? 'tirando' : `${Math.round(Z.k * 20) * 5} %`}</em>${Z.salvas != null ? `<span>${Z.salvas === 1 ? 'Queda una andanada' : `Quedan ${Z.salvas} andanadas`}</span>` : ''}</button>` : ''); if (this._mFh !== hf) { this._mFh = hf; $('mF').innerHTML = hf; }
     $('mO').querySelector('[data-o=libre]').disabled = !n; $('mO').querySelector('[data-o=sigue]').hidden = !W.esc;
     this._set($('mAy'), this._mf ? 'Tocá dónde tiene que caer.' : this._mAviso ? this._mAviso + '.' : n ? 'Tocá el mapa: un punto para tomarlo o defenderlo, un enemigo para atacarlo, o cualquier lugar para ir.' : `Elegí a quién mandar, en la lista o en el mapa.${this.touch ? '' : ' Arrastrando elegís varios.'}`);
+    const pl = W.planEnPalabras?.(); $('mPl').hidden = !pl; if (pl) this._set($('mPl'), `Plan: ${pl.texto[0].toLowerCase() + pl.texto.slice(1)}.`);
     const q = this._reservas(); this._set($('mR'), q ? `Te quedan ${q}.` : ''); this._set($('mX'), W.me.alive || W.me.caido ? 'Volver al combate' : 'Volver al despliegue');
   },
   _mandoTecla(e) {

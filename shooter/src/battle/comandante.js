@@ -19,7 +19,7 @@ export const COMANDANTE = {
     this.cmd = {};
     for (const t of bandos()) {
       if (this.sinCmd?.[t]) continue; const gen = this.ejer?.[t]?.gen?.id ?? null, nivel = t === mio && id === 'recluta' ? 'veterano' : id;
-      this.cmd[t] = { t, S: estiloDe(t, gen), M: MANDOS[nivel] ?? MANDOS.veterano, vista: new Map(), parte: {}, plan: null, falla: {}, T: 0.5 + this.rnd(), mudo: 0, dijo: -99, T0: this.tickets[t], defiende: K?.defiende === t };
+      this.cmd[t] = { t, S: { ...estiloDe(t, gen), ...this.ajCmd?.[t] }, M: MANDOS[nivel] ?? MANDOS.veterano, vista: new Map(), parte: {}, plan: null, falla: {}, T: 0.5 + this.rnd(), mudo: 0, dijo: -99, T0: this.tickets[t], defiende: K?.defiende === t };
     }
   },
   _cmdPaso(dt) {
@@ -49,9 +49,9 @@ export const COMANDANTE = {
     const memo = 24 * C.M.ve; for (const [s, m] of V) if (now - m.t > memo) V.delete(s); else vistos++;
     const suyos = this.flags.filter((f) => f.owner === r).length, supone = suyos ? ((vivos - vistos) * 0.3) / suyos : 0;
     for (const f of this.flags) {
-      const P = (C.parte[f.id] ??= { f }); P.mio = P.el = P.viene = 0;
+      const P = (C.parte[f.id] ??= { f }); P.mio = P.el = P.viene = P.cerca = 0;
       for (const s of this.soldiers) if (s.alive && s.team === t && !(s.vehicle?.def.fly && !s.vehicle.ground)) { const d = dist(s.pos, f); if (d < 34) P.mio += s.vehicle?.pesado && !s.asiento ? 3 : 1; }
-      for (const m of V.values()) { const d = dist(m, f), k = m.k * (1 - (now - m.t) / (memo * 1.6)); if (d < 34) P.el += k; if (d < 62) P.viene += k; }
+      for (const m of V.values()) { const d = dist(m, f), k = m.k * (1 - (now - m.t) / (memo * 1.6)); if (d < 34) P.el += k; if (d < 46) P.cerca += k; if (d < 62) P.viene += k; }
       if (f.owner === r) P.el += supone;
     }
   },
@@ -66,87 +66,64 @@ export const COMANDANTE = {
     for (const q of this.squads) if (q.team === t && q.cmd && !Q.includes(q)) { q.cmd = null; q.espera = 0; }
     if (!Q.length) { C.plan = null; return this._cmdMotor(C, []); }
     const D = new Map(Q.map((q) => [q, this._cmdDonde(q, B)])), lejos = (q, f) => { const p = D.get(q); return Math.min(600, N.dist(f.id, p.x, p.z)); };
-    const F = this.flags, mias = F.filter((f) => f.owner === t), otras = F.filter((f) => f.owner !== t && !f.cerrado), dif = this.held[t] - this.held[r];
+    const F = this.flags, dif = this.held[t] - this.held[r];
     const T0r = this.cmd[r]?.T0 ?? C.T0, ventaja = this.tickets[t] / C.T0 - this.tickets[r] / T0r;
-    C.postura = dif >= 2 || (dif >= 1 && ventaja >= -0.06) ? 'sostiene' : dif < 0 && (ventaja < -0.14 || this.tickets[t] < C.T0 * 0.3) ? 'todo' : 'avanza';
+    C.postura = dif >= 3 && ventaja > -0.1 ? 'sostiene' : dif < 0 && (ventaja < -0.14 || this.tickets[t] < C.T0 * 0.3) ? 'todo' : 'avanza';
 
-    // ---- tareas, de la más urgente a la que menos: { f, n escuadrones, que }
-    const L = [], libre = [...Q]; let quedan = Q.length;
-    const pide = (f, n, que) => { n = Math.min(n, quedan); if (n > 0) { L.push({ f, n, que }); quedan -= n; } };
-    // lo propio que está por caer
-    const peligra = mias.map((f) => ({ f, P: C.parte[f.id] })).filter(({ f, P }) => f.contested || f.count[r] > 0 || P.viene > 2.2).sort((a, b) => b.P.viene - a.P.viene);
-    const tope = Math.max(1, Math.round(Q.length * (C.postura === 'todo' ? 0.25 : 0.45) * S.guarda)); let def = 0;
-    for (const { f, P } of peligra) {
-      const n = Math.min(3, Math.ceil((P.viene * S.guarda) / FICHA)), k = Math.min(n, tope - def); if (k <= 0) break;
-      if (P.viene > P.mio + Q.length * FICHA * 0.8 && C.postura !== 'sostiene') continue;                    // eso ya está perdido: no se tira gente
-      def += k; pide(f, k, 'defiende');
-    }
-    // puntos sin dueño ni gente que quedan más a mano propia que ajena
-    for (const f of otras.filter((f) => !f.owner && C.parte[f.id].el < 1.2 && N.dist(t, f.x, f.z) < N.dist(r, f.x, f.z) * 1.12).sort((a, b) => N.dist(t, a.x, a.z) - N.dist(t, b.x, b.z))) if (quedan > 1 || !L.length) pide(f, 1, 'toma');
-    // el ataque principal
-    let P = C.plan; const tomados = new Set(L.map((q) => q.f));
+    // ---- el ataque principal: sigue, o no salió y hay que buscar otro
+    let P = C.plan;
     if (P) {
-      const p = C.parte[P.f.id], en = now - P.t0; if (P.f.owner === t || P.f.cerrado) { P = null; }
+      const p = C.parte[P.f.id], en = now - P.t0; if (P.f.owner === t || P.f.cerrado || !P.sq.length) P = null;
       else {
         const caidos = P.sq.reduce((a, q) => a + q.members.filter((m) => !m.alive).length, 0), van = P.sq.reduce((a, q) => a + q.members.length, 0) || 1;
-        if (P.fase === 'asalto' && en > 16 && (en > S.terco * (P.f.prog && Math.abs(P.f.prog) < 0.85 ? 1.5 : 1) || (caidos > van * 0.72 && p.mio < p.el * 0.6))) { C.falla[P.f.id] = now + 38; this._cmdDice(C, 'cambia', P.f); P = null; }
+        if (P.fase === 'asalto' && en > 18 && Math.abs(P.f.prog) > 0.85 && (en > S.terco || (caidos > van * 0.72 && p.mio < p.el * 0.6))) { C.falla[P.f.id] = now + 30; this._cmdDice(C, 'cambia', P.f); P = null; }
       }
     }
-    if (quedan > 0 && (!P || tomados.has(P.f))) {
-      P = null; let b = null, bs = -1e9;
-      for (const f of otras) {
-        if (tomados.has(f)) continue; const p = C.parte[f.id]; let d = 0; for (const q of Q) d += lejos(q, f) / Q.length;
-        const s = (f.owner ? 32 : 24) - p.el * S.miedo + p.mio * 2.5 - d * 0.13 + (f.kind && f.kind === FACCIONES[t].prefiere ? 10 : 0) + (f.count[t] > 0 ? 12 : 0) - (C.falla[f.id] > now ? 34 : 0) - dist(f, B) * 0.05 + this.rnd() * 9;
-        if (s > bs) { bs = s; b = f; }
-      }
-      if (b) P = { f: b, fase: 'junta', t0: now, sq: [], amaga: this.rnd() < S.finta };
+    // ---- cuánto vale cada punto y cuántos escuadrones pide
+    const L = F.filter((f) => !f.cerrado || f.owner === t).map((f) => {
+      const p = C.parte[f.id], mio = f.owner === t, peligra = mio && (f.contested || f.count[r] > 0 || p.cerca - p.mio > 1.5); let v, pide;
+      if (peligra) { v = 46 + 8 * S.guarda + Math.min(p.viene, 8); pide = Math.min(3, Math.max(1, Math.ceil((p.viene - p.mio * 0.35) / FICHA))); }
+      else if (mio) { v = -25 + (C.postura === 'sostiene' ? 30 * S.guarda : 0) - dist(f, O) * 0.03; pide = 1; }
+      else { v = 60 + (f.owner ? 5 : 0) - p.el * S.miedo * 0.4 + (P?.f === f ? 40 * S.masa : 0) - (C.falla[f.id] > now ? 22 : 0); pide = Math.max(1, Math.ceil((p.el + 1) / FICHA)) + (P?.f === f ? 1 : 0); }
+      if (f.kind) v += f.kind === FACCIONES[t].prefiere ? 16 : 6;
+      return { f, v, pide, n: 0, sq: [], peligra, que: peligra ? 'defiende' : mio ? 'guarda' : 'toma' };
+    });
+    // ---- quién va adónde: de a uno, la mejor pareja que quede
+    const libre = [...Q], azar = (q, f) => { if (!(q.gustoT > now)) { q.gustoT = now + 25 + this.rnd() * 10; q.gusto = {}; } return (q.gusto[f.id] ??= this.rnd() * 14); };       // un gusto que dura: sin dudar a cada rato
+    while (libre.length && L.length) {
+      let bq = 0, bl = 0, bs = -1e9;
+      libre.forEach((q, i) => L.forEach((T, j) => { const s = T.v - lejos(q, T.f) * 0.22 - (T.n < T.pide ? T.n * 7 : (T.n - T.pide + 1) * (T.que === 'toma' ? 26 : 58)) + (q.cmd?.f === T.f ? S.fijo : 0) + azar(q, T.f); if (s > bs) { bs = s; bq = i; bl = j; } }));
+      const q = libre.splice(bq, 1)[0], T = L[bl], viejo = q.cmd; T.n++; T.sq.push(q);
+      if (viejo?.f !== T.f) { const k = this.rnd(); q.ruta = k < S.rodeo ? (this.rnd() < 0.5 ? 'n' : 's') : null; }
+      q.cmd = { f: T.f, que: T.que }; q.goal = T.f.id; q.until = now + 9 * C.M.ritmo; q.espera = 0;
     }
-    let suelto = null;
-    if (P && quedan > 0) {
-      const p = C.parte[P.f.id], quiere = C.postura === 'sostiene' ? 0.42 : C.postura === 'todo' ? 0.95 : S.masa, n = Math.max(Math.min(quedan, Math.ceil(p.el / FICHA)), Math.round(Q.length * quiere));
-      const antes = quedan; pide(P.f, Math.max(1, Math.min(n, quedan - (C.postura !== 'todo' && P.amaga && quedan > 2 ? 1 : 0))), 'plan'); if (quedan === antes) P = null;
-    }
-    // el resto: cuidar lo que está más expuesto, o probar suerte donde no hay nadie
-    const expuesta = mias.filter((f) => !tomados.has(f)).sort((a, b) => dist(a, O) - dist(b, O)), flojas = otras.filter((f) => f !== P?.f && !tomados.has(f)).sort((a, b) => C.parte[a.id].el - C.parte[b.id].el || dist(b, P?.f ?? b) - dist(a, P?.f ?? a));
-    while (quedan > 0) {
-      const cuida = expuesta.length && (C.postura === 'sostiene' || (S.guarda >= 1 && !flojas.length) || (P?.amaga ? !flojas.length : this._cmdDado(C, S.guarda * 0.5)));
-      if (cuida) pide(expuesta.shift(), 1, 'guarda'); else if (flojas.length) { suelto = flojas.shift(); pide(suelto, 1, 'suelto'); } else if (expuesta.length) pide(expuesta.shift(), 1, 'guarda'); else if (P) { L.find((q) => q.que === 'plan').n += quedan; quedan = 0; } else { pide(peligra[0]?.f ?? mias[0] ?? F[0], quedan, 'guarda'); }
-    }
-
-    // ---- quién va: el que está más cerca, y mejor si ya iba
-    const van = []; for (const q of L) for (let i = 0; i < q.n && libre.length; i++) {
-      let b = 0, bs = 1e9; libre.forEach((sq, j) => { const s = lejos(sq, q.f) - (sq.cmd?.f === q.f ? 45 : 0) - (sq.cmd?.f === q.f && sq.cmd.que === q.que ? 20 : 0) + (sq.cau && q.que === 'plan' ? 15 : 0); if (s < bs) { bs = s; b = j; } });
-      const sq = libre.splice(b, 1)[0], viejo = sq.cmd; if (q.que === 'plan') van.push(sq);
-      if (viejo?.f !== q.f) { const k = this.rnd(); sq.ruta = k < S.rodeo ? (this.rnd() < 0.5 ? 'n' : 's') : null; }
-      sq.cmd = { f: q.f, que: q.que }; sq.goal = q.f.id; sq.until = now + 9 * C.M.ritmo; if (q.que !== 'plan') sq.espera = 0;
-    }
-    // un plan nuevo contra un punto vacío no espera a nadie
+    const peligra = L.filter((T) => T.peligra).map((T) => ({ f: T.f, P: C.parte[T.f.id] })).sort((a, b) => b.P.viene - a.P.viene), def = peligra.length;
+    // el ataque principal es el que más gente se llevó
+    const A = L.filter((T) => T.que === 'toma' && T.n > 0).sort((a, b) => b.n + (b.f === P?.f ? 1.5 : 0) - a.n - (a.f === P?.f ? 1.5 : 0))[0];
+    if (!A) P = null; else if (P?.f !== A.f) P = { f: A.f, fase: 'nada', t0: now, sq: [] };
     if (P) {
-      const p = C.parte[P.f.id], nuevo = P !== C.plan; P.sq = van; if (nuevo && (p.el < 1.5 || van.length < 2 || S.junta < 1)) { P.fase = 'asalto'; }
-      if (nuevo && P.fase === 'junta') this._cmdDice(C, C.postura === 'todo' ? 'todo' : 'junta', P.f);
+      const p = C.parte[P.f.id], van = (P.sq = A.sq); A.que = 'plan'; for (const q of van) q.cmd.que = 'plan';
+      // junta: los que llegan primero esperan a los que vienen atrás, si hay con quién pelear y vienen cerca
+      if (P.fase === 'nada') { P.fase = van.length > 1 && p.el >= 2.5 && S.junta > 0 ? 'junta' : 'asalto'; P.t0 = now; if (P.fase === 'junta') this._cmdDice(C, C.postura === 'todo' ? 'todo' : 'junta', P.f); }
       if (P.fase === 'junta') {
-        let ya = 0, hay = 0; for (const q of van) for (const m of q.members) if (m.alive && !(m.vehicle && !m.vehicle.def.fija)) { hay++; if (N.dist(P.f.id, m.pos.x, m.pos.z) < LISTOS) ya++; }
-        const en = now - P.t0, pac = S.junta * C.M.junta + (P.amaga ? 5 : 0);
-        if (en > pac || (en > 3 && ya >= 4 && ya >= hay * 0.7 && !(P.amaga && en < 9)) || P.f.count[t] > 1) { P.fase = 'asalto'; P.t0 = now; P.va = true; }
-        for (const q of van) q.espera = P.fase === 'junta' ? CERCA : 0;
-      } else for (const q of van) q.espera = 0;
-      if (P.va) { P.va = false; for (const q of van) for (const m of q.members) if (m.alive && !m.vehicle) { m.cub = null; m.cubT = m.avanzaT = now + 7; } this._cmdDice(C, 'asalto', P.f); this.ctx.events.emit('war:plan', { team: t, que: 'asalto', f: P.f }); }
+        let ya = 0, atras = 0; for (const q of van) for (const m of q.members) if (m.alive && !(m.vehicle && !m.vehicle.def.fija)) { const d = N.dist(P.f.id, m.pos.x, m.pos.z); if (d < LISTOS) ya++; else if (d < LISTOS + 75) atras++; }
+        if (ya) P.t1 ??= now; if ((P.t1 && now - P.t1 > S.junta * C.M.junta) || (ya > 3 && atras < 2) || P.f.count[t] > 1 || now - P.t0 > 45) { P.fase = 'asalto'; P.t0 = now; P.va = true; } else for (const q of van) q.espera = CERCA;
+      }
+      if (P.va) { P.va = false; for (const q of van) for (const m of q.members) if (m.alive && !m.vehicle && S.empuje) { m.cub = null; m.cubT = m.avanzaT = now + S.empuje; } this._cmdDice(C, 'asalto', P.f); this.ctx.events.emit('war:plan', { team: t, que: 'asalto', f: P.f }); }
     }
     if (C.plan !== P) { C.plan = P; if (P) this.ctx.events.emit('war:plan', { team: t, que: 'plan', f: P.f }); }
     if (def && peligra[0] && C.parte[peligra[0].f.id].viene > 3.4 && peligra[0].f !== C.cuido) { C.cuido = peligra[0].f; this._cmdDice(C, 'defiende', C.cuido); } else if (!peligra.length) C.cuido = null;
-    C.tareas = L; this._cmdMotor(C, peligra);
+    C.tareas = L.filter((T) => T.n); this._cmdMotor(C, peligra);
   },
-  /** Un sí o no que no cambia a cada rato. */
-  _cmdDado(C, p) { if (this.time > (C.dadoT ?? 0)) { C.dadoT = this.time + 20; C.dado = this.rnd(); } return C.dado < p; },
 
   /** Tanques, exploradores y naves: con el ataque, o adonde estén por perder un punto. El último tanque pelea de lejos. */
   _cmdMotor(C, peligra) {
     const t = C.t, P = C.plan, J = this.ejer?.[t]?.vidas, urge = peligra.find(({ P: p }) => p.viene > 3)?.f; let i = 0;
     for (const v of this.vehicles) {
       if (v.bando !== t || v.def.fija || v.def.avion || v.kind === 'bestia') continue; const d = v.driver;
-      if (!v.alive || !d?.isBot || v.mando || d.squad.mando || (d.squad.mia && d.squad.orden.tipo !== 'libre') || !C.tareas) { v.meta = null; v.espera = 0; v.empuja = false; continue; }
+      if (C.S.motor === 0 || !v.alive || !d?.isBot || v.mando || d.squad.mando || (d.squad.mia && d.squad.orden.tipo !== 'libre') || !C.tareas) { v.meta = null; v.espera = 0; v.empuja = false; continue; }
       let f = null, asalta = false;
-      if (v.kind === 'explorador') f = (C.tareas.find((q) => q.que === 'toma') ?? C.tareas.find((q) => q.que === 'suelto') ?? C.tareas.find((q) => q.que === 'plan'))?.f;
+      if (v.kind === 'explorador') f = (C.tareas.find((q) => q.que === 'toma') ?? C.tareas.find((q) => q.que === 'plan'))?.f;
       else { const def = urge && (i++ % 2 === 1 || !P || dist(v.pos, urge) < dist(v.pos, P.f) * 0.6); f = def ? urge : P?.f; asalta = !def && P?.fase === 'asalto'; }
       if (!f) { v.meta = null; v.espera = 0; v.empuja = false; continue; }
       const ultimo = v.kind === 'tanque' && J && J.tanque <= C.S.cuida && C.postura !== 'todo';
@@ -187,6 +164,11 @@ export const COMANDANTE = {
     if (que === 'asalto' && C.dijoF !== f) return; const L = DICE[que], E = this.caudillos?.[C.t];
     C.dijo = this.time; C.dijoF = f; this.ctx.events.emit('war:radio', { quien: { name: E?.vivo ? E.C.n : 'Comando', team: C.t }, texto: L[(this.rnd() * L.length) | 0].replace('{x}', f.name), comando: true });
     this.audio.play?.('tonos', null, { level: 0.14, sube: que !== 'cambia', bus: 'ui' });
+  },
+  /** Qué le toca a un grupo que no tiene una orden del jugador. */
+  _cmdPalabras(g) {
+    const f = g.sq ? g.sq.cmd?.f : this.flagById[g.v.meta]; if (!f || !this.cmd?.[this.me.team]) return null; const t = this.me.team;
+    return f.owner === t ? `Cuida ${f.name}` : (g.sq?.espera ?? 0) > 0 ? `Se junta cerca de ${f.name}` : `Va a tomar ${f.name}`;
   },
   /** El plan del bando del jugador, para el mapa: { f, texto } o null. */
   planEnPalabras(t = this.me.team) {

@@ -2,9 +2,11 @@ import { GENERALES } from './generales.js';
 /**
  * COMANDANTES — cómo manda cada facción cuando decide la máquina, según su doctrina en el mod. Solo datos; quien los usa es battle/comandante.js.
  *   n, d     nombre y descripción de su manera
- *   masa     parte de la gente que va al ataque principal
+ *   masa     cuánto concentra en el ataque principal
  *   junta    segundos que espera a que lleguen todos antes de entrar
  *   guarda   cuánto le importa no perder lo que tiene
+ *   fijo     cuánto le cuesta cambiar de idea
+ *   empuje   segundos que corren sin cubrirse al entrar
  *   miedo    cuánto evita los puntos con mucha gente
  *   rodeo    con qué frecuencia entra por un costado
  *   finta    con qué frecuencia amaga por otro lado
@@ -12,7 +14,7 @@ import { GENERALES } from './generales.js';
  *   cuida    cuánto cuida los últimos tanques
  *   terco    segundos que insiste con un ataque que no sale
  */
-const BASE = { masa: 0.55, junta: 18, guarda: 1, miedo: 4.5, rodeo: 0.55, finta: 0.15, fuego: 1, cuida: 1, terco: 55 };
+const BASE = { masa: 0.55, junta: 18, guarda: 1, miedo: 4.5, rodeo: 0.55, finta: 0.15, fuego: 1, cuida: 1, terco: 55, fijo: 28, empuje: 5 };
 const E = (n, d, o) => ({ ...BASE, n, d, ...o });
 export const ESTILOS = {
   EFE: E('Monte adentro', 'Rodea y entra por donde hay menos gente', { rodeo: 0.95, miedo: 6 }),
