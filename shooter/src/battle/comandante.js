@@ -68,7 +68,7 @@ export const COMANDANTE = {
     const D = new Map(Q.map((q) => [q, this._cmdDonde(q, B)])), lejos = (q, f) => { const p = D.get(q); return Math.min(600, N.dist(f.id, p.x, p.z)); };
     const F = this.flags, dif = this.held[t] - this.held[r];
     const T0r = this.cmd[r]?.T0 ?? C.T0, ventaja = this.tickets[t] / C.T0 - this.tickets[r] / T0r;
-    C.postura = dif >= 3 && ventaja > -0.1 ? 'sostiene' : dif < 0 && (ventaja < -0.14 || this.tickets[t] < C.T0 * 0.3) ? 'todo' : 'avanza';
+    C.postura = dif >= S.sost && ventaja > -0.1 ? 'sostiene' : dif < 0 && (ventaja < -0.14 || this.tickets[t] < C.T0 * 0.3) ? 'todo' : 'avanza';
 
     // ---- el ataque principal: sigue, o no salió y hay que buscar otro
     let P = C.plan;
@@ -83,7 +83,9 @@ export const COMANDANTE = {
     const L = F.filter((f) => !f.cerrado || f.owner === t).map((f) => {
       const p = C.parte[f.id], mio = f.owner === t, peligra = mio && (f.contested || f.count[r] > 0 || p.cerca - p.mio > 1.5); let v, pide;
       if (peligra) { v = 46 + 8 * S.guarda + Math.min(p.viene, 8); pide = Math.min(3, Math.max(1, Math.ceil((p.viene - p.mio * 0.35) / FICHA))); }
-      else if (mio) { v = S.quieto + (C.postura === 'sostiene' ? 30 * S.guarda : 0) - dist(f, O) * 0.03; pide = 1; }
+      else if (mio) { // plantarse rinde más que atacar: con ventaja, la gente va a los puntos propios que dan al enemigo
+        const planta = C.postura === 'sostiene', frente = planta ? F.reduce((a, q) => (q.owner === t ? a : Math.min(a, dist(q, f))), 400) : 0;
+        v = S.quieto + (planta ? S.planta * S.guarda - frente * 0.18 : 0) - dist(f, O) * 0.03; pide = planta && S.planta > 50 && frente < 170 ? 2 : 1; }
       else { v = 60 + (f.owner ? 5 : 0) - p.el * S.miedo * 0.4 + (P?.f === f ? 40 * S.masa : 0) - (C.falla[f.id] > now ? 22 : 0); pide = Math.max(1, Math.ceil((p.el + 1) / FICHA)) + (P?.f === f ? 1 : 0); }
       if (f.kind) v += f.kind === FACCIONES[t].prefiere ? 16 : 6;
       return { f, v, pide, n: 0, sq: [], peligra, que: peligra ? 'defiende' : mio ? 'guarda' : 'toma' };
