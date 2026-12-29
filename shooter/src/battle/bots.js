@@ -277,7 +277,7 @@ export class Bot {
     } else if (atras) this.crouched = true;
     else {
       this._camino(goal, sq, dGoal); mx = _p.x; mz = _p.z;
-      if (dGoal > 16 || w.time < (this.avanzaT ?? 0)) { this.sprinting = true; speed = w.sis[this.team]?.marcha?.(this, 6.1) ?? 6.1; }
+      if (dGoal > 16 || w.time < (this.avanzaT ?? 0)) { const v = goal === 'yo' ? 8 : 6.1; this.sprinting = true; speed = w.sis[this.team]?.marcha?.(this, v) ?? v; }      // el que te sigue y se quedó atrás aprieta el paso
       if (J?.lento) { this.sprinting = false; speed = 3.1; }
     }
     if (llega) {
