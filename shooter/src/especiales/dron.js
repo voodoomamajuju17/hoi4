@@ -194,7 +194,7 @@ export class Dron {
     if (this.modo === 'cuidar') this._ataja();
     if (!T?.alive) { this.mira = 0; return; } if (this.modo === 'explorar' && !this.orden?.t) return;
     if (R.granada) { const tv = T.vel ?? _a.set(0, 0, 0); if (this.listo <= 0 && Math.hypot(T.pos.x + tv.x * 0.85 - this.c.x - this.vel.x * 0.4, T.pos.z + tv.z * 0.85 - this.c.z - this.vel.z * 0.4) < 1.7 && this.c.y > T.pos.y + 1.5) { this.listo = R.granada; w.launch({ kind: 'granada', pos: _v.copy(this.c).setY(this.c.y - 0.35), dir: _w.set(0, -1, 0), speed: 2, dmg: 105, r: 5.5, team: this.team, owner: o, from: this, grav: 14, fuse: 1.15, inherit: this.vel, how: R.n }); } return; }
-    if (R.pica) { if (this.listo <= 0 && !this.picada && !T.isVehicle && this.c.distanceTo(T.pos) < 32) { this.picada = { T, t: 0 }; if (w.seMira(this.c, 60)) w.suena('halcon', this.c, false, { maxDist: 70 }); } return; }
+    if (R.pica) { if (this.listo <= 0 && !this.picada && (!T.isVehicle || T.dron) && this.c.distanceTo(T.pos) < 32) { this.picada = { T, t: 0 }; if (w.seMira(this.c, 60)) w.suena('halcon', this.c, false, { maxDist: 70 }); } return; }
     if ((this.mira += dt) < 0.55 || this.cd > 0) return; const al = T.isVehicle && !T.dron && T.pesado; if (al && !this.orden) return;
     if (this.raf <= 0) this.raf = R.tres ? 6 : 4; this.raf--; const k = R.cad ?? 1; this.cd = this.raf > 0 ? 0.1 / k : (1.15 + w.rnd() * 0.35) / k; w.medio(T, _v); const sk = w.niveles[this.team], e = (o.isPlayer ? 0.02 : 0.014 + sk.sigma * 0.55) * (R.tres ? 1.1 : 1);
     this._boca(_a); _d.copy(_v).sub(_a); const l = _d.length() || 1; _d.multiplyScalar(1 / l); _d.x += r1() * e; _d.y += r1() * e; _d.z += r1() * e; _d.normalize();
@@ -218,7 +218,7 @@ export class Dron {
   /** Lo que hace además. */
   _oficio(dt, o) {
     const w = this.w, R = this.R;
-    if (R.trae && o.alive && !o.vehicle && (this.traeT -= dt) < 0) { this.traeT = R.trae; if (o.isPlayer) { if (w._dronTrae(o)) w.note('La Pardela te trajo munición', ''); } else { o.nadeCd = Math.min(o.nadeCd ?? 0, 1); o.rocketCd = Math.min(o.rocketCd ?? 0, 1); o.mag = Math.max(o.mag ?? 0, 30); o.reloadT = 0; } }
+    if (R.trae && o.alive && !o.vehicle && (this.traeT -= dt) < 0) { this.traeT = R.trae; if (o.isPlayer) { if (w._dronTrae(o)) w.note('La Pardela te trajo munición', ''); } else { o.nadeCd = Math.min(o.nadeCd ?? 0, 1); o.rocketCd = Math.min(o.rocketCd ?? 0, 1); o.mag = Math.max(o.mag ?? 0, o.cls === 'apoyo' ? 80 : o.cls === 'tirador' ? 5 : 30); o.reloadT = 0; } }
     if (R.suelda) {
       if ((this.suT = (this.suT ?? 0) - dt) < 0) { this.suT = 0.5; let b = null, bd = 13; for (const v of w.vehicles) if (v.alive && v.team === this.team && v.viva !== false && v.hp < v.def.hp * 0.995 && !(v.def.fly && v.alt > 3)) { const d = v.pos.distanceTo(this.c) - v.def.hz * 0.5; if (d < bd) { bd = d; b = v; } } this.arregla = b; if (b) { if (b !== this._ult) { this._ult = b; w.suena('arregla', b.pos, false, { level: 0.5, maxDist: 40 }); } } else this._ult = null; }
       const v = this.arregla; if (v?.alive) { const g = Math.min(v.def.hp - v.hp, R.suelda * dt); v.hp += g; this.sumaA = (this.sumaA ?? 0) + g; if (this.sumaA > 40) { this.sumaA -= 40; o.score += 8; } }
@@ -270,7 +270,7 @@ export const DRONERIA = {
     if (animate) this._dronRestos(dt); const V = this._dronVuelven; if (V?.length) for (const q of [...V]) { if ((q.t -= dt) > 0) continue; if (!q.o.alive || q.o.vehicle || q.o.suDron?.alive) { if (q.t < -40 || q.o.suDron?.alive) V.splice(V.indexOf(q), 1); continue; } V.splice(V.indexOf(q), 1); const d = (q.o.suDron = this._dronNace(q.o, q.fac, q.o.pos)); d.reemplazos = q.n; d.modo = q.modo; if (q.o.isPlayer) this.note('Llegó otro Ndege', ''); }
   },
   /** Un cargador para el arma y una granada. */
-  _dronTrae(m) { let ok = false; for (const st of this.weapons.states.values()) if (st.def.reserve && st.reserve < st.def.reserve) { st.reserve = Math.min(st.def.reserve, st.reserve + st.def.magSize); ok = true; } if (m.nades < 2) { m.nades++; ok = true; } return ok; },
+  _dronTrae(m) { let ok = false; for (const st of this.weapons.states.values()) if (st.def.reserve && st.reserve < st.def.reserve) { st.reserve = Math.min(st.def.reserve, st.reserve + st.def.magSize); ok = true; } if (m.nades < (m.nadesMax ?? 2)) { m.nades++; ok = true; } return ok; },
 
   /** El último que lastimó a `s`, si fue hace poco. */
   atacante(s) { const b = s.lastBy; return b?.alive && b.team !== s.team && this.time - (s.lastByT ?? -99) < 6 ? b : null; },

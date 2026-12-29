@@ -101,7 +101,7 @@ export default {
   def: { vel: 0.88, hipPos: [0.17, -0.25, -0.42], hipRot: [0.02, 0.2, -0.08], adsFov: 0.84, adsTime: 0.28, spreadHip: 1.8, spreadAds: 1, spreadMax: 4, recoil: { kickBack: 0.045, kickUp: 0.02, roll: 0.05, pitch: 0.012, freq: 6 } },
   mira: { tipo: 'cruz', carga: true, lejos: LEJOS },
   bot: {
-    de: 2, a: 33, busca: 46, veh: 1, drones: true, error: 0.025, quiere: (w, E, T) => !(T.isVehicle && !T.dron && !T.viva),
+    de: 2, a: 33, busca: 46, veh: 1, drones: true, error: 0.025, quiere: (w, E, T) => !(T.isVehicle && !T.dron && (!T.viva || T.torreta)),
     gatillo: (w, E, T, d, dt) => { const S = E.S; if (S.fin > 0 && !(S.pausa > 0)) S.pausa = 0.25 + w.rnd() * 0.7; if (E.cd > 0) return false; if ((S.pausa = (S.pausa ?? 0) - dt) > 0) return false; return true; },
   },
   sonidos: {

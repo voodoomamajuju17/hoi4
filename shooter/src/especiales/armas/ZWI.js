@@ -81,7 +81,7 @@ function pega(w, c, dt, animate) {
   const s = Math.sin(v.yaw), k = Math.cos(v.yaw), [x, y, z] = c.loc; c.p.set(v.pos.x + x * k + z * s, v.pos.y + y, v.pos.z - x * s + z * k); _d.copy(c.dm);
   if ((c.tq -= dt) <= 0) {
     c.tq = MUERDE / 6; const R = v.golpear((190 / 6) * 1.02 * c.k * c.sk * (v.def.fija ? 0.7 : 1), 'perfora', c.who, _d, _a.copy(c.p), N); if (v.def.fija && v.driver?.alive && c.q > 0.2) w.lastima(c.who, v.driver, 26 * c.k * c.sk, N, { punto: c.p, ignora: true });
-    if (!c.rueda && v.alive && v.mal && !v.def.fly && !v.def.fija && c.q > 0.35 && (R?.zona === 'oruga' || R?.zona === 'rueda' || (y < 1.05 && Math.abs(x) > (v.def.hx ?? 1) * 0.7))) { c.rueda = true; if (!(v.mal.oruga > 0)) v._rompe('oruga', Math.sign(x) || 1, c.who, _a.copy(c.p)); }
+    if (!c.rueda && v.alive && v.mal && !v.def.fly && !v.def.fija && !v.sola && v.kind !== 'bestia' && c.q > 0.35 && (R?.zona === 'oruga' || R?.zona === 'rueda' || (y < 1.05 && Math.abs(x) > (v.def.hx ?? 1) * 0.7))) { c.rueda = true; if (!(v.mal.oruga > 0)) v._rompe('oruga', Math.sign(x) || 1, c.who, _a.copy(c.p)); }
     if (c.mio) w.ctx.events.emit('war:hit', { vehicle: true, kill: !v.alive });
   }
   // dos abanicos de chispas, como una amoladora

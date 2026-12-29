@@ -177,7 +177,7 @@ export default {
   mira: { tipo: 'filo', calor: true, carga: true, lejos: 12 },
   bot: {
     de: 0, a: 50, busca: 54, veh: 1, drones: false, error: 0.03, gatillo: () => false,       // el golpe lo decide `piensa`
-    quiere: (w, E, T, d) => { const s = E.who; if (T.isVehicle && Math.abs(T.speed ?? 0) > 5 && d > 7) return false; return d < 3.2 || (s.hp > 30 && rumbo(w, E.S, s, T.pos.x, T.pos.z, _v)); },
+    quiere: (w, E, T, d) => { const s = E.who; if (T.torreta) return false; if (T.isVehicle && Math.abs(T.speed ?? 0) > 5 && d > 7) return false; return d < 3.2 || (s.hp > 30 && rumbo(w, E.S, s, T.pos.x, T.pos.z, _v)); },
   },
   sonidos: {
     katana_saca: [{ ruido: 'white', f: 2400, f1: 6200, q: 2.2, n: 0.7, a: 0.02, d: 0.26 }, { golpe: [[2210, 60, 0.6, 0.5], [3370, 70, 0.4, 0.4], [5120, 80, 0.2, 0.3]], t: 0.2, n: 7 }, { onda: 'sine', f: 180, f1: 612, n: 0.3, a: 0.1, d: 0.5, t: 0.22 }],
@@ -210,7 +210,7 @@ export default {
     if (!bot) {
       if (E.aprieta) { S.hold = 0.0001; S.listo = false; } if (E.gatillo && S.hold > 0) S.hold += dt;
       if (S.hold > 0.2 && !E.trabada && !S.zumba) { S.zumba = true; w.suena('katana_carga', E.boca, true, { level: 0.7 }); } if (S.hold >= 0.45 && !S.listo && !E.trabada) { S.listo = true; w.suena('katana_lista', E.boca, true); }
-      if (E.suelta) { S.pide = S.listo && !E.trabada ? 'estocada' : S.hold > 0 ? 'tajo' : null; S.pideT = 0.3; S.previo = Math.min(S.hold, T1); S.hold = 0; S.listo = S.zumba = false; }
+      if (E.suelta) { if (w.ctx.input.fire) S.pide = null; else { S.pide = S.listo && !E.trabada ? 'estocada' : S.hold > 0 ? 'tajo' : null; S.pideT = 0.3; S.previo = Math.min(S.hold, T1); } S.hold = 0; S.listo = S.zumba = false; }
       S.guardia = E.dos && !S.mov && !(S.hold > 0) && !E.trabada; E.carga = S.hold > 0.12 && !E.trabada ? clamp01(S.hold / 0.45) : 0;
     }
     if (S.pide && (!S.mov || (S.mov === 'vuelta' && S.t > 0.07)) && E.tiros > 0) {

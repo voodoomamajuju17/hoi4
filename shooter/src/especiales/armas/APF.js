@@ -36,7 +36,7 @@ const enArma = (w, E, p, out) => {
   const cam = w.ctx.camera, k = Math.tan((cam.fov * Math.PI) / 360) / Math.tan((w.ctx.viewCamera.fov * Math.PI) / 360); _q.copy(cam.quaternion).invert(); out.sub(cam.position).applyQuaternion(_q); out.x *= k; out.y *= k; return out.applyQuaternion(cam.quaternion).add(cam.position);
 };
 /** A un vehículo se le entra por el costado y bajo, a la altura de las orugas: más arriba está la torre, que siempre da la cara. */
-const deTierra = (t) => !!t?.isVehicle && !t.dron && !t.def.fly, flanco = (w, t, out) => { w.medio(t, out); if (deTierra(t)) out.y = t.pos.y + t.def.hy * BAJO; return out; };
+const deTierra = (t) => !!t?.isVehicle && !t.dron && !t.torreta && !t.def.fly, flanco = (w, t, out) => { w.medio(t, out); if (deTierra(t)) out.y = t.pos.y + t.def.hy * BAJO; return out; };
 /** El punto que se está mirando. Si la mira roza un vehículo, el medio del vehículo: así entran por los costados y no por la trompa. */
 const mirado = (w, E, out) => { const V = w.enCono(E.ojo, E.mira, ALCANCE, 1.3, E.team, { solo: (t) => t.isVehicle && !t.dron })[0]; if (V) { flanco(w, V.t, out); return V.t; } const T = w.toca(E.ojo, E.mira, ALCANCE, E.team); out.copy(T.punto); if (deTierra(T.t)) { flanco(w, T.t, out); out.y += T.t.def.hy * 0.4; } else if (T.t && !T.t.isVehicle) w.medio(T.t, out); return T.t; };
 /** Al jugador, en los últimos metros ya no lo sigue: si corre, se salva. El bot los lleva con su mira, a la distancia de su blanco. Si lo pierde de vista o mira para otro lado, van al último lugar donde lo tuvo. */
@@ -59,7 +59,7 @@ const larga = (w, E, h, animate) => {
   const via = (a) => w.phys.lineOfSight(a, _b.copy(m.P).lerp(a, 0.12), w.phys.MASK.WORLD); enArma(w, E, E.F.puntos.bocas[h], m.p); if (!w.phys.lineOfSight(E.ojo, m.p, w.phys.MASK.WORLD) || (!via(m.p) && via(E.ojo))) { m.p.copy(E.ojo).addScaledVector(E.mira, 0.25); m.p.y -= 0.1; } m.o.copy(m.p);
   const dx = m.P.x - m.o.x, dz = m.P.z - m.o.z, L = Math.hypot(dx, dz) || 1; m.tanque = deTierra(T) && !m.T; m.vm = m.tanque ? VEL * clamp(0.5 + L / 70, 0.55, 1) : VEL; m.pico = m.tanque ? clamp(L * 0.24, 2.5, 4) : clamp(L * 0.28, 3.5, 10); m.A = cabe(w, m.o, m.P, (-dz / L) * s, (dx / L) * s, L, m.pico, m.tanque ? 0.45 : 0.2) * (m.T ? 0.55 : 1); m.s = s;
   m.d.copy(E.mira); m.d.x += (-dz / L) * s * (m.tanque ? 1.1 : 0.3) * Math.min(1, m.A / 4); m.d.z += (dx / L) * s * (m.tanque ? 1.1 : 0.3) * Math.min(1, m.A / 4); m.d.y += 0.14; m.d.normalize();
-  S.carg[h] = 0; S.sale[h] = 1; S.golpe = 1; S.quieto = 0; E.gasta(1); w.seOye(E, 95); w.patea(E, { sube: 0.012, lado: s * 0.007, rola: s * 0.03, golpe: 0.7, abre: 1, sacude: 0.32 });
+  S.carg[h] = 0; if (S.van) S.van = S.van.filter((q) => q !== h); S.sale[h] = 1; S.golpe = 1; S.quieto = 0; E.gasta(1); w.seOye(E, 95); w.patea(E, { sube: 0.012, lado: s * 0.007, rola: s * 0.03, golpe: 0.7, abre: 1, sacude: 0.32 });
   if (m.T?.isPlayer || T?.isPlayer || T?.driver?.isPlayer || m.T?.driver?.isPlayer) { w.sound('fijado', null); if (w.time - A.aviso > 5) { A.aviso = w.time; w.note('Te embisten por los dos costados: movete', ''); } }
   if (animate) {
     m.g = A.G.pop() ?? malla(w); m.g.position.copy(m.p); m.g.quaternion.setFromUnitVectors(FRENTE, m.d); w.group.add(m.g); A.H ??= new Estelas(w, HUMO); m.e = -1; w.suena(S.par === 2 && h === 0 ? 'nyati_dos' : S.par === 2 ? 'nyati_sopla' : 'nyati_uno' + h, E.boca, E.mio, { level: 1, maxDist: 260 });

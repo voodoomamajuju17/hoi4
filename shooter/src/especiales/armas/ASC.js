@@ -123,7 +123,7 @@ export default {
   n: N, d: 'Fija hasta ocho enemigos y les larga un cohetito a cada uno, por arriba de la cobertura.', como: 'Mantené el gatillo y pasales la mira por encima: cada tic es uno fijado. Soltá y salen todos.', tiros: 72, unidad: 'cohetitos',
   def: { vel: 0.86, hipPos: [0.17, -0.235, -0.3], hipRot: [-0.02, 0.1, -0.06], adsFov: 0.86, adsTime: 0.36, recoil: { kickBack: 0.03, kickUp: 0.006, roll: 0.03, pitch: 0.004 } },
   mira: { tipo: 'guia', carga: true, get r() { return conoPx; } },
-  bot: { de: 9, a: 75, busca: 110, veh: 1, drones: true, aire: true, error: 0.012,
+  bot: { de: 9, a: 75, busca: 110, veh: 1, drones: true, aire: true, error: 0.012, quiere: (w, E, T) => !T.def?.avion && !T.senuelo && !(T.torreta && !T.dron),       // lo que no se puede fijar, al fusil
     /** El bot aprieta, junta de cuatro a ocho y suelta (cinco si es para uno solo). */
     gatillo(w, E, T, d, dt) { const S = E.S; if (E.cd > 0 || S.cola?.length) { S.junta = 0; S.bt = 0.15 + w.rnd() * 0.35; return false; } if ((S.bt -= dt) > 0) return false; S.junta ||= 4 + ((w.rnd() * 5) | 0); S.apT = (S.apT ?? 0) + dt; const n = S.F?.length ?? 0; if (n >= Math.min(S.junta, E.tiros) || (n > 4 && S.F.every((f) => f.t === S.F[0].t)) || (S.apT > 1.9 && n > 1)) { S.apT = 0; S.bt = 0.4; return false; } return true; } },
   sonidos: { ...SON,

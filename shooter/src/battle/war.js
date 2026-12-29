@@ -517,7 +517,7 @@ export class WarSystem {
     _o.copy(pos); _o.y += 0.35;
     for (const s of this.soldiers) if (s.isBot && s.alive && !s.vehicle && s.team !== team) { const d = s.pos.distanceTo(pos); if (d < r * 2.2) { s.supr = Math.min(1, s.supr + 0.8 * (1 - d / (r * 2.4)) * gente(s.team).temple); s.alerta(owner?.pos ?? pos, 0.5); } }
     for (const s of this.soldiers) {
-      if (!s.alive || (s.vehicle && !s.vehicle.def.fija) || (s.team === team && s !== owner)) continue;
+      if (!s.alive || (s.vehicle && !s.vehicle.def.fija) || (s.team === team && (s !== owner || o.salvo))) continue;
       _w.copy(s.pos); _w.y += 1;
       const d = _w.distanceTo(pos);
       if (d > r * 1.15) continue;
@@ -527,7 +527,7 @@ export class WarSystem {
     if (o.vehicleBoom) return;
     for (const d of [...this.drones]) if (d.alive && d.team !== team && d !== o.direct) { const l = d.c.distanceTo(pos); if (l < r * 1.1) d.golpear(dmg * 0.8 * (1 - l / (r * 1.25)), 'onda', owner); }
     for (const v of this.vehicles) {
-      if (!v.alive || v === o.direct || (v.team === team && v.driver !== owner)) continue;
+      if (!v.alive || v === o.direct || (v.team === team && (v.driver !== owner || o.salvo))) continue;
       const d = v.lejos?.(pos) ?? Math.max(0, v.pos.distanceTo(pos) - v.def.hz * 0.8); if (v.fuera) continue;
       if (d < r) { const k = (1 - d / r) * (dmg > 280 ? 0.8 : 0.55) * v.def.armor.blast; v.golpear(dmg * k * (v.team === team ? 0.3 : 1), 'onda', owner, null, pos); if (owner?.isPlayer && v.team !== team) this.ctx.events.emit('war:hit', { vehicle: true }); }
     }
@@ -723,7 +723,7 @@ export class WarSystem {
         if (p.efecto && this._efectoGranada(p)) continue;
         if (p.racimo) this.racimo(p.pos, p.racimo, p.team, p.owner);
         const [h0, tipo] = PROY[p.kind], how = p.how ?? h0;
-        this.explode(p.pos.clone(), p.r, p.onda ?? Math.min(p.dmg, p.kind === 'bomba' ? 330 : 260), p.owner, p.team, { direct, how, tipo });
+        this.explode(p.pos.clone(), p.r, p.onda ?? Math.min(p.dmg, p.kind === 'bomba' ? 330 : 260), p.owner, p.team, { direct, how, tipo, salvo: !!p.from?.dron });
       }
     }
   }

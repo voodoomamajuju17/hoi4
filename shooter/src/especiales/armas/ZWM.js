@@ -161,6 +161,7 @@ export default {
 
   paso(w, E, dt, animate) {
     const S = E.S, s = E.who; S.f ??= 0; S.luz ??= 0; S.n = E.tic(dt, 5, 'viv') ? vivas(w, s) : S.n ?? 0;
+    if (S.cono && !E.mio && !E.g?.visible) { S.cono.visible = false; S.luz = 0; }      // guardó la linterna: el haz no queda en el aire
     if (E.aprieta && E.cd <= 0 && !(S.abre > 0) && E.tiros > 0) {
       if (vivas(w, s) + 4 > MAX) { if (E.mio) { w.suena('dryfire', null, true); S.av = 1.2; } }
       else { S.abre = ABRE + 0.62; S.listo = false; w.suena('espejo_abre', s.pos, E.mio, { level: 0.8, maxDist: 30 }); }

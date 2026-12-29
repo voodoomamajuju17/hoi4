@@ -86,7 +86,7 @@ export default {
   mira: { tipo: 'filo', lejos: 6, carga: true },
   bot: {
     de: 0, a: 50, busca: 54, veh: 1, error: 0.04,
-    quiere: (w, E, T, d) => { const s = E.who; if (T.isVehicle && Math.abs(T.speed ?? 0) > 5 && d > 7) return false; return d < 3.2 || (s.hp > 30 && rumbo(w, E.S, s, T.pos.x, T.pos.z, _v)); },
+    quiere: (w, E, T, d) => { const s = E.who; if (T.torreta) return false; if (T.isVehicle && Math.abs(T.speed ?? 0) > 5 && d > 7) return false; return d < 3.2 || (s.hp > 30 && rumbo(w, E.S, s, T.pos.x, T.pos.z, _v)); },
     gatillo: (w, E, T, d) => (E.S.cerca ?? d) < (T.isVehicle ? 2.4 : 6.2),
   },
   sonidos: {

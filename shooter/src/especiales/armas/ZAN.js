@@ -118,7 +118,7 @@ export default {
       if (p.team === E.team || p.mudo || p.hecho || p.t < 0.05) continue; _d.copy(E.boca).sub(p.pos); const l = _d.length(); if (l > LEJOS + 2) continue;
       if (l > 1.6 && -_d.dot(E.mira) / l < 0.8) continue; algo = true;
       if (l < 1.25 || l < p.vel.length() * dt * 1.2) { p.mudo = p.atajada = true; p.fuse = 0; E.carga = Math.min(1, E.carga + 0.3); S.golpe = 1.2; w.suena('iman_pega', E.boca, E.mio); w.patea(E, { golpe: 0.4, rola: 0.03, sacude: 0.12 }); if (E.mio) { w.note('Atajada', '+25'); s.score += 25; } if (w.seMira(E.boca, 90)) w._chispas(E.boca, E.mira, 10, 8); continue; }
-      const sp = Math.max(17, Math.min(p.vel.length(), 34)); p.grav = 0; p.sigue = null; p.hilo = false; p.fuse = Math.max(p.fuse, p.t + 0.35); _d.multiplyScalar(1 / l); p.vel.multiplyScalar(1 / (p.vel.length() || 1)).lerp(_d, 1 - Math.exp(-(9 + 30 / l) * dt)).normalize().multiplyScalar(sp); if (E.tic(dt, 40, 'pp') && w.seMira(p.pos, 90)) w.destello(p.pos, { s: 0.09, vida: 0.2, k: 10, c: NARANJA });
+      const sp = Math.max(17, Math.min(p.vel.length(), 34)); p.sigue = null; p.hilo = false; p.fuse = Math.max(p.fuse, p.t + 0.35); _d.multiplyScalar(1 / l); p.vel.multiplyScalar(1 / (p.vel.length() || 1)).lerp(_d, 1 - Math.exp(-(9 + 30 / l) * dt)).normalize().multiplyScalar(sp); if (E.tic(dt, 40, 'pp') && w.seMira(p.pos, 90)) w.destello(p.pos, { s: 0.09, vida: 0.2, k: 10, c: NARANJA });
     }
     if (!algo && !S.vis?.length) E.carga = Math.min(1, E.carga + 0.1 * dt * S.k); else if (!algo) E.carga = Math.min(1, E.carga + 0.05 * dt);
   },

@@ -46,7 +46,7 @@ function rompe(w, E, v) {
 }
 /** El bot que lo lleva busca primero vehículos: es para eso. Se le cambia el modo de elegir mientras lo tiene en la mano. */
 function elige(w, E) {
-  const s = E.who, B = E.A.bot; let b = null, bd = 1e9; if (s.vehicle || E.tiros < 3) return null;
+  const s = E.who, B = E.A.bot; let b = null, bd = 1e9; if (s.vehicle || E.tiros < 3 || E.S.junta) return null;
   for (const v of w.vehicles) { if (!v.alive || v.team === s.team || !v.viva || v.fuera || v.def.fija || (v.def.fly && v.alt > 25)) continue; const d = v.pos.distanceTo(s.pos); if (d < B.de + 3 || d > B.a * 0.95) continue; const k = d * (v.pesado ? 0.5 : 0.85) * (v === s.target ? 0.6 : 1); if (k < bd) { bd = k; b = v; } }
   if (!b || (s.target && !s.target.isVehicle && s.target.alive && s.lostT < 0.3 && s.pos.distanceTo(s.target.pos) < 11)) return null; return s._sees(s.eye(_d), b, null) ? b : null;
 }

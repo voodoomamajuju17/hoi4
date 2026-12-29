@@ -46,9 +46,9 @@ export const ESPECIALES = {
     for (const t of dos) if (this._espHay(t)) { const g = this._espGeos(t)[0]; this.weapons.ponEspecial('esp_' + t, ESPECIAL[t], FORMAS[t].arma, g, this._espMat(t)); }
   },
   _espSuelta() {
-    for (const c of this.cajas ?? []) this._espBorra(c, true); for (const E of this.manos ?? []) this._espGuarda(E); for (const d of [...(this.drones ?? [])]) d.quita();
+    for (const c of [...(this.cajas ?? [])]) this._espBorra(c, true); for (const E of this.manos ?? []) this._espGuarda(E); for (const d of [...(this.drones ?? [])]) d.quita();
     // el reloj vuelve a cero en cada batalla: lo del jugador que vencía a una hora quedaría pegado
-    for (const s of this.soldiers) { s.esp = s.suDron = s.emp = null; } if (this.me) { const m = this.me; m.esp = m.suDron = m.emp = m.lastBy = null; m.lastByT = -99; for (const k of ['aturT', 'frenaT', 'lodoT', 'clavT', 'rotaT', 'venT', 'spotted', 'velado']) m[k] = 0; } this._dronV = 0; this.dronApunta = this._dronMirado = null;
+    for (const s of this.soldiers) { s.esp = s.suDron = s.emp = null; } if (this.me) { const m = this.me; m.esp = m.suDron = m.emp = m.lastBy = null; m.lastByT = -99; for (const k of ['aturT', 'frenaT', 'lodoT', 'clavT', 'rotaT', 'venT', 'tiroT', 'corrT', 'spotted', 'velado']) m[k] = 0; } this._dronV = this._wz = this._flT = 0; this._nadeT = -9; this.dronApunta = this._dronMirado = null;
     for (const r of this._restosD ?? []) r.o.removeFromParent(); for (const q of this._vacios ?? []) { sueltaTela(q.g); q.g.removeFromParent(); } this._restosD = []; this._vacios = []; this._dronVuelven = [];
     this.cajas = []; this.manos = []; this.drones = []; this.esp = null; this.cercaE = null; this._cintas?.limpia(); this._bucles?.barre(true); this.weapons?.soltarEspecial?.(true);
   },
@@ -124,7 +124,7 @@ export const ESPECIALES = {
       else { if (E) { s.esp = null; this._espGuarda(E); this.manos.splice(this.manos.indexOf(E), 1); if (E.tiros > E.max * 0.06) this._espDeja('arma', E.fac, this._espAlPiso(s, 0.9), { suelta: true, tiros: E.tiros, memo: E.A.memo?.(E) }); }
       this._espDa(s, c.fac, c.tiros, c.memo); }
     }
-    s.score += 40; if (robada && !c.suelta) s.score += 40; this.suena(c.k === 'dron' ? 'dron_nace' : 'agarra', s.pos, s.isPlayer, { level: 0.9, maxDist: 40 });
+    if (!c.suelta) s.score += robada ? 80 : 40; this.suena(c.k === 'dron' ? 'dron_nace' : 'agarra', s.pos, s.isPlayer, { level: 0.9, maxDist: 40 });
     this._espBorra(c); this.ctx.events.emit('war:cajon', { tipo: 'agarra', c, quien: s, robada }); return true;
   },
   /** Le pone un arma especial en la mano, venga de donde venga. */
@@ -202,6 +202,7 @@ export const ESPECIALES = {
         const T = this.toca(E.ojo, E.mira, A.mira?.lejos ?? 200, s.team); E.punto.copy(T.punto); E.dist = T.dist; E.sobre = T.t; E.dir.copy(E.punto).sub(E.boca); if (E.dir.lengthSq() < 0.6 || E.dir.dot(E.mira) <= 0) E.dir.copy(E.mira); else E.dir.normalize();
       }
     } else {
+      if (E.blanco && !E.blanco.alive) E.blanco = null; if (E.S.presa && !E.S.presa.alive) E.S.presa = null;       // el muerto no se persigue cuando reaparece
       E.enMano = s.alive && !s.vehicle && E.usa && !(s.tira > 0) && !(s.curaT > 0); if (!E.enMano) E.tira = false; E.gatillo = E.enMano && E.tira; E.tira = false; E.dos = false;
       s.eye(E.ojo); const e = E.er; if ((e.t -= dt) < 0) { e.t = 0.25 + this.rnd() * 0.3; const g = () => (this.rnd() + this.rnd() + this.rnd() - 1.5) * 1.2; e.tx = g(); e.ty = g() * 0.7; } e.x = damp(e.x, e.tx, 6, dt); e.y = damp(e.y, e.ty, 6, dt);
       if (E.blanco?.alive && s.lostT < 1.5) { E.mira.copy(s.aim).sub(E.ojo).normalize(); const p = E.err ?? 0.03, rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw); E.mira.x += rx * e.x * p; E.mira.z += rz * e.x * p; E.mira.y += e.y * p; E.mira.normalize(); } else E.mira.set(-Math.sin(s.yaw) * Math.cos(s.aimPitch), Math.sin(s.aimPitch), -Math.cos(s.yaw) * Math.cos(s.aimPitch));
@@ -236,7 +237,7 @@ export const ESPECIALES = {
   },
 
   /** ¿Tiene que acercarse para que el arma sirva? */
-  _espVa(s, T, dT) { const B = s.esp.A.bot; if (!B.busca || dT > B.busca || dT < B.a * 0.75 || (T.isVehicle && (!B.veh || T.dron)) || s.hp < 30 || s.esp.tiros <= 0) return false; return this.world.nav.clear(s.pos.x, s.pos.z, T.pos.x, T.pos.z); },
+  _espVa(s, T, dT) { const B = s.esp.A.bot; if (!B.busca || dT > B.busca || dT < B.a * 0.75 || (T.isVehicle && (!B.veh || T.dron)) || s.hp < 30 || s.esp.tiros <= 0) return false; const l = dT || 1; if (this._hayFuego(s, (T.pos.x - s.pos.x) / l, (T.pos.z - s.pos.z) / l)) return false; return this.world.nav.clear(s.pos.x, s.pos.z, T.pos.x, T.pos.z); },
 
   /* ------------------------------------------------------------ jugador */
 
