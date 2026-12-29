@@ -9,17 +9,17 @@ import { P as TILE } from '../fx/atlas.js';
  */
 export const MUNI = {
   tanque: [
-    { n: 'Perforante', uso: 'contra blindados', dmg: 450, onda: 90, r: 2.8, speed: 185, grav: 4 },
-    { n: 'Explosiva', uso: 'contra infantería y casas', dmg: 270, onda: 260, r: 7.6, speed: 135, grav: 6 },
-    { n: 'Metralla', uso: 'a menos de 60 m', perdigones: 14, dmg: 30, r: 0, abre: 0.05, alcance: 75, cd: 2.4 },
+    { n: 'Perforante', uso: 'contra blindados', dmg: 490, onda: 105, r: 3, speed: 185, grav: 4 },
+    { n: 'Explosiva', uso: 'contra infantería y casas', dmg: 295, onda: 285, r: 8.2, speed: 135, grav: 6 },
+    { n: 'Metralla', uso: 'a menos de 60 m', perdigones: 14, dmg: 34, r: 0, abre: 0.05, alcance: 75, cd: 2.4 },
   ],
   nave: [
     { n: 'Cohetes explosivos', uso: 'contra infantería', dmg: 150, onda: 150, r: 5.4 },
     { n: 'Cohetes perforantes', uso: 'contra blindados', dmg: 235, onda: 45, r: 2.2, speed: 140 },
   ],
   avion: {
-    bombas: [{ n: 'Bomba explosiva', uso: 'un solo cráter grande', dmg: 330, r: 9.5 }, { n: 'Bomba de racimo', uso: 'siembra diez bombitas', dmg: 90, r: 4, racimo: 10 }],
-    misiles: [{ n: 'Misil guiado', uso: 'sigue al blanco marcado', dmg: 235, r: 6, guia: true }, { n: 'Misil de fragmentación', uso: 'recto, contra infantería', dmg: 130, onda: 230, r: 9 }],
+    bombas: [{ n: 'Bomba explosiva', uso: 'un solo cráter grande', dmg: 480, r: 11.5 }, { n: 'Bomba de racimo', uso: 'siembra catorce bombitas', dmg: 110, r: 4.5, racimo: 14 }],
+    misiles: [{ n: 'Misil guiado', uso: 'sigue al blanco marcado', dmg: 350, r: 6.5, guia: true }, { n: 'Misil de fragmentación', uso: 'recto, contra infantería', dmg: 200, onda: 320, r: 11 }],
   },
   obus: [{ n: 'Explosiva', uso: 'daño en área', dmg: 250, r: 9.5 }, { n: 'Humo', uso: 'tapa la vista 20 s', humo: 11, dmg: 10, r: 2 }],
   aa: [{ n: 'Proximidad', uso: 'estalla cerca de aeronaves', prox: true }, { n: 'Perforante', uso: 'contra vehículos de tierra', k: 2.1 }],

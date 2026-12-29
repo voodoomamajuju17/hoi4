@@ -7,7 +7,7 @@ import { FACCIONES } from '../facciones/index.js';
  * viajan y bajan cerca de donde hay pelea. El jugador cambia de puesto con 1 a 4 y los bots completan los que sobran.
  */
 export const PUESTOS = {
-  tanque: [{ n: 'Conductor' }, { n: 'Ametralladora', arma: { dmg: 22, rpm: 600, spread: 0.009, calor: 0.026, pmin: -0.3, pmax: 0.85, gira: 5 } }],
+  tanque: [{ n: 'Conductor' }, { n: 'Ametralladora', arma: { dmg: 24, rpm: 620, spread: 0.009, calor: 0.025, pmin: -0.3, pmax: 0.85, gira: 5 } }],
   explorador: [{ n: 'Conductor' }, { n: 'Torreta', arma: { dmg: 24, rpm: 700, spread: 0.009, torreta: true, pmin: -0.2, pmax: 0.5 } }, { n: 'Acompañante' }, { n: 'Acompañante' }],
   nave: [{ n: 'Piloto' }, { n: 'Artillero', arma: { dmg: 22, rpm: 640, spread: 0.01, calor: 0.022, pmin: -1.35, pmax: 0.12, gira: 4 } }, { n: 'Acompañante' }, { n: 'Acompañante' }],
 };

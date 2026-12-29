@@ -30,6 +30,9 @@ export const BOT_GUNS = {
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _p = { x: 0, z: 0 }, _F = {};
 
+/** Cuántos del mismo bando tiene cerca. */
+const junto = (w, q) => { let n = 0; for (const s of w.soldiers) if (s !== q && s.alive && s.team === q.team && Math.hypot(s.pos.x - q.pos.x, s.pos.z - q.pos.z) < 10) n++; return n; };
+
 export class Bot {
   constructor(war, team, cls, name, squad) {
     this.war = war; this.team = team; this.cls = cls; this.name = name; this.squad = squad;
@@ -149,7 +152,7 @@ export class Bot {
     }
     if (!veh && w.sab) for (const v of w.manaBlancos(this.team) ?? []) { const d = v.boca.distanceTo(from); if (v.alive && d < 22) cand.push([d * (v === this.target ? 0.8 : 1.15), v]); }
     // desde el avión conviene lo que está adelante y a distancia de pasada, no lo más cercano
-    if (veh?.def.avion) for (const c of cand) { const q = c[1], dx = q.pos.x - from.x, dz = q.pos.z - from.z, off = Math.abs(angDiff(Math.atan2(-dx, -dz), fwdYaw)), aire = q.def?.fly; c[0] = (Math.abs(Math.hypot(dx, dz) - (aire ? 90 : 165)) * 0.5 + 40) * (1 + off * 2.2) * (q === this.target ? 0.55 : 1) * (q.def?.avion ? 1.15 : q.isVehicle ? 0.8 : 1); }
+    if (veh?.def.avion) for (const c of cand) { const q = c[1], dx = q.pos.x - from.x, dz = q.pos.z - from.z, off = Math.abs(angDiff(Math.atan2(-dx, -dz), fwdYaw)), aire = q.def?.fly; c[0] = (Math.abs(Math.hypot(dx, dz) - (aire ? 90 : 165)) * 0.5 + 40) * (1 + off * 2.2) * (q === this.target ? 0.55 : 1) * (q.def?.avion ? 1.15 : q.isVehicle ? (q.pesado ? 0.62 : 0.8) : 1 - 0.09 * Math.min(4, junto(w, q))); }
     cand.sort((a, b) => a[0] - b[0]);
     let found = null;
     for (let i = 0; i < Math.min(cand.length, 3); i++) {

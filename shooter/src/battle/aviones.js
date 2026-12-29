@@ -119,7 +119,7 @@ export class Avion extends Vehicle {
       this.cdMg = 60 / D.mg.rpm; this._mgN = (this._mgN ?? 0) + 1;
       this.muzzle(_a); this._mira(_a, _b); const s = D.mg.spread + (yo ? 0 : 0.008);
       _b.x += (Math.random() - 0.5) * 2 * s; _b.y += (Math.random() - 0.5) * 2 * s; _b.z += (Math.random() - 0.5) * 2 * s; _b.normalize();
-      war.bullet({ origin: _a, dir: _b, dmg: D.mg.dmg, range: 330, shooter: this.driver, team: this.team, cannon: true, skip: this, weapon: 'Cañones del ' + this.name, vehicle: this, tracer: true, metralla: 2.2 });
+      war.bullet({ origin: _a, dir: _b, dmg: D.mg.dmg, range: 330, shooter: this.driver, team: this.team, cannon: true, skip: this, weapon: 'Cañones del ' + this.name, vehicle: this, tracer: true, metralla: 3.1 });
       war.boca('avion', _a, _b, this); war.sound('avion', _a, yo);
     }
     if (c.alt && this.cdShell <= 0 && this.mag > 0 && this.driver) {
@@ -174,7 +174,7 @@ export function pilotear(bot, dt, v, c, T, sk, over) {
   else if (O) {
     const lead = aire ? d / 420 : 0.12, px = dx + O.vel.x * lead, pz = dz + O.vel.z * lead, py = ty + O.vel.y * lead - v.pos.y, L = Math.hypot(px, pz);
     if (w.time > (bot.muT ?? 0)) { bot.muT = w.time + 6; v.cambiaMuni(O.isVehicle ? 0 : 1); }
-    const bombardea = v.bombardea && !aire && v.mag > 0 && (O.isVehicle || bot.stand > 1.1), veo = bot.lostT < 1;
+    const bombardea = v.bombardea && !aire && v.mag > 0 && (O.isVehicle || w.time > (bot.bomT ?? 0)), veo = bot.lostT < 1;
     c.aimYaw = Math.atan2(-px, -pz); c.aimPitch = Math.atan2(py, L);
     if (bombardea) c.aimPitch = clamp((44 - v.alt) * 0.025, -0.3, 0.3);                       // pasada nivelada por encima
     else if (!aire && L > 215) c.aimPitch = clamp((58 - v.alt) * 0.02, -0.25, 0.3);
@@ -184,7 +184,8 @@ export function pilotear(bot, dt, v, c, T, sk, over) {
     const e = Math.hypot(angDiff(Math.atan2(-px, -pz), v.yaw), Math.atan2(py, L) - v.pitch);
     c.fire = veo && e < 0.11 && L < 230 && Math.sin(w.time * 3 + bot.stand * 9) > -0.8;
     if (bombardea) c.alt = !!v.impacto && Math.hypot(v.impacto.x - tx - O.vel.x * v.caeBomba, v.impacto.z - tz - O.vel.z * v.caeBomba) < 6 + sk.sigma * 90 && w.rnd() < dt * 9;
-    else if (!v.bombardea) c.alt = !!v.fijado && v.fijado.team !== bot.team && v.fijando > 0.8 && L < 230 && w.rnd() < dt * 1.8;
+    else if (!v.bombardea) c.alt = (!O.isVehicle && !aire ? veo && v.mag > 0 && e < 0.06 && L < 190 && L > 45 : !!v.fijado && v.fijado.team !== bot.team && v.fijando > 0.8 && L < 230) && w.rnd() < dt * 2.6;
+    if (c.alt && bombardea && v.mag < 2) bot.bomT = w.time + 9;          // la próxima pasada, con los cañones, mientras recarga
     // sale de la pasada: ya lo sobrevoló, viene el piso o quedó tan de costado que no llega a doblar
     if (L < (aire ? 26 : bombardea ? 7 : 46) || (!aire && libre < 19) || (off > 0.75 && L < (aire ? 70 : 125))) { bot.brk = 5; bot.brkYaw = v.yaw + (w.rnd() - 0.5) * 0.9; }
   } else {
