@@ -83,7 +83,7 @@ export function bajas(E, r) {
 }
 
 /* Cuánto pesa cada cosa en refuerzos equivalentes. Sale de comparar batallas de bots. */
-const PESO = { tan: 50, mot: 8, avi: 14, art: 16, obus: 5, flo: 22, bun: 5, aa: 5, uni: 25 };
+const PESO = { tan: 56, mot: 8, avi: 18, art: 20, obus: 5, flo: 22, bun: 5, aa: 5, uni: 25 };
 export function fuerza(E, mapa, defiende = false, contra = null) {
   let f = refuerzos(E, defiende); const p = PESO;
   f += p.tan * Math.min(E.tan ?? 0, 4) + p.tan * 0.4 * Math.max(0, (E.tan ?? 0) - 4) + p.mot * (E.mot ?? 0) + (E.uni ? p.uni : 0);
