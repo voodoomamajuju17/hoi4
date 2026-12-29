@@ -11,7 +11,7 @@ import { Estelas } from './ASC.js';
  *   E.S.guia    el punto al que van los que están en el aire
  *   w._nyati    { esp, L: misiles en el aire }: de la batalla en curso
  */
-const N = 'Nyati', DOBLE = 0.35, RECARGA = 2.6, DANO = 330, GENTE = 68, RADIO = 3.4, VEL = 42, VIDA = 4, GIRO = 5.4, GIRO_T = 7, ALCANCE = 260, BAJO = 0.56;
+const N = 'Nyati', DOBLE = 0.35, RECARGA = 2.6, DANO = 330, GENTE = 68, RADIO = 3.4, VEL = 42, VIDA = 4, GIRO = 5.4, GIRO_T = 9, ALCANCE = 260, BAJO = 0.56;
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Vector3(), _q = new THREE.Quaternion(), ARRIBA = new THREE.Vector3(0, 1, 0), FRENTE = new THREE.Vector3(0, 0, -1), LADO = [1, -1];
 const r = () => (Math.random() - 0.5) * 2, vivo = (t) => !!t?.alive && !(t.vehicle && !t.vehicle.def.fija), OCRE = [0.66, 0.45, 0.24], ROJA = [0.56, 0.23, 0.11], ambar = [1, 0.62, 0.2];
 
@@ -38,20 +38,20 @@ const enArma = (w, E, p, out) => {
 /** A un vehículo se le entra por el costado y bajo, a la altura de las orugas: más arriba está la torre, que siempre da la cara. */
 const deTierra = (t) => !!t?.isVehicle && !t.dron && !t.def.fly, flanco = (w, t, out) => { w.medio(t, out); if (deTierra(t)) out.y = t.pos.y + t.def.hy * BAJO; return out; };
 /** El punto que se está mirando. Si la mira roza un vehículo, el medio del vehículo: así entran por los costados y no por la trompa. */
-const mirado = (w, E, out) => { const V = w.enCono(E.ojo, E.mira, ALCANCE, 1.3, E.team, { solo: (t) => t.isVehicle && !t.dron })[0]; if (V) { flanco(w, V.t, out); return V.t; } const T = w.toca(E.ojo, E.mira, ALCANCE, E.team); out.copy(T.punto); if (T.t && !T.t.isVehicle) w.medio(T.t, out); return T.t; };
+const mirado = (w, E, out) => { const V = w.enCono(E.ojo, E.mira, ALCANCE, 1.3, E.team, { solo: (t) => t.isVehicle && !t.dron })[0]; if (V) { flanco(w, V.t, out); return V.t; } const T = w.toca(E.ojo, E.mira, ALCANCE, E.team); out.copy(T.punto); if (deTierra(T.t)) { flanco(w, T.t, out); out.y += T.t.def.hy * 0.4; } else if (T.t && !T.t.isVehicle) w.medio(T.t, out); return T.t; };
 /** El bot los lleva con su mira, a la distancia de su blanco. Si lo pierde de vista o mira para otro lado, van al último lugar donde lo tuvo. */
 const lleva = (w, E, m) => { const T = E.blanco; if (!vivo(T) || !E.enMano) return null; w.medio(T, _e); const D = _e.distanceTo(E.ojo); _d.copy(_e).sub(E.ojo).divideScalar(D || 1); if (_d.dot(E.mira) < 0.985 || !w.seVen(E.ojo, _e, true)) return null; m.P.copy(E.ojo).addScaledVector(E.mira, D); if (deTierra(T)) m.P.y += T.pos.y + T.def.hy * BAJO - _e.y; return T; };
 /** Cuánto se separan del eje a `q` metros del blanco: panza ancha, y cierre brusco al final, como un par de cuernos. */
 const curva = (q, L, pico) => (q <= 0 ? 0 : q < pico ? Math.sin((Math.PI / 2) * (q / pico)) : Math.cos((Math.PI / 2) * clamp01((q - pico) / Math.max(1, L - pico))));
 /** Hasta dónde se puede abrir de este lado sin llevarse una pared por delante. */
-const cabe = (w, o, P, lx, lz, L, pico, ancho) => { for (const A of [1, 0.7, 0.45, 0.2]) { const k = A * clamp(L * ancho, 1.5, 8.5), u = Math.max(0, L - pico) / Math.max(L, 1); _e.set(lerp(o.x, P.x, u) + lx * k, lerp(o.y, P.y, u) + 0.6, lerp(o.z, P.z, u) + lz * k); if (w.phys.lineOfSight(o, _e, w.phys.MASK.WORLD) && w.phys.lineOfSight(_e, _b.copy(P).lerp(_e, 0.12), w.phys.MASK.WORLD)) return k; } return 0.4; };
+const cabe = (w, o, P, lx, lz, L, pico, ancho) => { for (const A of [1, 0.8, 0.6, 0.45, 0.32, 0.2]) { const k = A * clamp(L * ancho, 1.5, 8.5), u = Math.max(0, L - pico) / Math.max(L, 1); _e.set(lerp(o.x, P.x, u) + lx * k, lerp(o.y, P.y, u) + 0.6, lerp(o.z, P.z, u) + lz * k); if (w.phys.lineOfSight(o, _e, w.phys.MASK.WORLD) && w.phys.lineOfSight(_e, _b.copy(P).lerp(_e, 0.12), w.phys.MASK.WORLD)) return k; } return 0.4; };
 
 const larga = (w, E, h, animate) => {
   const S = E.S, A = cielo(w), s = LADO[h], m = { E, who: E.who, team: E.team, sk: E.mio ? 1 : w.niveles[E.team].dmg, h, t: 0, p: new THREE.Vector3(), d: new THREE.Vector3(), o: new THREE.Vector3(), P: new THREE.Vector3(), T: null, v: 7, n: A.n++, par: S.par, humo: 0, g: null, suelto: false, mira: 0.2, sube: 0 };
   enArma(w, E, E.F.puntos.bocas[h], m.p); if (!w.phys.lineOfSight(E.ojo, m.p, w.phys.MASK.WORLD)) m.p.copy(E.ojo); m.o.copy(m.p);
   const T = !E.mio && vivo(E.blanco) ? (flanco(w, E.blanco, m.P), E.blanco) : mirado(w, E, m.P); S.guia.copy(m.P); S.blan = T; S.guiaT = w.time; const vuela = w.enCono(E.ojo, E.mira, 190, 5, E.team, { solo: (t) => t.dron || t.def?.fly })[0]; if (vuela) { m.T = vuela.t; w.medio(m.T, m.P); }
-  const dx = m.P.x - m.o.x, dz = m.P.z - m.o.z, L = Math.hypot(dx, dz) || 1; m.tanque = deTierra(T) && !m.T; m.vm = m.tanque ? VEL * clamp(0.5 + L / 70, 0.55, 1) : VEL; m.pico = m.tanque ? clamp(L * 0.24, 3.5, 5) : clamp(L * 0.28, 3.5, 10); m.A = cabe(w, m.o, m.P, (-dz / L) * s, (dx / L) * s, L, m.pico, m.tanque ? 0.3 : 0.2) * (m.T ? 0.55 : 1); m.s = s;
-  m.d.copy(E.mira); m.d.x += (-dz / L) * s * (m.tanque ? 0.7 : 0.3) * Math.min(1, m.A / 4); m.d.z += (dx / L) * s * (m.tanque ? 0.7 : 0.3) * Math.min(1, m.A / 4); m.d.y += 0.14; m.d.normalize();
+  const dx = m.P.x - m.o.x, dz = m.P.z - m.o.z, L = Math.hypot(dx, dz) || 1; m.tanque = deTierra(T) && !m.T; m.vm = m.tanque ? VEL * clamp(0.5 + L / 70, 0.55, 1) : VEL; m.pico = m.tanque ? clamp(L * 0.24, 2.5, 4) : clamp(L * 0.28, 3.5, 10); m.A = cabe(w, m.o, m.P, (-dz / L) * s, (dx / L) * s, L, m.pico, m.tanque ? 0.45 : 0.2) * (m.T ? 0.55 : 1); m.s = s;
+  m.d.copy(E.mira); m.d.x += (-dz / L) * s * (m.tanque ? 1.1 : 0.3) * Math.min(1, m.A / 4); m.d.z += (dx / L) * s * (m.tanque ? 1.1 : 0.3) * Math.min(1, m.A / 4); m.d.y += 0.14; m.d.normalize();
   S.carg[h] = 0; S.sale[h] = 1; S.golpe = 1; S.quieto = 0; E.gasta(1); w.seOye(E, 95); w.patea(E, { sube: 0.012, lado: s * 0.007, rola: s * 0.03, golpe: 0.7, abre: 1, sacude: 0.32 });
   if (m.T?.isPlayer || T?.isPlayer || T?.driver?.isPlayer || m.T?.driver?.isPlayer) { w.sound('fijado', null); if (w.time - A.aviso > 5) { A.aviso = w.time; w.note('Te embisten por los dos costados: movete', ''); } }
   if (animate) {
@@ -83,6 +83,8 @@ const cornada = (w, A, m, R, animate) => {
 };
 /** Un dron que cuida a su dueño también ataja estos. */
 const atajado = (w, m) => { for (const d of w.drones) if (d.alive && d.team !== m.team && d.modo === 'cuidar' && d.listo <= 0 && d.dueno?.alive && !(w.time < (d.tonto ?? 0)) && d.c.distanceTo(m.p) < 11 && d.dueno.pos.distanceTo(m.p) < 9 && w.seVen(d.c, m.p)) { d.listo = 7.5; d.atajo = { p: m.p.clone(), t: 0.14 }; w.suena('dron_tira', d.c, false, { maxDist: 80 }); if (d.dueno.isPlayer) w.note(`${d.name} bajó un misil`, '+25'); d.dueno.score += 25; return true; } return false; };
+/** ¿Anda con otro pegado? Ahí valen los dos. */
+const monton = (w, T, team) => { for (const s of w.soldiers) if (s !== T && s.alive && s.team !== team && !s.vehicle && s.pos.distanceToSquared(T.pos) < 16) return true; return false; };
 const enVuelo = (w, E) => w._nyati?.L.some((m) => m.E === E);
 
 export default {
@@ -91,8 +93,8 @@ export default {
   mira: { tipo: 'guia', r: 26, carga: true, lejos: 260 },
   bot: { de: 12, a: 95, veh: 1, aire: true, drones: true, error: 0.011,
     quiere: (w, E, T, d) => !enVuelo(w, E) || E.blanco === T || !!T.isVehicle,
-    /** Al blindado, los dos; al de a pie, de a uno. Mientras vuelan no aprieta: los está llevando. */
-    gatillo(w, E, T, d, dt) { const S = E.S; if (S.rec > 0 || enVuelo(w, E)) { S.bt = 0.3 + w.rnd() * 0.6; S.ba = 0; return false; } if ((S.bt = (S.bt ?? 0.3) - dt) > 0) return false; S.ba = (S.ba ?? 0) + dt; return T.isVehicle && !T.dron ? S.ba < 0.6 : S.ba < 0.1 || ((S.bt = 0.5), (S.ba = 0), false); } },
+    /** Al vehículo y al montón, los dos; al que anda solo, a veces uno. Mientras vuelan no aprieta: los está llevando. */
+    gatillo(w, E, T, d, dt) { const S = E.S; if (S.rec > 0 || enVuelo(w, E)) { S.bt = 0.3 + w.rnd() * 0.6; S.ba = 0; return false; } if ((S.bt = (S.bt ?? 0.3) - dt) > 0) return false; if (!S.ba) S.bd = T.dron ? false : T.isVehicle || w.rnd() < 0.45 || monton(w, T, E.team); S.ba = (S.ba ?? 0) + dt; return S.ba < (S.bd ? 0.6 : 0.1) || ((S.bt = 0.5), (S.ba = 0), false); } },
   sonidos: {
     nyati_dos: { eco: 0.9, capas: [...cuerno(88, 1.15, 1), ...soplido(0.9)] }, nyati_uno0: { eco: 0.7, capas: [...cuerno(104, 0.7, 0.62), ...soplido(1)] }, nyati_uno1: { eco: 0.7, capas: [...cuerno(93, 0.7, 0.62), ...soplido(1.08)] }, nyati_sopla: { eco: 0.4, capas: soplido(1.15) },
     nyati_bufa: [{ ruido: 'pink', f: 380, f1: 900, q: 0.9, n: 0.7, a: 0.04, d: 0.16 }, { onda: 'triangle', f: 62, f1: 80, n: 0.4, a: 0.03, d: 0.2 }],
@@ -119,7 +121,7 @@ export default {
     // los que están en el aire van adonde se mira ahora
     const vuelan = enVuelo(w, E); if (vuelan) { E.who.tiroT = w.time; if (E.mio) { S.blan = mirado(w, E, S.guia); S.guiaT = w.time; } }
     E.carga = S.ap >= 0 ? clamp01(S.ap / DOBLE) : S.rec > 0 && !vuelan ? 1 - S.rec / RECARGA : 0; if (!E.mio) return;
-    E.sub = S.rec > 0 ? 'recargando' : null; E.aviso = vuelan && S.veces < 4 ? 'Llevalos con la mira' : null; const M = (E.marcas = []); if (vuelan) for (const m of w._nyati.L) if (m.E === E) M.push({ p: m.p, chica: true, c: '#ffb52e' });
+    E.sub = S.rec > 0 ? 'recargando' : null; E.aviso = vuelan && S.veces < 4 ? 'Llevalos con la mira' : null; const M = (E.marcas = []); if (vuelan) for (const m of w._nyati.L) if (m.E === E) M.push({ p: m.g?.position ?? m.p, chica: true, c: '#ffb52e' });
   },
 
   /** Los misiles en el aire. Doblan hasta cierto punto: lo que cambia de lugar a último momento se salva. */
@@ -133,9 +135,9 @@ export default {
       // si se está por llevar algo por delante y desde acá ya ve el blanco, cierra antes de tiempo
       if (!m.suelto && (m.mira -= dt) <= 0) { m.mira = 0.08; const l = Math.min(10, m.P.distanceTo(m.p) - 1); if (l > 2 && !w.phys.lineOfSight(m.p, _e.copy(m.p).addScaledVector(m.d, l), w.phys.MASK.WORLD)) { if (w.phys.lineOfSight(m.p, _b.copy(m.P).lerp(m.p, 0.06), w.phys.MASK.WORLD)) m.A = 0; else m.sube = Math.min(5, m.sube + 1.6); } }
       if (!m.suelto && m.t > 0.12) {
-        const dx = m.P.x - m.o.x, dz = m.P.z - m.o.z, D = Math.hypot(dx, dz) || 1, ax = dx / D, az = dz / D, q = D - ((m.p.x - m.o.x) * ax + (m.p.z - m.o.z) * az), cerca = m.P.distanceTo(m.p), tq = m.tanque, q1 = Math.max(0, q - (tq ? 3.6 : clamp(D * 0.18, 3.2, 6.5))), qa = tq ? Math.max(0, q1 - 6) : q1, l = q > 0 ? m.A * m.s * curva(q1, D, m.pico) : 0;
+        const dx = m.P.x - m.o.x, dz = m.P.z - m.o.z, D = Math.hypot(dx, dz) || 1, ax = dx / D, az = dz / D, q = D - ((m.p.x - m.o.x) * ax + (m.p.z - m.o.z) * az), cerca = m.P.distanceTo(m.p), tq = m.tanque, q1 = Math.max(0, q - (tq ? 3 : clamp(D * 0.18, 3.2, 6.5))), qa = tq ? Math.max(0, q1 - 6) : q1, l = q > 0 ? m.A * m.s * curva(q1, D, m.pico) : 0;
         _d.set(m.P.x - ax * q1 - az * l, lerp(m.P.y, m.o.y, clamp01(qa / D)) + (1.1 + m.sube) * Math.sin(Math.PI * clamp01(qa / D)), m.P.z - az * q1 + ax * l); if ((tq || q1 > 6) && !(m.T?.def?.fly || m.T?.dron)) _d.y = Math.max(_d.y, w.world.floor(_d.x, _d.z) + (!tq ? 1.5 : q1 > 6 ? 1.2 : 0.6)); if (cerca < 4) _d.copy(m.P);
-        _d.sub(m.p); if (_d.lengthSq() > 0.01) { _d.normalize(); const an = Math.acos(clamp(m.d.dot(_d), -1, 1)); if (an > 1e-4) m.d.lerp(_d, Math.min(1, ((m.t < 0.4 ? (tq ? 5 : 3.4) : tq ? GIRO_T : GIRO) * dt) / an)).normalize(); }
+        _d.sub(m.p); if (_d.lengthSq() > 0.01) { _d.normalize(); const an = Math.acos(clamp(m.d.dot(_d), -1, 1)); if (an > 1e-4) m.d.lerp(_d, Math.min(1, ((m.t < 0.4 ? (tq ? 8 : 3.4) : tq ? GIRO_T : GIRO) * dt) / an)).normalize(); }
       }
       const st = m.v * dt, R = w.toca(m.p, m.d, st + 0.06, m.team); let boom = R.hit;
       if (!boom) {
@@ -147,12 +149,13 @@ export default {
       if (boom) { L.splice(j, 1); cornada(w, A, m, R, animate); if (m.g) { m.g.removeFromParent(); A.G.push(m.g); } continue; }
       if (!m.g) continue;
       // el galope: salta y se hamaca, como una carga. Es solo dibujo
-      const f = m.t * 13 + m.h * Math.PI, k = clamp01(m.t / 0.4) * clamp01(m.p.distanceTo(m.P) / 9), salto = Math.abs(Math.sin(f)) * 0.34 * k; _a.copy(m.p); _a.y += salto; m.g.position.copy(_a); _b.copy(m.d); _b.y += Math.cos(f) * Math.sign(Math.sin(f)) * 0.2 * k; m.g.quaternion.setFromUnitVectors(FRENTE, _b.normalize()); m.g.rotateZ(Math.sin(f * 0.5) * 0.7 * k); m.g.scale.setScalar(lerp(1, 2, clamp01(m.t / 0.35))); m.g.userData.llama.scale.set(1, 1, (m.t < 0.25 ? 0.35 : 1) * (0.75 + Math.random() * 0.5));
+      const f = m.t * 13 + m.h * Math.PI, k = clamp01(m.t / 0.4) * clamp01(m.p.distanceTo(m.P) / 9), salto = Math.abs(Math.sin(f)) * 0.34 * k; _a.copy(m.p); _a.y += salto; m.g.position.copy(_a); _b.copy(m.d); _b.y += Math.cos(f) * Math.sign(Math.sin(f)) * 0.2 * k; m.g.quaternion.setFromUnitVectors(FRENTE, _b.normalize()); m.g.rotateZ(Math.sin(f * 0.5) * 0.7 * k); const lejos = clamp(_a.distanceTo(w.ctx.camera.position) / 15, 1, 2.6); m.g.scale.setScalar(lerp(1, 1.9 * Math.sqrt(lejos), clamp01(m.t / 0.35))); m.g.userData.llama.scale.set(1, 1, (m.t < 0.25 ? 0.35 : 1) * (0.75 + Math.random() * 0.5));
       _c.copy(_b).multiplyScalar(-0.42 * m.g.scale.x).add(_a); A.H.sigue(m.e, _c, m.d, w.time);
       if (w.seMira(m.p, 200)) {
-        const propio = m.E.mio ? clamp01((_c.distanceTo(w.ctx.camera.position) - 5) / 22) : 1; m.humo += st; for (const paso = m.t < 0.4 && !m.E.mio ? 0.4 : 1; m.humo > paso; m.humo -= paso) w.nube(_e.copy(_c).addScaledVector(m.d, -Math.random() * st), { vel: _d.copy(m.d).multiplyScalar(3).add(_b.set(r() * 0.7, r() * 0.5 + 0.2, r() * 0.7)), c: OCRE, s: 0.24, s1: lerp(0.6, 1.5, propio) + Math.random() * 0.5, vida: lerp(0.8, 1.9, propio), alfa: lerp(0.2, 0.46, propio), freno: 1.8, turb: 0.2 });
+        // el humo de los propios se abre con ellos: afinado cerca del ojo y en el hueco por donde se ve el blanco, espeso a los costados
+        let propio = 1; if (m.E.mio) { _e.copy(_c).sub(w.ctx.camera.position); const l = _e.length(); propio = clamp01((l - 4) / 11) * clamp01((Math.acos(clamp(_e.dot(E.mira) / (l || 1), -1, 1)) - 0.03) / 0.07); } m.humo += st; for (const paso = m.t < 0.4 && !m.E.mio ? 0.4 : 0.8; m.humo > paso; m.humo -= paso) w.nube(_e.copy(_c).addScaledVector(m.d, -Math.random() * st), { vel: _d.copy(m.d).multiplyScalar(3).add(_b.set(r() * 0.7, r() * 0.5 + 0.2, r() * 0.7)), c: OCRE, s: lerp(0.24, 0.42, propio), s1: lerp(0.6, 1.9, propio) + Math.random() * 0.6, vida: lerp(0.7, 2.3, propio), alfa: lerp(0.16, 0.62, propio), freno: 1.8, turb: 0.2 });
         w.luz(_c, [1, 0.58, 0.22], 16, 0.05, 9, 0); if (Math.random() < dt * 34) w.destello(_c, { vel: _d.copy(m.d).multiplyScalar(-4).add(_b.set(r() * 2.4, r() * 2.4, r() * 2.4)), s: 0.05, s1: 0.015, vida: 0.4, k: 20, c: ambar, c1: [1, 0.2, 0.03], cae: 7, tile: TILE.STREAK, estira: 0.05 });
-        w.destello(_c, { vel: _d.copy(m.d).multiplyScalar(m.v), s: 0.55, s1: 0.4, vida: 0.035, k: 5, c: [1, 0.55, 0.2], tile: TILE.FLASH_CORE, freno: 0 });
+        w.destello(_c, { vel: _d.copy(m.d).multiplyScalar(m.v), s: 0.55 * lejos, s1: 0.4 * lejos, vida: 0.035, k: 5 + lejos * 2, c: [1, 0.55, 0.2], tile: TILE.FLASH_CORE, freno: 0 });
       }
     }
     if (animate) A.H?.paso(w.time); if (animate && L.length) { let c = null, bd = 1e9; const cam = w.ctx.camera.position; for (const m of L) { const q = m.p.distanceToSquared(cam); if (q < bd) { bd = q; c = m; } } w.bucle('nyati_motor', MOTOR, 0.95, c.p, 0.7 + c.v * 0.012, 150); }

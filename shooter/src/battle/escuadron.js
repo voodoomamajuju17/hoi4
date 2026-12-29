@@ -206,7 +206,7 @@ export const ESCUADRON = {
       if (C.ayuda && (!C.ayuda.alive || C.ayuda.auxilia?.quien !== c)) C.ayuda = null; if (C.ayuda) continue;
       let b = null, bd = 1e9;
       for (const s of this.soldiers) {
-        if (!s.isBot || !s.alive || s === c || s.team !== c.team || s.tarea || s.auxilia || (s.vehicle && !(c.isPlayer && s.vehicle.def.fija && s.squad.mia))) continue;
+        if (!s.isBot || !s.alive || s === c || s.team !== c.team || (s.tarea && s.tarea.tipo !== 'cajon') || s.auxilia || (s.vehicle && !(c.isPlayer && s.vehicle.def.fija && s.squad.mia))) continue;
         const d = dist(s.pos, C), al = c.isPlayer ? (s.squad.mia ? 60 : s.cls === 'apoyo' ? 24 : 12) : c.squad.mia && s.squad.mia ? 22 : s.cls === 'apoyo' ? 15 : 0; if (d > al) continue;
         const pelea = s.target && s.lostT < 1; if (pelea && !(c.isPlayer && s.squad.mia && (d < 9 || C.t > 2.5))) continue;
         if (!N.clear(s.pos.x, s.pos.z, C.x, C.z) && !(c.isPlayer && N.fields.yo && N.dist('yo', s.pos.x, s.pos.z) < 90)) continue;
@@ -214,7 +214,7 @@ export const ESCUADRON = {
       }
       if (!b) continue;
       if (b.vehicle) this.exitVehicle(b);
-      C.ayuda = b; b.auxilia = { tipo: 'levantar', quien: c, x: C.x, z: C.z, campo: c.isPlayer && N.fields.yo ? 'yo' : undefined, ya: !!c.isPlayer, t: this.time }; b.cub = b.quiere = b.subeA = null;
+      C.ayuda = b; b.auxilia = { tipo: 'levantar', quien: c, x: C.x, z: C.z, campo: c.isPlayer && N.fields.yo ? 'yo' : undefined, ya: !!c.isPlayer, t: this.time }; b.cub = b.quiere = b.subeA = b.tarea = null;
       if (c.isPlayer) {
         this._contesta('voy', '', b);
         // tapa al herido con humo si el que le tiró sigue a la vista

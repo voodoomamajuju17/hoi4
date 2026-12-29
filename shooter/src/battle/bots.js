@@ -249,7 +249,7 @@ export class Bot {
       if (_F.fila) { if (!_F.para) { this._camino(goal, sq, 0); mx = _p.x; mz = _p.z; } }
       else if (!_F.para) llega = _F;
       speed = _F.vel; this.sprinting = _F.corre; this.crouched = _F.bajo;
-    } else if (this.esp && engaged && w._espVa(this, T, dT)) {          // con un arma de cerca hay que arrimarse
+    } else if (this.esp && engaged && !J && !atras && w._espVa(this, T, dT)) {          // con un arma de cerca hay que arrimarse
       llega = T.pos; speed = 6; this.sprinting = dT > 26;
     } else if (arremete && engaged && !this.esp.usa && !atras && dGoal > 6) {
       this._camino(goal, sq, dGoal); mx = _p.x; mz = _p.z; speed = 6; this.sprinting = dT > 34;

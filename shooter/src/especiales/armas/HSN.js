@@ -42,7 +42,7 @@ function borde(w, c, fx, fz) {
 }
 
 function lanza(w, E) {
-  const S = E.S; E.gasta(1); S.f = 1; S.t = 0; S.q = S.b = null; S.comba = 0; S.onda = 0; S.tira = 0; S.p.copy(E.boca); _d.copy(E.dir);
+  const S = E.S; E.gasta(1); S.f = 1; S.t = 0; S.pre = E.mio ? S.ve : null; S.q = S.b = null; S.comba = 0; S.onda = 0; S.tira = 0; S.p.copy(E.boca); _d.copy(E.dir);
   if (!E.mio && E.blanco) {                       // el bot le adelanta el tiro al que corre, con su error de siempre
     const T = E.blanco; w.medio(T, _v); const k = _v.distanceTo(E.boca) / SALE; if (T.vel) _v.addScaledVector(T.vel, k * 0.9); _d.copy(_v).sub(E.boca); const l = _d.length() || 1; _d.y += 1.6 * k * k; const e = (E.err ?? 0.03) * l; _d.x += E.er.x * e * Math.cos(E.who.yaw); _d.z -= E.er.x * e * Math.sin(E.who.yaw); _d.y += E.er.y * e; _d.normalize();
   }
@@ -54,7 +54,7 @@ function vuela(w, E, dt) {
   const S = E.S; S.v.y -= 3.2 * dt; const L = S.v.length() * dt; _d.copy(S.v).normalize(); S.d.copy(_d); _a.copy(S.p); let T = w.toca(_a, _d, L, E.team), k = T.hit ? T.dist : L + 0.01, q = T.hit ? (T.t ? (esDron(T.t) ? 'dron' : T.t.isVehicle ? 'carro' : 'gente') : 'pared') : null, b = T.t; _p.copy(T.punto); _g.copy(T.normal);
   // las aletas enganchan aunque pase raspando
   w.porEnemigo(E.team, (t, p) => { if (t.isVehicle && !esDron(t)) return; if (pasa(_a, _d, p, L) > 0) { const x = _a.x + _d.x * _t - p.x, y = _a.y + _d.y * _t - p.y, z = _a.z + _d.z * _t - p.z; if (_t < k && Math.hypot(x, z) < 0.46 + (esDron(t) ? 0.25 : 0) && Math.abs(y) < (esDron(t) ? 0.6 : 0.8)) { k = _t; q = esDron(t) ? 'dron' : 'gente'; b = t; } } });
-  if (E.mio) { const c = pista(w, E, _a, _d, L); if (c && c.k < k + 1.2 && q !== 'gente') { k = c.k; q = c.q; b = c.b; } }
+  if (E.mio) { const c = pista(w, E, _a, _d, L); if (c && c.k < k + 1.2 && q !== 'gente') { k = c.k; q = c.q; b = c.b; } else if (q === 'pared' && _g.y > 0.5) { const m = S.pre && (S.pre.caido || w.cajas.includes(S.pre)) ? S.pre : null, p = m && (m.caido ?? m.pos); if (p && Math.hypot(p.x - _p.x, p.z - _p.z) < 2.6 && Math.abs(p.y - _p.y) < 1.5) { q = m.caido ? 'caido' : 'caja'; b = m; k = Math.min(k, L); } } }      // el que tenía marcado, aunque el gancho pique en el pasto de al lado
   if (q) { if (q !== 'pared' && q !== 'carro') _p.copy(_a).addScaledVector(_d, k); S.p.copy(_p); clava(w, E, q, b, _p, _g); return; }
   S.p.addScaledVector(S.v, dt); if (S.p.distanceTo(E.boca) > LARGO) { w.suena('arpon_tope', S.p, false, { level: 0.6 }); suelta(w, E, 0.12); }
 }
@@ -73,7 +73,7 @@ function clava(w, E, q, b, p, n) {
     if (b.vehicle) { if (b.isPlayer) { suelta(w, E); return; } w.exitVehicle(b); } w.suena('arpon_carne', S.p, false, { maxDist: 90 }); if (E.mio) w.suena('arpon_carne', null, true, { level: 0.35 });
     if (w.seMira(S.p, 70)) { w._chispas(S.p, _w.copy(S.d).negate(), 5, 7); w.nube(S.p, { vel: _w.copy(S.d).multiplyScalar(2), c: [0.35, 0.3, 0.27], s: 0.15, s1: 0.8, vida: 0.5, alfa: 0.35 }); }
     if (w.lastima(E.who, b, 30 * sk, N, { punto: S.p, dir: S.d }) || !b.alive) { suelta(w, E, 0.1); return; }
-    w.empuja(b, 0, 3.4, 0); w.aturde(b, b.isPlayer ? 0.5 : 0.8); if (b.isPlayer) { w.note('¡Te engancharon!', '', 'Pegale al que tira'); w.suena('arpon_carne', null, true); }
+    w.empuja(b, 0, 3.4, 0); w.aturde(b, b.isPlayer ? 0.5 : 0.8); if (b.isPlayer) { S.lento = 2.5; w.note('¡Te engancharon!', '', 'Pegale al que tira'); w.suena('arpon_carne', null, true); }
   } else if (q === 'dron') { w.suena('arpon_clava', S.p, false); w._chispas(S.p, _w.copy(S.d).negate(), 14, 9); if (w.lastima(E.who, b, 90 * sk, N, { dir: S.d, punto: S.p })) { suelta(w, E, 0.1); return; } b.apaga?.(4); }
   else if (q === 'carro') {
     S.off.copy(S.p).sub(b.pos); { const c = Math.cos(-b.yaw), s = Math.sin(-b.yaw), x = S.off.x, z = S.off.z; S.off.x = x * c + z * s; S.off.z = -x * s + z * c; } S.n.set(0, 1, 0); w.suena('arpon_clava', S.p, false, { maxDist: 150 }); if (E.mio) w.suena('arpon_clava', null, true, { level: 0.4 }); w._chispas(S.p, _w.copy(S.d).negate(), 18, 11, 1.2); w.lastima(E.who, b, (b.def.fly ? 90 : 60) * sk, N, { tipo: 'perfora', punto: S.p, dir: S.d });
@@ -112,7 +112,7 @@ function tira(w, E, dt) {
       if (!b.isPlayer && b.view?.mesh) { const k = 0.62 * clamp01(S.t * 5) * clamp01((D - 1.6) / 1.5); b.view.mesh.quaternion.premultiply(_q.setFromAxisAngle(_v.set(uz / D, 0, -ux / D), k)); }      // lo lleva del pecho, los pies quedan atrás
       if (E.tic(dt, 30, 'pol')) { _v.set(b.pos.x + r() * 0.35, b.pos.y + 0.1, b.pos.z + r() * 0.35); w.nube(_v, { vel: _w.set((-ux / D) * 1.5 + r(), 1.1 + r() * 0.5, (-uz / D) * 1.5 + r()), c: [0.46, 0.4, 0.31], s: 0.25, s1: 1.5, vida: 0.9, alfa: 0.42 }); if (Math.random() < 0.4) w.polvo(_v, _w, 0.8); }
     }
-    if (D < 1.85) { w.aturde(b, b.isPlayer ? 0.6 : 1.15); w.suena('arpon_llega', b.pos, E.mio && false, { maxDist: 60 }); if (!E.mio) { s.view?.culatazo?.(); s.golT = 1.2; S.rem = b; S.remT = w.time + 0.22; } else { w.patea(E, { golpe: 0.3, rola: 0.03, sacude: 0.08 }); E.S.listoT = w.time + 1.1; } return suelta(w, E); }
+    if (D < 1.85) { if (b.isPlayer) { M.velocity.x *= 0.15; M.velocity.z *= 0.15; } w.aturde(b, b.isPlayer ? 0.6 : 1.15); w.suena('arpon_llega', b.pos, E.mio && false, { maxDist: 60 }); if (!E.mio) { s.view?.culatazo?.(); s.golT = 1.2; S.rem = b; S.remT = w.time + 0.22; } else { w.patea(E, { golpe: 0.3, rola: 0.03, sacude: 0.08 }); E.S.listoT = w.time + 1.1; } return suelta(w, E); }
     return;
   }
   if (q === 'dron') { _d.copy(E.boca).sub(b.c); const l = _d.length(); if (l < 1.7) { w._chispas(b.c, _w.set(0, 1, 0), 16, 8); w.lastima(s, b, 999, N); return suelta(w, E); } b.vel.copy(_d).multiplyScalar(TIRON / l); if (S.t > 4) suelta(w, E); return; }
@@ -162,8 +162,8 @@ export default {
   def: { vel: 0.92, hipPos: [0.165, -0.28, -0.39], hipRot: [0.09, 0.14, -0.05], adsFov: 0.8, spreadHip: 0.5, recoil: { kickBack: 0.05, kickUp: 0.02, roll: 0.03, pitch: 0.012, freq: 9 } },
   mira: { tipo: 'cruz', lejos: LARGO },
   bot: {
-    de: 0, a: 30, busca: 40, drones: true, error: 0.02, quiere: (w, E, T, d) => E.S.f === 1 || E.S.f === 2 || !!E.S.rem || (!E.S.f && E.cd <= 0.4 && d > 6 && (!T.isVehicle || esDron(T))),
-    gatillo(w, E, T, d, dt) { const S = E.S; if (S.f === 1 || S.f === 2) return true; if (S.f || E.cd > 0 || d < 6 || d > 30 || (T.isVehicle && !esDron(T)) || (T.isPlayer && w.time < T.safeUntil)) return false; S.pien = (S.pien ?? 0.25) - dt; if (S.pien > 0) return false; w.medio(T, _v); if (_w.copy(_v).sub(E.ojo).normalize().dot(E.mira) < 0.985 || !w.seVen(E.ojo, _v)) return false; S.pien = 0.1 + w.rnd() * 0.3; return true; },
+    de: 0, a: 30, busca: 40, drones: true, error: 0.02, quiere(w, E, T, d) { const S = E.S; if (S.f === 1 || S.f === 2 || S.rem) return true; if (S.f || E.cd > 0.3 || d < 4 || d > 31 || (T.isVehicle && !esDron(T))) return false; if (w.time > S.vioT || S.vioT > w.time + 1) { S.vioT = w.time + 0.2; S.vio = w.seVen(E.ojo, w.medio(T, _v)); } return S.vio; },      // si no lo tiene limpio, sigue con el fusil
+    gatillo(w, E, T, d, dt) { const S = E.S; if (S.f === 1 || S.f === 2) return true; if (S.f || E.cd > 0 || d < 4 || d > 30 || (T.isVehicle && !esDron(T)) || (T.isPlayer && w.time < T.safeUntil)) return false; S.pien = (S.pien ?? 0.25) - dt; if (S.pien > 0) return false; w.medio(T, _v); if (_w.copy(_v).sub(E.ojo).normalize().dot(E.mira) < 0.985 || !w.seVen(E.ojo, _v)) return false; S.pien = 0.1 + w.rnd() * 0.3; return true; },
   },
   sonidos: {
     arpon_sale: { eco: 0.5, capas: [{ ruido: 'white', f: 2700, f1: 420, q: 0.6, n: 1, a: 0.001, d: 0.12 }, { onda: 'sine', f: 165, f1: 44, n: 1, a: 0.001, d: 0.17 }, { golpe: [[1180, 24, 0.5, 0.1], [2350, 30, 0.3, 0.07], [3920, 34, 0.2, 0.05]], n: 6, t: 0.004 }, { ruido: 'pink', f: 1700, f1: 5400, q: 2.2, n: 0.4, a: 0.03, d: 0.42, t: 0.03 }] },
@@ -175,24 +175,24 @@ export default {
     arpon_llega: [{ onda: 'sine', f: 105, f1: 42, n: 0.9, a: 0.001, d: 0.14 }, { ruido: 'brown', tipo: 'lowpass', f: 800, f1: 200, n: 0.9, a: 0.002, d: 0.2 }],
   },
 
-  agarra(w, E) { const V = () => new THREE.Vector3(); Object.assign(E.S, { f: 0, t: 0, q: null, b: null, p: V(), v: V(), d: V().set(0, 0, -1), n: V(), p0: V(), off: V(), vida: 0, tapa: 0, atas: 0, tira: 0, giro: 0, vg: 0, comba: 0, onda: 0, patada: 0, dura: 1, rem: null, m: null }); },
+  agarra(w, E) { const V = () => new THREE.Vector3(); Object.assign(E.S, { f: 0, t: 0, q: null, b: null, p: V(), v: V(), d: V().set(0, 0, -1), n: V(), p0: V(), off: V(), vida: 0, tapa: 0, atas: 0, tira: 0, giro: 0, vg: 0, comba: 0, onda: 0, patada: 0, dura: 1, rem: null, m: null, lento: 0, vio: false, vioT: 0 }); },
   guarda(w, E) { const S = E.S; if (S.f === 2) suelta(w, E); S.m?.removeFromParent(); S.m = null; for (const o of E.piezas.arpon ?? []) o.visible = true; },
   ocupada: (E) => E.S.f !== 0 || !!E.S.rem,
 
   paso(w, E, dt, animate) {
     const S = E.S, s = E.who; S.t += dt; animateK = animate; E.aviso = null; E.marcas = null; if (E.mio && !E.enMano) E.boca.copy(E.ojo).addScaledVector(E.mira, 0.3).setY(E.ojo.y - 0.5);      // la guardó con el cable afuera: vuelve a la cintura
-    if (S.rem && w.time >= S.remT) { const b = S.rem; S.rem = null; if (b.alive && Math.hypot(b.pos.x - s.pos.x, b.pos.z - s.pos.z) < 2.9) { w.suena('arpon_llega', b.pos, b.isPlayer, { maxDist: 60 }); w.sound?.('traba', b.pos, false); w.lastima(s, b, (b.isPlayer ? 62 : 105) * w.niveles[E.team].dmg, N, { punto: E.ojo }); } }
+    if (S.rem && w.time >= S.remT) { const b = S.rem; S.rem = null; if (b.alive && Math.hypot(b.pos.x - s.pos.x, b.pos.z - s.pos.z) < 2.9) { w.suena('arpon_llega', b.pos, b.isPlayer, { maxDist: 60 }); w.sound?.('traba', b.pos, false); w.lastima(s, b, (b.isPlayer ? 48 : 105) * w.niveles[E.team].dmg, N, { punto: E.ojo }); } }
     if (S.f === 0 && E.aprieta && E.tiros > 0 && E.cd <= 0) lanza(w, E); else if (S.f === 1) vuela(w, E, dt); else if (S.f === 2) tira(w, E, dt); else if (S.f === 4) trepa(w, E, dt);
     else if (S.f === 3) {
       const k = clamp01(S.t / S.dura), e = 1 - (1 - k) ** 1.7; S.p.lerpVectors(S.p0, E.boca, e); const y = w.world.floor(S.p.x, S.p.z) + 0.07; S.p.y = Math.max(S.p.y - Math.sin(k * Math.PI) * Math.min(1.4, S.p0.distanceTo(E.boca) * 0.07), Math.min(y, Math.max(S.p0.y, E.boca.y))); _v.copy(S.p).sub(E.boca); if (_v.lengthSq() > 0.05) S.d.lerp(_v.normalize(), 1 - Math.exp(-12 * dt)).normalize();
-      if (k >= 1) { S.f = 0; S.t = 0; S.patada = -0.6; E.cd = E.mio ? 0.12 : 1 + w.rnd() * 1.2; w.suena('arpon_entra', E.boca, E.mio, { level: 0.8, maxDist: 40 }); w.patea(E, { golpe: 0.25, rola: 0.015, sacude: 0.04 }); }
+      if (k >= 1) { S.f = 0; S.t = 0; S.patada = -0.6; E.cd = E.mio ? 0.12 : 0.6 + w.rnd() * 0.9 + S.lento; S.lento = 0; w.suena('arpon_entra', E.boca, E.mio, { level: 0.8, maxDist: 40 }); w.patea(E, { golpe: 0.25, rola: 0.015, sacude: 0.04 }); }
     }
     if (s.esp !== E) return; if (S.f === 2 && E.enMano) { w.seOye(E, 45); if (E.mio && E.tic(dt, 12, 'vib')) w.patea(E, { sube: r() * 0.0012, lado: r() * 0.0012, rola: r() * 0.004, golpe: 0.03 }); }
     if (animate && E.mio && (S.f === 4 || (S.f === 2 && (S.q === 'pared' || S.q === 'carro'))) && S.aire) for (let n = E.tic(dt, 46, 'est'); n > 0; n--) { _v.copy(E.ojo).addScaledVector(E.mira, 3 + Math.random() * 7); _v.x += r() * 3.4; _v.y += r() * 2.4; _v.z += r() * 3.4; w.destello(_v, { vel: _w.copy(w.player.movement.velocity).multiplyScalar(-0.8), s: 0.022, s1: 0.022, k: 0.9, c: [0.8, 0.95, 1], vida: 0.28, tile: TILE.STREAK, estira: 0.09, freno: 0, alfa: 0.5, gira: false }); }      // el viento de la subida
     if (E.mio) {
       // después del viaje el cable frena la caída
       if (S.aire && S.f !== 2 && S.f !== 4) { const M = w.player.movement; if (M.grounded) S.aire = 0; else if (M.velocity.y < -13.5) M.velocity.y = -13.5; }
-      if (S.f === 0 && E.enMano && E.tiros > 0) { if (E.tic(dt, 9, 'pis')) { const c = pista(w, E, E.ojo, E.mira, Math.min(LARGO, E.dist + 1.2)); S.ve = c && w.seVen(E.ojo, _v.copy(c.q === 'caja' ? c.b.pos : c.b.caido).setY((c.q === 'caja' ? c.b.pos : c.b.caido).y + 0.6)) ? c.b : null; } const b = S.ve; if (b) { E.aviso = b.caido ? 'Traer a ' + b.name : b.k === 'dron' ? 'Traer el dron' : b.suelta ? 'Traer el arma' : 'Traer el cajón'; (S.mk ??= { p: new THREE.Vector3(), k: 1, c: '#6fe6dc' }).p.copy(b.caido ?? b.pos); S.mk.p.y += 0.5; E.marcas = [S.mk]; } }
+      if (S.f === 0 && E.enMano && E.tiros > 0) { if (E.tic(dt, 9, 'pis')) { const c = pista(w, E, E.ojo, E.mira, Math.min(LARGO, E.dist + 1.2)); S.ve = c && w.seVen(E.ojo, _v.copy(c.q === 'caja' ? c.b.pos : c.b.caido).setY((c.q === 'caja' ? c.b.pos : c.b.caido).y + 0.6)) ? c.b : null; const p = S.ve && (S.ve.caido ?? S.ve.pos); if (p && Math.hypot(p.x - s.pos.x, p.z - s.pos.z) < 2.4) S.ve = null; } const b = S.ve; if (b) { E.aviso = b.caido ? 'Traer a ' + b.name : b.k === 'dron' ? 'Traer el dron' : b.suelta ? 'Traer el arma' : 'Traer el cajón'; (S.mk ??= { p: new THREE.Vector3(), k: 1, c: '#6fe6dc' }).p.copy(b.caido ?? b.pos); S.mk.p.y += 0.5; E.marcas = [S.mk]; } }
       else if (S.f === 3 && E.gatillo && S.t > 0.2) E.aviso = 'Rebobinando'; else if (S.f === 2 && S.tapa > 0.08) E.aviso = 'El cable roza';
     }
     S.vg = damp(S.vg, S.f === 1 ? 46 : S.f === 2 ? -Math.max(9, S.tira * 2.1) : S.f === 3 ? -34 : 0, S.f ? 18 : 5, dt); S.giro = (S.giro + S.vg * dt) % 6.2832; S.patada = damp(S.patada, 0, 8, dt);

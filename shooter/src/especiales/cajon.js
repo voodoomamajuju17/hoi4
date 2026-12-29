@@ -50,12 +50,13 @@ function campana(t) {
   const o = new THREE.Group(); o.add(tela, new THREE.LineSegments(hg, _hilo)); o.userData.tela = tela; return o;
 }
 
+const _banda = {};
 /** Arma el cajón. `mat(clave)`: los materiales del mundo; `adentro`: lo que trae, ya armado. */
 export function armarCajon(k, t, mat, adentro, conTela) {
   const G = geos(k), g = new THREE.Group(), cs = FACCIONES[t].caja, m = (q, ma) => { const o = new THREE.Mesh(q, ma); o.castShadow = o.receiveShadow = true; return o; };
   const fierro = mat('metal') ?? mat(cs[1]), tapa = new THREE.Group(); tapa.position.set(0, G.h, -G.d / 2); tapa.add(m(G.tapa, mat(cs[0])), m(G.tapaF, fierro));
   const s = new THREE.Mesh(_geo.sello ??= new THREE.PlaneGeometry(0.34, 0.34), sello(t)); s.rotation.x = -Math.PI / 2; s.position.set(0, 0.0605, G.d / 2); tapa.add(s); const s2 = new THREE.Mesh(_geo.sello, sello(t)); s2.scale.setScalar(0.72); s2.position.set(G.w * 0.14, G.h * 0.56, G.d / 2 + 0.001); g.add(s2);
-  const banda = m((_geo['f' + k] ??= junta([caja(0, G.h * 0.5, G.d / 2 + 0.0025, G.w * 0.9, 0.035, 0.004), caja(0, G.h * 0.5, -G.d / 2 - 0.0025, G.w * 0.9, 0.035, 0.004)])), new THREE.MeshStandardMaterial({ color: new THREE.Color(...COLOR[k]), roughness: 0.6, emissive: new THREE.Color(...COLOR[k]), emissiveIntensity: 0.35 }));
+  const banda = m((_geo['f' + k] ??= junta([caja(0, G.h * 0.5, G.d / 2 + 0.0025, G.w * 0.9, 0.035, 0.004), caja(0, G.h * 0.5, -G.d / 2 - 0.0025, G.w * 0.9, 0.035, 0.004)])), (_banda[k] ??= new THREE.MeshStandardMaterial({ color: new THREE.Color(...COLOR[k]), roughness: 0.6, emissive: new THREE.Color(...COLOR[k]), emissiveIntensity: 0.35 })));
   g.add(m(G.cuerpo, mat(cs[0])), m(G.fierro, fierro), m(G.fondo, mat('dark') ?? fierro), tapa, banda); if (adentro) { adentro.position.y += G.h - 0.16; g.add(adentro); }
   const tela = conTela ? campana(t) : null; if (tela) g.add(tela); const luz = baliza(k); luz.position.y = 0.1; luz.visible = !conTela; g.add(luz);
   g.userData = { tapa, tela, luz, adentro, alto: G.h, k: conTela ? 0 : 1 }; return g;

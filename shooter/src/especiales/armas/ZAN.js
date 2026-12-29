@@ -64,9 +64,9 @@ function revienta(w, B, t, n) {
     else if (w.rnd() < 0.55) w.lastima(B.who, q, (12 + 14 * k) * B.sk, N, { punto: B.p });       // una esquirla suelta
   });
   if (!w.seMira(B.p, 170)) return; const cerca = B.p.distanceTo(w.ctx.camera.position); if (cerca < 22) w.player.addTrauma?.((1 - cerca / 22) * 0.55 * k + 0.05);
-  w.luz(B.p, [1, 0.6, 0.25], 70 * k + 20, 0.12, 14); w._chispas(B.p, n, Math.round(14 + 16 * k), 15, 1.2); if (cerca < 40) w._destello(B.p, 0.5 + 0.7 * k);
+  w._boom(_a.copy(B.p).addScaledVector(n, 0.2), 1.1 + 1.7 * k, 'vehiculo'); w.destello(B.p, { s: 0.4, s1: 2.4 + 3 * k, vida: 0.22, k: 3.2, c: NARANJA, tile: TILE.RING, freno: 0 }); w.luz(B.p, [1, 0.6, 0.25], 70 * k + 20, 0.12, 14); w._chispas(B.p, n, Math.round(14 + 16 * k), 15, 1.2); if (cerca < 40) w._destello(B.p, 0.5 + 0.7 * k);
   for (let i = 0; i < 16 + 18 * k; i++) w.nube(B.p, { vel: _w.copy(n).multiplyScalar(3 + Math.random() * 7).add({ x: r() * 8, y: r() * 4 + 3, z: r() * 8 }), c: Math.random() < 0.25 ? [0.45, 0.24, 0.12] : [0.17, 0.16, 0.15], s: 0.06 + Math.random() * 0.13, s1: 0.06 + Math.random() * 0.06, vida: 0.9 + Math.random() * 0.6, alfa: 1, tile: Math.random() < 0.5 ? TILE.CHIP : TILE.SPLINTER, freno: 0.5, cae: 14, suave: 0.02 });
-  for (let i = 0; i < 9 + 5 * k; i++) w.nube(B.p, { vel: _w.copy(n).multiplyScalar(1.5 + Math.random() * 3).add({ x: r() * 4, y: r() * 1.5 + 0.8, z: r() * 4 }), c: [0.42, 0.37, 0.31], s: 0.4, s1: 2 + 1.6 * k, vida: 1.5, alfa: 0.42, freno: 2.8 });
+  for (let i = 0; i < 9 + 5 * k; i++) w.nube(B.p, { vel: _w.copy(n).multiplyScalar(1.5 + Math.random() * 3).add({ x: r() * 4, y: r() * 1.5 + 0.8, z: r() * 4 }), c: [0.62, 0.54, 0.44], s: 0.5, s1: 2.4 + 1.8 * k, vida: 1.6, alfa: 0.5, freno: 2.8 });
 }
 
 export default {
@@ -141,7 +141,7 @@ export default {
     // pedacitos de metal que vienen del piso y anillos del campo que se cierran sobre el plato
     for (let i = E.tic(dt, 64 * k, 'mug'); i > 0; i--) {
       const l = 2.5 + Math.random() * 9, a = Math.random() * 6.283, q = Math.random() * l * 0.34; _a.copy(E.boca).addScaledVector(E.mira, l); _a.x += Math.cos(a) * q; _a.z += Math.sin(a) * q; const y = w.world.floor(_a.x, _a.z) + 0.05; _a.y = Math.random() < 0.6 && Math.abs(y - _a.y) < 3.5 ? y : _a.y + r() * q * 0.6; _w.copy(E.boca).sub(_a); const d = _w.length(), v = 11 + Math.random() * 9; _w.multiplyScalar(v / d);
-      w.nube(_a, { vel: _w, c: Math.random() < 0.3 ? [0.42, 0.22, 0.1] : [0.2, 0.19, 0.18], s: 0.06 + Math.random() * 0.08, s1: 0.035, vida: (d / v) * 0.86, alfa: 1, tile: Math.random() < 0.5 ? TILE.CHIP : TILE.SPLINTER, freno: 0, cae: 0, turb: 0.4, suave: 0.02 }); if (Math.random() < 0.3 && _a.y - w.world.floor(_a.x, _a.z) < 0.3) w.nube(_a, { vel: _v.copy(_w).multiplyScalar(0.3).setY(1.2), c: [0.5, 0.43, 0.34], s: 0.12, s1: 0.9, vida: 0.7, alfa: 0.26 }); if (Math.random() < 0.5) w.destello(_a, { vel: _w, s: 0.05, s1: 0.03, k: 14, c: NARANJA, vida: (d / v) * 0.8, freno: 0, estira: 0.05, gira: false });
+      w.nube(_a, { vel: _w, c: Math.random() < 0.35 ? [0.75, 0.36, 0.14] : [0.6, 0.6, 0.63], s: 0.09 + Math.random() * 0.13, s1: 0.045, vida: (d / v) * 0.86, alfa: 1, tile: Math.random() < 0.5 ? TILE.CHIP : TILE.SPLINTER, freno: 0, cae: 0, turb: 0.4, suave: 0.02 }); if (Math.random() < 0.3 && _a.y - w.world.floor(_a.x, _a.z) < 0.3) w.nube(_a, { vel: _v.copy(_w).multiplyScalar(0.3).setY(1.2), c: [0.5, 0.43, 0.34], s: 0.12, s1: 0.9, vida: 0.7, alfa: 0.26 }); if (Math.random() < 0.5) w.destello(_a, { vel: _w, s: 0.075, s1: 0.035, k: 20, c: NARANJA, vida: (d / v) * 0.8, freno: 0, estira: 0.05, gira: false });
     }
     if (E.tic(dt, 5, 'aro')) { _a.copy(E.boca).addScaledVector(E.mira, 3.6); w.destello(_a, { vel: _w.copy(E.mira).multiplyScalar(-9), s: 1.7, s1: 0.2, k: 0.9, c: [1, 0.55, 0.2], c1: [1, 0.7, 0.3], vida: 0.36, tile: TILE.RING, freno: 0, alfa: 0.35 }); }
   },

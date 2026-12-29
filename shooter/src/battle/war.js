@@ -541,6 +541,7 @@ export class WarSystem {
     if (bot) off.push(bot.cBody, bot.cHead);
     if (skip) off.push(skip.collider);
     if (pasa === this.player) mask &= ~P.LAYER.PLAYER; else if (pasa) off.push(pasa.cBody, pasa.cHead);
+    for (let i = off.length; i--; ) if (!off[i].enabled) off.splice(i, 1);      // el que está muerto o adentro de un vehículo ya está apagado, y así se queda
     _o.copy(origin);
     let left = range, h = null;
     for (let i = 0; i < 4; i++) {
@@ -690,7 +691,7 @@ export class WarSystem {
           for (const c of off) { c._was = c.enabled; c.enabled = false; }
           h = P.raycast(p.pos, _d, step + 0.05, mask);
           for (const c of off) c.enabled = c._was;
-          if (h.hit && h.actor?.isBot && h.actor.team === p.team) off.push(h.actor.cBody, h.actor.cHead); else break;
+          if (h.hit && h.actor?.dron && h.actor.team === p.team) off.push(h.actor.collider); else if (h.hit && h.actor?.isBot && h.actor.team === p.team) off.push(h.actor.cBody, h.actor.cHead); else break;
         }
         if (h.hit) {
           if (p.efecto === 'adhesiva' && (!h.actor || h.actor.isVehicle)) this._pegada(p, h);
@@ -1003,10 +1004,10 @@ export class WarSystem {
     this.near = this.nearVehicle();
     this._ocAux = false; const algo = this.sab ? this._sabJugador(dt) : this.cap ? this._capJugador(dt) : false;
     if (algo) this.auxilio = null;
-    if (algo || this._auxJugador(dt)) { this.touchUse = false; this.near = null; }
+    const otro = algo || this._auxJugador(dt); if (otro) { this.touchUse = false; this.near = null; }
     const oc = !!(this._ocSab || this._ocAux); if (oc !== !!this._ocupado) { this._ocupado = oc; this.weapons.suspended = oc; }
     if (this._ocupado) return;
-    if (this._espJugador(dt)) this.near = null;
+    if (otro) { this.cercaE = null; this._dronJugador(dt, input); } else if (this._espJugador(dt)) this.near = null;
     if ((input.pressed('KeyE') || this.touchUse) && this.near) { this.touchUse = false; this.enterVehicle(me, this.near); return; }
     this.touchUse = false;
     if ((input.pressed('KeyG') || this.touchNade) && me.nades > 0 && this.time - (this._nadeT ?? -9) > 0.7) {

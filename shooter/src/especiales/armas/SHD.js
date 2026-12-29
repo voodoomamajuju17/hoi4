@@ -11,7 +11,7 @@ import { TILE, angDiff, clamp, clamp01, damp, lerp } from '../ayuda.js';
 const esDron = (t) => !!(t.isVehicle && t.dron);      // ojo: en un soldado, .dron es el dron que mandó
 const N = 'Ariete Pojia', LARGO = 20, GRADOS = 9, CARGA = 1.3, VERDE = 0.75, PASA = 0.6, FRENTE = 50, SOPLA = 0.36, BARRO = { r: 3, dura: 12, max: 8 };
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), ADEL = new THREE.Vector3(0, 0, -1), r = () => (Math.random() - 0.5) * 2;
-const AGUA = [0.95, 1.08, 1.14], ESPUMA = [1.5, 1.6, 1.66], LODO = [0.3, 0.24, 0.17];
+const AGUA = [0.95, 1.08, 1.14], ESPUMA = [2.3, 2.5, 2.6], LODO = [0.3, 0.24, 0.17];
 const SILBA = { osc: [{ t: 'sine', f: 760, g: 0.07 }, { t: 'triangle', f: 1530, g: 0.03 }, { t: 'sawtooth', f: 62, g: 0.06 }], lp: 3600, ruido: [{ tipo: 'bandpass', f: 2100, q: 3, g: 0.2 }, { tipo: 'lowpass', f: 380, q: 0.7, g: 0.35 }], am: { f: 23, k: 0.25 } };
 const TIEMBLA = { ruido: { tipo: 'bandpass', f: 950, q: 6, g: 0.5 }, am: { f: 27, k: 0.95, t: 'square' } }, VENTEA = { ruido: [{ tipo: 'highpass', f: 2600, q: 0.5, g: 0.4 }, { tipo: 'bandpass', f: 1200, q: 1, g: 0.3 }] };
 
@@ -22,11 +22,12 @@ const estado = (w) => {
 const quitaBarro = (B) => { if (B.m) { B.m.removeFromParent(); B.m.geometry.dispose(); B.m.material.dispose(); B.m = null; } };
 
 /* ------------------------------------------------------------------ dibujo: la columna de agua y el charco */
-let _tubo = null, _veta = null, _barro = null;
-/** Un caño que se abre, de largo 1 hacia −Z: la forma de la columna. */
-function tubo() {
-  if (_tubo) return _tubo; const g = (_tubo = new THREE.CylinderGeometry(1, 1, 1, 18, 14, true).rotateX(-Math.PI / 2).translate(0, 0, -0.5)), p = g.attributes.position, col = new Float32Array(p.count * 4);
-  for (let i = 0; i < p.count; i++) { const t = -p.getZ(i), k = 0.05 + 0.95 * t, o = 1 + 0.09 * Math.sin(t * 17 + Math.atan2(p.getY(i), p.getX(i)) * 3); p.setXY(i, p.getX(i) * k * o, p.getY(i) * k * o); col.set([1, 1, 1, clamp01(t * 14) * clamp01((1 - t) * 3) ** 0.8], i * 4); } g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.computeVertexNormals(); return g;
+const _tubos = []; let _veta = null, _barro = null;
+/** Un caño que se abre, de largo 1 hacia −Z: la forma de la columna. `v`: 0 vista de costado · 1 desde la mano (nace en la boca, bien blanca) · 2 la cola que se va. */
+const CANO = [[0.05, 14, 3], [0.13, 46, 1.7], [0.42, 3.2, 3]];
+function tubo(v) {
+  if (_tubos[v]) return _tubos[v]; const [k0, nace, muere] = CANO[v], g = (_tubos[v] = new THREE.CylinderGeometry(1, 1, 1, 18, 14, true).rotateX(-Math.PI / 2).translate(0, 0, -0.5)), p = g.attributes.position, col = new Float32Array(p.count * 4);
+  for (let i = 0; i < p.count; i++) { const t = -p.getZ(i), k = k0 + (1 - k0) * t, o = 1 + 0.09 * Math.sin(t * 17 + Math.atan2(p.getY(i), p.getX(i)) * 3); p.setXY(i, p.getX(i) * k * o, p.getY(i) * k * o); col.set([1, 1, 1, clamp01(t * nace) * clamp01((1 - t) * muere) ** 0.8], i * 4); } g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.computeVertexNormals(); return g;
 }
 /** Vetas de agua y espuma, sin costura: corren a lo largo del chorro. */
 function veta() {
@@ -36,7 +37,7 @@ function veta() {
 }
 const _libres = [];      // las columnas se guardan y se vuelven a usar
 function columna(w) {
-  if (_libres.length) { const g = _libres.pop(); g.visible = false; w.group.add(g); return g; } const g = new THREE.Group(); g.visible = false; g.userData.capas = [[1, 0.8, 1], [0.66, 0.92, 1.7], [0.36, 1, 2.4]].map(([an, op, vel]) => { const m = veta().clone(); m.repeat.set(2, 2.2); m.needsUpdate = true; const o = new THREE.Mesh(tubo(), new THREE.MeshStandardMaterial({ map: m, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.3, metalness: 0, emissive: 0xc4dde4, emissiveIntensity: 0.85 })); o.userData = { an, op, vel, owNoShadow: true, owNoPrepass: true }; o.frustumCulled = false; o.renderOrder = 3; g.add(o); return o; });
+  if (_libres.length) { const g = _libres.pop(); g.visible = false; w.group.add(g); return g; } const g = new THREE.Group(); g.visible = false; g.userData.capas = [[1, 0.8, 1], [0.66, 0.92, 1.7], [0.36, 1, 2.4]].map(([an, op, vel]) => { const m = veta().clone(); m.repeat.set(2, 2.2); m.needsUpdate = true; const o = new THREE.Mesh(tubo(0), new THREE.MeshStandardMaterial({ map: m, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.3, metalness: 0, emissive: 0xc4dde4, emissiveIntensity: 0.85 })); o.userData = { an, op, vel, owNoShadow: true, owNoPrepass: true }; o.frustumCulled = false; o.renderOrder = 3; g.add(o); return o; });
   w.group.add(g); return g;
 }
 const quitaColumna = (C) => { if (!C.g) return; C.g.removeFromParent(); _libres.push(C.g); C.g = null; };
@@ -109,7 +110,7 @@ function vapor(w, p, n) { if (w.seMira(p, 80)) for (let i = 0; i < n; i++) w.nub
 /** Agua que revienta contra algo. */
 function salpica(w, p, d, n, k = 1) {
   if (!w.seMira(p, 110)) return;
-  for (let i = 0; i < n; i++) { _w.set(r() * 5, 2 + Math.random() * 5, r() * 5).multiplyScalar(k).addScaledVector(d, -1 + Math.random() * 5 * k); if (i % 2) w.nube(p, { vel: _w, c: AGUA, s: 0.09 + Math.random() * 0.07, s1: 0.04, vida: 0.7, alfa: 0.95, tile: TILE.DROPLET, cae: 13, freno: 0.6, estira: 0.03, suave: 0.05 }); else w.nube(p, { vel: _w.multiplyScalar(0.55), c: ESPUMA, s: 0.35 * k, s1: 1.8 * k, vida: 0.6, alfa: 0.6, suave: 0.12, tile: i % 4 ? null : TILE.MIST, cae: 5, freno: 2 }); }
+  for (let i = 0; i < n; i++) { _w.set(r() * 5, 2 + Math.random() * 5, r() * 5).multiplyScalar(k).addScaledVector(d, -1 + Math.random() * 5 * k); if (i % 2) w.nube(p, { vel: _w, c: AGUA, s: 0.09 + Math.random() * 0.07, s1: 0.04, vida: 0.7, alfa: 0.95, tile: TILE.DROPLET, cae: 13, freno: 0.6, estira: 0.03, suave: 0.05 }); else w.nube(p, { vel: _w.multiplyScalar(0.55), c: ESPUMA, s: 0.35 * k, s1: 1.8 * k, vida: 0.6, alfa: 0.6, suave: 0.12, tile: i % 4 ? TILE.MIST : null, cae: 5, freno: 2 }); }
 }
 
 export default {
@@ -117,8 +118,8 @@ export default {
   def: { vel: 0.86, hipPos: [0.195, -0.285, -0.36], hipRot: [-0.02, 0.12, -0.06], adsFov: 0.86, recoil: { kickBack: 0.05, kickUp: 0.02, roll: 0.03, pitch: 0.012, freq: 6 } },
   mira: { tipo: 'arco', carga: true, lejos: LARGO },
   bot: {
-    de: 0, a: 17, busca: 24, veh: 1, drones: true, error: 0.03, quiere: (w, E, T, d) => w.time > (E.S.remata ?? 0) && !(T.isVehicle && !esDron(T) && T.pesado) || d < 5.5,
-    gatillo(w, E, T, d, dt) { const S = E.S; S.meta ??= 0.85 + w.rnd() * 0.13; if (E.cd > 0) return false; if (E.carga < S.meta) return true; w.medio(T, _v); const bien = d < 18 && _w.copy(_v).sub(E.ojo).normalize().dot(E.mira) > 0.988 && w.seVen(E.ojo, _v); if (bien || S.sobre > 0.38) { S.meta = null; S.espera = 0.7 + w.rnd() * 0.9; return false; } return true; },
+    de: 0, a: 17, busca: 24, veh: 1, drones: true, error: 0.03, quiere(w, E, T, d) { const S = E.S; if (E.carga > 0.05) return true; if (d > 5.5 && (w.time < (S.remata ?? 0) || (T.isVehicle && !esDron(T) && T.pesado))) return false; if (E.cd > 0.2) return false; if (!(S.vioT > w.time && S.vioT < w.time + 1)) { S.vioT = w.time + 0.2; S.vio = w.seVen(E.ojo, w.medio(T, _v)); } return S.vio; },      // mientras no lo tenga limpio, sigue con el fusil
+    gatillo(w, E, T, d, dt) { const S = E.S; S.meta ??= 0.78 + w.rnd() * 0.14; if (E.cd > 0) return false; if (E.carga < S.meta) return true; w.medio(T, _v); const bien = d < 18 && _w.copy(_v).sub(E.ojo).normalize().dot(E.mira) > 0.988 && w.seVen(E.ojo, _v); if (bien || S.sobre > 0.38) { S.meta = null; S.espera = 0.4 + w.rnd() * 0.6; return false; } return true; },
   },
   sonidos: {
     ariete_verde: [{ golpe: [[1320, 34, 0.7, 0.12], [2640, 40, 0.3, 0.08]], n: 5 }],
@@ -178,24 +179,25 @@ export default {
       if (fr >= L - 0.05) { const y = w.world.floor(_p.x, _p.z); if (!C.pego) { C.pego = true; w.suena('ariete_pega', _p, false, { level: 0.6 + 0.5 * C.f, maxDist: 130 }); if (C.f > 0.45 && Math.abs(_p.y - y) < 3.2) embarra(w, E, _p.x + _b.x * 0.8, _p.z + _b.z * 0.8, 0.6 + 0.4 * C.f); }
         if (animate && w.seMira(_p, 120)) for (let n = Math.min(5, Math.ceil(330 * dt * C.f)); n > 0 && cola < fr; n--) {
           _w.copy(_b).multiplyScalar(2 + Math.random() * 7 * C.f).add({ x: r() * 6, y: Math.random() * 6 * C.f + 1.5, z: r() * 6 }); _a.copy(_p).addScaledVector(_b, 0.12).add(_v.set(r() * 1.1, r() * 0.6, r() * 1.1)); const q = Math.random();
-          if (q < 0.42) w.nube(_a, { vel: _w, c: ESPUMA, s: 0.45, s1: 1.4 + 2.2 * C.f * Math.random(), vida: 0.75, alfa: 0.6, tile: q < 0.12 ? TILE.MIST : null, cae: 8, freno: 1.8, suave: 0.12 }); else if (q < 0.76) w.nube(_a, { vel: _w.multiplyScalar(1.25), c: AGUA, s: 0.08 + Math.random() * 0.06, s1: 0.05, vida: 1, alfa: 0.95, tile: TILE.DROPLET, cae: 14, freno: 0.4, estira: 0.035, suave: 0.04 });
+          if (q < 0.42) w.nube(_a, { vel: _w, c: ESPUMA, s: 0.45, s1: 1.4 + 2.2 * C.f * Math.random(), vida: 0.75, alfa: 0.6, tile: q < 0.32 ? TILE.MIST : null, cae: 8, freno: 1.8, suave: 0.12 }); else if (q < 0.76) w.nube(_a, { vel: _w.multiplyScalar(1.25), c: AGUA, s: 0.08 + Math.random() * 0.06, s1: 0.05, vida: 1, alfa: 0.95, tile: TILE.DROPLET, cae: 14, freno: 0.4, estira: 0.035, suave: 0.04 });
           else if (q < 0.92) w.nube(_a, { vel: _w.multiplyScalar(0.9), c: LODO, s: 0.13, s1: 0.09, vida: 0.9, alfa: 0.95, tile: TILE.CHIP, cae: 14, freno: 0.5, suave: 0.04 }); else w.nube(_a, { vel: _w.multiplyScalar(0.3), c: ESPUMA, s: 0.8, s1: 3.6, vida: 1.7, alfa: 0.24, cae: 0.2 });
         } }
       if (animate && w.seMira(C.o, 130)) {
-        if (vivo) for (let n = Math.min(6, Math.ceil(620 * dt * (0.35 + 0.65 * C.f))); n > 0; n--) {          // el cuerpo: agua pulverizada que sale de la boca y se abre con el cono
+        if (vivo) for (let n = Math.min(C.mio ? 9 : 6, Math.ceil((C.mio ? 900 : 620) * dt * (0.35 + 0.65 * C.f))); n > 0; n--) {          // el cuerpo: agua pulverizada que sale de la boca y se abre con el cono
           const vel = FRENTE * (0.62 + Math.random() * 0.42), ancho = Math.random() < 0.3 ? 2.6 : 1, ab = vel * 0.13 * ancho, a = Math.random() * 6.283, q = Math.sqrt(Math.random()) * ab, vida = Math.min(0.62 / ancho, (L + 1) / vel), k = Math.random(); _w.copy(C.d).multiplyScalar(vel); _w.x += Math.cos(a) * q; _w.y += Math.sin(a) * q; _w.z += Math.cos(a + 1.7) * q; _a.copy(C.o).addScaledVector(C.d, Math.random() * vel * dt);
-          if (k < 0.4) w.nube(_a, { vel: _w, c: ESPUMA, s: 0.13, s1: (1.2 + 1.8 * C.f * Math.random()) / ancho, vida, alfa: 0.8, tile: k < 0.12 ? TILE.MIST : null, cae: 3, freno: 0.35, suave: 0.12 });
+          if (k < 0.4) w.nube(_a, { vel: _w, c: ESPUMA, s: 0.13, s1: (1.2 + 1.8 * C.f * Math.random()) / ancho, vida, alfa: C.mio ? 0.55 : 0.8, tile: k < 0.3 ? TILE.MIST : null, cae: 3, freno: 0.35, suave: 0.12 });
           else if (k < 0.5) w.destello(_a, { vel: _w, c: [0.7, 0.9, 1], k: 0.9, s: 0.14, s1: 1.5 / ancho, vida, tile: TILE.MIST, freno: 0.35, cae: 3, alfa: 0.7 });
-          else if (k < 0.86) w.nube(_a, { vel: _w, c: AGUA, s: 0.05 + Math.random() * 0.06, s1: 0.09 + Math.random() * 0.1, vida: vida * 1.5, alfa: 0.95, tile: TILE.DROPLET, cae: 10, freno: 0.5, estira: 0.035, suave: 0.04 });
-          else w.destello(_a, { vel: _w, c: [0.75, 0.92, 1], k: 1.5, s: 0.05, s1: 0.03, vida, tile: TILE.STREAK, estira: 0.05, freno: 0.3, cae: 8, gira: false });
+          else if (k < (C.mio ? 0.72 : 0.86)) w.nube(_a, { vel: _w, c: AGUA, s: 0.05 + Math.random() * 0.06, s1: 0.09 + Math.random() * 0.1, vida: vida * 1.5, alfa: 0.95, tile: TILE.DROPLET, cae: 10, freno: 0.5, estira: 0.035, suave: 0.04 });
+          else w.destello(_a, { vel: _w, c: [0.75, 0.92, 1], k: C.mio ? 2.6 : 1.5, s: C.mio ? 0.085 : 0.05, s1: 0.03, vida, tile: TILE.STREAK, estira: 0.05, freno: 0.3, cae: 8, gira: false });
         }
         if (cola < fr) for (let n = Math.min(4, Math.ceil(300 * dt * C.f)); n > 0; n--) {          // lo que se le desprende por el camino, y el piso que salta donde roza
           const u = lerp(cola, fr, Math.random()), ab = 0.1 + u * 0.12; _a.copy(C.o).addScaledVector(C.d, u); _a.x += r() * ab; _a.y += r() * ab; _a.z += r() * ab; const y = w.world.floor(_a.x, _a.z), roza = _a.y - y < 0.35 && _a.y - y > -1; if (roza) _a.y = y + 0.05; _w.copy(C.d).multiplyScalar(FRENTE * (0.12 + Math.random() * 0.3)); _w.x += r() * 3.5; _w.y += roza ? 2.5 + Math.random() * 3.5 : r() * 3 + 1; _w.z += r() * 3.5; const q = Math.random();
-          if (roza && q < 0.4) w.nube(_a, { vel: _w.multiplyScalar(0.7), c: LODO, s: 0.09, s1: 0.06, vida: 0.7, alfa: 0.95, tile: TILE.CHIP, cae: 14, freno: 0.6, suave: 0.03 }); else if (q < 0.7) w.nube(_a, { vel: _w, c: AGUA, s: 0.06 + Math.random() * 0.06, s1: 0.05, vida: 0.75, alfa: 0.95, tile: TILE.DROPLET, cae: 13, freno: 0.7, estira: 0.03, suave: 0.04 }); else w.nube(_a, { vel: _w.multiplyScalar(0.5), c: ESPUMA, s: 0.25 + u * 0.03, s1: 0.9 + u * 0.08, vida: 0.55, alfa: 0.38, tile: Math.random() < 0.4 ? TILE.MIST : null, cae: 6, freno: 2.2, suave: 0.12 });
+          if (roza && q < 0.4) w.nube(_a, { vel: _w.multiplyScalar(0.7), c: LODO, s: 0.09, s1: 0.06, vida: 0.7, alfa: 0.95, tile: TILE.CHIP, cae: 14, freno: 0.6, suave: 0.03 }); else if (q < 0.7) w.nube(_a, { vel: _w, c: AGUA, s: 0.06 + Math.random() * 0.06, s1: 0.05, vida: 0.75, alfa: 0.95, tile: TILE.DROPLET, cae: 13, freno: 0.7, estira: 0.03, suave: 0.04 }); else w.nube(_a, { vel: _w.multiplyScalar(0.5), c: ESPUMA, s: 0.25 + u * 0.03, s1: 0.9 + u * 0.08, vida: 0.55, alfa: 0.38, tile: Math.random() < 0.75 ? TILE.MIST : null, cae: 6, freno: 2.2, suave: 0.12 });
         }
         if (!vivo && !C.niebla) { C.niebla = true; for (let i = 0; i < 6 + 10 * C.f; i++) { const u = Math.random() * L; _a.copy(C.o).addScaledVector(C.d, u); w.nube(_a, { vel: _w.copy(C.d).multiplyScalar(1.5 + Math.random() * 2).add({ x: r() * 0.7, y: 0.3 + r() * 0.3, z: r() * 0.7 }), c: ESPUMA, s: 0.4 + u * 0.05, s1: 1.6 + u * 0.12, vida: 1.7, alfa: 0.2, cae: 0.25, freno: 1.2 }); } }          // la niebla que queda colgada
       }
-      if (C.g) { const l = fr - cola, G = C.g, ap = clamp01(1 - (C.cola ?? 0) / (L + 3)); G.visible = l > 0.15; G.position.copy(C.o).addScaledVector(C.d, cola); G.quaternion.setFromUnitVectors(ADEL, C.d); G.scale.set(1, 1, Math.max(0.1, l)); for (const o of G.userData.capas) { const u = o.userData, an = (0.17 + (cola + l) * 0.115) * u.an * (0.6 + 0.4 * C.f); o.scale.set(an, an, 1); o.rotation.z = C.gira + C.t * u.vel * 3; o.material.map.offset.y = (o.material.map.offset.y - dt * 3.4 * u.vel) % 1; o.material.map.repeat.y = Math.max(0.5, l * 0.16); o.material.opacity = u.op * ap * (0.55 + 0.45 * C.f); } }
+      if (C.g) { const l = fr - cola, G = C.g, ap = clamp01(1 - (C.cola ?? 0) / (L + 3)); G.visible = l > 0.15; G.position.copy(C.o).addScaledVector(C.d, cola); G.quaternion.setFromUnitVectors(ADEL, C.d); G.scale.set(1, 1, Math.max(0.1, l)); const g = tubo(cola > 0 ? 2 : C.mio ? 1 : 0); for (const o of G.userData.capas) { if (o.geometry !== g) o.geometry = g; const u = o.userData, an = (0.17 + (cola + l) * (C.mio ? 0.072 : 0.115)) * u.an * (0.6 + 0.4 * C.f);      // el que tira la mira a lo largo: más fina, para que no parezca una burbuja
+        o.scale.set(an, an, 1); o.rotation.z = C.gira + C.t * u.vel * 3; o.material.map.offset.y = (o.material.map.offset.y - dt * 3.4 * u.vel) % 1; o.material.map.repeat.y = Math.max(0.5, l * 0.16); o.material.opacity = u.op * ap * (0.55 + 0.45 * C.f); o.material.emissiveIntensity = C.mio ? 1.25 : 0.85; } }
       if ((C.cola ?? 0) > L + 2 || C.t > 1.6) { quitaColumna(C); A.chorros.splice(i, 1); }
     }
     for (let i = A.caen.length - 1; i >= 0; i--) {

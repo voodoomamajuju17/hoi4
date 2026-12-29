@@ -294,8 +294,8 @@ export default {
       if (S.estela <= 0) S.fin = null;
     }
     /* la raya que queda en lo que cortó */
-    for (const l of [...S.lineas]) {
-      l.t += dt; const q = l.t / l.dur; if (q >= 1) { S.lineas.splice(S.lineas.indexOf(l), 1); continue; } const h = l.primer ? 0.95 : 0.6, ab = Math.min(1, q * 6), x = l.l === 2 ? 0.12 : 1, y = l.l === 2 ? 1 : l.a; _n.set(-l.d.z, 0, l.d.x).normalize(); _a.copy(l.p).addScaledVector(_n, -x * h * ab).addScaledVector(_ARR, y * h * ab); _b.copy(l.p).addScaledVector(_n, x * h * ab).addScaledVector(_ARR, -y * h * ab);
+    for (let i = S.lineas.length - 1; i >= 0; i--) {
+      const l = S.lineas[i]; l.t += dt; const q = l.t / l.dur; if (q >= 1) { S.lineas.splice(i, 1); continue; } const h = l.primer ? 0.95 : 0.6, ab = Math.min(1, q * 6), x = l.l === 2 ? 0.12 : 1, y = l.l === 2 ? 1 : l.a; _n.set(-l.d.z, 0, l.d.x).normalize(); _a.copy(l.p).addScaledVector(_n, -x * h * ab).addScaledVector(_ARR, y * h * ab); _b.copy(l.p).addScaledVector(_n, x * h * ab).addScaledVector(_ARR, -y * h * ab);
       w.cinta(E.id + 'l' + l.id, _a, _b, { ancho: (l.primer ? 0.2 : 0.11) * (1 - q), color: l.primer ? 0xff5a50 : 0x8fe4ff, brillo: 1.5, k: 1 - q * q });
     }
   },

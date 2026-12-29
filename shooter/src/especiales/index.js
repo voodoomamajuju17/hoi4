@@ -47,7 +47,7 @@ export const ESPECIALES = {
   },
   _espSuelta() {
     for (const c of this.cajas ?? []) this._espBorra(c, true); for (const E of this.manos ?? []) this._espGuarda(E); for (const d of [...(this.drones ?? [])]) d.quita();
-    for (const s of this.soldiers) { s.esp = s.dron = s.emp = null; } if (this.me) this.me.esp = this.me.dron = this.me.emp = null;
+    for (const s of this.soldiers) { s.esp = s.dron = s.emp = null; } if (this.me) { const m = this.me; m.esp = m.dron = m.emp = m.lastBy = null; m.lastByT = -99; m.aturT = 0; } this._dronV = 0; this.dronApunta = this._dronMirado = null;
     for (const r of this._restosD ?? []) r.o.removeFromParent(); for (const q of this._vacios ?? []) { sueltaTela(q.g); q.g.removeFromParent(); } this._restosD = []; this._vacios = []; this._dronVuelven = [];
     this.cajas = []; this.manos = []; this.drones = []; this.esp = null; this.cercaE = null; this._cintas?.limpia(); this._bucles?.barre(true); this.weapons?.soltarEspecial?.(true);
   },
@@ -105,7 +105,7 @@ export const ESPECIALES = {
   /** Ya está en el piso: se abre y los bots saben llegar. */
   _espPiso(c) {
     c.estado = 'piso'; c.t = 0; c.alto = 0; const nav = this.world.nav, q = { x: c.x, z: c.z }; if (nav.blocked(q.x, q.z)) nav.libreCerca(c.de in nav.fields ? c.de : bandos()[0], q.x, q.z, 4, q);
-    c.meta = q; nav.campo(c.key, q.x, q.z); this.flagById[c.key] = { id: c.key, name: '', x: q.x, z: q.z, y: c.pos.y, r: 1, count: { [bandos()[0]]: 0, [bandos()[1]]: 0 }, owner: null, cajon: true };
+    c.meta = q; nav.campoHasta(c.key, q.x, q.z, [q], 100); this.flagById[c.key] = { id: c.key, name: '', x: q.x, z: q.z, y: c.pos.y, r: 1, count: { [bandos()[0]]: 0, [bandos()[1]]: 0 }, owner: null, cajon: true };
   },
   _espBorra(c, todo = false) {
     const i = this.cajas.indexOf(c); if (i >= 0) this.cajas.splice(i, 1); delete this.flagById[c.key]; if (this.world.nav?.fields) delete this.world.nav.fields[c.key]; if (this.cercaE === c) this.cercaE = null;
@@ -146,7 +146,7 @@ export const ESPECIALES = {
   /* ----------------------------------------------------------- por paso */
 
   _espPaso(dt, animate) {
-    const X = this.esp; if (!X) return; if (animate) latido(this.time); this._empPaso(dt);
+    const X = this.esp; if (!X) return; if (!this.me.alive || this.me.vehicle) { this._dronV = 0; this.dronApunta = this._dronMirado = this.cercaE = null; } if (animate) latido(this.time); this._empPaso(dt);
     if (X.on && !this.over) for (const t of bandos()) {
       const S = X.sig[t], en = (k) => this.cajas.reduce((n, c) => n + (c.k === k && c.de === t && !c.suelta ? 1 : 0), 0);
       if (this.time > S.arma) { const llenos = this.manos.filter((E) => E.team === t).length + en('arma') >= CAE.max; S.arma = this.time + (llenos ? 25 : 88 + this.rnd() * 24); if (!llenos && this._espHay(t) && this._espManda('arma', t)) S.nA++; else if (!llenos) S.arma = this.time + 6; }

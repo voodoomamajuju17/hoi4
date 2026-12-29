@@ -82,7 +82,7 @@ function carga(w, E, S, dt) {
 
 export default {
   n: N, d: 'Motosierra de cadena de diamante: traba al que agarra y abre un tanque por cualquier lado.', como: 'Pegate y mantené el gatillo. Apuntando, el motor te tira para adelante.', tiros: 40, unidad: 'nafta',
-  def: { vel: 0.95, sinMira: true, hipPos: [0.17, -0.225, -0.36], hipRot: [0.1, 0.3, -0.32], spreadHip: 1, recoil: { kickBack: 0.004, kickUp: 0.002, roll: 0.006, pitch: 0.0008, freq: 12 } },
+  def: { vel: 0.95, sinMira: true, hipPos: [0.3, -0.27, -0.39], hipRot: [0.22, 0.68, -0.28], spreadHip: 1, recoil: { kickBack: 0.004, kickUp: 0.002, roll: 0.006, pitch: 0.0008, freq: 12 } },
   mira: { tipo: 'filo', lejos: 6, carga: true },
   bot: {
     de: 0, a: 50, busca: 54, veh: 1, error: 0.04,
@@ -158,19 +158,19 @@ export default {
     S.fase = (S.fase + dt * k * 21) % 1; const z = (S.fase - 0.5) * PASO * clamp01(k * 2) + r() * 0.0015; for (const o of P.cadena ?? []) o.position.z = o.userData.p0.z + z;
     const T = 0.0007 + 0.0022 * k + 0.0052 * corta, g = E.pose, a = S.av2, j = S.jalon, em = S.tT > 0 ? 1 : 0, vaiven = Math.sin(w.time * 5.2); S.em = damp(S.em ?? 0, em, 16, dt);
     if (E.mio) {      // la espada cruza la pantalla y el motor queda abajo: se tiene que ver qué corta
-      g.p[0] = r() * T + 0.015 * a + 0.03 * vaiven * corta; g.p[1] = r() * T - 0.012 * a - 0.03 * j + 0.018 * S.em; g.p[2] = r() * T * 0.7 - 0.05 * a - 0.075 * corta - 0.1 * S.em + 0.05 * j;
-      g.r[0] = r() * T * 3 + 0.05 * a + 0.12 * j + 0.06 * corta * Math.cos(w.time * 6.7); g.r[1] = r() * T * 3 + 0.1 * a + 0.1 * vaiven * corta; g.r[2] = r() * T * 4 - 0.12 * a - 0.2 * j;
-    } else {      // el que viene cargando la trae en alto, y la baja para cortar
-      const alto = clamp01(k * 1.4) * (1 - a); g.p[0] = r() * T * 2; g.p[1] = r() * T * 2 + 0.05 * alto; g.p[2] = -0.1 * corta - 0.1 * S.em; g.r[0] = r() * T * 5 + 0.42 * alto + 0.08 * corta * vaiven; g.r[1] = 0.28 * vaiven * corta; g.r[2] = r() * T * 5 - 0.25 * alto;
+      g.p[0] = r() * T + 0.035 * a + (0.065 + 0.03 * vaiven) * corta; g.p[1] = r() * T - 0.005 * a - 0.015 * corta - 0.03 * j + 0.018 * S.em; g.p[2] = r() * T * 0.7 - 0.045 * a - 0.07 * corta - 0.1 * S.em + 0.05 * j;
+      g.r[0] = r() * T * 3 - 0.02 * a - 0.04 * corta + 0.12 * j + 0.06 * corta * Math.cos(w.time * 6.7); g.r[1] = r() * T * 3 - 0.03 * a - 0.05 * corta + 0.1 * vaiven * corta; g.r[2] = r() * T * 4 - 0.05 * a - 0.07 * corta - 0.2 * j;
+    } else {      // el que viene cargando la trae en alto, con la espada de plano para que se la vea, y la baja para cortar
+      const alto = clamp01(k * 1.4) * (1 - a); g.p[0] = r() * T * 2; g.p[1] = r() * T * 2 + 0.05 * alto; g.p[2] = -0.1 * corta - 0.1 * S.em; g.r[0] = r() * T * 5 + 0.95 * alto + 0.08 * corta * vaiven; g.r[1] = 0.28 * vaiven * corta + (0.16 + 0.12 * vaiven) * alto; g.r[2] = r() * T * 5 - 1.15 * alto;
       if (corta > 0.3 && E.who.view) { E.who.view.kick = Math.max(E.who.view.kick, 0.25 + Math.random() * 0.3); }
     }
     if (E.mio && E.tic(dt, 18, 'tiembla') && k > 0.3) w.patea(E, { sube: r() * (0.0005 + 0.002 * corta), lado: r() * (0.0005 + 0.0022 * corta), rola: r() * (0.002 + 0.006 * corta), golpe: 0.02 + 0.1 * corta });
 
-    if (!w.seMira(E.boca, 90)) return; const cerca = w.seMira(E.boca, 45);
+    if (!w.seMira(E.boca, 90)) return; const ajena = !E.mio, cerca = w.seMira(E.boca, ajena ? 80 : 45);
     /* humo azul del escape */
-    if (cerca && Math.random() < dt * (3 + 15 * k)) { enArma(w, E, ...F.escape[0], _v); _w.set(r() * 0.2, 0.5 + 0.4 * k, r() * 0.2).addScaledVector(E.dir, -0.4); w.nube(_v, { vel: _w, c: [0.52, 0.62, 0.86], s: 0.035, s1: 0.34 + 0.4 * k, vida: 0.7 + 0.5 * k, alfa: E.mio ? 0.24 + 0.12 * k : 0.42, cae: -0.5 }); }
+    if (cerca && Math.random() < dt * (3 + 15 * k)) { enArma(w, E, ...F.escape[0], _v); _w.set(r() * 0.2, 0.5 + 0.4 * k, r() * 0.2).addScaledVector(E.dir, -0.4); w.nube(_v, { vel: _w, c: [0.52, 0.62, 0.86], s: ajena ? 0.08 : 0.035, s1: ajena ? 0.5 + 0.8 * k : 0.34 + 0.4 * k, vida: ajena ? 0.8 + 0.9 * k : 0.7 + 0.5 * k, alfa: ajena ? 0.55 : 0.24 + 0.12 * k, cae: -0.5 }); }      // el que viene con la sierra deja una estela azul: se lo ve antes de tenerlo encima
     /* los dientes de diamante encendidos */
-    S.luz ??= dientes(E); if (S.luz) { const u = S.luz.u; u.uK.value = k * (0.75 + Math.random() * 0.5) * (1 + 1.2 * S.chapa); u.uF.value = (w.time * 13) % 1; u.uC.value.setRGB(0.8 + 0.6 * corta, 0.9 - 0.25 * S.chapa - 0.6 * S.carne, 1.1 - 0.7 * S.chapa - 0.9 * S.carne); }
+    S.luz ??= dientes(E); if (S.luz) { const u = S.luz.u; u.uK.value = k * (0.75 + Math.random() * 0.5) * (1 + 1.2 * S.chapa) * (ajena ? 2.6 : 1); u.uF.value = (w.time * 13) % 1; u.uC.value.setRGB(0.8 + 0.6 * corta, 0.9 - 0.25 * S.chapa - 0.6 * S.carne, 1.1 - 0.7 * S.chapa - 0.9 * S.carne); }
     /* tirón: polvo atrás y chispas del piso */
     if (em && E.tic(dt, 30, 'pol')) { const s = E.who.pos; _v.set(s.x + r() * 0.3, s.y + 0.1, s.z + r() * 0.3); w.nube(_v, { vel: _w.set(-S.tx * 2 + r(), 0.8, -S.tz * 2 + r()), c: [0.42, 0.34, 0.27], s: 0.25, s1: 1.1, vida: 0.7, alfa: 0.35, cae: 0.4 }); if (E.mio) { const c = w.ctx.camera.position; _v.set(c.x + S.tx * 2.2 + r() * 1.5, c.y + r() * 0.8, c.z + S.tz * 2.2 + r() * 1.5); w.destello(_v, { vel: _w.set(-S.tx * 16, 0, -S.tz * 16), s: 0.016, s1: 0.01, vida: 0.16, k: 2.2, c: [0.9, 0.95, 1], tile: TILE.STREAK, estira: 0.5, freno: 0, gira: false }); } }
     if (!S.on || k < 0.5) return;
@@ -178,14 +178,14 @@ export default {
     /* lo que salta de lo que corta */
     for (const q of S.L) {
       const p = _p.copy(q.p);
-      if (E.mio) { const c = w.ctx.camera.position; enArma(w, E, 0, 0.075, -0.93, _a).sub(c).normalize(); p.copy(c).addScaledVector(_a, clamp(q.p.distanceTo(c) - (q.chapa ? 0.08 : 0.28), 0.75, 2.6)); }      // en la mano, donde se ve entrar la punta
+      if (E.mio) { const c = w.ctx.camera.position; enArma(w, E, 0, 0.075, q.chapa ? -0.95 : -0.82, _a).sub(c).normalize(); p.copy(c).addScaledVector(_a, clamp(q.p.distanceTo(c) - (q.chapa ? 0.08 : 0.28), 0.75, 2.6)); }      // en la mano, donde se ve entrar la espada
       else if (q.p.distanceTo(E.boca) < 1.4) p.lerp(E.boca, 0.3);
       if (q.chapa) {
         if (E.tic(dt, 30, 'chi')) { const lado = Math.random() < 0.7 ? -1 : 1; if (E.mio) _n.set(E.mira.z * -lado, 0, E.mira.x * lado).multiplyScalar(0.55).addScaledVector(q.n, 0.12); else _n.copy(q.n).multiplyScalar(0.7).addScaledVector(E.mira, -0.35); _n.x += r() * 0.4; _n.y += 0.3 + Math.random() * 0.6; _n.z += r() * 0.4; w._chispas(p, _n.normalize(), 3, E.mio ? 6 + Math.random() * 5 : 10 + Math.random() * 5, 1.15); w.luz(p, [1, 0.72, 0.36], 16 + Math.random() * 22, 0.07, 9); w.destello(p, { s: 0.2 + Math.random() * 0.16, s1: 0.05, vida: 0.06, k: 15, c: [1, 0.82, 0.5], tile: TILE.FLASH_CORE }); }
         if (E.tic(dt, 13, 'bra')) { w.destello(_v.copy(p).addScaledVector(E.mira, 0.1), { vel: _w.set(r() * 0.8, -0.4, r() * 0.8), s: 0.045, s1: 0.02, vida: 0.7, k: 16, c: [1, 0.55, 0.16], c1: [0.9, 0.12, 0.02], cae: 6 }); if (Math.random() < 0.5) w.nube(p, { vel: _w.set(r() * 0.5, 1, r() * 0.5), c: [0.3, 0.3, 0.32], s: 0.12, s1: 0.9, vida: 1, alfa: 0.2 }); }
       } else {
-        for (let i = E.tic(dt, 30, 'san') ? 3 : 0; i > 0; i--) { _w.copy(q.n).multiplyScalar(0.6 + Math.random() * 2.6); _w.x += r() * 3.4; _w.y += 1 + Math.random() * 3.2; _w.z += r() * 3.4; w.nube(p, { vel: _w, c: [0.34, 0.026, 0.02], s: (0.016 + Math.random() * 0.026) * (E.mio ? 1 : 1.8), s1: 0.014, vida: 0.7, tile: TILE.DROPLET, estira: 0.5, freno: 0.8, cae: 15, alfa: 0.95, suave: 0.05 }); }
-        if (E.tic(dt, 17, 'nie')) { _w.copy(q.n).multiplyScalar(0.6); _w.x += r() * 1.8; _w.y += 0.8 + Math.random() * 1.4; _w.z += r() * 1.8; w.nube(p, { vel: _w, c: [0.4, 0.032, 0.026], s: E.mio ? 0.14 : 0.22, s1: E.mio ? 0.75 : 1.1, vida: 0.5, tile: TILE.MIST, freno: 4.5, cae: 3, alfa: 0.75, suave: 0.1 }); }
+        const g = E.mio ? 1.2 : q.t.isPlayer ? 0.8 : 2.6; for (let i = E.tic(dt, 30, 'san') ? 3 : 0; i > 0; i--) { _w.copy(q.n).multiplyScalar(0.6 + Math.random() * 2.6); _w.x += r() * 3.4; _w.y += 1 + Math.random() * 3.2; _w.z += r() * 3.4; w.nube(p, { vel: _w, c: [0.34, 0.026, 0.02], s: (0.016 + Math.random() * 0.026) * g, s1: 0.014, vida: 0.7, tile: TILE.DROPLET, estira: 0.5, freno: 0.8, cae: 15, alfa: 0.95, suave: 0.05 }); }
+        if (E.tic(dt, 17, 'nie')) { _w.copy(q.n).multiplyScalar(0.6); _w.x += r() * 1.8; _w.y += 0.8 + Math.random() * 1.4; _w.z += r() * 1.8; w.nube(p, { vel: _w, c: [0.4, 0.032, 0.026], s: 0.125 * g, s1: 0.3 + 0.45 * g, vida: 0.5, tile: TILE.MIST, freno: 4.5, cae: 3, alfa: E.mio ? 0.75 : 0.9, suave: 0.1 }); }
         if (E.tic(dt, 3, 'man')) { w.fx.bloodSpatterBehind?.(p, _v.copy(E.mira).setY(E.mira.y - 0.35).normalize()); w.audio.play?.('impact', p, { surface: 'flesh', energy: 0.8 }); }
       }
       if (q.t.team && !FACCIONES[q.t.team]?.vivo && !q.t.isVehicle && E.tic(dt, 16, 'ace')) { _w.copy(q.n).multiplyScalar(2); _w.x += r() * 2; _w.y += 1.5; _w.z += r() * 2; w.nube(p, { vel: _w, c: [0.05, 0.045, 0.04], s: 0.045, s1: 0.03, vida: 0.7, tile: TILE.DROPLET, estira: 0.5, freno: 0.8, cae: 15, alfa: 0.95 }); }      // al autómata le salta aceite

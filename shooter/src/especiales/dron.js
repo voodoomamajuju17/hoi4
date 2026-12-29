@@ -182,7 +182,9 @@ export class Dron {
   /** Se corre sin meterse en las paredes. */
   _mueve(dt) {
     const c = this.c, P = this.w.phys; const l = this.vel.length(); if (l < 0.02) return; _d.copy(this.vel).multiplyScalar(1 / l); const h = P.raycast(c, _d, l * dt + this.radio * 0.8, P.MASK.WORLD);
-    if (h.hit && !(h.actor && h.actor.isVehicle && h.actor.def.fly)) { const n = this.vel.dot(h.normal); if (n < 0) this.vel.addScaledVector(h.normal, -n * 1.15); this.tapado = true; } c.addScaledVector(this.vel, dt);
+    if (h.hit && !(h.actor && h.actor.isVehicle && h.actor.def.fly)) { const n = this.vel.dot(h.normal); if (n < 0) this.vel.addScaledVector(h.normal, -n * 1.15); this.tapado = true;
+      const l2 = this.vel.length(); if (l2 > 0.02 && P.raycast(c, _d.copy(this.vel).multiplyScalar(1 / l2), l2 * dt + this.radio * 0.4, P.MASK.WORLD).hit) this.vel.multiplyScalar(0.2 / Math.max(1, l2 * 0.2)); }      // un rincón: frena en vez de colarse por la otra pared
+    c.addScaledVector(this.vel, dt);
     const B = this.w.world.map.half; if (B) { c.x = clamp(c.x, -B - 20, B + 20); c.z = clamp(c.z, -B - 20, B + 20); } const y = this.suelo + 0.45; if (c.y < y) { c.y = damp(c.y, y, 10, dt); this.vel.y = Math.max(0, this.vel.y); }
   }
 
@@ -211,7 +213,7 @@ export class Dron {
   /** Picada del halcón. */
   _cae(dt) {
     const K = this.picada, w = this.w, T = K.T; K.t += dt; if (!T.alive || K.t > 2.6 || T.vehicle) { this.picada = null; this.listo = 3; return; } w.medio(T, _v); _d.copy(_v).sub(this.c); const l = _d.length(); _d.multiplyScalar(1 / (l || 1)); this.vel.lerp(_d.multiplyScalar(27), 1 - Math.exp(-6 * dt)); this.speed = 20; this.yaw = Math.atan2(-this.vel.x, -this.vel.z);
-    if (l < 1.3) { w.lastima(this.dueno, T, this.R.pica * (this.dueno.isPlayer ? 1 : w.niveles[this.team].dmg), this.R.n, { punto: this.c }); w.aturde(T, 1.1); this.vel.set(-this.vel.x * 0.25, 9, -this.vel.z * 0.25); this.picada = null; this.listo = 7.5; w.suena('knife', this.c, false, { maxDist: 40 }); }
+    if (l < 1.3 && w.seVen(this.c, _v)) { w.lastima(this.dueno, T, this.R.pica * (this.dueno.isPlayer ? 1 : w.niveles[this.team].dmg), this.R.n, { punto: this.c }); w.aturde(T, 1.1); this.vel.set(-this.vel.x * 0.25, 9, -this.vel.z * 0.25); this.picada = null; this.listo = 7.5; w.suena('knife', this.c, false, { maxDist: 40 }); }
   }
   /** Lo que hace además. */
   _oficio(dt, o) {

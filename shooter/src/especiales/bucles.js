@@ -14,7 +14,7 @@ export class Bucles {
   poner(clave, R, nivel, { dist = 0, pan = 0, f = 1, lejos = 60 } = {}) {
     const A = this.a, ac = A.actx; if (!A.running || !ac) return; const T = ac.currentTime, vol = nivel * (dist ? clamp(1 - dist / lejos, 0, 1) / (1 + dist * 0.07) : 1);
     let e = this.uso.get(clave); if (e && e.R !== R) { this._corta(clave, e); e = null; }
-    if (!e) { if (vol < 0.01 || this.uso.size >= this.max) return; e = this._arma(ac, R); this.uso.set(clave, e); }
+    if (!e) { if (vol < 0.01 || (dist && this.uso.size >= this.max)) return; e = this._arma(ac, R); this.uso.set(clave, e); }
     e.hasta = T + 0.16; const t = T + 0.05;
     e.g.gain.cancelScheduledValues(T); e.g.gain.setTargetAtTime(vol, T, 0.035); e.g.gain.setTargetAtTime(0, T + 0.18, 0.05); e.pan.pan.setTargetAtTime(clamp(pan, -0.85, 0.85), T, 0.05);
     for (const [p, base] of e.fs) p.linearRampToValueAtTime(base * f, t);

@@ -111,7 +111,7 @@ export class Fija extends Vehicle {
       if (m < bm) { bm = m; best = v; bt = t; }
     }
     for (const v of war.drones) { if (!v.alive || v.team === this.team) continue; const t = _c.copy(v.c).sub(o).dot(d); if (t < 8 || t > 200) continue; const m = _c.copy(o).addScaledVector(d, t).distanceTo(v.c); if (m < Math.min(bm, 3)) { bm = m; best = v; bt = t; } }
-    if (best && war.phys.lineOfSight(o, best.pos, war.phys.MASK.WORLD)) {
+    if (best && war.phys.lineOfSight(o, best.c ?? best.pos, war.phys.MASK.WORLD)) {
       _c.copy(o).addScaledVector(d, bt - Math.random() * 3);
       war.fx.tracer?.(o, _c, 420); war.flak(_c);
       const k = this.def.mg.dmg * best.def.armor.cannon * (1 - bm / 7) * (quien.isPlayer ? 1 : 0.8);
