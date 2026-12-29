@@ -81,7 +81,7 @@ function carga(w, E, S, dt) {
 }
 
 export default {
-  n: N, d: 'Motosierra de cadena de diamante: traba al que agarra y abre un tanque por cualquier lado.', como: 'Pegate y mantené el gatillo. Apuntando, el motor te tira para adelante.', tiros: 40, unidad: 'nafta',
+  n: N, d: 'Motosierra de cadena de diamante: traba al que agarra y abre un tanque por cualquier lado.', como: 'Pegate y mantené el gatillo. Apuntando, el motor te tira para adelante.', tiros: 40, unidad: 'de nafta',
   def: { vel: 0.95, sinMira: true, hipPos: [0.3, -0.27, -0.39], hipRot: [0.22, 0.68, -0.28], spreadHip: 1, recoil: { kickBack: 0.004, kickUp: 0.002, roll: 0.006, pitch: 0.0008, freq: 12 } },
   mira: { tipo: 'filo', lejos: 6, carga: true },
   bot: {
