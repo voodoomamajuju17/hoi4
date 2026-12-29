@@ -90,11 +90,12 @@ export const COMANDANTE = {
       if (f.kind) v += f.kind === FACCIONES[t].prefiere ? 16 : 6;
       return { f, v, pide, n: 0, sq: [], peligra, que: peligra ? 'defiende' : mio ? 'guarda' : 'toma' };
     });
-    // ---- quién va adónde: de a uno, la mejor pareja que quede
+    // ---- quién va adónde: de a uno, la mejor pareja que quede. El caudillo cuida lo suyo cuando tienen más de la mitad de los puntos
+    const cuida = this.held[t] * 2 > F.length;
     const libre = [...Q], azar = (q, f) => { if (!(q.gustoT > now)) { q.gustoT = now + 25 + this.rnd() * 10; q.gusto = {}; } return (q.gusto[f.id] ??= this.rnd() * 14); };       // un gusto que dura: sin dudar a cada rato
     while (libre.length && L.length) {
       let bq = 0, bl = 0, bs = -1e9;
-      libre.forEach((q, i) => L.forEach((T, j) => { const s = T.v - lejos(q, T.f) * S.paso - (T.n < T.pide ? T.n * 7 : (T.n - T.pide + 1) * (T.que === 'toma' ? 26 : 58)) + (q.cmd?.f === T.f ? S.fijo : 0) + azar(q, T.f); if (s > bs) { bs = s; bq = i; bl = j; } }));
+      libre.forEach((q, i) => L.forEach((T, j) => { const s = T.v - lejos(q, T.f) * S.paso - (T.n < T.pide ? T.n * 7 : (T.n - T.pide + 1) * (T.que === 'toma' ? 26 : 58)) + (q.cmd?.f === T.f ? S.fijo : 0) + azar(q, T.f) + (cuida && q.cau && !q.cau.gen ? (T.que === 'toma' ? -70 : 50) : 0); if (s > bs) { bs = s; bq = i; bl = j; } }));
       const q = libre.splice(bq, 1)[0], T = L[bl], viejo = q.cmd; T.n++; T.sq.push(q);
       if (viejo?.f !== T.f) { const k = this.rnd(); q.ruta = k < S.rodeo ? (this.rnd() < 0.5 ? 'n' : 's') : null; }
       q.cmd = { f: T.f, que: T.que }; q.goal = T.f.id; q.until = now + 9 * C.M.ritmo; q.espera = 0;

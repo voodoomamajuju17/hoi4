@@ -183,7 +183,7 @@ export const GENERALATO = {
     if (this.ordenGeneral(t, pos, E.b)) E.prox = E.listo + 4 + this.rnd() * (10 + sg * 700); else E.prox = now + 5;
   },
   /** Lo que se le agrega al general cuando entra en batalla. */
-  /** ¿Tiene que esperar a los suyos? Un general no abre camino: sale con la tropa, pero con tres por delante, y no entra a un punto ajeno hasta que esté limpio. Si nadie pasa en un rato y no hay pelea, sigue. */
+  /** ¿Tiene que esperar a los suyos? Un general no abre camino, y un caudillo tampoco: sale con la tropa, pero con tres por delante, y no entra a un punto ajeno hasta que esté limpio. Si nadie pasa en un rato y no hay pelea, sigue. */
   genEspera(b, goal, d) {
     const E = b.caudillo, now = this.time; if (now < (E.miraT ?? 0)) return E.atras; E.miraT = now + 0.4; const f = this.flagById[goal]; E.atras = false; if (!f || f.owner === E.t || (d < 30 && !f.count[other(E.t)] && f.count[E.t] > 1)) { E.paro = null; return false; }
     const N = this.world.nav, mio = N.dist(goal, b.pos.x, b.pos.z), hacen = Math.min(3, Math.floor(this.size / 5)); let n = 0; for (const s of this.soldiers) if (s !== b && s.alive && s.team === E.t && !s.vehicle && lejos(s.pos, b.pos) < 110 && N.dist(goal, s.pos.x, s.pos.z) < mio - 13) n++;

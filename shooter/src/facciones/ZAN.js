@@ -30,7 +30,7 @@ export const ZAN = derivar(EFE, pueblo({
     value: 0, vueltas: 0,
     pega(o) { if (o.isVehicle || o.def) return 1; const quieto = o.isPlayer ? war.time - (o.golpeT ?? -9) : o.regenT ?? 9; return quieto > 7 ? 1.4 : 0.98; },
     baja(m, por) { if (por?.team === t) this._junta(110 / war.size); }, roto(v) { this._junta(v.pesado ? 34 : 22); },
-    _junta(n) { if (war.sab || war.over) return; this.value += n; if (this.value < 100) return; this.value = 0; this.vueltas++; const r = Math.max(2, Math.round(war.size * 0.25)); refuerza(war, t, r); let a = 0; for (const v of war.vehicles) if (v.alive && v.team === t && !v.def.fija) { v.hp = Math.min(v.def.hp, v.hp + v.def.hp * 0.45); a++; } war.anuncia(t, 'Chatarra de sobra', war.me.team === t ? `${r} refuerzos más${a ? ', y las máquinas quedaron remendadas' : ''}` : `Remendaron sus máquinas y se les sumaron ${r}`); },
+    _junta(n) { if (war.sab || war.over) return; this.value += n; if (this.value < 100) return; this.value = 0; this.vueltas++; const r = Math.max(2, Math.round(war.size * 0.12)); refuerza(war, t, r); let a = 0; for (const v of war.vehicles) if (v.alive && v.team === t && !v.def.fija) { v.hp = Math.min(v.def.hp, v.hp + v.def.hp * 0.45); a++; } war.anuncia(t, 'Chatarra de sobra', war.me.team === t ? `${r} refuerzos más${a ? ', y las máquinas quedaron remendadas' : ''}` : `Remendaron sus máquinas y se les sumaron ${r}`); },
     barra() { return { texto: `Chatarra ${Math.floor(this.value)} %`, k: this.value / 100, alerta: this.value > 85 }; },
   }),
 }, { tela: 0x8c2a22, chapa: 0xd9a884 }));

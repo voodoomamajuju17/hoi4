@@ -209,7 +209,7 @@ export class Bot {
     const T = this.target;
     const goal = this.goal, G = w.flagById[goal], J = this.tarea ?? this.auxilia, cura = J?.tipo === 'levantar', rJ = cura ? 1.35 : 0.9;
     const dGoal = G ? Math.hypot(G.x - this.pos.x, G.z - this.pos.z) : 0;
-    const engaged = T && this.lostT < 1.2, junta = sq.espera > 0 && goal === sq.goal && dGoal > 18 && !J && nav.dist(goal, this.pos.x, this.pos.z) < sq.espera, atras = junta || (this.caudillo?.gen && w.genEspera(this, goal, dGoal));
+    const engaged = T && this.lostT < 1.2, junta = sq.espera > 0 && goal === sq.goal && dGoal > 18 && !J && nav.dist(goal, this.pos.x, this.pos.z) < sq.espera, atras = junta || (this.caudillo && w.genEspera(this, goal, dGoal));
     const dT = T ? Math.hypot(T.pos.x - this.pos.x, T.pos.z - this.pos.z) : 0;
 
     // ---- a dónde camino
