@@ -184,7 +184,7 @@ export class Bot {
 
   /** A dónde va: lo propio, si le tocó algo con la carga, o lo del escuadrón. */
   /** Lo mismo cuando maneja: la orden del vehículo manda sobre la del escuadrón. */
-  get metaV() { return this._hay(this.vehicle?.mando?.campo ?? this.squad.goal); }
+  get metaV() { return this._hay(this.vehicle?.mando?.campo ?? this.vehicle?.meta ?? this.squad.goal); }
   get goal() { return this._hay(this.tarea?.campo ?? this.auxilia?.campo ?? this.squad.goal); }
   /** Una orden recién terminada ya no tiene lugar en el mapa: mientras llega otra, vale el primer punto. */
   _hay(g) { const w = this.war; return w.flagById[g] || !w.flags.length ? g : w.flags[0].id; }
@@ -204,7 +204,7 @@ export class Bot {
     const T = this.target;
     const goal = this.goal, G = w.flagById[goal], J = this.tarea ?? this.auxilia, cura = J?.tipo === 'levantar', rJ = cura ? 1.35 : 0.9;
     const dGoal = G ? Math.hypot(G.x - this.pos.x, G.z - this.pos.z) : 0;
-    const engaged = T && this.lostT < 1.2, atras = this.caudillo?.gen && w.genEspera(this, goal, dGoal);
+    const engaged = T && this.lostT < 1.2, junta = sq.espera > 0 && goal === sq.goal && dGoal > 18 && !J && nav.dist(goal, this.pos.x, this.pos.z) < sq.espera, atras = junta || (this.caudillo?.gen && w.genEspera(this, goal, dGoal));
     const dT = T ? Math.hypot(T.pos.x - this.pos.x, T.pos.z - this.pos.z) : 0;
 
     // ---- a dónde camino
@@ -401,7 +401,8 @@ export class Bot {
       const want = Math.atan2(-(_p.x - v.pos.x), -(_p.z - v.pos.z)), da = angDiff(want, v.yaw);
       c.steer = clamp(da * 2.2, -1, 1);
       c.fwd = Math.abs(da) > 1.2 ? (v.pesado && !v.P.ruedas ? 0 : 0.35) : (Math.abs(da) > 0.5 ? 0.5 : 1);
-      if (hold) c.fwd *= dG > 24 && (v.mando || this.squad.mando) ? 0.65 : 0.25;            // con una orden desde el mapa, avanza tirando
+      if (hold) c.fwd *= dG > 24 && (v.mando || this.squad.mando || v.empuja) ? 0.65 : 0.25;            // con una orden desde el mapa o en un asalto, avanza tirando
+      if (v.espera > dG && dG > 26 && !v.mando) c.fwd = 0;       // espera a los demás, o pelea de lejos
     } else if (v.kind === 'explorador' && !this.taller && !lleva && !v.mando && !this.squad.mando) { c.fwd = 0.4; c.steer = 0.7; }
     if (v.pesado && v.kind !== 'bestia') this._comoTanque(dt, v, c, T, hold, ruta, dG, nav);
     else if (v.mal.oruga > 0 && !v.P.ruedas) c.fwd = 0;
@@ -468,7 +469,7 @@ export class Bot {
     }
     // peleando parado o despacio: el casco mira a la amenaza. Cada tanto empuja, para no quedarse a vivir ahí
     const c0 = w.time % 15 + this.stand * 7;
-    if ((hold || reciente) && c0 % 15 < 10 && !(v.mando || this.squad.mando)) { c.steer = gira(yM); c.fwd = Math.abs(angDiff(yM, v.yaw)) < 0.5 && blindado && Math.hypot(malo.x - v.pos.x, malo.z - v.pos.z) > 75 && dG > 24 ? 0.35 : 0; }
+    if ((hold || reciente) && c0 % 15 < 10 && !(v.mando || this.squad.mando || v.empuja)) { c.steer = gira(yM); c.fwd = Math.abs(angDiff(yM, v.yaw)) < 0.5 && blindado && Math.hypot(malo.x - v.pos.x, malo.z - v.pos.z) > 75 && dG > 24 ? 0.35 : 0; }
   }
 
   _pilot(dt, v, c, T, sk, over) {

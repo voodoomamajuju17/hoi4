@@ -70,7 +70,7 @@ export const CAUDILLOS = {
   /** Cuánto peor apunta un bando desde que se quedó sin jefe. */
   cauError(t) { const E = this.caudillos?.[t]; return E && !E.vivo && this.time - E.cayo < DUDA ? 0.24 * (1 - (this.time - E.cayo) / DUDA) : 0; },
   _cauCae(b, por) {
-    const E = b.caudillo; if (!E?.vivo) return; E.vivo = false; E.cayo = this.time; E.por = por ?? null; E.x = b.pos.x; E.z = b.pos.z; const t = E.t, n = Math.max(3, Math.round(this.tickets[t] * 0.1)); E.pierde = n; refuerza(this, t, -n); this._cauGuarda(E);
+    const E = b.caudillo; if (!E?.vivo) return; E.vivo = false; E.cayo = this.time; this._cmdCae(E.t); E.por = por ?? null; E.x = b.pos.x; E.z = b.pos.z; const t = E.t, n = Math.max(3, Math.round(this.tickets[t] * 0.1)); E.pierde = n; refuerza(this, t, -n); this._cauGuarda(E);
     b.caudillo = null; b.dura = undefined; b.vet = E.vet; E.sq.cau = null; for (const s of this.soldiers) if (s.team === t) s.aura = null;
     if (por && por.team !== t) { por.score += 300; if (por.isPlayer) this.note(E.gen ? 'General abatido' : 'Caudillo abatido', '+300', E.C.n); } this._cauAvisa(E, 'cae');
   },

@@ -96,7 +96,7 @@ export const GENERALATO = {
     if (!sq) return false; let dx = O.x - pos.x, dz = O.z - pos.z; const l = Math.hypot(dx, dz) || 1, k = Math.min(17, l * 0.4), x = pos.x + (dx / l) * k, z = pos.z + (dz / l) * k, yaw = Math.atan2(dx, dz);
     const L = sq.members.filter((m) => m.isBot && !(m.vehicle && m.alive)).slice(0, 4); if (!L.length) return false; const libre = { x, z }; if (N.blocked(x, z)) N.libreCerca(f.id, x, z, 14, libre);
     L.forEach((m, i) => this._luego(0.5 + i * 0.35, () => { if (this.over || !this.tickets[t]) return; if (!m.alive) { m.caido = null; this._cauReemplazo(m); } else if (m.vehicle) return; N.randomNear(f.id, libre.x, libre.z, 6, this.rnd, _p); m.spawn(_p.x, _p.z, yaw); m.safeUntil = this.time + 1; this.humareda?.(m.pos, 0.7); this.sound('salta', m.pos); }));
-    sq.goal = f.id; sq.until = this.time + 45; sq.ruta = null;
+    sq.goal = f.id; sq.until = sq.fijo = this.time + 45; sq.espera = 0; sq.ruta = null;
   },
 
   /* ------------------------------------------------------------ las de todos */
@@ -162,7 +162,10 @@ export const GENERALATO = {
   _genPiensa(E) {
     if (!E || this.genTraba(E.t) || this.time < E.prox) return; const t = E.t, r = other(t), S = this.soldiers, now = this.time, yo = S.filter((s) => s.alive && s.team === t && !(s.vehicle?.def.fly)), el = S.filter((s) => s.alive && s.team === r && !(s.vehicle?.def.fly)), n = (L, p, R) => { let k = 0; for (const s of L) if (lejos(s.pos, p) < R) k++; return k; };
     const paz = Math.min(3, Math.floor((now - Math.max(E.listo, E.prox)) / 25)), min = (k) => Math.max(1, Math.round(k * Math.min(1, this.size / 14 + 0.25)) - paz), T0 = this.ejer?.[t]?.tickets0 ?? this.tickets[t]; let pos = null, va = false; const mejor = (L, f) => { let b = null, bs = 0; for (const q of L) { const s = f(q); if (s > bs) { bs = s; b = q; } } return b; };
-    const mias = this.flags.filter((f) => f.owner === t), otras = this.flags.filter((f) => f.owner !== t && !f.cerrado);
+    const mias = this.flags.filter((f) => f.owner === t), otras = this.flags.filter((f) => f.owner !== t && !f.cerrado), va0 = this._cmdOrden(t), O = E.C.o;
+    if (va0 === false && paz < 2 && ['barrera', 'avion', 'humo', 'comando', 'carga', 'apagon', 'ojos'].includes(O)) return;      // hay un ataque en marcha: que salga con él
+    if (va0) { const f = va0, q = n(el, f, 34); if (O === 'carga' || ((O === 'ojos' || O === 'apagon') && q >= 2)) va = true; else if ((O === 'humo' && q >= 2) || O === 'comando' || ((O === 'barrera' || O === 'avion') && q >= 2 && !n(yo, f, 22))) pos = f; }
+    if (!pos && !va)
     switch (E.C.o) {
       case 'barrera': case 'avion': pos = this.blancoObus((E.ojo ??= { pos: this.world.map.bases[t] }), t); if (!pos && paz >= 2) pos = mejor(otras, (f) => (n(yo, f, 26) ? 0 : n(el, f, 22))); break;
       case 'humo': pos = mejor(otras, (f) => (n(yo, f, 70) - n(yo, f, 20) >= min(4) && n(el, f, 30) >= min(2) ? n(yo, f, 70) : 0)); break;

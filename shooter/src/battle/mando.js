@@ -84,7 +84,7 @@ export const MANDO = {
     if ((this._frT -= dt) > 0 || this.over) return; this._frT = 1.5;
     for (const t of bandos()) {
       const A = this.apoyos[t]; if (A.tiros + A.mar <= 0 || this.time < A.prox || (this.esc && t === this.me.team)) continue;
-      const B = this.world.map.bases[t], b = this.blancoObus((A.ojo ??= { pos: { x: B.x, z: B.z } }), t); if (!b) continue;
+      const B = this.world.map.bases[t], C = this.cmd?.[t], b = C && this.time > C.mudo ? this._cmdFuego(C, A) : this.blancoObus((A.ojo ??= { pos: { x: B.x, z: B.z } }), t); if (!b) continue;
       const e = 4 + this.niveles[t].sigma * 130, quien = this.soldiers.find((s) => s.team === t && s.alive) ?? null;
       if (this.pideFuego({ x: b.x + (this.rnd() - 0.5) * 2 * e, z: b.z + (this.rnd() - 0.5) * 2 * e }, { team: t, quien })) A.prox = this.time + 26 + this.rnd() * 34;
     }

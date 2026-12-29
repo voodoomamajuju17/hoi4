@@ -114,7 +114,7 @@ export class Vehicle {
   }
 
   spawn() {
-    const [x, z, yaw] = this.home; this.mando = null;
+    const [x, z, yaw] = this.home; this.mando = this.meta = null; this.espera = 0; this.empuja = false;
     this.hp = this.def.hp; this.alive = true; this.driver = null; this.mal = { oruga: 0, torre: 0, motor: 0, lado: 1 }; this.cojea = 0; this.gastadas = null; this.golpeT = -99; this.humeaT = 0; this._falta = null; this.asientos?.fill(null); this.muni = 0; if (this.art) { this.art.calor = 0; this.art.trabada = false; this.art.yaw = yaw; } this.dead = 0; this.idle = 0;
     this.yaw = yaw; this.turretYaw = yaw; this.pitch = 0; this.roll = 0; this.gunPitch = 0; this.speed = 0; this.yawRate = 0;
     this.pos.set(x, this.war.world.floor(x, z) + (this.def.fly ? 1.05 : 0), z);
