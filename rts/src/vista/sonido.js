@@ -22,8 +22,8 @@ export { FRASES, frase } from './son/frases.js';
 const FAMILIAS = {
   fusil: { cupo: 9, cada: 0.026, db: -12, junta: 5 }, ametralla: { cupo: 7, cada: 0.034, db: -11.5, junta: 4 }, canon: { cupo: 6, cada: 0.045, db: -4, junta: 3 },
   cohete: { cupo: 5, cada: 0.06, db: -9, junta: 3 }, reviento: { cupo: 5, cada: 0.05, db: -6.5, junta: 3 }, chapazo: { cupo: 5, cada: 0.05, db: -9, junta: 3 }, terrazo: { cupo: 4, cada: 0.06, db: -10, junta: 3 },
-  // el trabajo: muy bajo y sólo de cerca (`desde`), para que la base se oiga viva sin que nadie la escuche
-  pala: { cupo: 2, cada: 0.2, db: -29, junta: 1, desde: 0.5 }, martillo: { cupo: 3, cada: 0.17, db: -29, junta: 1, desde: 0.5 }, bulto: { cupo: 2, cada: 0.3, db: -28, junta: 1, desde: 0.5 }, cimiento: { cupo: 2, cada: 0.4, db: -15, junta: 2 },
+  // el trabajo: muy bajo y sólo de cerca (`desde`), para que la base se oiga viva sin que nadie la escuche. El bulto, además, espaciado: con treinta obreros de a poca carga hay dos o tres descargas por segundo, y tiene que oírse una cada tanto y no una ametralladora
+  pala: { cupo: 2, cada: 0.2, db: -29, junta: 1, desde: 0.5 }, martillo: { cupo: 3, cada: 0.17, db: -29, junta: 1, desde: 0.5 }, bulto: { cupo: 1, cada: 1.3, db: -30, junta: 1, desde: 0.5 }, cimiento: { cupo: 2, cada: 0.4, db: -15, junta: 2 },
   pared: { cupo: 5, cada: 0.06, db: -11, junta: 3 }, derrumbe: { cupo: 3, cada: 0.2, db: -3, junta: 2 }, centro: { cupo: 1, cada: 1, db: 5, junta: 9 },
   ping: { cupo: 4, cada: 0.08, db: -21, junta: 3 }, pica: { cupo: 3, cada: 0.1, db: -23, junta: 3 }, explota: { cupo: 5, cada: 0.07, db: 0, junta: 2 }, cae: { cupo: 3, cada: 0.12, db: -19, junta: 2 },
 };
@@ -95,20 +95,20 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
   /** Larga una muestra si hay lugar en su familia; si no, la suma al fondo. */
   _suena(f, id, x, z, { en = 0, db = 0, tono = 1 } = {}) {
     if (!this._armado) return false; const l = this.M[id] ?? this._falta(id, this.suple[f]); if (!l) return false;
-    const F = FAMILIAS[f], V = this.voces[f], t = this.ctx.currentTime, cerca = this._cerca(x, z);
+    const F = FAMILIAS[f], V = this.voces[f], t = this.ctx.currentTime, cerca = this._cerca(x, z), sobra = F.desde ? 0 : cerca;   // lo que no entra alimenta el fondo de batalla, menos el trabajo: una base con mucha gente no puede sonar a pelea
     V.densa = V.densa * Math.exp((V.ult - t) * 2) + 1; V.ult = t;
     if (cerca < (F.desde ?? 0.035)) return false;
     // lo que cae junto se reparte: nunca dos arranques pegados, que suenan a uno solo y más fuerte
-    let cu = t + en + 0.004; if (cu < V.prox) cu = V.prox; if (cu - t - en > 0.14) { this._sobra += cerca; return false; }
+    let cu = t + en + 0.004; if (cu < V.prox) cu = V.prox; if (cu - t - en > 0.14) { this._sobra += sobra; return false; }
     const vale = cerca * dB(F.db + db) * Math.max(0.66, (1 + V.densa / F.junta) ** -0.2); let v = null, menos = null;
     for (const w of V) { if (w.fin <= t) { v = w; break; } if (!menos || w.vale < menos.vale) menos = w; }
-    if (!v) { if (menos.vale > vale * 0.72) { this._sobra += cerca; return false; } v = menos; }
+    if (!v) { if (menos.vale > vale * 0.72) { this._sobra += sobra; return false; } v = menos; }
     const g = v.nivel.gain;
     if (v.fin > t) { g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.004); cu = Math.max(cu, t + 0.02); try { v.src.stop(cu); } catch { /* ya había terminado */ } }
     V.prox = cu + F.cada * az(0.7, 1.4);
     const s = this.ctx.createBufferSource(), o = this._oido; V.i = (V.i + 1 + (Math.random() * (l.length - 1) | 0)) % l.length; s.buffer = l[V.i]; const r = (s.playbackRate.value = tono * az(0.94, 1.06)); s.connect(v.fil); s.start(cu);
     const d = Math.hypot(x - o.x, z - o.z); v.fil.frequency.setValueAtTime(lim(17000 / (1 + d / 75 + o.dist / 170), 900, 16000), cu); v.pan.pan.setValueAtTime(this._lado(x, z), cu); g.setValueAtTime(vale, cu);
-    v.src = s; v.vale = vale; v.fin = cu + l[V.i].duration / r; this._sobra += cerca * 0.12; return true;
+    v.src = s; v.vale = vale; v.fin = cu + l[V.i].duration / r; this._sobra += sobra * 0.12; return true;
   }
 
   /** Todavía no está hecha: se adelanta en la cola y, mientras, va la primera de `suple` que haya. */

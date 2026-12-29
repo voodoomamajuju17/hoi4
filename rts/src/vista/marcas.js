@@ -342,13 +342,15 @@ export class Marcas {
   }
   /**
    * Lo que se está por poner: la zona donde se puede, juntando las de los Centros y los pueblos propios, y el alcance si tira. Las defensas van más cerca que lo demás.
-   * Del Depósito, además, los campos a los que les serviría puesto ahí (el que está bien cerca, pleno) y, si es lo que molesta, hasta dónde llega el lugar del otro.
+   * Del Depósito, además, los campos a los que les serviría puesto ahí (el que está bien cerca, pleno) y, si es lo que molesta, hasta dónde llega el lugar del otro. De la Huerta que quedó lejos de donde descargar, hasta dónde sí.
    */
   _ubicado(mio) {
     const { P, puesto: q } = this, t = TIPOS.indexOf(q.tipo), L = [], def = F.def?.[t] ?? false, hasta = def ? { centro: DEFENSAS.lejosCasa, pueblo: DEFENSAS.lejosPueblo } : ALCE; if (t < 0) return;
     for (const i of P.edis?.[mio] ?? []) { const k = TIPOS[P.tipo[i]]; if ((k === 'centro' || k === 'pueblo') && (P.obra?.[i] ?? 1) >= 1) L.push([P.x[i], P.z[i], hasta[k], TALLE[P.tipo[i]].r]); }
     L.forEach(([x, z, r, m], j) => this._ronda(x, z, r, 0.16, CLARO, 0.45, 3, 1, (a, b) => L.some(([u, v, s, w], h) => h !== j && Math.hypot(Math.max(0, Math.abs(a - u) - w), Math.max(0, Math.abs(b - v) - w)) < s - 0.4), m));
+    if (q.x == null) return;   // con los dedos, antes de tocar
     if (F.ran[t] > 0 && F.arma[t]) this._ronda(q.x, q.z, F.ran[t], 0.24, q.no ? ROJO : CLARO, q.tipo === 'deposito' ? 0.5 : 0.85, 4);
+    if (q.no === 'sindescarga') for (const i of P.edis?.[mio] ?? []) if (['centro', 'deposito'].includes(TIPOS[P.tipo[i]])) this._ronda(P.x[i], P.z[i], JUNTA.baja, 0.2, VERDE, 0.8, 3, 1, null, TALLE[P.tipo[i]].r);
     if (q.tipo !== 'deposito') return; const h = TALLE[t].r;
     for (const c of P.campos ?? []) { if (!(c.q > 0) || c.huerta >= 0) continue; const d = Math.hypot(Math.max(0, Math.abs(c.x - q.x) - h), Math.max(0, Math.abs(c.z - q.z) - h)); if (d < JUNTA.baja) this._ronda(c.x, c.z, c.r + 0.8, 0.3, REC_COLOR[c.k] ?? CLARO, d - c.r < 7 ? 1 : 0.5, d - c.r < 7 ? 0 : 3); }
     if (q.no === 'aparte') for (const i of P.edis?.[mio] ?? []) if (P.tipo[i] === t) this._ronda(P.x[i], P.z[i], JUNTA.aparte, 0.2, ROJO, 0.8, 3);

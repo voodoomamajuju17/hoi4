@@ -1,7 +1,7 @@
 /**
  * Las fotos de los edificios que van en los botones: public/img/XXX_e.webp, una tira por facción con sus diez, sacadas del modelo del juego y con su sombreador.
  *   NODE_PATH=$(npm root -g) node tools/edificios/tira.cjs [FCU,EFE] [--en carpeta] [--a carpeta] [--mira hoja.png]
- * Sin facciones, las diez. Las mismas medidas que los retratos de la tropa (184×138 cada una, en fila y en el orden de TIPOS), la misma cámara y la misma luz para todas (tira.js). Hay que
+ * Sin facciones, las diez. Las mismas medidas que los retratos de la tropa (184×138 cada una, en fila y en el orden de TIPOS), la misma cámara y la misma luz para todas (tira.js), menos los que su archivo pida mirar distinto (FOTO). Hay que
  * volver a sacarla cada vez que se convierte un edificio. La que sale igual a la que estaba no se toca.
  * `--en`: edificios recién convertidos en otra carpeta (convertir.mjs --en), que tapan a los de public/. `--a`: deja las tiras ahí y no en public/img.
  * `--mira`: además, una hoja con todas sobre el color del botón, al tamaño de la tira, al de una computadora (46 puntos) y al de un teléfono (33).
@@ -43,9 +43,9 @@ o.convert('RGB').save(sys.argv[1])
   await p.route('http://banco/**', (r) => { const u = new URL(r.request().url()).pathname; if (u === '/') return r.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset=utf-8><body><script src=/t.js></script>' }); const f = [u === '/t.js' ? path.join(tmp, 't.js') : null, en && path.resolve(en, path.basename(u)), path.join(rts, 'public', path.normalize(u))].find((q) => q && fs.existsSync(q)); return f ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' }); });
   try {
     await p.goto('http://banco/'); await p.waitForFunction('window.listo', null, { timeout: 60000 });
-    for (const f of FACS) {
+    for (const f of FACS) { const { FOTO } = await import(path.join(__dirname, `${f.toLowerCase()}.mjs`));
       const falta = await p.evaluate((f) => trae(f), f), F = []; if (falta.length) { console.log(`${f}: no tiene edificios propios (${falta.join(', ')}): se queda sin tira y van los dibujos`); continue; }
-      for (const k of SON) { const u = await p.evaluate(([f, k]) => { pone(f, k); return saca(368, 276); }, [f, k]); F.push(path.join(tmp, `${f}_${k}.png`)); fs.writeFileSync(F.at(-1), Buffer.from(u.split(',')[1], 'base64')); }
+      for (const k of SON) { const u = await p.evaluate(([f, k, o]) => { pone(f, k); return saca(368, 276, o); }, [f, k, FOTO?.[k]]); F.push(path.join(tmp, `${f}_${k}.png`)); fs.writeFileSync(F.at(-1), Buffer.from(u.split(',')[1], 'base64')); }
       console.log(f + ':', execFileSync('python3', ['-c', PEGAR, path.join(sale, f + '_e.webp'), ...F], { encoding: 'utf8' }).trim());
     }
   } finally { await b.close(); fs.rmSync(tmp, { recursive: true, force: true }); }

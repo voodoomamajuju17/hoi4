@@ -98,7 +98,7 @@ export const GENERAL = { varia: 1, remata: 1.15, sobra: 1, castiga: 1.8 };      
 export const GUARNICION = { fus: 3 };      // la tropa que ya está en la capital mientras su fortaleza siga en pie en el mapa
 export const BONO = { hora: 900, minimo: 180, ind: 1, tope: 4, bunker: 3 };   // lo que queda en el mapa (bonus.mjs): a esta hora cada pueblo elige al que más tiempo lo tuvo con algo construido al lado (y como mínimo tantos segundos) y le manda `ind` de industria, hasta `tope` pueblos; el que gana con tantos pueblos deja además un búnker
 export const GALON = { dano: [1, 1.2, 1.4], aguante: [1, 1.15, 1.3], uno: 2, dos: 5 };   // se gana rompiendo 2 y 5 veces lo que cuesta la unidad; lo traído del mapa ya viene con uno
-export const REPARAR = { cuesta: .15, ritmo: .01, calma: 8 };      // lo que cuesta reparar entero, vida por segundo por obrero, segundos sin que le peguen para empezar
+export const REPARAR = { cuesta: .15, ritmo: .01, calma: 8, centro: { ritmo: .4, calma: 20 } };      // lo que cuesta reparar entero, vida por segundo por obrero, segundos sin que le peguen para empezar · centro: el Centro va a esa parte del ritmo y espera más: si no, al que lo golpea y se va lo recibe entero en minuto y medio
 
 /** Para probar variantes sin tocar el archivo: AJ='{"CONVOY.cada":90}' por entorno. */
 const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR };

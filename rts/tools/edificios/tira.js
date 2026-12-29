@@ -17,8 +17,8 @@ window.trae = async (fac) => { M = await ModelosEdi.traer([fac], null); return O
 window.pone = (fac, tipo, v = {}) => {
   const V = { ...VISTA, ...v }, t = TIPOS.indexOf(tipo), P = { bandos: [{ fac }, { fac }], tope: 1, vivo: [1], tipo: [t], bando: [0], obra: [1], x: [0], z: [0], hp: [1], hpMax: [1], torre: [V.torre], ptorre: [V.torre], gen: [1], cola: [[1]], edis: [[0], [], []] }; puesto?.suelta(); C.position.set(0, 60, -200); C.lookAt(0, 0, 0); puesto = new Edificios(motor, M, P, llano); for (let i = 0; i < 40; i++) puesto.actualiza(1, 0.1, C); return M.m[`${fac}_${tipo}`].alto;
 };
-/** Saca la foto de w × h, encuadrada por lo que se ve: un mástil o una antena no achican al edificio, lo que asoma del cuadro se corta. `lleno`: cuánto del cuadro ocupa. */
-window.saca = (w, h, { giro = VISTA.giro, alza = VISTA.alza, lleno = 0.97, poco = 0.035 } = {}) => {
+/** Saca la foto de w × h, encuadrada por lo que se ve: un mástil o una antena no achican al edificio, lo que asoma del cuadro se corta. `lleno`: cuánto del cuadro ocupa. `acerca` y `baja`: ya encuadrado, cuántas veces más cerca y qué parte del alto más abajo, para mostrar lo que lo distingue. */
+window.saca = (w, h, { giro = VISTA.giro, alza = VISTA.alza, lleno = 0.97, poco = 0.035, acerca = 1, baja = 0 } = {}) => {
   const d = new THREE.Vector3(Math.sin(giro) * Math.cos(alza), Math.sin(alza), Math.cos(giro) * Math.cos(alza)), c = new THREE.Vector3(0, 3, 0), v = new THREE.Vector3(), m = 14; let k = 150;
   S.position.copy(c).add(new THREE.Vector3(Math.sin(giro + 1.05) * 40, 62, Math.cos(giro + 1.05) * 40)); S.target.position.copy(c); F.position.copy(c).add(new THREE.Vector3(Math.sin(giro - 0.8) * 60, 22, Math.cos(giro - 0.8) * 60)); F.target.position.copy(c); Object.assign(S.shadow.camera, { left: -m, right: m, top: m, bottom: -m, near: 1, far: 160 }); S.shadow.camera.updateProjectionMatrix(); S.shadow.normalBias = 0.05; S.shadow.radius = 3; R.setClearColor(0, 0); R.setPixelRatio(1);
   const cuadro = (W, H) => { R.setSize(W, H); C.aspect = W / H; C.updateProjectionMatrix(); C.position.copy(c).addScaledVector(d, k); C.lookAt(c); C.updateMatrixWorld(); puesto.actualiza(1, 0, C); R.render(E, C); };
@@ -27,6 +27,6 @@ window.saca = (w, h, { giro = VISTA.giro, alza = VISTA.alza, lleno = 0.97, poco 
     const lado = (a, tope) => { const p = Math.max(...a) * tope; let i = 0, j = a.length - 1; while (i < j && a[i] <= p) i++; while (j > i && a[j] <= p) j--; return [i, j + 1]; }, [x0, x1] = lado(col, poco), [y0, y1] = lado(fil, poco), alto = Math.tan((C.fov * Math.PI) / 360) * k;
     c.addScaledVector(v.set(1, 0, 0).applyQuaternion(C.quaternion), ((x0 + x1) / W - 1) * alto * C.aspect).addScaledVector(v.set(0, 1, 0).applyQuaternion(C.quaternion), (1 - (y0 + y1) / H) * alto); k *= Math.max((x1 - x0) / W, (y1 - y0) / H) / lleno;
   }
-  cuadro(w, h); return R.domElement.toDataURL('image/png');
+  c.addScaledVector(v.set(0, 1, 0).applyQuaternion(C.quaternion), -baja * 2 * Math.tan((C.fov * Math.PI) / 360) * k); k /= acerca; cuadro(w, h); return R.domElement.toDataURL('image/png');
 };
 window.listo = true;

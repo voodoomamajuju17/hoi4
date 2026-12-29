@@ -9,10 +9,10 @@
  * - cómo se entra a una base (`espera`, `sitia`, `sangre`): juntarse antes, artillería desde afuera del alcance, y no meter tanques abajo de un Centro si la cuenta no da;
  * - cómo se mueve un grupo (`meta`, `lleva`): el general decide a dónde va cada uno, y acá se le da la orden sólo al que todavía no la tiene o se quedó parado lejos.
  */
-import { F, T, TIPOS, REC, UNI, EDI, ETAPAS, MEJORAS, DEFENSAS, LADO, CELDA, ALCE, PUEBLO, CRECE, GENERAL, REPARAR, REFUGIO, JUNTA, CENTROS, POB, DOMINIO } from './datos.js';
+import { F, T, TIPOS, REC, UNI, EDI, ETAPAS, MEJORAS, DEFENSAS, LADO, CELDA, ALCE, PUEBLO, CRECE, GENERAL, REFUGIO, JUNTA, CENTROS, POB, DOMINIO } from './datos.js';
 import { Azar } from './azar.js';
-import { guardias, alBorde } from './edificios.js';
-import { provecho } from './obreros.js';
+import { guardias, alBorde, seDescarga } from './edificios.js';
+import { provecho, calma } from './obreros.js';
 import { Partida } from './partida.js';
 import * as Cuentas from './cuentas.js';
 
@@ -50,7 +50,7 @@ const OBR = T.obr, ART = T.art, CENTRO = T.centro, PUE = T.pueblo, SANOS = 0.85;
 const MOLESTA = 220;                         // lo que vale, como mucho, uno solo que anda molestando: por eso no se para la base ni vuelve la tropa, que con mandar un explorador a dar vueltas alcanzaba para frenar todo
 const CASA = 1.3;                            // cuánto más que en el simulador cuesta entrar a una base: acá los refuerzos salen a tres pasos de la pelea y los que atacan llegan en fila
 const VIEJA = [1500, 1200];                  // desde qué segundo la partida ya es larga, y en cuántos más lo es del todo: de a poco se animan los dos, así ninguna queda en un ida y vuelta sin fin
-const PERDIDA = 0.75;                         // con menos de esta parte de la tropa del otro, a lo sumo un pueblo y no más obreros que él, ya no hay cómo volver. En 114 partidas guardadas, esa cuenta (todavía sin mirar los obreros) se cumplía en 42 durante los minutos que aguanta la computadora, y sólo una de ésas se dio vuelta
+const PERDIDA = 0.75;                         // con menos de esta parte de la tropa del otro, a lo sumo un pueblo y no más obreros que él, ya no hay cómo volver; y pasada la hora `porfia`, aunque tenga más obreros. En 114 partidas guardadas, esa cuenta (todavía sin mirar los obreros) se cumplía en 42 durante los minutos que aguanta la computadora, y sólo una de ésas se dio vuelta
 const lejos = (a, b, c, d) => Math.sqrt(Cuentas.cuad(a - c) + Cuentas.cuad(b - d));
 
 /** Cada partida la maneja otro general: el normal corrido un poco hacia alguna de las otras maneras, con sus gustos; la mitad de las veces hacia `tecno`, que es la más pareja contra gente que juega distinto. El difícil juega una manera entera, salvo `apurar`, que va por la mitad: entera se quedaba con el mapa a los 16:00 y a uno que juega bien le ganaba 87 de 90. El fácil, a media máquina. */
@@ -60,16 +60,17 @@ function caracter(z, nivel, manera) {
     m: N.m.map((a, j) => mez(a, O.m[j])), obr: N.obr.map((a, j) => Math.round(mez(a, O.obr[j]))), et: N.et.map((a, j) => Math.round(mez(a, O.et[j]))), etT: N.etT.map((a, j) => mez(a, O.etT[j]) * r(0.95, 1.1)), centro2: mez(N.centro2, O.centro2), cuarteles: N.cuarteles, caza: r(0.2, 0.8),
     gusta: { fus: r(0.7, 1.3), at: r(0.7, 1.3), exp: r(0.5, 1.5), tan: r(0.75, 1.25), art: r(0.5, 1.5), nav: r(0.3, 1.6) }, lee: r(0.6, 1.2), pide: r(1, 1.35), pideBase: r(1.1, 1.5), atento: r(...C.atento), ojo: r(...C.ojo), paciencia: r(60, 130), npar: 1 + z.entero(2), previsor: r(0.3, 0.7), sale: r(60, 140), nervio: r(60, 150),
     herr0: r(440, 640), tPon: r(1140, 1440), cadaDef: r(260, 420), defPueblo: 1 + z.entero(2), defCasa: z.entero(2), salva: r(0.25, 0.45), apuro: r(1140, 1500), flaco: 0.7, vuelve: 0.2, corre: 0.75, firme: 0.75, miedo: 1.1,
-    // toma: a cuántos pueblos vacíos manda uno solo apenas se abren · lejos: desde qué parte del camino hacia el otro manda dos en vez de uno · corta: cada cuánto sale a molestar lo suelto del otro · harta y aguante: desde cuándo se retira si está perdida, y tras cuántos segundos · otro: obreros de más con el segundo Centro, en cada etapa
+    // toma: a cuántos pueblos vacíos manda uno solo apenas se abren · lejos: desde qué parte del camino hacia el otro manda dos en vez de uno · corta: cada cuánto sale a molestar lo suelto del otro · harta y aguante: desde cuándo se retira si está perdida, y tras cuántos segundos; porfia: cuánto más sigue si tiene más obreros que el otro (la persona suele tener menos, y con sólo eso no se retiraba nunca) · otro: obreros de más con el segundo Centro, en cada etapa
+    // sólo el Fácil: tropa y pueblos: hasta cuánto se permite en cada etapa · visita: cada cuánto sale con dos o tres, tenga la tropa que tenga, y visita0: desde cuándo · cansa: desde cuándo repone cada vez menos · cierra: desde cuándo va por los cinco pueblos
     // junta1: con qué parte de la comida para Villa deja de sacar obreros · urge1 y urge2: segundos después de `etT` en que la etapa pasa al frente de la lista (a Villa y a las otras) · armas0: con cuánta tropa se paga cada Armamento · herrW: con cuántos obreros, cada Herramienta
     // corre y firme: con menos de esta parte de lo que tiene enfrente se va de una pelea a campo abierto, y del asalto a una base (irse ahí a media pared es regalar lo que costó llegar)
     // flaco: con menos de esta parte de la tropa del otro se junta en casa, y sale de nuevo cuando pasa de eso más `vuelve`
     // aire: 1, contesta a las naves · quinto: con cuánta ventaja va por el pueblo que le falta para tenerlos todos (0: no mira eso) · espera: en cada etapa, por algo que se junta en menos de estos segundos se guarda; por lo que tarda más, se gasta en otra cosa mientras. Desde Ciudad entra tanto que guardar mucho rato es no tener tropa
-    toma: 2, lejos: 0.42, corta: r(70, 130), harta: r(1500, 1800), aguante: r(150, 300), otro: [0, 0, 4, 10], junta1: 0.3, urge1: r(0, 30), urge2: 100, armas0: [2600, 3800, 5200], herrW: [20, 25, 30], aire: 1, quinto: 0, espera: [100, 100, 45, 45],
+    toma: 2, lejos: 0.42, corta: r(70, 130), harta: r(1500, 1800), aguante: r(150, 300), porfia: 600, otro: [0, 0, 4, 10], junta1: 0.3, urge1: r(0, 30), urge2: 100, armas0: [2600, 3800, 5200], herrW: [20, 25, 30], aire: 1, quinto: 0, espera: [100, 100, 45, 45],
   };
   if (f === 1) Object.assign(g, O, { etT: g.etT }); g.manera = cual;
   if (nivel === 2) { g.m = g.m.map((v, j) => v + [0, 0.03, 0.15, 0.07][j]); g.armas0 = [2000, 3800, 5200]; g.corre = 0.92; g.toma = 1 + z.entero(2); }   // en Villa crece y desde Ciudad se arma: al revés llegaba a los 20:00 con la plata de Meganación juntada y sin tropa. Y se va de una pelea un poco antes que el Fácil: con la cosecha lenta cada unidad perdida se nota (con 0,75 tenía dos menos a los 15:00 y a los 20:00, y ganaba lo mismo)
-  if (nivel === 1) { g.obr = [9, 10, 10, 11]; g.et = [9, 10, 12]; g.pideBase = 1.8; g.etT = g.etT.map((v) => v * 1.7); g.centro2 = 1e9; g.caza = 0; g.npar = 0; g.lee = 0; g.sale = r(110, 170); g.salva = 0; g.defCasa = 0; g.tPon = 900; g.herr0 = 420; g.tropa = [3, 4, 6, 8]; g.pueblos = [2, 3, 3, 4]; g.parte = 0.75; g.toma = 0; g.corta = 1e9; g.otro = [0, 0, 0, 0]; g.aire = 0; delete g.base0; }   // nunca se queda con todo el mapa, y manda una parte de lo poco que tiene. Con cuatro obreros y dos de tropa más, el que recién aprende y pone un solo Depósito le ganaba apenas 37 de cada 100
+  if (nivel === 1) { g.obr = [10, 11, 12, 13]; g.et = [9, 10, 12]; g.pideBase = 2.4; g.etT = g.etT.map((v) => v * 1.7); g.centro2 = 1e9; g.caza = 0; g.npar = 0; g.lee = 0; g.sale = r(110, 170); g.salva = 0; g.defCasa = 0; g.tPon = 900; g.herr0 = 420; g.tropa = [3, 4, 5, 6]; g.pueblos = [2, 3, 3, 4]; g.parte = 0.75; g.toma = 0; g.corta = 1e9; g.otro = [0, 0, 0, 0]; g.aire = 0; g.visita = r(150, 210); g.visita0 = r(360, 450); g.cansa = r(1560, 1800); g.cierra = 2700; delete g.base0; }   // nunca se queda con todo el mapa, y manda una parte de lo poco que tiene. Con cuatro obreros y dos de tropa más, el que recién aprende y pone un solo Depósito le ganaba apenas 37 de cada 100
   if (nivel === 3) { g.caza = 0; g.npar = 0; g.lee = 1.2; g.toma = 4; g.corta = r(30, 60); g.otro = [0, 3, 5, 8]; g.armas0 = [1700, 3000, 4200]; g.herrW = [19, 25, 30]; g.herr0 = 440; g.urge2 = 20; g.quinto = 0.95; g.previsor = 0.6; g.salva = 0.5; g.corre = g.firme = 0.9; g.pide = 1.35; g.pideBase = 1.6; }
   return g;
 }
@@ -82,7 +83,7 @@ export class Estratega {
     this.P = P; this.bando = bando; this.nivel = NIVELES[nivel] ? nivel : 2; this.c = NIVELES[this.nivel]; this.z = new Azar((P.azar.num() * 4294967296) | 0);   // con azar propio: así lo que decide uno no le cambia los sorteos al otro
     this.m = caracter(this.z, this.nivel, manera); this.manera = this.m.manera; this.cada = Math.round(this.c.cada * 20); this.prox = P.n + 4 + this.z.entero(16); this.proxG = this.prox + 7; this.listo = false;
     this.W = []; this.ej = []; this.n = {}; this.hay = {}; this.E = {}; this.obras = []; this.de = new Map(); this.quiere = {}; this.pide = { c: 0, h: 0, l: 0 }; this.falta = 'c'; this.dem = { c: 0, h: 0, l: 0 }; this.gM = this.gE = 0;
-    this.main = grupo('grueso'); this.sqs = [this.main]; this.alarma = null; this.sale1 = false; this.flaco = false; this.tGen = this.tRef = this.tEsp = this.tNo = this.tCaza = this.tRep = this.tCorta = 0; this.tPon = null; this.perdida = 0; this.sinLugar = {}; this.solas = new Map(); this.firma = '';
+    this.main = grupo('grueso'); this.sqs = [this.main]; this.alarma = null; this.sale1 = false; this.flaco = false; this.tGen = this.tRef = this.tEsp = this.tNo = this.tCaza = this.tRep = this.tCorta = this.tVis = 0; this.tPon = null; this.perdida = 0; this.sinLugar = {}; this.solas = new Map(); this.firma = '';
   }
   /** Lo que no cambia en toda la partida: para dónde está el otro, qué se junta en cada lugar y por dónde pasan las calles. */
   empieza() {
@@ -123,6 +124,9 @@ export class Estratega {
   get techo() { return this.P.eco[this.bando].techo; }
   /** 0 hasta que la partida se hace larga; 1 cuando ya hay que terminarla. Al Fácil no le corre el reloj: si no, le termina ganando al que juega distraído. */
   get vieja() { return this.nivel < 2 ? 0 : Math.max(0, Math.min(1, (this.P.t - VIEJA[0]) / VIEJA[1])); }
+  /** El Fácil tiene un tope de tropa. Pasada la hora `cansa` le va bajando y repone cada vez menos: así el que juega distraído termina ganando. Y pasada la hora `cierra` lo recupera y va por los cinco pueblos: si a esa hora tiene los cuatro que se permite, el otro ya no puede, y la partida no terminaba nunca. */
+  get tope() { const m = this.m, t = this.P.t, n = m.tropa?.[this.P.eco[this.bando].et - 1] ?? 99; return m.cansa && t < m.cierra ? Math.max(2, Math.round(n * (1 - Math.max(0, t - m.cansa) / 1200))) : n; }
+  get topePueblos() { const m = this.m; return m.pueblos && !(this.P.t >= m.cierra) ? m.pueblos[this.P.eco[this.bando].et - 1] : 9; }
   libres(k) { return (this.E[k] ?? []).filter((e) => !this.P.cola[e].length); }
 
   /* ------------------------------------------------------------ dónde va cada edificio */
@@ -152,7 +156,7 @@ export class Estratega {
     const P = this.P, N = P.nav, b = this.bando, c = P.ajusta(k, cx, cz), salto = R > 60 ? 2 : 1, m = Math.ceil(R / CELDA / salto), L = [], aire = k === 'huerta' || k === 'deposito' ? 1 : 2, h = (LADO[k] * CELDA) / 2, de = P.edis[b].filter((e) => P.obra[e] >= 1 && (P.tipo[e] === CENTRO || P.tipo[e] === PUE)), cerca = P.campos.filter((f) => f.q > 0 && lejos(f.x, f.z, cx, cz) < R + 30), otros = k === 'deposito' ? P.edis[b].filter((e) => P.tipo[e] === T.deposito) : [];
     const llega = (x, z) => de.some((e) => alBorde(P, e, x, z) < (P.tipo[e] === CENTRO ? ALCE.centro : ALCE.pueblo)), pisa = (x, z) => cerca.some((f) => Cuentas.cuad(Math.max(0, Math.abs(f.x - x) - h)) + Cuentas.cuad(Math.max(0, Math.abs(f.z - z) - h)) < f.r * f.r);
     // lo barato primero: a `cabe`, que mira el mapa entero, se le pregunta nomás por los mejores. En la base alcanza con probar de a dos celdas, y además queda más prolijo
-    for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { if (i * i + j * j > m * m) continue; const x = c.x + i * CELDA * salto, z = c.z + j * CELDA * salto, q = N.celdaDe(x, z); if (this.calle[q] || P.ocupa[q] >= 0 || !this.entra(k, x, z, aire) || !llega(x, z) || pisa(x, z) || otros.some((e) => lejos(P.x[e], P.z[e], x, z) < JUNTA.aparte)) continue; L.push({ x, z, v: nota(x, z), u: this.adel(x, z) }); }
+    for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { if (i * i + j * j > m * m) continue; const x = c.x + i * CELDA * salto, z = c.z + j * CELDA * salto, q = N.celdaDe(x, z); if (this.calle[q] || P.ocupa[q] >= 0 || !this.entra(k, x, z, aire) || !llega(x, z) || pisa(x, z) || (k === 'huerta' && !seDescarga(P, b, x, z)) || otros.some((e) => lejos(P.x[e], P.z[e], x, z) < JUNTA.aparte)) continue; L.push({ x, z, v: nota(x, z), u: this.adel(x, z) }); }
     L.sort((a, b) => a.v - b.v || a.u - b.u || a.z - b.z); for (let a = 0; a < L.length && a < 6; a++) if (!P.cabe(b, k, L[a].x, L[a].z)) return L[a]; return null;
   }
   /** En la base: lo que fabrica, adelante y cerca de la plaza; las Viviendas y el Arsenal, atrás; las Huertas, pegadas a donde se descarga; las defensas, en abanico hacia el enemigo. */
@@ -203,7 +207,7 @@ export class Estratega {
 
   piensa(dt) {
     const P = this.P, b = this.bando, o = 1 - b, S = P.eco[b], t = P.t, m = this.m, n = this.n, hay = this.hay, E = this.E, W = this.W; this.miraAlarma(); const f = P.campos.length + ':' + P.campos.map((c) => (c.q > 0 ? c.baja[b] : -9)).join(); if (f !== this.firma) { this.firma = f; this.calles(); }
-    const fuerza = P.fuerza(b), otra = P.fuerza(o); if (t > m.harta) { this.perdida = Math.max(0, this.perdida + (this.pueblosDe(b) <= 1 && fuerza < PERDIDA * otra && W.length <= this.suyos + 2 ? dt : -dt / 2)); if (this.perdida > m.aguante) return void P.seRinde(b); }   // baja de a poco y no a cero: ganar una pelea suelta no lo saca del rincón
+    const fuerza = P.fuerza(b), otra = P.fuerza(o); if (t > m.harta) { this.perdida = Math.max(0, this.perdida + (this.pueblosDe(b) <= 1 && fuerza < PERDIDA * otra && (W.length <= this.suyos + 2 || t > m.harta + m.porfia) ? dt : -dt / 2)); if (this.perdida > m.aguante && !P.eco[o].dom) return void P.seRinde(b); }   // baja de a poco y no a cero: ganar una pelea suelta no lo saca del rincón
     const urge = [], crece = [], guerra = [], pon = (L, k, hace, espera = true) => L.push({ k, $: P.cuesta(b, k), hace, espera }), haz = (L, e, k, espera) => pon(L, k, () => P.orden(b, { q: 'producir', edif: e, k }), espera), obra = (L, k, ob = 1, donde, espera) => pon(L, k, () => this.obra(k, ob, donde), espera), largo = (k) => (E[k] ?? []).length;
     /* cupo, antes de que falte. La primera Vivienda y el Cuartel van apenas arranca y separados: así las obras terminan entre un obrero y el otro, y en el primer minuto y medio siempre hay algo que mirar */
     const van = (n.obr ?? 0) + W.length, viv = this.obras.reduce((s, e) => s + F.cupo[P.tipo[e]], 0), activos = largo('cuartel') + (largo('fabrica') + largo('pista')) * 2 + largo('centro'); if ((S.pob + 2 + activos > S.cupo + viv || (!hay.vivienda && t > 5)) && S.cupo + viv < S.techo) obra(urge, 'vivienda');
@@ -230,7 +234,7 @@ export class Estratega {
       if (S.et >= 3 && !hay.pista && (this.quiere.nav ?? 0) > 0.06 && hay.fabrica && fuerza > 1800) obra(guerra, 'pista');
       const aparta = (S.et >= 4 || (S.et === 3 && pasando)) && largo('fabrica') && !n.bes && S.pob > POB * 0.6 ? UNI.bes.pob : 0;   // le guarda lugar a la bestia. Las tres cuentas de acá van contra el techo de un Centro solo: si no, el del segundo Centro se llenaba de fusileros que no hacían falta
       const rico = S.et >= 3 && S.pob > POB * 0.7 && S.r.c + S.r.h + S.r.l > 900, usado = new Set(), D = Object.entries(G).filter(([k]) => idle.some((e) => TIPOS[P.tipo[e]] === UNI[k].de) && !(rico && UNI[k].val / UNI[k].pob < 120 && (n.at ?? 0) + (n.fus ?? 0) > (this.gente > 0.45 ? 13 : 7)) && (G[k] > -12 || S.pob < POB * 0.6)).sort((x, y) => y[1] - x[1]);
-      for (const [k] of D) { if (this.ej.length >= (m.tropa?.[S.et - 1] ?? 99)) break; const e = idle.find((q) => TIPOS[P.tipo[q]] === UNI[k].de && !usado.has(q)); if (e !== undefined && S.pob + UNI[k].pob <= S.cupo - (k === 'bes' ? 0 : aparta)) { usado.add(e); haz(guerra, e, k, k !== 'bes' || S.r.l > 300); } }
+      for (const [k] of D) { if (this.ej.length >= this.tope) break; const e = idle.find((q) => TIPOS[P.tipo[q]] === UNI[k].de && !usado.has(q)); if (e !== undefined && S.pob + UNI[k].pob <= S.cupo - (k === 'bes' ? 0 : aparta)) { usado.add(e); haz(guerra, e, k, k !== 'bes' || S.r.l > 300); } }
       if ((hay.cuartel ?? 0) < (S.et === 1 ? m.cuarteles : 1)) obra(guerra, 'cuartel'); const r = S.r; const caja = r.c + r.h + r.l; if (caja > 900 && !this.obras.length && !idle.length) obra(guerra, S.et >= 2 && (hay.fabrica ?? 0) < (t > 600 ? 3 : 1) && r.l > 200 ? 'fabrica' : (hay.cuartel ?? 0) < 3 ? 'cuartel' : 'nido');
       else if (caja > 2500 && S.et >= 3 && S.pob >= S.techo - 8 && !this.obras.length && r.h > 800 && (hay.fabrica ?? 0) < 4) obra(guerra, 'fabrica');   // sin lugar para más tropa y con la caja llena: más de dónde sacarla, para reponer rápido lo que caiga
     }
@@ -281,7 +285,7 @@ export class Estratega {
       if (con.has(e)) { this.solas.delete(e); continue; } const s = this.solas.get(e); if (!s || s.gen !== P.gen[e]) this.solas.set(e, { gen: P.gen[e], t }); const malo = P.fuerza(o, P.x[e], P.z[e], 60);
       if (malo ? (P.hp[e] < P.hpMax[e] * 0.12 || (s && t - s.t > 25)) && t - P.golpeT[e] < 5 : s && t - s.t > 45) { if (P.orden(b, { q: 'cancelar', edif: e })) this.solas.delete(e); } else if (!malo) va(e, 1e4);
     }
-    for (const e of P.edis[b]) if (rep < 2 && P.obra[e] >= 1 && P.tipo[e] !== PUE && P.hp[e] < P.hpMax[e] * 0.9 && !con.has(e) && t - P.golpeT[e] >= REPARAR.calma && P.eco[b].r.h > 40 && !P.fuerza(o, P.x[e], P.z[e], 60) && va(e, 90)) rep++;
+    for (const e of P.edis[b]) if (rep < 2 && P.obra[e] >= 1 && P.tipo[e] !== PUE && P.hp[e] < P.hpMax[e] * 0.9 && !con.has(e) && t - P.golpeT[e] >= calma(P.tipo[e]) && P.eco[b].r.h > 40 && !P.fuerza(o, P.x[e], P.z[e], 60) && va(e, 90)) rep++;
   }
 
   /* ------------------------------------------------------------ qué tropa */
@@ -293,7 +297,7 @@ export class Estratega {
     const vuelan = m.aire && v.aire > 0.12; if (vuelan) { f.at += 5 * v.aire; f.fus += 4 * v.aire; f.tan *= 1 - 0.6 * v.aire; f.art *= 1 - v.aire; }   // contra las naves sólo sirve lo que tira para arriba
     for (const k in M) { q[k] = M[k] * (m.gusta?.[k] ?? 1) * (1 + (m.lee ?? 1) * (f[k] - 1)); s += q[k]; } for (const k in n) if (UNI[k].arma) tot += n[k] * UNI[k].val; this.quiere = {};
     for (const k in q) { this.quiere[k] = q[k] / s; if (this.E[UNI[k].de]) r[k] = ((q[k] / s) * tot - (n[k] ?? 0) * UNI[k].val) / Math.sqrt(UNI[k].val) + (S.r.c > 500 && UNI[k].$.c ? 5 : 0); }
-    if (S.et >= UNI.art.et && (n.art ?? 0) < 4 + 2 * this.vieja && this.E.fabrica && this.pueblosDe(b) * 2 > P.pueblos.length && P.fuerza(b) > P.fuerza(o) && !vuelan) r.art = 900;   // va ganando: lo que sigue es un sitio, y eso lo hace la artillería
+    if (S.et >= UNI.art.et && (n.art ?? 0) < (this.nivel < 2 ? 1 : 4 + 2 * this.vieja) && this.E.fabrica && this.pueblosDe(b) * 2 > P.pueblos.length && P.fuerza(b) > P.fuerza(o) && !vuelan) r.art = 900;   // va ganando: lo que sigue es un sitio, y eso lo hace la artillería
     if (S.et >= UNI.bes.et && !n.bes && this.E.fabrica) r.bes = 1e3; return r;
   }
 
@@ -342,7 +346,7 @@ export class Estratega {
     for (let j = this.sqs.length - 1; j > 0; j--) {
       const q = this.sqs[j], v = V(q.ids); if (!q.ids.length) { this.sqs.splice(j, 1); continue; } const malo = this.hayQue(q.cx, q.cz, 75);
       if (q.n === 'caza') { if (malo > v * 1.5 || t > q.t0 + 75) { this.disuelve(j); this.tCaza = t + 70; continue; } const T = this.presa(v, q); if (T) { q.T = T; q.st = 'va'; } else { this.disuelve(j); this.tCaza = t + 50; } continue; }
-      if (malo > v * 1.6 || (q.T?.cuida && (t > q.t0 + 70 || !this.aire(o, q.T.x, q.T.z, 100)))) { this.disuelve(j); continue; } if (q.T?.pt !== undefined && P.bando[q.T.pt] === b) { const G = this.flojo(q.cx, q.cz, v); if (G && (q.ids.length > 1 || P.tipo[q.ids[0]] === T.exp || adel(G.pt) < m.lejos * this.largo)) this.va(q, G, v); else this.disuelve(j); }
+      if (malo > v * 1.6 || (q.T?.hasta && t > q.T.hasta) || (q.T?.cuida && (t > q.t0 + 70 || !this.aire(o, q.T.x, q.T.z, 100)))) { this.disuelve(j); continue; } if (q.T?.pt !== undefined && P.bando[q.T.pt] === b) { const G = m.visita ? null : this.flojo(q.cx, q.cz, v); if (G && (q.ids.length > 1 || P.tipo[q.ids[0]] === T.exp || adel(G.pt) < m.lejos * this.largo)) this.va(q, G, v); else this.disuelve(j); }
     }
     this.junta(M); const L = M.ids, total = vG + V(res);
     if (flaco && M.st === 'va' && !M.T.cuida) this.huye(M, casa);
@@ -358,7 +362,15 @@ export class Estratega {
       for (const p of P.pueblos) if (P.bando[p] === 2 && !van.has(p) && P.fuerza(o, P.x[p], P.z[p], 70) < 70) { const d = lejos(P.x[p], P.z[p], B.x, B.z); if (d < w) { w = d; g = p; } } if (g < 0) break;
       const C = this.ej.filter((i) => { const u = U.get(i); return (!u.sq || u.sq === M) && u.cura < 0 && P.tipo[i] !== T.tan; }).sort((x, y) => this.dista(x, this.aPueblo(g)) / Cuentas.cuad(F.v[P.tipo[x]]) - this.dista(y, this.aPueblo(g)) / Cuentas.cuad(F.v[P.tipo[y]]) || x - y), n = adel(g) > m.lejos * this.largo && P.tipo[C[0]] !== T.exp ? 2 : 1; if (C.length < n) break; this.aparte('partida', C.slice(0, n), this.aPueblo(g), V(C.slice(0, n)));
     }
+    if (m.visita && t > Math.max(m.visita0, this.tVis) && this.sqs.length < 2 && !(this.alarma?.p > MOLESTA) && !this.vaDeVisita(mios)) this.tVis = t + 30;
     this.junta(M); this.grueso({ vG, res, casa, refugio, flaco, prisa, apuro, mios, adel, OB, S });
+  }
+  /** El Fácil sale de a dos o tres cada tantos minutos, tenga la tropa que tenga: va por el pueblo que menos le cueste y, si no hay ninguno, por algo suelto del otro o a asomarse a su base. Antes, con menos tropa que el otro no salía más, y el que recién empieza se pasaba la partida sin ver a nadie. */
+  vaDeVisita(mios) {
+    const P = this.P, t = P.t, m = this.m, M = this.main, C = this.ej.filter((i) => { const u = this.de.get(i); return (!u.sq || u.sq === M) && u.cura < 0 && P.tipo[i] !== ART && P.tipo[i] !== T.bes && P.hp[i] > 0.6 * P.hpMax[i]; }), n = Math.min(3, Math.ceil(C.length * 0.6)); if (n < 2 || this.ej.length < this.tope - 1 || M.st === 'va') return false;
+    const cerca = (G) => C.sort((x, y) => this.dista(x, G) - this.dista(y, G) || x - y).slice(0, n); let G = null, w = 0; if (mios.length < this.topePueblos) for (const p of P.pueblos) if (P.bando[p] !== this.bando) { const v = this.suma(cerca(this.aPueblo(p))), h = this.hayQue(P.x[p], P.z[p]), f = 1 / (1 + lejos(P.x[p], P.z[p], this.B.x, this.B.z) / 200) / (1 + h / 300); if (h < 1.5 * v && f > w) { w = f; G = this.aPueblo(p); } }
+    if (!G) { const O = this.suCentro(this.B.x, this.B.z); if (!O) return false; const l = lejos(O.x, O.z, this.B.x, this.B.z) || 1; G = this.suelto(this.suma(cerca(O)), this.B.x, this.B.z) ?? { x: O.x + ((this.B.x - O.x) / l) * 85, z: O.z + ((this.B.z - O.z) / l) * 85 }; }
+    const L = cerca(G); G.hasta = t + 130; this.aparte('partida', L, G, this.suma(L)); this.tVis = t + m.visita; return true;
   }
   /** Unas pocas naves sobre algo que está lejos de casa: van los justos de los que tiran para arriba, no el grueso entero. */
   arriba(x, z, vuela) {
@@ -404,7 +416,7 @@ export class Estratega {
     const lleno = S.pob >= S.techo - 5 - (S.et >= 4 ? UNI.bes.pob : 0);
     if (mios.length * 2 > T5.length && juntos && listos) { const pide = m.pideBase * (1 - 0.35 * this.vieja) * (P.fuerza(o, Ce.x, Ce.z, 240) * m.ojo + CASA * muro); if (vG > pide || vG > GENERAL.sobra * (W + CASA * muro) || (lleno && (t > m.apuro || S.r.c + S.r.h + S.r.l > 1400) && vG > (0.65 - 0.25 * this.vieja) * pide)) return this.va(M, Ce, vG); }
     // el pueblo que más conviene
-    if (mios.length >= (m.pueblos?.[S.et - 1] ?? 9)) return; let bl = -1, mr = 0, w = 0; for (const p of T5) if (P.bando[p] !== b) { const h = this.hayQue(P.x[p], P.z[p]), r = vG / (h + 80), f = (Math.min(r, 3) / (1 + lejos(P.x[p], P.z[p], cx, cz) / 200)) * (1 - (0.15 * Math.abs(adel(p) - this.largo / 2)) / 200); if (r > m.pide && f > w) { w = f; bl = p; } if (r > mr) mr = r; }
+    if (mios.length >= this.topePueblos) return; let bl = -1, mr = 0, w = 0; for (const p of T5) if (P.bando[p] !== b) { const h = this.hayQue(P.x[p], P.z[p]), r = vG / (h + 80), f = (Math.min(r, 3) / (1 + lejos(P.x[p], P.z[p], cx, cz) / 200)) * (1 - (0.15 * Math.abs(adel(p) - this.largo / 2)) / 200); if (r > m.pide && f > w) { w = f; bl = p; } if (r > mr) mr = r; }
     // no hay pueblo que convenga: una salida corta contra lo que el otro tiene más suelto (un Depósito, unas Huertas, los obreros que andan por ahí). No hace falta tener la mayoría de los pueblos para ir a molestarlo
     if (bl < 0 && juntos && vG > 350 && t > 300 && t - Math.max(this.tEsp, this.tCorta) > m.corta) { this.tCorta = t; const G = this.suelto(vG, cx, cz); if (G) return this.va(M, G, vG); }
     if (bl < 0 && t - this.tEsp > m.paciencia && (lleno || mr > 0.8)) { for (const p of T5) if (P.bando[p] !== b && vG / (this.hayQue(P.x[p], P.z[p]) + 80) >= mr * 0.999) bl = p; this.tEsp = t; }

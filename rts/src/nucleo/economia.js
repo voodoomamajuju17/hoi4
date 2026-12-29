@@ -56,7 +56,7 @@ export function puedeProducir(P, b, k, edif) {
 }
 /** Se paga al encargar. `$` es lo que costó, para devolver justo eso; `va`, si ya empezó (y ya ocupa su lugar). */
 export function encarga(P, b, e, k) { const $ = cuesta(P, b, k); paga(P, b, $); P.cola[e].push({ k, t: 0, T: tarda(P, b, k), $, va: false }); arranca(P, e); return ''; }
-export function cancela(P, b, e, n) { const [q] = P.cola[e].splice(n, 1); if (!q) return 'nada'; paga(P, b, q.$, -1); arranca(P, e); poblacion(P); return ''; }
+export function cancela(P, b, e, n) { const [q] = P.cola[e].splice(n, 1); if (!q) return 'nada'; paga(P, b, q.$, -1); poblacion(P); arranca(P, e); return ''; }   // primero se cuenta de nuevo: con el lugar del que se fue todavía ocupado, la etapa se le adelantaba al obrero que entraba justo
 /** Terminó la producción en serie: los tanques que esperaban su turno pasan al precio y al tiempo nuevos, y vuelve la diferencia. Si no, convenía cancelarlos y encargarlos de nuevo. */
 function rehace(P, b) { for (const e of P.edis[b]) for (const q of P.cola[e]) if (q.k === 'tan' && !q.va) { paga(P, b, q.$, -1); q.$ = cuesta(P, b, 'tan'); q.T = tarda(P, b, 'tan'); paga(P, b, q.$); } }
 /** Lo primero de la cola empieza si tiene lugar; si no, espera. La etapa y las mejoras no ocupan lugar: si el de adelante espera una Vivienda, pasan primero, que ya están pagadas. */
@@ -71,7 +71,7 @@ export function pasaColas(P) {
     if (!q.va) { arranca(P, e); if (!q.va) { if (P.n % 20 === 0) P.alarma(b, 'cupo', P.x[e], P.z[e]); continue; } }
     if (q.t < q.T) q.t = Math.min(q.T, q.t + DT); if (q.t < q.T || (P.n + e) % 5) continue;
     if (UNI[q.k] && !nace(P, e, q.k)) continue;                             // no hay lugar en la puerta: espera
-    C.shift(); const S = P.eco[b]; if (q.k === 'etapa') { S.et++; P.avisa({ q: 'etapa', bando: b, et: S.et }); } else if (MEJORAS[q.k]) { S.mej[q.k]++; if (q.k === 'serie') rehace(P, b); P.avisa({ q: 'mejora', bando: b, k: q.k, nivel: S.mej[q.k] }); } arranca(P, e); poblacion(P);
+    C.shift(); const S = P.eco[b]; if (q.k === 'etapa') { S.et++; P.avisa({ q: 'etapa', bando: b, et: S.et }); } else if (MEJORAS[q.k]) { S.mej[q.k]++; if (q.k === 'serie') rehace(P, b); P.avisa({ q: 'mejora', bando: b, k: q.k, nivel: S.mej[q.k] }); } poblacion(P); arranca(P, e);
   }
 }
 /** Sale por el lado del punto de reunión (o por el que mira al enemigo) y va para allá. El obrero, al campo marcado; si está lleno, a otro igual; y si no hay, a cualquiera que tenga lugar. */
@@ -107,9 +107,9 @@ function domina(P, b) {
   if (P.t < DOMINIO.desde || !todos) { S.dom = 0; if (antes > 0) dice(DOMINIO.aguante, true); return; }
   if (!antes || AVISA_DOMINIO.includes(antes)) dice(DOMINIO.aguante - antes, false); S.dom++; if (S.dom >= DOMINIO.aguante && !P.fin) P.fin = { gana: b, por: 'pueblos' };
 }
-/** La computadora afloja cuando ya no tiene cómo volver. A la persona nadie la rinde: para eso está `P.seRinde`. */
+/** La computadora afloja cuando ya no tiene cómo volver, salvo que le estén contando los cinco pueblos: ésa se juega hasta el final. A la persona nadie la rinde: para eso está `P.seRinde`. */
 function rinde(P, b) {
-  if (!P.ias.some((c) => c.bando === b) || P.t < RINDE.desde) return false; const S = P.eco[b], w = valor(P, 1 - b), mal = w > RINDE.con && valor(P, b) < w * RINDE.parte && cuantosPueblos(P, b) <= RINDE.pueblos;
+  if (!P.ias.some((c) => c.bando === b) || P.t < RINDE.desde || P.eco[1 - b].dom > 0) return false; const S = P.eco[b], w = valor(P, 1 - b), mal = w > RINDE.con && valor(P, b) < w * RINDE.parte && cuantosPueblos(P, b) <= RINDE.pueblos;
   S.flojo = mal ? S.flojo + 1 : 0; if (mal) S.aguanta ??= RINDE.aguante + Math.round(RINDE.varia * P.azar.num()); return mal && S.flojo > S.aguanta;
 }
 /** Sin ningún Centro terminado se pierde. */

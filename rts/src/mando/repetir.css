@@ -36,7 +36,7 @@
 
 /* el tablero, mientras se mira: sin nada para mandar */
 .hud[data-juego=repite]{box-shadow:inset 0 0 0 .18rem var(--ambar)}
-.hud[data-juego=repite] :is(.ordenes,.grupos,.dice,.enpausa,.trueque,.mandos .vel,.mandos [data-a=pausa],.elegido .btn,.modo){display:none}
+.hud[data-juego=repite] :is(.ordenes,.grupos,.dice,.enpausa,.trueque,.mandos .vel,[data-v=menu] .vel,.mandos [data-a=pausa],.elegido .btn,.modo){display:none}
 .hud[data-juego=repite] .abajo{bottom:calc(var(--alto) + .7rem + env(safe-area-inset-bottom));grid-template-columns:15rem minmax(0,1fr) 15rem}.hud[data-juego=repite] .mirando{bottom:14%}.hud[data-juego=repite] .lugar{pointer-events:none}
 .hud[data-juego=repite] .velo[data-v=final] :is([data-a=otra],[data-a=otronivel]){display:none}
 

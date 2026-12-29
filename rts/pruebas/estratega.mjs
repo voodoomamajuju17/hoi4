@@ -52,6 +52,18 @@ vale(al(10, 'tropa').every((v) => v <= 20) && R.choque >= 6 && R.choque <= 17, `
 /* los niveles, y cerrar una partida contra alguien que no hace nada */
 { const Q = arma(estepa(3), 3, 3, 1); juega(Q, 2400); vale(Q.fin?.gana === 0, `Difícil le gana a Fácil: ${Q.fin ? mm(Q.t) + ' por ' + Q.fin.por : 'no terminó en 40:00'}`); }
 { const Q = arma(estepa(4), 4, 0, 2); juega(Q, 1800); vale(Q.fin?.gana === 1, `a uno que no juega lo termina: ${Q.fin ? mm(Q.t) + ' por ' + Q.fin.por : 'no pudo en 30:00'}`); }
+/* Fácil, contra alguien con más tropa que se queda en su casa: toma algún pueblo igual, crece y de vez en cuando sale con dos o tres. Antes se quedaba en casa toda la partida */
+{
+  const R = [2, 7].map((s) => { const Q = arma(estepa(1), s, 0, 1), [A, B] = Q.mapa.bases, X = { mas: 0, va: [], obr: [], toma: 0, lejos: 0 }; for (let k = 0; k < 6; k++) Q.crea(0, 'tan', A.x + 20, A.z - 25 + k * 10); let fue = -99;
+    while (!Q.fin && Q.t < 1200) { Q.paso(); for (const e of Q.eventos) if (e.q === 'pueblo' && e.bando === 1) X.toma++; Q.eventos.length = 0; if (Q.n % 20) continue; let n = 0, w = 0; for (let a = 0; a < Q.cuantas[1]; a++) { const i = Q.lista[1][a]; if (Q.tipo[i] === T.obr) w++; else { const d = Math.hypot(Q.x[i] - B.x, Q.z[i] - B.z); if (d > 90) n++; X.lejos = Math.max(X.lejos, d); } } if (n && Q.t - fue > 60) X.va.push(mm(Q.t)); if (n) fue = Q.t; X.mas = Math.max(X.mas, n); if (Q.n % 6000 === 0) X.obr.push(w); }
+    return { ...X, et: Q.eco[1].et, fin: Q.fin }; });
+  vale(R.every((x) => x.toma >= 2 && x.va.length >= 4 && x.mas <= 4 && x.lejos > 230 && x.obr.at(-1) > x.obr[0] && x.et === 3), `Fácil contra uno más fuerte que no sale: ${R.map((x) => `toma ${x.toma} pueblos, sale a los ${x.va.join(', ')} con ${x.mas} a lo sumo y llega hasta ${x.lejos.toFixed(0)} m, obreros ${x.obr.join('-')}, etapa ${x.et}`).join(' · ')}`);
+}
+/* Fácil, contra uno encerrado en una base que no se puede voltear: afloja pasada la media hora, nunca junta los cinco pueblos, y recién a los 45:00 va por el que falta. Antes, con cuatro pueblos y el otro sin nada, no terminaba nunca */
+{
+  const Q = arma(estepa(1), 4, 0, 1), O = Q.edis[0][0]; for (let k = 0; k < 6; k++) { const e = Q.crea(0, 'canon', Q.x[O] + 34 * Math.cos(k), Q.z[O] + 34 * Math.sin(k)); Q.hp[e] = Q.hpMax[e] = 1e6; } let mas = 0, junta = 0, afloja = 99; while (!Q.fin && Q.t < 3500) { Q.paso(); Q.eventos.length = 0; if (Q.n % 200) continue; const p = Q.pueblos.filter((e) => Q.bando[e] === 1).length, tr = Q.tropa[1]; if (Q.t < 2700) { mas = Math.max(mas, p); if (Q.t < 1500) junta = Math.max(junta, tr); else afloja = Q.ias[0].tope; } }
+  vale(mas <= 4 && mas >= 3 && junta <= 8 && afloja <= 3 && Q.fin?.gana === 1 && Q.fin.por === 'pueblos' && Q.t > 2950, `Fácil afloja y después cierra: ${mas} pueblos y ${junta} de tropa como mucho; a los 45:00 repone hasta ${afloja}; ${Q.fin ? `termina a los ${mm(Q.t)} por ${Q.fin.por}` : 'no terminó'}`);
+}
 /* sin fierros en el mapa y con la caja llena de comida: cambia hasta juntar para lo caro. Con un tope fijo se quedaba con miles de comida, esperando una Bestia que no llegaba nunca */
 {
   const Q = arma(estepa(5), 5, 2, 0); juega(Q, 240); const S = Q.eco[0], x = Q.x[Q.edis[0][0]], z = Q.z[Q.edis[0][0]]; for (const c of Q.campos) if (c.k === 'h') c.q = 0; S.et = 4; Q.crea(0, 'fabrica', x + 30, z + 34); Q.crea(0, 'arsenal', x + 30, z - 40); for (let k = 0; k < 4; k++) Q.crea(0, 'vivienda', x - 24 + k * 12, z - 66); Object.assign(S.r, { c: 7000, h: 100, l: 1500 });

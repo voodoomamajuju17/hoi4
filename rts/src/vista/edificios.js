@@ -84,8 +84,8 @@ export class Edificios {
     else if (e.q === 'cimientos') { const m = LADO[typeof e.tipo === 'number' ? TIPOS[e.tipo] : e.tipo] * CELDA / 2; for (const s of this.escombros) if (abs(s.x - e.x) < m + s.r && abs(s.z - e.z) < m + s.r) s.dura = min(s.dura, s.t + 1.2); }   // la obra nueva los barre
   }
 
-  /** De dónde sale el tiro. Deja el punto en `v` y lo devuelve. */
-  boca(id, v) { const P = this.P, r = this.de.get(id) ?? (P.vivo[id] && P.tipo[id] >= UNIDADES ? this._nuevo(id) : null); if (!r) return v; const b = r.m.bocas[0], e = r.m.eje; if (!b || !e) return v.set(r.x, r.y + r.m.alto * 0.7, r.z); const s = sin(r.torre), c = cos(r.torre); return v.set(r.x + e[0] + c * b[0] + s * b[2], r.y + b[1], r.z + e[2] + c * b[2] - s * b[0]); }
+  /** De dónde sale el tiro. Deja el punto en `v` y lo devuelve. El que no tiene cañón (el Depósito) tira desde la pared que mira al blanco: del medio, el fogonazo quedaba adentro y no se veía. */
+  boca(id, v) { const P = this.P, r = this.de.get(id) ?? (P.vivo[id] && P.tipo[id] >= UNIDADES ? this._nuevo(id) : null); if (!r) return v; const b = r.m.bocas[0], e = r.m.eje; const s = sin(r.torre), c = cos(r.torre); if (!b || !e) { const k = (r.lado * CELDA / 2) / max(abs(s), abs(c)); return v.set(r.x + s * k, r.y + r.m.alto * 0.55, r.z + c * k); } return v.set(r.x + e[0] + c * b[0] + s * b[2], r.y + b[1], r.z + e[2] + c * b[2] - s * b[0]); }
   /** Metros del suelo al techo; si está en obra, hasta donde va. */
   alto(id) { const r = this.de.get(id); if (!r) return LADO[TIPOS[this.P.tipo?.[id]]] ?? 4; return r.y - r.suelo + (r.obra < 1 ? max(0.5, r.m.alto * r.obra) : r.m.alto); }
 

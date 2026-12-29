@@ -176,15 +176,18 @@ class Caja {
   /** Un entero de 0 en adelante, sin tope: primero cuántas cifras tiene, y de las cifras sólo se esperan las dos primeras. */
   largo(k, v) { let n = 0; if (!this.lee) while (DOS[n + 1] <= v + 1) n++; n = this.arbol(k, 5, n); let r = 1; for (let i = n - 1; i >= 0; i--) { const b = this.lee ? 0 : Math.floor((v + 1) / DOS[i]) % 2; r = r * 2 + (i >= n - 2 ? this.bit(k + '+', n * 4 + (i === n - 1 ? 0 : 1 + (r & 1)), 132, b) : this._parte(32768, b)); } return r - 1; }
   signo(k, v) { const m = this.largo(k, Math.abs(v)); return m && this.bit(k + '-', 0, 1, v < 0) ? -m : m; }
-  letras(k, s = '') { const n = this.largo(k + 'n', s.length); if (n > TOPE.letras) throw falla('roto'); let r = ''; for (let i = 0; i < n; i++) { const c = this.arbol(k, 7, Math.min(127, s.charCodeAt(i) || 0)); r += String.fromCharCode(c < 127 ? c : this.crudo(16, s.charCodeAt(i) || 0)); } return r; }
+  letras(k, s = '', tope = TOPE.letras) { const n = this.largo(k + 'n', s.length); if (n > tope) throw falla('roto'); let r = ''; for (let i = 0; i < n; i++) { const c = this.arbol(k, 7, Math.min(127, s.charCodeAt(i) || 0)); r += String.fromCharCode(c < 127 ? c : this.crudo(16, s.charCodeAt(i) || 0)); } return r; }
   /** Lo que falta para que el que lee caiga adentro del último tramo: los menos bytes que alcancen. Los ceros del final no van, que el que lee los supone. */
   cierra() { for (let n = 1; n <= 4; n++) { const u = DOS[32 - 8 * n], v = Math.ceil(this.a / u) * u; if (v <= this.z) { for (let k = 0; k < n; k++) this.B.push(Math.floor(v / DOS[24 - 8 * k]) % 256); break; } } while (this.B.at(-1) === 0) this.B.pop(); return Uint8Array.from(this.B); }
 }
 
 const COSAS = [...TIPOS, 'etapa', ...Object.keys(MEJORAS)], REC = ['c', 'h', 'l'], POR = ['centro', 'pueblos', 'rinde'], HITO = ['etapa', 'pueblo', 'centro', 'pelea'];
 const id = (v) => Number.isInteger(v) && v >= 0 && v < 1024, parte = (v, m) => Number.isFinite(v) && Number.isInteger(v * m) && Math.abs(v) < 1e5;
-/** Más que esto no hay partida que tenga (son 24 horas). Un texto que lo diga dejaría la página dando vueltas. */
-const TOPE = { pasos: MINUTO * 1440, hitos: 20000, ordenes: 500000, letras: 100000 }, hasta = (v, tope) => { if (v > tope) throw falla('roto'); return v; };
+/**
+ * Más que esto no hay partida que tenga: 24 horas, en todas diez órdenes por segundo, y en un solo paso (que puede ser una pausa larga) miles de órdenes o cientos de veces la tropa entera. Un texto que lo diga dejaría la página dando vueltas o sin memoria:
+ * lo que se repite no ocupa casi nada, así que en mil letras entran millones. `rara`: las letras de una orden que va en palabras; la más larga que hay es la lista entera de elegidos.
+ */
+const TOPE = { pasos: MINUTO * 1440, hitos: 20000, letras: 100000, ordenes: 200000, ids: 4e6, junto: 3000, idsJunto: 60000, rara: 6000 }, hasta = (v, tope) => { if (v > tope) throw falla('roto'); return v; };
 /** ¿Se puede escribir corta cada parte? Si no, la orden va en palabras. */
 const SIRVE = { i: (o) => Array.isArray(o.ids) && o.ids.every((v, k, L) => id(v) && (!k || v > L[k - 1])), p: (o) => parte(o.x, METRO) && parte(o.z, METRO), o: (o) => parte(o.x, PLANO) && parte(o.z, PLANO) && Math.round(o.x * PLANO) / PLANO === o.x && Math.round(o.z * PLANO) / PLANO === o.z, b: (o) => id(o.blanco), c: (o) => o.cola === undefined || o.cola === true, j: (o) => o.campo === undefined || id(o.campo), t: (o) => typeof o.tipo === 'string', k: (o) => typeof o.k === 'string', e: (o) => o.edif === undefined || id(o.edif), n: (o) => o.n === undefined || id(o.n), s: (o) => typeof o.si === 'boolean', d: (o) => REC.includes(o.de), a: (o) => REC.includes(o.a) };
 
@@ -196,11 +199,11 @@ function uno(c, e, k, v) { const L = (e[k] ??= []); let i = c.lee ? 0 : L.indexO
 /** Lo elegido casi siempre es lo mismo que hace un rato, o eso menos los que cayeron: se dice cuál de las últimas listas es y qué cambió. */
 function elegidos(c, e, v) {
   const S = e.S; let i = c.lee ? 0 : S.findIndex((s) => s.ids.length === v.length && s.ids.every((x, k) => x === v[k])); const igual = c.bit('ig', e.igual, 2, i >= 0); e.igual = igual;
-  if (igual) { i = c.arbol('cual', 4, i); const [s] = S.splice(i, 1); S.unshift(s); return (e.sel = s).ids.slice(); }
+  if (igual) { i = c.arbol('cual', 4, i); const [s] = S.splice(i, 1); S.unshift(s); return (e.sel = s).ids; }   // la misma lista y no otra igual: nadie las cambia, y con cien mil órdenes iguales no entraban en la memoria
   const esta = new Set(v); i = 15; if (!c.lee) { let m = v.length * 7; S.forEach((s, k) => { let q = 0, en = 0, va = 1; for (const x of s.ids) { const t = esta.has(x) ? 1 : 0; en += t; if (t !== va) q += 4; va = t; } q += (v.length - en) * 7 + s.ids.length * 0.3 + 3; if (q < m) { m = q; i = k; } }); }
   i = c.arbol('de', 4, i); const B = i === 15 ? [] : S[i].ids, r = []; let va = 1; for (const x of B) { va = c.bit('va', va, 2, esta.has(x)); if (va) r.push(x); }
   const mas = c.lee ? [] : v.filter((x) => !B.includes(x)), n = c.largo('mas', mas.length); let a = -1; for (let k = 0; k < n; k++) { a += 1 + c.largo(k ? 'salto' : 'pri', mas[k] - a - 1); r.push(a); } r.sort((x, y) => x - y);
-  S.unshift((e.sel = { ids: r, x: S[i]?.x, z: S[i]?.z })); if (S.length > 15) S.pop(); return r.slice();
+  S.unshift((e.sel = { ids: r, x: S[i]?.x, z: S[i]?.z })); if (S.length > 15) S.pop(); return r;
 }
 const cosa = (c, v) => { const i = c.arbol('cosa', 6, c.lee ? 0 : COSAS.includes(v) ? COSAS.indexOf(v) : 63); return i === 63 ? c.letras('raro', v) : COSAS[i]; };
 /** Un lugar se dice por cuánto se corrió del último: de los mismos que se mandan, si ya se los había mandado, o de cualquiera. */
@@ -214,7 +217,7 @@ const DICE = {
 };
 function orden(c, e, r) {
   const dt = c.largo('t' + e.ritmo, r.n - e.n); e.ritmo = dt < 2 ? 0 : dt < 30 ? 1 : 2; e.n = r.n = e.n + dt; r.b = c.bit('bando', 0, 1, r.b);
-  const q = c.arbol('q' + e.q, 5, c.lee ? 0 : corta(r.o) ? CLAVES.indexOf(r.o.q) : RARA); e.q = q; if (q === RARA) { const s = c.letras('raro', c.lee ? '' : JSON.stringify(r.o)); if (c.lee) r.o = JSON.parse(s); } else { r.o.q = CLAVES[q]; const o = c.lee ? r.o : { ...r.o }; for (const l of LLEVA[o.q]) DICE[l](c, e, o); } return r;
+  const q = c.arbol('q' + e.q, 5, c.lee ? 0 : corta(r.o) ? CLAVES.indexOf(r.o.q) : RARA); e.q = q; if (q === RARA) { const s = c.letras('raro', c.lee ? '' : JSON.stringify(r.o), TOPE.rara); if (c.lee) r.o = JSON.parse(s); } else { r.o.q = CLAVES[q]; const o = c.lee ? r.o : { ...r.o }; for (const l of LLEVA[o.q]) DICE[l](c, e, o); } return r;
 }
 /** Lo que se quiere saber sin volver a jugarla: quiénes, cuándo, cómo terminó, la huella de cada minuto y lo importante. Va adelante. */
 function cabeza(c, d) {
@@ -288,6 +291,7 @@ const sana = ({ n, b, o }, tope) => n <= tope && (b === 0 || b === 1) && typeof 
 function entiende(D, sola) {
   try {
     const f = 2 + D[0] * 256 + D[1], d = {}, n = cabeza(new Caja(D.slice(2, f)), d); if (!cuerda(d)) throw falla('roto'); if (sola) return d;
-    const T = new Tira(D.slice(f)); d.ordenes = []; for (let k = 0; k < n; k++) { const r = T.saca(); if (!sana(r, d.n)) throw falla('roto'); d.ordenes.push(r); } return d;
+    hasta(n, TOPE.junto + d.n / 2); const T = new Tira(D.slice(f)); d.ordenes = []; let ids = 0, paso = -1, va = 0, vaIds = 0;
+    for (let k = 0; k < n; k++) { const r = T.saca(), m = Array.isArray(r.o?.ids) ? r.o.ids.length : 0; if (r.n !== paso) { paso = r.n; va = vaIds = 0; } hasta((ids += m), TOPE.ids); hasta(++va, TOPE.junto); hasta((vaIds += m), TOPE.idsJunto); if (!sana(r, d.n)) throw falla('roto'); d.ordenes.push(r); } return d;
   } catch (e) { throw e.que ? e : falla('roto'); }                             // con el control bien no debería fallar nunca: lo armó alguien a mano
 }

@@ -1,4 +1,4 @@
-import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, SUBE, TRUEQUE } from '../nucleo/datos.js';
+import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, REPARAR, SUBE, TRUEQUE } from '../nucleo/datos.js';
 import { FACCIONES } from '../facciones/index.js';
 
 /**
@@ -36,11 +36,11 @@ const D = {
   tan: { pl: 'Tanques', foto: 2, t: 'T', gana: 'fusilero, explorador y artillería', pierde: 'antitanque y nave', hace: 'Caro, y se nota', mas: 'Aguanta y pega fuerte. Conviene que no vaya solo.' },
   art: { pl: 'Artillería', varias: 'artillerías', f: 1, foto: 6, t: 'R', gana: 'infantería, explorador y edificios', pierde: 'tanque y nave', hace: 'Voltea edificios', mas: `Tira a ${UNI.art.ran} m${UNI.art.ran > MURO ? ', más lejos que cualquier defensa' : ''}, pero no a menos de ${UNI.art.min}.` },
   nav: { pl: 'Naves', f: 1, foto: 4, t: 'N', gana: 'tanque, artillería y explorador', pierde: 'fusilero y antitanque', hace: 'Vuela por encima', mas: '' },
-  obr: { pl: 'Obreros', t: 'R', hace: 'Junta y levanta', mas: 'También repara. No pelea. Sale y va derecho a donde marca el punto de reunión.' },
+  obr: { pl: 'Obreros', t: 'R', hace: 'Junta y levanta', mas: `También repara, a los ${REPARAR.calma} s de que dejen de pegarle al edificio; al ${EDI.centro.n}, a los ${REPARAR.centro.calma} y más despacio. No pelea. Sale y va derecho a donde marca el punto de reunión.` },
   bes: { pl: 'Bestias', f: 1, foto: 8, t: 'E', gana: 'tanques y edificios', pierde: 'muchos antitanques y naves juntos', hace: 'Una sola a la vez', mas: 'La que voltea bases.' },
   centro: { pl: 'Centros', t: 'T', hace: 'Otra vida, más obreros', mas: `Da ${EDI.centro.pob} de lugar, saca otra fila de obreros y se defiende. Con ${letras(CENTROS.tope)}, que es el máximo, el tope de gente sube a ${TECHO}. Perdés cuando te quedás sin ninguno.` },
   vivienda: { pl: 'Viviendas', f: 1, t: 'V', hace: `${EDI.vivienda.pob} lugares más`, mas: 'Sin lugar no sale nadie.' },
-  huerta: { pl: 'Huertas', f: 1, t: 'U', hace: 'Comida, y se resiembra', mas: `Entran ${JUNTA.huerta} obreros y da ${JUNTA.siembra} de comida. Cuando se acaba se siembra sola otra vez, por ${JUNTA.resiembra} de chatarra; si no hay, rinde apenas el ${pc(JUNTA.rastrojo)}. Va cerca de un Centro o de un Depósito.` },
+  huerta: { pl: 'Huertas', f: 1, t: 'U', hace: `Resembrar cuesta ${JUNTA.resiembra}`, mas: `Entran ${JUNTA.huerta} obreros y da ${JUNTA.siembra} de comida. Cuando se acaba se siembra sola otra vez, por ${JUNTA.resiembra} de chatarra; si no hay, rinde apenas el ${pc(JUNTA.rastrojo)}. Va a menos de ${JUNTA.baja} m de tu ${EDI.centro.n} o de un ${EDI.deposito.n}, que es donde descargan.` },
   deposito: { pl: 'Depósitos', t: 'D', hace: 'Ahí descargan', mas: `Ponelo pegado a un campo: hasta ${JUNTA.baja} m sirve, y cuanto más cerca, menos caminan. De otro Depósito, a ${JUNTA.aparte} m o más. Tira a lo que se acerque, esconde ${REFUGIO.depo} obreros y hace las Herramientas.` },
   cuartel: { pl: 'Cuarteles', t: 'E', hace: 'Tropa de a pie', mas: '' },
   fabrica: { pl: 'Fábricas', f: 1, t: 'F', hace: 'Tanques', mas: '' },
@@ -74,11 +74,17 @@ export function abre(et) {
   const v = [...OBRAS.filter((k) => EDI[k].et === et).map((k) => EDI[k].n), ...Object.keys(UNI).filter((k) => UNI[k].et === et).map((k) => UNI[k].n)];
   for (const k in MEJORAS) MEJORAS[k].et.forEach((e, i) => { if (e === et) v.push(MEJORAS[k].n + (MEJORAS[k].et.length > 1 ? ' ' + (i + 1) : '')); }); return v;
 }
-/** Lo mismo en un renglón de botón: el primer edificio y la primera unidad, que es lo que hace querer la etapa, y cuántos más. */
+/** Lo que suma a la tropa llegar a esa etapa, contra la primera: 0 si nada. */
+export const fuerzaDe = (et) => SUBE.etapa[et - 1] ?? 0;
+/** Lo mismo en un renglón de botón: lo que hace querer la etapa (cuánto más fuerte queda la tropa, el primer edificio, la primera unidad), y cuántas cosas más. */
 function abreCorto(et) {
-  const v = abre(et), dos = [OBRAS.find((k) => EDI[k].et === et), Object.keys(UNI).find((k) => UNI[k].et === et)].filter(Boolean).map((k) => POR[k].n), L = [...dos, ...v.filter((n) => !dos.includes(n))].slice(0, 2), mas = v.length - L.length;
-  return !v.length ? '' : mas ? `${L.join(', ')} y ${mas} más` : lista(L);
+  const v = abre(et), f = fuerzaDe(et), dos = [OBRAS.find((k) => EDI[k].et === et), Object.keys(UNI).find((k) => UNI[k].et === et)].filter(Boolean).map((k) => POR[k].n), L = [...dos, ...v.filter((n) => !dos.includes(n))].slice(0, f ? 1 : 2), mas = v.length - L.length;
+  return !v.length ? '' : (f ? `Tropa +${pc(f)}. ` : '') + (mas ? `${L.join(', ')} y ${mas} más` : lista(L));
 }
+/** Lo que trae por minuto un obrero que descarga ahí nomás. */
+const TRAE = (60 * JUNTA.carga) / (JUNTA.carga / JUNTA.ritmo + 1 + 4 / UNI.obr.v);
+/** Con cuántos obreros conviene la Herramienta que sigue a tener `n`: cuando lo que cuesta vuelve en unos tres minutos la primera, y en un poco más las otras; de a cinco, que es una cuenta gruesa. Antes, esa plata rinde más en obreros. La computadora las hace con los mismos. */
+export const conHerr = (n) => { const $ = MEJORAS.herr.$[Math.min(n, MEJORAS.herr.$.length - 1)]; return Math.round((($.c ?? 0) + ($.h ?? 0) + ($.l ?? 0)) / (TRAE * HERR * (3 + 1.2 * n)) / 5) * 5; };
 /** Cómo se llama un botón para este bando ahora: las mejoras y las etapas, por el nivel que sigue. */
 export function nombre(k, eco) {
   if (k === 'etapa') return ETAPAS[Math.min(ETAPAS.length - 1, eco.et + 1)].n; const m = MEJORAS[k]; if (!m) return POR[k].n;
@@ -86,10 +92,10 @@ export function nombre(k, eco) {
 }
 /** Lo que da, en una línea que entra en el botón, y lo que lo explica en el cartel. */
 export function da(k, eco) {
-  if (k === 'etapa') { const v = abre(eco.et + 1); return { hace: abreCorto(eco.et + 1), mas: v.length ? `Abre ${lista(v)}. El Centro pega más fuerte${SUBE.etapa[eco.et] ? ` y tu tropa pega y aguanta ${pc(SUBE.etapa[eco.et])} más que al principio` : ''}. Mientras tanto, ese Centro no saca obreros.` : '' }; }
-  if (k === 'herr') return { hace: 'Juntan más por viaje', mas: `Cada obrero junta más rápido y carga ${pc(HERR)} más. Vale para todos, y conviene temprano.` };
+  if (k === 'etapa') { const v = abre(eco.et + 1); return { hace: abreCorto(eco.et + 1), mas: v.length ? `${fuerzaDe(eco.et + 1) ? `Toda tu tropa pasa a pegar y aguantar ${pc(fuerzaDe(eco.et + 1))} más que al principio. ` : ''}Abre ${lista(v)}. El ${EDI.centro.n} pega más fuerte. Mientras tanto, ese ${EDI.centro.n} no saca obreros.` : '' }; }
+  if (k === 'herr') return { hace: `Todos juntan ${pc(HERR)} más`, mas: `Cada obrero junta más rápido y carga más por viaje, también los que salgan después. Conviene desde unos ${conHerr(eco.mej?.herr ?? 0)} obreros: con menos, esa plata rinde más en gente.` };
   if (k === 'armas') return { hace: `Pega y aguanta ${pc(SUBE.armas)} más`, mas: 'Para toda la tropa, también la que ya está en el campo.' };
-  if (k === 'serie') return { hace: `Tanque ${pc(1 - SUBE.serie.precio)} más barato`, mas: `Y sale en ${Math.round(UNI.tan.t * SUBE.serie.t)} s en vez de ${UNI.tan.t}.` };
+  if (k === 'serie') return { hace: `Tanque ${pc(1 - SUBE.serie.precio)} más barato`, mas: `Y sale en ${Math.round(UNI.tan.t * SUBE.serie.t)} s en vez de ${UNI.tan.t}. Vale también para los que ya esperan en la cola: vuelve la diferencia.` };
   const f = POR[k], s = SACA[k]?.filter((x) => UNI[x] && x !== 'obr') ?? []; let mas = f.mas; if (s.length) mas = `De acá sale: ${lista(s.map((x) => baja(UNI[x].n)))}.`; if (k === 'vivienda' && eco.techo) mas += ` Tu tope es ${eco.techo}${eco.techo < TECHO ? `; con ${letras(CENTROS.tope)} ${D.centro.pl}, ${TECHO}` : ''}.`; if (k === 'arsenal') mas = `Hace ${lista(SACA.arsenal.map((x) => MEJORAS[x].n))}.`; return { hace: f.hace, mas };
 }
 /** Con qué se voltea eso que no se mueve: de lo que se puede tener en las dos primeras etapas, lo que le pega en serio. */

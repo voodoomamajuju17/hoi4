@@ -2,7 +2,7 @@
  * Los efectos de la batalla: traduce los eventos del núcleo y el andar de las unidades a partículas. Siete dibujos en
  * total, siempre los mismos, y ninguna cuenta por partícula después de nacer (ver fx/capas.js). Lo de la base (obras, recursos, etapas, derrumbes) está en fx/base.js.
  *
- *   const fx = new Efectos(motor, P, unidades, mapa, { edificios, bando });      // los dos últimos, si hay: dónde está la boca de un edificio, y de quién son los «+20»
+ *   const fx = new Efectos(motor, P, unidades, mapa, { edificios, bando });      // los dos últimos, si hay: dónde está la boca de un edificio, y de quién son los «+24»
  *   for (const e of P.eventos) fx.evento(e);  fx.actualiza(dt, camara);  motor.cuadro();
  *
  * `camara.actualiza` va antes que `fx.actualiza`: el recorte de lo que no se ve usa la cámara ya puesta.
@@ -31,14 +31,14 @@ const CUERPO = {
 };
 /** Un edificio que tira y nadie sabe de dónde: un poco más arriba de la mitad. */
 const MURO = { edif: 1, veh: 1, ml: 1.2, alto: 4, boca: 4.5 };
-const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', nido: 'ametralla', canon: 'canon', pueblo: 'canon' }, POR_BALA = { bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
+const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon' }, POR_BALA = { bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
 const RESTOS = 48;
 /** Cuánto humo según la calidad. Lo que se pisa en la pantalla es lo que más cuesta en una placa floja: menos copos, apenas más chicos y más tapados. Trazas, fogonazos y bolas de fuego no se tocan: son lo que se juega. */
 const HUMO = { baja: 0.5, media: 0.8, alta: 1 };
 
 export class Efectos {
   constructor(motor, P, unidades, mapa, { edificios = null, bando = 0 } = {}) {
-    this.edificios = edificios; this.bando = bando; this.agenda = []; this.lejos = 90; this.fuerte = 0;
+    this.edificios = edificios; this.bando = bando; this.agenda = []; this.monton = []; this.lejos = 90; this.fuerte = 0;
     this.motor = motor; this.P = P; this.unidades = unidades; this.mapa = mapa; this.t = 0; this.carga = 0; this.tiros = 0; this.fino = 1;
     const U = this.U = { uT: { value: 0 }, uPx: { value: 0.001 }, uAspecto: { value: 1 }, uViento: { value: new THREE.Vector3(1.5, 0, 0.7) }, uAtlas: { value: atlas() }, uRuido: { value: ruido() }, uCifras: { value: cifras() }, uPantalla: { value: new THREE.Vector3(1, 1, 1) }, uSol: { value: new THREE.Vector3(0.5, 0.8, 0.3) }, uSolV: { value: new THREE.Vector3(0, 1, 0) }, uSolC: { value: new THREE.Color(0.8, 0.66, 0.5) }, uCieloC: { value: new THREE.Color(0.36, 0.36, 0.37) }, uBruma: { value: new THREE.Vector2(1e6, 2e6) }, uBrumaC: { value: new THREE.Vector3() } };
     const E = motor.escena, alto = (x, z) => mapa.alto(x, z);
@@ -257,7 +257,7 @@ export class Efectos {
     if (m.sol) { U.uSol.value.copy(m.sol.position); if (m.sol.target) U.uSol.value.sub(m.sol.target.position); U.uSol.value.normalize(); }
     const n = m.escena.fog; if (n) { U.uBruma.value.set(n.near, n.far); U.uBrumaC.value.set(n.color.r, n.color.g, n.color.b); }
     U.uSolV.value.copy(U.uSol.value).transformDirection(cam.matrixWorldInverse);
-    if (dt > 0) { this._anda(dt); this._humean(); }
+    if (dt > 0) { this._anda(dt); this._humean(); this._montones(t); }
     for (const c of this.capas) c.sube(t);
   }
 

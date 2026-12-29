@@ -27,10 +27,9 @@ export class Radar {
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) on(canvas, n, () => { this.lleva = false; });
   }
 
-  /** Rumbo de la cámara y píxeles por metro para que el campo entre justo, esté como esté girado. */
+  /** Rumbo de la cámara y píxeles por metro para que el campo entre justo, esté como esté girado. El rumbo es el de la cámara y no el que va de un punto del suelo a otro: con un arroyo o una loma en el medio ése se tuerce, y el mismo clic llevaba a otro lado. */
   _ejes() {
-    const w = this.canvas.width, h = this.canvas.height, c = this.camara, el = this.entrada.canvas, W = el.clientWidth, H = el.clientHeight, a = c.suelo(W / 2 - 60, H / 2), b = c.suelo(W / 2 + 60, H / 2);
-    let x = -1, z = 0; if (a && b) { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1; x = (b.x - a.x) / l; z = (b.z - a.z) / l; } if (Math.abs(x) < 1e-3) x = 0; if (Math.abs(z) < 1e-3) z = 0;
+    const w = this.canvas.width, h = this.canvas.height, g = this.camara.giro; let x = -Math.cos(g), z = Math.sin(g); if (Math.abs(x) < 1e-3) x = 0; if (Math.abs(z) < 1e-3) z = 0;
     this.e = { rx: x, rz: z, ax: z, az: -x, k: Math.min(w, h) / (2 * this.mapa.medio * (Math.abs(x) + Math.abs(z))) * 0.985, w, h }; return this.e;
   }
   px(x, z) { const e = this.e; return [e.w / 2 + (x * e.rx + z * e.rz) * e.k, e.h / 2 - (x * e.ax + z * e.az) * e.k]; }

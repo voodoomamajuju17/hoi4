@@ -80,6 +80,9 @@ function enfria(p, x, y, z, r, h) { p.en(lugar(x, y, z), (o) => { o.pone('ladril
 /** Tanque de aire acostado a lo largo de x, con zunchos de bronce. */
 function tanque(p, x0, x1, y, z, r) { p.en(lugar(x0, y, z, { gz: -PI / 2 }), (o) => { const l = x1 - x0; o.pone('hierro', { tono: 1.1 }).torno([[0, -r * 0.3], [r * 0.7, -r * 0.18], [r, 0], [r, l], [r * 0.7, l + r * 0.18], [0, l + r * 0.3]], 11, { suave: 45 }); o.pone('bronce'); for (const k of [0.2, 0.8]) o.torno([[r, l * k - 0.13], [r + 0.08, l * k - 0.1], [r + 0.08, l * k + 0.1], [r, l * k + 0.13]], 12, { suave: 20 }); }); }
 
+/** Cómo se los mira en la foto del botón (tira.cjs). Son todos de ladrillo y pizarra, y en chico se confundían con la Vivienda: el Cuartel va del lado de la bandera, y la Fábrica de cerca, por el martillo y las ruedas. */
+export const FOTO = { cuartel: { giro: -0.62 }, fabrica: { acerca: 1.25, baja: 0.11 } };
+
 /** Planos: nombre(p) { … }, con p una Casa (casa.mjs) y las medidas en metros. */
 export const PLANOS = {
   /** La torre del reloj, con un cuadrante encendido en cada cara y la torreta arriba. Al pie, la nave de máquinas con su rueda y el taller; atrás a la izquierda, las dos chimeneas. */

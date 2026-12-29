@@ -83,7 +83,7 @@ function enPuerta(P, e, x, z, s, out) {
 /** Lo próximo de su cola, si le queda algo. */
 export function retoma(P, i) {
   for (let p; (p = P.pendientes[i].shift()); ) {
-    if (p.obra !== undefined) { if (P.vivo[p.obra] && P.gen[p.obra] === p.gen && P.obra[p.obra] < 1) return tomaObra(P, i, p.obra); continue; }
+    if (p.obra !== undefined) { if (P.vivo[p.obra] && P.gen[p.obra] === p.gen && (P.obra[p.obra] < 1 || P.hp[p.obra] < P.hpMax[p.obra] - 0.5)) return tomaObra(P, i, p.obra); continue; }
     if (p.campo !== undefined) { const c = P.campos[p.campo], b = P.bando[i], j = c.q > 0 && c.g < c.lug && c.baja[b] >= 0 ? p.campo : elige(P, b, c.x, c.z, c.k, p.campo); if (j >= 0) return asigna(P, i, j); continue; }
     olvida(P, i); P._empieza(i, p.o, p.x, p.z); return true;
   }
@@ -150,6 +150,10 @@ export function siembra(P, c) {
 /** El Centro o Depósito propio más cercano, para el que se quedó sin campo con la carga encima. */
 function descarga(P, i) { let m = -1, md = Infinity; for (const e of P.edis[P.bando[i]]) if ((P.tipo[e] === CENTRO || P.tipo[e] === DEPOSITO) && P.obra[e] >= 1) { const d = alBorde(P, e, P.x[i], P.z[i]); if (d < md) { md = d; m = e; } } return m; }
 
+/** Segundos sin que le peguen para que un edificio de ese tipo se pueda reparar. */
+export const calma = (t) => (t === CENTRO ? REPARAR.centro.calma : REPARAR.calma);
+/** Qué parte de su vida le devuelve por segundo un obrero. */
+export const arregla = (t) => REPARAR.ritmo * (t === CENTRO ? REPARAR.centro.ritmo : 1);
 function levanta(P, i) {
   const e = P.tarea[i], b = P.bando[i]; if (e < 0 || !P.vivo[e] || P.gen[e] !== P.genTarea[i] || P.bando[e] !== b) return acaba(P, i);
   const lista = P.obra[e] >= 1; if (lista && (!P.repara[i] || P.hp[e] >= P.hpMax[e])) return acaba(P, i, e);
@@ -158,8 +162,8 @@ function levanta(P, i) {
   if (P.fase[i] === TRABAJA) { mira2(P, i, Math.max(P.x[e] - 1, Math.min(P.x[e] + 1, P.x[i])), Math.max(P.z[e] - 1, Math.min(P.z[e] + 1, P.z[i]))); }
   const v = DT * (P.mano[e] ? OBRA.ayuda : 1), t = P.tipo[e], T0 = P.durObra(e);    // cada obrero más suma la mitad
   if (!lista) { P.mano[e]++; golpea(P, i, P.x[e], P.z[e]); P.hp[e] = Math.min(P.hpMax[e], P.hp[e] + (P.hpMax[e] * 0.9 * v) / T0); if ((P.obra[e] += v / T0) >= 1 - 1e-6) P.levantado(e); return; }
-  if (P.t - P.golpeT[e] < REPARAR.calma) return; const S = P.eco[b], $ = F.precio[t] * REPARAR.cuesta * REPARAR.ritmo * v; if (S.r.h < $) return acaba(P, i);   // reparar: con el edificio en calma, y mientras haya chatarra
-  P.mano[e]++; golpea(P, i, P.x[e], P.z[e]); S.r.h -= $; P.hp[e] = Math.min(P.hpMax[e], P.hp[e] + P.hpMax[e] * REPARAR.ritmo * v);
+  if (P.t - P.golpeT[e] < calma(t)) return; const S = P.eco[b], r = arregla(t), $ = F.precio[t] * REPARAR.cuesta * r * v; if (S.r.h < $) return acaba(P, i);   // reparar: con el edificio en calma, y mientras haya chatarra
+  P.mano[e]++; golpea(P, i, P.x[e], P.z[e]); S.r.h -= $; P.hp[e] = Math.min(P.hpMax[e], P.hp[e] + P.hpMax[e] * r * v);
 }
 
 /* ------------------------------------------------------------ miedo */

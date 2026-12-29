@@ -1,12 +1,15 @@
 /** Las órdenes de la base. `puede` dice por qué no se puede dar una (o `''`), sin cambiar nada; `HACE` las cumple, y también devuelve por qué no. Las de la tropa siguen en partida.js. */
-import { F, T, TRUEQUE, EDI, REC, REFUGIO, CENTROS } from './datos.js';
-import { cabe, funda, seConstruye, ajusta } from './edificios.js';
+import { F, T, TRUEQUE, EDI, REC, REFUGIO, CENTROS, JUNTA } from './datos.js';
+import { cabe, funda, seConstruye, ajusta, alBorde } from './edificios.js';
 import { cuesta, falta, paga, puedeProducir, encarga, cancela, cuantosCentros } from './economia.js';
 import { asigna, elige, tomaObra, olvida, peligro, esObrero, LIBRE, LEVANTAR } from './obreros.js';
 import * as Cuentas from './cuentas.js';
 
 const mio = (P, b, e) => Number.isInteger(e) && e >= 0 && P.vivo[e] === 1 && P.bando[e] === b && F.edif[P.tipo[e]] === 1;
 const obreros = (P, b, ids) => { const L = []; for (const i of new Set(ids?.[Symbol.iterator] ? ids : [])) if (P.vivo[i] && P.bando[i] === b && esObrero(P, i)) L.push(i); return L.sort((a, c) => a - c); };
+
+/** Detrás de otra cosa se puede pedir un campo sin dónde descargar, si a alguno de ellos ya se le encargó el Depósito (o el Centro) que le va a quedar cerca. */
+const prometido = (P, b, ids, c) => obreros(P, b, ids).some((i) => ocupado(P, i) && [{ obra: P.oficio[i] === LEVANTAR ? P.tarea[i] : -1, gen: P.genTarea[i] }, ...P.pendientes[i]].some(({ obra: e, gen }) => mio(P, b, e) && P.gen[e] === gen && (P.tipo[e] === T.centro || P.tipo[e] === T.deposito) && alBorde(P, e, c.x, c.z) < JUNTA.baja));
 
 /** Sin x, z no mira el lugar: sirve para saber si el botón va prendido. */
 function puedeConstruir(P, b, o) {
@@ -18,7 +21,7 @@ export function puede(P, b, o) {
   switch (o.q) {
     case 'construir': return puedeConstruir(P, b, o);
     case 'producir': return puedeProducir(P, b, o.k, e);
-    case 'juntar': { const c = P.campos[o.campo]; return !c || c.q <= 0 || (c.huerta >= 0 && P.bando[c.huerta] !== b) ? 'nada' : c.baja[b] < 0 ? 'lejos' : ''; }
+    case 'juntar': { const c = P.campos[o.campo]; return !c || c.q <= 0 || (c.huerta >= 0 && P.bando[c.huerta] !== b) ? 'nada' : c.baja[b] < 0 && !(o.cola && prometido(P, b, o.ids, c)) ? 'lejos' : ''; }
     case 'ayudar': return mio(P, b, o.blanco) && (P.obra[o.blanco] < 1 || P.hp[o.blanco] < P.hpMax[o.blanco]) ? (P.obra[o.blanco] >= 1 && P.eco[b].r.h < 1 ? 'h' : '') : 'nada';
     case 'cancelar': return mio(P, b, e) && P.tipo[e] !== T.pueblo && (P.obra[e] < 1 || P.cola[e][o.n ?? 0]) ? '' : 'nada';
     case 'reunion': return mio(P, b, e) && Number.isFinite(o.x ?? P.campos[o.campo]?.x) && Number.isFinite(o.z ?? P.campos[o.campo]?.z) ? '' : 'nada';
@@ -44,7 +47,7 @@ export const HACE = {
   ayudar(P, b, o) { const L = obreros(P, b, o.ids), no = L.length ? puede(P, b, o) : 'nada'; if (no) return no; manda(P, b, L, o.blanco, o.cola); return ''; },
   juntar(P, b, o) {
     const L = obreros(P, b, o.ids), no = L.length ? puede(P, b, o) : 'nada'; if (no) return no; const c = P.campos[o.campo]; let van = 0; L.sort((a, q) => Cuentas.cuad(P.x[a] - c.x) + Cuentas.cuad(P.z[a] - c.z) - Cuentas.cuad(P.x[q] - c.x) - Cuentas.cuad(P.z[q] - c.z) || a - q);
-    for (const i of L) { if (o.cola && ocupado(P, i)) { P.pendientes[i].push({ campo: o.campo }); van++; continue; } const j = P.campoDe_[i] === o.campo || c.g < c.lug ? o.campo : elige(P, b, c.x, c.z, c.k, o.campo); if (j < 0) continue; libera(P, i); afirma(P, b, i, P.campos[j].x, P.campos[j].z); if (P.campos[j].mal[b]) P.firme[i] = 1; asigna(P, i, j); van++; }
+    for (const i of L) { if (o.cola && ocupado(P, i)) { P.pendientes[i].push({ campo: o.campo }); van++; continue; } if (c.baja[b] < 0) continue; const j = P.campoDe_[i] === o.campo || c.g < c.lug ? o.campo : elige(P, b, c.x, c.z, c.k, o.campo); if (j < 0) continue; libera(P, i); afirma(P, b, i, P.campos[j].x, P.campos[j].z); if (P.campos[j].mal[b]) P.firme[i] = 1; asigna(P, i, j); van++; }
     return van ? '' : 'ocupado';
   },
   producir(P, b, o) {

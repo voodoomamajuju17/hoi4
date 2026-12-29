@@ -18,6 +18,7 @@ import { Panel, pon } from './panel.js';
 import { icono, ESCUDO } from './iconos.js';
 import { BANDO, NIVELES, ETAPAS, FICHA, POR, EDI, PUEBLO, RECURSO, mmss, num, plu, letras } from './fichas.js';
 import { dominio, DOMINIO } from './razones.js';
+import { SEGUIBLE } from './final.js';
 import { TONO } from '../vista/fx/bandos.js';
 import { titulo, paraPasar, termino, final, hito, noSeLee, conoce, cual, elBando, delBando, dura, aHora, VIEJA } from './relato.js';
 
@@ -33,6 +34,12 @@ const PRE = 'mag2100.rts.', sueltas = new Map(), guarda = {
   anda: true, get(k) { if (sueltas.has(k)) return sueltas.get(k); try { return localStorage.getItem(PRE + k) ?? ''; } catch { this.anda = false; return ''; } },
   set(k, v) { try { if (v) localStorage.setItem(PRE + k, v); else localStorage.removeItem(PRE + k); sueltas.delete(k); return true; } catch { sueltas.set(k, v); return false; } },
 };
+const N = Number.isFinite, ids = (g) => Array.isArray(g) && g.every((i) => Number.isInteger(i) && i >= 0);
+/** Lo guardado de la vista, revisado parte por parte: sin la cámara no sirve (null: se mira la base) y lo demás que no tenga la forma que tiene que tener se deja afuera. Otra versión, otra pestaña o la memoria a medio escribir no pueden impedir seguir la partida. */
+export function vistaDe(texto) {
+  let v; try { v = JSON.parse(texto || 'null'); } catch { return null; } if (!v || ![v.x, v.z, v.dist, v.giro].every(N) || v.dist <= 0) return null;
+  const d = (Array.isArray(v.dichos) ? v.dichos : []).filter((d) => Array.isArray(d) && typeof d[0] === 'string' && N(d[1]?.t) && N(d[1]?.n)); return { x: v.x, z: v.z, dist: v.dist, giro: v.giro, grupos: Array.isArray(v.grupos) ? v.grupos.slice(0, 10).map((g) => (ids(g) ? g : [])) : [], guia: Array.isArray(v.guia?.hechos) ? { hechos: v.guia.hechos.filter((k) => typeof k === 'string') } : null, dichos: d };
+}
 const cuando = (min) => { const d = new Date(min * 60000), h = new Date(), dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), hace = Math.round((dia(h) - dia(d)) / 864e5), hora = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return `${hace === 0 ? 'hoy' : hace === 1 ? 'ayer' : `${d.getDate()}/${d.getMonth() + 1}${d.getFullYear() === h.getFullYear() ? '' : '/' + d.getFullYear()}`} ${hora}`; };
 const sirve = (d, mapa) => d.cab.marca === MARCA && (!mapa || d.cab.mapa === mapa.semilla), misma = (a, b) => a.cab.semilla === b.cab.semilla && a.cab.cuando === b.cab.cuando;   // dos textos son la misma partida si nacieron en el mismo minuto con la misma semilla
 /** Lee un texto para mostrarlo. Con las reglas de acá, lo que diga de gente o de niveles que no hay no salió de este juego. */
@@ -73,7 +80,7 @@ export class Repetir {
   }
   /** Lo jugado hasta ahora, a la memoria. Barato: la cinta ya lo tiene casi todo escrito. */
   guardaCurso() {
-    const c = this.cinta, P = c?.P; if (!c || c.guardada || P.n < MINUTO / 4 || !this._ponCurso(c.texto(), c)) return; if (c.ult) c.guardada = true;   // los primeros segundos no son una partida
+    const c = this.cinta, P = c?.P; if (!c || c.guardada || P.n * DT < SEGUIBLE || !this._ponCurso(c.texto(), c)) return; if (c.ult) c.guardada = true;   // los primeros segundos no son una partida
     const m = this.main.camara(), s = this.hud.P === P ? this.hud.sel : null; if (m && s) guarda.set('curso.vista', JSON.stringify({ x: Math.round(m.foco.x), z: Math.round(m.foco.z), dist: Math.round(m.dist), giro: m.giro, grupos: s.grupos.map((g, n) => s.grupo(n)), guia: this.hud.guia ? { hechos: [...this.hud.guia.hechos] } : null, dichos: this.hud.consejos ? [...this.hud.consejos.dichos] : [] }));
   }
   /** El lugar de la que se está jugando es uno solo y las pestañas son varias: si hay otra partida que no puso ésta, pasa a la lista antes de pisarla. Y si no entra, se van yendo las más viejas de la lista, que valen menos que la que está en juego; si ni sin ellas entra, vuelven a su lugar: perderlas no habría servido.
@@ -111,7 +118,7 @@ export class Repetir {
   async _sigue(t) {
     const d = await this._abreEntera(t), h = this.hud, m = this.main; if (!d) return; const V = new Repite(d, { mapa: m.mapa(), planta: m.planta }); if (!(await this._rehace(V, 'Volviendo a donde quedó'))) return;
     if (V.desvio) return this._dice('No se puede seguir', 'Al rehacerla no dio lo mismo que aquella vez, y seguirla así sería otra partida. Queda en la lista, para verla hasta donde coincide o para copiarla.');
-    const P = V.suelta(), c = d.cab, facs = c.bandos.map((b) => b.fac), op = { juego: c.modo, modo: 'partida', nivel: c.nivel, bando: facs[0], rival: facs[1], tamano: c.tamano, ejercito: c.ejercito, calidad: h.op.calidad }; let v = null; try { v = JSON.parse(guarda.get('curso') === t ? guarda.get('curso.vista') : 'null'); } catch { /* sin eso se mira la base */ }
+    const P = V.suelta(), c = d.cab, facs = c.bandos.map((b) => b.fac), op = { juego: c.modo, modo: 'partida', nivel: c.nivel, bando: facs[0], rival: facs[1], tamano: c.tamano, ejercito: c.ejercito, calidad: h.op.calidad }; const v = guarda.get('curso') === t ? vistaDe(guarda.get('curso.vista')) : null;   // sin eso se mira la base
     if (guarda.get('curso') !== t) { this._archiva(); guarda.set('curso', t); } guarda.set('partidas', this.guardadas().filter((o) => o.t !== t).map((o) => o.t).join('\n'));
     Object.assign(h.op, { juego: c.modo, bando: facs[0] }, 'rival' in h.op ? { rival: facs[1] } : {}, c.tamano ? { tamano: c.tamano } : {}); h.ultima = 'partida'; h.jugado = c.nivel; this.puse = t; this.graba(P, op, c.semilla, V); m.arma(P, v ?? m.foco(P), op); h.empezo = V.empezo;
     if (h.guia) { if (v?.guia) { h.guia.hechos = new Set(v.guia.hechos); } else { h.guia.cierra(); h.guia = null; } } if (h.consejos && v?.dichos) h.consejos.dichos = new Map(v.dichos);   // la guía sigue por donde iba, y si la había cerrado no vuelve; un consejo que ya salió tampoco
@@ -217,7 +224,7 @@ export class Repetir {
     hoja('pegar', 'media', '<h2>Pegar una partida</h2><p>El texto que te pasaron, entero. Da igual si vino con algo más alrededor.</p><textarea rows="7" class="pega" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Texto de la partida"></textarea><p class="que" role="status"></p><button type="button" class="btn" data-rep="verla" disabled>Verla</button><div class="fila"><button type="button" class="btn alt" data-rep="trae">Pegar</button><button type="button" class="btn alt" data-rep="vuelve">Volver</button></div>');
     hoja('copiar', 'media', '<h2>Copiar la partida</h2><p class="que" role="status"></p><textarea rows="9" class="copia" readonly aria-label="Texto de la partida"></textarea><button type="button" class="btn foco" data-rep="vuelve">Listo</button>'); hoja('dice', 'chica', '<h2></h2><p></p><button type="button" class="btn alt" data-rep="copiaesta" hidden>Copiar la partida</button><button type="button" class="btn foco" data-rep="vuelve">Volver</button>');
     // en lo que ya hay: el inicio, el aviso del teléfono, el menú y los dos finales
-    this.$('[data-v=inicio] [data-a=partida]').before(el('<button type="button" class="seguir" data-rep="seguir" hidden></button>')); this.$('[data-v=inicio] [data-a=partida]').after(el('<div class="fila"><button type="button" class="btn alt" data-rep="guardadas">Partidas guardadas</button><button type="button" class="btn alt" data-rep="pegar">Pegar una partida</button></div>'));
+    this.$('[data-v=inicio] [data-a=partida]').after(el('<button type="button" class="seguir" data-rep="seguir" hidden></button>'), el('<div class="fila"><button type="button" class="btn alt" data-rep="guardadas">Partidas guardadas</button><button type="button" class="btn alt" data-rep="pegar">Pegar una partida</button></div>'));
     this.$('[data-v=celular] .hoja').append(el('<button type="button" class="seguir" data-rep="seguir" hidden></button>'), el('<div class="fila"><button type="button" class="btn alt" data-rep="guardadas">Partidas guardadas</button><button type="button" class="btn alt" data-rep="pegar">Pegar una partida</button></div>'));
     this.$('[data-v=menu] .hoja').append(el('<button type="button" class="btn alt" data-rep="copiar">Copiar la partida</button>')); for (const h of r.querySelectorAll('[data-v=final] .hoja')) h.append(el('<div class="fila otra-vez"><button type="button" class="btn alt" data-rep="ver">Volver a verla</button><button type="button" class="btn alt" data-rep="copiar">Copiar la partida</button></div>'));
     this.$('.pega').addEventListener('input', () => this._lee()); this._dedo();
@@ -235,7 +242,7 @@ export class Repetir {
   _lista() {
     const L = this._todas(), u = this.$('.partidas'); this.L = L; u.replaceChildren(...L.map(({ d }, k) => {
       const va = sirve(d), e = el(`<li data-fin="${!d.fin ? 'no' : d.fin.gana === 0 ? 'si' : 'mal'}"${va ? '' : ' class="vieja"'}><div><b></b><p></p></div><div class="fila">${va && !d.fin ? `<button type="button" class="btn alt" data-rep="sigueesta" data-cual="${k}">Seguir</button>` : ''}${va ? `<button type="button" class="btn alt" data-rep="veresta" data-cual="${k}">Ver</button>` : ''}<button type="button" class="btn alt" data-rep="copiaesta" data-cual="${k}">Copiar</button></div></li>`);
-      e.querySelector('b').textContent = `Contra ${elBando(d, 1)}${d.cab.modo === 'base' ? '' : ', pelea suelta'}, ${NIVELES[d.cab.nivel] ?? ''}`; e.querySelector('p').innerHTML = `<span class="como">${termino(d)}</span> · ${d.fin ? 'duró' : 'va por'} ${dura(d)} · ${cuando(d.cab.cuando)}${va ? '' : `<br>${VIEJA}: no se puede ver, pero sí copiar.`}`; return e;
+      e.querySelector('b').textContent = `${cual(d, 0).n} contra ${cual(d, 1).n}${d.cab.modo === 'base' ? '' : ', pelea suelta'}, ${NIVELES[d.cab.nivel] ?? ''}`; e.querySelector('p').innerHTML = `<span class="como">${termino(d)}</span> · ${d.fin ? 'duró' : 'va por'} ${dura(d)} · ${cuando(d.cab.cuando)}${va ? '' : `<br>${VIEJA}: no se puede ver, pero sí copiar.`}`; return e;
     })); this.$('[data-v=guardadas] .nota').textContent = `${L.length ? `Quedan las últimas ${ULTIMAS}.` : 'Todavía no hay ninguna. Las partidas se guardan solas, las termines o no.'}${guarda.anda ? (sueltas.size ? ' No hay más lugar para guardar: lo último dura hasta que cierres la página. Si querés conservarla, copiala.' : '') : ' Acá el navegador no deja guardar nada: duran hasta que cierres la página. Si querés conservar una, copiala.'}`;
   }
   _ventana(v) { const h = this.hud, ya = h.raiz.dataset.ventana; if (!['guardadas', 'pegar', 'copiar', 'dice'].includes(ya)) this.de = ya === 'carga' || (!ya && !h.P) ? 'inicio' : ya; h._ventana(v); }   // adónde se vuelve

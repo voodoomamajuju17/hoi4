@@ -4,6 +4,8 @@
  */
 import { FILO, MARCA, deQuien, marcaDe } from '../../src/vista/fx/bandos.js';
 import { esFloja } from '../../src/vista/motor.js';
+import { BASE, JUNTOS } from '../../src/vista/fx/base.js';
+import { OBREROS } from '../../src/nucleo/tablas.js';
 import { readFileSync } from 'node:fs';
 let mal = 0, n = 0; const mira = (que, si, mas = '') => { n++; if (!si) mal++; console.log(`${si ? '  ' : 'NO'} ${que}${mas ? ': ' + mas : ''}`); };
 
@@ -27,6 +29,15 @@ for (const ojo in OJOS) {
 { // y arriba igual que en el campo: con la Comuna, un pueblo propio salía en rojo arriba y en verde en el radar
   const css = readFileSync(new URL('../../src/mando/estilo.css', import.meta.url), 'utf8'), con = (k) => css.includes(`.pueblos [data-${k}=propio]`) && css.includes(`.pueblos [data-${k}=ajeno]`);
   mira('los pueblos de arriba y sus tomas, por dueño y no por facción', con('de') && con('toma') && !/\.(pueblos|fuerza)[^{,]*\[?data-(fac|toma)=[A-Z]{3}/.test(css) && css.includes(MARCA.propio) && css.includes(MARCA.ajeno));
+}
+
+// ---- los carteles de lo que se junta: treinta obreros descargando no son treinta carteles, y no se pierde nada en la cuenta
+{
+  const v = [], fx = Object.assign(Object.create(BASE), { monton: [], bando: 0, lejos: 40, mapa: { alto: () => 0 }, enCuadro: () => true, numeros: { pon: (t, x, y, z, n) => v.push({ t, x, n }) } }), cada = 14 / 30; let dejo = 0, sig = 0, k = 0;
+  for (let t = 0; t < 61; t += 1 / 30) { if (t < 56 && t >= sig) { fx._descarga(t, { bando: 0, k: 'h', n: OBREROS, x: (k % 5) - 2, z: k % 3 }); dejo += OBREROS; sig += cada; k++; } fx._montones(t); }
+  const suma = v.reduce((s, c) => s + c.n, 0), entre = Math.min(...v.slice(1).map((c, i) => c.t - v[i].t));
+  mira(`${k} descargas en un lugar dan ${v.length} carteles, uno cada ${JUNTOS.cada} s`, v[0].t === 0 && v.length <= 56 / JUNTOS.cada + 2 && entre >= JUNTOS.cada - 0.05); mira('y entre todos suman lo que entró', Math.abs(suma - dejo) < 1e-6, `${suma} y ${dejo}`); mira('de un lugar donde no descarga nadie no queda nada', !fx.monton.length);
+  v.length = 0; fx._descarga(100, { bando: 0, k: 'h', n: 6, x: 0, z: 0 }); fx._descarga(100, { bando: 0, k: 'c', n: 6, x: 0, z: 0 }); fx._descarga(100, { bando: 0, k: 'h', n: 6, x: JUNTOS.cerca * 3, z: 0 }); fx._descarga(100, { bando: 1, k: 'h', n: 6, x: 0, z: 0 }); mira('otro recurso u otro Depósito van aparte, y lo del otro no se cuenta', v.length === 3, v.length);
 }
 
 // ---- la placa: con estos nombres se arranca en baja, con los otros no

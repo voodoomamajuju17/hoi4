@@ -24,11 +24,11 @@ La primera vez el juego elige la calidad según la placa de video. «Prueba de r
 
 ## Mandar
 
-Clic o caja para elegir; clic derecho para mover, atacar, juntar, levantar o reparar, según lo que haya abajo. Una guía de siete pasos acompaña la primera partida, y después queda algún consejo suelto: de a uno, sólo si lo que dice se puede hacer, y cuando ya se le hizo caso no insiste, salvo que algo se vuelva a trabar (una Huerta seca, plata parada). Las dos cosas se apagan ahí mismo o en el menú.
+Clic o caja para elegir; clic derecho para mover, atacar, juntar, levantar o reparar, según lo que haya abajo. Una guía de siete pasos acompaña la primera partida hasta que se llega a la Villa, y después queda algún consejo suelto: de a uno, sólo si lo que dice se puede hacer, y cuando ya se le hizo caso no insiste, salvo que algo se vuelva a trabar (una Huerta seca, plata parada). Las dos cosas se apagan ahí mismo o en el menú.
 
 - **La base**: **B** construir (cada edificio tiene su letra), **C** el Centro, **O** o el punto el próximo obrero sin trabajo, **Z** la campana (todos a resguardo). Con un edificio elegido, clic derecho pone a dónde va lo que sale; sobre un campo, los obreros nuevos van derecho a juntar.
 - **La tropa**: **Q** toda menos la que está de guardia (dos veces, toda), **Inicio** va a donde está, de a un grupo, **A** y clic para avanzar peleando, **S** para, **G** se planta en el lugar, **X** se dispersa, clic derecho arrastrando forma en línea, Mayús suma a la cola. **W** (o «+ Grupo») hace un grupo con lo elegido; el número lo elige, Mayús + número le suma y Ctrl + número lo arma de nuevo.
-- **En un teléfono o una tableta** se juega tocando: a los tuyos y después a dónde van. Un dedo mueve el campo, dos lo acercan, y «Varios» encierra con el dedo. Es más cómodo en una PC.
+- **En un teléfono o una tableta** se juega tocando: a los tuyos y después a dónde van. Un dedo mueve el campo, dos lo acercan, y «Varios» encierra con el dedo. La velocidad se cambia en el menú.
 - **Espacio** lleva al último aviso, **P** pausa, **F2** y **F3** cambian la velocidad. **F1** muestra todas las teclas.
 
 ## Guardar y volver a ver

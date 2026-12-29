@@ -9,9 +9,12 @@ import { MARCA } from './capas.js';
 import { REC_COLOR, colorDe } from './colores.js';
 import { AMARILLO, az, BLANCA, brilla, CAL, CHAPA, CHISPA, CLARO, HERRUMBRE, HIELO, HOLLIN, LLAMA, NARANJA, NEGRO, PAJA, POLVAREDA, POLVO, POLVO2, QUEMADO, R, REVOQUE, TIERRA } from './paleta.js';
 
-const { sin, cos, abs, min, max, sign, PI } = Math, TAU = 2 * PI, humo = () => C.humo + (R() * 4 | 0), polvo = () => C.polvo + (R() * 2 | 0);
+const { sin, cos, abs, min, max, sign, hypot, PI } = Math, TAU = 2 * PI, humo = () => C.humo + (R() * 4 | 0), polvo = () => C.polvo + (R() * 2 | 0);
 /** Punto a `u` (0 a 1) del borde de un cuadrado de medio lado `m`, y hacia dónde mira esa cara. */
 const borde = (u, m) => { const q = (u % 1) * 4, k = q | 0, s = (q - k) * 2 - 1; return k === 0 ? [s * m, m, 0, 1] : k === 1 ? [m, -s * m, 1, 0] : k === 2 ? [-s * m, -m, 0, -1] : [-m, s * m, -1, 0]; };
+
+/** Los carteles de lo que se descarga: a cuántos metros es el mismo lugar, y cada cuántos segundos sale uno ahí. */
+export const JUNTOS = { cerca: 14, cada: 3 };
 
 export const BASE = {
   /** Lo que se le pide a la base. Devuelve false si el evento no era de acá. */
@@ -42,10 +45,16 @@ export const BASE = {
     if (k === 'c') { if (R() < 0.7) this.pedazos.pon(t, x, y + 0.3, z, az(-1.5, 1.5), az(2.4, 3.6), az(-1.5, 1.5), 0.5, az(0.07, 0.11), 1.2, 0, PAJA); }
     else for (let n = 0; n < 2; n++) this.fuego.pon(t, x, y + 0.4, z, az(-2, 2), az(1.2, 3.4), az(-2, 2), az(0.16, 0.34), 0.05, 0.02, 1, 12, C.chispa, 4, 0, k === 'l' ? HIELO : CHISPA, 0.85);
   },
-  /** El «+20»: chico, del color de lo que trajo, y sólo lo propio. */
+  /** El «+24»: chico, del color de lo que trajo, y sólo lo propio. Los obreros cargan poco y vuelven seguido: el primero se dice en el momento, y lo que dejen los demás en el mismo lugar se junta y sale en uno solo cada `JUNTOS.cada`. */
   _descarga(t, e) {
-    if (e.bando !== this.bando || !(e.n > 0) || this.lejos > 140) return; const y = this.mapa.alto(e.x, e.z); if (!this.enCuadro(e.x, y, e.z, 0)) return;
-    this.numeros.pon(t, e.x + az(-0.7, 0.7), y + 3, e.z, e.n, 14, 1.15, REC_COLOR[e.k] ?? CLARO, 0.92);
+    if (e.bando !== this.bando || !(e.n > 0)) return; let m = this.monton.find((m) => m.k === e.k && hypot(m.x - e.x, m.z - e.z) < JUNTOS.cerca); if (!m) this.monton.push((m = { k: e.k, x: e.x, z: e.z, n: 0, sale: t }));
+    m.n += e.n; m.x += (e.x - m.x) * 0.3; m.z += (e.z - m.z) * 0.3; if (t >= m.sale && m.n >= 0.5) this._cartel(t, m);
+  },
+  /** En cada cuadro: larga lo que se fue juntando, y se olvida del lugar donde ya no descarga nadie. */
+  _montones(t) { for (let i = this.monton.length - 1; i >= 0; i--) { const m = this.monton[i]; if (t < m.sale) continue; if (m.n >= 0.5) this._cartel(t, m); else this.monton.splice(i, 1); } },
+  _cartel(t, m) {
+    const n = m.n, y = this.mapa.alto(m.x, m.z); m.n = 0; m.sale = t + JUNTOS.cada; if (this.lejos > 140 || !this.enCuadro(m.x, y, m.z, 0)) return;
+    this.numeros.pon(t, m.x + az(-0.7, 0.7), y + 3, m.z, n, 14, 1.4, REC_COLOR[m.k] ?? CLARO, 0.92);
   },
   /** Estacas y zanja: un golpe de tierra detrás del otro, dando la vuelta. */
   _cimientos(t, x, z, m) {

@@ -20,6 +20,7 @@ import { Sonido } from './vista/sonido.js';
 import { Seleccion } from './mando/seleccion.js';
 import { Entrada } from './mando/entrada.js';
 import { Hud } from './mando/hud.js';
+import { conDedos } from './mando/dedos.js';
 import { despliega, encuadre, primera } from './despliegue.js';
 import { vidriera } from './vidriera.js';
 import { Surtido } from './surtido.js';
@@ -99,7 +100,7 @@ async function empieza(op) {
   // la prueba mide 40 s: si arrancara en las mesetas terminaría antes del primer tiro, y diría cómo anda la marcha y no la pelea
   if (op.modo === 'prueba') for (let tiro = false; P.t < MARCHA && !tiro;) { for (let k = 0; k < 100 && !tiro; k++) { P.paso(); tiro = P.eventos.some((e) => e.q === 'tiro'); P.eventos.length = 0; } hud.carga(P.t / MARCHA, 'Llevando la tropa al frente'); await respiro(); if (este !== turno) return; }
   if (op.modo === 'partida') repite.graba(P, op, semilla);   // antes del primer paso: de acá en más se anota todo lo que mande
-  arma({ P, foco }, op);
+  arma({ P, foco }, op); if (base && op.modo === 'partida' && conDedos()) hud.encuadra([{ ...mapa.bases[0], r: 9 }, ...P.campos.filter((c) => c.sitio === 'casa0' && c.k !== 'l')]);   // en un teléfono, lo que pide la guía (el trigal y los fierros) quedaba abajo de las barras
 }
 /** De vuelta al inicio. */
 function vuelve() { turno++; hud.desconecta(); if (mapa && modelos) asoma(); }

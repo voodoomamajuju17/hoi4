@@ -1,7 +1,8 @@
 /** Edificios: dónde entran y dónde no, los cimientos encima de la gente, romperlos, y las defensas. */
-import { Partida, pon, vale, resumen } from './base.mjs';
+import { Partida, estepa, pon, vale, resumen } from './base.mjs';
 import { patio, ajedrez } from './patio.mjs';
 import { F, T, EDI, UNI, DEFENSAS, CENTROS, JUNTA, LADO, TIPOS } from '../src/nucleo/datos.js';
+import { frasea } from '../src/mando/razones.js';
 const corre = (P, s, cada) => { for (let n = Math.round(s * 20); n > 0; n--) { P.paso(); cada?.(); } }, dentro = (P, e, i) => P.alBorde(e, P.x[i], P.z[i]) < 0.01;
 const base = (o = {}) => { const P = new Partida({ mapa: patio(o), semilla: 2, modo: 'base' }); P.crea(0, 'centro', -240, 0); P.crea(1, 'centro', 240, 0); P.arrancada = true; for (const p of P.mapa.pueblos) P.pueblos.push(P.crea(2, 'pueblo', p.x, p.z)); for (const b of [0, 1]) { Object.assign(P.eco[b].r, { c: 9000, h: 9000, l: 9000 }); P.eco[b].et = 4; } return P; };
 { // a la grilla, y las celdas se cierran
@@ -19,6 +20,16 @@ const base = (o = {}) => { const P = new Partida({ mapa: patio(o), semilla: 2, m
   const P = base(), no = (t, x, z) => P.cabe(0, t, x, z), z = 24 + JUNTA.aparte, a = no('deposito', -204, 24); P.crea(0, 'deposito', -204, 24); const b = no('deposito', -204, z - 6), c = no('deposito', -204, z + 3); for (const f of P.campos) f.q = 0; const s = no('deposito', -204, z + 3); P.crea(0, 'huerta', -222, 60); const h = no('deposito', -204, z + 3);
   vale(a === '' && b === 'aparte' && c === '' && s === 'sincampo' && h === '', `Depósito: al lado de un campo, sí; a menos de ${JUNTA.aparte} m de otro, ${b}; sin nada que juntar cerca, ${s}; con una Huerta, sí`);
   let lejos = 0; for (let x = -196; x < 0; x += 6) if (!no('nido', x, -40)) lejos = Math.max(lejos, x + 240); vale(lejos > 30 && lejos <= DEFENSAS.lejosCasa + 9 + 3, `un Nido, como mucho a ${lejos} m del Centro`); for (let k = 1; k < CENTROS.tope; k++) P.crea(0, 'centro', -190, -50); vale(P.puede(0, { q: 'construir', tipo: 'centro' }) === 'maximo', `más de ${CENTROS.tope} Centros, no`);
+}
+{ // la Huerta va donde se pueda dejar lo que da: a menos de JUNTA.baja de un Centro o de un Depósito propio, aunque esté en obra
+  const P = base(), p = P.pueblos[0], X = P.x[p], Z = P.z[p], no = (x, z) => P.cabe(0, 'huerta', x, z); P.bando[p] = 0; P.edis[2].splice(P.edis[2].indexOf(p), 1); P.edis[0].push(p); let q = null; for (let x = X + 12; x < X + 40 && !q; x += 3) for (let z = Z - 30; z < Z + 30 && !q; z += 3) if (no(x, z) === 'sindescarga' && !P.cabe(0, 'vivienda', x, z)) q = { x, z };
+  const casa = no(-222, 60), o = P.crea(0, 'obr', X + 6, Z + 20), h = P.eco[0].r.h, manda = P.orden(0, { q: 'construir', ids: [o], tipo: 'huerta', ...q }), porque = P.no, pago = h - P.eco[0].r.h; let d = null; for (let x = X - 30; x < X + 30 && !d; x += 3) for (let z = Z - 30; z < Z + 30 && !d; z += 3) if (!P.cabe(0, 'deposito', x, z) && Math.hypot(x - q.x, z - q.z) > 15 && Math.hypot(x - q.x, z - q.z) < 50) d = { x, z };
+  P.orden(0, { q: 'construir', ids: [o], tipo: 'deposito', ...d }); const D = P.edis[0].at(-1), obra = P.obra[D] < 1 && no(q.x, q.z); P.mata(D); const sin = no(q.x, q.z); P.crea(1, 'deposito', d.x, d.z); vale(casa === '' && !manda && porque === 'sindescarga' && pago === 0 && obra === '' && sin === 'sindescarga' && no(q.x, q.z) === 'sindescarga', `la Huerta: en casa, sí; al lado de un pueblo sin Depósito, ${sin} y no se paga; con el Depósito en obra, sí; el del otro no cuenta`); const f = frasea('sindescarga', { k: 'huerta' }); vale(f.includes(EDI.deposito.n) && f.includes(String(JUNTA.baja)), `y se dice qué hacer: «${f}»`);
+}
+{ // encima de un campo que cierra el paso contesta «campo» y no «terreno»; encima de una Huerta, «ocupado»
+  const P = new Partida({ mapa: estepa(1), semilla: 1, modo: 'base' }).arranca(), dice = {}; P.eco[0].et = 4; for (const c of P.campos) if (c.sitio === 'casa0') dice[c.clase] = ['vivienda', 'cuartel', 'huerta'].map((k) => P.cabe(0, k, c.x, c.z)); const f = P.campos.find((c) => c.sitio === 'casa0' && c.k === 'h'), cierra = P.mapa.paso[P.nav.celdaDe(f.x, f.z)]; f.q = 0; const seco = P.cabe(0, 'vivienda', f.x, f.z);
+  let u = null; for (let r = 20; r < 50 && !u; r += 3) for (let a = 0; a < 6.3 && !u; a += 0.3) { const v = P.ajusta('huerta', P.mapa.bases[0].x + Math.sin(a) * r, P.mapa.bases[0].z + Math.cos(a) * r); if (!P.cabe(0, 'huerta', v.x, v.z)) u = v; } P.crea(0, 'huerta', u.x, u.z); const h = [P.cabe(0, 'vivienda', u.x, u.z), P.cabe(0, 'vivienda', u.x + 10, u.z)];
+  vale(cierra > 0 && Object.values(dice).flat().every((r) => r === 'campo') && Object.keys(dice).length === 3 && seco === 'terreno' && h.every((r) => r === 'ocupado'), `encima de cada campo de casa dice campo (${Object.keys(dice).join(', ')}); gastado, ${seco}; encima de una Huerta o pegado a ella, ${h.join(' y ')}`);
 }
 { // no se deja a nadie encerrado
   const P = base({ arma: (pon) => { pon(-213, 60, -210, 111); pon(-195, 60, -171, 63); pon(-174, 60, -171, 111); pon(-213, 108, -171, 111); } }); const r = P.cabe(0, 'pista', -202, 63), q = P.cabe(0, 'cuartel', -201, 63); vale(r === 'tapa' && q === '', `cerrar un patio con un edificio no se puede (${r || 'dejó'}); si queda por dónde pasar, sí`);

@@ -21,8 +21,8 @@
 import { icono, recurso, ESCUDO } from './iconos.js';
 import { TIPOS, UNIDADES, OBREROS, CAJA, JUNTA } from '../nucleo/datos.js';
 import { frase } from '../vista/son/frases.js';
-import { FICHA, BANDO, NIVELES, POR, reparto, TAMANOS, RECURSO, PUEBLO, ETAPAS, EDI, TECHO, CENTROS, TRUEQUE, mmss, num, lista, letras, plu, abre, nombre, tipoDe, quienHabla, conApodo } from './fichas.js';
-import { dominio, textoDominio, puebloDe, cualEs, comoSeToma, parados, hayCampo, masCampo, paraJuntar, sinObreros, cuantosObreros, refugio, alTope, noAlcanza, flojos, dura, minutos, perdiste, CAMPO, DOMINIO } from './razones.js';
+import { FICHA, BANDO, NIVELES, POR, reparto, TAMANOS, RECURSO, PUEBLO, ETAPAS, EDI, TECHO, CENTROS, TRUEQUE, mmss, num, lista, letras, plu, abre, nombre, tipoDe, quienHabla, conApodo, fuerzaDe, MEJORAS } from './fichas.js';
+import { dominio, textoDominio, puebloDe, cualEs, comoSeToma, parados, hayCampo, masCampo, paraJuntar, sinObreros, cuantosObreros, refugio, enCalma, alTope, noAlcanza, flojos, dura, minutos, perdiste, deADos, abrenEn, montos, desarma, porSerie, pc, CAMPO, DOMINIO } from './razones.js';
 import { Panel, retrato, figura, pon } from './panel.js';
 import { Guia } from './guia.js';
 import { Consejos } from './consejos.js';
@@ -41,6 +41,7 @@ const AHORA = {}, guarda = { get(k, d) { try { return localStorage.getItem('mag2
 const nivelDeFabrica = () => { const n = +guarda.get('computadora', 0); return NIVELES[n] ? n : guarda.get('ganada') ? 2 : 1; };
 /** El final: segundos que se mira cómo cae el último Centro antes del cartel (la grande es al segundo, lo que sigue reventando abajo termina a los cuatro y a los siete la columna de humo ya está arriba; ver vista/fx/base.js), los de cualquier otro final, y lo que tarda en hacer caso a un clic: el que estaba mandando tropa no se lo pierde por el clic que venía. */
 const CAE = 7, CIERRA = 2.2, SORDO = 1.3;
+const RECIEN = 600;                                   // milisegundos en que un segundo toque en el mismo lugar es para el botón que había, si el primero lo cambió
 const VELOCIDAD = [0.5, 1, 2], TARDA = 6, DEMORA = 25;                      // segundos trayendo algo hasta que se ofrece volver, y hasta que se dice que no avanza
 
 /** Los botones de la derecha: nombre, tecla y qué hacen. Cuáles se ven depende de lo elegido. */
@@ -52,12 +53,14 @@ const ORDEN = {
 };
 const JUEGOS = {
   tropa: ['avanzar', 'mover', 'parar', 'guardia', 'dispersar', 'todas', 'aviso', 'ejercito'], obreros: ['mover', 'parar', 'obrero', 'campana', 'centro', 'todas', 'aviso', 'ejercito'],
-  edificio: ['reunion', 'quitar', 'demoler', 'campana', 'centro', 'todas', 'aviso', 'ejercito'], nada: ['construir', 'obrero', 'centro', 'campana', 'todas', 'aviso', 'ejercito', 'pausa'],
+  edificio: ['reunion', 'quitar', 'centro', 'demoler', 'campana', 'todas', 'aviso', 'ejercito'], nada: ['construir', 'obrero', 'centro', 'campana', 'todas', 'aviso', 'ejercito', 'pausa'],
 };
-/** Con los dedos hay menos lugar y el toque ya mueve, junta y ataca: quedan los que no salen tocando el campo. */
-const DEDOS = { tropa: ['avanzar', 'parar', 'guardia', 'todas', 'varios', 'escape'], obreros: ['parar', 'obrero', 'campana', 'todas', 'varios', 'escape'], edificio: ['reunion', 'quitar', 'demoler', 'campana', 'todas', 'escape'], nada: ['obrero', 'centro', 'campana', 'todas', 'varios', 'ejercito'] };
+/** Con los dedos hay menos lugar y el toque ya mueve, junta y ataca: quedan los que no salen tocando el campo. Acá y arriba, «Quitar» y «Demoler» nunca van donde un momento antes estaba «Centro»: el segundo toque caía ahí. */
+const DEDOS = { tropa: ['avanzar', 'parar', 'guardia', 'todas', 'varios', 'escape'], obreros: ['parar', 'obrero', 'campana', 'todas', 'varios', 'escape'], edificio: ['quitar', 'reunion', 'demoler', 'campana', 'todas', 'escape'], nada: ['obrero', 'centro', 'campana', 'todas', 'varios', 'ejercito'] };
 const DIBUJO = { obrero: 'libre', varios: 'completa', escape: 'cierra' };
 const botonera = (k) => (conDedos() ? DEDOS : JUEGOS)[k].map((q) => { const [n, t, h, hace = q] = ORDEN[q]; return `<button type="button" data-q="${hace}" data-globo="t:${h}">${icono(DIBUJO[q] ?? q)}<span>${n}</span>${t && `<kbd>${t}</kbd>`}</button>`; }).join('');
+/** El borde punteado que se dibuja al ubicar es hasta dónde se puede construir: si no se dice, nadie sabe qué es. */
+const CERCA = ', adentro del borde punteado';
 const VECINOS = [0, 2, 4, 3, 1];                       // los pueblos de tu lado al del otro, como están en el campo
 /** Texto de fábrica, ícono y tono. `CORTOS`: los que contestan a un clic, que se van enseguida y sacuden si se repiten. */
 const CORTOS = new Set(['elegi', 'no', 'libres', 'campana', 'completa', 'grupo', 'velocidad']), LEVES = new Set(['levantado', 'mejora', 'cayo', 'siembra']);
@@ -65,7 +68,7 @@ const AVISO = {
   atacan: ['Atacan a tu tropa', 'aviso', 'mal'], nohaypaso: ['Por ahí no hay paso', 'nohaypaso', 'ambar'], galon: ['Subió de grado', 'galon', 'ambar'], elegi: ['Primero elegí tropa', 'todas', 'ambar'], perdida: ['', 'perdida', 'mal'],
   no: ['', 'nohaypaso', 'ambar'], libres: ['Todos tus obreros están trabajando', 'llega', 'bien'], base: ['', 'aviso', 'mal'], obreros: ['Atacan a tus obreros', 'aviso', 'mal'], cupo: [`Sin lugar: levantá una ${EDI.vivienda.n}`, 'gente', 'ambar'],
   agotado: ['', 'aviso', 'ambar'], sintrabajo: ['', 'libre', 'ambar'], dominio: ['', 'reunion', 'ambar'], levantado: ['', 'construir', 'bien'], etapa: ['', 'galon', 'bien'], etapaajena: ['', 'galon', 'ambar'], sobran: ['', 'libre', 'ambar'], sola: ['', 'obra', 'ambar'], grupo: ['', 'todas', 'bien'], velocidad: ['', 'sigue', 'ambar'], mejora: ['', 'galon', 'bien'], pueblo: ['', 'reunion', 'bien'], cayo: ['', 'demoler', 'bien'], campana: ['', 'campana', 'ambar'], completa: ['', 'aviso', 'ambar'],
-  sinpegar: ['', 'nohaypaso', 'ambar'], bestia: ['', 'aviso', 'mal'], resembrar: ['', 'aviso', 'ambar'], siembra: ['', 'llega', 'bien'], pueblosabren: ['', 'reunion', 'bien'],
+  sinpegar: ['', 'nohaypaso', 'ambar'], bestia: ['', 'aviso', 'mal'], resembrar: ['', 'aviso', 'ambar'], siembra: ['', 'llega', 'bien'], pueblosabren: ['', 'reunion', 'bien'], serie: ['', 'galon', 'bien'], repara: ['', 'obra', 'ambar'],
 };
 const TECLAS = [   // en tres columnas, para que entre entera en 1280 × 720
   [['Elegir', [['Clic', 'una unidad o un edificio'], ['Arrastrar', 'una caja: primero la tropa'], ['Doble clic|Ctrl + clic', 'todo lo de esa clase a la vista'], ['Mayús + clic', 'suma o saca'], ['Q', 'tu tropa, sin la de guardia'], ['W', 'hace un grupo con lo elegido'], ['1…9', 'elige ese grupo; dos veces, va'], ['Mayús + 1…9', 'le suma lo elegido'], ['Ctrl + 1…9', 'lo arma de nuevo con lo elegido']]],
@@ -92,7 +95,7 @@ export class Hud {
 
   /* ---------- pantallas */
   _ventana(n) { if (n) this.raiz.dataset.ventana = n; else delete this.raiz.dataset.ventana; for (const v of this.raiz.querySelectorAll('.velo')) v.hidden = v.dataset.v !== n; this._globo(null); this.rotulo(null); if (n) document.hasFocus() && this.raiz.querySelector(`.velo[data-v="${n}"] .hoja:not([hidden]) .foco`)?.focus({ preventScroll: true }); else document.activeElement?.blur?.(); }
-  inicio() { this.desconecta(); this.op.nivel = nivelDeFabrica(); this.raiz.dataset.estado = 'inicio'; this.carga(null); this._opciones(); this.raiz.classList.toggle('tactil', conDedos()); this._ventana(conDedos() && !this.sinAviso ? 'celular' : 'inicio'); }
+  inicio() { this.desconecta(); this.op.nivel = nivelDeFabrica(); this.raiz.dataset.estado = 'inicio'; this.carga(null); this._opciones(); this.raiz.classList.toggle('tactil', conDedos()); this._ventana(conDedos() && guarda.get('gestos') !== 'ya' ? 'celular' : 'inicio'); }   // cómo se juega con los dedos se cuenta una sola vez
   /** `fija`: en este tramo no se puede cortar (se está armando otro motor), así que no se ofrece volver. */
   carga(f, texto = '', fija = false) {
     if (f == null) { clearInterval(this.tSale); if (this.raiz.dataset.ventana === 'carga') this._ventana(null); return; }
@@ -157,18 +160,19 @@ export class Hud {
     if (c === 'pueblosabren') {                                              // vale para todos los vacíos a la vez: titilan en el radar y arriba, y el clic lleva al más cercano
       const b = m.bases[this.yo], v = P.pueblos.filter((i) => P.bando[i] === 2).sort((i, j) => Math.hypot(P.x[i] - b.x, P.z[i] - b.z) - Math.hypot(P.x[j] - b.x, P.z[j] - b.z)); if (!v.length) return; for (const i of v) this.radar?.destello(P.x[i], P.z[i], TONO.claro, 6);
       const a = this.$('.pueblos'); a.classList.remove('late'); void a.offsetWidth; a.classList.add('late'); this.sonido?.ui?.('reunion');
-      return this.aviso(c, `Se abrieron los pueblos: ${this.sel.ejercito().some((i) => this.sel.pelea(i)) ? 'mandá uno solo a cada uno' : `con un ${POR.fus.n.toLowerCase()} al lado alcanza`}`, P.x[v[0]], P.z[v[0]]);
+      return this.aviso(c, `Se abrieron los pueblos: ${this.sel.ejercito().some((i) => this.sel.pelea(i)) ? `mandá uno a ${puebloDe(P, m, v[0], true)} y de a dos a los del medio`.replace(' a el ', ' al ') : `con un ${POR.fus.n.toLowerCase()} al lado alcanza, y dos en los del medio`}`, P.x[v[0]], P.z[v[0]]);
     }
     if (c === 'sintrabajo') { const n = Math.max(1, this.sel.libres().length); return this.aviso(c, parados(n, masCampo(P, this.yo)), e.x, e.z, () => this.entrada?.accion('obrero', false)); }
-    if (c === 'dominio') return this.aviso(c, e.corta ? (e.de === this.yo ? 'Perdiste un pueblo: se cortó tu cuenta' : `Se les cortó la cuenta de los ${letras(P.pueblos.length)} pueblos`) : e.de === this.yo ? `Tenés los ${letras(P.pueblos.length)} pueblos: aguantalos` : `${El(this.fac[e.de])} tiene los ${letras(P.pueblos.length)} pueblos: recuperá uno`, e.x, e.z, null, e.corta ? (e.de === this.yo ? 'ambar' : 'bien') : e.de === this.yo ? 'bien' : 'mal');
+    if (c === 'dominio') return this.aviso(c, e.corta ? (e.de === this.yo ? 'Perdiste un pueblo: se cortó tu cuenta' : `Se les cortó la cuenta de los ${letras(P.pueblos.length)} pueblos`) : e.de === this.yo ? `Con los ${letras(P.pueblos.length)} pueblos, faltan ${mmss(e.falta)} para ganar: cuidalos` : `${El(this.fac[e.de])} tiene los ${letras(P.pueblos.length)} pueblos. Faltan ${mmss(e.falta)}: recuperá uno`, e.x, e.z, null, e.corta ? (e.de === this.yo ? 'ambar' : 'bien') : e.de === this.yo ? 'bien' : 'mal');
   }
   /** Lo que pasa en las dos bases. */
   _deBase(e) {
     const P = this.P, yo = this.yo, mia = e.bando === yo, El_ = El(this.fac[1 - yo]);
     if (e.q === 'levantado' && mia) { const f = POR[e.tipo] ?? FICHA[e.tipo]; this.aviso('levantado', `${f.n}: ${f.f ? 'lista' : 'listo'}`, e.x, e.z, () => { this.camara.va(e.x, e.z); if (this.sel.propia(e.id)) this.sel.pon([e.id]); }); }
-    else if (e.q === 'etapa') { if (mia) { this.aviso('etapa', `Llegaste a ${ETAPAS[e.et].n}. Se abre: ${lista(abre(e.et))}`); const c = this.$('.etapa'); c.classList.remove('late'); void c.offsetWidth; c.classList.add('late'); } else this.aviso('etapaajena', `${El_} pasó a ${ETAPAS[e.et].n}`); }
+    else if (e.q === 'etapa') { if (mia) { this.aviso('etapa', `Llegaste a ${ETAPAS[e.et].n}${fuerzaDe(e.et) ? `: tu tropa pega y aguanta ${pc(fuerzaDe(e.et))} más que al principio` : ''}. Se abre: ${lista(abre(e.et))}`); const c = this.$('.etapa'); c.classList.remove('late'); void c.offsetWidth; c.classList.add('late'); } else this.aviso('etapaajena', `${El_} pasó a ${ETAPAS[e.et].n}`); }
     else if (e.q === 'siembra' && mia) { if (!this.sembro) { this.sembro = true; this.aviso('siembra', `Se sembró de nuevo una ${EDI.huerta.n}: costó ${JUNTA.resiembra} de chatarra`, e.x, e.z); } }   // se dice la primera vez: después pasa a cada rato y lo que costó está en la chatarra
     else if (e.q === 'sale' && !mia && e.tipo === 'bes') { const x = P.x[e.id], z = P.z[e.id]; this.radar?.destello(x, z, TONO.naranja, 6); this.aviso('bestia', `${El_} sacó una ${POR.bes.n}${POR.bes.pierde ? `. Le teme a ${POR.bes.pierde}` : ''}`, x, z); }
+    else if (e.q === 'mejora' && mia && e.k === 'serie' && porSerie(P, yo)) { const s = porSerie(P, yo), f = P.edis[yo].find((i) => P.cola[i]?.some((q) => q.k === 'tan')); this.aviso('serie', `${MEJORAS.serie.n}: por ${s.n === 1 ? `el ${POR.tan.n.toLowerCase()}` : `los ${s.n} ${POR.tan.pl.toLowerCase()}`} en espera vuelven ${montos(s.$)}`, P.x[f], P.z[f], () => { this.camara.va(P.x[f], P.z[f]); if (this.sel.propia(f)) this.sel.pon([f]); }); }   // los que esperaban pasan a costar y tardar menos, y la diferencia vuelve: si no se dice, la caja sube sola
     else if (e.q === 'mejora' && mia) this.aviso('mejora', `Mejora lista: ${nombre(e.k, { mej: { [e.k]: e.nivel - 1 } })}`);
     else if (e.q === 'pueblo') { const n = puebloDe(P, this.mapa, e.id, true); if (mia) this.aviso('pueblo', `Tomaste ${n}`, e.x, e.z); else if (e.antes === yo) { this.radar?.destello(e.x, e.z); this.aviso('pueblo', `${El_} te sacó ${n}`, e.x, e.z, null, 'mal'); } else this.aviso('pueblo', `${El_} tomó ${n}`, e.x, e.z, null, 'ambar'); }
   }
@@ -176,11 +180,14 @@ export class Hud {
   aviso(clase, texto, x, z, alTocar, tono_) {
     const [t0, ic, tono0] = AVISO[clase] ?? ['', 'aviso', 'ambar'], t = texto ?? t0, caja = this.$('.avisos'), ya = performance.now(), corto = CORTOS.has(clase);
     if (x != null && clase !== 'galon' && !LEVES.has(clase)) this.marcaLugar(x, z);
-    let a = this.lista.find((o) => o.clase === clase && ((clase !== 'atacan' && clase !== 'base' && clase !== 'pueblo') || Math.hypot(o.x - x, o.z - z) < 70));
-    const tono = tono_ ?? tono0; if (a) { Object.assign(a, { t: ya, x, z, alTocar }); a.e.className = `aviso ${tono}`; a.e.querySelector('span').textContent = t; if (!corto) return; void a.e.offsetWidth; a.e.classList.add('late'); return; }
-    a = { clase, x, z, t: ya, alTocar, e: el(`<button type="button" class="aviso ${tono}">${icono(ic)}<span></span></button>`) }; a.e.querySelector('span').textContent = t; a.e.onclick = () => { if (a.alTocar) a.alTocar(); else if (a.x != null) this.camara.va(a.x, a.z); a.e.blur(); };
-    this.lista.push(a); caja.append(a.e); while (this.lista.length > 3) { const k = this.lista.findIndex((o) => LEVES.has(o.clase)); this.lista.splice(Math.max(0, k), 1)[0].e.remove(); } if (clase === 'perdida') this.sonido?.ui?.('perdida');   // si no entran, primero se van los que sólo cuentan algo. El resto los hace sonar sonido.evento
+    const lejos = (o) => Math.hypot(o.x - x, o.z - z) >= 70; let a = this.lista.find((o) => o.clase === clase && ((clase !== 'base' && clase !== 'pueblo') || o.texto === t || !lejos(o)));
+    const tono = tono_ ?? tono0; if (a) { a.lados ||= clase === 'atacan' && lejos(a); Object.assign(a, { t: ya, x, z, alTocar, tono, texto: t }); a.e.className = `aviso ${tono}`; a.e.querySelector('span').textContent = a.lados ? `${t} en dos lados` : t; this._frente(); if (!corto) return; void a.e.offsetWidth; a.e.classList.add('late'); return; }
+    a = { clase, x, z, t: ya, alTocar, tono, texto: t, e: el(`<button type="button" class="aviso ${tono}">${icono(ic)}<span></span></button>`) }; a.e.querySelector('span').textContent = t; a.e.onclick = () => { if (a.alTocar) a.alTocar(); else if (a.x != null) this.camara.va(a.x, a.z); a.e.blur(); if (conDedos()) this._quita(a); };
+    this.lista.push(a); caja.append(a.e); while (this.lista.length > 3) { const k = this.lista.findIndex((o) => LEVES.has(o.clase)); this.lista.splice(Math.max(0, k), 1)[0].e.remove(); } this._frente(); if (clase === 'perdida') this.sonido?.ui?.('perdida');   // si no entran, primero se van los que sólo cuentan algo. El resto los hace sonar sonido.evento
   }
+  _quita(a) { const i = this.lista.indexOf(a); if (i >= 0) this.lista.splice(i, 1); a.e.remove(); this._frente(); }
+  /** En un teléfono se ve uno solo (estilo.css): el más nuevo de los que avisan algo malo o, si no hay, el más nuevo. Dice cuántos hay atrás, y al tocarlo se va y aparece el que sigue. */
+  _frente() { const L = this.lista, peor = L.filter((a) => a.tono === 'mal'), f = (peor.length ? peor : L).reduce((m, a) => (!m || a.t >= m.t ? a : m), null); for (const a of L) { a.e.classList.toggle('frente', a === f); a.e.dataset.mas = a === f && L.length > 1 ? `+${L.length - 1}` : ''; } }
   /** Un lugar para la tecla Espacio. */
   marcaLugar(x, z) { const u = this.lugares[0]; if (!u || Math.hypot(u.x - x, u.z - z) > 45) this.lugares.unshift({ x, z }); else Object.assign(u, { x, z }); this.lugares.length = Math.min(4, this.lugares.length); this.turno = 0; }
   /** Espacio: el último lugar; si se aprieta de nuevo enseguida, el anterior. */
@@ -194,28 +201,51 @@ export class Hud {
   /** Lo que espera un clic en el campo (A, M, un punto de reunión, un edificio por ubicar), o null. */
   modo(q, tipo) {
     const m = this.$('.modo'); m.hidden = !q; m.dataset.q = q ?? ''; this.quiere = tipo ?? null;
-    if (q && conDedos()) m.innerHTML = `${q === 'construir' ? `<b>${POR[tipo].n}</b> Tocá dónde va, o llevá el dedo hasta el lugar y soltá.` : q === 'varios' ? '<b>Varios</b> Encerrá con el dedo a los que quieras, o tocalos de a uno.' : `<b>${q === 'mover' ? 'Mover' : q === 'reunion' ? 'Punto de reunión' : 'Avanzar'}</b> ${q === 'reunion' ? 'Tocá a dónde va lo que sale.' : 'Tocá el destino.'}`}<button type="button" data-q="${q === 'varios' ? q : 'escape'}">${q === 'varios' ? 'Listo' : 'Cancelar'}</button>`;
-    else if (q) m.innerHTML = q === 'construir' ? `<b>${POR[tipo].n}</b> Clic para ubicar${POR[tipo].f ? 'la' : 'lo'}. Con Mayús, vari${POR[tipo].f ? 'as' : 'os'} seguid${POR[tipo].f ? 'as' : 'os'}. Esc cancela.` : `<b>${q === 'mover' ? 'Mover' : q === 'reunion' ? 'Punto de reunión' : 'Avanzar'}</b> ${q === 'reunion' ? 'Clic a donde vaya lo que sale' : 'Clic en el destino'}. Esc cancela.`;
+    if (q && conDedos()) m.innerHTML = `${q === 'construir' ? `<span><b>${POR[tipo].n}</b> Tocá dónde va${CERCA}, o arrastrá y soltá. Con dos dedos movés el campo.</span>` : q === 'varios' ? '<b>Varios</b> Encerrá con el dedo a los que quieras, o tocalos de a uno.' : `<b>${q === 'mover' ? 'Mover' : q === 'reunion' ? 'Punto de reunión' : 'Avanzar'}</b> ${q === 'reunion' ? 'Tocá a dónde va lo que sale.' : 'Tocá el destino.'}`}<button type="button" data-q="${q === 'varios' ? q : 'escape'}">${q === 'varios' ? 'Listo' : 'Cancelar'}</button>`;
+    else if (q) m.innerHTML = q === 'construir' ? `<b>${POR[tipo].n}</b> Clic para ubicar${POR[tipo].f ? 'la' : 'lo'}${CERCA}. Con Mayús, vari${POR[tipo].f ? 'as' : 'os'} seguid${POR[tipo].f ? 'as' : 'os'}. Esc cancela.` : `<b>${q === 'mover' ? 'Mover' : q === 'reunion' ? 'Punto de reunión' : 'Avanzar'}</b> ${q === 'reunion' ? 'Clic a donde vaya lo que sale' : 'Clic en el destino'}. Esc cancela.`;
     this._aprieta();
   }
   _aprieta() { const q = this.entrada?.modo, m = q === 'reunion' ? 'mover' : q; for (const b of this.raiz.querySelectorAll('.ordenes button')) { const v = String(b.dataset.q === m || (b.dataset.q === 'campana' && !!this.P?.eco?.[0]?.campana)); if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); } for (const b of this.raiz.querySelectorAll('.carta')) b.classList.toggle('puesta', !!this.quiere && b.dataset.k === this.quiere); }
   /* lo que el teclado y el mouse le piden a la pantalla */
   /** Cartel pegado al cursor: por qué no entra ahí, o qué es lo que se está tocando. `arriba`: con el dedo va encima, que abajo lo tapa la mano. Nunca se mete detrás de la barra de arriba. */
-  rotulo(texto, px, py, mal = false, arriba = false) { const e = this.$('.rotulo'); if (!texto) { if (!e.hidden) e.hidden = true; return; } pon(e, 't', texto); e.classList.toggle('mal', mal === true); e.classList.toggle('bien', mal === 'bien'); e.classList.toggle('ojo', mal === 'ojo'); e.hidden = false; const w = e.offsetWidth, h = e.offsetHeight; e.style.transform = `translate(${Math.round(Math.min(innerWidth - w - 6, arriba ? Math.max(6, px - w / 2) : px + 20))}px,${Math.round(Math.max(this._techo() + 6, arriba ? py - h - 56 : py + 26 + h > innerHeight ? py - h - 14 : py + 26))}px)`; }
+  rotulo(texto, px, py, mal = false, arriba = false) { const e = this.$('.rotulo'); if (!texto) { if (!e.hidden) e.hidden = true; return; } pon(e, 't', texto); e.classList.toggle('mal', mal === true); e.classList.toggle('bien', mal === 'bien'); e.classList.toggle('ojo', mal === 'ojo'); e.hidden = false; const w = e.offsetWidth, h = e.offsetHeight, techo = this._techo() + 6; let x = Math.min(innerWidth - w - 6, arriba ? Math.max(6, px - w / 2) : px + 20), y = Math.max(techo, arriba ? py - h - 56 : py + 26 + h > innerHeight ? py - h - 14 : py + 26);
+    const R = ['.enpausa', '.dominio', '.avisos', '.modo'].map((s) => this.$(s).getBoundingClientRect()).filter((r) => r.height); for (let k = 0; k < 3; k++) { const r = R.find((r) => r.left < x + w && r.right > x && r.top < y + h && r.bottom > y); if (!r) break; y = r.top < innerHeight / 2 ? r.bottom + 4 : r.top - h - 4; }   // ni encima de la instrucción, de «En pausa», de la cuenta o de un aviso
+    if (arriba && y + h > py - 24) { x = px + 48 + w < innerWidth ? px + 48 : Math.max(6, px - 48 - w); y = Math.max(techo, py - h / 2); }   // abajo del dedo no se lee: al costado
+    e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; }
   /** Hasta dónde baja la barra de arriba. */
   _techo() { return Math.max(...['.cuenta', '.arriba'].map((s) => this.$(s).getBoundingClientRect().bottom)); }
+  /** Lo que queda a la vista entre la barra de arriba y los paneles, en píxeles: { x0, x1, y0, y1 }. */
+  _libre() {
+    if (this.sel.version !== this.vSel) { this.vSel = this.sel.version; this._panel(true); }   // el panel de lo que se acaba de elegir
+    const w = innerWidth, h = innerHeight, m = { x0: 0, x1: w, y0: this._techo(), y1: h }, de = (s) => { const r = this.$(s).getBoundingClientRect(); return r.width && r.height ? r : null; };
+    for (const s of ['.radar', '.ordenes', '.costado']) { const r = de(s); if (!r || r.height < 0.3 * h || r.width > 0.45 * w) continue; if (r.left + r.right < w) m.x0 = Math.max(m.x0, r.right); else m.x1 = Math.min(m.x1, r.left); }
+    for (const s of ['.elegido', '.grupos', '.modo']) { const r = de(s); if (r && r.top > h * 0.3 && r.left < m.x1 && r.right > m.x0) m.y1 = Math.min(m.y1, r.top); } return m.y1 - m.y0 > 60 && m.x1 - m.x0 > 120 ? m : { x0: 0, x1: w, y0: 0, y1: h };
+  }
+  /** Corre la cámara para que lo que está en (px, py) quede en el medio de lo que se ve. */
+  _centra(px, py) { const c = this.camara, l = this._libre(); c.mueve((px - (l.x0 + l.x1) / 2) * c.metrosPorPixel, ((py - (l.y0 + l.y1) / 2) * c.metrosPorPixel) / Math.sin(c.inclinacion)); }
+  /** Lleva la vista a un lugar, dejándolo donde no lo tapa ningún panel: en un teléfono, el medio de la pantalla queda abajo del de los obreros. */
+  lleva(x, z) { this.camara.va(x, z); this._centra(innerWidth / 2, innerHeight / 2); }
+  /** Para empezar, con los dedos: que entre todo en lo que queda libre, de lo más cerca que se pueda. `L`: [{ x, z, r }]. */
+  encuadra(L) {
+    const c = this.camara, l = this._libre(), g = c.giro, m = (k) => L.reduce((s, p) => s + p[k], 0) / L.length, d = { x: -Math.cos(g), z: Math.sin(g) }, a = { x: Math.sin(g), z: Math.cos(g) }; c.va(m('x'), m('z'), { ya: true });
+    for (let dist = c.dist; ; dist += 6) {
+      c.va(c.foco.x, c.foco.z, { ya: true, dist }); const b = () => { const v = L.flatMap((p) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => { const x = p.x + (d.x * i + a.x * j) * p.r, z = p.z + (d.z * i + a.z * j) * p.r; return c.pantalla(x, this.mapa.alto(x, z), z); })); return { x0: Math.min(...v.map((p) => p.x)), x1: Math.max(...v.map((p) => p.x)), y0: Math.min(...v.map((p) => p.y)), y1: Math.max(...v.map((p) => p.y)) }; };
+      let q = b(); for (let k = 0; k < 3; k++) { this._centra((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2); c.va(c._meta.x, c._meta.z, { ya: true }); q = b(); }
+      if ((q.x0 >= l.x0 && q.x1 <= l.x1 && q.y0 >= l.y0 && q.y1 <= l.y1) || c.dist < dist) return;   // si ni de lo más lejos entra, queda en el medio
+    }
+  }
   /** Lo que se apoya un momento sobre un campo o un pueblo sin nada en la mano: qué es, cuánto le queda y qué se puede hacer. */
   apoya(uno, campo, px, py, dt) {
     const P = this.P, k = uno >= 0 ? 'u' + uno : campo >= 0 ? 'c' + campo : ''; if (k !== this.apoyo) { this.apoyo = k; this.tApoyo = 0; } if (!k || (this.tApoyo += dt) < 0.4) return this.rotulo(null); let t = null; const obr = this.sel.obreros().length > 0;
     if (campo >= 0) t = this._delCampo(campo, obr);
     else if (this.yo >= 0 && P.bando[uno] === 1 - this.yo && this.sel.edificio < 0 && this.sel.n) t = noAlcanza(P, this.sel.ids, uno) || flojos(P, this.sel.ids, uno) || null;
-    else if (TIPOS[P.tipo[uno]] === 'pueblo') { const da = this.mapa.pueblos[P.pueblos.indexOf(uno)]?.da; t = `${puebloDe(P, this.mapa, uno)}: da ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto. ${P.bando[uno] === 0 ? 'Es tuyo.' : comoSeToma(P.bando[uno], P.t) + '.'}`; }
-    else if (P.tipo[uno] >= UNIDADES && P.bando[uno] === 0 && obr && (P.obra[uno] < 1 || P.hp[uno] < P.hpMax[uno] - 0.5)) t = `Clic derecho: ${P.obra[uno] < 1 ? 'levantar' : 'reparar'}`;
+    else if (TIPOS[P.tipo[uno]] === 'pueblo') { const da = this.mapa.pueblos[P.pueblos.indexOf(uno)]?.da; t = `${puebloDe(P, this.mapa, uno)}: da ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto. ${P.bando[uno] === 0 ? 'Es tuyo.' : comoSeToma(P.bando[uno], P.t, deADos(P, 0, uno)) + '.'}`; }
+    else if (P.tipo[uno] >= UNIDADES && P.bando[uno] === 0 && obr && (P.obra[uno] < 1 || P.hp[uno] < P.hpMax[uno] - 0.5)) t = `${di('Clic derecho', 'Tocalo')}: ${P.obra[uno] < 1 ? 'levantar' : `reparar${enCalma(P, uno) ? `. Se puede en ${enCalma(P, uno)} s, si no le pegan` : ''}`}`;
     this.rotulo(t, px, py, uno >= 0 && this.yo >= 0 && P.bando[uno] === 1 - this.yo && this.sel.n > 0 ? 'ojo' : false);
   }
   /** Un campo: cuánto le queda, para cuánto tiempo, quién lo trabaja y qué se puede hacer. De la Huerta, además, si está seca o cuándo se vuelve a sembrar. Al que sólo mira se le cuentan las de los dos, y sin decirle qué hacer. */
   _delCampo(j, obr) {
-    const P = this.P, c = P.campos[j], s = c.huerta >= 0, mira = this.yo < 0, b = !mira ? 0 : s ? P.bando[c.huerta] : c.baja?.[0] >= 0 ? 0 : 1, g = c.g ?? 0, sin = !(c.baja?.[b] >= 0), t = dura(P, b, c), que = s ? EDI.huerta.n + (mira ? ` ${deEl(this.fac[b])}` : '') : CAMPO[c.clase].n, gente = `${g} de ${c.lug} obreros`, sigue = g >= c.lug ? ` Está complet${s || c.clase === 'veta' ? 'a' : 'o'}.` : obr ? ' Clic derecho: juntar.' : '';
+    const P = this.P, c = P.campos[j], s = c.huerta >= 0, mira = this.yo < 0, b = !mira ? 0 : s ? P.bando[c.huerta] : c.baja?.[0] >= 0 ? 0 : 1, g = c.g ?? 0, sin = !(c.baja?.[b] >= 0), t = dura(P, b, c), que = s ? EDI.huerta.n + (mira ? ` ${deEl(this.fac[b])}` : '') : CAMPO[c.clase].n, gente = `${g} de ${c.lug} obreros`, sigue = g >= c.lug ? ` Está complet${s || c.clase === 'veta' ? 'a' : 'o'}.` : obr ? ` ${di('Clic derecho', 'Tocalo')}: juntar.` : '';
     if (s && P.bando[c.huerta] !== b) return `${EDI.huerta.n} ajena.`; if (s && c.seca) return `${que}${mira ? ', seca' : ' seca'}: con ${JUNTA.resiembra} de chatarra se siembra sola. ${gente}.${sigue}`; const n = Math.ceil(c.q), queda = `queda${n === 1 ? '' : 'n'} ${num(n)} de ${RECURSO[c.k]}`;
     if (sin && mira) return `${que}: ${queda}. Nadie tiene dónde descargar cerca.`;
     if (sin) { if (this.sinDonde?.j !== j || P.t - this.sinDonde.t > 2) this.sinDonde = { j, t: P.t, w: paraJuntar(P, 0, c) }; return `${que}: ${queda}. ${this.sinDonde.w}.`; }   // probar dónde entra un Depósito no es gratis: no en cada cuadro
@@ -241,14 +271,14 @@ export class Hud {
   /** Dejar una partida con base muestra antes cómo venía cada uno. */
   _deja() { this.enMenu = false; this._final(true); }
   _cierra() { const v = this.raiz.dataset.ventana; if (v === 'teclas' && this.antesTeclas) { this._ventana(this.antesTeclas); this.antesTeclas = null; return; } if (v === 'menu' || v === 'teclas') { this.enMenu = false; this._ventana(null); } }
-  _ajustes() { const v = { ...this.aj, calidad: this.op.calidad }; for (const s of this.raiz.querySelectorAll('[data-v=menu] [data-op]')) for (const b of s.querySelectorAll('[data-v]')) b.setAttribute('aria-checked', String(b.dataset.v === String(v[s.dataset.op]))); this.$('.volumen').value = this.aj.volumen; }
+  _ajustes() { const v = { ...this.aj, calidad: this.op.calidad, vel: this.vel }; for (const s of this.raiz.querySelectorAll('[data-v=menu] [data-op]')) for (const b of s.querySelectorAll('[data-v]')) b.setAttribute('aria-checked', String(b.dataset.v === String(v[s.dataset.op]))); this.$('.volumen').value = this.aj.volumen; }
   _tecla(e) { if (!this.abierto) return; if (e.key === 'Escape' || (e.key === 'F1' && this.raiz.dataset.ventana === 'teclas')) { e.preventDefault(); e.stopImmediatePropagation(); this._cierra(); } }
 
   _botones() {
     this.raiz.addEventListener('contextmenu', (e) => { if (!e.target.closest('textarea')) e.preventDefault(); });
     this.raiz.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return; if (!this.abierto) b.blur();   // si queda con foco, Espacio lo volvería a apretar
-      if (b.dataset.q) return this.entrada?.accion(b.dataset.q, e.shiftKey);
+      if (b.dataset.q) { const antes = this._recien(b, e.timeStamp); return antes === undefined ? this.entrada?.accion(b.dataset.q, e.shiftKey) : antes === 'centro' || antes === 'obrero' ? this.entrada?.accion(antes, e.shiftKey) : undefined; }   // dos toques en «Centro» son dos veces «Centro», aunque el primero ya haya cambiado los botones
       if (b.dataset.k) return this.sel.edificio >= 0 ? this.entrada?.produce(b.dataset.k, e.shiftKey ? 5 : 1) : this.entrada?.construye(b.dataset.k);
       if (b.dataset.n) { if (b.dataset.hay) this.entrada?.cancela(this.sel.edificio, +b.dataset.n); return; } if (b.dataset.edif) return this.sel.pon([+b.dataset.edif]);
       if (b.dataset.a2) return this.entrada?.trueca(b.dataset.de, b.dataset.a2, e.shiftKey ? 5 : 1); if (b.dataset.paso) return this.guia?.va(b.dataset.paso);   // por a2 y no por `de`: los pueblos también llevan `de`, que es su dueño
@@ -257,7 +287,7 @@ export class Hud {
       if (b.dataset.t) return this._tarjeta(+b.dataset.t, e.shiftKey || e.ctrlKey || e.metaKey);
       const op = b.closest('[data-op]')?.dataset.op;
       if (op) {
-        const v = b.dataset.v; this.sonido?.ui?.('boton'); if (op === 'vel') { this.vel = +v; if (this.pausada) this.pausada = false; return this._velocidad(); }
+        const v = b.dataset.v; this.sonido?.ui?.('boton'); if (op === 'vel') { this.vel = +v; if (this.pausada && !this.enMenu) this.pausada = false; if (this.enMenu) this._ajustes(); return this._velocidad(); }
         if (op in this.aj) { this.aj[op] = v; guarda.set(op, v); if (op === 'consejos') this.consejos?.apaga(v === 'no'); return this._ajustes(); }
         if (op === 'bando' || op === 'rival') elige(this.op, op, v); else
         this.op[op] = op === 'tamano' || op === 'nivel' ? +v : v; if (op === 'nivel') guarda.set('computadora', v); if (op === 'calidad') { guarda.set(op, v); this.$('[data-v=menu] .nota').hidden = !(this.cb.alCalidad?.(v) && this.P); } if (op === 'bando') this.cb.alBando?.(v); if (this.raiz.dataset.ventana === 'menu') this._ajustes(); else this._opciones(); return;
@@ -268,14 +298,14 @@ export class Hud {
     this.$('.volumen').addEventListener('input', (e) => this.volumen(+e.target.value));
   }
   _hace(a) {
-    if (a === 'partida' || a === 'prueba' || a === 'mirar') return this._empieza(a); if (a === 'otra' || a === 'otronivel') { this.op.nivel = a === 'otra' ? this.jugado ?? this.op.nivel : this.ofrece; if (a === 'otronivel') guarda.set('computadora', this.ofrece); return this._empieza(this.ultima ?? 'partida'); }
+    if (this.raiz.dataset.ventana === 'celular') guarda.set('gestos', 'ya'); if (a === 'partida' || a === 'prueba' || a === 'mirar') return this._empieza(a); if (a === 'otra' || a === 'otronivel') { this.op.nivel = a === 'otra' ? this.jugado ?? this.op.nivel : this.ofrece; if (a === 'otronivel') guarda.set('computadora', this.ofrece); return this._empieza(this.ultima ?? 'partida'); }
     if (a === 'pausa') return this.pausa(); if (a === 'menu') return this.menu(); if (a === 'teclas') return this.teclas(); if (a === 'cierra') return this._cierra();
-    if (a === 'sonido') return this.volumen(this.aj.volumen > 0 ? 0 : 0.7); if (a === 'pc') { this.sinAviso = true; return this._ventana('inicio'); }
+    if (a === 'sonido') return this.volumen(this.aj.volumen > 0 ? 0 : 0.7); if (a === 'pc') return this._ventana('inicio');
     if (a === 'guia') { this.guia?.cierra(); this.guia = null; return; } if (a === 'cierraconsejo') return this.consejos?.cierra(); if (a === 'hazconsejo') return this.consejos?.hace(); if (a === 'sinconsejos') { this.aj.consejos = 'no'; guarda.set('consejos', 'no'); return this.consejos?.apaga(true); }
     if (a === 'inicio' && this.base && this.P && !this.termino && this.enMenu) return this._deja(); if (a === 'inicio') { this.cb.alInicio?.(); return this.inicio(); } if (a === 'copiar') return this._copia(); if (a === 'completa') return this._completa();
   }
   /** Adentro de un marco el navegador puede negarla: se avisa y se sigue. */
-  async _completa() { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { this.aviso('completa', 'Acá no se puede: probá con F11'); } }
+  async _completa() { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { this.aviso('completa', `Acá no se puede${di(': probá con F11', '')}`); } }
   _tarjeta(t, saca) { const s = this.sel, v = s.porTipo().get(t) ?? []; if (saca) s.saca(v); else s.pon(v); this.sonido?.ui?.('elige'); }
 
   /* ---------- cada cuadro */
@@ -299,12 +329,13 @@ export class Hud {
     e.stopImmediatePropagation(); if (e.type === 'keydown') e.preventDefault(); if (c.t < SORDO) { if (e.type === 'keydown') this.traga = e.code; return; }
     if (e.type === 'keydown') { this.traga = e.code; c.ya = true; } else if (e.type === 'mousedown') c.baja = true; else if (e.type === 'mouseup' && c.baja) setTimeout(() => { c.ya = true; });   // después del clic que sale de este soltar
   }
-  _vence() { const libre = this.base && this.yo >= 0 && this.lista.find((a) => a.clase === 'sintrabajo'); if (libre && !this.sel.libres().length) { libre.e.remove(); this.lista.splice(this.lista.indexOf(libre), 1); }   // ya se los mandó a algo, quizás en pausa: el aviso no puede decir otra cosa que el número de arriba
+  _vence() { const libre = this.base && this.yo >= 0 && this.lista.find((a) => a.clase === 'sintrabajo'); if (libre && !this.sel.libres().length) this._quita(libre);   // ya se los mandó a algo, quizás en pausa: el aviso no puede decir otra cosa que el número de arriba
     const ya = performance.now(), va = ya - (this.tV ?? ya); this.tV = ya; if (!this.factor) for (const a of this.lista) if (!CORTOS.has(a.clase)) a.t += va;   // en pausa, lo que pasó en el campo se queda a la vista
-    for (const a of [...this.lista]) if (ya - a.t > (CORTOS.has(a.clase) ? 2400 : LEVES.has(a.clase) ? 3600 : a.clase === 'etapa' ? 9000 : Math.max(5200, a.e.textContent.length * 90))) { a.e.remove(); this.lista.splice(this.lista.indexOf(a), 1); } }
+    for (const a of [...this.lista]) if (ya - a.t > (CORTOS.has(a.clase) ? 2400 : LEVES.has(a.clase) ? 3600 : a.clase === 'etapa' ? 9000 : Math.max(5200, a.e.textContent.length * 90))) this._quita(a); }
   _arriba() {
     if (!this.base) { const c = this._cuenta(); [0, 1].forEach((b) => { const n = c[b].reduce((a, x) => a + x, 0), t = this.empezo[b].reduce((a, x) => a + x, 0) || 1, e = this.$(b ? '.suyo' : '.mio'); pon(e.querySelector('b'), 't', String(n)); pon(e.querySelector('i'), 'width', Math.round((n / t) * 100) + '%'); }); }
-    if (!this.termino && !this.cierre) pon(this.$('.hora'), 't', mmss(this.P.t)); const f = this.$('.cps'); f.hidden = this.aj.cps !== 'si' && !this.prueba; if (!f.hidden) pon(f, 't', `${Math.round(this.motor?.medida?.fps ?? 0)} fps`);
+    if (!this.termino && !this.cierre) { const h = this.$('.hora'), a = this.base && this.P.pueblos.length ? abrenEn(this.P).replace('en', 'abren') : ''; pon(h, 't', mmss(this.P.t)); if ((h.dataset.abren ?? '') !== a) { if (a) h.dataset.abren = a; else delete h.dataset.abren; } }   // al lado de los pueblos, cuánto falta para que se puedan tomar
+    const f = this.$('.cps'); f.hidden = this.aj.cps !== 'si' && !this.prueba; if (!f.hidden) pon(f, 't', `${Math.round(this.motor?.medida?.fps ?? 0)} fps`);
   }
   /** La barra de la base: lo que hay, quién lo junta, cuánta gente, la etapa y los que están de brazos cruzados. */
   _cuentas() {
@@ -314,9 +345,18 @@ export class Hud {
     const n = this.sel.libres().length, l = this.$('.libres'); pon(l.querySelector('b'), 't', String(n)); l.classList.toggle('hay', n > 0); l.setAttribute('aria-label', plu(n, 'obrero sin trabajo', 'obreros sin trabajo'));
     const e = this.$('.etapa'); pon(e.querySelector('small'), 't', `Etapa ${eco.et}`); pon(e.querySelector('b'), 't', ETAPAS[eco.et].n); let f = 0; for (const i of P.edis[b]) { const c = P.cola[i]?.[0]; if (c?.k === 'etapa') f = c.t / (c.T || 1); } pon(e.querySelector('i'), 'width', (f * 100).toFixed(1) + '%');
     const h = this.sel.n ? (this.sel.edificio >= 0 ? 'edificio' : this.sel.soloObreros ? 'obreros' : 'tropa') : 'nada'; if (h !== this.quienes || this.conDedos !== conDedos()) this._botonera(h); this._aprieta();
-    if (h === 'edificio') { const i = this.sel.edificio, t = P.tipo[i], saca = P.obra[i] >= 1 && FICHA.some((f) => f.de === TIPOS[t]), cola = this.sel.edificios.some((x) => P.cola[x]?.length); for (const [q_, si] of [['mover', saca], ['quitar', cola], ['demoler', TIPOS[t] !== 'pueblo']]) { const o = this.$(`.ordenes [data-q=${q_}]`), v = String(!si); if (o && o.getAttribute('aria-disabled') !== v) o.setAttribute('aria-disabled', v); } }
+    if (h === 'edificio') { const i = this.sel.edificio, t = P.tipo[i], saca = P.obra[i] >= 1 && FICHA.some((f) => f.de === TIPOS[t]), cola = this.sel.edificios.some((x) => P.cola[x]?.length); for (const [q_, si] of [['mover', saca], ['quitar', cola], ['demoler', TIPOS[t] !== 'pueblo']]) { const o = this.$(`.ordenes [data-q=${q_}]`), v = String(!si); if (o && o.getAttribute('aria-disabled') !== v) o.setAttribute('aria-disabled', v); }
+      const o = this.$('.ordenes [data-q=demoler]'), obra = P.obra[i] < 1; if (o) { pon(o.querySelector('span'), 't', obra ? 'Desarmar' : ORDEN.demoler[0]); const g = `t:${obra ? desarma(P, i).largo : ORDEN.demoler[2]}`; if (o.dataset.globo !== g) o.dataset.globo = g; } }
   }
-  _botonera(h) { this.quienes = h; this.conDedos = conDedos(); this.raiz.classList.toggle('tactil', this.conDedos); this.$('.ordenes').innerHTML = botonera(h); this._aprieta(); }
+  _botonera(h) {
+    const q = () => [...this.$('.ordenes').children].map((b) => b.dataset.q), antes = q(); this.quienes = h; this.conDedos = conDedos(); this.raiz.classList.toggle('tactil', this.conDedos); this.$('.ordenes').innerHTML = botonera(h); this._aprieta();
+    if (antes.length) this.cambio = { t: performance.now(), antes, ya: q() };
+  }
+  /** Si se toca seguido en el mismo lugar y en el medio cambió el botón, cuál era el de antes. `t`: cuándo fue el toque (el del suceso: en un teléfono lento se atiende tarde). */
+  _recien(b, t) {
+    const c = this.cambio, u = this.ultimo, k = b.parentElement === this.$('.ordenes') ? [...b.parentElement.children].indexOf(b) : -1; this.ultimo = { k, t };
+    if (!c || k < 0 || u?.k !== k || t - u.t > RECIEN || c.t < u.t || c.antes[k] === c.ya[k]) return undefined; c.t = Math.max(t, performance.now()); return c.antes[k] ?? '';   // si sigue tocando ahí, sigue siendo para ése
+  }
   /** Los pueblos con su dueño y, si alguien los tiene todos, la cuenta. */
   _pueblos(nuevo) {
     const P = this.P, c = this.$('.pueblos'); if (nuevo) c.innerHTML = VECINOS.map((p) => `<button type="button" data-p="${p}" data-globo="pueblo:${p}" aria-label="${this.mapa.pueblos[p]?.n ?? ''}"><i><u></u></i>${recurso(this.mapa.pueblos[p]?.da ?? 'c')}</button>`).join('');
@@ -332,13 +372,13 @@ export class Hud {
   }
   _explica(q) {
     const i = q.indexOf(':'), que = i < 0 ? q : q.slice(0, i), v = q.slice(i + 1); if (que === 't') return `<p>${v}</p>`; const P = this.P; if (!P?.eco) return ''; const b = Math.max(0, this.yo), eco = P.eco[b];
-    if (que === 'k') return this.panel.ayuda(v); if (que === 'cola') { const c = P.cola[this.sel.edificio]?.[+v]; return c ? `<p><b>${nombre(c.k, eco)}</b>. Clic: cancelar, y vuelve lo pagado.</p>` : ''; }
+    if (que === 'k') return this.panel.ayuda(v); if (que === 'cola') { const c = P.cola[this.sel.edificio]?.[+v]; return c ? `<p><b>${nombre(c.k, eco)}</b>${c.va ? '' : `, tarda ${mmss(c.T)}`}. Clic: cancelar, y vuelven ${montos(c.$)}.</p>` : ''; }
     if (que === 'r') { const n = this.juntan?.[v] ?? 0, lo = v === 'l' ? 'lo' : 'la'; return `<h3>${RECURSO[v][0].toUpperCase() + RECURSO[v].slice(1)}</h3><p>Entran <b>${num(eco.entra[v])}</b> por minuto.<br>${n ? plu(n, `obrero ${lo} junta`, `obreros ${lo} juntan`) : `Nadie ${lo} junta`}.${v === 'h' && eco.siembras ? `<br>Resembrar ${POR.huerta.pl} ya se llevó <b>${num(eco.siembras * JUNTA.resiembra)}</b>.` : ''}</p>`; }
     if (que === 'gente') return `<h3>Gente ${eco.pob} de ${eco.cupo}</h3><p>${eco.cupo >= eco.techo ? 'Es el tope' : `Cada ${EDI.vivienda.n} suma ${EDI.vivienda.pob} y cada ${EDI.centro.n} ${EDI.centro.pob}, hasta ${eco.techo}`}.${eco.techo < TECHO ? ` Con ${letras(CENTROS.tope)} ${POR.centro.pl} el tope sube a ${TECHO}.` : ''}</p>`;
     if (que === 'grupo') return `<p><b>Grupo ${v}</b>. Clic, o la tecla <kbd>${v}</kbd>: elegirlo. Dos veces: ir hasta ahí.</p><p>Con Mayús: sumarle lo elegido.</p>`;
     if (que === 'libres') return `<p>${this.sel.libres().length ? 'Están sin trabajo. Clic: el próximo. Con Mayús, todos juntos.' : `${sinObreros(P, b) || 'Todos tus obreros están trabajando'}.`} <kbd>O</kbd></p>`;
-    if (que === 'etapa') { const otra = P.eco[1 - b].et, v2 = abre(eco.et + 1); return `<h3>${ETAPAS[eco.et].n}</h3><p>${eco.et < ETAPAS.length - 1 ? `Sigue ${ETAPAS[eco.et + 1].n}, y abre ${lista(v2)}. Se pasa en el ${EDI.centro.n}.` : 'Es la última etapa.'}</p><p>${BANDO[this.fac[1 - b]].n}: ${ETAPAS[otra].n}.</p>`; }
-    if (que === 'pueblo') { const m = this.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : de === b ? 'Es tuyo' : `Es ${deEl(this.fac[de])}`}. Da ${num(PUEBLO.da * 60)} de ${RECURSO[m.da]} por minuto.</p><p>${de === b ? '' : comoSeToma(de, P.t) + '. '}Desde los ${mmss(DOMINIO.desde)}, el que aguanta los ${letras(this.P.pueblos.length)} ${mmss(DOMINIO.aguante)} seguidos gana.</p>`; }
+    if (que === 'etapa') { const otra = P.eco[1 - b].et, v2 = abre(eco.et + 1); return `<h3>${ETAPAS[eco.et].n}</h3><p>${eco.et < ETAPAS.length - 1 ? `Sigue ${ETAPAS[eco.et + 1].n}, y abre ${lista(v2)}.${fuerzaDe(eco.et + 1) ? ` Tu tropa pasa a pegar y aguantar ${pc(fuerzaDe(eco.et + 1))} más que al principio.` : ''} Se pasa en el ${EDI.centro.n}.` : `Es la última etapa${fuerzaDe(eco.et) ? `: tu tropa pega y aguanta ${pc(fuerzaDe(eco.et))} más que al principio` : ''}.`}</p><p>${BANDO[this.fac[1 - b]].n}: ${ETAPAS[otra].n}.</p>`; }
+    if (que === 'pueblo') { const m = this.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : de === b ? 'Es tuyo' : `Es ${deEl(this.fac[de])}`}. Da ${num(PUEBLO.da * 60)} de ${RECURSO[m.da]} por minuto.</p><p>${de === b ? '' : comoSeToma(de, P.t, deADos(P, b, P.pueblos[+v])) + '. '}Desde los ${mmss(DOMINIO.desde)}, el que aguanta los ${letras(this.P.pueblos.length)} ${mmss(DOMINIO.aguante)} seguidos gana.</p>`; }
     if (que === 'trueque') return `<p>Das <b>${TRUEQUE.da}</b> de ${RECURSO[v[0]]} y recibís <b>${TRUEQUE.recibe}</b> de ${RECURSO[v[1]]}.${eco.r[v[0]] < TRUEQUE.da ? ` <span class="mal">No te alcanza.</span>` : ' Con Mayús, cinco veces.'}</p>`; return '';
   }
 
@@ -351,7 +391,7 @@ export class Hud {
     const conBase = this.$('.hoja.fin'); this.$('.hoja.simple').hidden = this.base; conBase.hidden = !this.base; this.$('[data-v=final]').classList.toggle('grandota', this.base); this.cierre = null; this.$('.mirando').hidden = true; this._ofrece(dejo); if (this.base) return this._finalBase(dejo);
     this.termino = true; const P = this.P, gana = P.fin?.gana, mirar = this.modoJuego === 'mirar', dura = mmss(this.tFin ?? P.t), q = this._cuenta(), v = this.$('[data-v=final]'), suma = (a) => a.reduce((x, y) => x + y, 0);
     const bien = gana === 0; v.dataset.gana = mirar ? 'no' : bien ? 'si' : gana === 1 ? 'mal' : 'no'; v.querySelector('h1').textContent = mirar ? (gana == null || gana < 0 ? 'Empate' : `Ganó ${BANDO[this.fac[gana]].el}`) : bien ? 'Victoria' : gana === 1 ? 'Derrota' : 'Empate';
-    const [yo, el_] = this.empezo.map(suma), qy = suma(q[0]), qe = suma(q[1]); v.querySelector('.res').textContent = mirar ? `Duró ${dura}.` : bien ? (qy > yo * 0.8 ? `En ${dura} y casi sin despeinarte.` : qy > yo * 0.25 ? `Costó, pero la Estepa es tuya. ${dura}.` : `Por un pelo. ${dura}.`) : gana === 1 ? (qe < el_ * 0.3 ? `Se la hiciste difícil hasta el final. ${dura}.` : `Duró ${dura}. Probá avanzar con A y no mandar a la gente de a poco.`) : `Nadie quedó en pie. ${dura}.`;
+    const [yo, el_] = this.empezo.map(suma), qy = suma(q[0]), qe = suma(q[1]); v.querySelector('.res').textContent = mirar ? `Duró ${dura}.` : bien ? (qy > yo * 0.8 ? `En ${dura} y casi sin despeinarte.` : qy > yo * 0.25 ? `Costó, pero la Estepa es tuya. ${dura}.` : `Por un pelo. ${dura}.`) : gana === 1 ? (qe < el_ * 0.3 ? `Se la hiciste difícil hasta el final. ${dura}.` : `Duró ${dura}. Probá avanzar con ${di('A', '«Avanzar»')} y no mandar a la gente de a poco.`) : `Nadie quedó en pie. ${dura}.`;
     v.querySelector('table').innerHTML = `<thead><tr><th></th>${[0, 1].map((b) => `<th>${ESCUDO[this.fac[b]]}${BANDO[this.fac[b]].n}</th>`).join('')}</tr></thead><tbody>${FICHA.map((f, t) => (this.empezo[0][t] + this.empezo[1][t] ? `<tr><th>${f.pl}</th>${[0, 1].map((b) => `<td><b>${q[b][t]}</b> de ${this.empezo[b][t]}</td>`).join('')}</tr>` : '')).join('')}<tr class="tot"><th>En pie</th><td><b>${qy}</b> de ${yo}</td><td><b>${qe}</b> de ${el_}</td></tr></tbody>`;
     v.querySelector('.lema').textContent = mirar || (gana !== 0 && gana !== 1) ? '' : frase(this.fac[0], bien ? 'victoria' : 'derrota');
     let m = null; for (const x of this.matadores.values()) if ((mirar || x.bando === 0) && (!m || x.n > m.n)) m = x; v.querySelector('.brava').textContent = m ? `La unidad más brava, con ${plu(m.n, 'baja', 'bajas')}: ${conApodo(this.fac[m.bando], FICHA[m.tipo].clave)}.` : '';
@@ -375,7 +415,7 @@ export class Hud {
   }
   async _copia() {
     const t = this.$('[data-v=resultado] textarea'), b = this.$('[data-a=copiar]'); let ok = false; try { await navigator.clipboard.writeText(t.value); ok = true; } catch { t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch { /* queda elegido para copiar a mano */ } }
-    b.textContent = ok ? 'Copiado' : 'Ya está marcado: Ctrl + C';
+    b.textContent = ok ? 'Copiado' : `Ya está marcado: ${di('Ctrl + C', 'tocalo y poné Copiar')}`;
   }
 }
 
@@ -390,7 +430,7 @@ const armazon = () => `<style>${TONOS}</style>
   <div class="pueblos"></div>
 </div>
 <div class="mandos"><span class="cps" hidden></span><div class="seg vel" data-op="vel" role="group" aria-label="Velocidad"><button type="button" data-v="0.5">×0,5</button><button type="button" data-v="1">×1</button><button type="button" data-v="2">×2</button></div><button type="button" class="ib" data-a="pausa" data-globo="t:Pausa: podés mirar y dar órdenes. <kbd>P</kbd>"></button><button type="button" class="ib" data-a="sonido" aria-label="Sonido" data-globo="t:Sonido"></button><button type="button" class="ib" data-a="completa" aria-label="Pantalla completa" data-globo="t:Pantalla completa">${icono('completa')}</button><button type="button" class="ib" data-a="teclas" aria-label="Teclas" data-globo="t:Todas las teclas. <kbd>F1</kbd>">${icono('teclas')}</button><button type="button" class="ib" data-a="menu" aria-label="Menú" data-globo="t:Menú. <kbd>Esc</kbd>">${icono('menu')}</button></div>
-<div class="centro"><p class="enpausa"><b>En pausa</b> Podés mirar y dar órdenes. <span class="pc"><kbd>P</kbd> sigue.</span><button type="button" class="dedo" data-a="pausa">Seguir</button></p><p class="probando"><span>Prueba de rendimiento</span> <b></b><button type="button" data-a="inicio">Cancelar</button></p><p class="dominio" hidden><span></span><i></i></p><div class="avisos" role="status"></div></div>
+<div class="centro"><p class="enpausa"><b>En pausa</b> <span class="que">Podés mirar y dar órdenes.</span> <span class="pc"><kbd>P</kbd> sigue.</span><button type="button" class="dedo" data-a="pausa">Seguir</button></p><p class="probando"><span>Prueba de rendimiento</span> <b></b><button type="button" data-a="inicio">Cancelar</button></p><p class="dominio" hidden><span></span><i></i></p><div class="avisos" role="status"></div></div>
 <p class="mirando" hidden><span class="pc">Un clic o una tecla</span><span class="dedo">Tocá la pantalla</span>: ver cómo le fue a cada uno</p>
 <div class="costado"><aside class="guia" hidden></aside><aside class="consejo" role="status" hidden></aside></div>
 <div class="abajo">
@@ -400,6 +440,7 @@ const armazon = () => `<style>${TONOS}</style>
 </div>
 <div class="globo" role="tooltip" hidden></div><div class="rotulo" hidden></div>
 
+<div class="velo" data-v="celular" hidden><div class="hoja chica"><h2>Se juega con los dedos</h2><ul class="gestos"><li>Tocá a los tuyos, y después a dónde van.</li><li>Dos toques seguidos: todos los de esa clase.</li><li>Un dedo mueve el campo. Dos lo acercan.</li><li>«Varios»: encerralos con el dedo.</li></ul><button type="button" class="btn foco" data-a="pc">Empezar</button><button type="button" class="btn alt" data-a="mirar">Mirar una batalla</button></div></div>
 <div class="velo lado" data-v="inicio" hidden><div class="hoja con">
   <h1>Magallanes<span>desde arriba</span></h1>
   <div class="juegos" role="radiogroup" aria-label="A qué se juega" data-op="juego"><button type="button" role="radio" data-v="base"><b>Partida</b><span>Juntar, crecer y pelear</span></button><button type="button" role="radio" data-v="arenero"><b>Pelea suelta</b><span>Tropa contra tropa, sin base</span></button></div>
@@ -408,15 +449,14 @@ const armazon = () => `<style>${TONOS}</style>
   <div class="de-arenero"><dl><dt>Por bando</dt><dd>${seg('tamano', TAMANOS.map((n) => [n, n]), 16, 'Unidades por bando')}</dd></dl><div class="tropa"></div></div>
   <dl><dt>Computadora</dt><dd>${seg('nivel', [1, 2, 3].map((n) => [n, NIVELES[n]]), 1, 'Nivel de la computadora')}</dd><dt>Calidad</dt><dd>${seg('calidad', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']], 'media', 'Calidad del dibujo')}</dd></dl>
   <button type="button" class="btn foco" data-a="partida">A la batalla</button>
-  <div class="fila"><button type="button" class="btn alt" data-a="teclas" data-pc>Teclas</button><button type="button" class="btn alt" data-a="prueba">Prueba de rendimiento</button></div>
-  <p class="nota">La prueba mide tu PC: ${DURA_PRUEBA} segundos con ${2 * TAMANO_PRUEBA} unidades, más de las que tiene una batalla.</p>
+  <div class="fila"><button type="button" class="btn alt" data-a="teclas" data-pc>Teclas</button><button type="button" class="btn alt dedo" data-a="mirar">Mirar una batalla</button><button type="button" class="btn alt" data-a="prueba">Prueba de rendimiento</button></div>
+  <p class="nota">La prueba mide tu <span class="pc">PC</span><span class="dedo">teléfono</span>: ${DURA_PRUEBA} segundos con ${2 * TAMANO_PRUEBA} unidades, más de las que tiene una batalla.</p>
 </div></div>
 
-<div class="velo" data-v="celular" hidden><div class="hoja chica"><h2>Mejor en una PC</h2><p>Con mouse, teclado y pantalla grande se manda más rápido. Acá se puede jugar con los dedos: tocás a los tuyos y después a dónde van. Un dedo mueve el campo y dos lo acercan.</p><button type="button" class="btn foco" data-a="pc">Jugar con los dedos</button><button type="button" class="btn alt" data-a="mirar">Mirar una batalla</button></div></div>
 <div class="velo" data-v="carga" hidden><div class="hoja chica carga"><h2>Magallanes desde arriba</h2><p>Preparando el campo</p><u><i></i></u><p class="nota" hidden>Hace rato que no baja nada. Podés esperar, o volver y probar otra vez.</p><button type="button" class="btn alt" data-a="inicio" hidden>Volver</button></div></div>
 
 <div class="velo" data-v="menu" hidden><div class="hoja chica"><h2>Menú</h2>
-  <dl><dt>Calidad</dt><dd>${seg('calidad', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']], 'media', 'Calidad del dibujo')}</dd><dt>Volumen</dt><dd><input type="range" class="volumen" min="0" max="1" step="0.05" aria-label="Volumen"></dd><dt class="pc">Mover con el borde</dt><dd class="pc">${seg('borde', [['si', 'Sí'], ['no', 'No']], 'si', 'Mover la cámara con el borde de la pantalla')}</dd><dt class="pc">Dos dedos o rueda fina</dt><dd class="pc">${seg('dedos', [['auto', 'Mueve'], ['acerca', 'Acerca']], 'auto', 'Qué hacen dos dedos en el trackpad')}</dd><dt>Guía del principio</dt><dd>${seg('guia', [['si', 'Sí'], ['no', 'No']], 'si', 'Mostrar la guía al empezar una partida')}</dd><dt>Consejos</dt><dd>${seg('consejos', [['si', 'Sí'], ['no', 'No']], 'si', 'Mostrar consejos durante la partida')}</dd><dt>Cuadros por segundo</dt><dd>${seg('cps', [['si', 'Ver'], ['no', 'No']], 'no', 'Mostrar cuadros por segundo')}</dd></dl><p class="nota" hidden>Los bordes suaves y las texturas del campo cambian en la próxima batalla.</p>
+  <dl><dt>Calidad</dt><dd>${seg('calidad', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']], 'media', 'Calidad del dibujo')}</dd><dt class="dedo vel">Velocidad</dt><dd class="dedo vel">${seg('vel', VELOCIDAD.map((v) => [v, `×${String(v).replace('.', ',')}`]), 1, 'Velocidad de la partida')}</dd><dt>Volumen</dt><dd><input type="range" class="volumen" min="0" max="1" step="0.05" aria-label="Volumen"></dd><dt class="pc">Mover con el borde</dt><dd class="pc">${seg('borde', [['si', 'Sí'], ['no', 'No']], 'si', 'Mover la cámara con el borde de la pantalla')}</dd><dt class="pc">Dos dedos o rueda fina</dt><dd class="pc">${seg('dedos', [['auto', 'Mueve'], ['acerca', 'Acerca']], 'auto', 'Qué hacen dos dedos en el trackpad')}</dd><dt>Guía del principio</dt><dd>${seg('guia', [['si', 'Sí'], ['no', 'No']], 'si', 'Mostrar la guía al empezar una partida')}</dd><dt>Consejos</dt><dd>${seg('consejos', [['si', 'Sí'], ['no', 'No']], 'si', 'Mostrar consejos durante la partida')}</dd><dt>Cuadros por segundo</dt><dd>${seg('cps', [['si', 'Ver'], ['no', 'No']], 'no', 'Mostrar cuadros por segundo')}</dd></dl><p class="nota" hidden>Los bordes suaves y las texturas del campo cambian en la próxima batalla.</p>
   <button type="button" class="btn foco" data-a="cierra">Seguir</button><div class="fila"><button type="button" class="btn alt" data-a="teclas" data-pc>Teclas</button><button type="button" class="btn alt" data-a="inicio">Dejar la batalla</button></div></div></div>
 
 <div class="velo" data-v="teclas" hidden><div class="hoja ancha"><h2>Teclas</h2><div class="cols">${TECLAS.map((c) => `<div>${c.map(([t, v]) => `<section><h3>${t}</h3><table>${v.map(([k, d]) => `<tr><td>${tecla(k)}</td><td>${d}</td></tr>`).join('')}</table></section>`).join('')}</div>`).join('')}</div>

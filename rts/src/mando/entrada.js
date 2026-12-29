@@ -12,9 +12,10 @@
  */
 import { TALLE } from '../vista/marcas.js';
 import { CURSOR } from './cursores.js';
+import { di, conDedos } from './dedos.js';
 import { F, TIPOS } from '../nucleo/datos.js';
 import { SACA, OBRAS, teclaDe, esMejora, POR } from './fichas.js';
-import { frasea, faltan, traba, espera, sobraron, masCampo, paraJuntar, sinObreros, noLePegan, noAlcanza, flojos, lugar as lugarDe, sitio } from './razones.js';
+import { frasea, faltan, traba, espera, sobraron, masCampo, paraJuntar, sinObreros, noLePegan, noAlcanza, flojos, lugar as lugarDe, enCalma } from './razones.js';
 
 const MAC = /Mac|iP(hone|ad)/.test(globalThis.navigator?.platform ?? '');
 const ARRASTRE = 5, TEMBLOR = 14, LINEA = 16, DOBLE = 340, BORDE = 14;      // píxeles, píxeles, píxeles, milisegundos, píxeles
@@ -61,22 +62,23 @@ export class Entrada {
   _lugar(e) { this.hora = e.timeStamp; const r = this.canvas.getBoundingClientRect(); this.px = e.clientX - r.left; this.py = e.clientY - r.top; this.ancho = r.width; this.alto = r.height; }
 
   /* ---------- qué hay abajo del cursor */
-  /** Rumbos de la pantalla sobre el suelo y píxeles por metro, medidos con la cámara misma. */
+  /** Rumbos de la pantalla sobre el suelo (los de la cámara: medidos entre dos puntos del piso, una loma los tuerce) y píxeles por metro ahí en el medio. */
   _escala() {
-    const w = this.ancho || this.canvas.clientWidth, h = this.alto || this.canvas.clientHeight, c = this.camara, a = c.suelo(w / 2 - 60, h / 2), b = c.suelo(w / 2 + 60, h / 2); this.ancho = w; this.alto = h;
-    if (a && b) { const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1; this.der_ = { x: dx / l, z: dz / l }; this.ppm = 120 / l; }
-    // adelante: derecha girada un cuarto de vuelta (visto desde arriba con x a la izquierda cuando se mira a +z)
-    this.der_ ??= { x: -1, z: 0 }; this.ppm ||= 8; this.ade_ = { x: this.der_.z, z: -this.der_.x };
+    const w = this.ancho || this.canvas.clientWidth, h = this.alto || this.canvas.clientHeight, c = this.camara, a = c.suelo(w / 2 - 60, h / 2), b = c.suelo(w / 2 + 60, h / 2), g = c.giro; this.ancho = w; this.alto = h;
+    if (a && b) this.ppm = 120 / (Math.hypot(b.x - a.x, b.z - a.z) || 1); this.ppm ||= 8;
+    this.der_ = { x: -Math.cos(g), z: Math.sin(g) }; this.ade_ = { x: this.der_.z, z: -this.der_.x };   // adelante: derecha girada un cuarto de vuelta (visto desde arriba, con x a la izquierda cuando se mira a +z)
   }
   _pantalla(id, sube = 0.45) { const P = this.P, k = TALLE[P.tipo[id]], y = this.marcas._pies(id, P.x[id], P.z[id]); return this.camara.pantalla(P.x[id], y + k.alto * sube, P.z[id]); }
+  /** A cuánto está ese punto de una unidad: hasta 1 es adentro de lo que ocupa en la pantalla, que nunca se cuenta más chica que `piso`. */
+  _lejos(id, px, py, piso) { const c = this._pantalla(id), k = TALLE[this.P.tipo[id]], m = this.ppm; return Math.hypot((px - c.x) / Math.max(piso, k.r * 0.95 * m), (py - c.y) / Math.max(piso, (k.r * 0.55 + k.alto * 0.45) * m)); }
   /** Lo que hay bajo un punto, o -1: la unidad y, si no hay ninguna, el edificio. `quiere`: 'propia' o 'enemiga' gana cuando hay dos encimadas. */
   bajo(px, py, quiere) {
     const s = this.camara.suelo(px, py); if (!s) return -1; if (!this.ppm) this._escala();
     const P = this.P, m = this.ppm, piso = this.dedo ? YEMA : PISO; let mejor = -1, dm = 1.2;
     const cerca = P.cerca(s.x, s.z, 10 + 16 / m); for (let i = 0; i < P.tope; i++) if (P.vivo[i] && F.clase[P.tipo[i]] === 2 && !cerca.includes(i)) cerca.push(i);   // lo que vuela se dibuja lejos del suelo que tiene abajo: se mide sólo en la pantalla
     for (const id of cerca) {
-      if (!P.vivo[id] || F.edif[P.tipo[id]] || P.oficio?.[id] === 3) continue; const c = this._pantalla(id), k = TALLE[P.tipo[id]], propia = P.bando[id] === this.mio;
-      const d = Math.hypot((px - c.x) / Math.max(piso, k.r * 0.95 * m), (py - c.y) / Math.max(piso, (k.r * 0.55 + k.alto * 0.45) * m)) - (quiere && (quiere === 'propia') === propia ? 0.25 : 0);
+      if (!P.vivo[id] || F.edif[P.tipo[id]] || P.oficio?.[id] === 3) continue; const propia = P.bando[id] === this.mio;
+      const d = this._lejos(id, px, py, piso) - (quiere && (quiere === 'propia') === propia ? 0.25 : 0);
       if (d < dm) { dm = d; mejor = id; }
     }
     return mejor >= 0 ? mejor : this.edificioEn(px, py, s);
@@ -126,13 +128,15 @@ export class Entrada {
       if (de !== this.mio && de !== 2) return tropa.length || !obr.length ? this.ordena('atacar', { ...l, blanco, cola }, tropa) : this._no('Los obreros no pelean');
       if (F.edif[P.tipo[blanco]]) {                                          // un pueblo vacío se toma parándose al lado; lo propio se ayuda, se trabaja o se cuida
         const lado = this._alLado(blanco), huerta = P.campos?.findIndex((c) => c.huerta === blanco) ?? -1; let ok = false;
-        if (obr.length) ok = de === 2 ? this.ordena('mover', { ...lado, cola }, obr) : P.obra[blanco] < 1 || P.hp[blanco] < P.hpMax[blanco] - 0.5 ? this.ordena('ayudar', { ...l, blanco, cola }, obr) : huerta >= 0 ? this._junta({ ...l, campo: huerta, cola }, obr) : this.ordena('mover', { ...lado, cola }, obr);
+        if (obr.length) ok = de === 2 ? this.ordena('mover', { ...lado, cola }, obr) : P.obra[blanco] < 1 || P.hp[blanco] < P.hpMax[blanco] - 0.5 ? this._ayuda({ ...l, blanco, cola }, obr) : huerta >= 0 ? this._junta({ ...l, campo: huerta, cola }, obr) : this.ordena('mover', { ...lado, cola }, obr);
         return tropa.length ? this.ordena(va, { ...lado, cola }, tropa) : ok;
       }
     }
     if (campo >= 0 && obr.length && modo !== 'mover') { const ok = this._junta({ x, z, campo, cola }, obr); return tropa.length ? this.ordena(va, { x, z, cola }, tropa) : ok; }
     return this.ordena(va, { x, z, cola });
   }
+  /** A levantar o a reparar. Al que acaban de golpear no se lo puede reparar enseguida: si no se dice, parecen quedarse parados al lado. */
+  _ayuda(d, obr) { const P = this.P, s = P.obra[d.blanco] < 1 ? 0 : enCalma(P, d.blanco); if (!this.ordena('ayudar', d, obr)) return false; if (s > 0) this.hud?.aviso?.('repara', `Se puede reparar en ${s} s, si no le vuelven a pegar`); return true; }
   /** A juntar. Los que no entran en ese campo ni en otro igual siguen con lo suyo sin que el núcleo diga nada: se cuentan acá y se avisa. */
   _junta(d, obr) {
     const P = this.P, k = P.campos[d.campo].k; if (!this.ordena('juntar', d, obr)) return false; if (d.cola) return true;
@@ -168,10 +172,11 @@ export class Entrada {
     const o = this.obra, P = this.P; if (!o) return; const s = this.conDedo || (this.encima && this.adentro && !this.medio) ? this.camara.suelo(this.px, this.py) : null;
     if (!s) return this._sinFantasma();
     const a = P.ajusta(o.tipo, s.x, s.z), t = performance.now();
-    if (ya || a.x !== o.x || a.z !== o.z || t - o.t > 250) { Object.assign(o, a, { t }); const lugar = sitio(P, this.mio, o.tipo, a.x, a.z); o.falta = faltan(P.eco[this.mio].r, P.cuesta(this.mio, o.tipo)); o.no = lugar || (o.falta[0]?.[0] ?? ''); o.dato = o.no ? null : lugarDe(P, this.mio, o.tipo, a.x, a.z); }   // la plata puede acabarse con el fantasma en la mano
+    if (ya || a.x !== o.x || a.z !== o.z || t - o.t > 250) { Object.assign(o, a, { t }); const lugar = P.cabe(this.mio, o.tipo, a.x, a.z); o.falta = faltan(P.eco[this.mio].r, P.cuesta(this.mio, o.tipo)); o.no = lugar || (o.falta[0]?.[0] ?? ''); o.dato = o.no ? null : lugarDe(P, this.mio, o.tipo, a.x, a.z); }   // la plata puede acabarse con el fantasma en la mano
     const q = { tipo: o.tipo, bando: this.mio, x: o.x, z: o.z, no: o.no }; this.edificios?.fantasma?.(q); this.marcas.ubica?.(q); this.hud?.rotulo?.(o.no ? frasea(o.no, { k: o.tipo, falta: o.falta }) : o.dato?.t ?? null, this.px, this.py, o.no ? true : o.dato?.bien ? 'bien' : 'ojo', this.conDedo);
   }
-  _sinFantasma() { this.edificios?.fantasma?.(null); this.marcas.ubica?.(null); this.hud?.rotulo?.(null); }
+  /** Con los dedos, hasta que se toca no hay fantasma, pero sí la zona donde se puede: de ella habla el cartel. */
+  _sinFantasma() { this.edificios?.fantasma?.(null); this.marcas.ubica?.(this.obra && conDedos() ? { tipo: this.obra.tipo, no: '' } : null); this.hud?.rotulo?.(null); }
   _planta(mayus) {
     const o = this.obra, P = this.P, ids = this.seleccion.obreros(); if (!o || !ids.length) return this._modo(null); this._fantasma(true);
     if (o.no || Number.isNaN(o.x)) return this._no(o.no || 'lejos', { k: o.tipo, falta: o.falta });
@@ -191,7 +196,7 @@ export class Entrada {
   /** Tirar abajo pide dos veces lo mismo; lo que está a medio hacer se desarma y vuelve lo pagado. */
   demuele() {
     const P = this.P, id = this.seleccion.edificio, ya = performance.now(); if (id < 0 || P.tipo[id] === TIPOS.indexOf('pueblo')) return false; if (P.obra[id] < 1) return this.cancela(id, 0);
-    if (this.segura?.id === id && ya - this.segura.t < 3500) { this.segura = null; this.hud?.tirados?.add(id); P.orden(this.mio, { q: 'demoler', edif: id }); this.hud?.yaPanel?.(); return true; }
+    if (this.segura?.id === id && ya - this.segura.t < 3500) { this.segura = null; const T = this.hud?.tirados; T?.add(id); if (P.orden(this.mio, { q: 'demoler', edif: id }) === false) { T?.delete(id); return this._no(P.no || 'nada', { q: 'demoler' }); } this.hud?.yaPanel?.(); return true; }   // entre un toque y el otro pudo caer el otro Centro: si no se tiró, después no se puede callar que lo tiraron
     const no = P.puede(this.mio, { q: 'demoler', edif: id }); if (no) return this._no(no, { q: 'demoler' });
     this.segura = { id, t: ya }; this.sonido?.ui?.('boton'); this.hud?.yaPanel?.(); this.hud?.aviso?.('no', `Otra vez y se cae: ${POR[TIPOS[P.tipo[id]]].n}. No devuelve nada`); return false;
   }
@@ -208,7 +213,7 @@ export class Entrada {
     if (q === 'todas') { this._modo(null); s.todas(); return this._elegi(); }
     if (q === 'grupo') {                                                      // el que sigue, sin pensar en números ni en qué hace Ctrl en cada navegador
       if (!s.n) return this.ordena(q); const ya = s.cualGrupo(), n = ya < 0 ? s.numeroLibre() : -1; if (n < 0) { this.sonido?.ui?.('error'); return hud?.aviso?.('grupo', ya >= 0 ? `Ya es el grupo ${ya}` : 'Los diez grupos están ocupados'); }
-      s.guarda(n); this.sonido?.ui?.('grupo'); hud?.grupoGuardado?.(n); return hud?.aviso?.('grupo', `Grupo ${n}: lo llama la tecla ${n}`);
+      s.guarda(n); this.sonido?.ui?.('grupo'); hud?.grupoGuardado?.(n); return hud?.aviso?.('grupo', `Grupo ${n}: lo llama ${di(`la tecla ${n}`, 'su botón, abajo')}`);
     }
     if (q === 'aviso') { const a = hud?.ultimoAviso?.(); if (a) this.va(a.x, a.z); else this.sonido?.ui?.('error'); return; }
     if (q === 'ejercito') {                                                   // a la tropa elegida o, si lo elegido es otra cosa, a toda: primero el montón que pelea o el más grande, y cada vez que se repite, el que sigue
@@ -225,7 +230,7 @@ export class Entrada {
       const v = s.libres(); if (!v.length) { this.sonido?.ui?.('error'); return this.hud?.aviso?.('libres', sinObreros(P, this.mio) || null); } if (mayus) s.pon(v); else { const k = v.findIndex((i) => i > (this.ultLibre ?? -1)); this.ultLibre = v[Math.max(0, k)]; s.pon([this.ultLibre]); }
       const c = s.centro(); this.va(c.x, c.z); return this._elegi();
     }
-    if (q === 'centro') { const v = s.deClase('centro'); if (!v.length) return this.sonido?.ui?.('error'); const k = v.indexOf(s.edificio), id = v[(k + 1) % v.length], c = v[Math.max(0, k)]; if (k >= 0 && !this._cerca(c)) return this.va(P.x[c], P.z[c]); s.pon([id]); if (k >= 0 && v.length > 1) this.va(P.x[id], P.z[id]); return this._elegi(); }   // una vez lo elige; otra, va
+    if (q === 'centro') { const v = s.deClase('centro'); if (!v.length) return this.sonido?.ui?.('error'); const k = v.indexOf(s.edificio), id = v[(k + 1) % v.length], c = v[Math.max(0, k)]; if (k >= 0 && !this._cerca(c)) return this.va(P.x[c], P.z[c]); s.pon([id]); if (k >= 0 && v.length > 1) this.va(P.x[id], P.z[id]); else if (conDedos() && !this._cerca(id)) this.va(P.x[id], P.z[id]); return this._elegi(); }   // una vez lo elige; otra, va. Con los dedos va de entrada: el que lo toca es porque no lo ve, y no tiene cómo saber que hay que tocar otra vez
     if (q === 'construir') { const ya = this._ocupado(); if (ya || !s.soloObreros) { if (!this._ponPeon(ya)) return; this._elegi(); } this.hud?.marcaObras?.(); return; }
     if (q === 'campana') { this.tocada = !(P.eco[this.mio].campana ?? this.tocada); if (P.orden(this.mio, { q: 'campana', si: this.tocada }) === false) { this.tocada = false; return this._no(P.no || 'nada', { q }); } this.sonido?.ui?.('campana'); return this.hud?.campana?.(this.tocada); }
     if (q === 'demoler') return this.demuele();
@@ -267,7 +272,7 @@ export class Entrada {
     if (!e.shiftKey) this.apunta(null, s.x, s.z);                             // con Mayús espera a que suelte, para no sumar dos veces a la cola
   }
   _mueve(e) {
-    this._lugar(e); this.adentro = true; this.encima = e.target === this.canvas || !!(this.izq || this.der || this.medio); this._mayus(e.shiftKey);
+    if (this.dedo) return; this._lugar(e); this.adentro = true; this.encima = e.target === this.canvas || !!(this.izq || this.der || this.medio); this._mayus(e.shiftKey);
     // si soltó afuera del marco, el navegador no avisó: se cierra acá
     const baja = (o) => o && !(e.buttons & (o.boton === 0 ? 1 : o.boton === 1 ? 4 : 2)); if (baja(this.medio)) this.medio = null; if (baja(this.izq)) this._finIzq(); if (baja(this.der)) this._finDer();
     if (this.medio) return this._arrastra();
@@ -358,12 +363,13 @@ export class Entrada {
   /* ---------- dedos en una pantalla: uno mueve la cámara y dos la acercan; un toque elige y, con gente elegida, manda */
   _dedos(e) {
     if (e.cancelable) e.preventDefault(); this.hora = e.timeStamp; const r = this.canvas.getBoundingClientRect(), v = [...e.touches].map((t) => ({ x: t.clientX - r.left, y: t.clientY - r.top })), c = v.length ? { x: v.reduce((s, p) => s + p.x, 0) / v.length, y: v.reduce((s, p) => s + p.y, 0) / v.length } : null;
+    if ((this.izq && !this.izq.dedo) || this.der || this.medio) { this._sueltaDedo(); this.dedo = null; return; }   // el mouse está en el medio de algo: el dedo espera. Al revés, con un dedo apoyado el mouse no mueve nada (`_mueve`)
     const d = v.length > 1 ? Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) : 0, a = this.dedo, solo = v.length === 1 && (a?.max ?? 1) === 1; this.ancho = r.width; this.alto = r.height;
     if (e.type === 'touchcancel' || v.length > 1) this._sueltaDedo();           // otro dedo: deja de ubicar o de encerrar, y pasa a mover el campo
     if (solo) { this.px = c.x; this.py = c.y; if (e.type === 'touchstart') this._escala(); }
     if (solo && this.modo === 'construir') { this.dedo = { n: 1, c, d, corrio: 0, max: 1 }; this.conDedo = true; return this._fantasma(true); }   // el edificio va pegado al dedo, y se pone al soltarlo
     if (solo && this.modo === 'varios') {
-      if (e.type === 'touchstart') this.izq = { x: c.x, y: c.y, s: this.camara.suelo(c.x, c.y), mayus: false, todas: false, boton: 0, caja: false }; const i = this.izq; if (i && !i.caja && Math.hypot(c.x - i.x, c.y - i.y) > TEMBLOR) i.caja = true; if (i?.caja) this._caja();
+      if (e.type === 'touchstart') this.izq = { x: c.x, y: c.y, s: this.camara.suelo(c.x, c.y), mayus: false, todas: false, boton: -1, dedo: true, caja: false }; const i = this.izq; if (i && !i.caja && Math.hypot(c.x - i.x, c.y - i.y) > TEMBLOR) i.caja = true; if (i?.caja) this._caja();
       this.dedo = { n: 1, c, d, corrio: a?.corrio ?? 0, max: 1 }; return;
     }
     if (e.type === 'touchmove' && a && a.n === v.length && c) {
@@ -375,16 +381,17 @@ export class Entrada {
     }
     if (!c) this._sueltaDedo(); this.dedo = c ? { n: v.length, c, d, corrio: a?.corrio ?? 0, max: Math.max(a?.max ?? 0, v.length) } : null;
   }
-  _sueltaDedo() { if (this.conDedo) { this.conDedo = false; this._sinFantasma(); } if (this.izq) { this.izq = null; this.previa = null; this.marcas.caja(); } }
+  _sueltaDedo() { if (this.conDedo) { this.conDedo = false; this._sinFantasma(); } if (this.izq?.dedo) { this.izq = null; this.previa = null; this.marcas.caja(); } }
   /**
    * Un toque hace lo de los dos botones del mouse. Lo propio se elige (dos veces, todos los de esa clase a la vista). Con gente elegida, lo demás es una orden: al suelo van, al enemigo le tiran, y los obreros juntan en un campo o ayudan en una obra.
    * El que sólo mira no manda: ahí tocar el suelo es soltar.
    */
   _toque() {
     const P = this.P, s = this.seleccion, px = this.px, py = this.py; this._escala(); if (this.modo && this.modo !== 'varios') return this._bajaIzq({ shiftKey: false, button: 0 });
-    const manda = s.n > 0 && s.edificio < 0 && !this.hud?.repite?.V, id = this.bajo(px, py, manda ? 'enemiga' : 'propia'), p = this.camara.suelo(px, py), suma = this.modo === 'varios';
+    const manda = s.n > 0 && s.edificio < 0 && !this.hud?.repite?.V, p = this.camara.suelo(px, py), suma = this.modo === 'varios', falta = (e) => P.obra[e] < 1 || P.hp[e] < P.hpMax[e] - 0.5 || TIPOS[P.tipo[e]] === 'huerta'; let id = this.bajo(px, py, manda ? 'enemiga' : 'propia');
+    if (id >= 0 && s.propia(id) && !s.edif(id) && !suma) { const e = this.edificioEn(px, py, p); if (s.propia(e) && (manda && s.obreros().length && falta(e) ? true : e !== s.edificio && P.obra[e] >= 1 && this._lejos(id, px, py, PISO) > 1 && SACA[TIPOS[P.tipo[e]]]?.some((k) => POR[k]))) id = e; }   // el que está parado en la puerta no tapa al Cuartel: a él hay que tocarlo justo, sin la ayuda que le da el dedo, o tocar otra vez con el edificio ya elegido
     if (id >= 0 && s.propia(id)) {
-      if (manda && s.edif(id) && s.obreros().length && (P.obra[id] < 1 || P.hp[id] < P.hpMax[id] - 0.5 || TIPOS[P.tipo[id]] === 'huerta')) return this.apunta(null, 0, 0, id);
+      if (manda && s.edif(id) && s.obreros().length && falta(id)) return this.apunta(null, 0, 0, id);
       if (suma && !s.edif(id)) { if (s.alterna([id]) > 0) this._elegi(); return; }
       const u = this.ultClic, doble = this.hora - u.t < DOBLE_TOQUE && u.tipo === P.tipo[id] && Math.hypot(px - u.x, py - u.y) < YEMA; if (doble) s.delTipo(id, s.edif(id) ? this.aLaVista() : this.visibles()); else s.pon([id]);
       this.ultClic = { t: doble ? -1e9 : this.hora, tipo: P.tipo[id], x: px, y: py }; return this._elegi();

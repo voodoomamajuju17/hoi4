@@ -1,6 +1,6 @@
 # La cosecha lenta, en cuentas
 
-Medido con el juego de verdad: Normal contra Normal, en la Estepa. Los números sueltos son medianas. Las metas se midieron con 200 partidas del juego como quedó (semillas 97001 a 97100 y 100001 a 100100; las segundas, después de cerrar todos los números) y las tablas de minuto a minuto, con las 60 primeras. Los números del juego viven en `src/nucleo/tablas.js`: si cambia alguno, esto se vuelve a medir.
+Medido con el juego de verdad: Normal contra Normal, en la Estepa. Los números sueltos son medianas. Las metas se midieron con 200 partidas del juego como quedó (semillas 97001 a 97100 y 100001 a 100100; las segundas, después de cerrar todos los números) y las tablas de minuto a minuto, con las 60 primeras. Cuando se cambió cuánto tarda en repararse el Centro y dónde entra una Huerta, las metas se midieron otra vez con las mismas 200, y son las que están acá; las tablas de minuto a minuto son de antes de ese cambio. Y otra vez, con las mismas, cuando la computadora dejó de rendirse mientras le cuentan los cinco pueblos: lo único que se movió es el final, medio minuto más tarde y muchas más veces por el Centro o por los pueblos. Los números del juego viven en `src/nucleo/tablas.js`: si cambia alguno, esto se vuelve a medir.
 
 ## Cómo se juega
 
@@ -41,19 +41,21 @@ Medido con el juego de verdad: Normal contra Normal, en la Estepa. Los números 
 | Explorador | pega 6 y llega a 28 m; uno solo espanta a los obreros | pega 7 y llega a 22 m; uno solo no espanta |
 | Antitanque | llega a 34 m | a 38 m |
 | Defensas | en todo lo que se puede construir | a menos de 66 m del Centro o de 34 m de un pueblo propio |
+| Reparar el Centro del 10 al 100 % | 90 s con un obrero, 45 con tres; empieza a los 8 s sin golpes | 225 y 112; empieza a los 20 s |
+| Dónde entra una Huerta | en cualquier lugar donde se construye | a menos de 60 m de un Centro o un Depósito propio, aunque esté en obra |
 
 Y lo que resulta (lo de antes, con 30 partidas del juego viejo, semillas 63001 a 63030):
 
 | Qué | Antes | Ahora |
 |---|---|---|
 | Obreros a los 5:00, 10:00, 15:00 y 20:00 | 10, 14, 20 y 20 | 14, 24, 34 y 34 |
-| Entra por minuto a esas horas | 784, 1.266, 1.985 y 2.049 | 426, 721, 994 y 1.283 |
+| Entra por minuto a esas horas | 784, 1.266, 1.985 y 2.049 | 426, 721, 994 y 1.284 |
 | Tropa a esas horas | 5, 7, 11 y 12 | 4, 7, 9 y 12 |
-| Villa, Ciudad y Meganación | 4:17, 10:37 y 18:51 | 5:18, 12:51 y 21:35 |
+| Villa, Ciudad y Meganación | 4:17, 10:37 y 18:51 | 5:17, 12:51 y 21:37 |
 | Primer tanque | 6:18 | 8:51 |
 | Tanques en toda la partida, entre los dos | 35 | 14 |
-| Caja desde los 10:00 | 1.357; una de cada diez veces, más de 10.500 | 864; una de cada diez, más de 2.250 |
-| Duración | 34:03; 24 de 30 antes de los 45:00 | 31:39; 196 de 200 |
+| Caja desde los 10:00 | 1.357; una de cada diez veces, más de 10.500 | 872; una de cada diez, más de 2.350 |
+| Duración | 34:03; 24 de 30 antes de los 45:00 | 31:54; 194 de 200 |
 
 ## Minuto a minuto
 
@@ -85,9 +87,9 @@ Y lo que resulta (lo de antes, con 30 partidas del juego viejo, semillas 63001 a
 | 28 | 45 | 1.626 | 1.322 (816, 268, 293) | 73 / 80 | 12 | 2 | Meganación (80 %) |
 | 30 | 45 | 1.603 | 1.189 (685, 230, 419) | 74 / 80 | 12 | 2 | Meganación (88 %) |
 
-«Entra» es lo juntado en el último minuto. Ruido de la mediana (95 %, con las 200): a los 10:00, de 715 a 726 de entrada y de 7 a 8 de tropa; a los 15:00, de 980 a 1.004 y de 8 a 9; a los 20:00, de 1.266 a 1.299 y de 11 a 13. Los obreros se mueven uno, a lo sumo.
+«Entra» es lo juntado en el último minuto. Ruido de la mediana (95 %, con las 200): a los 10:00, de 715 a 726 de entrada y de 7 a 8 de tropa; a los 15:00, de 980 a 1.004 y de 8 a 9; a los 20:00, de 1.266 a 1.299 y de 11 a 13; el final, de 31:08 a 32:19. Los obreros se mueven uno, a lo sumo.
 
-Cuándo pasa cada cosa (entre paréntesis, la mitad del medio): Cuartel 1:05 · Depósito 2:39 · primer tiro entre tropas 3:45 · Villa 5:18 (5:12 a 5:32) · primer choque de dos contra dos 5:57 · Fábrica 6:35 · primer tanque 8:51 (8:33 a 9:09) · primera Huerta 9:23 · se acaba el trigal de casa 12:01 · segundo Centro 12:50 (10:56 a 13:49) · Ciudad 12:51 (12:30 a 13:11) · Herramientas 14:34, 18:00 y 24:46 · Arsenal 15:06 · Meganación 21:35, contando a los que no llegan · se acaban los fierros de casa 22:24 · Bestia 26:56 · cupo lleno 27:21 · final 31:39 (29:46 a 34:09).
+Cuándo pasa cada cosa (entre paréntesis, la mitad del medio): Cuartel 1:05 · Depósito 2:39 · primer tiro entre tropas 3:45 · Villa 5:17 (5:12 a 5:32) · primer choque de dos contra dos 5:57 · Fábrica 6:35 · primer tanque 8:51 (8:33 a 9:09) · primera Huerta 9:23 · se acaba el trigal de casa 12:01 · segundo Centro 12:50 (10:56 a 13:49) · Ciudad 12:51 (12:30 a 13:11) · Herramientas 14:34, 18:00 y 24:46 · Arsenal 15:06 · Meganación 21:37, contando a los que no llegan · se acaban los fierros de casa 22:24 · Bestia 26:56 · cupo lleno 27:17 · final 31:54 (29:47 a 33:58). De las 200, 90 terminan sin Centros, 70 porque una se rinde, 39 por los cinco pueblos, y una no termina en una hora; antes, 51, 126, 22 y una.
 
 ## En qué se va, sumado hasta cada hora
 
@@ -144,34 +146,50 @@ La misma partida seguida dos veces, con el problema y sin él, primero de un lad
 
 ## Cómo le va a cada quien
 
-Cuatro jugadores de mentira contra cada nivel. Son programas que mandan con las mismas órdenes que una persona; miden si un nivel quedó más duro o más blando, no cómo le va a ir a alguien de verdad. Al correcto y al bueno hubo que enseñarles a poner primero los Depósitos pegados a los campos de casa: con 6 de carga, el que no lo hace no es bueno. Entre paréntesis, el error.
+Cuatro jugadores de mentira contra cada nivel. Son programas que mandan con las mismas órdenes que una persona; miden si un nivel quedó más duro o más blando, no cómo le va a ir a alguien de verdad. Al correcto y al bueno hubo que enseñarles a poner primero los Depósitos pegados a los campos de casa: con 6 de carga, el que no lo hace no es bueno. Entre paréntesis, el error. Las dos filas de «todas» son de antes del último cambio.
 
 | Quién | Contra | Gana | Partidas | Duración |
 |---|---|---|---|---|
-| Torpe (mira cada 8 s, se olvida de la mitad) | Fácil | 75 de cada 100 (± 6); 6 no terminaron en una hora | 60 | 29:36 |
-| Correcto (mira cada 3 s) | Fácil | todas | 30 | 20:19 |
-| Correcto | Normal | 57 de cada 100 (± 6); 4 no terminaron en una hora | 60 | 33:24 |
+| Torpe (mira cada 8 s, se olvida de la mitad) | Fácil | 68 de cada 100 (± 4); 1 no terminó en una hora | 120 | 31:07 |
+| Correcto (mira cada 3 s) | Fácil | todas | 30 | 20:04 |
+| Correcto | Normal | 58 de cada 100 (± 5); 1 no terminó en una hora | 120 | 33:19 |
 | Bueno (mira cada segundo, cura los tanques) | Normal | 78 de cada 100 (± 5) | 60 | 30:17 |
-| Otro bueno, escrito aparte | Normal | 65 de cada 100 (± 8); 4 no terminaron en una hora | 40 | 32:38 |
-| Bueno | Difícil | 43 de cada 100 (± 6); 1 no terminó en una hora | 60 | 31:06 |
-| Difícil | Normal | 95 de cada 100 (± 3) | 40 | 31:14 |
-| Normal | Fácil | todas | 30 | 20:59 |
+| Otro bueno, escrito aparte | Normal | 85 de cada 100 (± 6); 1 no terminó en una hora | 40 | 32:38 |
+| Bueno | Difícil | 47 de cada 100 (± 6) | 60 | 31:00 |
+| Difícil | Normal | 90 de cada 100 (± 5); 1 no terminó en una hora | 40 | 31:30 |
+| Normal | Fácil | todas | 30 | 20:52 |
+
+Antes no terminaban en una hora 15 de 120 entre el torpe y el Fácil, 4 de 60 entre el correcto y el Normal y 4 de 40 entre el otro bueno y el Normal. Eran tres cosas. El Fácil se quedaba quieto con sus cuatro pueblos frente a uno que ya no podía: ahora cierra a los 45:00. El Normal arrinconado no se rendía por tener más obreros que el otro: ahora eso deja de contar a los diez minutos. Y el Centro golpeado amanecía entero: el otro bueno, que pega y vuelve, no llegaba a voltearlo. Con la reparación de antes y todo lo demás igual, esas 4 partidas siguen sin terminar y gana 65 de cada 100; con la de ahora, 83, que después quedó en 85.
 
 La caja de los dos buenos queda por debajo de 1.700 hasta los 22:00. Después se separan: el que está escrito aparte no pasa nunca de 2.100 de mediana, y al otro le sobra desde los 25:00: 2.709 a esa hora, 3.265 a los 30:00 y más de 4.000 en las partidas que siguen a los 33:00.
+
+## Cómo juega el Fácil
+
+Es el nivel de quien recién empieza, y tiene que sentirse vivo sin ser duro. Todo sale de `caracter()` en `src/nucleo/estratega.js`.
+
+- **Crece despacio.** 10 obreros, y uno más en cada etapa: 11, 12 y 13. Antes se quedaba en 10 toda la partida.
+- **Tropa, poca.** Hasta 3, 4, 5 y 6 según la etapa, y hasta 2, 3, 3 y 4 pueblos. Una sola artillería.
+- **Sale a pelear con poco.** Desde los 6:00 a 7:30, cada dos minutos y medio a tres y medio, van dos o tres: al pueblo que menos les cueste; si no hay ninguno, a algo suelto del otro o a asomarse a su base. Antes, con menos tropa que el otro no salía nunca más.
+- **Afloja.** Entre los 26:00 y los 30:00 empieza a reponer cada vez menos, hasta quedar en 2: el que juega distraído termina ganando.
+- **Y si nadie cierra, cierra él.** A los 45:00 vuelve a su tropa de siempre y va por los cinco pueblos.
+- Para ir a la base del otro pide más ventaja que antes: 2,4 veces lo que hay enfrente, y no 1,8.
+
+Contra alguien que junta y toma pueblos pero no ataca (el torpe, con la orden de atacar apagada; semillas 1 a 8, hasta los 20:00): sale 5 veces y toma algún pueblo en las 8 después de los 5:00. Con las reglas de antes salía 1,3 veces y tomaba alguno en 2 de las 8. Contra el torpe entero, de los 0 a los 10:00 llega a lo del otro 1,2 veces; antes, 0,3.
 
 ## Nadie se queda sin salida
 
 - Sin un solo obrero, o sin ningún lugar donde juntar, el Centro junta solo 0,5 por segundo hasta tener para un obrero o para una Huerta. Y el primer obrero sale aunque la tropa ocupe todos los lugares.
+- La computadora Normal que ya no puede volver se rinde: desde los 25:00 a 30:00 según el general, con un pueblo o ninguno, menos de tres cuartos de la tropa del otro y a lo sumo dos obreros más, durante dos minutos y medio a cinco (diez minutos después de esa hora los obreros ya no cuentan: ella tiene 45, y contra una persona que juega con 38 no se rendía nunca); o desde los 16:00 si no le queda casi nada (menos del 27 % de la tropa del otro). No se rinde mientras el otro tiene en marcha la cuenta de los cinco pueblos: el que la está mirando la ve terminar. En 60 partidas (semillas 100001 a 100060) se rinde 25 veces, nunca antes de los 24:10. Tampoco estando pareja: cuando todavía se rendía con la cuenta en marcha fueron 38 de esas 60, en la más pareja tenía el 64 % de la tropa del otro, y seguidas desde ahí sin dejarla rendirse perdió las 38.
 - Si no hay chatarra para resembrar, la Huerta queda en rastrojo y rinde un tercio. Con 100 de comida, el trueque da justo una siembra.
 - Si se acaban todos los fierros del mapa, el trueque cambia comida por chatarra a mitad de precio.
 
 ## Lo que no llegó
 
-- **A un jugador bueno le sobra plata al final.** La meta era menos de 2.400 a cualquier hora. Uno de los dos cumple (2.082 en su peor minuto) y el otro no: pasa a los 25:00, tiene 3.265 a los 30:00 y sigue subiendo, casi todo comida y litio. Entre dos computadoras pasa algo parecido, más chico: la caja está en 864 de mediana desde los 10:00 (la meta es menos de 1.200), pero entre los 25:00 y los 35:00 anda por 1.450.
+- **A un jugador bueno le sobra plata al final.** La meta era menos de 2.400 a cualquier hora. Uno de los dos cumple (2.082 en su peor minuto) y el otro no: pasa a los 25:00, tiene 3.265 a los 30:00 y sigue subiendo, casi todo comida y litio. Entre dos computadoras pasa algo parecido, más chico: la caja está en 872 de mediana desde los 10:00 (la meta es menos de 1.200), pero entre los 25:00 y los 35:00 anda por 1.450.
 - **Volver de atrás cuesta.** El que a los 15:00 tiene dos pueblos menos gana 11 de cada 100 (± 3), y 15 de cada 100 (± 2) si se suman las 640 partidas que se jugaron con versiones casi iguales. Se buscaban 20 a 25. Con menos del 70 % de la tropa del otro a esa hora gana 21 de cada 100 (± 4); antes, 14. A los 20:00, con dos pueblos menos, ya casi no se da vuelta.
 - **La primera pelea en grupo llega a los 5:57.** El primer tiro entre tropas es a los 3:45, pero son soldados sueltos que se cruzan yendo a los pueblos; dos contra dos antes de los 5:00 hay en 41 de cada 100 partidas.
 - **Los primeros 26 segundos no traen nada nuevo**: hasta que sale el primer obrero, lo que hay para hacer es gastar la caja del arranque. Es la única espera de más de 20 segundos.
 - **La tropa está en el borde de abajo.** A los 15:00 la meta es 9 a 14: con las 200 partidas da 9, pero en la segunda tanda sola dio 8. A los 20:00 la meta es 12 a 18 y da 12, con ruido de 11 a 13.
 - **El segundo Centro no le mejora la chance a la computadora**: sin él gana 50 de cada 100 (± 5). La regla sirve, porque a un jugador bueno sí se la mejora; lo que falta es que ella sepa usarlo.
+- **Lo que se probó para estas dos cosas y no sirvió.** Para volver de atrás, dos cosas, desde los 15:00 con dos pueblos menos (38 partidas, semillas 101001 a 101070, cada una seguida de las tres maneras): que el de atrás junte igual para Meganación, 21 de cada 100 contra 18 sin cambios (diferencia de 3, ± 5); que salga por un pueblo flojo en vez de esperar en casa, 21 contra 18 (3, ± 6). Para el segundo Centro, cuatro, desde los 20:00 y de un solo lado: ningún obrero de más en Meganación, 54 de cada 100 (± 4, 14 semillas de los dos lados); 3 en vez de 10, 42 (± 5, 13 semillas); 16, 48 (± 8, 13 semillas); cambiar antes en el trueque lo que sobra, 51 (± 2, 50 semillas). Ninguna pasa de dos errores: quedó como estaba.
 - **Perder 10 obreros a los 22:00 ya no cambia nada** (48 de cada 100, ± 2). A los 8:00 y a los 16:00, que es lo que pide COSECHA.md, sí.
-- Contra el Fácil, el jugador torpe no termina 6 de cada 60 partidas en una hora: ninguno de los dos junta para cerrar.
