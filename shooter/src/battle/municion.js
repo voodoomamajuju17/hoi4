@@ -18,8 +18,8 @@ export const MUNI = {
     { n: 'Cohetes perforantes', uso: 'contra blindados', dmg: 235, onda: 45, r: 2.2, speed: 140 },
   ],
   avion: {
-    bombas: [{ n: 'Bomba explosiva', uso: 'un solo cráter grande', dmg: 480, r: 11.5 }, { n: 'Bomba de racimo', uso: 'siembra catorce bombitas', dmg: 110, r: 4.5, racimo: 14 }],
-    misiles: [{ n: 'Misil guiado', uso: 'sigue al blanco marcado', dmg: 350, r: 6.5, guia: true }, { n: 'Misil de fragmentación', uso: 'recto, contra infantería', dmg: 200, onda: 320, r: 11 }],
+    bombas: [{ n: 'Bomba explosiva', uso: 'un solo cráter grande', dmg: 540, r: 10.5 }, { n: 'Bomba de racimo', uso: 'siembra catorce bombitas', dmg: 110, r: 4.5, racimo: 14 }],
+    misiles: [{ n: 'Misil guiado', uso: 'sigue al blanco marcado', dmg: 500, r: 6.5, guia: true }, { n: 'Misil de fragmentación', uso: 'recto, contra infantería', dmg: 190, onda: 300, r: 10 }],
   },
   obus: [{ n: 'Explosiva', uso: 'daño en área', dmg: 250, r: 9.5 }, { n: 'Humo', uso: 'tapa la vista 20 s', humo: 11, dmg: 10, r: 2 }],
   aa: [{ n: 'Proximidad', uso: 'estalla cerca de aeronaves', prox: true }, { n: 'Perforante', uso: 'contra vehículos de tierra', k: 2.1 }],

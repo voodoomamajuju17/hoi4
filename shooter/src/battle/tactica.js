@@ -169,7 +169,7 @@ export function oficio(bot) {
     if (bot.cls === 'asalto') { if (bot.hp < 45 && (bot.cub?.llego || bot.lostT > 1)) { bot.hp = Math.min(100, bot.hp + 60); cd = 26; } }
     else if (bot.cls === 'antitanque') {
       const v = w.vehicles.find((q) => q.alive && q.team === bot.team && !q.def.fly && (q.hp < q.def.hp * 0.65 || q.averiado) && Math.abs(q.speed) < 4 && q.pos.distanceTo(bot.pos) < 8);
-      if (v) { v.repair(300); bot.score += 50; cd = 22; }
+      if (v) { v.soplete(); bot.score += 50; cd = 22; }
     } else if (bot.cls === 'apoyo') {
       let n = 0; for (const s of w.soldiers) if (s.alive && !s.vehicle && s.team === bot.team && (s.isPlayer ? w.player.health.value : s.hp) < 65 && s.pos.distanceToSquared(bot.pos) < 64) n += s === bot ? 1 : 1.5;
       if (n >= 1.5 && bot.lostT > 0.4) { w._crate(bot); cd = 34; }

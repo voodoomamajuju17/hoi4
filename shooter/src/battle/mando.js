@@ -142,6 +142,16 @@ export const MANDO = {
     for (const v of this.vehicles) if (v.mando === M) { if (!v.def.fly) motor = true; if (v.alive) Q.push(v.pos); }
     this.world.nav.campoHasta(M.campo, O.x, O.z, Q, 20, motor); M.motor = motor; O.fx = O.x; O.fz = O.z; M.prox = this.time + 1.2;
   },
+  /** Un tanque o un avión parado no sirve: al que está vacío se le sube el que ande cerca sin nada que hacer. En el bando del jugador espera un rato, por si lo quiere él. */
+  _dotacion(dt) {
+    if ((this._dotT = (this._dotT ?? 0) - dt) > 0 || this.over || this.sab) return; this._dotT = 1.1;
+    for (const v of this.vehicles) {
+      if ((v.kind !== 'tanque' && !v.def.avion) || !v.alive || v.driver || v.sola || v.fuera || v.hp < v.def.hp * 0.2 || v.age < (this.esc && v.team === this.me.team ? 14 : 2) || !this._enTierra(v)) continue;
+      if (this.soldiers.some((s) => s.subeA === v && s.alive)) continue; let b = null, bd = 60;
+      for (const s of this.soldiers) { if (!s.isBot || !s.alive || s.team !== v.bando || s.vehicle || s.unico || s.caudillo || s.tarea || s.subeA || (s.squad.mia && s.squad.orden.tipo !== 'libre') || (s.target && s.lostT < 1)) continue; const d = dist(s.pos, v.pos); if (d < bd) { bd = d; b = s; } }
+      if (b) { b.subeA = v; b.subeFin = this.time + 16; }
+    }
+  },
   _mandoPaso(dt) {
     if (!this._mandos.length || (this._ordT -= dt) > 0) return; this._ordT = 0.4;
     const N = this.world.nav, borra = (M) => { if (M.tipo !== 'punto') { delete this.flagById[M.campo]; delete N.fields[M.campo]; delete N.vfields[M.campo]; } };

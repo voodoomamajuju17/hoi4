@@ -34,7 +34,7 @@ export { FACCIONES, other };
 
 export const CLASSES = {
   asalto: { name: 'Asalto', slots: ['rifle', 'pistol'], ability: 'Estimulante', abilityText: 'Recupera 60 de vida', cd: 22 },
-  antitanque: { name: 'Antitanque', slots: ['smg', 'launcher'], ability: 'Soplete', abilityText: 'Repara 300 al vehículo aliado más cercano', cd: 18 },
+  antitanque: { name: 'Antitanque', slots: ['smg', 'launcher'], ability: 'Soplete', abilityText: 'Repara una buena parte del vehículo aliado más cercano', cd: 18 },
   apoyo: { name: 'Apoyo', slots: ['lmg', 'pistol'], ability: 'Caja de campaña', abilityText: 'Cura y da munición a los que estén cerca', cd: 28 },
   tirador: { name: 'Tirador', slots: ['sniper', 'pistol'], ability: 'Marcar', abilityText: 'Señala a los enemigos a la vista por 9 s', cd: 20 },
 };
@@ -305,7 +305,7 @@ export class WarSystem {
     for (const v of this.vehicles) v.update(dt);
     this._projectiles(dt);
     this._flagsStep(dt, animate); this._sabPaso(dt, animate); this._capPaso(dt, animate); this._escPaso(dt); this._cauPaso(dt, animate); this._genPaso(dt, animate);
-    this._economy(dt); if (this._fuego.length) this._fuegoPaso(dt); this._fuegoRival(dt); this._mandoPaso(dt); this._cmdPaso(dt); this._bestiaPaso(dt);
+    this._economy(dt); if (this._fuego.length) this._fuegoPaso(dt); this._fuegoRival(dt); this._mandoPaso(dt); this._dotacion(dt); this._cmdPaso(dt); this._bestiaPaso(dt);
     this._crates(dt); this._chatarraPaso();
     this._cortinas(dt); this._ardiendo(dt); this._venenoPaso(dt); if (this.minas.length || this.fuegos.length) this._equipoPaso(dt);
     this._baseGuard(dt);
@@ -323,10 +323,10 @@ export class WarSystem {
     const K = suelto && this.rnd() < 0.45 && this.vehicles.find((q) => q.team === b.team && q.def.salida && q.alive && q.driver);
     if (K && !this._rodeado(K)) { const p = { x: 0, z: 0 }; if (this._lugarJunto(K, p) || this.world.nav.libreCerca(b.team, K.pos.x, K.pos.z, 8, p)) { b.spawn(p.x, p.z, K.yaw); return; } }
     // si hay un vehículo libre en la base, uno se sube
-    const v = this.vehicles.find((q) => q.team === b.team && q.alive && !q.driver && !q.sola && !q.fuera && q.age > (q.def.fly ? 14 : 9) && !q.reserved && Math.hypot(q.pos.x - q.home[0], q.pos.z - q.home[1]) < 14);
+    const v = this.vehicles.find((q) => q.team === b.team && q.alive && !q.driver && !q.sola && !q.fuera && q.age > (q.def.fly ? 14 : q.kind === 'tanque' && !(this.esc && b.team === this.me.team) ? 3 : 9) && !q.reserved && Math.hypot(q.pos.x - q.home[0], q.pos.z - q.home[1]) < 14);
     const vm = suelto && this._mandos.length ? this.vehicles.find((q) => q.mando && q.team === b.team && q.alive && !q.driver && q.age > 2 && Math.hypot(q.pos.x - q.home[0], q.pos.z - q.home[1]) < 14) : null;      // el que tiene una orden no espera
     if (vm) { b.spawn(vm.pos.x, vm.pos.z, vm.yaw); this.enterVehicle(b, vm); return; }
-    if (v && suelto && this.rnd() < 0.5) {
+    if (v && suelto && this.rnd() < (v.kind === 'tanque' || v.def.avion ? 0.9 : 0.5)) {
       b.spawn(v.pos.x, v.pos.z, v.yaw);
       this.enterVehicle(b, v);
       return;
@@ -1036,7 +1036,7 @@ export class WarSystem {
       let b = null, bd = 9;
       for (const v of this.vehicles) { const d = v.pos.distanceTo(me.pos); if (v.alive && (v.team === me.team || (v.def.fija && !v.driver)) && (v.hp < v.def.hp || v.averiado) && d < bd) { bd = d; b = v; } }
       if (!b) return this.note('No hay vehículo dañado cerca', '');
-      b.repair(300); me.score += 50; this.note('Vehículo reparado', '+50', b.name);
+      b.soplete(); me.score += 50; this.note('Vehículo reparado', '+50', b.name);
     } else if (me.cls === 'apoyo') this._crate(me);
     else {
       _w.set(0, 0, -1).applyQuaternion(this.ctx.camera.quaternion);

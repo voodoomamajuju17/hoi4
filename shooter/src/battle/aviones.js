@@ -119,7 +119,7 @@ export class Avion extends Vehicle {
       this.cdMg = 60 / D.mg.rpm; this._mgN = (this._mgN ?? 0) + 1;
       this.muzzle(_a); this._mira(_a, _b); const s = D.mg.spread + (yo ? 0 : 0.008);
       _b.x += (Math.random() - 0.5) * 2 * s; _b.y += (Math.random() - 0.5) * 2 * s; _b.z += (Math.random() - 0.5) * 2 * s; _b.normalize();
-      war.bullet({ origin: _a, dir: _b, dmg: D.mg.dmg, range: 330, shooter: this.driver, team: this.team, cannon: true, skip: this, weapon: 'Cañones del ' + this.name, vehicle: this, tracer: true, metralla: 3.1 });
+      war.bullet({ origin: _a, dir: _b, dmg: D.mg.dmg, range: 330, shooter: this.driver, team: this.team, cannon: true, skip: this, weapon: 'Cañones del ' + this.name, vehicle: this, tracer: true, metralla: 2.6 });
       war.boca('avion', _a, _b, this); war.sound('avion', _a, yo);
     }
     if (c.alt && this.cdShell <= 0 && this.mag > 0 && this.driver) {
