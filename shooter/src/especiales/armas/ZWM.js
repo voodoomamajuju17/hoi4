@@ -191,7 +191,8 @@ export default {
   },
 
   vista(w, E, dt, P) {
-    const S = E.S; if (!S.cono) lampara(w, E, P); const ab = S.abre > 0 ? Math.min(1, (ABRE + 0.62 - S.abre) / ABRE) * clamp01(S.abre / 0.16 + 0.05) : 0; S.f = damp(S.f, ab, 26, dt); S.reb = damp(S.reb ?? 0, 0, 7, dt); for (const o of P.caperuza ?? []) o.rotation.x = o.userData.r0.x + 4.5 * S.f + Math.sin(E.t * 40) * 0.05 * S.f * (S.abre > 0 ? 1 : 0);
+    const S = E.S; if (!S.cono) lampara(w, E, P); const ab = S.abre > 0 ? Math.min(1, (ABRE + 0.62 - S.abre) / ABRE) * clamp01(S.abre / 0.16 + 0.05) : 0; const era = S.f; S.f = damp(S.f, ab * ab * (3 - 2 * ab), 34, dt); S.reb = damp(S.reb ?? 0, 0, 7, dt); if (Math.max(era, S.f) > 0.93 !== Math.min(era, S.f) > 0.93 || Math.max(era, S.f) > 0.07 !== Math.min(era, S.f) > 0.07) S.reb = 1;      // la tapa de bronce pega en el tope y rebota
+    const salta = Math.abs(Math.sin(S.reb * 9)) * S.reb; for (const o of P.caperuza ?? []) o.rotation.x = o.userData.r0.x + 4.5 * S.f + (S.f > 0.5 ? -0.3 : 0.22) * salta;
     const l = S.listo && S.abre > 0 ? clamp01(S.abre / 0.18) * clamp01((0.62 - S.abre) / 0.08) : 0; S.luz = damp(S.luz, l, 22, dt); const t = E.t, L = S.luz, ti = 0.85 + 0.15 * Math.sin(t * 63) * Math.sin(t * 41);
     // la lente se enciende; el haz sale como abanico de luz con polvo adentro
     if (S.lente) { S.lente.visible = S.f > 0.05; S.lente.scale.setScalar((0.7 + L * 0.9) * ti); S.lente.material.opacity = 0.25 + 0.75 * L; }
@@ -199,7 +200,8 @@ export default {
     if (L > 0.1 && w.seMira(E.boca, 60)) { w.bucle(E.id, CALOR, 0.6 * L, E.mio ? null : E.boca, 0.9 + 0.3 * L, 40); for (let i = 0; i < 2; i++) if (Math.random() < dt * 40) { const k = 0.6 + Math.random() * 5.5; w.destello(_a.copy(E.boca).addScaledVector(E.dir, k).add(_b.set(r(), r(), r()).multiplyScalar(k * 0.24)), { vel: _v.copy(E.dir).multiplyScalar(2.5).add(_b.set(r() * 0.5, 0.4, r() * 0.5)), s: 0.03 + k * 0.006, s1: 0.006, vida: 0.7, k: 9, c: ORO, c1: BRASA, tile: TILE.MOTE, turb: 0.5 }); } }
     // brasa que respira: con la caperuza puesta igual se escapa algo de luz y polvo
     if (E.mio && Math.random() < dt * 2.2 && E.enMano) w.destello(E.boca, { vel: _b.set(r() * 0.12, 0.22, r() * 0.12), s: 0.006, s1: 0.002, vida: 0.9, k: 5, c: ORO, tile: TILE.MOTE });
-    const e = E.pose, f = S.f; e.p[1] = 0.012 * f + Math.sin(t * 31) * 0.0012 * L; e.p[2] = 0.03 * L; e.p[0] = Math.sin(t * 27) * 0.0012 * L; e.r[0] = 0.05 * f; e.r[2] = -0.04 * f;
+    const e = E.pose, f = S.f, baja = Math.sin(Math.PI * clamp01((f - 0.12) / 0.88)) ** 1.5;      // al pasar parada, la tapa cruza por delante de la mira: el arma se agacha ese instante
+    e.p[1] = 0.012 * f - 0.075 * baja - 0.006 * S.reb + Math.sin(t * 31) * 0.0012 * L; e.p[2] = 0.03 * L; e.p[0] = Math.sin(t * 27) * 0.0012 * L; e.r[0] = 0.05 * f - 0.1 * baja - 0.02 * S.reb; e.r[2] = -0.04 * f;
   },
   guarda(w, E) { const S = E.S; S.cono?.removeFromParent(); S.lente?.removeFromParent(); S.cono?.material.dispose(); S.lente?.material.dispose(); S.cono = S.lente = null; S.abre = 0; for (const k of ['p', 'r']) E.pose[k].fill(0); E.sub = null; E.aviso = ''; },
 };

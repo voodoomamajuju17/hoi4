@@ -11,7 +11,7 @@ import { Estelas } from './ASC.js';
  *   E.S.guia    el punto al que van los que están en el aire
  *   w._nyati    { esp, L: misiles en el aire }: de la batalla en curso
  */
-const N = 'Nyati', DOBLE = 0.35, RECARGA = 2.6, DANO = 330, GENTE = 68, RADIO = 3.4, VEL = 42, VIDA = 4, GIRO = 5.4, ALCANCE = 260;
+const N = 'Nyati', DOBLE = 0.35, RECARGA = 2.6, DANO = 330, GENTE = 68, RADIO = 3.4, VEL = 42, VIDA = 4, GIRO = 5.4, GIRO_T = 7, ALCANCE = 260, BAJO = 0.56;
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Vector3(), _q = new THREE.Quaternion(), ARRIBA = new THREE.Vector3(0, 1, 0), FRENTE = new THREE.Vector3(0, 0, -1), LADO = [1, -1];
 const r = () => (Math.random() - 0.5) * 2, vivo = (t) => !!t?.alive && !(t.vehicle && !t.vehicle.def.fija), OCRE = [0.66, 0.45, 0.24], ROJA = [0.56, 0.23, 0.11], ambar = [1, 0.62, 0.2];
 
@@ -26,7 +26,7 @@ const RESUELLO = { osc: [{ t: 'triangle', f: 55, g: 0.2 }], lp: 300, ruido: { ti
 
 /** El humo de la carrera: dos tiras gruesas y ocres que dejan pintados los cuernos en el aire. */
 const HUMO = { a0: 0.28, a1: 1.5, alfa: 1.2, dura: 2.1, cada: 1.1, cerca: 16, tono: [1.02, 0.66, 0.34] };
-const cielo = (w) => { if (w._nyati && w._nyati.esp !== w.esp) { for (const m of w._nyati.L) m.g?.removeFromParent(); w._nyati.H?.quita(); w._nyati = null; } return (w._nyati ??= { esp: w.esp, L: [], G: [], H: null, n: 0 }); };
+const cielo = (w) => { if (w._nyati && w._nyati.esp !== w.esp) { for (const m of w._nyati.L) m.g?.removeFromParent(); w._nyati.H?.quita(); w._nyati = null; } return (w._nyati ??= { esp: w.esp, L: [], G: [], H: null, n: 0, aviso: -9 }); };
 let _llama = null, _fuego = null;
 /** El misil del cuerno, el mismo que asoma en el arma, con su llama. */
 const malla = (w) => { _llama ??= new THREE.ConeGeometry(0.03, 0.62, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.46); _fuego ??= new THREE.MeshBasicMaterial({ color: new THREE.Color(20, 8, 2), toneMapped: false }); const g = new THREE.Group(), c = new THREE.Mesh(w._espGeos('APF')[1]['arma.misil'], w._espMat('APF')), f = new THREE.Mesh(_llama, _fuego); c.castShadow = true; f.userData.owNoShadow = true; g.add(c, f); g.userData.llama = f; return g; };
@@ -35,23 +35,25 @@ const enArma = (w, E, p, out) => {
   const o = E.mio ? E.piezas.cuerpo?.[0] : E.g?.visible ? E.g : null; if (!o) return out.copy(E.boca); out.fromArray(p).applyMatrix4(o.matrixWorld); if (!E.mio) return out;
   const cam = w.ctx.camera, k = Math.tan((cam.fov * Math.PI) / 360) / Math.tan((w.ctx.viewCamera.fov * Math.PI) / 360); _q.copy(cam.quaternion).invert(); out.sub(cam.position).applyQuaternion(_q); out.x *= k; out.y *= k; return out.applyQuaternion(cam.quaternion).add(cam.position);
 };
+/** A un vehículo se le entra por el costado y bajo, a la altura de las orugas: más arriba está la torre, que siempre da la cara. */
+const deTierra = (t) => !!t?.isVehicle && !t.dron && !t.def.fly, flanco = (w, t, out) => { w.medio(t, out); if (deTierra(t)) out.y = t.pos.y + t.def.hy * BAJO; return out; };
 /** El punto que se está mirando. Si la mira roza un vehículo, el medio del vehículo: así entran por los costados y no por la trompa. */
-const mirado = (w, E, out) => { const V = w.enCono(E.ojo, E.mira, ALCANCE, 1.3, E.team, { solo: (t) => t.isVehicle && !t.dron })[0]; if (V) { w.medio(V.t, out); if (!V.t.def.fly) out.y = V.t.pos.y + V.t.def.hy * 0.85; return V.t; } const T = w.toca(E.ojo, E.mira, ALCANCE, E.team); out.copy(T.punto); if (T.t && !T.t.isVehicle) w.medio(T.t, out); return T.t; };
+const mirado = (w, E, out) => { const V = w.enCono(E.ojo, E.mira, ALCANCE, 1.3, E.team, { solo: (t) => t.isVehicle && !t.dron })[0]; if (V) { flanco(w, V.t, out); return V.t; } const T = w.toca(E.ojo, E.mira, ALCANCE, E.team); out.copy(T.punto); if (T.t && !T.t.isVehicle) w.medio(T.t, out); return T.t; };
 /** El bot los lleva con su mira, a la distancia de su blanco. Si lo pierde de vista o mira para otro lado, van al último lugar donde lo tuvo. */
-const lleva = (w, E, m) => { const T = E.blanco; if (!vivo(T) || !E.enMano) return null; w.medio(T, _e); if (T.isVehicle && !T.def.fly) _e.y = T.pos.y + T.def.hy * 0.85; const D = _e.distanceTo(E.ojo); _d.copy(_e).sub(E.ojo).divideScalar(D || 1); if (_d.dot(E.mira) < 0.985 || !w.seVen(E.ojo, _e, true)) return null; m.P.copy(E.ojo).addScaledVector(E.mira, D); return T; };
+const lleva = (w, E, m) => { const T = E.blanco; if (!vivo(T) || !E.enMano) return null; w.medio(T, _e); const D = _e.distanceTo(E.ojo); _d.copy(_e).sub(E.ojo).divideScalar(D || 1); if (_d.dot(E.mira) < 0.985 || !w.seVen(E.ojo, _e, true)) return null; m.P.copy(E.ojo).addScaledVector(E.mira, D); if (deTierra(T)) m.P.y += T.pos.y + T.def.hy * BAJO - _e.y; return T; };
 /** Cuánto se separan del eje a `q` metros del blanco: panza ancha, y cierre brusco al final, como un par de cuernos. */
 const curva = (q, L, pico) => (q <= 0 ? 0 : q < pico ? Math.sin((Math.PI / 2) * (q / pico)) : Math.cos((Math.PI / 2) * clamp01((q - pico) / Math.max(1, L - pico))));
 /** Hasta dónde se puede abrir de este lado sin llevarse una pared por delante. */
-const cabe = (w, o, P, lx, lz, L, pico) => { for (const A of [1, 0.7, 0.45, 0.2]) { const k = A * clamp(L * 0.2, 1.5, 8.5), u = Math.max(0, L - pico) / Math.max(L, 1); _e.set(lerp(o.x, P.x, u) + lx * k, lerp(o.y, P.y, u) + 0.6, lerp(o.z, P.z, u) + lz * k); if (w.phys.lineOfSight(o, _e, w.phys.MASK.WORLD) && w.phys.lineOfSight(_e, _b.copy(P).lerp(_e, 0.12), w.phys.MASK.WORLD)) return k; } return 0.4; };
+const cabe = (w, o, P, lx, lz, L, pico, ancho) => { for (const A of [1, 0.7, 0.45, 0.2]) { const k = A * clamp(L * ancho, 1.5, 8.5), u = Math.max(0, L - pico) / Math.max(L, 1); _e.set(lerp(o.x, P.x, u) + lx * k, lerp(o.y, P.y, u) + 0.6, lerp(o.z, P.z, u) + lz * k); if (w.phys.lineOfSight(o, _e, w.phys.MASK.WORLD) && w.phys.lineOfSight(_e, _b.copy(P).lerp(_e, 0.12), w.phys.MASK.WORLD)) return k; } return 0.4; };
 
 const larga = (w, E, h, animate) => {
   const S = E.S, A = cielo(w), s = LADO[h], m = { E, who: E.who, team: E.team, sk: E.mio ? 1 : w.niveles[E.team].dmg, h, t: 0, p: new THREE.Vector3(), d: new THREE.Vector3(), o: new THREE.Vector3(), P: new THREE.Vector3(), T: null, v: 7, n: A.n++, par: S.par, humo: 0, g: null, suelto: false, mira: 0.2, sube: 0 };
   enArma(w, E, E.F.puntos.bocas[h], m.p); if (!w.phys.lineOfSight(E.ojo, m.p, w.phys.MASK.WORLD)) m.p.copy(E.ojo); m.o.copy(m.p);
-  const T = mirado(w, E, m.P); S.guia.copy(m.P); S.blan = T; S.guiaT = w.time; const vuela = w.enCono(E.ojo, E.mira, 190, 5, E.team, { solo: (t) => t.dron || t.def?.fly })[0]; if (vuela) { m.T = vuela.t; w.medio(m.T, m.P); }
-  const dx = m.P.x - m.o.x, dz = m.P.z - m.o.z, L = Math.hypot(dx, dz) || 1; m.pico = clamp(L * 0.28, 3.5, 10); m.A = cabe(w, m.o, m.P, (-dz / L) * s, (dx / L) * s, L, m.pico) * (m.T ? 0.55 : 1); m.s = s;
-  m.d.copy(E.mira); m.d.x += (-dz / L) * s * 0.3 * Math.min(1, m.A / 4); m.d.z += (dx / L) * s * 0.3 * Math.min(1, m.A / 4); m.d.y += 0.14; m.d.normalize();
+  const T = !E.mio && vivo(E.blanco) ? (flanco(w, E.blanco, m.P), E.blanco) : mirado(w, E, m.P); S.guia.copy(m.P); S.blan = T; S.guiaT = w.time; const vuela = w.enCono(E.ojo, E.mira, 190, 5, E.team, { solo: (t) => t.dron || t.def?.fly })[0]; if (vuela) { m.T = vuela.t; w.medio(m.T, m.P); }
+  const dx = m.P.x - m.o.x, dz = m.P.z - m.o.z, L = Math.hypot(dx, dz) || 1; m.tanque = deTierra(T) && !m.T; m.vm = m.tanque ? VEL * clamp(0.5 + L / 70, 0.55, 1) : VEL; m.pico = m.tanque ? clamp(L * 0.24, 3.5, 5) : clamp(L * 0.28, 3.5, 10); m.A = cabe(w, m.o, m.P, (-dz / L) * s, (dx / L) * s, L, m.pico, m.tanque ? 0.3 : 0.2) * (m.T ? 0.55 : 1); m.s = s;
+  m.d.copy(E.mira); m.d.x += (-dz / L) * s * (m.tanque ? 0.7 : 0.3) * Math.min(1, m.A / 4); m.d.z += (dx / L) * s * (m.tanque ? 0.7 : 0.3) * Math.min(1, m.A / 4); m.d.y += 0.14; m.d.normalize();
   S.carg[h] = 0; S.sale[h] = 1; S.golpe = 1; S.quieto = 0; E.gasta(1); w.seOye(E, 95); w.patea(E, { sube: 0.012, lado: s * 0.007, rola: s * 0.03, golpe: 0.7, abre: 1, sacude: 0.32 });
-  if (m.T?.isPlayer || T?.isPlayer || T?.driver?.isPlayer || m.T?.driver?.isPlayer) { w.sound('fijado', null); if (w.time - (w._nyaAv ?? -9) > 5) { w._nyaAv = w.time; w.note('Te embisten por los dos costados: movete', ''); } }
+  if (m.T?.isPlayer || T?.isPlayer || T?.driver?.isPlayer || m.T?.driver?.isPlayer) { w.sound('fijado', null); if (w.time - A.aviso > 5) { A.aviso = w.time; w.note('Te embisten por los dos costados: movete', ''); } }
   if (animate) {
     m.g = A.G.pop() ?? malla(w); m.g.position.copy(m.p); m.g.quaternion.setFromUnitVectors(FRENTE, m.d); w.group.add(m.g); A.H ??= new Estelas(w, HUMO); m.e = A.H.toma(m.p, w.time); w.suena(S.par === 2 && h === 0 ? 'nyati_dos' : S.par === 2 ? 'nyati_sopla' : 'nyati_uno' + h, E.boca, E.mio, { level: 1, maxDist: 260 });
     if (w.seMira(m.p, 150)) {
@@ -115,7 +117,7 @@ export default {
     if (S.rec > 0) { S.rec = Math.max(0, S.rec - dt); const u = 1 - S.rec / RECARGA; for (const h of S.van) { const q = clamp01((u - 0.3 - (h ? 0.22 : 0)) / 0.42); if (q > 0 && !S.tr[h]) { S.tr[h] = true; w.suena('nyati_entra', E.boca, E.mio, { level: 0.7, maxDist: 25 }); } if (q >= 1 && C[h] < 1) { w.suena('nyati_traba', E.boca, E.mio, { level: 0.85, maxDist: 30 }); S.golpeC = 1; if (E.mio) w.patea(E, { rola: h ? -0.01 : 0.01, golpe: 0.2 }); } C[h] = q; } if (!S.rec) for (const h of S.van) C[h] = 1; }
     else if (n < caben && S.ap < 0 && (!n || S.quieto > 1.6)) { S.rec = RECARGA; S.van = [0, 1].filter((h) => C[h] !== 1).slice(0, caben - n); S.tr = [false, false]; }
     // los que están en el aire van adonde se mira ahora
-    const vuelan = enVuelo(w, E); if (vuelan) { S.blan = mirado(w, E, S.guia); S.guiaT = w.time; E.who.tiroT = w.time; }
+    const vuelan = enVuelo(w, E); if (vuelan) { E.who.tiroT = w.time; if (E.mio) { S.blan = mirado(w, E, S.guia); S.guiaT = w.time; } }
     E.carga = S.ap >= 0 ? clamp01(S.ap / DOBLE) : S.rec > 0 && !vuelan ? 1 - S.rec / RECARGA : 0; if (!E.mio) return;
     E.sub = S.rec > 0 ? 'recargando' : null; E.aviso = vuelan && S.veces < 4 ? 'Llevalos con la mira' : null; const M = (E.marcas = []); if (vuelan) for (const m of w._nyati.L) if (m.E === E) M.push({ p: m.p, chica: true, c: '#ffb52e' });
   },
@@ -124,16 +126,16 @@ export default {
   siempre(w, dt, animate) {
     if (!w._nyati || (w._nyati.esp === w.esp && !w._nyati.L.length && !w._nyati.H?.mesh.visible)) return; const A = cielo(w), L = A.L;
     for (let j = L.length - 1; j >= 0; j--) {
-      const m = L[j], E = m.E, S = E.S; m.t += dt; m.v = m.t < 0.25 ? lerp(7, 16, m.t / 0.25) : lerp(16, VEL * (m.T?.def?.avion ? 1.85 : 1), clamp01((m.t - 0.25) / 0.3)); let blan = null;
+      const m = L[j], E = m.E, S = E.S; m.t += dt; m.v = m.t < 0.25 ? lerp(7, 16, m.t / 0.25) : lerp(16, m.vm * (m.T?.def?.avion ? 1.85 : 1), clamp01((m.t - 0.25) / 0.3)); let blan = null;
       if (m.T) { if (vivo(m.T)) { w.medio(m.T, m.P); const d = m.P.distanceTo(m.p); m.P.addScaledVector(m.T.vel ?? _e.set(0, 0, 0), Math.min(1.2, d / m.v) * 0.8); blan = m.T; } else m.suelto = true; }
       else if (!m.suelto && !E.mio && E.who.alive && E.who.esp === E) blan = lleva(w, E, m);
       else if (!m.suelto) { if (E.who.alive && E.who.esp === E && E.enMano && w.time - S.guiaT < 0.2) { m.P.copy(S.guia); blan = S.blan; } else m.suelto = true; }
       // si se está por llevar algo por delante y desde acá ya ve el blanco, cierra antes de tiempo
       if (!m.suelto && (m.mira -= dt) <= 0) { m.mira = 0.08; const l = Math.min(10, m.P.distanceTo(m.p) - 1); if (l > 2 && !w.phys.lineOfSight(m.p, _e.copy(m.p).addScaledVector(m.d, l), w.phys.MASK.WORLD)) { if (w.phys.lineOfSight(m.p, _b.copy(m.P).lerp(m.p, 0.06), w.phys.MASK.WORLD)) m.A = 0; else m.sube = Math.min(5, m.sube + 1.6); } }
       if (!m.suelto && m.t > 0.12) {
-        const dx = m.P.x - m.o.x, dz = m.P.z - m.o.z, D = Math.hypot(dx, dz) || 1, ax = dx / D, az = dz / D, q = D - ((m.p.x - m.o.x) * ax + (m.p.z - m.o.z) * az), cerca = m.P.distanceTo(m.p), q1 = Math.max(0, q - clamp(D * 0.18, 3.2, 6.5)), l = q > 0 ? m.A * m.s * curva(q1, D, m.pico) : 0;
-        _d.set(m.P.x - ax * q1 - az * l, lerp(m.P.y, m.o.y, clamp01(q1 / D)) + (1.1 + m.sube) * Math.sin(Math.PI * clamp01(q1 / D)), m.P.z - az * q1 + ax * l); if (q1 > 6 && !(m.T?.def?.fly || m.T?.dron)) _d.y = Math.max(_d.y, w.world.floor(_d.x, _d.z) + 1.5); if (cerca < 4) _d.copy(m.P);
-        _d.sub(m.p); if (_d.lengthSq() > 0.01) { _d.normalize(); const an = Math.acos(clamp(m.d.dot(_d), -1, 1)); if (an > 1e-4) m.d.lerp(_d, Math.min(1, ((m.t < 0.4 ? 3.4 : GIRO) * dt) / an)).normalize(); }
+        const dx = m.P.x - m.o.x, dz = m.P.z - m.o.z, D = Math.hypot(dx, dz) || 1, ax = dx / D, az = dz / D, q = D - ((m.p.x - m.o.x) * ax + (m.p.z - m.o.z) * az), cerca = m.P.distanceTo(m.p), tq = m.tanque, q1 = Math.max(0, q - (tq ? 3.6 : clamp(D * 0.18, 3.2, 6.5))), qa = tq ? Math.max(0, q1 - 6) : q1, l = q > 0 ? m.A * m.s * curva(q1, D, m.pico) : 0;
+        _d.set(m.P.x - ax * q1 - az * l, lerp(m.P.y, m.o.y, clamp01(qa / D)) + (1.1 + m.sube) * Math.sin(Math.PI * clamp01(qa / D)), m.P.z - az * q1 + ax * l); if ((tq || q1 > 6) && !(m.T?.def?.fly || m.T?.dron)) _d.y = Math.max(_d.y, w.world.floor(_d.x, _d.z) + (!tq ? 1.5 : q1 > 6 ? 1.2 : 0.6)); if (cerca < 4) _d.copy(m.P);
+        _d.sub(m.p); if (_d.lengthSq() > 0.01) { _d.normalize(); const an = Math.acos(clamp(m.d.dot(_d), -1, 1)); if (an > 1e-4) m.d.lerp(_d, Math.min(1, ((m.t < 0.4 ? (tq ? 5 : 3.4) : tq ? GIRO_T : GIRO) * dt) / an)).normalize(); }
       }
       const st = m.v * dt, R = w.toca(m.p, m.d, st + 0.06, m.team); let boom = R.hit;
       if (!boom) {

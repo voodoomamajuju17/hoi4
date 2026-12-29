@@ -163,7 +163,7 @@ export default {
   mira: { tipo: 'cruz', lejos: LARGO },
   bot: {
     de: 0, a: 30, busca: 40, drones: true, error: 0.02, quiere: (w, E, T, d) => E.S.f === 1 || E.S.f === 2 || !!E.S.rem || (!E.S.f && E.cd <= 0.4 && d > 6 && (!T.isVehicle || esDron(T))),
-    gatillo(w, E, T, d, dt) { const S = E.S; if (S.f === 1 || S.f === 2) return true; if (S.f || E.cd > 0 || d < 6 || d > 30 || (T.isVehicle && !esDron(T)) || (T.isPlayer && w.time < T.safeUntil)) return false; S.pien = (S.pien ?? 0.25) - dt; if (S.pien > 0) return false; w.medio(T, _v); if (_w.copy(_v).sub(E.ojo).normalize().dot(E.mira) < 0.985 || !w.seVen(E.ojo, _v)) return false; S.pien = 0.2 + w.rnd() * 0.4; return true; },
+    gatillo(w, E, T, d, dt) { const S = E.S; if (S.f === 1 || S.f === 2) return true; if (S.f || E.cd > 0 || d < 6 || d > 30 || (T.isVehicle && !esDron(T)) || (T.isPlayer && w.time < T.safeUntil)) return false; S.pien = (S.pien ?? 0.25) - dt; if (S.pien > 0) return false; w.medio(T, _v); if (_w.copy(_v).sub(E.ojo).normalize().dot(E.mira) < 0.985 || !w.seVen(E.ojo, _v)) return false; S.pien = 0.1 + w.rnd() * 0.3; return true; },
   },
   sonidos: {
     arpon_sale: { eco: 0.5, capas: [{ ruido: 'white', f: 2700, f1: 420, q: 0.6, n: 1, a: 0.001, d: 0.12 }, { onda: 'sine', f: 165, f1: 44, n: 1, a: 0.001, d: 0.17 }, { golpe: [[1180, 24, 0.5, 0.1], [2350, 30, 0.3, 0.07], [3920, 34, 0.2, 0.05]], n: 6, t: 0.004 }, { ruido: 'pink', f: 1700, f1: 5400, q: 2.2, n: 0.4, a: 0.03, d: 0.42, t: 0.03 }] },
@@ -185,7 +185,7 @@ export default {
     if (S.f === 0 && E.aprieta && E.tiros > 0 && E.cd <= 0) lanza(w, E); else if (S.f === 1) vuela(w, E, dt); else if (S.f === 2) tira(w, E, dt); else if (S.f === 4) trepa(w, E, dt);
     else if (S.f === 3) {
       const k = clamp01(S.t / S.dura), e = 1 - (1 - k) ** 1.7; S.p.lerpVectors(S.p0, E.boca, e); const y = w.world.floor(S.p.x, S.p.z) + 0.07; S.p.y = Math.max(S.p.y - Math.sin(k * Math.PI) * Math.min(1.4, S.p0.distanceTo(E.boca) * 0.07), Math.min(y, Math.max(S.p0.y, E.boca.y))); _v.copy(S.p).sub(E.boca); if (_v.lengthSq() > 0.05) S.d.lerp(_v.normalize(), 1 - Math.exp(-12 * dt)).normalize();
-      if (k >= 1) { S.f = 0; S.t = 0; S.patada = -0.6; E.cd = E.mio ? 0.12 : 1.5 + w.rnd() * 1.4; w.suena('arpon_entra', E.boca, E.mio, { level: 0.8, maxDist: 40 }); w.patea(E, { golpe: 0.25, rola: 0.015, sacude: 0.04 }); }
+      if (k >= 1) { S.f = 0; S.t = 0; S.patada = -0.6; E.cd = E.mio ? 0.12 : 1 + w.rnd() * 1.2; w.suena('arpon_entra', E.boca, E.mio, { level: 0.8, maxDist: 40 }); w.patea(E, { golpe: 0.25, rola: 0.015, sacude: 0.04 }); }
     }
     if (s.esp !== E) return; if (S.f === 2 && E.enMano) { w.seOye(E, 45); if (E.mio && E.tic(dt, 12, 'vib')) w.patea(E, { sube: r() * 0.0012, lado: r() * 0.0012, rola: r() * 0.004, golpe: 0.03 }); }
     if (animate && E.mio && (S.f === 4 || (S.f === 2 && (S.q === 'pared' || S.q === 'carro'))) && S.aire) for (let n = E.tic(dt, 46, 'est'); n > 0; n--) { _v.copy(E.ojo).addScaledVector(E.mira, 3 + Math.random() * 7); _v.x += r() * 3.4; _v.y += r() * 2.4; _v.z += r() * 3.4; w.destello(_v, { vel: _w.copy(w.player.movement.velocity).multiplyScalar(-0.8), s: 0.022, s1: 0.022, k: 0.9, c: [0.8, 0.95, 1], vida: 0.28, tile: TILE.STREAK, estira: 0.09, freno: 0, alfa: 0.5, gira: false }); }      // el viento de la subida

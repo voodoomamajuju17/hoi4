@@ -79,7 +79,7 @@ export class Estelas {
 }
 
 /* ------------------------------------------------------------------ vuelo */
-const cielo = (w) => { if (w._asa && w._asa.esp !== w.esp) { for (const m of w._asa.L) m.g?.removeFromParent(); w._asa.E?.quita(); w._asa = null; } return (w._asa ??= { esp: w.esp, L: [], E: null, G: [], n: 0 }); };
+const cielo = (w) => { if (w._asa && w._asa.esp !== w.esp) { for (const m of w._asa.L) m.g?.removeFromParent(); w._asa.E?.quita(); w._asa = null; } return (w._asa ??= { esp: w.esp, L: [], E: null, G: [], n: 0, aviso: -9, encima: -9 }); };
 /** Dónde está en el mundo un punto del arma. En primera persona se corrige el lente, igual que la boca. */
 const enArma = (w, E, p, out) => {
   const o = E.mio ? E.piezas.cuerpo?.[0] : E.g?.visible ? E.g : null; if (!o) return out.copy(E.boca); out.fromArray(p).applyMatrix4(o.matrixWorld); if (!E.mio) return out;
@@ -113,7 +113,8 @@ const atajado = (w, m) => { for (const d of w.drones) if (d.alive && d.team !== 
 
 /** El siguiente a fijar: primero el que menos tenga, después el más centrado. */
 const elige = (w, E) => { const F = E.S.F; let b = null, bk = 1e9; for (const { t, c } of w.enCono(E.ojo, E.mira, LEJOS, GRADOS, E.team, { solo: (t) => !t.def?.avion && !t.senuelo })) { let n = 0; for (const f of F) if (f.t === t) n++; const k = n * 10 + (1 - c) * 100; if (k < bk && !w.tapaHumo(E.ojo, w.medio(t, _a))) { bk = k; b = t; b._asaN = n; } } return b; };
-const avisa = (w, texto) => { if (w.time - (w._asaAv ?? -9) > 5) { w._asaAv = w.time; w.note(texto, ''); } };
+const avisa = (w, texto) => { const A = cielo(w); if (w.time - A.aviso > 5) { A.aviso = w.time; w.note(texto, ''); } };
+const esYo = (w, t) => !!t && (t.isPlayer || (t.isVehicle && w.me.vehicle === t));
 let conoPx = 60;
 
 export default {
@@ -135,8 +136,8 @@ export default {
   ocupada: (E) => !!E.S.cola?.length,
 
   paso(w, E, dt, animate) {
-    const S = E.S; S.F = S.F.filter((f) => vivo(f.t));
-    if (!E.enMano) { S.F.length = S.cola.length = 0; S.ap = false; if (E.mio) E.marcas = E.aviso = E.sub = null; return; }
+    const S = E.S; for (let i = S.F.length - 1; i >= 0; i--) if (!vivo(S.F[i].t)) S.F.splice(i, 1);
+    if (!E.enMano) { if (S.cola.length) { E.cd = S.cd = RECARGA; S.cer = 0; } S.F.length = S.cola.length = 0; S.ap = false; if (E.mio) E.marcas = E.aviso = E.sub = null; return; }
     const antes = S.cd ?? 0; S.cd = E.cd; if (antes > 0 && E.cd <= 0) { S.usa = 0; w.suena('asa_lista', E.boca, E.mio, { level: 0.7, maxDist: 30 }); }
     // apretado: va fijando
     if (E.gatillo && E.cd <= 0 && !S.cola.length && E.tiros > 0) {
@@ -144,7 +145,7 @@ export default {
       if (S.F.length < cupo && S.tf <= 0) {
         const t = elige(w, E); S.tf = 0.05; if (!t) S.nada += 0.05; else if (!t._asaN || S.otra <= 0) {
           const n = S.F.push({ t, k: 0, a: E.t }); S.tf = NUEVO; S.otra = OTRA; S.nada = 0; t.spotted = Math.max(t.spotted ?? 0, w.time + 1.5); w.suena('asa_tic' + (n - 1), E.boca, E.mio, { level: E.mio ? 0.8 : 0.45, maxDist: 45 }); if (n === cupo) w.suena('asa_lleno', E.boca, E.mio, { level: 0.8, maxDist: 45 }); w.seOye(E, 14); if (E.mio) w.patea(E, { sube: 0.0004, lado: r() * 0.0003, rola: 0.002, golpe: 0.05 });
-          if (t.isPlayer) { if (w.time - (S.pi ?? -9) > 0.28) { S.pi = w.time; w.sound('fijado', null); } avisa(w, 'Te están fijando: buscá un techo o corré'); }
+          if (esYo(w, t)) { if (w.time - (S.pi ?? -9) > 0.28) { S.pi = w.time; w.sound('fijado', null); } avisa(w, w.me.vehicle ? 'Te están fijando el vehículo' : 'Te están fijando: buscá un techo o corré'); }
         }
       }
     } else if (S.ap) {
@@ -161,7 +162,7 @@ export default {
           w.suena('asa_sale' + (m.n % 4), E.boca, E.mio, { level: E.mio ? 0.5 : 0.8, maxDist: 150 }); if (m.n % 2) w.suena('asa_silba' + ((m.n >> 1) % 4), m.p, false, { level: 0.55, maxDist: 110 }); w.luz(m.p, [1, 0.45, 0.28], 26, 0.06, 9);
           if (w.seMira(m.p, 120)) { w.destello(m.p, { s: E.mio ? 0.12 : 0.34, s1: 0.04, vida: 0.06, k: 12, c: [1, 0.6, 0.42], tile: TILE.FLASH_CORE }); for (let i = 0; i < 2; i++) w.nube(m.p, { vel: _a.copy(m.d).multiplyScalar(2.5 + Math.random() * 3).add(_b.set(r() * 0.7, r() * 0.5, r() * 0.7)), c: [0.86, 0.86, 0.88], s: 0.1, s1: 0.75, vida: 0.8, alfa: 0.26, freno: 3 }); }
         }
-        if (q.t?.isPlayer) { w.sound('pitido', w.me.pos, true); if (w.time - (w._asaV ?? -9) > 4) { w._asaV = w.time; w.note('¡Cohetitos encima tuyo! Corré', ''); } }
+        if (esYo(w, q.t)) { w.sound('pitido', w.me.pos, true); const A = cielo(w); if (w.time - A.encima > 4) { A.encima = w.time; w.note(w.me.vehicle ? '¡Cohetitos encima tuyo! Movelo' : '¡Cohetitos encima tuyo! Corré', ''); } }
       }
       if (E.tiros <= 0) S.cola.length = 0; if (!S.cola.length) { E.cd = S.cd = RECARGA; S.cer = 0; }
     }
