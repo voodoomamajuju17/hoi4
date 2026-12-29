@@ -58,6 +58,8 @@ const SALE = process.env.TOMAS, UNA = process.argv.find((a) => a.startsWith('--e
 
 async function abre(nav, url, [W, H], errores) {
   const p = await (await nav.newContext({ viewport: { width: W, height: H } })).newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  // los avisos que salieron, anotados al salir: uno dura unos segundos, y con la máquina cargada el primer cuadro puede llegar cuando ya se fue
+  await p.addInitScript(() => { globalThis.ANOTA = []; new MutationObserver((L) => { for (const m of L) if (m.target.classList?.contains('avisos')) for (const e of m.addedNodes) ANOTA.push(e.textContent); }).observe(document, { childList: true, subtree: true }); });
   await p.addInitScript(() => { try { for (const [k, v] of Object.entries({ calidad: 'baja', bando: 'EFE', rival: 'ASC', borde: 'no' })) localStorage.setItem('mag2100.rts.' + k, v); } catch { /* sin guardar */ } }); await p.goto(url); await p.waitForSelector('.velo[data-v=inicio]:not([hidden])'); return p;
 }
 /** Empieza, saca a la computadora, y anota cada orden propia que manda la persona. */
@@ -88,7 +90,7 @@ async function conModo(nav, web, M) {
   await p.click('[data-op=propio] [data-v="0"]'); ve(a + 'con las iguales, el inicio dice lo de siempre', await p.isVisible('[data-v=inicio] .reglas') && !(await p.isVisible('.tarjeta-fac'))); await p.click('[data-op=propio] [data-v="1"]'); ve(a + 'y se puede volver', await p.isVisible('.tarjeta-fac'));
   await empieza(p); igual(a + 'la partida va con las leyes', await p.evaluate(() => arenero.j.P.conLey), 1); await cuadro(p, 4);
   /* al empezar */
-  ve(a + 'arriba, lo que falta de tregua', /^tregua 2:\d\d$/.test(await p.getAttribute('.hora', 'data-abren')), await p.getAttribute('.hora', 'data-abren')); ve(a + 'y lo dice un aviso', (await p.textContent('.avisos')).includes('Tregua: hasta las 2:30')); igual(a + 'la radio saluda, con quien la dice', await p.textContent('.dice'), 'El puesto Cuadrillas listas. A cavar.'); ve(a + 'sin guía ni consejos', !(await p.isVisible('.guia')) && !(await p.isVisible('.consejo')));
+  ve(a + 'arriba, lo que falta de tregua', /^tregua 2:\d\d$/.test(await p.getAttribute('.hora', 'data-abren')), await p.getAttribute('.hora', 'data-abren')); { const S = await p.evaluate(() => ANOTA); ve(a + 'y lo dice un aviso', S.some((t) => t.includes('Tregua: hasta las 2:30')), S); } igual(a + 'la radio saluda, con quien la dice', await p.textContent('.dice'), 'El puesto Cuadrillas listas. A cavar.'); ve(a + 'sin guía ni consejos', !(await p.isVisible('.guia')) && !(await p.isVisible('.consejo')));
   await p.evaluate(() => { for (const x of arenero.hud.lista) x.e.style.transition = ''; }); await foto('arranca');
   await p.keyboard.press('p'); await p.evaluate(() => { arenero.hud.lista.forEach((a) => a.e.remove()); arenero.hud.lista.length = 0; });   // en pausa se manda igual, y nada se mueve mientras se mide
   /* el lugar del botón: siempre el mismo, sin tapar nada */
