@@ -288,10 +288,10 @@ En cada base hay una rampa con un avión, y en los puntos y las bases hay armas 
 
 | Avión | Armas |
 | --- | --- |
-| Carancho (Imperio), bimotor de hélices | Cañones y cuatro bombas. Un círculo marca dónde caen. |
-| Saeta (Comuna), caza a reacción | Cañones y cuatro misiles, que siguen al blanco marcado. |
+| Carancho (Imperio), bimotor de hélices | Cañones y cinco bombas. Un círculo marca dónde caen. |
+| Saeta (Comuna), caza a reacción | Cañones y cinco misiles, que siguen al blanco marcado. |
 
-Los aviones no aterrizan: se salta en paracaídas o se cae. Si se van lejos del frente pegan la vuelta solos.
+Los aviones no aterrizan: se salta en paracaídas o se cae. Si se van lejos del frente pegan la vuelta solos. Llegan a unos 240 km/h y pegan fuerte: con un bot adentro bajan entre tres y cuatro soldados por minuto, más o menos como un tanque. A cambio aguantan poco.
 
 | Arma fija | Para qué |
 | --- | --- |
@@ -307,7 +307,7 @@ Alrededor de los puntos hay trincheras y búnkeres con ametralladora, mirando ha
 | Explorador | Conductor, torreta, dos acompañantes. Sin artillero, la torreta la usa el conductor. |
 | Nave | Piloto, torreta de panza, dos acompañantes |
 
-Los bots ocupan los puestos libres. Si entrás a un vehículo que maneja un bot, tomás el mando y el bot pasa a otro puesto o se baja. Los vehículos de tierra y las naves se reparan solos quietos en su base.
+Un tanque aguanta el doble de daño que en las primeras versiones, y el soplete le devuelve un cuarto de la vida. Los bots ocupan los puestos libres, y si un tanque o un avión queda vacío, se le sube el que ande cerca sin nada que hacer; en tu bando esperan un rato, por si lo querés vos. Si entrás a un vehículo que maneja un bot, tomás el mando y el bot pasa a otro puesto o se baja. Los vehículos de tierra y las naves se reparan solos quietos en su base.
 
 | Arma | Munición (tecla T) |
 | --- | --- |

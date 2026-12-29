@@ -166,7 +166,8 @@ export function pilotear(bot, dt, v, c, T, sk, over) {
   const G = w.flagById[bot.metaV], O = T, tx = O ? O.pos.x : G.x, ty = O ? O.pos.y + (O.isVehicle ? 1 : 0.8) : G.y, tz = O ? O.pos.z : G.z;
   const dx = tx - v.pos.x, dz = tz - v.pos.z, d = Math.hypot(dx, dz), aire = O?.def?.fly && O.alt > 6;
   bot.brk = Math.max(0, (bot.brk ?? 0) - dt);
-  c.fwd = v.gas < (bot.brk > 0 ? 0.95 : 0.6) ? 1 : v.gas > (bot.brk > 0 ? 1 : 0.68) ? -1 : 0;
+  const gas = bot.brk > 0 ? 1 : O && !aire ? 0.42 : 0.62;                      // afloja para apuntar y sale a fondo
+  c.fwd = v.gas < gas - 0.05 ? 1 : v.gas > gas + 0.04 ? -1 : 0;
   const rumbo = Math.atan2(-dx, -dz), off = Math.abs(angDiff(rumbo, v.yaw));
   // ya tomó distancia y puede volver a encarar
   if (bot.brk > 0 && O && d > (aire ? 90 : 165) && v.alt > 38) bot.brk = 0;
