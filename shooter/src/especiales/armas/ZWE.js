@@ -3,10 +3,10 @@ import { TILE, clamp01, damp, lerp } from '../ayuda.js';
 
 /**
  * CAÑÓN DEL DESOLADOR — el rayo no se ve y la chapa no lo para. No lastima de golpe: junta dosis en todos los que estén en la línea, detrás de una pared fina o adentro
- * de un tanque. A media dosis tosen y no aciertan; a dosis entera caen. El vehículo queda sano, vacío y sin dueño: es del que llegue primero.
+ * de un tanque. A media dosis tosen y no aciertan; a dosis entera caen. El vehículo queda sano y vacío: es del que llegue primero.
  * Si no se suelta el gatillo la dosis es para el que tira, y donde el haz descansa en el piso queda una mancha que no distingue bandos.
  */
-const N = 'Cañón del Desolador', LEJOS = 45, GASTO = 4, GRADOS = 2.2, GENTE = 0.56, YO = 0.4, CARRO = 0.33, SALE = 0.12, SEGUIDO = 4, MANCHA = { r: 2.6, dura: 11, dano: 9, tarda: 0.8 }, PARED = 0.85;
+const N = 'Cañón del Desolador', LEJOS = 45, GASTO = 4, GRADOS = 2.2, GENTE = 0.56, YO = 0.4, CARRO = 0.33, SALE = 0.12, SEGUIDO = 4, MANCHA = { r: 2.6, dura: 11, dano: 9, tarda: 0.8 }, PARED = 0.85, VACIO = 32;
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _p = new THREE.Vector3(), _d = new THREE.Vector3(), _o = new THREE.Vector3(), CIELO = new THREE.Vector3(0, 1, 0), r = () => (Math.random() - 0.5) * 2;
 const VERDE = [0.42, 1, 0.36], PALIDO = [0.75, 1, 0.6];
 /* el reactor: un zumbido de panza que se siente más de lo que se oye; la mancha burbujea */
@@ -19,25 +19,49 @@ const campo = (w) => { if (w._desola?.esp !== w.esp) { for (const m of w._desola
 const borra = (w, m) => { if (!m.m) return; m.m.removeFromParent(); m.m.geometry.dispose(); m.m.material.dispose(); m.m = null; };
 
 /** Le suma dosis a uno. A 1, cae; al jugador le pega fuerte y le deja la mitad, para que pueda salir. Devuelve true si cayó. */
-function irradia(w, E, t, k) {
+function irradia(w, E, t, k, dentro = false) {
   const D = campo(w).dosis; let q = D.get(t); if (!q) D.set(t, (q = { k: 0, ult: 0, tos: 0.3, av: 0 })); if (t.isPlayer && w.time < t.safeUntil) return false;
   q.k += k; q.ult = w.time; if (q.k < 1) return false; q.k = 0.5;
   if (t.isPlayer) { w.hurt(t, 60, E.who, N, false, E.boca); w.player.addTrauma?.(0.7); w.suena('desolador_golpe', null, true, { level: 0.8 }); return !t.alive; }
-  w.lastima(E.who, t, 150, N, { ignora: true, punto: E.boca }); if (!t.alive) D.delete(t); return !t.alive;
+  w.lastima(E.who, t, 150, N, { ignora: true, punto: E.boca }); if (!t.alive) { D.delete(t); if (!t.vehicle && !dentro) apagon(w, w.medio(t, _p), 1); } return !t.alive;
 }
-/** Se quedó sin nadie adentro: por un rato es del bando que lo vació, hasta que alguien se siente. */
+/** Se quedó sin nadie adentro: por un rato es del que llegue primero. Si estaba volando se viene abajo, y la caída es del que la vació. */
 function vaciado(w, E, v) {
-  if (v.kind === 'bestia' || v.def.fija) return; const L = campo(w).sueltos, q = L.find((x) => x.v === v) ?? (L.push({ v }), L[L.length - 1]); q.team = E.team; q.hasta = w.time + 32; q.manda = w.time + (E.mio ? 7 : 0.6); v.team = E.team; v.idle = 0;
-  w.suena('desolador_vacio', v.pos, false, { level: 0.9, maxDist: 110 }); if (E.mio) { E.who.score += 120; w.note(v.def.fly ? 'Quedó sin piloto' : 'Vehículo vacío: subite', '+120', v.name); }
+  if (v.kind === 'bestia' || v.def.fija) return; const F = campo(w).sueltos, i = F.findIndex((x) => x.v === v); if (w.seMira(v.pos, 120)) ventea(w, v); w.suena('desolador_vacio', v.pos, false, { level: 0.9, maxDist: 110 });
+  if (E.team === v.bando) { if (i >= 0) devuelve(F, i); }
+  else { const q = i >= 0 ? F[i] : (F.push({ v, mira: 0 }), F[F.length - 1]); q.team = E.team; q.de = E.who; q.hasta = w.time + VACIO; q.manda = w.time + (E.mio ? 7 : 0.6); q.aire = v.def.fly && !v.ground; v.reserved = true; v.idle = 0; if (!q.aire) v.team = E.team; }
+  if (E.mio) { E.who.score += 120; w.note(v.def.fly ? 'Quedó sin piloto' : 'Vehículo vacío: subite', '+120', v.name); }
 }
+/** Vuelve a ser de los suyos. `reserved`: mientras está en disputa nadie reaparece adentro. */
+function devuelve(L, i) { const v = L[i].v; v.team = v.bando; v.reserved = false; L.splice(i, 1); }
 function sueltos(w) {
   const L = campo(w).sueltos;
   for (let i = L.length - 1; i >= 0; i--) {
-    const q = L[i], v = q.v, d = v.alive ? v.driver ?? v.ocupantes()[0] : null; if (d) { v.team = d.team; q.hasta = w.time + 32; if (d.team !== v.bando) q.team = d.team; for (const s of w.soldiers) if (s.subeA === v && s.team !== d.team) s.subeA = null; }
-    if (!v.alive || (!d && w.time > q.hasta) || d?.team === v.bando) { v.team = v.bando; L.splice(i, 1); continue; } if (d) continue; v.team = q.team;
+    const q = L[i], v = q.v, d = v.alive ? v.driver ?? v.ocupantes()[0] : null; if (!v.alive || d?.team === v.bando || (!d && w.time > q.hasta)) { devuelve(L, i); continue; }
+    if (d) {       // lo maneja el otro bando: las órdenes de los que lo perdieron ya no valen
+      if (d.team !== q.sube && d.team !== w.me.team && v.bando === w.me.team) w.note('Se llevaron un vehículo tuyo', '', v.name); q.sube = q.team = v.team = d.team; q.hasta = w.time + VACIO; q.aire = false; v.meta = null; v.espera = 0; v.empuja = false; if (d.team !== w.me.team) v.mando = null;
+      for (const s of w.soldiers) if (s.subeA === v && s.team !== d.team) s.subeA = null; continue;
+    }
+    q.sube = null; v.mando = v.meta = null; if (q.aire) { if (!v.ground) { v.lastBy = q.de; v.lastHit = w.time; continue; } q.aire = false; }
+    // vacío y en el piso: de los que lo perdieron solo si uno de ellos está pegado y nadie llegó antes
+    if ((q.mira -= 1) <= 0) { q.mira = 6; let a = 9, b = 9; for (const s of w.soldiers) { if (!s.alive || s.vehicle || s.caido) continue; const c = s.pos.distanceTo(v.pos); if (s.team === v.bando) a = Math.min(a, c); else b = Math.min(b, c); } v.team = a < b ? v.bando : q.team; }
     // si nadie se sube, va uno de los nuestros que ande cerca sin nada mejor
-    if (w.time > q.manda && !v.fuera && !(v.cae > 0) && Math.abs(v.speed) < 1.5) { q.manda = w.time + 5; let b = null, bd = 42; for (const s of w.soldiers) { if (!s.isBot || !s.alive || s.team !== q.team || s.vehicle || s.unico || s.caudillo || s.tarea || s.subeA || s.esp || s.caido) continue; const c = s.pos.distanceTo(v.pos); if (c < bd) { bd = c; b = s; } } if (b) { b.subeA = v; b.subeFin = w.time + 14; } }
+    if (w.time > q.manda && !v.fuera && !(v.cae > 0) && Math.abs(v.speed) < 1.5) {
+      q.manda = w.time + 5; let b = null, bd = 42; for (const s of w.soldiers) { if (!s.isBot || !s.alive || s.team !== q.team || s.vehicle || s.unico || s.jefe || s.caudillo || s.tarea || s.subeA || s.esp || s.caido || (s.squad.mia && !['libre', 'punto'].includes(s.squad.orden?.tipo))) continue; const c = s.pos.distanceTo(v.pos); if (c < bd) { bd = c; b = s; } } if (b) { b.subeA = v; b.subeFin = w.time + 14; }
+    }
   }
+}
+/** Los que el jugador puede ir a buscar. */
+const libres = (w, E) => { const L = w._desola?.sueltos; if (!L?.length) return null; const M = []; for (const q of L) if (q.team === E.team && !q.aire && !q.v.driver && q.v.alive) M.push({ t: q.v, k: clamp01((q.hasta - w.time) / VACIO), n: 'vacío', c: '#8fe3ff', chica: true }); return M.length ? M : null; };
+/** Lo que se ve cuando la dosis llega a uno: un fogonazo azul que se va al verde, un aro y motas que suben. */
+function apagon(w, p, k) {
+  if (!w.seMira(p, 100)) return; w.luz(p, [0.3, 0.75, 1], 55 * k, 0.35, 11, 2); w.destello(p, { s: 0.5 * k, s1: 1.5 * k, vida: 0.22, k: 7, c: [0.45, 0.75, 1], c1: VERDE, tile: TILE.FLASH_CORE }); w.destello(p, { s: 0.3 * k, s1: 2.6 * k, vida: 0.5, k: 5, c: [0.5, 0.8, 1], c1: VERDE, tile: TILE.RING });
+  for (let i = 0; i < 18 * k; i++) w.destello(_v.set(p.x + r() * 0.4 * k, p.y + r() * 0.7, p.z + r() * 0.4 * k), { vel: _w.set(r() * 1.4, 0.5 + Math.random() * 1.8, r() * 1.4), s: 0.055, s1: 0.012, vida: 0.7 + Math.random() * 0.9, k: 15, c: i % 3 ? PALIDO : [0.6, 0.6, 1], c1: VERDE, freno: 1.6, turb: 0.7 });
+}
+/** El vehículo que se quedó sin nadie: sale vapor verdoso por las tapas y las rendijas. */
+function ventea(w, v) {
+  const D = v.def, y = v.pos.y + D.hy * (D.fly ? 0.6 : 1.9); apagon(w, _o.set(v.pos.x, y, v.pos.z), 1.7);
+  for (let i = 0; i < 16; i++) { const a = i * 0.393, l = i % 2 ? 0.9 : 0.35; _v.set(v.pos.x + Math.cos(a) * D.hx * l, y - (i % 2 ? D.hy * 0.7 : 0), v.pos.z + Math.sin(a) * D.hx * l); w.nube(_v, { vel: _w.set(Math.cos(a) * 1.7 * l, 1.6 + Math.random() * 1.2, Math.sin(a) * 1.7 * l), c: [0.44, 0.62, 0.38], s: 0.35, s1: 2, vida: 1.8, alfa: 0.3, cae: -0.4 }); }
 }
 
 /* ------------------------------------------------------------------------- el haz */
@@ -59,7 +83,7 @@ function recorre(w, E) {
 /* ------------------------------------------------------------------------ manchas */
 function ensucia(w, E, p) {
   const L = campo(w).manchas, y = L.find((m) => Math.hypot(m.x - p.x, m.z - p.z) < 1.7); if (y) { y.t = Math.min(y.t, 0.8); y.owner = E.who; return; }
-  const mias = L.filter((m) => m.owner === E.who); if (mias.length >= 4) mias[0].t = Math.max(mias[0].t, MANCHA.dura - 0.6); L.push({ x: p.x, y: w.world.floor(p.x, p.z), z: p.z, t: 0, q: 0, owner: E.who, team: E.team }); w.suena('desolador_mancha', p, false, { level: 0.7, maxDist: 60 });
+  const mias = L.filter((m) => m.owner === E.who); if (mias.length >= 4) mias[0].t = Math.max(mias[0].t, MANCHA.dura - 0.6); L.push({ x: p.x, y: w.world.floor(p.x, p.z), z: p.z, t: 0, q: 0, owner: E.who, team: E.team, vio: new Set() }); w.suena('desolador_mancha', p, false, { level: 0.7, maxDist: 60 });
 }
 /** Charco que brilla: sigue el piso y tiene el borde comido. */
 function malla(w, m) {
@@ -73,7 +97,7 @@ function manchas(w, dt, animate) {
   const L = campo(w).manchas; let cerca = null, cd = 26 * 26; const cam = animate ? w.ctx.camera.position : null;
   for (let i = L.length - 1; i >= 0; i--) {
     const m = L[i]; m.t += dt; if (m.t > MANCHA.dura) { borra(w, m); L.splice(i, 1); continue; } const f = clamp01(m.t / 0.7) * clamp01((MANCHA.dura - m.t) / 1.6);
-    if ((m.q += dt) > 0.5) { m.q -= 0.5; for (const s of w.soldiers) { if (!s.alive || (s.vehicle && !s.vehicle.def.fija) || Math.abs(s.pos.y - m.y) > 1.8 || Math.hypot(s.pos.x - m.x, s.pos.z - m.z) > MANCHA.r) continue; w.hurt(s, MANCHA.dano * 0.5, s.team === m.team ? null : m.owner, N, false, _v.set(m.x, m.y, m.z)); if (s.isPlayer) { if (!(w.time < m.av)) { m.av = w.time + 6; w.note('Piso contaminado', 'Salí', ''); } if (animate) for (let j = 0; j < 3; j++) w.suena('desolador_tic', null, true, { level: 0.4 }); } } }
+    if ((m.q += dt) > 0.5) { m.q -= 0.5; for (const s of w.soldiers) { if (!s.alive || (s.vehicle && !s.vehicle.def.fija) || Math.abs(s.pos.y - m.y) > 1.8 || Math.hypot(s.pos.x - m.x, s.pos.z - m.z) > MANCHA.r) continue; w.hurt(s, MANCHA.dano * 0.5, s.team === m.team ? null : m.owner, N, false, _v.set(m.x, m.y, m.z)); if (s.isBot && s.alive && !s.vehicle && !m.vio.has(s)) { m.vio.add(s); const l = Math.hypot(s.pos.x - m.x, s.pos.z - m.z) || 1; s.salto = { x: (s.pos.x - m.x) / l, z: (s.pos.z - m.z) / l }; s.saltoT = 0.5; s.cub = null; } if (s.isPlayer) { if (!(w.time < m.av)) { m.av = w.time + 6; w.note('Piso contaminado', 'Salí', ''); } if (animate) for (let j = 0; j < 3; j++) w.suena('desolador_tic', null, true, { level: 0.4 }); } } }
     if (!animate) continue; _v.set(m.x, m.y + 0.1, m.z); const d = _v.distanceToSquared(cam); if (d > 95 * 95) { if (m.m) m.m.visible = false; continue; } if (d < cd) { cd = d; cerca = m; } if (!m.m) malla(w, m); m.m.visible = true; m.m.material.color.setScalar(f * (0.3 + 0.07 * Math.sin(w.time * 2.3 + m.x) + 0.03 * Math.sin(w.time * 11)));
     if (d > 55 * 55) continue; if ((m.l = (m.l ?? 0) - dt) < 0) { m.l = 0.22; w.luz(_v.setY(m.y + 0.7), VERDE, 5 * f, 0.34, 6, 0); }
     const lug = (h) => { const a = Math.random() * 6.283, R = MANCHA.r * 0.85 * Math.sqrt(Math.random()); return _p.set(m.x + Math.cos(a) * R, m.y + h, m.z + Math.sin(a) * R); };
@@ -107,7 +131,7 @@ function elige(w, E) {
 }
 
 export default {
-  n: N, d: 'El rayo no se ve y la chapa no lo para. Si escuchás el Geiger muy seguido, soltá el gatillo.', como: 'Sostené el haz: junta dosis en todos los que estén en la línea, también adentro de los vehículos. Después, subite.', tiros: 100, unidad: 'de plomo',
+  n: N, d: 'El rayo no se ve y la chapa no lo para: voltea a la dotación y deja el tanque entero, listo para robar.', como: 'Sostené el haz sobre gente o vehículos hasta llenarles la dosis. Si te pasás de cuatro segundos, te irradiás vos.', tiros: 100, unidad: 'de plomo',
   def: { vel: 0.82, hipPos: [0.185, -0.36, -0.54], hipRot: [0.09, 0.17, -0.02], adsFov: 0.78, adsTime: 0.36, spreadHip: 0.3, spreadAds: 0.1, spreadMax: 1, recoil: { kickBack: 0.002, kickUp: 0.0006, roll: 0.002, pitch: 0.0004 } },
   mira: { tipo: 'haz', calor: true, lejos: LEJOS },
   bot: { de: 4, a: 42, veh: 1, drones: true, aire: true, error: 0.011, sosten: [2, 3.5], pausa: [0.8, 1.6], quiere: (w, E, T) => !(T.isVehicle && !T.dron && !T.viva) },
@@ -133,7 +157,7 @@ export default {
   paso(w, E, dt, animate) {
     const S = E.S; if (!S.p) return; const on = E.gatillo && E.tiros > 0 && E.cd <= 0; S.on = on; S.k = damp(S.k, on ? 1 : 0, 9, dt); if (E.mio) { E.aviso = null; E.marcas = null; }
     if (on && !S.era) w.suena('desolador_abre', E.boca, E.mio, { level: 0.7, maxDist: 50 }); if (!on && S.era) w.suena('desolador_cierra', E.boca, E.mio, { level: 0.6, maxDist: 40 }); S.era = on;
-    if (!on) { S.seg = Math.max(0, S.seg - dt * 2.5); E.calor = Math.max(0, E.calor - dt * 0.2); S.V.length = 0; S.quieto = 0; S.max = 0; if (E.mio && E.cd > 0 && S.quemo) E.aviso = 'Se cerró sola: esperá'; return; }
+    if (!on) { S.seg = Math.max(0, S.seg - dt * 2.5); E.calor = Math.max(0, E.calor - dt * 0.2); S.V.length = 0; if (E.mio) E.marcas = libres(w, E); S.quieto = 0; S.max = 0; if (E.mio && E.cd > 0 && S.quemo) E.aviso = 'Se cerró sola: esperá'; return; }
     E.gasta(dt * GASTO); w.seOye(E, 26); recorre(w, E); const sk = E.mio ? 1 : w.niveles[E.team].dmg;
     // muy seguido, la dosis es para el que tira
     if ((S.seg += dt) > SEGUIDO) { E.calor += dt * 0.24; if (E.calor >= 1) { E.calor = 0.6; S.seg = 0; E.cd = 2; S.quemo = true; w.suena('desolador_corta', E.boca, E.mio, { level: 0.9 }); w.hurt(E.who, 35, null, N); if (E.mio) w.player.addTrauma?.(0.6); return; } if (E.mio) E.aviso = 'Te estás irradiando: soltá'; }
@@ -144,14 +168,14 @@ export default {
         if (t.dron) { w.lastima(E.who, t, 40 * h * sk, N, { ignora: true, callado: E.t - (S.av ?? -9) < 0.3 }); S.av = E.t; S.V.push({ t, k: 1 - t.hp / t.max }); continue; }
         if (t.isVehicle) {
           const G = t.ocupantes(), habia = G.length; if (t.def.fija) continue; if (!habia) { if (t.sola) w.lastima(E.who, t, 45 * h * sk, N, { ignora: true, callado: true }); continue; }
-          let k = 0; for (const s of [...G]) { irradia(w, E, s, (t.kind === 'bestia' ? 0.1 : s.isPlayer ? CARRO * 0.8 : CARRO) * h * sk); k = Math.max(k, campo(w).dosis.get(s)?.k ?? 0); } if (E.mio && E.t - (S.av ?? -9) > 0.35) { S.av = E.t; w.ctx.events.emit('war:hit', { vehicle: true }); }
+          let k = 0; for (const s of [...G]) { irradia(w, E, s, (t.kind === 'bestia' ? 0.1 : s.isPlayer ? CARRO * 0.8 : CARRO) * h * sk, true); k = Math.max(k, campo(w).dosis.get(s)?.k ?? 0); } if (E.mio && E.t - (S.av ?? -9) > 0.35) { S.av = E.t; w.ctx.events.emit('war:hit', { vehicle: true }); }
           if (!t.ocupantes().length) vaciado(w, E, t); else S.V.push({ t, k, carro: true }); mx = Math.max(mx, k); continue;
         }
         irradia(w, E, t, (t.isPlayer ? YO : GENTE) * h * sk); const k = campo(w).dosis.get(t)?.k ?? 1; mx = Math.max(mx, k); if (t.alive) S.V.push({ t, k }); if (E.mio && E.t - (S.av ?? -9) > 0.35) { S.av = E.t; w.ctx.events.emit('war:hit', {}); }
       }
       S.max = mx;
     }
-    if (E.mio) E.marcas = S.V.filter((x) => x.t.alive).slice(0, 8).map((x) => ({ t: x.t, k: x.k, n: x.carro ? 'dotación' : undefined, c: x.k > 0.75 ? '#ff7a5c' : x.k > 0.45 ? '#ffd75e' : '#a8f08a', chica: !x.carro && S.V.length > 3 }));
+    if (E.mio) E.marcas = S.V.filter((x) => x.t.alive).slice(0, 8).map((x) => ({ t: x.t, k: x.k, n: x.carro ? 'dotación' : undefined, c: x.k > 0.75 ? '#ff7a5c' : x.k > 0.45 ? '#ffd75e' : '#a8f08a', chica: !x.carro && S.V.length > 3 })).concat(libres(w, E) ?? []);
     // donde descansa, ensucia
     if (S.piso) { if (S.p.distanceTo(S.ancla) > 1.3) { S.ancla.copy(S.p); S.quieto = 0; } else if ((S.quieto = (S.quieto ?? 0) + dt) > MANCHA.tarda) { S.quieto = -0.8; ensucia(w, E, S.ancla); } } else S.quieto = 0;
   },

@@ -5,7 +5,7 @@ import { TILE, clamp01, damp } from '../ayuda.js';
  * FULMINATA — la lanza de la Legión del Rayo. Se aprieta y las tres bobinas se encienden una atrás de otra; con la tercera el rayo sale solo, elige al que esté más
  * cerca de la mira y salta a los que tenga al lado. Los deja sacudidos. A un vehículo casi no lo lastima, pero le corta la corriente: motor, torreta y armas.
  */
-const N = 'Fulminata', CARGA = 0.75, ESPERA = 0.55, LEJOS = 36, CONO = 11, DANO = [88, 62, 44, 30, 22], CORTE = 4;
+const N = 'Fulminata', CARGA = 0.75, ESPERA = 0.55, LEJOS = 36, CONO = 11, DANO = [88, 62, 44, 30, 22], CORTE = 4, RESPIRO = [2.5, 6];
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Vector3(), _w = new THREE.Vector3(), PISO = new THREE.Vector3(0, 1, 0), ABAJO = new THREE.Vector3(0, -1, 0);
 const r = () => (Math.random() - 0.5) * 2, LILA = [0.62, 0.66, 1], LUZ = [0.46, 0.5, 1], CELESTE = [0.55, 0.8, 1];
 /* zumbido de las bobinas y crepitar de lo que quedó cargado */
@@ -31,7 +31,7 @@ function cadena(w, E, L) {
   L.length = 0; const llueve = !!w.world.lluvia, saltos = llueve ? 4 : 3, R = llueve ? 8 : 6.5; let b = null, bs = 1e9;
   for (const q of w.enCono(E.ojo, E.mira, LEJOS, CONO, E.team)) {
     const T = q.t, vacio = T.isVehicle && !T.dron && !T.viva; let s = Math.acos(Math.min(1, q.c)) * 57.3 + q.d * 0.07 + (vacio ? 9 : 0);
-    if (!E.mio) { if (T === E.blanco) s -= 1.5; if (T.pesado && !vacio) s -= 3; w.porEnemigo(E.team, (o, p) => { if (o !== T && p.distanceTo(T.pos) < R + 1) s -= 1.4; }); }
+    if (!E.mio) { if (T === E.blanco) s -= 1.5; if (T.pesado && !vacio) s += campo(w).quietos.some((x) => x.v === T) ? 5 : -3; w.porEnemigo(E.team, (o, p) => { if (o !== T && p.distanceTo(T.pos) < R + 1) s -= 1.4; }); }
     if (s < bs) { bs = s; b = T; }
   }
   if (b) L.push({ t: b, p: w.medio(b, new THREE.Vector3()) });
@@ -46,6 +46,8 @@ function cadena(w, E, L) {
 /** Lo que queda en el campo: rayos que se apagan, gente sacudida y vehículos sin corriente. Se vacía con la batalla. */
 const campo = (w) => { if (w._fulmina?.esp !== w.esp) { for (const q of w._fulmina?.quietos ?? []) if (q.v.update === dormido) delete q.v.update; w._fulmina = { esp: w.esp, arcos: [], tocados: [], quietos: [], n: 0 }; } return w._fulmina; };
 
+/** Lo que dice la marca de un vehículo que ya recibió: apagado, o recién prendido y todavía a salvo. */
+const sinLuz = (w, t) => { if (!t.isVehicle || t.dron) return undefined; const q = w._fulmina?.quietos.find((x) => x.v === t); return !q ? undefined : q.vuelve ? 'recién vuelve' : 'apagado'; };
 /** Un vehículo sin corriente: rueda hasta parar, la torreta no gira y no sale un tiro. Los que vuelan se vienen abajo. */
 function dormido(dt) {
   const c = this.ctrl, A = this.art; c.fwd = c.steer = c.side = 0; c.fire = c.alt = false; this.override = null; this.cdMg = Math.max(this.cdMg, 0.25); this.cdShell = Math.max(this.cdShell, 0.25); if (this.cdK != null) this.cdK = Math.max(this.cdK, 0.25);
@@ -55,8 +57,8 @@ function dormido(dt) {
 }
 function apaga(w, v, E) {
   if (!v.alive || v.dron || v.torreta || v.sola) return false; const F = campo(w), s = v.kind === 'bestia' || v.def.avion ? CORTE * 0.5 : CORTE, ya = F.quietos.find((q) => q.v === v), yo = v.ocupantes().some((o) => o.isPlayer);
-  if (ya) { ya.hasta = Math.max(ya.hasta, w.time + s); return false; } if (Object.hasOwn(v, 'update')) return false;
-  v.update = dormido; F.quietos.push({ v, hasta: w.time + s, yo }); w.suena('fulminata_corta', v.pos, yo, { maxDist: 120 });
+  if (ya || Object.hasOwn(v, 'update')) return false;       // un rayo atrás de otro no lo deja apagado para siempre: cuando vuelve tiene un respiro, más largo si va el jugador
+  v.update = dormido; F.quietos.push({ v, hasta: w.time + s, libre: w.time + s + RESPIRO[yo ? 1 : 0], yo, vuelve: false }); w.suena('fulminata_corta', v.pos, yo, { maxDist: 120 });
   if (yo) { w.note('Sin corriente', `Vuelve en ${Math.round(s)} s`, v.name); w.player.addTrauma?.(0.6); } if (E.mio) { E.who.score += 40; w.note('Vehículo apagado', '+40', v.name); } return true;
 }
 /** Agrega un tramo de rayo. `a`: punto o el arma de la que sale; `t`: a quién sigue. */
@@ -125,7 +127,7 @@ export default {
     S.q = on ? Math.min(1, antes + dt / CARGA) : Math.max(0, antes - dt * 2.4); E.carga = S.q; const n = Math.floor(S.q * 3 + 0.001);
     if (on && n > Math.floor(antes * 3 + 0.001)) w.suena('fulminata_b' + n, E.boca, E.mio, { level: 0.65, maxDist: 60 }); if (E.suelta && antes > 0.15 && antes < 1) w.suena('fulminata_apaga', E.boca, E.mio, { level: 0.7, maxDist: 60 });
     // a quién le va a tocar
-    if (E.mio) { if (on && E.tic(dt, 12, 've')) { cadena(w, E, (S.V ??= [])); S.marca = S.V.filter((x) => x.t).map((x, i) => ({ t: x.t, k: i ? 1 : 0.35 + 0.65 * S.q, chica: i > 0, c: i ? '#a9c4ff' : S.q > 0.66 ? '#dfe6ff' : '#a9c4ff' })); } if (!on) S.marca = null; else if (S.marca?.[0] && !S.marca[0].chica) S.marca[0].k = 0.35 + 0.65 * S.q; E.marcas = S.marca; }
+    if (E.mio) { if (on && E.tic(dt, 12, 've')) { cadena(w, E, (S.V ??= [])); S.marca = S.V.filter((x) => x.t).map((x, i) => ({ t: x.t, n: sinLuz(w, x.t), k: i ? 1 : 0.35 + 0.65 * S.q, chica: i > 0, c: i ? '#a9c4ff' : S.q > 0.66 ? '#dfe6ff' : '#a9c4ff' })); } if (!on) S.marca = null; else if (S.marca?.[0] && !S.marca[0].chica) S.marca[0].k = 0.35 + 0.65 * S.q; E.marcas = S.marca; }
     if (S.q >= 1) dispara(w, E, animate);
   },
 
@@ -144,7 +146,7 @@ export default {
 
   siempre(w, dt, animate) {
     if (!w._fulmina) return; const F = campo(w);
-    for (let i = F.quietos.length - 1; i >= 0; i--) { const q = F.quietos[i]; if (w.time < q.hasta && q.v.alive) continue; if (q.v.update === dormido) delete q.v.update; F.quietos.splice(i, 1); if (q.v.alive) w.suena('fulminata_vuelve', q.v.pos, q.yo && q.v.ocupantes().some((o) => o.isPlayer), { maxDist: 70 }); }
+    for (let i = F.quietos.length - 1; i >= 0; i--) { const q = F.quietos[i]; if (w.time < q.hasta && q.v.alive) continue; if (!q.v.alive || w.time > q.libre) F.quietos.splice(i, 1); if (q.v.update === dormido) delete q.v.update; if (q.vuelve) continue; q.vuelve = true; if (q.v.alive) w.suena('fulminata_vuelve', q.v.pos, q.yo && q.v.ocupantes().some((o) => o.isPlayer), { maxDist: 70 }); }
     if (!animate) { F.arcos.length = F.tocados.length = 0; return; } const cam = w.ctx.camera.position;
     // los tramos: un núcleo, un resplandor y una hebra suelta que se quiebran distinto en cada cuadro
     for (let i = F.arcos.length - 1; i >= 0; i--) {
@@ -158,7 +160,11 @@ export default {
     // los que quedaron cargados: arquitos que les caminan por encima
     let mas = null, md = 34 * 34;
     for (let i = F.tocados.length - 1; i >= 0; i--) {
-      const q = F.tocados[i], t = q.t; if (w.time > q.hasta || (t.isVehicle && !t.alive)) { F.tocados.splice(i, 1); continue; } const c = t.dron ? t.c : t.pos, d2 = c.distanceToSquared(cam); if (t.isPlayer || d2 > 75 * 75) continue; if (d2 < md) { md = d2; mas = q; }
+      const q = F.tocados[i], t = q.t; if (w.time > q.hasta || (t.isVehicle && !t.alive)) { F.tocados.splice(i, 1); continue; } const c = t.dron ? t.c : t.pos, d2 = c.distanceToSquared(cam); if (t.isPlayer) {
+        if (t.vehicle || !t.alive) continue; const f = clamp01((q.hasta - w.time) / 0.6); w.bucle('fulmyo', CREPITA, 0.5 * f, null, 1.1); if (Math.random() < dt * 14 * f) w.luz(cam, LILA, 9, 0.07, 5, 1);
+        if (Math.random() < dt * 40 * f) { _a.set(r() * 0.55, r() * 0.38, -0.75).applyQuaternion(w.ctx.camera.quaternion).add(cam); w.destello(_a, { vel: _w.set(r() * 1.2, r() * 1.2 + 0.4, r() * 1.2), s: 0.014, s1: 0.004, vida: 0.22, k: 16, c: CELESTE, estira: 0.03, cae: 4, tile: TILE.STREAK, gira: false }); } continue;
+      }
+      if (d2 > 75 * 75) continue; if (d2 < md) { md = d2; mas = q; }
       const D = t.isVehicle && !t.dron ? t.def : null, sx = D ? D.hx * 1.1 : 0.27, sz = D ? D.hz * 1.05 : 0.27, alto = D ? D.hy * 2.1 : t.dron ? 0.5 : t.alive ? 1.75 : 0.5, y0 = t.dron ? -0.25 : 0.05, f = clamp01((q.hasta - w.time) / 0.6);
       if ((q.q -= dt) < 0) { q.q = 0.05 + Math.random() * 0.05; const cs = Math.cos(t.yaw ?? 0), sn = Math.sin(t.yaw ?? 0), pt = (o, u) => { const l = u ?? Math.floor(Math.random() * 4), x = (l === 0 ? 1 : l === 1 ? -1 : r()) * sx, z = (l === 2 ? 1 : l === 3 ? -1 : r()) * sz; o.set(x * cs + z * sn, y0 + Math.random() * alto, -x * sn + z * cs); return l; }; for (let j = 0; j < (D ? 9 : 3); j++) { const X = (q.x[j] ??= { a: new THREE.Vector3(), b: new THREE.Vector3(), v: true }), l = pt(X.a); pt(X.b, Math.random() < 0.7 ? l : undefined); if (D && X.a.distanceTo(X.b) > 2.6) X.b.lerp(X.a, 0.4); X.v = Math.random() < 0.45 + 0.45 * f; } }
       q.x.forEach((X, j) => { if (X.v) w.cinta(`fulmt${i}_${j}`, _a.copy(X.a).add(c), _b.copy(X.b).add(c), { ancho: D ? 0.17 : 0.055, color: 0xa4b0ff, brillo: 2, k: 0.8 + 1.1 * f, quiebra: D ? 0.2 : 0.1 }); });

@@ -28,10 +28,10 @@ const estado = (w) => { const I = (w._iman ??= { esp: null, balas: [], fierros: 
 /** Le arranca el arma: al bot lo deja sin tirar, al jugador le baja la mira un momento. */
 function desarma(w, E, t, p) {
   const I = estado(w); E.carga = Math.min(1, E.carga + 0.22); E.S.golpe = 0.5;
-  if (t.isPlayer) { w.weapons._fireTimer = Math.max(w.weapons._fireTimer ?? 0, 1.7); w.player.addKick?.(-0.3, r() * 0.14, r() * 0.2); w.player.addTrauma?.(0.5); w.note('¡Un imán te manotea el arma!', '', 'Salí de adelante'); w.suena('iman_fusil', null, true); }
+  if (t.isPlayer) { w.weapons._fireTimer = Math.max(w.weapons._fireTimer ?? 0, 1.7); if (t.esp) t.esp.cd = Math.max(t.esp.cd, 1.5); w.player.addKick?.(-0.3, r() * 0.14, r() * 0.2); w.player.addTrauma?.(0.5); w.note('¡Un imán te manotea el arma!', '', 'Salí de adelante'); w.suena('iman_fusil', null, true); }
   else { if (t.esp) t.aturT = Math.max(t.aturT ?? 0, w.time + 1.3); const X = I.sin.find((q) => q.s === t); if (X) X.hasta = w.time + SIN_ARMA; else I.sin.push({ s: t, hasta: w.time + SIN_ARMA, V: t.view }); t.burst = 0; t.view?.golpe?.(-E.mira.x, -E.mira.z, 1.3); w.suena('iman_fusil', p, false, { maxDist: 70 }); }
   if (E.mio) { w.audio.ui?.('hitmarker', 1); w.player.addTrauma?.(0.06); } if (w._silent || I.fierros.length > 9 || t.esp || !w.seMira(p, 90)) return;
-  const m = new THREE.Mesh(fusil(), w.vfactory.fierro); m.castShadow = true; m.position.copy(p); m.rotation.y = t.yaw; w.group.add(m); I.fierros.push({ m, E, v: new THREE.Vector3((w.rnd() - 0.5) * 2, 2.6 + w.rnd() * 1.4, (w.rnd() - 0.5) * 2), g: [r() * 9, r() * 9, r() * 9], t: 0 });
+  const m = new THREE.Mesh(fusil(), w.vfactory.fierro); m.castShadow = true; m.position.copy(p); m.rotation.y = t.yaw; w.group.add(m); I.fierros.push({ m, E, v: new THREE.Vector3(r(), 2.6 + Math.random() * 1.4, r()), g: [r() * 9, r() * 9, r() * 9], t: 0 });
 }
 
 function larga(w, E) {
@@ -90,17 +90,17 @@ export default {
 
   agarra(w, E) { Object.assign(E.S, { ag: 1.9, agv: 0, k: 0, golpe: 0, wx: 0, wz: 0, vx: 0, vz: 0, sin: new Map(), rayos: [], llena: false, t: 0 }); },
   guarda(w, E) { for (const o of [...(E.piezas.plato ?? []), ...(E.piezas.chatarra ?? []), ...(E.piezas.aguja ?? [])]) { o.rotation.copy(o.userData.r0); o.position.copy(o.userData.p0); o.scale.setScalar(1); o.visible = true; } },
-  ocupada: (E) => E.carga > 0.06 && E.gatillo,
+  ocupada: (E) => (E.carga > 0.06 && E.gatillo) || E.S.golpe > 0.3,      // que se vea la patada del último
 
   paso(w, E, dt, animate) {
     const S = E.S, s = E.who, on = E.gatillo && E.tiros > 0; S.k = damp(S.k, on ? 1 : 0, on ? 10 : 7, dt); S.rayos.length = 0; E.aviso = null;
-    if (E.aprieta && E.tiros > 0) { w.suena('iman_prende', E.boca, E.mio); S.golpe = 0.4; } if (E.suelta || (E.gatillo && E.tiros <= 0 && E.carga > 0)) { if (S.k > 0.3) w.suena('iman_apaga', E.boca, E.mio, { level: 0.7 }); larga(w, E); }
+    if (E.aprieta && E.tiros > 0) { w.suena('iman_prende', E.boca, E.mio); S.golpe = 0.4; S.vis = null; } if (E.suelta || (E.gatillo && E.tiros <= 0 && E.carga > 0)) { if (S.k > 0.3) w.suena('iman_apaga', E.boca, E.mio, { level: 0.7 }); if (E.mio && !E.enMano) { E.carga = 0; S.llena = false; } else larga(w, E); }      // si la guarda, la chatarra se cae
     S.golpe = damp(S.golpe, 0, 6, dt); if (on) this._chupa(w, E, dt);
     if (E.mio) { if (E.carga >= 1 && !S.llena) { S.llena = true; w.suena('iman_llena', null, true, { level: 0.8 }); } if (on) E.aviso = E.carga >= 1 ? 'Lleno: soltá' : E.tiros < 5 ? 'Queda poca batería' : null; }
     const P = E.pose, k = S.k * (0.5 + E.carga * 0.8); P.p[0] = Math.sin(E.t * 97) * 0.0016 * k; P.p[1] = Math.sin(E.t * 83) * 0.0018 * k - E.carga * 0.012; P.p[2] = damp(P.p[2], S.golpe * 0.05 - S.k * 0.02, 16, dt); P.r[0] = damp(P.r[0], S.golpe * 0.05 - E.carga * 0.035, 14, dt); P.r[2] = Math.sin(E.t * 61) * 0.003 * k;
   },
   _chupa(w, E, dt) {
-    const S = E.S, s = E.who; E.gasta(dt); let algo = false; if (E.tic(dt, 2.5, 'oye')) w.seOye(E, 50); else { s.tiroT = w.time; if (E.mio) w.weapons._sinceShot = 0; } if (E.tic(dt, 13, 'vib')) w.patea(E, { sube: r() * 0.0009, lado: r() * 0.0009, rola: r() * 0.004, golpe: 0.015 });
+    const S = E.S, s = E.who; E.gasta(dt); let algo = false; if (E.tic(dt, 2.5, 'oye')) w.seOye(E, 50); else { s.tiroT = w.time; if (E.mio) w.weapons._sinceShot = 0; } if (E.mio && E.tic(dt, 13, 'vib')) w.patea(E, { sube: r() * 0.0009, lado: r() * 0.0009, rola: r() * 0.004, golpe: 0.015 });
     if (S.k > 0.35 && E.tic(dt, 10, 'cono')) {
       S.vis = w.enCono(E.ojo, E.mira, LEJOS, GRADOS, E.team);
       for (const { t } of S.vis) if (!t.isVehicle && w.time > (S.sin.get(t) ?? 0)) { S.sin.set(t, w.time + (t.isPlayer ? 5 : SIN_ARMA + 1.2)); w.medio(t, _p); _p.y += 0.1; desarma(w, E, t, _p); algo = true; }
@@ -154,7 +154,7 @@ export default {
       s.cd = Math.max(s.cd, q); s.rocketCd = Math.max(s.rocketCd, q); s.nadeCd = Math.max(s.nadeCd, q); if (V && !s.esp) { V._sinArma = true; V.guardaE = X; }
     }
     for (let i = I.fierros.length - 1; i >= 0; i--) {
-      const F = I.fierros[i], E = F.E, p = F.m.position; F.t += dt; const vivo = E.who.esp === E && E.gatillo; if (vivo && !F.cae) { _d.copy(E.boca).sub(p); const l = _d.length(); F.m.scale.setScalar(clamp(l / 2.6, 0.3, 1)); if (l < 0.75 || F.t > 1.6) { if (l < 2) { E.S.golpe = 1; w.suena('iman_pega', E.boca, E.mio, { level: 0.8 }); if (w.seMira(p, 60)) w._chispas(p, E.mira, 6, 6); } F.m.removeFromParent(); I.fierros.splice(i, 1); continue; } F.v.lerp(_d.multiplyScalar((8 + F.t * 34) / l), 1 - Math.exp(-(2 + F.t * 16) * dt)); }
+      const F = I.fierros[i], E = F.E, p = F.m.position; F.t += dt; const vivo = E.who.esp === E && E.gatillo; if (vivo && !F.cae) { _d.copy(E.boca).sub(p); const l = _d.length(); F.m.scale.setScalar(E.mio ? clamp((l - 0.2) / 5, 0.1, 1) : clamp(l / 2.6, 0.3, 1)); if (l < 0.75 || F.t > 1.6) { if (l < 2) { E.S.golpe = 1; w.suena('iman_pega', E.boca, E.mio, { level: 0.8 }); if (w.seMira(p, 60)) w._chispas(p, E.mira, 6, 6); } F.m.removeFromParent(); I.fierros.splice(i, 1); continue; } F.v.lerp(_d.multiplyScalar((8 + F.t * 34) / l), 1 - Math.exp(-(2 + F.t * 16) * dt)); }
       else { F.cae = true; F.m.scale.setScalar(1); F.v.y -= 14 * dt; const y = w.world.floor(p.x, p.z) + 0.04; if (p.y < y + 0.02) { p.y = y; F.v.set(0, 0, 0); F.g = [0, 0, 0]; F.m.rotation.x = 0; F.m.rotation.z = 1.5; } if (F.t > 7) { F.m.removeFromParent(); I.fierros.splice(i, 1); continue; } }
       p.addScaledVector(F.v, dt); F.m.rotation.x += F.g[0] * dt; F.m.rotation.y += F.g[1] * dt; F.m.rotation.z += F.g[2] * dt;
     }

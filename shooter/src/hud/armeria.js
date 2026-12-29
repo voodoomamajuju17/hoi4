@@ -141,7 +141,7 @@ export const HUDARM = {
   /** Lo que se dice del arma especial o del dron: no se eligen, se encuentran. */
   _armCampo(t, que) {
     if (que === 'dron') { const D = DRONES[t]; return `<h2>${esc(D.n)}</h2><p class="rasgo"><b>Dron.</b> ${esc(D.d)}</p><p class="rasgo">Baja en un cajón con luz celeste, cada tanto y cerca de tu frente. ${Object.values(TAREA).map((q) => `<b>${q.n}:</b> ${q.d}.`).join(' ')} V le cambia la tarea; mantenida, lo manda adonde mirás.</p>`; }
-    const E = ESPECIAL[t]; return `<h2>${esc(E.n)}</h2><p class="rasgo"><b>Arma especial.</b> ${esc(E.d)} ${esc(E.como)}</p><p class="rasgo">Trae ${E.tiros} de ${esc(E.unidad)} y no se recarga. Baja en un cajón con luz ámbar, cerca del frente de cada bando, y es del primero que la agarra. El que la lleva la suelta al caer.</p>`;
+    const E = ESPECIAL[t]; return `<h2>${esc(E.n)}</h2><p class="rasgo"><b>Arma especial.</b> ${esc(E.d)} ${esc(E.como)}</p><p class="rasgo">Trae ${E.tiros} ${esc(E.unidad)} y no se recarga. Baja en un cajón con luz ámbar, cerca del frente de cada bando, y es del primero que la agarra. El que la lleva la suelta al caer.</p>`;
   },
   /** Cámara al cielo y el arma flotando en su lugar de la pantalla. */
   _armCuadro(raw) {

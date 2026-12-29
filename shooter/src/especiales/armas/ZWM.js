@@ -47,8 +47,9 @@ outgoingLight = lu * pa * 1.7; diffuseColor.a = clamp((.5 + .4 * sqrt(gr) + bo *
   };
   m.customProgramCacheKey = () => 'espejismo-luz'; return m;
 }
+const tira = (V) => { V.mesh.skeleton?.dispose(); V.mesh.material.dispose(); };
 function vista(w, team, cls) {
-  if (guarda.de !== w.esp) { for (const v of guarda) v.mesh.skeleton?.dispose(); guarda.length = 0; guarda.de = w.esp; } let V = null; for (let i = 0; i < guarda.length; i++) if (guarda[i].f === w.factory && guarda[i].team === team && guarda[i].cls === cls) { V = guarda.splice(i, 1)[0]; V.reset(); break; }
+  if (guarda.de !== w.esp) { for (const v of guarda) tira(v); guarda.length = 0; guarda.de = w.esp; } let V = null; for (let i = 0; i < guarda.length; i++) if (guarda[i].f === w.factory && guarda[i].team === team && guarda[i].cls === cls) { V = guarda.splice(i, 1)[0]; V.reset(); break; }
   if (!V) { V = w.factory.make(team, cls); const m = luzDe(V.mesh.material.map); V.mesh.material = m; V.mesh.name = 'espejismo'; V.mesh.castShadow = V.mesh.receiveShadow = false; V.mesh.userData.owNoShadow = V.mesh.userData.owNoPrepass = true; V.mesh.renderOrder = 3; }
   w.group.add(V.mesh); return V;
 }
@@ -71,7 +72,7 @@ class Figura {
   apaga() { this.fin(false); }
   huerfano() {}
   quita() {
-    if (this._fuera) return; this._fuera = true; this.alive = false; this.w.phys.removeCollider(this.collider); const V = this.V; if (V) { V.mesh.removeFromParent(); if (guarda.length < 12 && guarda.de === this.w.esp) guarda.push(V); else V.mesh.skeleton?.dispose(); this.V = null; }
+    if (this._fuera) return; this._fuera = true; this.alive = false; this.w.phys.removeCollider(this.collider); const V = this.V; if (V) { V.mesh.removeFromParent(); if (guarda.length < 12 && guarda.de === this.w.esp) guarda.push(V); else tira(V); this.V = null; }
     const L = this.w.drones, i = L.indexOf(this); if (i >= 0) L.splice(i, 1);
   }
   /** Se deshace sola: polvo dorado que sube. */
@@ -86,7 +87,7 @@ class Figura {
     if (by && by.team !== team && by.alive) { by.spotted = Math.max(by.spotted ?? 0, w.time + 8); if (by.isBot && !by.vehicle && by.pos.distanceToSquared(c) < 2025) { by.supr = Math.min(1, (by.supr ?? 0) + 0.3); w.aturde(by, 1.1); } if (by.isPlayer && !by.vehicle) ciega(w, c, 0.55, 40, 0.7); }
     w.porEnemigo(team, (t, m) => {
       const d = m.distanceTo(c); if (d > CIEGA || t === this) return; if (!w.seVen(c, m)) return;
-      let k = 1; if (t.isPlayer) { if (w.time - (w._luzYo ?? -9) < 2.5) k = 0.35; else w._luzYo = w.time; ciega(w, c, 1, 8, 1.8); }      // la segunda seguida ya no agarra desprevenido
+      let k = 1; if (t.isPlayer) { if (w._luzDe === w.esp && w.time - w._luzYo < 2.5) k = 0.35; else { w._luzYo = w.time; w._luzDe = w.esp; } ciega(w, c, 1, 8, 1.8); }      // la segunda seguida ya no agarra desprevenido
       if (k === 1) w.aturde(t, 1.8 * (d < RADIO ? 1 : 0.75)); if (t.isBot) { t.spotted = Math.max(t.spotted ?? 0, w.time + 4); t.supr = 1; }
       if (d < RADIO) w.lastima(yo, t, DANO * sk * k * (t.isVehicle ? 1.3 : 1) * lerp(1, 0.55, clamp01(d / RADIO)), N, { tipo: 'onda', punto: c, callado: true });
     });
@@ -133,7 +134,7 @@ class Figura {
 /** El destello en la cara del que juega: tapa la pantalla y se va. */
 function ciega(w, p, k, lejos, dura) {
   if (w._silent || !w.me.alive || w.time < w.me.safeUntil) return; const C = w.ctx.camera, d = _v.copy(p).sub(C.position).length(); _w.set(0, 0, -1).applyQuaternion(C.quaternion); const f = clamp01(0.45 + 0.75 * _v.normalize().dot(_w)) * clamp01(1.25 - d / lejos) * k; if (f < 0.05) return;
-  const B = (w._blanco ??= { k: 0, dura: 1 }); if (f >= B.k) { B.k = f; B.dura = dura; }
+  const B = (w._blanco ??= { k: 0, dura: 1 }); w._blancoDe = w.esp; if (f >= B.k) { B.k = f; B.dura = dura; }
 }
 
 /* ------------------------------------------------------------ engaños */
@@ -164,10 +165,11 @@ export default {
       if (vivas(w, s) + 4 > MAX) { if (E.mio) { w.suena('dryfire', null, true); S.av = 1.2; } }
       else { S.abre = ABRE + 0.62; S.listo = false; w.suena('espejo_abre', s.pos, E.mio, { level: 0.8, maxDist: 30 }); }
     }
+    if (S.abre > 0 && !S.listo && !E.enMano) S.abre = 0;      // la guardó o cayó antes de que se abriera: no salió nada
     if (S.abre > 0) { const antes = S.abre; S.abre -= dt; if (!S.listo && antes > 0.62 && S.abre <= 0.62) { S.listo = true; this.larga(w, E, animate); } if (S.abre <= 0) { w.suena('espejo_cierra', s.pos, E.mio, { level: 0.6, maxDist: 25 }); S.toca = false; } }
     if (E.cd <= 0 && S.toca === false) { S.toca = true; if (E.mio && E.tiros > 0) w.suena('espejo_lista', null, true, { level: 0.5 }); }
     // quieto y con figuras en pie, no lo ven de lejos
-    const v = E.mio ? w.player.movement.velocity : s.vel, quieto = S.n > 0 && Math.hypot(v.x, v.z) < 0.9 && !s.vehicle; S.velo = clamp01((S.velo ?? 0) + (quieto ? dt * 2.2 : -dt * 4)); if (S.velo > 0.5) { s.velado = w.time + 0.2; if (!(s.spotted > w.time)) for (const q of w.soldiers) if (q.isBot && q.alive && q.team !== E.team && q.target === s && !q.vehicle && q.pos.distanceToSquared(s.pos) > 100) { q.target = null; q.seenT = 0; q.lostT = 9; } }
+    const v = E.mio ? w.player.movement.velocity : s.vel, quieto = S.n > 0 && Math.hypot(v.x, v.z) < 0.9 && !s.vehicle && !(w.time - (s.tiroT ?? -9) < 1.5); S.velo = clamp01((S.velo ?? 0) + (quieto ? dt * 2.2 : -dt * 4)); if (S.velo > 0.5) { s.velado = w.time + 0.2; if (!(s.spotted > w.time)) for (const q of w.soldiers) if (q.isBot && q.alive && q.team !== E.team && q.target === s && !q.vehicle && q.pos.distanceToSquared(s.pos) > 100) { q.target = null; q.seenT = 0; q.lostT = 9; } }
     if (S.n && E.tic(dt, 4, 'tan')) tanques(w); if (!E.mio) return; S.av = Math.max(0, (S.av ?? 0) - dt);
     E.sub = S.velo > 0.5 ? 'casi no te ven' : S.n ? S.n + (S.n > 1 ? ' figuras' : ' figura') : null; E.aviso = S.av > 0 ? 'Todavía quedan muchas en pie' : ''; E.calor = 0;
   },
@@ -185,7 +187,7 @@ export default {
   /** Lo que sigue aunque el arma ya no esté en ninguna mano: la torre que se va atrás de una figura y el destello en la cara. */
   siempre(w, dt, animate) {
     if (w.drones.length || w._luzV) { siguen(w); w._luzV = w.vehicles.some((v) => v._luzT); } if (!animate) return; uT.value = w.time % 1000;
-    const B = w._blanco; if (B?.k > 0) { B.k = w.me.alive ? Math.max(0, B.k - dt / B.dura) : 0; const e = document.getElementById('ciega'); if (e) e.style.opacity = B.k > 0 ? Math.min(1, B.k * 1.5).toFixed(3) : ''; }
+    const B = w._blanco; if (B && w._blancoDe !== w.esp) { w._blancoDe = w.esp; if (B.k > 0) B.k = 1e-6; } if (B?.k > 0) { B.k = w.me.alive ? Math.max(0, B.k - dt / B.dura) : 0; const e = document.getElementById('ciega'); if (e) e.style.opacity = B.k > 0 ? Math.min(1, B.k * 1.5).toFixed(3) : ''; }
   },
 
   vista(w, E, dt, P) {

@@ -10,7 +10,7 @@ const CHORRO = { ruido: [{ tipo: 'lowpass', f: 620, q: 0.6, g: 0.75 }, { tipo: '
 const BRASA = { ruido: { tipo: 'bandpass', f: 3100, q: 1.2, g: 0.1 }, am: { f: 29, k: 0.6 } };
 
 export default {
-  n: N, d: 'Escupe savia prendida: quema al que toca y deja el piso ardiendo.', como: 'Mantené el gatillo. Apuntando, el chorro es más fino y llega más lejos.', tiros: 300, unidad: 'savia',
+  n: N, d: 'Escupe savia prendida: quema al que toca y deja el piso ardiendo.', como: 'Mantené el gatillo. Apuntando, el chorro es más fino y llega más lejos.', tiros: 300, unidad: 'de savia',
   def: { vel: 0.9, adsFov: 0.88, recoil: { kickBack: 0.006, kickUp: 0.002, roll: 0.01, pitch: 0.001 } },
   mira: { tipo: 'chorro', grados: 9, lejos: 14 },
   bot: { de: 0, a: 12.5, busca: 30, veh: 1, error: 0.05, sosten: [1.6, 3], pausa: [0.2, 0.5], quiere: (w, E, T) => !T.isVehicle || !T.pesado || T.hp < T.def.hp * 0.4 },

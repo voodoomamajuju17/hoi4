@@ -47,7 +47,7 @@ function lanza(w, E, o, dir, n, off) {
   const f = COMBO ** n, c = { E, who: E.who, team: E.team, mio: E.mio, id: E.id + 'c' + ((E.S.nc = (E.S.nc ?? 0) + 1) % 8), p: o.clone(), d: dir.clone(), off: off?.clone() ?? null, v: VEL * f, k: f, n, fase: 'va', rec: 0, t: 0, q: 0, reb: 0, ida: new Set(), vta: new Set(), hu: [o.clone()], cola: [], giro: 0, tq: 0, g: w._silent ? null : arma(w), sk: E.mio ? 1 : w.niveles[E.team].dmg, lim: LEJOS, z: 0, lz: 0 };
   discos(w).push(c); return c;
 }
-const mano = (w, c, out) => { const s = c.who; if (c.E.who === s && s.esp === c.E) return out.copy(c.E.boca); return out.set(s.pos.x, s.pos.y + 1.2, s.pos.z); };
+const mano = (w, c, out) => { const s = c.who; if (c.E.who === s && s.esp === c.E && (c.E.enMano || !c.E.mio)) return out.copy(c.E.boca); return out.set(s.pos.x, s.pos.y + 1.2, s.pos.z); };
 function chispas(w, p, dx, dy, dz, k, c = ORO) { if (!w.seMira(p, 80)) return; for (let i = 0; i < k; i++) w.destello(p, { vel: _a.set(dx * 6 + r() * 4, dy * 6 + 1 + r() * 3.5, dz * 6 + r() * 4), s: 0.05, k: 26, vida: 0.18 + Math.random() * 0.3, cae: 11, c, c1: MAG, tile: TILE.STREAK, estira: 0.05, gira: false }); }
 
 /** Todo lo que el disco cruza entre dos posiciones. */
@@ -74,7 +74,7 @@ function avanza(w, c, l, animate, vuelta, fantasma) {
 }
 
 function muerde(w, c, v, animate) {
-  c.fase = 'muerde'; c.q = 0; c.v0 = v; c.tq = 0; c.vuelta = c.ida.has(v); c.ida.add(v); c.vta.add(v); const y = -v.yaw, s = Math.sin(y), k = Math.cos(y), dx = c.p.x - v.pos.x, dz = c.p.z - v.pos.z; c.loc = [dx * k + dz * s, c.p.y - v.pos.y, -dx * s + dz * k]; c.dm = c.d.clone(); c.rueda = false; w.suena('chakra_muerde', c.p, false, { level: 1.1, maxDist: 110 }); if (c.mio) w.ctx.events.emit('war:hit', { vehicle: true });
+  c.fase = 'muerde'; c.q = 0; c.v0 = v; c.tq = 0; c.ida.add(v); c.vta.add(v); const y = -v.yaw, s = Math.sin(y), k = Math.cos(y), dx = c.p.x - v.pos.x, dz = c.p.z - v.pos.z; c.loc = [dx * k + dz * s, c.p.y - v.pos.y, -dx * s + dz * k]; c.dm = c.d.clone(); c.rueda = false; w.suena('chakra_muerde', c.p, false, { level: 1.1, maxDist: 110 }); if (c.mio) w.ctx.events.emit('war:hit', { vehicle: true });
 }
 function pega(w, c, dt, animate) {
   const v = c.v0; c.q += dt; if (!v.alive || c.q > MUERDE) { c.fase = 'vuelve'; c.v = VEL * c.k * 0.8; c.d.copy(c.dm).multiplyScalar(-1); c.d.y += 0.25; c.d.normalize(); return; }
@@ -89,7 +89,7 @@ function pega(w, c, dt, animate) {
 
 /** Llegó a la mano. */
 function ataja(w, c, animate) {
-  const E = c.E, S = E.S; c.fuera = true; saca(c); if (S.disco === c) S.disco = null; if (c.who.esp !== E) return; E.cd = Math.max(E.cd, 0.1); S.vent = VENT; S.n = c.n; S.golpe = 1; S.gd = 60 * c.k; w.suena('chakra_ataja', c.who.pos, E.mio, { level: 0.9, maxDist: 40 }); w.patea(E, { sube: 0.006, lado: r() * 0.003, rola: 0.02, golpe: 0.3, sacude: 0.06 }); if (animate) chispas(w, E.boca, E.dir.x, 0.4, E.dir.z, 10);
+  const E = c.E, S = E.S; c.fuera = true; saca(c); if (S.disco === c) S.disco = null; if (c.who.esp !== E) return; E.cd = Math.max(E.cd, 0.1); S.vent = VENT; S.n = c.n; S.golpe = 1; S.gd = 60 * c.k; w.suena('chakra_ataja', c.who.pos, E.mio, { level: 0.9, maxDist: 40 }); if (E.enMano) w.patea(E, { sube: 0.006, lado: r() * 0.003, rola: 0.02, golpe: 0.3, sacude: 0.06 }); if (animate) chispas(w, E.enMano ? E.boca : c.p, E.dir.x, 0.4, E.dir.z, 10);
 }
 function cae(w, c) { c.fase = 'cae'; c.q = 0; c.y = 0; c.d.y = 0; c.v = Math.min(c.v, 5); if (c.E.S.disco === c) c.E.S.disco = null; }
 
@@ -129,7 +129,7 @@ function pinta(w, c, dt) {
   g.position.copy(c.p); if (c.off) g.position.addScaledVector(c.off, Math.max(0, 1 - c.rec / 7) * (c.fase === 'va' ? 1 : 0)); g.scale.setScalar(clamp(l / 20, 1, 2.1)); g.userData.gira.rotation.y = c.giro;
   // apenas ladeado para el lado que mira la cámara: así se lee como disco y no como raya
   const a = cae ? (c.y === null ? 0.05 : Math.sin(c.q * 14) * 0.6) : 0.2 + 0.05 * Math.sin(c.t * 21); _a.copy(cam).sub(c.p).setY(0).normalize(); _b.crossVectors(ARRIBA, _a); g.quaternion.copy(_q2.setFromAxisAngle(_b, a)); const aro = g.userData.aro; aro.visible = !cae || c.q < 0.6; aro.scale.setScalar((c.fase === 'queda' ? 2.2 + 0.2 * Math.sin(c.t * 40) : 1) * (1 + c.n * 0.14)); const H = g.userData.halo; H.visible = !cae; H.quaternion.copy(g.quaternion).invert().multiply(w.ctx.camera.quaternion); H.scale.setScalar((0.42 + clamp01(l / 40) * 0.55) * (1 + 0.12 * Math.sin(c.t * 50)) * (1 + c.n * 0.25)); if (cae) return;
-  const P = g.position, C = c.cola; if (c.fase === 'va' || c.fase === 'vuelve') { C.unshift(P.clone()); if (C.length > COLA) C.pop(); } else if (C.length) C.pop(); const cola = C.length;
+  const P = g.position, C = c.cola; if (c.fase === 'va' || c.fase === 'vuelve') { const q = C.length >= COLA ? C.pop() : new THREE.Vector3(); C.unshift(q.copy(P)); } else if (C.length) C.pop(); const cola = C.length;
   for (let i = 0; i < cola - 1; i++) { const k = 1 - i / COLA; w.cinta(c.id + 'm' + i, C[i], C[i + 1], { ancho: 0.62 * k * (1 + c.n * 0.15), color: 0xff2f9a, brillo: 2, k: 0.95 * k * k }); if (i < 5) w.cinta(c.id + 'o' + i, C[i], C[i + 1], { ancho: 0.26 * k, color: 0xffb040, brillo: 2.4, k: k * k }); }
   if (Math.random() < dt * (c.fase === 'queda' ? 60 : 38)) { const h = Math.random() * 6.28, q = 0.24; w.destello(_a.set(P.x + Math.cos(h) * q, P.y, P.z + Math.sin(h) * q), { vel: _b.set(-Math.sin(h) * 7, 0.6 + r(), Math.cos(h) * 7), s: 0.045, k: 20, vida: 0.24, cae: 7, c: Math.random() < 0.5 ? ORO : MAG, c1: MAG, tile: TILE.STREAK, estira: 0.05, gira: false }); }
   if ((c.lz -= dt) < 0 && c.fase !== 'muerde') { c.lz = 0.1; w.luz(P, [1, 0.42, 0.6], 15, 0.16, 6, 0); if (c.fase === 'queda' && Math.random() < 0.5) w.destello(P, { s: 0.3, s1: 2.6, vida: 0.3, k: 1.6, c: MAG, c1: MAG, tile: TILE.RING }); }

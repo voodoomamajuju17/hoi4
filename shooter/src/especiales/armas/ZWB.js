@@ -9,7 +9,7 @@ import { FACCIONES } from '../../facciones/index.js';
  */
 const N = 'Dona Fátima', LARGO = 2.3, CONO = 35, PASO = 0.047, V_TIRON = 15.5, r = () => (Math.random() - 0.5) * 2;
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _p = new THREE.Vector3(), _n = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion();
-const BOOM = new Set(['Mina', 'Carga adhesiva', 'Granada', 'Cañón', 'Cohete', 'Explosión', 'Vehículo', 'Artillería', 'Andanada naval', 'Bomba', 'Misil', 'Atropello', 'Munición incendiaria']);
+const BOOM = new Set(['Mina', 'Carga adhesiva', 'Granada', 'Cañón', 'Cohete', 'Explosión', 'Vehículo', 'Artillería', 'Andanada naval', 'Bomba', 'Misil', 'Atropello', 'Munición incendiaria', 'Nyati', 'Lanzaenjambre Asamblea', 'Ariete Pojia', 'Cañón del Desolador']);
 // dos tiempos: el trémolo cuadrado es cada explosión del cilindro; con `f` bajo se oye el pop-pop del ralentí, con `f` en 1 es un grito
 const MOTOR = { osc: [{ t: 'sawtooth', f: 176, g: 0.17 }, { t: 'square', f: 88, g: 0.11 }, { t: 'sawtooth', f: 353, g: 0.055 }], lp: 2100, ruido: [{ tipo: 'bandpass', f: 940, q: 0.8, g: 0.16 }, { tipo: 'bandpass', f: 3900, q: 0.6, g: 0.07 }], am: { f: 44, k: 0.62, t: 'square' } };
 const CADENA = { ruido: [{ tipo: 'bandpass', f: 4300, q: 1.3, g: 0.2 }, { tipo: 'bandpass', f: 2150, q: 3, g: 0.14 }], am: { f: 61, k: 0.4 } };
@@ -104,7 +104,7 @@ export default {
     Object.assign(E.S, { k: 0, on: false, ap: 0, dos: false, tT: 0, tcd: 0.4, tb: null, tx: 0, tz: 0, L: [], caja: [], v: null, vt: 0, av: -9, carne: 0, chapa: 0, jalon: 0, av2: 0, fase: 0, ruge: 0, cerca: 99, rumbo: { x: 0, z: 0 }, presa: null, presaT: 9, vuelta: null, tapaT: 0, fin: 0, marca: { p: new THREE.Vector3(), k: 0, n: 'Oruga', r: 30 } });
     w.suena('fatima_saca', E.boca.lengthSq() ? E.boca : E.who.pos, E.mio, { level: 0.9 });
   },
-  guarda(w, E) { const L = E.S.luz; if (L) { L.m.removeFromParent(); L.m.material.dispose(); E.S.luz = null; } E.marcas = null; E.carga = 0; if (E.tiros <= 0) w.suena('fatima_seca', E.who.pos, E.mio, { level: 0.9 }); },
+  guarda(w, E) { const L = E.S.luz; if (L) { L.m.removeFromParent(); L.m.material.dispose(); E.S.luz = null; } for (const o of E.piezas.cadena ?? []) o.position.z = o.userData.p0.z; E.marcas = null; E.carga = 0; if (E.tiros <= 0) w.suena('fatima_seca', E.who.pos, E.mio, { level: 0.9 }); },
 
   paso(w, E, dt, animate) {
     const S = E.S, bot = !E.mio; if (!S.L) return; S.ap = E.gatillo ? 0.12 : S.ap - dt; if (!E.enMano) S.ap = 0;                    // el bot suelta el gatillo un instante cuando pega un culatazo: el motor no se entera
@@ -113,6 +113,7 @@ export default {
     S.k += clamp((on ? 1 : ronca) - S.k, -1.7 * dt, 2.1 * dt); S.tcd = Math.max(0, S.tcd - dt); E.carga = S.tcd > 0 ? 1 - S.tcd / 2.5 : 0;
 
     /* tirón */
+    if (!E.enMano) S.tT = 0;
     if (S.tT > 0) arrastra(w, E, S, dt);
     else if (S.tcd <= 0 && E.enMano && E.tiros > 0 && (dos || arranca || (bot && on))) {
       const C = w.enCono(E.ojo, E.mira, 6, 15, E.team, { solo: bot ? (t) => t === E.blanco : aPie })[0], T = C && C.d > 2.6 ? C.t : null; if (dos ? !C || T : T) embiste(w, E, S, T); else if (dos) embiste(w, E, S, C.t);

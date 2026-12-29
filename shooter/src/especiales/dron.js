@@ -25,8 +25,8 @@ const PAJARO = { ruido: { tipo: 'bandpass', f: 520, q: 0.6, g: 0.09 }, am: { f: 
 export const DRONES = {
   EFE: { n: 'Torito', d: 'Se cura solo si pasan unos segundos sin que le peguen: hay que bajarlo de una vez.', hp: 105, vel: 11, ve: 38, alto: 5, dano: 9, cura: 9, bambolea: 1, ala: { f: 0.35, a: 0.12 }, velo: { f: 27, a: 0.75 }, son: INSECTO },
   ASC: { n: 'Relé', d: 'Son tres: hay que bajarlos de a uno, y mientras quede uno sigue trabajando.', hp: 150, vel: 12, ve: 38, alto: 6, dano: 9, tres: true, recto: true, son: ROTOR(310, 0.035) },
-  NRE: { n: 'Umbo', d: 'De frente ataja balas: cuidando, se para entre vos y el que te tira. El más lento.', hp: 130, vel: 7.5, ve: 32, alto: 3.2, dano: 9, escudo: true, son: ROTOR(74, 0.08) },
-  FCU: { n: 'Cadete', d: 'El más rápido, y el que tira más seguido. Si le pegás, dura poco.', hp: 72, vel: 18, ve: 38, alto: 5.5, dano: 8, cad: 1.6, inclina: 1.9, son: ROTOR(240, 0.045) },
+  NRE: { n: 'Umbo', ojo0: -0.44, d: 'De frente ataja balas: cuidando, se para entre vos y el que te tira. El más lento.', hp: 130, vel: 7.5, ve: 32, alto: 3.2, dano: 9, escudo: true, son: ROTOR(74, 0.08) },
+  FCU: { n: 'Cadete', d: 'El más rápido, y el que tira más seguido. Si le pegás, dura poco.', hp: 72, vel: 18, ve: 38, alto: 5.5, dano: 7, cad: 1.6, inclina: 1.9, son: ROTOR(240, 0.045) },
   NAS: { n: 'Cóndor de montaña', d: 'Vuela alto y no hace ruido: descubre enemigos mucho más lejos.', hp: 90, vel: 12, ve: 60, alto: 15, dano: 9, ave: true, callado: 0.5, ala: { f: 0.8, a: 0.16, q: 0.75 }, son: null },
   SHD: { n: 'Tongxin', d: 'Lo que marca queda marcado mucho más tiempo, y lo sabe todo el bando.', hp: 110, vel: 9.5, ve: 46, alto: 7, dano: 8, dura: 5, recto: true, son: ROTOR(128, 0.06) },
   HSN: { n: 'Pardela', d: 'Nunca se queda quieta: cuesta pegarle. Cada tanto te trae munición.', hp: 85, vel: 16, ve: 40, alto: 7, dano: 9, ave: true, gira: 7, trae: 22, ala: { f: 1.1, a: 0.12, q: 0.8 }, son: PAJARO },
@@ -35,9 +35,9 @@ export const DRONES = {
   ZAL: { n: 'Frailecillo', d: 'Madera, latón y cuerda: aguanta mucho y no lo apagan los pulsos. Lento, y se lo oye venir.', hp: 170, vel: 8, ve: 34, alto: 5, dano: 10, cuerda: true, bambolea: 1.3, ruidoso: 1.35, eje: 'z', ala: { f: 1.6, a: 0.25 }, son: { osc: [{ t: 'square', f: 46, g: 0.09 }], lp: 420, ruido: { tipo: 'highpass', f: 3800, q: 0.4, g: 0.05 }, am: { f: 9, k: 0.95, t: 'square' } } },
   ZAN: { n: 'El Ventilador', d: 'Un motor de aspiradora y un ventilador de techo: aguanta el doble que los otros.', hp: 210, vel: 9, ve: 34, alto: 5, dano: 9, bambolea: 1.8, humea: true, ruidoso: 1.25, son: { ruido: { tipo: 'bandpass', f: 780, q: 1.1, g: 0.2 }, osc: [{ t: 'sawtooth', f: 118, g: 0.06 }], lp: 800, am: { f: 7.5, k: 0.5 } } },
   ZWB: { n: 'Carapanã', d: 'El más callado: el enemigo recién lo descubre cuando lo tiene encima. Pica con veneno.', hp: 80, vel: 13, ve: 34, alto: 3.4, dano: 6, callado: 0.28, veneno: true, bambolea: 0.8, nervio: true, son: { osc: [{ t: 'triangle', f: 640, g: 0.03 }, { t: 'triangle', f: 655, g: 0.03 }], lp: 1600, am: { f: 6, k: 0.6 } } },
-  ZWE: { n: 'Igrushka', d: 'No tira tiros: se le pone arriba al enemigo y le suelta una granada. Tarda en cargar otra.', hp: 75, vel: 12.5, ve: 34, alto: 6.5, dano: 0, granada: 11, bambolea: 1.2, nervio: true, son: ROTOR(270, 0.05) },
-  ZWM: { n: 'Sacre', d: 'Un halcón: gira muy alto y se tira en picada sobre el que marca.', hp: 90, vel: 15, ve: 52, alto: 13, dano: 0, pica: 48, ave: true, gira: 8, callado: 0.7, ala: { f: 1.4, a: 0.3, q: 0.7 }, son: PAJARO },
-  ZWI: { n: 'Nazar', d: 'El que mejor cuida: los enemigos que lo ven le tiran primero a él.', hp: 175, vel: 9, ve: 34, alto: 4, dano: 8, llama: 0.45, son: { ...ROTOR(150, 0.05), am: { f: 5, k: 0.35 } } },
+  ZWE: { n: 'Igrushka', d: 'No tira tiros: se le pone arriba al enemigo y le suelta una granada. Tarda en cargar otra.', hp: 75, vel: 12.5, ve: 34, alto: 6.5, dano: 0, granada: 8.5, bambolea: 1.2, nervio: true, son: ROTOR(270, 0.05) },
+  ZWM: { n: 'Sacre', d: 'Un halcón: gira muy alto y se tira en picada sobre el que marca.', hp: 90, vel: 15, ve: 52, alto: 13, dano: 0, pica: 42, ave: true, gira: 8, callado: 0.7, ala: { f: 1.4, a: 0.3, q: 0.7 }, son: PAJARO },
+  ZWI: { n: 'Nazar', d: 'El que mejor cuida: los enemigos que lo ven le tiran primero a él.', hp: 175, vel: 9, ve: 34, alto: 4, dano: 10, llama: 0.45, son: { ...ROTOR(150, 0.05), am: { f: 5, k: 0.35 } } },
 };
 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion(), ABAJO = new THREE.Vector3(0, -1, 0), ARRIBA = new THREE.Vector3(0, 1, 0);
@@ -153,7 +153,7 @@ export class Dron {
     const fx = -Math.sin(o.yaw), fz = -Math.cos(o.yaw); let alto = dentro ? Math.min(2.7, R.alto) : R.alto, vuelta = R.gira ?? (R.ave ? 6 : 0), T = this.T ?? this.va;
     if (O?.p && !O.t) { M.copy(O.p); const l = this.modo === 'cuidar' ? 2 : 4; if (!vuelta) { M.x += Math.cos(this.giro) * l; M.z += Math.sin(this.giro) * l; } }
     else if (T && (this.modo === 'atacar' || O?.t)) {
-      const d = R.granada && this.listo <= 0 ? 0 : 9; w.medio(T, _v); _d.copy(this.c).sub(_v); _d.y = 0; const l = _d.length() || 1; M.copy(_v); if (d) { const a = Math.atan2(_d.z, _d.x) + 0.25 * Math.sin(this.giro * 1.3); M.x += Math.cos(a) * d; M.z += Math.sin(a) * d; } alto = dentro ? alto : R.granada && this.listo <= 0 ? 6.5 : Math.min(alto, 6); if (!R.ave) vuelta = 0; else if (d) vuelta = 5;
+      const d = R.granada && this.listo <= 0 ? 0 : 9; w.medio(T, _v); if (R.granada && !d && T.vel) { _v.x += T.vel.x * 0.85; _v.z += T.vel.z * 0.85; } _d.copy(this.c).sub(_v); _d.y = 0; const l = _d.length() || 1; M.copy(_v); if (d) { const a = Math.atan2(_d.z, _d.x) + 0.25 * Math.sin(this.giro * 1.3); M.x += Math.cos(a) * d; M.z += Math.sin(a) * d; } alto = dentro ? alto : R.granada && this.listo <= 0 ? 6.5 : Math.min(alto, 6); if (!R.ave) vuelta = 0; else if (d) vuelta = 5;
       // no se va a perseguir a nadie lejos del dueño, salvo orden
       const lx = M.x - o.pos.x, lz = M.z - o.pos.z, ld = Math.hypot(lx, lz); if (!O?.t && ld > 42) { M.x = o.pos.x + (lx / ld) * 42; M.z = o.pos.z + (lz / ld) * 42; } this.lejos = l;
     } else if (this.modo === 'explorar') {
@@ -191,7 +191,7 @@ export class Dron {
     const w = this.w, R = this.R, T = this.T, o = this.dueno;
     if (this.modo === 'cuidar') this._ataja();
     if (!T?.alive) { this.mira = 0; return; } if (this.modo === 'explorar' && !this.orden?.t) return;
-    if (R.granada) { if (this.listo <= 0 && Math.hypot(T.pos.x - this.c.x, T.pos.z - this.c.z) < 1.6 && this.c.y > T.pos.y + 1.5) { this.listo = R.granada; w.launch({ kind: 'granada', pos: _v.copy(this.c).setY(this.c.y - 0.35), dir: _w.set(0, -1, 0), speed: 2, dmg: 105, r: 5.5, team: this.team, owner: o, from: this, grav: 14, fuse: 1.15, inherit: this.vel, how: R.n }); } return; }
+    if (R.granada) { const tv = T.vel ?? _a.set(0, 0, 0); if (this.listo <= 0 && Math.hypot(T.pos.x + tv.x * 0.85 - this.c.x - this.vel.x * 0.4, T.pos.z + tv.z * 0.85 - this.c.z - this.vel.z * 0.4) < 1.7 && this.c.y > T.pos.y + 1.5) { this.listo = R.granada; w.launch({ kind: 'granada', pos: _v.copy(this.c).setY(this.c.y - 0.35), dir: _w.set(0, -1, 0), speed: 2, dmg: 105, r: 5.5, team: this.team, owner: o, from: this, grav: 14, fuse: 1.15, inherit: this.vel, how: R.n }); } return; }
     if (R.pica) { if (this.listo <= 0 && !this.picada && !T.isVehicle && this.c.distanceTo(T.pos) < 32) { this.picada = { T, t: 0 }; if (w.seMira(this.c, 60)) w.suena('halcon', this.c, false, { maxDist: 70 }); } return; }
     if ((this.mira += dt) < 0.55 || this.cd > 0) return; const al = T.isVehicle && !T.dron && T.pesado; if (al && !this.orden) return;
     if (this.raf <= 0) this.raf = R.tres ? 6 : 4; this.raf--; const k = R.cad ?? 1; this.cd = this.raf > 0 ? 0.1 / k : (1.15 + w.rnd() * 0.35) / k; w.medio(T, _v); const sk = w.niveles[this.team], e = (o.isPlayer ? 0.02 : 0.014 + sk.sigma * 0.55) * (R.tres ? 1.1 : 1);
@@ -211,7 +211,7 @@ export class Dron {
   /** Picada del halcón. */
   _cae(dt) {
     const K = this.picada, w = this.w, T = K.T; K.t += dt; if (!T.alive || K.t > 2.6 || T.vehicle) { this.picada = null; this.listo = 3; return; } w.medio(T, _v); _d.copy(_v).sub(this.c); const l = _d.length(); _d.multiplyScalar(1 / (l || 1)); this.vel.lerp(_d.multiplyScalar(27), 1 - Math.exp(-6 * dt)); this.speed = 20; this.yaw = Math.atan2(-this.vel.x, -this.vel.z);
-    if (l < 1.3) { w.lastima(this.dueno, T, this.R.pica * (this.dueno.isPlayer ? 1 : w.niveles[this.team].dmg), this.R.n, { punto: this.c }); w.aturde(T, 1.1); this.vel.set(-this.vel.x * 0.25, 9, -this.vel.z * 0.25); this.picada = null; this.listo = 6.5; w.suena('knife', this.c, false, { maxDist: 40 }); }
+    if (l < 1.3) { w.lastima(this.dueno, T, this.R.pica * (this.dueno.isPlayer ? 1 : w.niveles[this.team].dmg), this.R.n, { punto: this.c }); w.aturde(T, 1.1); this.vel.set(-this.vel.x * 0.25, 9, -this.vel.z * 0.25); this.picada = null; this.listo = 7.5; w.suena('knife', this.c, false, { maxDist: 40 }); }
   }
   /** Lo que hace además. */
   _oficio(dt, o) {
@@ -233,7 +233,7 @@ export class Dron {
       o.userData.detalle(l); const P = o.userData.piezas;
       if (P.helice) P.helice.forEach((h, i) => { const a = f * 52 * (i % 2 ? -1 : 1); if (R.eje === 'z') h.rotation.z = h.userData.r0.z + a; else h.rotation.y = h.userData.r0.y + a; });
       const bate = (L, q, ph) => { if (!L || !q) return; const pl = q.q ? clamp(Math.sin(f * 0.9 + this.giro) * 3 + (q.q > 0.5 ? -1 : 1) + (this.vel.y > 1 ? 3 : 0), 0, 1) : 1, a = Math.sin(f * q.f * 6.283 + ph) * q.a * pl; for (const h of L) h.rotation.z = h.userData.r0.z + (h.scale.x < 0 ? -a : a) - (this.picada ? (h.scale.x < 0 ? -0.7 : 0.7) : 0); };
-      bate(P.ala, R.ala, 0); bate(P.velo, R.velo, 0); if (P.ojo) { const T = this.T; for (const h of P.ojo) h.rotation.x = damp(h.rotation.x, T ? clamp(Math.atan2(T.pos.y + 1 - this.c.y, 8), -1, 0.3) : -0.25 + Math.sin(t * 0.7) * 0.2, 5, dt); }
+      bate(P.ala, R.ala, 0); bate(P.velo, R.velo, 0); if (P.ojo) { const T = this.T; for (const h of P.ojo) h.rotation.x = damp(h.rotation.x, T ? clamp(Math.atan2(T.pos.y + 1 - this.c.y, 8), R.ojo0 ?? -1, 0.3) : -0.25 + Math.sin(t * 0.7) * 0.2, 5, dt); }
       if (P.granada) for (const h of P.granada) h.visible = this.listo <= 0;
     }
     const pr = Math.sin(t * (this.T ? 16 : 5)) > 0 && !tonto; for (const q of this.luces) q.visible = pr; const mio = this.team === w.me.team;

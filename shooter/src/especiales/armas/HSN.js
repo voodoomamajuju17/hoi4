@@ -53,7 +53,7 @@ function lanza(w, E) {
 function vuela(w, E, dt) {
   const S = E.S; S.v.y -= 3.2 * dt; const L = S.v.length() * dt; _d.copy(S.v).normalize(); S.d.copy(_d); _a.copy(S.p); let T = w.toca(_a, _d, L, E.team), k = T.hit ? T.dist : L + 0.01, q = T.hit ? (T.t ? (esDron(T.t) ? 'dron' : T.t.isVehicle ? 'carro' : 'gente') : 'pared') : null, b = T.t; _p.copy(T.punto); _g.copy(T.normal);
   // las aletas enganchan aunque pase raspando
-  w.porEnemigo(E.team, (t, p) => { if (t.isVehicle && !esDron(t)) return; if (pasa(_a, _d, p, L) > 0) { const x = _a.x + _d.x * _t - p.x, y = _a.y + _d.y * _t - p.y, z = _a.z + _d.z * _t - p.z; if (_t < k && Math.hypot(x, z) < (E.mio ? 0.46 : 0.34) + (esDron(t) ? 0.25 : 0) && Math.abs(y) < (esDron(t) ? 0.6 : 0.8)) { k = _t; q = esDron(t) ? 'dron' : 'gente'; b = t; } } });
+  w.porEnemigo(E.team, (t, p) => { if (t.isVehicle && !esDron(t)) return; if (pasa(_a, _d, p, L) > 0) { const x = _a.x + _d.x * _t - p.x, y = _a.y + _d.y * _t - p.y, z = _a.z + _d.z * _t - p.z; if (_t < k && Math.hypot(x, z) < 0.46 + (esDron(t) ? 0.25 : 0) && Math.abs(y) < (esDron(t) ? 0.6 : 0.8)) { k = _t; q = esDron(t) ? 'dron' : 'gente'; b = t; } } });
   if (E.mio) { const c = pista(w, E, _a, _d, L); if (c && c.k < k + 1.2 && q !== 'gente') { k = c.k; q = c.q; b = c.b; } }
   if (q) { if (q !== 'pared' && q !== 'carro') _p.copy(_a).addScaledVector(_d, k); S.p.copy(_p); clava(w, E, q, b, _p, _g); return; }
   S.p.addScaledVector(S.v, dt); if (S.p.distanceTo(E.boca) > LARGO) { w.suena('arpon_tope', S.p, false, { level: 0.6 }); suelta(w, E, 0.12); }
@@ -180,14 +180,14 @@ export default {
   ocupada: (E) => E.S.f !== 0 || !!E.S.rem,
 
   paso(w, E, dt, animate) {
-    const S = E.S, s = E.who; S.t += dt; animateK = animate; E.aviso = null; E.marcas = null;
-    if (S.rem && w.time >= S.remT) { const b = S.rem; S.rem = null; if (b.alive && Math.hypot(b.pos.x - s.pos.x, b.pos.z - s.pos.z) < 2.9) { w.suena('arpon_llega', b.pos, b.isPlayer, { maxDist: 60 }); w.sound?.('traba', b.pos, false); w.lastima(s, b, 105 * w.niveles[E.team].dmg, N, { punto: E.ojo }); } }
+    const S = E.S, s = E.who; S.t += dt; animateK = animate; E.aviso = null; E.marcas = null; if (E.mio && !E.enMano) E.boca.copy(E.ojo).addScaledVector(E.mira, 0.3).setY(E.ojo.y - 0.5);      // la guardó con el cable afuera: vuelve a la cintura
+    if (S.rem && w.time >= S.remT) { const b = S.rem; S.rem = null; if (b.alive && Math.hypot(b.pos.x - s.pos.x, b.pos.z - s.pos.z) < 2.9) { w.suena('arpon_llega', b.pos, b.isPlayer, { maxDist: 60 }); w.sound?.('traba', b.pos, false); w.lastima(s, b, (b.isPlayer ? 62 : 105) * w.niveles[E.team].dmg, N, { punto: E.ojo }); } }
     if (S.f === 0 && E.aprieta && E.tiros > 0 && E.cd <= 0) lanza(w, E); else if (S.f === 1) vuela(w, E, dt); else if (S.f === 2) tira(w, E, dt); else if (S.f === 4) trepa(w, E, dt);
     else if (S.f === 3) {
       const k = clamp01(S.t / S.dura), e = 1 - (1 - k) ** 1.7; S.p.lerpVectors(S.p0, E.boca, e); const y = w.world.floor(S.p.x, S.p.z) + 0.07; S.p.y = Math.max(S.p.y - Math.sin(k * Math.PI) * Math.min(1.4, S.p0.distanceTo(E.boca) * 0.07), Math.min(y, Math.max(S.p0.y, E.boca.y))); _v.copy(S.p).sub(E.boca); if (_v.lengthSq() > 0.05) S.d.lerp(_v.normalize(), 1 - Math.exp(-12 * dt)).normalize();
       if (k >= 1) { S.f = 0; S.t = 0; S.patada = -0.6; E.cd = E.mio ? 0.12 : 1.5 + w.rnd() * 1.4; w.suena('arpon_entra', E.boca, E.mio, { level: 0.8, maxDist: 40 }); w.patea(E, { golpe: 0.25, rola: 0.015, sacude: 0.04 }); }
     }
-    if (s.esp !== E) return; if (S.f === 2 && E.enMano) { w.seOye(E, 45); if (E.tic(dt, 12, 'vib')) w.patea(E, { sube: r() * 0.0012, lado: r() * 0.0012, rola: r() * 0.004, golpe: 0.03 }); }
+    if (s.esp !== E) return; if (S.f === 2 && E.enMano) { w.seOye(E, 45); if (E.mio && E.tic(dt, 12, 'vib')) w.patea(E, { sube: r() * 0.0012, lado: r() * 0.0012, rola: r() * 0.004, golpe: 0.03 }); }
     if (animate && E.mio && (S.f === 4 || (S.f === 2 && (S.q === 'pared' || S.q === 'carro'))) && S.aire) for (let n = E.tic(dt, 46, 'est'); n > 0; n--) { _v.copy(E.ojo).addScaledVector(E.mira, 3 + Math.random() * 7); _v.x += r() * 3.4; _v.y += r() * 2.4; _v.z += r() * 3.4; w.destello(_v, { vel: _w.copy(w.player.movement.velocity).multiplyScalar(-0.8), s: 0.022, s1: 0.022, k: 0.9, c: [0.8, 0.95, 1], vida: 0.28, tile: TILE.STREAK, estira: 0.09, freno: 0, alfa: 0.5, gira: false }); }      // el viento de la subida
     if (E.mio) {
       // después del viaje el cable frena la caída

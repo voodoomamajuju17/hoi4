@@ -101,7 +101,7 @@ export default {
         const calla = E.t - (S.av ?? -9) < 0.3; if (!calla) S.av = E.t;
         if (t.dron) w.lastima(E.who, t, 4.2 * (1 + 2 * c) * sk, N, { ignora: true, callado: calla });
         else if (veh) w.lastima(E.who, t, 3.8 * (1 + 4 * c) * sk, N, { ignora: c > CORTA, dir: E.mira, punto: S.p, callado: calla });
-        else { w.lastima(E.who, t, 2.3 * (1 + 3 * c) * sk, N, { punto: E.boca }); if (c >= 0.98 && t.alive) { t.fuego = Math.max(t.fuego ?? 0, 2.4); t.fuegoDe = E.who; t.fuegoHow = N; } }
+        else { w.lastima(E.who, t, 2.3 * (1 + 3 * c) * sk, N, { punto: E.boca }); if (t.isPlayer && !(w.time < (S.te ?? 0))) { S.te = w.time + 5; w.note('Te están quemando', 'Salí del haz o tirá humo', ''); } if (c >= 0.98 && t.alive) { t.fuego = Math.max(t.fuego ?? 0, 2.4); t.fuegoDe = E.who; t.fuegoHow = N; } }
       }
     }
     // el pasto seco agarra

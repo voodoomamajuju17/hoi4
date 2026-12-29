@@ -119,7 +119,7 @@ export const ESPECIALES = {
     if (!this.cajas.includes(c) || c.estado !== 'piso' || !this._espPuede(s, c.k)) return false; const robada = c.de !== s.team;
     if (c.k === 'dron') { s.dron?.quita(); s.dron = this._dronNace(s, c.fac, c.pos); }
     else {
-      const E = s.esp; if (E?.fac === c.fac) { E.tiros = Math.min(E.max, E.tiros + c.tiros); if (s.isPlayer) this.note(`${E.A.n}: más ${E.A.unidad}`, ''); }
+      const E = s.esp; if (E?.fac === c.fac) { E.tiros = Math.min(E.max, E.tiros + c.tiros); if (s.isPlayer) this.note(`${E.A.n}: más ${E.A.unidad.replace(/^de /, '')}`, ''); }
       else { if (E) { s.esp = null; this._espGuarda(E); this.manos.splice(this.manos.indexOf(E), 1); if (E.tiros > E.max * 0.06) this._espDeja('arma', E.fac, this._espAlPiso(s, 0.9), { suelta: true, tiros: E.tiros }); }
       this._espDa(s, c.fac, c.tiros); }
     }

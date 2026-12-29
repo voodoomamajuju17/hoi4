@@ -41,14 +41,17 @@ function sale(w, E, o, dir, off) {
   L.push(c); if (L.length > 48) { const v = L.find((x) => x.q !== 'vuela'); if (v) saca(w, v); } return c;
 }
 
+/** Cambia una función de `o` mientras dura `hace` y la deja como estaba. */
+function tapa(o, k, fn, hace) { const era = Object.hasOwn(o, k), f = o[k]; o[k] = fn(f); try { return hace(); } finally { if (era) o[k] = f; else delete o[k]; } }
+const sordo = () => nada;
 /** Lastima sin delatar: ni el que lo recibe ni su dron se enteran de quién fue ni de dónde vino. */
 function callado(w, who, t, k, cabeza, desde) {
   const by = t.lastBy, byT = t.lastByT;
-  if (t.isPlayer) { const P = w.player, f = P.applyDamage; P.applyDamage = (a, _de, o) => f.call(P, a, null, o); try { w.hurt(t, k, who, N, cabeza, desde); } finally { delete P.applyDamage; } }
-  else { t.noticed = nada; try { w.hurt(t, k, who, N, cabeza, desde); } finally { delete t.noticed; } if (t.alive) { t.supr = Math.min(1, (t.supr ?? 0) + 0.45); const a = w.rnd() * 6.283; t.alerta?.(_v.set(t.pos.x + Math.cos(a) * 9, t.pos.y, t.pos.z + Math.sin(a) * 9), 0); } }      // mira para cualquier lado
+  if (t.isPlayer) { const P = w.player; tapa(P, 'applyDamage', (f) => (a, _de, o) => f.call(P, a, null, o), () => w.hurt(t, k, who, N, cabeza, desde)); }
+  else { tapa(t, 'noticed', sordo, () => w.hurt(t, k, who, N, cabeza, desde)); if (t.alive) { t.supr = Math.min(1, (t.supr ?? 0) + 0.45); const a = w.rnd() * 6.283; t.alerta?.(_v.set(t.pos.x + Math.cos(a) * 9, t.pos.y, t.pos.z + Math.sin(a) * 9), 0); } }      // mira para cualquier lado
   if (t.alive) { t.lastBy = by; t.lastByT = byT; }
 }
-function sordos(v, fn) { const L = v.ocupantes?.() ?? [], g = v.golpeT; for (const s of L) if (!s.isPlayer) s.noticed = nada; try { return fn(); } finally { for (const s of L) if (!s.isPlayer) delete s.noticed; if (g !== undefined) v.golpeT = g; } }
+function sordos(v, fn) { const g = v.golpeT; let f = fn; for (const s of v.ocupantes?.() ?? []) if (!s.isPlayer) { const h = f; f = () => tapa(s, 'noticed', sordo, h); } try { return f(); } finally { if (g !== undefined) v.golpeT = g; } }
 
 /** Entró en alguien. Devuelve true si sigue de largo. */
 function enGente(w, c, t, cabeza, animate) {
@@ -112,7 +115,7 @@ function pinta(w, c, dt) {
     return;
   }
   // clavado vibra un instante; después cada tanto le pega la luz
-  c.vib = Math.max(0, c.vib - dt * 1.7); const g = c.q === 'clavo' ? Math.sin(c.t * 0 + c.vib * 95) * 0.09 * c.vib * c.vib : 0; m.scale.setScalar(1.12); m.quaternion.copy(_q).multiply(_q2.setFromAxisAngle(_a.set(1, 0, 0), g)); m.position.copy(c.p).addScaledVector(c.dir, c.q === 'clavo' ? 0.1 - LARGO : -LARGO / 2);
+  c.vib = Math.max(0, c.vib - dt * 1.7); const g = c.q === 'clavo' ? Math.sin(c.vib * 95) * 0.09 * c.vib * c.vib : 0; m.scale.setScalar(1.12); m.quaternion.copy(_q).multiply(_q2.setFromAxisAngle(_a.set(1, 0, 0), g)); m.position.copy(c.p).addScaledVector(c.dir, c.q === 'clavo' ? 0.1 - LARGO : -LARGO / 2);
   if (c.vida < 1.2) m.position.y -= (1.2 - c.vida) * 0.25;
 }
 /** El cuerpo clavado a la pared cuelga de los hombros. */
@@ -152,7 +155,9 @@ export default {
       S.sost = E.carga >= 1 ? S.sost + dt : 0;
     } else {
       S.dale = 0;
-      if (E.suelta && E.carga > 0.1 && E.enMano && E.tiros > 0 && (E.mio || E.blanco)) this.tira(w, E, animate);
+      // el que abre la rueda de órdenes o tira una granada con el dedo puesto no larga el clavo; el bot suelta sólo a tope y si no está aturdido
+      const va = E.mio ? E.carga > 0.1 && !w.ctx.input.fire : E.carga > 0.98 && E.blanco?.alive && w.time >= (E.who.aturT ?? 0);
+      if (E.suelta && va && E.enMano && E.tiros > 0) this.tira(w, E, animate);
       else if (E.carga > 0 && !E.gatillo) { if (E.suelta && E.mio) w.suena('vagon_afloja', null, true, { level: 0.5 }); E.carga = Math.max(0, E.carga - dt * (E.mio ? 3.5 : 0.35)); }      // el bot que perdió al blanco la aguanta tensa
       S.sost = 0;
     }
@@ -179,7 +184,7 @@ export default {
   ocupada(E) { return E.mio && this.quedan(E.w, E) > 0; },
 
   siempre(w, dt, animate) {
-    if (!w._clavos) return; const L = clavos(w); for (const c of [...L]) { if (c.q === 'vuela') vuela(w, c, dt, animate); else if ((c.vida -= dt) <= 0) { saca(w, c); continue; } if (animate) pinta(w, c, dt); }
+    if (!w._clavos) return; const L = clavos(w); for (let i = L.length - 1; i >= 0; i--) { const c = L[i]; if (c.q === 'vuela') vuela(w, c, dt, animate); else if ((c.vida -= dt) <= 0) { saca(w, c); continue; } if (animate) pinta(w, c, dt); }
     if (animate && w._pinchados.length) pincha(w, dt);
   },
 

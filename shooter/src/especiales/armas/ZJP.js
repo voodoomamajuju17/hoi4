@@ -11,7 +11,8 @@ import { FACCIONES } from '../../facciones/index.js';
  */
 const N = 'Katana de Vibración', LARGO = 2.7, ESTOCADA = 8.5, V_EST = 42, T1 = 0.07, T2 = 0.1, T3 = 0.25, FAN = 18, r = () => (Math.random() - 0.5) * 2, ease = (x) => x * x * (3 - 2 * x);
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _p = new THREE.Vector3(), _n = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _ARR = new THREE.Vector3(0, 1, 0);
-const NOBALA = new Set(['Mina', 'Carga adhesiva', 'Granada', 'Cañón', 'Cohete', 'Explosión', 'Vehículo', 'Artillería', 'Andanada naval', 'Bomba', 'Misil', 'Atropello', 'Munición incendiaria', 'Lanzallamas Ceibo', 'Mazazo', 'Dona Fátima', 'Espina', 'Trampa de la selva', 'Defensa de la base']);
+const NOBALA = new Set(['Mina', 'Carga adhesiva', 'Granada', 'Cañón', 'Cohete', 'Explosión', 'Vehículo', 'Artillería', 'Andanada naval', 'Bomba', 'Misil', 'Atropello', 'Munición incendiaria', 'Lanzallamas Ceibo', 'Mazazo', 'Dona Fátima', 'Espina', 'Trampa de la selva', 'Defensa de la base', 'Nyati', 'Lanzaenjambre Asamblea', 'Fulminata', 'Ariete Pojia', 'Cañón del Desolador', 'Electroimán de Desguace', 'Motor del Espejismo']);
+const CUERPO = new Set([N, 'Golpe']);      // esto lo para, pero no hay nada que devolver
 const HOJA = { osc: [{ t: 'sine', f: 612, g: 0.1 }, { t: 'triangle', f: 1226, g: 0.05 }, { t: 'sawtooth', f: 153, g: 0.05 }], lp: 3200, ruido: { tipo: 'bandpass', f: 5300, q: 2.4, g: 0.12 }, am: { f: 92, k: 0.45 } };
 const TRABADA = { ruido: [{ tipo: 'bandpass', f: 3600, q: 0.8, g: 0.2 }, { tipo: 'bandpass', f: 900, q: 1.6, g: 0.16 }], osc: [{ t: 'sawtooth', f: 74, g: 0.09 }], lp: 700, am: { f: 9, k: 0.7, t: 'square' } };
 
@@ -124,7 +125,7 @@ function tajo(w, E, S, animate) {
   if (v) { fierro(w, E, LARGO); entra(w, E, S, v, 0, E.trabada ? 30 : 130, primer, animate); n++; }
   if (E.mio) { const s = [-1, 1, 0][S.lado]; w.patea(E, { sube: S.lado === 2 ? -0.018 : 0.003, lado: -s * 0.012, rola: s * 0.028, golpe: n ? 0.7 : 0.2, sacude: m ? 0.2 : n ? 0.1 : 0 }); }
   if (n) S.pausa = primer ? 0.075 : 0.045;                     // la hoja se demora un instante en lo que corta
-  else { const T = w.toca(E.ojo, E.mira, 2.1, E.team); if (T.hit && !T.t) { w.audio.play?.('impact', T.punto, { surface: T.sup, energy: 0.9 }); if (animate) { _p.copy(T.punto); w._chispas(_p, _n.copy(T.normal), 9, 9); } } }
+  else if (animate) { const T = w.toca(E.ojo, E.mira, 2.1, E.team); if (T.hit && !T.t && w.seMira(T.punto, 60)) { w.audio.play?.('impact', T.punto, { surface: T.sup, energy: 0.9 }); _p.copy(T.punto); w._chispas(_p, _n.copy(T.normal), 9, 9); } }
 }
 /** Hasta dónde llega la estocada sin comerse una pared. Deja en _v la dirección. */
 function llega(w, E, S) {
@@ -197,12 +198,13 @@ export default {
     Object.assign(E.S, { mov: null, t: 0, hold: 0, pide: null, pideT: 0, lado: 0, prox: 0, primer: true, ult: 9, pausa: 0, pego: false, guardia: false, listo: false, dados: new Set(), de: new THREE.Vector3(), lineas: [], nl: 0, vn: 0, vq: null, vt: -9, estela: 0, dx: 0, dz: 0, ax: 0, az: 0, largo: 0, anduvo: 0, bcd: 0, bec: 0.6, rumbo: { x: 0, z: 0 }, presa: null, presaT: 9, vuelta: null, k0: nueva(), k: nueva(), k1: nueva(), vib: 0, gu: 0, paT: 0, marca: { p: new THREE.Vector3(), k: 0, n: '', r: 28, hasta: -1 }, meta: { p: new THREE.Vector3(), chica: true, c: '#8fe6ff' } });
     const R = E.mio ? YO : EL; E.S.k.p.copy(R.reposo.p); E.S.k.q.copy(R.reposo.q); w.suena('katana_saca', E.who.pos, E.mio, { level: 0.9 });
   },
-  guarda(w, E) { const S = E.S; for (const q of [S.fan, S.luz]) if (q) { q.m.removeFromParent(); q.m.material.dispose(); if (q === S.fan) q.m.geometry.dispose(); } S.fan = S.luz = null; E.marcas = null; E.carga = 0; },
+  guarda(w, E) { const S = E.S; for (const q of [S.fan, S.luz]) if (q) { q.m.removeFromParent(); q.m.material.dispose(); if (q === S.fan) q.m.geometry.dispose(); } S.fan = S.luz = null; for (const o of E.piezas.filo ?? []) o.position.x = o.userData.p0.x; E.marcas = null; E.carga = 0; },
+  ocupada: (E) => !!E.S.mov,      // el último corte llega antes de que se tire la espada
 
   paso(w, E, dt, animate) {
     const S = E.S; if (!S.k) return; const bot = !E.mio; S.ult += dt; S.pideT -= dt; if (S.pideT <= 0) S.pide = null; if (bot) piensa(w, E, S, dt);
     E.calor = Math.max(0, E.calor - dt * (S.mov ? 0.08 : 0.3)); if (E.trabada && E.calor < 0.35) { E.trabada = false; w.suena('katana_lista', E.boca, E.mio, { level: 0.6 }); } E.aviso = E.mio && E.trabada ? 'Recalentada: dejala enfriar' : null;
-    if (!E.enMano) { S.mov = null; S.hold = 0; S.guardia = S.listo = false; E.carga = 0; E.marcas = null; return; }
+    if (S.fan && (!E.enMano || (bot && !E.g?.visible))) S.fan.m.visible = false; if (!E.enMano) { S.mov = null; S.hold = 0; S.guardia = S.listo = false; E.carga = 0; E.marcas = null; return; }
 
     /* el gatillo: tocar es tajo, mantener carga la estocada */
     if (!bot) {
@@ -235,7 +237,7 @@ export default {
       S.paS = E.t; marco(w, E); const u = 0.25 + Math.random() * 0.5, p = enMundo(S.k, 0, 0.1 + 0.75 * u, 0.05 * u, _p); w._chispas(p, _w.set(x / l, 0.35 + Math.random() * 0.5, z / l).normalize(), 7, 9, 1.2); w.destello(p, { s: 0.1, s1: 0.3, vida: 0.07, k: 16, c: [0.8, 0.95, 1], tile: TILE.FLASH_CORE }); w.luz(p, [0.7, 0.9, 1], 30, 0.07, 7);
       w.suena('katana_para', E.boca, E.mio, { level: 0.8, maxDist: 90 }); if (E.mio) w.patea(E, { sube: 0.004, lado: r() * 0.006, rola: r() * 0.012, golpe: 0.3 });
     }
-    if (by?.alive && w.rnd() < 0.25) { const p = w.medio(by, _a); if (w.seMira(p, 160)) { _v.copy(p).sub(E.boca); const L = _v.length(); w.destello(E.boca, { vel: _v.multiplyScalar(120 / L), s: 0.05, s1: 0.04, vida: L / 120, k: 26, c: [0.6, 0.9, 1], tile: TILE.STREAK, estira: 0.4, freno: 0, gira: false }); } w.lastima(s, by, 18, N, { punto: s.pos }); }
+    if (by?.alive && !CUERPO.has(how) && w.rnd() < 0.25) { const p = w.medio(by, _a); if (w.seMira(p, 160)) { _v.copy(p).sub(E.boca); const L = _v.length(); w.destello(E.boca, { vel: _v.multiplyScalar(120 / L), s: 0.05, s1: 0.04, vida: L / 120, k: 26, c: [0.6, 0.9, 1], tile: TILE.STREAK, estira: 0.4, freno: 0, gira: false }); } w.lastima(s, by, 18, N, { punto: s.pos }); }
     return E.mio ? 0.08 : 0.35;
   },
 

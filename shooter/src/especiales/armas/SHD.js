@@ -17,7 +17,7 @@ const TIEMBLA = { ruido: { tipo: 'bandpass', f: 950, q: 6, g: 0.5 }, am: { f: 27
 
 const estado = (w) => {
   const A = (w._ariete ??= { esp: null, chorros: [], barro: [], caen: [], carros: [] });
-  if (A.esp !== w.esp) { for (const C of A.chorros) C.g?.removeFromParent(); for (const B of A.barro) quitaBarro(B); for (const K of A.caen) K.V && (K.V._tumbado = 0); A.chorros = []; A.barro = []; A.caen = []; A.carros = []; A.esp = w.esp; } return A;
+  if (A.esp !== w.esp) { for (const C of A.chorros) quitaColumna(C); for (const B of A.barro) quitaBarro(B); for (const K of A.caen) K.V && (K.V._tumbado = 0); A.chorros = []; A.barro = []; A.caen = []; A.carros = []; A.esp = w.esp; } return A;
 };
 const quitaBarro = (B) => { if (B.m) { B.m.removeFromParent(); B.m.geometry.dispose(); B.m.material.dispose(); B.m = null; } };
 
@@ -34,11 +34,12 @@ function veta() {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let k = 0; for (const [a, b, u, v, q] of L) { const dx = Math.abs(((x - a + n * 1.5) % n) - n / 2), dy = Math.abs(((y - b + n * 1.5) % n) - n / 2), e = (dx / u) ** 2 + (dy / v) ** 2; if (e < 1) k += q * (1 - e); } k = clamp01(k); const i = (y * n + x) * 4; I.data[i] = 176 + 79 * k; I.data[i + 1] = 208 + 47 * k; I.data[i + 2] = 220 + 35 * k; I.data[i + 3] = 255 * clamp01(0.3 + k * 1.1); }
   g.putImageData(I, 0, 0); _veta = new THREE.CanvasTexture(c); _veta.wrapS = _veta.wrapT = THREE.RepeatWrapping; _veta.colorSpace = THREE.SRGBColorSpace; return _veta;
 }
+const _libres = [];      // las columnas se guardan y se vuelven a usar
 function columna(w) {
-  const g = new THREE.Group(); g.userData.capas = [[1, 0.8, 1], [0.66, 0.92, 1.7], [0.36, 1, 2.4]].map(([an, op, vel]) => { const m = veta().clone(); m.repeat.set(2, 2.2); m.needsUpdate = true; const o = new THREE.Mesh(tubo(), new THREE.MeshStandardMaterial({ map: m, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.3, metalness: 0, emissive: 0xc4dde4, emissiveIntensity: 0.85 })); o.userData = { an, op, vel, owNoShadow: true, owNoPrepass: true }; o.frustumCulled = false; o.renderOrder = 3; g.add(o); return o; });
+  if (_libres.length) { const g = _libres.pop(); g.visible = false; w.group.add(g); return g; } const g = new THREE.Group(); g.visible = false; g.userData.capas = [[1, 0.8, 1], [0.66, 0.92, 1.7], [0.36, 1, 2.4]].map(([an, op, vel]) => { const m = veta().clone(); m.repeat.set(2, 2.2); m.needsUpdate = true; const o = new THREE.Mesh(tubo(), new THREE.MeshStandardMaterial({ map: m, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.3, metalness: 0, emissive: 0xc4dde4, emissiveIntensity: 0.85 })); o.userData = { an, op, vel, owNoShadow: true, owNoPrepass: true }; o.frustumCulled = false; o.renderOrder = 3; g.add(o); return o; });
   w.group.add(g); return g;
 }
-const quitaColumna = (C) => { if (!C.g) return; C.g.removeFromParent(); for (const o of C.g.userData.capas) { o.material.map.dispose(); o.material.dispose(); } C.g = null; };
+const quitaColumna = (C) => { if (!C.g) return; C.g.removeFromParent(); _libres.push(C.g); C.g = null; };
 function pinturaBarro() {
   if (_barro) return _barro; const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), I = g.createImageData(n, n); let s = 23; const f = () => ((s = (s * 16807) % 2147483647) / 2147483647), T = Float32Array.from({ length: 4096 }, f);
   const ru = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), t = (p, q) => T[((p & 63) + (q & 63) * 64)]; return lerp(lerp(t(i, j), t(i + 1, j), a), lerp(t(i, j + 1), t(i + 1, j + 1), a), b); }, fb = (x, y) => ru(x, y) * 0.52 + ru(x * 2.1 + 9, y * 2.1) * 0.27 + ru(x * 4.3, y * 4.3 + 5) * 0.14 + ru(x * 9, y * 9) * 0.07;
@@ -80,7 +81,7 @@ function pega(w, C, lejos) {
     if (esDron(t)) { w.lastima(s, t, 80 * f * C.sk, N, { dir: C.d }); if (t.alive) { t.vel.copy(C.d).multiplyScalar(20 * q); t.vel.y += 7 * q; t.apaga?.(1.6 * f); } salpica(w, _p, C.d, 8, 0.7); continue; }
     if (t.isVehicle) {
       if (t.def.fija) { const g = t.driver; if (C.verde && g && !g.isPlayer && d < 14) { w.exitVehicle(g); C.ya.add(g); tumba(w, C, g, _d, q); } continue; }
-      if (t.mal?.motor && t.team === C.team) t.mal.motor = 0; salpica(w, _p, C.d, 14, 1.3);
+      salpica(w, _p, C.d, 14, 1.3);
       if (t.def.fly) { t.vel.addScaledVector(C.d, 9 * q); w.lastima(s, t, 70 * q * C.sk, N, { ignora: true }); }
       else if (!t.pesado) { t.speed *= 1 - 0.8 * q; if (t.turretYaw != null) t.turretYaw += (w.rnd() < 0.5 ? -1 : 1) * (0.5 + 0.6 * w.rnd()) * q; estado(w).carros.push({ v: t, x: _d.x * 8 * q, z: _d.z * 8 * q }); w.lastima(s, t, 60 * q * C.sk, N, { tipo: 'golpe', punto: _p, dir: C.d }); }
       else if (C.verde && d < 5) { w.lastima(s, t, 240 * C.sk, N, { tipo: 'golpe', punto: _p, dir: C.d }); if (t.turretYaw != null) t.turretYaw += (w.rnd() < 0.5 ? -1 : 1) * 0.35; w.suena('ariete_pared', _p, false); } continue;
@@ -90,6 +91,7 @@ function pega(w, C, lejos) {
   // fuego, humo y granadas que estén en el recorrido
   const enc = (x, y, z, R) => { const u = (x - C.o.x) * C.d.x + (y - C.o.y) * C.d.y + (z - C.o.z) * C.d.z; if (u < 0 || u > Math.min(lejos, C.L + 1)) return false; return Math.hypot(C.o.x + C.d.x * u - x, C.o.y + C.d.y * u - y, C.o.z + C.d.z * u - z) < R + u * 0.17; };
   for (const q of w.soldiers) if (q.fuego > 0 && !q.vehicle && q !== s && enc(q.pos.x, q.pos.y + 1, q.pos.z, 0.6)) { q.fuego = 0; vapor(w, _v.copy(q.pos).setY(q.pos.y + 1), 5); if (q.team === C.team && C.mio) { s.score += 25; w.note('Lo apagaste', '+25', q.name); } }
+  for (const v of w.vehicles) if (v.alive && v.team === C.team && v.mal?.motor > 0 && !C.ya.has(v) && enc(v.pos.x, v.pos.y + 1.2, v.pos.z, v.def.hz + 0.6)) { C.ya.add(v); v.mal.motor = 0; vapor(w, _v.copy(v.pos).setY(v.pos.y + 1.6), 9); w.suena('ariete_apaga', _v, false, { maxDist: 60 }); if (C.mio) { s.score += 50; w.note('Motor apagado', '+50', v.name ?? ''); } }
   for (const F of w.fuegos) if (F.t < F.dura && enc(F.x, F.y + 0.3, F.z, F.r)) { F.t = 99; vapor(w, _v.set(F.x, F.y + 0.2, F.z), 5); w.suena('ariete_apaga', _v, false, { level: 0.6, maxDist: 50 }); }
   if (C.verde || f > 0.5) for (const h of w.humos) if (h.t < h.dur && enc(h.x, h.y + 1, h.z, h.r * 0.6)) h.t = h.dur;
   for (const p of w.projectiles) if (p.kind === 'granada' && p.team !== C.team && !C.ya.has(p) && enc(p.pos.x, p.pos.y, p.pos.z, 0.6)) { C.ya.add(p); p.vel.copy(C.d).multiplyScalar(22 * f); p.vel.y += 4; }
@@ -134,13 +136,13 @@ export default {
 
   agarra(w, E) { Object.assign(E.S, { sobre: 0, abre: 0, golpe: 0, ag: 2.2, agv: 0, alza: 0, venteo: 0, vuelo: 0, llena: 0, meta: null, espera: 0, verde: false }); },
   guarda(w, E) { for (const o of [...(E.piezas.compuerta ?? []), ...(E.piezas.aguja ?? [])]) { o.position.copy(o.userData.p0); o.rotation.copy(o.userData.r0); } },
-  ocupada: (E) => !!E.gatillo && E.carga > 0,
+  ocupada: (E) => (!!E.gatillo && E.carga > 0) || E.S.abre > 0,      // que salga entero el último chorro
 
   paso(w, E, dt, animate) {
     const S = E.S, s = E.who; E.aviso = null; S.venteo = Math.max(0, S.venteo - dt);
-    if (E.suelta) { const k = E.carga; E.carga = 0; S.sobre = 0; if (S.espera) { E.cd = S.espera; S.espera = 0; } if (k > 0.14 && E.tiros > 0) { const cd = E.cd; chorro(w, E, k); E.cd = Math.max(E.cd, cd); } }
+    if (E.suelta) { const k = E.mio && !E.enMano ? 0 : E.carga; E.carga = 0; S.sobre = 0; if (S.espera) { E.cd = S.espera; S.espera = 0; } if (k > 0.14 && E.tiros > 0) { const cd = E.cd; chorro(w, E, k); E.cd = Math.max(E.cd, cd); } }
     else if (E.gatillo && E.tiros > 0 && E.cd <= 0 && !S.nada) {
-      E.carga = Math.min(1, E.carga + dt / CARGA); if (E.carga >= 1) S.sobre += dt; const verde = E.carga >= VERDE; if (verde && !S.verde) { if (E.mio) w.suena('ariete_verde', null, true, { level: 0.6 }); } S.verde = verde; s.tiroT = w.time; if (E.tic(dt, 12, 'vib')) w.patea(E, { sube: r() * 0.0009 * E.carga, lado: r() * 0.0009 * E.carga, rola: r() * 0.004 * E.carga, golpe: 0.02 });
+      E.carga = Math.min(1, E.carga + dt / CARGA); if (E.carga >= 1) S.sobre += dt; const verde = E.carga >= VERDE; if (verde && !S.verde) { if (E.mio) w.suena('ariete_verde', null, true, { level: 0.6 }); } S.verde = verde; s.tiroT = w.time; if (E.mio && E.tic(dt, 12, 'vib')) w.patea(E, { sube: r() * 0.0009 * E.carga, lado: r() * 0.0009 * E.carga, rola: r() * 0.004 * E.carga, golpe: 0.02 });
       if (S.sobre > PASA) { E.gasta(1); E.carga = S.sobre = 0; S.venteo = 1; S.nada = true; S.golpe = 0.5; w.suena('ariete_ventea', E.boca, E.mio, { maxDist: 120 }); w.patea(E, { sube: -0.02, lado: r() * 0.03, rola: 0.08, golpe: 0.7, sacude: 0.25 }); } if (E.mio) E.aviso = S.sobre > 0.12 ? 'Se pasa' : verde ? '¡Soltá!' : null;
     }
     if (!E.gatillo) { S.nada = S.verde = false; if (E.carga > 0 && !E.suelta) E.carga = 0; } if (E.mio && S.venteo > 0) E.aviso = 'Se venteó la carga';
