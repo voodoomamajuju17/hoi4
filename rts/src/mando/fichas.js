@@ -90,6 +90,8 @@ const TRAE = (60 * JUNTA.carga) / (JUNTA.carga / JUNTA.ritmo + 1 + 4 / UNI.obr.v
 export const conHerr = (n) => { const $ = MEJORAS.herr.$[Math.min(n, MEJORAS.herr.$.length - 1)]; return Math.round((($.c ?? 0) + ($.h ?? 0) + ($.l ?? 0)) / (TRAE * HERR * (3 + 1.2 * n)) / 5) * 5; };
 /** Lo que esa facción encarga y no es de todas, o lo que le cambia de nombre: sale de su `propio.cosas`. `fac` se pasa sólo si se juega con las reglas de cada una. */
 export const cosaDe = (fac, k) => FACCIONES[fac]?.propio?.cosas?.[k];
+/** La ficha de un tipo como la dice esa facción: nombre, plural, para qué es, a quién le gana y a qué le teme, si los cambia ahí. Sin `fac`, la de siempre. */
+export function fichaDe(fac, t) { const f = FICHA[t], c = cosaDe(fac, f?.clave); return c ? { ...f, n: c.n ?? f.n, pl: c.pl ?? f.pl, varias: c.pl ? undefined : f.varias, f: c.f ?? f.f, hace: c.dice ?? f.hace, mas: c.mas ?? f.mas, gana: c.gana ?? f.gana, pierde: c.pierde ?? f.pierde } : f; }
 /** Cómo se llama un botón para este bando ahora: las mejoras y las etapas, por el nivel que sigue. */
 export function nombre(k, eco, fac) {
   const c = cosaDe(fac, k); if (c?.n) return c.n; if (k === 'etapa') return ETAPAS[Math.min(ETAPAS.length - 1, eco.et + 1)].n; const m = MEJORAS[k]; if (!m) return POR[k]?.n ?? k;
@@ -102,7 +104,7 @@ export function da(k, eco, fac) {
   if (k === 'herr') return { hace: `Todos juntan ${pc(HERR)} más`, mas: `Cada obrero junta más rápido y carga más por viaje, también los que salgan después. Conviene desde unos ${conHerr(eco.mej?.herr ?? 0)} obreros: con menos, esa plata rinde más en gente.` };
   if (k === 'armas') return { hace: `Pega y aguanta ${pc(SUBE.armas)} más`, mas: 'Para toda la tropa, también la que ya está en el campo.' };
   if (k === 'serie') return { hace: `Tanque ${pc(1 - SUBE.serie.precio)} más barato`, mas: `Y sale en ${Math.round(UNI.tan.t * SUBE.serie.t)} s en vez de ${UNI.tan.t}. Vale también para los que ya esperan en la cola: vuelve la diferencia.` };
-  const f = POR[k], s = SACA[k]?.filter((x) => UNI[x] && x !== 'obr') ?? []; let mas = f?.mas ?? ''; if (s.length && !fac) mas = `De acá sale: ${lista(s.map((x) => baja(UNI[x].n)))}.`; if (k === 'vivienda' && eco.techo) mas += ` Tu tope es ${eco.techo}${eco.techo < TECHO ? `; con ${letras(CENTROS.tope)} ${D.centro.pl}, ${TECHO}` : ''}.`; if (k === 'arsenal') mas = `Hace ${lista(SACA.arsenal.map((x) => MEJORAS[x].n))}.`; return { hace: f?.hace ?? '', mas };
+  const f = POR[k] && fichaDe(fac, tipoDe(k)), s = SACA[k]?.filter((x) => UNI[x] && x !== 'obr') ?? []; let mas = f?.mas ?? ''; if (s.length && !fac) mas = `De acá sale: ${lista(s.map((x) => baja(UNI[x].n)))}.`; if (k === 'vivienda' && eco.techo) mas += ` Tu tope es ${eco.techo}${eco.techo < TECHO ? `; con ${letras(CENTROS.tope)} ${D.centro.pl}, ${TECHO}` : ''}.`; if (k === 'arsenal') mas = `Hace ${lista(SACA.arsenal.map((x) => MEJORAS[x].n))}.`; return { hace: f?.hace ?? '', mas };
 }
 /** Con qué se voltea eso que no se mueve: de lo que se puede tener en las dos primeras etapas, lo que le pega en serio. */
 export const voltean = (a) => Object.keys(UNI).filter((k) => UNI[k].et <= 2 && pega(k, a) > 0 && !FLOJO(k, a)).sort((x, y) => pega(y, a) - pega(x, a));

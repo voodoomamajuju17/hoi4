@@ -22,9 +22,10 @@
 import { icono, recurso, ESCUDO } from './iconos.js';
 import { TIPOS, F, OBREROS, CAJA, JUNTA } from '../nucleo/datos.js';
 import { frase } from '../vista/son/frases.js';
-import { FICHA, BANDO, NIVELES, POR, reparto, TAMANOS, RECURSO, PUEBLO, ETAPAS, EDI, TECHO, CENTROS, TRUEQUE, mmss, num, lista, letras, plu, abre, nombre, tipoDe, quienHabla, conApodo, fuerzaDe, MEJORAS } from './fichas.js';
-import { dominio, textoDominio, puebloDe, cualEs, comoSeToma, parados, hayCampo, masCampo, paraJuntar, sinObreros, cuantosObreros, refugio, enCalma, alTope, noAlcanza, flojos, dura, minutos, perdiste, deADos, abrenEn, montos, desarma, porSerie, pc, CAMPO, DOMINIO } from './razones.js';
+import { FICHA, BANDO, NIVELES, POR, reparto, TAMANOS, RECURSO, PUEBLO, ETAPAS, EDI, TECHO, CENTROS, TRUEQUE, mmss, num, lista, letras, plu, abre, fichaDe, nombre, tipoDe, quienHabla, conApodo, fuerzaDe, MEJORAS } from './fichas.js';
+import { dominio, textoDominio, puebloDe, cualEs, parados, hayCampo, masCampo, paraJuntar, sinObreros, cuantosObreros, refugio, enCalma, alTope, noAlcanza, flojos, dura, minutos, perdiste, abrenEn, montos, desarma, porSerie, pc, CAMPO, DOMINIO } from './razones.js';
 import { Propio, opcion } from './propio.js';
+import { comoToma } from './ley.js';
 import { Panel, retrato, figura, pon } from './panel.js';
 import { Guia } from './guia.js';
 import { Consejos } from './consejos.js';
@@ -143,13 +144,15 @@ export class Hud {
     if (e.q === 'muere') {
       const tipo = typeof e.tipo === 'string' ? TIPOS.indexOf(e.tipo) : e.tipo; if (e.por >= 0) { const m = this.matadores.get(e.por); if (m) m.n++; else if (e.por < P.vivo.length) this.matadores.set(e.por, { n: 1, tipo: P.tipo[e.por], bando: P.bando[e.por] }); }
       if (e.bando === yo && this.tirados.delete(e.id)) ;   // lo tiró uno mismo: no es una pérdida
-      else if (e.propio && !F.edif[tipo]) ;                                   // se fue sin morir, por las reglas de su facción
+      else if (e.seVa || (e.propio && !F.edif[tipo])) ;                       // se fue sin morir, por las reglas de su facción
       else if (e.bando === yo) { this.radar?.destello(e.x, e.z, TONO.ambar); const p = (this.perdidas ??= { t: this.reloj, n: FICHA.map(() => 0), x: e.x, z: e.z }); p.n[tipo]++; p.x = e.x; p.z = e.z; }
-      else if (yo >= 0 && e.bando === 1 - yo && F.edif[tipo]) this.aviso('cayo', `Cayó ${FICHA[tipo].f ? 'una' : 'un'} ${FICHA[tipo].n} ${deEl(this.fac[e.bando])}`, e.x, e.z); this.sel?.murio(e.id);
+      else if (yo >= 0 && e.bando === 1 - yo && F.edif[tipo]) { const f = this._de(tipo, e.bando); this.aviso('cayo', `Cayó ${f.f ? 'una' : 'un'} ${f.n} ${deEl(this.fac[e.bando])}`, e.x, e.z); } this.sel?.murio(e.id);
     } else if (e.q === 'aviso' && e.bando === yo && !P.fin) this._avisa(e);   // ya terminada, a nadie le sirve saber que un obrero no tiene campo
-    else if (e.q === 'galon' && P.bando[e.id] === yo) this.aviso('galon', `${FICHA[P.tipo[e.id]].n}: subió de grado`, P.x[e.id], P.z[e.id]);
+    else if (e.q === 'galon' && P.bando[e.id] === yo) this.aviso('galon', `${this._de(P.tipo[e.id], yo).n}: subió de grado`, P.x[e.id], P.z[e.id]);
     else if (yo >= 0 && this.base) this._deBase(e);
   }
+  /** La ficha de un tipo con los nombres que le pone la facción de ese bando, si se juega con las reglas de cada una. */
+  _de(t, b) { return fichaDe(this.P.conLey ? this.fac[b] : undefined, t); }
   /** Avisos del núcleo: qué dicen y qué hacen si se los toca. */
   _avisa(e) {
     const P = this.P, m = this.mapa, c = e.clase; if (c === 'propio') return this.propio?.avisa(e); if (c === 'atacan' || c === 'base' || c === 'obreros') this.radar?.destello(e.x, e.z); if (e.visto) return;
@@ -171,7 +174,7 @@ export class Hud {
   /** Lo que pasa en las dos bases. */
   _deBase(e) {
     const P = this.P, yo = this.yo, mia = e.bando === yo, El_ = El(this.fac[1 - yo]);
-    if (e.q === 'levantado' && mia) { const f = POR[e.tipo] ?? FICHA[e.tipo]; this.aviso('levantado', `${f.n}: ${f.f ? 'lista' : 'listo'}`, e.x, e.z, () => { this.camara.va(e.x, e.z); if (this.sel.propia(e.id)) this.sel.pon([e.id]); }); }
+    if (e.q === 'levantado' && mia) { const f = this._de(typeof e.tipo === 'string' ? TIPOS.indexOf(e.tipo) : e.tipo, yo); this.aviso('levantado', `${f.n}: ${f.f ? 'lista' : 'listo'}`, e.x, e.z, () => { this.camara.va(e.x, e.z); if (this.sel.propia(e.id)) this.sel.pon([e.id]); }); }
     else if (e.q === 'etapa') { if (mia) { this.aviso('etapa', `Llegaste a ${ETAPAS[e.et].n}${fuerzaDe(e.et) ? `: tu tropa pega y aguanta ${pc(fuerzaDe(e.et))} más que al principio` : ''}. Se abre: ${lista(abre(e.et))}`); const c = this.$('.etapa'); c.classList.remove('late'); void c.offsetWidth; c.classList.add('late'); } else this.aviso('etapaajena', `${El_} pasó a ${ETAPAS[e.et].n}`); }
     else if (e.q === 'siembra' && mia) { if (!this.sembro) { this.sembro = true; this.aviso('siembra', `Se sembró de nuevo una ${EDI.huerta.n}: costó ${JUNTA.resiembra} de chatarra`, e.x, e.z); } }   // se dice la primera vez: después pasa a cada rato y lo que costó está en la chatarra
     else if (e.q === 'sale' && !mia && e.tipo === 'bes') { const x = P.x[e.id], z = P.z[e.id]; this.radar?.destello(x, z, TONO.naranja, 6); this.aviso('bestia', `${El_} sacó una ${POR.bes.n}${POR.bes.pierde ? `. Le teme a ${POR.bes.pierde}` : ''}`, x, z); }
@@ -242,7 +245,7 @@ export class Hud {
     const P = this.P, k = uno >= 0 ? 'u' + uno : campo >= 0 ? 'c' + campo : ''; if (k !== this.apoyo) { this.apoyo = k; this.tApoyo = 0; } if (!k || (this.tApoyo += dt) < 0.4) return this.rotulo(null); let t = null; const obr = this.sel.obreros().length > 0;
     if (campo >= 0) t = this._delCampo(campo, obr);
     else if (this.yo >= 0 && P.bando[uno] === 1 - this.yo && this.sel.edificio < 0 && this.sel.n) t = noAlcanza(P, this.sel.ids, uno) || flojos(P, this.sel.ids, uno) || null;
-    else if (TIPOS[P.tipo[uno]] === 'pueblo') { const da = this.mapa.pueblos[P.pueblos.indexOf(uno)]?.da; t = `${puebloDe(P, this.mapa, uno)}: da ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto. ${P.bando[uno] === 0 ? 'Es tuyo.' : comoSeToma(P.bando[uno], P.t, deADos(P, 0, uno)) + '.'}`; }
+    else if (TIPOS[P.tipo[uno]] === 'pueblo') { const da = this.mapa.pueblos[P.pueblos.indexOf(uno)]?.da; t = `${puebloDe(P, this.mapa, uno)}: da ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto. ${P.bando[uno] === 0 ? 'Es tuyo.' : comoToma(P, 0, uno) + '.'}`; }
     else if (F.edif[P.tipo[uno]] && P.bando[uno] === 0 && obr && (P.obra[uno] < 1 || P.hp[uno] < P.hpMax[uno] - 0.5)) t = `${di('Clic derecho', 'Tocalo')}: ${P.obra[uno] < 1 ? 'levantar' : `reparar${enCalma(P, uno) ? `. Se puede en ${enCalma(P, uno)} s, si no le pegan` : ''}`}`;
     this.rotulo(t, px, py, uno >= 0 && this.yo >= 0 && P.bando[uno] === 1 - this.yo && this.sel.n > 0 ? 'ojo' : false);
   }
@@ -316,7 +319,7 @@ export class Hud {
     if (!this.P) return; this.reloj += dt; const P = this.P, s = this.sel;
     if (s.version !== this.vSel) { this.vSel = s.version; this._panel(true); } if ((this.tMedio -= dt) <= 0) { this.tMedio = 0.12; this._panel(false); if (this.base) this._cuentas(); if (this.eGlobo) this._globo(this.eGlobo); }
     if ((this.tLento -= dt) <= 0) { this.tLento = 0.25; this._arriba(); this._vence(); if (this.base) this._pueblos(); } if (this.guia) { this.guia.actualiza(dt); if (this.guia.cerrada) this.guia = null; } if (!P.fin) this.consejos?.actualiza(dt); this.radar.actualiza(dt); this.propio?.actualiza(dt);
-    if (this.perdidas && this.reloj - this.perdidas.t > 1.2) { const p = this.perdidas; this.perdidas = null; this.aviso('perdida', perdiste(p.n), p.x, p.z); }
+    if (this.perdidas && this.reloj - this.perdidas.t > 1.2) { const p = this.perdidas; this.perdidas = null; this.aviso('perdida', perdiste(p.n, this.P.conLey ? this.fac[this.yo] : undefined), p.x, p.z); }
     if (this.prueba) { this.prueba.actualiza(); const f = this.prueba.falta; if (f !== this.fPrueba) { this.fPrueba = f; this.$('.probando b').textContent = this.prueba.t < 0 ? 'Calentando' : `Faltan ${f} s`; } if (this.prueba.listo) this._resultado(); return; }
     if (P.fin && !this.termino) this._cierre(dt);
   }
@@ -375,19 +378,19 @@ export class Hud {
   }
   _explica(q) {
     const i = q.indexOf(':'), que = i < 0 ? q : q.slice(0, i), v = q.slice(i + 1); if (que === 't') return `<p>${v}</p>`; const P = this.P; if (!P?.eco) return ''; const b = Math.max(0, this.yo), eco = P.eco[b];
-    if (que === 'k') return this.panel.ayuda(v); if (que === 'cola') { const c = P.cola[this.sel.edificio]?.[+v]; return c ? `<p><b>${nombre(c.k, eco)}</b>${c.va ? '' : `, tarda ${mmss(c.T)}`}. Clic: cancelar, y vuelven ${montos(c.$)}.</p>` : ''; }
+    if (que === 'k') return this.panel.ayuda(v); if (que === 'cola') { const c = P.cola[this.sel.edificio]?.[+v]; return c ? `<p><b>${nombre(c.k, eco, this.panel.suyas)}</b>${c.va ? '' : `, tarda ${mmss(c.T)}`}. Clic: cancelar, y vuelven ${montos(c.$)}.</p>` : ''; }
     if (que === 'r') { const n = this.juntan?.[v] ?? 0, lo = v === 'l' ? 'lo' : 'la'; return `<h3>${RECURSO[v][0].toUpperCase() + RECURSO[v].slice(1)}</h3><p>Entran <b>${num(eco.entra[v])}</b> por minuto.<br>${n ? plu(n, `obrero ${lo} junta`, `obreros ${lo} juntan`) : `Nadie ${lo} junta`}.${v === 'h' && eco.siembras ? `<br>Resembrar ${POR.huerta.pl} ya se llevó <b>${num(eco.siembras * JUNTA.resiembra)}</b>.` : ''}</p>`; }
     if (que === 'gente') return `<h3>Gente ${eco.pob} de ${eco.cupo}</h3><p>${eco.cupo >= eco.techo ? 'Es el tope' : `Cada ${EDI.vivienda.n} suma ${EDI.vivienda.pob} y cada ${EDI.centro.n} ${EDI.centro.pob}, hasta ${eco.techo}`}.${eco.techo < TECHO ? ` Con ${letras(CENTROS.tope)} ${POR.centro.pl} el tope sube a ${TECHO}.` : ''}</p>`;
     if (que === 'grupo') return `<p><b>Grupo ${v}</b>. Clic, o la tecla <kbd>${v}</kbd>: elegirlo. Dos veces: ir hasta ahí.</p><p>Con Mayús: sumarle lo elegido.</p>`;
     if (que === 'libres') return `<p>${this.sel.libres().length ? 'Están sin trabajo. Clic: el próximo. Con Mayús, todos juntos.' : `${sinObreros(P, b) || 'Todos tus obreros están trabajando'}.`} <kbd>O</kbd></p>`;
     if (que === 'etapa') { const otra = P.eco[1 - b].et, v2 = abre(eco.et + 1); return `<h3>${ETAPAS[eco.et].n}</h3><p>${eco.et < ETAPAS.length - 1 ? `Sigue ${ETAPAS[eco.et + 1].n}, y abre ${lista(v2)}.${fuerzaDe(eco.et + 1) ? ` Tu tropa pasa a pegar y aguantar ${pc(fuerzaDe(eco.et + 1))} más que al principio.` : ''} Se pasa en el ${EDI.centro.n}.` : `Es la última etapa${fuerzaDe(eco.et) ? `: tu tropa pega y aguanta ${pc(fuerzaDe(eco.et))} más que al principio` : ''}.`}</p><p>${BANDO[this.fac[1 - b]].n}: ${ETAPAS[otra].n}.</p>`; }
-    if (que === 'pueblo') { const m = this.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : de === b ? 'Es tuyo' : `Es ${deEl(this.fac[de])}`}. Da ${num(PUEBLO.da * 60)} de ${RECURSO[m.da]} por minuto.</p><p>${de === b ? '' : comoSeToma(de, P.t, deADos(P, b, P.pueblos[+v])) + '. '}Desde los ${mmss(DOMINIO.desde)}, el que aguanta los ${letras(this.P.pueblos.length)} ${mmss(DOMINIO.aguante)} seguidos gana.</p>`; }
+    if (que === 'pueblo') { const m = this.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : de === b ? 'Es tuyo' : `Es ${deEl(this.fac[de])}`}. Da ${num(PUEBLO.da * 60)} de ${RECURSO[m.da]} por minuto.</p><p>${de === b ? '' : comoToma(P, b, P.pueblos[+v]) + '. '}Desde los ${mmss(DOMINIO.desde)}, el que aguanta los ${letras(this.P.pueblos.length)} ${mmss(DOMINIO.aguante)} seguidos gana.</p>`; }
     if (que === 'trueque') return `<p>Das <b>${TRUEQUE.da}</b> de ${RECURSO[v[0]]} y recibís <b>${TRUEQUE.recibe}</b> de ${RECURSO[v[1]]}.${eco.r[v[0]] < TRUEQUE.da ? ` <span class="mal">No te alcanza.</span>` : ' Con Mayús, cinco veces.'}</p>`; return '';
   }
 
   /** Panel del medio. `todo`: cambió lo elegido y se rehace; si no, sólo se refrescan los números. */
   _panel(todo) { if (todo) this._grupos(); this.panel.pinta(todo); if (todo && this.base) this._cuentas(); }
-  _grupos() { const s = this.sel, v = []; for (let k = 1; k <= 10; k++) { const n = k % 10, g = s.grupo(n); if (g.length) { const m = [...s.porTipo(g)].sort((a, b) => b[1].length - a[1].length)[0][0], ig = g.length === s.n && g.every((i) => s.ids.has(i)); v.push(`<button type="button" data-g="${n}" data-globo="grupo:${n}" aria-pressed="${ig}"><kbd>${n}</kbd>${figura(FICHA[m].clave, this.fac[0])}${g.length}</button>`); } } if ((s.n > 1 || s.pelea([...s.ids][0] ?? 0)) && s.n && s.bando >= 0 && s.cualGrupo() < 0 && s.numeroLibre() >= 0) v.push(`<button type="button" class="mas" data-q="grupo" data-globo="t:Hace un grupo con lo elegido. Después lo llama su número.">+ Grupo <kbd>${this.entrada?.propio?.tecla('w') ? 'Y' : 'W'}</kbd></button>`); const h = v.join(''); if (h !== this.hGr) { this.hGr = h; this.$('.grupos').innerHTML = h; } }
+  _grupos() { const s = this.sel, P = this.P, v = []; for (let k = 1; k <= 10; k++) { const n = k % 10, g = s.grupo(n); if (g.length) { const m = [...s.porTipo(g)].sort((a, b) => b[1].length - a[1].length)[0][0], ig = g.length === s.n && g.every((i) => s.ids.has(i)); v.push(`<button type="button" data-g="${n}" data-globo="grupo:${n}" aria-pressed="${ig}"><kbd>${n}</kbd>${figura(FICHA[m].clave, this.fac[0], null, P.conLey ? this.fac[0] : undefined)}${g.length}</button>`); } } if ((s.n > 1 || s.pelea([...s.ids][0] ?? 0)) && s.n && s.bando >= 0 && s.cualGrupo() < 0 && s.numeroLibre() >= 0) v.push(`<button type="button" class="mas" data-q="grupo" data-globo="t:Hace un grupo con lo elegido. Después lo llama su número.">+ Grupo <kbd>${this.entrada?.propio?.tecla('w') ? 'Y' : 'W'}</kbd></button>`); const h = v.join(''); if (h !== this.hGr) { this.hGr = h; this.$('.grupos').innerHTML = h; } }
 
   /* ---------- cierres */
   _final(dejo = false) {

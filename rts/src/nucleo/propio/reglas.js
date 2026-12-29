@@ -48,13 +48,15 @@ export function limpia(P, b, o) {
     if (Math.abs(X) > m || Math.abs(Z) > m) return null; if (quiere(l)) { r[a] = X; r[c] = Z; }
   }
   for (const [l, a, si] of [['b', 'blanco', (w) => entero(w, 0, P.tope - 1) && P.vivo[w] === 1], ['k', 'k', (w) => (typeof w === 'string' ? VERBO.test(w) : entero(w, 0, 99))], ['n', 'n', (w) => entero(w, 0, 999)]]) {
-    const w = o[a]; if (w === undefined) { if (pide(l)) return null; continue; } if (!si(w)) return null; if (quiere(l)) r[a] = w;
+    const w = o[a]; if (w === undefined) { if (pide(l)) return null; continue; } if (!si(w)) return null; if (quiere(l)) r[a] = typeof w === 'number' ? w + 0 : w;   // `+ 0`: un -0 no viaja en el texto de una partida
   }
   return r;
 }
 /** Las que valen para todas antes de preguntarle a la ley: en la tregua no se ataca, y a la que no se puede ni elegir, nunca. Ir a un pueblo vacío no es atacar. */
 function antes(P, b, o) { const e = o.blanco; if (o.q !== 'atacar' || !entero(e, 0, P.tope - 1) || !P.vivo[e] || P.bando[e] !== 1 - b) return ''; return enTregua(P) ? espera(P, TREGUA - P.t, 'tregua') : P.visto[e] <= 0 ? 'nada' : ''; }
 const espera = (P, s, no) => { P.noEn = s; return no; };
+/** Lo que le falta a una orden de tropa para poder salir, sin contar las reglas: `puede` no las mira. Así a la ley no le llega ninguna que no iba a ningún lado, y no guarda para después una que no existe. */
+const coja = (P, o) => ('mover avanzar atacar parar guardia dispersar'.includes(o.q) ? !o.ids.length || ((o.q === 'mover' || o.q === 'avanzar') && (o.x === undefined || o.z === undefined)) || (o.q === 'atacar' && !(entero(o.blanco, 0, P.tope - 1) && P.vivo[o.blanco] && P.bando[o.blanco] !== P.bando[o.ids[0]] && P.visto[o.blanco] > 0 && o.ids.some((i) => F.arma[P.tipo[i]]))) : false);
 /** Cumple una orden propia, o dice si se puede. */
 function propia(P, b, o, deveras) {
   const r = limpia(P, b, o); if (!r) return 'nada'; const V = P.ley[b].hace[r.v]; if (V.tregua && enTregua(P)) return espera(P, TREGUA - P.t, 'tregua');
@@ -66,18 +68,20 @@ const LUGAR = ['x', 'z'], NUMEROS = ['blanco', 'campo', 'edif', 'n'], TEXTOS = [
 /** Una orden de siempre como la va a ver la ley: `ids`, los suyos y vivos, sólo si esa orden manda a alguien; lugares y números que lo son, textos que lo son, y nada más. `null` si algo es otra cosa. */
 function limpiaDeSiempre(P, b, o) {
   if (!HAY.has(o.q)) return null; const r = { q: o.q }; if (LLEVAN.has(o.q)) r.ids = vivos(P, b, o.ids);
-  for (const k of LUGAR) if (o[k] !== undefined && o[k] !== null) { if (!Number.isFinite(o[k])) return null; r[k] = o[k]; } for (const k of NUMEROS) if (o[k] !== undefined && o[k] !== null) { if (!Number.isInteger(o[k])) return null; r[k] = o[k]; }
+  for (const k of LUGAR) if (o[k] !== undefined && o[k] !== null) { if (!Number.isFinite(o[k])) return null; r[k] = o[k] + 0; } for (const k of NUMEROS) if (o[k] !== undefined && o[k] !== null) { if (!Number.isInteger(o[k])) return null; r[k] = o[k] + 0; }
   for (const k of TEXTOS) if (o[k] !== undefined) { if (typeof o[k] !== 'string') return null; r[k] = o[k]; } if (o.cola) r.cola = true; if (o.si !== undefined) r.si = o.si !== false; return r;
 }
 /**
- * Toda orden, y toda pregunta, cuando hay leyes. `sigue(o)`: lo de siempre. Contesta '' o por qué no, y deja en `P.luego` por qué se guardó para después y en `P.noEn` en cuántos segundos se va a poder.
+ * Toda orden, y toda pregunta, cuando hay leyes. `sigue(o)`: lo de siempre, cumplida o preguntada; `mira(o)`: siempre preguntada. Contesta '' o por qué no, y deja en `P.luego` por qué se guardó para después, en `P.noEn` en cuántos segundos se va a poder y en `P.noDatos` lo que la ley quiera sumarle a la frase.
+ * Lo que queda para después también tiene que poderse ahora: si le falta el lugar o la plata, se dice eso.
+ * A la ley se le pregunta con `contesta`, que sólo mira; y recién cuando la orden salió, o quedó para después, se le cuenta con `hecho`, que es la que anota.
  */
-export function manda(P, b, o, deveras, sigue) {
-  P.luego = ''; P.noEn = 0; if (!o || typeof o !== 'object') return 'nada'; const cierra = (r) => { if (typeof r === 'string' && r[0] === '~') { P.luego = r.slice(1); return ''; } return r; }; if (o.q === 'propio') return cierra(propia(P, b, o, deveras));
-  o = limpiaDeSiempre(P, b, o); if (!o) return 'nada'; const no = antes(P, b, o); if (no) return no;
+export function manda(P, b, o, deveras, sigue, mira) {
+  P.luego = ''; P.noEn = 0; P.noDatos = null; if (!o || typeof o !== 'object') return 'nada'; const cierra = (r) => { if (typeof r === 'string' && r[0] === '~') { P.luego = r.slice(1); return ''; } return r; }; if (o.q === 'propio') return cierra(propia(P, b, o, deveras));
+  o = limpiaDeSiempre(P, b, o); if (!o) return 'nada'; const no = antes(P, b, o) || (coja(P, o) ? 'nada' : ''); if (no) return no;
   if (o.q === 'construir' && o.x === undefined && !deveras) return sigue(o);   // sin lugar es «¿va prendido el botón?»: lo sabe el núcleo por topes, etapa y precio
-  let r = P.ley[b].contesta(P, b, o, deveras); if (typeof r === 'string') { if (r) return cierra(r); return sigue(o); }
-  let luego = ''; if (r.o) { luego = r.luego ?? ''; r = r.o; } const n = r.q === 'propio' ? cierra(propia(P, b, r, deveras)) : sigue(r); if (!n && luego) P.luego = luego; return n;
+  const Y = P.ley[b], r = Y.contesta(P, b, o); let va = o, luego = ''; if (typeof r !== 'string') { va = r.o ?? r; luego = (r.o && r.luego) || ''; } else if (r[0] === '~') { va = null; luego = r.slice(1); } else if (r) return r;
+  const n = (luego && mira(o)) || (!va ? '' : va.q === 'propio' ? cierra(propia(P, b, va, deveras)) : sigue(va)); if (n) return n; if (luego) P.luego = luego; if (deveras) Y.hecho(P, b, o, va, P.luego); return '';
 }
 
 /* ---------------------------------------------------------------- los efectos */

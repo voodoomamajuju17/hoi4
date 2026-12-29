@@ -7,6 +7,7 @@ import { BANDO, ETAPAS, EDI, UNI, POR, RECURSO, PUEBLO, JUNTA, TIPOS, contadas, 
 import { El as elLargo } from '../facciones/index.js';
 import { marcaDe } from '../vista/fx/bandos.js';
 import { DT } from '../nucleo/partida.js';
+import { suyo } from './ley.js';
 
 /** Desde qué segundo una partida dejada se puede seguir (repetir.js, `guardaCurso`: antes no llega a ser una partida). */
 export const SEGUIBLE = 15;
@@ -51,6 +52,7 @@ export function consejo(P) {
 export function arma(P, fac, dejo, hitos = null) {
   const S = [0, 1].map((b) => series(P.eco[b].historia)), hay = S.every((s) => s.t.length > 1), dura = hay ? Math.max(...S.map((s) => s.t.at(-1))) : 0, eco = P.eco, esU = (k) => k in UNI, esE = (k) => k in EDI;
   const fila = (t, f, clase = '') => `<tr class="${clase}"><th>${t}</th>${[0, 1].map((b) => `<td>${f(eco[b], b)}</td>`).join('')}</tr>`, cuales = (o, si) => { const v = Object.entries(o ?? {}).filter(([k, n]) => si(k) && n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3); return v.length ? `<small>${v.map(([k, n]) => `${n} ${contadas(k, n)}`).join(', ')}</small>` : ''; };
+  const suyas = [0, 1].map((b) => (suyo(P, b).final?.(P, b) ?? []).map(([n, v]) => `${n} <b>${Number.isFinite(v) ? num(v) : v}</b>`).join(' · ')), propias = suyas.some(Boolean) ? fila('Lo suyo', (_, b) => suyas[b]) : '';   // lo que cada facción quiera contar de lo suyo, en un renglón
   return `<div class="leyenda">${[0, 1].map((b) => `<span><i class="${b ? 'suya' : ''}" style="background:${TINTA[b]}"></i>${BANDO[fac[b]].n}${b ? '' : ' (vos)'}</span>`).join('')}</div>
   <div class="graficos">${hay ? dibuja('Obreros', 'obreros', S, fac, dura) + dibuja('Tropa', 'tropa', S, fac, dura) + dibuja('Juntado por minuto', 'juntado', S, fac, dura) : '<p class="nota">Duró muy poco para dibujar cómo creció cada uno.</p>'}<div class="lee" hidden></div></div>
   <table><thead><tr><th></th>${[0, 1].map((b) => `<th>${ESCUDO[fac[b]]}${BANDO[fac[b]].n}</th>`).join('')}</tr></thead><tbody>
@@ -58,7 +60,7 @@ export function arma(P, fac, dejo, hitos = null) {
   ${fila('Juntado', (e) => `<b>${num(suma(e.juntado))}</b><small class="res3">${RES.map((k) => `<span>${recurso(k)}${num(e.juntado[k])}</span>`).join(' ')}</small>`)}
   ${fila('Hecho', (e) => `<b>${num(suma(e.hechas, esU))}</b> ${suma(e.hechas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.hechas, esE)}</b> ${suma(e.hechas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.hechas, (k) => esU(k))}`)}
   ${fila('Perdido', (e) => `<b>${num(suma(e.perdidas, esU))}</b> ${suma(e.perdidas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.perdidas, esE)}</b> ${suma(e.perdidas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.perdidas, (k) => esU(k))}`)}
-  ${fila('Rompió', (e) => `Tropa y edificios por <b>${num(e.roto ?? 0)}</b>`)}</tbody></table>`;
+  ${fila('Rompió', (e) => `Tropa y edificios por <b>${num(e.roto ?? 0)}</b>`)}${propias && `\n  ${propias}`}</tbody></table>`;
 }
 /** Al pasar por cualquiera de los tres se marca el mismo momento en todos, y un solo cartel dice los dos valores. */
 export function atiende(caja, P, fac) {

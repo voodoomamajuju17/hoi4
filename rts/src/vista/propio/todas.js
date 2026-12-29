@@ -31,5 +31,5 @@ export class Propias {
   }
   /** En gris, lo que ahora no anda: la gente que casi no se mueve o no tira, y el edificio cerrado, desalojado o tapado. */
   _apagados() { const P = this.P; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && (F.edif[P.tipo[i]] ? P.parado[i] & 7 : !P.fuera[i] && (P.freno[i] < 0.35 || (P.mudo[i] && F.arma[P.tipo[i]])))) this.piezas.aro(i); }
-  suelta() { for (const v of this.v) v?.suelta(); this.fantasma(null); this.gris.suelta(); }
+  suelta() { for (const v of this.v) v?.suelta(); this.fantasma(null); this.gris.suelta(); this.piezas.suelta(); }
 }

@@ -16,11 +16,11 @@ import { TIPOS } from '../nucleo/datos.js';
 import { DT } from '../nucleo/partida.js';
 import { Panel, pon } from './panel.js';
 import { icono, ESCUDO } from './iconos.js';
-import { BANDO, NIVELES, ETAPAS, FICHA, POR, EDI, PUEBLO, RECURSO, mmss, num, plu, letras } from './fichas.js';
+import { BANDO, NIVELES, ETAPAS, POR, EDI, PUEBLO, RECURSO, mmss, num, plu, letras } from './fichas.js';
 import { dominio, DOMINIO } from './razones.js';
 import { SEGUIBLE } from './final.js';
 import { TONO } from '../vista/fx/bandos.js';
-import { titulo, paraPasar, termino, final, hito, noSeLee, conoce, cual, elBando, delBando, dura, aHora, VIEJA } from './relato.js';
+import { titulo, paraPasar, termino, final, hito, noSeLee, conoce, cual, elBando, delBando, dura, aHora, VIEJA, OTRA } from './relato.js';
 
 /** De qué versión de las reglas son las partidas que salen de acá: la pone tools/build.mjs. */
 export const MARCA = typeof __MARCA__ === 'undefined' ? '' : __MARCA__;
@@ -44,6 +44,8 @@ const cuando = (min) => { const d = new Date(min * 60000), h = new Date(), dia =
 let conPropio = false;                                 // la página se abrió con el modo escondido
 /** ¿Se puede mirar y seguir acá? Las de las reglas de cada facción, sólo con ese modo abierto desde la dirección: un texto de cualquiera no lo puede abrir. */
 const sirve = (d, mapa) => d.cab.marca === MARCA && (!d.cab.propio || conPropio) && (!mapa || d.cab.mapa === mapa.semilla), misma = (a, b) => a.cab.semilla === b.cab.semilla && a.cab.cuando === b.cab.cuando;   // dos textos son la misma partida si nacieron en el mismo minuto con la misma semilla
+/** Por qué no se puede: la de otras reglas que son de este mismo juego no es vieja, y tampoco hay que contar acá qué es. */
+const porque = (d) => (d.cab.marca === MARCA && d.cab.propio && !conPropio ? OTRA : VIEJA);
 /** Lee un texto para mostrarlo. Con las reglas de acá, lo que diga de gente o de niveles que no hay no salió de este juego. */
 const lea = (t, sola) => { const d = lee(t, sola); if (d.cab.marca === MARCA && !conoce(d)) throw Object.assign(new Error('raro'), { que: 'raro' }); return d; };
 /** Pisa un método en este objeto y en ninguno más. `f` recibe el de antes, ya atado, y lo que le pasaron. */
@@ -122,7 +124,7 @@ export class Repetir {
     if (V.desvio) return this._dice('No se puede seguir', 'Al rehacerla no dio lo mismo que aquella vez, y seguirla así sería otra partida. Queda en la lista, para verla hasta donde coincide o para copiarla.');
     const P = V.suelta(), c = d.cab, facs = c.bandos.map((b) => b.fac), op = { juego: c.modo, modo: 'partida', nivel: c.nivel, bando: facs[0], rival: facs[1], tamano: c.tamano, ejercito: c.ejercito, calidad: h.op.calidad, ...(c.propio ? { propio: 1 } : {}) }; const v = guarda.get('curso') === t ? vistaDe(guarda.get('curso.vista')) : null;   // sin eso se mira la base
     if (guarda.get('curso') !== t) { this._archiva(); guarda.set('curso', t); } guarda.set('partidas', this.guardadas().filter((o) => o.t !== t).map((o) => o.t).join('\n'));
-    Object.assign(h.op, { juego: c.modo, bando: facs[0] }, 'rival' in h.op ? { rival: facs[1] } : {}, c.tamano ? { tamano: c.tamano } : {}); h.ultima = 'partida'; h.jugado = c.nivel; this.puse = t; this.graba(P, op, c.semilla, V); m.arma(P, v ?? m.foco(P), op); h.empezo = V.empezo;
+    Object.assign(h.op, { juego: c.modo, bando: facs[0] }, 'rival' in h.op ? { rival: facs[1] } : {}, c.tamano ? { tamano: c.tamano } : {}, conPropio ? { propio: c.propio ? 1 : 0 } : {}); h.ultima = 'partida'; h.jugado = c.nivel; this.puse = t; this.graba(P, op, c.semilla, V); m.arma(P, v ?? m.foco(P), op); h.empezo = V.empezo;
     if (h.guia) { if (v?.guia) { h.guia.hechos = new Set(v.guia.hechos); } else { h.guia.cierra(); h.guia = null; } } if (h.consejos && v?.dichos) h.consejos.dichos = new Map(v.dichos);   // la guía sigue por donde iba, y si la había cerrado no vuelve; un consejo que ya salió tampoco
     v?.grupos?.forEach((g, n) => { h.sel.grupos[n] = new Set(g.filter((i) => h.sel.viva(i))); }); h.sel.version++; h.pausa(true);
   }
@@ -134,7 +136,7 @@ export class Repetir {
   /** Arma la vista de cero sobre la partida que se está mirando: después de un salto lo de antes ya no sirve. */
   _escena(foco, quieta, avisada = false) {
     const h = this.hud, c = this.d.cab, V = this.V, v = h.raiz.dataset.ventana; this.main.arma(V.P, foco, { juego: c.modo, modo: 'repite', nivel: c.nivel }); const j = this.main.juego(), e = j.entrada; j.seleccion.bando = 0;   // lo del que jugó se elige como siempre, con caja y todo; lo del otro, de a uno
-    envuelve(e, 'accion', (va, q, cola) => (q === 'escape' && !e.modo && !j.seleccion.n && j.seleccion.mira < 0 ? h.menu() : (q === 'centro' || q === 'obrero') && (this.ojo || (q === 'obrero' && !j.seleccion.libres().length)) ? this._busca(q) : ANDAN.has(q) ? va(q, cola) : e._no(MIRANDO))); e.construye = () => e._no(MIRANDO); if (e.propio) e.propio.clics = [];
+    envuelve(e, 'accion', (va, q, cola) => (q === 'escape' && !e.modo && !j.seleccion.n && j.seleccion.mira < 0 ? h.menu() : (q === 'centro' || q === 'obrero') && (this.ojo || (q === 'obrero' && !j.seleccion.libres().length)) ? this._busca(q) : ANDAN.has(q) ? va(q, cola) : e._no(MIRANDO))); e.construye = () => e._no(MIRANDO); if (e.propio) Object.assign(e.propio, { L: [], clics: [], mira: () => false });   // ni un verbo: mirando, la W vuelve a ser la del grupo
     h.vel = this.vel; h.pausada = quieta; h.empezo = V.empezo; h._velocidad(); h._panel(true); if (h.base) this.mirade(this.ojo); this.avisada = avisada; this._barra(true);
     if (['menu', 'teclas', 'copiar'].includes(v)) { h.enMenu = true; h._ventana(v); }   // lo que abrió mientras se rehacía, queda abierto
   }
@@ -181,7 +183,7 @@ export class Repetir {
     else if (e.q === 'aviso' && e.clase === 'resembrar') h.aviso('resembrar', `Se secó una ${huerta} ${delBando(this.d, e.bando)}: no hay chatarra para sembrarla`, e.x, e.z, null, t(1 - e.bando));
     else if (e.q === 'aviso' && e.clase === 'pueblosabren') { if (e.bando) return; for (const i of P.pueblos) if (P.bando[i] === 2) h.radar?.destello(P.x[i], P.z[i], TONO.claro, 6); h.aviso('pueblosabren', 'Se abrieron los pueblos: ya se pueden tomar'); }   // viene una vez por bando
     else if (e.q === 'aviso' && e.clase === 'propio') h.propio?.relata(e);
-    else if (e.q === 'muere' && !e.propio && e.bando < 2) { const f = FICHA[typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo)]; if (f?.edif) h.aviso('cayo', `Cayó ${f.f ? 'una' : 'un'} ${f.n} ${delBando(this.d, e.bando)}`, e.x, e.z, null, t(1 - e.bando)); }
+    else if (e.q === 'muere' && !e.propio && !e.seVa && e.bando < 2) { const f = h._de(typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo), e.bando); if (f?.edif) h.aviso('cayo', `Cayó ${f.f ? 'una' : 'un'} ${f.n} ${delBando(this.d, e.bando)}`, e.x, e.z, null, t(1 - e.bando)); }
   }
 
   /* ---------------------------------------------------------------- lo que se le cambia al Hud */
@@ -245,13 +247,13 @@ export class Repetir {
   _lista() {
     const L = this._todas(), u = this.$('.partidas'); this.L = L; u.replaceChildren(...L.map(({ d }, k) => {
       const va = sirve(d), e = el(`<li data-fin="${!d.fin ? 'no' : d.fin.gana === 0 ? 'si' : 'mal'}"${va ? '' : ' class="vieja"'}><div><b></b><p></p></div><div class="fila">${va && !d.fin ? `<button type="button" class="btn alt" data-rep="sigueesta" data-cual="${k}">Seguir</button>` : ''}${va ? `<button type="button" class="btn alt" data-rep="veresta" data-cual="${k}">Ver</button>` : ''}<button type="button" class="btn alt" data-rep="copiaesta" data-cual="${k}">Copiar</button></div></li>`);
-      e.querySelector('b').textContent = `${cual(d, 0).n} contra ${cual(d, 1).n}${d.cab.modo === 'base' ? '' : ', pelea suelta'}, ${NIVELES[d.cab.nivel] ?? ''}`; e.querySelector('p').innerHTML = `<span class="como">${termino(d)}</span> · ${d.fin ? 'duró' : 'va por'} ${dura(d)} · ${cuando(d.cab.cuando)}${va ? '' : `<br>${VIEJA}: no se puede ver, pero sí copiar.`}`; return e;
+      e.querySelector('b').textContent = `${cual(d, 0).n} contra ${cual(d, 1).n}${d.cab.modo === 'base' ? '' : ', pelea suelta'}, ${NIVELES[d.cab.nivel] ?? ''}`; e.querySelector('p').innerHTML = `<span class="como">${termino(d)}</span> · ${d.fin ? 'duró' : 'va por'} ${dura(d)} · ${cuando(d.cab.cuando)}${va ? '' : `<br>${porque(d)}: no se puede ver, pero sí copiar.`}`; return e;
     })); this.$('[data-v=guardadas] .nota').textContent = `${L.length ? `Quedan las últimas ${ULTIMAS}.` : 'Todavía no hay ninguna. Las partidas se guardan solas, las termines o no.'}${guarda.anda ? (sueltas.size ? ' No hay más lugar para guardar: lo último dura hasta que cierres la página. Si querés conservarla, copiala.' : '') : ' Acá el navegador no deja guardar nada: duran hasta que cierres la página. Si querés conservar una, copiala.'}`;
   }
   _ventana(v) { const h = this.hud, ya = h.raiz.dataset.ventana; if (!['guardadas', 'pegar', 'copiar', 'dice'].includes(ya)) this.de = ya === 'carga' || (!ya && !h.P) ? 'inicio' : ya; h._ventana(v); }   // adónde se vuelve
   _vuelve() { const v = this.hud.raiz.dataset.ventana, L = this.deLista && v !== 'guardadas'; if (L) { this.deLista = false; this._lista(); return this.hud._ventana('guardadas'); } this.deLista = false; if (!this.hud.P) this._ofrece(); this.hud._ventana(this.de ?? (this.hud.P ? null : 'inicio')); }
   _dice(t, p, texto = '') { const v = this.$('[data-v=dice]'), b = v.querySelector('[data-rep=copiaesta]'); v.querySelector('h2').textContent = t; v.querySelector('p').textContent = p; b.hidden = !texto; this.sobra = texto; this._ventana('dice'); }
-  _vieja(t, d) { this._dice('De otra versión', `${VIEJA}. Con las reglas de ahora las mismas órdenes darían otra cosa, así que no se puede ver: ${titulo(d)}. ${termino(d)}.`, t); }
+  _vieja(t, d) { if (porque(d) === OTRA) return this._dice('No se puede ver acá', `${OTRA}, pero se puede copiar: ${titulo(d)}. ${termino(d)}.`, t); this._dice('De otra versión', `${VIEJA}. Con las reglas de ahora las mismas órdenes darían otra cosa, así que no se puede ver: ${titulo(d)}. ${termino(d)}.`, t); }
 
   _hace(a, b) {
     const h = this.hud, k = b.dataset.cual, t = k == null ? this.sobra : this.L[+k]?.t;
@@ -270,7 +272,7 @@ export class Repetir {
   }
   async _trae() { const p = this.$('.pega'); try { const t = await navigator.clipboard.readText(), falta = this.trunca && !/M\s*A\s*G\s*\d/.test(t); p.value = falta ? `${p.value}\n${t}` : t; this._lee(); } catch { p.focus(); this.$('[data-v=pegar] .que').textContent = matchMedia('(pointer: coarse)').matches ? 'Acá el navegador no deja leerlo solo: mantené apretado el recuadro y poné Pegar.' : 'Acá el navegador no deja leerlo solo: hacé clic en el recuadro y Ctrl + V.'; } }
   /** Apenas se pega se dice qué es, o qué le falta. `trunca`: hay un pedazo, y lo que se pegue después puede ser el resto. */
-  _lee() { const t = this.$('.pega').value, q = this.$('[data-v=pegar] .que'), b = this.$('[data-rep=verla]'); let d = null, dice = ''; this.trunca = false; if (t.trim()) try { d = lea(t); dice = sirve(d) ? `${titulo(d)}. ${final(d)}.` : `${VIEJA}: no se puede ver acá. ${titulo(d)}.`; } catch (e) { dice = noSeLee(e); this.trunca = e.que === 'cortado'; } const va = !!d && sirve(d); q.textContent = dice; q.classList.toggle('mal', !!dice && !va); b.disabled = !va; }
+  _lee() { const t = this.$('.pega').value, q = this.$('[data-v=pegar] .que'), b = this.$('[data-rep=verla]'); let d = null, dice = ''; this.trunca = false; if (t.trim()) try { d = lea(t); dice = sirve(d) ? `${titulo(d)}. ${final(d)}.` : `${porque(d)}: no se puede ver acá. ${titulo(d)}.`; } catch (e) { dice = noSeLee(e); this.trunca = e.que === 'cortado'; } const va = !!d && sirve(d); q.textContent = dice; q.classList.toggle('mal', !!dice && !va); b.disabled = !va; }
 
   /* ---------- la línea de tiempo */
   _linea() {

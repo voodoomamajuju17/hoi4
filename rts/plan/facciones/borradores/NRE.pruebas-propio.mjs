@@ -2,15 +2,18 @@
  * Las reglas de Roma, una por una, con los números de la hoja (plan/facciones/FACCIONES.md, parte 4) escritos acá de nuevo: si alguien cambia uno en src/nucleo/propio/NRE.js, esto lo dice.
  *   node pruebas/propio/NRE.mjs              todas
  *   node pruebas/propio/NRE.mjs --duelos 40  además, contra cuántos fusileros gana una legión plantada (tarda)
- * Exporta `ejemplos`, las órdenes que pruebas/propio/ley.mjs usa para que los dos verbos salgan alguna vez.
+ * Exporta `ejemplos` y `pone`, con los que pruebas/propio/ley.mjs logra que los dos verbos salgan alguna vez.
  */
 import { vale, resumen, estepa, Partida } from '../base.mjs'; import '../../src/nucleo/estratega.js'; import { fileURLToPath } from 'node:url'; import { F, T, TIPOS } from '../../src/nucleo/datos.js'; import { dana } from '../../src/nucleo/combate.js'; import { HOJA, NO, SUELTA, PLANTADA, ACAMPADA, cubre } from '../../src/nucleo/propio/NRE.js';
 
-/** Órdenes que se pueden dar ahora, para la mano que manda al voleo. `tierra` no le sale nunca: hay que juntar 1.200 y quedarse diez segundos sin que le manden otra cosa. Esa se prueba acá abajo, en la 7. */
+/** Órdenes que se pueden dar ahora, para la mano que manda al voleo. `tierra` pide una Famosa y diez segundos de calma, que así no se juntan nunca: la deja lista `pone`. */
 export const ejemplos = (P, b) => {
-  const X = P.propio[b], L = []; if (!X.leg) return L; const B = P.mapa.bases[b], s = B.x < 0 ? 1 : -1;
+  const X = P.propio[b], L = []; const B = P.mapa.bases[b], s = B.x < 0 ? 1 : -1;
   X.leg.forEach((l, n) => { if (!l.ids.length) return; if (l.estado === ACAMPADA || l.estado === PLANTADA) L.push({ v: 'tierra', ids: l.ids.slice() }); if (l.estado === SUELTA && !l.va) L.push({ v: 'planta', ids: l.ids.slice(), x: B.x + s * (60 + 30 * n), z: 45 * (n - 1), x2: B.x + s * (80 + 30 * n), z2: 45 * (n - 1) }); }); return L;
 };
+
+/** Una Famosa acampada, sin nadie cerca. */
+export const pone = (P, b) => { const L = P.propio[b].leg[0], B = P.mapa.bases[b], s = B.x < 0 ? 1 : -1; P.orden(b, { q: 'propio', v: 'planta', ids: L.ids.slice(), x: B.x + s * 70, z: 0 }); for (let k = 0; k < 900 && L.estado !== ACAMPADA; k++) { P.paso(); P.eventos.length = 0; } L.roto = HOJA.fama[1]; L.nivel = 2; for (const i of L.ids) P.galon[i] = 2; };
 
 const mapa = estepa(1), dist = (a, b, c, d) => Math.hypot(a - c, b - d);
 const nueva = (otro = 'XXX', op = {}) => { const P = new Partida({ mapa, semilla: 5, bandos: [{ fac: 'NRE' }, { fac: otro }], modo: 'base', propio: 1 }).arranca(op); return P; };

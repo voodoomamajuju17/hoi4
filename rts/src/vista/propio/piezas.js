@@ -5,23 +5,26 @@
  *   p.camino([[x, z], …], { ancho, color, lleno })   una zanja, un canal, un rumbo: dos bordes a `ancho` metros y una línea que corre en el sentido en que va. Con `ancho` 0, sólo la línea
  *   p.marca(x, z, r, { color })                      cuatro arcos en el suelo: «esto se toca»
  *   p.reloj(i, hasta, { color, parte })              cuántos segundos faltan, arriba de una unidad o de un edificio; `parte`, de 0 a 1, le suma la barra
- *   p.numero(x, z, n, { color, alto })               un número suelto, a `alto` metros del suelo
+ *   p.numero(x, z, n, { color, alto, de })           un número suelto, a `alto` metros del suelo; con `de`, «3/5»
+ *   p.cartel(x, z, 'XII', { color, alto })           lo mismo con letras: un nombre corto, hasta doce
+ *   p.abanico(x, z, giro, medio, r, { color, raya }) un pedazo de círculo con sus dos lados: para dónde mira, y `medio` a cada lado (en radianes, como `P.giro`)
  *   p.precio(clave, { x, z, texto, $, o, no })       un cartelito que se toca y manda la orden propia `o`, que es { v, … }: el que lo dibuja es la pantalla (mando/propio.js)
  *
  * `color`: 'mio', 'suyo', 'claro', 'ambar', 'celeste', 'naranja', 'gris', o [r, g, b]. Verde es de uno y rojo es del otro, juegue quien juegue: el color de la facción acá no va.
  */
 import * as THREE from 'three';
 import { F } from '../../nucleo/datos.js';
-import { MARCA, TONO } from '../fx/bandos.js';
+import { TINTE } from '../fx/bandos.js';
 
 const C = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, NUMERO = 21;                       // el grande de marcas.js: se lee de lejos
-export const GRIS = '#8a8f94', COLORES = { mio: C(MARCA.propio), suyo: C(MARCA.ajeno), claro: C(TONO.claro), ambar: C(TONO.ambar), celeste: C(TONO.celeste), naranja: C(TONO.naranja), gris: C(GRIS) };
+export const GRIS = TINTE.gris, COLORES = Object.fromEntries(Object.entries(TINTE).map(([k, h]) => [k, C(h)]));
+const LETRA = 30, LIENZO = 48;                         // puntos de alto de un cartel, en una pantalla de 1080 · y en el dibujo del que sale
 const color = (c, si = 'ambar') => (Array.isArray(c) ? c : COLORES[c] ?? COLORES[si]);
 
 export class Piezas {
-  constructor(marcas, P, mapa) { Object.assign(this, { m: marcas, P, mapa }); this.precios = new Map(); this.alfa = 0; }
+  constructor(marcas, P, mapa) { Object.assign(this, { m: marcas, P, mapa }); this.precios = new Map(); this.alfa = 0; this.letras = new Map(); }
   /** Arranca un cuadro: lo que se tocaba y nadie vuelve a pedir, se va. */
-  empieza(alfa) { this.alfa = alfa; this.precios.clear(); }
+  empieza(alfa) { this.alfa = alfa; this.precios.clear(); for (const L of this.letras.values()) { for (const s of L.hechos) s.visible = false; L.n = 0; } }
 
   circulo(x, z, r, { color: c, a = 0.9, grosor = 0.3, raya = 0, parte = 1 } = {}) { this.m._ronda(x, z, r, grosor, color(c), a, raya, parte); }
   camino(L, { ancho = 0, color: c, a = 0.9, lleno = false } = {}) {
@@ -33,6 +36,10 @@ export class Piezas {
     }
     if (h && L.length > 1) for (const [p, q] of [[L[0], L[1]], [L.at(-1), L.at(-2)]]) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = (-(q[1] - p[1]) / d) * h, nz = ((q[0] - p[0]) / d) * h; m._tramo(p[0] + nx, p[1] + nz, p[0] - nx, p[1] - nz, 0.24, v, a); }
   }
+  abanico(x, z, giro, medio, r, { color: c, a = 0.9, grosor = 0.24, raya = 0 } = {}) {
+    const v = color(c), n = Math.max(4, Math.ceil((medio * 2 * r) / 4)), en = (k) => { const w = giro - medio + (medio * 2 * k) / n; return [x + Math.sin(w) * r, z + Math.cos(w) * r]; }; let [px, pz] = en(0); this.m._tramo(x, z, px, pz, grosor, v, a, raya);
+    for (let k = 1; k <= n; k++) { const [qx, qz] = en(k); this.m._tramo(px, pz, qx, qz, grosor, v, a, raya); px = qx; pz = qz; } this.m._tramo(px, pz, x, z, grosor, v, a, raya);
+  }
   marca(x, z, r = 3, { color: c, a = 0.95 } = {}) { this.m._aro(x, z, r * 1.25, color(c), a, 1, r, 0, 0); }
   /** Aro cortado alrededor de algo que se mueve o no: el gris de lo que está quieto, tapado o mudo. */
   aro(i, { color: c = 'gris', a = 0.9 } = {}) { const P = this.P, [x, z] = this.donde(i); if (F.edif[P.tipo[i]]) this.m._marco(x, z, F.radio[P.tipo[i]] + 1.4, color(c), a, 0.8, 1.3); else this.m._ronda(x, z, F.radio[P.tipo[i]] + 1.1, 0.16, color(c), a, 1.1); }
@@ -40,12 +47,26 @@ export class Piezas {
   donde(i) { const P = this.P, a = this.alfa; return [P.px[i] + (P.x[i] - P.px[i]) * a, P.pz[i] + (P.z[i] - P.pz[i]) * a]; }
   /** De los pies al techo, en metros. */
   techo(i) { return (F.edif[this.P.tipo[i]] ? this.m.edificios?.alto?.(i) : this.m.unidades?.alto?.(i)) ?? 3; }
-  numero(x, z, n, { color: c = 'claro', alto = 2, sube = 0 } = {}) { const v = Math.max(0, Math.ceil(n)); this.m._cartel(x, this.mapa.alto(x, z) + alto, z, v, String(v).length, 0, 0, color(c), 1, NUMERO, sube); }
+  numero(x, z, n, { color: c = 'claro', alto = 2, sube = 0, de } = {}) { const v = Math.max(0, Math.ceil(n)); if (de !== undefined) return this.cartel(x, z, `${v}/${de}`, { color: c, alto }); this.m._cartel(x, this.mapa.alto(x, z) + alto, z, v, String(v).length, 0, 0, color(c), 1, NUMERO, sube); }
   reloj(i, hasta, { color: c = 'ambar', parte = null } = {}) {
     const P = this.P, falta = hasta - P.t; if (falta <= 0) return; const [x, z] = this.donde(i), y = (F.edif[P.tipo[i]] ? this.mapa.alto(x, z) : this.m._pies(i, x, z)) + this.techo(i) + 0.6; if (parte != null) this.m._cartel(x, y, z, parte, parte, 4, 1, color(c), 1, 0, 1);
     const v = Math.ceil(falta); this.m._cartel(x, y, z, v, String(v).length, 0, 0, color(c), 1, NUMERO, parte != null ? 20 : 12);
   }
+  /** Letras de un tamaño parejo en la pantalla, que ningún edificio tapa. Cada texto se dibuja una vez y se guarda. */
+  cartel(x, z, texto, { color: c = 'claro', alto = 2 } = {}) {
+    const v = color(c), t = String(texto).slice(0, 12), k = `${t}|${v}`; let L = this.letras.get(k); if (!L) this.letras.set(k, (L = { ...escribe(t, v), hechos: [], n: 0 }));
+    const s = (L.hechos[L.n++] ??= this._letra(L)), cam = this.m.motor.camara, h = (2 * (LETRA + 10) * Math.tan((cam.fov * Math.PI) / 360)) / 1080; s.visible = true; s.position.set(x, this.mapa.alto(x, z) + alto, z); s.scale.set(h * L.ancho, h, 1);
+  }
+  _letra(L) { const s = new THREE.Sprite(L.tinta); s.center.set(0.5, 0); s.renderOrder = 91; s.name = 'propio-cartel'; this.m.motor.escena.add(s); return s; }
+  suelta() { for (const L of this.letras.values()) { for (const s of L.hechos) this.m.motor.escena.remove(s); L.tinta.map.dispose(); L.tinta.dispose(); } this.letras.clear(); }
   precio(clave, d) { this.precios.set(clave, d); }
+}
+
+/** Un texto con borde oscuro, en su dibujo: { tinta, ancho }, con el ancho en altos. */
+function escribe(t, c) {
+  const H = LIENZO + 16, x = document.createElement('canvas').getContext('2d'), letra = `700 ${LIENZO}px "Saira Condensed", "Arial Narrow", "Liberation Sans Narrow", sans-serif`; x.font = letra; const W = Math.ceil(x.measureText(t).width) + 16; x.canvas.width = W; x.canvas.height = H;
+  Object.assign(x, { font: letra, textAlign: 'center', textBaseline: 'middle', lineJoin: 'round', lineWidth: 9, strokeStyle: 'rgba(3,5,2,.88)', fillStyle: `#${new THREE.Color(...c).getHexString()}` }); x.strokeText(t, W / 2, H / 2 + 3); x.fillText(t, W / 2, H / 2 + 3);
+  const map = new THREE.CanvasTexture(x.canvas); map.colorSpace = THREE.SRGBColorSpace; return { ancho: W / H, tinta: new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false, toneMapped: false, fog: false }) };
 }
 
 /** De acá salen las de cada facción. Se arma una por bando que la juega, la maneje quien la maneje: lo que el otro tiene que ver sale de la suya. Mira `P` y no escribe nunca. */
@@ -58,5 +79,7 @@ export class Vista {
   evento(_e) {}
   /** La orden que se está apuntando y por qué no se puede ('' si se puede). Con null, se soltó. La que devuelve `true` ya pintó todo: el fantasma de fábrica no va. */
   fantasma(_o, _no) {}
+  /** Lo suyo en el radar, quince veces por segundo. `r.linea([[x, z], …], { color, raya })` y `r.punto(x, z, { color, r })`, en metros del campo (mando/radar.js). */
+  radar(_r) {}
   suelta() {}
 }

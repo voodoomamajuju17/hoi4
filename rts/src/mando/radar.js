@@ -6,7 +6,7 @@
  * Clic y arrastre para ir; clic derecho manda (con Mayús, a la cola); con A apretada antes, el clic izquierdo también manda.
  */
 import { TIPOS, F, LADO, CELDA } from '../nucleo/datos.js';
-import { MARCA, FILO, TONO, deQuien, marcaDe } from '../vista/fx/bandos.js';
+import { MARCA, FILO, TONO, TINTE, deQuien, marcaDe } from '../vista/fx/bandos.js';
 const CLARO = TONO.claro, NADIE = MARCA.nadie, CADA = 1 / 15, CAMPO = { c: '#e3bd55', h: '#d07a45', l: '#69dcf2' }, CERCA = 9;   // CERCA: metros de más para acertarle a un campo con un clic en el radar
 
 const PINTADOS = new WeakMap();                         // el dibujo del campo se hace una vez por mapa
@@ -18,7 +18,7 @@ export class Radar {
     this.fondo = PINTADOS.get(mapa) ?? pinta(mapa); PINTADOS.set(mapa, this.fondo); this.quita = [];
     const on = (o, e, f) => { o.addEventListener(e, f); this.quita.push(() => o.removeEventListener(e, f)); };
     on(canvas, 'pointerdown', (e) => {
-      e.preventDefault(); const p = this.mundo(e); if (e.button === 2) { if (this.entrada.modo === 'propio') return void this.entrada._modo(null); if (this.seleccion.n) this.entrada.apunta(null, p.x, p.z, -1, e.shiftKey, this.entrada.campoEn(p.x, p.z, CERCA)); return; } if (e.button !== 0) return;
+      e.preventDefault(); const p = this.mundo(e); if (e.button === 2) { if (this.entrada.modo === 'propio') return void this.entrada._modo(null); if (this.seleccion.n && !this.entrada.propio?.clicEn(p, CERCA)) this.entrada.apunta(null, p.x, p.z, -1, e.shiftKey, this.entrada.campoEn(p.x, p.z, CERCA)); return; } if (e.button !== 0) return;
       if (this.entrada.modo === 'construir' || this.entrada.modo === 'propio') return void this.entrada.va(p.x, p.z);
       if (this.entrada.modo === 'reunion') { this.entrada.reune(p.x, p.z, this.entrada.campoEn(p.x, p.z, CERCA)); this.entrada._modo(null); return; }
       if (this.entrada.modo) { this.entrada.apunta(this.entrada.modo, p.x, p.z, -1, e.shiftKey); if (!e.shiftKey) this.entrada._modo(null); return; }
@@ -68,6 +68,15 @@ export class Radar {
   _propio(d) {
     const P = this.P, g = this.g, yo = Math.max(0, this.seleccion.bando), R = this.vistas.cerca; if (R) for (const b of [yo, 1 - yo]) { const B = P.mapa.bases[b], [x, y] = this.px(B.x, B.z); g.beginPath(); g.arc(x, y, R * this.e.k, 0, 6.29); g.setLineDash([4 * d, 3 * d]); g.lineWidth = 1.5 * d; g.strokeStyle = b === yo ? MARCA.propio : MARCA.ajeno; g.globalAlpha = b === yo ? 0.4 : 1; g.stroke(); } g.setLineDash([]); g.globalAlpha = 1;
     for (const b of [0, 1]) for (const m of P.mal[b]) { const [x, y] = this.px(m.x, m.z), r = (4.5 + 1.5 * Math.sin(this.t * 5)) * d; g.beginPath(); g.arc(x, y, r, 0, 6.29); g.lineWidth = 3.4 * d; g.strokeStyle = 'rgba(6,10,4,.85)'; g.stroke(); g.lineWidth = 1.8 * d; g.strokeStyle = b === yo ? MARCA.ajeno : MARCA.propio; g.stroke(); }
+    const L = (this.lapiz ??= this._lapiz()); L.d = d; for (const v of this.vistas.v) v?.radar(L);
+  }
+  /** Con lo que la Vista de una facción pinta en el radar, en metros del campo: `linea([[x, z], …], { color, raya })` y `punto(x, z, { color, r })`, con `r` en píxeles. Los colores, los de piezas.js. */
+  _lapiz() {
+    const g = this.g, R = this, tinta = (c) => TINTE[c] ?? TINTE.ambar, dos = (color, ancho, f) => { g.lineWidth = ancho + 1.6 * f.d; g.strokeStyle = 'rgba(6,10,4,.8)'; g.stroke(); g.lineWidth = ancho; g.strokeStyle = color; g.stroke(); };
+    return { d: 1,
+      linea(L, { color, raya = false } = {}) { if (L.length < 2) return; if (raya) g.setLineDash([3 * this.d, 2.4 * this.d]); g.beginPath(); L.forEach(([x, z], k) => g[k ? 'lineTo' : 'moveTo'](...R.px(x, z))); dos(tinta(color), 1.3 * this.d, this); g.setLineDash([]); },
+      punto(x, z, { color, r = 2.6 } = {}) { const [u, v] = R.px(x, z); g.beginPath(); g.arc(u, v, r * this.d, 0, 6.29); g.fillStyle = 'rgba(6,10,4,.55)'; g.fill(); dos(tinta(color), 1.4 * this.d, this); },
+    };
   }
   /** Lo que no se mueve. Los edificios van a escala; un campo gastado se achica. */
   _base(d) {

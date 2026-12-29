@@ -54,6 +54,8 @@ node pruebas/todas.mjs                       # el núcleo y el mando: unos ocho 
 node pruebas/todas.mjs obreros pueblos       # sólo algunas
 node pruebas/facciones.mjs                   # las diez facciones, y qué le falta hacer a cada una
 node pruebas/propio/viejas.mjs todas         # 37 partidas enteras dan lo mismo que antes, minuto a minuto: después de tocar `src/nucleo` sin querer cambiar el juego. Unos cuatro minutos; con `--parte 1/2` y `2/2` se reparten en dos procesos
+node pruebas/propio/ley.mjs                  # las leyes de `LEYES`, la común y una de mentira: textos hostiles, repetir, volver atrás, y que ninguna regla del modo se salte. `ley.mjs XXX`, sólo ésa
+node pruebas/propio/escudo.mjs 90 1.1         # 90 peleas armadas contra una ley de mentira con un escudo que sólo tapa de frente: cuánto rinde entrarle por dos lados
 node pruebas/propio/pantalla.mjs --medidas    # la pantalla del verbo propio, con una facción de mentira, en cuatro medidas de 1280×720 a 2560×1440; sin nada, sólo 1280×720 (así va en todas.mjs); con `--rapida`, sólo lo de node
 NODE_PATH=$(npm root -g) node pruebas/propio/igual.cjs A B   # dos juegos armados, el de antes y el de ahora: sin `?propio=1`, los mismos textos, botones, lugares y teclas
 node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas    # juega dist/ entero con mouse y teclado y saca capturas; necesita Playwright
@@ -62,6 +64,15 @@ NODE_PATH=$(npm root -g) node pruebas/clic.cjs        # el clic justo sobre cada
 ```
 
 `pantalla.cjs` corre siete partes, y se puede pedir una sola: `--facciones` (elegir entre las diez, cambiar de rival y mirar que no quede nada del anterior), `--partida` (con base, de los primeros obreros al primer tanque, más dos bases enormes para contar dibujos y triángulos), `--arenero`, `--rendimiento`, `--marco` (adentro de un marco cerrado, y con una carga que falla), `--dedos` (jugar tocando, en un teléfono acostado y parado) y `--repetir` (guardar, seguir, copiar, pegar y volver a ver; los casos que alguna vez se rompieron, `pantalla-repetir-casos.cjs`; y una partida de otras dos facciones con las Huertas a medio gastar, `pantalla-repetir-cosecha.cjs`). También `--calidad=baja|media|alta` y `--cruce=NRE-ZAL`, para jugar la partida y el arenero con otras dos: la propia y la rival. Sin placa de video tarda cerca de media hora, y valen los dibujos, los triángulos y las imágenes, no los cuadros por segundo.
+
+Cuánto le gana una facción a otra, de computadora a computadora (el modo con las reglas de cada una está escondido, y todavía no hay ninguna):
+
+```
+node tools/cruces.mjs EFE NAS --n 80 --en efe-nas.txt        # 80 partidas, la misma semilla de los dos lados. Se corta y se sigue con la misma línea; con un --n más grande, juega las que faltan
+node tools/cruces.mjs --cuenta efe-nas.txt                   # sólo la cuenta de lo que ya se jugó
+```
+
+Una partida lleva de 5 a 30 segundos de máquina, según qué más esté corriendo, y van de a dos. Con 80, el error es de unos 11 puntos: con menos diferencia que eso no hay nada que decir. Lo demás está arriba de todo en el archivo.
 
 Después de tocar `src/nucleo`, `node tools/cuentas.mjs` deja las cuentas de manera que den lo mismo en cualquier navegador; si hace falta y no se hizo, `todas.mjs` avisa.
 

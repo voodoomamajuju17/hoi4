@@ -17,8 +17,8 @@ export function pasaPueblos(P) {
     if (b !== NADIE && !(P.parado[p] & 3)) { P.entra(b, da, P.ley[b].da); if (P.hp[p] < P.hpMax[p] && P.t - P.golpeT[p] > REPARAR.calma) P.hp[p] = Math.min(P.hpMax[p], P.hp[p] + PUEBLO.arregla); }
   }
 }
-/** Cambia de dueño; `b`: también puede quedar de nadie. El que estaba vacío queda con PUEBLO.nuevo de su vida (entero), o con RECIEN si hay leyes; el que se rindió, con PUEBLO.queda. `por` y `de`: quién lo rindió a tiros y de qué bando, que no siempre es el que se lo queda. */
+/** Cambia de dueño; `b`: también puede quedar de nadie. El que estaba vacío queda con PUEBLO.nuevo de su vida (entero), o con RECIEN si hay leyes; el que se rindió, con PUEBLO.queda. `por` y `de`: quién lo rindió a tiros y de qué bando, que no siempre es el que se lo queda. Los que tenía adentro y no son del que se lo queda bajan al lado. */
 export function cambia(P, p, b, por = -1, de = -1) {
-  const antes = P.bando[p]; if (antes === b) return; if (P.conLey) { P.ley[0].cayo(P, 0, p, por, b, de); P.ley[1].cayo(P, 1, p, por, b, de); P.marca[p] = P.vence[p] = 0; P.lazo[p] = -1; } const L = P.edis[antes]; L.splice(L.indexOf(p), 1); P.edis[b].push(p); P.bando[p] = b; P.hp[p] = P.hpMax[p] * (antes === NADIE ? (P.conLey ? RECIEN : PUEBLO.nuevo) : PUEBLO.queda); P.toma[p] = 0; P.tomaDe[p] = NADIE; P.golpeT[p] = P.t; P.blanco[p] = -1; P.cd[p] = F.cd[T.pueblo]; P.vuelo[p] = 0;
+  const antes = P.bando[p]; if (antes === b) return; if (P.conLey) { P.ley[0].cayo(P, 0, p, por, b, de); P.ley[1].cayo(P, 1, p, por, b, de); for (const j of P.abordo(p)) if (P.bando[j] !== b) P.apea(j, P.x[p], P.z[p]); P.marca[p] = P.vence[p] = 0; P.lazo[p] = -1; } const L = P.edis[antes]; L.splice(L.indexOf(p), 1); P.edis[b].push(p); P.bando[p] = b; P.hp[p] = P.hpMax[p] * (antes === NADIE ? (P.conLey ? RECIEN : PUEBLO.nuevo) : PUEBLO.queda); P.toma[p] = 0; P.tomaDe[p] = NADIE; P.golpeT[p] = P.t; P.blanco[p] = -1; P.cd[p] = F.cd[T.pueblo]; P.vuelo[p] = 0;
   P.avisa({ q: 'pueblo', id: p, antes, bando: b, x: P.x[p], z: P.z[p] });
 }

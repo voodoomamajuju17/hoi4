@@ -38,23 +38,30 @@ import HSN from './HSN.js';
  *
  * Los que sólo se miran con las reglas de cada una (`P.conLey`: ese modo está escondido, se abre con ?propio=1). Todos opcionales; la que no los tiene juega como siempre. Lo que hace la regla está en
  * nucleo/propio/XXX.js y lo que se pinta en el campo en vista/propio/XXX.js: acá van las palabras, y qué hay que apretar.
- *   tarjeta        tres líneas para el inicio: qué cambia, qué se aprieta, a qué le teme
- *   avisos         { clave: { mio, suyo, tono, va } }: la clave es la que manda el núcleo con P.di o P.ponMal. `mio`, lo que lee el dueño; `suyo`, el otro; el que falta no se muestra. {n} es un dato del aviso.
- *                  tono: 'bien' 'ambar' 'mal' · va: false, si el cartel no lleva al lugar. Los malos momentos quedan en su franja, con reloj, mientras duran
+ *   tarjeta        tres líneas para el inicio: qué cambia (hasta 80 letras), qué se aprieta (hasta 210), a qué le teme (hasta 155). La tercera también la lee el que juega contra ella, como «Contra Roma: …»: tiene que servirle a los dos
+ *   avisos         { clave: { mio, suyo, tono, va, frase } }: la clave es la que manda el núcleo con P.di o P.ponMal. `mio`, lo que lee el dueño; `suyo`, el otro; el que falta no se muestra. {n} es un dato del aviso.
+ *                  tono: 'bien' 'ambar' 'mal' · va: false, si el cartel no lleva al lugar · frase: la clave de `frases` que dice la radio del dueño; un mal momento, si no dice otra, usa `mal`
+ *                  Los malos momentos quedan en su franja, con reloj, mientras duran
  *   voz            quién habla por la radio: un nombre, o uno por clave de frase y `todas` para el resto
- *   frases         suma cuatro claves: arranca (al empezar), gesto (salió el verbo principal), propio (salió otro), mal (le empezó un mal momento). Hasta 80 letras, y nunca dos de la misma en ocho segundos
- *   propio.verbo   el de la W y el botón grande: { v, n, forma, quien, ayuda, dibujo }
+ *   frases         suma cuatro claves: arranca (al empezar), gesto (salió el verbo principal), propio (salió otro), mal (le empezó un mal momento), y las que nombre un aviso. Éstas, hasta 80 letras y no 64, y nunca dos de la misma en ocho segundos
+ *   propio.verbo   el de la W y el botón grande: { v, n, forma, quien, elegi, ayuda, dibujo }
  *                  v: cómo se llama en `hace` de la ley · n: cómo se llama en el botón · forma: 'ya' sale al apretar, 'punto' con un clic, 'linea' apretando, arrastrando y soltando
- *                  quien: null si no manda a nadie, 'obreros', 'tropa', 'todos' o (P, i) => sí o no · dibujo: un ícono de mando/iconos.js o trazos de SVG en 24 × 24
+ *                  quien: null si no manda a nadie, 'obreros', 'tropa', 'todos' o (P, i) => sí o no · elegi: qué dice el botón si no hay ninguno elegido («Elegí cargueros»)
+ *                  dibujo: un ícono de mando/iconos.js o trazos de SVG en 24 × 24
  *                  y si hacen falta: arma(P, yo, o) => lo que se le suma a la orden (k, n, blanco) · dice(P, yo, o, no) => qué va al lado del cursor · radio, ancho: metros de lo que se apunta
  *                  tipo: el edificio que pone, y el fantasma es ese edificio · mantiene, largo: segundos que hay que tenerlo apretado para lo otro, y qué es; `arma` recibe o.largo
  *                  circulo: el tipo por el que se mide el círculo de la casa del otro, si lo prohíbe la ley y no `circulo: 1` del verbo
  *   propio.otros   hasta tres más, iguales, al lado. Sin `tecla`, en orden: J, L, Mayús+W
- *   propio.clic    [{ v, cuando(P, yo, ids, blanco, p), dice }]: el clic derecho que es un verbo. `cuando` contesta si ahora lo es, o lo que se le suma a la orden
+ *   propio.clic    [{ v, cuando(P, yo, ids, blanco, p), dice }]: el clic derecho que es un verbo. `cuando` contesta si ahora lo es, o lo que se le suma a la orden. En el radar vale lo mismo, con el edificio o el pueblo que haya a menos de nueve metros
  *   propio.cuenta  el contador, uno solo: { n, dibujo, dice, lee(P, b) => { v, de, reloj, tono }, ajena }. reloj: hasta qué hora · ajena: true si el otro también lo ve
- *   propio.cosas   { clave: { n, pl, dibujo, dice, mas, tecla } }: lo que se encarga y no es un tipo, o el nombre, el dibujo o la letra que cambian en uno que sí
+ *   propio.filas   (P, b) => hasta tres tarjetas fijas a la izquierda: { n, dice, reloj, tono, ids, x, z }. n: un nombre corto · dice: cómo está, en pocas (hasta doce letras: en 1280×720 van una al lado de la otra) · tocarla elige a `ids` y lleva a x, z
+ *   propio.cosas   { clave: { n, pl, f, dibujo, dice, mas, gana, pierde, tecla } }: lo que se encarga y no es un tipo, o lo que le cambia a uno que sí. gana y pierde: contra quién, si tira; sin eso, ese renglón no sale
  *   propio.junto   (P, i) => ids: a quién más se elige con uno
- *   propio.no      { motivo: texto }: cómo se dice un «no» suyo, o uno de los de todas con otras palabras. {n} son los segundos que faltan
+ *   propio.no      { motivo: texto } o { motivo: [entero, corto] }: cómo se dice un «no» suyo, o uno de los de todas con otras palabras. El corto va en los botones chicos (hasta doce letras). {n} son los segundos
+ *                  que faltan; {lo que sea}, lo que la ley haya dejado en `P.noDatos`
+ *   propio.pueblo  (P, b, p) => cómo se queda con ese pueblo, que no es suyo, en una frase sin punto final. Va si su ley los toma de otra manera o no los toma: si no, la pantalla dice cómo lo hacen todas
+ *   propio.ojo     (P, b, ids, x, z) => lo que tiene que saber EL OTRO antes de mandar a `ids`, que son suyos, a ese lugar («Peaje: 84»), o ''. `b` es el bando de esta facción
+ *   propio.final   (P, b) => [[nombre, valor], …]: hasta tres, que van juntos en el renglón «Lo suyo» de la hoja del final; el valor, un número o un texto corto
  */
 export const FACCIONES = { EFE, ASC, FCU, ZJP, NRE, ZAL, NAS, SHD, APF, HSN };
 /** Todas, en el orden del inicio. */

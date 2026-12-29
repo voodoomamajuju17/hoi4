@@ -206,7 +206,7 @@ export class Efectos {
 
   /* ---------- muertes ---------- */
   _muere(e) {
-    if (F.edif[this._indice(e.tipo)]) { this.hx[e.id] = NaN; return this._derrumbe(e); } if (e.propio) { this.hx[e.id] = NaN; return; }   // la sacó su dueño: ni explota ni deja cuerpo
+    const edif = F.edif[this._indice(e.tipo)]; if (e.seVa || (e.propio && !edif)) { this.hx[e.id] = NaN; return; } if (edif) { this.hx[e.id] = NaN; return this._derrumbe(e); }   // la sacó su dueño: ni explota, ni deja cuerpo, ni se derrumba
     const tipo = TIPOS[e.tipo] ?? e.tipo, cu = CUERPO[tipo] ?? CUERPO.fus, g = this.mapa.alto(e.x, e.z), ve = this.enCuadro(e.x, g + 1, e.z, 0.35); this.hx[e.id] = NaN;
     if (!cu.veh) {
       if (!ve) return;

@@ -8,10 +8,10 @@
  */
 import { F } from '../nucleo/datos.js';
 import { icono, recurso, dibujo, trazo, gris } from './iconos.js';
-import { FICHA, POR, BANDO, LUGARES, RECURSO, COLA, PUEBLO, TRUEQUE, UNI, EDI, ETAPAS, TIPOS, esMejora, cosaDe, nombre, propio, da, num, lista, plu, un, mmss, pc, JUNTA } from './fichas.js';
+import { POR, BANDO, LUGARES, RECURSO, COLA, PUEBLO, TRUEQUE, UNI, EDI, ETAPAS, TIPOS, tipoDe, esMejora, cosaDe, fichaDe, nombre, propio, da, num, lista, plu, un, mmss, pc, JUNTA } from './fichas.js';
 import { de as deEl } from '../facciones/index.js';
-import { sacaDe, obrasDe, teclaEn } from './ley.js';
-import { traba, espera, comoSeToma, deADos, desarma, dura, minutos, enCalma, entero } from './razones.js';
+import { sacaDe, obrasDe, teclaEn, comoToma } from './ley.js';
+import { traba, espera, desarma, dura, minutos, enCalma, entero } from './razones.js';
 import { solas } from './consejos.js';
 import { di } from './dedos.js';
 import { lugarEdi } from './fotos.js';
@@ -32,6 +32,9 @@ export class Panel {
   get b() { return Math.max(0, this.hud.sel.bando); }
   /** La facción, sólo si se juega con las reglas de cada una: es lo que cambia nombres y dibujos. */
   get suyas() { return this.P.conLey ? this.P.bandos[this.b].fac : undefined; }
+  /** Lo mismo, de algo que es de `fac`: su ficha y su figura, con lo que esa facción le cambia. */
+  _de(t, fac) { return fichaDe((this.P.conLey && fac) || undefined, t); }
+  _figura(k, fac) { return figura(k, fac, null, (this.P.conLey && fac) || undefined); }
   /** Qué botones van. */
   _saca(id) { return sacaDe(this.P, this.b, id); }
 
@@ -61,7 +64,7 @@ export class Panel {
   }
   /** Lo que explica el cartel de ayuda de un botón: el nombre entero, para qué sirve, por qué está apagado y cómo encargar varios. */
   ayuda(k) {
-    const P = this.P, b = this.b, eco = P.eco[b], no = traba(P, b, this._orden(k)), d = da(k, eco, this.suyas), fac = this.hud.fac[b], ap = propio(fac, k), f = POR[k], obras = this.hud.sel.edificio < 0;
+    const P = this.P, b = this.b, eco = P.eco[b], no = traba(P, b, this._orden(k)), d = da(k, eco, this.suyas), fac = this.hud.fac[b], ap = propio(fac, k), f = POR[k] && this._de(tipoDe(k), fac), obras = this.hud.sel.edificio < 0;
     const cifras = f?.arma && k !== 'pueblo' ? `<p class="cifras"><span>Vida <b>${num(f.hp)}</b></span><span>Daño <b>${f.dmg}</b></span><span>Alcance <b>${f.ran} m</b></span>${UNI[k] ? `<span>Lugares <b>${f.pob}</b></span>` : ''}</p>` : '';
     return `<h3>${nombre(k, eco, this.suyas)}${ap ? ` <em>${ap}</em>` : ''}</h3>${no ? `<p class="mal">${no.largo}</p>` : ''}<p>${k === 'etapa' ? d.mas : `${d.hace}. ${d.mas}`}</p>${cifras}${f?.gana ? `<p>Le gana a: ${f.gana}<br>Le teme a: ${f.pierde}</p>` : ''}<p class="tip">${obras ? 'Clic y elegís dónde. Con Mayús ponés varios seguidos.' : esMejora(k) || k === 'etapa' ? 'Se paga al encargar. Si cancelás, vuelve todo.' : `Mayús + clic encarga cinco. ${this.P.reune?.[this.hud.sel.edificio] ? '' : 'Clic derecho en el campo: a dónde va lo que sale.'}`}</p>`;
   }
@@ -73,15 +76,15 @@ export class Panel {
   }
 
   /* ---------- un edificio propio */
-  _ficha(f, titulo = f.n, ap = '') { return `<div class="info">${edificio(f.clave, this.e.dataset.fac)}<h2>${titulo}${ap && ` <em>${ap}</em>`}</h2><div class="vida"><i></i></div><p class="num"></p></div>`; }
+  _ficha(f, titulo = f.n, ap = '') { return `<div class="info">${this._figura(f.clave, this.e.dataset.fac)}<h2>${titulo}${ap && ` <em>${ap}</em>`}</h2><div class="vida"><i></i></div><p class="num"></p></div>`; }
   _vida(id, mas = '') { const P = this.P, f = P.hp[id] / P.hpMax[id], v = this.e.querySelector('.vida i'); pon(v, 'width', (f * 100).toFixed(1) + '%'); pon(v, '--v', P.bando[id] === this.hud.sel.bando ? tono(f) : P.bando[id] === 2 ? 'var(--dim)' : 'var(--mal)'); pon(this.e.querySelector('.num'), 'h', `<span${mas && ' class="con"'}>${num(Math.ceil(P.hp[id]))} de ${num(P.hpMax[id])}<span class="uni"> de vida</span>${mas && '. '}</span>${mas}`); }
   _arma_edificio(id, fac) {
-    const f = FICHA[this.P.tipo[id]], saca = this._saca(id), centro = f.clave === 'centro';
+    const f = this._de(this.P.tipo[id], fac), saca = this._saca(id), centro = f.clave === 'centro';
     const cola = saca.length ? `<div class="cola">${Array.from({ length: COLA }, (_, n) => `<button type="button" class="lugar" data-n="${n}" aria-label="Lugar ${n + 1} de la cola"></button>`).join('')}<p class="espera"></p></div>` : '';
     this.e.innerHTML = this._ficha(f, f.n, propio(fac, f.clave)) + (saca.length ? `<div class="hace">${cola}<div class="cartas">${this._botones(saca)}</div></div>` : `<div class="texto"><p class="hacia"></p>${f.clave === 'huerta' ? '<div class="vida queda"><i></i></div><p class="da"></p>' : ''}<p class="nota">${f.mas}</p></div>`) + (centro ? trueque() : '');
   }
   _pone_edificio(id, fac) {
-    const P = this.P, k = TIPOS[P.tipo[id]], f = POR[k], saca = this._saca(id).length, rep = arreglo(P, id); this._vida(id, rep || apagado(P, id) || (P.hp[id] < P.hpMax[id] - 0.5 && !saca ? 'Se repara con obreros' : k === 'deposito' ? `${P.gente?.[id] ? plu(P.gente[id], 'obrero adentro', 'obreros adentro') : `Tira a ${f.ran} m`}` : ''));
+    const P = this.P, k = TIPOS[P.tipo[id]], f = this._de(P.tipo[id], fac), saca = this._saca(id).length, rep = arreglo(P, id); this._vida(id, rep || apagado(P, id) || (P.hp[id] < P.hpMax[id] - 0.5 && !saca ? 'Se repara con obreros' : k === 'deposito' ? `${P.gente?.[id] ? plu(P.gente[id], 'obrero adentro', 'obreros adentro') : `Tira a ${f.ran} m`}` : ''));
     if (saca) { this._cola(id, fac); this._pinta_cartas(fac); } else if (k === 'huerta') this._huerta(id); else pon(this.e.querySelector('.hacia'), 't', f.hace);
     if (k === 'centro') { for (const b of this.e.querySelectorAll('.trueque button')) { const de = b.dataset.de, no = P.eco[this.b].r[de] < TRUEQUE.da; if (b._no !== no) { b._no = no; b.setAttribute('aria-disabled', String(no)); } } const g = P.gente?.[id] ?? 0; pon(this.e.querySelector('.adentro'), 't', P.eco[this.b].campana || g ? `${plu(g, 'obrero adentro', 'obreros adentro')}` : ''); }
   }
@@ -101,18 +104,18 @@ export class Panel {
   }
 
   /* ---------- varios iguales */
-  _arma_edificios(id) {
-    const f = FICHA[this.P.tipo[id]], v = this.hud.sel.edificios, saca = this._saca(id);
+  _arma_edificios(id, fac) {
+    const f = this._de(this.P.tipo[id], fac), v = this.hud.sel.edificios, saca = this._saca(id);
     this.e.innerHTML = `<p class="cab"><b>${v.length} ${f.pl.toLowerCase()}</b><span></span></p><div class="hace"><div class="cola">${v.slice(0, 9).map((i) => `<button type="button" class="lugar" data-edif="${i}" data-globo="t:Quedarse sólo con este"></button>`).join('')}</div>${saca.length ? `<div class="cartas">${this._botones(saca)}</div>` : ''}</div>`;
   }
   _pone_edificios(id, fac) {
     const P = this.P, eco = P.eco[this.b], v = this.hud.sel.edificios; let n = 0; for (const i of v) n += P.cola[i]?.length ?? 0;
     for (const e of this.e.querySelectorAll('.lugar')) { const i = +e.dataset.edif, c = P.cola[i]?.[0], m = P.cola[i]?.length ?? 0; pon(e, 'h', P.obra[i] < 1 ? icono('obra') + '<u></u>' : c ? `${figura(c.k, fac, eco, this.suyas)}<u></u>${m > 1 ? `<em>${m}</em>` : ''}` : edificio(TIPOS[P.tipo[i]], fac)); e.dataset.hay = c ? 'x' : ''; const f = P.obra[i] < 1 ? P.obra[i] : c ? c.t / (c.T || 1) : 0; pon(e.querySelector('u'), 'width', (f * 100).toFixed(1) + '%'); }
-    pon(this.e.querySelector('.cab span'), 't', this._saca(id).length ? (n ? `${plu(n, 'encargo', 'encargos')} en marcha. Lo que pidas va al que tenga menos.` : 'Lo que pidas va al que tenga menos encargos.') : POR[TIPOS[P.tipo[id]]].hace); this._pinta_cartas(fac);
+    pon(this.e.querySelector('.cab span'), 't', this._saca(id).length ? (n ? `${plu(n, 'encargo', 'encargos')} en marcha. Lo que pidas va al que tenga menos.` : 'Lo que pidas va al que tenga menos encargos.') : this._de(P.tipo[id], fac).hace); this._pinta_cartas(fac);
   }
 
   /* ---------- en obra */
-  _arma_obra(id, fac) { const f = FICHA[this.P.tipo[id]]; this.e.innerHTML = this._ficha(f, f.n, propio(fac, f.clave)) + `<div class="texto"><p class="hacia"></p><div class="vida obra"><i></i></div><p class="nota"></p><button type="button" class="btn alt" data-q="demoler"></button></div>`; }
+  _arma_obra(id, fac) { const f = this._de(this.P.tipo[id], fac); this.e.innerHTML = this._ficha(f, f.n, propio(fac, f.clave)) + `<div class="texto"><p class="hacia"></p><div class="vida obra"><i></i></div><p class="nota"></p><button type="button" class="btn alt" data-q="demoler"></button></div>`; }
   _pone_obra(id) {
     const P = this.P, f = P.obra[id], n = manos(P, id); this._vida(id); pon(this.e.querySelector('.obra i'), 'width', (f * 100).toFixed(1) + '%'); pon(this.e.querySelector('.hacia'), 't', `En obra: ${Math.floor(f * 100)} %`);
     pon(this.e.querySelector('.nota'), 't', n ? `${plu(n, 'obrero lo levanta', 'obreros lo levantan')}. Con más, va más rápido.` : solas(P, P.bando[id]).includes(id) ? `Está parado: ${di('mandale obreros con clic derecho', 'elegí obreros y tocalo')}.` : 'Le toca cuando terminen la que están levantando. Si mandás a otro obrero, arranca ya.'); const d = desarma(P, id), b = this.e.querySelector('[data-q=demoler]'); pon(b, 't', d.corto); b.classList.toggle('ojo', d.ojo);
@@ -123,15 +126,15 @@ export class Panel {
   _pone_pueblo(id) {
     const P = this.P, b = P.bando[id], yo = this.hud.sel.bando, t = P.toma[id] ?? 0, de = P.tomaDe[id], quien = (x) => (x === yo ? 'tuyo' : deEl(this.hud.fac[x])); this._vida(id);
     pon(this.e.querySelector('.hacia'), 't', b === 2 ? (t > 0 ? `De nadie. Lo está tomando ${de === yo ? 'tu tropa' : BANDO[this.hud.fac[de]].el}` : 'De nadie') : `Es ${quien(b)}`); const v = this.e.querySelector('.toma'); v.hidden = b !== 2; pon(v.firstChild, 'width', (t * 100).toFixed(0) + '%');
-    pon(this.e.querySelector('.nota'), 't', b === yo ? 'Ahí también podés construir, y tu tropa se cura.' : `${comoSeToma(b, P.t, deADos(P, Math.max(0, yo), id))}.`);
+    pon(this.e.querySelector('.nota'), 't', b === yo ? 'Ahí también podés construir, y tu tropa se cura.' : `${comoToma(P, Math.max(0, yo), id)}.`);
   }
-  _arma_ajeno(id, fac) { const f = FICHA[this.P.tipo[id]]; this.e.innerHTML = this._ficha(f, f.n, propio(fac, f.clave)) + `<div class="texto"><p class="hacia">Es ${fac ? deEl(fac) : 'de nadie'}</p><p class="nota">${f.arma ? `Daño ${f.dmg}, alcance ${f.ran} m. ` : ''}${f.clave === 'centro' ? 'Si se queda sin ninguno, ganás.' : f.hace + '.'}</p></div>`; }
+  _arma_ajeno(id, fac) { const f = this._de(this.P.tipo[id], fac); this.e.innerHTML = this._ficha(f, f.n, propio(fac, f.clave)) + `<div class="texto"><p class="hacia">Es ${fac ? deEl(fac) : 'de nadie'}</p><p class="nota">${f.arma ? `Daño ${f.dmg}, alcance ${f.ran} m. ` : ''}${f.clave === 'centro' ? 'Si se queda sin ninguno, ganás.' : f.hace && f.hace + '.'}</p></div>`; }
   _pone_ajeno(id) { this._vida(id, this.P.obra[id] < 1 ? 'En obra' : this.P.mano[id] > 0 ? 'Lo están reparando' : ''); }
 
   /* ---------- tropa */
   _arma_uno(id, fac) {
-    const P = this.P, f = FICHA[P.tipo[id]], ap = propio(fac, f.clave);
-    this.e.innerHTML = `${figura(f.clave, fac)}<div class="ficha"><h2>${f.n}${ap ? ` <em>${ap}</em>` : ''}</h2><div class="vida"><i></i></div><p class="num"></p>${f.arma ? `<p class="cifras"><span>Daño <b>${f.dmg}</b></span><span>Alcance <b>${f.ran} m</b></span><span>Velocidad <b>${String(f.v).replace('.', ',')}</b></span></p><p class="contra">Le gana a: ${f.gana}<br>Le teme a: ${f.pierde}</p>` : `<p class="contra">${f.mas}</p>`}</div>`;
+    const P = this.P, f = this._de(P.tipo[id], fac), ap = propio(fac, f.clave), dice = f.arma && f.gana ? `Le gana a: ${f.gana}<br>Le teme a: ${f.pierde}` : f.mas;
+    this.e.innerHTML = `${this._figura(f.clave, fac)}<div class="ficha"><h2>${f.n}${ap ? ` <em>${ap}</em>` : ''}</h2><div class="vida"><i></i></div><p class="num"></p>${f.arma ? `<p class="cifras"><span>Daño <b>${f.dmg}</b></span><span>Alcance <b>${f.ran} m</b></span><span>Velocidad <b>${String(f.v).replace('.', ',')}</b></span></p>` : ''}${dice && `<p class="contra">${dice}</p>`}</div>`;
   }
   _pone_uno(id) {
     const P = this.P; if (!P.vivo[id]) return; const f = P.hp[id] / P.hpMax[id], g = ['', ', veterano', ', de élite'][P.galon[id]] ?? '', v = this.e.querySelector('.vida i');
@@ -139,8 +142,8 @@ export class Panel {
     pon(v, 'width', (f * 100).toFixed(1) + '%'); pon(v, '--v', tono(f)); pon(this.e.querySelector('.num'), 't', `${num(Math.ceil(P.hp[id]))} de ${num(P.hpMax[id])} de vida · ${ap || e}${g}`);
   }
   _arma_varios(id, fac) {
-    const s = this.hud.sel, v = [...s.porTipo()];
-    this.e.innerHTML = `<div class="tarjetas">${v.map(([t, ids]) => `<button type="button" class="tarjeta" data-t="${t}" data-globo="t:Clic: quedarse sólo con ${FICHA[t].pl.toLowerCase()}. Con Mayús: sacar${FICHA[t].f ? 'las' : 'los'}.">${figura(FICHA[t].clave, fac)}<b>${ids.length}</b><span>${ids.length === 1 ? FICHA[t].n : FICHA[t].pl}</span><canvas></canvas></button>`).join('')}</div><p class="total"><b>${s.n}</b> elegidos</p>`;
+    const s = this.hud.sel, v = [...s.porTipo()].map(([t, ids]) => [t, ids, this._de(t, fac)]);
+    this.e.innerHTML = `<div class="tarjetas">${v.map(([t, ids, f]) => `<button type="button" class="tarjeta" data-t="${t}" data-globo="t:Clic: quedarse sólo con ${f.pl.toLowerCase()}. Con Mayús: sacar${f.f ? 'las' : 'los'}.">${this._figura(f.clave, fac)}<b>${ids.length}</b><span>${ids.length === 1 ? f.n : f.pl}</span><canvas></canvas></button>`).join('')}</div><p class="total"><b>${s.n}</b> elegidos</p>`;
   }
   _pone_varios() { const m = this.hud.sel.porTipo(); for (const b of this.e.querySelectorAll('.tarjeta')) censo(b.querySelector('canvas'), this.P, m.get(+b.dataset.t) ?? []); }
   _arma_nada() {

@@ -12,6 +12,8 @@ export const MARCA = { propio: '#8cff4a', ajeno: '#ff5136', nadie: '#d9cfb4' };
 export const FILO = '#fff0e2';
 /** Los demás colores del mando: claro, lo propio bajo el mouse o lo neutro que se elige; ámbar y naranja, lo propio lastimado, poco y mucho; celeste, lo que se fabrica. */
 export const TONO = { claro: '#e9ffd6', ambar: '#ffc53d', naranja: '#ff9a2e', celeste: '#7fe6ff' };
+/** Con qué nombre los pide lo propio de cada facción, en el campo y en el radar. */
+export const TINTE = { mio: MARCA.propio, suyo: MARCA.ajeno, ...TONO, gris: '#8a8f94' };
 
 /** 'propio' | 'ajeno' | 'nadie'. `yo`: el bando de la persona; -1, el que sólo mira: se le muestra como propio el 0. */
 export const deQuien = (bando, yo = 0) => (bando !== 0 && bando !== 1 ? 'nadie' : bando === Math.max(0, yo) ? 'propio' : 'ajeno');

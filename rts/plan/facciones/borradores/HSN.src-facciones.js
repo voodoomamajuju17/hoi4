@@ -1,7 +1,8 @@
 /** Alta Mar: mercantes que viven de la red y del peaje, más contadores y estibadores que piratas. Pontones, contenedores, plumas de un pie y el faro de la Cámara de Compensación.
  *  Qué es cada campo: ver src/facciones/index.js. Lo de «sus reglas» sólo se mira con ellas prendidas (?propio=1): la cuenta y las reglas están en src/nucleo/propio/HSN.js. */
 import { T } from '../nucleo/datos.js';
-import { flete, cuantosVan, pasoEn, aduana, entro, REDONDEL, POR_PUEBLO } from '../nucleo/propio/HSN.js';
+import { enTregua } from '../nucleo/propio/reglas.js';
+import { flete, cuantosVan, pasoEn, aduana, entro, peaje, REDONDEL, POR_PUEBLO } from '../nucleo/propio/HSN.js';
 
 const carguero = (P, i) => P.tipo[i] === T.car, barco = (P, i) => P.tipo[i] === T.bar || P.tipo[i] === T.arp;
 /** El pueblo que se está señalando: el de abajo del cursor, o uno a menos de 14 m de su pared. */
@@ -91,20 +92,24 @@ export default {
     casilla: { mio: 'Perdiste una aduana: el paso quedó libre', suyo: 'Se quedaron sin una aduana: se pasa gratis' }, leva: { mio: 'Levó: no tira ni cobra', suyo: 'Una barcaza levó: ahora no tira' },
   },
   propio: {
-    verbo: { v: 'ruta', n: 'Ruta', forma: 'punto', quien: carguero, ayuda: 'Los cargueros elegidos van y vienen solos entre tu Centro y ese pueblo', dibujo: '<path d="M3 15h14l-2 4H5zM6 15v-4h7v4"/><path d="M4 6h15M16 3l3 3-3 3"/>', arma: (P, b, o) => ({ blanco: pueblo(P, o.x, o.z, o.blanco) }), dice: diceRuta },
-    otros: [{ v: 'aduana', n: 'Aduana', forma: 'punto', quien: barco, ayuda: 'Las barcazas elegidas van a ese paso, anclan y cobran al que entra', dibujo: '<path d="M12 3v16M12 7h5M12 7H7"/><path d="M4 13c0 4 4 6.500 8 6.500s8-2.500 8-6.500"/>', arma: (P, b, o) => { const n = pasoEn(P, o.x, o.z, REDONDEL); return { n: n < 0 ? undefined : n, blanco: undefined }; }, dice: diceAduana }],
+    verbo: { v: 'ruta', n: 'Ruta', forma: 'punto', quien: carguero, elegi: 'Elegí cargueros', ayuda: 'Los cargueros elegidos van y vienen solos entre tu Centro y ese pueblo', dibujo: '<path d="M3 15h14l-2 4H5zM6 15v-4h7v4"/><path d="M4 6h15M16 3l3 3-3 3"/>', arma: (P, b, o) => ({ blanco: pueblo(P, o.x, o.z, o.blanco) }), dice: diceRuta },
+    otros: [{ v: 'aduana', n: 'Aduana', forma: 'punto', quien: barco, elegi: 'Elegí barcazas', ayuda: 'Las barcazas elegidas van a ese paso, anclan y cobran al que entra', dibujo: '<path d="M12 3v16M12 7h5M12 7H7"/><path d="M4 13c0 4 4 6.500 8 6.500s8-2.500 8-6.500"/>', arma: (P, b, o) => { const n = pasoEn(P, o.x, o.z, REDONDEL); return { n: n < 0 ? undefined : n, blanco: undefined }; }, dice: diceAduana }],
     clic: [
       { v: 'ruta', cuando: (P, b, ids, blanco) => P.pueblos.includes(blanco) && ids.every((i) => carguero(P, i)), dice: diceRuta },
       // encima de un pueblo el clic derecho sigue siendo ir contra él: para cobrar ahí se señala el suelo de al lado
       { v: 'aduana', cuando: (P, b, ids, blanco, p) => { if (blanco >= 0 || !ids.every((i) => barco(P, i)) || !ids.some((i) => P.tipo[i] === T.bar)) return false; const n = pasoEn(P, p.x, p.z); return n >= 0 && { n }; }, dice: diceAduana },
     ],
     cuenta: { n: 'Último minuto', dice: 'Lo que entró por fletes y por peaje en los últimos 60 segundos', dibujo: '<path d="M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h4"/>', lee: (P, b) => ({ v: entro(P, b) }) },
+    pueblo: (P, b, p) => `Acá no se toman: se comercia. Paga ${flete(P, b, p)} por punta${P.bando[p] === 1 - b ? ', la mitad para él' : ''}, y van ${cuantosVan(P, b, p)} de ${POR_PUEBLO}`,
+    // antes de meterse en un redondel que cobra, el otro ve cuánto le sale
+    ojo: (P, b, ids, x, z) => { const q = pasoEn(P, x, z, REDONDEL), v = q >= 0 && aduana(P, b, q) >= 0 && !enTregua(P) ? peaje(P, b, ids, q) : 0; return v ? `Peaje: ${v}` : ''; },
+    final: (P, b) => { const X = P.propio[b]; return [['Por fletes', X.porFlete], ['Por peaje', X.porPeaje], ['Le asaltaron', X.robado]]; },
     cosas: {
       cuartel: { n: 'Astillero', pl: 'Astilleros', dice: 'Barcazas y Arponeras', mas: 'Saca barcos y nada más: Barcazas desde el principio y Arponeras desde Villa. Si marcás un paso como punto de reunión, la que sale va y ancla ahí.' },
       car: { n: 'Carguero', pl: 'Cargueros', tecla: 'F', dibujo: '<path d="M2 14h20l-3 6H5zM5 14V9h5v5M11 14V7h5v7"/>', dice: 'Lleva carga a un pueblo', mas: 'Con la W le das una ruta y va y viene solo. Cobra en cada punta: el doble de lejos, cuatro veces más. Cinco por pueblo. No tira, y si le tiran corre al puerto más cercano.' },
-      bar: { n: 'Barcaza', pl: 'Barcazas', tecla: 'F', dibujo: '<path d="M2 13h20l-3 6H5zM8 13V9h6v4M14 10h6"/>', dice: 'Ancla en un paso y cobra', mas: 'Tira sólo anclada, que es dos segundos quieta. En uno de los cinco pasos le cobra a todo lo que entra por tierra la décima parte de lo que vale.' },
-      arp: { n: 'Arponera', pl: 'Arponeras', tecla: 'R', dibujo: '<path d="M2 13h20l-3 6H5zM9 13V9h4v4M11 9l9-5M17 4h3v3"/>', dice: 'Contra los tanques', mas: 'El mismo casco, con un arpón de 130 cada tres segundos. También tira sólo anclada, y no cobra peaje.' },
+      bar: { n: 'Barcaza', pl: 'Barcazas', tecla: 'F', dibujo: '<path d="M2 13h20l-3 6H5zM8 13V9h6v4M14 10h6"/>', dice: 'Ancla en un paso y cobra', mas: 'Tira sólo anclada, que es dos segundos quieta. En uno de los cinco pasos le cobra a todo lo que entra por tierra la décima parte de lo que vale.', gana: 'fusilero y explorador', pierde: 'antitanque y tanque' },
+      arp: { n: 'Arponera', pl: 'Arponeras', tecla: 'R', dibujo: '<path d="M2 13h20l-3 6H5zM9 13V9h4v4M11 9l9-5M17 4h3v3"/>', dice: 'Contra los tanques', mas: 'El mismo casco, con un arpón de 130 cada tres segundos. También tira sólo anclada, y no cobra peaje.', gana: 'tanque', pierde: 'fusilero' },
     },
-    no: { lleno: `Ya van ${POR_PUEBLO} a ese pueblo: abrí otra ruta`, carguero: 'Eso lo hacen los cargueros', barcaza: 'Para cobrar hace falta una barcaza', pueblo: 'Señalá un pueblo', paso: 'Señalá uno de los cinco pasos', maximo: 'Ya está al máximo' },
+    no: { lleno: [`Ya van ${POR_PUEBLO} a ese pueblo: abrí otra ruta`, 'Lleno'], carguero: 'Eso lo hacen los cargueros', barcaza: 'Para cobrar hace falta una barcaza', pueblo: 'Señalá un pueblo', paso: 'Señalá uno de los cinco pasos', maximo: ['Ocho obreros es el tope', 'Al máximo'] },
   },
 };

@@ -9,18 +9,18 @@ const SEP = { inf: 2.3, lado: 5.8, fila: 9.4, aire: 8.5 };
 /** Red de triángulos de lado 1, ordenada del centro hacia afuera: para buscarle lugar al que no entró en la fila. */
 const RED = (() => { const L = []; for (let j = -34; j <= 34; j++) for (let i = -34; i <= 34; i++) { const v = i + (j & 1) / 2, u = j * 0.866; L.push({ u, v, d: Math.sqrt(u * u + v * v) }); } return L.sort((a, b) => a.d - b.d || a.u - b.u || a.v - b.v); })();
 
-/** Filas centradas, el doble de anchas que de hondas. `u` hacia adelante, `v` hacia el costado. */
-function filas(n, lado, fila, aspecto) {
-  const L = [], c = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * aspecto)))), r = Math.ceil(n / c);
+/** Filas centradas, el doble de anchas que de hondas. `u` hacia adelante, `v` hacia el costado. `en`: en cuántas, si ya viene dicho. */
+function filas(n, lado, fila, aspecto, en = 0) {
+  const L = [], c = Math.max(1, Math.min(n, en ? Math.ceil(n / en) : Math.round(Math.sqrt(n * aspecto)))), r = Math.ceil(n / c);
   for (let j = 0, q = 0; j < r; j++) { const m = Math.min(c, n - q); for (let i = 0; i < m; i++, q++) L.push({ u: ((r - 1) / 2 - j) * fila, v: (i - (m - 1) / 2) * lado }); }
   return L;
 }
 
 /**
  * nav, unidades P, ids, metas por clase [{x,z,zona}] (pie, vehículo, aire), rumbo (dx,dz) y los `parados` ajenos al grupo [{x,z,r}].
- * Devuelve { x, z, radio } con los lugares en el mismo orden que ids.
+ * `enFilas`: en cuántas filas va la gente de a pie, cuando va sola. Devuelve { x, z, radio } con los lugares en el mismo orden que ids.
  */
-export function formar(nav, P, ids, metas, dx, dz, parados) {
+export function formar(nav, P, ids, metas, dx, dz, parados, enFilas) {
   const n = ids.length, X = new Float32Array(n), Z = new Float32Array(n), porClase = [[], [], []]; let radio = 0;
   for (let q = 0; q < n; q++) porClase[F.clase[P.tipo[ids[q]]]].push(q);
   const [pie, veh, aire] = porClase, lx = dz, lz = -dx, tomados = parados.slice();   // l: hacia el costado
@@ -59,7 +59,7 @@ export function formar(nav, P, ids, metas, dx, dz, parados) {
   const atras = pie.length && veh.length ? Math.min(14, (pie.length * SEP.inf * SEP.inf) / (Math.max(1, ...FV.map((s) => s.v)) * 2 + 14) / 2) : 0; for (const s of FV) s.u += atras;
   if (veh.length) reparte(veh, llena(1, metas[1], veh, FV, 1.9, 6.4, 1.6), metas[1]);
   if (pie.length) {
-    let L = filas(pie.length, SEP.inf, SEP.inf, 2.4);
+    let L = filas(pie.length, SEP.inf, SEP.inf, 2.4, enFilas);
     if (veh.length) {
       let u0 = 1e9, u1 = -1e9, v0 = 0; for (const s of FV) { u0 = Math.min(u0, s.u - 3.6); u1 = Math.max(u1, s.u + 3.6); v0 = Math.max(v0, Math.abs(s.v) + 1.8); }
       const costo = (s) => { const u = s.u * SEP.inf, v = Math.abs(s.v * SEP.inf), a = Math.max(0, u - u1) * 2.4, b = Math.max(0, u0 - u), l = Math.max(0, v - v0) * 1.15; return Math.sqrt(Cuentas.cuad(a + b) + l * l); };

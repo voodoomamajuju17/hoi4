@@ -1,14 +1,13 @@
 /** Roma: legiones que marchan en formación y levantan un campamento donde paran.
  *  Qué es cada campo: ver src/facciones/index.js. Desde `tarjeta` hasta `propio`, lo que sólo se usa con las reglas de cada una; la regla está en nucleo/propio/NRE.js y lo que se pinta, en vista/propio/NRE.js. */
-import { HOJA, LEGIONES, ACAMPADA, PLANTADA, comeAca, deCual, hilera, noSeVa, tierraDe } from '../nucleo/propio/NRE.js';
+import { HOJA, LEGIONES, SUELTA, ACAMPADA, PLANTADA, comeAca, deCual, hilera, tierraDe } from '../nucleo/propio/NRE.js';
 
-const CASTRA = '<path d="M3 20v-6l3-3 3 3 3-3 3 3 3-3 3 3v6zM12 11V4l5 2-5 2"/>', ESTA = { [PLANTADA]: 'plantada', [ACAMPADA]: 'acampada' };
+const CASTRA = '<path d="M3 20v-6l3-3 3 3 3-3 3 3 3-3 3 3v6zM12 11V4l5 2-5 2"/>', ESTA = { [SUELTA]: 'Marcha', [PLANTADA]: 'Plantada', [ACAMPADA]: 'Acampada' };
 /** Cuál de las tres tiene más fama, y qué dice cada una: el contador es uno solo. */
-const mejor = (P, b) => P.propio[b].leg?.reduce((m, L) => (L.ids.length && (!m || L.roto > m.roto) ? L : m), null);
-/** Lo que va al lado del cursor mientras se elige dónde: a la que no se va, cuánto; y qué se come ahí. */
+const mejor = (P, b) => P.propio[b].leg.reduce((m, L) => (L.ids.length && (!m || L.roto > m.roto) ? L : m), null);
+/** Lo que va al lado del cursor mientras se elige dónde: qué se come ahí. De la que no se va ya avisa el motivo. */
 function ahi(P, b, o, no) {
-  if (no) return ''; const { L } = hilera(P, b, o), X = P.propio[b], quieta = L.map((p) => ({ n: p.n, seg: noSeVa(P, b, X.leg[p.n], p.x, p.z) })).filter((p) => p.seg); if (quieta.length) return `La ${quieta.map((p) => LEGIONES[p.n]).join(' y la ')}: ${Math.ceil(quieta[0].seg)} s`;
-  const p = L[0]; if (!p) return ''; const q = comeAca(P, b, p.x, p.z), quien = L.map((p) => LEGIONES[p.n]).join(', '); return `${quien}: ${q === 'pueblo' ? 'come del pueblo' : q ? `quedan ${Math.round(HOJA.hasta - (tierraDe(X, p.x, p.z)?.q ?? 0))} de comida` : 'tierra pelada, no come'}`;
+  if (no) return ''; const { L } = hilera(P, b, o), X = P.propio[b], p = L[0]; if (!p) return ''; const q = comeAca(P, b, p.x, p.z), quien = L.map((p) => LEGIONES[p.n]).join(', '); return `${quien}: ${q === 'pueblo' ? 'come del pueblo' : q ? `quedan ${Math.round(HOJA.hasta - (tierraDe(X, p.x, p.z)?.q ?? 0))} de comida` : 'tierra pelada, no come'}`;
 }
 
 export default {
@@ -30,7 +29,7 @@ export default {
   tarjeta: ['Tres legiones y ningún soldado suelto. De frente les duele mucho menos.', 'Con la W elegís dónde se planta cada una: ahí come, se repone y construye. La que más gana se hace famosa: pelea mejor, pero si la sacás de una pelea tarda veinte segundos en hacerte caso.', 'Entrale por dos lados, o con Artillería. Y la del águila encendida no se va enseguida: cerrala por atrás.'],
   voz: { arranca: 'Arbogast', gesto: 'Vasilescu', propio: 'Aydın', mal: 'Arbogast', todas: 'Vasilescu' },
   avisos: {
-    noseva: { mio: 'La {leg} no se va todavía: veinte segundos y sale', suyo: 'La {leg} de ellos no se va: cerrala por atrás', tono: 'ambar' },
+    noseva: { suyo: 'La {leg} de ellos no se va: cerrala por atrás', tono: 'ambar' },
     sale: { mio: 'La {leg} ya sale', tono: 'bien' },
     acampa: { mio: 'La {leg} levantó campamento', tono: 'bien' },
     acampapelada: { mio: 'La {leg} acampó en tierra pelada: ahí no come', tono: 'ambar' },
@@ -40,18 +39,21 @@ export default {
     tierra: { mio: 'La {leg} tiene su tierra', suyo: 'La {leg} de ellos se quedó a sembrar: es una menos', tono: 'bien' },
     colonia: { mio: 'Se perdió la Colonia de la {leg}', suyo: 'Cayó la Colonia de la {leg}', tono: 'mal' },
     cayo: { mio: 'Cayó entera la {leg}', suyo: 'Cayó entera la {leg} de ellos', tono: 'mal' },
-    aguila: { mio: 'Se perdió el águila de la {leg}', suyo: 'La {leg} de ellos perdió el águila', tono: 'mal' },
+    aguila: { mio: 'Se perdió el águila de la {leg}', suyo: 'La {leg} de ellos perdió el águila', tono: 'mal', frase: 'mal' },
   },
   propio: {
     verbo: { v: 'planta', n: 'Plantar', forma: 'linea', quien: 'tropa', ayuda: 'El punto dice dónde se para la legión; la flecha, para dónde mira. A los diez segundos sin tiros, acampa', dibujo: '<path d="M5 3h14v11l-7 7-7-7zM12 3v18M5 10h14"/>', dice: ahi },
     otros: [{ v: 'tierra', n: 'Dar tierra', forma: 'ya', quien: 'tropa', ayuda: 'Una Famosa acampada se queda ahí para siempre, y el campamento pasa a ser una Colonia que da comida', dibujo: '<path d="M3 20h18M4 16c4-3 12-3 16 0M12 13V5M12 8c-3 0-4-2-4-4 3 0 4 2 4 4zm0 2c3 0 4-2 4-4-3 0-4 2-4 4z"/>' }],
-    cuenta: { n: 'Fama', dice: 'Lo que rompió la legión que más rompió. Con 500 es Veterana; con 1.200, Famosa', dibujo: 'galon', lee: (P, b) => { const L = mejor(P, b); return { v: L ? Math.round(L.roto) : 0, de: HOJA.fama[L?.nivel ?? 0], reloj: P.propio[b].leg?.find((L) => L.noVa > P.t)?.noVa }; }, ajena: true },
+    cuenta: { n: 'Fama', dice: 'Lo que rompió la legión que más rompió. Con 500 es Veterana; con 1.200, Famosa', dibujo: 'galon', lee: (P, b) => { const L = mejor(P, b); return { v: L ? Math.round(L.roto) : 0, de: HOJA.fama[L?.nivel ?? 0], reloj: P.propio[b].leg.find((L) => L.noVa > P.t)?.noVa }; }, ajena: true },
+    filas: (P, b) => P.propio[b].leg.map((L, n) => { const va = L.ids.length; return { n: LEGIONES[n], dice: !va ? 'Sin gente' : L.noVa > P.t ? 'No se va' : ESTA[L.estado] + (va < HOJA.hombres ? ` ${va}/${HOJA.hombres}` : ''), reloj: L.noVa > P.t ? L.noVa : undefined, tono: !va || L.noVa > P.t ? 'mal' : L.estado === ACAMPADA && comeAca(P, b, L.x, L.z) ? 'bien' : '', ids: L.ids, x: L.x, z: L.z }; }),
+    pueblo: (P, b, p) => (P.bando[p] === 2 ? 'Se toma con una legión acampada al lado 15 s' : 'Se toma con una legión plantada al lado 40 s, si no lo cuida nadie'),
+    final: (P, b) => [['Colonias', P.propio[b].colonia.filter((e) => e >= 0).length]],
     cosas: {
       leg: { n: 'Legión', pl: 'Legiones', dibujo: '<path d="M6 21v-7h3v7M11 21v-7h3v7M16 21v-7h3v7M12 11V4M8 6l4-2 4 2"/>', dice: 'Seis hombres juntos', mas: 'Tres y no más. Desde Villa, dos llevan cohete.', tecla: 'V' },
       campamento: { n: 'Castra', pl: 'Castra', dibujo: CASTRA, mas: 'Se levanta solo donde se planta una legión, y se va con ella.' }, colonia: { n: 'Colonia de Veteranos', pl: 'Colonias de Veteranos', dibujo: CASTRA, mas: 'Da 60 de comida por minuto. Al lado se construye.' },
     },
     junto: (P, i) => deCual(P, P.bando[i], i)?.ids ?? [i],
-    no: { noseva: 'No se va todavía', manda: 'La legión va entera o no va', arboles: 'Entre los árboles no cierran filas', fama: 'Eso lo pide una Famosa', acampada: 'Primero tiene que acampar', tiene: 'Ésa ya tiene su tierra', quienes: 'Elegí una legión', maximo: 'Son tres legiones y no más' },
+    no: { noseva: ['La {leg} no se va todavía: {n} s', 'No se va'], manda: 'La legión va entera o no va', arboles: 'Entre los árboles no cierran filas', fama: ['Eso lo pide una Famosa', 'Sin fama'], acampada: ['Primero tiene que acampar', 'Sin acampar'], tiene: ['Ésa ya tiene su tierra', 'Ya tiene'], quienes: ['Elegí una legión', 'Elegí legión'], maximo: ['Son tres legiones y no más', 'Ya son tres'] },
   },
 
   // hablan como quien marcha hace años en la misma fila: corto, sin levantar la voz y con algún chiste de cuartel

@@ -4,7 +4,7 @@
  *
  * `P.propio[b]`: { leg: [tres legiones], tierra: [{ x, z, q }], colonia: [tres ids o -1] }. `P.marca[i]` de un soldado es el número de su legión, de 1 a 3; 0, todavía no lo contaron.
  * Una legión: `ids`, el más viejo primero · `estado` · `x z`, el medio de los que quedan · `giro sen cos`, para dónde mira · `sin`, hasta qué hora va sin escudo · `desde`, cuándo se plantó · `tiro`, el último que dio o recibió
- * `va`, dónde se está por plantar · `iba`, lo último que le mandaron · `camp`, su campamento · `repone`, a qué hora entra otro · `roto nivel`, la fama · `noVa pide usada`, la Famosa que no se va
+ * `va`, dónde se está por plantar · `camp`, su campamento · `repone`, a qué hora entra otro · `roto nivel`, la fama · `noVa pide usada`, la Famosa que no se va
  */
 import { F, T, PUEBLO, CURA, CELDA } from '../datos.js';
 import { alcance } from '../edificios.js';
@@ -21,7 +21,7 @@ export const HOJA = Object.freeze({
 export const LEGIONES = Object.freeze(['I', 'V', 'XII']), NO = 0, SUELTA = 1, PLANTADA = 2, ACAMPADA = 3;
 const TAPA = new Set(['bala', 'cohete', 'perforante']), MANDA = new Set(['mover', 'avanzar', 'atacar', 'parar', 'dispersar', 'guardia']), GUARDIA = 4, LEJOS = 40, HILERA = 9, TRAZO = 2;
 const lejos = (a, b, c, d) => Math.sqrt(Cuentas.cuad(a - c) + Cuentas.cuad(b - d)), vuelta = (a) => { const v = Math.abs(a) % (2 * Math.PI); return v > Math.PI ? 2 * Math.PI - v : v; };
-const legion = () => ({ ids: [], estado: NO, x: 0, z: 0, giro: 0, sen: 0, cos: 1, sin: 0, desde: 0, tiro: -99, va: null, iba: null, camp: -1, repone: 0, roto: 0, nivel: 0, noVa: 0, pide: null, usada: 0 });
+const legion = () => ({ ids: [], estado: NO, x: 0, z: 0, giro: 0, sen: 0, cos: 1, sin: 0, desde: 0, tiro: -99, va: null, camp: -1, repone: 0, roto: 0, nivel: 0, noVa: 0, pide: null, usada: 0 });
 const soldado = (P, i) => P.tipo[i] === T.fus || P.tipo[i] === T.at;
 /** Su legión, o null si no es un soldado contado de ese bando. */
 export const deCual = (P, b, i) => (P.bando[i] === b && P.marca[i] && soldado(P, i) ? P.propio[b].leg[P.marca[i] - 1] : null);
@@ -45,6 +45,8 @@ const enPelea = (P, b, L, E) => P.t - suTiro(P, L) < HOJA.calma && E.v > HOJA.en
 export function noSeVa(P, b, L, x, z) {
   if (L.nivel < 2 || L.usada || !Number.isFinite(x)) return 0; const E = enfrente(P, b, L.x, L.z, HOJA.ronda); if (!enPelea(P, b, L, E) || lejos(x, z, E.x, E.z) < lejos(L.x, L.z, E.x, E.z) + 5) return 0; return L.noVa > P.t ? L.noVa - P.t : HOJA.aguanta;
 }
+/** Las que se quedan, para decirlo: cuáles y en cuánto. Contesta el motivo, o nada. */
+function cuenta(P, queda) { if (!queda.length) return ''; P.noEn = Math.max(...queda.map((q) => q.seg)); P.noDatos = { leg: queda.map((q) => LEGIONES[q.n]).join(' y la ') }; return 'noseva'; }
 /** Guarda lo que le pidieron para cuando se le pase. Avisa una vez por pelea. */
 function retiene(P, b, L, n, seg, pide) { L.pide = pide; if (L.noVa > P.t) return; L.noVa = P.t + seg; P.di(2, 'noseva', b, L.x, L.z, { leg: LEGIONES[n] }); }
 /** La tierra que ya se empezó a comer a menos de 90 m, la más comida primero. */
@@ -58,11 +60,9 @@ export function comeAca(P, b, x, z) {
 /* ---------------------------------------------------------------- plantarse */
 /**
  * Cada uno a su lugar: los fusileros en una fila, los cohetes atrás, que tiran de más lejos. En dos filas de fusileros la de atrás no llegaba, y plantada nadie da un paso: tiraban tres de seis.
- * Se arma a mano con las piezas de adentro de `P._tropa`, que no deja decir para dónde se queda mirando: mira para donde viene caminando.
  */
 function forma(P, b, L, { x, z, giro }) {
-  const s = Cuentas.sin(giro), c = Cuentas.cos(giro), de = (i) => P.x[i] * c - P.z[i] * s, o = P._grupo(1, L.ids.length); o.x = x; o.z = z; P._campos(o, L.ids, false); o.rumbo = giro;
-  [T.fus, T.at].forEach((t, f) => { L.ids.filter((i) => P.tipo[i] === t).sort((i, j) => de(i) - de(j) || i - j).forEach((i, k, K) => { const u = f ? -2.2 : 0.4, v = (k - (K.length - 1) / 2) * 2.3; let X = x + s * u + c * v, Z = z + c * u - s * v; const q = P.nav.celdaDe(X, Z); if (!P.nav.libre[0][q] || P.nav.zona[0][q] !== P.nav.mayor[0]) { X = x; Z = z; } P._entrega(i, o, X, Z, false); }); });
+  const s = Cuentas.sin(giro), c = Cuentas.cos(giro); for (const [t, u] of [[T.fus, 0.4], [T.at, -2.2]]) { const ids = L.ids.filter((i) => P.tipo[i] === t); if (ids.length) P._tropa(b, { q: 'mover', ids, x: x + s * u, z: z + c * u }, { rumbo: giro, filas: 1, callada: true }); }
 }
 /** La manda a plantarse: si queda lejos, primero va junta y peleando; de cerca, derecho a su lugar. */
 function vaA(P, b, L, x, z, giro) {
@@ -108,8 +108,8 @@ export function cuantasSon(P, b) { let n = 0; for (const L of P.propio[b].leg) i
 /* ---------------------------------------------------------------- las órdenes */
 /** De una lista de ids, los números de las legiones a las que les hablan. */
 const lasDe = (P, b, ids) => { const N = []; P.propio[b].leg.forEach((L, n) => { if (L.ids.length && ids.includes(cabo(P, L))) N.push(n); }); return N; };
-/** La orden de siempre, ¿la va a cumplir el núcleo? Hay que saberlo antes de anotar nada: `contesta` pasa primero. */
-function saldra(P, b, o) { if (o.q === 'mover' || o.q === 'avanzar') return Number.isFinite(o.x) && Number.isFinite(o.z); const e = o.blanco; return o.q !== 'atacar' || (Number.isInteger(e) && e >= 0 && P.vivo[e] === 1 && P.bando[e] !== b && P.visto[e] > 0); }
+/** Adónde los manda esa orden; sin lugar, si es de quedarse. */
+const adonde = (P, o) => (o.q === 'atacar' ? { x: P.x[o.blanco], z: P.z[o.blanco] } : o.q === 'mover' || o.q === 'avanzar' ? { x: o.x, z: o.z } : {});
 
 /** Con esa flecha, dónde queda cada legión y para dónde miran: una al lado de la otra, sin que se crucen. De acá salen la orden y lo que se dibuja mientras se apunta. */
 export function hilera(P, b, o) {
@@ -131,13 +131,14 @@ const ROMA = {
   },
   sale(P, e, k) { return k === 'leg' ? (P.tipo[e] === T.cuartel ? (P.eco[P.bando[e]].et > 1 ? CON : SEIS) : null) : SIN.has(k) ? null : COMUN.sale(P, e, k); },
   /** La legión ocupa sus seis lugares aunque le falten hombres: si no, otro se los queda y no se puede reponer. */
-  cupo(P, b) { const c = COMUN.cupo(P, b); for (const L of P.propio[b].leg ?? []) if (L.ids.length) c.usa += HOJA.hombres - L.ids.length; return c; },   // `?? []`: el Centro del otro se funda antes de que arranque la nuestra, y ya pregunta
+  cupo(P, b) { const c = COMUN.cupo(P, b); for (const L of P.propio[b].leg) if (L.ids.length) c.usa += HOJA.hombres - L.ids.length; return c; },
   /** Al lado de un campamento o de una Colonia va todo menos el Centro, el Nido y el Cañón. */
   donde(P, b, k, x, z, fino) {
     if (k === 'campamento' || k === 'colonia') return ''; if (k === 'centro' && !fino && x !== undefined) { const a = alcance(P, b, x, z); if (a.centro === Infinity && a.pueblo === Infinity) return 'lejos'; } return COMUN.donde(P, b, k, x, z, fino);
   },
+  anota() { return { leg: [legion(), legion(), legion()], tierra: [], colonia: [-1, -1, -1] }; },
   arranca(P, b, vuelta, { caja, obreros }) {
-    if (!vuelta) { P.propio[b] = { leg: [legion(), legion(), legion()], tierra: [], colonia: [-1, -1, -1] }; return COMUN.arranca(P, b, 0, { caja: { c: Math.max(0, caja.c - 90), h: Math.max(0, caja.h - 90), l: caja.l }, obreros }); }
+    if (!vuelta) return COMUN.arranca(P, b, 0, { caja: { c: Math.max(0, caja.c - 90), h: Math.max(0, caja.h - 90), l: caja.l }, obreros });
     COMUN.arranca(P, b, 1, { caja, obreros: Math.max(0, obreros - 1) }); const B = P.mapa.bases[b], s = B.x < 0 ? 1 : -1, ids = obreros ? P.creaTodos(b, SEIS.slice(0, PRIMEROS), B.x + s * 26, B.z, (s * Math.PI) / 2) : null; if (!ids) return;
     const L = P.propio[b].leg[0]; L.estado = SUELTA; ids.forEach((i) => entraA(P, L, 0, i)); medio(P, L); mirando(L, (s * Math.PI) / 2);
   },
@@ -151,13 +152,13 @@ const ROMA = {
   /* ---------------------------------------------------------------- 3 a 7, una vez por segundo */
   segundo(P, b) {
     COMUN.segundo(P, b); const X = P.propio[b];
-    for (const L of X.leg) { L.ids = L.ids.filter((i) => P.vivo[i] && P.bando[i] === b); if (!L.ids.length && L.camp >= 0) P.desarma(L.camp); } agrupa(P, b, X);
+    for (const L of X.leg) { L.ids = L.ids.filter((i) => P.vivo[i] && P.bando[i] === b); if (!L.ids.length && L.camp >= 0) P.desarma(L.camp, true); } agrupa(P, b, X);
     X.leg.forEach((L, n) => {
       if (!L.ids.length) return; medio(P, L); L.tiro = suTiro(P, L); if (L.camp < 0 && L.estado === ACAMPADA) { L.estado = PLANTADA; L.desde = P.t; }
       if (L.nivel > 1) {                                                        // 6. la Famosa: aguanta, y recién ahí sale; o antes, si se terminó
         const hay = enPelea(P, b, L, enfrente(P, b, L.x, L.z, HOJA.ronda)); if (L.noVa && (P.t >= L.noVa || !hay)) { const o = L.pide; L.noVa = 0; L.pide = null; L.usada = 1; if (o) { if (o.q === 'planta') vaA(P, b, L, o.x, o.z, o.giro); else { L.estado = SUELTA; L.va = null; P._tropa(b, { ...o, ids: L.ids }); } P.di(b, 'sale', b, L.x, L.z, { leg: LEGIONES[n] }); } } if (!hay) L.usada = 0;
       }
-      if (L.va) llegando(P, b, L); if (L.estado >= PLANTADA) gira(P, b, L); if (L.estado === PLANTADA && P.t - Math.max(L.desde, L.tiro) >= HOJA.acampa) acampa(P, b, L, n); else if (L.estado === ACAMPADA) campa(P, b, L, n); if (L.estado !== ACAMPADA && L.camp >= 0) P.desarma(L.camp);
+      if (L.va) llegando(P, b, L); if (L.estado >= PLANTADA) gira(P, b, L); if (L.estado === PLANTADA && P.t - Math.max(L.desde, L.tiro) >= HOJA.acampa) acampa(P, b, L, n); else if (L.estado === ACAMPADA) campa(P, b, L, n); if (L.estado !== ACAMPADA && L.camp >= 0) P.desarma(L.camp, true);
     });
     for (const e of X.colonia) if (e >= 0) P.entra(b, 'c', HOJA.colonia);
   },
@@ -177,22 +178,25 @@ const ROMA = {
   },
 
   /* ---------------------------------------------------------------- lo que le mandan */
-  contesta(P, b, o, deveras) {
-    if (o.q === 'producir') return o.k === 'leg' && cuantasSon(P, b) >= 3 ? 'maximo' : ''; if (!MANDA.has(o.q) || !o.ids.length || !saldra(P, b, o)) return '';
-    const X = P.propio[b], N = lasDe(P, b, o.ids), ids = o.ids.filter((i) => !deCual(P, b, i)), e = o.blanco, x = o.q === 'atacar' ? P.x[e] : o.q === 'mover' || o.q === 'avanzar' ? o.x : NaN, z = o.q === 'atacar' ? P.z[e] : o.z; let queda = 0;
-    for (const n of N) {
-      const L = X.leg[n], seg = noSeVa(P, b, L, x, z); if (seg) { queda = Math.max(queda, seg); if (deveras) retiene(P, b, L, n, seg, { q: o.q, x: o.x ?? 0, z: o.z ?? 0, blanco: e ?? -1 }); continue; } ids.push(...L.ids); if (!deveras) continue;
-      L.va = null; L.noVa = 0; L.pide = null; L.iba = o.q === 'parar' || o.q === 'guardia' || o.q === 'dispersar' ? null : { q: o.q, x: x, z: z, blanco: e ?? -1, gen: e >= 0 ? P.gen[e] : 0 }; if (o.q === 'guardia') quedaPlantada(P, L, P.giro[cabo(P, L)]); else L.estado = SUELTA;
+  contesta(P, b, o) {
+    if (o.q === 'producir') return o.k === 'leg' && cuantasSon(P, b) >= 3 ? 'maximo' : ''; if (!MANDA.has(o.q)) return '';
+    const { x, z } = adonde(P, o), ids = o.ids.filter((i) => !deCual(P, b, i)), queda = []; for (const n of lasDe(P, b, o.ids)) { const L = P.propio[b].leg[n], seg = noSeVa(P, b, L, x, z); if (seg) queda.push({ n, seg }); else ids.push(...L.ids); }
+    const luego = cuenta(P, queda); if (!ids.length) return luego ? '~noseva' : 'manda'; const r = { ...o, ids: ids.sort((i, j) => i - j) }; return luego ? { o: r, luego } : r;
+  },
+  /** Salió: la que aguanta se lo guarda; las otras se levantan, o se plantan donde están. */
+  hecho(P, b, o) {
+    if (!MANDA.has(o.q)) return; const { x, z } = adonde(P, o); for (const n of lasDe(P, b, o.ids)) {
+      const L = P.propio[b].leg[n], seg = noSeVa(P, b, L, x, z); if (seg) { retiene(P, b, L, n, seg, { q: o.q, x, z, blanco: o.blanco ?? -1 }); continue; }
+      L.va = null; L.noVa = 0; L.pide = null; if (o.q === 'guardia') quedaPlantada(P, L, P.giro[cabo(P, L)]); else L.estado = SUELTA;
     }
-    if (queda) P.noEn = queda; if (!ids.length) return queda ? '~noseva' : 'manda'; const r = { ...o, ids: ids.sort((i, j) => i - j) }; return queda ? { o: r, luego: 'noseva' } : r;
   },
   hace: {
     /** W: el punto dice dónde se para; la flecha, para dónde mira. Con varias, una al lado de la otra. */
     planta: {
       lleva: 'ipL', haz(P, b, o, deveras) {
         const X = P.propio[b], { L, giro } = hilera(P, b, o); if (!L.length) return 'quienes';
-        if (L.some((p) => enMonte(P, p.x, p.z, 2))) return 'arboles'; let queda = 0, va = 0; for (const p of L) p.seg = noSeVa(P, b, X.leg[p.n], p.x, p.z); for (const p of L) if (p.seg) queda = Math.max(queda, p.seg); else va++;
-        if (deveras) for (const p of L) if (p.seg) retiene(P, b, X.leg[p.n], p.n, p.seg, { q: 'planta', x: p.x, z: p.z, giro }); else { X.leg[p.n].iba = null; vaA(P, b, X.leg[p.n], p.x, p.z, giro); } if (queda) P.noEn = queda; return queda ? '~noseva' : '';
+        if (L.some((p) => enMonte(P, p.x, p.z, 2))) return 'arboles'; for (const p of L) p.seg = noSeVa(P, b, X.leg[p.n], p.x, p.z);
+        if (deveras) for (const { n, x, z, seg } of L) if (seg) retiene(P, b, X.leg[n], n, seg, { q: 'planta', x, z, giro }); else vaA(P, b, X.leg[n], x, z, giro); const luego = cuenta(P, L.filter((p) => p.seg)); return luego && `~${luego}`;
       },
     },
     /** Regla 7. La primera Famosa de las elegidas que pueda: se va para siempre y el campamento queda. */
@@ -200,7 +204,7 @@ const ROMA = {
       lleva: 'i', haz(P, b, o, deveras) {
         const X = P.propio[b], N = lasDe(P, b, o.ids); if (!N.length) return 'quienes'; const f = N.filter((n) => X.leg[n].nivel > 1); if (!f.length) return 'fama'; const g = f.filter((n) => X.colonia[n] < 0); if (!g.length) return 'tiene'; const a = g.filter((n) => X.leg[n].estado === ACAMPADA && X.leg[n].camp >= 0); if (!a.length) return 'acampada';
         const n = a.find((n) => P.t - suTiro(P, X.leg[n]) >= HOJA.calma); if (n === undefined) return 'tiros'; const L = X.leg[n], x = P.x[L.camp], z = P.z[L.camp]; if (enCirculo(P, b, x, z)) return 'circulo'; if (!deveras) return '';
-        const ids = L.ids.slice(), e = L.camp; L.ids = []; for (const i of ids) P.saca(i); P.desarma(e); Object.assign(L, legion()); X.colonia[n] = P.crea(b, 'colonia', x, z); P.di(2, 'tierra', b, x, z, { leg: LEGIONES[n] }); return '';
+        const ids = L.ids.slice(), e = L.camp; L.ids = []; for (const i of ids) P.saca(i); P.desarma(e, true); Object.assign(L, legion()); X.colonia[n] = P.crea(b, 'colonia', x, z); P.di(2, 'tierra', b, x, z, { leg: LEGIONES[n] }); return '';
       },
     },
   },
@@ -208,7 +212,7 @@ const ROMA = {
   /* ---------------------------------------------------------------- para la computadora */
   pesa(P, b, i) { const v = COMUN.pesa(P, b, i), L = v ? deCual(P, b, i) : null; return L ? v * (cubre(P, L) ? 1.3 : 1) * [1, 1.17, 1.35][L.nivel] : v; },   // lo de la fama, a ojo: la mitad de lo que suma pegar y aguantar más
   flanco(P, b) { return P.propio[b].colonia.filter((e) => e >= 0).map((e) => ({ x: P.x[e], z: P.z[e], id: e, vale: 1.4 })); },
-  trato() { return { puntas: 2, abierto: false, congente: 0, esperaHasta: 0, noEntrar: [] }; },
+  trato() { return { puntas: 2 }; },
   ia: { manera, gesto, sirve: null, ordena },
 };
 

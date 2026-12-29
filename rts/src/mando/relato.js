@@ -30,7 +30,7 @@ export const hito = (d, h, mapa) => (h.q === 'etapa' ? `${ElBando(d, h.b)} pasó
 
 /** Por qué no se puede leer lo que se pegó. `e`: el error de lee(). */
 export const noSeLee = (e) => ({ nada: 'Ahí no hay ninguna partida. Tiene que estar el texto entero, desde donde dice MAG.', formato: 'Es de un juego más nuevo que éste. Abrí la última versión y pegala ahí.', cortado: e.van ? `Llegó cortada: hay ${num(e.hay)} letras de ${num(e.van)}. Copiala de nuevo, entera.` : 'Llegó cortada: está sólo el principio. Copiala de nuevo, entera.', raro: 'Eso no salió de una partida: habla de cosas que en este juego no hay.' })[e.que] ?? 'Está entera, pero alguna letra cambió en el camino, o quedó algo escrito en el medio. Copiala de nuevo.';
-export const VIEJA = 'Esta partida es de una versión anterior del juego';
+export const VIEJA = 'Esta partida es de una versión anterior del juego', OTRA = 'Esta partida no se puede ver acá';
 
 const VERBO = { mover: 'mover', avanzar: 'avanzar', atacar: 'atacar', parar: 'parar', guardia: 'guardia', dispersar: 'dispersar', juntar: 'juntar', ayudar: 'ayudar a levantar o reparar' }, cosaDe = (k) => (POR[k] ? un(k) : k === 'etapa' ? 'la etapa que sigue' : `la mejora «${k}»`);
 /** Una orden: «avanzar 12 a (−40, 12): 8 Fusileros, 4 Tanques». `P`: la partida justo antes de cumplirla. */

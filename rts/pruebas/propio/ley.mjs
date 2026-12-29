@@ -2,11 +2,12 @@
  * Las pruebas que son iguales para todas las facciones: si una ley las pasa, no rompe la partida, ni la repetición, ni las reglas de todas (CONTRATO.md, partes 7 y 11).
  *   node pruebas/propio/ley.mjs            la de mentira, la común con el modo prendido y todas las que haya en `src/nucleo/propio/index.js`
  *   node pruebas/propio/ley.mjs EFE NRE    ésas
- * La que tenga verbos difíciles de acertar al voleo puede dejar `pruebas/propio/XXX.mjs` con `export const ejemplos = (P, b, azar) => [{ v, ids, … }]`: órdenes que alguna vez tienen que salir bien.
+ * La que tenga verbos difíciles de acertar al voleo puede dejar `pruebas/propio/XXX.mjs` con `export const ejemplos = (P, b, azar) => [{ v, ids, … }]`: órdenes que alguna vez tienen que salir bien. Con `q` puede ser una de siempre: la que levanta lo que el verbo necesita.
+ * Y si un verbo pide algo que en quince minutos de manotazos no se junta nunca (fama, un rato de calma), además `export const pone = (P, b) => { … }`: deja la partida lista para ese verbo. Se juega aparte (2b), con las mismas revisiones; sin `pone`, el verbo que no salió es un error.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'; import { performance } from 'node:perf_hooks';
 import { vale, resumen, estepa, pon } from '../base.mjs'; import { Partida } from '../../src/nucleo/partida.js'; import '../../src/nucleo/estratega.js'; import { F, T, TIPOS, UNI, EDI, MEJORAS } from '../../src/nucleo/datos.js'; import { Azar } from '../../src/nucleo/azar.js';
-import { nace, Cinta, Repite, lee, escribe, acomoda } from '../../src/nucleo/repeticion.js'; import { LEYES, leyDe } from '../../src/nucleo/propio/index.js'; import { COMUN } from '../../src/nucleo/propio/comun.js'; import { TREGUA, CIRCULO, CIRCULO_DE, TIROS, MOTIVOS, limpia, vivos, recorre } from '../../src/nucleo/propio/reglas.js'; import { VECES, TODAS, ejemplos } from './mentira.mjs';
+import { nace, Cinta, Repite, lee, escribe, acomoda } from '../../src/nucleo/repeticion.js'; import { LEYES, leyDe } from '../../src/nucleo/propio/index.js'; import { COMUN } from '../../src/nucleo/propio/comun.js'; import { TREGUA, CIRCULO, CIRCULO_DE, TIROS, MOTIVOS, limpia, vivos, recorre } from '../../src/nucleo/propio/reglas.js'; import { VECES, TODAS, ejemplos, pone } from './mentira.mjs';
 
 const mapa = estepa(1), con = { mapa }, lista = (P, b) => Array.from(P.lista[b].subarray(0, P.cuantas[b])), lejos = (a, b, c, d) => Math.sqrt((a - c) ** 2 + (b - d) ** 2);
 const cab = (a, b, semilla, nivel = 2) => ({ semilla, bandos: [{ fac: a }, { fac: b }], nivel, modo: 'base', propio: 1, mapa: mapa.semilla, marca: 'ley', cuando: 0 });
@@ -32,7 +33,7 @@ function guardable(v, por = 'propio') {
   if (v instanceof Map || v instanceof Set) { for (const x of v instanceof Map ? [...v.keys(), ...v.values()] : v) { const m = guardable(x, por + '.map'); if (m) return m; } return ''; } if (!Array.isArray(v) && Object.getPrototypeOf(v) !== Object.prototype) return `una clase en ${por}`; for (const k of Object.keys(v)) { const m = guardable(v[k], `${por}.${k}`); if (m) return m; } return '';
 }
 /** Todo el estado en un número, no sólo lo que entra en la huella: para ver si preguntar cambió algo. */
-const NO = new Set(['nav', 'mapa', 'rej', 'ley', 'ias', 'manda', 'flujo', 'grupos', 'pendientes', 'no', 'noEn', 'luego', 'celdas', 'eventos']);
+const NO = new Set(['nav', 'mapa', 'rej', 'ley', 'ias', 'manda', 'flujo', 'grupos', 'pendientes', 'no', 'noEn', 'noDatos', 'luego', 'celdas', 'eventos']);
 function foto(P) { let h = P.huella() ^ P.eventos.length; const mete = (v) => { h = Math.imul(h ^ v, 16777619); h ^= h >>> 13; }; for (const k of Object.keys(P)) { const v = P[k]; if (NO.has(k) || typeof v === 'function') continue; if (ArrayBuffer.isView(v)) { const n = v.length === 1024 ? P.tope : v.length > 5000 ? 0 : v.length; for (let i = 0; i < n; i++) mete(Math.round(v[i] * 1024) | 0); } else recorre(v, mete); } return h >>> 0; }
 
 /* ---------------------------------------------------------------- las reglas de todas, mirando desde afuera */
@@ -67,7 +68,7 @@ const anda = (P) => { const a = performance.now(); P.paso(); MS.suma += performa
 
 /* ================================================================ una ley */
 async function prueba(K) {
-  const ley = leyDe(K), f = new URL(`./${K}.mjs`, import.meta.url), suyos = K === 'PRB' ? ejemplos : existsSync(f) ? (await import(f)).ejemplos : null, V = Object.keys(ley.hace), si = Object.fromEntries(V.map((v) => [v, 0])), raros = new Set(), MIOS = new Set(['', ...HOY, ...MOTIVOS, ...ley.motivos, ...(leyDe(K).motivos)]); console.log(`\n ${K}`); MS.suma = MS.n = 0;
+  const ley = leyDe(K), f = new URL(`./${K}.mjs`, import.meta.url), mio = K === 'PRB' ? { ejemplos, pone } : existsSync(f) ? await import(f) : {}, suyos = mio.ejemplos ?? null, V = Object.keys(ley.hace), si = Object.fromEntries(V.map((v) => [v, 0])), raros = new Set(), MIOS = new Set(['', ...HOY, ...MOTIVOS, ...ley.motivos, ...(leyDe(K).motivos)]); console.log(`\n ${K}`); MS.suma = MS.n = 0;
   vale(Object.isFrozen(ley) && Object.isFrozen(ley.hace) && Object.isFrozen(ley.ia) && Object.isFrozen(ley.campo), 'la ley está congelada entera');
 
   // 1. dos computadoras con ella: la misma semilla, la misma partida; todo cierra, y las reglas de todas se cumplen
@@ -81,6 +82,12 @@ async function prueba(K) {
     if (P.n % 2400 === 2000) { const B = mapa.bases[0], J = lista(P, 0).filter((i) => F.arma[P.tipo[i]]); if (J.length) P.orden(0, { q: 'avanzar', ids: J, x: P.t < 200 ? B.x * 0.6 : -B.x, z: 0 }); }
     if (P.n % 7 === 0) { const o = alVoleo(P, 0, A, suyos), no = P.puede(0, o), va = P.orden(0, o); if (o.q === 'propio') { if (va) si[o.v]++; if (!va !== !!no) mal ||= `puede dice «${no}» y la orden ${o.v} ${va ? 'sale' : `no sale: ${P.no}`}`; } else if (no && va) mal ||= `puede dice «${no}» y la orden ${o.q} sale`; if (!va && !MIOS.has(P.no)) raros.add(P.no); if (!va) nohay++; }
     P.paso(); W.mira(); if (P.n % 40 === 0) mal ||= cierra(P); minuto(P, H); if (P.n === 9000) medio = C.texto();
+  }
+  // 2b. los verbos a los que hay que prepararles algo: la partida arranca igual de lista las dos veces, se manda sólo eso, y la cinta rehecha da lo mismo
+  const duros = V.filter((v) => !si[v]); if (duros.length && mio.pone) {
+    const lista2 = () => { const P = nace(cab(K, K, 78), con); while (P.t < 160) { P.paso(); P.eventos.length = 0; } mio.pone(P, 0); return P; }, P = lista2(), A = new Azar(606), W = vigila(P), C = new Cinta(P, cab(K, K, 78)); let malo = '';
+    while (P.t < 340 && !P.fin) { if (P.n % 7 === 0) { const E = suyos ? suyos(P, 0, A).filter((o) => duros.includes(o.v)) : [], o = E.length && A.num() < 0.6 ? { q: 'propio', ...E[A.entero(E.length)] } : alVoleo(P, 0, A, null); if (o.q === 'propio' && duros.includes(o.v)) { const antes = foto(P), no = P.puede(0, o); if (foto(P) !== antes) malo ||= `preguntar por ${o.v} cambió algo`; const va = P.orden(0, o); if (va) si[o.v]++; if (!va !== !!no) malo ||= `puede dice «${no}» y la orden ${o.v} ${va ? 'sale' : `no sale: ${P.no}`}`; if (!va && !MIOS.has(P.no)) raros.add(P.no); } } P.paso(); W.mira(); if (P.n % 40 === 0) malo ||= cierra(P); }
+    const L = lee(C.texto()), Q = lista2(); let k = 0; while (Q.n < P.n) { for (; k < L.ordenes.length && L.ordenes[k].n <= Q.n; k++) Q.orden(L.ordenes[k].b, { ...L.ordenes[k].o }); Q.paso(); Q.eventos.length = 0; } vale(!malo && !W.mal.length && k === L.ordenes.length && Q.huella() === P.huella(), `con la partida preparada para ${duros.join(', ')}: ${malo || W.mal.join('; ') || `${duros.map((v) => `${v} salió ${si[v]}`).join(', ')}; cierra siempre, y con las órdenes leídas del texto da lo mismo`}`);
   }
   const d = C.datos(), texto = C.texto(), faltan = V.filter((v) => !si[v]); vale(!mal && !W.mal.length, `15 minutos de una mano al voleo, ${d.ordenes.length} órdenes cumplidas y ${nohay} que no: ${mal || W.mal.join('; ') || 'cierra siempre, cumple las reglas de todas, y puede y orden dicen lo mismo'}`);
   vale(!faltan.length, V.length ? `los ${V.length} verbos salieron por P.orden: ${faltan.length ? 'NO salió ' + faltan.join(', ') : V.map((v) => `${v} ${si[v]}`).join(' · ')}` : 'no tiene verbos'); vale(!raros.size, `cada «no se puede» está en la lista${raros.size ? ': falta ' + [...raros].join(', ') : ''}`);

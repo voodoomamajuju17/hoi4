@@ -59,7 +59,7 @@ export class Edificios {
     this.grupo = new THREE.Group(); this.grupo.name = 'edificios'; motor.escena.add(this.grupo); const u = { uT: this.uT, uInst: { value: null } }, { mat, som } = materialesEdi(modelos, u, { aniso: motor.opciones?.aniso ?? 4 });
     this.malla = new Tramos(modelos.geometria(), mat, som, LUGARES); this.malla.name = 'edificios'; u.uInst.value = this.malla.datos; this.grupo.add(this.malla); this.mat = mat; this.som = som;
     /** Uno por edificio en pie: lo que la vista recuerda de él. */
-    this.de = new Map(); this.caen = []; this.escombros = []; this.murio = new Set(); this.fan = null; this.medida = { edificios: 0, tramos: 0, sombra: 0 };
+    this.de = new Map(); this.caen = []; this.escombros = []; this.murio = new Set(); this.seFue = new Set(); this.fan = null; this.medida = { edificios: 0, tramos: 0, sombra: 0 };
     this._fr = new THREE.Frustum(); this._m = new THREE.Matrix4(); this._e = new THREE.Sphere(); this._q = new THREE.Quaternion(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3(); this._mano = new THREE.Quaternion(); this._eul = new THREE.Euler();
   }
 
@@ -81,7 +81,7 @@ export class Edificios {
   /** Avisos del núcleo. Con ellos el derrumbe distingue al que rompieron del que desarmaron, y el cañón retrocede. */
   evento(e) {
     if (e.q === 'tiro') { const r = this.de.get(e.de); if (r) r.ret = r.m.retro; }
-    else if (e.q === 'muere') { if (F.edif[typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo)]) this.murio.add(e.id); }
+    else if (e.q === 'muere') { if (F.edif[typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo)]) (e.seVa ? this.seFue : this.murio).add(e.id); }
     else if (e.q === 'cimientos') { const m = LADO[typeof e.tipo === 'number' ? TIPOS[e.tipo] : e.tipo] * CELDA / 2; for (const s of this.escombros) if (abs(s.x - e.x) < m + s.r && abs(s.z - e.z) < m + s.r) s.dura = min(s.dura, s.t + 1.2); }   // la obra nueva los barre
   }
 
@@ -103,7 +103,7 @@ export class Edificios {
   actualiza(alfa, dt, camara) {
     const P = this.P, c = this.motor.camara; this.t += dt; this.uT.value = this.t; c.updateMatrixWorld(); this._fr.setFromProjectionMatrix(this._m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); this._ojo = c.position; this._fino = this.motor.nivel === 'baja' ? 75 : 170; this.malla.vacia(); this.vistos = 0;
     // los que ya no están
-    for (const [id, r] of this.de) if (!P.vivo[id] || (r.gen !== undefined && P.gen[id] !== r.gen) || P.tipo[id] !== r.tipo) { this.de.delete(id); this._cae(r, this.murio.has(id)); } this.murio.clear();
+    for (const [id, r] of this.de) if (!P.vivo[id] || (r.gen !== undefined && P.gen[id] !== r.gen) || P.tipo[id] !== r.tipo) { this.de.delete(id); this._cae(r, this.murio.has(id), this.seFue.has(id)); } this.murio.clear(); this.seFue.clear();
     if (P.edis) for (const L of P.edis) for (const id of L) this._uno(id, alfa, dt); else for (let id = 0; id < P.tope; id++) if (P.vivo[id] && F.edif[P.tipo[id]]) this._uno(id, alfa, dt);
     this._cayendo(dt); this._restos(dt); this.malla.sube(); this.medida.edificios = this.de.size; this.medida.tramos = this.malla.luz.k; this.medida.sombra = this.malla.sombra.k; if (this.fan) this._fantasma();
   }
@@ -124,7 +124,8 @@ export class Edificios {
   _luce(r, y, tx, tz) { for (const q of luce(r.et)) this._pon(this.modelos.m[q.que], r.x + q.x, y - (1 - q.sube) * 12, r.z + q.z, { tx, tz, color: r.color, quema: r.quema * 0.6, semilla: r.semilla + q.x + q.z }); }
 
   /* ---------- venirse abajo ---------- */
-  _cae(r, roto) { const [espera, dura] = CAIDA(r.lado), entero = r.obra >= 1; if (!roto && entero) roto = true; r.caeT = 0; r.espera = roto && entero ? espera : 0; r.caeEn = entero ? dura : 0.45; r.roto = roto; r.tx = (azar(r.id + this.t) - 0.5) * 0.22; r.tz = (azar(r.id * 2 + this.t) - 0.5) * 0.22; r.quema = max(r.quema, 0.55); r.dejo = false; this.caen.push(r); }
+  /** `seVa`: lo desarmó su dueño, por las reglas de su facción. Baja enseguida, sin humo y sin dejar escombros. */
+  _cae(r, roto, seVa = false) { const [espera, dura] = CAIDA(r.lado), entero = r.obra >= 1 && !seVa; if (!roto && entero) roto = true; r.caeT = 0; r.espera = roto && entero ? espera : 0; r.caeEn = entero ? dura : 0.45; r.roto = roto; r.tx = (azar(r.id + this.t) - 0.5) * 0.22; r.tz = (azar(r.id * 2 + this.t) - 0.5) * 0.22; if (!seVa) r.quema = max(r.quema, 0.55); r.dejo = false; this.caen.push(r); }
   _cayendo(dt) {
     for (let i = this.caen.length - 1; i >= 0; i--) {
       const r = this.caen[i]; r.caeT += dt; const s = sujeta((r.caeT - r.espera) / r.caeEn, 0, 1), alto = r.obra < 1 ? r.m.alto * r.obra + 0.3 : r.m.alto, tiembla = r.caeT < r.espera ? 0.06 : 0.12 * (1 - s), b = r.caeT * 41 + r.semilla * 9; if (r.tipo === HUERTA) { this.caen.splice(i, 1); if (r.roto && r.obra >= 1) this._deja(r); continue; }

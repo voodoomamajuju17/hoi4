@@ -17,7 +17,7 @@ export const COMUN = congela({
   /* ---------------------------------------------------------------- datos */
   miedo: null, viaja: true, caja: null, da: PUEBLO.da, seQueda: true, restos: false, motivos: [], hace: {},
   campo: { huerta: { k: 'c', siembra: JUNTA.siembra, resiembra: JUNTA.resiembra, lug: JUNTA.huerta, rinde: JUNTA.rindeHuerta, clase: 'trigal' } },
-  ia: { manera: null, gesto: null, sirve: null },
+  ia: { manera: null, gesto: null, sirve: null, ordena: null, aparte: null, base: null, lugares: null },
 
   /* ---------------------------------------------------------------- qué tiene, cuánto sale y dónde va */
   cosa(P, b, k) {
@@ -50,6 +50,8 @@ export const COMUN = congela({
   golpe(P, b, v) { return v; },
 
   /* ---------------------------------------------------------------- momentos */
+  /** Con qué cuaderno empieza: lo que devuelve queda en `P.propio[b]` antes de que se funde nada. */
+  anota() { return {}; },
   arranca(P, b, vuelta, { caja, obreros }) {
     const { x, z } = P.mapa.bases[b]; if (!vuelta) { Object.assign(P.eco[b].r, caja); funda(P, b, 'centro', x, z); return; }
     const s = x < 0 ? 1 : -1; for (let j = 0; j < obreros; j++) { const i = P.crea(b, 'obr', x + s * 12.5, z + (j - (obreros - 1) / 2) * 2.4, (s * Math.PI) / 2); if (i < 0) continue; const c = j % 5 < 3 ? 'c' : 'h'; let k = elige(P, b, P.x[i], P.z[i], c); if (k < 0) k = elige(P, b, P.x[i], P.z[i], null); if (k >= 0) asigna(P, i, k); }
@@ -61,13 +63,22 @@ export const COMUN = congela({
     const k = !hay ? 'c' : !P.campos.some((c) => c.q > 0 && c.baja[b] >= 0) ? 'h' : null, tope = k === 'c' ? UNI.obr.$.c : EDI.huerta.$.h; if (k && S.r[k] < tope) P.entra(b, k, Math.min(SOCORRO, tope - S.r[k]));
   },
   cayo() { return false; },
+  /** Qué se hace con una orden de siempre: '' sigue, un motivo la niega, '~motivo' la guarda, otra orden la cambia. Sólo mira: se la llama también para saber si se puede. Siempre contesta algo. */
   contesta() { return ''; },
+  /** Esa orden, que ya pasó por `contesta`, salió (`va`: la que se cumplió) o quedó para después (`va`: null; `luego`: el motivo). Acá se anota. */
+  hecho() {},
 
   /* ---------------------------------------------------------------- para la computadora */
   /** Lo que vale ahora esa unidad propia: entera, su precio; golpeada, la parte de vida que le queda. Con -1, lo que vale el bando fuera de su tropa. */
   pesa(P, b, i) { return i >= 0 && F.arma[P.tipo[i]] ? (F.precio[P.tipo[i]] * P.hp[i]) / P.hpMax[i] : 0; },
+  /** Por dónde le duele a este bando: `[{ x, z, id, vale }]`. `id`, si es algo que se rompe o que camina; -1, un lugar. `vale`: 1, como un edificio cualquiera; 1,4, como un Depósito. */
   flanco() { return []; },
-  trato() { return { puntas: 1, abierto: false, congente: 0, esperaHasta: 0, noEntrar: [] }; },
+  /**
+   * Cómo conviene jugar contra este bando; lo lee la computadora del otro cada vez que decide. `puntas`: 2, que entre por dos lados a la vez · `abierto`: que marche en tres filas separadas, para que un golpe no agarre a todos
+   * `congente`: cuánto a pie por cada vehículo, en plata · `esperaHasta`: hasta qué hora no empieza nada · `noEntrar`: `[{ x, z, r }]`, donde no va ningún grupo salvo a defender
+   * `estorba`: `[{ x, z, r, cuesta, id }]`, donde pasar sale caro: `cuesta`, en metros de rodeo que vale la pena dar; `id`, lo que hay que romper para que deje de estorbar, o -1
+   */
+  trato() { return { puntas: 1, abierto: false, congente: 0, esperaHasta: 0, noEntrar: [], estorba: [] }; },
 });
 
 /** Congela una ley entera y revisa que esté completa: con todas las claves de la común, ninguna de más, y cada una de lo que tiene que ser. Una ley sin congelar anda en la partida y se rompe al volver atrás en una repetición, que copia el estado. */

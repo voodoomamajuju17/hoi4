@@ -8,7 +8,7 @@ import { provecho, calma, arregla } from '../nucleo/obreros.js';
 import { TREGUA } from '../nucleo/propio/reglas.js';
 import { FACCIONES } from '../facciones/index.js';
 import { di } from './dedos.js';
-import { FLOJO, voltean, FICHA, RECURSO, num, lista, mmss, plu, contadas, letras, pc, RINDEN, FLOJOS, POR, UNI, EDI, ETAPAS, MEJORAS, ALCE, PUEBLO, TECHO, CENTROS, TIPOS, UNIDADES } from './fichas.js';
+import { FLOJO, voltean, FICHA, fichaDe, RECURSO, num, lista, mmss, plu, letras, pc, RINDEN, FLOJOS, POR, UNI, EDI, ETAPAS, MEJORAS, ALCE, PUEBLO, TECHO, CENTROS, TIPOS, UNIDADES } from './fichas.js';
 
 const RES = ['c', 'h', 'l'];
 /** Las respuestas que hablan del lugar y no de la orden: un botón apagado no las mira, el fantasma sí. */
@@ -49,11 +49,13 @@ export const alTope = (eco) => `Ya no entra más gente: tu tope es ${eco.techo}$
 export function espera(P, b, k) { for (const e of P.edis[b]) { const n = (P.cola[e] ?? []).findIndex((q) => q.k === k); if (n >= 0) return !P.cola[e][n].va; } return false; }
 /** Queda algún lugar, pero no los que ocupa ése. */
 const entraJusto = (k, eco) => UNI[k]?.pob > 1 && eco.cupo > eco.pob;
-/** Cómo le dice esa facción a ese «no», si le cambia las palabras: `propio.no`. `{n}` son los segundos que faltan. */
-const suNo = (fac, no, en) => FACCIONES[fac]?.propio?.no?.[no]?.replace('{n}', Math.max(1, Math.ceil(en || 0)));
-/** Una clave del núcleo, en palabras. `d`: { q, k, falta, eco, salida, espera }, lo que se sepa: qué orden era, de qué cosa, cuánto faltaba, si el campo está lleno o no hay dónde descargar, qué hacer (`masCampo`, `paraJuntar`) y, si ya estaba encargado, por qué no arrancó (`espera`). Con las reglas de cada facción, además, `fac`, en cuántos segundos se va a poder (`en`) y desde qué etapa (`et`). */
-export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, et } = {}) {
-  const suya = fac && suNo(fac, no, en); if (suya) return suya;
+/** Un texto de la facción con sus datos: «Quedan {n}». */
+export const llena = (t, d) => t?.replace(/\{(\w+)\}/g, (_, k) => (Number.isFinite(d?.[k]) ? num(d[k]) : d?.[k] ?? ''));
+/** Cómo le dice esa facción a ese «no», si le cambia las palabras: `propio.no`, un texto o dos, [el entero, el del botón]. `{n}` son los segundos que faltan; lo demás, lo que la ley dejó en `P.noDatos`. */
+export const suNo = (fac, no, { en, datos } = {}, corto = false) => { const t = FACCIONES[fac]?.propio?.no?.[no]; return llena(Array.isArray(t) ? t[+corto] : corto ? undefined : t, { n: Math.max(1, Math.ceil(en || 0)), ...datos }); };
+/** Una clave del núcleo, en palabras. `d`: { q, k, falta, eco, salida, espera }, lo que se sepa: qué orden era, de qué cosa, cuánto faltaba, si el campo está lleno o no hay dónde descargar, qué hacer (`masCampo`, `paraJuntar`) y, si ya estaba encargado, por qué no arrancó (`espera`). Con las reglas de cada facción, además, `fac`, en cuántos segundos se va a poder (`en`), lo que la ley le suma a la frase (`datos`) y desde qué etapa (`et`). */
+export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, et } = {}) {
+  const suya = fac && suNo(fac, no, { en, datos }); if (suya) return suya;
   if (q === 'juntar') return no === 'lejos' ? salida || `No hay dónde descargar cerca: levantá un ${EDI.deposito.n} al lado` : no === 'ocupado' ? `Ese campo está completo${salida ? '. ' + salida : ''}` : 'Ahí no queda nada para juntar';
   if (q === 'ayudar') return no === 'h' ? 'Falta chatarra para reparar' : 'Ya está entero'; if (q === 'demoler' && no === 'unico') return `Es tu único ${EDI.centro.n}`; if ((q === 'campana' || q === 'trueque') && no === 'nada') return `Hace falta un ${EDI.centro.n}`;
   switch (no) {
@@ -88,7 +90,7 @@ export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, et } = {
  * Primero lo que no depende de esperar (ya está, falta la etapa), después la plata, al final el lugar: es el orden en que conviene resolverlo.
  */
 export function traba(P, b, o) {
-  const eco = P.eco[b], k = o.q === 'construir' ? o.tipo : o.k; let no = P.puede(b, o); const en_ = P.noEn, fac = P.conLey ? P.bandos[b].fac : undefined, et = P.conLey ? P.ley[b].cosa(P, b, k)?.et ?? 0 : etapaDe(k, eco); if (LUGAR.has(no) && o.x == null) no = ''; if (no && fac && suNo(fac, no, en_)) { const t = suNo(fac, no, en_); return { clave: no, corto: t, largo: t, falta: {} }; }
+  const eco = P.eco[b], k = o.q === 'construir' ? o.tipo : o.k; let no = P.puede(b, o); const en_ = P.noEn, d_ = { en: en_, datos: P.noDatos }, fac = P.conLey ? P.bandos[b].fac : undefined, et = P.conLey ? P.ley[b].cosa(P, b, k)?.et ?? 0 : etapaDe(k, eco); if (LUGAR.has(no) && o.x == null) no = ''; if (no && fac && suNo(fac, no, d_)) return { clave: no, corto: suNo(fac, no, d_, true) ?? suNo(fac, no, d_), largo: suNo(fac, no, d_), falta: {} };
   const v = no === 'maximo' ? [] : faltan(eco.r, P.cuesta(b, k, o.edif >= 0 ? { e: o.edif } : undefined)), falta = Object.fromEntries(v), arma = (clave, corto, largo = corto) => ({ clave, corto, largo, falta }), en = no === 'ya' && espera(P, b, k);
   if (no === 'maximo' || no === 'ya' || no === 'unico' || no === 'cola') return arma(no, no === 'ya' ? (en ? 'Pagado, en la cola' : 'Ya está en marcha') : no === 'unico' ? 'Hay una sola' : no === 'maximo' && k === 'centro' ? `Ya tenés ${letras(CENTROS.tope)}` : frasea(no, { k }), frasea(no, { k, espera: en }));
   if (et > eco.et || no === 'etapa') return arma('etapa', frasea('etapa', { k, eco, et }), frasea('etapa', { k, eco, et }) + `. Se pasa en el ${EDI.centro.n}.`);
@@ -206,7 +208,7 @@ export function porSerie(P, b) {
 
 /* ---------- pueblos y avisos */
 /** Lo que se acaba de perder. `n`: cuántos de cada tipo. Los edificios van con su nombre propio, como en el resto de los textos. */
-export const perdiste = (n) => `Perdiste ${lista(FICHA.flatMap((F, t) => { const c = n[t], cual = F.edif ? (c > 1 ? F.pl : F.n) : contadas(F.clave, c); return c ? [`${c > 1 ? c : F.f ? 'una' : 'un'} ${cual}`] : []; }))}`;
+export const perdiste = (n, fac) => `Perdiste ${lista(FICHA.flatMap((_, t) => { const c = n[t], F = fichaDe(fac, t), cual = F.edif ? (c > 1 ? F.pl : F.n) : (c > 1 ? F.varias ?? F.pl : F.n).toLowerCase(); return c ? [`${c > 1 ? c : F.f ? 'una' : 'un'} ${cual}`] : []; }))}`;
 const baja = (s) => s[0].toLowerCase() + s.slice(1), con = (v) => v.map((k) => POR[k].pl.toLowerCase());
 /** El nombre de un pueblo por su id; `medio` lo pone en el medio de una frase: «las ruinas». */
 export const puebloDe = (P, mapa, id, medio = false) => { const n = mapa.pueblos?.[P.pueblos?.indexOf(id)]?.n ?? 'Un pueblo'; return medio ? baja(n) : n; };

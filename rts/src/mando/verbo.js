@@ -7,13 +7,14 @@
 import { CURSOR } from './cursores.js';
 import { frasea } from './razones.js';
 import { verbos, suyo, sirven, pide, cuarto, DE_ENTRADA } from './ley.js';
-import { enTregua, TREGUA } from '../nucleo/propio/reglas.js';
+import { enTregua, TREGUA, MOTIVOS } from '../nucleo/propio/reglas.js';
+import { F } from '../nucleo/datos.js';
 
 const TRAZO = 2;                                       // metros: con menos, no es un trazo y no manda nada
 
 export class Verbos {
   /** `e`: la Entrada, que es la que sabe del mouse, de la cámara y de lo elegido. */
-  constructor(e) { this.e = e; this.P = e.P; this.b = Math.max(0, e.mio); this.L = verbos(this.P, this.b); this.V = null; this.traza = null; this.aprieta = null; this.no = ''; this.clics = suyo(this.P, this.b).clic ?? []; }
+  constructor(e) { this.e = e; this.pasa = null; this.P = e.P; this.b = Math.max(0, e.mio); this.L = verbos(this.P, this.b); this.V = null; this.traza = null; this.aprieta = null; this.no = ''; this.clics = suyo(this.P, this.b).clic ?? []; }
 
   /** Qué hace una letra. undefined: nada de acá, vale lo de siempre. */
   tecla(w, mayus) { if (w === 'y') return 'grupo'; const l = w.toUpperCase(), de = (t) => this.L.find((V) => V.tecla === t); return ((mayus && de(`Mayús+${l}`)) || de(l))?.q; }
@@ -24,30 +25,31 @@ export class Verbos {
   suelta(ev) { const l = this.aprieta?.V.tecla.at(-1); if (l && (ev.key.toUpperCase() === l || ev.code === `Key${l}`)) this.alza(); }
   _da(V) {
     const e = this.e, otra = this.V === V; e._modo(null); if (otra) return e.sonido?.ui?.('boton');
-    if (V.quien && !sirven(this.P, V, e.seleccion.lista()).length) return e._no('quienes', this._d());
+    if (!this.sirve(V)) return this._nadie(V);
     if (V.forma === 'ya') return this.manda(V, this._pide(V)); this.V = V; e._modo('propio'); e.sonido?.ui?.('boton'); this.fantasma();
   }
+  _nadie(V) { return this.e._no('quienes', { ...this._d(V), en: 0, datos: null }); }
   _pide(V, mas) { return pide(this.P, this.b, V, { ids: this.e.seleccion.lista(), ...mas }); }
-  /** Lo que hace falta para decir un «no» en palabras. */
-  _d(en = 0, V = this.V) { const P = this.P; return { q: 'propio', k: V?.tipo, en, fac: P.bandos[this.b].fac, eco: P.eco[this.b] }; }
+  /** Lo que hace falta para decir en palabras lo que el núcleo acaba de contestar. */
+  _d(V = this.V) { const P = this.P; return { q: 'propio', k: V?.tipo, en: P.noEn, datos: P.noDatos, fac: P.bandos[this.b].fac, eco: P.eco[this.b] }; }
   /** Manda la orden, y acusa recibo en el campo, en el oído y en el texto. */
   manda(V, o) {
-    const e = this.e, P = this.P; if (P.orden(this.b, o) === false) return e._no(P.no || 'nada', this._d(P.noEn, V)); const luego = P.luego, i = o.blanco ?? -1, x = o.x2 ?? o.x ?? P.x[i], z = o.z2 ?? o.z ?? P.z[i];
-    if (Number.isFinite(x)) e.marcas.orden('propio', x, z, i); e.sonido?.ui?.('propio'); e.hud?.propio?.mando(V, luego && frasea(luego, this._d()), x, z); return true;
+    const e = this.e, P = this.P; const va = P.orden(this.b, o), d = this._d(V); if (va === false) return e._no(P.no || 'nada', d); const luego = P.luego, i = o.blanco ?? -1, x = o.x2 ?? o.x ?? P.x[i], z = o.z2 ?? o.z ?? P.z[i];
+    if (Number.isFinite(x)) e.marcas.orden('propio', x, z, i); e.sonido?.ui?.('propio'); e.hud?.propio?.mando(V, luego && frasea(luego, d), x, z); return true;
   }
 
   /* ---------- apuntando */
-  /** La orden que saldría si se hiciera clic ahora, o null si el cursor no está en el campo. */
+  /** La orden que saldría si se hiciera clic ahora, o null si el cursor no está en el campo: sobre un botón, sobre el radar o afuera de la ventana no se apunta a nada, ni a mitad de un trazo. */
   _apunta() {
-    const e = this.e, V = this.V, t = this.traza, s = t || (e.encima && e.adentro && !e.medio) ? e.camara.suelo(e.px, e.py) : null; if (!s) return null;
+    const e = this.e, V = this.V, t = this.traza, s = e.encima && e.adentro && !e.medio ? e.camara.suelo(e.px, e.py) : null; if (!s) return null;
     if (V.forma === 'linea') return this._pide(V, { x: t?.x ?? s.x, z: t?.z ?? s.z, x2: s.x, z2: s.z }); return this._pide(V, { x: s.x, z: s.z, blanco: e.bajo(e.px, e.py) });
   }
   _largo(o) { return Math.hypot(o.x2 - o.x, o.z2 - o.z); }
   /** En cada cuadro. Con una línea sin empezar no hay largo que preguntar: valen sólo los «no» que no dependen de dónde termina. */
   fantasma() {
-    const e = this.e, P = this.P, V = this.V, o = this._apunta(); if (!o) return this._borra(); const corta = V.forma === 'linea' && this._largo(o) < TRAZO; let no = P.puede(this.b, o); const en = P.noEn, luego = P.luego;
+    const e = this.e, P = this.P, V = this.V, o = this._apunta(); if (!o) return this._borra(); const corta = V.forma === 'linea' && this._largo(o) < TRAZO; let no = P.puede(this.b, o); const luego = P.luego, d = this._d();
     if (corta && no !== 'circulo' && !DE_ENTRADA.has(no)) no = ''; this.o = o; this.no = no; e.vistas?.fantasma(V, o, no, corta);
-    const t = [no ? frasea(no, this._d(en)) : luego && frasea(luego, this._d()), V.dice?.(P, this.b, o, no)].filter(Boolean).join('. '); e.hud?.rotulo?.(t || null, e.px, e.py, no ? true : luego ? 'ojo' : 'bien');
+    const t = [(no || luego) && frasea(no || luego, d), V.dice?.(P, this.b, o, no)].filter(Boolean).join('. '); e.hud?.rotulo?.(t || null, e.px, e.py, no ? true : luego ? 'ojo' : 'bien');
   }
   _borra() { this.o = null; this.no = ''; this.e.vistas?.fantasma(null); this.e.hud?.rotulo?.(null); }
   /** Se soltó el modo, por lo que sea. */
@@ -55,32 +57,51 @@ export class Verbos {
   /** Perdió el foco: ni un trazo ni una tecla pueden quedar a medias. */
   olvida() { this.traza = this.aprieta = null; }
   /** ¿Queda alguien elegido para esto? El que no manda a nadie no mira lo elegido. */
-  sirve() { return !this.V?.quien || sirven(this.P, this.V, this.e.seleccion.lista()).length > 0; }
+  sirve(V = this.V) { return !V?.quien || sirven(this.P, V, this.e.seleccion.lista()).length > 0; }
 
   /* ---------- el mouse */
   baja(ev) {
-    const e = this.e, P = this.P, o = this._apunta(); if (!o) return;
-    if (this.V.forma === 'linea') { const no = P.puede(this.b, o); if (no === 'circulo' || DE_ENTRADA.has(no)) return e._no(no, this._d(P.noEn)); this.traza = { x: cuarto(o.x), z: cuarto(o.z), boton: ev.button }; return this.fantasma(); }
+    const e = this.e, P = this.P; if (!this.sirve()) return e._modo(null); const o = this._apunta(); if (!o) return;   // cayó el último en este mismo momento: no hay a quién mandar ni nada que explicar
+    if (this.V.forma === 'linea') { const no = P.puede(this.b, o); if (no === 'circulo' || DE_ENTRADA.has(no)) return e._no(no, this._d()); this.traza = { x: cuarto(o.x), z: cuarto(o.z), boton: ev.button }; return this.fantasma(); }
     if (this.manda(this.V, o) === true && !ev.shiftKey) e._modo(null);
   }
-  /** Soltó: la segunda punta. Si no salió, queda en la mano para probar de nuevo. */
-  sube(ev) { const t = this.traza; if (!t || t.boton !== ev.button) return; const o = this._apunta(), V = this.V; this.traza = null; if (o && this._largo(o) >= TRAZO && this.manda(V, o) === true && !ev.shiftKey) this.e._modo(null); }
+  /** Soltó: la segunda punta. Si soltó donde no hay campo, el trazo se pierde y no sale nada. Si no salió, queda en la mano para probar de nuevo. */
+  sube(ev) {
+    const e = this.e, V = this.V, t = this.traza; if (!t || t.boton !== ev.button) return; const o = document.elementFromPoint(ev.clientX, ev.clientY) === e.canvas ? this._apunta() : null; this.traza = null;
+    if (!this.sirve()) return e._modo(null); if (o && this._largo(o) >= TRAZO && this.manda(V, o) === true && !ev.shiftKey) e._modo(null);
+  }
 
   /** El clic derecho que es un verbo, si eso es lo que pide lo que hay abajo del cursor: { V, o } o null. */
-  _clic(blanco) {
-    const e = this.e, P = this.P, ids = e.seleccion.lista(); if (!this.clics.length || !ids.length) return null; const p = e.camara.suelo(e.px, e.py); if (!p) return null;
+  _clic(blanco, p = this.e.camara.suelo(this.e.px, this.e.py)) {
+    const e = this.e, P = this.P, ids = e.seleccion.lista(); if (!this.clics.length || !ids.length || !p) return null;
     for (const V of this.clics) { const r = V.cuando(P, this.b, ids, blanco, p); if (r) return { V, o: { ...pide(P, this.b, { quien: 'todos', ...V }, { ids, x: p.x, z: p.z, blanco }), ...(typeof r === 'object' ? r : {}) } }; } return null;
   }
-  clic() { const c = this._clic(this.e.bajo(this.e.px, this.e.py)); if (!c) return false; this.manda(c.V, c.o); return true; }
-  /** Sin nada en la mano: si el clic derecho sería uno de los nuestros, lo dice y contesta que sí. */
-  mira() { const e = this.e, P = this.P; this.pasa = null; if (!this.clics.length || !e.encima || !e.adentro || e.medio || e.izq?.caja) return false; const c = this._clic(e.uno); if (!c) return false; const no = P.puede(this.b, c.o), en = P.noEn; this.pasa = no ? CURSOR.nada : CURSOR.bandera; e.hud?.rotulo?.([no && frasea(no, this._d(en)), c.V.dice?.(P, this.b, c.o, no)].filter(Boolean).join('. ') || null, e.px, e.py, no ? true : 'bien'); return true; }
+  clic() { return this._manda1(this._clic(this.e.bajo(this.e.px, this.e.py))); }
+  /** El mismo, dado en el radar: vale el edificio o el pueblo que haya a menos de `R` metros. */
+  clicEn(p, R) { const P = this.P; let m = -1, d = R * R; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && F.edif[P.tipo[i]]) { const q = (P.x[i] - p.x) ** 2 + (P.z[i] - p.z) ** 2; if (q < d) { d = q; m = i; } } return this._manda1(this._clic(m, m < 0 ? p : { x: P.x[m], z: P.z[m] })); }
+  _manda1(c) { if (c) this.manda(c.V, c.o); return !!c; }
+  /** Sin un verbo en la mano: si el clic derecho sería uno de los nuestros, si las reglas no van a dejar hacer lo de siempre o si las del otro tienen algo que decir de ese lugar, lo dice y contesta que sí. */
+  mira() {
+    const e = this.e, P = this.P; if (!e.encima || !e.adentro || e.medio || e.izq?.caja || e.hud?.abierto) return false; const c = e.modo ? null : this._clic(e.uno); if (!c) return this._comun();
+    const no = P.puede(this.b, c.o), luego = P.luego, d = this._d(c.V); this.pasa = no ? CURSOR.nada : CURSOR.bandera; e.hud?.rotulo?.([(no || luego) && frasea(no || luego, d), c.V.dice?.(P, this.b, c.o, no)].filter(Boolean).join('. ') || null, e.px, e.py, no ? true : luego ? 'ojo' : 'bien'); return true;
+  }
+  /** Una orden de siempre a la tropa, preguntada antes de darla: por qué no se va a poder, o que queda para después. Los «no» de siempre los sigue mostrando el cursor de siempre. */
+  _comun() {
+    const e = this.e, P = this.P, s = e.seleccion, b = this.b, m = e.modo, ids = s.edificio < 0 ? s.lista().filter((i) => !s.obrera(i)) : []; if (!ids.length || (m && m !== 'mover' && m !== 'avanzar')) return false; const p = e.camara.suelo(e.px, e.py); if (!p) return false;
+    const id = m === 'mover' ? -1 : e.uno, en = id >= 0 && P.bando[id] === 1 - b, l = en ? { x: P.x[id], z: P.z[id] } : { x: p.x, z: p.z }, no = P.puede(b, { q: en ? 'atacar' : m ?? 'mover', ids, ...l, blanco: en ? id : -1, cola: e.mayus });
+    const dice = no ? (MOTIVOS.includes(no) || P.ley[b].motivos?.includes(no)) && no : P.luego, t = [dice && frasea(dice, this._d(null)), !no && suyo(P, 1 - b).ojo?.(P, 1 - b, ids, l.x, l.z)].filter(Boolean).join('. '); if (!t) return false; if (no) this.pasa = CURSOR.nada; e.hud?.rotulo?.(t, e.px, e.py, no ? true : 'ojo'); return true;
+  }
 
   /* ---------- cada cuadro, y lo que muestra el botón */
-  actualiza(dt, quieta) { const a = this.aprieta; if (quieta) this.aprieta = null; else if (a && (a.f += dt / a.V.mantiene) >= 1) { this.aprieta = null; this.e._modo(null); this.manda(a.V, this._pide(a.V, { largo: true })); } if (this.V) this.fantasma(); }
+  /** `quieta`: hay una ventana abierta (la ayuda, el menú). Lo que estaba a medias se suelta, y no se apunta a nada; el verbo queda en la mano. */
+  actualiza(dt, quieta) {
+    this.pasa = null; if (quieta) { this.olvida(); return void (this.V && this._borra()); } const a = this.aprieta;
+    if (a && (a.f += dt / a.V.mantiene) >= 1) { this.aprieta = null; this.e._modo(null); if (this.sirve(a.V)) this.manda(a.V, this._pide(a.V, { largo: true })); else this._nadie(a.V); } if (this.V) this.fantasma();
+  }
   get cursor() { return this.no ? CURSOR.nada : this.V?.tipo ? CURSOR.obra : CURSOR.bandera; }
-  /** Por qué ese botón está apagado, sin contar el lugar: { no, en }. Se pregunta por el medio de lo que se está mirando. */
+  /** Por qué ese botón está apagado, sin contar el lugar: { no, en, datos }. Se pregunta por el medio de lo que se está mirando. */
   estado(V) {
-    const P = this.P; if (V.quien && !sirven(P, V, this.e.seleccion.lista()).length) return { no: 'quienes', en: 0 }; if (P.ley[this.b].hace[V.v].tregua && enTregua(P)) return { no: 'tregua', en: TREGUA - P.t };
-    const { x, z } = this.e.camara.foco, no = P.puede(this.b, this._pide(V, V.forma === 'ya' ? {} : V.forma === 'linea' ? { x, z, x2: x, z2: z } : { x, z })); return V.forma === 'ya' ? { no, en: P.noEn } : { no: DE_ENTRADA.has(no) ? no : '', en: P.noEn };
+    const P = this.P; if (!this.sirve(V)) return { no: 'quienes', en: 0 }; if (P.ley[this.b].hace[V.v].tregua && enTregua(P)) return { no: 'tregua', en: TREGUA - P.t };
+    const { x, z } = this.e.camara.foco, no = P.puede(this.b, this._pide(V, V.forma === 'ya' ? {} : V.forma === 'linea' ? { x, z, x2: x, z2: z } : { x, z })); return { no: V.forma === 'ya' || DE_ENTRADA.has(no) ? no : '', en: P.noEn, datos: P.noDatos };
   }
 }
