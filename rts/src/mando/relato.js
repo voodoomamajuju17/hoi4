@@ -26,7 +26,7 @@ export function final(d) {
   const El = ElBando(d, g), Otro = ElBando(d, 1 - g); return `${f.por === 'pueblos' ? `${El} aguantó todos los pueblos hasta el final` : f.por === 'rinde' ? `${Otro} se rindió` : f.por === 'centro' ? `${Otro} se quedó sin ningún ${C}` : `${Otro} se quedó sin tropa`}`;
 }
 /** Cada marca de la línea de tiempo. `mapa`: para el nombre del pueblo. */
-export const hito = (d, h, mapa) => (h.q === 'etapa' ? `${ElBando(d, h.b)} pasó a ${ETAPAS[h.v]?.n ?? 'otra etapa'}` : h.q === 'pueblo' ? `${ElBando(d, h.b)} tomó ${mapa?.pueblos?.[h.v]?.n ?? 'un pueblo'}` : h.q === 'centro' ? `Cayó un ${EDI.centro.n} ${delBando(d, h.b)}` : `Pelea grande: ${h.v} caídos`);
+export const hito = (d, h, mapa) => (h.q === 'etapa' ? `${ElBando(d, h.b)} pasó a ${ETAPAS[h.v]?.n ?? 'otra etapa'}` : h.q === 'pueblo' ? (h.b > 1 ? `${mapa?.pueblos?.[h.v]?.n ?? 'Un pueblo'} quedó de nadie` : `${ElBando(d, h.b)} tomó ${mapa?.pueblos?.[h.v]?.n ?? 'un pueblo'}`) : h.q === 'centro' ? `Cayó un ${EDI.centro.n} ${delBando(d, h.b)}` : `Pelea grande: ${h.v} caídos`);
 
 /** Por qué no se puede leer lo que se pegó. `e`: el error de lee(). */
 export const noSeLee = (e) => ({ nada: 'Ahí no hay ninguna partida. Tiene que estar el texto entero, desde donde dice MAG.', formato: 'Es de un juego más nuevo que éste. Abrí la última versión y pegala ahí.', cortado: e.van ? `Llegó cortada: hay ${num(e.hay)} letras de ${num(e.van)}. Copiala de nuevo, entera.` : 'Llegó cortada: está sólo el principio. Copiala de nuevo, entera.', raro: 'Eso no salió de una partida: habla de cosas que en este juego no hay.' })[e.que] ?? 'Está entera, pero alguna letra cambió en el camino, o quedó algo escrito en el medio. Copiala de nuevo.';

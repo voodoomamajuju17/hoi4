@@ -41,7 +41,9 @@ export function vistaDe(texto) {
   const d = (Array.isArray(v.dichos) ? v.dichos : []).filter((d) => Array.isArray(d) && typeof d[0] === 'string' && N(d[1]?.t) && N(d[1]?.n)); return { x: v.x, z: v.z, dist: v.dist, giro: v.giro, grupos: Array.isArray(v.grupos) ? v.grupos.slice(0, 10).map((g) => (ids(g) ? g : [])) : [], guia: Array.isArray(v.guia?.hechos) ? { hechos: v.guia.hechos.filter((k) => typeof k === 'string') } : null, dichos: d };
 }
 const cuando = (min) => { const d = new Date(min * 60000), h = new Date(), dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), hace = Math.round((dia(h) - dia(d)) / 864e5), hora = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return `${hace === 0 ? 'hoy' : hace === 1 ? 'ayer' : `${d.getDate()}/${d.getMonth() + 1}${d.getFullYear() === h.getFullYear() ? '' : '/' + d.getFullYear()}`} ${hora}`; };
-const sirve = (d, mapa) => d.cab.marca === MARCA && (!mapa || d.cab.mapa === mapa.semilla), misma = (a, b) => a.cab.semilla === b.cab.semilla && a.cab.cuando === b.cab.cuando;   // dos textos son la misma partida si nacieron en el mismo minuto con la misma semilla
+let conPropio = false;                                 // la página se abrió con el modo escondido
+/** ¿Se puede mirar y seguir acá? Las de las reglas de cada facción, sólo con ese modo abierto desde la dirección: un texto de cualquiera no lo puede abrir. */
+const sirve = (d, mapa) => d.cab.marca === MARCA && (!d.cab.propio || conPropio) && (!mapa || d.cab.mapa === mapa.semilla), misma = (a, b) => a.cab.semilla === b.cab.semilla && a.cab.cuando === b.cab.cuando;   // dos textos son la misma partida si nacieron en el mismo minuto con la misma semilla
 /** Lee un texto para mostrarlo. Con las reglas de acá, lo que diga de gente o de niveles que no hay no salió de este juego. */
 const lea = (t, sola) => { const d = lee(t, sola); if (d.cab.marca === MARCA && !conoce(d)) throw Object.assign(new Error('raro'), { que: 'raro' }); return d; };
 /** Pisa un método en este objeto y en ninguno más. `f` recibe el de antes, ya atado, y lo que le pasaron. */
@@ -68,14 +70,14 @@ class Vidrio extends Panel {
 
 export class Repetir {
   constructor(hud, main) {
-    hud.repite = this; Object.assign(this, { hud, main, cinta: null, V: null, d: null, calcula: false, ojo: 0, turno: 0 }); this.panel = hud.panel; this._arma(); this._envuelve();
+    conPropio = !!main.propio; hud.repite = this; Object.assign(this, { hud, main, cinta: null, V: null, d: null, calcula: false, ojo: 0, turno: 0 }); this.panel = hud.panel; this._arma(); this._envuelve();
     setInterval(() => { if (hud.factor > 0) this.guardaCurso(); }, CADA * 1000); for (const [o, n] of [[document, 'visibilitychange'], [window, 'pagehide'], [window, 'beforeunload']]) o.addEventListener(n, () => { if (n !== 'visibilitychange' || document.hidden) this.guardaCurso(); });
   }
 
   /* ---------------------------------------------------------------- grabar y guardar */
   /** `V`: el `Repite` que rehizo la que se retoma. La que haya quedado por la mitad de antes pasa a la lista. */
   graba(P, op, semilla, V = null) {
-    const previo = V?.d ?? null; this.sale(); if (!previo) this._archiva(); const cab = previo ? null : { semilla, nivel: op.nivel, modo: P.modo, mapa: P.mapa.semilla, marca: MARCA, cuando: Math.floor(Date.now() / 60000), ...(P.modo === 'base' ? {} : { ejercito: { ...op.ejercito }, tamano: op.tamano }) };
+    const previo = V?.d ?? null; this.sale(); if (!previo) this._archiva(); const cab = previo ? null : { semilla, nivel: op.nivel, modo: P.modo, mapa: P.mapa.semilla, marca: MARCA, cuando: Math.floor(Date.now() / 60000), ...(P.conLey ? { propio: 1 } : {}), ...(P.modo === 'base' ? {} : { ejercito: { ...op.ejercito }, tamano: op.tamano }) };
     this.cinta = new Cinta(P, cab, previo, V?.testigo, V?.bravos); this.cinta.alTerminar = () => { this.guardaCurso(); this._archiva(); };
   }
   /** Lo jugado hasta ahora, a la memoria. Barato: la cinta ya lo tiene casi todo escrito. */
@@ -118,7 +120,7 @@ export class Repetir {
   async _sigue(t) {
     const d = await this._abreEntera(t), h = this.hud, m = this.main; if (!d) return; const V = new Repite(d, { mapa: m.mapa(), planta: m.planta }); if (!(await this._rehace(V, 'Volviendo a donde quedó'))) return;
     if (V.desvio) return this._dice('No se puede seguir', 'Al rehacerla no dio lo mismo que aquella vez, y seguirla así sería otra partida. Queda en la lista, para verla hasta donde coincide o para copiarla.');
-    const P = V.suelta(), c = d.cab, facs = c.bandos.map((b) => b.fac), op = { juego: c.modo, modo: 'partida', nivel: c.nivel, bando: facs[0], rival: facs[1], tamano: c.tamano, ejercito: c.ejercito, calidad: h.op.calidad }; const v = guarda.get('curso') === t ? vistaDe(guarda.get('curso.vista')) : null;   // sin eso se mira la base
+    const P = V.suelta(), c = d.cab, facs = c.bandos.map((b) => b.fac), op = { juego: c.modo, modo: 'partida', nivel: c.nivel, bando: facs[0], rival: facs[1], tamano: c.tamano, ejercito: c.ejercito, calidad: h.op.calidad, ...(c.propio ? { propio: 1 } : {}) }; const v = guarda.get('curso') === t ? vistaDe(guarda.get('curso.vista')) : null;   // sin eso se mira la base
     if (guarda.get('curso') !== t) { this._archiva(); guarda.set('curso', t); } guarda.set('partidas', this.guardadas().filter((o) => o.t !== t).map((o) => o.t).join('\n'));
     Object.assign(h.op, { juego: c.modo, bando: facs[0] }, 'rival' in h.op ? { rival: facs[1] } : {}, c.tamano ? { tamano: c.tamano } : {}); h.ultima = 'partida'; h.jugado = c.nivel; this.puse = t; this.graba(P, op, c.semilla, V); m.arma(P, v ?? m.foco(P), op); h.empezo = V.empezo;
     if (h.guia) { if (v?.guia) { h.guia.hechos = new Set(v.guia.hechos); } else { h.guia.cierra(); h.guia = null; } } if (h.consejos && v?.dichos) h.consejos.dichos = new Map(v.dichos);   // la guía sigue por donde iba, y si la había cerrado no vuelve; un consejo que ya salió tampoco
@@ -132,7 +134,7 @@ export class Repetir {
   /** Arma la vista de cero sobre la partida que se está mirando: después de un salto lo de antes ya no sirve. */
   _escena(foco, quieta, avisada = false) {
     const h = this.hud, c = this.d.cab, V = this.V, v = h.raiz.dataset.ventana; this.main.arma(V.P, foco, { juego: c.modo, modo: 'repite', nivel: c.nivel }); const j = this.main.juego(), e = j.entrada; j.seleccion.bando = 0;   // lo del que jugó se elige como siempre, con caja y todo; lo del otro, de a uno
-    envuelve(e, 'accion', (va, q, cola) => (q === 'escape' && !e.modo && !j.seleccion.n && j.seleccion.mira < 0 ? h.menu() : (q === 'centro' || q === 'obrero') && (this.ojo || (q === 'obrero' && !j.seleccion.libres().length)) ? this._busca(q) : ANDAN.has(q) ? va(q, cola) : e._no(MIRANDO))); e.construye = () => e._no(MIRANDO);
+    envuelve(e, 'accion', (va, q, cola) => (q === 'escape' && !e.modo && !j.seleccion.n && j.seleccion.mira < 0 ? h.menu() : (q === 'centro' || q === 'obrero') && (this.ojo || (q === 'obrero' && !j.seleccion.libres().length)) ? this._busca(q) : ANDAN.has(q) ? va(q, cola) : e._no(MIRANDO))); e.construye = () => e._no(MIRANDO); if (e.propio) e.propio.clics = [];
     h.vel = this.vel; h.pausada = quieta; h.empezo = V.empezo; h._velocidad(); h._panel(true); if (h.base) this.mirade(this.ojo); this.avisada = avisada; this._barra(true);
     if (['menu', 'teclas', 'copiar'].includes(v)) { h.enMenu = true; h._ventana(v); }   // lo que abrió mientras se rehacía, queda abierto
   }
@@ -169,15 +171,16 @@ export class Repetir {
   }
   _pinta(n, va = -1) { const T = this.dura || 1, f = (x) => (Math.min(1, x / T) * 100).toFixed(2) + '%', L = this.barra.querySelector('.via'); L.style.setProperty('--va', f(n)); L.style.setProperty('--pide', va < 0 ? f(n) : f(va)); this.barra.querySelector('.reloj').innerHTML = `<b>${aHora(n)}</b> / ${aHora(T)}`; L.setAttribute('aria-valuenow', Math.round(n * DT)); L.setAttribute('aria-valuetext', `${aHora(n)} de ${aHora(T)}`); }
   /** Lo que mandó la persona, marcado en el campo como lo vio al mandarlo. */
-  _marca(o) { const j = this.main.juego(), P = this.V?.P; if (this.calcula || !j || j.P !== P || this.vel > 4) return; const b = o.blanco ?? -1, c = P.campos?.[o.campo], x = o.x ?? c?.x ?? P.x[b], z = o.z ?? c?.z ?? P.z[b]; if (Number.isFinite(x)) j.marcas.orden(o.q, x, z, b); }
+  _marca(o) { const j = this.main.juego(), P = this.V?.P; if (this.calcula || !j || j.P !== P || this.vel > 4) return; const b = o.blanco ?? -1, c = P.campos?.[o.campo], x = o.x ?? c?.x ?? P.x[b], z = o.z ?? c?.z ?? P.z[b]; if (Number.isFinite(x)) j.marcas.orden(o.q, x, z, b); if (o.q === 'propio' && this.hud.propio) this.hud.propio.dice(o, x, z); }
   /** Lo importante, mientras pasa. */
   _avisa(e) {
     const h = this.hud, P = this.V.P, El = (b) => { const s = BANDO[h.fac[b]].el; return s[0].toUpperCase() + s.slice(1); }, t = (b) => (b ? 'mal' : 'bien'), huerta = EDI.huerta.n, c = e.q === 'etapa' ? P.edis[e.bando].find((i) => TIPOS[P.tipo[i]] === 'centro') : -1;
-    if (e.q === 'etapa') h.aviso('etapaajena', `${El(e.bando)} pasó a ${ETAPAS[e.et].n}`, null, null, () => c >= 0 && h.camara.va(P.x[c], P.z[c]), t(e.bando)); else if (e.q === 'pueblo') h.aviso('pueblo', `${El(e.bando)} tomó ${P.mapa.pueblos[P.pueblos.indexOf(e.id)]?.n ?? 'un pueblo'}`, e.x, e.z, null, t(e.bando));
+    if (e.q === 'etapa') h.aviso('etapaajena', `${El(e.bando)} pasó a ${ETAPAS[e.et].n}`, null, null, () => c >= 0 && h.camara.va(P.x[c], P.z[c]), t(e.bando)); else if (e.q === 'pueblo' && e.bando > 1) h.aviso('pueblo', `${P.mapa.pueblos[P.pueblos.indexOf(e.id)]?.n ?? 'Un pueblo'} quedó de nadie`, e.x, e.z, null, 'ambar'); else if (e.q === 'pueblo') h.aviso('pueblo', `${El(e.bando)} tomó ${P.mapa.pueblos[P.pueblos.indexOf(e.id)]?.n ?? 'un pueblo'}`, e.x, e.z, null, t(e.bando));
     else if (e.q === 'sale' && e.tipo === 'bes') { const x = P.x[e.id], z = P.z[e.id]; h.radar?.destello(x, z, TONO.naranja, 6); h.aviso('bestia', `${El(e.bando)} sacó una ${POR.bes.n}`, x, z, null, t(e.bando)); }
     else if (e.q === 'siembra') { if (P.eco[e.bando].siembras === 1) h.aviso('siembra', `${El(e.bando)} sembró de nuevo una ${huerta}`, e.x, e.z, null, t(e.bando)); }   // la primera de cada uno; después pasa a cada rato
     else if (e.q === 'aviso' && e.clase === 'resembrar') h.aviso('resembrar', `Se secó una ${huerta} ${delBando(this.d, e.bando)}: no hay chatarra para sembrarla`, e.x, e.z, null, t(1 - e.bando));
     else if (e.q === 'aviso' && e.clase === 'pueblosabren') { if (e.bando) return; for (const i of P.pueblos) if (P.bando[i] === 2) h.radar?.destello(P.x[i], P.z[i], TONO.claro, 6); h.aviso('pueblosabren', 'Se abrieron los pueblos: ya se pueden tomar'); }   // viene una vez por bando
+    else if (e.q === 'aviso' && e.clase === 'propio') h.propio?.relata(e);
     else if (e.q === 'muere' && !e.propio && e.bando < 2) { const f = FICHA[typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo)]; if (f?.edif) h.aviso('cayo', `Cayó ${f.f ? 'una' : 'un'} ${f.n} ${delBando(this.d, e.bando)}`, e.x, e.z, null, t(1 - e.bando)); }
   }
 

@@ -5,19 +5,20 @@
  * Cada campo tiene un puesto de verdad para cada uno, y cada uno deja la carga en el pedazo de pared que le queda enfrente: con treinta en la base nadie espera a nadie.
  * Los campos se acaban. La Huerta también, pero se resiembra sola si hay chatarra; si no hay, avisa y rinde el rastrojo, que es poco pero no es nada.
  */
-import { F, T, REC, HERR, JUNTA, REFUGIO, REPARAR, OBRA, MIEDO, SOCORRO, UNI, EDI } from './datos.js';
+import { F, T, TIPOS, REC, HERR, JUNTA, REFUGIO, REPARAR, OBRA, MIEDO } from './datos.js';
 import { NADA, QUIETA, FAENA } from './marcha.js';
 import { alBorde, afuera } from './edificios.js';
 import { fuerza } from './economia.js';
+import { enTregua } from './propio/reglas.js';
 import * as Cuentas from './cuentas.js';
 
-const DT = 1 / 20, HUERTA = T.huerta, CENTRO = T.centro, DEPOSITO = T.deposito, OBR = T.obr;
-export const LIBRE = 0, JUNTAR = 1, LEVANTAR = 2, ADENTRO = 3;              // P.oficio
+const DT = 1 / 20, OBR = T.obr;
+export const LIBRE = 0, JUNTAR = 1, LEVANTAR = 2, ADENTRO = 3, PROPIA = 4, SUBIDO = 5;   // P.oficio. Los dos últimos, sólo con leyes: una faena de la suya, y arriba de una máquina (que puede ser cualquiera, no sólo un obrero)
 const VA = 0, TRABAJA = 1, LLEVA = 2;                                       // P.fase
 const MANO = 1.9, PEGADO = 2.2;                                             // a cuántos metros de la pared alcanza a dejar la carga, y a levantar
 const FILA = [0, 1.9, -1.9, 3.8, -3.8, 5.7, -5.7, 7.6];                     // el lugar de cada uno a lo largo de la pared que levanta
 const HOMBRO = 2.5, ABRE = 1.15;                                            // metros entre un puesto y el de al lado; hasta dónde se abre cada fila de puestos, en radianes para cada lado
-const abrigo = (P, e) => (P.tipo[e] === CENTRO ? REFUGIO.caben : P.tipo[e] === DEPOSITO ? REFUGIO.depo : 0);   // cuántos obreros entran
+const abrigo = (P, e) => F.caben[P.tipo[e]];                                 // cuántos obreros entran
 const punto = { x: 0, z: 0 };
 
 /** Lo que junta de más por herramientas y etapa: vale para el ritmo y para la carga. */
@@ -25,10 +26,10 @@ export const provecho = (P, b) => 1 + HERR * P.eco[b].mej.herr + JUNTA.etapa * (
 export const esObrero = (P, i) => P.tipo[i] === OBR;
 
 /* ------------------------------------------------------------ campos */
-/** Quién descarga dónde: el Centro o Depósito terminado más cercano, si está a menos de JUNTA.baja. Se rehace cuando cambia algún edificio. */
+/** Quién descarga dónde, según la ley de cada uno; -1, ese bando no lo trabaja. El campo de un edificio es sólo de su dueño. Se rehace cuando cambia algún edificio; si a una ley le cambia por otra cosa, la llama ella. */
 export function rehaceCampos(P) {
   for (const c of P.campos) for (let b = 0; b < 2; b++) {
-    c.lugar[b] = null; let m = -1, md = JUNTA.baja; if (c.huerta < 0 || P.bando[c.huerta] === b) for (const e of P.edis[b]) if ((P.tipo[e] === CENTRO || P.tipo[e] === DEPOSITO) && P.obra[e] >= 1) { const d = alBorde(P, e, c.x, c.z); if (d < md) { md = d; m = e; } } c.baja[b] = m;
+    c.lugar[b] = null; c.baja[b] = c.huerta < 0 || P.bando[c.huerta] === b ? P.ley[b].baja(P, b, c) : -1;
   }
 }
 /** Los puestos de un campo: en filas curvas del lado de donde se descarga, a unos pasos uno del otro; primero los de adelante, que son los que menos caminan. Si ahí no se puede pisar, en el borde. */
@@ -46,8 +47,8 @@ export function puestos(P, c, b) {
 export function elige(P, b, x, z, k, salvo = -1, solo = -1) {
   let m = -1, md = Infinity;
   for (let j = 0; j < P.campos.length; j++) {
-    const c = P.campos[j], e = c.baja[b]; if (j === salvo || (k && c.k !== k) || c.q <= 0 || c.g >= c.lug || e < 0 || (solo >= 0 && e !== solo) || c.mal[b]) continue;
-    const d = (Math.sqrt(Cuentas.cuad(c.x - P.x[e]) + Cuentas.cuad(c.z - P.z[e])) * 2) / c.rinde + Math.sqrt(Cuentas.cuad(c.x - x) + Cuentas.cuad(c.z - z)) * 0.3; if (d < md) { md = d; m = j; }
+    const c = P.campos[j], e = c.baja[b]; if (j === salvo || (k && c.k !== k) || c.q <= 0 || c.g >= c.lug || e < 0 || (solo >= 0 && e !== solo) || c.mal[b]) continue; const r = P.ley[b].rinde(P, b, c); if (!(r > 0)) continue;
+    const d = (Math.sqrt(Cuentas.cuad(c.x - P.x[e]) + Cuentas.cuad(c.z - P.z[e])) * 2) / r + Math.sqrt(Cuentas.cuad(c.x - x) + Cuentas.cuad(c.z - z)) * 0.3; if (d < md) { md = d; m = j; }
   }
   return m;
 }
@@ -61,7 +62,7 @@ export function sueltaCampo(P, i) { const j = P.campoDe_[i]; if (j < 0) return; 
 export function olvida(P, i) {
   if (P.oficio[i] === ADENTRO) sale(P, i); sueltaCampo(P, i); P.oficio[i] = LIBRE; P.fase[i] = VA; P.tarea[i] = -1; P.susto[i] = 0; P.fant[i] = 0; P.sueltaFlujo(i); quieto(P, i);
 }
-const quieto = (P, i) => { P.marcha[i] = QUIETA; P.gv[i] = 0; P.atasco[i] = 0; };
+export const quieto = (P, i) => { P.marcha[i] = QUIETA; P.gv[i] = 0; P.atasco[i] = 0; };
 
 /* ------------------------------------------------------------ tareas */
 /** Va a levantar (o a reparar) ese edificio. Su lugar en el campo se le guarda. */
@@ -92,7 +93,7 @@ export function retoma(P, i) {
 /** Terminó (o se quedó sin) lo que estaba levantando: lo próximo de la cola, el campo de al lado, o lo de antes. */
 function acaba(P, i, e = -1) {
   P.tarea[i] = -1; P.fase[i] = VA; quieto(P, i); if (retoma(P, i)) return; const b = P.bando[i], t = e >= 0 ? P.tipo[e] : -1, antes = P.campoDe_[i]; let j = -1;
-  if (e >= 0 && !P.repara[i]) { if (t === CENTRO || t === DEPOSITO) { if (antes >= 0) j = elige(P, b, P.x[i], P.z[i], P.campos[antes].k, -1, e); if (j < 0) j = elige(P, b, P.x[i], P.z[i], null, -1, e); } else if (t === HUERTA) j = P.campos.findIndex((c) => c.huerta === e && c.g < c.lug); }
+  if (e >= 0 && !P.repara[i]) { if (F.baja[t]) { if (antes >= 0) j = elige(P, b, P.x[i], P.z[i], P.campos[antes].k, -1, e); if (j < 0) j = elige(P, b, P.x[i], P.z[i], null, -1, e); } else if (F.campo[t]) j = P.campos.findIndex((c) => c.huerta === e && c.g < c.lug); }
   if (j >= 0) return void asigna(P, i, j); if (antes >= 0) return void asigna(P, i, antes); desocupa(P, i, true);
 }
 /** Se quedó sin trabajo: parado donde está, y se avisa. */
@@ -107,24 +108,28 @@ export function alCaer(P, e) {
 }
 
 /* ------------------------------------------------------------ un paso */
-function camina(P, i, x, z, meta) {
+/** `meta`: la celda a la que va, para compartir el camino con los que van al mismo lugar. */
+export function camina(P, i, x, z, meta = P.nav.celdaDe(x, z)) {
   const a = x - P.gx[i], b = z - P.gz[i]; if (P.marcha[i] !== FAENA || a * a + b * b > 1) { P.sucio[i] = 1; P.esqgx[i] = 1e9; }
-  P.marcha[i] = FAENA; P.gx[i] = x; P.gz[i] = z; P.ga[i] = 0; P.gv[i] = F.v[OBR]; P.metaF[i] = meta;
+  P.marcha[i] = FAENA; P.gx[i] = x; P.gz[i] = z; P.ga[i] = 0; P.gv[i] = F.v[OBR] * P.freno[i]; P.metaF[i] = meta;
 }
-const mira2 = (P, i, x, z) => { P.marcha[i] = QUIETA; P.gv[i] = 0; P.rumbo[i] = Cuentas.atan2(x - P.x[i], z - P.z[i]); };
-const golpea = (P, i, x, z) => { if ((P.n + i * 7) % 20) return; const a = x - P.x[i], b = z - P.z[i], d = Math.sqrt(a * a + b * b) || 1; P.avisa({ q: 'golpea', id: i, x: P.x[i] + a / d, z: P.z[i] + b / d }); };
+export const mira2 = (P, i, x, z) => { P.marcha[i] = QUIETA; P.gv[i] = 0; P.rumbo[i] = Cuentas.atan2(x - P.x[i], z - P.z[i]); };
+export const golpea = (P, i, x, z) => { if ((P.n + i * 7) % 20) return; const a = x - P.x[i], b = z - P.z[i], d = Math.sqrt(a * a + b * b) || 1; P.avisa({ q: 'golpea', id: i, x: P.x[i] + a / d, z: P.z[i] + b / d }); };
 
 /** Lo que hace en este paso el que tiene oficio, o el que está huyendo. */
 export function trabaja(P, i) {
   if (P.susto[i] > P.t && huye(P, i)) return;
-  if (P.oficio[i] === JUNTAR) junta(P, i); else if (P.oficio[i] === LEVANTAR) levanta(P, i); else quieto(P, i);
+  if (P.oficio[i] === JUNTAR) junta(P, i); else if (P.oficio[i] === LEVANTAR) levanta(P, i); else if (P.oficio[i] === PROPIA) { if (!P.ley[P.bando[i]].faena(P, i) && P.oficio[i] === PROPIA) acaba(P, i); } else quieto(P, i);
 }
+/** Entra a la caja lo que lleva encima. */
+function deja(P, i, b) { const k = REC[P.cargaDe[i]], n = P.carga[i], m = P.entra(b, k, n); P.carga[i] = 0; if (n > 0.01) P.avisa({ q: 'descarga', id: i, k: P.ley[b].caja?.[k]?.[0] ?? k, n: m, x: P.x[i], z: P.z[i], bando: b }); }
 function junta(P, i) {
-  const b = P.bando[i], j = P.campoDe_[i], c = j >= 0 ? P.campos[j] : null, S = P.eco[b];
+  const b = P.bando[i], j = P.campoDe_[i], c = j >= 0 ? P.campos[j] : null, ley = P.ley[b];
+  if (P.fase[i] === LLEVA && !ley.viaja) { deja(P, i, b); P.fase[i] = VA; quieto(P, i); }   // lo juntado viaja solo
   if (P.fase[i] === LLEVA) {
     let e = c ? c.baja[b] : -1; if (e < 0) e = descarga(P, i); if (e < 0) return mira2(P, i, P.x[i], P.z[i] + 1);
     if (alBorde(P, e, P.x[i], P.z[i]) > MANO) { const L = c ? puestos(P, c, b) : null, s = c ? P.puesto[i] : i % 6; enPuerta(P, e, L ? L[2 * s] : P.x[i], L ? L[2 * s + 1] : P.z[i], s, punto); return camina(P, i, punto.x, punto.z, P.nav.celdaDe(P.x[e], P.z[e])); }
-    const k = REC[P.cargaDe[i]], n = P.carga[i]; S.r[k] += n; S.juntado[k] += n; P.carga[i] = 0; P.fase[i] = VA; if (n > 0.01) P.avisa({ q: 'descarga', id: i, k, n, x: P.x[i], z: P.z[i], bando: b }); quieto(P, i);
+    deja(P, i, b); P.fase[i] = VA; quieto(P, i);
   }
   if (!c || c.q <= 0 || c.baja[b] < 0) {                                      // se agotó, o se quedó sin dónde dejarlo: lo que lleva encima, primero
     if (P.carga[i] > 0.01 && descarga(P, i) >= 0) { P.fase[i] = LLEVA; return; } const k = c ? c.k : REC[P.cargaDe[i]], o = elige(P, b, P.x[i], P.z[i], k); if (o >= 0) return void asigna(P, i, o); if (!retoma(P, i)) desocupa(P, i, true); return;
@@ -139,21 +144,22 @@ function junta(P, i) {
   }
   if (d2 > 25) { P.fase[i] = VA; return; }                                  // lo corrieron de su lugar
   const h = Math.max(0.1, Math.sqrt(Cuentas.cuad(c.x - x) + Cuentas.cuad(c.z - z))); mira2(P, i, P.x[i] + (c.x - x) / h, P.z[i] + (c.z - z) / h); golpea(P, i, c.x, c.z);
-  const mas = provecho(P, b), tope = JUNTA.carga * mas, v = Math.max(0, Math.min(JUNTA.ritmo * c.rinde * mas * DT, c.q, tope - P.carga[i])); P.carga[i] += v; if (!c.seca) c.q -= v; if (c.q < 1e-6) c.q = 0; if (c.q <= 0 && c.huerta >= 0) siembra(P, c);
-  if (P.carga[i] >= tope - 0.01 || c.q <= 0) { P.fase[i] = LLEVA; if (c.q <= 0 && !(c.dicho & (1 << b))) { c.dicho |= 1 << b; P.avisa({ q: 'aviso', bando: b, clase: 'agotado', k: c.k, campo: j, x: c.x, z: c.z }); } }
+  const mas = provecho(P, b), tope = JUNTA.carga * mas, v = Math.max(0, Math.min(JUNTA.ritmo * ley.rinde(P, b, c) * mas * DT, c.q, tope - P.carga[i])); P.carga[i] += v; if (!c.seca && c.gasta[b]) c.q -= v; if (c.q < 1e-6) c.q = 0; if (c.q <= 0 && c.huerta >= 0) siembra(P, c);
+  if (P.carga[i] >= tope - 0.01 || c.q <= 0) { if (ley.viaja || c.q <= 0) P.fase[i] = LLEVA; else deja(P, i, b); if (c.q <= 0 && !(c.dicho & (1 << b))) { c.dicho |= 1 << b; P.avisa({ q: 'aviso', bando: b, clase: 'agotado', k: c.k, campo: j, x: c.x, z: c.z }); } }
 }
-/** Se cosechó todo lo de una Huerta: se vuelve a sembrar sola, si hay chatarra. Si no hay, queda seca (avisa una vez) y rinde el rastrojo, sin gastarse, hasta que haya. */
+/** Se cosechó todo lo de una Huerta: se vuelve a sembrar sola, si hay chatarra. Si no hay, queda seca (avisa una vez) y rinde el rastrojo, sin gastarse, hasta que haya. El campo que no se resiembra (un monte) se lleva a su edificio, al final del paso. */
 export function siembra(P, c) {
-  const S = P.eco[P.bando[c.huerta]]; if (S.r.h >= JUNTA.resiembra) { S.r.h -= JUNTA.resiembra; S.siembras++; c.q = c.max; c.seca = 0; c.rinde = JUNTA.rindeHuerta; P.avisa({ q: 'siembra', id: c.huerta, bando: P.bando[c.huerta], x: c.x, z: c.z }); return; }
-  if (!c.seca) { c.seca = 1; c.rinde = JUNTA.rindeHuerta * JUNTA.rastrojo; P.avisa({ q: 'aviso', bando: P.bando[c.huerta], clase: 'resembrar', id: c.huerta, x: c.x, z: c.z }); } c.q = 1;   // un puñado: así para todo lo demás sigue siendo un campo donde se puede trabajar
+  const S = P.eco[P.bando[c.huerta]], D = P.ley[P.bando[c.huerta]].campo[TIPOS[P.tipo[c.huerta]]]; if (!D || D.resiembra === null) { P.seVan.push({ e: c.huerta, gen: P.gen[c.huerta] }); return; }
+  if (S.r.h >= D.resiembra) { S.r.h -= D.resiembra; S.siembras++; c.q = c.max; c.seca = 0; c.rinde = D.rinde; P.avisa({ q: 'siembra', id: c.huerta, bando: P.bando[c.huerta], x: c.x, z: c.z }); return; }
+  if (!c.seca) { c.seca = 1; c.rinde = D.rinde * JUNTA.rastrojo; P.avisa({ q: 'aviso', bando: P.bando[c.huerta], clase: 'resembrar', id: c.huerta, x: c.x, z: c.z }); } c.q = 1;   // un puñado: así para todo lo demás sigue siendo un campo donde se puede trabajar
 }
 /** El Centro o Depósito propio más cercano, para el que se quedó sin campo con la carga encima. */
-function descarga(P, i) { let m = -1, md = Infinity; for (const e of P.edis[P.bando[i]]) if ((P.tipo[e] === CENTRO || P.tipo[e] === DEPOSITO) && P.obra[e] >= 1) { const d = alBorde(P, e, P.x[i], P.z[i]); if (d < md) { md = d; m = e; } } return m; }
+function descarga(P, i) { let m = -1, md = Infinity; for (const e of P.edis[P.bando[i]]) if (F.baja[P.tipo[e]] && P.obra[e] >= 1) { const d = alBorde(P, e, P.x[i], P.z[i]); if (d < md) { md = d; m = e; } } return m; }
 
 /** Segundos sin que le peguen para que un edificio de ese tipo se pueda reparar. */
-export const calma = (t) => (t === CENTRO ? REPARAR.centro.calma : REPARAR.calma);
+export const calma = (t) => (F.casa[t] ? REPARAR.centro.calma : REPARAR.calma);
 /** Qué parte de su vida le devuelve por segundo un obrero. */
-export const arregla = (t) => REPARAR.ritmo * (t === CENTRO ? REPARAR.centro.ritmo : 1);
+export const arregla = (t) => REPARAR.ritmo * (F.casa[t] ? REPARAR.centro.ritmo : 1);
 function levanta(P, i) {
   const e = P.tarea[i], b = P.bando[i]; if (e < 0 || !P.vivo[e] || P.gen[e] !== P.genTarea[i] || P.bando[e] !== b) return acaba(P, i);
   const lista = P.obra[e] >= 1; if (lista && (!P.repara[i] || P.hp[e] >= P.hpMax[e])) return acaba(P, i, e);
@@ -184,29 +190,25 @@ function sale(P, i) {
   const N = P.nav; if (N.zona[0][N.celdaDe(P.x[i], P.z[i])] !== N.mayor[0]) { const h = P._hueco(0, F.radio[OBR], P.x[i], P.z[i]); if (h) { P.x[i] = h.x; P.z[i] = h.z; } } P.px[i] = P.qx[i] = P.x[i]; P.pz[i] = P.qz[i] = P.z[i]; if (P.oficio[i] === LIBRE) { P.hx[i] = P.x[i]; P.hz[i] = P.z[i]; } quieto(P, i);
 }
 /** ¿Algún edificio del otro, terminado y con cañón, llega a ese punto? A ése no se le gana esperando a que pase: el que trabaja ahí se va, y ese campo no sirve hasta que caiga. */
-const aTiro = (P, b, x, z) => P.edis[1 - b].some((e) => { const t = P.tipo[e]; return F.arma[t] && P.obra[e] >= 1 && Cuentas.cuad(P.x[e] - x) + Cuentas.cuad(P.z[e] - z) < Cuentas.cuad(F.ran[t] + 2); });
+const aTiro = (P, b, x, z) => P.edis[1 - b].some((e) => { const t = P.tipo[e], M = P.ley[b].miedo; return F.arma[t] && (M === null || (M && M[TIPOS[t]] > 0)) && P.obra[e] >= 1 && Cuentas.cuad(P.x[e] - x) + Cuentas.cuad(P.z[e] - z) < Cuentas.cuad(F.ran[t] + 2); });
 /** ¿Hay enemigos como para correr alrededor de ese punto? Uno o dos que pasan, no: corre el que recibió un tiro. Con tropa propia de sobra al lado, tampoco. El que ya está adentro sale recién cuando queda menos de la mitad: si no, entraría y saldría a cada rato. */
 /** Lo que asusta a un obrero: como `fuerza`, pero la nave cuenta REFUGIO.nave, porque a la gente casi no le hace nada (cohete contra infantería: 15 de 100). */
-const NAVE = T.nav, asusta = (P, b, x, z, R) => { let v = fuerza(P, b, x, z, R); if (v > 0) { const L = P.lista[b], R2 = R * R; for (let a = 0, n = P.cuantas[b]; a < n; a++) { const i = L[a]; if (P.tipo[i] !== NAVE) continue; const dx = P.x[i] - x, dz = P.z[i] - z; if (dx * dx + dz * dz < R2) v -= ((1 - REFUGIO.nave) * F.precio[NAVE] * P.hp[i]) / P.hpMax[i]; } } return v; };
-export const peligro = (P, b, x, z, R, i = -1) => { const e = asusta(P, 1 - b, x, z, R); return (e > REFUGIO.grupo * (i >= 0 && P.oficio[i] === ADENTRO ? 0.5 : 1) || (e > 0 && i >= 0 && P.t - P.golpeT[i] < REFUGIO.pegado)) && e > MIEDO.parte * fuerza(P, b, x, z, MIEDO.propios); };
+const NAVE = T.nav, asusta = (P, b, x, z, R) => { const M = P.ley[1 - b].miedo; if (M !== null) return M ? temido(P, b, x, z, R, M) : 0; let v = fuerza(P, b, x, z, R); if (v > 0) { const L = P.lista[b], R2 = R * R; for (let a = 0, n = P.cuantas[b]; a < n; a++) { const i = L[a]; if (P.tipo[i] !== NAVE) continue; const dx = P.x[i] - x, dz = P.z[i] - z; if (dx * dx + dz * dz < R2) v -= ((1 - REFUGIO.nave) * F.precio[NAVE] * P.hp[i]) / P.hpMax[i]; } } return v; };
+/** Cuando la ley dice a quién se le tiene miedo, y cuánto a cada uno. */
+const temido = (P, b, x, z, R, M) => { let v = 0; const L = P.lista[b]; for (let a = 0; a < P.cuantas[b]; a++) { const i = L[a], m = M[TIPOS[P.tipo[i]]]; if (m > 0 && !P.fuera[i] && Cuentas.cuad(P.x[i] - x) + Cuentas.cuad(P.z[i] - z) < R * R) v += (m * F.precio[P.tipo[i]] * P.hp[i]) / P.hpMax[i]; } return v; };
+export const peligro = (P, b, x, z, R, i = -1) => { if (enTregua(P)) return false; const e = asusta(P, 1 - b, x, z, R); return (e > REFUGIO.grupo * (i >= 0 && P.oficio[i] === ADENTRO ? 0.5 : 1) || (e > 0 && i >= 0 && P.t - P.golpeT[i] < REFUGIO.pegado)) && e > MIEDO.parte * fuerza(P, b, x, z, MIEDO.propios); };
 /** Una vez por segundo, cada obrero: si hay que correr, y si está avanzando. */
 export function revisaObrero(P, i) {
-  const b = P.bando[i], en = P.oficio[i] === ADENTRO ? P.tarea[i] : i, malo = peligro(P, b, P.x[en], P.z[en], en === i ? REFUGIO.susto : MIEDO.adentro, i) || (en === i && aTiro(P, b, P.x[i], P.z[i]));
+  const b = P.bando[i], en = P.oficio[i] === ADENTRO ? P.tarea[i] : i, malo = peligro(P, b, P.x[en], P.z[en], en === i ? REFUGIO.susto : MIEDO.adentro, i) || (en === i && !enTregua(P) && aTiro(P, b, P.x[i], P.z[i]));
   if (malo && !P.firme[i]) P.susto[i] = Math.max(P.susto[i], P.t + REFUGIO.calma); else if (!malo && P.firme[i] && (P.oficio[i] === JUNTAR ? P.fase[i] !== VA && !P.campos[P.campoDe_[i]]?.mal[b] : P.oficio[i] ? P.fase[i] !== VA : P.ord[i] === NADA) && !P.eco[b].campana) P.firme[i] = 0;
   if (P.eco[b].campana && !P.firme[i]) P.susto[i] = P.t + 1.5; if (en !== i || P.marcha[i] !== FAENA) return;
   const dx = P.x[i] - P.qx[i], dz = P.z[i] - P.qz[i], hizo = Math.sqrt(dx * dx + dz * dz); P.qx[i] = P.x[i]; P.qz[i] = P.z[i]; if (hizo > 0.35 * P.gv[i]) { if (P.atasco[i]) P.atasco[i]--; return; }
   const a = ++P.atasco[i]; P.sucio[i] = 1; P.lado[i] = 0; P.esqgx[i] = 1e9; if (a >= 2) P.fant[i] = 1.6;   // primero prueba por otro lado; después se cuela entre los propios
   if (a >= 9) { const N = P.nav, f = P.flujoDe(i), k = N.apoyo(0, P.x[i], P.z[i]); if (k >= 0 && f.listo) { const q = N.baja(f, k); P.x[i] = N.cx(q); P.z[i] = N.cz(q); } }   // último recurso, por si queda encajado contra algo: un paso a la fuerza por el camino
 }
-/** Una vez por segundo: las Huertas que quedaron secas y tienen quién las trabaje, y el bando que se quedó sin nada (ver SOCORRO). */
-export function socorre(P) {
-  for (const c of P.campos) if (c.seca && c.huerta >= 0 && c.g > 0) siembra(P, c);
-  for (let b = 0; b < 2; b++) {
-    if (!P.edis[b].some((e) => P.tipo[e] === CENTRO && P.obra[e] >= 1)) continue; const S = P.eco[b]; let hay = false; for (let a = 0; a < P.cuantas[b] && !hay; a++) hay = P.tipo[P.lista[b][a]] === OBR; hay ||= P.edis[b].some((e) => P.cola[e].some((q) => q.k === 'obr'));
-    const k = !hay ? 'c' : !P.campos.some((c) => c.q > 0 && c.baja[b] >= 0) ? 'h' : null, tope = k === 'c' ? UNI.obr.$.c : EDI.huerta.$.h; if (k && S.r[k] < tope) { const n = Math.min(SOCORRO, tope - S.r[k]); S.r[k] += n; S.juntado[k] += n; }
-  }
-}
+/** Una vez por segundo: las Huertas que quedaron secas y tienen quién las trabaje. Lo del bando que se quedó sin nada está en su ley. */
+export function resiembra(P) { for (const c of P.campos) if (c.seca && c.huerta >= 0 && c.g > 0) siembra(P, c); }
 /** Una vez por segundo: qué campos tienen al enemigo encima. */
 export function miraCampos(P) {
-  for (const c of P.campos) for (let b = 0; b < 2; b++) { if (c.q <= 0 || c.baja[b] < 0) { c.mal[b] = 0; continue; } const e = asusta(P, 1 - b, c.x, c.z, MIEDO.campo); c.mal[b] = (e > REFUGIO.grupo && e > MIEDO.campoParte * fuerza(P, b, c.x, c.z, MIEDO.campoPropios)) || aTiro(P, b, c.x, c.z) ? 1 : 0; }
+  const paz = enTregua(P); for (const c of P.campos) for (let b = 0; b < 2; b++) { if (paz || c.q <= 0 || c.baja[b] < 0) { c.mal[b] = 0; continue; } const e = asusta(P, 1 - b, c.x, c.z, MIEDO.campo); c.mal[b] = (e > REFUGIO.grupo && e > MIEDO.campoParte * fuerza(P, b, c.x, c.z, MIEDO.campoPropios)) || aTiro(P, b, c.x, c.z) ? 1 : 0; }
 }

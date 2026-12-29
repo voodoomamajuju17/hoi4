@@ -6,7 +6,7 @@ Capas, de abajo hacia arriba. Una capa no importa a la de arriba.
 
 | Carpeta | Qué es | Regla |
 |---|---|---|
-| `src/nucleo/` | La partida: mapa, caminos, unidades, armas, edificios, obreros, economía, pueblos, computadoras | Sin three, sin DOM, sin `Math.random` ni reloj, y sin las cuentas que cada navegador hace distinto (`cuentas.js`): corre en node y repite igual con la misma semilla, acá y en cualquier lado |
+| `src/nucleo/` | La partida: mapa, caminos, unidades, armas, edificios, obreros, economía, pueblos, computadoras | Sin three, sin DOM, sin `Math.random` ni reloj, y sin las cuentas que cada navegador hace distinto (`cuentas.js`): corre en node y repite igual con la misma semilla, acá y en cualquier lado. `propio/`: las reglas de cada facción, escondidas por ahora |
 | `src/vista/` | Dibujo y sonido | Lee el núcleo, no lo cambia |
 | `src/mando/` | Mouse, teclado, paneles, radar, guía, consejos y final | Convierte lo que hace la persona en órdenes al núcleo |
 | `src/facciones/` | Las diez: un archivo por facción (nombres, colores, escudo, timbre, frases) y `index.js`, la única lista | Sin three ni DOM. Fuera de ahí nadie nombra una facción para decidir algo |
@@ -64,7 +64,7 @@ Los campos y los pueblos van en espejo (x, -x). `sitio`: `'casa0' 'casa1' 'lado0
 
 ```js
 export const DT = 1/20, MAX = 1024;
-const P = new Partida({ mapa, semilla, bandos: [{ fac: 'EFE' }, { fac: 'ASC' }], modo: 'base' });   // sin `modo`, arenero
+const P = new Partida({ mapa, semilla, bandos: [{ fac: 'EFE' }, { fac: 'ASC' }], modo: 'base' });   // sin `modo`, arenero. `propio: 1`, con las leyes de cada facción: ver «Las leyes»
 P.arranca()                                       // sólo en base: Centros, obreros, pueblos y caja
 P.computadora(bando, { nivel, manera })           // lo maneja la máquina: nucleo/estratega.js en base, nucleo/ia.js en el arenero
 P.crea(bando, 'tan', x, z, giro) => id            // o -1 si no hay lugar. Con un edificio, lo pone terminado y sin mirar las reglas: para pruebas y escenas
@@ -102,7 +102,7 @@ Un edificio es una unidad más, quieta y con `F.clase` 3: mismo `id` y mismos ar
 
 - `P.obra[id]`: 0 a 1, cuánto lleva levantado; 1 = terminado. Un obrero solo tarda `EDI[k].t` segundos y cada uno más suma `OBRA.ayuda`. Sin terminar no hace nada, se puede romper y su vida crece con la obra.
 - Van alineados a la grilla, sin girar. `P.ajusta(tipo, x, z)` => `{ x, z }` ya acomodado. Ocupan `LADO × LADO` celdas, que quedan cerradas al paso (la Huerta no: se pisa). La distancia a un edificio se mide a su pared: `P.alBorde(id, x, z)`. `P.enPunto(x, z)` => el que hay ahí, o -1.
-- `P.cabe(bando, tipo, x, z)` => `''` si va, o por qué no: `'lejos' 'terreno' 'ocupado' 'campo' 'tapa' 'tope'`, `'maximo'` (ya tiene `CENTROS.tope` Centros), `'sincampo'` (un Depósito sin ningún campo con algo a menos de `JUNTA.baja`), `'aparte'` (un Depósito a menos de `JUNTA.aparte` de otro propio), `'sindescarga'` (una Huerta sin un Centro ni un Depósito propio, aunque esté en obra, a menos de `JUNTA.baja`), o `'nada'` si eso no se construye. Se construye a menos de `ALCE.centro` de un Centro propio terminado o de `ALCE.pueblo` de un pueblo propio; siempre queda una celda libre alrededor; no se tapa un campo ni se encierra un lugar grande (menos de 60 celdas, sí: es la esquina entre dos edificios). A la tropa propia que está en el medio se le pide que se corra; la enemiga lo impide.
+- `P.cabe(bando, tipo, x, z)` => `''` si va, o por qué no: `'lejos' 'terreno' 'ocupado' 'campo' 'tapa' 'tope'`, `'maximo'` (ya tiene `CENTROS.tope` Centros), `'sincampo'` (un Depósito sin ningún campo a menos de `JUNTA.baja`; uno del mapa vale aunque esté agotado, que ahí al lado puede ir una Huerta, y la computadora igual no los pone donde no queda nada), `'aparte'` (un Depósito a menos de `JUNTA.aparte` de otro propio), `'sindescarga'` (una Huerta sin un Centro ni un Depósito propio, aunque esté en obra, a menos de `JUNTA.baja`), o `'nada'` si eso no se construye. Se construye a menos de `ALCE.centro` de un Centro propio terminado o de `ALCE.pueblo` de un pueblo propio; siempre queda una celda libre alrededor; no se tapa un campo ni se encierra un lugar grande (menos de 60 celdas, sí: es la esquina entre dos edificios). A la tropa propia que está en el medio se le pide que se corra; la enemiga lo impide.
 - Defensas: hasta `DEFENSAS.casa` en la base y `DEFENSAS.pueblo` al lado de cada pueblo, y sólo cerca de lo propio (`lejosCasa`, `lejosPueblo`): no se arrima un Cañón a la base del otro.
 - `P.cola[id]`: lo que está haciendo, `[{ k, t, T, $, va }]` (`t` segundos hechos de `T`), hasta `COLA`. Se paga al encargar y al cancelar vuelve todo. Si no hay cupo, lo primero de la cola espera; salvo el primer obrero del que se quedó sin ninguno, que sale igual. Al terminar la Producción en serie, los tanques que esperaban en alguna cola pasan al precio y al tiempo nuevos y vuelve la diferencia. Si el edificio cae, lo que estaba en marcha se pierde y lo que no había empezado vuelve a la caja.
 - `P.reune[id]`: `null` o `{ x, z, campo }`, a dónde va lo que sale. El del Centro arranca apuntando al trigal de casa.
@@ -157,6 +157,16 @@ Todo pasa por `P.orden(bando, {...})`, igual para la persona y para las computad
 - Clases de `aviso`: `'atacan' 'perdida' 'llega' 'nohaypaso'`; `'base'` (le pegan a un edificio), `'obreros'`, `'cupo'`, `'agotado'` (`k`, `campo`), `'sintrabajo'`, `'resembrar'` (`id`: la Huerta que se quedó sin chatarra para la siembra), `'pueblosabren'` (a los dos, a los `PUEBLO.abre` segundos: antes, los pueblos vacíos no se pueden tomar) y `'dominio'` (`de`: bando, `falta`: segundos, `corta`: se cortó; sale al empezar, a la mitad, a los cuatro quintos y a los nueve décimos de `DOMINIO.aguante`, y al cortarse).
 
 Otras consultas: `P.cerca(x, z, r, bando = -1)` => ids de unidades; `P.ruta(id)` => puntos que faltan (para dibujarlos); `P.huella()` => número que cambia con cualquier diferencia de estado.
+
+### Las leyes (`nucleo/propio/`)
+
+Lo que cambia de una facción a otra. **Escondido:** corre sólo con `new Partida({ …, modo: 'base', propio: 1 })`, que prende `P.conLey`; en la página, sólo si se la abre con `?propio=1` (ver «Lo propio de cada facción», en Mando). Sin eso el juego es el de siempre, número por número: lo cuida `pruebas/propio/viejas.mjs`, que compara la huella de cada minuto de 37 partidas con las de antes.
+
+Una ley es un objeto congelado, sin estado, con lo que el núcleo pregunta: qué tiene y cuánto sale (`cosa`), qué hace cada edificio (`sale`), cuánta gente entra (`cupo`), dónde se construye (`donde`), dónde se descarga (`baja`), cómo toma un pueblo (`toma`)… `comun.js` es la de todos y hace lo de siempre; una facción copia ésa y cambia lo suyo. `reglas.js` tiene lo que vale para las diez en ese modo (los dos minutos y medio sin tiros, el círculo de casa) y limpia las órdenes propias, `{ q: 'propio', v, … }`. `index.js` es el único lugar del núcleo donde se escribe una sigla, y la lista está vacía.
+
+El núcleo no pregunta qué tipo es cada cosa sino qué hace: `F.edif`, `F.casa`, `F.baja`, `F.pisa`, `F.campo`, `F.caben`, `F.alce`. Después de `pueblo`, en `TIPOS`, hay once que son de una sola facción (`et: 9`): en el juego de siempre no aparecen.
+
+Qué recibe, qué contesta y qué puede tocar cada función está en el contrato (`CONTRATO.md`). Las pruebas de una ley son las mismas para todas: `pruebas/propio/ley.mjs`.
 
 ### Las cuentas (`nucleo/cuentas.js`)
 
@@ -280,6 +290,7 @@ Lo que cada edificio tiene que cumplir (planta, alto, triángulos, qué se le mu
 // mando/fichas.js — nombres, teclas y consejos de cada cosa; los números, siempre de datos.js · mando/razones.js — cada «no se puede», en palabras · mando/dedos.js — `conDedos()` y `di(mouse, dedos)`: ¿se juega tocando?
 // mando/guia.js — los siete pasos del principio, hasta la Villa o los diez minutos; cuántos obreros pide sale de MANERA.normal, la misma cuenta que se hace la computadora · mando/consejos.js — los consejos sueltos y el aviso de obra sola · mando/final.js — por qué terminó y cómo creció cada uno
 // mando/repetir.js — guardar la partida, seguirla, pasarla y volver a verla: new Repetir(hud, {...}) · mando/relato.js — una partida guardada, dicha con palabras; sin DOM, lo usa también tools/repite.mjs
+// mando/ley.js — con las reglas de cada facción: qué verbos, qué botones y qué letras le tocan a cada una; sin DOM · mando/verbo.js — apuntar y mandar un verbo · mando/propio.js — el botón de la W, el contador, los malos momentos y los precios que se tocan, con su propio propio.css
 // mando/radar.js — radar en canvas 2D: terreno, unidades, edificios, campos y pueblos, recuadro de la cámara, clic para ir, clic derecho para mandar
 ```
 
@@ -299,6 +310,19 @@ Lo que cada edificio tiene que cumplir (planta, alto, triángulos, qué se le mu
   - Los saltos se rehacen de a tandas de `TANDA` milisegundos y mientras tanto no se dibuja: queda la última imagen con el aviso. Al llegar se arma la vista de cero (`_escena`).
   - Si se separa de lo que se grabó, vuelve al último minuto que coincidió, se queda ahí y lo dice: nunca se muestra algo que no pasó.
   - `navigator.clipboard` puede estar prohibido adentro de un marco: entonces se muestra el texto, ya elegido.
+
+### Lo propio de cada facción
+
+**Escondido:** `main.js` mira `?propio=1` una vez, al cargar. Con eso el inicio deja elegir las reglas; sin eso no hay un elemento, una clase, un texto ni una tecla de más, y lo cuidan `pruebas/propio/pantalla.mjs` y, contra una copia de antes, `pruebas/propio/igual.cjs`. Todo cuelga de `P.conLey`: `entrada.propio`, `hud.propio` y `arenero.j.propio` son `null` en el juego de siempre. Es para PC: nada de esto tiene versión con los dedos.
+
+Una facción se enchufa en cuatro lugares, y ninguno más: la ley en `nucleo/propio/XXX.js`, las palabras y qué se aprieta en `facciones/XXX.js` (los campos están en su `index.js`), lo que se pinta en `vista/propio/XXX.js`, y su renglón en los `index.js` de `nucleo/propio` y `vista/propio`. La que no trae nada juega con las reglas de todas. El ejemplo completo, con una de cada cosa, es `pruebas/propio/entra.js`.
+
+- **Un verbo** es `ya` (sale al apretar), `punto` (se apunta y un clic) o `linea` (apretar, arrastrar, soltar: una sola orden). La **W** es el principal, con el botón grande fijo arriba de los de siempre, y al lado hasta tres más: J, L y Mayús+W. El grupo pasa a la **Y**. Si la facción no declara un principal, la W sigue siendo el grupo.
+- Mientras se apunta, el modo de `entrada.js` es `'propio'`: el fantasma, el cursor, el motivo y la orden que sale se arman con la misma función (`pide`, en `ley.js`) y se preguntan con `P.puede`, ya redondeados al cuarto de metro. La cámara se mueve igual (flechas, borde, botón del medio, rueda, radar) y la caja de elegir no se abre. Lo cancelan Esc, el clic derecho y apretar de nuevo lo mismo; con Mayús queda para otro. Se cierra solo si el verbo manda gente y ya no queda nadie elegido que sirva.
+- **En el campo** (`vista/propio/`): `piezas.js` tiene lo que se declara y nada más (`circulo`, `camino`, `marca`, `aro`, `reloj`, `numero`, `precio`) y la clase `Vista`, de la que sale la de cada una; `todas.js` pone lo común: el fantasma de lo que se apunta, el círculo de la casa del otro sólo mientras se apunta algo que ahí no va (o un edificio), y el aro gris de lo que está quieto, tapado o mudo. Las piezas se piden en cada cuadro: la que no se pide, no está. Van adentro de las mallas de `marcas.js`, así que no suman dibujos.
+- **Lo gris** (`gris.js`): un tipo sin modelo se ve como una caja con la tapa del color del bando, de la medida que tiene en el núcleo y el alto de `TALLE`, y se elige como cualquiera. El día que `modelos.js` o `modelosedi.js` traen el modelo, la caja no sale más. En los botones es `gris()`, de `iconos.js`, salvo que la facción dé un `dibujo`.
+- Los **avisos** del núcleo traen una clave; el texto está en la facción, y cada bando lee el suyo. Los malos momentos son franjas a la izquierda, primero las propias, con reloj y clic para ir. El contador va al lado de la gente; el del otro, si se ve, cuelga del costado con su nombre.
+- La guía y los consejos no salen con estas reglas: hablan de edificios que varias no tienen.
 
 `window.arenero` (consola y pruebas): `j` (la partida en curso: `P`, `seleccion`, `entrada`, `marcas`...), `motor`, `camara`, `terreno`, `mapa`, `hud`, `sonido`, `TIPOS`, `lista` (promesa de la carga), `surtido`, `repite` y `corre(seg)`, que adelanta el tiempo sin dibujar.
 

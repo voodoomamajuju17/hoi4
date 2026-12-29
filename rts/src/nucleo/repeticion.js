@@ -8,32 +8,32 @@
  *   cinta.cuentas y repite.cuentas   cómo estaba todo en el paso en que terminó, para el cartel del final: { t, eco, hay, bravos }
  *   new Repite(datos, { mapa, planta })   la vuelve a jugar: `P` es una partida como cualquiera, que la vista dibuja igual, pero no acepta órdenes de afuera
  *
- * `cab`: { semilla, bandos, nivel, modo, mapa (la semilla del mapa), marca (de qué versión de las reglas es: tools/marca.mjs), cuando (minutos desde 1970), ejercito (sólo en el arenero) }.
+ * `cab`: { semilla, bandos, nivel, modo, mapa (la semilla del mapa), marca (de qué versión de las reglas es: tools/marca.mjs), cuando (minutos desde 1970), ejercito (sólo en el arenero), propio: 1 (sólo si fue con las reglas de cada facción) }.
  * Las órdenes que vienen de afuera se acomodan ANTES de cumplirlas (`acomoda`): el lugar, a un cuarto de metro, y sin lo que el núcleo no mira. Lo que se graba es exactamente lo que se cumplió.
  * El texto lo puede haber armado cualquiera: `lee` no deja pasar nada que no haya podido salir de una partida, y lo que sale de ahí se puede mostrar (ver `cuerda`).
  * Si aparece una orden nueva, o una de las de siempre lleva algo más, no hay que tocar nada: va entera, en palabras, y ocupa un poco más. Para que ocupe poco se la agrega a `LLEVA`.
  */
 import { DT, Partida } from './partida.js';
-import { F, TIPOS, UNIDADES, MEJORAS } from './datos.js';
+import { F, T, TIPOS, MEJORAS } from './datos.js';
 
 export const FORMATO = 1, MINUTO = 1200;                                      // pasos por minuto: cada tantos va la huella
 const METRO = 4, PLANO = 2 / 3;                                               // partes de metro en que se redondea un clic (más grueso, una línea de tropa quedaría dentada); y un edificio, a media celda de 3 m
 const NACE = 'MAG';                                                           // con esto empieza el texto, y después el número del formato
 
 /* ---------------------------------------------------------------- las órdenes */
-/** Qué lleva cada una. i ids · p lugar · o lugar de un edificio · b blanco · c cola · j campo · t tipo · k qué encarga · e edificio · n lugar de la cola · s sí o no · d y a: qué se da y qué se recibe */
-const LLEVA = { mover: 'ipc', avanzar: 'ipc', atacar: 'ibc', parar: 'ic', guardia: 'ic', dispersar: 'ic', juntar: 'ijc', construir: 'itoc', ayudar: 'ibc', producir: 'ek', cancelar: 'en', reunion: 'epj', trueque: 'da', campana: 's', demoler: 'e', rinde: '' };
-const CLAVES = Object.keys(LLEVA), RARA = 31, CAMPO = { i: ['ids'], p: ['x', 'z'], o: ['x', 'z'], b: ['blanco'], c: ['cola'], j: ['campo'], t: ['tipo'], k: ['k'], e: ['edif'], n: ['n'], s: ['si'], d: ['de'], a: ['a'] };
+/** Qué lleva cada una. i ids · p lugar · o lugar de un edificio · b blanco · c cola · j campo · t tipo · k qué encarga · e edificio · n lugar de la cola · s sí o no · d y a: qué se da y qué se recibe · y, la de una facción: el verbo y las partes que traiga. Las nuevas van al final: cada una se escribe por su número */
+const LLEVA = { mover: 'ipc', avanzar: 'ipc', atacar: 'ibc', parar: 'ic', guardia: 'ic', dispersar: 'ic', juntar: 'ijc', construir: 'itoc', ayudar: 'ibc', producir: 'ek', cancelar: 'en', reunion: 'epj', trueque: 'da', campana: 's', demoler: 'e', rinde: '', propio: 'y' };
+const CLAVES = Object.keys(LLEVA), RARA = 31, CAMPO = { i: ['ids'], p: ['x', 'z'], o: ['x', 'z'], b: ['blanco'], c: ['cola'], j: ['campo'], t: ['tipo'], k: ['k'], e: ['edif'], n: ['n'], s: ['si'], d: ['de'], a: ['a'], y: ['v', 'ids', 'x', 'z', 'x2', 'z2', 'blanco', 'k', 'n'] };
 const SUYOS = Object.fromEntries(CLAVES.map((q) => [q, new Set([...LLEVA[q]].flatMap((l) => CAMPO[l]))]));
 /** Lo que la pantalla manda siempre, lo use la orden o no: el lugar donde se hizo clic y un blanco vacío. Si la orden no lo lleva, se tira. */
-const SOBRA = new Set(['x', 'z', 'blanco', 'campo', 'cola']), VACIO = { blanco: -1, campo: -1, cola: false };
+const SOBRA = new Set(['x', 'z', 'blanco', 'campo', 'cola']), VACIO = { blanco: -1, campo: -1, cola: false }, LUGAR = ['x', 'z', 'x2', 'z2'];
 
 /** La misma orden, sin lo que sobra y con los números redondeados. `P`: para sacar de la lista a los que ya no están, que el núcleo no mira. */
 export function acomoda(P, bando, o) {
-  const L = SUYOS[o.q], r = { q: o.q }; for (const k in o) { const v = o[k]; if (k === 'q' || v === undefined || (L && SOBRA.has(k) && !L.has(k))) continue; r[k] = v; }
-  if (r.cola) r.cola = true; if (r.ids) r.ids = [...new Set(r.ids)].filter((i) => P.vivo[i] && P.bando[i] === bando).sort((a, b) => a - b); if (L) for (const k in VACIO) if (r[k] === VACIO[k]) delete r[k];
-  if (o.q === 'construir' && TIPOS.includes(o.tipo) && Number.isFinite(o.x) && Number.isFinite(o.z)) Object.assign(r, P.ajusta(o.tipo, o.x, o.z)); else for (const k of ['x', 'z']) if (Number.isFinite(r[k])) r[k] = Math.round(r[k] * METRO) / METRO;
-  for (const k of ['x', 'z']) if (r[k] === 0) r[k] = 0; return r;                 // -0 y 0 se escriben igual y no son lo mismo: el rumbo de una da medio giro contra la otra
+  const L = Object.hasOwn(SUYOS, o.q) ? SUYOS[o.q] : null, r = { q: o.q }; for (const k in o) { const v = o[k]; if (k === 'q' || v === undefined || (L && SOBRA.has(k) && !L.has(k))) continue; r[k] = v; }
+  if (r.cola) r.cola = true; if (r.ids) r.ids = [...new Set(r.ids[Symbol.iterator] ? r.ids : [])].filter((i) => P.vivo[i] && P.bando[i] === bando).sort((a, b) => a - b); if (L) for (const k in VACIO) if (r[k] === VACIO[k]) delete r[k];
+  if (o.q === 'construir' && TIPOS.includes(o.tipo) && Number.isFinite(o.x) && Number.isFinite(o.z)) Object.assign(r, P.ajusta(o.tipo, o.x, o.z)); else for (const k of LUGAR) if (Number.isFinite(r[k])) r[k] = Math.round(r[k] * METRO) / METRO;
+  for (const k of LUGAR) if (r[k] === 0) r[k] = 0; return r;                 // -0 y 0 se escriben igual y no son lo mismo: el rumbo de una da medio giro contra la otra
 }
 
 /* ---------------------------------------------------------------- lo que cuenta el final */
@@ -56,7 +56,7 @@ class Testigo {
   mira(P, desde) {
     for (let k = desde; k < P.eventos.length; k++) {
       const e = P.eventos[k]; if (e.q === 'etapa') this.L.push({ n: P.n, q: 'etapa', b: e.bando, v: e.et }); else if (e.q === 'pueblo') this.L.push({ n: P.n, q: 'pueblo', b: e.bando, v: P.pueblos.indexOf(e.id) });
-      else if (e.q === 'muere' && !e.propio) { const t = TIPOS.indexOf(e.tipo); if (e.tipo === 'centro') { if (P.obra[e.id] >= 1) this.L.push({ n: P.n, q: 'centro', b: e.bando, v: 0 }); } else if (t >= 0 && t < UNIDADES && F.arma[t]) this._cae(P.n, F.pob[t]); }
+      else if (e.q === 'muere' && !e.propio) { const t = TIPOS.indexOf(e.tipo); if (F.casa[t]) { if (P.obra[e.id] >= 1) this.L.push({ n: P.n, q: 'centro', b: e.bando, v: 0 }); } else if (t >= 0 && !F.edif[t] && F.arma[t]) this._cae(P.n, F.pob[t]); }
     }
   }
   _cae(n, v) {
@@ -88,8 +88,8 @@ export class Cinta {
 /**
  * Arma la partida como la armó main.js, en el mismo orden: si acá se cambia algo de lugar, el azar sale distinto. `planta(P, bando, ejercito)`: quien pone la tropa en el arenero (src/despliegue.js).
  */
-export function nace({ semilla, bandos, nivel, modo, ejercito }, { mapa, planta }) {
-  const P = new Partida({ mapa, semilla, bandos: bandos.map((b) => ({ ...b })), modo }); if (modo === 'base') P.arranca(); else for (const b of [0, 1]) planta(P, b, ejercito); P.computadora(1, { nivel }); return P;
+export function nace({ semilla, bandos, nivel, modo, ejercito, propio = 0 }, { mapa, planta }) {
+  const P = new Partida({ mapa, semilla, bandos: bandos.map((b) => ({ ...b })), modo, propio }); if (modo === 'base') P.arranca(); else for (const b of [0, 1]) planta(P, b, ejercito); P.computadora(1, { nivel }); return P;
 }
 
 export class Repite {
@@ -181,7 +181,8 @@ class Caja {
   cierra() { for (let n = 1; n <= 4; n++) { const u = DOS[32 - 8 * n], v = Math.ceil(this.a / u) * u; if (v <= this.z) { for (let k = 0; k < n; k++) this.B.push(Math.floor(v / DOS[24 - 8 * k]) % 256); break; } } while (this.B.at(-1) === 0) this.B.pop(); return Uint8Array.from(this.B); }
 }
 
-const COSAS = [...TIPOS, 'etapa', ...Object.keys(MEJORAS)], REC = ['c', 'h', 'l'], POR = ['centro', 'pueblos', 'rinde'], HITO = ['etapa', 'pueblo', 'centro', 'pelea'];
+const COSAS = [...TIPOS.slice(0, T.pueblo + 1), 'etapa', ...Object.keys(MEJORAS), ...TIPOS.slice(T.pueblo + 1)], REC = ['c', 'h', 'l'], POR = ['centro', 'pueblos', 'rinde'], HITO = ['etapa', 'pueblo', 'centro', 'pelea'];
+const VERBO = /^[a-z]{1,12}$/, par = (a, b) => (a === undefined) === (b === undefined) && (a === undefined || (parte(a, METRO) && parte(b, METRO)));
 const id = (v) => Number.isInteger(v) && v >= 0 && v < 1024, parte = (v, m) => Number.isFinite(v) && Number.isInteger(v * m) && Math.abs(v) < 1e5;
 /**
  * Más que esto no hay partida que tenga: 24 horas, en todas diez órdenes por segundo, y en un solo paso (que puede ser una pausa larga) miles de órdenes o cientos de veces la tropa entera. Un texto que lo diga dejaría la página dando vueltas o sin memoria:
@@ -189,7 +190,8 @@ const id = (v) => Number.isInteger(v) && v >= 0 && v < 1024, parte = (v, m) => N
  */
 const TOPE = { pasos: MINUTO * 1440, hitos: 20000, letras: 100000, ordenes: 200000, ids: 4e6, junto: 3000, idsJunto: 60000, rara: 6000 }, hasta = (v, tope) => { if (v > tope) throw falla('roto'); return v; };
 /** ¿Se puede escribir corta cada parte? Si no, la orden va en palabras. */
-const SIRVE = { i: (o) => Array.isArray(o.ids) && o.ids.every((v, k, L) => id(v) && (!k || v > L[k - 1])), p: (o) => parte(o.x, METRO) && parte(o.z, METRO), o: (o) => parte(o.x, PLANO) && parte(o.z, PLANO) && Math.round(o.x * PLANO) / PLANO === o.x && Math.round(o.z * PLANO) / PLANO === o.z, b: (o) => id(o.blanco), c: (o) => o.cola === undefined || o.cola === true, j: (o) => o.campo === undefined || id(o.campo), t: (o) => typeof o.tipo === 'string', k: (o) => typeof o.k === 'string', e: (o) => o.edif === undefined || id(o.edif), n: (o) => o.n === undefined || id(o.n), s: (o) => typeof o.si === 'boolean', d: (o) => REC.includes(o.de), a: (o) => REC.includes(o.a) };
+const SIRVE = { i: (o) => Array.isArray(o.ids) && o.ids.every((v, k, L) => id(v) && (!k || v > L[k - 1])), p: (o) => parte(o.x, METRO) && parte(o.z, METRO), o: (o) => parte(o.x, PLANO) && parte(o.z, PLANO) && Math.round(o.x * PLANO) / PLANO === o.x && Math.round(o.z * PLANO) / PLANO === o.z, b: (o) => id(o.blanco), c: (o) => o.cola === undefined || o.cola === true, j: (o) => o.campo === undefined || id(o.campo), t: (o) => typeof o.tipo === 'string', k: (o) => typeof o.k === 'string', e: (o) => o.edif === undefined || id(o.edif), n: (o) => o.n === undefined || id(o.n), s: (o) => typeof o.si === 'boolean', d: (o) => REC.includes(o.de), a: (o) => REC.includes(o.a),
+  y: (o) => VERBO.test(o.v) && (o.ids === undefined || SIRVE.i(o)) && par(o.x, o.z) && par(o.x2, o.z2) && (o.blanco === undefined || id(o.blanco)) && (o.k === undefined || (typeof o.k === 'string' ? VERBO.test(o.k) : id(o.k))) && (o.n === undefined || id(o.n)) };
 
 /** ¿Entra en su forma corta? Con todo lo que lleva en su lugar y nada de más. */
 const corta = (o) => !!SUYOS[o.q] && Object.keys(o).every((k) => k === 'q' || SUYOS[o.q].has(k)) && [...LLEVA[o.q]].every((l) => SIRVE[l](o));
@@ -214,6 +216,12 @@ const DICE = {
   p: (c, e, o) => { const s = o.ids ? e.sel : null; lugar(c, e, s ? 'p' : 'r', o, s && s.x !== undefined ? s : null, METRO); if (s) { s.x = o.x; s.z = o.z; } }, o: (c, e, o) => lugar(c, e, 'o', o, null, PLANO),
   t: (c, e, o) => { o.tipo = cosa(c, o.tipo); }, k: (c, e, o) => { o.k = cosa(c, o.k); }, e: (c, e, o) => { if (c.bit('e?', 0, 1, o.edif !== undefined)) o.edif = uno(c, e, 'e', o.edif); }, n: (c, e, o) => { const v = talvez(c, 'n', o.n); if (v !== undefined) o.n = v; }, s: (c, e, o) => { o.si = !!c.bit('si', 0, 1, o.si); },
   d: (c, e, o) => { o.de = REC[c.arbol('rec', 2, REC.indexOf(o.de))]; }, a: (c, e, o) => { o.a = REC[c.arbol('rec' + o.de, 2, REC.indexOf(o.a))]; },
+  // el verbo, por su lugar entre los últimos que se usaron o con todas las letras; y de cada parte, si está, que se espera según cuál fue el verbo
+  y: (c, e, o) => {
+    const V = (e.V ??= []); let i = c.lee ? 0 : V.indexOf(o.v); i = c.arbol('yv', 4, i < 0 ? 15 : i); const v = i === 15 ? c.letras('verbo', o.v, 12) : V[i]; if (i < 15) V.splice(i, 1); V.unshift(v); if (V.length > 15) V.pop(); o.v = v; const hay = (k, w) => c.bit('y?' + k, i, 16, w !== undefined);
+    if (hay('i', o.ids)) o.ids = elegidos(c, e, o.ids); if (hay('p', o.x)) lugar(c, e, 'y', o, null, METRO); if (hay('l', o.x2)) { const q = { x: o.x2, z: o.z2 }; lugar(c, e, 'y2', q, o.x === undefined ? null : { x: o.x, z: o.z }, METRO); o.x2 = q.x; o.z2 = q.z; }
+    if (hay('b', o.blanco)) o.blanco = uno(c, e, 'b', o.blanco); if (hay('k', o.k)) o.k = c.bit('yk#', i, 16, typeof o.k === 'number') ? c.largo('yk', o.k) : cosa(c, o.k); if (hay('n', o.n)) o.n = c.largo('yn', o.n);
+  },
 };
 function orden(c, e, r) {
   const dt = c.largo('t' + e.ritmo, r.n - e.n); e.ritmo = dt < 2 ? 0 : dt < 30 ? 1 : 2; e.n = r.n = e.n + dt; r.b = c.bit('bando', 0, 1, r.b);
@@ -236,8 +244,8 @@ function cabeza(c, d) {
 const PALABRA = /^[A-Za-z0-9_-]{1,16}$/, entero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 function cuerda({ cab: c, n, fin, hitos }) {
   const E = c.ejercito, suma = c.modo === 'base' ? 0 : Object.values(E ?? {}).reduce((a, v) => a + v, 0);
-  return c.bandos.length === 2 && c.bandos.every((b) => PALABRA.test(b.fac)) && (c.marca === '' || PALABRA.test(c.marca)) && entero(c.nivel, 1, 9) && (!fin || entero(fin.gana, -1, 1)) && hitos.every((h) => h.n <= n && (h.q === 'pelea' ? h.b === 2 : h.b < 2))
-    && (c.tamano === undefined || entero(c.tamano, 1, 512)) && (c.modo === 'base' || (!!E && typeof E === 'object' && Object.keys(E).every((k) => PALABRA.test(k) && entero(E[k], 0, 512)) && suma > 0 && suma <= 512));
+  return c.bandos.length === 2 && c.bandos.every((b) => PALABRA.test(b.fac)) && (c.marca === '' || PALABRA.test(c.marca)) && entero(c.nivel, 1, 9) && (!fin || entero(fin.gana, -1, 1)) && hitos.every((h) => h.n <= n && (h.q === 'pelea' ? h.b === 2 : h.b < (h.q === 'pueblo' && c.propio ? 3 : 2)))   // con leyes un pueblo también puede quedar de nadie
+    && (c.propio === undefined || (c.propio === 1 && c.modo === 'base')) && (c.tamano === undefined || entero(c.tamano, 1, 512)) && (c.modo === 'base' || (!!E && typeof E === 'object' && Object.keys(E).every((k) => PALABRA.test(k) && entero(E[k], 0, 512)) && suma > 0 && suma <= 512));
 }
 /** Las órdenes, de a una. Guarda lo que hace falta para escribir la que sigue, así la partida se puede pedir a cada rato sin volver a empezar. */
 class Tira {

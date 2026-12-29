@@ -1,4 +1,5 @@
 @import "./repetir.css";
+@import "./propio.css";
 @font-face{font-family:"Saira";src:url(../../../shooter/src/hud/fuentes/saira.woff2) format("woff2");font-weight:100 900;font-stretch:100%}
 @font-face{font-family:"Saira Condensed";src:url(../../../shooter/src/hud/fuentes/saira.woff2) format("woff2");font-weight:100 900;font-stretch:75%}
 

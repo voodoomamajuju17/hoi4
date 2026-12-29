@@ -26,13 +26,13 @@ function meta(P, i, modo, x, z, alto, v) {
 const quieta = (P, i) => { P.marcha[i] = QUIETA; P.gv[i] = 0; };
 
 export function decide(P, i) {
-  const t = P.tipo[i], q = P.ord[i], e = P.blanco[i], V = F.v[t];
+  const t = P.tipo[i], q = P.ord[i], e = P.blanco[i], V = F.v[t] * P.freno[i];
   if (P.espera[i] > 0) { P.espera[i] -= DT; if (P.espera[i] > 0 && P.marcha[i] === QUIETA) return; }
   if (q === MOVER || (q === AVANZAR && e < 0)) return viaja(P, i, q, V);
   if (q === ATACAR && e < 0) return P.termina(i);
   if (e >= 0) {
     // ya la tiene a tiro: se planta. El que venía siguiendo se mete un poco más adentro, para no quedar justo en el borde
-    const d = P.dBlanco[i], R = F.ran[t], cerca = P.marcha[i] === SIGUE ? R - 2 : R;
+    const d = P.dBlanco[i], R = Math.min(F.ran[t], P.visto[e]), cerca = P.marcha[i] === SIGUE ? R - 2 : R;
     if (d <= cerca) { if (d < F.min[t] * 0.9 && q !== PARAR) return meta(P, i, SIGUE, 2 * P.x[i] - P.x[e], 2 * P.z[i] - P.z[e], 0, V); return P.cede[i] > 0 && F.clase[t] === 0 ? corre(P, i, V) : quieta(P, i); }
     if (q === ATACAR || q === AVANZAR) return persigue(P, i, e, R, V);
     const largo = P.alerta[i] > 0 && q !== GUARDIA ? AYUDA : CORREA[q], a = P.x[e] - P.hx[i], b = P.z[e] - P.hz[i];
@@ -63,7 +63,7 @@ export function zafa(P, i) {
   const dx = P.x[i] - P.x[e], dz = P.z[i] - P.z[e], N = P.nav, Z = N.zona[c]; let b = -1, bd = 1e9; const s = h + (c ? 2 : 1);
   for (let q = 0; q < 4; q++) { const x = q === 0 ? P.x[e] + s : q === 1 ? P.x[e] - s : P.x[i], z = q === 2 ? P.z[e] + s : q === 3 ? P.z[e] - s : P.z[i], d = q === 0 ? s - dx : q === 1 ? s + dx : q === 2 ? s - dz : s + dz; if (d < bd && Z[N.celdaDe(x, z)] === N.mayor[c]) { bd = d; b = q; } }
   if (b < 0) b = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 0 : 1) : dz > 0 ? 2 : 3;
-  P.fant[i] = 0.5; P.marcha[i] = CEDE; P.ga[i] = 0; P.gv[i] = F.v[P.tipo[i]]; P.directo[i] = 1; P.gx[i] = P.wx[i] = b < 2 ? P.x[e] + (b ? -s : s) : P.x[i]; P.gz[i] = P.wz[i] = b > 1 ? P.z[e] + (b > 2 ? -s : s) : P.z[i];
+  P.fant[i] = 0.5; P.marcha[i] = CEDE; P.ga[i] = 0; P.gv[i] = F.v[P.tipo[i]] * (P.freno[i] || 1); P.directo[i] = 1; P.gx[i] = P.wx[i] = b < 2 ? P.x[e] + (b ? -s : s) : P.x[i]; P.gz[i] = P.wz[i] = b > 1 ? P.z[e] + (b > 2 ? -s : s) : P.z[i];
   if (P.zafaT[i] < 3) { const k = 2 * DT; P.x[i] += Math.max(-k, Math.min(k, P.gx[i] - P.x[i])); P.z[i] += Math.max(-k, Math.min(k, P.gz[i] - P.z[i])); }   // lo que gira despacio no se queda adentro
 }
 /** De qué lado hay menos propios para entrar. */
@@ -182,7 +182,7 @@ export function anda(P, i) {
       if ((P.n + i) & 1 || P.nuevo[i]) { esquiva(P, i, ux, uz, s); P.nuevo[i] = 0; } else P.dv[i] = Math.min(P.dv[i], s);
       const da = giraA(P.giro[i], Cuentas.atan2(P.ddx[i], P.ddz[i])), g = F.gira[t] * DT;
       if (c === 1 && Math.abs(da) > 2.0 && (m === CEDE || (falta < 11 && P.directo[i]))) {   // marcha atrás
-        const at = giraA(0, da + PI); P.giro[i] += Math.max(-g, Math.min(g, at)); quiero = Math.abs(at) < 0.5 ? -Math.min(P.dv[i], F.v[t] * 0.5) : 0;
+        const at = giraA(0, da + PI); P.giro[i] += Math.max(-g, Math.min(g, at)); quiero = Math.abs(at) < 0.5 ? -Math.min(P.dv[i], F.v[t] * P.freno[i] * 0.5) : 0;
       } else {
         const suave = da * (c === 0 ? 0.45 : 0.4); P.giro[i] += Math.max(-g, Math.min(g, suave)); const q = Math.abs(giraA(P.giro[i], Cuentas.atan2(P.ddx[i], P.ddz[i])));
         // cuanto más tiene que girar, más despacio: el auto dobla andando, el tanque pivotea si es mucho
@@ -248,8 +248,8 @@ function par(P, i, j, vuelta) {
   }
   if (hondo <= (qi && qj ? 0.12 : 0.02)) return;
   if (!suyos) {   // tanque contra infantería enemiga: si viene andando la pisa; si está parado, la que se corre es ella
-    if (F.aplasta[ti] && F.inf[tj]) { if (vuelta === 0 && Math.abs(P.v[i]) > 1.2 && hondo > 0.35) return P.aplasta(i, j); P.ex[j] -= px * hondo * 0.5; P.ez[j] -= pz * hondo * 0.5; return; }
-    if (F.aplasta[tj] && F.inf[ti]) { if (vuelta === 0 && Math.abs(P.v[j]) > 1.2 && hondo > 0.35) return P.aplasta(j, i); P.ex[i] += px * hondo * 0.5; P.ez[i] += pz * hondo * 0.5; return; }
+    if (F.aplasta[ti] && F.inf[tj]) { if (vuelta === 0 && Math.abs(P.v[i]) > 1.2 && hondo > 0.35 && P.aplasta(i, j)) return; P.ex[j] -= px * hondo * 0.5; P.ez[j] -= pz * hondo * 0.5; return; }
+    if (F.aplasta[tj] && F.inf[ti]) { if (vuelta === 0 && Math.abs(P.v[j]) > 1.2 && hondo > 0.35 && P.aplasta(j, i)) return; P.ex[i] += px * hondo * 0.5; P.ez[i] += pz * hondo * 0.5; return; }
   }
   if (oi) { P.ex[i] += px * hondo * 0.5; P.ez[i] += pz * hondo * 0.5; return; } if (oj) { P.ex[j] -= px * hondo * 0.5; P.ez[j] -= pz * hondo * 0.5; return; }
   // quién se corre: pesa la masa, el parado ocioso cede, el que está plantado tirando aguanta, y el de adelante no se deja empujar por el de atrás

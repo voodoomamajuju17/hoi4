@@ -6,14 +6,16 @@
  * Además de lo que lee de la partida y de la selección, el mando le dice dos cosas: `campo(j)`, el campo que está bajo el cursor (o -1), y `ubica({ tipo, x, z, no })`, el edificio que se está por poner (o null).
  */
 import * as THREE from 'three';
-import { TIPOS, UNIDADES, LADO, ALCE, F } from '../nucleo/datos.js';
-import { PUEBLO, REFUGIO, JUNTA, DEFENSAS } from '../nucleo/tablas.js';
+import { T, TIPOS, LADO, ALCE, F } from '../nucleo/datos.js';
+import { PUEBLO, JUNTA, DEFENSAS } from '../nucleo/tablas.js';
 import { cifras, CIFRAS } from './fx/texturas.js';
 import { REC_COLOR, colorDe } from './fx/colores.js';
 import { FILO, MARCA, TONO, deQuien } from './fx/bandos.js';
 
 /** Alto de los edificios si edificios.js no lo dice, y en cuántas celdas se parte su barra de vida. */
-const PORTE = { centro: [13, 16], vivienda: [6, 5], huerta: [2, 4], deposito: [6, 6], cuartel: [6, 8], fabrica: [8, 10], arsenal: [7, 8], pista: [6, 8], nido: [4, 6], canon: [5, 8], pueblo: [8, 8] };
+const PORTE = { centro: [13, 16], vivienda: [6, 5], huerta: [2, 4], deposito: [6, 6], cuartel: [6, 8], fabrica: [8, 10], arsenal: [7, 8], pista: [6, 8], nido: [4, 6], canon: [5, 8], pueblo: [8, 8], monte: [5, 4], cuba: [9, 6], campamento: [3, 6], colonia: [5, 6], templo: [8, 6], andamio: [4, 4], aldea: [7, 10] };
+/** Las unidades de una sola facción: a ojo, por el cuerpo que tienen en el núcleo. */
+const DE_UNA = { age: { r: 2.4, alto: 2.4, barra: 2.8, celdas: 4 }, car: { r: 3.4, alto: 3, barra: 4, celdas: 6 }, bar: { r: 4.2, alto: 3.2, barra: 5, celdas: 6 }, arp: { r: 4.2, alto: 3.4, barra: 5, celdas: 6 } };
 /** Tamaño de cada tipo para marcar y para acertarle con el mouse: r, radio en el suelo (medio lado, si es un edificio); alto, de los pies al techo; barra, ancho de la vida; celdas, en cuántas se parte; lado, sólo en los edificios. Mismo orden que TIPOS. */
 export const TALLE = [
   { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 },   // fus: se dibujan agrandados
@@ -24,16 +26,16 @@ export const TALLE = [
   { r: 4.2, alto: 2.4, barra: 5, celdas: 8 },       // nav
   { r: 1.15, alto: 2.9, barra: 1.7, celdas: 3 },    // obr
   { r: 5.2, alto: 4.6, barra: 7, celdas: 14 },      // bes
-  ...TIPOS.slice(8).map((k) => ({ r: LADO[k] * 1.5, alto: PORTE[k]?.[0] ?? 6, barra: Math.max(5.5, LADO[k] * 2.5), celdas: PORTE[k]?.[1] ?? 6, lado: LADO[k] * 3 })),
+  ...TIPOS.slice(8).map((k) => DE_UNA[k] ?? ({ r: LADO[k] * 1.5, alto: PORTE[k]?.[0] ?? 6, barra: Math.max(5.5, LADO[k] * 2.5), celdas: PORTE[k]?.[1] ?? 6, lado: LADO[k] * 3 })),
 ];
 const C = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 const VERDE = C(MARCA.propio), ROJO = C(MARCA.ajeno), CLARO = C(TONO.claro), AMBAR = C(TONO.ambar), CELESTE = C(TONO.celeste), NARANJA = C(TONO.naranja), CREMA = C(FILO), FILOS = CREMA.map((v) => v.toFixed(3)).join();
 /** En lugar de cuántas celdas tiene una barra: es de otro. Va entera y con filo claro (ver fx/bandos.js). */
 const AJENA = -1;
-const COLOR = { mover: VERDE, atacar: ROJO, avanzar: NARANJA, guardia: CELESTE, parar: AMBAR, dispersar: AMBAR, juntar: CLARO, construir: AMBAR, ayudar: CELESTE, reunion: VERDE };
-const ESTILO = { mover: 0, atacar: 1, avanzar: 2, guardia: 3, parar: 3, dispersar: 3, juntar: 0, construir: 3, ayudar: 0, reunion: 3 };
+const COLOR = { mover: VERDE, atacar: ROJO, avanzar: NARANJA, guardia: CELESTE, parar: AMBAR, dispersar: AMBAR, juntar: CLARO, construir: AMBAR, ayudar: CELESTE, reunion: VERDE, propio: AMBAR };
+const ESTILO = { mover: 0, atacar: 1, avanzar: 2, guardia: 3, parar: 3, dispersar: 3, juntar: 0, construir: 3, ayudar: 0, reunion: 3, propio: 3 };
 const MAX_SUELO = 2400, MAX_CARTEL = 1024, DURA = 0.75, HERIDA = 3.2;
-const BANDERA = 10, NUMERO = 20;                     // carteles que no son barra
+const BANDERA = 10, NUMERO = 20;                     // carteles que no son barra. NUMERO + 1: el mismo, más grande, para los relojes
 const FS = 17, FC = 13;                              // números por instancia
 
 const VS = /* glsl */`
@@ -102,7 +104,7 @@ void main(){
   float ppm = projectionMatrix[1][1] * uRes.y * .5 / c.w; vec2 mi, ma, corre;
   vV = aV; vC = aC; vG = aG.x;
   if (aG.x > 19.5) {                                 // un número: aV.x cuánto, aV.y con cuántas cifras; aG.y, a cuántos puntos del lugar
-    vT = vec2(aV.y * 8., 13.) * uPx; mi = vec2(-1.); ma = vT + 1.; corre = vec2(-floor(vT.x * .5), floor(aG.y * uPx));
+    vT = vec2(aV.y * 8., 13.) * uPx; if (aG.x > 20.5) vT = floor(vT * 1.7); mi = vec2(-1.); ma = vT + 1.; corre = vec2(-floor(vT.x * .5), floor(aG.y * uPx));
   } else if (aG.x > 9.5) {                           // banderita: clavada en el lugar
     vT = vec2(17., 29.) * uPx * clamp(ppm / 11., .8, 1.35); mi = vec2(-4., -2.) * uPx; ma = vT + 2.; corre = vec2(0.);
   } else {
@@ -189,7 +191,7 @@ export class Marcas {
   /** Acuse de recibo de una orden. Con `blanco`, la marca queda pegada a esa unidad y le titila el aro. */
   orden(q, x, z, blanco = -1) {
     if (this.destinos.length > 14) this.destinos.shift();
-    this.destinos.push({ q, x, z, blanco, t: this.t }); if (blanco >= 0 && (q === 'atacar' || this.P.tipo[blanco] >= UNIDADES)) this.toque = { id: blanco, t: this.t, c: COLOR[q] ?? VERDE };
+    this.destinos.push({ q, x, z, blanco, t: this.t }); if (blanco >= 0 && (q === 'atacar' || F.edif[this.P.tipo[blanco]])) this.toque = { id: blanco, t: this.t, c: COLOR[q] ?? VERDE };
   }
   /** Caja de selección en píxeles de la página, medidos desde la esquina del canvas; sin argumentos, se va. */
   caja(x0, y0, x1, y1) {
@@ -269,9 +271,9 @@ export class Marcas {
 
   /**
    * Se llama una vez por cuadro, después de `unidades.actualiza`.
-   * `sobre`: la unidad que está bajo el cursor (o -1), o varias (las que tomaría la caja si se soltara ahora).
+   * `sobre`: la unidad que está bajo el cursor (o -1), o varias (las que tomaría la caja si se soltara ahora). `mas()`: pinta lo propio de cada facción (vista/propio/todas.js), antes de mandar todo a la placa.
    */
-  actualiza(alfa, seleccion, sobre = -1) {
+  actualiza(alfa, seleccion, sobre = -1, mas = null) {
     const ya = performance.now(), dt = Math.min(0.1, (ya - this.antes) / 1000); this.antes = ya; this.t += dt; this.uT.value = this.t % 1000; this._mide();
     const { P, S, B, mapa } = this, t = this.t, mio = (this.mio = Math.max(0, seleccion?.bando ?? 0)), ids = seleccion?.ids; S.n = B.n = 0;
     const uno = typeof sobre === 'number' ? sobre : -1, varios = typeof sobre === 'number' ? null : sobre instanceof Set ? sobre : new Set(sobre);
@@ -285,8 +287,8 @@ export class Marcas {
       const f = P.hp[i] / P.hpMax[i]; if (!this.estaba[i]) { this.estaba[i] = 1; this.hp[i] = this.ult[i] = f; this.golpe[i] = -99; }
       if (f < this.ult[i] - 1e-4) this.golpe[i] = t; this.ult[i] = f;
       this.hp[i] = f >= this.hp[i] ? f : t - this.golpe[i] < 0.25 ? this.hp[i] : Math.max(f, this.hp[i] - dt * 0.9);
-      if (P.tipo[i] >= UNIDADES) { this._edificio(i, f, mio, seleccion, i === uno || !!varios?.has(i)); continue; }
-      if (P.oficio?.[i] === 3 && P.tipo[i] === 6) continue;                  // un obrero adentro del Centro
+      if (F.edif[P.tipo[i]]) { this._edificio(i, f, mio, seleccion, i === uno || !!varios?.has(i)); continue; }
+      if ((P.oficio?.[i] === 3 && P.tipo[i] === 6) || P.oficio?.[i] === 5) continue;   // un obrero adentro del Centro, o uno subido a algo
       const eleg = ids?.has(i), en = i === uno || varios?.has(i), propia = P.bando[i] === mio, mira = seleccion?.mira === i, herida = f < 0.999 && (P.estado[i] === 2 || t - this.golpe[i] < HERIDA);
       const g = P.galon[i]; if (!eleg && !en && !mira && !herida && !g) continue;
       const k = TALLE[P.tipo[i]] ?? TALLE[0], x = X(i), z = Z(i);
@@ -307,7 +309,7 @@ export class Marcas {
       const { puntos, giro } = this.puestos, dx = Math.sin(giro), dz = Math.cos(giro);
       for (const p of puntos) this._aro(p.x, p.z, p.r * 1.7, VERDE, 0.95, 4, p.r * 0.8, 0, 0, dx, dz);
     }
-    sube(S); sube(B); this.suelo.visible = S.n > 0; this.carteles.visible = B.n > 0;
+    mas?.(); sube(S); sube(B); this.suelo.visible = S.n > 0; this.carteles.visible = B.n > 0;
   }
   /** Color de una barra de vida: la propia vira a ámbar y a naranja cuando baja; la ajena va siempre en rojo y la de nadie en arena. */
   _vida(b, f) { return b !== this.mio || f > 0.55 ? colorDe(b, this.mio) : f > 0.28 ? AMBAR : NARANJA; }
@@ -322,13 +324,13 @@ export class Marcas {
     if (eleg && propio) this._reunion(i, x, z, k);
     if (propio && obra >= 1 && TIPOS[P.tipo[i]] === 'huerta') this._huerta(i, x, z, m, eleg);
     // de abajo para arriba: vida, después lo que lleva la obra o la fabricación, después los que están adentro
-    const toma = P.tipo[i] === TIPOS.length - 1 ? P.toma?.[i] ?? 0 : 0, gente = propio ? P.gente?.[i] ?? 0 : 0, ve = eleg || en || mira || pega; if (!ve && obra >= 1 && !c && !(toma > 0.01) && !gente) return;
+    const toma = P.tipo[i] === T.pueblo ? P.toma?.[i] ?? 0 : 0, gente = propio ? P.gente?.[i] ?? 0 : 0, ve = eleg || en || mira || pega; if (!ve && obra >= 1 && !c && !(toma > 0.01) && !gente) return;
     const y = this.mapa.alto(x, z) + (this.edificios?.alto?.(i) ?? k.alto) + 0.6; let n = 0;
     if (ve && (obra >= 1 || pega)) this._cartel(x, y, z, f, this.hp[i], k.barra, raya ? AJENA : k.celdas, this._vida(b, f), 1, 0, n++);
     if (obra < 1 && (propio || en || mira)) this._cartel(x, y, z, obra, obra, k.barra, 1, AMBAR, 1, 0, n++);
     else if (c && propio) this._cartel(x, y, z, Math.min(1, c.t / (c.T || 1)), 0, k.barra, 1, CELESTE, ve ? 1 : 0.8, 0, n++);
     if (toma > 0.01) this._cartel(x, y, z, toma, toma, k.barra, deQuien(P.tomaDe[i], mio) === 'ajeno' ? AJENA : 1, colorDe(P.tomaDe[i], mio), 1, 0, n++);
-    if (gente) { const caben = TIPOS[P.tipo[i]] === 'deposito' ? REFUGIO.depo : REFUGIO.caben; this._cartel(x, y, z, gente / caben, 0, k.barra * 0.6, caben, CLARO, ve ? 1 : 0.8, 0, n++); }
+    if (gente) { const caben = F.caben[P.tipo[i]] || 1; this._cartel(x, y, z, gente / caben, 0, k.barra * 0.6, caben, CLARO, ve ? 1 : 0.8, 0, n++); }
   }
   /** La Huerta elegida muestra cuánto le queda, igual que un campo. La que quedó seca por falta de chatarra late en ámbar, sin elegirla: rinde la tercera parte y nadie va a mirar una por una. */
   _huerta(i, x, z, m, eleg) {

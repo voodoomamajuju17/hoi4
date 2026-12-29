@@ -35,6 +35,26 @@ import HSN from './HSN.js';
  *                  elige, mover, atacar: la melodía, [[segundo, por cuánto se multiplica la nota]…]; cuatro notas y un cuarto de segundo, como mucho
  *                  tiro: de ('sucio' o 'seco'), tono (0,8 grave a 1,2 agudo) y cola (0,8 corta a 1,3 larga)
  *   frases         lo que contesta la tropa, por orden y por aviso; `tipos`, lo propio de cada unidad. Las claves: vista/son/frases.js
+ *
+ * Los que sólo se miran con las reglas de cada una (`P.conLey`: ese modo está escondido, se abre con ?propio=1). Todos opcionales; la que no los tiene juega como siempre. Lo que hace la regla está en
+ * nucleo/propio/XXX.js y lo que se pinta en el campo en vista/propio/XXX.js: acá van las palabras, y qué hay que apretar.
+ *   tarjeta        tres líneas para el inicio: qué cambia, qué se aprieta, a qué le teme
+ *   avisos         { clave: { mio, suyo, tono, va } }: la clave es la que manda el núcleo con P.di o P.ponMal. `mio`, lo que lee el dueño; `suyo`, el otro; el que falta no se muestra. {n} es un dato del aviso.
+ *                  tono: 'bien' 'ambar' 'mal' · va: false, si el cartel no lleva al lugar. Los malos momentos quedan en su franja, con reloj, mientras duran
+ *   voz            quién habla por la radio: un nombre, o uno por clave de frase y `todas` para el resto
+ *   frases         suma cuatro claves: arranca (al empezar), gesto (salió el verbo principal), propio (salió otro), mal (le empezó un mal momento). Hasta 80 letras, y nunca dos de la misma en ocho segundos
+ *   propio.verbo   el de la W y el botón grande: { v, n, forma, quien, ayuda, dibujo }
+ *                  v: cómo se llama en `hace` de la ley · n: cómo se llama en el botón · forma: 'ya' sale al apretar, 'punto' con un clic, 'linea' apretando, arrastrando y soltando
+ *                  quien: null si no manda a nadie, 'obreros', 'tropa', 'todos' o (P, i) => sí o no · dibujo: un ícono de mando/iconos.js o trazos de SVG en 24 × 24
+ *                  y si hacen falta: arma(P, yo, o) => lo que se le suma a la orden (k, n, blanco) · dice(P, yo, o, no) => qué va al lado del cursor · radio, ancho: metros de lo que se apunta
+ *                  tipo: el edificio que pone, y el fantasma es ese edificio · mantiene, largo: segundos que hay que tenerlo apretado para lo otro, y qué es; `arma` recibe o.largo
+ *                  circulo: el tipo por el que se mide el círculo de la casa del otro, si lo prohíbe la ley y no `circulo: 1` del verbo
+ *   propio.otros   hasta tres más, iguales, al lado. Sin `tecla`, en orden: J, L, Mayús+W
+ *   propio.clic    [{ v, cuando(P, yo, ids, blanco, p), dice }]: el clic derecho que es un verbo. `cuando` contesta si ahora lo es, o lo que se le suma a la orden
+ *   propio.cuenta  el contador, uno solo: { n, dibujo, dice, lee(P, b) => { v, de, reloj, tono }, ajena }. reloj: hasta qué hora · ajena: true si el otro también lo ve
+ *   propio.cosas   { clave: { n, pl, dibujo, dice, mas, tecla } }: lo que se encarga y no es un tipo, o el nombre, el dibujo o la letra que cambian en uno que sí
+ *   propio.junto   (P, i) => ids: a quién más se elige con uno
+ *   propio.no      { motivo: texto }: cómo se dice un «no» suyo, o uno de los de todas con otras palabras. {n} son los segundos que faltan
  */
 export const FACCIONES = { EFE, ASC, FCU, ZJP, NRE, ZAL, NAS, SHD, APF, HSN };
 /** Todas, en el orden del inicio. */

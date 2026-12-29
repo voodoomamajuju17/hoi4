@@ -5,13 +5,14 @@
  * `mira` es algo ajeno (o -1) que se está mirando sin poder mandarlo: una enemiga, un edificio del otro, un pueblo.
  * `version` cambia cada vez que cambia lo elegido o un grupo: el que dibuja compara el número y no rehace nada de más.
  */
-import { EDI } from '../nucleo/datos.js';
+import { EDI, UNI } from '../nucleo/datos.js';
 const DE_GUARDIA = 4, JUNTOS = 32;                   // P.ord del que se quedó de guardia · metros: hasta dónde uno está con el otro
-const SIN_PELEA = new Set(['obr']);                  // los que no entran en «todas las de pelea»
+const CASA = new Set(['centro', 'aldea']);           // con lo que hay que quedarse para no perder: la misma lista que F.casa, que acá no sirve porque los tipos los trae quien la usa
 
 export class Seleccion {
   constructor(P, { bando = 0, tipos = [] } = {}) {
-    this.P = P; this.bando = bando; this.tipos = tipos; this.esEdi = tipos.map((k) => k in EDI);
+    this.P = P; this.bando = bando; this.tipos = tipos; this.esEdi = tipos.map((k) => k in EDI); this.tira = tipos.map((k) => !!UNI[k]?.arma); this.esCasa = tipos.map((k) => CASA.has(k));
+    this.junto = null;                               // (P, id) => ids: a quién más se elige con ése, si la facción lo pide (una legión). Ver mando/ley.js
     this.ids = new Set(); this.mira = -1; this.version = 0;
     this.grupos = Array.from({ length: 10 }, () => new Set());
   }
@@ -19,9 +20,10 @@ export class Seleccion {
   get n() { return this.ids.size; }
   edif(id) { return !!this.esEdi[this.P.tipo[id]]; }
   viva(id) { return id >= 0 && this.P.vivo[id] === 1 && this.P.bando[id] === this.bando; }
-  /** Se puede elegir: propia, viva y no metida adentro del Centro. */
-  propia(id) { return this.viva(id) && this.P.oficio?.[id] !== 3; }
-  pelea(id) { return !this.edif(id) && !SIN_PELEA.has(this.tipos[this.P.tipo[id]]); }
+  /** Se puede elegir: propia, viva y no metida adentro del Centro ni subida a una máquina. */
+  propia(id) { const o = this.P.oficio?.[id]; return this.viva(id) && o !== 3 && o !== 5; }
+  /** Entra en «toda la tropa»: tiene con qué tirar. */
+  pelea(id) { return this.tira[this.P.tipo[id]]; }
   obrera(id) { return this.tipos[this.P.tipo[id]] === 'obr'; }
 
   /** El edificio elegido (el primero, si hay varios iguales), o -1. */
@@ -32,9 +34,11 @@ export class Seleccion {
 
   /** Gente por un lado, edificios por el otro: si vienen mezclados manda la gente, y de los edificios quedan los que son como el primero. */
   _pura(lista) {
-    const v = [...lista].filter((id) => this.propia(id)), u = v.filter((id) => !this.edif(id)); if (u.length || !v.length) return u;
+    const v = this._con([...lista].filter((id) => this.propia(id))), u = v.filter((id) => !this.edif(id)); if (u.length || !v.length) return u;
     const t = this.P.tipo[v[0]]; return v.filter((id) => this.P.tipo[id] === t);
   }
+  /** Con los que van siempre juntos. */
+  _con(v) { if (!this.junto || !v.length) return v; const s = new Set(v); for (const id of v) for (const o of this.junto(this.P, id) ?? []) if (this.propia(o)) s.add(o); return [...s]; }
   /** ¿Se puede sumar a lo que ya está? */
   _pega(id) { const e = this.edificio; return !this.ids.size || (e < 0 ? !this.edif(id) : this.P.tipo[id] === this.P.tipo[e]); }
 
@@ -51,7 +55,7 @@ export class Seleccion {
 
   /** Mayús: si ya estaban todas, las saca; si falta alguna, las suma. */
   alterna(lista) {
-    const v = [...lista].filter((id) => this.propia(id)); if (!v.length) return 0;
+    const v = this._con([...lista].filter((id) => this.propia(id))); if (!v.length) return 0;
     return v.every((id) => this.ids.has(id)) ? -this.saca(v) : this.suma(v);
   }
 
@@ -75,6 +79,9 @@ export class Seleccion {
   libres() { const P = this.P; return P.oficio ? this._las((i) => this.obrera(i) && P.oficio[i] === 0 && !P.ord[i]) : []; }
   /** Los edificios propios de una clase, terminados. */
   deClase(k) { const t = this.tipos.indexOf(k); return this._las((i) => this.P.tipo[i] === t && !(this.P.obra?.[i] < 1)); }
+
+  /** Lo que hay que cuidar: los Centros y lo que valga lo mismo, terminados. */
+  casas() { return this._las((i) => this.esCasa[this.P.tipo[i]] && !(this.P.obra?.[i] < 1)); }
 
   /* grupos */
   guarda(n) { this.grupos[n] = new Set(this.ids); this.version++; return this.ids.size; }
@@ -121,5 +128,5 @@ export class Seleccion {
     const pelean = (g) => g.filter((i) => P.estado?.[i] === 2).length; return v.map((g) => ({ g, p: pelean(g) })).sort((a, b) => b.p - a.p || b.g.length - a.g.length || a.g[0] - b.g[0]).map((x) => x.g);
   }
   /** Todo el ejército propio (Inicio). Sin tropa, los Centros: es a donde se quiere volver al principio. */
-  ejercito() { const v = this._las((i) => this.pelea(i)); return v.length ? v : this.deClase('centro'); }
+  ejercito() { const v = this._las((i) => this.pelea(i)); return v.length ? v : this.casas(); }
 }

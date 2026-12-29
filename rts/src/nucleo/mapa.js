@@ -269,6 +269,7 @@ export function estepa(semilla = 1) {
     nombre: 'Estepa', medio: MEDIO, borde: BORDE, semilla, alto, pendiente,
     bases: [{ x: -BASE.x, z: 0 }, { x: BASE.x, z: 0 }],
     celda: CELDA, n, paso, arboles, rocas, casas, caminos, trigo, campos, pueblos,
+    lomas: [[-104, -166], [-98, 178], [104, -166], [98, 178]].map(([x, z]) => ({ x, z, r: 10 })),   // las cuatro de `llano`; `r`: a cuántos metros de la punta algo todavía está arriba, que justo en la punta no entra un edificio
     rollos, montes, vias, arroyo,
     pasos: [{ x: 0, z: 4, nombre: 'Campo abierto' }, { x: 0, z: -126, nombre: 'El salar' }, { x: cauceX(VADO), z: VADO, nombre: 'Vado del norte' }, { x: 0, z: 132, nombre: 'La estación' }, { x: viaX(NIVEL), z: NIVEL, nombre: 'Paso del sur' }],
     /** ¿Es de los llanos donde se construye? Ahí no va nada que un edificio tenga que pisar. */

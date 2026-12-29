@@ -49,10 +49,13 @@ const D = {
   nido: { pl: 'Nidos', t: 'N', hace: 'Frena infantería', mas: `Tira a ${EDI.nido.ran} m, también a las naves. Contra tanques no alcanza.` },
   canon: { pl: 'Cañones', t: 'K', hace: 'Frena tanques', mas: `Tira a ${EDI.canon.ran} m. A las naves no les pega.` },
   pueblo: { pl: 'Pueblos', hace: '', mas: '' },
+  // los de una sola facción: sin tecla ni foto, y en el juego de siempre no los nombra nadie. El nombre de cada una sale de su `propio.cosas`
+  age: { pl: 'Agentes', hace: '', mas: '' }, car: { pl: 'Cargueros', hace: '', mas: '' }, bar: { pl: 'Barcazas', f: 1, hace: '', mas: '' }, arp: { pl: 'Arponeras', f: 1, hace: '', mas: '' }, monte: { pl: 'Montes', hace: '', mas: '' }, cuba: { pl: 'Cubas', f: 1, hace: '', mas: '' },
+  campamento: { pl: 'Campamentos', hace: '', mas: '' }, colonia: { pl: 'Colonias', f: 1, hace: '', mas: '' }, templo: { pl: 'Templos', hace: '', mas: '' }, andamio: { pl: 'Andamios', hace: '', mas: '' }, aldea: { pl: 'Aldeas', f: 1, hace: '', mas: '' },
 };
 D.nav.mas = `Le tiran sólo ${lista([...Object.keys(UNI).filter((k) => UNI[k].aire), ...Object.keys(EDI).filter((k) => D[k] && EDI[k].aire)].map((k) => D[k].pl.toLowerCase()))}.`;
 /** Por índice de tipo: { clave, n, pl, f, foto, tecla, hace, mas, ...números de las tablas } */
-export const FICHA = TIPOS.map((k, t) => { const { t: tecla, ...d } = D[k]; return { clave: k, ...COSA[k], ...d, tecla, edif: t >= UNIDADES, dmg: Math.round(N.dmg[t]) }; });
+export const FICHA = TIPOS.map((k, t) => { const { t: tecla, ...d } = D[k]; return { clave: k, ...COSA[k], ...d, tecla, edif: N.edif[t] === 1, dmg: Math.round(N.dmg[t]) }; });
 /** Lo mismo, por clave, más las etapas y las mejoras. */
 export const POR = Object.fromEntries(FICHA.map((f) => [f.clave, f]));
 export const tipoDe = (k) => TIPOS.indexOf(k);
@@ -85,18 +88,21 @@ function abreCorto(et) {
 const TRAE = (60 * JUNTA.carga) / (JUNTA.carga / JUNTA.ritmo + 1 + 4 / UNI.obr.v);
 /** Con cuántos obreros conviene la Herramienta que sigue a tener `n`: cuando lo que cuesta vuelve en unos tres minutos la primera, y en un poco más las otras; de a cinco, que es una cuenta gruesa. Antes, esa plata rinde más en obreros. La computadora las hace con los mismos. */
 export const conHerr = (n) => { const $ = MEJORAS.herr.$[Math.min(n, MEJORAS.herr.$.length - 1)]; return Math.round((($.c ?? 0) + ($.h ?? 0) + ($.l ?? 0)) / (TRAE * HERR * (3 + 1.2 * n)) / 5) * 5; };
+/** Lo que esa facción encarga y no es de todas, o lo que le cambia de nombre: sale de su `propio.cosas`. `fac` se pasa sólo si se juega con las reglas de cada una. */
+export const cosaDe = (fac, k) => FACCIONES[fac]?.propio?.cosas?.[k];
 /** Cómo se llama un botón para este bando ahora: las mejoras y las etapas, por el nivel que sigue. */
-export function nombre(k, eco) {
-  if (k === 'etapa') return ETAPAS[Math.min(ETAPAS.length - 1, eco.et + 1)].n; const m = MEJORAS[k]; if (!m) return POR[k].n;
+export function nombre(k, eco, fac) {
+  const c = cosaDe(fac, k); if (c?.n) return c.n; if (k === 'etapa') return ETAPAS[Math.min(ETAPAS.length - 1, eco.et + 1)].n; const m = MEJORAS[k]; if (!m) return POR[k]?.n ?? k;
   return m.et.length > 1 ? `${m.n} ${Math.min(m.et.length, eco.mej[k] + 1)}` : m.n;
 }
 /** Lo que da, en una línea que entra en el botón, y lo que lo explica en el cartel. */
-export function da(k, eco) {
+export function da(k, eco, fac) {
+  const c = cosaDe(fac, k); if (c?.dice) return { hace: c.dice, mas: c.mas ?? '' };
   if (k === 'etapa') { const v = abre(eco.et + 1); return { hace: abreCorto(eco.et + 1), mas: v.length ? `${fuerzaDe(eco.et + 1) ? `Toda tu tropa pasa a pegar y aguantar ${pc(fuerzaDe(eco.et + 1))} más que al principio. ` : ''}Abre ${lista(v)}. El ${EDI.centro.n} pega más fuerte. Mientras tanto, ese ${EDI.centro.n} no saca obreros.` : '' }; }
   if (k === 'herr') return { hace: `Todos juntan ${pc(HERR)} más`, mas: `Cada obrero junta más rápido y carga más por viaje, también los que salgan después. Conviene desde unos ${conHerr(eco.mej?.herr ?? 0)} obreros: con menos, esa plata rinde más en gente.` };
   if (k === 'armas') return { hace: `Pega y aguanta ${pc(SUBE.armas)} más`, mas: 'Para toda la tropa, también la que ya está en el campo.' };
   if (k === 'serie') return { hace: `Tanque ${pc(1 - SUBE.serie.precio)} más barato`, mas: `Y sale en ${Math.round(UNI.tan.t * SUBE.serie.t)} s en vez de ${UNI.tan.t}. Vale también para los que ya esperan en la cola: vuelve la diferencia.` };
-  const f = POR[k], s = SACA[k]?.filter((x) => UNI[x] && x !== 'obr') ?? []; let mas = f.mas; if (s.length) mas = `De acá sale: ${lista(s.map((x) => baja(UNI[x].n)))}.`; if (k === 'vivienda' && eco.techo) mas += ` Tu tope es ${eco.techo}${eco.techo < TECHO ? `; con ${letras(CENTROS.tope)} ${D.centro.pl}, ${TECHO}` : ''}.`; if (k === 'arsenal') mas = `Hace ${lista(SACA.arsenal.map((x) => MEJORAS[x].n))}.`; return { hace: f.hace, mas };
+  const f = POR[k], s = SACA[k]?.filter((x) => UNI[x] && x !== 'obr') ?? []; let mas = f?.mas ?? ''; if (s.length && !fac) mas = `De acá sale: ${lista(s.map((x) => baja(UNI[x].n)))}.`; if (k === 'vivienda' && eco.techo) mas += ` Tu tope es ${eco.techo}${eco.techo < TECHO ? `; con ${letras(CENTROS.tope)} ${D.centro.pl}, ${TECHO}` : ''}.`; if (k === 'arsenal') mas = `Hace ${lista(SACA.arsenal.map((x) => MEJORAS[x].n))}.`; return { hace: f?.hace ?? '', mas };
 }
 /** Con qué se voltea eso que no se mueve: de lo que se puede tener en las dos primeras etapas, lo que le pega en serio. */
 export const voltean = (a) => Object.keys(UNI).filter((k) => UNI[k].et <= 2 && pega(k, a) > 0 && !FLOJO(k, a)).sort((x, y) => pega(y, a) - pega(x, a));

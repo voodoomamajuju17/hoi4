@@ -1,6 +1,6 @@
 # Magallanes desde arriba
 
-Juego de estrategia en tiempo real para el navegador, en el mundo de Magallanes 2100. Convive con el shooter (`../shooter`): son dos juegos distintos.
+Juego de estrategia en tiempo real para PC, con mouse y teclado, que corre en el navegador, en el mundo de Magallanes 2100. Convive con el shooter (`../shooter`): son dos juegos distintos.
 
 Se juega **una partida entera** contra la computadora, con cualquiera de las diez facciones de Magallanes contra cualquiera de las otras nueve, en la Estepa: arrancás con un Centro y seis obreros, juntás comida, chatarra y litio, levantás la base, pasás de etapa (Campamento, Villa, Ciudad, Meganación), tomás los pueblos del medio y sacás tropa, tanques, artillería y naves. Hay pocas unidades a la vez y cada tanque cuesta. Gana el que deja al otro sin Centros o el que aguanta los cinco pueblos. Dura alrededor de media hora. Por ahora las diez juegan con las mismas reglas: cambia cómo se ven, cómo hablan y cómo suenan.
 
@@ -28,7 +28,7 @@ Clic o caja para elegir; clic derecho para mover, atacar, juntar, levantar o rep
 
 - **La base**: **B** construir (cada edificio tiene su letra), **C** el Centro, **O** o el punto el próximo obrero sin trabajo, **Z** la campana (todos a resguardo). Con un edificio elegido, clic derecho pone a dónde va lo que sale; sobre un campo, los obreros nuevos van derecho a juntar.
 - **La tropa**: **Q** toda menos la que está de guardia (dos veces, toda), **Inicio** va a donde está, de a un grupo, **A** y clic para avanzar peleando, **S** para, **G** se planta en el lugar, **X** se dispersa, clic derecho arrastrando forma en línea, Mayús suma a la cola. **W** (o «+ Grupo») hace un grupo con lo elegido; el número lo elige, Mayús + número le suma y Ctrl + número lo arma de nuevo.
-- **En un teléfono o una tableta** se juega tocando: a los tuyos y después a dónde van. Un dedo mueve el campo, dos lo acercan, y «Varios» encierra con el dedo. La velocidad se cambia en el menú.
+- **Es para PC, con mouse y teclado.** En un teléfono lo dice al entrar y deja seguir igual, tocando, pero no está pensado para eso.
 - **Espacio** lleva al último aviso, **P** pausa, **F2** y **F3** cambian la velocidad. **F1** muestra todas las teclas.
 
 ## Guardar y volver a ver
@@ -53,6 +53,9 @@ node tools/repite.mjs partida.txt --reglas ../viejo/rts    # una de otra versió
 node pruebas/todas.mjs                       # el núcleo y el mando: unos ocho minutos
 node pruebas/todas.mjs obreros pueblos       # sólo algunas
 node pruebas/facciones.mjs                   # las diez facciones, y qué le falta hacer a cada una
+node pruebas/propio/viejas.mjs todas         # 37 partidas enteras dan lo mismo que antes, minuto a minuto: después de tocar `src/nucleo` sin querer cambiar el juego. Unos cuatro minutos; con `--parte 1/2` y `2/2` se reparten en dos procesos
+node pruebas/propio/pantalla.mjs --medidas    # la pantalla del verbo propio, con una facción de mentira, en cuatro medidas de 1280×720 a 2560×1440; sin nada, sólo 1280×720 (así va en todas.mjs); con `--rapida`, sólo lo de node
+NODE_PATH=$(npm root -g) node pruebas/propio/igual.cjs A B   # dos juegos armados, el de antes y el de ahora: sin `?propio=1`, los mismos textos, botones, lugares y teclas
 node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas    # juega dist/ entero con mouse y teclado y saca capturas; necesita Playwright
 NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas --en=/tmp/armado        # lo mismo, sobre otro armado: el de `node tools/build.mjs --en /tmp/armado`
 NODE_PATH=$(npm root -g) node pruebas/clic.cjs        # el clic justo sobre cada unidad y edificio, propio y enemigo, con la cámara a varias distancias. También con una carpeta armada y `--cruce=`

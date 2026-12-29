@@ -1,0 +1,32 @@
+/*
+ * Lo de mando/propio.js: el botón de la W, el contador, los malos momentos y los precios que se tocan en el campo. Sólo con las reglas de cada facción (`.conley`).
+ * Es para PC: nada de acá tiene medidas para los dedos. Los colores son los de siempre: verde lo propio, rojo lo ajeno, ámbar lo que hay que mirar.
+ */
+/* pegado arriba de los botones de la derecha, del mismo ancho y siempre en el mismo lugar, haya lo que haya elegido; el de la W, contra el borde. Con tres al lado, los cuatro son de una celda */
+.hud .verbo{position:absolute;right:0;bottom:12.35rem;display:grid;grid-auto-flow:column;grid-auto-columns:4.76rem;gap:.35rem;padding:.45rem}
+.verbo button{position:relative;display:grid;justify-items:center;align-content:end;gap:.24rem;height:5.2rem;background:var(--pan2);padding:.3rem .1rem .45rem;color:var(--lit2);overflow:hidden}.verbo .grande{grid-column:span 2}.verbo.cuatro .grande{grid-column:auto}
+.verbo .ic{width:1.8rem;height:1.8rem}.verbo .grande .ic{width:2.3rem;height:2.3rem}.verbo span{font:600 1.02rem/1 var(--fc);color:var(--ink);white-space:nowrap}.verbo .grande span{font-size:1.3rem;font-weight:700}.verbo:not(.cuatro) .grande small{font-size:1rem}
+.verbo.cuatro .grande .ic{width:1.4rem;height:1.4rem}.verbo .otro:has(small:not(:empty)){gap:.18rem;padding-bottom:.35rem}.verbo .otro:has(small:not(:empty)) .ic{width:1.15rem;height:1.15rem}.verbo.cuatro .tarda:first-child .ic{display:none}.verbo.cuatro .grande span{font-size:1.12rem}
+.hud .verbo kbd{position:absolute;top:.22rem;right:.22rem;padding:.16rem .28rem;font-size:.92rem;background:none;color:var(--ink)}.hud .verbo .otro kbd{font-size:.8rem}
+.verbo small{font:600 .92rem/1 var(--fc);color:var(--ambar);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}.verbo .otro small{font-size:.86rem}.verbo small:empty{display:none}.verbo .tarda small{font-size:1.35rem;font-weight:700}
+.verbo .grande{box-shadow:inset 0 -.2rem 0 var(--lit)}.verbo button:hover{background:var(--pan3)}.verbo button:active{background:var(--lit)}.hud .verbo button:active :is(.ic,span,kbd,small){color:#0f1a08}
+.verbo [aria-disabled=true]{box-shadow:none}.verbo [aria-disabled=true] :is(.ic,span,kbd){opacity:.42}.verbo [aria-pressed=true]{background:#ffab52;box-shadow:none}.hud .verbo [aria-pressed=true] :is(.ic,span,kbd,small){color:#241300;opacity:1}
+.anillo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(140,255,74,.38) calc(var(--f,0)*100%),transparent 0)}
+/* el contador: uno solo, al lado de la gente. La barra de arriba se aprieta un poco para que entre a 1280; el del otro va colgado del costado, con su nombre */
+.rec.suya{min-width:0;white-space:nowrap;display:grid;grid-template-columns:auto auto;gap:.1rem .35rem;align-content:center}.rec.suya .ic{width:1.5rem;height:1.5rem;color:var(--lit);grid-row:1/3}.rec.suya small{grid-column:2}.rec.suya small{margin:0;padding:0;background:none;color:var(--ambar);font-size:1rem;text-align:left}.rec.suya small:empty{display:none}.rec.suya:has(small:not(:empty)) b{font-size:1.2rem;line-height:1}
+.rec.suya.mal b,.delotro.mal b{color:var(--mal)}.conley .cuenta>*{padding-inline:.5rem}.conley .rec:not(.suya,.gente){min-width:5.6rem}.conley .rec:not(.suya) small{margin-left:auto}
+.hud.conley[data-modo=base]{--medio:max(50%,54.9rem)}.hud.conley[data-modo=base] .arriba{grid-template-columns:10.6rem auto 10.6rem}
+.hud.conley[data-juego=repite] .costado{top:6.4rem}
+.costado>.delotro{justify-self:start;display:flex;align-items:center;gap:.4rem;padding:.35rem .8rem;--c:.35rem;font:600 1.05rem/1 var(--fc);color:#ff9a84;pointer-events:auto;font-variant-numeric:tabular-nums}.delotro .ic{width:1.15rem;height:1.15rem}.delotro b{font-size:1.2rem;color:var(--ink)}.delotro small{font-size:1rem;color:var(--ambar)}.delotro small:empty{display:none}
+/* los malos momentos, de los dos: primero los de uno */
+.males{display:grid;gap:.3rem}.males:empty{display:none}
+.malo{display:flex;align-items:center;gap:.8rem;padding:.5rem .8rem .5rem 1rem;background:rgba(74,23,14,.94);color:#ffd9d0;box-shadow:inset .3rem 0 0 var(--mal);text-align:left;font-size:1.05rem;line-height:1.2}.malo.suyo{background:rgba(19,27,15,.94);color:var(--lit2);box-shadow:inset .3rem 0 0 var(--lit)}
+.malo b{flex:none;margin-left:auto;font:700 1.35rem/1 var(--fc);font-variant-numeric:tabular-nums}.malo:hover{filter:brightness(1.25)}
+/* lo que se toca en el campo */
+.precios{position:absolute;inset:0;overflow:hidden}.precio{position:absolute;left:0;top:0;display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem .4rem;background:var(--pan2);box-shadow:inset 0 -.18rem 0 var(--lit),0 .1rem .5rem rgba(0,0,0,.5);font:600 1.08rem/1 var(--fc);white-space:nowrap}
+.precio .cos{height:auto}.precio:hover{background:var(--pan3)}.precio[aria-disabled=true]{opacity:.62;box-shadow:inset 0 -.18rem 0 var(--dim)}.hud:not([data-estado=juego]) .precios,.apunta .precios{display:none}
+.hud .modo[data-q=propio] b{color:var(--lit)}.conley:has(.modo[data-q=propio]:not([hidden])) :is(.elegido,.grupos){display:none}.conley .carta kbd:empty{display:none}
+/* con más de lo de siempre para encargar, van en dos renglones: a 1280 no entran uno al lado del otro */
+.conley .cartas:not(.cinco):has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,10.8rem))}.conley .elegido:has(.trueque) .cartas:has(>:nth-child(3)){grid-template-columns:8.5rem 11.4rem;grid-auto-flow:row}
+/* el inicio, sólo con el modo escondido abierto */
+.tarjeta-fac{font-size:1.02rem;color:var(--ink)}.tarjeta-fac ol{display:grid;gap:.25rem;padding-left:1.3rem}.tarjeta-fac li::marker{color:var(--lit);font-weight:700}

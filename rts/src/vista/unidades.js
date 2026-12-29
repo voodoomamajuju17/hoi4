@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TIPOS as TODOS, UNIDADES, LADO } from '../nucleo/datos.js';
+import { TIPOS as TODOS, F as FT, LADO } from '../nucleo/datos.js';
 import { COLORES, RELOJ, TIPOS, materiales } from './modelos.js';
 
 /**
@@ -117,7 +117,7 @@ export class Unidades {
     if (e.q === 'tiro') { if (e.de >= 0 && this.tiro[e.de] > 0.15) this.pide[e.de] = 1; }
     else if (e.q === 'golpea') this._acorde(e.id);
     else if (e.q === 'muere') {
-      if ((typeof e.tipo === 'number' ? e.tipo : TODOS.indexOf(e.tipo)) >= UNIDADES) return;
+      if (FT.edif[typeof e.tipo === 'number' ? e.tipo : TODOS.indexOf(e.tipo)]) return; if (e.propio) { this.esta[e.id] = 0; return; }   // la sacó su dueño: se va sin caerse
       const P = this.P, d = e.por >= 0 ? { x: P.x[e.por], z: P.z[e.por], fuerte: FUERTE.has(TODOS[P.tipo[e.por]]) } : { fuerte: azar(e.id) < 0.3 };
       if (this.esta[e.id]) this.mata[e.id] = d; else { const r = this.restos.findLast?.((q) => q.id === e.id); if (r && r.t < 0.12) this._cae(r, d); }
     }
@@ -130,7 +130,7 @@ export class Unidades {
     for (let i = 0; i < max(N, this.ultimo ?? 0); i++) {
       if (!P.vivo[i]) { if (this.esta[i]) this._muere(i); continue; }
       const l = this.lotes[P.bando[i]]?.[P.tipo[i]]; if (!l) { if (this.esta[i]) this._muere(i); continue; }     // un edificio, o un número que pasó de una unidad a un edificio
-      if (P.tipo[i] === OBR && P.oficio?.[i] === 3) { this.esta[i] = 0; continue; }                               // adentro del Centro: se va sin caerse, y al salir aparece de nuevo
+      if ((P.tipo[i] === OBR && P.oficio?.[i] === 3) || P.oficio?.[i] === 5) { this.esta[i] = 0; continue; }     // adentro del Centro, o subido a algo: se va sin caerse, y al salir aparece de nuevo
       // el número se puede reusar: si de golpe es otra, la anterior cayó
       if (this.esta[i] && (this.lote[i] !== l || abs(P.px[i] - this.x[i]) + abs(P.pz[i] - this.z[i]) > 14)) this._muere(i);
       if (!this.esta[i]) this._nace(i, l);
@@ -312,14 +312,14 @@ export class Unidades {
 
   /* ------------------------------------------------------------------ para efectos y barras */
   /** Altura de los pies (o de la panza, si vuela), en el mundo. */
-  altura(i) { if (this.P.tipo[i] >= UNIDADES) return this.mapa.alto(this.P.x[i], this.P.z[i]); return this.esta[i] ? this.y[i] : this.mapa.alto(this.P.x[i], this.P.z[i]) + (TIPOS[this.P.tipo[i]] === 'nav' ? VUELO : 0); }
+  altura(i) { if (FT.edif[this.P.tipo[i]]) return this.mapa.alto(this.P.x[i], this.P.z[i]); return this.esta[i] ? this.y[i] : this.mapa.alto(this.P.x[i], this.P.z[i]) + (TIPOS[this.P.tipo[i]] === 'nav' ? VUELO : 0); }
   /** Alto de lo que se dibuja, en metros: para poner la barra de vida encima. */
-  alto(i) { if (this.P.tipo[i] >= UNIDADES) return this.edificios?.alto?.(i) ?? 5; const l = this.lote[i] ?? this.lotes[this.P.bando[i]]?.[this.P.tipo[i]]; return l ? l.m.caja[1][1] * l.esc : 2; }
+  alto(i) { if (FT.edif[this.P.tipo[i]]) return this.edificios?.alto?.(i) ?? 5; const l = this.lote[i] ?? this.lotes[this.P.bando[i]]?.[this.P.tipo[i]]; return l ? l.m.caja[1][1] * l.esc : this.gris?.alto(i) ?? 2; }
 
   /** Punta del arma, en el mundo. Vale también para el que acaba de caer. */
   boca(i, v) {
-    const P = this.P; if (P.tipo[i] >= UNIDADES) return this.edificios?.boca?.(i, v) ?? v.set(P.x[i], this.mapa.alto(P.x[i], P.z[i]) + this.alto(i) * 0.8, P.z[i]);
-    if (!this.esta[i]) { const l = this.lotes[P.bando[i]]?.[P.tipo[i]]; if (!l) return v.set(P.x[i], this.mapa.alto(P.x[i], P.z[i]) + 1.8, P.z[i]); if (P.vivo[i]) this._nace(i, l); }
+    const P = this.P; if (FT.edif[P.tipo[i]]) return this.edificios?.boca?.(i, v) ?? v.set(P.x[i], this.mapa.alto(P.x[i], P.z[i]) + this.alto(i) * 0.8, P.z[i]);
+    if (!this.esta[i]) { const l = this.lotes[P.bando[i]]?.[P.tipo[i]]; if (!l) return this.gris?.boca(i, v) ?? v.set(P.x[i], this.mapa.alto(P.x[i], P.z[i]) + 1.8, P.z[i]); if (P.vivo[i]) this._nace(i, l); }
     const l = this.lote[i] ?? this.lotes[P.bando[i]][P.tipo[i]], m = l.m; let x, y, z; if (l.inf && !m.boca) return v.set(this.x[i], this.y[i] + 1.8, this.z[i]);
     if (l.inf) {
       const c = m.clips[azar(i * 3 + 1) < 0.45 && this.quieta[i] > 1.3 ? 'rodilla' : 'apunta'], D = m.D, o = (c.i * m.huesos + m.arma) * 8, [a, b, d] = m.boca, q0 = D[o], q1 = D[o + 1], q2 = D[o + 2], w = D[o + 3];

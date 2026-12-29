@@ -8,7 +8,7 @@
  * `camara.actualiza` va antes que `fx.actualiza`: el recorte de lo que no se ve usa la cámara ya puesta.
  */
 import * as THREE from 'three';
-import { TIPOS, UNIDADES, PROYECTIL } from '../nucleo/datos.js';
+import { TIPOS, F, PROYECTIL } from '../nucleo/datos.js';
 import { atlas, ruido, cifras, C } from './fx/texturas.js';
 import { Humo, Fuego, Trazas, Estelas, Pedazos, Suelo, Numeros, MARCA } from './fx/capas.js';
 import { deQuien } from './fx/bandos.js';
@@ -29,6 +29,7 @@ const CUERPO = {
   obr: { alto: 1.2, boca: 1.4 },
   bes: { veh: 1, ma: 2.6, ml: 4.4, alto: 2.6, boca: 3.2, tam: 1.7, huella: MARCA.oruga },
 };
+CUERPO.age = CUERPO.car = CUERPO.exp; CUERPO.bar = CUERPO.arp = CUERPO.tan;   // los de una sola facción, prestado hasta que tengan lo suyo
 /** Un edificio que tira y nadie sabe de dónde: un poco más arriba de la mitad. */
 const MURO = { edif: 1, veh: 1, ml: 1.2, alto: 4, boca: 4.5 };
 const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon' }, POR_BALA = { bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
@@ -78,7 +79,7 @@ export class Efectos {
     if (!(Math.abs(v.x - e.x0) + Math.abs(v.z - e.z0) < 14)) { const d = Math.hypot(e.x1 - e.x0, e.z1 - e.z0) || 1, l = cu.veh ? cu.ml * 1.25 : 0.7; v.set(e.x0 + (e.x1 - e.x0) / d * l, g0 + cu.boca, e.z0 + (e.z1 - e.z0) / d * l); }
     const x0 = v.x, y0 = v.y, z0 = v.z, ta = e.a >= 0 ? this._tipo(e.a) : null; let blanco = ta ? CUERPO[ta] : null, X1 = e.x1, Z1 = e.z1, y1 = (blanco?.aire ? this.unidades?.altura?.(e.a) ?? g1 + 13 : g1) + (blanco ? blanco.alto * 0.75 : 0.1);
     // a un edificio se le pega en la pared que mira al que tira, y lo que cae en arco le entra por el techo
-    if (ta && this.P.tipo[e.a] >= UNIDADES) { const curvo = arma === 'obus' && tipo !== 'centro', b = (blanco = this._pared(e.a, curvo ? this.P.x[e.a] : x0, curvo ? this.P.z[e.a] : z0)); X1 = b.x; Z1 = b.z; y1 = g1 + Math.min(b.alto * (b.nx || b.nz ? az(0.2, 0.6) : 0.75), 9); }
+    if (ta && F.edif[this.P.tipo[e.a]]) { const curvo = arma === 'obus' && tipo !== 'centro', b = (blanco = this._pared(e.a, curvo ? this.P.x[e.a] : x0, curvo ? this.P.z[e.a] : z0)); X1 = b.x; Z1 = b.z; y1 = g1 + Math.min(b.alto * (b.nx || b.nz ? az(0.2, 0.6) : 0.75), 9); }
     const dx = X1 - x0, dy = y1 - y0, dz = Z1 - z0, D = Math.hypot(dx, dy, dz) || 1, ux = dx / D, uy = dy / D, uz = dz / D, col = this._color(this.P?.bando?.[e.de] ?? 0);
     // el golpe se ve cuando entra el daño: el núcleo cuenta el vuelo de centro a centro
     const T = e.vuela > 0 ? Math.max(0.03, e.vuela) : Math.max(0.03, Math.hypot(e.x1 - e.x0, e.z1 - e.z0) / (PROYECTIL[e.arma]?.v ?? 200));
@@ -205,7 +206,7 @@ export class Efectos {
 
   /* ---------- muertes ---------- */
   _muere(e) {
-    if (this._indice(e.tipo) >= UNIDADES) { this.hx[e.id] = NaN; return this._derrumbe(e); }
+    if (F.edif[this._indice(e.tipo)]) { this.hx[e.id] = NaN; return this._derrumbe(e); } if (e.propio) { this.hx[e.id] = NaN; return; }   // la sacó su dueño: ni explota ni deja cuerpo
     const tipo = TIPOS[e.tipo] ?? e.tipo, cu = CUERPO[tipo] ?? CUERPO.fus, g = this.mapa.alto(e.x, e.z), ve = this.enCuadro(e.x, g + 1, e.z, 0.35); this.hx[e.id] = NaN;
     if (!cu.veh) {
       if (!ve) return;
@@ -267,7 +268,8 @@ export class Efectos {
     const { vivo, tipo, x: X, z: Z, vel, giro, hp, hpMax } = P, t = this.t, n = P.tope ?? vivo.length;
     for (let i = 0; i < n; i++) {
       if (!vivo[i]) { this.hx[i] = NaN; continue; }
-      if (tipo[i] >= UNIDADES) { if (hp && !this.edificios?.humea) this._herido(i, dt); continue; }
+      if (this.P.oficio?.[i] === 5) { this.hx[i] = NaN; continue; }   // subido a algo
+      if (F.edif[tipo[i]]) { if (hp && !this.edificios?.humea) this._herido(i, dt); continue; }
       const cu = CUERPO[TIPOS[tipo[i]]]; if (!cu?.veh || cu.aire) continue;
       const x = X[i], z = Z[i], dx = x - this.hx[i], dz = z - this.hz[i], d2 = dx * dx + dz * dz;
       if (!(d2 < 200)) { this.hx[i] = x; this.hz[i] = z; }                      // recién aparecida

@@ -1,0 +1,35 @@
+/**
+ * Lo propio de las facciones en el campo. main.js arma uno por partida, sólo con `P.conLey`, y lo llama desde adentro de `Marcas.actualiza`, que es cuando se puede pintar en el suelo.
+ * Lo común a las diez está acá: lo gris, el fantasma de lo que se apunta, el círculo de la casa del otro mientras hace falta, y el gris de lo que está quieto, tapado o mudo. Lo de cada una, en su `Vista` (piezas.js).
+ */
+import { F } from '../../nucleo/datos.js';
+import { CIRCULO, CIRCULO_DE } from '../../nucleo/propio/reglas.js';
+import { VISTAS } from './index.js';
+import { Piezas } from './piezas.js';
+import { Gris } from './gris.js';
+
+const ANCHO = 3, RADIO = 3;                            // metros del trazo y del lugar que se apunta, si el verbo no dice
+
+export class Propias {
+  constructor({ motor, P, mapa, yo, modelos, marcas, edificios, unidades }) {
+    Object.assign(this, { P, yo, edificios }); this.piezas = new Piezas(marcas, P, mapa); this.gris = new Gris({ motor, P, mapa, unidades, edificios }); this.apunta = null;
+    this.v = P.bandos.map(({ fac }, b) => (Object.hasOwn(VISTAS, fac) ? new VISTAS[fac]({ motor, P, mapa, yo, b, modelos, piezas: this.piezas }) : null));
+  }
+  evento(e) { for (const v of this.v) v?.evento(e); }
+  /** Lo que se está apuntando: el verbo, la orden como va a salir, por qué no se puede y si la línea todavía no llega a serlo. Con null, nada. */
+  fantasma(V, o, no = '', corta = false) { if (V && o) { this.apunta = { V, o, no, corta }; return; } if (!this.apunta) return; this.apunta = null; this.v[this.yo]?.fantasma(null, ''); if (this.conEdi) { this.conEdi = false; this.edificios?.fantasma(null); } }
+  /** `obra`: el edificio que se está por poner, si hay uno. */
+  actualiza(alfa, dt, camara, obra = null) {
+    const p = this.piezas, a = this.apunta; p.empieza(alfa); this.gris.actualiza(alfa); this._apagados();
+    const R = obra ? CIRCULO_DE[obra.tipo] ?? CIRCULO : a ? a.V.circulo : 0, B = this.P.mapa.bases[1 - Math.max(0, this.yo)]; this.cerca = R; if (R) p.circulo(B.x, B.z, R, { color: 'suyo', grosor: 0.45, raya: 7, a: 0.85 });
+    for (const v of this.v) v?.actualiza(alfa, dt, camara); if (a && this.v[this.yo]?.fantasma(a.o, a.no) !== true) this._apuntado(a);
+  }
+  _apuntado({ V, o, no, corta }) {
+    const p = this.piezas, color = no ? 'suyo' : 'mio'; if (V.tipo) { this.conEdi = true; return this.edificios?.fantasma({ tipo: V.tipo, bando: this.yo, x: o.x, z: o.z, no }); }
+    if (V.forma !== 'linea') return p.circulo(o.x, o.z, V.radio ?? RADIO, { color, grosor: 0.22 }); if (corta) return p.circulo(o.x, o.z, (V.ancho || ANCHO) / 2, { color, grosor: 0.22 });
+    p.camino([[o.x, o.z], [o.x2, o.z2]], { ancho: V.ancho ?? ANCHO, color });
+  }
+  /** En gris, lo que ahora no anda: la gente que casi no se mueve o no tira, y el edificio cerrado, desalojado o tapado. */
+  _apagados() { const P = this.P; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && (F.edif[P.tipo[i]] ? P.parado[i] & 7 : !P.fuera[i] && (P.freno[i] < 0.35 || (P.mudo[i] && F.arma[P.tipo[i]])))) this.piezas.aro(i); }
+  suelta() { for (const v of this.v) v?.suelta(); this.fantasma(null); this.gris.suelta(); }
+}

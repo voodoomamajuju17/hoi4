@@ -5,6 +5,8 @@
 import { CRECE, DEFENSAS, DOMINIO, TRUEQUE, JUNTA, REFUGIO, OBRA, F } from '../nucleo/datos.js';
 import { alBorde } from '../nucleo/edificios.js';
 import { provecho, calma, arregla } from '../nucleo/obreros.js';
+import { TREGUA } from '../nucleo/propio/reglas.js';
+import { FACCIONES } from '../facciones/index.js';
 import { di } from './dedos.js';
 import { FLOJO, voltean, FICHA, RECURSO, num, lista, mmss, plu, contadas, letras, pc, RINDEN, FLOJOS, POR, UNI, EDI, ETAPAS, MEJORAS, ALCE, PUEBLO, TECHO, CENTROS, TIPOS, UNIDADES } from './fichas.js';
 
@@ -34,7 +36,7 @@ export function cuando(P, b, v) {
 }
 
 /** Etapa desde la que se puede `k` (con las mejoras, el nivel que sigue). */
-export const etapaDe = (k, eco) => UNI[k]?.et ?? EDI[k]?.et ?? MEJORAS[k]?.et[Math.min(eco.mej[k] ?? 0, MEJORAS[k].et.length - 1)] ?? 0;
+export const etapaDe = (k, eco) => { const et = UNI[k]?.et ?? EDI[k]?.et ?? MEJORAS[k]?.et[Math.min(eco.mej[k] ?? 0, MEJORAS[k].et.length - 1)] ?? 0; return et < 9 ? et : 0; };   // 9: es de alguna facción, y desde cuándo lo dice su ley
 
 /** Los que no entraron en el campo al que se los mandó: siguen con lo suyo, y si nadie lo dice parece que la orden se perdió. */
 export const sobraron = (van, quedan) => `${van === 1 ? 'Entró uno' : `Entraron ${van}`}: ${quedan === 1 ? 'el otro no tiene' : `los otros ${quedan} no tienen`} lugar ahí`;
@@ -47,14 +49,17 @@ export const alTope = (eco) => `Ya no entra más gente: tu tope es ${eco.techo}$
 export function espera(P, b, k) { for (const e of P.edis[b]) { const n = (P.cola[e] ?? []).findIndex((q) => q.k === k); if (n >= 0) return !P.cola[e][n].va; } return false; }
 /** Queda algún lugar, pero no los que ocupa ése. */
 const entraJusto = (k, eco) => UNI[k]?.pob > 1 && eco.cupo > eco.pob;
-/** Una clave del núcleo, en palabras. `d`: { q, k, falta, eco, salida, espera }, lo que se sepa: qué orden era, de qué cosa, cuánto faltaba, si el campo está lleno o no hay dónde descargar, qué hacer (`masCampo`, `paraJuntar`) y, si ya estaba encargado, por qué no arrancó (`espera`). */
-export function frasea(no, { q, k, falta, eco, salida, espera } = {}) {
+/** Cómo le dice esa facción a ese «no», si le cambia las palabras: `propio.no`. `{n}` son los segundos que faltan. */
+const suNo = (fac, no, en) => FACCIONES[fac]?.propio?.no?.[no]?.replace('{n}', Math.max(1, Math.ceil(en || 0)));
+/** Una clave del núcleo, en palabras. `d`: { q, k, falta, eco, salida, espera }, lo que se sepa: qué orden era, de qué cosa, cuánto faltaba, si el campo está lleno o no hay dónde descargar, qué hacer (`masCampo`, `paraJuntar`) y, si ya estaba encargado, por qué no arrancó (`espera`). Con las reglas de cada facción, además, `fac`, en cuántos segundos se va a poder (`en`) y desde qué etapa (`et`). */
+export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, et } = {}) {
+  const suya = fac && suNo(fac, no, en); if (suya) return suya;
   if (q === 'juntar') return no === 'lejos' ? salida || `No hay dónde descargar cerca: levantá un ${EDI.deposito.n} al lado` : no === 'ocupado' ? `Ese campo está completo${salida ? '. ' + salida : ''}` : 'Ahí no queda nada para juntar';
   if (q === 'ayudar') return no === 'h' ? 'Falta chatarra para reparar' : 'Ya está entero'; if (q === 'demoler' && no === 'unico') return `Es tu único ${EDI.centro.n}`; if ((q === 'campana' || q === 'trueque') && no === 'nada') return `Hace falta un ${EDI.centro.n}`;
   switch (no) {
     case '': return '';
     case 'c': case 'h': case 'l': return falta?.length ? plata(falta) + trueca(falta, eco?.r) : `Falta ${RECURSO[no]}`;
-    case 'etapa': return k && etapaDe(k, eco) ? `Falta la etapa ${ETAPAS[etapaDe(k, eco)].n}` : 'Falta pasar de etapa';
+    case 'etapa': et ??= k && etapaDe(k, eco); return et ? `Falta la etapa ${ETAPAS[et].n}` : 'Falta pasar de etapa';
     case 'cupo': return eco && eco.cupo >= eco.techo ? alTope(eco) : entraJusto(k, eco) ? `No hay lugar: ${POR[k].f ? 'la' : 'el'} ${POR[k].n} ocupa ${UNI[k].pob} y ${eco.cupo - eco.pob === 1 ? 'queda' : 'quedan'} ${eco.cupo - eco.pob}. Levantá una ${EDI.vivienda.n}` : `No hay lugar: levantá una ${EDI.vivienda.n}`;
     case 'cola': return 'La cola está llena';
     case 'ya': return espera ? 'Ya está pago: arranca cuando termine lo que tiene adelante en la cola' : k === 'etapa' ? 'Ya están pasando de etapa' : 'Ya se está haciendo';
@@ -69,7 +74,13 @@ export function frasea(no, { q, k, falta, eco, salida, espera } = {}) {
     case 'campo': return 'Taparía un campo: ponelo al lado';
     case 'tapa': return 'Dejaría a alguien sin salida: correlo un poco';
     case 'tope': return `Acá ya no van más defensas: son ${DEFENSAS.casa} en la base y ${DEFENSAS.pueblo} al lado de cada pueblo tuyo`;
-    default: return 'Ahora no se puede';
+    case 'tregua': return `Hasta las ${mmss(TREGUA)} no se tira`;
+    case 'circulo': return 'Está muy cerca de su base';
+    case 'tiros': return 'Le están tirando: ahora no';
+    case 'espera': return en > 0 ? `En ${Math.ceil(en)} s` : 'Todavía no';
+    case 'quienes': return 'Nadie de los elegidos sabe hacer eso';
+    case 'manda': return 'Ahora no te hacen caso';
+    default: return q === 'propio' ? 'Ahí no se puede' : 'Ahora no se puede';
   }
 }
 /**
@@ -77,11 +88,11 @@ export function frasea(no, { q, k, falta, eco, salida, espera } = {}) {
  * Primero lo que no depende de esperar (ya está, falta la etapa), después la plata, al final el lugar: es el orden en que conviene resolverlo.
  */
 export function traba(P, b, o) {
-  const eco = P.eco[b], k = o.q === 'construir' ? o.tipo : o.k; let no = P.puede(b, o); if (LUGAR.has(no) && o.x == null) no = '';
-  const v = no === 'maximo' ? [] : faltan(eco.r, P.cuesta(b, k)), falta = Object.fromEntries(v), arma = (clave, corto, largo = corto) => ({ clave, corto, largo, falta }), en = no === 'ya' && espera(P, b, k);
+  const eco = P.eco[b], k = o.q === 'construir' ? o.tipo : o.k; let no = P.puede(b, o); const en_ = P.noEn, fac = P.conLey ? P.bandos[b].fac : undefined, et = P.conLey ? P.ley[b].cosa(P, b, k)?.et ?? 0 : etapaDe(k, eco); if (LUGAR.has(no) && o.x == null) no = ''; if (no && fac && suNo(fac, no, en_)) { const t = suNo(fac, no, en_); return { clave: no, corto: t, largo: t, falta: {} }; }
+  const v = no === 'maximo' ? [] : faltan(eco.r, P.cuesta(b, k, o.edif >= 0 ? { e: o.edif } : undefined)), falta = Object.fromEntries(v), arma = (clave, corto, largo = corto) => ({ clave, corto, largo, falta }), en = no === 'ya' && espera(P, b, k);
   if (no === 'maximo' || no === 'ya' || no === 'unico' || no === 'cola') return arma(no, no === 'ya' ? (en ? 'Pagado, en la cola' : 'Ya está en marcha') : no === 'unico' ? 'Hay una sola' : no === 'maximo' && k === 'centro' ? `Ya tenés ${letras(CENTROS.tope)}` : frasea(no, { k }), frasea(no, { k, espera: en }));
-  if (etapaDe(k, eco) > eco.et || no === 'etapa') return arma('etapa', frasea('etapa', { k, eco }), frasea('etapa', { k, eco }) + `. Se pasa en el ${EDI.centro.n}.`);
-  if (v.length) { const c = cuando(P, b, v); return arma('plata', plata(v.slice(0, 1)), plata(v) + (trueca(v, eco.r) || (c && `. ${c}`))); } return no ? arma(no, no === 'cupo' && eco.cupo < eco.techo ? (entraJusto(k, eco) ? `Falta lugar: ocupa ${UNI[k].pob}` : `Falta una ${EDI.vivienda.n}`) : no === 'cupo' ? `Tope: ${eco.techo} lugares` : frasea(no, { k, eco }), frasea(no, { k, eco })) : null;
+  if (et > eco.et || no === 'etapa') return arma('etapa', frasea('etapa', { k, eco, et }), frasea('etapa', { k, eco, et }) + `. Se pasa en el ${EDI.centro.n}.`);
+  if (v.length) { const c = cuando(P, b, v); return arma('plata', plata(v.slice(0, 1)), plata(v) + (trueca(v, eco.r) || (c && `. ${c}`))); } return no ? arma(no, no === 'cupo' && eco.cupo < eco.techo ? (entraJusto(k, eco) ? `Falta lugar: ocupa ${UNI[k].pob}` : `Falta una ${EDI.vivienda.n}`) : no === 'cupo' ? `Tope: ${eco.techo} lugares` : frasea(no, { k, eco, en: en_ }), frasea(no, { k, eco, en: en_ })) : null;
 }
 
 /** Si hay que ir levantando dónde meter gente: '' si no, 'lleno' si ya no entra nadie, o 'justo' si con uno más de cada cola que anda no entra el que sigue. Una Vivienda tarda casi lo que un obrero: la que se empieza con el cupo lleno ya frenó todo. Con una en obra, o en el tope, no hay nada que decir. */
@@ -225,7 +236,7 @@ export function noLePegan(P, ids, blanco) {
 /** Dicho antes de mandar: a una nave no le tira cualquiera. Los que no le pegan van igual hasta ahí, peleando con lo que se cruce. */
 export function noAlcanza(P, ids, blanco) {
   const q = noLePegan(P, ids, blanco); if (!q) return ''; const u = P.tipo[blanco], a = `Con ${lista(con(q.nada))} no le hacés nada a ${FICHA[u].f ? 'una' : 'un'} ${FICHA[u].n}`;
-  return q.todos ? `${a}. Le pegan los ${lista(con(Object.keys(UNI).filter((k) => k !== TIPOS[u] && F.contra[TIPOS.indexOf(k)][u] > 0)))}` : `${a}: le tiran sólo los demás`;
+  return q.todos ? `${a}. Le pegan los ${lista(con(Object.keys(UNI).filter((k) => UNI[k].et < 9 && k !== TIPOS[u] && F.contra[TIPOS.indexOf(k)][u] > 0)))}` : `${a}: le tiran sólo los demás`;
 }
 /** Le pegan, pero contra algo que no se mueve es gastar gente: todos los que van son de los que casi no le hacen nada. '' si va alguno que sirva. */
 export function flojos(P, ids, blanco) {

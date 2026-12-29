@@ -8,11 +8,14 @@
  * - obras que nadie levanta, obreros que se quedan sin nada (`cuida`, `reparte`);
  * - cómo se entra a una base (`espera`, `sitia`, `sangre`): juntarse antes, artillería desde afuera del alcance, y no meter tanques abajo de un Centro si la cuenta no da;
  * - cómo se mueve un grupo (`meta`, `lleva`): el general decide a dónde va cada uno, y acá se le da la orden sólo al que todavía no la tiene o se quedó parado lejos.
+ *
+ * Con las leyes de cada facción (`P.conLey`) es la misma, y no sabe ninguna sigla. Qué tiene, qué sale de dónde y cuánto vale se lo pregunta a su ley (`sale`, `cosa`, `pesa`); lo que cambia de cabeza lo ponen, de la suya, `ia.manera` (qué quiere, en cada etapa),
+ * `ia.gesto` (su verbo, una vez por segundo) e `ia.sirve` (qué pueblos le sirven); y de la del otro, `flanco` (por dónde le duele) y `trato` (cómo conviene jugarle). Con la común, las cinco dicen que nada: ver CONTRATO.md, parte 8.
  */
-import { F, T, TIPOS, REC, UNI, EDI, ETAPAS, MEJORAS, DEFENSAS, LADO, CELDA, ALCE, PUEBLO, CRECE, GENERAL, REFUGIO, JUNTA, CENTROS, POB, DOMINIO } from './datos.js';
+import { F, T, TIPOS, REC, UNI, EDI, ETAPAS, MEJORAS, DEFENSAS, LADO, CELDA, PUEBLO, CRECE, GENERAL, REFUGIO, JUNTA, CENTROS, POB, DOMINIO } from './datos.js';
 import { Azar } from './azar.js';
 import { guardias, alBorde, seDescarga } from './edificios.js';
-import { provecho, calma } from './obreros.js';
+import { provecho, calma, SUBIDO } from './obreros.js';
 import { Partida } from './partida.js';
 import * as Cuentas from './cuentas.js';
 
@@ -42,6 +45,10 @@ const MEZCLA = [null, { fus: 3.8, at: 1.2, exp: 3 }, { fus: 3, at: 2.2, exp: 1.2
 const REPARTO = [null, { c: 230, h: 170, l: 0 }, { c: 190, h: 210, l: 60 }, { c: 165, h: 265, l: 60 }, { c: 140, h: 270, l: 80 }];
 /** Lo que se paga de la parte de la guerra; lo demás es crecer. */
 const DE_GUERRA = new Set(['fus', 'at', 'exp', 'tan', 'art', 'nav', 'bes', 'cuartel', 'fabrica', 'arsenal', 'pista', 'nido', 'canon', 'armas', 'serie']);
+const SACAN = ['cuartel', 'fabrica', 'pista'], ARMADAS = Object.keys(UNI).filter((k) => UNI[k].arma);
+/** A cuál de las de siempre se parece una unidad nueva, por lo que tira: de ahí sale contra qué sirve. */
+const COMO = (u) => (u.arma === 'bala' ? (u.bl === 'inf' ? 'fus' : 'exp') : u.arma === 'cohete' ? (u.bl === 'aire' ? 'nav' : 'at') : u.arma === 'explosivo' ? 'art' : 'tan');
+const TERCO = 60, ABURRE = 120;               // con leyes: cuántos segundos se queda al lado de un pueblo que no avanza, y cuántos deja pasar para volver a elegirlo
 const SUELTA = (t) => F.inf[t] === 1 || t === T.exp;   // la que no sirve contra edificios
 const RINDE_OBRERO = 0.5;                    // lo que junta un obrero por segundo, contando el viaje, para calcular cuánto falta
 const PEGA = 0.55;                           // cuánto más por segundo tiene que entrar para que pague poner un Depósito pegado a un campo: así vuelve lo que costó en cuatro minutos y medio
@@ -75,15 +82,18 @@ function caracter(z, nivel, manera) {
   return g;
 }
 
+/** Cómo conviene jugarle a uno que juega como siempre. */
+const NADIE_MAS = Object.freeze({ puntas: 1, abierto: false, congente: 0, esperaHasta: 0, noEntrar: Object.freeze([]) });
 /** Un grupo con una misión. `st`: 'aguanta' en un lugar, 'va' por algo (`T`) o 'huye'. */
 const grupo = (n) => ({ n, st: 'aguanta', x: 0, z: 0, T: null, ids: [], cx: 0, cz: 0, v0: 0, t0: 0, dentro: false, cerca: false });
 
 export class Estratega {
-  constructor(P, bando, { nivel = 2, manera } = {}) {
+  constructor(P, bando, { nivel = 2, manera, gesto = 1 } = {}) {
     this.P = P; this.bando = bando; this.nivel = NIVELES[nivel] ? nivel : 2; this.c = NIVELES[this.nivel]; this.z = new Azar((P.azar.num() * 4294967296) | 0);   // con azar propio: así lo que decide uno no le cambia los sorteos al otro
     this.m = caracter(this.z, this.nivel, manera); this.manera = this.m.manera; this.cada = Math.round(this.c.cada * 20); this.prox = P.n + 4 + this.z.entero(16); this.proxG = this.prox + 7; this.listo = false;
     this.W = []; this.ej = []; this.n = {}; this.hay = {}; this.E = {}; this.obras = []; this.de = new Map(); this.quiere = {}; this.pide = { c: 0, h: 0, l: 0 }; this.falta = 'c'; this.dem = { c: 0, h: 0, l: 0 }; this.gM = this.gE = 0;
     this.main = grupo('grueso'); this.sqs = [this.main]; this.alarma = null; this.sale1 = false; this.flaco = false; this.tGen = this.tRef = this.tEsp = this.tNo = this.tCaza = this.tRep = this.tCorta = this.tVis = 0; this.tPon = null; this.perdida = 0; this.sinLugar = {}; this.solas = new Map(); this.firma = '';
+    this.gesto = gesto; this.otros = []; this.suyo = {}; this.mezcla = this.reparto = null; this.deEt = 0; this.tr = NADIE_MAS; this.tercos = {};   // con leyes. `suyo` es de la ley: acá no se toca
   }
   /** Lo que no cambia en toda la partida: para dónde está el otro, qué se junta en cada lugar y por dónde pasan las calles. */
   empieza() {
@@ -96,22 +106,49 @@ export class Estratega {
     }
     this.lado = this.sitios.filter((s) => s.pt >= 0).sort((a, b) => lejos(a.x, a.z, B.x, B.z) - lejos(b.x, b.z, B.x, B.z))[0] ?? null; this.calle = new Uint8Array(Cuentas.cuad(P.nav.n));
     for (const c of M.caminos ?? []) for (let k = 1; k < c.length; k++) this.pinta(c[k - 1].x, c[k - 1].z, c[k].x, c[k].z, (c.ancho ?? 4) / 2 + 2.2); this.pinta(B.x, B.z, B.x + this.ax * 95, B.z + this.az * 95, 5); this.pinta(this.plaza.x, this.plaza.z, this.plaza.x, this.plaza.z, 13);
-    for (const e of P.pueblos) this.pinta(P.x[e], P.z[e], P.x[e] - this.ax * 30, P.z[e] - this.az * 30, 4); this.fijas = this.calle.slice(); this.calles();
+    for (const e of P.pueblos) this.pinta(P.x[e], P.z[e], P.x[e] - this.ax * 30, P.z[e] - this.az * 30, 4); this.fijas = this.calle.slice(); this.calles(); this.acomoda();
   }
   paso() {
-    const P = this.P; if (P.fin || !P.arrancada) return; if (P.n >= this.prox) { if (!this.listo) this.empieza(); this.prox = P.n + this.cada; this.mira(); this.piensa(this.cada / 20); } else if (P.n >= this.proxG && this.listo) { this.proxG = this.prox + 7; this.mira(); this.pelea(); }   // base y tropa en pasos distintos: así ninguno se hace largo
+    const P = this.P; if (P.fin || !P.arrancada) return; if (P.conLey && this.gesto && this.listo && (P.n + 7 * this.bando) % 20 === 0) { const g = this.ley.ia.gesto; if (g) { this.mira(); g(this); } } if (P.n >= this.prox) { if (!this.listo) this.empieza(); this.prox = P.n + this.cada; this.mira(); this.piensa(this.cada / 20); } else if (P.n >= this.proxG && this.listo) { this.proxG = this.prox + 7; this.mira(); this.pelea(); }   // base y tropa en pasos distintos: así ninguno se hace largo
   }
+
+  /* ------------------------------------------------------------ lo que le pregunta a su ley */
+  get ley() { return this.P.ley[this.bando]; }
+  /** Lo que su ley quiere distinto en esta etapa: pisa lo que haya en `m`. `mezcla` y `reparto`, si vienen, son los de esta etapa sola; lo demás, igual que en MANERA. */
+  acomoda() { if (!this.P.conLey) return; this.deEt = this.P.eco[this.bando].et; const { mezcla = null, reparto = null, ...m } = this.ley.ia.manera?.(this) ?? {}; Object.assign(this.m, m); this.mezcla = mezcla; this.reparto = reparto; }
+  /** ¿La tiene, aunque todavía no pueda? Lo que sólo sale con un verbo no se construye ni se encarga. */
+  tiene(k) { if (!this.P.conLey) return true; const c = this.ley.cosa(this.P, this.bando, k); return !!c && !c.verbo; }
+  /** ¿Y ya está en la etapa? `de`: en cuál. */
+  abre(k, de = this.P.eco[this.bando].et) { if (!this.P.conLey) return de >= (UNI[k] ?? EDI[k]).et; const c = this.ley.cosa(this.P, this.bando, k); return !!c && !c.verbo && de >= c.et; }
+  /** Los edificios terminados que hacen `k`: todos, o los que no tienen nada en la cola. */
+  que(k, libres = true) { const P = this.P, L = this.ley; return P.edis[this.bando].filter((e) => P.obra[e] >= 1 && !(libres && P.cola[e].length) && L.sale(P, e, k) !== null); }
+  hace(k) { const P = this.P, L = this.ley; return P.edis[this.bando].some((e) => P.obra[e] >= 1 && L.sale(P, e, k) !== null) && this.tiene(k); }
+  /** ¿De ese edificio sale alguien que tire? */
+  armeria(e) { const P = this.P, L = this.ley, K = this.mezcla ? [...ARMADAS, ...Object.keys(this.mezcla)] : ARMADAS; return P.obra[e] >= 1 && K.some((k) => L.sale(P, e, k)?.some((u) => UNI[u].arma)); }
+  /** Lo que hay que saber de algo que se encarga: cuánto vale, cuánto lugar ocupa, si lleva comida y quiénes salen. Una clave que no es un tipo (seis soldados de una) vale por lo que cuesta. */
+  dato(k) {
+    const P = this.P, u = UNI[k]; if (!P.conLey) return { val: u.val, pob: u.pob, c: u.$.c, L: [k] }; const $ = P.cuesta(this.bando, k); let L = u ? [k] : null; if (!L) for (const e of P.edis[this.bando]) if ((L = this.ley.sale(P, e, k)?.length ? this.ley.sale(P, e, k) : null)) break; L ??= [];
+    return { val: (u ? u.val : $.c + $.h + $.l) || 1, pob: L.reduce((s, q) => s + UNI[q].pob, 0) || 1, c: $.c, L };
+  }
+  /** Cuánto de eso ya hay, en plata. */
+  tengo(k, d) { if (UNI[k]) return (this.n[k] ?? 0) * UNI[k].val; let v = 0; for (const u of new Set(d.L)) v += (this.n[u] ?? 0) * UNI[u].val; return v; }
+  /** ¿Es de la parte de la guerra? */
+  deGuerra(k) { return DE_GUERRA.has(k) || (this.P.conLey === 1 && this.dato(k).L.some((u) => UNI[u].arma)); }
+  /** ¿Se puede quedar ahora con ese pueblo? Ni tapado ni desalojado, y que a su ley le sirva la tropa que tiene. Tampoco vuelve enseguida al que recién dejó por no poder (`terco`), ni entra donde el otro lo espera. */
+  queda(p) { const P = this.P; if (!P.conLey) return true; const f = this.ley.ia.sirve; return !(P.parado[p] & 6) && P.visto[p] > 0 && !((this.tercos[p] ?? 0) > P.t) && !this.vedado(P.x[p], P.z[p]) && (!f || f(P, this.bando, p) === true); }
+  /** Adentro de un lugar donde contra ésta no conviene meterse. */
+  vedado(x, z) { return this.tr.noEntrar.some((v) => lejos(v.x, v.z, x, z) < v.r); }
 
   /* ------------------------------------------------------------ miradas */
   mira() {
-    const P = this.P, b = this.bando, L = P.lista[b]; this.W.length = this.ej.length = this.obras.length = 0; this.n = {}; this.hay = {}; this.E = {};
-    for (let a = 0; a < P.cuantas[b]; a++) { const i = L[a], t = P.tipo[i]; if (t === OBR) this.W.push(i); else { this.ej.push(i); this.n[TIPOS[t]] = (this.n[TIPOS[t]] ?? 0) + 1; } }
-    for (const e of P.edis[b]) { const k = TIPOS[P.tipo[e]]; if (k === 'pueblo') continue; this.hay[k] = (this.hay[k] ?? 0) + 1; if (P.obra[e] < 1) { this.obras.push(e); continue; } (this.E[k] ??= []).push(e); for (const q of P.cola[e]) if (UNI[q.k]) this.n[q.k] = (this.n[q.k] ?? 0) + 1; }
+    const P = this.P, b = this.bando, L = P.lista[b]; this.W.length = this.ej.length = this.otros.length = this.obras.length = 0; this.n = {}; this.hay = {}; this.E = {};
+    for (let a = 0; a < P.cuantas[b]; a++) { const i = L[a], t = P.tipo[i]; if (P.oficio[i] === SUBIDO) continue; if (t === OBR) this.W.push(i); else { (F.arma[t] ? this.ej : this.otros).push(i); this.n[TIPOS[t]] = (this.n[TIPOS[t]] ?? 0) + 1; } }
+    for (const e of P.edis[b]) { const k = TIPOS[P.tipo[e]]; if (k === 'pueblo') continue; this.hay[k] = (this.hay[k] ?? 0) + 1; if (P.obra[e] < 1) { this.obras.push(e); continue; } (this.E[k] ??= []).push(e); for (const q of P.cola[e]) for (const k of q.sale) this.n[k] = (this.n[k] ?? 0) + 1; }
   }
-  vale(i) { const P = this.P; return (F.precio[P.tipo[i]] * P.hp[i]) / P.hpMax[i]; }
+  vale(i) { const P = this.P, b = P.bando[i]; return P.conLey ? P.ley[b].pesa(P, b, i) : (F.precio[P.tipo[i]] * P.hp[i]) / P.hpMax[i]; }
   suma(L) { let v = 0; for (const i of L) v += this.vale(i); return v; }
   /** Lo que pesan las defensas de un bando a menos de R metros, Centro incluido. */
-  muro(b, x, z, R) { const P = this.P; let v = 0; for (const e of P.edis[b]) { const t = P.tipo[e]; if (F.peso[t] && P.obra[e] >= 1 && Cuentas.cuad(P.x[e] - x) + Cuentas.cuad(P.z[e] - z) < R * R) v += F.peso[t] * (t === CENTRO ? CRECE.peso[P.eco[b].et - 1] : 1) * (0.4 + (0.6 * P.hp[e]) / P.hpMax[e]); } return v; }
+  muro(b, x, z, R) { const P = this.P; let v = 0; for (const e of P.edis[b]) { const t = P.tipo[e]; if (F.peso[t] && P.obra[e] >= 1 && !P.mudo[e] && Cuentas.cuad(P.x[e] - x) + Cuentas.cuad(P.z[e] - z) < R * R) v += F.peso[t] * (t === CENTRO ? CRECE.peso[P.eco[b].et - 1] : 1) * (0.4 + (0.6 * P.hp[e]) / P.hpMax[e]); } return v; }
   /** Lo que valen las naves de un bando a menos de R metros. */
   aire(b, x, z, R) { const P = this.P; let v = 0; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (P.tipo[i] === T.nav && Cuentas.cuad(P.x[i] - x) + Cuentas.cuad(P.z[i] - z) < R * R) v += this.vale(i); } return v; }
   /** Cuántos obreros tiene el otro. */
@@ -127,14 +164,13 @@ export class Estratega {
   /** El Fácil tiene un tope de tropa. Pasada la hora `cansa` le va bajando y repone cada vez menos: así el que juega distraído termina ganando. Y pasada la hora `cierra` lo recupera y va por los cinco pueblos: si a esa hora tiene los cuatro que se permite, el otro ya no puede, y la partida no terminaba nunca. */
   get tope() { const m = this.m, t = this.P.t, n = m.tropa?.[this.P.eco[this.bando].et - 1] ?? 99; return m.cansa && t < m.cierra ? Math.max(2, Math.round(n * (1 - Math.max(0, t - m.cansa) / 1200))) : n; }
   get topePueblos() { const m = this.m; return m.pueblos && !(this.P.t >= m.cierra) ? m.pueblos[this.P.eco[this.bando].et - 1] : 9; }
-  libres(k) { return (this.E[k] ?? []).filter((e) => !this.P.cola[e].length); }
 
   /* ------------------------------------------------------------ dónde va cada edificio */
   /** Marca lo que no se construye. Fijo (`empieza`): los caminos del mapa, la salida hacia el frente, la plaza y el paso atrás de cada pueblo. Acá, lo que va cambiando: las sendas de los obreros y las puertas de lo que fabrica. */
   calles() {
     const P = this.P, b = this.bando; this.calle.set(this.fijas);
     for (const c of P.campos) { if (c.q <= 0) continue; const e = c.baja[b]; if (e >= 0) this.pinta(c.x, c.z, P.x[e], P.z[e], c.huerta >= 0 ? 2 : 4.5); }
-    for (const e of P.edis[b]) if (['cuartel', 'fabrica', 'pista', 'centro'].includes(TIPOS[P.tipo[e]])) { const p = this.puerta(P.tipo[e], P.x[e], P.z[e]); this.pinta(p.x, p.z, p.x, p.z, 7); }
+    for (const e of P.edis[b]) if (P.conLey ? this.armeria(e) || this.ley.sale(P, e, 'obr') : [...SACAN, 'centro'].includes(TIPOS[P.tipo[e]])) { const p = this.puerta(P.tipo[e], P.x[e], P.z[e]); this.pinta(p.x, p.z, p.x, p.z, 7); }
   }
   pinta(x0, z0, x1, z1, w) {
     const N = this.P.nav, n = N.n, dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz || 1, k0 = N.celdaDe(Math.min(x0, x1) - w, Math.min(z0, z1) - w), k1 = N.celdaDe(Math.max(x0, x1) + w, Math.max(z0, z1) + w);
@@ -153,16 +189,16 @@ export class Estratega {
   }
   /** El mejor lugar para `k` a menos de R metros de un punto: el que tenga menos `nota`. null si no hay. */
   lugar(k, cx, cz, R, nota) {
-    const P = this.P, N = P.nav, b = this.bando, c = P.ajusta(k, cx, cz), salto = R > 60 ? 2 : 1, m = Math.ceil(R / CELDA / salto), L = [], aire = k === 'huerta' || k === 'deposito' ? 1 : 2, h = (LADO[k] * CELDA) / 2, de = P.edis[b].filter((e) => P.obra[e] >= 1 && (P.tipo[e] === CENTRO || P.tipo[e] === PUE)), cerca = P.campos.filter((f) => f.q > 0 && lejos(f.x, f.z, cx, cz) < R + 30), otros = k === 'deposito' ? P.edis[b].filter((e) => P.tipo[e] === T.deposito) : [];
-    const llega = (x, z) => de.some((e) => alBorde(P, e, x, z) < (P.tipo[e] === CENTRO ? ALCE.centro : ALCE.pueblo)), pisa = (x, z) => cerca.some((f) => Cuentas.cuad(Math.max(0, Math.abs(f.x - x) - h)) + Cuentas.cuad(Math.max(0, Math.abs(f.z - z) - h)) < f.r * f.r);
+    const P = this.P, N = P.nav, b = this.bando, c = P.ajusta(k, cx, cz), salto = R > 60 ? 2 : 1, m = Math.ceil(R / CELDA / salto), L = [], aire = F.pisa[T[k]] || k === 'deposito' ? 1 : 2, h = (LADO[k] * CELDA) / 2, de = P.edis[b].filter((e) => P.obra[e] >= 1 && F.alce[P.tipo[e]] > 0), cerca = P.campos.filter((f) => f.q > 0 && lejos(f.x, f.z, cx, cz) < R + 30), otros = k === 'deposito' ? P.edis[b].filter((e) => P.tipo[e] === T.deposito) : [];
+    const llega = (x, z) => de.some((e) => alBorde(P, e, x, z) < F.alce[P.tipo[e]]), pisa = (x, z) => cerca.some((f) => Cuentas.cuad(Math.max(0, Math.abs(f.x - x) - h)) + Cuentas.cuad(Math.max(0, Math.abs(f.z - z) - h)) < f.r * f.r);
     // lo barato primero: a `cabe`, que mira el mapa entero, se le pregunta nomás por los mejores. En la base alcanza con probar de a dos celdas, y además queda más prolijo
     for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { if (i * i + j * j > m * m) continue; const x = c.x + i * CELDA * salto, z = c.z + j * CELDA * salto, q = N.celdaDe(x, z); if (this.calle[q] || P.ocupa[q] >= 0 || !this.entra(k, x, z, aire) || !llega(x, z) || pisa(x, z) || (k === 'huerta' && !seDescarga(P, b, x, z)) || otros.some((e) => lejos(P.x[e], P.z[e], x, z) < JUNTA.aparte)) continue; L.push({ x, z, v: nota(x, z), u: this.adel(x, z) }); }
     L.sort((a, b) => a.v - b.v || a.u - b.u || a.z - b.z); for (let a = 0; a < L.length && a < 6; a++) if (!P.cabe(b, k, L[a].x, L[a].z)) return L[a]; return null;
   }
   /** En la base: lo que fabrica, adelante y cerca de la plaza; las Viviendas y el Arsenal, atrás; las Huertas, pegadas a donde se descarga; las defensas, en abanico hacia el enemigo. */
   enBase(k) {
-    const P = this.P, B = this.B, E = P.edis[this.bando].filter((e) => P.tipo[e] === CENTRO || P.tipo[e] === T.deposito), pared = (x, z) => { let m = 1e9; for (const e of E) m = Math.min(m, alBorde(P, e, x, z)); return m; }, u = (x, z) => this.adel(x, z), v = (x, z) => Math.abs((x - B.x) * this.az - (z - B.z) * this.ax);
-    if (k === 'huerta') return this.lugar(k, B.x, B.z, 57, (x, z) => pared(x, z) + Math.max(0, u(x, z)) * 0.05) ?? P.edis[this.bando].reduce((p, e) => p ?? (P.tipo[e] === CENTRO && P.obra[e] >= 1 && !this.enCasa(P.x[e], P.z[e]) && !P.fuerza(1 - this.bando, P.x[e], P.z[e], 90) ? this.lugar(k, P.x[e], P.z[e], 40, pared) : null), null);   // sin lugar en casa, al lado del segundo Centro
+    const P = this.P, B = this.B, E = P.edis[this.bando].filter((e) => F.baja[P.tipo[e]]), pared = (x, z) => { let m = 1e9; for (const e of E) m = Math.min(m, alBorde(P, e, x, z)); return m; }, u = (x, z) => this.adel(x, z), v = (x, z) => Math.abs((x - B.x) * this.az - (z - B.z) * this.ax);
+    if (k === 'huerta') return this.lugar(k, B.x, B.z, 57, (x, z) => pared(x, z) + Math.max(0, u(x, z)) * 0.05) ?? P.edis[this.bando].reduce((p, e) => p ?? (F.casa[P.tipo[e]] && P.obra[e] >= 1 && !this.enCasa(P.x[e], P.z[e]) && !P.pesa(1 - this.bando, P.x[e], P.z[e], 90) ? this.lugar(k, P.x[e], P.z[e], 40, pared) : null), null);   // sin lugar en casa, al lado del segundo Centro
     if (EDI[k].def) { const n = guardias(P, this.bando), a = (((n * 0.618) % 1) - 0.5) * 2, x0 = B.x + this.ax * 50 * Cuentas.cos(a) - this.az * 52 * Cuentas.sin(a), z0 = B.z + this.az * 50 * Cuentas.cos(a) + this.ax * 52 * Cuentas.sin(a); return this.lugar(k, x0, z0, 36, (x, z) => lejos(x, z, x0, z0)); }
     if (k === 'deposito') return this.pegado(0)?.p ?? null;
     const cerca = (x, z) => Math.max(0, 15 - pared(x, z)) * 2;                 // contra el Centro van las Huertas: que no les ganen el lugar
@@ -182,11 +218,11 @@ export class Estratega {
   /** Paga y manda a levantar: van los `cuantos` obreros más a mano que no estén en otra obra. */
   obra(k, cuantos, donde) {
     const P = this.P, b = this.bando, t = P.t; if (t < (this.sinLugar[k] ?? 0) || P.puede(b, { q: 'construir', tipo: k })) return false; const p = donde ? donde() : this.enBase(k); if (!p) { this.sinLugar[k] = t + 12; return false; }
-    if (P.fuerza(1 - b, p.x, p.z, REFUGIO.susto + 14) > MOLESTA) return false; const L = this.sirven().sort((a, c) => this.dista(a, p) - this.dista(c, p) || a - c); if (!L.length) return false;
+    if (P.pesa(1 - b, p.x, p.z, REFUGIO.susto + 14) > MOLESTA) return false; const L = this.sirven().sort((a, c) => this.dista(a, p) - this.dista(c, p) || a - c); if (!L.length) return false;
     if (!P.orden(b, { q: 'construir', ids: L.slice(0, cuantos), tipo: k, x: p.x, z: p.z })) return false; this.calles(); return true;
   }
   /** Los obreros a los que se les puede pedir algo: ni levantando, ni adentro del Centro, ni corriendo. */
-  sirven() { const P = this.P; return this.W.filter((i) => P.oficio[i] < 2 && P.susto[i] <= P.t && !P.zafa[i]); }
+  sirven() { const P = this.P; return this.W.filter((i) => P.oficio[i] < 2 && P.susto[i] <= P.t && !P.zafa[i] && P.freno[i] > 0); }
   dista(i, p) { const P = this.P; return Cuentas.cuad(P.x[i] - p.x) + Cuentas.cuad(P.z[i] - p.z); }
 
   /* ------------------------------------------------------------ la base */
@@ -199,42 +235,43 @@ export class Estratega {
   sitioNuevo(lug, nW) {
     const P = this.P, b = this.bando, S = P.eco[b]; if (lug.total > nW + 3 && !(S.et >= 2 && lug.l < 1 && lug.trabajan.l < 2) && !(lug[this.falta] < 1 && S.r[this.falta] < 300)) return null; let m = null, w = 0;
     for (const s of this.sitios) {
-      if (s.ajena || (s.pt >= 0 && P.bando[s.pt] !== b) || P.fuerza(1 - b, s.x, s.z, 100) > 0.8 * P.fuerza(b, s.x, s.z, 110) || this.obras.some((e) => lejos(P.x[e], P.z[e], s.x, s.z) < 45 && ['deposito', 'centro'].includes(TIPOS[P.tipo[e]]))) continue;
+      if (s.ajena || (s.pt >= 0 && P.bando[s.pt] !== b) || P.pesa(1 - b, s.x, s.z, 100) > 0.8 * P.pesa(b, s.x, s.z, 110) || this.obras.some((e) => lejos(P.x[e], P.z[e], s.x, s.z) < 45 && F.baja[P.tipo[e]])) continue;
       let v = 0; for (const j of s.campos) { const c = P.campos[j]; if (c.baja[b] < 0 && c.q > 600) v += c.k === 'l' ? (S.et >= 2 ? 2.5 : 0.4) : c.k === this.falta ? 1.4 : 1; } if (!v) continue; const d = Math.abs(this.adel(s.x, s.z)); v /= 1 + d / 250; if (v > w) { w = v; m = { s, mio: d < this.largo * 0.4 }; }
     }
     return m;
   }
 
   piensa(dt) {
-    const P = this.P, b = this.bando, o = 1 - b, S = P.eco[b], t = P.t, m = this.m, n = this.n, hay = this.hay, E = this.E, W = this.W; this.miraAlarma(); const f = P.campos.length + ':' + P.campos.map((c) => (c.q > 0 ? c.baja[b] : -9)).join(); if (f !== this.firma) { this.firma = f; this.calles(); }
-    const fuerza = P.fuerza(b), otra = P.fuerza(o); if (t > m.harta) { this.perdida = Math.max(0, this.perdida + (this.pueblosDe(b) <= 1 && fuerza < PERDIDA * otra && (W.length <= this.suyos + 2 || t > m.harta + m.porfia) ? dt : -dt / 2)); if (this.perdida > m.aguante && !P.eco[o].dom) return void P.seRinde(b); }   // baja de a poco y no a cero: ganar una pelea suelta no lo saca del rincón
-    const urge = [], crece = [], guerra = [], pon = (L, k, hace, espera = true) => L.push({ k, $: P.cuesta(b, k), hace, espera }), haz = (L, e, k, espera) => pon(L, k, () => P.orden(b, { q: 'producir', edif: e, k }), espera), obra = (L, k, ob = 1, donde, espera) => pon(L, k, () => this.obra(k, ob, donde), espera), largo = (k) => (E[k] ?? []).length;
+    const P = this.P, b = this.bando, o = 1 - b, S = P.eco[b], t = P.t, m = this.m, n = this.n, hay = this.hay, E = this.E, W = this.W; if (P.conLey && S.et !== this.deEt) this.acomoda(); this.miraAlarma(); const f = P.campos.length + ':' + P.campos.map((c) => (c.q > 0 ? c.baja[b] : -9)).join(); if (f !== this.firma) { this.firma = f; this.calles(); }
+    const fuerza = P.pesa(b), otra = P.pesa(o); if (t > m.harta) { this.perdida = Math.max(0, this.perdida + (this.pueblosDe(b) <= 1 && fuerza < PERDIDA * otra && (W.length <= this.suyos + 2 || t > m.harta + m.porfia) ? dt : -dt / 2)); if (this.perdida > m.aguante && !P.eco[o].dom) return void P.seRinde(b); }   // baja de a poco y no a cero: ganar una pelea suelta no lo saca del rincón
+    const pasando = P.edis[b].some((e) => P.obra[e] >= 1 && P.cola[e].some((q) => q.k === 'etapa')), arma = this.tiene('cuartel') ? hay.cuartel : P.edis[b].some((e) => this.armeria(e));   // `arma`: hay de dónde sacar tropa
+    const urge = [], crece = [], guerra = [], pon = (L, k, hace, espera = true, e = -1) => { if (!P.conLey || this.abre(k, S.et + (pasando ? 1 : 0))) L.push({ k, $: P.cuesta(b, k, e < 0 ? undefined : { e }), hace, espera }); }, haz = (L, e, k, espera) => pon(L, k, () => P.orden(b, { q: 'producir', edif: e, k }), espera, e), obra = (L, k, ob = 1, donde, espera) => pon(L, k, () => this.obra(k, ob, donde), espera), largo = (k) => (E[k] ?? []).length;
     /* cupo, antes de que falte. La primera Vivienda y el Cuartel van apenas arranca y separados: así las obras terminan entre un obrero y el otro, y en el primer minuto y medio siempre hay algo que mirar */
     const van = (n.obr ?? 0) + W.length, viv = this.obras.reduce((s, e) => s + F.cupo[P.tipo[e]], 0), activos = largo('cuartel') + (largo('fabrica') + largo('pista')) * 2 + largo('centro'); if ((S.pob + 2 + activos > S.cupo + viv || (!hay.vivienda && t > 5)) && S.cupo + viv < S.techo) obra(urge, 'vivienda');
     /* crecer: etapas, obreros, lugares nuevos, herramientas, huertas */
-    const lug = this.lugares(), sobran = W.filter((i) => P.oficio[i] === 0 && P.ord[i] === 0).length, meta = sobran > 2 ? 0 : Math.min(m.obr[S.et - 1] + ((E.centro ?? []).length > 1 ? m.otro[S.et - 1] : 0), lug.total + 2), pasando = (E.centro ?? []).some((e) => P.cola[e].some((q) => q.k === 'etapa')), etapa = S.et < ETAPAS.length - 1 && !pasando && t >= m.etT[S.et - 1] && W.length >= m.et[S.et - 1] && (S.et === 1 ? hay.cuartel : S.et === 2 ? hay.fabrica : hay.arsenal), centros = this.libres('centro');
+    const lug = this.lugares(), sobran = W.filter((i) => P.oficio[i] === 0 && P.ord[i] === 0).length, meta = sobran > 2 ? 0 : Math.min(m.obr[S.et - 1] + ((E.centro ?? []).length > 1 ? m.otro[S.et - 1] : 0), lug.total + 2), pide = ['', 'cuartel', 'fabrica', 'arsenal'][S.et], etapa = S.et < ETAPAS.length - 1 && !pasando && t >= m.etT[S.et - 1] && W.length >= (P.conLey ? Math.min(m.et[S.et - 1], m.obr[S.et - 1]) : m.et[S.et - 1]) && (this.tiene(pide) ? hay[pide] : arma) && this.tiene('etapa'), centros = this.que('obr'), dondeEtapa = etapa ? this.que('etapa') : [];   // la etapa pide su edificio sólo al que lo puede tener
     // el Centro no para nunca: los obreros van antes que todo lo demás, salvo cuando ya casi está la comida para pasar de etapa
-    if (etapa && centros.length) haz(t > m.etT[S.et - 1] + (S.et > 1 ? m.urge2 : m.urge1) && fuerza > 0.75 * otra ? urge : crece, centros[0], 'etapa'); if (van < meta) for (const c of centros) if (!(etapa && centros.length < 2 && S.r.c > (S.et === 1 ? P.cuesta(b, 'etapa').c * m.junta1 : P.cuesta(b, 'etapa').c - 350))) haz(urge, c, 'obr');
-    const enSitio = this.obras.some((e) => ['deposito', 'centro'].includes(TIPOS[P.tipo[e]]) && !this.enCasa(P.x[e], P.z[e])), quiereOtro = S.et >= 2 && t > m.centro2 && (hay.centro ?? 0) < CENTROS.tope, otroYa = (S.et >= 3 || pasando) && fuerza > 0.75 * otra ? urge : crece, sit = t > (m.exp0 ?? 150) && !enSitio ? this.sitioNuevo(lug, W.length) : null;
+    if (etapa && dondeEtapa.length) haz(t > m.etT[S.et - 1] + (S.et > 1 ? m.urge2 : m.urge1) && fuerza > 0.75 * otra ? urge : crece, dondeEtapa[0], 'etapa'); if (van < meta) for (const c of centros) if (!(etapa && centros.length < 2 && S.r.c > (S.et === 1 ? P.cuesta(b, 'etapa').c * m.junta1 : P.cuesta(b, 'etapa').c - 350))) haz(urge, c, 'obr');
+    const enSitio = this.obras.some((e) => F.baja[P.tipo[e]] && !this.enCasa(P.x[e], P.z[e])), quiereOtro = S.et >= 2 && t > m.centro2 && (hay.centro ?? 0) < CENTROS.tope, otroYa = (S.et >= 3 || pasando) && fuerza > 0.75 * otra ? urge : crece, sit = t > (m.exp0 ?? 150) && !enSitio ? this.sitioNuevo(lug, W.length) : null;
     if (sit) { if (!(quiereOtro && sit.mio)) obra(crece, 'deposito', 1, () => this.enSitio('deposito', sit.s)); else obra(otroYa, 'centro', 3, () => this.enSitio('centro', sit.s, true)); }
-    else if (quiereOtro && !enSitio && this.lado && P.bando[this.lado.pt] === b && !P.fuerza(o, this.lado.x, this.lado.z, 110) && this.lado.campos.some((j) => P.campos[j].q > 1500)) obra(otroYa, 'centro', 3, () => this.enSitio('centro', this.lado, true));
-    const nh = S.mej.herr; if (nh < MEJORAS.herr.$.length && t > (m.herr0 ?? 0) && S.et >= MEJORAS.herr.et[nh] && W.length >= m.herrW[nh]) { const d = this.libres('deposito')[0]; if (d !== undefined) haz(crece, d, 'herr'); }
-    if (!sit && t > (m.dep0 ?? 110) && hay.cuartel && !this.obras.some((e) => P.tipo[e] === T.deposito)) { const d = this.pegado(); if (d) obra(d.gana > APURA ? urge : crece, 'deposito', 1, () => d.p); }
+    else if (quiereOtro && !enSitio && this.lado && P.bando[this.lado.pt] === b && !P.pesa(o, this.lado.x, this.lado.z, 110) && this.lado.campos.some((j) => P.campos[j].q > 1500)) obra(otroYa, 'centro', 3, () => this.enSitio('centro', this.lado, true));
+    const nh = S.mej.herr; if (nh < MEJORAS.herr.$.length && t > (m.herr0 ?? 0) && S.et >= MEJORAS.herr.et[nh] && W.length >= m.herrW[nh]) { const d = this.que('herr')[0]; if (d !== undefined) haz(crece, d, 'herr'); }
+    if (!sit && t > (m.dep0 ?? 110) && arma && !this.obras.some((e) => P.tipo[e] === T.deposito)) { const d = this.pegado(); if (d) obra(d.gana > APURA ? urge : crece, 'deposito', 1, () => d.p); }
     // la comida de casa se está acabando: Huertas, de a una, hasta que haya lugar para todos los que tienen que juntar comida
     // y con el mapa ya gastado, una para cada tres que se quedaron sin dónde juntar: un obrero parado no da nada
     const nada = sobran > 1 && (t > 600 || !sit); if ((hay.huerta ?? 0) < (nada ? 14 : 9) && this.obras.filter((e) => P.tipo[e] === T.huerta).length < (sobran > 4 ? 2 : 1) && ((lug.dura.c < Math.min(this.pide.c, W.length) && S.r.c < 700 && (t > 480 || lug.dura.c < 6)) || nada)) obra((nada && t > 600) || lug.dura.c < this.pide.c - 3 ? urge : crece, 'huerta');
     /* guerra */
-    const G = this.contra(), idle = [...this.libres('cuartel'), ...this.libres('fabrica'), ...this.libres('pista')], unTanque = S.hechas.tan > 0;
-    if (!hay.cuartel) { if (t >= (m.cuar0 ?? 30)) obra(guerra, 'cuartel'); }
+    const G = this.contra(), idle = P.edis[b].filter((e) => !P.cola[e].length && this.armeria(e)), unTanque = S.hechas.tan > 0;
+    if (!arma) { if (t >= (m.cuar0 ?? 30)) obra(guerra, 'cuartel'); }
     else {
       if (S.et >= 2 && !hay.fabrica) obra(m.base0 ? guerra : urge, 'fabrica', 2); else if (S.et === 1 && pasando) pon(guerra, 'fabrica', () => false);   // mientras pasa a la segunda etapa ya va juntando para la Fábrica
-      const primero = S.et >= 2 && !unTanque ? this.libres('fabrica')[0] : undefined; if (primero !== undefined) haz(m.base0 ? guerra : urge, primero, 'tan');   // el primer tanque, antes que el resto
+      const primero = S.et >= 2 && !unTanque && this.abre('tan') ? this.que('tan')[0] : undefined; if (primero !== undefined) haz(m.base0 ? guerra : urge, primero, 'tan');   // el primer tanque, antes que el resto
       this.defiende(guerra, obra, fuerza, otra); if (largo('fabrica') && !hay.arsenal && ((n.tan ?? 0) > 1 || t > 870)) obra(guerra, 'arsenal');   // recién llegado a Ciudad, primero tropa: Arsenal y producción en serie son 670 que no pelean
-      if (primero === undefined) for (const k of ['serie', 'armas']) { const M = MEJORAS[k], l = S.mej[k], a = this.libres('arsenal')[0]; if (a !== undefined && l < M.$.length && S.et >= M.et[l] && (k === 'serie' ? (this.quiere.tan ?? 0) > 0.15 : fuerza > m.armas0[l])) { haz(guerra, a, k); break; } }
+      if (primero === undefined) for (const k of ['serie', 'armas']) { const M = MEJORAS[k], l = S.mej[k], a = this.que(k)[0]; if (a !== undefined && l < M.$.length && S.et >= M.et[l] && (k === 'serie' ? (this.quiere.tan ?? 0) > 0.15 : fuerza > m.armas0[l])) { haz(guerra, a, k); break; } }
       if (S.et >= 3 && !hay.pista && (this.quiere.nav ?? 0) > 0.06 && hay.fabrica && fuerza > 1800) obra(guerra, 'pista');
-      const aparta = (S.et >= 4 || (S.et === 3 && pasando)) && largo('fabrica') && !n.bes && S.pob > POB * 0.6 ? UNI.bes.pob : 0;   // le guarda lugar a la bestia. Las tres cuentas de acá van contra el techo de un Centro solo: si no, el del segundo Centro se llenaba de fusileros que no hacían falta
-      const rico = S.et >= 3 && S.pob > POB * 0.7 && S.r.c + S.r.h + S.r.l > 900, usado = new Set(), D = Object.entries(G).filter(([k]) => idle.some((e) => TIPOS[P.tipo[e]] === UNI[k].de) && !(rico && UNI[k].val / UNI[k].pob < 120 && (n.at ?? 0) + (n.fus ?? 0) > (this.gente > 0.45 ? 13 : 7)) && (G[k] > -12 || S.pob < POB * 0.6)).sort((x, y) => y[1] - x[1]);
-      for (const [k] of D) { if (this.ej.length >= this.tope) break; const e = idle.find((q) => TIPOS[P.tipo[q]] === UNI[k].de && !usado.has(q)); if (e !== undefined && S.pob + UNI[k].pob <= S.cupo - (k === 'bes' ? 0 : aparta)) { usado.add(e); haz(guerra, e, k, k !== 'bes' || S.r.l > 300); } }
+      const aparta = (S.et >= 4 || (S.et === 3 && pasando)) && this.hace('bes') && !n.bes && S.pob > POB * 0.6 ? UNI.bes.pob : 0;   // le guarda lugar a la bestia. Las tres cuentas de acá van contra el techo de un Centro solo: si no, el del segundo Centro se llenaba de fusileros que no hacían falta
+      const rico = S.et >= 3 && S.pob > POB * 0.7 && S.r.c + S.r.h + S.r.l > 900, usado = new Set(), Y = this.ley, D = Object.entries(G).filter(([k]) => idle.some((e) => Y.sale(P, e, k) !== null) && !(rico && this.dato(k).val / this.dato(k).pob < 120 && (n.at ?? 0) + (n.fus ?? 0) > (this.gente > 0.45 ? 13 : 7)) && (G[k] > -12 || S.pob < POB * 0.6)).sort((x, y) => y[1] - x[1]);
+      for (const [k] of D) { if (this.ej.length >= this.tope) break; const e = idle.find((q) => Y.sale(P, q, k) !== null && !usado.has(q)); if (e !== undefined && S.pob + this.dato(k).pob <= S.cupo - (k === 'bes' ? 0 : aparta)) { usado.add(e); haz(guerra, e, k, k !== 'bes' || S.r.l > 300); } }
       if ((hay.cuartel ?? 0) < (S.et === 1 ? m.cuarteles : 1)) obra(guerra, 'cuartel'); const r = S.r; const caja = r.c + r.h + r.l; if (caja > 900 && !this.obras.length && !idle.length) obra(guerra, S.et >= 2 && (hay.fabrica ?? 0) < (t > 600 ? 3 : 1) && r.l > 200 ? 'fabrica' : (hay.cuartel ?? 0) < 3 ? 'cuartel' : 'nido');
       else if (caja > 2500 && S.et >= 3 && S.pob >= S.techo - 8 && !this.obras.length && r.h > 800 && (hay.fabrica ?? 0) < 4) obra(guerra, 'fabrica');   // sin lugar para más tropa y con la caja llena: más de dónde sacarla, para reponer rápido lo que caiga
     }
@@ -247,7 +284,7 @@ export class Estratega {
     for (const x of lista) {
       let ok = true, seg = 0; for (const k of REC) { dem[k] += x.$[k] * peso; caro[k] = Math.max(caro[k], x.$[k]); if (tengo[k] < x.$[k]) { ok = false; const g = lug.trabajan[k] * RINDE_OBRERO; seg = Math.max(seg, g > 0 ? (x.$[k] - tengo[k]) / g : 1e9); } } peso *= 0.8;
       if (!ok && (x.k === 'fus' || x.k === 'at') && espera && tengo.c >= x.$.c && S.r.h >= x.$.h) ok = true;   // lo que se está juntando es chatarra para un tanque: con la comida que sobra se saca gente igual, que casi no lleva fierros
-      if (ok) { if (x.hace()) { const v = x.$.c + x.$.h + x.$.l; if (DE_GUERRA.has(x.k)) this.gM += v; else this.gE += v; for (const k of REC) tengo[k] = Math.min(tengo[k] - x.$[k], S.r[k]); } } else if (x.espera && espera < 2 && seg < this.m.espera[S.et - 1]) { espera++; for (const k of REC) tengo[k] = Math.max(0, tengo[k] - x.$[k]); }
+      if (ok) { if (x.hace()) { const v = x.$.c + x.$.h + x.$.l; if (this.deGuerra(x.k)) this.gM += v; else this.gE += v; for (const k of REC) tengo[k] = Math.min(tengo[k] - x.$[k], S.r[k]); } } else if (x.espera && espera < 2 && seg < this.m.espera[S.et - 1]) { espera++; for (const k of REC) tengo[k] = Math.max(0, tengo[k] - x.$[k]); }
     }
     for (let j = 0; j < 3 && S.et >= 2; j++) {                                  // lo que sobra se cambia por lo que falta, hasta juntar para lo más caro de la lista: con un tope fijo, cuando se acaban los fierros no llegaba nunca a la Bestia y se quedaba con miles de comida
       let de = null, a = null, x = 0, y = 0; for (const k of REC) { const d = S.r[k] - dem[k]; if (d > Math.max(x, S.et >= 3 ? 300 : 450) && S.r[k] > 550) { x = d; de = k; } if (-d > y && S.r[k] < caro[k]) { y = -d; a = k; } }
@@ -260,32 +297,32 @@ export class Estratega {
     const P = this.P, b = this.bando, o = 1 - b, S = P.eco[b], m = this.m, t = P.t, mal = this.pueblosDe(b) - this.pueblosDe(o), dd = guardias(P, b);
     if (dd < Math.min(DEFENSAS.casa, (m.defCasa ?? 0) + (this.flaco ? 1 : 0) + (mal <= -3 ? 1 : 0)) && t > (m.def0 ?? 600) && otra > fuerza * m.miedo) obra(guerra, S.et >= 2 && dd % 2 ? 'canon' : 'nido', 1, undefined, false);
     this.tPon ??= m.tPon; const lleno = S.pob >= S.techo - 6 && S.r.h > 700; if (lleno && this.tPon > t + 25) this.tPon = t + 25; if (t <= this.tPon || fuerza <= 0.75 * otra) return;   // sin lugar para más tropa, lo que sobra se va en defensas
-    let p0 = -1, w = -1e9; for (const p of P.pueblos) if (P.bando[p] === b && t - P.golpeT[p] > 30 && !P.fuerza(o, P.x[p], P.z[p], 100)) { const n = guardias(P, b, p), a = this.adel(P.x[p], P.z[p]) - 90 * n; if (n < (lleno ? DEFENSAS.pueblo : m.defPueblo) && a > w) { w = a; p0 = p; } } if (p0 < 0) return;
-    const k = S.et >= 2 && !P.edis[b].some((e) => P.tipo[e] === T.canon && P.alLado[e] === p0) ? 'canon' : 'nido', s = guardias(P, b, p0) ? 1 : -1, x0 = P.x[p0] + this.ax * 13 - this.az * 9 * s, z0 = P.z[p0] + this.az * 13 + this.ax * 9 * s;
+    let p0 = -1, w = -1e9; for (const p of P.pueblos) if (P.bando[p] === b && t - P.golpeT[p] > 30 && !P.pesa(o, P.x[p], P.z[p], 100)) { const n = guardias(P, b, p), a = this.adel(P.x[p], P.z[p]) - 90 * n; if (n < (lleno ? DEFENSAS.pueblo : m.defPueblo) && a > w) { w = a; p0 = p; } } if (p0 < 0) return;
+    const k = S.et >= 2 && !P.edis[b].some((e) => P.tipo[e] === T.canon && P.alLado[e] === p0) ? 'canon' : 'nido'; if (!this.abre(k)) return; const s = guardias(P, b, p0) ? 1 : -1, x0 = P.x[p0] + this.ax * 13 - this.az * 9 * s, z0 = P.z[p0] + this.az * 13 + this.ax * 9 * s;
     guerra.push({ k, $: P.cuesta(b, k), espera: false, hace: () => { if (!this.obra(k, 1, () => this.lugar(k, x0, z0, 24, (x, z) => lejos(x, z, x0, z0)))) return false; this.tPon = t + m.cadaDef; return true; } });
   }
 
   /* ------------------------------------------------------------ obreros */
   /** A los que están sin nada, trabajo ya mismo; de los demás, uno por vez pasa de lo que sobra a lo que falta. */
   reparte(lug) {
-    const P = this.P, b = this.bando, S = P.eco[b], R = REPARTO[S.et], q = {}, ya = lug.trabajan, L = this.sirven(); let s = 0; for (const k of REC) { q[k] = Math.max(S.r[k] > (k === 'l' ? 340 : 700) ? 0 : 30, R[k] * 0.9 + this.dem[k] * 0.7 - S.r[k] * 0.8); if (k === 'l' && S.et < 2 && this.m.et[0] > this.W.length) q[k] = 0; s += q[k]; }
+    const P = this.P, b = this.bando, S = P.eco[b], R = this.reparto ?? REPARTO[S.et], q = {}, ya = lug.trabajan, L = this.sirven(); let s = 0; for (const k of REC) { q[k] = Math.max(S.r[k] > (k === 'l' ? 340 : 700) ? 0 : 30, R[k] * 0.9 + this.dem[k] * 0.7 - S.r[k] * 0.8); if (k === 'l' && S.et < 2 && this.m.et[0] > this.W.length) q[k] = 0; s += q[k]; }
     const N = this.W.filter((i) => P.oficio[i] !== 2).length; let mas = null, md = -1e9, menos = null, nd = -1e9; for (const k of REC) { this.pide[k] = (N * q[k]) / s; const d = this.pide[k] - ya[k]; if (d > md) { md = d; mas = k; } if (-d > nd && ya[k]) { nd = -d; menos = k; } } this.falta = mas;
-    const da = (i, k) => { const j = P.mejorCampo(b, P.x[i], P.z[i], k), c = P.campos[j]; return j >= 0 && P.fuerza(1 - b, c.x, c.z, REFUGIO.susto + 8) <= MOLESTA && P.orden(b, { q: 'juntar', ids: [i], campo: j }); }; let dados = 0;
+    const da = (i, k) => { const j = P.mejorCampo(b, P.x[i], P.z[i], k), c = P.campos[j]; return j >= 0 && P.pesa(1 - b, c.x, c.z, REFUGIO.susto + 8) <= MOLESTA && P.orden(b, { q: 'juntar', ids: [i], campo: j }); }; let dados = 0;
     for (const i of L) if (P.oficio[i] === 0 && P.ord[i] === 0 && dados < 4 && (da(i, mas) || da(i, null))) dados++;
     if (!dados && P.t >= this.tRep && md >= 0.8 && nd >= 0.8 && mas !== menos && lug[mas] > 0) { this.tRep = P.t + 3; let m = -1, w = 1e9; for (const i of L) if (P.oficio[i] === 1 && P.campos[P.campoDe_[i]]?.k === menos && P.fase[i] !== 2 && P.carga[i] < 3 && P.carga[i] < w) { w = P.carga[i]; m = i; } if (m >= 0) da(m, mas); }
     // el que está por salir de un Centro va derecho a lo que falta
-    for (const e of this.E.centro ?? []) { const c = P.cola[e][0]; if (c?.k !== 'obr' || c.T - c.t > 1.5) continue; let j = P.mejorCampo(b, P.x[e], P.z[e], mas); if (j < 0) j = P.mejorCampo(b, P.x[e], P.z[e], null); if (j >= 0 && P.reune[e]?.campo !== j) P.orden(b, { q: 'reunion', edif: e, campo: j }); }
-    for (const k of ['cuartel', 'fabrica', 'pista']) for (const e of this.E[k] ?? []) if (!P.reune[e]) P.orden(b, { q: 'reunion', edif: e, ...this.plaza });
+    for (const e of P.edis[b]) { const c = P.cola[e][0]; if (!c?.sale.includes('obr') || c.T - c.t > 1.5) continue; let j = P.mejorCampo(b, P.x[e], P.z[e], mas); if (j < 0) j = P.mejorCampo(b, P.x[e], P.z[e], null); if (j >= 0 && P.reune[e]?.campo !== j) P.orden(b, { q: 'reunion', edif: e, campo: j }); }
+    for (const e of P.conLey ? P.edis[b].filter((e) => this.armeria(e)) : SACAN.flatMap((k) => this.E[k] ?? [])) if (!P.reune[e]) P.orden(b, { q: 'reunion', edif: e, ...this.plaza });
   }
   /** Obras sin nadie y edificios golpeados: va el obrero más a mano. La obra a la que no se puede llegar por mucho rato se levanta, que devuelve todo. */
   cuida() {
     const P = this.P, b = this.bando, o = 1 - b, t = P.t, L = this.sirven(), con = new Set(); let rep = 0; for (const i of this.W) if (P.oficio[i] === 2 || (P.oficio[i] === 3 && P.ofi0[i] === 2)) { const e = P.oficio[i] === 2 ? P.tarea[i] : P.tarea0[i]; con.add(e); if (P.obra[e] >= 1) rep++; }
     const va = (e, tope) => { let m = -1, w = tope * tope; for (const i of L) { const d = this.dista(i, { x: P.x[e], z: P.z[e] }); if (d < w) { w = d; m = i; } } if (m < 0 || !P.orden(b, { q: 'ayudar', ids: [m], blanco: e })) return false; L.splice(L.indexOf(m), 1); return true; };
     for (const e of this.obras) {
-      if (con.has(e)) { this.solas.delete(e); continue; } const s = this.solas.get(e); if (!s || s.gen !== P.gen[e]) this.solas.set(e, { gen: P.gen[e], t }); const malo = P.fuerza(o, P.x[e], P.z[e], 60);
+      if (con.has(e)) { this.solas.delete(e); continue; } const s = this.solas.get(e); if (!s || s.gen !== P.gen[e]) this.solas.set(e, { gen: P.gen[e], t }); const malo = P.pesa(o, P.x[e], P.z[e], 60);
       if (malo ? (P.hp[e] < P.hpMax[e] * 0.12 || (s && t - s.t > 25)) && t - P.golpeT[e] < 5 : s && t - s.t > 45) { if (P.orden(b, { q: 'cancelar', edif: e })) this.solas.delete(e); } else if (!malo) va(e, 1e4);
     }
-    for (const e of P.edis[b]) if (rep < 2 && P.obra[e] >= 1 && P.tipo[e] !== PUE && P.hp[e] < P.hpMax[e] * 0.9 && !con.has(e) && t - P.golpeT[e] >= calma(P.tipo[e]) && P.eco[b].r.h > 40 && !P.fuerza(o, P.x[e], P.z[e], 60) && va(e, 90)) rep++;
+    for (const e of P.edis[b]) if (rep < 2 && P.obra[e] >= 1 && P.tipo[e] !== PUE && P.hp[e] < P.hpMax[e] * 0.9 && !con.has(e) && t - P.golpeT[e] >= calma(P.tipo[e]) && P.eco[b].r.h > 40 && !P.pesa(o, P.x[e], P.z[e], 60) && va(e, 90)) rep++;
   }
 
   /* ------------------------------------------------------------ qué tropa */
@@ -293,19 +330,22 @@ export class Estratega {
   contra() {
     const P = this.P, b = this.bando, o = 1 - b, S = P.eco[b], n = this.n, m = this.m, v = { inf: 0.6, lig: 0.3, pes: 0.4, art: 0.1, aire: 0.05 }; let total = 1.45, muro = 0;
     for (let a = 0; a < P.cuantas[o]; a++) { const t = P.tipo[P.lista[o][a]]; if (!F.arma[t]) continue; const k = F.min[t] ? 'art' : UNI[TIPOS[t]].bl, x = F.precio[t] / 400; v[k] += x; total += x; } for (const k in v) v[k] /= total; this.gente = v.inf; for (const e of P.edis[o]) if (F.def[P.tipo[e]] && P.tipo[e] !== PUE) muro++;
-    const f = { fus: 0.6 + 1.2 * v.inf + v.aire, at: 0.3 + 2.6 * v.pes + 2 * v.aire + 0.6 * v.lig, exp: 0.5 + 1.4 * v.inf + 2 * v.art, tan: 0.7 + 1.2 * v.lig + 0.6 * v.pes + v.art, art: 0.5 + 1.3 * v.inf + 0.22 * muro + (this.pueblosDe(b) * 2 > P.pueblos.length ? 0.9 : 0), nav: 0.5 + 1.4 * v.pes + 2 * v.art }, M = MEZCLA[S.et], q = {}, r = {}; let s = 0, tot = 200;
+    const f = { fus: 0.6 + 1.2 * v.inf + v.aire, at: 0.3 + 2.6 * v.pes + 2 * v.aire + 0.6 * v.lig, exp: 0.5 + 1.4 * v.inf + 2 * v.art, tan: 0.7 + 1.2 * v.lig + 0.6 * v.pes + v.art, art: 0.5 + 1.3 * v.inf + 0.22 * muro + (this.pueblosDe(b) * 2 > P.pueblos.length ? 0.9 : 0), nav: 0.5 + 1.4 * v.pes + 2 * v.art }, M = this.mezcla ?? MEZCLA[S.et], q = {}, r = {}, d = {}; let s = 0, tot = 200;
     const vuelan = m.aire && v.aire > 0.12; if (vuelan) { f.at += 5 * v.aire; f.fus += 4 * v.aire; f.tan *= 1 - 0.6 * v.aire; f.art *= 1 - v.aire; }   // contra las naves sólo sirve lo que tira para arriba
-    for (const k in M) { q[k] = M[k] * (m.gusta?.[k] ?? 1) * (1 + (m.lee ?? 1) * (f[k] - 1)); s += q[k]; } for (const k in n) if (UNI[k].arma) tot += n[k] * UNI[k].val; this.quiere = {};
-    for (const k in q) { this.quiere[k] = q[k] / s; if (this.E[UNI[k].de]) r[k] = ((q[k] / s) * tot - (n[k] ?? 0) * UNI[k].val) / Math.sqrt(UNI[k].val) + (S.r.c > 500 && UNI[k].$.c ? 5 : 0); }
-    if (S.et >= UNI.art.et && (n.art ?? 0) < (this.nivel < 2 ? 1 : 4 + 2 * this.vieja) && this.E.fabrica && this.pueblosDe(b) * 2 > P.pueblos.length && P.fuerza(b) > P.fuerza(o) && !vuelan) r.art = 900;   // va ganando: lo que sigue es un sitio, y eso lo hace la artillería
-    if (S.et >= UNI.bes.et && !n.bes && this.E.fabrica) r.bes = 1e3; return r;
+    for (const k in M) { if (!this.tiene(k)) continue; d[k] = this.dato(k); q[k] = M[k] * (m.gusta?.[k] ?? 1) * (1 + (m.lee ?? 1) * ((f[k] ?? this.como(f, d[k])) - 1)); s += q[k]; } for (const k in n) if (UNI[k].arma) tot += n[k] * UNI[k].val; this.quiere = {};
+    for (const k in q) { this.quiere[k] = q[k] / s; if (this.que(k, false).length) r[k] = ((q[k] / s) * tot - this.tengo(k, d[k])) / Math.sqrt(d[k].val) + (S.r.c > 500 && d[k].c ? 5 : 0); }
+    if (this.tr.congente) { let pie = 0, rueda = 0; for (const k in n) if (UNI[k].arma) { if (UNI[k].bl === 'inf') pie += n[k]; else rueda += n[k]; } if (pie < this.tr.congente * rueda) for (const k in r) if (d[k].L.some((u) => UNI[u].bl === 'inf')) r[k] += 400; }   // contra ésta los vehículos no van sin gente
+    if (this.abre('art') && (n.art ?? 0) < (this.nivel < 2 ? 1 : 4 + 2 * this.vieja) && this.hace('art') && this.pueblosDe(b) * 2 > P.pueblos.length && P.pesa(b) > P.pesa(o) && !vuelan) r.art = 900;   // va ganando: lo que sigue es un sitio, y eso lo hace la artillería
+    if (this.abre('bes') && !n.bes && this.hace('bes')) r.bes = 1e3; return r;
   }
+  /** Contra qué sirve lo que no está en la tabla: lo que sale, cada uno por lo que tira y según lo que vale. */
+  como(f, { L }) { let v = 0, s = 0; for (const u of L) if (UNI[u].arma) { v += (f[u] ?? f[COMO(UNI[u])]) * UNI[u].val; s += UNI[u].val; } return s ? v / s : 1; }
 
   /* ------------------------------------------------------------ el general */
   /** Alguien se metió en la base: dónde, y si conviene salirle. */
   miraAlarma() {
     const P = this.P, b = this.bando, o = 1 - b; let al = -1, md = 80; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (!F.arma[P.tipo[i]] || lejos(P.x[i], P.z[i], this.B.x, this.B.z) > 190) continue; for (const e of P.edis[b]) { if (P.tipo[e] === PUE || !this.enCasa(P.x[e], P.z[e])) continue; const d = alBorde(P, e, P.x[i], P.z[i]); if (d < md) { md = d; al = i; } } }
-    this.alarma = al < 0 ? null : { x: P.x[al], z: P.z[al], p: P.fuerza(o, P.x[al], P.z[al], 85), aire: this.aire(o, P.x[al], P.z[al], 85) }; if (al < 0) return; const { x, z } = this.alarma; let r = this.muro(b, x, z, 45) * 0.7; for (const i of this.ej) if (!this.de.get(i)?.sq) r += this.vale(i); this.sale1 = r > 0.8 * P.fuerza(o, x, z, 70);
+    this.alarma = al < 0 ? null : { x: P.x[al], z: P.z[al], p: P.pesa(o, P.x[al], P.z[al], 85), aire: this.aire(o, P.x[al], P.z[al], 85) }; if (al < 0) return; const { x, z } = this.alarma; let r = this.muro(b, x, z, 45) * 0.7; for (const i of this.ej) if (!this.de.get(i)?.sq) r += this.vale(i); this.sale1 = r > 0.8 * P.pesa(o, x, z, 70);
   }
   pelea() {
     const P = this.P, b = this.bando; for (const [i, u] of this.de) if (!P.vivo[i] || P.gen[i] !== u.gen) this.de.delete(i); for (const i of this.ej) if (!this.de.has(i)) this.de.set(i, { gen: P.gen[i], sq: null, lleg: false, cura: -1, o: '', t: -99 });
@@ -322,26 +362,27 @@ export class Estratega {
     const P = this.P, u = P.tipo[c]; let pega = 0, vida = 0, plata = 0, tiran = 0; for (const i of L) { const t = P.tipo[i]; if (SUELTA(t)) continue; pega += (F.dmg[t] * F.contra[t][u]) / F.cd[t]; vida += P.hp[i]; plata += this.vale(i); } if (!pega) return 1e9;
     for (const e of P.edis[1 - this.bando]) { const t = P.tipo[e]; if (F.arma[t] && t !== PUE && P.obra[e] >= 1 && lejos(P.x[e], P.z[e], P.x[c], P.z[c]) < 55) tiran += (F.dmg[t] * F.contra[t][T.tan]) / F.cd[t]; } return ((P.hp[c] / pega) * tiran * plata) / vida;
   }
-  hayQue(x, z, R = 90) { const P = this.P, o = 1 - this.bando, c = P.fuerza(o, x, z, R); return this.m.ojo * (c + (R === 90 ? this.m.previsor * Math.max(0, P.fuerza(o, x, z, 200) - c) : 0) + this.muro(o, x, z, 70)); }
+  hayQue(x, z, R = 90) { const P = this.P, o = 1 - this.bando, c = P.pesa(o, x, z, R); return this.m.ojo * (c + (R === 90 ? this.m.previsor * Math.max(0, P.pesa(o, x, z, 200) - c) : 0) + this.muro(o, x, z, 70)); }
   /** Con qué Centro del otro conviene empezar: el que tenga menos alrededor, y a mano. El de al lado del pueblo suele ser el más duro: lo cuidan el pueblo y sus defensas. */
-  suCentro(x, z) { const P = this.P, o = 1 - this.bando; let m = null, w = 1e9; for (const e of P.edis[o]) if (P.tipo[e] === CENTRO && P.obra[e] >= 1) { const muro = this.muro(o, P.x[e], P.z[e], 100), h = (muro + 0.5 * P.fuerza(o, P.x[e], P.z[e], 100) + 500) * (0.4 + (0.6 * P.hp[e]) / P.hpMax[e]) * (1 + lejos(P.x[e], P.z[e], x, z) / 500); if (h < w) { w = h; m = { x: P.x[e], z: P.z[e], casa: 1, c: e, gen: P.gen[e], muro }; } } return m; }
-  va(q, T, v) { q.st = 'va'; q.T = T; q.v0 = v; q.t0 = this.P.t; q.cerca = false; }
+  suCentro(x, z) { const P = this.P, o = 1 - this.bando; let m = null, w = 1e9; for (const e of P.edis[o]) if (F.casa[P.tipo[e]] && P.obra[e] >= 1 && !this.vedado(P.x[e], P.z[e])) { const muro = this.muro(o, P.x[e], P.z[e], 100), h = (muro + 0.5 * P.pesa(o, P.x[e], P.z[e], 100) + 500) * (0.4 + (0.6 * P.hp[e]) / P.hpMax[e]) * (1 + lejos(P.x[e], P.z[e], x, z) / 500); if (h < w) { w = h; m = { x: P.x[e], z: P.z[e], casa: 1, c: e, gen: P.gen[e], muro }; } } return m; }
+  va(q, T, v) { if (!T.cuida && this.vedado(T.x, T.z)) return this.aguanta(q, q.cx, q.cz); q.st = 'va'; q.T = T; q.v0 = v; q.t0 = this.P.t; q.cerca = false; }
   aguanta(q, x, z) { q.st = 'aguanta'; q.T = null; q.x = x; q.z = z; }
   disuelve(j) { for (const i of this.sqs[j].ids) { const u = this.de.get(i); u.sq = this.main; u.lleg = false; u.o = ''; } this.sqs.splice(j, 1); }
 
   general() {
     const P = this.P, b = this.bando, o = 1 - b, t = P.t, m = this.m, M = this.main, S = P.eco[b], B = this.B, U = this.de, V = (L) => this.suma(L), OB = P.mapa.bases[o], casa = { x: B.x + this.ax * 42, z: B.z + this.az * 42 };
+    if (P.conLey) { this.tr = P.ley[o].trato(P, o); for (const q of this.sqs) this.terco(q); }
     // lo averiado se vuelve a curar, si hay dónde
-    if (m.salva) for (const i of this.ej) { const u = U.get(i); if (u.cura >= 0 || F.precio[P.tipo[i]] < 100 || P.hp[i] >= P.hpMax[i] * m.salva) continue; let c = -1, w = 260 * 260; for (const e of P.edis[b]) if ((P.tipo[e] === PUE || P.tipo[e] === CENTRO) && P.obra[e] >= 1) { const d = Cuentas.cuad(P.x[e] - P.x[i]) + Cuentas.cuad(P.z[e] - P.z[i]); if (d < w && !P.fuerza(o, P.x[e], P.z[e], 70)) { w = d; c = e; } } if (c >= 0 && w > 900) { u.cura = c; u.sq = null; u.lleg = false; u.o = ''; } }
+    if (m.salva) for (const i of this.ej) { const u = U.get(i); if (u.cura >= 0 || F.precio[P.tipo[i]] < 100 || P.hp[i] >= P.hpMax[i] * m.salva) continue; let c = -1, w = 260 * 260; for (const e of P.edis[b]) if ((P.tipo[e] === PUE || P.tipo[e] === CENTRO) && P.obra[e] >= 1) { const d = Cuentas.cuad(P.x[e] - P.x[i]) + Cuentas.cuad(P.z[e] - P.z[i]); if (d < w && !P.pesa(o, P.x[e], P.z[e], 70)) { w = d; c = e; } } if (c >= 0 && w > 900) { u.cura = c; u.sq = null; u.lleg = false; u.o = ''; } }
     for (const q of this.sqs) this.junta(q); const res = this.ej.filter((i) => { const u = U.get(i); return !u.sq && u.cura < 0; }), nucleo = (q) => { const C = q.ids.filter((i) => U.get(i).lleg); return C.length ? C : q.ids; };
     const mios = P.pueblos.filter((p) => P.bando[p] === b), adel = (p) => this.adel(P.x[p], P.z[p]), vG = V(nucleo(M));
     // si el otro tiene mucho más, no se sale a perder de a uno: se espera al lado del Centro y se junta. Y si el otro casi no tiene tropa, se lo castiga
-    const todo = V(this.ej), otra = P.fuerza(o), apuro = P.eco[o].dom > m.nervio, flaco = (this.flaco = !apuro && todo < otra * (m.flaco * (1 - 0.5 * this.vieja) + (this.flaco ? m.vuelve : 0)) && otra > 500 && !(m.base0 && t < 600)), prisa = (m.base0 && t > m.base0 && t < (m.base1 ?? 510)) || (this.nivel > 1 && t > 270 && t < 900 && todo > GENERAL.castiga * otra && todo > 450);
+    const todo = V(this.ej), otra = P.pesa(o), apuro = P.eco[o].dom > m.nervio, flaco = (this.flaco = !apuro && todo < otra * (m.flaco * (1 - 0.5 * this.vieja) + (this.flaco ? m.vuelve : 0)) && otra > 500 && !(m.base0 && t < 600)), prisa = (m.base0 && t > m.base0 && t < (m.base1 ?? 510)) || (this.nivel > 1 && t > 270 && t < 900 && todo > GENERAL.castiga * otra && todo > 450);
     // los refuerzos salen de a tandas
     // contra naves en casa no vuelve el grueso: se queda (o vuelve) lo justo de lo que tira para arriba, y el resto sigue en lo suyo
     const vuela = this.alarma?.aire ?? 0; if (vuela) { const sirve = (i) => P.tipo[i] === T.fus || P.tipo[i] === T.at; let v = V(res.filter(sirve)); for (const i of M.ids.filter(sirve).sort((x, y) => this.dista(x, this.alarma) - this.dista(y, this.alarma) || x - y)) { if (v > 1.2 * vuela) break; const u = U.get(i); u.sq = null; u.lleg = false; u.o = ''; v += this.vale(i); } for (let j = res.length - 1; j >= 0; j--) if (sirve(res[j])) res.splice(j, 1); }
     if (t >= m.sale && !(this.alarma && this.alarma.p - vuela > Math.max(MOLESTA, 0.3 * (vG + V(res)))) && res.length && !(m.parte && vG > m.parte * V(this.ej)) && (V(res) >= (S.et > 1 ? 560 : 240) || t > this.tRef)) { const sola = !M.ids.length; for (const i of res) { const u = U.get(i); u.sq = M; u.lleg = sola; u.o = ''; } if (sola && M.st !== 'huye') this.aguanta(M, casa.x, casa.z); res.length = 0; this.tRef = t + (S.et > 1 ? 75 : 40); this.junta(M); }
-    const refugio = (de) => { let q = casa, a = -1e9; if (flaco) return casa; for (const p of mios) if ((de === undefined || adel(p) < de - 80) && adel(p) > a && P.fuerza(o, P.x[p], P.z[p], 100) < 0.8 * (vG + 150)) { a = adel(p); q = { x: P.x[p] + this.ax * 14, z: P.z[p] + this.az * 14 }; } return q; };
+    const refugio = (de) => { let q = casa, a = -1e9; if (flaco) return casa; for (const p of mios) if ((de === undefined || adel(p) < de - 80) && adel(p) > a && P.pesa(o, P.x[p], P.z[p], 100) < 0.8 * (vG + 150)) { a = adel(p); q = { x: P.x[p] + this.ax * 14, z: P.z[p] + this.az * 14 }; } return q; };
     /* partidas: grupos chicos que toman lo flojo o cazan obreros */
     for (let j = this.sqs.length - 1; j > 0; j--) {
       const q = this.sqs[j], v = V(q.ids); if (!q.ids.length) { this.sqs.splice(j, 1); continue; } const malo = this.hayQue(q.cx, q.cz, 75);
@@ -359,7 +400,7 @@ export class Estratega {
     // al abrirse los pueblos, uno solo por cada pueblo vacío de este lado: tomarlos no pide más, y el que manda a todos juntos a uno le regala los otros. A los que quedan a mitad de camino, de a dos: ahí va también el otro, y uno contra uno es tirar una moneda
     if (m.toma && t < 330 && !(this.alarma?.p > MOLESTA)) for (;;) {
       const van = new Set(this.sqs.map((q) => q.T?.pt).filter((p) => p !== undefined)); if (mios.length + [...van].filter((p) => P.bando[p] !== b).length >= m.toma) break; let g = -1, w = 1e9;
-      for (const p of P.pueblos) if (P.bando[p] === 2 && !van.has(p) && P.fuerza(o, P.x[p], P.z[p], 70) < 70) { const d = lejos(P.x[p], P.z[p], B.x, B.z); if (d < w) { w = d; g = p; } } if (g < 0) break;
+      for (const p of P.pueblos) if (P.bando[p] === 2 && !van.has(p) && this.queda(p) && P.pesa(o, P.x[p], P.z[p], 70) < 70) { const d = lejos(P.x[p], P.z[p], B.x, B.z); if (d < w) { w = d; g = p; } } if (g < 0) break;
       const C = this.ej.filter((i) => { const u = U.get(i); return (!u.sq || u.sq === M) && u.cura < 0 && P.tipo[i] !== T.tan; }).sort((x, y) => this.dista(x, this.aPueblo(g)) / Cuentas.cuad(F.v[P.tipo[x]]) - this.dista(y, this.aPueblo(g)) / Cuentas.cuad(F.v[P.tipo[y]]) || x - y), n = adel(g) > m.lejos * this.largo && P.tipo[C[0]] !== T.exp ? 2 : 1; if (C.length < n) break; this.aparte('partida', C.slice(0, n), this.aPueblo(g), V(C.slice(0, n)));
     }
     if (m.visita && t > Math.max(m.visita0, this.tVis) && this.sqs.length < 2 && !(this.alarma?.p > MOLESTA) && !this.vaDeVisita(mios)) this.tVis = t + 30;
@@ -368,7 +409,7 @@ export class Estratega {
   /** El Fácil sale de a dos o tres cada tantos minutos, tenga la tropa que tenga: va por el pueblo que menos le cueste y, si no hay ninguno, por algo suelto del otro o a asomarse a su base. Antes, con menos tropa que el otro no salía más, y el que recién empieza se pasaba la partida sin ver a nadie. */
   vaDeVisita(mios) {
     const P = this.P, t = P.t, m = this.m, M = this.main, C = this.ej.filter((i) => { const u = this.de.get(i); return (!u.sq || u.sq === M) && u.cura < 0 && P.tipo[i] !== ART && P.tipo[i] !== T.bes && P.hp[i] > 0.6 * P.hpMax[i]; }), n = Math.min(3, Math.ceil(C.length * 0.6)); if (n < 2 || this.ej.length < this.tope - 1 || M.st === 'va') return false;
-    const cerca = (G) => C.sort((x, y) => this.dista(x, G) - this.dista(y, G) || x - y).slice(0, n); let G = null, w = 0; if (mios.length < this.topePueblos) for (const p of P.pueblos) if (P.bando[p] !== this.bando) { const v = this.suma(cerca(this.aPueblo(p))), h = this.hayQue(P.x[p], P.z[p]), f = 1 / (1 + lejos(P.x[p], P.z[p], this.B.x, this.B.z) / 200) / (1 + h / 300); if (h < 1.5 * v && f > w) { w = f; G = this.aPueblo(p); } }
+    const cerca = (G) => C.sort((x, y) => this.dista(x, G) - this.dista(y, G) || x - y).slice(0, n); let G = null, w = 0; if (mios.length < this.topePueblos) for (const p of P.pueblos) if (P.bando[p] !== this.bando && this.queda(p)) { const v = this.suma(cerca(this.aPueblo(p))), h = this.hayQue(P.x[p], P.z[p]), f = 1 / (1 + lejos(P.x[p], P.z[p], this.B.x, this.B.z) / 200) / (1 + h / 300); if (h < 1.5 * v && f > w) { w = f; G = this.aPueblo(p); } }
     if (!G) { const O = this.suCentro(this.B.x, this.B.z); if (!O) return false; const l = lejos(O.x, O.z, this.B.x, this.B.z) || 1; G = this.suelto(this.suma(cerca(O)), this.B.x, this.B.z) ?? { x: O.x + ((this.B.x - O.x) / l) * 85, z: O.z + ((this.B.z - O.z) / l) * 85 }; }
     const L = cerca(G); G.hasta = t + 130; this.aparte('partida', L, G, this.suma(L)); this.tVis = t + m.visita; return true;
   }
@@ -377,6 +418,11 @@ export class Estratega {
     const M = this.main, L = []; if (this.sqs.some((q) => q.T?.cuida && q !== M)) return; let v = 0; for (const i of M.ids.filter((i) => this.P.tipo[i] === T.fus || this.P.tipo[i] === T.at).sort((p, q) => this.dista(p, { x, z }) - this.dista(q, { x, z }) || p - q)) { if (v > 1.2 * vuela) break; L.push(i); v += this.vale(i); } if (v > 0.7 * vuela) { this.aparte('partida', L, { x, z, cuida: 1 }, v); this.junta(M); }
   }
   aparte(n, L, T, v) { const q = grupo(n); for (const i of L) { const u = this.de.get(i); u.sq = q; u.lleg = true; u.o = ''; } this.sqs.push(q); this.va(q, T, v); }
+  /** Al lado de un pueblo que no avanza (ni se toma, ni pierde vida, ni hay con quién pelear) no se queda para siempre: lo deja y va por otro. */
+  terco(q) {
+    const P = this.P, p = q.T?.pt; if (q.st !== 'va' || p === undefined || P.bando[p] === this.bando) { q.tq = 0; return; } const v = P.toma[p] + ':' + Math.ceil(P.hp[p]); if (q.vq !== v || !q.tq || lejos(q.cx, q.cz, P.x[p], P.z[p]) > 60 || P.pesa(1 - this.bando, P.x[p], P.z[p], 70) > MOLESTA) { q.vq = v; q.tq = P.t; return; }
+    if (P.t - q.tq > TERCO) { this.tercos[p] = P.t + ABURRE; q.tq = 0; this.aguanta(q, q.cx, q.cz); }
+  }
   huye(q, a) { q.st = 'huye'; q.x = a.x; q.z = a.z; q.t0 = this.P.t; q.T = null; }
 
   /** Lo que hace el grueso: correr, defender la casa, terminar lo que empezó, ayudar a lo propio, ir a la base del otro o al pueblo que más conviene. */
@@ -384,54 +430,58 @@ export class Estratega {
     const P = this.P, b = this.bando, o = 1 - b, t = P.t, m = this.m, M = this.main, L = M.ids, V = (l) => this.suma(l); if (!L.length) return; const { cx, cz } = M, mal = this.hayQue(cx, cz, 85) - (M.sitia ? 0.8 * m.ojo * this.muro(o, cx, cz, 70) : 0), T5 = P.pueblos;
     if (M.st === 'huye') { if (t > M.t0 + 28 || lejos(M.x, M.z, cx, cz) < 40) { this.aguanta(M, M.x, M.z); this.tEsp = t; } return; }
     if (this.alarma) {
-      const { x, z, aire } = this.alarma, p = P.fuerza(o, x, z, 85) - aire;
+      const { x, z, aire } = this.alarma, p = P.pesa(o, x, z, 85) - aire;
       if (p > 220 && p > V(res) * 0.8 && vG + V(res) + 0.6 * this.muro(b, x, z, 60) < 0.85 * p) { if (!(M.st === 'aguanta' && M.dentro)) { this.aguanta(M, this.B.x + this.ax * 16, this.B.z + this.az * 16); M.dentro = true; } return; } M.dentro = false;
       if (p > 220 && p > V(res) * 0.8 && !M.T?.cuida && !(M.T?.casa && vG > 1.5 * p)) return this.va(M, { x, z, cuida: 1 }, vG);
     }
     if (M.st === 'va') {
-      const G = M.T; if (G.cuida) { if (!P.fuerza(o, G.x, G.z, 90) || t > M.t0 + 55) { const r = refugio(); this.aguanta(M, r.x, r.z); this.tEsp = t; } return; }
+      const G = M.T; if (G.cuida) { if (!P.pesa(o, G.x, G.z, 90) || t > M.t0 + 55) { const r = refugio(); this.aguanta(M, r.x, r.z); this.tEsp = t; } return; }
       // cuanto menos le queda al Centro que están volteando, más aguantan: irse con la pared por caer es regalar lo que costó
-      let firme = 1 - 0.4 * this.vieja; if (G.casa) for (const e of P.edis[o]) if (P.tipo[e] === CENTRO && lejos(P.x[e], P.z[e], cx, cz) < 85) firme *= 0.3 + (0.7 * P.hp[e]) / P.hpMax[e];
+      let firme = 1 - 0.4 * this.vieja; if (G.casa) for (const e of P.edis[o]) if (F.casa[P.tipo[e]] && lejos(P.x[e], P.z[e], cx, cz) < 85) firme *= 0.3 + (0.7 * P.hp[e]) / P.hpMax[e];
       if (vG < mal * firme * (G.prisa ? 0.5 : G.casa ? m.firme : m.corre) || (vG < M.v0 * 0.5 && vG < mal * firme * 0.85)) { this.huye(M, refugio(this.adel(cx, cz))); this.tNo = t + 60; return; }
       if (G.c !== undefined && !(P.vivo[G.c] && P.gen[G.c] === G.gen)) this.aguanta(M, cx, cz);   // cayó ese Centro: lo que sigue se decide de nuevo, con lo que quedó
       else if (G.pt !== undefined && P.bando[G.pt] === b) { this.aguanta(M, P.x[G.pt] + this.ax * 14, P.z[G.pt] + this.az * 14); this.tEsp = t; } else if (G.prisa && ((!prisa && !G.corta) || t > M.t0 + (G.corta ? 110 : 200) || !P.edis[o].some((e) => P.tipo[e] !== PUE && lejos(P.x[e], P.z[e], G.x, G.z) < 80))) this.aguanta(M, cx, cz); else return;
     }
-    const Ce = this.suCentro(cx, cz) ?? { x: OB.x, z: OB.z, casa: 1, muro: 0 }, muro = Ce.muro, W = m.ojo * P.fuerza(o); if (vG > GENERAL.remata * (W + CASA * muro) && vG > 0.6 * V(L) && !M.T) return this.va(M, Ce, vG);   // le sobra con qué: a terminar
+    const Ce = this.suCentro(cx, cz) ?? { x: OB.x, z: OB.z, casa: 1, muro: 0 }, muro = Ce.muro, W = m.ojo * P.pesa(o); if (vG > GENERAL.remata * (W + CASA * muro) && vG > 0.6 * V(L) && !M.T) return this.va(M, Ce, vG);   // le sobra con qué: a terminar
     // algo propio en apuros y a tiro: ayudarlo
-    let au = null, ap = 0; for (const e of P.edis[b]) if (P.tipo[e] === PUE || !this.enCasa(P.x[e], P.z[e])) { const x = P.x[e], z = P.z[e]; if (flaco && this.adel(x, z) > 150) continue; const vuela = this.aire(o, x, z, 85), v = P.fuerza(o, x, z, 85) - (vuela < 0.35 * vG ? vuela : 0); if (vuela && vuela < 0.35 * vG && v <= MOLESTA) this.arriba(x, z, vuela); if (v > MOLESTA && v > ap && vG + 0.7 * this.muro(b, x, z, 50) > (flaco ? 1.1 : 0.9) * this.hayQue(x, z)) { ap = v; au = { x, z, cuida: 1 }; } } if (au && lejos(au.x, au.z, cx, cz) > 55) return this.va(M, au, vG);
+    let au = null, ap = 0; for (const e of P.edis[b]) if (P.tipo[e] === PUE || !this.enCasa(P.x[e], P.z[e])) { const x = P.x[e], z = P.z[e]; if (flaco && this.adel(x, z) > 150) continue; const vuela = this.aire(o, x, z, 85), v = P.pesa(o, x, z, 85) - (vuela < 0.35 * vG ? vuela : 0); if (vuela && vuela < 0.35 * vG && v <= MOLESTA) this.arriba(x, z, vuela); if (v > MOLESTA && v > ap && vG + 0.7 * this.muro(b, x, z, 50) > (flaco ? 1.1 : 0.9) * this.hayQue(x, z)) { ap = v; au = { x, z, cuida: 1 }; } } if (au && lejos(au.x, au.z, cx, cz) > 55) return this.va(M, au, vG);
     M.dentro = false; const front = refugio(); if (lejos(front.x, front.z, M.x, M.z) > 30) { M.x = front.x; M.z = front.z; }
-    if (apuro) { let g = -1, w = 1e9; for (const p of T5) { const h = this.hayQue(P.x[p], P.z[p]) + lejos(P.x[p], P.z[p], cx, cz); if (h < w) { w = h; g = p; } } if (g >= 0) return this.va(M, this.aPueblo(g), vG); }   // el otro tiene los cinco pueblos y se acaba el tiempo: al más flojo, con lo que haya
-    if (t < this.tNo || flaco) return; const juntos = vG > 0.72 * V(L);        // no sale a lo grande hasta que llegaron casi todos
+    if (apuro) { let g = -1, w = 1e9; for (const p of T5) { if (!this.queda(p)) continue; const h = this.hayQue(P.x[p], P.z[p]) + lejos(P.x[p], P.z[p], cx, cz); if (h < w) { w = h; g = p; } } if (g >= 0) return this.va(M, this.aPueblo(g), vG); }   // el otro tiene los cinco pueblos y se acaba el tiempo: al más flojo, con lo que haya
+    if (t < this.tNo || flaco || t < this.tr.esperaHasta) return; const juntos = vG > 0.72 * V(L);        // no sale a lo grande hasta que llegaron casi todos
     if (prisa && juntos) {                                                     // apurar: a los obreros y a lo blando, primero al puesto de afuera y después a la base
-      let g = null, br = m.pideBase ?? 1; const mira = (x, z, k) => { const r = (vG / (P.fuerza(o, x, z, 110) * m.ojo + 0.8 * this.muro(o, x, z, 80) + 60)) * k; if (r > br) { br = r; g = { x, z, casa: 1, prisa: 1 }; } };
+      let g = null, br = m.pideBase ?? 1; const mira = (x, z, k) => { const r = (vG / (P.pesa(o, x, z, 110) * m.ojo + 0.8 * this.muro(o, x, z, 80) + 60)) * k; if (r > br) { br = r; g = { x, z, casa: 1, prisa: 1 }; } };
       for (const s of this.sitios) if (s.pt >= 0 && P.edis[o].some((e) => P.tipo[e] !== PUE && lejos(P.x[e], P.z[e], s.x, s.z) < 45)) mira(s.x, s.z, 1.3); mira(OB.x, OB.z, 1); if (g) return this.va(M, g, vG);
     }
     // a una base cuidada no se va sin artillería, si se la puede hacer: se espera, pero no para siempre
-    const conArt = S.et < UNI.art.et || Ce.muro < 700 || W < 0.25 * vG || L.filter((i) => P.tipo[i] === ART).length > 1; if (conArt) this.sinArt = t; const listos = conArt || t - (this.sinArt ??= t) > 150;
+    const conArt = !this.abre('art') || Ce.muro < 700 || W < 0.25 * vG || L.filter((i) => P.tipo[i] === ART).length > 1; if (conArt) this.sinArt = t; const listos = conArt || t - (this.sinArt ??= t) > 150;
     // el que ya tiene cuatro de los cinco va por el que falta: con todos en la mano, cinco minutos de aguantar terminan la partida, y salen más baratos que voltear un Centro. Y mientras corre esa cuenta, el que tiene que venir es el otro
     if (m.quinto && t > DOMINIO.desde - 200) {
-      if (P.eco[b].dom > 0 && vG < GENERAL.sobra * (W + CASA * muro)) return; if (mios.length === T5.length - 1) { const p = T5.find((q) => P.bando[q] !== b); if (vG / (this.hayQue(P.x[p], P.z[p]) + 80) > m.quinto) return this.va(M, this.aPueblo(p), vG); }
+      if (P.eco[b].dom > 0 && vG < GENERAL.sobra * (W + CASA * muro)) return; if (mios.length === T5.length - 1) { const p = T5.find((q) => P.bando[q] !== b); if (this.queda(p) && vG / (this.hayQue(P.x[p], P.z[p]) + 80) > m.quinto) return this.va(M, this.aPueblo(p), vG); }
     }
     // la base enemiga: con la mayoría de los pueblos y con qué, o cuando ya no queda más por juntar
-    const lleno = S.pob >= S.techo - 5 - (S.et >= 4 ? UNI.bes.pob : 0);
-    if (mios.length * 2 > T5.length && juntos && listos) { const pide = m.pideBase * (1 - 0.35 * this.vieja) * (P.fuerza(o, Ce.x, Ce.z, 240) * m.ojo + CASA * muro); if (vG > pide || vG > GENERAL.sobra * (W + CASA * muro) || (lleno && (t > m.apuro || S.r.c + S.r.h + S.r.l > 1400) && vG > (0.65 - 0.25 * this.vieja) * pide)) return this.va(M, Ce, vG); }
+    const lleno = S.pob >= S.techo - 5 - (S.et >= 4 && this.tiene('bes') ? UNI.bes.pob : 0);
+    if (mios.length * 2 > T5.length && juntos && listos) { const pide = m.pideBase * (1 - 0.35 * this.vieja) * (P.pesa(o, Ce.x, Ce.z, 240) * m.ojo + CASA * muro); if (vG > pide || vG > GENERAL.sobra * (W + CASA * muro) || (lleno && (t > m.apuro || S.r.c + S.r.h + S.r.l > 1400) && vG > (0.65 - 0.25 * this.vieja) * pide)) return this.va(M, Ce, vG); }
     // el pueblo que más conviene
-    if (mios.length >= this.topePueblos) return; let bl = -1, mr = 0, w = 0; for (const p of T5) if (P.bando[p] !== b) { const h = this.hayQue(P.x[p], P.z[p]), r = vG / (h + 80), f = (Math.min(r, 3) / (1 + lejos(P.x[p], P.z[p], cx, cz) / 200)) * (1 - (0.15 * Math.abs(adel(p) - this.largo / 2)) / 200); if (r > m.pide && f > w) { w = f; bl = p; } if (r > mr) mr = r; }
+    if (mios.length >= this.topePueblos) return; let bl = -1, mr = 0, w = 0; for (const p of T5) if (P.bando[p] !== b && this.queda(p)) { const h = this.hayQue(P.x[p], P.z[p]), r = vG / (h + 80), f = (Math.min(r, 3) / (1 + lejos(P.x[p], P.z[p], cx, cz) / 200)) * (1 - (0.15 * Math.abs(adel(p) - this.largo / 2)) / 200); if (r > m.pide && f > w) { w = f; bl = p; } if (r > mr) mr = r; }
     // no hay pueblo que convenga: una salida corta contra lo que el otro tiene más suelto (un Depósito, unas Huertas, los obreros que andan por ahí). No hace falta tener la mayoría de los pueblos para ir a molestarlo
     if (bl < 0 && juntos && vG > 350 && t > 300 && t - Math.max(this.tEsp, this.tCorta) > m.corta) { this.tCorta = t; const G = this.suelto(vG, cx, cz); if (G) return this.va(M, G, vG); }
-    if (bl < 0 && t - this.tEsp > m.paciencia && (lleno || mr > 0.8)) { for (const p of T5) if (P.bando[p] !== b && vG / (this.hayQue(P.x[p], P.z[p]) + 80) >= mr * 0.999) bl = p; this.tEsp = t; }
+    if (bl < 0 && t - this.tEsp > m.paciencia && (lleno || mr > 0.8)) { for (const p of T5) if (P.bando[p] !== b && this.queda(p) && vG / (this.hayQue(P.x[p], P.z[p]) + 80) >= mr * 0.999) bl = p; this.tEsp = t; }
     if (bl >= 0) this.va(M, this.aPueblo(bl), vG);
   }
   /** Lo del otro que está más lejos de sus cañones y de su tropa, contando lo que cuesta llegar. */
   suelto(v, x, z) {
-    const P = this.P, o = 1 - this.bando; let m = null, w = 0; for (const e of P.edis[o]) { const t = P.tipo[e]; if (t === PUE || t === CENTRO || F.def[t]) continue; const h = this.hayQue(P.x[e], P.z[e], 105); if (h * 1.3 > v) continue; const f = (t === T.deposito ? 1.4 : t === T.huerta ? 1.2 : 0.8) / (1 + lejos(P.x[e], P.z[e], x, z) / 250) / (1 + h / 400); if (f > w) { w = f; m = e; } }
-    return m === null ? null : { x: P.x[m], z: P.z[m], casa: 1, prisa: 1, corta: 1 };
+    const P = this.P, o = 1 - this.bando; let m = null, w = 0; for (const e of P.edis[o]) { const t = P.tipo[e]; if (t === PUE || F.casa[t] || F.def[t]) continue; const h = this.hayQue(P.x[e], P.z[e], 105); if (h * 1.3 > v) continue; const f = (t === T.deposito ? 1.4 : t === T.huerta ? 1.2 : 0.8) / (1 + lejos(P.x[e], P.z[e], x, z) / 250) / (1 + h / 400); if (f > w) { w = f; m = e; } }
+    let x1 = P.x[m], z1 = P.z[m]; for (const d of this.duele(false)) { const h = this.hayQue(d.x, d.z, 105); if (h * 1.3 > v) continue; const f = d.vale / (1 + lejos(d.x, d.z, x, z) / 250) / (1 + h / 400); if (f > w) { w = f; m = d.id; x1 = d.x; z1 = d.z; } }
+    return m === null ? null : { x: x1, z: z1, casa: 1, prisa: 1, corta: 1 };
   }
+  /** Por dónde le duele al otro, según su propia ley: lo que se mueve (un carguero, para la caza) o lo que está quieto (para la salida corta). `vale`: 1, como un edificio cualquiera; 1,4, como un Depósito. */
+  duele(anda) { const P = this.P, o = 1 - this.bando; return P.conLey ? P.ley[o].flanco(P, o).filter((d) => (d.id >= 0 && P.vivo[d.id] === 1 && !F.edif[P.tipo[d.id]]) === anda && !this.vedado(d.x, d.z)) : []; }
   aPueblo(p) { return { pt: p, x: this.P.x[p], z: this.P.z[p] }; }
   /** El pueblo ajeno que se puede tomar con poco. */
-  flojo(x, z, v) { const P = this.P; let m = null, w = 0; for (const p of P.pueblos) if (P.bando[p] !== this.bando && !this.sqs.some((q) => q.T?.pt === p)) { const h = this.hayQue(P.x[p], P.z[p], 105); if (h * 1.4 > v) continue; const f = 1 / (1 + lejos(P.x[p], P.z[p], x, z) / 150) / (1 + h / 250); if (f > w) { w = f; m = p; } } return m === null ? null : this.aPueblo(m); }
+  flojo(x, z, v) { const P = this.P; let m = null, w = 0; for (const p of P.pueblos) if (P.bando[p] !== this.bando && this.queda(p) && !this.sqs.some((q) => q.T?.pt === p)) { const h = this.hayQue(P.x[p], P.z[p], 105); if (h * 1.4 > v) continue; const f = 1 / (1 + lejos(P.x[p], P.z[p], x, z) / 150) / (1 + h / 250); if (f > w) { w = f; m = p; } } return m === null ? null : this.aPueblo(m); }
   /** Dónde hay obreros enemigos mal cuidados. */
-  presa(v, q) { const P = this.P, o = 1 - this.bando; let m = -1, w = 0; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (P.tipo[i] !== OBR || P.fuera[i]) continue; const h = this.hayQue(P.x[i], P.z[i], 55); if (h > v * 0.9) continue; const f = 1 / (1 + h / v) / (1 + (q ? lejos(P.x[i], P.z[i], q.cx, q.cz) / 100 : 0)); if (f > w) { w = f; m = i; } } return m < 0 ? null : { x: P.x[m], z: P.z[m], presa: m, gen: P.gen[m] }; }
+  presa(v, q) { const P = this.P, o = 1 - this.bando; let m = -1, w = 0; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (P.tipo[i] !== OBR || P.fuera[i] || !P.visto[i]) continue; const h = this.hayQue(P.x[i], P.z[i], 55); if (h > v * 0.9) continue; const f = 1 / (1 + h / v) / (1 + (q ? lejos(P.x[i], P.z[i], q.cx, q.cz) / 100 : 0)); if (f > w) { w = f; m = i; } }
+    for (const d of this.duele(true)) { const h = this.hayQue(d.x, d.z, 55); if (h > v * 0.9 || P.fuera[d.id] || !P.visto[d.id]) continue; const f = d.vale / (1 + h / v) / (1 + (q ? lejos(d.x, d.z, q.cx, q.cz) / 100 : 0)); if (f > w) { w = f; m = d.id; } } return m < 0 ? null : { x: P.x[m], z: P.z[m], presa: m, gen: P.gen[m] }; }
 
   /* ------------------------------------------------------------ por dónde ir */
   /** Lo que cuesta ir derecho de un punto a otro: los metros, más lo que castigan los edificios del otro que tiran al pasar. */
@@ -470,14 +520,14 @@ export class Estratega {
     };
     /** Con artillería no hace falta meterse debajo de los cañones: ella tira de más lejos que cualquier defensa, y los demás la cuidan desde afuera de su alcance. El que quiera cortarlo tiene que salir. */
     const sitia = (x, z, R, v, c = -1) => {
-      const L = q.ids.filter((i) => P.tipo[i] === ART && P.hp[i] > P.hpMax[i] * 0.3 && lejos(P.x[i], P.z[i], q.cx, q.cz) < 70); q.sitia = false; if (L.length < 2 || (G.ts && P.t - G.ts > 330 + 270 * this.vieja) || (G.ts && P.fuerza(o) < 0.3 * v && c >= 0 && this.sangre(q.ids, c) < 0.3 * v)) return null;
+      const L = q.ids.filter((i) => P.tipo[i] === ART && P.hp[i] > P.hpMax[i] * 0.3 && lejos(P.x[i], P.z[i], q.cx, q.cz) < 70); q.sitia = false; if (L.length < 2 || (G.ts && P.t - G.ts > 330 + 270 * this.vieja) || (G.ts && P.pesa(o) < 0.3 * v && c >= 0 && this.sangre(q.ids, c) < 0.3 * v)) return null;
       let d = -1, dd = 1e9; for (const e of P.edis[o]) { const t = P.tipo[e]; if (!F.arma[t] || t === PUE || P.obra[e] < 1) continue; const l = lejos(P.x[e], P.z[e], q.cx, q.cz) - (e === q.def ? 15 : 0); if (l < dd && (l < 62 || lejos(P.x[e], P.z[e], x, z) < R)) { dd = l; d = e; } } if (d < 0) return null;
       if (d !== q.def || G.sx === undefined) { q.def = d; const a = q.cx - P.x[d], c = q.cz - P.z[d], l = Math.sqrt(a * a + c * c) || 1, f = F.ran[P.tipo[d]] + 10; G.sx = P.x[d] + (a / l) * f; G.sz = P.z[d] + (c / l) * f; } G.ts ??= P.t; q.sitia = true; return { q: 'avanzar', x: G.sx, z: G.sz, r, art: { q: 'atacar', blanco: d, x: P.x[d], z: P.z[d], r: 1e9 } };
     };
     if (G.presa !== undefined) return P.vivo[G.presa] && P.gen[G.presa] === G.gen && !P.fuera[G.presa] ? { q: 'atacar', blanco: G.presa, x: P.x[G.presa], z: P.z[G.presa], r: 1e9 } : { q: 'avanzar', x: G.x, z: G.z, r };
     if (G.pt !== undefined) {
       if (P.bando[G.pt] !== o) return { q: 'avanzar', ...hacia(G.x, G.z, PUEBLO.cerca * 0.55), r };
-      const guardan = this.muro(o, G.x, G.z, 45) - this.muro(o, G.x, G.z, 1), malos = P.fuerza(o, G.x, G.z, 65) + guardan, e = guardan > 0 || malos > 0.3 * q.v0 ? espera(G.x, G.z, 95) ?? (guardan > 0 ? sitia(G.x, G.z, 45, this.suma(q.ids)) : null) : null; if (e) return e; q.cerca = lejos(q.cx, q.cz, G.x, G.z) < 60 && malos < (q.cerca ? 120 : 40); return q.cerca ? { q: 'atacar', blanco: G.pt, x: G.x, z: G.z, r: 1e9 } : { q: 'avanzar', ...hacia(G.x, G.z, 25), r };
+      const guardan = this.muro(o, G.x, G.z, 45) - this.muro(o, G.x, G.z, 1), malos = P.pesa(o, G.x, G.z, 65) + guardan, e = guardan > 0 || malos > 0.3 * q.v0 ? espera(G.x, G.z, 95) ?? (guardan > 0 ? sitia(G.x, G.z, 45, this.suma(q.ids)) : null) : null; if (e) return e; q.cerca = lejos(q.cx, q.cz, G.x, G.z) < 60 && malos < (q.cerca ? 120 : 40); return q.cerca ? { q: 'atacar', blanco: G.pt, x: G.x, z: G.z, r: 1e9 } : { q: 'avanzar', ...hacia(G.x, G.z, 25), r };
     }
     if (G.casa) {
       let c = -1, w = 1e9; if (G.prisa) for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a], d = lejos(P.x[i], P.z[i], q.cx, q.cz); if (P.tipo[i] === OBR && !P.fuera[i] && lejos(P.x[i], P.z[i], G.x, G.z) < 80 && d < w) { w = d; c = i; } }
@@ -488,7 +538,7 @@ export class Estratega {
       // con la tropa de ellos deshecha, todos a lo mismo: primero las defensas que tienen encima, después el Centro
       const v = this.suma(q.ids), h = sitia(x, z, 75, v, c); if (h) return h;
       // se quedó sin artillería y meterse saldría carísimo: se espera a la que viene, afuera del alcance, en vez de regalar los tanques contra la pared
-      if (this.E.fabrica && P.eco[this.bando].et >= UNI.art.et && G.sx !== undefined && P.t - (G.te ??= P.t) < 120 && P.fuerza(o, q.cx, q.cz, 80) < v && this.sangre(q.ids, c) > 0.5 * v) { q.sitia = true; return { q: 'avanzar', x: G.sx, z: G.sz, r }; } q.cerca = lejos(q.cx, q.cz, x, z) < 80 && P.fuerza(o, q.cx, q.cz, 75) < (q.cerca ? 0.4 : 0.2) * v; if (!q.cerca) return { q: 'avanzar', ...hacia(x, z, F.radio[P.tipo[c]] + 16), r };
+      if (this.hace('art') && this.abre('art') && G.sx !== undefined && P.t - (G.te ??= P.t) < 120 && P.pesa(o, q.cx, q.cz, 80) < v && this.sangre(q.ids, c) > 0.5 * v) { q.sitia = true; return { q: 'avanzar', x: G.sx, z: G.sz, r }; } q.cerca = lejos(q.cx, q.cz, x, z) < 80 && P.pesa(o, q.cx, q.cz, 75) < (q.cerca ? 0.4 : 0.2) * v; if (!q.cerca) return { q: 'avanzar', ...hacia(x, z, F.radio[P.tipo[c]] + 16), r };
       let d = c, dd = 50; for (const e of P.edis[o]) if (F.def[P.tipo[e]] && P.tipo[e] !== PUE && P.obra[e] >= 1) { const l = lejos(P.x[e], P.z[e], q.cx, q.cz) - (e === q.def ? 12 : 0); if (l < dd) { dd = l; d = e; } } q.def = d;
       // la infantería no le hace nada a una pared y ahí abajo dura segundos: mira desde afuera del alcance y se ocupa del que salga
       const blindados = q.ids.filter((i) => !SUELTA(P.tipo[i])).length, a = q.cx - P.x[d], b = q.cz - P.z[d], l = Math.sqrt(a * a + b * b) || 1, f = F.ran[P.tipo[d]] + 9; return { q: 'atacar', blanco: d, x: P.x[d], z: P.z[d], r: 1e9, atras: blindados >= 3 ? (G.en === d ? G.at : ((G.en = d), (G.at = { q: 'avanzar', x: P.x[d] + (a / l) * f, z: P.z[d] + (b / l) * f, r }))) : undefined };

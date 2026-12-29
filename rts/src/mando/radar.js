@@ -5,20 +5,21 @@
  * Y como el tono solo no alcanza para quien no separa rojo de verde, lo ajeno lleva siempre filo claro: su tropa son triángulos con filo, sus edificios y pueblos, rojos con marco claro. Lo tuyo es liso.
  * Clic y arrastre para ir; clic derecho manda (con Mayús, a la cola); con A apretada antes, el clic izquierdo también manda.
  */
-import { TIPOS, UNIDADES, LADO, CELDA } from '../nucleo/datos.js';
+import { TIPOS, F, LADO, CELDA } from '../nucleo/datos.js';
 import { MARCA, FILO, TONO, deQuien, marcaDe } from '../vista/fx/bandos.js';
 const CLARO = TONO.claro, NADIE = MARCA.nadie, CADA = 1 / 15, CAMPO = { c: '#e3bd55', h: '#d07a45', l: '#69dcf2' }, CERCA = 9;   // CERCA: metros de más para acertarle a un campo con un clic en el radar
 
 const PINTADOS = new WeakMap();                         // el dibujo del campo se hace una vez por mapa
 
 export class Radar {
-  constructor(canvas, { P, mapa, camara, seleccion, entrada }) {
-    Object.assign(this, { canvas, P, mapa, camara, seleccion, entrada }); this.g = canvas.getContext('2d'); this.destellos = []; this.t = 0; this.falta = 0; this.lleva = false;
+  /** `vistas`: lo propio de las facciones (vista/propio/todas.js), o null. */
+  constructor(canvas, { P, mapa, camara, seleccion, entrada, vistas = null }) {
+    Object.assign(this, { canvas, P, mapa, camara, seleccion, entrada, vistas }); this.g = canvas.getContext('2d'); this.destellos = []; this.t = 0; this.falta = 0; this.lleva = false;
     this.fondo = PINTADOS.get(mapa) ?? pinta(mapa); PINTADOS.set(mapa, this.fondo); this.quita = [];
     const on = (o, e, f) => { o.addEventListener(e, f); this.quita.push(() => o.removeEventListener(e, f)); };
     on(canvas, 'pointerdown', (e) => {
-      e.preventDefault(); const p = this.mundo(e); if (e.button === 2) { if (this.seleccion.n) this.entrada.apunta(null, p.x, p.z, -1, e.shiftKey, this.entrada.campoEn(p.x, p.z, CERCA)); return; } if (e.button !== 0) return;
-      if (this.entrada.modo === 'construir') return void this.entrada.va(p.x, p.z);
+      e.preventDefault(); const p = this.mundo(e); if (e.button === 2) { if (this.entrada.modo === 'propio') return void this.entrada._modo(null); if (this.seleccion.n) this.entrada.apunta(null, p.x, p.z, -1, e.shiftKey, this.entrada.campoEn(p.x, p.z, CERCA)); return; } if (e.button !== 0) return;
+      if (this.entrada.modo === 'construir' || this.entrada.modo === 'propio') return void this.entrada.va(p.x, p.z);
       if (this.entrada.modo === 'reunion') { this.entrada.reune(p.x, p.z, this.entrada.campoEn(p.x, p.z, CERCA)); this.entrada._modo(null); return; }
       if (this.entrada.modo) { this.entrada.apunta(this.entrada.modo, p.x, p.z, -1, e.shiftKey); if (!e.shiftKey) this.entrada._modo(null); return; }
       this.lleva = true; try { canvas.setPointerCapture(e.pointerId); } catch { /* el puntero ya no está */ } this.entrada.va(p.x, p.z); this.falta = 0;
@@ -45,12 +46,12 @@ export class Radar {
     const c = this.canvas, d = Math.min(2, globalThis.devicePixelRatio || 1), W = Math.round(c.clientWidth * d), H = Math.round(c.clientHeight * d); if (!W) return; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
     const e = this._ejes(), g = this.g, m = this.mapa.medio, P = this.P, s = Math.max(2, Math.round(W / 105)); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0a0f07'; g.fillRect(0, 0, W, H);
     g.setTransform(e.k * e.rx, -e.k * e.ax, e.k * e.rz, -e.k * e.az, W / 2, H / 2); g.imageSmoothingEnabled = true; const b = this.fondo.m; g.drawImage(this.fondo.c, -b, -b, 2 * b, 2 * b); g.setTransform(1, 0, 0, 1, 0, 0);
-    if (P.modo === 'base') this._base(d);
+    if (P.modo === 'base') this._base(d); if (this.vistas) this._propio(d);
     const yo = Math.max(0, this.seleccion.bando);
     for (const cual of [0, 1, 2]) {                                            // propias, enemigas y arriba de todo lo elegido
       g.fillStyle = cual === 2 ? CLARO : cual ? MARCA.ajeno : MARCA.propio; g.strokeStyle = FILO; g.lineWidth = 2.6 * d; g.lineJoin = 'round'; if (cual === 1) g.beginPath();
       for (let i = 0; i < P.tope; i++) {
-        if (!P.vivo[i] || P.tipo[i] >= UNIDADES || P.oficio?.[i] === 3) continue; const mia = P.bando[i] === yo, el = this.seleccion.ids.has(i); if (cual !== (el ? 2 : mia ? 0 : 1)) continue;
+        if (!P.vivo[i] || F.edif[P.tipo[i]] || P.oficio?.[i] === 3 || P.oficio?.[i] === 5) continue; const mia = P.bando[i] === yo, el = this.seleccion.ids.has(i); if (cual !== (el ? 2 : mia ? 0 : 1)) continue;
         const [x, y] = this.px(P.x[i], P.z[i]), a = P.tipo[i] > 1 ? s + 1 : s; if (cual !== 1) { g.fillRect(Math.round(x - a / 2), Math.round(y - a / 2), a, a); continue; }
         const r = a / 2 + 1.2 * d; g.moveTo(x, y - r * 1.1); g.lineTo(x + r, y + r * 0.8); g.lineTo(x - r, y + r * 0.8); g.closePath();
       }
@@ -62,6 +63,11 @@ export class Radar {
       const p = v.map((q) => this.px(q.x, q.z)), cx = p.reduce((a, q) => a + q[0], 0) / p.length, cy = p.reduce((a, q) => a + q[1], 0) / p.length; p.sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
       g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.lineWidth = 3.2 * d; g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke(); g.lineWidth = 1.4 * d; g.strokeStyle = '#eaffd8'; g.stroke();
     }
+  }
+  /** Mientras se apunta algo que no se puede hacer cerca de la base del otro, los dos círculos: el suyo, que es donde yo no puedo, y el mío, apagado. Y siempre, dónde hay que entrarle a cada uno. */
+  _propio(d) {
+    const P = this.P, g = this.g, yo = Math.max(0, this.seleccion.bando), R = this.vistas.cerca; if (R) for (const b of [yo, 1 - yo]) { const B = P.mapa.bases[b], [x, y] = this.px(B.x, B.z); g.beginPath(); g.arc(x, y, R * this.e.k, 0, 6.29); g.setLineDash([4 * d, 3 * d]); g.lineWidth = 1.5 * d; g.strokeStyle = b === yo ? MARCA.propio : MARCA.ajeno; g.globalAlpha = b === yo ? 0.4 : 1; g.stroke(); } g.setLineDash([]); g.globalAlpha = 1;
+    for (const b of [0, 1]) for (const m of P.mal[b]) { const [x, y] = this.px(m.x, m.z), r = (4.5 + 1.5 * Math.sin(this.t * 5)) * d; g.beginPath(); g.arc(x, y, r, 0, 6.29); g.lineWidth = 3.4 * d; g.strokeStyle = 'rgba(6,10,4,.85)'; g.stroke(); g.lineWidth = 1.8 * d; g.strokeStyle = b === yo ? MARCA.ajeno : MARCA.propio; g.stroke(); }
   }
   /** Lo que no se mueve. Los edificios van a escala; un campo gastado se achica. */
   _base(d) {

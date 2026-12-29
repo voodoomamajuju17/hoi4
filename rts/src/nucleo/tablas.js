@@ -40,6 +40,11 @@ export const UNI = {
   art: { n: 'Artillería', de: 'fabrica', $: { c: 60, h: 220, l: 120 }, t: 45, pob: 3, et: 3, hp: 340, bl: 'lig', arma: 'explosivo', dmg: 110, cd: 5, ran: 58, min: 24, area: 7, v: 4.4 },
   nav: { n: 'Nave', de: 'pista', $: { c: 50, h: 200, l: 200 }, t: 45, pob: 3, et: 3, hp: 630, bl: 'aire', arma: 'cohete', dmg: 62, cd: 2, ran: 32, v: 14 },
   bes: { n: 'Bestia', de: 'fabrica', $: { c: 300, h: 800, l: 600 }, t: 80, pob: 8, et: 4, unico: 1, hp: 5600, bl: 'pes', arma: 'demoledor', dmg: 300, cd: 2.4, ran: 40, area: 5, v: 5 },
+  /* las de una sola facción (plan/facciones): con et 9 y sin edificio de donde salgan, en el juego de siempre no existen. El precio y desde cuándo lo dice cada ley (nucleo/propio) */
+  age: { n: 'Agente', de: null, $: { h: 80 }, t: 20, pob: 1, et: 9, unico: 1, hp: 200, bl: 'lig', arma: null, v: 10 },
+  car: { n: 'Carguero', de: null, $: { c: 30, h: 60 }, t: 30, pob: 1, et: 9, hp: 450, bl: 'lig', arma: null, v: 6 },
+  bar: { n: 'Barcaza', de: null, $: { c: 100, h: 200 }, t: 35, pob: 4, et: 9, hp: 480, bl: 'lig', arma: 'bala', dmg: 19, cd: .5, ran: 30, v: 7 },
+  arp: { n: 'Arponera', de: null, $: { c: 110, h: 210 }, t: 35, pob: 4, et: 9, hp: 480, bl: 'lig', arma: 'cohete', dmg: 130, cd: 3, ran: 38, v: 7 },
 };
 export const OBRA = { ayuda: .5 };              // lo que suma a una obra cada obrero después del primero
 /* t: segundos con un obrero; cada obrero más suma OBRA.ayuda · pob: cupo que da */
@@ -59,6 +64,14 @@ export const EDI = {
   anti:    { n: 'Antiaérea', $: { h: 200 }, t: 1, et: 9, def: 1, hp: 800, r: 3, arma: 'antiaereo', dmg: 52, cd: .5, ran: 65, aire: 1, soloAire: 1, peso: 60 },
   fuerte:  { n: 'Fortaleza', $: { h: 2500 }, t: 1, et: 9, def: 1, hp: 12000, r: 14, arma: 'perforante', dmg: 180, cd: 3, ran: 108, area: 6, peso: 1100 },
   pueblo:  { n: 'Pueblo', $: { h: 400 }, t: 1, et: 9, def: 1, hp: 1800, r: 6, arma: 'perforante', dmg: 38, cd: 1.6, ran: 40, peso: 150 },
+  /* los de una sola facción. `val`: lo que vale para repararlo y para el que lo rompe, si ponerlo no cuesta nada (a ojo) */
+  monte:   { n: 'Monte', $: { c: 20 }, t: 25, et: 9, hp: 350, r: 6 },
+  cuba:    { n: 'Cuba', $: { h: 120 }, t: 22, et: 9, hp: 700, r: 6 },
+  campamento: { n: 'Campamento', $: {}, val: 60, t: 10, et: 9, hp: 600, r: 6 },
+  colonia: { n: 'Colonia', $: {}, val: 120, t: 1, et: 9, hp: 800, r: 6 },
+  templo:  { n: 'Templo', $: { h: 90 }, t: 20, et: 9, hp: 700, r: 6 },
+  andamio: { n: 'Andamio', $: {}, val: 100, t: 150, et: 9, hp: 400, r: 5 },
+  aldea:   { n: 'Aldea', $: { c: 60, h: 150 }, t: 35, et: 9, pob: 6, hp: 2000, r: 7, arma: 'bala', dmg: 10, cd: .5, ran: 45, peso: 90 },
 };
 /** Las etapas: lo que cuesta pasar a cada una y cuánto tarda. Mientras tanto ese Centro no saca obreros. */
 export const ETAPAS = [null, { n: 'Campamento' }, { n: 'Villa', $: { c: 300, h: 50 }, t: 40 }, { n: 'Ciudad', $: { c: 550, h: 250 }, t: 60 }, { n: 'Meganación', $: { c: 700, h: 400, l: 250 }, t: 90 }];
@@ -105,6 +118,6 @@ const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, 
 for (const [k, v] of Object.entries(globalThis.AJ ?? {})) { if (k === 'POB' || k === 'HERR') continue; const p = k.split('.'); let o = TODO; while (p.length > 1) o = o[p.shift()]; if (o === TODO || !(p[0] in o)) throw new Error('no existe ' + k); o[p[0]] = v; }
 /** Lo que vale cada cosa: la suma de lo que cuesta. */
 export const vale = (d) => (d.c ?? 0) + (d.h ?? 0) + (d.l ?? 0);
-for (const T of [UNI, EDI]) for (const k in T) { T[k].val = vale(T[k].$); for (const r of REC) T[k].$[r] ??= 0; }
+for (const T of [UNI, EDI]) for (const k in T) { T[k].val ??= vale(T[k].$); for (const r of REC) T[k].$[r] ??= 0; }
 for (const E of ETAPAS) if (E?.$) for (const r of REC) E.$[r] ??= 0;
 for (const k in MEJORAS) for (const d of MEJORAS[k].$) for (const r of REC) d[r] ??= 0;

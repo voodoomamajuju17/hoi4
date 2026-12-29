@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { makeNoise, clamp01, lerp, smooth } from '../../../shooter/src/battle/noise.js';
 import { materialPlantas, trigo } from './campo/plantas.js';
 import { enTrigal, NUBES } from './campo/suelo.js';
-import { LADO, CELDA } from '../nucleo/datos.js';
+import { LADO, CELDA, T } from '../nucleo/datos.js';
 
 /**
  * Lo que se junta: trigales, fierros, vetas de litio y ruinas, que se gastan a la vista con `P.campos[j].q`.
@@ -210,7 +210,7 @@ export class Campos {
   /** Lo cosechado de cada Huerta que se ve, en cuarenta escalones. */
   _huertas(ve) {
     const C = this.P?.campos ?? [], M = this.manto; let clave = 0, n = 0; const V = [];
-    for (let j = this.lista.length; j < C.length && n < HUERTAS; j++) { const c = C[j]; if (!(c.huerta >= 0)) continue; const k = c.seca ? 41 : Math.floor(40 * (1 - c.q / c.max) + 1e-6); if (k < 1 || !ve(c.x, c.z, 12)) continue; clave = (Math.imul(clave, 1009) + c.huerta * 64 + k) | 0; V.push([c, k]); n++; }
+    for (let j = this.lista.length; j < C.length && n < HUERTAS; j++) { const c = C[j]; if (!(c.huerta >= 0) || this.P.tipo[c.huerta] !== T.huerta) continue; const k = c.seca ? 41 : Math.floor(40 * (1 - c.q / c.max) + 1e-6); if (k < 1 || !ve(c.x, c.z, 12)) continue; clave = (Math.imul(clave, 1009) + c.huerta * 64 + k) | 0; V.push([c, k]); n++; }
     if (clave === this.claveH) return; this.claveH = clave;
     V.forEach(([c, k], i) => { const p = this._piso(c), [h, ax, az, R] = p.a, w = (p.l * Math.min(k, 40)) / 40, x0 = -p.l / 2; M4.makeRotationFromQuaternion(p.q).setPosition(p.x, p.y, p.z).multiply(CIZALLA.set(w, 0, 0, x0, ax * w, h + HONDO, az * p.l, ax * x0 - HONDO, 0, 0, p.l, 0, 0, 0, 0, 1)).toArray(M.instanceMatrix.array, i * 16); M.geometry.attributes.aForma.setXYZ(i, w, p.l, R); M.setColorAt(i, k > 40 ? RASTROJO : TIERRA); });
     M.count = n; M.visible = n > 0; if (n) M.instanceMatrix.needsUpdate = M.instanceColor.needsUpdate = M.geometry.attributes.aForma.needsUpdate = true;

@@ -1,19 +1,21 @@
 /** Las órdenes de la base. `puede` dice por qué no se puede dar una (o `''`), sin cambiar nada; `HACE` las cumple, y también devuelve por qué no. Las de la tropa siguen en partida.js. */
-import { F, T, TRUEQUE, EDI, REC, REFUGIO, CENTROS, JUNTA } from './datos.js';
-import { cabe, funda, seConstruye, ajusta, alBorde } from './edificios.js';
-import { cuesta, falta, paga, puedeProducir, encarga, cancela, cuantosCentros } from './economia.js';
-import { asigna, elige, tomaObra, olvida, peligro, esObrero, LIBRE, LEVANTAR } from './obreros.js';
+import { F, T, TRUEQUE, EDI, REC, REFUGIO, JUNTA } from './datos.js';
+import { cabe, ajusta, alBorde } from './edificios.js';
+import { falta, paga, puedeProducir, encarga, cancela } from './economia.js';
+import { asigna, elige, tomaObra, olvida, peligro, esObrero, LIBRE, LEVANTAR, ADENTRO, PROPIA, SUBIDO } from './obreros.js';
 import * as Cuentas from './cuentas.js';
 
 const mio = (P, b, e) => Number.isInteger(e) && e >= 0 && P.vivo[e] === 1 && P.bando[e] === b && F.edif[P.tipo[e]] === 1;
-const obreros = (P, b, ids) => { const L = []; for (const i of new Set(ids?.[Symbol.iterator] ? ids : [])) if (P.vivo[i] && P.bando[i] === b && esObrero(P, i)) L.push(i); return L.sort((a, c) => a - c); };
+const obreros = (P, b, ids) => { const L = []; for (const i of new Set(ids?.[Symbol.iterator] ? ids : [])) if (P.vivo[i] && P.bando[i] === b && esObrero(P, i) && P.oficio[i] !== SUBIDO) L.push(i); return L.sort((a, c) => a - c); };
 
 /** Detrás de otra cosa se puede pedir un campo sin dónde descargar, si a alguno de ellos ya se le encargó el Depósito (o el Centro) que le va a quedar cerca. */
-const prometido = (P, b, ids, c) => obreros(P, b, ids).some((i) => ocupado(P, i) && [{ obra: P.oficio[i] === LEVANTAR ? P.tarea[i] : -1, gen: P.genTarea[i] }, ...P.pendientes[i]].some(({ obra: e, gen }) => mio(P, b, e) && P.gen[e] === gen && (P.tipo[e] === T.centro || P.tipo[e] === T.deposito) && alBorde(P, e, c.x, c.z) < JUNTA.baja));
+const prometido = (P, b, ids, c) => obreros(P, b, ids).some((i) => ocupado(P, i) && [{ obra: P.oficio[i] === LEVANTAR ? P.tarea[i] : -1, gen: P.genTarea[i] }, ...P.pendientes[i]].some(({ obra: e, gen }) => mio(P, b, e) && P.gen[e] === gen && F.baja[P.tipo[e]] && alBorde(P, e, c.x, c.z) < JUNTA.baja));
 
+/** Lo que dice la ley de ese edificio puesto ahí, o `null` si no lo tiene. */
+const loDe = (P, b, o) => (Object.hasOwn(EDI, o.tipo) ? P.ley[b].cosa(P, b, o.tipo, Number.isFinite(o.x) && Number.isFinite(o.z) ? ajusta(P, o.tipo, o.x, o.z) : undefined) : null);
 /** Sin x, z no mira el lugar: sirve para saber si el botón va prendido. */
 function puedeConstruir(P, b, o) {
-  if (!seConstruye(o.tipo)) return 'nada'; if (P.eco[b].et < EDI[o.tipo].et) return 'etapa'; if (o.tipo === 'centro' && cuantosCentros(P, b) >= CENTROS.tope) return 'maximo'; const f = falta(P, b, cuesta(P, b, o.tipo)); if (f) return f;
+  const c = loDe(P, b, o); if (!c || c.verbo) return 'nada'; if (P.eco[b].et < c.et) return 'etapa'; const m = P.ley[b].donde(P, b, o.tipo, undefined, undefined, 0); if (m) return m; const f = falta(P, b, c.$); if (f) return f;
   return o.x === undefined ? '' : cabe(P, b, o.tipo, o.x, o.z);
 }
 export function puede(P, b, o) {
@@ -25,9 +27,10 @@ export function puede(P, b, o) {
     case 'ayudar': return mio(P, b, o.blanco) && (P.obra[o.blanco] < 1 || P.hp[o.blanco] < P.hpMax[o.blanco]) ? (P.obra[o.blanco] >= 1 && P.eco[b].r.h < 1 ? 'h' : '') : 'nada';
     case 'cancelar': return mio(P, b, e) && P.tipo[e] !== T.pueblo && (P.obra[e] < 1 || P.cola[e][o.n ?? 0]) ? '' : 'nada';
     case 'reunion': return mio(P, b, e) && Number.isFinite(o.x ?? P.campos[o.campo]?.x) && Number.isFinite(o.z ?? P.campos[o.campo]?.z) ? '' : 'nada';
-    case 'trueque': return !REC.includes(o.de) || !REC.includes(o.a) || o.de === o.a || !P.edis[b].some((q) => P.tipo[q] === T.centro && P.obra[q] >= 1) ? 'nada' : P.eco[b].r[o.de] < TRUEQUE.da ? o.de : '';
-    case 'campana': return P.edis[b].some((q) => P.tipo[q] === T.centro && P.obra[q] >= 1) ? '' : 'nada';
-    case 'demoler': return !mio(P, b, e) || P.tipo[e] === T.pueblo ? 'nada' : P.tipo[e] === T.centro && P.obra[e] >= 1 && P.edis[b].filter((q) => P.tipo[q] === T.centro && P.obra[q] >= 1).length < 2 ? 'unico' : '';
+    case 'trueque': return !REC.includes(o.de) || !REC.includes(o.a) || o.de === o.a || !P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? 'nada' : P.eco[b].r[o.de] < TRUEQUE.da ? o.de : '';
+    case 'campana': return P.ley[b].miedo !== 0 && P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? '' : 'nada';
+    case 'demoler': return !mio(P, b, e) || P.tipo[e] === T.pueblo ? 'nada' : F.casa[P.tipo[e]] && P.obra[e] >= 1 && P.edis[b].filter((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1).length < 2 ? 'unico' : '';
+    case 'propio': return 'nada';                                             // sin leyes no hay ninguna
     default: return '';
   }
 }
@@ -35,14 +38,13 @@ export function puede(P, b, o) {
 /** La orden de una persona cerca del enemigo se cumple: el obrero no se escapa hasta que haya llegado y esté despejado. */
 export function afirma(P, b, i, x, z) { P.firme[i] = P.eco[b].campana || peligro(P, b, P.x[i], P.z[i], REFUGIO.susto, i) || peligro(P, b, x, z, REFUGIO.susto) ? 1 : 0; P.susto[i] = 0; }
 /** ¿Está en algo que termina? Entonces lo nuevo puede esperar su turno. El que junta no termina nunca: arranca ya mismo. */
-const ocupado = (P, i) => P.oficio[i] === LEVANTAR || (P.oficio[i] === LIBRE && P.ord[i] !== 0 && P.ord[i] !== 4);
-function libera(P, i) { P._vacia(i); P._deja(i); P.ord[i] = 0; P.abre[i] = P.cede[i] = 0; if (P.oficio[i] === 3) { const j = P.campoDe_[i]; olvida(P, i); if (j >= 0 && P.campos[j].g < P.campos[j].lug) asigna(P, i, j); } }
-const manda = (P, b, L, e, cola) => { for (const i of L) { if (cola && ocupado(P, i)) { P.pendientes[i].push({ obra: e, gen: P.gen[e] }); continue; } libera(P, i); afirma(P, b, i, P.x[e], P.z[e]); tomaObra(P, i, e); } };
+const ocupado = (P, i) => P.oficio[i] === LEVANTAR || P.oficio[i] === PROPIA || (P.oficio[i] === LIBRE && P.ord[i] !== 0 && P.ord[i] !== 4);
+export function libera(P, i) { P._vacia(i); P._deja(i); P.ord[i] = 0; P.abre[i] = P.cede[i] = 0; if (P.oficio[i] === ADENTRO) { const j = P.campoDe_[i]; olvida(P, i); if (j >= 0 && P.campos[j].g < P.campos[j].lug) asigna(P, i, j); } }
+export const manda = (P, b, L, e, cola) => { for (const i of L) { if (cola && ocupado(P, i)) { P.pendientes[i].push({ obra: e, gen: P.gen[e] }); continue; } libera(P, i); afirma(P, b, i, P.x[e], P.z[e]); tomaObra(P, i, e); } };
 
 export const HACE = {
   construir(P, b, o) {
-    const L = obreros(P, b, o.ids); if (!L.length) return 'nada'; const no = puedeConstruir(P, b, { ...o, x: o.x ?? NaN }); if (no) return no; const { x, z } = ajusta(P, o.tipo, o.x, o.z), $ = cuesta(P, b, o.tipo), e = funda(P, b, o.tipo, x, z, false); if (e < 0) return 'maximo';
-    paga(P, b, $); P.pago[e] = $; manda(P, b, L, e, o.cola); return '';
+    const L = obreros(P, b, o.ids); if (!L.length) return 'nada'; const no = puedeConstruir(P, b, { ...o, x: o.x ?? NaN }); if (no) return no; const { x, z } = ajusta(P, o.tipo, o.x, o.z); return P.levanta(b, o.tipo, x, z, L, loDe(P, b, o).$, o.cola) < 0 ? 'maximo' : '';
   },
   ayudar(P, b, o) { const L = obreros(P, b, o.ids), no = L.length ? puede(P, b, o) : 'nada'; if (no) return no; manda(P, b, L, o.blanco, o.cola); return ''; },
   juntar(P, b, o) {

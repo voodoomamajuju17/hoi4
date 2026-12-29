@@ -3,7 +3,7 @@
  * Todo el estado por unidad vive en arreglos con `id` como índice. Los que lee la vista están en ARQUITECTURA.md; el resto es de adentro.
  * Acá está la tropa y el orden del paso; la base se reparte entre edificios.js, obreros.js, economia.js, pueblos.js y ordenes.js.
  */
-import { F, T, TIPOS, UNIDADES, GALON, CAJA, OBREROS, EDI } from './datos.js';
+import { F, T, TIPOS, REC, GALON, CAJA, OBREROS, EDI, ETAPAS } from './datos.js';
 import { Azar } from './azar.js';
 import { Nav, LEJOS } from './nav.js';
 import { formar } from './formacion.js';
@@ -11,9 +11,13 @@ import { decide, rumbea, anda, revisa, separa, zafa, QUIETA, VIAJA, FAENA, NADA,
 import { apunta, vuelan } from './combate.js';
 import { Computadora } from './ia.js';
 import { ajusta, cabe, funda, termina, cae, alBorde, enPunto } from './edificios.js';
-import { trabaja, adentro, revisaObrero, olvida, retoma, asigna, elige, LEVANTAR } from './obreros.js';
-import { cuentaNueva, cuesta, tarda, poblacion, pasaColas, segundo, miraFin, fuerza, valor } from './economia.js';
-import { puede, HACE, afirma } from './ordenes.js';
+import { trabaja, adentro, revisaObrero, olvida, retoma, asigna, elige, sueltaCampo, ADENTRO, LEVANTAR, PROPIA, SUBIDO, LIBRE } from './obreros.js';
+import { cuentaNueva, cuesta, tarda, poblacion, pasaColas, segundo, miraFin, fuerza, valor, falta, paga } from './economia.js';
+import { puede, HACE, afirma, libera, manda as encarga } from './ordenes.js';
+import { cambia } from './pueblos.js';
+import { COMUN } from './propio/comun.js';
+import { leyDe } from './propio/index.js';
+import { manda, rehace, ponMal, recorre, enTregua, RESTOS } from './propio/reglas.js';
 import * as Cuentas from './cuentas.js';
 
 export { TIPOS };
@@ -34,10 +38,10 @@ class Rejilla {
 }
 
 export class Partida {
-  /** `modo`: 'arenero', tropa contra tropa y gana el que queda; 'base', la partida, que empieza con `arranca()`. */
-  constructor({ mapa, semilla = 1, bandos = [{ fac: 'EFE' }, { fac: 'ASC' }], modo = 'arenero' }) {
+  /** `modo`: 'arenero', tropa contra tropa y gana el que queda; 'base', la partida, que empieza con `arranca()`. `propio: 1`, con las reglas de cada facción (sólo en la partida): prende `conLey`, que es la única llave de todo eso. Sin ella nada de lo nuevo cambia un número. */
+  constructor({ mapa, semilla = 1, bandos = [{ fac: 'EFE' }, { fac: 'ASC' }], modo = 'arenero', propio = 0 }) {
     this.modo = modo; this.mapa = mapa; this.bandos = bandos; this.azar = new Azar(semilla); this.nav = new Nav(mapa); this.rej = new Rejilla(mapa.medio);
-    this.t = 0; this.n = 0; this.tope = 0; this.fin = null; this.eventos = [];
+    this.t = 0; this.n = 0; this.tope = 0; this.fin = null; this.eventos = []; this.conLey = modo === 'base' && propio === 1 ? 1 : 0; this.ley = this.conLey ? bandos.map((b) => leyDe(b.fac)) : [COMUN, COMUN];
     const f = (...L) => L.forEach((k) => (this[k] = new Float32Array(MAX))), u = (...L) => L.forEach((k) => (this[k] = new Uint8Array(MAX)));
     f('x', 'z', 'px', 'pz', 'giro', 'pgiro', 'torre', 'ptorre', 'vel', 'hp', 'hpMax', 'cd'); u('vivo', 'bando', 'tipo', 'estado', 'galon', 'ord'); this.blanco = new Int16Array(MAX).fill(-1);
     // de adentro: lugar de la orden (l), casa (h), meta de ahora (g), próximo punto (w), dirección (dd), velocidad con signo (v) y como vector (m), marcas de una vez por segundo (q)
@@ -46,12 +50,14 @@ export class Partida {
     f('obra', 'toma', 'carga', 'golpeT', 'tiroT', 'susto', 'zafaT'); u('fuera', 'oficio', 'fase', 'cargaDe', 'tomaDe', 'gente', 'firme', 'repara', 'puesto', 'puesto2', 'ofi0', 'mano');
     const h = (...L) => L.forEach((k) => (this[k] = new Int16Array(MAX).fill(-1))); h('campoDe_', 'tarea', 'tarea0', 'alLado'); this.zafa = new Int16Array(MAX); this.genTarea = new Uint16Array(MAX); this.genT0 = new Uint16Array(MAX); this.metaF = new Int32Array(MAX);
     const v = (...L) => L.forEach((k) => (this[k] = new Array(MAX).fill(null))); v('celdas', 'reune', 'flujo', 'pago'); this.cola = new Array(MAX).fill(VACIA);
+    // de las leyes (CONTRATO.md, parte 2.3): `marca`, `vence` (hora) y `lazo` son de cada una; `freno`, `mudo`, `visto` y `parado`, los efectos, se rehacen cada cuatro pasos (propio/reglas.js), y sin leyes quedan siempre en su neutro. `suben`: cuántos lleva subidos
+    f('freno', 'vence', 'visto'); u('marca', 'mudo', 'parado', 'mudoA', 'paradoA', 'suben'); h('lazo'); this.freno.fill(1); this.visto.fill(Infinity); this.propio = [{}, {}]; this.restos = []; this.mal = [[], []]; this.suelo = null; this.noEn = 0; this.luego = ''; this.perdio = [0, 0]; this.seVan = []; this.bajan = []; this._vuela = false;
     this.edis = [[], [], []]; this.tropa = [0, 0]; this.pueblos = []; this.eco = [cuentaNueva(), cuentaNueva()]; this.no = ''; this.ocupa = new Int16Array(mapa.n * mapa.n).fill(-1); this.arrancada = false; this._cayo = false;
-    this.campos = (mapa.campos ?? []).map((c) => ({ ...c, max: c.q, rinde: 1, seca: 0, g: 0, baja: [-1, -1], huerta: -1, mal: [0, 0], quien: new Array(c.lug).fill(-1), lugar: [null, null], dicho: 0 }));
+    this.campos = (mapa.campos ?? []).map((c) => ({ ...c, max: c.q, rinde: 1, seca: 0, gasta: [1, 1], g: 0, baja: [-1, -1], huerta: -1, mal: [0, 0], quien: new Array(c.lug).fill(-1), lugar: [null, null], dicho: 0 }));
     u('marcha', 'sucio', 'nuevo', 'directo', 'atasco', 'enFila', 'filaT', 'sinRecord'); this.lado = new Int8Array(MAX); this.flanco = new Int8Array(MAX); this.tb = new Int8Array(MAX); this.gen = new Uint16Array(MAX); this.genBlanco = new Uint16Array(MAX);
     this.manda = new Array(MAX).fill(null); this.pendientes = Array.from({ length: MAX }, () => []); this.muertos = [];
     this.lista = [new Int16Array(MAX), new Int16Array(MAX)]; this.cuantas = [0, 0]; this.vino = [0, 0]; this.bajas = [0, 0];
-    const M = 1024; this.nProy = 0; this.pDe = new Int16Array(M); this.pA = new Int16Array(M); this.pGenDe = new Uint16Array(M); this.pGenA = new Uint16Array(M); this.pT = new Float32Array(M); this.pDano = new Float32Array(M); this.pCuenta = new Float32Array(M); this.pTipo = new Uint8Array(M); this.pBando = new Uint8Array(M); this.pX = new Float32Array(M); this.pZ = new Float32Array(M);
+    const M = 1024; this.nProy = 0; this.pDe = new Int16Array(M); this.pA = new Int16Array(M); this.pGenDe = new Uint16Array(M); this.pGenA = new Uint16Array(M); this.pT = new Float32Array(M); this.pDano = new Float32Array(M); this.pCuenta = new Float32Array(M); this.pTipo = new Uint8Array(M); this.pBando = new Uint8Array(M); this.pX = new Float32Array(M); this.pZ = new Float32Array(M); this.pOx = new Float32Array(M); this.pOz = new Float32Array(M);   // pO: de dónde salió
     this.cupoAtajo = 0; this._tramo = new Int32Array(24); this.ias = []; this.grupos = []; this.avisos = [{}, {}]; this.serie = 0;
   }
 
@@ -66,40 +72,49 @@ export class Partida {
     this.gen[i]++; this.vivo[i] = 1; this.bando[i] = bando; this.tipo[i] = t; this.hp[i] = this.hpMax[i] = F.hp[t]; this.x[i] = this.px[i] = this.hx[i] = this.qx[i] = x; this.z[i] = this.pz[i] = this.hz[i] = this.qz[i] = z;
     this.giro[i] = this.pgiro[i] = this.torre[i] = this.ptorre[i] = giro; this.sen[i] = Cuentas.sin(giro); this.cos[i] = Cuentas.cos(giro); this.rumbo[i] = 9; this.blanco[i] = -1; this.tb[i] = i % 8; this.cd[i] = this.azar.num() * F.cd[t];
     for (const k of ['estado', 'galon', 'ord', 'vel', 'v', 'mx', 'mz', 'marcha', 'atasco', 'lado', 'cede', 'fant', 'espera', 'alerta', 'libreDe', 'asig', 'vuelo', 'merito', 'abre', 'miope', 'carga', 'susto', 'fuera', 'oficio', 'fase', 'cargaDe', 'firme', 'zafa']) this[k][i] = 0;
+    this.marca[i] = this.vence[i] = this.mudo[i] = this.parado[i] = this.mudoA[i] = this.paradoA[i] = this.suben[i] = 0; this.freno[i] = 1; this.visto[i] = Infinity; this.lazo[i] = -1;
     this.manda[i] = null; this.pendientes[i].length = 0; this.campoDe_[i] = this.tarea[i] = -1; this.golpeT[i] = this.tiroT[i] = -99; this.obra[i] = 1; this.cola[i] = VACIA; this.reune[i] = this.celdas[i] = this.pago[i] = null; return i;
   }
-  _hueco(c, r, x, z) {
+  /** Varias de una vez, o ninguna: primero se busca el lugar de cada una, contando los que ya se eligieron, y que haya números; recién después nacen, en orden. Devuelve los ids, o `null`. */
+  creaTodos(bando, L, x, z, giro = 0) {
+    let libres = MAX - this.tope; for (let k = 0; k < this.muertos.length && libres < L.length && this.muertos[k].t < this.t; k++) libres++; if (libres < L.length) return null;
+    const ya = []; for (const k of L) { const t = T[k]; if (t === undefined || F.edif[t]) return null; const p = this._hueco(F.clase[t], F.radio[t] + F.eje[t], x, z, ya); if (!p) return null; ya.push({ t, x: p.x, z: p.z }); }
+    const ids = ya.map((p) => this._nueva(bando, p.t, p.x, p.z, giro)); this.vino[bando] += ids.length; this._listas(); this.rej.arma(this); return ids;
+  }
+  /** `ya`: lugares que se acaban de dar y todavía no tienen a nadie, [{ t, x, z }]. */
+  _hueco(c, r, x, z, ya = VACIA) {
     const N = this.nav, lim = N.borde - r, V = c === 1 ? 440 : 220;
     for (let v = 0; v < V; v++) {   // en espiral desde el punto pedido; el vehículo, primero donde pueda girar cómodo y, si no hay, donde entre
       const q = v % 220, a = q * 2.4, d = 1.1 * Math.sqrt(q) * Math.max(1, r * 0.6), px = Math.max(-lim, Math.min(lim, x + d * Cuentas.sin(a))), pz = Math.max(-lim, Math.min(lim, z + d * Cuentas.cos(a)));
       if (c < 2 && (N.zona[c][N.celdaDe(px, pz)] !== N.mayor[c] || (c && v < 220 && N.holg[1][N.celdaDe(px, pz)] < 2))) continue; let choca = false;
       for (let j = 0; j < this.tope && !choca; j++) if (this.vivo[j] && !this.fuera[j] && (F.clase[this.tipo[j]] === 2) === (c === 2)) { const s = r + F.radio[this.tipo[j]] + F.eje[this.tipo[j]] + 0.1; choca = Cuentas.cuad(this.x[j] - px) + Cuentas.cuad(this.z[j] - pz) < s * s; }
+      for (let j = 0; j < ya.length && !choca; j++) if ((F.clase[ya[j].t] === 2) === (c === 2)) { const s = r + F.radio[ya[j].t] + F.eje[ya[j].t] + 0.1; choca = Cuentas.cuad(ya[j].x - px) + Cuentas.cuad(ya[j].z - pz) < s * s; }
       if (!choca) return { x: px, z: pz };
     }
     return null;
   }
   /** Las unidades vivas de cada bando (sin edificios), y cuántas de esas pelean. */
-  _listas() { this.cuantas[0] = this.cuantas[1] = this.tropa[0] = this.tropa[1] = 0; for (let i = 0; i < this.tope; i++) if (this.vivo[i] && this.tipo[i] < UNIDADES) { const b = this.bando[i]; this.lista[b][this.cuantas[b]++] = i; if (F.arma[this.tipo[i]]) this.tropa[b]++; } poblacion(this); }
+  _listas() { this.cuantas[0] = this.cuantas[1] = this.tropa[0] = this.tropa[1] = 0; for (let i = 0; i < this.tope; i++) if (this.vivo[i] && !F.edif[this.tipo[i]]) { const b = this.bando[i]; this.lista[b][this.cuantas[b]++] = i; if (F.arma[this.tipo[i]]) this.tropa[b]++; } poblacion(this); }
 
-  /** `por`: quién fue, si todavía está · `bd`: de qué bando. */
-  mata(i, por = -1, bd = por >= 0 ? this.bando[por] : -1) {
-    if (!this.vivo[i]) return; const b = this.bando[i], t = this.tipo[i], k = TIPOS[t]; if (t === OBR) { olvida(this, i); this.fuera[i] = 0; }
+  /** `por`: quién fue, si todavía está · `bd`: de qué bando · `propio`: lo sacó su dueño: no cuenta como perdido y el evento lo dice. */
+  mata(i, por = -1, bd = por >= 0 ? this.bando[por] : -1, propio = false) {
+    if (!this.vivo[i]) return; const b = this.bando[i], t = this.tipo[i], k = TIPOS[t]; if (this.oficio[i] === SUBIDO) this._salta(i); if (t === OBR) { olvida(this, i); this.fuera[i] = 0; }
     this.vivo[i] = 0; this.hp[i] = 0; this.ord[i] = NADA; this.marcha[i] = QUIETA; this.vel[i] = 0; this.estado[i] = 0; this.blanco[i] = -1; this._deja(i); this._vacia(i); this.muertos.push({ i, t: this.t + DESCANSO }); this._sucias = true;
-    if (F.edif[t]) { cae(this, i); if (t === T.centro) this._cayo = true; } else this.bajas[b]++; if (b < 2) this.eco[b].perdidas[k] = (this.eco[b].perdidas[k] ?? 0) + 1; if (bd >= 0 && bd < 2 && bd !== b) this.eco[bd].roto += F.precio[t];
-    this.avisa({ q: 'muere', id: i, tipo: k, bando: b, x: this.x[i], z: this.z[i], giro: this.giro[i], por });
+    if (F.edif[t]) { cae(this, i); if (F.casa[t]) this._cayo = true; } else if (!propio) this.bajas[b]++; if (b < 2 && !propio) this.eco[b].perdidas[k] = (this.eco[b].perdidas[k] ?? 0) + 1; if (bd >= 0 && bd < 2 && bd !== b) this.eco[bd].roto += F.precio[t];
+    const e = { q: 'muere', id: i, tipo: k, bando: b, x: this.x[i], z: this.z[i], giro: this.giro[i], por }; if (propio) e.propio = true; this.avisa(e); if (this.conLey && this._cae(i, por, bd, propio)) return;
     if (por >= 0 && this.vivo[por] && this.bando[por] !== b && !F.edif[this.tipo[por]]) {
       this.merito[por] += F.precio[t]; const g = this.merito[por] / F.precio[this.tipo[por]], v = g >= GALON.dos ? 2 : g >= GALON.uno ? 1 : 0;
       if (v > this.galon[por]) { this.galon[por] = v; this.avisa({ q: 'galon', id: por }); }
     }
   }
   /** Tira abajo un edificio propio, o levanta los cimientos: no cuenta como perdido, y el evento va con `propio`. */
-  desarma(e) { const S = this.eco[this.bando[e]].perdidas, k = TIPOS[this.tipo[e]], antes = S[k]; this.mata(e); this.eventos.at(-1).propio = true; if (antes) S[k] = antes; else delete S[k]; this._listas(); }
+  desarma(e) { this.mata(e, -1, -1, true); this._listas(); }
   levantado(e) { termina(this, e); }
   hechasEdi(b, k) { this.eco[b].hechas[k] = (this.eco[b].hechas[k] ?? 0) + 1; }
   /** Segundos que lleva levantarlo con un solo obrero. */
-  durObra(e) { return EDI[TIPOS[this.tipo[e]]].t; }
+  durObra(e) { const k = TIPOS[this.tipo[e]]; return (this.conLey ? this.ley[this.bando[e]]?.cosa(this, this.bando[e], k, { e })?.t : 0) || EDI[k].t; }
   /** Un tanque pasó por encima de un soldado enemigo. */
-  aplasta(i, j) { this.mata(j, i); }
+  aplasta(i, j) { if (enTregua(this)) return false; this.mata(j, i); return true; }                  // `false`: en la tregua no se pisa a nadie, se lo empuja
   ponBlanco(i, e) { this.blanco[i] = e; if (e >= 0) this.genBlanco[i] = this.gen[e]; }
 
   /* ---------------------------------------------------------------- avisos */
@@ -109,18 +124,20 @@ export class Partida {
 
   /* ---------------------------------------------------------------- órdenes */
   /** Devuelve true si alguien la tomó. Si no, `P.no` dice por qué, con las palabras de `puede`. */
-  orden(bando, o) { this.no = Object.hasOwn(HACE, o.q) ? HACE[o.q](this, bando, o) : this._tropa(bando, o) ? '' : 'nada'; return !this.no; }
-  puede(bando, o) { return puede(this, bando, o); }
+  orden(bando, o) { this.no = this.conLey ? manda(this, bando, o, true, (q) => this._hace(bando, q)) : this._hace(bando, o); return !this.no; }
+  _hace(bando, o) { return Object.hasOwn(HACE, o.q) ? HACE[o.q](this, bando, o) : this._tropa(bando, o) ? '' : 'nada'; }
+  /** Sin cambiar nada: '' o por qué no. Con leyes, además, deja en `P.luego` que quedaría para después y por qué, y en `P.noEn` en cuántos segundos se va a poder. */
+  puede(bando, o) { return this.conLey ? manda(this, bando, o, false, (q) => puede(this, bando, q)) : puede(this, bando, o); }
   _tropa(bando, { q, ids, x, z, blanco = -1, cola = false }) {
-    const quien = [], visto = new Set(); for (const i of ids?.[Symbol.iterator] ? ids : []) if (this.vivo[i] && this.bando[i] === bando && !F.edif[this.tipo[i]] && !visto.has(i) && !(q === 'atacar' && !F.arma[this.tipo[i]])) { visto.add(i); quien.push(i); } const tipo = Object.hasOwn(ORD, q) ? ORD[q] : 0; if (!quien.length || !tipo) return false; quien.sort((a, b) => a - b);
+    const quien = [], visto = new Set(); for (const i of ids?.[Symbol.iterator] ? ids : []) if (this.vivo[i] && this.bando[i] === bando && !F.edif[this.tipo[i]] && this.oficio[i] !== SUBIDO && !visto.has(i) && !(q === 'atacar' && !F.arma[this.tipo[i]])) { visto.add(i); quien.push(i); } const tipo = Object.hasOwn(ORD, q) ? ORD[q] : 0; if (!quien.length || !tipo) return false; quien.sort((a, b) => a - b);
     if (q === 'atacar' && this.vivo[blanco] && this.bando[blanco] === 2) { const s = Math.sign(this.x[quien[0]] - this.x[blanco]) || 1; return this._tropa(bando, { q: 'avanzar', ids: quien, x: this.x[blanco] + s * (F.radio[this.tipo[blanco]] + 5), z: this.z[blanco], cola }); }   // un pueblo de nadie no se ataca: se va a tomarlo
     // parar frena y olvida; de ahí en más es como estar sin orden: se defiende, y va si le pegan a uno de al lado. Plantarse es guardia
     if (q === 'parar' || q === 'guardia') { const o = this._grupo(tipo, quien.length); for (const i of quien) { this._entrega(i, o, this.x[i], this.z[i], cola && tipo !== PARAR); if (tipo === PARAR) { this._deja(i); this.ord[i] = NADA; } } return true; }
     if (q === 'dispersar') return this._dispersa(quien);
     if (q === 'atacar') {
-      if (!(blanco >= 0) || !this.vivo[blanco] || this.bando[blanco] === bando) return false;
-      // el que no le hace nada (un tanque a una nave) no se queda abajo mirándola: va hasta ahí peleando con lo que se cruce
-      const u = this.tipo[blanco], nada = quien.filter((i) => !F.contra[this.tipo[i]][u]); if (nada.length) { this._tropa(bando, { q: 'avanzar', ids: nada, x: this.x[blanco], z: this.z[blanco], cola }); if (nada.length === quien.length) return true; const no = new Set(nada); quien.splice(0, quien.length, ...quien.filter((i) => !no.has(i))); }
+      if (!(blanco >= 0) || !this.vivo[blanco] || this.bando[blanco] === bando || this.visto[blanco] <= 0) return false;
+      // el que no le hace nada (un tanque a una nave) no se queda abajo mirándola: va hasta ahí peleando con lo que se cruce. Y la artillería contra uno tapado, que no le puede tirar ni de lejos ni de cerca
+      const u = this.tipo[blanco], ve = this.visto[blanco], nada = quien.filter((i) => !F.contra[this.tipo[i]][u] || F.min[this.tipo[i]] >= ve); if (nada.length) { this._tropa(bando, { q: 'avanzar', ids: nada, x: this.x[blanco], z: this.z[blanco], cola }); if (nada.length === quien.length) return true; const no = new Set(nada); quien.splice(0, quien.length, ...quien.filter((i) => !no.has(i))); }
       const o = this._grupo(ATACAR, quien.length); o.blanco = blanco; o.gen = this.gen[blanco]; o.x = this.x[blanco]; o.z = this.z[blanco]; o.edif = F.edif[this.tipo[blanco]] === 1; this._campos(o, quien, false);
       for (const i of quien) this._entrega(i, o, o.x, o.z, cola); return true;
     }
@@ -155,14 +172,14 @@ export class Partida {
     return true;
   }
   _entrega(i, o, x, z, cola) {
-    o.quedan++; if (cola && (this.ord[i] === MOVER || this.ord[i] === ATACAR || this.ord[i] === AVANZAR || this.oficio[i] === LEVANTAR)) { this.pendientes[i].push({ o, x, z }); return; }
+    o.quedan++; if (cola && (this.ord[i] === MOVER || this.ord[i] === ATACAR || this.ord[i] === AVANZAR || this.oficio[i] === LEVANTAR || this.oficio[i] === PROPIA)) { this.pendientes[i].push({ o, x, z }); return; }
     this._vacia(i); this._deja(i); if (this.tipo[i] === OBR) { olvida(this, i); afirma(this, this.bando[i], i, x, z); } this._empieza(i, o, x, z);
   }
   /** Olvida lo que tenía en la cola. */
   _vacia(i) { for (const p of this.pendientes[i]) if (p.o) this._baja(p.o); this.pendientes[i].length = 0; }
   _empieza(i, o, x, z) {
     this.manda[i] = o; this.ord[i] = o.tipo; this.lx[i] = x; this.lz[i] = z; this.sucio[i] = this.nuevo[i] = 1; this.atasco[i] = 0; this.espera[i] = 0; this.cede[i] = 0; this.fant[i] = 0; this.abre[i] = 0; this.lado[i] = 0; this.enFila[i] = this.filaT[i] = this.sinRecord[i] = 0; this.record[i] = 1e9; this.esqgx[i] = 1e9; this.rumbo[i] = 9; this.restaA[i] = -1; this.qx[i] = this.x[i]; this.qz[i] = this.z[i]; this.tb[i] = Math.min(this.tb[i], 1 + (i & 1));
-    this.resta[i] = Math.sqrt(Cuentas.cuad(x - this.x[i]) + Cuentas.cuad(z - this.z[i])); o.vmin = Math.min(o.vmin, F.v[this.tipo[i]]); if (o.tipo === ATACAR) this.ponBlanco(i, o.blanco); else if (o.tipo === MOVER && !F.anda[this.tipo[i]]) this.blanco[i] = -1;
+    this.resta[i] = Math.sqrt(Cuentas.cuad(x - this.x[i]) + Cuentas.cuad(z - this.z[i])); if (this.freno[i]) o.vmin = Math.min(o.vmin, F.v[this.tipo[i]] * this.freno[i]); if (o.tipo === ATACAR) this.ponBlanco(i, o.blanco); else if (o.tipo === MOVER && !F.anda[this.tipo[i]]) this.blanco[i] = -1;
     if (o.tipo === GUARDIA || o.tipo === PARAR) { this.hx[i] = this.x[i]; this.hz[i] = this.z[i]; this.marcha[i] = QUIETA; }
   }
   _baja(o) { if (--o.quedan <= 0) for (let c = 0; c < 2; c++) { this.nav.suelta(o.campo[c]); this.nav.suelta(o.nuevos[c]); o.campo[c] = o.nuevos[c] = null; } }
@@ -182,10 +199,10 @@ export class Partida {
   /** Una vez cada tanto: el paso de los que avanzan juntos, y rehacer el camino si el blanco se corrió. */
   _grupos() {
     const n = this.tope; for (const o of this.grupos) { o.suma = 0; o.cuenta = 0; o.vmin = 99; }
-    for (let i = 0; i < n; i++) if (this.vivo[i] && this.ord[i] === AVANZAR && this.marcha[i] === VIAJA) { const o = this.manda[i]; o.suma += this.resta[i]; o.cuenta++; o.vmin = Math.min(o.vmin, F.v[this.tipo[i]]); }
+    for (let i = 0; i < n; i++) if (this.vivo[i] && this.ord[i] === AVANZAR && this.marcha[i] === VIAJA && this.freno[i]) { const o = this.manda[i]; o.suma += this.resta[i]; o.cuenta++; o.vmin = Math.min(o.vmin, F.v[this.tipo[i]] * this.freno[i]); }
     for (const o of this.grupos) { o.media = o.cuenta ? o.suma / o.cuenta : -1; o.suma = o.cuenta = 0; }
     // sin contar a los que quedaron muy atrás: a esos no los espera nadie
-    for (let i = 0; i < n; i++) if (this.vivo[i] && this.ord[i] === AVANZAR && this.marcha[i] === VIAJA) { const o = this.manda[i]; if (this.resta[i] < o.media + 30) { o.suma += this.resta[i]; o.cuenta++; } }
+    for (let i = 0; i < n; i++) if (this.vivo[i] && this.ord[i] === AVANZAR && this.marcha[i] === VIAJA && this.freno[i]) { const o = this.manda[i]; if (this.resta[i] < o.media + 30) { o.suma += this.resta[i]; o.cuenta++; } }
     let vivos = 0;
     for (const o of this.grupos) {
       if (o.cuenta) o.media = o.suma / o.cuenta; if (o.quedan <= 0) continue; this.grupos[vivos++] = o; if (o.tipo !== ATACAR || !this.vivo[o.blanco]) continue; const N = this.nav, e = o.blanco;
@@ -196,27 +213,27 @@ export class Partida {
   }
 
   /* ---------------------------------------------------------------- el paso */
-  /** La computadora de la partida: una clase `(P, bando, { nivel, manera })` con `bando` y `paso()`, que se llama una vez por paso. La pone nucleo/estratega.js con `Partida.Estratega = …` al final, y el que juega en modo base lo importa; mientras no haya, ese bando no hace nada. */
+  /** La computadora de la partida: una clase `(P, bando, { nivel, manera, gesto })` con `bando` y `paso()`, que se llama una vez por paso. La pone nucleo/estratega.js con `Partida.Estratega = …` al final, y el que juega en modo base lo importa; mientras no haya, ese bando no hace nada. */
   static Estratega = null;
   /** Ese bando lo maneja la máquina: en la partida, `Partida.Estratega`; en el arenero, nucleo/ia.js. */
-  computadora(bando, { nivel = 2, manera } = {}) { this.ias = this.ias.filter((c) => c.bando !== bando); const E = Partida.Estratega, c = this.modo !== 'base' ? new Computadora(this, bando, nivel) : E ? new E(this, bando, { nivel, manera }) : { bando, nivel, paso() {} }; this.ias.push(c); return c; }
+  computadora(bando, { nivel = 2, manera, gesto = 1 } = {}) { this.ias = this.ias.filter((c) => c.bando !== bando); const E = Partida.Estratega, c = this.modo !== 'base' ? new Computadora(this, bando, nivel) : E ? new E(this, bando, { nivel, manera, gesto }) : { bando, nivel, paso() {} }; this.ias.push(c); return c; }
   paso() {
     const n = this.tope; this.n++; this.t = this.n * DT;
     for (let i = 0; i < n; i++) { if (this.giro[i] > PI) this.giro[i] -= TAU; else if (this.giro[i] < -PI) this.giro[i] += TAU; if (this.torre[i] > PI) this.torre[i] -= TAU; else if (this.torre[i] < -PI) this.torre[i] += TAU; }
     this.px.set(this.x); this.pz.set(this.z); this.pgiro.set(this.giro); this.ptorre.set(this.torre);
-    for (const c of this.ias) c.paso(); this.nav.avanza(CUPO); if (this.n % 4 === 0) this._grupos();
+    for (const c of this.ias) c.paso(); this.nav.avanza(CUPO); if (this.n % 4 === 0) { if (this.conLey && this.arrancada) rehace(this); this._grupos(); }
     pasaColas(this); this.cupoAtajo = 6; apunta(this);
     for (let i = 0, n = this.tope; i < n; i++) {
-      if (!this.vivo[i]) continue; const obr = this.tipo[i] === OBR; if (obr && (this.n + i) % 20 === 0) revisaObrero(this, i); if (this.fuera[i]) { if (obr) adentro(this, i); continue; }
-      if (this.zafa[i]) zafa(this, i); else if (obr && (this.oficio[i] || this.susto[i] > this.t)) { trabaja(this, i); if (this.fuera[i]) continue; } else decide(this, i); const m = this.marcha[i];
+      if (!this.vivo[i]) continue; const obr = this.tipo[i] === OBR, suelta = this.freno[i] > 0; if (obr && suelta && this.oficio[i] !== SUBIDO && (this.n + i) % 20 === 0) revisaObrero(this, i); if (this.fuera[i]) { if (this.oficio[i] === ADENTRO) adentro(this, i); continue; }
+      if (this.zafa[i]) zafa(this, i); else if (!suelta) { this.marcha[i] = QUIETA; this.gv[i] = 0; } else if (obr && (this.oficio[i] || this.susto[i] > this.t)) { trabaja(this, i); if (this.fuera[i]) continue; } else decide(this, i); const m = this.marcha[i];
       if (m === FAENA || m === VIAJA || m === 2 || m === 3) { const c = F.clase[this.tipo[i]], dx = this.wx[i] - this.x[i], dz = this.wz[i] - this.z[i], cerca = c ? 4 : 2; if (this.sucio[i] || (this.n + i) % 5 === 0 || (!this.directo[i] && dx * dx + dz * dz < cerca * cerca)) rumbea(this, i); }
-      anda(this, i); if ((this.n + i) % 20 === 0 && m !== FAENA && !this.oficio[i]) revisa(this, i);
+      anda(this, i); if ((this.n + i) % 20 === 0 && m !== FAENA && !this.oficio[i] && suelta) revisa(this, i);
     }
-    this.rej.arma(this); separa(this);
+    this.rej.arma(this); this._vuela = true; separa(this);
     for (let i = 0; i < n; i++) if (this.vivo[i] && !this.fuera[i]) {
       const a = (this.x[i] - this.px[i]) / DT, b = (this.z[i] - this.pz[i]) / DT, r = Math.sqrt(a * a + b * b), s = a * this.sen[i] + b * this.cos[i]; this.vel[i] = this.marcha[i] === QUIETA && r < 0.7 ? 0 : F.clase[this.tipo[i]] === 1 ? s : r;
     }
-    vuelan(this); if (this._sucias) { this._sucias = false; this._listas(); } if (this.n % 20 === 0) segundo(this);
+    vuelan(this); this._vuela = false; if (this.bajan.length) this._bajan(); if (this._sucias) { this._sucias = false; this._listas(); } if (this.n % 20 === 0) segundo(this); if (this.seVan.length) this._seVan();
     if (this.modo === 'base') { if (this._cayo && this.arrancada) { this._cayo = false; miraFin(this); } } else if (!this.fin && this.vino[0] && this.vino[1] && (!this.cuantas[0] || !this.cuantas[1])) this.fin = { gana: this.cuantas[0] ? 0 : this.cuantas[1] ? 1 : -1 };   // -1: cayeron los dos en el mismo paso
   }
 
@@ -224,16 +241,15 @@ export class Partida {
   /** Empieza la partida: un Centro, los obreros ya trabajando y la caja de cada uno, y los pueblos de nadie. */
   arranca({ caja = CAJA.suelta, obreros = OBREROS } = {}) {
     const M = this.mapa; for (const p of M.pueblos ?? []) this.pueblos.push(funda(this, 2, 'pueblo', p.x, p.z));
-    for (const b of [0, 1]) { Object.assign(this.eco[b].r, caja); funda(this, b, 'centro', M.bases[b].x, M.bases[b].z); }
-    for (const b of [0, 1]) {
-      const { x, z } = M.bases[b], s = x < 0 ? 1 : -1; for (let j = 0; j < obreros; j++) { const i = this.crea(b, 'obr', x + s * 12.5, z + (j - (obreros - 1) / 2) * 2.4, (s * PI) / 2); if (i < 0) continue; const c = j % 5 < 3 ? 'c' : 'h'; let k = elige(this, b, this.x[i], this.z[i], c); if (k < 0) k = elige(this, b, this.x[i], this.z[i], null); if (k >= 0) asigna(this, i, k); }
-    }
+    const con = { caja, obreros }; for (const vuelta of [0, 1]) for (const b of [0, 1]) this.ley[b].arranca(this, b, vuelta, con);   // primero lo quieto de los dos y después la gente de los dos: cada cosa que nace gasta un número del azar
     this.arrancada = true; this._listas(); return this;
   }
-  cabe(bando, tipo, x, z) { return cabe(this, bando, tipo, x, z); }
+  /** `salvo`: un edificio que se hace de cuenta que no está, para poner algo en su lugar. */
+  cabe(bando, tipo, x, z, salvo = -1) { return cabe(this, bando, tipo, x, z, salvo); }
   ajusta(tipo, x, z) { return ajusta(this, tipo, x, z); }
-  cuesta(bando, k) { return cuesta(this, bando, k); }
-  tarda(bando, k) { return tarda(this, bando, k); }
+  /** `en`: nada, `{ e }` (el edificio donde se encarga, o el que está en obra) o `{ x, z }` (donde se quiere poner). */
+  cuesta(bando, k, en) { return cuesta(this, bando, k, en); }
+  tarda(bando, k, en) { return tarda(this, bando, k, en); }
   /** Metros de un punto a la pared de un edificio. */
   alBorde(e, x, z) { return alBorde(this, e, x, z); }
   /** El edificio que hay en un punto, o -1. */
@@ -242,6 +258,78 @@ export class Partida {
   fuerza(bando, x, z, r) { return x === undefined ? valor(this, bando) : fuerza(this, bando, x, z, r); }
   /** El mejor campo de un recurso ('c', 'h', 'l' o null) para el que está en (x, z): con lugar, con dónde descargar y sin enemigos. Índice o -1. */
   mejorCampo(bando, x, z, k) { return elige(this, bando, x, z, k); }
+  /* ---------------------------------------------------------------- lo que usan las leyes (CONTRATO.md, parte 2.3) */
+  /** Todo lo que entra a una caja pasa por acá, menos lo que se devuelve. Cada ley dice en qué le entra cada recurso y a cuánto. Devuelve lo que sumó. */
+  entra(b, k, n) { if (b > 1) return 0; const S = this.eco[b], a = this.ley[b].caja?.[k]; if (a) { k = a[0]; n *= a[1]; } S.r[k] += n; S.juntado[k] += n; return n; }
+  /** Le saca hasta `n` a la caja de `de`, del recurso que más tenga, y nunca lo deja abajo de cero. Va a la de `a`; con -1, a ninguna. Devuelve lo que sacó. */
+  cobra(de, a, n) { const r = this.eco[de].r; let k = 'c'; for (const q of REC) if (r[q] > r[k]) k = q; n = Math.min(n, r[k]); if (!(n > 0)) return 0; r[k] -= n; if (a === 0 || a === 1) this.entra(a, k, n); return n; }
+  /** Cobra justo ese precio, o dice qué falta y no cobra nada. */
+  paga(b, $) { const no = falta(this, b, $); if (!no) paga(this, b, $); return no; }
+  /** Una unidad se va: no es una baja de nadie, ni llama a `cayo`. Los que llevaba bajan ahí. El que recorre una lista de ids y puede sacar a alguno, recorre una copia. */
+  saca(i) { if (!this.vivo[i] || F.edif[this.tipo[i]]) return false; this.mata(i, -1, -1, true); this._listas(); return true; }
+  /** Se mete en una máquina o en un edificio suyo: sale del campo y sigue ocupando su lugar de gente. */
+  sube(i, m) {
+    if (!this.vivo[i] || !this.vivo[m] || i === m || F.edif[this.tipo[i]] || this.bando[i] !== this.bando[m] || this.oficio[i] === SUBIDO || this.suben[i] || (this.fuera[m] && !F.edif[this.tipo[m]])) return false;
+    this._vacia(i); this._deja(i); this.ord[i] = NADA; if (this.tipo[i] === OBR) olvida(this, i); this.oficio[i] = SUBIDO; this.tarea[i] = m; this.genTarea[i] = this.gen[m]; this.fuera[i] = 1; this.suben[m]++;
+    this.blanco[i] = -1; this.v[i] = this.mx[i] = this.mz[i] = this.vel[i] = this.gv[i] = this.susto[i] = this.cede[i] = 0; this.zafa[i] = this.estado[i] = 0; this.marcha[i] = QUIETA; return true;
+  }
+  /** Baja en el lugar libre más cercano a ese punto, sin orden. `vida`: con cuánta queda; 0, la que tenía. Si se lo llama mientras caen los tiros de este paso, sale recién al final: la explosión que rompió el tanque no lo alcanza. */
+  apea(i, x, z, vida = 0) {
+    if (!this.vivo[i] || this.oficio[i] !== SUBIDO) return false; if (this._vuela) { if (!this.bajan.some((q) => q.i === i)) this.bajan.push({ i, x, z, vida }); return true; }
+    const N = this.nav, t = this.tipo[i], c = F.clase[t]; let p = this._hueco(c, F.radio[t] + F.eje[t], x, z); if (!p) { const k = N.cercana(c, x, z, N.mayor[c]); p = { x: N.cx(k), z: N.cz(k) }; }
+    this._salta(i); this.x[i] = this.px[i] = this.hx[i] = this.qx[i] = this.lx[i] = p.x; this.z[i] = this.pz[i] = this.hz[i] = this.qz[i] = this.lz[i] = p.z; this.marcha[i] = QUIETA; this.gv[i] = 0; if (vida > 0) this.hp[i] = Math.min(this.hpMax[i], vida); return true;
+  }
+  _salta(i) { const m = this.tarea[i]; if (m >= 0 && this.gen[m] === this.genTarea[i] && this.suben[m]) this.suben[m]--; this.oficio[i] = LIBRE; this.tarea[i] = -1; this.fuera[i] = 0; }
+  _bajan() { const L = this.bajan; this.bajan = []; for (const { i, x, z, vida } of L) this.apea(i, x, z, vida); }
+  /** Los que lleva subidos, por número. */
+  abordo(m) { const L = []; if (this.suben[m]) for (let i = 0; i < this.tope; i++) if (this.vivo[i] && this.oficio[i] === SUBIDO && this.tarea[i] === m && this.genTarea[i] === this.gen[m]) L.push(i); return L; }
+  /** La que está parada gira hasta mirar para ese lado. */
+  encara(i, a) { if (this.marcha[i] !== QUIETA) return false; this.rumbo[i] = a; return true; }
+  /** Un obrero pasa a una faena de su ley (oficio 4), y se le guarda su lugar en el campo. `tarea`: lo que la ley quiera, de -1 a 32.767; si es el número de algo, `genTarea` dice si sigue siendo el mismo. `sigue`: es la continuación de la que tenía, no una orden nueva: no olvida lo que hay en la cola. */
+  tomaFaena(i, tarea, x, z, sigue = false) {
+    if (!this.vivo[i] || this.tipo[i] !== OBR || this.oficio[i] === SUBIDO) return false; if (!sigue) { libera(this, i); afirma(this, this.bando[i], i, x, z); }
+    this.oficio[i] = PROPIA; this.fase[i] = 0; this.tarea[i] = tarea; this.genTarea[i] = tarea >= 0 && tarea < MAX ? this.gen[tarea] : 0; this.lx[i] = x; this.lz[i] = z; this.espera[i] = 0; this.atasco[i] = 0; this.marcha[i] = QUIETA; this.gv[i] = 0; return true;
+  }
+  /** A juntar a ese campo; si no se puede, al mejor de los iguales; si no hay, a cualquiera. */
+  aJuntar(i, campo = -1) {
+    if (!this.vivo[i] || this.tipo[i] !== OBR || this.oficio[i] === SUBIDO) return false; const b = this.bando[i], c = this.campos[campo], x = this.x[i], z = this.z[i]; let j = c && c.q > 0 && c.g < c.lug && c.baja[b] >= 0 ? campo : elige(this, b, x, z, c?.k ?? null, campo);
+    if (j < 0) j = elige(this, b, x, z, null); if (j < 0) return false; libera(this, i); return asigna(this, i, j);
+  }
+  /** Deja libre su lugar en el campo, y dice cuál era, para `aJuntar` cuando vuelva. */
+  sueltaPuesto(i) { const j = this.campoDe_[i]; sueltaCampo(this, i); if (this.oficio[i] === 1) { this.oficio[i] = LIBRE; this.fase[i] = 0; this.marcha[i] = QUIETA; this.gv[i] = 0; this.hx[i] = this.x[i]; this.hz[i] = this.z[i]; } return j; }
+  /** Cuántos pueden trabajar en ese campo: es la única puerta para cambiar `c.lug`. Nunca menos de los que ya están. */
+  ponLug(c, n) {
+    n = Math.max(c.g, Math.min(200, Math.round(n))); if (n === c.lug) return; const Q = c.quien; for (let s = n; s < Q.length; s++) if (Q[s] >= 0) { let k = 0; while (Q[k] >= 0) k++; Q[k] = Q[s]; this.puesto[Q[s]] = k; }
+    Q.length = Math.min(Q.length, n); while (Q.length < n) Q.push(-1); c.lug = n; c.lugar = [null, null];
+  }
+  /** Funda, cobra `$` (que se devuelve si se cancela) y manda a los obreros. No mira si se puede: para eso está `cabe`. Devuelve el id, o -1 si no hay más números, y no cobra. */
+  levanta(b, k, x, z, ids, $, cola = false) { const e = funda(this, b, k, x, z, false); if (e < 0) return -1; paga(this, b, $); this.pago[e] = $; encarga(this, b, ids ?? [], e, cola); return e; }
+  /** El pueblo cambia de mano. `b`: 0, 1 o 2, de nadie. */
+  cambiaPueblo(p, b) { cambia(this, p, b); }
+  pasaEtapa(b) { const S = this.eco[b]; if (S.et >= ETAPAS.length - 1) return false; S.et++; this.avisa({ q: 'etapa', bando: b, et: S.et }); return true; }
+  /** Ese bando perdió, tenga lo que tenga en pie. Se resuelve al final del paso: si perdieron los dos, no gana nadie. */
+  pierde(b) { this.perdio[b] = 1; this._cayo = true; }
+  /** El mal momento de un bando: se les avisa a los dos. `hasta`: la hora; 0, hasta `quitaMal`. */
+  ponMal(b, clave, hasta, x, z) { return ponMal(this, b, clave, hasta, x, z); }
+  quitaMal(b, clave) { const L = this.mal[b], k = L.findIndex((m) => m.clave === clave); if (k < 0) return false; L.splice(k, 1); return true; }
+  /** Un aviso de la ley de `de`: el texto lo pone la pantalla. `para`: 0, 1 o 2, los dos. */
+  di(para, clave, de, x, z, mas) { for (const b of para > 1 ? [0, 1] : [para]) this.avisa({ q: 'aviso', bando: b, clase: 'propio', clave, de, x, z, ...mas }); }
+  /** ¿Hay alguien de ese bando con arma y en el campo a menos de `r`? */
+  armado(b, x, z, r) { const L = this.lista[b]; for (let a = 0; a < this.cuantas[b]; a++) { const i = L[a]; if (F.arma[this.tipo[i]] && !this.fuera[i] && Cuentas.cuad(this.x[i] - x) + Cuentas.cuad(this.z[i] - z) < r * r) return true; } return false; }
+  /** Lo que pesa un bando según su ley: como `fuerza`, y sin lugar suma lo que vale fuera de su tropa. */
+  pesa(b, x, z, r) {
+    if (!this.conLey) return this.fuerza(b, x, z, r); const L = this.lista[b], Y = this.ley[b], todo = x === undefined; let v = 0; for (let a = 0; a < this.cuantas[b]; a++) { const i = L[a]; if (todo || (!this.fuera[i] && Cuentas.cuad(this.x[i] - x) + Cuentas.cuad(this.z[i] - z) < r * r)) v += Y.pesa(this, b, i); } return todo ? v + Y.pesa(this, b, -1) : v;
+  }
+  /** Una marca por celda, la misma lista para los dos. Bit 1: acá hay algo que no es un edificio y no se tapa. */
+  pideSuelo() { return (this.suelo ??= new Uint8Array(this.mapa.n * this.mapa.n)); }
+  /** Cayó algo: se enteran las dos leyes, y a los que llevaba y nadie bajó los baja el núcleo. Devuelve si la ley del que le pegó ya contó ese mérito a su manera. */
+  _cae(i, por, bd, propio) {
+    const t = this.tipo[i], x = this.x[i], z = this.z[i]; let ya = false; if (!propio && F.clase[t] === 1 && !F.edif[t] && (this.ley[0].restos || this.ley[1].restos)) this.restos.push({ tipo: TIPOS[t], x, z, vence: this.t + RESTOS, usado: 0 });
+    if (!propio || F.edif[t]) for (const b of [0, 1]) if (this.ley[b].cayo(this, b, i, por, bd, bd) === true && b === bd) ya = true; if (this.suben[i]) for (const j of this.abordo(i)) this.apea(j, x, z); return ya;
+  }
+  /** Los edificios que se van solos porque se les acabó el campo: al final del paso, no en el medio de lo que está haciendo un obrero. */
+  _seVan() { const L = this.seVan; this.seVan = []; for (const { e, gen } of L) if (this.vivo[e] && this.gen[e] === gen) this.desarma(e); }
+
   /** La persona se retira. */
   seRinde(bando) { if (!this.fin) this.fin = { gana: 1 - bando, por: 'rinde' }; }
 
@@ -259,7 +347,7 @@ export class Partida {
   cerca(x, z, r, bando = -1) { const L = []; for (let i = 0; i < this.tope; i++) if (this.vivo[i] && !this.fuera[i] && (bando < 0 || this.bando[i] === bando) && Cuentas.cuad(this.x[i] - x) + Cuentas.cuad(this.z[i] - z) <= r * r) L.push(i); return L; }
   /** Puntos que le faltan a la unidad, con la cola incluida: [{x, z}, ...]. Vacío si está quieta. */
   ruta(i) {
-    const L = []; if (!this.vivo[i] || F.edif[this.tipo[i]]) return L; if (this.oficio[i] === LEVANTAR && this.vivo[this.tarea[i]]) L.push({ x: this.x[this.tarea[i]], z: this.z[this.tarea[i]] }); const q = this.ord[i], c = F.clase[this.tipo[i]], N = this.nav, w = c === 1 ? 1.3 : 0.5, e = q === ATACAR ? this.manda[i].blanco : -1;
+    const L = []; if (!this.vivo[i] || F.edif[this.tipo[i]]) return L; if (this.oficio[i] === LEVANTAR && this.vivo[this.tarea[i]]) L.push({ x: this.x[this.tarea[i]], z: this.z[this.tarea[i]] }); else if (this.oficio[i] === PROPIA) L.push({ x: this.lx[i], z: this.lz[i] }); const q = this.ord[i], c = F.clase[this.tipo[i]], N = this.nav, w = c === 1 ? 1.3 : 0.5, e = q === ATACAR ? this.manda[i].blanco : -1;
     if (q === MOVER || q === AVANZAR || (e >= 0 && this.vivo[e] && this.dBlanco[i] > F.ran[this.tipo[i]])) {
       const f = this.campoDe(i), gx = e >= 0 ? this.x[e] : this.lx[i], gz = e >= 0 ? this.z[e] : this.lz[i]; let x = this.x[i], z = this.z[i];
       for (let v = 0; c < 2 && f?.listo && v < 40 && !N.ve(c, x, z, gx, gz, w); v++) {
@@ -278,6 +366,12 @@ export class Partida {
     for (const k of ['vivo', 'ord', 'marcha', 'blanco', 'galon', 'bando', 'oficio', 'fase', 'campoDe_', 'tarea', 'gente', 'tomaDe']) { const V = this[k]; for (let i = 0; i < this.tope; i++) mete(V[i] + 7); }
     for (const S of this.eco) { for (const k of ['c', 'h', 'l']) { pone(S.r[k]); pone(S.juntado[k]); } for (const v of [S.et, S.mej.herr, S.mej.armas, S.mej.serie, S.pob, S.cupo, S.siembras, S.dom, S.roto, S.flojo, S.campana ? 1 : 0]) mete(v); }
     for (const c of this.campos) { pone(c.q); mete(c.g); mete(c.seca); } for (let i = 0; i < this.tope; i++) if (this.vivo[i]) { mete(this.pendientes[i].length); const r = this.reune[i]; if (r) { pone(r.x); pone(r.z); mete(r.campo + 1); } } for (const L of this.edis) for (const e of L) for (const q of this.cola[e]) { pone(q.t); mete(q.k.length * 31 + q.k.charCodeAt(0)); mete(q.va ? 1 : 0); }
+    if (this.conLey) {   // lo nuevo va atrás y sólo con leyes: la huella de una partida común es la de siempre
+      for (const k of ['tipo', 'marca', 'lazo', 'mudo', 'parado', 'mudoA', 'paradoA', 'suben']) { const V = this[k]; for (let i = 0; i < this.tope; i++) mete(V[i] + 7); }
+      for (const k of ['vence', 'freno', 'visto']) { const V = new Int32Array(this[k].buffer, 0, this.tope); for (let i = 0; i < this.tope; i++) if (this.vivo[i]) mete(V[i]); } for (let k = 0; k < this.nProy; k++) { pone(this.pOx[k]); pone(this.pOz[k]); }
+      for (const L of this.edis) for (const e of L) for (const q of this.cola[e]) recorre(q.k, mete); for (const c of this.campos) { mete(c.huerta + 7); mete(c.lug); mete(c.gasta[0] * 2 + c.gasta[1]); pone(c.rinde); }
+      for (const v of [this.restos, this.mal, this.propio[0], this.propio[1], this.suelo]) recorre(v, mete);
+    }
     return h >>> 0;
   }
 }

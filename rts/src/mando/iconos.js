@@ -2,6 +2,7 @@
  * Tres familias, todas dibujadas acá:
  *   icono(k)    24 × 24 de trazo parejo, del color del texto que lo rodea
  *   recurso(k)  comida, chatarra y litio: macizos y con su color, para distinguirlos de reojo
+ *   trazo(d)    un ícono de los de 24 × 24 por su nombre o, si es de una facción, por sus trazos de SVG
  *   dibujo(k)   64 × 48, edificios, obrero y mejoras en perspectiva, con las partes pintadas del color del bando (lo pone el CSS según data-fac)
  * y los escudos de las facciones.
  */
@@ -38,6 +39,9 @@ const D = {
   obra: '<path d="M4 20V8h9M4 8l9 0 7 4M9 8v12M4 13h5M4 20h16"/>', nohaypaso: '<circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/>', galon: '<path d="M5 13l7-5 7 5M5 18l7-5 7 5"/>',
 };
 export const icono = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">${D[k] ?? ''}</svg>`;
+
+/** `d`: el nombre de uno de los de arriba, o los trazos de otro en el mismo lienzo. `clase`: 'dibujo' para que ocupe el lugar de una foto. */
+export const trazo = (d, clase = 'ic') => `<svg class="${clase}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${clase === 'ic' ? 2 : 1.6}" stroke-linecap="square" stroke-linejoin="miter">${D[d] ?? d ?? ''}</svg>`;
 
 const HEX = 'M21 3 36 12v18L21 39 6 30V12z';
 /** El escudo de cada facción: el mismo hexágono con su dibujo. */
@@ -94,5 +98,7 @@ const ETAPA = [null, 1, 2, 3, 4].map((n) => n && (() => caja(-17, -17, 0, 17, 17
 const YA = new Map();
 /** El dibujo de una cosa por su clave; `etapa1` a `etapa4` para las etapas. */
 export const dibujo = (k) => { if (!YA.has(k)) { const f = G[k] ?? ETAPA[/^etapa(\d)$/.exec(k)?.[1]]; YA.set(k, f ? `<svg class="dibujo" viewBox="0 0 64 48" aria-hidden="true">${f()}</svg>` : ''); } return YA.get(k); };
+/** Lo que todavía no tiene ni foto ni dibujo: una caja gris con la tapa del bando, de edificio o de unidad, como se ve en el campo. */
+export const gris = (edif) => `<svg class="dibujo" viewBox="0 0 64 48" aria-hidden="true">${edif ? caja(-15, -15, 0, 15, 15, 11, 'metal') + caja(-9, -9, 11, 9, 9, 14, 'tono') : caja(-14, -8, 0, 14, 8, 9, 'metal') + caja(-8, -5, 9, 6, 5, 13, 'tono')}</svg>`;
 /** Luz, cara y sombra de los dibujos, con el color de cada facción: la hoja que pone hud.js. */
 export const TONOS = Object.entries(cada((F) => F.tonos)).map(([f, t]) => `[data-fac=${f}]{${t.map((c, i) => `--t${i + 1}:${c}`).join(';')}}`).join('');
