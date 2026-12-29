@@ -88,7 +88,7 @@ export const UNIDADES = {
   ZWB: {
     tanque: { n: 'El Mapinguari cruza ríos y dobla en un pañuelo.', x: { hp: 0.94, turn: 1.25, accel: 1.1 }, anfibio: true },
     explorador: { n: 'El Bugre va por el agua y por el monte.', x: { hp: 0.95 }, anfibio: true },
-    gente: { n: 'La gente del Coronel desaparece en el follaje.', verde: 0.45, agua: 1.35, aguante: 0.77 },
+    gente: { n: 'La gente del Coronel desaparece en el follaje, y la selva esconde a los heridos: una de cada doce bajas no les cuesta refuerzos.', verde: 0.45, agua: 1.35, aguante: 0.77, numero: 0.085 },
   },
   ZWE: {
     tanque: { n: 'El Reaktor pega fuerte y corre. Si revienta, que no sea al lado tuyo.', x: { speed: 1.08, hp: 1.02 }, canon: { dano: 1.1 }, coraza: { atras: 1.25 }, revienta: 260 },

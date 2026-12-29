@@ -213,13 +213,13 @@ Cinco pueblos que no son de ninguna facción. En la guerra mundial defienden sus
 
 | Pueblo | Dónde | Su sistema |
 | --- | --- | --- |
-| Eurasia de los Atamanes | Ucrania, Moscovia, el Volga | El peaje: en sus puntos aguantan más, y cada punto que les sacan cuesta 2 refuerzos |
+| Eurasia de los Atamanes | Ucrania, Moscovia, el Volga | El peaje: en sus puntos aguantan más, y cada punto que les sacan cuesta 4 refuerzos |
 | Principados del Raj | El Indo, el Ganges, el Decán | La Leva Incontable: vuelven antes, y cada tanto llega otra aldea con refuerzos |
 | El Néyed | Arabia, Mesopotamia, Persia, el Sahel | La tormenta de arena: cada poco más de un minuto se levanta una de 20 segundos, y el rival ve menos y apunta peor |
 | Amazonia del Coronel | Amazonia, el Nordeste, San Pablo | La selva resiste: trampas alrededor de sus puntos, que pegan más con los minutos |
 | Las Tierras Sin Ley | El Yukón, Las Llanuras, Sonora | Emboscada y chatarra: el primer tiro pega más fuerte, y con lo que se rompe arreglan sus máquinas |
 
-**Los caudillos.** Cada pueblo pelea con el suyo en el campo: lleva un estandarte a la espalda, aguanta casi tres veces más que un soldado y, si los suyos tienen más de la mitad de los puntos, se queda cuidándolos; si no, sale al frente con ellos. Mientras vive, los que tiene cerca aguantan más, tiran mejor, corren más o se curan, según quién sea. Si cae no vuelve: los suyos pierden refuerzos y por un rato apuntan peor. Su cara, su vida y el punto donde está se ven arriba. En la batalla suelta sale el caudillo de la tierra que se parece al mapa.
+**Los caudillos.** Cada pueblo pelea con el suyo en el campo: lleva un estandarte a la espalda, aguanta casi tres veces más que un soldado y, si los suyos tienen más de la mitad de los puntos, se queda cuidándolos; si no, sale al frente con ellos, pero no entra primero: espera a tener gente por delante. Mientras vive, los que tiene cerca aguantan más, tiran mejor, corren más o se curan, según quién sea. Si cae no vuelve: los suyos pierden refuerzos y por un rato apuntan peor. Su cara, su vida y el punto donde está se ven arriba. En la batalla suelta sale el caudillo de la tierra que se parece al mapa.
 
 ### Campaña
 
@@ -364,7 +364,7 @@ Los vehículos y la tropa de cada facción tienen lo suyo, sacado de las doctrin
 | Shogunato | Kabuto: frente muy duro y arranque rápido; el motor es de papel | Kitsune: lo ven tarde | Rápida y de reflejos cortos |
 | Albión | Yunque: el que más pega, la torre no se traba; lento | Carbonero: duro | No se asusta y aguanta |
 | Tierras Sin Ley | Tres en Uno: el lado derecho es más duro que el izquierdo | Technical: rápida y descartable | Conoce el terreno |
-| Amazonia del Coronel | Mapinguari: cruza el agua y dobla en poco lugar | Bugre: cruza el agua | Desaparece en el follaje y aguanta más |
+| Amazonia del Coronel | Mapinguari: cruza el agua y dobla en poco lugar | Bugre: cruza el agua | Desaparece en el follaje, aguanta más y una de cada doce bajas no le cuesta refuerzos |
 | Eurasia de los Atamanes | Reaktor: pega fuerte, y al reventar lastima a todos alrededor | Orda 08: más chapa que motor | Aguanta y apunta peor |
 | El Néyed | Pozo Negro: larga humo cuando le pegan | Yamal: duro | Lenta y dura |
 | Principados del Raj | Hathi: enorme, de chapa fina | Mototaxi artillado: dura poco y vuelve enseguida | Frágil, vuelve enseguida y una de cada siete bajas no gasta refuerzos |

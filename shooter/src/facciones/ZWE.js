@@ -31,7 +31,7 @@ export const ZWE = derivar(EFE, pueblo({
   /** El peaje: el que les toma un punto paga con refuerzos. */
   sistema: (war, t) => ({
     cobrado: 0, ult: -99, dano(s) { return enCasa(war, t, s.pos) ? 0.8 : 1; }, danoVeh(v) { return enCasa(war, t, v.pos, 24) ? 0.86 : 1; },
-    punto(f, dueno, antes) { if (antes !== t || war.sab || war.over) return; const n = 2; this.cobrado += n; this.ult = war.time; refuerza(war, other(t), -n); war.anuncia(t, 'El peaje', war.me.team === t ? `Entrar en ${f.name} les costó ${n} refuerzos` : `Entrar en ${f.name} te costó ${n} refuerzos`); },
+    punto(f, dueno, antes) { if (antes !== t || war.sab || war.over) return; const n = 4; this.cobrado += n; this.ult = war.time; refuerza(war, other(t), -n); war.anuncia(t, 'El peaje', war.me.team === t ? `Entrar en ${f.name} les costó ${n} refuerzos` : `Entrar en ${f.name} te costó ${n} refuerzos`); },
     barra() { const n = war.held[t] ?? 0; return { texto: this.cobrado ? `Peaje cobrado: ${this.cobrado}` : `Aldeas en pie: ${n}`, k: n / Math.max(1, war.flags.length), alerta: war.time - this.ult < 4 }; },
     pista(f, dueno) { return dueno === t ? `${mio(war, t)} aldea: adentro aguantan más` : null; },
   }),
