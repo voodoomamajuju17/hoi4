@@ -55,14 +55,14 @@ export const EQUIPAMIENTO = {
       }
     }
     for (let i = this.fuegos.length - 1; i >= 0; i--) {
-      const f = this.fuegos[i]; if ((f.t += dt) > FUEGO.dura) { this.fuegos.splice(i, 1); continue; }
+      const f = this.fuegos[i]; if ((f.t += dt) > (f.dura ?? FUEGO.dura)) { this.fuegos.splice(i, 1); continue; }
       if ((f.q -= dt) <= 0) {
         f.q = 0.25;
-        for (const s of this.soldiers) if (s.alive && (!s.vehicle || s.vehicle.def.fija) && (s.team !== f.team || s === f.owner) && Math.abs(s.pos.y - f.y) < 2 && Math.hypot(s.pos.x - f.x, s.pos.z - f.z) < f.r) { s.fuego = Math.max(s.fuego ?? 0, 1.4); s.fuegoDe = f.owner; this.hurt(s, s.isPlayer ? 4 : 7, f.owner, 'Granada incendiaria'); }
+        for (const s of this.soldiers) if (s.alive && (!s.vehicle || s.vehicle.def.fija) && (s.team !== f.team || s === f.owner) && Math.abs(s.pos.y - f.y) < 2 && Math.hypot(s.pos.x - f.x, s.pos.z - f.z) < f.r) { s.fuego = Math.max(s.fuego ?? 0, 1.4); s.fuegoDe = f.owner; s.fuegoHow = f.how ?? null; this.hurt(s, s.isPlayer ? 4 : 7, f.owner, f.how ?? 'Granada incendiaria'); }
       }
-      if (this._silent || (f.h -= dt) > 0) continue; f.h = 0.045;
+      if (this._silent || (f.h -= dt) > 0) continue; f.h = 0.045 * Math.max(1, FUEGO.r / f.r);
       const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * f.r * 0.92, x = f.x + Math.cos(a) * d, z = f.z + Math.sin(a) * d;
-      this.humo(_v.set(x, Math.max(f.y - 1, Math.min(f.y + 1, this.world.floor(x, z))) + 0.35, z), 0.7 + Math.random() * 0.6, { fuego: 1, gris: 0.1, vida: 0.9, alfa: 0.3 * clamp((FUEGO.dura - f.t) / 2, 0.2, 1), sube: 2 });
+      this.humo(_v.set(x, Math.max(f.y - 1, Math.min(f.y + 1, this.world.floor(x, z))) + 0.35, z), 0.7 + Math.random() * 0.6, { fuego: 1, gris: 0.1, vida: 0.9, alfa: 0.3 * clamp(((f.dura ?? FUEGO.dura) - f.t) / 2, 0.2, 1), sube: 2 });
     }
   },
   /** ¿El paso que va a dar lo mete en un fuego? */

@@ -293,7 +293,10 @@ def armas(nombre, d, o):
     p, n, u, j = z['p'] + C[z['j']], z['n'], z['u'], z['j']; u = np.stack([u[:, 0], 1 - u[:, 1]], 1)
     p, n = (q[:, [0, 2, 1]] * [1, 1, -1] for q in (p, n)); p, n, u, j, t = soldar(p, n, u, j, 1e5)
     J4 = np.zeros((len(p), 4), int); J4[:, 0] = j; W = np.zeros((len(p), 4)); W[:, 0] = 1
-    guardar(nombre, p, n, u, J4, W, [t.ravel()], g, [-1] * len(g), [np.eye(4) for _ in g], {}, dict(tex=d, clase='armas'))
+    lods = [t.ravel()]
+    if o.get('lod'):             # niveles por pieza: así ningún triángulo mezcla dos huesos
+        fr, er = o['lod']; Q = [niveles(p, n, u, j[:, None], x, [max(60, len(x) * f) for f in fr], er) for x in (t[j[t[:, 0]] == k] for k in range(len(g)))]; lods = [np.concatenate([q[i] for q in Q]) for i in range(len(fr) + 1)]
+    guardar(nombre, p, n, u, J4, W, lods, g, [-1] * len(g), [np.eye(4) for _ in g], {}, dict(tex=d, clase='armas'))
 
 
 def mat4(t): m = np.eye(4); m[:3, 3] = t; return m

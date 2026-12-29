@@ -395,6 +395,58 @@ Las armas de mano no son las mismas con otra pintura: cada facción tira a su ma
 
 Se reconocen de lejos por el color de la trazadora y por el sonido. El Estimulante del asalto también saca las espinas, el pilum y la mira rota. La ficha de cada arma, en la armería, dice cómo tira.
 
+### Armas especiales y drones
+
+Cada facción tiene un arma especial y un dron que no se eligen: **bajan en cajones** cerca del frente de cada bando, pocos por batalla. La luz ámbar es un arma; la celeste, un dron. Son del primero que llega, también si es del otro bando. Nadie puede tener más de dos armas y dos drones por bando a la vez, y lo que nadie agarra desaparece al rato.
+
+- El arma va en la ranura 3 y no se recarga: cuando se termina, se termina. El que la lleva **la suelta al caer** con lo que le quedaba, así que se la podés sacar a un enemigo, y el enemigo a vos.
+- Los bots las van a buscar y las usan. Si andás cerca de un cajón de los tuyos, te lo dejan un rato.
+- En la armería, en «En el campo», están las dos de tu facción para mirarlas de cerca.
+
+| Facción | Arma especial | Qué hace |
+| --- | --- | --- |
+| Imperio | Lanzallamas Ceibo | Savia prendida: quema al que toca y deja el piso ardiendo |
+| Comuna | Lanzaenjambre Asamblea | Fija hasta ocho enemigos y les manda ocho cohetitos que caen de arriba |
+| Roma | Fulminata | Un rayo que salta de uno a otro y apaga vehículos y drones |
+| Unión | Rotativa Superávit | Seis caños: tarda en arrancar y después no para, hasta que se calienta |
+| Reino Celeste | Intihuatana | Rayo de sol que calienta: cuanto más lo sostenés en el mismo lugar, más corta |
+| Directorio | Ariete Pojia | Agua a presión: voltea, apaga fuegos y deja barro. Hacia el piso, te hace saltar |
+| Alta Mar | Arpón de Cabrestante | Trae al enemigo hasta vos, o te lleva a vos hasta la pared |
+| Pueblos Africanos | Nyati | Dos misiles que se abren y se cierran en pinza sobre los costados del blanco |
+| Shogunato | Katana de Vibración | Tajo, estocada larga y guardia que para balas; corta chapa |
+| Albión | Ballesta de Vagón | Clavos de vía en silencio: atraviesan, y se pueden juntar |
+| Tierras Sin Ley | Electroimán de Desguace | Le saca el arma al enemigo, junta chatarra y la devuelve de un tiro |
+| Amazonia del Coronel | Dona Fátima | Motosierra: corta gente, chapa y orugas |
+| Eurasia de los Atamanes | Cañón del Desolador | Radiación: atraviesa paredes y deja los tanques vacíos y enteros |
+| El Néyed | Motor del Espejismo | Proyecta soldados de luz que corren, distraen y encandilan al reventar |
+| Principados del Raj | Lanzador Chakra | Un disco que corta a la ida, corta a la vuelta y se ataja |
+
+**El dron** vuela solo y te sigue. V le cambia la tarea; dejándola apretada, lo mandás a un lugar o contra un enemigo.
+
+- **Explorar:** va adelante y marca a los enemigos que ve, para todo el bando.
+- **Atacar:** le tira al que tengas en la mira, o al más cercano.
+- **Cuidar:** da vueltas alrededor tuyo, baja granadas y cohetes en el aire y le tira al que te tira.
+
+Se lo puede bajar a tiros, y los pulsos lo dejan tonto un rato. Si caés, te espera donde está hasta que vuelvas. Cada facción tiene el suyo:
+
+| Facción | Dron | En qué se distingue |
+| --- | --- | --- |
+| Imperio | Torito | Se cura solo si nadie le pega |
+| Comuna | Relé | Son tres; hay que bajarlos de a uno |
+| Roma | Umbo | Un escudo que vuela: de frente ataja balas |
+| Unión | Cadete | El más rápido y el que tira más seguido, pero frágil |
+| Reino Celeste | Cóndor de montaña | Vuela alto y callado: descubre mucho más lejos |
+| Directorio | Tongxin | Lo que marca queda marcado mucho más tiempo |
+| Alta Mar | Pardela | No se queda quieta; cada tanto trae munición |
+| Pueblos Africanos | Ndege | Si lo bajan, al rato llega otro |
+| Shogunato | Orizuru | Suelda los vehículos del bando que tenga cerca |
+| Albión | Frailecillo | A cuerda: aguanta mucho y no lo apagan los pulsos |
+| Tierras Sin Ley | El Ventilador | El que más aguanta; larga humo |
+| Amazonia del Coronel | Carapanã | Se lo descubre tarde, y pica con veneno |
+| Eurasia de los Atamanes | Igrushka | No tira: suelta granadas desde arriba |
+| El Néyed | Sacre | Un halcón que se tira en picada |
+| Principados del Raj | Nazar | Los enemigos que lo ven le tiran primero a él |
+
 ### El comandante de cada bando
 
 Cuando decide la máquina, cada bando tiene quien lo mande. Sabe solamente lo que su gente ve: lo que deja de verse lo recuerda un rato y después lo supone. Cada par de segundos mira los puntos, elige un objetivo principal, manda a cada lado los escuadrones que hacen falta y corrige.
@@ -416,7 +468,7 @@ Cada facción manda a su manera: la Legión junta a todos y entra por un solo la
 | --- | --- |
 | WASD, Shift, C, Espacio | moverse, correr, agacharse, saltar |
 | Mouse, clic derecho | disparar, apuntar |
-| R, 1, 2 o rueda | recargar, cambiar de arma |
+| R, 1, 2, 3 o rueda | recargar, cambiar de arma (3 es el arma especial) |
 | G, H, Q | equipo (granada, mina o carga), granada de humo, habilidad de la clase |
 | Z | orden al escuadrón según lo que mirás; mantenida, rueda de órdenes |
 | Mantener E, F | levantar a un herido, golpe cuerpo a cuerpo |
@@ -424,7 +476,9 @@ Cada facción manda a su manera: la Legión junta a todos y entra por un solo la
 | N | la orden del general; las que se apuntan, mantener, mirar al suelo y soltar |
 | T | cambiar de munición, a pie o en un vehículo |
 | 1 a 4 en un vehículo | cambiar de puesto |
-| E, V | subir o bajar de un vehículo, un avión o un arma fija; cambiar la cámara |
+| E | subir o bajar de un vehículo, un avión o un arma fija; agarrar un cajón o un arma del piso |
+| V a pie; mantenida | cambiarle la tarea al dron; mandarlo a donde mirás |
+| V en un vehículo | cambiar la cámara |
 | Espacio y C en la nave | subir y bajar |
 | Avión: mouse, W y S, A y D | dirigir el morro, acelerador, ladear |
 | Avión: clic, clic derecho | cañones, bombas o misiles |
@@ -466,6 +520,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/puestos.js`: puestos de los vehículos, torretas de los artilleros y sus bots.
 - `src/battle/blindaje.js`: en qué placa pega cada tiro, rebotes, averías y sus efectos. Todo el daño a un vehículo pasa por `golpear`. `src/facciones/unidades.js`: en qué se aparta cada facción del vehículo y del soldado comunes, solo datos.
 - `src/facciones/armas.js`: cómo tira cada facción (rasgo, números, color y timbre), solo datos. `src/battle/rasgos.js`: qué le pasa al que recibe y las balas que pican.
+- `src/especiales/`: las armas especiales y los drones. `index.js`: cajones, quién agarra qué y el arma en la mano; `armas/<sigla>.js`: qué hace cada una, para el jugador y los bots; `formas/<sigla>.js`: medidas y piezas que se mueven de cada modelo; `dron.js`: el dron; `ayuda.js`, `cintas.js` y `bucles.js`: apuntar, empujar, aturdir, rayos, cables y sonidos sostenidos. Los `index.js` de `armas/` y `formas/` los genera `tools/especiales.mjs`. `src/hud/especiales.js`: panel del dron, avisos y miras. `src/audio/especiales.js`: sus sonidos.
 - `src/battle/municion.js`: munición de vehículos, humo, racimo y fuego. La de infantería está en `src/weapons/defs.js`.
 - `src/battle/fijas.js`: armas fijas, dónde se ubican en cada mapa y cómo las usan los bots.
 - `src/battle/bestias.js`: las diez bestias: llegada, tiro, paracaidistas, brigada y bots. `src/facciones/bestias.js`: sus números y textos. `src/hud/bestias.js`: barras, avisos y marcas.
@@ -532,6 +587,7 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Fortalezas por afuera | `<sigla>_fortaleza`, las diez |
 | Bestias | `EFE_gliptodonte`, `ASC_centinela_3`, `FCU_ala_de_obsidiana`, `HSN_leviatan`, `NAS_hijos_del_condor`, `SHD_dragon_del_canal`, `APF_kiboko`, `NRE_onagro`, `ZJP_mecha_3` |
 | Brigada del Martillo | modelada de cero sobre las brigadas obreras (`zal_martillo.py`) |
+| Armas especiales y drones | nuevos, según lo que cuenta el mod de cada facción (`especial.py` y un `especial_<sigla>.py` por facción) |
 | Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py` y un `fijas_<sigla>.py` por facción) |
 | Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
 | Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py` y un `armas_<sigla>.py` por facción) |
@@ -587,6 +643,7 @@ python hornear_shooter.py <mod> zwb_amazonia <volcado>/ZWB_amazonia 2048 4
 python hornear_shooter.py <mod> zan_sinley <volcado>/ZAN_sinley 2048 4
 python hornear_shooter.py <mod> armas_gen <volcado>/GEN_armas 2048 4
 python hornear_shooter.py <mod> fijas_gen <volcado>/GEN_fijas 2048 4
+for f in APF ASC EFE FCU HSN NAS NRE SHD ZAL ZAN ZJP ZWB ZWE ZWI ZWM; do python hornear_shooter.py <mod> especial_${f,,} <volcado>/${f}_especial 1536 4; done
 python convertir.py <mod> ../../public/modelos --volcado <volcado>
 ```
 

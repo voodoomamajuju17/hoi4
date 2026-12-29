@@ -41,6 +41,11 @@ const PISTOLA = {
   slideRest: { pos: [0, 0.036, 0], rot: [0, 0, 0] }, slideTravel: [0, 0, 0.0225],
   triggerPivot: { pos: [0, 0.0225, -0.0165], rot: [0, 0, 0] }, triggerPull: -0.3,
 };
+/** Dónde van las manos en las armas especiales, según a cuál de las comunes se parece su empuñadura. */
+export const NODOS_ESPECIAL = {
+  fusil: FUSIL, lanzador: SUBFUSIL,
+  espada: { ...PISTOLA, gripR: { pos: [0.026, 0.02, 0.1], finger: PISTOLA.gripR.finger, back: PISTOLA.gripR.back }, gripL: { pos: [-0.026, -0.09, 0.1], finger: [0, -0.315, -0.949], back: [-0.98, 0, -0.2] } },
+};
 const V556 = { caseLen: 0.0446, rimR: 0.00495 }, V9 = { caseLen: 0.0192, rimR: 0.00478 };
 const LARGO = ['magazine', 'charging', 'bolt', 'trigger', 'selector'], CORTO = ['magazine', 'trigger', 'slide'];
 

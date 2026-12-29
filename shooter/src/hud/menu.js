@@ -1,5 +1,7 @@
 import { avisos } from '../facciones/unidades.js';
 import { avisosArmas } from '../facciones/armas.js';
+import { ESPECIAL } from '../especiales/armas/index.js';
+import { DRONES } from '../especiales/dron.js';
 import { MAPS } from '../battle/maps.js';
 import { CIELOS, cieloPara } from '../battle/cielos.js';
 import { SKILL } from '../battle/bots.js';
@@ -27,7 +29,9 @@ const CONTROLES = [
   ['Vehículos, aviones y armas fijas', [['E', 'Subir y bajar'], ['1 a 6', 'Cambiar de puesto'], ['T', 'Cambiar de munición'], ['V', 'Cambiar la cámara']]],
   ['Escuadrón y mando', [['Z', 'Orden según lo que mirás'], ['Z mantenida', 'Elegir la orden'], ['M', 'Mapa de mando: ejército y artillería'], ['N', 'Orden del general'], ['E mantenida', 'Levantar a un herido, armar o desarmar la carga'], ['B', 'Soltar la carga'], ['Tab', 'Marcador'], ['Esc', 'Pausa']]],
 ];
-const CONSEJOS = ['Un toque de Z manda a tu escuadrón adonde mirás. Mantenida, elegís la orden.', 'M abre el mapa de mando: la batalla sigue en cámara lenta mientras das órdenes.', 'Los heridos de tu escuadrón se levantan manteniendo E al lado. Si caés, ellos vienen por vos.', 'La granada de humo tapa la vista de todos, también la de los que manejan armas fijas.', 'En un vehículo, los números cambian de puesto: el artillero maneja su propia ametralladora.', 'Con T cambiás de munición. El tanque lleva perforante para blindados, explosiva para la tropa y metralla para cuando los tenés encima.', 'Agachado te ven menos, y entre el follaje casi nada.', 'Un punto con gente de los dos bandos no se mueve: hay que limpiarlo antes de tomarlo.', 'El Antitanque arregla vehículos con Q. El Apoyo cura y reparte munición.', 'A un tanque se le pega de costado o de atrás. De frente el proyectil rebota o apenas lo marca.', 'Un tiro bajo en el costado corta la oruga. Uno atrás prende el motor.', 'Con la oruga cortada, quedate quieto: la dotación la arregla en unos segundos. Mientras tanto, dales el frente.'];
+/** Lo que puede caer en un cajón en esta batalla. */
+const avisosCampo = (dos) => dos.flatMap((t) => [ESPECIAL[t] && `En un cajón puede bajar: ${ESPECIAL[t].n}. ${ESPECIAL[t].d}`, DRONES[t] && `Dron ${DRONES[t].n}. ${DRONES[t].d}`]).filter(Boolean);
+const CONSEJOS = ['Las armas especiales bajan en cajones con luz ámbar; los drones, con luz celeste. Son del primero que llega, también del enemigo.', 'V le cambia la tarea a tu dron: explorar, atacar o cuidarte. Mantenida, lo mandás adonde mirás.', 'Al que lleva un arma especial se la podés sacar: la suelta cuando cae.', 'Un toque de Z manda a tu escuadrón adonde mirás. Mantenida, elegís la orden.', 'M abre el mapa de mando: la batalla sigue en cámara lenta mientras das órdenes.', 'Los heridos de tu escuadrón se levantan manteniendo E al lado. Si caés, ellos vienen por vos.', 'La granada de humo tapa la vista de todos, también la de los que manejan armas fijas.', 'En un vehículo, los números cambian de puesto: el artillero maneja su propia ametralladora.', 'Con T cambiás de munición. El tanque lleva perforante para blindados, explosiva para la tropa y metralla para cuando los tenés encima.', 'Agachado te ven menos, y entre el follaje casi nada.', 'Un punto con gente de los dos bandos no se mueve: hay que limpiarlo antes de tomarlo.', 'El Antitanque arregla vehículos con Q. El Apoyo cura y reparte munición.', 'A un tanque se le pega de costado o de atrás. De frente el proyectil rebota o apenas lo marca.', 'Un tiro bajo en el costado corta la oruga. Uno atrás prende el motor.', 'Con la oruga cortada, quedate quieto: la dotación la arregla en unos segundos. Mientras tanto, dales el frente.'];
 
 export const HUDMENU = {
   _menuDom() {
@@ -163,7 +167,7 @@ export const HUDMENU = {
   _carga(texto, k, D) {
     const L = this.$('load'), I = L.querySelector('.in');
     if (!D?.dos) D = null; L.classList.toggle('chica', !D);
-    if (D && !L.classList.contains('on')) { L.querySelector('.fondo').style.backgroundImage = `url(${foto(D.map)})`; I.querySelector('.vs').innerHTML = D.dos.map((t) => `<span style="color:${FACCIONES[t].claro}">${FACCIONES[t].icono}<b>${corto(t)}</b></span>`).join('<em>contra</em>'); const A = Math.random() < 0.7 ? [...avisos(D.dos), ...avisosArmas(D.dos)] : CONSEJOS; I.querySelector('p').textContent = A[(Math.random() * A.length) | 0]; }
+    if (D && !L.classList.contains('on')) { L.querySelector('.fondo').style.backgroundImage = `url(${foto(D.map)})`; I.querySelector('.vs').innerHTML = D.dos.map((t) => `<span style="color:${FACCIONES[t].claro}">${FACCIONES[t].icono}<b>${corto(t)}</b></span>`).join('<em>contra</em>'); const A = Math.random() < 0.72 ? [...avisos(D.dos), ...avisosArmas(D.dos), ...avisosCampo(D.dos)] : CONSEJOS; I.querySelector('p').textContent = A[(Math.random() * A.length) | 0]; }
     I.querySelector('h2').textContent = texto; I.querySelector('.b').hidden = k == null; I.querySelector('i').style.width = (k ?? 0) * 100 + '%'; L.classList.add('on');
   },
   _loading(text, fn, D) {

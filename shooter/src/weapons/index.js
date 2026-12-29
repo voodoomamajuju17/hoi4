@@ -3,6 +3,7 @@ import { Rng } from '../core/rng.js';
 import { WeaponMaterials, ENV_OCCLUSION } from './materials.js';
 import { Viewmodel } from './viewmodel.js';
 import { ProjectileSim } from './ballistics.js';
+import { fichaEspecial } from '../especiales/piezas.js';
 import { WEAPON_DEFS, VARIANT_DEFS, buildRecoilPattern, SPREAD_MODS } from './defs.js';
 import { ARMAS } from './models.js';
 import { clamp, clamp01, lerp, damp, DEG } from './mathx.js';
@@ -266,9 +267,10 @@ export class WeaponSystem {
     // `a.mag` counts the chambered round, so a topped-off rifle is 31. The HUD
     // draws one pip per round against magSize, so clamp the *display* to the
     // magazine capacity rather than overflowing the pip strip.
-    h.ammo = Math.min(a.mag, a.magSize);
+    const E = s.def.especial ? this.mano : null;
+    h.ammo = E ? Math.ceil(E.tiros) : Math.min(a.mag, a.magSize);
     h.reserve = a.reserve;
-    h.magSize = a.magSize;
+    h.magSize = E ? E.max : a.magSize; h.especial = E;
     h.reloading = this.reloading;
     // 0..1 through the active reload clip; the bar is meaningless otherwise.
     h.reloadProgress = h.reloading && vm?.clip?.duration
@@ -298,7 +300,9 @@ export class WeaponSystem {
     this.viewmodel.setTeam(team); this.viewmodel.pieles.acabado(acabado);
     this.loadout = ids;
     if (defs) for (const id in defs) this.montar(id, defs[id]);
+    this.extra = null; this.mano = null;
     for (const [id, s] of this.states) {
+      if (s.def.especial) continue;
       s.vuelta = true; s.muni = 0; s.mag = s.def.magSize; s.chambered = !s.def.launch; s.reserve = s.def.reserve;
       if (s.def.launch) { s.mag = 0; s.chambered = true; }
       if (names?.[id]) s.def.label = names[id];
@@ -325,8 +329,28 @@ export class WeaponSystem {
     vm.rigOverride ??= { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
   }
 
+  /* ---- armas especiales (especiales/index.js): una tercera ranura que se llena en el campo ---- */
+
+  /** Deja lista en primera persona el arma especial `id`. */
+  ponEspecial(id, A, forma, geos, mat) {
+    if (this.states.has(id)) return; const def = fichaEspecial(id, A, forma); this.viewmodel.addEspecial(id, def, forma, geos, mat);
+    this.states.set(id, { def, pattern: buildRecoilPattern(def, Rng), mag: 0, chambered: true, reserve: 0, mode: 'auto', modeIndex: 0 });
+  }
+  quitaEspeciales(menos = []) { for (const id of [...this.states.keys()]) if (id.startsWith('esp_') && !menos.includes(id)) { if (this.activeId === id) this.setWeaponImmediate(this.loadout[0]); this.states.delete(id); this.viewmodel.quita(id); } }
+  /** Muestra en la armería el arma especial o el dron de una facción (`que`). */
+  vitrinaEspecial(id, A, forma, geos, mat, que, team) {
+    const vm = this.viewmodel; if (!this.states.has(id)) { if (que === 'arma') this.ponEspecial(id, A, forma, geos, mat); else { const def = fichaEspecial(id, { n: A.n }, { plantilla: 'fusil' }); vm.addEspecial(id, def, { ...forma, plantilla: 'lanzador' }, geos, mat, que); this.states.set(id, { def, pattern: [], mag: 0, chambered: true, reserve: 0, mode: 'auto', modeIndex: 0 }); } }
+    this.enVitrina = true; vm.armL.root.visible = vm.armR.root.visible = false; vm.setTeam(team); vm.stopClip(); vm.boltHold = 0; vm.pose = null; this._switchTo = null; this.setWeaponImmediate(id); vm.stopClip(); vm.rigOverride ??= { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
+    const w = vm.weapons.get(id); if (!w.caja) { w.group.updateMatrixWorld(true); const B = new THREE.Box3(), q = new THREE.Box3(), inv = w.group.matrixWorld.clone().invert(); for (const o of w.group.children) { o.geometry.computeBoundingBox(); B.union(q.copy(o.geometry.boundingBox).applyMatrix4(o.matrix)); } void inv; w.caja = B; }
+    return w;
+  }
+  piezasEspecial(id) { return this.viewmodel.weapons.get(id)?.piezas ?? {}; }
+  agarrarEspecial(id, mano) { this.extra = id; this.mano = mano; this.viewmodel.stopClip(); this.viewmodel.boltHold = 0; this._switchTo = null; if (this.activeId === id) this.viewmodel.play('draw'); else this.setWeapon(id); }
+  /** Vuelve al arma de la clase. */
+  soltarEspecial() { const era = this.current?.especial || this._switchTo?.startsWith('esp_'); this.extra = this.mano = null; if (!era) return; this._switchTo = null; this.viewmodel.stopClip(); this.setWeaponImmediate(this.loadout[0]); this._spread = 0; this._fireTimer = 0.25; this.viewmodel.play('draw'); }
+
   nextWeapon() {
-    const ids = this.loadout;
+    const ids = this.extra ? [...this.loadout, this.extra] : this.loadout;
     const i = ids.indexOf(this.activeId);
     return this.setWeapon(ids[(i + 1) % ids.length]);
   }
@@ -355,7 +379,7 @@ export class WeaponSystem {
 
   reload() {
     const s = this.state;
-    if (!s || this.reloading || this.switching) return false;
+    if (!s || s.def.especial || this.reloading || this.switching) return false;
     if (s.mag >= s.def.magSize || s.reserve <= 0) return false;
     this.viewmodel.stopClip();
     const empty = s.mag === 0 && !s.chambered;
@@ -682,7 +706,7 @@ export class WeaponSystem {
     if (anchor) anchor.visible = this.enVitrina || (!this.suspended && !scoped);
     ctx.config.adsFovScale = def.adsFov ?? 0.74;
     ctx.config.adsSensScale = def.scope ? def.adsFov * 1.1 : 0.65;
-    st.ads = live ? input.ads || player?.adsRequested === true : this.debugMode === 'ads';
+    st.ads = live ? (input.ads || player?.adsRequested === true) && !def.sinMira : this.debugMode === 'ads';
     st.sprint = live ? player?.sprinting === true && this._sinceShot > 0.3 : false;
     st.speed = player?.horizontalSpeed ?? player?.speed ?? 0;
     st.crouch = player?.stance === 'crouch';
@@ -697,9 +721,10 @@ export class WeaponSystem {
       if (input.pressed('KeyI')) this.inspect();
       if (input.pressed('Digit1')) this.setWeapon(this.loadout[0]);
       if (input.pressed('Digit2')) this.setWeapon(this.loadout[1]);
+      if (this.extra && input.pressed('Digit3')) this.setWeapon(this.extra);
       if (input.pressed('KeyX')) this.nextWeapon();
       if (input.wheel) this.nextWeapon();
-      this._runTrigger(dt, input.fire, input.firePressed, def, s);
+      if (!def.especial) this._runTrigger(dt, input.fire, input.firePressed, def, s);
       st.trigger = input.fire && this.canFire();
       // Auto-reload on a dry trigger pull, like every modern shooter.
       if (input.firePressed && st.empty) this.reload();

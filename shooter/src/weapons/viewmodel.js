@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { Arm, HAND_POSES } from './hands.js';
 import { buildClips, makeSampleResult } from './clips.js';
 import { triCount, mergeAll } from './geometry.js';
-import { ARMAS, armarVisor, Pieles } from './models.js';
+import { ARMAS, armarVisor, Pieles, NODOS_ESPECIAL } from './models.js';
+import { armarPiezas, ubica } from '../especiales/piezas.js';
 import { deformar, otroVisor, piezas } from './taller.js';
 import {
   Spring,
@@ -361,6 +362,21 @@ export class Viewmodel {
     this.weapons.set(id, entry);
     return entry;
   }
+
+  /**
+   * Un arma especial: la malla viene suelta por piezas (especiales/formas) y las manos usan los puntos de una de las comunes.
+   * `entry.piezas` son los objetos que cada arma mueve a su gusto.
+   */
+  addEspecial(id, def, F, geos, mat, que = 'arma') {
+    const n = F.nodos ? { ...NODOS_ESPECIAL[F.plantilla], ...F.nodos } : NODOS_ESPECIAL[F.plantilla], group = new THREE.Object3D(), piezas = {}; group.name = `weapon-${id}`; group.visible = false; this.rig.add(group); let tris = 0;
+    armarPiezas(geos, que, F, (geo, k, e, esp) => { const o = new THREE.Mesh(geo, mat); o.name = `${id}.${k === 'cuerpo' ? 'body' : k}`; o.castShadow = false; o.receiveShadow = true; o.frustumCulled = false; ubica(o, e, esp); group.add(o); (piezas[k] ??= []).push(o); tris += geo.index.count / 3; });
+    const V = (a) => new THREE.Vector3().fromArray(a ?? [0, 0, 0]), entry = {
+      id, def, group, parts: {}, meshes: [], tris, nodos: n, clips: buildClips(n, def), sight: V([F.ojo?.[0] ?? 0, F.ojo?.[1] ?? 0.15, 0]), muzzle: V(F.boca), eject: V(n.eject), ejectDir: V(n.ejectDir).normalize(), optic: null, magSeatPos: V(n.magSeat.pos), magSeatQuat: new THREE.Quaternion(), gripR: n.gripR, gripL: n.gripL,
+      chargePull: V(), boltTravel: V(), slideTravel: V(), triggerPull: -0.3, magLen: 0.2, shell: null, lhandPose: F.plantilla === 'espada' ? 'grip' : 'clamp', visor: null, fabrica: [], extra: null, clave: '', piezas,
+    };
+    if (F.plantilla === 'fusil') this._fitSupportHand(entry); this.weapons.set(id, entry); return entry;
+  }
+  quita(id) { const w = this.weapons.get(id); if (!w) return; if (this.active === w) this.active = null; w.group.removeFromParent(); this.weapons.delete(id); }
 
   /** Pasa un conjunto a mallas, con desgaste en los cantos y mugre en los rincones por vértice. */
   _armar(asm, padre, nombre) {
@@ -756,6 +772,8 @@ export class Viewmodel {
         this.stopClip();
       }
     }
+
+    if (this.pose) { const { p, r } = this.pose; px += p[0]; py += p[1]; pz += p[2]; rx += r[0]; ry += r[1]; rz += r[2]; }      // gesto de un arma especial (tajo, temblor, retroceso propio)
 
     /* -------- compose -------------------------------------------------- */
     this.rig.position.set(

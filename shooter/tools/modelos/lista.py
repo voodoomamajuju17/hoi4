@@ -107,3 +107,6 @@ OBRAS.update({f'{b}_{p}': (f'{b}_fijas', p, a, dict(desde=1, lod=((15000, 5200, 
 for _n in ('EFE_fijas', 'ASC_fijas', 'NRE_fijas', 'FCU_fijas', 'ZJP_fijas', 'NAS_fijas', 'SHD_fijas', 'HSN_fijas', 'APF_fijas', 'ZAL_fijas', 'GEN_fijas'): TEXTURAS[_n] = dict(em_en_orm=True, lado=2048, q=80, lado_m=1024, q_n=80)
 ARMAS = {'EFE_armas': ('EFE_armas', {}), 'ASC_armas': ('ASC_armas', {}), 'NRE_armas': ('NRE_armas', {}), 'FCU_armas': ('FCU_armas', {}), 'ZJP_armas': ('ZJP_armas', {}), 'NAS_armas': ('NAS_armas', {}), 'SHD_armas': ('SHD_armas', {}), 'HSN_armas': ('HSN_armas', {}), 'APF_armas': ('APF_armas', {}), 'ZAL_armas': ('ZAL_armas', {}), 'GEN_armas': ('GEN_armas', {})}
 for _n in ARMAS: TEXTURAS[_n] = dict(em_en_orm=True, lado=2048, q=82)
+# arma especial y dron de cada facción (especial_<fac>.py): como las armas, un hueso por pieza, pero con niveles para verlos de lejos en el campo
+for _f in ('EFE', 'ASC', 'NRE', 'FCU', 'NAS', 'SHD', 'HSN', 'APF', 'ZJP', 'ZAL', 'ZAN', 'ZWB', 'ZWE', 'ZWM', 'ZWI'):
+    ARMAS[_f + '_especial'] = (_f + '_especial', dict(lod=((.36, .12), (.006, .03)))); TEXTURAS[_f + '_especial'] = dict(em_en_orm=True, lado=1536, q=82)

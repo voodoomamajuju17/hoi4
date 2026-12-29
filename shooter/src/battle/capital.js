@@ -177,7 +177,7 @@ export const TOMA = {
     const da = (s, o) => { ya.add(s); const t = { tipo: 'sitio', campo: o.id, x: o.px, z: o.pz, ya: o.k > 0.55 }; if (s.tarea?.campo === t.campo) Object.assign(s.tarea, t); else { s.tarea = t; s.cub = null; } };
     // al jugador que ya está operando no le sacan el lugar
     for (const o of S.sitios) { if (o.quien?.isPlayer && o.vivo > 0) continue; if (T.tipo === 'llaves') { if (!o.hecho) for (const s of cerca(S.A, o.id, 1)) da(s, o); } else if (o.due !== S.A) for (const s of cerca(S.A, o.id, 1)) da(s, o); else for (const s of cerca(S.Q, o.id, 2)) da(s, o); }
-    for (const s of this.soldiers) if (s.tarea && !ya.has(s)) s.tarea = null;
+    for (const s of this.soldiers) if (s.tarea && !ya.has(s) && s.tarea.tipo !== 'cajon') s.tarea = null;
   },
   /** Contra la sede se vuelve en oleadas: de a uno no entra nadie. */
   _ola(s) { const S = this.cap; if (S.etapa >= 2 && s.team === S.A && s.isBot) s.respawnT = Math.ceil((this.time + s.respawnT) / CAP.ola) * CAP.ola - this.time + this.rnd() * 1.4; },

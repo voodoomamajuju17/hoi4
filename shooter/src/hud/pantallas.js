@@ -90,6 +90,6 @@ export const HUDPANT = {
   /** Fichas del equipo: [ícono, tecla, cantidad o nombre, apagada, avance]. */
   _fichas(L) { return L.map(([i, k, n, off, tx]) => `<div class="kt${off ? ' off' : ''}" title="${esc(tx)}">${icono(i)}<kbd>${k}</kbd>${n === '' ? '' : `<b>${n}</b>`}<i></i><span>${esc(tx)}</span></div>`).join(''); },
   _mochila(me, lleva, mu) {
-    const C = CLASSES[me.cls]; return this._fichas([...(lleva ? [['adhesiva', 'B', '', 0, 'Soltar la carga']] : []), [me.eq, 'G', me.nades, !me.nades, EQUIPO[me.eq].corto], ['humo', 'H', me.humos, !me.humos, 'Humo'], ...(mu ? [['municion', 'T', '', 0, mu.n]] : []), ['h_' + me.cls, 'Q', '', me.abilityCd > 0, C.ability]]);
+    const C = CLASSES[me.cls]; return this._fichas([...(me.esp ? [['especial', this.war.weapons.state?.def.especial ? '1' : '3', '', 0, this.war.weapons.state?.def.especial ? 'Volver al arma' : me.esp.A.n]] : []), ...(lleva ? [['adhesiva', 'B', '', 0, 'Soltar la carga']] : []), [me.eq, 'G', me.nades, !me.nades, EQUIPO[me.eq].corto], ['humo', 'H', me.humos, !me.humos, 'Humo'], ...(mu ? [['municion', 'T', '', 0, mu.n]] : []), ['h_' + me.cls, 'Q', '', me.abilityCd > 0, C.ability]]);
   },
 };

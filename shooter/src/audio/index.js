@@ -29,6 +29,7 @@
  * picked up as well.
  */
 
+import { VOCES, capas } from './especiales.js';
 import { NoiseBank, SPEED_OF_SOUND, clamp, gain as mkGain } from './dsp.js';
 import { Mixer } from './mixer.js';
 import { SpatialField } from './spatial.js';
@@ -382,7 +383,7 @@ export class AudioSystem {
       case 'heartbeat': return heartbeat(actx, bank, rng, { when, level: o.level });
       case 'bark': return voxBark(actx, bank, rng, { when, bark: o.bark, f0: o.f0, tract: o.tract, level: o.level, radio: o.radio });
       case 'ambient': return o.which === 'casa' ? casa(actx, bank, rng, { when, level: o.level, de: this.ctx.peek('world')?.map?.de, que: 'fondo' }) : ambientOneShot(actx, bank, rng, o.which, { when, level: o.level });
-      default: return uiSound(actx, bank, rng, kind, { when, level: o.level });
+      default: return VOCES[kind] ? capas(actx, bank, rng, VOCES[kind], { when, level: o.level }) : uiSound(actx, bank, rng, kind, { when, level: o.level });
     }
   }
 

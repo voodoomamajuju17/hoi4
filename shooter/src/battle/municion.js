@@ -86,7 +86,7 @@ export const MUNICION = {
       s.fuego -= dt; if (!s.alive || s.vehicle) { s.fuego = 0; continue; }
       s._fq = (s._fq ?? 0) - dt; if (s._fq > 0) continue; s._fq = 0.25;
       this.humo(_v.set(s.pos.x, s.pos.y + 0.9, s.pos.z), 0.4, { fuego: 1, gris: 0.12, vida: 0.7, alfa: 0.35, sube: 1.6 });
-      this.hurt(s, 3.2, s.fuegoDe, 'Munición incendiaria');
+      this.hurt(s, 3.2, s.fuegoDe, s.fuegoHow ?? 'Munición incendiaria');
     }
   },
 };

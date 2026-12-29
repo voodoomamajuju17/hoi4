@@ -180,7 +180,7 @@ export const SABOTAJE = {
     }
     if (S.estado === 'puesta') for (const s of cerca(this.sab.defiende, S.sitio.id, S.t < 30 ? 3 : 2)) da(s, { tipo: 'desarmar', campo: S.sitio.id, x: S.pos.x, z: S.pos.z, ya: S.t < 18 });
     if (S.estado === 'lleva') for (const s of B) if (s.team === this.sab.defiende && s.target === S.portador && s.visible) { S.vista = this.time; break; }
-    for (const s of this.soldiers) if (s.tarea && !ya.has(s)) s.tarea = null;
+    for (const s of this.soldiers) if (s.tarea && !ya.has(s) && s.tarea.tipo !== 'cajon') s.tarea = null;
   },
 
   /** Objetivo de cada escuadrón. */

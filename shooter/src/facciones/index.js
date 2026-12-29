@@ -39,7 +39,7 @@ export const PRINCIPALES = ORDEN.filter((t) => !FACCIONES[t].libre), LIBRES = OR
 export const TIPOS_VEHICULO = ['tanque', 'explorador', 'nave', 'avion', 'mg', 'aa', 'obus'];
 export const CLASES_SOLDADO = ['asalto', 'antitanque', 'apoyo', 'tirador'];
 /** Todos los modelos que hay que tener bajados para que una facción pelee. */
-export const modelosDe = (t) => [...CLASES_SOLDADO, ...TIPOS_VEHICULO, 'armas', ...(FACCIONES[t].bestia ? ['bestia'] : [])].map((k) => modelo(t, k));
+export const modelosDe = (t) => [...CLASES_SOLDADO, ...TIPOS_VEHICULO, 'armas', 'especial', ...(FACCIONES[t].bestia ? ['bestia'] : [])].map((k) => modelo(t, k));
 /** El nombre del modelo de una facción: el suyo, o el que comparte con otros. */
 export const modelo = (t, k) => (FACCIONES[t].presta?.[k] ?? t) + '_' + k;
 

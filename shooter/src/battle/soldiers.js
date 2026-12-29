@@ -227,7 +227,7 @@ export class SoldierView {
     giro(_wChest, -lean + pitch * 0.55 + this.pega * 0.095 + resp * 0.012 - this.gx * 0.9, perfil - wob * 0.12 * A * (0.5 + r), this.lz * -0.5 - wob * 0.03 * A + this.gz * -0.8);
     this._pon('chest', _wChest, _wHip);
     this._cabeza(dt, s, pitch, al * (1 - r), lean, wob);
-    if (V) this._puesto(V); else { if (this.enPuesto) { this.enPuesto = false; b.gun.scale.setScalar(1); } this._brazos(dt, s, pitch, r, al, recarga, resp, wob); }
+    if (V) this._puesto(V); else { if (this.enPuesto) { this.enPuesto = false; b.gun.scale.setScalar(1); } this._brazos(dt, s, pitch, r, al, recarga, resp, wob); if (s.esp || this._sinArma) { this._sinArma = !!this.guardaE; b.gun.scale.setScalar(this._sinArma ? 0.001 : 1); } }
     if (b.faR) this._faldones(dt, vf, vl, mus);
     if (b.tira) { this.ti = damp(this.ti ?? 0, clamp(0.05 + vf * 0.16, -0.1, 1), 5, dt); b.tira.rotation.set(-this.ti - Math.sin(this.t * 7) * 0.05 * (0.3 + A) + lean, 0, Math.sin(this.t * 5.1) * 0.05 * A + this.lz); }
   }
