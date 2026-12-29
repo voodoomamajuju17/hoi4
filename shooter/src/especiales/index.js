@@ -47,7 +47,8 @@ export const ESPECIALES = {
   },
   _espSuelta() {
     for (const c of this.cajas ?? []) this._espBorra(c, true); for (const E of this.manos ?? []) this._espGuarda(E); for (const d of [...(this.drones ?? [])]) d.quita();
-    for (const s of this.soldiers) { s.esp = s.dron = s.emp = null; } if (this.me) { const m = this.me; m.esp = m.dron = m.emp = m.lastBy = null; m.lastByT = -99; m.aturT = 0; } this._dronV = 0; this.dronApunta = this._dronMirado = null;
+    // el reloj vuelve a cero en cada batalla: lo del jugador que vencía a una hora quedaría pegado
+    for (const s of this.soldiers) { s.esp = s.suDron = s.emp = null; } if (this.me) { const m = this.me; m.esp = m.suDron = m.emp = m.lastBy = null; m.lastByT = -99; for (const k of ['aturT', 'frenaT', 'lodoT', 'clavT', 'rotaT', 'venT', 'spotted', 'velado']) m[k] = 0; } this._dronV = 0; this.dronApunta = this._dronMirado = null;
     for (const r of this._restosD ?? []) r.o.removeFromParent(); for (const q of this._vacios ?? []) { sueltaTela(q.g); q.g.removeFromParent(); } this._restosD = []; this._vacios = []; this._dronVuelven = [];
     this.cajas = []; this.manos = []; this.drones = []; this.esp = null; this.cercaE = null; this._cintas?.limpia(); this._bucles?.barre(true); this.weapons?.soltarEspecial?.(true);
   },
@@ -114,10 +115,10 @@ export const ESPECIALES = {
   },
 
   /** ¿Puede cargar un arma especial (o mandar un dron)? */
-  _espPuede(s, k) { return s.alive && !s.vehicle && !s.caido && (s.isPlayer || (!s.unico && !s.jefe && !s.caudillo && s.cls !== 'martillo')) && (k === 'dron' ? !s.dron?.alive : true); },
+  _espPuede(s, k) { return s.alive && !s.vehicle && !s.caido && (s.isPlayer || (!s.unico && !s.jefe && !s.caudillo && s.cls !== 'martillo')) && (k === 'dron' ? !s.suDron?.alive : true); },
   _espAgarra(s, c) {
     if (!this.cajas.includes(c) || c.estado !== 'piso' || !this._espPuede(s, c.k)) return false; const robada = c.de !== s.team;
-    if (c.k === 'dron') { s.dron?.quita(); s.dron = this._dronNace(s, c.fac, c.pos); }
+    if (c.k === 'dron') { s.suDron?.quita(); s.suDron = this._dronNace(s, c.fac, c.pos); }
     else {
       const E = s.esp; if (E?.fac === c.fac) { E.tiros = Math.min(E.max, E.tiros + c.tiros); if (s.isPlayer) this.note(`${E.A.n}: más ${E.A.unidad.replace(/^de /, '')}`, ''); }
       else { if (E) { s.esp = null; this._espGuarda(E); this.manos.splice(this.manos.indexOf(E), 1); if (E.tiros > E.max * 0.06) this._espDeja('arma', E.fac, this._espAlPiso(s, 0.9), { suelta: true, tiros: E.tiros }); }
@@ -137,7 +138,7 @@ export const ESPECIALES = {
   _espGuarda(E) { E.A.guarda?.(this, E); if (E.mio) this.weapons.viewmodel.pose = null; E.g?.removeFromParent(); E.moch?.removeFromParent(); E.g = E.moch = null; if (E.mio) this.weapons.soltarEspecial(); else { const V = E.who.view; V?.rig?.b.gun?.scale.setScalar(1); if (V) V.guardaE = null; } },
   /** El que la llevaba cayó: queda en el piso con lo que tenía. */
   _espCae(s) {
-    s.dron?.huerfano?.(); const E = s.esp; if (!E) return; s.esp = null; this._espGuarda(E); const i = this.manos.indexOf(E); if (i >= 0) this.manos.splice(i, 1);
+    s.suDron?.huerfano?.(); const E = s.esp; if (!E) return; s.esp = null; this._espGuarda(E); const i = this.manos.indexOf(E); if (i >= 0) this.manos.splice(i, 1);
     if (E.tiros > E.max * 0.06 && !this.over) this._espDeja('arma', E.fac, this._espAlPiso(s), { suelta: true, tiros: E.tiros, yaw: s.yaw });
   },
   /** Se terminó: la tira y vuelve a lo suyo. */
@@ -243,7 +244,7 @@ export const ESPECIALES = {
   _espJugador(dt) {
     const m = this.me, I = this.ctx.input; let b = null, bd = 1.9; for (const c of this.cajas) if (c.estado === 'piso' && Math.abs(c.pos.y - m.pos.y) < 1.8 && this._espPuede(m, 'arma')) { const d = Math.hypot(c.x - m.pos.x, c.z - m.pos.z); if (d < bd) { bd = d; b = c; } }
     this.cercaE = b; this._dronJugador(dt, I);
-    if (!b || !(I.pressed('KeyE') || this.touchUse)) return !!b; this.touchUse = false; if (b.k === 'dron' && m.dron?.alive) { m.dron.quita(); m.dron = null; } this._espAgarra(m, b); return true;
+    if (!b || !(I.pressed('KeyE') || this.touchUse)) return !!b; this.touchUse = false; if (b.k === 'dron' && m.suDron?.alive) { m.suDron.quita(); m.suDron = null; } this._espAgarra(m, b); return true;
   },
 };
 

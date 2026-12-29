@@ -14,13 +14,13 @@ export const HUDESP = {
   /* ------------------------------------------------------------- fichas */
   /** Tu dron, arriba del equipo: qué está haciendo, cuánto aguanta y a cuántos tiene a la vista. */
   _espVe() {
-    const d = this.war.me.dron, B = this.$('dron'), ver = !!d?.alive && this.war.me.alive; if (B.hidden === ver) B.hidden = !ver; if (!ver) return;
+    const d = this.war.me.suDron, B = this.$('dron'), ver = !!d?.alive && this.war.me.alive; if (B.hidden === ver) B.hidden = !ver; if (!ver) return;
     const [, P, b] = B.children, T = TAREA[d.modo], O = d.orden, n = d.nMarca ?? 0, W = this.war; this._set(P.children[0], d.name); this._set(P.children[1], W.time < (d.tonto ?? 0) ? 'aturdido' : O?.t ? 'va contra ' + O.t.name : O?.p ? 'cuida el lugar que marcaste' : T.d);
     this._set(P.children[2], T.n); this._set(P.children[3], n ? `${n} a la vista` : ''); this._ancho(b.firstElementChild, d.hp / d.max); const m = d.hp < d.max * 0.35; if (B._m !== m) { B._m = m; B.classList.toggle('mal', m); } if (B._t !== d.modo) { B._t = d.modo; B.dataset.t = d.modo; }
   },
   _espPrompt(c) {
     const W = this.war, me = W.me, F = ficha(c), ajena = c.de !== me.team && !c.suelta, tag = ajena ? '<em class="ro">Del enemigo</em>' : c.k === 'dron' ? '<em class="ce">Dron</em>' : '<em class="am">Arma especial</em>';
-    return `${tag}<kbd>E</kbd>${c.k === 'dron' ? (me.dron?.alive ? 'Cambiar tu dron por' : 'Soltar') : me.esp ? (me.esp.fac === c.fac ? 'Sumar' : 'Cambiar por') : 'Agarrar'}: ${esc(F.n)}${c.k === 'arma' && c.tiros < ESPECIAL[c.fac].tiros * 0.97 ? ` <small>${Math.round((c.tiros / ESPECIAL[c.fac].tiros) * 100)} %</small>` : ''}<span>${esc(F.d)}</span>`;
+    return `${tag}<kbd>E</kbd>${c.k === 'dron' ? (me.suDron?.alive ? 'Cambiar tu dron por' : 'Soltar') : me.esp ? (me.esp.fac === c.fac ? 'Sumar' : 'Cambiar por') : 'Agarrar'}: ${esc(F.n)}${c.k === 'arma' && c.tiros < ESPECIAL[c.fac].tiros * 0.97 ? ` <small>${Math.round((c.tiros / ESPECIAL[c.fac].tiros) * 100)} %</small>` : ''}<span>${esc(F.d)}</span>`;
   },
   _espAviso({ tipo, c, de, quien, robada }) {
     if (!this._live() || this.war.over) return; const me = this.war.me, F = ficha(c), A = this.ctx.get('audio'), V = (this._espV ??= {});
@@ -71,7 +71,7 @@ export const HUDESP = {
       if (propio && d.T?.alive) { const q = proj(d.T.pos, d.T.isVehicle ? 1.3 : 1.1); if (q) { g.strokeStyle = CIELO; g.lineWidth = 2; const k = clamp(600 / d.T.pos.distanceTo(cam), 9, 40); for (let i = 0; i < 3; i++) { const a = W.time * 1.5 + i * 2.094; g.beginPath(); g.arc(q.x, q.y, k, a, a + 1.1); g.stroke(); } } }
     }
     // adónde lo vas a mandar, mientras se mantiene la tecla
-    const A = W.dronApunta; if (A) { const p = A.t ? proj(A.t.pos, A.t.isVehicle ? 1.3 : 1.1) : proj(A.p, 0.1); if (p) { g.strokeStyle = CIELO; g.fillStyle = CIELO; g.lineWidth = 2.5; if (A.t) { g.beginPath(); g.arc(p.x, p.y, 20, 0, 7); g.stroke(); sombra(`${corto(me.dron?.name ?? 'Dron')} contra ${A.t.name}`, p.x, p.y + 34); } else { g.beginPath(); g.ellipse(p.x, p.y, 24, 9, 0, 0, 7); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - 30); g.stroke(); this._espIcono(g, 'dron', p.x, p.y - 40, 20, CIELO); } } }
+    const A = W.dronApunta; if (A) { const p = A.t ? proj(A.t.pos, A.t.isVehicle ? 1.3 : 1.1) : proj(A.p, 0.1); if (p) { g.strokeStyle = CIELO; g.fillStyle = CIELO; g.lineWidth = 2.5; if (A.t) { g.beginPath(); g.arc(p.x, p.y, 20, 0, 7); g.stroke(); sombra(`${corto(me.suDron?.name ?? 'Dron')} contra ${A.t.name}`, p.x, p.y + 34); } else { g.beginPath(); g.ellipse(p.x, p.y, 24, 9, 0, 0, 7); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - 30); g.stroke(); this._espIcono(g, 'dron', p.x, p.y - 40, 20, CIELO); } } }
     // lo que marca el arma que llevás: objetivos fijados, clavos para juntar…
     const E = me.esp; if (E?.marcas?.length && E.enMano) for (const M of E.marcas) {
       const q = M.t; if (q && !q.alive) continue; const p = q ? proj(q.pos, q.isVehicle ? 1.3 : 1.05) : proj(M.p, 0); if (!p) continue; const l = (q?.pos ?? M.p).distanceTo(cam), r = M.r ?? clamp((q?.isVehicle ? 1500 : 620) / l, 11, 55), k = M.k ?? 1; g.strokeStyle = M.c ?? (k >= 1 ? ROJO : AMBAR); g.lineWidth = 2.5; const s = r * (1.7 - 0.7 * k);

@@ -134,6 +134,7 @@ export class Bot {
       const dx = s.pos.x - from.x, dz = s.pos.z - from.z, d = Math.hypot(dx, dz);
       if (d > range) continue;
       if (d > 20 * gente(s.team).verde && s.crouched && s !== this.target && w.time - (s.tiroT ?? -9) > 3 && !(s.spotted > w.time) && w.world.esconde(s.pos.x, s.pos.z)) continue; // agachado en el trigo o el follaje
+      if (s.velado > w.time && d > 10 && !(s.spotted > w.time)) continue;      // quieto detrás de sus dobles de luz
       const off = Math.abs(angDiff(Math.atan2(-dx, -dz), fwdYaw));
       if (off > 1.15 && d > 14 && s !== this.target && !(s.spotted > w.time)) continue;
       const hide = s.crouched && d > 45 ? 1.5 : 1;
@@ -146,7 +147,7 @@ export class Bot {
       const d = v.pos.distanceTo(from);
       if (d > range * 1.35 * (v.def.sigilo && v !== this.target ? v.def.sigilo : 1)) continue;
       let k = 1;
-      if (veh?.kind === 'aa' && v.def.fly) k = 0.2; else if (veh?.def.fija) k = v.pesado ? 4 : 0.8; else if (veh?.def.avion) k = v.def.avion ? 0.4 : 0.6; else if (veh) k = v.def.avion && v.alt > 4 ? 2.5 : 0.45; else if (v.def.avion && v.alt > 4) k = 5; else if (this.cls === 'antitanque') k = 0.35; else if (v.pesado) k = 4; else k = 1.6;
+      if (veh?.kind === 'aa' && v.def.fly) k = 0.2; else if (veh?.def.fija) k = v.pesado ? 4 : 0.8; else if (veh?.def.avion) k = v.def.avion ? 0.4 : 0.6; else if (veh) k = v.def.avion && v.alt > 4 ? 2.5 : 0.45; else if (v.def.avion && v.alt > 4) k = 5; else if (this.cls === 'antitanque' || (this.esp?.A.bot.caza && d > this.esp.A.bot.de && d < this.esp.A.bot.a)) k = 0.35; else if (v.pesado) k = 4; else k = 1.6;
       if (v === sq.blanco || v === veh?.mando?.blanco) k *= 0.3; else if (this.cls === 'antitanque' || veh?.pesado) k *= v.expone(this.pos) < 0.8 ? 1.2 : 0.85;       // antes el que muestra el costado
       cand.push([d * k * (v === this.target ? 0.7 : 1), v]);
     }

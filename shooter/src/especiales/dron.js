@@ -83,11 +83,11 @@ export class Dron {
   _rompe(by) {
     const w = this.w, o = this.dueno; this.alive = false; this.collider.enabled = false; if (by) { by.score += 60; if (by.isPlayer) w.note('Dron enemigo derribado', '+60'); }
     if (this.g) { const ob = this.objs[0]; this.g.updateMatrixWorld(true); w._caeRoto(ob, this.c, this.vel, 1); }
-    w.ctx.events.emit('war:dron', { tipo: 'roto', d: this, by }); if (o.dron === this && this.R.vuelve && o.team === this.team && (this.reemplazos ?? 2) > 0) { const n = (this.reemplazos ?? 2) - 1; (w._dronVuelven ??= []).push({ t: this.R.vuelve, o, fac: this.fac, n, modo: this.modo }); }
+    w.ctx.events.emit('war:dron', { tipo: 'roto', d: this, by }); if (o.suDron === this && this.R.vuelve && o.team === this.team && (this.reemplazos ?? 2) > 0) { const n = (this.reemplazos ?? 2) - 1; (w._dronVuelven ??= []).push({ t: this.R.vuelve, o, fac: this.fac, n, modo: this.modo }); }
     this.quita();
   }
   quita() {
-    if (this._fuera) return; this._fuera = true; this.alive = false; this.w.phys.removeCollider(this.collider); if (this.g) { this.g.removeFromParent(); this.g = null; } const L = this.w.drones, i = L.indexOf(this); if (i >= 0) L.splice(i, 1); if (this.dueno.dron === this) this.dueno.dron = null;
+    if (this._fuera) return; this._fuera = true; this.alive = false; this.w.phys.removeCollider(this.collider); if (this.g) { this.g.removeFromParent(); this.g = null; } const L = this.w.drones, i = L.indexOf(this); if (i >= 0) L.splice(i, 1); if (this.dueno.suDron === this) this.dueno.suDron = null;
   }
   huerfano() { if (this.alive) { this.solo = this.dueno.isPlayer ? 40 : 28; this.orden = null; } }
 
@@ -267,7 +267,7 @@ export const DRONERIA = {
     }
   },
   _dronPaso(dt, animate) {
-    if (animate) this._dronRestos(dt); const V = this._dronVuelven; if (V?.length) for (const q of [...V]) { if ((q.t -= dt) > 0) continue; if (!q.o.alive || q.o.vehicle || q.o.dron?.alive) { if (q.t < -40 || q.o.dron?.alive) V.splice(V.indexOf(q), 1); continue; } V.splice(V.indexOf(q), 1); const d = (q.o.dron = this._dronNace(q.o, q.fac, q.o.pos)); d.reemplazos = q.n; d.modo = q.modo; if (q.o.isPlayer) this.note('Llegó otro Ndege', ''); }
+    if (animate) this._dronRestos(dt); const V = this._dronVuelven; if (V?.length) for (const q of [...V]) { if ((q.t -= dt) > 0) continue; if (!q.o.alive || q.o.vehicle || q.o.suDron?.alive) { if (q.t < -40 || q.o.suDron?.alive) V.splice(V.indexOf(q), 1); continue; } V.splice(V.indexOf(q), 1); const d = (q.o.suDron = this._dronNace(q.o, q.fac, q.o.pos)); d.reemplazos = q.n; d.modo = q.modo; if (q.o.isPlayer) this.note('Llegó otro Ndege', ''); }
   },
   /** Un cargador para el arma y una granada. */
   _dronTrae(m) { let ok = false; for (const st of this.weapons.states.values()) if (st.def.reserve && st.reserve < st.def.reserve) { st.reserve = Math.min(st.def.reserve, st.reserve + st.def.magSize); ok = true; } if (m.nades < 2) { m.nades++; ok = true; } return ok; },
@@ -277,7 +277,7 @@ export const DRONERIA = {
 
   /** V: cambiar de tarea. V apretada: elegir a dónde (o contra quién) va; al soltar, sale. */
   _dronJugador(dt, I) {
-    const m = this.me, d = m.dron; this._dronMirado = null; if (!d?.alive) { this._dronV = 0; this.dronApunta = null; return; }
+    const m = this.me, d = m.suDron; this._dronMirado = null; if (!d?.alive) { this._dronV = 0; this.dronApunta = null; return; }
     const cam = this.ctx.camera; _d.set(0, 0, -1).applyQuaternion(cam.quaternion);
     if (d.modo === 'atacar' || this._dronV > 0.2) { this._dronMT = (this._dronMT ?? 0) - dt; if (this._dronMT < 0) { this._dronMT = 0.12; const L = this.enCono(cam.position, _d, 70, 5, m.team); this._dronMB = L.sort((a, b) => b.c - a.c)[0]?.t ?? null; } this._dronMirado = this._dronMB; }
     if (I.pressed('KeyV')) this._dronV = 1e-3; else if (this._dronV > 0 && I.held('KeyV')) this._dronV += dt;

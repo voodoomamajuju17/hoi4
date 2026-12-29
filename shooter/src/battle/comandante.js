@@ -122,7 +122,7 @@ export const COMANDANTE = {
   _cmdMotor(C, peligra) {
     const t = C.t, S = C.S, P = C.plan, J = this.ejer?.[t]?.vidas, urge = peligra.find(({ P: p }) => p.viene > 3)?.f; let i = 0;
     for (const v of this.vehicles) {
-      if (v.bando !== t || v.def.fija || v.def.avion || v.kind === 'bestia') continue; const d = v.driver;
+      if (v.team !== t || v.def.fija || v.def.avion || v.kind === 'bestia') continue; const d = v.driver;
       if (C.S.motor === 0 || !v.alive || !d?.isBot || v.mando || d.squad.mando || (d.squad.mia && d.squad.orden.tipo !== 'libre') || !C.tareas) { v.meta = null; v.espera = 0; v.empuja = false; continue; }
       let f = null, asalta = false;
       if (v.kind === 'explorador') f = (C.tareas.find((q) => q.que === 'toma') ?? C.tareas.find((q) => q.que === 'plan'))?.f;
