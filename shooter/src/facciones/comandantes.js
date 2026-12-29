@@ -9,24 +9,23 @@ import { GENERALES } from './generales.js';
  *   empuje   segundos que corren sin cubrirse al entrar
  *   miedo    cuánto evita los puntos con mucha gente
  *   rodeo    con qué frecuencia entra por un costado
- *   finta    con qué frecuencia amaga por otro lado
  *   fuego    con qué facilidad gasta la artillería
  *   cuida    cuánto cuida los últimos tanques
  *   sost     con cuántos puntos de ventaja se planta a defender; planta: con cuánta gente
  *   terco    segundos que insiste con un ataque que no sale
  */
-const BASE = { masa: 0.55, junta: 9, guarda: 1, miedo: 13, rodeo: 0.55, finta: 0.15, fuego: 1, cuida: 1, terco: 55, fijo: 28, quieto: -25, lejos: 0, taller: 0.36, empuje: 5, sost: 3, planta: 30 };
+const BASE = { masa: 0.55, junta: 9, guarda: 1, miedo: 13, rodeo: 0.55, fuego: 1, cuida: 1, terco: 55, fijo: 28, quieto: -25, lejos: 0, taller: 0.36, empuje: 5, sost: 3, planta: 30 };
 const E = (n, d, o) => ({ ...BASE, n, d, ...o });
 export const ESTILOS = {
   EFE: E('Monte adentro', 'Rodea y entra por donde hay menos gente', { rodeo: 0.95, miedo: 17 }),
   ASC: E('El Cálculo', 'Manda a cada punto la gente justa y corrige rápido', { masa: 0.5, guarda: 1.1, terco: 42 }),
-  NRE: E('La Legión', 'Junta a todos y entra por un solo lado', { masa: 0.75, junta: 12, miedo: 8, rodeo: 0.2, finta: 0, terco: 75 }),
+  NRE: E('La Legión', 'Junta a todos y entra por un solo lado', { masa: 0.75, junta: 12, miedo: 8, rodeo: 0.2, terco: 75 }),
   FCU: E('Costo y beneficio', 'Va a lo barato y no arriesga los tanques', { miedo: 19, cuida: 2, terco: 40 }),
-  HSN: E('La marea', 'Pega, se retira y vuelve por otro lado', { masa: 0.6, junta: 6, finta: 0.25, terco: 34 }),
-  NAS: E('Los relevos', 'Reparte bien la gente y siempre deja una reserva', { masa: 0.5, guarda: 1.2 }),
+  HSN: E('La marea', 'Pega, y si no sale prueba por otro lado', { masa: 0.6, junta: 6, terco: 34 }),
+  NAS: E('Los relevos', 'Reparte bien la gente y cuida lo que tiene', { masa: 0.5, guarda: 1.2 }),
   SHD: E('La represa', 'Primero no perder lo que tiene; después, avanzar', { masa: 0.5, guarda: 1.5, terco: 70 }),
-  APF: E('Muchos frentes', 'Ataca varios puntos a la vez', { masa: 0.4, junta: 4, finta: 0.35 }),
-  ZJP: E('Un solo golpe', 'Amaga por un lado y pega por el otro', { masa: 0.6, junta: 11, finta: 0.6 }),
+  APF: E('Muchos frentes', 'Ataca varios puntos a la vez', { masa: 0.4, junta: 4 }),
+  ZJP: E('Un solo golpe', 'Se junta callado y entra de golpe', { masa: 0.6, junta: 11 }),
   ZAL: E('La Línea', 'Avanza despacio, detrás de su artillería', { junta: 12, guarda: 1.25, fuego: 1.5, rodeo: 0.25, terco: 70 }),
   ZAN: E('Cada banda por la suya', 'Casi no se ponen de acuerdo', { masa: 0.35, junta: 3, guarda: 0.7 }),
   ZWB: E('Emboscada', 'Espera en lo suyo y pega de costado', { guarda: 1.4, rodeo: 1, miedo: 17 }),
@@ -36,7 +35,7 @@ export const ESTILOS = {
 };
 /** Lo que un general le cambia a la manera de su facción, según en qué es bueno. */
 const ESPECIE = {
-  inf: { masa: 0.05 }, tan: { cuida: -0.6 }, art: { fuego: 0.5, junta: 2 }, aer: { finta: 0.1 }, mar: { finta: 0.15 },
+  inf: { masa: 0.05 }, tan: { cuida: -0.6 }, art: { fuego: 0.5, junta: 2 }, aer: { rodeo: 0.15 }, mar: { rodeo: 0.15 },
   def: { guarda: 0.35 }, atq: { masa: 0.12, guarda: -0.2 }, log: { junta: 2, terco: 10 },
 };
 export function estiloDe(t, gen = null) {

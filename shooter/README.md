@@ -395,6 +395,23 @@ Las armas de mano no son las mismas con otra pintura: cada facción tira a su ma
 
 Se reconocen de lejos por el color de la trazadora y por el sonido. El Estimulante del asalto también saca las espinas, el pilum y la mira rota. La ficha de cada arma, en la armería, dice cómo tira.
 
+### El comandante de cada bando
+
+Cuando decide la máquina, cada bando tiene quien lo mande. Sabe solamente lo que su gente ve: lo que deja de verse lo recuerda un rato y después lo supone. Cada par de segundos mira los puntos, elige un objetivo principal, manda a cada lado los escuadrones que hacen falta y corrige.
+
+- **Elige bien dónde.** Evita los puntos llenos de gente y va a los flojos. Si un ataque no sale, prueba en otro lado.
+- **Entra acompañado.** Los que llegan primero esperan un momento a los que vienen atrás, y los tanques entran con ellos o tiran de lejos.
+- **Defiende lo que peligra.** Si se están juntando cerca de un punto propio, manda gente antes de perderlo.
+- **Guarda lo pesado.** La artillería y la orden del general esperan al ataque, salvo que la batalla se esté terminando.
+- **Te busca.** Si matás a muchos sin caer, te mandan un escuadrón por medio minuto y sale «Te están buscando».
+- **Puede faltar.** Si el que manda es un general o un caudillo y cae, su bando pelea 24 segundos sin plan.
+
+En tu bando el comandante habla por radio de vez en cuando, y en el mapa de mando se ve el plan, con flechas y un anillo dorado en el objetivo. Los escuadrones a los que les diste una orden no le hacen caso. En el sabotaje y en las capitales mandan las reglas de cada modo.
+
+Cada facción manda a su manera: la Legión junta a todos y entra por un solo lado, el Imperio rodea, la Unión va a lo barato y cuida los tanques, los Pueblos Africanos atacan varios puntos a la vez, la Horda se tira de cabeza. La especialidad del general también cambia algo. En recluta el comandante rival piensa más lento y ve menos.
+
+Contra la misma máquina sin comandante gana unas seis de cada diez batallas parejas (58 de 96).
+
 ## Controles
 
 | Tecla | Acción |
@@ -437,6 +454,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/bots.js`: a quién mira cada bot y cuándo tira; manejo de tanques, exploradores y naves.
 - `src/battle/escuadron.js`: órdenes, formación, heridos y golpe. `src/hud/escuadron.js`: panel, rueda y marcas.
 - `src/battle/ejercito.js`: qué da cada unidad en la batalla, qué se pierde y la probabilidad de ganar; sin nada de pantalla. `src/hud/ejercito.js`: el armado en el menú.
+- `src/battle/comandante.js`: lo que ve, elige y reparte el comandante de cada bando. `src/facciones/comandantes.js`: la manera de mandar de cada facción y lo que dice por radio, solo datos.
 - `src/battle/mando.js`: repuestos, andanadas de los dos bandos y órdenes a grupos. `src/hud/mando.js`: el mapa de mando.
 - `src/battle/campana.js`: reglas de la campaña, sin nada de pantalla. `src/hud/campana.js`: menú, mapa de la guerra y partes.
 - `src/mundo/reglas.js`: la guerra mundial entera (economía, órdenes, pactos, rivales), sin nada de pantalla. `src/mundo/mapa.js`: los 64 territorios, generado con `tools/mundo/partir.py` a partir del mapa del mod. `src/hud/mundo.js`: el mapa, las hojas y los partes.
