@@ -7,7 +7,7 @@ export default {
     boca: [0, 0.102, -0.74],
     ojo: [0, 0.216],
     movil: { giro: { en: [[0, 0.102, -0.235]] } },           // el ramillete: gira en Z del juego (la Y de Python)
-    puntos: { pantalla: [[-0.047, 0.205, -0.06]], anillos: [[0, 0.102, -0.343], [0, 0.102, -0.451], [0, 0.102, -0.559]] },
+    puntos: { pantalla: [[-0.062, 0.183, -0.063]], anillos: [[0, 0.102, -0.343], [0, 0.102, -0.451], [0, 0.102, -0.559]] },
   },
   dron: {
     movil: { helice: { en: [[X, Y, D], [-X, Y, D], [X, Y, T], [-X, Y, T]] }, ojo: { en: [[0, -0.04, -0.118]] } },

@@ -7,10 +7,10 @@ export default {
     boca: [0, 0.1, -0.725],                                                // la boca del cono de cerámica
     ojo: [0, 0.225],
     movil: {
-      aguja: { en: [[0, 0.1835, -0.006, -0.6981, 0, 0]] },                 // gira en Z del juego (la Y de Python): 0 = para arriba, +2.09 = sin dosis, de -0.84 a -2.09 la zona roja
+      aguja: { en: [[0, 0.1775, -0.006, -0.6981, 0, 0]] },                 // gira en Z del juego (la Y de Python): 0 = para arriba, +2.09 = sin dosis, de -0.84 a -2.09 la zona roja
     },
     // la mochila va en la espalda: origen en el contacto, crece hacia atrás. `mangueras` es la punta del cable en el arma y `mochila` la del cajón (en su propio espacio)
-    puntos: { geiger: [[0, 0.1835, -0.006]], cono: [[0, 0.1, -0.62]], mangueras: [[0.103, -0.048, 0.262]], mochila: [[0.19, -0.115, 0.03]] },
+    puntos: { geiger: [[0, 0.1775, -0.006]], cono: [[0, 0.1, -0.62]], mangueras: [[0.103, -0.048, 0.262]], mochila: [[0.19, -0.115, 0.03]] },
   },
   dron: {
     movil: {

@@ -149,15 +149,20 @@ def plato(T):
     for i in range(6):                      # nervios de fundición
         o.mover(mat(rot("y", 60 * i))); cuna(o, [(-.004, .031), (.0055, .036), (.0235, RP - .014), (.0085, RP - .02), (-.0045, .046)], .0075, "amarillo"); o.volver()
     N = [(RP - .022, .0555)] + [(RP - .0245 - i * .0152 - (.0075 if j else 0), .0525 + (.005 if j else 0)) for i in range(4) for j in (0, 1)] + [(.046, .052)]
-    o.torno((0, 0, 0), N, "cobre", "y", 24, tapas=False); o.torno((0, 0, 0), [(.0465, .05), (.044, .067), (.0405, .0712), (.0005, .072)], "polo", "y", 18, tapas=False)
+    o.torno((0, 0, 0), N, "cobre", "y", 20, tapas=False); o.torno((0, 0, 0), [(.0465, .05), (.044, .067), (.0405, .0712), (.0005, .072)], "polo", "y", 18, tapas=False)
     for i in range(4): o.mover(mat(rot("y", 45 + 90 * i))); o.caja((0, .0585, .078), (.013, .008, .07), "hierro"); [tuerca(o, (0, .0622, q), (0, 1, 0), .0056, .004) for q in (.052, .104)]; o.volver()
     for g in (90, 210, 330):                # cáncamos y cadenas
-        a = math.radians(g); c, s = math.cos(a), math.sin(a); e = V([.094 * c, .0095, .094 * s]); tuerca(o, (.094 * c, .0175, .094 * s), (0, -1, 0), .0098, .006)
-        d = V([.047 * c, -.071, .047 * s]) - e; d /= np.linalg.norm(d); u = V([-s, 0, c]); o.mover(mat(V([d, u, np.cross(d, u)]).T, e + d * .002)); tor(o, (0, 0, 0), .0088, .0034, "acero", "z", 8, 3); o.volver(); eslabones(o, e + d * .006, V([.049 * c, -.068, .049 * s]), 3)
+        a = math.radians(g); c, s = math.cos(a), math.sin(a); e, q = V([.094 * c, .0095, .094 * s]), V([.0465 * c, -.077, .0465 * s + Z - PLATO[1]]); tuerca(o, (.094 * c, .0175, .094 * s), (0, -1, 0), .0098, .006)
+        d = q - e; d /= np.linalg.norm(d); u = V([-s, 0, c]); o.mover(mat(V([d, u, np.cross(d, u)]).T, e + d * .002)); tor(o, (0, 0, 0), .0088, .0034, "acero", "z", 8, 3); o.volver(); eslabones(o, e + d * .006, q, 3)          # la oreja del morro está en el eje del caño, 13 mm más arriba que el del plato
     for g, q, k in ((20, .121, 0), (74, .066, 1), (150, .09, 0), (200, .121, 1), (318, .1, 1)):      # lo que ya se le pegó
         a = math.radians(g); p = (q * math.cos(a), .068 if q > .11 else .0565, q * math.sin(a))
         if k: tuerca(o, p, (.1, 1, .2), .0088, .0068, "oxido", True)
         else: o.tubo([V(p) + V([-.014, .0016, .004]), V(p) + V([.016, .003, -.006])], .002, "acero", 4); o.torno(V(p) + V([.016, .003, -.006]), [(.005, -.001), (.005, .0012)], "acero", "x", 7)
+
+
+def aguja(T):
+    """La del amperímetro: apunta para arriba y gira en Y sobre la esfera (origen en el centro del reloj)."""
+    o = T.en("arma", "aguja"); cerrar(o, [(x, y, z) for y in (-.0142, -.0133) for x, z in ((-.001, -.0052), (.001, -.0052), (.0015, 0), (.0003, .0144), (-.0003, .0144), (-.0015, 0))], [(0, 1, 2, 3, 4, 5), (11, 10, 9, 8, 7, 6)] + [(i, (i + 1) % 6, (i + 1) % 6 + 6, i + 6) for i in range(6)], "k_rojo"); o.torno((0, 0, 0), [(.0005, -.0158), (.0028, -.0151), (.0031, -.012)], "laton", "y", 8, tapas=False)
 
 
 def chatarra(T):
@@ -170,16 +175,19 @@ def chatarra(T):
         q = lambda k, i, j: k * nu * nv + j * nu + i; B = [(i, 0) for i in range(nu)] + [(nu - 1, j) for j in range(1, nv)] + [(i, nv - 1) for i in range(nu - 2, -1, -1)] + [(0, j) for j in range(nv - 2, 0, -1)]
         cerrar(o, [x + n * k for k in (-e / 2, e / 2) for x in P_], [f for j in range(nv - 1) for i in range(nu - 1) for f in ((q(1, i, j), q(1, i + 1, j), q(1, i + 1, j + 1)), (q(1, i, j), q(1, i + 1, j + 1), q(1, i, j + 1)), (q(0, i + 1, j + 1), q(0, i + 1, j), q(0, i, j)), (q(0, i, j + 1), q(0, i + 1, j + 1), q(0, i, j)))] + [(q(0, *B[k]), q(0, *B[(k + 1) % len(B)]), q(1, *B[(k + 1) % len(B)]), q(1, *B[k])) for k in range(len(B))], m)
     o.torno((0, 0, 0), [(.0005, -.098), (.062, -.08), (.09, -.02), (.086, .04), (.05, .086), (.0005, .094)], "hierro", "z", 6, tapas=False)
-    for r_, az, el, w, h, m, g in ((.1, 75, 38, .13, .1, "rojo", 20), (.104, 8, 12, .12, .13, "lamina", 60), (.1, 190, 20, .13, .11, "hierro", -30), (.102, 130, -18, .12, .1, "amarillo", 45), (.1, 40, -42, .13, .1, "oxido", 10), (.1, 262, 0, .14, .12, "lamina", 80), (.098, 210, -50, .12, .11, "rojo", 0), (.1, 310, 42, .12, .11, "oxido", 35), (.1, 150, 66, .12, .1, "amarillo", 15), (.1, 318, -30, .12, .1, "hierro", 70)): chapa(esf(r_, az, el), w, h, m, g)
-    for c, q, a, m in (((.012, .108, .012), (.05, .016, .014, 8), E(10, 6, -80), "polo"), ((-.09, .05, .076), (.038, .012, .012, 6), E(-34, -48, 0), "oxido")): o.mover(mat(a, c)); engranaje(o, *q, m); o.volver()
+    for r_, az, el, w, h, m, g in ((.1, 75, 38, .13, .1, "rojo", 20), (.104, 8, 12, .12, .13, "lamina", 60), (.1, 190, 20, .13, .11, "galva", -30), (.102, 130, -18, .12, .1, "amarillo", 45), (.094, 40, -42, .13, .1, "oxido", 10), (.1, 262, 0, .14, .12, "lamina", 80), (.098, 210, -50, .12, .11, "rojo", 0), (.1, 310, 42, .12, .11, "oxido", 35), (.1, 150, 66, .12, .1, "amarillo", 15), (.1, 318, -30, .12, .1, "hierro", 70), (.099, 236, 36, .11, .1, "franja", 25), (.099, 165, -52, .11, .1, "lamina", -15)): chapa(esf(r_, az, el), w, h, m, g)
+    for c, q, a, m in (((.012, .108, .012), (.05, .016, .014, 8), E(10, 6, -80), "polo"), ((-.072, .046, .064), (.038, .012, .013, 6), E(-34, -44, 0), "oxido")): o.mover(mat(a, c)); engranaje(o, *q, m); o.volver()
     o.mover(mat(E(-30, 14, -118), (-.062, .088, -.052))); o.torno((0, 0, 0), [(.047, -.004), (.05, 0), (.045, .007), (.027, .011), (.024, .02), (.0005, .021)], "polo", "z", 14, tapas=False); o.torno((0, 0, 0), [(.0005, .002), (.047, -.004)], "negro", "z", 14, tapas=False); [tuerca(o, (.035 * math.cos(a), .035 * math.sin(a), .008), (0, 0, 1), .0045, .0045) for a in (.4, 2.5, 4.6)]; o.volver()          # taza de rueda
-    o.mover(mat(E(24, 0, 34), (.012, .02, .118))); o.cil((0, .02, 0), .0085, .24, "polo", "y", 7); o.cil((0, -.06, -.003), .0165, .1, "madera", "y", 7); o.torno((0, .132, 0), [(.0125, 0), (.0125, .02)], "grafito", "y", 7); o.torno((0, .1525, 0), [(.0075, 0), (.0005, 0)], "negro", "y", 7, tapas=False); o.volver()          # el caño de un fusil ajeno
+    # el caño y la llave salen para los costados: nada pasa de .12 sobre el centro, que tapa la mira
+    def eje(p, d, n): d, n = V(d, float), V(n, float); d /= np.linalg.norm(d); n -= d * (n @ d); n /= np.linalg.norm(n); return mat(V([np.cross(d, n), d, n]).T, p)
+    o.mover(eje((.094, .0, -.018), (.34, .8, -.46), (1, 0, .4))); o.cil((0, .03, 0), .0085, .22, "polo", "y", 7); o.cil((0, -.045, -.003), .0165, .1, "madera", "y", 7); o.torno((0, .132, 0), [(.0125, 0), (.0125, .02)], "grafito", "y", 7); o.torno((0, .1525, 0), [(.0075, 0), (.0005, 0)], "negro", "y", 7, tapas=False); o.volver()          # el caño de un fusil ajeno
     o.mover(mat(E(20, 35, -20), (.088, .07, .05))); o.torno((0, 0, 0), [(.026, -.034), (.0285, -.03), (.0245, -.01), (.028, .006), (.0285, .033), (.024, .03), (.0005, .026)], "rojo", "z", 10, tapas=False); o.torno((0, 0, 0), [(.0252, -.0125), (.0286, .007)], "k_blanco", "z", 10, tapas=False); o.torno((0, 0, 0), [(.0005, -.033), (.026, -.034)], "polo", "z", 10, tapas=False); o.volver()          # una lata
     cano(o, [V([.078, .05, -.075]) + E(-50, 0, 20) @ V([.0165 * math.cos(t), .0036 * t - .01, .0165 * math.sin(t)]) for t in np.linspace(0, TAU * 2.5, 16)], .0044, "acero", 3)          # resorte
     eslabones(o, (-.118, .06, .0), (.02, .13, .03), 4, .0115, .0036)
-    o.mover(mat(E(-14, 8, 58), (.02, .088, -.098))); o.caja((0, 0, 0), (.13, .05, .004), "k_blanco"); [calco(o, lambda x, y, d: (x, y, -.002 - d), [(-.052 + i * .022, -.013, .013 if i % 2 else .006), (-.038 + i * .022, -.013, .013)], .0008, "franja") for i in range(5)]; o.volver()          # una patente
-    o.mover(mat(E(66, 10, 20), (-.112, .0, .075))); o.caja((0, 0, 0), (.02, .15, .007), "acero"); [o.caja((k * .0125, .085, 0), (.012, .034, .008), "acero") for k in (1, -1)]; o.volver()          # llave fija
-    for az, el, q in ((60, 4, .017), (20, 55, .017), (200, -12, .016)): d = esf(1, az, el); tuerca(o, d * .108, d, q, q, "polo" if q > .0155 else "oxido", True)
+    o.mover(mat(E(-14, 8, 50), (.006, .0785, -.0795))); F = lambda x, y, d: ((.092 + d) * math.sin(x / .092), y * (1 + 1.4 * x), .088 - (.092 + d) * math.cos(x / .092) + .003 * math.sin(x * 60)); X = np.linspace(-.066, .066, 7)          # una patente doblada sobre la bola
+    cerrar(o, [F(x, y, d) for x in X for y, d in ((-.026, 0), (.026, 0), (.026, .004), (-.026, .004))], [(4 * i + k, 4 * i + 4 + k, 4 * i + 4 + (k + 1) % 4, 4 * i + (k + 1) % 4) for i in range(6) for k in range(4)] + [(0, 1, 2, 3), (27, 26, 25, 24)], "k_blanco"); [calco(o, lambda x, y, d: F(x, y, .004 + d), [(-.052 + i * .022, -.014, .014 if i % 2 else .006), (-.038 + i * .022, -.014, .014)], .0008, "franja") for i in range(5)]; o.volver()
+    o.mover(eje((-.096, .03, -.004), (-.3, .9, .22), (-1, -.3, .1))); o.caja((0, 0, 0), (.02, .15, .007), "acero"); [o.caja((k * .0125, .085, 0), (.012, .034, .008), "acero") for k in (1, -1)]; o.volver()          # llave fija
+    for az, el, q in ((60, 4, .017), (20, 55, .017), (200, -12, .016)): d = esf(1, az, el); tuerca(o, d * .1, d, q, q, "polo" if q > .0155 else "oxido", True)
 
 
 def arma(T):
@@ -209,19 +217,19 @@ def arma(T):
     prisma(o, [(.046, Z + R - .003), (.09, Z + R - .003), (.083, .118), (.064, .118)], .022, "hierro", .0015); o.mover(mat(rot("x", -40), (0, .068, .1265))); o.torno((0, 0, 0), [(.0172, .012), (.0178, -.0085), (.0212, -.0092), (.0212, -.0142), (.0182, -.0158), (.0172, -.0118)], "laton", "y", 16); o.malla([(.0176 * math.cos(a), -.0119, .0176 * math.sin(a)) for a in (TAU * i / 20 for i in range(20))], [tuple(range(20))], "k_blanco")
     G = lambda a, r, d=.0004: (r * math.cos(a), -.0119 - d, r * math.sin(a)); arco = [math.radians(200 - i * 220 / 8) for i in range(9)]
     for i, a in enumerate(arco): w = .05 if i % 4 else .085; r0 = .0112 if i % 4 else .0098; o.malla([G(a - w, .0152), G(a + w, .0152), G(a + w * 1.35, r0), G(a - w * 1.35, r0)], [(0, 1, 2, 3)], "k_rojo" if i > 5 else "franja")
-    a = math.radians(152); o.malla([G(a, .0142, .0012), G(a + 1.45, .0016, .0012), G(a + math.pi, .005, .0012), G(a - 1.45, .0016, .0012)], [(0, 1, 2, 3)], "k_rojo"); o.torno((0, -.012, 0), [(.0005, -.0026), (.0028, -.002), (.003, 0)], "laton", "y", 8, tapas=False); o.volver()
+    o.volver()
     o.torno((-.0375, .132, .1105), [(.0076, 0), (.0076, .005), (.0058, .0055), (.0056, .01), (.0034, .0132), (.0005, .0142)], "luz", "z", 12, tapas=False); torno(o, (-.0375, .132, .1105), [(.0084, 0), (.0084, .0052), (.0058, .0056)], "laton", "z", 12)
     # la bobina: cobre a la vista entre dos bridas de peligro
     y0, y1 = .307, .435; n = 7; W = (y1 - y0) / n; [girado(o, (0, y, Z), [(R + .012, -.0045), (.0575, -.0045), (.0575, .0045), (R + .012, .0045)] if y < .4 else [(R + .012, -.0045), (.0575, -.0045), (.0575, .0045), (R, .0045)], ["amarillo", "franja"], n=20, k=2, giro=16.) for y in (y0 - .0045, y1 + .0045)]; girado(o, (0, y0 - .009, Z), [(R - .001, -.0002), (R + .0125, 0)], ["amarillo", "franja"], n=20, k=2)
-    torno(o, (0, 0, Z), [(R + .0145 + (.0052 if j else 0) + (.0014 if i in (3, 7) else 0), y0 + W * (i + (.5 if j else 0))) for i in range(n) for j in (0, 1)] + [(R + .0145, y1)], "cobre", "y", 18)
+    torno(o, (0, 0, Z), [(R + .0145 + (.0052 if j else 0) + (.0014 if i in (3, 7) else 0), y0 + W * (i + (.5 if j else 0))) for i in range(n) for j in (0, 1)] + [(R + .0145, y1)], "cobre", "y", 16)
     for g in (30, 150, 270): a = math.radians(g); x, z = .0525 * math.cos(a), Z + .0525 * math.sin(a); o.tubo([(x, y0 - .016, z), (x, y1 + .016, z)], .0027, "acero", 5); [tuerca(o, (x, y, z), (0, k, 0), .0058, .0045) for y, k in ((y0 - .009, -1), (y1 + .009, 1))]
     # morro: collar con tres orejas para las cadenas y el fuelle de goma de la rótula
     torno(o, (0, 0, Z), [(R - .001, .452), (R + .006, .4535), (R + .006, .4585)], "hierro", "y", 14); torno(o, (0, 0, Z), [(R + .006, .4585), (R + .0085, .4605), (R + .0085, .4705), (R + .006, .4725)], "amarillo", "y", 14); torno(o, (0, 0, Z), [(R + .006, .4725), (R + .006, .4775), (.019, .489)], "hierro", "y", 14); d = PZ - Z
     for g in (90, 210, 330): o.mover(mat(rot("y", 90 - g), (0, 0, Z))); cuna(o, [(.459, R + .004), (.478, R + .004), (.4815, R + .0145), (.475, R + .0205), (.464, R + .0185)], .008, "hierro"); o.volver()
     fuelle(o, [(0, .486 + t * (PY - .497), Z + d * t) for t in np.linspace(0, 1, 9)], .0165, .0225, "goma", 11)
     # cables: del borne a la llave, de la llave a la bobina, y el de vuelta; uno pelado y emparchado
-    t = zb + .062 + .0075; pelado(o, [(-.0375, -.0785, t), (-.053, -.06, t + .004), (-.056, -.01, .108), (-.054, .035, .108), (-.053, .062, .102)], .0042, "cable"); pelado(o, [(-.054, .07, .063), (-.052, .12, .05), (-.047, .19, .056), (-.052, .25, .068), (-.055, .285, .09), (-.05, .304, .099)], .0042, "cable", .45, .62)
-    cable(o, [(.0275, -.186, zb + .0755), (.042, -.17, zb + .084), (.01, -.152, zb + .086), (-.0275, -.138, zb + .0695)], .0042, "cable_n"); cable(o, [(.0275, -.2495, zb + .0755), (.05, -.27, zb + .068), (.063, -.225, .082), (.0615, -.12, .072), (.049, -.04, .078), (.038, .06, .062), (.0385, .16, .064), (.043, .25, .068), (.05, .303, .094)], .0042, "cable_n", 4)
+    t = zb + .062 + .0075; pelado(o, [(-.0375, -.0785, t), (-.053, -.06, t + .004), (-.056, -.01, .108), (-.054, .035, .108), (-.053, .062, .102)], .0042, "cable"); pelado(o, [(-.054, .07, .063), (-.054, .1, .05), (-.053, .134, .0505), (-.0455, .162, .066), (-.0395, .205, .077), (-.0445, .25, .083), (-.054, .286, .093), (-.05, .304, .099)], .0042, "cable", .52, .68, k=1)          # pasa por arriba del guante
+    cable(o, [(.0275, -.186, zb + .0755), (.042, -.17, zb + .084), (.01, -.152, zb + .086), (-.0275, -.138, zb + .0695)], .0042, "cable_n"); cable(o, [(.0275, -.2495, zb + .0755), (.05, -.27, zb + .068), (.063, -.225, .082), (.0615, -.12, .072), (.049, -.04, .078), (.038, .06, .062), (.0385, .16, .064), (.043, .25, .068), (.05, .303, .094)], .0042, "cable_n", 4, 2)
     # cinta y un trapo colorado atado adelante de la mano
     for i in range(3): y = .156 + i * .0125; o.malla([(math.cos(a) * (R + .0007 + .0009 * k + .0002 * i), y + k * .0135 + .003 * math.sin(a + i), Z + math.sin(a) * (R + .0007 + .0009 * k + .0002 * i)) for a in np.linspace(0, TAU, 21) for k in (0, 1)], [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(20)], "cinta")
     for i in range(2): o.tubo([(math.cos(a) * (R + .0028), .2145 + i * .0085 + .003 * math.sin(a * 2 + i), Z + math.sin(a) * (R + .0028)) for a in np.linspace(0, TAU, 12)], .005, "rojo", 4)
@@ -234,7 +242,7 @@ def dron(T):
     # tambor de aspiradora: chapa, paneles amarillos con la calavera y el borde de peligro que se lee desde abajo
     o.torno((0, 0, 0), [(.0005, -.0655), (.061, -.0655)], "negro", "z", 24, tapas=False); o.torno((0, 0, 0), [(.056, -.0655), (.058, -.0695), (.064, -.0695), (.067, -.0655)], "polo", "z", 30, tapas=False); girado(o, (0, 0, 0), [(.066, -.0665), (.086, -.0665), (RT + .002, -.051), (RT + .003, -.036)], ["amarillo", "franja"], "z", 36, 2, 8.); torno(o, (0, 0, 0), [(RT + .003, -.036), (RT, -.034), (RT, .034), (RT + .004, .036), (RT + .004, .046), (.092, .058), (.07, .064)], "hierro", "z", 36)
     for g, w in ((90, 27), (212, 24), (328, 24)):
-        cascara(o, [(-.031, 0, 0, RT, RT), (.032, 0, 0, RT, RT)], "amarillo", g - w, g + w, .0028, 6, 2., "z", .0012); [o.bulon(pol(RT + .0026, a, z), pol(1, a, 0), "acero", .0036, .0024) for a in (g - w + 4, g + w - 4) for z in (-.024, .025)]
+        cascara(o, [(-.0348, 0, 0, RT, RT), (.0348, 0, 0, RT, RT)], "amarillo", g - w, g + w, .0028, 6, 2., "z", .0012); [o.bulon(pol(RT + .0026, a, z), pol(1, a, 0), "acero", .0036, .0024) for a in (g - w + 4, g + w - 4) for z in (-.024, .025)]
         F = lambda x, y, d, g=g: pol(RT + .0031 + d, g + x * 13.5, y * .0265); calavera(o, F, "franja", "amarillo", .0005)
     for g in (30, 150, 270): [caja(o, pol(RT, g - 14 + i * 7, 0), (.004, .0066, .044), "negro", r=rot("z", g - 14 + i * 7)) for i in range(5)]
     [caja(o, pol(.081, 30 * i, .0605), (.026, .007, .004), "negro", r=rot("z", 30 * i) @ rot("y", 16)) for i in range(12)]
@@ -243,16 +251,16 @@ def dron(T):
     o.torno((0, .012, 0), [(.012, -.086), (.018, -.083), (.02, -.074), (.02, -.066)], "hierro", "z", 14); [o.tubo([(s * .012, .012, -.078), (s * .037, .016, -.084), (s * .0405, .026, -.1), (s * .039, .034, -.112)], .0042, "hierro", 5) for s in (1, -1)]; [o.cil((s * .0385, .034, -.112), .0078, .006, "laton", "x", 8) for s in (1, -1)]
     # patitas de alambre, el flexible, el escape con hollín, la antena y los parches
     for g in (42, 138, 222, 318): cano(o, suave([pol(.1, g, -.045), pol(.128, g, -.052), pol(.146, g, -.088), pol(.13, g, -.142), pol(.15, g, -.153)], 2), .0036, "acero", 4); caja(o, pol(.112, g, -.045), (.016, .02, .012), "oxido", r=rot("z", g))
-    fuelle(o, suave([(-.1, -.055, .02), (-.148, -.075, .022), (-.16, -.06, -.03), (-.122, -.038, -.074), (-.066, -.022, -.074)], 4), .0125, .0165, "manguera", 9); caja(o, (-.107, -.058, .02), (.02, .042, .042), "cinta_n", b=.005, r=rot("z", 28))
+    o.mover(mat(rot("z", -34))); fuelle(o, suave([(-.1, -.055, .02), (-.148, -.075, .022), (-.16, -.06, -.03), (-.122, -.038, -.074), (-.066, -.022, -.074)], 3), .0125, .0165, "manguera", 9); caja(o, (-.107, -.058, .02), (.02, .038, .042), "cinta_n", b=.005, r=rot("z", 28)); o.volver()          # entra en la chapa lisa, entre la rejilla y la calavera
     o.tubo([(.045, -.09, -.02), (.052, -.128, -.018), (.06, -.148, 0), (.062, -.15, .05)], .0105, "oxido", 8); o.torno((.062, -.15, .046), [(.0145, 0), (.0145, .03), (.011, .032), (.009, .012)], "hierro", "z", 10); [caja(o, (.062, -.164, .053 + i * .0075), (.012, .003, .0036), "negro") for i in range(3)]
     o.tubo([(.086, -.03, .05), (.09, -.032, .07)], .0055, "grafito", 6); o.tubo([(.09, -.032, .07), (.104, -.04, .095)], .002, "acero", 4)
-    cascara(o, [(-.02, 0, 0, RT + .0002, RT + .0002), (.036, 0, 0, RT + .0002, RT + .0002)], "cinta", 283, 300, .0016, 3, 2., "z", .0006); cable(o, [(.106, .03, .038), (.13, .036, .028), (.134, .03, -.02), (.108, .02, -.052)], .0038, "cable", 4, 3); cable(o, [(.107, .012, .038), (.132, .014, .024), (.131, .012, -.014), (.108, .006, -.05)], .0034, "cable_n", 4, 3); o.caja((.109, .02, .043), (.02, .036, .014), "grafito", b=.002)
+    cascara(o, [(-.02, 0, 0, RT + .0002, RT + .0002), (.036, 0, 0, RT + .0002, RT + .0002)], "cinta", 283, 300, .0016, 3, 2., "z", .0006); cable(o, [(.106, .03, .038), (.13, .036, .028), (.134, .03, -.02), (.108, .02, -.052)], .0038, "cable", 4, 2); cable(o, [(.107, .012, .038), (.132, .014, .024), (.131, .012, -.014), (.108, .006, -.05)], .0034, "cable_n", 4, 2); o.caja((.109, .02, .043), (.02, .036, .014), "grafito", b=.002)
     o.torno((0, 0, 0), [(.071, .062), (.04, .07), (.034, .076), (.022, .078), (.022, .088), (.0125, .09), (.0125, .112)], "grafito", "z", 18); torno(o, (0, 0, 0), [(.028, .074), (.034, .0745), (.034, .0815), (.021, .083)], "laton", "z", 18)
-    [o.caja((s * .032, -.11, -.052), (.014, .014, .01), "luz") for s in (1, -1)]
+    for g in (-73, -107): a = math.radians(g); n = V([math.cos(a), math.sin(a), 0]); o.mover(mat(V([V([-n[1], n[0], 0]), (0, 0, 1), n]).T, pol(RT + .0015, g, -.0435))); o.torno((0, 0, 0), [(.0105, -.004), (.0108, .0035), (.0086, .0052), (.0082, .002)], "laton", "z", 9, tapas=False); o.torno((0, 0, 0), [(.0084, .003), (.0068, .0085), (.0005, .0118)], "luz", "z", 9, tapas=False); o.volver()          # farolitos de atrás, con su aro
     # -- hélice: las cuatro aspas largas y torcidas (gira en Z)
     o = T.en("dron", "helice"); o.torno((0, 0, 0), [(.0005, -.012), (.031, -.012), (.0385, -.003), (.0385, .005), (.031, .013), (.013, .02), (.011, .034), (.0005, .039)], "laton", "z", 18, tapas=False)
     for q in range(4):
-        o.mover(mat(rot("z", 90 * q + (0, 3, -2, 4)[q]))); o.malla(*herraje(), "hierro"); [o.bulon((r, s * .014, k * .0052), (0, 0, k), "acero", .0046, .003) for r, s in ((.099, 1), (.099, -1), (.115, 0)) for k in (1, -1)]; aspa(o, .4 - (0, .012, .004, .02)[q], (.004, -.012, .006, -.004)[q], q); o.volver()
+        o.mover(mat(rot("z", 90 * q + (0, 3, -2, 4)[q]))); o.malla(*herraje(), "hierro"); [o.bulon((r, s * .014, k * .0052), (0, 0, k), "acero", .0046, .003) for r, s, k in ((.099, 1, -1), (.099, -1, -1), (.115, 0, -1), (.107, 0, 1))]; aspa(o, .4 - (0, .012, .004, .02)[q], (.004, -.012, .006, -.004)[q], q); o.volver()
     # -- el ojo: gira en X sobre el brazo; la lente mira a +Y
     o = T.en("dron", "ojo"); o.torno((0, 0, 0), [(.0005, -.032), (.018, -.028), (.0305, -.014), (.0325, .003), (.0285, .019), (.0285, .031), (.0255, .033), (.022, .031), (.0215, .024)], "hierro", "y", 18, tapas=False); torno(o, (0, 0, 0), [(.0322, .001), (.0355, .002), (.0355, .0095), (.0308, .0105)], "laton", "y", 18); o.torno((0, 0, 0), [(.022, .023), (.016, .0275), (.009, .0295)], "ambar", "y", 16, tapas=False); o.torno((0, 0, 0), [(.009, .0295), (.0005, .031)], "luz", "y", 10, tapas=False)
     caja(o, (0, -.004, .0315), (.018, .026, .006), "amarillo", b=.0015)
@@ -281,4 +289,4 @@ def aspa(o, L, caida, q):
 
 
 def construir():
-    T = Mesa(); arma(T); plato(T); chatarra(T); dron(T); return T.o
+    T = Mesa(); arma(T); plato(T); aguja(T); chatarra(T); dron(T); return T.o

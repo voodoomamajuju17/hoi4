@@ -18,10 +18,14 @@ MATS.update(
     raiz=dict(c=(110, 74, 44), c2=(74, 48, 29), cm=1.5, cu=.5, cb=.3, r=.42, me=0., g=.45, s=1., ba=0., fi=(170, 126, 76)),         # raíz pulida por las manos
     quitina=dict(c=(44, 84, 50), c2=(30, 60, 46), cm=.35, cu=.5, cb=.3, r=.32, me=.3, g=.5, s=.7, ba=0., fi=(168, 158, 96)),       # tapas de bioacero: verde con brillo de bronce
     quemado=dict(c=(34, 28, 24), c2=(62, 38, 24), cm=1.3, cu=.4, cb=.3, r=.72, me=.1, g=.5, s=.8, ba=0., fi=(128, 72, 34)),
-    ambar=dict(c=(168, 78, 14), c2=(104, 42, 10), cm=1., cu=.5, cb=.4, r=.24, me=0., g=0., s=.3, ba=0., em=.26),                # savia que se ve a través de la vaina
-    semilla=dict(c=(226, 136, 34), c2=(192, 96, 20), cm=1.4, cu=.5, cb=.4, r=.24, me=0., g=0., s=.15, ba=0., em=.42),               # las semillas encendidas adentro
+    ambar=dict(c=(146, 60, 10), c2=(92, 34, 8), cm=1.1, cu=.5, cb=.5, r=.2, me=0., g=0., s=.7, ba=0., em=.22),                   # savia que se ve a través de la vaina: honda y oscura en los bordes
+    ambar2=dict(c=(196, 98, 20), c2=(164, 74, 14), cm=1.6, cu=.5, cb=.6, r=.2, me=0., g=0., s=.2, ba=0., em=.32),                  # el halo de cada semilla
+    semilla=dict(c=(236, 150, 46), c2=(218, 122, 30), cm=1.8, cu=.5, cb=.6, r=.2, me=0., g=0., s=.05, ba=0., em=.42),
+    nucleo=dict(c=(255, 202, 104), c2=(250, 182, 78), cm=1.8, cu=.5, cb=.6, r=.2, me=0., g=0., s=0., ba=0., em=.5),                  # el corazón encendido de la semilla
     brasa=dict(c=(255, 122, 34), r=.5, g=0., s=0., ba=0., em=.5),
-    tendon=dict(c=(158, 116, 82), c2=(126, 84, 60), cm=1.6, cu=.5, cb=.3, r=.5, me=0., g=.3, s=.9, ba=0., fi=(206, 168, 126)),
+    tendon=dict(c=(150, 104, 72), c2=(124, 78, 54), cm=1.6, cu=.5, cb=.5, r=.42, me=0., g=.2, s=.8, ba=0., fi=(196, 154, 112)),
+    tendon2=dict(c=(74, 38, 28), c2=(56, 28, 22), cm=1.6, cu=.5, cb=.5, r=.6, me=0., g=0., s=.6, ba=0.),                              # el surco entre hebra y hebra
+    cuero=dict(c=(62, 42, 28), c2=(46, 31, 22), cm=1.2, cu=.5, cb=.3, r=.66, me=0., g=.5, s=1., ba=0., fi=(134, 98, 62)),
     velo=dict(c=(196, 184, 112), c2=(140, 158, 92), cm=.45, cu=.5, cb=.6, r=.44, me=.0, g=0., s=.1, ba=0., em=.22),
 )
 MATS["savia"].update(c=(234, 152, 48)); MATS["luz"].update(c=(255, 162, 56))
@@ -40,6 +44,27 @@ class Eje:
     def en(s, A, t): return V([np.interp(t, s.T, A[:, i]) for i in range(3)])
 
     def p(s, t, ang=0., r=0.): a = math.radians(ang); return s.en(s.P, t) + (s.en(s.W, t) * math.cos(a) + s.en(s.U, t) * math.sin(a)) * r
+
+
+def pintada(o, v, f, ms):
+    """Malla con un material por cara: comparte vértices y textura, así entre un color y otro no queda costura, ni de cerca ni al simplificarla para verla de lejos."""
+    o.malla(v, f, ms[0]); o.partes[-1]["mm"] = list(ms)
+    if "juntar" not in o.__dict__:
+        de = o.juntar
+
+        def juntar(): v, f, _, j, h = de(); return v, f, [x for p in o.partes for x in p.get("mm") or [p["m"]] * len(p["f"])], j, h
+        o.juntar = juntar
+
+
+def afuera(v, f):
+    """Las caras de una malla cerrada (o casi) mirando hacia afuera."""
+    v = V(v, float); return f if sum(v[q[0]] @ np.cross(v[q[i]], v[q[i + 1]]) for q in f for i in range(1, len(q) - 1)) > 0 else [q[::-1] for q in f]
+
+
+def giro(o, p, P, m, eje="y", n=16, fase=.5, A=None):
+    """Torno de una sola piel con un material por tramo (m[k]) o por tramo y gajo (m(k, i)): los colores cambian sin que la pieza se parta en pedazos, y así aguanta los niveles de lejos."""
+    A = [math.radians(a) for a in A] if A else [2 * math.pi * (i + fase) / n for i in range(n)]; n = len(A); X = V([(R * math.cos(a), R * math.sin(a), Z) for R, Z in P for a in A]); X = X[:, dict(x=[2, 0, 1], y=[1, 2, 0], z=[0, 1, 2])[eje]] + V(p, float)
+    pintada(o, X, [(k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i) for k in range(len(P) - 1) for i in range(n)], [m(k, i) if callable(m) else m[k] for k in range(len(P) - 1) for i in range(n)])
 
 
 def tejer(o, filas, m):
@@ -66,8 +91,8 @@ def lamina(o, f, N, K, g, m, lados=(1,), filo=.35, u=(-1, 1), v=(0, 1), c=None):
     e = np.full((K + 1, N + 1), g); e[0] = e[-1] = g * filo; e[:, 0] = e[:, -1] = g * filo; A = np.concatenate([P, P - n * e.reshape(-1, 1)]); q = lambda c, j, i: (c * (K + 1) + j) * (N + 1) + i
     F = [(q(c, j, i), q(c, j, i + 1), q(c, j + 1, i + 1), q(c, j + 1, i))[::1 if c else -1] for c in (0, 1) for j in range(K) for i in range(N)] + [(q(0, j, i), q(1, j, i), q(1, j + 1, i), q(0, j + 1, i))[::-1 if i else 1] for j in range(K) for i in (0, N)] + [(q(0, j, i), q(0, j, i + 1), q(1, j, i + 1), q(1, j, i))[::-1 if j else 1] for i in range(N) for j in (0, K)]
     if not callable(m): [cerrar(o, A * V([s, 1, 1]), F, m) for s in lados]; return
-    X = [(c, j) for c in (1, 0) for j in range(K) for i in range(N)] + [(1, j) for j in range(K) for i in (0, N)] + [(1, j) for i in range(N) for j in (0, K - 1)]; vol = sum(A[q[0]] @ np.cross(A[q[i]], A[q[i + 1]]) for q in F for i in (1, 2))
-    for s in lados: [o.malla(A * V([s, 1, 1]), [q[::-1] if (vol < 0) != (s < 0) else q for q, x in zip(F, X) if m(*x) == k], k) for k in dict.fromkeys(m(*x) for x in X)]
+    X = [(c, j) for c in (1, 0) for j in range(K) for i in range(N)] + [(1, j) for j in range(K) for i in (0, N)] + [(1, j) for i in range(N) for j in (0, K - 1)]
+    for s in lados: pintada(o, A * V([s, 1, 1]), afuera(A * V([s, 1, 1]), F), [m(*x) for x in X])
 
 
 def cresta(o, f, pts, r, m, lados=(1,), c=None, hondo=.4):
@@ -91,6 +116,13 @@ def gota(o, f, u, v, a, b, m, c=None, alto=.0012, n=8):
     cerrar(o, X, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n, 2 * n)), tuple(range(n - 1, -1, -1))], m)
 
 
+def pepita(o, f, u, v, a, b, c, alto, n=10):
+    """Semilla encendida bajo la piel de la vaina: un domo suave que va del halo al corazón, sin canto duro."""
+    P = lambda k, d: [V(f(u + a * k * math.cos(w), v + b * k * math.sin(w))) + normal(f, u + a * k * math.cos(w), v + b * k * math.sin(w), c) * d for w in (2 * math.pi * i / n for i in range(n))]
+    X = P(1., -.0005) + P(.74, alto * .62) + P(.36, alto * .95) + [V(f(u, v)) + normal(f, u, v, c) * alto]; q = X[-1] - V(c); s = 1 if np.cross(X[1] - X[0], X[n] - X[0]) @ q > 0 else -1; r = lambda k: [(k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i)[::s] for i in range(n)]
+    pintada(o, X, r(0) + r(1) + [(2 * n + i, 2 * n + (i + 1) % n, 3 * n)[::s] for i in range(n)], ["ambar2"] * n + ["semilla"] * n + ["nucleo"] * n)
+
+
 def laurel(o, f, u, v, R, m="laurel", lados=(1,), c=None, hojas=6, alto=.0011):
     """El laurel del Imperio pegado a la superficie f; R en metros."""
     h = 2e-3; O = V(f(u, v)); a = np.linalg.norm(V(f(u + h, v)) - O) / h; b = np.linalg.norm(V(f(u, v + h)) - O) / h; q = lambda x, y, d: (lambda s, t: V(f(s, t)) + normal(f, s, t, c) * d)(u + x * R / a, v + y * R / b)
@@ -98,7 +130,7 @@ def laurel(o, f, u, v, R, m="laurel", lados=(1,), c=None, hojas=6, alto=.0011):
         for i in range(hojas):
             g = l * math.radians(16 + i * 140 / (hojas - 1)) + math.pi
             for d in (30, -36):
-                w = g + l * (math.pi / 2 + math.radians(d)); D, S = V([math.cos(w), math.sin(w)]), V([-math.sin(w), math.cos(w)]); B = V([math.cos(g), math.sin(g)]); L, A = .46, .125; P = [B, B + D * L * .42 - S * A, B + D * L, B + D * L * .42 + S * A]; X = [q(*p, .0003) for p in P] + [q(*(B + D * L * .45), alto)]; T = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]; k = normal(f, u, v, c) @ np.cross(X[1] - X[0], X[4] - X[0]) < 0
+                w = g + l * (math.pi / 2 + math.radians(d)); D, S = V([math.cos(w), math.sin(w)]), V([-math.sin(w), math.cos(w)]); B = V([math.cos(g), math.sin(g)]); L, A = .46, .125; P = [B, B + D * L * .42 - S * A, B + D * L, B + D * L * .42 + S * A]; X = [q(*p, alto if k % 2 == 0 else .0003) for k, p in enumerate(P)]; T = [(0, 1, 2), (0, 2, 3)]; k = normal(f, u, v, c) @ np.cross(X[1] - X[0], X[2] - X[0]) < 0
                 for s in lados: o.malla(V(X) * V([s, 1, 1]), [t[::-1] for t in T] if k != (s < 0) else T, m)
 
 
@@ -108,13 +140,19 @@ def espina(o, p, d, h, r, m="raiz", n=4):
     cerrar(o, [p - d * r * .4 + (a * math.cos(w) + b * math.sin(w)) * r for w in (2 * math.pi * i / n for i in range(n))] + [p + d * h], [(i, (i + 1) % n, n) for i in range(n)] + [tuple(range(n - 1, -1, -1))], m)
 
 
-def tendon(o, pts, r, vueltas=1.1, q=10):
-    """Manguera de tendón: tres hebras retorcidas (sección de tres lóbulos que gira) y un anillo de bronce en cada punta."""
-    e = Eje(pts); tejer(o, [[e.p(t, 360 * vueltas * t + 40 * i, r * (1.08, .98, .74)[i % 3]) for i in range(9)] for t in np.linspace(0, 1, q + 1)], "tendon")
-    for t in (.0, .94): manga(o, e, [(t, r * 1.3), (t + .012, r * 1.45), (t + .06, r * 1.4)], "bronce", 7)
+def tendon(o, pts, r, vueltas=.75, q=9):
+    """Manguera de tendón: tres hebras retorcidas con el surco oscuro entre una y otra. Las puntas las tapa el acople de cada lado."""
+    e = Eje(pts); n = 12; X = [e.p(t, 360 * (vueltas * t + i / n), r * (.92, .92, 1.05, 1.05)[i % 4]) for t in np.linspace(0, 1, q + 1) for i in range(n)]; F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(q) for i in range(n)]
+    s = 1 if np.cross(X[1] - X[0], X[n] - X[0]) @ (X[0] - e.P[0]) > 0 else -1; pintada(o, X, [f[::s] for f in F], ["tendon" if i % n % 4 else "tendon2" for i in range(len(F))])
 
 
-def aro(o, y, z, r, L=.012, d=.0035, m="bronce", n=15): o.torno((0, y, z), [(r - d, -L / 2), (r, -L * .3), (r, L * .3), (r - d, L / 2)], m, "y", n, tapas=False)
+def acople(o, p, r, eje, s=1, n=11):
+    """La boca de la manguera: tuerca de bronce, anillo por donde se ve la savia y el agujero. Entra por -s y mira hacia +s sobre `eje`."""
+    P = [(1., -1.75), (1.2, -1.5), (1.2, -.8), (1.02, -.6), (1.12, -.1), (1.02, .4), (1.36, .7), (1.36, 1.6), (1.08, 2.2), (.74, 2.2), (.74, 1.8), (.02, 1.8)]; m = "bronce bronce bronce savia savia bronce bronce bronce bronce bronce negro".split()
+    giro(o, p, [(r * a, r * b * s) for a, b in P][::s], m[::s], eje, n)
+
+
+def aro(o, y, z, r, L=.012, d=.0035, m="bronce", n=13): o.torno((0, y, z), [(r - d, -L / 2), (r, -L * .3), (r, L * .3), (r - d, L / 2)], m, "y", n, tapas=False)
 
 
 # -- lanzallamas Ceibo ---------------------------------------------------------------------------------------
@@ -122,7 +160,7 @@ def puno(o):
     """La empuñadura de siempre (mismas medidas que armas.empunadura), en raíz pulida."""
     L, w = .108, .031; S = [(-L, 0, .002, w * .52, .0275), (-L * .72, 0, -.001, w * .5, .0262), (-L * .4, 0, -.001, w * .56, .0262), (-.012, 0, .0, w * .47, .0245), (.012, 0, .001, w * .42, .024)]
     o.mover(mat(rot("x", -math.degrees(.38)), (0, -.015, .035))); piel(o, S, "raiz", 12, 2.6); f = lambda a, z: (lambda p: (p[0], p[2], p[1]))(en_piel(S, z, a, 0, 2.6)); c = (0, 0, -.05)
-    for a, b, k in (((-62, .004), (30, -.098), 14), ((35, .006), (-40, -.094), -10), ((70, -.012), (82, -.1), 6)): cresta(o, f, tira(a, b, 6, k), .0026, "corteza", DOS, c)
+    for a, b, k in (((-62, .004), (30, -.098), 14), ((35, .006), (-40, -.094), -10)): cresta(o, f, tira(a, b, 6, k), .0026, "corteza", DOS, c)
     cresta(o, f, tira((-90, .006), (-90, -.1), 4), .005, "verde", (1,), c); [cresta(o, f, tira((90 - 34, -.026 - i * .0145), (90 + 34, -.026 - i * .0145), 2), .0028, "corteza", (1,), c) for i in range(4)]
     piel(o, [(-L - .007, 0, .002, w * .5, .027), (-L - .003, 0, .002, w * .6, .031), (-L + .004, 0, .002, w * .58, .0305)], "bronce", 10, 2.8); o.volver()
 
@@ -132,45 +170,48 @@ def arma(T):
     CU = [(-.094, 0, .072, .011, .014), (-.074, 0, .072, .0205, .0245), (-.02, 0, .072, .0258, .03), (.04, 0, .072, .0275, .0318), (.1, 0, .073, .0268, .0296), (.148, 0, .075, .0252, .0262)]; piel(o, CU, "corteza", 18, 2.3, "y")
     # valvas de quitina a los costados, con su nervio y las venas
     hoja = lambda v: max(.16, math.sin(math.pi * (.1 + .82 * min(1, max(0, v))))) ** .55; val = lambda u, v: en_piel(CU, -.086 + .228 * v, 14 + 12 * v + u * 46 * hoja(v), .0058 + .0034 * (1 - u * u), 2.3)
-    lamina(o, val, 5, 6, .0045, "quitina", DOS, c=eje); cresta(o, val, contorno(2, 6), .0021, "bronce", DOS, eje); vc = .46; laurel(o, val, .02, vc, .0118, "laurel", DOS, eje)
-    cresta(o, val, tira((-.08, 0), (-.02, vc - .115), 3), [.0025, .0021], "bronce", DOS, eje); cresta(o, val, tira((.05, vc + .115), (.12, 1), 3), [.0021, .0015], "bronce", DOS, eje); cresta(o, val, [(.02 + .36 * math.sin(w), vc - .115 * math.cos(w)) for w in np.linspace(0, 2 * math.pi, 17)], .0017, "bronce", DOS, eje)
-    for a, b in ((.1, .76), (.24, .82), (.62, .8), (.74, .72)): cresta(o, val, tira((.06, a), (b, a + .13), 3), [.0015, .0007], "savia", DOS, eje); cresta(o, val, tira((-.06, a), (-b, a + .12), 3), [.0015, .0008], "bronce", DOS, eje)
+    lamina(o, val, 5, 6, .0045, "quitina", DOS, c=eje); cresta(o, val, contorno(2, 6), .0021, "bronce", DOS, eje); vc = .46; laurel(o, val, .02, vc, .0118, "laurel", DOS, eje, 5)
+    cresta(o, val, tira((-.08, 0), (-.02, vc - .115), 3), [.0025, .0021], "bronce", DOS, eje); cresta(o, val, tira((.05, vc + .115), (.12, 1), 3), [.0021, .0015], "bronce", DOS, eje); cresta(o, val, [(.02 + .36 * math.sin(w), vc - .115 * math.cos(w)) for w in np.linspace(0, 2 * math.pi, 13)], .0017, "bronce", DOS, eje)
+    for a, b in ((.1, .76), (.24, .82), (.62, .8), (.74, .72)): cresta(o, val, tira((.06, a), (b, a + .13), 2), [.0015, .0007], "savia", DOS, eje); cresta(o, val, tira((-.06, a), (-b, a + .12), 2), [.0015, .0008], "bronce", DOS, eje)
     # glándula de savia encima, en su jaula de nervios
-    GL = [(-.052, 0, .1, .004, .004), (-.04, 0, .102, .0115, .0105), (-.01, 0, .1045, .016, .015), (.03, 0, .106, .0168, .0162), (.068, 0, .105, .0148, .0142), (.092, 0, .102, .01, .0095), (.104, 0, .1, .004, .004)]; piel(o, GL, "ambar", 14, 2.1, "y"); g = lambda a, y: en_piel(GL, y, a, .0002, 2.1); cg = (0, .02, .1); [gota(o, g, 90, y, 24, b, "semilla", cg) for y, b in ((-.007, .0125), (.031, .013), (.065, .0095))]
-    for y in (-.026, .012, .05, .08): cresta(o, g, tira((-12, y), (192, y), 8), .0027, "bronce", (1,), cg)
-    cresta(o, g, tira((44, -.05), (44, .102), 6, 8), .0018, "bronce", DOS, cg)
-    for s in DOS: [o.torno(en_piel(CU, .118 + i * .0125, 90 - s * 24, -.001, 2.3), [(.0042, -.002), (.0036, .0026), (.0004, .0038)], "luz", "z", 7, tapas=False) for i in range(2)]
+    GL = [(-.052 + .156 * k, 0, .0995 + .0062 * q, .0025 + .0146 * q, .0025 + .0139 * q) for k in np.linspace(0, 1, 10) for q in (math.sin(math.pi * k ** .94) ** .62,)]; piel(o, GL, "ambar", 14, 2.1, "y"); g = lambda a, y: en_piel(GL, y, a, .0002, 2.1); cg = (0, .02, .1); [pepita(o, g, 90, y, 40, b, cg, .0021) for y, b in ((-.008, .0145), (.0305, .0155), (.0655, .0125))]
+    for y in (-.027, .012, .05, .081): cresta(o, g, tira((-12, y), (192, y), 9), .0027, "bronce", (1,), cg)
+    cresta(o, g, tira((36, -.031), (36, .083), 9), [.0014, .0021, .0014], "bronce", DOS, cg)
+    for s in DOS: [o.torno(en_piel(CU, .118 + i * .0125, 90 - s * 24, -.001, 2.3), [(.0042, -.002), (.0036, .0026), (.0004, .0038)], "luz", "z", 7, tapas=False) for i in range(1)]
     for s in DOS: rama(o, [(s * .013, -.062, .094), (s * .0175, -.058, .111), (s * .0145, -.052, .125)], [.0036, .0032, .0012], "bronce", 5, 2)      # orejas del alza
     # bajo: guardamonte, empuñadura de raíz, medalla con el laurel
     prisma(o, [(-.056, .058), (.052, .058), (.046, .0365), (.004, .032), (-.03, .034), (-.05, .044)], .0275, "verde2", .003); guardamonte(o, -.012, .03, .034, .008, "bronce"); puno(o)
     prisma(o, [(-.06, .058), (-.03, .05), (-.034, .036), (-.057, .046)], .022, "verde", .003); o.mover(mat(None, (0, .0055, .0455))); gatillo(o, "bronce"); o.volver()
     for s in DOS: [o.bulon((s * .0137, y, z), (s, 0, 0), "bronce", .0036, .0024) for y, z in ((-.043, .0535), (-.012, .0505), (.034, .0465))]
     # culata: dos raíces que se separan y se vuelven a juntar en la cantonera
-    rama(o, [(0, -.055, .082), (0, -.11, .092), (0, -.18, .086), (0, -.248, .07)], [.0145, .0125, .0112, .0125, .015], "raiz", 8, 7); rama(o, [(0, -.045, .055), (0, -.1, .034), (0, -.17, .006), (0, -.248, -.008)], [.0145, .0122, .0108, .0125, .015], "raiz", 8, 7)
-    for s in DOS: rama(o, [(s * .009, -.07, .088), (s * .0125, -.13, .079), (s * .008, -.175, .046), (s * .0115, -.215, .012), (s * .007, -.248, .002)], [.0052, .0048, .0044, .0048, .0055], "raiz", 5, 7)
-    piel(o, [(-.27, 0, .034, .0145, .054), (-.264, 0, .034, .0172, .0578), (-.246, 0, .034, .017, .0565)], "goma", 18, 3.2, "y"); piel(o, [(-.25, 0, .034, .0188, .059), (-.243, 0, .034, .0188, .0586), (-.237, 0, .034, .0155, .0535)], "bronce", 18, 3.2, "y"); [o.caja((0, -.2695, .004 + i * .02), (.022, .003, .009), "goma") for i in range(4)]
-    tendon(o, [(.004, -.07, .066), (.012, -.115, .06), (.03, -.165, .038), (.036, -.22, .004), (.034, -.262, -.036)], .0102)
+    rama(o, [(0, -.055, .082), (0, -.11, .092), (0, -.18, .086), (0, -.248, .07)], [.0145, .0125, .0112, .0125, .015], "raiz", 11, 6); rama(o, [(0, -.045, .055), (0, -.1, .034), (0, -.17, .006), (0, -.248, -.008)], [.0145, .0122, .0108, .0125, .015], "raiz", 11, 6)
+    for s in DOS: rama(o, [(s * .009, -.07, .088), (s * .0125, -.13, .079), (s * .008, -.175, .046), (s * .0115, -.215, .012), (s * .007, -.248, .002)], [.0052, .0048, .0044, .0048, .0055], "raiz", 5, 6)
+    piel(o, [(-.27, 0, .034, .0145, .054), (-.264, 0, .034, .0172, .0578), (-.246, 0, .034, .017, .0565)], "goma", 14, 3.2, "y"); piel(o, [(-.25, 0, .034, .0188, .059), (-.243, 0, .034, .0188, .0586), (-.237, 0, .034, .0155, .0535)], "bronce", 14, 3.2, "y"); [o.caja((0, -.2695, .009 + i * .025), (.022, .003, .009), "goma") for i in range(3)]
+    # manguera de tendón: sale del vientre por la izquierda (a la derecha va la muñeca) y entra en la válvula que cuelga de la cantonera; atrás queda la boca que toma la savia de la vaina
+    M = [(-.01, -.044, .062), (-.0275, -.074, .058), (-.036, -.12, .036), (-.031, -.17, .002), (-.014, -.206, -.028), (0, -.226, -.0375)]; tendon(o, M, .0098); e = Eje(M); manga(o, e, [(.085, .0104), (.1, .0132), (.15, .0132), (.165, .0104)], "bronce", 8)
+    acople(o, (0, -.235, -.0375), .0108, "y", -1); prisma(o, [(-.249, -.036), (-.226, -.036), (-.23, -.012), (-.247, -.012)], .013, "bronce", .002)
     # mango de adelante: raíz pulida con tres hebras enroscadas (la mano se cierra acá: radio .027)
-    o.torno((0, 0, .075), [(.0262, .146), (.0234, .154), (.0229, .2), (.024, .262), (.0229, .33), (.0234, .378), (.0262, .386)], "raiz", "y", 14, tapas=False); f = lambda a, y: (.0236 * math.cos(a), y, .075 + .0236 * math.sin(a))
+    o.torno((0, 0, .075), [(.0262, .146), (.0232, .156), (.0238, .262), (.0232, .376), (.0262, .386)], "raiz", "y", 14, tapas=False); f = lambda a, y: (.0236 * math.cos(a), y, .075 + .0236 * math.sin(a))
     for h in range(3): cresta(o, f, [(math.radians(120 * h + 260 * t), .153 + .226 * t) for t in np.linspace(0, 1, 12)], .0032, "corteza" if h else "savia", (1,), (0, .26, .075))
     aro(o, .149, .075, .0296); aro(o, .39, .075, .032, .014)
     # la trompa: anillos de corteza sobre una curva, que es lo que se dobla
-    E = Eje([(0, .39, .075), (0, .45, .0705), (0, .51, .0665), (0, .57, .0695), (0, .625, .0775), (0, .662, .083)]); R = lambda t: float(np.interp(t, (0, .12, .3, .6, .85, 1), (.0305, .0375, .038, .0322, .0288, .0315))); n = 12; S = []
+    E = Eje([(0, .39, .075), (0, .45, .0705), (0, .51, .0665), (0, .57, .0695), (0, .625, .0775), (0, .662, .083)]); R = lambda t: float(np.interp(t, (0, .12, .3, .6, .85, 1), (.0305, .0375, .038, .0322, .0288, .0315))); n = 9; S = []
     for i in range(n): S += [((i + .06) / n, R(i / n) * .9), ((i + .86) / n, R((i + .8) / n) * 1.05)]
-    manga(o, E, S, "corteza", 12)
+    manga(o, E, S, "corteza", 11)
     # tres escamas de quitina montadas sobre el lomo
     for a, b in ((.05, .38), (.3, .62), (.55, .86)):
-        f = lambda u, v, a=a, b=b: E.p(a + (b - a) * (v + .16 * (1 - u * u) * v), 90 - u * (62 - 8 * v), R(a + (b - a) * v) + .0036 + .0066 * v); ce = E.p(a); lamina(o, f, 5, 2, .0042, "quitina", c=ce); cresta(o, f, tira((-1, .99), (1, .99), 5), .0024, "bronce", (1,), ce); cresta(o, f, tira((0, .04), (0, 1), 3), .0024, "bronce", (1,), ce); [cresta(o, f, tira((s * .3, .2), (s * .62, .94), 2), .0012, "savia", (1,), ce) for s in DOS]
+        f = lambda u, v, a=a, b=b: E.p(a + (b - a) * (v + .16 * (1 - u * u) * v), 90 - u * (62 - 8 * v), R(a + (b - a) * v) + .0036 + .0066 * v); ce = E.p(a); lamina(o, f, 5, 2, .0042, "quitina", c=ce); cresta(o, f, tira((-1, .99), (1, .99), 5), .0024, "bronce", (1,), ce); cresta(o, f, tira((0, .04), (0, 1), 3), .0024, "bronce", (1,), ce); [cresta(o, f, tira((s * .3, .2), (s * .62, .94), 1), .0012, "savia", (1,), ce) for s in DOS]
     for t, a in ((.17, -12), (.25, 196), (.33, -40), (.48, 212), (.56, -8), (.64, 194), (.72, -36), (.33, 262), (.56, 282), (.79, 258), (.25, 236), (.41, -66), (.87, -14), (.87, 206)): p = E.p(t, a, R(t) * 1.0); espina(o, p, p - E.p(t), .0135 if t < .6 else .0105, .0056)
     # boca: collar, garganta con brasa y cinco labios que se queman en la punta
-    y0, zb = .66, .0832; aro(o, y0, zb, .0365, .017, .0055); o.torno((0, y0, zb), [(.031, .013), (.0275, .011), (.0245, .0045)], "quemado", "y", 14, tapas=False); o.torno((0, y0, zb), [(.026, .0045), (.0125, .0065)], "brasa", "y", 14, tapas=False); o.torno((0, y0, zb), [(.0165, .004), (.0165, .009), (.0128, .016), (.0135, .024), (.0098, .0245), (.0088, .012)], "bronce", "y", 12, tapas=False); o.cil((0, y0 + .012, zb), .0092, .002, "negro", "y", 9)
-    for k in range(5):
-        f = lambda u, v, g=54 + 72 * k: (lambda r, a, y: (r * math.cos(a), y, zb + r * math.sin(a)))(.0295 + .006 * v + .021 * max(v, 0) ** 2.6 + .003 * u * u * v, math.radians(g + u * 38 * (1 - .1 * v - .62 * max(v, 0) ** 5)), y0 + .002 + .066 * math.sin(1.38 * v) / math.sin(1.38) - .008 * u * u * v); cb = (0, y0 + .03, zb)
-        lamina(o, f, 4, 5, .0046, lambda cara, j: "quitina" if cara and j < 3 else "quemado", c=cb, filo=.6); cresta(o, f, tira((0, .02), (0, .8), 3), [.0032, .0024, .0008], "bronce", (1,), cb); o.tubo([f(u, 1.) for u in (-1, -.5, 0, .5, 1)], .0017, "brasa", 4)
-    # la pavesa: un zarcillo que sale del lomo y sostiene la gota encendida delante de la boca
-    rama(o, [(0, .588, .109), (0, .626, .1295), (0, .672, .1395), (0, .712, .1345), (0, .73, .121)], [.0062, .0052, .0042, .0034, .003], "raiz", 6, 7); o.torno((0, .7315, .117), [(.0056, -.0024), (.0066, -.0012), (.0058, .003), (.0022, .0075)], "bronce", "z", 9, tapas=False)
-    o.torno((0, .7315, .1085), [(.0006, -.0092), (.0046, -.0062), (.0068, -.0008), (.0058, .0042), (.0028, .0085)], "luz", "z", 9, tapas=False)
-    for s in DOS: rama(o, [(s * .017, .597, .1), (s * .0135, .63, .1175), (s * .003, .662, .1345)], [.0036, .003, .0018], "raiz", 4, 3)
+    y0, zb = .66, .0832; aro(o, y0, zb, .0365, .017, .0055); o.torno((0, y0, zb), [(.031, .013), (.0275, .011), (.0245, .0045)], "quemado", "y", 14, tapas=False); o.torno((0, y0, zb), [(.026, .0045), (.0125, .0065)], "brasa", "y", 14, tapas=False); o.torno((0, y0, zb), [(.0165, .004), (.0165, .009), (.0128, .016), (.0135, .0245), (.0096, .0245), (.0088, .012)], "bronce", "y", 11, tapas=False); o.cil((0, y0 + .012, zb), .0092, .002, "negro", "y", 9)
+    vv = lambda v: float(np.interp(v, np.linspace(0, 1, 6), (0, .34, .63, .84, .96, 1)))
+    for k in range(5):          # el hueco más ancho queda arriba: por ahí asoma la pavesa
+        f = lambda u, v, g=138 + 66 * k: (lambda v: (lambda r, a, y: (r * math.cos(a), y, zb + r * math.sin(a)))(.0295 + .006 * v + .0235 * max(v, 0) ** 2.5 + .003 * u * u * v, math.radians(g + u * 37 * (1 - .06 * v) * math.sqrt(max(.05, 1 - (.94 * max(v, 0)) ** 4.2))), y0 + .002 + .07 * math.sin(1.38 * v) / math.sin(1.38) - .009 * u * u * v))(vv(v)); cb = (0, y0 + .12, zb)
+        lamina(o, f, 5, 5, .0046, lambda cara, j: "brasa" if j == 4 else "quitina" if cara and j < 3 else "quemado", c=cb, filo=.6); cresta(o, f, tira((0, .02), (0, .74), 4), [.0032, .0024, .0008], "bronce", (1,), cb)
+    # la pavesa: un zarcillo que salta el collar, baja a la boca y sostiene en alto la gota encendida, a la vista del que tira
+    yp = .7165; rama(o, [(0, .585, .107), (0, .626, .1225), (0, .666, .1275), (0, .7, .1185), (0, yp, .1205)], [.0064, .0054, .0044, .0036, .0034], "raiz", 7, 7); o.torno((0, yp, .1235), [(.0028, -.0045), (.0062, -.002), (.0082, .0022), (.0074, .0032), (.0055, .001)], "bronce", "z", 8, tapas=False)
+    o.torno((0, yp, .1235), [(.0052, .0), (.0078, .0042), (.008, .0078), (.006, .0122), (.0028, .0168), (.0004, .0198)], "luz", "z", 8, tapas=False)
+    for s in DOS: rama(o, [(s * .018, .592, .0985), (s * .015, .626, .114), (s * .003, .656, .125)], [.0036, .003, .0018], "raiz", 5, 3)
     for s in DOS: rama(o, [(s * .017, .392, .1), (s * .0215, .394, .117), (s * .0165, .398, .131)], [.0038, .0032, .0012], "bronce", 5, 2)      # guion: dos cuernitos que dejan libre el centro
     vaina(T.en("arma", "mochila"))
 
@@ -179,24 +220,27 @@ def vaina(o):
     """La vaina de semilla de la espalda. Origen en el contacto con la espalda; crece hacia -Y."""
     c = -.112; P = [(-.2, 0, c, .014, .012), (-.18, 0, c, .046, .036), (-.13, 0, c, .084, .058), (-.05, 0, c, .104, .07), (.04, 0, c, .098, .067), (.115, 0, c, .074, .053), (.165, 0, c, .044, .034), (.19, 0, c, .018, .016)]; ce = (0, c, 0)
     I = lambda z: [float(np.interp(z, [p[0] for p in P], [p[k] for p in P])) for k in (3, 4)]; Q = []
-    for z in np.linspace(-.17, .165, 10): a, b = I(z); q = .955 * (1 + .045 * math.cos((z + .17) / .335 * math.pi * 6 + math.pi)); Q.append((z, 0, c, a * q, b * q))
-    piel(o, Q, "ambar", 12, 2.1); fq = lambda g, z: (lambda q: (q[0], q[2], q[1]))(en_piel([(z_, x, y, a, b) for z_, x, y, a, b in Q], z, g, 0, 2.1)); [gota(o, fq, 270 + g, z, 19, .031, "semilla", ce, .0022, 10) for g, z in ((-7, -.082), (8, -.012), (-7, .058), (4, .118))]
+    for z in np.linspace(-.17, .165, 10): a, b = I(z); q = .94 * (1 + .045 * math.cos((z + .17) / .335 * math.pi * 6 + math.pi)); Q.append((z, 0, c, a * q, b * q))
+    piel(o, Q, "ambar", 12, 2.1); fq = lambda g, z: (lambda q: (q[0], q[2], q[1]))(en_piel([(z_, x, y, a, b) for z_, x, y, a, b in Q], z, g, 0, 2.1)); [pepita(o, fq, 270 + g, z, 23, b, ce, .0085) for g, z, b in ((-6, -.083, .034), (6, -.012, .036), (-6, .058, .034), (3, .117, .026))]
     # dos valvas que dejan una hendija: por ahí se ve bajar la savia
     pt = lambda z, g, d: (lambda a, b, w: ((a + d) * math.cos(w), c + (b + d) * math.sin(w), z))(*I(z), math.radians(g)); ab = lambda v: 9 + 31 * math.sin(math.pi * (.04 + .92 * min(1, max(0, v)))) ** .8; f = lambda u, v: pt(-.19 + .366 * v, 270 + ab(v) + (u + 1) / 2 * (178 - ab(v)), .003 + .004 * math.sin(math.pi * v))
-    lamina(o, f, 6, 6, .007, "quitina", DOS, c=ce, v=(.04, .96)); cresta(o, f, tira((-1, .03), (-1, .97), 9), .0062, "bronce", DOS, ce, 1.2)
+    lamina(o, f, 5, 6, .007, "quitina", DOS, c=ce, v=(.04, .96)); cresta(o, f, tira((-1, .03), (-1, .97), 9), .0062, "bronce", DOS, ce, 1.2)
     for a, b in ((.1, .3), (.3, .52), (.5, .7), (.68, .84)): cresta(o, f, [(-1 + 1.5 * t, a + (b - a) * t ** 1.4) for t in np.linspace(0, 1, 5)], [.004, .0032, .0016], "bronce", DOS, ce)
     for a, b in ((.2, .4), (.42, .6), (.62, .77)): cresta(o, f, [(-.92 + 1.1 * t, a + (b - a) * t ** 1.4) for t in np.linspace(0, 1, 4)], [.0024, .0012], "savia", DOS, ce)
     fs = lambda t, z: pt(z + .007 * math.cos(math.pi * t), 270 + t * (ab((z + .19) / .366) + 3), .0045 + .003 * (1 - t * t)); [cresta(o, fs, tira((-1, z), (1, z), 6), .0036, "tendon", (1,), ce, .9) for z in (-.117, -.047, .023, .09)]      # costuras de tendón que cruzan la hendija
     # cuenco y tallo de corteza con púas, hojas nuevas arriba
     piel(o, [(-.212, 0, c, .02, .018), (-.196, 0, c, .044, .036), (-.165, 0, c, .066, .05), (-.142, 0, c, .084, .062), (-.136, 0, c, .08, .058)], "corteza", 12, 2.1); piel(o, [(.142, 0, c, .066, .05), (.15, 0, c, .068, .052), (.178, 0, c, .042, .036), (.196, 0, c, .024, .022)], "corteza", 12, 2.1); rama(o, [(0, c, .185), (.004, c - .004, .212), (.018, c - .008, .236)], [.02, .0135, .0095], "corteza", 7, 4); o.torno((0, c, .197), [(.021, -.005), (.0255, -.003), (.0255, .003), (.021, .005)], "bronce", "z", 12, tapas=False)
-    for z, g in ((-.17, 238), (-.158, 300), (-.175, 330), (-.16, 205), (-.186, 268), (.158, 225), (.162, 315), (.156, 268)): p = V(pt(z, g, .004)); espina(o, p, (math.cos(math.radians(g)), math.sin(math.radians(g)), -.15), .018, .0072)
+    for z, g in ((-.17, 238), (-.158, 300), (-.16, 205), (-.186, 268), (.158, 225), (.162, 315)): p = V(pt(z, g, .004)); espina(o, p, (math.cos(math.radians(g)), math.sin(math.radians(g)), -.15), .018, .0072)
     for d, l in (((.6, -.5, .5), .062), ((-.75, -.35, .45), .05)): d = V(d) / np.linalg.norm(d); s = np.cross(d, [0, 0, 1.]); s /= np.linalg.norm(s); b = V([.006, c - .006, .214]); lamina(o, lambda u, v: b + d * l * v + s * u * l * .3 * math.sin(math.pi * (.06 + .9 * v)) + V([0, 0, .012 * math.sin(math.pi * v) - .006 * abs(u)]), 2, 3, .0022, "verde")
     # armazón de raíces contra la espalda, almohadillas y correas
     for s in DOS: rama(o, [(s * .05, -.03, .185), (s * .082, -.022, .1), (s * .072, -.02, -.02), (s * .086, -.022, -.13), (s * .05, -.034, -.195)], [.01, .0115, .0105, .0115, .01], "raiz", 5, 8); piel(o, [(-.13, s * .066, -.009, .021, .007), (-.12, s * .066, -.009, .028, .0095), (.13, s * .066, -.009, .028, .0095), (.14, s * .066, -.009, .021, .007)], "goma", 8, 3.)
     for z, w in ((.1, .076), (-.1, .08)): rama(o, [(-w, -.026, z), (0, -.052, z + .006), (w, -.026, z)], [.0085, .0105, .0085], "raiz", 5, 3)
-    for s in DOS: o.caja((s * .072, -.004, .176), (.036, .008, .03), "corteza"); o.caja((s * .072, -.0085, .162), (.042, .006, .008), "bronce"); o.caja((s * .078, -.004, -.158), (.03, .008, .026), "corteza")
-    o.torno((0, c, -.212), [(.012, -.016), (.0185, -.012), (.0205, 0), (.0185, .006)], "bronce", "z", 12); tendon(o, [(0, c, -.222), (.03, c + .004, -.244), (.085, c + .024, -.238), (.128, c + .058, -.19), (.142, c + .09, -.128)], .0118, 1.2)
-    laurel(o, f, -.42, .5, .0215, "laurel", DOS, ce, 6, .002)
+    for s in DOS:               # correas de cuero que abrazan cada raíz y bajan hasta la almohadilla, con su hebilla
+        for z, x, k in ((.158, .0635, 1), (-.151, .082, -1)): tejer(o, [[(s * x + d * .0135, a, z + k * b) for a, b in ((-.0008, -.03), (-.0008, .012), (-.007, .018), (-.0405, .016), (-.0405, -.016), (-.015, -.0165), (-.0145, -.03))] for d in DOS], "cuero"); o.caja((s * x, -.0405, z), (.032, .005, .016), "bronce")
+    o.torno((0, c, -.212), [(.012, -.016), (.0185, -.012), (.0205, 0), (.0185, .006)], "bronce", "z", 12)
+    # la manguera sale del cuello de la vaina y queda abrochada a la raíz de la derecha, con la boca que va al arma
+    M = [(0, c, -.222), (.014, c + .002, -.243), (.052, c + .016, -.249), (.092, c + .04, -.226), (.108, c + .064, -.186), (.109, c + .074, -.15)]; tendon(o, M, .0112); acople(o, (.109, c + .075, -.139), .0122, "z", 1); o.caja((.098, -.03, -.144), (.03, .012, .012), "bronce")
+    laurel(o, f, -.42, .5, .0215, "laurel", DOS, ce, 5, .002)
 
 
 # -- Torito --------------------------------------------------------------------------------------------------

@@ -12,10 +12,10 @@ export default {
   dron: {
     movil: {
       helice: { en: [[-0.15, 0.024, 0.145], [0.15, 0.024, 0.145]] },         // gira sobre Y del juego (Z de Python); mejor cada una para su lado
-      ojo: { en: [[0, 0, -0.088]] },                  // la bola del umbo: gira en X y en Y, hasta unos 25 grados
+      ojo: { en: [[0, 0, -0.098]] },                  // la bola del umbo: gira en X y en Y; mirando abajo a un radián la lente todavía asoma del brocal
     },
-    ojo: [0, 0, -0.14],
+    ojo: [0, 0, -0.15],
     boca: [0, -0.142, -0.14],                         // el cañito bajo el umbo
-    luz: [[-0.267, 0.425, 0.03], [0.267, 0.425, 0.03]],
+    luz: [[-0.329, 0.395, 0.083], [0.329, 0.395, 0.083]],           // en los faroles del canto: se ven de frente y de atrás
   },
 };

@@ -4,7 +4,7 @@ export default {
     plantilla: 'fusil',
     boca: [0, 0.075, -1.0],                                              // la punta de la espada
     ojo: [0, 0.2],
-    hip: [0.15, -0.235, -0.31], hipRot: [0.09, 0.27, -0.3],               // pose sugerida: cruzada y con la punta arriba, para que se vea la espada
+    hip: [0.3, -0.26, -0.42], hipRot: [0.2, 0.65, -0.35],                 // pose sugerida: cruzada delante del pecho, con la espada entera a la vista
     movil: {
       cadena: { en: [[0, 0.075, -0.4]] },                                // origen en el piñón: tiembla unos milímetros en Z del juego (a lo largo)
     },

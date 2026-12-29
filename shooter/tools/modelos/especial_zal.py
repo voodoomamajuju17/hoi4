@@ -11,18 +11,19 @@ from armas import prisma, en_piel, antih
 from nas_yanakuna import caja, torno, disco, lienzo
 from zal_obreros import engranaje
 from armas_zal import MATS as M0, sello
-from especial_hsn import red, remache, curva, arco_gatillo, uña, aleta, en_ala, prisma_z
+from especial_hsn import red, remache, curva, arco_gatillo, uña, aleta, en_ala, prisma_z, pinta, forrada
 
 MATS = {k: dict(v) for k, v in M0.items()}
 MATS.update(
     fresno=dict(c=(168, 108, 56), c2=(142, 86, 42), cm=.22, cu=.5, cb=.05, r=.3, me=0., g=.45, s=.8, ba=0., fi=(216, 172, 116)),          # barnizado, como el fusil Arco Largo
     veta=dict(c=(112, 68, 34), r=.34, me=0., g=0., s=.5, ba=0., pin=True), veta2=dict(c=(204, 152, 92), r=.32, me=0., g=0., s=.5, ba=0., pin=True),
-    elastico=dict(c=(37, 38, 40), c2=(28, 29, 31), cm=.5, cu=.5, cb=.1, r=.36, me=.7, g=.55, s=.7, ba=0., fi=(116, 116, 112)),            # hoja de vagón: negra, con el canto pelado
+    elastico=dict(c=(58, 61, 66), c2=(47, 49, 54), cm=.5, cu=.5, cb=.1, r=.36, me=.7, g=.7, s=.5, ba=0., fi=(150, 150, 146)), canto=dict(c=(164, 164, 158), c2=(138, 136, 130), cm=.6, cu=.5, cb=.1, r=.34, me=.8, g=.3, s=.4, ba=0.),            # hoja de vagón: negra, con el canto pelado
     clavo=dict(c=(98, 90, 83), c2=(122, 70, 44), cm=.8, cu=.42, cb=.18, r=.5, me=.7, g=.8, s=.8, ba=0., fi=(178, 170, 158)),
     crema=dict(c=(214, 200, 166), c2=(196, 180, 146), cm=.6, cu=.5, cb=.15, r=.7, me=0., g=.35, s=.8, ba=0., fi=(236, 226, 200)),
     seto=dict(c=(42, 82, 54), c2=(33, 67, 45), cm=.5, cu=.5, cb=.12, r=.44, me=.2, g=.7, s=.85, ba=0., pan=2.2, pl=.3, fi=(150, 152, 126)),
     naranja=dict(c=(222, 108, 30), c2=(200, 88, 24), cm=.6, cu=.5, cb=.15, r=.46, me=.05, g=.5, s=.7, ba=0., fi=(240, 182, 122)),
     pico_n=dict(c=(28, 27, 27), r=.42, me=.1, g=.5, s=.6, ba=0., fi=(120, 112, 100)),
+    lente=dict(c=(34, 62, 66), r=.1, me=.2, g=0., s=0., ba=0., pin=True), reflejo=dict(c=(214, 226, 222), r=.2, g=0., s=0., ba=0., pin=True),
     lana=dict(c=(34, 70, 52), c2=(27, 57, 43), cm=.3, cu=.5, cb=.1, r=.96, me=0., g=.15, s=.8, ba=0., fi=(70, 104, 84)))
 MATS["laton"].update(r=.26, g=.4)
 DEL_DRON = ("seto", "crema", "naranja", "pico_n", "laton", "hierro", "acero", "madera", "rojo", "vidrio", "negro", "lona", "k_blanco", "k_rojo", "cuero", "cuero2")
@@ -62,7 +63,7 @@ def lamina(o, F, t0, t1, n, d0, g, h, m, c=.0011):
     for t in T:
         p, a = V(F(t)), V(F(t + .01)) - V(F(t - .01)); a /= np.linalg.norm(a); N = V((-a[1], a[0])); H = h(t)
         for d, z in ((0, -H + c), (c, -H), (g - c, -H), (g, -H + c), (g, H - c), (g - c, H), (c, H), (0, H - c)): q = p + N * (d0 + d); v.append((q[0], q[1], z))
-    cerrar(o, v, [(i * 8 + j, i * 8 + (j + 1) % 8, i * 8 + 8 + (j + 1) % 8, i * 8 + 8 + j) for i in range(n) for j in range(8)] + [tuple(range(7, -1, -1)), tuple(n * 8 + j for j in range(8))], m)
+    pinta(o, v, [((i * 8 + j, i * 8 + (j + 1) % 8, i * 8 + 8 + (j + 1) % 8, i * 8 + 8 + j), "canto" if j in (1, 5) else m) for i in range(n) for j in range(8)] + [(tuple(range(7, -1, -1)), m), (tuple(n * 8 + j for j in range(8)), "canto")])
 
 
 def rueda(o, x0, x1, r0, r1, n, m, sesgo=.0):
@@ -89,11 +90,11 @@ def fuste(o):
     piel(o, CAJA, "fresno", 18, 2.7, "y"); piel(o, MANO, "fresno", 16, 2.2, "y"); R = np.random.RandomState(7)
     for s in (0, 180):
         for i in range(12): a, b = sorted(R.uniform(-.24, .13, 2)); b = max(b, a + .07); vetas(o, CAJA, [(a, min(b, .134), s + R.uniform(-82, 82), R.uniform(-9, 9), R.uniform(1.5, 3.2), "veta" if i % 3 else "veta2")])
-        for i in range(7): a = R.uniform(.152, .29); vetas(o, MANO, [(a, min(a + R.uniform(.06, .16), .37), s + R.uniform(-70, 70), R.uniform(-9, 9), R.uniform(1.8, 3.6), "veta" if i % 3 else "veta2")], 2.2)
+        for i in range(8): a, b = ((.15, .2165), (.3135, .372))[i % 2]; vetas(o, MANO, [(a + R.uniform(0, .012), b - R.uniform(0, .012), s - 70 + 20 * i + R.uniform(-8, 8), R.uniform(-6, 6), R.uniform(1.8, 3.4), "veta" if i % 3 else "veta2")], 2.2)            # ninguna pasa por debajo del cuero
     # flejes de latón y cuero cosido donde va la mano
     aro(o, CAJA, .1385, .0065, .0022, "laton"); aro(o, MANO, .3805, .006, .0026, "laton", 16, 2.2); aro(o, CAJA, -.071, .0045, .0018, "laton"); aro(o, CAJA, -.2325, .006, .0018, "laton")
     [remache(o, en_piel(CAJA, .1385, g, .002), V(en_piel(CAJA, .1385, g, .02)) - V(en_piel(CAJA, .1385, g)), "hierro", .0026, .0018) for g in (8, -28, 172, 208)]
-    aro(o, MANO, .265, .044, .0009, "cuero2", 16, 2.2); [o.tubo([en_piel(MANO, y, g, .0012, 2.2) for g in np.linspace(-20, 200, 9)], .0008, "venda", 3) for y in (.2245, .3055)]
+    aro(o, MANO, .265, .044, .0015, "cuero2", 16, 2.2); [o.tubo([en_piel(MANO, y, g, .0018, 2.2) for g in np.linspace(-20, 200, 9)], .0008, "venda", 3) for y in (.2245, .3055)]
     piel(o, [(-.277, 0, .03, .0142, .0535), (-.273, 0, .03, .0172, .0565), (-.258, 0, .0305, .0178, .0565), (-.254, 0, .031, .0166, .054)], "laton", 16, 3., "y"); [remache(o, (0, -.2768, .03 + k), (0, -1, 0), "hierro", .0034, .002) for k in (.036, -.036)]
     # rayitas de tiza: un palito por blanco, el quinto cruzado
     for s, Y in ((1, (-.143,)), (-1, (-.206, -.176, -.146))):
@@ -134,7 +135,7 @@ def mecanismo(o):
     W = np.linspace(0, 2 * math.pi, 23)[:-1]; o.malla([q(math.cos(a), math.sin(a), 0) for a in W], [tuple(range(22))], "crema"); S = lambda r, a, d: q(r * math.cos(a), r * math.sin(a), d); ini, fin = math.radians(222), math.radians(-42)
     for i in range(6): a, b = (ini + (fin - ini) * (.7 + .05 * k) for k in (i, i + 1)); o.malla([S(.66, a, .0002), S(.66, b, .0002), S(.8, b, .0002), S(.8, a, .0002)], [(0, 1, 2, 3)], "k_rojo")
     for i in range(17): a = ini + (fin - ini) * i / 16; w, r = (.035, .7) if i % 4 == 0 else (.02, .8); o.malla([S(r, a - w, .0004), S(.92, a - w * .8, .0004), S(.92, a + w * .8, .0004), S(r, a + w, .0004)], [(0, 1, 2, 3)], "k_negro")
-    engranaje(o, lambda X, Y, d: q(X * .2, -.42 + Y * .2, d), .0002, .0001, "k_rojo", None, 8); a = ini + (fin - ini) * .16; u, w = V((math.cos(a), math.sin(a))), V((-math.sin(a), math.cos(a))); o.malla([q(*(u * r + w * t), .0012) for r, t in ((-.22, -.05), (.0, -.045), (.78, 0), (.0, .045), (-.22, .05))], [(0, 1, 2, 3, 4)], "negro"); o.cil((0, 0, .0036), .0022, .002, "laton", "z", 8)
+    engranaje(o, lambda X, Y, d: q(X * .2, -.42 + Y * .2, d), .0002, .0001, "k_rojo", None, 8); o.torno((0, 0, 0), [(.0034, .0026), (.003, .0046), (.0018, .0058), (.0002, .006)], "laton", "z", 10, tapas=False)      # solo el botón: la aguja la mueve el juego
     o.volver()
 
 
@@ -142,13 +143,18 @@ def miras(o):
     """Aro atrás y perla adelante, parada sobre el puente que no deja saltar el clavo; el anteojo va corrido a la derecha, que por arriba se carga."""
     prisma(o, [(-.013, .114), (.017, .114), (.0045, .121), (.003, MIRA - .0085), (-.0005, MIRA - .0085), (-.0045, .121)], .0052, "laton", .001); tor(o, (0, .0012, MIRA), .0092, .0016, "laton", "y", 16, 4)
     y = .3705; A = [(-.0165, .101), (-.0165, .127), (-.0105, .1345), (.0105, .1345), (.0165, .127), (.0165, .101)]; extr(o, A + [(.0125, .101), (.0125, .1255), (.0088, .1305), (-.0088, .1305), (-.0125, .1255), (-.0125, .101)], y - .0045, y + .0045, "laton", "y"); prisma(o, [(y - .0045, .134), (y + .0045, .134), (y + .001, MIRA - .001), (y - .001, MIRA - .001)], .0022, "hierro", .0005); o.torno((0, y, MIRA), [(.0002, -.0022), (.0018, -.0012), (.0018, .0012), (.0002, .0022)], "laton", "z", 8)
-    x, z = .0405, .1475; torno(o, (x, 0, z), [(.0092, -.052), (.0138, -.0505), (.0142, -.037), (.0104, -.032), (.0104, -.002), (.0124, .0), (.0124, .005), (.0116, .007), (.0116, .073), (.0182, .098), (.0192, .101), (.0192, .118), (.0178, .121), (.016, .121), (.016, .112)], "laton", "y", 16)
-    o.torno((x, .1125, z), [(.0165, 0), (.009, .0022), (.00002, .003)], "vidrio", "y", 14, tapas=False); torno(o, (x, -.0508, z), [(.0098, 0), (.00002, -.0016)], "vidrio", "y", 12)
-    aro(o, [(.0, x, z, .0116, .0116), (.08, x, z, .0116, .0116)], .04, .0215, .0014, "cuero", 16, 2.); [o.tubo([(x + math.cos(a) * .0132, t, z + math.sin(a) * .0132) for a in np.linspace(.3, 2.9, 7)], .0007, "venda", 3) for t in (.0215, .0585)[:1]]
-    for t in (.0125, .0665): torno(o, (x, t, z), [(.0112, -.0045), (.0148, -.0035), (.0148, .0035), (.0112, .0045)], "hierro", "y", 14); prisma_yz = [(x - .0085, z - .0065), (x + .0065, z - .0125), (.0255, .0985), (.0175, .088), (.0175, .1005)]; extr(o, prisma_yz, t - .0038, t + .0038, "hierro", "y"); remache(o, (x + .0148, t, z), (1, 0, 0), "laton", .0028, .002)
-    # tapas de cuero: la de adelante abierta de costado, la de atrás colgando de su tira
-    o.mover(mat(rot("z", 72), (x + .0205, .1205, z))); torno(o, (.0195, 0, 0), [(.0195, -.0005), (.0205, .0015), (.0205, .0075), (.0188, .0078), (.0186, .0007)], "cuero", "y", 14); [o.malla([(.0195 + .0195 * math.cos(a), h, .0195 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 15)[:-1]], [tuple(range(14))[::k]], m) for h, k, m in ((-.0005, 1, "cuero"), (.0008, -1, "cuero2"))]; caja(o, (-.001, .001, 0), (.007, .004, .009), "cuero2", .001); o.volver()
-    o.mover(mat(rot("x", 22), (x + .003, -.047, z - .0165))); lienzo(o, lambda u, w, d: V(((u - .5) * .0065, -.001 + d, .004 - .02 * w)), "cuero2", 1, 1, .0016); o.torno((0, 0, -.0305), [(.00002, -.003), (.0142, -.0026), (.0152, -.001), (.0152, .0048), (.0138, .005), (.0136, .0007)], "cuero", "y", 14, tapas=False); o.malla([(.0138 * math.cos(a), .0008, -.0305 + .0138 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 15)[:-1]], [tuple(range(13, -1, -1))], "cuero2"); o.volver()
+    x, y, z = .0405, .046, .1475; torno(o, (x, y, z), [(.0092, -.052), (.0138, -.0505), (.0142, -.037), (.0104, -.032), (.0104, -.002), (.0124, .0), (.0124, .005), (.0116, .007), (.0116, .073), (.0182, .098), (.0192, .101), (.0192, .118), (.0178, .121), (.016, .121), (.016, .112)], "laton", "y", 16)
+    o.torno((x, y + .1125, z), [(.0165, 0), (.009, .0022), (.00002, .003)], "vidrio", "y", 14, tapas=False)
+    c = lambda r, d, n=12, a=0., b=2 * math.pi: [(x + math.cos(w) * r, y - .0503 - d, z + math.sin(w) * r) for w in np.linspace(a, b, n + 1)[:n + (b < 6)]]; o.malla(c(.0099, 0.), [tuple(range(12))], "vidrio"); o.malla(c(.0074, .0002), [tuple(range(12))], "lente"); o.malla(c(.0082, .0004, 4, 1.9, 3.1) + c(.0066, .0004, 4, 1.9, 3.1)[::-1], [tuple(range(10))], "reflejo")
+    aro(o, [(.0, x, z, .0116, .0116), (.2, x, z, .0116, .0116)], y + .04, .0215, .0014, "cuero", 16, 2.); o.tubo([(x + math.cos(a) * .0132, y + .0215, z + math.sin(a) * .0132) for a in np.linspace(.3, 2.9, 7)], .0007, "venda", 3)
+    for t in (y + .0125, y + .0665): torno(o, (x, t, z), [(.0112, -.0045), (.0148, -.0035), (.0148, .0035), (.0112, .0045)], "hierro", "y", 14); remache(o, (x + .0148, t, z), (1, 0, 0), "laton", .0028, .002)
+    o.mover(mat(rot("y", 23), (.0215, y, .0935))); extr(o, [(.0075, -.004), (.0175, -.004), (.021, .0235), (.058, .0235), (.0615, -.004), (.0715, -.004), (.0715, .046), (.0075, .046)], -.0036, .0036, "hierro"); o.volver()
+    # tapas de cuero cosido con su botón: la de adelante abierta de costado, la de atrás doblada para adelante contra la panza del tubo
+    def tapa(R):
+        torno(o, (R, 0, 0), [(R, -.0005), (R + .001, .0015), (R + .001, .0075), (R - .0007, .0078), (R - .0009, .0007)], "cuero", "y", 14); [o.malla([(R + R * math.cos(a), h, R * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 15)[:-1]], [tuple(range(14))[::k]], m) for h, k, m in ((-.0005, 1, "cuero"), (.0008, -1, "lana"))]
+        for a in np.linspace(0, 2 * math.pi, 13)[:-1]: o.malla([(R + r * R * math.cos(a + t), -.0008, r * R * math.sin(a + t)) for r, t in ((.8, 0), (.87, 0), (.87, .3), (.8, .3))], [(0, 1, 2, 3)][::1], "k_blanco")
+        remache(o, (R, -.0005, 0), (0, -1, 0), "laton", .0034, .002, 7); caja(o, (-.001, .001, 0), (.007, .004, .009), "cuero2", .001)
+    o.mover(mat(rot("z", 72), (x + .0205, y + .1205, z))); tapa(.0195); o.volver(); o.mover(mat(V([[0, 0, 1.], [1., 0, 0], [0, 1., 0]]), (x, y - .046, z - .0168))); tapa(.0142); o.volver()
 
 
 PROA = V((0, .4075, .098))                                                 # donde muerde el elástico
@@ -211,18 +217,26 @@ def arma(T):
 
 
 # -- Frailecillo ----------------------------------------------------------------------------------------------------
-BARRIL = [(-.262, 0, .02, .026, .026), (-.24, 0, .018, .042, .042), (-.19, 0, .012, .068, .068), (-.12, 0, .005, .092, .094), (-.04, 0, 0, .106, .11), (.03, 0, 0, .107, .111), (.09, 0, .004, .1, .102), (.135, 0, .012, .089, .089)]
+BARRIL = [(-.262, 0, .02, .026, .026), (-.24, 0, .018, .042, .042), (-.19, 0, .012, .068, .068), (-.15, 0, .008, .0817, .0829), (-.12, 0, .005, .092, .094), (-.04, 0, 0, .106, .11), (.03, 0, 0, .107, .111), (.09, 0, .004, .1, .102), (.135, 0, .012, .089, .089)]
 CARA = [(.132, 0, .012, .088, .088), (.165, 0, .02, .083, .081), (.198, 0, .022, .071, .07), (.22, 0, .02, .054, .056), (.23, 0, .018, .04, .044)]
+AROS = {-.13: "d_hierro", -.045: "d_laton", .06: "d_hierro", .134: "d_laton"}      # los del barril
 PICO = [(.218, 0, .014, .036, .053), (.242, 0, .0135, .0335, .053), (.268, 0, .008, .028, .047), (.296, 0, -.003, .02, .036), (.32, 0, -.017, .0115, .022), (.338, 0, -.032, .0035, .008)]
 en = lambda S, y, g, d=0., e=2.1: V(en_piel(S, y, g, d, e))
+def cupula(o, L, h, k=12):
+    """Casquete de anillos (radio, z, material del tramo que arranca ahí) cerrado en punta a la altura h, todo en una malla."""
+    W = [2 * math.pi * i / k for i in range(k)]; v = [(r * math.cos(w), r * math.sin(w), z) for r, z, _ in L for w in W] + [(0, 0, h)]; n = len(L); pinta(o, v, [((j * k + i, j * k + (i + 1) % k, j * k + k + (i + 1) % k, j * k + k + i), L[j][2]) for j in range(n - 1) for i in range(k)] + [((n * k - k + i, n * k - k + (i + 1) % k, n * k), L[-1][2]) for i in range(k)], (0, 0, 1.))
+
+
 def corta(S, a, b): Y = [a] + [q[0] for q in S if a + .002 < q[0] < b - .002] + [b]; return [(y, *(float(np.interp(y, [q[0] for q in S], [q[k] for q in S])) for k in range(1, 5))) for y in Y]
 
 
 def pajaro(o):
-    piel(o, BARRIL, "d_seto", 18, 2.1, "y"); piel(o, CARA, "d_crema", 18, 2.1, "y")
-    forro(o, BARRIL, (-.15, -.12, -.04, .03, .09, .132), 236, 304, .002, "d_crema", 5, 2.1); forro(o, CARA, (.134, .165, .198, .218), 52, 128, .0018, "d_seto", 7, 2.1)      # pechera y capucha
-    for y in (-.13, -.045, .06, .134):                                      # los aros del barril
-        aro(o, BARRIL, y, .0062, .0046, "d_laton" if y in (-.045, .134) else "d_hierro", 18, 2.1); [remache(o, en(BARRIL, y, g, .0038), en(BARRIL, y, g, .02) - en(BARRIL, y, g), "d_laton" if y not in (-.045, .134) else "d_hierro", .0052, .0034, 4) for g in (30, 62, 118, 150, 210, 330)]
+    # barril y cabeza son una sola chapa: los aros van repujados y la pechera y la capucha, pintadas; así de lejos nada se astilla ni se despega
+    S = BARRIL[:-1] + CARA; I = lambda y, d=0.: (y, *(float(np.interp(y, [q[0] for q in S], [q[k] for q in S])) + (d if k > 2 else 0) for k in range(1, 5))); w, h = .0062, .0046
+    OJO = (.1445, .2075); Q = sorted([I(y) for y in {q[0] for q in S} | {*OJO} if min(abs(y - t) for t in AROS) > w + .002] + [I(y + k * w, h * (abs(k) < 1)) for y in AROS for k in (-1, -.72, .72, 1)]); Y = [(a[0] + b[0]) / 2 for a, b in zip(Q, Q[1:])]
+    def color(j, i): y = Y[j]; a = [m for t, m in AROS.items() if abs(y - t) < w]; return a[0] if a else ("d_crema" if 7 < i < 11 and y > -.15 else "d_seto") if y < .134 else "d_seto" if i < 3 and y < .219 else "d_pico_n" if i in (4, 14) and OJO[0] < y < OJO[1] else "d_crema"            # la raya negra del ojo, que es lo que se ve desde lejos
+    forrada(o, Q, [52, 77.3, 102.7, 128, 149.6, 171.2, 192.8, 214.4, 236, 258.7, 281.3, 304, 325.6, 347.2, 368.8, 390.4], color, 2.1, ("d_seto", "d_crema"))
+    [remache(o, en(BARRIL, y, g, .0038), en(BARRIL, y, g, .02) - en(BARRIL, y, g), "d_laton" if m == "d_hierro" else "d_hierro", .0052, .0034, 4) for y, m in AROS.items() for g in (30, 62, 118, 150, 210, 330)]
     # el pico, a rayas naranjas y negras, con su ribete y la boca marcada
     for a, b, m in ((.218, .243, "d_naranja"), (.243, .2535, "d_pico_n"), (.2535, .275, "d_naranja"), (.275, .285, "d_pico_n"), (.285, .338, "d_naranja")): piel(o, corta(PICO, a, b), m, 12, 1.8, "y", tapas=b > .33)
     aro(o, PICO, .2215, .0045, .0036, "d_laton", 12, 1.8)
@@ -230,14 +244,14 @@ def pajaro(o):
         L = [(.226, 2), (.25, 0), (.28, -4), (.306, -10)]; g = lambda a: a if s > 0 else 180 - a; red(o, [[en(PICO, y, g(a - 2.2), .0007, 1.8), en(PICO, y, g(a + 2.2), .0007, 1.8)] for y, a in L], "d_negro", (s, 0, 0)); red(o, [[en(PICO, y, g(a), .0007, 1.8) for a in (24, 34)] for y in (.2275, .238)], "d_negro", (s, 0, 0))
         # ojo redondo de vidrio, con aro de latón y la ceja triste del frailecillo
         p, n = en(CARA, .176, g(16), 0.), en(CARA, .176, g(16), .02) - en(CARA, .176, g(16)); n /= np.linalg.norm(n); u = np.cross([0, 0, 1.], n); u /= np.linalg.norm(u); o.mover(mat(V([u, np.cross(n, u), n]).T, p))
-        torno(o, (0, 0, 0), [(.0275, -.017), (.0275, .003), (.0245, .0052)], "d_rojo", "z", 13); torno(o, (0, 0, 0), [(.0245, .004), (.0225, .0098), (.0185, .0106), (.0175, .008)], "d_laton", "z", 13); torno(o, (0, 0, 0), [(.018, .0075), (.0125, .0118), (.0005, .0142)], "d_vidrio", "z", 13)
+        cupula(o, [(.0275, -.012, "d_rojo"), (.0275, .0035, "d_rojo"), (.0243, .0066, "d_laton"), (.0225, .0103, "d_laton"), (.0182, .0106, "d_laton"), (.0172, .0082, "d_vidrio"), (.0118, .0122, "d_vidrio")], .0142); q = lambda r, a: (r * math.cos(a), r * math.sin(a), .0136 - r * .05); a0 = math.atan2(n @ np.cross(n, u) + .9, .5 if s > 0 else -.5); o.malla([q(.0062 + .0024 * math.cos(w), a0 + .28 * math.sin(w)) for w in np.linspace(0, 2 * math.pi, 7)[:-1]], [tuple(range(6))], "d_k_blanco")
         d = 1 if u @ V((0, 1., 0)) < 0 else -1; o.malla([(d * .029, .005, .0002), (d * .0545, -.007, -.0135), (d * .028, -.007, .0002)][::d], [(0, 1, 2)], "d_pico_n"); o.volver()
         # hombro: la bisagra del ala; al costado, la rueda dentada de la fábrica
         x, y, z = HOMBRO[0] * s, HOMBRO[1], HOMBRO[2]; o.torno((x, y, z), [(.0105, -.05), (.0135, -.046), (.0135, .046), (.0105, .05)], "d_hierro", "y", 12); [torno(o, (x, y + k, z), [(.0134, -.005), (.0162, -.0038), (.0162, .0038), (.0134, .005)], "d_laton", "y", 12) for k in (-.028, .028)]
         engranaje(o, lambda X, Y, d, s=s: en(BARRIL, -.088 + s * X * .026, g(-18 + Y * 15), .0008 + d), 0., .0003, "d_k_blanco", None, 7)
-        # patas de lata, recogidas contra la panza
-        a = V((s * .04, -.055, -.098)); b = a + V((s * .006, -.024, -.028)); o.tubo([a, b], .0055, "d_naranja", 7); remache(o, a + V((0, .002, -.004)), (0, .2, -1), "d_laton", .011, .004, 8)
-        o.mover(mat(rot("x", 14) @ rot("z", -s * 8), b)); prisma_z(o, [(-.006, .006), (.006, .006), (.012, -.016), (.025, -.047), (.0135, -.04), (0, -.054), (-.0135, -.04), (-.025, -.047), (-.012, -.016)], .0055, "d_naranja", .0012); o.volver()
+        # patas de lata recogidas contra la panza, con la forma de ella
+        a = V((s * .037, -.05, -.1005)); o.tubo([a + V((0, 0, .008)), a + V((s * .001, -.008, -.0085))], .0068, "d_naranja", 7); remache(o, a + V((0, .002, -.003)), (0, .3, -1), "d_laton", .0108, .004, 8)
+        o.mover(mat(rot("y", -s * 17) @ rot("x", 9) @ rot("z", -s * 9), a + V((s * .002, -.012, -.0092)))); prisma_z(o, [(-.0065, .012), (.0065, .012), (.013, -.014), (.0265, -.047), (.014, -.041), (0, -.056), (-.014, -.041), (-.0265, -.047), (-.013, -.014)], .0062, "d_naranja", .0012); o.volver()
         # estabilizador
         o.mover(mat(np.diag([s, 1., 1.]))); prisma_z(o, [(.02, -.165), (.075, -.185), (.106, -.205), (.108, -.222), (.085, -.232), (.02, -.234)], .0075, "d_seto", .0016, .02); prisma_z(o, [(.088, -.19), (.1075, -.2035), (.1098, -.223), (.09, -.2325)], .0088, "d_crema", .0012, .02); o.volver()
     prisma(o, [(-.15, .07), (-.17, .112), (-.196, .138), (-.226, .142), (-.236, .125), (-.234, .05)], .0075, "d_seto", .0016); prisma(o, [(-.1835, .1225), (-.196, .1395), (-.2265, .1435), (-.2375, .1255), (-.2365, .1125)], .009, "d_crema", .0012)
@@ -251,12 +265,11 @@ def pajaro(o):
 
 
 HOMBRO, HELICE = V((.1005, .022, .034)), V((0, -.279, .02))
-ALA = [(.004, .046, -.05, .0095), (.05, .056, -.066, .009), (.105, .057, -.074, .008), (.155, .044, -.07, .0066), (.19, .022, -.056, .005), (.209, -.004, -.036, .0032)]
+ALA = [(.004, .046, -.05, .0095), (.05, .056, -.066, .009), (.105, .057, -.074, .008), (.155, .044, -.07, .0066), (.177, .0302, -.0612, .0056), (.19, .022, -.056, .005), (.209, -.004, -.036, .0032)]
 def ala(o):
     """La derecha, origen en el hombro: lona cosida sobre costillas de madera, corta y redonda. Aletea en Y."""
-    aleta(o, ALA, "d_lona", "d_lona", .05); q = lambda x, u, d: en_ala(x, u, d, ALA); o.torno((.006, 0, 0), [(.0095, -.0215), (.0118, -.019), (.0118, .019), (.0095, .0215)], "d_laton", "y", 12)
+    aleta(o, ALA, "", "", .05, lambda i, j, c: "d_rojo" if i > 3 else "d_seto" if j < 2 else "d_lona"); q = lambda x, u, d: en_ala(x, u, d, ALA); o.torno((.006, 0, 0), [(.0095, -.0215), (.0118, -.019), (.0118, .019), (.0095, .0215)], "d_laton", "y", 12)
     for d in (.0011, -.0011):
-        U = (0., .06, .2) if d > 0 else (0., .06, .14); red(o, [[q(x, u, d) for u in U] for x in (.012, .05, .105, .155, .19, .206)], "d_seto", (0, 0, d)); red(o, [[q(x, u, d) for u in (.0 if x < .2 else .06, .2, .42, .7, .985)] for x in (.177, .19, .2065)], "d_rojo", (0, 0, d))
         c = lambda r, d=d: [q(.108 + r * math.cos(a), .5 + r * math.sin(a) / .128, d * (1.3 + (.9 if r < .03 else 0) + (.9 if r < .015 else 0))) for a in np.linspace(0, 2 * math.pi, 17)[:-1]]
         for r, m in ((.0355, "d_k_rojo"), (.0245, "d_k_blanco"), (.0125, "d_k_rojo")): o.malla(c(r), [tuple(range(16))[::-1 if d > 0 else 1]], m)
         for x in (.035, .062, .152): o.tubo([q(x, u, d * .5) for u in (.2, .42, .7, .97)], .0021, "d_madera", 4)

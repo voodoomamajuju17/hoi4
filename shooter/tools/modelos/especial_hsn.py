@@ -17,10 +17,11 @@ MATS["mar"].update(c=(24, 88, 88), c2=(19, 72, 74), g=.7, pan=2.1, fi=(176, 196,
 MATS.update(
     quilla=dict(c=(132, 50, 34), c2=(108, 40, 28), cm=.6, cu=.5, cb=.12, r=.6, me=.05, g=.75, s=.9, ba=0., fi=(196, 178, 164)),       # la obra viva: antiincrustante gastado
     brea=dict(c=(58, 45, 34), c2=(38, 30, 24), cm=1.6, cu=.5, cb=.1, r=.66, me=0., g=.45, s=.9, ba=0., fi=(122, 100, 74)),             # soga alquitranada
-    cable=dict(c=(134, 138, 138), c2=(94, 99, 102), cm=3.2, cu=.5, cb=.06, r=.36, me=.8, g=.5, s=.8, ba=0., fi=(188, 192, 190)))
+    cable=dict(c=(142, 146, 146), c2=(122, 127, 129), cm=1.1, cu=.5, cb=.2, r=.34, me=.8, g=.3, s=.35, ba=0., fi=(188, 192, 190)), hebra=dict(c=(76, 80, 84), r=.5, me=.5, g=0., s=.3, ba=0., pin=True),
+    luz=dict(c=(48, 214, 200), r=.2, g=0., s=0., ba=0., em=1.))                                                                                                            # turquesa: más clara, prendida se ve blanca
 DEL_DRON = ("blanca", "gris", "mar", "mar2", "oro", "acero", "grafito", "negro", "vidrio", "luz", "marca", "naranja")
 for _k in DEL_DRON: MATS["d_" + _k] = dict(MATS[_k])                       # los mismos colores con menos textura: al dron nunca se lo ve de tan cerca
-MATS["d_blanca"].update(c=(206, 210, 203), c2=(192, 197, 190), pan=2.4); MATS["d_gris"].update(c=(92, 102, 108), c2=(80, 90, 96), pan=2.4); MATS["d_mar"].update(c=(26, 116, 112), c2=(20, 98, 97), pan=2.4)
+MATS["d_blanca"].update(c=(214, 218, 211), c2=(202, 207, 200), pan=2.4); MATS["d_gris"].update(c=(112, 122, 128), c2=(99, 109, 115), pan=2.4); MATS["d_mar"].update(c=(26, 124, 119), c2=(20, 106, 104), pan=2.4)
 Z0 = .085                                                                  # eje del caño
 
 
@@ -30,6 +31,27 @@ def red(o, P, m, hacia):
     P = V(P, float); a, b = P.shape[:2]; v = P.reshape(-1, 3); f = [(j * b + i, j * b + i + 1, j * b + b + i + 1, j * b + b + i) for j in range(a - 1) for i in range(b - 1)]; s = 0.
     for c in f: q = v[list(c)]; s += np.dot(np.cross(q[2] - q[0], q[3] - q[1]), hacia(q.mean(0)) if callable(hacia) else hacia)
     o.malla(v, [c[::-1] for c in f] if (s < 0) != (np.linalg.det(o.pila[-1][:3, :3]) < 0) else f, m)
+
+
+def pinta(o, v, caras, hacia=None):
+    """Una sola malla cerrada con varios colores, `caras` = [(cara, material)]: el dibujo va en la piel, así de lejos no se despega ni deja ver la chapa de abajo. Si es abierta, `hacia` (un vector, o una función del punto) dice para dónde mira."""
+    v = V(v, float); h = hacia if callable(hacia) else lambda p: hacia; s = sum(np.dot(v[c[0]], np.cross(v[c[i]], v[c[i + 1]])) if hacia is None else np.dot(np.cross(v[c[i]] - v[c[0]], v[c[i + 1]] - v[c[0]]), h(v[c[0]])) for c, _ in caras for i in range(1, len(c) - 1)); g = {}; inv = (s < 0) != (np.linalg.det(o.pila[-1][:3, :3]) < 0)
+    for c, m in caras: g.setdefault(m, []).append(c[::-1] if inv else c)
+    for k, (m, F) in enumerate(g.items()): o.malla(v if k == 0 else np.zeros((0, 3)), F if k == 0 else [[i - len(v) for i in c] for c in F], m)              # los otros colores usan los vértices de la primera
+
+
+def forrada(o, secs, A, color, e=2.2, tapas=("", "")):
+    """piel() a lo largo de Y con los ángulos A (grados) a gusto y pintada: color(tramo, gajo) da el material."""
+    n = len(A); v = []; k = 2 / e
+    for y, x, z, a, b in secs: v += [(x + a * math.copysign(abs(c) ** k, c), y, z + b * math.copysign(abs(q) ** k, q)) for c, q in ((math.cos(math.radians(g)), math.sin(math.radians(g))) for g in A)]
+    F = [((j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i), color(j, i)) for j in range(len(secs) - 1) for i in range(n)]
+    pinta(o, v, F + [(q, m) for q, m in ((tuple(range(n - 1, -1, -1)), tapas[0]), (tuple((len(secs) - 1) * n + i for i in range(n)), tapas[1])) if m])
+
+
+def barrido(o, P, m, n=7):
+    """Barra de grueso variable por una curva (y, z, radio) del plano x=0, con el marco fijo en X: no se retuerce."""
+    P = V(P, float); D = np.gradient(P[:, :2], axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; v = [(math.cos(w) * r, y - math.sin(w) * r * d[1], z + math.sin(w) * r * d[0]) for (y, z, r), d in zip(P, D) for w in (2 * math.pi * (k + .5) / n for k in range(n))]; k = len(P)
+    cerrar(o, v, [(i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j) for i in range(k - 1) for j in range(n)] + [tuple(range(n - 1, -1, -1)), tuple((k - 1) * n + j for j in range(n))], m)
 
 
 def remache(o, p, n, m="oro", r=.0032, h=.0022, k=5):
@@ -72,22 +94,18 @@ def uña(o, m, w=.0072): prisma(o, [(.0045, .0045), (-.0048, .0045), (-.0056, -.
 
 
 def en_canio(y0, s, R, esc, g0=0.): return lambda x, y, d: (s * math.cos(math.radians(g0) + y * esc / R) * (R + d), y0 + s * x * esc, Z0 + math.sin(math.radians(g0) + y * esc / R) * (R + d))        # un dibujo de -1 a 1 envuelto en el costado del caño
-def lonja(o, Y, a0, a1, d, m, n, R=None):
-    """Franja pintada gorda sobre el caño, entre dos ángulos."""
-    A = [a0, *np.linspace(a0, a1, n + 1), a1]; D = [-.0006] + [d] * (n + 1) + [-.0006]; red(o, [[((rc(y) + q) * math.cos(math.radians(a)), y, Z0 + (rc(y) + q) * math.sin(math.radians(a))) for a, q in zip(A, D)] for y in Y], m, lambda p: p - V((0, p[1], Z0)))
 RADIO = [(-.1762, .02), (-.176, .036), (-.166, .045), (-.15, .049), (.03, .049), (.05, .0435), (.2, .0405), (.36, .0395)]
 def rc(y): return float(np.interp(y, [a for a, _ in RADIO], [b for _, b in RADIO]))
 
 
 # -- Arpón de Cabrestante ----------------------------------------------------------------------------------------
 def canio(o):
-    o.torno((0, 0, Z0), [(b, a) for a, b in RADIO], "mar", "y", 24, tapas=False); Y = (-.15, .03, .05, .2, .352); lonja(o, Y, 206, 334, .0014, "quilla", 7)       # la obra viva
-    for a0, a1 in ((199.5, 206.5), (333.5, 340.5)): lonja(o, Y, a0, a1, .0017, "blanca", 1)                                                                          # la línea de flotación
+    A = [*np.linspace(-19.5, 199.5, 16), *np.linspace(207, 333, 10)]; forrada(o, [(y, 0, Z0, r, r) for y, r in RADIO], A, lambda j, i: "mar" if i < 15 or j < 3 else "blanca" if i in (15, 25) else "quilla", 2.)      # la obra viva y la línea de flotación
     for y, w, h in ((-.147, .0085, .0042), (-.047, .006, .0038), (.04, .0085, .0066), (.142, .006, .0038), (.244, .006, .0038)):
-        r = rc(y); torno(o, (0, y, Z0), [(r - .001, -w), (r + h, -w * .7), (r + h, w * .7), (r - .001, w)], "oro", "y", 20)
-        for a in (22.5, 67.5, 112.5, 157.5, 202.5, -22.5): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); remache(o, (c * (r + h - .0003), y, Z0 + s * (r + h - .0003)), (c, 0, s), "oro", .0031, .0022)
+        r = rc(y); torno(o, (0, y, Z0), [(r - .001, -w), (r + h, -w * .7), (r + h, w * .7), (r - .001, w)], "oro", "y", 18)
+        for a in (22.5, 67.5, 112.5, 157.5, 202.5, -22.5): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); remache(o, (c * (r + h - .0003), y, Z0 + s * (r + h - .0003)), (c, 0, s), "oro", .0031, .0022, 4)
     # la boca: collar octogonal de a bordo y el labio de latón vuelto; adentro, el ánima
-    o.torno((0, .358, Z0), [(.039, -.013), (.0475, -.013), (.0515, -.008), (.0515, .017), (.0485, .021)], "gris", "y", 8, tapas=False); torno(o, (0, .376, Z0), [(.043, -.002), (.0535, .025), (.057, .035), (.056, .044), (.037, .046), (.0325, .04)], "oro", "y", 24)
+    o.torno((0, .358, Z0), [(.039, -.013), (.0475, -.013), (.0515, -.008), (.0515, .017), (.0485, .021), (.041, .0205)], "gris", "y", 8, tapas=False); torno(o, (0, .376, Z0), [(.043, -.002), (.0495, .025), (.0525, .035), (.0515, .044), (.036, .046), (.0325, .04)], "oro", "y", 24)
     o.torno((0, 0, Z0), [(.0325, .417), (.0325, .345), (.0005, .344)], "negro", "y", 14, tapas=False)
     for a in range(0, 360, 45): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); remache(o, (c * .0475, .3625, Z0 + s * .0475), (c, 0, s), "oro", .0038, .0026)
     # calado pintado en la proa y la gaviota atrás
@@ -122,13 +140,13 @@ def cabrestante(o):
     """Lo fijo del cabrestante: soporte, trinquete, freno y, del otro lado del caño, la caja de engranajes."""
     x, y, z = EJE; prisma(o, [(-.012, .05), (.1, .05), (.098, .08), (.066, .118), (.024, .118), (-.006, .139), (-.028, .139), (-.028, .124), (-.012, .094)], .009, "gris", .002, -.0505); torno(o, (0, y, z), [(.0005, -.1135), (.009, -.1135), (.0115, -.111), (.0115, -.107)], "oro", "x", 14); o.cil((-.084, y, z), .0085, .058, "acero", "x", 10, tapas=False)
     # brazo de afuera, abierto para que el carrete se vea
-    prisma(o, [(y - .012, z - .012), (y + .012, z - .012), (y + .013, z + .01), (y + .006, z + .015), (y - .006, z + .015), (y - .013, z + .01)], .006, "gris", .0016, -.1085); prisma(o, [(y - .0085, z - .01), (y - .0225, .024), (y - .008, .024), (y + .0085, z - .01)], .006, "gris", .0016, -.1085); o.caja((-.0625, y - .0152, .0275), (.097, .018, .008), "gris", b=.002); remache(o, (-.1114, y - .0135, .034), (-1, 0, 0), "oro", .003, .002)
+    prisma(o, [(y - .012, z - .012), (y + .012, z - .012), (y + .013, z + .01), (y + .006, z + .015), (y - .006, z + .015), (y - .013, z + .01)], .006, "gris", .0016, -.1085); prisma(o, [(y - .0085, z - .01), (y - .0225, .024), (y - .008, .024), (y + .0085, z - .01)], .006, "gris", .0016, -.1085); o.caja((-.0625, y - .0152, .0292), (.097, .018, .0115), "gris", b=.002); caja(o, (-.0225, y - .0152, .0385), (.0085, .026, .021), "gris", .002); [remache(o, (-.0264, y - .0152 + q, .0415), (-1, 0, 0), "oro", .0028, .002) for q in (-.0085, .0085)]; remache(o, (-.1114, y - .0135, .034), (-1, 0, 0), "oro", .003, .002)
     prisma(o, [(-.026, .128), (-.012, .124), (.012, .1385), (.0095, .143), (-.008, .1405), (-.026, .137)], .0065, "oro", .0012, -.0575); remache(o, (-.0607, -.0195, .1325), (-1, 0, 0), "acero", .0034, .0024)                                             # la uña del trinquete
     # caja de engranajes del costado derecho
     torno(o, (0, y, Z0), [(.0365, .022), (.0365, .058), (.0335, .0635), (.0215, .066), (.021, .0682), (.0005, .0686)], "blanca", "x", 18); torno(o, (0, y, Z0), [(.036, .044), (.04, .0458), (.04, .0512), (.036, .053)], "oro", "x", 18)
     [remache(o, (.0643, y + math.cos(a) * .028, Z0 + math.sin(a) * .028), (1, 0, .0), "oro", .003, .002) for a in np.linspace(0, 2 * math.pi, 7)[:-1]]; tridente(o, disco((.0688, y, Z0 + .0005), (0, 1, 0), (0, 0, 1), .0165), "marca", .0002)
     # el cable: del carrete, por la guía, adentro del caño
-    trenza(o, curva([(-.0815, y + .004, z + .0495), (-.0795, .1, .1375), (-.073, .152, .128), (-.0645, .19, .1185), (-.052, .222, .1085), (-.034, .25, .1)], 4), .0034, .038); g = V((-.0642, .191, .1183)); tor(o, g, .0084, .0034, "oro", "y", 11, 4); prisma(o, [(.183, .09), (.199, .09), (.195, .1105), (.187, .1105)], .007, "oro", .0012, -.0605); caja(o, (-.0505, .191, .0925), (.026, .022, .008), "oro", .002, rot("y", -12))
+    trenza(o, curva([(-.0815, y + .004, z + .0495), (-.0795, .1, .1375), (-.073, .152, .128), (-.0645, .19, .1185), (-.052, .222, .1085), (-.034, .25, .1)], 4), .0034, .046); g = V((-.0642, .191, .1183)); tor(o, g, .0084, .0034, "oro", "y", 11, 4); prisma(o, [(.183, .09), (.199, .09), (.195, .1105), (.187, .1105)], .007, "oro", .0012, -.0605); caja(o, (-.0505, .191, .0925), (.026, .022, .008), "oro", .002, rot("y", -12))
     o.mover(mat(rot("z", 9) @ rot("y", 24), (-.0398, .2415, .1035))); o.torno((0, 0, 0), [(.0125, -.003), (.0125, .0016), (.0105, .0032), (.0072, .0032), (.0066, .001)], "oro", "x", 14, r=rot("z", 180), tapas=False); o.malla([(-.0012, .0072 * math.cos(a), .0072 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 13)[:-1]], [tuple(range(11, -1, -1))], "negro"); o.volver()
 
 
@@ -150,11 +168,11 @@ def cubierta(o):
 
 OJO = .172
 def arpon(o):
-    """Origen en la cola: .525 de largo. La punta va girada para que las barbas se vean de costado y de arriba."""
+    """Origen en la cola: .525 de largo. La punta va casi parada: de costado se ven las dos barbas y, apuntando, una asoma por arriba del labio."""
     o.torno((0, 0, 0), [(.009, 0), (.009, .32)], "acero", "y", 10, tapas=False); torno(o, (0, 0, 0), [(.0005, -.001), (.0125, .0), (.014, .004), (.014, .017), (.0088, .021)], "oro", "y", 11); tor(o, (0, -.006, 0), .009, .0028, "acero", "x", 9, 4)
-    torno(o, (0, .18, 0), [(.0305, .0), (.032, .004), (.032, .009), (.0285, .0135), (.0215, .0145), (.013, .03), (.0092, .033)], "oro", "y", 18); [remache(o, (math.cos(a) * .0255, .1936, math.sin(a) * .0255), (0, 1, 0), "acero", .0026, .002) for a in np.linspace(0, 2 * math.pi, 7)[:-1]]
-    soga(o, [(.2165, 0, 0, .0095, .0095), (.262, 0, 0, .0095, .0095)], 5, .0042, "cabo", 9, 2., "y")
-    o.mover(mat(rot("y", 28), (0, .305, 0))); torno(o, (0, 0, 0), [(.009, -.046), (.0128, -.04), (.0155, -.004), (.0155, .0045)], "grafito", "y", 13); torno(o, (0, 0, 0), [(.0153, .004), (.0164, .0055), (.0164, .0105), (.0153, .012)], "luz", "y", 13); torno(o, (0, 0, 0), [(.0155, .0115), (.0155, .02), (.0128, .034), (.0098, .052)], "grafito", "y", 13)
+    torno(o, (0, .18, 0), [(.0305, .0), (.032, .004), (.032, .009), (.0285, .0135), (.0215, .0145), (.013, .03), (.0092, .033)], "oro", "y", 14); [remache(o, (math.cos(a) * .0255, .1936, math.sin(a) * .0255), (0, 1, 0), "acero", .0026, .002) for a in np.linspace(0, 2 * math.pi, 7)[:-1]]
+    soga(o, [(.2165, 0, 0, .0095, .0095), (.262, 0, 0, .0095, .0095)], 5, .0042, "cabo", 8, 2., "y")
+    o.mover(mat(rot("y", 72), (0, .305, 0))); torno(o, (0, 0, 0), [(.009, -.046), (.0128, -.04), (.0155, -.004), (.0155, .0045)], "grafito", "y", 13); torno(o, (0, 0, 0), [(.0153, .004), (.0164, .0055), (.0164, .0105), (.0153, .012)], "luz", "y", 13); torno(o, (0, 0, 0), [(.0155, .0115), (.0155, .02), (.0128, .034), (.0098, .052)], "grafito", "y", 13)
     [caja(o, (math.cos(a) * .0162, .008, math.sin(a) * .0162), (.0026, .0095, .0045), "oro", 0., rot("y", -math.degrees(a))) for a in np.linspace(0, 2 * math.pi, 7)[:-1]]
     H = [(.034, .009, .0105), (.06, .0262, .0098), (.076, .0272, .009), (.15, .0155, .0062), (.196, .006, .0036), (.22, .0003, .0003)]; v = []                # hoja de cuatro caras con el lomo
     for y, a, b in H: v += [(a, y, 0), (a * .13, y, b), (-a * .13, y, b), (-a, y, 0), (-a * .13, y, -b), (a * .13, y, -b)]
@@ -165,9 +183,11 @@ def arpon(o):
 
 def carrete(o):
     """Origen en el eje, gira en X: el plato de afuera con rayos, el de adentro dentado para el trinquete, y el cable adujado."""
-    N = 5; B = []
-    for i in range(N): x = -.0185 + .037 * i / N; B += [(.0434, x), (.0468, x + .0037)]
-    torno(o, (0, 0, 0), B + [(.0434, .0185)], "cable", "x", 20); o.mover(mat(rot("z", 9))); tor(o, (.001, 0, 0), .0462, .003, "cable", "x", 16, 4); o.volver(); W = np.linspace(0, 2 * math.pi, 25)[:-1]
+    N, h = 5, .037 / 5; B = [q for i in range(N) for x in (-.0185 + h * i,) for q in ((.0432, x), (.0466, x + h * .27), (.0466, x + h * .73))]; torno(o, (0, 0, 0), B + [(.0432, .0185)], "cable", "x", 16)
+    q = lambda x, a: (x, math.cos(a) * .0469, math.sin(a) * .0469)       # las hebras, en trazos cruzados sobre el lomo de cada vuelta
+    for i in range(N):
+        for j in range(32): x, a = -.0185 + h * i, 2 * math.pi * (j + .5 * (i % 2)) / 32; o.malla([q(x + h * .2, a), q(x + h * .2, a + .055), q(x + h * .8, a + .195), q(x + h * .8, a + .14)], [(0, 1, 2, 3)], "hebra")
+    W = np.linspace(0, 2 * math.pi, 25)[:-1]
     o.malla([(-.0186, math.cos(a) * .052, math.sin(a) * .052) for a in W], [tuple(range(23, -1, -1))], "grafito")
     o.torno((-.0205, 0, 0), [(.0495, -.003), (.0595, -.0026), (.0612, 0), (.0595, .0026), (.0425, .0026)], "oro", "x", 24, cerrado=True)
     for i in range(6): o.mover(mat(rot("x", 60 * i), (-.0205, 0, 0))); prisma(o, [(.012, -.0066), (.052, -.0043), (.052, .0043), (.012, .0066)], .0046, "blanca", .0013); remache(o, (-.0026, .0545, 0), (-1, 0, 0), "acero", .003, .0022); o.volver()
@@ -180,7 +200,15 @@ def arma(T):
 
 
 # -- Pardela ------------------------------------------------------------------------------------------------------
-CUERPO = [(-.212, 0, .006, .008, .006), (-.18, 0, .006, .0175, .0135), (-.12, 0, .004, .0315, .0265), (-.05, 0, 0, .043, .0375), (.02, 0, -.001, .0475, .0415), (.075, 0, .001, .0425, .038), (.112, 0, .007, .0335, .031), (.142, 0, .0125, .0295, .028), (.168, 0, .0135, .0265, .0255), (.19, 0, .012, .0185, .019), (.2, 0, .011, .0135, .0145)]
+CUERPO = [(-.212, 0, .006, .008, .006), (-.18, 0, .006, .0175, .0135), (-.12, 0, .004, .0315, .0265), (-.05, 0, 0, .043, .0375), (.02, 0, -.001, .0475, .0415), (.075, 0, .001, .0425, .038), (.112, 0, .007, .0335, .031), (.15, 0, .013, .0288, .0274), (.17, 0, .0135, .026, .025), (.19, 0, .012, .0185, .019), (.2, 0, .011, .0135, .0145)]
+GAJOS = [-28, -9, 9, 28, 44, 60, 75, 90, 105, 120, 136, 152, 171, 189, 208, 229, 250, 270, 290, 311]             # los cortes caen donde cambia la pintura
+def plumaje(j, i):
+    """De qué color es el gajo i del tramo j: lomo gris, visera oscura, la franja verde agua del costado y la de la panza."""
+    if 7 <= j <= 8 and i < 14: return "d_grafito"
+    if 3 <= i < 11: return "d_gris" if j < 7 else "d_blanca"
+    return "d_mar" if i in (1, 12) and 1 <= j <= 5 or i in (16, 17) and 2 <= j <= 3 else "d_blanca"
+
+
 def corte_(y, d=0.): return (y, *(np.interp(y, [a[0] for a in CUERPO], [a[k] for a in CUERPO]) + (d if k > 2 else 0) for k in range(1, 5)))
 def en_cuerpo(y, g, d=0.): _, x, z, a, b = corte_(y); w = math.radians(g); k = 2 / 2.2; c, s = math.cos(w), math.sin(w); return V((x + (a + d) * math.copysign(abs(c) ** k, c), y, z + (b + d) * math.copysign(abs(s) ** k, s)))
 
@@ -191,55 +219,45 @@ def forro(o, Y, a0, a1, d, m, n):
 
 
 def pajaro(o):
-    piel(o, CUERPO, "d_blanca", 22, 2.2, "y"); forro(o, (-.2, -.18, -.12, -.05, .02, .075, .112, .142, .172), 28, 152, .0022, "d_gris", 12)                      # el lomo gris
-    for s in (1, -1): A0, A1 = (-9, 9) if s > 0 else (171, 189); forro(o, (-.17, -.12, -.05, .02, .075, .112), A0, A1, .0018, "d_mar", 3)                  # la franja
-    forro(o, (-.15, -.12, -.05, .02, .05), 250, 290, .0018, "d_mar", 5)
-    # cabeza: visera oscura, ojos de vidrio y el pico ganchudo con sus dos narinas
-    forro(o, (.15, .168, .184, .196), -28, 208, .0018, "d_grafito", 16)
+    forrada(o, CUERPO, GAJOS, plumaje, 2.2, ("d_grafito", "d_blanca"))
+    forro(o, (.1475, .1525), -28, 208, .0019, "d_oro", 16)                      # el filete que separa la visera del lomo
     for s in (1, -1): p = en_cuerpo(.169, 14 if s > 0 else 166, .0004); torno(o, p, [(.0095, -s * .003), (.0098, s * .0014), (.0078, s * .0028)], "d_oro", "x", 18); torno(o, p, [(.0078, s * .0024), (.005, s * .0042), (.0005, s * .005)], "d_vidrio", "x", 14)
-    P = [(.194, 0, .0115, .0135, .0135), (.204, 0, .0115, .0098, .0102), (.219, 0, .0108, .0068, .0074), (.236, 0, .0092, .0054, .006), (.2455, 0, .0055, .0042, .0062), (.25, 0, -.001, .0022, .0042), (.2495, 0, -.0065, .0005, .001)]; piel(o, P[:3], "d_grafito", 14, 2.2, "y"); piel(o, P[2:], "d_mar2", 14, 2.2, "y"); [o.tubo([(s * .0034, .203, .0215), (s * .0031, .2195, .0186)], .0029, "d_oro", 8) for s in (1, -1)]
+    P = [(.194, 0, .0115, .0135, .0135), (.204, 0, .0115, .0098, .0102), (.219, 0, .0108, .0068, .0074), (.236, 0, .0092, .0054, .006), (.2455, 0, .0055, .0042, .0062), (.25, 0, -.001, .0022, .0042), (.2495, 0, -.0065, .0005, .001)]; forrada(o, P, np.linspace(0, 360, 13)[:-1], lambda j, i: "d_grafito" if j < 2 else "d_mar2", 2.2, ("", "d_mar2")); [o.tubo([(s * .0034, .203, .0215), (s * .0031, .2195, .0186)], .0029, "d_oro", 8) for s in (1, -1)]
     # el pecho: la luz turquesa con su aro, mirando adelante y abajo
     o.mover(mat(rot("x", -58), tuple(en_cuerpo(.092, 270, -.004)))); torno(o, (0, 0, 0), [(.016, -.004), (.0175, .004), (.0165, .0085), (.0125, .0095), (.0118, .006)], "d_oro", "y", 24); torno(o, (0, 0, 0), [(.0118, .0062), (.0085, .0085), (.0005, .0096)], "d_luz", "y", 18); o.volver()
     # hombros: donde se hamacan las alas
-    for s in (1, -1): x, y, z = s * .0405, .03, .0165; o.torno((x, y, z), [(.0115, -.034), (.0145, -.03), (.0145, .03), (.0115, .034)], "d_mar2", "y", 18); [torno(o, (x, y + k, z), [(.0146, -.0025), (.0162, -.0018), (.0162, .0018), (.0146, .0025)], "d_oro", "y", 18) for k in (-.026, .026)]; o.torno((x, y, z), [(.006, -.037), (.006, .037)], "d_acero", "y", 10)
-    # gancho de carga debajo del morro: pasteca, grillete y el gancho con su seguro
-    y = .128; prisma(o, [(y - .017, -.013), (y + .015, -.01), (y + .009, -.029), (y - .009, -.031)], .017, "d_gris", .003); o.torno((0, y, -.031), [(.0066, .003), (.0076, .0), (.0076, -.0075), (.005, -.0105)], "d_oro", "z", 14); a = np.radians(np.linspace(80, -172, 14)); C = V((0, y - .0015, -.066))
-    o.tubo([(0, y, -.04)] + [C + V((0, math.cos(t) * .0165, math.sin(t) * .0165)) for t in a], .0043, "d_acero", 8); q = C + V((0, math.cos(a[-1]) * .0165, math.sin(a[-1]) * .0165)); o.torno(q, [(.0043, -.0005), (.0032, .005), (.0004, .0095)], "d_acero", "z", 8); o.tubo([(0, y - .0165, -.0605), (0, y - .003, -.0475)], .0017, "d_naranja", 6)
+    for s in (1, -1): x, y, z = s * .0405, .03, .0165; o.torno((x, y, z), [(.0115, -.034), (.0145, -.03), (.0145, .03), (.0115, .034)], "d_mar2", "y", 12); [torno(o, (x, y + k, z), [(.0142, -.0032), (.0166, 0), (.0142, .0032)], "d_oro", "y", 12) for k in (-.026, .026)]; o.torno((x, y, z), [(.006, -.037), (.006, .037)], "d_acero", "y", 10)
+    # gancho de carga debajo del morro: pasteca, grillete y el gancho abierto para adelante, con su seguro
+    y = .128; prisma(o, [(y - .017, -.013), (y + .015, -.01), (y + .009, -.029), (y - .009, -.031)], .017, "d_gris", .003); o.torno((0, y, -.031), [(.0066, .003), (.0076, .0), (.0076, -.0075), (.005, -.0105)], "d_oro", "z", 12); c, R = V((y + .001, -.0755)), .0172
+    barrido(o, [(y, -.0385, .0036), (y - .0005, -.0475, .0038), (y - .005, -.0545, .0043)] + [(*(c + V((math.cos(t), math.sin(t))) * R), g) for t, g in zip(np.radians((143, 172, 201, 230, 259, 288, 317, 346, 373)), (.0048, .0052, .0056, .0059, .006, .0056, .005, .0042, .0032))] + [(y + .0205, -.0635, .0019), (y + .0232, -.0585, .0004)], "d_acero", 7); barrido(o, [(y + .0005, -.0485, .0013), (y + .0095, -.0585, .0018), (y + .0165, -.0672, .0013)], "d_naranja", 5)
     # cola en V, con el timón marcado
     for s in (1, -1):
-        o.mover(mat(rot("y", -s * 38), (s * .008, -.168, .012)) @ mat(np.diag([s, 1., 1.]))); aleta(o, [(-.012, .034, -.042, .0052), (.05, .01, -.052, .004), (.098, -.018, -.058, .0028), (.108, -.03, -.057, .0016)], "d_gris", "d_blanca"); aleta(o, [(.078, -.0055, -.0565, .0042), (.1, -.0185, -.0592, .0034)], "d_mar", "d_mar"); [o.tubo([(x0, -.03 - .04 * x0 * 5 * .16, q * .0035) for x0 in (.006, .05, .094)], .0009, "d_negro", 4) for q in (1, -1)]; o.volver()
+        o.mover(mat(rot("y", -s * 38), (s * .008, -.168, .012)) @ mat(np.diag([s, 1., 1.]))); aleta(o, [(-.012, .034, -.042, .0052), (.05, .01, -.052, .0042), (.076, -.005, -.0552, .0036), (.099, -.0185, -.058, .003), (.109, -.031, -.057, .0018)], "d_gris", "d_blanca", color=lambda i, j, c: "d_mar" if i == 2 else "d_blanca" if c < 0 or j < 2 else "d_gris"); [o.tubo([(x0, -.03 - .04 * x0 * 5 * .16, q * .0035) for x0 in (.006, .05, .094)], .0009, "d_negro", 4) for q in (1, -1)]; o.volver()
     prisma(o, [(-.232, .003), (-.2, -.002), (-.2, .014), (-.226, .0095)], .012, "d_grafito", .002); [caja(o, en_cuerpo(-.075 + i * .014, g, .0002), (.0022, .0045, .0135), "d_negro", .0006, rot("x", -22)) for i in range(4) for g in (38, 142)]
     [remache(o, en_cuerpo(y, g, .0018), en_cuerpo(y, g, .01) - en_cuerpo(y, g), "d_oro", .0021, .0015, 6) for y in (-.135, .1) for g in (62, 118)]; o.tubo([(0, -.055, .036), (0, -.066, .0575), (0, -.084, .066)], .0018, "d_acero", 6)
 
 
 PERFIL = [(0, 0), (.06, .62), (.2, 1.), (.42, .9), (.7, .5), (1., .03)]     # (fracción de cuerda desde el borde de ataque, altura)
-def aleta(o, S, m, m2, comba=.0):
-    """Ala por secciones (x, y del borde de ataque, y del borde de fuga, medio espesor[, z[, ladeo]]): m arriba, m2 abajo."""
-    esp = np.linalg.det(o.pila[-1][:3, :3]) < 0
-    for cara, M in ((1, m), (-1, m2)):
-        v = []; k = len(PERFIL)
-        for s in S:
-            x, a, b, e = s[:4]; z = s[4] if len(s) > 4 else 0.; g = math.radians(s[5]) if len(s) > 5 else 0.
-            for u, h in PERFIL: q = cara * h * e * (1. if cara > 0 else .55) + comba * 4 * u * (1 - u) * (a - b); v.append((x - math.sin(g) * q, a + (b - a) * u, z + math.cos(g) * q))
-        f = [(i * k + j, i * k + j + 1, i * k + k + j + 1, i * k + k + j) for i in range(len(S) - 1) for j in range(k - 1)]; a, b, c = (V(v[i]) for i in f[0][:3]); arr = (np.cross(b - a, c - a)[2] * cara > 0) != esp
-        o.malla(v, f if arr else [q[::-1] for q in f], M)
-    for i, s in ((0, S[0]), (-1, S[-1])):                                     # tapas de punta y raíz
-        x, a, b, e = s[:4]; z = s[4] if len(s) > 4 else 0.; g = math.radians(s[5]) if len(s) > 5 else 0.; q = lambda u, h: V((x - math.sin(g) * h, a + (b - a) * u, z + math.cos(g) * h)); c = lambda u: comba * 4 * u * (1 - u) * (a - b)
-        L = [q(u, h * e + c(u)) for u, h in PERFIL] + [q(u, -h * e * .55 + c(u)) for u, h in PERFIL[-2:0:-1]]; N = sum(np.cross(L[a] - L[0], L[a + 1] - L[0]) for a in range(1, len(L) - 1))[0]; o.malla(L, [tuple(range(len(L)))[::1 if (N > 0) == (i == -1) != esp else -1]], m)
+def aleta(o, S, m, m2, comba=.0, color=None):
+    """Ala por secciones (x, y del borde de ataque, y del borde de fuga, medio espesor[, z[, ladeo]]), en una sola malla: m arriba, m2 abajo, o color(tramo, faja, cara)."""
+    v = []; q = [(u, h) for u, h in PERFIL] + [(u, -h * .55) for u, h in PERFIL[-2:0:-1]]; n = len(q); K = len(PERFIL) - 1; color = color or (lambda i, j, c: m if c > 0 else m2)
+    for s in S: x, a, b, e = s[:4]; z = s[4] if len(s) > 4 else 0.; g = math.radians(s[5]) if len(s) > 5 else 0.; v += [(x - math.sin(g) * d, a + (b - a) * u, z + math.cos(g) * d) for u, h in q for d in (h * e + comba * 4 * u * (1 - u) * (a - b),)]
+    pinta(o, v, [((i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j), color(i, min(j, n - 1 - j), 1 if j < K else -1)) for i in range(len(S) - 1) for j in range(n)] + [(tuple(range(n - 1, -1, -1)), color(0, 2, 1)), (tuple((len(S) - 1) * n + j for j in range(n)), color(len(S) - 2, 2, 1))])
 
 
-ALA = [(.004, .036, -.04, .0082), (.03, .04, -.041, .008), (.085, .055, -.026, .007), (.13, .059, -.0135, .0062), (.18, .0505, -.0135, .0054), (.24, .0305, -.0215, .0044), (.295, .0045, -.0345, .0034)]
+BRAZO = [(.004, .035, -.05, .0092), (.03, .0385, -.0469, .009), (.085, .0515, -.0404, .0082), (.128, .0545, -.0354, .0074), (.172, .048, -.0302, .0066)]      # del hombro a la muñeca; termina en la franja
+MANO = [(.166, .0485, -.0306, .0066), (.24, .027, -.0345, .0052), (.295, .002, -.0405, .004), (.318, -.009, -.0475, .0034, .0035, 18), (.338, -.0225, -.0555, .0028, .0125, 42), (.351, -.037, -.0628, .0022, .0265, 64), (.3575, -.0535, -.07, .0014, .043, 72)]
+ALA = BRAZO + MANO[1:3]
 def en_ala(x, u, d, S=ALA): a, b, e = (np.interp(x, [s[0] for s in S], [s[k] for s in S]) for k in (1, 2, 3)); h = np.interp(u, [p[0] for p in PERFIL], [p[1] for p in PERFIL]); return V((x, a + (b - a) * u, (h * e if d > 0 else -h * e * .55) + .05 * 4 * u * (1 - u) * (a - b) + d))
 
 
 def ala(o):
     """La derecha, con el origen en el hombro: larga y finita, quebrada en la muñeca, con la punta para arriba. Aletea en Y."""
-    aleta(o, ALA, "d_gris", "d_blanca", .05); aleta(o, [(.294, .005, -.034, .0035), (.318, -.0075, -.0425, .0031, .0035, 18), (.338, -.0215, -.0515, .0026, .0125, 42), (.351, -.0365, -.0605, .002, .0265, 64), (.3575, -.0535, -.0695, .0013, .043, 72)], "d_mar", "d_mar", .02)
-    # franja verde agua que cruza el ala, arriba y abajo, y el tridente en la panza
-    for d, U in ((.0009, (0., .06, .2, .42, .7, .985)), (-.0009, (0., .06, .2, .42, .7, .985))): v = [en_ala(x, u, d) for x in (.128, .15, .172) for u in U]; k = len(U); f = [(i * k + j, i * k + j + 1, i * k + k + j + 1, i * k + k + j) for i in range(2) for j in range(k - 1)]; o.malla(v, f if d > 0 else [q[::-1] for q in f], "d_mar")
+    # dos paños convexos, que de lejos se simplifican sin comerse la quebrada; el borde de ataque va blanco porque de frente es lo único que se ve
+    for S, k in ((BRAZO, 3), (MANO, -1)): aleta(o, S, "", "", .05, lambda i, j, c: "d_mar" if i == k or S is MANO and i > 1 else "d_blanca" if c < 0 or j < 2 else "d_gris")
     tridente(o, lambda x, y, d: en_ala(.082 - x * .024, .47 - y * .3, -.0009) - V((0, 0, d)), "d_marca")
     # plumas de chapa en el borde de fuga: solapadas, cada una con su costilla
-    for i in range(9): x = .022 + i * .031; b = float(np.interp(x, [s[0] for s in ALA], [s[2] for s in ALA])); L = .034 - .0016 * i; o.mover(mat(rot("z", 8 + i * 3.4) @ rot("y", 5) @ rot("x", 4), (x, b + .008, .0012 - .0004 * i))); prisma_z(o, [(-.017, 0), (.017, 0), (.0172, -L * .6), (.0135, -L * .88), (.004, -L * 1.08), (-.007, -L * 1.02), (-.0155, -L * .7)], .0024, "d_gris", .0007); o.volver()
+    for i in range(9): x = .022 + i * .031; b = float(np.interp(x, [s[0] for s in ALA], [s[2] for s in ALA])); L = .0275 - .0011 * i; o.mover(mat(rot("z", 8 + i * 3.4) @ rot("y", 5) @ rot("x", 4), (x, b + .01, .0012 - .0004 * i))); prisma_z(o, [(-.017, 0), (.017, 0), (.0172, -L * .6), (.0135, -L * .88), (.004, -L * 1.08), (-.007, -L * 1.02), (-.0155, -L * .7)], .0024, "d_blanca" if i != 4 else "d_mar", .0007); o.volver()
     # larguero, bisagra y bulones
     o.torno((.002, 0, 0), [(.0085, -.0235), (.0105, -.021), (.0105, .021), (.0085, .0235)], "d_oro", "y", 16); [o.tubo([en_ala(x, u, d * .0006) for x in (.012, .06, .108, .126)], .0011, "d_negro", 4) for d in (1, -1) for u in (.66,)]; [remache(o, en_ala(x, .3, d * .0002), (0, 0, d), "d_oro", .0024, .0016, 6) for d in (1, -1) for x in (.02, .036, .19, .206)]
     [o.tubo([en_ala(x, u, d * .0006) for x in (.176, .22, .27, .29)], .0009, "d_negro", 4) for d in (1, -1) for u in (.66,)]

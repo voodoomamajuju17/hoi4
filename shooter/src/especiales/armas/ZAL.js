@@ -70,7 +70,7 @@ function enVehiculo(w, c, t, animate) {
   else if (t.def?.fija) { const s = t.driver; R = t.golpear(70 * f, 'perfora', c.de, _d, _p, N); if (s?.alive) callado(w, c.de, s, 200 * f, false, _w.copy(_p).addScaledVector(_d, -2)); }
   else R = sordos(t, () => t.golpear((t.def?.fly ? 220 : t.pesado ? 160 : 260) * f, 'perfora', c.de, _d, _p, N));
   // si entra en la unión de la torre, la deja dura un rato
-  if (t.alive && c.k > 0.8 && R?.zona?.startsWith('torre') && t.turret && t.mal && !t.sola && t.kind !== 'bestia') { if (!(t.mal.torre > 0)) t._rompe('torre', 1, c.de, _p); t.mal.torre = Math.max(t.mal.torre, 6); if (animate) w.suena('vagon_lista', _p, false, { level: 1, maxDist: 70 }); }
+  if (t.alive && c.k > 0.8 && R?.zona?.startsWith('torre') && t.turret && t.mal && !t.sola && t.kind !== 'bestia') { const ya = t.mal.torre ?? 0; if (!(ya > 0)) t._rompe('torre', 1, c.de, _p); t.mal.torre = Math.max(ya, 6); if (animate) w.suena('vagon_lista', _p, false, { level: 1, maxDist: 70 }); }
   if (mio) w.ctx.events.emit('war:hit', { vehicle: true, weak: R?.r === 'rebota', kill: !t.alive });
   if (animate) { w.suena(t.dron ? 'vagon_madera' : 'vagon_riel', _p, false, { level: 0.95, maxDist: 90 }); chispas(w, _p, _v.copy(_d).multiplyScalar(-1), 12); }
   c.v.multiplyScalar(-0.07).add(_v.set(r() * 0.6, 1.6, r() * 0.6)); c.cae = true; c.p.copy(_p).addScaledVector(_d, -0.12);
@@ -134,13 +134,13 @@ const orden = (a, b) => a.d - b.d, CERCA = [];
 
 export default {
   n: N, d: 'Un clavo de vía por tiro. No se oye, atraviesa y clava contra la pared.', como: 'Mantené el gatillo hasta que trabe y soltá. Cae con la distancia: apuntá un poco arriba. Los clavos se juntan.', tiros: 12, unidad: 'clavos',
-  def: { vel: 0.94, hipPos: [0.105, -0.205, -0.3], hipRot: [-0.03, 0.1, -0.1], adsFov: 0.6, adsTime: 0.32, spreadHip: 0.6, spreadAds: 0.2, recoil: { kickBack: 0.03, kickUp: 0.006, roll: 0.03, pitch: 0.004, freq: 6 } },
+  def: { vel: 0.94, hipPos: [0.085, -0.195, -0.3], hipRot: [-0.03, 0.1, -0.1], adsFov: 0.6, adsTime: 0.32, spreadHip: 0.6, spreadAds: 0.2, recoil: { kickBack: 0.03, kickUp: 0.006, roll: 0.03, pitch: 0.004, freq: 6 } },
   mira: { tipo: 'arco', carga: true, lejos: 120 }, sonidos: S1,
   bot: {
-    de: 7, a: 75, veh: 1, aire: true, drones: true, error: 0.013,
+    de: 7, a: 75, veh: 1, aire: true, drones: true, error: 0.0165,
     quiere: (w, E, T, d) => E.tiros > 0 && !(T.def?.fly && !T.dron && d > 48) && !(T.pesado && (d > 55 || T.expone?.(E.who.pos) < 0.8)),
     // tensa con el blanco a la vista y suelta recién con la cuerda trabada y el blanco delante
-    gatillo(w, E, T, d, dt) { const S = E.S; if (E.cd > 0) return false; if (E.carga < 1) { S.fija = 0; return true; } S.fija = (S.fija ?? 0) + dt; return !(S.fija > 0.16 && E.who.lostT < 0.3 && (!T.vel || S.fija > 1.4 || Math.hypot(T.vel.x, T.vel.z) < 6.5)); },
+    gatillo(w, E, T, d, dt) { const S = E.S; if (E.cd > 0) return false; if (E.carga < 1) { S.fija = 0; return true; } S.fija = (S.fija ?? 0) + dt; return !(S.fija > 0.28 && E.who.lostT < 0.3 && (!T.vel || S.fija > 1.4 || Math.hypot(T.vel.x, T.vel.z) < 6.5)); },
   },
 
   paso(w, E, dt, animate) {
@@ -193,7 +193,7 @@ export default {
     if (S.aguja) S.aguja.rotation.z = lerp(3.87, -0.73, clamp01(c * 0.96 + S.tac * 0.012 + (S.can ?? 0) * 0.02 * r())) - tiembla * 0.3;
     for (const o of P.clavo ?? []) { o.visible = E.tiros > 0 && S.pone > 0.02; const k = 1 - S.pone; o.position.set(o.userData.p0.x + k * 0.03, o.userData.p0.y + k * k * 0.06, z - 0.0016 + k * 0.09); o.rotation.x = o.userData.r0.x - k * 0.5; }
     // el arma se hamaca con cada diente y tiembla si se la aguanta mucho
-    const e = E.pose, can = S.can ?? 0, h = S.junto ?? 0; e.p[0] = -0.012 * c + r() * 0.0012 * can; e.p[1] = -0.006 * S.tac * 0.5 + 0.004 * c - h * 0.008 + r() * 0.0012 * can; e.p[2] = 0.02 * c + 0.004 * S.tac; e.r[0] = 0.018 * S.tac - h * 0.05; e.r[1] = 0.02 * c; e.r[2] = 0.05 * c + 0.022 * S.tac + r() * 0.006 * can;
+    const e = E.pose, can = S.can ?? 0, h = S.junto ?? 0, q = E.mio ? 1 - 0.94 * (w.weapons.viewmodel.adsT ?? 0) : 1; e.p[0] = -0.012 * c * q + r() * 0.0012 * can; e.p[1] = (0.004 * c - 0.003 * S.tac - h * 0.008) * q + r() * 0.0012 * can; e.p[2] = 0.02 * c + 0.004 * S.tac; e.r[0] = (0.018 * S.tac - h * 0.05) * q; e.r[1] = 0.02 * c * q; e.r[2] = (0.05 * c + 0.022 * S.tac) * q + r() * 0.006 * can;
     if (S.dale) w.bucle(E.id, CRUJE, 0.12 + 0.34 * c, E.mio ? null : E.boca, 0.8 + 0.75 * c, 14);
   },
   guarda(w, E) { const S = E.S; for (const [o] of S.cu ?? []) o.removeFromParent(); S.aguja?.removeFromParent(); S.cu = S.aguja = null; for (const k of ['p', 'r']) E.pose[k].fill(0); for (const o of E.piezas.clavo ?? []) o.visible = true; if (E.marcas) E.marcas.length = 0; E.aviso = ''; if (E.mio && w.weapons.current?.especial) w.weapons.current.vel = 0.94; },
@@ -203,7 +203,7 @@ export default {
 let _cable = null, _roja = null, _gC = null, _gA = null;
 /** Cuerda de cable en dos tramos y la aguja del reloj de tensión, que el modelo trae pintada en el cero. */
 function arma(E, P) {
-  const g = P.cuerpo?.[0]?.parent; E.S.cu = []; if (!g) return; _cable ??= new THREE.MeshStandardMaterial({ color: 0x2c2723, roughness: 0.55, metalness: 0.65 }); _roja ??= new THREE.MeshStandardMaterial({ color: 0xc41a14, roughness: 0.4, metalness: 0.1, emissive: 0x3a0402 }); _gC ??= new THREE.CylinderGeometry(0.0032, 0.0032, 1, 7).rotateX(Math.PI / 2); _gA ??= new THREE.BoxGeometry(0.0185, 0.0019, 0.0009).translate(0.0062, 0, 0);
+  const g = P.cuerpo?.[0]?.parent; E.S.cu = []; if (!g) return; _cable ??= new THREE.MeshStandardMaterial({ color: 0x9a9082, roughness: 0.42, metalness: 0.8 }); _roja ??= new THREE.MeshStandardMaterial({ color: 0xc41a14, roughness: 0.4, metalness: 0.1, emissive: 0x3a0402 }); _gC ??= new THREE.CylinderGeometry(0.0036, 0.0036, 1, 7).rotateX(Math.PI / 2); _gA ??= new THREE.BoxGeometry(0.0185, 0.0019, 0.0009).translate(0.0062, 0, 0);
   for (const s of [1, -1]) { const o = new THREE.Mesh(_gC, _cable); o.frustumCulled = false; g.add(o); E.S.cu.push([o, s]); }
   // el reloj está echado 44° para la cara del que tira
   const q = new THREE.Group(), a = new THREE.Mesh(_gA, _roja), t = (44 * Math.PI) / 180, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, Math.sin(t), -Math.cos(t)), Z = new THREE.Vector3(0, Math.cos(t), Math.sin(t)); a.frustumCulled = false; q.quaternion.setFromRotationMatrix(_m.makeBasis(X, Y, Z)); q.position.set(0, 0.1185, 0.0535).addScaledVector(Z, 0.0046); q.add(a); g.add(q); E.S.aguja = a; a.userData.q = q; a.removeFromParent = () => { q.removeFromParent(); return a; };

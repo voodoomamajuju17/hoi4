@@ -30,6 +30,12 @@ function pegado(v, x, y, z, out, nor) {
   out.set(v.pos.x + a * c + b * s, cy + h, v.pos.z - a * s + b * c); const lado = Math.abs(a) > D.hx - 0.02 && !(Math.abs(b) > D.hz - 0.02 && ez < ex);
   nor?.set(lado ? Math.sign(a) * c : Math.sign(b) * s, 0.15, lado ? -Math.sign(a) * s : Math.sign(b) * c); return ex > 0 && ez > 0 ? Math.max(0, Math.abs(ly) - D.hy) : Math.hypot(out.x - x, out.y - y, out.z - z);
 }
+/** Copia encendida de la cadena: los dientes de diamante corren por arriba hacia la punta y vuelven por abajo. */
+function dientes(E) {
+  const o = E.piezas.cadena?.[0]; if (!o?.parent) return null;
+  const u = { uC: { value: new THREE.Color() }, uK: { value: 0 }, uF: { value: 0 } }, m = new THREE.Mesh(o.geometry, new THREE.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * .0012, 1.); }', fragmentShader: 'uniform vec3 uC; uniform float uK, uF; varying vec3 vP; void main() { float d = fract(vP.z * 21.3 + uF * (vP.y > 0. ? 1. : -1.)), b = smoothstep(.62, .9, d) * smoothstep(1., .9, d); gl_FragColor = vec4(uC * (b * 2.4 + .22) * uK, 1.); }', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  m.frustumCulled = false; m.userData.owNoShadow = m.userData.owNoPrepass = true; m.renderOrder = 3; o.add(m); return { m, u };
+}
 const aPie = (t) => !t.isVehicle || t.dron;
 
 /** A quién le llega la espada: hasta dos. Queda en S.L: { t, p: dónde muerde, n: hacia dónde salta, chapa }. */
@@ -46,23 +52,31 @@ function muerde(w, E, S) {
 
 /** El tirón: la cadena muerde el piso y arrastra al que la lleva hacia `T`, o hacia donde mira. */
 function embiste(w, E, S, T) {
-  let x = E.mira.x, z = E.mira.z, d = 6; if (T) { x = T.pos.x - E.who.pos.x; z = T.pos.z - E.who.pos.z; d = Math.hypot(x, z); d = Math.min(6, T.isVehicle && !T.dron ? d - T.def.hx - 0.8 : d - 1.1); }
+  let x = E.mira.x, z = E.mira.z, d = 6; if (T) { x = T.pos.x - E.who.pos.x; z = T.pos.z - E.who.pos.z; d = Math.hypot(x, z); d = Math.min(6, T.isVehicle && !T.dron ? d - T.def.hx - 0.8 : d - 1.35); }
   const l = Math.hypot(x, z) || 1; S.tx = x / l; S.tz = z / l; S.tT = Math.max(0.12, d / V_TIRON); S.tcd = 2.5; S.tb = T; S.k = Math.max(S.k, 0.75); w.suena('fatima_embiste', E.boca, E.mio, { maxDist: 90 }); w.seOye(E, 60);
   if (E.mio) w.patea(E, { sube: -0.02, rola: 0.03 * (Math.random() < 0.5 ? 1 : -1), golpe: 0.9, sacude: 0.22 });
 }
 function arrastra(w, E, S, dt) {
-  S.tT -= dt; const s = E.who, B = S.tb, llega = B?.alive && !(B.isVehicle && !B.dron) && Math.hypot(B.pos.x - s.pos.x, B.pos.z - s.pos.z) < 1.35, fin = S.tT <= 0 || llega;
+  S.tT -= dt; const s = E.who, B = S.tb, llega = B?.alive && !(B.isVehicle && !B.dron) && Math.hypot(B.pos.x - s.pos.x, B.pos.z - s.pos.z) < 1.6, fin = S.tT <= 0 || llega;
   if (E.mio) { const m = w.player.movement, v = fin ? 3.5 : V_TIRON; m.velocity.x = S.tx * v; m.velocity.z = S.tz * v; if (m.blocked && S.tT < 0.25) S.tT = 0; }
   else { const e = (s.emp ??= { x: 0, y: 0, z: 0, h: 0 }), v = fin ? 2 : 13; e.x = S.tx * v; e.z = S.tz * v; }
   if (fin) S.tT = 0;
 }
 
-/** El bot con la sierra no da vueltas: va derecho, serpenteando un poco, y se planta pegado al blanco. */
-function carga(w, E, S) {
-  const s = E.who, T = E.blanco; S.cerca = 99; if (!E.usa || !T?.alive || s.lostT > 1.5 || w.time < (s.aturT ?? 0)) return; let x = T.pos.x - s.pos.x, z = T.pos.z - s.pos.z, planta = 1.15;
-  if (T.isVehicle && !T.dron) { pegado(T, s.pos.x, s.pos.y + 1.1, s.pos.z, _p); x = _p.x - s.pos.x; z = _p.z - s.pos.z; planta = 0.95; }
-  const d = Math.hypot(x, z) || 1, R = S.rumbo; S.cerca = d; if (S.tT > 0) return;
-  if (d < planta) R.x = R.z = 0; else { const q = d > 7 ? Math.sin(w.time * 2.6 + s.stand * 40) * 0.42 : 0; R.x = x / d - (z / d) * q; R.z = z / d + (x / d) * q; }
+/** Para dónde correr hasta (x, z): derecho si se puede; si algo se interpone, por el costado que deje pasar. Deja el rumbo en `out`; false si no hay por dónde. */
+function rumbo(w, S, s, x, z, out) {
+  const N = w.world.nav, p = s.pos, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1; if (N.clear(p.x, p.z, x, z)) { S.vuelta = null; out.x = dx / d; out.z = dz / d; return true; }
+  let V = S.vuelta; if (V && (Math.hypot(V.x - p.x, V.z - p.z) < 0.9 || !N.clear(p.x, p.z, V.x, V.z))) V = S.vuelta = null;
+  if (!V && w.time > (S.miraT ?? 0)) { S.miraT = w.time + 0.35; let b = 1e9; for (const L of [4, 8, 14]) for (const a of [0.35, -0.35, 0.75, -0.75, 1.2, -1.2, 1.7, -1.7]) { const c = Math.cos(a), n = Math.sin(a), ux = (dx * c - dz * n) / d, uz = (dx * n + dz * c) / d, qx = p.x + ux * L, qz = p.z + uz * L, t = L + Math.hypot(x - qx, z - qz); if (t < b && N.clear(p.x, p.z, qx, qz) && N.clear(qx, qz, x, z)) { b = t; V = S.vuelta = { x: qx, z: qz }; } } }
+  if (!V) return false; const e = Math.hypot(V.x - p.x, V.z - p.z) || 1; out.x = (V.x - p.x) / e; out.z = (V.z - p.z) / e; return true;
+}
+/** El bot con la sierra no da vueltas: corre al blanco serpenteando un poco y se planta pegado. Si lo pierde de vista, lo sigue unos segundos más. */
+function carga(w, E, S, dt) {
+  const s = E.who; S.cerca = 99; let T = E.usa ? E.blanco : null; if (T) { S.presa = T; S.presaT = 0; } else if ((S.presaT += dt) < 4 && s.hp > 35 && !(s.target?.alive && s.target !== S.presa && s.lostT < 0.5)) T = S.presa;
+  if (!T?.alive || (T.isVehicle && !E.usa) || w.time < (s.aturT ?? 0)) return; let x = T.pos.x, z = T.pos.z, planta = 1.95; s.golT = Math.max(s.golT ?? 0, 0.15);      // nada de culatazos: para eso trae la sierra
+  if (T.isVehicle && !T.dron) { pegado(T, s.pos.x, s.pos.y + 1.1, s.pos.z, _p); x = _p.x; z = _p.z; planta = 0.95; }
+  const d = Math.hypot(x - s.pos.x, z - s.pos.z) || 1, R = S.rumbo; if (E.usa) S.cerca = d; if (S.tT > 0) return;
+  if (d < planta) R.x = R.z = 0; else { if (d < 5) { R.x = (x - s.pos.x) / d; R.z = (z - s.pos.z) / d; } else if (!rumbo(w, S, s, x, z, R)) return; const q = d > 7 && !S.vuelta ? Math.sin(w.time * 2.6 + s.stand * 40) * 0.42 : 0, a = R.x; R.x -= R.z * q; R.z += a * q; }
   s.salto = R; s.saltoT = 0.09;
 }
 
@@ -71,8 +85,8 @@ export default {
   def: { vel: 0.95, sinMira: true, hipPos: [0.17, -0.225, -0.36], hipRot: [0.1, 0.3, -0.32], spreadHip: 1, recoil: { kickBack: 0.004, kickUp: 0.002, roll: 0.006, pitch: 0.0008, freq: 12 } },
   mira: { tipo: 'filo', lejos: 6, carga: true },
   bot: {
-    de: 0, a: 24, busca: 34, veh: 1, error: 0.04,
-    quiere: (w, E, T, d) => { const s = E.who; if (T.isVehicle && Math.abs(T.speed ?? 0) > 5 && d > 6) return false; return d < 3.2 || (s.hp > 30 && w.world.nav.clear(s.pos.x, s.pos.z, T.pos.x, T.pos.z)); },
+    de: 0, a: 50, busca: 54, veh: 1, error: 0.04,
+    quiere: (w, E, T, d) => { const s = E.who; if (T.isVehicle && Math.abs(T.speed ?? 0) > 5 && d > 7) return false; return d < 3.2 || (s.hp > 30 && rumbo(w, E.S, s, T.pos.x, T.pos.z, _v)); },
     gatillo: (w, E, T, d) => (E.S.cerca ?? d) < (T.isVehicle ? 2.4 : 6.2),
   },
   sonidos: {
@@ -87,15 +101,15 @@ export default {
   },
 
   agarra(w, E) {
-    Object.assign(E.S, { k: 0, on: false, ap: 0, dos: false, tT: 0, tcd: 0.4, tb: null, tx: 0, tz: 0, L: [], caja: [], v: null, vt: 0, av: -9, carne: 0, chapa: 0, jalon: 0, av2: 0, fase: 0, ruge: 0, cerca: 99, rumbo: { x: 0, z: 0 }, tapaT: 0, fin: 0, marca: { p: new THREE.Vector3(), k: 0, n: 'Oruga', r: 30 } });
+    Object.assign(E.S, { k: 0, on: false, ap: 0, dos: false, tT: 0, tcd: 0.4, tb: null, tx: 0, tz: 0, L: [], caja: [], v: null, vt: 0, av: -9, carne: 0, chapa: 0, jalon: 0, av2: 0, fase: 0, ruge: 0, cerca: 99, rumbo: { x: 0, z: 0 }, presa: null, presaT: 9, vuelta: null, tapaT: 0, fin: 0, marca: { p: new THREE.Vector3(), k: 0, n: 'Oruga', r: 30 } });
     w.suena('fatima_saca', E.boca.lengthSq() ? E.boca : E.who.pos, E.mio, { level: 0.9 });
   },
-  guarda(w, E) { E.marcas = null; E.carga = 0; if (E.tiros <= 0) w.suena('fatima_seca', E.who.pos, E.mio, { level: 0.9 }); },
+  guarda(w, E) { const L = E.S.luz; if (L) { L.m.removeFromParent(); L.m.material.dispose(); E.S.luz = null; } E.marcas = null; E.carga = 0; if (E.tiros <= 0) w.suena('fatima_seca', E.who.pos, E.mio, { level: 0.9 }); },
 
   paso(w, E, dt, animate) {
     const S = E.S, bot = !E.mio; if (!S.L) return; S.ap = E.gatillo ? 0.12 : S.ap - dt; if (!E.enMano) S.ap = 0;                    // el bot suelta el gatillo un instante cuando pega un culatazo: el motor no se entera
     const on = S.ap > 0 && E.tiros > 0, arranca = on && !S.on, dos = E.dos && !S.dos; S.dos = E.dos; if (arranca) { w.suena('fatima_tiron', E.boca, E.mio, { maxDist: 90 }); S.jalon = 1; } if (!on && S.on && S.k > 0.4) w.suena('fatima_afloja', E.boca, E.mio, { level: 0.7 }); S.on = on;
-    if (bot) carga(w, E, S); const ronca = bot && E.usa && E.enMano && E.blanco?.alive ? 0.62 : 0;
+    if (bot) carga(w, E, S, dt); const ronca = bot && E.usa && E.enMano && E.blanco?.alive ? 0.62 : 0;
     S.k += clamp((on ? 1 : ronca) - S.k, -1.7 * dt, 2.1 * dt); S.tcd = Math.max(0, S.tcd - dt); E.carga = S.tcd > 0 ? 1 - S.tcd / 2.5 : 0;
 
     /* tirón */
@@ -113,7 +127,7 @@ export default {
       const t = q.t, k = i ? 0.7 : 1; if (!t.alive) return;
       if (t.isVehicle && !t.dron) { v = t; const calla = E.t - S.av < 0.32; if (!calla) S.av = E.t; if (w.lastima(E.who, t, 23 * sk * k, N, { ignora: true, callado: calla }) && E.mio) w.patea(E, { golpe: 1, sacude: 0.4 }); return; }
       if (!t.isVehicle) { t.frenaT = Math.max(t.frenaT ?? 0, w.time + 0.35); if (t.isBot) { t.aturT = Math.max(t.aturT ?? 0, w.time + 0.2); t.seenT = 0; } else w.player.addTrauma?.(0.14); }
-      if (w.lastima(E.who, t, (t.dron ? 22 : 15) * sk * k, N, { punto: E.ojo, dir: E.mira }) && E.mio) w.patea(E, { sube: 0.012, rola: 0.03, golpe: 0.6, sacude: 0.16 });
+      if (w.lastima(E.who, t, (t.dron ? 22 : t.isPlayer ? 10 : 15) * sk * k, N, { punto: E.ojo, dir: E.mira }) && E.mio) w.patea(E, { sube: 0.012, rola: 0.03, golpe: 0.6, sacude: 0.16 });
     });
     // el que se queda en el mismo fierro llega a la oruga
     if (!v) { S.v = null; S.vt = 0; E.marcas = null; } else {
@@ -127,7 +141,7 @@ export default {
   ampara(w, E, from, how) {
     const S = E.S; if (!from || !(S.k > 0.5) || BOOM.has(how) || !E.enMano) return 1; const x = from.x - E.who.pos.x, z = from.z - E.who.pos.z, l = Math.hypot(x, z) || 1, m = Math.hypot(E.mira.x, E.mira.z) || 1; if ((x * E.mira.x + z * E.mira.z) / (l * m) < 0.5) return 1;
     if (w.time > S.tapaT && w.seMira(E.boca, 90)) { S.tapaT = w.time + 0.07; w._chispas(E.boca, _w.set(x / l, 0.5, z / l), 5, 7); w.audio.play?.('rebote', E.mio ? null : E.boca, { level: 0.5, maxDist: 90, bus: 'weapons' }); if (E.mio) w.patea(E, { sube: 0.004, lado: r() * 0.004, golpe: 0.25 }); }
-    return 0.55;
+    return E.mio ? 0.55 : 0.4;
   },
 
   vista(w, E, dt, P) {
@@ -142,9 +156,9 @@ export default {
     /* la cadena corre y todo tiembla */
     S.fase = (S.fase + dt * k * 21) % 1; const z = (S.fase - 0.5) * PASO * clamp01(k * 2) + r() * 0.0015; for (const o of P.cadena ?? []) o.position.z = o.userData.p0.z + z;
     const T = 0.0007 + 0.0022 * k + 0.0052 * corta, g = E.pose, a = S.av2, j = S.jalon, em = S.tT > 0 ? 1 : 0, vaiven = Math.sin(w.time * 5.2); S.em = damp(S.em ?? 0, em, 16, dt);
-    if (E.mio) {
-      g.p[0] = r() * T - 0.035 * a + 0.03 * vaiven * corta; g.p[1] = r() * T + 0.035 * a - 0.045 * j + 0.018 * S.em; g.p[2] = r() * T * 0.7 - 0.03 * a - 0.07 * corta - 0.1 * S.em + 0.05 * j;
-      g.r[0] = r() * T * 3 - 0.07 * a + 0.14 * j + 0.05 * corta * Math.cos(w.time * 6.7); g.r[1] = r() * T * 3 - 0.1 * a + 0.13 * vaiven * corta; g.r[2] = r() * T * 4 + 0.2 * a - 0.2 * j;
+    if (E.mio) {      // la espada cruza la pantalla y el motor queda abajo: se tiene que ver qué corta
+      g.p[0] = r() * T + 0.015 * a + 0.03 * vaiven * corta; g.p[1] = r() * T - 0.012 * a - 0.03 * j + 0.018 * S.em; g.p[2] = r() * T * 0.7 - 0.05 * a - 0.075 * corta - 0.1 * S.em + 0.05 * j;
+      g.r[0] = r() * T * 3 + 0.05 * a + 0.12 * j + 0.06 * corta * Math.cos(w.time * 6.7); g.r[1] = r() * T * 3 + 0.1 * a + 0.1 * vaiven * corta; g.r[2] = r() * T * 4 - 0.12 * a - 0.2 * j;
     } else {      // el que viene cargando la trae en alto, y la baja para cortar
       const alto = clamp01(k * 1.4) * (1 - a); g.p[0] = r() * T * 2; g.p[1] = r() * T * 2 + 0.05 * alto; g.p[2] = -0.1 * corta - 0.1 * S.em; g.r[0] = r() * T * 5 + 0.42 * alto + 0.08 * corta * vaiven; g.r[1] = 0.28 * vaiven * corta; g.r[2] = r() * T * 5 - 0.25 * alto;
       if (corta > 0.3 && E.who.view) { E.who.view.kick = Math.max(E.who.view.kick, 0.25 + Math.random() * 0.3); }
@@ -153,25 +167,27 @@ export default {
 
     if (!w.seMira(E.boca, 90)) return; const cerca = w.seMira(E.boca, 45);
     /* humo azul del escape */
-    if (cerca && Math.random() < dt * (3 + 15 * k)) { enArma(w, E, ...F.escape[0], _v); _w.set(r() * 0.2, 0.5 + 0.4 * k, r() * 0.2).addScaledVector(E.dir, -0.4); w.nube(_v, { vel: _w, c: [0.5, 0.57, 0.72], s: 0.03, s1: 0.32 + 0.35 * k, vida: 0.7 + 0.5 * k, alfa: E.mio ? 0.13 + 0.08 * k : 0.3, cae: -0.5 }); }
-    /* el diamante encendido en los dos bordes de la espada */
-    if (k > 0.3) for (const q of [-1, 1]) { const y = 0.075 + q * 0.049; enArma(w, E, 0, y, -0.52, _a); enArma(w, E, 0, y, -0.985, _b); w.cinta(E.id + 'f' + q, _a, _b, { ancho: 0.016, color: S.chapa > 0.4 ? 0xffc27a : 0xdce8ff, brillo: 1 + S.chapa, k: (k - 0.25) * (0.35 + Math.random() * 0.35) }); }
+    if (cerca && Math.random() < dt * (3 + 15 * k)) { enArma(w, E, ...F.escape[0], _v); _w.set(r() * 0.2, 0.5 + 0.4 * k, r() * 0.2).addScaledVector(E.dir, -0.4); w.nube(_v, { vel: _w, c: [0.52, 0.62, 0.86], s: 0.035, s1: 0.34 + 0.4 * k, vida: 0.7 + 0.5 * k, alfa: E.mio ? 0.24 + 0.12 * k : 0.42, cae: -0.5 }); }
+    /* los dientes de diamante encendidos */
+    S.luz ??= dientes(E); if (S.luz) { const u = S.luz.u; u.uK.value = k * (0.75 + Math.random() * 0.5) * (1 + 1.2 * S.chapa); u.uF.value = (w.time * 13) % 1; u.uC.value.setRGB(0.8 + 0.6 * corta, 0.9 - 0.25 * S.chapa - 0.6 * S.carne, 1.1 - 0.7 * S.chapa - 0.9 * S.carne); }
     /* tirón: polvo atrás y chispas del piso */
     if (em && E.tic(dt, 30, 'pol')) { const s = E.who.pos; _v.set(s.x + r() * 0.3, s.y + 0.1, s.z + r() * 0.3); w.nube(_v, { vel: _w.set(-S.tx * 2 + r(), 0.8, -S.tz * 2 + r()), c: [0.42, 0.34, 0.27], s: 0.25, s1: 1.1, vida: 0.7, alfa: 0.35, cae: 0.4 }); if (E.mio) { const c = w.ctx.camera.position; _v.set(c.x + S.tx * 2.2 + r() * 1.5, c.y + r() * 0.8, c.z + S.tz * 2.2 + r() * 1.5); w.destello(_v, { vel: _w.set(-S.tx * 16, 0, -S.tz * 16), s: 0.016, s1: 0.01, vida: 0.16, k: 2.2, c: [0.9, 0.95, 1], tile: TILE.STREAK, estira: 0.5, freno: 0, gira: false }); } }
     if (!S.on || k < 0.5) return;
 
     /* lo que salta de lo que corta */
     for (const q of S.L) {
-      const d = q.p.distanceTo(E.boca), p = d < 1.4 ? _p.copy(q.p).lerp(E.boca, E.mio ? 0.55 : 0.25) : _p.copy(q.p);
+      const p = _p.copy(q.p);
+      if (E.mio) { const c = w.ctx.camera.position; enArma(w, E, 0, 0.075, -0.93, _a).sub(c).normalize(); p.copy(c).addScaledVector(_a, clamp(q.p.distanceTo(c) - (q.chapa ? 0.08 : 0.28), 0.75, 2.6)); }      // en la mano, donde se ve entrar la punta
+      else if (q.p.distanceTo(E.boca) < 1.4) p.lerp(E.boca, 0.3);
       if (q.chapa) {
-        if (E.tic(dt, 30, 'chi')) { _n.copy(q.n).multiplyScalar(0.7).addScaledVector(E.mira, -0.35); _n.x += r() * 0.5; _n.y += 0.35 + Math.random() * 0.5; _n.z += r() * 0.5; w._chispas(p, _n.normalize(), 3, 10 + Math.random() * 5, 1.15); w.luz(p, [1, 0.72, 0.36], 16 + Math.random() * 22, 0.07, 9); w.destello(p, { s: 0.2 + Math.random() * 0.16, s1: 0.05, vida: 0.06, k: 15, c: [1, 0.82, 0.5], tile: TILE.FLASH_CORE }); }
+        if (E.tic(dt, 30, 'chi')) { const lado = Math.random() < 0.7 ? -1 : 1; if (E.mio) _n.set(E.mira.z * -lado, 0, E.mira.x * lado).multiplyScalar(0.55).addScaledVector(q.n, 0.12); else _n.copy(q.n).multiplyScalar(0.7).addScaledVector(E.mira, -0.35); _n.x += r() * 0.4; _n.y += 0.3 + Math.random() * 0.6; _n.z += r() * 0.4; w._chispas(p, _n.normalize(), 3, E.mio ? 6 + Math.random() * 5 : 10 + Math.random() * 5, 1.15); w.luz(p, [1, 0.72, 0.36], 16 + Math.random() * 22, 0.07, 9); w.destello(p, { s: 0.2 + Math.random() * 0.16, s1: 0.05, vida: 0.06, k: 15, c: [1, 0.82, 0.5], tile: TILE.FLASH_CORE }); }
         if (E.tic(dt, 13, 'bra')) { w.destello(_v.copy(p).addScaledVector(E.mira, 0.1), { vel: _w.set(r() * 0.8, -0.4, r() * 0.8), s: 0.045, s1: 0.02, vida: 0.7, k: 16, c: [1, 0.55, 0.16], c1: [0.9, 0.12, 0.02], cae: 6 }); if (Math.random() < 0.5) w.nube(p, { vel: _w.set(r() * 0.5, 1, r() * 0.5), c: [0.3, 0.3, 0.32], s: 0.12, s1: 0.9, vida: 1, alfa: 0.2 }); }
       } else {
-        if (E.tic(dt, 46, 'san')) { _w.copy(q.n).multiplyScalar(1.5 + Math.random() * 3.4); _w.x += r() * 2.6; _w.y += 0.6 + Math.random() * 2.8; _w.z += r() * 2.6; w.nube(p, { vel: _w, c: [0.3, 0.028, 0.024], s: 0.012 + Math.random() * 0.02, s1: 0.012, vida: 0.7, tile: TILE.DROPLET, estira: 0.5, freno: 0.8, cae: 15, alfa: 0.95, suave: 0.05 }); }
-        if (E.tic(dt, 15, 'nie')) { _w.copy(q.n).multiplyScalar(0.8); _w.x += r(); _w.y += 0.5 + Math.random(); _w.z += r(); w.nube(p, { vel: _w, c: [0.32, 0.032, 0.028], s: 0.07, s1: 0.4, vida: 0.5, tile: TILE.MIST, freno: 4.5, cae: 3, alfa: 0.75, suave: 0.1 }); }
+        for (let i = E.tic(dt, 30, 'san') ? 3 : 0; i > 0; i--) { _w.copy(q.n).multiplyScalar(0.6 + Math.random() * 2.6); _w.x += r() * 3.4; _w.y += 1 + Math.random() * 3.2; _w.z += r() * 3.4; w.nube(p, { vel: _w, c: [0.34, 0.026, 0.02], s: (0.016 + Math.random() * 0.026) * (E.mio ? 1 : 1.8), s1: 0.014, vida: 0.7, tile: TILE.DROPLET, estira: 0.5, freno: 0.8, cae: 15, alfa: 0.95, suave: 0.05 }); }
+        if (E.tic(dt, 17, 'nie')) { _w.copy(q.n).multiplyScalar(0.6); _w.x += r() * 1.8; _w.y += 0.8 + Math.random() * 1.4; _w.z += r() * 1.8; w.nube(p, { vel: _w, c: [0.4, 0.032, 0.026], s: E.mio ? 0.14 : 0.22, s1: E.mio ? 0.75 : 1.1, vida: 0.5, tile: TILE.MIST, freno: 4.5, cae: 3, alfa: 0.75, suave: 0.1 }); }
         if (E.tic(dt, 3, 'man')) { w.fx.bloodSpatterBehind?.(p, _v.copy(E.mira).setY(E.mira.y - 0.35).normalize()); w.audio.play?.('impact', p, { surface: 'flesh', energy: 0.8 }); }
       }
-      if (q.t.team && !FACCIONES[q.t.team]?.vivo && !q.t.isVehicle && E.tic(dt, 16, 'ace')) { _w.copy(q.n).multiplyScalar(2); _w.x += r() * 2; _w.y += 1.5; _w.z += r() * 2; w.nube(p, { vel: _w, c: [0.05, 0.045, 0.04], s: 0.02, s1: 0.02, vida: 0.7, tile: TILE.DROPLET, estira: 0.5, freno: 0.8, cae: 15, alfa: 0.95 }); }      // al autómata le salta aceite
+      if (q.t.team && !FACCIONES[q.t.team]?.vivo && !q.t.isVehicle && E.tic(dt, 16, 'ace')) { _w.copy(q.n).multiplyScalar(2); _w.x += r() * 2; _w.y += 1.5; _w.z += r() * 2; w.nube(p, { vel: _w, c: [0.05, 0.045, 0.04], s: 0.045, s1: 0.03, vida: 0.7, tile: TILE.DROPLET, estira: 0.5, freno: 0.8, cae: 15, alfa: 0.95 }); }      // al autómata le salta aceite
     }
     /* pasada por una pared, un árbol o el piso */
     if (!S.L.length && E.tic(dt, 24, 'pared')) {

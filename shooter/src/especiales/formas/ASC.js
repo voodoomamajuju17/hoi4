@@ -6,7 +6,8 @@ export default {
     plantilla: 'lanzador',
     boca: [0, 0.102, -0.57],
     ojo: [0, 0.206],
-    movil: { tapa: { en: Y.flatMap((y) => X.map((x) => [x, y + 0.0196, -0.5575])) } },       // bisagra en el borde de arriba: gira en X, positivo abre para arriba
+    movil: { tapa: { en: Y.flatMap((y) => X.map((x) => [x, y + 0.0196, -0.5575])) },       // bisagra en el borde de arriba: gira en X, positivo abre para arriba
+      cohete: { en: Y.flatMap((y) => X.map((x) => [x, y, -0.497])) } },       // la punta roja que asoma en cada celda; mismo orden que las tapas
     puntos: { celdas: Y.flatMap((y) => X.map((x) => [x, y, -0.56])), tablero: [[-0.011, 0.174, -0.023]] },
   },
   dron: {

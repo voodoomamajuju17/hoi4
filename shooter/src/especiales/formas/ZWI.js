@@ -5,7 +5,7 @@ export default {
     plantilla: 'lanzador',
     boca: [0, 0.095, -0.5],
     ojo: [0, 0.183],
-    movil: { rueda: { en: [[0, 0.095, 0.1165]] }, disco: { en: [[0, 0.095, -0.42]] } },
+    movil: { rueda: { en: [[0, 0.095, 0.108]] }, disco: { en: [[0, 0.095, -0.42]] } },
     puntos: {},
   },
   dron: {

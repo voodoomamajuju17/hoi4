@@ -4,9 +4,10 @@ export default {
     plantilla: 'espada',
     boca: [0, 0.852, 0.07],                           // la punta de la hoja
     ojo: [0, 0.15],
+    hip: [0.2, -0.28, -0.46], hipRot: [-0.931, 1.012, 0.289],   // la guardia de armas/ZJP.js (YO.reposo), que es la que manda en el juego: girada sobre la hoja, para que se vean el temple y el filo y no sólo el lomo
     movil: { filo: { en: [[0, 0, 0]] } },             // la línea del filo, aparte: brilla y tiembla de costado (en X)
     puntos: {
-      base: [[0, 0.1, -0.016]],                       // donde empieza el filo, pegado a la guarda
+      base: [[0, 0.1, -0.016]],                       // donde empieza el filo, pegado al habaki
       punta: [[0, 0.852, 0.07]],
       motor: [[0, -0.224, 0]],                        // el pomo con aletas: de acá sale el zumbido
       oscilador: [[0, 0.1, 0.0315]],                  // el cilindrito del lomo, con su lucecita arriba

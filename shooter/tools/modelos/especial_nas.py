@@ -9,7 +9,7 @@ import numpy as np
 from base import V, mat, rot
 from especial import Mesa, ESC  # noqa: F401
 from asc_automata import piel, cascara, tor, cerrar
-from armas import prisma, marco, guardamonte, gatillo
+from armas import prisma, meter, guardamonte, gatillo
 from armas_nas import MATS as M0
 from nas_yanakuna import caja, torno, guarda, en_plano, chakana, disco, inti, lienzo
 
@@ -17,11 +17,11 @@ MATS = {k: dict(v) for k, v in M0.items()}
 MATS.update({
     "piedra": dict(c=(150, 143, 126), c2=(132, 125, 109), cm=.35, cu=.5, cb=.25, r=.6, me=.02, g=.6, s=.95, ba=0., fi=(204, 196, 176)),
     "piedra2": dict(c=(98, 93, 83), c2=(82, 78, 70), cm=.35, cu=.5, cb=.2, r=.7, me=.02, g=.5, s=1., ba=0., fi=(160, 152, 134)),
-    "espejo": dict(c=(236, 198, 116), r=.09, me=1., g=0., s=.12, ba=0.), "cristal": dict(c=(40, 164, 172), c2=(28, 132, 146), cm=.7, cu=.5, cb=.3, r=.07, me=.25, g=0., s=0., ba=0.),
+    "espejo": dict(c=(255, 214, 132), r=.11, me=1., g=0., s=0., ba=0.), "cristal": dict(c=(40, 164, 172), c2=(28, 132, 146), cm=.7, cu=.5, cb=.3, r=.07, me=.25, g=0., s=0., ba=0.),
     "hondo": dict(c=(12, 62, 74), r=.08, me=.4, g=0., s=0., ba=0.), "fulgor": dict(c=(150, 244, 240), r=.2, g=0., s=0., ba=0., em=1.),
-    "celdas": dict(c=(16, 44, 54), c2=(20, 54, 66), cm=.6, cu=.5, cb=.2, r=.12, me=.5, g=0., s=.2, ba=0.),
-    "pluma": dict(c=(50, 50, 56), c2=(38, 38, 44), cm=.7, cu=.5, cb=.3, r=.5, me=.25, g=.45, s=.7, ba=0., fi=(120, 116, 110)), "punta": dict(c=(116, 80, 50), c2=(84, 60, 42), cm=.6, cu=.5, cb=.4, r=.5, me=.35, g=.5, s=.7, ba=0., fi=(196, 150, 98)),
-    "placa": dict(c=(86, 87, 93), c2=(72, 73, 79), cm=.4, cu=.5, cb=.2, r=.42, me=.35, g=.7, s=.75, ba=0., pan=2.2, pl=.2, fi=(146, 146, 142)), "pico": dict(c=(206, 172, 110), c2=(178, 140, 82), cm=.5, cu=.5, cb=.4, r=.36, me=.1, g=.4, s=.7, ba=0., fi=(236, 214, 164)),
+    "celdas": dict(c=(16, 44, 54), c2=(20, 54, 66), cm=.6, cu=.5, cb=.2, r=.14, me=.5, g=0., s=.2, ba=0., pin=True),
+    "pluma": dict(c=(42, 42, 48), c2=(31, 31, 37), cm=.7, cu=.5, cb=.3, r=.6, me=.1, g=.4, s=.7, ba=0., fi=(110, 106, 100)), "punta": dict(c=(116, 80, 50), c2=(84, 60, 42), cm=.6, cu=.5, cb=.4, r=.5, me=.35, g=.5, s=.7, ba=0., fi=(196, 150, 98)),
+    "placa": dict(c=(54, 55, 62), c2=(43, 44, 51), cm=.4, cu=.5, cb=.2, r=.56, me=.14, g=.4, s=.7, ba=0., pan=2.2, pl=.2, fi=(112, 110, 108)), "pico": dict(c=(206, 172, 110), c2=(178, 140, 82), cm=.5, cu=.5, cb=.4, r=.36, me=.1, g=.4, s=.7, ba=0., fi=(236, 214, 164)),
     "blanca": dict(c=(214, 208, 194), c2=(192, 185, 168), cm=.5, cu=.5, cb=.3, r=.8, me=0., g=.3, s=.7, ba=0., fi=(236, 230, 214)), "iris": dict(c=(255, 158, 40), r=.15, g=0., s=0., ba=0., em=1.),
 })
 Z = .078                 # eje de la lente y del abanico
@@ -31,8 +31,8 @@ Z = .078                 # eje de la lente y del abanico
 def mango(o, goma, tapa, espina, y=-.018, z=.033, ang=.36, L=.102, w=.03):
     """La empuñadura de la plantilla 'lanzador' con las mismas medidas que la de armas.py y menos triángulos: casi toda la tapa la mano."""
     o.mover(mat(rot("x", -math.degrees(ang)), (0, y, z)))
-    piel(o, [(-L, 0, .002, w * .52, .0275), (-L * .7, 0, -.001, w * .5, .0262), (-L * .4, 0, -.001, w * .56, .0262), (-.012, 0, .0, w * .47, .0245), (.012, 0, .001, w * .42, .024)], goma, 16, 2.6)
-    piel(o, [(-L - .006, 0, .002, w * .54, .029), (-L - .003, 0, .002, w * .59, .031), (-L + .002, 0, .002, w * .57, .03)], tapa, 16, 2.8)
+    piel(o, [(-L, 0, .002, w * .52, .0275), (-L * .7, 0, -.001, w * .5, .0262), (-L * .4, 0, -.001, w * .56, .0262), (-.012, 0, .0, w * .47, .0245), (.012, 0, .001, w * .42, .024)], goma, 14, 2.6)
+    piel(o, [(-L - .006, 0, .002, w * .54, .029), (-L - .003, 0, .002, w * .59, .031), (-L + .002, 0, .002, w * .57, .03)], tapa, 14, 2.8)
     cascara(o, [(-L * .9, 0, -.001, w * .5, .0272), (-L * .45, 0, -.002, w * .52, .026), (.008, 0, .001, w * .43, .024)], espina, 212, 328, .0024, 8, 2.6, "z", .001)
     [o.caja((0, .0262, -L * .26 - i * .017), (w * .72, .004, .006), goma) for i in range(4)]
     o.volver()
@@ -50,8 +50,8 @@ def remaches(o, P, x, m, r=.0034, h=.0016): [o.bulon((s * x, y, z), (s, 0, 0), m
 
 def asa(o, m, tapa, y=.208, z=.03):
     """El mango vertical de la mano izquierda, inclinado como lo agarra la plantilla."""
-    o.mover(mat(rot("x", -11.5), (0, y, z))); piel(o, [(-.055, 0, 0, .0148, .0175), (-.028, 0, 0, .0141, .0166), (0, 0, 0, .0138, .0165)], m, 18, 2.6)
-    if tapa: piel(o, [(-.062, 0, 0, .0135, .016), (-.059, 0, 0, .016, .0187), (-.054, 0, 0, .0156, .0183)], tapa, 18, 2.8); piel(o, [(-.004, 0, 0, .0155, .0182), (.004, 0, 0, .0165, .0195)], tapa, 18, 2.8)
+    o.mover(mat(rot("x", -11.5), (0, y, z))); piel(o, [(-.055, 0, 0, .0148, .0175), (-.028, 0, 0, .0141, .0166), (0, 0, 0, .0138, .0165)], m, 14, 2.6)
+    if tapa: piel(o, [(-.062, 0, 0, .0135, .016), (-.059, 0, 0, .016, .0187), (-.054, 0, 0, .0156, .0183)], tapa, 14, 2.8); piel(o, [(-.004, 0, 0, .0155, .0182), (.004, 0, 0, .0165, .0195)], tapa, 14, 2.8)
     o.volver()
 
 
@@ -70,18 +70,30 @@ def remera(o, p, d, n, L, w, m="pluma", punta="punta", curva=.05, corte=.62, rai
 # -- Intihuatana --------------------------------------------------------------------------------------------------
 # Los sillares del costado, en mm sobre un paño de 236 x 46. El del medio tiene los doce ángulos.
 SILLARES = [[(0, 0), (30, 0), (33, 21), (0, 23)], [(0, 23), (33, 21), (40, 25), (38, 46), (0, 46)], [(30, 0), (66, 0), (64, 17), (40, 25), (33, 21)], [(40, 25), (64, 17), (70, 27), (70, 46), (38, 46)],
-            [(66, 0), (102, 0), (102, 8), (90, 8), (90, 22), (70, 27), (64, 17)], [(70, 27), (90, 22), (90, 36), (100, 36), (100, 46), (70, 46)], [(90, 8), (102, 8), (102, 0), (136, 0), (136, 8), (148, 8), (148, 36), (138, 36), (138, 46), (100, 46), (100, 36), (90, 36)],
-            [(136, 0), (176, 0), (172, 20), (148, 24), (148, 8), (136, 8)], [(148, 24), (172, 20), (178, 46), (138, 46), (138, 36), (148, 36)], [(176, 0), (206, 0), (210, 18), (200, 29), (174, 30), (172, 20)], [(174, 30), (200, 29), (208, 46), (178, 46)], [(206, 0), (236, 0), (236, 24), (210, 18)], [(210, 18), (236, 24), (236, 46), (208, 46), (200, 29)]]
+            [(66, 0), (102, 0), (102, 8), (90, 8), (90, 22), (70, 27), (64, 17)], [(70, 27), (90, 22), (90, 36), (100, 36), (100, 46), (70, 46)], [(90, 8), (102, 8), (102, 0), (136, 0), (136, 8), (148, 8), (148, 24), (148, 36), (138, 36), (138, 46), (100, 46), (100, 36), (90, 36), (90, 22)],
+            [(136, 0), (176, 0), (172, 20), (148, 24), (148, 8), (136, 8)], [(148, 24), (172, 20), (174, 30), (178, 46), (138, 46), (138, 36), (148, 36)], [(176, 0), (206, 0), (210, 18), (200, 29), (174, 30), (172, 20)], [(174, 30), (200, 29), (208, 46), (178, 46)], [(206, 0), (236, 0), (236, 24), (210, 18)], [(210, 18), (236, 24), (236, 46), (208, 46), (200, 29)]]
 RAYO = [(.0078, .044), (.0198, .1), (.0198, .108), (.0128, .108), (.0128, .116), (.0058, .116), (.0058, .124)]       # medio contorno del rayo (x, radio)
 GRADAS = [(-.162, .246, .05, .096, .15), (-.122, .204, .09, .1145, .122), (-.084, .164, .108, .1315, .092), (-.046, .122, .126, .147, .058)]      # y0, y1, z0, z1, ancho
+
+
+def pared(o, s):
+    """Los sillares de un costado en una sola piel: el fondo de las juntas es de todos, así de lejos la pared no se desarma. Una junta de barro oscuro y la cara, a bisel."""
+    for L in SILLARES:
+        P = [(-.11 + y * .00122, .0545 + z * .0008) for y, z in L]; n = len(P); R = [(p[0], p[1], x) for d, x in ((0, .0751), (.0009, .0757), (.0024, .0788)) for p in meter(P, d)]; v = [(s * x, y, z) for y, z, x in R]
+        for a, m in ((0, "piedra2"), (1, "piedra")): o.malla(v, [(a * n + i, a * n + (i + 1) % n, a * n + n + (i + 1) % n, a * n + n + i)[::s] for i in range(n)] + ([tuple(range(2 * n, 3 * n))[::s]] if a else []), m)
+
+
+def torre(o, S, m, y, tapa=False):
+    """Tramo de base cuadrada: S = [(z, medio ancho, medio largo)]. Los tramos seguidos comparten el aro."""
+    o.malla([(a * h, y + b * l, z) for z, h, l in S for a, b in ((1, -1), (1, 1), (-1, 1), (-1, -1))], [(k * 4 + i, k * 4 + (i + 1) % 4, k * 4 + 4 + (i + 1) % 4, k * 4 + 4 + i) for k in range(len(S) - 1) for i in range(4)] + ([tuple(len(S) * 4 - 4 + i for i in range(4))] if tapa else []), m)
 
 
 def gradas(o):
     """La piedra: cuatro terrazas, con celdas que juntan sol en los descansos y un filete de oro al pie de cada escalón."""
     for y0, y1, z0, z1, w in GRADAS: prisma(o, [(y0, z0), (y1, z0), (y1, z1), (y0, z1)], w, "piedra", .0028)
-    prisma(o, [(-.14, .044), (.236, .044), (.236, .052), (-.14, .052)], .118, "piedra2", .003); prisma(o, [(-.112, .054), (.182, .054), (.182, .0915), (-.112, .0915)], .1508, "piedra2", .001)
+    prisma(o, [(-.14, .044), (.236, .044), (.236, .052), (-.14, .052)], .118, "piedra2", .003);
     for s in (1, -1):
-        for L in SILLARES: q = [(s * .0752, -.11 + y * .00122, .0545 + z * .0008) for y, z in L]; o.chapa(q if s > 0 else q[::-1], "piedra", e=.0044, junta=.0009, ch=.002)
+        pared(o, s)
         for y in (-.1375, .2125): chakana(o, disco((s * .0751, y, .073), (0, s, 0), (0, 0, 1), .0165), "insignia", .0003); chakana(o, disco((s * .0751, y, .073), (0, s, 0), (0, 0, 1), .008), "t_turq", .0013)
     for (y0, y1, _, z, w), (a, b, _, _, v) in zip(GRADAS, GRADAS[1:]):
         m = z + .0012; Q = [(v / 2 + .0016, a - .0016), (v / 2 + .0016, b + .0016), (-v / 2 - .0016, b + .0016), (-v / 2 - .0016, a - .0016)]; o.tubo([(x, y, m) for x, y in Q + Q[:1]], .0017, "oro", 5)
@@ -89,7 +101,7 @@ def gradas(o):
             if a + .012 < y < b - .012: y += .009 * (z > .12); [o.malla([(s * (v / 2 + .0002), y - .0006, q) if k else (s * (v / 2 + .0002), y + .0006, q) for k, q in ((1, z + .001), (0, z + .001), (0, z + .0148), (1, z + .0148))][::s], [(0, 1, 2, 3)], "piedra2") for s in (1, -1)]
         for p, q in ((y0 + .006, a - .006), (b + .006, y1 - .006)):       # un descanso: marco de oro y tres celdas
             c, L, W = (p + q) / 2, q - p, v - .008; o.caja((0, c, z + .0004), (W, L, .0036), "oro", b=.001); n = 4 if v > .1 else 3
-            for i in range(n): x = (i + .5) / n - .5; o.caja((x * (W - .003), c, z + .0022), ((W - .003) / n - .0026, L - .0055, .0018), "celdas")
+            for i in range(n): x, h, l = ((i + .5) / n - .5) * (W - .003), (W - .003) / n / 2 - .0012, L / 2 - .0026; o.malla([(x + h * a, c + l * b, z + .0024) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], "celdas")
 
 
 def corona(o, y, r0, r1, n, e, m="oro", fase=0.):
@@ -103,8 +115,7 @@ def arma(T):
     o = T.en("arma", "cuerpo"); mango(o, "cuero", "oro", "turq2"); cordel(o, .102, .03, "lana2"); guardamonte(o, -.014, .026, .032, .005, "oro"); o.mover(mat(None, (0, .004, .0405))); gatillo(o, "oro"); o.volver()
     prisma(o, [(-.062, .05), (-.058, .036), (-.03, .031), (.034, .0275), (.05, .032), (.18, .032), (.19, .0285), (.23, .0285), (.24, .05)], .034, "grafito", .003); prisma(o, [(.052, .047), (.06, .036), (.172, .036), (.18, .047)], .041, "turq", .002); remaches(o, [(-.044, .041), (.2, .038), (.223, .038)], .017, "oro"); asa(o, "cuero", "oro"); gradas(o)
     # la gnomon de cristal, que hace de visor
-    for w, L, z0, z1, m in ((.044, .06, .145, .1525, "piedra"), (.031, .044, .151, .1575, "oro")): caja(o, (0, .036, (z0 + z1) / 2), (w, L, z1 - z0), m, b=.002)
-    piel(o, [(.156, 0, .036, .012, .0165), (.18, 0, .0355, .0105, .0142), (.188, 0, .035, .0062, .009)], "cristal", 4, 9.); [o.tubo([(s * .0116, .036 + q * .0156, .1565), (s * .0111, .036 + q * .0149, .168), (s * .0088, .036 + q * .0122, .1705)], .0018, "oro", 5) for s in (1, -1) for q in (1, -1)]
+    torre(o, [(.1465, .0225, .032), (.1522, .0225, .032), (.1528, .0216, .031), (.1528, .0156, .0222)], "piedra", .036); torre(o, [(.1528, .0156, .0222), (.1568, .0156, .0222), (.1576, .0148, .0212), (.1576, .0112, .0158)], "oro", .036); torre(o, [(.1576, .0112, .0158), (.181, .0102, .0138), (.189, .0062, .0088)], "cristal", .036, True); [o.tubo([(s * .0116, .036 + q * .0156, .1565), (s * .0111, .036 + q * .0149, .168), (s * .0088, .036 + q * .0122, .1705)], .0018, "oro", 5) for s in (1, -1) for q in (1, -1)]
     for a, b in ((-.04, .0), (.074, .116)): o.caja((0, (a + b) / 2, .1474), (.046, b - a, .002), "oro", b=.0008); guarda(o, en_plano((0, (a + b) / 2, .1486), (1, 0, 0), (0, 1, 0), .041, b - a - .004), 3, "t_oro", "t_crema", "t_rojo", .0002, .0002); o.malla([(-.0205, a + .002, .14862), (.0205, a + .002, .14862), (.0205, b - .002, .14862), (-.0205, b - .002, .14862)], [(0, 1, 2, 3)], "t_turq")
     [caja(o, (0, .0186 + .0009 * k, .1625 + .0065 * k), (.0032 if k else .009, .002, .0032), "fulgor") for k in range(3)]
     rollo(o); correa(o)
@@ -115,12 +126,13 @@ def arma(T):
     torno(o, (0, 0, Z), [(.043, .348), (.0495, .351), (.05, .357), (.0465, .36), (.0505, .378), (.0535, .383), (.0535, .391), (.051, .3945), (.0435, .3945), (.0415, .3905), (.0415, .383)], "oro", "y", 32); corona(o, .388, .0528, .0755, 24, .0068)
     q = lambda P, m: torno(o, (0, 0, Z), P, m, "y", 26); q([(.0418, .3835), (.039, .3868)], "fulgor"); q([(.039, .3868), (.0355, .3897), (.0325, .388)], "cristal"); q([(.0325, .388), (.0295, .3905)], "hondo"); q([(.0295, .3905), (.0235, .3944), (.021, .3928)], "cristal"); q([(.021, .3928), (.0175, .3952)], "hondo"); q([(.0175, .3952), (.0135, .3994), (.0072, .4015), (.0005, .402)], "cristal")
     # -- un rayo del abanico: gira sobre el eje de la lente
-    o = T.en("arma", "espejo"); P = [(-x, z) for x, z in RAYO] + [(x, z) for x, z in RAYO[::-1]]; o.mover(mat(rot("z", 90))); marco(o, P, .0021, .0054, "oro", .0009); o.volver()
-    for s in (1, -1):                                                        # adelante el espejo a dos aguas; atrás, la espalda pulida con las guardas de esmalte
-        q = [(0, .001, .045), (s * .0066, .002, .046), (s * .0182, .002, .1), (s * .0182, .002, .1064), (s * .0112, .002, .1064), (s * .0112, .002, .1144), (0, .001, .1144)]; o.malla(q if s < 0 else q[::-1], [tuple(range(7))], "espejo"); q = [(x, -.0009 - (.0006 if x else 0.), z) for x, _, z in q]; o.malla(q[::-1] if s < 0 else q, [tuple(range(7))], "espejo")
-        for z, w in ((.068, .0092), (.08, .0118), (.092, .0144)): q = [(0, -.0019, z + .0065), (0, -.0019, z + .001), (s * w, -.0019, z - .0055), (s * w, -.0019, z)]; o.malla(q if s > 0 else q[::-1], [(0, 1, 2, 3)], "t_turq")
-        q = [(s * .0062, .002, .1144), (0, .001, .1144), (0, .001, .1225), (s * .0042, .002, .1225)]; o.malla(q if s > 0 else q[::-1], [(0, 1, 2, 3)], "espejo"); q = [(x, -.001, z) for x, _, z in q]; o.malla(q[::-1] if s > 0 else q, [(0, 1, 2, 3)], "espejo")
-    prisma(o, [(-.0008, .046), (-.005, .051), (-.004, .108), (-.0008, .114)], .0034, "oro", .0008); o.cil((0, -.0005, .0475), .0072, .0096, "bronce", "y", 14, b=.0012); o.cil((0, -.0005, .0475), .0036, .0118, "oro", "y", 10, b=.0008); piel(o, [(-.0014, 0, .1115, .0036, .0042), (.0026, 0, .1115, .0036, .0042), (.004, 0, .1115, .002, .0024)], "cristal", 10, 2., "y")
+    o = T.en("arma", "espejo"); P = [(x, z) for x, z in RAYO] + [(-x, z) for x, z in RAYO[::-1]]; n = len(P); A, B = meter(P, .0019), meter(P, .0027); H = [(0, .044 + .0027), *[tuple(p) for p in B[:n // 2]], (0, .124 - .0027)]          # macizo: canto y ribete de oro, y el espejo hundido, en una sola piel
+    for k in (1, -1):                                                        # adelante y atrás iguales: el espejo quebrado al medio, que agarra dos luces
+        v = [(x, k * y, z) for y, Q in ((0, P), (.0024, P), (.0027, A), (.0012, B)) for x, z in Q]; o.malla(v, [(a * n + i, a * n + (i + 1) % n, a * n + n + (i + 1) % n, a * n + n + i)[::-k] for a in range(3) for i in range(n)], "oro")
+        for s in (1, -1): o.malla([(s * x, k * (.0012 if x else .0006), z) for x, z in H], [tuple(range(len(H)))[::-k * s]], "espejo")
+    for s in (1, -1):                                                        # atrás, las guardas de esmalte
+        for z, w in ((.066, .0092), (.0785, .0118), (.091, .0144)): q = [(0, -.0014, z + .0075), (0, -.0014, z), (s * w, -.0018, z - .0055), (s * w, -.0018, z + .002)]; o.malla(q if s > 0 else q[::-1], [(0, 1, 2, 3)], "t_turq")
+    prisma(o, [(-.0008, .046), (-.0048, .051), (-.0038, .108), (-.0008, .114)], .0032, "oro", .0008); o.cil((0, -.0005, .0475), .0072, .0096, "bronce", "y", 14, b=.0012); o.cil((0, -.0005, .0475), .0036, .0118, "oro", "y", 10, b=.0008); o.torno((0, 0, .1115), [(.0044, -.0014), (.0044, .0034), (.0026, .0052)], "cristal", "y", 8)
 
 
 def rollo(o):
@@ -130,24 +142,24 @@ def rollo(o):
     for i, m in enumerate(M): a, b = x[i], x[i + 1]; o.torno(c, [(R(a), a), (R((a + b) / 2) + .001, (a + b) / 2), (R(b), b)][::1 if b - a > .02 else 2], m, "x", 20, tapas=False)
     for a, b, n in ((-.05, -.028, 8), (.028, .05, 8)): guarda(o, lambda u, v, d, a=a, b=b: V([a + (b - a) * v, c[1] + math.sin(2 * math.pi * u) * (R(a) + .0012 + d), c[2] - math.cos(2 * math.pi * u) * (R(a) + .0012 + d)]), n, "t_oro", "t_crema", "t_oro", .0002, .0002)
     for s in (1, -1):
-        torno(o, (s * .088, c[1], c[2]), [(.0305, -s * .004), (.0325, 0), (.0315, s * .003), (.026, s * .0042), (.0005, s * .0042)], "oro", "x", 20); inti(o, (s * .0923, c[1], c[2]), (0, s, 0), (0, 0, 1), .0245, "t_negro", .0003, 16, "insignia")
+        o.torno(c, [(r, s * a) for r, a in ((.03, .088), (.0328, .0884), (.032, .091), (.026, .0922), (.0005, .0922))][::s], "oro", "x", 20, tapas=False); inti(o, (s * .0923, c[1], c[2]), (0, s, 0), (0, 0, 1), .0245, "t_negro", .0003, 16, "insignia")
     [o.tubo([(k, c[1] + .009, c[2] - .0345), (k * 1.02, c[1] + .004, c[2] - .044), (k * 1.03, c[1] + .006 + .003 * math.sin(i * 2), c[2] - .056)], .0023, ("lana2", "lana", "lana3")[i % 3], 4) for i, k in enumerate(np.linspace(-.076, .076, 11))]
     for s in (1, -1):                                                        # las dos cinchas de cuero que lo atan a la piedra
-        cascara(o, [(s * .0375 - .006, c[1], c[2], .0372, .0372), (s * .0375 + .006, c[1], c[2], .0372, .0372)], "correa", 20, 340, .0028, 14, 2., "x", .001); caja(o, (s * .0375, c[1] - .02, c[2] + .036), (.018, .014, .005), "oro", b=.0018, r=rot("x", 30))
+        cascara(o, [(s * .0625 - .006, c[1], c[2], .0372, .0372), (s * .0625 + .006, c[1], c[2], .0372, .0372)], "correa", 20, 340, .0028, 14, 2., "x", .001); caja(o, (s * .0625, c[1] - .02, c[2] + .036), (.018, .014, .005), "oro", b=.0018, r=rot("x", 30))
 
 
 def correa(o):
-    """Correa tejida del lado derecho, colgando de dos argollas."""
-    A, B = V([.0815, -.1375, .056]), V([.0815, .2125, .056]); [(o.caja((.077, y, .053), (.007, .02, .009), "oro", b=.0018), tor(o, (.0815, y, .0465), .0088, .0017, "oro", "x", 12, 5)) for y in (A[1], B[1])]
-    def F(u, v, d): t = 4 * v * (1 - v); w = 1 - .45 * (abs(2 * v - 1) ** 8); return V([.0815 + .012 * t ** .7 + d, A[1] + (B[1] - A[1]) * v, .0395 - .058 * t + (u - .5) * .026 * w])
-    H = lienzo(o, F, "lana3", 1, 14, .0024)
-    for a, b, m in ((.08, .2, "t_oro"), (.28, .36, "t_crema"), (.42, .58, "t_rojo"), (.64, .72, "t_crema"), (.8, .92, "t_oro")): [o.malla([H(a, i / 14, .0004), H(b, i / 14, .0004), H(b, (i + 1) / 14, .0004), H(a, (i + 1) / 14, .0004)][::-1], [(0, 1, 2, 3)], m) for i in range(14)]
-    for v in (.12, .88): p = F(.5, v, 0); caja(o, p, (.006, .012, .03), "oro", b=.0018, r=rot("x", 26 if v < .5 else -26))
+    """Correa tejida del lado derecho, entre las dos manos, colgando de sus argollas."""
+    A, B = V([.0815, .058, .056]), V([.0815, .2125, .056]); [(o.caja((.077, y, .053), (.007, .02, .009), "oro", b=.0018), tor(o, (.0815, y, .0465), .0088, .0017, "oro", "x", 12, 5)) for y in (A[1], B[1])]
+    def F(u, v, d): t = 4 * v * (1 - v); w = 1 - .45 * (abs(2 * v - 1) ** 8); return V([.0815 + .014 * t ** .7 + d, A[1] + (B[1] - A[1]) * v, .0395 - .04 * t + (u - .5) * .026 * w])
+    N = 10; H = lienzo(o, F, "lana3", 1, N, .0026)
+    for a, b, m in ((.07, .2, "t_oro"), (.28, .37, "t_crema"), (.42, .58, "t_rojo"), (.63, .72, "t_crema"), (.8, .93, "t_oro")): [o.malla([H(a, i / N, .0004), H(b, i / N, .0004), H(b, (i + 1) / N, .0004), H(a, (i + 1) / N, .0004)][::-1], [(0, 1, 2, 3)], m) for i in range(N)]
+    for v in (.13, .87): p = F(.5, v, -.001); caja(o, p, (.006, .011, .029), "oro", b=.0018, r=rot("x", 36 if v < .5 else -36))
 
 
 # -- Cóndor de montaña ----------------------------------------------------------------------------------------------
 CASCO = [(-.215, 0, .008, .02, .014), (-.17, 0, .003, .042, .03), (-.09, 0, -.005, .061, .049), (.01, 0, -.007, .068, .058), (.085, 0, -.001, .06, .053), (.135, 0, .01, .043, .04), (.17, 0, .018, .031, .031)]
-LARGUERO = [(0, 0, 0), (.1, .02, .012), (.24, .032, .03), (.36, .022, .05), (.45, .002, .068), (.5, -.018, .08)]       # borde de ataque del ala derecha (x, y, z)
+LARGUERO = [(0, 0, 0), (.1, .02, .012), (.24, .032, .03), (.36, .022, .054), (.45, .002, .082), (.5, -.018, .104)]       # borde de ataque del ala derecha (x, y, z)
 
 
 def dron(T):
@@ -158,18 +170,18 @@ def dron(T):
     [teja(-.045, .02, .0122, g - 8, g + 8, "oro", 2) for g in (226, 314)]; teja(-.012, .008, .0125, 68, 112, "oro", 4); teja(-.118, -.1, .0105, 226, 314, "oro", 6)
     inti(o, (0, -.074, -.0665), (1, 0, 0), (0, -1, .06), .029, "insignia", .0008, 16, "t_negro"); chakana(o, disco((0, -.152, -.044), (1, 0, 0), (0, -1, .35), .0125), "t_turq", .001)
     # pecho: la lente turquesa, que mira adelante y abajo
-    o.mover(mat(rot("x", -50), (0, .094, -.05))); torno(o, (0, 0, 0), [(.033, -.02), (.0345, .004), (.031, .0085), (.026, .0085), (.0245, .004)], "oro", "y", 20); torno(o, (0, 0, 0), [(.0248, .0045), (.022, .0075)], "fulgor", "y", 20); torno(o, (0, 0, 0), [(.022, .0075), (.0145, .0125), (.0005, .0155)], "cristal", "y", 20); [o.bulon((math.cos(a) * .033, .005, math.sin(a) * .033), (math.cos(a) * .5, 1, math.sin(a) * .5), "bronce", .0036, .003) for a in np.linspace(0, 2 * math.pi, 7)[:-1]]; o.volver()
+    o.mover(mat(rot("x", -50), (0, .094, -.05))); torno(o, (0, 0, 0), [(.033, -.02), (.0345, .004), (.031, .0085), (.026, .0085), (.0245, .004)], "oro", "y", 20); torno(o, (0, 0, 0), [(.0245, .004), (.022, .0075)], "fulgor", "y", 20); torno(o, (0, 0, 0), [(.022, .0075), (.0145, .0125), (.0005, .0155)], "cristal", "y", 20); [o.bulon((math.cos(a) * .033, .005, math.sin(a) * .033), (math.cos(a) * .5, 1, math.sin(a) * .5), "bronce", .0036, .003) for a in np.linspace(0, 2 * math.pi, 7)[:-1]]; o.volver()
     # hombros: cuna de oro, eje de acero y las escapulares que tapan la junta
     for s in (1, -1):
         o.torno((s * .057, .045, .022), [(.0245, -s * .012), (.0265, -s * .006), (.0265, s * .006), (.0135, s * .0105)][::s], "oro", "x", 14, tapas=False); o.cil((s * .069, .045, .022), .0135, .014, "acero", "x", 10)
         for i in range(3): remera(o, (s * (.052 - .004 * i), .06 - .034 * i, .046 - .003 * i), (s * .34, -1, -.12), (s * .5, 0, 1), .105 - .012 * i, .0195, "placa", "punta" if i == 0 else None, curva=.02, chica=True)
     # gola de plumas blancas, en dos vueltas
-    for y, r, n, L, f in ((.166, .031, 11, .05, .5), (.15, .038, 13, .06, 0)):
-        for i in range(n): a = math.radians(-90 + 360 * (i + f) / n); c, k = math.cos(a), math.sin(a); remera(o, (c * r, y + .012, .016 + k * r), (c * .4, -1, k * .4 - .06), (c, .3, k), L, .0142, "blanca", None, .1, raiz=.62, e=.0045, chica=True)
+    for y, r, n, L, f in ((.166, .031, 11, .05, .5), (.15, .038, 13, .06, 0)):                                                                                       # abajo van cortas: la lente del pecho tiene que ver
+        for i in range(n): a = math.radians(-90 + 360 * (i + f) / n); c, k = math.cos(a), math.sin(a); q = k < -.7; remera(o, (c * r, y + .012, .016 + k * r), (c * .4, -1, k * .4 - (.0 if q else .06)), (c, .3, k), L * (.52 if q else 1), .0142, "blanca", None, .1, raiz=.62, e=.0045 - .001 * q, chica=True)
     cabeza(o)
     # abanico caudal
     for i in range(11): g = 9.2 * i - 46; a = math.radians(g); remera(o, (math.sin(a) * .016, -.19, .006 + .002 * (i % 2) - abs(i - 5) * .0008), (math.sin(a), -math.cos(a), -.02), (0, 0, 1), .185 - .001 * abs(g), .0195, curva=.04, corte=.72, recta=True)
-    prisma(o, [(-.178, -.008), (-.178, .022), (-.206, .02), (-.216, .008), (-.206, -.006)], .05, "oro", .004); [o.bulon((s * .016, -.196, .0212), (0, -.1, 1), "bronce", .004, .002) for s in (1, -1)]
+    prisma(o, [(-.178, -.008), (-.178, .022), (-.206, .02), (-.216, .008), (-.206, -.006)], .05, "oro", .004); [o.bulon((s * .016, -.196, .0212), (0, -.1, 1), "bronce", .004, .002) for s in (1, -1)]; o.bulon((0, -.19, .0208), (0, 0, 1), "fulgor", .0068, .005)
     # patas recogidas contra la panza
     for s in (1, -1):
         p = V([s * .031, -.15, -.05]); o.tubo([(s * .03, -.085, -.044), (s * .032, -.115, -.062), p], .0075, "bronce", 7)
@@ -194,12 +206,13 @@ def ala(o):
         S = [(x, B(x)[1], B(x)[2], r0 + (r1 - r0) * t, (r0 + (r1 - r0) * t) * .74) for t, x in zip((0, .5, 1), np.linspace(a, b, 3))]; piel(o, S, "oro", 10, 2.6, "x")
     for x in (.174, .329, .47): c = B(x); r = .0188 - .017 * x; piel(o, [(x - .007, c[1], c[2], r, r * .8), (x + .007, c[1], c[2], r, r * .8)], "crema2", 10, 2.8, "x"); o.bulon(c + V([0, .001, r * .8]), (0, 0, 1), "bronce", .0034, .002)
     o.tubo([B(x) + V([0, -.006, -.0135 + .012 * x]) for x in (.05, .17, .3, .44)], .0024, "brasa", 5)                                     # el hilo de luz, por abajo
-    for x in (.07, .13, .19, .25, .31, .37): c = B(x); L = .128 - .1 * x; o.tubo([c + V([0, -.004, -.006]), c + V([.004, -L * .4, -.0145]), c + V([.022, -L, -.009])], .0048 - .002 * x, "crema2", 4)                                # costillas
-    for i in range(10): t = i / 9; x = .02 + .376 * t; a = math.radians(3 + 18 * t); remera(o, B(x) + V([0, -.008, .001 + .0012 * (i % 2)]), (math.sin(a), -math.cos(a), -.05), up(x), .17 + .026 * math.sin(t * 3) + .004 * (i % 2), .0232, curva=.07, corte=.76, recta=True)                          # secundarias
-    for i in range(8): t = i / 7; x = .404 + .094 * t; a = math.radians(26 + 60 * t ** .92); remera(o, B(x) + V([0, -.004, .0012 * (i % 2)]), (math.sin(a), -math.cos(a), .05 + .16 * t), up(x) + V([-.22 * t, .0, 0]), (.205, .224, .24, .252, .256, .25, .238, .216)[i], .0162 - .003 * t, curva=.17, corte=.66, raiz=.6, cana="crema2")      # primarias
-    for i in range(11): t = i / 10; x = .024 + .435 * t; a = math.radians(4 + 36 * t ** 2); remera(o, B(x) + V([0, -.004, .0072 - .003 * t]), (math.sin(a), -math.cos(a), -.045), up(x), .105 - .012 * t, .0218, "placa", "punta", curva=.05, corte=.8, recta=True)          # coberteras
-    for i in range(10): t = (i + .5) / 10; x = .014 + .438 * t; a = math.radians(5 + 30 * t ** 2); remera(o, B(x) + V([0, .002, .0112 - .005 * t]), (math.sin(a), -math.cos(a), -.05), up(x), .06, .0222, "pluma", None, curva=.05, chica=True)
-    for i in range(9): t = i / 8; x = .04 + .39 * t; a = math.radians(5 + 28 * t ** 2); remera(o, B(x) + V([0, -.002, -.0072 + .003 * t]), (math.sin(a), -math.cos(a), -.01), up(x), .078, .0235, "crema2", None, curva=.03, chica=True)                                          # las de abajo, claras: se leen desde el piso
+    for i in range(10): t = i / 9; x = .02 + .376 * t; a = math.radians(3 + 18 * t); remera(o, B(x) + V([0, -.008, -.0005 + .0012 * (i % 2)]), (math.sin(a), -math.cos(a), -.05), up(x), .17 + .026 * math.sin(t * 3) + .004 * (i % 2), .0232, curva=.07, corte=.76, raiz=.7, recta=True)                          # secundarias
+    for i in range(7): t = i / 6; x = .404 + .092 * t; a = math.radians(24 + 60 * t); remera(o, B(x) + V([0, -.004, .0012 * (i % 2)]), (math.sin(a), -math.cos(a), .06 + .24 * t), up(x) + V([-.34 * t, .0, 0]), (.206, .232, .25, .26, .258, .246, .222)[i], .0152 - .003 * t, curva=.2, corte=.62, raiz=.6, cana="crema2")      # primarias: abiertas como dedos y levantadas
+    for i in range(11): t = i / 10; x = .024 + .435 * t; a = math.radians(4 + 36 * t ** 2); remera(o, B(x) + V([0, -.0075 + .002 * t, .0048 - .0042 * t]), (math.sin(a), -math.cos(a), -.03), up(x), .102 - .012 * t, .0218, "placa", "punta", curva=.05, corte=.8, raiz=.7, recta=True)          # coberteras; las raíces mueren adentro del larguero
+    for i in range(10): t = (i + .5) / 10; x = .014 + .438 * t; a = math.radians(5 + 30 * t ** 2); remera(o, B(x) + V([0, -.0085 + .0025 * t, .0088 - .0062 * t]), (math.sin(a), -math.cos(a), -.03), up(x), .052, .0222, "pluma", None, curva=.05, raiz=.8, chica=True)
+    for i in range(9):                                                       # las de abajo, claras, con la guarda turquesa: se leen desde el piso
+        t = i / 8; x = .04 + .39 * t; a = math.radians(5 + 28 * t ** 2); p = B(x) + V([0, -.006, -.0072 + .004 * t]); d = V([math.sin(a), -math.cos(a), -.01]); L = .084; remera(o, p, d, up(x), L, .0235, "crema2", None, curva=.03, raiz=.6, chica=True); k, q = V([d[1], -d[0], 0]), up(x); q = q / np.linalg.norm(q); k = k - q * (k @ q); f = lambda u, w: p + d * L * u + k * w - q * (.0032 * (1.15 - u))
+        for u0, u1, w in ((.5, .6, .0125), (.6, .7, .0075), (.7, .8, .003)): P = [f(u0, -w), f(u1, -w), f(u1, w), f(u0, w)]; o.malla(P if np.cross(P[1] - P[0], P[2] - P[0])[2] < 0 else P[::-1], [(0, 1, 2, 3)], "t_turq")
 
 
 def construir():
