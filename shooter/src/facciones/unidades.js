@@ -23,19 +23,19 @@ export const UNIDADES = {
     tanque: { n: 'El Yaguareté tiene el casco vivo: si no le pegan por seis segundos, el Bioacero cierra las heridas. Recarga más lento.', x: { hp: 1, speed: 1.05 }, canon: { cd: 1.07 }, sana: 7 },
     explorador: { n: 'El Ñandú es el más rápido del llano, y no aguanta mucho.', x: { hp: 0.93, speed: 1.12, accel: 1.15 } },
     nave: { x: { hp: 0.95 }, sana: 5 }, obus: { x: { hp: 1.1 } },
-    gente: { n: 'La Guardia Verde se mimetiza: agachada en el follaje hay que tenerla encima para verla.', verde: 0.6, aguante: 0.92, pulso: 0.985 },
+    gente: { n: 'La Guardia Verde se mimetiza: agachada en el follaje hay que tenerla encima para verla.', verde: 0.6, aguante: 0.88, pulso: 0.985 },
   },
   ASC: {
     tanque: { n: 'El T-90 Comunal carga solo: tira más seguido, con granadas más livianas. Marca para todos lo que tiene cerca.', x: { hp: 0.95, turret: 1.1 }, canon: { cd: 0.8, dano: 0.85, onda: 0.9 }, marca: 45 },
     explorador: { n: 'El Centinela lleva sensores: lo que se le acerca queda marcado para todos.', x: { speed: 0.95 }, marca: 60 },
     nave: { x: { hp: 0.92, accel: 1.2 } }, aa: { arma: { rpm: 1.15 } }, avion: { x: { hp: 0.95 } },
-    gente: { n: 'Las unidades de la Comuna apuntan bien y no se agachan por más que les tiren. Cuando caen, tardan un poco más en volver.', pulso: 0.96, temple: 0.35, vuelve: 1.05 },
+    gente: { n: 'Las unidades de la Comuna apuntan bien y no se agachan por más que les tiren. Cuando caen, tardan un poco más en volver.', pulso: 0.96, temple: 0.35, vuelve: 1.05, aguante: 0.97 },
   },
   FCU: {
     tanque: { n: 'El Dividendo tiene placas cerámicas: cada cara absorbe el primer golpe fuerte. Es caro y tarda en llegar otro.', x: { speed: 1.08, respawn: 1.3, hp: 0.98 }, canon: { dano: 1.05 }, ceramica: 0.3 },
     explorador: { n: 'El Cobrador lleva la ametralladora más pesada de su clase.', x: { hp: 1.05, respawn: 1.25, speed: 0.95 }, arma: { dano: 1.25 } },
     nave: { x: { hp: 1.06, respawn: 1.15 }, canon: { dano: 1.08 } }, avion: { x: { hp: 1.06, respawn: 1.15 } }, obus: { canon: { cd: 0.92 } },
-    gente: { n: 'Los contratistas llevan el mejor equipo que se puede comprar. Cada baja se liquida, y el reemplazo demora.', aguante: 0.975, pulso: 0.97, recarga: 0.85, vuelve: 1.1 },
+    gente: { n: 'Los contratistas llevan el mejor equipo que se puede comprar. Cada baja se liquida, y el reemplazo demora.', aguante: 0.995, pulso: 0.97, recarga: 0.85, vuelve: 1.1 },
   },
   HSN: {
     tanque: { n: 'El Rompeolas flota: cruza por donde no hay puente. Es liviano, y el frente no es gran cosa.', x: { hp: 0.9, speed: 1.2, accel: 1.25, turret: 1.15, respawn: 0.92 }, coraza: { frente: 1.12, torre: 1.08 }, anfibio: true },
@@ -47,7 +47,7 @@ export const UNIDADES = {
     tanque: { n: 'El Rumi Ñahui trepa sin perder velocidad y su tiro llega casi recto. Poca chapa: conviene pelear de lejos.', x: { hp: 0.88, speed: 1.12, accel: 1.15 }, canon: { vel: 1.3, dano: 1.1, cd: 0.94 }, trepa: true },
     explorador: { n: 'El Chasqui sube las cuestas a fondo.', x: { hp: 0.94, speed: 1.1, accel: 1.1 }, trepa: true },
     nave: { x: { speed: 1.1, accel: 1.15 } }, avion: { x: { speed: 1.06, dobla: 1.12, hp: 1.08 }, canon: { dano: 1.08 } },
-    gente: { n: 'La tropa de montaña no afloja en subida, y se mueve más rápido que ninguna.', trepa: 1.35, paso: 1.04, pulso: 0.97, aguante: 0.96 },
+    gente: { n: 'La tropa de montaña no afloja en subida, y se mueve más rápido que ninguna.', trepa: 1.35, paso: 1.04, pulso: 0.97, aguante: 0.985 },
   },
   SHD: {
     tanque: { n: 'La Represa tiene el frente más grueso de todos y camina como una represa. De atrás es otra historia.', x: { hp: 1.08, speed: 0.8, accel: 0.8, turn: 0.85, turret: 0.88 }, canon: { cd: 1.05, onda: 1.15, r: 1.1 }, coraza: { frente: 0.74, torre: 0.8, atras: 1.2, torreA: 1.15 } },
