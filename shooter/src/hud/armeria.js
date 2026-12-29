@@ -9,7 +9,7 @@ import { ESPECIAL, FORMAS } from '../especiales/index.js';
 import { DRONES, TAREA } from '../especiales/dron.js';
 
 /** Rangos y armería en pantalla: tarjeta del menú, ascensos en batalla, cierre y la pantalla para equiparse. Se mezcla con HudSystem. */
-const _x = new THREE.Vector3();
+const _x = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Vector3(), _q = new THREE.Quaternion();
 const num = (x) => Math.round(x).toLocaleString('es-AR');
 const FAM = { rifle: 'fusiles', smg: 'subfusiles y escopeta', lmg: 'ametralladoras', sniper: 'rifles de precisión', pistol: 'pistolas' };
 
@@ -130,14 +130,16 @@ export const HUDARM = {
     if (junto) cu.prepend(fi); else A.querySelector('.izq').append(fi);
     cu.scrollTop = y;
     const ya = () => { this._armGuarda(); this.ctx.get('audio').ui?.('hitmarker', 0.5); this._armVe(); };
-    cu.querySelectorAll('.co[data-a]').forEach((b) => (b.onclick = () => { const a = b.dataset.a; this.ar.m = b.dataset.m; this.ar.ve = a; this.ar.x = null; if (tieneArma(K, a)) k[b.dataset.m] = a; ya(); }));
+    cu.querySelectorAll('.co[data-a]').forEach((b) => (b.onclick = () => { const a = b.dataset.a; this.ar.m = b.dataset.m; this.ar.ve = a; if (this.ar.x) { this.ar.x = null; this._armGira(); } if (tieneArma(K, a)) k[b.dataset.m] = a; ya(); }));
     cu.querySelectorAll('.co[data-q]').forEach((b) => (b.onclick = () => { if (b.dataset.q === 'ac') K.ac = b.dataset.i; else k[b.dataset.q] = b.dataset.i; ya(); }));
     fi.querySelectorAll('.ra button').forEach((b) => (b.onclick = () => { const p = (K.pz[id] ??= {}); this.ar.pz = b.dataset.p || null; if (b.dataset.p) p[b.dataset.r] = b.dataset.p; else delete p[b.dataset.r]; ya(); }));
-    cu.querySelectorAll('.co[data-x]').forEach((b) => (b.onclick = () => { this.ar.x = b.dataset.x; this.gira.y = this.ar.x === 'dron' ? -0.7 : -1.25; ya(); }));
+    cu.querySelectorAll('.co[data-x]').forEach((b) => (b.onclick = () => { this.ar.x = b.dataset.x; this._armGira(); ya(); }));
     if (X) { const W = this.war, g = W._espGeos(t)[0], iX = X === 'dron' ? 'esp_d_' + t : 'esp_' + t; this._armW = W.weapons.vitrinaEspecial(iX, X === 'dron' ? DRONES[t] : ESPECIAL[t], FORMAS[t][X], g, W._espMat(t), X, t); this._armId = iX; return; }
     this.war.weapons.vitrina(base, d, ACABADOS[K.ac], t); this._armId = base;
   },
 
+  /** El dron se mira un poco desde arriba; las armas, de costado. */
+  _armGira() { const d = this.ar.x === 'dron'; this.gira.y = d ? -0.7 : -1.25; this.gira.x = d ? 0.42 : 0.08; },
   /** Lo que se dice del arma especial o del dron: no se eligen, se encuentran. */
   _armCampo(t, que) {
     if (que === 'dron') { const D = DRONES[t]; return `<h2>${esc(D.n)}</h2><p class="rasgo"><b>Dron.</b> ${esc(D.d)}</p><p class="rasgo">Baja en un cajón con luz celeste, cada tanto y cerca de tu frente. ${Object.values(TAREA).map((q) => `<b>${q.n}:</b> ${q.d}.`).join(' ')} V le cambia la tarea; mantenida, lo manda adonde mirás.</p>`; }
@@ -148,11 +150,20 @@ export const HUDARM = {
     const cam = this.ctx.camera, vc = this.ctx.viewCamera, W = this.war.weapons, vm = W.viewmodel, w = vm.weapons.get(this._armId), G = this.gira, O = vm.rigOverride; if (!w || !O) return;
     cam.position.set(0, 150, 0); cam.rotation.set(0.12, 0.6, 0, 'YXZ'); this.war._setFov(50); { const F = this._armF, d = 9, h = 2 * d * Math.tan((25 * Math.PI) / 180) * 1.12; F.quaternion.copy(cam.quaternion); F.position.set(0, 0, -d).applyQuaternion(cam.quaternion).add(cam.position); F.scale.set(h * (innerWidth / innerHeight), h, 1); }
     if ((G.v -= raw) < 0) G.y += Math.sin((this._armT = (this._armT ?? 0) + raw) * 0.5) * raw * 0.05;
-    const r = this.$('arm').querySelector('.vit').getBoundingClientRect(), T = Math.tan((vc.fov * Math.PI) / 360), as = innerWidth / innerHeight, z0 = this.ar.x && w.caja ? w.caja.min.z : w.muzzle.z, cu = w.group.children.find((m) => m.visible && m.name.endsWith('.body')); if (cu && !cu.geometry.boundingBox) cu.geometry.computeBoundingBox(); const Bx = this.ar.x ? w.caja : null, z1 = Bx ? Bx.max.z : cu ? cu.geometry.boundingBox.max.z * cu.scale.z + cu.position.z : 0.3, L = Bx ? Math.max(z1 - z0, Bx.max.x - Bx.min.x) : z1 - z0;
-    let D = Math.max((L * 1.05) / (2 * T * as * (r.width / innerWidth)), (this._armId === 'pistol' ? 0.33 : this.ar.x ? Math.max(0.375, (w.caja.max.y - w.caja.min.y) * 1.7) : 0.375) / (2 * T * (r.height / innerHeight)));
+    const r = this.$('arm').querySelector('.vit').getBoundingClientRect(), T = Math.tan((vc.fov * Math.PI) / 360), as = innerWidth / innerHeight, z0 = w.muzzle.z, cu = w.group.children.find((m) => m.visible && m.name.endsWith('.body')); if (cu && !cu.geometry.boundingBox) cu.geometry.computeBoundingBox(); const Bx = this.ar.x ? w.caja : null, z1 = cu ? cu.geometry.boundingBox.max.z * cu.scale.z + cu.position.z : 0.3, L = z1 - z0;
+    let D = Math.max((L * 1.05) / (2 * T * as * (r.width / innerWidth)), (this._armId === 'pistol' ? 0.33 : 0.375) / (2 * T * (r.height / innerHeight)));
     { const F = this._armF; F.position.addScaledVector(_x.set(1, 0, 0).applyQuaternion(cam.quaternion), ((r.left + r.width / 2) / innerWidth - 0.5) * F.scale.x / 1.12).addScaledVector(_x.set(0, 1, 0).applyQuaternion(cam.quaternion), (0.5 - (r.top + r.height / 2) / innerHeight) * F.scale.y / 1.12); F.scale.multiplyScalar(1.9); }
     const nx = ((r.left + r.width / 2) / innerWidth) * 2 - 1, ny = 1 - ((r.top + r.height / 2) / innerHeight) * 2;
-    O.quaternion.setFromEuler((this._armE ??= cam.rotation.clone()).set(G.x, G.y, 0, 'XYZ')); const B = Bx ?? cu?.geometry.boundingBox; O.position.set(0, (Bx || this._armId === 'pistol') && B ? -(B.min.y + B.max.y) / 2 : this._armId === 'launcher' ? -0.05 : -0.02, -(z0 + z1) / 2).applyQuaternion(O.quaternion); O.position.y += ny * T * D;
+    O.quaternion.setFromEuler((this._armE ??= cam.rotation.clone()).set(G.x, G.y, 0, 'XYZ'));
+    if (Bx) {                                       // lo del campo: por su caja entera, que hay alas, rotores y una hoja que va para arriba
+      const c = Bx.getCenter(_c), m = Bx.getSize(_m).multiplyScalar(0.5), tw = T * as * (r.width / innerWidth) * 0.92, th = T * (r.height / innerHeight) * 0.92, para = this.ar.x === 'arma' && m.y > m.z * 1.2;
+      if (para) O.quaternion.multiply(_q.setFromAxisAngle(_x.set(1, 0, 0), -Math.PI / 2)); O.position.copy(c).negate().applyQuaternion(O.quaternion);
+      if (this.ar.x === 'dron') { const R = Math.hypot(m.x, m.z); D = 0.84 * Math.max((R * Math.hypot(1, tw)) / tw, (m.y * Math.cos(G.x) + R * Math.abs(Math.sin(G.x))) / th + R); O.position.x += nx * T * as * D; }      // gira sin cambiar de tamaño
+      else { const px = O.position.x, h = para ? m.y : m.z, e = [-h, h].map((k) => _x.set(0, para ? k : 0, para ? 0 : k).applyQuaternion(O.quaternion).toArray()); let dx = nx * T * as * D; D = Math.max((h * 2.1) / (2 * tw), ((para ? m.x : m.y) * 3.4) / (2 * th), 0.375 / (2 * th));
+        for (let i = 0; i < 4; i++) { const [a, b] = e.map((q) => (q[0] + dx) / (T * as * (D - q[2]))), an = (Math.abs(a - b) / 2) * (innerWidth / r.width); if (an > 0.86) D *= an / 0.86; dx += (nx - (a + b) / 2) * T * as * D; } O.position.x = px + dx; }
+      O.position.y += ny * T * D; O.position.z -= D; return;
+    }
+    const B = cu?.geometry.boundingBox; O.position.set(0, this._armId === 'pistol' && B ? -(B.min.y + B.max.y) / 2 : this._armId === 'launcher' ? -0.05 : -0.02, -(z0 + z1) / 2).applyQuaternion(O.quaternion); O.position.y += ny * T * D;
     // la perspectiva agranda la punta que está cerca: se centra y se ajusta por lo que se ve, no por el largo
     const px = O.position.x, e = [z0, z1].map((z) => _x.set(0, 0, z).applyQuaternion(O.quaternion).add(O.position).toArray()); let dx = nx * T * as * D;
     for (let i = 0; i < 4; i++) { const [a, b] = e.map((q) => (q[0] + dx) / (T * as * (D - q[2]))), an = (Math.abs(a - b) / 2) * (innerWidth / r.width); if (an > 0.86) D *= an / 0.86; dx += (nx - (a + b) / 2) * T * as * D; }
