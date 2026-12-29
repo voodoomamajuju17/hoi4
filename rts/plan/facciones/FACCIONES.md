@@ -6,6 +6,8 @@ Segunda versión, del 28 de diciembre de 2026. Entró el lore verdadero del mod,
 
 **Cuándo.** Después de cerrar la economía nueva y de juntar los tres árboles que hoy están separados (`cosecha/rts`, `arbol/facciones/rts` y `arbol/repite/rts`): los tres tocan los mismos archivos.
 
+**Sólo para PC.** Decidido el 29 de diciembre de 2026 por quien hace el juego: mouse y teclado, y nada pensado para el teléfono. Lo que ya andaba con los dedos queda como está, sin sumarle nada ni probarlo más. Donde una hoja diga celular o dedo, no se hace.
+
 **Cómo leer los números.** `c` comida, `h` chatarra, `l` litio. Las distancias van de centro a centro salvo que diga «del borde». «Obrero trabajando» son segundos de una persona; cada una de más suma la mitad, como hoy. Lo que una hoja no nombra queda como en `tablas.js`.
 
 **Cómo se cierra cada cosa.** Al final de cada hoja hay una lista, **Qué queda abierto**, con tres marcas:
@@ -33,7 +35,7 @@ Valen sólo en el modo con facciones. Con la ley común el juego queda como hoy,
 | **El mal momento** | Cada facción tiene uno (la tabla está en la parte 6). Los **cinco que duran poco se les avisan a los dos** cuando empiezan, con su reloj: la cuba apagada, el apagón, el cobro, el Sol Hambriento y el Desborde. Los otros cinco se ven en el campo y están en la ayuda de esa facción | El que juega contra ella no se enteraba de cuándo entrar |
 | **Rendirse** | La computadora se rinde comparando `ley.pesa`, no sólo lo que lleva arma | La Unión sin tropa pero con plata, y Albión con puros obreros, se rendían ganando |
 | **Bestia** | La común, con el modelo de cada una. Las reglas propias de bestia van después, junto con las superarmas | Sale a los 24:48: diez reglas para los últimos cinco minutos |
-| **La tecla** | **W** y un botón grande fijo, el mismo lugar en las diez | En el celular el botón es la única manera |
+| **La tecla** | **W** y un botón grande fijo, el mismo lugar en las diez | El botón sirve para descubrirlo; el que ya sabe usa la tecla |
 
 **La base que avanza es de Roma y de la Federación.** El Imperio al lado del monte levanta sólo el Cuartel. A la Unión los edificios le caen sólo cerca de un Centro o de un pueblo suyo. Alta Mar ancla barcazas en los pasos, que no son edificios y se pueden ir.
 
@@ -457,7 +459,7 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 
 > «Sus templos guardan luz y la apuntan con espejos, todos a un mismo lugar.»
 
-**Qué se toca.** W y un punto, o agarrar el redondel y arrastrarlo: ahí apuntan todos los espejos. En el celular, tocar el redondel y tocar el destino. **Prendido gasta; apagado junta.** Tocar el disco de luz lo apaga.
+**Qué se toca.** W y un punto, o agarrar el redondel y arrastrarlo: ahí apuntan todos los espejos. **Prendido gasta; apagado junta.** Tocar el disco de luz lo apaga.
 
 **Reglas**
 1. **Luz (Inti-Soma)**: cada **Templo** guarda **20**. El Centro es el primero, y hasta cuatro más: 100. Con el rayo apagado se llena entera en **40 s**, tenga los que tenga; prendido no junta. Arranca con 20. Si le rompen un Templo baja el techo y se pierde la misma parte de lo guardado: con tres, un tercio.
@@ -534,7 +536,7 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 
 **La computadora.** *Para jugarla:* a 0:00 cava al trigal y a los fierros, y pone el Cuartel **pegado a un tramo que ya está**; desde los 2:30, al pueblo de al lado (149 m, 12 tramos, 240 h), que le da la Armonía a eso de los 4:15; después, al campo o pueblo que más paga por tramo, siguiendo el camino que ya da `nav.pide`, partido en rectas; a los 6:00, un segundo ramal al pueblo del que cuelga la Armonía; un obrero cada cuatro tramos. Abre si en la franja hay más de 300 de enemigo y tropa propia a tiro, y **si eso vale más que lo que se seca y se ahoga**. *Contra ella:* `flanco` = el tramo del que cuelga un caudal con un solo ramal, casi siempre el del pueblo: ahí van **dos a pie**; no pelea a menos de 12 m del canal si hay otra entrada.
 
-**Pantalla.** Tres dibujitos fijos: **metal, cuartel, pueblo**, con agua o secos; con los tres, una sola palabra, «Armonía», y **se oye un zumbido parejo** que se corta con el Desborde. Al arrastrar, precio y segundos al lado del dedo, en rojo donde no se puede. Al tocar un tramo se pinta la franja de barro y dice qué se pierde: «Se queda sin agua: trigal, un pueblo. Se ahoga una Huerta. Se corta la Armonía». Tramo seco en otro color, aviso «Te taparon el canal» con salto. La red va en el radar. **En el celular** arrastrar mueve la cámara: el botón W cambia de modo y queda prendido hasta soltarlo.
+**Pantalla.** Tres dibujitos fijos: **metal, cuartel, pueblo**, con agua o secos; con los tres, una sola palabra, «Armonía», y **se oye un zumbido parejo** que se corta con el Desborde. Al arrastrar, precio y segundos al lado del mouse, en rojo donde no se puede. Al tocar un tramo se pinta la franja de barro y dice qué se pierde: «Se queda sin agua: trigal, un pueblo. Se ahoga una Huerta. Se corta la Armonía». Tramo seco en otro color, aviso «Te taparon el canal» con salto. La red va en el radar. **En el celular** arrastrar mueve la cámara: el botón W cambia de modo y queda prendido hasta soltarlo.
 
 **Dibujo.** Una cinta de agua pegada al relieve, toda la red en una sola malla que se rehace al cambiar; seca, zanja; desborde y barro. Cuadrillas con excavadoras, sensores con una lucecita en cada cruce, y en la compuerta un sello de bronce numerado con un pez que nada a contracorriente. Es de lo más caro, junto con el monte. Su tropa es gente. Sin pagodas, faroles ni letras.
 
