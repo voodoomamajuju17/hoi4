@@ -12,11 +12,12 @@ export const abre = (carpeta, nombre) => abrir(path.join(carpeta, nombre + '.jso
 /** Las tres mallas de un modelo: puntos, huesos y qué tramo del índice le toca a cada una. */
 export const mallas = (m) => { const de = (g, a, n) => ({ P: g.attributes.position.array, H: g.attributes.aHueso.array, I: g.index.array.subarray(a, a + n) }), [n, s] = m.sombra; return { cerca: de(m.geos[0], 0, m.geos[0].index.count), lejos: de(m.geos[1], 0, n), sombra: de(m.geos[1], n, s) }; };
 
-/** Hasta dónde se deja: metros de caño que pueden faltarle a la malla de lejos y a la sombra comparadas con la de cerca (en algunos la boca no está sobre el eje del pivote, y ahí falta en las tres); metros que se aleja una herramienta (el palazo más largo llega a 1,3) y grados que gira de un cuadro al otro. */
-export const TOPE = { hueco: 0.1, vuelo: 1.6, giro: 60 };
+/** Hasta dónde se deja: metros de caño que pueden faltarle a la malla de lejos y a la sombra comparadas con la de cerca (en algunos la boca no está sobre el eje del pivote, y ahí falta en las tres); metros entre la boca por donde sale el tiro y la punta del caño dibujada (los buenos andan por 0,15); metros que se aleja una herramienta (el palazo más largo llega a 1,3) y grados que gira de un cuadro al otro. */
+export const TOPE = { hueco: 0.1, boca: 0.4, vuelo: 1.6, giro: 60 };
 /** Qué tiene mal un modelo, en palabras. Vacío, si está bien. */
 export function quejas(m) {
   const L = []; if (m.clase !== 'infanteria') { const M = mallas(m), bien = hueco(m, M.cerca).largo; for (const k of ['lejos', 'sombra']) { const h = hueco(m, M[k]); if (h.largo > bien + TOPE.hueco) L.push(`${m.nombre}: a la malla de ${k} le faltan ${h.largo.toFixed(2)} m de caño a ${h.en.toFixed(2)} m del pivote`); } }
+  if (m.gira && m.clase === 'vehiculo') { const b = punta(m); if (b.d > TOPE.boca) L.push(`${m.nombre}: el tiro sale a ${b.d.toFixed(2)} m de la punta del arma dibujada (boca a ${b.boca.map((v) => v.toFixed(2)).join(' de alto y ')} al frente; punta a ${b.punta.map((v) => v.toFixed(2)).join(' y ')})`); }
   if (m.tipo === 'obr') { if (!m.cosas) return [`${m.nombre}: no dice cuáles son las herramientas; hay que hornearlo de nuevo`]; const v = vuelo(m); if (Math.max(v.gesto, v.cambio) > TOPE.vuelo) L.push(`${m.nombre}: una herramienta se va a ${Math.max(v.gesto, v.cambio).toFixed(2)} m del cuerpo (${v.donde})`); if (v.giro > TOPE.giro) L.push(`${m.nombre}: una herramienta gira ${v.giro.toFixed(0)} grados de un cuadro al otro`); }
   return L;
 }
@@ -35,6 +36,27 @@ export function hueco(m, G) {
       if (r < 0.34) T.push([a, z]);
     }
     T.sort((p, q) => p[0] - q[0]); let va = L * 0.12; for (const [a, z] of [...T, [L * 0.985, L]]) { const f = Math.min(a, L * 0.985) - va; if (f > peor.largo) peor = { largo: f, en: va }; va = Math.max(va, z); if (va >= L * 0.985) break; }
+  }
+  return peor;
+}
+
+/**
+ * La boca que más lejos quedó de su arma: { d: metros, boca: [alto, al frente], punta: [lo mismo, de la punta dibujada] }. Las dos como se ven, con la marcha andando y el caño nivelado (`alza`).
+ * `hueco` no alcanza: compara la malla de lejos con la de cerca, y un modelo que salió sin arma, o con el caño para arriba y la boca derecha, tiene lo mismo mal en las dos.
+ */
+export function punta(m) {
+  const { P, H } = mallas(m).cerca, C = m.clips.marcha, [, cy, cz] = m.canon, s = Math.sin(m.alza), k = Math.cos(m.alza), nivela = (y, z) => [k * (y - cy) - s * (z - cz) + cy, s * (y - cy) + k * (z - cz) + cz]; let arma = 0, peor = { d: 0 };
+  for (let i = 0; i < P.length / 3; i++) if (!H[i * 4 + 3]) arma = Math.max(arma, m.partes[H[i * 4]]);       // lo que más adelante va en la cadena: lo que retrocede, el cañón o, si no hay otra cosa, la torreta
+  for (const b of m.bocas) {
+    const media = [0, 0], n = Math.min(8, C.n), boca = nivela(b[1], b[2]);
+    for (let f = 0; f < n; f++) {
+      const Q = []; for (let i = 0; i < P.length / 3; i++) {
+        const h = H[i * 4]; if (H[i * 4 + 3] || m.partes[h] !== arma || Math.abs(P[i * 3] - b[0]) > 0.45) continue; const o = ((C.i + Math.floor((f * C.n) / n)) * m.huesos + h) * 8, [x, y, z, w] = m.D.subarray(o, o + 4), v = P.subarray(i * 3, i * 3 + 3), tx = 2 * (y * v[2] - z * v[1]), ty = 2 * (z * v[0] - x * v[2]), tz = 2 * (x * v[1] - y * v[0]);
+        Q.push(nivela(v[1] + w * ty + z * tx - x * tz + m.D[o + 5], v[2] + w * tz + x * ty - y * tx + m.D[o + 6]));
+      }
+      const z = Math.min(...Q.map((q) => q[1])), L = Q.filter((q) => q[1] < z + 0.25); for (const e of [0, 1]) media[e] += (Math.min(...L.map((q) => q[e])) + Math.max(...L.map((q) => q[e]))) / 2 / n;
+    }
+    const d = Number.isFinite(media[0]) ? Math.hypot(media[0] - boca[0], media[1] - boca[1]) : 99; if (d > peor.d) peor = { d, boca: [boca[0], -boca[1]], punta: [media[0], -media[1]] };
   }
   return peor;
 }

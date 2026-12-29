@@ -1,91 +1,175 @@
 /**
  * Consejos: lo que hay que saber después de la guía, dicho cuando hace falta. Uno por vez, cortos, a un costado, con un botón que hace el primer paso.
  * - Cada uno sale una sola vez por partida, y cuando se le hizo caso no sale nunca más en ninguna. Se apagan ahí mismo o en el menú.
- * - Nunca en plena pelea: si empieza una, el que estaba se retira y, si casi no se llegó a leer, vuelve después.
+ *   La excepción son los que tienen `vuelve`: lo que hay que hacer una y otra vez (lugar para la gente, en qué está cada obrero, en qué gastar). Con la economía lenta, olvidarse un rato de la Vivienda es perder la partida sin saber por qué. Vuelven si lo mismo sigue pasando, cada vez más espaciados.
+ * - Nunca en plena pelea (que le tiren a un pueblo, o a uno que quedó cuidándolo, no lo es: eso dura toda la partida): si empieza una, el que estaba se retira y, si casi no se llegó a leer, vuelve después.
  * - No repiten lo que la guía está diciendo, ni le hablan al que ya sabe (el que ya tiene dos pueblos sabe cómo se toman).
  * Lo de arriba (`CONSEJOS`, `solas`, `enPelea`) no toca el DOM: se prueba en node. `mira` contesta null, o { t: el texto, x, z: dónde, va: [lo que dice el botón, lo que hace] }.
  */
 import { icono } from './iconos.js';
-import { TIPOS, UNI, EDI, ETAPAS, MEJORAS, TRUEQUE, POB, POR, PUEBLO, RECURSO, num, plu, un, nombre, teclaDe, abre, lista } from './fichas.js';
-import { traba, cuantosObreros, hayCampo, puebloDe, paraDeposito, abreCampo, CAMPO } from './razones.js';
-import { JUNTA, OBREROS } from '../nucleo/datos.js';
+import { TIPOS, UNI, EDI, ETAPAS, MEJORAS, TRUEQUE, TECHO, CENTROS, POR, PUEBLO, RECURSO, num, plu, un, nombre, teclaDe, abre, lista, letras, pc, pega, FLOJO, COLA } from './fichas.js';
+import { traba, cuantosObreros, hayCampo, puebloDe, paraDeposito, abreCampo, acorta, dura, minutos, dominio, muro, CAMPO } from './razones.js';
+import { JUNTA, OBREROS, HERR } from '../nucleo/datos.js';
+import { di } from './dedos.js';
 
 const RES = ['c', 'h', 'l'], suma = (r) => r.c + r.h + r.l, de = (P, b, k, listo = true) => P.edis[b].filter((i) => TIPOS[P.tipo[i]] === k && (!listo || P.obra[i] >= 1)), base = (P, b) => P.mapa.bases[b];
 const gente = (P, b, si) => { const v = []; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (si(i)) v.push(i); } return v; }, obrera = (P, i) => TIPOS[P.tipo[i]] === 'obr';
 const elige = (id) => (h) => { h.sel.pon([id]); h.camara.va(h.P.x[id], h.P.z[id]); }, construir = ['Ver qué levantar', (h) => h.entrada.accion('construir')];
 const cercaDe = (L, c) => L.reduce((m, f) => (!m || Math.hypot(f.x - c.x, f.z - c.z) < Math.hypot(m.x - c.x, m.z - c.z) ? f : m), null);
 
-/** Hay pelea si alguno de los propios está tirando o le pegaron a algo propio hace poco. */
+/** Hay pelea si varios de los propios están tirando o recibiendo, o si le pegan a un obrero o a la base. Cuatro o cinco a los tiros al lado de un pueblo es una escaramuza, y puede durar minutos. */
 export function enPelea(P, b, hace = 8) {
-  for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (P.estado[i] === 2 || P.t - P.golpeT[i] < hace) return true; }
-  return P.edis[b].some((i) => P.t - P.golpeT[i] < hace && P.obra[i] > 0);
+  let n = 0; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a], g = P.t - P.golpeT[i] < hace; if (g && obrera(P, i)) return true; if ((g || P.estado[i] === 2) && ++n > 5) return true; }
+  return P.edis[b].some((i) => P.t - P.golpeT[i] < hace && P.obra[i] > 0 && TIPOS[P.tipo[i]] !== 'pueblo');
 }
 /** Las obras propias que nadie levanta ni tiene en su lista. */
 export function solas(P, b) {
   const con = new Set(); for (const i of gente(P, b, (i) => obrera(P, i))) { if (P.oficio[i] === 2) con.add(P.tarea[i]); for (const p of P.pendientes[i]) if (p.obra !== undefined) con.add(p.obra); if (P.oficio[i] === 3 && P.ofi0[i] === 2) con.add(P.tarea0[i]); }   // el que se escondió vuelve solo a su obra
   return P.edis[b].filter((i) => P.obra[i] < 1 && !con.has(i));
 }
-/** En qué conviene gastar lo que sobra: lo primero que se pueda pagar ya, de lo que más cambia la partida a lo que menos. */
+/** Le están ganando y no tiene con qué pararlo: el otro tiene todos los pueblos, o más del doble de tropa cuando ya puede venir. Ahí nada vale más que gente que pelee. */
+const contra = (P, b) => { const d = dominio(P); return !!d && d.de !== b; };
+export const apurado = (P, b) => contra(P, b) || (P.t > 420 && P.fuerza(b) < 0.5 * P.fuerza(1 - b));
+/** En qué conviene gastar lo que sobra: lo primero que se pueda pagar ya, de lo que más cambia la partida a lo que menos. `otro`: ya hay, y es para tener uno más porque los que hay no dan abasto. */
 export function enQue(P, b) {
-  const E = P.eco[b], hay = (k) => P.edis[b].some((i) => TIPOS[P.tipo[i]] === k), si = (k, d) => !traba(P, b, d ? { q: 'producir', k } : { q: 'construir', tipo: k });
-  const obra = ['cuartel', 'fabrica', 'arsenal', 'deposito', 'pista'].find((k) => !hay(k) && si(k) && (k !== 'deposito' || paraDeposito(P, b))), mejora = Object.keys(MEJORAS).find((k) => si(k, 1)); if (si('etapa', 1)) return { k: 'etapa', de: 'centro' };
-  if (obra) return { k: obra }; if (mejora) return { k: mejora, de: MEJORAS[mejora].de }; if (E.et >= EDI.centro.et && de(P, b, 'centro', false).length < 2 && si('centro')) return { k: 'centro' };
-  const u = ['bes', 'tan', 'art', 'nav', 'at', 'fus'].find((k) => si(k, 1)); return u ? { k: u, de: UNI[u].de } : null;
+  const E = P.eco[b], hay = (k) => P.edis[b].some((i) => TIPOS[P.tipo[i]] === k), si = (k, d) => !traba(P, b, d ? { q: 'producir', k } : { q: 'construir', tipo: k }), llenos = (k) => { const v = de(P, b, k, false); return v.length > 0 && v.every((i) => P.obra[i] >= 1 && P.cola[i].length >= COLA); };
+  const tropa = () => { const u = ['bes', 'tan', 'art', 'nav', 'at', 'fus'].find((k) => si(k, 1)); return u ? { k: u, de: UNI[u].de } : null; }, otro = () => { const k = ['fabrica', 'cuartel'].find((k) => llenos(k) && si(k)); return k ? { k, otro: true } : null; };
+  if (E.pob + 2 >= E.cupo && E.cupo < E.techo && si('vivienda') && !P.edis[b].some((i) => P.obra[i] < 1 && EDI[TIPOS[P.tipo[i]]].pob)) return { k: 'vivienda' };
+  if (apurado(P, b)) return tropa() ?? otro() ?? (!hay('cuartel') && si('cuartel') ? { k: 'cuartel' } : null);   // ni etapa ni mejoras: lo que no pelea hoy no llega a pelear
+  if (!hay('fabrica') && si('fabrica')) return { k: 'fabrica' };
+  if (!hay('fabrica') && E.et >= 2 && E.r.h >= 0.6 * EDI.fabrica.$.h) return null;   // le falta poco para la Fábrica: que no se lo gaste en otra cosa
+  if (si('etapa', 1)) return { k: 'etapa', de: 'centro' }; const flaco = P.t > 420 && P.fuerza(b) < 0.8 * P.fuerza(1 - b) && tropa(); if (flaco) return flaco;
+  const obra = ['cuartel', 'deposito', 'fabrica', 'arsenal', 'pista'].find((k) => !hay(k) && si(k) && (k !== 'deposito' || acorta(P, b) || paraDeposito(P, b))), mejora = Object.keys(MEJORAS).find((k) => si(k, 1));
+  if (obra) return { k: obra }; if (mejora) return { k: mejora, de: MEJORAS[mejora].de }; return otro() ?? (si('centro') ? { k: 'centro' } : tropa());
 }
 
-/** El Centro que está de brazos cruzados con comida para dos obreros y lugar para la gente, o null. Con el triple de los del arranque ya no hace falta insistir. */
+/** El Centro que está de brazos cruzados con comida para dos obreros y lugar para la gente, o null. El que ya tiene los del arranque y está juntando para la Villa, que es lo que pide la guía, no está de brazos cruzados. Con cuatro veces los del arranque, que es con lo que se llega a los diez minutos, ya no hace falta insistir. */
 function parado(P, b) {
-  const C = de(P, b, 'centro'), E = P.eco[b]; return !C.length || C.some((i) => P.cola[i].length) || E.campana || cuantosObreros(P, b) >= OBREROS * 3 || E.r.c < 2 * P.cuesta(b, 'obr').c || E.pob >= E.cupo ? null : C[0];
+  const C = de(P, b, 'centro'), E = P.eco[b]; return !C.length || C.some((i) => P.cola[i].length) || E.campana || cuantosObreros(P, b) >= OBREROS * 4 || (E.et === 1 && cuantosObreros(P, b) >= OBREROS * 2 && E.r.c < ETAPAS[2].$.c) || E.r.c < 2 * P.cuesta(b, 'obr').c || E.pob >= E.cupo ? null : C[0];
 }
 
-/** k clave · tras cuántos segundos seguidos hace falta que pase · paso el de la guía que dice lo mismo · mira */
+/** Los que juntan un recurso, y el campo con lugar más cercano a la base para mandar más. */
+const juntando = (P, b, k) => gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 1 && P.campos[P.campoDe_[i]]?.k === k), conLugar = (P, b, k, n) => cercaDe(P.campos.filter((c) => c.k === k && c.q > 0 && c.baja[b] >= 0 && !c.seca && !(c.huerta >= 0) && c.lug - c.g >= n), base(P, b));
+/** El botón que ya deja elegidos a los que se cambian de campo, y muestra a cuál van. */
+const pasa = (ids, c, cual) => [`Elegir ${ids.length} y ver ${cual}`, (h) => { h.sel.pon(ids.filter((i) => h.sel.propia(i))); h.camara.va(c.x, c.z); }];
+
+const VOLTEA = 75;                                    // en cuántos segundos tiene que caer un Centro entero con lo que se manda: más lento que eso, lo reparan mientras le tiran
+/** k clave · tras cuántos segundos seguidos hace falta que pase · vuelve a cuántos segundos de dicho puede salir otra vez · paso el de la guía que dice lo mismo · mira */
 export const CONSEJOS = [
-  { k: 'cupo', tras: 4, paso: 'vivienda', mira(P, b) {
-    const E = P.eco[b]; if (E.cupo >= POB || de(P, b, 'vivienda').length > 2 || ['vivienda', 'centro'].some((k) => de(P, b, k, false).some((i) => P.obra[i] < 1)) || !(E.pob >= E.cupo || P.edis[b].some((i) => P.cola[i]?.[0]?.va === false))) return null;
+  { k: 'cupo', tras: 4, vuelve: 60, paso: 'vivienda', mira(P, b) {
+    const E = P.eco[b]; if (E.cupo >= E.techo || ['vivienda', 'centro'].some((k) => de(P, b, k, false).some((i) => P.obra[i] < 1)) || !(E.pob >= E.cupo || P.edis[b].some((i) => P.cola[i]?.[0]?.va === false))) return null;
     return { t: `No queda lugar para más gente: ${E.pob} de ${E.cupo}. Una ${EDI.vivienda.n} suma ${EDI.vivienda.pob}. La próxima, levantala antes de llegar.`, va: construir };
   } },
-  { k: 'campo', tras: 5, mira(P, b) {
+  /* con lo de la base trabajando, lo que más rinde es que caminen menos */
+  { k: 'deposito', tras: 20, paso: 'deposito', mira(P, b) {
+    if (de(P, b, 'deposito', false).length || !de(P, b, 'cuartel', false).length || traba(P, b, { q: 'construir', tipo: 'deposito' })) return null; const o = acorta(P, b); if (!o || o.gente < 3) return null;
+    return { t: `Con cada carga, los ${o.gente} ${CAMPO[o.c.clase].del} caminan ${Math.round(o.d)} m. Un ${EDI.deposito.n} bien pegado los deja trabajando: juntan ${pc(o.mas)} más.`, x: o.x, z: o.z, va: ['Ver dónde', (h) => { h.camara.va(o.x, o.z); h.entrada.accion('construir'); }] };
+  } },
+  /* la mejora que más rinde se hace en un edificio que uno levantó para otra cosa: si no se dice, se pasa la partida sin verla */
+  { k: 'herr', tras: 12, mira(P, b) {
+    const D = de(P, b, MEJORAS.herr.de)[0]; if (D === undefined || P.eco[b].mej.herr > 0 || traba(P, b, { q: 'producir', k: 'herr' })) return null;
+    return { t: `El ${EDI[MEJORAS.herr.de].n} también hace las Herramientas: todos los obreros juntan más rápido y cargan ${pc(HERR)} más, de ahí en adelante. Cuanto antes, más rinde.`, va: [`Elegir el ${EDI[MEJORAS.herr.de].n}`, elige(D)], pista: `Después, ${di(`<kbd>${teclaDe('herr')}</kbd> las encarga`, `tocá «${nombre('herr', P.eco[b])}»`)}` };
+  } },
+  /* juntar es lento: lo que decide es en qué está cada obrero, y todo lo que sale del Centro va solo al trigal */
+  { k: 'reparto', tras: 15, vuelve: 120, mira(P, b) {
+    const r = P.eco[b].r, [k, no] = r.c > r.h ? ['h', 'c'] : ['c', 'h'], van = juntando(P, b, no), hay = juntando(P, b, k).length;
+    const cambia = (no, k) => {
+      const C = de(P, b, 'centro')[0]; if (r[no] < 9 * TRUEQUE.da || r[k] * 3 > r[no] || C === undefined || traba(P, b, { q: 'trueque', de: no, a: k })) return null;
+      return { cual: k === 'l' ? 'truequelitio' : 'trueque', t: `Sobra ${RECURSO[no]} (${num(r[no])}) y falta ${RECURSO[k]}. En el ${EDI.centro.n}, por cada ${TRUEQUE.da} de ${RECURSO[no]} te dan ${TRUEQUE.recibe} de ${RECURSO[k]}.`, va: [`Elegir el ${EDI.centro.n}`, elige(C)], pista: 'Está en su panel, en «Trueque»' };
+    };
+    if (P.eco[b].et >= 2 && r.l < 100 && (juntando(P, b, 'l').length || !conLugar(P, b, 'l', 1))) { const l = cambia(no, 'l'); if (l) return l; }   // ya lo juntan, o no hay de dónde: con lo que sobra se consigue igual. Si hay veta y nadie en ella, eso lo dice «litio»
+    if (r[no] < 300 || r[k] * 2.2 > r[no]) return null; if (van.length < hay + 3) return cambia(no, k);   // repartidos están: lo que sobra es de antes, y para eso está el trueque
+    const n = Math.max(2, Math.min(4, Math.ceil((van.length - hay) / 3))), c = conLugar(P, b, k, n); if (!c) return null; const en = CAMPO[c.clase].en;
+    return { t: `Sobra ${RECURSO[no]} y falta ${RECURSO[k]}: juntan ${van.length} de un lado y ${hay || 'ninguno'} del otro. Pasá ${n} obreros a ${en}.`.replace(' a el ', ' al '), x: c.x, z: c.z, va: pasa(van.slice(0, n), c, en), pista: `Después, ${di('clic derecho en', 'tocá')} ${en}` };
+  } },
+  { k: 'litio', tras: 15, vuelve: 180, mira(P, b) {
+    const E = P.eco[b]; if (E.et < 2 || E.r.l >= 100 || !de(P, b, 'fabrica', false).length || juntando(P, b, 'l').length || P.pueblos.some((i, n) => P.bando[i] === b && P.mapa.pueblos[n].da === 'l')) return null; const c = conLugar(P, b, 'l', 2), van = ['c', 'h'].map((k) => juntando(P, b, k)).sort((p, q) => q.length - p.length)[0]; if (!c || van.length < 4) return null;
+    return { t: `Nadie junta litio, y lo piden los ${POR.tan.pl.toLowerCase()} y las mejoras. Para empezar, con dos obreros en la veta alcanza.`, x: c.x, z: c.z, va: pasa(van.slice(0, 2), c, 'la veta'), pista: `Después, ${di('clic derecho en', 'tocá')} la veta` };
+  } },
+  /* cuando se acaba un campo, los que no entran en otro del mismo recurso quedan parados, aunque haya lugar en lo demás */
+  { k: 'libres', tras: 10, vuelve: 90, mira(P, b) {
+    const v = gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 0 && !P.ord[i]); if (!v.length) return null; const r = P.eco[b].r, B = base(P, b), k = [...RES].sort((p, q) => r[p] - r[q]).find((k) => conLugar(P, b, k, 1)), j = k ? -1 : P.mejorCampo(b, B.x, B.z, null), c = k ? conLugar(P, b, k, 1) : P.campos[j]; if (!c) return null; const en = c.huerta >= 0 ? `la ${EDI.huerta.n}` : CAMPO[c.clase].en;
+    return { t: `${v.length === 1 ? 'Hay un obrero' : `Hay ${v.length} obreros`} sin hacer nada, y en ${en} queda lugar.`, x: c.x, z: c.z, va: [`${v.length === 1 ? 'Elegirlo' : 'Elegirlos'} y ver ${en}`, (h) => { h.sel.pon(v.filter((i) => h.sel.propia(i))); h.camara.va(c.x, c.z); }], pista: `Después, ${di('clic derecho en', 'tocá')} ${en}` };
+  } },
+  { k: 'campo', tras: 5, vuelve: 90, mira(P, b) {
     if (hayCampo(P, b)) return null; const v = gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 0 && !P.ord[i]), C = parado(P, b); if (!v.length && C == null) return null;   // o hay gente de brazos cruzados, o el Centro está parado y el que salga no va a tener dónde
     return { t: `${v.length === 1 ? 'Hay un obrero' : v.length ? `Hay ${v.length} obreros` : 'Tus campos están completos: el próximo obrero queda'} sin ${v.length ? 'campo donde trabajar' : 'trabajo'}. Una ${EDI.huerta.n} da comida y lugar para ${JUNTA.huerta}.${paraDeposito(P, b) ? ` Un ${EDI.deposito.n} al lado de otro campo, para todo ese campo.` : abreCampo(P, b) ? ' Y otro pueblo abre los campos que tiene al lado.' : ''}`, va: ['Ver qué levantar', (h) => { const o = v.filter((i) => h.sel.propia(i)).slice(0, 1); if (o.length) h.sel.pon(o); h.entrada.accion('construir'); }] };
   } },
-  { k: 'parado', tras: 12, paso: 'obreros', mira(P, b) {
+  { k: 'parado', tras: 12, vuelve: 150, paso: 'obreros', mira(P, b) {
     const c = parado(P, b); if (c == null || !hayCampo(P, b)) return null;
-    return { t: `El ${EDI.centro.n} está parado y hay ${num(P.eco[b].r.c)} de comida. Cada obrero junta el resto de la partida: que no pare nunca.`, va: [`Elegir el ${EDI.centro.n}`, elige(c)], pista: `Después, <kbd>${teclaDe('obr')}</kbd> encarga uno` };
+    return { t: `El ${EDI.centro.n} está parado y hay ${num(P.eco[b].r.c)} de comida. Cada obrero junta el resto de la partida: que no pare nunca.`, va: [`Elegir el ${EDI.centro.n}`, elige(c)], pista: `Después, ${di(`<kbd>${teclaDe('obr')}</kbd> encarga uno`, `tocá «${POR.obr.n}»`)}` };
   } },
-  { k: 'agota', tras: 2, mira(P, b) {
+  /* el trigal de la base se acaba, y lo que sigue son las Huertas: cada una es una obra y lleva a tres. Hay que empezar antes */
+  { k: 'huertas', tras: 3, vuelve: 60, mira(P, b) {
+    if (P.eco[b].r.c > 800 && P.eco[b].r.c > 2.2 * P.eco[b].r.h) return null;   // le sobra comida: antes que más Huertas, esos obreros van a otra cosa («reparto»)
     for (const [j, c] of P.campos.entries()) {
-      if (c.huerta >= 0 || c.baja[b] < 0) continue; const n = gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 1 && P.campoDe_[i] === j).length; if (!n || c.q > n * JUNTA.ritmo * 90 || c.q < n * JUNTA.ritmo * 10) continue;   // le queda minuto y medio, o poco más; en los últimos segundos ya no hay tiempo de nada y lo dice «campo»
-      if (P.campos.some((o) => o !== c && o.k === c.k && o.q > 0 && o.baja[b] >= 0 && o.lug - o.g >= n && !(o.huerta >= 0 && P.bando[o.huerta] !== b))) continue;   // tienen a dónde ir solos
-      const otro = (f) => f.k === c.k && f.q > c.q * 2, o = paraDeposito(P, b, otro, c), pu = !o && c.k !== 'c' && abreCampo(P, b, otro); if (!o && !pu && c.k !== 'c') return null;   // el que sigue tiene que ser uno al que se pueda llegar: con un Depósito, o tomando antes el pueblo de al lado
-      const t = `${CAMPO[c.clase].queda} ${num(c.q)} de ${RECURSO[c.k]} y se termina${c.clase === 'fierros' || c.clase === 'ruinas' ? 'n' : ''}. `, no = `, así los ${n > 1 ? `${n} obreros` : 'obreros'} no paran.`; if (!pu) return { t: t + (o ? `Levantá ya un ${EDI.deposito.n} al lado de otro campo` : `Levantá ya una ${EDI.huerta.n}`) + no, ...(o ? { x: o.x, z: o.z, va: ['Ver el más cercano', (h) => h.camara.va(o.x, o.z)] } : { va: construir }) };
+      if (c.k !== 'c' || c.huerta >= 0 || c.baja[b] < 0 || !(c.q > 0)) continue; const n = gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 1 && P.campoDe_[i] === j).length, s = dura(P, b, c); if (!n || s > 210 || s < 10) continue;
+      const lugar = P.campos.filter((o) => o !== c && o.k === 'c' && o.q > 0 && o.baja[b] >= 0 && !(o.huerta >= 0 && P.bando[o.huerta] !== b)).reduce((m, o) => m + o.lug - o.g, 0) + de(P, b, 'huerta', false).filter((i) => P.obra[i] < 1).length * JUNTA.huerta, faltan = Math.ceil((n - lugar) / JUNTA.huerta); if (faltan < 1 || traba(P, b, { q: 'construir', tipo: 'huerta' })) return null;
+      return { t: `Al trigal le queda comida para ${minutos(s)}. Andá levantando ${POR.huerta.pl}: entran ${JUNTA.huerta} en cada una, así que para esos ${n} ${faltan > 1 ? `hacen falta ${faltan}` : 'alcanza con una'}${lugar > 0 ? ' más' : ''}.`, va: construir, pista: `Cerca del ${EDI.centro.n} o de un ${EDI.deposito.n}, que caminen poco` };
+    } return null;
+  } },
+  /* la Huerta que se quedó sin chatarra */
+  { k: 'seca', tras: 4, vuelve: 120, mira(P, b) {
+    const c = P.campos.find((c) => c.seca && c.huerta >= 0 && P.bando[c.huerta] === b), r = P.eco[b].r; if (!c || r.h >= JUNTA.resiembra) return null; const C = de(P, b, 'centro')[0], cambia = r.c >= TRUEQUE.da && C !== undefined, no = gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 1 && P.campos[P.campoDe_[i]]?.k === 'h').length;
+    return { t: `Una ${EDI.huerta.n} se vuelve a sembrar sola por ${JUNTA.resiembra} de chatarra, y no tenés. Mientras tanto rinde el ${pc(JUNTA.rastrojo)}. ${cambia ? `En el ${EDI.centro.n}, ${TRUEQUE.da} de comida son ${TRUEQUE.recibe} de chatarra.` : no ? 'Poné más obreros en los fierros.' : 'Mandá obreros a los fierros.'}`, x: c.x, z: c.z, va: cambia ? [`Elegir el ${EDI.centro.n}`, elige(C)] : ['Ver la Huerta', (h) => h.camara.va(c.x, c.z)] };
+  } },
+  /* el que creció hasta acá ya tiene con qué: otra fila de obreros, más lugar y otra vida */
+  { k: 'centro', tras: 15, vuelve: 240, mira(P, b) {
+    const E = P.eco[b]; if (de(P, b, 'centro', false).length >= CENTROS.tope || E.pob < 0.6 * E.techo || traba(P, b, { q: 'construir', tipo: 'centro' })) return null;
+    return { t: `Ya te alcanza para un segundo ${EDI.centro.n}: saca otra fila de obreros, sube el tope de gente de ${E.techo} a ${TECHO} y es otra vida.`, va: construir, pista: `Se pierde al quedarse sin ninguno` };
+  } },
+  { k: 'agota', tras: 2, vuelve: 60, mira(P, b) {
+    for (const [j, c] of P.campos.entries()) {
+      if (c.k === 'c' || c.huerta >= 0 || c.baja[b] < 0) continue; const n = gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 1 && P.campoDe_[i] === j).length; if (!n || c.q > n * JUNTA.ritmo * 90 || c.q < n * JUNTA.ritmo * 10) continue;   // le queda minuto y medio, o poco más; en los últimos segundos ya no hay tiempo de nada y lo dice «campo». La comida va aparte, en «huertas»
+      if (P.campos.some((o) => o !== c && o.k === c.k && o.q > 0 && o.baja[b] >= 0 && o.lug - o.g >= n)) continue;   // tienen a dónde ir solos
+      const otro = (f) => f.k === c.k && f.q > c.q * 2, o = paraDeposito(P, b, otro, c), pu = !o && abreCampo(P, b, otro); if (!o && !pu) return null;   // el que sigue tiene que ser uno al que se pueda llegar: con un Depósito, o tomando antes el pueblo de al lado
+      const t = `${CAMPO[c.clase].queda} ${num(c.q)} de ${RECURSO[c.k]} y se termina${c.clase === 'fierros' || c.clase === 'ruinas' ? 'n' : ''}. `; if (!pu) return { t: `${t}Levantá ya un ${EDI.deposito.n} al lado de otro campo, así los ${n > 1 ? `${n} obreros` : 'obreros'} no paran.`, x: o.x, z: o.z, va: ['Ver el más cercano', (h) => h.camara.va(o.x, o.z)] };
       const x = P.x[pu.p], z = P.z[pu.p]; return { t: `${t}Hay más al lado ${`de ${puebloDe(P, P.mapa, pu.p, true)}`.replace(/^de el /, 'del ')}: con ese pueblo tuyo, ahí entra un ${EDI.deposito.n}.`, x, z, va: ['Ver el pueblo', (h) => h.camara.va(x, z)] };
     } return null;
   } },
   { k: 'pueblo', tras: 15, paso: 'pueblo', mira(P, b) {
+    if (P.t < PUEBLO.abre) return null;                                       // todavía no se pueden tomar
     const pelea = gente(P, b, (i) => !obrera(P, i)), quietos = pelea.filter((i) => P.estado[i] === 0 && (P.ord[i] === 0 || P.ord[i] === 4)); if (!quietos.length) return null;
     const van = (p) => pelea.some((i) => Math.hypot(P.x[i] - P.x[p], P.z[i] - P.z[p]) < PUEBLO.cerca || (P.ord[i] && Math.hypot(P.lx[i] - P.x[p], P.lz[i] - P.z[p]) < PUEBLO.cerca + 6)); if (P.pueblos.filter((p) => P.bando[p] === b || (P.bando[p] === 2 && van(p))).length >= 2) return null;   // el que ya tiene dos, o los tiene en camino, sabe cómo es
     const v = P.pueblos.filter((p) => P.bando[p] === 2 && !P.fuerza(1 - b, P.x[p], P.z[p], PUEBLO.cerca + 20) && !van(p)); if (!v.length) return null;
     const p = cercaDe(v.map((i) => ({ i, x: P.x[i], z: P.z[i] })), base(P, b)), da = P.mapa.pueblos[P.pueblos.indexOf(p.i)].da;
-    return { t: `Nadie tomó ${puebloDe(P, P.mapa, p.i, true)} todavía: son ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto. Mandá a uno solo, con uno alcanza.`, x: p.x, z: p.z, va: ['Elegir uno y ver el pueblo', (h) => { const i = quietos.filter((i) => h.sel.propia(i)).sort((a, c) => Math.hypot(P.x[a] - p.x, P.z[a] - p.z) - Math.hypot(P.x[c] - p.x, P.z[c] - p.z))[0]; if (i >= 0) h.sel.pon([i]); h.camara.va(p.x, p.z); }], pista: 'Después, clic derecho al lado' };
+    return { t: `Nadie tomó ${puebloDe(P, P.mapa, p.i, true)} todavía: son ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto. Mandá a uno solo, con uno alcanza.`, x: p.x, z: p.z, va: ['Elegir uno y ver el pueblo', (h) => { const i = quietos.filter((i) => h.sel.propia(i)).sort((a, c) => Math.hypot(P.x[a] - p.x, P.z[a] - p.z) - Math.hypot(P.x[c] - p.x, P.z[c] - p.z))[0]; if (i >= 0) h.sel.pon([i]); h.camara.va(p.x, p.z); }], pista: `Después, ${di('clic derecho', 'tocá')} al lado` };
+  } },
+  /* con la economía lenta se puede estar creciendo quince minutos sin acordarse de cómo termina esto. Pero ganarle a su tropa no es ganarle a su base: el Centro y las defensas también tiran, y con fusileros no se cae. Al que no le da se lo manda a un pueblo, que es lo que sí puede */
+  { k: 'gana', tras: 20, mira(P, b) {
+    if (P.t < 480) return null; const o = 1 - b, v = gente(P, b, (i) => !obrera(P, i)), C = P.edis[o].filter((i) => TIPOS[P.tipo[i]] === 'centro'), yo = base(P, b), mia = P.fuerza(b), son = (L) => L.map((i) => ({ i, x: P.x[i], z: P.z[i] })), clase = (i) => TIPOS[P.tipo[i]]; if (v.length < 10 || !C.length || mia < 1.15 * P.fuerza(o) || v.some((i) => P.ord[i] && Math.hypot(P.lx[i] - yo.x, P.lz[i] - yo.z) > 200)) return null;   // el que ya está mandando gente lejos no necesita que se lo digan
+    const c = cercaDe(son(C), yo), va = (que, p) => [`Elegir la tropa y ver ${que}`, (h) => { h.sel.pon(v.filter((i) => h.sel.propia(i))); h.camara.va(p.x, p.z); }], pista = `Después, ${di('<kbd>A</kbd> y clic', '«Avanzar» y tocá ahí')}: avanzan tirando`;
+    if (mia >= 1.15 * (P.fuerza(o) + muro(P, o, c.x, c.z, 75)) && P.hpMax[c.i] < VOLTEA * v.reduce((s, i) => s + pega(clase(i), 'centro'), 0)) return { t: `Se gana dejando al otro sin ningún ${EDI.centro.n}, y tiene ${C.length > 1 ? C.length : 'uno'}. Hoy tu tropa puede más que la de él y que sus defensas: salí con los ${v.length} juntos, y de paso, los pueblos.`, x: c.x, z: c.z, va: va(`su ${EDI.centro.n}`, c), pista };
+    const p = cercaDe(son(P.pueblos.filter((p) => P.bando[p] === o && mia >= 1.15 * (P.fuerza(o, P.x[p], P.z[p], 110) + muro(P, o, P.x[p], P.z[p], 60)))), yo); if (!p || v.filter((i) => !FLOJO(clase(i), 'pueblo')).length < 3) return null; const cual = puebloDe(P, P.mapa, p.i, true);
+    return { cual: 'pueblo', t: `Tu tropa puede más que la de él, pero para su ${EDI.centro.n} todavía falta: se defiende solo. Juntá ${POR.tan.pl.toLowerCase()} y ${POR.art.n.toLowerCase()}, y mientras tanto sacale ${cual} con los ${v.length} juntos.`, x: p.x, z: p.z, va: va(cual, p), pista };
+  } },
+  /* el que junta y junta, y no tiene con qué defenderlo */
+  { k: 'tropa', tras: 15, vuelve: 120, mira(P, b) {
+    const E = P.eco[b], C = de(P, b, 'cuartel'); if (P.t < 420 || !C.length || C.some((i) => P.cola[i].length) || E.cupo - E.pob < 3 || P.fuerza(b) > 0.7 * P.fuerza(1 - b) || traba(P, b, { q: 'producir', k: 'fus' })) return null; const c = P.cuesta(b, 'fus'), n = Math.min(E.cupo - E.pob, ...RES.filter((k) => c[k] > 0).map((k) => Math.floor(E.r[k] / c[k]))); if (n < 4) return null;
+    const son = (b) => gente(P, b, (i) => !obrera(P, i)).length; return { t: `La tropa del otro puede más que la tuya: son ${son(1 - b)} contra ${son(b) || 'ninguno'}. Con lo que hay guardado salen ${n} ${POR.fus.pl.toLowerCase()}: que el ${EDI.cuartel.n} no pare.`, va: [`Elegir el ${EDI.cuartel.n}`, elige(C[0])], pista: `Después, ${di(`<kbd>${teclaDe('fus')}</kbd> encarga uno`, `tocá «${POR.fus.n}»`)}` };
   } },
   /* uno por etapa, porque en cada una se abre otra cosa en qué gastar */
-  ...[1, 2, 3, 4].map((et) => ({ k: 'plata' + et, tras: 20, paso: 'etapa', mira(P, b) {
-    const E = P.eco[b]; if (E.et !== et) return null; const S = ETAPAS[Math.min(ETAPAS.length - 1, E.et + 1)].$; if (P.t < 120 || suma(E.r) < 1.6 * suma(S)) return null; const q = enQue(P, b), tengo = RES.filter((k) => E.r[k] >= 100).map((k) => `${num(E.r[k])} de ${RECURSO[k]}`); if (!tengo.length) return null;
+  ...[1, 2, 3, 4].map((et) => ({ k: 'plata' + et, tras: 20, vuelve: 75, paso: 'etapa', mira(P, b) {
+    const E = P.eco[b]; if (E.et !== et) return null; const S = ETAPAS[Math.min(ETAPAS.length - 1, E.et + 1)].$; const taller = et >= 2 && !de(P, b, 'fabrica', false).length && !traba(P, b, { q: 'construir', tipo: 'fabrica' }); const mal = apurado(P, b); if (P.t < 120 || (!taller && suma(E.r) < (mal ? 250 : Math.min((et > 1 ? 1 : 1.6) * suma(S), 900)))) return null;   // después de la Villa lo que sigue es la Fábrica: apenas alcanza, se dice
+    const q = taller && !mal && suma(E.r) < 900 ? { k: 'fabrica' } : enQue(P, b), tengo = RES.filter((k) => E.r[k] >= 100).map((k) => `${num(E.r[k])} de ${RECURSO[k]}`); if (!tengo.length) return null;
     if (!q) { const [mas, , menos] = [...RES].sort((x, y) => E.r[y] - E.r[x]); if (E.r[mas] < 6 * TRUEQUE.da || !de(P, b, 'centro').length) return null; return { t: `Te sobra ${RECURSO[mas]} (${num(E.r[mas])}) y te falta ${RECURSO[menos]}. En el ${EDI.centro.n} se cambian ${TRUEQUE.da} de una cosa por ${TRUEQUE.recibe} de otra.`, va: [`Elegir el ${EDI.centro.n}`, elige(de(P, b, 'centro')[0])] }; }
-    const e = q.de && de(P, b, q.de)[0], que = q.k === 'etapa' ? `pasar a ${nombre('etapa', E)}, que abre ${lista(abre(E.et + 1).slice(0, 3))}` : MEJORAS[q.k] ? `${nombre(q.k, E)}, en el ${EDI[q.de].n}` : q.de ? `más tropa: ${un(q.k)}` : q.k === 'deposito' ? `un ${EDI.deposito.n}: pegado a otro campo, da lugar a más obreros` : `${un(q.k)}: ${POR[q.k].hace[0].toLowerCase()}${POR[q.k].hace.slice(1)}`;
-    return { t: `Tenés ${lista(tengo)} sin usar. Alcanza para ${que}.`, va: e >= 0 ? [`Elegir ${POR[q.de].f ? 'la' : 'el'} ${EDI[q.de].n}`, elige(e)] : construir };
+    const e = q.de && de(P, b, q.de)[0], que = q.k === 'etapa' ? `pasar a ${nombre('etapa', E)}, que abre ${lista(abre(E.et + 1).slice(0, 3))}` : MEJORAS[q.k] ? `${nombre(q.k, E)}, en el ${EDI[q.de].n}` : q.de ? `más tropa: ${un(q.k)}` : q.otro ? `${POR[q.k].f ? 'otra' : 'otro'} ${EDI[q.k].n}: lo que hay no da abasto, tiene la cola llena` : q.k === 'deposito' ? `un ${EDI.deposito.n}: pegado a otro campo, da lugar a más obreros` : `${un(q.k)}: ${POR[q.k].hace[0].toLowerCase()}${POR[q.k].hace.slice(1)}`;
+    return { cual: UNI[q.k] ? 'tropa' : q.k, t: `${contra(P, b) ? `Tienen los ${letras(P.pueblos.length)} pueblos, y vos tenés` : 'Tenés'} ${lista(tengo)} sin usar. Alcanza para ${que}.`, va: e >= 0 ? [`Elegir ${POR[q.de].f ? 'la' : 'el'} ${EDI[q.de].n}`, elige(e)] : construir };
   } })),
 ];
-const OBRA = { k: 'obra', texto: (P, i) => `${POR[TIPOS[P.tipo[i]]].f ? 'La' : 'El'} ${POR[TIPOS[P.tipo[i]]].n} quedó por la mitad y nadie ${POR[TIPOS[P.tipo[i]]].f ? 'la' : 'lo'} levanta. Elegí un obrero y hacé clic derecho en la obra.` };
-const SOLA = 10, SALE = 16, LEE = 5, HUECO = 15, CALMA = 6;   // segundos: que una obra lleve sola · que dura un consejo · que hay que verlo para darlo por dicho · entre uno y otro · de calma después de una pelea
+const OBRA = { k: 'obra', texto: (P, i) => `${POR[TIPOS[P.tipo[i]]].f ? 'La' : 'El'} ${POR[TIPOS[P.tipo[i]]].n} quedó por la mitad y nadie ${POR[TIPOS[P.tipo[i]]].f ? 'la' : 'lo'} levanta. Elegí un obrero y ${di('hacé clic derecho en', 'tocá')} la obra.` };
+const SOLA = 10, SALE = 16, LEE = 5, HUECO = 15, CALMA = 6, INSISTE = 30;   // segundos: que una obra lleve sola · que dura un consejo · que hay que verlo para darlo por dicho · entre uno y otro · de calma después de una pelea · de más que se espera con el que ya lo sabe
 
 export class Consejos {
   /** `sabe`: las claves a las que ya se les hizo caso alguna vez; `alSaber(k)` las guarda. `apagados`: no sale ninguno, pero una obra sola se avisa igual. */
-  constructor(hud, e, { sabe = [], apagados = false, alSaber = () => {} } = {}) { Object.assign(this, { hud, e, alSaber, apagados }); this.sabe = new Set(sabe); this.dichos = new Set(); this.desde = new Map(); this.obras = new Map(); this.ahora = this.ultimo = null; this.t = 0; this.hueco = 3; this.calma = 0; this._saca(); }
+  constructor(hud, e, { sabe = [], apagados = false, alSaber = () => {} } = {}) { Object.assign(this, { hud, e, alSaber, apagados }); this.sabe = new Set(sabe); this.dichos = new Map(); this.desde = new Map(); this.obras = new Map(); this.ahora = this.ultimo = null; this.t = 0; this.hueco = 3; this.calma = 0; this._saca(); }
   apaga(si) { this.apagados = si; if (si) this._saca(); }
   _saca() { this.ahora = null; this.e.hidden = true; }
   /** Lo cerró la persona, o se pasó el tiempo. */
-  cierra() { if (!this.ahora) return; this.dichos.add(this.ahora.k); this._saca(); this.hueco = HUECO; }
+  cierra() { if (!this.ahora) return; this._dicho(this.ahora); this._saca(); this.hueco = HUECO; }
+  _dicho({ k, cual = '' }) { this.dichos.set(k + cual, { t: this.hud.P.t, n: (this.dichos.get(k + cual)?.n ?? 0) + 1 }); }
+  /** Ya se dijo, o ya lo sabe, y todavía no le toca volver. `cual`: el que cada vez pide otra cosa (antes la Fábrica, ahora pasar de etapa) lleva una cuenta por cada una, y la nueva no espera a la vieja. */
+  _callado(k, cual = '') { const c = CONSEJOS.find((c) => c.k === k), d = this.dichos.get(k + cual); return d ? !(c?.vuelve && this.hud.P.t - d.t > c.vuelve * d.n) : this.sabe.has(k) && !c?.vuelve; }
   hace() { const a = this.ahora; if (!a) return; this.cierra(); a.va?.[1](this.hud); }
   _pon(k, d) {
     this.ahora = { ...d, k, texto: d.t, t: 0 }; this.ultimo = { k, t: 0 }; const e = this.e; e.dataset.k = k; e.innerHTML = `<header><b>Consejo</b><button type="button" class="x" data-a="cierraconsejo" aria-label="Cerrar el consejo">${icono('cierra')}</button></header><p></p>${d.va ? `<button type="button" class="hace" data-a="hazconsejo">${d.va[0]}</button>` : ''}${d.pista ? `<small>${d.pista}</small>` : ''}<button type="button" class="nunca" data-a="sinconsejos">Apagar los consejos</button>`; e.querySelector('p').textContent = d.t;
@@ -94,13 +178,13 @@ export class Consejos {
   /** Una vez por segundo de partida. `dt`: segundos de verdad, que en pausa no corren para lo que se está leyendo. */
   actualiza(dt) {
     const h = this.hud, P = h.P; if (h.pausada || h.abierto) return; if (this.ahora) this.ahora.t += dt; if (this.ultimo) this.ultimo.t += dt; this.hueco -= dt; if ((this.t -= dt) > 0) return; const paso = 1; this.t = paso;
-    const pelea = enPelea(P, 0); this.calma = pelea ? CALMA : this.calma - paso; if (pelea && this.ahora) { if (this.ahora.t >= LEE) this.dichos.add(this.ahora.k); this._saca(); }
+    const pelea = enPelea(P, 0); this.calma = pelea ? CALMA : this.calma - paso; if (pelea && this.ahora) { if (this.ahora.t >= LEE) this._dicho(this.ahora); this._saca(); }
     this._obras(); const u = this.ultimo, c = u && CONSEJOS.find((c) => c.k === u.k);
     if (u && c) { if (u.t < 60 && u.t > 1 && !c.mira(P, 0)) { this.ultimo = null; this._aprendio(u.k); if (this.ahora?.k === u.k) this.cierra(); } } if (this.ahora?.k === 'obra' && !solas(P, 0).includes(this.ahora.id)) { this._aprendio('obra'); this.cierra(); }
     if (this.ahora && this.ahora.t > SALE) this.cierra();
-    for (const c of CONSEJOS) { const si = !this.dichos.has(c.k) && !this.sabe.has(c.k) && !(c.paso && h.guia?.falta(c.paso)) && c.mira(P, 0); if (!si) this.desde.delete(c.k); else { const t = (this.desde.get(c.k) ?? 0) + paso; this.desde.set(c.k, t); if (t >= c.tras && this._puede(c.k)) this._pon(c.k, si); } }
+    for (const c of CONSEJOS) { const no = (c.paso && h.guia?.falta(c.paso)) || (!c.vuelve && this._callado(c.k)), m = no ? null : c.mira(P, 0), si = m && !this._callado(c.k, m.cual) ? m : null; if (!si) this.desde.delete(c.k); else { const t = (this.desde.get(c.k) ?? 0) + paso; this.desde.set(c.k, t); if (t >= c.tras + (this.sabe.has(c.k) ? INSISTE : 0) && this._puede(c.k, si.cual)) this._pon(c.k, si); } }
   }
-  _puede(k) { return !this.apagados && !this.ahora && this.hueco <= 0 && this.calma <= 0 && !this.dichos.has(k) && !this.sabe.has(k); }
+  _puede(k, cual) { return !this.apagados && !this.ahora && this.hueco <= 0 && this.calma <= 0 && !this._callado(k, cual); }
   _aprendio(k) { if (this.sabe.has(k)) return; this.sabe.add(k); this.alSaber(k); }
   /** Una obra que quedó sola: la primera vez se explica qué hacer; las demás, o con los consejos apagados, un aviso corto. Una vez por obra. */
   _obras() {

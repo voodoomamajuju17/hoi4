@@ -982,12 +982,12 @@ La raya quiere decir que ahí queda el nombre común: no hay uno en el mod y no 
 
 | | Centro | Cuartel | Fábrica | Pista | Arsenal | Cañón | Lo propio | Fortaleza |
 |---|---|---|---|---|---|---|---|---|
-| EFE | Custodia de la Tierra M | Arsenal Verde de Gaia M | Bioforjas de la Pampa M | Aeroforjas Cóndor M | Laboratorio de Gaia M | Cañones del Monte M | **Monte**, **Cuba** M | Megaterio M |
-| ASC | Núcleo del Plan M | Arsenal Colectivo de Lieja M | Kombinat Panzerwerk 7 M | Aerokombinat Automático M | — | Kombinat de Artillería del Ruhr M | **Datacenter** M, **Desguace** N | Dialéctica M |
+| EFE | Custodia de la Tierra M | Armería Verde de Gaia (en el mod, «Arsenal Verde de Gaia») M | Bioforjas de la Pampa M | Aeroforjas Cóndor M | Laboratorio de Gaia M | Cañones del Monte M | **Monte**, **Cuba** M | Megaterio M |
+| ASC | Núcleo del Plan M | Armería Colectiva de Lieja (en el mod, «Arsenal Colectivo de Lieja») M | Kombinat Panzerwerk 7 M | Aerokombinat Automático M | — | Kombinat de Artillería del Ruhr M | **Datacenter** M, **Desguace** N | Dialéctica M |
 | FCU | Casa central S | no tiene | no tiene | no tiene | Meridian Armor Systems M | Meridian Ordnance M | **Agente** N; el Depósito, Bóveda S | Monopoly M |
-| ZJP | — | Arsenal de Sendai M | no tiene | no tiene | Kurogane Jūkō M | Raijin Hōjutsu M | **Farol** M | Daibutsu M |
+| ZJP | — | Armería de Sendai (en el mod, «Arsenal de Sendai») M | no tiene | no tiene | Kurogane Jūkō M | Raijin Hōjutsu M | **Farol** M | Daibutsu M |
 | NRE | Foro M | Armería Pretoriana M | Blindados Legio M | Águilas de Júpiter M | Forjas Imperiales M | Tormenta de Marte M | **Castra** M, **Colonia de Veteranos** M; el Depósito, La Annona M | Castrum M |
-| ZAL | Parlamento Obrero M | no tiene | no tiene | no tiene | Brunel & Hale Ironworks M | Woolwich Royal Ordnance M | **Martillo**, **restos** N | Stonehenge M |
+| ZAL | Parlamento Obrero M | no tiene | no tiene | no tiene | Brunel & Hale Ironworks M | Woolwich Ordnance (en el mod, con «Royal»; es una república obrera) M | **Martillo**, **restos** N | Stonehenge M |
 | NAS | El Trono del Sol M | Armería de Cusco M | Forjas del Inti M | Cóndores del Sol M | Observatorio del Sol M | Cañones de la Cordillera M | **Templo** M; la Huerta, Andenes M | Sacsayhuamán M |
 | SHD | Sala de Control M | Armería del Directorio M | Talleres del Río Amarillo M | Alas de Jade M | — | Artillería de las Compuertas M | **Canal**, **compuerta** M | Taishan M |
 | APF | no tiene | Milicia: Milicias de Aldea M | Acería: Acerías de Katanga M | Aeródromo: Red de Aeródromos M | en la Acería | Artillería del Sahel M | **Aldea** M; Granero: Bancos de Granos M | Gran Zimbabue M |

@@ -13,12 +13,12 @@ const todo = {}; let fotos = '';
 for (const d of ['unidades', 'edificios']) for (const f of (await readdir(DE + d)).sort()) todo[`${d}/${f}`] = f.endsWith('.json') ? await lee(`${d}/${f}`, 'utf8') : await dato(`${d}/${f}`);
 for (const f of await readdir(DE + 'img')) fotos += `--foto-${f.replace('.webp', '')}:url(${await dato('img/' + f)});`;
 
-// lo que el juego pide por ruta relativa sale de acá; el resto sigue su camino
+// lo que el juego pide por ruta relativa sale de acá; el resto sigue su camino. Las fotos que adelanta src/mando/fotos.js no se piden: ya están en la hoja de estilo, y sólo se avisa que están
 const PUENTE = `(()=>{const A=JSON.parse(document.getElementById('archivos').textContent),pide=window.fetch,s=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
 window.fetch=(u,o)=>typeof u==='string'&&!u.includes(':')&&/^(unidades|edificios)\\//.test(u)?Promise.resolve(u in A?new Response(A[u]):new Response('',{status:404})):pide(u,o);
-Object.defineProperty(HTMLImageElement.prototype,'src',{...s,set(v){s.set.call(this,A[v]??v)}})})()`;
+Object.defineProperty(HTMLImageElement.prototype,'src',{...s,set(v){/^img\\//.test(v)?setTimeout(()=>this.dispatchEvent(new Event('load'))):s.set.call(this,A[v]??v)}})})()`;
 
-const FOTO = /url\(img\/(\$\{\w+\})\.webp\)/g, cierra = (t) => t.replace(/<\/(script|style)/gi, '<\\/$1');
+const FOTO = /url\(img\/(\$\{\w+\}(?:_e)?)\.webp\)/g, cierra = (t) => t.replace(/<\/(script|style)/gi, '<\\/$1');
 let js = await lee('juego.js', 'utf8'); if (!FOTO.test(js)) throw new Error('no encuentro por dónde pide los retratos'); js = js.replace(FOTO, 'var(--foto-$1)');
 let html = await lee('index.html', 'utf8'); const pone = (que, con) => { if (!html.includes(que)) throw new Error('index.html ya no tiene ' + que); html = html.replace(que, () => con); };
 pone('<link rel="stylesheet" href="estilo.css">', `<style>${cierra(await lee('estilo.css', 'utf8'))}\n:root{${fotos}}</style>`);

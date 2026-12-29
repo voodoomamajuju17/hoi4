@@ -1,13 +1,13 @@
 /**
  * Marcas del mando sobre el campo: anillos de lo elegido, barras de vida, galones, destino de cada orden, líneas de la cola, línea de formación y caja.
- * De la base: el marco cuadrado del edificio elegido con sus barras (vida, obra, lo que fabrica), el punto de reunión, el alcance de las defensas, la toma de los pueblos y los campos.
+ * De la base: el marco cuadrado del edificio elegido con sus barras (vida, obra, lo que fabrica), el punto de reunión, el alcance de las defensas, la toma de los pueblos, los campos y las Huertas secas.
  * Son tres dibujos en total, todos instanciados: `suelo` (todo lo apoyado en el piso), `carteles` (barras, galones, banderita y números) y `marco` (la caja, sólo mientras se arrastra).
  *
  * Además de lo que lee de la partida y de la selección, el mando le dice dos cosas: `campo(j)`, el campo que está bajo el cursor (o -1), y `ubica({ tipo, x, z, no })`, el edificio que se está por poner (o null).
  */
 import * as THREE from 'three';
 import { TIPOS, UNIDADES, LADO, ALCE, F } from '../nucleo/datos.js';
-import { PUEBLO, REFUGIO } from '../nucleo/tablas.js';
+import { PUEBLO, REFUGIO, JUNTA, DEFENSAS } from '../nucleo/tablas.js';
 import { cifras, CIFRAS } from './fx/texturas.js';
 import { REC_COLOR, colorDe } from './fx/colores.js';
 import { FILO, MARCA, TONO, deQuien } from './fx/bandos.js';
@@ -320,6 +320,7 @@ export class Marcas {
     if (this.toque?.id === i && t - this.toque.t < 0.9 && ((t - this.toque.t) * 7 | 0) % 2 === 0) this._marco(x, z, m + 1, this.toque.c, 1);
     const R = F.ran[P.tipo[i]]; if (R > 0 && F.arma[P.tipo[i]] && obra >= 1 && (eleg || mira)) this._ronda(x, z, R, 0.2, propio ? CLARO : ROJO, 0.65, 4);
     if (eleg && propio) this._reunion(i, x, z, k);
+    if (propio && obra >= 1 && TIPOS[P.tipo[i]] === 'huerta') this._huerta(i, x, z, m, eleg);
     // de abajo para arriba: vida, después lo que lleva la obra o la fabricación, después los que están adentro
     const toma = P.tipo[i] === TIPOS.length - 1 ? P.toma?.[i] ?? 0 : 0, gente = propio ? P.gente?.[i] ?? 0 : 0, ve = eleg || en || mira || pega; if (!ve && obra >= 1 && !c && !(toma > 0.01) && !gente) return;
     const y = this.mapa.alto(x, z) + (this.edificios?.alto?.(i) ?? k.alto) + 0.6; let n = 0;
@@ -327,7 +328,11 @@ export class Marcas {
     if (obra < 1 && (propio || en || mira)) this._cartel(x, y, z, obra, obra, k.barra, 1, AMBAR, 1, 0, n++);
     else if (c && propio) this._cartel(x, y, z, Math.min(1, c.t / (c.T || 1)), 0, k.barra, 1, CELESTE, ve ? 1 : 0.8, 0, n++);
     if (toma > 0.01) this._cartel(x, y, z, toma, toma, k.barra, deQuien(P.tomaDe[i], mio) === 'ajeno' ? AJENA : 1, colorDe(P.tomaDe[i], mio), 1, 0, n++);
-    if (gente) this._cartel(x, y, z, gente / REFUGIO.caben, 0, k.barra * 0.6, REFUGIO.caben, CLARO, ve ? 1 : 0.8, 0, n++);
+    if (gente) { const caben = TIPOS[P.tipo[i]] === 'deposito' ? REFUGIO.depo : REFUGIO.caben; this._cartel(x, y, z, gente / caben, 0, k.barra * 0.6, caben, CLARO, ve ? 1 : 0.8, 0, n++); }
+  }
+  /** La Huerta elegida muestra cuánto le queda, igual que un campo. La que quedó seca por falta de chatarra late en ámbar, sin elegirla: rinde la tercera parte y nadie va a mirar una por una. */
+  _huerta(i, x, z, m, eleg) {
+    const j = this.P.campos.findIndex((c) => c.huerta === i), c = this.P.campos[j]; if (!c) return; if (c.seca) this._marco(x, z, m, AMBAR, 0.62 + 0.33 * Math.sin(this.t * 4), 0.7, 1.7); if (eleg && j !== this.elCampo) this._campo(j);
   }
   /** Banderita donde se junta lo que sale, con su línea desde la pared. Si es un campo, además se le marca el borde. */
   _reunion(i, x, z, k) {
@@ -335,18 +340,24 @@ export class Marcas {
     if (d > k.r + 1) this._linea(x + (X - x) * s, z + (Z - z) * s, X, Z, VERDE, 0.8); this._aro(X, Z, 2.2, VERDE, 0.9, 5, 1.5, 0, 0); if (c) this._ronda(X, Z, c.r, 0.16, VERDE, 0.6, 2.4);
     this._cartel(X, this.mapa.alto(X, Z), Z, 0, 0, 0, 0, VERDE, 1, BANDERA);
   }
-  /** Lo que se está por poner: la zona donde se puede construir, juntando las de los Centros y los pueblos propios, y el alcance si es una defensa. */
+  /**
+   * Lo que se está por poner: la zona donde se puede, juntando las de los Centros y los pueblos propios, y el alcance si tira. Las defensas van más cerca que lo demás.
+   * Del Depósito, además, los campos a los que les serviría puesto ahí (el que está bien cerca, pleno) y, si es lo que molesta, hasta dónde llega el lugar del otro.
+   */
   _ubicado(mio) {
-    const { P, puesto: q } = this, t = TIPOS.indexOf(q.tipo), L = []; if (t < 0) return;
-    for (const i of P.edis?.[mio] ?? []) { const k = TIPOS[P.tipo[i]]; if ((k === 'centro' || k === 'pueblo') && (P.obra?.[i] ?? 1) >= 1) L.push([P.x[i], P.z[i], ALCE[k], TALLE[P.tipo[i]].r]); }
+    const { P, puesto: q } = this, t = TIPOS.indexOf(q.tipo), L = [], def = F.def?.[t] ?? false, hasta = def ? { centro: DEFENSAS.lejosCasa, pueblo: DEFENSAS.lejosPueblo } : ALCE; if (t < 0) return;
+    for (const i of P.edis?.[mio] ?? []) { const k = TIPOS[P.tipo[i]]; if ((k === 'centro' || k === 'pueblo') && (P.obra?.[i] ?? 1) >= 1) L.push([P.x[i], P.z[i], hasta[k], TALLE[P.tipo[i]].r]); }
     L.forEach(([x, z, r, m], j) => this._ronda(x, z, r, 0.16, CLARO, 0.45, 3, 1, (a, b) => L.some(([u, v, s, w], h) => h !== j && Math.hypot(Math.max(0, Math.abs(a - u) - w), Math.max(0, Math.abs(b - v) - w)) < s - 0.4), m));
-    if (F.ran[t] > 0 && F.arma[t]) this._ronda(q.x, q.z, F.ran[t], 0.24, q.no ? ROJO : CLARO, 0.85, 4);
+    if (F.ran[t] > 0 && F.arma[t]) this._ronda(q.x, q.z, F.ran[t], 0.24, q.no ? ROJO : CLARO, q.tipo === 'deposito' ? 0.5 : 0.85, 4);
+    if (q.tipo !== 'deposito') return; const h = TALLE[t].r;
+    for (const c of P.campos ?? []) { if (!(c.q > 0) || c.huerta >= 0) continue; const d = Math.hypot(Math.max(0, Math.abs(c.x - q.x) - h), Math.max(0, Math.abs(c.z - q.z) - h)); if (d < JUNTA.baja) this._ronda(c.x, c.z, c.r + 0.8, 0.3, REC_COLOR[c.k] ?? CLARO, d - c.r < 7 ? 1 : 0.5, d - c.r < 7 ? 0 : 3); }
+    if (q.no === 'aparte') for (const i of P.edis?.[mio] ?? []) if (P.tipo[i] === t) this._ronda(P.x[i], P.z[i], JUNTA.aparte, 0.2, ROJO, 0.8, 3);
   }
-  /** El borde del campo, cuánto le queda y cuántos obreros tiene de los que entran. Las huertas no se acaban: sólo lo segundo. */
+  /** El borde del campo, cuánto le queda y cuántos obreros tiene de los que entran. Las Huertas también se acaban; la seca muestra cero, en ámbar (el puñado que le deja el núcleo no es cosecha). */
   _campo(j) {
-    const c = this.P.campos?.[j]; if (!c || !(c.q > 0)) return; const col = REC_COLOR[c.k] ?? CLARO, y = this.mapa.alto(c.x, c.z) + (c.huerta >= 0 ? 6 : c.clase === 'ruinas' ? 6 : 3.4), sigue = !(c.huerta >= 0) && Number.isFinite(c.q); this._ronda(c.x, c.z, c.r + 0.8, 0.24, col, 0.95, 3);
-    this._cartel(c.x, y, c.z, (c.g ?? 0) / c.lug, 0, 4.4, c.lug, VERDE, 1, 0, 0); if (!sigue) return;
-    this._cartel(c.x, y, c.z, c.q / (c.max || c.q), 0, 7, 1, col, 1, 0, 1); const v = Math.ceil(c.q); this._cartel(c.x, y, c.z, v, String(v).length, 0, 0, CLARO, 1, NUMERO, 21);
+    const c = this.P.campos?.[j]; if (!c || !(c.q > 0)) return; const col = REC_COLOR[c.k] ?? CLARO, y = this.mapa.alto(c.x, c.z) + (c.huerta >= 0 ? 6 : c.clase === 'ruinas' ? 6 : 3.4), queda = c.seca ? 0 : Math.ceil(c.q); this._ronda(c.x, c.z, c.r + 0.8, 0.24, c.seca ? AMBAR : col, 0.95, 3);
+    this._cartel(c.x, y, c.z, (c.g ?? 0) / c.lug, 0, 4.4, c.lug, VERDE, 1, 0, 0); if (!Number.isFinite(c.q)) return;
+    this._cartel(c.x, y, c.z, queda / (c.max || c.q), 0, 7, 1, col, 1, 0, 1); this._cartel(c.x, y, c.z, queda, String(queda).length, 0, 0, c.seca ? AMBAR : CLARO, 1, NUMERO, 21);
   }
   /** Un pueblo que alguien está tomando: el lugar donde hay que pararse, y cuánto lleva. Verde y entero si lo tomás vos; rojo, cortado y con filo claro (el rojo solo se pierde en el pasto para quien no lo distingue) si es el otro. */
   _tomas() {

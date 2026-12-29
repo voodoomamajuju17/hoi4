@@ -1,7 +1,7 @@
 /** Edificios: dónde entran y dónde no, los cimientos encima de la gente, romperlos, y las defensas. */
 import { Partida, pon, vale, resumen } from './base.mjs';
 import { patio, ajedrez } from './patio.mjs';
-import { F, T, EDI, UNI, DEFENSAS, LADO, TIPOS } from '../src/nucleo/datos.js';
+import { F, T, EDI, UNI, DEFENSAS, CENTROS, JUNTA, LADO, TIPOS } from '../src/nucleo/datos.js';
 const corre = (P, s, cada) => { for (let n = Math.round(s * 20); n > 0; n--) { P.paso(); cada?.(); } }, dentro = (P, e, i) => P.alBorde(e, P.x[i], P.z[i]) < 0.01;
 const base = (o = {}) => { const P = new Partida({ mapa: patio(o), semilla: 2, modo: 'base' }); P.crea(0, 'centro', -240, 0); P.crea(1, 'centro', 240, 0); P.arrancada = true; for (const p of P.mapa.pueblos) P.pueblos.push(P.crea(2, 'pueblo', p.x, p.z)); for (const b of [0, 1]) { Object.assign(P.eco[b].r, { c: 9000, h: 9000, l: 9000 }); P.eco[b].et = 4; } return P; };
 { // a la grilla, y las celdas se cierran
@@ -14,6 +14,11 @@ const base = (o = {}) => { const P = new Partida({ mapa: patio(o), semilla: 2, m
   vale(dice.campo === 'campo' && dice.lejos === 'lejos' && dice.ocupado === 'ocupado' && dice.pegado === 'ocupado' && dice.bien === '' && dice.terreno === 'terreno' && dice.afuera !== '' && dice.ajeno === 'lejos' && dice.pueblo === 'lejos' && dice.nada === 'nada', `dónde entra y por qué no: ${Object.entries(dice).map((q) => q.join(' ')).join(' · ')}`);
   const d = [[-200, 20], [-200, 40], [-200, 60], [-215, 55], [-180, 30]].map(([x, z]) => { const r = no('nido', x, z); if (!r) P.crea(0, 'nido', x, z); return r; }); vale(d.filter((r) => !r).length === DEFENSAS.casa && d.at(-1) === 'tope', `defensas en la base: ${DEFENSAS.casa} y ni una más`);
   const p = P.pueblos[0]; P.bando[p] = 0; P.edis[2].splice(P.edis[2].indexOf(p), 1); P.edis[0].push(p); const v = [[-99, 63], [-129, 63], [-114, 81]].map(([x, z]) => { const r = no('canon', x, z); if (!r) P.crea(0, 'canon', x, z); return r; }); vale(v.filter((r) => !r).length === DEFENSAS.pueblo && v.at(-1) === 'tope' && no('deposito', -114, 81) === '', `al lado de un pueblo propio se construye, y entran ${DEFENSAS.pueblo} defensas`);
+}
+{ // el Depósito va al lado de lo que se junta, no pegado a otro; las defensas, al lado de lo propio; y hay un tope de Centros
+  const P = base(), no = (t, x, z) => P.cabe(0, t, x, z), z = 24 + JUNTA.aparte, a = no('deposito', -204, 24); P.crea(0, 'deposito', -204, 24); const b = no('deposito', -204, z - 6), c = no('deposito', -204, z + 3); for (const f of P.campos) f.q = 0; const s = no('deposito', -204, z + 3); P.crea(0, 'huerta', -222, 60); const h = no('deposito', -204, z + 3);
+  vale(a === '' && b === 'aparte' && c === '' && s === 'sincampo' && h === '', `Depósito: al lado de un campo, sí; a menos de ${JUNTA.aparte} m de otro, ${b}; sin nada que juntar cerca, ${s}; con una Huerta, sí`);
+  let lejos = 0; for (let x = -196; x < 0; x += 6) if (!no('nido', x, -40)) lejos = Math.max(lejos, x + 240); vale(lejos > 30 && lejos <= DEFENSAS.lejosCasa + 9 + 3, `un Nido, como mucho a ${lejos} m del Centro`); for (let k = 1; k < CENTROS.tope; k++) P.crea(0, 'centro', -190, -50); vale(P.puede(0, { q: 'construir', tipo: 'centro' }) === 'maximo', `más de ${CENTROS.tope} Centros, no`);
 }
 { // no se deja a nadie encerrado
   const P = base({ arma: (pon) => { pon(-213, 60, -210, 111); pon(-195, 60, -171, 63); pon(-174, 60, -171, 111); pon(-213, 108, -171, 111); } }); const r = P.cabe(0, 'pista', -202, 63), q = P.cabe(0, 'cuartel', -201, 63); vale(r === 'tapa' && q === '', `cerrar un patio con un edificio no se puede (${r || 'dejó'}); si queda por dónde pasar, sí`);
@@ -48,7 +53,7 @@ const base = (o = {}) => { const P = new Partida({ mapa: patio(o), semilla: 2, m
 }
 { // una base apretada: lo que se fabrica igual encuentra por dónde salir, y los obreros siguen
   const P = new Partida({ mapa: patio({ duro: true }), semilla: 5, modo: 'base' }).arranca(); P.eco[0].et = 4; Object.assign(P.eco[0].r, { c: 9e4, h: 9e4, l: 9e4 }); const f = P.crea(0, 'fabrica', -201, 24); for (let x = -260; x < -170; x += 12) for (let z = -72; z < 72; z += 12) if (P.edis[0].length < 60 && !P.cabe(0, 'vivienda', x, z)) P.crea(0, 'vivienda', x, z); ajedrez(P, 0, 30); const n = P.edis[0].length; for (let k = 0; k < 4; k++) P.orden(0, { q: 'producir', edif: f, k: 'tan' }); P.orden(0, { q: 'reunion', edif: f, x: -120, z: 0 }); corre(P, UNI.tan.t * 4 + 60);
-  const L = [...P.lista[0].subarray(0, P.cuantas[0])].filter((i) => P.tipo[i] === T.tan), j = P.eco[0].juntado; vale(L.length === 4 && L.every((i) => Math.hypot(P.x[i] + 120, P.z[i]) < 14) && P.eco[0].historia.at(-1).juntado > 200 * (P.t / 60), `base apretada (${n} edificios): los cuatro tanques salen y llegan, y los seis obreros juntan ${((j.c + j.h) / (P.t / 60)).toFixed(0)} por minuto`);
+  const L = [...P.lista[0].subarray(0, P.cuantas[0])].filter((i) => P.tipo[i] === T.tan), j = P.eco[0].juntado; vale(L.length === 4 && L.every((i) => Math.hypot(P.x[i] + 120, P.z[i]) < 14) && (j.c + j.h) / (P.t / 60) > 6 * 0.4 * 60 * 0.95, `base apretada (${n} edificios): los cuatro tanques salen y llegan, y los seis obreros juntan ${((j.c + j.h) / (P.t / 60)).toFixed(0)} por minuto`);
 }
 { // al que no hay cómo llegarle, no se le queda clavado
   const P = base({ arma: (pon) => { pon(-30, -215, 60, -212); pon(-30, -185, 60, -182); pon(57, -215, 60, -182); pon(20, -215, 23, -182); } }), i = P.crea(0, 'fus', 0, -200, 1.57), e = P.crea(1, 'fus', 50, -199); P.hp[e] = P.hpMax[e] = 1e6; P.orden(1, { q: 'guardia', ids: [e] }); P.orden(0, { q: 'avanzar', ids: [i], x: -10, z: -120 }); while (P.t < 40 && P.ord[i]) P.paso(); vale(Math.hypot(P.x[i] + 10, P.z[i] + 120) < 3, `avanzando, no se queda mirando a uno que está del otro lado de una pared (llega en ${P.t.toFixed(0)} s)`);

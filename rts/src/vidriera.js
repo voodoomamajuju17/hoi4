@@ -1,6 +1,6 @@
 /**
  * Lo que se ve detrás de la pantalla de inicio: una base propia trabajando. Los obreros van y vienen, crece una obra, la Fábrica arma un tanque que no termina nunca y una patrulla da vueltas.
- * Es una partida de verdad que nadie juega: el otro bando no hace nada y está lejos.
+ * Es una partida de verdad que nadie juega: el otro bando no hace nada y está lejos, así que es de la misma facción y no hay que bajar otra.
  */
 import { Partida } from './nucleo/partida.js';
 import { GIRO } from './vista/camara.js';
@@ -9,9 +9,9 @@ import { GIRO } from './vista/camara.js';
 const BASE = [['fabrica', 28, -20], ['cuartel', 27, 24], ['deposito', -14, -33], ['arsenal', 24, -45], ['vivienda', 24, 42], ['vivienda', 36, 42], ['vivienda', 48, 42], ['vivienda', 60, 42], ['pista', 60, 16], ['huerta', -24, 24], ['canon', 63, -9], ['nido', 63, 30]], OBRA = ['vivienda', 42, 27];
 const TROPA = [['tan', 52, -34, 2, 8], ['tan', 64, -34, 1, 8], ['fus', 46, -8, 8, 2.4], ['at', 49.5, -8, 4, 2.4], ['exp', 66, 4, 2, 7]], RONDA = [[78, 30], [92, -34], [60, -62]];
 
-/** Devuelve { P, foco } para main.js. `fac`: el bando elegido, que es el que se ve. */
-export function vidriera(mapa, fac = 'EFE') {
-  const P = new Partida({ mapa, semilla: 3, modo: 'base', bandos: [{ fac }, { fac: fac === 'EFE' ? 'ASC' : 'EFE' }] }), c = mapa.bases[0], S = P.eco[0]; P.arranca(); S.et = 3; Object.assign(S.r, { c: 9000, h: 9000, l: 9000 });
+/** Devuelve { P, foco } para main.js. `fac`: la facción elegida, que es la que se ve. */
+export function vidriera(mapa, fac) {
+  const P = new Partida({ mapa, semilla: 3, modo: 'base', bandos: [{ fac }, { fac }] }), c = mapa.bases[0], S = P.eco[0]; P.arranca(); S.et = 3; Object.assign(S.r, { c: 9000, h: 9000, l: 9000 });
   const pone = (k, x, z) => (P.cabe(0, k, c.x + x, c.z + z) ? -1 : P.crea(0, k, c.x + x, c.z + z)), edif = Object.fromEntries(BASE.map(([k, x, z]) => [k, pone(k, x, z)])), van = [];
   for (const [k, x, z, n, sep] of TROPA) for (let i = 0; i < n; i++) { const id = P.crea(0, k, c.x + x, c.z + z + i * sep, Math.PI / 2); if (k === 'exp') van.push(id); }
   const mas = []; for (let i = 0; i < 9; i++) mas.push(P.crea(0, 'obr', c.x + 8 + (i % 3) * 3, c.z - 14 + i * 3)); const cerca = (k) => P.mejorCampo(0, c.x, c.z, k); for (const [k, n] of [['h', 4], ['l', 2]]) P.orden(0, { q: 'juntar', ids: mas.splice(0, n), campo: cerca(k) });

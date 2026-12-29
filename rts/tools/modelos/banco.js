@@ -4,6 +4,7 @@
  * Escenas: ?escena=batalla (400 unidades) · ?escena=real (400, con el núcleo de verdad; &campo=1 con el terreno) · ?escena=muestra&facs=EFE,ASC
  */
 import * as THREE from 'three';
+import { LISTA } from '../../src/facciones/index.js';
 import { Motor } from '../../src/vista/motor.js';
 import { Camara } from '../../src/vista/camara.js';
 import { Modelos, TIPOS, ARENERO } from '../../src/vista/modelos.js';
@@ -37,7 +38,7 @@ class Mentira {
 
 const B = (window.banco = { listo: false, THREE });
 B.arma = async (o = {}) => {
-  const escena = o.escena ?? q.get('escena') ?? 'batalla', facs = (o.facs ?? q.get('facs') ?? 'EFE,ASC').split(','), tipos = escena === 'batalla' ? ARENERO : (o.tipos ?? TIPOS);
+  const escena = o.escena ?? q.get('escena') ?? 'batalla', facs = (o.facs ?? q.get('facs') ?? LISTA.slice(0, 2).join()).split(','), tipos = escena === 'batalla' ? ARENERO : (o.tipos ?? TIPOS);
   let mapa; try { mapa = (await import('../../src/nucleo/mapa.js')).estepa(1); } catch (e) { console.warn('sin mapa', e.message); }
   const campo = (o.campo ?? q.has('campo')) && mapa ? await import('../../src/vista/terreno.js').catch((e) => console.warn('sin terreno', e.message)) : null;
   if (!mapa || o.llano) mapa = { ...mapa, medio: 315, alto: () => 0 };

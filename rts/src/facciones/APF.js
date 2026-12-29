@@ -1,0 +1,66 @@
+/** La Federación de los Pueblos Africanos: consejos comunitarios que se hablan por radio, acerías propias, cúpulas de madera laminada y árboles solares.
+ *  Qué es cada campo: ver src/facciones/index.js. */
+export default {
+  n: 'Federación', el: 'la Federación', largo: 'Federación de los Pueblos Africanos',
+  quienes: 'Muchos pueblos, un solo consejo. Acá nadie sobra.',
+  color: 0xff7a14, tinta: '#f0913a', tonos: ['#f57a2a', '#b4591f', '#793c16'],
+  // un árbol solar: el tronco y tres paneles de seis lados
+  escudo: { fondo: '#4e2a0c', filo: '#f57a2a', dibujo: '<path d="M25 13.3L21 15.6L17 13.3L17 8.7L21 6.4L25 8.7zM15.4 18.7L11.4 21L7.4 18.7L7.4 14.1L11.4 11.8L15.4 14.1zM34.6 18.7L30.6 21L26.6 18.7L26.6 14.1L30.6 11.8L34.6 14.1zM21 15.6V33M21 28.5l-6.8-7.8M21 28.5l6.8-7.8M13 33.5h16"/>' },
+  apodo: { fus: 'Fusil Uhuru', at: 'Lanzador Nyati', exp: 'Guepardo', tan: 'Simba', nav: 'Tai', art: 'Kilimanjaro', bes: 'Gran Zimbabue' },
+  edificios: { deposito: 'Bancos de Granos', cuartel: 'Milicias de Aldea', fabrica: 'Acerías de Katanga', pista: 'Red de Aeródromos', canon: 'Artillería del Sahel' },
+  automata: false,
+
+  // cómo suena: las Radios Comunitarias, una voz con aire de fondo que sube y baja como quien habla; los tiros, medios y apretados
+  timbre: {
+    radio: { onda: 'triangle', nota: 349, aire: 0.95, brillo: 0.06 },
+    elige: [[0, 1], [0.11, 1.12]], mover: [[0, 1.12], [0.1, 1], [0.17, 1.26]], atacar: [[0, 1.26], [0.09, 1.26], [0.15, 1.12], [0.23, 1.5]],
+    tiro: { de: 'sucio', tono: 1.06, cola: 0.9 },
+  },
+
+  // las primeras de cada orden salen de la radio del shooter; el resto sigue esa voz: se habla en plural, se vota, se pregunta y se avisa por radio
+  frases: {
+    elige: ['Vamos juntos.', 'Presente, consejo.', 'Con vos, hermana.', 'Te escuchamos.'],
+    mover: ['Caminamos.', 'Hacé lugar, que somos varios.', 'Adelante, juntos.', 'Paso largo.'],
+    atacar: ['A ése lo rodeamos.', 'De ahí no pasa.', 'Todos sobre ése.', 'Nadie se salva solo.'],
+    avanzar: ['Abrimos camino.', 'Juntos y mirando lejos.'],
+    parar: ['El consejo decide.', 'Paramos acá.'],
+    guardia: ['De acá no se mueve nadie.', 'Raíces acá.'],
+    dispersar: ['Cada cual por su lado.'],
+    atacan: ['¡Hermanos, me dieron!', '¡Nos tiran, cierren la ronda!'],
+    perdida: ['Se calló una radio.', 'Guarden su lugar en la ronda.'],
+    llega: ['Llegamos todos.'],
+    nohaypaso: ['Ese camino no llega.'],
+    juntar: ['Vamos por la carga.', 'Entre varios pesa menos.'],
+    construir: ['Lo levantamos entre todos.', 'Arriba esas vigas.'],
+    ayudar: ['Arriba, que faltás.', 'Se arregla entre todos.'],
+    reunion: ['Nos vemos en ese punto.'],
+    producir: ['Que vengan más manos.', 'Va el pedido por radio.'],
+    campana: ['¡Aviso a todas las radios: adentro!', '¡A la ronda, rápido!'],
+    trueque: ['Trato hecho, vecina.', 'Nos sirve a los dos.'],
+    levantado: ['Está en pie.', 'Terminado y conectado.'],
+    sale: ['Llega uno más a la ronda.', 'Ya está con nosotros.'],
+    etapa: ['El consejo dio el paso.', 'Donde se levanta uno, se levantan todos.'],
+    mejora: ['Votado y aprobado.', 'Aprendimos otra forma.'],
+    plata: ['El granero quedó corto.', 'Falta otra cosecha.'],
+    cupo: ['No queda lugar para otro.', 'Hacen falta más casas.'],
+    base: ['¡Atacan el consejo!', '¡Fuego en nuestras casas!'],
+    obreros: ['¡Atacan a los que trabajan!', '¡Ayuda en el campo!'],
+    agotado: ['Este campo ya dio todo.', 'Se terminó. A otra parte.'],
+    sintrabajo: ['Hay manos sin tarea.'],
+    pueblo: ['Un pueblo más en el consejo.', 'Nos abrieron la puerta.'],
+    perdido: ['Un pueblo menos en la ronda.', 'Falta una voz en el consejo.', 'Vamos a volver a preguntar.'],
+    dominio: ['Cinco pueblos, un consejo. Aguanten.'],
+    victoria: ['Soy porque somos.'],
+    derrota: ['Volveremos. El baobab sigue ahí.'],
+    tipos: {
+      fus: { elige: ['Aquí, en la ronda.', 'Paso firme.'] },
+      at: { elige: ['La carga está lista.', 'Que se acerque el grande.'], atacar: ['Derecho al hierro.'] },
+      exp: { elige: ['Guepardo al acecho.', 'Ya vi el otro lado.'], mover: ['El guepardo corre.'] },
+      tan: { elige: ['Simba escucha.', 'Quietos, pero despiertos.'], atacar: ['Que se oiga el rugido.'] },
+      art: { elige: ['Kilimanjaro en posición.', 'Contá hasta el trueno.'], atacar: ['Que truene.'] },
+      nav: { elige: ['Tai arriba.', 'Se ve todo el valle.'], mover: ['Con el viento.'] },
+      obr: { elige: ['Manos listas.', '¿Qué falta hacer?'], mover: ['Ya voy, hermana.'], atacar: ['¡Con la pala, entonces!'], construir: ['Pasame la viga.'] },
+      bes: { elige: ['Gran Zimbabue, los escuchamos.', 'Donde paramos, hay muralla.'], mover: ['Tiembla el suelo.'], atacar: ['Giren la torre.'] },
+    },
+  },
+};

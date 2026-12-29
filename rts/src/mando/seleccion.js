@@ -6,6 +6,7 @@
  * `version` cambia cada vez que cambia lo elegido o un grupo: el que dibuja compara el número y no rehace nada de más.
  */
 import { EDI } from '../nucleo/datos.js';
+const DE_GUARDIA = 4, JUNTOS = 32;                   // P.ord del que se quedó de guardia · metros: hasta dónde uno está con el otro
 const SIN_PELEA = new Set(['obr']);                  // los que no entran en «todas las de pelea»
 
 export class Seleccion {
@@ -67,8 +68,8 @@ export class Seleccion {
     const t = this.P.tipo[id], v = [...visibles].filter((o) => this.propia(o) && this.P.tipo[o] === t);
     return mayus ? this.suma(v) : this.pon(v);
   }
-  /** Q: todas las unidades de pelea del bando. */
-  todas() { return this.pon(this._las((i) => this.pelea(i))); }
+  /** Q: todas las unidades de pelea del bando, menos las que se dejaron de guardia (una en cada pueblo, por ejemplo), que ahí tienen que quedarse. Si no hay otras, o si esas otras ya están elegidas y se pide de nuevo, van también. */
+  todas() { const v = this._las((i) => this.pelea(i)), s = v.filter((i) => this.P.ord?.[i] !== DE_GUARDIA), ya = s.length === this.n && s.every((i) => this.ids.has(i)); return this.pon(s.length && !ya ? s : v); }
   _las(si) { const v = []; for (let i = 0; i < this.P.tope; i++) if (this.propia(i) && si(i)) v.push(i); return v; }
   /** Los obreros que no están haciendo nada: ni oficio ni orden. */
   libres() { const P = this.P; return P.oficio ? this._las((i) => this.obrera(i) && P.oficio[i] === 0 && !P.ord[i]) : []; }
@@ -113,6 +114,11 @@ export class Seleccion {
     if (!n) return null; x /= n; z /= n;
     let m = null, d = Infinity; for (const id of lista) { const e = (this.P.x[id] - x) ** 2 + (this.P.z[id] - z) ** 2; if (e < d) { d = e; m = id; } }
     return { x: this.P.x[m], z: this.P.z[m], id: m };
+  }
+  /** Los montones en que está repartida esa gente, por dónde conviene mirar primero: el que está peleando y, si no, el más grande. Cada uno, una lista de ids. */
+  montones(lista) {
+    const P = this.P, faltan = new Set(lista), v = []; while (faltan.size) { const [a] = faltan, g = [a]; faltan.delete(a); for (let k = 0; k < g.length; k++) for (const o of faltan) if ((P.x[o] - P.x[g[k]]) ** 2 + (P.z[o] - P.z[g[k]]) ** 2 < JUNTOS * JUNTOS) { faltan.delete(o); g.push(o); } v.push(g); }
+    const pelean = (g) => g.filter((i) => P.estado?.[i] === 2).length; return v.map((g) => ({ g, p: pelean(g) })).sort((a, b) => b.p - a.p || b.g.length - a.g.length || a.g[0] - b.g[0]).map((x) => x.g);
   }
   /** Todo el ejército propio (Inicio). Sin tropa, los Centros: es a donde se quiere volver al principio. */
   ejercito() { const v = this._las((i) => this.pelea(i)); return v.length ? v : this.deClase('centro'); }

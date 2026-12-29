@@ -39,8 +39,8 @@ const ESCENAS = {
   /** Una nave que cae, y una bestia. */
   nave: async (e, c) => { await e(`B.base(); B.a = B.P().crea(1, 'nav', B.X + 6, B.Z + 44, 2); B.b = B.P().crea(1, 'bes', B.X + 30, B.Z + 52, 3); B.mira(16, 44, 75); B.corre(.5); B.P().mata(B.a)`); for (const t of [0.15, 0.6, 0.6, 0.4]) { await e(`B.corre(${t})`); await c(); } await e('B.P().mata(B.b)'); for (const t of [0.2, 0.8]) { await e(`B.corre(${t})`); await c(); } },
   centro: async (e, c) => { await e('B.base(); B.mira(4, 4, 110); B.corre(.5); B.P().mata(B.o.centro)'); for (const t of [0.5, 0.65, 0.2, 0.4, 1, 2, 3]) { await e(`B.corre(${t})`); await c(); } },
-  /** Las diez facciones, de a dos: los ocho tipos (las que no tienen obrero ni bestia usan el reemplazo). */
-  desfile: async (e, c) => { for (const f of [['EFE', 'ASC'], ['FCU', 'APF'], ['HSN', 'NAS'], ['NRE', 'SHD'], ['ZAL', 'ZJP']]) { await e(`B.trae(${JSON.stringify(f)}).then(() => { B.desfile(${JSON.stringify(f)}); B.mira(0, 4, 66, 0); B.corre(1.2); })`); await c(); } },
+  /** Todas las facciones, de a dos: los ocho tipos (las que no tienen obrero ni bestia usan el reemplazo). */
+  desfile: async (e, c) => { const { LISTA } = await import('../../src/facciones/index.js'); for (let i = 0; i < LISTA.length; i += 2) { const f = LISTA.slice(i, i + 2); await e(`B.trae(${JSON.stringify(f)}).then(() => { B.desfile(${JSON.stringify(f)}); B.mira(0, 4, 66, 0); B.corre(1.2); })`); await c(); } },
   ataque: async (e, c) => {
     await e(`B.base(); { const p = B.P(); 'tan tan tan fus fus fus fus fus fus at at at exp exp bes art art nav nav tan'.split(' ').forEach((k, i) => { const a = p.crea(1, k, B.X - 30 + (i % 10) * 8, B.Z + 74 + (i > 9 ? 14 : 0), Math.PI); p.vz[a] = B.Z + 46 + (i > 9 ? 12 : 0); }); 'tan fus fus fus at at exp'.split(' ').forEach((k, i) => p.crea(0, k, B.X - 10 + i * 6, B.Z + 36, 0)); p.pelea = true; p.dano = 1; } B.mira(8, 30, 100, .5); B.corre(9)`); await c(); await e('B.corre(6)'); await c();
   },

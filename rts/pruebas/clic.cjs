@@ -1,14 +1,16 @@
-/** node pruebas/clic.cjs [carpeta armada] [distancias...] — el clic justo sobre lo dibujado, ¿lo agarra? Cada unidad y cada edificio, propio y enemigo, con la cámara a varias distancias. Necesita dist/ y Playwright (NODE_PATH=$(npm root -g)). Sin distancias prueba a 45, 85 y 140 m, y sin placa de video tarda unos minutos: conviene correr una por vez, a la par. */
+/** node pruebas/clic.cjs [carpeta armada] [distancias...] [--cruce=NRE-ZAL] — el clic justo sobre lo dibujado, ¿lo agarra? Cada unidad y cada edificio, propio y enemigo, con la cámara a varias distancias. Necesita dist/ y Playwright (NODE_PATH=$(npm root -g)). Sin distancias prueba a 45, 85 y 140 m, y sin placa de video tarda unos minutos: conviene correr una por vez, a la par. */
 const { chromium } = require('playwright'), http = require('node:http'), fs = require('node:fs'), path = require('node:path');
-const LEJOS = process.argv.slice(2).map(Number).filter((n) => n > 0), DIST = path.resolve(process.argv.slice(2).find((a) => !(+a > 0)) ?? path.join(__dirname, '../dist')), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const CRUCE = process.argv.find((a) => a.startsWith('--cruce='))?.slice(8).split('-'), LEJOS = process.argv.slice(2).map(Number).filter((n) => n > 0), DIST = path.resolve(process.argv.slice(2).find((a) => !(+a > 0) && !a.startsWith('--')) ?? path.join(__dirname, '../dist')), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const UNI = ['fus', 'at', 'exp', 'tan', 'art', 'nav', 'obr', 'bes'];
 (async () => {
   const s = http.createServer((q, r) => { const u = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = path.join(DIST, path.normalize(u === '/' ? '/index.html' : u)); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': MIME[path.extname(f)] ?? 'application/octet-stream' }); r.end(b); }); }); await new Promise((ok) => s.listen(0, '127.0.0.1', ok));
   const nav = await chromium.launch(); let mal = 0; const vale = (si, q) => { console.log(`${si ? '  bien ' : '  MAL  '} ${q}`); if (!si) mal++; };
   try {
     const p = await (await nav.newContext({ viewport: { width: 1366, height: 768 } })).newPage(), roto = []; p.setDefaultTimeout(180000); await p.addInitScript(() => { try { localStorage.setItem('mag2100.rts.calidad', 'baja'); } catch {} }); p.on('pageerror', (e) => roto.push(e.message));
+    if (CRUCE) await p.addInitScript((c) => { try { ['bando', 'rival'].forEach((k, i) => localStorage.setItem('mag2100.rts.' + k, c[i])); } catch {} }, CRUCE);
     await p.goto(`http://127.0.0.1:${s.address().port}/`); await p.waitForSelector('.velo[data-v=inicio]:not([hidden])'); await p.evaluate(() => arenero.lista); await p.click('[data-v=inicio] [data-op=juego] [data-v=base]'); await p.click('[data-v=inicio] [data-a=partida]'); await p.waitForFunction(() => arenero.j?.op && !arenero.hud.abierto);
     // sin computadora y con todo quieto y en pausa: una fila propia y otra enemiga, separadas para que ninguna tape a la otra
+    console.log('  ' + (await p.evaluate(() => arenero.j.P.bandos.map((b) => b.fac).join(' contra '))));
     const G = await p.evaluate((UNI) => {
       arenero.motor.escalaAuto = false; arenero.motor.escala = 0.25; arenero.motor._sucio = true; const P = arenero.j.P, B = arenero.mapa.bases[0], L = []; P.ias.length = 0;
       for (const b of [0, 1]) UNI.forEach((k, n) => { const i = P.crea(b, k, B.x + 60 + (n % 4) * 17, B.z - 30 + b * 44 + (n >> 2) * 19, 0.6); P.hp[i] = P.hpMax[i] = 1e6; P.cd[i] = 1e6; L.push({ id: i, k, b }); });

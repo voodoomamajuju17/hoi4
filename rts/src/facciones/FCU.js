@@ -1,0 +1,66 @@
+/** La Unión: contratistas con cerámica blanca, vehículos de directorio y armas de riel.
+ *  Qué es cada campo: ver src/facciones/index.js. */
+export default {
+  n: 'Unión', el: 'la Unión', largo: 'Unión Libre de Capital Corporativo',
+  quienes: 'Contratistas de armadura blanca. Cada metro de campo tiene su factura.',
+  color: 0x3f6bff, tinta: '#a9bbff', tonos: ['#6f8bf0', '#5267b2', '#384678'],
+  escudo: { fondo: '#1c2750', filo: '#6f8bf0', dibujo: '<path d="M11 29.5v-5M16 29.5v-9M21 29.5v-6.5M26 29.5V17M31 29.5V12" stroke-width="3.2" stroke-linecap="butt"/>' },
+  // el Bison, el Pathfinder y el Eagle Prime del mod son también un blindado, una camioneta y un robot de verdad: van otros tres nombres suyos, el Apex, el Express Delivery y el Blue Chip
+  apodo: { fus: 'Fusil Liberty', at: 'Hostile Takeover', exp: 'Express Delivery', tan: 'Apex', nav: 'Blue Chip', art: 'Dividend', bes: 'Ala de Obsidiana', obr: 'Subcontratista' },
+  edificios: { centro: 'Casa central', deposito: 'Bóveda', arsenal: 'Meridian Armor Systems', canon: 'Meridian Ordnance' },
+  automata: false,
+
+  // cómo suena: un timbre limpio de ascensor caro; los tiros de riel, agudos y cortos
+  timbre: {
+    radio: { onda: 'sine', nota: 660, aire: 0.35, brillo: 0.2 },
+    elige: [[0, 1], [0.06, 1.5]], mover: [[0, 1], [0.06, 1.25], [0.12, 1.5]], atacar: [[0, 1.5], [0.06, 1.25], [0.12, 1.5], [0.18, 1.875]],
+    tiro: { de: 'seco', tono: 1.18, cola: 0.85 },
+  },
+
+  // salen de la radio del shooter: contratos, facturas y letra chica. Lo que no está acá lo dice la frase neutra de vista/son/frases.js
+  frases: {
+    elige: ['Con vos, jefe.', 'Contrato renovado.', 'Corre el reloj.', 'El dividendo primero.', 'Oferta recibida.'],
+    mover: ['Subimos. Corre el reloj.', 'Va a la factura.', 'Viáticos aparte.', 'Hacia el cliente.'],
+    atacar: ['Blanco presupuestado.', 'Ese paga extra.', 'Eso va a salir caro. Para ellos.', 'Se ejecuta la garantía.'],
+    avanzar: ['En expansión constante.', 'Abrimos mercado.'],
+    parar: ['Trabajo por mi cuenta, entonces.', 'Descanso no facturable.'],
+    guardia: ['Nos instalamos acá.', 'Sucursal abierta.'],
+    dispersar: ['Diversificamos.', 'Riesgo repartido.'],
+    atacan: ['¡Avisen al seguro!', '¡Esto no estaba en el contrato!'],
+    perdida: ['Se rescindió un contrato.', 'Una vacante más.'],
+    llega: ['Entrega en término.', 'Llegamos. Firme acá.'],
+    nohaypaso: ['No llego. No me pagan para eso.'],
+    juntar: ['A recaudar.', 'Eso ya tiene dueño: nosotros.'],
+    construir: ['Obra licitada.', 'Lo entregamos llave en mano.'],
+    ayudar: ['Arriba, que no cubre la póliza.', 'Servicio de posventa.'],
+    reunion: ['Nos vemos en la sucursal.'],
+    producir: ['Resultados garantizados, o le devolvemos su dinero.', 'Orden de compra firmada.'],
+    campana: ['Todos adentro. No se paga aparte.', 'Evacuación de personal.'],
+    trueque: ['Operación cerrada.', 'El mercado nunca cierra.'],
+    levantado: ['Inauguración, sin brindis.', 'Obra entregada y cobrada.'],
+    sale: ['Personal nuevo, a prueba.', 'Unidad entregada con garantía.'],
+    etapa: ['Subimos de categoría.', 'La Junta aprobó la ampliación.'],
+    mejora: ['Versión nueva instalada.', 'Inversión amortizada.'],
+    plata: ['Fondos insuficientes.', 'La Junta no aprueba ese gasto.'],
+    cupo: ['No hay más contratos. Faltan viviendas.', 'Plantel completo.'],
+    base: ['¡Atacan la casa central!', '¡Daños en propiedad privada!'],
+    obreros: ['¡Tiran contra el personal!', '¡Accidente laboral!'],
+    agotado: ['Yacimiento amortizado.', 'Ya no da ganancia.'],
+    sintrabajo: ['Hay personal ocioso. Se descuenta.'],
+    pueblo: ['Adquirir. Fusionar. Repetir.', 'Pueblo adquirido.'],
+    perdido: ['Hablemos de números.', 'Nos cerraron una sucursal.'],
+    dominio: ['Cinco pueblos en cartera. A sostener.'],
+    victoria: ['Mercado cerrado. Cobramos.'],
+    derrota: ['Se vende en el estado en que se encuentra.', 'Quiebra. Apaguen las luces.'],
+    tipos: {
+      fus: { elige: ['Contratista en servicio.', 'Tarifa por hora.'] },
+      at: { elige: ['Embalaje reforzado listo.', 'Traje el pesado.'], atacar: ['Adquisición hostil.', 'Lo damos de baja del inventario.'] },
+      exp: { elige: ['Envío en la calle.', 'Entrega en el día.'], mover: ['Puerta a puerta.'], atacar: ['Se entrega en mano.'] },
+      tan: { elige: ['Apex a la orden.', 'Asientos de cuero, motor caliente.'], mover: ['Capital en movimiento.'], atacar: ['Posición dominante.'] },
+      art: { elige: ['Dividend listo para repartir.', 'Riel cargado.'], atacar: ['Reparto de utilidades.'] },
+      nav: { elige: ['Blue Chip en alza.', 'Clase ejecutiva, sin escalas.'], mover: ['Cambio de cotización.'] },
+      obr: { elige: ['Subcontratista presente.', 'Traje mis herramientas.'], mover: ['Voy. Se cobra el viaje.'], juntar: ['Comisión por tonelada.'], construir: ['Según pliego.'] },
+      bes: { elige: ['Ala de Obsidiana. Activo estratégico.', 'La Junta en persona.'], mover: ['Despejen la pista.'], atacar: ['Liquidación total.'] },
+    },
+  },
+};

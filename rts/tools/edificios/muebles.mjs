@@ -1,4 +1,4 @@
-/** Piezas que se repiten en los edificios de los dos bandos. Todas reciben la mesa (`p`, una Casa) y medidas en metros. */
+/** Piezas que se repiten en los edificios de todas las facciones. Las usan todas: si una necesita otra cosa, va en su archivo y no acá. Todas reciben la mesa (`p`, una Casa) y medidas en metros. */
 import { lugar } from '../modelos/solidos.mjs';
 export { lugar };
 const { sin, cos, PI, max } = Math, TAU = PI * 2;

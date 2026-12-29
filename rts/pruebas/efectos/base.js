@@ -14,11 +14,12 @@ import { Marcas } from '../../src/vista/marcas.js';
 import { Edificios } from '../../src/vista/edificios.js';
 import { ModelosEdi } from '../../src/vista/modelosedi.js';
 import { Campos } from '../../src/vista/campos.js';
+import { LISTA, rivales } from '../../src/facciones/index.js';
 import { Bloques } from './bloques.js';
 
 const PASO = 0.05, MAX = 1024, { sin, cos, hypot, atan2 } = Math; let s = 12345; const az = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 1) / 2147483648; };
 export class Base {
-  constructor(facs = ['EFE', 'ASC']) {
+  constructor(facs = LISTA.slice(0, 2)) {
     this.modo = 'base'; this.bandos = facs.map((fac) => ({ fac })); this.t = 0; this.tope = 0; this.eventos = []; this.campos = []; this.pueblos = []; this.edis = [[], [], []]; this.lista = [[], []]; this.fin = null; this.MAX = MAX;
     for (const q of ['vivo', 'bando', 'tipo', 'estado', 'galon', 'ord', 'oficio', 'fase', 'cargaDe', 'gente', 'tomaDe', 'fuera']) this[q] = new Uint8Array(MAX);
     for (const q of ['x', 'z', 'px', 'pz', 'giro', 'pgiro', 'torre', 'ptorre', 'vel', 'hp', 'hpMax', 'cd', 'obra', 'carga', 'toma', 'reloj', 'vx', 'vz']) this[q] = new Float32Array(MAX);
@@ -82,7 +83,9 @@ window.B = {
   dibuja(n, suelo = true) { const gl = motor.renderer.getContext(), px = new Uint8Array(4); motor.escena.traverse((m) => { if (m.name === 'suelo' && !m.isMesh) m.visible = suelo; }); for (let i = 0; i < n; i++) { motor.cuadro(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } },
   calidad: (c) => motor.calidad(c),
   X, Z, sel, P: () => P, fx: () => fx, uni: () => uni, marcas: () => marcas, T, F,
-  async trae(facs = ['EFE', 'ASC']) { medi = await ModelosEdi.traer(facs, null, { base: '/public/edificios/' }).catch(() => null); modelos = await Modelos.traer(facs, null, { base: '/public/unidades/' }); terreno ??= new Terreno(motor, mapa); return Object.keys(modelos.m).length; },
+  async trae(facs = LISTA.slice(0, 2)) { medi = await ModelosEdi.traer(facs, null, { base: '/public/edificios/' }).catch(() => null); modelos = await Modelos.traer(facs, null, { base: '/public/unidades/' }); terreno ??= new Terreno(motor, mapa); return Object.keys(modelos.m).length; },
+  /** Lo que se dibuja con cosas de otra (o de otro tipo) porque todavía no está hecho. */
+  prestados: () => [...Object.keys(medi?.prestados ?? {}), ...Object.keys(modelos.prestados)],
   /** Una base andando: tres campos con su fila de obreros, una obra, defensas, una fábrica trabajando y un pueblo al costado. */
   base(facs) {
     const p = new Base(facs); monta(p); const o = (this.o = {}); o.centro = p.crea(0, 'centro', X, Z); o.cuartel = p.crea(0, 'cuartel', X - 24, Z + 18); o.fabrica = p.crea(0, 'fabrica', X - 27, Z - 9); o.nido = p.crea(0, 'nido', X + 21, Z + 27); o.canon = p.crea(0, 'canon', X + 33, Z + 15); o.deposito = p.crea(0, 'deposito', X + 6, Z - 30); o.huerta = p.crea(0, 'huerta', X - 3, Z + 27); o.pueblo = p.crea(2, 'pueblo', X + 60, Z - 24); p.pueblos.push(o.pueblo); o.obra = p.crea(0, 'vivienda', X + 18, Z - 15); p.obra[o.obra] = 0.4;
@@ -93,6 +96,11 @@ window.B = {
   siembra() { matas?.suelta(); matas = new Campos(motor, P, Object.create(mapa, { campos: { value: P.campos } })); },
   /** Todos los tipos en fila, de los dos bandos, andando: para mirar modelos. */
   desfile(facs) { const p = new Base(facs); monta(p); for (const b of [0, 1]) TIPOS.slice(0, UNIDADES).forEach((k, i) => { const a = p.crea(b, k, X - 34 + i * 9 + (i > 5 ? 2 : 0), Z - 12 + b * 20, 0); p.vz[a] += 14; }); },
+  /** Los diez edificios de una facción y su tropa, en dos filas y como se ven jugando: para tools/edificios/foto.cjs. */
+  muestrario(fac, trabaja = true) {
+    const p = new Base([fac, rivales(fac)[0]]); monta(p); const pone = (z, L) => { for (const [k, x] of L) { const e = p.crea(0, k, X + x, Z + z); if (trabaja && 'cuartel fabrica pista'.includes(k)) p.cola[e].push({ k: 'fus', t: 2, T: 99 }); } };
+    pone(-15, [['fabrica', -36], ['centro', -12], ['pista', 13], ['cuartel', 34]]); pone(10, [['arsenal', -38], ['huerta', -22], ['deposito', -8], ['vivienda', 4], ['nido', 15], ['canon', 25]]); pone(21, [['fus', -14], ['fus', -12.3], ['at', -9.5], ['obr', -6], ['obr', -3.5], ['exp', 2], ['tan', 9], ['art', 17], ['bes', 28]]); pone(-2, [['nav', 41]]);
+  },
   mira(x, z, dist, giro = 0.55) { camara._meta.giro = camara.giro = giro; camara.va(X + x, Z + z, { ya: true, dist }); },
   corre(seg, dt = 1 / 30) {
     for (let k = Math.max(1, Math.round(seg / dt)); k--;) { junta += dt; reloj += dt; while (junta >= PASO) { junta -= PASO; P.paso(); } camara.actualiza(dt); const a = performance.now(); for (const e of P.eventos) { uni.evento(e); edi.evento(e); fx.evento(e); } P.eventos.length = 0; uni.actualiza(junta / PASO, dt, camara); edi.actualiza(junta / PASO, dt, camara); matas?.actualiza?.(); fx.actualiza(dt, camara); marcas.actualiza(junta / PASO, sel, B.sobre ?? -1); ms.push(performance.now() - a); }

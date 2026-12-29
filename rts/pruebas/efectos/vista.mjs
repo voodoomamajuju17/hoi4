@@ -26,7 +26,7 @@ for (const ojo in OJOS) {
 
 { // y arriba igual que en el campo: con la Comuna, un pueblo propio salía en rojo arriba y en verde en el radar
   const css = readFileSync(new URL('../../src/mando/estilo.css', import.meta.url), 'utf8'), con = (k) => css.includes(`.pueblos [data-${k}=propio]`) && css.includes(`.pueblos [data-${k}=ajeno]`);
-  mira('los pueblos de arriba y sus tomas, por dueño y no por facción', con('de') && con('toma') && !/\.(pueblos|fuerza)[^{,]*\[?data-(fac|toma)=(EFE|ASC)/.test(css) && css.includes(MARCA.propio) && css.includes(MARCA.ajeno));
+  mira('los pueblos de arriba y sus tomas, por dueño y no por facción', con('de') && con('toma') && !/\.(pueblos|fuerza)[^{,]*\[?data-(fac|toma)=[A-Z]{3}/.test(css) && css.includes(MARCA.propio) && css.includes(MARCA.ajeno));
 }
 
 // ---- la placa: con estos nombres se arranca en baja, con los otros no

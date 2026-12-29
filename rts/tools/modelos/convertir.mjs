@@ -2,6 +2,9 @@
  * Modelos del shooter -> versiones livianas para verlas desde arriba (public/unidades).
  *   node tools/modelos/convertir.mjs [EFE ASC ...] [--tipos fus,tan] [--sin-texturas] [--en carpeta]
  * Con «--en» sale en otro lado y public/unidades no se toca: para comparar antes de pisar.
+ * De qué está hecho el obrero de cada facción y cuál es su bestia lo dice su archivo, facciones/<xxx>.mjs. También puede traer RETOCA = { nav: (p, n, color, hueso, datos) => ({ c }) o nada }: cambia el
+ * color de un modelo del shooter en los puntos que quiera (p en metros, el frente a -z), para tapar una insignia que se parezca a una de verdad. `art` y `mg` valen también para las armas de los Cañones y los Nidos.
+ * Y con INJERTA = { exp: { arma: (K) => {…}, piezas } } se le agrega o se le saca algo a un modelo que no es la bestia, con las mismas herramientas (injerto.mjs); sus `piezas` se suman a las de la ficha.
  * Por cada facción y tipo sale un .json (binario comprimido y en base64) con dos niveles de malla y sus poses, y por cada juego de texturas tres .webp de 512.
  */
 import fs from 'node:fs';
@@ -12,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import esbuild from 'esbuild';
 import { FACCIONES } from '../../../shooter/src/facciones/index.js';
+import { LISTA } from '../../src/facciones/index.js';
 import { leer, pose, MODELOS, qGira } from './leer.mjs';
 import { ordenar, posar, reducir, soldar, usar, vestir, visibles } from './reducir.mjs';
 import { acomodar, moldes, pesar } from './desplegar.mjs';
@@ -19,17 +23,18 @@ import { Arbol, cerrarHoja, hornear, nuevaHoja } from './hornear.mjs';
 import { marca } from './marca.mjs';
 import { apoyo } from './apoyo.mjs';
 import { abre, quejas } from './medir.mjs';
-import { CUERPO, PINTURAS, REPOSO, armar, centrar, ropa } from './obrero.mjs';
+import { REPOSO, armar, centrar, pinturas, ropa } from './obrero.mjs';
+import { Injerto } from './injerto.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), EN = process.argv.indexOf('--en'), SALIDA = EN > 0 ? path.resolve(process.argv[EN + 1]) : path.resolve(AQUI, '../../public/unidades');
-export const TODAS = ['EFE', 'ASC', 'NRE', 'FCU', 'ZJP', 'NAS', 'SHD', 'HSN', 'APF', 'ZAL'];
+const PROPIO = {}; for (const f of LISTA) PROPIO[f] = await import(`./facciones/${f.toLowerCase()}.mjs`);
 export const DE = { fus: 'asalto', at: 'antitanque', exp: 'explorador', tan: 'tanque', art: 'obus', nav: 'nave', bes: 'bestia', obr: 'obrero' };
 /** Triángulos de cerca y de lejos. */
 const LADO = 512;
 const META = { fus: [1400, 450], at: [1400, 450], exp: [5600, 1900], tan: [6000, 2200], art: [4200, 1500], nav: [4600, 1700], bes: [6000, 2600], obr: [1900, 700] };
 
 const arg = process.argv.slice(2), op = (n) => { const i = arg.indexOf('--' + n); return i < 0 ? null : arg[i + 1] ?? true; };
-const facs = arg.filter((a) => TODAS.includes(a)), tipos = op('tipos')?.split(',') ?? Object.keys(DE), tmp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? os.tmpdir(), 'unidades-'));
+const facs = arg.filter((a) => LISTA.includes(a)), tipos = op('tipos')?.split(',') ?? Object.keys(DE), tmp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? os.tmpdir(), 'unidades-'));
 
 /* ------------------------------------------------------------------ poses */
 let _grabar;
@@ -42,16 +47,16 @@ async function grabarSoldado(fac, cls, reposo = null) {
   return reposo ? _grabar.grabarObrero(MODELOS, fac, cls, reposo) : _grabar.grabar(MODELOS, fac, cls);
 }
 
-/** Partes de un vehículo: 0 tren de rodaje, 1 casco, 2 torreta, 3 cañón, 4 lo que retrocede. */
+/** Partes de un vehículo: 0 tren de rodaje, 1 casco, 2 torreta, 3 cañón (o los dos, con `canon2`), 4 lo que retrocede. */
 function partes(M, P) {
   const de = (h, n) => { for (let i = h; i >= 0; i = M.huesos[i].p) if (M.huesos[i].n === n) return true; return false; };
   const atras = [P.culata, ...(P.retros ?? [])].filter(Boolean);
-  return M.huesos.map((_, i) => (atras.some((n) => de(i, n)) ? 4 : P.canon && de(i, P.canon) ? 3 : P.torre && de(i, P.torre) ? 2 : !P.casco || de(i, P.casco) ? 1 : 0));
+  return M.huesos.map((_, i) => (atras.some((n) => de(i, n)) ? 4 : [P.canon, P.canon2].some((n) => n && de(i, n)) ? 3 : P.torre && de(i, P.torre) ? 2 : !P.casco || de(i, P.casco) ? 1 : 0));
 }
 
 /** El clip de marcha del vehículo como cuadros de { q, t } por hueso; lo que mueve el juego (torreta, cañón, casco) queda en reposo. */
 function marcha(M, P, vuela) {
-  const c = M.clips.move, fijos = new Set([P.torre, P.canon, P.culata, P.casco, ...(P.retros ?? [])].filter(Boolean)), quieto = (n) => fijos.has(n) || /^(tramo|cabeza|muzzle|boca_|mast|scan|optic)/.test(n);
+  const c = M.clips.move, fijos = new Set([P.torre, P.canon, P.canon2, P.culata, P.casco, ...(P.retros ?? [])].filter(Boolean)), quieto = (n) => fijos.has(n) || /^(tramo|cabeza|muzzle|boca_|mast|scan|optic)/.test(n);
   if (!c) return { L: [pose(M)], avance: 1 };
   const n = c.f - 1, paso = Math.max(1, Math.round(n / 32)), L = [];
   for (let f = 0; f < n; f += paso) L.push(pose(M, 'move', f, quieto));
@@ -106,12 +111,12 @@ function texturas(tex, tono) {
 }
 
 async function unidad(fac, tipo, hoja) {
-  const obr = tipo === 'obr', M = leer(fac + '_' + (obr ? CUERPO[fac] ?? 'asalto' : DE[tipo])), inf = tipo === 'fus' || tipo === 'at' || obr, nav = tipo === 'nav', P = { ...FACCIONES[fac].piezas[DE[tipo]] }, t0 = performance.now(); if (P.paso) P.casco ??= 'body';
-  let G = soldar({ ...M, I: M.I[0] }), poses, clips, cab, dib, grupo, cosas = null; const viste = obr && ropa(M, fac); if (obr) { const A = armar(M, G); G = A.G; M.huesos = A.huesos; cosas = new Set(A.H); }
+  const { OBRERO, BESTIA, RETOCA, INJERTA } = PROPIO[fac], obr = tipo === 'obr', cuerpo = obr ? OBRERO.cuerpo ?? 'asalto' : DE[tipo], bes = tipo === 'bes' ? BESTIA : INJERTA?.[tipo], M = bes?.arma ? Injerto.hace(bes.arma) : leer(fac + '_' + cuerpo), inf = tipo === 'fus' || tipo === 'at' || obr, nav = tipo === 'nav', P = { ...((tipo !== 'bes' || !bes?.arma) && FACCIONES[fac].piezas[DE[tipo]]), ...bes?.piezas }, t0 = performance.now(); if (P.paso) P.casco ??= 'body';
+  let G = M.mat ? M : soldar({ ...M, I: M.I[0] }), poses, clips, cab, dib, grupo, cosas = null; const viste = obr && ropa(M, OBRERO); if (obr) { const A = armar(M, G, OBRERO); G = A.G; M.huesos = A.huesos; cosas = new Set(A.H); }
   const entera = G;
   const arr = M.huesos.map((_, i) => { if (cosas?.has(i)) return 1; for (let h = i; h >= 0; h = M.huesos[h].p) if (h === M.idx.chest) return 1; return 0; }), pt = inf ? arr : partes(M, P);
   if (inf) {
-    poses = await grabarSoldado(fac, obr ? CUERPO[fac] ?? 'asalto' : DE[tipo], obr ? REPOSO : null); clips = poses.clips;
+    poses = await grabarSoldado(fac, cuerpo, obr ? REPOSO : null); clips = poses.clips;
     dib = (obr ? [clips.quieto.i, clips.camina.i + 5, clips.corre.i + 12, clips.carga_c.i, clips.carga_h.i, clips.carga_l.i + 8, clips.trabaja.i + 6, clips.trabaja.i + 20, clips.martilla.i, clips.martilla.i + 12, clips.muere.i + 38, clips.vuela.i + 38] : [clips.apunta.i, clips.rodilla.i, clips.corre.i, clips.corre.i + 12, clips.quieto.i, clips.muere.i + 38, clips.vuela.i + 38]).map((f) => Array.from({ length: poses.huesos }, (_, h) => { const o = (f * poses.huesos + h) * 7; return { q: poses.datos.subarray(o, o + 4), t: poses.datos.subarray(o + 4, o + 7) }; }));
     cab = { clase: 'infanteria', partes: arr, clips, boca: poses.boca, arma: M.idx.gun, ...(obr && { cosas: [...cosas] }) };
   } else {
@@ -122,7 +127,7 @@ async function unidad(fac, tipo, hoja) {
   }
   const antes = G.I.length / 3, ver = (g, cuenta) => visibles(g, dib.map((Z) => posar(g, Z)), grupo && ((t) => (pt[g.H[g.I[t * 3] * 2]] >= 2 ? 1 : 0)), { cuenta }); G = usar(G, ver(G));
   const visto = G.I.length / 3, N = [], caja = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]; G.P.forEach((v, i) => { if (cosas?.has(G.H[Math.floor(i / 3) * 2])) return; caja[0][i % 3] = Math.min(caja[0][i % 3], v); caja[1][i % 3] = Math.max(caja[1][i % 3], v); });
-  const T = hoja && texturas(M.tex, inf ? FACCIONES[fac].soldado.tono : [1, 1, 1]), arbol = hoja && new Arbol(entera.P, entera.I), dato = [];
+  const T = hoja && !M.mat && texturas(M.tex, inf ? FACCIONES[fac].soldado.tono : [1, 1, 1]), arbol = hoja && new Arbol(entera.P, entera.I), dato = [], mats = !hoja ? [] : obr ? [{ ...T, retoca: viste }, ...pinturas(OBRERO).slice(1)] : M.mat ? M.mats.map((z) => (typeof z === 'function' ? z : { ...texturas(z.tex, z.tono), retoca: z.retoca })) : RETOCA?.[tipo] ? [{ ...T, retoca: RETOCA[tipo] }] : [];
   // qué piezas se pintan entre sí: en los vehículos, cada hueso lo suyo; en los soldados, el arma aparte y cada miembro por su lado
   const miembro = M.huesos.map((h, i) => (!inf || cosas?.has(i) ? i + (inf ? 10 : 0) : /gun|carg/.test(h.n) ? 1 : /^(ua|la)R/.test(h.n) ? 2 : /^(ua|la)L/.test(h.n) ? 3 : /R$/.test(h.n) ? 4 : /L$/.test(h.n) ? 5 : 0));
   META[tipo].forEach((m, k) => {
@@ -131,7 +136,7 @@ async function unidad(fac, tipo, hoja) {
     // más puntos de textura para lo que se ve desde la altura del juego
     const ve = new Float64Array(areas.length), D3 = inf ? dib : [dib[0]], nv = 8 * 2 * D3.length; visibles(R, D3.map((Z) => posar(R, Z)), inf ? undefined : (t) => (pt[R.H[R.I[t * 3] * 2]] >= 2 ? 1 : 0), { alturas: [38, 55], lados: 8, R: 360, cuenta: ve }); pesar(Ms, areas, (t) => ve[t] / nv / areas[t] / 0.42);
     const { escala, uv } = acomodar(Ms, { x0, y0, w, h }, 1), V = ordenar(vestir(R, uv, inf ? 62 : 40));
-    if (hoja) { const f = hornear(hoja, V, entera, arbol, T, { alcance: (inf ? 0.03 : 0.1) * (k ? 1.7 : 1), rincon: inf ? 0.3 : 1.1, grupo: (b) => miembro[b], marca: marca(tipo, M, pt, caja, P), fuerzaRincon: inf ? 0.75 : 0.85, mats: obr ? [{ ...T, retoca: viste }, ...PINTURAS.slice(1)] : [] }); dato.push(`${Ms.length} moldes, ${escala | 0} p/m, falla ${(f * 100).toFixed(1)} %`); }
+    if (hoja) { const f = hornear(hoja, V, entera, arbol, T, { alcance: (inf ? 0.03 : 0.1) * (k ? 1.7 : 1), rincon: inf ? 0.3 : 1.1, grupo: (b) => miembro[b], marca: marca(tipo, M, pt, caja, P), fuerzaRincon: inf ? 0.75 : 0.85, mats }); dato.push(`${Ms.length} moldes, ${escala | 0} p/m, falla ${(f * 100).toFixed(1)} %`); }
     for (let i = 0; i < V.U.length; i++) V.U[i] /= LADO; N.push(V);
   });
   if (obr) centrar(N, poses, [...cosas]);
@@ -140,7 +145,7 @@ async function unidad(fac, tipo, hoja) {
   console.log(`${fac}_${tipo}: ${antes} -> se ven ${visto} -> ${N.map((g, k) => `${g.I.length / 3} (${g.P.length / 3} v${dato[k] ? ', ' + dato[k] : ''})`).join(' / ')} · ${M.huesos.length} huesos · ${(peso / 1024) | 0} KB · ${((performance.now() - t0) / 1000).toFixed(1)} s`);
 }
 
-for (const fac of facs.length ? facs : TODAS) {
+for (const fac of facs.length ? facs : LISTA) {
   const hojas = {}, pinta = !arg.includes('--sin-texturas');
   for (const tipo of tipos) { const k = tipo === 'at' || tipo === 'fus' ? 'inf' : tipo; if (pinta) hojas[k] ??= nuevaHoja(LADO, 2); await unidad(fac, tipo, hojas[k]); }
   for (const k in hojas) {

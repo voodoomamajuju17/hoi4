@@ -1,0 +1,66 @@
+/** El Shogunato: los astilleros que apagaron la radio y se quedaron con sus barcos. Diques, grúas, tres Casas y una deuda que nunca se termina de pagar.
+ *  Qué es cada campo: ver src/facciones/index.js. */
+export default {
+  n: 'Shogunato', el: 'el Shogunato', largo: 'Shogunato de los Astilleros',
+  quienes: 'Cada soldador es un soldado y cada grúa, una torre. La deuda se paga.',
+  color: 0xb3203f, tinta: '#e3728a', tonos: ['#c93c5b', '#8f2b42', '#611f2e'],
+  // la grúa pórtico del dique, maciza: con reticulado y gancho, en chico, parecía una letra
+  escudo: { fondo: '#3a1019', filo: '#c93c5b', dibujo: '<g fill="#e3728a" stroke="none"><path d="M9.6 12.4h22.8V16H9.6z"/><path d="M11.5 15.5h3.5l2.5 13.7h-2.8l-1.5-8.1-1.5 8.1H8.9z"/><path d="M30.5 15.5H27l-2.5 13.7h2.8l1.5-8.1 1.5 8.1h2.8z"/><path d="M18.3 20.2h5.4v4.3h-5.4z"/></g><path stroke-width="1.5" d="M21 15.5v5"/>' },
+  apodo: { fus: 'Fusil Tachi', at: 'Lanzador Yari', exp: 'Tanuki', tan: 'Komainu', nav: 'Tsubame', art: 'Raijin', bes: 'Mecha' },
+  edificios: { cuartel: 'Armería de Sendai', arsenal: 'Kurogane Jūkō', canon: 'Raijin Hōjutsu' },
+  automata: false,
+
+  // cómo suena: dos golpes de metal que caen; los tiros, secos y con más cuerpo
+  timbre: {
+    radio: { onda: 'triangle', nota: 440, aire: 0.6, brillo: 0.05 },
+    elige: [[0, 1.5], [0.1, 1]], mover: [[0, 1], [0.09, 1.067], [0.18, 1.5]], atacar: [[0, 1.6], [0.07, 1.5], [0.14, 2]],
+    tiro: { de: 'seco', tono: 0.9, cola: 1.1 },
+  },
+
+  // salen de la radio del shooter y de las crónicas del mod: la Casa, la deuda y el astillero. Lo que no está acá lo dice la frase neutra de vista/son/frases.js
+  frases: {
+    elige: ['A su lado.', 'Soldado y soldador.', 'La Casa me manda.', 'De pie.', 'El acero recuerda.'],
+    mover: ['Sigo mi camino.', 'Lo sigo.', 'Sin ruido.', 'La Casa avanza.'],
+    atacar: ['Será cortado.', 'Ya eligió su final.', 'Un solo golpe.', 'La deuda se cobra hoy.'],
+    avanzar: ['Tres turnos, un solo paso.', 'Se avanza en fila.'],
+    parar: ['Quieto como casco en seco.', 'El silencio también es una orden.'],
+    guardia: ['Aquí se planta el estandarte.', 'Cada grúa es una torre.'],
+    dispersar: ['Como la viruta.', 'Cada uno a su dique.'],
+    atacan: ['¡Me alcanzaron!', '¡Aguanta la armadura!'],
+    perdida: ['Uno saldó su deuda.', 'Primero, pagarles a las viudas.'],
+    llega: ['Aquí estoy.', 'El camino terminó.'],
+    nohaypaso: ['El camino está cerrado.'],
+    juntar: ['Para la Casa.', 'El astillero lo pide.'],
+    construir: ['Primero la quilla.', 'Se levanta para que dure.'],
+    ayudar: ['De pie. Todavía no es la hora.', 'Un cordón más y sale.'],
+    reunion: ['Que esperen bajo el estandarte.'],
+    producir: ['El soplete está prendido.', 'La Casa llama a otro.'],
+    campana: ['¡Todos al dique!', '¡Cierren las compuertas!'],
+    trueque: ['Queda en deuda mi Casa.', 'Trato entre casas.'],
+    levantado: ['La última plancha está puesta.', 'Tiene techo. Ya es nuestra.'],
+    sale: ['Sale del astillero.', 'Recibió su armadura.'],
+    etapa: ['Se abre otro dique.', 'La Casa creció.'],
+    mejora: ['La soldadura quedó mejor.', 'Otra plancha, mejor templada.'],
+    plata: ['Con eso no prende la forja.', 'La Casa no tiene con qué.'],
+    cupo: ['No hay techo para más.', 'Faltan casas.'],
+    base: ['¡Fuego en los diques!', '¡Golpean nuestra puerta!'],
+    obreros: ['¡Atacan a los del astillero!', '¡Los nuestros no tienen fusil!'],
+    agotado: ['No queda nada que sacar.', 'La veta se cerró.'],
+    sintrabajo: ['Hay manos quietas en la Casa.'],
+    pueblo: ['El pueblo aceptó el estandarte.', 'Otro pueblo en deuda con la Casa.'],
+    perdido: ['Nos arriaron el estandarte.', 'Un pueblo se pasó a otra Casa.'],
+    dominio: ['Cinco pueblos, un solo estandarte. A resistir.'],
+    victoria: ['Desde hoy, los astilleros responden a mí.', 'La deuda está saldada.'],
+    derrota: ['No volvió ninguno.', 'La Casa cayó de pie.'],
+    tipos: {
+      fus: { elige: ['Dormí con la armadura puesta.', 'Fusil y soplete.'] },
+      at: { elige: ['El largo está cargado.', 'Mi lanza rompe acero.'], atacar: ['A la juntura de la coraza.'] },
+      exp: { elige: ['Tanuki. Nadie nos oyó.', 'Miro, y no me ven.'], mover: ['Por la sombra.'], atacar: ['Un corte y me voy.'] },
+      tan: { elige: ['Komainu. Cuido la compuerta.', 'La frente baja.'], mover: ['Pesa, pero llega.'], atacar: ['Que venga a romperse acá.'] },
+      art: { elige: ['Raijin despierta.', 'El tambor está tenso.'], atacar: ['Habla el trueno.'] },
+      nav: { elige: ['Tsubame en el aire.', 'Alas quietas, ojos abiertos.'], mover: ['Vuelo bajo.'], atacar: ['Caigo derecho.'] },
+      obr: { elige: ['Mis manos son de la Casa.', 'Maestro del astillero.'], mover: ['Llevo las herramientas.'], juntar: ['Cargo lo que haga falta.'], construir: ['Cada plancha en su lugar.'] },
+      bes: { elige: ['¡Mecha, de pie!', 'Decían que era una grúa.'], mover: ['Tiemble el suelo.'], atacar: ['Hablan los dos truenos.'] },
+    },
+  },
+};

@@ -12,9 +12,7 @@ import { Motor, sugiere } from './vista/motor.js';
 import { Camara, GIRO } from './vista/camara.js';
 import { Terreno } from './vista/terreno.js';
 import { Unidades } from './vista/unidades.js';
-import { Modelos } from './vista/modelos.js';
 import { Edificios } from './vista/edificios.js';
-import { ModelosEdi } from './vista/modelosedi.js';
 import { Campos } from './vista/campos.js';
 import { Efectos } from './vista/efectos.js';
 import { Marcas } from './vista/marcas.js';
@@ -24,16 +22,25 @@ import { Entrada } from './mando/entrada.js';
 import { Hud } from './mando/hud.js';
 import { despliega, encuadre, primera } from './despliegue.js';
 import { vidriera } from './vidriera.js';
+import { Surtido } from './surtido.js';
+import { AZAR, sortea } from './facciones/index.js';
+import { Repetir } from './mando/repetir.js';        // guardar la partida, seguirla y volver a verla
 
 const PASOS = 5;                                        // por cuadro, como mucho
 const MARCHA = 80;                                      // la prueba de rendimiento se saltea la marcha: hasta el primer tiro, o hasta estos segundos
+const NO_BAJO = 'No se pudo cargar el campo. Revisá la conexión y volvé a abrir la página.';
 let canvas = document.getElementById('campo'); const respiro = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok)));
 
-const hud = new Hud(document.getElementById('hud'), { alEmpezar: empieza, alInicio: vuelve, alBando: () => { if (j && !j.op) arma(vidriera(mapa, hud.op.bando), null); }, alCalidad: (c) => { motor.calidad(c); return c !== motor.nacio; }, sugiere });
+const hud = new Hud(document.getElementById('hud'), { alEmpezar: empieza, alInicio: vuelve, alBando: () => { if (j && !j.op) asoma(); }, alCalidad: (c) => { motor.calidad(c); return c !== motor.nacio; }, sugiere });
 const sonido = new Sonido({ bando: 0 }), alPerder = (si) => { if (si) hud.pausa(true); };
 let motor = new Motor(canvas, { calidad: hud.op.calidad }); motor.alPerder = alPerder;
 let mapa, camara, terreno, modelos, modelosEdi, j = null, turno = 0, viento = 0, callado = false;
+const surtido = new Surtido((m, e) => { modelos = m; modelosEdi = e; });   // sólo las facciones que se están viendo
 hud.sonido = sonido;                                    // los botones del inicio también suenan
+const repite = new Repetir(hud, {
+  listo: () => lista, mapa: () => mapa, camara: () => camara, juego: () => j, planta: despliega, inicio: vuelve, arma: (P, foco, op) => arma({ P, foco, giro: foco.giro }, op),
+  foco: (P) => (P.modo === 'base' ? primera(P) : encuadre(P, [...P.lista[0].subarray(0, P.cuantas[0])])), prepara: async (facs) => { const este = ++turno; sonido.facciones(facs); await surtido.trae(facs, (f) => este === turno && hud.carga(f * 0.95, 'Trayendo la tropa')); if (este === turno && motor.nacio !== hud.op.calidad) await remonta(hud.op.calidad); },
+});
 addEventListener('pointerdown', () => sonido.arranca(), { once: true });
 
 /* ---------------------------------------------------------------- carga */
@@ -42,14 +49,13 @@ const progresa = (f, texto) => { avance = Math.max(avance, f); dice = texto ?? d
 
 /** Lo pesado de una sola vez, mientras la persona elige ejército. Cada tramo deja respirar a la página. */
 async function carga() {
-  const van = [0, 0], suma = (k, dice) => (f) => { van[k] = f; progresa(0.45 + van[0] * 0.3 + van[1] * 0.1, dice); }, facs = ['EFE', 'ASC'];
-  const bajan = Promise.all([Modelos.traer(facs, suma(0, 'Trayendo la tropa')), ModelosEdi.traer(facs, suma(1))]);
+  const bajan = surtido.trae([hud.op.bando], (f) => progresa(0.45 + f * 0.4, 'Trayendo la tropa'));
   bajan.catch(() => {});                                // el error se mira más abajo, cuando toca esperarla
   await respiro(); mapa = estepa(1); progresa(0.12);
   await respiro(); camara = new Camara(motor, mapa, { x: -60, z: 0, dist: 110 }); terreno = new Terreno(motor, mapa); progresa(0.42);
-  await respiro(); [modelos, modelosEdi] = await bajan; progresa(0.86, 'Últimos aprestos');
+  await respiro(); await bajan; progresa(0.86, 'Últimos aprestos');
   await respiro(); Partida.calienta(mapa); progresa(0.94);
-  await respiro(); arma(vidriera(mapa, hud.op.bando), null); motor.renderer.compile(motor.escena, motor.camara); progresa(1);
+  await respiro(); arma(vidriera(mapa, surtido.facs[0]), null); motor.renderer.compile(motor.escena, motor.camara); progresa(1);
   requestAnimationFrame(cuadro);
 }
 
@@ -64,10 +70,11 @@ async function remonta(calidad) {
 /** Todo lo que vive lo que dura una partida. `op` null: la escena de atrás del inicio, sin mando. Los campos se ven siempre (en el arenero también cortan el paso a los vehículos); los edificios, sólo si hay base. */
 function arma({ P, foco, giro = GIRO }, op) {
   const antes = j, yo = op && op.modo !== 'partida' ? -1 : 0; antes?.entrada?.suelta();
-  terreno.levanta(); const campos = new Campos(motor, P, mapa), edificios = P.modo === 'base' ? new Edificios(motor, modelosEdi, P, mapa) : null, unidades = new Unidades(motor, modelos, P, mapa, { edificios }), fx = new Efectos(motor, P, unidades, mapa, { edificios, bando: yo }), marcas = new Marcas(motor, P, unidades, mapa, { edificios });
+  terreno.levanta(); const campos = new Campos(motor, P, mapa, { modelos: modelosEdi }), edificios = P.modo === 'base' ? new Edificios(motor, modelosEdi, P, mapa, yo) : null, unidades = new Unidades(motor, modelos, P, mapa, { edificios }), fx = new Efectos(motor, P, unidades, mapa, { edificios, bando: yo }), marcas = new Marcas(motor, P, unidades, mapa, { edificios });
   for (const L of P.edis) for (const i of L) despeja(TIPOS[P.tipo[i]], P.x[i], P.z[i]);   // los que ya estaban al empezar no avisan
   j = { P, op, campos, edificios, unidades, fx, marcas, acu: 0, n: 0, tanda: 0, ms: 0 };
   if (antes) desarma(antes);                            // después de armar la nueva: así los sombreadores quedan compilados
+  surtido.limpia();
   camara._meta.giro = camara.giro = giro; camara.va(foco.x, foco.z, { ya: true, dist: foco.dist }); sonido.P = P; sonido.seleccion = null;
   if (!op) return;
   const seleccion = (j.seleccion = new Seleccion(P, { bando: yo, tipos: TIPOS })); sonido.bando = yo;
@@ -81,23 +88,34 @@ function despeja(tipo, x, z) { terreno.despeja(x, z, LADO[tipo] * CELDA); }
 async function empieza(op) {
   const este = ++turno; sonido.arranca(); hud.carga(avance, dice);
   try { await lista; } catch { return; } if (este !== turno) return;
-  hud.carga(1, 'A sus puestos'); await respiro(); if (este !== turno) return;
-  if (motor.nacio !== op.calidad) { hud.carga(0.5, 'Cambiando la calidad'); await respiro(); await remonta(op.calidad); hud.carga(1, 'A sus puestos'); }
+  const rival = op.rival === AZAR ? sortea(op.bando) : op.rival, pelean = [op.bando, rival]; sonido.facciones(pelean); if (!surtido.tiene(pelean)) hud.carga(0, 'Trayendo la tropa');
+  try { if (!(await surtido.trae(pelean, (f) => este === turno && hud.carga(f * 0.95, 'Trayendo la tropa')))) return; } catch (e) { if (este === turno) { console.warn(e); vuelve(); hud.inicio(); repite._dice('No se puede empezar', 'No bajó lo que hace falta para dibujarla. Revisá la conexión y probá otra vez.'); } return; }
+  hud.carga(1, 'A sus puestos', true); await respiro(); if (este !== turno) return;
+  if (motor.nacio !== op.calidad) { hud.carga(0.5, 'Cambiando la calidad', true); await respiro(); await remonta(op.calidad); if (este !== turno) return; hud.carga(1, 'A sus puestos', true); }
   // la prueba de rendimiento es siempre la misma batalla: si no, dos máquinas no se pueden comparar
-  const semilla = op.modo === 'prueba' ? 7 : (op.semilla ?? (Date.now() ^ (Math.random() * 1e9)) >>> 0), base = op.juego === 'base', P = new Partida({ mapa, semilla, bandos: [{ fac: op.bando }, { fac: op.rival }], modo: base ? 'base' : 'arenero' });
+  const semilla = op.modo === 'prueba' ? 7 : (op.semilla ?? (Date.now() ^ (Math.random() * 1e9)) >>> 0), base = op.juego === 'base', P = new Partida({ mapa, semilla, bandos: pelean.map((fac) => ({ fac })), modo: base ? 'base' : 'arenero' });
   let foco; if (base) { P.arranca(); foco = primera(P); } else { const ids = [0, 1].map((b) => despliega(P, b, op.ejercito)); foco = encuadre(P, ids[0]); }
   if (op.modo !== 'partida') P.computadora(0, { nivel: 2 }); P.computadora(1, { nivel: op.nivel });
   // la prueba mide 40 s: si arrancara en las mesetas terminaría antes del primer tiro, y diría cómo anda la marcha y no la pelea
   if (op.modo === 'prueba') for (let tiro = false; P.t < MARCHA && !tiro;) { for (let k = 0; k < 100 && !tiro; k++) { P.paso(); tiro = P.eventos.some((e) => e.q === 'tiro'); P.eventos.length = 0; } hud.carga(P.t / MARCHA, 'Llevando la tropa al frente'); await respiro(); if (este !== turno) return; }
+  if (op.modo === 'partida') repite.graba(P, op, semilla);   // antes del primer paso: de acá en más se anota todo lo que mande
   arma({ P, foco }, op);
 }
 /** De vuelta al inicio. */
-function vuelve() { turno++; hud.desconecta(); if (mapa && modelos) arma(vidriera(mapa, hud.op.bando), null); }
+function vuelve() { turno++; hud.desconecta(); if (mapa && modelos) asoma(); }
+/** La base de atrás del inicio, con la facción elegida. Si no se puede bajar, queda la que estaba: el aviso va al empezar, que es cuando hace falta. */
+async function asoma() {
+  let f = hud.op.bando; const este = turno;
+  if (!j?.op && !surtido.tiene([f])) { await new Promise((k) => setTimeout(k, 450)); if (este !== turno || hud.op.bando !== f) return; }   // el que las recorre rápido no baja una por clic: son 2 o 3 MB cada una
+  try { if (!(await surtido.trae([f]))) return; } catch (e) { console.info('no se pudo traer', f, e); if (!j?.op) return; f = surtido.facs[0]; }
+  if (este === turno && (j?.op || j?.P.bandos[0].fac !== f)) arma(vidriera(mapa, f), null);
+}
 
 /* ---------------------------------------------------------------- reloj */
 let antes = performance.now();
 function cuadro(ya) {
   requestAnimationFrame(cuadro); const dt = Math.min(0.25, Math.max(0, (ya - antes) / 1000)); antes = ya; if (!j || motor.perdido) return;
+  if (repite.calcula) return;                           // está rehaciendo un tramo de una repetición: queda la última imagen
   avanza(dt); motor.cuadro();
 }
 /** Todo lo de un cuadro menos dibujarlo. `dt`: segundos de reloj de pared. */
@@ -105,6 +123,7 @@ function avanza(dt) {
   const { P, op, campos, edificios, unidades, fx, marcas, entrada, seleccion } = j, sigue = !op || (hud.termino && op.modo !== 'prueba'), factor = sigue ? 1 : hud.factor, anda = dt * factor;   // detrás del cartel del final el campo sigue ardiendo
   if ((factor === 0) !== callado) { callado = factor === 0; sonido.pausa(callado); }
   j.acu += anda; let n = 0;
+  repite.apura(j);                                      // a ×4 y ×8, cinco pasos por cuadro no alcanzan
   if (j.acu >= DT) {
     const t0 = performance.now(); while (j.acu >= DT && n < PASOS) { P.paso(); j.acu -= DT; n++; } if (j.acu >= DT) j.acu = 0;
     const ms = (performance.now() - t0) / n; j.ms = j.ms ? j.ms + (ms - j.ms) * 0.05 : ms; hud.msNucleo = j.ms;
@@ -135,8 +154,9 @@ function voltean(P) {
 /* ---------------------------------------------------------------- arranque */
 hud.inicio();
 const lista = carga();
-lista.catch((e) => { cayo = true; console.error(e); hud.falla?.('No se pudo cargar el campo. Revisá la conexión y volvé a abrir la página.'); });
+lista.catch((e) => { cayo = true; console.error(e); hud.falla?.(NO_BAJO); });
 /** Para las pruebas y para mirar por dentro desde la consola. */
-window.arenero = { get j() { return j; }, get mapa() { return mapa; }, get terreno() { return terreno; }, get motor() { return motor; }, hud, sonido, TIPOS, get camara() { return camara; }, lista,
+window.arenero = { get j() { return j; }, get mapa() { return mapa; }, get terreno() { return terreno; }, get motor() { return motor; }, hud, sonido, TIPOS, get camara() { return camara; }, lista, surtido,
   /** Adelanta `seg` segundos sin dibujar, de a cuadros de `dt`. */
   corre(seg, dt = 1 / 30) { for (let k = Math.round(seg / dt); k > 0; k--) avanza(dt); antes = performance.now(); } };
+window.arenero.repite = repite;

@@ -1,20 +1,27 @@
 import * as THREE from 'three';
 import { COLORES } from './modelos.js';
+import { PRESTA } from '../facciones/index.js';
+import { insignias } from './etapas.js';
 
 /**
  * Mallas y pinturas de los edificios (las arma tools/edificios/convertir.mjs). Todos los edificios de todos los bandos van en una sola malla larga y todas las pinturas
  * en una sola textura de capas: así una base entera sale en un dibujo, y otro para la sombra. Cada edificio es un tramo del índice; qué tramos se dibujan lo decide edificios.js.
  *
  *   const M = await ModelosEdi.traer(['EFE', 'ASC'], alProgresar);  M.m.EFE_centro → { desde, n, grueso, caja, alto, fila, partes, bocas, retro }
+ * Los que una facción todavía no tiene se dibujan con los de PRESTA (con el color propio) y quedan anotados en `M.prestados`: { FCU_centro: 'EFE_centro' }. Mientras falten, baja un juego de más.
  */
+/** Los que cada facción hace a su manera; el pueblo, la obra, la grúa y los escombros son comunes. */
+const CAPA = { obra: 0, bandera: 11, zinc: 13, viga: 14, foco: 15, cano: 5, bando: 17 };   // el lugar en la hoja común de las pinturas que usa etapas.js: el orden de COMUN en tools/edificios/pintura.mjs
+export const PLANOS = ['centro', 'vivienda', 'huerta', 'deposito', 'cuartel', 'fabrica', 'arsenal', 'pista', 'nido', 'canon'];
 const PEDAZO = 256, COLUMNAS = 2, PARTES = 16;             // puntos por pintura; pinturas por fila de la hoja; partes móviles como mucho en un edificio
 const ARREGLOS = [Uint16Array, Int8Array, Uint16Array, Uint8Array, Uint16Array], POR = [3, 3, 2, 4, 1];
 /** De nadie: gris arena. Y el que juega contra su misma facción va en amarillo, como su tropa. */
 export const NADIE = 0xa39c8a, GEMELO = 0xffd23c;
 export const colorDe = (facs, b) => new THREE.Color(b > 1 ? NADIE : b === 1 && facs[0] === facs[1] ? GEMELO : COLORES[facs[b]] ?? 0xffffff);
 
+/** null: ese juego todavía no existe. */
 async function malla(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error('no se pudo bajar ' + url); const b = atob((await r.json()).gzip), z = new Uint8Array(b.length); for (let i = 0; i < z.length; i++) z[i] = b.charCodeAt(i);
+  const r = await fetch(url); if (r.status === 404) return null; if (!r.ok) throw new Error('no se pudo bajar ' + url); const b = atob((await r.json()).gzip), z = new Uint8Array(b.length); for (let i = 0; i < z.length; i++) z[i] = b.charCodeAt(i);
   const buf = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x3145474d) throw new Error('edificios dañados: ' + url);
   const n = dv.getUint32(4, true); return { J: JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), buf, desde: 8 + n };
 }
@@ -27,13 +34,15 @@ function apila(img, D, lado, c0, capas) {
 function textura(D, lado, capas, srgb) { const t = new THREE.DataArrayTexture(D, lado, lado, capas); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }
 
 export class ModelosEdi {
-  constructor() { this.facs = []; this.m = {}; }
+  constructor() { this.facs = []; this.m = {}; this.prestados = {}; this.crudo = {}; }
 
-  /** Baja lo común y lo de esas facciones. `alProgresar(0-1)`. */
-  static async traer(facs, alProgresar, { base = 'edificios/' } = {}) {
-    const M = new ModelosEdi(), juegos = ['comun', ...new Set(facs)]; M.facs = [...facs]; let k = 0; const uno = (v) => { alProgresar?.(++k / (juegos.length * 3)); return v; };
-    const L = await Promise.all(juegos.map(async (j) => { const [a, c, m] = await Promise.all([malla(`${base}${j}.json`).then(uno), imagen(`${base}${j}_c.webp`).then(uno), imagen(`${base}${j}_m.webp`).then(uno)]); return { j, ...a, c, m }; }));
-    let nv = 0, ni = 0, nf = 0, nc = 0; for (const l of L) { l.capa = nc; nc += l.J.capas; for (const m of Object.values(l.J.modelos)) { nv += m.v; ni += m.i; nf++; } }
+  /** Baja lo común y lo de esas facciones. `alProgresar(0-1)`. `ya`: otros ModelosEdi, para no bajar de nuevo lo que comparten; la malla y la hoja de capas se arman enteras igual, porque van juntas. */
+  static async traer(facs, alProgresar, { base = 'edificios/', ya = null } = {}) {
+    const M = new ModelosEdi(), juegos = ['comun', ...new Set(facs)]; M.facs = [...facs]; let k = 0; const uno = (v) => { alProgresar?.(Math.min(1, ++k / (juegos.length * 3))); return v; };
+    const junta = (l) => Promise.all(l.map(async (j) => (M.crudo[j] = ya?.crudo[j] ?? await (async () => { const [a, c, m] = await Promise.all([malla(`${base}${j}.json`).then(uno), ...['c', 'm'].map((q) => imagen(`${base}${j}_${q}.webp`).then(uno, (e) => e))]); if (a && !(c.width && m.width)) throw new Error('no se pudieron bajar las pinturas de ' + j); return a && { j, ...a, c, m }; })())));
+    await junta(juegos); const falta = juegos.slice(1).flatMap((f) => PLANOS.filter((p) => !M.crudo[f]?.J.modelos[p]).map((p) => [f, p])); if (falta.length && !M.crudo[PRESTA]) await junta([PRESTA]);
+    const L = [...juegos, ...(juegos.includes(PRESTA) || !falta.length ? [] : [PRESTA])].map((j) => M.crudo[j]).filter(Boolean).map((l) => ({ ...l })); if (!M.crudo.comun) throw new Error('no se pudieron bajar los edificios');
+    let nv = 0, ni = 0, nf = 0, nc = 0; for (const l of L) { l.capa = nc; nc += l.J.capas; for (const m of Object.values(l.J.modelos)) { nv += m.v; ni += m.i; nf++; } } const suyas = insignias(CAPA); for (const m of suyas) { nv += m.v; ni += m.i; nf++; }
     const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), U = new Float32Array(nv * 2), D = new Uint8Array(nv * 4), I = new Uint32Array(ni), F = new Float32Array(PARTES * 2 * nf * 4), comunes = L[0].J.capas; let v0 = 0, i0 = 0, fila = 0;
     for (const l of L) for (const [nombre, m] of Object.entries(l.J.modelos)) {
       const B = m.bloques.map((o, q) => { const T = ARREGLOS[q], n = POR[q] * (q === 4 ? m.i : m.v); return new T(l.buf.slice(l.desde + o, l.desde + o + n * T.BYTES_PER_ELEMENT)); }), corre = l.capa ? l.capa - comunes : 0;
@@ -43,6 +52,11 @@ export class ModelosEdi {
       const [a, b] = m.caja, r = Math.hypot(Math.max(-a[0], b[0]), Math.max(-a[2], b[2])); M.m[l.capa ? l.j + '_' + nombre : nombre] = { nombre, desde: i0, n: m.i, grueso: m.grueso, caja: m.caja, alto: b[1], medio: b[1] / 2, radio: Math.hypot(r, b[1] / 2), fila, partes: m.partes, bocas: m.bocas, retro: m.retro, eje: m.partes.find((q) => q.k === 1)?.p ?? null };
       v0 += m.v; i0 += m.i; fila++;
     }
+    for (const m of suyas) {
+      P.set(m.P, v0 * 3); N.set(m.N, v0 * 4); U.set(m.U, v0 * 2); D.set(m.D, v0 * 4); m.I.forEach((q, i) => { I[i0 + i] = q + v0; }); m.partes.forEach((q, i) => F.set([...q.p, q.k, q.eje ?? 1, q.v ?? 0, 0, 0], (fila * PARTES + i) * 8));
+      const [a, b] = m.caja, r = Math.hypot(Math.max(-a[0], b[0]), Math.max(-a[2], b[2])); M.m[m.nombre] = { nombre: m.nombre, desde: i0, n: m.i, grueso: m.i, caja: m.caja, alto: b[1], medio: b[1] / 2, radio: Math.hypot(r, b[1] / 2), fila, partes: m.partes, bocas: [], retro: 0, eje: null }; v0 += m.v; i0 += m.i; fila++;
+    }
+    for (const [f, p] of falta) { M.m[f + '_' + p] = M.m[PRESTA + '_' + p]; M.prestados[f + '_' + p] = PRESTA + '_' + p; }
     M.D = { P, N, U, D, I }; M.partes = new THREE.DataTexture(F, PARTES * 2, nf, THREE.RGBAFormat, THREE.FloatType); M.partes.needsUpdate = true; M.capas = nc;
     const C = new Uint8Array(PEDAZO * PEDAZO * 4 * nc), E = new Uint8Array((PEDAZO / 2) ** 2 * 4 * nc); for (const l of L) { apila(l.c, C, PEDAZO, l.capa, l.J.capas); apila(l.m, E, PEDAZO / 2, l.capa, l.J.capas); await new Promise((ok) => setTimeout(ok)); }
     M.color = textura(C, PEDAZO, nc, true); M.datos = textura(E, PEDAZO / 2, nc, false); return M;
@@ -53,7 +67,7 @@ export class ModelosEdi {
     const g = new THREE.BufferGeometry(), { P, N, U, D, I } = this.D; g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('aDato', new THREE.BufferAttribute(D, 4)); g.setIndex(new THREE.BufferAttribute(I, 1));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); return g;
   }
-  soltar() { this.color?.dispose(); this.datos?.dispose(); this.partes?.dispose(); this.m = {}; this.D = null; }
+  soltar() { this.color?.dispose(); this.datos?.dispose(); this.partes?.dispose(); this.m = {}; this.D = null; this.crudo = {}; }
 }
 
 /* ------------------------------------------------------------------ sombreador */

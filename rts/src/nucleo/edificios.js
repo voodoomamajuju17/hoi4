@@ -2,9 +2,10 @@
  * Edificios: dónde entran, cimientos, obra terminada y derrumbe. Un edificio es una unidad más (mismo `id`, mismos arreglos), quieto y con sus celdas cerradas al paso.
  * `P.ocupa` dice, celda por celda, qué edificio hay encima (-1, ninguno): la Huerta no cierra el paso pero también ocupa.
  */
-import { F, T, TIPOS, EDI, LADO, CELDA, ALCE, DEFENSAS, JUNTA } from './datos.js';
+import { F, T, TIPOS, EDI, LADO, CELDA, ALCE, DEFENSAS, JUNTA, CENTROS } from './datos.js';
 import { rehaceCampos, alTerminar, alCaer } from './obreros.js';
-import { alQuedarSin, poblacion } from './economia.js';
+import { alQuedarSin, poblacion, cuantosCentros } from './economia.js';
+import * as Cuentas from './cuentas.js';
 
 const DESNIVEL = 3.6;                        // metros entre la punta más alta y la más baja de lo que ocupa: con más, queda colgado
 const HUERTA = T.huerta, CENTRO = T.centro, PUEBLO = T.pueblo;
@@ -35,23 +36,30 @@ function alcance(P, b, x, z) {
 }
 /** Cuántas defensas tiene un bando al lado de ese pueblo; con -1, en la base. Las que están en obra cuentan. */
 export function guardias(P, b, pueblo = -1) { let n = 0; for (const e of P.edis[b]) if (F.def[P.tipo[e]] && P.tipo[e] !== PUEBLO && P.alLado[e] === pueblo) n++; return n; }
+/** Las defensas van sólo cerca de lo propio: ¿ésta queda a mano de un Centro o de un pueblo? */
+const cuidaAlgo = (a) => a.centro < DEFENSAS.lejosCasa || a.pueblo < DEFENSAS.lejosPueblo;
 /** A qué cuenta va una defensa puesta ahí: el pueblo, o -1 si es de la base. undefined si las dos están llenas. */
 function cuentaDe(P, b, x, z) {
-  const a = alcance(P, b, x, z), base = a.centro < Infinity && guardias(P, b) < DEFENSAS.casa, pueblo = a.pueblo < Infinity && guardias(P, b, a.cual) < DEFENSAS.pueblo;
+  const a = alcance(P, b, x, z), base = a.centro < DEFENSAS.lejosCasa && guardias(P, b) < DEFENSAS.casa, pueblo = a.pueblo < DEFENSAS.lejosPueblo && guardias(P, b, a.cual) < DEFENSAS.pueblo;
   return pueblo && (!base || a.pueblo < a.centro) ? a.cual : base ? -1 : undefined;
 }
 
+/** Un Depósito es para descargar: va cerca de un campo que tenga algo (`'sincampo'`) y a cierta distancia de otro propio (`'aparte'`). Si no, como tira y da refugio, serviría de torre barata. */
+function sirveDeposito(P, b, x, z) {
+  const h = (LADO.deposito * CELDA) / 2; if (!P.campos.some((c) => c.q > 0 && (c.huerta < 0 || P.bando[c.huerta] === b) && Cuentas.hypot(Math.max(0, Math.abs(c.x - x) - h), Math.max(0, Math.abs(c.z - z) - h)) < JUNTA.baja)) return 'sincampo';
+  return P.edis[b].some((e) => P.tipo[e] === T.deposito && Cuentas.cuad(P.x[e] - x) + Cuentas.cuad(P.z[e] - z) < Cuentas.cuad(JUNTA.aparte)) ? 'aparte' : '';
+}
 /** `''` si va, o por qué no. No cambia nada: se puede preguntar en cada cuadro. */
 export function cabe(P, b, tipo, x, z) {
   if (!seConstruye(tipo) || !Number.isFinite(x) || !Number.isFinite(z)) return 'nada'; ({ x, z } = ajusta(P, tipo, x, z));
-  const a = alcance(P, b, x, z); if (a.centro === Infinity && a.pueblo === Infinity) return 'lejos';
+  const a = alcance(P, b, x, z); if ((a.centro === Infinity && a.pueblo === Infinity) || (EDI[tipo].def && !cuidaAlgo(a))) return 'lejos'; if (tipo === 'centro' && cuantosCentros(P, b) >= CENTROS.tope) return 'maximo';
   const C = celdas(P, tipo, x, z), A = C && celdas(P, tipo, x, z, 1), M = P.mapa; if (!A) return 'terreno';
   let y0 = Infinity, y1 = -Infinity; for (const k of C) { if (M.paso[k] !== 0) return 'terreno'; const y = M.alto(P.nav.cx(k), P.nav.cz(k)); if (y < y0) y0 = y; if (y > y1) y1 = y; } if (y1 - y0 > DESNIVEL) return 'terreno';
   for (const k of A) if (P.ocupa[k] >= 0) return 'ocupado';              // siempre queda una celda libre entre uno y otro
   const h = (LADO[tipo] * CELDA) / 2;
   for (const c of P.campos) if (c.q > 0) { const p = Math.max(0, Math.abs(c.x - x) - h), q = Math.max(0, Math.abs(c.z - z) - h); if (p * p + q * q < c.r * c.r) return 'campo'; }
   for (let i = 0, o = 1 - b; i < P.cuantas[o]; i++) { const e = P.lista[o][i], r = F.radio[P.tipo[e]]; if (!P.fuera[e] && F.clase[P.tipo[e]] !== 2 && Math.abs(P.x[e] - x) < h + r && Math.abs(P.z[e] - z) < h + r) return 'ocupado'; }   // a la tropa propia se le pide que se corra; a la enemiga, no
-  if (EDI[tipo].def && cuentaDe(P, b, x, z) === undefined) return 'tope';
+  if (EDI[tipo].def && cuentaDe(P, b, x, z) === undefined) return 'tope'; if (tipo === 'deposito') { const no = sirveDeposito(P, b, x, z); if (no) return no; }
   return tipo !== 'huerta' && P.nav.tapa(C) ? 'tapa' : '';
 }
 
@@ -77,18 +85,18 @@ function corre(P, e) {
 /** El lugar libre más cercano a un punto, afuera de un edificio y a `r` metros de su pared. */
 export function afuera(P, e, x, z, c, r) {
   const N = P.nav, R = F.radio[P.tipo[e]] + r, X = P.x[e], Z = P.z[e], cx = Math.max(X - R, Math.min(X + R, x)), cz = Math.max(Z - R, Math.min(Z + R, z)); let m = null, md = Infinity;
-  for (const [a, b] of [[X - R, cz], [X + R, cz], [cx, Z - R], [cx, Z + R], [X - R, Z - R], [X + R, Z - R], [X - R, Z + R], [X + R, Z + R]]) { const k = N.celdaDe(a, b), d = (a - x) ** 2 + (b - z) ** 2; if (d < md && N.zona[c][k] === N.mayor[c]) { md = d; m = { x: a, z: b }; } }
+  for (const [a, b] of [[X - R, cz], [X + R, cz], [cx, Z - R], [cx, Z + R], [X - R, Z - R], [X + R, Z - R], [X - R, Z + R], [X + R, Z + R]]) { const k = N.celdaDe(a, b), d = Cuentas.cuad(a - x) + Cuentas.cuad(b - z); if (d < md && N.zona[c][k] === N.mayor[c]) { md = d; m = { x: a, z: b }; } }
   if (m) return m; const k = N.cercana(c, x, z, N.mayor[c]); return k < 0 ? { x, z } : { x: N.cx(k), z: N.cz(k) };
 }
 /** Sin gente terminada no hay edificio: acá empieza a servir. */
 export function termina(P, e, callado = false) {
   const t = P.tipo[e], b = P.bando[e], tipo = TIPOS[t]; P.obra[e] = 1; if (t === PUEBLO) return; if (!callado) { P.hechasEdi(b, tipo); P.avisa({ q: 'levantado', id: e, tipo, bando: b, x: P.x[e], z: P.z[e] }); }
-  if (t === HUERTA) { P.campos.push({ x: P.x[e], z: P.z[e], k: 'c', q: 1e9, max: 1e9, lug: JUNTA.huerta, r: F.radio[t], clase: 'trigal', sitio: 'huerta', rinde: JUNTA.rindeHuerta, g: 0, de: b, baja: [-1, -1], huerta: e, mal: [0, 0], quien: [], lugar: [null, null], dicho: 0 }); }
+  if (t === HUERTA) { P.campos.push({ x: P.x[e], z: P.z[e], k: 'c', q: JUNTA.siembra, max: JUNTA.siembra, seca: 0, lug: JUNTA.huerta, r: F.radio[t], clase: 'trigal', sitio: 'huerta', rinde: JUNTA.rindeHuerta, g: 0, de: b, baja: [-1, -1], huerta: e, mal: [0, 0], quien: [], lugar: [null, null], dicho: 0 }); }
   if (t === HUERTA || t === CENTRO || t === T.deposito) rehaceCampos(P); if (t === CENTRO && !P.reune[e]) P.reune[e] = trigalDe(P, e); alTerminar(P, e); poblacion(P);
 }
 /** El punto de reunión con el que nace un Centro: el trigal más cercano de los que descargan en él. */
 function trigalDe(P, e) {
-  let m = -1, md = Infinity; for (let j = 0; j < P.campos.length; j++) { const c = P.campos[j]; if (c.k !== 'c' || c.q <= 0 || c.huerta >= 0 || c.baja[P.bando[e]] !== e) continue; const d = (c.x - P.x[e]) ** 2 + (c.z - P.z[e]) ** 2; if (d < md) { md = d; m = j; } }
+  let m = -1, md = Infinity; for (let j = 0; j < P.campos.length; j++) { const c = P.campos[j]; if (c.k !== 'c' || c.q <= 0 || c.huerta >= 0 || c.baja[P.bando[e]] !== e) continue; const d = Cuentas.cuad(c.x - P.x[e]) + Cuentas.cuad(c.z - P.z[e]); if (d < md) { md = d; m = j; } }
   return m < 0 ? null : { x: P.campos[m].x, z: P.campos[m].z, campo: m };
 }
 /** Se vino abajo (o lo desarmaron). Devuelve las celdas, larga a la gente y se lleva lo que tenía en la cola. */

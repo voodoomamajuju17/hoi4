@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { makeNoise, clamp01, lerp, smooth } from '../../../shooter/src/battle/noise.js';
 import { materialPlantas, trigo } from './campo/plantas.js';
 import { enTrigal, NUBES } from './campo/suelo.js';
+import { LADO, CELDA } from '../nucleo/datos.js';
 
 /**
  * Lo que se junta: trigales, fierros, vetas de litio y ruinas, que se gastan a la vista con `P.campos[j].q`.
@@ -9,9 +10,35 @@ import { enTrigal, NUBES } from './campo/suelo.js';
  * Un dibujo por clase. El trigal son matas sueltas y se siega por franjas, desde el lado de la base. Las otras tres son un montón entero hecho de piezas,
  * repetido en cada lugar: cada pieza sabe con cuánto queda (`aU`: arriba de esto está entera, abajo de esto ya no está) y el sombreador la achica hasta su pie.
  * Así gastarse no mueve memoria: es un número por campo. El suelo de abajo (rastrojo, tierra removida, sal) lo pinta campo/suelo.js y es lo que queda.
- * La Huerta de un edificio la dibuja vista/edificios.js.
+ * La Huerta la dibuja vista/edificios.js, entera y con otra forma en cada facción. Acá se le pone encima lo ya cosechado: un manto de tierra removida que avanza de punta a punta con lo que se saca y se va de golpe cuando se resiembra. Lo alto (molinos, invernaderos, la gente) asoma por arriba.
  */
-const M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), EU = new THREE.Euler(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3(), CO = new THREE.Color();
+const M4 = new THREE.Matrix4(), CIZALLA = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), EU = new THREE.Euler(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3(), CO = new THREE.Color();
+const PAREJO = [1.25, 0, 0, 99], HONDO = 1.4, medidas = new WeakMap();
+/**
+ * Cómo tiene que ser el manto para tapar los cultivos de una Huerta, leído de su malla: [alto en el medio, cuánto sube por metro hacia +x, hacia +z, radio si es redonda]. Cada facción la hace a su manera: parejas, en terrazas, redondas.
+ * Se mira desde arriba en una grilla de medio metro. Lo que pasa de `TOPE` (molinos, copas, techos) no es cultivo y queda asomando.
+ */
+export function medida(modelos, fac) {
+  const m = modelos?.m?.[fac + '_huerta'], D = modelos?.D; if (!m || !D) return PAREJO; let c = medidas.get(m); if (c) return c;
+  const n = 21, p = 0.5, TOPE = 2.75, alto = new Float32Array(n * n).fill(-1), en = (v) => (v + ((n - 1) * p) / 2) / p, X = [0, 0, 0], Y = [0, 0, 0], Z = [0, 0, 0];
+  for (let t = m.desde; t < m.desde + m.n; t += 3) {
+    let fija = true; for (let k = 0; k < 3; k++) { const v = D.I[t + k]; fija &&= D.D[v * 4 + 2] === 0; X[k] = en(D.P[v * 3]); Y[k] = D.P[v * 3 + 1]; Z[k] = en(D.P[v * 3 + 2]); } if (!fija) continue;
+    const d = (Z[1] - Z[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Z[0] - Z[2]); if (Math.abs(d) < 1e-5) continue;
+    for (let j = Math.max(0, Math.ceil(Math.min(...Z))); j <= Math.min(n - 1, Math.floor(Math.max(...Z))); j++) for (let i = Math.max(0, Math.ceil(Math.min(...X))); i <= Math.min(n - 1, Math.floor(Math.max(...X))); i++) {
+      const a = ((Z[1] - Z[2]) * (i - X[2]) + (X[2] - X[1]) * (j - Z[2])) / d, b = ((Z[2] - Z[0]) * (i - X[2]) + (X[0] - X[2]) * (j - Z[2])) / d; if (a < -0.01 || b < -0.01 || a + b > 1.01) continue; const y = a * Y[0] + b * Y[1] + (1 - a - b) * Y[2]; if (y > alto[j * n + i]) alto[j * n + i] = y;
+    }
+  }
+  // lo que asoma del suelo de la Huerta es cultivo o cantero; el plano que mejor lo sigue, y después se lo sube hasta que tape a casi todos
+  let R = 99; const L = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const y = alto[j * n + i], x = (i - (n - 1) / 2) * p, z = (j - (n - 1) / 2) * p; if (y < -0.5) R = Math.min(R, Math.hypot(x, z) - 0.3); else if (y > 0.35 && y < TOPE) L.push([x, z, y]); }
+  if (L.length < 40) { medidas.set(m, (c = [...PAREJO.slice(0, 3), R])); return c; }
+  let ax = 0, az = 0, S = []; for (let v = 0, Q = L; v < 3; v++) {        // tres vueltas: en cada una se dejan afuera las bombas y los tanques que asoman por arriba del plano
+    const M = [0, 0, 0, 0, 0, 0, 0, 0, 0]; for (const [x, z, y] of Q) { M[0]++; M[1] += x; M[2] += z; M[3] += y; M[4] += x * x; M[5] += z * z; M[6] += x * z; M[7] += x * y; M[8] += z * y; }
+    const N = M[0], mx = M[1] / N, mz = M[2] / N, my = M[3] / N, xx = M[4] / N - mx * mx, zz = M[5] / N - mz * mz, xz = M[6] / N - mx * mz, xy = M[7] / N - mx * my, zy = M[8] / N - mz * my, det = xx * zz - xz * xz || 1; ax = (xy * zz - zy * xz) / det; az = (zy * xx - xy * xz) / det;
+    if (Math.abs(ax) < 0.07) ax = 0; if (Math.abs(az) < 0.09) az = 0; const de = ([x, z, y]) => y - ax * x - az * z; S = Q.map(de).sort((a, b) => a - b); const tope = S[S.length >> 1] + 0.62; Q = Q.filter((q) => de(q) < tope); S = S.filter((y) => y < tope);
+  }
+  medidas.set(m, (c = [Math.min(2.6, Math.max(0.8, S[Math.floor(S.length * 0.96)] + 0.24)), ax, az, R])); return c;
+}
+const HUERTAS = 64, BORDE = 0.5, TIERRA = new THREE.Color(0x4f3a28), RASTROJO = new THREE.Color(0x8a7448);   // cuántas se dibujan · lo que el manto deja libre contra el cerco, en metros · color de lo cosechado, y de la que se quedó sin chatarra para sembrar
 const PASO = 1.42;                                      // metros entre mata y mata de trigo
 
 /** Un montón hecho de piezas. El frente (de donde se empieza a sacar) mira a +z y queda despejado a 4 o 5 m del centro: ahí se paran los obreros (`puestos`, en nucleo/obreros.js). */
@@ -149,11 +176,22 @@ function sombra() {
   const m = new THREE.MeshDepthMaterial({ colorWrite: false, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + PIDE).replace('#include <begin_vertex>', '#include <begin_vertex>' + GASTA); }; m.customProgramCacheKey = () => 'rts-campo-sombra'; return m;
 }
+/** El manto: deja ver los surcos de abajo, y se cierra donde la tierra quedó más suelta. */
+function manto(U) {
+  const m = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.74, depthWrite: false });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 aForma; varying vec3 vQ, vL; ${NUBES}`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = vec3( position.x * aForma.x - aForma.y * .5, position.z * aForma.y, aForma.z ); vQ = ( instanceMatrix * vec4( position, 1. ) ).xyz; vNube = nube( instanceMatrix[ 3 ].xz );');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ, vL; varying float vNube; uniform sampler2D tDetalle;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nif ( length( vL.xy ) > vL.z ) discard;\n{ float a = texture2D( tDetalle, vQ.xz / 5.3 ).g, b = texture2D( tDetalle, vQ.zx / 1.7 ).g; diffuseColor.rgb *= .55 + a * .5 + b * .4; diffuseColor.a *= smoothstep( .1, .75, a * .5 + b * .5 + .22 ); }').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= vNube;');
+  };
+  m.customProgramCacheKey = () => 'rts-campo-manto'; return m;
+}
 const gris = () => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.needsUpdate = true; return t; };
 
 export class Campos {
-  constructor(motor, P, mapa) {
-    this.motor = motor; this.P = P; this.mapa = mapa; const g = (this.grupo = new THREE.Group()); g.name = 'campos'; motor.escena.add(g);
+  /** `modelos`: las mallas de los edificios, para que lo cosechado de cada Huerta tenga su forma. Sin ellas va parejo. */
+  constructor(motor, P, mapa, { modelos = null } = {}) {
+    this.modelos = modelos; this.motor = motor; this.P = P; this.mapa = mapa; const g = (this.grupo = new THREE.Group()); g.name = 'campos'; motor.escena.add(g);
     // las texturas las hace el Terreno; si no hay (una vidriera), sirve un gris parejo
     const U = { uT: motor.U.uT ?? { value: 0 }, tDetalle: motor.U.tDetalle ?? { value: gris() }, tNubes: motor.U.tNubes ?? { value: gris() } }, C = P?.campos?.length ? P.campos : mapa.campos ?? [];
     // sólo los del mapa: los que agregan las Huertas no son de acá, y los índices no cambian nunca
@@ -161,6 +199,21 @@ export class Campos {
     this.clases = [];
     const L = this.lista.filter((c) => c.clase === 'trigal'); if (L.length) this._trigales(L, U);
     for (const [clase, forma, R] of [['fierros', fierros, 8], ['veta', veta, 6.5], ['ruinas', ruinas, 7]]) { const L = this.lista.filter((c) => c.clase === clase); if (L.length) this._montones(clase, forma(), R, L, U); }
+    const caja = new THREE.BoxGeometry(1, 1, 1); caja.translate(0.5, 0.5, 0); caja.setAttribute('aForma', new THREE.InstancedBufferAttribute(new Float32Array(HUERTAS * 3), 3).setUsage(THREE.DynamicDrawUsage)); const M = (this.manto = new THREE.InstancedMesh(caja, manto(U), HUERTAS)); M.name = 'campo-huertas'; M.count = 0; M.visible = M.frustumCulled = M.matrixAutoUpdate = false; M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.setColorAt(0, TIERRA); g.add(M); this.pisos = new Map(); this.claveH = null;
+  }
+
+  /** Cómo está apoyada una Huerta: la misma cuenta que hace vista/edificios.js, que la acuesta sobre la pendiente. */
+  _piso(c) {
+    let p = this.pisos.get(c.huerta); if (p && p.x === c.x && p.z === c.z) return p; const H = this.mapa.alto, m = (LADO.huerta * CELDA) / 2, d = m * 0.7, { x, z } = c, y = H(x, z), sx = (H(x + d, z) - H(x - d, z)) / (2 * d), sz = (H(x, z + d) - H(x, z - d)) / (2 * d); let e = 0;
+    for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) e = Math.max(e, H(x + a * d, z + b * d) - y - sx * a * d - sz * b * d); p = { x, z, y: y + e * 0.5 + 0.02, q: new THREE.Quaternion().setFromEuler(EU.set(-Math.atan(sz), 0, Math.atan(sx))), l: 2 * (m - BORDE), a: medida(this.modelos, this.P.bandos?.[this.P.bando[c.huerta]]?.fac) }; this.pisos.set(c.huerta, p); return p;
+  }
+  /** Lo cosechado de cada Huerta que se ve, en cuarenta escalones. */
+  _huertas(ve) {
+    const C = this.P?.campos ?? [], M = this.manto; let clave = 0, n = 0; const V = [];
+    for (let j = this.lista.length; j < C.length && n < HUERTAS; j++) { const c = C[j]; if (!(c.huerta >= 0)) continue; const k = c.seca ? 41 : Math.floor(40 * (1 - c.q / c.max) + 1e-6); if (k < 1 || !ve(c.x, c.z, 12)) continue; clave = (Math.imul(clave, 1009) + c.huerta * 64 + k) | 0; V.push([c, k]); n++; }
+    if (clave === this.claveH) return; this.claveH = clave;
+    V.forEach(([c, k], i) => { const p = this._piso(c), [h, ax, az, R] = p.a, w = (p.l * Math.min(k, 40)) / 40, x0 = -p.l / 2; M4.makeRotationFromQuaternion(p.q).setPosition(p.x, p.y, p.z).multiply(CIZALLA.set(w, 0, 0, x0, ax * w, h + HONDO, az * p.l, ax * x0 - HONDO, 0, 0, p.l, 0, 0, 0, 0, 1)).toArray(M.instanceMatrix.array, i * 16); M.geometry.attributes.aForma.setXYZ(i, w, p.l, R); M.setColorAt(i, k > 40 ? RASTROJO : TIERRA); });
+    M.count = n; M.visible = n > 0; if (n) M.instanceMatrix.needsUpdate = M.instanceColor.needsUpdate = M.geometry.attributes.aForma.needsUpdate = true;
   }
 
   _trigales(L, U) {
@@ -190,10 +243,9 @@ export class Campos {
   /** Una vez por cuadro, después de mover la cámara. Sólo toca memoria cuando algo entra en la pantalla, sale o baja un escalón. */
   actualiza() {
     const q = this.motor.esquinas(); let cx = 0, cz = 0; for (const p of q) { cx += p.x / 4; cz += p.z / 4; }
-    for (const c of this.lista) {
-      c.f = clamp01(c.c.q / c.max); let ve = true; const M = c.r + 12;                                      // el margen, por las sombras que entran de afuera
-      for (let i = 0; i < 4 && ve; i++) { const a = q[i], b = q[(i + 1) % 4], nx = b.z - a.z, nz = a.x - b.x, l = Math.hypot(nx, nz) || 1, s = nx * (cx - a.x) + nz * (cz - a.z) < 0 ? -1 : 1; ve = ((c.x - a.x) * nx + (c.z - a.z) * nz) * s > -M * l; } c.ve = ve;
-    }
+    const ve = (x, z, M) => { for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], nx = b.z - a.z, nz = a.x - b.x, l = Math.hypot(nx, nz) || 1, s = nx * (cx - a.x) + nz * (cz - a.z) < 0 ? -1 : 1; if (((x - a.x) * nx + (z - a.z) * nz) * s <= -M * l) return false; } return true; };
+    for (const c of this.lista) { c.f = clamp01(c.c.q / c.max); c.ve = ve(c.x, c.z, c.r + 12); }              // el margen, por las sombras que entran de afuera
+    this._huertas(ve);
     for (const k of this.clases) {
       let clave = 0; for (const c of k.L) clave = (Math.imul(clave, 1009) + (c.ve ? 1 + k.escalon(c) : 0)) | 0; if (clave === k.clave) continue; k.clave = clave;
       k.V.length = 0; for (const c of k.L) if (c.ve) k.V.push(c); const n = k.V.length ? k.llena(k.V) : 0; k.m.count = n; k.m.visible = n > 0;
@@ -201,5 +253,5 @@ export class Campos {
     }
   }
 
-  suelta() { this.motor.escena.remove(this.grupo); for (const { m } of this.clases) { m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); m.dispose(); } this._sombra?.dispose(); this.clases.length = 0; this.lista.length = 0; }
+  suelta() { this.motor.escena.remove(this.grupo); for (const { m } of this.clases) { m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); m.dispose(); } this._sombra?.dispose(); this.manto.geometry.dispose(); this.manto.material.dispose(); this.manto.dispose(); this.clases.length = 0; this.lista.length = 0; }
 }

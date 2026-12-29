@@ -1,5 +1,6 @@
 import { makeNoise, clamp01, lerp, smooth } from '../../../shooter/src/battle/noise.js';
 import { CAMPOS, JUNTA } from './tablas.js';
+import * as Cuentas from './cuentas.js';
 
 /**
  * El campo de batalla. Puro: sin three, sin DOM, y repite igual con la misma semilla.
@@ -13,7 +14,7 @@ import { CAMPOS, JUNTA } from './tablas.js';
 const E = 1.5;                                          // cuánto se estira la Estepa del shooter
 const MEDIO = 315, BORDE = 435;                         // lo que se juega y lo que se dibuja
 const CELDA = 3, FINO = 1.5, GRUESO = 6;                // celda de paso, grilla de alturas de adentro y de afuera
-const TAN_AUTO = Math.tan((27 * Math.PI) / 180), TAN_PIE = Math.tan((50 * Math.PI) / 180);
+const TAN_AUTO = Cuentas.tan((27 * Math.PI) / 180), TAN_PIE = Cuentas.tan((50 * Math.PI) / 180);
 
 const VADO = -240, NIVEL = 240;                         // z de los pasos francos del arroyo y del terraplén
 const FIN_ARROYO = -164, FIN_VIA = 166;                 // hasta dónde llegan: de ahí para el medio, salar y estación
@@ -21,27 +22,27 @@ const BASE = { x: 240, y: 7.6 };
 /** Los pueblos, del lado de la derecha; `y`: a qué altura queda su llano. Cada centro cae en un cruce de la grilla, como pide un edificio de lado par. */
 const LADO = { x: 147, z: 117, y: 7.2 }, NORTE = { x: 0, z: -123, y: 4.7 }, SUR = { x: 0, z: 129, y: 5.9 }, RUINAS = { x: 0, z: 0, y: 5.6 };
 const PUEBLOS = [LADO, NORTE, SUR, RUINAS], LLANO = 47;  // metros sin nada alrededor de un pueblo
-/** Dónde se junta, con las distancias del simulador (`lugar`, en plan/simulador/pelea.mjs), y cuánto ocupa cada cosa. Lo del pueblo de al lado se mide mirando hacia su base. */
+/** Dónde se junta y cuánto ocupa cada cosa; cuánto tiene y cuántos obreros entran, en tablas.js. Lo del pueblo de al lado se mide mirando hacia su base. */
 const RADIO = { trigal: 9, fierros: 8, chica: 5, veta: 6.5, ruinas: 7 };
-const EN_CASA = [[-6, 32, 'c', CAMPOS.trigal, JUNTA.campo, RADIO.trigal, 'trigal'], [-4, -33, 'h', CAMPOS.fierros, JUNTA.fierros, RADIO.fierros, 'fierros'], [-36, 6, 'l', CAMPOS.litio, JUNTA.chico, RADIO.chica, 'veta']];
-const AL_LADO = [[30, 24, 'c', CAMPOS.trigal2, JUNTA.campo, RADIO.trigal, 'trigal'], [34, -24, 'h', CAMPOS.fierros2, JUNTA.campo, RADIO.fierros, 'fierros']];
+const EN_CASA = [[-6, 34, 'c', CAMPOS.trigal, JUNTA.campo, RADIO.trigal, 'trigal'], [-4, -33, 'h', CAMPOS.fierros, JUNTA.fierros, RADIO.fierros, 'fierros'], [-36, 6, 'l', CAMPOS.litio, JUNTA.chico, RADIO.chica, 'veta']];
+const AL_LADO = [[30, 24, 'c', CAMPOS.trigal2, JUNTA.afuera, RADIO.trigal, 'trigal'], [34, -24, 'h', CAMPOS.fierros2, JUNTA.afuera, RADIO.fierros, 'fierros']];
 
-const gauss = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r));
-const cauceX = (z) => 19 * Math.sin(z * 0.021 + 0.9) + 8 * Math.sin(z * 0.047 + 2);
-const cauceD = (z) => 19 * 0.021 * Math.cos(z * 0.021 + 0.9) + 8 * 0.047 * Math.cos(z * 0.047 + 2);
-const viaX = (z) => 15 * Math.sin((z - 60) * 0.0088) - 3;
-const viaD = (z) => 15 * 0.0088 * Math.cos((z - 60) * 0.0088);
+const gauss = (x, z, cx, cz, r) => Cuentas.exp(-(Cuentas.cuad(x - cx) + Cuentas.cuad(z - cz)) / (r * r));
+const cauceX = (z) => 19 * Cuentas.sin(z * 0.021 + 0.9) + 8 * Cuentas.sin(z * 0.047 + 2);
+const cauceD = (z) => 19 * 0.021 * Cuentas.cos(z * 0.021 + 0.9) + 8 * 0.047 * Cuentas.cos(z * 0.047 + 2);
+const viaX = (z) => 15 * Cuentas.sin((z - 60) * 0.0088) - 3;
+const viaD = (z) => 15 * 0.0088 * Cuentas.cos((z - 60) * 0.0088);
 /** 1 en el eje de un paso franco, 0 lejos. */
 const franco = (z, c) => 1 - smooth(15, 29, Math.abs(z - c));
 /** Metros hasta el pueblo más cercano. */
-const aPueblo = (x, z) => { let m = 1e9; for (const p of PUEBLOS) m = Math.min(m, Math.hypot(Math.abs(x) - p.x, z - p.z)); return m; };
+const aPueblo = (x, z) => { let m = 1e9; for (const p of PUEBLOS) m = Math.min(m, Cuentas.hypot(Math.abs(x) - p.x, z - p.z)); return m; };
 
 /** Distancia a una línea quebrada. */
 function aLinea(P, x, z) {
   let m = 1e9;
   for (let k = 1; k < P.length; k++) {
     const a = P[k - 1], b = P[k], dx = b.x - a.x, dz = b.z - a.z, t = clamp01(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1));
-    m = Math.min(m, (x - a.x - dx * t) ** 2 + (z - a.z - dz * t) ** 2);
+    m = Math.min(m, Cuentas.cuad(x - a.x - dx * t) + Cuentas.cuad(z - a.z - dz * t));
   }
   return Math.sqrt(m);
 }
@@ -49,7 +50,7 @@ function aLinea(P, x, z) {
 function curva(P, N, vaiven = 1.6, paso = 4) {
   const out = [], p = (i) => P[Math.max(0, Math.min(P.length - 1, i))];
   for (let i = 0; i < P.length - 1; i++) {
-    const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)], n = Math.max(2, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / paso));
+    const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)], n = Math.max(2, Math.round(Cuentas.hypot(c[0] - b[0], c[1] - b[1]) / paso));
     for (let k = 0; k < n + (i === P.length - 2 ? 1 : 0); k++) {
       const t = k / n, f = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t);
       const x = f(0), z = f(1);
@@ -59,7 +60,7 @@ function curva(P, N, vaiven = 1.6, paso = 4) {
   return out;
 }
 /** Coordenadas locales de un rectángulo { x, z, giro }: ancho sobre la primera, largo sobre la segunda. */
-export const enRecto = (r, x, z) => { const dx = x - r.x, dz = z - r.z, c = Math.cos(r.giro), s = Math.sin(r.giro); return [dx * c - dz * s, dx * s + dz * c]; };
+export const enRecto = (r, x, z) => { const dx = x - r.x, dz = z - r.z, c = Cuentas.cos(r.giro), s = Cuentas.sin(r.giro); return [dx * c - dz * s, dx * s + dz * c]; };
 /** Cuánto falta para llegar al borde de un rectángulo (negativo adentro). */
 export const aRecto = (r, x, z) => { const [u, v] = enRecto(r, x, z); return Math.max(Math.abs(u) - r.ancho / 2, Math.abs(v) - r.largo / 2); };
 
@@ -76,19 +77,19 @@ export function estepa(semilla = 1) {
     for (const s of [-1, 1]) h += 8.5 * gauss(x, z, s * 104, -166, 33) + 7 * gauss(x, z, s * 98, 178, 30);
     const b = Math.max(Math.abs(x), Math.abs(z)); h += (4 + N.fbm(u * 0.012, v * 0.012, 2) * 9) * smooth(MEDIO + 8, BORDE, b);
     // el llano de cada pueblo y las mesetas de las bases: apenas ondulado, para que cualquier edificio apoye
-    for (const p of PUEBLOS) { const q = Math.hypot(Math.abs(x) - p.x, z - p.z); if (q < 78) h = lerp(p.y + (h - p.y) * 0.05, h, smooth(LLANO + 1, 78, q)); }
-    const q = Math.hypot(Math.max(0, Math.abs(Math.abs(x) - BASE.x) - 14), Math.max(0, Math.abs(z) - 22));
+    for (const p of PUEBLOS) { const q = Cuentas.hypot(Math.abs(x) - p.x, z - p.z); if (q < 78) h = lerp(p.y + (h - p.y) * 0.05, h, smooth(LLANO + 1, 78, q)); }
+    const q = Cuentas.hypot(Math.max(0, Math.abs(Math.abs(x) - BASE.x) - 14), Math.max(0, Math.abs(z) - 22));
     return lerp(BASE.y, h, smooth(50, 98, q));
   };
   const relieve = (x, z) => {
     let h = llano(x, z);
     if (z < FIN_ARROYO && Math.abs(x) < 80) {           // arroyo seco: lecho de grava y barrancas
-      const d = Math.abs(x - cauceX(z)) / Math.hypot(1, cauceD(z)), marco = smooth(-MEDIO + 14, -MEDIO - 8, z), v = Math.max(franco(z, VADO), marco * 0.6), hondo = (3.3 - 1.2 * marco) * smooth(FIN_ARROYO, -190, z);
+      const d = Math.abs(x - cauceX(z)) / Cuentas.hypot(1, cauceD(z)), marco = smooth(-MEDIO + 14, -MEDIO - 8, z), v = Math.max(franco(z, VADO), marco * 0.6), hondo = (3.3 - 1.2 * marco) * smooth(FIN_ARROYO, -190, z);
       const lecho = 5.2 + N.n2(x * 0.03, z * 0.05) * 2.2, k = clamp01((d - lecho) / lerp(4.6 + N.n2(x * 0.06 + 3, z * 0.06) * 2, 22, v));
       h -= hondo * (1 - (0.35 * k + 0.65 * k * k * (3 - 2 * k)));
     }
     if (z > FIN_VIA - 6 && Math.abs(x) < 80) {          // terraplén: lomo parejo con la vía arriba
-      const d = Math.abs(x - viaX(z)) / Math.hypot(1, viaD(z)), v = Math.max(franco(z, NIVEL), smooth(MEDIO - 14, MEDIO + 8, z) * 0.35), cima = llano(viaX(z), z) + 2.7 * smooth(FIN_VIA, 190, z), k = clamp01((d - 3.3) / lerp(4.2, 24, v));
+      const d = Math.abs(x - viaX(z)) / Cuentas.hypot(1, viaD(z)), v = Math.max(franco(z, NIVEL), smooth(MEDIO - 14, MEDIO + 8, z) * 0.35), cima = llano(viaX(z), z) + 2.7 * smooth(FIN_VIA, 190, z), k = clamp01((d - 3.3) / lerp(4.2, 24, v));
       h = lerp(cima, h, 0.35 * k + 0.65 * k * k * (3 - 2 * k));
     }
     return h;
@@ -111,7 +112,7 @@ export function estepa(semilla = 1) {
   }
   const alto = (x, z) => (x >= -MEDIO && x <= MEDIO && z >= -MEDIO && z <= MEDIO ? leer(HF, nf, FINO, MEDIO, x, z) : x >= -BORDE && x <= BORDE && z >= -BORDE && z <= BORDE ? leer(HG, ng, GRUESO, BORDE, x, z) : relieve(x, z));
   /** Tangente de la pendiente. */
-  const pendiente = (x, z, e = 1.5) => Math.hypot(alto(x + e, z) - alto(x - e, z), alto(x, z + e) - alto(x, z - e)) / (2 * e);
+  const pendiente = (x, z, e = 1.5) => Cuentas.hypot(alto(x + e, z) - alto(x - e, z), alto(x, z + e) - alto(x, z - e)) / (2 * e);
 
   /* ---------------------------------------------------- caminos y lo que se construyó */
 
@@ -140,7 +141,7 @@ export function estepa(semilla = 1) {
     C(33, 176, 0.06, 'estacion', 8, 15, 7), C(-31, 176, 0.04, 'cobertizo', 6, 10, 3.6),
   ];
   for (const [z, tipo] of [[180, 'locomotora'], [194, 'vagon'], [207.5, 'tolva'], [270, 'cisterna'], [283.5, 'vagon'], [304, 'tolva']]) {
-    const e = tipo === 'locomotora' ? 14 : 12.4; casas.push(C(viaX(z), z, Math.atan(viaD(z)), tipo, 3.1, e, 3.9));
+    const e = tipo === 'locomotora' ? 14 : 12.4; casas.push(C(viaX(z), z, Cuentas.atan(viaD(z)), tipo, 3.1, e, 3.9));
   }
   const vias = []; for (let z = FIN_VIA; z <= BORDE; z += 5) vias.push({ x: viaX(z), z });
   const arroyo = []; for (let z = -BORDE; z <= FIN_ARROYO; z += 5) arroyo.push({ x: cauceX(z), z });
@@ -154,14 +155,14 @@ export function estepa(semilla = 1) {
 
   const campos = [], junta = (x, z, [, , k, q, lug, r, clase], sitio) => campos.push({ x, z, k, q, lug, r, clase, sitio });
   for (const s of [-1, 1]) for (const f of EN_CASA) junta(s * (BASE.x + f[0]), f[1], f, `casa${s > 0 ? 1 : 0}`);
-  { const d = Math.hypot(BASE.x - LADO.x, LADO.z), ux = (BASE.x - LADO.x) / d, uz = -LADO.z / d; for (const s of [-1, 1]) for (const f of AL_LADO) junta(s * (LADO.x + ux * f[0] + uz * f[1]), LADO.z + uz * f[0] - ux * f[1], f, `lado${s > 0 ? 1 : 0}`); }
+  { const d = Cuentas.hypot(BASE.x - LADO.x, LADO.z), ux = (BASE.x - LADO.x) / d, uz = -LADO.z / d; for (const s of [-1, 1]) for (const f of AL_LADO) junta(s * (LADO.x + ux * f[0] + uz * f[1]), LADO.z + uz * f[0] - ux * f[1], f, `lado${s > 0 ? 1 : 0}`); }
   for (const [p, hacia, k, q, r, clase, sitio] of [[NORTE, 26, 'l', CAMPOS.vetas, RADIO.veta, 'veta', 'norte'], [SUR, -26, 'l', CAMPOS.vetas, RADIO.veta, 'veta', 'sur'], [RUINAS, -26, 'h', CAMPOS.ruinas, RADIO.ruinas, 'ruinas', 'ruinas']])
-    for (const s of [-1, 1]) junta(s * 14, p.z + hacia, [0, 0, k, q / 2, 3, r, clase], sitio);
+    for (const s of [-1, 1]) junta(s * 14, p.z + hacia, [0, 0, k, q / 2, JUNTA.medio, r, clase], sitio);
   const pueblos = [{ x: -LADO.x, z: LADO.z, da: 'c', n: 'La granja' }, { x: LADO.x, z: LADO.z, da: 'c', n: 'El puesto' }, { x: NORTE.x, z: NORTE.z, da: 'l', n: 'El salar' }, { x: SUR.x, z: SUR.z, da: 'l', n: 'La estación' }, { x: RUINAS.x, z: RUINAS.z, da: 'h', n: 'Las ruinas' }];
 
   /* ------------------------------------------------------------- monte, piedras y rollos */
 
-  const enBase = (x, z) => Math.hypot(Math.abs(x) - BASE.x, z / 1.15);
+  const enBase = (x, z) => Cuentas.hypot(Math.abs(x) - BASE.x, z / 1.15);
   const aCasa = (x, z) => { let m = 1e9; for (const c of casas) m = Math.min(m, aRecto(c, x, z)); return m; };
   const aTrigo = (x, z) => { let m = 1e9; for (const c of trigo) m = Math.min(m, aRecto(c, x, z)); return m; };
   const aCauce = (x, z) => (z < FIN_ARROYO + 4 ? Math.abs(x - cauceX(z)) : 1e9), aVia = (x, z) => (z > FIN_VIA - 5 ? Math.abs(x - viaX(z)) : 1e9);
@@ -171,11 +172,11 @@ export function estepa(semilla = 1) {
   const arboles = [], montes = [];
   const planta = (x, z, tipo, monte) => arboles.push({ x, z, tipo, esc: entre(0.82, 1.24), giro: rnd() * 6.283, tono: clamp01(0.5 + N.fbm(x * 0.021 + 31, z * 0.021, 2) * 1.1 + (rnd() - 0.5) * 0.75), monte });
   const cubos = new Map(), cubo = (x, z) => Math.floor(x / 6) * 4096 + Math.floor(z / 6);
-  const solo = (x, z, d) => { const I = Math.floor(x / 6), J = Math.floor(z / 6); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const t of cubos.get((I + a) * 4096 + J + b) ?? []) if (Math.hypot(t.x - x, t.z - z) < d) return false; return true; };
+  const solo = (x, z, d) => { const I = Math.floor(x / 6), J = Math.floor(z / 6); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const t of cubos.get((I + a) * 4096 + J + b) ?? []) if (Cuentas.hypot(t.x - x, t.z - z) < d) return false; return true; };
   const anota = () => { const t = arboles.at(-1), k = cubo(t.x, t.z); if (!cubos.has(k)) cubos.set(k, []); cubos.get(k).push(t); };
   const especie = () => { const q = rnd(); return q < 0.9 ? 'lenga' : q < 0.95 ? 'alamo' : 'seca'; };
   /** Qué tan adentro del monte está un punto: menos de 1 es adentro. */
-  const dentro = (m, x, z) => { const [u, v] = enRecto(m, x, z); return Math.hypot(u / m.a, v / m.b) + N.fbm(x * 0.055 + 13, z * 0.055, 2) * 0.75; };
+  const dentro = (m, x, z) => { const [u, v] = enRecto(m, x, z); return Cuentas.hypot(u / m.a, v / m.b) + N.fbm(x * 0.055 + 13, z * 0.055, 2) * 0.75; };
 
   for (const [x, z, a, b, g] of [
     [96, -90, 15, 9, 0.4], [184, -100, 25, 15, 0.5], [58, -172, 17, 13, 0.2], [172, -208, 27, 17, -0.5], [256, -190, 24, 28, 0.2], [96, -272, 28, 16, 0.1], [210, -266, 24, 17, 0.7],
@@ -192,7 +193,7 @@ export function estepa(semilla = 1) {
   for (const [c, x0, x1] of [[1, -200, -108], [1, 108, 200], [2, -196, -108], [2, 108, 196]]) for (const lado of [-1, 1]) {
     let acum = 0; const P = caminos[c];
     for (let k = 1; k < P.length; k++) {
-      const dx = P[k].x - P[k - 1].x, dz = P[k].z - P[k - 1].z, L = Math.hypot(dx, dz); acum += L;
+      const dx = P[k].x - P[k - 1].x, dz = P[k].z - P[k - 1].z, L = Cuentas.hypot(dx, dz); acum += L;
       if (acum < 7.5 || P[k].x < x0 || P[k].x > x1) continue; acum = 0;
       const x = P[k].x - (dz / L) * lado * 6.6, z = P[k].z + (dx / L) * lado * 6.6;
       if (rnd() > 0.16 && aCasa(x, z) > 2.5 && aTrigo(x, z) > 0.5 && aCamino(x, z) > 2.4 && enBase(x, z) > 72 && aPueblo(x, z) > LLANO && solo(x, z, 4)) { planta(x, z, 'alamo', false); anota(); }
@@ -212,16 +213,16 @@ export function estepa(semilla = 1) {
   }
 
   const rocas = [], piedra = (x, z, esc) => rocas.push({ x, z, tipo: (rnd() * 4) | 0, esc, giro: rnd() * 6.283 });
-  const lejosDeRoca = (x, z, d) => rocas.every((r) => Math.hypot(r.x - x, r.z - z) > d + r.esc);
+  const lejosDeRoca = (x, z, d) => rocas.every((r) => Cuentas.hypot(r.x - x, r.z - z) > d + r.esc);
   const suelta = (x, z) => enBase(x, z) > 72 && aPueblo(x, z) > LLANO;       // donde se construye no hay piedras, ni chicas
   // peñascos en espejo: lo único que tapa en el campo del medio. Las dos mitades salen de la misma cuenta
   for (const [x, z, n] of [[58, 15, 3], [112, 30, 3], [116, -30, 4], [62, -20, 2], [20, -61, 3], [24, 66, 3], [66, -78, 3], [40, -196, 5], [62, 142, 3], [44, 278, 4], [160, -38, 3], [160, 46, 3], [104, -166, 4], [98, 196, 4], [236, -238, 5], [236, 236, 5], [150, -262, 3], [300, -58, 2]]) {
     const cx = x + entre(-3, 3), cz = z + entre(-3, 3);
-    for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = i ? entre(2, 5.5) : 0, px = cx + Math.cos(a) * d, pz = cz + Math.sin(a) * d, esc = i ? entre(0.7, 1.7) : entre(1.7, 2.7); if ([-px, px].every((q) => aCamino(q, pz) > 3.5 && aCasa(q, pz) > 4 && aVia(q, pz) > 9 && suelta(q, pz))) { piedra(-px, pz, esc); piedra(px, pz, esc); } }
+    for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = i ? entre(2, 5.5) : 0, px = cx + Cuentas.cos(a) * d, pz = cz + Cuentas.sin(a) * d, esc = i ? entre(0.7, 1.7) : entre(1.7, 2.7); if ([-px, px].every((q) => aCamino(q, pz) > 3.5 && aCasa(q, pz) > 4 && aVia(q, pz) > 9 && suelta(q, pz))) { piedra(-px, pz, esc); piedra(px, pz, esc); } }
   }
   // cantos grandes en el lecho y al pie de las barrancas
   for (let k = 0, n = 0; k < 900 && n < 150; k++) {
-    const z = entre(-BORDE + 5, FIN_ARROYO - 6), lado = rnd() < 0.5 ? -1 : 1, x = cauceX(z) + lado * (3 + rnd() ** 0.6 * 6.5), e = 0.3 + rnd() ** 3 * 0.75;
+    const z = entre(-BORDE + 5, FIN_ARROYO - 6), lado = rnd() < 0.5 ? -1 : 1, x = cauceX(z) + lado * (3 + Cuentas.pow(rnd(), 0.6) * 6.5), e = 0.3 + Cuentas.pow(rnd(), 3) * 0.75;
     if (aCamino(x, z) < 1 || !suelta(x, z) || !lejosDeRoca(x, z, e * 0.9)) continue; piedra(x, z, e); n++;
   }
   // sueltas y chicas: no frenan a nadie
@@ -234,7 +235,7 @@ export function estepa(semilla = 1) {
   // rollos de paja en el rastrojo de al lado de cada trigal
   const rollos = [];
   for (const t of trigo) for (let i = 0; i < 4; i++) {
-    const s = Math.sign(t.x) || 1, u = s * (t.ancho / 2 + 5 + i * 1.5), v = (i - 1.5) * 9.5, c = Math.cos(t.giro), q = Math.sin(t.giro), x = t.x + u * c + v * q, z = t.z - u * q + v * c;
+    const s = Math.sign(t.x) || 1, u = s * (t.ancho / 2 + 5 + i * 1.5), v = (i - 1.5) * 9.5, c = Cuentas.cos(t.giro), q = Cuentas.sin(t.giro), x = t.x + u * c + v * q, z = t.z - u * q + v * c;
     if (aCamino(x, z) > 2.5 && aCasa(x, z) > 4 && solo(x, z, 3.4) && lejosDeRoca(x, z, 2) && enBase(x, z) > 80 && aPueblo(x, z) > LLANO && Math.max(Math.abs(x), Math.abs(z)) < MEDIO - 6) rollos.push({ x, z, giro: rnd() * 6.283 });
   }
 
@@ -250,10 +251,10 @@ export function estepa(semilla = 1) {
   // el lomo de la vía es de a pie, salvo en los pasos a nivel
   for (let j = 0; j < n; j++) { const z = centro(j); if (z < 186) continue; for (let i = celdaDe(viaX(z) - 9); i <= celdaDe(viaX(z) + 9); i++) if (Math.abs(z - NIVEL) >= 19 && Math.abs(centro(i) - viaX(z)) < 4.6) paso[j * n + i] = Math.max(1, paso[j * n + i]); }
   for (const m of montes) { const r = Math.max(m.a, m.b) * 1.5; cierra(m.x - r, m.x + r, m.z - r, m.z + r, (x, z) => dentro(m, x, z) < 0.98 && aCamino(x, z) > 2.2 && !enPaso(x, z) && !solo(x, z, 4.6), 1); }
-  for (const r of rocas) if (r.esc >= 1.1) { const d = r.esc * 1.05 + 0.7; cierra(r.x - d, r.x + d, r.z - d, r.z + d, (x, z) => Math.hypot(x - r.x, z - r.z) < d, 2); }
-  for (const r of rollos) cierra(r.x - 1, r.x + 1, r.z - 1, r.z + 1, (x, z) => Math.hypot(x - r.x, z - r.z) < 1.9, 2);
-  for (const c of campos) if (c.clase !== 'trigal') cierra(c.x - c.r, c.x + c.r, c.z - c.r, c.z + c.r, (x, z) => Math.hypot(x - c.x, z - c.z) < c.r, 1);   // entre los fierros, los cristales y las paredes caídas se pasa sólo a pie; el trigo se pisa
-  for (const c of casas) { const d = Math.hypot(c.ancho, c.largo) / 2 + 2; cierra(c.x - d, c.x + d, c.z - d, c.z + d, (x, z) => aRecto(c, x, z) < 1.3, 2); }
+  for (const r of rocas) if (r.esc >= 1.1) { const d = r.esc * 1.05 + 0.7; cierra(r.x - d, r.x + d, r.z - d, r.z + d, (x, z) => Cuentas.hypot(x - r.x, z - r.z) < d, 2); }
+  for (const r of rollos) cierra(r.x - 1, r.x + 1, r.z - 1, r.z + 1, (x, z) => Cuentas.hypot(x - r.x, z - r.z) < 1.9, 2);
+  for (const c of campos) if (c.clase !== 'trigal') cierra(c.x - c.r, c.x + c.r, c.z - c.r, c.z + c.r, (x, z) => Cuentas.hypot(x - c.x, z - c.z) < c.r, 1);   // entre los fierros, los cristales y las paredes caídas se pasa sólo a pie; el trigo se pisa
+  for (const c of casas) { const d = Cuentas.hypot(c.ancho, c.largo) / 2 + 2; cierra(c.x - d, c.x + d, c.z - d, c.z + d, (x, z) => aRecto(c, x, z) < 1.3, 2); }
 
   // nada aislado: lo que no se alcanza desde la base 0 se cierra
   const alcanza = (max) => {

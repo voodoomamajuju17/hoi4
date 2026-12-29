@@ -7,15 +7,18 @@ import { F, T, GALON, SUBE, CRECE, REFUGIO } from './datos.js';
 import { MOVER, ATACAR, AVANZAR, GUARDIA, PARAR, QUIETA, giraA } from './marcha.js';
 import { alBorde } from './edificios.js';
 import { cambia } from './pueblos.js';
+import * as Cuentas from './cuentas.js';
 
 const DT = 1 / 20, CADA = 8, CENTRO = T.centro, PUEBLO = T.pueblo, OBR = T.obr;
 const CAZA = [T.exp, T.nav];                                                // van a buscar la artillería
 /** Lo que promete pegarle al que eligió: un tiro, o segundo y medio de ráfaga. */
 const promesa = (t, u) => F.contra[t][u] * Math.max(F.dmg[t], (F.dmg[t] / F.cd[t]) * 1.5);
-/** Cuánto divide el daño que recibe: galones y armamento. Los edificios, nada. */
-export const aguante = (P, e) => (F.edif[P.tipo[e]] ? 1 : GALON.aguante[P.galon[e]] * (1 + SUBE.armas * P.eco[P.bando[e]].mej.armas));
-/** Cuánto multiplica lo que pega: galones y armamento la tropa; el Centro, su etapa y la gente que tiene adentro. */
-export const empuje = (P, i) => { const t = P.tipo[i], S = P.eco[P.bando[i]]; return !F.edif[t] ? GALON.dano[P.galon[i]] * (1 + SUBE.armas * S.mej.armas) : t === CENTRO ? CRECE.tiro[S.et - 1] * (1 + REFUGIO.tira * P.gente[i]) : 1; };
+/** Lo que mejora a toda la tropa de un bando: el armamento y la etapa. */
+const temple = (S) => (1 + SUBE.armas * S.mej.armas) * (1 + SUBE.etapa[S.et - 1]);
+/** Cuánto divide el daño que recibe: galones, armamento y etapa. Los edificios, nada. */
+export const aguante = (P, e) => (F.edif[P.tipo[e]] ? 1 : GALON.aguante[P.galon[e]] * temple(P.eco[P.bando[e]]));
+/** Cuánto multiplica lo que pega: galones, armamento y etapa la tropa; el Centro y el Depósito, la gente que tienen adentro, y el Centro además su etapa. */
+export const empuje = (P, i) => { const t = P.tipo[i], S = P.eco[P.bando[i]]; return !F.edif[t] ? GALON.dano[P.galon[i]] * temple(S) : (t === CENTRO ? CRECE.tiro[S.et - 1] : 1) * (1 + REFUGIO.tira * P.gente[i]); };
 
 /** El mejor blanco: al que mejor le pega, a tiro, cerca, y que no esté ya condenado. Primero lo que tira; después los obreros y, si no hay nada mejor, los edificios. -1 si no hay. */
 export function busca(P, i, salvo = -1) {
@@ -59,7 +62,7 @@ export function apunta(P) {
       if (P.alerta[i] > 0) P.alerta[i] = Math.max(P.alerta[i], 2);           // mientras tenga con quién, sigue en pelea: si no, a los tres segundos vuelve a su lugar, le pegan otra vez y así
       let dx = P.x[e] - P.x[i], dz = P.z[e] - P.z[i], d = F.edif[P.tipo[e]] ? alBorde(P, e, P.x[i], P.z[i]) : Math.sqrt(dx * dx + dz * dz); P.dBlanco[i] = d; aTiro = d <= F.ran[t] && d >= F.min[t];
       const firme = F.anda[t] || (P.marcha[i] === QUIETA && P.v[i] < 0.6);
-      if (d < F.ran[t] * 1.25 && firme) hacia = Math.atan2(dx, dz);
+      if (d < F.ran[t] * 1.25 && firme) hacia = Cuentas.atan2(dx, dz);
       if (aTiro && firme) {
         // plantada: el cuerpo también se acomoda hacia el blanco; la infantería siempre, el vehículo sólo si quedó muy cruzado
         const cuerpo = giraA(P.giro[i], hacia); if (P.marcha[i] === QUIETA && (F.inf[t] || Math.abs(cuerpo) > 0.9)) { const g = F.gira[t] * DT * (F.inf[t] ? 1 : 0.5); P.giro[i] += Math.max(-g, Math.min(g, cuerpo)); P.rumbo[i] = 9; }
@@ -77,7 +80,7 @@ export function apunta(P) {
 function defiende(P, i) {
   const t = P.tipo[i]; if (P.obra[i] < 1) { P.estado[i] = 0; return; } P.cd[i] = Math.max(0, P.cd[i] - DT); if (--P.tb[i] <= 0) { P.tb[i] = CADA; P.ponBlanco(i, busca(P, i)); }
   let e = P.blanco[i]; if (e < 0) { P.estado[i] = 0; return; } const dx = P.x[e] - P.x[i], dz = P.z[e] - P.z[i], d = Math.sqrt(dx * dx + dz * dz); P.dBlanco[i] = d; if (d > F.ran[t]) { P.blanco[i] = -1; P.estado[i] = 0; return; }
-  const hacia = Math.atan2(dx, dz), g = F.torre[t] * DT; P.torre[i] += Math.max(-g, Math.min(g, giraA(P.torre[i], hacia))); P.estado[i] = 2; if (P.cd[i] > 0 || Math.abs(giraA(P.torre[i], hacia)) > 0.2) return;
+  const hacia = Cuentas.atan2(dx, dz), g = F.torre[t] * DT; P.torre[i] += Math.max(-g, Math.min(g, giraA(P.torre[i], hacia))); P.estado[i] = 2; if (P.cd[i] > 0 || Math.abs(giraA(P.torre[i], hacia)) > 0.2) return;
   if (P.vuelo[e] >= P.hp[e]) { e = busca(P, i, e); if (e < 0) return; P.ponBlanco(i, e); return; } tira(P, i, e, d);
 }
 
@@ -101,7 +104,7 @@ export function vuelan(P) {
     if (P.vivo[e] && P.gen[e] === suyo) P.vuelo[e] = P.vuelo[e] - cuenta < 0.01 ? 0 : P.vuelo[e] - cuenta; if (!vive) continue; const b = P.bando[e];
     if (F.arma[t] !== 'bala') P.avisa({ q: 'golpe', de, a: e, x, z, arma: F.arma[t] });
     dana(P, e, dano * F.contra[t][P.tipo[e]], de, bd);
-    const R = F.area[t]; if (R) { const L = P.lista[b]; for (let a = 0; a < P.cuantas[b]; a++) { const o = L[a]; if (o === e || !P.vivo[o] || P.fuera[o] || F.clase[P.tipo[o]] === 2) continue; const d2 = (P.x[o] - x) ** 2 + (P.z[o] - z) ** 2; if (d2 < R * R) dana(P, o, dano * F.contra[t][P.tipo[o]] * (1 - (0.6 * Math.sqrt(d2)) / R), de, bd); } }
+    const R = F.area[t]; if (R) { const L = P.lista[b]; for (let a = 0; a < P.cuantas[b]; a++) { const o = L[a]; if (o === e || !P.vivo[o] || P.fuera[o] || F.clase[P.tipo[o]] === 2) continue; const d2 = Cuentas.cuad(P.x[o] - x) + Cuentas.cuad(P.z[o] - z); if (d2 < R * R) dana(P, o, dano * F.contra[t][P.tipo[o]] * (1 - (0.6 * Math.sqrt(d2)) / R), de, bd); } }
   }
 }
 

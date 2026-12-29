@@ -3,6 +3,7 @@
  * Ningún lugar cae en algo cerrado, en otra zona, ni encima de un propio que ya está parado ahí.
  */
 import { F } from './datos.js';
+import * as Cuentas from './cuentas.js';
 
 const SEP = { inf: 2.3, lado: 5.8, fila: 9.4, aire: 8.5 };
 /** Red de triángulos de lado 1, ordenada del centro hacia afuera: para buscarle lugar al que no entró en la fila. */
@@ -29,7 +30,7 @@ export function formar(nav, P, ids, metas, dx, dz, parados) {
     for (const e of c === 1 ? [1.75, -1.75] : [0]) for (const t of tomados) { const a = p.x + dx * e - t.x, b = p.z + dz * e - t.z, s = r + t.r + aparte; if (a * a + b * b < s * s) return false; }
     if (c === 2) return true; if (nav.zona[c][nav.celdaDe(p.x, p.z)] !== m.zona) return false;
     if (c === 1) for (const s of [2.6, -2.6]) if (!nav.libre[1][nav.celdaDe(p.x + dx * s, p.z + dz * s)]) return false;
-    return nav.medido(nav.celdaDe(p.x, p.z)) < 1.5 * Math.sqrt((p.x - m.x) ** 2 + (p.z - m.z) ** 2) + 9;   // que quede cerca caminando, no del otro lado de un muro
+    return nav.medido(nav.celdaDe(p.x, p.z)) < 1.5 * Math.sqrt(Cuentas.cuad(p.x - m.x) + Cuentas.cuad(p.z - m.z)) + 9;   // que quede cerca caminando, no del otro lado de un muro
   };
   const ocupa = (c, p, r) => { for (const e of c === 1 ? [1.75, -1.75] : [0]) tomados.push({ x: p.x + dx * e, z: p.z + dz * e, r }); };
   const llena = (c, m, quienes, primero, r, sep, aparte) => {
@@ -49,7 +50,7 @@ export function formar(nav, P, ids, metas, dx, dz, parados) {
         if ((P.x[i] - P.x[j]) * (L[a].x - L[b].x) + (P.z[i] - P.z[j]) * (L[a].z - L[b].z) < -1e-3) { const t = cual[a]; cual[a] = cual[b]; cual[b] = t; cambio = true; }
       }
     }
-    for (let a = 0; a < cual.length; a++) { X[cual[a]] = L[a].x; Z[cual[a]] = L[a].z; radio = Math.max(radio, Math.sqrt((L[a].x - m.x) ** 2 + (L[a].z - m.z) ** 2)); }
+    for (let a = 0; a < cual.length; a++) { X[cual[a]] = L[a].x; Z[cual[a]] = L[a].z; radio = Math.max(radio, Math.sqrt(Cuentas.cuad(L[a].x - m.x) + Cuentas.cuad(L[a].z - m.z))); }
   };
 
   if (aire.length) reparte(aire, llena(2, metas[2], aire, filas(aire.length, SEP.aire, SEP.aire, 2.5), 2.4, SEP.aire, 2.5), metas[2]);
@@ -61,7 +62,7 @@ export function formar(nav, P, ids, metas, dx, dz, parados) {
     let L = filas(pie.length, SEP.inf, SEP.inf, 2.4);
     if (veh.length) {
       let u0 = 1e9, u1 = -1e9, v0 = 0; for (const s of FV) { u0 = Math.min(u0, s.u - 3.6); u1 = Math.max(u1, s.u + 3.6); v0 = Math.max(v0, Math.abs(s.v) + 1.8); }
-      const costo = (s) => { const u = s.u * SEP.inf, v = Math.abs(s.v * SEP.inf), a = Math.max(0, u - u1) * 2.4, b = Math.max(0, u0 - u), l = Math.max(0, v - v0) * 1.15; return Math.sqrt((a + b) ** 2 + l * l); };
+      const costo = (s) => { const u = s.u * SEP.inf, v = Math.abs(s.v * SEP.inf), a = Math.max(0, u - u1) * 2.4, b = Math.max(0, u0 - u), l = Math.max(0, v - v0) * 1.15; return Math.sqrt(Cuentas.cuad(a + b) + l * l); };
       L = RED.map((s) => ({ u: s.u * SEP.inf, v: s.v * SEP.inf, c: costo(s) + s.d * 0.02 })).filter((s) => s.c < 60).sort((a, b) => a.c - b.c);
     }
     reparte(pie, llena(0, metas[0], pie, L, 0.6, SEP.inf, 0.9), metas[0]);

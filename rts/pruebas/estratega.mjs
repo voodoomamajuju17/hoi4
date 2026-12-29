@@ -22,19 +22,21 @@ function juega(P, tope) {
       if (P.fuera[i]) continue; if (t === T.obr) { const j = P.oficio[i] === 0 && P.ord[i] === 0 && P.susto[i] < P.t && tranquilo(b, P.x[i], P.z[i]) ? P.mejorCampo(b, P.x[i], P.z[i], null) : -1; R.ocioso = Math.max(R.ocioso, n('w', i, j >= 0 && tranquilo(b, P.campos[j].x, P.campos[j].z))); } else if (P.t - Math.max(P.golpeT[i], P.tiroT[i]) < 4) pelean[b]++;
       if (c < 2) R.encierro = Math.max(R.encierro, n('e', i, P.nav.zona[c][P.nav.celdaDe(P.x[i], P.z[i])] !== P.nav.mayor[c]));
     }
-    if (pelean[0] && pelean[1]) R.choque = Math.max(R.choque, (pelean[0] + pelean[1]) / 2); if (P.n % 1200 === 0) for (const b of [0, 1]) { const H = P.eco[b].historia, h = H.at(-1); R.min[b].push({ ...h, entra: h.juntado - (H.at(-7)?.juntado ?? 0) }); }
+    if (pelean[0] && pelean[1]) R.choque = Math.max(R.choque, (pelean[0] + pelean[1]) / 2); if (P.n % 1200 === 0) for (const b of [0, 1]) { const H = P.eco[b].historia, h = H.at(-1); R.min[b].push({ ...h, entra: h.juntado - (H.at(-7)?.juntado ?? 0), caja: P.eco[b].r.c + P.eco[b].r.h + P.eco[b].r.l }); }
   }
   return R;
 }
 const limpio = (R, de) => { vale(R.ocioso <= 20 && R.sola <= 45, `${de}: el obrero que más esperó con trabajo a mano, ${R.ocioso} s (tope 20); la obra que más esperó a alguien, ${R.sola} s (tope 45)`); vale(R.encierro <= 5 && !R.tapan, `${de}: nadie encerrado entre edificios (${R.encierro} s) ni edificios sobre un camino (${R.tapan})`); };
 
-/* la partida entera */
+/* la partida entera. Los tiempos son los de la cosecha nueva (cada obrero rinde menos, así que todo llega más tarde y con más obreros). Es una sola partida: las medianas, que son la meta, se miden aparte con 30 o más, y acá la vara es un poco más ancha */
 const P = arma(estepa(5), 5, 2, 2), R = juega(P, 3600), entre = (k, a, b) => { const L = R.t1.map((x) => x[k]); vale(L.every((t) => t >= a && t <= b), `${k}: ${L.map(mm).join(' y ')} (entre ${mm(a)} y ${mm(b)})`); }, al = (m, k) => R.min.map((x) => x[m - 1]?.[k]);
 vale(!!P.fin && P.fin.gana >= 0, `Normal contra Normal termina: ${mm(P.t)}, ${P.fin ? `gana ${P.fin.gana ? 'la derecha' : 'la izquierda'} por ${P.fin.por}` : 'nadie'}`); limpio(R, 'entera');
-entre('cuartel', 60, 130); entre('toma', 130, 290); entre('et2', 200, 330); entre('tan', 310, 520); entre('et3', 520, 800);
-vale(al(3, 'obreros').every((v) => v >= 8) && al(8, 'obreros').every((v) => v >= 11) && al(12, 'obreros').every((v) => v >= 12), `obreros a los 3, 8 y 12: ${[3, 8, 12].map((m) => al(m, 'obreros').join(' y ')).join(' · ')}`);
-vale(al(3, 'entra').every((v) => v > 280) && (al(10, 'entra')[0] + al(10, 'entra')[1]) / 2 > 850, `lo que entra por minuto a los 3 y a los 10: ${[3, 10].map((m) => al(m, 'entra').map(Math.round).join(' y ')).join(' · ')}`);
+entre('cuartel', 60, 130); entre('toma', 130, 290); entre('et2', 260, 380); entre('tan', 440, 640); entre('et3', 600, 940);
+vale(al(3, 'obreros').every((v) => v >= 10) && al(8, 'obreros').every((v) => v >= 16) && al(12, 'obreros').every((v) => v >= 20), `obreros a los 3, 8 y 12: ${[3, 8, 12].map((m) => al(m, 'obreros').join(' y ')).join(' · ')}`);
+const en10 = (al(10, 'entra')[0] + al(10, 'entra')[1]) / 2; vale(al(3, 'entra').every((v) => v > 210 && v < 350) && en10 > 550 && en10 < 950, `lo que entra por minuto a los 3 y a los 10: ${[3, 10].map((m) => al(m, 'entra').map(Math.round).join(' y ')).join(' · ')}`);
 vale(al(10, 'tropa').every((v) => v <= 20) && R.choque >= 6 && R.choque <= 17, `peleas de pocos: a los 10 hay ${al(10, 'tropa').join(' y ')}, y el choque más grande fue de ${R.choque} por bando (entre 6 y 17)`);
+
+{ const L = R.min.flatMap((x) => x.slice(9).map((v) => v.caja)).sort((a, b) => a - b), m = L[L.length >> 1]; vale(m < 3 * F.precio[T.tan], `la plata no se amontona: desde los 10:00 hay en la caja ${m.toFixed(0)} de mediana (tope, tres tanques: ${3 * F.precio[T.tan]})`); }
 
 /* se repite igual, y lo que tarda cada paso: vale el mejor de dos tiempos, así no se le cobra lo que haga otro programa */
 {
@@ -50,6 +52,23 @@ vale(al(10, 'tropa').every((v) => v <= 20) && R.choque >= 6 && R.choque <= 17, `
 /* los niveles, y cerrar una partida contra alguien que no hace nada */
 { const Q = arma(estepa(3), 3, 3, 1); juega(Q, 2400); vale(Q.fin?.gana === 0, `Difícil le gana a Fácil: ${Q.fin ? mm(Q.t) + ' por ' + Q.fin.por : 'no terminó en 40:00'}`); }
 { const Q = arma(estepa(4), 4, 0, 2); juega(Q, 1800); vale(Q.fin?.gana === 1, `a uno que no juega lo termina: ${Q.fin ? mm(Q.t) + ' por ' + Q.fin.por : 'no pudo en 30:00'}`); }
+/* sin fierros en el mapa y con la caja llena de comida: cambia hasta juntar para lo caro. Con un tope fijo se quedaba con miles de comida, esperando una Bestia que no llegaba nunca */
+{
+  const Q = arma(estepa(5), 5, 2, 0); juega(Q, 240); const S = Q.eco[0], x = Q.x[Q.edis[0][0]], z = Q.z[Q.edis[0][0]]; for (const c of Q.campos) if (c.k === 'h') c.q = 0; S.et = 4; Q.crea(0, 'fabrica', x + 30, z + 34); Q.crea(0, 'arsenal', x + 30, z - 40); for (let k = 0; k < 4; k++) Q.crea(0, 'vivienda', x - 24 + k * 12, z - 66); Object.assign(S.r, { c: 7000, h: 100, l: 1500 });
+  let bes = 0; while (Q.t < 420 && !bes) { Q.paso(); for (const e of Q.eventos) if (e.q === 'sale' && e.bando === 0 && e.tipo === 'bes') bes = Q.t; Q.eventos.length = 0; } vale(bes > 0, `sin fierros en el mapa y con comida de sobra, junta igual para una Bestia: ${bes ? `sale a los ${Math.round(bes - 240)} s` : `no salió; en la caja, ${['c', 'h', 'l'].map((k) => Math.round(S.r[k])).join(', ')}`}`);
+}
+/* al abrirse los pueblos, Normal y Difícil mandan uno solo a cada uno vacío, y no a todos juntos al mismo */
+{
+  const L = [2, 3].map((nivel) => { const Q = arma(estepa(1), 11, nivel, 0); juega(Q, 330); return Q.pueblos.filter((p) => Q.bando[p] === 0).length; }); vale(L[0] >= 2 && L[1] >= 4, `sin nadie enfrente, a los 5:30 Normal tiene ${L[0]} pueblos (2 o más) y Difícil ${L[1]} (4 o más)`);
+}
+/* el mapa gastado: Huertas para todos los que se quedaron sin dónde juntar */
+{
+  const Q = arma(estepa(5), 5, 2, 0); Q.hp[Q.edis[1][0]] = Q.hpMax[Q.edis[1][0]] = 1e8; juega(Q, 900); for (const c of Q.campos) if (c.huerta < 0) c.q = Math.min(c.q, 1); Object.assign(Q.eco[0].r, { c: 600, h: 600 }); juega(Q, 1200); let n = 0; for (let a = 0; a < Q.cuantas[0]; a++) { const i = Q.lista[0][a]; if (Q.tipo[i] === T.obr && Q.oficio[i] === 0 && Q.ord[i] === 0) n++; }
+  vale(!Q.fin && n <= 3, `cinco minutos después de gastarse el mapa entero quedan ${n} obreros sin nada que hacer, con ${Q.edis[0].filter((e) => Q.tipo[e] === T.huerta).length} Huertas`);
+}
 /* un mapa sin caminos y con piedras */
 { const Q = arma(patio({ duro: true }), 6, 2, 2), q = juega(Q, 900); limpio(q, 'patio con piedras'); vale(q.t1.every((x) => x.tan && x.et2) && Q.eco.every((S) => S.et >= 2), `y crece igual: primer tanque ${q.t1.map((x) => mm(x.tan)).join(' y ')}`); }
+{ // el gasto en guerra de cada manera es de todos: si un general lo corrige para sí, no puede quedar cambiado para la partida que viene
+  const m = [0, 1].map(() => { const P = new Partida({ mapa: estepa(5), semilla: 5, modo: 'base' }).arranca(); P.computadora(0, { nivel: 2, manera: 'tecno' }); while (P.t < 2) { P.paso(); P.eventos.length = 0; } return P.ias[0].m.m.join(); }); vale(m[0] === m[1], `la misma manera, dos partidas seguidas, gasta igual en guerra (${m[0]})`);
+}
 resumen('estratega');

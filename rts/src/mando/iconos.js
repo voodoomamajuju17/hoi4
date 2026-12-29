@@ -3,9 +3,12 @@
  *   icono(k)    24 × 24 de trazo parejo, del color del texto que lo rodea
  *   recurso(k)  comida, chatarra y litio: macizos y con su color, para distinguirlos de reojo
  *   dibujo(k)   64 × 48, edificios, obrero y mejoras en perspectiva, con las partes pintadas del color del bando (lo pone el CSS según data-fac)
- * y los escudos de los dos bandos.
+ * y los escudos de las facciones.
  */
+import { cada } from '../facciones/index.js';
+
 const D = {
+  azar: '<path d="M12 2.800l8 4.600v9.200l-8 4.600-8-4.600V7.400zM4 7.400l8 4.600 8-4.600M12 12v9.200"/><path d="M12 6.900v.6M7.600 13.200v.6M8.800 16.200v.6M15 15.300v.6M16.800 12.600v.6"/>',
   avanzar: '<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/><path d="M21 5v14"/>',
   mover: '<path d="M12 3v11M7 9.500l5 5 5-5"/><path d="M4 16.500c0 2.500 3.600 4 8 4s8-1.500 8-4"/>',
   parar: '<path d="M8.300 3.500h7.400l4.800 4.800v7.400l-4.800 4.800H8.300l-4.800-4.800V8.300z"/><path d="M9 9h6v6H9z"/>',
@@ -37,10 +40,8 @@ const D = {
 export const icono = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">${D[k] ?? ''}</svg>`;
 
 const HEX = 'M21 3 36 12v18L21 39 6 30V12z';
-export const ESCUDO = {
-  EFE: `<svg class="escudo" viewBox="0 0 42 42" aria-hidden="true"><path fill="#24401c" stroke="#8fd05c" stroke-width="1.500" d="${HEX}"/><path fill="none" stroke="#a4dc72" stroke-width="2.600" stroke-linecap="round" d="M21 33V15M21 24l-7-6M21 28l8-7M21 17l-4-5M21 18l5-6M15 33h12"/></svg>`,
-  ASC: `<svg class="escudo" viewBox="0 0 42 42" aria-hidden="true"><path fill="#4e1a18" stroke="#ff6a5f" stroke-width="1.500" d="${HEX}"/><circle cx="21" cy="21" r="7.500" fill="none" stroke="#fff" stroke-width="2.600"/><circle cx="21" cy="21" r="2.600" fill="#fff"/><path stroke="#fff" stroke-width="2.600" stroke-linecap="round" d="M21 13.500V8.500M21 33.500v-5M28.500 21h5M8.500 21h5"/></svg>`,
-};
+/** El escudo de cada facción: el mismo hexágono con su dibujo. */
+export const ESCUDO = cada(({ tinta, escudo: e }) => `<svg class="escudo" viewBox="0 0 42 42" aria-hidden="true"><path fill="${e.fondo}" stroke="${e.filo}" stroke-width="1.500" d="${HEX}"/><g fill="none" stroke="${e.trazo ?? tinta}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round">${e.dibujo}</g></svg>`);
 
 /* ---------- recursos */
 const R = {
@@ -93,3 +94,5 @@ const ETAPA = [null, 1, 2, 3, 4].map((n) => n && (() => caja(-17, -17, 0, 17, 17
 const YA = new Map();
 /** El dibujo de una cosa por su clave; `etapa1` a `etapa4` para las etapas. */
 export const dibujo = (k) => { if (!YA.has(k)) { const f = G[k] ?? ETAPA[/^etapa(\d)$/.exec(k)?.[1]]; YA.set(k, f ? `<svg class="dibujo" viewBox="0 0 64 48" aria-hidden="true">${f()}</svg>` : ''); } return YA.get(k); };
+/** Luz, cara y sombra de los dibujos, con el color de cada facción: la hoja que pone hud.js. */
+export const TONOS = Object.entries(cada((F) => F.tonos)).map(([f, t]) => `[data-fac=${f}]{${t.map((c, i) => `--t${i + 1}:${c}`).join(';')}}`).join('');

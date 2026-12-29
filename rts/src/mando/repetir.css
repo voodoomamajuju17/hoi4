@@ -1,0 +1,77 @@
+/*
+ * Lo de mando/repetir.js: la barra de una repetición, la lista de guardadas y las ventanas de copiar y pegar.
+ * El ámbar es de la repetición y está siempre a la vista (la placa y el filo de la pantalla): lo que se ve ya pasó.
+ */
+.hud{--alto:3.3rem}                             /* lo que ocupa la barra: el panel de abajo se corre lo mismo */
+.cinta{position:absolute;left:0;right:0;bottom:0;height:calc(var(--alto) + env(safe-area-inset-bottom));padding:0 calc(.7rem + env(safe-area-inset-right)) env(safe-area-inset-bottom) 0;display:flex;align-items:center;gap:.45rem;background:var(--pan);box-shadow:0 -.18rem 0 var(--ambar),0 0 1.2rem rgba(0,0,0,.5);pointer-events:auto;z-index:1}
+.cinta .es{align-self:stretch;display:flex;align-items:center;padding:0 1.3rem 0 1rem;margin-right:.25rem;background:var(--ambar);color:#221800;font:700 1.35rem/1 var(--fc);clip-path:polygon(0 0,100% 0,calc(100% - .7rem) 100%,0 100%)}
+.cinta .ib{background:var(--pan2);flex:none}.cinta .ib:hover{background:var(--pan3)}.cinta .un{font:700 1.15rem/1 var(--fc);width:2.8rem;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08rem}.cinta .un small{font:600 .82rem/1 var(--f);color:var(--dim)}
+.reloj{flex:none;min-width:7.6rem;text-align:center;font:600 1.15rem/1 var(--fc);color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}.reloj b{font-size:1.45rem;color:var(--ink)}
+.cinta .seg{background:var(--pan2);flex:none}.cinta .seg button{padding:.45rem .6rem;font-variant-numeric:tabular-nums}
+.deja{flex:none;font:600 1.02rem/1 var(--f);color:var(--ink);background:var(--pan3);padding:.7rem .95rem;border-radius:.15rem;white-space:nowrap}.deja:hover{background:var(--li)}
+/* la línea: arriba del riel lo del que jugó, abajo lo del otro; las peleas lo cruzan */
+.via{position:relative;flex:1 1 8rem;align-self:stretch;margin:0 .7rem;cursor:pointer;touch-action:none}
+.via::before{content:"";position:absolute;left:0;right:0;top:50%;height:.5rem;margin-top:-.25rem;background:linear-gradient(90deg,var(--pan3) var(--tope,100%),#4a170e var(--tope,100%))}
+.via>u{position:absolute;left:0;right:0;top:50%;height:.5rem;margin-top:-.25rem;background:linear-gradient(90deg,var(--ambar) var(--va,0%),rgba(255,197,61,.35) var(--va,0%) var(--pide,0%),transparent var(--pide,0%))}
+.via>i{position:absolute;left:var(--va,0%);top:50%;width:.34rem;height:1.9rem;margin:-.95rem 0 0 -.17rem;background:var(--ink);box-shadow:0 0 0 1px #0b1008}
+:is(.via .marcas,.clave) s{width:.62rem;height:.62rem;text-decoration:none;background:var(--lit)}
+:is(.via .marcas,.clave) .m-etapa{clip-path:polygon(50% 0,100% 100%,0 100%)}:is(.via .marcas,.clave) .m-pueblo{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+:is(.via .marcas,.clave) .m-centro{width:.8rem;height:.8rem;clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
+:is(.via .marcas,.clave) .m-pelea{height:.5rem;width:.5rem;background:#0b1008;box-shadow:inset 0 0 0 .12rem var(--ambar)}
+.via .marcas s{position:absolute;pointer-events:none;margin-left:-.31rem}.via .marcas .m-centro{margin-left:-.4rem;margin-top:-.09rem}
+.via .marcas [data-b="0"]{top:calc(50% - 1.12rem)}.via .marcas [data-b="1"]{top:calc(50% + .5rem);background:var(--mal)}.via .marcas .m-pelea{top:calc(50% - .25rem);margin-left:-.25rem}
+/* qué es cada marca, en el panel, mientras no haya nada elegido. Queda más arriba para que el cartelito de la línea no lo tape */
+.clave{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin-top:.45rem;color:var(--dim);font-size:.98rem;line-height:1.2}.clave span{display:flex;align-items:center;gap:.4rem;white-space:nowrap}.clave s{flex:none}.clave.marcas s:not(.m-pelea){background:var(--ink)}
+.clave b{font-weight:600;white-space:nowrap;color:var(--lit)}.clave [data-b="1"]{color:var(--mal)}.hud[data-juego=repite] .elegido:has(.clave){margin-bottom:2.4rem}
+.via em{position:absolute;bottom:calc(100% + .5rem);left:0;font:600 1.05rem/1.2 var(--f);font-style:normal;background:var(--ambar);color:#221800;padding:.35rem .65rem;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+
+/* de quién son los números de arriba */
+.ojos{position:absolute;left:0;top:3.4rem;display:flex;align-items:center;gap:.5rem;padding:.25rem .3rem .25rem .9rem;background:var(--pan);pointer-events:auto;font-size:1rem;color:var(--dim)}.ojos .seg{background:var(--pan2)}.ojos [data-ojo]:not([data-ojo="0"])[aria-checked=true]{background:var(--mal)}
+.hud:not([data-estado=juego]) :is(.cinta,.ojos,.espere){display:none}
+
+/* yendo a otro momento */
+.espere{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.7rem;background:rgba(6,10,4,.55);pointer-events:auto;z-index:0;animation:entra .15s ease-out}
+.espere p{font-size:1.1rem;color:var(--dim)}.espere b{font:700 2rem/1 var(--fc);color:var(--ink);margin-right:.5rem;font-variant-numeric:tabular-nums}.espere u{display:block;width:26rem;max-width:80vw;height:.5rem;background:var(--pan3)}.espere i{display:block;height:100%;width:0;background:var(--ambar)}
+.espere button{font-weight:600;background:var(--pan);padding:.6rem 1.1rem}.espere button:hover{background:var(--pan3)}
+
+/* el tablero, mientras se mira: sin nada para mandar */
+.hud[data-juego=repite]{box-shadow:inset 0 0 0 .18rem var(--ambar)}
+.hud[data-juego=repite] :is(.ordenes,.grupos,.dice,.enpausa,.trueque,.mandos .vel,.mandos [data-a=pausa],.elegido .btn,.modo){display:none}
+.hud[data-juego=repite] .abajo{bottom:calc(var(--alto) + .7rem + env(safe-area-inset-bottom));grid-template-columns:15rem minmax(0,1fr) 15rem}.hud[data-juego=repite] .mirando{bottom:14%}.hud[data-juego=repite] .lugar{pointer-events:none}
+.hud[data-juego=repite] .velo[data-v=final] :is([data-a=otra],[data-a=otronivel]){display:none}
+
+/* ---------- ventanas */
+/* el inicio tiene dos renglones más: si no entra se corre desde el título (centrado, se cortaba arriba), y en pantallas bajas se aprieta para que entre */
+.velo.lado .hoja{align-content:safe center;height:max-content}
+@media (max-height:900px){.velo.lado .hoja{gap:.72rem;padding-block:1rem}.velo.lado .hoja h1{font-size:4rem}.velo.lado .hoja h1 span{font-size:2.1rem}.velo.lado .juegos span{white-space:nowrap}.velo.lado .juegos button{padding-inline:.75rem}.velo.lado .hoja>.nota{display:none}}
+.seguir{display:flex;align-items:center;gap:.9rem;text-align:left;padding:.75rem 1.1rem;background:var(--pan3);box-shadow:inset .28rem 0 0 var(--ambar)}.seguir:hover{background:var(--li)}.seguir .ic{width:1.9rem;height:1.9rem;color:var(--ambar)}
+.seguir b{display:block;font:700 1.45rem/1.05 var(--fc)}.seguir small{display:block;color:var(--dim);font-size:.98rem;line-height:1.3;margin-top:.15rem}.seguir u{text-decoration:none;white-space:nowrap}
+.partidas{list-style:none;display:grid;gap:.4rem}.partidas:empty{display:none}
+.partidas li{display:flex;align-items:center;gap:.9rem;background:var(--pan2);padding:.55rem .6rem .6rem .95rem;box-shadow:inset .2rem 0 0 var(--dim)}.partidas [data-fin=si]{box-shadow:inset .2rem 0 0 var(--lit)}.partidas [data-fin=mal]{box-shadow:inset .2rem 0 0 var(--mal)}
+.partidas li>div:first-child{flex:1}.partidas b{font:700 1.3rem/1.1 var(--fc)}.partidas p{color:var(--dim);font-size:.98rem;line-height:1.3;margin-top:.1rem}.partidas .como{color:var(--ink);font-weight:600}
+.partidas .fila{gap:.35rem;flex:none}.partidas .btn.alt{padding:.6rem .85rem;font-size:1.02rem;flex:none}.partidas .vieja{opacity:.75}
+.hoja .que{min-height:1.4em}.hoja .que.mal{color:var(--ambar)}.btn:disabled{opacity:.4;cursor:default}.btn:disabled:hover{background:var(--lit)}
+.pega,.copia{word-break:break-all}.velo[data-v=final] .hoja.fin .otra-vez{margin-top:-.2rem}
+
+@media (max-width:900px),(max-height:480px){
+ .hud{--alto:4.6rem}.cinta{gap:.35rem}.cinta .es{font-size:1.25rem;padding:0 1.1rem 0 .8rem}.cinta .ib{width:3.6rem;height:3.6rem}.cinta .un{width:3.4rem;font-size:1.35rem}.cinta .un small{font-size:.95rem}.cinta .seg button{padding:1rem .7rem}.deja{padding:1.15rem .8rem}
+ .via{margin:0 .5rem}.reloj{min-width:7rem}
+ .hud[data-juego=repite] .abajo{grid-template-columns:11rem minmax(0,1fr) 0}.ojos .seg button{padding:.6rem .8rem}.partidas .btn.alt{padding:.95rem 1.1rem}
+ .hud[data-juego=repite] .centro{top:6.7rem}
+}
+/* parado no entra todo en un renglón: la línea va entera arriba, que es lo que más se usa, y lo demás abajo; más angosto todavía, qué es, la hora y la salida quedan arriba de todo */
+@media (max-width:760px){
+ .hud{--alto:6.9rem}.cinta{flex-wrap:wrap;align-content:stretch;justify-content:space-between;gap:0 .35rem}.via{order:-1;flex:1 0 calc(100% - 1.8rem);height:2.9rem;margin:0 .9rem;align-self:auto}.cinta .es{align-self:auto;height:3.4rem}.cinta .ib{height:3.4rem}
+}
+@media (max-width:520px){
+ .hud{--alto:10.4rem}.cinta{padding-right:env(safe-area-inset-right)}.cinta .es{order:-4;height:3rem;font-size:1.3rem}.reloj{order:-3}.deja{order:-2;padding:.95rem 1rem;margin-right:.4rem}.via{height:3.2rem}.cinta .ib:first-of-type{margin-left:.5rem}.cinta .ib{width:4rem}.cinta .seg{margin-right:.5rem}.cinta .seg button{padding:1.05rem .95rem}
+ .clave{gap:.2rem .8rem}.partidas li{flex-wrap:wrap;gap:.5rem}.partidas li>div:first-child{flex:1 1 100%}.partidas .fila{flex:1}.partidas .btn.alt{flex:1}
+}
+/* y arriba, la caja en un renglón y la etapa, la hora y los pueblos en otro: en uno solo se tapaban. La letra, más grande que jugando: acá sobra alto y todo se toca con el dedo */
+@media (max-width:640px) and (orientation:portrait){
+ html:has(.hud[data-estado=juego][data-juego=repite]){font-size:clamp(11px,3.1vw,14px)}
+ .hud[data-estado=juego][data-juego=repite] .arriba{top:2.95rem}.hud[data-estado=juego][data-juego=repite] .ojos{top:6.3rem}.hud[data-estado=juego][data-juego=repite] .mandos{top:6.55rem}.hud[data-estado=juego][data-juego=repite] .centro{top:9.9rem;left:50%;width:94vw}
+}
+/* en un teléfono acostado el final no entra: los dos renglones de botones quedan a mano abajo y lo que se corre es la cuenta. Van pegados uno arriba del otro (3,4rem cada uno), sin taparse */
+@media (max-height:480px){.hoja.fin>.fila{position:sticky;bottom:2.2rem;z-index:1;padding:.3rem 0;background:var(--pan)}.hoja.fin>.fila .btn{height:2.8rem;padding-block:0;font-size:1.15rem;margin:0}
+ .velo[data-v=final] .hoja.fin>.otra-vez{bottom:-1.2rem;margin-top:-.8rem}.hoja.fin>.fila:has(+.otra-vez[hidden]){bottom:-1.2rem}}

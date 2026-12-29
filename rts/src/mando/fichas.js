@@ -1,4 +1,5 @@
-import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, PUEBLO, POB, SUBE, TRUEQUE } from '../nucleo/datos.js';
+import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, SUBE, TRUEQUE } from '../nucleo/datos.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /**
  * Lo que la pantalla dice de cada cosa. Los números salen siempre de nucleo/datos.js (y él, de las tablas): acá sólo van nombres, dibujo, tecla y consejos.
@@ -11,30 +12,36 @@ export const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).p
 /** «comida, chatarra y litio» */
 export const lista = (v) => (v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' y ' + v.at(-1));
 export const plu = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-const baja = (s) => s[0].toLowerCase() + s.slice(1), pc = (f) => Math.round(f * 100) + ' %';
+/** Los números chicos, en palabras: «dos Centros». */
+export const letras = (n) => ['ningún', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] ?? String(n);
+/** Hasta cuánta gente se llega con todos los Centros en pie. El techo de cada momento está en `P.eco[b].techo`, y es menor mientras falte uno. */
+export const TECHO = POB + CENTROS.techo * (CENTROS.tope - 1);
+const baja = (s) => s[0].toLowerCase() + s.slice(1);
+export const pc = (f) => Math.round(f * 100) + '\u00a0%';   // el signo no queda solo en el otro renglón
 
 /**
- * pl plural · f femenino · foto: lugar en la tira de retratos (si no está, se dibuja con iconos.js) · t: tecla del botón
+ * pl plural, el rótulo de su tarjeta · varias: el plural para contar, si no es ese («2 artillerías») · f femenino · foto: lugar en la tira de retratos (si no está, se dibuja con iconos.js) · t: tecla del botón
  * gana y pierde: contra quién · hace: qué es, en una línea que entra en el botón · mas: el resto, para el cartel de ayuda
  * Las teclas no pisan ninguna de las de siempre (A M S G X Q P O C B Z H) ni otra del mismo grupo de botones.
  */
 const MURO = Math.max(...Object.values(EDI).filter((e) => e.def && e.et < 9).map((e) => e.ran), EDI.centro.ran);   // lo más lejos que llega algo que no se mueve
 /** Lo que `k` le saca por segundo a `a`, con las tablas de hoy: de acá sale contra qué sirve cada uno, así un cambio de números no deja a un texto mintiendo. */
 export const pega = (k, a) => { const t = TIPOS.indexOf(k); return N.arma[t] ? (N.dmg[t] / N.cd[t]) * N.contra[t][TIPOS.indexOf(a)] : 0; };
-const RINDE = (k, a) => pega(k, a) / N.pob[TIPOS.indexOf(k)], FLOJO = (k, a) => RINDE(k, a) < Math.max(RINDE('at', a), RINDE('tan', a)) * .35;   // por lugar que ocupa, que es lo que limita cuántos se mandan: el flojo casi no le hace nada
+const RINDE = (k, a) => pega(k, a) / N.pob[TIPOS.indexOf(k)];
+export const FLOJO = (k, a) => RINDE(k, a) < Math.max(RINDE('at', a), RINDE('tan', a)) * .35;   // por lugar que ocupa, que es lo que limita cuántos se mandan: el flojo casi no le hace nada
 const D = {
   fus: { pl: 'Fusileros', foto: 0, t: 'F', gana: 'antitanque, explorador y nave', pierde: 'tanque y artillería', hace: 'Barato, tira a todo', mas: `Barre a los antitanques. Contra blindaje${FLOJO('fus', 'pueblo') ? ' y contra edificios' : ''} casi no hace nada.` },
   at: { pl: 'Antitanques', foto: 1, t: 'T', gana: 'tanque, explorador y nave', pierde: 'fusilero y artillería', hace: 'Rompe tanques', mas: 'A la infantería le hace poco. Un par solo no alcanza contra un tanque: juntá cuatro.' },
   exp: { pl: 'Exploradores', foto: 3, t: 'E', gana: 'obreros sin custodia', pierde: 'casi toda la tropa', hace: 'Rápido, caza obreros', mas: 'Llega primero a los pueblos y a los obreros del otro.' },
   tan: { pl: 'Tanques', foto: 2, t: 'T', gana: 'fusilero, explorador y artillería', pierde: 'antitanque y nave', hace: 'Caro, y se nota', mas: 'Aguanta y pega fuerte. Conviene que no vaya solo.' },
-  art: { pl: 'Artillería', f: 1, foto: 6, t: 'R', gana: 'infantería, explorador y edificios', pierde: 'tanque y nave', hace: 'Voltea edificios', mas: `Tira a ${UNI.art.ran} m${UNI.art.ran > MURO ? ', más lejos que cualquier defensa' : ''}, pero no a menos de ${UNI.art.min}.` },
+  art: { pl: 'Artillería', varias: 'artillerías', f: 1, foto: 6, t: 'R', gana: 'infantería, explorador y edificios', pierde: 'tanque y nave', hace: 'Voltea edificios', mas: `Tira a ${UNI.art.ran} m${UNI.art.ran > MURO ? ', más lejos que cualquier defensa' : ''}, pero no a menos de ${UNI.art.min}.` },
   nav: { pl: 'Naves', f: 1, foto: 4, t: 'N', gana: 'tanque, artillería y explorador', pierde: 'fusilero y antitanque', hace: 'Vuela por encima', mas: '' },
   obr: { pl: 'Obreros', t: 'R', hace: 'Junta y levanta', mas: 'También repara. No pelea. Sale y va derecho a donde marca el punto de reunión.' },
-  bes: { pl: 'Bestias', f: 1, foto: 9, t: 'E', gana: 'tanques y edificios', pierde: 'muchos antitanques y naves juntos', hace: 'Una sola a la vez', mas: 'La que voltea bases.' },
-  centro: { pl: 'Centros', t: 'T', hace: 'Otra vida, más obreros', mas: `Da ${EDI.centro.pob} de lugar, saca otra fila de obreros y se defiende. Perdés cuando te quedás sin ninguno.` },
-  vivienda: { pl: 'Viviendas', f: 1, t: 'V', hace: `${EDI.vivienda.pob} lugares más`, mas: `Sin lugar no sale nadie. El tope es ${POB}.` },
-  huerta: { pl: 'Huertas', f: 1, t: 'U', hace: 'Comida sin fin', mas: `Para ${JUNTA.huerta} obreros, un poco más lenta que un trigal. Va cerca de un Centro o de un Depósito.` },
-  deposito: { pl: 'Depósitos', t: 'D', hace: 'Ahí descargan', mas: `Ponelo pegado a un campo: hasta ${JUNTA.baja} m sirve, y cuanto más cerca, menos caminan. Hace las Herramientas.` },
+  bes: { pl: 'Bestias', f: 1, foto: 8, t: 'E', gana: 'tanques y edificios', pierde: 'muchos antitanques y naves juntos', hace: 'Una sola a la vez', mas: 'La que voltea bases.' },
+  centro: { pl: 'Centros', t: 'T', hace: 'Otra vida, más obreros', mas: `Da ${EDI.centro.pob} de lugar, saca otra fila de obreros y se defiende. Con ${letras(CENTROS.tope)}, que es el máximo, el tope de gente sube a ${TECHO}. Perdés cuando te quedás sin ninguno.` },
+  vivienda: { pl: 'Viviendas', f: 1, t: 'V', hace: `${EDI.vivienda.pob} lugares más`, mas: 'Sin lugar no sale nadie.' },
+  huerta: { pl: 'Huertas', f: 1, t: 'U', hace: 'Comida, y se resiembra', mas: `Entran ${JUNTA.huerta} obreros y da ${JUNTA.siembra} de comida. Cuando se acaba se siembra sola otra vez, por ${JUNTA.resiembra} de chatarra; si no hay, rinde apenas el ${pc(JUNTA.rastrojo)}. Va cerca de un Centro o de un Depósito.` },
+  deposito: { pl: 'Depósitos', t: 'D', hace: 'Ahí descargan', mas: `Ponelo pegado a un campo: hasta ${JUNTA.baja} m sirve, y cuanto más cerca, menos caminan. De otro Depósito, a ${JUNTA.aparte} m o más. Tira a lo que se acerque, esconde ${REFUGIO.depo} obreros y hace las Herramientas.` },
   cuartel: { pl: 'Cuarteles', t: 'E', hace: 'Tropa de a pie', mas: '' },
   fabrica: { pl: 'Fábricas', f: 1, t: 'F', hace: 'Tanques', mas: '' },
   arsenal: { pl: 'Arsenales', t: 'R', hace: 'Mejora la tropa', mas: '' },
@@ -51,6 +58,8 @@ export const POR = Object.fromEntries(FICHA.map((f) => [f.clave, f]));
 export const tipoDe = (k) => TIPOS.indexOf(k);
 /** «un Cuartel», «una Vivienda» */
 export const un = (k) => `${POR[k].f ? 'una' : 'un'} ${POR[k].n}`;
+/** Cómo se llaman `n` de una unidad, contadas y en medio de una frase: «fusilero», «artillerías». */
+export const contadas = (k, n) => (n === 1 ? POR[k].n : POR[k].varias ?? POR[k].pl).toLowerCase();
 
 /** Lo que sale de cada edificio, en el orden en que van los botones. */
 export const SACA = Object.fromEntries(Object.keys(EDI).map((k) => [k, [...Object.keys(UNI).filter((u) => UNI[u].de === k), ...(k === 'centro' ? ['etapa'] : []), ...Object.keys(MEJORAS).filter((m) => MEJORAS[m].de === k)]]));
@@ -65,6 +74,11 @@ export function abre(et) {
   const v = [...OBRAS.filter((k) => EDI[k].et === et).map((k) => EDI[k].n), ...Object.keys(UNI).filter((k) => UNI[k].et === et).map((k) => UNI[k].n)];
   for (const k in MEJORAS) MEJORAS[k].et.forEach((e, i) => { if (e === et) v.push(MEJORAS[k].n + (MEJORAS[k].et.length > 1 ? ' ' + (i + 1) : '')); }); return v;
 }
+/** Lo mismo en un renglón de botón: el primer edificio y la primera unidad, que es lo que hace querer la etapa, y cuántos más. */
+function abreCorto(et) {
+  const v = abre(et), dos = [OBRAS.find((k) => EDI[k].et === et), Object.keys(UNI).find((k) => UNI[k].et === et)].filter(Boolean).map((k) => POR[k].n), L = [...dos, ...v.filter((n) => !dos.includes(n))].slice(0, 2), mas = v.length - L.length;
+  return !v.length ? '' : mas ? `${L.join(', ')} y ${mas} más` : lista(L);
+}
 /** Cómo se llama un botón para este bando ahora: las mejoras y las etapas, por el nivel que sigue. */
 export function nombre(k, eco) {
   if (k === 'etapa') return ETAPAS[Math.min(ETAPAS.length - 1, eco.et + 1)].n; const m = MEJORAS[k]; if (!m) return POR[k].n;
@@ -72,20 +86,27 @@ export function nombre(k, eco) {
 }
 /** Lo que da, en una línea que entra en el botón, y lo que lo explica en el cartel. */
 export function da(k, eco) {
-  if (k === 'etapa') { const v = abre(eco.et + 1); return { hace: `Abre ${v.length} cosas`, mas: v.length ? `Abre ${lista(v)}. Los obreros juntan ${pc(JUNTA.etapa)} más y el Centro pega más fuerte. Mientras tanto, ese Centro no saca obreros.` : '' }; }
-  if (k === 'herr') return { hace: 'Juntan más por viaje', mas: 'Cada obrero junta más rápido y carga más. Vale para todos, y conviene temprano.' };
+  if (k === 'etapa') { const v = abre(eco.et + 1); return { hace: abreCorto(eco.et + 1), mas: v.length ? `Abre ${lista(v)}. El Centro pega más fuerte${SUBE.etapa[eco.et] ? ` y tu tropa pega y aguanta ${pc(SUBE.etapa[eco.et])} más que al principio` : ''}. Mientras tanto, ese Centro no saca obreros.` : '' }; }
+  if (k === 'herr') return { hace: 'Juntan más por viaje', mas: `Cada obrero junta más rápido y carga ${pc(HERR)} más. Vale para todos, y conviene temprano.` };
   if (k === 'armas') return { hace: `Pega y aguanta ${pc(SUBE.armas)} más`, mas: 'Para toda la tropa, también la que ya está en el campo.' };
   if (k === 'serie') return { hace: `Tanque ${pc(1 - SUBE.serie.precio)} más barato`, mas: `Y sale en ${Math.round(UNI.tan.t * SUBE.serie.t)} s en vez de ${UNI.tan.t}.` };
-  const f = POR[k], s = SACA[k]?.filter((x) => UNI[x] && x !== 'obr') ?? []; let mas = f.mas; if (s.length) mas = `De acá sale: ${lista(s.map((x) => baja(UNI[x].n)))}.`; if (k === 'arsenal') mas = `Hace ${lista(SACA.arsenal.map((x) => MEJORAS[x].n))}.`; return { hace: f.hace, mas };
+  const f = POR[k], s = SACA[k]?.filter((x) => UNI[x] && x !== 'obr') ?? []; let mas = f.mas; if (s.length) mas = `De acá sale: ${lista(s.map((x) => baja(UNI[x].n)))}.`; if (k === 'vivienda' && eco.techo) mas += ` Tu tope es ${eco.techo}${eco.techo < TECHO ? `; con ${letras(CENTROS.tope)} ${D.centro.pl}, ${TECHO}` : ''}.`; if (k === 'arsenal') mas = `Hace ${lista(SACA.arsenal.map((x) => MEJORAS[x].n))}.`; return { hace: f.hace, mas };
 }
-/** Con qué se rinde un pueblo ajeno: de lo que se puede tener en las dos primeras etapas, lo que le pega en serio; y los que no conviene mandar. */
-export const RINDEN = Object.keys(UNI).filter((k) => UNI[k].et <= 2 && pega(k, 'pueblo') > 0 && !FLOJO(k, 'pueblo')).sort((a, b) => pega(b, 'pueblo') - pega(a, 'pueblo')), FLOJOS = Object.keys(UNI).filter((k) => UNI[k].et <= 2 && pega(k, 'pueblo') > 0 && FLOJO(k, 'pueblo'));
-export { COLA, ALCE, ETAPAS, MEJORAS, PUEBLO, TRUEQUE, POB, UNI, EDI, UNIDADES, TIPOS };
+/** Con qué se voltea eso que no se mueve: de lo que se puede tener en las dos primeras etapas, lo que le pega en serio. */
+export const voltean = (a) => Object.keys(UNI).filter((k) => UNI[k].et <= 2 && pega(k, a) > 0 && !FLOJO(k, a)).sort((x, y) => pega(y, a) - pega(x, a));
+/** Un pueblo ajeno: con qué se rinde, y los que no conviene mandar. */
+export const RINDEN = voltean('pueblo'), FLOJOS = Object.keys(UNI).filter((k) => UNI[k].et <= 2 && pega(k, 'pueblo') > 0 && FLOJO(k, 'pueblo'));
+export { COLA, ALCE, ETAPAS, MEJORAS, PUEBLO, TRUEQUE, POB, CENTROS, JUNTA, REFUGIO, UNI, EDI, UNIDADES, TIPOS };
 
-export const BANDO = {
-  EFE: { n: 'Imperio', el: 'el Imperio', largo: 'Imperio Ecofascista', tinta: '#a4dc72', apodo: { exp: 'Ñandú', tan: 'Yaguareté', nav: 'Cóndor', art: 'Volcán', bes: 'Gliptodonte' } },
-  ASC: { n: 'Comuna', el: 'la Comuna', largo: 'Comuna Socialista Automatizada', tinta: '#ff8d84', apodo: { exp: 'Centinela', tan: 'T-90 Comunal', nav: 'Vector', art: 'Plan Quinquenal', bes: 'Centinela III' } },
-};
+/** Cómo se llama cada bando: `n` a secas, `el` con artículo, `apodo` de cada unidad y nombre de sus `edificios`. Sale de src/facciones. */
+export const BANDO = FACCIONES;
+/** Cómo le dice esa facción a una unidad o a un edificio, o '' si no tiene nombre suyo. Va siempre al lado del común, que es el que dice el botón: «Fábrica», y al lado, chico, el de ellos. */
+export const propio = (fac, k) => BANDO[fac]?.apodo?.[k] ?? BANDO[fac]?.edificios?.[k] ?? '';
+/** A pie, el apodo es el del arma que lleva: el que habla es el fusilero, no el fusil. */
+const ARMA = new Set(['fus', 'at']);
+export const quienHabla = (fac, k) => (!ARMA.has(k) && propio(fac, k)) || POR[k].n;
+/** «un fusilero con Fusil Espina», «una nave Harpía», «un explorador» */
+export const conApodo = (fac, k) => { const a = propio(fac, k); return un(k).toLowerCase() + (a && (ARMA.has(k) ? ' con ' : ' ') + a); };
 
 /** Los niveles de la computadora, por número. El 0 no existe. */
 export const NIVELES = ['', 'Fácil', 'Normal', 'Difícil'];

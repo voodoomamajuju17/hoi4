@@ -1,6 +1,6 @@
 /**
- * Lo que el núcleo necesita saber de cada cosa. Los números de balance vienen todos de tablas.js, que es copia del simulador y no se toca:
- * acá está sólo lo que el simulador no tenía porque allá todo era un punto: cuerpos, proyectiles, tamaños en celdas y los arreglos por tipo (`F`).
+ * Lo que el núcleo necesita saber de cada cosa. Los números de balance vienen todos de tablas.js, que es la que manda:
+ * acá está sólo lo que hace falta porque las cosas tienen cuerpo: tamaños, proyectiles, celdas y los arreglos por tipo (`F`).
  */
 import { REC, UNI, EDI, CONTRA } from './tablas.js';
 export * from './tablas.js';
@@ -42,7 +42,7 @@ export const CUERPO = {
   bes: { clase: 1, radio: 2.4, eje: 2, gira: 1.3, torre: 1.8, anda: true, acel: 5, frena: 10, masa: 40, aplasta: true },
 };
 /** Lo que gira el cañón de cada edificio que tira, en rad/s. */
-const GIRA_EDIF = { centro: 5, nido: 8, canon: 3.5, pueblo: 4 };
+const GIRA_EDIF = { centro: 5, deposito: 7, nido: 8, canon: 3.5, pueblo: 4 };
 for (const k in LADO) CUERPO[k] = { clase: 3, radio: (LADO[k] * CELDA) / 2, eje: 0, gira: 0, torre: GIRA_EDIF[k] ?? 0, anda: false, acel: 0, frena: 1, masa: 1e6 };
 
 /**

@@ -1,6 +1,36 @@
 /** Edificios de la Comuna: chapa blanca, pizarra y rojo; todo en planos rectos, sobre patas o plataformas. El frente mira a +z. */
 import { baliza, cajon, cano, escalera, lugar, mastil, parapeto, poli, reticulado, ronda, tambor, ventilador } from './muebles.mjs';
-const { sin, cos, PI } = Math;
+import { aviso, chorrea, COMUN, dado, grilla, hex, linea, mezcla, mod, nubes, por, saltada, suave } from './pintura.mjs';
+const { abs, min, max, sin, cos, hypot, PI } = Math;
+
+/** Engranaje de seis lados con ventana al medio. */
+const engrane = (x, y) => { const r = hypot(x, y), a = Math.atan2(y, x), d = suave(-0.25, 0.25, cos(a * 9)) * 0.16, h = max(abs(x) * 0.866 + abs(y) * 0.5, abs(y)); return (1 - suave(0.84 + d, 0.88 + d, r)) * suave(0.5, 0.54, h) + (1 - suave(0.24, 0.28, h)); };
+const BLANCO = hex(0xe2ded5), GRISC = hex(0xbdbcb5), PIZARRA = hex(0x3a4149), PIZARRA2 = hex(0x262b31), ACERO = hex(0x7d8388), NARANJO = hex(0xd8782a), CIAN = hex(0xbfeaf2);
+/** Chapas de distinto tamaño: la grilla grande partida al azar. */
+const chapon = (x, y, p, s) => { let g = grilla(x, y, p, p), t = dado(g.i, g.j, s); if (t > 0.45) { const q = t > 0.75 ? grilla(x, y, p / 2, p) : grilla(x, y, p, p / 2); g = q; } return { ...g, t: dado(g.i + 31, g.j + 7, s) }; };
+const blanca = (x, y, p, s, c = BLANCO) => { const g = chapon(x, y, p, s), n = nubes(x, y, 9, 9, s), j = linea(g.d, 0.022), rem = 1 - suave(0.025, 0.045, hypot(min(g.u, 1 - g.u) - 0.1, min(g.v, 1 - g.v) - 0.1)); return { g, j, c: por(mezcla(c, GRISC, g.t * 0.5 + n * 0.35), 1 - j * 0.62 - chorrea(x, y, s + 5) * 0.13), h: suave(0, 0.04, g.d) * 0.04 + rem * 0.02 }; };
+/** Pinturas de la Comuna: ver pintura.mjs. */
+export const PINTURAS = {
+  panel: [4, (x, y) => { const b = blanca(x, y, 2, 3), m = b.g.t > 0.86 && b.g.u > 0.7 && b.g.u < 0.85 && b.g.v > 0.6 && b.g.v < 0.8; return { c: m ? [0.8, 0.8, 0.8] : b.c, h: b.h, r: 0.55, b: m ? 1 : 0 }; }],
+  pizarra: [3, (x, y) => { const g = chapon(x, y, 1.5, 6), n = nubes(x, y, 9, 9, 6), s = saltada(g.d, x, y, 9, 0.05); return { c: mezcla(por(mezcla(PIZARRA2, PIZARRA, 0.35 + g.t * 0.6 + n * 0.3), 1 - linea(g.d, 0.025) * 0.5), ACERO, s * 0.6), h: suave(0, 0.04, g.d) * 0.04, r: 0.6 }; }],
+  gajo: [3, (x, y) => { const b = blanca(x, y, 3, 8), t = linea(mod(x, 0.75) - 0.375, 0.012) * 0.25; return { c: por(b.c, 1 - t), h: b.h - t * 0.05, r: 0.5 }; }],
+  cubierta: [3, (x, y) => { const g = grilla(x, y, 1.5, 1.5), n = nubes(x, y, 10, 10, 4), o = abs(sin(x * 8 * PI)) * abs(sin(y * 8 * PI)), e = dado(g.i, g.j, 2) > 0.7 && g.d > 0.3; return { c: mezcla(mezcla(hex(0xa3a39c), hex(0xc4c3bb), n), PIZARRA, max(linea(g.d, 0.02) * 0.75, e ? 0.55 : 0)), h: suave(0, 0.04, g.d) * 0.03 + o * 0.012 + (e ? 0.05 : 0), r: 0.75 }; }],
+  rojo: [2, (x, y) => { const n = nubes(x, y, 8, 8, 5), d = min(mod(x, 1), 1 - mod(x, 1)), s = saltada(d, x, y, 2, 0.08), c = 0.58 + n * 0.25; return { c: s > 0.45 ? ACERO : [c, c, c], h: suave(0, 0.03, d) * 0.03, r: 0.5, b: s > 0.45 ? 0 : 1 }; }],
+  aviso: [2, (x, y) => { const a = aviso(x, y, 0.5), n = nubes(x, y, 8, 8, 5); return { c: mezcla(por(hex(0xe0b52a), 0.8 + n * 0.3), PIZARRA2, a), h: 0, r: 0.7 }; }],
+  bando: COMUN.bando,
+  ventana: [3, (x, y) => {     // tira corrida de vidrio negro con luces de a ratos
+    const b = blanca(x, y, 1.5, 12), v = y > 1.25 && y < 2.15, ma = !v && y > 1.13 && y < 2.27, g = grilla(x, y, 0.75, 3), pal = g.d < 0.04, t = dado(g.i, 1, 7), lin = y > 2.62 && y < 2.8; return { c: v ? (pal ? PIZARRA : t > 0.45 ? CIAN : hex(0x1d2d38)) : ma ? PIZARRA2 : lin ? [0.85, 0.85, 0.85] : b.c, h: v ? (pal ? 0 : -0.06) : ma ? 0.08 : b.h, r: v ? 0.2 : 0.55, e: v && !pal && t > 0.45 ? 0.66 : 0, b: lin ? 1 : 0 };
+  }],
+  porton: [1, (x, y) => {      // justo: persiana gris con rayas del bando y marco de aviso
+    const m = min(min(x, 1 - x), 1 - y), marco = m < 0.075, k = mod(y, 0.125) / 0.125, n = nubes(x, y, 8, 8, 4), r = !marco && abs(x - 0.5) > 0.16 && abs(x - 0.5) < 0.27; return { c: marco ? mezcla(hex(0xe0b52a), PIZARRA2, aviso(x, y, 0.1)) : r ? [0.85, 0.85, 0.85] : por(mezcla(ACERO, GRISC, 0.3 + n * 0.5), k < 0.1 ? 0.5 : 1), h: marco ? 0.02 : suave(0, 0.2, k) * 0.012, r: 0.6, b: r ? (k < 0.1 ? 0.6 : 1) : 0 };
+  }],
+  piso: [3, (x, y) => { const g = grilla(x, y, 1.5, 1.5), n = nubes(x, y, 10, 10, 7), t = dado(g.i, g.j, 4); return { c: por(mezcla(hex(0x9d9b92), hex(0xb9b7ad), n * 0.7 + t * 0.4), 1 - linea(g.d, 0.03) * 0.45), h: suave(0, 0.05, g.d) * 0.025 + n * 0.01, r: 0.9 }; }],
+  metal: [2, (x, y) => { const g = grilla(x, y, 1, 1), n = nubes(x, y, 8, 8, 6), rej = g.d > 0.14 && mod(g.i + g.j, 2) === 0, o = rej ? 0.5 + 0.5 * cos((y / 0.125) * 2 * PI) : 1; return { c: mezcla(por(ACERO, 0.65 + n * 0.5), PIZARRA2, rej ? 0.85 - o * 0.8 : linea(g.d, 0.02) * 0.6), h: o * 0.05 + suave(0, 0.03, g.d) * 0.03, r: 0.5 }; }],
+  estandarte: [1, (x, y) => { const pl = 0.86 + 0.14 * cos(x * 6 * PI) + 0.1 * (nubes(x, y, 6, 6, 3) - 0.5), E = engrane((x - 0.5) / 0.3, (y - 0.66) / 0.15), fr = y < 0.3 && y > 0.25 || y < 0.2 && y > 0.17, f = E > 0.5 || fr; return { c: f ? por(BLANCO, pl) : [pl * 0.9, pl * 0.9, pl * 0.9], h: 0, r: 0.9, b: f ? 0 : 1 }; }],
+  solar: [2, (x, y) => { const g = grilla(x, y, 1, 1), c = grilla(x, y, 0.1667, 0.1667), n = nubes(x, y, 3, 3, 4); return { c: g.d < 0.035 ? GRISC : por(mezcla(hex(0x16294f), hex(0x2f5596), n * 0.8 + 0.1), c.d < 0.008 ? 1.5 : 1), h: g.d < 0.035 ? 0.05 : 0, r: g.d < 0.035 ? 0.5 : 0.22 }; }],
+  vidriera: [2, (x, y) => { const g = grilla(x, y, 0.5, 0.5), n = nubes(x, y, 4, 4, 9), f = g.d < 0.03, t = dado(g.i, g.j, 13); return { c: f ? PIZARRA : mezcla(hex(0x6fa9bd), CIAN, n * 0.6 + t * 0.4), h: f ? 0.05 : 0, r: f ? 0.5 : 0.18, e: f ? 0 : 0.56 + t * 0.1 }; }],
+};
+
 
 /** Módulo de seis u ocho lados acostado sobre x, con aros en las puntas. */
 function capsula(p, x0, x1, y, z, w, h, { capa = 'gajo', aro = 'bando', frente = 'ventana', chanfle = 0.7, tapa = 'pizarra' } = {}) {

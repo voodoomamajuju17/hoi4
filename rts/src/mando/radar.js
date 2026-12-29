@@ -38,8 +38,8 @@ export class Radar {
     const r = this.canvas.getBoundingClientRect(), e = this.e ?? this._ejes(), u = ((ev.clientX - r.left) / r.width * e.w - e.w / 2) / e.k, v = -((ev.clientY - r.top) / r.height * e.h - e.h / 2) / e.k, m = this.mapa.medio - 2, c = (n) => Math.max(-m, Math.min(m, n));
     return { x: c(u * e.rx + v * e.ax), z: c(u * e.rz + v * e.az) };
   }
-  /** Ondas donde pasó algo. */
-  destello(x, z, color = MARCA.ajeno) { const d = this.destellos.find((o) => Math.hypot(o.x - x, o.z - z) < 25 && this.t - o.t < 1.5); if (d) return; this.destellos.push({ x, z, color, t: this.t }); if (this.destellos.length > 12) this.destellos.shift(); }
+  /** Ondas donde pasó algo, durante `dura` segundos. */
+  destello(x, z, color = MARCA.ajeno, dura = 2.4) { const d = this.destellos.find((o) => Math.hypot(o.x - x, o.z - z) < 25 && this.t - o.t < 1.5); if (d) return; this.destellos.push({ x, z, color, t: this.t, dura }); if (this.destellos.length > 12) this.destellos.shift(); }
 
   actualiza(dt) {
     this.t += dt; this.falta -= dt; if (this.falta > 0) return; this.falta = CADA;
@@ -57,7 +57,7 @@ export class Radar {
       }
       if (cual === 1) { g.stroke(); g.fill(); }                               // un solo contorno para todos: un montón se ve como una mancha con filo y no como una sopa de rayitas
     }
-    this.destellos = this.destellos.filter((o) => this.t - o.t < 2.4);
+    this.destellos = this.destellos.filter((o) => this.t - o.t < o.dura);
     for (const o of this.destellos) { const f = ((this.t - o.t) * 1.25) % 1, [x, y] = this.px(o.x, o.z); g.strokeStyle = o.color; g.globalAlpha = 1 - f; g.lineWidth = 2 * d; g.beginPath(); g.arc(x, y, (2 + f * 15) * d, 0, 6.29); g.stroke(); } g.globalAlpha = 1;
     const v = this.camara.vista()?.filter(Boolean); if (v?.length > 2) {
       const p = v.map((q) => this.px(q.x, q.z)), cx = p.reduce((a, q) => a + q[0], 0) / p.length, cy = p.reduce((a, q) => a + q[1], 0) / p.length; p.sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));

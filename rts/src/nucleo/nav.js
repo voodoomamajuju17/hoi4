@@ -13,6 +13,7 @@
  * - `version` sube con cada cambio.
  * - Se puede pedir un campo hacia una celda cerrada (el medio de un edificio): lleva al borde que quede más a mano.
  */
+import * as Cuentas from './cuentas.js';
 export const LEJOS = 65535;
 const DI = [1, 1, 0, -1, -1, -1, 0, 1], DJ = [0, 1, 1, 1, 0, -1, -1, -1];   // pares: rectas; impares: diagonales
 const CUBETAS = 64;                                                        // tiene que ser mayor que el paso más caro
@@ -166,7 +167,7 @@ export class Nav {
         const lleno = j === j0 - r || j === j0 + r;
         for (let i = i0 - r; i <= i0 + r; i += lleno ? 1 : 2 * r) {
           if (i < 0 || i >= n || Z[j * n + i] !== zona) continue;
-          const k = j * n + i, d = (this.cx(k) - x) ** 2 + (this.cz(k) - z) ** 2; if (d < bd) { bd = d; best = k; }
+          const k = j * n + i, d = Cuentas.cuad(this.cx(k) - x) + Cuentas.cuad(this.cz(k) - z); if (d < bd) { bd = d; best = k; }
         }
       }
     }
@@ -222,11 +223,17 @@ export class Nav {
       const calma = f.listo && !f.roto && !this.cola.length; if (calma && retoque <= 0) return;   // si hay uno nuevo esperando, éste termina de una vez
       const D = f.listo ? this._otro : f.D, V = this.vec[f.c], R = this.recta[f.c][f.grande], G = this.diag[f.c][f.grande], S = this.salto, hasta = calma ? cupo - retoque : 0;
       if (!this.enCola) { this.dist = 0; if (f.listo) D.fill(LEJOS); this._siembra(f, D); }
-      while (this.enCola && cupo > hasta) {
-        const b = this.dist % CUBETAS; if (!this.cuantos[b]) { this.dist++; continue; }
-        const k = this.cub[b][--this.cuantos[b]]; this.enCola--; if (D[k] !== this.dist) continue; cupo--;
-        const v = V[k], d = this.dist;
-        for (let q = 0; q < 8; q++) if (v & (1 << q)) { const m = k + S[q], nd = d + (q & 1 ? G[m] : R[m]); if (nd < D[m]) { D[m] = nd; this._mete(nd % CUBETAS, m); } }
+      { // lo mismo que antes, con todo a mano: el orden en que se visita cada celda no cambia
+        const cub = this.cub, cuantos = this.cuantos, S0 = S[0], S1 = S[1], S2 = S[2], S3 = S[3], S4 = S[4], S5 = S[5], S6 = S[6], S7 = S[7]; let en = this.enCola | 0, dist = this.dist | 0, cu = cupo | 0;
+        const pone = (nd, m) => { const bb = nd & 63, t = cuantos[bb]++; let a = cub[bb]; if (t === a.length) { const g = new Int32Array(t * 2); g.set(a); a = cub[bb] = g; } a[t] = m; };
+        while (en > 0 && cu > hasta) {
+          const b = dist & 63, nb = cuantos[b]; if (nb === 0) { dist++; continue; } const k = cub[b][nb - 1]; cuantos[b] = nb - 1; en--; if (D[k] !== dist) continue; cu--; const v = V[k]; let m, nd;
+          if (v & 1) { m = k + S0; nd = dist + R[m]; if (nd < D[m]) { D[m] = nd; pone(nd, m); en++; } } if (v & 2) { m = k + S1; nd = dist + G[m]; if (nd < D[m]) { D[m] = nd; pone(nd, m); en++; } }
+          if (v & 4) { m = k + S2; nd = dist + R[m]; if (nd < D[m]) { D[m] = nd; pone(nd, m); en++; } } if (v & 8) { m = k + S3; nd = dist + G[m]; if (nd < D[m]) { D[m] = nd; pone(nd, m); en++; } }
+          if (v & 16) { m = k + S4; nd = dist + R[m]; if (nd < D[m]) { D[m] = nd; pone(nd, m); en++; } } if (v & 32) { m = k + S5; nd = dist + G[m]; if (nd < D[m]) { D[m] = nd; pone(nd, m); en++; } }
+          if (v & 64) { m = k + S6; nd = dist + R[m]; if (nd < D[m]) { D[m] = nd; pone(nd, m); en++; } } if (v & 128) { m = k + S7; nd = dist + G[m]; if (nd < D[m]) { D[m] = nd; pone(nd, m); en++; } }
+        }
+        this.enCola = en; this.dist = dist; cupo = cu;
       }
       if (f.listo) retoque -= c0 - cupo; if (this.enCola) continue;
       this._f = null; f.version = this.version; f.roto = f.enCola = false;
@@ -275,7 +282,7 @@ export class Nav {
   _apoyo(c, x, z, k, r) {
     let b = -1, bd = 1e9; const n = this.n, i0 = k % n, j0 = (k / n) | 0;
     for (let j = Math.max(0, j0 - r); j <= Math.min(n - 1, j0 + r); j++) for (let i = Math.max(0, i0 - r); i <= Math.min(n - 1, i0 + r); i++) {
-      const m = j * n + i; if (!this.libre[c][m]) continue; const d = (this.cx(m) - x) ** 2 + (this.cz(m) - z) ** 2; if (d < bd) { bd = d; b = m; }
+      const m = j * n + i; if (!this.libre[c][m]) continue; const d = Cuentas.cuad(this.cx(m) - x) + Cuentas.cuad(this.cz(m) - z); if (d < bd) { bd = d; b = m; }
     }
     return b;
   }

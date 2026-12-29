@@ -14,6 +14,7 @@ import { Humo, Fuego, Trazas, Estelas, Pedazos, Suelo, Numeros, MARCA } from './
 import { deQuien } from './fx/bandos.js';
 import { AMARILLO, az, BLANCA, BRASA, brilla, CHAPA, CHISPA, CLARO, HOLLIN, HUELLA, LLAMA, NARANJA, NEGRO, POLVAREDA, POLVO, POLVO2, QUEMADO, R, TIERRA } from './fx/paleta.js';
 import { BASE } from './fx/base.js';
+import { FACCIONES } from '../facciones/index.js';
 
 /** Trazadoras: lima las propias, rojas las ajenas, igual que las barras. El claro y el oscuro también las separan, sin depender del tono. */
 const TRAZA = { propio: [0.55, 1.25, 0.12], ajeno: [1.4, 0.13, 0.05], nadie: [1.3, 0.75, 0.2] };
@@ -209,7 +210,7 @@ export class Efectos {
     if (!cu.veh) {
       if (!ve) return;
       for (let i = 0; i < 3; i++) this.humo.pon(this.t + 0.15, e.x + az(-0.4, 0.4), g + 0.25, e.z + az(-0.4, 0.4), az(-1.6, 1.6), az(0.3, 0.9), az(-1.6, 1.6), az(0.6, 1), 0.35, az(0.9, 1.3), 4, 0.2, C.polvo + (R() * 2 | 0), 0, POLVO, 0.42);
-      if ((this.P?.bandos?.[e.bando]?.fac ?? (e.bando ? 'ASC' : 'EFE')) === 'ASC') for (let i = 0; i < 5; i++) this.fuego.pon(this.t, e.x, g + 1, e.z, az(-5, 5), az(3, 7), az(-5, 5), az(0.2, 0.45), 0.08, 0.03, 1, 14, C.chispa, 5, 0, CHISPA, 1);   // los autómatas chispean
+      if (FACCIONES[this.P?.bandos?.[e.bando]?.fac]?.automata) for (let i = 0; i < 5; i++) this.fuego.pon(this.t, e.x, g + 1, e.z, az(-5, 5), az(3, 7), az(-5, 5), az(0.2, 0.45), 0.08, 0.03, 1, 14, C.chispa, 5, 0, CHISPA, 1);   // los autómatas chispean
       return;
     }
     // la nave revienta arriba y cae: el piso se quema y humea recién cuando lo toca (`_estrella`)

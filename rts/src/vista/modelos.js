@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cada } from '../facciones/index.js';
 
 /**
  * Modelos livianos de las unidades (los arma tools/modelos/convertir.mjs). Cada .json trae dos niveles de malla y una textura de poses:
@@ -12,7 +13,7 @@ export const ARENERO = TIPOS.slice(0, 4);
 const SUPLE = { obr: 'fus', bes: 'tan' };
 
 /** Color de bando: se pinta en cascos, hombros, torretas y banderines. */
-export const COLORES = { EFE: 0x8fe03a, ASC: 0xe8180f, NRE: 0xa34dff, FCU: 0x3f6bff, ZJP: 0xff3d78, NAS: 0xffc21f, SHD: 0x35e0a4, HSN: 0x19c6e6, APF: 0xff8a1f, ZAL: 0x6db4ff };
+export const COLORES = cada((F) => F.color);
 
 const ARREGLO = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array };
 
@@ -23,11 +24,11 @@ export function leer(buf) {
   const n = dv.getUint32(4, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), b0 = 8 + n;
   const B = (k) => { const [o, l, t] = J.bloques[k], T = ARREGLO[t]; return new T(buf.slice(b0 + o, b0 + o + l * T.BYTES_PER_ELEMENT)); };
   const radio = Math.hypot(...J.caja[0].map((v, k) => Math.max(Math.abs(v), Math.abs(J.caja[1][k])))), esfera = new THREE.Sphere(new THREE.Vector3(), radio);
-  const asta = lugarDelBanderin(J, B); let sombra;
+  const asta = lugarDelBanderin(J, B); let sombra, piso;
   const geos = J.niveles.map(({ v }, i) => {
     const p = B('p' + i), u = B('u' + i), n3 = B('n' + i), h3 = B('h' + i), P = new Float32Array(v * 3), U = new Float32Array(v * 2), N = new Int8Array(v * 4), H = new Uint8Array(v * 4);
     for (let a = 0; a < v; a++) { for (let k = 0; k < 3; k++) { P[a * 3 + k] = J.lo[k] + (p[a * 3 + k] / 65535) * J.esc[k]; N[a * 4 + k] = n3[a * 3 + k]; H[a * 4 + k] = h3[a * 3 + k]; } for (let k = 0; k < 2; k++) U[a * 2 + k] = J.uv[k] + (u[a * 2 + k] / 65535) * J.uv[2 + k]; }
-    const A = { P, U, N, H, I: B('i' + i) }; if (asta) banderin(A, asta, i ? 2 : 5); if (J.apoyo) zocalo(A, J); if (i === 1) sombra = agrupa(A, J.clase === 'infanteria' ? 0.13 : 0.3, (h) => J.partes[h] >= 3);
+    const A = { P, U, N, H, I: B('i' + i) }; if (J.apoyo && !i) piso = pisada(A, J); if (asta) banderin(A, asta, i ? 2 : 5); if (piso) zocalo(A, J, piso); if (i === 1) sombra = agrupa(A, J.clase === 'infanteria' ? 0.13 : 0.3, (h) => J.partes[h] >= 3);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(A.P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(A.U, 2));
     g.setAttribute('normal', new THREE.BufferAttribute(A.N, 4, true)); g.setAttribute('aHueso', new THREE.BufferAttribute(A.H, 4));
@@ -89,11 +90,28 @@ function agrega(A, P, U, N, H, I) {
   const une = (T, a, b) => { const o = new T(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
   A.P = une(Float32Array, A.P, P); A.U = une(Float32Array, A.U, U); A.N = une(Int8Array, A.N, N); A.H = une(Uint8Array, A.H, H); A.I = une(Uint16Array, A.I, I);
 }
+/**
+ * Dónde va el zócalo. Un tanque es una oruga de punta a punta; una bestia puede andar en cuatro carros, tener adelante una pala que llega al piso o rodar sobre gomas, y ahí la caja corrida se veía como una losa.
+ * De su malla de cerca, cada cuarto de metro a lo largo: `tramos` [desde, hasta] son los lugares donde hay oruga tocando el piso (lo que apoya menos de dos metros y medio es una goma y ya se ve entera), y `medio`, hasta qué ancho la tapa el casco desde arriba.
+ */
+function pisada(A, J) {
+  const { x0, x1, z0, z1 } = J.apoyo; if (J.tipo !== 'bes') return { x0, x1, z0, z1, medio: x0, tramos: [[z0, z1]] };
+  const q = 0.25, W = 64, toca = new Set(), cruza = new Set(), techo = new Set(), tramos = [], { floor, min, max, abs } = Math;
+  for (let t = 0; t < A.I.length; t += 3) {
+    const v = [A.I[t], A.I[t + 1], A.I[t + 2]], [X, Y, Z] = [0, 1, 2].map((k) => v.map((i) => A.P[i * 3 + k])); if (v.some((i) => J.partes[A.H[i * 4]] > 1)) continue;
+    const a = floor(min(...Z) / q), b = floor((max(...Z) - 1e-4) / q);
+    if (min(...Y) < 0.35) for (let k = a; k <= b; k++) (min(...X.map(abs)) < x0 - 0.5 ? cruza : toca).add(k);   // lo que cruza por el medio no es oruga: es una pala
+    else { const d = (X[1] - X[0]) * (Z[2] - Z[0]) - (X[2] - X[0]) * (Z[1] - Z[0]); if (abs(d) > 1e-4) for (let k = a; k <= b; k++) for (let c = floor(min(...X) / q); c <= floor(max(...X) / q); c++) { const x = (c + 0.5) * q, z = (k + 0.5) * q, u = ((X[2] - X[1]) * (z - Z[1]) - (Z[2] - Z[1]) * (x - X[1])) / d, w = ((X[0] - X[2]) * (z - Z[2]) - (Z[0] - Z[2]) * (x - X[2])) / d; if (u >= 0 && w >= 0 && u + w <= 1) techo.add(k * W + c); } }
+  }
+  const K = [...toca].filter((k) => !cruza.has(k)).sort((a, b) => a - b); for (let i = 0, j; i < K.length; i = j) { for (j = i + 1; K[j] === K[j - 1] + 1; j++); const a = K[i] * q, b = (K[j - 1] + 1) * q; if (b - a > 2.5) tramos.push([a < z0 ? z0 : a + 0.35, b > z1 ? z1 : b - 0.35]); }
+  if (!tramos.length) return null; const a = tramos[0][0], b = tramos.at(-1)[1]; let medio = x0; for (let k = floor(a / q) + 1; k < floor(b / q); k++) for (let c = 0; (c + 1) * q <= medio; c++) if (!techo.has(k * W + c) || !techo.has(k * W - 1 - c)) medio = c * q;
+  return { x0, x1, z0: a, z1: b, medio, tramos };
+}
 /** Las mallas livianas no traen la panza ni lo que queda detrás de los faldones: unas cajas negras ahí abajo tapan la luz y el vehículo se ve apoyado (aHueso.w = 3). */
-function zocalo(A, J) {
-  const oruga = J.tipo === 'tan' || J.tipo === 'bes', { x0, x1 } = J.apoyo, corta = oruga ? 0 : 0.35, z0 = J.apoyo.z0 + corta, z1 = J.apoyo.z1 - corta, b = Math.max(0, J.partes.indexOf(0)), P = [], N = [], I = [], v0 = A.P.length / 3;
-  const caja = (a, c, y, h) => { for (const [n, u, v] of [[0, 1, 2], [2, 0, 1], [1, 2, 0]]) for (const s of [0, 1]) { const lo = [a, y, z0], hi = [c, h, z1], q = v0 + P.length / 3; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const p = []; p[n] = s ? hi[n] : lo[n]; p[u] = i ? hi[u] : lo[u]; p[v] = j ? hi[v] : lo[v]; P.push(...p); const m = [0, 0, 0, 0]; m[n] = s ? 127 : -127; N.push(...m); } I.push(...(s ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((k) => q + k)); } };
-  if (oruga) { for (const s of [1, -1]) { const e = [s * (x0 + 0.03), s * (x1 - 0.06)].sort((p, q) => p - q); caja(e[0], e[1], 0, 0.55); } caja(-x0, x0, 0.32, 0.6); } else caja(-x0 * 0.92, x0 * 0.92, 0.3, 0.65);
+function zocalo(A, J, { x0, x1, z0, z1, medio, tramos }) {
+  const oruga = J.tipo === 'tan' || J.tipo === 'bes', b = Math.max(0, J.partes.indexOf(0)), P = [], N = [], I = [], v0 = A.P.length / 3;
+  const caja = (a, c, y, h, z0, z1) => { for (const [n, u, v] of [[0, 1, 2], [2, 0, 1], [1, 2, 0]]) for (const s of [0, 1]) { const lo = [a, y, z0], hi = [c, h, z1], q = v0 + P.length / 3; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const p = []; p[n] = s ? hi[n] : lo[n]; p[u] = i ? hi[u] : lo[u]; p[v] = j ? hi[v] : lo[v]; P.push(...p); const m = [0, 0, 0, 0]; m[n] = s ? 127 : -127; N.push(...m); } I.push(...(s ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((k) => q + k)); } };
+  if (oruga) { for (const s of [1, -1]) { const e = [s * (x0 + 0.03), s * (x1 - 0.06)].sort((p, q) => p - q); for (const [a, c] of tramos) caja(e[0], e[1], 0, 0.55, a, c); } if (medio > 0) caja(-medio, medio, 0.32, 0.6, z0, z1); } else caja(-x0 * 0.92, x0 * 0.92, 0.3, 0.65, z0 + 0.35, z1 - 0.35);
   const n = P.length / 3, U = []; for (let i = 0; i < n; i++) U.push(oruga ? P[i * 3 + 2] : 0, P[i * 3 + 1]);   // en vez de textura: lugar a lo largo y alto, para dibujar el rodado
   agrega(A, P, U, N, Array.from({ length: n }, () => [b, b, 0, 3]).flat(), I);
 }
@@ -206,15 +224,16 @@ totalEmissiveRadiance += diffuseColor.rgb * smoothstep(.55, .9, datos.r) * 2.2 *
 
 /* ------------------------------------------------------------------ carga */
 export class Modelos {
-  constructor(base) { this.base = base; this.facs = []; this.m = {}; this.tex = {}; }
+  /** `prestados`: lo que faltaba y con qué se dibuja, como { FCU_bes: 'FCU_tan' }. */
+  constructor(base) { this.base = base; this.facs = []; this.m = {}; this.tex = {}; this.prestados = {}; }
 
   /**
    * Baja lo que hace falta para que peleen esas facciones. `alProgresar(0-1)`.
-   * `tipos`: qué unidades (por omisión, todas); `normales`: con relieve fino (en calidad baja se puede ahorrar).
+   * `tipos`: qué unidades (por omisión, todas); `normales`: con relieve fino (en calidad baja se puede ahorrar); `ya`: otros Modelos, de los que se toma sin bajar lo que sirva.
    */
-  static async traer(facs, alProgresar, { base = 'unidades/', tipos = TIPOS, normales = true } = {}) {
-    const M = new Modelos(base); M.facs = [...facs];
-    const F = [...new Set(facs)], capas = normales ? ['c', 'm', 'n'] : ['c', 'm'], de = (f, t) => f + '_' + (t === 'fus' || t === 'at' ? 'inf' : t), pide = (j) => capas.map(async (c) => { (M.tex[j] ??= {})[c] = await imagen(base + j + '_' + c + '.webp', c === 'c'); uno(); });
+  static async traer(facs, alProgresar, { base = 'unidades/', tipos = TIPOS, normales = true, ya = null } = {}) {
+    const M = new Modelos(base), hay = (f) => ya?.facs.includes(f); M.facs = [...facs]; for (const f of facs) if (hay(f)) for (const k of ['m', 'tex', 'prestados']) for (const n in ya[k]) if (n.startsWith(f + '_')) M[k][n] = ya[k][n];
+    const F = [...new Set(facs)].filter((f) => !hay(f)), capas = normales ? ['c', 'm', 'n'] : ['c', 'm'], de = (f, t) => f + '_' + (t === 'fus' || t === 'at' ? 'inf' : t), pide = (j) => capas.map(async (c) => { (M.tex[j] ??= {})[c] = await imagen(base + j + '_' + c + '.webp', c === 'c'); uno(); });
     // las texturas se piden sin esperar a la malla, salvo las de los que pueden faltar
     const juegos = [...new Set(F.flatMap((f) => tipos.filter((t) => !SUPLE[t]).map((t) => de(f, t))))], falta = [], total = F.length * tipos.length + (juegos.length + F.length * tipos.filter((t) => SUPLE[t]).length) * capas.length; let k = 0; const uno = (n = 1) => alProgresar?.((k += n) / total);
     await Promise.all([
@@ -226,11 +245,12 @@ export class Modelos {
         if (SUPLE[t]) await Promise.all(pide(M.m[n].tex));
       })),
     ]);
-    for (const [f, t] of falta) if (M.m[f + '_' + SUPLE[t]]) M.m[f + '_' + t] = M.m[f + '_' + SUPLE[t]];
+    for (const [f, t] of falta) if (M.m[f + '_' + SUPLE[t]]) { M.m[f + '_' + t] = M.m[f + '_' + SUPLE[t]]; M.prestados[f + '_' + t] = f + '_' + SUPLE[t]; }
     return M;
   }
 
-  soltar() { for (const n in this.m) { for (const g of this.m[n].geos) g.dispose(); this.m[n].poses.dispose(); } for (const t in this.tex) for (const x of Object.values(this.tex[t])) x.dispose(); this.m = {}; this.tex = {}; }
+  /** `salvo`: otros Modelos que se siguen usando; lo que comparten con éstos queda. */
+  soltar(salvo = null) { const van = new Set(Object.values(this.m)), quedan = new Set(Object.values(salvo?.m ?? {})); for (const m of van) if (!quedan.has(m)) { for (const g of m.geos) g.dispose(); m.poses.dispose(); } for (const t in this.tex) if (salvo?.tex[t] !== this.tex[t]) for (const x of Object.values(this.tex[t])) x.dispose(); this.m = {}; this.tex = {}; }
 }
 
 async function imagen(url, srgb) {

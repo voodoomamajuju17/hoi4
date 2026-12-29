@@ -121,8 +121,10 @@ export class Motor {
     this._cuadros = 0; this._antes = 0; this._perdido = false;
     this._rayo = new THREE.Vector3(); this._quad = [0, 1, 2, 3].map(() => ({ x: 0, z: 0 }));
 
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (this._suelto) return; this._perdido = true; this._cartel ??= cartel(canvas, 'Se cortó el video', 'La placa de video dejó de responder. La batalla quedó en pausa: esperá unos segundos o volvé a cargar la página.', ['Volver a cargar', () => location.reload()]); this.alPerder?.(true); });
-    canvas.addEventListener('webglcontextrestored', () => { this._perdido = false; this._cartel?.remove(); this._cartel = null; this._reflejos(); this._sucio = true; this.alPerder?.(false); });
+    // el cartel y `alPerder` quedan agarrados a estos dos: sin soltarlos, cada cambio de calidad dejaba el motor viejo entero en la memoria
+    this._corte = new AbortController(); const { signal } = this._corte;
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (this._suelto) return; this._perdido = true; this._cartel ??= cartel(canvas, 'Se cortó el video', 'La placa de video dejó de responder. La batalla quedó en pausa: esperá unos segundos o volvé a cargar la página.', ['Volver a cargar', () => location.reload()]); this.alPerder?.(true); }, { signal });
+    canvas.addEventListener('webglcontextrestored', () => { this._perdido = false; this._cartel?.remove(); this._cartel = null; this._reflejos(); this._sucio = true; this.alPerder?.(false); }, { signal });
     this.calidad(this.nivel);
     this._mira = new ResizeObserver(() => { this._sucio = true; }); this._mira.observe(canvas);
   }
@@ -230,5 +232,5 @@ export class Motor {
   }
 
   /** Suelta también la memoria de la placa, sin esperar al recolector. Después de esto el canvas ya no sirve. */
-  suelta() { this._suelto = true; this._mira.disconnect(); this.sol.shadow.map?.dispose(); this._env?.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this._cartel?.remove(); }
+  suelta() { this._suelto = true; this._corte.abort(); this._mira.disconnect(); this.sol.shadow.map?.dispose(); this._env?.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this._cartel?.remove(); }
 }

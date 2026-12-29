@@ -2,9 +2,9 @@
 
 Juego de estrategia en tiempo real para el navegador, en el mundo de Magallanes 2100. Convive con el shooter (`../shooter`): son dos juegos distintos.
 
-Se juega **una partida entera** contra la computadora, Imperio o Comuna, en la Estepa: arrancás con un Centro y seis obreros, juntás comida, chatarra y litio, levantás la base, pasás de etapa (Campamento, Villa, Ciudad, Meganación), tomás los pueblos del medio y sacás tropa, tanques, artillería y naves. Hay pocas unidades a la vez y cada tanque cuesta. Gana el que deja al otro sin Centros o el que aguanta los cinco pueblos. Dura alrededor de media hora.
+Se juega **una partida entera** contra la computadora, con cualquiera de las diez facciones de Magallanes contra cualquiera de las otras nueve, en la Estepa: arrancás con un Centro y seis obreros, juntás comida, chatarra y litio, levantás la base, pasás de etapa (Campamento, Villa, Ciudad, Meganación), tomás los pueblos del medio y sacás tropa, tanques, artillería y naves. Hay pocas unidades a la vez y cada tanque cuesta. Gana el que deja al otro sin Centros o el que aguanta los cinco pueblos. Dura alrededor de media hora. Por ahora las diez juegan con las mismas reglas: cambia cómo se ven, cómo hablan y cómo suenan.
 
-También está la **pelea suelta** (el arenero): tropa contra tropa, sin base, de 8 a 60 por bando. La computadora tiene tres niveles y nunca hace trampa. Todavía no hay superarma, niebla, campaña ni voces grabadas: por ahora los avisos son texto y tonos. Lo que viene está en `plan/`.
+También está la **pelea suelta** (el arenero): tropa contra tropa, sin base, de 8 a 60 por bando. La computadora tiene tres niveles y nunca hace trampa. La partida se guarda sola: se puede cerrar y seguir otro día, y volver a verla cuando termina. Todavía no hay superarma, niebla, campaña ni voces grabadas: por ahora los avisos son texto y tonos. Lo que viene está en `plan/`.
 
 ## Correrlo
 
@@ -16,32 +16,52 @@ node tools/build.mjs            # deja el juego en dist/
 python3 -m http.server -d dist 8080
 ```
 
-y abrir http://localhost:8080. `dist/` (unos 7,7 MB; el empaquetado falla si pasa de 9) se sube tal cual a cualquier hosting de archivos: rutas relativas y nada por red. Con `--chico no` el código queda legible para depurar, y con `--en carpeta` sale en otro lado sin tocar `dist/`.
+y abrir http://localhost:8080. `dist/` se sube tal cual a cualquier hosting de archivos: rutas relativas y nada por red. Entero pesa unos 32 MB, pero cada quien baja sólo las dos facciones que pelean: hasta unos 8, y el empaquetado falla si pasan de 9. La primera vez puede sumarse la que se ve atrás del inicio, unos 3 más. Con `--chico no` el código queda legible para depurar, y con `--en carpeta` sale en otro lado sin tocar `dist/`.
 
-Para pasárselo a alguien en un solo archivo que se abre con doble clic, sin servidor ni red: `node tools/suelto.mjs JUGAR.html` después de empaquetar (unos 9 MB, con los modelos adentro).
+Para pasárselo a alguien en un solo archivo que se abre con doble clic, sin servidor ni red: `node tools/suelto.mjs JUGAR.html` después de empaquetar (unos 38 MB: van las diez facciones, con sus modelos adentro).
 
 La primera vez el juego elige la calidad según la placa de video. «Prueba de rendimiento», en el inicio, pone 200 unidades, más de las que va a tener una batalla, mide 40 segundos y deja un texto para copiar.
 
 ## Mandar
 
-Clic o caja para elegir; clic derecho para mover, atacar, juntar, levantar o reparar, según lo que haya abajo. Una guía de seis pasos acompaña la primera partida, y después queda algún consejo suelto: de a uno, sólo si lo que dice se puede hacer, y nunca más cuando ya se le hizo caso. Las dos cosas se apagan ahí mismo o en el menú.
+Clic o caja para elegir; clic derecho para mover, atacar, juntar, levantar o reparar, según lo que haya abajo. Una guía de siete pasos acompaña la primera partida, y después queda algún consejo suelto: de a uno, sólo si lo que dice se puede hacer, y cuando ya se le hizo caso no insiste, salvo que algo se vuelva a trabar (una Huerta seca, plata parada). Las dos cosas se apagan ahí mismo o en el menú.
 
 - **La base**: **B** construir (cada edificio tiene su letra), **C** el Centro, **O** o el punto el próximo obrero sin trabajo, **Z** la campana (todos a resguardo). Con un edificio elegido, clic derecho pone a dónde va lo que sale; sobre un campo, los obreros nuevos van derecho a juntar.
-- **La tropa**: **Q** toda, **A** y clic para avanzar peleando, **S** para, **G** se planta en el lugar, **X** se dispersa, clic derecho arrastrando forma en línea, Mayús suma a la cola. **W** (o «+ Grupo») hace un grupo con lo elegido; el número lo elige, Mayús + número le suma y Ctrl + número lo arma de nuevo.
+- **La tropa**: **Q** toda menos la que está de guardia (dos veces, toda), **Inicio** va a donde está, de a un grupo, **A** y clic para avanzar peleando, **S** para, **G** se planta en el lugar, **X** se dispersa, clic derecho arrastrando forma en línea, Mayús suma a la cola. **W** (o «+ Grupo») hace un grupo con lo elegido; el número lo elige, Mayús + número le suma y Ctrl + número lo arma de nuevo.
+- **En un teléfono o una tableta** se juega tocando: a los tuyos y después a dónde van. Un dedo mueve el campo, dos lo acercan, y «Varios» encierra con el dedo. Es más cómodo en una PC.
 - **Espacio** lleva al último aviso, **P** pausa, **F2** y **F3** cambian la velocidad. **F1** muestra todas las teclas.
+
+## Guardar y volver a ver
+
+- **Se guarda sola**, cada tanto y al cerrar la página. Si quedó una sin terminar, el inicio ofrece «Seguir la partida» y arranca en pausa donde estaba. «Partidas guardadas» tiene las últimas ocho.
+- **Volver a verla**, desde el final o desde la lista: pausa, ×1 a ×8, una línea de tiempo con las etapas, los pueblos, los Centros caídos y las peleas grandes, y se puede ir a cualquier momento. Se elige cualquier cosa de los dos, pero no se manda.
+- **Pasarla**: «Copiar la partida» (en el final, en la pausa y en la lista) deja un texto de unos pocos miles de letras; «Pegar una partida», en el inicio, la abre. En la pausa el texto va hasta ese momento: sirve para contar algo raro en el acto.
+- Una partida sólo se puede ver con la versión del juego en que se jugó. Si es de otra, lo dice.
+
+Cuando alguien pega una, se la mira sin abrir el juego:
+
+```
+node tools/repite.mjs partida.txt                          # la vuelve a jugar, dice si coincide y la cuenta minuto a minuto, con cada orden que dio la persona
+node tools/repite.mjs partida.txt --hasta 12:30            # para ahí y muestra todo lo que hay: qué, dónde, cuánta vida, en qué anda
+node tools/repite.mjs partida.txt --hasta 12:30 --json estado.json
+node tools/repite.mjs partida.txt --reglas ../viejo/rts    # una de otra versión, con la copia del juego de aquel día
+```
 
 ## Probarlo
 
 ```
-node pruebas/todas.mjs                       # el núcleo y el mando: unos cuatro minutos
+node pruebas/todas.mjs                       # el núcleo y el mando: unos ocho minutos
 node pruebas/todas.mjs obreros pueblos       # sólo algunas
+node pruebas/facciones.mjs                   # las diez facciones, y qué le falta hacer a cada una
 node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas    # juega dist/ entero con mouse y teclado y saca capturas; necesita Playwright
 NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs /tmp/capturas --en=/tmp/armado        # lo mismo, sobre otro armado: el de `node tools/build.mjs --en /tmp/armado`
-NODE_PATH=$(npm root -g) node pruebas/clic.cjs        # el clic justo sobre cada unidad y edificio, propio y enemigo, con la cámara a varias distancias
+NODE_PATH=$(npm root -g) node pruebas/clic.cjs        # el clic justo sobre cada unidad y edificio, propio y enemigo, con la cámara a varias distancias. También con una carpeta armada y `--cruce=`
 ```
 
-`pantalla.cjs` corre cuatro partes, y se puede pedir una sola: `--partida` (con base, de los primeros obreros al primer tanque, más dos bases enormes para contar dibujos y triángulos), `--arenero`, `--rendimiento` y `--marco` (adentro de un marco cerrado, y con una carga que falla). También `--calidad=baja|media|alta`. Sin placa de video tarda cerca de media hora, y valen los dibujos, los triángulos y las imágenes, no los cuadros por segundo.
+`pantalla.cjs` corre siete partes, y se puede pedir una sola: `--facciones` (elegir entre las diez, cambiar de rival y mirar que no quede nada del anterior), `--partida` (con base, de los primeros obreros al primer tanque, más dos bases enormes para contar dibujos y triángulos), `--arenero`, `--rendimiento`, `--marco` (adentro de un marco cerrado, y con una carga que falla), `--dedos` (jugar tocando, en un teléfono acostado y parado) y `--repetir` (guardar, seguir, copiar, pegar y volver a ver; los casos que alguna vez se rompieron, `pantalla-repetir-casos.cjs`; y una partida de otras dos facciones con las Huertas a medio gastar, `pantalla-repetir-cosecha.cjs`). También `--calidad=baja|media|alta` y `--cruce=NRE-ZAL`, para jugar la partida y el arenero con otras dos: la propia y la rival. Sin placa de video tarda cerca de media hora, y valen los dibujos, los triángulos y las imágenes, no los cuadros por segundo.
+
+Después de tocar `src/nucleo`, `node tools/cuentas.mjs` deja las cuentas de manera que den lo mismo en cualquier navegador; si hace falta y no se hizo, `todas.mjs` avisa.
 
 Los `pruebas/efectos/*.cjs` dibujan una base o una batalla de mentira para mirarlas de cerca (`base.cjs`, `real.cjs`, `captura.cjs`) y miden el sonido sin parlantes (`oido.cjs`); cada uno dice arriba cómo se usa.
 
-Cómo está armado por dentro: `ARQUITECTURA.md`.
+Cómo está armado por dentro: `ARQUITECTURA.md`. Por qué la cosecha es lenta y cuánto alcanza en cada momento: `plan/ECONOMIA.md`.

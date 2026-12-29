@@ -4,6 +4,7 @@
  */
 import { F } from './datos.js';
 import { NADA } from './marcha.js';
+import * as Cuentas from './cuentas.js';
 
 /**
  * cada: segundos entre decisiones · grupos · sale: segundos hasta la primera salida · tarde: segundos que se demora cada grupo respecto del anterior con 50 unidades (con el doble, el doble: sus peleas también duran más)
@@ -13,11 +14,13 @@ export const NIVELES = {
   // Fácil y Normal van en tres partes iguales y cada una entra por su cuenta: la que se adelanta pelea sola, y ahí está la ventaja de la persona. Difícil llega junta y rodea
   1: { cada: 10, grupos: 3, sale: 12, tarde: 14, rodea: false, junto: false, afloja: 0, cuida: false },
   2: { cada: 7, grupos: 3, sale: 10, tarde: 5, rodea: false, junto: false, afloja: 0.35, cuida: false },
-  3: { cada: 3, grupos: 2, sale: 10, tarde: 0, rodea: true, junto: true, afloja: 0.45, cuida: true },
+  3: { cada: 3, grupos: 2, sale: 10, tarde: 0, rodea: true, junto: true, afloja: 0.45, cuida: true, escolta: true },
 };
+/** El rodeo, en metros: a qué distancia del grueso esperan los rápidos, cuánto se abren para entrar y a cuánto ya van derecho. */
+export const RODEO = { al: 34, abre: 48, entra: 55, escolta: 45, espera: 170 };
 export const JUNTA = 0, ATACA = 1, RODEA = 2, HUYE = 3;
 const NT = F.precio.length;
-const lejos = (a, b, c, d) => Math.sqrt((a - c) ** 2 + (b - d) ** 2);
+const lejos = (a, b, c, d) => Math.sqrt(Cuentas.cuad(a - c) + Cuentas.cuad(b - d));
 
 export class Computadora {
   constructor(P, bando, nivel = 2) {
@@ -76,7 +79,7 @@ export class Computadora {
     let m = null, mp = -1;
     for (const e of M) {
       const pelea = G.some((g) => g.choca && lejos(g.s.x, g.s.z, e.x, e.z) < 75), sigue = this.va && lejos(this.va.x, this.va.z, e.x, e.z) < 45;
-      const p = Math.min(2.5, this.balance(yo, e)) * Math.exp(-lejos(e.x, e.z, yo.x, yo.z) / 220) * (e.n < 3 ? 0.6 : 1) * (pelea ? 2 : 1) * (sigue ? 1.3 : 1); if (p > mp) { mp = p; m = e; }
+      const p = Math.min(2.5, this.balance(yo, e)) * Cuentas.exp(-lejos(e.x, e.z, yo.x, yo.z) / 220) * (e.n < 3 ? 0.6 : 1) * (pelea ? 2 : 1) * (sigue ? 1.3 : 1); if (p > mp) { mp = p; m = e; }
     }
     // al medio de lo que hay ahí, no de lo que tocó juntar: contra un ejército ancho, ir a un pedazo de la punta es darle el costado
     for (let k = 0; k < 2; k++) { const L = this.P.cerca(m.x, m.z, 60, 1 - this.bando); if (L.length) m = this.suma(L); }
@@ -113,11 +116,11 @@ export class Computadora {
       if (g.mandado?.entra) { if (g.choca || P.t - g.mandado.t > 25) this.pasa(g, ATACA); else return; }
       else if (C.junto && !alguien) {
         // al costado y un poco atrás del grueso, hasta que el grueso se tope con algo
-        const o = G.find((x) => x !== g), ax = m.x - o.s.x, az = m.z - o.s.z, d = Math.sqrt(ax * ax + az * az) || 1, k = this.mano(), x = o.s.x - (ax / d) * 14 + (az / d) * 34 * k, z = o.s.z - (az / d) * 14 - (ax / d) * 34 * k;
+        const o = G.find((x) => x !== g), ax = m.x - o.s.x, az = m.z - o.s.z, d = Math.sqrt(ax * ax + az * az) || 1, k = this.mano(), x = o.s.x - (ax / d) * 14 + (az / d) * RODEO.al * k, z = o.s.z - (az / d) * 14 - (ax / d) * RODEO.al * k;
         if (lejos(s.x, s.z, x, z) > 22) this.manda(g, 'mover', x, z); return;
       } else {
         // ahora sí: abierto, a la altura del enemigo, y de ahí para adentro
-        const ax = m.x - s.x, az = m.z - s.z, d = Math.sqrt(ax * ax + az * az) || 1, k = this.mano(), abre = 48; if (d < 55) this.pasa(g, ATACA);
+        const ax = m.x - s.x, az = m.z - s.z, d = Math.sqrt(ax * ax + az * az) || 1, k = this.mano(), abre = RODEO.abre; if (d < RODEO.entra) this.pasa(g, ATACA);
         else { this.manda(g, 'mover', m.x - (ax / d) * 12 + (az / d) * abre * k, m.z - (az / d) * 12 - (ax / d) * abre * k); this.manda(g, 'avanzar', m.x, m.z, true); g.mandado.entra = true; return; }
       }
     }
@@ -126,8 +129,16 @@ export class Computadora {
       const d = lejos(s.x, s.z, m.x, m.z); let atras = 0; for (const o of G) if (o !== g && !(C.rodea && o.papel === 1) && o.hace !== HUYE) atras = Math.max(atras, lejos(o.s.x, o.s.z, m.x, m.z));
       if (!alguien && d < 190 && d < atras - 24) { if (g.mandado?.q !== 'guardia') this.manda(g, 'guardia', s.x, s.z); return; }
     }
+    // si el otro ya viene, lo espera formado: el que llega caminando entra de a uno
+    if (C.escolta && !alguien && !rapido) { const x = s.x - m.x, z = s.z - m.z, d = Math.sqrt(x * x + z * z) || 1; let v = 0; for (const i of m.ids) v += (P.vel[i] * (Cuentas.sin(P.giro[i]) * x + Cuentas.cos(P.giro[i]) * z)) / d; if (d < RODEO.espera && v / m.n > 1.5) { if (g.mandado?.q !== 'guardia') this.manda(g, 'guardia', s.x, s.z); return this.escolta(g, m); } }
     const ids = g.ids, o = g.mandado; let ociosos = 0; for (const i of ids) if (P.ord[i] === NADA && P.blanco[i] < 0) ociosos++;
     if (!o || o.q === 'guardia' || lejos(o.x, o.z, m.x, m.z) > (g.choca ? 30 : 18) || (ociosos > ids.length * 0.3 && P.t - o.t > 3)) { g.ids = ids.filter((i) => !(this.de.get(i).hasta > P.t)); if (g.ids.length) this.manda(g, 'avanzar', m.x, m.z); g.ids = ids; }
+    if (C.escolta) this.escolta(g, m);
+  }
+  /** Difícil: los antitanques llegan más lejos que un tanque, así que el tanque que va adelante de su infantería se come los cohetes de todos. Los tanques marchan detrás de la gente de a pie y entran cuando ella ya está tirando. */
+  escolta(g, m) {
+    const P = this.P, a = this.suma(g.ids.filter((i) => F.inf[P.tipo[i]])), T = g.ids.filter((i) => !F.inf[P.tipo[i]] && !(this.de.get(i).hasta > P.t)); if (a.n < 3 || !T.length) return; const x = m.x - a.x, z = m.z - a.z, d = Math.sqrt(x * x + z * z) || 1, ya = d < RODEO.escolta;
+    if (ya) { if (g.atras) { g.atras = 0; P.orden(this.bando, { q: 'avanzar', ids: T, x: m.x, z: m.z }); } return; } g.atras = 1; P.orden(this.bando, { q: 'mover', ids: T, x: a.x - (x / d) * 12, z: a.z - (z / d) * 12 });
   }
   /** De qué lado se abre primero: se sortea una vez por partida. */
   mano() { return (this._mano ??= this.P.azar.num() < 0.5 ? 1 : -1); }

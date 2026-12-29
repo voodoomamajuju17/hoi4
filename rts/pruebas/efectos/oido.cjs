@@ -1,4 +1,4 @@
-/** Mide el sonido sin parlantes. Uso: NODE_PATH=$(npm root -g) node oido.cjs [carpeta de salida] [muestras] [todo]: con `todo`, cada arma sola en 1, 20 y 200 */
+/** Mide el sonido sin parlantes. Uso: NODE_PATH=$(npm root -g) node oido.cjs [carpeta de salida] [muestras] [todo] [timbres]: con `todo`, cada arma sola en 1, 20 y 200; con `timbres`, sólo los tiros y la radio de las diez facciones, comparados */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const sale = process.argv[2] || '/tmp/efectos', rts = path.resolve(__dirname, '../..');
 (async () => {
@@ -9,6 +9,11 @@ const sale = process.argv[2] || '/tmp/efectos', rts = path.resolve(__dirname, '.
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log('[' + m.type() + ']', m.text().slice(0, 600)); }); p.on('pageerror', (e) => { mal++; console.log('[falla]', e.stack); });
   try {
     await p.goto('file://' + path.join(sale, 'oido.html')); await p.waitForFunction('window.listo');
+    if (process.argv.includes('timbres')) {   // ninguna facción puede sonar más fuerte ni más chillona que las otras: sería una ventaja, o un castigo
+      const { r, queda } = await p.evaluate('S.timbres()'), F = Object.keys(r), ids = Object.keys(r[F[0]]); if (queda.length) { mal++; console.log('NO quedó algo de las anteriores:', queda.join(' | ')); }
+      for (const id of ids) { const v = F.map((f) => r[f][id]?.fuerte ?? NaN), m = [...v].sort((a, b) => a - b)[v.length >> 1], lejos = F.filter((f, i) => !(Math.abs(v[i] - m) <= 6)); if (lejos.length) mal++; console.log(lejos.length ? 'NO' : '  ', id.padEnd(18), F.map((f, i) => `${f} ${v[i].toFixed(1)}/${r[f][id]?.agudo.toFixed(0)}%`).join('  '), lejos.length ? `<< a más de 6 dB del medio: ${lejos}` : ''); }
+      console.log(mal ? `${mal} mal` : `${ids.length} sonidos de ${F.length} facciones, parejos (dB más fuertes en 400 ms / % arriba de 2,5 kHz)`); return;
+    }
     // fabricar no puede trabar el dibujo: se mira cada tarea del hilo principal, contando sólo el procesador que gastó ella (el reloj de pared también cuenta lo que le sacan los demás programas)
     await b.startTracing(p, { categories: ['toplevel', 'blink.user_timing', 'cppgc'] }); const H = await p.evaluate('S.hornea()'), Z = JSON.parse((await b.stopTracing()).toString()).traceEvents, hilo = Z.find((e) => e.name === 'horno'), peor = Math.max(...Z.filter((e) => e.tid === hilo.tid && e.pid === hilo.pid && e.ph === 'X' && /RunTask/.test(e.name)).map((e) => (e.tdur ?? 0) / 1000));
     const { hecho, ...R } = H; console.log('fabricar', JSON.stringify({ ...R, peorTarea: +peor.toFixed(1) })); console.log('  primeras:', Object.entries(hecho).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k} ${v}`).join(' · '));

@@ -3,8 +3,10 @@
  * Tres dibujos chicos con el mismo tiempo abajo (obreros, tropa, lo juntado por minuto), uno por medida para no mezclar escalas, y abajo la tabla con los mismos dos.
  */
 import { recurso, ESCUDO } from './iconos.js';
-import { BANDO, ETAPAS, EDI, UNI, POR, RECURSO, num, mmss } from './fichas.js';
+import { BANDO, ETAPAS, EDI, UNI, POR, RECURSO, PUEBLO, JUNTA, TIPOS, contadas, letras, num, mmss } from './fichas.js';
+import { El as elLargo } from '../facciones/index.js';
 import { marcaDe } from '../vista/fx/bandos.js';
+import { DT } from '../nucleo/partida.js';
 
 const TINTA = [0, 1].map((b) => marcaDe(b));                              // el mismo verde y el mismo rojo que en el campo y en el radar: lo tuyo y lo del otro, juegues con quien juegues. Lo del otro va además cortado, para quien no los separa
 const RES = ['c', 'h', 'l'], suma = (o, si = () => true) => Object.entries(o ?? {}).reduce((a, [k, n]) => a + (si(k) ? n : 0), 0), total = (j) => (typeof j === 'number' ? j : j ? j.c + j.h + j.l : 0);
@@ -13,8 +15,8 @@ const RES = ['c', 'h', 'l'], suma = (o, si = () => true) => Object.entries(o ?? 
 export function series(historia) {
   const H = historia ?? []; return { t: H.map((h) => h.t), obreros: H.map((h) => h.obreros), tropa: H.map((h) => h.tropa), juntado: H.map((h, i) => { let k = i; while (k > 0 && h.t - H[k].t < 60) k--; const dt = h.t - (k === i ? 0 : H[k].t); return dt > 0 ? Math.max(0, ((total(h.juntado) - (k === i ? 0 : total(H[k].juntado))) / dt) * 60) : 0; }) };
 }
-/** Cuándo llegó a cada etapa: [{ et, t }]. */
-export const pasos = (historia) => { const v = []; let et = 1; for (const h of historia ?? []) while (et < h.et) v.push({ et: ++et, t: h.t }); return v; };
+/** Cuándo llegó a cada etapa: [{ et, t }]. `hitos`: las marcas de la grabación, que tienen el paso exacto, y `b` de quién; sin ellas sale de la historia, que se anota cada tantos segundos y llega un poco tarde. */
+export const pasos = (historia, hitos = null, b = 0) => { if (hitos) return hitos.filter((h) => h.q === 'etapa' && h.b === b).map((h) => ({ et: h.v, t: h.n * DT })); const v = []; let et = 1; for (const h of historia ?? []) while (et < h.et) v.push({ et: ++et, t: h.t }); return v; };
 /** Un tope redondo para el eje, y en cuántas rayas se parte. */
 export function tope(m) { if (m <= 4) return [4, 2]; const p = 10 ** Math.floor(Math.log10(m)); for (const k of [1, 1.5, 2, 3, 4, 5, 6, 8, 10]) if (k * p >= m) return [k * p, k === 1.5 || k === 3 || k === 6 ? 3 : 2]; return [m, 2]; }
 
@@ -31,25 +33,27 @@ function dibuja(titulo, clave, S, fac, dura) {
 
 /** Una frase con lo que pasó. `dejo`: la persona se fue antes. `cuando`: a qué hora terminó, que el reloj sigue un poco mientras se mira caer el Centro. */
 export function porque(P, fac, dejo, cuando = P.t) {
-  const t = mmss(cuando), el = BANDO[fac[1]].el, El = el[0].toUpperCase() + el.slice(1), C = EDI.centro.n, f = P.fin; if (dejo || !f) return `Te retiraste a los ${t}.`;
-  if (f.por === 'pueblos') return f.gana === 0 ? `Aguantaste los cinco pueblos hasta el final. ${t}.` : `${El} aguantó los cinco pueblos hasta el final. ${t}.`; if (f.por === 'rinde') return f.gana === 0 ? `${El} se rindió: ya no tenía con qué volver. ${t}.` : `Te rendiste a los ${t}.`;
+  const t = mmss(cuando), El = elLargo(fac[1]), C = EDI.centro.n, f = P.fin; if (dejo || !f) return `Te retiraste a los ${t}.`;
+  if (f.por === 'pueblos') return f.gana === 0 ? `Aguantaste los ${letras(P.pueblos.length)} pueblos hasta el final. ${t}.` : `${El} aguantó los ${letras(P.pueblos.length)} pueblos hasta el final. ${t}.`; if (f.por === 'rinde') return f.gana === 0 ? `${El} se rindió: ya no tenía con qué volver. ${t}.` : `Te rendiste a los ${t}.`;
   return f.gana === 0 ? `${El} se quedó sin ningún ${C}. ${t}.` : f.gana === 1 ? `Te quedaste sin ningún ${C}. ${t}.` : `Cayeron los últimos dos ${POR.centro.pl} a la vez. ${t}.`;
 }
 /** Qué se le puede decir al que perdió, mirando dónde se separaron. */
 export function consejo(P) {
   if (P.fin?.gana !== 1) return ''; const [a, b] = [0, 1].map((x) => P.eco[x]), m = (e, k) => { const h = e.historia.filter((q) => q.t <= P.t * 0.6); return h.length ? h.reduce((s, q) => s + (q[k] ?? 0), 0) / h.length : 0; }, oa = m(a, 'obreros'), ob = m(b, 'obreros'), ja = suma(a.juntado), jb = suma(b.juntado);
-  if (ob > oa * 1.25) return `Tuvo más obreros desde temprano. Que el ${EDI.centro.n} no pare nunca de sacar.`; if (m(b, 'pueblos') > m(a, 'pueblos') + 1.5) return `Tuvo más pueblos casi toda la partida, y dan solos. Apenas tengas ${EDI.cuartel.n}, mandá uno solo a cada pueblo vacío: el que llega primero se lo queda.`; const [mas, medio] = Object.keys(a.r).sort((x, y) => a.r[y] - a.r[x]); if (suma(a.r) > ja * 0.2 && a.r.h < a.r[mas] * 0.15 && a.r[medio] < a.r[mas] * 0.5) return `Te sobró ${RECURSO[mas]} y te faltó chatarra. En el ${POR.centro.n} se cambia una cosa por otra, y los pueblos abren más fierros.`; if (suma(a.r) > ja * 0.2) return `Te quedó mucho sin gastar. Con otro ${EDI.cuartel.n} o una ${EDI.fabrica.n} más, eso es tropa.`; if (jb > ja * 1.2) return `Juntó más que vos. Un ${EDI.deposito.n} al lado de otro campo da lugar a más obreros, y los pueblos dan solos.`;
+  if (ob > oa * 1.25) return `Tuvo más obreros desde temprano. Que el ${EDI.centro.n} no pare nunca de sacar.`;
+  if (a.r.c < 150 && P.campos.some((c) => c.k === 'c' && c.sitio === 'casa0' && c.q <= 0) && P.edis[0].filter((i) => TIPOS[P.tipo[i]] === 'huerta').length < 3) return `Se te acabó el trigal y te quedaste sin comida. Antes de que se termine, andá levantando ${POR.huerta.pl}: entran ${JUNTA.huerta} obreros en cada una.`;
+  if (m(b, 'pueblos') > m(a, 'pueblos') + 1.5) return `Tuvo más pueblos casi toda la partida, y dan solos. Se abren a los ${mmss(PUEBLO.abre)}: tené para entonces un ${POR.fus.n.toLowerCase()} al lado de cada pueblo vacío, que el que llega primero se lo queda.`; const [mas, medio] = Object.keys(a.r).sort((x, y) => a.r[y] - a.r[x]); if (suma(a.r) > ja * 0.2 && a.r.h < a.r[mas] * 0.15 && a.r[medio] < a.r[mas] * 0.5) return `Te sobró ${RECURSO[mas]} y te faltó chatarra. En el ${POR.centro.n} se cambia una cosa por otra, y los pueblos abren más fierros.`; if (suma(a.r) > ja * 0.2) return `Te quedó mucho sin gastar. Con otro ${EDI.cuartel.n} o una ${EDI.fabrica.n} más, eso es tropa.`; if (jb > ja * 1.2) return `Juntó más que vos. Un ${EDI.deposito.n} pegado a cada campo les acorta el camino, y los pueblos dan solos.`;
   return suma(b.perdidas, (k) => k in UNI) < suma(a.perdidas, (k) => k in UNI) * 0.7 ? 'Juntaste parecido, pero perdiste más tropa. De a uno, sólo a los pueblos vacíos; a pelear, todos juntos.' : 'Estuvo parejo. La próxima es tuya.';
 }
 
-export function arma(P, fac, dejo) {
+export function arma(P, fac, dejo, hitos = null) {
   const S = [0, 1].map((b) => series(P.eco[b].historia)), hay = S.every((s) => s.t.length > 1), dura = hay ? Math.max(...S.map((s) => s.t.at(-1))) : 0, eco = P.eco, esU = (k) => k in UNI, esE = (k) => k in EDI;
-  const fila = (t, f, clase = '') => `<tr class="${clase}"><th>${t}</th>${[0, 1].map((b) => `<td>${f(eco[b], b)}</td>`).join('')}</tr>`, cuales = (o, si) => { const v = Object.entries(o ?? {}).filter(([k, n]) => si(k) && n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3); return v.length ? `<small>${v.map(([k, n]) => `${n} ${(n === 1 ? POR[k].n : POR[k].pl).toLowerCase()}`).join(', ')}</small>` : ''; };
+  const fila = (t, f, clase = '') => `<tr class="${clase}"><th>${t}</th>${[0, 1].map((b) => `<td>${f(eco[b], b)}</td>`).join('')}</tr>`, cuales = (o, si) => { const v = Object.entries(o ?? {}).filter(([k, n]) => si(k) && n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3); return v.length ? `<small>${v.map(([k, n]) => `${n} ${contadas(k, n)}`).join(', ')}</small>` : ''; };
   return `<div class="leyenda">${[0, 1].map((b) => `<span><i class="${b ? 'suya' : ''}" style="background:${TINTA[b]}"></i>${BANDO[fac[b]].n}${b ? '' : ' (vos)'}</span>`).join('')}</div>
   <div class="graficos">${hay ? dibuja('Obreros', 'obreros', S, fac, dura) + dibuja('Tropa', 'tropa', S, fac, dura) + dibuja('Juntado por minuto', 'juntado', S, fac, dura) : '<p class="nota">Duró muy poco para dibujar cómo creció cada uno.</p>'}<div class="lee" hidden></div></div>
   <table><thead><tr><th></th>${[0, 1].map((b) => `<th>${ESCUDO[fac[b]]}${BANDO[fac[b]].n}</th>`).join('')}</tr></thead><tbody>
-  ${fila('Etapas', (e) => { const v = pasos(e.historia); return v.length ? `<div class="etapas">${v.map((x) => `<span>${ETAPAS[x.et].n} <b>${mmss(x.t)}</b></span>`).join('')}</div>` : `Se quedó en ${ETAPAS[e.et].n}`; })}
-  ${fila('Juntado', (e) => `<b>${num(suma(e.juntado))}</b><small class="res3">${RES.map((k) => recurso(k) + num(e.juntado[k])).join(' ')}</small>`)}
+  ${fila('Etapas', (e, b) => { const v = pasos(e.historia, hitos, b); return v.length ? `<div class="etapas">${v.map((x) => `<span>${ETAPAS[x.et].n} <b>${mmss(x.t)}</b></span>`).join('')}</div>` : `Se quedó en ${ETAPAS[e.et].n}`; })}
+  ${fila('Juntado', (e) => `<b>${num(suma(e.juntado))}</b><small class="res3">${RES.map((k) => `<span>${recurso(k)}${num(e.juntado[k])}</span>`).join(' ')}</small>`)}
   ${fila('Hecho', (e) => `<b>${num(suma(e.hechas, esU))}</b> ${suma(e.hechas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.hechas, esE)}</b> ${suma(e.hechas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.hechas, (k) => esU(k))}`)}
   ${fila('Perdido', (e) => `<b>${num(suma(e.perdidas, esU))}</b> ${suma(e.perdidas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.perdidas, esE)}</b> ${suma(e.perdidas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.perdidas, (k) => esU(k))}`)}
   ${fila('Rompió', (e) => `Tropa y edificios por <b>${num(e.roto ?? 0)}</b>`)}</tbody></table>`;

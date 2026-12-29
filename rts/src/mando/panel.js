@@ -7,12 +7,18 @@
  * Se arma de nuevo sólo si cambió lo elegido; si no, cada botón se compara con lo que ya dice y se toca lo mínimo: un botón que se rehace entero pierde el clic que le están dando.
  */
 import { icono, recurso, dibujo } from './iconos.js';
-import { FICHA, POR, BANDO, LUGARES, RECURSO, OBRAS, SACA, COLA, PUEBLO, TRUEQUE, UNI, EDI, ETAPAS, TIPOS, UNIDADES, teclaDe, esMejora, nombre, da, num, lista, plu, un, mmss } from './fichas.js';
-import { traba, comoSeToma } from './razones.js';
+import { FICHA, POR, BANDO, LUGARES, RECURSO, OBRAS, SACA, COLA, PUEBLO, TRUEQUE, UNI, EDI, ETAPAS, TIPOS, UNIDADES, teclaDe, esMejora, nombre, propio, da, num, lista, plu, un, mmss, pc, JUNTA } from './fichas.js';
+import { de as deEl } from '../facciones/index.js';
+import { traba, espera, comoSeToma, dura, minutos } from './razones.js';
+import { solas } from './consejos.js';
+import { di } from './dedos.js';
+import { lugarEdi } from './fotos.js';
 
 export const retrato = (fac, foto) => `style="background-image:url(img/${fac}.webp);background-position:${(foto * 100) / (LUGARES - 1)}% 50%"`;
-/** La figura de una cosa: el retrato de la tropa, o el dibujo de lo que no tiene. */
-export const figura = (k, fac, eco) => (POR[k]?.foto != null ? `<i class="foto" ${retrato(fac, POR[k].foto)}></i>` : dibujo(k === 'etapa' ? 'etapa' + Math.min(ETAPAS.length - 1, eco.et + 1) : k));
+/** Un edificio como lo hace esa facción. El pueblo, que no es de ninguna, y el que todavía no tiene la foto, con el dibujo de siempre. */
+const edificio = (k, fac) => { const n = lugarEdi(fac, k); return n < 0 ? dibujo(k) : `<i class="foto edi" style="background-image:url(img/${fac}_e.webp);background-position:${(n * 100) / (LUGARES - 1)}% 50%"></i>`; };
+/** La figura de una cosa: el retrato de la tropa, la foto del edificio, o el dibujo de lo que no tiene. */
+export const figura = (k, fac, eco) => (POR[k]?.foto != null ? `<i class="foto" ${retrato(fac, POR[k].foto)}></i>` : k === 'etapa' ? dibujo('etapa' + Math.min(ETAPAS.length - 1, eco.et + 1)) : edificio(k, fac));
 export const tono = (f) => (f > 0.55 ? 'var(--lit)' : f > 0.28 ? 'var(--ambar)' : 'var(--mal)');
 /** Cambia el texto o un estilo sólo si es otro. */
 export const pon = (e, k, v) => { if (e && e['_' + k] !== v) { e['_' + k] = v; if (k === 't') e.textContent = v; else if (k === 'h') e.innerHTML = v; else e.style.setProperty(k, v); } };
@@ -30,7 +36,7 @@ export class Panel {
     if (uno < 0) return ['nada', -1]; const t = P.tipo[uno]; return t < UNIDADES ? ['uno', uno] : [TIPOS[t] === 'pueblo' ? 'pueblo' : 'ajeno', uno];
   }
   pinta(todo) {
-    const [que, id] = this._que(), P = this.P, s = this.hud.sel, fac = id >= 0 ? this.hud.fac[P.bando[id]] ?? '' : this.hud.fac[this.b], clave = `${que} ${id} ${id >= 0 ? P.bando[id] : ''} ${s.version}`;
+    const [que, id] = this._que(), P = this.P, s = this.hud.sel, fac = id >= 0 ? this.hud.fac[P.bando[id]] ?? '' : this.hud.fac[this.b], clave = `${que} ${id} ${id >= 0 ? P.bando[id] : ''} ${s.version} ${lugarEdi(fac, 'centro')}`;   // si las fotos llegan con el panel abierto, se arma otra vez
     if (todo || clave !== this.hecho) { this.hecho = clave; this.cartas.clear(); this.e.dataset.n = que; if (s.n) this.hud.yaEligio = true; this.e.dataset.fac = fac; this.e.classList.toggle('ajena', id >= 0 && P.bando[id] !== s.bando); this['_arma_' + que](id, fac); }
     this['_pone_' + que]?.(id, fac);
   }
@@ -42,43 +48,50 @@ export class Panel {
   _pinta_cartas(fac) {
     const P = this.P, b = this.b, eco = P.eco[b], s = this.hud.sel, haciendo = new Map(); for (const i of s.edificios) for (const c of P.cola[i] ?? []) haciendo.set(c.k, (haciendo.get(c.k) ?? 0) + 1);
     for (const e of this.e.querySelectorAll('.carta')) {
-      const k = e.dataset.k, no = traba(P, b, this._orden(k)), n = haciendo.get(k), fin = no?.clave === 'maximo', $ = P.cuesta(b, k), tres = $.c > 0 && $.h > 0 && $.l > 0;
-      const h = `${figura(k, fac, eco)}<span class="nom${nombre(k, eco).length > 12 ? ' largo' : ''}">${nombre(k, eco)}</span><kbd>${teclaDe(k) ?? ''}</kbd><span class="cos${tres ? ' tres' : ''}">${fin ? '' : precio($, no?.falta) + `<span class="seg">${tres ? '' : icono('reloj')}${seg(P.tarda(b, k))}</span>`}</span><span class="por">${no ? no.corto : da(k, eco).hace}</span>${n ? `<em>${esMejora(k) || k === 'etapa' ? icono('sigue') : n}</em>` : ''}`;
+      const k = e.dataset.k, no = traba(P, b, this._orden(k)), n = haciendo.get(k), falta = n && (esMejora(k) || k === 'etapa') && espera(P, b, k), fin = no?.clave === 'maximo', $ = P.cuesta(b, k), tres = $.c > 0 && $.h > 0 && $.l > 0;
+      const h = `${figura(k, fac, eco)}<span class="nom${nombre(k, eco).length > 12 ? ' largo' : ''}">${nombre(k, eco)}</span><kbd>${teclaDe(k) ?? ''}</kbd><span class="cos${tres ? ' tres' : ''}">${fin ? '' : precio($, no?.falta) + `<span class="seg">${tres ? '' : icono('reloj')}${seg(P.tarda(b, k))}</span>`}</span><span class="por">${no ? no.corto : da(k, eco).hace}</span>${n ? `<em>${esMejora(k) || k === 'etapa' ? icono(falta ? 'reloj' : 'sigue') : n}</em>` : ''}`;
       pon(e, 'h', h); const d = no ? no.clave : ''; if (e.dataset.no !== d) { e.dataset.no = d; e.setAttribute('aria-disabled', String(!!no)); }
     }
   }
   /** Lo que explica el cartel de ayuda de un botón: el nombre entero, para qué sirve, por qué está apagado y cómo encargar varios. */
   ayuda(k) {
-    const P = this.P, b = this.b, eco = P.eco[b], no = traba(P, b, this._orden(k)), d = da(k, eco), fac = this.hud.fac[b], ap = BANDO[fac]?.apodo[k], f = POR[k], obras = this.hud.sel.edificio < 0;
+    const P = this.P, b = this.b, eco = P.eco[b], no = traba(P, b, this._orden(k)), d = da(k, eco), fac = this.hud.fac[b], ap = propio(fac, k), f = POR[k], obras = this.hud.sel.edificio < 0;
     const cifras = f?.arma && k !== 'pueblo' ? `<p class="cifras"><span>Vida <b>${num(f.hp)}</b></span><span>Daño <b>${f.dmg}</b></span><span>Alcance <b>${f.ran} m</b></span>${UNI[k] ? `<span>Lugares <b>${f.pob}</b></span>` : ''}</p>` : '';
     return `<h3>${nombre(k, eco)}${ap ? ` <em>${ap}</em>` : ''}</h3>${no ? `<p class="mal">${no.largo}</p>` : ''}<p>${k === 'etapa' ? d.mas : `${d.hace}. ${d.mas}`}</p>${cifras}${f?.gana ? `<p>Le gana a: ${f.gana}<br>Le teme a: ${f.pierde}</p>` : ''}<p class="tip">${obras ? 'Clic y elegís dónde. Con Mayús ponés varios seguidos.' : esMejora(k) || k === 'etapa' ? 'Se paga al encargar. Si cancelás, vuelve todo.' : `Mayús + clic encarga cinco. ${this.P.reune?.[this.hud.sel.edificio] ? '' : 'Clic derecho en el campo: a dónde va lo que sale.'}`}</p>`;
   }
 
   /* ---------- obreros */
-  _arma_obreros() { this.e.innerHTML = `<p class="cab"><b></b><span></span></p><div class="cartas cinco">${this._botones(OBRAS)}</div>`; }
+  _arma_obreros() { this.e.innerHTML = `<p class="cab"><b></b><em></em><span></span></p><div class="cartas cinco">${this._botones(OBRAS)}</div>`; }
   _pone_obreros(id, fac) {
-    const P = this.P, v = [...this.hud.sel.ids], c = this.e.querySelector('.cab'); pon(c.firstChild, 't', v.length === 1 ? 'Obrero' : `${v.length} obreros`); pon(c.lastChild, 't', v.length === 1 ? `${haceObrero(P, id)}. Vida ${Math.ceil(P.hp[id])} de ${P.hpMax[id]}` : resumen(P, v)); this._pinta_cartas(fac);
+    const P = this.P, v = [...this.hud.sel.ids], c = this.e.querySelector('.cab'); pon(c.firstChild, 't', v.length === 1 ? POR.obr.n : `${v.length} obreros`); pon(c.querySelector('em'), 't', v.length === 1 ? propio(fac, 'obr') : ''); pon(c.lastChild, 't', v.length === 1 ? `${haceObrero(P, id)}. Vida ${Math.ceil(P.hp[id])} de ${P.hpMax[id]}` : resumen(P, v)); this._pinta_cartas(fac);
   }
 
   /* ---------- un edificio propio */
-  _ficha(f, titulo = f.n) { return `<div class="info">${dibujo(f.clave)}<h2>${titulo}</h2><div class="vida"><i></i></div><p class="num"></p></div>`; }
+  _ficha(f, titulo = f.n, ap = '') { return `<div class="info">${edificio(f.clave, this.e.dataset.fac)}<h2>${titulo}${ap && ` <em>${ap}</em>`}</h2><div class="vida"><i></i></div><p class="num"></p></div>`; }
   _vida(id, mas = '') { const P = this.P, f = P.hp[id] / P.hpMax[id], v = this.e.querySelector('.vida i'); pon(v, 'width', (f * 100).toFixed(1) + '%'); pon(v, '--v', P.bando[id] === this.hud.sel.bando ? tono(f) : P.bando[id] === 2 ? 'var(--dim)' : 'var(--mal)'); pon(this.e.querySelector('.num'), 't', `${num(Math.ceil(P.hp[id]))} de ${num(P.hpMax[id])} de vida${mas}`); }
-  _arma_edificio(id) {
+  _arma_edificio(id, fac) {
     const f = FICHA[this.P.tipo[id]], saca = SACA[f.clave] ?? [], centro = f.clave === 'centro';
     const cola = saca.length ? `<div class="cola">${Array.from({ length: COLA }, (_, n) => `<button type="button" class="lugar" data-n="${n}" aria-label="Lugar ${n + 1} de la cola"></button>`).join('')}<p class="espera"></p></div>` : '';
-    this.e.innerHTML = this._ficha(f) + (saca.length ? `<div class="hace">${cola}<div class="cartas">${this._botones(saca)}</div></div>` : `<div class="texto"><p class="hacia"></p><p class="nota">${f.mas}</p></div>`) + (centro ? trueque() : '');
+    this.e.innerHTML = this._ficha(f, f.n, propio(fac, f.clave)) + (saca.length ? `<div class="hace">${cola}<div class="cartas">${this._botones(saca)}</div></div>` : `<div class="texto"><p class="hacia"></p>${f.clave === 'huerta' ? '<div class="vida queda"><i></i></div><p class="da"></p>' : ''}<p class="nota">${f.mas}</p></div>`) + (centro ? trueque() : '');
   }
   _pone_edificio(id, fac) {
-    const P = this.P, k = TIPOS[P.tipo[id]], f = POR[k], rep = reparan(P, id); this._vida(id, rep ? '. Lo reparan' : P.hp[id] < P.hpMax[id] - 0.5 && !SACA[k]?.length ? '. Se repara con obreros' : '');
-    if (SACA[k]?.length) { this._cola(id, fac); this._pinta_cartas(fac); } else pon(this.e.querySelector('.hacia'), 't', k === 'huerta' ? huerta(P, id) : f.hace);
+    const P = this.P, k = TIPOS[P.tipo[id]], f = POR[k], rep = reparan(P, id); this._vida(id, rep ? '. Lo reparan' : P.hp[id] < P.hpMax[id] - 0.5 && !SACA[k]?.length ? '. Se repara con obreros' : k === 'deposito' ? `. ${P.gente?.[id] ? plu(P.gente[id], 'obrero adentro', 'obreros adentro') : `Tira a ${f.ran} m`}` : '');
+    if (SACA[k]?.length) { this._cola(id, fac); this._pinta_cartas(fac); } else if (k === 'huerta') this._huerta(id); else pon(this.e.querySelector('.hacia'), 't', f.hace);
     if (k === 'centro') { for (const b of this.e.querySelectorAll('.trueque button')) { const de = b.dataset.de, no = P.eco[this.b].r[de] < TRUEQUE.da; if (b._no !== no) { b._no = no; b.setAttribute('aria-disabled', String(no)); } } const g = P.gente?.[id] ?? 0; pon(this.e.querySelector('.adentro'), 't', P.eco[this.b].campana || g ? `${plu(g, 'obrero adentro', 'obreros adentro')}` : ''); }
+  }
+  /** Una Huerta no es para siempre: cuánto le queda, para cuánto alcanza, y qué pasa cuando se acaba. Si está seca, qué falta para que vuelva. */
+  _huerta(id) {
+    const P = this.P, eco = P.eco[this.b], c = P.campos.find((x) => x.huerta === id); if (!c) return; const $ = (q) => this.e.querySelector(q), falta = Math.ceil(JUNTA.resiembra - eco.r.h), t = dura(P, this.b, c), sin = !(c.baja[this.b] >= 0);
+    pon($('.hacia'), 't', c.g ? `${c.g} de ${c.lug} obreros` : `Nadie la trabaja: entran ${c.lug} obreros`); pon($('.queda i'), 'width', (c.seca ? 0 : (c.q / c.max) * 100).toFixed(0) + '%');
+    pon($('.da'), 'h', c.seca ? '<span class="mal">Está seca</span>' : `Le quedan ${recurso('c')}<b>${num(Math.ceil(c.q))}</b> de ${num(c.max)}${t < Infinity ? `, para ${minutos(t)}` : ''}`);
+    pon($('.nota'), 't', sin ? `No tienen dónde descargar: hace falta un ${EDI.centro.n} o un ${EDI.deposito.n} a menos de ${JUNTA.baja} m.` : c.seca ? (falta > 0 ? `Para sembrarla de nuevo ${falta === 1 ? 'falta' : 'faltan'} ${falta} de ${RECURSO.h}. Mientras tanto rinde apenas el ${pc(JUNTA.rastrojo)}.` : c.g ? 'Se está sembrando de nuevo.' : `Se siembra sola por ${JUNTA.resiembra} de ${RECURSO.h} cuando haya alguien trabajándola.`) : `Cuando se acaba se siembra sola otra vez, por ${JUNTA.resiembra} de ${RECURSO.h}.${falta > 0 && !this.mira ? ` Hoy te ${falta === 1 ? 'falta' : 'faltan'} ${falta}.` : ''}`);
   }
   _cola(id, fac) {
     const P = this.P, C = P.cola[id] ?? [], q = C[0], eco = P.eco[this.b], L = this.e.querySelectorAll('.lugar'); L.forEach((e, n) => {
       const c = C[n]; pon(e, 'h', c ? `${figura(c.k, fac, eco)}<u></u>${n ? '' : '<span></span>'}` : ''); const d = c ? 'x' : ''; if (e.dataset.hay !== d) { e.dataset.hay = d; e.dataset.globo = c ? 'cola:' + n : ''; }
     });
     const parado = q && q.va === false; if (q) { pon(L[0].querySelector('u'), 'width', ((q.t / (q.T || 1)) * 100).toFixed(1) + '%'); pon(L[0].querySelector('span'), 't', parado ? '…' : seg(Math.max(0, q.T - q.t))); }
-    pon(this.e.querySelector('.espera'), 't', parado ? `No hay lugar, espera: levantá una ${EDI.vivienda.n}` : '');
+    pon(this.e.querySelector('.espera'), 't', parado ? (eco.cupo >= eco.techo ? `Es el tope de gente: sale cuando haya lugar` : `No hay lugar, espera: levantá una ${EDI.vivienda.n}`) : '');
   }
 
   /* ---------- varios iguales */
@@ -88,30 +101,30 @@ export class Panel {
   }
   _pone_edificios(id, fac) {
     const P = this.P, eco = P.eco[this.b], v = this.hud.sel.edificios; let n = 0; for (const i of v) n += P.cola[i]?.length ?? 0;
-    for (const e of this.e.querySelectorAll('.lugar')) { const i = +e.dataset.edif, c = P.cola[i]?.[0], m = P.cola[i]?.length ?? 0; pon(e, 'h', P.obra[i] < 1 ? icono('obra') + '<u></u>' : c ? `${figura(c.k, fac, eco)}<u></u>${m > 1 ? `<em>${m}</em>` : ''}` : dibujo(TIPOS[P.tipo[i]])); e.dataset.hay = c ? 'x' : ''; const f = P.obra[i] < 1 ? P.obra[i] : c ? c.t / (c.T || 1) : 0; pon(e.querySelector('u'), 'width', (f * 100).toFixed(1) + '%'); }
+    for (const e of this.e.querySelectorAll('.lugar')) { const i = +e.dataset.edif, c = P.cola[i]?.[0], m = P.cola[i]?.length ?? 0; pon(e, 'h', P.obra[i] < 1 ? icono('obra') + '<u></u>' : c ? `${figura(c.k, fac, eco)}<u></u>${m > 1 ? `<em>${m}</em>` : ''}` : edificio(TIPOS[P.tipo[i]], fac)); e.dataset.hay = c ? 'x' : ''; const f = P.obra[i] < 1 ? P.obra[i] : c ? c.t / (c.T || 1) : 0; pon(e.querySelector('u'), 'width', (f * 100).toFixed(1) + '%'); }
     pon(this.e.querySelector('.cab span'), 't', SACA[TIPOS[P.tipo[id]]]?.length ? (n ? `${plu(n, 'encargo', 'encargos')} en marcha. Lo que pidas va al que tenga menos.` : 'Lo que pidas va al que tenga menos encargos.') : POR[TIPOS[P.tipo[id]]].hace); this._pinta_cartas(fac);
   }
 
   /* ---------- en obra */
-  _arma_obra(id) { const f = FICHA[this.P.tipo[id]]; this.e.innerHTML = this._ficha(f) + `<div class="texto"><p class="hacia"></p><div class="vida obra"><i></i></div><p class="nota"></p><button type="button" class="btn alt" data-q="demoler">Desarmar y recuperar lo pagado</button></div>`; }
+  _arma_obra(id, fac) { const f = FICHA[this.P.tipo[id]]; this.e.innerHTML = this._ficha(f, f.n, propio(fac, f.clave)) + `<div class="texto"><p class="hacia"></p><div class="vida obra"><i></i></div><p class="nota"></p><button type="button" class="btn alt" data-q="demoler">Desarmar y recuperar lo pagado</button></div>`; }
   _pone_obra(id) {
     const P = this.P, f = P.obra[id], n = manos(P, id); this._vida(id); pon(this.e.querySelector('.obra i'), 'width', (f * 100).toFixed(1) + '%'); pon(this.e.querySelector('.hacia'), 't', `En obra: ${Math.floor(f * 100)} %`);
-    pon(this.e.querySelector('.nota'), 't', n ? `${plu(n, 'obrero lo levanta', 'obreros lo levantan')}. Con más, va más rápido.` : 'Está parado: mandale obreros con clic derecho.');
+    pon(this.e.querySelector('.nota'), 't', n ? `${plu(n, 'obrero lo levanta', 'obreros lo levantan')}. Con más, va más rápido.` : solas(P, P.bando[id]).includes(id) ? `Está parado: ${di('mandale obreros con clic derecho', 'elegí obreros y tocalo')}.` : 'Le toca cuando terminen la que están levantando. Si mandás a otro obrero, arranca ya.');
   }
 
   /* ---------- un pueblo, o un edificio del otro */
   _arma_pueblo(id) { const P = this.P, m = this.hud.mapa.pueblos[P.pueblos.indexOf(id)]; this.e.innerHTML = this._ficha(POR.pueblo, m?.n ?? 'Pueblo') + '<div class="texto"><p class="hacia"></p><div class="vida toma"><i></i></div><p class="da"></p><p class="nota"></p></div>'; pon(this.e.querySelector('.da'), 'h', `Da ${recurso(m.da)}<b>${num(PUEBLO.da * 60)}</b> de ${RECURSO[m.da]} por minuto`); }
   _pone_pueblo(id) {
-    const P = this.P, b = P.bando[id], yo = this.hud.sel.bando, t = P.toma[id] ?? 0, de = P.tomaDe[id], quien = (x) => (x === yo ? 'tuyo' : `de ${BANDO[this.hud.fac[x]].el}`); this._vida(id);
+    const P = this.P, b = P.bando[id], yo = this.hud.sel.bando, t = P.toma[id] ?? 0, de = P.tomaDe[id], quien = (x) => (x === yo ? 'tuyo' : deEl(this.hud.fac[x])); this._vida(id);
     pon(this.e.querySelector('.hacia'), 't', b === 2 ? (t > 0 ? `De nadie. Lo está tomando ${de === yo ? 'tu tropa' : BANDO[this.hud.fac[de]].el}` : 'De nadie') : `Es ${quien(b)}`); const v = this.e.querySelector('.toma'); v.hidden = b !== 2; pon(v.firstChild, 'width', (t * 100).toFixed(0) + '%');
-    pon(this.e.querySelector('.nota'), 't', b === yo ? 'Ahí también podés construir, y tu tropa se cura.' : `${comoSeToma(b)}.`);
+    pon(this.e.querySelector('.nota'), 't', b === yo ? 'Ahí también podés construir, y tu tropa se cura.' : `${comoSeToma(b, P.t)}.`);
   }
-  _arma_ajeno(id, fac) { const f = FICHA[this.P.tipo[id]]; this.e.innerHTML = this._ficha(f) + `<div class="texto"><p class="hacia">Es de ${BANDO[fac]?.el ?? 'nadie'}</p><p class="nota">${f.arma ? `Daño ${f.dmg}, alcance ${f.ran} m. ` : ''}${f.clave === 'centro' ? 'Si se queda sin ninguno, ganás.' : f.hace + '.'}</p></div>`; }
-  _pone_ajeno(id) { this._vida(id, this.P.obra[id] < 1 ? '. En obra' : ''); }
+  _arma_ajeno(id, fac) { const f = FICHA[this.P.tipo[id]]; this.e.innerHTML = this._ficha(f, f.n, propio(fac, f.clave)) + `<div class="texto"><p class="hacia">Es ${fac ? deEl(fac) : 'de nadie'}</p><p class="nota">${f.arma ? `Daño ${f.dmg}, alcance ${f.ran} m. ` : ''}${f.clave === 'centro' ? 'Si se queda sin ninguno, ganás.' : f.hace + '.'}</p></div>`; }
+  _pone_ajeno(id) { this._vida(id, this.P.obra[id] < 1 ? '. En obra' : reparan(this.P, id) ? '. Lo están reparando' : ''); }
 
   /* ---------- tropa */
   _arma_uno(id, fac) {
-    const P = this.P, f = FICHA[P.tipo[id]], ap = BANDO[fac].apodo[f.clave];
+    const P = this.P, f = FICHA[P.tipo[id]], ap = propio(fac, f.clave);
     this.e.innerHTML = `${figura(f.clave, fac)}<div class="ficha"><h2>${f.n}${ap ? ` <em>${ap}</em>` : ''}</h2><div class="vida"><i></i></div><p class="num"></p>${f.arma ? `<p class="cifras"><span>Daño <b>${f.dmg}</b></span><span>Alcance <b>${f.ran} m</b></span><span>Velocidad <b>${String(f.v).replace('.', ',')}</b></span></p><p class="contra">Le gana a: ${f.gana}<br>Le teme a: ${f.pierde}</p>` : `<p class="contra">${f.mas}</p>`}</div>`;
   }
   _pone_uno(id) {
@@ -125,7 +138,7 @@ export class Panel {
   }
   _pone_varios() { const m = this.hud.sel.porTipo(); for (const b of this.e.querySelectorAll('.tarjeta')) censo(b.querySelector('canvas'), this.P, m.get(+b.dataset.t) ?? []); }
   _arma_nada() {
-    const h = this.hud, mirar = h.modoJuego === 'mirar', tip = mirar ? 'Pelean dos computadoras. Tocá una unidad para ver cómo está.' : h.yaEligio ? '' : this.P.modo === 'base' ? `Tocá un obrero, o apretá <kbd>C</kbd> para ir a tu ${EDI.centro.n}.` : 'Arrastrá una caja sobre tu tropa, o apretá <kbd>Q</kbd> para elegirlos a todos.';
+    const h = this.hud, mirar = h.modoJuego === 'mirar', tip = mirar ? 'Pelean dos computadoras. Tocá una unidad para ver cómo está.' : h.yaEligio ? '' : this.P.modo === 'base' ? di(`Tocá un obrero, o apretá <kbd>C</kbd> dos veces para ir a tu ${EDI.centro.n}.`, `Tocá un obrero, o tu ${EDI.centro.n}.`) : di('Arrastrá una caja sobre tu tropa, o apretá <kbd>Q</kbd> para elegirlos a todos.', 'Tocá a uno de los tuyos, o «Todos».');
     this.e.innerHTML = tip && `<p class="pista">${tip}</p>`;
   }
 }
@@ -145,7 +158,6 @@ function resumen(P, v) {
 /** Cuántos obreros están levantando o reparando ese edificio. */
 const manos = (P, id) => { let n = 0; for (let a = 0, b = P.bando[id], L = P.lista[b]; L && a < P.cuantas[b]; a++) if (P.oficio[L[a]] === 2 && P.tarea[L[a]] === id) n++; return n; };
 const reparan = (P, id) => P.hp[id] < P.hpMax[id] - 0.5 && manos(P, id) > 0;
-const huerta = (P, id) => { const c = P.campos.find((x) => x.huerta === id); return c ? (c.g ? `${c.g} de ${c.lug} obreros` : `Nadie la trabaja: entran ${c.lug} obreros`) : ''; };
 const trueque = () => `<div class="trueque"><h3>Trueque</h3><div>${RES.flatMap((de) => RES.filter((a) => a !== de).map((a) => `<button type="button" data-de="${de}" data-a2="${a}" data-globo="trueque:${de}${a}" aria-label="${TRUEQUE.da} de ${RECURSO[de]} por ${TRUEQUE.recibe} de ${RECURSO[a]}">${recurso(de)}${TRUEQUE.da}<i>→</i>${recurso(a)}${TRUEQUE.recibe}</button>`)).join('')}</div><p class="adentro"></p></div>`;
 
 /** Una celda por unidad, pintada según la vida: se ve de un vistazo cuántas están por caer. */

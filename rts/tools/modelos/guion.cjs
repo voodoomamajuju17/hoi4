@@ -1,6 +1,6 @@
 /** Lo que se mira siempre: 400 unidades (dibujos, triángulos y milisegundos de Unidades) y una muestra de cada tipo de cerca y de lejos. FACS=EFE,ASC elige facciones, de a pares. */
 module.exports = async (page, foto) => {
-  const F = (process.env.FACS ?? 'EFE,ASC').split(','), solo = process.env.SOLO ?? 'batalla,muestra';
+  const { LISTA } = await import('../../src/facciones/index.js'), F = process.env.FACS?.split(',') ?? LISTA.slice(0, 2), solo = process.env.SOLO ?? 'batalla,muestra';
   const saca = async (n, x, z, dist, seg, giro = Math.PI) => { const r = await page.evaluate(([x, z, d, s, g]) => { banco.mira(x, z, d, g); return banco.avanza(s); }, [x, z, dist, seg, giro]); console.log(n, JSON.stringify(r)); await foto(n); };
   if (solo.includes('muestra')) for (let i = 0; i < F.length; i += 2) {
     const par = [F[i], F[i + 1] ?? F[i]]; await page.evaluate((f) => banco.arma({ escena: 'muestra', llano: 1, facs: f }), par.join());

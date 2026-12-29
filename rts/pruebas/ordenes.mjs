@@ -48,4 +48,12 @@ const nueva = (mapa = llano(), semilla = 1) => new Partida({ mapa, semilla });
   for (const [a, b] of [[0, 0], [189, -60], [-200, 0]]) { P.x[i] = P.px[i] = x; P.z[i] = P.pz[i] = z; P.giro[i] = 2.2498; P.orden(0, { q: 'mover', ids: [i], x: a, z: b }); const t0 = P.t; while (P.t - t0 < 40 && dist(P, i, x, z) < 6) P.paso(); peor = Math.max(peor, P.t - t0); } vale(peor < 12, `un tanque encajado contra la pared sale solo (${peor.toFixed(0)} s)`);
 }
 { const P = nueva(), a = P.crea(0, 'fus', 0, 0), b = P.crea(1, 'fus', 90, 0); P.paso(); P.mata(a, -1); P.mata(b, -1); P.paso(); vale(P.fin?.gana === -1, 'si caen los dos en el mismo paso, es empate'); }
+{ // atacar una nave: los tanques no le hacen nada, así que van hasta ahí peleando con lo que se cruce en vez de quedarse abajo mirándola
+  const P = nueva(), t = pon(P, 0, -40, 0, 1.57, { tan: 2 }, 5), a = pon(P, 0, -40, 14, 1.57, { at: 2 }, 3), nav = P.crea(1, 'nav', 20, 0, -1.57), e = pon(P, 1, 30, 8, -1.57, { exp: 2 }, 3); for (const i of [nav, ...e]) P.hp[i] = P.hpMax[i] = 1e5; P.orden(1, { q: 'guardia', ids: [nav, ...e] }); const ok = P.orden(0, { q: 'atacar', ids: [...t, ...a], blanco: nav }), van = t.every((i) => P.ord[i] === 3), at = a.every((i) => P.ord[i] === 2 && P.blanco[i] === nav); let tan = 0, alto = 0; P.eventos.length = 0;
+  for (let n = 0; n < 400; n++) { P.paso(); for (const v of P.eventos) if (v.q === 'tiro') { if (t.includes(v.de)) tan++; if (a.includes(v.de) && v.a === nav) alto++; } P.eventos.length = 0; } vale(ok && van && at && tan > 6 && alto > 3, `atacar una nave: los antitanques le tiran (${alto}) y los tanques, que no pueden, pelean con lo de abajo (${tan} tiros)`);
+}
+{ // órdenes mal hechas: se contestan que no, sin romper nada
+  const P = new Partida({ mapa: estepa(1), semilla: 1, modo: 'base' }).arranca(), i = P.crea(0, 'fus', 0, 0), c = P.edis[0][0], h = P.huella(); let r = []; for (const o of [{ q: '__proto__', ids: [i] }, { q: 'constructor', ids: [i] }, { q: 'toString' }, { q: 'reunion', edif: c, x: 3 }, { q: 'reunion', edif: c, x: 3, z: NaN }, { q: 'mover', ids: [i], x: 4 }]) r.push(P.orden(0, o)); vale(r.every((v) => v === false) && P.huella() === h, 'una orden con un nombre raro o sin una coordenada no hace nada');
+  P.orden(0, { q: 'mover', ids: [i], x: 30, z: 0 }); P.orden(0, { q: 'mover', ids: [i], x: 30, z: 30, cola: true }); P.orden(0, { q: 'parar', ids: [i], cola: true }); vale(P.ord[i] === 0 && P.ruta(i).length === 0, 'parar para siempre, también con Mayúsculas: se olvida de lo que tenía en la cola');
+}
 resumen('ordenes');

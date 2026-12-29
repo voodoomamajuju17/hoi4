@@ -1,0 +1,66 @@
+/** El Reino Celeste: gente de altura, piedra encastrada, poncho, casco de oro y luz del sol guardada.
+ *  Qué es cada campo: ver src/facciones/index.js. */
+export default {
+  n: 'Reino Celeste', el: 'el Reino Celeste', largo: 'Reino Celeste Neoandino',
+  quienes: 'Gente de piedra y de sol. Suben por donde nadie sube.',
+  color: 0xffc21f, tinta: '#ffee9a', tonos: ['#f5d452', '#b39a38', '#796826'],
+  // tres gradas de andén y, encima, el disco de espejos: un aro solo, sin rayos ni punto en el medio
+  escudo: { fondo: '#443610', filo: '#f5d452', dibujo: '<circle cx="21" cy="13" r="4.5"/><path d="M9 32v-4h5v-4h4v-3h6v3h4v4h5v4z"/>' },
+  apodo: { fus: 'Fusil Inti', at: 'Lanzador Waraka', exp: 'Chasqui', tan: 'Uturunku', nav: 'Kuntur', art: 'Illapa', bes: 'Sacsayhuamán' },
+  edificios: { centro: 'El Trono del Sol', huerta: 'Andenes', cuartel: 'Armería de Cusco', fabrica: 'Forjas del Inti', pista: 'Cóndores del Sol', arsenal: 'Observatorio del Sol', canon: 'Cañones de la Cordillera' },
+  automata: false,
+
+  // cómo suena: una flauta de caña con mucho aire; los tiros, claros y con eco de cerro
+  timbre: {
+    radio: { onda: 'sine', nota: 740, aire: 0.9, brillo: 0.3 },
+    elige: [[0, 1], [0.1, 1.335]], mover: [[0, 1.335], [0.08, 1.19], [0.16, 1.5]], atacar: [[0, 1.5], [0.07, 1.78], [0.14, 2]],
+    tiro: { de: 'sucio', tono: 1.12, cola: 1.1 },
+  },
+
+  // las primeras de cada orden salen de la radio del shooter
+  frases: {
+    elige: ['Presente, y descansado.', 'Con vos, por el camino.', 'Vuelvo con el Sol.', 'Acá estoy, wayqi.'],
+    mover: ['Arriba, que hay cuesta.', 'Te sigo el paso.', 'Conozco el sendero.', 'Paso corto, y llegamos.'],
+    atacar: ['Ese no llega al mediodía.', 'Le caemos de arriba.', 'Se le hace de noche.'],
+    avanzar: ['Subimos despacio y mirando.', 'Loma por loma.'],
+    parar: ['Descanso la carga.', 'Acá hago alto.'],
+    guardia: ['Nos hacemos cerro.', 'Esto es piedra. No se mueve.'],
+    dispersar: ['Cada uno por su sendero.', 'Sueltos, como las vicuñas.'],
+    atacan: ['¡Me dieron, wayqi!', '¡Pedrada, y de las grandes!'],
+    perdida: ['Uno volvió a la montaña.', 'Se apagó uno de los nuestros.'],
+    llega: ['Llegamos. Linda vista.', 'Era acá nomás.'],
+    nohaypaso: ['No hay sendero.', 'Ni las llamas pasan por ahí.'],
+    juntar: ['Lleno el aguayo.', 'Traigo lo que dé la tierra.'],
+    construir: ['Piedra con piedra, sin barro.', 'Que encastre bien.'],
+    ayudar: ['De pie, que hay luz.', 'Aguantá, hermano, voy.'],
+    reunion: ['Nos vemos en esa apacheta.'],
+    producir: ['Que vengan los de arriba.', 'Ya bajan.'],
+    campana: ['¡Todos detrás de la piedra!', '¡Adentro, familias!'],
+    trueque: ['Trueque parejo.', 'Buen cambio, wayqi.'],
+    levantado: ['No entra ni un cuchillo en la junta.', 'Quedó para mil años.'],
+    sale: ['Bajó uno más.', 'Listo para el camino.'],
+    etapa: ['Subimos otra terraza.', 'Más arriba. Ya se ve el Sol.'],
+    mejora: ['Los viejos ya lo sabían.', 'Quedó mejor templado.'],
+    plata: ['El aguayo está vacío.', 'No alcanza, wayqi.'],
+    cupo: ['Falta techo para tanta gente.', 'Hay que levantar otra casa.'],
+    base: ['¡Nos tiran las terrazas!', '¡Están pegando en la casa!'],
+    obreros: ['¡Les tiran a los del andén!', '¡Corren a los nuestros!'],
+    agotado: ['Esta tierra ya dio todo.', 'Acá no queda ni la raíz.'],
+    sintrabajo: ['Hay brazos al sol, sin tarea.'],
+    pueblo: ['Este pueblo camina con nosotros.', 'Hay fuego en otra cocina.'],
+    perdido: ['Nos quitaron un pueblo.', 'Se apagó un pueblo.'],
+    dominio: ['Cinco pueblos al sol. A sostenerlos.'],
+    victoria: ['Amaneció del todo.'],
+    derrota: ['Se puso el Sol. Mañana sale.'],
+    tipos: {
+      fus: { elige: ['La waraka está cargada.', 'Vista larga, wayqi.'] },
+      at: { elige: ['Piedra pesada, y bien puesta.'], atacar: ['A ese lo bajo rodando.'] },
+      exp: { elige: ['Chasqui, sin aliento perdido.', '¿Qué mensaje llevo?'], mover: ['Llego antes que la noticia.'] },
+      tan: { elige: ['Uturunku mira de frente.', 'Pesa lo que pesa un cerro.'], atacar: ['Que se corra, o lo corro.'] },
+      art: { elige: ['Illapa espera para tronar.', '¿Dónde doy vuelta la tierra?'], atacar: ['Truena la montaña.'] },
+      nav: { elige: ['Kuntur, arriba de las nubes.', 'Tengo buen viento.'], mover: ['Voy por el filo del cerro.'] },
+      obr: { elige: ['Manos para la minga.', 'Traje la barreta.'], mover: ['Voy bajando.'], construir: ['Ésta calza justo.'] },
+      bes: { elige: ['La montaña pelea con nosotros.', 'Tres murallas, y las tres en pie.'], mover: ['Se mueve el cerro. Abran paso.'], atacar: ['Que suban, si pueden.'] },
+    },
+  },
+};

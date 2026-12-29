@@ -6,8 +6,8 @@ import { Partida, TIPOS, vale, resumen } from './base.mjs';
 import { F, T } from '../src/nucleo/datos.js';
 import { llano } from './campo.mjs';
 const PELEAN = TIPOS.slice(0, 6), V = 2400, S = 4, M = llano();
-// DISENO.md, sección 5: 2400 de costo por lado; lo que le queda a la fila menos lo que le queda a la columna, en %
-const PLAN = { fus: [0, 92, 50, -31, -92, 94], at: [-92, 0, 54, 84, -87, 96], exp: [-50, -54, 0, -94, -37, -28], tan: [31, -84, 94, 0, 63, -100], art: [92, 87, 37, -63, 0, -100], nav: [-94, -96, 28, 100, 100, 0] };
+// DISENO.md, sección 5: 2400 de costo por lado; lo que le queda a la fila menos lo que le queda a la columna, en %. El explorador contra la artillería cambió de signo con la cosecha nueva: llega a 22 m en vez de 28, y ahí adentro la artillería (que no tira a menos de 24) no le puede hacer nada
+const PLAN = { fus: [0, 92, 50, -31, -92, 94], at: [-92, 0, 54, 84, -87, 96], exp: [-50, -54, 0, -94, 20, -28], tan: [31, -84, 94, 0, 63, -100], art: [92, 87, -20, -63, 0, -100], nav: [-94, -96, 28, 100, 100, 0] };
 /** Pelean hasta el final. Devuelve cuánto dura (desde el primer tiro) y qué parte de su vida le queda a cada uno. */
 export function pelea(A, B, semilla, tope = 150) {
   const P = new Partida({ mapa: M, semilla }), g = [[], []]; [A, B].forEach((E, l) => { let j = 0; const s = l ? 1 : -1; for (const k in E) for (let c = 0; c < E[k]; c++, j++) g[l].push(P.crea(l, k, s * ((F.ran[T[k]] > 40 ? 62 : 48) + Math.floor(j / 12) * 4) + P.azar.entre(-2, 2), ((j % 12) - (Math.min(12, E[k]) - 1) / 2) * 4.5 + P.azar.entre(-1.5, 1.5), (-s * Math.PI) / 2)); });

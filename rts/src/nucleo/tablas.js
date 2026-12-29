@@ -1,4 +1,5 @@
-/** Tablas del RTS, versión «crece». Todo número del diseño vive acá: si cambia, cambia acá y se vuelve a medir (medir.sh).
+/** Tablas del RTS. Todo número de balance vive acá y ésta es la que manda: el simulador del plan la copia, no al revés. Si algo cambia, se cambia acá y se vuelve a medir con el juego de verdad.
+ *  La cosecha es lenta: cada obrero rinde poco, crecer es sumar obreros sin parar, y lo que entra alcanza justo. Las cuentas y las metas están en ECONOMIA.md.
  *  Los costos van en tres recursos: c comida, h chatarra, l litio. */
 export const REC = ['c', 'h', 'l'];
 /** Con qué arranca cada uno, además de sus obreros. */
@@ -6,10 +7,18 @@ export const CAJA = {
   ataca: { c: 120, h: 120, l: 0 }, defiende: { c: 180, h: 160, l: 0 }, capital: { c: 60, h: 60, l: 0 }, anarquia: { c: 100, h: 100, l: 0 }, suelta: { c: 330, h: 330, l: 0 },
 };
 export const OBREROS = 6;                       // con cuántos se empieza
-/** Juntar: lo que carga un obrero, por segundo de trabajo; cuántos caben en cada campo y en cada huerta. */
-export const JUNTA = { carga: 20, ritmo: 1.4, campo: 4, fierros: 6, chico: 2, huerta: 2, rindeHuerta: .85, baja: 60, etapa: .15 };   // baja: hasta cuántos metros puede estar el Centro o el Depósito
-export const CAMPOS = { trigal: 6000, fierros: 8000, litio: 1000, trigal2: 5000, fierros2: 6000, vetas: 6000, porIndustria: 600, ruinas: 8000 };   // lo que tiene cada campo: tres en casa, dos en el pueblo de cada lado, dos vetas y las ruinas en el medio
-export const HERR = .25;                         // cuánto más rápido junta y cuánto más carga cada obrero por nivel de herramientas
+/**
+ * Juntar. carga: lo que lleva un obrero de una vez; de a poco, para que se los vea ir y venir (con 10 caminaban 4 de cada 33) · ritmo: lo que junta por segundo de trabajo; con el viaje quedan unos 0,34 desde el Centro y 0,57 con el Depósito pegado al campo.
+ * Cuántos obreros entran, cada uno con su puesto: campo (trigal de casa), fierros (los de casa), chico (la veta de casa), afuera (los dos campos al lado de cada pueblo del costado), medio (cada montón de las vetas y de las ruinas) y huerta.
+ * rindeHuerta: a qué parte del ritmo se trabaja la Huerta · siembra: lo que da cada siembra (la primera viene con la Huerta) · resiembra: la chatarra que cuesta cada una de las que siguen, que se paga sola
+ * rastrojo: si no hay con qué resembrar no queda en cero, rinde esta parte: así siempre hay cómo volver, porque con 100 de comida el trueque da justo una siembra
+ * baja: hasta cuántos metros del campo puede estar donde se descarga · aparte: metros entre un Depósito y otro propio · etapa: lo que junta y carga de más por cada etapa
+ */
+export const JUNTA = { carga: 6, ritmo: .64, campo: 10, fierros: 10, chico: 4, afuera: 6, medio: 5, huerta: 3, rindeHuerta: .85, siembra: 300, resiembra: 50, rastrojo: .3, baja: 60, aparte: 30, etapa: .01 };
+export const CAMPOS = { trigal: 2400, fierros: 6000, litio: 1000, trigal2: 3000, fierros2: 4000, vetas: 5000, porIndustria: 600, ruinas: 6000 };   // lo que tiene cada campo: tres en casa, dos en el pueblo de cada lado, dos vetas y las ruinas en el medio. El trigal de casa se acaba a los 12:00 y ahí se pasa a Huertas; los fierros de casa, cerca de los 22:00: con más, las partidas se estiran (con 8.000, una de cada cuatro pasaba los 49:00)
+export const HERR = globalThis.AJ?.HERR ?? .15;                         // cuánto más rápido junta y cuánto más carga cada obrero por nivel de herramientas
+/** El que se quedó sin nada: con un Centro en pie y ni un obrero, o sin ningún lugar donde juntar, el Centro junta solo esto por segundo hasta tener para un obrero o para una Huerta. */
+export const SOCORRO = .5;
 
 /* arma -> blindaje, en % */
 export const CONTRA = {
@@ -23,21 +32,22 @@ export const CONTRA = {
 };
 /* de: edificio del que sale · t: segundos · pob: lugar que ocupa · et: etapa desde la que se puede */
 export const UNI = {
-  obr: { n: 'Obrero', de: 'centro', $: { c: 70 }, t: 46, pob: 1, et: 1, hp: 60, bl: 'inf', arma: null, v: 4.6 },
+  obr: { n: 'Obrero', de: 'centro', $: { c: 50 }, t: 25, pob: 1, et: 1, hp: 150, bl: 'inf', arma: null, v: 4.6 },
   fus: { n: 'Fusilero', de: 'cuartel', $: { c: 45, h: 15 }, t: 20, pob: 1, et: 1, hp: 165, bl: 'inf', arma: 'bala', dmg: 9.5, cd: 1, ran: 27, v: 4.6, aire: 1 },
-  at:  { n: 'Antitanque', de: 'cuartel', $: { c: 60, h: 40 }, t: 25, pob: 1, et: 1, hp: 150, bl: 'inf', arma: 'cohete', dmg: 40, cd: 3, ran: 34, v: 4.2, aire: 1 },
-  exp: { n: 'Explorador', de: 'cuartel', $: { c: 50, h: 90 }, t: 34, pob: 2, et: 1, hp: 270, bl: 'lig', arma: 'bala', dmg: 6, cd: .5, ran: 28, v: 9, aire: 1 },
-  tan: { n: 'Tanque', de: 'fabrica', $: { c: 140, h: 300, l: 160 }, t: 60, pob: 3, et: 2, hp: 1150, bl: 'pes', arma: 'perforante', dmg: 135, cd: 2.4, ran: 36, v: 6 },
+  at:  { n: 'Antitanque', de: 'cuartel', $: { c: 60, h: 40 }, t: 25, pob: 1, et: 1, hp: 150, bl: 'inf', arma: 'cohete', dmg: 40, cd: 3, ran: 38, v: 4.2, aire: 1 },
+  exp: { n: 'Explorador', de: 'cuartel', $: { c: 50, h: 90 }, t: 34, pob: 2, et: 1, hp: 270, bl: 'lig', arma: 'bala', dmg: 7, cd: .5, ran: 22, v: 9, aire: 1 },
+  tan: { n: 'Tanque', de: 'fabrica', $: { c: 140, h: 300, l: 160 }, t: 65, pob: 3, et: 2, hp: 1150, bl: 'pes', arma: 'perforante', dmg: 135, cd: 2.4, ran: 36, v: 6 },
   art: { n: 'Artillería', de: 'fabrica', $: { c: 60, h: 220, l: 120 }, t: 45, pob: 3, et: 3, hp: 340, bl: 'lig', arma: 'explosivo', dmg: 110, cd: 5, ran: 58, min: 24, area: 7, v: 4.4 },
   nav: { n: 'Nave', de: 'pista', $: { c: 50, h: 200, l: 200 }, t: 45, pob: 3, et: 3, hp: 630, bl: 'aire', arma: 'cohete', dmg: 62, cd: 2, ran: 32, v: 14 },
   bes: { n: 'Bestia', de: 'fabrica', $: { c: 300, h: 800, l: 600 }, t: 80, pob: 8, et: 4, unico: 1, hp: 5600, bl: 'pes', arma: 'demoledor', dmg: 300, cd: 2.4, ran: 40, area: 5, v: 5 },
 };
-/* t: segundos con un obrero; cada obrero más suma la mitad · pob: cupo que da */
+export const OBRA = { ayuda: .5 };              // lo que suma a una obra cada obrero después del primero
+/* t: segundos con un obrero; cada obrero más suma OBRA.ayuda · pob: cupo que da */
 export const EDI = {
-  centro:  { n: 'Centro', $: { c: 300, h: 400 }, t: 70, et: 2, pob: 12, hp: 14000, r: 9, arma: 'explosivo', dmg: 155, cd: 1.5, ran: 46, area: 4, peso: 1300 },
-  vivienda:{ n: 'Vivienda', $: { h: 100 }, t: 22, et: 1, pob: 8, hp: 800, r: 4 },
-  huerta:  { n: 'Huerta', $: { h: 90 }, t: 16, et: 1, hp: 400, r: 6 },
-  deposito:{ n: 'Depósito', $: { h: 120 }, t: 22, et: 1, hp: 1100, r: 5 },
+  centro:  { n: 'Centro', $: { c: 100, h: 250 }, t: 70, et: 2, pob: 12, hp: 14000, r: 9, arma: 'explosivo', dmg: 155, cd: 1.5, ran: 46, area: 4, peso: 1300 },
+  vivienda:{ n: 'Vivienda', $: { h: 80 }, t: 22, et: 1, pob: 8, hp: 800, r: 4 },
+  huerta:  { n: 'Huerta', $: { h: 50 }, t: 16, et: 1, hp: 400, r: 6 },
+  deposito:{ n: 'Depósito', $: { h: 100 }, t: 22, et: 1, hp: 1100, r: 5, arma: 'bala', dmg: 10, cd: .5, ran: 45, peso: 90 },
   cuartel: { n: 'Cuartel', $: { h: 180 }, t: 32, et: 1, hp: 1900, r: 6 },
   fabrica: { n: 'Fábrica', $: { h: 300 }, t: 32, et: 2, hp: 2600, r: 8 },
   arsenal: { n: 'Arsenal', $: { h: 220 }, t: 35, et: 2, hp: 1600, r: 6 },
@@ -51,20 +61,24 @@ export const EDI = {
   pueblo:  { n: 'Pueblo', $: { h: 400 }, t: 1, et: 9, def: 1, hp: 1800, r: 6, arma: 'perforante', dmg: 38, cd: 1.6, ran: 40, peso: 150 },
 };
 /** Las etapas: lo que cuesta pasar a cada una y cuánto tarda. Mientras tanto ese Centro no saca obreros. */
-export const ETAPAS = [null, { n: 'Campamento' }, { n: 'Villa', $: { c: 300, h: 50 }, t: 40 }, { n: 'Ciudad', $: { c: 700, h: 300 }, t: 60 }, { n: 'Meganación', $: { c: 1100, h: 700, l: 400 }, t: 90 }];
+export const ETAPAS = [null, { n: 'Campamento' }, { n: 'Villa', $: { c: 300, h: 50 }, t: 40 }, { n: 'Ciudad', $: { c: 550, h: 250 }, t: 60 }, { n: 'Meganación', $: { c: 700, h: 400, l: 250 }, t: 90 }];
 /** Mejoras: tres niveles de herramientas (Depósito), tres de armamento (Arsenal) y la producción en serie (Arsenal). et: etapa desde la que se puede cada nivel. */
 export const MEJORAS = {
-  herr: { n: 'Herramientas', de: 'deposito', et: [1, 2, 3], $: [{ c: 100, h: 100 }, { c: 250, h: 200 }, { c: 450, h: 350 }], t: [30, 40, 50] },
+  herr: { n: 'Herramientas', de: 'deposito', et: [1, 2, 4], $: [{ c: 150, h: 150 }, { c: 280, h: 220 }, { c: 450, h: 350 }], t: [30, 40, 50] },
   armas: { n: 'Armamento', de: 'arsenal', et: [2, 3, 4], $: [{ c: 150, h: 250, l: 50 }, { c: 300, h: 600, l: 150 }, { c: 500, h: 1000, l: 350 }], t: [45, 55, 65] },
   serie: { n: 'Producción en serie', de: 'arsenal', et: [3], $: [{ c: 200, h: 250 }], t: [35] },
 };
-export const SUBE = { armas: .1, serie: { precio: .62, t: .5 } };   // cada nivel de armamento: la tropa pega y aguanta esa parte más; y a cuánto quedan el precio y el tiempo del tanque con la producción en serie
+export const SUBE = { armas: .1, etapa: [0, 0, .1, .3], serie: { precio: .7, t: .5 } };   // cada nivel de armamento: la tropa pega y aguanta esa parte más; lo que suma estar en cada etapa, igual; y a cuánto quedan el precio y el tiempo del tanque con la producción en serie
 export const TRUEQUE = { da: 100, recibe: 50 };  // en el Centro se cambia un recurso por otro, a mitad de precio
 export const CRECE = { tiro: [.4, .7, 1, 1.05], peso: [.4, .7, 1, 1.05] };   // lo que pega el Centro en cada etapa, y lo que la computadora calcula que pesan
-export const POB = 60;                          // techo de población
-/** Un pueblo es del que lo tomó: vacío se toma parándose al lado; ajeno, tirándole hasta que se rinde. Da un poco del recurso de su lugar, tira por vos y deja construir al lado. */
-export const PUEBLO = { toma: 10, cerca: 24, da: 1, queda: .4, arregla: 8 };   // segundos parado, metros, unidades por segundo, vida con la que cambia de mano, vida por segundo que recupera
-export const REFUGIO = { caben: 6, susto: 36, calma: 5, tira: .05 };   // obreros que entran al Centro; metros a los que huyen; segundos sin nadie cerca para salir; cuánto más pega el Centro por cada uno que tiene adentro
+export const POB = globalThis.AJ?.POB ?? 60;     // techo de población con un solo Centro: alcanza hasta cerca de los 27:00
+export const CENTROS = { tope: 2, techo: 20 };  // cuántos Centros se pueden tener, y cuánto sube el techo el segundo: con los dos, la mitad son obreros
+/** Un pueblo es del que lo tomó: vacío se toma parándose al lado; ajeno, tirándole hasta que se rinde. Da un poco del recurso de su lugar, tira por vos y deja construir al lado.
+ *  Los vacíos no se pueden tomar hasta los `abre` segundos: si no, gana el que sale medio minuto antes. */
+export const PUEBLO = { abre: 150, toma: 15, cerca: 24, da: .3, nuevo: 1, queda: .4, arregla: 8 };   // segundos parado, metros, unidades por segundo, vida que tiene el recién tomado que estaba vacío, vida con la que cambia de mano, vida por segundo que recupera
+/** caben y depo: obreros que entran al Centro y al Depósito · susto: metros a los que huyen · grupo: lo que tiene que valer el enemigo para que corran sin que les hayan pegado (el explorador que pasea no espanta a nadie) · nave: qué parte de eso cuenta la que vuela, para que una sola no pare la cosecha
+ *  pegado: segundos que se acuerda el que recibió un tiro, y ése corre por poco que sea · calma: segundos sin nadie cerca para salir · tira: cuánto más pega el edificio por cada uno que tiene adentro */
+export const REFUGIO = { caben: 6, depo: 4, susto: 36, grupo: 300, nave: .3, pegado: 5, calma: 5, tira: .05 };
 export const CURA = { cerca: 48, ritmo: .015, calma: 7 };    // al lado de un Centro o de un pueblo propio, la tropa sin combate recupera esta parte de su vida por segundo
 export const SUPER = { carga: 330, dmg: 2500, area: 28 };
 export const RELOJ_CAPITAL = 840;               // en una capital la superarma ya está puesta: tira a los 14:00
@@ -72,12 +86,12 @@ export const RELOJ_CAPITAL = 840;               // en una capital la superarma y
 export const BATALLON = { inf: { fus: 2, at: 1 }, mot: { exp: 2 }, tan: { tan: 1 }, art: { art: 1 }, avi: { nav: 1 }, uni: { bes: 1 } };
 export const CONVOY = { trae: { c: 40, h: 40 }, segundo: 310, cada: 210, entra: 950, desde: { inf: 0, mot: 0, tan: 300, art: 480, avi: 480, uni: 900 } };   // uno al empezar, el segundo a esta hora y después otro cada tantos segundos (o más seguido, para que todos hayan entrado en `entra` segundos); lo pesado no entra antes de estos segundos; cada batallón suma provisiones a la caja del arranque
 export const CAMPO = { largo: [520, 580], ancho: 320 };   // metros entre bases y de lado a lado
-export const DEFENSAS = { casa: 4, pueblo: 2 };        // cuántas defensas se pueden tener en la base y al lado de cada pueblo propio
+export const DEFENSAS = { casa: 4, pueblo: 2, lejosCasa: 66, lejosPueblo: 34 };        // cuántas defensas se pueden tener en la base y al lado de cada pueblo propio, y a cuántos metros de su pared, como mucho
 /** Cómo se gana: el que se queda sin ningún Centro pierde; y desde esta hora, el que tiene los cinco pueblos tantos segundos seguidos gana. */
-export const DOMINIO = { desde: 600, aguante: 600 };
+export const DOMINIO = { desde: 960, aguante: 300 };
 export const FUGA = 170;                        // segundos para que lo traído llegue al borde
 export const LIMITE = 2700;                     // a los 45:00 el que ataca se tiene que retirar
-export const RINDE = { desde: 960, con: 1200, parte: .27, pueblos: 1, aguante: 195 };   // la computadora afloja si, desde esta hora, tiene menos de esa parte de la tropa del otro y a lo sumo un pueblo durante tantos segundos
+export const RINDE = { desde: 960, con: 1200, parte: .27, pueblos: 1, aguante: 120, varia: 180 };   // la computadora afloja si, desde esta hora, tiene menos de esa parte de la tropa del otro y a lo sumo un pueblo durante tantos segundos, más algo hasta `varia` que se sortea la primera vez: así no se rinde siempre a la misma hora
 export const VUELVE = { gana: 0.5 };            // parte de los batallones caídos que recupera el que gana
 export const BUNKER = { sitios: 'ELM', suyo: 1, tiene: [['canon', 8]] };           // cada búnker del mapa: un pueblo que ya empieza siendo del que defiende (el de su lado, y las dos vetas) con un cañón
 export const GENERAL = { varia: 1, remata: 1.15, sobra: 1, castiga: 1.8 };            // 1: cada batalla la maneja un general distinto; 0: siempre el mismo
@@ -87,8 +101,8 @@ export const GALON = { dano: [1, 1.2, 1.4], aguante: [1, 1.15, 1.3], uno: 2, dos
 export const REPARAR = { cuesta: .15, ritmo: .01, calma: 8 };      // lo que cuesta reparar entero, vida por segundo por obrero, segundos sin que le peguen para empezar
 
 /** Para probar variantes sin tocar el archivo: AJ='{"CONVOY.cada":90}' por entorno. */
-const TODO = { CRECE, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR };
-for (const [k, v] of Object.entries(globalThis.AJ ?? {})) { const p = k.split('.'); let o = TODO; while (p.length > 1) o = o[p.shift()]; if (o === TODO || !(p[0] in o)) throw new Error('no existe ' + k); o[p[0]] = v; }
+const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR };
+for (const [k, v] of Object.entries(globalThis.AJ ?? {})) { if (k === 'POB' || k === 'HERR') continue; const p = k.split('.'); let o = TODO; while (p.length > 1) o = o[p.shift()]; if (o === TODO || !(p[0] in o)) throw new Error('no existe ' + k); o[p[0]] = v; }
 /** Lo que vale cada cosa: la suma de lo que cuesta. */
 export const vale = (d) => (d.c ?? 0) + (d.h ?? 0) + (d.l ?? 0);
 for (const T of [UNI, EDI]) for (const k in T) { T[k].val = vale(T[k].$); for (const r of REC) T[k].$[r] ??= 0; }

@@ -1,10 +1,13 @@
 /** Banco de sonido: corre la misma clase Sonido adentro de un OfflineAudioContext y mide lo que sale. */
-import { Sonido, SUPLE } from '../../src/vista/sonido.js';
-import { Horno, RECETAS } from '../../src/vista/son/recetas.js';
+import { Sonido, suple } from '../../src/vista/sonido.js';
+import { Horno } from '../../src/vista/son/recetas.js';
+import { LISTA } from '../../src/facciones/index.js';
 import { Falsa, az } from './falso.js';
 
+/** Las dos que pelean en todo el banco; `timbres` recorre las diez. */
+const FACS = LISTA.slice(0, 2), SUPLE = suple(FACS);
 const RATE = 44100, DISPAROS = [['fusil', 'fusil_EFE'], ['fusil', 'fusil_ASC'], ['ametralla', 'ametralla_EFE'], ['ametralla', 'ametralla_ASC'], ['canon', 'canon_EFE'], ['canon', 'canon_ASC'], ['cohete', 'cohete'], ['reviento', 'reviento'], ['chapazo', 'chapazo'], ['terrazo', 'terrazo'], ['pared', 'pared'], ['explota', 'explota'], ['derrumbe', 'derrumbe'], ['centro', 'centro'], ['cae', 'cae_EFE'], ['cae', 'cae_ASC']]; let base = null;
-const nuevo = async (ctx) => { const s = new Sonido({ ctx, hornear: false }); s.M = base; s.arranca(); return s; };
+const nuevo = async (ctx) => { const s = new Sonido({ ctx, hornear: false, facs: FACS }); s.M = base; s.arranca(); return s; };
 const db = (v) => +(20 * Math.log10(Math.max(v, 1e-6))).toFixed(1);
 const mide = (b, d = 0.5) => {
   const L = b.getChannelData(0), R = b.getChannelData(1), i0 = Math.floor(d * RATE), w = Math.floor(RATE * 0.4); let p = 0, s = 0, n = 0, corte = 0, m = 0, a = 0;
@@ -33,10 +36,19 @@ const MEZCLA = (i) => ['fus', 'fus', 'at', 'fus', 'exp', 'fus', 'tan', 'fus', 'a
 window.S = {
   /** Fabrica todo y dice cuándo salió la primera de cada cosa. `desde`: el momento desde el que ningún disparo queda mudo (tiene lo suyo o un suplente). */
   async hornea() {
-    const t = performance.now(), hecho = {}, s = new Sonido(), M = s.M; let desde = -1, listos = 0; performance.mark('horno');
+    const t = performance.now(), hecho = {}, s = new Sonido({ facs: FACS }), M = s.M, R = s.horno.R; let desde = -1, listos = 0; performance.mark('horno');
     s.M = new Proxy(M, { set: (o, k, v) => { const n = Math.round(performance.now() - t); hecho[k] ??= n; o[k] = v; if (desde < 0 && DISPAROS.every(([f, id]) => o[id] || SUPLE[f].some((q) => o[q]))) desde = n; return true; } });
     s.horno.pide('campana'); await s.listo; s.M = M; base = s.M; let seg = 0, n = 0; for (const q in base) for (const b of base[q]) { seg += b.duration; n++; } listos = Math.round(performance.now() - t);
-    return { ms: listos, muestras: n, segundos: +seg.toFixed(1), megas: +(seg * RATE * 4 / 1e6).toFixed(1), desde, tanda: +s.horno.medida.tanda.toFixed(1), en: s.horno.medida.en, faltan: Object.keys(RECETAS).filter((k) => base[k]?.length !== (RECETAS[k].ronda ? 1 : RECETAS[k][0])), hecho };
+    return { ms: listos, muestras: n, segundos: +seg.toFixed(1), megas: +(seg * RATE * 4 / 1e6).toFixed(1), desde, tanda: +s.horno.medida.tanda.toFixed(1), en: s.horno.medida.en, faltan: Object.keys(R).filter((k) => base[k]?.length !== (R[k].ronda ? 1 : R[k][0])), hecho };
+  },
+  /** Los tiros y la radio de cada facción, de a dos como en la partida: qué tan fuertes, qué tan agudos y cuánto duran. También dice qué quedó de la pareja anterior, que tiene que ser nada. */
+  async timbres(facs = LISTA) {
+    const r = {}, h = new Horno(RATE, null, []), queda = []; h.fila.length = 0;
+    for (let i = 0; i < facs.length; i += 2) {
+      const L = facs.slice(i, i + 2); h.cambia(L); h.fila = h.fila.filter(([id, n]) => !n && L.some((f) => id.includes(`_${f}`))); await h.listo; const sobra = Object.keys(h.hechas).filter((id) => LISTA.some((f) => !L.includes(f) && id.includes(`_${f}`))); if (sobra.length) queda.push(`${L}: ${sobra}`);
+      for (const f of L) r[f] = Object.fromEntries(Object.entries(h.hechas).filter(([id]) => id.includes(`_${f}`)).map(([id, [b]]) => { const d = b.getChannelData(0); let p = 0; for (const x of d) p = Math.max(p, Math.abs(x)); return [id.replace(`_${f}`, ''), { pico: db(p), fuerte: fuerte(d), agudo: agudo(d), dura: dura(d) }]; }));
+    }
+    return { r, queda };
   },
   /** El Centro se arma con otras dos: si ésas todavía esperan su eco y en el medio sale una seca, igual tiene que salir. */
   async apurado() { const h = new Horno(RATE); h.fila.splice(0, 1e9, ['explota', 0], ['derrumbe', 0], ['boton', 0], ['centro', 0]); try { await h.listo; return Object.keys(h.hechas).length === 4 ? '' : 'salieron ' + Object.keys(h.hechas); } catch (e) { return String(e); } },

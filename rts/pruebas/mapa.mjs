@@ -15,7 +15,7 @@ function llega(m, vale, x, z) {
 }
 
 /** Lo que tiene que haber para juntar: [sitio, clase, recurso, cuánto, lugares, cuántos hay]. Los números, de las tablas. */
-const HAY = [['casa', 'trigal', 'c', CAMPOS.trigal, JUNTA.campo], ['casa', 'fierros', 'h', CAMPOS.fierros, JUNTA.fierros], ['casa', 'veta', 'l', CAMPOS.litio, JUNTA.chico], ['lado', 'trigal', 'c', CAMPOS.trigal2, JUNTA.campo], ['lado', 'fierros', 'h', CAMPOS.fierros2, JUNTA.campo], ['norte', 'veta', 'l', CAMPOS.vetas], ['sur', 'veta', 'l', CAMPOS.vetas], ['ruinas', 'ruinas', 'h', CAMPOS.ruinas]];
+const HAY = [['casa', 'trigal', 'c', CAMPOS.trigal, JUNTA.campo], ['casa', 'fierros', 'h', CAMPOS.fierros, JUNTA.fierros], ['casa', 'veta', 'l', CAMPOS.litio, JUNTA.chico], ['lado', 'trigal', 'c', CAMPOS.trigal2, JUNTA.afuera], ['lado', 'fierros', 'h', CAMPOS.fierros2, JUNTA.afuera], ['norte', 'veta', 'l', CAMPOS.vetas], ['sur', 'veta', 'l', CAMPOS.vetas], ['ruinas', 'ruinas', 'h', CAMPOS.ruinas]];
 /** Cuántos edificios de 4 x 4 celdas entran a menos de `r` metros de (X, Z), con calles de dos celdas, sin contar el que ya está en el medio (de `lado` celdas) ni pisar campos. */
 function entran(m, X, Z, r, lado) {
   const n = m.n, C = (i) => -m.medio + (i + 0.5) * m.celda, no = new Uint8Array(n * n), G = 2; let celdas = 0, y0 = 1e9, y1 = -1e9;
@@ -58,7 +58,7 @@ for (const semilla of [1, 2, 3, 7, 42, 1234]) {
 
   // lo que se junta: lo que dicen las tablas, en espejo, y con el suelo que corresponde
   for (const [sitio, clase, k, q, lug] of HAY) for (const b of [0, 1]) {
-    const L = m.campos.filter((c) => c.clase === clase && (c.sitio === sitio + b || (c.sitio === sitio && (b ? c.x > 0 : c.x < 0)))), c = L[0], suelto = lug === undefined; ve(S + `${clase} de ${sitio} ${b}`, L.length === 1 && c.k === k && c.q === (suelto ? q / 2 : q) && c.lug === (lug ?? 3) && c.r > 0, L);
+    const L = m.campos.filter((c) => c.clase === clase && (c.sitio === sitio + b || (c.sitio === sitio && (b ? c.x > 0 : c.x < 0)))), c = L[0], suelto = lug === undefined; ve(S + `${clase} de ${sitio} ${b}`, L.length === 1 && c.k === k && c.q === (suelto ? q / 2 : q) && c.lug === (lug ?? JUNTA.medio) && c.r > 0, L);
     ve(S + `${clase} de ${sitio} en espejo`, m.campos.some((o) => o.clase === clase && o.sitio.slice(0, 4) === c.sitio.slice(0, 4) && o.q === c.q && o.r === c.r && Math.abs(o.x + c.x) < 1e-6 && Math.abs(o.z - c.z) < 1e-6));
     let otro = 0, hay = 0; for (let e = 0; e < n * n; e++) if (Math.hypot(x(e) - c.x, z(e) - c.z) < c.r) { hay++; if (m.paso[e] !== (clase === 'trigal' ? 0 : 1)) otro++; } ve(S + `${clase} de ${sitio}: ${clase === 'trigal' ? 'se pisa' : 'sólo a pie'}`, hay > 8 && !otro, [hay, otro]);
   }

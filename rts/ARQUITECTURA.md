@@ -6,13 +6,15 @@ Capas, de abajo hacia arriba. Una capa no importa a la de arriba.
 
 | Carpeta | Qué es | Regla |
 |---|---|---|
-| `src/nucleo/` | La partida: mapa, caminos, unidades, armas, edificios, obreros, economía, pueblos, computadoras | Sin three, sin DOM, sin `Math.random` ni reloj: corre en node y repite igual con la misma semilla |
+| `src/nucleo/` | La partida: mapa, caminos, unidades, armas, edificios, obreros, economía, pueblos, computadoras | Sin three, sin DOM, sin `Math.random` ni reloj, y sin las cuentas que cada navegador hace distinto (`cuentas.js`): corre en node y repite igual con la misma semilla, acá y en cualquier lado |
 | `src/vista/` | Dibujo y sonido | Lee el núcleo, no lo cambia |
 | `src/mando/` | Mouse, teclado, paneles, radar, guía, consejos y final | Convierte lo que hace la persona en órdenes al núcleo |
+| `src/facciones/` | Las diez: un archivo por facción (nombres, colores, escudo, timbre, frases) y `index.js`, la única lista | Sin three ni DOM. Fuera de ahí nadie nombra una facción para decidir algo |
 | `src/main.js` | Junta todo y lleva el reloj | |
+| `src/surtido.js` | Trae modelos, edificios y sonidos de las facciones en juego y suelta los de las que se van | |
 | `src/despliegue.js`, `src/vidriera.js` | Por dónde se empieza a mirar, dónde arranca cada ejército del arenero y la base en marcha de atrás del inicio | Usan el núcleo; las pruebas también |
 | `pruebas/` | De node (`todas.mjs`), del juego terminado en Chromium (`pantalla.cjs`) y de la vista y el sonido por separado, también en Chromium (`efectos/*.cjs`) | Ver `README.md` |
-| `tools/` | Empaquetado y conversión de modelos | |
+| `tools/` | Empaquetado, conversión de modelos, las cuentas del núcleo y leer una partida que alguien pegó | |
 
 Medidas en metros y segundos. El suelo es el plano `x, z`; la altura es `y`. Ángulos en radianes, `giro` 0 mira hacia **+z** y crece hacia **+x** (`dx = sin(giro)`, `dz = cos(giro)`). Bando 0 es el jugador, 1 el rival, 2 nadie (sólo pueblos). Nombres, comentarios y textos en castellano; textos de pantalla en rioplatense, cortos.
 
@@ -27,7 +29,7 @@ Todavía no entran: superarma, niebla, convoy, capitales, bonus, fortaleza ni an
 
 ## Números
 
-`src/nucleo/tablas.js` es donde viven los números del juego (`plan/simulador/` quedó con las reglas de la primera versión). Todo lo demás sale de ahí o de `src/nucleo/datos.js` (cuerpos, proyectiles, tamaños en celdas y los arreglos `F`). **Ningún número de balance se escribe a mano en otro lado, ni en un texto de pantalla.**
+`src/nucleo/tablas.js` **manda**: los números de balance se cambian ahí (`plan/simulador/` quedó con las reglas de la primera versión y ya no se copia). Las cuentas que hay atrás de la cosecha (cuánto entra por minuto, qué alcanza y qué no, en cuánto se paga cada cosa) están en `plan/ECONOMIA.md`: si se toca un número, se vuelven a medir. Para probar una variante sin tocarla, `globalThis.AJ = { 'JUNTA.ritmo': .7 }` antes de importar el núcleo. Todo lo demás sale de ahí o de `src/nucleo/datos.js` (cuerpos, proyectiles, tamaños en celdas y los arreglos `F`). **Ningún número de balance se escribe a mano en otro lado, ni en un texto de pantalla.**
 
 Costos `$`: `{ c, h, l }` = comida, chatarra, litio. `REC = ['c','h','l']`.
 
@@ -98,13 +100,13 @@ El que persigue y no llega a tirar porque los propios le tapan el paso se abre h
 
 Un edificio es una unidad más, quieta y con `F.clase` 3: mismo `id` y mismos arreglos.
 
-- `P.obra[id]`: 0 a 1, cuánto lleva levantado; 1 = terminado. Sin terminar no hace nada, se puede romper y su vida crece con la obra.
+- `P.obra[id]`: 0 a 1, cuánto lleva levantado; 1 = terminado. Un obrero solo tarda `EDI[k].t` segundos y cada uno más suma `OBRA.ayuda`. Sin terminar no hace nada, se puede romper y su vida crece con la obra.
 - Van alineados a la grilla, sin girar. `P.ajusta(tipo, x, z)` => `{ x, z }` ya acomodado. Ocupan `LADO × LADO` celdas, que quedan cerradas al paso (la Huerta no: se pisa). La distancia a un edificio se mide a su pared: `P.alBorde(id, x, z)`. `P.enPunto(x, z)` => el que hay ahí, o -1.
-- `P.cabe(bando, tipo, x, z)` => `''` si va, o por qué no: `'lejos' 'terreno' 'ocupado' 'campo' 'tapa' 'tope'` (`'nada'` si eso no se construye). Se construye a menos de `ALCE.centro` de un Centro propio terminado o de `ALCE.pueblo` de un pueblo propio; siempre queda una celda libre alrededor; no se tapa un campo ni se encierra un lugar grande (menos de 60 celdas, sí: es la esquina entre dos edificios). A la tropa propia que está en el medio se le pide que se corra; la enemiga lo impide.
-- Defensas: hasta `DEFENSAS.casa` en la base y `DEFENSAS.pueblo` al lado de cada pueblo.
-- `P.cola[id]`: lo que está haciendo, `[{ k, t, T, $, va }]` (`t` segundos hechos de `T`), hasta `COLA`. Se paga al encargar y al cancelar vuelve todo. Si no hay cupo, lo primero de la cola espera. Si el edificio cae, lo que estaba en marcha se pierde y lo que no había empezado vuelve a la caja.
+- `P.cabe(bando, tipo, x, z)` => `''` si va, o por qué no: `'lejos' 'terreno' 'ocupado' 'campo' 'tapa' 'tope'`, `'maximo'` (ya tiene `CENTROS.tope` Centros), `'sincampo'` (un Depósito sin ningún campo con algo a menos de `JUNTA.baja`), `'aparte'` (un Depósito a menos de `JUNTA.aparte` de otro propio), o `'nada'` si eso no se construye. Se construye a menos de `ALCE.centro` de un Centro propio terminado o de `ALCE.pueblo` de un pueblo propio; siempre queda una celda libre alrededor; no se tapa un campo ni se encierra un lugar grande (menos de 60 celdas, sí: es la esquina entre dos edificios). A la tropa propia que está en el medio se le pide que se corra; la enemiga lo impide.
+- Defensas: hasta `DEFENSAS.casa` en la base y `DEFENSAS.pueblo` al lado de cada pueblo, y sólo cerca de lo propio (`lejosCasa`, `lejosPueblo`): no se arrima un Cañón a la base del otro.
+- `P.cola[id]`: lo que está haciendo, `[{ k, t, T, $, va }]` (`t` segundos hechos de `T`), hasta `COLA`. Se paga al encargar y al cancelar vuelve todo. Si no hay cupo, lo primero de la cola espera; salvo el primer obrero del que se quedó sin ninguno, que sale igual. Al terminar la Producción en serie, los tanques que esperaban en alguna cola pasan al precio y al tiempo nuevos y vuelve la diferencia. Si el edificio cae, lo que estaba en marcha se pierde y lo que no había empezado vuelve a la caja.
 - `P.reune[id]`: `null` o `{ x, z, campo }`, a dónde va lo que sale. El del Centro arranca apuntando al trigal de casa.
-- `P.gente[id]`: obreros adentro del Centro. `P.toma[id]` (0 a 1) y `P.tomaDe[id]` (bando): cuánto lleva la toma de un pueblo vacío.
+- `P.gente[id]`: obreros adentro de un Centro (hasta `REFUGIO.caben`) o de un Depósito (`REFUGIO.depo`). Cada uno lo hace pegar `REFUGIO.tira` más: el Depósito también tira. `P.toma[id]` (0 a 1) y `P.tomaDe[id]` (bando): cuánto lleva la toma de un pueblo vacío.
 
 ### Órdenes
 
@@ -119,40 +121,89 @@ Todo pasa por `P.orden(bando, {...})`, igual para la persona y para las computad
 | `'cancelar'` | `edif, n` | Saca el lugar `n` de la cola. Si el edificio está sin terminar, lo desarma y devuelve lo pagado, menos la parte que le hayan roto |
 | `'reunion'` | `edif, x, z, campo` | Cambia el punto de reunión |
 | `'trueque'` | `de, a` | Cambia `TRUEQUE.da` de uno por `TRUEQUE.recibe` de otro. Pide un Centro |
-| `'campana'` | `si` | `true`: todos los obreros al Centro. `false`: vuelven a lo suyo |
+| `'campana'` | `si` | `true`: todos los obreros al Centro o al Depósito que tengan más cerca. `false`: vuelven a lo suyo. Al que se le da una orden con la campana sonando, sale y la cumple |
 | `'demoler'` | `edif` | Lo tira abajo. No devuelve nada. El último Centro no se puede |
 
 `P.puede(bando, o)` => `''` o por qué no se puede dar esa orden ahora: `'etapa' 'c' 'h' 'l' 'cupo' 'cola' 'ya' 'unico' 'maximo' 'nada'` o lo que diga `cabe`. No cambia nada: la pantalla lo usa para apagar botones y explicar (`mando/razones.js` tiene la frase de cada una). `P.cuesta(bando, clave)` => `{ c, h, l }` y `P.tarda(bando, clave)` => segundos, de una unidad, un edificio, `'etapa'` o una mejora, con los descuentos puestos.
 
 ### Obreros
 
-`F.clase` 0, sin arma. `P.oficio` (0 sin trabajo, 1 junta, 2 levanta o repara, 3 adentro de un Centro), `P.fase` (en oficio 1: 0 va, 1 junta, 2 lleva), `P.campoDe_[id]` (índice o -1), `P.carga` (cuánto lleva), `P.cargaDe` (0 c, 1 h, 2 l), `P.tarea` (id del edificio o -1). El que está adentro no se dibuja, no se elige, no choca y no le pegan.
+`F.clase` 0, sin arma. `P.oficio` (0 sin trabajo, 1 junta, 2 levanta o repara, 3 adentro de un Centro o de un Depósito), `P.fase` (en oficio 1: 0 va, 1 junta, 2 lleva), `P.campoDe_[id]` (índice o -1), `P.carga` (cuánto lleva), `P.cargaDe` (0 c, 1 h, 2 l), `P.tarea` (id del edificio o -1). El que está adentro no se dibuja, no se elige, no choca y no le pegan.
 
-- Van y vienen con un campo de flujo por lugar de descarga y por campo, que se guardan y se comparten. Trabajando pasan a través de los propios: una fila de seis no se puede trabar nunca. Cada uno tiene su puesto en el campo y su lado en la descarga.
-- Al ver un enemigo armado a menos de `REFUGIO.susto` metros corren al Centro más cercano, salvo que haya tropa propia que alcance (`MIEDO`, en `datos.js`); vuelven solos cuando se despeja. Un obrero al que la persona le da una orden cerca del enemigo la cumple.
+- Van y vienen con un campo de flujo por lugar de descarga y por campo, que se guardan y se comparten. Trabajando pasan a través de los propios: una fila no se puede trabar nunca. Cada campo tiene sus lugares contados (`lug`) y cada obrero el suyo (`puestos`, en `obreros.js`: filas curvas del lado de donde se descarga), y deja la carga en la parte de la pared que le queda enfrente. Con treinta por base juntan lo que da la cuenta: lo mide `pruebas/obreros.mjs`.
+- Un explorador que pasea no los espanta, y una nave sola tampoco: corren cuando hay a menos de `REFUGIO.susto` metros un grupo que vale más de `REFUGIO.grupo` (las naves cuentan `REFUGIO.nave` de lo que valen, porque a la gente casi no le hacen nada), cuando le acaban de pegar a ese obrero, o cuando un edificio ajeno con cañón llega hasta ahí; salvo que haya tropa propia que alcance (`MIEDO`, en `datos.js`). Van al Centro o al Depósito más cercano con lugar y vuelven solos cuando se despeja; si su campo sigue tomado, se mudan a otro. Un obrero al que la persona le da una orden cerca del enemigo la cumple.
 - El que termina una obra sigue con la próxima de su cola; si no hay, un Depósito o un Centro lo deja juntando al lado, una Huerta lo deja trabajándola, y lo demás lo devuelve a lo que hacía antes.
 - Cuando su campo se agota busca otro igual que ya tenga dónde descargar; si no hay, queda sin trabajo y se avisa.
 
-`P.campos[j]`: lo del mapa más `max`, `g` (obreros trabajando), `baja` ([id, id]: dónde descarga cada bando, o -1), `mal` ([0/1, 0/1]: tomado por el enemigo) y `huerta` (id del edificio, o -1). Una Huerta agrega el suyo y lo saca al caer (`q` 0). Los índices no cambian nunca. `P.pueblos`: ids de los cinco, en el orden del mapa. `P.mejorCampo(bando, x, z, k)` => índice del mejor lugar para juntar `k` (o cualquiera, con `null`), o -1.
+`P.campos[j]`: lo del mapa más `max`, `g` (obreros trabajando), `baja` ([id, id]: dónde descarga cada bando, o -1), `mal` ([0/1, 0/1]: tomado por el enemigo) y `huerta` (id del edificio, o -1). Una Huerta agrega el suyo y lo saca al caer (`q` 0). Los índices no cambian nunca. Lo que rinde un campo por segundo y por obrero es `JUNTA.ritmo * c.rinde`.
+
+**La Huerta se gasta.** Da `JUNTA.siembra` y se resiembra sola por `JUNTA.resiembra` de chatarra (evento `siembra`). Si no alcanza queda seca (`c.seca` 1, aviso `resembrar` una vez) y rinde `JUNTA.rastrojo` de lo normal, sin acabarse, hasta que haya: nadie se queda sin comida por no tener chatarra.
+
+**Nadie se queda sin salida** (`SOCORRO`, una vez por segundo en `socorre`): con un Centro en pie, al que no tiene ningún obrero ni en la cola le entra comida de a poco hasta que alcanza para uno; y al que no tiene ningún campo donde juntar, chatarra hasta que alcanza para una Huerta. Ni uno más.
+
+`P.pueblos`: ids de los cinco, en el orden del mapa. `P.mejorCampo(bando, x, z, k)` => índice del mejor lugar para juntar `k` (o cualquiera, con `null`), o -1.
 
 ### La cuenta de cada bando
 
-`P.eco[b]` = `{ r: {c,h,l}, et: 1..4, mej: {herr, armas, serie}, pob, cupo, juntado: {c,h,l}, entra: {c,h,l} (por minuto, medido en los últimos 30 s), dom (segundos seguidos con los cinco pueblos), campana, hechas: {}, perdidas: {}, roto (valor), historia: [{ t, juntado (los tres sumados), obreros, tropa, valor, et, pueblos }] cada 10 s }`. `P.fuerza(bando, x, z, r)`: lo que vale su tropa cerca de un lugar, o toda.
+`P.eco[b]` = `{ r: {c,h,l}, et: 1..4, mej: {herr, armas, serie}, pob, cupo, techo (hasta dónde puede llegar el cupo: `POB`, y `CENTROS.techo` más con el segundo Centro), siembras (cuántas Huertas resembró), juntado: {c,h,l}, entra: {c,h,l} (por minuto, medido en los últimos 60 s), dom (segundos seguidos con los cinco pueblos), campana, hechas: {}, perdidas: {}, roto (valor), historia: [{ t, juntado (los tres sumados), obreros, tropa, valor, et, pueblos }] cada 10 s }`. `P.fuerza(bando, x, z, r)`: lo que vale su tropa cerca de un lugar, o toda.
 
 ### Eventos
 
 `P.eventos`: lista que `main.js` vacía en cada cuadro, después de pasársela a la vista y al mando.
 
 - De siempre: `{q:'tiro', de, a, x0, z0, x1, z1, arma}` · `{q:'muere', id, tipo, bando, x, z, giro, por}` (también edificios; con `propio`, lo tiró su dueño) · `{q:'galon', id}` · `{q:'aviso', bando, clase, x, z}`.
-- De la base: `{q:'cimientos' | 'levantado', id, tipo, bando, x, z}` · `{q:'sale', id, edif, tipo, bando}` · `{q:'etapa', bando, et}` · `{q:'mejora', bando, k, nivel}` · `{q:'descarga', id, k, n, x, z, bando}` · `{q:'pueblo', id, antes, bando, x, z}` · `{q:'golpea', id, x, z}` (un martillazo o un palazo, a lo sumo uno por segundo por obrero).
+- De la base: `{q:'cimientos' | 'levantado', id, tipo, bando, x, z}` · `{q:'sale', id, edif, tipo, bando}` · `{q:'etapa', bando, et}` · `{q:'mejora', bando, k, nivel}` · `{q:'descarga', id, k, n, x, z, bando}` · `{q:'pueblo', id, antes, bando, x, z}` · `{q:'siembra', id, bando, x, z}` (la Huerta `id` se volvió a sembrar) · `{q:'golpea', id, x, z}` (un martillazo o un palazo, a lo sumo uno por segundo por obrero).
 - `visto` en un `aviso` lo pone `main.js` si el lugar está en pantalla: entonces «Atacan a tu tropa» sólo hace el destello del radar.
-- Clases de `aviso`: `'atacan' 'perdida' 'llega' 'nohaypaso'`; `'base'` (le pegan a un edificio), `'obreros'`, `'cupo'`, `'agotado'` (`k`, `campo`), `'sintrabajo'` y `'dominio'` (`de`: bando, `falta`: segundos, `corta`: se cortó; sale a los 0, 5, 8 y 9 minutos y al cortarse).
+- Clases de `aviso`: `'atacan' 'perdida' 'llega' 'nohaypaso'`; `'base'` (le pegan a un edificio), `'obreros'`, `'cupo'`, `'agotado'` (`k`, `campo`), `'sintrabajo'`, `'resembrar'` (`id`: la Huerta que se quedó sin chatarra para la siembra), `'pueblosabren'` (a los dos, a los `PUEBLO.abre` segundos: antes, los pueblos vacíos no se pueden tomar) y `'dominio'` (`de`: bando, `falta`: segundos, `corta`: se cortó; sale al empezar, a la mitad, a los cuatro quintos y a los nueve décimos de `DOMINIO.aguante`, y al cortarse).
 
 Otras consultas: `P.cerca(x, z, r, bando = -1)` => ids de unidades; `P.ruta(id)` => puntos que faltan (para dibujarlos); `P.huella()` => número que cambia con cualquier diferencia de estado.
 
+### Las cuentas (`nucleo/cuentas.js`)
+
+`Math.sin`, `cos`, `atan2`, `exp`, `hypot`, `pow` y `**` pueden dar la última cifra distinta en otro navegador, y con una cifra distinta a los pocos minutos es otra partida. En `src/nucleo` se usan las de `cuentas.js`, con los mismos nombres (`Cuentas.sin(a)`, y `Cuentas.cuad(a)` por `a ** 2`): están hechas con sumas, productos, divisiones y `Math.sqrt`, que son iguales en todos lados. No frenan el paso.
+
+No hay que acordarse: se escribe con `Math` como siempre y después `node tools/cuentas.mjs [carpeta]` cambia lo que haga falta y agrega el import; volver a pasarlo no hace nada. `pruebas/cuentas.mjs` falla si queda alguna, también en lo que el núcleo trae de afuera. **Si se junta con un núcleo tocado en otra copia, se junta primero y se pasa la herramienta después**; no hace falta resolver a mano esas líneas.
+
+### Grabar y repetir (`nucleo/repeticion.js`)
+
+No se guarda lo que pasó sino lo que mandó la persona: con la misma semilla y las mismas órdenes en el mismo paso, sale la misma partida. La computadora no se graba, se vuelve a calcular.
+
+```js
+const c = new Cinta(P, cab)                 // con la partida recién armada y la computadora puesta, antes del primer paso. Anota sola: pisa P.orden, P.paso y P.seRinde en ESA partida; el núcleo no se entera
+c.texto()                                   // la partida hasta ahora, en letras y números. Se va escribiendo mientras se juega: tarda milésimas, y sirve al cerrar la página
+c.para() ; c.alTerminar = () => {}          // hasta acá · terminó
+lee(texto) => { cab, n, fin, huella, huellas, hitos, ordenes: [{ n, b, o }] }   // o un error con `que`: 'nada' 'formato' 'cortado' ({ hay, van }) 'roto'. lee(texto, true): sólo el principio, para una lista
+const V = new Repite(datos, { mapa, planta, mojones })   // V.P es una partida como cualquiera, que no acepta órdenes de afuera
+V.avanza(n, sigue) ; V.acerca(n)            // para adelante, mientras `sigue()` diga que sí · se pone lo más cerca que puede antes de `n`: si devuelve true, V.P es otra y hay que volver a armar lo que la dibuja
+V.desvio                                    // null, o en qué paso dejó de dar lo mismo y por qué: { n, por: 'huella' | 'orden' | 'arranque' }
+V.recorta() ; V.suelta()                    // deja sólo lo que se sabe que pasó · la suelta para seguir jugándola: new Cinta(P, null, datos, V.testigo, V.bravos)
+```
+
+- `cab`: `{ semilla, bandos, nivel, modo, mapa, marca, cuando, ejercito, tamano }`. `nace(cab)` arma la partida **en el mismo orden que `empieza` en `main.js`**: si se cambia uno, se cambia el otro.
+- **Una orden se acomoda antes de cumplirse** (`acomoda`): el lugar a un cuarto de metro, sin ids repetidos ni muertos, sin lo que esa orden no usa. Así lo que se cumplió y lo que se escribe son lo mismo.
+- Lo que el núcleo reparte solo (`atacar` una nave con todos: los tanques van avanzando) se anota una vez, como la mandó la persona. Lo que hace solo, como sembrar de nuevo una Huerta, no se anota.
+- Si se agrega una orden, o un campo a una que ya está, **no hay que tocar nada**: va en palabras y ocupa un poco más. Para que ocupe poco se la suma a `LLEVA`.
+- Cada minuto (`MINUTO` pasos) va la huella: 16 bits por minuto y la entera al final. Aparte van los `hitos` que se marcan en la línea de tiempo: etapas, pueblos, Centros caídos y peleas grandes (`PELEA`).
+- `mojones`: copias enteras del estado, una por minuto y después más ralas, para volver atrás sin empezar de cero. `copia` recorre todo lo que cuelga de `P`; comparte lo del mapa y los arreglos grandes que no cambiaron. **Nada que cambie durante la partida puede vivir afuera de `P`**: ni en el módulo, ni en el mapa, ni en una función guardada.
+- El texto: `MAG`, el formato (`FORMATO`), cuántas letras siguen y las letras, con un control de 32 bits. Sólo letras y números, que en un chat no se vuelven otra cosa; se lee aunque venga cortado en renglones, citado o con algo alrededor. Lo comprime un codificador propio (`Caja`) que aprende qué orden viene después de cuál: unas 5 a 6 letras por orden, la mitad de lo que ocupa con el del navegador, y contesta en el acto.
+
+**La marca.** Una partida sólo vale con las reglas con que se jugó. `tools/marca.mjs` saca ocho letras de todo lo que decide una partida (el núcleo, el despliegue y lo que traen de afuera) ya achicado, así que un comentario no la cambia y un número sí; el armado la deja en `__MARCA__` y va en cada partida. Si no coincide, no se muestra. `repeticion.js` queda afuera: tiene su propio número.
+
+**El texto es de cualquiera.** El control dice que llegó como lo escribieron, no quién lo escribió. `lee` no deja pasar lo que no pudo salir de una partida (facciones que no son una palabra corta, duraciones o ejércitos imposibles, órdenes después del final: `cuerda` y `sana`), `conoce` (`mando/relato.js`) rechaza la gente y los niveles que este juego no tiene, y en la pantalla nada de lo que trae va como HTML. Una orden que hace fallar al núcleo vale como una que no se puede cumplir. Si se agregan niveles más allá del 9 o ejércitos de más de 512, hay que correr esos topes.
+
+**Las cuentas del final** (`cinta.cuentas`, `repite.cuentas`) se toman en el paso en que termina, porque el campo sigue ardiendo atrás del cartel: así dicen lo mismo jugándola, mirándola a ×8 o a los saltos. Las bajas de cada uno se cuentan en el núcleo, no en la pantalla, que en un salto no ve nada.
+
 ### Las dos computadoras
 
-`nucleo/estratega.js` juega la partida y `nucleo/ia.js` el arenero. Las dos mandan con `P.orden` y no hacen trampa: ni plata, ni tiempos, ni nada que la persona no pueda hacer. Los niveles (`NIVELES`, en cada una) sólo cambian cuánto atiende y qué tan bien piensa. En la partida, además, cada vez toca otro general: `MANERA` tiene las cuatro maneras de jugar (`normal`, `apurar`, `crecer`, `tecno`) y cada uno es la normal corrida hacia alguna.
+`nucleo/estratega.js` juega la partida y `nucleo/ia.js` el arenero. Las dos mandan con `P.orden` y no hacen trampa: ni plata, ni tiempos, ni nada que la persona no pueda hacer. Los niveles (`NIVELES`, en cada una) sólo cambian cuánto atiende y qué tan bien piensa. En la partida, además, cada vez toca otro general: `MANERA` tiene las cuatro maneras de jugar (`normal`, `apurar`, `crecer`, `tecno`) y cada uno es la normal corrida hacia alguna. Las horas y las cantidades de `MANERA` (cuántos obreros antes de cada etapa, cuándo el segundo Centro y las Herramientas) están afinadas con la cosecha de `tablas.js`: si cambia una, se vuelve a medir la otra. En el arenero, Difícil lleva los tanques detrás de la infantería (`RODEO.escolta`), porque el antitanque llega más lejos que el tanque.
+
+Lo que distingue a un general está todo en `caracter()`: cada cosa que sabe hacer tiene su número en `this.m`, y con ese número se apaga o se mide (`P.ias[k].m.corta = 1e9`). Los que más cambian entre niveles: `toma` (a cuántos pueblos vacíos manda apenas se abren: Fácil 0, Normal uno o dos según el general, Difícil los cinco; de a uno a los de su lado y de a dos a los que están más allá de `lejos`), `obr`, `otro` (cuántos obreros más con el segundo Centro, en cada etapa) y `tropa` (cuánto crece y cuánta tropa se permite; Fácil tiene tope), `corta` (cada cuánto sale a molestar lo suelto del otro aunque no tenga la mayoría de los pueblos; Fácil no sale), `quinto` (con cuatro pueblos va por el que falta y después aguanta la cuenta; sólo Difícil), `espera` (en cada etapa, hasta cuántos segundos guarda para algo que todavía no alcanza en vez de gastar en otra cosa: el Normal guarda más hasta Villa y menos desde Ciudad), `flaco` y `vuelve` (con qué parte de la tropa del otro se junta en casa y con cuánta más vuelve a salir), `corre` y `firme` (cuándo se va de una pelea a campo abierto que pierde, y cuándo de una base que está asaltando), `salva` (cuándo manda a curar) y `armas0` (con cuánta tropa empieza el Armamento).
+
+Lo que viene a molestar no la para. Hasta `MOLESTA` (uno solo, a lo sumo dos) la base sigue construyendo y repartiendo gente, y ni los refuerzos ni el grueso se quedan en casa por eso; al que corre más que el grupo y es poco no se lo persigue (`encima`). Las naves se cuentan aparte (`aire`, `alarma.aire`): se quedan los justos de los que tiran para arriba (`general`, `arriba`) y el resto sigue en lo suyo.
+
+Cómo juega la partida entera lo cuida `pruebas/estratega.mjs`; lo que decide el general con la tropa (retirarse, contestar a las naves, no salir a correr a uno solo, ir de a dos a los pueblos del medio), `pruebas/general.mjs`; y que dos computadoras se pasen cinco minutos sin nadie clavado ni una cuenta que no cierre, `pruebas/siempre.mjs`.
+
+La computadora se va sola de dos maneras. `RINDE` (en `tablas.js`, lo revisa `economia.js`): aplastada, desde los 16:00. Y `P.seRinde`, que decide ella: pasada la hora `m.harta` (entre los 25:00 y los 30:00), si durante `m.aguante` segundos tuvo a lo sumo un pueblo, menos de tres cuartos de la tropa del otro y no más obreros que él. Las dos sortean cuánto aguantan, así no pasa siempre a la misma hora.
 
 ## Vista
 
@@ -165,9 +216,10 @@ new Camara(motor, mapa) => { foco:{x,z}, dist, giro, mueve(dx,dz), acerca(f, px,
 // vista/terreno.js
 new Terreno(motor, mapa) ; .actualiza(t, camara) ; .voltea(x, z, radio, dx, dz) ; .despeja(x, z, lado) ; .levanta()   // `despeja` saca matas y árboles de donde se construye; `levanta` deja el campo como al principio
 // vista/campos.js — trigales, fierros, vetas y ruinas, que se van gastando a la vista
-new Campos(motor, P, mapa) ; .actualiza(dt, camara) ; .suelta()
-// vista/edificios.js — edificios, pueblos y obras en marcha; el estado dañado, el derrumbe y los escombros
-await ModelosEdi.traer(['EFE','ASC'], alProgresar)
+new Campos(motor, P, mapa, { modelos }) ; .actualiza(dt, camara) ; .suelta()
+// vista/edificios.js — edificios, pueblos y obras en marcha; el estado dañado, el derrumbe y los escombros: new Edificios(motor, modelosEdi, P, mapa, yo)
+// vista/etapas.js — lo que se le suma al Centro con cada etapa (mástiles y reflectores en las esquinas), armado en el momento y adentro de la misma malla
+await ModelosEdi.traer(['EFE','ASC'], alProgresar)      // las que haya en juego; `.prestados` dice qué edificios van con los de otra
 new Edificios(motor, modelosEdi, P, mapa) ; .actualiza(alfa, dt, camara) ; .evento(e) ; .boca(id, vec3) ; .alto(id) ; .fantasma(null | { tipo, bando, x, z, no }) ; .suelta()   // fantasma: el que se está por poner, con sus celdas en verde o rojo; `no` es lo que dijo cabe()
 // vista/unidades.js
 await Modelos.traer(['EFE','ASC'], alProgresar) ; new Unidades(motor, modelos, P, mapa, { edificios }) ; .actualiza(alfa, dt, camara)   // alfa: 0-1 entre el paso anterior y el actual
@@ -179,7 +231,7 @@ new Efectos(motor, P, unidades, mapa, { edificios, bando }) ; .evento(e) ; .actu
 // vista/marcas.js — aros y marcos de selección, barras de vida, de obra y de producción, puntos de reunión, tomas, alcances, destino de las órdenes, caja
 new Marcas(motor, P, unidades, mapa, { edificios }) ; .actualiza(alfa, seleccion, sobre) ; .orden(q, x, z, blanco) ; .campo(j) ; .ubica(null | { tipo, x, z, no, bando })
 // vista/sonido.js
-new Sonido() ; .arranca() (desde un clic) ; .evento(e, camara) ; .ui(nombre) ; .no(razon) ; .aviso(clase) ; .volumen(v) ; .pausa(si)
+new Sonido({ facs }) ; .facciones(facs) ; .arranca() (desde un clic) ; .evento(e, camara) ; .ui(nombre) ; .no(razon) ; .aviso(clase) ; .volumen(v) ; .pausa(si)
 ```
 
 `Terreno` se crea antes que `Campos`: deja en `motor.U` las texturas del suelo que los campos vuelven a usar. En el arenero los campos también se dibujan, porque fierros, vetas y ruinas cortan el paso a los vehículos; `Edificios` se arma sólo en la partida.
@@ -190,38 +242,69 @@ new Sonido() ; .arranca() (desde un clic) ; .evento(e, camara) ; .ui(nombre) ; .
 
 **Sombra de las unidades.** Cada modelo trae dos mallas (cerca y lejos). Al cargarlo se arma una tercera, sólo para la sombra, juntando vértices (`agrupa` en `modelos.js`): va en el mismo índice que la de lejos, y `Unidades` corre el `drawRange` en la pasada de sombra. En baja, la infantería no tira sombra propia: le queda la mancha del suelo.
 
-**Color.** Hay dos, y no se mezclan. Lo que dice **de quién es** (aros, barras, tomas, trazadoras, bengalas, radar, pueblos de arriba, gráficos del final) va por dueño: lo tuyo verde y lo del otro rojo, juegues con quien juegues. Sale todo de `vista/fx/bandos.js` (`deQuien`, `marcaDe`); escribir esos colores en otro archivo de la vista es un error que `pruebas/efectos/vista.mjs` busca. El de la **facción** queda en uniformes, techos, banderas y escudos: Imperio verde, Comuna roja. Como uno de cada doce varones no separa rojo de verde, lo ajeno lleva siempre otra señal: filo claro en barras, radar y pueblos, aro cortado en el campo, línea cortada en los gráficos. El obrero va de casco blanco, para que se vea sobre el trigo.
+**Color.** Hay dos, y no se mezclan. Lo que dice **de quién es** (aros, barras, tomas, trazadoras, bengalas, radar, pueblos —los de arriba y los del campo, con su bandera y sus techos—, gráficos del final) va por dueño: lo tuyo verde y lo del otro rojo, juegues con quien juegues. Sale todo de `vista/fx/bandos.js` (`deQuien`, `marcaDe`); escribir esos colores en otro archivo de la vista es un error que `pruebas/efectos/vista.mjs` busca. El de la **facción** queda en uniformes, techos, banderas y escudos: cada una el suyo (`color`, en su archivo). Como uno de cada doce varones no separa rojo de verde, lo ajeno lleva siempre otra señal: filo claro en barras, radar y pueblos, aro cortado en el campo, línea cortada en los gráficos. El obrero lleva en cada facción su propio sombrero, siempre de un color que se despegue del trigo.
 
 **El suelo** es lo que más pantalla ocupa y se dibuja último, así no se pinta lo que otra cosa tapa. Tiene dos versiones del mismo dibujo: una corta, para donde sólo hay pasto y tierra, y la entera; `esLlano` (`campo/suelo.js`) dice cuál alcanza en cada pedazo. La sombra se lee de una textura de profundidad con la comparación hecha por la placa.
 
-**El sonido** se fabrica en el navegador al construir `Sonido`, mientras ya se juega. `Horno` (`son/recetas.js`) saca primero lo que contesta un clic o una orden, después una variante de cada cosa y al final las repeticiones; suelta el hilo cada `TANDA` milisegundos, y lo que hace falta ya se adelanta (`pide`). Si algo todavía no está, suena lo más parecido que haya.
+**El sonido** se fabrica en el navegador al construir `Sonido`, mientras ya se juega. `Horno` (`son/recetas.js`) saca primero lo que contesta un clic o una orden, después una variante de cada cosa y al final las repeticiones; suelta el hilo cada `TANDA` milisegundos, y lo que hace falta ya se adelanta (`pide`). Si algo todavía no está, suena lo más parecido que haya. Los tiros y la radio son de cada facción (`recetasDe`), con dos maneras de disparar, `sucio` y `seco`, corridas por el `timbre` de su archivo; se fabrican sólo las que pelean, y `cambia` tira las que se van.
 
-**Los modelos** convertidos se miden antes de guardarlos (`tools/modelos/medir.mjs`, que usan `convertir.mjs` y `pruebas/efectos/modelos.mjs`): que a ningún cañón le falte un pedazo ni de lejos ni en la sombra, y que las herramientas vayan en la mano.
+**Los modelos** convertidos se miden antes de guardarlos (`tools/modelos/medir.mjs`, que usan `convertir.mjs` y `pruebas/efectos/modelos.mjs`): que a ningún cañón le falte un pedazo ni de lejos ni en la sombra, que el tiro salga de la punta del arma como está dibujada (`punta`: el que salió sin arma, o con el caño para otro lado, no pasa) y que las herramientas vayan en la mano. Lo que la malla liviana pierde debajo de un vehículo lo tapa el zócalo (`pisada`, en `vista/modelos.js`), que en una bestia va sólo donde hay oruga tocando el piso: su ficha declara `rueda`, y `paso` queda para la que camina.
+
+### Las diez facciones
+
+Juegan todas con las mismas reglas y números: cambia lo que se ve, se lee y se oye. Sumar o terminar una es llenar archivos suyos, sin tocar los compartidos:
+
+| Archivo | Qué lleva |
+|---|---|
+| `src/facciones/XXX.js` | nombres, apodos, nombres propios de sus edificios, colores, escudo, timbre y frases |
+| `tools/edificios/xxx.mjs` | pinturas y planos de sus diez edificios |
+| `tools/modelos/facciones/xxx.mjs` | la ropa del obrero, la bestia, `RETOCA` para tapar insignias e `INJERTA` para colgarle algo a otra unidad (la ametralladora de los exploradores que en el shooter la llevan aparte: `tools/modelos/afuste.mjs`) |
+| `public/img/XXX.webp` | diez retratos de 184×138, en fila: la tropa (`tools/modelos/retrato.cjs --tira`) |
+| `public/img/XXX_e.webp` | sus diez edificios, igual, en el orden de `TIPOS`: los saca del modelo del juego `tools/edificios/tira.cjs`, y hay que volver a correrlo cuando se convierte un edificio |
+
+El apodo (`apodo`) y el nombre propio de un edificio (`edificios`) salen siempre **al lado del nombre común y nunca en su lugar**: el botón dice «Fábrica», y el cartel de ayuda y el panel agregan, más chico, «Bioforjas de la Pampa». Los da `propio(fac, clave)`, en `src/mando/fichas.js`. En la radio habla la máquina por su apodo, y a pie, el fusilero: ahí el apodo es el del arma.
+
+Lo que cada edificio tiene que cumplir (planta, alto, triángulos, qué se le mueve) está en `tools/edificios/reglas.mjs`. **Lo que a una le falta no rompe nada:** el edificio va con el de `PRESTA`, con el color propio; la bestia, con el tanque agrandado; la frase, con una neutra; la unidad sin apodo y el edificio sin nombre propio, con el nombre común. No pasa callado: lo dice `node pruebas/facciones.mjs` (con `--terminada`, es error). Las bestias que en el shooter no andan por tierra se arman con pedazos de modelos y piezas por programa (`tools/modelos/injerto.mjs`).
+
+**Qué se carga.** En el inicio, sólo la facción de la vidriera, y recién cuando la persona se queda en una (450 ms); al empezar, las dos que pelean (`src/surtido.js`). Al cambiar, lo de las que se van se suelta entero: mallas, texturas y sonidos. Nadie pelea contra su misma facción (`rivales`), y «Al azar» se sortea al empezar. Con ella bajan sus dos tiras de fotos (`src/mando/fotos.js`): mientras la de los edificios no llegó, o si no llega, los botones usan el dibujo de `src/mando/iconos.js`, que es también el de los pueblos.
 
 ## Mando
 
 ```js
 // mando/seleccion.js — sin DOM: unidades o edificios de una clase, nunca mezclados; `edificio` => id o -1; grupos 0-9, por tipo, `libres()`, filtra muertos
-// mando/entrada.js — mouse y teclado: new Entrada(canvas, { P, mapa, camara, seleccion, marcas, sonido, hud, edificios })
+// mando/entrada.js — mouse, teclado y dedos: new Entrada(canvas, { P, mapa, camara, seleccion, marcas, sonido, hud, edificios })
 // mando/hud.js — barra de arriba, órdenes, avisos, pausa, ventanas. Le pide a main.js: alEmpezar(op), alInicio(), alBando(), alCalidad(c) => true si algo queda para la próxima batalla, sugiere()
 //                op: { juego: 'base'|'arenero', modo: 'partida'|'prueba'|'mirar', tamano, bando, rival, nivel, calidad, ejercito }
 // mando/panel.js — lo elegido y lo que se puede hacer con eso: construir, fabricar, la cola, mejoras, trueque
-// mando/fichas.js — nombres, teclas y consejos de cada cosa; los números, siempre de datos.js · mando/razones.js — cada «no se puede», en palabras
-// mando/guia.js — los seis pasos del principio · mando/consejos.js — los consejos sueltos y el aviso de obra sola · mando/final.js — por qué terminó y cómo creció cada uno
+// mando/fotos.js — las tiras de fotos de la tropa y de los edificios, y cuál va en cada botón
+// mando/fichas.js — nombres, teclas y consejos de cada cosa; los números, siempre de datos.js · mando/razones.js — cada «no se puede», en palabras · mando/dedos.js — `conDedos()` y `di(mouse, dedos)`: ¿se juega tocando?
+// mando/guia.js — los siete pasos del principio · mando/consejos.js — los consejos sueltos y el aviso de obra sola · mando/final.js — por qué terminó y cómo creció cada uno
+// mando/repetir.js — guardar la partida, seguirla, pasarla y volver a verla: new Repetir(hud, {...}) · mando/relato.js — una partida guardada, dicha con palabras; sin DOM, lo usa también tools/repite.mjs
 // mando/radar.js — radar en canvas 2D: terreno, unidades, edificios, campos y pueblos, recuadro de la cámara, clic para ir, clic derecho para mandar
 ```
 
 - La caja toma primero tropa y, si no hay, obreros. Elegir obreros abre los edificios que se pueden levantar; elegir un edificio, lo que fabrica, su cola y sus mejoras. Cada botón muestra costo, tecla y, si está apagado, por qué.
 - Clic derecho con obreros: campo => juntar; obra o edificio propio golpeado => ayudar; suelo => mover. Con un edificio que fabrica cambia el punto de reunión, y si es un campo los obreros que salgan van derecho a trabajar.
+- **Con los dedos** (`_dedos` y `_toque`, en `entrada.js`). Un dedo mueve el campo y dos lo acercan; un toque corto hace lo de los dos botones del mouse: lo propio se elige y, con gente elegida, lo demás es una orden (suelo, enemigo, campo, obra), siempre por `P.orden`. Para construir, el edificio va pegado al dedo y queda donde se lo suelta. «Varios» encierra con el dedo. `.hud.tactil` (la pone `hud.js`) agranda todo a 40 px, esconde teclas y carteles de mouse y trae otra botonera; los textos que nombran una tecla o el clic derecho se escriben con `di()`. De 568×320 a una tableta nada se tapa; en el más chico, acostado, la guía se esconde mientras hay algo elegido. Lo mira `pruebas/pantalla-dedos.cjs`.
+- «Mirar una batalla» lleva la vista sola al montón más grande (`_sigue`, en `entrada.js`); si la persona la mueve, la deja quieta `SUELTA` segundos.
+- Una mejora o una etapa pagada puede no haber arrancado, porque la cola es de a uno: `P.puede` contesta `'ya'` igual, y `espera(P, b, k)` (`razones.js`) dice si todavía espera.
+- «Todos» (Q) deja a los que están de guardia; repetido, los lleva. «Ejército» va al montón que pelea o al más grande, y repetido, al que sigue (`montones`, en `seleccion.js`).
 - Las teclas de los botones no pisan las de siempre (`teclaDe`, en `fichas.js`).
-- **Consejos.** `CONSEJOS` es una lista, en orden de urgencia, de `{ k, tras, paso, mira(P, b) }`: `mira` contesta null o el texto, el lugar y el botón; `tras` son los segundos que tiene que seguir siendo cierto antes de salir. Uno por vez, ninguno en plena pelea, ninguno de lo que la guía todavía está enseñando, y cada uno una sola vez por partida, salvo que una pelea lo haya sacado antes de poder leerse. Al que se le hace caso no sale nunca más en ninguna (`sabe`, que `hud.js` guarda en el navegador). Lo que un consejo manda a hacer se le pregunta antes al núcleo: `paraDeposito`, `abreCampo` y `masCampo` (`razones.js`) prueban con `P.cabe` antes de nombrar un Depósito.
+- **Consejos.** `CONSEJOS` es una lista, en orden de urgencia, de `{ k, tras, vuelve, paso, mira(P, b) }`: `mira` contesta null o el texto, el lugar y el botón; `tras` son los segundos que tiene que seguir siendo cierto antes de salir. Uno por vez, ninguno en plena pelea, ninguno de lo que la guía todavía está enseñando, y cada uno una sola vez por partida, salvo que una pelea lo haya sacado antes de poder leerse. Al que se le hace caso no sale nunca más en ninguna (`sabe`, que `hud.js` guarda en el navegador). Los que traen `vuelve` hablan de algo que se repite (la Huerta seca, la plata parada, el campo que se termina): salen otra vez después de esos segundos, cada vez más espaciados, y al que ya los sabe le esperan `INSISTE` segundos más. Lo que un consejo manda a hacer se le pregunta antes al núcleo: `paraDeposito`, `abreCampo` y `masCampo` (`razones.js`) prueban con `P.cabe` antes de nombrar un Depósito. A atacar el Centro del otro sólo se manda si la tropa puede más que la de él **y** que lo que se defiende solo (`muro`, en `razones.js`, la misma cuenta que saca la computadora) y si lo voltea en menos de `VOLTEA` segundos; si no, a un pueblo que sí se pueda sacar, y si no, a ningún lado. Perdiendo (`apurado`), la plata se aconseja gastar en tropa.
 - **El final.** Si cayó un Centro, la cámara va hasta ahí y el cartel espera a que termine de volar (`CAE`, en `hud.js`); un clic o Entrar lo adelantan. Si terminó de otra manera, sale enseguida (`CIERRA`).
+- **Guardar y volver a ver** (`repetir.js`, con su propio `repetir.css`). Se agrega desde afuera: envuelve los métodos del Hud que hacen falta (`inicio`, `menu`, `_deja`, `_final`, `velocidad`, `evento`, `actualiza`, `apoya`, `_cuentas`, `_pueblos`, `_explica`) y mete sus botones donde ya hay botones; `hud.js` y `final.js` no lo conocen. En `main.js` son cuatro líneas propias: crearlo, `repite.graba(P, op, semilla)` al empezar, `repite.calcula` en `cuadro` y `repite.apura(j)` en `avanza`. Antes de armar llama a `prepara(facs)`, que espera a que esté todo lo de esas dos facciones: si no sale, lo dice y vuelve al inicio.
+  - Guarda sola cada `CADA` segundos, al esconder y al cerrar la página: `mag2100.rts.curso` (la que está por la mitad), `curso.vista` (cámara, grupos, por dónde iba la guía y qué consejos ya salieron) y `mag2100.rts.partidas` (las últimas `ULTIMAS`, un renglón cada una). Al empezar otra, la que estaba por la mitad pasa a la lista; y también si la había dejado ahí otra pestaña. Si no hay lugar se van las más viejas; si ni así entra, quedan las que estaban. Si el navegador no deja guardar, duran mientras la página esté abierta, y la lista lo dice.
+  - **Mirar** es una partida con `op.modo` `'repite'`: `main.js` la arma con `yo` = -1, así todo lo que va por dueño queda verde para el que jugó y rojo para el otro. Lo elegido se ve en `Vidrio`, que es el `Panel` sin botones. `ojo` es de quién son los números de arriba.
+  - A quien mira nadie le dice «vos» ni qué hacer: `Vidrio.mira` le saca los consejos al panel, y lo que `hud.js` cuenta de un campo (`_delCampo`) vale para la Huerta de cualquiera de los dos. Los avisos que en la partida son del que juega no salen (`hud.yo` es -1): los que importan los dice `Repetir._avisa` con el nombre de cada uno (etapas, pueblos, edificios caídos, cuándo se abren los pueblos, la primera siembra de cada uno y las Huertas que se secan). Un aviso nuevo se suma en los dos lados.
+  - Los saltos se rehacen de a tandas de `TANDA` milisegundos y mientras tanto no se dibuja: queda la última imagen con el aviso. Al llegar se arma la vista de cero (`_escena`).
+  - Si se separa de lo que se grabó, vuelve al último minuto que coincidió, se queda ahí y lo dice: nunca se muestra algo que no pasó.
+  - `navigator.clipboard` puede estar prohibido adentro de un marco: entonces se muestra el texto, ya elegido.
 
-`window.arenero` (consola y pruebas): `j` (la partida en curso: `P`, `seleccion`, `entrada`, `marcas`...), `motor`, `camara`, `terreno`, `mapa`, `hud`, `sonido`, `TIPOS`, `lista` (promesa de la carga) y `corre(seg)`, que adelanta el tiempo sin dibujar.
+`window.arenero` (consola y pruebas): `j` (la partida en curso: `P`, `seleccion`, `entrada`, `marcas`...), `motor`, `camara`, `terreno`, `mapa`, `hud`, `sonido`, `TIPOS`, `lista` (promesa de la carga), `surtido`, `repite` y `corre(seg)`, que adelanta el tiempo sin dibujar.
 
 ## Límites
 
-Con dos bases enteras de 50 edificios por bando y la gente completa, y también con las 200 unidades de la prueba de rendimiento: **no más de 150 dibujos y 1,3 millones de triángulos por cuadro** contando la sombra (lo mira `pruebas/pantalla.cjs`), y **no más de 6 ms de media por paso** del núcleo en node (`pruebas/ritmo.mjs`, con 200 unidades y 100 edificios). `dist/` no pasa de 9 MB: si pasa, `tools/build.mjs` termina con error.
+Con dos bases enteras de 50 edificios por bando y la gente completa, y también con las 200 unidades de la prueba de rendimiento: **no más de 150 dibujos y 1,3 millones de triángulos por cuadro** contando la sombra (lo mira `pruebas/pantalla.cjs`), y **no más de 6 ms de media por paso** del núcleo en node (`pruebas/ritmo.mjs`, con 200 unidades y 100 edificios). **Lo que baja una partida no pasa de 9 MB**, tomando las dos facciones más pesadas: si pasa, `tools/build.mjs` termina con error. No cuenta la facción que se ve atrás del inicio cuando no es una de las dos: eso, y lo que pesa `dist/` entero con las diez, lo dice pero no lo limita.
 
 En baja, además, tiene que andar en una placa integrada: el humo es lo que más cuesta ahí, porque se pisa a sí mismo en la pantalla. `Efectos` suelta la mitad de los copos y los hace más tapados; trazas, fogonazos y bolas de fuego quedan igual en todas las calidades.
 

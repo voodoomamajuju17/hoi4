@@ -3,7 +3,9 @@
  * La prueba de rendimiento: 40 segundos de una batalla entre dos computadoras, con la cámara siempre en el mismo recorrido.
  * Mide con su propio reloj el tiempo entre cuadros; los primeros segundos no cuentan, porque la placa todavía está preparando los sombreadores.
  */
-const CALIENTA = 3, DURA = 40;
+const CALIENTA = 3;
+/** Lo que mide, en segundos, y de a cuántos por bando: el inicio lo cuenta y main.js lo planta. */
+export const DURA = 40, TAMANO = 100;
 const suave = (t) => t * t * (3 - 2 * t), num = (v, d = 1) => v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 export class Rendimiento {
