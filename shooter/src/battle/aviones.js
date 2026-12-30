@@ -292,6 +292,15 @@ export function pilotear(bot, dt, v, c, T, sk, over) {
   if (v.sale > 6 && ((v.mag < 1 && v.carga < 1) || v.hp < v.def.hp * 0.4) && v.aterriza(true)) return;
   // el terreno que viene manda
   let muro = -99; for (const t of [0.6, 1.3, 2.1, 3]) muro = Math.max(muro, S(v.pos.x + v.vel.x * t, v.pos.z + v.vel.z * t));
+  // en las ciudades también mandan los techos y las torres: mira adelante y a los costados
+  if (w.world.map.capital) {
+    if ((bot.paT = (bot.paT ?? 0) - dt) <= 0) {
+      bot.paT = 0.12; const L = v.speed * 2.6, mira = (g) => { const a = v.yaw + g, h = w.phys.raycast(v.pos, _b.set(-Math.sin(a), Math.max(-0.12, v.vel.y / (v.speed || 1)), -Math.cos(a)).normalize(), L, w.phys.MASK.WORLD); return h.hit ? h.distance : L; };
+      const f = Math.min(mira(0), mira(0.09), mira(-0.09)), i = mira(0.65), d = mira(-0.65); bot.pared = f < L ? (Math.abs(i - d) < 4 ? bot.pared || 1 : i > d ? 1 : -1) : 0; bot.techo = -99;
+      for (const t of [0.5, 1.1, 1.8]) bot.techo = Math.max(bot.techo, v._techo(v.pos.x + v.vel.x * t, v.pos.z + v.vel.z * t));
+    }
+    muro = Math.max(muro, bot.techo - 6);
+  }
   const libre = v.pos.y - muro;
   // quién es el blanco: algo en el aire o en el piso que haya visto; si no, ronda sobre el objetivo
   const G = w.flagById[bot.metaV], O = T, tx = O ? O.pos.x : G.x, ty = O ? O.pos.y + (O.isVehicle ? 1 : 0.8) : G.y, tz = O ? O.pos.z : G.z;
@@ -326,4 +335,5 @@ export function pilotear(bot, dt, v, c, T, sk, over) {
     if (v.bombardea && v.mag > 2 && v.impacto) for (const s of w.soldiers) if (s.alive && s.team !== bot.team && !s.isPlayer && Math.hypot(s.pos.x - v.impacto.x, s.pos.z - v.impacto.z) < 6) { c.alt = w.rnd() < dt * 3; break; }
   }
   if (libre < 16 + Math.max(0, -v.vel.y) * 0.9) c.aimPitch = Math.max(c.aimPitch, 0.5);
+  if (w.world.map.capital && bot.pared) { c.aimYaw = v.yaw + bot.pared * 1.3; c.aimPitch = Math.max(c.aimPitch, 0.45); }
 }
