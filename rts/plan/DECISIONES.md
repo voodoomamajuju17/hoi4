@@ -28,3 +28,4 @@ CÓMO SE LEE (4):
 - Una flota ENTRA EN LA BATALLA cuando la región que se pelea es de costa y la flota está ahí al lado, o cuando el ataque es un DESEMBARCO: esos barcos están desde el arranque, del lado que corresponda (el que ataca y el que defiende).
 - DOS FLOTAS QUE SE ENCUENTRAN EN EL MAR SE RESUELVEN SOLAS, siempre: no hay batalla jugada en mar abierto. No diseñar mapas de puro mar.
 - Por eso, los campos con agua son COSTAS: tierra con mar, donde los barcos ayudan, desembarcan y tiran. En la partida suelta la marina se hace en el Astillero, como cualquier tropa.
+- DECIDIDO también (propuesta contestada «dale, va con esa regla»): si una flota pierde llevando un ejército a bordo, se hunde la misma parte del ejército que de la flota. No es a todo o nada.
