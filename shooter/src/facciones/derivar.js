@@ -37,7 +37,7 @@ export const REMENDADAS = {
 const RUEDINES = ['gear0', 'gear1', 'gear2'];
 export const DE_REMATE = {
   nave: { mira: ['body', 0, 0.85, -2.9], boca: [['canon_rotativo', 0, 0, -0.5]], pods: ['Carga_D0', 'Carga_I0', 'Carga_D1', 'Carga_I1', 'Carga_D2', 'Carga_I2'], misiles: ['Carga_D0', 'Carga_I0', 'Carga_D1', 'Carga_I1', 'Carga_D2', 'Carga_I2'], aspas: ['Motor_D_fan', 'Motor_I_fan'], turbinas: [[0.8, 0.56, 1.1, 0.24], [-0.8, 0.56, 1.1, 0.24]], ruedines: RUEDINES, vientre: 0.42 },
-  avion: { mira: ['body', 0, 1.0, -2.6], boca: [['body', 0.3, -0.15, -4.4], ['body', -0.3, -0.15, -4.4]], pods: [['body', 1.9, -0.25, 1.6], ['body', -1.9, -0.25, 1.6], ['body', 2.6, -0.25, 2], ['body', -2.6, -0.25, 2]], misiles: [], ruedines: RUEDINES, punta: [3.5, 0.02, 2.9] },
+  avion: { mira: ['body', 0, 1.0, -2.6], boca: [['body', 0.3, -0.15, -4.4], ['body', -0.3, -0.15, -4.4]], pods: [['body', 1.9, -0.25, 1.6], ['body', -1.9, -0.25, 1.6], ['body', 2.6, -0.25, 2], ['body', -2.6, -0.25, 2]], misiles: [], ruedines: RUEDINES, alto: 0.76, punta: [3.5, 0.02, 2.9] },
 };
 const COMPARTE = { armas: 'GEN', mg: 'GEN', aa: 'GEN', obus: 'GEN' };
 /** Lo que tienen en común los pueblos libres. `tela`: color de sus trapos; `chapa`: cómo quedan pintadas las aeronaves compradas (si las usan). */

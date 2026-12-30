@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { azar, huella } from './naturaleza.js';
+import { sobrePista } from './pista.js';
 
 /**
  * Terminaciones de los edificios. El kit arma muros, pisos y colisión; acá se
@@ -45,6 +46,7 @@ export class Detalles {
   constructor(kit) { this.kit = kit; this.capas = { cerca: new Map(), lejos: new Map() }; this._g = {}; }
 
   pieza(capa, mat, g, m) {
+    if (this.kit.veda && m.getMaxScaleOnAxis() < 14 && sobrePista(this.kit.veda, m.elements[12], m.elements[14])) return;
     const S = capa === 'lejos' ? this.kit.celda ?? 110 : CELDA, id = mat + '|' + Math.round(m.elements[12] / S) + '|' + Math.round(m.elements[14] / S), c = this.capas[capa];
     let l = c.get(id);
     if (!l) c.set(id, (l = new Lote()));

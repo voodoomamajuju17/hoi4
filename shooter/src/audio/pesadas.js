@@ -71,6 +71,15 @@ export function salta(actx, bank, rng, o) {
   return { node: out, end: e, send: 0.2 };
 }
 
+/** Las ruedas tocan la pista: dos chirridos cortos, el golpe del tren y el rodar. */
+export function goma(actx, bank, rng, o) {
+  const t0 = o.when, out = gain(actx, 0.3 * (o.level ?? 1));
+  for (const [d, f] of [[0, 1500], [0.09, 1240]]) ruido(actx, bank, rng, out, t0 + d, { color: 'white', f0: f, f1: f * 0.72, q: 7, nivel: 1.5, ataque: 0.008, dur: 0.15 });
+  struckResonator(actx, bank, rng, t0 + 0.03, [{ f: 92, q: 6, g: 1.2, decay: 0.16 }, { f: 230, q: 8, g: 0.5, decay: 0.09 }], 0.01).connect(out);
+  const e = ruido(actx, bank, rng, out, t0 + 0.08, { color: 'brown', tipo: 'lowpass', f0: 520, f1: 130, nivel: 0.8, ataque: 0.06, dur: 1.9 });
+  return { node: out, end: e, send: 0.2 };
+}
+
 /** Puerta automática: soplido neumático, motor corto y golpe al trabar. */
 export function puerta(actx, bank, rng, o) {
   const t0 = o.when, out = gain(actx, 0.8 * (o.level ?? 1)), d = o.cierra ? 0.36 : 0.24;

@@ -171,8 +171,8 @@ export class WarSystem {
         if (Kv.tanque > 0) { const N = this.world.nav, libre = [[0, -8], [-16, -8], [16, -8], [-8, -17], [8, -17], [0, -17], [-16, 2], [16, 2]].find(([a, b]) => !list.some((q) => Math.hypot(q[1] - a, q[2] - b) < 7) && [[0, 0], [2, 3.5], [-2, 3.5], [2, -3.5], [-2, -3.5]].every(([dx, dz]) => { const p = at(a + dx, b + dz); return !N.blocked(p[0], p[1]); })); if (libre) list.push(['tanque', ...libre]); }
       }
       for (const [k, lx, lz, cola] of list) { const v = new Vehicle(this, t, k, at(lx, lz)); if (cola) v.enCola(); this.vehicles.push(v); }
-      const R = this.world.rampas?.[t];
-      if (R && !R.sin && Kv?.avion !== false) for (let i = 0; i < (J ? J[t].campo.avion : 1); i++) { const v = new Avion(this, t, 'avion', [R.x, R.z, R.yaw]); if (i) v.enCola(18); this.vehicles.push(v); }
+      const R = this.world.pistas?.[t];
+      if (R && Kv?.avion !== false) for (let i = 0; i < (J ? J[t].campo.avion : 1); i++) { const v = new Avion(this, t, 'avion', [R.x0, R.z0, R.yaw]); if (i) v.enCola(18); this.vehicles.push(v); }
     }
     for (const f of this.world.fijas ?? []) { const v = new CLASE[f.kind](this, f.bando, f.kind, [f.x, f.z, f.yaw], f.extra); v.contado = !!f.contado; this.vehicles.push(v); }
     this._fuegoInicio(K); this._mandoInicio(); this._bestiaInicio(K);
@@ -939,6 +939,7 @@ export class WarSystem {
       X.override ??= { yaw: 0, pitch: 0 };
       X.override.yaw = Math.atan2(-_w.x, -_w.z); X.override.pitch = Math.atan2(_w.y, Math.hypot(_w.x, _w.z));
     }
+    if (live && D.avion && input.pressed('KeyR')) v.aterriza();
     if (live && (input.pressed('KeyE') || input.pressed('KeyF') || this.touchUse)) { this.touchUse = false; this.exitVehicle(me); }
   }
 

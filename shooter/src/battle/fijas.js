@@ -187,14 +187,15 @@ export function servir(bot, dt) {
 
 /**
  * Elige dónde va cada arma: terreno parejo, libre de obstáculos y con campo de tiro hacia el enemigo. Corre al construir el
- * mapa, antes de la navegación, así los bots ya saben rodearlas. También ubica la rampa de los aviones.
+ * mapa, antes de la navegación, así los bots ya saben rodearlas.
  */
-export function ubicar(kit, map, terrain, plan = null) {
-  const L = [], fijo = [], rampas = {}, mar = map.sea != null && !map.ice ? map.sea : map.ice ? map.sea : -99;
+export function ubicar(kit, map, terrain, plan = null, pistas = null) {
+  const L = [], fijo = [], mar = map.sea != null && !map.ice ? map.sea : map.ice ? map.sea : -99;
   const cajas = kit.nav.filter((o) => o.y1 - o.y0 > 0.4);
   const dist = (o, x, z) => { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z, a = Math.abs(dx * c - dz * s) - o.hx, b = Math.abs(dx * s + dz * c) - o.hz; return Math.hypot(Math.max(a, 0), Math.max(b, 0)); };
   const local = (B, lx, lz) => { const c = Math.cos(B.yaw), s = Math.sin(B.yaw); return [B.x + lx * c + lz * s, B.z - lx * s + lz * c]; };
   for (const t of ['oeste', 'este']) for (const [a, b, r] of [[-8, -8, 5], [8, -8, 5], [0, -8, 5], [0, 19, 7.4], [5, 1, 3]]) { const [x, z] = local(map.bases[t], a, b); fijo.push({ x, z, r }); }
+  for (const t in pistas ?? {}) { const R = pistas[t]; for (let d = -R.hz; d <= R.hz + 14; d += 7) fijo.push({ x: R.x + R.dx * d, z: R.z + R.dz * d, r: R.hx + 1.5 }); }          // ni sobre la pista ni al final
   // grilla de 8 m: cada celda sabe qué cajas puede tener a menos de 8 m, así no hay que mirarlas todas
   const G = new Map(), clave2 = (x, z) => (Math.floor(x / 8) + 512) * 1024 + Math.floor(z / 8) + 512, NADA = [];
   for (const o of cajas) { const R = o.hx + o.hz + 8; for (let i = Math.floor((o.x - R) / 8); i <= Math.floor((o.x + R) / 8); i++) for (let j = Math.floor((o.z - R) / 8); j <= Math.floor((o.z + R) / 8); j++) { const k = (i + 512) * 1024 + j + 512; let l = G.get(k); if (!l) G.set(k, (l = [])); l.push(o); } }
@@ -223,12 +224,11 @@ export function ubicar(kit, map, terrain, plan = null) {
   };
   for (const [t, o] of [['oeste', 'este'], ['este', 'oeste']]) {
     const B = map.bases[t], E = map.bases[o];
-    rampas[t] = rampa(kit, map, terrain, B, cajas, dist, local, parejo, libre, fijo);
     const frente = Math.atan2(-(E.x - B.x), -(E.z - B.z));
     let p = local(B, -12, 16); if (!plan || plan[t].obus) { const q = poner('obus', p[0], p[1], 0, 24, frente, t, 2.8, t); if (q && plan) q.contado = true; }
     p = local(B, 12, 16); poner('aa', p[0], p[1], 0, 13, frente, t, 2.4, t);
   }
-  if (map.capital) { for (const f of map.fijas ?? []) L.push({ ...f, y: terrain.height(f.x, f.z) }); return { fijas: L, rampas, fortines: null }; }
+  if (map.capital) { for (const f of map.fijas ?? []) L.push({ ...f, y: terrain.height(f.x, f.z) }); return { fijas: L, fortines: null }; }
   const medio = map.flags.reduce((a, f) => a + Math.abs(f.x), 0) / map.flags.length;
   map.flags.forEach((f, i) => {
     const lado = f.x < 0 ? 'oeste' : 'este', centro = Math.abs(f.x) < medio * 0.4;
@@ -246,40 +246,5 @@ export function ubicar(kit, map, terrain, plan = null) {
     mete('aa', P.aa, prop, 8, 20, 2.6); mete('obus', P.obus - 1, [...prop].reverse(), 10, 24, 3.2);
   }
   const fortines = fortificar(kit, map, terrain, { libre, parejo, campo, fijo }, L, plan);
-  return { fijas: L, rampas, fortines };
-}
-
-export const RAMPA = { inclina: 0.3, largo: 11 };
-/** Rampa de lanzamiento: busca un lugar de la base con la salida despejada y arma los rieles. */
-function rampa(kit, map, terrain, B, cajas, dist, local, parejo, libre, fijo) {
-  let best = null, bs = 1e9;
-  const tan = Math.tan(RAMPA.inclina);
-  for (let lx = -30; lx <= 30; lx += 3) for (let lz = -12; lz <= 33; lz += 3) for (const da of [0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.4, -1.4]) {
-    const [x, z] = local(B, lx, lz), yaw = B.yaw + da, s = Math.sin(yaw), c = Math.cos(yaw);
-    if (Math.max(Math.abs(x), Math.abs(z)) > map.half - 9) continue;
-    const [e, lo] = parejo(x, z, 5); if (e > 0.7 || (map.sea != null && lo < map.sea + 0.4)) continue;
-    let mal = 0;
-    for (let d = -5; d <= 6 && !mal; d += 2.6) for (const w of [-4.4, -1.5, 1.5, 4.4]) if (!libre(x + w * c - d * -s, z - w * s + d * c, Math.abs(w) > 4 ? 0.6 : 1)) { mal = 1; break; }
-    if (mal) continue;
-    let choca = 0;                                     // la trepada tiene que pasar por arriba de todo
-    for (let d = 6; d < 90 && choca < 2; d += 4) { const y = lo + 1 + d * tan * 0.95 - 2; for (const w of [-4.8, 0, 4.8]) { const px = x - s * d + w * c, pz = z - c * d - w * s; if (terrain.height(px, pz) > y - 0.4) choca += 2; else if (cajas.some((o) => o.y1 > y && dist(o, px, pz) < 0.5)) choca += 1.2; } }
-    if (choca >= 2) continue;
-    const q = Math.abs(da) * 3 + Math.hypot(lx, lz) * 0.12 + e * 3 + choca * 2;
-    if (q < bs) { bs = q; best = { x, z, yaw, y: lo }; }
-  }
-  if (!best) { const [x, z] = local(B, 0, 30); return { x, z, yaw: B.yaw, y: terrain.height(x, z), sin: true }; }
-  const { x, z, yaw } = best, F = (a, b) => { const c = Math.cos(yaw), s = Math.sin(yaw); return [x + a * c + b * s, z - a * s + b * c]; }, L = RAMPA.largo, y = (best.y = terrain.height(x, z)), alto = L * Math.sin(RAMPA.inclina);
-  if (kit.building) {
-    const O = { nav: false, collide: false };
-    for (const a of [-0.75, 0.75]) {                   // rieles, travesaños y patas
-      const g = new THREE.BoxGeometry(0.16, 0.24, L), m = new THREE.Matrix4().compose(new THREE.Vector3(...((p) => [p[0], y + alto / 2 + 0.1, p[1]])(F(a, 0))), new THREE.Quaternion().setFromEuler(new THREE.Euler(RAMPA.inclina, yaw, 0, 'YXZ')), new THREE.Vector3(1, 1, 1));
-      kit.geo('metal', g, m, { collide: false });
-      for (const f of [-0.42, -0.1, 0.22]) { const h = alto * (0.5 - f), [px, pz] = F(a, f * L * Math.cos(RAMPA.inclina)); if (h > 0.3) kit.box('rust', px, y - 0.4, pz, 0.14, h + 0.4, 0.14, yaw, O); }
-    }
-    for (let i = 0; i < 9; i++) { const f = -0.46 + i * 0.115, [px, pz] = F(0, f * L * Math.cos(RAMPA.inclina)); kit.box('rust', px, y + alto * (0.5 - f) - 0.02, pz, 1.7, 0.1, 0.16, yaw, O); }
-    const [qx, qz] = F(0, L * 0.52); kit.box('dark', qx, y - 0.4, qz, 3.4, 0.62, 1.6, yaw, O);
-    kit.nav.push({ x, z, hx: 1.2, hz: L / 2, yaw, y0: y, y1: y + 2 });
-  }
-  fijo.push({ x, z, r: 7 });
-  return best;
+  return { fijas: L, fortines };
 }

@@ -10,6 +10,7 @@ import { OXIDADO, SUELO } from './modelos.js';
 import { NavMap } from './nav.js';
 import { Naturaleza } from './naturaleza.js';
 import { ubicar } from './fijas.js';
+import { reservarPistas, despejar, armarPistas } from './pista.js';
 import { Interior } from './interior.js';
 import { bandos, deLado } from '../facciones/index.js';
 import { cieloPara } from './cielos.js';
@@ -78,16 +79,18 @@ export class WorldSystem {
     const terrain = (this.terrain = new Terrain(map));
     const kit = (this.kit = new Kit(terrain, map.seed));
     map.build(kit);
+    const pistas = reservarPistas(map, terrain);
     terrain.bake();
     kit.reset('build');
-    map.build(kit);
+    kit.veda = pistas; map.build(kit); kit.veda = null;
+    if (pistas) { despejar(kit, pistas); armarPistas(kit, map, terrain, pistas); }
     if (map.interior) {
-      this.fijas = map.fijas; this.rampas = null; this.fortines = null;
+      this.fijas = map.fijas; this.fortines = null;
       for (const f of map.fijas) kit.nav.push({ x: f.x, z: f.z, hx: 0.45, hz: 0.45, yaw: f.yaw, y0: PISO, y1: PISO + 5.8 });
-    } else Object.assign(this, ubicar(kit, map, terrain, plan));   // this.fijas, this.rampas
+    } else Object.assign(this, ubicar(kit, map, terrain, plan, pistas));   // this.fijas
     // el mapa habla de oeste y este; la batalla, de facciones
     this.fijas = this.fijas.map((f) => ({ ...f, bando: deLado(f.bando), clave: deLado(f.clave) }));
-    if (this.rampas) this.rampas = { [O]: this.rampas.oeste, [E]: this.rampas.este };
+    this.pistas = pistas && { [O]: pistas.oeste, [E]: pistas.este };
 
     this.root = new THREE.Group();
     this.root.name = 'world';
@@ -114,7 +117,7 @@ export class WorldSystem {
       }
     }
     this.naturaleza.armar({ raiz: this.root, kit, terreno: terrain, mapa: map, calidad: ctx.config.quality, mat: (k) => this.matMapa(k) });
-    this._rotors(kit); this._balancines(kit);
+    this._rotors(kit); this._balancines(kit); this._mangas(kit);
     this._restos(kit);
     if (map.interior || map.capital) this._grassU = null; else this._grass(terrain, map);
     this._weather(cielo?.particles ?? map.particles, map, cielo?.id === 'noche'); terrain.uMojado.value = cielo?.mojado ?? map.mojado ?? 0; this.lluvia = this.tipoWx === 'rain' ? 1 : 0; this.cielo = cielo;
@@ -158,9 +161,11 @@ export class WorldSystem {
     this.root = null;
   }
 
-  mat(k) {
+  /** `asphalt^`, `white^^`: el mismo material, corrido hacia la cámara para que la pista y su pintura no parpadeen contra el piso de abajo. */
+  mat(pedido) {
+    const k = pedido.replace(/\^+$/, ''), sube = pedido.length - k.length;
     const propio = this.map?.mats?.[k];
-    const suyo = propio ?? (this.map?.interior ? this.map.estilo?.mats?.[k] : null), de = !propio && (suyo || (this.map?.interior && this.map.de !== 'ASC' && TENIDOS.has(k))) ? this.map.fort : null, id = propio ? `${k}@${this.map.id}` : this.map?.nevado ? k + '~' : de ? `${k}@${this.map.de}` : k; // el Paso usa tintes más claros; las fortalezas, los colores de su dueña
+    const suyo = propio ?? (this.map?.interior ? this.map.estilo?.mats?.[k] : null), de = !propio && (suyo || (this.map?.interior && this.map.de !== 'ASC' && TENIDOS.has(k))) ? this.map.fort : null, id = (propio ? `${k}@${this.map.id}` : this.map?.nevado ? k + '~' : de ? `${k}@${this.map.de}` : k) + '^'.repeat(sube); // el Paso usa tintes más claros; las fortalezas, los colores de su dueña
     if (this._mats[id]) return this._mats[id];
     const M = this.ctx.get('materials');
     const chapa = (tint) => ['metal_painted', { tint, vertexMasks: false, bake: { tintA: 0xd2cfc8, tintB: 0xa19d95, seed: 62 } }]; // esmalte claro de la ASC
@@ -219,7 +224,7 @@ export class WorldSystem {
         m.customProgramCacheKey = () => clave() + '|roca';
       }
     }
-    const pega = propio && { calle: 1, ace: 2, plaza: 2, pint: 4 }[k]; if (pega) { m.polygonOffset = true; m.polygonOffsetFactor = -pega; m.polygonOffsetUnits = -pega * 3; }   // el piso de la ciudad va encima del terreno sin parpadear de lejos
+    const pega = sube ? 3 + sube * 2 : propio && { calle: 1, ace: 2, plaza: 2, pint: 4 }[k]; if (pega) { m.polygonOffset = true; m.polygonOffsetFactor = -pega; m.polygonOffsetUnits = -pega * 3; }   // el piso de la ciudad va encima del terreno sin parpadear de lejos
     return (this._mats[id] = m);
   }
 
@@ -247,6 +252,16 @@ export class WorldSystem {
       this.root.add(l);
     }
   }
+
+  /** Mangas de viento de los aeródromos: cinco tramos que caen y flamean según el viento del mapa. */
+  _mangas(kit) {
+    this.mangas = (kit.mangas ?? []).map((q, n) => {
+      const g = new THREE.Group(); g.position.set(q.x, q.y, q.z); g.rotation.y = 2.3; g.userData.fase = n * 1.7; let p = g;
+      for (let i = 0; i < 5; i++) { const r = 0.34 - i * 0.045, k = new THREE.Group(); k.position.z = i ? 0.5 : 0.08; k.add(new THREE.Mesh(new THREE.CylinderGeometry(r - 0.045, r, 0.5, 14, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.25), this._telaManga(i & 1))); p.add(k); p = k; }
+      this.root.add(g); return g;
+    });
+  }
+  _telaManga(b) { return ((this._tm ??= {})[+b] ??= new THREE.MeshStandardMaterial({ color: b ? 0xe8e4da : 0xe0601e, roughness: 0.9, side: THREE.DoubleSide })); }
 
   _rotors(kit) {
     this.rotors = kit.spin.map((s) => {
@@ -394,6 +409,7 @@ void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${T.v});
     if (this.root) this.naturaleza.actualizar(t, ctx.camera);
     if (this.interior && !this._cargando) this.interior.update(dt, cam);
     for (const g of this.vaiven ?? []) g.rotation.z = Math.sin(t * 1.1 + g.userData.fase) * 0.24;
+    for (const g of this.mangas ?? []) { const v = Math.min(1.6, this.map.wind ?? 1), f = g.userData.fase; g.rotation.y = 2.3 + Math.sin(t * 0.31 + f) * 0.35; let p = g.children[0], i = 0; while (p) { p.rotation.x = (i ? 0.11 : 0.3) * (1.7 - v) + Math.sin(t * 5.2 - i * 0.9 + f) * 0.07 * v; p.rotation.y = Math.sin(t * 3.7 - i * 0.8 + f) * 0.09 * v; p = p.children[1]; i++; } }
     for (const r of this.rotors ?? []) r.rotation.z += dt * 0.9 * (this.map.wind ?? 1);
   }
 

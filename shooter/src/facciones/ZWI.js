@@ -20,7 +20,7 @@ export const ZWI = derivar(EFE, pueblo({
     tanque: { casco: 'hull', resorte: [52, 7, 1.1], gira: ['chico', 0.6, 0.33], art: ['chico', 'chico', ['muzzle_chico'], ['chico', 0, 0.55, 0.7]], mira: ['canon', 0.55, 0.5, -0.4], torre: 'torre', canon: 'canon', culata: 'canon', boca: ['muzzle_canon'], coax: [['canon', 0.3, 0.1, -1.2]], rueda: 'rueda_D0' },
     explorador: { casco: 'tuk_C', resorte: [70, 7, 1.7], ruedas: [['del_C', 1], ['tra_C', 0]], mira: ['arma_C', 0, 0.62, 0.55], torre: 'arma_C', canon: 'arma_C', boca: ['muzzle_C'], coax: ['muzzle_C'], rueda: 'tra_C' },
     nave: { mira: ['hull', 0, 0.8, -2.6], boca: ['boca'], pods: ['muzzle_misil_A', 'muzzle_misil_B', 'muzzle_misil_C', 'muzzle_misil_D'], misiles: ['misil_A', 'misil_B', 'misil_C', 'misil_D'], aspas: ['helice_D', 'helice_I'], turbinas: [[1.51, 1.26, 0.4, 0.22], [-1.51, 1.26, 0.4, 0.22]], patas: [[0, -0.5, -2], [0.9, -0.5, 1.2], [-0.9, -0.5, 1.2]], vientre: 0.1 },
-    avion: { mira: ['hull', 0, 1.0, -2.6], boca: ['boca'], pods: ['muzzle_misil_A', 'muzzle_misil_B', 'muzzle_misil_C', 'muzzle_misil_D'], misiles: ['misil_A', 'misil_B', 'misil_C', 'misil_D'], punta: [3.65, 0, 2.6] },
+    avion: { mira: ['hull', 0, 1.0, -2.6], boca: ['boca'], pods: ['muzzle_misil_A', 'muzzle_misil_B', 'muzzle_misil_C', 'muzzle_misil_D'], misiles: ['misil_A', 'misil_B', 'misil_C', 'misil_D'], alto: 1.1, patas: [[0, -0.4, -2.8], [1.3, -0.4, 1.6], [-1.3, -0.4, 1.6]], punta: [3.65, 0, 2.6] },
   },
   restos: {
     tanque: { y: -0.16, inclina: [0.02, -0.05], giros: { torre: [0.02, 1, 0.04], canon: [-0.12, 0, 0] }, cajas: [[0, 0, 3, 1.6, 6.3], [0, 0, 1.9, 2.7, 2.6]] },

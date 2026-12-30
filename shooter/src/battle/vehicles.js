@@ -18,7 +18,7 @@ export const VEHICLES = {
   tanque: { hp: 2000, hx: 1.75, hz: 3.15, hy: 1.2, speed: 11, rev: 5, accel: 7, turn: 1.0, turret: 1.5, eye: 2.4, cam: 9.5, respawn: 28, shell: { dmg: 420, r: 6.5, cd: 2.65, speed: 145 }, mg: { dmg: 17, rpm: 620, spread: 0.012 }, armor: { bullet: 0.03, cannon: 0.28, blast: 1 } },
   explorador: { hp: 420, hx: 1.15, hz: 2.3, hy: 1.0, speed: 21, rev: 8, accel: 13, turn: 1.9, turret: 4, eye: 2.2, cam: 7, respawn: 18, shell: null, mg: { dmg: 24, rpm: 700, spread: 0.012 }, armor: { bullet: 0.4, cannon: 0.8, blast: 1.2 } },
   nave: { hp: 620, hx: 2.3, hz: 3.4, hy: 1.2, speed: 38, accel: 20, cam: 13, eye: 0.6, respawn: 40, fly: true, shell: { dmg: 150, r: 5, cd: 0.42, speed: 120, mag: 6, reload: 5 }, mg: { dmg: 34, rpm: 520, spread: 0.01, cannon: true }, armor: { bullet: 0.35, cannon: 0.7, blast: 1.3 } },
-  avion: { hp: 460, hx: 2.6, hz: 4.2, hy: 0.9, panza: 0.75, speed: 67, min: 29, dobla: 1.14, accel: 15, cam: 15, eye: 0.8, respawn: 45, fly: true, avion: true, shell: { dmg: 330, r: 9, cd: 0.38, speed: 95, mag: 5, reload: 4.6 }, mg: { dmg: 38, rpm: 820, spread: 0.007, cannon: true }, armor: { bullet: 0.35, cannon: 0.75, blast: 1.2 } },
+  avion: { hp: 460, hx: 2.6, hz: 4.2, hy: 0.9, panza: 0.75, speed: 67, min: 29, dobla: 1.14, accel: 15, cam: 15, eye: 0.8, respawn: 45, fly: true, avion: true, shell: { dmg: 330, r: 9, cd: 0.38, speed: 95, mag: 5, reload: 4.2, carga: 8 }, mg: { dmg: 38, rpm: 820, spread: 0.007, cannon: true }, armor: { bullet: 0.35, cannon: 0.75, blast: 1.2 } },
   bestia: BASE_BESTIA,            // la unidad única de cada facción (bestias.js)
   // armas fijas (fijas.js). arco: cuánto gira para cada lado; indirecto: tiro curvo
   mg: { hp: 300, hx: 0.5, hz: 0.5, hy: 0.75, speed: 1, turret: 7, pmin: -0.38, pmax: 0.6, arco: 1.45, eye: 1.5, cam: 3.4, respawn: 40, fija: true, shell: null, mg: { dmg: 27, rpm: 560, spread: 0.0065, calor: 0.031 }, armor: { bullet: 0.12, cannon: 0.8, blast: 1 } },
@@ -35,10 +35,10 @@ export const VEHICLES = {
  */
 
 /** Tren de aterrizaje: en el juego de estrategia siempre vuelan, así que no lo traen. */
-function patas(P) {
+function patas(P, alto = 1.05) {
   const l = [], M = (x, y, z, rx = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(1, 1, 1));
   for (const [x, y, z] of P) {
-    const h = y + 1.05;
+    const h = y + alto;
     l.push(new THREE.CylinderGeometry(0.055, 0.07, h * 0.62, 12).applyMatrix4(M(x, y - h * 0.31, z)), new THREE.CylinderGeometry(0.036, 0.036, h * 0.5, 10).applyMatrix4(M(x, y - h * 0.68, z)));
     l.push(new THREE.CylinderGeometry(0.03, 0.03, h * 0.75, 8).applyMatrix4(M(x * 0.8, y - h * 0.3, z + 0.18, 0.5)));
     for (const s of [-1, 1]) l.push(new THREE.CylinderGeometry(0.15, 0.15, 0.09, 18).applyMatrix4(M(x + s * 0.09, y - h + 0.15, z, 0, Math.PI / 2)), new THREE.CylinderGeometry(0.075, 0.075, 0.11, 12).applyMatrix4(M(x + s * 0.09, y - h + 0.15, z, 0, Math.PI / 2)));
@@ -56,7 +56,7 @@ export class VehicleFactory {
   material(team, kind, quemado) {
     return this.M.material(this.modelo(team, kind).tex, quemado ? QUEMADO : { de: team, glow: this.mat[team].userData.uGlow, luz: FACCIONES[team].piezas[kind].luz, barro: VEHICLES[kind].fly ? 0 : VEHICLES[kind].fija ? 0.5 : kind === 'tanque' ? 1.15 : kind === 'bestia' ? (['maneja', 'camina', 'fija'].includes(FACCIONES[team].bestia.tipo) ? 1.3 : 0) : 0.95 });
   }
-  tren(k, P) { return (this.patas[k] ??= patas(P.patas)); }
+  tren(k, P) { return (this.patas[k] ??= patas(P.patas, P.alto)); }
 }
 
 const _v = new THREE.Vector3(), _u = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();

@@ -284,14 +284,16 @@ En Sabotaje no hay vehículos: si llevás minas o carga adhesiva, salís con gra
 
 ### Aviones, armas fijas y vehículos
 
-En cada base hay una rampa con un avión, y en los puntos y las bases hay armas fijas. Las usan los dos bandos: también las del enemigo.
+Cada bando tiene su aeródromo cerca de la base, en todos los mapas y capitales: pista pintada y con luces, hangar, torre de control, manga de viento y carros de bombas. Ahí esperan los aviones. En los puntos y las bases hay armas fijas. Las usan los dos bandos: también las del enemigo.
 
 | Avión | Armas |
 | --- | --- |
-| Carancho (Imperio), bimotor de hélices | Cañones y cinco bombas. Un círculo marca dónde caen. |
-| Saeta (Comuna), caza a reacción | Cañones y cinco misiles, que siguen al blanco marcado. |
+| Carancho (Imperio), bimotor de hélices | Cañones y trece bombas por salida. Un círculo marca dónde caen. |
+| Saeta (Comuna), caza a reacción | Cañones y trece misiles por salida, que siguen al blanco marcado. |
 
-Los aviones no aterrizan: se salta en paracaídas o se cae. Si se van lejos del frente pegan la vuelta solos. Llegan a unos 240 km/h y pegan fuerte: con un bot adentro bajan entre tres y cuatro soldados por minuto, más o menos como un tanque. A cambio aguantan poco.
+Con W el avión carretea y despega solo. Los cañones no se terminan, pero las bombas y los misiles se recargan únicamente en la pista. Es fácil: con R el avión vuelve, se alinea, aterriza y rueda hasta la cabecera sin ayuda; otra vez R y seguís volando vos. En la pista los mecánicos lo reparan y lo recargan en unos segundos, y con W sale de nuevo. También se puede aterrizar a mano: alcanza con bajar despacio y alineado sobre la pista. Los bots hacen lo mismo cuando se quedan sin bombas o el avión está muy golpeado. Mientras vuelve, es un blanco fácil.
+
+Si se van lejos del frente pegan la vuelta solos. Llegan a unos 240 km/h y pegan fuerte: con un bot adentro bajan entre tres y cuatro soldados por minuto, más o menos como un tanque. A cambio aguantan poco.
 
 | Arma fija | Para qué |
 | --- | --- |
@@ -482,6 +484,7 @@ Cada facción manda a su manera: la Legión junta a todos y entra por un solo la
 | Espacio y C en la nave | subir y bajar |
 | Avión: mouse, W y S, A y D | dirigir el morro, acelerador, ladear |
 | Avión: clic, clic derecho | cañones, bombas o misiles |
+| Avión: R | volver a la pista y aterrizar solo para recargar; otra vez R, seguir volando |
 | Obús: mouse o W y S, clic derecho | rumbo y alcance, ver el blanco desde arriba |
 | Sabotaje: E, mantener E, B | agarrar la carga; armarla, desarmarla o devolverla; soltarla |
 | Tab, Esc, F3 | marcador, pausa (también al desplegar), cuadros por segundo |
@@ -532,7 +535,8 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/sabotaje.js`: reglas del modo, órdenes a los bots y escena del final. `src/hud/sabotaje.js`: reloj, marcas y plano.
 - `src/facciones/capitales.js`: qué se pelea en cada capital, su final y su defensa, solo datos. `src/battle/capital.js`: las reglas de la toma, las órdenes a los bots y el cierre. `src/hud/capital.js`: reloj, marcas y avisos.
 - `src/battle/capitales/<ciudad>.js`: el mapa de cada capital. `urbe.js` arma cuadras, fachadas, veredas y autos; `piezas.js`, el mobiliario; `mundo.js` pone el monumento, los edificios del fondo y los letreros; `final.js` anima lo que se opera y cada monumento.
-- `src/battle/aviones.js`: despegue, vuelo, bombas, misiles y pilotos.
+- `src/battle/aviones.js`: despegue, vuelo, aterrizaje, recarga, bombas, misiles y pilotos.
+- `src/battle/pista.js`: aeródromos: dónde va cada pista, y su hangar, torre, manga de viento y luces.
 - `src/battle/efectos.js`: fogonazos, humo, vainas y sonidos de las armas pesadas.
 - `src/fx/explosions.js`: explosiones según el arma (granada, cohete, obús, bomba, vehículo, avión) y el piso (tierra, nieve, agua, metal, piedra).
 - `src/audio/`: todos los sonidos se sintetizan en el momento, no hay archivos de audio. `pesadas.js` y `weapons.js` tienen los de las armas.
@@ -588,7 +592,7 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Bestias | `EFE_gliptodonte`, `ASC_centinela_3`, `FCU_ala_de_obsidiana`, `HSN_leviatan`, `NAS_hijos_del_condor`, `SHD_dragon_del_canal`, `APF_kiboko`, `NRE_onagro`, `ZJP_mecha_3` |
 | Brigada del Martillo | modelada de cero sobre las brigadas obreras (`zal_martillo.py`) |
 | Armas especiales y drones | nuevos, según lo que cuenta el mod de cada facción (`especial.py` y un `especial_<sigla>.py` por facción) |
-| Armas fijas y rampas | nuevas, con las formas de cada bando (`fijas.py` y un `fijas_<sigla>.py` por facción) |
+| Armas fijas | nuevas, con las formas de cada bando (`fijas.py` y un `fijas_<sigla>.py` por facción) |
 | Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
 | Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py` y un `armas_<sigla>.py` por facción) |
 

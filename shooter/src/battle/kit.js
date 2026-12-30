@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { rocaColision } from './naturaleza.js';
 import { Detalles } from './detalles.js';
 import { bunker } from './fortificaciones.js';
+import { sobrePista } from './pista.js';
 import { FACCIONES, deLado, modelo } from '../facciones/index.js';
 
 /**
@@ -67,7 +68,7 @@ export class Kit {
   }
 
   geo(mat, g, m, o = {}) {
-    if (!this.building) return;
+    if (!this.building || (this.veda && this._vedado(g, m))) return;
     const c = g.index ? g.toNonIndexed() : g.clone();
     for (const k of Object.keys(c.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') c.deleteAttribute(k);
     if (!c.attributes.uv) c.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(c.attributes.position.count * 2), 2));
@@ -78,11 +79,17 @@ export class Kit {
       l.push(c);
     }
     if (o.collide !== false) {
-      const sf = o.surface ?? SURF[mat] ?? 'concrete';
+      const sf = o.surface ?? SURF[typeof mat === 'string' ? mat.replace(/\^+$/, '') : mat] ?? 'concrete';
       let cl = this.col.get(sf);
       if (!cl) this.col.set(sf, (cl = []));
       cl.push(c);
     }
+  }
+
+  /** Lo chico que cae sobre una pista de aviones no se pone (`veda` la carga el mundo); lo grande es piso y queda abajo. */
+  _vedado(g, m) {
+    g.boundingSphere ?? g.computeBoundingSphere(); const c = _p.copy(g.boundingSphere.center); let r = g.boundingSphere.radius; if (m) { c.applyMatrix4(m); r *= m.getMaxScaleOnAxis(); }
+    return r < 9 && sobrePista(this.veda, c.x, c.z);
   }
 
   /** Caja centrada en x,z y apoyada en y. */

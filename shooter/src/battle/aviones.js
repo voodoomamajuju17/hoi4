@@ -1,25 +1,47 @@
 import * as THREE from 'three';
 import { Vehicle } from './vehicles.js';
-import { RAMPA } from './fijas.js';
 import { clamp, clamp01, damp, lerp, angDiff } from './noise.js';
 import { FACCIONES } from '../facciones/index.js';
 
 /**
  * Aviones: uno por facción. Unos tiran bombas en pasada nivelada (el Carancho) y otros misiles que siguen al blanco (la Saeta, el Fulmen).
- * Salen de una rampa con cohetes de despegue y no aterrizan: se salta en paracaídas o se cae. El morro persigue a la mira
- * inclinándose en la curva, con el acelerador entre el mínimo de sustentación y el máximo.
+ * El morro persigue a la mira inclinándose en la curva, con el acelerador entre el mínimo de sustentación y el máximo.
+ *
+ * Salen de la cabecera de su pista (pista.js) y vuelven a ella para repararse y recargar bombas o misiles. `fase`:
+ *   suelo    parado en la cabecera: lo atienden y espera la orden de salir
+ *   carrera  carretea derecho hasta despegar
+ *   aire     vuela el piloto
+ *   vuelve   piloto automático: se acomoda, baja y toca la pista solo
+ *   rueda    ya en el piso: frena, va hasta la cabecera y se da vuelta
  */
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _r = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _Y = new THREE.Vector3(0, 1, 0);
 export const G_BOMBA = 15;
-const DESPEGUE = 2.3;
+const DESPEGUE = 1.9, VR = 27, TOQUE = 30, RODAJE = 12;
 
 export class Avion extends Vehicle {
   spawn() {
     super.spawn();
-    const R = this.war.world.rampas?.[this.bando];
-    this.pitch = RAMPA.inclina; this.sale = 0; this.gas = 0.7; this.volando = false; this.vuelta = 0; this.impacto = null; this.fijado = null; this.fijando = 0; this.recarga = 0; this.giro = 0;
-    this.pos.y = (R?.y ?? this.war.world.floor(this.pos.x, this.pos.z)) + RAMPA.largo * Math.sin(RAMPA.inclina) * 0.5 + 0.24 + this.def.panza;
-    this.ground = true; this._place(1);
+    this.sale = 0; this.gas = 0.7; this.volando = false; this.vuelta = 0; this.impacto = null; this.fijado = null; this.fijando = 0; this.recarga = 0; this.giro = 0; this.fase = 'suelo'; this.cabecera = 0; this.carga = this.def.shell.carga; this.auto = null; this.plega = 0;
+    this.pos.y = this._piso(); this.ground = true; this._place(1);
+  }
+
+  /** La pista de quien lo maneja. */
+  get pista() { return this.war.world.pistas?.[this.team]; }
+  /** A qué altura queda posado. */
+  _piso() { const R = this.pista; return (R && this._enPista(R, 1.5) ? R.y : this._suelo(this.pos.x, this.pos.z)) + (this.P.alto ?? 1.05); }
+  /** Posición a lo largo de la pista (crece hacia donde se despega) y al costado. */
+  _largo(R) { return (this.pos.x - R.x) * R.dx + (this.pos.z - R.z) * R.dz; }
+  _lado(R) { return (this.pos.x - R.x) * -R.dz + (this.pos.z - R.z) * R.dx; }
+  _enPista(R, m = 0) { return Math.abs(this._largo(R)) < R.hz + m && Math.abs(this._lado(R)) < R.hx + m; }
+  /** Lleno y sano: no hay nada que atender. */
+  get listo() { return this.hp >= this.def.hp && this.mag >= this.def.shell.mag && this.carga >= this.def.shell.carga; }
+
+  /** Pide pista: vuelve solo, aterriza y queda en la cabecera. Pedirlo otra vez lo cancela. */
+  aterriza(si = !this.auto) {
+    const R = this.pista; if (this.fase !== 'aire' && this.fase !== 'vuelve') return false;
+    if (!si) { this.auto = null; this.fase = 'aire'; this.sale = DESPEGUE; return true; }
+    if (!R || this.sale < DESPEGUE) return false;
+    this.fase = 'vuelve'; this.auto = { paso: 'entra', lado: this._lado(R) < 0 ? -1 : 1, t: 0 }; this.war.ctx.events.emit('war:pista', { v: this, que: 'vuelve' }); return true;
   }
 
   get bombardea() { return FACCIONES[this.bando].avion === 'bombas'; }
@@ -29,14 +51,8 @@ export class Avion extends Vehicle {
 
   _fly(dt, c) {
     const D = this.def, w = this.war.world, on = !!this.driver;
-    if (!this.volando) {
-      this.rpm = damp(this.rpm ?? 0, on ? 1 : 0, on ? 3 : 0.8, dt); this.alt = 0;
-      if (!on) { this.sale = 0; return; }
-      if ((this.sale += dt) < 0.55) return;            // los motores toman vueltas
-      this.volando = true; this.ground = false; this.sale = 0; this.speed = 5;
-      this.war.sound('cohete', this.pos, this.driver.isPlayer); this.war.humareda(this.pos, 1.6);
-      if (this.driver.isPlayer) c.aimYaw = this.yaw;
-    }
+    if (this.fase === 'suelo' || this.fase === 'carrera' || this.fase === 'rueda') return this._tierra(dt, c, on);
+    if (this.fase === 'vuelve') { if (on && this.pista) return this._vuelve(dt, c); this.aterriza(false); }
     this.sale += dt;
     const lanza = this.sale < DESPEGUE, H = w.map.half;
     if (!on) { c.aimYaw = this.yaw; c.aimPitch = -0.5; this.gas = 0.2; }        // sin piloto se viene abajo
@@ -64,10 +80,122 @@ export class Avion extends Vehicle {
     this.pos.addScaledVector(this.vel, dt);
     const f = this._suelo(this.pos.x, this.pos.z); this.alt = this.pos.y - f;
     const nariz = this._suelo(this.pos.x + this.vel.x * 0.1, this.pos.z + this.vel.z * 0.1);
+    if (!lanza && on && this._toca()) return;
     if (!lanza && (h.hit || this.pos.y < f + 1.1 || this.pos.y < nariz + 0.7) || lanza && this.alt < 0.4) return this._estrella();
     this.rpm = damp(this.rpm, 1, 2, dt);
     this._estela(dt, lanza);
     this._bomba();
+  }
+
+  /** Bajando derecho y despacio sobre la pista propia, toca y rueda: también se puede aterrizar a mano. */
+  _toca() {
+    const R = this.pista; if (!R || this.gas > 0.55 || this.vel.y > 1 || this.pos.y > R.y + 4.5 || !this._enPista(R, 3)) return false;
+    const a = Math.abs(angDiff(this.yaw, R.yaw)); if (a > 0.6 && a < Math.PI - 0.6) return false;
+    this._posa(); return true;
+  }
+
+  _posa() {
+    this.fase = 'rueda'; this.volando = false; this.ground = true; this.auto = null; this.alt = 0; this.gira = false; this.pos.y = this._piso();
+    this.cabecera = this.war.vehicles.some((q) => q !== this && q.def.avion && q.alive && q.ground && q.pista === this.pista && q.cabecera === 0) ? 1 : 0;
+    for (const x of [-1, 1]) this.war.humo(_a.set(this.pos.x + x, this.pos.y - 0.8, this.pos.z), 0.9, { vel: _b.copy(this.vel).multiplyScalar(0.3).setY(0.6), gris: 0.8, vida: 1.1, alfa: 0.45 });
+    this.war.sound('goma', this.pos, !!this.driver?.isPlayer);
+  }
+
+  /** En el piso: lo atienden, espera, carretea y despega; o llega, frena y vuelve a la cabecera. */
+  _tierra(dt, c, on) {
+    const R = this.pista, w = this.war, yo = on && this.driver.isPlayer; this.volando = false; this.ground = true; this.alt = 0; this.impacto = null; this.fijado = null; this.fijando = 0;
+    if (R && this.speed < 16 && this.fase !== 'carrera' && this._enPista(R, 3)) this._atiende(dt, yo);
+    this.rpm = damp(this.rpm ?? 0, on ? 1 : 0, on ? 3 : 0.8, dt); this.sale = on ? this.sale + dt : 0;
+    let giro = 0;
+    if (this.fase === 'suelo') {
+      this.speed = 0;
+      if (on && R && this.sale > 0.55 && (yo ? c.fwd > 0.3 : this._salgo(R))) { this.fase = 'carrera'; this.sale = 0; this.gas = 0.8; w.sound('cohete', this.pos, yo); w.humareda(this.pos, 1.2); }
+    } else if (this.fase === 'carrera') {
+      if (!on || !R || (yo && c.fwd < -0.3 && this.speed < 20)) { this.fase = 'rueda'; this.gira = false; }
+      else {
+        this.speed += 17 * dt; const l = this._lado(R); giro = clamp(angDiff(R.yaw + clamp(l * 0.09, -0.3, 0.3), this.yaw) * 4, -1.2, 1.2); this.gas = 1;
+        this._estela(dt, true);
+        if (this.speed >= VR || this._largo(R) > R.hz - 5) { this.fase = 'aire'; this.volando = true; this.ground = false; this.sale = 0; this.speed = Math.max(this.speed, VR); this.pos.y += 0.5; if (yo) { c.aimYaw = this.yaw; c.aimPitch = 0.3; } return; }
+      }
+    } else if (!on || !R) this.speed = Math.max(0, this.speed - 11 * dt);
+    else {
+      // rumbo a la cabecera; si vino para el otro lado, frena y pega la vuelta
+      const meta = -R.hz + 7 + this.cabecera * 11, falta = this._largo(R) - meta, va = Math.abs(falta) > 1.2 ? (falta > 0 ? R.yaw + Math.PI : R.yaw) : null;
+      if (va === null) this.gira = true;
+      if (this.gira) {
+        this.speed = Math.max(0, this.speed - 16 * dt);
+        if (this.speed < 1) { const d = angDiff(R.yaw, this.yaw); giro = clamp(d * 5, -2.3, 2.3); if (Math.abs(d) < 0.02) { this.fase = 'suelo'; this.yaw = R.yaw; this.speed = 0; this.sale = 0; this.gira = false; } }
+      } else {
+        const l = this._lado(R), sen = falta > 0 ? -1 : 1, d = angDiff(va + clamp(l * 0.07 * sen, -0.35, 0.35), this.yaw), bien = Math.abs(angDiff(va, this.yaw)) < 0.9;
+        const quiere = bien ? Math.min(RODAJE, 2 + Math.abs(falta) * 0.9) : this.speed > 4 ? 0 : 1; giro = !bien && this.speed > 4 ? 0 : clamp(d * 3, -1.8, 1.8);
+        this.speed += clamp(quiere - this.speed, -(this.speed > RODAJE ? 13 : 9) * dt, 6 * dt);
+      }
+    }
+    this.yawRate = damp(this.yawRate, giro, 8, dt); this.yaw += this.yawRate * dt; this.pitch = damp(this.pitch, 0, 6, dt); this.roll = damp(this.roll, 0, 8, dt);
+    this.quat.setFromEuler(_e.set(this.pitch, this.yaw, this.roll, 'YXZ')); this.vel.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).multiplyScalar(this.speed); this.pos.addScaledVector(this.vel, dt);
+    this.pos.y = damp(this.pos.y, this._piso(), 16, dt); if (this.speed > 4) w.runOver(this);
+    if (yo) this._miraSola(dt, c, -0.1);
+  }
+
+  /** La cámara acompaña al avión mientras anda solo. */
+  _miraSola(dt, c, p) { c.aimYaw += angDiff(this.yaw, c.aimYaw) * Math.min(1, 2.6 * dt); c.aimPitch = damp(c.aimPitch, p, 2.6, dt); }
+
+  /** El bot sale cuando está listo y nadie de los suyos viene bajando. */
+  _salgo(R) { return this.sale > 14 || (this.listo && !this.war.vehicles.some((q) => q !== this && q.def.avion && q.alive && q.pista === R && (q.fase === 'rueda' || q.fase === 'carrera' || (q.auto && q.auto.paso !== 'entra')))); }
+
+  /** Mecánicos: reparan y cuelgan bombas o misiles. */
+  _atiende(dt, yo) {
+    if (this.listo) return; const D = this.def, S = D.shell;
+    this.hp = Math.min(D.hp, this.hp + D.hp * 0.15 * dt); if (this.mal.motor || this.mal.torre || this.mal.oruga) this.mal.motor = this.mal.torre = this.mal.oruga = 0;
+    if ((this._carT = (this._carT ?? 0) - dt) <= 0 && (this.mag < S.mag || this.carga < S.carga)) { this._carT = 0.3; if (this.mag < S.mag) this.mag++; else this.carga++; if (yo) this.war.sound('carga', this.pos, true); }
+    if (this.listo) this.war.ctx.events.emit('war:pista', { v: this, que: 'listo' });
+  }
+
+  /**
+   * Piloto automático: entra por la punta de la pista más lejana a la base, así termina rodando hacia la cabecera. Primero va a un punto a un
+   * costado del eje ('entra'), después sigue una curva calculada hasta quedar alineado ('final') y baja derecho ('toca'). Siempre llega:
+   * si viene un cerro o un edificio, sube.
+   */
+  _vuelve(dt, c) {
+    const R = this.pista, A = this.auto, D = this.def, l = this._largo(R), lat = this._lado(R), T = R.hz - 9, d = l - T, rumbo = R.yaw + Math.PI, alto = R.y + (this.P.alto ?? 1.05), P = this.pos, y0 = P.y; this.sale += dt;      // d: cuánto falta para tocar
+    const ritmo = (v) => { this.speed += clamp(v - this.speed, -18 * dt, 15 * dt); this.gas = clamp((this.speed - D.min) / (D.speed - D.min), 0.15, 1); };
+    if (A.paso === 'entra') {
+      const e = 105, s = A.lado * 58, px = R.x + R.dx * (T + e) - R.dz * s, pz = R.z + R.dz * (T + e) + R.dx * s, dx = px - P.x, dz = pz - P.z, q = Math.hypot(dx, dz); ritmo(q > 150 ? 58 : 44);
+      if (q < 40 || (d > 80 && d < 240 && Math.abs(lat) < d * 0.6 && Math.abs(angDiff(rumbo, this.yaw)) < 1.2)) { A.paso = 'final'; A.via = this._curva(R.x + R.dx * (T + 46), R.z + R.dz * (T + 46), alto + 46 * 0.19, rumbo); A.s = 0; }
+      const dy = angDiff(Math.atan2(-dx, -dz), this.yaw), tope = D.dobla * 1.15; this.roll = damp(this.roll, clamp(-dy * 1.8, -1.05, 1.05), 4, dt); this.yawRate = damp(this.yawRate, clamp(dy * 2.4, -tope, tope), 6, dt); this.yaw += this.yawRate * dt;
+      let m = -99; for (const t of [0, 0.7, 1.5, 2.4]) m = Math.max(m, this._suelo(P.x + this.vel.x * t, P.z + this.vel.z * t));
+      this.pitch = damp(this.pitch, clamp((Math.max(R.y + 32, m + 20) - P.y) * 0.035, -0.42, 0.55), 4, dt); this.vel.copy(this.forward(_a)).multiplyScalar(this.speed);
+      const h = this.war.phys.raycast(P, _b.copy(this.vel).normalize(), this.speed * 0.5 + D.hz, this.war.phys.MASK.WORLD); if (h.hit) P.y += 22 * dt;
+      P.addScaledVector(this.vel, dt); P.y = Math.max(P.y, this._suelo(P.x, P.z) + 3);
+    } else {
+      let yaw = rumbo;
+      if (A.paso === 'final') {
+        const V = A.via; ritmo(V.L - A.s > 60 ? 42 : 34); A.s += this.speed * dt; let k = 1; while (k < V.n && V.a[k] < A.s) k++;
+        const t = clamp01((A.s - V.a[k - 1]) / (V.a[k] - V.a[k - 1])), p = V.p[k - 1], q = V.p[k]; P.x = lerp(p[0], q[0], t); P.z = lerp(p[1], q[1], t);
+P.y = damp(P.y, lerp(V.h[k - 1], V.h[k], t), 9, dt); yaw = lerp(p[2], q[2], t); if (A.s >= V.L) A.paso = 'toca';
+      } else {
+        ritmo(TOQUE); P.x += R.dz * lat - Math.sin(rumbo) * this.speed * dt; P.z += -R.dx * lat - Math.cos(rumbo) * this.speed * dt; P.y = damp(P.y, alto + Math.max(0, d) * 0.19, 7, dt);
+      }
+      const giro = angDiff(yaw, this.yaw); this.yaw += giro * Math.min(1, 9 * dt); this.yawRate = damp(this.yawRate, giro * 9, 5, dt); this.roll = damp(this.roll, clamp(-this.yawRate * 0.95, -1.1, 1.1), 5, dt);
+      this.pitch = damp(this.pitch, A.paso === 'toca' && d < 16 ? 0.07 : clamp(Math.atan2(P.y - y0, this.speed * dt), -0.4, 0.4), 5, dt); this.forward(_a); this.vel.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).multiplyScalar(this.speed).setY((P.y - y0) / dt);
+    }
+    this.quat.setFromEuler(_e.set(this.pitch, this.yaw, this.roll, 'YXZ')); this.alt = P.y - this._suelo(P.x, P.z); this.rpm = damp(this.rpm, 1, 2, dt); this._estela(dt, false); this._bomba();
+    if (this.driver.isPlayer) this._miraSola(dt, c, clamp(this.pitch, -0.3, 0.2) - 0.05);
+    if (A.paso === 'toca' && P.y < alto + 0.3) this._posa();
+  }
+
+  /** Lo más alto que hay ahí, techos incluidos. */
+  _techo(x, z) { const h = this.war.phys.raycast(_a.set(x, 110, z), _b.set(0, -1, 0), 140, this.war.phys.MASK.WORLD); return h.hit ? 110 - h.distance : this._suelo(x, z); }
+
+  /** Curva suave desde donde viene hasta el punto dado con ese rumbo: puntos con su yaw, el largo acumulado y la altura, que pasa por arriba de los techos. */
+  _curva(x, z, y, rumbo) {
+    const P = this.pos, q = Math.hypot(x - P.x, z - P.z), k = clamp(q * 1.35, 90, 260), ax = -Math.sin(this.yaw) * k, az = -Math.cos(this.yaw) * k, bx = -Math.sin(rumbo) * k, bz = -Math.cos(rumbo) * k, n = 48, p = [], a = [0]; let yaw = this.yaw;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, u = t * t, w = u * t, h0 = 2 * w - 3 * u + 1, h1 = w - 2 * u + t, h2 = 3 * u - 2 * w, h3 = w - u, dx = (6 * u - 6 * t) * (P.x - x) + (3 * u - 4 * t + 1) * ax + (3 * u - 2 * t) * bx, dz = (6 * u - 6 * t) * (P.z - z) + (3 * u - 4 * t + 1) * az + (3 * u - 2 * t) * bz;
+      yaw += angDiff(Math.atan2(-dx, -dz), yaw); p.push([h0 * P.x + h1 * ax + h2 * x + h3 * bx, h0 * P.z + h1 * az + h2 * z + h3 * bz, yaw]); if (i) a.push(a[i - 1] + Math.max(1e-3, Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])));
+    }
+    const L = a[n], D = this.def, pide = p.map(([px, pz, w], i) => { const z = a[i] / L, c = Math.cos(w) * D.hx, s = Math.sin(w) * D.hx; return Math.max(lerp(P.y, y, z * z * (3 - 2 * z)), i < n - 1 ? Math.max(this._techo(px, pz), this._techo(px + c, pz - s), this._techo(px - c, pz + s)) + 5 : 0); });
+    return { p, a, n, L, h: pide.map((_, i) => pide.reduce((m, v, j) => Math.max(m, v - Math.abs(a[i] - a[j]) * 0.55), -99)) };
   }
 
   _estrella() {
@@ -113,8 +241,8 @@ export class Avion extends Vehicle {
 
   _weapons(dt, c) {
     const D = this.def, war = this.war, yo = this.driver.isPlayer;
-    if (!this.volando || this.sale < DESPEGUE * 0.8) return;
-    if (this.mag < D.shell.mag && (this.recarga -= dt) <= 0) { this.mag++; this.recarga = D.shell.reload; }
+    if (!this.volando || this.sale < DESPEGUE * 0.8 || (this.auto && this.auto.paso === 'toca')) return;
+    if (this.mag < D.shell.mag && this.carga > 0 && (this.recarga -= dt) <= 0) { this.mag++; this.carga--; this.recarga = D.shell.reload; }
     if (c.fire && this.cdMg <= 0) {
       this.cdMg = 60 / D.mg.rpm; this._mgN = (this._mgN ?? 0) + 1;
       this.muzzle(_a); this._mira(_a, _b); const s = D.mg.spread + (yo ? 0 : 0.008);
@@ -142,7 +270,8 @@ export class Avion extends Vehicle {
     const rpm = this.rpm ?? 0;
     if (P.helices) P.helices.forEach((k, i) => B[k].rotateZ(dt * rpm * (i ? -46 : 46)));
     if (P.rotores) P.rotores.forEach((k, i) => B[k].rotateZ(dt * rpm * (this.driver && this.ctrl.fire ? 40 : 4)));
-    if (P.ruedines) this._ruedines((this.plega = damp(this.plega ?? 0, this.volando && this.sale >= DESPEGUE * 0.5 ? 1 : 0, 2.4, dt)));
+    this.plega = damp(this.plega ?? 0, this.volando && !(this.auto && this.auto.paso !== 'entra') && this.sale >= DESPEGUE * 0.5 ? 1 : 0, 2.4, dt); if (P.ruedines) this._ruedines(this.plega);
+    if (this.tren) { this.tren.position.y = this.plega * (P.alto ?? 1.05); this.tren.visible = this.plega < 0.93; }
     P.misiles.forEach((k, i) => { const b = B[k], e = damp(b.scale.x, i < this.mag ? 1 : 0.001, i < this.mag ? 5 : 60, dt); b.scale.setScalar(Math.max(0.001, e)); });
   }
 
@@ -158,7 +287,9 @@ export class Avion extends Vehicle {
 export function pilotear(bot, dt, v, c, T, sk, over) {
   const w = bot.war, H = w.world.map.half, S = (x, z) => v._suelo(x, z);
   c.fire = c.alt = false; c.side = 0; c.fwd = 0;
-  if (!v.volando) { c.aimYaw = v.yaw; c.aimPitch = 0.4; bot.brk = 0; bot.vuT = 0; return; }
+  if (!v.volando || v.fase === 'vuelve') { if (!v.volando) { c.aimYaw = v.yaw; c.aimPitch = 0.3; bot.brk = 0; bot.vuT = 0; } return; }
+  // sin bombas ni misiles, o muy golpeado, vuelve a la pista
+  if (v.sale > 6 && ((v.mag < 1 && v.carga < 1) || v.hp < v.def.hp * 0.4) && v.aterriza(true)) return;
   // el terreno que viene manda
   let muro = -99; for (const t of [0.6, 1.3, 2.1, 3]) muro = Math.max(muro, S(v.pos.x + v.vel.x * t, v.pos.z + v.vel.z * t));
   const libre = v.pos.y - muro;

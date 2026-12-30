@@ -27,7 +27,7 @@ const COL = Object.fromEntries(ORDEN.map((t) => [t, FACCIONES[t].hud]));
 const VKEYS = { land: 'Clic: cañón. Espacio: ametralladora. T: munición. 1 y 2: puestos. E: bajar.', EFE_bestia: 'Clic: cañón. Espacio: ametralladora. 1 y 2: puestos. E: bajar. Sin que le peguen, se cura.', ASC_bestia: 'Clic: cañones. Espacio: ametralladora. E: bajar. Gira en el lugar.', ZJP_bestia: 'Clic: cañones de riel. Espacio: katana. E: bajar.', APF_bestia: 'Clic: cañón. Espacio: ametralladora. 1 a 6: puestos. E: bajar. Va por el agua.', buggy: 'Clic: ametralladora. 1 a 4: puestos. E: bajar. Si hay artillero, tira él.', fly: 'W S: avanzar y frenar. Espacio: subir. C: bajar. Clic: autocañón. Clic der.: cohetes. T: munición. 1 a 4: puestos. E: saltar.',
   art: 'Clic: ráfagas. Clic der.: acercar. Números: puestos. E: bajar.', pas: 'Números: puestos. E: bajar. Vas de acompañante.',
   mg: 'Clic: ráfagas. Clic der.: acercar. E: soltar. Se recalienta.', aa: 'Clic: disparar. T: munición perforante. E: bajar. Estalla cerca del blanco: apuntá adelante.', obus: 'Mouse: rumbo y alcance. Clic der.: ver el blanco desde arriba. Clic: fuego. T: humo. E: dejar.',
-  bombas: 'W S: acelerador. A D: ladear. Clic: cañones. Clic der.: bombas en el círculo. T: munición. E: saltar. El morro sigue a la mira.', misiles: 'W S: acelerador. A D: ladear. Clic: cañones. Clic der.: misiles al blanco marcado. T: munición. E: saltar. El morro sigue a la mira.' };
+  bombas: 'W S: acelerador. A D: ladear. Clic: cañones. Clic der.: bombas en el círculo. T: munición. R: volver y aterrizar solo para recargar. E: saltar.', misiles: 'W S: acelerador. A D: ladear. Clic: cañones. Clic der.: misiles al blanco marcado. T: munición. R: volver y aterrizar solo para recargar. E: saltar.' };
 const ayuda = (v, i = 0) => VKEYS[i ? (v.def.puestos[i].arma ? 'art' : 'pas') : v.def.avion ? FACCIONES[v.bando].avion : v.def.fija ? v.kind : v.kind === 'bestia' ? v.bando + '_bestia' : v.def.fly ? 'fly' : v.kind === 'tanque' ? 'land' : 'buggy'];
 const ARMA = { mg: 'Ametralladora pesada', aa: 'Cañones antiaéreos', obus: 'Obús', bombas: 'Cañones y bombas', misiles: 'Cañones y misiles', EFE_bestia: 'Cañón y ametralladora', ASC_bestia: 'Dos cañones y ametralladora', ZJP_bestia: 'Cañones de riel y katana', APF_bestia: 'Cañón y ametralladora' };
 /** Los dos bandos elegidos la última vez (o los de la dirección: ?bandos=NRE,ASC). El primero es el del jugador. */
@@ -101,6 +101,7 @@ export class HudSystem {
     ev.on('war:general', (e) => this._genAviso(e));
     ev.on('war:bomba', (e) => this._sabAviso(e));
     ev.on('war:cajon', (e) => this._espAviso(e));
+    ev.on('war:pista', ({ v, que }) => { if (v !== W.me.vehicle || !this._live()) return; if (que === 'listo') this.note({ text: 'Avión listo', who: `Reparado, con ${v.mag + v.carga} ${v.bombardea ? 'bombas' : 'misiles'}. W: despegar` }); });
     ev.on('war:dron', (e) => this._dronAviso(e));
     ev.on('war:mana', (e) => this._manaAviso(e));
     ev.on('war:capital', (e) => this._tomaAviso(e));
@@ -279,10 +280,10 @@ export class HudSystem {
       vida(Math.max(0, Math.ceil((v.hp / v.def.hp) * 100)), v.name);
       this._enV = true; $('ammo').style.opacity = 1;
       const s = v.def.shell, D = v.def, i = me.asiento, A = i === 1 ? v.art : null, L = v.municiones, M = !i && L ? L[v.muni] : null;
-      const am = i ? (A?.trabada ? 'Recalentada' : '') : D.mg?.calor ? (v.trabada ? 'Recalentada' : '') : D.avion ? String(v.mag) : !s ? '' : s.mag ? (v.mag > 0 ? String(v.mag) : 'Recargando') : v.cdShell > 0 ? v.cdShell.toFixed(1).replace('.', ',') : 'Listo';
-      this._set($('ammo'), am); $('ammo').classList.toggle('txt', am.length > 4);
+      const am = i ? (A?.trabada ? 'Recalentada' : '') : D.mg?.calor ? (v.trabada ? 'Recalentada' : '') : D.avion ? `${v.mag}/${v.carga}` : !s ? '' : s.mag ? (v.mag > 0 ? String(v.mag) : 'Recargando') : v.cdShell > 0 ? v.cdShell.toFixed(1).replace('.', ',') : 'Listo';
+      if (D.avion && !i) { if (this._am !== am) { this._am = am; $('ammo')._v = null; $('ammo').innerHTML = `${v.mag}<small>${v.carga}</small>`; $('ammo').classList.remove('txt'); } } else { this._set($('ammo'), am); $('ammo').classList.toggle('txt', am.length > 4); }
       this._set($('wname'), i ? (A ? (A.arma.torreta ? 'Ametralladora pesada' : 'Ametralladora') : 'Acompañante') : v.kind === 'explorador' && v.artilleroDe ? 'La torreta la maneja el artillero' : ARMA[v.kind] ?? ARMA[v.bando + '_' + v.kind] ?? (v.def.fly ? 'Autocañón y cohetes' : v.kind === 'tanque' ? 'Cañón y ametralladora' : 'Ametralladora pesada'));
-      this._set($('slot2'), D.indirecto ? `Alcance ${Math.round(v.alcance)} m` : D.fija ? '' : D.avion && !v.volando ? 'Encendiendo motores' : v.def.fly ? `${Math.round(Math.abs(v.speed) * 3.6)} km/h, a ${Math.max(0, Math.round(v.pos.y - W.world.height(clamp(v.pos.x, -W.world.map.half, W.world.map.half), clamp(v.pos.z, -W.world.map.half, W.world.map.half))))} m` : `${Math.round(Math.abs(v.speed) * 3.6)} km/h`);
+      this._set($('slot2'), D.indirecto ? `Alcance ${Math.round(v.alcance)} m` : D.fija ? '' : D.avion && (v.fase !== 'aire') ? this._enPista(v) : v.def.fly ? `${Math.round(Math.abs(v.speed) * 3.6)} km/h, a ${Math.max(0, Math.round(v.pos.y - W.world.height(clamp(v.pos.x, -W.world.map.half, W.world.map.half), clamp(v.pos.z, -W.world.map.half, W.world.map.half))))} m` : `${Math.round(Math.abs(v.speed) * 3.6)} km/h`);
       const kv = 'v' + (M?.n ?? ''); if (this._kitK !== kv) { this._kitK = kv; $('kit').innerHTML = M ? this._fichas([['municion', 'T', '', 0, M.n]]) : ''; }
       const ks = v.asientos.length > 1 ? v.id + v.asientos.map((_, q) => { const o = v.en(q); return o ? (o.isPlayer ? 2 : 1) : 0; }).join('') : '';
       if (this._ks !== ks) { this._ks = ks; $('seats').innerHTML = ks ? v.asientos.map((_, q) => { const o = v.en(q); return `<div class="${o?.isPlayer ? 'yo' : o ? '' : 'li'}"><kbd>${q + 1}</kbd>${v.def.puestos[q].n}<span>${o ? (o.isPlayer ? 'vos' : esc(o.name)) : 'libre'}</span></div>`; }).join('') : ''; }
@@ -307,7 +308,7 @@ export class HudSystem {
     else if (me.inEnemyBase) pr = '<em>Base enemiga</em>Sus defensas te están pegando';
     else if (!v && me.alive && W.cercaE) pr = this._espPrompt(W.cercaE);
     else if (!v && me.alive && W.near) pr = `<kbd>E</kbd>${W.near.driver ? 'Tomar el mando' : W.near.def.fija ? 'Usar' : 'Subir'}: ${W.near.name}`;
-    else if (v?.vuelta) pr = '<em>Fuera del frente</em>El avión pega la vuelta';
+    else if (v?.vuelta && !v.auto) pr = '<em>Fuera del frente</em>El avión pega la vuelta';
     if (this._pr !== pr) { this._pr = pr; $('prompt').innerHTML = pr; $('prompt').style.display = pr ? 'flex' : 'none'; }
     this._capVe(me, yo, other(yo), O);
     this._mT = (this._mT ?? 0) - dt;
@@ -345,7 +346,7 @@ export class HudSystem {
     for (const c of M.cultivos ?? []) caja({ ...c, hx: c.hx, hz: c.hz }, 'rgba(214,176,84,.5)');
     for (const r of this.world.kit.slabs) if (r.puente) caja(r, '#b9ad93');
     g.fillStyle = 'rgba(226,224,214,.9)';
-    for (const r of this.world.kit.rects) if (r.hx < 20) { g.save(); g.translate(P(r.x), P(r.z)); g.rotate(-r.yaw); g.fillStyle = r.zanja ? 'rgba(92,70,46,.95)' : 'rgba(226,224,214,.9)'; const w = (r.hx / H) * n, h = (r.hz / H) * n; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); }
+    for (const r of this.world.kit.rects) if (r.hx < 20) { g.save(); g.translate(P(r.x), P(r.z)); g.rotate(-r.yaw); g.fillStyle = r.zanja ? 'rgba(92,70,46,.95)' : r.pista ? 'rgba(52,56,62,.95)' : 'rgba(226,224,214,.9)'; const w = (r.hx / H) * n, h = (r.hz / H) * n; g.fillRect(-w / 2, -h / 2, w, h); if (r.pista) { g.fillStyle = 'rgba(255,255,255,.85)'; for (let i = -2; i <= 2; i++) g.fillRect(-0.6, i * h * 0.19 - h * 0.05, 1.2, h * 0.1); } g.restore(); }
     return c;
   }
 
@@ -503,6 +504,9 @@ export class HudSystem {
     if (this._z?.L) { g.globalAlpha = 1; g.textAlign = 'center'; this._rueda(g, cx, cy); }
   }
 
+  /** Qué está haciendo el avión cuando no lo llevás vos. */
+  _enPista(v) { return v.fase === 'vuelve' ? 'Aterriza solo. R: seguir volando' : v.fase === 'carrera' ? 'Despegando' : v.fase === 'rueda' ? 'Rodando a la cabecera' : v.listo ? 'W: despegar' : 'Reparando y recargando'; }
+
   _arcoCalor(g, cx, cy, c, trabada, stroke) {
     stroke(() => { g.beginPath(); g.arc(cx, cy, 30, Math.PI * 0.75, Math.PI * 0.25, true); g.stroke(); }, 'rgba(255,255,255,.25)', 3);
     stroke(() => { g.beginPath(); g.arc(cx, cy, 30, Math.PI * 0.75, Math.PI * (0.75 - 0.5 * c), true); g.stroke(); }, trabada ? '#ff5146' : c > 0.7 ? '#ffae4a' : '#fff', 3);
@@ -519,6 +523,12 @@ export class HudSystem {
 
   /** Avión: punto de caída de las bombas, acelerador y horizonte. */
   _miraAvion(g, v, proj, stroke, cx, cy) {
+    const vacio = v.mag < 1 && v.carga < 1, mal = v.hp < v.def.hp * 0.4, R = v.pista;
+    if (R && (v.auto || vacio || mal)) {
+      const q = proj({ x: R.x, y: R.y + 2, z: R.z }, 0); if (q && !v.auto) stroke(() => { g.beginPath(); g.moveTo(q.x - 9, q.y); g.lineTo(q.x + 9, q.y); g.moveTo(q.x - 5, q.y - 5); g.lineTo(q.x, q.y); g.lineTo(q.x + 5, q.y - 5); g.stroke(); }, '#fff', 2);
+      g.save(); g.fillStyle = '#fff'; g.font = '600 17px "Saira Condensed",sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 5; g.fillText(v.auto ? 'Volviendo a la pista' : vacio ? `Sin ${v.bombardea ? 'bombas' : 'misiles'}. R: volver a recargar` : 'Muy golpeado. R: volver a reparar', cx, cy + 70); g.restore();
+    }
+    if (v.auto) return;
     if (v.bombardea && v.impacto && v.mag > 0) { const q = proj(v.impacto, 0); if (q) stroke(() => { g.beginPath(); g.arc(q.x, q.y, 14, 0, 7); g.moveTo(q.x - 3, q.y); g.lineTo(q.x + 3, q.y); g.stroke(); }, '#f0b45a', 2); }
     const x = cx - 150, y0 = cy + 60, H = 120; g.globalAlpha = 0.85;
     stroke(() => { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 - H); g.stroke(); }, 'rgba(255,255,255,.35)', 3);

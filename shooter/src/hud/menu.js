@@ -26,7 +26,7 @@ export const foto = (m) => `arte/${m}.webp`;
 
 const CONTROLES = [
   ['A pie', [['W A S D', 'Moverse'], ['Shift', 'Correr'], ['C', 'Agacharse'], ['Espacio', 'Saltar'], ['Clic', 'Disparar'], ['Clic derecho', 'Apuntar con la mira'], ['R', 'Recargar'], ['1 2 o rueda', 'Cambiar de arma'], ['T', 'Cambiar de munición'], ['G', 'Granada o equipo'], ['H', 'Granada de humo'], ['Q', 'Habilidad de la clase'], ['F', 'Golpe cuerpo a cuerpo']]],
-  ['Vehículos, aviones y armas fijas', [['E', 'Subir y bajar'], ['1 a 6', 'Cambiar de puesto'], ['T', 'Cambiar de munición'], ['V', 'Cambiar la cámara']]],
+  ['Vehículos, aviones y armas fijas', [['E', 'Subir y bajar'], ['1 a 6', 'Cambiar de puesto'], ['T', 'Cambiar de munición'], ['V', 'Cambiar la cámara'], ['R', 'Avión: aterrizar solo y recargar']]],
   ['Escuadrón y mando', [['Z', 'Orden según lo que mirás'], ['Z mantenida', 'Elegir la orden'], ['M', 'Mapa de mando: ejército y artillería'], ['N', 'Orden del general'], ['E mantenida', 'Levantar a un herido, armar o desarmar la carga'], ['B', 'Soltar la carga'], ['Tab', 'Marcador'], ['Esc', 'Pausa']]],
 ];
 /** Lo que puede caer en un cajón en esta batalla. */

@@ -110,6 +110,7 @@ export const EFECTOS = {
       case 'vapor': A.play?.('vapor', mine ? null : pos, { level: mine ? 0.8 : 0.6 }); break;
       case 'fijado': A.play?.('fijado', null, { level: 0.5, bus: 'ui', send: 0 }); break;
       case 'carga': A.play?.('carga', mine ? null : pos, { level: 0.7 }); break;
+      case 'goma': A.play?.('goma', mine ? null : pos, { level: mine ? 0.8 : 0.6, maxDist: 140 }); break;
       case 'salta': A.play?.('salta', null, { level: 0.9 }); break;
       case 'puerta': case 'puertaC': A.play?.('puerta', pos, { level: kind === 'puerta' ? 0.55 : 0.42, cierra: kind !== 'puerta', maxDist: 34 }); break;
       case 'pitido': A.play?.('pitido', pos, { level: 1, agudo: !!mine, maxDist: 90, noDelay: true, priority: 0.8 }); break;
