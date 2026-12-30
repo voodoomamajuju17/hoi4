@@ -499,7 +499,7 @@ Cada facción manda a su manera: la Legión junta a todos y entra por un solo la
 | Avión: R | volver a la pista y aterrizar solo para recargar; otra vez R, seguir volando |
 | Obús: mouse o W y S, clic derecho | rumbo y alcance, ver el blanco desde arriba |
 | Sabotaje: E, mantener E, B | agarrar la carga; armarla, desarmarla o devolverla; soltarla |
-| Tab, Esc, F3 | marcador, pausa (también al desplegar), cuadros por segundo |
+| Tab, Esc, F3 | marcador, pausa (también al desplegar), cuadros por segundo con la resolución y la placa |
 
 ## Interfaz
 
@@ -510,6 +510,16 @@ Cada facción manda a su manera: la Legión junta a todos y entra por un solo la
 - Los puntos son hexágonos en todos lados: arriba, en el minimapa, en el mapa de despliegue y sobre la escena.
 - La tipografía es Saira, incluida en `src/hud/fuentes/` (licencia OFL). El juego no pide nada a otros sitios.
 - Los retratos, las fotos de los mapas y la portada (`public/arte/`) salen del mismo juego, con lo que hay en `tools/arte/`. Si cambia el modelo de un soldado, hay que volver a sacarlos.
+
+## Rendimiento
+
+Lo que más cuesta es dibujar píxeles; la simulación con 40 bots ocupa pocos milisegundos por cuadro.
+
+- **Niveles.** Mínimos, Bajos, Medios, Altos y Máximos (`src/core/config.js`). Al entrar se elige uno según la placa; las integradas arrancan en Bajos.
+- **Tope de píxeles.** Cada nivel, menos Máximos, dibuja como mucho `topePx` píxeles, así una pantalla 4K no multiplica el trabajo.
+- **Ajuste solo.** `_perf` en `src/hud/index.js` baja la resolución si no se llega a unos 45 cuadros por segundo y la vuelve a subir si sobra.
+- **Sonido.** En Mínimos y Bajos los sonidos se ubican con un paneo simple en vez de HRTF. Si el navegador corta el audio o la mezcla falla, se rearma solo o con el próximo clic.
+- **Sin placa.** Si el navegador dibuja por software, la pantalla de entrada lo dice y explica cómo prender la aceleración de gráficos.
 
 ## Qué sale del lore y qué es inventado
 

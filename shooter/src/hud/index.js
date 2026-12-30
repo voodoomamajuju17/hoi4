@@ -399,7 +399,7 @@ export class HudSystem {
   /* ======================================================== superpuesto */
 
   _overlay(dt) {
-    const cv = this.cv, g = this.g, dpr = Math.min(2, devicePixelRatio || 1), W0 = Math.round(innerWidth * dpr), H0 = Math.round(innerHeight * dpr);
+    const cv = this.cv, g = this.g, dpr = Math.min(2, devicePixelRatio || 1, this.ctx.config.floja ? Math.sqrt(2.2e6 / (innerWidth * innerHeight)) : 2), W0 = Math.round(innerWidth * dpr), H0 = Math.round(innerHeight * dpr);
     if (cv.width !== W0 || cv.height !== H0) { cv.width = W0; cv.height = H0; this._esc = null; }
     // todo lo dibujado crece con la pantalla, igual que el resto de la interfaz
     const U = (this._esc ??= Math.max(0.85, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16)), w = innerWidth / U, h = innerHeight / U;
@@ -543,19 +543,21 @@ export class HudSystem {
 
   /* ====================================================== rendimiento */
 
-  /** Resolución dinámica: baja la escala si no se llega a ~45 fps, la sube si sobra. */
+  /** Resolución dinámica: baja la escala si no se llega a ~45 fps, enseguida si va muy mal, y la sube de a poco si sobra. */
   _perf() {
     const now = performance.now(), d = now - (this._lt ?? now); this._lt = now;
-    if (d > 400 || d <= 0) return;
-    this._ft = this._ft ? this._ft * 0.95 + d * 0.05 : d;
-    this._pc = (this._pc ?? 0) + 1;
-    if (this._pc % 30 === 0) this._set(this.$('fps'), `${Math.round(1000 / this._ft)} fps · ${Math.round(this.scale * 100)} %`);
-    if (this._pc < 90 || this.noDrs) return;
-    this._pc = 0;
-    const q = this.ctx.config.q; this._base ??= q.renderScale;
-    let s = this.scale;
-    if (this._ft > 23) s = Math.max(0.55, s - 0.12); else if (this._ft < 13.5 && s < 1) s = Math.min(1, s + 0.08);
-    if (s !== this.scale) { this.scale = s; q.renderScale = this._base * s; this.ctx.engine.resize(); }
+    if (d <= 0 || d > 5000 || document.hidden) return;
+    if (d > 400) { if ((this._hipo = (this._hipo ?? 0) + 1) < 3) return; } else this._hipo = 0;        // un tirón suelto (una carga) no cuenta; varios seguidos, sí
+    const a = 1 - Math.exp(-d / 500); this._ft = this._ft ? this._ft + (d - this._ft) * a : d;
+    if ((this._fpsT = (this._fpsT ?? 0) + d) > 500) { this._fpsT = 0; const s = this.ctx.get('render').screenSize; this._set(this.$('fps'), `${Math.round(1000 / this._ft)} fps · ${s.width}×${s.height} · ${this.ctx.config.gpu ?? ''} · sonido ${(() => { const A = this.ctx.get('audio'); return A.running ? (A.actx.state === 'running' ? 'andando' : 'en pausa') : A.failed ? 'apagado' : 'sin empezar'; })()}`); }
+    if (this.noDrs || (this._pt = (this._pt ?? 0) + d) < 1200) return;
+    const ft = this._ft, q = this.ctx.config.q, paso = this._pt; this._pt = 0; this._base ??= q.renderScale; this._tope ??= 1;
+    const piso = Math.max(0.4, 0.3 / this._base); let s = this.scale; this._sube = (this._sube ?? 0) + paso; this._bien = ft < 17.6 ? (this._bien ?? 0) + paso : 0;
+    if (ft > 22) { if (this._sube < 8000 && this._subio) this._tope = this.scale - 0.08; this._subio = false; s = Math.max(piso, s * Math.max(0.65, Math.min(0.94, Math.sqrt(18 / ft)))); }
+    else if (this._bien > 5000 && s < this._tope) { s = Math.min(this._tope, s + 0.08); this._bien = this._sube = 0; this._subio = true; }
+    this._lento = ft > 38 && s <= piso + 0.01 ? (this._lento ?? 0) + paso : 0;
+    if (this._lento > 6000 && !this._dijo && this.screen === 'play') { this._dijo = true; const c = this.ctx.config; if (c.sinPlaca) this.note({ text: 'Va lento porque el navegador no usa la placa de video', who: 'Prendé la aceleración de gráficos en la configuración del navegador y reinicialo.' }); else if (c.quality !== 'min') this.note({ text: 'Va lento', who: 'En Opciones podés poner los gráficos en Mínimos y recargar la página.' }); }
+    if (Math.abs(s - this.scale) > 0.004) { this.scale = s; q.renderScale = this._base * s; this.ctx.engine.resize(); }
   }
 
   /* ============================================================ táctil */

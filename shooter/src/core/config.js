@@ -18,9 +18,27 @@ export const UNITS = {
   eyeOffset: 0.12, // below top of capsule
 };
 
+/** `topePx`: cuántos píxeles se dibujan como mucho, para que una pantalla enorme no multiplique el trabajo. */
 export const QUALITY_PRESETS = {
+  min: {
+    renderScale: 0.6,
+    topePx: 5e5,
+    shadowMapSize: 1024,
+    cascades: 2,
+    shadowDistance: 40,
+    taa: false,
+    gtao: false,
+    ssr: false,
+    volumetrics: false,
+    motionBlur: false,
+    bloom: false,
+    anisotropy: 2,
+    particleBudget: 1000,
+    decalBudget: 32,
+  },
   low: {
     renderScale: 0.72,
+    topePx: 1.1e6,
     shadowMapSize: 1024,
     cascades: 3,
     shadowDistance: 60,
@@ -36,6 +54,7 @@ export const QUALITY_PRESETS = {
   },
   medium: {
     renderScale: 0.85,
+    topePx: 1.7e6,
     shadowMapSize: 2048,
     cascades: 3,
     shadowDistance: 90,
@@ -51,6 +70,7 @@ export const QUALITY_PRESETS = {
   },
   high: {
     renderScale: 1.0,
+    topePx: 3.8e6,
     shadowMapSize: 2048,
     cascades: 4,
     shadowDistance: 140,
@@ -66,6 +86,7 @@ export const QUALITY_PRESETS = {
   },
   ultra: {
     renderScale: 1.0,
+    topePx: Infinity,
     shadowMapSize: 4096,
     cascades: 4,
     shadowDistance: 200,
@@ -96,6 +117,8 @@ export const DEFAULTS = {
 export function createConfig(overrides = {}) {
   const cfg = { ...DEFAULTS, ...overrides };
   cfg.q = { ...QUALITY_PRESETS[cfg.quality] };
+  /** Compu floja: gráficos en mínimos o en bajos. */
+  Object.defineProperty(cfg, 'floja', { get: () => cfg.quality === 'min' || cfg.quality === 'low' });
   cfg.setQuality = (name) => {
     if (!QUALITY_PRESETS[name]) throw new Error(`unknown quality preset "${name}"`);
     cfg.quality = name;

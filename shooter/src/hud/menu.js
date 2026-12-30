@@ -57,7 +57,7 @@ export const HUDMENU = {
   _opcDom() {
     return `<div class="ajustes"><nav class="pest"><button data-p="a" aria-pressed="true">Ajustes</button><button data-p="c" aria-pressed="false">Controles</button></nav>
       <div class="aj" data-p="a">
-        <div class="sl"><h3>Gráficos</h3><select id="oQ"><option value="low">Bajos</option><option value="medium">Medios</option><option value="high">Altos</option><option value="ultra">Máximos</option></select></div><p class="nota" id="notaQ" hidden>Las sombras y los efectos nuevos se ven al recargar la página.</p>
+        <div class="sl"><h3>Gráficos</h3><select id="oQ"><option value="min">Mínimos</option><option value="low">Bajos</option><option value="medium">Medios</option><option value="high">Altos</option><option value="ultra">Máximos</option></select></div><p class="nota" id="notaQ" hidden>Las sombras y los efectos nuevos se ven al recargar la página.</p>
         <div class="sl"><h3>Sensibilidad</h3><input type="range" id="rS" min="0.2" max="3" step="0.05" aria-label="Sensibilidad"><span class="num" id="vS"></span></div>
         <div class="sl"><h3>Campo de visión</h3><input type="range" id="rF" min="55" max="95" step="1" aria-label="Campo de visión"><span class="num" id="vF"></span></div>
         <div class="sl"><h3>Volumen</h3><input type="range" id="rV" min="0" max="1" step="0.05" aria-label="Volumen"><span class="num" id="vV"></span></div></div>
@@ -126,7 +126,7 @@ export const HUDMENU = {
   _quality(q) {
     const cfg = this.ctx.config;
     cfg.setQuality(q);
-    this.scale = 1; this._base = cfg.q.renderScale;
+    this.scale = 1; this._tope = 1; this._base = cfg.q.renderScale; this._lento = 0; this._dijo = false;
     this.ctx.engine.resize();
     this.$('notaQ').hidden = false;
   },
@@ -191,7 +191,7 @@ export const HUDMENU = {
   },
   _attract() {
     this.attract = true; const M = this.war.modelos, S = this.sel, dos = [S.team, S.rival].every((t) => M.tiene(t)) ? [S.team, S.rival] : [...bandos()]; this._viste(this._miBando());
-    this.war.start({ map: S.map, team: dos[0], rival: dos[1], skill: 'recluta', size: this.ctx.config.quality === 'low' ? 6 : 10, spectate: true, cond: S.map === 'fortaleza' ? { fort: this._fuerte(dos) } : S.cielo && S.cielo !== 'azar' && this.modo === 'suelta' ? { cielo: cieloPara(S.cielo, S.map) } : null });
+    this.war.start({ map: S.map, team: dos[0], rival: dos[1], skill: 'recluta', size: this.ctx.config.floja ? 6 : 10, spectate: true, cond: S.map === 'fortaleza' ? { fort: this._fuerte(dos) } : S.cielo && S.cielo !== 'azar' && this.modo === 'suelta' ? { cielo: cieloPara(S.cielo, S.map) } : null });
     this.war._foy = null;
   },
   _opcVelo() { return el('<div id="opc" class="velo scr"><div class="panel"><h2>Opciones</h2><div class="hueco"></div><div class="row pie"><button class="btn" id="opcX">Listo</button></div></div></div>'); },

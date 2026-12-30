@@ -286,7 +286,7 @@ export class WarSystem {
   step(dt, animate = false) {
     this.time += dt;
     const cam = this.ctx.camera.position, fr = (this._fr = (this._fr ?? 0) + 1);
-    if (animate) for (const f of [this.factory, this.vfactory]) { f.ojo.copy(cam); f.zoom = Math.tan((this.ctx.camera.fov * Math.PI) / 360) / 0.7265 * (this.ctx.config.quality === 'low' ? 1.35 : 1); }
+    if (animate) for (const f of [this.factory, this.vfactory]) { f.ojo.copy(cam); f.zoom = Math.tan((this.ctx.camera.fov * Math.PI) / 360) / 0.7265 * (this.ctx.config.quality === 'min' ? 1.8 : this.ctx.config.quality === 'low' ? 1.35 : 1); }
     let i = 0;
     for (const s of this.soldiers) {
       i++;
@@ -1124,6 +1124,7 @@ export class WarSystem {
   _engines(dt) {
     const A = this.audio, ac = A.actx, master = A.mixer?.buses?.foley;
     if (!A.running || !ac) return;
+    if (this._engAc !== ac) { this._engAc = ac; this._eng = this._engOut = null; }      // el audio se armó de nuevo
     this._eng ??= [0, 1, 2].map(() => null);
     const near = this.vehicles.filter((v) => v.alive && v.driver && !v.def.fija).map((v) => [v === this.me.vehicle ? -1 : v.pos.distanceTo(this.ctx.camera.position), v]).sort((a, b) => a[0] - b[0]);
     for (let i = 0; i < 3; i++) {

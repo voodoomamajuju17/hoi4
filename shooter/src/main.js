@@ -24,7 +24,8 @@ export const store = {
   set(k, v) { try { localStorage.setItem('mag2100.' + k, v); } catch { /* sin almacenamiento */ } },
 };
 
-/** Elige calidad por GPU: los integrados y celulares arrancan en bajo o medio. */
+/** Elige calidad por la placa: sin placa va en mínimos; las integradas y los celulares, en bajos. */
+const placa = { n: '', no: false };
 function guess() {
   const touch = matchMedia('(pointer:coarse)').matches;
   let gpu = '';
@@ -35,14 +36,23 @@ function guess() {
     gpu = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   } catch { return null; }
-  if (touch || /swiftshader|llvmpipe|software/i.test(gpu)) return 'low';
+  placa.n = (/^ANGLE \([^,]*, (?:ANGLE Metal Renderer: )?([^,]*)/.exec(gpu)?.[1] ?? gpu).replace(/\(0x[^)]*\)|\((TM|R)\)|Direct3D.*|, or similar/gi, '').replace(/\s+/g, ' ').trim();
+  placa.no = /swiftshader|llvmpipe|software|basic render/i.test(gpu);
+  if (placa.no) return 'min';
+  if (touch) return 'low';
   if (/RTX [345]|RX [679]\d{3}|Apple M\d (Pro|Max|Ultra)/i.test(gpu)) return 'high';
-  if (/Intel(?!.*Arc)|UHD|Iris|Vega \d\b|MX\d/i.test(gpu)) return 'low';
+  if (/Intel(?!.*Arc.*[AB]\d{3})|UHD|Iris|(?<!RX )Vega \d+\b|Radeon(\(TM\))? (R\d )?Graphics|Radeon(\(TM\))? \d{3}M|MX\d|GT \d{3}\b|Mali|Adreno|PowerVR/i.test(gpu)) return 'low';
   return 'medium';
 }
 
-const g = guess();
-$('q').value = params.get('q') ?? store.get('q', g ?? 'low');
+const g = guess(), NIVEL = ['min', 'low', 'medium', 'high', 'ultra'];
+{
+  // lo que quedó elegido antes de que hubiera un nivel para esta placa se baja una sola vez; después manda lo que se elija
+  let q = store.get('q', g ?? 'low'); if (g && store.get('qv', '') !== '2') { if (NIVEL.indexOf(q) > NIVEL.indexOf(g)) q = g; }
+  $('q').value = params.get('q') ?? q;
+}
+if (placa.no) { $('placa').className = 'mal'; $('placa').textContent = 'El navegador no está usando la placa de video, y así va a ir muy lento. Prendé la aceleración de gráficos en la configuración del navegador (en Chrome y Edge, sección Sistema), reinicialo y volvé a entrar.'; }
+else if (placa.n) $('placa').textContent = 'Placa de video: ' + placa.n;
 if (!g) { $('boot').disabled = true; $('barT').style.display = 'block'; $('barT').textContent = 'Este navegador no tiene WebGL 2, que el juego necesita. Probá con Chrome, Edge o Firefox actualizados.'; }
 
 const tick = () => new Promise((r) => setTimeout(r, 30));
@@ -53,7 +63,7 @@ export async function boot() {
   if (started) return;
   started = true;
   const quality = $('q').value;
-  store.set('q', quality);
+  store.set('q', quality); store.set('qv', '2');
   $('gateRow').style.display = 'none';
   $('bar').style.display = $('barT').style.display = 'block';
   progress(0.04, 'Preparando el motor');
@@ -67,7 +77,7 @@ export async function boot() {
   listo.catch(() => {});
   const config = createConfig({ quality, map: params.get('map') ?? 'estrecho', sensitivity: 0.0022 * +store.get('sens', 1) });
   config.fov = +store.get('fov', 72);
-  config.modelos = listo;
+  config.modelos = listo; config.gpu = placa.n; config.sinPlaca = placa.no;
   const engine = new Engine({ canvas: $('game'), config });
   engine.add(RenderSystem).add(MaterialSystem).add(SkySystem).add(WorldSystem).add(PhysicsSystem).add(PlayerSystem).add(WeaponSystem).add(FxSystem).add(AudioSystem).add(WarSystem).add(HudSystem);
   const steps = { render: 'Preparando el motor', materials: 'Fundiendo materiales', sky: 'Levantando el viento', physics: 'Midiendo el terreno', world: 'Construyendo el Estrecho', player: 'Llamando a filas', weapons: 'Armando fusiles', fx: 'Cargando explosivos', war: 'Formando escuadrones' };

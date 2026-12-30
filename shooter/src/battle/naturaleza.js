@@ -476,7 +476,7 @@ class Manto {
 
 /** Color de las especies nuevas: hoja [tono, saturación, luz, cuánto varía] y tronco. */
 const VERDE = { palmera: [0.215, 0.42, 0.2, 0.1, [0.08, 0.14, 0.62]], ceiba: [0.27, 0.46, 0.13, 0.1, [0.1, 0.08, 0.72]], acacia: [0.19, 0.3, 0.2, 0.08, [0.07, 0.14, 0.5]], alamo: [0.2, 0.42, 0.2, 0.1, [0.13, 0.06, 0.85]], cerezo: [0.95, 0.62, 0.66, 0.08, [0.04, 0.2, 0.42]], pino: [0.27, 0.4, 0.15, 0.07, [0.05, 0.22, 0.6]], cipres: [0.3, 0.36, 0.12, 0.05, [0.07, 0.15, 0.5]], jacaranda: [0.735, 0.4, 0.5, 0.1, [0.07, 0.1, 0.45]] };
-const DIST = { low: [13, 40, 60], medium: [18, 50, 75], high: [30, 90, 110], ultra: [44, 130, 140] };
+const DIST = { min: [9, 28, 45], low: [13, 40, 60], medium: [18, 50, 75], high: [30, 90, 110], ultra: [44, 130, 140] };
 
 export class Naturaleza {
   constructor() {

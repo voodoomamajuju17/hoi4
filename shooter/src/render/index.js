@@ -16,8 +16,9 @@ import { createGradeLut } from './lut.js';
 import { createComposite, createFxaa, createDebug, createViewComposite } from './composite.js';
 import { buildFallbackEnvironment } from './env.js';
 import { RenderProbeScene } from './probe.js';
+import { QUALITY_PRESETS } from '../core/config.js';
 
-const QUALITY_LEVEL = { low: 0, medium: 1, high: 2, ultra: 3 };
+const QUALITY_LEVEL = { min: 0, low: 0, medium: 1, high: 2, ultra: 3 };
 
 /**
  * Registration range at or below which a punctual light counts as a room/street
@@ -868,14 +869,16 @@ export class RenderSystem {
   // ==========================================================================
 
   resize(w, h, ctx) {
-    const pr = Math.min(globalThis.devicePixelRatio || 1, 1.5);
+    const tope = this.q.topePx ?? Infinity, pr = Math.min(globalThis.devicePixelRatio || 1, 1.5, Math.sqrt((tope * 2.5) / (w * h)));
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(w, h, false);
 
     const dw = Math.max(1, Math.floor(w * pr));
     const dh = Math.max(1, Math.floor(h * pr));
-    const rw = Math.max(1, Math.floor(dw * this.q.renderScale));
-    const rh = Math.max(1, Math.floor(dh * this.q.renderScale));
+    const base = QUALITY_PRESETS[ctx?.config?.quality ?? this.ctx?.config?.quality]?.renderScale ?? 1;
+    const rs = this.q.renderScale * Math.min(1, Math.sqrt(tope / (dw * dh * base * base)));
+    const rw = Math.max(1, Math.floor(dw * rs));
+    const rh = Math.max(1, Math.floor(dh * rs));
 
     this.displaySize.width = dw;
     this.displaySize.height = dh;

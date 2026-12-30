@@ -12,7 +12,7 @@ export class Bucles {
   constructor(audio) { this.a = audio; this.uso = new Map(); this.max = 7; }
   /** `nivel` 0..1, `dist` en metros (0: en la mano), `pan` -1..1, `f` multiplica las frecuencias. */
   poner(clave, R, nivel, { dist = 0, pan = 0, f = 1, lejos = 60 } = {}) {
-    const A = this.a, ac = A.actx; if (!A.running || !ac) return; const T = ac.currentTime, vol = nivel * (dist ? clamp(1 - dist / lejos, 0, 1) / (1 + dist * 0.07) : 1);
+    const A = this.a, ac = A.actx; if (!A.running || !ac) return; this._mismo(ac); const T = ac.currentTime, vol = nivel * (dist ? clamp(1 - dist / lejos, 0, 1) / (1 + dist * 0.07) : 1);
     let e = this.uso.get(clave); if (e && e.R !== R) { this._corta(clave, e); e = null; }
     if (!e) { if (vol < 0.01 || (dist && this.uso.size >= this.max)) return; e = this._arma(ac, R); this.uso.set(clave, e); }
     e.hasta = T + 0.16; const t = T + 0.05;
@@ -28,5 +28,7 @@ export class Bucles {
   }
   _salida(ac) { return (this.out ??= (() => { const g = ac.createGain(); g.gain.value = 0.55; g.connect(this.a.mixer?.buses?.weapons?.input ?? this.a.mixer?.buses?.foley?.input ?? ac.destination); return g; })()); }
   _corta(k, e) { const T = this.a.actx.currentTime; e.g.gain.cancelScheduledValues(T); e.g.gain.setTargetAtTime(0, T, 0.05); for (const s of e.src) s.stop(T + 0.4); setTimeout(() => e.pan.disconnect(), 700); this.uso.delete(k); }
-  barre(todo = false) { const ac = this.a.actx; if (!ac) return; const T = ac.currentTime; for (const [k, e] of this.uso) if (todo || T > e.hasta) this._corta(k, e); }
+  /** Si el audio se armó de nuevo, lo que había quedó en el grafo viejo: se olvida. */
+  _mismo(ac) { if (this.ac !== ac) { this.ac = ac; this.uso.clear(); this.out = null; } }
+  barre(todo = false) { const ac = this.a.actx; if (!ac) return; this._mismo(ac); const T = ac.currentTime; for (const [k, e] of this.uso) if (todo || T > e.hasta) this._corta(k, e); }
 }

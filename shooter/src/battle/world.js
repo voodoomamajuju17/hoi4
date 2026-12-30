@@ -286,7 +286,7 @@ export class WorldSystem {
   /** Coirón: matas que se reciclan alrededor de la cámara leyendo la altura. */
   _grass(terrain, map) {
     const q = this.ctx.config.quality;
-    const count = { low: 2600, medium: 7000, high: 12000, ultra: 18000 }[q] ?? 7000;
+    const count = { min: 900, low: 2600, medium: 7000, high: 12000, ultra: 18000 }[q] ?? 7000;
     const pos = [], nor = [], tip = [];
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * 6.28, lean = 0.16 + (i % 3) * 0.07, w = 0.026, h = 0.42 + (i % 2) * 0.16;
@@ -347,7 +347,7 @@ attribute vec4 aOff; attribute float aTip; uniform vec3 uCam; uniform float uTim
     if (noche && map.luci && !tipo) tipo = 'luci'; this.tipoWx = tipo; this._tor = null; this._wx = CAIDA[tipo] ? this._caida(tipo, noche).U : null;
   }
   _caida(tipo, noche = false) {
-    const T = CAIDA[tipo], low = this.ctx.config.quality === 'low' && T.n > 6000 ? 0.7 : 1, n = Math.round(T.n * low), R = T.R ?? 24;
+    const T = CAIDA[tipo], low = this.ctx.config.floja && T.n > 6000 ? 0.7 : 1, n = Math.round(T.n * low), R = T.R ?? 24;
     const p = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i++) p[i] = Math.random() * R * 2;
     const g = new THREE.BufferGeometry();
@@ -403,7 +403,7 @@ void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${T.v});
     if (this._tor?.k) { this._tor.U.uCam.value.copy(cam); this._tor.U.uTime.value = t; }
     if (this.root && (this._detT = (this._detT ?? 0) - dt) <= 0) {
       this._detT = 0.3;
-      const R = { low: 28, medium: 50, high: 80 }[ctx.config.quality] ?? 120, k = Math.tan((ctx.camera.fov * Math.PI) / 360) / 0.7;
+      const R = { min: 20, low: 28, medium: 50, high: 80 }[ctx.config.quality] ?? 120, k = Math.tan((ctx.camera.fov * Math.PI) / 360) / 0.7;
       for (const c of this.kit.celdas) { const v = Math.hypot(c.x - cam.x, c.z - cam.z) * k < (c.fino ? R * 1.9 + c.fino : R + 28); for (const m of c.mallas) m.visible = v; }
     }
     if (this.root) this.naturaleza.actualizar(t, ctx.camera);

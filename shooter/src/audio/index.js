@@ -138,14 +138,19 @@ export class AudioSystem {
     // land builds the graph. Capture mode never gestures, so shots render in
     // silence and stay byte-identical.
     // La rueda y Escape no cuentan como gesto: se sigue probando hasta que suene.
-    let ya = false;
+    // Quedan puestos toda la partida: si el navegador corta el audio (cambio de auriculares, pestaña dormida) o hubo que
+    // apagarlo por errores, el próximo clic o tecla lo trae de vuelta.
     const kick = () => {
-      if (!ya) { ya = true; this.start().catch(() => {}); } else if (this.actx?.state === 'suspended') this.actx.resume().catch(() => {});
-      if (this.failed || this.actx?.state === 'running') this._disarmGesture();
+      const a = this.actx;
+      if (a) { if (a.state !== 'running' && a.state !== 'closed') a.resume().catch(() => {}); return; }
+      if (this.failed) { if ((this._fallas ?? 0) > 3 || performance.now() < (this._reintenta ?? 0)) return; this.failed = false; }
+      this.start().catch(() => {});
     };
     this._gestureHandler = kick;
     if (typeof addEventListener === 'function') {
       for (const ev of GESTURES) addEventListener(ev, kick, { passive: true });
+      this._alVolver = () => { const a = this.actx; if (a && !document.hidden && a.state !== 'running' && a.state !== 'closed') a.resume().catch(() => {}); };
+      document.addEventListener('visibilitychange', this._alVolver);
     }
     if (typeof window !== 'undefined') window.__AUDIO__ = this;
   }
@@ -153,6 +158,7 @@ export class AudioSystem {
   _disarmGesture() {
     if (!this._gestureHandler) return;
     for (const ev of GESTURES) removeEventListener(ev, this._gestureHandler);
+    if (this._alVolver) document.removeEventListener('visibilitychange', this._alVolver);
     this._gestureHandler = null;
   }
 
@@ -172,7 +178,10 @@ export class AudioSystem {
       this.bank = new NoiseBank(actx, this.rng.fork(), 2.4);
       this.mixer = new Mixer(actx, this.rng.fork(), {});
       this.mixer.buildReverbs();
-      this.field = new SpatialField(actx, this.mixer, this.ctx);
+      this.field = new SpatialField(actx, this.mixer, this.ctx, this.ctx.config?.floja ? 'equalpower' : 'HRTF');
+      // Un oído puesto a la salida: si algo metió un valor imposible en la mezcla, todo queda mudo para siempre. Ver _vigila.
+      this._ojo = actx.createAnalyser(); this._ojo.fftSize = 32; this._ojoB = new Float32Array(32); this._ojoT = 2;
+      const mudo = mkGain(actx, 0); this.mixer.masterGain.connect(this._ojo); this._ojo.connect(mudo); mudo.connect(actx.destination);
       this.ambience = new Ambience(actx, this.bank, this.mixer, this.field, this.rng.fork());
       const mapa = this.ctx.peek('world')?.map; if (mapa) this._lugarNuevo(mapa);
       this.ambience.start();
@@ -186,7 +195,7 @@ export class AudioSystem {
       return true;
     } catch (err) {
       console.warn('[audio] disabled:', err?.message ?? err);
-      this.failed = true;
+      this.failed = true; this._fallas = (this._fallas ?? 0) + 1; this._reintenta = performance.now() + 5000;
       this._teardown();
       return false;
     }
@@ -201,7 +210,8 @@ export class AudioSystem {
       if (this.actx && this.actx.state !== 'closed') this.actx.close();
     } catch { /* nothing useful to do */ }
     this.ambience = this.field = this.mixer = this.bank = null;
-    this.actx = null;
+    this.actx = this._ojo = null;
+    for (const d of this._dry) d.node = d.send = null;
     this.running = false;
   }
 
@@ -221,7 +231,8 @@ export class AudioSystem {
     if (!this.running) return;
     try {
       const actx = this.actx;
-      if (actx.state === 'suspended') return; // tab hidden, or resume pending
+      if (actx.state !== 'running') return; // tab hidden, or resume pending
+      if (this._vigila(dt)) return;
 
       /* ---- listener from the render camera ----------------------- */
       const cam = ctx.camera;
@@ -295,13 +306,29 @@ export class AudioSystem {
   }
 
   _error(err) {
+    // Cuentan los errores seguidos: uno cada tanto en una partida larga no es motivo para quedarse sin sonido.
+    const t = performance.now(); if (t - (this._errT ?? -1e9) > 20000) { this._errT = t; this.stats.errors = 0; }
     this.stats.errors++;
     if (this.stats.errors < 6) console.error('[audio]', err);
     if (this.stats.errors === 40) {
-      console.error('[audio] too many errors — disabling audio');
-      this.failed = true;
-      this._teardown();
+      console.error('[audio] too many errors — restarting audio');
+      this._rehacer();
     }
+  }
+
+  /** ¿Sigue sana la salida? Un filtro que se desborda deja mudos al compresor y a las reverberaciones hasta que se arman de nuevo. */
+  _vigila(dt) {
+    if (!this._ojo || (this._ojoT -= dt) > 0) return false; this._ojoT = 2;
+    this._ojo.getFloatTimeDomainData(this._ojoB);
+    for (let i = 0; i < 32; i++) if (!Number.isFinite(this._ojoB[i])) { console.error('[audio] la mezcla se rompió: se arma de nuevo'); this._rehacer(); return true; }
+    return false;
+  }
+
+  /** Tira todo el grafo y lo arma otra vez. Como mucho cuatro veces: si sigue fallando, se queda apagado. */
+  _rehacer() {
+    this._teardown(); this._errT = -1e9; this.stats.errors = 0; this.stats.rehechos = (this.stats.rehechos ?? 0) + 1;
+    this._fallas = (this._fallas ?? 0) + 1; if (this._fallas > 4) { this.failed = true; return; }
+    this.failed = false; this.start().catch(() => {});
   }
 
   /* ================================================================ */
@@ -396,7 +423,7 @@ export class AudioSystem {
    * reverb send. Returns false when the voice budget refused it.
    */
   _playAt(kind, x, y, z, o = {}, bus = 'foley', priority = 0.5) {
-    if (!this.running || this.actx.state === 'suspended') return false;
+    if (!this.running || this.actx.state !== 'running') return false;
     if (!Number.isFinite(x + y + z)) return this._playDry(kind, o, bus, o.send ?? 0.15);
     try {
       const field = this.field;
@@ -428,7 +455,7 @@ export class AudioSystem {
 
   /** Head-locked one-shot: own weapon, UI, player grunts, heartbeat. */
   _playDry(kind, o = {}, bus = 'foley', send = 0.15) {
-    if (!this.running || this.actx.state === 'suspended') return false;
+    if (!this.running || this.actx.state !== 'running') return false;
     try {
       const when = this.actx.currentTime + (o.extraDelay ?? 0);
       const voice = this._build(kind, when, o.dist ?? 0, o);

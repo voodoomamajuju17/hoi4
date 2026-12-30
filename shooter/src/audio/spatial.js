@@ -29,7 +29,7 @@ const MAX_EMITTERS = 40;
 const REF = 2.0;
 
 class Emitter {
-  constructor(actx, mixer) {
+  constructor(actx, mixer, modelo = 'HRTF') {
     this.actx = actx;
     this.mixer = mixer;
     this.input = gain(actx, 1);
@@ -40,7 +40,7 @@ class Emitter {
     this.sendGain = gain(actx, 0);
 
     const p = actx.createPanner();
-    p.panningModel = 'HRTF';
+    p.panningModel = modelo;      // 'equalpower' en las compus flojas: cuarenta HRTF a la vez pesan
     p.distanceModel = 'inverse';
     p.refDistance = 1;
     p.rolloffFactor = 0; // attenuation handled by distGain
@@ -138,12 +138,12 @@ export class SpatialField {
    * @param {import('./mixer.js').Mixer} mixer
    * @param {object} ctx engine context (for physics raycasts); may be null
    */
-  constructor(actx, mixer, ctx) {
+  constructor(actx, mixer, ctx, modelo = 'HRTF') {
     this.actx = actx;
     this.mixer = mixer;
     this.ctx = ctx;
     this.emitters = [];
-    for (let i = 0; i < MAX_EMITTERS; i++) this.emitters.push(new Emitter(actx, mixer));
+    for (let i = 0; i < MAX_EMITTERS; i++) this.emitters.push(new Emitter(actx, mixer, modelo));
 
     // Preallocated scratch — update() must never allocate.
     this._lp = { x: 0, y: 1.6, z: 0 };
