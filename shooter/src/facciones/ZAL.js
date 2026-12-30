@@ -41,7 +41,7 @@ export const ZAL = derivar(EFE, {
     baja(m, por) { if (por?.team === t) this.value += 22 / war.size; },
     paso(dt) {
       const r = this.rota; if (r !== this.era) { this.era = r; war.brilla(t, r ? 3.4 : 1, r ? 3.4 : 1, r ? 2.6 : 1.4); } if (r) return;
-      this.value += 0.55 * dt; if (this.value < 100) return; this.value = 0; this.hasta = war.time + 12;
+      this.value += 0.65 * dt; if (this.value < 100) return; this.value = 0; this.hasta = war.time + 12;
       war.anuncia(t, 'La Rotura', war.me.team === t ? '12 segundos: sus miras fallan y les pegamos más fuerte a los vehículos' : 'Albión corta los circuitos: por 12 segundos los nuestros apuntan peor');
     },
     barra() { return this.rota ? { texto: `La Rotura ${Math.ceil(this.hasta - war.time)} s`, k: (this.hasta - war.time) / 12 } : { texto: `Bronca ${Math.floor(this.value)} %`, k: this.value / 100 }; },

@@ -59,7 +59,7 @@ export const UNIDADES = {
     tanque: { n: 'El Kifaru sale barato y se arregla en el campo: vuelve pronto y las averías le duran la mitad. Embiste.', x: { hp: 0.95, respawn: 0.72, accel: 1.1, speed: 1.05 }, taller: 0.5, embiste: 26 },
     explorador: { n: 'El Duma es lo más rápido que hay sobre ruedas. Se rompe fácil y enseguida hay otro.', x: { hp: 0.84, speed: 1.22, accel: 1.3, respawn: 0.7 } },
     nave: { x: { hp: 0.92, respawn: 0.8 } }, avion: { x: { hp: 0.94, respawn: 0.8 } }, mg: { arma: { calor: 0.85 } },
-    gente: { n: 'Las milicias saben cazar blindados: su antitanque recarga antes y apunta mejor.', cohete: { cd: 0.78, pulso: 0.7, dano: 1.05 }, aguante: 0.97, vuelve: 0.95 },
+    gente: { n: 'Las milicias saben cazar blindados: su antitanque recarga antes y apunta mejor.', cohete: { cd: 0.78, pulso: 0.7, dano: 1.05 }, aguante: 0.94, vuelve: 0.92 },
   },
   NRE: {
     tanque: { n: 'El Legionario lleva faldones de escudo: de costado aguanta casi como de frente, y cuesta cortarle la oruga. Es lento.', x: { speed: 0.9, accel: 0.9, turret: 0.95 }, canon: { cd: 1.06 }, coraza: { costado: 0.82, torreC: 0.86 }, faldon: 0.35 },
@@ -74,10 +74,10 @@ export const UNIDADES = {
     gente: { n: 'Las Casas buscan el cuerpo a cuerpo: van rápido y reaccionan antes que nadie.', paso: 1.04, reaccion: 0.86, cuerpo: 1.4 },
   },
   ZAL: {
-    tanque: { n: 'El Yunque es fierro puro: pega más fuerte que ninguno y la torre, a palanca, no se traba nunca. Lento para todo lo demás.', x: { hp: 1.1, speed: 0.82, accel: 0.8, turret: 0.85 }, canon: { dano: 1.18, onda: 1.1, cd: 1.24 }, palancas: true },
+    tanque: { n: 'El Yunque es fierro puro: pega más fuerte que ninguno y la torre, a palanca, no se traba nunca. Lento para todo lo demás.', x: { hp: 1.1, speed: 0.82, accel: 0.8, turret: 0.85 }, canon: { dano: 1.18, onda: 1.1, cd: 1.2 }, palancas: true },
     explorador: { n: 'El Carbonero es un camión de reparto con chapa: lleva gente y aguanta.', x: { hp: 1.22, speed: 0.88, accel: 0.9 } },
     nave: { x: { hp: 1.06, speed: 0.94 } }, avion: { x: { speed: 0.92, dobla: 1.18, hp: 1.1 } }, mg: { arma: { calor: 0.75 } },
-    gente: { n: 'El Ejército Obrero no se apura ni se asusta: aguanta el fuego sin agacharse.', temple: 0.55, aguante: 0.96, paso: 0.99, cuerpo: 1.2 },
+    gente: { n: 'El Ejército Obrero no se apura ni se asusta: aguanta el fuego sin agacharse.', temple: 0.55, aguante: 0.93, paso: 0.99, cuerpo: 1.2 },
   },
   /* ---- tierras libres: chatarra, ingenio y poca plata */
   ZAN: {
