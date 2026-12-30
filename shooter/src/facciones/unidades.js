@@ -23,7 +23,7 @@ export const UNIDADES = {
     tanque: { n: 'El Yaguareté tiene el casco vivo: si no le pegan por seis segundos, el Bioacero cierra las heridas. Recarga más lento.', x: { hp: 1, speed: 1.05 }, canon: { cd: 1.07 }, sana: 7 },
     explorador: { n: 'El Ñandú es el más rápido del llano, y no aguanta mucho.', x: { hp: 0.93, speed: 1.12, accel: 1.15 } },
     nave: { x: { hp: 0.95 }, sana: 5 }, obus: { x: { hp: 1.1 } },
-    gente: { n: 'La Guardia Verde se mimetiza: agachada en el follaje hay que tenerla encima para verla.', verde: 0.6, aguante: 0.85, pulso: 0.985 },
+    gente: { n: 'La Guardia Verde se mimetiza: agachada en el follaje hay que tenerla encima para verla.', verde: 0.6, aguante: 0.84, pulso: 0.985 },
   },
   ASC: {
     tanque: { n: 'El T-90 Comunal carga solo: tira más seguido, con granadas más livianas. Marca para todos lo que tiene cerca.', x: { hp: 0.95, turret: 1.1 }, canon: { cd: 0.8, dano: 0.85, onda: 0.9 }, marca: 45 },
@@ -41,7 +41,7 @@ export const UNIDADES = {
     tanque: { n: 'El Rompeolas flota: cruza por donde no hay puente. Es liviano, y el frente no es gran cosa.', x: { hp: 0.9, speed: 1.2, accel: 1.25, turret: 1.15, respawn: 0.92 }, coraza: { frente: 1.12, torre: 1.08 }, anfibio: true },
     explorador: { n: 'El Cangrejo entra al agua como si nada.', x: { hp: 1.1, speed: 0.95 }, anfibio: true },
     nave: { x: { speed: 1.05, hp: 1.03 } }, avion: { x: { hp: 1.05 } },
-    gente: { n: 'La Infantería de Marina corre con el agua por la cintura como los demás en tierra.', agua: 1.6, paso: 1.02, reaccion: 0.9, aguante: 0.98 },
+    gente: { n: 'La Infantería de Marina corre con el agua por la cintura como los demás en tierra.', agua: 1.6, paso: 1.02, reaccion: 0.9, aguante: 0.96 },
   },
   NAS: {
     tanque: { n: 'El Rumi Ñahui trepa sin perder velocidad y su tiro llega casi recto. Poca chapa: conviene pelear de lejos.', x: { hp: 0.88, speed: 1.12, accel: 1.15 }, canon: { vel: 1.3, dano: 1.1, cd: 0.94 }, trepa: true },
@@ -59,7 +59,7 @@ export const UNIDADES = {
     tanque: { n: 'El Kifaru sale barato y se arregla en el campo: vuelve pronto y las averías le duran la mitad. Embiste.', x: { hp: 0.95, respawn: 0.72, accel: 1.1, speed: 1.05 }, taller: 0.5, embiste: 26 },
     explorador: { n: 'El Duma es lo más rápido que hay sobre ruedas. Se rompe fácil y enseguida hay otro.', x: { hp: 0.84, speed: 1.22, accel: 1.3, respawn: 0.7 } },
     nave: { x: { hp: 0.92, respawn: 0.8 } }, avion: { x: { hp: 0.94, respawn: 0.8 } }, mg: { arma: { calor: 0.85 } },
-    gente: { n: 'Las milicias saben cazar blindados: su antitanque recarga antes y apunta mejor.', cohete: { cd: 0.78, pulso: 0.7, dano: 1.05 }, aguante: 0.94, vuelve: 0.92 },
+    gente: { n: 'Las milicias saben cazar blindados: su antitanque recarga antes y apunta mejor.', cohete: { cd: 0.78, pulso: 0.7, dano: 1.05 }, aguante: 0.92, vuelve: 0.92 },
   },
   NRE: {
     tanque: { n: 'El Legionario lleva faldones de escudo: de costado aguanta casi como de frente, y cuesta cortarle la oruga. Es lento.', x: { speed: 0.9, accel: 0.9, turret: 0.95 }, canon: { cd: 1.06 }, coraza: { costado: 0.82, torreC: 0.86 }, faldon: 0.35 },
@@ -77,7 +77,7 @@ export const UNIDADES = {
     tanque: { n: 'El Yunque es fierro puro: pega más fuerte que ninguno y la torre, a palanca, no se traba nunca. Lento para todo lo demás.', x: { hp: 1.1, speed: 0.82, accel: 0.8, turret: 0.85 }, canon: { dano: 1.18, onda: 1.1, cd: 1.2 }, palancas: true },
     explorador: { n: 'El Carbonero es un camión de reparto con chapa: lleva gente y aguanta.', x: { hp: 1.22, speed: 0.88, accel: 0.9 } },
     nave: { x: { hp: 1.06, speed: 0.94 } }, avion: { x: { speed: 0.92, dobla: 1.18, hp: 1.1 } }, mg: { arma: { calor: 0.75 } },
-    gente: { n: 'El Ejército Obrero no se apura ni se asusta: aguanta el fuego sin agacharse.', temple: 0.55, aguante: 0.93, paso: 0.99, cuerpo: 1.2 },
+    gente: { n: 'El Ejército Obrero no se apura ni se asusta: aguanta el fuego sin agacharse.', temple: 0.55, aguante: 0.945, paso: 0.99, cuerpo: 1.2 },
   },
   /* ---- tierras libres: chatarra, ingenio y poca plata */
   ZAN: {

@@ -74,7 +74,7 @@ export const ARMAS = {
   ZJP: {
     n: 'Primer corte', d: 'El primer tiro después de una pausa sale derecho y pega mucho más. Los que siguen, un poco menos. Desenfunda enseguida.',
     c: 'El Shogunato pelea de un solo golpe: el primer tiro es el que mata. Si lo aguantaste, es tu turno.',
-    x: { damage: 0.93, drawTime: 0.65, adsTime: 0.92 }, corte: { espera: 0.85, k: 1.5, lento: 1.2 }, luz: [1, 0.2, 0.32],
+    x: { damage: 0.93, drawTime: 0.65, adsTime: 0.92 }, corte: { espera: 0.85, k: 1.45, lento: 1.18 }, luz: [1, 0.2, 0.32],
     tono: { crackF: 1.35, crackQ: 1.6, crackDecay: 0.75, bodyDecay: 0.85, tailDecay: 0.85, mechLevel: 1.5, mechPartials: 1.6 },
   },
   ZAL: {
