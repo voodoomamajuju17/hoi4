@@ -30,3 +30,7 @@ CÓMO SE LEE (4):
 - Por eso, los campos con agua son COSTAS: tierra con mar, donde los barcos ayudan, desembarcan y tiran. En la partida suelta la marina se hace en el Astillero, como cualquier tropa.
 - DECIDIDO también (propuesta contestada «dale, va con esa regla»): si una flota pierde llevando un ejército a bordo, se hunde la misma parte del ejército que de la flota. No es a todo o nada.
 - DECIDIDO, para la guerra: «dale, que al ganar se recupere una parte». Al ganar una batalla, además de lo traído que sobrevivió, vuelve una parte de lo traído que cayó. Cuánta, la define el plan con lo medido (entre 0 y 12 % de lo traído sigue vivo a los 15:00).
+(5) Del mismo día, cerrando el plan de la guerra (plan/GUERRA.md), contestó «Si a las 3 cuestiones»:
+- Si cae tu capital, se termina la guerra.
+- Una guerra es contra un solo rival, unas tres horas de batallas; la de varias capitales, después.
+- La bestia se queda en la batalla y no viaja por el mapa.

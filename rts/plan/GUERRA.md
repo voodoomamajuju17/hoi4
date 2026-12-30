@@ -320,10 +320,12 @@ Cada etapa se juega y se mide antes de la que sigue:
 
 ---
 
-# 8. Qué queda abierto
+# 8. Lo que estaba abierto, ya decidido
 
-**1. Si cae tu capital, ¿se termina la guerra?** **Recomiendo que sí.** Te obliga a dejar algo en casa, y nunca es de sorpresa: esa batalla se puede jugar siempre. A la computadora puesta en tu lugar le pasa en 32 de cada 100 guerras, y si siempre deja un ejército en casa, en ninguna de 200, pero gana menos: 34 y no 50 `[G]`. La otra es seguir con otra capital: más larga y más blanda.
+Quien hace el juego contestó que sí a las tres:
 
-**2. ¿Una guerra es un rival?** Son unas 7 batallas para jugar: unas tres horas de batallas `[7 por 26 minutos]`, en varios días. **Recomiendo que sí, y para empezar sólo eso.** La guerra larga, de tres capitales, se agrega después sin tocar ninguna regla.
+**1. Si cae tu capital, se termina la guerra.** Te obliga a dejar algo en casa, y nunca es de sorpresa: esa batalla se puede jugar siempre.
 
-**3. La bestia, ¿se queda en la batalla?** **Recomiendo que sí**: la fabricás ahí, como hoy, y no vuelve. La otra es que haya una sola en el mapa, como un tercer ejército que no lleva a nadie. Es más vistoso, y obliga a emparejar de nuevo todas las batallas donde aparezca.
+**2. Una guerra es contra un solo rival**: unas 7 batallas para jugar, unas tres horas `[7 por 26 minutos]`, en varios días. La guerra larga, de tres capitales, se agrega después.
+
+**3. La bestia se queda en la batalla**: se fabrica ahí, como hoy, y no viaja por el mapa ni vuelve.
