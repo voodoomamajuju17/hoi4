@@ -361,7 +361,7 @@ export class WeaponSystem {
   /** Pasa al otro tipo de munición: descarga lo que haya y recarga. Devuelve el nuevo tipo, o null si no se puede. */
   cambiaMuni() {
     const s = this.state, L = s?.def.muni;
-    if (!L || this.reloading || this.switching) return null;
+    if (!L || L.length < 2 || this.reloading || this.switching) return null;
     s.muni = ((s.muni ?? 0) + 1) % L.length;
     s.reserve += s.mag + (s.chambered ? 1 : 0); s.mag = 0; s.chambered = false;
     if (s.reserve > 0) this.reload();
@@ -380,7 +380,7 @@ export class WeaponSystem {
   reload() {
     const s = this.state;
     if (!s || s.def.especial || this.reloading || this.switching) return false;
-    if (s.mag >= s.def.magSize || s.reserve <= 0) return false;
+    if (s.mag >= s.def.magSize || s.reserve <= 0 || (s.def.launch && s.chambered)) return false;
     this.viewmodel.stopClip();
     const empty = s.mag === 0 && !s.chambered;
     this.viewmodel.play(empty ? 'reloadEmpty' : 'reloadTac');
@@ -717,7 +717,7 @@ export class WeaponSystem {
     // ---- input -----------------------------------------------------------
     if (live) {
       if (input.actionPressed('reload')) this.reload();
-      if (input.pressed('KeyB') && !this.llevaCarga) this.cycleFireMode();
+      if (input.pressed('KeyB') && !this.llevaCarga && s.def.modes.length > 1) { const m = this.cycleFireMode(); this.ctx.events.emit('war:note', { text: { auto: 'Tiro automático', burst: 'Ráfagas cortas', semi: 'Tiro a tiro' }[m] ?? m }); }
       if (input.pressed('KeyI')) this.inspect();
       if (input.pressed('Digit1')) this.setWeapon(this.loadout[0]);
       if (input.pressed('Digit2')) this.setWeapon(this.loadout[1]);

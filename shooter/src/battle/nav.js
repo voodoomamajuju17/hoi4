@@ -148,7 +148,10 @@ export class NavMap {
     }
   }
   /** Calcula (o recalcula) el camino hacia un punto cualquiera. */
-  campo(key, x, z) { this._reach = this._rw; return (this.fields[key] = this._flood(this.walk, this.n, 1, x, z, this.cost)); }
+  campo(key, x, z) {
+    if (this._rv) { this._reach = this._rv; this.vfields[key] = this._flood(this.vwalk, this.vn, 3, x, z, this._vc); }
+    this._reach = this._rw; return (this.fields[key] = this._flood(this.walk, this.n, 1, x, z, this.cost));
+  }
 
   /** Camino hacia un punto que se mueve, calculado solo hasta donde están los que lo van a usar. Devuelve cuántas celdas recorrió. */
   campoHasta(key, x, z, quienes, margen = 16, vehiculo = false) {

@@ -185,7 +185,7 @@ export const BESTIARIO = {
     const E = this.bestias?.[t]; if (!E || E.fase === 'espera') return null; const F = E.F;
     if (E.fase === 'viene') return { n: F.n, k: 1, llega: Math.ceil(E.falta) };
     if (E.fase === 'cayo') return this.time - E.cayoT < 6 ? { n: F.n, k: 0, cayo: true } : null;
-    const k = E.v ? E.v.hp / E.v.def.hp : E.sq ? (E.vidas + E.sq.members.reduce((a, b) => a + (b.alive ? b.hp / 100 : 0), 0)) / (F.vidas + F.gente) : E.salvas / 4;
+    const k = E.v ? E.v.hp / E.v.def.hp : E.sq ? (E.vidas + E.sq.members.reduce((a, b) => a + (b.alive ? b.hp / 100 : 0), 0)) / (F.vidas + F.gente) : E.salvas / 8;
     return { n: F.n, k: clamp01(k), carga: F.fuego ? clamp01(E.carga / F.fuego.cada) : null, lista: E.lista, salvas: E.v || E.sq ? null : E.salvas };
   },
 
@@ -219,17 +219,17 @@ export const BESTIARIO = {
     if (F.fuego) return this._bestiaCarga(E, dt);
     if (F.def.fly) return this._pasada(E, dt);
     // sin nadie al volante: que suba el que ande cerca, y si no, uno de los que vuelven
-    if (v.driver || (v.solo ?? 0) < 0) { E.sinT = 0; if (!v.driver) v.solo = Math.min(0, v.solo + dt); return; }
+    if (v.driver || (v.solo ?? 0) < 0) { E.sinT = 0; return; }
     if ((E.sinT += dt) < 4) return; E.sinT = 1.5;
     if (this.soldiers.some((s) => s.subeA === v && s.alive)) return;
-    let b = null, bd = 45; for (const s of this.soldiers) { if (!s.isBot || !s.alive || s.team !== E.t || s.vehicle || s.unico || s.squad.mia) continue; const d = Math.hypot(s.pos.x - v.pos.x, s.pos.z - v.pos.z); if (d < bd) { bd = d; b = s; } }
+    let b = null, bd = 45; for (const s of this.soldiers) { if (!s.isBot || !s.alive || s.team !== E.t || s.vehicle || s.unico || s.caudillo || s.squad.mia) continue; const d = Math.hypot(s.pos.x - v.pos.x, s.pos.z - v.pos.z); if (d < bd) { bd = d; b = s; } }
     if (b) { b.subeA = v; b.subeFin = this.time + 12; } else this._tripula(v, 1);
   },
 
   /** Sube bots a un vehículo recién llegado: primero los que esperan para volver, después los que están lejos de la pelea. */
   _tripula(v, n) {
-    const L = this.soldiers.filter((s) => s.isBot && s.team === v.bando && !s.unico && !s.squad.mia && !s.caido && (!s.alive || (!s.vehicle && !(s.target && s.lostT < 2)))).sort((a, b) => a.alive - b.alive); let k = 0;
-    for (const b of L) { if (k >= n) break; const i = k ? v.vacante(true) : v.driver ? -1 : 0; if (i < 0) break; if (b.alive) { b.pos.copy(v.pos); b.tarea = b.auxilia = null; } else b.spawn(v.pos.x, v.pos.z, v.yaw); if (this.enterVehicle(b, v, i)) k++; }
+    const L = this.soldiers.filter((s) => s.isBot && s.team === v.bando && !s.unico && !s.caudillo && !s.squad.mia && !s.caido && (!s.alive || (!s.vehicle && !(s.target && s.lostT < 2)))).sort((a, b) => a.alive - b.alive); let k = 0;
+    for (const b of L) { if (k >= n) break; const i = k ? v.vacante(true) : v.driver ? -1 : 0; if (i < 0) break; if (b.alive) { b.pos.copy(v.pos); b.tarea = b.auxilia = null; } else { this._cauReemplazo(b); b.spawn(v.pos.x, v.pos.z, v.yaw); } if (this.enterVehicle(b, v, i)) k++; }
     return k;
   },
 

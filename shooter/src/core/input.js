@@ -13,7 +13,7 @@ export const ACTIONS = {
   right: ['KeyD', 'ArrowRight'],
   jump: ['Space'],
   crouch: ['KeyC'],
-  prone: ['KeyZ'],
+  prone: [],                 // la Z es de las órdenes al escuadrón
   sprint: ['ShiftLeft'],
   reload: ['KeyR'],
   use: [],
@@ -105,7 +105,8 @@ export class Input {
     if (!this.enabled || this.sordo) return;                 // el mapa de mando se queda con las teclas
     if (e.repeat) return;
     if (e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName)) return;
-    if (!e.ctrlKey || e.code !== 'KeyR') e.preventDefault();
+    // en los menús el teclado es del navegador (Tab, Enter, espacio); las teclas F, siempre
+    if (!this.frozen && !/^F\d/.test(e.code) && (!e.ctrlKey || e.code !== 'KeyR')) e.preventDefault();
     this._pendingDown.add(e.code);
   }
 

@@ -130,7 +130,7 @@ export const MANDO = {
       }
       this._mandos.push(M);
     }
-    for (const g of otros) { const w = g.sq ?? g.v; w.mando = M; if (g.sq) { g.sq.until = 0; g.sq.blanco = tipo === 'ataca' ? o.blanco : null; for (const m of g.sq.members) { m.cub = m.quiere = null; m.puestoT = Math.max(m.puestoT ?? 0, this.time + 4); m.wander.t = 0; m.cubT = this.time + 0.6; } } }
+    for (const g of otros) { const w = g.sq ?? g.v; w.mando = M; if (g.sq) { g.sq.until = 0; if (!g.sq.mia) this.assignGoal(g.sq); g.sq.blanco = tipo === 'ataca' ? o.blanco : null; for (const m of g.sq.members) { m.cub = m.quiere = null; m.puestoT = Math.max(m.puestoT ?? 0, this.time + 4); m.wander.t = 0; m.cubT = this.time + 0.6; } } }
     if (M && tipo !== 'punto') this._campoMando(M);
     if (!mio) this._contesta(tipo === 'punto' && o.f.owner === this.me.team ? 'defiende' : tipo, tipo === 'punto' ? o.f.name : tipo === 'ataca' ? o.blanco.name : '', otros.map((g) => g.sq?.members.find((m) => m.alive) ?? g.v?.driver).find((s) => s?.isBot) ?? null);
     return gs.length;
@@ -146,7 +146,7 @@ export const MANDO = {
   _dotacion(dt) {
     if ((this._dotT = (this._dotT ?? 0) - dt) > 0 || this.over || this.sab) return; this._dotT = 1.1;
     for (const v of this.vehicles) {
-      if ((v.kind !== 'tanque' && !v.def.avion) || !v.alive || v.driver || v.sola || v.fuera || v.hp < v.def.hp * 0.2 || v.age < (this.esc && v.team === this.me.team ? 14 : 2) || !this._enTierra(v)) continue;
+      if ((v.kind !== 'tanque' && !v.def.avion) || !v.alive || v.driver || v.sola || v.fuera || v.hp < v.def.hp * 0.2 || (v.solo ?? 0) < 0 || v.age < (this.esc && v.team === this.me.team ? 14 : 2) || !this._enTierra(v)) continue;
       if (this.soldiers.some((s) => s.subeA === v && s.alive)) continue; let b = null, bd = 60;
       for (const s of this.soldiers) { if (!s.isBot || !s.alive || s.team !== v.team || s.vehicle || s.unico || s.caudillo || s.tarea || s.subeA || (s.squad.mia && s.squad.orden.tipo !== 'libre') || (s.target && s.lostT < 1)) continue; const d = dist(s.pos, v.pos); if (d < bd) { bd = d; b = s; } }
       if (b) { b.subeA = v; b.subeFin = this.time + 16; }
@@ -160,7 +160,7 @@ export const MANDO = {
       if (M.tipo === 'ataca' && !M.blanco.alive) { for (const x of [...S, ...V]) { x.mando = null; if (x.members) { x.blanco = null; x.goal = null; x.until = 0; } } borra(M); this.ctx.events.emit('war:note', { text: 'Blanco destruido', who: M.blanco.name }); return false; }
       if (!S.length && !V.length) { borra(M); return false; }
       // al que está vacío y tiene una orden, se le sube el que ande más cerca sin nada que hacer
-      for (const v of V) if (v.alive && !v.driver && !v.def.avion && this._enTierra(v)) { let b = null, bd = 50; for (const s of this.soldiers) { if (!s.isBot || !s.alive || s.team !== v.team || s.vehicle || s.squad.mia || s.subeA || (s.target && s.lostT < 1)) continue; const d = dist(s.pos, v.pos); if (d < bd) { bd = d; b = s; } } if (b && !this.soldiers.some((s) => s.subeA === v && s.alive)) { b.subeA = v; b.subeFin = this.time + 16; } }
+      for (const v of V) if (v.alive && !v.driver && !v.def.avion && this._enTierra(v)) { let b = null, bd = 50; for (const s of this.soldiers) { if (!s.isBot || !s.alive || s.team !== v.team || s.vehicle || s.caudillo || s.squad.mia || s.subeA || (s.target && s.lostT < 1)) continue; const d = dist(s.pos, v.pos); if (d < bd) { bd = d; b = s; } } if (b && !this.soldiers.some((s) => s.subeA === v && s.alive)) { b.subeA = v; b.subeFin = this.time + 16; } }
       if (M.tipo === 'punto') return true;
       const O = this.flagById[M.campo];
       if (M.tipo === 'ataca') { const b = M.blanco, ve = b.spotted > this.time || this.soldiers.some((s) => s.isBot && s.target === b && s.visible); if (ve) { O.x = b.pos.x; O.z = b.pos.z; O.y = this.world.floor(b.pos.x, b.pos.z); } }

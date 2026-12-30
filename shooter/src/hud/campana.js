@@ -34,7 +34,7 @@ const curva = (L) => { const P = L.map(([a, b]) => [px(a), py(b)]), m = (a, b) =
 const CAJA = '<svg class="rc r0" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM12 9.200l5.400-2.400L12 4.500 6.600 6.800zM5 8.800v7l6 2.700v-7zM19 8.800l-6 2.700v7l6-2.700z" fill-rule="evenodd"/></svg>';
 
 export const HUDCAMP = {
-  _campInicio() { const V = guarda.lee('camp'); this.C = V && masGente(migrar(V)); if (V && V !== this.C) { guarda.pone('camp', this.C); guarda.pone('camp0', null); } this.modo = guarda.lee('modo') ?? (V ? 'camp' : 'mundo'); this.enCamp = false; },
+  _campInicio() { const V = guarda.lee('camp'); let M = null; try { M = V && migrar(V); } catch { /* guardado roto: se empieza de nuevo */ } this.C = M ? masGente(M) : null; if (V && V !== this.C) { guarda.pone('camp', this.C); guarda.pone('camp0', null); } this.modo = guarda.lee('modo') ?? (V ? 'camp' : 'mundo'); this.enCamp = false; },
   _campGuarda() { guarda.pone('camp', this.C); },
 
   _campDom() {
@@ -43,7 +43,7 @@ export const HUDCAMP = {
       <aside class="hoja"><div class="cu"></div><div class="row pie"><button class="btn alt" id="cDel" title="La resuelven los oficiales y ves el parte">Delegar</button><button class="btn" id="cGo"></button></div></aside></div></section>`;
   },
   _campEventos() {
-    this.$('cMenu').onclick = () => this.show('menu'); this.$('cGo').onclick = () => this._campSale(); this.$('cDel').onclick = () => { this._res = delegar(this.C, this.sitio); this._campGuarda(); this._campVe(); };
+    this.$('cMenu').onclick = () => this.show('menu'); this.$('cGo').onclick = () => this._campSale(); this.$('cDel').onclick = () => { guarda.pone('camp0', this.C); this._res = delegar(this.C, this.sitio); this._campGuarda(); this._campVe(); };
   },
 
   /* ------------------------------------------------------------- menú */
@@ -60,7 +60,7 @@ export const HUDCAMP = {
     guarda.pone('modo', m); this._seguro = false; this.$('nueva').textContent = m === 'mundo' ? 'Guerra nueva' : 'Campaña nueva'; this._menuSync(); },
   _campNueva() {
     if (this.C && !this.C.fin && !this._seguro) { this._seguro = true; this.$('nueva').textContent = 'Se borra la actual. ¿Seguro?'; return; }
-    this._seguro = false; this.C = null; guarda.pone('camp', null); guarda.pone('camp0', null); this.$('nueva').textContent = 'Campaña nueva'; this._menuSync();
+    this._seguro = false; this.C = this._res = this.sitio = null; guarda.pone('camp', null); guarda.pone('camp0', null); this.$('nueva').textContent = 'Campaña nueva'; this._menuSync();
   },
   _campEntra() { const S = this.sel; if (!this.C) { this.C = nueva(this._miBando(), S.skill, S.size); this._campGuarda(); } this.show('camp'); },
 
@@ -144,7 +144,7 @@ export const HUDCAMP = {
   _campSale() {
     const C = this.C;
     if (this._res) { this._res = null; this.sitio = null; this._campVe(); return; }
-    if (C.fin) { if (C.fin.gana) { this.C = null; guarda.pone('camp', null); this.war.paused = false; this.show('menu'); } else { this.C = migrar(guarda.lee('camp0')); this._campGuarda(); this._campVe(); } return; }
+    if (C.fin) { if (C.fin.gana) { this.C = null; guarda.pone('camp', null); guarda.pone('camp0', null); this.war.paused = false; this.show('menu'); } else { this.C = migrar(guarda.lee('camp0')); this._campGuarda(); this._campVe(); } return; }
     if (!operaciones(C)[this.sitio]) { this._res = resultado(C, null, null); this._campGuarda(); this._campVe(); return; }
     const k = this.sitio, { K } = condiciones(C, k); guarda.pone('camp0', C); this.enCamp = k;
     this._arranca({ map: k, team: C.team, skill: C.skill, size: C.size, cond: K }, `${OPS[K.op]}${k === 'fortaleza' ? '' : ' ' + FRENTES[k].corto}`);

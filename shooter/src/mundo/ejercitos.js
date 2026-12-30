@@ -43,10 +43,10 @@ export function alcance(G, id, n = G.A[id].p) {
   const A = G.A[id], d = { [A.k]: 0 }, Q = [A.k]; while (Q.length) { const k = Q.shift(); if (d[k] >= n) continue; for (const [x, mar] of vecinos(k)) if (G.T[x].d === A.t && d[x] == null && (!mar || cruza(G, k, A.E, A.t))) { d[x] = d[k] + 1; Q.push(x); } } delete d[A.k]; return d;
 }
 /** ¿Entran los dos ejércitos en uno? */
-const juntos = (A, B) => cuantas(A.E) + cuantas(B.E) <= PLAZAS && Object.keys(UNIDADES).every((u) => A.E[u] + B.E[u] <= UNIDADES[u].max);
+const juntos = (A, B) => { const E = tropa(A.E); if (!DATO[B.k].costa) E.flo = 0; return cuantas(E) + cuantas(B.E) <= PLAZAS && Object.keys(UNIDADES).every((u) => E[u] + B.E[u] <= UNIDADES[u].max); };
 /** Por qué un ejército no puede marchar a un territorio propio; null si puede. */
 export function trabaMarcha(G, id, b) {
-  const A = G.A[id], no = trabaSalir(G, id); if (no) return no; if (G.T[b].d !== A.t) return 'Ese territorio no es tuyo'; if (alcance(G, id)[b] == null) return 'No llega este turno'; const O = ejEn(G, b); return O && !juntos(A, O) ? 'Ya hay un ejército y no entran los dos' : null;
+  const A = G.A[id], no = trabaSalir(G, id); if (no) return no; if (G.T[b].d !== A.t) return 'Ese territorio no es tuyo'; if (alcance(G, id)[b] == null) return 'No llega este turno'; if (!DATO[b].costa && cuantas(A.E) === A.E.flo) return 'La flota no puede ir tierra adentro'; const O = ejEn(G, b); return O && !juntos(A, O) ? 'Ya hay un ejército y no entran los dos' : null;
 }
 export const nombreEj = (A) => `${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][A.num - 1] ?? A.num} Ejército`;
 
@@ -67,7 +67,7 @@ export function amarra(G, id, b) { const A = G.A[id]; if (A.E.flo && !DATO[b].co
 
 export function marchar(G, id, b, t = G.yo) {
   const A = G.A[id]; if (!A || A.t !== t || trabaMarcha(G, id, b)) return false; if (t === G.yo) { if (G.ordenes < 1) return false; G.ordenes--; }
-  A.p -= alcance(G, id)[b]; amarra(G, id, b); const O = ejEn(G, b); if (!O) { pone(G, id, b); return true; }
+  A.p -= alcance(G, id)[b]; delete A.r; amarra(G, id, b); const O = ejEn(G, b); if (!O) { pone(G, id, b); return true; }
   const a = A.k, g = G.T[a].g; for (const u in UNIDADES) O.E[u] += A.E[u]; O.p = Math.min(O.p, A.p); borra(G, id); if (g && !G.T[b].g) { delete G.T[a].g; G.T[b].g = g; G.gen[g].k = b; } return true;
 }
 /** Pasar una unidad de la guarnición al ejército (a = 'e') o al revés (a = 'g'). No gasta órdenes. */

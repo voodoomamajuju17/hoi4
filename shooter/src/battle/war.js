@@ -163,12 +163,14 @@ export class WarSystem {
       const B = M.bases[t], s = Math.sin(B.yaw), c = Math.cos(B.yaw);
       const at = (lx, lz) => [B.x + lx * c + lz * s, B.z - lx * s + lz * c, B.yaw];
       const list = M.interior ? [] : J ? this._ejerVehiculos(t, at) : !CON_NAVE.has(M.id) ? [['tanque', -8, -8], ['explorador', 0, -8], ['explorador', 8, -8]] : [['tanque', -8, -8], ['explorador', 8, -8], ['nave', 0, 19]];
-      if (!J && M.tanques && size >= 12) list.push(['tanque', 0, -8]);
+      // un lugar parejo de la base donde no haya otro vehículo
+      const hueco = () => { const N = this.world.nav; return [[0, -8], [-16, -8], [16, -8], [-8, -17], [8, -17], [0, -17], [-16, 2], [16, 2]].find(([a, b]) => !list.some((q) => Math.hypot(q[1] - a, q[2] - b) < 7) && [[0, 0], [2, 3.5], [-2, 3.5], [2, -3.5], [-2, -3.5]].every(([dx, dz]) => { const p = at(a + dx, b + dz); return !N.blocked(p[0], p[1]); })); };
+      if (!J && M.tanques && size >= 12) { const l = hueco(); if (l) list.push(['tanque', ...l]); }
       const Kv = K?.veh?.[t];
       if (Kv && list.length) {
         if (!Kv.nave) list.splice(0, list.length, ...list.filter((x) => x[0] !== 'nave'));
         if (Kv.tanque < 0) list.splice(list.findIndex((x) => x[0] === 'tanque'), 1);
-        if (Kv.tanque > 0) { const N = this.world.nav, libre = [[0, -8], [-16, -8], [16, -8], [-8, -17], [8, -17], [0, -17], [-16, 2], [16, 2]].find(([a, b]) => !list.some((q) => Math.hypot(q[1] - a, q[2] - b) < 7) && [[0, 0], [2, 3.5], [-2, 3.5], [2, -3.5], [-2, -3.5]].every(([dx, dz]) => { const p = at(a + dx, b + dz); return !N.blocked(p[0], p[1]); })); if (libre) list.push(['tanque', ...libre]); }
+        if (Kv.tanque > 0) { const l = hueco(); if (l) list.push(['tanque', ...l]); }
       }
       for (const [k, lx, lz, cola] of list) { const v = new Vehicle(this, t, k, at(lx, lz)); if (cola) v.enCola(); this.vehicles.push(v); }
       const R = this.world.pistas?.[t];
@@ -335,8 +337,8 @@ export class WarSystem {
     // o completa la dotación de uno que ya salió
     const m = this.vehicles.find((q) => q.team === b.team && q.alive && q.driver && q.hp > q.def.hp * 0.6 && q.vacante(true) > 0 && this.rnd() < (q.driver.isPlayer ? 0.6 : 0.16));
     if (m && suelto) { b.spawn(m.pos.x, m.pos.z, m.yaw); this.enterVehicle(b, m, m.vacante(true)); return; }
-    if (!b.squad.goal) this.assignGoal(b.squad);
-    const G = this.flagById[b.squad.goal];
+    if (!this.flagById[b.squad.goal]) this.assignGoal(b.squad);
+    const G = this.flagById[b.squad.goal] ?? this.flags[0];
     let best = null, bd = Math.hypot(B.x - G.x, B.z - G.z) * 0.95;
     for (const f of this.flags) {
       if (f.owner !== b.team || f.count[other(b.team)] > 0) continue;

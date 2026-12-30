@@ -109,7 +109,7 @@ export const PIEZAS = {
   silenciador: { r: 'boca', n: 'Silenciador', d: 'Te oyen recién de cerca. Pierde algo de daño y alcance.', f: (d) => { d.suppressed = true; X(d, { damage: 0.93, muzzleVelocity: 0.88, dropoff: 0.88 }); d.recoil.pitch *= 0.95; } },
   compensador: { r: 'boca', n: 'Compensador', d: 'Sube menos y no se va para los costados. Desde la cadera, peor.', f: (d) => { d.recoil.pitch *= 0.85; d.recoil.yaw *= 0.6; X(d, { spreadHip: 1.12 }); } },
   canonlargo: { r: 'boca', n: 'Cañón largo', d: 'Más alcance y precisión. Más pesado de apuntar.', f: (d) => { X(d, { muzzleVelocity: 1.14, spreadAds: 0.8, adsTime: 1.1, maxRange: 1.15 }); d.dropoff += (1 - d.dropoff) * 0.3; } },
-  choque: { r: 'boca', n: 'Estrangulador', d: 'Cierra el abanico: rinde más lejos.', f: (d) => { d.cono *= 0.62; d.dropoff = 0.3; } },
+  choque: { r: 'boca', n: 'Estrangulador', d: 'Cierra el abanico: rinde más lejos.', f: (d) => { d.cono *= 0.62; d.dropoff = Math.max(d.dropoff, 0.3); } },
   ampliado: { r: 'cargador', n: 'Cargador ampliado', d: 'Un tercio más de tiros. Recarga más lento.', f: (d) => { d.magSize = Math.round(d.magSize * 1.34); X(d, { reloadTac: 1.14, reloadEmpty: 1.14, adsTime: 1.04 }); } },
   rapido: { r: 'cargador', n: 'Cargador rápido', d: 'Recarga un cuarto más rápido. Llevás menos munición.', f: (d) => { X(d, { reloadTac: 0.76, reloadEmpty: 0.78 }); d.reserve = Math.round(d.reserve * 0.8); } },
   vertical: { r: 'agarre', n: 'Empuñadura vertical', d: 'Menos retroceso.', f: (d) => { d.recoil.pitch *= 0.84; d.recoil.kickBack *= 0.86; } },

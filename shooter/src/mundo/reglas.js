@@ -106,8 +106,7 @@ export const dueño = (G, r) => { const L = REGIONES[r].L, t = G.T[L[0]].d; retu
 /** De qué tiene más una facción: lo que manda cuando comercia. */
 const sobra = (G, t) => { const r = [0, 0, 0]; for (const k of suyos(G, t)) { const D = DATO[k]; r[0] += D.i; r[1] += D.g; r[2] += D.c * 1.5; } return r.indexOf(Math.max(...r)); };
 export const socios = (G, t) => FACS.filter((x) => x !== t && pacto(G, t, x) && suyos(G, x).length);
-/** Lo que cuesta mantener la tropa: { r, n, gratis }. */
-/** Lo que cuesta la tropa por turno. La guarnición vive en su casa: cuesta la mitad. */
+/** Lo que cuesta mantener la tropa por turno: { r, n, ej, guar, gratis, lejos }. La guarnición vive en su casa: cuesta la mitad. */
 export function sosten(G, t = G.yo) {
   const r = [0, 0, 0]; let n = 0, g = 0; const va = (E, x) => { for (const u in SOSTEN) for (let i = 0; i < 3; i++) r[i] += x * E[u] * SOSTEN[u][i]; };
   for (const k of suyos(G, t)) { const E = G.T[k].E; g += cuantas(E); va(E, 0.5); } for (const id of ejercitos(G, t)) { n += cuantas(G.A[id].E); va(G.A[id].E, 1); }
@@ -222,7 +221,7 @@ export const nafta = (E, G, t, g = null) => { if (G && (tiene(G, t, 'punt') || (
 /** Sale un ataque: descuenta la tropa y la nafta y devuelve la batalla { por, contra, de, a, ej, E, D, mapa }, todavía sin pelear. */
 export function atacar(G, id, b, E, t = G.yo) {
   const X = G.A[id]; if (!X || X.t !== t || G.T[b].d === t || traba(G, id, b, E)) return null; if (t === G.yo) { if (G.ordenes < 1) return null; G.ordenes--; }
-  const a = X.k, A = tropa(E), contra = G.T[b].d, g = sale(G, a, t); G.F[t].r[2] -= nafta(A, G, t, g); for (const u in UNIDADES) X.E[u] -= A[u]; X.p = 0;
+  const a = X.k, A = tropa(E), contra = G.T[b].d, g = sale(G, a, t); G.F[t].r[2] -= nafta(A, G, t, g); for (const u in UNIDADES) X.E[u] -= A[u]; X.p = 0; delete X.r;
   const B = { por: t, contra, de: a, a: b, ej: id, E: { ...vacio(), ...A, ...(tiene(G, t, 'elit') ? { ref: ELITE } : {}), ...ALAS(t), ...(g ? { gen: ficha(G, g) } : {}) }, D: guardia(G, b), mapa: mapaDe(b, G) };
   if (contra === 'ZAL') { const u = ['tan', 'mot', 'avi'].find((q) => B.E[q]); if (u && cuantas(B.E) > 1) { B.E[u]--; B.roto = u; } }
   if (contra !== ANA) G.F[contra].enojo[t] = (G.F[contra].enojo[t] ?? 0) + 1; return B;
@@ -327,7 +326,7 @@ export function pedir(G, t, x, rnd = Math.random) { const Q = G.F[t]; if (G.orde
 export const MISIL = { cada: 6, rompe: 3, cuesta: [5, 0, 4] };
 export function trabaMisil(G, k, t = G.yo) { const X = G.F[t], d = G.T[k].d; if (!conEnclave(G, t, 'silos')) return 'Hacen falta los Silos de Minot'; if (d === t || pacto(G, t, d)) return 'Hay un pacto'; if ((X.misil ?? 0) > G.turno) return `Se está cargando: ${X.misil - G.turno === 1 ? 'falta un turno' : `faltan ${X.misil - G.turno} turnos`}`; return alcanza(G, t, MISIL.cuesta) ? (hayEn(G, k) ? null : 'No hay a qué tirarle') : 'No alcanzan los recursos'; }
 export function misil(G, k, t = G.yo) {
-  if (trabaMisil(G, k, t)) return null; const T = G.T[k], p = vacio(); paga(G, t, MISIL.cuesta); G.F[t].misil = G.turno + MISIL.cada; let n = MISIL.rompe; for (let v = 0; n > 0 && v < 30; v++) { const u = ['tan', 'art', 'inf', 'avi', 'mot', 'uni'][v % 6]; const A = ejEn(G, k); if (A?.E[u] > 0 && cuantas(A.E) > 1) { A.E[u]--; p[u]++; n--; } else if (T.E[u] > 0) { T.E[u]--; p[u]++; n--; } }
+  if (trabaMisil(G, k, t)) return null; const T = G.T[k], p = vacio(); paga(G, t, MISIL.cuesta); G.F[t].misil = G.turno + MISIL.cada; let n = MISIL.rompe; for (let v = 0; n > 0 && v < 30; v++) { const u = ['tan', 'art', 'inf', 'avi', 'mot', 'uni'][v % 6]; const A = ejEn(G, k); if (A?.E[u] > 0) { A.E[u]--; p[u]++; n--; if (!cuantas(A.E)) borra(G, T.a); } else if (T.E[u] > 0) { T.E[u]--; p[u]++; n--; } }
   if (T.E.bun) T.E.bun--; if (T.d !== ANA) G.F[T.d].enojo[t] = (G.F[T.d].enojo[t] ?? 0) + 2; anota(G, 'misil', { t, de: T.d, k }); return p;
 }
 /** Romperlo es gratis, pero por ocho turnos nadie firma con vos, y el traicionado no se olvida. */
@@ -357,7 +356,7 @@ function _final(G) {
   if (meta(G).hecho || vivas(G).length === 1) G.fin = { gana: true, por: 'objetivo' };
 }
 /** Cierra tu turno: empiezan a jugar los demás. Seguir con `sigue` hasta que devuelva 'turno' o 'fin'. */
-export function terminar(G, rnd = Math.random) { if (G.fase !== 'ordenes' || G.fin) return; if (G.suceso) decidir(G, SUCESOS[G.suceso.id].ops.length - 1, undefined, rnd); G.fase = 'rivales'; G.parte = []; G.golpes = 0; G.cola = FACS.filter((t) => t !== G.yo && suyos(G, t).length).map((t) => [rnd(), t]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); G.hizo = null; }
+export function terminar(G, rnd = Math.random) { if (G.fase !== 'ordenes' || G.fin) return; if (G.suceso) decidir(G, SUCESOS[G.suceso.id].ops.length - 1, undefined, rnd); for (const id of ejercitos(G, G.yo)) if (!cuantas(G.A[id].E)) borra(G, id); G.fase = 'rivales'; G.parte = []; G.golpes = 0; G.cola = FACS.filter((t) => t !== G.yo && suyos(G, t).length).map((t) => [rnd(), t]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); G.hizo = null; }
 /** Avanza a los rivales. Devuelve 'asalto' si alguien te ataca (la batalla está en G.asalto), 'turno' si te toca, o 'fin'. */
 export function sigue(G, rnd = Math.random) {
   while (!G.fin) {

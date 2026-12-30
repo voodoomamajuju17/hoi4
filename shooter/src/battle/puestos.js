@@ -83,7 +83,9 @@ export const CON_PUESTOS = {
 
   /** Si el que manejaba se fue, un bot de a bordo toma el volante. */
   _relevo(dt) {
-    if (this.driver || this.asientos.length < 2) { this.solo = 0; return; }
+    if (this.driver) { this.solo = 0; return; }
+    if (this.solo < 0) { this.solo = Math.min(0, this.solo + dt); return; }          // el jugador se bajó hace un ratito: todavía es suyo
+    if (this.asientos.length < 2) { this.solo = 0; return; }
     if ((this.solo = (this.solo ?? 0) + dt) < 0.9) return;
     const s = this.asientos.find((q) => q?.isBot); if (s) { this.saca(s); this.sienta(s, 0); this.solo = 0; }
   },

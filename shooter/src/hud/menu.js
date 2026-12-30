@@ -25,9 +25,9 @@ export const retrato = (t) => `arte/${t}.webp`;
 export const foto = (m) => `arte/${m}.webp`;
 
 const CONTROLES = [
-  ['A pie', [['W A S D', 'Moverse'], ['Shift', 'Correr'], ['C', 'Agacharse'], ['Espacio', 'Saltar'], ['Clic', 'Disparar'], ['Clic derecho', 'Apuntar con la mira'], ['R', 'Recargar'], ['1 2 o rueda', 'Cambiar de arma'], ['T', 'Cambiar de munición'], ['G', 'Granada o equipo'], ['H', 'Granada de humo'], ['Q', 'Habilidad de la clase'], ['F', 'Golpe cuerpo a cuerpo']]],
+  ['A pie', [['W A S D', 'Moverse'], ['Shift', 'Correr'], ['C', 'Agacharse'], ['Espacio', 'Saltar'], ['Clic', 'Disparar'], ['Clic derecho', 'Apuntar con la mira'], ['R', 'Recargar'], ['1 2 o rueda', 'Cambiar de arma'], ['T', 'Cambiar de munición'], ['B', 'Automático, ráfaga o tiro a tiro'], ['G', 'Granada o equipo'], ['H', 'Granada de humo'], ['Q', 'Habilidad de la clase'], ['F', 'Golpe cuerpo a cuerpo']]],
   ['Vehículos, aviones y armas fijas', [['E', 'Subir y bajar'], ['1 a 6', 'Cambiar de puesto'], ['T', 'Cambiar de munición'], ['V', 'Cambiar la cámara'], ['R', 'Avión: aterrizar solo y recargar']]],
-  ['Escuadrón y mando', [['Z', 'Orden según lo que mirás'], ['Z mantenida', 'Elegir la orden'], ['M', 'Mapa de mando: ejército y artillería'], ['N', 'Orden del general'], ['E mantenida', 'Levantar a un herido, armar o desarmar la carga'], ['B', 'Soltar la carga'], ['Tab', 'Marcador'], ['Esc', 'Pausa']]],
+  ['Escuadrón y mando', [['Z', 'Orden según lo que mirás'], ['Z mantenida', 'Elegir la orden'], ['M', 'Mapa de mando: ejército y artillería'], ['N', 'Orden del general'], ['E mantenida', 'Levantar a un herido, armar o desarmar la carga'], ['B con la carga', 'Soltarla'], ['Tab', 'Marcador'], ['Esc', 'Pausa']]],
 ];
 /** Lo que puede caer en un cajón en esta batalla. */
 const avisosCampo = (dos) => dos.flatMap((t) => [ESPECIAL[t] && `En un cajón puede bajar: ${ESPECIAL[t].n}. ${ESPECIAL[t].d}`, DRONES[t] && `Dron ${DRONES[t].n}. ${DRONES[t].d}`]).filter(Boolean);
@@ -157,7 +157,7 @@ export const HUDMENU = {
     const S = this.sel, J = this.ej, M = MAPS.find((m) => m.id === S.map), post = this._post(), ej = J.on && S.map !== 'fortaleza', d = post === 'defender' ? 'A' : post === 'atacar' ? 'B' : null;
     if (ej) { const [a, b] = this._ejerRef(d), n = [cuantas(J.A), cuantas(J.B)]; this.$('bArmar').innerHTML = `<span><b>${{ atacar: 'Atacás', defender: 'Defendés', encuentro: 'Encuentro' }[post]}, ${n[0]} contra ${n[1]}</b><small>${a} y ${b} refuerzos, ${pronostico(chance(J.A, J.B, S.map, d))}</small></span>`; }
     else this.$('bArmar').innerHTML = `<span><b>Sin límite</b><small>${J.bes !== false ? 'Con bestias' : 'Sin bestias'}</small></span>`;
-    this.$('resumen').innerHTML = this.modo === 'suelta' ? S.map === 'fortaleza' ? this._resumenFort() : this._esCap() ? this._resumenCap() : `<b>${M.name}</b>${M.blurb}` : this.modo === 'mundo' ? '<b>Guerra mundial</b>Sesenta territorios y diez facciones, por turnos. Cada ataque lo peleás vos o lo delegás. Se guarda sola.' : '<b>La guerra por Magallanes</b>Tres frentes y un ejército contado. Lo que perdés no vuelve. Se guarda sola.';
+    this.$('resumen').innerHTML = this.modo === 'suelta' ? S.map === 'fortaleza' ? this._resumenFort() : this._esCap() ? this._resumenCap() : `<b>${M.name}</b>${M.blurb}` : this.modo === 'mundo' ? '<b>Guerra mundial</b>Sesenta y cuatro territorios y diez facciones, por turnos. Cada ataque lo peleás vos o lo delegás. Se guarda sola.' : '<b>La guerra por Magallanes</b>Tres frentes y un ejército contado. Lo que perdés no vuelve. Se guarda sola.';
   },
 
   /* ------------------------------------------------- carga */

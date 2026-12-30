@@ -487,6 +487,7 @@ Cada facción manda a su manera: la Legión junta a todos y entra por un solo la
 | M | mapa de mando: órdenes a todas tus unidades |
 | N | la orden del general; las que se apuntan, mantener, mirar al suelo y soltar |
 | T | cambiar de munición, a pie o en un vehículo |
+| B | automático, ráfaga o tiro a tiro, en las armas que lo permiten |
 | 1 a 4 en un vehículo | cambiar de puesto |
 | E | subir o bajar de un vehículo, un avión o un arma fija; agarrar un cajón o un arma del piso |
 | V a pie; mantenida | cambiarle la tarea al dron; mandarlo a donde mirás |

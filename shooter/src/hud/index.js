@@ -114,11 +114,14 @@ export class HudSystem {
     ev.on('war:vehicle', ({ v, on }) => { if (!on) { this._tT = 0; this.$('tips').style.opacity = 0; return; } if (this.touch) return; this.$('tips').innerHTML = teclas(ayuda(v, W.me.asiento)); this.$('tips').style.opacity = 1; this._tT = 9; });
     document.addEventListener('pointerlockchange', () => {
       const locked = !!document.pointerLockElement;
-      if (locked) this._hadLock = true;
+      if (locked) { this._hadLock = true; this._lkN = 0; if (!this.touch) this.ctx.input.dragLook = false; }
       else if (this._hadLock && this.screen === 'play' && !this._noPause) this.pause(true);
       this._noPause = false;
     });
-    document.addEventListener('pointerlockerror', () => { this.ctx.input.dragLook = true; if (!this._dl) { this._dl = true; this.note({ text: 'El navegador no deja capturar el mouse: mirá arrastrando con un botón apretado' }); } });
+    document.addEventListener('pointerlockerror', () => {
+      // después de Escape, el navegador rechaza la captura por un segundo: se vuelve a pedir solo, y si no, con un clic
+      if (this._hadLock) { clearTimeout(this._lkT); this._lkT = setTimeout(() => { if (this.screen === 'play' && !this.ctx.input.pointerLocked && !(this._lkN++ > 2)) this.ctx.input.requestPointerLock(); }, 700); if (this._lkN === 3) this.note({ text: 'Hacé clic para volver a mirar' }); return; }
+      this.ctx.input.dragLook = true; if (!this._dl) { this._dl = true; this.note({ text: 'El navegador no deja capturar el mouse: mirá arrastrando con un botón apretado' }); } });
     addEventListener('keydown', (e) => {
       if (this.$('opc').classList.contains('on')) { if (e.code === 'Escape') this._abreOpc(false); return; }
       if (this.screen === 'mando') return this._mandoTecla(e);

@@ -137,9 +137,11 @@ export class AudioSystem {
     // Web Audio needs a user gesture. Arm every plausible one; the first to
     // land builds the graph. Capture mode never gestures, so shots render in
     // silence and stay byte-identical.
+    // La rueda y Escape no cuentan como gesto: se sigue probando hasta que suene.
+    let ya = false;
     const kick = () => {
-      this._disarmGesture();
-      this.start().catch(() => {});
+      if (!ya) { ya = true; this.start().catch(() => {}); } else if (this.actx?.state === 'suspended') this.actx.resume().catch(() => {});
+      if (this.failed || this.actx?.state === 'running') this._disarmGesture();
     };
     this._gestureHandler = kick;
     if (typeof addEventListener === 'function') {

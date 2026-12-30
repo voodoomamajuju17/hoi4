@@ -91,9 +91,9 @@ export const TOMA = {
       return;
     }
     // uno de los suyos pasa a ser el jefe; los otros del escuadrón, su guardia
-    const sq = this.squads.filter((q) => q.team === Q && !q.mia && !q.unico && !q.cau && q.members.some((m) => m.isBot)).pop() ?? { team: Q, members: this.soldiers.filter((s) => s.isBot && s.team === Q && !s.unico).slice(-5), until: 0 };
-    const L = [...sq.members.filter((m) => m.isBot), ...this.soldiers.filter((s) => s.isBot && s.team === Q && !s.unico && !s.squad.mia && s.squad !== sq)].slice(0, 1 + T.guardia), b = L[0];
-    for (const m of L) { m.vehicle && this.exitVehicle(m, true); m.caido = null; const a = this.rnd() * 6.28, r = m === b ? 0 : 3 + this.rnd() * 3; _q.x = x + Math.cos(a) * r; _q.z = z + Math.sin(a) * r; if (this.world.nav.blocked(_q.x, _q.z)) this.world.nav.libreCerca(S.A, _q.x, _q.z, 6, _q); m.spawn(_q.x, _q.z, T.yaw); m.jefe = m === b ? 'jefe' : 'guardia'; m.dura = m === b ? 0.16 : 0.62; m.tarea = m.auxilia = null; if (m !== b) { m._nom ??= m.name; m.name = 'Pretoriano ' + m._nom.split(' ').pop(); } }
+    const sq = this.squads.filter((q) => q.team === Q && !q.mia && !q.unico && !q.cau && q.members.some((m) => m.isBot)).pop() ?? { team: Q, members: this.soldiers.filter((s) => s.isBot && s.team === Q && !s.unico && !s.caudillo).slice(-5), until: 0 };
+    const L = [...sq.members.filter((m) => m.isBot), ...this.soldiers.filter((s) => s.isBot && s.team === Q && !s.unico && !s.caudillo && !s.squad.mia && s.squad !== sq)].slice(0, 1 + T.guardia), b = L[0];
+    for (const m of L) { m.vehicle && this.exitVehicle(m, true); m.caido = null; if (!m.alive) this._cauReemplazo(m); const a = this.rnd() * 6.28, r = m === b ? 0 : 3 + this.rnd() * 3; _q.x = x + Math.cos(a) * r; _q.z = z + Math.sin(a) * r; if (this.world.nav.blocked(_q.x, _q.z)) this.world.nav.libreCerca(S.A, _q.x, _q.z, 6, _q); m.spawn(_q.x, _q.z, T.yaw); m.jefe = m === b ? 'jefe' : 'guardia'; m.dura = m === b ? 0.16 : 0.62; m.tarea = m.auxilia = null; if (m !== b) { m._nom ??= m.name; m.name = 'Pretoriano ' + m._nom.split(' ').pop(); } }
     b._nom ??= b.name; b.name = T.nombre; b.vet = 3; sq.jefe = true; S.final.jefe = b; S.final.vida = 100; S.final.sq = sq;
   },
 
