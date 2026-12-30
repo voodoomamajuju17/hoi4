@@ -356,10 +356,10 @@ Los vehículos y la tropa de cada facción tienen lo suyo, sacado de las doctrin
 | Imperio | Yaguareté: se cura si no le pegan por seis segundos; recarga más lento | Ñandú: rápido y frágil | Se esconde mejor en el follaje y aguanta algo más |
 | Comuna | T-90 Comunal: tira más seguido con menos daño, y marca lo que tiene cerca | Centinela: marca a 60 metros | Apunta bien y casi no se agacha; tarda más en volver |
 | Unión | Dividendo: cada cara absorbe el primer golpe fuerte; tarda más en volver | Cobrador: ametralladora más pesada | Mejor equipo y recarga rápida; tarda más en volver |
-| Alta Mar | Rompeolas: cruza el agua; liviano | Cangrejo: cruza el agua | No pierde paso en el agua |
+| Alta Mar | Rompeolas: cruza el agua; liviano | Cangrejo: cruza el agua | No pierde paso en el agua y aguanta algo más |
 | Reino Celeste | Rumi Ñahui: sube sin perder velocidad, tiro casi recto; poca chapa | Chasqui: sube a fondo | Rápida, y más en subida |
 | Directorio | Represa: el frente más grueso; lento y blando de atrás | Compuerta: lenta y dura | Aguanta menos, vuelve antes y una de cada veinte bajas no gasta refuerzos |
-| Pueblos Africanos | Kifaru: vuelve pronto, se arregla en la mitad del tiempo y embiste | Duma: el más rápido, frágil, vuelve pronto | Antitanques que recargan antes y apuntan mejor |
+| Pueblos Africanos | Kifaru: vuelve pronto, se arregla en la mitad del tiempo y embiste | Duma: el más rápido, frágil, vuelve pronto | Aguanta más, vuelve antes, y sus antitanques recargan antes y apuntan mejor |
 | Roma | Legionario: costados duros y orugas protegidas; lento | Cursus: anda igual con una rueda rota | Aguanta más, camina más despacio, pega fuerte de cerca |
 | Shogunato | Kabuto: frente muy duro y arranque rápido; el motor es de papel | Kitsune: lo ven tarde | Rápida y de reflejos cortos |
 | Albión | Yunque: el que más pega, la torre no se traba; lento | Carbonero: duro | No se asusta y aguanta |
