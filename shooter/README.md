@@ -140,7 +140,7 @@ El Gliptodonte, el Centinela III, el Kiboko y el Mecha se manejan: están en la 
 
 ### Ejércitos
 
-Una batalla se puede jugar con ejércitos: hasta 8 unidades por bando, y lo que llevás es lo que aparece. En la batalla suelta se arman a mano o se elige una de las seis ya hechas; en la campaña son los que tenés.
+Una batalla se puede jugar con ejércitos: hasta 8 unidades por bando, y lo que llevás es lo que aparece. En la batalla suelta se arman a mano o se elige una de las seis ya hechas; en la campaña son los que tenés. El que defiende siempre arranca con algo construido en uno de sus puntos: por lo menos un puesto de mando con su ametralladora, y más en la guerra mundial si mejoró la base.
 
 | Unidad | Qué da en la batalla |
 | --- | --- |
