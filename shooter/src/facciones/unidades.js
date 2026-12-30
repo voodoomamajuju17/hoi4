@@ -47,7 +47,7 @@ export const UNIDADES = {
     tanque: { n: 'El Rumi Ñahui trepa sin perder velocidad y su tiro llega casi recto. Poca chapa: conviene pelear de lejos.', x: { hp: 0.88, speed: 1.12, accel: 1.15 }, canon: { vel: 1.3, dano: 1.1, cd: 0.94 }, trepa: true },
     explorador: { n: 'El Chasqui sube las cuestas a fondo.', x: { hp: 0.94, speed: 1.1, accel: 1.1 }, trepa: true },
     nave: { x: { speed: 1.1, accel: 1.15 } }, 
-    avion: { n: 'El Relámpago Illapa es el mejor caza del mundo: corre, dobla y aguanta más que cualquiera, y sus pilotos salen primero a limpiar el cielo.', x: { speed: 1.12, dobla: 1.26, hp: 1.35, respawn: 0.8 }, canon: { dano: 1.12 }, arma: { dano: 1.3 }, caza: 0.3 },
+    avion: { n: 'El Relámpago Illapa es el mejor caza del mundo: corre, dobla y aguanta más que cualquiera, y sus pilotos salen primero a limpiar el cielo.', x: { speed: 1.1, dobla: 1.2, hp: 1.3, respawn: 0.8 }, canon: { dano: 1.1 }, arma: { dano: 1.21 }, caza: 0.39 },
     gente: { n: 'La tropa de montaña no afloja en subida, y se mueve más rápido que ninguna.', trepa: 1.35, paso: 1.04, pulso: 0.97, aguante: 1.025 },
   },
   SHD: {
