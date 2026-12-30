@@ -10,6 +10,7 @@ npm install
 npm run dev      # servidor de desarrollo
 npm run build    # deja el juego listo en dist/ (index.html, game.js, style.css, modelos/, arte/)
 node tools/zip.mjs   # después de compilar: dist/Magallanes-2100.zip, que se juega sin servidor
+bash tools/pages.sh  # después de compilar: sube dist/ a la rama gh-pages, que sirve GitHub Pages
 ```
 
 `dist/` se puede subir a cualquier hosting estático. Hace falta un navegador con WebGL2 y conviene una placa de video dedicada.
