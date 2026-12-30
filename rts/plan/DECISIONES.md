@@ -22,3 +22,9 @@ CÓMO SE LEE (3):
 - ROMA (NRE), DECIDIDO, ya no se pregunta: artillería más fuerte, y su tropa sube de grado más rápido.
 - IMPERIO (EFE), DECIDIDO: lo mismo pero para tanques: tanques más fuertes (blindaje), y sus tanques suben de grado más rápido. 
 - EL AGUA Y LAS MARINAS SON FUNDAMENTALES, no «para más adelante»: va a haber mapas con agua, y las DIEZ tienen marina completa (a ninguna le falta nada), con ALTA MAR como la mejor en el agua. Entran ANTES de que las diez salgan al público. El diseño del agua lo está haciendo otro equipo (plan/AGUA.md): en FACCIONES.md alcanza con decir que las diez tienen Astillero y barcos, qué ventaja de números tiene Alta Mar en el agua, y que las demás tienen los de siempre; no diseñes los barcos.
+(4) Del mismo día, sobre la marina en el mapa del mundo: «Si, la marina manejala tipo Rome total war, se mueve por el mar y participa en batallas costeras si está presente o si es una invasión naval. Si 2 marinas se encuentran se resuelve en auto resolve».
+CÓMO SE LEE (4):
+- En el mapa del mundo las FLOTAS son piezas que se mueven por el mar, como los ejércitos por tierra, y pueden llevar un ejército embarcado.
+- Una flota ENTRA EN LA BATALLA cuando la región que se pelea es de costa y la flota está ahí al lado, o cuando el ataque es un DESEMBARCO: esos barcos están desde el arranque, del lado que corresponda (el que ataca y el que defiende).
+- DOS FLOTAS QUE SE ENCUENTRAN EN EL MAR SE RESUELVEN SOLAS, siempre: no hay batalla jugada en mar abierto. No diseñar mapas de puro mar.
+- Por eso, los campos con agua son COSTAS: tierra con mar, donde los barcos ayudan, desembarcan y tiran. En la partida suelta la marina se hace en el Astillero, como cualquier tropa.
