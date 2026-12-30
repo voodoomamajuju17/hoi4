@@ -37,8 +37,8 @@ export const F = {
   NRE: { mas: 8, aud: 0.58, leal: 0.6, gusta: { inf: 3.4, tan: 2, art: 1.6, mot: 1, avi: 1 }, don: ['Legiones', 'El ejército que gana atacando suma una unidad de infantería.'], obj: ['Mare Nostrum', ['mgb', 'nil', 'mes', 'kie'], 2, 2] },
   ZAL: { mas: -1, aud: 0.62, leal: 0.8, gusta: { inf: 3.6, flo: 1.4, art: 1.6, tan: 1.4, avi: 1 }, don: ['La Rotura', 'El que lo ataca pierde un vehículo antes de empezar.'], obj: ['Donde no se pone el sol', ['gal', 'his', 'esc', 'gro'], 3, 2] },
   ASC: { mas: 8, aud: 0.6, leal: 0.6, gusta: { tan: 3, mot: 1.6, inf: 2.4, art: 1.4, avi: 1 }, don: ['Línea de montaje', 'Motorizadas y blindados le cuestan 1 de industria menos.'], obj: ['El Plan', ['kie', 'mos', 'gal', 'dac'], 4] },
-  SHD: { mas: 8, aud: 0.66, leal: 0.7, gusta: { inf: 3.4, art: 2.4, tan: 1.8, mot: 1, avi: 0.8 }, don: ['Tres Caudales', 'Si le sobra de los tres recursos cuando cobra, recibe 2 más de industria y de gente, y 1 más de combustible.'], obj: ['Todo bajo el cielo', ['ich', 'gan', 'ind', 'per'], 2, 3] },
-  ZJP: { mas: -2, aud: 0.58, leal: 0.45, gusta: { tan: 2, flo: 1.6, inf: 2.6, avi: 1.4, art: 1 }, don: ['Giri', 'Las Casas le adelantan 3 de industria por turno. Si pierde un territorio, le cobran 6.'], obj: ['La marea de los astilleros', ['cor', 'fil', 'sib', 'can'], 4, 2] },
+  SHD: { mas: 7, aud: 0.66, leal: 0.7, gusta: { inf: 3.4, art: 2.4, tan: 1.8, mot: 1, avi: 0.8 }, don: ['Tres Caudales', 'Si le sobra de los tres recursos cuando cobra, recibe 2 más de industria y de gente, y 1 más de combustible.'], obj: ['Todo bajo el cielo', ['ich', 'gan', 'ind', 'per'], 2, 3] },
+  ZJP: { mas: -1, aud: 0.58, leal: 0.45, gusta: { tan: 2, flo: 1.6, inf: 2.6, avi: 1.4, art: 1 }, don: ['Giri', 'Las Casas le adelantan 3 de industria por turno. Si pierde un territorio, le cobran 6.'], obj: ['La marea de los astilleros', ['cor', 'fil', 'sib', 'can'], 4, 2] },
 };
 export const FACS = Object.keys(F);
 /** Cuántos ataques como mucho te caen en un mismo turno. */
