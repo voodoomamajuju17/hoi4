@@ -10,7 +10,7 @@ import { LADO, CELDA, T } from '../nucleo/datos.js';
  * Un dibujo por clase. El trigal son matas sueltas y se siega por franjas, desde el lado de la base. Las otras tres son un montón entero hecho de piezas,
  * repetido en cada lugar: cada pieza sabe con cuánto queda (`aU`: arriba de esto está entera, abajo de esto ya no está) y el sombreador la achica hasta su pie.
  * Así gastarse no mueve memoria: es un número por campo. El suelo de abajo (rastrojo, tierra removida, sal) lo pinta campo/suelo.js y es lo que queda.
- * La Huerta la dibuja vista/edificios.js, entera y con otra forma en cada facción. Acá se le pone encima lo ya cosechado: un manto de tierra removida que avanza de punta a punta con lo que se saca y se va de golpe cuando se resiembra. Lo alto (molinos, invernaderos, la gente) asoma por arriba.
+ * La Huerta la dibuja vista/edificios.js, entera y con otra forma en cada facción. Acá se le pone encima lo ya cosechado: un manto de tierra removida que avanza de punta a punta con lo que se saca y se va de golpe cuando se resiembra. Lo alto (molinos, invernaderos, la gente) asoma por arriba. La que con sus reglas no da comida no tiene surcos: lo que se gasta ahí lo dibuja la vista de su facción.
  */
 const M4 = new THREE.Matrix4(), CIZALLA = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), EU = new THREE.Euler(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3(), CO = new THREE.Color();
 const PAREJO = [1.25, 0, 0, 99], HONDO = 1.4, medidas = new WeakMap();
@@ -210,7 +210,7 @@ export class Campos {
   /** Lo cosechado de cada Huerta que se ve, en cuarenta escalones. */
   _huertas(ve) {
     const C = this.P?.campos ?? [], M = this.manto; let clave = 0, n = 0; const V = [];
-    for (let j = this.lista.length; j < C.length && n < HUERTAS; j++) { const c = C[j]; if (!(c.huerta >= 0) || this.P.tipo[c.huerta] !== T.huerta) continue; const k = c.seca ? 41 : Math.floor(40 * (1 - c.q / c.max) + 1e-6); if (k < 1 || !ve(c.x, c.z, 12)) continue; clave = (Math.imul(clave, 1009) + c.huerta * 64 + k) | 0; V.push([c, k]); n++; }
+    for (let j = this.lista.length; j < C.length && n < HUERTAS; j++) { const c = C[j]; if (!(c.huerta >= 0) || this.P.tipo[c.huerta] !== T.huerta || c.k !== 'c') continue; const k = c.seca ? 41 : Math.floor(40 * (1 - c.q / c.max) + 1e-6); if (k < 1 || !ve(c.x, c.z, 12)) continue; clave = (Math.imul(clave, 1009) + c.huerta * 64 + k) | 0; V.push([c, k]); n++; }
     if (clave === this.claveH) return; this.claveH = clave;
     V.forEach(([c, k], i) => { const p = this._piso(c), [h, ax, az, R] = p.a, w = (p.l * Math.min(k, 40)) / 40, x0 = -p.l / 2; M4.makeRotationFromQuaternion(p.q).setPosition(p.x, p.y, p.z).multiply(CIZALLA.set(w, 0, 0, x0, ax * w, h + HONDO, az * p.l, ax * x0 - HONDO, 0, 0, p.l, 0, 0, 0, 0, 1)).toArray(M.instanceMatrix.array, i * 16); M.geometry.attributes.aForma.setXYZ(i, w, p.l, R); M.setColorAt(i, k > 40 ? RASTROJO : TIERRA); });
     M.count = n; M.visible = n > 0; if (n) M.instanceMatrix.needsUpdate = M.instanceColor.needsUpdate = M.geometry.attributes.aForma.needsUpdate = true;

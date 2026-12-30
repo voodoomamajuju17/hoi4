@@ -8,10 +8,10 @@
  */
 import { F } from '../nucleo/datos.js';
 import { icono, recurso, dibujo, trazo, gris } from './iconos.js';
-import { POR, BANDO, LUGARES, RECURSO, COLA, PUEBLO, TRUEQUE, UNI, EDI, ETAPAS, TIPOS, tipoDe, esMejora, cosaDe, fichaDe, nombre, propio, da, num, lista, plu, un, mmss, pc, JUNTA } from './fichas.js';
+import { POR, BANDO, LUGARES, RECURSO, deQue, COLA, PUEBLO, TRUEQUE, UNI, EDI, ETAPAS, TIPOS, tipoDe, esMejora, cosaDe, fichaDe, nombre, propio, da, num, lista, plu, un, mmss, pc, JUNTA } from './fichas.js';
 import { de as deEl } from '../facciones/index.js';
-import { sacaDe, obrasDe, teclaEn, comoToma, abreEn, daPueblo, suyo } from './ley.js';
-import { traba, espera, desarma, dura, minutos, enCalma, entero } from './razones.js';
+import { sacaDe, obrasDe, teclaEn, comoToma, abreEn, dicePueblo, noUsa, suyo } from './ley.js';
+import { traba, espera, desarma, dura, minutos, enCalma, entero, suNo, suHuerta } from './razones.js';
 import { solas } from './consejos.js';
 import { di } from './dedos.js';
 import { lugarEdi, lugarPropio, bajadas } from './fotos.js';
@@ -77,7 +77,7 @@ export class Panel {
   /* ---------- obreros */
   _arma_obreros() { this.e.innerHTML = `<p class="cab"><b></b><em></em><span></span></p><div class="cartas cinco">${this._botones(obrasDe(this.P, this.b))}</div>`; }
   _pone_obreros(id, fac) {
-    const P = this.P, v = [...this.hud.sel.ids], c = this.e.querySelector('.cab'); pon(c.firstChild, 't', v.length === 1 ? POR.obr.n : `${v.length} obreros`); pon(c.querySelector('em'), 't', v.length === 1 ? this._apodo(id, fac) : ''); pon(c.lastChild, 't', v.length === 1 ? `${haceObrero(P, id)}. Vida ${Math.ceil(P.hp[id])} de ${P.hpMax[id]}` : resumen(P, v)); this._pinta_cartas(fac);
+    const P = this.P, v = [...this.hud.sel.ids], c = this.e.querySelector('.cab'); pon(c.firstChild, 't', v.length === 1 ? POR.obr.n : `${v.length} obreros`); pon(c.querySelector('em'), 't', v.length === 1 ? this._apodo(id, fac) : ''); pon(c.lastChild, 't', v.length === 1 ? `${apagado(P, id) || haceObrero(P, id)}. Vida ${Math.ceil(P.hp[id])} de ${P.hpMax[id]}` : resumen(P, v)); this._pinta_cartas(fac);
   }
 
   /* ---------- un edificio propio */
@@ -86,7 +86,7 @@ export class Panel {
   _arma_edificio(id, fac) {
     const f = this._de(this.P.tipo[id], fac), saca = this._saca(id), centro = f.clave === 'centro';
     const cola = saca.length ? `<div class="cola">${Array.from({ length: COLA }, (_, n) => `<button type="button" class="lugar" data-n="${n}" aria-label="Lugar ${n + 1} de la cola"></button>`).join('')}<p class="espera"></p></div>` : '';
-    this.e.innerHTML = this._ficha(f, f.n, this._apodo(id, fac)) + (saca.length ? `<div class="hace">${cola}<div class="cartas">${this._botones(saca)}</div></div>` : `<div class="texto"><p class="hacia"></p>${f.clave === 'huerta' ? '<div class="vida queda"><i></i></div><p class="da"></p>' : ''}<p class="nota">${f.mas}</p></div>`) + (centro ? trueque() : '');
+    this.e.innerHTML = this._ficha(f, f.n, this._apodo(id, fac)) + (saca.length ? `<div class="hace">${cola}<div class="cartas">${this._botones(saca)}</div></div>` : `<div class="texto"><p class="hacia"></p>${f.clave === 'huerta' ? '<div class="vida queda"><i></i></div><p class="da"></p>' : ''}<p class="nota">${f.mas}</p></div>`) + (!centro ? '' : cambia(this.P, this.P.bando[id]) ? trueque(RES.filter((k) => !noUsa(this.P, this.b, k))) : '<p class="adentro"></p>');
   }
   _pone_edificio(id, fac) {
     const P = this.P, k = TIPOS[P.tipo[id]], f = this._de(P.tipo[id], fac), saca = this._saca(id).length, rep = arreglo(P, id); this._vida(id, rep || apagado(P, id) || (P.hp[id] < P.hpMax[id] - 0.5 && !saca ? 'Se repara con obreros' : k === 'deposito' ? `${P.gente?.[id] ? plu(P.gente[id], 'obrero adentro', 'obreros adentro') : `Tira a ${f.ran} m`}` : ''));
@@ -95,17 +95,17 @@ export class Panel {
   }
   /** Una Huerta no es para siempre: cuánto le queda, para cuánto alcanza, y qué pasa cuando se acaba. Si está seca, qué falta para que vuelva. */
   _huerta(id) {
-    const P = this.P, eco = P.eco[this.b], c = P.campos.find((x) => x.huerta === id); if (!c) return; const $ = (q) => this.e.querySelector(q), falta = Math.ceil(JUNTA.resiembra - eco.r.h), t = dura(P, this.b, c), sin = !(c.baja[this.b] >= 0);
-    pon($('.hacia'), 't', c.g ? `${c.g} de ${c.lug} obreros` : `Nadie la trabaja: entran ${c.lug} obreros`); pon($('.queda i'), 'width', (c.seca ? 0 : (c.q / c.max) * 100).toFixed(0) + '%');
-    pon($('.da'), 'h', c.seca ? '<span class="mal">Está seca</span>' : `Le quedan ${recurso('c')}<b>${num(Math.ceil(c.q))}</b> de ${num(c.max)}${t < Infinity ? `, para ${minutos(t)}` : ''}`);
-    pon($('.nota'), 't', sin ? `No tienen dónde descargar: hace falta un ${EDI.centro.n} o un ${EDI.deposito.n} a menos de ${JUNTA.baja} m.` : c.seca ? (falta > 0 ? `Para sembrarla de nuevo ${falta === 1 ? 'falta' : 'faltan'} ${falta} de ${RECURSO.h}. Mientras tanto rinde apenas el ${pc(JUNTA.rastrojo)}.` : c.g ? 'Se está sembrando de nuevo.' : `Se siembra sola por ${JUNTA.resiembra} de ${RECURSO.h} cuando haya alguien trabajándola.`) : `Cuando se acaba se siembra sola otra vez, por ${JUNTA.resiembra} de ${RECURSO.h}.${falta > 0 && !this.mira ? ` Hoy te ${falta === 1 ? 'falta' : 'faltan'} ${falta}.` : ''}`);
+    const P = this.P, eco = P.eco[this.b], c = P.campos.find((x) => x.huerta === id); if (!c) return; const $ = (q) => this.e.querySelector(q), H = suHuerta(P, this.b), a = H.f ? 'a' : 'o', [sembrar, siembra, sembrando, , seca] = H.otra, falta = Math.ceil(H.vale - eco.r.h), t = dura(P, this.b, c), sin = !(c.baja[this.b] >= 0);
+    pon($('.hacia'), 't', c.g ? `${c.g} de ${c.lug} obreros` : `Nadie l${a} trabaja: entran ${c.lug} obreros`); pon($('.queda i'), 'width', (c.seca ? 0 : (c.q / c.max) * 100).toFixed(0) + '%');
+    pon($('.da'), 'h', c.seca ? `<span class="mal">Está ${seca}</span>` : `Le quedan ${recurso(c.k)}<b>${num(Math.ceil(c.q))}</b> de ${num(c.max)}${t < Infinity ? `, para ${minutos(t)}` : ''}`);
+    pon($('.nota'), 't', sin ? `No tienen dónde descargar: hace falta un ${EDI.centro.n} o un ${EDI.deposito.n} a menos de ${JUNTA.baja} m.` : c.seca ? (falta > 0 ? `Para ${sembrar}l${a} de nuevo ${falta === 1 ? 'falta' : 'faltan'} ${falta} de ${deQue(this.suyas, 'h')}. Mientras tanto rinde apenas el ${pc(JUNTA.rastrojo)}.` : c.g ? `Se está ${sembrando} de nuevo.` : `Se ${siembra} sol${a} por ${H.vale} de ${deQue(this.suyas, 'h')} cuando haya alguien trabajándol${a}.`) : `Cuando se acaba se ${siembra} sol${a} otra vez, por ${H.vale} de ${deQue(this.suyas, 'h')}.${falta > 0 && !this.mira ? ` Hoy te ${falta === 1 ? 'falta' : 'faltan'} ${falta}.` : ''}`);
   }
   _cola(id, fac) {
     const P = this.P, C = P.cola[id] ?? [], q = C[0], eco = P.eco[this.b], L = this.e.querySelectorAll('.lugar'); L.forEach((e, n) => {
       const c = C[n]; pon(e, 'h', c ? `${figura(c.k, fac, eco, this.suyas)}<u></u>${n ? '' : '<span></span>'}` : ''); const d = c ? 'x' : ''; if (e.dataset.hay !== d) { e.dataset.hay = d; e.dataset.globo = c ? 'cola:' + n : ''; }
     });
     const parado = q && q.va === false; if (q) { pon(L[0].querySelector('u'), 'width', ((q.t / (q.T || 1)) * 100).toFixed(1) + '%'); pon(L[0].querySelector('span'), 't', parado ? '…' : seg(Math.max(0, q.T - q.t))); }
-    pon(this.e.querySelector('.espera'), 't', parado ? (eco.cupo >= eco.techo ? `Es el tope de gente: sale cuando haya lugar` : `No hay lugar, espera: levantá una ${EDI.vivienda.n}`) : '');
+    pon(this.e.querySelector('.espera'), 't', parado ? (suNo(this.suyas, 'cupo', { eco }) ?? (eco.cupo >= eco.techo ? `Es el tope de gente: sale cuando haya lugar` : `No hay lugar, espera: levantá una ${EDI.vivienda.n}`)) : '');
   }
 
   /* ---------- varios iguales */
@@ -123,13 +123,15 @@ export class Panel {
   _arma_obra(id, fac) { const f = this._de(this.P.tipo[id], fac); this.e.innerHTML = this._ficha(f, f.n, propio(fac, f.clave)) + `<div class="texto"><p class="hacia"></p><div class="vida obra"><i></i></div><p class="nota"></p><button type="button" class="btn alt" data-q="demoler"></button></div>`; }
   _pone_obra(id) {
     const P = this.P, f = P.obra[id], n = manos(P, id); this._vida(id); pon(this.e.querySelector('.obra i'), 'width', (f * 100).toFixed(1) + '%'); pon(this.e.querySelector('.hacia'), 't', `En obra: ${Math.floor(f * 100)} %`);
-    pon(this.e.querySelector('.nota'), 't', n ? `${plu(n, 'obrero lo levanta', 'obreros lo levantan')}. Con más, va más rápido.` : solas(P, P.bando[id]).includes(id) ? `Está parado: ${di('mandale obreros con clic derecho', 'elegí obreros y tocalo')}.` : 'Le toca cuando terminen la que están levantando. Si mandás a otro obrero, arranca ya.'); const d = desarma(P, id), b = this.e.querySelector('[data-q=demoler]'); pon(b, 't', d.corto); b.classList.toggle('ojo', d.ojo);
+    const sola = suyo(P, P.bando[id]).obra; pon(this.e.querySelector('.nota'), 't', sola ? `${sola[0].toUpperCase()}${sola.slice(1)}.` : n ? `${plu(n, 'obrero lo levanta', 'obreros lo levantan')}. Con más, va más rápido.` : solas(P, P.bando[id]).includes(id) ? `Está parado: ${di('mandale obreros con clic derecho', 'elegí obreros y tocalo')}.` : 'Le toca cuando terminen la que están levantando. Si mandás a otro obrero, arranca ya.'); const d = desarma(P, id), b = this.e.querySelector('[data-q=demoler]'); pon(b, 't', d.corto); b.classList.toggle('ojo', d.ojo);
   }
 
   /* ---------- un pueblo, o un edificio del otro */
-  _arma_pueblo(id) { const P = this.P, m = this.hud.mapa.pueblos[P.pueblos.indexOf(id)]; this.e.innerHTML = this._ficha(POR.pueblo, m?.n ?? 'Pueblo') + '<div class="texto"><p class="hacia"></p><div class="vida toma"><i></i></div><p class="da"></p><p class="nota"></p></div>'; pon(this.e.querySelector('.da'), 'h', `Da ${recurso(m.da)}<b>${num(daPueblo(P, Math.max(0, this.hud.sel.bando)))}</b> de ${RECURSO[m.da]} por minuto`); }
+  _arma_pueblo(id) { const P = this.P, m = this.hud.mapa.pueblos[P.pueblos.indexOf(id)]; this.e.innerHTML = this._ficha(POR.pueblo, m?.n ?? 'Pueblo') + '<div class="texto"><p class="hacia"></p><div class="vida toma"><i></i></div><p class="da"></p><p class="nota"></p></div>'; }
+  /** Lo que le da ese pueblo a ese bando, o que ahora no da nada. `con`: con el dibujo del recurso. */
+  _da_pueblo(id, b, con = true) { const P = this.P, m = this.hud.mapa.pueblos[P.pueblos.indexOf(id)]; pon(this.e.querySelector('.da'), 'h', dicePueblo(P, b, m.da, id, (n, k) => `${con ? recurso(k) : ''}<b>${num(n)}</b> de ${deQue(P.conLey ? P.bandos[b].fac : undefined, k)}`)); }
   _pone_pueblo(id) {
-    const P = this.P, b = P.bando[id], yo = this.hud.sel.bando, t = P.toma[id] ?? 0, de = P.tomaDe[id], quien = (x) => (x === yo ? 'tuyo' : deEl(this.hud.fac[x])); this._vida(id);
+    const P = this.P; this._da_pueblo(id, Math.max(0, this.hud.sel.bando)); const b = P.bando[id], yo = this.hud.sel.bando, t = P.toma[id] ?? 0, de = P.tomaDe[id], quien = (x) => (x === yo ? 'tuyo' : deEl(this.hud.fac[x])); this._vida(id);
     pon(this.e.querySelector('.hacia'), 't', b === 2 ? (t > 0 ? `De nadie. Lo está tomando ${de === yo ? suyo(P, yo).toma ?? 'tu tropa' : BANDO[this.hud.fac[de]].el}` : 'De nadie') : `Es ${quien(b)}`); const v = this.e.querySelector('.toma'); v.hidden = b !== 2; pon(v.firstChild, 'width', (t * 100).toFixed(0) + '%');
     pon(this.e.querySelector('.nota'), 't', b === yo ? suyo(P, yo).tuyo ?? 'Ahí también podés construir, y tu tropa se cura.' : `${comoToma(P, Math.max(0, yo), id)}.`);
   }
@@ -160,7 +162,7 @@ export class Panel {
 /* ---------- palabras */
 export const precio = ($, falta = {}) => RES.filter((k) => $[k] > 0).map((k) => `<span class="${falta[k] ? 'falta' : ''}">${recurso(k)}${num($[k])}</span>`).join('');
 /** Lo que las reglas de una facción le están haciendo a eso, en una palabra, o '': es lo mismo que en el campo va con el marco gris. */
-function apagado(P, i) { if (!P.conLey) return ''; const q = P.parado[i]; return q & 1 ? 'Cerrado' : q & 2 ? 'Desalojado' : q & 4 ? 'Tapado' : F.edif[P.tipo[i]] ? '' : P.freno[i] < 0.01 ? 'No se mueve' : P.mudo[i] && F.arma[P.tipo[i]] ? 'No tira' : P.freno[i] < 0.35 ? 'Casi no se mueve' : ''; }
+function apagado(P, i) { if (!P.conLey) return ''; const suyo_ = P.bando[i] < 2 && suyo(P, P.bando[i]).como?.(P, i); if (suyo_) return suyo_; const q = P.parado[i]; return q & 1 ? 'Cerrado' : q & 2 ? 'Desalojado' : q & 4 ? 'Tapado' : F.edif[P.tipo[i]] ? '' : P.freno[i] < 0.01 ? 'No se mueve' : P.mudo[i] && F.arma[P.tipo[i]] ? 'No tira' : P.freno[i] < 0.35 ? 'Casi no se mueve' : ''; }
 /** En qué anda un obrero. */
 export function haceObrero(P, i) {
   const k = RECURSO[P.campos[P.campoDe_[i]]?.k ?? RES[P.cargaDe[i]]], n = Math.floor(P.carga[i]);   // lo que lleva encima puede no ser lo del campo que tiene asignado: si lo cambiaron de campo, primero descarga lo viejo
@@ -175,7 +177,9 @@ function resumen(P, v) {
 const manos = (P, id) => { let n = 0; for (let a = 0, b = P.bando[id], L = P.lista[b]; L && a < P.cuantas[b]; a++) if (P.oficio[L[a]] === 2 && P.tarea[L[a]] === id) n++; return n; };
 /** Cómo va la reparación, dicho, o '' si nadie la hace: lo que falta con los que ya están pegándole al martillo, que cambia si se suma gente; o cuánto hay que esperar, que al Centro recién golpeado es un rato y sin decirlo parecen quedarse parados. */
 const arreglo = (P, id) => (!(P.hp[id] < P.hpMax[id] - 0.5) || !manos(P, id) ? '' : P.mano[id] > 0 ? `Lo reparan: ${seg(entero(P, id, P.mano[id]))}` : enCalma(P, id) ? `A reparar en ${enCalma(P, id)} s` : 'Van a repararlo');
-const trueque = () => `<div class="trueque"><h3>Trueque</h3><div>${RES.flatMap((de) => RES.filter((a) => a !== de).map((a) => `<button type="button" data-de="${de}" data-a2="${a}" data-globo="trueque:${de}${a}" aria-label="${TRUEQUE.da} de ${RECURSO[de]} por ${TRUEQUE.recibe} de ${RECURSO[a]}">${recurso(de)}${TRUEQUE.da}<i>→</i>${recurso(a)}${TRUEQUE.recibe}</button>`)).join('')}</div><p class="adentro"></p></div>`;
+/** ¿Tiene qué cambiar? La que junta todo en una sola caja, no. */
+const cambia = (P, b) => !P.conLey || P.ley[b].contesta(P, b, { q: 'trueque', de: 'c', a: 'h' }) !== 'nada';
+const trueque = (R) => `<div class="trueque"><h3>Trueque</h3><div>${R.flatMap((de) => R.filter((a) => a !== de).map((a) => `<button type="button" data-de="${de}" data-a2="${a}" data-globo="trueque:${de}${a}" aria-label="${TRUEQUE.da} de ${RECURSO[de]} por ${TRUEQUE.recibe} de ${RECURSO[a]}">${recurso(de)}${TRUEQUE.da}<i>→</i>${recurso(a)}${TRUEQUE.recibe}</button>`)).join('')}</div><p class="adentro"></p></div>`;
 
 /** Una celda por unidad, pintada según la vida: se ve de un vistazo cuántas están por caer. */
 export function censo(c, P, ids) {

@@ -22,10 +22,10 @@
 import { icono, recurso, ESCUDO } from './iconos.js';
 import { TIPOS, F, UNI, OBREROS, CAJA, JUNTA } from '../nucleo/datos.js';
 import { frase } from '../vista/son/frases.js';
-import { FICHA, BANDO, NIVELES, POR, reparto, TAMANOS, RECURSO, PUEBLO, ETAPAS, EDI, TECHO, CENTROS, TRUEQUE, mmss, num, lista, letras, plu, fichaDe, nombre, tipoDe, quienHabla, conApodo, fuerzaDe, MEJORAS } from './fichas.js';
-import { dominio, textoDominio, puebloDe, cualEs, parados, hayCampo, masCampo, paraJuntar, sinObreros, cuantosObreros, refugio, enCalma, alTope, noAlcanza, flojos, dura, minutos, perdiste, abrenEn, montos, desarma, porSerie, pc, CAMPO, DOMINIO } from './razones.js';
+import { FICHA, BANDO, NIVELES, POR, reparto, TAMANOS, RECURSO, deQue, PUEBLO, ETAPAS, EDI, TECHO, CENTROS, TRUEQUE, mmss, num, lista, letras, plu, fichaDe, cosaDe, nombre, tipoDe, quienHabla, conApodo, fuerzaDe, MEJORAS } from './fichas.js';
+import { dominio, textoDominio, puebloDe, cualEs, deNadie, parados, hayCampo, masCampo, paraJuntar, sinObreros, suNo, suHuerta, cuantosObreros, refugio, enCalma, alTope, noAlcanza, flojos, dura, minutos, perdiste, abrenEn, montos, desarma, porSerie, pc, CAMPO, DOMINIO } from './razones.js';
 import { Propio, opcion } from './propio.js';
-import { comoToma, suyo, abreEn, daPueblo, sacaDe } from './ley.js';
+import { comoToma, suyo, abreEn, dicePueblo, noUsa, conMiedo, sacaDe } from './ley.js';
 import { Panel, retrato, figura, pon } from './panel.js';
 import { Guia } from './guia.js';
 import { Consejos } from './consejos.js';
@@ -61,9 +61,10 @@ const JUEGOS = {
 /** Con los dedos hay menos lugar y el toque ya mueve, junta y ataca: quedan los que no salen tocando el campo. Acá y arriba, «Quitar» y «Demoler» nunca van donde un momento antes estaba «Centro»: el segundo toque caía ahí. */
 const DEDOS = { tropa: ['avanzar', 'parar', 'guardia', 'todas', 'varios', 'escape'], obreros: ['parar', 'obrero', 'campana', 'todas', 'varios', 'escape'], edificio: ['quitar', 'reunion', 'demoler', 'campana', 'todas', 'escape'], nada: ['obrero', 'centro', 'campana', 'todas', 'varios', 'ejercito'] };
 const DIBUJO = { obrero: 'libre', varios: 'completa', escape: 'cierra' };
-const botonera = (k) => (conDedos() ? DEDOS : JUEGOS)[k].map((q) => { const [n, t, h, hace = q] = ORDEN[q]; return `<button type="button" data-q="${hace}" data-globo="t:${h}">${icono(DIBUJO[q] ?? q)}<span>${n}</span>${t && `<kbd>${t}</kbd>`}</button>`; }).join('');
+const botonera = (k, saca) => (conDedos() ? DEDOS : JUEGOS)[k].filter((q) => q !== saca).map((q) => { const [n, t, h, hace = q] = ORDEN[q]; return `<button type="button" data-q="${hace}" data-globo="t:${h}">${icono(DIBUJO[q] ?? q)}<span>${n}</span>${t && `<kbd>${t}</kbd>`}</button>`; }).join('');
 /** El borde punteado que se dibuja al ubicar es hasta dónde se puede construir: si no se dice, nadie sabe qué es. */
 const CERCA = ', adentro del borde punteado';
+const bajo = (t) => t[0].toLowerCase() + t.slice(1), volver = (H) => (H.otra[0] === 'sembrar' ? `Resembrar ${H.pl}` : `${H.otra[0][0].toUpperCase()}${H.otra[0].slice(1)} de nuevo ${H.pl}`);
 const VECINOS = [0, 2, 4, 3, 1];                       // los pueblos de tu lado al del otro, como están en el campo
 /** Texto de fábrica, ícono y tono. `CORTOS`: los que contestan a un clic, que se van enseguida y sacuden si se repiten. */
 const CORTOS = new Set(['elegi', 'no', 'libres', 'campana', 'completa', 'grupo', 'velocidad']), LEVES = new Set(['levantado', 'mejora', 'cayo', 'siembra']);
@@ -145,7 +146,7 @@ export class Hud {
       const tipo = typeof e.tipo === 'string' ? TIPOS.indexOf(e.tipo) : e.tipo; if (e.por >= 0) { const m = this.matadores.get(e.por); if (m) m.n++; else if (e.por < P.vivo.length) this.matadores.set(e.por, { n: 1, tipo: P.tipo[e.por], bando: P.bando[e.por] }); }
       if (e.bando === yo && this.tirados.delete(e.id)) ;   // lo tiró uno mismo: no es una pérdida
       else if (e.seVa || (e.propio && !F.edif[tipo])) ;                       // se fue sin morir, por las reglas de su facción
-      else if (e.bando === yo) { this.radar?.destello(e.x, e.z, TONO.ambar); const p = (this.perdidas ??= { t: this.reloj, n: FICHA.map(() => 0), x: e.x, z: e.z }); p.n[tipo]++; p.x = e.x; p.z = e.z; }
+      else if (e.bando === yo) { this.radar?.destello(e.x, e.z, TONO.ambar); if (!suyo(P, yo).cosas?.[TIPOS[tipo]]?.calla) { const p = (this.perdidas ??= { t: this.reloj, n: FICHA.map(() => 0), x: e.x, z: e.z }); p.n[tipo]++; p.x = e.x; p.z = e.z; this.propio?.comenta(cosaDe(this.fac[yo], TIPOS[tipo])?.cae); } }
       else if (yo >= 0 && e.bando === 1 - yo && F.edif[tipo]) { const f = this._de(tipo, e.bando); this.aviso('cayo', `Cayó ${f.f ? 'una' : 'un'} ${f.n} ${deEl(this.fac[e.bando])}`, e.x, e.z); } this.sel?.murio(e.id);
     } else if (e.q === 'aviso' && e.bando === yo && !P.fin) this._avisa(e);   // ya terminada, a nadie le sirve saber que un obrero no tiene campo
     else if (e.q === 'galon' && P.bando[e.id] === yo) this.aviso('galon', `${this._de(P.tipo[e.id], yo).n}: subió de grado`, P.x[e.id], P.z[e.id]);
@@ -157,18 +158,19 @@ export class Hud {
   _avisa(e) {
     const P = this.P, m = this.mapa, c = e.clase; if (c === 'propio') return this.propio?.avisa(e); if (c === 'atacan' || c === 'base' || c === 'obreros') this.radar?.destello(e.x, e.z); if (e.visto) return;
     if (c === 'atacan' || c === 'nohaypaso' || c === 'obreros') return this.aviso(c, null, e.x, e.z); if (c === 'base') return this.aviso(c, `Atacan ${cualEs(P, m, this.yo, e.x, e.z)}`, e.x, e.z);
-    if (c === 'cupo') return this.aviso(c, P.eco[this.yo].cupo >= P.eco[this.yo].techo ? alTope(P.eco[this.yo]) : null, e.x, e.z, () => this.entrada?.accion('construir'));
-    if (c === 'agotado') return this.aviso(c, (CAMPO[P.campos[e.campo]?.clase]?.agoto ?? `Se agotó un campo de ${RECURSO[e.k]}`) + (e.k === 'c' && !P.campos.some((f) => f.k === 'c' && f.q > 0 && f.baja[this.yo] >= 0 && f.g < f.lug) ? `. Para seguir con comida, levantá ${POR.huerta.pl}` : ''), e.x, e.z);
+    if (c === 'cupo') return this.aviso(c, (P.conLey && suNo(this.fac[this.yo], 'cupo', { eco: P.eco[this.yo] })) || (P.eco[this.yo].cupo >= P.eco[this.yo].techo ? alTope(P.eco[this.yo]) : null), e.x, e.z, () => this.entrada?.accion('construir'));
+    if (c === 'agotado') return this.aviso(c, (CAMPO[P.campos[e.campo]?.clase]?.agoto ?? `Se agotó un campo de ${RECURSO[e.k]}`) + (e.k === 'c' && !P.campos.some((f) => deQue(this.panel.suyas, f.k) === deQue(this.panel.suyas, 'c') && f.q > 0 && f.baja[this.yo] >= 0 && f.g < f.lug) ? `. Para seguir con ${deQue(this.panel.suyas, 'c')}, levantá ${POR.huerta.pl}` : ''), e.x, e.z);
     if (c === 'resembrar') {                                                 // la Huerta que se cosechó entera sin chatarra para otra siembra
       const v = P.campos.filter((f) => f.seca && f.huerta >= 0 && P.bando[f.huerta] === this.yo); this.radar?.destello(e.x, e.z, TONO.ambar); this.sonido?.ui?.('plata');
-      return this.aviso(c, `${v.length > 1 ? `${v.length} ${POR.huerta.pl} secas` : `Se secó una ${EDI.huerta.n}`}: con ${JUNTA.resiembra} de chatarra se siembra sola`, e.x, e.z, () => { this.camara.va(e.x, e.z); if (this.sel.propia(e.id)) this.sel.pon([e.id]); });
+      const H = suHuerta(P, this.yo), [, siembra, , , seca] = H.otra;
+      return this.aviso(c, `${v.length > 1 ? `${v.length} ${H.pl} ${seca}s` : H.f ? `Se secó una ${H.n}` : `Un ${H.n} quedó ${seca}`}: con ${H.vale} de ${deQue(this.panel.suyas, 'h')} se ${siembra} sol${H.f ? 'a' : 'o'}`, e.x, e.z, () => { this.camara.va(e.x, e.z); if (this.sel.propia(e.id)) this.sel.pon([e.id]); });
     }
     if (c === 'pueblosabren') {                                              // vale para todos los vacíos a la vez: titilan en el radar y arriba, y el clic lleva al más cercano
       const b = m.bases[this.yo], v = P.pueblos.filter((i) => P.bando[i] === 2).sort((i, j) => Math.hypot(P.x[i] - b.x, P.z[i] - b.z) - Math.hypot(P.x[j] - b.x, P.z[j] - b.z)); if (!v.length) return; for (const i of v) this.radar?.destello(P.x[i], P.z[i], TONO.claro, 6);
       const a = this.$('.pueblos'); a.classList.remove('late'); void a.offsetWidth; a.classList.add('late'); this.sonido?.ui?.('reunion');
       return this.aviso(c, suyo(P, this.yo).pueblo ? `Se abrieron los pueblos. ${comoToma(P, this.yo, v[0])}` : `Se abrieron los pueblos: ${this.sel.ejercito().some((i) => this.sel.pelea(i)) ? `mandá uno a ${puebloDe(P, m, v[0], true)} y de a dos a los del medio`.replace(' a el ', ' al ') : `con un ${POR.fus.n.toLowerCase()} al lado alcanza, y dos en los del medio`}`, P.x[v[0]], P.z[v[0]]);
     }
-    if (c === 'sintrabajo') { const n = Math.max(1, this.sel.libres().length); return this.aviso(c, parados(n, masCampo(P, this.yo)), e.x, e.z, () => this.entrada?.accion('obrero', false)); }
+    if (c === 'sintrabajo') { this.propio?.comenta(c); const n = Math.max(1, this.sel.libres().length); return this.aviso(c, parados(n, masCampo(P, this.yo)), e.x, e.z, () => this.entrada?.accion('obrero', false)); }
     if (c === 'dominio') return this.aviso(c, e.corta ? (e.de === this.yo ? 'Perdiste un pueblo: se cortó tu cuenta' : `Se les cortó la cuenta de los ${letras(P.pueblos.length)} pueblos`) : e.de === this.yo ? `Con los ${letras(P.pueblos.length)} pueblos, faltan ${mmss(e.falta)} para ganar: cuidalos` : `${El(this.fac[e.de])} tiene los ${letras(P.pueblos.length)} pueblos. Faltan ${mmss(e.falta)}: recuperá uno`, e.x, e.z, null, e.corta ? (e.de === this.yo ? 'ambar' : 'bien') : e.de === this.yo ? 'bien' : 'mal');
   }
   /** Lo que pasa en las dos bases. */
@@ -176,12 +178,12 @@ export class Hud {
     const P = this.P, yo = this.yo, mia = e.bando === yo, El_ = El(this.fac[1 - yo]);
     if (e.q === 'levantado' && mia) { const f = this._de(typeof e.tipo === 'string' ? TIPOS.indexOf(e.tipo) : e.tipo, yo); this.aviso('levantado', `${f.n}: ${f.f ? 'lista' : 'listo'}`, e.x, e.z, () => { this.camara.va(e.x, e.z); if (this.sel.propia(e.id)) this.sel.pon([e.id]); }); }
     else if (e.q === 'etapa') { if (mia) { this.aviso('etapa', `Llegaste a ${ETAPAS[e.et].n}${fuerzaDe(e.et) ? `: tu tropa pega y aguanta ${pc(fuerzaDe(e.et))} más que al principio` : ''}. Se abre: ${lista(abreEn(this.P, e.bando, e.et))}`); const c = this.$('.etapa'); c.classList.remove('late'); void c.offsetWidth; c.classList.add('late'); } else this.aviso('etapaajena', `${El_} pasó a ${ETAPAS[e.et].n}`); }
-    else if (e.q === 'siembra' && mia) { if (!this.sembro) { this.sembro = true; this.aviso('siembra', `Se sembró de nuevo una ${EDI.huerta.n}: costó ${JUNTA.resiembra} de chatarra`, e.x, e.z); } }   // se dice la primera vez: después pasa a cada rato y lo que costó está en la chatarra
+    else if (e.q === 'siembra' && mia) { if (!this.sembro) { this.sembro = true; const H = suHuerta(P, Math.max(0, this.yo)); this.aviso('siembra', `Se ${H.otra[3]} de nuevo ${H.una}: costó ${H.vale} de ${deQue(this.panel.suyas, 'h')}`, e.x, e.z); } }   // se dice la primera vez: después pasa a cada rato y lo que costó está en la chatarra
     else if (e.q === 'sale' && !mia && e.tipo === 'bes') { const x = P.x[e.id], z = P.z[e.id]; this.radar?.destello(x, z, TONO.naranja, 6); this.aviso('bestia', `${El_} sacó una ${POR.bes.n}${POR.bes.pierde ? `. Le teme a ${POR.bes.pierde}` : ''}`, x, z); }
     else if (e.q === 'sale' && mia) this.propio?.habla(`sale_${e.tipo}`);
     else if (e.q === 'mejora' && mia && e.k === 'serie' && porSerie(P, yo)) { const s = porSerie(P, yo), f = P.edis[yo].find((i) => P.cola[i]?.some((q) => q.k === 'tan')); this.aviso('serie', `${MEJORAS.serie.n}: por ${s.n === 1 ? `el ${POR.tan.n.toLowerCase()}` : `los ${s.n} ${POR.tan.pl.toLowerCase()}`} en espera vuelven ${montos(s.$)}`, P.x[f], P.z[f], () => { this.camara.va(P.x[f], P.z[f]); if (this.sel.propia(f)) this.sel.pon([f]); }); }   // los que esperaban pasan a costar y tardar menos, y la diferencia vuelve: si no se dice, la caja sube sola
     else if (e.q === 'mejora' && mia) this.aviso('mejora', `Mejora lista: ${nombre(e.k, { mej: { [e.k]: e.nivel - 1 } })}`);
-    else if (e.q === 'pueblo') { const n = puebloDe(P, this.mapa, e.id, true); if (e.bando > 1) this.aviso('pueblo', `${n[0].toUpperCase()}${n.slice(1)} quedó de nadie`, e.x, e.z, null, 'ambar'); else if (mia) this.aviso('pueblo', `Tomaste ${n}`, e.x, e.z); else if (e.antes === yo) { this.radar?.destello(e.x, e.z); this.aviso('pueblo', `${El_} te sacó ${n}`, e.x, e.z, null, 'mal'); } else this.aviso('pueblo', `${El_} tomó ${n}`, e.x, e.z, null, 'ambar'); }
+    else if (e.q === 'pueblo') { const n = puebloDe(P, this.mapa, e.id, true); if (e.bando > 1) this.aviso('pueblo', deNadie(n), e.x, e.z, null, 'ambar'); else if (mia) { this.aviso('pueblo', `Tomaste ${n}`, e.x, e.z); this.propio?.comenta('pueblo'); } else if (e.antes === yo) { this.radar?.destello(e.x, e.z); this.aviso('pueblo', `${El_} te sacó ${n}`, e.x, e.z, null, 'mal'); this.propio?.comenta('perdido'); } else this.aviso('pueblo', `${El_} tomó ${n}`, e.x, e.z, null, 'ambar'); }
   }
   /** Cartelito arriba al centro. Los repetidos no se apilan: renuevan el que está. */
   aviso(clase, texto, x, z, alTocar, tono_) {
@@ -212,7 +214,7 @@ export class Hud {
     else if (q) m.innerHTML = q === 'construir' ? `<b>${POR[tipo].n}</b> Clic para ubicar${POR[tipo].f ? 'la' : 'lo'}${CERCA}. Con Mayús, vari${POR[tipo].f ? 'as' : 'os'} seguid${POR[tipo].f ? 'as' : 'os'}. Esc cancela.` : `<b>${q === 'mover' ? 'Mover' : q === 'reunion' ? 'Punto de reunión' : 'Avanzar'}</b> ${q === 'reunion' ? 'Clic a donde vaya lo que sale' : 'Clic en el destino'}. Esc cancela.`;
     this._aprieta();
   }
-  _aprieta() { const q = this.entrada?.modo, m = q === 'reunion' ? 'mover' : q; for (const b of this.raiz.querySelectorAll('.ordenes button')) { const v = String(b.dataset.q === m || (b.dataset.q === 'campana' && !!this.P?.eco?.[0]?.campana)); if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); } for (const b of this.raiz.querySelectorAll('.carta')) b.classList.toggle('puesta', !!this.quiere && b.dataset.k === this.quiere); }
+  _aprieta() { const q = this.entrada?.modo, m = q === 'reunion' ? 'mover' : q; for (const b of this.raiz.querySelectorAll('.ordenes button')) { const v = String(b.dataset.q === m || (b.dataset.q === 'campana' && !!this.P?.eco?.[0]?.campana)); if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); } for (const b of this.raiz.querySelectorAll('.carta[data-k]')) b.classList.toggle('puesta', !!this.quiere && b.dataset.k === this.quiere); }
   /* lo que el teclado y el mouse le piden a la pantalla */
   /** Cartel pegado al cursor: por qué no entra ahí, o qué es lo que se está tocando. `arriba`: con el dedo va encima, que abajo lo tapa la mano. Nunca se mete detrás de la barra de arriba. */
   rotulo(texto, px, py, mal = false, arriba = false) { const e = this.$('.rotulo'); if (!texto) { if (!e.hidden) e.hidden = true; return; } pon(e, 't', texto); e.classList.toggle('mal', mal === true); e.classList.toggle('bien', mal === 'bien'); e.classList.toggle('ojo', mal === 'ojo'); e.hidden = false; const w = e.offsetWidth, h = e.offsetHeight, techo = this._techo() + 6; let x = Math.min(innerWidth - w - 6, arriba ? Math.max(6, px - w / 2) : px + 20), y = Math.max(techo, arriba ? py - h - 56 : py + 26 + h > innerHeight ? py - h - 14 : py + 26);
@@ -246,14 +248,16 @@ export class Hud {
     const P = this.P, k = uno >= 0 ? 'u' + uno : campo >= 0 ? 'c' + campo : ''; if (k !== this.apoyo) { this.apoyo = k; this.tApoyo = 0; } if (!k || (this.tApoyo += dt) < 0.4) return this.rotulo(null); let t = null; const obr = this.sel.obreros().length > 0;
     if (campo >= 0) t = this._delCampo(campo, obr);
     else if (this.yo >= 0 && P.bando[uno] === 1 - this.yo && this.sel.edificio < 0 && this.sel.n) t = noAlcanza(P, this.sel.ids, uno) || flojos(P, this.sel.ids, uno) || null;
-    else if (TIPOS[P.tipo[uno]] === 'pueblo') { const da = this.mapa.pueblos[P.pueblos.indexOf(uno)]?.da; t = `${puebloDe(P, this.mapa, uno)}: da ${num(daPueblo(P, Math.max(0, this.yo)))} de ${RECURSO[da]} por minuto. ${P.bando[uno] === 0 ? 'Es tuyo.' : comoToma(P, 0, uno) + '.'}`; }
-    else if (F.edif[P.tipo[uno]] && P.bando[uno] === 0 && obr && (P.obra[uno] < 1 || P.hp[uno] < P.hpMax[uno] - 0.5)) t = `${di('Clic derecho', 'Tocalo')}: ${P.obra[uno] < 1 ? 'levantar' : `reparar${enCalma(P, uno) ? `. Se puede en ${enCalma(P, uno)} s, si no le pegan` : ''}`}`;
+    else if (TIPOS[P.tipo[uno]] === 'pueblo') { const da = this.mapa.pueblos[P.pueblos.indexOf(uno)]?.da; t = `${puebloDe(P, this.mapa, uno)}: ${bajo(dicePueblo(P, this.yo < 0 && P.bando[uno] < 2 ? P.bando[uno] : Math.max(0, this.yo), da, uno)).replace(':', ',')}. ${this._deQuien(uno)}`; }
+    else if (F.edif[P.tipo[uno]] && P.bando[uno] === 0 && obr && (P.obra[uno] < 1 || P.hp[uno] < P.hpMax[uno] - 0.5)) t = P.obra[uno] < 1 && suyo(P, 0).obra ? `${suyo(P, 0).obra[0].toUpperCase()}${suyo(P, 0).obra.slice(1)}` : `${di('Clic derecho', 'Tocalo')}: ${P.obra[uno] < 1 ? 'levantar' : `reparar${enCalma(P, uno) ? `. Se puede en ${enCalma(P, uno)} s, si no le pegan` : ''}`}`;
     this.rotulo(t, px, py, uno >= 0 && this.yo >= 0 && P.bando[uno] === 1 - this.yo && this.sel.n > 0 ? 'ojo' : false);
   }
+  /** De quién es un pueblo y qué se puede hacer con él. Mirando una repetición, sólo de quién es: ver `_apoya`, en repetir.js. */
+  _deQuien(id) { const P = this.P; return P.bando[id] === 0 ? 'Es tuyo.' : comoToma(P, 0, id, this.sel.edificio < 0 && this.sel.lista().some((i) => this.sel.pelea(i))) + '.'; }
   /** Un campo: cuánto le queda, para cuánto tiempo, quién lo trabaja y qué se puede hacer. De la Huerta, además, si está seca o cuándo se vuelve a sembrar. Al que sólo mira se le cuentan las de los dos, y sin decirle qué hacer. */
   _delCampo(j, obr) {
-    const P = this.P, c = P.campos[j], s = c.huerta >= 0, mira = this.yo < 0, b = !mira ? 0 : s ? P.bando[c.huerta] : c.baja?.[0] >= 0 ? 0 : 1, g = c.g ?? 0, sin = !(c.baja?.[b] >= 0), t = dura(P, b, c), que = s ? EDI.huerta.n + (mira ? ` ${deEl(this.fac[b])}` : '') : CAMPO[c.clase].n, gente = `${g} de ${c.lug} obreros`, sigue = g >= c.lug ? ` Está complet${s || c.clase === 'veta' ? 'a' : 'o'}.` : obr ? ` ${di('Clic derecho', 'Tocalo')}: juntar.` : '';
-    if (s && P.bando[c.huerta] !== b) return `${EDI.huerta.n} ajena.`; if (s && c.seca) return `${que}${mira ? ', seca' : ' seca'}: con ${JUNTA.resiembra} de chatarra se siembra sola. ${gente}.${sigue}`; const n = Math.ceil(c.q), queda = `queda${n === 1 ? '' : 'n'} ${num(n)} de ${RECURSO[c.k]}`;
+    const P = this.P, c = P.campos[j], s = c.huerta >= 0, mira = this.yo < 0, b = !mira ? 0 : s ? P.bando[c.huerta] : c.baja?.[0] >= 0 ? 0 : 1, g = c.g ?? 0, sin = !(c.baja?.[b] >= 0), t = dura(P, b, c), H = s ? suHuerta(P, P.bando[c.huerta]) : null, que = s ? H.n + (mira ? ` ${deEl(this.fac[b])}` : '') : CAMPO[c.clase].n, gente = `${g} de ${c.lug} obreros`, sigue = g >= c.lug ? ` Está complet${(s ? H.f : c.clase === 'veta') ? 'a' : 'o'}.` : obr ? ` ${di('Clic derecho', 'Tocalo')}: juntar.` : '';
+    if (s && P.bando[c.huerta] !== b) return `${H.n} ajen${H.f ? 'a' : 'o'}.`; if (s && c.seca) return `${que}${mira ? ',' : ''} ${H.otra[4]}: con ${H.vale} de ${deQue(P.conLey ? P.bandos[b].fac : undefined, 'h')} se ${H.otra[1]} sol${H.f ? 'a' : 'o'}. ${gente}.${sigue}`; const n = Math.ceil(c.q), queda = `queda${n === 1 ? '' : 'n'} ${num(n)} de ${RECURSO[c.k]}`;
     if (sin && mira) return `${que}: ${queda}. Nadie tiene dónde descargar cerca.`;
     if (sin) { if (this.sinDonde?.j !== j || P.t - this.sinDonde.t > 2) this.sinDonde = { j, t: P.t, w: paraJuntar(P, 0, c) }; return `${que}: ${queda}. ${this.sinDonde.w}.`; }   // probar dónde entra un Depósito no es gratis: no en cada cuadro
     return `${que}: ${queda}${s || t < 300 ? (t < Infinity ? `, para ${minutos(t)}` : '') : ''}. ${gente}.${sigue}`;
@@ -320,7 +324,7 @@ export class Hud {
     if (!this.P) return; this.reloj += dt; const P = this.P, s = this.sel;
     if (s.version !== this.vSel) { this.vSel = s.version; this._panel(true); } if ((this.tMedio -= dt) <= 0) { this.tMedio = 0.12; this._panel(false); if (this.base) this._cuentas(); if (this.eGlobo) this._globo(this.eGlobo); }
     if ((this.tLento -= dt) <= 0) { this.tLento = 0.25; this._arriba(); this._vence(); if (this.base) this._pueblos(); } if (this.guia) { this.guia.actualiza(dt); if (this.guia.cerrada) this.guia = null; } if (!P.fin) this.consejos?.actualiza(dt); this.radar.actualiza(dt); this.propio?.actualiza(dt);
-    if (this.perdidas && this.reloj - this.perdidas.t > 1.2) { const p = this.perdidas; this.perdidas = null; this.aviso('perdida', perdiste(p.n, this.P.conLey ? this.fac[this.yo] : undefined), p.x, p.z); }
+    if (this.perdidas && this.reloj - this.perdidas.t > 1.2) { const p = this.perdidas; this.perdidas = null; this.aviso('perdida', perdiste(p.n, this.P.conLey ? this.fac[this.yo] : undefined), p.x, p.z); this.propio?.comenta('perdida'); }
     if (this.prueba) { this.prueba.actualiza(); const f = this.prueba.falta; if (f !== this.fPrueba) { this.fPrueba = f; this.$('.probando b').textContent = this.prueba.t < 0 ? 'Calentando' : `Faltan ${f} s`; } if (this.prueba.listo) this._resultado(); return; }
     if (P.fin && !this.termino) this._cierre(dt);
   }
@@ -346,8 +350,8 @@ export class Hud {
   }
   /** La barra de la base: lo que hay, quién lo junta, cuánta gente, la etapa y los que están de brazos cruzados. */
   _cuentas() {
-    const P = this.P, b = Math.max(0, this.yo), eco = P.eco[b], q = { c: 0, h: 0, l: 0 }; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (P.oficio[i] === 1) { const k = P.campos[P.campoDe_[i]]?.k; if (k) q[k]++; } } this.juntan = q;
-    for (const k of ['c', 'h', 'l']) { const e = this.$(`.rec[data-r=${k}]`); pon(e.querySelector('b'), 't', num(Math.floor(eco.r[k] + 1e-6))); pon(e.querySelector('small'), 't', String(q[k])); e.classList.toggle('nadie', !q[k]); }
+    const P = this.P, b = Math.max(0, this.yo), eco = P.eco[b], q = { c: 0, h: 0, l: 0 }; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (P.oficio[i] === 1) { const k = P.campos[P.campoDe_[i]]?.k; if (k) q[P.ley?.[b]?.caja?.[k]?.[0] ?? k]++; } } this.juntan = q;
+    for (const k of ['c', 'h', 'l']) { const e = this.$(`.rec[data-r=${k}]`), no = noUsa(P, b, k); if (e.hidden !== no) e.hidden = no; pon(e.querySelector('b'), 't', num(Math.floor(eco.r[k] + 1e-6))); pon(e.querySelector('small'), 't', String(q[k])); e.classList.toggle('nadie', !q[k]); }
     const g = this.$('.rec.gente'); pon(g.querySelector('b'), 't', `${eco.pob}/${eco.cupo}`); g.classList.toggle('lleno', eco.pob >= eco.cupo && eco.cupo < eco.techo);
     const n = this.sel.libres().length, l = this.$('.libres'); pon(l.querySelector('b'), 't', String(n)); l.classList.toggle('hay', n > 0); l.setAttribute('aria-label', plu(n, 'obrero sin trabajo', 'obreros sin trabajo'));
     const e = this.$('.etapa'); pon(e.querySelector('small'), 't', `Etapa ${eco.et}`); pon(e.querySelector('b'), 't', ETAPAS[eco.et].n); let f = 0; for (const i of P.edis[b]) { const c = P.cola[i]?.[0]; if (c?.k === 'etapa') f = c.t / (c.T || 1); } pon(e.querySelector('i'), 'width', (f * 100).toFixed(1) + '%');
@@ -356,7 +360,7 @@ export class Hud {
       const o = this.$('.ordenes [data-q=demoler]'), obra = P.obra[i] < 1; if (o) { pon(o.querySelector('span'), 't', obra ? 'Desarmar' : ORDEN.demoler[0]); const g = `t:${obra ? desarma(P, i).largo : ORDEN.demoler[2]}`; if (o.dataset.globo !== g) o.dataset.globo = g; } }
   }
   _botonera(h) {
-    const q = () => [...this.$('.ordenes').children].map((b) => b.dataset.q), antes = q(); this.quienes = h; this.conDedos = conDedos(); this.raiz.classList.toggle('tactil', this.conDedos); this.$('.ordenes').innerHTML = botonera(h); this._aprieta();
+    const q = () => [...this.$('.ordenes').children].map((b) => b.dataset.q), antes = q(); this.quienes = h; this.conDedos = conDedos(); this.raiz.classList.toggle('tactil', this.conDedos); this.$('.ordenes').innerHTML = botonera(h, this.P && !conMiedo(this.P, Math.max(0, this.yo)) ? 'campana' : ''); this._aprieta();
     if (antes.length) this.cambio = { t: performance.now(), antes, ya: q() };
   }
   /** Si se toca seguido en el mismo lugar y en el medio cambió el botón, cuál era el de antes. `t`: cuándo fue el toque (el del suceso: en un teléfono lento se atiende tarde). */
@@ -379,13 +383,13 @@ export class Hud {
   }
   _explica(q) {
     const i = q.indexOf(':'), que = i < 0 ? q : q.slice(0, i), v = q.slice(i + 1); if (que === 't') return `<p>${v}</p>`; const P = this.P; if (!P?.eco) return ''; const b = Math.max(0, this.yo), eco = P.eco[b];
-    if (que === 'k') return this.panel.ayuda(v); if (que === 'cola') { const c = P.cola[this.sel.edificio]?.[+v]; return c ? `<p><b>${nombre(c.k, eco, this.panel.suyas)}</b>${c.va ? '' : `, tarda ${mmss(c.T)}`}. Clic: cancelar, y vuelven ${montos(c.$)}.</p>` : ''; }
-    if (que === 'r') { const n = this.juntan?.[v] ?? 0, lo = v === 'l' ? 'lo' : 'la'; return `<h3>${RECURSO[v][0].toUpperCase() + RECURSO[v].slice(1)}</h3><p>Entran <b>${num(eco.entra[v])}</b> por minuto.<br>${n ? plu(n, `obrero ${lo} junta`, `obreros ${lo} juntan`) : `Nadie ${lo} junta`}.${v === 'h' && eco.siembras ? `<br>Resembrar ${POR.huerta.pl} ya se llevó <b>${num(eco.siembras * JUNTA.resiembra)}</b>.` : ''}</p>`; }
+    if (que === 'k') return this.panel.ayuda(v); if (que === 'cola') { const c = P.cola[this.sel.edificio]?.[+v]; return c ? `<p><b>${nombre(c.k, eco, this.panel.suyas)}</b>${c.va ? '' : `, tarda ${mmss(c.T)}`}. Clic: cancelar, y vuelven ${montos(c.$, this.panel.suyas)}.</p>` : ''; }
+    if (que === 'r') { const una = this.propio?.globoCaja(); if (una) return una; const n = this.juntan?.[v] ?? 0, lo = v === 'l' ? 'lo' : 'la'; return `<h3>${RECURSO[v][0].toUpperCase() + RECURSO[v].slice(1)}</h3><p>Entran <b>${num(eco.entra[v])}</b> por minuto.<br>${n ? plu(n, `obrero ${lo} junta`, `obreros ${lo} juntan`) : `Nadie ${lo} junta`}.${v === 'h' && eco.siembras ? `<br>${volver(suHuerta(P, b))} ya se llevó <b>${num(eco.siembras * suHuerta(P, b).vale)}</b>.` : ''}</p>`; }
     if (que === 'gente') return `<h3>Gente ${eco.pob} de ${eco.cupo}</h3><p>${eco.cupo >= eco.techo ? 'Es el tope' : `Cada ${EDI.vivienda.n} suma ${EDI.vivienda.pob} y cada ${EDI.centro.n} ${EDI.centro.pob}, hasta ${eco.techo}`}.${eco.techo < TECHO ? ` Con ${letras(CENTROS.tope)} ${POR.centro.pl} el tope sube a ${TECHO}.` : ''}</p>`;
     if (que === 'grupo') return `<p><b>Grupo ${v}</b>. Clic, o la tecla <kbd>${v}</kbd>: elegirlo. Dos veces: ir hasta ahí.</p><p>Con Mayús: sumarle lo elegido.</p>`;
     if (que === 'libres') return `<p>${this.sel.libres().length ? 'Están sin trabajo. Clic: el próximo. Con Mayús, todos juntos.' : `${sinObreros(P, b) || 'Todos tus obreros están trabajando'}.`} <kbd>O</kbd></p>`;
     if (que === 'etapa') { const otra = P.eco[1 - b].et, v2 = abreEn(P, b, eco.et + 1); return `<h3>${ETAPAS[eco.et].n}</h3><p>${eco.et < ETAPAS.length - 1 ? `Sigue ${ETAPAS[eco.et + 1].n}, y abre ${lista(v2)}.${fuerzaDe(eco.et + 1) ? ` Tu tropa pasa a pegar y aguantar ${pc(fuerzaDe(eco.et + 1))} más que al principio.` : ''} Se pasa en el ${EDI.centro.n}.` : `Es la última etapa${fuerzaDe(eco.et) ? `: tu tropa pega y aguanta ${pc(fuerzaDe(eco.et))} más que al principio` : ''}.`}</p><p>${BANDO[this.fac[1 - b]].n}: ${ETAPAS[otra].n}.</p>`; }
-    if (que === 'pueblo') { const m = this.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : de === b ? 'Es tuyo' : `Es ${deEl(this.fac[de])}`}. Da ${num(daPueblo(P, b))} de ${RECURSO[m.da]} por minuto.</p><p>${de === b ? '' : comoToma(P, b, P.pueblos[+v]) + '. '}Desde los ${mmss(DOMINIO.desde)}, el que aguanta los ${letras(this.P.pueblos.length)} ${mmss(DOMINIO.aguante)} seguidos gana.</p>`; }
+    if (que === 'pueblo') { const m = this.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : de === b ? 'Es tuyo' : `Es ${deEl(this.fac[de])}`}. ${dicePueblo(P, b, m.da, P.pueblos[+v])}.</p><p>${de === b ? '' : comoToma(P, b, P.pueblos[+v]) + '. '}Desde los ${mmss(DOMINIO.desde)}, el que aguanta los ${letras(this.P.pueblos.length)} ${mmss(DOMINIO.aguante)} seguidos gana.</p>`; }
     if (que === 'trueque') return `<p>Das <b>${TRUEQUE.da}</b> de ${RECURSO[v[0]]} y recibís <b>${TRUEQUE.recibe}</b> de ${RECURSO[v[1]]}.${eco.r[v[0]] < TRUEQUE.da ? ` <span class="mal">No te alcanza.</span>` : ' Con Mayús, cinco veces.'}</p>`; return '';
   }
 

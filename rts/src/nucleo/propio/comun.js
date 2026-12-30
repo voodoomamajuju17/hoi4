@@ -78,8 +78,9 @@ export const COMUN = congela({
    * `congente`: cuánto a pie por cada vehículo, en plata · `esperaHasta`: hasta qué hora no empieza nada · `noEntrar`: `[{ x, z, r }]`, donde no va ningún grupo salvo a defender
    * `estorba`: `[{ x, z, r, cuesta, id }]`, donde pasar sale caro: `cuesta`, en metros de rodeo que vale la pena dar; `id`, lo que hay que romper para que deje de estorbar, o -1
    * `sale`: `[{ x, z, r }]`, una marca de la que hay que salir ya: ésta se mira cuatro veces por segundo, y salen los de adentro que no pueden tirar
+   * `deja`: cuántos a pie conviene dejar parados al lado de cada pueblo propio · `manda`: `[{ id, n }]`, a qué unidad suya hay que correr ya, y con cuántos
    */
-  trato() { return { puntas: 1, abierto: false, congente: 0, esperaHasta: 0, noEntrar: [], estorba: [], sale: [] }; },
+  trato() { return { puntas: 1, abierto: false, congente: 0, esperaHasta: 0, noEntrar: [], estorba: [], sale: [], deja: 0, manda: [] }; },
 });
 
 /** Congela una ley entera y revisa que esté completa: con todas las claves de la común, ninguna de más, y cada una de lo que tiene que ser. Una ley sin congelar anda en la partida y se rompe al volver atrás en una repetición, que copia el estado. */

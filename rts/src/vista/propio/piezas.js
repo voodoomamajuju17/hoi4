@@ -8,7 +8,8 @@
  *   p.numero(x, z, n, { color, alto, de })           un número suelto, a `alto` metros del suelo; con `de`, «3/5»
  *   p.cartel(x, z, 'XII', { color, alto, talla })    lo mismo con letras: un nombre corto, hasta doce. `talla`: cuántas veces más grande
  *   p.abanico(x, z, giro, medio, r, { color, raya }) un pedazo de círculo con sus dos lados: para dónde mira, y `medio` a cada lado (en radianes, como `P.giro`)
- *   p.precio(clave, { x, z, texto, $, o, no })       un cartelito que se toca y manda la orden propia `o`, que es { v, … }: el que lo dibuja es la pantalla (mando/propio.js)
+ *   p.precio(clave, { x, z, texto, $, o, no, dibujo }) un cartelito que se toca y manda la orden propia `o`, que es { v, … }: el que lo dibuja es la pantalla (mando/propio.js). `dibujo`: trazos de SVG en 24 × 24, adelante del texto. `no` se dice abajo, si la facción le puso palabras cortas
+ *   p.elegido[v]                                     con cuál de sus `opciones` saldría ese verbo; sin nada, la primera
  *
  * `color`: 'mio', 'suyo', 'claro', 'ambar', 'celeste', 'naranja', 'gris', o [r, g, b]. Verde es de uno y rojo es del otro, juegue quien juegue: el color de la facción acá no va.
  */
@@ -22,7 +23,7 @@ const LETRA = 30, LIENZO = 48;                         // puntos de alto de un c
 const color = (c, si = 'ambar') => (Array.isArray(c) ? c : COLORES[c] ?? COLORES[si]);
 
 export class Piezas {
-  constructor(marcas, P, mapa) { Object.assign(this, { m: marcas, P, mapa }); this.precios = new Map(); this.alfa = 0; this.letras = new Map(); }
+  constructor(marcas, P, mapa) { Object.assign(this, { m: marcas, P, mapa }); this.precios = new Map(); this.elegido = {}; this.alfa = 0; this.letras = new Map(); }
   /** Arranca un cuadro: lo que se tocaba y nadie vuelve a pedir, se va. */
   empieza(alfa) { this.alfa = alfa; this.precios.clear(); for (const L of this.letras.values()) { for (const s of L.hechos) s.visible = false; L.n = 0; } }
 
@@ -71,7 +72,7 @@ function escribe(t, c) {
 
 /** De acá salen las de cada facción. Se arma una por bando que la juega, la maneje quien la maneje: lo que el otro tiene que ver sale de la suya. Mira `P` y no escribe nunca. */
 export class Vista {
-  /** `b`: de qué bando es · `yo`: el que mira (-1, nadie) · `piezas`: lo de arriba · `modelos`: los de los edificios · `edificios`: los dibujados, con `guia` para sus espejos y sus cargas, y `pieza` y `otro` para lo que les agrega o les cambia · `unidades`: ídem, con `baja` para los que se van con el arma baja · `sonido`. La que quiera menos sol en el campo deja en `nubla` cuánto, de 0 a 1; y la que ya señala a su manera a los que dejó mudos o quietos, en `senala` cuáles, y ésos no llevan el aro gris de todas. */
+  /** `b`: de qué bando es · `yo`: el que mira (-1, nadie) · `piezas`: lo de arriba · `modelos`: los de los edificios · `edificios`: los dibujados, con `guia` para sus espejos y sus cargas, `oscuro` para los que se quedaron sin luz, `pieza` y `otro` para lo que les agrega o les cambia, `aire` para los que bajan hechos y `apagados` para los que no dan nada · `unidades`: ídem, con `baja` para los que se van con el arma baja, `apaga` para los que se quedaron sin luz y `sueltas` para los que se ven y no están · `fx`: el polvo, el humo, el vapor y las chispas (efectos.js); puede no haber · `sonido`. La que quiera menos sol en el campo deja en `nubla` cuánto, de 0 a 1; y la que ya señala a su manera a los que dejó mudos o quietos, en `senala` cuáles, y ésos no llevan el aro gris de todas. La que dibuja ella con sus piezas a una unidad que no tiene modelo de tropa deja en `dibuja` sus tipos (un Set, al crearse), y la caja gris no sale. */
   constructor(d) { Object.assign(this, d); }
   /** En cada cuadro. `dt`: segundos de partida, cero en pausa. */
   actualiza(_alfa, _dt, _camara) {}

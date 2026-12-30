@@ -32,7 +32,7 @@ export function puede(P, b, o) {
     case 'cancelar': return !(mio(P, b, e) && P.tipo[e] !== T.pueblo && (P.obra[e] < 1 || P.cola[e][o.n ?? 0])) ? 'nada' : P.obra[e] < 1 && leTiran(P, e) ? 'tiros' : '';
     case 'reunion': return mio(P, b, e) && Number.isFinite(o.x ?? P.campos[o.campo]?.x) && Number.isFinite(o.z ?? P.campos[o.campo]?.z) ? '' : 'nada';
     case 'trueque': return !REC.includes(o.de) || !REC.includes(o.a) || o.de === o.a || !P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? 'nada' : P.eco[b].r[o.de] < TRUEQUE.da ? o.de : '';
-    case 'campana': return P.ley[b].miedo !== 0 && P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? '' : 'nada';
+    case 'campana': return o.si === false || P.ley[b].miedo !== 0 && P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? '' : 'nada';
     case 'demoler': return !mio(P, b, e) || P.tipo[e] === T.pueblo ? 'nada' : F.casa[P.tipo[e]] && P.obra[e] >= 1 && P.edis[b].filter((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1).length < 2 ? 'unico' : leTiran(P, e) ? 'tiros' : '';
     case 'propio': return 'nada';                                             // sin leyes no hay ninguna
     default: return '';

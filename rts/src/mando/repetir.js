@@ -16,9 +16,9 @@ import { TIPOS } from '../nucleo/datos.js';
 import { DT } from '../nucleo/partida.js';
 import { Panel, pon } from './panel.js';
 import { icono, ESCUDO } from './iconos.js';
-import { BANDO, NIVELES, ETAPAS, POR, EDI, PUEBLO, RECURSO, mmss, num, plu, letras } from './fichas.js';
-import { dominio, DOMINIO } from './razones.js';
-import { daPueblo } from './ley.js';
+import { BANDO, NIVELES, ETAPAS, POR, EDI, PUEBLO, deQue, mmss, num, plu, letras } from './fichas.js';
+import { dominio, DOMINIO, suHuerta, deNadie } from './razones.js';
+import { dicePueblo, suyo } from './ley.js';
 import { SEGUIBLE } from './final.js';
 import { TONO } from '../vista/fx/bandos.js';
 import { titulo, paraPasar, termino, final, hito, noSeLee, conoce, cual, elBando, delBando, dura, aHora, VIEJA, OTRA } from './relato.js';
@@ -62,6 +62,7 @@ class Vidrio extends Panel {
   _pone_obra(id) { super._pone_obra(id); const e = this.e.querySelector('.nota'); if (e.textContent.startsWith('Está parado')) e.textContent = 'Está parado: no hay nadie levantándolo.'; }
   _pone_pueblo(id) {
     const P = this.P, b = P.bando[id], t = P.toma[id] ?? 0, h = this.hud, v = this.e.querySelector('.toma'), e = this.e.querySelector('.hacia'), dice = b < 2 ? `Es ${delBando(h.repite.d, b)}` : t > 0 ? `De nadie. Lo está tomando ${BANDO[h.fac[P.tomaDe[id]]].el}` : 'De nadie';
+    const de = b < 2 ? b : h.repite.ojo; this._da_pueblo(id, de, de === h.repite.ojo || ![0, 1].some((q) => suyo(P, q).caja));   // el dibujo es el del que se le miran los números: si las cajas son distintas, el del otro no va
     this._vida(id); if (e.textContent !== dice) e.textContent = dice; v.hidden = b !== 2; v.firstChild.style.width = (t * 100).toFixed(0) + '%';
   }
   /** Sin nada elegido hay lugar para decir qué son las marcas de la línea: las que haya en esta partida, dibujadas como están ahí abajo. */
@@ -177,11 +178,11 @@ export class Repetir {
   _marca(o) { const j = this.main.juego(), P = this.V?.P; if (this.calcula || !j || j.P !== P || this.vel > 4) return; const b = o.blanco ?? -1, c = P.campos?.[o.campo], x = o.x ?? c?.x ?? P.x[b], z = o.z ?? c?.z ?? P.z[b]; if (Number.isFinite(x)) j.marcas.orden(o.q, x, z, b); if (o.q === 'propio' && this.hud.propio) this.hud.propio.dice(o, x, z); }
   /** Lo importante, mientras pasa. */
   _avisa(e) {
-    const h = this.hud, P = this.V.P, El = (b) => { const s = BANDO[h.fac[b]].el; return s[0].toUpperCase() + s.slice(1); }, t = (b) => (b ? 'mal' : 'bien'), huerta = EDI.huerta.n, c = e.q === 'etapa' ? P.edis[e.bando].find((i) => TIPOS[P.tipo[i]] === 'centro') : -1;
-    if (e.q === 'etapa') h.aviso('etapaajena', `${El(e.bando)} pasó a ${ETAPAS[e.et].n}`, null, null, () => c >= 0 && h.camara.va(P.x[c], P.z[c]), t(e.bando)); else if (e.q === 'pueblo' && e.bando > 1) h.aviso('pueblo', `${P.mapa.pueblos[P.pueblos.indexOf(e.id)]?.n ?? 'Un pueblo'} quedó de nadie`, e.x, e.z, null, 'ambar'); else if (e.q === 'pueblo') h.aviso('pueblo', `${El(e.bando)} tomó ${P.mapa.pueblos[P.pueblos.indexOf(e.id)]?.n ?? 'un pueblo'}`, e.x, e.z, null, t(e.bando));
+    const h = this.hud, P = this.V.P, El = (b) => { const s = BANDO[h.fac[b]].el; return s[0].toUpperCase() + s.slice(1); }, t = (b) => (b ? 'mal' : 'bien'), c = e.q === 'etapa' ? P.edis[e.bando].find((i) => TIPOS[P.tipo[i]] === 'centro') : -1;
+    if (e.q === 'etapa') h.aviso('etapaajena', `${El(e.bando)} pasó a ${ETAPAS[e.et].n}`, null, null, () => c >= 0 && h.camara.va(P.x[c], P.z[c]), t(e.bando)); else if (e.q === 'pueblo' && e.bando > 1) h.aviso('pueblo', deNadie(P.mapa.pueblos[P.pueblos.indexOf(e.id)]?.n ?? 'Un pueblo'), e.x, e.z, null, 'ambar'); else if (e.q === 'pueblo') h.aviso('pueblo', `${El(e.bando)} tomó ${P.mapa.pueblos[P.pueblos.indexOf(e.id)]?.n ?? 'un pueblo'}`, e.x, e.z, null, t(e.bando));
     else if (e.q === 'sale' && e.tipo === 'bes') { const x = P.x[e.id], z = P.z[e.id]; h.radar?.destello(x, z, TONO.naranja, 6); h.aviso('bestia', `${El(e.bando)} sacó una ${POR.bes.n}`, x, z, null, t(e.bando)); }
-    else if (e.q === 'siembra') { if (P.eco[e.bando].siembras === 1) h.aviso('siembra', `${El(e.bando)} sembró de nuevo una ${huerta}`, e.x, e.z, null, t(e.bando)); }   // la primera de cada uno; después pasa a cada rato
-    else if (e.q === 'aviso' && e.clase === 'resembrar') h.aviso('resembrar', `Se secó una ${huerta} ${delBando(this.d, e.bando)}: no hay chatarra para sembrarla`, e.x, e.z, null, t(1 - e.bando));
+    else if (e.q === 'siembra') { const H = suHuerta(P, e.bando); if (P.eco[e.bando].siembras === 1) h.aviso('siembra', `${El(e.bando)} ${H.otra[3]} de nuevo ${H.una}`, e.x, e.z, null, t(e.bando)); }   // la primera de cada uno; después pasa a cada rato
+    else if (e.q === 'aviso' && e.clase === 'resembrar') { const H = suHuerta(P, e.bando), de = delBando(this.d, e.bando), $ = deQue(P.conLey ? P.bandos[e.bando].fac : undefined, 'h'); h.aviso('resembrar', H.f ? `Se secó una ${H.n} ${de}: no hay ${$} para ${H.otra[0]}la` : `Un ${H.n} ${de} quedó ${H.otra[4]}: no hay ${$} para ${H.otra[0]}lo`, e.x, e.z, null, t(1 - e.bando)); }
     else if (e.q === 'aviso' && e.clase === 'pueblosabren') { if (e.bando) return; for (const i of P.pueblos) if (P.bando[i] === 2) h.radar?.destello(P.x[i], P.z[i], TONO.claro, 6); h.aviso('pueblosabren', 'Se abrieron los pueblos: ya se pueden tomar'); }   // viene una vez por bando
     else if (e.q === 'aviso' && e.clase === 'propio') h.propio?.relata(e);
     else if (e.q === 'muere' && !e.propio && !e.seVa && e.bando < 2) { const f = h._de(typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo), e.bando); if (f?.edif) h.aviso('cayo', `Cayó ${f.f ? 'una' : 'un'} ${f.n} ${delBando(this.d, e.bando)}`, e.x, e.z, null, t(1 - e.bando)); }
@@ -202,12 +203,12 @@ export class Repetir {
   _explica(q) {
     const [que, v] = q.split(':'), P = this.hud.P, eco = P?.eco?.[this.ojo]; if (!eco) return undefined; const quien = BANDO[this.hud.fac[this.ojo]].n;
     if (que === 'libres') { const n = this.hud.sel.libres().length; return `<p>${quien}: ${n ? plu(n, 'obrero sin trabajo', 'obreros sin trabajo') : 'todos sus obreros están trabajando'}.</p>`; } if (que === 'etapa') return `<h3>${ETAPAS[eco.et].n}</h3><p>Es la etapa ${delBando(this.d, this.ojo)}. ${BANDO[this.hud.fac[1 - this.ojo]].n}: ${ETAPAS[P.eco[1 - this.ojo].et].n}.</p>`;
-    if (que === 'pueblo') { const m = P.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : `Es ${delBando(this.d, de)}`}. Da ${num(daPueblo(P, de < 2 ? de : this.ojo))} de ${RECURSO[m.da]} por minuto.</p>`; } if (que === 'cola') return ''; return undefined;
+    if (que === 'pueblo') { const m = P.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : `Es ${delBando(this.d, de)}`}. ${dicePueblo(P, de < 2 ? de : this.ojo, m.da, P.pueblos[+v])}.</p>`; } if (que === 'cola') return ''; return undefined;
   }
   /** Lo que dice al apoyarse: sin «tuyo» ni qué hacer con el clic derecho, que acá no se manda. */
   _apoya(va, uno, a) {
-    const h = this.hud, P = h.P, s = h.sel, de = uno >= 0 && TIPOS[P.tipo[uno]] === 'pueblo' ? (P.bando[uno] < 2 ? `Es ${delBando(this.d, P.bando[uno])}.` : 'De nadie.') : '';
-    s.obreros = () => []; h.rotulo = (t, ...r) => Object.getPrototypeOf(h).rotulo.call(h, t && de ? t.replace(/(por minuto\. ).*$/, `$1${de}`) : t, ...r); try { va(uno, ...a); } finally { delete s.obreros; delete h.rotulo; }
+    const h = this.hud, P = h.P, s = h.sel;
+    s.obreros = () => []; h._deQuien = (i) => (P.bando[i] < 2 ? `Es ${delBando(this.d, P.bando[i])}.` : 'De nadie.'); try { va(uno, ...a); } finally { delete s.obreros; delete h._deQuien; }
   }
   /** El cartel del final cuenta lo que había cuando terminó, y no lo que siguió ardiendo atrás: así dice lo mismo jugándola que mirándola, a la velocidad que sea y con los saltos que sean. */
   _alTerminar(va) {

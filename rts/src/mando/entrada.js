@@ -17,7 +17,7 @@ import { di, conDedos } from './dedos.js';
 import { F, TIPOS } from '../nucleo/datos.js';
 import { esMejora, POR } from './fichas.js';
 import { Verbos } from './verbo.js';
-import { sacaDe, obrasDe, teclaEn } from './ley.js';
+import { sacaDe, obrasDe, teclaEn, conMiedo, comoToma } from './ley.js';
 import { frasea, faltan, traba, espera, sobraron, masCampo, paraJuntar, sinObreros, noLePegan, noAlcanza, flojos, lugar as lugarDe, enCalma } from './razones.js';
 
 const MAC = /Mac|iP(hone|ad)/.test(globalThis.navigator?.platform ?? '');
@@ -117,6 +117,8 @@ export class Entrada {
     this.marcas.orden(q, c.x, c.z, blanco); this.sonido?.ui?.(q); if (luego) { this.hud?.aviso?.('luego', luego, c.x, c.z, null, 'ambar'); return true; } this.hud?.dice?.(q, ids);   // la que queda para después no se contesta con un «voy»
     if (q === 'atacar' && blanco >= 0) { let no = noAlcanza(this.P, ids, blanco); const t = this.P.tipo[blanco]; if (!no && !this.dichoFlojo.has(t)) { no = flojos(this.P, ids, blanco); if (no) this.dichoFlojo.add(t); } if (no) this.hud?.aviso?.('sinpegar', no, x, z); } return true;   // la orden va igual: llegan y pelean con lo que haya; pero que se sepa
   }
+  /** Van soldados a un pueblo vacío y su facción no los toma así: se dice una vez, que después está el rótulo. Lo sabe porque `propio.pueblo` contesta otra cosa si hay tropa. */
+  _noToma(p) { const P = this.P, t = P.conLey ? comoToma(P, this.mio, p, true) : ''; if (!t || this.dichoFlojo.has('toma') || t === comoToma(P, this.mio, p)) return; this.dichoFlojo.add('toma'); this.hud?.aviso?.('sinpegar', t, P.x[p], P.z[p]); }
   /** No se pudo: suena y lo dice. `no` es una clave del núcleo o ya la frase. */
   _no(no, d = {}) { const s = this.sonido; if (s?.no) s.no(d.falta?.[0]?.[0] ?? d.clave ?? no); else s?.ui?.('error'); if (d.falta?.length) this.hud?.falta?.(d.falta.map((x) => x[0])); this.hud?.aviso?.('no', no.includes(' ') ? no : frasea(no, { eco: this.P.eco?.[this.mio], ...(this.propio ? { fac: this.P.bandos[this.propio.b].fac, en: this.P.noEn, datos: this.P.noDatos } : {}), ...d })); return false; }
   /**
@@ -132,7 +134,7 @@ export class Entrada {
       if (F.edif[P.tipo[blanco]]) {                                          // un pueblo vacío se toma parándose al lado; lo propio se ayuda, se trabaja o se cuida
         const lado = this._alLado(blanco), huerta = P.campos?.findIndex((c) => c.huerta === blanco) ?? -1; let ok = false;
         if (obr.length) ok = de === 2 ? this.ordena('mover', { ...lado, cola }, obr) : P.obra[blanco] < 1 || P.hp[blanco] < P.hpMax[blanco] - 0.5 ? this._ayuda({ ...l, blanco, cola }, obr) : huerta >= 0 ? this._junta({ ...l, campo: huerta, cola }, obr) : this.ordena('mover', { ...lado, cola }, obr);
-        return tropa.length ? this.ordena(va, { ...lado, cola }, tropa) : ok;
+        if (tropa.length) { ok = this.ordena(va, { ...lado, cola }, tropa); if (ok && de === 2 && tropa.every((i) => s.pelea(i))) this._noToma(blanco); } return ok;
       }
     }
     if (campo >= 0 && obr.length && modo !== 'mover') { const ok = this._junta({ x, z, campo, cola }, obr); return tropa.length ? this.ordena(va, { x, z, cola }, tropa) : ok; }
@@ -237,7 +239,7 @@ export class Entrada {
     }
     if (q === 'centro') { const v = s.casas(); if (!v.length) return this.sonido?.ui?.('error'); const k = v.indexOf(s.edificio), id = v[(k + 1) % v.length], c = v[Math.max(0, k)]; if (k >= 0 && !this._cerca(c)) return this.va(P.x[c], P.z[c]); s.pon([id]); if (k >= 0 && v.length > 1) this.va(P.x[id], P.z[id]); else if (conDedos() && !this._cerca(id)) this.va(P.x[id], P.z[id]); return this._elegi(); }   // una vez lo elige; otra, va. Con los dedos va de entrada: el que lo toca es porque no lo ve, y no tiene cómo saber que hay que tocar otra vez
     if (q === 'construir') { const ya = this._ocupado(); if (ya || !s.soloObreros) { if (!this._ponPeon(ya)) return; this._elegi(); } this.hud?.marcaObras?.(); return; }
-    if (q === 'campana') { this.tocada = !(P.eco[this.mio].campana ?? this.tocada); if (P.orden(this.mio, { q: 'campana', si: this.tocada }) === false) { this.tocada = false; return this._no(P.no || 'nada', { q }); } this.sonido?.ui?.('campana'); return this.hud?.campana?.(this.tocada); }
+    if (q === 'campana') { if (!conMiedo(P, this.mio)) return this._no('miedo'); this.tocada = !(P.eco[this.mio].campana ?? this.tocada); if (P.orden(this.mio, { q: 'campana', si: this.tocada }) === false) { this.tocada = false; return this._no(P.no || 'nada', { q }); } this.sonido?.ui?.('campana'); return this.hud?.campana?.(this.tocada); }
     if (q === 'demoler') return this.demuele();
     if (q === 'quitar') { const v = s.edificios.filter((i) => P.cola[i]?.length); if (!v.length) return this.sonido?.ui?.('error'); const id = v.reduce((a, b) => (P.cola[b].length > P.cola[a].length ? b : a)); return this.cancela(id, P.cola[id].length - 1); }
   }
@@ -408,7 +410,7 @@ export class Entrada {
   _tecla(e) {
     this.hora = e.timeStamp; if (e.target?.closest?.('textarea,input,select')) return; this._mayus(e.shiftKey); if (this.hud?.abierto) return;   // con un cartel abierto manda el cartel
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, ctrl = e.ctrlKey || e.metaKey, num = /^Digit(\d)$/.exec(e.code)?.[1];
-    if (num != null) { e.preventDefault(); if (!e.repeat) this._grupo(+num, ctrl, e.shiftKey); return; }
+    if (num != null) { e.preventDefault(); if (!e.repeat && !(this.modo === 'propio' && !ctrl && !e.shiftKey && this.propio.numero(+num))) this._grupo(+num, ctrl, e.shiftKey); return; }
     if (FLECHA[k]) { e.preventDefault(); this.teclas.add(k); return; }
     if (k === '+' || k === '=' || k === 'PageUp' || k === '-' || k === 'PageDown') { if (ctrl) return; e.preventDefault(); this._escala(); this.camara.acerca(k === '-' || k === 'PageDown' ? 1.16 : 1 / 1.16, this.ancho / 2, this.alto / 2); return; }
     if (ctrl) { if (k === 'a') { e.preventDefault(); this.accion('todas'); } else if ('sgxqm'.includes(k)) e.preventDefault(); return; }

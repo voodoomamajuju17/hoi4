@@ -20,6 +20,8 @@ const QUEDA = { infanteria: 16, vehiculo: 26, aerea: 26 }, SE_HUNDE = 3, MAX_RES
 /** El que se va con el arma baja (`baja`) va igual de rápido que siempre pero caminando: el paso se estira esto, que si no parece una película apurada. */
 const AL_PASO = 0.72;
 const POCO = { infanteria: 7, max: 120 };
+/** Lo que tarda en caerse el que se queda sin luz (`apaga`), y en volver a estar de pie, en segundos; y a cuánto del suelo baja la que vuela: anda sola, casi sin motor, y sigue siendo cosa del aire. */
+const SE_APAGA = 0.55, SE_PRENDE = 2, AL_RAS = 4;
 /** Con qué clip anda el obrero cargado, por `P.cargaDe`: el bulto y la herramienta son huesos del modelo y aparecen con cada clip. */
 const CARGA = ['carga_c', 'carga_h', 'carga_l'], OBR = TIPOS.indexOf('obr');
 /** De éstos se vuela por el aire; de los demás se cae en el lugar. */
@@ -111,6 +113,10 @@ export class Unidades {
     this.golpe = F(); this.hp = F(); this.cd = F(); this.cerca = new Uint8Array(N); this.mata = new Array(N).fill(null);
     /** Los que se van con el arma baja: 1 si ahora anda así, y cuánto la bajó ya, de 0 a 1. Lo pone la vista de su facción (vista/propio) en cada cuadro: caminan derechos, no apuntan, y el blindado deja el caño al frente y abajo. */
     this.baja = new Uint8Array(N); this.bajo = F();
+    /** Los que se quedaron sin luz: 1 si ahora duerme. También lo pone la vista de su facción, en cada cuadro. `llave` es por dónde va: 0 anda, 1 duerme, y de 1 a 2 se levanta. */
+    this.apaga = new Uint8Array(N); this.llave = F();
+    /** Los que se ven y no están en el campo, por bando: el que baja en paracaídas, el que ya se fue y todavía va caminando. [{ t, x, y, z, g, ip, ir, paso }]: el tipo, dónde tiene los pies, para dónde mira, cuánto se inclina y los metros que lleva andados, si anda. Los pone la vista de su facción (vista/propio) en cada cuadro; no llevan barra ni se tocan. */
+    this.sueltas = [[], []];
     this.restos = []; this.umbral = CERCA; this.medida = { cerca: 0, lejos: 0, sombra: 0, triangulos: 0, restos: 0 };
     this.manchas = new Manchas(this.grupo, N);
     this._f = new THREE.Frustum(); this._m = new THREE.Matrix4(); this._pl = new Float32Array(24); this._mat = new Float32Array(16);
@@ -140,7 +146,7 @@ export class Unidades {
       if (!this.esta[i]) this._nace(i, l);
       this._una(i, l, alfa, dt);
     }
-    this.ultimo = N; this._restos(dt); this.manchas.sube();
+    this.ultimo = N; this._restos(dt); this._sueltas(); this.manchas.sube();
     let c = 0, f = 0, s = 0, tri = 0, tc = 0;
     for (const L of this.lotes) for (const l of L) { if (!l) continue; l.sube(); const [a, b, d] = l.n, T = l.m.niveles; c += b; f += a; s += d; tc += b * T[0].t; tri += b * T[0].t + a * T[1].t + (a + b + d) * l.m.sombra[1] / 3; }
     // si hay demasiadas de cerca, se corre el límite; cuando afloja, vuelve
@@ -153,10 +159,14 @@ export class Unidades {
     const P = this.P; this.esta[i] = 1; this.lote[i] = l; this.x[i] = P.x[i]; this.z[i] = P.z[i]; this.g[i] = P.giro[i]; this.v[i] = 0;
     this.y[i] = this.mapa.alto(P.x[i], P.z[i]) + (l.m.clase === 'aerea' ? VUELO : 0); this.ip[i] = this.ir[i] = this.tg[i] = this.alza[i] = 0;
     this.fase[i] = azar(i) * 4; this.clip[i] = null; this.mez[i] = this.tm[i] = this.tor[i] = this.golpe[i] = this.ret[i] = this.quieta[i] = 0; this.tiro[i] = 99; this.nt[i] = 0; this.pide[i] = 0; this.cerca[i] = 0; this.mata[i] = null;
-    this.sp[i] = this.sr[i] = this.vp[i] = this.vr[i] = this.dt0[i] = this.ultGolpe[i] = this.baja[i] = this.bajo[i] = 0; this.ritmo[i] = 1; this.hp[i] = P.hp[i]; this.cd[i] = P.cd[i]; if (!l.inf) this._apoya(i, l, 1e3);
+    this.sp[i] = this.sr[i] = this.vp[i] = this.vr[i] = this.dt0[i] = this.ultGolpe[i] = this.baja[i] = this.bajo[i] = 0; this.llave[i] = this.apaga[i]; this.ritmo[i] = 1; this.hp[i] = P.hp[i]; this.cd[i] = P.cd[i]; if (!l.inf) this._apoya(i, l, 1e3);
   }
 
+  /** Un paso de la llave: se cae rápido, se levanta despacio, y si cambia de idea a mitad de camino sigue desde donde estaba. */
+  _gira(i, dt) { let c = this.llave[i]; if (this.apaga[i]) c = min(1, (c > 1 ? 2 - c : c) + dt / SE_APAGA); else if (c) { c = (c < 1 ? 2 - c : c) + dt / SE_PRENDE; if (c >= 2) c = 0; } this.llave[i] = c; }
+
   _una(i, l, alfa, dt) {
+    if (this.apaga[i] || this.llave[i]) this._gira(i, dt);
     const P = this.P, x = P.px[i] + (P.x[i] - P.px[i]) * alfa, z = P.pz[i] + (P.z[i] - P.pz[i]) * alfa, giro = P.pgiro[i] + vuelta(P.giro[i] - P.pgiro[i]) * alfa, torre = P.ptorre[i] + vuelta(P.torre[i] - P.ptorre[i]) * alfa;
     const dx = x - this.x[i], dz = z - this.z[i]; this.x[i] = x; this.z[i] = z;
     this.tiro[i] += dt; const hubo = P.cd[i] > this.cd[i] + 0.04 && this.tiro[i] > 0.12; this.cd[i] = P.cd[i];
@@ -167,11 +177,11 @@ export class Unidades {
     const D = l.suma(k), o = l.o; this._matriz(D, o, x, this.y[i], z, this.g[i], this.ip[i], this.ir[i], l.esc);
     if (l.inf) { D[o + 16] = this.f0[i]; D[o + 17] = this.f1[i]; D[o + 18] = this.mez[i]; D[o + 19] = this.tor[i]; D[o + 20] = 0; D[o + 21] = 0; }
     else { D[o + 16] = this.f0[i]; D[o + 17] = this.tg[i]; D[o + 18] = this.alza[i] + l.m.alza; D[o + 19] = this.ret[i]; D[o + 20] = this.sp[i]; D[o + 21] = this.sr[i]; D[o + 24] = D[o + 25] = D[o + 26] = D[o + 27] = 0; }
-    D[o + 22] = 0; D[o + 23] = this.golpe[i];
+    D[o + 22] = -this.llave[i]; D[o + 23] = this.golpe[i];
   }
 
   _infante(i, l, giro, torre, dx, dz, tira, dt) {
-    const P = this.P, C = l.m.clips, paso = hypot(dx, dz), v = (this.v[i] = arrima(this.v[i], dt > 0 ? min(paso / dt, 14) : 0, 14, dt)), anda = v > (this.quieta[i] > 0 ? 0.9 : 0.45), baja = this.baja[i], pelea = !baja && (P.estado[i] === 2 || this.tiro[i] < 2.2);
+    const P = this.P, C = l.m.clips, paso = hypot(dx, dz), v = (this.v[i] = arrima(this.v[i], dt > 0 ? min(paso / dt, 14) : 0, 14, dt)), anda = v > (this.quieta[i] > 0 ? 0.9 : 0.45), baja = this.baja[i], pelea = !baja && !this.llave[i] && (P.estado[i] === 2 || this.tiro[i] < 2.2);
     this.quieta[i] = anda ? 0 : this.quieta[i] + dt; this.y[i] = this.mapa.alto(this.x[i], this.z[i]);
     this.fase[i] += paso * (baja ? AL_PASO : dx * sin(giro) + dz * cos(giro) < -paso * 0.4 ? -1 : 1);
     // el cuerpo mira para donde camina; parado y peleando, para donde apunta
@@ -187,7 +197,7 @@ export class Unidades {
     const C = l.m.clips;
     // el disparo no espera a que termine la pose anterior
     if (this.clip[i] !== n || (tira && !C[n].ciclo)) { this.fv[i] = this.mez[i] < 0.5 ? this.f0[i] : this.f1[i]; this.tm[i] = this.dm[i] = this.clip[i] === null ? 0 : n.startsWith('tira') ? 0.06 : anda ? 0.14 : 0.22; this.clip[i] = n; this.tc[i] = C[n].ciclo ? azar(i * 7 + 2) * 6 : this.tiro[i]; }
-    this.tc[i] += dt * this.ritmo[i]; const c = C[n]; let f;
+    if (!this.llave[i]) this.tc[i] += dt * this.ritmo[i]; const c = C[n]; let f;
     if (c.avance) { f = (this.fase[i] / (c.avance * l.esc)) * c.n; f = ((f % c.n) + c.n) % c.n; } else if (c.ciclo) f = (this.tc[i] * c.fps) % c.n; else f = min(this.tiro[i] * c.fps, c.n - 1);
     if ((this.tm[i] = max(0, this.tm[i] - dt)) > 0) { this.f0[i] = this.fv[i]; this.f1[i] = c.i + (Math.round(f) % c.n); this.mez[i] = 1 - this.tm[i] / this.dm[i]; }
     else { const a = floor(f), b = c.ciclo ? (a + 1) % c.n : min(a + 1, c.n - 1); this.f0[i] = c.i + a; this.f1[i] = c.i + b; this.mez[i] = f - a; }
@@ -197,7 +207,7 @@ export class Unidades {
   _obrero(i, l, giro, dx, dz, dt) {
     const P = this.P, C = l.m.clips, paso = hypot(dx, dz), v = (this.v[i] = arrima(this.v[i], dt > 0 ? min(paso / dt, 14) : 0, 14, dt)), anda = v > (this.quieta[i] > 0 ? 0.9 : 0.45), baja = this.baja[i], oficio = P.oficio?.[i] ?? 0, lleva = (P.carga?.[i] ?? 0) > 0.5 ? CARGA[P.cargaDe?.[i] ?? 0] : null;
     this.quieta[i] = anda ? 0 : this.quieta[i] + dt; this.y[i] = this.mapa.alto(this.x[i], this.z[i]); this.fase[i] += baja ? paso * AL_PASO : paso; this.tor[i] = 0; let n = lleva ?? 'quieto', meta = giro;
-    if (anda) n = lleva ?? (baja || v / l.esc < 2.7 ? 'camina' : 'corre');
+    if (anda) n = lleva ?? (baja || v / l.esc < 2.7 ? 'camina' : 'corre'); else if (this.llave[i]) ;       // sin luz, ni junta ni martilla
     else if (oficio === 1 && P.fase[i] === 1) { n = 'trabaja'; const c = P.campos?.[P.campoDe_[i]]; if (c && abs(c.x - this.x[i]) + abs(c.z - this.z[i]) > 1) meta = atan2(c.x - this.x[i], c.z - this.z[i]); }
     else if (oficio === 2 && P.tarea[i] >= 0) {
       const o = P.tarea[i], m = (LADO[TODOS[P.tipo[o]]] ?? 3) * 1.5, ox = P.x[o] - this.x[i], oz = P.z[o] - this.z[i], ex = max(0, abs(ox) - m) * Math.sign(ox), ez = max(0, abs(oz) - m) * Math.sign(oz);
@@ -234,17 +244,21 @@ export class Unidades {
     // resorte de la suspensión: arranque, frenada, curva y culatazo
     const [k, c, inc] = m.resorte, tp = sujeta(ac * 0.0105 * inc, -0.11, 0.11) + (vuela ? -v * 0.012 : 0), tr = sujeta(-wg * v * 0.009 * inc, -0.13, 0.13) * (vuela ? 3 : 1);
     this.vp[i] += ((tp - this.sp[i]) * k - this.vp[i] * c) * h; this.vr[i] += ((tr - this.sr[i]) * k - this.vr[i] * c) * h; this.sp[i] = sujeta(this.sp[i] + this.vp[i] * h, -0.3, 0.16); this.sr[i] = sujeta(this.sr[i] + this.vr[i] * h, -0.2, 0.2);
-    if (vuela) { this.y[i] = arrima(this.y[i], this.mapa.alto(this.x[i], this.z[i]) + VUELO + sin(this.t * 1.1 + i) * 0.35, 3, dt); this.fase[i] += dt * C.fps; }
+    const anda = 1 - abs(this.llave[i] > 1 ? 2 - this.llave[i] : this.llave[i]);
+    if (vuela) { this.y[i] = arrima(this.y[i], this.mapa.alto(this.x[i], this.z[i]) + (anda < 1 ? this._ras(i, anda) : VUELO) + sin(this.t * 1.1 + i) * 0.35, anda < 1 ? 1.6 : 3, dt); this.fase[i] += dt * C.fps * (0.12 + 0.88 * anda); }
     else { this._apoya(i, l, dt); this.fase[i] += ((avanza + abs(dg) * m.caja[1][0] * 0.5) / C.avance) * C.n; }
-    this.f0[i] = ((this.fase[i] % C.n) + C.n) % C.n; this.bajo[i] = arrima(this.bajo[i], this.baja[i], 2.5, dt); this.tg[i] = vuela && !m.gira ? 0 : vuelta(torre - giro) * (1 - this.bajo[i]);
+    this.f0[i] = ((this.fase[i] % C.n) + C.n) % C.n; this.bajo[i] = arrima(this.bajo[i], anda < 1 ? 1 - anda : this.baja[i], 2.5, dt); this.tg[i] = vuela && !m.gira ? 0 : vuelta(torre - giro) * (1 - this.bajo[i]);
     const P = this.P, a = P.blanco?.[i] ?? -1, d = a >= 0 && P.vivo[a] ? hypot(P.x[a] - this.x[i], P.z[a] - this.z[i]) : 0;
     const quiere = (m.tipo === 'art' ? (d ? 0.42 + d * 0.004 : 0.12) : d ? atan2(this.mapa.alto(P.x[a], P.z[a]) - this.y[i] + (this.lotes[P.bando[a]]?.[P.tipo[a]]?.m.clase === 'aerea' ? VUELO : 0), d) - this.ip[i] * cos(this.tg[i]) : 0.02);
-    this.alza[i] = arrima(this.alza[i], this.baja[i] ? -0.12 : sujeta(quiere, -0.12, 0.9), 5, dt);
+    this.alza[i] = arrima(this.alza[i], this.baja[i] || this.apaga[i] ? -0.12 : sujeta(quiere, -0.12, 0.9), 5, dt);
   }
+
+  /** A cuánto del suelo queda la que vuela y se quedó sin luz: al ras, o arriba del techo que tenga abajo. */
+  _ras(i, anda) { const P = this.P, e = P.ocupa?.[P.nav.celdaDe(this.x[i], this.z[i])] ?? -1, piso = AL_RAS + (e >= 0 ? this.edificios?.alto?.(e) ?? 6 : 0); return min(VUELO, piso + (VUELO - piso) * anda); }
 
   /* ------------------------------------------------------------------ caídos y restos */
   _muere(i) {
-    const l = this.lote[i], m = l.m, P = this.P; this.esta[i] = 0;
+    const l = this.lote[i], m = l.m, P = this.P; this.esta[i] = this.apaga[i] = 0;
     const r = { id: i, l, x: this.x[i], y: this.y[i], z: this.z[i], g: this.g[i], ga: this.g[i], ip: this.ip[i], ir: this.ir[i], t: 0, fv: this.mez[i] < 0.5 ? this.f0[i] : this.f1[i], tg: this.tg[i], alza: this.alza[i], sp: this.sp[i], sr: this.sr[i], cerca: this.cerca[i], s: i * 13 + this.t * 7 };
     this._cae(r, this.mata[i] ?? { fuerte: azar(r.s) < 0.3 }); this.mata[i] = null;
     if (!l.inf) {
@@ -290,6 +304,14 @@ export class Unidades {
       }
     }
     this.restos.length = q;
+  }
+
+  _sueltas() {
+    for (const b of [0, 1]) for (const [n, r] of this.sueltas[b].entries()) {
+      const l = this.lotes[b][r.t], k = l ? this._donde(-1, r.x, r.y, r.z, l, r) : -1; if (k < 0) continue; const C = l.m.clips, D = l.suma(k), o = l.o, y = this.mapa.alto(r.x, r.z); this._matriz(D, o, r.x, r.y, r.z, r.g, r.ip ?? 0, r.ir ?? 0, l.esc); if (k < 2 && r.y - y < 1) this._mancha(l, r.x, y, r.z, r.g, 0, 0, 1);
+      if (l.inf) { const c = C[r.paso ? 'camina' : 'quieto'], f = (r.paso ? r.paso / (c.avance * l.esc) : ((this.t + n) * c.fps) / c.n) % 1 * c.n, a = floor(f); D[o + 16] = c.i + a; D[o + 17] = c.i + ((a + 1) % c.n); D[o + 18] = f - a; D[o + 19] = D[o + 20] = D[o + 21] = 0; }
+      else { const c = C.marcha; D[o + 16] = (((r.paso ?? 0) / c.avance) % 1) * c.n; D[o + 17] = D[o + 19] = D[o + 20] = D[o + 21] = 0; D[o + 18] = l.m.alza - (r.paso ? 0.12 : 0); D[o + 24] = D[o + 25] = D[o + 26] = D[o + 27] = 0; } D[o + 22] = D[o + 23] = 0;
+    }
   }
 
   /* ------------------------------------------------------------------ cámara */

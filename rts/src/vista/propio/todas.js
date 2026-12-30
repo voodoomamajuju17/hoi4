@@ -11,9 +11,9 @@ import { Gris } from './gris.js';
 const ANCHO = 3, RADIO = 3;                            // metros del trazo y del lugar que se apunta, si el verbo no dice
 
 export class Propias {
-  constructor({ motor, P, mapa, yo, modelos, marcas, edificios, unidades, sonido = null }) {
+  constructor({ motor, P, mapa, yo, modelos, marcas, edificios, unidades, fx = null, sonido = null }) {
     Object.assign(this, { motor, P, yo, edificios }); this.dia = (motor._dia ??= [motor.sol?.intensity, motor.cielo?.intensity]); this.piezas = new Piezas(marcas, P, mapa); this.gris = new Gris({ motor, P, mapa, unidades, edificios }); this.apunta = null;
-    this.v = P.bandos.map(({ fac }, b) => (Object.hasOwn(VISTAS, fac) ? new VISTAS[fac]({ motor, P, mapa, yo, b, modelos, edificios, unidades, sonido, piezas: this.piezas }) : null));
+    this.v = P.bandos.map(({ fac }, b) => (Object.hasOwn(VISTAS, fac) ? new VISTAS[fac]({ motor, P, mapa, yo, b, modelos, edificios, unidades, fx, sonido, piezas: this.piezas }) : null)); this.gris.suyas = this.v.map((v) => v?.dibuja);
     if (edificios) edificios.suma = (alfa, dt) => { this.piezas.alfa = alfa; for (const v of this.v) v?.solidos(alfa, dt); };   // antes que `actualiza`: los edificios se dibujan primero
   }
   evento(e) { for (const v of this.v) v?.evento(e); }

@@ -3,6 +3,7 @@
  * Tres formas: `ya` sale al apretar · `punto` se apunta y sale con un clic · `linea` se aprieta, se arrastra y sale al soltar, en una sola orden.
  * Mientras se apunta, el fantasma, el cursor tachado y el motivo salen de `P.puede` con la misma orden que después se manda: no hay una cuenta para mirar y otra para hacer.
  * Esc, el clic derecho o apretar de nuevo lo mismo lo sueltan. Con Mayús queda en la mano para otro.
+ * El que tiene de qué elegir (`opciones`) lleva en la mano una de ellas, y se acuerda de la última: se cambia con su número o tocando su tarjeta, sin soltarlo.
  * El que además se puede mantener apretado: si se apunta, queda en la mano al apretar y lo otro sale si se llena el anillo; si es `ya`, no se sabe cuál de los dos es hasta que lo sueltan.
  */
 import { CURSOR } from './cursores.js';
@@ -15,7 +16,7 @@ const TRAZO = 2;                                       // metros: con menos, no 
 
 export class Verbos {
   /** `e`: la Entrada, que es la que sabe del mouse, de la cámara y de lo elegido. */
-  constructor(e) { this.e = e; this.pasa = null; this.P = e.P; this.b = Math.max(0, e.mio); this.L = verbos(this.P, this.b); this.V = null; this.traza = null; this.aprieta = null; this.no = ''; this.clics = suyo(this.P, this.b).clic ?? []; }
+  constructor(e) { this.e = e; this.pasa = null; this.P = e.P; this.b = Math.max(0, e.mio); this.L = verbos(this.P, this.b); this.V = null; this.traza = null; this.aprieta = null; this.no = ''; this.cual = {}; this.clics = suyo(this.P, this.b).clic ?? []; }
 
   /** Qué hace una letra. undefined: nada de acá, vale lo de siempre. */
   tecla(w, mayus) { if (w === 'y') return 'grupo'; const l = w.toUpperCase(), de = (t) => this.L.find((V) => V.tecla === t); return ((mayus && de(`Mayús+${l}`)) || de(l))?.q; }
@@ -29,10 +30,21 @@ export class Verbos {
   _da(V) {
     const e = this.e, otra = this.V === V; e._modo(null); if (otra) return e.sonido?.ui?.('boton');
     if (!this.sirve(V)) return this._nadie(V);
-    if (V.forma === 'ya') return this.manda(V, this._pide(V)); this.V = V; e._modo('propio'); e.sonido?.ui?.('boton'); this.fantasma();
+    if (V.forma === 'ya') { if (!this._segura(V)) this.manda(V, this._pide(V)); return; } this.V = V; e._modo('propio'); e.sonido?.ui?.('boton'); this.fantasma();
+  }
+  /** El que pide dos veces lo mismo (`segura`): la primera dice qué se pierde. Vale para los mismos elegidos y por tres segundos y medio, como al demoler. */
+  _segura(V) {
+    const e = this.e, ids = e.seleccion.lista(), P = this.P, t = V.segura?.(P, this.b, this.elegidos(V)); if (!t || P.puede(this.b, this._pide(V))) return false; const de = `${V.q} ${ids.join()}`, ya = performance.now();
+    if (e.segura?.de === de && ya - e.segura.t < 3500) { e.segura = null; return false; } e.segura = { de, t: ya }; e.sonido?.ui?.('boton'); e.hud?.aviso?.('no', t); return true;
   }
   _nadie(V) { return this.e._no('quienes', { ...this._d(V), en: 0, datos: null }); }
-  _pide(V, mas) { return pide(this.P, this.b, V, { ids: this.e.seleccion.lista(), ...mas }); }
+  _pide(V, mas, k = this.kDe(V)) { return pide(this.P, this.b, V.opciones ? { ...V, k } : V, { ids: this.e.seleccion.lista(), ...mas }); }
+  /** Con cuál de sus opciones saldría: la última que se eligió, o la primera. */
+  kDe(V) { const L = V?.opciones?.(this.P, this.b); return L?.length ? (L.find((o) => o.k === this.cual[V.q]) ?? L[0]).k : V?.k; }
+  /** Elige una, por su clave. Lo que se toca en el campo tiene que saber cuál es: se lo dice a las piezas. */
+  elige(V, k) { this.cual[V.q] = k; if (this.e.vistas?.piezas) this.e.vistas.piezas.elegido[V.v] = k; this.e.sonido?.ui?.('boton'); if (this.e.hud?.propio) this.e.hud.propio.t = 0; }
+  /** Un número con el verbo en la mano: la tarjeta que lleva ese número. Si no hay de qué elegir, sigue siendo el grupo. */
+  numero(n) { const o = this.V?.opciones?.(this.P, this.b)[n - 1]; if (o) this.elige(this.V, o.k); return !!this.V?.opciones; }
   /** Lo que hace falta para decir en palabras lo que el núcleo acaba de contestar. */
   _d(V = this.V) { const P = this.P; return { q: 'propio', k: V?.tipo, en: P.noEn, datos: P.noDatos, fac: P.bandos[this.b].fac, eco: P.eco[this.b] }; }
   /** Manda la orden, y acusa recibo en el campo, en el oído y en el texto. */
@@ -60,7 +72,8 @@ export class Verbos {
   /** Perdió el foco: ni un trazo ni una tecla pueden quedar a medias. */
   olvida() { this.traza = this.aprieta = null; }
   /** ¿Queda alguien elegido para esto? El que no manda a nadie no mira lo elegido. */
-  sirve(V = this.V) { return !V?.quien || sirven(this.P, V, this.e.seleccion.lista()).length > 0; }
+  sirve(V = this.V) { return !V?.quien || this.elegidos(V).length > 0; }
+  elegidos(V) { return sirven(this.P, V, this.e.seleccion.lista()); }
 
   /* ---------- el mouse */
   baja(ev) {
@@ -102,9 +115,11 @@ export class Verbos {
     if (a && (a.f += dt / a.V.mantiene) >= 1) { this.aprieta = null; if (a.V.forma === 'ya') this.e._modo(null); if (!this.sirve(a.V)) this._nadie(a.V); else if (this.manda(a.V, this._pide(a.V, { largo: true })) === true) this.e._modo(null); } if (this.V) this.fantasma();
   }
   get cursor() { return this.no ? CURSOR.nada : this.V?.tipo ? CURSOR.obra : CURSOR.bandera; }
-  /** Por qué ese botón está apagado, sin contar el lugar: { no, en, datos }. Se pregunta por el medio de lo que se está mirando. */
-  estado(V) {
+  /** Por qué ese botón está apagado, sin contar el lugar: { no, en, datos }. Se pregunta por el medio de lo que se está mirando. `k`: por una de sus opciones, y no por la elegida. */
+  estado(V, k = this.kDe(V)) {
     const P = this.P; if (!this.sirve(V)) return { no: 'quienes', en: 0 }; if (P.ley[this.b].hace[V.v].tregua && enTregua(P)) return { no: 'tregua', en: TREGUA - P.t };
-    const { x, z } = this.e.camara.foco, no = P.puede(this.b, this._pide(V, V.forma === 'ya' ? {} : V.forma === 'linea' ? { x, z, x2: x, z2: z } : { x, z })); return { no: V.forma === 'ya' || DE_ENTRADA.has(no) ? no : '', en: P.noEn, datos: P.noDatos };
+    const { x, z } = this.e.camara.foco; let no = P.puede(this.b, this._pide(V, V.forma === 'ya' ? {} : V.forma === 'linea' ? { x, z, x2: x, z2: z } : { x, z }, k));
+    if (no && V.mantiene && V.forma === 'ya') { const { noEn, noDatos } = P, otro = P.puede(this.b, this._pide(V, { largo: true }, k)); if (!otro || otro === 'espera') no = otro; else { P.noEn = noEn; P.noDatos = noDatos; } }   // el toque no hace nada, pero mantenerlo sí: el botón no va apagado, o dice cuánto falta para eso
+    return { no: V.forma === 'ya' || DE_ENTRADA.has(no) || V.fijos?.includes(no) ? no : '', en: P.noEn, datos: P.noDatos };
   }
 }

@@ -124,13 +124,14 @@ export const RELOJ = { value: 0 };
  *   infantería  iA: cuadro, otro cuadro, mezcla, torsión del torso
  *   vehículos   iA: cuadro de marcha, giro de la torreta, alza del cañón (rad), retroceso (m) · iC: torreta volada (corrimiento y tumbo)
  *   todos       iB: cabeceo adelante, de costado, quemado (0-1), golpe (0-1)
+ *               el tercero, bajo cero, es el que se quedó sin luz (`apaga`, en unidades.js): de 0 a -1 se apaga y se le cae el cuerpo, en -1 duerme, y de -1 a -2 se levanta y parpadea hasta prenderse
  */
 const VERTICE = /* glsl */`
 attribute vec4 aHueso; attribute vec4 iA; attribute vec4 iB;
 #ifndef INFANTERIA
 attribute vec4 iC;
 #endif
-uniform highp sampler2D uPoses; uniform vec3 uTorre, uCanon, uCasco; uniform float uCuadros, uT;
+uniform highp sampler2D uPoses; uniform vec3 uTorre, uCanon, uCasco; uniform float uCuadros, uT, uCae;
 varying vec4 vDato;
 vec3 rota(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 void hueso(int h, int f0, int f1, float k, vec3 p0, vec3 n0, out vec3 p, out vec3 n, out float parte) {
@@ -148,7 +149,7 @@ void animar(inout vec3 p, inout vec3 n) {
     if (aHueso.w < 1.5) { float d = uv.x, f = uT * 7. - d * 4.2 + instanceMatrix[3].x + instanceMatrix[3].z; p.x += sin(f) * .16 * d; p.y += cos(f * .7) * .05 * d; n.x += cos(f) * .35; }
   }
 #endif
-  vec3 p0 = p, n0 = n; float parte;
+  vec3 p0 = p, n0 = n; float parte, ap = iB.z < 0. ? 1. - abs(1. + iB.z) : 0., caido = ap * ap * (3. - 2. * ap);
 #ifdef INFANTERIA
   int f0 = int(iA.x), f1 = int(iA.y); float k = iA.z;
 #else
@@ -158,6 +159,10 @@ void animar(inout vec3 p, inout vec3 n) {
   if (aHueso.z > 0.) { vec3 p2, n2; float b; hueso(int(aHueso.y), f0, f1, k, p0, n0, p2, n2, b); float w = aHueso.z / 255.; p = mix(p, p2, w); n = normalize(mix(n, n2, w)); parte = mix(parte, b, w); }
 #ifdef INFANTERIA
   if (parte > 0.) { ejeY(p, iA.w * parte); ejeY(n, iA.w * parte); }
+  if (caido > 0. && parte > 0.) {                            // se dobla por la cintura hacia adelante, y la cabeza cae sobre el pecho
+    float c = -.7 * caido * smoothstep(1.5, 1.58, p0.y) * step(abs(p0.x), .22), a = -.6 * caido * parte; if (c < 0.) { p.y -= 1.52; ejeX(p, c); ejeX(n, c); p.y += 1.52; }
+    p.y -= .95; ejeX(p, a); ejeX(n, a); p.y += .95 - .06 * caido * parte;
+  }
 #else
   if (parte > 3.5) p.z += iA.w;
   if (parte > 2.5) { p -= uCanon; ejeX(p, iA.z); ejeX(n, iA.z); p += uCanon; }
@@ -166,17 +171,22 @@ void animar(inout vec3 p, inout vec3 n) {
     if (iC.w != 0.) { ejeX(p, iC.w); ejeX(n, iC.w); ejeZ(p, iC.w * .6); ejeZ(n, iC.w * .6); }
     p += uTorre + iC.xyz;
   }
+  if (caido > 0. && parte > .5) p.y -= uCae * caido;
   if (parte > .5) { p -= uCasco; ejeX(p, iB.x); ejeX(n, iB.x); ejeZ(p, iB.y); ejeZ(n, iB.y); p += uCasco; }
 #endif
-  vDato = vec4(iB.z, iB.w, p.y, aHueso.w);
+  // la luz se va antes que el cuerpo; al volver parpadea mientras se levanta, y queda recién al final
+  float luz = iB.z > -1. ? 1. - smoothstep(0., .3, ap) : iB.z < -1.72 ? 1. : iB.z < -1.12 ? step(.62, fract(sin(floor(uT * 15.) * 12.99 + instanceMatrix[3].x) * 437.5)) : 0.;
+  vDato = vec4(iB.z < 0. ? luz - 1. : iB.z, iB.w, p.y, aHueso.w);
 }`;
 
 const conPoses = (sh, u) => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERTICE); };
 
+/** Cuántos metros se le baja el casco a la que se queda sin luz: la que camina se sienta entre las patas, y la que vuela baja entera (unidades.js). */
+const CAE = { bes: 0.9, nav: 0 };
 /** Material de una unidad y su par para la sombra. `m`: modelo; `color`: el del bando; `T`: texturas. */
 export function materiales(m, T, color) {
   const inf = m.clase === 'infanteria', v3 = (a) => ({ value: new THREE.Vector3(...(a ?? [0, 0, 0])) });
-  const u = { uPoses: { value: m.poses }, uTorre: v3(m.torre), uCanon: v3(m.canon), uCasco: v3(m.casco), uCuadros: { value: m.cuadros }, uT: RELOJ, uBando: { value: new THREE.Color(color) }, uDatos: { value: T.m }, uBrillo: { value: 1 }, uPie: { value: inf ? 0.75 : 1.1 } };
+  const u = { uPoses: { value: m.poses }, uTorre: v3(m.torre), uCanon: v3(m.canon), uCasco: v3(m.casco), uCuadros: { value: m.cuadros }, uT: RELOJ, uBando: { value: new THREE.Color(color) }, uDatos: { value: T.m }, uBrillo: { value: 1 }, uCae: { value: CAE[m.tipo] ?? 0.12 }, uPie: { value: inf ? 0.75 : 1.1 } };
   const defines = inf ? { INFANTERIA: 1 } : {};
   const mat = new THREE.MeshStandardMaterial({ map: T.c, normalMap: T.n ?? null, roughness: 1, metalness: 0, shadowSide: THREE.DoubleSide });
   mat.defines = { ...mat.defines, ...defines }; mat.name = 'unidad-' + m.nombre;
@@ -188,7 +198,7 @@ export function materiales(m, T, color) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform sampler2D uDatos; uniform vec3 uBando; uniform float uBrillo, uPie; varying vec4 vDato; vec4 datos;\n/** Ruedas y oruga insinuadas en el zócalo. */\nvec3 rodado(vec2 p) { if (p.x == 0.) return vec3(.006); float d = length(vec2((fract(p.x * 1.12) - .5) / 1.12, p.y - .3)), o = step(p.y, .09); return mix(vec3(.007), vec3(.062, .05, .036), max(o, (1. - smoothstep(.23, .28, d)) * (.55 + .45 * step(.1, d)))); }')
       .replace('#include <map_fragment>', `#include <map_fragment>
-datos = texture2D(uDatos, vMapUv);
+datos = texture2D(uDatos, vMapUv); float quema = max(0., vDato.x), duerme = max(0., -vDato.x);
 if (vDato.w > .5) { datos = vec4(0., 1., 0., 0.); diffuseColor.rgb = vDato.w > 2.5 ? rodado(vMapUv) : vDato.w > 1.5 ? vec3(.02) : uBando * (vMapUv.y < .3 ? .35 : 1.); }
 { float l = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
 #ifdef INFANTERIA
@@ -199,13 +209,14 @@ if (vDato.w > .5) { datos = vec4(0., 1., 0., 0.); diffuseColor.rgb = vDato.w > 2
 #endif
   diffuseColor.rgb *= mix(.5, 1., smoothstep(0., uPie, vDato.z));                       // contra el piso llega menos luz
   float h = texture2D(uDatos, vMapUv * 2.3).g;
-  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.012, .012, .013), vec3(.058, .046, .038), h * h * h) * (.55 + 1.5 * sqrt(l)), vDato.x); }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(datos.g, .95, vDato.x);')
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.012, .012, .013), vec3(.058, .046, .038), h * h * h) * (.55 + 1.5 * sqrt(l)), quema);
+  if (duerme > 0.) diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)) * vec3(.17, .19, .23), duerme * .92); }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(datos.g, .95, quema);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-totalEmissiveRadiance += diffuseColor.rgb * smoothstep(.55, .9, datos.r) * 2.2 * uBrillo * (1. - vDato.x) + (diffuseColor.rgb * .9 + vec3(.09, .045, .015)) * vDato.y;`)
+totalEmissiveRadiance += diffuseColor.rgb * smoothstep(.55, .9, datos.r) * 2.2 * uBrillo * (1. - quema - duerme) + (diffuseColor.rgb * .9 + vec3(.09, .045, .015)) * vDato.y;`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (vDato.w > .5) normal = normalize(vNormal);')
       // filo del color del bando, sólo por arriba
-      .replace('#include <opaque_fragment>', `{ float b = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), a = smoothstep(.0, .7, dot(normal, viewMatrix[1].xyz)); outgoingLight += uBando * b * b * a * ${inf ? '.9' : '.3'} * (1. - vDato.x) * step(vDato.w, 2.5); }
+      .replace('#include <opaque_fragment>', `{ float b = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), a = smoothstep(.0, .7, dot(normal, viewMatrix[1].xyz)); outgoingLight += uBando * b * b * a * ${inf ? '.9' : '.3'} * (1. - quema - duerme) * step(vDato.w, 2.5); }
 #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => 'unidad' + (inf ? '-inf' : '-veh') + (T.n ? '-n' : '');

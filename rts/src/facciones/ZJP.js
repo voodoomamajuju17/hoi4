@@ -56,7 +56,7 @@ export default {
       [`lleva${k}`]: { mio: `${n} se llevó lo que se debía, y cierra ${mm(HOJA.cierra)}`, tono: 'ambar', va: false },
       [`deja${k}`]: { mio: `${n} terminó de cobrar, y cierra ${mm(HOJA.cierra)}. Los pagados ya hacen caso`, tono: 'ambar' },
     })),
-    rompio: { suyo: 'Rompiste algo prestado: +{n} de chatarra', tono: 'bien', va: false },
+    rompio: { suyo: 'Rompiste algo prestado: +{n} de {h}', tono: 'bien', va: false },
   },
   propio: {
     modelos: ['grua'],

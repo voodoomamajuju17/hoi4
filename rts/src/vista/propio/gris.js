@@ -19,8 +19,8 @@ export class Gris {
     this.mano = pone(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false }), 1); this.mano.name = 'gris-fantasma'; this.fan = null;
     this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3(); this._eje = new THREE.Vector3(0, 1, 0); this._cae = new THREE.Vector3(); this._inclina = new THREE.Quaternion(); if (edificios) edificios.gris = this; unidades.gris = this;
   }
-  /** ¿Se dibuja con otra cosa? */
-  _tiene(i) { const P = this.P, t = P.tipo[i], b = P.bando[i]; return F.edif[t] ? !!this.edificios?._modelo(t, b) : !!this.unidades.lotes[b]?.[t]; }
+  /** ¿Se dibuja con otra cosa? `suyas`: por bando, los tipos de unidad que pinta la vista de su facción con sus propias piezas (`dibuja`). */
+  _tiene(i) { const P = this.P, t = P.tipo[i], b = P.bando[i]; if (this.suyas?.[b]?.has(t)) return true; return F.edif[t] ? !!this.edificios?._modelo(t, b) : !!this.unidades.lotes[b]?.[t]; }
   _alto(t) { return F.pisa[t] ? BAJO : TALLE[t].alto; }
   /** De los pies al techo de algo que no tiene modelo. */
   alto(i) { const P = this.P, t = P.tipo[i]; return this._alto(t) * (F.edif[t] && P.obra[i] < 1 ? Math.max(0.12, P.obra[i]) : 1); }

@@ -3,7 +3,7 @@
  *   NODE_PATH=$(npm root -g) node tools/edificios/tira.cjs [FCU,EFE] [--en carpeta] [--a carpeta] [--mira hoja.png]
  * Sin facciones, las diez. Las mismas medidas que los retratos de la tropa (184×138 cada una, en fila y en el orden de TIPOS), la misma cámara y la misma luz para todas (tira.js), menos los que su archivo pida mirar distinto (FOTO). Hay que
  * volver a sacarla cada vez que se convierte un edificio. La que sale igual a la que estaba no se toca.
- * La que tiene edificios que sólo salen con sus reglas (`propio.modelos`) lleva otra tira más, XXX_p.webp, con ésos en ese orden.
+ * La que tiene edificios que sólo salen con sus reglas (`propio.modelos`) lleva otra tira más, XXX_p.webp, con ésos en ese orden. El que pisa a uno de siempre se mira con FOTO.xxx_p, así la foto de siempre queda como está.
  * `--en`: edificios recién convertidos en otra carpeta (convertir.mjs --en), que tapan a los de public/. `--a`: deja las tiras ahí y no en public/img.
  * `--mira`: además, una hoja con todas sobre el color del botón, al tamaño de la tira, al de una computadora (46 puntos) y al de un teléfono (33).
  */
@@ -49,7 +49,7 @@ o.convert('RGB').save(sys.argv[1])
       for (const k of SON) { const u = await p.evaluate(([f, k, o]) => { pone(f, k); return saca(368, 276, o); }, [f, k, FOTO?.[k]]); F.push(path.join(tmp, `${f}_${k}.png`)); fs.writeFileSync(F.at(-1), Buffer.from(u.split(',')[1], 'base64')); }
       console.log(f + ':', execFileSync('python3', ['-c', PEGAR, path.join(sale, f + '_e.webp'), ...F], { encoding: 'utf8' }).trim());
       const suyos = FACCIONES[f].propio?.modelos ?? [], G = []; if (!suyos.length) continue; await p.evaluate((f) => trae(f, true), f);
-      for (const k of suyos) { const u = await p.evaluate(([f, k, o]) => { pone(f, k); return saca(368, 276, o); }, [f, k, FOTO?.[k]]); G.push(path.join(tmp, `${f}_${k}.png`)); fs.writeFileSync(G.at(-1), Buffer.from(u.split(',')[1], 'base64')); }
+      for (const k of suyos) { const u = await p.evaluate(([f, k, o]) => { pone(f, k, o); return saca(368, 276, o); }, [f, k, FOTO?.[`${k}_p`] ?? FOTO?.[k]]); G.push(path.join(tmp, `${f}_${k}.png`)); fs.writeFileSync(G.at(-1), Buffer.from(u.split(',')[1], 'base64')); }
       console.log(f + ', lo propio:', execFileSync('python3', ['-c', PEGAR, path.join(sale, f + '_p.webp'), ...G], { encoding: 'utf8' }).trim());
     }
   } finally { await b.close(); fs.rmSync(tmp, { recursive: true, force: true }); }

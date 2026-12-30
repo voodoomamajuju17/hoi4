@@ -192,3 +192,65 @@ export const PLANOS = {
     p.pone('panel').caja(-0.9, 0.15, -2.8, 0.9, 1.5, -2.15, { bisel: 0.12 }); pernos(p, [[-2.4, 0.15, -1.6], [2.4, 0.15, -1.6]], 0.14, 0.6); for (const s of [-1, 1]) baliza(p, s * 0.65, 1.5, -2.5, 0.14); arma('obus', [0, 1, 0], 1.18);
   },
 };
+
+/* ---------- lo que sólo sale con sus reglas: el auto, las marcas de las empresas y lo que cae del cielo */
+/** Un perfil de costado, [z, y], estirado a lo ancho entre `-m` y `m`. Se arma corrido un metro: así la junta de la cerámica cae afuera y no parte el capó al medio. */
+const costado = (p, L, m) => p.en(lugar(1, 0, 0, { gy: -PI / 2 }), (o) => o.perfil(L, 1 - m, 1 + m, { cerrado: true, suave: 0 }));
+/** Un vidrio del auto: su cara va de 0 a 1,5 a lo ancho, que es un paño justo de la pintura, y así el marco cae en el borde y no cruzado. */
+const luna = (p, x, L, a) => p.en(lugar(x, 0, 0), (o) => { o.pone('vidrio', { tono: 0.62 }); cara(o, L, a); });
+const RUEDA = 0.44;
+/** La de una empresa: el disco encendido en la punta de un mástil, con su dibujo en relieve. Se arma mirando a +z, con el pie en el piso; la vista lo pone de frente a la cámara. */
+const ASTA = 0.75, DISCO = 1.2, LISO = 4;
+/** Una figura chata, [x, y], de `z0` a `z`. Se arma achicada en el medio de un paño y se agranda al ponerla: así no le cruza ninguna junta ni ningún remache de la pintura. */
+const chata = (p, L, z0, z) => p.en(lugar(-LISO / 2, -LISO / 2, 0, { e: [LISO, LISO, LISO] }), (o) => o.perfil(L.map(([x, y]) => [x / LISO + 0.5, y / LISO + 0.5]), z0 / LISO, z / LISO, { cerrado: true, suave: 0 })), relieve = (p, L, z = 0.09) => chata(p, L, -0.02, z);
+const letrero = (glifo) => (p) => {
+  const y = ASTA + DISCO; p.pone('metal').barra([0, 0, 0], [0, ASTA + 0.05, 0], 0.09, 5, { puntas: false });
+  p.en(lugar(0, y, 0, { gx: PI / 2 }), (o) => { o.pone('bando', { tono: 1.35 }).torno([[DISCO - 0.14, -0.12], [DISCO, -0.12], [DISCO, 0.13], [DISCO - 0.14, 0.13], [DISCO - 0.14, 0.02]], 18, { suave: 0 }); });
+  p.pone('marino', { tono: 0.62 }); p.en(lugar(0, y, 0), (o) => chata(o, poli(18, DISCO - 0.08), -0.1, 0.04)); p.en(lugar(0, y, 0.04), glifo);
+};
+/** La gota de Castellane: punta arriba y panza redonda. */
+const GOTA = [[0, 0.96], [0.17, 0.52], [0.5, 0.12], [0.66, -0.24], [0.55, -0.6], [0.29, -0.83], [0, -0.9], [-0.29, -0.83], [-0.55, -0.6], [-0.66, -0.24], [-0.5, 0.12], [-0.17, 0.52]];
+export const PROPIOS = {
+  /** El auto del Agente: blanco, bajo y sin arma, con las ruedas y los vidrios del Explorador de la casa y las cinco barras en el techo. Las ruedas giran con los metros que anda. */
+  age(p) {
+    p.pone('marino', { tono: 0.7 }).caja(-0.86, 0.3, -2.0, 0.86, 0.6, 2.0, { sin: '' }); p.pone('panel', { tono: 1.12 }); costado(p, [[-2.15, 0.46], [2.12, 0.46], [2.2, 0.68], [1.95, 0.9], [0.98, 1.04], [-1.95, 1.1], [-2.2, 0.92]], 0.94);
+    // filo del color de la casa: la cintura y una franja por el capó
+    p.pone('bando').caja(-0.965, 0.74, -2.12, 0.965, 0.84, 1.98, { sin: 'y-y+' }); cara(p, [[-0.24, 0.925, 1.93], [0.24, 0.925, 1.93], [0.24, 1.055, 1.0], [-0.24, 1.055, 1.0]], [0, 1, 0.2]);
+    // cabina: parabrisas, luneta y ventanillas oscuras, con el techo blanco arriba
+    luna(p, -0.75, [[-0.1, 1.03, 1.02], [1.6, 1.03, 1.02], [1.42, 1.56, 0.36], [0.08, 1.56, 0.36]], [0, 1, 1]); luna(p, -0.75, [[-0.1, 1.09, -1.85], [1.6, 1.09, -1.85], [1.42, 1.58, -1.4], [0.08, 1.58, -1.4]], [0, 1, -1]);
+    p.pone('vidrio', { tono: 0.5 }); for (const s of [-1, 1]) cara(p, [[s * 0.85, 1.03, 1.02], [s * 0.67, 1.56, 0.36], [s * 0.67, 1.58, -1.4], [s * 0.85, 1.09, -1.85]], [s, 0.3, 0]);
+    p.pone('panel', { tono: 1.2 }).en(lugar(-1, 0, -0.52), (o) => o.tronco([[0.26, -0.98], [1.74, -0.98], [1.74, 0.98], [0.26, 0.98]], [[1.54, 0], [1.62, 0], [1.68, 0.08]])); p.fino(() => { for (const s of [-1, 1]) { p.barra([s * 0.87, 1.02, 1.02], [s * 0.7, 1.57, 0.38], 0.045, 4, { puntas: false }); p.barra([s * 0.87, 1.06, -0.2], [s * 0.7, 1.57, -0.3], 0.05, 4, { puntas: false }); p.barra([s * 0.87, 1.08, -1.85], [s * 0.7, 1.57, -1.42], 0.045, 4, { puntas: false }); } });
+    disco(p, 0, 1.69, -0.52, 0.6, 14);
+    // guardabarros y ruedas: blancas, de seis rayos, con el centro de oro
+    for (const [z, a] of [[1.32, 0], [-1.32, 1]]) for (const s of [-1, 1]) {
+      const x = s * 0.92; p.pone('panel', { tono: 1.1 }); p.en(lugar(0, 0, z), (o) => o.en(lugar(0, 0, 0, { gy: -PI / 2 }), (q) => q.perfil([[-0.62, 0.62], [-0.44, 0.92], [0, 1.0], [0.44, 0.92], [0.62, 0.62], [0.5, 0.6], [0.34, 0.8], [0, 0.88], [-0.34, 0.8], [-0.5, 0.6]], s > 0 ? -1.08 : 0.9, s > 0 ? -0.9 : 1.08, { cerrado: true, suave: 0 })));
+      p.parte('trabaja', [x, RUEDA, z], (o) => o.en(lugar(x, RUEDA, z, { gz: (-s * PI) / 2 }), (q) => { q.pone('viga', { tono: 0.7 }).torno([[RUEDA - 0.1, -0.15], [RUEDA, -0.12], [RUEDA, 0.1], [RUEDA - 0.09, 0.15]], 12, { suave: 40 }); q.pone('marino', { tono: 0.5 }).torno([[RUEDA - 0.09, 0.08], [0, 0.08]], 6, { suave: 0 }); q.pone('panel', { tono: 1.2 }); for (let k = 0; k < 3; k++) q.en(lugar(0, 0, 0, { gy: (k * PI) / 3 }), (r) => r.caja(-RUEDA + 0.08, 0.07, -0.055, RUEDA - 0.08, 0.14, 0.055, { sin: 'y-x-x+' })); q.pone('oro', { tono: 1.2 }).torno([[0.11, 0.12], [0.08, 0.19], [0, 0.19]], 6); }), { eje: 0, v: 1 / RUEDA });
+    }
+    p.pone('foco'); for (const s of [-1, 1]) p.caja(s * 0.62 - 0.22, 0.7, 2.02, s * 0.62 + 0.22, 0.8, 2.2, { sin: 'y-z-' }); p.pone('metal').caja(-0.34, 0.5, 2.05, 0.34, 0.72, 2.21, { sin: 'y-z-' }); p.pone('oro').caja(-0.9, 0.86, -2.24, 0.9, 0.92, -2.1, { sin: '' }); p.pone('panel', { tono: 1.1 }).caja(-0.98, 0.4, -2.26, 0.98, 0.62, -2.08, { sin: '' });
+  },
+  /** Meridian, las armas. */
+  fusil: letrero((p) => p.en(lugar(0, -0.02, 0, { gz: 0.62, e: [1.08, 1.25, 1] }), (o) => { o.pone('panel', { tono: 1.35 }); relieve(o, [[-0.92, -0.26], [-0.62, -0.2], [-0.4, -0.02], [-0.4, 0.14], [-0.92, 0.06]]); relieve(o, [[-0.4, -0.06], [0.2, -0.02], [0.2, 0.16], [-0.4, 0.16]], 0.13); relieve(o, [[0.2, 0.02], [0.98, 0.04], [0.98, 0.13], [0.2, 0.15]]); relieve(o, [[-0.32, -0.06], [-0.14, -0.05], [-0.24, -0.4], [-0.42, -0.36]]); relieve(o, [[-0.02, -0.03], [0.18, -0.02], [0.2, -0.36], [0.02, -0.42]]); relieve(o, [[-0.26, 0.16], [0.08, 0.16], [0.08, 0.3], [-0.26, 0.3]]); relieve(o, [[0.74, 0.13], [0.84, 0.13], [0.84, 0.26], [0.74, 0.26]]); })),
+  /** Halvorsen-Ito, la comida. */
+  espiga: letrero((p) => { p.pone('oro', { tono: 1.7 }); relieve(p, [[-0.05, -0.92], [0.05, -0.92], [0.04, 0.3], [-0.04, 0.3]], 0.06); const grano = (x, y, a) => p.en(lugar(x, y, 0, { gz: a }), (o) => relieve(o, [[0, -0.02], [0.13, 0.17], [0.11, 0.3], [0, 0.46], [-0.11, 0.3], [-0.13, 0.17]], 0.11)); grano(0, 0.38, 0); for (const [k, y] of [0.12, -0.18, -0.48].entries()) for (const s of [-1, 1]) grano(s * 0.05, y - k * 0.02, -s * 0.72); }),
+  /** Castellane, el agua cortada: la gota con la raya encima. */
+  gota: letrero((p) => { p.pone('panel', { tono: 1.35 }); relieve(p, GOTA, 0.08); p.en(lugar(0, 0, 0, { gz: -PI / 4 }), (o) => { o.pone('marino', { tono: 0.62 }).caja(-1.02, -0.16, 0.02, 1.02, 0.16, 0.1, { sin: 'z-' }); o.pone('oro', { tono: 1.7 }).caja(-1.08, -0.095, 0.02, 1.08, 0.095, 0.17, { sin: 'z-' }); }); }),
+  /** El avión de Obsidian Ledger: un ala negra con filos de oro, dos turbinas que giran y la cola en ve, como el Ala de Obsidiana. El morro, a +z. */
+  ala(p) {
+    const M = [[0, 6.2], [0.75, 4.2], [1.15, 1.6], [7.6, -2.5], [7.75, -3.7], [3.4, -2.6], [1.5, -3.6], [1.1, -4.6]], L = [...M, ...M.slice(1).reverse().map(([x, z]) => [-x, z])];
+    p.pone('marino', { tono: 0.36 }).tronco(L, [[-0.18, 0.12], [0, 0], [0.2, 0.22]], { sin: '' }); p.pone('marino', { tono: 0.5 }).tronco([[0, 5.6], [0.62, 3.6], [0.95, 0.4], [0.85, -4.2], [-0.85, -4.2], [-0.95, 0.4], [-0.62, 3.6]], [[0.15, 0], [0.75, 0.3]]); p.pone('vidrio', { tono: 0.6 }).tronco([[0, 4.7], [0.36, 3.5], [0.4, 2.2], [-0.4, 2.2], [-0.36, 3.5]], [[0.6, 0], [0.98, 0.14]]);
+    for (const s of [-1, 1]) {
+      p.pone('oro', { tono: 1.2 }); cara(p, [[s * 1.2, 0.24, 1.52], [s * 7.45, 0.24, -2.42], [s * 7.0, 0.24, -2.75], [s * 1.2, 0.24, 0.85]], [0, 1, 0]); p.pone('bando'); cara(p, [[s * 1.3, 0.23, -2.9], [s * 3.4, 0.23, -2.25], [s * 7.3, 0.23, -3.2], [s * 7.3, 0.23, -3.45], [s * 3.4, 0.23, -2.55], [s * 1.5, 0.23, -3.3]], [0, 1, 0]);
+      p.en(lugar(s * 2.75, 0, -1.1), (o) => { o.pone('metal', { tono: 0.7 }).torno([[1.05, 0.1], [1.05, 0.5], [0.88, 0.5], [0.88, 0.22]], 12, { suave: 30 }); o.pone('marino', { tono: 0.2 }).torno([[0.9, 0.24], [0, 0.24]], 12, { suave: 0 }); });
+      p.parte('gira', [s * 2.75, 0.3, -1.1], () => p.en(lugar(s * 2.75, 0.34, -1.1), (o) => { o.pone('panel'); for (let k = 0; k < 2; k++) o.en(lugar(0, 0, 0, { gy: (k * PI) / 2 }), (q) => q.caja(-0.82, 0, -0.12, 0.82, 0.06, 0.12)); o.pone('oro').torno([[0.2, 0], [0.16, 0.16], [0, 0.18]], 6); }), { eje: 1, v: 17 * s });
+      p.pone('marino', { tono: 0.42 }); p.en(lugar(s * 0.7, 0.4, -3.6, { gz: -s * 0.5 }), (o) => costado(o, [[-1.3, 0], [1, 0], [-0.7, 1.7], [-1.5, 1.7]], 0.06));
+    }
+    p.pone('bando').caja(-0.12, 0.72, -3.9, 0.12, 0.8, 2.0); disco(p, 0, 0.82, -1.2, 0.62, 12);
+  },
+  /** Un paracaídas abierto, con las cuerdas juntas en el origen, que es donde va atado lo que baja. Los gajos, blancos y del color de la casa. */
+  para(p) {
+    const n = 10, B = [[2.3, 4.0], [2.16, 4.55], [1.6, 5.15], [0.75, 5.5], [0.22, 5.56]]; for (let k = 0; k < n; k++) p.pone(k & 1 ? 'bando' : 'panel', { tono: k & 1 ? 1.1 : 1.2 }).torno(B, 1, { arco: (2 * PI) / n, desde: (k * 2 * PI) / n, suave: 60 }); p.pone('marino', { tono: 0.5 }).torno([[0.24, 5.54], [0, 5.5]], 5, { suave: 0 });
+    p.pone('panel', { tono: 0.9 }); for (let k = 0; k < n; k += 2) { const a = (k * 2 * PI) / n; p.barra([cos(a) * 0.1, 0, sin(a) * 0.1], [cos(a) * 2.27, 4.02, sin(a) * 2.27], 0.03, 3, { puntas: false }); }
+  },
+};
+/** La foto del auto, de tres cuartos y desde arriba, que es como se lo busca en el campo. */
+export const FOTO = { age: { giro: 0.75, alza: 0.42 } };

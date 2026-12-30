@@ -82,7 +82,7 @@ export const fuerzaDe = (et) => SUBE.etapa[et - 1] ?? 0;
 /** Lo mismo en un renglón de botón: lo que hace querer la etapa (cuánto más fuerte queda la tropa, el primer edificio, la primera unidad), y cuántas cosas más. */
 function abreCorto(et, v) {
   const f = fuerzaDe(et), dos = [EDI, UNI].map((D) => v.find((n) => Object.keys(D).some((k) => D[k].n === n))).filter(Boolean), L = [...dos, ...v.filter((n) => !dos.includes(n))].slice(0, f ? 1 : 2), mas = v.length - L.length;
-  return !v.length ? '' : (f ? `Tropa +${pc(f)}. ` : '') + (mas ? `${L.join(', ')} y ${mas} más` : lista(L));
+  if (f && !dos.length && v.length > 1) return `Tropa +${pc(f)} y ${v.length} mejoras`; return !v.length ? '' : (f ? `Tropa +${pc(f)}. ` : '') + (mas ? `${L.join(', ')} y ${mas} más` : lista(L));
 }
 /** Lo que trae por minuto un obrero que descarga ahí nomás. */
 const TRAE = (60 * JUNTA.carga) / (JUNTA.carga / JUNTA.ritmo + 1 + 4 / UNI.obr.v);
@@ -90,6 +90,8 @@ const TRAE = (60 * JUNTA.carga) / (JUNTA.carga / JUNTA.ritmo + 1 + 4 / UNI.obr.v
 export const conHerr = (n) => { const $ = MEJORAS.herr.$[Math.min(n, MEJORAS.herr.$.length - 1)]; return Math.round((($.c ?? 0) + ($.h ?? 0) + ($.l ?? 0)) / (TRAE * HERR * (3 + 1.2 * n)) / 5) * 5; };
 /** Lo que esa facción encarga y no es de todas, o lo que le cambia de nombre: sale de su `propio.cosas`. `fac` se pasa sólo si se juega con las reglas de cada una. */
 export const cosaDe = (fac, k) => FACCIONES[fac]?.propio?.cosas?.[k];
+/** Cómo le dice esa facción a lo que se gasta: si junta todo en una sola caja (`propio.caja`), el nombre de la caja; si no, el recurso. `fac`, sólo con las reglas de cada una. */
+export const deQue = (fac, k) => FACCIONES[fac]?.propio?.caja?.n ?? RECURSO[k];
 /** La ficha de un tipo como la dice esa facción: nombre, plural, para qué es, a quién le gana y a qué le teme, si los cambia ahí. Sin `fac`, la de siempre. */
 export function fichaDe(fac, t) { const f = FICHA[t], c = cosaDe(fac, f?.clave); return c ? { ...f, n: c.n ?? f.n, pl: c.pl ?? f.pl, varias: c.pl ? undefined : f.varias, f: c.f ?? f.f, hace: c.dice ?? f.hace, mas: c.mas ?? f.mas, gana: c.gana ?? f.gana, pierde: c.pierde ?? f.pierde } : f; }
 /** Cómo se llama un botón para este bando ahora: las mejoras y las etapas, por el nivel que sigue. */

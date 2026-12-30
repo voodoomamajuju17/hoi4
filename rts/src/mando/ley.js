@@ -5,7 +5,7 @@
 import { TIPOS, T, F, UNI, EDI, MEJORAS, PUEBLO } from '../nucleo/datos.js';
 import { MOTIVOS, CIRCULO, CIRCULO_DE } from '../nucleo/propio/reglas.js';
 import { FACCIONES } from '../facciones/index.js';
-import { SACA, OBRAS, teclaDe, esMejora, abre, cosaDe } from './fichas.js';
+import { SACA, OBRAS, deQue, teclaDe, esMejora, abre, cosaDe, num } from './fichas.js';
 import { comoSeToma, deADos } from './razones.js';
 
 const NADA = Object.freeze({}), HACE = [...Object.keys(UNI), 'etapa', ...Object.keys(MEJORAS)], LEVANTA = [...OBRAS, ...TIPOS.filter((k) => EDI[k] && k !== 'pueblo' && !OBRAS.includes(k))];
@@ -21,10 +21,16 @@ export function verbos(P, b) {
   return [p.verbo, ...(p.otros ?? []).slice(0, LETRAS.length - 1)].map((V, n) => V && Object.hasOwn(H, V.v) && { ...V, q: `propio${n || ''}`, tecla: n ? V.tecla ?? LETRAS[n] : LETRAS[0], circulo: H[V.v].circulo ? CIRCULO : V.circulo ? CIRCULO_DE[V.circulo] ?? CIRCULO : 0 }).filter(Boolean);
 }
 const QUIEN = { obreros: (P, i) => P.tipo[i] === T.obr, tropa: (P, i) => !F.edif[P.tipo[i]] && F.arma[P.tipo[i]], todos: (P, i) => !F.edif[P.tipo[i]] };
-/** Cómo se queda ese bando con un pueblo que no es suyo: lo que diga la facción, si su ley los toma de otra manera o no los toma, o lo de todas. */
-export const comoToma = (P, b, p) => suyo(P, b).pueblo?.(P, b, p) || comoSeToma(P.bando[p], P.t, deADos(P, b, p));
+/** Cómo se queda ese bando con un pueblo que no es suyo: lo que diga la facción, si su ley los toma de otra manera o no los toma, o lo de todas. `tropa`: hay gente armada elegida, y el clic la mandaría ahí. */
+export const comoToma = (P, b, p, tropa = false) => suyo(P, b).pueblo?.(P, b, p, tropa) || comoSeToma(P.bando[p], P.t, deADos(P, b, p));
 /** Lo que le da por minuto un pueblo a ese bando, según su ley. */
 export const daPueblo = (P, b) => (P.ley?.[b]?.da ?? PUEBLO.da) * 60;
+/** Y dicho: lo que diga la facción, si le da otra cosa, o cuánto y de qué. `p`: cuál es, por si ahora se lo cerraron y no da nada · `pone`: cómo se escribe esa cantidad. */
+export const dicePueblo = (P, b, k, p = -1, pone = (n, k) => `${num(n)} de ${deQue(P.conLey ? P.bandos[b]?.fac : undefined, k)}`) => (P.conLey && p >= 0 && P.parado[p] & 1 ? 'Cerrado: ahora no da nada' : suyo(P, b).da ?? `Da ${pone(daPueblo(P, b), k)} por minuto`);
+/** Los recursos que ese bando no usa, porque su ley los cambia por otro apenas entran: no van arriba ni en el trueque. El que le entra como él mismo, sí. */
+export const noUsa = (P, b, k) => { const q = P.conLey && P.ley[b]?.caja?.[k]; return !!q && q[0] !== k; };
+/** Si sus obreros se asustan: a los que no, la campana no les dice nada. */
+export const conMiedo = (P, b) => !P.conLey || P.ley[b]?.miedo !== 0;
 /** De lo elegido, los que saben hacer eso. */
 export const sirven = (P, V, ids) => { if (!V.quien) return []; const si = QUIEN[V.quien] ?? V.quien; return ids.filter((i) => P.vivo[i] && si(P, i)); };
 /** Los lugares van al cuarto de metro, como los guarda el núcleo: si no, en el borde el fantasma dice una cosa y la orden otra. */

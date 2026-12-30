@@ -62,8 +62,12 @@ export class Edificios {
     this.malla = new Tramos(modelos.geometria(), mat, som, LUGARES); this.malla.name = 'edificios'; u.uInst.value = this.malla.datos; this.grupo.add(this.malla); this.mat = mat; this.som = som;
     /** Los que llevan espejo o carga (MUEVE, en tools/edificios/casa.mjs): por id, [para dónde mira, cuánto está echado, carga 0-1, vuelta]. Lo escribe la vista de su facción (vista/propio); el que no está, quieto. */
     this.guia = new Map();
+    /** Los que se quedaron sin luz, por id: cuánto, de 0 a 1. También lo escribe la vista de su facción. */
+    this.oscuro = new Map();
     /** Las otras dos puertas de vista/propio. `otro`: por bando, con qué modelo se dibuja un tipo con sus reglas ({ arsenal: 'ZJP_grua' }); sin eso, el de siempre. `suma(alfa, dt)`: se llama en cada cuadro después de los edificios, para agregar piezas sueltas con `pieza`. */
     this.otro = [{}, {}]; this.suma = null;
+    /** Y dos más, por id. `aire`: los que bajan hechos del cielo, [a cuántos metros del suelo van, de qué tamaño, y cuántos metros corridos en x y en z]: se dibujan enteros, sin andamio ni grúa; con metros negativos todavía no se ven. `apagados`: cuánto color perdió el que no da nada, de 0 a 1. */
+    this.aire = new Map(); this.apagados = new Map();
     /** Uno por edificio en pie: lo que la vista recuerda de él. */
     this.de = new Map(); this.caen = []; this.escombros = []; this.murio = new Set(); this.seFue = new Set(); this.fan = null; this.medida = { edificios: 0, tramos: 0, sombra: 0 };
     this._fr = new THREE.Frustum(); this._m = new THREE.Matrix4(); this._e = new THREE.Sphere(); this._q = new THREE.Quaternion(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3(); this._mano = new THREE.Quaternion(); this._eul = new THREE.Euler();
@@ -96,12 +100,12 @@ export class Edificios {
   /** Metros del suelo al techo; si está en obra, hasta donde va. */
   alto(id) { const r = this.de.get(id); if (!r) return this.gris?.alto(id) ?? LADO[TIPOS[this.P.tipo?.[id]]] ?? 4; return r.y - r.suelo + (r.obra < 1 ? max(0.5, r.m.alto * r.obra) : r.m.alto); }
 
-  /** Una pieza suelta, sin dibujo ni sombra de más: va en el mismo que los edificios. Sólo desde `suma`. `n`: su nombre entero, 'ZJP_sak'; lo demás, como en `_pon`, y si no dice color lleva el de su bando. */
+  /** Una pieza suelta, sin dibujo ni sombra de más: va en el mismo que los edificios. Sólo desde `suma`. `n`: su nombre entero, 'ZJP_sak'; lo demás, como en `_pon`, y si no dice color lleva el de su bando. `alza`: a cuántos metros del suelo va, para que su sombra se vea aunque ella quede fuera de cuadro. */
   pieza(n, bando, x, y, z, d = {}) { const m = this.modelos.m[n]; if (m) this._pon(m, x, y, z, { color: this.color[bando], ...d }); return !!m; }
   /** Escribe una instancia. `hunde`: metros bajo tierra; `tx`, `tz`: cuánto se tumba. */
-  _pon(m, x, y, z, { giro = 0, esc = 1, ey = 1, tx = 0, tz = 0, corte = ENTERO, quema = 0, torre = 0, marcha = 0, color, fab = 0, ret = 0, golpe = 0, semilla = 0, guia = SOLO, sombra = true }) {
+  _pon(m, x, y, z, { giro = 0, esc = 1, ey = 1, tx = 0, tz = 0, corte = ENTERO, quema = 0, torre = 0, marcha = 0, color, fab = 0, ret = 0, golpe = 0, semilla = 0, guia = SOLO, sombra = true, alza = 0 }) {
     const e = this._e, R = m.radio * esc; e.center.set(x, y + m.medio, z); e.radius = R; const ve = this._fr.intersectsSphere(e); let da = false;
-    if (sombra) { da = ve; if (!da) { const l = (m.alto * esc) / SOL.y; e.center.x -= SOL.x * l; e.center.z -= SOL.z * l; e.radius = R; da = this._fr.intersectsSphere(e); if (!da) { e.center.x += SOL.x * l * 0.5; e.center.z += SOL.z * l * 0.5; da = this._fr.intersectsSphere(e); } } } if (!ve && !da) return;
+    if (sombra) { da = ve; if (!da) { const l = (m.alto * esc + alza) / SOL.y; e.center.x -= SOL.x * l; e.center.z -= SOL.z * l; e.radius = R; da = this._fr.intersectsSphere(e); if (!da) { e.center.x += SOL.x * l * 0.5; e.center.z += SOL.z * l * 0.5; da = this._fr.intersectsSphere(e); } } } if (!ve && !da) return;
     const M = this.malla, d = hypot(x - this._ojo.x, y - this._ojo.y, z - this._ojo.z), o = M.suma(m, ve, d < this._fino, da); if (o < 0) return;
     this._mano.setFromEuler(this._eul.set(tx, giro, tz, 'YXZ')); this._m.compose(this._v.set(x, y, z), this._mano, this._s.set(esc, esc * ey, esc)); this._m.toArray(M._matricesTexture.image.data, o);
     const D = M.datos.image.data; D[o] = corte; D[o + 1] = quema; D[o + 2] = torre; D[o + 3] = marcha; D[o + 4] = color.r; D[o + 5] = color.g; D[o + 6] = color.b; D[o + 7] = fab; D[o + 8] = ret; D[o + 9] = golpe; D[o + 10] = semilla; D[o + 11] = m.fila; for (let k = 0; k < 4; k++) D[o + 12 + k] = guia[k];
@@ -111,7 +115,7 @@ export class Edificios {
   actualiza(alfa, dt, camara) {
     const P = this.P, c = this.motor.camara; this.t += dt; this.uT.value = this.t; c.updateMatrixWorld(); this._fr.setFromProjectionMatrix(this._m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); this._ojo = c.position; this._fino = this.motor.nivel === 'baja' ? 75 : 170; this.malla.vacia(); this.vistos = 0;
     // los que ya no están
-    for (const [id, r] of this.de) if (!P.vivo[id] || (r.gen !== undefined && P.gen[id] !== r.gen) || P.tipo[id] !== r.tipo) { this.de.delete(id); this._cae(r, this.murio.has(id), this.seFue.has(id)); } this.murio.clear(); this.seFue.clear();
+    for (const [id, r] of this.de) if (!P.vivo[id] || (r.gen !== undefined && P.gen[id] !== r.gen) || P.tipo[id] !== r.tipo) { this.de.delete(id); this.oscuro.delete(id); this._cae(r, this.murio.has(id), this.seFue.has(id)); } this.murio.clear(); this.seFue.clear();
     if (P.edis) for (const L of P.edis) for (const id of L) this._uno(id, alfa, dt); else for (let id = 0; id < P.tope; id++) if (P.vivo[id] && F.edif[P.tipo[id]]) this._uno(id, alfa, dt);
     this._cayendo(dt); this._restos(dt); this.suma?.(alfa, dt); this.malla.sube(); this.medida.edificios = this.de.size; this.medida.tramos = this.malla.luz.k; this.medida.sombra = this.malla.sombra.k; if (this.fan) this._fantasma();
   }
@@ -121,10 +125,10 @@ export class Edificios {
     if (r.bando !== P.bando[id]) { r.bando = P.bando[id]; if (r.tipo !== PUEBLO) r.m = this._modelo(r.tipo, r.bando) ?? r.m; } r.color.lerp(this._colorDe(r.tipo, r.bando), k(2.2));
     r.obra += (obra - r.obra) * (obra >= 1 ? 1 : k(6)); const listo = r.obra >= 1, sirve = listo && (P.cola?.[id]?.length ?? 0) > 0 ? 1 : 0; r.fab += (sirve - r.fab) * k(1.6); if (r.fab < 0.01) r.fab = 0; r.marcha += dt * r.fab;
     const t = P.torre?.[id] ?? 0, t0 = P.ptorre?.[id] ?? t; r.torre = t0 + vuelta(t - t0) * alfa; r.ret *= exp(-5.5 * dt); if (r.ret < 0.003) r.ret = 0; if (P.hp[id] < r.hp - 0.5) r.golpe = min(1, r.golpe + (r.hp - P.hp[id]) / P.hpMax[id] * 6 + 0.12); r.hp = P.hp[id]; r.golpe *= exp(-7 * dt); r.quema += (this._quema(id) - r.quema) * k(1.5);
-    const corte = listo ? ENTERO : 0.1 + r.obra * (r.m.alto + 0.2); this._pon(r.m, r.x, r.y, r.z, { tx: -Math.atan(r.sz), tz: Math.atan(r.sx), corte, quema: r.quema, torre: r.torre, marcha: r.marcha, color: r.color, fab: r.fab, ret: r.ret, golpe: r.golpe, semilla: r.semilla, guia: (r.guia = this.guia.get(id) ?? r.guia) });
+    const aire = listo ? undefined : this.aire.get(id), corte = listo || aire ? ENTERO : 0.1 + r.obra * (r.m.alto + 0.2); if (!(aire?.[0] < 0)) this._pon(r.m, r.x + (aire?.[2] ?? 0), r.y + (aire?.[0] ?? 0), r.z + (aire?.[3] ?? 0), { esc: aire?.[1] ?? 1, alza: aire?.[0] ?? 0, tx: -Math.atan(r.sz), tz: Math.atan(r.sx), corte, quema: r.quema, torre: r.torre, marcha: r.marcha, color: r.color, fab: -this.oscuro.get(id) || r.fab, ret: r.ret, golpe: r.golpe > 0.05 ? r.golpe : r.golpe - (this.apagados.get(id) ?? 0), semilla: r.semilla, guia: (r.guia = this.guia.get(id) ?? r.guia) });
     if (r.tipo === CENTRO && listo) { const et = P.eco?.[r.bando]?.et ?? 1; r.et = et < r.et ? et : min(et, r.et + dt * 0.7); this._luce(r, r.y, 0, 0); }
     // andamios y grúa: suben un poco por delante de la obra, y al terminar se bajan
-    if (r.tipo === HUERTA) return; r.andamio += ((listo ? 0 : 1) - r.andamio) * k(listo ? 7 : 5); if (r.andamio < 0.03) { r.andamio = 0; return; }
+    if (r.tipo === HUERTA || aire) return; r.andamio += ((listo ? 0 : 1) - r.andamio) * k(listo ? 7 : 5); if (r.andamio < 0.03) { r.andamio = 0; return; }
     const A = this.modelos.m['andamio' + r.lado * CELDA], h = min(r.m.alto + 0.6, max(1.4, 0.1 + min(1, r.obra) * r.m.alto + 1.7)) * r.andamio; if (A) this._pon(A, r.x, r.y - 0.3, r.z, { corte: h, quema: -1, color: r.color, semilla: r.semilla }); const G = this.modelos.m.grua, m = r.lado * CELDA / 2 - 1.1; if (G && r.lado > 3) this._pon(G, r.x + m, r.y - 0.2, r.z - m, { giro: r.semilla * 6, esc: r.lado === 4 ? 0.85 : 1, ey: r.andamio, color: r.color, semilla: r.semilla * 40 });
   }
 
