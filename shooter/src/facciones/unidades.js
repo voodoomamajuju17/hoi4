@@ -11,7 +11,7 @@
  *             trepa (no pierde velocidad en subida) · taller (cuánto tardan sus averías) · faldon (cuánto se le corta la oruga) · palancas (la
  *             torre no se traba) · arde (cuánto se le prende el motor) · revienta (onda al estallar) · humea (cortina cuando le pegan)
  *             parche (chapa que protege más de un lado: el derecho) · sigilo (a qué fracción de la distancia lo ven) · rueda (cuánto anda con una rota)
- *             embiste (daño a otro vehículo al chocarlo)
+ *             embiste (daño a otro vehículo al chocarlo) · caza (avión: cuánto prefiere el piloto bot a otro avión como blanco; menos es más)
  *
  * Gente (los bots y el jugador)
  *   n · aguante (daño que recibe) · paso · pulso (dispersión) · reaccion · temple (cuánto la agacha el fuego enemigo) · vuelve (demora en
@@ -46,8 +46,9 @@ export const UNIDADES = {
   NAS: {
     tanque: { n: 'El Rumi Ñahui trepa sin perder velocidad y su tiro llega casi recto. Poca chapa: conviene pelear de lejos.', x: { hp: 0.88, speed: 1.12, accel: 1.15 }, canon: { vel: 1.3, dano: 1.1, cd: 0.94 }, trepa: true },
     explorador: { n: 'El Chasqui sube las cuestas a fondo.', x: { hp: 0.94, speed: 1.1, accel: 1.1 }, trepa: true },
-    nave: { x: { speed: 1.1, accel: 1.15 } }, avion: { x: { speed: 1.06, dobla: 1.12, hp: 1.08 }, canon: { dano: 1.08 } },
-    gente: { n: 'La tropa de montaña no afloja en subida, y se mueve más rápido que ninguna.', trepa: 1.35, paso: 1.04, pulso: 0.97, aguante: 0.985 },
+    nave: { x: { speed: 1.1, accel: 1.15 } }, 
+    avion: { n: 'El Relámpago Illapa es el mejor caza del mundo: corre, dobla y aguanta más que cualquiera, y sus pilotos salen primero a limpiar el cielo.', x: { speed: 1.12, dobla: 1.26, hp: 1.35, respawn: 0.8 }, canon: { dano: 1.12 }, arma: { dano: 1.3 }, caza: 0.3 },
+    gente: { n: 'La tropa de montaña no afloja en subida, y se mueve más rápido que ninguna.', trepa: 1.35, paso: 1.04, pulso: 0.97, aguante: 1.025 },
   },
   SHD: {
     tanque: { n: 'La Represa tiene el frente más grueso de todos y camina como una represa. De atrás es otra historia.', x: { hp: 1.08, speed: 0.8, accel: 0.8, turn: 0.85, turret: 0.88 }, canon: { cd: 1.05, onda: 1.15, r: 1.1 }, coraza: { frente: 0.74, torre: 0.8, atras: 1.2, torreA: 1.15 } },
@@ -112,7 +113,7 @@ const _g = {};
 /** Cómo pelea la gente de una facción, completa. */
 export const gente = (t) => (_g[t] ??= { ...COMUN, ...UNIDADES[t]?.gente, cohete: { ...COMUN.cohete, ...UNIDADES[t]?.gente?.cohete } });
 
-const RASGOS = ['sana', 'marca', 'ceramica', 'anfibio', 'trepa', 'taller', 'faldon', 'palancas', 'arde', 'revienta', 'humea', 'parche', 'sigilo', 'rueda', 'embiste'];
+const RASGOS = ['sana', 'marca', 'ceramica', 'anfibio', 'trepa', 'taller', 'faldon', 'palancas', 'arde', 'revienta', 'humea', 'parche', 'sigilo', 'rueda', 'embiste', 'caza'];
 const _u = {};
 /** La ficha de un vehículo ya con lo de su facción. `base` es la común, y `coraza` la de su clase. */
 export function deFaccion(t, kind, base, coraza) {
@@ -129,4 +130,4 @@ export function deFaccion(t, kind, base, coraza) {
   _u[t + kind] = { base, D }; return D;
 }
 /** Lo que conviene saber de los que van a pelear, para la pantalla de carga. */
-export const avisos = (dos, campo = null) => dos.flatMap((t) => ['tanque', 'explorador', 'gente'].filter((k) => k === 'gente' || !campo || campo[t]?.[k] !== 0).map((k) => UNIDADES[t]?.[k]?.n)).filter(Boolean);
+export const avisos = (dos, campo = null) => dos.flatMap((t) => ['tanque', 'explorador', 'avion', 'gente'].filter((k) => k === 'gente' || !campo || campo[t]?.[k] !== 0).map((k) => UNIDADES[t]?.[k]?.n)).filter(Boolean);

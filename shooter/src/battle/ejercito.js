@@ -87,7 +87,7 @@ const PESO = { tan: 56, mot: 8, avi: 18, art: 20, obus: 5, flo: 22, bun: 5, aa: 
 export function fuerza(E, mapa, defiende = false, contra = null) {
   let f = refuerzos(E, defiende); const p = PESO;
   f += p.tan * Math.min(E.tan ?? 0, 4) + p.tan * 0.4 * Math.max(0, (E.tan ?? 0) - 4) + p.mot * (E.mot ?? 0) + (E.uni ? p.uni : 0);
-  f += p.avi * (E.avi ?? 0) * (contra?.aa ? 0.8 : 1);
+  f += p.avi * (E.avi ?? 0) * (E.alas ?? 1) * (contra?.aa ? 0.8 : 1);
   f += (defiende ? p.obus : p.art) * (E.art ?? 0) + (COSTA.has(mapa) ? p.flo * (E.flo ?? 0) : 0);
   if (defiende) f += p.bun * (E.bun ?? 0) + p.aa * (E.aa ?? 0) + 25;
   if (E.gen) { const g = efecto(E.gen, E, mapa, defiende); f += g.ref + 4 * g.art + 4.4 * g.mar + ((E.tan ?? 0) ? 20 : 0) * g.tan + 8 * g.avi + (E.avi ? 0 : 12 * g.ala) + presencia(E.gen); }

@@ -371,7 +371,7 @@ Los vehículos y la tropa de cada facción tienen lo suyo, sacado de las doctrin
 | El Néyed | Pozo Negro: larga humo cuando le pegan | Yamal: duro | Lenta y dura |
 | Principados del Raj | Hathi: enorme, de chapa fina | Mototaxi artillado: dura poco y vuelve enseguida | Frágil, vuelve enseguida y una de cada siete bajas no gasta refuerzos |
 
-Las naves, los aviones y las armas fijas también cambian un poco: el Directorio tira el obús más seguido, la Comuna tiene el antiaéreo más rápido, el Reino Celeste la mejor aviación.
+Las naves, los aviones y las armas fijas también cambian un poco: el Directorio tira el obús más seguido, la Comuna tiene el antiaéreo más rápido, y el Reino Celeste manda en el aire: el Relámpago Illapa corre, dobla y aguanta más que cualquier otro avión, vuelve antes, y sus pilotos salen primero a bajar a los del enemigo. En 36 batallas de bots de prueba voló el doble que sus rivales y derribó 62 aviones contra 4. En la guerra mundial su aviación cuesta 1 de industria y 1 de combustible menos, y pesa más en las batallas delegadas.
 
 ### Armas de cada facción
 

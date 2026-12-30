@@ -154,7 +154,7 @@ export class Bot {
     if (!veh && w.sab) for (const v of w.manaBlancos(this.team) ?? []) { const d = v.boca.distanceTo(from); if (v.alive && d < 22) cand.push([d * (v === this.target ? 0.8 : 1.15), v]); }
     if (w.drones.length && (!veh || veh.kind === 'aa' || veh.kind === 'mg')) w.dronBlancos(this, from, range, cand);
     // desde el avión conviene lo que está adelante y a distancia de pasada, no lo más cercano
-    if (veh?.def.avion) for (const c of cand) { const q = c[1], dx = q.pos.x - from.x, dz = q.pos.z - from.z, off = Math.abs(angDiff(Math.atan2(-dx, -dz), fwdYaw)), aire = q.def?.fly; c[0] = (Math.abs(Math.hypot(dx, dz) - (aire ? 90 : 165)) * 0.5 + 40) * (1 + off * 2.2) * (q === this.target ? 0.55 : 1) * (q.def?.avion ? 1.15 : q.isVehicle ? (q.pesado ? 0.62 : 0.8) : 1 - 0.09 * Math.min(4, junto(w, q))); }
+    if (veh?.def.avion) for (const c of cand) { const q = c[1], dx = q.pos.x - from.x, dz = q.pos.z - from.z, off = Math.abs(angDiff(Math.atan2(-dx, -dz), fwdYaw)), aire = q.def?.fly; c[0] = (Math.abs(Math.hypot(dx, dz) - (aire ? 90 : 165)) * 0.5 + 40) * (1 + off * 2.2) * (q === this.target ? 0.55 : 1) * (q.def?.avion ? veh.def.caza ?? 1.15 : q.isVehicle ? (q.pesado ? 0.62 : 0.8) : 1 - 0.09 * Math.min(4, junto(w, q))); }
     cand.sort((a, b) => a[0] - b[0]);
     let found = null;
     for (let i = 0; i < Math.min(cand.length, 3); i++) {
