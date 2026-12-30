@@ -6,6 +6,7 @@ import { F, T, TIPOS, EDI, LADO, CELDA, DEFENSAS, JUNTA } from './datos.js';
 import { rehaceCampos, alTerminar, alCaer } from './obreros.js';
 import { alQuedarSin, poblacion } from './economia.js';
 import { enCirculo } from './propio/reglas.js';
+import { esIsla } from './agua/orilla.js';
 import * as Cuentas from './cuentas.js';
 
 const DESNIVEL = 3.6;                        // metros entre la punta más alta y la más baja de lo que ocupa: con más, queda colgado
@@ -61,7 +62,7 @@ export function cabe(P, b, tipo, x, z, salvo = -1) {
   const C = celdas(P, tipo, x, z), A = C && celdas(P, tipo, x, z, 1), M = P.mapa; if (!A) return 'terreno';
   const h = (LADO[tipo] * CELDA) / 2;                                      // los campos antes que el suelo: los fierros cierran el paso, y al que construía encima le decía que buscara una parte más pareja
   for (const c of P.campos) if (c.q > 0 && c.huerta < 0) { const p = Math.max(0, Math.abs(c.x - x) - h), q = Math.max(0, Math.abs(c.z - z) - h); if (p * p + q * q < c.r * c.r) return 'campo'; }   // la Huerta es un edificio: ésa contesta «ocupado»
-  let y0 = Infinity, y1 = -Infinity; for (const k of C) { if (M.paso[k] !== 0) return 'terreno'; const y = M.alto(P.nav.cx(k), P.nav.cz(k)); if (y < y0) y0 = y; if (y > y1) y1 = y; } if (y1 - y0 > DESNIVEL) return 'terreno';
+  let y0 = Infinity, y1 = -Infinity; for (const k of C) { if (M.paso[k] !== 0) return M.agua?.hondo[k] ? 'agua' : 'terreno'; const y = M.alto(P.nav.cx(k), P.nav.cz(k)); if (y < y0) y0 = y; if (y > y1) y1 = y; } if (y1 - y0 > DESNIVEL) return 'terreno'; if (M.agua && esIsla(P, C)) return 'isla';   // del otro lado del agua: ver agua/orilla.js
   for (const k of A) if (P.ocupa[k] >= 0 && P.ocupa[k] !== salvo) return 'ocupado';              // siempre queda una celda libre entre uno y otro
   for (let i = 0, o = 1 - b; i < P.cuantas[o]; i++) { const e = P.lista[o][i], r = F.radio[P.tipo[e]]; if (!P.fuera[e] && F.clase[P.tipo[e]] !== 2 && Math.abs(P.x[e] - x) < h + r && Math.abs(P.z[e] - z) < h + r) return 'ocupado'; }   // a la tropa propia se le pide que se corra; a la enemiga, no
   if (P.suelo) for (const k of C) if (P.suelo[k] & 1) return 'ocupado'; const no = L.donde(P, b, tipo, x, z, 1); if (no) return no; return !F.pisa[T[tipo]] && P.nav.tapa(C) ? 'tapa' : '';

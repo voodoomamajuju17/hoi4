@@ -1,0 +1,9 @@
+estepa {"s":1,"t":1811,"gana":1,"por":"rinde","no":0,"pu":"140"}
+estepa {"s":2,"t":1885,"gana":1,"por":"rinde","no":1,"pu":"140"}
+estepa {"s":3,"t":1929,"gana":0,"por":"pueblos","no":0,"pu":"500"}
+estepa {"s":4,"t":1999,"gana":0,"por":"centro","no":3,"pu":"500"}
+estepa {"s":5,"t":1819,"gana":0,"por":"pueblos","no":0,"pu":"500"}
+estepa {"s":6,"t":1989,"gana":0,"por":"centro","no":4,"pu":"500"}
+estepa {"s":7,"t":1949,"gana":0,"por":"rinde","no":0,"pu":"410"}
+estepa {"s":8,"t":1903,"gana":1,"por":"rinde","no":2,"pu":"140"}
+estepa E partidas 8 mediana 1929 gana el 0: 5 por {"rinde":4,"pueblos":2,"centro":2} nohaypaso por partida 1.3

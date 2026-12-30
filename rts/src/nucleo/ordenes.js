@@ -4,6 +4,7 @@ import { cabe, ajusta, alBorde } from './edificios.js';
 import { falta, paga, puedeProducir, encarga, cancela } from './economia.js';
 import { asigna, elige, tomaObra, olvida, peligro, esObrero, LIBRE, LEVANTAR, ADENTRO, PROPIA, SUBIDO } from './obreros.js';
 import { conTiros } from './propio/reglas.js';
+import { enIsla } from './agua/orilla.js';
 import * as Cuentas from './cuentas.js';
 
 const mio = (P, b, e) => Number.isInteger(e) && e >= 0 && P.vivo[e] === 1 && P.bando[e] === b && F.edif[P.tipo[e]] === 1;
@@ -28,7 +29,7 @@ export function puede(P, b, o) {
     case 'construir': return puedeConstruir(P, b, o);
     case 'producir': return puedeProducir(P, b, o.k, e);
     case 'juntar': { const c = P.campos[o.campo]; return !c || c.q <= 0 || (c.huerta >= 0 && P.bando[c.huerta] !== b) ? 'nada' : c.baja[b] < 0 && !(o.cola && prometido(P, b, o.ids, c)) ? 'lejos' : ''; }
-    case 'ayudar': return mio(P, b, o.blanco) && (P.obra[o.blanco] < 1 || P.hp[o.blanco] < P.hpMax[o.blanco]) ? (P.obra[o.blanco] >= 1 && P.eco[b].r.h < 1 ? 'h' : '') : 'nada';
+    case 'ayudar': return mio(P, b, o.blanco) && (P.obra[o.blanco] < 1 || P.hp[o.blanco] < P.hpMax[o.blanco]) ? (enIsla(P, o.blanco) ? 'isla' : P.obra[o.blanco] >= 1 && P.eco[b].r.h < 1 ? 'h' : '') : 'nada';
     case 'cancelar': return !(mio(P, b, e) && P.tipo[e] !== T.pueblo && (P.obra[e] < 1 || P.cola[e][o.n ?? 0])) ? 'nada' : P.obra[e] < 1 && leTiran(P, e) ? 'tiros' : '';
     case 'reunion': return mio(P, b, e) && Number.isFinite(o.x ?? P.campos[o.campo]?.x) && Number.isFinite(o.z ?? P.campos[o.campo]?.z) ? '' : 'nada';
     case 'trueque': return !REC.includes(o.de) || !REC.includes(o.a) || o.de === o.a || !P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? 'nada' : P.eco[b].r[o.de] < TRUEQUE.da ? o.de : '';

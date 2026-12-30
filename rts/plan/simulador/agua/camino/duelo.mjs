@@ -1,0 +1,23 @@
+// Los tres barcos, probados en el llano con vehículos que hacen de barco: exp = Lancha, tan2 = Fragata... Se cambian los números con AJ antes de cargar el núcleo. No hay orilla: el que choca, choca.
+const R = new URL('../../../..', import.meta.url).pathname.replace(/\/$/, '');
+// car = Lancha · bar = Fragata · arp = Cañonera · (los tres con et 9: en el juego de siempre no salen)
+const L = { dmg: 30, cd: 2, ran: 30, hp: 330, v: 10 }, G = { dmg: 135, cd: 2.4, ran: 38, hp: 1150, v: 7 }, K = { dmg: 110, cd: 5, ran: 54, hp: 450, v: 5 };
+const X = JSON.parse(process.env.X ?? '{}'); Object.assign(L, X.L); Object.assign(G, X.G); Object.assign(K, X.K);
+const { UNI, vale } = await import(R + '/src/nucleo/tablas.js');
+const $ = (c, h, l) => ({ c, h, l });
+Object.assign(UNI.car, { $: $(60, 110, 0), val: 170, bl: 'lig', arma: 'cohete', aire: 1 }, L); Object.assign(UNI.bar, { $: $(140, 300, 160), val: 600, bl: 'pes', arma: 'perforante' }, G); Object.assign(UNI.arp, { $: $(80, 240, 130), val: 450, bl: 'lig', arma: 'explosivo', min: 24, area: 7 }, K);
+const { F, T, TIPOS } = await import(R + '/src/nucleo/datos.js'); const { Partida } = await import(R + '/src/nucleo/partida.js'); const { llano } = await import(R + '/pruebas/campo.mjs');
+F.anda[T.car] = F.anda[T.bar] = 1; F.anda[T.arp] = 0; const M = llano(), N = { car: 'Lancha', bar: 'Fragata', arp: 'Cañonera' }, nom = (k) => N[k] ?? k;
+function pelea(A, B, semilla, tope = 200) {
+  const P = new Partida({ mapa: M, semilla }), g = [[], []]; [A, B].forEach((E, l) => { let j = 0; const s = l ? 1 : -1; for (const k in E) for (let c = 0; c < E[k]; c++, j++) { const i = P.crea(l, k, s * ((F.ran[T[k]] > 40 ? 62 : 48) + Math.floor(j / 12) * 4) + P.azar.entre(-2, 2), ((j % 12) - (Math.min(12, E[k]) - 1) / 2) * 6 + P.azar.entre(-1.5, 1.5), (-s * Math.PI) / 2); g[l].push(i); } });
+  const medio = (l) => { let x = 0, z = 0; for (let a = 0; a < P.cuantas[l]; a++) { x += P.x[P.lista[l][a]] / P.cuantas[l]; z += P.z[P.lista[l][a]] / P.cuantas[l]; } return { x, z }; };
+  const van = () => { for (const l of [0, 1]) if (P.cuantas[0] && P.cuantas[1]) { const ids = [...P.lista[l].subarray(0, P.cuantas[l])].filter((i) => !P.ord[i] && P.blanco[i] < 0); if (ids.length) P.orden(l, { q: 'avanzar', ids, ...medio(1 - l) }); } };
+  van(); let t0 = 0; while (P.t < tope && !P.fin) { P.paso(); if (!t0 && P.eventos.some((e) => e.q === 'tiro')) t0 = P.t; P.eventos.length = 0; if (P.n % 60 === 0) van(); }
+  const q = (l) => g[l].reduce((x, i) => x + (P.vivo[i] ? P.hp[i] / P.hpMax[i] : 0), 0) / g[l].length; return { t: P.t - t0, a: q(0), b: q(1) };
+}
+const cruce = (A, B, S = 6) => { let a = 0, b = 0, t = 0, g = 0; for (let s = 1; s <= S; s++) { const p = pelea(A, B, s), q = pelea(B, A, s + 50); a += p.a + q.b; b += p.b + q.a; t += p.t + q.t; g += (p.a > p.b) + (q.b > q.a); } const d = 2 * S; return `${Object.entries(A).map(([k, n]) => n + ' ' + nom(k)).join('+')} contra ${Object.entries(B).map(([k, n]) => n + ' ' + nom(k)).join('+')}: gana ${g} de ${d}, le queda ${Math.round(100 * a / d)} % y al otro ${Math.round(100 * b / d)} %, ${Math.round(t / d)} s`; };
+const val = (E) => Object.entries(E).reduce((v, [k, n]) => v + n * F.precio[T[k]], 0);
+for (const [A, B] of [[{ car: 7 }, { bar: 2 }], [{ car: 5 }, { arp: 2 }], [{ bar: 3 }, { arp: 4 }], [{ car: 4 }, { fus: 11 }], [{ car: 3 }, { at: 5 }], [{ car: 5 }, { nav: 2 }], [{ bar: 1 }, { at: 6 }], [{ bar: 1 }, { tan: 1 }], [{ bar: 3 }, { nav: 4 }], [{ arp: 2 }, { nav: 2 }], [{ arp: 4 }, { art: 4 }], [{ arp: 2 }, { fus: 15 }], [{ car: 1 }, { car: 1 }], [{ bar: 1 }, { bar: 1 }]]) console.log(`(${val(A)} v ${val(B)}) ` + cruce(A, B));
+// contra las defensas: el Cañón y el Nido, y lo que tarda la Cañonera
+const def = (k, m, d) => { let g = 0, q = 0, tt = 0; for (let s = 1; s <= 4; s++) { const P = new Partida({ mapa: M, semilla: s }); P.crea(1, d, 0, 0); const ids = Array.from({ length: m }, (_, j) => P.crea(0, k, -84, (j - (m - 1) / 2) * 6, 1.57)); while (P.t < 240 && P.edis[1].length && P.cuantas[0]) { if (P.n % 60 === 0) { const o = ids.filter((i) => P.vivo[i] && !P.ord[i] && P.blanco[i] < 0); if (o.length) P.orden(0, { q: 'avanzar', ids: o, x: 6, z: 0 }); } P.paso(); P.eventos.length = 0; } g += !P.edis[1].length; tt += P.t; q += ids.filter((i) => P.vivo[i]).length; } return `${m} ${nom(k)} (${m * F.precio[T[k]]}) contra un ${d}: lo voltean ${g} de 4, quedan ${(q / 4).toFixed(1)}, ${Math.round(tt / 4)} s`; };
+for (const [k, m, d] of [['car', 2, 'canon'], ['car', 4, 'canon'], ['bar', 1, 'canon'], ['bar', 2, 'canon'], ['arp', 1, 'canon'], ['arp', 2, 'canon'], ['bar', 1, 'nido'], ['arp', 1, 'nido'], ['car', 3, 'nido']]) console.log(def(k, m, d));

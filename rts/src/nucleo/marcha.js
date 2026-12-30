@@ -5,6 +5,7 @@
 import { F } from './datos.js';
 import { LEJOS } from './nav.js';
 import { alBorde } from './edificios.js';
+import { otraTierra } from './agua/orilla.js';
 import * as Cuentas from './cuentas.js';
 
 const DT = 1 / 20, PI = Math.PI, TAU = 2 * PI;
@@ -34,9 +35,11 @@ export function decide(P, i) {
     // ya la tiene a tiro: se planta. El que venía siguiendo se mete un poco más adentro, para no quedar justo en el borde
     const d = P.dBlanco[i], R = Math.min(F.ran[t], P.visto[e]), cerca = P.marcha[i] === SIGUE ? R - 2 : R;
     if (d <= cerca) { if (d < F.min[t] * 0.9 && q !== PARAR) return meta(P, i, SIGUE, 2 * P.x[i] - P.x[e], 2 * P.z[i] - P.z[e], 0, V); return P.cede[i] > 0 && F.clase[t] === 0 ? corre(P, i, V) : quieta(P, i); }
-    if (q === ATACAR || q === AVANZAR) return persigue(P, i, e, R, V);
+    const o = P.mapa.agua ? otraTierra(P, i, e) : null;                      // está del otro lado del agua
+    if (o) { const no = alPie(P, i, o, R, V); if (no === undefined) return; if (no && q === AVANZAR) return viaja(P, i, q, V); }
+    else if (q === ATACAR || q === AVANZAR) return persigue(P, i, e, R, V);
     const largo = P.alerta[i] > 0 && q !== GUARDIA ? AYUDA : CORREA[q], a = P.x[e] - P.hx[i], b = P.z[e] - P.hz[i];
-    if (q !== PARAR && a * a + b * b < Cuentas.cuad(R + largo + (F.edif[P.tipo[e]] ? F.radio[P.tipo[e]] : 0))) return persigue(P, i, e, R, V);
+    if (!o && q !== PARAR && a * a + b * b < Cuentas.cuad(R + largo + (F.edif[P.tipo[e]] ? F.radio[P.tipo[e]] : 0))) return persigue(P, i, e, R, V);
   }
   // sin nada que hacer: en su lugar, y si alguien propio necesita pasar, se corre y después vuelve
   if (P.cede[i] > 0) return corre(P, i, V);
@@ -50,6 +53,14 @@ function persigue(P, i, e, R, V) {
   if (P.abre[i] <= 0) return meta(P, i, SIGUE, P.x[e], P.z[e], R - 3.5, V);
   P.abre[i] -= DT; const dx = P.x[i] - P.x[e], dz = P.z[i] - P.z[e], d = Math.sqrt(dx * dx + dz * dz) || 1, r = Math.min(d, R - 4) / d, s = P.flanco[i] * SA;
   return meta(P, i, SIGUE, P.x[e] + (dx * CA + dz * s) * r, P.z[e] + (dz * CA - dx * s) * r, 0, V);
+}
+/**
+ * El blanco está del otro lado del agua, y `o` es el lugar de este lado que le queda más cerca. Si desde ahí le llega, va. Si no, y se lo mandaron atacar, se arrima y espera en la playa por si vuelve;
+ * con cualquier otra orden contesta `true`: que siga con lo suyo, que ése no es para él.
+ */
+function alPie(P, i, o, R, V) {
+  const q = P.ord[i], llega = o.d <= R - 2, a = o.x - P.x[i], b = o.z - P.z[i]; if (q !== ATACAR && (!llega || q === PARAR || q === GUARDIA || (q === NADA && a * a + b * b > 400))) return true;
+  if (!llega && a * a + b * b < Cuentas.cuad(12 + 4 * Math.sqrt(P.manda[i]?.n ?? 1) + (P.marcha[i] === QUIETA ? 6 : 0))) return void quieta(P, i); return void meta(P, i, SIGUE, o.x, o.z, 0, V);
 }
 /** Va contra un edificio: al pedazo de pared que tiene más a mano, y se planta apenas llega a tiro. Como cada uno viene de su lado, lo rodean solos. Si los propios le tapan el paso, corre el punto a lo largo de la pared. */
 function arrima(P, i, e, R, V) {

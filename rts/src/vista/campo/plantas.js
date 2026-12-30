@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeNoise, clamp01, smooth, lerp } from '../../../../shooter/src/battle/noise.js';
 import { NUBES, LADO } from './suelo.js';
+import { pelado } from './playa.js';                    // en la arena y en el agua no crece nada
 
 /**
  * Árboles, matas y piedras (y la mata de trigo que usa vista/campos.js): formas hechas por código y repetidas en instancias.
@@ -241,6 +242,7 @@ export class Plantas {
     const disco = (x, z, d, v) => { for (let j = I3(z - d); j <= I3(z + d); j++) for (let i = I3(x - d); i <= I3(x + d); i++) if (Math.hypot((i + 0.5) * 3 - B - x, (j + 0.5) * 3 - B - z) < d && veda[j * K + i] !== 1) veda[j * K + i] = v; };
     for (const p of mapa.arroyo) { disco(p.x, p.z, 15, 2); disco(p.x, p.z, 9, 1); } for (const p of mapa.vias) disco(p.x, p.z, 6.5, 1); for (const c of mapa.caminos) for (const p of c) disco(p.x, p.z, c.ancho / 2 + 2.6, 1);
     for (const c of mapa.casas) disco(c.x, c.z, (c.ancho + c.largo) / 3 + 1.5, 1); for (const b of mapa.bases) disco(b.x, b.z, 46, 1); for (const p of mapa.pueblos) disco(p.x, p.z, 13, 1); for (const q of mapa.campos) disco(q.x, q.z, q.r + 2.5, 1); for (const t of mapa.trigo) for (let u = -t.ancho / 2 - 3; u <= t.ancho / 2 + 3; u += 3) for (let v = -t.largo / 2 - 3; v <= t.largo / 2 + 3; v += 3) disco(t.x + u, t.z + v, 2.4, 1);
+    if (mapa.agua) for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) if (pelado(mapa, (i + 0.5) * 3 - B, (j + 0.5) * 3 - B)) veda[j * K + i] = 1;
     const que = (x, z) => veda[I3(z) * K + I3(x)];
     const matas = [[], []], co = [], Cc = () => new THREE.Color();
     for (let i = 0, n = 0; i < 40000 && n < (rico ? 4200 : 2400); i++) {

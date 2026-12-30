@@ -1,0 +1,3 @@
+import { cruce, costa, precio, n } from './duelos.mjs'; const f = (r) => `${r[0]}/${r[1]}s`, mez = { esc: 4, sub: 2, cru: 2 }, T = 2720;
+for (const m of [1.2, 1.38]) { console.log(`Alta Mar x${m}: flota pareja`, f(cruce(mez, mez, 0, 8, [m, 1])), '| le ganan igual', [['esc', 'cru'], ['sub', 'esc'], ['cru', 'sub']].map(([a, b]) => `su ${a} contra ${b} ${f(cruce(a, b, 1600, 6, [m, 1]))}`).join(' · '));
+  for (const k of [1.15, 1.25, 1.4, 1.5]) { const e = { esc: Math.round(4 * k), sub: Math.round(2 * k), cru: Math.round(2 * k) }, v = e.esc * 260 + e.sub * 300 + e.cru * 540; console.log(`   contra ${e.esc}/${e.sub}/${e.cru} (${(100 * v / T - 100).toFixed(0)} % más de plata)`, f(cruce(mez, e, 0, 6, [m, 1]))); } }

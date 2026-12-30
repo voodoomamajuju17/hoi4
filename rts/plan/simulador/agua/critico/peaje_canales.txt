@@ -1,0 +1,16 @@
+canales s1 cruza 0 dura 2528 cobra 2700 en (-60,100) por minuto 103.3 puesto a flote 63150
+canales s1 cruza 1 dura 2528 cobra 4976 en (-20,-100) por minuto 190.4 puesto a flote 114220
+canales s2 cruza 0 dura 2518 cobra 1782 en (-60,-60) por minuto 68.6 puesto a flote 35060
+canales s2 cruza 1 dura 2518 cobra 2744 en (40,-40) por minuto 105.7 puesto a flote 95290
+canales s3 cruza 0 dura 2263 cobra 1566 en (-20,120) por minuto 72.1 puesto a flote 47400
+canales s3 cruza 1 dura 2263 cobra 2846 en (-20,60) por minuto 131.1 puesto a flote 96400
+canales s4 cruza 0 dura 1670 cobra 538 en (-80,80) por minuto 45.5 puesto a flote 9280
+canales s4 cruza 1 dura 1670 cobra 1522 en (-20,-120) por minuto 128.6 puesto a flote 30870
+canales s5 cruza 0 dura 1848 cobra 1314 en (-80,60) por minuto 88.8 puesto a flote 24720
+canales s5 cruza 1 dura 1848 cobra 2226 en (-20,60) por minuto 150.4 puesto a flote 57340
+canales s6 cruza 0 dura 2084 cobra 3200 en (0,-80) por minuto 170.8 puesto a flote 86990
+canales s6 cruza 1 dura 2084 cobra 1452 en (0,140) por minuto 77.5 puesto a flote 34970
+canales s7 cruza 0 dura 2190 cobra 2650 en (40,-40) por minuto 129.3 puesto a flote 54230
+canales s7 cruza 1 dura 2190 cobra 764 en (80,140) por minuto 37.3 puesto a flote 12660
+canales s8 cruza 0 dura 2029 cobra 1635 en (-20,60) por minuto 91.8 puesto a flote 36110
+canales s8 cruza 1 dura 2029 cobra 1178 en (40,-120) por minuto 66.1 puesto a flote 30000

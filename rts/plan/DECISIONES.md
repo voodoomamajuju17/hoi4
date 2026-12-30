@@ -34,3 +34,7 @@ CÓMO SE LEE (4):
 - Si cae tu capital, se termina la guerra.
 - Una guerra es contra un solo rival, unas tres horas de batallas; la de varias capitales, después.
 - La bestia se queda en la batalla y no viaja por el mapa.
+(6) Del mismo día, cerrando el plan del agua (plan/AGUA.md): «Si a las 3 recomendaciones, pero sin escoltas enemigas, igualmente el submarino tiene un 30% de probabilidad de ser descubierto después de cada ataque».
+- En El Estrecho, el que ignora el agua gana de 30 a 40 de cada 100.
+- El Submarino va escondido; lo descubren una Escolta o una Nave cerca; y aunque no haya Escoltas enemigas, después de cada ataque tiene 30 % de probabilidad de quedar descubierto.
+- Se sale con cuatro barcos (Pesquero, Escolta, Submarino, Crucero); acorazado y portadrones, después.

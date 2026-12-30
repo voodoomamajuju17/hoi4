@@ -1,0 +1,19 @@
+// BORRADOR. Peleas con el motor de verdad (copia en banco/), con los barcos como vehículos: mar abierto, y orilla (una franja cerrada de 9 m entre tierra y agua, abierta sólo muy lejos).
+import { Partida } from './banco/rts/src/nucleo/partida.js'; import { F, T, TIPOS, UNI, EDI, COSA } from './banco/rts/src/nucleo/datos.js'; import { campo } from './banco/rts/pruebas/campo.mjs';
+const plano = campo({ nombre: 'mar' }), orilla = campo({ nombre: 'orilla', arma: (pon) => { pon(-9, -400, 0, 300); } });
+const precio = (k) => F.precio[T[k]], n = (k, V) => Math.max(1, Math.round(V / precio(k))), VEN = ['esc', 'nav', 'ast', 'lev'];
+/** El submarino: a la vista de todos si lo tiene cerca quien lo descubre o si acaba de tirar; si no, sólo de encima. */
+export function ve(P) { for (let i = 0; i < P.tope; i++) if (P.vivo[i] && P.tipo[i] === T.sub) { let v = P.t - P.tiroT[i] < 2.5 ? 40 : 12; for (let j = 0; j < P.tope && v < 99; j++) if (P.vivo[j] && P.bando[j] === 1 - P.bando[i] && VEN.includes(TIPOS[P.tipo[j]]) && Math.hypot(P.x[i] - P.x[j], P.z[i] - P.z[j]) < 38) v = 99; P.visto[i] = v; } }
+export function pelea(A, B, s, { M = plano, mult = [1, 1], quieto = -1, d0 = 0, tope = 240 } = {}) {
+  const P = new Partida({ mapa: M, semilla: s }), g = [[], []], E = [A, B]; E.forEach((L, l) => { let j = 0; const sg = l ? 1 : -1, tot = Object.values(L).reduce((a, b) => a + b, 0); for (const k in L) for (let c = 0; c < L[k]; c++, j++) { const x = sg * (d0 ? (l === quieto ? d0 : 75) : 50) + (F.edif[T[k]] ? 0 : Math.floor(j / 8) * 8 * sg), z = ((j % 8) - (Math.min(8, tot) - 1) / 2) * (F.edif[T[k]] ? 15 : 9); const i = P.crea(l, k, x, z, (-sg * Math.PI) / 2); if (i < 0) throw new Error('no entra ' + k); P.hp[i] = P.hpMax[i] *= mult[l]; g[l].push(i); } });
+  const med = (l) => { const L = [...P.lista[l].subarray(0, P.cuantas[l]), ...P.edis[l]]; let x = 0, z = 0; for (const i of L) { x += P.x[i] / L.length; z += P.z[i] / L.length; } return { x, z }; }, hay = (l) => P.cuantas[l] + P.edis[l].length;
+  const van = () => { for (const l of [0, 1]) if (hay(1 - l) && P.cuantas[l]) { const ids = [...P.lista[l].subarray(0, P.cuantas[l])].filter((i) => !P.ord[i] && P.blanco[i] < 0); if (!ids.length) continue; if (l === quieto) { P.orden(l, { q: 'guardia', ids }); continue; } const m = med(1 - l); P.orden(l, { q: 'avanzar', ids, x: M === orilla ? Math.max(4, m.x) : m.x, z: m.z }); } };
+  van(); let t0 = 0; while (P.t < tope && hay(0) && hay(1)) { if (P.n % 4 === 0) ve(P); P.paso(); if (!t0 && P.eventos.some((e) => e.q === 'tiro')) t0 = P.t; P.eventos.length = 0; if (P.n % 60 === 0) van(); }
+  const q = (l) => g[l].reduce((x, i) => x + (P.vivo[i] ? P.hp[i] / P.hpMax[i] : 0), 0) / g[l].length; return { t: P.t - t0, a: q(0), b: q(1) };
+}
+const med = (L) => L.sort((a, b) => a - b)[L.length >> 1];
+/** Mar abierto, de los dos lados. Devuelve lo que le queda a A menos lo que le queda a B, en %, y cuánto dura. */
+export function cruce(a, b, V = 1600, S = 3, mult = [1, 1]) { let x = 0; const t = [], A = typeof a === 'string' ? { [a]: n(a, V) } : a, B = typeof b === 'string' ? { [b]: n(b, V) } : b; for (let s = 1; s <= S; s++) { const p = pelea(A, B, s, { mult }), q = pelea(B, A, s + 50, { mult: [mult[1], mult[0]] }); x += p.a - p.b + q.b - q.a; t.push(p.t, q.t); } return [Math.round((50 * x) / S), Math.round(med(t))]; }
+/** Orilla: `tierra` plantada a `d` metros del agua, `mar` se arrima. >0 gana la tierra. */
+export function costa(tierra, mar, d = 14, S = 4, V = 0) { let x = 0; const t = [], A = typeof tierra === 'string' ? { [tierra]: n(tierra, V) } : tierra, B = typeof mar === 'string' ? { [mar]: n(mar, V) } : mar; for (let s = 1; s <= S; s++) { const p = pelea(A, B, s, { M: orilla, quieto: 0, d0: 9 + d }); x += p.a - p.b; t.push(p.t); } return [Math.round((100 * x) / S), Math.round(med(t))]; }
+export { precio, n };

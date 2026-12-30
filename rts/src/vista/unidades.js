@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TIPOS as TODOS, F as FT, LADO } from '../nucleo/datos.js';
 import { COLORES, RELOJ, TIPOS, materiales } from './modelos.js';
+import { alAgua } from './fx/salpica.js';
 
 /**
  * Dibuja la tropa y los obreros. Lee los arreglos de la partida y no los toca. Los edificios también son unidades del núcleo, pero los dibuja
@@ -289,7 +290,7 @@ export class Unidades {
       if (l.inf) { r.g += vuelta(r.ga - r.g) * (1 - exp(-7 * dt)); y = r.y - hunde * 0.7; }
       else {
         // la nave cae girando para donde iba; cuando toca, Efectos la hace explotar otra vez
-        if (m.clase === 'aerea' && !r.toco) { r.vy -= 14 * dt; r.x += r.vx * dt; r.z += r.vz * dt; r.g += r.vg * dt; r.piso = this.mapa.alto(r.x, r.z); const p = r.piso - m.caja[0][1] - 0.35; r.y = max(p, r.y + r.vy * dt); if (r.y <= p) { r.toco = 1; this.alCaer?.(r.x, r.z); } } else if (m.clase !== 'aerea') r.hu = min(0.16, r.t * 0.6);
+        if (m.clase === 'aerea' && !r.toco) { r.vy -= 14 * dt; r.x += r.vx * dt; r.z += r.vz * dt; r.g += r.vg * dt; r.piso = this.mapa.alto(r.x, r.z); const p = r.piso - m.caja[0][1] - 0.35; r.y = max(p, r.y + r.vy * dt); if (r.y <= p) { r.toco = 1; this.alCaer?.(r.x, r.z); if (this.mapa.agua) alAgua(this.mapa, r, dura); } } else if (m.clase !== 'aerea') r.hu = min(0.16, r.t * 0.6);
         const cae = m.clase === 'aerea' && !r.toco; y = r.y - (r.hu ?? 0) - hunde * 3.4; r.sp = arrima(r.sp, cae ? -0.55 : r.fp, cae ? 2 : 5, dt); r.sr = arrima(r.sr, cae ? r.fr * 8 : r.fr, cae ? 2 : 5, dt); r.alza = arrima(r.alza, -0.13, 4, dt); r.tg = arrima(r.tg, r.ftg, 2.5, dt);
       }
       const k = this._donde(-1, r.x, y, r.z, l, r); if (k < 0) continue; if (k < 2 && !hunde && !l.inf) this._mancha(l, r.x, y, r.z, r.g, r.ip, r.ir, 1);

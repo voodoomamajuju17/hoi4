@@ -42,11 +42,12 @@ export function vistaDe(texto) {
   const d = (Array.isArray(v.dichos) ? v.dichos : []).filter((d) => Array.isArray(d) && typeof d[0] === 'string' && N(d[1]?.t) && N(d[1]?.n)); return { x: v.x, z: v.z, dist: v.dist, giro: v.giro, grupos: Array.isArray(v.grupos) ? v.grupos.slice(0, 10).map((g) => (ids(g) ? g : [])) : [], guia: Array.isArray(v.guia?.hechos) ? { hechos: v.guia.hechos.filter((k) => typeof k === 'string') } : null, dichos: d };
 }
 const cuando = (min) => { const d = new Date(min * 60000), h = new Date(), dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), hace = Math.round((dia(h) - dia(d)) / 864e5), hora = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return `${hace === 0 ? 'hoy' : hace === 1 ? 'ayer' : `${d.getDate()}/${d.getMonth() + 1}${d.getFullYear() === h.getFullYear() ? '' : '/' + d.getFullYear()}`} ${hora}`; };
-let conPropio = false;                                 // la página se abrió con el modo escondido
+let conPropio = false, aca = 'estepa';                 // la página se abrió con el modo escondido · en qué mapa se está jugando
+const OTRO = 'Es de otro mapa', deAca = (d) => (d.cab.cual ?? 'estepa') === aca;
 /** ¿Se puede mirar y seguir acá? Las de las reglas de cada facción, sólo con ese modo abierto desde la dirección: un texto de cualquiera no lo puede abrir. */
-const sirve = (d, mapa) => d.cab.marca === MARCA && (!d.cab.propio || conPropio) && (!mapa || d.cab.mapa === mapa.semilla), misma = (a, b) => a.cab.semilla === b.cab.semilla && a.cab.cuando === b.cab.cuando;   // dos textos son la misma partida si nacieron en el mismo minuto con la misma semilla
+const sirve = (d, mapa) => d.cab.marca === MARCA && (!d.cab.propio || conPropio) && deAca(d) && (!mapa || d.cab.mapa === mapa.semilla), misma = (a, b) => a.cab.semilla === b.cab.semilla && a.cab.cuando === b.cab.cuando;   // dos textos son la misma partida si nacieron en el mismo minuto con la misma semilla
 /** Por qué no se puede: la de otras reglas que son de este mismo juego no es vieja, y tampoco hay que contar acá qué es. */
-const porque = (d) => (d.cab.marca === MARCA && d.cab.propio && !conPropio ? OTRA : VIEJA);
+const porque = (d) => (d.cab.marca !== MARCA ? VIEJA : d.cab.propio && !conPropio ? OTRA : deAca(d) ? VIEJA : OTRO);
 /** Lee un texto para mostrarlo. Con las reglas de acá, lo que diga de gente o de niveles que no hay no salió de este juego. */
 const lea = (t, sola) => { const d = lee(t, sola); if (d.cab.marca === MARCA && !conoce(d)) throw Object.assign(new Error('raro'), { que: 'raro' }); return d; };
 /** Pisa un método en este objeto y en ninguno más. `f` recibe el de antes, ya atado, y lo que le pasaron. */
@@ -74,14 +75,14 @@ class Vidrio extends Panel {
 
 export class Repetir {
   constructor(hud, main) {
-    conPropio = !!main.propio; hud.repite = this; Object.assign(this, { hud, main, cinta: null, V: null, d: null, calcula: false, ojo: 0, turno: 0 }); this.panel = hud.panel; this._arma(); this._envuelve();
+    conPropio = !!main.propio; aca = main.cual ?? 'estepa'; hud.repite = this; Object.assign(this, { hud, main, cinta: null, V: null, d: null, calcula: false, ojo: 0, turno: 0 }); this.panel = hud.panel; this._arma(); this._envuelve();
     setInterval(() => { if (hud.factor > 0) this.guardaCurso(); }, CADA * 1000); for (const [o, n] of [[document, 'visibilitychange'], [window, 'pagehide'], [window, 'beforeunload']]) o.addEventListener(n, () => { if (n !== 'visibilitychange' || document.hidden) this.guardaCurso(); });
   }
 
   /* ---------------------------------------------------------------- grabar y guardar */
   /** `V`: el `Repite` que rehizo la que se retoma. La que haya quedado por la mitad de antes pasa a la lista. */
   graba(P, op, semilla, V = null) {
-    const previo = V?.d ?? null; this.sale(); if (!previo) this._archiva(); const cab = previo ? null : { semilla, nivel: op.nivel, modo: P.modo, mapa: P.mapa.semilla, marca: MARCA, cuando: Math.floor(Date.now() / 60000), ...(P.conLey ? { propio: 1 } : {}), ...(P.modo === 'base' ? {} : { ejercito: { ...op.ejercito }, tamano: op.tamano }) };
+    const previo = V?.d ?? null; this.sale(); if (!previo) this._archiva(); const cab = previo ? null : { semilla, nivel: op.nivel, modo: P.modo, mapa: P.mapa.semilla, marca: MARCA, cuando: Math.floor(Date.now() / 60000), ...(P.conLey ? { propio: 1 } : {}), ...(P.mapa.clave ? { cual: P.mapa.clave } : {}), ...(P.modo === 'base' ? {} : { ejercito: { ...op.ejercito }, tamano: op.tamano }) };
     this.cinta = new Cinta(P, cab, previo, V?.testigo, V?.bravos); this.cinta.alTerminar = () => { this.guardaCurso(); this._archiva(); };
   }
   /** Lo jugado hasta ahora, a la memoria. Barato: la cinta ya lo tiene casi todo escrito. */
@@ -255,7 +256,7 @@ export class Repetir {
   _ventana(v) { const h = this.hud, ya = h.raiz.dataset.ventana; if (!['guardadas', 'pegar', 'copiar', 'dice'].includes(ya)) this.de = ya === 'carga' || (!ya && !h.P) ? 'inicio' : ya; h._ventana(v); }   // adónde se vuelve
   _vuelve() { const v = this.hud.raiz.dataset.ventana, L = this.deLista && v !== 'guardadas'; if (L) { this.deLista = false; this._lista(); return this.hud._ventana('guardadas'); } this.deLista = false; if (!this.hud.P) this._ofrece(); this.hud._ventana(this.de ?? (this.hud.P ? null : 'inicio')); }
   _dice(t, p, texto = '') { const v = this.$('[data-v=dice]'), b = v.querySelector('[data-rep=copiaesta]'); v.querySelector('h2').textContent = t; v.querySelector('p').textContent = p; b.hidden = !texto; this.sobra = texto; this._ventana('dice'); }
-  _vieja(t, d) { if (porque(d) === OTRA) return this._dice('No se puede ver acá', `${OTRA}, pero se puede copiar: ${titulo(d)}. ${termino(d)}.`, t); this._dice('De otra versión', `${VIEJA}. Con las reglas de ahora las mismas órdenes darían otra cosa, así que no se puede ver: ${titulo(d)}. ${termino(d)}.`, t); }
+  _vieja(t, d) { if (porque(d) !== VIEJA) return this._dice('No se puede ver acá', `${porque(d)}, pero se puede copiar: ${titulo(d)}. ${termino(d)}.`, t); this._dice('De otra versión', `${VIEJA}. Con las reglas de ahora las mismas órdenes darían otra cosa, así que no se puede ver: ${titulo(d)}. ${termino(d)}.`, t); }
 
   _hace(a, b) {
     const h = this.hud, k = b.dataset.cual, t = k == null ? this.sobra : this.L[+k]?.t;

@@ -1,6 +1,7 @@
 import { Suelo } from './campo/suelo.js';
 import { Plantas, colorArbol } from './campo/plantas.js';
 import { Obras } from './campo/obras.js';
+import { Mar } from './campo/agua.js';
 
 /**
  * El campo entero: suelo, plantas y lo construido. `actualiza(t, camara)` va una vez por cuadro, después de mover la cámara:
@@ -13,6 +14,7 @@ export class Terreno {
     this.suelo = new Suelo(motor, mapa, { hojas });
     this.plantas = new Plantas(motor, mapa, this.suelo.U.tDetalle, this.suelo.U);
     this.obras = new Obras(motor, mapa, this.suelo.U.tDetalle, this.suelo.U);
+    this.mar = mapa.agua ? new Mar(motor, mapa, this.suelo.U) : null;
     Object.assign(motor.U, { tDetalle: this.suelo.U.tDetalle, tNubes: this.suelo.U.tNubes });   // para lo que se dibuja aparte y tiene que verse del mismo campo (vista/campos.js)
   }
 
@@ -28,7 +30,7 @@ export class Terreno {
   actualiza(t) {
     const dt = Math.min(0.1, Math.max(0, t - this._t)); this._t = t; this.motor.U.uT.value = t;
     const q = this.motor.esquinas(), toca = this._toca(q), c = this.motor.camara;
-    this.suelo.actualiza(toca);
+    this.suelo.actualiza(toca); this.mar?.actualiza(toca);
     // las plantas se reparten de nuevo cada par de metros, no en cada cuadro
     const P = (v) => Math.round(v / 3); this.plantas.actualiza(dt, q, toca, `${P(q[0].x)},${P(q[0].z)},${P(q[1].x)},${P(q[1].z)},${P(q[2].x)},${P(q[2].z)},${P(c.position.y)}`);
     this.obras.actualiza(t);

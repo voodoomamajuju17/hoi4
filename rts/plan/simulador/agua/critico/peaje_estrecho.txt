@@ -1,0 +1,16 @@
+estrecho s1 cruza 0 dura 2032 cobra 864 en (-20,-100) por minuto 48.4 puesto a flote 11820
+estrecho s1 cruza 1 dura 2032 cobra 2014 en (0,-100) por minuto 112.8 puesto a flote 22780
+estrecho s2 cruza 0 dura 1891 cobra 202 en (-20,-220) por minuto 13.0 puesto a flote 1960
+estrecho s2 cruza 1 dura 1891 cobra 1754 en (0,-100) por minuto 113.1 puesto a flote 20600
+estrecho s3 cruza 0 dura 1818 cobra 639 en (0,-100) por minuto 44.7 puesto a flote 7120
+estrecho s3 cruza 1 dura 1818 cobra 322 en (20,-80) por minuto 22.5 puesto a flote 5020
+estrecho s4 cruza 0 dura 2446 cobra 2055 en (0,-100) por minuto 83.0 puesto a flote 24770
+estrecho s4 cruza 1 dura 2446 cobra 794 en (40,-140) por minuto 32.1 puesto a flote 8380
+estrecho s5 cruza 0 dura 1755 cobra 74 en (-60,-100) por minuto 5.6 puesto a flote 780
+estrecho s5 cruza 1 dura 1755 cobra 1476 en (20,-100) por minuto 111.4 puesto a flote 16580
+estrecho s6 cruza 0 dura 1860 cobra 2014 en (20,-80) por minuto 134.3 puesto a flote 20380
+estrecho s6 cruza 1 dura 1860 cobra 180 en (0,-220) por minuto 12.0 puesto a flote 1800
+estrecho s7 cruza 0 dura 2037 cobra 2071 en (20,-80) por minuto 115.4 puesto a flote 20970
+estrecho s7 cruza 1 dura 2037 cobra 700 en (40,-120) por minuto 39.0 puesto a flote 8280
+estrecho s8 cruza 0 dura 1956 cobra 0 en (-300,-300) por minuto 0.0 puesto a flote 0
+estrecho s8 cruza 1 dura 1956 cobra 2403 en (-20,-120) por minuto 144.8 puesto a flote 28070

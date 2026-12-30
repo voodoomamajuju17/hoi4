@@ -12,7 +12,7 @@ import { FLOJO, voltean, FICHA, fichaDe, cosaDe, RECURSO, deQue, num, lista, mms
 
 const RES = ['c', 'h', 'l'];
 /** Las respuestas que hablan del lugar y no de la orden: un botón apagado no las mira, el fantasma sí. */
-const LUGAR = new Set(['lejos', 'terreno', 'ocupado', 'campo', 'tapa', 'tope', 'sincampo', 'aparte', 'sindescarga']);
+const LUGAR = new Set(['lejos', 'terreno', 'agua', 'isla', 'ocupado', 'campo', 'tapa', 'tope', 'sincampo', 'aparte', 'sindescarga']);
 
 /** Lo que falta para pagar `$`: [['l', 40], ...], de lo que más falta a lo que menos. */
 export const faltan = (r, $) => RES.map((k) => [k, Math.ceil(($[k] ?? 0) - r[k] - 1e-6)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
@@ -60,7 +60,7 @@ export const suNo = (fac, no, { en, datos, eco } = {}, corto = false) => { const
 const uno = (k) => (POR[k] && !POR[k].f ? 'uno solo' : 'una sola');
 /** Una clave del núcleo, en palabras. `d`: { q, k, falta, eco, salida, espera }, lo que se sepa: qué orden era, de qué cosa, cuánto faltaba, si el campo está lleno o no hay dónde descargar, qué hacer (`masCampo`, `paraJuntar`) y, si ya estaba encargado, por qué no arrancó (`espera`). Con las reglas de cada facción, además, `fac`, en cuántos segundos se va a poder (`en`), lo que la ley le suma a la frase (`datos`) y desde qué etapa (`et`). */
 export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, et } = {}) {
-  const suya = fac && suNo(fac, no, { en, datos, eco }); if (suya) return suya;
+  const suya = fac && suNo(fac, no, { en, datos, eco }); if (suya) return suya; if (no === 'isla') return 'Queda del otro lado del agua: tus obreros no llegan';
   if (q === 'juntar') return no === 'lejos' ? salida || `No hay dónde descargar cerca: levantá un ${EDI.deposito.n} al lado` : no === 'ocupado' ? `Ese campo está completo${salida ? '. ' + salida : ''}` : 'Ahí no queda nada para juntar';
   if (q === 'ayudar') return no === 'h' ? `${sinPlata(fac, 'h')} para reparar` : 'Ya está entero'; if (q === 'demoler' && no === 'unico') return `Es tu único ${EDI.centro.n}`; if ((q === 'campana' || q === 'trueque') && no === 'nada') return `Hace falta un ${EDI.centro.n}`;
   switch (no) {
@@ -77,6 +77,7 @@ export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, e
     case 'sindescarga': return `Queda lejos para descargar: va a menos de ${JUNTA.baja} m de tu ${EDI.centro.n} o de un ${EDI.deposito.n}`;
     case 'aparte': return `Muy cerca de otro ${EDI.deposito.n} tuyo: dejá ${JUNTA.aparte} m entre los dos`;
     case 'terreno': return 'Ahí el suelo no da: buscá una parte más pareja';
+    case 'agua': return 'Ahí hay agua: va en tierra firme';
     case 'ocupado': return 'Está ocupado: dejá una calle libre alrededor';
     case 'campo': return 'Taparía un campo: ponelo al lado';
     case 'tapa': return 'Dejaría a alguien sin salida: correlo un poco';

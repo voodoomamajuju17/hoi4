@@ -1,0 +1,2 @@
+import { readFileSync, writeFileSync } from 'node:fs'; let s = readFileSync('pesca2.mjs', 'utf8');
+s = s.replace('let seg = 0;', 'let seg = 0; const pasa = [[], []]; let ets = [1, 1];').replace('if (P.t < seg) continue; seg++;', 'if (P.t < seg) continue; seg++; for (const b of [0, 1]) if (P.eco[b].et > ets[b]) { ets[b] = P.eco[b].et; pasa[b === A ? 0 : 1].push(Math.round(P.t)); }').replace('X.b, X.g);', "X.b, X.g, 'etapas del que pesca', pasa[0].join(), 'del otro', pasa[1].join());"); writeFileSync('pesca3.mjs', s);

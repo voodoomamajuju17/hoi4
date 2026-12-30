@@ -1,0 +1,17 @@
+s1 b0 0 1795 centro flotas 3 perdidas 3 hundidos 28 con flota 46 %
+s1 b1 0 2605 rinde flotas 5 perdidas 5 hundidos 16 con flota 61 %
+s2 b0 1 1789 rinde flotas 2 perdidas 1 hundidos 27 con flota 63 %
+s2 b1 0 2972 centro flotas 4 perdidas 3 hundidos 5 con flota 71 %
+s3 b0 0 2249 rinde flotas 4 perdidas 3 hundidos 35 con flota 62 %
+s3 b1 1 2268 centro flotas 3 perdidas 2 hundidos 20 con flota 67 %
+s4 b0 1 2530 centro flotas 1 perdidas 0 hundidos 45 con flota 78 %
+s4 b1 0 2217 pueblos flotas 4 perdidas 3 hundidos 23 con flota 64 %
+s5 b0 0 1894 rinde flotas 3 perdidas 2 hundidos 21 con flota 58 %
+s5 b1 1 1946 rinde flotas 1 perdidas 0 hundidos 15 con flota 71 %
+s6 b0 1 2167 rinde flotas 3 perdidas 2 hundidos 39 con flota 65 %
+s6 b1 1 2207 rinde flotas 2 perdidas 1 hundidos 34 con flota 70 %
+s7 b0 1 1941 rinde flotas 1 perdidas 0 hundidos 4 con flota 71 %
+s7 b1 0 2375 rinde flotas 3 perdidas 3 hundidos 50 con flota 66 %
+s8 b0 1 2594 centro flotas 5 perdidas 4 hundidos 40 con flota 64 %
+s8 b1 0 1944 pueblos flotas 2 perdidas 1 hundidos 16 con flota 66 %
+== estrecho fuego 43 paso 1: gana 8 de 16

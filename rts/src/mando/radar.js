@@ -7,6 +7,7 @@
  */
 import { TIPOS, F, LADO, CELDA } from '../nucleo/datos.js';
 import { MARCA, FILO, TONO, TINTE, deQuien, marcaDe } from '../vista/fx/bandos.js';
+import { tineMar } from './radarmar.js';
 const CLARO = TONO.claro, NADIE = MARCA.nadie, CADA = 1 / 15, CAMPO = { c: '#e3bd55', h: '#d07a45', l: '#69dcf2' }, CERCA = 9;   // CERCA: metros de más para acertarle a un campo con un clic en el radar
 
 const PINTADOS = new WeakMap();                         // el dibujo del campo se hace una vez por mapa
@@ -96,7 +97,7 @@ function pinta(mapa) {
     const o = j * (L + 1) + i, fuera = Math.max(Math.abs((i + 0.5) * k - m), Math.abs((j + 0.5) * k - m)) > juega, h = (H[o] - lo) / (hi - lo || 1), l = Math.max(-0.5, Math.min(0.7, ((H[o] - H[o + 1]) + (H[o] - H[o + L + 1])) / k * 1.5)), ci = Math.floor((i * k - m + juega) / mapa.celda), cj = Math.floor((j * k - m + juega) / mapa.celda), p = fuera ? 0 : (mapa.paso?.[cj * mapa.n + ci] ?? 0), b = (0.72 + h * 0.5) * (1 + l) * (p === 2 ? 0.55 : p === 1 ? 0.78 : 1), q = (j * L + i) * 4;
     im.data[q] = 62 * b; im.data[q + 1] = 82 * b; im.data[q + 2] = 40 * b; im.data[q + 3] = 255;
   }
-  g.putImageData(im, 0, 0); g.setTransform(1 / k, 0, 0, 1 / k, L / 2, L / 2);
+  tineMar(im, L, m, mapa); g.putImageData(im, 0, 0); g.setTransform(1 / k, 0, 0, 1 / k, L / 2, L / 2);
   for (const t of mapa.trigo ?? []) { g.save(); g.translate(t.x, t.z); g.rotate(-t.giro); g.fillStyle = 'rgba(190,170,80,.5)'; g.fillRect(-t.ancho / 2, -t.largo / 2, t.ancho, t.largo); g.restore(); }
   g.fillStyle = 'rgba(22,40,16,.75)'; for (const a of mapa.arboles ?? []) { g.beginPath(); g.arc(a.x, a.z, 1.9 * (a.esc ?? 1), 0, 6.29); g.fill(); }
   const via = (v, ancho, color) => { if (!v?.length) return; g.beginPath(); v.forEach((p, i) => (i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z))); g.lineWidth = ancho; g.strokeStyle = color; g.stroke(); }, cada = (v, a, co) => { if (Array.isArray(v) && v.length) (Array.isArray(v[0]) ? v : [v]).forEach((x) => via(x, a, co)); };

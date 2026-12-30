@@ -23,11 +23,11 @@ const BASE = { x: 240, y: 7.6 };
 const LADO = { x: 147, z: 117, y: 7.2 }, NORTE = { x: 0, z: -123, y: 4.7 }, SUR = { x: 0, z: 129, y: 5.9 }, RUINAS = { x: 0, z: 0, y: 5.6 };
 const PUEBLOS = [LADO, NORTE, SUR, RUINAS], LLANO = 47;  // metros sin nada alrededor de un pueblo
 /** Dónde se junta y cuánto ocupa cada cosa; cuánto tiene y cuántos obreros entran, en tablas.js. Lo del pueblo de al lado se mide mirando hacia su base. */
-const RADIO = { trigal: 9, fierros: 8, chica: 5, veta: 6.5, ruinas: 7 };
-const EN_CASA = [[-6, 34, 'c', CAMPOS.trigal, JUNTA.campo, RADIO.trigal, 'trigal'], [-4, -33, 'h', CAMPOS.fierros, JUNTA.fierros, RADIO.fierros, 'fierros'], [-36, 6, 'l', CAMPOS.litio, JUNTA.chico, RADIO.chica, 'veta']];
-const AL_LADO = [[30, 24, 'c', CAMPOS.trigal2, JUNTA.afuera, RADIO.trigal, 'trigal'], [34, -24, 'h', CAMPOS.fierros2, JUNTA.afuera, RADIO.fierros, 'fierros']];
+export const RADIO = { trigal: 9, fierros: 8, chica: 5, veta: 6.5, ruinas: 7 };
+export const EN_CASA = [[-6, 34, 'c', CAMPOS.trigal, JUNTA.campo, RADIO.trigal, 'trigal'], [-4, -33, 'h', CAMPOS.fierros, JUNTA.fierros, RADIO.fierros, 'fierros'], [-36, 6, 'l', CAMPOS.litio, JUNTA.chico, RADIO.chica, 'veta']];
+export const AL_LADO = [[30, 24, 'c', CAMPOS.trigal2, JUNTA.afuera, RADIO.trigal, 'trigal'], [34, -24, 'h', CAMPOS.fierros2, JUNTA.afuera, RADIO.fierros, 'fierros']];
 
-const gauss = (x, z, cx, cz, r) => Cuentas.exp(-(Cuentas.cuad(x - cx) + Cuentas.cuad(z - cz)) / (r * r));
+export const gauss = (x, z, cx, cz, r) => Cuentas.exp(-(Cuentas.cuad(x - cx) + Cuentas.cuad(z - cz)) / (r * r));
 const cauceX = (z) => 19 * Cuentas.sin(z * 0.021 + 0.9) + 8 * Cuentas.sin(z * 0.047 + 2);
 const cauceD = (z) => 19 * 0.021 * Cuentas.cos(z * 0.021 + 0.9) + 8 * 0.047 * Cuentas.cos(z * 0.047 + 2);
 const viaX = (z) => 15 * Cuentas.sin((z - 60) * 0.0088) - 3;
@@ -38,7 +38,7 @@ const franco = (z, c) => 1 - smooth(15, 29, Math.abs(z - c));
 const aPueblo = (x, z) => { let m = 1e9; for (const p of PUEBLOS) m = Math.min(m, Cuentas.hypot(Math.abs(x) - p.x, z - p.z)); return m; };
 
 /** Distancia a una línea quebrada. */
-function aLinea(P, x, z) {
+export function aLinea(P, x, z) {
   let m = 1e9;
   for (let k = 1; k < P.length; k++) {
     const a = P[k - 1], b = P[k], dx = b.x - a.x, dz = b.z - a.z, t = clamp01(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1));
@@ -47,7 +47,7 @@ function aLinea(P, x, z) {
   return Math.sqrt(m);
 }
 /** Curva suave por los puntos dados, un punto cada `paso` metros, con un poco de vaivén. */
-function curva(P, N, vaiven = 1.6, paso = 4) {
+export function curva(P, N, vaiven = 1.6, paso = 4) {
   const out = [], p = (i) => P[Math.max(0, Math.min(P.length - 1, i))];
   for (let i = 0; i < P.length - 1; i++) {
     const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)], n = Math.max(2, Math.round(Cuentas.hypot(c[0] - b[0], c[1] - b[1]) / paso));

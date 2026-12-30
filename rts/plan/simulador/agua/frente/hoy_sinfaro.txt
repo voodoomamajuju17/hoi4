@@ -1,0 +1,9 @@
+sinfaro {"s":1,"t":1882,"gana":0,"por":"centro","no":3,"pu":"400"}
+sinfaro {"s":2,"t":2040,"gana":1,"por":"centro","no":2,"pu":"040"}
+sinfaro {"s":3,"t":1797,"gana":1,"por":"rinde","no":3,"pu":"130"}
+sinfaro {"s":4,"t":1977,"gana":0,"por":"pueblos","no":0,"pu":"400"}
+sinfaro {"s":5,"t":1729,"gana":0,"por":"rinde","no":0,"pu":"310"}
+sinfaro {"s":6,"t":2563,"gana":0,"por":"rinde","no":5,"pu":"310"}
+sinfaro {"s":7,"t":1772,"gana":1,"por":"centro","no":0,"pu":"040"}
+sinfaro {"s":8,"t":1767,"gana":0,"por":"centro","no":1,"pu":"400"}
+sinfaro E partidas 8 mediana 1882 gana el 0: 5 por {"centro":4,"rinde":3,"pueblos":1} nohaypaso por partida 1.8

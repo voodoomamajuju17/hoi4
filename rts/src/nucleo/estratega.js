@@ -122,6 +122,7 @@ export class Estratega {
     }
     this.lado = this.sitios.filter((s) => s.pt >= 0).sort((a, b) => lejos(a.x, a.z, B.x, B.z) - lejos(b.x, b.z, B.x, B.z))[0] ?? null; this.calle = new Uint8Array(Cuentas.cuad(P.nav.n));
     for (const c of M.caminos ?? []) for (let k = 1; k < c.length; k++) this.pinta(c[k - 1].x, c[k - 1].z, c[k].x, c[k].z, (c.ancho ?? 4) / 2 + 2.2); this.pinta(B.x, B.z, B.x + this.ax * 95, B.z + this.az * 95, 5); this.pinta(this.plaza.x, this.plaza.z, this.plaza.x, this.plaza.z, 13);
+    this.islas = new Set(M.agua ? P.pueblos.filter((p) => ![[12, 0], [-12, 0], [0, 12], [0, -12]].some(([x, z]) => this.pisable(P.x[p] + x, P.z[p] + z))) : []);   // los pueblos del otro lado del agua
     for (const e of P.pueblos) this.pinta(P.x[e], P.z[e], P.x[e] - this.ax * 30, P.z[e] - this.az * 30, 4); this.fijas = this.calle.slice(); this.calles(); this.acomoda();
   }
   paso() {
@@ -153,7 +154,7 @@ export class Estratega {
   /** ¿Es de la parte de la guerra? */
   deGuerra(k) { return DE_GUERRA.has(k) || (this.P.conLey === 1 && this.dato(k).L.some((u) => UNI[u].arma)); }
   /** ¿Se puede quedar ahora con ese pueblo? Ni tapado ni desalojado, y que a su ley le sirva la tropa que tiene. Tampoco vuelve enseguida al que recién dejó por no poder (`terco`), ni entra donde el otro lo espera. */
-  queda(p) { const P = this.P; if (!P.conLey) return true; const f = this.ley.ia.sirve; return !(P.parado[p] & 6) && P.visto[p] > 0 && !((this.tercos[p] ?? 0) > P.t) && !this.vedado(P.x[p], P.z[p]) && (!f || f(P, this.bando, p) === true); }
+  queda(p) { const P = this.P; if (this.islas.has(p)) return false; if (!P.conLey) return true; const f = this.ley.ia.sirve; return !(P.parado[p] & 6) && P.visto[p] > 0 && !((this.tercos[p] ?? 0) > P.t) && !this.vedado(P.x[p], P.z[p]) && (!f || f(P, this.bando, p) === true); }
   /** Lo que su ley no quiere que se gaste ahora, sumado lo que haya de los tres recursos. */
   get apartado() { const f = this.P.conLey && this.gesto ? this.ley.ia.guarda : null; return f ? f(this) : 0; }
   /** Los lugares que su ley cuida afuera, `[{ x, z }]`, además de los pueblos. */
@@ -437,6 +438,7 @@ export class Estratega {
       const C = this.ej.filter((i) => { const u = U.get(i); return (!u.sq || u.sq === M) && u.cura < 0 && P.tipo[i] !== T.tan; }).sort((x, y) => this.dista(x, this.aPueblo(g)) / Cuentas.cuad(F.v[P.tipo[x]]) - this.dista(y, this.aPueblo(g)) / Cuentas.cuad(F.v[P.tipo[y]]) || x - y), n = adel(g) > m.lejos * this.largo && P.tipo[C[0]] !== T.exp ? 2 : 1; if (C.length < n) break; this.aparte('partida', C.slice(0, n), this.aPueblo(g), V(C.slice(0, n)));
     }
     if (m.visita && t > Math.max(m.visita0, this.tVis) && this.sqs.length < 2 && !(this.alarma?.p > MOLESTA) && !this.vaDeVisita(mios)) this.tVis = t + 30;
+    if (this.islas.size) this.vuelan(M);
     this.junta(M); this.grueso({ vG, res, casa, refugio, flaco, prisa, apuro, mios, adel, OB, S });
   }
   /** El Fácil sale de a dos o tres cada tantos minutos, tenga la tropa que tenga: va por el pueblo que menos le cueste y, si no hay ninguno, por algo suelto del otro o a asomarse a su base. Antes, con menos tropa que el otro no salía más, y el que recién empieza se pasaba la partida sin ver a nadie. */
@@ -457,6 +459,11 @@ export class Estratega {
       const d = { x: P.x[p] + this.ax * 13, z: P.z[p] + this.az * 13 }, C = sirven(d, 1); if (C.length < 3) break; const q = grupo('puesto'); q.pt = p; Object.assign(this.de.get(C[0]), { sq: q, lleg: true, o: '' }); this.sqs.push(q); this.aguanta(q, d.x, d.z); this.puestos[p] = t + PUESTO;
     }
     for (const { id, n } of this.tr.manda) { if (!P.vivo[id] || P.fuera[id] || this.sqs.some((q) => q.n === 'caza')) continue; const d = { x: P.x[id], z: P.z[id] }, C = sirven(d).slice(0, n), v = this.suma(C); if (C.length === n && this.hayQue(d.x, d.z, 55) < v) this.aparte('caza', C, { ...d, presa: id, gen: P.gen[id] }, v); }
+  }
+  /** A un pueblo al que no se llega caminando van las Naves del grueso, hasta tres y solas. El resto ni lo mira (`queda`): quedaba parado en la playa toda la partida. */
+  vuelan(M) {
+    const P = this.P, L = M.ids.filter((i) => P.tipo[i] === T.nav && P.hp[i] > 0.6 * P.hpMax[i]).slice(0, 3), v = this.suma(L); if (L.length < 2) return;
+    for (const p of this.islas) if (P.bando[p] !== this.bando && !this.sqs.some((q) => q.T?.pt === p) && this.hayQue(P.x[p], P.z[p]) < 0.8 * v) { const G = this.aPueblo(p); G.hasta = P.t + 130; return this.aparte('partida', L, G, v); }
   }
   aparte(n, L, T, v) { const q = grupo(n); for (const i of L) { const u = this.de.get(i); u.sq = q; u.lleg = true; u.o = ''; } this.sqs.push(q); this.va(q, T, v); }
   /** Al lado de un pueblo que no avanza (ni se toma, ni pierde vida, ni hay con quién pelear) no se queda para siempre: lo deja y va por otro. */

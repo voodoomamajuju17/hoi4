@@ -1,0 +1,13 @@
+canales x1 s1 1 2528 centro cruces 957 plata a flote 206090 tiempo a flote 10.4 %
+canales x1 s2 1 2518 pueblos cruces 803 plata a flote 149710 tiempo a flote 10.7 %
+canales x1 s3 1 2263 rinde cruces 834 plata a flote 166180 tiempo a flote 10.1 %
+canales x1 s4 1 1670 centro cruces 407 plata a flote 67500 tiempo a flote 8.6 %
+canales x1 s5 1 1848 rinde cruces 596 plata a flote 110320 tiempo a flote 10.8 %
+canales x1 s6 0 2084 rinde cruces 743 plata a flote 146810 tiempo a flote 10.9 %
+canales x1 s7 0 2190 centro cruces 560 plata a flote 93240 tiempo a flote 7.3 %
+canales x1 s8 0 2029 rinde cruces 584 plata a flote 87890 tiempo a flote 8.8 %
+canales x1 s9 1 1815 rinde cruces 501 plata a flote 100890 tiempo a flote 9.5 %
+canales x1 s10 0 2075 rinde cruces 624 plata a flote 115030 tiempo a flote 9.7 %
+canales x1 s11 1 2298 rinde cruces 766 plata a flote 191930 tiempo a flote 9.3 %
+canales x1 s12 0 2488 rinde cruces 860 plata a flote 183420 tiempo a flote 10.5 %
+== canales x1: mediana 2190 s, antes de la hora 12 de 12, tope de costo 0

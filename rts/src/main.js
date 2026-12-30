@@ -4,7 +4,7 @@
  * El núcleo avanza de a pasos fijos de 1/20 de segundo y el dibujo va aparte, a lo que dé la pantalla: cada cuadro se dibuja entre el paso anterior y el último.
  * Si la máquina no llega, se dan hasta cinco pasos por cuadro y lo que falte se descarta: el juego va más lento, pero no se cuelga persiguiendo al reloj.
  */
-import { estepa } from './nucleo/mapa.js';
+import { arma as armaMapa, claveDe } from './nucleo/mapas.js';
 import { TIPOS, F, LADO, CELDA } from './nucleo/datos.js';
 import { Partida, DT } from './nucleo/partida.js';
 import './nucleo/estratega.js';                         // la computadora de la partida: se engancha sola en Partida.Estratega
@@ -32,6 +32,7 @@ import { Repetir } from './mando/repetir.js';        // guardar la partida, segu
 const PASOS = 5;                                        // por cuadro, como mucho
 const MARCHA = 80;                                      // la prueba de rendimiento se saltea la marcha: hasta el primer tiro, o hasta estos segundos
 const PROPIO = new URLSearchParams(location.search).get('propio') === '1';   // el modo escondido: cada facción con sus reglas. Se mira una vez, al cargar; no se guarda, y sin esto nada lo nombra
+const MAPA = claveDe(new URLSearchParams(location.search).get('mapa'));       // en qué mapa se juega: ?mapa=estrecho. Sin eso, la Estepa
 const NO_BAJO = 'No se pudo cargar el campo. Revisá la conexión y volvé a abrir la página.';
 let canvas = document.getElementById('campo'); const respiro = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok)));
 
@@ -42,7 +43,7 @@ let mapa, camara, terreno, modelos, modelosEdi, j = null, turno = 0, viento = 0,
 const surtido = new Surtido((m, e) => { modelos = m; modelosEdi = e; }, PROPIO);   // sólo las facciones que se están viendo
 hud.sonido = sonido;                                    // los botones del inicio también suenan
 const repite = new Repetir(hud, {
-  propio: PROPIO,
+  propio: PROPIO, cual: MAPA,
   listo: () => lista, mapa: () => mapa, camara: () => camara, juego: () => j, planta: despliega, inicio: vuelve, arma: (P, foco, op) => arma({ P, foco, giro: foco.giro }, op),
   foco: (P) => (P.modo === 'base' ? primera(P) : encuadre(P, [...P.lista[0].subarray(0, P.cuantas[0])])), prepara: async (facs) => { const este = ++turno; sonido.facciones(facs); await surtido.trae(facs, (f) => este === turno && hud.carga(f * 0.95, 'Trayendo la tropa')); if (este === turno && motor.nacio !== hud.op.calidad) await remonta(hud.op.calidad); },
 });
@@ -56,7 +57,7 @@ const progresa = (f, texto) => { avance = Math.max(avance, f); dice = texto ?? d
 async function carga() {
   const bajan = surtido.trae([hud.op.bando], (f) => progresa(0.45 + f * 0.4, 'Trayendo la tropa'));
   bajan.catch(() => {});                                // el error se mira más abajo, cuando toca esperarla
-  await respiro(); mapa = estepa(1); progresa(0.12);
+  await respiro(); mapa = armaMapa(MAPA); progresa(0.12);
   await respiro(); camara = new Camara(motor, mapa, { x: -60, z: 0, dist: 110 }); terreno = new Terreno(motor, mapa); progresa(0.42);
   await respiro(); await bajan; progresa(0.86, 'Últimos aprestos');
   await respiro(); Partida.calienta(mapa); progresa(0.94);

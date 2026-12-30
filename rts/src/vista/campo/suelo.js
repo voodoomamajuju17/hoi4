@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { makeNoise, clamp01, smooth, lerp } from '../../../../shooter/src/battle/noise.js';
 import { aRecto } from '../../nucleo/mapa.js';
 import { SOL } from '../motor.js';
+import { conPlaya } from './playa.js';                 // los dos, sólo para los mapas con agua
+import { seVe } from './agua.js';
 
 /**
  * El suelo. Tres texturas hechas al cargar:
@@ -99,7 +101,7 @@ function texturaMezcla(mapa, n) {
   const tramo = (L, r, fn) => { for (let k = 1; k < L.length; k++) { const a = L[k - 1], b = L[k], dx = b.x - a.x, dz = b.z - a.z, q = dx * dx + dz * dz || 1; zona(Math.min(a.x, b.x) - r, Math.max(a.x, b.x) + r, Math.min(a.z, b.z) - r, Math.max(a.z, b.z) + r, (i, x, z) => { const t = clamp01(((x - a.x) * dx + (z - a.z) * dz) / q), e = Math.hypot(x - a.x - dx * t, z - a.z - dz * t); if (e < r) fn(i, e, x, z); }); } };
 
   zona(-B, B, -B, B, (k, x, z) => {
-    const m = N.fbm(x * 0.028, z * 0.028, 4) + N.n2(x * 0.16, z * 0.16) * 0.09, p = Math.abs(x) < 70 ? mapa.pendiente(x, z, 1.2) : 0;    // barrancas hay sólo en el medio
+    const m = N.fbm(x * 0.028, z * 0.028, 4) + N.n2(x * 0.16, z * 0.16) * 0.09, p = Math.abs(x) < 70 || mapa.agua ? mapa.pendiente(x, z, 1.2) : 0;    // barrancas hay sólo en el medio
     // peladares, y la tierra que asoma en ellas
     let t = smooth(0.1, 0.5, m) * 0.68 + smooth(0.3, 0.62, p) * 0.85;
     for (const b of mapa.bases) { const q = Math.hypot(x - b.x, (z - b.z) / 1.1); if (q < 90) t += (0.72 + m * 0.9) * (1 - smooth(20, 72, q)); }
@@ -138,7 +140,7 @@ function texturaTinte(mapa, n, hojas) {
   for (const { x, z, r, color } of hojas) mancha(x, z, r * 2.1, (k, e, px, pz) => { const q = clamp01(e * 1.25) * (0.55 + N.n2(px * 0.4, pz * 0.4) * 0.5); if (color) for (let c = 0; c < 3; c++) d[k + c] = lerp(d[k + c], color[c] * 0.36 + HOJA[c] * 0.5, q * 0.55); d[k + 3] = Math.min(d[k + 3], 1 - 0.42 * smooth(0.35, 0.95, e)); });
   // costra de sal alrededor de cada veta, y el salar entero donde muere el arroyo. En el sombreador, lo que tira a blanco es sal
   const sal = (x, z, a, b, corte) => mancha(x, z, Math.max(a, b) * 1.5, (k, e, px, pz) => { const q = Math.hypot((px - x) / a, (pz - z) / b) + N.fbm(px * 0.09 + 40, pz * 0.09, 4) * corte, m = 1 - smooth(0.8, 1.1, q); if (m > 0) for (let c = 0; c < 3; c++) d[k + c] = lerp(d[k + c], SAL[c], m); });
-  for (const c of mapa.campos) if (c.clase === 'veta') sal(c.x, c.z, c.r + 3.5, c.r + 2.5, 0.7); { const p = mapa.pueblos[2]; sal(p.x, p.z + 25, 36, 15, 0.75); sal(p.x - 6, p.z - 32, 25, 13, 0.9); }
+  for (const c of mapa.campos) if (c.clase === 'veta') sal(c.x, c.z, c.r + 3.5, c.r + 2.5, 0.7); if (mapa.arroyo.length) { const p = mapa.pueblos[2]; sal(p.x, p.z + 25, 36, 15, 0.75); sal(p.x - 6, p.z - 32, 25, 13, 0.9); }
   for (const r of mapa.rocas) if (r.esc > 0.6) mancha(r.x, r.z, r.esc * 1.9, (k, e) => { d[k + 3] = Math.min(d[k + 3], 1 - 0.5 * smooth(0.1, 0.6, e)); });
   for (const c of mapa.casas) { const r = Math.hypot(c.ancho, c.largo) / 2 + 3; mancha(c.x, c.z, r, (k, e, px, pz) => { d[k + 3] = Math.min(d[k + 3], 1 - 0.5 * (1 - smooth(-1, 2.6, aRecto(c, px, pz)))); }); }
   const u = new Uint8Array(n * n * 4); for (let k = 0; k < u.length; k++) u[k] = 255 * (k % 4 === 3 ? d[k] : Math.sqrt(clamp01(d[k])));
@@ -223,9 +225,9 @@ varying vec4 vTi, vMz;
 #endif
   diffuseColor.rgb = c * ti.a;
 }`)
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= vNube;');
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= vNube;'); if (U.uMar) conPlaya(sh);
   };
-  m.customProgramCacheKey = () => 'rts-suelo-' + clase;
+  m.customProgramCacheKey = () => 'rts-suelo-' + clase + (U.uMar ? '-mar' : '');
   return m;
 }
 /** ¿Alcanza el dibujo llano en un punto con esta mezcla y este tinte (0 a 255)? Los topes salen de las cuentas de arriba con el ruido en su peor valor: camino < 0,39, grava < 0,06, sembrado < 0,17 y azul del pasto hasta 0,36. */
@@ -234,9 +236,9 @@ const esLlano = (mz, ti, k) => mz[k + 1] < 99 && mz[k + 2] < 15 && mz[k + 3] < 4
 export class Suelo {
   constructor(motor, mapa, { hojas = [] } = {}) {
     const q = motor.opciones, an = Math.min(q.aniso, motor.renderer.capabilities.getMaxAnisotropy());
-    this.motor = motor; this.alto = mapa.alto; this.medio = mapa.medio; this.grupo = new THREE.Group(); this.grupo.name = 'suelo'; this.piezas = [];
+    this.motor = motor; this.mapa = mapa; this.alto = mapa.fondo ?? mapa.alto; this.medio = mapa.medio; this.grupo = new THREE.Group(); this.grupo.name = 'suelo'; this.piezas = [];
     const det = texturaDetalle(motor.nivel === 'baja' ? 512 : 1024); det.anisotropy = an;
-    this.U = { tDetalle: { value: det }, tGruesa: { value: texturaGruesa(det) }, tNubes: { value: texturaNubes() }, uT: motor.U.uT, tMezcla: { value: texturaMezcla(mapa, q.mezcla) }, tTinte: { value: texturaTinte(mapa, 512, hojas) }, uCampo: { value: new THREE.Vector2(mapa.medio, mapa.borde) } };
+    this.U = { tDetalle: { value: det }, tGruesa: { value: texturaGruesa(det) }, tNubes: { value: texturaNubes() }, uT: motor.U.uT, tMezcla: { value: texturaMezcla(mapa, q.mezcla) }, tTinte: { value: texturaTinte(mapa, 512, hojas) }, uCampo: { value: new THREE.Vector2(mapa.medio, mapa.borde) }, ...(mapa.agua ? { uMar: { value: mapa.agua.nivel } } : {}) };
     this.mats = { llano: material(this.U, 'LLANO'), lleno: material(this.U, 'LLENO'), lejos: material(this.U, 'LEJOS') };
     const { fino, grueso } = mapa.grillas, k = Math.round(TRAMO / fino.paso), n = Math.round((fino.medio * 2) / TRAMO);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) this._pieza(fino, i * k, j * k, k, k, true);
@@ -269,10 +271,10 @@ export class Suelo {
       if (fina) { this._lee(this.U.tMezcla.value, x, z, mz, v * 4); this._lee(this.U.tTinte.value, x, z, ti, v * 4); llano[v] = esLlano(mz, ti, v * 4) && Math.max(Math.abs(x), Math.abs(z)) < this.medio - 6 ? 1 : 0; }
     }
     const A = { position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nor, 4, true) }; if (fina) { A.aMz = new THREE.BufferAttribute(mz, 4, true); A.aTi = new THREE.BufferAttribute(ti, 4, true); }
-    const x0 = i0 * G.paso - G.medio, z0 = j0 * G.paso - G.medio, x1 = x0 + w * G.paso, z1 = z0 + h * G.paso, caja = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)), todo = (a, b, c, d) => llano[a] && llano[b] && llano[c] && llano[d], p = { x0, x1, z0, z1, m: [] };
-    for (const [mat, sirve] of fina ? [['llano', todo], ['lleno', (...q) => !todo(...q)]] : [['lejos', null]]) {
+    const x0 = i0 * G.paso - G.medio, z0 = j0 * G.paso - G.medio, x1 = x0 + w * G.paso, z1 = z0 + h * G.paso, caja = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)), todo = (a, b, c, d) => llano[a] && llano[b] && llano[c] && llano[d], mar = this.mapa.agua, ve = (f) => (mar ? (...q) => f(...q) && q.some((v) => seVe(this.mapa, pos[v * 3 + 1])) : f), p = { x0, x1, z0, z1, m: [] };
+    for (const [mat, sirve] of fina ? [['llano', ve(todo)], ['lleno', ve((...q) => !todo(...q))]] : [['lejos', mar ? ve(() => true) : null]]) {
       const g = new THREE.BufferGeometry(), I = this._indice(w, h, sirve); if (!I.count) continue; for (const k in A) g.setAttribute(k, A[k]); g.setIndex(I); g.boundingBox = caja; g.boundingSphere = caja.getBoundingSphere(new THREE.Sphere());
-      const m = new THREE.Mesh(g, this.mats[mat]); m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'suelo'; m.renderOrder = 1; m.castShadow = fina && x0 < 40 && x1 > -40 && Math.abs(z0 + z1) > 100; this.grupo.add(m); p.m.push(m);
+      const m = new THREE.Mesh(g, this.mats[mat]); m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'suelo'; m.renderOrder = 1; m.castShadow = fina && ((x0 < 40 && x1 > -40 && Math.abs(z0 + z1) > 100) || (!!mar && y1 - Math.max(y0, mar.nivel) > 5.5)); this.grupo.add(m); p.m.push(m);
     }
     this.piezas.push(p);
   }

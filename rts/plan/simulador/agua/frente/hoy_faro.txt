@@ -1,0 +1,9 @@
+faro {"s":1,"t":1955,"gana":0,"por":"rinde","no":928,"pu":"401"}
+faro {"s":2,"t":2644,"gana":1,"por":"centro","no":919,"pu":"140"}
+faro {"s":3,"t":2786,"gana":1,"por":"pueblos","no":1187,"pu":"050"}
+faro {"s":4,"t":2418,"gana":0,"por":"centro","no":917,"pu":"410"}
+faro {"s":5,"t":1983,"gana":0,"por":"centro","no":800,"pu":"500"}
+faro {"s":6,"t":1679,"gana":0,"por":"centro","no":533,"pu":"500"}
+faro {"s":7,"t":2785,"gana":0,"por":"rinde","no":1215,"pu":"410"}
+faro {"s":8,"t":1941,"gana":1,"por":"rinde","no":1043,"pu":"140"}
+faro E partidas 8 mediana 2418 gana el 0: 5 por {"rinde":3,"centro":4,"pueblos":1} nohaypaso por partida 942.8

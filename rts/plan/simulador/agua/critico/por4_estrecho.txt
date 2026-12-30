@@ -1,0 +1,13 @@
+estrecho x4 s1 0 2197 rinde cruces 452 plata a flote 86610 tiempo a flote 4.0 %
+estrecho x4 s2 1 1787 rinde cruces 291 plata a flote 49730 tiempo a flote 2.9 %
+estrecho x4 s3 0 2177 rinde cruces 331 plata a flote 67710 tiempo a flote 2.6 %
+estrecho x4 s4 0 2060 centro cruces 138 plata a flote 25580 tiempo a flote 1.4 %
+estrecho x4 s5 1 2020 pueblos cruces 231 plata a flote 38100 tiempo a flote 2.6 %
+estrecho x4 s6 0 1984 rinde cruces 302 plata a flote 84570 tiempo a flote 3.0 %
+estrecho x4 s7 1 2013 rinde cruces 299 plata a flote 63920 tiempo a flote 3.0 %
+estrecho x4 s8 1 1962 centro cruces 183 plata a flote 51330 tiempo a flote 2.1 %
+estrecho x4 s9 1 2411 rinde cruces 345 plata a flote 88900 tiempo a flote 2.8 %
+estrecho x4 s10 0 2227 rinde cruces 342 plata a flote 52950 tiempo a flote 3.1 %
+estrecho x4 s11 1 2262 rinde cruces 278 plata a flote 54890 tiempo a flote 2.7 %
+estrecho x4 s12 1 2039 pueblos cruces 330 plata a flote 63280 tiempo a flote 2.9 %
+== estrecho x4: mediana 2060 s, antes de la hora 12 de 12, tope de costo 180

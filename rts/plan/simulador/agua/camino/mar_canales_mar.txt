@@ -1,0 +1,21 @@
+s1 b0 1 2075 centro flota 575 hundidos 82
+s1 b1 1 2075 rinde flota 552 hundidos 51
+s2 b0 1 1775 rinde flota 562 hundidos 52
+s2 b1 1 1849 rinde flota 551 hundidos 70
+s3 b0 0.5 3000 - flota 559 hundidos 106
+s3 b1 1 1911 rinde flota 562 hundidos 79
+s4 b0 1 1960 centro flota 566 hundidos 76
+s4 b1 1 1803 rinde flota 547 hundidos 67
+s5 b0 1 2418 rinde flota 574 hundidos 116
+s5 b1 1 1476 pueblos flota 550 hundidos 17
+s6 b0 1 1259 pueblos flota 552 hundidos 13
+s6 b1 1 1779 rinde flota 580 hundidos 78
+s7 b0 1 1259 pueblos flota 570 hundidos 10
+s7 b1 1 2305 pueblos flota 580 hundidos 112
+s8 b0 1 2497 rinde flota 562 hundidos 118
+s8 b1 1 2277 rinde flota 568 hundidos 66
+s9 b0 1 1967 rinde flota 564 hundidos 61
+s9 b1 1 1777 rinde flota 580 hundidos 87
+s10 b0 1 1803 rinde flota 571 hundidos 67
+s10 b1 0.5 3000 - flota 583 hundidos 104
+== canales mar: gana 19 de 20

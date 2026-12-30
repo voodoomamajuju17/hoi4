@@ -1,0 +1,13 @@
+estrecho s1 b0 0 2032 centro bajas 143 cruces 207
+estrecho s2 b0 0 1891 rinde bajas 120 cruces 155
+estrecho s3 b0 1 1818 centro bajas 122 cruces 168
+estrecho s4 b0 1 2446 rinde bajas 183 cruces 168
+estrecho s5 b0 0 1755 centro bajas 147 cruces 162
+estrecho s6 b0 1 1860 centro bajas 131 cruces 200
+estrecho s7 b0 1 2037 rinde bajas 165 cruces 200
+estrecho s8 b0 0 1956 rinde bajas 152 cruces 157
+estrecho s9 b0 1 1704 centro bajas 155 cruces 158
+estrecho s10 b0 1 2451 rinde bajas 198 cruces 339
+estrecho s11 b0 0 2262 centro bajas 188 cruces 242
+estrecho s12 b0 1 1772 rinde bajas 124 cruces 177
+== estrecho MAR 0 PEZ 6 FLOTA 0 CASA 35 LEJOS 21 FUEGO 42: gana 7 de 12, mediana 1956 s, antes de la hora 12

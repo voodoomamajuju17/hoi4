@@ -1,0 +1,13 @@
+canales x4 s1 1 2227 rinde cruces 737 plata a flote 134080 tiempo a flote 7.3 %
+canales x4 s2 - 3600 - cruces 1565 plata a flote 338700 tiempo a flote 7.8 %
+canales x4 s3 1 1995 rinde cruces 556 plata a flote 86490 tiempo a flote 7.1 %
+canales x4 s4 1 2487 centro cruces 947 plata a flote 200360 tiempo a flote 8.9 %
+canales x4 s5 0 1928 rinde cruces 694 plata a flote 110400 tiempo a flote 8.3 %
+canales x4 s6 0 2152 rinde cruces 877 plata a flote 188190 tiempo a flote 8.0 %
+canales x4 s7 0 2135 centro cruces 681 plata a flote 119600 tiempo a flote 7.6 %
+canales x4 s8 1 2347 rinde cruces 833 plata a flote 180800 tiempo a flote 6.7 %
+canales x4 s9 1 3043 rinde cruces 1191 plata a flote 294460 tiempo a flote 7.5 %
+canales x4 s10 0 2778 centro cruces 1015 plata a flote 199050 tiempo a flote 8.0 %
+canales x4 s11 1 2724 centro cruces 1143 plata a flote 299610 tiempo a flote 8.7 %
+canales x4 s12 1 2128 centro cruces 733 plata a flote 141470 tiempo a flote 8.8 %
+== canales x4: mediana 2347 s, antes de la hora 11 de 12, tope de costo 44

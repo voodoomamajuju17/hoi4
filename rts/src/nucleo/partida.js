@@ -18,6 +18,7 @@ import { cambia } from './pueblos.js';
 import { COMUN } from './propio/comun.js';
 import { leyDe } from './propio/index.js';
 import { manda, rehace, ponMal, recorre, enTregua, RESTOS } from './propio/reglas.js';
+import { otraTierra } from './agua/orilla.js';
 import * as Cuentas from './cuentas.js';
 
 export { TIPOS };
@@ -158,10 +159,10 @@ export class Partida {
     const N = this.nav, metas = [null, null, { x: o.x, z: o.z, zona: 0 }]; let lejos = 0;
     for (let c = 0; c < 2; c++) {
       const cuenta = new Map(); for (const i of quien) if (F.clase[this.tipo[i]] === c) { const k = N.apoyo(c, this.x[i], this.z[i]); if (k >= 0) cuenta.set(N.zona[c][k], (cuenta.get(N.zona[c][k]) ?? 0) + 1); }
-      if (!cuenta.size) continue; const zona = [...cuenta].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0], k = o.edif ? N.celdaDe(o.x, o.z) : N.cercana(c, o.x, o.z, zona), adentro = N.celdaDe(o.x, o.z) === k; metas[c] = { x: adentro ? o.x : N.cx(k), z: adentro ? o.z : N.cz(k), zona };
+      if (!cuenta.size) continue; const zona = [...cuenta].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0], otra = o.edif && this.mapa.agua ? otraTierra(this, quien.find((i) => F.clase[this.tipo[i]] === c), o.blanco) : null, k = otra ? N.celdaDe(otra.x, otra.z) : o.edif ? N.celdaDe(o.x, o.z) : N.cercana(c, o.x, o.z, zona), adentro = N.celdaDe(o.x, o.z) === k; metas[c] = { x: adentro ? o.x : N.cx(k), z: adentro ? o.z : N.cz(k), zona };
       if (o.campo[c]) N.suelta(o.campo[c]); o.campo[c] = N.toma(N.pide(c, k, grande ? 1 : 0)); if (!adentro) lejos = Math.max(lejos, Math.sqrt(Cuentas.cuad(metas[c].x - o.x) + Cuentas.cuad(metas[c].z - o.z)));
     }
-    if (lejos > 9 && o.tipo !== ATACAR) this.avisa({ q: 'aviso', bando: this.bando[quien[0]], clase: 'nohaypaso', x: o.x, z: o.z }); return metas;
+    if (lejos > (o.tipo !== ATACAR ? 9 : this.mapa.agua ? 9 + Math.max(...quien.map((i) => F.ran[this.tipo[i]])) : Infinity)) this.avisa({ q: 'aviso', bando: this.bando[quien[0]], clase: 'nohaypaso', x: o.x, z: o.z }); return metas;
   }
   _dispersa(quien) {
     let cx = 0, cz = 0; for (const i of quien) { cx += this.x[i] / quien.length; cz += this.z[i] / quien.length; } const o = this._grupo(MOVER, quien.length), N = this.nav; o.avisado = true;

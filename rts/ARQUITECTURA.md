@@ -60,6 +60,23 @@ export function estepa(semilla = 1) => {
 
 Los campos y los pueblos van en espejo (x, -x). `sitio`: `'casa0' 'casa1' 'lado0' 'lado1' 'norte' 'sur' 'ruinas'`. Los cinco pueblos, en orden: La granja y El puesto (uno al lado de cada base), El salar (norte), La estación (sur) y Las ruinas (medio). Un vehículo cruza de un lado al otro por cualquiera de los tres del medio, o más lejos por el vado o por el paso a nivel; a pie se cruza por donde sea.
 
+### Los otros mapas, y el agua
+
+`nucleo/mapas.js` es la lista (`MAPAS`, `arma(nombre, semilla)`) y `?mapa=estrecho` elige; sin nada, la Estepa. Cada mapa es un archivo en `nucleo/mapas/` que devuelve lo mismo que `estepa`, y uno con costa trae además:
+
+```js
+clave: 'estrecho',                  // la Estepa no la trae; va en la cabeza de la repetición como `cual`
+fondo(x, z),                        // el suelo de verdad, también abajo del agua. alto() es dónde se para algo: arriba del agua, el nivel
+agua: { nivel, orilla(x, z),        // metros a la orilla: positivo en el agua, negativo en tierra
+  hondo: Uint8Array(n*n),           // 0 tierra · 1 agua donde no entra ningún barco · 2 entran los chicos · 3 entran todos
+  fondeaderos: [{x, z}, {x, z}],    // dónde arrancan los barcos que ya vienen con la batalla
+  campos }                          // lo que se junta en el mar; aparte de `campos` hasta que exista quien lo junte
+```
+
+Las celdas de agua van con `paso` 2, así que la tierra no necesita saber nada. `nucleo/agua/red.js` arma con `hondo` la red de los barcos, que es otro `Nav`. **Todo lo del agua pregunta por `mapa.agua`**: en un mapa seco no corre ni se dibuja nada. La vista son `campo/agua.js` (el mar), `campo/playa.js` (arena y barranca, adentro del sombreador del suelo), `campo/costa.js` (faro, muelle, botes, barcos hundidos) y `mando/radarmar.js`. `nucleo/agua/orilla.js` contesta qué queda del otro lado: `cabe` y `ayudar` dicen `'agua'` o `'isla'` (en palabras, en `razones.js`), y al que lo mandan a atacar algo que no alcanza se arrima, avisa `'nohaypaso'` y espera. `vista/fx/salpica.js` envuelve las capas de Efectos: lo que nace de tierra o polvo sobre el agua sale de espuma, y no queda quemado. La prueba es `pruebas/agua.mjs`; con `--medidas` cuenta las distancias. El plan entero, en `plan/AGUA.md`.
+
+La computadora sabe a qué pueblos no se llega a pie (`islas`, en `estratega.js`; vacío en un mapa seco): no manda para ahí al grueso y prueba con dos o tres Naves (`vuelan`).
+
 ## Núcleo (`nucleo/partida.js`)
 
 ```js
@@ -102,7 +119,7 @@ Un edificio es una unidad más, quieta y con `F.clase` 3: mismo `id` y mismos ar
 
 - `P.obra[id]`: 0 a 1, cuánto lleva levantado; 1 = terminado. Un obrero solo tarda `EDI[k].t` segundos y cada uno más suma `OBRA.ayuda`. Sin terminar no hace nada, se puede romper y su vida crece con la obra.
 - Van alineados a la grilla, sin girar. `P.ajusta(tipo, x, z)` => `{ x, z }` ya acomodado. Ocupan `LADO × LADO` celdas, que quedan cerradas al paso (la Huerta no: se pisa). La distancia a un edificio se mide a su pared: `P.alBorde(id, x, z)`. `P.enPunto(x, z)` => el que hay ahí, o -1.
-- `P.cabe(bando, tipo, x, z)` => `''` si va, o por qué no: `'lejos' 'terreno' 'ocupado' 'campo' 'tapa' 'tope'`, `'maximo'` (ya tiene `CENTROS.tope` Centros), `'sincampo'` (un Depósito sin ningún campo a menos de `JUNTA.baja`; uno del mapa vale aunque esté agotado, que ahí al lado puede ir una Huerta, y la computadora igual no los pone donde no queda nada), `'aparte'` (un Depósito a menos de `JUNTA.aparte` de otro propio), `'sindescarga'` (una Huerta sin un Centro ni un Depósito propio, aunque esté en obra, a menos de `JUNTA.baja`), o `'nada'` si eso no se construye. Se construye a menos de `ALCE.centro` de un Centro propio terminado o de `ALCE.pueblo` de un pueblo propio; siempre queda una celda libre alrededor; no se tapa un campo ni se encierra un lugar grande (menos de 60 celdas, sí: es la esquina entre dos edificios). A la tropa propia que está en el medio se le pide que se corra; la enemiga lo impide.
+- `P.cabe(bando, tipo, x, z)` => `''` si va, o por qué no: `'lejos' 'terreno' 'agua' 'isla' 'ocupado' 'campo' 'tapa' 'tope'`, `'maximo'` (ya tiene `CENTROS.tope` Centros), `'sincampo'` (un Depósito sin ningún campo a menos de `JUNTA.baja`; uno del mapa vale aunque esté agotado, que ahí al lado puede ir una Huerta, y la computadora igual no los pone donde no queda nada), `'aparte'` (un Depósito a menos de `JUNTA.aparte` de otro propio), `'sindescarga'` (una Huerta sin un Centro ni un Depósito propio, aunque esté en obra, a menos de `JUNTA.baja`), o `'nada'` si eso no se construye. Se construye a menos de `ALCE.centro` de un Centro propio terminado o de `ALCE.pueblo` de un pueblo propio; siempre queda una celda libre alrededor; no se tapa un campo ni se encierra un lugar grande (menos de 60 celdas, sí: es la esquina entre dos edificios). A la tropa propia que está en el medio se le pide que se corra; la enemiga lo impide.
 - Defensas: hasta `DEFENSAS.casa` en la base y `DEFENSAS.pueblo` al lado de cada pueblo, y sólo cerca de lo propio (`lejosCasa`, `lejosPueblo`): no se arrima un Cañón a la base del otro.
 - `P.cola[id]`: lo que está haciendo, `[{ k, t, T, $, va }]` (`t` segundos hechos de `T`), hasta `COLA`. Se paga al encargar y al cancelar vuelve todo. Si no hay cupo, lo primero de la cola espera; salvo el primer obrero del que se quedó sin ninguno, que sale igual. Al terminar la Producción en serie, los tanques que esperaban en alguna cola pasan al precio y al tiempo nuevos y vuelve la diferencia. Si el edificio cae, lo que estaba en marcha se pierde y lo que no había empezado vuelve a la caja.
 - `P.reune[id]`: `null` o `{ x, z, campo }`, a dónde va lo que sale. El del Centro arranca apuntando al trigal de casa.

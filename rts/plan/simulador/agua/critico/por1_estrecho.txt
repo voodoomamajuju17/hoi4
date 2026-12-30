@@ -1,0 +1,13 @@
+estrecho x1 s1 1 2032 centro cruces 207 plata a flote 41720 tiempo a flote 3.9 %
+estrecho x1 s2 1 1891 rinde cruces 155 plata a flote 30520 tiempo a flote 3.1 %
+estrecho x1 s3 0 1818 centro cruces 168 plata a flote 26180 tiempo a flote 3.9 %
+estrecho x1 s4 0 2446 rinde cruces 168 plata a flote 39490 tiempo a flote 2.2 %
+estrecho x1 s5 1 1755 centro cruces 162 plata a flote 25680 tiempo a flote 3.7 %
+estrecho x1 s6 0 1860 centro cruces 200 plata a flote 35780 tiempo a flote 4.1 %
+estrecho x1 s7 0 2037 rinde cruces 200 plata a flote 37650 tiempo a flote 3.6 %
+estrecho x1 s8 1 1956 rinde cruces 157 plata a flote 36570 tiempo a flote 3.1 %
+estrecho x1 s9 0 1704 centro cruces 158 plata a flote 28920 tiempo a flote 2.9 %
+estrecho x1 s10 0 2451 rinde cruces 339 plata a flote 62660 tiempo a flote 4.6 %
+estrecho x1 s11 1 2262 centro cruces 242 plata a flote 53180 tiempo a flote 4.2 %
+estrecho x1 s12 0 1772 rinde cruces 177 plata a flote 34440 tiempo a flote 3.8 %
+== estrecho x1: mediana 1956 s, antes de la hora 12 de 12, tope de costo 0

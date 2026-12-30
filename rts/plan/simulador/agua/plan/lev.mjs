@@ -1,0 +1,4 @@
+import { cruce, costa, pelea } from '../frente/duelos.mjs'; const f = (r) => r.join(' en ') + ' s';
+console.log('orilla, >0 gana la tierra: 3 art contra Leviatán', f(costa({ art: 3 }, { lev: 1 }, 14, 8)), '| 2 canon 2 nido', f(costa({ canon: 2, nido: 2 }, { lev: 1 }, 14, 4)), '| 2 ast contra 1 cru', f(costa({ ast: 2 }, { cru: 1 }, 14, 4)), '| 1 ast contra 1 esc', f(costa({ ast: 1 }, { esc: 1 }, 14, 4)), '| 1 ast contra 2 esc', f(costa({ ast: 1 }, { esc: 2 }, 14, 4)));
+console.log('mar: Leviatán con 2 Escoltas contra 3 Naves', f(cruce({ lev: 1, esc: 2 }, { nav: 3 }, 0, 6)), '| 4 Naves', f(cruce({ lev: 1, esc: 2 }, { nav: 4 }, 0, 6)));
+console.log('Escolta y Crucero contra puras Escoltas, 1.600:', f(cruce({ esc: 2, cru: 2 }, { esc: 6 }, 0, 8)), '| contra 5 Escoltas y Astillero aparte (Villa a Ciudad)');

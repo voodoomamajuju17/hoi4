@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import { makeNoise, lerp } from '../../../../shooter/src/battle/noise.js';
 import { NUBES } from './suelo.js';
+import { COSTA } from './costa.js';                      // faro, muelle, botes y barcos hundidos: los mapas con agua
 
 /**
  * Lo construido: la granja, el puesto, los caseríos, la vía con el tren parado, alambrados y postes.
  * Todo se funde en una malla por lugar y usa un solo material: el dibujo de cada pared (chapa, ladrillo, tabla, teja)
  * sale de una cuenta en el sombreador, en metros, y se borra solo cuando queda más chico que un píxel.
  */
-const LISO = 0, CHAPA = 1, LADRILLO = 2, TABLA = 3, TEJA = 4, VIDRIO = 5, LUZ = 6, SILO = 7;
+export const LISO = 0, CHAPA = 1, LADRILLO = 2, TABLA = 3, TEJA = 4, VIDRIO = 5, LUZ = 6, SILO = 7;
 const hex = (h) => new THREE.Color(h);
-const C = { rojo: hex(0x73312c), rojoViejo: hex(0x6b3d32), verde: hex(0x3f5138), chapa: hex(0x8d938f), zinc: hex(0xa9ada8), oxido: hex(0x5e4438), ladrillo: hex(0x8c5440), crema: hex(0xb8a882), celeste: hex(0x7f98a0), blanco: hex(0xc4c0b2), madera: hex(0x6e5238), maderaVieja: hex(0x857a6a), oscuro: hex(0x25272a), cemento: hex(0x8f8b80), cementoOscuro: hex(0x6a675f), negro: hex(0x17181a), vidrio: hex(0x2a3a44), goma: hex(0x1d1d1d), luz: hex(0xffc873), planta: hex(0x5f9a48), amarillo: hex(0xb58a2a), hierro: hex(0x4a4643) };
+export const C = { rojo: hex(0x73312c), rojoViejo: hex(0x6b3d32), verde: hex(0x3f5138), chapa: hex(0x8d938f), zinc: hex(0xa9ada8), oxido: hex(0x5e4438), ladrillo: hex(0x8c5440), crema: hex(0xb8a882), celeste: hex(0x7f98a0), blanco: hex(0xc4c0b2), madera: hex(0x6e5238), maderaVieja: hex(0x857a6a), oscuro: hex(0x25272a), cemento: hex(0x8f8b80), cementoOscuro: hex(0x6a675f), negro: hex(0x17181a), vidrio: hex(0x2a3a44), goma: hex(0x1d1d1d), luz: hex(0xffc873), planta: hex(0x5f9a48), amarillo: hex(0xb58a2a), hierro: hex(0x4a4643) };
 
 class Obra {
   constructor() { this.pos = []; this.nor = []; this.uv = []; this.col = []; this.idx = []; this.M = new THREE.Matrix4(); this.N = new THREE.Matrix3(); this._v = new THREE.Vector3(); this.giros = []; }
@@ -177,7 +178,7 @@ export class Obras {
     const g = (this.grupo = new THREE.Group()); g.name = 'obras'; motor.escena.add(g); const un = { tDetalle, uT: U.uT, tNubes: U.tNubes }, mat = material(un, false), { rnd } = makeNoise(555 + mapa.semilla);
     const lugares = new Map(), lugar = (k) => { if (!lugares.has(k)) lugares.set(k, new Obra()); return lugares.get(k); }, tren = new Set(['vagon', 'tolva', 'cisterna', 'locomotora']);
     const donde = (x, z) => (Math.abs(x) < 60 ? 'via' + (z < 145 ? 0 : z < 235 ? 1 : 2) : (x < 0 ? 'o' : 'e') + (z < 0 ? 'n' : 's'));
-    mapa.casas.forEach((c, i) => { const o = lugar(donde(c.x, c.z)); let y = mapa.alto(c.x, c.z); if (!tren.has(c.tipo)) for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) y = Math.max(y, mapa.alto(c.x + a * c.ancho * 0.4, c.z + b * c.largo * 0.4) - 0.25); o.en(c.x, y, c.z, c.giro); EDIFICIOS[c.tipo]?.(o, c, i); });
+    mapa.casas.forEach((c, i) => { const o = lugar(donde(c.x, c.z)); let y = mapa.alto(c.x, c.z); if (!tren.has(c.tipo)) for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) y = Math.max(y, mapa.alto(c.x + a * c.ancho * 0.4, c.z + b * c.largo * 0.4) - 0.25); o.en(c.x, y, c.z, c.giro); (EDIFICIOS[c.tipo] ?? COSTA[c.tipo])?.(o, c, i); });
     for (const [k, a, b] of [['via1', mapa.vias[0].z + 2, 235], ['via2', 235, 330], ['via3', 330, mapa.borde]]) via(lugar(k), mapa, a, b);
     // alambrados en dos lados de cada rastrojo, y la línea de postes que acompaña al camino grande
     for (const t of mapa.trigo) { const o = lugar(donde(t.x, t.z).replace(/^via./, t.z < 0 ? 'on' : 'os')), c = Math.cos(t.giro), s = Math.sin(t.giro), q = (u, v) => [t.x + u * c + v * s, t.z - u * s + v * c], a = t.ancho / 2 + 1.5, b = (t.largo / 2 + 1.5) * Math.sign(t.z), l = Math.sign(t.x); alambrado(o, mapa, q(-a, b), q(a, b)); alambrado(o, mapa, q(-l * a, b), q(-l * a, -b * 0.2)); }

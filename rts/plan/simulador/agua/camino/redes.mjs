@@ -1,0 +1,4 @@
+import { arma, R, E1 } from './mapas.mjs'; const { Nav } = await import(R + '/src/nucleo/nav.js');
+const ms = (f, n = 5) => { f(); const t = performance.now(); for (let i = 0; i < n; i++) f(); return ((performance.now() - t) / n).toFixed(1); };
+for (const [n, M] of [['estepa', E1], ['canales mojada', arma('canales', { mojado: 0 })], ['estrecho mojada', arma('estrecho', { mojado: 0 })]]) { const N = new Nav(M); console.log(n, 'armar las dos redes', ms(() => new Nav(M)), 'ms · un campo entero', ms(() => { N.sucio?.(); const f = N.toma(N.pide(1, N.celdaDe(240 - Math.random() * 40, Math.random() * 20))); while (!f.listo) N.avanza(1e6); N.suelta(f); }, 20), 'ms'); }
+let b = 0; const N = new Nav(E1); for (const k in N) { const v = N[k]; for (const a of Array.isArray(v) ? v : [v]) if (ArrayBuffer.isView(a)) b += a.byteLength; } console.log('memoria de Nav con dos redes', (b / 1024).toFixed(0), 'KB');

@@ -14,6 +14,7 @@ import { Humo, Fuego, Trazas, Estelas, Pedazos, Suelo, Numeros, MARCA } from './
 import { deQuien } from './fx/bandos.js';
 import { AMARILLO, az, BLANCA, BRASA, brilla, CHAPA, CHISPA, CLARO, HOLLIN, HUELLA, LLAMA, NARANJA, NEGRO, POLVAREDA, POLVO, POLVO2, QUEMADO, R, TIERRA } from './fx/paleta.js';
 import { BASE } from './fx/base.js';
+import { salpica } from './fx/salpica.js';
 import { FACCIONES } from '../facciones/index.js';
 
 /** Trazadoras: lima las propias, rojas las ajenas, igual que las barras. El claro y el oscuro también las separan, sin depender del tono. */
@@ -50,6 +51,7 @@ export class Efectos {
     // restos que humean: x, z, nace, dura, tamaño, próximo copo
     this.restos = new Float32Array(RESTOS * 6); this.ardia = new Uint8Array(RESTOS); this.iResto = 0;
     this.VP = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.golpe = this.temblor = 0; this._cuanto(); if (unidades) { unidades.alHundir = (x, z) => this.apaga(x, z); unidades.alCaer = (x, z) => this._estrella(x, z); }
+    if (mapa.agua) salpica(this);                       // lo que pega en el mar salpica
   }
   _cuanto() { const q = (this.q = HUMO[this.motor.nivel] ?? 1); this.copoT = q < 0.6 ? 0.88 : 1; this.copoA = q < 0.6 ? 1.3 : 1; }
   /** El resto que estaba ahí se hundió: deja de humear. */

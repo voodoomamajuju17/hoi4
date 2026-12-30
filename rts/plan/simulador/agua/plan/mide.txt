@@ -1,0 +1,18 @@
+
+== El Estrecho: agua 35.1 %, navegable 33.0 %, asimétricas 0; zonas de mar 14190; de tierra 25008,252,116,116,70,69,69
+de lo navegable a la pared del Centro 74 ; a los campos de casa casa1 trigal (234,34) 108, casa1 fierros (236,-33) 42, casa1 veta (204,6) 84, lado1 trigal (147,79) 153, lado1 fierros (187,105) 180, sur veta (14,103) 140, ruinas ruinas (14,26) 63 ; pueblos La granja 188, El puesto 188, El faro 21, La estación 167, Las ruinas 38
+Astillero: en casa entran en 37 lugares x 204..267 z -72..-69 y al lado de cada pueblo {"El faro":29,"Las ruinas":27}
+muelle { x: 234, z: -72 } al otro muelle 509 ; a los campos cardumen (206,-106) 37, del faro 229 · pecio (268,-106) 46, del faro 292 · naufragio (92,-162) 172, del faro 93 · salmuera (52,-232) 249, del faro 106 ; faros 265
+ancho navegable del mejor camino: al otro lado 27 cardumen 27, pecio 27, naufragio 27, salmuera 27
+tierra {"c":10800,"h":26000,"l":7000} mar {"c":1400,"h":8400,"l":6000} el mar es el 27 % ; por tierra de Centro a Centro 452
+de la orilla del faro a cardumen 199, pecio 262, naufragio 63, salmuera 32
+agua a cruzar: bahía al faro 129, punta al faro 98
+
+== Los Canales: agua 32.9 %, navegable 29.4 %, asimétricas 0; zonas de mar 12824; de tierra 12093,12066,766,222,222,61,61
+de lo navegable a la pared del Centro 74 ; a los campos de casa casa1 trigal (234,34) 108, casa1 fierros (236,-33) 42, casa1 veta (204,6) 87, lado1 trigal (147,79) 43, lado1 fierros (187,105) 88, ruinas veta (14,-30) 16, ruinas ruinas (14,26) 17 ; pueblos La granja 54, El puesto 54, El faro del norte 20, El faro del sur 20, La isla 38
+Astillero: en casa entran en 15 lugares x 219..261 z -72..-72 y al lado de cada pueblo {"El faro del norte":29,"La isla":42,"La granja":19,"El puesto":19,"El faro del sur":29}
+muelle { x: 234, z: -72 } al otro muelle 514 ; a los campos cardumen (206,-106) 44, del faro 238 · pecio (262,-102) 31, del faro 297 · naufragio (68,-98) 200, del faro 103 · salmuera (60,-196) 224, del faro 86 · salmuera (60,196) 495, del faro 86 ; faros 282,490
+ancho navegable del mejor camino: al otro lado 22 cardumen 22, pecio 22, naufragio 22, salmuera 22, salmuera 22
+tierra {"c":10800,"h":26000,"l":7000} mar {"c":1400,"h":8400,"l":6000} el mar es el 27 % ; por tierra de Centro a Centro no se llega
+de la orilla del faro a cardumen 199, pecio 258, naufragio 79, salmuera 25, salmuera 25
+agua a cruzar: costa a la isla 53, isla a la otra 53, costa al faro 93 y 80
