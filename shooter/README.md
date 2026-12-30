@@ -519,6 +519,7 @@ Lo que más cuesta es dibujar píxeles; la simulación con 40 bots ocupa pocos m
 - **Niveles.** Mínimos, Bajos, Medios, Altos y Máximos (`src/core/config.js`). Al entrar se elige uno según la placa; las integradas arrancan en Bajos.
 - **Tope de píxeles.** Cada nivel, menos Máximos, dibuja como mucho `topePx` píxeles, así una pantalla 4K no multiplica el trabajo.
 - **Ajuste solo.** `_perf` en `src/hud/index.js` baja la resolución si no se llega a unos 45 cuadros por segundo y la vuelve a subir si sobra.
+- **Máquina de referencia.** Core i5-7400 (4 núcleos, 4 hilos), GeForce GTX 1660 de 6 GB, 32 GB de RAM, monitor 1080p a 60 Hz, Windows 10 y Chrome. Ahí el juego arranca en Medios. Medido sin placa y en un procesador más lento que ese, con 40 bots: unos 8–10 ms de procesador por cuadro entre lógica y armado del dibujo (unos 800 dibujos y 1,7 millones de triángulos en Medios), el audio usa un 15 % de un núcleo y las texturas de una batalla ocupan unos 500 MB. O sea que en esa máquina ni el procesador ni la memoria de video son el límite: si va lento, es que el navegador no está usando la placa.
 - **Sonido.** En Mínimos y Bajos los sonidos se ubican con un paneo simple en vez de HRTF. Si el navegador corta el audio o la mezcla falla, se rearma solo o con el próximo clic.
 - **Sin placa.** Si el navegador dibuja por software, la pantalla de entrada lo dice y explica cómo prender la aceleración de gráficos.
 
