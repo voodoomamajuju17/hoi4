@@ -17,6 +17,8 @@ const VUELO = 13;                                         // altura de las aére
 const CERCA = 30, HISTERESIS = 0.86, TOPE_CERCA = 420e3;  // píxeles por metro para la malla de cerca, y triángulos que se le permiten
 const QUEDA = { infanteria: 16, vehiculo: 26, aerea: 26 }, SE_HUNDE = 3, MAX_RESTOS = 260;
 /** En calidad baja los caídos se van antes: 200 contra 200 deja el campo lleno y cada uno se dibuja como si estuviera vivo. */
+/** El que se va con el arma baja (`baja`) va igual de rápido que siempre pero caminando: el paso se estira esto, que si no parece una película apurada. */
+const AL_PASO = 0.72;
 const POCO = { infanteria: 7, max: 120 };
 /** Con qué clip anda el obrero cargado, por `P.cargaDe`: el bulto y la herramienta son huesos del modelo y aparecen con cada clip. */
 const CARGA = ['carga_c', 'carga_h', 'carga_l'], OBR = TIPOS.indexOf('obr');
@@ -107,6 +109,8 @@ export class Unidades {
     this.fase = F(); this.clip = new Array(N).fill(null); this.tc = F(); this.f0 = F(); this.f1 = F(); this.mez = F(); this.fv = F(); this.tm = F(); this.dm = F(); this.tor = F();
     this.tiro = F().fill(99); this.quieta = F(); this.nt = new Uint16Array(N); this.pide = new Uint8Array(N); this.ret = F(); this.v = F(); this.sp = F(); this.sr = F(); this.vp = F(); this.vr = F(); this.dt0 = F(); this.ritmo = F(); this.ultGolpe = F();
     this.golpe = F(); this.hp = F(); this.cd = F(); this.cerca = new Uint8Array(N); this.mata = new Array(N).fill(null);
+    /** Los que se van con el arma baja: 1 si ahora anda así, y cuánto la bajó ya, de 0 a 1. Lo pone la vista de su facción (vista/propio) en cada cuadro: caminan derechos, no apuntan, y el blindado deja el caño al frente y abajo. */
+    this.baja = new Uint8Array(N); this.bajo = F();
     this.restos = []; this.umbral = CERCA; this.medida = { cerca: 0, lejos: 0, sombra: 0, triangulos: 0, restos: 0 };
     this.manchas = new Manchas(this.grupo, N);
     this._f = new THREE.Frustum(); this._m = new THREE.Matrix4(); this._pl = new Float32Array(24); this._mat = new Float32Array(16);
@@ -149,7 +153,7 @@ export class Unidades {
     const P = this.P; this.esta[i] = 1; this.lote[i] = l; this.x[i] = P.x[i]; this.z[i] = P.z[i]; this.g[i] = P.giro[i]; this.v[i] = 0;
     this.y[i] = this.mapa.alto(P.x[i], P.z[i]) + (l.m.clase === 'aerea' ? VUELO : 0); this.ip[i] = this.ir[i] = this.tg[i] = this.alza[i] = 0;
     this.fase[i] = azar(i) * 4; this.clip[i] = null; this.mez[i] = this.tm[i] = this.tor[i] = this.golpe[i] = this.ret[i] = this.quieta[i] = 0; this.tiro[i] = 99; this.nt[i] = 0; this.pide[i] = 0; this.cerca[i] = 0; this.mata[i] = null;
-    this.sp[i] = this.sr[i] = this.vp[i] = this.vr[i] = this.dt0[i] = this.ultGolpe[i] = 0; this.ritmo[i] = 1; this.hp[i] = P.hp[i]; this.cd[i] = P.cd[i]; if (!l.inf) this._apoya(i, l, 1e3);
+    this.sp[i] = this.sr[i] = this.vp[i] = this.vr[i] = this.dt0[i] = this.ultGolpe[i] = this.baja[i] = this.bajo[i] = 0; this.ritmo[i] = 1; this.hp[i] = P.hp[i]; this.cd[i] = P.cd[i]; if (!l.inf) this._apoya(i, l, 1e3);
   }
 
   _una(i, l, alfa, dt) {
@@ -167,15 +171,15 @@ export class Unidades {
   }
 
   _infante(i, l, giro, torre, dx, dz, tira, dt) {
-    const P = this.P, C = l.m.clips, paso = hypot(dx, dz), v = (this.v[i] = arrima(this.v[i], dt > 0 ? min(paso / dt, 14) : 0, 14, dt)), anda = v > (this.quieta[i] > 0 ? 0.9 : 0.45), pelea = P.estado[i] === 2 || this.tiro[i] < 2.2;
+    const P = this.P, C = l.m.clips, paso = hypot(dx, dz), v = (this.v[i] = arrima(this.v[i], dt > 0 ? min(paso / dt, 14) : 0, 14, dt)), anda = v > (this.quieta[i] > 0 ? 0.9 : 0.45), baja = this.baja[i], pelea = !baja && (P.estado[i] === 2 || this.tiro[i] < 2.2);
     this.quieta[i] = anda ? 0 : this.quieta[i] + dt; this.y[i] = this.mapa.alto(this.x[i], this.z[i]);
-    this.fase[i] += paso * (dx * sin(giro) + dz * cos(giro) < -paso * 0.4 ? -1 : 1);
+    this.fase[i] += paso * (baja ? AL_PASO : dx * sin(giro) + dz * cos(giro) < -paso * 0.4 ? -1 : 1);
     // el cuerpo mira para donde camina; parado y peleando, para donde apunta
     const meta = anda || !pelea ? giro : torre; this.g[i] += vuelta(meta - this.g[i]) * (1 - exp(-(anda ? 16 : 9) * dt));
     this.tor[i] = arrima(this.tor[i], pelea ? sujeta(vuelta(torre - this.g[i]), -1.25, 1.25) : 0, 12, dt);
     // en tierra se agachan casi la mitad, después de un momento quietos
     const abajo = azar(i * 3 + 1) < 0.45 && this.quieta[i] > 0.5 + azar(i) * 0.8, C1 = C[abajo ? 'tirarod' : 'tira'];
-    let n; if (anda) n = pelea ? 'avanza' : v / l.esc < 1.7 ? 'camina' : 'corre'; else if (pelea) n = this.tiro[i] < (C1.n - 1) / C1.fps ? (abajo ? 'tirarod' : 'tira') : abajo ? 'rodilla' : 'apunta'; else n = 'quieto';
+    let n; if (anda) n = pelea ? 'avanza' : baja || v / l.esc < 1.7 ? 'camina' : 'corre'; else if (pelea) n = this.tiro[i] < (C1.n - 1) / C1.fps ? (abajo ? 'tirarod' : 'tira') : abajo ? 'rodilla' : 'apunta'; else n = 'quieto';
     this._pose(i, l, n, tira, anda, dt);
   }
   /** Pone el cuadro que toca del clip `n` y funde con la pose anterior al cambiar. */
@@ -191,9 +195,9 @@ export class Unidades {
 
   /** El obrero: va corriendo vacío, vuelve cargado, junta o martilla. Trabajando mira a lo que trabaja, aunque el núcleo lo haya dejado de costado. */
   _obrero(i, l, giro, dx, dz, dt) {
-    const P = this.P, C = l.m.clips, paso = hypot(dx, dz), v = (this.v[i] = arrima(this.v[i], dt > 0 ? min(paso / dt, 14) : 0, 14, dt)), anda = v > (this.quieta[i] > 0 ? 0.9 : 0.45), oficio = P.oficio?.[i] ?? 0, lleva = (P.carga?.[i] ?? 0) > 0.5 ? CARGA[P.cargaDe?.[i] ?? 0] : null;
-    this.quieta[i] = anda ? 0 : this.quieta[i] + dt; this.y[i] = this.mapa.alto(this.x[i], this.z[i]); this.fase[i] += paso; this.tor[i] = 0; let n = lleva ?? 'quieto', meta = giro;
-    if (anda) n = lleva ?? (v / l.esc < 2.7 ? 'camina' : 'corre');
+    const P = this.P, C = l.m.clips, paso = hypot(dx, dz), v = (this.v[i] = arrima(this.v[i], dt > 0 ? min(paso / dt, 14) : 0, 14, dt)), anda = v > (this.quieta[i] > 0 ? 0.9 : 0.45), baja = this.baja[i], oficio = P.oficio?.[i] ?? 0, lleva = (P.carga?.[i] ?? 0) > 0.5 ? CARGA[P.cargaDe?.[i] ?? 0] : null;
+    this.quieta[i] = anda ? 0 : this.quieta[i] + dt; this.y[i] = this.mapa.alto(this.x[i], this.z[i]); this.fase[i] += baja ? paso * AL_PASO : paso; this.tor[i] = 0; let n = lleva ?? 'quieto', meta = giro;
+    if (anda) n = lleva ?? (baja || v / l.esc < 2.7 ? 'camina' : 'corre');
     else if (oficio === 1 && P.fase[i] === 1) { n = 'trabaja'; const c = P.campos?.[P.campoDe_[i]]; if (c && abs(c.x - this.x[i]) + abs(c.z - this.z[i]) > 1) meta = atan2(c.x - this.x[i], c.z - this.z[i]); }
     else if (oficio === 2 && P.tarea[i] >= 0) {
       const o = P.tarea[i], m = (LADO[TODOS[P.tipo[o]]] ?? 3) * 1.5, ox = P.x[o] - this.x[i], oz = P.z[o] - this.z[i], ex = max(0, abs(ox) - m) * Math.sign(ox), ez = max(0, abs(oz) - m) * Math.sign(oz);
@@ -232,10 +236,10 @@ export class Unidades {
     this.vp[i] += ((tp - this.sp[i]) * k - this.vp[i] * c) * h; this.vr[i] += ((tr - this.sr[i]) * k - this.vr[i] * c) * h; this.sp[i] = sujeta(this.sp[i] + this.vp[i] * h, -0.3, 0.16); this.sr[i] = sujeta(this.sr[i] + this.vr[i] * h, -0.2, 0.2);
     if (vuela) { this.y[i] = arrima(this.y[i], this.mapa.alto(this.x[i], this.z[i]) + VUELO + sin(this.t * 1.1 + i) * 0.35, 3, dt); this.fase[i] += dt * C.fps; }
     else { this._apoya(i, l, dt); this.fase[i] += ((avanza + abs(dg) * m.caja[1][0] * 0.5) / C.avance) * C.n; }
-    this.f0[i] = ((this.fase[i] % C.n) + C.n) % C.n; this.tg[i] = vuela && !m.gira ? 0 : vuelta(torre - giro);
+    this.f0[i] = ((this.fase[i] % C.n) + C.n) % C.n; this.bajo[i] = arrima(this.bajo[i], this.baja[i], 2.5, dt); this.tg[i] = vuela && !m.gira ? 0 : vuelta(torre - giro) * (1 - this.bajo[i]);
     const P = this.P, a = P.blanco?.[i] ?? -1, d = a >= 0 && P.vivo[a] ? hypot(P.x[a] - this.x[i], P.z[a] - this.z[i]) : 0;
     const quiere = (m.tipo === 'art' ? (d ? 0.42 + d * 0.004 : 0.12) : d ? atan2(this.mapa.alto(P.x[a], P.z[a]) - this.y[i] + (this.lotes[P.bando[a]]?.[P.tipo[a]]?.m.clase === 'aerea' ? VUELO : 0), d) - this.ip[i] * cos(this.tg[i]) : 0.02);
-    this.alza[i] = arrima(this.alza[i], sujeta(quiere, -0.12, 0.9), 5, dt);
+    this.alza[i] = arrima(this.alza[i], this.baja[i] ? -0.12 : sujeta(quiere, -0.12, 0.9), 5, dt);
   }
 
   /* ------------------------------------------------------------------ caídos y restos */

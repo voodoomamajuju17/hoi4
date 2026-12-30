@@ -11,9 +11,10 @@ import { Gris } from './gris.js';
 const ANCHO = 3, RADIO = 3;                            // metros del trazo y del lugar que se apunta, si el verbo no dice
 
 export class Propias {
-  constructor({ motor, P, mapa, yo, modelos, marcas, edificios, unidades }) {
-    Object.assign(this, { P, yo, edificios }); this.piezas = new Piezas(marcas, P, mapa); this.gris = new Gris({ motor, P, mapa, unidades, edificios }); this.apunta = null;
-    this.v = P.bandos.map(({ fac }, b) => (Object.hasOwn(VISTAS, fac) ? new VISTAS[fac]({ motor, P, mapa, yo, b, modelos, piezas: this.piezas }) : null));
+  constructor({ motor, P, mapa, yo, modelos, marcas, edificios, unidades, sonido = null }) {
+    Object.assign(this, { motor, P, yo, edificios }); this.dia = (motor._dia ??= [motor.sol?.intensity, motor.cielo?.intensity]); this.piezas = new Piezas(marcas, P, mapa); this.gris = new Gris({ motor, P, mapa, unidades, edificios }); this.apunta = null;
+    this.v = P.bandos.map(({ fac }, b) => (Object.hasOwn(VISTAS, fac) ? new VISTAS[fac]({ motor, P, mapa, yo, b, modelos, edificios, unidades, sonido, piezas: this.piezas }) : null));
+    if (edificios) edificios.suma = (alfa, dt) => { this.piezas.alfa = alfa; for (const v of this.v) v?.solidos(alfa, dt); };   // antes que `actualiza`: los edificios se dibujan primero
   }
   evento(e) { for (const v of this.v) v?.evento(e); }
   /** Lo que se está apuntando: el verbo, la orden como va a salir, por qué no se puede y si la línea todavía no llega a serlo. Con null, nada. */
@@ -22,14 +23,16 @@ export class Propias {
   actualiza(alfa, dt, camara, obra = null) {
     const p = this.piezas, a = this.apunta; p.empieza(alfa); this.gris.actualiza(alfa); this._apagados();
     const R = obra ? CIRCULO_DE[obra.tipo] ?? CIRCULO : a ? a.V.circulo : 0, B = this.P.mapa.bases[1 - Math.max(0, this.yo)]; this.cerca = R; if (R) p.circulo(B.x, B.z, R, { color: 'suyo', grosor: 0.45, raya: 7, a: 0.85 });
-    for (const v of this.v) v?.actualiza(alfa, dt, camara); if (a && this.v[this.yo]?.fantasma(a.o, a.no) !== true) this._apuntado(a);
+    for (const v of this.v) v?.actualiza(alfa, dt, camara); this._dia(Math.max(...this.v.map((v) => v?.nubla ?? 0))); if (obra && Number.isFinite(obra.x)) this.v[this.yo]?.obra(obra); if (a && this.v[this.yo]?.fantasma(a.o, a.no) !== true) this._apuntado(a);
   }
+  /** Cuánto se le va el sol al campo entero, de 0 a 1: lo que pida la que más. Se mueven las dos luces que ya hay; no es otra. */
+  _dia(n) { if (n === (this.nublado ?? 0)) return; this.nublado = n; const { sol, cielo } = this.motor; if (sol) { sol.intensity = this.dia[0] * (1 - 0.56 * n); cielo.intensity = this.dia[1] * (1 - 0.26 * n); } }
   _apuntado({ V, o, no, corta }) {
     const p = this.piezas, color = no ? 'suyo' : 'mio'; if (V.tipo) { this.conEdi = true; return this.edificios?.fantasma({ tipo: V.tipo, bando: this.yo, x: o.x, z: o.z, no }); }
     if (V.forma !== 'linea') return p.circulo(o.x, o.z, V.radio ?? RADIO, { color, grosor: 0.22 }); if (corta) return p.circulo(o.x, o.z, (V.ancho || ANCHO) / 2, { color, grosor: 0.22 });
     p.camino([[o.x, o.z], [o.x2, o.z2]], { ancho: V.ancho ?? ANCHO, color });
   }
   /** En gris, lo que ahora no anda: la gente que casi no se mueve o no tira, y el edificio cerrado, desalojado o tapado. */
-  _apagados() { const P = this.P; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && (F.edif[P.tipo[i]] ? P.parado[i] & 7 : !P.fuera[i] && (P.freno[i] < 0.35 || (P.mudo[i] && F.arma[P.tipo[i]])))) this.piezas.aro(i); }
-  suelta() { for (const v of this.v) v?.suelta(); this.fantasma(null); this.gris.suelta(); this.piezas.suelta(); }
+  _apagados() { const P = this.P, ya = this.v.map((v) => v?.senala).filter(Boolean); for (let i = 0; i < P.tope; i++) if (P.vivo[i] && !ya.some((s) => s.has(i)) && (F.edif[P.tipo[i]] ? P.parado[i] & 7 : !P.fuera[i] && (P.freno[i] < 0.35 || (P.mudo[i] && F.arma[P.tipo[i]])))) this.piezas.aro(i); }
+  suelta() { this._dia(0); for (const v of this.v) v?.suelta(); if (this.edificios) this.edificios.suma = null; this.fantasma(null); this.gris.suelta(); this.piezas.suelta(); }
 }

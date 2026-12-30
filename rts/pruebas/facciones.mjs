@@ -11,7 +11,7 @@ import { El, FACCIONES, LISTA, PRESTA, de, rivales, sortea } from '../src/faccio
 import { TIPOS as ORDEN, UNIDADES } from '../src/nucleo/datos.js';
 import { TIPOS } from '../src/vista/modelos.js';
 import { PLANOS } from '../src/vista/modelosedi.js';
-import { ORDENES, VOCES, recetasDe } from '../src/vista/son/recetas.js';
+import { ORDENES, VOCES, recetasDe, propiasDe } from '../src/vista/son/recetas.js';
 import { NEUTRAS } from '../src/vista/son/frases.js';
 import { EDI, LUGARES } from '../src/mando/fichas.js';
 import { ESCUDO, TONOS } from '../src/mando/iconos.js';
@@ -40,8 +40,8 @@ revisa('escudo, tinta y tonos', (k, F, no) => { if (!/^#[0-9a-f]{6}$/i.test(F.ti
   const R = F.timbre?.radio, T = F.timbre?.tiro; if (!R || !['sine', 'triangle', 'square', 'sawtooth'].includes(R.onda) || !(R.nota >= 200 && R.nota <= 1200) || !(R.aire >= 0 && R.aire <= 1) || !(R.brillo >= 0 && R.brillo <= 1)) no('radio'); if (!T || !['sucio', 'seco'].includes(T.de) || !(T.tono >= 0.7 && T.tono <= 1.4) || !(T.cola >= 0.5 && T.cola <= 1.6)) no('tiro');
   for (const o of ORDENES) if (!Array.isArray(F.timbre?.[o]) || !F.timbre[o].every(([t, m]) => t >= 0 && t < 0.6 && m >= 0.4 && m <= 3.2)) no(o); if (claves(k) !== ref) no('no fabrica lo mismo'); }); }
 { const junto = new Map(); for (const f of LISTA) { const { radio: r, tiro: t, elige, mover, atacar } = FACCIONES[f].timbre, c = JSON.stringify([r, t, elige, mover, atacar]); junto.set(c, [...(junto.get(c) ?? []), f]); } const L = [...junto.values()].filter((v) => v.length > 1); pide(!L.length, 'no hay dos que suenen igual', L.join(' | ')); }
-/* con las reglas de cada una hay claves de más, y alguien las tiene que decir: las cuatro del modo, si tiene tarjeta, y las que nombra un aviso suyo. Los tipos, cualquiera del núcleo o de los que inventa */
-const DEL_MODO = ['arranca', 'gesto', 'propio', 'mal'], suyas = (F) => (F.tarjeta ? [...DEL_MODO, ...Object.values(F.avisos ?? {}).map((a) => a.frase)] : []), hasta = (F, c) => (suyas(F).includes(c) ? 80 : 64);
+/* con las reglas de cada una hay claves de más, y alguien las tiene que decir: las cuatro del modo, si tiene tarjeta, y las que nombra un aviso o un verbo suyo. Los tipos, cualquiera del núcleo o de los que inventa */
+const DEL_MODO = ['arranca', 'gesto', 'propio', 'mal'], suyas = (F) => (F.tarjeta ? [...DEL_MODO, ...Object.values(F.avisos ?? {}).map((a) => a.frase), ...[F.propio?.verbo, ...(F.propio?.otros ?? [])].map((V) => V?.frase)] : []), hasta = (F, c) => (suyas(F).includes(c) ? 80 : 64);
 { const todas = new Set([...Object.keys(NEUTRAS), ...LISTA.slice(0, 2).flatMap((f) => Object.keys(FACCIONES[f].frases))]); todas.delete('tipos');
   revisa('la tarjeta de sus reglas, si la tiene: tres líneas que entran en el inicio', (k, F, no) => { if (!F.tarjeta) return; if (F.tarjeta.length !== 3 || !F.tarjeta.every(texto)) no('no son tres'); [80, 210, 155].forEach((m, q) => { if (F.tarjeta[q]?.length > m) no(`la ${q + 1}: ${F.tarjeta[q].length} letras (hasta ${m})`); }); });
   revisa('frases de radio: cortas, con claves que el juego usa', (k, F, no) => { for (const [c, L] of Object.entries(F.frases)) { if (c === 'tipos') { for (const [t, S] of Object.entries(L)) if (!TIPOS.includes(t) && !(F.tarjeta && (ORDEN.includes(t) || Object.hasOwn(F.propio?.cosas ?? {}, t)))) no(`tipos.${t}`); else for (const [q, l] of Object.entries(S)) if (!Array.isArray(l) || !l.every(texto)) no(`tipos.${t}.${q}`); continue; } if (!todas.has(c) && !suyas(F).includes(c)) no(`«${c}» no la dice nadie`); else if (!Array.isArray(L) || !L.length || !L.every((s) => texto(s) && s.length <= hasta(F, c))) no(`${c}: vacía o de más de ${hasta(F, c)} letras`); }
@@ -66,6 +66,19 @@ revisa('edificios: cada uno con su planta, su alto, lo que se le mueve y su gast
   const f = `${k}.json`; if (!hay('public/edificios', f)) return falta(k, 'los diez edificios'); const b = zlib.gunzipSync(Buffer.from(JSON.parse(fs.readFileSync(en('public/edificios', f))).gzip, 'base64')), q = b.readUInt32LE(4), J = JSON.parse(b.subarray(8, 8 + q)), de_ = (p) => J.modelos[p] ?? J.modelos[`${k}_${p}`], son = PLANOS.filter(de_), no_ = PLANOS.filter((p) => !de_(p));
   for (const p of son) { const m = de_(p), L = quejas(p, { tris: m.i / 3, alto: m.caja[1][1], lo: m.caja[0], hi: m.caja[1], clases: m.partes.map((e) => MUEVE[e.k]), bocas: m.bocas.length }); if (L.length) no(`${p}: ${L.join(', ')}`); }
   for (const s of 'cm') if (!hay('public/edificios', `${k}_${s}.webp`)) no(`falta ${k}_${s}.webp`); if (hay('public/edificios', `${k}_c.webp`) && peso('public/edificios', `${k}_c.webp`) > TOPE.color * 1024) no(`las pinturas pesan más de ${TOPE.color} KB`); if (peso('public/edificios', f) > TOPE.mallas * 1024 * 1.05) no(`las mallas pesan más de ${TOPE.mallas} KB`); if (no_.length) falta(k, `${no_.length === 1 ? 'edificio' : 'edificios'}: ${no_.join(', ')}`);
+});
+
+// lo que baja sólo con el modo de las reglas propias (`propio.modelos`, `propio.frases` y `propio.sonidos` en su archivo). La que todavía no lo tiene va con cajas grises, y ahí no falla nada
+revisa('lo que sólo tiene con sus reglas: modelos medidos, con foto, y que no se lleven puesto lo de siempre', (k, F, no) => {
+  const L = F.propio?.modelos, f = `${k}_p.json`; if (!L) return hay('public/edificios', f) && no(`sobra ${f}: no lo nombra propio.modelos`); if (!hay('public/edificios', f)) return no(`falta ${f}`); const b = zlib.gunzipSync(Buffer.from(JSON.parse(fs.readFileSync(en('public/edificios', f))).gzip, 'base64')), J = JSON.parse(b.subarray(8, 8 + b.readUInt32LE(4)));
+  for (const p of L) { const m = J.modelos[p] ?? J.modelos[`${k}_${p}`]; if (!m) { no(`${p}: sin modelo`); continue; } const q = quejas(p, { tris: m.i / 3, alto: m.caja[1][1], lo: m.caja[0], hi: m.caja[1], clases: m.partes.map((e) => MUEVE[e.k]), bocas: m.bocas.length }); if (q.length) no(`${p}: ${q.join(', ')}`); if (!ORDEN.includes(p) && !Object.values(F.propio.cosas ?? {}).some((c) => c.foto === p)) no(`${p}: ni lo conoce el núcleo ni es la foto de nada`); }
+  const t = en('public/img', `${k}_p.webp`); if (!fs.existsSync(t)) return no('no tiene su tira de fotos'); const [w, h] = lados(t); if (w !== 184 * L.length || h !== 138) no(`la tira mide ${w}×${h}`); if (peso('public/edificios', f) > TOPE.propios * 1024 * 1.05) no(`${f} pesa más de ${TOPE.propios} KB`);
+});
+/* `propio.frases` va en lugar de la lista de siempre, así que puede quedarse con una de las suyas; con una de otra, no */
+revisa('sus frases y sus sonidos: hasta 80 letras, sin repetir lo que dice otra ni una dos veces, y con piezas que existen', (k, F, no) => {
+  const una = (s) => s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim(), ya = new Set(LISTA.filter((f) => f !== k).flatMap((f) => { const { tipos = {}, ...R } = FACCIONES[f].frases; return [...Object.values(R), ...Object.values(tipos).flatMap((S) => Object.values(S))].flat().map(una); }));
+  for (const [c, l] of Object.entries(F.propio?.frases ?? {})) { if (!(c in NEUTRAS) && !(c.startsWith('sale_') && ORDEN.includes(c.slice(5)))) no(`${c}: nadie la dice`); for (const s of l) { if (s.length > 80) no(`${c}: ${s.length} letras`); if (ya.has(una(s))) no(`«${s}» ya está dicha`); ya.add(una(s)); } }
+  for (const [c, s] of Object.entries(F.propio?.sonidos ?? {})) if (!(s.dur > 0 && s.dur <= 4) || !(s.db <= -6 && s.db >= -30) || !s.toca?.length || !s.toca.every(([q, t, d]) => ['soplo', 'nota', 'golpe', 'chapa'].includes(q) && t >= 0 && t < s.dur && d) || !propiasDe(k)[`propia_${k}_${c}`]) no(`sonido ${c}`);
 });
 
 /* ------------------------------------------------------------------ que siga siendo un archivo por facción */

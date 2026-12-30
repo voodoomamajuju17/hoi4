@@ -27,7 +27,7 @@ const DONDE = { c: 'a la comida', h: 'a los fierros', l: 'al litio' };
 /** Lo que va a entrar por minuto con los que están juntando ahora y los pueblos que se tienen. No es `eco.entra`, que cuenta el minuto que pasó: al que recién mandó más obreros, ésta ya se lo muestra. */
 export function ritmo(P, b, k) {
   let s = 0; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a], c = P.oficio[i] === 1 ? P.campos[P.campoDe_[i]] : null; if (c?.k === k) s += rinde(P, b, c); }
-  P.pueblos.forEach((i, n) => { if (P.bando[i] === b && P.mapa.pueblos[n]?.da === k) s += PUEBLO.da; }); return s * 60;
+  P.pueblos.forEach((i, n) => { if (P.bando[i] === b && P.mapa.pueblos[n]?.da === k) s += P.ley?.[b]?.da ?? PUEBLO.da; }); return s * 60;
 }
 /** Cuándo va a alcanzar, a como viene entrando: juntar es lento, y sin esto no se sabe si conviene esperar o poner más obreros. Lo que nadie junta se dice; lo que va para muy largo, también. */
 export function cuando(P, b, v) {

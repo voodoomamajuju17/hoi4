@@ -27,6 +27,7 @@ const van = new RegExp(`^(${LISTA.join('|')})_(${TIPOS.join('|')})(_[cmn])?\\.(j
 for (const f of await readdir(raiz + 'public/unidades')) if (van.test(f)) await cp(`${raiz}public/unidades/${f}`, `${sale}unidades/${f}`);
 await mkdir(sale + 'edificios'); const hechos = await readdir(raiz + 'public/edificios'), JUEGOS = ['comun', ...LISTA].filter((j) => hechos.includes(j + '.json'));
 for (const j of JUEGOS) for (const f of ['.json', '_c.webp', '_m.webp']) await cp(`${raiz}public/edificios/${j}${f}`, `${sale}edificios/${j}${f}`);
+for (const j of JUEGOS) if (hechos.includes(j + '_p.json')) await cp(`${raiz}public/edificios/${j}_p.json`, `${sale}edificios/${j}_p.json`);   // lo que sólo baja con las reglas de cada una (?propio=1)
 for (const d of ['img', 'campo']) await cp(raiz + 'public/' + d, sale + d, { recursive: true }).catch((e) => { if (e.code !== 'ENOENT') throw e; });   // el campo se genera al cargar: hoy no trae archivos
 
 const pesa = async (d) => { let s = 0; for (const e of await readdir(d, { withFileTypes: true })) s += e.isDirectory() ? await pesa(`${d}/${e.name}`) : (await stat(`${d}/${e.name}`)).size; return s; };

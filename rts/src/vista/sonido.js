@@ -8,12 +8,14 @@
  *   for (const e of P.eventos) sonido.evento(e, camara);
  *   sonido.actualiza(dt, P, camara, seleccion);   // cada cuadro: motores, viento y batalla de fondo
  *   sonido.ui('mover');                     // contesta la tropa elegida, con el tono de su bando y tipo
+ *   sonido.propio('XXX', 'prende', x, z);   // lo de las reglas de una facción, donde pasa; sólo si se hizo con `propias`
  *   sonido.no(P.no);                        // por qué no se pudo: falta plata, falta lugar o no va
  *
  * Con muchas armas a la vez cada familia tiene su cupo: suena lo más cercano, y lo que sobra alimenta un fondo de
  * batalla. Así 400 armas crecen en densidad y no en volumen.
  */
 import { TIPOS, PROYECTIL, F } from '../nucleo/datos.js';
+import { FACCIONES } from '../facciones/index.js';
 import { limiterCurve } from '../../../shooter/src/audio/dsp.js';
 import { Horno } from './son/recetas.js';
 export { FRASES, frase } from './son/frases.js';
@@ -52,10 +54,10 @@ const MOTOR = TIPOS.map((t) => (['tan', 'art', 'bes', 'bar', 'arp'].includes(t) 
 const dB = (v) => 10 ** (v / 20), lim = (v, a, b) => Math.min(b, Math.max(a, v)), az = (a, b) => a + (b - a) * Math.random();
 
 export class Sonido {
-  constructor({ ctx = null, bando = 0, hornear = true, facs = [] } = {}) {
+  constructor({ ctx = null, bando = 0, hornear = true, facs = [], propias = false } = {}) {
     this.ctx = ctx; this.bando = bando; this.P = null; this.seleccion = null; this.M = {}; this._v = 0.8; this._oido = { x: 0, z: 0, dist: 95, rx: 1, rz: 0 };
     this._sobra = 0; this._tic = 0; this._avisos = {}; this._armado = false; this._ultUi = -1; this._ultQ = ''; this._ultBala = new Map();
-this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l) => { this.M[id] = l; if (id.startsWith('r_')) this._ronda(id); }, facs) : null; this.facs = [...facs]; this.suple = suple(this.facs);
+this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l) => { this.M[id] = l; if (id.startsWith('r_')) this._ronda(id); }, facs, propias) : null; this.facs = [...facs]; this.suple = suple(this.facs);
   }
   /** Se cumple cuando no falta fabricar nada. */
   get listo() { return this.horno?.listo.catch((e) => console.warn('Sin sonido:', e)) ?? Promise.resolve(); }
@@ -169,6 +171,11 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
     if (radio && this._radio) { const r = this._radio; r.g.gain.setTargetAtTime(0, t, 0.006); r.s.stop(t + 0.04); this._radio = null; }
     const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = radio ? tono : q === 'victoria' || q === 'derrota' || q === 'etapa' ? 1 : az(0.985, 1.015); g.gain.value = dB(radio ? UI_DB.radio : (UI_DB[q] ?? -15) + db); s.connect(g); g.connect(this.interfaz); s.start(t); s.onended = () => g.disconnect(); if (radio) this._radio = { s, g };
     if (MANDA.has(q)) { const a = this.agacha.gain; if (!this._pausa) { a.cancelScheduledValues(t); a.setTargetAtTime(0.55, t, 0.03); a.setTargetAtTime(1, t + b.duration * 0.8, 0.25); } }
+  }
+  /** Lo que suena con las reglas de esa facción (`propio.sonidos`). Es una señal para los dos: viene del lugar, y desde lejos baja pero no se pierde. */
+  propio(fac, clave, x, z) {
+    const id = `propia_${fac}_${clave}`, t = this.ctx?.currentTime ?? 0, b = this._armado && (this.M[id] ?? this._falta(id))?.[0]; if (!b || t - (this._avisos[id] ?? -9) < 0.6) return; this._avisos[id] = t; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), pan = this.ctx.createStereoPanner();
+    s.buffer = b; g.gain.value = dB(FACCIONES[fac].propio.sonidos[clave].db ?? -14) * lim(this._cerca(x, z), 0.4, 1); pan.pan.value = this._lado(x, z); s.connect(g); g.connect(pan); pan.connect(this.interfaz); s.start(t); s.onended = () => pan.disconnect();
   }
   /** El tipo que más hay en lo elegido. */
   _elegida() {

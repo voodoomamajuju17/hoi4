@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { COLORES } from './modelos.js';
-import { PRESTA } from '../facciones/index.js';
+import { FACCIONES, PRESTA } from '../facciones/index.js';
 import { insignias } from './etapas.js';
 
 /**
@@ -8,6 +8,7 @@ import { insignias } from './etapas.js';
  * en una sola textura de capas: así una base entera sale en un dibujo, y otro para la sombra. Cada edificio es un tramo del índice; qué tramos se dibujan lo decide edificios.js.
  *
  *   const M = await ModelosEdi.traer(['EFE', 'ASC'], alProgresar);  M.m.EFE_centro → { desde, n, grueso, caja, alto, fila, partes, bocas, retro }
+ * Con `propias` baja además XXX_p.json, los que esa facción sólo tiene con sus reglas, si dice que los hay (`propio.modelos`): se suman a los suyos y tapan al que se llame igual. Sin eso no se pide nada de más.
  * Los que una facción todavía no tiene se dibujan con los de PRESTA (con el color propio) y quedan anotados en `M.prestados`: { FCU_centro: 'EFE_centro' }. Mientras falten, baja un juego de más.
  */
 /** Los que cada facción hace a su manera; el pueblo, la obra, la grúa y los escombros son comunes. */
@@ -37,14 +38,14 @@ export class ModelosEdi {
   constructor() { this.facs = []; this.m = {}; this.prestados = {}; this.crudo = {}; }
 
   /** Baja lo común y lo de esas facciones. `alProgresar(0-1)`. `ya`: otros ModelosEdi, para no bajar de nuevo lo que comparten; la malla y la hoja de capas se arman enteras igual, porque van juntas. */
-  static async traer(facs, alProgresar, { base = 'edificios/', ya = null } = {}) {
-    const M = new ModelosEdi(), juegos = ['comun', ...new Set(facs)]; M.facs = [...facs]; let k = 0; const uno = (v) => { alProgresar?.(Math.min(1, ++k / (juegos.length * 3))); return v; };
+  static async traer(facs, alProgresar, { base = 'edificios/', ya = null, propias = false } = {}) {
+    const M = new ModelosEdi(), juegos = ['comun', ...new Set(facs)], suyos = propias ? juegos.filter((f) => FACCIONES[f]?.propio?.modelos) : []; M.facs = [...facs]; let k = 0; const uno = (v) => { alProgresar?.(Math.min(1, ++k / (juegos.length * 3 + suyos.length))); return v; };
     const junta = (l) => Promise.all(l.map(async (j) => (M.crudo[j] = ya?.crudo[j] ?? await (async () => { const [a, c, m] = await Promise.all([malla(`${base}${j}.json`).then(uno), ...['c', 'm'].map((q) => imagen(`${base}${j}_${q}.webp`).then(uno, (e) => e))]); if (a && !(c.width && m.width)) throw new Error('no se pudieron bajar las pinturas de ' + j); return a && { j, ...a, c, m }; })())));
-    await junta(juegos); const falta = juegos.slice(1).flatMap((f) => PLANOS.filter((p) => !M.crudo[f]?.J.modelos[p]).map((p) => [f, p])); if (falta.length && !M.crudo[PRESTA]) await junta([PRESTA]);
+    await Promise.all([junta(juegos), ...suyos.map(async (f) => { const p = f + '_p', a = ya?.crudo[p] ?? await malla(`${base}${p}.json`).then(uno); M.crudo[p] = a && { ...a, j: f }; })]); const falta = juegos.slice(1).flatMap((f) => PLANOS.filter((p) => !M.crudo[f]?.J.modelos[p]).map((p) => [f, p])); if (falta.length && !M.crudo[PRESTA]) await junta([PRESTA]);
     const L = [...juegos, ...(juegos.includes(PRESTA) || !falta.length ? [] : [PRESTA])].map((j) => M.crudo[j]).filter(Boolean).map((l) => ({ ...l })); if (!M.crudo.comun) throw new Error('no se pudieron bajar los edificios');
-    let nv = 0, ni = 0, nf = 0, nc = 0; for (const l of L) { l.capa = nc; nc += l.J.capas; for (const m of Object.values(l.J.modelos)) { nv += m.v; ni += m.i; nf++; } } const suyas = insignias(CAPA); for (const m of suyas) { nv += m.v; ni += m.i; nf++; }
+    const van = [...L]; let nv = 0, ni = 0, nf = 0, nc = 0; for (const l of L) { l.capa = nc; nc += l.J.capas; for (const m of Object.values(l.J.modelos)) { nv += m.v; ni += m.i; nf++; } } for (const f of suyos) { const p = M.crudo[f + '_p'], l = L.find((q) => q.j === f); if (!p || !l) continue; van.push({ ...p, capa: l.capa }); for (const m of Object.values(p.J.modelos)) { nv += m.v; ni += m.i; nf++; } } const suyas = insignias(CAPA); for (const m of suyas) { nv += m.v; ni += m.i; nf++; }
     const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), U = new Float32Array(nv * 2), D = new Uint8Array(nv * 4), I = new Uint32Array(ni), F = new Float32Array(PARTES * 2 * nf * 4), comunes = L[0].J.capas; let v0 = 0, i0 = 0, fila = 0;
-    for (const l of L) for (const [nombre, m] of Object.entries(l.J.modelos)) {
+    for (const l of van) for (const [nombre, m] of Object.entries(l.J.modelos)) {
       const B = m.bloques.map((o, q) => { const T = ARREGLOS[q], n = POR[q] * (q === 4 ? m.i : m.v); return new T(l.buf.slice(l.desde + o, l.desde + o + n * T.BYTES_PER_ELEMENT)); }), corre = l.capa ? l.capa - comunes : 0;
       for (let i = 0; i < m.v; i++) { const a = v0 + i; for (let q = 0; q < 3; q++) { P[a * 3 + q] = m.lo[q] + (B[0][i * 3 + q] / 65535) * m.e[q]; N[a * 4 + q] = B[1][i * 3 + q]; D[a * 4 + q] = B[3][i * 4 + q]; } if (D[a * 4] >= comunes) D[a * 4] += corre; for (let q = 0; q < 2; q++) U[a * 2 + q] = m.uv[q] + (B[2][i * 2 + q] / 65535) * m.uv[2 + q]; }
       for (let i = 0; i < m.i; i++) I[i0 + i] = B[4][i] + v0;
@@ -75,6 +76,7 @@ export class ModelosEdi {
  * Datos por edificio, de a cuatro puntos en `uInst` (los mismos lugares que usa three para las matrices):
  *   0: a qué altura se corta (obra en marcha), quemado 0-1 (-1: andamio, que no lleva tapa), giro de la torreta, marcha (segundos trabajados)   1: color del bando y cuánto está trabajando 0-1
  *   2: retroceso del cañón (m), golpe 0-1, semilla, fila en la tabla de partes
+ *   3: para dónde mira el espejo, cuánto está echado (0, mirando arriba), carga 0-1, cuánto lleva girado el disco sobre sí mismo (-1: nadie lo lleva, y queda como dice su tabla)
  * El corte no borra lo de arriba: lo aplasta contra el plano, y así la obra siempre está tapada y crece sola.
  */
 const VERTICE = /* glsl */`
@@ -86,7 +88,12 @@ void edificio(int i, inout vec3 p, inout vec3 n) {
   int h = int(aDato.z); float luz = 0.;
   if (h > 0) {
     vec4 r = texelFetch(uPartes, ivec2(h * 2, int(c.w)), 0), s = texelFetch(uPartes, ivec2(h * 2 + 1, int(c.w)), 0);
-    if (r.w > 5.5 && r.w < 6.5) { vec2 d = p.xz - r.xz; float l = length(d), f = uT * 6.5 - l * 3. + c.z; vec2 lado = vec2(-d.y, d.x) / max(l, .01); float k = sin(f) * .13 * l; p.xz += lado * k; p.y += cos(f * .8) * .04 * l; n = normalize(n + vec3(lado.x, 0., lado.y) * cos(f) * .4 + vec3(0., .55, 0.)); }
+    if (r.w > 7.5) {
+      vec4 g = texelFetch(uInst, q + ivec2(3, 0), 0); bool solo = g.w < -.5;
+      if (r.w > 8.5) { float ll = solo ? 1. : g.z; luz = -mix(.02, 3.6, step(.004, ll) * smoothstep(-.04, .04, ll * s.y - p.y + r.y)); }
+      else { p -= r.xyz; if (s.x < .5) { float e = solo ? s.y : g.y; if (!solo) { giraEje(p, 1., g.w); giraEje(n, 1., g.w); } giraEje(p, 0., e); giraEje(n, 0., e); } if (!solo) { giraEje(p, 1., g.x); giraEje(n, 1., g.x); } p += r.xyz; }
+    }
+    else if (r.w > 5.5 && r.w < 6.5) { vec2 d = p.xz - r.xz; float l = length(d), f = uT * 6.5 - l * 3. + c.z; vec2 lado = vec2(-d.y, d.x) / max(l, .01); float k = sin(f) * .13 * l; p.xz += lado * k; p.y += cos(f * .8) * .04 * l; n = normalize(n + vec3(lado.x, 0., lado.y) * cos(f) * .4 + vec3(0., .55, 0.)); }
     else if (r.w > 6.5) luz = b.w > .02 ? step(.35, fract(uT * 1.1 + r.x * .37 + r.z * .21)) * 2.6 : .25;
     else if (r.w > 4.5) { float k = sin(a.w * .55) * s.y; if (s.x < .5) p.x += k; else if (s.x < 1.5) p.y += k; else p.z += k; }
     else { p -= r.xyz; if (r.w < 2.5) { if (r.w > 1.5) p.z -= c.x; giraEje(p, 1., a.z); giraEje(n, 1., a.z); } else { float g = (r.w < 3.5 ? uT + c.z : a.w) * s.y; giraEje(p, s.x, g); giraEje(n, s.x, g); } p += r.xyz; }
@@ -115,10 +122,11 @@ export function materialesEdi(M, u, { fantasma = false, aniso = 4 } = {}) {
   techoObra = smoothstep(vCorte - .06, vCorte - .02, vLoc.y); if (vEst.x < -.5) { if (techoObra > .5) discard; techoObra = 0.; } float crudo = smoothstep(vCorte - 1.6, vCorte, vLoc.y) * .75 * step(-.5, vEst.x); if (crudo > 0.) { vec3 o = texture(uColor, vec3(vLoc.xz * .25, 0.)).rgb; c = mix(c, o, max(crudo, techoObra)); luz = mix(luz, 1., techoObra); dato = mix(dato, vec4(.95, 0., 0., 0.), max(crudo, techoObra)); }
   // golpeado: hollín a manchones que crece con el daño, más arriba que abajo; y al final, brasas en los huecos
   float q = vEst.x; brasa = 0.; if (q > .01) { vec3 w = vLoc + vEst.z * 40.; float n = nube(w * .42) * .55 + nube(w * 1.3) * .3 + nube(w * 4.1) * .15 + vLoc.y * .012, t = .74 - q * .5, s = smoothstep(t, t + .13, n); c = mix(c * (1. - q * .3), vec3(.012, .010, .009) + c * .1, s * .93); brasa = smoothstep(.6, .9, q) * smoothstep(t + .06, t + .14, n) * smoothstep(.93, .985, 1. - abs(nube(w * 1.7 + 7.) - .5) * 1.6) * smoothstep(.5, .68, nube(w * .8 + 3.)); dato.b *= 1. - smoothstep(.4, .75, q); dato.r = mix(dato.r, .97, s); }
+  if (vEdi.w < 0.) c *= mix(vec3(.3, .5, .6), vec3(1.), smoothstep(.1, 2., -vEdi.w));   // batería vacía: vidrio oscuro
   diffuseColor.rgb = c * luz; ${fantasma ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uTinte.rgb * (.35 + .9 * dot(diffuseColor.rgb, vec3(.33))), .62); diffuseColor.a = uTinte.a;' : ''} }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = dato.r;')
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif (techoObra > .5) normal = normalize(viewMatrix[1].xyz);')
-      .replace('#include <emissivemap_fragment>', `{ float e = smoothstep(.45, .7, dato.b), late = vEdi.z * (.75 + .25 * sin(uT * 3. + floor(vPint.x) * 2.1 + vEst.z)); totalEmissiveRadiance += diffuseColor.rgb * e * (vEst.w > .5 && vEdi.w > 0. ? vEdi.w * vec3(1.9, .95, .3) : (.3 + 1.7 * late) * mix(vec3(1.), vec3(1.7, 1., .42), min(1., late * 1.3))); totalEmissiveRadiance += vec3(1.3, .3, .03) * brasa * (.7 + .3 * sin(uT * 7. + vLoc.x * 3. + vLoc.z * 2.)); totalEmissiveRadiance += (diffuseColor.rgb * .7 + vec3(.07, .035, .012)) * vEst.y;${fantasma ? ' totalEmissiveRadiance += uTinte.rgb * .22;' : ''} }`);
+      .replace('#include <emissivemap_fragment>', `{ float e = smoothstep(.45, .7, dato.b), late = vEdi.z * (.75 + .25 * sin(uT * 3. + floor(vPint.x) * 2.1 + vEst.z)); totalEmissiveRadiance += diffuseColor.rgb * e * (vEdi.w < 0. ? -vEdi.w * vec3(1.6, 1.06, .34) : vEst.w > .5 && vEdi.w > 0. ? vEdi.w * vec3(1.9, .95, .3) : (.3 + 1.7 * late) * mix(vec3(1.), vec3(1.7, 1., .42), min(1., late * 1.3))); totalEmissiveRadiance += vec3(1.3, .3, .03) * brasa * (.7 + .3 * sin(uT * 7. + vLoc.x * 3. + vLoc.z * 2.)); totalEmissiveRadiance += (diffuseColor.rgb * .7 + vec3(.07, .035, .012)) * vEst.y;${fantasma ? ' totalEmissiveRadiance += uTinte.rgb * .22;' : ''} }`);
   };
   mat.customProgramCacheKey = () => 'edificio' + (fantasma ? '-fantasma' : '');
   if (fantasma) return { mat, tinte: U.uTinte.value };

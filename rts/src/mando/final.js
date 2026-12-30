@@ -4,7 +4,7 @@
  */
 import { recurso, ESCUDO } from './iconos.js';
 import { BANDO, ETAPAS, EDI, UNI, POR, RECURSO, PUEBLO, JUNTA, TIPOS, contadas, letras, num, mmss } from './fichas.js';
-import { El as elLargo } from '../facciones/index.js';
+import { FACCIONES, El as elLargo } from '../facciones/index.js';
 import { marcaDe } from '../vista/fx/bandos.js';
 import { DT } from '../nucleo/partida.js';
 import { suyo } from './ley.js';
@@ -43,9 +43,9 @@ export function porque(P, fac, dejo, cuando = P.t) {
 /** Qué se le puede decir al que perdió, mirando dónde se separaron. */
 export function consejo(P) {
   if (P.fin?.gana !== 1) return ''; const [a, b] = [0, 1].map((x) => P.eco[x]), m = (e, k) => { const h = e.historia.filter((q) => q.t <= P.t * 0.6); return h.length ? h.reduce((s, q) => s + (q[k] ?? 0), 0) / h.length : 0; }, oa = m(a, 'obreros'), ob = m(b, 'obreros'), ja = suma(a.juntado), jb = suma(b.juntado);
-  if (ob > oa * 1.25) return `Tuvo más obreros desde temprano. Que el ${EDI.centro.n} no pare nunca de sacar.`;
+  const C = (P.conLey && FACCIONES[P.bandos[0].fac].propio?.consejo) || {}; if (ob > oa * 1.25) return C.obreros ?? `Tuvo más obreros desde temprano. Que el ${EDI.centro.n} no pare nunca de sacar.`;
   if (a.r.c < 150 && P.campos.some((c) => c.k === 'c' && c.sitio === 'casa0' && c.q <= 0) && P.edis[0].filter((i) => TIPOS[P.tipo[i]] === 'huerta').length < 3) return `Se te acabó el trigal y te quedaste sin comida. Antes de que se termine, andá levantando ${POR.huerta.pl}: entran ${JUNTA.huerta} obreros en cada una.`;
-  if (m(b, 'pueblos') > m(a, 'pueblos') + 1.5) return `Tuvo más pueblos casi toda la partida, y dan solos. Se abren a los ${mmss(PUEBLO.abre)}: tené para entonces un ${POR.fus.n.toLowerCase()} al lado del que te queda cerca y dos para cada uno del medio, que el que llega primero se lo queda.`; const [mas, medio] = Object.keys(a.r).sort((x, y) => a.r[y] - a.r[x]); if (suma(a.r) > ja * 0.2 && a.r.h < a.r[mas] * 0.15 && a.r[medio] < a.r[mas] * 0.5) return `Te sobró ${RECURSO[mas]} y te faltó chatarra. En el ${POR.centro.n} se cambia una cosa por otra, y los pueblos abren más fierros.`; if (suma(a.r) > ja * 0.2) return `Te quedó mucho sin gastar. Con otro ${EDI.cuartel.n} o una ${EDI.fabrica.n} más, eso es tropa.`; if (jb > ja * 1.2) return `Juntó más que vos. Un ${EDI.deposito.n} pegado a cada campo les acorta el camino, y los pueblos dan solos.`;
+  if (m(b, 'pueblos') > m(a, 'pueblos') + 1.5) return `Tuvo más pueblos casi toda la partida, y dan solos. Se abren a los ${mmss(PUEBLO.abre)}: tené para entonces un ${POR.fus.n.toLowerCase()} al lado del que te queda cerca y dos para cada uno del medio, que el que llega primero se lo queda.`; const [mas, medio] = Object.keys(a.r).sort((x, y) => a.r[y] - a.r[x]); if (suma(a.r) > ja * 0.2 && a.r.h < a.r[mas] * 0.15 && a.r[medio] < a.r[mas] * 0.5) return `Te sobró ${RECURSO[mas]} y te faltó chatarra. En el ${POR.centro.n} se cambia una cosa por otra, y los pueblos abren más fierros.`; if (suma(a.r) > ja * 0.2) return C.tropa ?? `Te quedó mucho sin gastar. Con otro ${EDI.cuartel.n} o una ${EDI.fabrica.n} más, eso es tropa.`; if (jb > ja * 1.2) return `Juntó más que vos. Un ${EDI.deposito.n} pegado a cada campo les acorta el camino, y los pueblos dan solos.`;
   return suma(b.perdidas, (k) => k in UNI) < suma(a.perdidas, (k) => k in UNI) * 0.7 ? 'Juntaste parecido, pero perdiste más tropa. De a uno o de a dos, sólo a los pueblos vacíos; a pelear, todos juntos.' : 'Estuvo parejo. La próxima es tuya.';
 }
 

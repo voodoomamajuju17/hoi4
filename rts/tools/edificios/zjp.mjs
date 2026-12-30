@@ -109,6 +109,27 @@ function mecha(p, x, y, z) {
   });
 }
 
+/** El pozo de ocho lados con sus dos torres y la puerta. `medio(p, z)`: lo que lleva adentro y arriba, que es lo que cambia. `canos`: los que esperan turno en el pozo. */
+function pozo(p, medio, canos = true) {
+  const y = 0.25, R = 4.25, Z = -0.75; p.pone('muelle').losa(11.5, 11.5, y, { n: 6, chaflan: 0.8 }); const L = poli(8, R).map(([a, b]) => [a, b + Z]);
+  p.pone('muro', { tono: 1.1 }).tronco(L, [[y, -0.25], [1.1, 0], [3.5, 0]], { sin: 'y-y+' }); p.en(lugar(0, 0, Z, { gy: PI / 8 }), (o) => { o.pone('chapa', { tono: 1.2 }).torno([[R + 0.12, 3.45], [R - 0.15, 3.75], [R - 0.75, 3.75]], 8, { suave: 0 }); o.pone('oro').torno([[R - 0.3, 3.74], [R - 0.3, 3.96], [R - 0.62, 3.96], [R - 0.62, 3.6]], 16, { suave: 20 }); o.pone('muro', { tono: 0.9 }).torno([[R - 0.75, 3.75], [R - 0.75, 1.2]], 8, { suave: 0 }); o.pone('fondo').torno([[R - 0.75, 1.2], [0, 1.2]], 8); o.pone('luz').torno([[R - 1.2, 1.2], [R - 1.2, 1.32], [R - 1.42, 1.32]], 16); });
+  // en el pozo, caños parados esperando turno
+  if (canos) for (let k = 0; k < 6; k++) { const a = k * PI / 3 + 0.5, x = sin(a) * 1.7, z = Z + cos(a) * 1.7; p.pone('acero', { tono: 1.2 }).en(lugar(x, 1.2, z), (o) => o.torno([[0.36, 0], [0.3, 1.7], [0.38, 1.7], [0.38, 2.1], [0.2, 2.1], [0.2, 1.8]], 8, { suave: 40 })); }
+  for (let k = 0; k < 4; k++) { const a = PI / 4 + k * PI / 2; p.pone('oro').en(lugar(sin(a) * (R * 0.925 + 0.1), 0, Z + cos(a) * (R * 0.925 + 0.1), { gy: a }), (o) => o.tronco(cuad(0, 0, 0.7, 0.5), [[y, 0], [3.5, 0.06]])); }
+  medio(p, Z);
+  // dos torres menores adelante, y la puerta
+  for (const s of [-1, 1]) { const x = s * 4.35, z = 4.05; p.pone('muro', { tono: 1.1 }).tronco(cuad(x, z, 2.2, 2.2), [[y, 0], [3.4, 0.1]], { sin: 'y-y+' }); casilla(p, x, 3.4, z, 1.9, 1.9, 1.6); p.pone('pano').cartel([x - 0.5, 0.9, z + 1.13], [x + 0.5, 0.9, z + 1.13], [x + 0.5, 3.2, z + 1.05], [x - 0.5, 3.2, z + 1.05]); }
+  p.pone('oro').caja(-1.7, y, 3.1, 1.7, 3.3, 3.55); p.pone('porton').cartel([-1.4, y, 3.58], [1.4, y, 3.58], [1.4, 3, 3.58], [-1.4, 3, 3.58]); p.pone('acero').caja(-1.2, y, 3.6, -0.9, y + 0.12, 5.6); p.caja(0.9, y, 3.6, 1.2, y + 0.12, 5.6); baliza(p, -1.5, 3.3, 3.35, 0.18); baliza(p, 1.5, 3.3, 3.35, 0.18); p.fino(() => pila(p, -4.6, y, -4.4, 1.5, 1, 3, { gy: 0.78 }));
+}
+/** El puente polar del Arsenal de siempre: da vueltas sobre su aro, con un caño colgado atravesado. */
+function puente(p, Z) {
+  p.parte('gira', [0, 4, Z], () => p.en(lugar(0, 0, Z), (o) => {
+    tirante(o, -4.15, 4.15, 4.45, -0.62, { alto: 0.95, ancho: 0.62, tramo: 1.5 }); tirante(o, -4.15, 4.15, 4.45, 0.62, { alto: 0.95, ancho: 0.62, tramo: 1.5 }); for (const s of [-1, 1]) { o.pone('muro', { tono: 1.2 }).caja(s * 3.75 - 0.5, 3.96, -1.2, s * 3.75 + 0.5, 4.5, 1.2, { sin: '' }); }
+    o.pone('oro'); for (const s of [-1, 1]) for (const q of [-1, 1]) viga(o, [s * 1.25, 5.35, q * 0.62], [s * 0.3, 7.4, q * 0.3], 0.26); o.pone('muro', { tono: 1.2 }).caja(-0.75, 7.3, -0.75, 0.75, 8, 0.75, { sin: '' }); o.pone('chapa', { tono: 1.2 }).caja(-0.9, 7.98, -0.9, 0.9, 8.15, 0.9, { sin: '' }); o.pone('oro').caja(-0.2, 8.1, -0.95, 0.2, 8.3, 0.95);
+    o.pone('acero', { tono: 0.6 }); for (const q of [-1.5, 1.5]) o.barra([0, 7.3, q * 0.4], [0, 6.35, q], 0.06, 4, { puntas: false }); o.pone('acero', { tono: 1.35 }).barra([0, 6.05, -2.5], [0, 6.05, 3.3], 0.42, 10, { r1: 0.3 }); o.pone('oro'); for (const z of [-1.6, 0.1, 1.6]) o.barra([0, 6.05, z - 0.18], [0, 6.05, z + 0.18], 0.52, 10); o.pone('muro', { tono: 1.3 }).caja(-0.62, 5.5, -3.1, 0.62, 6.6, -2.2, { sin: '', bisel: 0.15 }); o.pone('acero').barra([0, 6.05, 3.1], [0, 6.05, 3.6], 0.42, 10);
+  }), { eje: 1, v: 0.25 });
+}
+
 export const PLANOS = {
   /** El dique: dos naves bajas, el fondo hundido con sus tacos y un Mecha a medio armar, y el pórtico por encima de todo. La cabina de la grúa lleva la torreta. */
   centro(p) {
@@ -221,21 +242,7 @@ export const PLANOS = {
   },
 
   /** Pozo de cañones con grúa polar: un pozo de ocho lados y un puente dorado que da vueltas sobre su aro, con un caño colgado atravesado. */
-  arsenal(p) {
-    const y = 0.25, R = 4.25, Z = -0.75; p.pone('muelle').losa(11.5, 11.5, y, { n: 6, chaflan: 0.8 }); const L = poli(8, R).map(([a, b]) => [a, b + Z]);
-    p.pone('muro', { tono: 1.1 }).tronco(L, [[y, -0.25], [1.1, 0], [3.5, 0]], { sin: 'y-y+' }); p.en(lugar(0, 0, Z, { gy: PI / 8 }), (o) => { o.pone('chapa', { tono: 1.2 }).torno([[R + 0.12, 3.45], [R - 0.15, 3.75], [R - 0.75, 3.75]], 8, { suave: 0 }); o.pone('oro').torno([[R - 0.3, 3.74], [R - 0.3, 3.96], [R - 0.62, 3.96], [R - 0.62, 3.6]], 16, { suave: 20 }); o.pone('muro', { tono: 0.9 }).torno([[R - 0.75, 3.75], [R - 0.75, 1.2]], 8, { suave: 0 }); o.pone('fondo').torno([[R - 0.75, 1.2], [0, 1.2]], 8); o.pone('luz').torno([[R - 1.2, 1.2], [R - 1.2, 1.32], [R - 1.42, 1.32]], 16); });
-    // en el pozo, caños parados esperando turno
-    for (let k = 0; k < 6; k++) { const a = k * PI / 3 + 0.5, x = sin(a) * 1.7, z = Z + cos(a) * 1.7; p.pone('acero', { tono: 1.2 }).en(lugar(x, 1.2, z), (o) => o.torno([[0.36, 0], [0.3, 1.7], [0.38, 1.7], [0.38, 2.1], [0.2, 2.1], [0.2, 1.8]], 8, { suave: 40 })); }
-    for (let k = 0; k < 4; k++) { const a = PI / 4 + k * PI / 2; p.pone('oro').en(lugar(sin(a) * (R * 0.925 + 0.1), 0, Z + cos(a) * (R * 0.925 + 0.1), { gy: a }), (o) => o.tronco(cuad(0, 0, 0.7, 0.5), [[y, 0], [3.5, 0.06]])); }
-    p.parte('gira', [0, 4, Z], () => p.en(lugar(0, 0, Z), (o) => {
-      tirante(o, -4.15, 4.15, 4.45, -0.62, { alto: 0.95, ancho: 0.62, tramo: 1.5 }); tirante(o, -4.15, 4.15, 4.45, 0.62, { alto: 0.95, ancho: 0.62, tramo: 1.5 }); for (const s of [-1, 1]) { o.pone('muro', { tono: 1.2 }).caja(s * 3.75 - 0.5, 3.96, -1.2, s * 3.75 + 0.5, 4.5, 1.2, { sin: '' }); }
-      o.pone('oro'); for (const s of [-1, 1]) for (const q of [-1, 1]) viga(o, [s * 1.25, 5.35, q * 0.62], [s * 0.3, 7.4, q * 0.3], 0.26); o.pone('muro', { tono: 1.2 }).caja(-0.75, 7.3, -0.75, 0.75, 8, 0.75, { sin: '' }); o.pone('chapa', { tono: 1.2 }).caja(-0.9, 7.98, -0.9, 0.9, 8.15, 0.9, { sin: '' }); o.pone('oro').caja(-0.2, 8.1, -0.95, 0.2, 8.3, 0.95);
-      o.pone('acero', { tono: 0.6 }); for (const q of [-1.5, 1.5]) o.barra([0, 7.3, q * 0.4], [0, 6.35, q], 0.06, 4, { puntas: false }); o.pone('acero', { tono: 1.35 }).barra([0, 6.05, -2.5], [0, 6.05, 3.3], 0.42, 10, { r1: 0.3 }); o.pone('oro'); for (const z of [-1.6, 0.1, 1.6]) o.barra([0, 6.05, z - 0.18], [0, 6.05, z + 0.18], 0.52, 10); o.pone('muro', { tono: 1.3 }).caja(-0.62, 5.5, -3.1, 0.62, 6.6, -2.2, { sin: '', bisel: 0.15 }); o.pone('acero').barra([0, 6.05, 3.1], [0, 6.05, 3.6], 0.42, 10);
-    }), { eje: 1, v: 0.25 });
-    // dos torres menores adelante, y la puerta
-    for (const s of [-1, 1]) { const x = s * 4.35, z = 4.05; p.pone('muro', { tono: 1.1 }).tronco(cuad(x, z, 2.2, 2.2), [[y, 0], [3.4, 0.1]], { sin: 'y-y+' }); casilla(p, x, 3.4, z, 1.9, 1.9, 1.6); p.pone('pano').cartel([x - 0.5, 0.9, z + 1.13], [x + 0.5, 0.9, z + 1.13], [x + 0.5, 3.2, z + 1.05], [x - 0.5, 3.2, z + 1.05]); }
-    p.pone('oro').caja(-1.7, y, 3.1, 1.7, 3.3, 3.55); p.pone('porton').cartel([-1.4, y, 3.58], [1.4, y, 3.58], [1.4, 3, 3.58], [-1.4, 3, 3.58]); p.pone('acero').caja(-1.2, y, 3.6, -0.9, y + 0.12, 5.6); p.caja(0.9, y, 3.6, 1.2, y + 0.12, 5.6); baliza(p, -1.5, 3.3, 3.35, 0.18); baliza(p, 1.5, 3.3, 3.35, 0.18); p.fino(() => pila(p, -4.6, y, -4.4, 1.5, 1, 3, { gy: 0.78 }));
-  },
+  arsenal(p) { pozo(p, puente); },
 
   /** La tapa de un dique, cerrada, para que bajen las naves: ocho lados, dos hojas y cuatro escuadras de oro. Torre de cuatro postes y una nave chica de hangar. */
   pista(p) {
@@ -266,4 +273,92 @@ export const PLANOS = {
     for (const a of [-1, 1]) for (const b of [-1, 1]) p.en(lugar(a * 1.98, 0, b * 1.98, { gy: PI / 4 }), (o) => { o.pone('oro').tronco(cuad(0, 0, 0.7, 0.7), [[0.2, 0], [1.75, 0.08]]); o.pone('muro').caja(-0.4, 1.72, -0.4, 0.4, 1.9, 0.4, { sin: '' }); }); for (const s of [-1, 1]) p.pone('aviso').caja(s * 0.8 - 0.35, 0.5, 2.69, s * 0.8 + 0.35, 1.1, 2.72);
     arma('obus', [0, 1.05, 0], 1.18);
   },
+};
+
+/* ---------------------------------------------------------------------- lo que sale sólo con sus reglas: ZJP_p.json (vista/propio/ZJP.js) */
+/**
+ * Los faroles de las tres Casas, que se distinguen por la forma: redondo el de Sakaguchi, cuadrado el de Kanemura, alto el de Akabane. El papel es la pintura `bando`: el color se lo pone la vista a cada uno, y pasado de 1 alumbra.
+ * Se arman con el pie en y = `PIE`, que abajo de 1,5 m el sombreador oscurece como si fuera el arranque de una pared. `infla`: sólo el papel, apenas más grande; es la parte prendida, que la vista corta a la altura de la vela.
+ */
+const PIE = 1.6, ALTO = { sak: 1.8, kan: 1.8, aka: 2.9 }, FAJAS = { sak: 5, kan: 1, aka: 6 }, LADOS = { sak: 12, kan: 4, aka: 10 };   // la parte prendida se parte igual que el papel: si no, se cruzan y queda con dientes
+/** El papel, en fajas entre las varillas: cada una se hincha un poco. */
+function papel(p, k, e, n, infla = 0, lados = 14) {
+  const H = ALTO[k], y0 = 0.14, y1 = H - 0.14, tono = (i) => ({ tono: infla ? 1 : 0.92 + (i & 1) * 0.12 }), y = (i) => PIE * (1 - e) / e + PIE + y0 + ((y1 - y0) * i) / n;
+  if (k === 'kan') { const m = 0.72 + infla; p.pone('bando', tono(0)).caja(-m, y(0) - infla, -m, m, y(n) + infla, m, { sin: infla ? 'y-' : 'y-y+' }); return; }
+  const r = (i) => (k === 'aka' ? 0.52 + 0.05 * sin((PI * i) / n) : 0.5 + 0.52 * Math.sqrt(max(0, sin((PI * (i + 0.35)) / (n + 0.7)))));
+  for (let i = 0; i < n; i++) p.pone('bando', tono(i)).torno([[r(i) + infla, y(i)], [(r(i) + r(i + 1)) / 2 + 0.05 + infla, (y(i) + y(i + 1)) / 2], [r(i + 1) + infla, y(i + 1)]], lados, { suave: infla ? 60 : 20 }); if (infla) p.torno([[r(n) + infla, y(n)], [0, y(n)]], lados);
+}
+/** El armazón: tapas noche con filo dorado; el cuadrado, además, los cantos y la cruz de cada cara. */
+function armazon(p, k, e, lados = 12) {
+  const H = ALTO[k], b = PIE * (1 - e) / e + PIE;
+  if (k === 'kan') {
+    const m = 0.78; p.pone('muro', { tono: 1.1 }).caja(-m - 0.08, b, -m - 0.08, m + 0.08, b + 0.16, m + 0.08, { sin: '' }); p.tronco(cuad(0, 0, 1.9, 1.9), [[b + H - 0.16, 0], [b + H, 0], [b + H + 0.24, 0.55]]); p.pone('oro'); for (const a of [-1, 1]) for (const c of [-1, 1]) p.caja(a * m - 0.08, b + 0.14, c * m - 0.08, a * m + 0.08, b + H - 0.14, c * m + 0.08, { sin: 'y-y+' });
+    p.caja(-m - 0.12, b + H - 0.2, -m - 0.12, m + 0.12, b + H - 0.12, m + 0.12, { sin: '' }); for (const s of [-1, 1]) { p.caja(-0.045, b + 0.14, s * 0.76 - 0.04, 0.045, b + H - 0.14, s * 0.76 + 0.04, { sin: 'y-y+' }); p.caja(s * 0.76 - 0.04, b + 0.14, -0.045, s * 0.76 + 0.04, b + H - 0.14, 0.045, { sin: 'y-y+' }); } p.caja(-0.78, b + H * 0.5 - 0.045, -0.79, 0.78, b + H * 0.5 + 0.045, 0.79, { sin: '' });
+    return;
+  }
+  const R = k === 'aka' ? 0.5 : 0.62; p.pone('muro', { tono: 1.1 }).torno([[0, b], [R, b], [R + 0.06, b + 0.18]], lados, { suave: 20 }); p.torno([[R + 0.06, b + H - 0.18], [R + 0.02, b + H], [R * 0.45, b + H + 0.16], [0, b + H + 0.16]], lados, { suave: 20 });
+  p.pone('oro'); for (const y of [b + 0.12, b + H - 0.2]) p.torno([[R + 0.02, y], [R + 0.1, y], [R + 0.1, y + 0.09], [R + 0.02, y + 0.09]], lados, { suave: 20 });
+}
+/** La argolla y el cable, hasta la viga de la percha; abajo, la borla del alto. */
+const cuelga = (p, k) => { const y = PIE + ALTO[k] + 0.14; p.pone('acero', { tono: 0.7 }).barra([0, y, 0], [0, y + 0.8, 0], 0.045, 4, { puntas: false }); p.pone('oro').caja(-0.12, y - 0.04, -0.12, 0.12, y + 0.14, 0.12, { sin: '' }); if (k !== 'kan') { p.pone('oro').barra([0, PIE + 0.02, 0], [0, PIE - 0.16, 0], 0.07, 5); p.pone('pano').caja(-0.06, PIE - 0.6, -0.06, 0.06, PIE - 0.14, 0.06, { sin: '' }); } };
+/** Lo prestado: una caña a la espalda que se dobla arriba, con el farol chico colgado encima de la cabeza. El pie de la caña es el origen. */
+const E = 0.42, chico = (k) => (p) => {
+  const h = 1.5; p.pone('oro', { tono: 0.8 }).barra([0, 0, -0.35], [0, h + ALTO[k] * E + 0.22, -0.35], 0.05, 4, { puntas: false }); p.barra([0, h + ALTO[k] * E + 0.2, -0.38], [0, h + ALTO[k] * E + 0.26, 0.1], 0.045, 4);
+  p.en(lugar(0, h - PIE, 0.05, { e: E }), (o) => { papel(o, k, E, k === 'aka' ? 4 : 3, 0, 8); armazon(o, k, E, 8); });
+};
+/** Lo pagado: la chapita de la Casa en una varilla corta, con canto de oro y sin luz, echada para atrás para que se vea de arriba. */
+const pago = (k) => (p) => {
+  p.pone('oro', { tono: 0.8 }).barra([0, 0, 0], [0, 1.62, 0], 0.045, 4, { puntas: false });
+  p.en(lugar(0, 1.78, 0, { gx: -0.75 }), (o) => { const [w, h] = k === 'aka' ? [0.17, 0.4] : [0.27, 0.27], chapa = (c, a, z0, z1) => { o.pone(c); if (k === 'sak') o.en(lugar(0, 0, z0, { gx: PI / 2 }), (q) => q.torno([[w + a, 0], [w + a, z1 - z0], [0, z1 - z0]], 10, { suave: 20 })); else o.caja(-w - a, -h - a, z0, w + a, h + a, z1, { sin: '' }); }; chapa('oro', 0.06, -0.05, 0.03); if (k === 'sak') o.pone('oro').en(lugar(0, 0, -0.05, { gx: -PI / 2 }), (q) => q.torno([[w + 0.06, 0], [0, 0.001]], 10)); chapa('bando', 0, 0.02, 0.075); });
+};
+
+/**
+ * El Mecha de rodillas en el pozo, disfrazado de grúa: del aro para arriba se ve una casilla con su ventana, dos hombros y dos plumas con el gancho en el medio. Las plumas son los dos caños que lleva al hombro, y el andamio lo tapa.
+ * Mira a +z; el piso del pozo es y = 0. El de verdad es ZJP_bes (tools/modelos/facciones/zjp.mjs): mismas chapas, mismos cantos dorados, la misma falda.
+ */
+function arrodillado(p) {
+  const A = (c, tono = 1.25) => p.pone(c, { tono });
+  // una rodilla en el piso, la otra arriba
+  A('muro'); viga(p, [-0.95, 2.1, 0.1], [-1.15, 0.7, 1.15], 1.05, 1.05, 0.9, 0.9); viga(p, [-1.15, 0.55, 1.2], [-1.1, 0.45, -1.7], 0.95, 0.8); viga(p, [0.95, 2.2, 0.1], [1.35, 2.2, 1.7], 1.05, 1.05, 0.95, 0.95); viga(p, [1.4, 2.2, 1.75], [1.4, 0.1, 1.6], 0.9, 0.95, 1.05, 1.1); A('oro', 1).caja(0.85, 1.85, 1.7, 1.95, 2.6, 2.3, { bisel: 0.15 }); p.caja(0.8, 0, 1.2, 2, 0.3, 2.7, { bisel: 0.1 });
+  // la falda de placas, el pecho y su peto
+  A('muro', 1.1).tronco(cuad(0, -0.05, 3, 2.1), [[1.75, -0.2], [2.35, 0.15], [2.75, 0.3]]); A('oro', 1).caja(-1.4, 2.6, -1.05, 1.4, 2.8, 0.95, { sin: '' });
+  A('muro').tronco(cuad(0, -0.1, 3.3, 2.1), [[2.75, 0.45], [3.9, 0.02], [4.55, 0], [5, 0.4]]); A('oro', 1).tronco(cuad(0, 0.98, 1.3, 0.26), [[3.2, 0.12], [3.7, 0], [4.45, 0]]); p.pone('pano').cartel([-0.5, 2.0, 1.14], [0.5, 2.0, 1.14], [0.5, 3.5, 1.12], [-0.5, 3.5, 1.12]);
+  // la cabeza es la casilla: ventana corrida adelante y a los costados, y el techo de placas con dos puntas chicas
+  A('muro', 1).tronco(cuad(0, 0.1, 1.5, 1.4), [[4.9, 0], [5.4, 0]], { sin: 'y-y+' }); p.pone('ventana', V).tronco(cuad(0, 0.1, 1.5, 1.4), [[5.4, 0], [5.8, -0.05]], { sin: 'y-y+' }); A('chapa', 1.2).tronco(cuad(0, 0.02, 2.2, 2), [[5.75, 0], [5.95, 0.08], [6.45, 0.62]], { sin: '' }); A('oro', 1).caja(-1.13, 5.72, -1.02, 1.13, 5.84, 1.06, { sin: '' }); for (const s of [-1, 1]) viga(p, [s * 0.12, 6.05, 0.85], [s * 0.62, 6.75, 0.95], 0.13, 0.06, 0.05, 0.04);
+  for (const s of [-1, 1]) {
+    // hombreras de tres placas, el brazo y la mano agarrada del aro
+    p.en(lugar(s * 2.4, 4.55, -0.1, { gz: -s * 0.3 }), (o) => { for (let i = 0; i < 3; i++) { o.pone('muro', { tono: 1.3 - i * 0.08 }).tronco(cuad(s * i * 0.06, 0, 1.55 - i * 0.1, 2.2 - i * 0.1), [[0.1 - i * 0.52, 0], [0.5 - i * 0.52, 0], [0.62 - i * 0.52, 0.18]], { sin: i ? 'y-y+' : 'y-' }); o.pone('oro').caja(s * i * 0.06 - 0.8 + i * 0.05, 0.02 - i * 0.52, -1.12 + i * 0.05, s * i * 0.06 + 0.8 - i * 0.05, 0.13 - i * 0.52, 1.12 - i * 0.05, { sin: '' }); } o.pone('bando').caja(-0.45, 0.6, -0.95, 0.45, 0.68, 0.95); });
+    A('muro'); viga(p, [s * 2.45, 3.9, 0], [s * 2.75, 2.75, 1.2], 0.75, 0.75, 0.62, 0.62); viga(p, [s * 2.75, 2.75, 1.1], [s * 2.05, 3.0, 2.95], 0.66, 0.66, 0.52, 0.52); A('oro', 1).caja(s * 2 - 0.42, 2.62, 2.72, s * 2 + 0.42, 3.06, 3.62, { bisel: 0.1, sin: '' });
+    // las plumas
+    A('muro', 1.3).caja(s * 1.15 - 0.5, 4.95, -2.5, s * 1.15 + 0.5, 5.95, -0.7, { bisel: 0.15, sin: '' }); A('oro', 1).caja(s * 1.15 - 0.55, 5.2, -1.9, s * 1.15 + 0.55, 5.4, -1.3, { sin: '' }); const a = [s * 1.15, 5.45, -0.9], b = [s * 0.95, 7.75, 5.1], en = (t) => a.map((v, i) => v + (b[i] - v) * t); A('acero', 1.35).barra(a, b, 0.38, 8, { r1: 0.27 }); A('oro', 1); for (const t of [0.12, 0.42, 0.7]) p.barra(en(t), en(t + 0.045), 0.47 - t * 0.1, 8); p.barra(en(0.95), en(1.02), 0.4, 8);
+  }
+  // el travesaño que une las puntas, y lo que cuelga
+  A('oro', 1).caja(-1.45, 7.5, 4.72, 1.45, 7.78, 5, { sin: '' }); A('muro').caja(-0.4, 7.3, 4.55, 0.4, 7.95, 5.17, { sin: '' }); baliza(p, 0, 7.95, 4.86, 0.17);
+}
+/** Lo que queda en el pozo cuando se paró: el andamio, el caballete y los dos apoyos de las rodillas. Con él adentro parece de la grúa. */
+function andamio(p) {
+  p.pone('oro', { tono: 0.95 }); for (const s of [-1, 1]) { viga(p, [s * 0.7, 4.4, -2.7], [s * 0.12, 7.9, -2.5], 0.2); for (const z of [-2.6, 0.6]) viga(p, [s * 3.15, 0, z], [s * 3.15, 5.2, z], 0.17); viga(p, [s * 3.15, 5.1, -2.7], [s * 3.15, 5.1, 0.7], 0.15); viga(p, [s * 3.15, 2.9, -2.6], [s * 3.15, 5, 0.6], 0.1); taco(p, s * 1.2, 0, 0.1, 1.3, 2.4, 0.14); }
+  viga(p, [-3.2, 5.1, -2.6], [3.2, 5.1, -2.6], 0.16); p.caja(-0.3, 7.8, -2.75, 0.3, 8.05, -2.25, { sin: '' }); viga(p, [-3.15, 0.3, -2.6], [-0.7, 4.4, -2.7], 0.13); viga(p, [3.15, 0.3, -2.6], [0.7, 4.4, -2.7], 0.13); p.pone('acero', { tono: 1.2 }); for (const s of [-1, 1]) p.caja(s * 3.1 - 0.42, 4.35, -2.7, s * 3.1 + 0.42, 4.43, 0.7, { sin: '' });
+}
+
+export const PROPIOS = {
+  /** El Arsenal con el Mecha de rodillas: es la grúa grande del astillero hasta el día que se para. */
+  grua(p) {
+    pozo(p, (q, Z) => q.en(lugar(0, 1.2, Z - 0.35), (o) => {
+      andamio(o); arrodillado(o); o.pone('acero', { tono: 0.6 }); for (const s of [-1, 1]) o.barra([s * 0.1, 7.95, -2.5], [s * 0.95, 7.8, 4.9], 0.045, 3, { puntas: false });
+      o.parte('vaiven', [0, 7, 3.7], () => { cable(o, 0, 7.4, 5, 4.86); o.pone('oro').caja(-0.4, 4.6, 4.55, 0.4, 5, 5.17, { sin: '' }); o.pone('acero', { tono: 1.3 }).barra([-1.15, 4.2, 4.86], [1.15, 4.2, 4.86], 0.4, 9); o.pone('oro'); for (const x of [-0.75, 0.75]) o.barra([x - 0.13, 4.2, 4.86], [x + 0.13, 4.2, 4.86], 0.47, 9); }, { eje: 1, v: 0.7 });
+    }), false);
+  },
+  /** El mismo Arsenal cuando el Mecha salió caminando: el andamio vacío. */
+  pozo(p) { pozo(p, (q, Z) => q.en(lugar(0, 1.2, Z - 0.35), (o) => { andamio(o); o.pone('acero', { tono: 0.6 }); for (const s of [-1, 1]) o.barra([s * 0.1, 7.95, -2.5], [s * 0.35, 4.6, -2.45], 0.045, 3, { puntas: false }); o.pone('oro').caja(-0.5, 4.3, -2.6, 0.5, 4.6, -2.3, { sin: '' }); }), false); },
+  /** La percha de los faroles: un portal de viga de grúa delante de la boca del dique, sobre dos patas que salen del borde del muelle y se echan para adelante. Va por arriba de la gente. */
+  percha(p) {
+    const Z = 10, Y = 8.1, L = 6.9; for (const s of [-1, 1]) { const x = s * L; p.pone('muro', { tono: 1.15 }).caja(x - 0.55, 0.3, 8.05, x + 0.55, 1.1, 8.72); p.pone('oro'); viga(p, [x, 0.9, 8.42], [x, Y + 0.1, Z - 0.05], 0.55, 0.45, 0.36, 0.36); viga(p, [x, Y - 1.5, 9.75], [x - s * 1.5, Y + 0.05, Z], 0.24); }
+    tirante(p, -L - 0.9, L + 0.9, Y, Z, { alto: 0.8, ancho: 0.66, tramo: 1.56 }); p.pone('muro', { tono: 1.25 }); for (const s of [-1, 1]) p.caja(s * (L + 0.75) - 0.3, Y - 0.15, Z - 0.46, s * (L + 0.75) + 0.3, Y + 0.95, Z + 0.46, { sin: '' });
+  },
+  ...Object.fromEntries(Object.keys(ALTO).flatMap((k) => [
+    [k, (p) => { papel(p, k, 1, FAJAS[k], 0, LADOS[k]); armazon(p, k, 1, LADOS[k]); cuelga(p, k); }],
+    [`luz_${k}`, (p) => papel(p, k, 1, FAJAS[k], 0.03, LADOS[k])],
+    [`chico_${k}`, chico(k)], [`pago_${k}`, pago(k)],
+  ])),
 };

@@ -144,7 +144,8 @@ function junta(P, i) {
   }
   if (d2 > 25) { P.fase[i] = VA; return; }                                  // lo corrieron de su lugar
   const h = Math.max(0.1, Math.sqrt(Cuentas.cuad(c.x - x) + Cuentas.cuad(c.z - z))); mira2(P, i, P.x[i] + (c.x - x) / h, P.z[i] + (c.z - z) / h); golpea(P, i, c.x, c.z);
-  const mas = provecho(P, b), tope = JUNTA.carga * mas, v = Math.max(0, Math.min(JUNTA.ritmo * ley.rinde(P, b, c) * mas * DT, c.q, tope - P.carga[i])); P.carga[i] += v; if (!c.seca && c.gasta[b]) c.q -= v; if (c.q < 1e-6) c.q = 0; if (c.q <= 0 && c.huerta >= 0) siembra(P, c);
+  // si su ley le saca más a ese campo, también trae más por viaje: con la misma carga y la caminata en el medio, ×1,6 terminaba siendo ×1,3
+  const mas = provecho(P, b), r = ley.rinde(P, b, c), tope = JUNTA.carga * mas * (r > c.rinde ? r / c.rinde : 1), v = Math.max(0, Math.min(JUNTA.ritmo * r * mas * DT, c.q, tope - P.carga[i])); P.carga[i] += v; if (!c.seca && c.gasta[b]) c.q -= v; if (c.q < 1e-6) c.q = 0; if (c.q <= 0 && c.huerta >= 0) siembra(P, c);
   if (P.carga[i] >= tope - 0.01 || c.q <= 0) { if (ley.viaja || c.q <= 0) P.fase[i] = LLEVA; else deja(P, i, b); if (c.q <= 0 && !(c.dicho & (1 << b))) { c.dicho |= 1 << b; P.avisa({ q: 'aviso', bando: b, clase: 'agotado', k: c.k, campo: j, x: c.x, z: c.z }); } }
 }
 /** Se cosechó todo lo de una Huerta: se vuelve a sembrar sola, si hay chatarra. Si no hay, queda seca (avisa una vez) y rinde el rastrojo, sin gastarse, hasta que haya. El campo que no se resiembra (un monte) se lleva a su edificio, al final del paso. */

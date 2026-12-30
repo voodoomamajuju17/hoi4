@@ -80,8 +80,8 @@ export function abre(et) {
 /** Lo que suma a la tropa llegar a esa etapa, contra la primera: 0 si nada. */
 export const fuerzaDe = (et) => SUBE.etapa[et - 1] ?? 0;
 /** Lo mismo en un renglón de botón: lo que hace querer la etapa (cuánto más fuerte queda la tropa, el primer edificio, la primera unidad), y cuántas cosas más. */
-function abreCorto(et) {
-  const v = abre(et), f = fuerzaDe(et), dos = [OBRAS.find((k) => EDI[k].et === et), Object.keys(UNI).find((k) => UNI[k].et === et)].filter(Boolean).map((k) => POR[k].n), L = [...dos, ...v.filter((n) => !dos.includes(n))].slice(0, f ? 1 : 2), mas = v.length - L.length;
+function abreCorto(et, v) {
+  const f = fuerzaDe(et), dos = [EDI, UNI].map((D) => v.find((n) => Object.keys(D).some((k) => D[k].n === n))).filter(Boolean), L = [...dos, ...v.filter((n) => !dos.includes(n))].slice(0, f ? 1 : 2), mas = v.length - L.length;
   return !v.length ? '' : (f ? `Tropa +${pc(f)}. ` : '') + (mas ? `${L.join(', ')} y ${mas} más` : lista(L));
 }
 /** Lo que trae por minuto un obrero que descarga ahí nomás. */
@@ -97,10 +97,10 @@ export function nombre(k, eco, fac) {
   const c = cosaDe(fac, k); if (c?.n) return c.n; if (k === 'etapa') return ETAPAS[Math.min(ETAPAS.length - 1, eco.et + 1)].n; const m = MEJORAS[k]; if (!m) return POR[k]?.n ?? k;
   return m.et.length > 1 ? `${m.n} ${Math.min(m.et.length, eco.mej[k] + 1)}` : m.n;
 }
-/** Lo que da, en una línea que entra en el botón, y lo que lo explica en el cartel. */
-export function da(k, eco, fac) {
+/** Lo que da, en una línea que entra en el botón, y lo que lo explica en el cartel. `abren`: lo que se abre con la etapa que sigue, si no es lo de todas (`abreEn`, en ley.js). */
+export function da(k, eco, fac, abren = abre(eco.et + 1)) {
   const c = cosaDe(fac, k); if (c?.dice) return { hace: c.dice, mas: c.mas ?? '' };
-  if (k === 'etapa') { const v = abre(eco.et + 1); return { hace: abreCorto(eco.et + 1), mas: v.length ? `${fuerzaDe(eco.et + 1) ? `Toda tu tropa pasa a pegar y aguantar ${pc(fuerzaDe(eco.et + 1))} más que al principio. ` : ''}Abre ${lista(v)}. El ${EDI.centro.n} pega más fuerte. Mientras tanto, ese ${EDI.centro.n} no saca obreros.` : '' }; }
+  if (k === 'etapa') { const v = abren; return { hace: abreCorto(eco.et + 1, v), mas: v.length ? `${fuerzaDe(eco.et + 1) ? `Toda tu tropa pasa a pegar y aguantar ${pc(fuerzaDe(eco.et + 1))} más que al principio. ` : ''}Abre ${lista(v)}. El ${EDI.centro.n} pega más fuerte.${c?.mas ?? ` Mientras tanto, ese ${EDI.centro.n} no saca obreros.`}` : '' }; }
   if (k === 'herr') return { hace: `Todos juntan ${pc(HERR)} más`, mas: `Cada obrero junta más rápido y carga más por viaje, también los que salgan después. Conviene desde unos ${conHerr(eco.mej?.herr ?? 0)} obreros: con menos, esa plata rinde más en gente.` };
   if (k === 'armas') return { hace: `Pega y aguanta ${pc(SUBE.armas)} más`, mas: 'Para toda la tropa, también la que ya está en el campo.' };
   if (k === 'serie') return { hace: `Tanque ${pc(1 - SUBE.serie.precio)} más barato`, mas: `Y sale en ${Math.round(UNI.tan.t * SUBE.serie.t)} s en vez de ${UNI.tan.t}. Vale también para los que ya esperan en la cola: vuelve la diferencia.` };

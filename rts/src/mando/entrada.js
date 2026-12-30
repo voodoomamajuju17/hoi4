@@ -225,7 +225,7 @@ export class Entrada {
       const v = s.lista().filter((i) => s.pelea(i)), M = s.montones(v.length ? v : s.ejercito()); if (!M.length) return; const u = this.ultMonton, ya = performance.now(), k = ya - u.t < VUELTA ? M.findIndex((g) => g.includes(u.i)) : -1, c = s.centro(M[(k + 1) % M.length]); this.ultMonton = { i: c.id, t: ya }; return this.va(c.x, c.z);
     }
     if (q === 'varios') { this.sonido?.ui?.('boton'); return this._modo(this.modo === q ? null : q); }
-    if (q === 'escape') { if (this.propio?.aprieta) return void this.propio.olvida(); if (this.modo) return this._modo(null); if (s.n || s.mira >= 0) return s.limpia(); return hud?.menu?.(); }
+    if (q === 'escape') { if (this.propio?.aprieta) return void this.propio.corta(); if (this.modo) return this._modo(null); if (s.n || s.mira >= 0) return s.limpia(); return hud?.menu?.(); }
     if (q === 'pausa') return hud?.pausa?.(); if (q === 'lento') return hud?.velocidad?.(-1); if (q === 'rapido') return hud?.velocidad?.(1); if (q === 'teclas') return hud?.teclas?.();
     if (this.base && this.mio === 0) return this._deBase(q, cola);
   }
@@ -268,7 +268,7 @@ export class Entrada {
   /* los dobles se miden con la hora del evento: con la máquina ahogada, la de atenderlo llega tarde */
   _esDoble(id) { const u = this.ultClic; return this.hora - u.t < DOBLE && u.tipo === this.P.tipo[id] && Math.hypot(this.px - u.x, this.py - u.y) < 10; }
   _bajaDer(e) {
-    if (this.propio?.aprieta) return this.propio.olvida(); if (this.modo) return this._modo(null); if (this.izq) { this.izq = null; this.previa = null; this.marcas.caja(); return; }
+    if (this.propio?.aprieta) return this.propio.corta(); if (this.modo) return this._modo(null); if (this.izq) { this.izq = null; this.previa = null; this.marcas.caja(); return; }
     if (!this.seleccion.n || this.propio?.clic()) return; const s = this.camara.suelo(this.px, this.py); let id = this.bajo(this.px, this.py, 'enemiga');
     if (this.seleccion.edificio >= 0) { if (s) this.reune(s.x, s.z, this.campoEn(s.x, s.z)); return; }
     if (id >= 0 && this.P.bando[id] === this.mio && !F.edif[this.P.tipo[id]]) id = this.edificioEn(this.px, this.py, s);   // la gente propia no tapa a la obra en la que está

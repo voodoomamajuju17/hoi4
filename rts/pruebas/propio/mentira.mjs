@@ -112,6 +112,7 @@ const PRB = {
     aparte(E, i) { return E.P.marca[i] === PAUSA; },                            // las apagadas no son tropa del general
     ordena(E, ids, g) { return g.q === 'mover' ? ids : ids.filter((i) => i % 9 !== 4); },   // y uno de cada nueve no le hace caso
     base(E) { return E.pueblosDe(E.bando) > 1; },
+    guarda(E) { return E.suyo.n % 40 < 10 ? 150 : 0; },                        // a ratos junta para otra cosa
     lugares(E) { const P = E.P; return P.edis[E.bando].filter((e) => P.tipo[e] === T.aldea).map((e) => ({ x: P.x[e], z: P.z[e] })); },
   },
   pesa(P, b, i) { return i < 0 ? (P.eco[b].r.c + P.eco[b].r.h) / 10 : P.tipo[i] === T.obr ? 20 : COMUN.pesa(P, b, i); },

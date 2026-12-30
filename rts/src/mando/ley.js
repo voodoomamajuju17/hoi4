@@ -2,10 +2,10 @@
  * Lo que declara cada facción en su `propio` (qué es cada campo, en src/facciones/index.js), leído para la pantalla, y qué botones le tocan según su ley.
  * Sin `P.conLey` contesta lo de siempre: ni un verbo, y los mismos botones. No importa el DOM: las pruebas de node lo usan igual.
  */
-import { TIPOS, T, F, UNI, EDI, MEJORAS } from '../nucleo/datos.js';
+import { TIPOS, T, F, UNI, EDI, MEJORAS, PUEBLO } from '../nucleo/datos.js';
 import { MOTIVOS, CIRCULO, CIRCULO_DE } from '../nucleo/propio/reglas.js';
 import { FACCIONES } from '../facciones/index.js';
-import { SACA, OBRAS, teclaDe, esMejora } from './fichas.js';
+import { SACA, OBRAS, teclaDe, esMejora, abre, cosaDe } from './fichas.js';
 import { comoSeToma, deADos } from './razones.js';
 
 const NADA = Object.freeze({}), HACE = [...Object.keys(UNI), 'etapa', ...Object.keys(MEJORAS)], LEVANTA = [...OBRAS, ...TIPOS.filter((k) => EDI[k] && k !== 'pueblo' && !OBRAS.includes(k))];
@@ -23,13 +23,15 @@ export function verbos(P, b) {
 const QUIEN = { obreros: (P, i) => P.tipo[i] === T.obr, tropa: (P, i) => !F.edif[P.tipo[i]] && F.arma[P.tipo[i]], todos: (P, i) => !F.edif[P.tipo[i]] };
 /** Cómo se queda ese bando con un pueblo que no es suyo: lo que diga la facción, si su ley los toma de otra manera o no los toma, o lo de todas. */
 export const comoToma = (P, b, p) => suyo(P, b).pueblo?.(P, b, p) || comoSeToma(P.bando[p], P.t, deADos(P, b, p));
+/** Lo que le da por minuto un pueblo a ese bando, según su ley. */
+export const daPueblo = (P, b) => (P.ley?.[b]?.da ?? PUEBLO.da) * 60;
 /** De lo elegido, los que saben hacer eso. */
 export const sirven = (P, V, ids) => { if (!V.quien) return []; const si = QUIEN[V.quien] ?? V.quien; return ids.filter((i) => P.vivo[i] && si(P, i)); };
 /** Los lugares van al cuarto de metro, como los guarda el núcleo: si no, en el borde el fantasma dice una cosa y la orden otra. */
 export const cuarto = (v) => Math.round(v * 4) / 4 || 0;
 /** La orden de un verbo con lo que haya: `ids`, `x`, `z`, `x2`, `z2`, `blanco` y, si se la mantuvo apretada, `largo`. La completa `arma`, si la facción la trae. */
 export function pide(P, b, V, { ids = [], largo = false, blanco = -1, ...lugar } = {}) {
-  const o = { q: 'propio', v: V.v }; if (V.quien) o.ids = sirven(P, V, ids); for (const k in lugar) if (lugar[k] !== undefined) o[k] = cuarto(lugar[k]); if (blanco >= 0) o.blanco = blanco;
+  const o = { q: 'propio', v: V.v }; if (V.k !== undefined) o.k = V.k; if (V.quien) o.ids = sirven(P, V, ids); for (const k in lugar) if (lugar[k] !== undefined) o[k] = cuarto(lugar[k]); if (blanco >= 0) o.blanco = blanco;
   const mas = V.arma?.(P, b, { ...o, largo }); if (mas) Object.assign(o, mas); delete o.largo; return o;
 }
 
@@ -40,5 +42,10 @@ export function sacaDe(P, b, e) {
 }
 /** Los edificios que levantan los obreros de ese bando. */
 export function obrasDe(P, b) { if (!P.conLey || !P.ley[b]) return OBRAS; const L = P.ley[b]; return LEVANTA.filter((k) => { const c = L.cosa(P, b, k); return !!c && !c.verbo; }); }
+/** Lo que se abre al llegar a una etapa, según la ley de ese bando: lo que no tiene no se nombra, y lo que le llega antes o después va en la suya. */
+export function abreEn(P, b, et) {
+  if (!P.conLey || !P.ley[b]) return abre(et); const L = P.ley[b], fac = P.bandos[b]?.fac, v = [...LEVANTA, ...Object.keys(UNI)].filter((k) => { const c = L.cosa(P, b, k); return c && !c.verbo && c.et === et; }).map((k) => cosaDe(fac, k)?.n ?? (EDI[k] ?? UNI[k]).n);
+  for (const k in MEJORAS) if (L.cosa(P, b, k)) MEJORAS[k].et.forEach((e, i) => { if (e === et) v.push((cosaDe(fac, k)?.n ?? MEJORAS[k].n) + (MEJORAS[k].et.length > 1 ? ' ' + (i + 1) : '')); }); return v;
+}
 /** La letra de un botón: la que diga la facción o, si no dice, la de siempre. */
 export const teclaEn = (P, b, k) => suyo(P, b).cosas?.[k]?.tecla ?? teclaDe(k);

@@ -11,7 +11,7 @@ export function pasaPueblos(P) {
   for (let q = 0; q < P.pueblos.length; q++) {
     const p = P.pueblos[q], b = P.bando[p], da = P.mapa.pueblos[q].da;
     if (P.t >= PUEBLO.abre && (b === NADIE || P.conLey)) {
-      const no = P.parado[p] & (b === NADIE ? 6 : 2), a0 = no || b === 0 ? 0 : P.ley[0].toma(P, 0, p), a1 = no || b === 1 ? 0 : P.ley[1].toma(P, 1, p), de = a0 && !a1 ? 0 : a1 && !a0 ? 1 : NADIE, v = a0 || a1;   // con los dos cerca no lo toma nadie; el tapado y el desalojado, tampoco
+      const no = P.parado[p] & (b === NADIE ? 6 : 2), a0 = no || b === 0 ? 0 : P.ley[0].toma(P, 0, p), a1 = no || b === 1 ? 0 : P.ley[1].toma(P, 1, p), de = a0 > 0 && !a1 ? 0 : a1 > 0 && !a0 ? 1 : NADIE, v = de === 1 ? a1 : a0;   // con los dos cerca no lo toma nadie; el tapado y el desalojado, tampoco. Menos de 0: ésa no lo toma, y tampoco lo deja tomar
       if (de === NADIE || de !== P.tomaDe[p]) { P.toma[p] = de === NADIE ? 0 : v; P.tomaDe[p] = de; } else P.toma[p] += v; if (de !== NADIE && P.toma[p] >= 1 - 1e-4) { cambia(P, p, de); continue; }
     }
     if (b !== NADIE && !(P.parado[p] & 3)) { P.entra(b, da, P.ley[b].da); if (P.hp[p] < P.hpMax[p] && P.t - P.golpeT[p] > REPARAR.calma) P.hp[p] = Math.min(P.hpMax[p], P.hp[p] + PUEBLO.arregla); }

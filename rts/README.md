@@ -65,7 +65,7 @@ NODE_PATH=$(npm root -g) node pruebas/clic.cjs        # el clic justo sobre cada
 
 `pantalla.cjs` corre siete partes, y se puede pedir una sola: `--facciones` (elegir entre las diez, cambiar de rival y mirar que no quede nada del anterior), `--partida` (con base, de los primeros obreros al primer tanque, más dos bases enormes para contar dibujos y triángulos), `--arenero`, `--rendimiento`, `--marco` (adentro de un marco cerrado, y con una carga que falla), `--dedos` (jugar tocando, en un teléfono acostado y parado) y `--repetir` (guardar, seguir, copiar, pegar y volver a ver; los casos que alguna vez se rompieron, `pantalla-repetir-casos.cjs`; y una partida de otras dos facciones con las Huertas a medio gastar, `pantalla-repetir-cosecha.cjs`). También `--calidad=baja|media|alta` y `--cruce=NRE-ZAL`, para jugar la partida y el arenero con otras dos: la propia y la rival. Sin placa de video tarda cerca de media hora, y valen los dibujos, los triángulos y las imágenes, no los cuadros por segundo.
 
-Cuánto le gana una facción a otra, de computadora a computadora (el modo con las reglas de cada una está escondido, y todavía no hay ninguna):
+Cuánto le gana una facción a otra, de computadora a computadora (el modo con las reglas de cada una está escondido, en `?propio=1`; por ahora las tienen el Reino Celeste, `NAS`, y el Shogunato, `ZJP`, y lo medido está en `plan/facciones/EQUILIBRIO.md`):
 
 ```
 node tools/cruces.mjs EFE NAS --n 80 --en efe-nas.txt        # 80 partidas, la misma semilla de los dos lados. Se corta y se sigue con la misma línea; con un --n más grande, juega las que faltan

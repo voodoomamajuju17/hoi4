@@ -155,6 +155,9 @@ export function recetasDe(fac) {
   for (const q of ORDENES) for (const t of VOCES) R[`radio_${fac}_${q}_${t}`] = [1, 0.55, (c, o) => radio(c, o, timbre, t, q), 0];
   return R;
 }
+/** Lo que suena con las reglas de cada una (`propio.sonidos`, en su archivo): datos, tocados con las mismas piezas que el resto. `propia_XXX_clave`. Sólo se fabrican con el modo. */
+const PIEZAS = { soplo, nota, golpe: (c, o, t, { f, dur, nivel }) => golpe(c, o, t, f, dur, nivel), chapa: (c, o, t, { partes, roce = 0.004 }) => struckResonator(c.actx, c.bank, c.rng, t, partes, roce).connect(o) };
+export const propiasDe = (fac) => Object.fromEntries(Object.entries(FACCIONES[fac].propio?.sonidos ?? {}).map(([k, s]) => [`propia_${fac}_${k}`, [1, s.dur, (c, o) => { for (const [q, t, d] of s.toca) PIEZAS[q](c, o, T + t, d); }, s.eco ?? 0]]));
 /** La batalla de fondo: lo que no entra en los cupos se oye acá, lejos y junto. Se arma con las muestras ya hechas de los dos que pelean, apagadas por la distancia. */
 const batalla = (facs) => ({ ronda: 7, hace: function* (c, o, d) {
   const lej = biquad(c.actx, 'lowpass', 1500, 0.5), gra = biquad(c.actx, 'lowpass', 520, 0.6), e = eq(c, o, 85, [700, 4]), A = facs[0], B = facs.at(-1); lej.connect(e); gra.connect(e);
@@ -192,19 +195,19 @@ const NECESITA = (facs) => ({ centro: ['explota', 'derrumbe'], r_batalla: [...fa
 /**
  * `alHacer(id, muestras)` avisa cada vez que sale una variante (la lista es siempre la misma y crece). `listo` se cumple cuando no falta nada; `medida` guarda cuánto llevó.
  * El azar de cada variante sale de su nombre: da lo mismo en qué orden se hagan.
- * `facs`: las facciones que se van a oír. `cambia(facs)` las reemplaza en cualquier momento: tira lo de las que se van, fabrica sólo lo que falta y devuelve qué se tiró.
+ * `propias`: además, lo que suena con las reglas de cada una. `facs`: las facciones que se van a oír. `cambia(facs)` las reemplaza en cualquier momento: tira lo de las que se van, fabrica sólo lo que falta y devuelve qué se tiró.
  */
 export class Horno {
-  constructor(rate, alHacer, facs = []) {
-    this.rate = rate; this.alHacer = alHacer; this.hechas = {}; this.medida = { tanda: 0, en: '', total: 0 }; this.secas = []; this.largo = 0; this.apuro = false; this.viejos = []; this.de = {}; this.R = {}; this.van = {}; this.anda = false;
+  constructor(rate, alHacer, facs = [], propias = false) {
+    this.rate = rate; this.propias = propias; this.alHacer = alHacer; this.hechas = {}; this.medida = { tanda: 0, en: '', total: 0 }; this.secas = []; this.largo = 0; this.apuro = false; this.viejos = []; this.de = {}; this.R = {}; this.van = {}; this.anda = false;
     this.cambia(facs);
   }
   cambia(facs) {
     facs = [...new Set(facs)]; if (this.facs?.join() === facs.join()) return []; const antes = this.R; this.facs = facs;
-    this.de = Object.fromEntries(facs.map((f) => [f, this.de[f] ?? recetasDe(f)])); this.R = Object.assign({}, RECETAS, ...Object.values(this.de), facs.length ? { r_batalla: batalla(facs) } : null); this.necesita = NECESITA(facs);
+    this.de = Object.fromEntries(facs.map((f) => [f, this.de[f] ?? { ...recetasDe(f), ...(this.propias ? propiasDe(f) : null) }])); this.R = Object.assign({}, RECETAS, ...Object.values(this.de), facs.length ? { r_batalla: batalla(facs) } : null); this.necesita = NECESITA(facs);
     const fuera = Object.keys(antes).filter((id) => antes[id] !== this.R[id]); for (const id of fuera) { delete this.hechas[id]; delete this.van[id]; } this.secas = this.secas.filter((q) => this.R[q.id] === q.r); this.largo = this.secas.reduce((a, q) => a + q.r[1], 0);
     // la fila de nuevo, sin lo que ya salió o está en el fuego (`van`: cuántas variantes se empezaron de cada una)
-    const F = FILA(facs), n = (id) => (this.R[id].ronda ? 1 : this.R[id][0]); this.fila = []; for (let i = 0; i < 5; i++) for (const id of F) if (i < n(id) && i >= (this.van[id] ?? 0)) this.fila.push([id, i]);
+    const F = FILA(facs), n = (id) => (this.R[id].ronda ? 1 : this.R[id][0]); if (this.propias) F.splice(F.indexOf('edificio'), 0, ...Object.keys(this.R).filter((id) => id.startsWith('propia_'))); this.fila = []; for (let i = 0; i < 5; i++) for (const id of F) if (i < n(id) && i >= (this.van[id] ?? 0)) this.fila.push([id, i]);
     if (!this.anda && this.fila.length) this.listo = this._trabaja(); return fuera;
   }
   /** Adelanta una que hace falta ya. */

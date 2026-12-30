@@ -12,10 +12,10 @@ R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMap
 const VISTA = { giro: 0.62, alza: 0.5, torre: -0.95 };
 const motor = { escena: E, camara: C, nivel: 'alta', opciones: { aniso: 8 } }, llano = { alto: () => 0, medio: 315, n: 210, paso: [] }; let M = null, puesto = null;
 
-window.trae = async (fac) => { M = await ModelosEdi.traer([fac], null); return Object.keys(M.prestados); };
-/** Pone uno, terminado y trabajando, que es como tiene las luces prendidas. */
+window.trae = async (fac, propias = false) => { M = await ModelosEdi.traer([fac], null, { propias }); return Object.keys(M.prestados); };
+/** Pone uno, terminado y trabajando, que es como tiene las luces prendidas. El que no es un tipo, sino otro dibujo de uno (`propio.modelos`), va en el lugar del Arsenal. */
 window.pone = (fac, tipo, v = {}) => {
-  const V = { ...VISTA, ...v }, t = TIPOS.indexOf(tipo), P = { bandos: [{ fac }, { fac }], tope: 1, vivo: [1], tipo: [t], bando: [0], obra: [1], x: [0], z: [0], hp: [1], hpMax: [1], torre: [V.torre], ptorre: [V.torre], gen: [1], cola: [[1]], edis: [[0], [], []] }; puesto?.suelta(); C.position.set(0, 60, -200); C.lookAt(0, 0, 0); puesto = new Edificios(motor, M, P, llano); for (let i = 0; i < 40; i++) puesto.actualiza(1, 0.1, C); return M.m[`${fac}_${tipo}`].alto;
+  const V = { ...VISTA, ...v }, n = TIPOS.indexOf(tipo), t = n < 0 ? TIPOS.indexOf('arsenal') : n, P = { bandos: [{ fac }, { fac }], tope: 1, vivo: [1], tipo: [t], bando: [0], obra: [1], x: [0], z: [0], hp: [1], hpMax: [1], torre: [V.torre], ptorre: [V.torre], gen: [1], cola: [[1]], edis: [[0], [], []] }; puesto?.suelta(); C.position.set(0, 60, -200); C.lookAt(0, 0, 0); puesto = new Edificios(motor, M, P, llano); if (n < 0) puesto.otro[0].arsenal = `${fac}_${tipo}`; for (let i = 0; i < 40; i++) puesto.actualiza(1, 0.1, C); return M.m[`${fac}_${tipo}`].alto;
 };
 /** Saca la foto de w × h, encuadrada por lo que se ve: un mástil o una antena no achican al edificio, lo que asoma del cuadro se corta. `lleno`: cuánto del cuadro ocupa. `acerca` y `baja`: ya encuadrado, cuántas veces más cerca y qué parte del alto más abajo, para mostrar lo que lo distingue. */
 window.saca = (w, h, { giro = VISTA.giro, alza = VISTA.alza, lleno = 0.97, poco = 0.035, acerca = 1, baja = 0 } = {}) => {

@@ -6,7 +6,7 @@
  *   p.marca(x, z, r, { color })                      cuatro arcos en el suelo: «esto se toca»
  *   p.reloj(i, hasta, { color, parte })              cuántos segundos faltan, arriba de una unidad o de un edificio; `parte`, de 0 a 1, le suma la barra
  *   p.numero(x, z, n, { color, alto, de })           un número suelto, a `alto` metros del suelo; con `de`, «3/5»
- *   p.cartel(x, z, 'XII', { color, alto })           lo mismo con letras: un nombre corto, hasta doce
+ *   p.cartel(x, z, 'XII', { color, alto, talla })    lo mismo con letras: un nombre corto, hasta doce. `talla`: cuántas veces más grande
  *   p.abanico(x, z, giro, medio, r, { color, raya }) un pedazo de círculo con sus dos lados: para dónde mira, y `medio` a cada lado (en radianes, como `P.giro`)
  *   p.precio(clave, { x, z, texto, $, o, no })       un cartelito que se toca y manda la orden propia `o`, que es { v, … }: el que lo dibuja es la pantalla (mando/propio.js)
  *
@@ -53,9 +53,9 @@ export class Piezas {
     const v = Math.ceil(falta); this.m._cartel(x, y, z, v, String(v).length, 0, 0, color(c), 1, NUMERO, parte != null ? 20 : 12);
   }
   /** Letras de un tamaño parejo en la pantalla, que ningún edificio tapa. Cada texto se dibuja una vez y se guarda. */
-  cartel(x, z, texto, { color: c = 'claro', alto = 2 } = {}) {
+  cartel(x, z, texto, { color: c = 'claro', alto = 2, talla = 1 } = {}) {
     const v = color(c), t = String(texto).slice(0, 12), k = `${t}|${v}`; let L = this.letras.get(k); if (!L) this.letras.set(k, (L = { ...escribe(t, v), hechos: [], n: 0 }));
-    const s = (L.hechos[L.n++] ??= this._letra(L)), cam = this.m.motor.camara, h = (2 * (LETRA + 10) * Math.tan((cam.fov * Math.PI) / 360)) / 1080; s.visible = true; s.position.set(x, this.mapa.alto(x, z) + alto, z); s.scale.set(h * L.ancho, h, 1);
+    const s = (L.hechos[L.n++] ??= this._letra(L)), cam = this.m.motor.camara, h = (2 * (LETRA + 10) * talla * Math.tan((cam.fov * Math.PI) / 360)) / 1080; s.visible = true; s.position.set(x, this.mapa.alto(x, z) + alto, z); s.scale.set(h * L.ancho, h, 1);
   }
   _letra(L) { const s = new THREE.Sprite(L.tinta); s.center.set(0.5, 0); s.renderOrder = 91; s.name = 'propio-cartel'; this.m.motor.escena.add(s); return s; }
   suelta() { for (const L of this.letras.values()) { for (const s of L.hechos) this.m.motor.escena.remove(s); L.tinta.map.dispose(); L.tinta.dispose(); } this.letras.clear(); }
@@ -71,14 +71,18 @@ function escribe(t, c) {
 
 /** De acá salen las de cada facción. Se arma una por bando que la juega, la maneje quien la maneje: lo que el otro tiene que ver sale de la suya. Mira `P` y no escribe nunca. */
 export class Vista {
-  /** `b`: de qué bando es · `yo`: el que mira (-1, nadie) · `piezas`: lo de arriba · `modelos`: los de los edificios. */
+  /** `b`: de qué bando es · `yo`: el que mira (-1, nadie) · `piezas`: lo de arriba · `modelos`: los de los edificios · `edificios`: los dibujados, con `guia` para sus espejos y sus cargas, y `pieza` y `otro` para lo que les agrega o les cambia · `unidades`: ídem, con `baja` para los que se van con el arma baja · `sonido`. La que quiera menos sol en el campo deja en `nubla` cuánto, de 0 a 1; y la que ya señala a su manera a los que dejó mudos o quietos, en `senala` cuáles, y ésos no llevan el aro gris de todas. */
   constructor(d) { Object.assign(this, d); }
   /** En cada cuadro. `dt`: segundos de partida, cero en pausa. */
   actualiza(_alfa, _dt, _camara) {}
+  /** En cada cuadro, antes que lo anterior: las piezas suyas que van en el dibujo de los edificios, con `this.edificios.pieza(…)` (vista/edificios.js). Los modelos salen de PROPIOS, en tools/edificios/xxx.mjs. */
+  solidos(_alfa, _dt) {}
   /** Cada evento del núcleo, antes de que se borre. */
   evento(_e) {}
   /** La orden que se está apuntando y por qué no se puede ('' si se puede). Con null, se soltó. La que devuelve `true` ya pintó todo: el fantasma de fábrica no va. */
   fantasma(_o, _no) {}
+  /** El edificio que el que juega está por ubicar: `{ tipo, x, z, no }`. Sólo en la suya. */
+  obra(_o) {}
   /** Lo suyo en el radar, quince veces por segundo. `r.linea([[x, z], …], { color, raya })` y `r.punto(x, z, { color, r })`, en metros del campo (mando/radar.js). */
   radar(_r) {}
   suelta() {}

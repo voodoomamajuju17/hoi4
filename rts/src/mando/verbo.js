@@ -3,6 +3,7 @@
  * Tres formas: `ya` sale al apretar · `punto` se apunta y sale con un clic · `linea` se aprieta, se arrastra y sale al soltar, en una sola orden.
  * Mientras se apunta, el fantasma, el cursor tachado y el motivo salen de `P.puede` con la misma orden que después se manda: no hay una cuenta para mirar y otra para hacer.
  * Esc, el clic derecho o apretar de nuevo lo mismo lo sueltan. Con Mayús queda en la mano para otro.
+ * El que además se puede mantener apretado: si se apunta, queda en la mano al apretar y lo otro sale si se llena el anillo; si es `ya`, no se sabe cuál de los dos es hasta que lo sueltan.
  */
 import { CURSOR } from './cursores.js';
 import { frasea } from './razones.js';
@@ -18,9 +19,11 @@ export class Verbos {
 
   /** Qué hace una letra. undefined: nada de acá, vale lo de siempre. */
   tecla(w, mayus) { if (w === 'y') return 'grupo'; const l = w.toUpperCase(), de = (t) => this.L.find((V) => V.tecla === t); return ((mayus && de(`Mayús+${l}`)) || de(l))?.q; }
-  /** La tecla o el botón. El que además se puede mantener apretado espera a que lo suelten o a que se llene el anillo. */
-  toca(q) { const V = this.L.find((v) => v.q === q); if (!V) return this.e.sonido?.ui?.('error'); if (V.mantiene) this.aprieta = { V, f: 0 }; else this._da(V); }
-  alza() { const a = this.aprieta; this.aprieta = null; if (a) this._da(a.V); }
+  /** La tecla o el botón. El que se apunta no espera a que lo suelten: el clic puede venir antes. */
+  toca(q) { const V = this.L.find((v) => v.q === q); if (!V) return this.e.sonido?.ui?.('error'); if (V.mantiene) this.aprieta = { V, f: 0 }; if (!V.mantiene || V.forma !== 'ya') this._da(V); }
+  alza() { const a = this.aprieta; this.aprieta = null; if (a?.V.forma === 'ya') this._da(a.V); }
+  /** Esc o el clic derecho con algo apretado: ni lo uno ni lo otro. */
+  corta() { const { V } = this.aprieta; this.olvida(); if (V.forma !== 'ya') this.e._modo(null); }
   /** Soltaron una letra: sólo cuenta la del que se está apretando. En un teclado sin letras latinas vale el lugar. */
   suelta(ev) { const l = this.aprieta?.V.tecla.at(-1); if (l && (ev.key.toUpperCase() === l || ev.code === `Key${l}`)) this.alza(); }
   _da(V) {
@@ -61,7 +64,7 @@ export class Verbos {
 
   /* ---------- el mouse */
   baja(ev) {
-    const e = this.e, P = this.P; if (!this.sirve()) return e._modo(null); const o = this._apunta(); if (!o) return;   // cayó el último en este mismo momento: no hay a quién mandar ni nada que explicar
+    this.aprieta = null; const e = this.e, P = this.P; if (!this.sirve()) return e._modo(null); const o = this._apunta(); if (!o) return;   // cayó el último en este mismo momento: no hay a quién mandar ni nada que explicar
     if (this.V.forma === 'linea') { const no = P.puede(this.b, o); if (no === 'circulo' || DE_ENTRADA.has(no)) return e._no(no, this._d()); this.traza = { x: cuarto(o.x), z: cuarto(o.z), boton: ev.button }; return this.fantasma(); }
     if (this.manda(this.V, o) === true && !ev.shiftKey) e._modo(null);
   }
@@ -96,7 +99,7 @@ export class Verbos {
   /** `quieta`: hay una ventana abierta (la ayuda, el menú). Lo que estaba a medias se suelta, y no se apunta a nada; el verbo queda en la mano. */
   actualiza(dt, quieta) {
     this.pasa = null; if (quieta) { this.olvida(); return void (this.V && this._borra()); } const a = this.aprieta;
-    if (a && (a.f += dt / a.V.mantiene) >= 1) { this.aprieta = null; this.e._modo(null); if (this.sirve(a.V)) this.manda(a.V, this._pide(a.V, { largo: true })); else this._nadie(a.V); } if (this.V) this.fantasma();
+    if (a && (a.f += dt / a.V.mantiene) >= 1) { this.aprieta = null; if (a.V.forma === 'ya') this.e._modo(null); if (!this.sirve(a.V)) this._nadie(a.V); else if (this.manda(a.V, this._pide(a.V, { largo: true })) === true) this.e._modo(null); } if (this.V) this.fantasma();
   }
   get cursor() { return this.no ? CURSOR.nada : this.V?.tipo ? CURSOR.obra : CURSOR.bandera; }
   /** Por qué ese botón está apagado, sin contar el lugar: { no, en, datos }. Se pregunta por el medio de lo que se está mirando. */

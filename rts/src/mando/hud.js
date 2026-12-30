@@ -20,12 +20,12 @@
  * Opcional: hud.msNucleo = ms por paso, y sale en el texto de la prueba.
  */
 import { icono, recurso, ESCUDO } from './iconos.js';
-import { TIPOS, F, OBREROS, CAJA, JUNTA } from '../nucleo/datos.js';
+import { TIPOS, F, UNI, OBREROS, CAJA, JUNTA } from '../nucleo/datos.js';
 import { frase } from '../vista/son/frases.js';
-import { FICHA, BANDO, NIVELES, POR, reparto, TAMANOS, RECURSO, PUEBLO, ETAPAS, EDI, TECHO, CENTROS, TRUEQUE, mmss, num, lista, letras, plu, abre, fichaDe, nombre, tipoDe, quienHabla, conApodo, fuerzaDe, MEJORAS } from './fichas.js';
+import { FICHA, BANDO, NIVELES, POR, reparto, TAMANOS, RECURSO, PUEBLO, ETAPAS, EDI, TECHO, CENTROS, TRUEQUE, mmss, num, lista, letras, plu, fichaDe, nombre, tipoDe, quienHabla, conApodo, fuerzaDe, MEJORAS } from './fichas.js';
 import { dominio, textoDominio, puebloDe, cualEs, parados, hayCampo, masCampo, paraJuntar, sinObreros, cuantosObreros, refugio, enCalma, alTope, noAlcanza, flojos, dura, minutos, perdiste, abrenEn, montos, desarma, porSerie, pc, CAMPO, DOMINIO } from './razones.js';
 import { Propio, opcion } from './propio.js';
-import { comoToma } from './ley.js';
+import { comoToma, suyo, abreEn, daPueblo, sacaDe } from './ley.js';
 import { Panel, retrato, figura, pon } from './panel.js';
 import { Guia } from './guia.js';
 import { Consejos } from './consejos.js';
@@ -166,7 +166,7 @@ export class Hud {
     if (c === 'pueblosabren') {                                              // vale para todos los vacíos a la vez: titilan en el radar y arriba, y el clic lleva al más cercano
       const b = m.bases[this.yo], v = P.pueblos.filter((i) => P.bando[i] === 2).sort((i, j) => Math.hypot(P.x[i] - b.x, P.z[i] - b.z) - Math.hypot(P.x[j] - b.x, P.z[j] - b.z)); if (!v.length) return; for (const i of v) this.radar?.destello(P.x[i], P.z[i], TONO.claro, 6);
       const a = this.$('.pueblos'); a.classList.remove('late'); void a.offsetWidth; a.classList.add('late'); this.sonido?.ui?.('reunion');
-      return this.aviso(c, `Se abrieron los pueblos: ${this.sel.ejercito().some((i) => this.sel.pelea(i)) ? `mandá uno a ${puebloDe(P, m, v[0], true)} y de a dos a los del medio`.replace(' a el ', ' al ') : `con un ${POR.fus.n.toLowerCase()} al lado alcanza, y dos en los del medio`}`, P.x[v[0]], P.z[v[0]]);
+      return this.aviso(c, suyo(P, this.yo).pueblo ? `Se abrieron los pueblos. ${comoToma(P, this.yo, v[0])}` : `Se abrieron los pueblos: ${this.sel.ejercito().some((i) => this.sel.pelea(i)) ? `mandá uno a ${puebloDe(P, m, v[0], true)} y de a dos a los del medio`.replace(' a el ', ' al ') : `con un ${POR.fus.n.toLowerCase()} al lado alcanza, y dos en los del medio`}`, P.x[v[0]], P.z[v[0]]);
     }
     if (c === 'sintrabajo') { const n = Math.max(1, this.sel.libres().length); return this.aviso(c, parados(n, masCampo(P, this.yo)), e.x, e.z, () => this.entrada?.accion('obrero', false)); }
     if (c === 'dominio') return this.aviso(c, e.corta ? (e.de === this.yo ? 'Perdiste un pueblo: se cortó tu cuenta' : `Se les cortó la cuenta de los ${letras(P.pueblos.length)} pueblos`) : e.de === this.yo ? `Con los ${letras(P.pueblos.length)} pueblos, faltan ${mmss(e.falta)} para ganar: cuidalos` : `${El(this.fac[e.de])} tiene los ${letras(P.pueblos.length)} pueblos. Faltan ${mmss(e.falta)}: recuperá uno`, e.x, e.z, null, e.corta ? (e.de === this.yo ? 'ambar' : 'bien') : e.de === this.yo ? 'bien' : 'mal');
@@ -175,9 +175,10 @@ export class Hud {
   _deBase(e) {
     const P = this.P, yo = this.yo, mia = e.bando === yo, El_ = El(this.fac[1 - yo]);
     if (e.q === 'levantado' && mia) { const f = this._de(typeof e.tipo === 'string' ? TIPOS.indexOf(e.tipo) : e.tipo, yo); this.aviso('levantado', `${f.n}: ${f.f ? 'lista' : 'listo'}`, e.x, e.z, () => { this.camara.va(e.x, e.z); if (this.sel.propia(e.id)) this.sel.pon([e.id]); }); }
-    else if (e.q === 'etapa') { if (mia) { this.aviso('etapa', `Llegaste a ${ETAPAS[e.et].n}${fuerzaDe(e.et) ? `: tu tropa pega y aguanta ${pc(fuerzaDe(e.et))} más que al principio` : ''}. Se abre: ${lista(abre(e.et))}`); const c = this.$('.etapa'); c.classList.remove('late'); void c.offsetWidth; c.classList.add('late'); } else this.aviso('etapaajena', `${El_} pasó a ${ETAPAS[e.et].n}`); }
+    else if (e.q === 'etapa') { if (mia) { this.aviso('etapa', `Llegaste a ${ETAPAS[e.et].n}${fuerzaDe(e.et) ? `: tu tropa pega y aguanta ${pc(fuerzaDe(e.et))} más que al principio` : ''}. Se abre: ${lista(abreEn(this.P, e.bando, e.et))}`); const c = this.$('.etapa'); c.classList.remove('late'); void c.offsetWidth; c.classList.add('late'); } else this.aviso('etapaajena', `${El_} pasó a ${ETAPAS[e.et].n}`); }
     else if (e.q === 'siembra' && mia) { if (!this.sembro) { this.sembro = true; this.aviso('siembra', `Se sembró de nuevo una ${EDI.huerta.n}: costó ${JUNTA.resiembra} de chatarra`, e.x, e.z); } }   // se dice la primera vez: después pasa a cada rato y lo que costó está en la chatarra
     else if (e.q === 'sale' && !mia && e.tipo === 'bes') { const x = P.x[e.id], z = P.z[e.id]; this.radar?.destello(x, z, TONO.naranja, 6); this.aviso('bestia', `${El_} sacó una ${POR.bes.n}${POR.bes.pierde ? `. Le teme a ${POR.bes.pierde}` : ''}`, x, z); }
+    else if (e.q === 'sale' && mia) this.propio?.habla(`sale_${e.tipo}`);
     else if (e.q === 'mejora' && mia && e.k === 'serie' && porSerie(P, yo)) { const s = porSerie(P, yo), f = P.edis[yo].find((i) => P.cola[i]?.some((q) => q.k === 'tan')); this.aviso('serie', `${MEJORAS.serie.n}: por ${s.n === 1 ? `el ${POR.tan.n.toLowerCase()}` : `los ${s.n} ${POR.tan.pl.toLowerCase()}`} en espera vuelven ${montos(s.$)}`, P.x[f], P.z[f], () => { this.camara.va(P.x[f], P.z[f]); if (this.sel.propia(f)) this.sel.pon([f]); }); }   // los que esperaban pasan a costar y tardar menos, y la diferencia vuelve: si no se dice, la caja sube sola
     else if (e.q === 'mejora' && mia) this.aviso('mejora', `Mejora lista: ${nombre(e.k, { mej: { [e.k]: e.nivel - 1 } })}`);
     else if (e.q === 'pueblo') { const n = puebloDe(P, this.mapa, e.id, true); if (e.bando > 1) this.aviso('pueblo', `${n[0].toUpperCase()}${n.slice(1)} quedó de nadie`, e.x, e.z, null, 'ambar'); else if (mia) this.aviso('pueblo', `Tomaste ${n}`, e.x, e.z); else if (e.antes === yo) { this.radar?.destello(e.x, e.z); this.aviso('pueblo', `${El_} te sacó ${n}`, e.x, e.z, null, 'mal'); } else this.aviso('pueblo', `${El_} tomó ${n}`, e.x, e.z, null, 'ambar'); }
@@ -201,7 +202,7 @@ export class Hud {
 
   /** Respuesta escrita de la tropa: habla el tipo que más hay. */
   dice(q, ids) {
-    if (!ids?.length || !this.P) return; const [t, v] = [...this.sel.porTipo(ids)].sort((a, b) => b[1].length - a[1].length)[0], fac = this.fac[this.P.bando[v[0]]], f = FICHA[t], w = frase(fac, q, f.clave); if (!w) return;
+    if (!ids?.length || !this.P) return; const [t, v] = [...this.sel.porTipo(ids)].sort((a, b) => b[1].length - a[1].length)[0], fac = this.fac[this.P.bando[v[0]]], f = FICHA[t], w = frase(fac, q, f.clave, this.P.conLey); if (!w) return;
     const e = this.$('.dice'); e.innerHTML = `<b>${quienHabla(fac, f.clave)}</b> ${w}`; e.style.setProperty('--dura', Math.max(2.6, 1 + w.length * 0.065).toFixed(1) + 's'); e.classList.remove('va'); void e.offsetWidth; e.classList.add('va');
   }
   /** Lo que espera un clic en el campo (A, M, un punto de reunión, un edificio por ubicar), o null. */
@@ -245,7 +246,7 @@ export class Hud {
     const P = this.P, k = uno >= 0 ? 'u' + uno : campo >= 0 ? 'c' + campo : ''; if (k !== this.apoyo) { this.apoyo = k; this.tApoyo = 0; } if (!k || (this.tApoyo += dt) < 0.4) return this.rotulo(null); let t = null; const obr = this.sel.obreros().length > 0;
     if (campo >= 0) t = this._delCampo(campo, obr);
     else if (this.yo >= 0 && P.bando[uno] === 1 - this.yo && this.sel.edificio < 0 && this.sel.n) t = noAlcanza(P, this.sel.ids, uno) || flojos(P, this.sel.ids, uno) || null;
-    else if (TIPOS[P.tipo[uno]] === 'pueblo') { const da = this.mapa.pueblos[P.pueblos.indexOf(uno)]?.da; t = `${puebloDe(P, this.mapa, uno)}: da ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto. ${P.bando[uno] === 0 ? 'Es tuyo.' : comoToma(P, 0, uno) + '.'}`; }
+    else if (TIPOS[P.tipo[uno]] === 'pueblo') { const da = this.mapa.pueblos[P.pueblos.indexOf(uno)]?.da; t = `${puebloDe(P, this.mapa, uno)}: da ${num(daPueblo(P, Math.max(0, this.yo)))} de ${RECURSO[da]} por minuto. ${P.bando[uno] === 0 ? 'Es tuyo.' : comoToma(P, 0, uno) + '.'}`; }
     else if (F.edif[P.tipo[uno]] && P.bando[uno] === 0 && obr && (P.obra[uno] < 1 || P.hp[uno] < P.hpMax[uno] - 0.5)) t = `${di('Clic derecho', 'Tocalo')}: ${P.obra[uno] < 1 ? 'levantar' : `reparar${enCalma(P, uno) ? `. Se puede en ${enCalma(P, uno)} s, si no le pegan` : ''}`}`;
     this.rotulo(t, px, py, uno >= 0 && this.yo >= 0 && P.bando[uno] === 1 - this.yo && this.sel.n > 0 ? 'ojo' : false);
   }
@@ -351,7 +352,7 @@ export class Hud {
     const n = this.sel.libres().length, l = this.$('.libres'); pon(l.querySelector('b'), 't', String(n)); l.classList.toggle('hay', n > 0); l.setAttribute('aria-label', plu(n, 'obrero sin trabajo', 'obreros sin trabajo'));
     const e = this.$('.etapa'); pon(e.querySelector('small'), 't', `Etapa ${eco.et}`); pon(e.querySelector('b'), 't', ETAPAS[eco.et].n); let f = 0; for (const i of P.edis[b]) { const c = P.cola[i]?.[0]; if (c?.k === 'etapa') f = c.t / (c.T || 1); } pon(e.querySelector('i'), 'width', (f * 100).toFixed(1) + '%');
     const h = this.sel.n ? (this.sel.edificio >= 0 ? 'edificio' : this.sel.soloObreros ? 'obreros' : 'tropa') : 'nada'; if (h !== this.quienes || this.conDedos !== conDedos()) this._botonera(h); this._aprieta();
-    if (h === 'edificio') { const i = this.sel.edificio, t = P.tipo[i], saca = P.obra[i] >= 1 && FICHA.some((f) => f.de === TIPOS[t]), cola = this.sel.edificios.some((x) => P.cola[x]?.length); for (const [q_, si] of [['mover', saca], ['quitar', cola], ['demoler', TIPOS[t] !== 'pueblo']]) { const o = this.$(`.ordenes [data-q=${q_}]`), v = String(!si); if (o && o.getAttribute('aria-disabled') !== v) o.setAttribute('aria-disabled', v); }
+    if (h === 'edificio') { const i = this.sel.edificio, t = P.tipo[i], saca = P.obra[i] >= 1 && (P.conLey ? sacaDe(P, b, i).some((k) => UNI[k]) : FICHA.some((f) => f.de === TIPOS[t])), cola = this.sel.edificios.some((x) => P.cola[x]?.length); for (const [q_, si] of [['mover', saca], ['quitar', cola], ['demoler', TIPOS[t] !== 'pueblo']]) { const o = this.$(`.ordenes [data-q=${q_}]`), v = String(!si); if (o && o.getAttribute('aria-disabled') !== v) o.setAttribute('aria-disabled', v); }
       const o = this.$('.ordenes [data-q=demoler]'), obra = P.obra[i] < 1; if (o) { pon(o.querySelector('span'), 't', obra ? 'Desarmar' : ORDEN.demoler[0]); const g = `t:${obra ? desarma(P, i).largo : ORDEN.demoler[2]}`; if (o.dataset.globo !== g) o.dataset.globo = g; } }
   }
   _botonera(h) {
@@ -383,8 +384,8 @@ export class Hud {
     if (que === 'gente') return `<h3>Gente ${eco.pob} de ${eco.cupo}</h3><p>${eco.cupo >= eco.techo ? 'Es el tope' : `Cada ${EDI.vivienda.n} suma ${EDI.vivienda.pob} y cada ${EDI.centro.n} ${EDI.centro.pob}, hasta ${eco.techo}`}.${eco.techo < TECHO ? ` Con ${letras(CENTROS.tope)} ${POR.centro.pl} el tope sube a ${TECHO}.` : ''}</p>`;
     if (que === 'grupo') return `<p><b>Grupo ${v}</b>. Clic, o la tecla <kbd>${v}</kbd>: elegirlo. Dos veces: ir hasta ahí.</p><p>Con Mayús: sumarle lo elegido.</p>`;
     if (que === 'libres') return `<p>${this.sel.libres().length ? 'Están sin trabajo. Clic: el próximo. Con Mayús, todos juntos.' : `${sinObreros(P, b) || 'Todos tus obreros están trabajando'}.`} <kbd>O</kbd></p>`;
-    if (que === 'etapa') { const otra = P.eco[1 - b].et, v2 = abre(eco.et + 1); return `<h3>${ETAPAS[eco.et].n}</h3><p>${eco.et < ETAPAS.length - 1 ? `Sigue ${ETAPAS[eco.et + 1].n}, y abre ${lista(v2)}.${fuerzaDe(eco.et + 1) ? ` Tu tropa pasa a pegar y aguantar ${pc(fuerzaDe(eco.et + 1))} más que al principio.` : ''} Se pasa en el ${EDI.centro.n}.` : `Es la última etapa${fuerzaDe(eco.et) ? `: tu tropa pega y aguanta ${pc(fuerzaDe(eco.et))} más que al principio` : ''}.`}</p><p>${BANDO[this.fac[1 - b]].n}: ${ETAPAS[otra].n}.</p>`; }
-    if (que === 'pueblo') { const m = this.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : de === b ? 'Es tuyo' : `Es ${deEl(this.fac[de])}`}. Da ${num(PUEBLO.da * 60)} de ${RECURSO[m.da]} por minuto.</p><p>${de === b ? '' : comoToma(P, b, P.pueblos[+v]) + '. '}Desde los ${mmss(DOMINIO.desde)}, el que aguanta los ${letras(this.P.pueblos.length)} ${mmss(DOMINIO.aguante)} seguidos gana.</p>`; }
+    if (que === 'etapa') { const otra = P.eco[1 - b].et, v2 = abreEn(P, b, eco.et + 1); return `<h3>${ETAPAS[eco.et].n}</h3><p>${eco.et < ETAPAS.length - 1 ? `Sigue ${ETAPAS[eco.et + 1].n}, y abre ${lista(v2)}.${fuerzaDe(eco.et + 1) ? ` Tu tropa pasa a pegar y aguantar ${pc(fuerzaDe(eco.et + 1))} más que al principio.` : ''} Se pasa en el ${EDI.centro.n}.` : `Es la última etapa${fuerzaDe(eco.et) ? `: tu tropa pega y aguanta ${pc(fuerzaDe(eco.et))} más que al principio` : ''}.`}</p><p>${BANDO[this.fac[1 - b]].n}: ${ETAPAS[otra].n}.</p>`; }
+    if (que === 'pueblo') { const m = this.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : de === b ? 'Es tuyo' : `Es ${deEl(this.fac[de])}`}. Da ${num(daPueblo(P, b))} de ${RECURSO[m.da]} por minuto.</p><p>${de === b ? '' : comoToma(P, b, P.pueblos[+v]) + '. '}Desde los ${mmss(DOMINIO.desde)}, el que aguanta los ${letras(this.P.pueblos.length)} ${mmss(DOMINIO.aguante)} seguidos gana.</p>`; }
     if (que === 'trueque') return `<p>Das <b>${TRUEQUE.da}</b> de ${RECURSO[v[0]]} y recibís <b>${TRUEQUE.recibe}</b> de ${RECURSO[v[1]]}.${eco.r[v[0]] < TRUEQUE.da ? ` <span class="mal">No te alcanza.</span>` : ' Con Mayús, cinco veces.'}</p>`; return '';
   }
 
@@ -399,7 +400,7 @@ export class Hud {
     const bien = gana === 0; v.dataset.gana = mirar ? 'no' : bien ? 'si' : gana === 1 ? 'mal' : 'no'; v.querySelector('h1').textContent = mirar ? (gana == null || gana < 0 ? 'Empate' : `Ganó ${BANDO[this.fac[gana]].el}`) : bien ? 'Victoria' : gana === 1 ? 'Derrota' : 'Empate';
     const [yo, el_] = this.empezo.map(suma), qy = suma(q[0]), qe = suma(q[1]); v.querySelector('.res').textContent = mirar ? `Duró ${dura}.` : bien ? (qy > yo * 0.8 ? `En ${dura} y casi sin despeinarte.` : qy > yo * 0.25 ? `Costó, pero la Estepa es tuya. ${dura}.` : `Por un pelo. ${dura}.`) : gana === 1 ? (qe < el_ * 0.3 ? `Se la hiciste difícil hasta el final. ${dura}.` : `Duró ${dura}. Probá avanzar con ${di('A', '«Avanzar»')} y no mandar a la gente de a poco.`) : `Nadie quedó en pie. ${dura}.`;
     v.querySelector('table').innerHTML = `<thead><tr><th></th>${[0, 1].map((b) => `<th>${ESCUDO[this.fac[b]]}${BANDO[this.fac[b]].n}</th>`).join('')}</tr></thead><tbody>${FICHA.map((f, t) => (this.empezo[0][t] + this.empezo[1][t] ? `<tr><th>${f.pl}</th>${[0, 1].map((b) => `<td><b>${q[b][t]}</b> de ${this.empezo[b][t]}</td>`).join('')}</tr>` : '')).join('')}<tr class="tot"><th>En pie</th><td><b>${qy}</b> de ${yo}</td><td><b>${qe}</b> de ${el_}</td></tr></tbody>`;
-    v.querySelector('.lema').textContent = mirar || (gana !== 0 && gana !== 1) ? '' : frase(this.fac[0], bien ? 'victoria' : 'derrota');
+    v.querySelector('.lema').textContent = mirar || (gana !== 0 && gana !== 1) ? '' : frase(this.fac[0], bien ? 'victoria' : 'derrota', null, P.conLey);
     let m = null; for (const x of this.matadores.values()) if ((mirar || x.bando === 0) && (!m || x.n > m.n)) m = x; v.querySelector('.brava').textContent = m ? `La unidad más brava, con ${plu(m.n, 'baja', 'bajas')}: ${conApodo(this.fac[m.bando], FICHA[m.tipo].clave)}.` : '';
     this._ventana('final'); this.sonido?.ui?.(mirar || bien ? 'gana' : 'pierde');
   }
@@ -410,7 +411,7 @@ export class Hud {
   }
   _finalBase(dejo) {
     this.termino = true; const P = this.P, gana = P.fin?.gana, v = this.$('[data-v=final]'), bien = !dejo && gana === 0, mal = !dejo && gana === 1, h = v.querySelector('.fin'), x = (c) => h.querySelector(c); v.dataset.gana = bien ? 'si' : mal ? 'mal' : 'no';
-    x('h1').textContent = bien ? 'Victoria' : mal ? 'Derrota' : dejo ? 'Hasta acá' : 'Empate'; x('.lema').textContent = bien || mal ? frase(this.fac[0], bien ? 'victoria' : 'derrota') : ''; x('.res').textContent = [porque(P, this.fac, dejo, dejo ? P.t : this.tFin ?? P.t), consejo(P)].filter(Boolean).join(' ');
+    x('h1').textContent = bien ? 'Victoria' : mal ? 'Derrota' : dejo ? 'Hasta acá' : 'Empate'; x('.lema').textContent = bien || mal ? frase(this.fac[0], bien ? 'victoria' : 'derrota', null, P.conLey) : ''; x('.res').textContent = [porque(P, this.fac, dejo, dejo ? P.t : this.tFin ?? P.t), consejo(P)].filter(Boolean).join(' ');
     x('.cuentas').innerHTML = armaFinal(P, this.fac, dejo, this.hitos); atiende(x('.cuentas'), P, this.fac); this.rotulo(null); this._globo(null); this.$('.dominio').hidden = true; this._ventana('final'); this.sonido?.ui?.(bien ? 'gana' : mal ? 'pierde' : 'boton');
   }
   _resultado() {

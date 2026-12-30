@@ -1,5 +1,29 @@
 /** El Reino Celeste: gente de altura, piedra encastrada, poncho, casco de oro y luz del sol guardada.
- *  Qué es cada campo: ver src/facciones/index.js. */
+ *  Qué es cada campo: ver src/facciones/index.js. Lo de «sus reglas» sólo se mira con ellas prendidas (?propio=1): están en src/nucleo/propio/NAS.js. */
+import { F, JUNTA, REFUGIO, PUEBLO } from '../nucleo/datos.js';
+import { HOJA, TEMPLOS, ALUMBRA, CIEGA, FONDO, APAGADA, adentro, aLaVista, campoEn, segundoToque, techoDe, llego, seVe } from '../nucleo/propio/NAS.js';
+
+const cerca = (P, i, x, z) => (P.x[i] - x) ** 2 + (P.z[i] - z) ** 2 < HOJA.radio ** 2, seg = (v) => Math.max(0, Math.floor(v + 1e-6));
+/** Para qué alcanza la luz que hay: segundos de alumbrar y segundos de cegar. */
+const campo = (P, b) => seg((P.propio[b].luz - HOJA.piso) / HOJA.alumbra), ceguera = (P, b) => (P.propio[b].luz < HOJA.minimo ? 0 : seg((P.propio[b].luz - HOJA.piso) / HOJA.ciega));
+/** Cada Templo tiene su nombre, que es el del aviso cuando cae. */
+const DE = { lago: 'del Lago', costa: 'de la Costa', ecuador: 'del Ecuador', blanco: 'Blanco', desierto: 'del Desierto' };
+/** Prendida: hasta cuándo ciega, con un decimal. Si no, para qué alcanza: para cegar o, si no llega, para el campo. */
+const alcanza = (P, b) => { const X = P.propio[b], c = ceguera(P, b); return X.modo >= CIEGA ? `ciega ${(Math.max(0, X.modo === FONDO ? X.luz : X.luz - HOJA.piso) / HOJA.ciega).toFixed(1).replace('.', ',')} s` : c ? `ciega ${c} s` : `campo ${campo(P, b)} s`; };
+const van = (n, uno, mas) => (n === 1 ? uno : `${n} ${mas}`);
+/** ¿Hay alguien armado del otro que frene la luz en ese pueblo? Sólo los que se ven. */
+const armadoCerca = (P, b, p) => { for (let a = 0; a < P.cuantas[1 - b]; a++) { const i = P.lista[1 - b][a]; if (F.arma[P.tipo[i]] && !P.fuera[i] && (P.x[i] - P.x[p]) ** 2 + (P.z[i] - P.z[p]) ** 2 < HOJA.cuida ** 2 && seVe(P, b, i)) return true; } return false; };
+/** Qué va a hacer la luz ahí, dicho antes del clic: a quién encandila, qué campo rinde más, cuántos se curan, si el pueblo sale. */
+function dice(P, b, o, no) {
+  if (no || o.x === undefined) return ''; const X = P.propio[b], n = aLaVista(P, b, o.x, o.z).length; if (o.k === CIEGA) return `Encandila a ${van(n, 'uno', 'de ellos')}: hasta ${ceguera(P, b) || 1} s sin tirar`;
+  const p = P.pueblos.find((q) => cerca(P, q, o.x, o.z)), hay = campo(P, b), cura = P.lista[b].slice(0, P.cuantas[b]).filter((i) => F.arma[P.tipo[i]] && P.hp[i] < P.hpMax[i] - 1 && cerca(P, i, o.x, o.z)).length;
+  if (n) return X.luz < HOJA.minimo ? `Ya alumbrada, otro clic encandila: pide ${HOJA.minimo} de luz y hay ${seg(X.luz)}` : 'Con otro clic, ya encima, los encandila';
+  if (p !== undefined && P.bando[p] === 2 && P.t < PUEBLO.abre) return 'Los pueblos se abren a las 2:30';
+  if (p !== undefined && P.bando[p] === 2 && armadoCerca(P, b, p)) return 'Hay uno de ellos cerca: mientras esté, el pueblo no sale';
+  if (p !== undefined && P.bando[p] === 2) { const pide = HOJA.pueblo + Math.sqrt((X.x - o.x) ** 2 + (X.z - o.z) ** 2) / HOJA.corre; return hay >= pide ? `Pueblo vacío: ${HOJA.pueblo} s quieta encima, y es tuyo` : `Para el pueblo faltan ${Math.ceil(pide - hay)} de luz${techoDe(P, b) < 40 ? ': pide dos templos' : ''}`; }
+  if (p !== undefined && P.bando[p] === 1 - b) return 'Es de ellos: primero, a tiros'; if (campoEn(P, b, o.x, o.z) >= 0) return `Tu campo: rinde ${String(HOJA.rinde).replace('.', ',')} veces y no se gasta. ${hay} s de luz`; if (P.campos.some((c) => c.q > 0 && c.baja[b] < 0 && (c.x - o.x) ** 2 + (c.z - o.z) ** 2 < HOJA.radio ** 2)) return 'Sin un Depósito al lado, la luz no le hace nada a ese campo'; return cura ? `Cura a ${van(cura, 'uno', 'de los tuyos')}, tras 7 s sin pelear` : '';
+}
+
 export default {
   n: 'Reino Celeste', el: 'el Reino Celeste', largo: 'Reino Celeste Neoandino',
   quienes: 'Gente de piedra y de sol. Suben por donde nadie sube.',
@@ -52,6 +76,15 @@ export default {
     dominio: ['Cinco pueblos al sol. A sostenerlos.'],
     victoria: ['Amaneció del todo.'],
     derrota: ['Se puso el Sol. Mañana sale.'],
+    // las de sus reglas
+    arranca: ['Que el Sol nos vea.'],
+    gesto: ['El Sol no pide permiso.'],
+    propio: ['Ése no llega al mediodía.', 'Se le apagó el día.'],
+    llena: ['La luz se puede guardar.'],
+    sube: ['Que suban.', 'El que sube, pelea contra la altura.'],
+    mal: ['Templos vacíos. Veinte segundos a oscuras.'],
+    vuelve: ['El Sol va a volver a salir.'],
+    lago: ['Cayó el Templo del Lago.'], costa: ['Cayó el Templo de la Costa.'], ecuador: ['Cayó el Templo del Ecuador.'], blanco: ['Cayó el Templo Blanco.'], desierto: ['Cayó el Templo del Desierto.'],
     tipos: {
       fus: { elige: ['La waraka está cargada.', 'Vista larga, wayqi.'] },
       at: { elige: ['Piedra pesada, y bien puesta.'], atacar: ['A ese lo bajo rodando.'] },
@@ -61,6 +94,61 @@ export default {
       nav: { elige: ['Kuntur, arriba de las nubes.', 'Tengo buen viento.'], mover: ['Voy por el filo del cerro.'] },
       obr: { elige: ['Manos para la minga.', 'Traje la barreta.'], mover: ['Voy bajando.'], construir: ['Ésta calza justo.'] },
       bes: { elige: ['La montaña pelea con nosotros.', 'Tres murallas, y las tres en pie.'], mover: ['Se mueve el cerro. Abran paso.'], atacar: ['Que suban, si pueden.'] },
+    },
+  },
+
+  /* ---- sus reglas */
+  tarjeta: [
+    'Sus templos guardan luz y la apuntan con espejos, todos a un mismo lugar.',
+    'En el campo, la luz rinde más. A un pueblo vacío lo hace tuyo, que la tropa no los toma; a los tuyos los cura, y al enemigo lo deja ciego. Si la gastás hasta el fondo, quedás 20 segundos a oscuras.',
+    'Salí del redondel apenas te encandila, rompele los templos y entrá cuando se queda sin luz.',
+  ],
+  voz: { gesto: 'La sacerdotisa de los espejos', propio: 'La sacerdotisa de los espejos', todas: 'El quipucamayoc Atoc Yupanqui' },
+  avisos: {
+    ciega: { mio: 'Encandilaste a {n}', suyo: 'Te encandilan a {n}: sacalos del redondel, que ahí no tiran', frase: 'propio' },
+    corta: { mio: 'Se cortó la luz: ya está juntando', tono: 'ambar' },
+    llena: { mio: 'Los templos están llenos', frase: 'llena', va: false },
+    hambriento: { mio: 'Los sacerdotes hablan de castigo: sin luz, sin cura y sin juntar', suyo: 'Los sacerdotes hablan de castigo: están a oscuras, es ahora', frase: 'mal' },
+    vuelve: { mio: 'Los templos vuelven a juntar luz', suyo: 'Al Reino Celeste le vuelve la luz', frase: 'vuelve', va: false },
+    altura: { mio: 'Templo en la altura: llega más lejos', suyo: 'Pusieron un Templo en la altura: su luz llega más lejos' },
+    sube: { mio: 'Le tiran al Templo de la altura', tono: 'mal', frase: 'sube' },
+    lago: { mio: 'Cayó el Templo del Lago: entra menos luz', suyo: 'Cayó el Templo del Lago: tienen menos luz', tono: ['mal', 'bien'], frase: 'lago' },
+    costa: { mio: 'Cayó el Templo de la Costa: entra menos luz', suyo: 'Cayó el Templo de la Costa: tienen menos luz', tono: ['mal', 'bien'], frase: 'costa' },
+    ecuador: { mio: 'Cayó el Templo del Ecuador: entra menos luz', suyo: 'Cayó el Templo del Ecuador: tienen menos luz', tono: ['mal', 'bien'], frase: 'ecuador' },
+    blanco: { mio: 'Cayó el Templo Blanco: entra menos luz', suyo: 'Cayó el Templo Blanco: tienen menos luz', tono: ['mal', 'bien'], frase: 'blanco' },
+    desierto: { mio: 'Cayó el Templo del Desierto: entra menos luz', suyo: 'Cayó el Templo del Desierto: tienen menos luz', tono: ['mal', 'bien'], frase: 'desierto' },
+  },
+  propio: {
+    modelos: ['templo'],
+    verbo: {
+      v: 'luz', n: 'Luz', forma: 'punto', quien: null, radio: HOJA.radio, mantiene: 1, largo: 'mientras ciega, gasta también el fondo, que es un segundo más y después veinte a oscuras',
+      ayuda: 'Los espejos apuntan ahí: un campo tuyo rinde más, tu tropa se cura, un pueblo vacío se hace tuyo. Otro clic, ya encima del enemigo, lo encandila',
+      dibujo: '<path d="M4 5.500a8 4 0 0 0 16 0z"/><path d="M8 13l-2 3M12 13.500V16M16 13l2 3"/><ellipse cx="12" cy="19.800" rx="9" ry="2.200"/>',   // un espejo que echa la luz sobre el redondel
+      arma: (P, b, o) => (o.largo ? { k: FONDO } : { k: segundoToque(P, b, o.x, o.z) && (P.propio[b].modo >= CIEGA || P.propio[b].luz >= HOJA.minimo) ? CIEGA : ALUMBRA }), dice,   // si no alcanza para cegar, otro clic la corre: se puede estar curando
+    },
+    otros: [{ v: 'luz', n: 'Apagar', forma: 'ya', quien: null, ayuda: 'Corta la luz, y los templos se ponen a juntar', dibujo: '<path d="M4 5.500a8 4 0 0 0 16 0z"/><path d="M8.500 12.500l7 4M15.500 12.500l-7 4"/><path d="M3 21h2M9 21h6M19 21h2"/>', arma: () => ({ k: APAGADA }) }],
+    cuenta: {
+      n: 'Luz', dice: `La que hay guardada y la que entra. La raya marca los ${HOJA.minimo} que hacen falta para encandilar`, disco: true, ajena: true,
+      lee: (P, b) => { const X = P.propio[b], de = techoDe(P, b); return { v: seg(X.luz), de, reloj: X.hasta > P.t ? X.hasta : undefined, tono: X.hasta > P.t ? 'mal' : '', dice: alcanza(P, b), parte: de ? X.luz / de : 0, raya: de > HOJA.minimo ? HOJA.minimo / de : 0 }; },
+    },
+    cosas: { deposito: { mas: `Ponelo pegado a un campo: hasta ${JUNTA.baja} m sirve, y cuanto más cerca, menos caminan. De otro Depósito, a ${JUNTA.aparte} m o más. Tira a lo que se acerque y esconde ${REFUGIO.depo} obreros.` }, templo: { n: 'Templo', pl: 'Templos', tecla: 'L', apodo: (P, e) => (P.marca[e] ? DE[TEMPLOS[P.marca[e] - 1]] : ''), dibujo: '<path d="M2.500 21h19M4.500 21v-4h2.500v-3.500h10V17h2.500v4"/><circle cx="12" cy="6.500" r="4"/><path d="M12 10.500v3"/>', dice: `Guarda ${HOJA.guarda} de luz`, mas: `Cada uno suma ${HOJA.guarda} de luz, hasta cuatro. Los espejos llegan a ${HOJA.alcance} m; desde una de las dos lomas de tu lado, a ${HOJA.altura}. No tira: si lo rompen, se va su parte de la luz.` } },
+    tuyo: 'Desde ahí también llegan los espejos, y podés construir. A tu tropa la cura la luz.', toma: 'la luz',
+    pueblo: (P, b, p) => (P.bando[p] === 2 ? `Se toma con la luz: ${HOJA.pueblo} s quieta encima, sin nadie armado de ellos cerca` : 'A tiros queda vacío, y ahí se lo lleva la luz'),
+    ojo: (P, b, ids, x, z) => { const X = P.propio[b]; return X.modo >= CIEGA && llego(X) && (X.x - x) ** 2 + (X.z - z) ** 2 < HOJA.radio ** 2 ? 'Ahí encandila la luz: adentro no tiran' : ''; },
+    final: (P, b) => { const X = P.propio[b]; return [['Luz gastada', Math.round(X.usada)], ['Encandilados', X.ciegos], ['Templos perdidos', X.rotos]]; },
+    // las de las unidades y el final son las de siempre hasta que se juega con sus reglas: ahí hablan los de los templos
+    frases: { victoria: ['El Sol no cede nada.'], derrota: ['Mi padre contaba papas.'], sale_nav: ['¡Desde el cielo, como el cóndor!'] },
+    // lo que se oye, los dos: el disco que se acomoda y la caña que sube; el fogonazo, vidrio y bronce; se corta; y los espejos que caen
+    sonidos: {
+      prende: { db: -12, dur: 1.3, eco: 0.35, toca: [['soplo', 0, { f0: 700, f1: 2600, q: 1.4, nivel: 0.16, ataque: 0.12, dur: 0.6 }], ['nota', 0.02, { tipo: 'sine', f: 740, nivel: 0.26, ataque: 0.05, dur: 0.3 }], ['nota', 0.16, { tipo: 'sine', f: 988, nivel: 0.24, ataque: 0.05, dur: 0.34 }], ['nota', 0.3, { tipo: 'sine', f: 1480, nivel: 0.2, ataque: 0.06, dur: 0.7 }], ['nota', 0.3, { tipo: 'sine', f: 1487, nivel: 0.12, ataque: 0.06, dur: 0.7 }]] },
+      ciega: { db: -10, dur: 1.6, eco: 0.4, toca: [['soplo', 0, { f0: 5200, f1: 1500, q: 0.6, nivel: 0.42, ataque: 0.003, dur: 0.22 }], ['golpe', 0, { f: 70, dur: 0.18, nivel: 0.4 }], ['chapa', 0, { partes: [{ f: 1180, q: 60, g: 0.2, decay: 0.9 }, { f: 1770, q: 70, g: 0.14, decay: 0.7 }, { f: 2660, q: 80, g: 0.09, decay: 0.4 }] }], ['nota', 0.01, { tipo: 'sine', f: 2220, f1: 2960, nivel: 0.12, ataque: 0.02, dur: 0.9 }], ['nota', 0.01, { tipo: 'sine', f: 2236, f1: 2974, nivel: 0.1, ataque: 0.02, dur: 0.9 }], ['nota', 0, { tipo: 'triangle', f: 370, f1: 555, nivel: 0.18, ataque: 0.01, dur: 0.5 }]] },
+      corta: { db: -16, dur: 0.8, eco: 0.25, toca: [['nota', 0, { tipo: 'sine', f: 988, nivel: 0.24, ataque: 0.01, dur: 0.14 }], ['nota', 0.12, { tipo: 'sine', f: 740, f1: 700, nivel: 0.24, ataque: 0.02, dur: 0.3 }], ['soplo', 0.05, { f0: 1900, f1: 500, q: 1.2, nivel: 0.12, ataque: 0.03, dur: 0.35 }]] },
+      hambre: { db: -9, dur: 2.6, eco: 0.5, toca: [['nota', 0, { tipo: 'sawtooth', f: 294, f1: 98, nivel: 0.24, ataque: 0.02, dur: 1.5, corte: 900 }], ['nota', 0, { tipo: 'sawtooth', f: 311, f1: 104, nivel: 0.18, ataque: 0.02, dur: 1.5, corte: 900 }], ['soplo', 0, { color: 'brown', f0: 1600, f1: 160, q: 0.7, nivel: 0.5, ataque: 0.02, dur: 1.2 }], ['chapa', 0.5, { partes: [{ f: 262, q: 30, g: 0.34, decay: 0.8 }, { f: 700, q: 30, g: 0.12, decay: 0.5 }] }], ['chapa', 0.74, { partes: [{ f: 233, q: 30, g: 0.34, decay: 1 }, { f: 620, q: 30, g: 0.12, decay: 0.6 }] }], ['golpe', 0.74, { f: 44, dur: 0.6, nivel: 0.5 }]] },
+    },
+    no: {
+      templos: ['Con el Centro son cinco: más no van', 'Ya son cinco'], alcance: ['Los espejos no llegan: faltan {m} m. Un Templo más cerca, o en una loma', 'No llega'], poca: ['Falta luz: {falta} más. Apagada, junta', 'Falta luz'],
+      apunta: ['Primero alumbrá ahí: encandila el segundo toque', 'Primero ahí'], nadie: ['Ahí no hay a quién encandilar', 'No hay nadie'], cegando: ['El fondo se gasta mientras encandila', 'No ciega'], apagada: ['Ya está apagada, juntando', 'Apagada'],
+      espera: ['Los templos están vacíos: faltan {n} s', 'A oscuras'],
     },
   },
 };

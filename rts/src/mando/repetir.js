@@ -18,6 +18,7 @@ import { Panel, pon } from './panel.js';
 import { icono, ESCUDO } from './iconos.js';
 import { BANDO, NIVELES, ETAPAS, POR, EDI, PUEBLO, RECURSO, mmss, num, plu, letras } from './fichas.js';
 import { dominio, DOMINIO } from './razones.js';
+import { daPueblo } from './ley.js';
 import { SEGUIBLE } from './final.js';
 import { TONO } from '../vista/fx/bandos.js';
 import { titulo, paraPasar, termino, final, hito, noSeLee, conoce, cual, elBando, delBando, dura, aHora, VIEJA, OTRA } from './relato.js';
@@ -201,7 +202,7 @@ export class Repetir {
   _explica(q) {
     const [que, v] = q.split(':'), P = this.hud.P, eco = P?.eco?.[this.ojo]; if (!eco) return undefined; const quien = BANDO[this.hud.fac[this.ojo]].n;
     if (que === 'libres') { const n = this.hud.sel.libres().length; return `<p>${quien}: ${n ? plu(n, 'obrero sin trabajo', 'obreros sin trabajo') : 'todos sus obreros están trabajando'}.</p>`; } if (que === 'etapa') return `<h3>${ETAPAS[eco.et].n}</h3><p>Es la etapa ${delBando(this.d, this.ojo)}. ${BANDO[this.hud.fac[1 - this.ojo]].n}: ${ETAPAS[P.eco[1 - this.ojo].et].n}.</p>`;
-    if (que === 'pueblo') { const m = P.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : `Es ${delBando(this.d, de)}`}. Da ${num(PUEBLO.da * 60)} de ${RECURSO[m.da]} por minuto.</p>`; } if (que === 'cola') return ''; return undefined;
+    if (que === 'pueblo') { const m = P.mapa.pueblos[+v], de = P.bando[P.pueblos[+v]]; return `<h3>${m.n}</h3><p>${de === 2 ? 'De nadie' : `Es ${delBando(this.d, de)}`}. Da ${num(daPueblo(P, de < 2 ? de : this.ojo))} de ${RECURSO[m.da]} por minuto.</p>`; } if (que === 'cola') return ''; return undefined;
   }
   /** Lo que dice al apoyarse: sin «tuyo» ni qué hacer con el clic derecho, que acá no se manda. */
   _apoya(va, uno, a) {

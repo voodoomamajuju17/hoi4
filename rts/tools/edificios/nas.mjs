@@ -47,6 +47,27 @@ export const PINTURAS = {
   vidriera: [2, (x, y) => { const g = grilla(x, y, 0.5, 1), n = nubes(x, y, 4, 4, 9), f = g.d < 0.045, t = dado(g.i, g.j, 13); return { c: f ? hex(0xb8862e) : mezcla(hex(0x1f5f66), hex(0x8fe6dc), n * 0.55 + t * 0.5), h: f ? 0.06 : 0, r: f ? 0.5 : 0.16, e: f ? 0 : 0.56 + t * 0.1 }; }],
 };
 
+/** Un disco de espejos en su horquilla, sobre el punto (x, y, z): gira y se alza para donde le digan. `echado`: cómo queda si nadie lo lleva. */
+function espejo(p, x, y, z, r, { echado = 1.08, pie = 1.6 } = {}) {
+  p.parte('espejo', [x, y, z], () => p.en(lugar(x, y, z), (o) => {   // la horquilla
+    const w = r + 0.34; o.pone('esmalte', { tono: 0.95 }).torno([[0.62, -pie], [0.5, -pie + 0.3], [0.5, -r * 0.62 - 0.12]], 8, { suave: 40 }); o.pone('oro').caja(-w - 0.18, -r * 0.62 - 0.36, -0.34, w + 0.18, -r * 0.62 - 0.02, 0.34, { sin: '' });
+    for (const s of [-1, 1]) { o.pone('esmalte').tronco([[s * w - 0.17, -0.34], [s * w + 0.17, -0.34], [s * w + 0.17, 0.34], [s * w - 0.17, 0.34]], [[-r * 0.62 - 0.02, 0], [0.42, 0.06]]); o.pone('oro').en(lugar(s * w, 0.02, 0, { gz: PI / 2 }), (q) => q.torno([[0.3, -0.24], [0.3, 0.24], [0, 0.24]], 8, { suave: 20 })).en(lugar(s * w, 0.02, 0, { gz: -PI / 2 }), (q) => q.torno([[0.3, 0.24], [0, 0.24]], 8, { suave: 20 })); }
+  }), { eje: 1, v: echado });
+  p.parte('espejo', [x, y, z], () => p.en(lugar(x, y, z), (o) => { disco(o, r, { n: 24, grueso: 0.24, doble: true, cubo: true, dorso: 'esmalte' }); o.pone('oro', { tono: 0.8 }); for (const s of [-1, 1]) o.barra([s * (r - 0.1), 0, 0], [s * (r + 0.3), 0, 0], 0.13, 6, { puntas: false }); }), { eje: 0, v: echado });
+}
+/** Cuadro con las esquinas comidas, de medio lado `h` y muesca `m`: la planta en escalera. `boca`: [medio ancho, hasta qué z], el tajo del frente por donde sube la escalinata. */
+const escala = (h, m, boca) => [[-h + m, -h], [h - m, -h], [h - m, -h + m], [h, -h + m], [h, h - m], [h - m, h - m], [h - m, h], ...(boca ? [[boca[0], h], [boca[0], boca[1]], [-boca[0], boca[1]], [-boca[0], h]] : []), [-h + m, h], [-h + m, h - m], [-h, h - m], [-h, -h + m], [-h + m, -h + m]];
+/** Un piso del templo: muro echado, banda tejida o nichos, filo de oro volado y el piso de arriba. */
+function grada(p, h, m, y0, y1, { muro = 'sillar', faja = 0, piso = 'granito', tono = 1, tonoPiso = 1.15, boca } = {}) {
+  const P = escala(h, m, boca), t = 0.14, d = t + 0.14, yf = y1 - 0.26 - faja; p.pone(muro, { ajusta: muro === 'nicho', tono }).tronco(P, [[y0, 0], [yf, t]], { sin: 'y-y+' }); if (faja) p.pone('tejido', { ajusta: true }).tronco(P, [[yf, t - 0.04], [y1 - 0.26, t - 0.04]], { sin: 'y-y+' });
+  p.pone('oro').tronco(P, [[y1 - 0.26, t], [y1 - 0.26, t - 0.14], [y1 + 0.1, t - 0.14], [y1 + 0.1, t + 0.16], [y1, t + 0.16]], { sin: 'y-y+' }); p.pone(piso, { tono: tonoPiso }).tapa(escala(h - d, m, boca && [boca[0] + d, boca[1] - d]).map(([x, z]) => [x, y1 + 0.02, z]).reverse());
+}
+/** Una batería: un tubo de vidrio con la luz adentro, entre un zócalo de piedra y un capuchón de oro, con tres aros que lo cruzan. */
+function bateria(p, x, z, r, y0, y1) {
+  const n = 5, A = y0 + 0.5, B = y1 - 0.42; p.en(lugar(x, 0, z), (o) => { o.pone('sillar', { tono: 1.12 }).torno([[r + 0.32, y0], [r + 0.26, A - 0.1]], 10, { suave: 0 }); o.pone('oro').torno([[r + 0.26, A - 0.1], [r + 0.34, A - 0.1], [r + 0.34, A + 0.06], [r - 0.05, A + 0.06]], 10, { suave: 20 }); o.torno([[r - 0.05, B], [r + 0.26, B], [r + 0.26, B + 0.2], [r * 0.45, B + 0.42], [0, B + 0.5]], 10, { suave: 20 }); for (let i = 1; i < n; i += 2) { const y = A + ((B - A) * i) / n; o.torno([[r - 0.02, y - 0.07], [r + 0.09, y - 0.07], [r + 0.09, y + 0.07], [r - 0.02, y + 0.07]], 10, { suave: 20 }); } });
+  return () => p.en(lugar(x, 0, z), (o) => { o.pone('foco', { tono: 0.34 }); for (let i = 0; i < n * 2; i++) o.torno([[r, A + ((B - A) * i) / n / 2], [r, A + ((B - A) * (i + 1)) / n / 2]], 10, { suave: 60 }); });
+}
+
 /** Los cuatro puntos de un cuadro [x0, z0, x1, z1]. */
 const cuadro = ([x0, z0, x1, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const mete = ([x0, z0, x1, z1], d) => [x0 + d, z0 + d, x1 - d, z1 - d];
@@ -63,10 +84,10 @@ function anden(p, A, y0, y1, B = null, { muro = 'sillar', talud = 0.16, filo = 0
   p.pone('oro').tronco(P, [[y1 - 0.24, t], [y1 - 0.24, t - 0.13], [y1 + 0.1, t - 0.13], [y1 + 0.1, t - 0.13 + filo + 0.1], [y1, t - 0.13 + filo + 0.1]], { sin: 'y-y+' });
   const T = mete(A, t + filo - 0.03); if (B) marco(p, T, B, y1 + 0.02, verde); else p.pone(verde).tapa(cuadro(T).map(([x, z]) => [x, y1 + 0.02, z]).reverse()); return T;
 }
-/** Disco de espejos de radio `r`, acostado en el origen y mirando para arriba: placa, cara pintada en gajos y aro levantado. Parado: girarlo desde afuera. `cubo`: un casquete de esmalte al medio. */
-function disco(p, r, { n = 16, grueso = 0.14, doble = false, cubo = false } = {}) {
+/** Disco de espejos de radio `r`, acostado en el origen y mirando para arriba: placa, cara pintada en gajos y aro levantado. Parado: girarlo desde afuera. `cubo`: un casquete de esmalte al medio. `dorso`: el de los que apuntan va liso y oscuro, y así, boca abajo, se ven apagados. */
+function disco(p, r, { n = 16, grueso = 0.14, doble = false, cubo = false, dorso = null } = {}) {
   const g = grueso / 2, a = r * 0.055 + 0.03, h = g + 0.03 + r * 0.02; p.pone('oro', { tono: 0.95 }).torno([...(doble ? [[r - a, -g], [r - a, -h]] : [[0, -g]]), [r, doble ? -h : -g], [r, h], [r - a, h], [r - a, g]], n, { suave: 20 });
-  const cara = (y, s) => { p.pone('disco'); const v = (o, q) => p.v([cos(o) * q, y, sin(o) * q], [0.5 + cos(o) * q / r / 2, 0.5 + s * sin(o) * q / r / 2]); for (let i = 0; i < n; i++) { const o = (i / n) * 2 * PI, b = ((i + 1) / n) * 2 * PI, L = [v(0, 0), v(o, r - a), v(b, r - a)]; if (s > 0) p.t(L[0], L[2], L[1], 0); else p.t(L[0], L[1], L[2], 0); } }; cara(g, 1); if (doble) cara(-g, -1);
+  const cara = (y, s) => { p.pone('disco'); const v = (o, q) => p.v([cos(o) * q, y, sin(o) * q], [0.5 + cos(o) * q / r / 2, 0.5 + s * sin(o) * q / r / 2]); for (let i = 0; i < n; i++) { const o = (i / n) * 2 * PI, b = ((i + 1) / n) * 2 * PI, L = [v(0, 0), v(o, r - a), v(b, r - a)]; if (s > 0) p.t(L[0], L[2], L[1], 0); else p.t(L[0], L[1], L[2], 0); } }; cara(g, 1); if (doble && !dorso) cara(-g, -1); if (dorso) { p.pone(dorso, { tono: 0.5 }).torno([[0, -g], [r - a, -g]], n, { suave: 0 }); p.pone('oro', { tono: 0.62 }); for (let k = 0; k < 4; k++) p.en(lugar(0, 0, 0, { gy: (k * PI) / 4 }), (q) => q.caja(-r * 0.93, -g - 0.09, -0.07, r * 0.93, -g + 0.01, 0.07)); p.torno([[0, -g - 0.16], [r * 0.3, -g - 0.16], [r * 0.3, -g]], 8, { suave: 0 }); }
   if (cubo) p.pone('esmalte', { tono: 1.2 }).torno([[r * 0.27, g], [r * 0.22, g + r * 0.1], [0, g + r * 0.14]], 10, { suave: 40 });
 }
 /** Escalinata que sube desde `z1` (al frente, abajo) hasta `z0`, con alfardas a los costados y el hilo de agua bajando por el medio. */
@@ -91,7 +112,7 @@ function pilon(p, x, z, l, y0, y1, { capa = 'sillar', punta = 0.45 } = {}) { con
 
 export const PLANOS = {
   /** El Centro: la montaña de cuatro andenes, con la escalinata y el agua por el medio, un portal que la cruza y el disco de sol arriba, del que sale la torreta. */
-  centro(p) {
+  centro(p, { apunta = false } = {}) {
     p.pone('granito').losa(17.5, 17.5, 0.4, { n: 9, borde: 'sillar' });
     const N = [[7.35, 0.4, 2.8], [5.75, 2.8, 5], [4.1, 5, 7.1], [2.75, 7.1, 9]], z0 = -0.75, q = (h) => [-h, z0 - h, h, z0 + h]; N.forEach(([h, a, b], i) => anden(p, q(h), a, b, N[i + 1] ? q(N[i + 1][0]) : null, { muro: i === 1 || i === 3 ? 'nicho' : 'sillar', faja: i === 0 || i === 2 ? 0.55 : 0 }));
     escalinata(p, 0, 3, 8.05, 1.95, 0.4, 9.05, 20);
@@ -108,7 +129,8 @@ export const PLANOS = {
     p.parte('torre', [0, 9.35, z0], () => p.en(lugar(0, 0, z0), (o) => {
       o.pone('esmalte').tronco([[-1.15, -1.35], [1.15, -1.35], [1.4, -0.3], [0.95, 1.15], [-0.95, 1.15], [-1.4, -0.3]], [[9.55, 0], [10.2, 0.05], [10.65, 0.42]]); o.pone('oro').caja(-0.55, 10.62, -0.6, 0.55, 10.75, 0.55);
     }));
-    p.en(lugar(0, 0, z0), (o) => { o.pone('esmalte', { tono: 0.85 }).torno([[0.48, 10.7], [0.42, 11], [0.24, 11.4], [0.24, 12.9]], 8, { suave: 30 }); o.en(lugar(0, 13.05, -0.1, { gx: 1.08 }), (q) => disco(q, 2.3, { n: 20, grueso: 0.24, doble: true, cubo: true })); });
+    p.en(lugar(0, 0, z0), (o) => { o.pone('esmalte', { tono: 0.85 }).torno([[0.48, 10.7], [0.42, 11], [0.24, 11.4], [0.24, 12.9]], 8, { suave: 30 }); if (!apunta) o.en(lugar(0, 13.05, -0.1, { gx: 1.08 }), (q) => disco(q, 2.3, { n: 20, grueso: 0.24, doble: true, cubo: true })); });
+    if (apunta) p.parte('espejo', [0, 13.05, z0], () => p.en(lugar(0, 13.05, z0), (o) => disco(o, 2.3, { n: 20, grueso: 0.24, doble: true, cubo: true, dorso: 'esmalte' })), { eje: 0, v: 1.08 });
     p.parte('canon', [0, 9.35, z0], () => p.en(lugar(0, 0, z0), (o) => { for (const s of [-0.42, 0.42]) { o.pone('esmalte', { tono: 0.8 }).barra([s, 10.1, 0.9], [s, 10.42, 3.7], 0.16, 7); o.pone('oro').barra([s, 10.36, 3.2], [s, 10.45, 3.95], 0.25, 7); } o.pone('oro').caja(-0.75, 9.85, 0.85, 0.75, 10.4, 1.25, { sin: 'y-z-' }); })); p.boca(0, 10.48, 4);
     // espejos que siguen al sol, en el segundo andén
     for (const s of [-1, 1]) { p.pone('esmalte').barra([s * 4.95, 5, -5.75], [s * 4.95, 6.5, -5.75], 0.14, 5); p.parte('gira', [s * 4.95, 6.6, -5.75], () => p.en(lugar(s * 4.95, 6.75, -5.75, { gx: 0.75 }), (o) => disco(o, 0.85, { n: 10, doble: true })), { eje: 1, v: s * 0.3 }); }
@@ -226,3 +248,23 @@ export const PLANOS = {
     const i0 = p.P.length / 3; arma('obus', [0, 0.95, 0], 1.2); for (let i = i0; i < p.P.length / 3; i++) { const x = p.P[i * 3], y = p.P[i * 3 + 1] - 0.95 - 1.34 * 1.2, r = hypot(x, y), t = 0.24; if (p.P[i * 3 + 2] > 3.26 && r > t) { p.P[i * 3] = (x * t) / r; p.P[i * 3 + 1] = 0.95 + 1.34 * 1.2 + (y * t) / r; } }
   },
 };
+
+/** Los que sólo salen con sus reglas (convertir.mjs los guarda aparte, en NAS_p.json, con las mismas pinturas): el Templo, y el Centro con su disco suelto, que es otro espejo más. */
+export const PROPIOS = {
+  /** El Templo: tres pisos de piedra en escalera con las esquinas comidas y, en cada esquina, una batería. La luz sube también por el medio de la escalinata. Arriba de todo, el disco que apunta. */
+  templo(p) {
+    p.pone('granito').losa(11.5, 11.5, 0.3, { n: 7, borde: 'sillar' });
+    grada(p, 5.45, 2.35, 0.25, 2.35, { faja: 0.55, piso: 'anden', tonoPiso: 1, boca: [1.85, 2.9] }); grada(p, 3.95, 1.25, 2.35, 4.35, { muro: 'nicho', boca: [1.85, 2.9] }); grada(p, 2.7, 0.7, 4.35, 6.05, { faja: 0.5, tonoPiso: 1.3 });
+    // las cuatro baterías, y la luz de todas en una sola parte: se llenan y se vacían juntas
+    const L = [[-4.4, 4.4], [4.4, 4.4], [-4.4, -4.4], [4.4, -4.4]].map(([x, z]) => bateria(p, x, z, 0.8, 0.28, 4.15)); p.parte('carga', [0, 0.78, 0], () => L.forEach((f) => f()), { v: 2.95 });
+    // la escalinata, con el hilo de luz donde las otras llevan agua
+    escalinata(p, 0, 2.7, 5.72, 2.9, 0.3, 4.42, 10, { agua: 0, borde: 0.4, alto: 0.42 }); p.pone('sillar', { tono: 1.15 }); for (const s of [-1, 1]) p.en(lugar(s * 0.4, 0, 0, { gy: PI / 2 }), (o) => o.perfil([[-5.85, 0.3], [-5.85, 0.86], [-5.62, 0.98], [-2.9, 4.86], [-2.9, 4.4]], -0.09, 0.09, { cerrado: true, suave: 0 }));
+    p.parte('carga', [0, 0.6, 0], () => { p.pone('foco', { tono: 0.34 }); const n = 14, q = (k) => [0.78 + 3.98 * k, 5.76 - 2.84 * k]; for (let i = 0; i < n; i++) { const [a, z] = q(i / n), [b, w] = q((i + 1) / n); p.cartel([-0.32, a, z], [0.32, a, z], [0.32, b, w], [-0.32, b, w]); } }, { v: 4.1 });
+    // la puerta de arriba, en trapecio, y el cuerpo que sostiene la horquilla
+    portada(p, 0, 1.7, 2.95, 2.3, 6.75, { puerta: 0.62, dintel: 0.42, faja: 0 }); p.pone('sillar', { tono: 1.18 }).tronco(poli(8, 1.55), [[6.05, 0], [6.75, 0.2]], { sin: 'y-y+' }); p.pone('oro').tronco(poli(8, 1.35), [[6.75, 0], [6.75, -0.14], [6.95, -0.14], [6.95, 0.4]]);
+    espejo(p, 0, 9.1, 0, 2.75, { pie: 2.2 }); mastil(p, -2.35, 6.05, -2.1, 5, { ancho: 2, caida: 1.3, tela: 'estandarte', palo: 'oro', punta: 'oro', r: 0.09 });
+  },
+  centro: (p) => PLANOS.centro(p, { apunta: true }),
+};
+/** Desde dónde se saca la foto de cada uno (tira.cjs). */
+export const FOTO = { templo: { giro: 0.5, alza: 0.52 } };

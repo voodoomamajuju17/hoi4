@@ -75,8 +75,8 @@ export class Seleccion {
   /** Q: todas las unidades de pelea del bando, menos las que se dejaron de guardia (una en cada pueblo, por ejemplo), que ahí tienen que quedarse. Si no hay otras, o si esas otras ya están elegidas y se pide de nuevo, van también. */
   todas() { const v = this._las((i) => this.pelea(i)), s = v.filter((i) => this.P.ord?.[i] !== DE_GUARDIA), ya = s.length === this.n && s.every((i) => this.ids.has(i)); return this.pon(s.length && !ya ? s : v); }
   _las(si) { const v = []; for (let i = 0; i < this.P.tope; i++) if (this.propia(i) && si(i)) v.push(i); return v; }
-  /** Los obreros que no están haciendo nada: ni oficio ni orden. */
-  libres() { const P = this.P; return P.oficio ? this._las((i) => this.obrera(i) && P.oficio[i] === 0 && !P.ord[i]) : []; }
+  /** Los obreros que no están haciendo nada: ni oficio ni orden. Con leyes, el que está callado no está libre: no hace caso. */
+  libres() { const P = this.P; return P.oficio ? this._las((i) => this.obrera(i) && P.oficio[i] === 0 && !P.ord[i] && !P.mudo?.[i]) : []; }
   /** Los edificios propios de una clase, terminados. */
   deClase(k) { const t = this.tipos.indexOf(k); return this._las((i) => this.P.tipo[i] === t && !(this.P.obra?.[i] < 1)); }
 

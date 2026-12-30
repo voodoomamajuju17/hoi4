@@ -6,8 +6,12 @@ import { Pieza } from '../modelos/solidos.mjs';
 import { Arbol } from '../modelos/hornear.mjs';
 
 const res = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], por = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norma = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
-/** Qué hace cada parte que se mueve. El mismo orden lo lee src/vista/modelosedi.js. */
-export const MUEVE = ['quieta', 'torre', 'canon', 'gira', 'trabaja', 'vaiven', 'bandera', 'baliza'];
+/**
+ * Qué hace cada parte que se mueve. El mismo orden lo lee src/vista/modelosedi.js. Las dos últimas no se mueven solas: las lleva la vista de su facción (`edificios.guia`), y sin eso quedan en su lugar.
+ *   espejo   apunta. Con `eje` 1 es la horquilla, que sólo gira; con 0 es el disco, que además se alza: se arma acostado, mirando para arriba. `v`: cuánto está echado cuando nadie lo lleva (rad)
+ *   carga    se prende de abajo para arriba hasta donde esté cargado. `p` es el pie y `v` lo que mide de alto (m)
+ */
+export const MUEVE = ['quieta', 'torre', 'canon', 'gira', 'trabaja', 'vaiven', 'bandera', 'baliza', 'espejo', 'carga'];
 
 export class Casa extends Pieza {
   /** capas: nombre de pintura -> { i: número de capa, tam: metros que mide }. */
@@ -102,6 +106,7 @@ export class Casa extends Pieza {
       V.D[i * 4 + 1] = Math.round(Math.max(0, Math.min(1, V.S[i] * 0.72 * (0.3 + 0.7 * (luz / rayos)))) * 255);
     }
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < P.length; i++) if (P[i] === P[i]) { const k = i % 3; if (k === 1 && P[i] < 0) continue; lo[k] = Math.min(lo[k], P[i]); hi[k] = Math.max(hi[k], P[i]); } lo[1] = 0;
+    for (let i = 0; i < P.length / 3; i++) { const q = this.partes[V.D[i * 4 + 2]]; if (MUEVE[q.k] !== 'espejo' || q.eje) continue; const l = Math.hypot(P[i * 3] - q.p[0], P[i * 3 + 1] - q.p[1], P[i * 3 + 2] - q.p[2]); for (let k = 0; k < 3; k++) { hi[k] = Math.max(hi[k], q.p[k] + l); if (k !== 1) lo[k] = Math.min(lo[k], q.p[k] - l); } }   // el que apunta ocupa toda la vuelta
     return { P, N: Float32Array.from(V.N), U: Float32Array.from(V.U), D: Uint8Array.from(V.D), I: Uint32Array.from(I), grueso: ng, lo, hi, partes: this.partes, bocas: this.bocas };
   }
 }

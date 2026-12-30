@@ -3,10 +3,14 @@ import { F, T, TRUEQUE, EDI, REC, REFUGIO, JUNTA } from './datos.js';
 import { cabe, ajusta, alBorde } from './edificios.js';
 import { falta, paga, puedeProducir, encarga, cancela } from './economia.js';
 import { asigna, elige, tomaObra, olvida, peligro, esObrero, LIBRE, LEVANTAR, ADENTRO, PROPIA, SUBIDO } from './obreros.js';
+import { conTiros } from './propio/reglas.js';
 import * as Cuentas from './cuentas.js';
 
 const mio = (P, b, e) => Number.isInteger(e) && e >= 0 && P.vivo[e] === 1 && P.bando[e] === b && F.edif[P.tipo[e]] === 1;
 const obreros = (P, b, ids) => { const L = []; for (const i of new Set(ids?.[Symbol.iterator] ? ids : [])) if (P.vivo[i] && P.bando[i] === b && esObrero(P, i) && P.oficio[i] !== SUBIDO) L.push(i); return L.sort((a, c) => a - c); };
+
+/** Con leyes: a lo que le están tirando no se lo tira abajo ni se lo desarma, que ya es del otro. Es la misma regla que con la tropa. */
+const leTiran = (P, e) => P.conLey === 1 && conTiros(P, e);
 
 /** Detrás de otra cosa se puede pedir un campo sin dónde descargar, si a alguno de ellos ya se le encargó el Depósito (o el Centro) que le va a quedar cerca. */
 const prometido = (P, b, ids, c) => obreros(P, b, ids).some((i) => ocupado(P, i) && [{ obra: P.oficio[i] === LEVANTAR ? P.tarea[i] : -1, gen: P.genTarea[i] }, ...P.pendientes[i]].some(({ obra: e, gen }) => mio(P, b, e) && P.gen[e] === gen && F.baja[P.tipo[e]] && alBorde(P, e, c.x, c.z) < JUNTA.baja));
@@ -25,11 +29,11 @@ export function puede(P, b, o) {
     case 'producir': return puedeProducir(P, b, o.k, e);
     case 'juntar': { const c = P.campos[o.campo]; return !c || c.q <= 0 || (c.huerta >= 0 && P.bando[c.huerta] !== b) ? 'nada' : c.baja[b] < 0 && !(o.cola && prometido(P, b, o.ids, c)) ? 'lejos' : ''; }
     case 'ayudar': return mio(P, b, o.blanco) && (P.obra[o.blanco] < 1 || P.hp[o.blanco] < P.hpMax[o.blanco]) ? (P.obra[o.blanco] >= 1 && P.eco[b].r.h < 1 ? 'h' : '') : 'nada';
-    case 'cancelar': return mio(P, b, e) && P.tipo[e] !== T.pueblo && (P.obra[e] < 1 || P.cola[e][o.n ?? 0]) ? '' : 'nada';
+    case 'cancelar': return !(mio(P, b, e) && P.tipo[e] !== T.pueblo && (P.obra[e] < 1 || P.cola[e][o.n ?? 0])) ? 'nada' : P.obra[e] < 1 && leTiran(P, e) ? 'tiros' : '';
     case 'reunion': return mio(P, b, e) && Number.isFinite(o.x ?? P.campos[o.campo]?.x) && Number.isFinite(o.z ?? P.campos[o.campo]?.z) ? '' : 'nada';
     case 'trueque': return !REC.includes(o.de) || !REC.includes(o.a) || o.de === o.a || !P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? 'nada' : P.eco[b].r[o.de] < TRUEQUE.da ? o.de : '';
     case 'campana': return P.ley[b].miedo !== 0 && P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? '' : 'nada';
-    case 'demoler': return !mio(P, b, e) || P.tipo[e] === T.pueblo ? 'nada' : F.casa[P.tipo[e]] && P.obra[e] >= 1 && P.edis[b].filter((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1).length < 2 ? 'unico' : '';
+    case 'demoler': return !mio(P, b, e) || P.tipo[e] === T.pueblo ? 'nada' : F.casa[P.tipo[e]] && P.obra[e] >= 1 && P.edis[b].filter((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1).length < 2 ? 'unico' : leTiran(P, e) ? 'tiros' : '';
     case 'propio': return 'nada';                                             // sin leyes no hay ninguna
     default: return '';
   }

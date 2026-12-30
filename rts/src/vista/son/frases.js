@@ -3,7 +3,7 @@
  * Las claves son las mismas órdenes de `P.orden` más `elige`, los avisos (`base`, `obreros`, `agotado`…) y los eventos de la base (`levantado`, `sale`, `etapa`, `mejora`; `pueblo` y `perdido`, el que se gana y el que se pierde).
  * `plata` y `cupo` son para cuando no alcanza. `tipos` suma frases propias de cada unidad.
  */
-import { cada } from '../../facciones/index.js';
+import { cada, FACCIONES } from '../../facciones/index.js';
 
 export const FRASES = cada((F) => F.frases);
 /** Lo que dice una facción cuando a la suya le falta esa clave: secas y sin color, para que ninguna hable con las palabras de otra. Con todas las propias escritas, no se oyen. */
@@ -14,10 +14,10 @@ export const NEUTRAS = {
 };
 
 const ultima = {};
-/** Una frase que no repite la anterior. `frase('EFE', 'mover', 'tan')`; '' si no hay. */
-export function frase(fac, clave, tipo) {
+/** Una frase que no repite la anterior. `frase('EFE', 'mover', 'tan')`; '' si no hay. `ley`: se juega con las reglas de cada una, y si ahí dice otra cosa (`propio.frases`), va ésa. */
+export function frase(fac, clave, tipo, ley) {
   if (clave === 'seleccionar') clave = 'elige'; if (clave === 'c' || clave === 'h' || clave === 'l') clave = 'plata';
-  const F = FRASES[fac] ?? {}, l = [...(F[clave] ?? NEUTRAS[clave] ?? []), ...(F.tipos?.[tipo]?.[clave] ?? [])]; if (!l.length) return '';
+  const S = ley && FACCIONES[fac]?.propio?.frases, F = S ? { ...FRASES[fac], ...S } : FRASES[fac] ?? {}, l = [...(F[clave] ?? NEUTRAS[clave] ?? []), ...(F.tipos?.[tipo]?.[clave] ?? [])]; if (!l.length) return '';
   const k = fac + clave; let i = Math.floor(Math.random() * l.length); if (l.length > 1 && l[i] === ultima[k]) i = (i + 1) % l.length;
   return (ultima[k] = l[i]);
 }

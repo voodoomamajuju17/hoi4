@@ -302,7 +302,7 @@ Dónde se descarga el campo `c`. −1: ese bando no lo trabaja. Se pregunta cuan
 *COMUN*: el edificio terminado con `F.baja` más cercano a menos de `JUNTA.baja`.
 
 **`rinde(P, b, c)` → número** · *mira*
-Por cuánto se multiplica el ritmo; también divide la distancia cuando el obrero elige campo. Para cerrar un campo se usa `baja`, no un 0 acá. Se llama por obrero y por paso: que sea una cuenta corta.
+Por cuánto se multiplica el ritmo, y si es más que `c.rinde`, también lo que trae en cada viaje (con la misma carga, la caminata se comía la mitad de la diferencia); también divide la distancia cuando el obrero elige campo. Para cerrar un campo se usa `baja`, no un 0 acá. Se llama por obrero y por paso: que sea una cuenta corta.
 *COMUN*: `c.rinde`.
 
 **`faena(P, i)` → sí o no** · *todo*, menos crear o sacar unidades
@@ -310,7 +310,7 @@ Un paso del obrero con oficio 4 (veinte por segundo). `false`: terminó, y el n�
 
 ### 4.5 Pueblos, cura y golpe · *mira*
 
-**`toma(P, b, p)` → cuánto avanza por segundo** (1 es todo; 0, nada)
+**`toma(P, b, p)` → cuánto avanza por segundo** (1 es todo; 0, nada; menos de 0, no lo toma pero tampoco deja que lo tome el otro)
 Una vez por segundo y por bando, si el pueblo no es suyo. Sirve para el vacío y para el ajeno. Si suman los dos, no avanza nadie. Al tapado vacío y al desalojado no lo toma nadie: ahí no se pregunta.
 *COMUN*: `1 / PUEBLO.toma` si está vacío y hay tropa suya a `PUEBLO.cerca`; 0 si es ajeno.
 
@@ -456,7 +456,7 @@ La aldea tira como el Depósito (bala 10 cada 0,5 a 45, `peso` 90), y gira su ar
 
 `monte`: `marca` 1, plantín; 2, a medias; 3, crecido (`PLANTIN`, `AMEDIAS`, `CRECIDO`). Es lo único de una facción que otra lee por `marca`: con `enMonte`.
 
-**Las lomas:** `P.mapa.lomas` son cuatro, `{ x, z, r: 10 }`. **Justo en la punta no entra un Templo**: `cabe` da `'terreno'` en las cuatro. Entra adentro del círculo de 10 m (a 5,1, 4,5, 5,4 y 7,3 m de la punta, probado), y a pie se llega a las cuatro. `donde` acepta el Templo en ese círculo, el rayo de 210 m vale si el Templo está ahí, y la computadora lo busca con `E.lugar(…)`.
+**Las lomas:** `P.mapa.lomas` son cuatro, `{ x, z, r: 13 }`; con 10, en algunos mapas en una de las cuatro no entraba nada. **Justo en la punta no entra un Templo**: `cabe` da `'terreno'` en las cuatro. Entra adentro del círculo (a 5,1, 4,5, 5,4 y 7,3 m de la punta, probado), y a pie se llega a las cuatro. `donde` acepta el Templo en ese círculo, el rayo de 210 m vale si el Templo está ahí, y la computadora lo busca con `E.lugar(…)`.
 
 ### 6.2 Juntar y las dos faenas nuevas
 
@@ -503,7 +503,7 @@ En `N propio/reglas.js`, con sus números, y **sólo con `conLey`**. Corren ante
 | **Sacar sin tirar** | la misma hora | es de cada hoja: `enTregua(P)`, o la marca `tregua: 1` del verbo. La marca en el campo la ven los dos **antes** |
 | **Círculo de casa** | `CIRCULO = 110`, `CIRCULO_DE = { monte: 60 }` | `enCirculo(P, b, x, z, k)`: metros a donde **arrancó** el otro, fijo aunque pierda el Centro. `cabe` contesta `'circulo'` antes que `donde`; los verbos, con la marca `circulo: 1` o preguntando ellos. **Lo que nace con `P.crea`, `P.creaTodos` o `P.levanta` no lo mira nadie: lo pregunta el que lo pone** |
 | **Recién tomado** | `RECIEN = 0.4` | 6.3 |
-| **Sin sorpresa** | `TIROS = 7` | `conTiros(P, i)`: para despedir o retirar. Lo que vence solo no lo mira |
+| **Sin sorpresa** | `TIROS = 7` | `conTiros(P, i)`: para despedir o retirar. Lo que vence solo no lo mira. `demoler` y desarmar lo que está a medio hacer contestan `'tiros'` ellos solos: no hay que preguntarlo |
 | **Mal momento** | hasta 3 por bando | `P.ponMal`: les avisa a los dos, con hora |
 | **Rendirse** | | la computadora mide las fuerzas con `P.pesa` |
 | **Bestia** | | la común, sin nada |
@@ -529,11 +529,12 @@ Todo con `conLey`. Sin eso, `estratega.js` hace exactamente lo de siempre: **ni 
 | `ia.ordena` | `(E, ids, g)` → a quiénes se les dice esa orden, de los `ids` que iban. Para la que es del general pero no obedece siempre, o se mueve sólo en bloque: el gesto y el general dejan de pelearse por ella | `null`: a todos |
 | `ia.base` | `(E)` → ¿ya puedo ir a la base del otro? | `null`: con más de la mitad de los pueblos. **La que no los toma tiene que ponerla**, o no ataca nunca |
 | `ia.lugares` | `(E)` → `[{ x, z }]`: qué cuida afuera además de sus pueblos. Hasta ahí llega el frente, ahí se da socorro, ahí se retira y ahí pone el segundo Centro; a menos de 60 m de un pueblo, vale como tenerlo | `null`: nada |
+| `ia.guarda` | `(E)` → cuánto de lo que hay en la caja no se gasta ahora, sumados los tres recursos. No compra nada, ni junta para nada, ni cambia un recurso por otro si con eso queda menos: es la plata de un verbo (el sobre de Sakaguchi). Se apaga con el gesto | `null`: nada |
 | `pesa` | `(P, b, i)` → cuánto vale ahora esa unidad propia. Con `i = -1`, lo que vale el bando fuera de su tropa. La llama también `P.pesa` | precio por la vida que le queda, si tiene arma; −1: 0 |
 | `flanco` | `(P, b)` → `[{ x, z, id, vale }]`: por dónde **me** duele, mirado por el rival. Hasta 8. `id` de una unidad viva: algo que cazar mientras anda. `id` de un edificio, o −1: un lugar adonde ir a pegar; `vale` 1 es como un edificio cualquiera, y 1,4 como un Depósito | `[]` |
-| `trato` | `(P, b)` → `{ puntas, abierto, congente, esperaHasta, noEntrar, estorba }`: cómo conviene jugar **contra mí**. Se puede decir sólo lo que cambia: `{ puntas: 2 }` | `{ puntas: 1, abierto: false, congente: 0, esperaHasta: 0, noEntrar: [], estorba: [] }` |
+| `trato` | `(P, b)` → `{ puntas, abierto, congente, esperaHasta, noEntrar, estorba, sale }`: cómo conviene jugar **contra mí**. Se puede decir sólo lo que cambia: `{ puntas: 2 }` | `{ puntas: 1, abierto: false, congente: 0, esperaHasta: 0, noEntrar: [], estorba: [], sale: [] }` |
 
-`trato`, que el general lee cada vez que decide y deja en `E.tr`: `congente`: cuánto a pie por cada vehículo, en plata; si le falta, pide a pie · `esperaHasta`: hora hasta la que el grueso no empieza nada. **No espera** para defender su casa, ayudar a un pueblo suyo, cuando el otro tiene los cinco, ni si le sobra tropa para terminar la partida · `noEntrar`: `[{ x, z, r }]`, ahí no va ningún grupo salvo a defender · `estorba`: `[{ x, z, r, cuesta, id }]`, donde pasar sale caro pero se puede. `cuesta`: cuántos metros de rodeo valen la pena; `id`: lo que hay que romper para que deje de estorbar, o −1. Con eso el general da la vuelta si le conviene; si no hay por dónde, y a 120 m le sobra con qué (que alcance con el 60 % de lo que lleva), lo rompe; y si no, paga · `puntas`: con 2, le entra por dos lados a la vez: 8.2 · `abierto`: marcha en tres filas separadas 26 m, y se cierra al llegar o cuando hay con quién pelear. Los relojes del rival los sabe por `P.mal[1 - b]`, igual que una persona.
+`trato`, que el general lee cada vez que decide y deja en `E.tr`: `congente`: cuánto a pie por cada vehículo, en plata; si le falta, pide a pie · `esperaHasta`: hora hasta la que el grueso no empieza nada. **No espera** para defender su casa, ayudar a un pueblo suyo, cuando el otro tiene los cinco, ni si le sobra tropa para terminar la partida · `noEntrar`: `[{ x, z, r }]`, ahí no va ningún grupo salvo a defender · `estorba`: `[{ x, z, r, cuesta, id }]`, donde pasar sale caro pero se puede. `cuesta`: cuántos metros de rodeo valen la pena; `id`: lo que hay que romper para que deje de estorbar, o −1. Con eso el general da la vuelta si le conviene; si no hay por dónde, y a 120 m le sobra con qué (que alcance con el 60 % de lo que lleva), lo rompe; y si no, paga · `sale`: `[{ x, z, r }]`, lo que tienen encima y se esquiva caminando: el que quedó adentro **y mudo** camina de costado hasta salir y vuelve a lo suyo, y los demás siguen. Tarda en darse cuenta lo que diga su nivel: el fácil 3 s, el normal 1,5, el difícil 0,75 (`REFLEJO`) · `puntas`: con 2, le entra por dos lados a la vez: 8.2 · `abierto`: marcha en tres filas separadas 26 m, y se cierra al llegar o cuando hay con quién pelear. Los relojes del rival los sabe por `P.mal[1 - b]`, igual que una persona.
 
 **Una mezcla con claves que no son tipos** (`leg`) o de tipos nuevos (`bar`) anda: lo que vale es lo que cuesta según `cosa`, el lugar es el de los que da `sale`, contra qué sirve sale del arma y el blindaje de los que salen, y es «de guerra» si sale alguno con arma. Lo prueba `ganchos.mjs`.
 
@@ -589,19 +590,21 @@ La que no trae alguno, no pasa nada: sin ley juega con COMUN; sin `propio`, la W
 
 ### 9.1 Qué declara `src/facciones/XXX.js`
 
-Cada campo está explicado arriba de `src/facciones/index.js`. Los de siempre siguen igual. Los nuevos, todos opcionales: `tarjeta` (tres líneas para el inicio, de hasta 80, 210 y 155 letras; la tercera también la lee el que juega contra ella), `avisos`, `voz` (quién habla por la radio: un nombre, o uno por clave y `todas`), y las claves de `frases` `arranca gesto propio mal`. Y uno que sólo se mira con `conLey`:
+Cada campo está explicado arriba de `src/facciones/index.js`. Los de siempre siguen igual. Los nuevos, todos opcionales: `tarjeta` (tres líneas para el inicio, de hasta 80, 210 y 155 letras; la tercera también la lee el que juega contra ella), `lema` (una frase, al pie de la tarjeta), `propio.consejo` (lo que se le dice al final al que perdió, si lo de siempre nombra algo que ella no tiene), `avisos`, `voz` (quién habla por la radio: un nombre, o uno por clave y `todas`), y las claves de `frases` `arranca gesto propio mal`. Y uno que sólo se mira con `conLey`:
 
 ```js
 propio: {
-  verbo: { v, n, forma, quien, elegi, ayuda, dibujo, arma, dice, radio, ancho, tipo, circulo, mantiene, largo },   // la W y el botón grande
+  verbo: { v, n, forma, quien, elegi, ayuda, dibujo, arma, dice, radio, ancho, tipo, circulo, mantiene, largo, k, frase, lee },   // la W y el botón grande
   otros: [ … igual que el verbo, y con su `tecla` … ],                   // hasta tres, al lado
   clic: [{ v, cuando(P, yo, ids, blanco, p), dice }],                   // el clic derecho que es un verbo
-  cuenta: { n, dice, dibujo, lee(P, b), ajena },                        // el único contador propio; `ajena`: el rival también lo ve
+  cuenta: { n, dice, dibujo, lee(P, b), ajena },                        // el único contador propio; `ajena`: el rival también lo ve. `lee` → { v, de, reloj, tono, dice, parte, raya }: `dice`, qué alcanza con eso, al lado; `parte` (0 a 1), una tira llena hasta ahí, con una marca en `raya`
   filas(P, b),                                                          // hasta tres tarjetas fijas a la izquierda: { n, dice, reloj, tono, ids, x, z }
+  ajenas(P, b),                                                         // lo mismo, para el otro, en un renglón solo y con `dibujo` en vez del nombre
   cosas: { leg: { n, pl, f, dibujo, dice, mas, gana, pierde, tecla } },                  // lo que se encarga y no es un tipo, o lo que cambia en uno que sí
   junto(P, i),                                                          // a quién más se elige con uno (la legión)
   no: { fama: ['La {leg} todavía no es Famosa', 'Sin fama'] },          // textos de los motivos: [entero, el del botón chico], o uno solo
   pueblo(P, b, p),                                                      // cómo se queda con ese pueblo, o que no los toma
+  tuyo, toma,                                                           // dos textos: la ficha de un pueblo propio, y quién lo está tomando
   ojo(P, b, ids, x, z),                                                 // lo que EL OTRO tiene que saber antes de mandar gente ahí: «Peaje: 84»
   final(P, b),                                                          // [[nombre, valor], …]: hasta tres, para la hoja del final
 }
@@ -617,14 +620,20 @@ propio: {
 | `radio`, `ancho` | metros del redondel o del trazo que se apunta; si no dice, 3 |
 | `tipo` | el edificio que pone: el fantasma es ese edificio |
 | `circulo` | el tipo por el que se mide el círculo de la casa del otro (`'monte'`: 60 m), si lo prohíbe la ley por su cuenta y no el `circulo: 1` del verbo |
+| `k` | una palabra o un número que va siempre en la orden: dos botones pueden ser del mismo `v`. En la repetición, el nombre que se dice es el del que tiene esa `k` |
+| `frase` | la clave de `frases` que dice la radio al salir, si no es `gesto` o `propio` |
+| `lee(P, yo)`, en un verbo | el botón lleva su cuenta: `{ dice, pie, reloj, de, tono, globo }`. `dice`, cómo va, hasta catorce letras; `reloj` y `de`, hasta qué hora y cuántos segundos eran, para el número y la vela que se achica; `pie`, lo que va abajo si no corre nada y se puede (si no se puede, va el motivo); `globo`, lo que dice con el mouse encima, en vez de `ayuda`. Con uno que lo tenga, los botones son todos del mismo tamaño |
+| `dibujo` | trazos de SVG de 24 × 24. Un trazo con `class="papel"` y `style="--papel:color"` va relleno: apagado si no corre nada, vaciándose con el reloj de `lee` o de `ajenas` (que tiene que decir `de`), y rojo si es un mal momento |
 | `tecla` | la de cada uno de los `otros`: si no dice, **J**, **L** y **Mayús+W**. Las tomadas: `A M S G X Q P W O C B Z H Y` y, en los botones, `F T E R N V U D I K` |
-| `mantiene`, `largo` | segundos que hay que tenerlo apretado, con un anillo que se llena, y cómo se llama lo que hace. Manda el mismo `v`; `arma` recibe `o.largo` y pone otra `k` |
+| `mantiene`, `largo` | segundos que hay que tenerlo apretado, con un anillo que se llena, y cómo se llama lo que hace. El que se apunta queda en la mano al apretar, y el clic no espera a que suelten; el `ya` sale al soltar. Manda el mismo `v`; `arma` recibe `o.largo` y pone otra `k` |
 | `cuando` | contesta si ahora el clic derecho es ese verbo, o lo que se le suma a la orden. En el radar vale lo mismo, con el edificio o el pueblo que haya a menos de 9 m |
 | `lee` | `{ v, de, reloj, tono }`: el número, sobre cuánto, hasta qué hora, y `'mal'` si va en rojo |
 | `filas` | una por legión, por deuda, por aldea: `n`, un nombre corto; `dice`, cómo está, hasta doce letras; `reloj`, hasta qué hora. Tocarla elige a `ids` y lleva a `x, z` |
+| `ajenas` | lo que el rival tiene que ver, hasta tres: con `dibujo` y `globo`. En una repetición, que no tiene botones, salen las de los dos bandos |
 | `no` | los segundos son `{n}`, que en un `'~motivo'` también se ponen; lo demás que vaya entre llaves sale de `P.noDatos`. El corto, hasta doce letras; el que no lo trae usa el de todas, y si no hay, «Ahora no» |
 | `gana`, `pierde` | contra quién va bien y contra quién mal una unidad de las nuevas. Sin eso ese renglón no sale |
-| `pueblo` | una frase sin punto final. Sin ella, la pantalla dice cómo se toman siempre: hay que ponerla si la ley cambia `toma` |
+| `pueblo` | una frase sin punto final. La dicen el panel y el aviso de las 2:30, cuando se abren. Sin ella, la pantalla dice cómo se toman siempre: hay que ponerla si la ley cambia `toma` |
+| `tuyo`, `toma` | lo que dice la ficha de un pueblo propio, si ahí no se cura la tropa como en todas; y quién lo está tomando, si no es «tu tropa» («la luz»). Cuánto da sale de `ley.da` |
 | `ojo` | `b` es el bando de esta facción, y los `ids` son del otro: se lee al lado del cursor del rival, con esa gente elegida. Mira el lugar adonde los manda, no el camino |
 
 `avisos`: `{ clave: { mio, suyo, tono, va, frase } }`, el texto para el dueño y para el otro (el que falta, no se muestra), si el cartel lleva al lugar, y qué clave de `frases` dice la radio del dueño (un mal momento, si no dice otra, `mal`); `{n}` es un dato del aviso. Las frases del modo, hasta 80 letras. **El núcleo manda la clave; el texto es de acá**: cambiarlo no mueve la huella ni la marca.
@@ -633,12 +642,14 @@ propio: {
 
 ```js
 import { Vista } from './piezas.js';
-export default class extends Vista { actualiza(alfa, dt, camara) {}  evento(e) {}  fantasma(o, no) {}  radar(r) {}  suelta() {} }
+export default class extends Vista { actualiza(alfa, dt, camara) {}  evento(e) {}  fantasma(o, no) {}  obra(o) {}  radar(r) {}  suelta() {} }
 ```
 
-La clase recibe `{ motor, P, mapa, yo, b, modelos, piezas }`. Mira `P` y no escribe nunca. **Se arma una por bando que la juega** (`b`), la maneje quien la maneje: lo que el otro tiene que ver sale de la suya. `fantasma(o, no)` pinta la orden que se está apuntando, y con `null` la borra; si devuelve `true` ya pintó todo, y el fantasma de fábrica no va.
+La clase recibe `{ motor, P, mapa, yo, b, modelos, edificios, sonido, piezas }`. Mira `P` y no escribe nunca. Con `edificios.guia.set(id, [giro, echado, carga, vuelta])` mueve las partes `espejo` y `carga` de un edificio (al irse, las borra); con `sonido?.propio?.(fac, clave, x, z)` hace sonar lo de `propio.sonidos`; en `nubla`, de 0 a 1, dice cuánto sol se le va al campo (manda la que más pide); y en `senala`, un `Set`, a qué unidades mudas o quietas ya marca a su manera, para que no lleven además el aro gris. **Se arma una por bando que la juega** (`b`), la maneje quien la maneje: lo que el otro tiene que ver sale de la suya. `fantasma(o, no)` pinta la orden que se está apuntando, y con `null` la borra; si devuelve `true` ya pintó todo, y el fantasma de fábrica no va. `obra(o)`, sólo en la del que juega: el edificio que se está por ubicar, `{ tipo, x, z, no }`, en cada cuadro.
 
-Se pinta con `this.piezas`, que se piden **en cada cuadro**: la que no se pide, no está. `circulo(x, z, r, { color, raya, parte })` · `camino([[x, z], …], { ancho, color, lleno })` · `marca(x, z, r)` («esto se toca») · `aro(i)` · `reloj(i, hasta, { parte })` · `numero(x, z, n, { alto, de })`, con `de`, «3/5» · `cartel(x, z, 'XII', { alto })`, hasta doce letras · `abanico(x, z, giro, medio, r)`, para dónde mira y cuánto cubre · `precio(clave, { x, z, texto, $, o, no })`, un cartelito que se toca y manda la orden `o`. Van adentro de las mallas de `marcas.js` y no suman dibujos, menos `cartel`, que es uno por cada uno: tres o cuatro están bien, cuarenta no. El color es `'mio'`, `'suyo'` o uno suelto: el de la facción no va, que verde y rojo son de uno y del otro.
+Se pinta con `this.piezas`, que se piden **en cada cuadro**: la que no se pide, no está. `circulo(x, z, r, { color, raya, parte })` · `camino([[x, z], …], { ancho, color, lleno })` · `marca(x, z, r)` («esto se toca») · `aro(i)` · `reloj(i, hasta, { parte })` · `numero(x, z, n, { alto, de })`, con `de`, «3/5» · `cartel(x, z, 'XII', { alto, talla })`, hasta doce letras · `abanico(x, z, giro, medio, r)`, para dónde mira y cuánto cubre · `precio(clave, { x, z, texto, $, o, no })`, un cartelito que se toca y manda la orden `o`. Van adentro de las mallas de `marcas.js` y no suman dibujos, menos `cartel`, que es uno por cada uno: tres o cuatro están bien, cuarenta no. El color es `'mio'`, `'suyo'` o uno suelto: el de la facción no va, que verde y rojo son de uno y del otro.
+
+`solidos(alfa, dt)` se llama en cada cuadro, antes que `actualiza`, para lo que es un modelo y no una marca: `this.edificios.pieza('XXX_nombre', b, x, y, z, { giro, esc, color, corte, quema, golpe, sombra })` pone uno de los de `PROPIOS` en el dibujo de los edificios. `this.edificios.otro[b] = { arsenal: 'XXX_nombre' }` cambia con cuál se dibuja un tipo; al soltar se devuelve en `{}`. `this.unidades.baja[i] = 1`: ése se va con el arma baja. Es lo que usa el Shogunato para sus faroles, su grúa y su cobro.
 
 `radar(r)` pinta lo suyo en el radar, quince veces por segundo: `r.linea([[x, z], …], { color, raya })` y `r.punto(x, z, { color, r })`, en metros del campo.
 
@@ -727,8 +738,8 @@ Los números son los de cada hoja en FACCIONES.md. **efectos** = lo que escribe 
 | 3 | Kanemura: romper por ese valor | `cayo` |
 | 4 | Akabane: sumar un pueblo, o una barcaza anclada | `cayo` (con el id del pueblo, o por tipo y `marca`); los desalojados y tapados, por `parado` |
 | 5 | El que cumple se lo queda; salen del Centro | `segundo` |
-| 6 | El cobro, 20 s | efectos `mudo`; `P._tropa` al Centro; `contesta` les niega lo demás (`'manda'`) o acorta los ids; `P.saca`; `P.ponMal`, uno por deuda, hasta tres |
-| 7 | Los faroles los ve el rival, con aviso a 30 y 10 s | `cuenta` con `ajena`; `P.di` |
+| 6 | El cobro, 25 s | efectos `mudo`; `P._tropa` al Centro; `contesta` les niega lo demás (`'manda'`) o acorta los ids; `P.saca`; `P.ponMal`, uno por deuda, hasta tres |
+| 7 | Los faroles los ve el rival, con aviso a 30 y 10 s | `propio.ajenas`; `P.di` |
 | 8 | Sin obreros prestan siempre; romper lo prestado paga un cuarto | `segundo` sin `COMUN.segundo`; `cayo` + `P.entra` al que rompió |
 
 ### 10.5 NRE
@@ -764,11 +775,11 @@ Los números son los de cada hoja en FACCIONES.md. **efectos** = lo que escribe 
 | 3 | Alumbrar: ×1,6 sin gastar, cura, pueblo | `rinde`; `c.gasta` 0; `cura`; `toma` |
 | 4 | Cegar | efectos `mudo`; `enTregua` |
 | 5 | Sol Hambriento | `k` 3 con `mantiene`; `P.ponMal` con hora 0, y `P.quitaMal` |
-| 6 | Templo, también en las lomas | `donde`, adentro de los 10 m de una (`P.mapa.lomas`); `cupo` no; el techo de luz, `templo` sin `parado & 1` |
+| 6 | Templo, también en las lomas | `donde`, adentro del círculo de una (`P.mapa.lomas`); `cupo` no; el techo de luz, `templo` sin `parado & 1` |
 | 7 | Sin Herramientas; Naves en Villa, Tanque en Ciudad | `cosa` |
 | 8 | Arranque | `arranca` |
 
-`P.mapa.lomas` ya está: `{ x, z, r: 10 }` por cada una de las cuatro. En la punta justa no entra; adentro del círculo, sí (6.1).
+`P.mapa.lomas` ya está: `{ x, z, r: 13 }` por cada una de las cuatro. En la punta justa no entra; adentro del círculo, sí (6.1).
 
 ### 10.8 SHD
 | | Regla | Con qué |
@@ -987,3 +998,29 @@ Se escribieron Alta Mar y Roma contra la primera versión de estos ganchos, y ot
 **Lo que ya no hace falta escribir en una ley:** cuidarse de `P.propio[b]` vacío, copiar `trato` entero, deshacer lo anotado cuando la orden no salió, sacarle la gente al general cada segundo, y bajar a los de adentro de un pueblo que se perdió. Los dos borradores se pasaron a esto y quedaron más cortos: Alta Mar, de 25.036 a 24.527 letras; Roma, de 29.438 a 28.735, y las dos con más cosas dichas en la pantalla.
 
 **Una trampa que queda:** `P.propio[1 - b]` es el cuaderno de **otra** ley. El que pregunta algo de los dos lados (¿hay una aduana ahí, de quien sea?) tiene que contar con que esa clave no esté.
+
+---
+
+## 14. Qué cambió al hacer las dos primeras
+
+El Reino Celeste (`NAS`) y el Shogunato (`ZJP`) ya están enteros. Lo que les faltó a los ganchos se sumó para cualquiera, y con la ley común da lo mismo que antes. Todo está dicho en su parte; esto es para el que ya la había leído.
+
+| | Antes | Ahora | Parte |
+|---|---|---|---|
+| `rinde` | sólo el ritmo de juntar | si es más que lo de siempre, también lo que trae cada viaje | 4 |
+| `toma` | de 0 para arriba | menos de 0: no lo toma, pero no deja que lo tome el otro | 4 |
+| Demoler, y desarmar a medio hacer | siempre se podía | con un tiro de hace menos de 7 s, `'tiros'` | 7 |
+| `ia.guarda` | no estaba | lo que la computadora no gasta, porque es para un verbo | 8.1 |
+| `trato.sale` | no estaba | de dónde tiene que salir ya la gente de la computadora de enfrente | 8.1 |
+| Lo primero de peso | siempre un tanque | si su ley trae antes las naves, una nave | 8.1 |
+| Las lomas | 10 m | 13 m: en una no entraba nada | 6.1 |
+| Un verbo que se apunta y se mantiene | no se podía tener las dos cosas | queda en la mano al apretar, y el fondo sale igual si se llena el anillo | 9.1 |
+| `k`, `frase` y `lee` en un verbo; `ajenas`; `parte` y `raya` en `cuenta`; `tuyo` y `toma` | no estaban | la cuenta en el botón, lo que ve el otro, y las fichas de un pueblo | 9.1 |
+| `solidos`, `edificios.pieza`, `otro` y `guia`, `unidades.baja`, `nubla`, `senala`, `obra` | no estaban | una vista puede poner modelos, mover partes de un edificio, y bajarle el arma a uno | 9.2 |
+
+**Lo que se vio jugando, para las que siguen:**
+- **Un aviso se da cuando la cosa pasa, no cuando se pide.** El de la luz salía con el clic y llegaba dos segundos después, a un lugar vacío.
+- **Lo que la hoja manda a pantalla con dos números no entra en 1280×720.** El contador dice una cosa sola, en doce letras.
+- **Si una regla promete un apuro, hay que medir cuánto le sobra a la computadora**: Sakaguchi daba 3:00 y se pagaba a los 1:08.
+- **Lo que se paga rompiendo se puede aprovechar desde los dos lados**: el que rompe cimientos y el que demuele lo que le rompen.
+- **El general de la computadora no aprovecha un mal momento de 20 s.** No sale más seguido, y hacerlo arriesgarse más no le rinde (medido, en `EQUILIBRIO.md`): lo aprovecha el que ya está encima.

@@ -31,7 +31,7 @@ Valen sólo en el modo con facciones. Con la ley común el juego queda como hoy,
 | **Sacar sin tirar** | Lo que una facción le quita a la otra sin disparar (la válvula de la Unión, el peaje de Alta Mar, la ceguera del Reino Celeste, el barro del Directorio) **empieza a las 2:30** y **se ve antes de que pase**, en el campo de los dos: la marca del auto, el círculo de boyas con su precio, el redondel, la franja pintada | Perder algo y no saber qué fue |
 | **Círculo de casa** | A menos de **110 m** del punto donde arrancó el rival (`P.mapa.bases[1-b]`, fijo aunque pierda el Centro) no se contrata, acampa, funda, cava ni construye, y no se le cierra la válvula a nadie. Pintado en el suelo. Única excepción: el monte del Imperio, hasta 60 m | Tropa, campamentos y torres que aparecían en la puerta |
 | **Pueblos** | Nadie los toma antes de 2:30 (`PUEBLO.abre`, como hoy). El recién tomado arranca con **40 %** de la vida, 720, y se arregla con el tiempo como hoy | El que lo tocaba primero se lo quedaba hasta los tanques |
-| **Sin sorpresa** | Al que recibió un tiro hace menos de 7 s su dueño no lo puede despedir. Lo que vence solo (una deuda, quedarse sin plata) sí se lo lleva | Negarle los restos o la deuda al otro apretando un botón |
+| **Sin sorpresa** | Al que recibió un tiro hace menos de 7 s su dueño no lo puede despedir; al edificio, ni demolerlo ni desarmarlo a medio hacer. Lo que vence solo (una deuda, quedarse sin plata) sí se lo lleva | Negarle los restos o la deuda al otro apretando un botón |
 | **El mal momento** | Cada facción tiene uno (la tabla está en la parte 6). Los **cinco que duran poco se les avisan a los dos** cuando empiezan, con su reloj: la cuba apagada, el apagón, el cobro, el Sol Hambriento y el Desborde. Los otros cinco se ven en el campo y están en la ayuda de esa facción | El que juega contra ella no se enteraba de cuándo entrar |
 | **Rendirse** | La computadora se rinde comparando `ley.pesa`, no sólo lo que lleva arma | La Unión sin tropa pero con plata, y Albión con puros obreros, se rendían ganando |
 | **Bestia** | La común, con el modelo de cada una. Las reglas propias de bestia van después, junto con las superarmas | Sale a los 24:48: diez reglas para los últimos cinco minutos |
@@ -294,23 +294,23 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 
 > «Le prestan todo, hasta los obreros, y siempre está debiendo.»
 
-**Qué se toca.** Tres **faroles**, uno por Casa, siempre en el mismo lugar. Tocar pide; en el de Sakaguchi, tocar de nuevo paga. W los abre para usar 1, 2 y 3. **La vela de cada farol es el reloj.**
+**Qué se toca.** Tres **faroles**, uno por Casa, siempre en el mismo lugar. Tocar pide; en el de Sakaguchi, tocar de nuevo paga. Cada uno con su letra: **W** Sakaguchi, **J** Kanemura, **L** Akabane. **La vela de cada farol es el reloj.**
 
 **Reglas**
-1. **Arranca** con 6 obreros, 50 c y 80 h. El Centro **no hace obreros**; no tiene Fábrica ni Pista. Cuartel, sí.
-2. **Sakaguchi presta gente**, desde 0:00: 4 obreros. Pide 320 de lo que sea en 3:00, y 40 más cada vez, hasta 560. Se paga **tocando el farol**: pagar o gastar en otra cosa es la decisión.
-3. **Kanemura presta máquinas**, desde **4:00**: en Campamento 2 Exploradores (deuda 280), en Villa 1 Tanque (600), en Ciudad 2 Tanques y 1 Artillería (1.600). Se paga rompiendo por ese valor en 2:30, con cualquier unidad propia. Obreros y cargueros cuentan la mitad; los edificios, enteros.
+1. **Arranca** con 6 obreros, 50 c y 80 h. El Centro **no hace obreros**; no tiene Fábrica ni Pista. Cuartel, sí. La Bestia, que es de todas, le sale del Arsenal.
+2. **Sakaguchi presta gente**, desde 0:00: 4 obreros. Pide 320 de lo que sea en 2:00, y 40 más cada vez, hasta 560. Se paga **tocando el farol**, todo junto y de lo que más haya: pagar o gastar en otra cosa es la decisión.
+3. **Kanemura presta máquinas**, desde **4:00**: en Campamento 2 Exploradores (deuda 360), en Villa 1 Tanque (780), en Ciudad 2 Tanques y 1 Artillería (2.080): 1,3 veces lo que valen. Se paga rompiendo por eso en 2:30, con cualquier cosa propia. Obreros y cargueros cuentan la mitad; los edificios, enteros, y el que se está levantando, la parte que ya está.
 4. **Akabane presta soldados**, desde 2:30. Mientras quede un pueblo vacío que se pueda tomar: 2 Fusileros, y se paga sumando un pueblo en 1:30. Después: 3 Fusileros y 2 Antitanques, y se paga con un pueblo **ajeno** en 3:00. No cuentan los desalojados ni los tapados por una aduana; si no hay ninguno que se pueda tomar, su farol no se prende. Contra Alta Mar, que no tiene pueblos, romperle una **barcaza anclada** vale como tomarle uno.
 5. **Si cumple**, lo prestado es suyo y queda entero de vida; sigue con la marquita de la Casa. Una deuda por Casa a la vez. Todo **sale caminando de su Centro**; nunca aparece en el frente.
-6. **Si no cumple, cobran: Deudas de Sangre.** Durante **20 s**, todo lo que esa Casa le dio alguna vez, lo debido y lo ya pagado, **deja de tirar, da media vuelta y camina hacia su Centro** (los 6 obreros del principio son suyos y no cuentan). Al terminar, la Casa se lleva **todo lo prestado que no se terminó de pagar** —lo que había pagado a cuenta se pierde— y cierra 3:00. Lo pagado vuelve a hacer caso.
-7. Los faroles y sus velas **los ve también el rival**, con aviso a los 30 y a los 10 s.
-8. Al que se queda **sin ningún obrero**, Sakaguchi le presta siempre, aunque esté cerrado. El que **rompe algo prestado y sin pagar** cobra un cuarto de su precio en chatarra.
+6. **Si no cumple, cobran: Deudas de Sangre.** Durante **25 s**, todo lo que esa Casa le dio alguna vez, lo debido y lo ya pagado, **deja de tirar, da media vuelta y camina hacia su Centro** (los 6 obreros del principio son suyos y no cuentan). Al terminar, la Casa se lleva **todo lo prestado que no se terminó de pagar** —lo que había pagado a cuenta se pierde— y cierra 2:30. Lo pagado vuelve a hacer caso. Si de esa Casa no queda nadie, cierra igual y no se avisa: no hay a quién ver irse.
+7. Los faroles y sus velas **los ve también el rival**, con aviso a los 30 y a los 10 s, si queda alguien a quien ver irse.
+8. Al que se queda **sin ningún obrero**, Sakaguchi le presta siempre, aunque esté cerrado, no haya lugar o se le deba: la deuda nueva reemplaza a la vieja. El que **rompe algo prestado y sin pagar** cobra un cuarto de su precio en chatarra.
 
 **Núcleo.** Entra casi entera en su archivo. `P.propio[b] = { sak, kan, aka }`, cada una `{ pide, van, vence, cierra, veces, ids, para }`. `marca` = Casa (queda después de pagar), `vence` = hora. El cobro es `mudo` y una marcha al Centro para los que tienen esa marca hasta `para`; mientras tanto `puede` les niega cualquier otra orden. Llega con `P.crea` en la puerta del Centro, se va con `P.saca`. Kanemura cuenta con `cayo`; Akabane, con el cambio de dueño en `pasaPueblos` (o con la barcaza anclada que cae). `hace.pide` y `hace.paga` `{k}`. `socorro` no da nada: lo reemplaza la regla 8.
 
-**La computadora.** *Para jugarla*, tres preguntas por segundo: ¿pago a Sakaguchi en 2:20 a como viene entrando?, ¿hay a menos de 200 m algo por 1,3 veces la deuda?, ¿hay un pueblo a menos de un minuto? **No abre una deuda nueva si alguna de las que tiene no llega a cumplirse al ritmo que viene.** Deja de pedir obreros a los 26. Con máquinas prestadas en la calle, **va a buscar**, no espera. Si un cobro empieza en medio de una pelea, lo demás recula con ellos. *Contra ella:* `esperaHasta` = la hora en que vence lo más caro, sólo si lo prestado vale más que lo propio cerca; ahí **entra en los 20 s del cobro**. Si no, sale a romper lo prestado, que paga.
+**La computadora.** *Para jugarla*, tres preguntas por segundo: ¿pago a Sakaguchi a tiempo, a como viene entrando?, ¿hay a menos de 200 m, de la tropa o de la puerta, algo por 1,3 veces la deuda?, ¿hay un pueblo a menos de un minuto, de la puerta si está vacío y de la tropa si es ajeno? **No abre una deuda nueva si alguna de las que tiene no llega a cumplirse al ritmo que viene**; eso se mira recién pasada la mitad del plazo, que antes todas parecen perdidas. Deja de pedir obreros a los 26. Con máquinas prestadas en la calle, **va a buscar**, no espera. Si un cobro empieza en medio de una pelea, lo demás recula con ellos. *Contra ella:* `esperaHasta` = la hora en que vence lo más caro, sólo si lo prestado vale más que lo propio cerca; ahí **entra en los 25 s del cobro**. Si no, sale a romper lo prestado, que paga.
 
-**Pantalla.** En cada farol: qué da, qué pide, cuánto va (`500 de 600`) y la vela. Antes de pedir dice qué pasa si no cumplís («Si fallás: 12 obreros dan media vuelta 20 s»). Habla siempre la misma persona, el que lleva el Libro del Giri: nunca amenaza, recuerda. Ningún cartel que tape el campo.
+**Pantalla.** En cada farol: qué da, qué pide, cuánto va (`500 de 600`) y la vela. Antes de pedir dice qué pasa si no cumplís («Si fallás: 12 obreros dan media vuelta 25 s»). Habla siempre la misma persona, el que lleva el Libro del Giri: nunca amenaza, recuerda. Ningún cartel que tape el campo.
 
 **Dibujo.** Tres faroles que se distinguen por la forma, no sólo por el color: Kanemura cuadrado y verde, Sakaguchi redondo y rojo, Akabane alto y violeta. Lo prestado lleva el farol chico arriba; lo pagado, una marquita. En el cobro, el farol se pone rojo y **todo lo de esa Casa baja el arma, da media vuelta y se va caminando a casa**: se lee desde lejos y sin cartel. La grúa grande del astillero es el Mecha arrodillado: al que se entera a los 24:00 le tiene que cerrar.
 
@@ -318,9 +318,11 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 - La computadora cumple **dos de cada tres** deudas (de 55 a 75 %).
 - A los 5:00 tiene de 22 a 26 obreros y casi nada en la caja; a los 10:00, no más de 4.500 libres sin pelear.
 - Tiene al menos una deuda corriendo el 70 % del tiempo hasta los 20:00.
-- El que entra en los 20 s del cobro gana esa pelea más de 6 de cada 10 veces.
+- El que entra en los 25 s del cobro gana esa pelea más de 6 de cada 10 veces.
 
-**Tornillo:** cuánto hay que romper para Kanemura (1 vez el valor; de 0,8 a 1,3). Si el cobro pesa mucho o poco, su número son los 20 s (de 12 a 25).
+**Tornillo:** cuánto hay que romper para Kanemura (**1,3** veces el valor; de 0,8 a 1,3: está en la punta). Si el cobro pesa mucho o poco, su número son los **25 s** (de 12 a 25: también en la punta).
+
+**Medido**, computadora contra computadora: contra la común gana 57 % de 80; contra el Reino Celeste, 36 % de 160 (entra por un punto); con el gesto quieto, 0 de 40. Cumple 73 de cada 100 deudas: Sakaguchi todas (a los 1:07, y nunca más de 1:39), Akabane 64, Kanemura 55. Es más fuerte tarde: entre los 15:00 y los 20:00 tiene uno o dos pueblos y entre la mitad y dos tercios de la tropa del otro, y a los 25:00, en Meganación, lo pasa. Cada pasada, en `EQUILIBRIO.md`.
 
 **Qué objetaron y cómo quedó**
 - *Las Casas estaban cruzadas* (nota de lore) → Sakaguchi, la gente; Kanemura, las máquinas; Akabane, los soldados.
@@ -328,18 +330,30 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 - *Quedarse quietos 20 s en medio de la pelea era regalar el ejército, y raro de mirar* → dan media vuelta y se van a casa: el que ataca gana el lugar, no todo.
 - *La regla de la tercera deuda era una cuenta más* («si debés a las tres y fallás una, cobran las tres») → salió. Cada deuda vence sola; el nombre Deudas de Sangre queda para el cobro.
 - *¿Lo que ya pagó de esa deuda se devuelve?* → no. Se llevan lo prestado y lo pagado a cuenta se pierde; el farol dice todo el tiempo cuánto va.
-- *Que se vayan también los pagados suena injusto* → es lo que hace que deber siga importando a los 15:00; y a los 20 s vuelven, enteros.
+- *Que se vayan también los pagados suena injusto* → es lo que hace que deber siga importando a los 15:00; y a los 25 s vuelven, enteros.
 - *Akabane pagaba por hacer lo que ibas a hacer igual: 1.200 gratis antes de 5:30* → 2 soldados mientras haya pueblos vacíos; después, uno ajeno.
 - *Dos exploradores gratis a los 2:00* → Kanemura abre a los 4:00, y el obrero cuenta la mitad.
 - *La respuesta era encerrarse, aburrida para los dos* → romper lo prestado paga, y los faroles dicen cuándo se le va la tropa.
 - *Tres botones que se aprietan apenas se prenden* → Sakaguchi se paga a mano, y una deuda que no se cumple se lleva a los viejos de paseo.
 - *Quedarse sin obreros era morir en vida* → la regla 8.
+- *W y después 1, 2 o 3 son dos teclas, y del 1 al 9 son los grupos de tropa* (Vuelta 1, al jugarla) → una letra para cada Casa: W, J y L, que son las que el juego ya tiene para los verbos.
+- *Pagar de a poco pide otro botón y otra cuenta* (Vuelta 1) → el sobre va entero y de una vez.
+- *Sin Fábrica no hay de dónde sacar la Bestia* (Vuelta 1) → del Arsenal, que acá es el astillero: la grúa grande es el Mecha.
+- *Sakaguchi nunca apretaba* (la mirada de la Vuelta 1) → la regla daba 3:00, y la computadora le paga a los 1:08, y como mucho a los 1:39, en los tres niveles: la vela no decía nada. Ahora son **2:00**.
+- *La computadora de enfrente espera a que le cobren pero no entra* (la mirada) → medido: durante un cobro sale a atacar el doble de seguido que en el resto de la partida. Lo que sí se vio es que contra el Reino Celeste perdía de más (34 % de 80): ahí se aflojó Kanemura, de 1,3 a **1,2** veces. Las cuentas, en `EQUILIBRIO.md`.
+- *El otro demolía lo que le estaban rompiendo, y a Kanemura no se le pagaba* (la mirada) → es la «Sin sorpresa» de todas, que hablaba sólo de despedir gente: con tiros encima tampoco se demuele ni se desarma.
+- *Un cimiento recién marcado pagaba como el edificio entero* (la mirada) → paga la parte que ya está levantada.
+- *Los cobros sin nadie a quien cobrarle se avisaban igual, y la franja llevaba a un lugar vacío* (la mirada) → sin gente no hay cobro: esa Casa cierra y listo. Con gente, la franja lleva adonde están yéndose, y al terminar dice que los pagados ya hacen caso.
+- *El rojo de Sakaguchi y el rojo del cobro eran el mismo* (la mirada) → en el cobro el farol chico se apaga y se prende.
+- *Con romper 1 vez lo prestado ganaba dos de cada tres* (Vuelta 1, medido) → 1,3 veces, y el cobro, 25 s en lugar de 20. Contra el Reino Celeste eso era de menos (34 % de 80): quedó en **1,2**, que da 36 % de 160.
 
 **Qué queda abierto**
-- Decide la prueba: **el cobro**. Si sobra, la Casa se lleva lo que se debía y cierra 3:00, sin que nadie más dé media vuelta. Quedan las mismas ocho reglas, más cortas.
+- Decide la prueba: **el cobro**. Si sobra, la Casa se lleva lo que se debía y cierra 2:30, sin que nadie más dé media vuelta. Quedan las mismas ocho reglas, más cortas.
+- **Cuánto cierra la Casa que cobró:** resuelto, 2:30 y no 3:00, con Kanemura en 1,3 veces. Con 3:00 pasaba demasiado rato sin a quién pedirle: `EQUILIBRIO.md`, pasada 5.
+- **La W se queda sin uso**: con 26 obreros ya no se le pide más gente a Sakaguchi, y a veces pasan más de 5 minutos sin tocar un farol (la mitad de las partidas), cuando la meta son 2. Falta decidir qué más presta, o si a esa altura la W pasa a otra Casa: es una regla nueva, no un número.
 - Decide la prueba: que se vayan también los pagados. Si pesa mucho, sólo lo debido, y la Casa cierra 4:00.
 
-**Lore.** *Del mod:* las tres Casas y quién es quién («La plata de los Zaibatsu, el músculo de la Yakuza, la ciencia de SRS»), Kanemura, Sakaguchi y Akabane; el Giri y el Libro del Giri, que lleva Tadashi Mori: «Nunca cobra una deuda. Solo le recuerda a la gente, muy amablemente, que existe»; los faroles; Las Casas Afilan los Cuchillos, Laboratorios Cerrados, Deudas de Sangre; el Mecha construido en secreto: «No eran grúas»; la que manda, la Shōgun Almirante Kaede Mori: «Desde hoy, los astilleros responden a mí». *Del shooter:* «La deuda se paga de pie», «{x} saldó su deuda». *Nuestro:* las tres maneras de pagar, los plazos, los 20 s y el premio por romper lo prestado.
+**Lore.** *Del mod:* las tres Casas y quién es quién («La plata de los Zaibatsu, el músculo de la Yakuza, la ciencia de SRS»), Kanemura, Sakaguchi y Akabane; el Giri y el Libro del Giri, que lleva Tadashi Mori: «Nunca cobra una deuda. Solo le recuerda a la gente, muy amablemente, que existe»; los faroles; Las Casas Afilan los Cuchillos, Laboratorios Cerrados, Deudas de Sangre; el Mecha construido en secreto: «No eran grúas»; la que manda, la Shōgun Almirante Kaede Mori: «Desde hoy, los astilleros responden a mí». *Del shooter:* «La deuda se paga de pie», «{x} saldó su deuda». *Nuestro:* las tres maneras de pagar, los plazos, los segundos del cobro y el premio por romper lo prestado.
 
 ---
 
@@ -459,14 +473,14 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 
 > «Sus templos guardan luz y la apuntan con espejos, todos a un mismo lugar.»
 
-**Qué se toca.** W y un punto, o agarrar el redondel y arrastrarlo: ahí apuntan todos los espejos. **Prendido gasta; apagado junta.** Tocar el disco de luz lo apaga.
+**Qué se toca.** W y un punto: ahí apuntan todos los espejos. **Prendido gasta; apagado junta.** La W ya deja apuntando: no hay que soltarla. Otro clic ahí mismo, ya encima del enemigo, lo encandila. J, o el botón «Apagar», lo apaga.
 
 **Reglas**
 1. **Luz (Inti-Soma)**: cada **Templo** guarda **20**. El Centro es el primero, y hasta cuatro más: 100. Con el rayo apagado se llena entera en **40 s**, tenga los que tenga; prendido no junta. Arranca con 20. Si le rompen un Templo baja el techo y se pierde la misma parte de lo guardado: con tres, un tercio.
 2. **Un solo rayo**: 10 m de radio, corre a 20 m/s y lo ven los dos. Llega hasta **130 m** de un Templo, del Centro o de un pueblo propio, y a **210** desde un Templo puesto en una de las **dos lomas de su lado**: (±104, −166) y (±98, 178), con el signo de su base. Un segundo Centro y los pueblos dan alcance, pero no guardan luz.
-3. **Alumbrar, 1 de luz por segundo.** Sobre un **campo propio** se junta **×1,6** y el campo no se gasta. Su **tropa** se cura ahí 3 % por segundo tras 7 s de calma, y en ningún otro lado. Un **pueblo vacío** es suyo tras 20 s quieto encima, si no llega nadie armado del otro lado a menos de 24 m: **pide dos templos llenos**. Se apaga solo al llegar a 10; si estaba sobre un campo, se vuelve a prender solo cuando se llena.
-4. **Cegar, 10 de luz por segundo.** Es un segundo toque sobre el enemigo, con 30 de luz como mínimo. El que está adentro del redondel no tira, sea tropa o defensa, hasta que salga, el rayo se mueva o se corte. **Se corta solo al llegar a 10**, como alumbrar. El Centro, la aldea y el pueblo no se encandilan. No funciona antes de 2:30. Pasear el rayo por encima del enemigo sin cegar no hace nada.
-5. **El Sol Hambriento**: para gastar también el fondo hay que **mantener apretado el disco**, que se pone rojo. Es un segundo más de ceguera, y si la luz llega a **cero** quedan **20 s sin rayo, sin cura y sin juntar**, con aviso a los dos. Es una decisión: soltando nunca se llega.
+3. **Alumbrar, 1 de luz por segundo.** Sobre un **campo propio**, uno solo por vez, se junta **×1,6** (el obrero trae también más en cada viaje) y el campo no se gasta. Su **tropa** se cura ahí 3 % por segundo tras 7 s de calma, y en ningún otro lado. Un **pueblo vacío** es suyo tras 20 s quieto encima, si no llega nadie armado del otro lado a menos de 24 m: **pide dos templos llenos**. Su tropa no los toma, pero, como la de cualquiera, al lado de uno vacío no deja que lo tome el otro. Se apaga solo al llegar a 10; si estaba sobre un campo, se vuelve a prender solo cuando se llena.
+4. **Cegar, 10 de luz por segundo.** Es un segundo toque sobre el enemigo, con 30 de luz como mínimo. El que está adentro del redondel no tira, sea tropa o defensa, hasta que salga, el rayo se mueva o se corte. **Encandila, y empieza a gastar así, cuando llega**: si al llegar ya no queda nadie, sigue alumbrando. **Se corta solo al llegar a 10**, como alumbrar. El Centro, la aldea y el pueblo no se encandilan. No funciona antes de 2:30. Pasear el rayo por encima del enemigo sin cegar no hace nada.
+5. **El Sol Hambriento**: para gastar también el fondo hay que **mantener apretado** la W o el botón «Luz» un segundo, mientras ciega. Es un segundo más de ceguera, y si la luz llega a **cero** quedan **20 s sin rayo, sin cura y sin juntar**, con aviso a los dos. Es una decisión: sin mantener apretado nunca se llega, y mientras quede luz se puede cortar.
 6. **Templo**: 90 h, 20 s, 700 de vida. Va donde se construye siempre y en las lomas aunque estén lejos.
 7. **No tiene Herramientas.** Las Naves le llegan en Villa; el Tanque, recién en Ciudad.
 8. Arranca con 5 obreros y los 660 de siempre.
@@ -481,11 +495,13 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 
 **Núcleo.** `P.propio[b] = { luz, x, z, dx, dz, modo, campo, hasta }`: `modo` es 0 apagado, 1 alumbra, 2 ciega; `campo` = cuál vuelve a prender; `hasta` = fin del Sol Hambriento. `rinde` ×1,6, `gasta` 0, `pisa` = `mudo` al ajeno de adentro, `cura`, `toma`, `etapa` cambiada, `tiene` sin Herramientas, `donde` acepta lomas; el techo cuenta los `templo` sin `parado`. Hay que sacar las lomas del relieve (`mapa.js:75`) a `P.mapa.lomas` y comprobar que ahí entra un Templo y que un obrero llega. `hace.luz` `{x,z,modo}`; `modo` 3 es gastar el fondo.
 
-**La computadora.** *Para jugarla:* deja marcado el campo con más obreros; construye el segundo Templo apenas puede, y desde Villa uno en una loma; si ve tropa ajena cerca de la suya guarda 30 o más; ciega cuando **ya se están tirando** y adentro hay más de 300; sólo gasta el fondo si con ese segundo la gana. Alumbra el pueblo vacío sin nadie. *Contra ella:* marcha `abierto`; si le cae encima, los de adentro salen de costado y los demás siguen; **`flanco` = Templos (150; 250 el de la loma)**; con el disco abajo de 30, y en el Sol Hambriento, entra; deja un soldado en el pueblo que quiere cuidar.
+**La computadora.** *Para jugarla:* deja marcado el campo con más obreros; construye el segundo Templo apenas puede, en casa, y otro a los 1:35 en la loma del pueblo del costado; pasada la tregua no gasta en el campo más de dos quintos de lo que entra, así la pelea la encuentra con luz; si ve tropa ajena cerca de la suya, apunta ahí antes de que empiecen; al que se queda parado cerca sin tirar lo espera 10 s, y después sigue en lo suyo sin bajar de la reserva; ciega cuando **ya se están tirando** y adentro hay más de 300; sólo gasta el fondo si con ese segundo la gana. Alumbra el pueblo vacío sin nadie. *Contra ella:* marcha `abierto`; si le cae encima, los de adentro salen de costado y los demás siguen; **`flanco` = Templos (150; 250 el de la loma)**; con el disco abajo de 30, y en el Sol Hambriento, entra.
 
-**Pantalla.** Un disco de luz con una marca en 30, y al lado qué alcanza: «60: cincuenta segundos de campo o cinco de ceguera». Lo ven los dos. Al agarrar el redondel se ve hasta dónde llega. **De cada Templo sale un hilo de luz hacia el redondel**: se ve cuáles están apuntando y cuál falta. En el botón, la cuenta del Sol Hambriento. El redondel va en el radar de los dos. Al poner uno en una loma: «Templo en la altura: llega más lejos». Al cegar, el número de atrapados.
+**Pantalla.** El contador, con una tira que se llena, una marca en 30, y al lado para qué alcanza, una cosa sola: «ciega 5 s», o «campo 15 s» si no llega a 30; mientras ciega, lo que le queda, con un decimal. Lo ven los dos. Al apuntar se ve hasta dónde llega. **De cada Templo sale un hilo de luz hacia el redondel**: se ve cuáles están apuntando y cuál falta. En el botón, la cuenta del Sol Hambriento. El redondel va en el radar de los dos. Al poner uno en una loma: «Templo en la altura: llega más lejos». Al cegar, el número de atrapados.
 
 **Dibujo.** Un redondel pintado en el suelo con un poco de brillo arriba, no una luz de verdad: así no cuesta. Templo: muros de piedra en escalera, un disco de espejos que gira y baterías adentro; el que está en la loma se ve de lejos. En el Sol Hambriento, los espejos bajan y el campo se opaca. Gente que junta luz con ingeniería, sin máscaras, sin plumas y sin la bandera de cuadros.
+
+*Cómo quedó.* El Templo: tres terrazas de piedra con las esquinas en escalera, andén verde en la primera, escalinata con un canal de luz, cuatro baterías de vidrio en las puntas y el disco arriba, en su horquilla. El disco se mueve de verdad por lo que pasa: juntando mira al sol y da vueltas; apuntando se pone a mitad de camino entre el sol y el redondel; en el Sol Hambriento cae boca abajo, con el dorso oscuro. Las baterías y el canal suben y bajan con la luz guardada. El disco del Trono del Sol hace lo mismo, que es el primero que guarda. El redondel lleva los gajos del disco: **dorado y quieto si alumbra, blanco y revuelto si ciega**, con un destello sobre cada encandilado y cuántos son; el aro dice de quién es, y el fino de afuera, cuánta luz queda. Hay un hilo por cada espejo que apunta; el que no llega no tiene, y su disco sigue con el sol. En el Sol Hambriento, donde estaba queda un manchón oscuro y a todo el campo se le va la mitad del sol, para los dos. Se oye en los dos lados: se prende, encandila, se corta, caen los espejos. Cada Templo dice su nombre al elegirlo.
 
 **Está bien cuando**
 - Nunca pasan más de 2 minutos sin que la persona toque la luz, y la usa en dos de cada tres peleas.
@@ -496,6 +512,8 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 
 **Tornillo:** lo que gasta cegar, 10 por segundo (de 8 a 14). Si 15 contra 15 se gana siempre también en el juego, a 12. Si lo que sobra es el campo, el ×1,6 (de 1,5 a 1,8).
 
+**Medido**, computadora contra computadora: contra la común gana 47 % de 80; contra el Shogunato, 64 % de 160 (entra por un punto); con el gesto quieto, 0 de 40: sin la luz no toma pueblos y pierde por los cinco. Prende la primera vez en el primer segundo, unas 9 órdenes por minuto, y no la deja más de un minuto (mediana). **Quince contra quince se gana siempre con 40 o más, y a 12 por segundo también**: lo que se pierde a 12 es el quince contra diecisiete (con 60 de luz baja de 12 a 6 de 12) y la partida entera (35 % de 40). Queda en **10**. Cada pasada, en `EQUILIBRIO.md`.
+
 **Qué objetaron y cómo quedó**
 - *El Inti-Soma está completo: es luz guardada en templos, que se junta y se gasta* (nota de lore) → una sola cuenta de luz. Se fueron el minuto por campo con su descanso, el ×1,4 a ×1,7 por etapa, los 8 s fijos y el nublado: cuatro relojes, por un disco.
 - *Un clic de más y quedaba a oscuras 20 s sin querer* → cegar se corta solo en 10; llegar a cero es mantener apretado.
@@ -505,12 +523,30 @@ Todas las hojas tienen el mismo orden: la frase, las reglas, lo que se toca del 
 - *No tenía punto débil hasta que apuntaba* → los Templos: 700 de vida, a la vista, y el mejor está solo en una loma.
 - *Los cuatro Nidos de una base, mudos* → se queda: cuesta toda la luz, después vienen 20 s de revancha y el Centro no se encandila.
 - *Pueblos sin mandar a nadie* → recién desde 2:30, con dos templos llenos, con 40 % de vida, y un soldado parado lo apaga.
+- *Agarrar el redondel con el mouse* (jugándola) → no: arrastrar en el campo es elegir tropa, y el redondel casi siempre está encima de la propia. W y clic hacen lo mismo.
+- *Mantener apretado el disco* (jugándola) → el disco está arriba, lejos de la pelea: se mantiene la W, que es donde ya está el dedo.
+- *El ×1,6 era un ×1,3* (medido) → la caminata se comía la mitad; ahora crece también lo que trae el obrero en cada viaje. Creciendo sola queda en −12 % a los 3:00, −7 % a los 5:00, +12 % a los 10:00 y a los 15:00, y +10 % a los 20:00; de eso, casi todo son los cuatro pueblos que la luz se queda si nadie los pelea.
+- *En la punta de una loma no entraba el Templo en todos los mapas* → el círculo de cada loma, de 10 a 13 m.
+- *El segundo Templo, desde Villa* (medido) → la computadora perdía los pueblos del costado; con él en la loma a los 1:35 pasó de ganar 1 de 12 a 4 de 12.
+- *Que el rival deje un soldado en el pueblo que quiere cuidar* → no hace falta: la luz sólo se queda con los vacíos, y el que va a tomarlo a pie ya la corta.
 - *Encandila a toda la Roma junta* → es un cruce a mirar, no a tocar: separadas las agarra de a una.
+- *La tira del contador era una barra más arriba, al lado de otras* (mirándola) → es un disco que se prende dando la vuelta, con la marca de 30 en el borde; pasada la marca arde más claro. Los números y para qué alcanza siguen al lado.
+- *Cada mudo con su aro gris, adentro del redondel blanco, ensuciaba* (mirándola) → los encandilados llevan el destello en lugar del aro.
+- *«El Sol no cede nada.», «Mi padre contaba papas.» y el cóndor de las Naves cambiaban el juego de siempre* → se dicen sólo con sus reglas.
+- *El Depósito decía que hace las Herramientas, y la ficha de Villa anunciaba el Tanque* (leyendo todos los carteles) → el Depósito no las nombra, y cada etapa anuncia lo que abre para el Reino: las Naves en Villa, el Tanque en Ciudad.
+- *Con la W y un clic rápido no salía nada, y se perdía lo elegido* (la mirada de la Vuelta 1) → decía que el botón esperaba a que lo soltaran, por si era el de mantener apretado. Ahora la W deja apuntando apenas se aprieta, y el fondo sale igual al llenarse el anillo.
+- *Dos clics seguidos avisaban «Encandilaste a 9» con la luz todavía en camino, y si se corrían quemaba la carga en el pasto* (la mirada) → el aviso, la cuenta y el gasto de cegar empiezan al llegar.
+- *Con una guardia propia al lado de un pueblo vacío, el otro lo tomaba igual* (la mirada) → la regla decía sólo que su tropa no los toma, y de paso había dejado de estorbar. Estorba, como la de todas.
+- *El cartel prometía un pueblo que no iba a salir* (la mirada) → dice que se abren a las 2:30, que hay uno de ellos cerca, o que a ese campo le falta un Depósito.
+- *Un solo soldado parado a 60 metros le tenía la luz guardada para siempre a la computadora* (la mirada) → lo espera 10 s.
+- *La computadora de enfrente no aprovecha el Sol Hambriento* (la mirada) → es cierto: no salió a atacar ninguna vez en 19. Se probó que se arriesgue más y no le rinde: en 20 s el que está lejos no llega. Queda para el que ya está encima, que es lo que hace una persona. Las cuentas, en `EQUILIBRIO.md`.
+- *Con menos de 30 de luz y uno de ellos adentro no se la podía correr para curar* (la mirada) → si no alcanza para cegar, otro clic la corre.
+- *La ficha del pueblo decía 18 por minuto y que ahí la tropa se cura* (la mirada) → 30, y que desde ahí llegan los espejos.
 - *La compuerta del Directorio era el mismo botón* → la compuerta cambia el terreno y le cuesta la red; la luz es un momento, sale de una cuenta y no deja nada en el suelo.
 
 **Qué queda abierto**
 - **Va: mueve espejos, no el Sol.** Si un día se saca: es un Sol que se pasea, sin hilos y con el Templo llamado Espejo; las reglas y los números quedan iguales.
-- Decide la prueba: gastar el fondo. Si nadie lo usa, el rayo se corta en 10 y salen el disco apretado y el Sol Hambriento.
+- Gastar el fondo: la computadora lo usa una vez por partida. Falta ver si lo usa la gente; si no, el rayo se corta en 10 y salen el botón apretado y el Sol Hambriento.
 
 **Lore.** *Del mod:* el Inti-Soma, luz guardada en templos, de 0 a 100, que se junta y se gasta en ceremonias; los templos son plantas solares con baterías y los sacerdotes, sus ingenieros; **el Sol Hambriento** cuando se vacía y la Noche del Sol cuando se sobrecarga; los cinco templos con nombre; «La luz se puede guardar»; «Los templos les prestan su luz a las fábricas», que es de donde sale que el campo rinda más; la altura («El que sube a buscarnos primero pelea contra la altura»); las sectas que rompen espejos de noche. *Del shooter:* «El Sol no pide permiso», «Ese no llega al mediodía», «Se le apagó el día». *Nuestro:* apuntarla a un lugar y que ciegue.
 
@@ -748,7 +784,7 @@ Lo que el otro espera. De acá salen `esperaHasta` y `noEntrar` para la computad
 | **EFE** | Se apagó la cuba que tapaba ese monte | Entrar con todo: ahí ya no se esconde nadie | Hasta que hachen de nuevo o ponga otra: 0:30 o más | Los plantines, antes de los 5:00 |
 | **ASC** | El apagón, después de la sobrecarga | Haber reculado 20 s, y volver sobre los dormidos de adelante | 25 s | Todo a la guerra: nadie cosecha |
 | FCU | La caja abajo de 150, o en quiebra | Alargar la pelea: el sueldo corre | Hasta que junte | El auto solo, lejos de su tropa |
-| **ZJP** | Una Casa vino a cobrar | Entrar: esa gente se está yendo de espaldas | 20 s | Los 10 s antes de que venza lo más caro: juega apurada |
+| **ZJP** | Una Casa vino a cobrar | Entrar: esa gente se está yendo de espaldas | 25 s | Los 10 s antes de que venza lo más caro: juega apurada |
 | NRE | Una Famosa dijo que no se va | Cerrarla por el otro lado | 20 s | Los 3 s sin escudo al girar, o una legión en marcha |
 | ZAL | Tres tanques recién armados: nadie cosecha | Ir a los que quedaron en los campos | Hasta que saque obreros | Igual |
 | **NAS** | El Sol Hambriento, o el disco abajo de 30 | Entrar todos juntos | 20 s | El disco abajo de 30 |
@@ -843,7 +879,7 @@ Las reglas escritas tampoco subieron: EFE 11, ASC 9, FCU 9, **ZJP 8** (eran 9), 
 |---|---|---|
 | 12 | ASC: la **sobrecarga** | Sale entera; quedan ocho reglas |
 | 13 | FCU: la **válvula** y **un solo auto** | El pueblo ajeno se compra con 20 s de Agente al lado y nada se corta; el segundo auto llega en Ciudad |
-| 14 | ZJP: **el cobro de 20 s** | Se llevan lo prestado y cierran 3:00 |
+| 14 | ZJP: **el cobro de 25 s** | Se llevan lo prestado y cierran 2:30 |
 | 15 | NRE: **darle la tierra** | Salen el botón y la Colonia |
 | 16 | ZAL: los que arman **se suben** y no cosechan más | Van dibujados y no cuentan; las máquinas vuelven a costar comida |
 | 17 | SHD: la **Armonía** como tres cosas con agua | 31 por minuto parejo y el Cuartel no pide agua |
@@ -1075,7 +1111,7 @@ La tarjeta son las tres líneas del inicio. Las frases van en `frases` con su cl
 **Tarjeta**
 1. Le prestan todo, hasta los obreros, y siempre está debiendo.
 2. Le pedís gente a Sakaguchi, máquinas a Kanemura y soldados a Akabane, y pagás a tiempo: con cosecha, rompiendo cosas o tomando un pueblo. Si no llegás, esa Casa te cobra: todo lo que te dio se da vuelta y se va.
-3. Mirale los faroles. Rompele lo prestado, que además te paga, y entrá cuando una Casa le viene a cobrar: son veinte segundos en que esa gente se va de espaldas.
+3. Mirale los faroles. Rompele lo prestado, que además te paga, y entrá cuando una Casa le viene a cobrar: son veinticinco segundos en que esa gente se va de espaldas.
 
 **Voz:** el Gran Chambelán **Tadashi Mori**, que lleva el Libro del Giri. Siempre amable, nunca levanta la voz. En pantalla: **Sakaguchi** (la Yakuza), **Kanemura** (los Zaibatsu), **Akabane** (SRS). La victoria la dice la Shōgun, Kaede Mori; a la bestia le habla su piloto.
 
@@ -1085,7 +1121,7 @@ La tarjeta son las tres líneas del inicio. Las frases van en `frases` con su cl
 | `gesto`, Sakaguchi | «El sobre de Sakaguchi, si es tan amable.» N |
 | `gesto`, Kanemura | «Construimos para el que pague.» M |
 | `gesto`, Akabane | «Vienen de Sendai. No improvisan.» N |
-| paga | «{x} saldó su deuda.» S |
+| paga | «Con Kanemura, la deuda está saldada.» N. *Decía «{x} saldó su deuda.» S, que en el shooter lo dice del que se muere: acá parecía que pagaba la Casa* |
 | faltan 30 s | «Disculpe que lo moleste: a Kanemura le quedan treinta segundos de paciencia.» N |
 | `mal` (cobro) | «Los cuarteles de Sendai no contestan.» N · «La deuda se paga de pie.» S |
 | `perdido` | «Primero, pagarles a las viudas.» M |
@@ -1148,7 +1184,7 @@ La tarjeta son las tres líneas del inicio. Las frases van en `frases` con su cl
 ### NAS · el Reino Celeste
 **Tarjeta**
 1. Sus templos guardan luz y la apuntan con espejos, todos a un mismo lugar.
-2. En el campo, la luz rinde más comida y más metal. Arriba del enemigo, lo deja ciego. Prendida se gasta: si la gastás hasta el fondo, quedás 20 segundos a oscuras.
+2. En el campo, la luz rinde más. A un pueblo vacío lo hace tuyo, que la tropa no los toma; a los tuyos los cura, y al enemigo lo deja ciego. Si la gastás hasta el fondo, quedás 20 segundos a oscuras.
 3. Salí del redondel apenas te encandila, rompele los templos y entrá cuando se queda sin luz.
 
 **Voz:** los sacerdotes de los templos, que son ingenieros: miden, cuentan y avisan. El que lleva la cuenta, el quipucamayoc Atoc Yupanqui.
@@ -1159,7 +1195,7 @@ La tarjeta son las tres líneas del inicio. Las frases van en `frases` con su cl
 | `gesto` (alumbrar) | «El Sol no pide permiso.» S |
 | se llenó | «La luz se puede guardar.» M |
 | `propio` (cegar) | «Ese no llega al mediodía.» S · «Se le apagó el día.» S |
-| atacan el Templo de la altura | «Que suban.» M · «La montaña pelea con nosotros.» M |
+| atacan el Templo de la altura | «Que suban.» M · «El que sube, pelea contra la altura.» M («La montaña pelea con nosotros» ya la dice el Coloso) |
 | `sale`, naves | «¡Desde el cielo, como el cóndor!» M |
 | le rompen un Templo | «Cayó el Templo del Lago.» M, y así con los otros cuatro |
 | `mal` (Sol Hambriento) | «Templos vacíos. Veinte segundos a oscuras.» N. En la pantalla, para los dos: «Los sacerdotes hablan de castigo.» M |

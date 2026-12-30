@@ -18,13 +18,20 @@ export const REGLA = {
   pista: { lado: 14.5, alto: [6.5, 10], tris: 2600, partes: { bandera: 1, baliza: 5 }, boca: 0 },
   nido: { lado: 5.4, alto: [4.8, 6.5], tris: 2600, partes: { torre: 1, canon: 1 }, boca: 1 },
   canon: { lado: 5.7, alto: [3, 4.6], tris: 3200, partes: { torre: 1, canon: 1 }, boca: 1 },
+  // los de una sola facción, que van en su PROPIOS
+  grua: { lado: 11.5, alto: [8, 10.5], tris: 2800, partes: { anda: 1, baliza: 1 }, boca: 0 }, pozo: { lado: 11.5, alto: [7, 10.5], tris: 2200, partes: { baliza: 1 }, boca: 0 },
+  templo: { lado: 11.5, alto: [9, 12.5], tris: 3600, partes: { espejo: 2, carga: 1, bandera: 1 }, boca: 0 },
 };
-/** Pinturas por facción, KB de mallas y KB de color. */
-export const TOPE = { pinturas: 16, mallas: 380, color: 150 };
+/** Pinturas por facción, KB de mallas, KB de las que sólo salen con sus reglas y KB de color. */
+export const TOPE = { pinturas: 16, mallas: 380, propios: 110, color: 150 };
+
+/** Lo que no es un edificio y va igual en PROPIOS (un farol, una percha): cuántos triángulos, como mucho. */
+export const PIEZA = 900;
 
 /** Qué le falta a un edificio, en palabras. `M`: { alto, lo, hi, tris, clases: ['torre', …], bocas } */
 export function quejas(k, M) {
-  const R = REGLA[k], L = [], cuenta = (c) => M.clases.filter((x) => (c === 'anda' ? ['gira', 'trabaja', 'vaiven'].includes(x) : x === c)).length, m = R.lado / 2; if (!R) return [`no hay edificio ${k}`];
+  if (!REGLA[k]) return M.tris > PIEZA ? [`${M.tris} triángulos (una pieza suelta, hasta ${PIEZA})`] : [];
+  const R = REGLA[k], L = [], cuenta = (c) => M.clases.filter((x) => (c === 'anda' ? ['gira', 'trabaja', 'vaiven'].includes(x) : x === c)).length, m = R.lado / 2;
   if (M.tris > R.tris) L.push(`${M.tris} triángulos (tope ${R.tris})`); if (M.alto < R.alto[0] || M.alto > R.alto[1]) L.push(`alto ${M.alto.toFixed(1)} m (de ${R.alto.join(' a ')})`);
   const s = Math.max(-M.lo[0], M.hi[0], -M.lo[2], M.hi[2]) - m; if (s > VUELA + (R.boca ? 0.7 : 0)) L.push(`se sale ${s.toFixed(2)} m de su planta de ${R.lado}`); if (s < -0.3) L.push(`no llega al borde de su planta de ${R.lado}: le faltan ${(-s).toFixed(2)} m`);
   for (const [c, n] of Object.entries(R.partes)) if (cuenta(c) < n) L.push(`${c === 'anda' ? 'nada que se mueva' : `le falta ${c}`}${n > 1 ? ` (${cuenta(c)} de ${n})` : ''}`); if ((M.bocas ? 1 : 0) !== R.boca) L.push(R.boca ? 'no dice de dónde sale el tiro' : 'tiene boca y no tira'); return L;
