@@ -29,3 +29,4 @@ CÓMO SE LEE (4):
 - DOS FLOTAS QUE SE ENCUENTRAN EN EL MAR SE RESUELVEN SOLAS, siempre: no hay batalla jugada en mar abierto. No diseñar mapas de puro mar.
 - Por eso, los campos con agua son COSTAS: tierra con mar, donde los barcos ayudan, desembarcan y tiran. En la partida suelta la marina se hace en el Astillero, como cualquier tropa.
 - DECIDIDO también (propuesta contestada «dale, va con esa regla»): si una flota pierde llevando un ejército a bordo, se hunde la misma parte del ejército que de la flota. No es a todo o nada.
+- DECIDIDO, para la guerra: «dale, que al ganar se recupere una parte». Al ganar una batalla, además de lo traído que sobrevivió, vuelve una parte de lo traído que cayó. Cuánta, la define el plan con lo medido (entre 0 y 12 % de lo traído sigue vivo a los 15:00).
