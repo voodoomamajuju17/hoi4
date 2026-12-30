@@ -130,7 +130,7 @@ export const MANDO = {
       }
       this._mandos.push(M);
     }
-    for (const g of otros) { const w = g.sq ?? g.v; w.mando = M; if (g.sq) { g.sq.until = 0; g.sq.blanco = tipo === 'ataca' ? o.blanco : null; for (const m of g.sq.members) { m.cub = m.quiere = null; m.wander.t = 0; m.cubT = this.time + 0.6; } } }
+    for (const g of otros) { const w = g.sq ?? g.v; w.mando = M; if (g.sq) { g.sq.until = 0; g.sq.blanco = tipo === 'ataca' ? o.blanco : null; for (const m of g.sq.members) { m.cub = m.quiere = null; m.puestoT = Math.max(m.puestoT ?? 0, this.time + 4); m.wander.t = 0; m.cubT = this.time + 0.6; } } }
     if (M && tipo !== 'punto') this._campoMando(M);
     if (!mio) this._contesta(tipo === 'punto' && o.f.owner === this.me.team ? 'defiende' : tipo, tipo === 'punto' ? o.f.name : tipo === 'ataca' ? o.blanco.name : '', otros.map((g) => g.sq?.members.find((m) => m.alive) ?? g.v?.driver).find((s) => s?.isBot) ?? null);
     return gs.length;

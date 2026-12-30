@@ -1,4 +1,4 @@
-import { derivar, pueblo } from './derivar.js';
+import { derivar, pueblo, refuerza } from './derivar.js';
 import { EFE } from './EFE.js';
 
 /** Amazonia del Coronel: ponchos de hojas, un tanque con dientes y senderos que muerden. Cuanto más dura la pelea, más pelea la selva por ellos. */
@@ -26,11 +26,11 @@ export const ZWB = derivar(EFE, pueblo({
     explorador: { y: -0.3, inclina: [0.05, 0.14], giros: { arma_A: [-0.3, 1.6, 0], rueda_Ad: [0, 0.4, 0] }, cajas: [[0, 0, 2.6, 2, 3.9]] },
     nave: { y: 0.55, inclina: [-0.08, 0.2], giros: {}, cajas: [[0, 0, 1.9, 1.4, 7.4]] },
   },
-  /** La selva resiste: trampas en los puntos propios. Suben de nivel con los minutos. */
+  /** La selva resiste: trampas en los puntos propios. Suben de nivel con los minutos, y con cada nivel baja gente por el río. */
   sistema: (war, t) => ({
-    n: 0, saltaron: 0, cd: 0, tapa: () => 0.14,
+    n: 0, saltaron: 0, llego: 0, cd: 0, tapa: () => 0.14,
     paso(dt) {
-      const n = NIVEL.filter((x) => war.time > x).length; if (n > this.n) { this.n = n; if (!war.over) war.anuncia(t, `La selva resiste ${ROMANO[n]}`, war.me.team === t ? 'Hay más trampas, y pegan más' : 'Hay más trampas en sus puntos, y pegan más'); }
+      const n = NIVEL.filter((x) => war.time > x).length; if (n > this.n) { this.n = n; if (!war.over && !war.sab) { const r = Math.max(3, Math.round(war.size * 0.4)); this.llego += r; refuerza(war, t, r); war.anuncia(t, `La selva resiste ${ROMANO[n]}`, war.me.team === t ? `Bajan ${r} refuerzos por el río, y las trampas pegan más` : `Les llegan ${r} refuerzos por el río, y sus trampas pegan más`); } }
       if (war.sab || (this.cd -= dt) > 0) return; this.cd = 0.4;
       for (const s of war.soldiers) {
         if (!s.alive || s.team === t || s.vehicle || (s.trampaT ?? 0) > war.time || Math.hypot(s.vel.x, s.vel.z) < 1.5) continue; const f = war.flags.find((q) => q.owner === t && Math.hypot(q.x - s.pos.x, q.z - s.pos.z) < 22); if (!f) continue;

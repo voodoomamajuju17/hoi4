@@ -45,7 +45,7 @@ export const ESCUADRON = {
     O.owner = tipo === 'aca' ? q.team : null;
     if (tipo === 'ataca') o.blanco.spotted = Math.max(o.blanco.spotted ?? 0, this.time + 6);
     for (const m of vivos) {
-      m.cub = m.quiere = m.subeA = null; m.wander.t = 0; m.form = null; m.cubT = this.time + 0.6;
+      m.cub = m.quiere = m.subeA = null; m.wander.t = 0; m.form = null; m.cubT = this.time + 0.6; if (tipo !== 'libre') m.puestoT = Math.max(m.puestoT ?? 0, this.time + 4);   // si no, se baja de la ametralladora y se vuelve a subir
       if (tipo === 'sube') { if (!m.vehicle) { m.subeA = o.v; m.subeFin = this.time + 22; } }
       else if (m.vehicle && !m.vehicle.def.fija && m.vehicle.driver === me && tipo !== 'sigue' && tipo !== 'libre' && this._enTierra(m.vehicle)) { m.subeT = this.time + 20; this.exitVehicle(m); }
       else if (m.vehicle?.def.fija && tipo !== 'libre') this.exitVehicle(m);
