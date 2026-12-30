@@ -29,8 +29,8 @@ export const sale = (G, k, t) => { const id = enG(G, k); return id && listo(G, i
 function pon(G, id, k) { const X = G.gen[id]; if (X.k && G.T[X.k]?.g === id) delete G.T[X.k].g; X.k = k; if (k) G.T[k].g = id; }
 /** Un lugar propio sin general: el pedido, uno pegado, la capital o el más valioso. */
 function hueco(G, t, k = null) {
-  const va = (q) => G.T[q].d === t && !G.T[q].g; if (k && va(k)) return k; if (k) for (const [q, mar] of vecinos(k)) if (!mar && va(q)) return q;
-  const S = suyos(G, t).filter(va); return S.find((q) => G.T[q].cap === t) ?? S.sort((a, b) => valor(b) - valor(a))[0] ?? null;
+  const va = (q) => G.T[q].d === t && !G.T[q].g; if (k && va(k)) return k; if (k) for (const con of [true, false]) for (const [q, mar] of vecinos(k)) if (!mar && va(q) && (!con || G.T[q].a)) return q;
+  const S = suyos(G, t).filter(va); return S.find((q) => G.T[q].a) ?? S.find((q) => G.T[q].cap === t) ?? S.sort((a, b) => valor(b) - valor(a))[0] ?? null;
 }
 export function vuelve(G, id, k = null) { const X = G.gen[id]; X.e = 'campo'; delete X.v; delete X.de; pon(G, id, hueco(G, GENERALES[id].f, k)); X.mov = G.turno; }
 
@@ -69,17 +69,12 @@ export function asciende(G, id, r) { const X = G.gen[id]; if (!debeRasgo(G, id) 
 
 /* ------------------------------------------------------------- batalla */
 
-/** Saca al general del territorio porque se va con la tropa. */
-export const parte = (G, id) => { pon(G, id, null); };
-/** Llega con la tropa a un territorio propio. Si ahí ya manda otro, se queda donde estaba. */
-export function acompaña(G, a, b, t) { const id = sale(G, a, t); if (!id || G.T[b].g) return null; pon(G, id, b); G.gen[id].mov = G.turno; delete G.gen[id].nuevo; return id; }
-
 /**
  * Qué fue de los dos generales. Se llama con el territorio ya en manos del que ganó. R.gens = { [bando]: { cayo } } si se peleó; si la resolvieron los oficiales, se sortea.
  * Devuelve los renglones del parte, vistos por `G.yo`.
  */
 export function cierreG(G, B, R, rnd = Math.random) {
-  const out = [], de = B.contra; if (R.gana && G.T[B.a].g) { const q = G.T[B.a].g; delete G.T[B.a].g; G.gen[q].k = null; }
+  const out = [], de = B.contra;
   for (const [gen, t, rival, gana, casa] of [[B.E.gen, B.por, de, R.gana, B.de], [B.D.gen, de, B.por, !R.gana, B.a]]) {
     const X = gen && G.gen[gen.id]; if (!X || t === ANA) continue; const g = GENERALES[gen.id], firma = X.ras.includes('firma'), mio = t === G.yo, suyo = rival === G.yo, n0 = nivelDe(X.xp);
     const cayo = R.solo ? rnd() < (gana ? 0.05 : 0.18) * (firma ? 0.5 : 1) : !!R.gens?.[t]?.cayo; let que = 'sigue';

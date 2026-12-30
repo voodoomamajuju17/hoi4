@@ -53,5 +53,5 @@ export const SUCESOS = {
     { n: 'Decir que no', d: 'Sin vueltas.', r: [0, 0, 0] }] },
   tributo: { t: 'Un ultimátum', solo: true, d: (X) => `${X.quien} manda a decir que la frontera se cuida sola, siempre que pagues.`, ops: [
     { n: 'Pagar', d: 'Tres turnos sin ataques.', r: [-7, 0, 0], hace: (G, X) => { G.F[X.t].r[0] += 7; X.pacta(4); return `Tregua con ${X.pais}`; } },
-    { n: 'Que vengan', d: 'Por cuatro turnos te van a buscar a vos primero.', r: [0, 0, 0], hace: (G, X) => { G.F[X.t].blanco = { t: X.yo, hasta: G.turno + 4 }; G.F[X.t].plan = null; return `${X.quien} ya mueve tropa hacia tu frontera`; } }] },
+    { n: 'Que vengan', d: 'Por cuatro turnos te van a buscar a vos primero.', r: [0, 0, 0], hace: (G, X) => { G.F[X.t].blanco = { t: X.yo, hasta: G.turno + 4 }; for (const id in G.A) if (G.A[id].t === X.t) delete G.A[id].plan; return `${X.quien} ya mueve tropa hacia tu frontera`; } }] },
 };

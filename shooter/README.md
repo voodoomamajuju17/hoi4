@@ -161,9 +161,19 @@ Entran hasta 4 tanques y 3 exploradores a la vez por bando; el resto espera en l
 
 Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras nueve juegan solas. Se guarda sola en el navegador.
 
-- **Cada turno** cobrás industria, gente y combustible, pagás el mantenimiento de la tropa, reclutás y construís, y gastás órdenes (4, más una cada seis territorios) en mover, atacar o hacer diplomacia. Después juegan los demás. Si te atacan, el turno se frena: peleás vos o lo delegás en los oficiales.
+- **Cada turno** cobrás industria, gente y combustible, pagás el mantenimiento de la tropa, reclutás y construís, y gastás órdenes (4, más una cada seis territorios) en marchar, atacar, formar ejércitos o hacer diplomacia. Después juegan los demás. Si te atacan, el turno se frena: peleás vos o lo delegás en los oficiales.
 - **Mantener la tropa cuesta.** No hay un máximo de unidades: cada una gasta por turno, y las primeras van gratis (cuántas, depende de la facción). Desde el noveno territorio, cada uno encarece toda la tropa un 3 %. Si algo no alcanza, deserta una unidad por turno. La hoja **Economía** muestra las cuentas y tiene un **mercado**: tres cambios por turno, 3 por 1.
-- **Cada territorio** aguanta hasta 8 unidades, más búnkeres y antiaéreos, y tiene lugar para uno, dos o tres **edificios**: fábrica, viviendas, refinería, cuartel, hospital y astillero. Lo que hay en el territorio es lo que aparece en la batalla, de los dos lados.
+- **Los ejércitos** son las banderas del mapa y lo único que se mueve y ataca. Llevan hasta 8 unidades y un general. Arrancás con dos y podés tener uno más cada cinco territorios, hasta cinco. Marchan dos pasos por turno por tierra propia, o atacan; con los ferrocarriles tienen un paso más. Al atacar elegís qué unidades pelean: el resto queda en reserva y entra si ganás. Se refuerzan donde están, reclutando o tomando tropa de la guarnición, pero el turno que suman reclutas no marchan. Formar uno gasta una orden, y si dos se juntan y entran, se unen.
+- **Las guarniciones** cuidan el territorio y no salen: el número del círculo. Mantenerlas cuesta la mitad. Si atacan, pelean junto con el ejército que esté ahí, y todas desde el arranque. Si se pierde el lugar, la guarnición cae con él y el ejército se repliega a un territorio vecino.
+- **La base** existe en todos los territorios, y se mejora de a un nivel por turno. Cada nivel suma refuerzos al que defiende y cambia lo que hay construido en la batalla. Una conquista la baja un nivel.
+
+| Base | Guarnición | Búnkeres y antiaéreos | Refuerzos | En la batalla |
+| --- | --- | --- | --- | --- |
+| Puesto | 4 | 1 y 1 | +20 | Puesto de mando con bolsas y una ametralladora |
+| Base (6 de industria y 2 de gente) | 5 | 2 y 1 | +40 | Cuartel cercado, dos ametralladoras y una trinchera |
+| Bastión (11 de industria y 3 de gente) | 6 | 3 y 2 | +60 | Cuartel de hormigón de dos pisos, tres ametralladoras y un obús |
+
+- **Los edificios** son uno, dos o tres por territorio: fábrica, viviendas, refinería, cuartel, hospital y astillero. Lo que hay en el territorio es lo que aparece en la batalla, de los dos lados.
 - **Las regiones** son 15. El que tiene una entera cobra un premio todos los turnos. Nadie arranca con una completa.
 - **Los enclaves** son once lugares únicos (rombos celestes): El Salar abarata los vehículos, el Canal de Suez cobra peaje, los Silos de Minot tiran un misil cada seis turnos.
 - **Lo recién conquistado** rinde la mitad por tres turnos. Lo que queda **cortado de la capital** rinde la mitad y solo recluta infantería. Las dos cosas se suman.
@@ -175,7 +185,7 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 - **La fortaleza** cuida la capital de su dueña: vale por un búnker más. Con dos de infantería en un territorio vecino se le puede dar un **golpe**: se juega el sabotaje. Si sale, cae la mitad de la guarnición y por 6 turnos no hay fortaleza. Los rivales también lo intentan con la tuya.
 - **Las tierras libres** son los 16 territorios rayados. Cada una es de uno de los cinco pueblos libres y tiene su caudillo. Su guarnición se repone de a poco, y nunca atacan ni se mueven.
 - **Los caudillos** pelean con los suyos cuando atacás una tierra libre. Si derrotás a uno y tomás su tierra, te quedás con 2 de cada recurso. Si cae y la tierra resiste, esa guarnición ya no se repone y no vuelve a tener jefe.
-- **Los generales** son seis por facción (ver abajo). Arrancás con dos y hay un puesto más cada cinco territorios, hasta cinco. Mandan de a uno por territorio: suman cuando lo defienden, y salen con la tropa cuando ataca. Viajar no gasta órdenes, pero el que viaja no ataca ese turno. Con las batallas aprenden y ascienden, y en cada ascenso elegís uno de dos rasgos. Si caen y ganaste, vuelven en tres turnos; si perdiste, pueden quedar presos o morir. A los presos se los rescata o se los canjea, y cada turno pueden escaparse.
+- **Los generales** son seis por facción (ver abajo). Arrancás con dos y hay un puesto más cada cinco territorios, hasta cinco. Van con un ejército o cuidan un territorio, de a uno: suman cuando atacan y cuando los atacan. Viajar no gasta órdenes, pero el que viaja no ataca ese turno. Con las batallas aprenden y ascienden, y en cada ascenso elegís uno de dos rasgos. Si caen y ganaste, vuelven en tres turnos; si perdiste, pueden quedar presos o morir. A los presos se los rescata o se los canjea, y cada turno pueden escaparse.
 - **Los pactos** duran 6 turnos, y mientras duran los dos comercian: cada uno cobra 2 de lo que al otro le sobra. Un regalo ayuda a que acepten. A un socio se le puede pedir que ataque a otro. Se pueden romper, pero por 8 turnos nadie firma con vos.
 - **La coalición**: si una facción pasa los 12 territorios y le saca dos o más a la segunda, las demás la atacan más y firman entre ellas. También si sos vos.
 - **Cada facción** tiene un don en el mapa y un objetivo propio. La guerra corta dura 25 turnos y se gana con ese objetivo, o terminando primero en puntos (uno por territorio, tres por capital ajena, dos por región). La larga no tiene límite: gana el primero que llega a 16 territorios o a 4 capitales.
@@ -512,13 +522,14 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/comandante.js`: lo que ve, elige y reparte el comandante de cada bando. `src/facciones/comandantes.js`: la manera de mandar de cada facción y lo que dice por radio, solo datos.
 - `src/battle/mando.js`: repuestos, andanadas de los dos bandos y órdenes a grupos. `src/hud/mando.js`: el mapa de mando.
 - `src/battle/campana.js`: reglas de la campaña, sin nada de pantalla. `src/hud/campana.js`: menú, mapa de la guerra y partes.
-- `src/mundo/reglas.js`: la guerra mundial entera (economía, órdenes, pactos, rivales), sin nada de pantalla. `src/mundo/mapa.js`: los 64 territorios, generado con `tools/mundo/partir.py` a partir del mapa del mod. `src/hud/mundo.js`: el mapa, las hojas y los partes.
+- `src/mundo/reglas.js`: la guerra mundial entera (economía, órdenes, pactos, rivales), sin nada de pantalla. `src/mundo/ejercitos.js`: ejércitos, guarniciones y bases, y cómo se pasan a estas reglas las guerras guardadas de antes. `src/mundo/mapa.js`: los 64 territorios, generado con `tools/mundo/partir.py` a partir del mapa del mod. `src/hud/mundo.js`: el mapa, las hojas y los partes.
 - `src/battle/arsenal.js`: rangos, armas, accesorios, equipo y mejoras, con sus números; sin nada de pantalla. `src/hud/armeria.js`: la pantalla, las insignias y el aviso de ascenso.
 - `src/battle/equipo.js`: qué hacen las granadas incendiarias y de pulso, las minas, la carga adhesiva y el misil guiado.
 - `src/weapons/taller.js`: arma las variantes y los accesorios deformando las seis armas de base.
 - `src/battle/tactica.js`: cubrirse y asomarse, caminar sin trabarse, habilidades de clase, esquivar vehículos.
 - `src/battle/nav.js`: caminos por mapa de distancias, con dos rodeos por punto y qué celdas dan cobertura.
 - `src/battle/maps.js` y `terrenos.js`: los mapas. `obras.js` tiene las construcciones de los cuatro terrenos nuevos y `cielos.js` las horas y climas.
+- `src/battle/cuartel.js`: el edificio y las defensas con los que arranca el que defiende, según el nivel de su base, y dónde entran.
 - `src/battle/fortificaciones.js`: trincheras (cavadas en el terreno) y búnkeres, y dónde se ubican.
 - `src/battle/puestos.js`: puestos de los vehículos, torretas de los artilleros y sus bots.
 - `src/battle/blindaje.js`: en qué placa pega cada tiro, rebotes, averías y sus efectos. Todo el daño a un vehículo pasa por `golpear`. `src/facciones/unidades.js`: en qué se aparta cada facción del vehículo y del soldado comunes, solo datos.

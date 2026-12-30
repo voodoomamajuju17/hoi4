@@ -71,7 +71,7 @@ export function fortificar(kit, map, terrain, U, fijas, plan = null) {
     if (!plan.def) { for (const f of map.flags) for (const t of frentes(f)) trinchera(f, t); return R; }        // un encuentro: pozos sí, hormigón no
     // las obras del que defiende, empezando por el punto más cercano al enemigo
     const t = plan.def, E = map.bases[t === 'oeste' ? 'este' : 'oeste'], P = map.flags.filter((f) => frentes(f).includes(t)).sort((a, b) => Math.hypot(a.x - E.x, a.z - E.z) - Math.hypot(b.x - E.x, b.z - E.z)); let n = plan[t].bun;
-    for (const f of P.slice(0, n)) trinchera(f, t);
+    for (const f of P.slice(0, Math.max(n, plan[t].base - 1))) trinchera(f, t);
     for (let v = 0; v < 2 && n > 0; v++) for (const f of P) if (n > 0 && bunker(f, t)) n--;
     return R;
   }

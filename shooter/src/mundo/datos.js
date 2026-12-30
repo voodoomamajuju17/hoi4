@@ -40,7 +40,7 @@ export const EDIFICIOS = {
   fab: { n: 'Fábrica', d: '2 de industria más por turno', da: [2, 0, 0], c: [8, 1, 0] },
   viv: { n: 'Viviendas', d: '2 de gente más por turno', da: [0, 2, 0], c: [6, 0, 0] },
   ref: { n: 'Refinería', d: '2 de combustible más por turno', da: [0, 0, 2], c: [7, 1, 0], si: (D) => D.c >= 2, no: 'Hace falta que el territorio dé 2 de combustible' },
-  cua: { n: 'Cuartel', d: 'Recluta uno más por turno, y salen listos para moverse', c: [5, 3, 0] },
+  cua: { n: 'Cuartel', d: 'Recluta uno más por turno, y el ejército que los suma puede marchar enseguida', c: [5, 3, 0] },
   hos: { n: 'Hospital', d: 'Salva a la mitad de la infantería que cae acá o al lado', c: [4, 2, 0] },
   ast: { n: 'Astillero', d: 'Desde acá se cruza el mar sin flota', c: [6, 1, 1], si: (D) => D.m.length > 0, no: 'Hace falta una ruta por mar' },
 };
@@ -58,10 +58,10 @@ export const PROYECTOS = {
   auto: { r: 'prod', n: 'Automatización', d: 'Cada fábrica da 1 de industria más, y tenés 2 de industria más por turno.', c: [10, 4, 0] },
   cose: { r: 'prod', n: 'Cultivos de altura', d: '3 de gente más por turno, y los territorios ocupados rinden enteros en un turno.', c: [14, 6, 0] },
   guer: { r: 'prod', n: 'Economía de guerra', d: 'Mantener la tropa cuesta un cuarto menos.', c: [20, 8, 4] },
-  tren: { r: 'logi', n: 'Ferrocarriles', d: 'Movés tropa hasta tres territorios de distancia con una sola orden, por tierra propia.', c: [9, 4, 3] },
+  tren: { r: 'logi', n: 'Ferrocarriles', d: 'Tus ejércitos marchan un paso más: tres por turno, o uno y después atacar.', c: [9, 4, 3] },
   mayo: { r: 'logi', n: 'Estado Mayor', d: 'Una orden más por turno.', c: [13, 7, 4] },
-  punt: { r: 'logi', n: 'Puntas de lanza', d: 'Atacar no gasta combustible, y lo que reclutás puede moverse en el mismo turno.', c: [18, 9, 8] },
-  fort: { r: 'guer', n: 'Fortificación', d: 'Búnkeres y antiaéreos a la mitad, y tu capital vale por un búnker más.', c: [9, 5, 0] },
+  punt: { r: 'logi', n: 'Puntas de lanza', d: 'Atacar no gasta combustible, y los ejércitos marchan el mismo turno que suman reclutas.', c: [18, 9, 8] },
+  fort: { r: 'guer', n: 'Fortificación', d: 'Búnkeres, antiaéreos y mejoras de base a la mitad, y tu capital vale por un búnker más.', c: [9, 5, 0] },
   sani: { r: 'guer', n: 'Sanidad', d: 'Después de cada batalla se salva un cuarto de la infantería que cayó.', c: [12, 9, 0] },
   elit: { r: 'guer', n: 'Cuerpos de élite', d: 'Todos tus ejércitos pelean con 40 refuerzos más.', c: [18, 12, 4] },
 };

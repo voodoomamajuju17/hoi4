@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Vehicle } from './vehicles.js';
+import { cuartel } from './cuartel.js';
 import { fortificar } from './fortificaciones.js';
 import { clamp, clamp01, damp, lerp, angDiff } from './noise.js';
 
@@ -229,6 +230,7 @@ export function ubicar(kit, map, terrain, plan = null, pistas = null) {
     p = local(B, 12, 16); poner('aa', p[0], p[1], 0, 13, frente, t, 2.4, t);
   }
   if (map.capital) { for (const f of map.fijas ?? []) L.push({ ...f, y: terrain.height(f.x, f.z) }); return { fijas: L, fortines: null }; }
+  const casa = plan?.def ? cuartel(kit, map, terrain, { libre, parejo, fijo }, L, plan.def, plan[plan.def].base) : null;
   const medio = map.flags.reduce((a, f) => a + Math.abs(f.x), 0) / map.flags.length;
   map.flags.forEach((f, i) => {
     const lado = f.x < 0 ? 'oeste' : 'este', centro = Math.abs(f.x) < medio * 0.4;
@@ -246,5 +248,5 @@ export function ubicar(kit, map, terrain, plan = null, pistas = null) {
     mete('aa', P.aa, prop, 8, 20, 2.6); mete('obus', P.obus - 1, [...prop].reverse(), 10, 24, 3.2);
   }
   const fortines = fortificar(kit, map, terrain, { libre, parejo, campo, fijo }, L, plan);
-  return { fijas: L, fortines };
+  return { fijas: L, fortines: { ...fortines, cuartel: casa } };
 }

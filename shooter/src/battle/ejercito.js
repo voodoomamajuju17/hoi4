@@ -44,7 +44,9 @@ export function enPalabras(E) {
   const L = [...U, ...O].filter((k) => E?.[k]).map((k) => `${E[k]} ${E[k] > 1 ? P[k] ?? N[k] : N[k]}`); return L.length ? L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L.at(-1) : L[0] : 'nada';
 }
 
-export const refuerzos = (E, defiende = false) => BASE + 35 * (E.inf ?? 0) + 15 * (E.mot ?? 0) + 20 * (E.avi ?? 0) + (E.uni ? 40 : 0) + (E.ref ?? 0) + (defiende ? 20 * (E.bun ?? 0) : 0);
+/** Los refuerzos que suma la base del que defiende, según su nivel. */
+export const PUESTO = [0, 20, 40, 60];
+export const refuerzos = (E, defiende = false) => BASE + 35 * (E.inf ?? 0) + 15 * (E.mot ?? 0) + 20 * (E.avi ?? 0) + (E.uni ? 40 : 0) + (E.ref ?? 0) + (defiende ? 20 * (E.bun ?? 0) + PUESTO[E.base ?? 0] : 0);
 
 /**
  * Lo que hay en el campo. `E` = { [bando]: ejército }, `defiende` el bando que está en su casa (o null si es un encuentro).
@@ -53,13 +55,13 @@ export const refuerzos = (E, defiende = false) => BASE + 35 * (E.inf ?? 0) + 15 
 export function aCampo(E, mapa, defiende = null) {
   const R = {};
   for (const t in E) {
-    const e = E[t], d = t === defiende, nave = CON_NAVE.has(mapa) && e.avi ? 1 : 0, g = e.gen ? efecto(e.gen, e, mapa, d) : { ref: 0, art: 0, mar: 0, tan: 0, avi: 0, ala: 0 }, av = Math.max(e.avi ?? 0, g.ala);
+    const e = E[t], d = t === defiende, nave = CON_NAVE.has(mapa) && e.avi ? 1 : 0, g = e.gen ? efecto(e.gen, e, mapa, d) : { ref: 0, art: 0, mar: 0, tan: 0, avi: 0, ala: 0 }, av = Math.min(2, Math.max(e.avi ?? 0, g.ala));
     R[t] = {
       tickets: refuerzos(e, d) + g.ref, gen: e.gen ?? null,
       campo: { tanque: Math.min(4, e.tan ?? 0), explorador: Math.min(3, e.mot ?? 0), nave, avion: av, bestia: e.uni ? 1 : 0 },
       vidas: { tanque: 2 * (e.tan ?? 0) + g.tan, explorador: 2 * (e.mot ?? 0), nave: nave * 2 * (e.avi ?? 0), avion: 2 * (e.avi ?? 0) + (av ? g.avi : 0), bestia: e.uni ? 1 : 0 },
-      art: (d && !mapa.startsWith('cap_') ? 0 : 4 * (e.art ?? 0)) + g.art, mar: (COSTA.has(mapa) ? 5 * (e.flo ?? 0) : 0) + g.mar,        // en su capital no hay obuses: la artillería tira desde atrás
-      obras: d ? { bun: e.bun ?? 0, aa: e.aa ?? 0, obus: e.art ?? 0 } : { bun: 0, aa: 0, obus: 0 },
+      art: (d && !mapa.startsWith('cap_') ? 0 : 4 * (e.art ?? 0)) + g.art, mar: (COSTA.has(mapa) ? 5 * Math.min(2, e.flo ?? 0) : 0) + g.mar,        // en su capital no hay obuses: la artillería tira desde atrás
+      obras: d ? { bun: e.bun ?? 0, aa: e.aa ?? 0, obus: Math.min(3, e.art ?? 0), base: e.base || 1 } : { bun: 0, aa: 0, obus: 0, base: 0 },
     };
   }
   return R;
