@@ -1,0 +1,8 @@
+import { chance, pc } from './chance.mjs';
+const L = (n, x) => console.log(n.padEnd(74), pc(chance(x)));
+console.log('— parte 5, con 19'); const F = [['pelada', 8, [], 0], ['+puesto', 14, [], 0], ['+casas', 14, ['cas'], 0], ['+casas y def', 14, ['cas', 'def'], 0], ['+ejercito 19', 33, ['cas', 'def'], 0], ['capital sola, 2 barcos', 14, ['fab', 'def', 'cap'], 2], ['capital sin barcos', 14, ['fab', 'def', 'cap'], 0], ['capital con 20 y 2 barcos', 34, ['fab', 'def', 'cap'], 2]];
+for (const [n, q, o, db] of F) console.log(n.padEnd(30), 'solo', pc(chance({ a: 19, q, o, dbar: db })), '| apoyo', pc(chance({ a: 19, ap: 19, q, o, dbar: db })), '| apoyo y 3 barcos', pc(chance({ a: 19, ap: 19, bar: 3, q, o, dbar: db })), '| 23, ap 20 y 4 barcos', pc(chance({ a: 23, ap: 20, bar: 4, q, o, dbar: db })), '| 26/26/4', pc(chance({ a: 26, ap: 26, bar: 4, q, o, dbar: db })));
+console.log('— contraste con lo medido');
+L('19 contra 8 (17 de 24)', { a: 19, q: 8 }); L('19 contra 8 y puesto 8 (6 de 12)', { a: 19, q: 16 }); L('idem con apoyo 19 (19 de 24)', { a: 19, ap: 19, q: 16 }); L('20 con tanque contra 16 (7 de 12)', { a: 20, q: 16 }); L('19+ap19 contra 16, 2 cañones y 2 obreros (6 de 12)', { a: 19, ap: 19, q: 16, o: ['def', 'cas'] });
+console.log('— suelto'); for (const d of [-8, -4, -2, -1, 0, 1, 2, 4, 8]) L('dif ' + d, { a: 20 + d, q: 20 }); L('1 fus y 4 barcos contra pelada', { a: 1, bar: 4, q: 8 }); L('1 fus, 4 barcos y apoyo 20', { a: 1, bar: 4, ap: 20, q: 8 }); L('8 y 4 barcos', { a: 8, bar: 4, q: 8 });
+L('19 contra pelada', { a: 19, q: 8 }); L('19 contra pelada que perdió la mitad (4)', { a: 19, q: 4 });

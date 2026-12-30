@@ -1,0 +1,7 @@
+// node asaltos.mjs d1.txt : una línea por caso de asalto directo, a los 5 y 8 minutos
+import { readFileSync } from 'node:fs';
+const R = readFileSync(process.argv[2], 'utf8').split('\n').filter((l) => l[0] === '{').map((l) => JSON.parse(l)), G = new Map(); for (const r of R) { const k = r.caso + ' t' + r.tregua; G.set(k, [...(G.get(k) ?? []), r]); }
+const med = (L) => { const S = L.filter((x) => x != null).sort((a, b) => a - b); return S.length ? (S[(S.length - 1) >> 1] + S[S.length >> 1]) / 2 : null; }, mm = (s) => s == null ? '  — ' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const EN = { obr: 50, fus: 60 };
+for (const [k, L] of [...G].sort()) { const f = (m, i, j) => med(L.map((r) => (r.alos[m] ?? r.fin)[i][j])), gana = L.filter((r) => r.gana === 'A').length, pierde = L.filter((r) => r.gana === 'B').length, cayo = L.filter((r) => r.golpeCasa[1] !== null).length;
+  console.log(k.padEnd(20), `n${L.length} centro caído ${gana}${pierde ? '/B' + pierde : ''} ${mm(med(L.filter((r) => r.gana === 'A').map((r) => r.t)))} · se deshizo ${L.filter((r) => r.asaltoFin?.fin).length} a ${mm(med(L.map((r) => r.asaltoFin?.fin)))} · edificio caído en ${cayo} · trajo y queda ${med(L.map((r) => r.vuelve[0].valQuedan))} de ${L[0].vuelve[0].val} · 5:00 tropa ${f(5, 0, 0)}/${f(5, 1, 0)} obr ${f(5, 0, 3)}/${f(5, 1, 3)} juntó ${f(5, 0, 5)}/${f(5, 1, 5)} · 8:00 tropa ${f(8, 0, 0)}/${f(8, 1, 0)} obr ${f(8, 0, 3)}/${f(8, 1, 3)} juntó ${f(8, 0, 5)}/${f(8, 1, 5)} et ${f(8, 0, 2)}/${f(8, 1, 2)}`); }

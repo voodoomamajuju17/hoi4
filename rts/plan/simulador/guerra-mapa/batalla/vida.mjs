@@ -1,0 +1,5 @@
+// Cuánto dura vivo lo que se trae: parte del valor traído que sigue en pie a cada minuto, manejado por la computadora. node vida.mjs casos n salida
+import { appendFileSync } from 'node:fs'; import { arma } from './mide.mjs'; import { CASOS } from './casos.mjs';
+const [cs, n, en, tregua = 1] = process.argv.slice(2);
+for (let k = 0; k < +n; k++) for (const caso of cs.split(',')) { const ladoA = JSON.stringify(CASOS[caso].A) === JSON.stringify(CASOS[caso].B) ? 0 : k & 1, semilla = ladoA || CASOS[caso].A !== CASOS[caso].B ? 101 + (k >> 1) : 101 + k; const { P, traidos } = arma(CASOS[caso], { semilla: JSON.stringify(CASOS[caso].A) === JSON.stringify(CASOS[caso].B) ? 101 + k : semilla, ladoA, tregua: +tregua }), f = {}; const parte = (b) => { const Q = traidos[b], t = Q.reduce((s, q) => s + q.v, 0); return t ? +(Q.filter((q) => P.vivo[q.i] && P.gen[q.i] === q.gen).reduce((s, q) => s + q.v, 0) / t).toFixed(2) : null; };
+  while (P.t < 1200 && !P.fin) { P.paso(); P.eventos.length = 0; if (P.n % 1200 === 0) f[P.t / 60] = [parte(ladoA), parte(1 - ladoA)]; } appendFileSync(en, JSON.stringify({ caso, k, tregua: +tregua, f }) + '\n'); }
