@@ -2,7 +2,7 @@
 
 Computadora contra computadora, las dos en Normal, con `tools/cruces.mjs`: la misma semilla de los dos lados, en los tres mapas. Sin ganador a los 60:00 cuenta media para cada una. **COMUN** es la que juega con las reglas de todas. El número entre paréntesis es de dónde a dónde puede estar la verdad, 95 de cada 100 veces: con 40 partidas, unos 15 puntos para cada lado; con 80, 11. Con menos diferencia que eso no hay nada que decir.
 
-**Lo que se pide.** Entre dos facciones, ninguna peor que 35 a 65. Contra la común, de 42 a 58. Con el gesto quieto (`+gesto=0`), menos de 35 contra la común: si no, el gesto no hace falta. Si algo no entra se mueve **un número por facción**, el de su **Tornillo** (en su hoja, `FACCIONES.md`). Si con el tornillo en la punta no entra, está mal la regla.
+**Lo que se pide hoy está en `FACCIONES.md`, parte 8; los números que corren, en la pasada 9; contra la común con esos números, y las unidades únicas solas, en la 10.** Hasta la 8 se pedía esto: entre dos facciones, ninguna peor que 35 a 65. Contra la común, de 42 a 58. Con el gesto quieto (`+gesto=0`), menos de 35 contra la común: si no, el gesto no hace falta. Si algo no entra se mueve **un número por facción**, el de su **Tornillo** (en su hoja, `FACCIONES.md`). Si con el tornillo en la punta no entra, está mal la regla.
 
 ## Pasada 1 · cada una sola, contra la común
 
@@ -277,3 +277,312 @@ Todo adentro de lo que se pide, y ninguna diferencia es más grande que la suert
 | nunca más de 2:00 sin el gesto hasta los 20:00 | **Casi**: 2:20 |
 | no más de 12 gestos por minuto | Sí: 6 |
 | juntado a los 3:00, 5:00 y 10:00: 683, 1.332 y 4.530, con 15 % de aire | 487, 1.126 y 3.962: el primero, no; el segundo, por seis; el tercero, sí |
+
+## Pasada 8 · las diez con su ventaja sola
+
+Lo que cada una hace mejor, sin su poder y sin unidad única: son los números de `N propio/ventajas.js`, puestos sobre las reglas de todas. Reino Celeste y Shogunato también van así, sin la noche ni las Casas. Se juega con `node tools/cruces.mjs EFE+solo=1 COMUN`. Lo que se pidió: entre 45 y 58 % contra la común; si no, se mueve su número y se mide otra vez.
+
+Todo es medido, 40 partidas por renglón (semillas 1 a 20, de los dos lados), salvo donde dice otra cosa. Entre paréntesis, de dónde a dónde puede estar la verdad. **Con 40 partidas son 15 puntos para cada lado: entrar en la banda no es prueba de que esté pareja, y dos valores a menos de 20 puntos no se distinguen.**
+
+### Así quedaron
+
+| | Su ventaja, hoy | Gana | Mediana |
+|---|---|---|---|
+| **EFE** | El Tanque aguanta 5 % más y sube de grado al romper 1 y 3 veces lo que cuesta (las demás, 2 y 5) | 57 % (42 a 71) | 31:26 |
+| **ASC** | Un obrero robot gratis cada 6:00. Nido y Cañón aguantan y pegan 20 % más | 57 % (42 a 71) | 31:59 |
+| **FCU** | Un pueblo le da 24 por minuto y no 18. Etapas y mejoras, 5 % menos. El trueque, 75 y no 50. Paga: su tropa sale 6 % más | 55 % (40 a 69) | 30:57 |
+| **ZJP** | Explorador, Tanque, Artillería y Bestia andan 10 % más rápido y aguantan 5 % más | 57 % (42 a 71) | 31:49 |
+| **NRE** | La Artillería pega 20 % más. Toda su tropa sube de grado al romper 1,5 y 4 veces lo que cuesta | 45 % (31 a 60) | 31:11 |
+| **ZAL** | La gente a pie aguanta 10 % más; los obreros caminan 10 % más rápido. Paga: la gente a pie camina 8 % más lento | 48 % (33 a 63) | 32:19 |
+| **NAS** | Pista y Nave desde Villa. La Nave sale 25 % menos y aguanta 10 % más | 45 % (31 a 60) | 32:39 |
+| **SHD** | Toda su tropa sale 10 % menos y anda 10 % más rápido. Paga: aguanta 15 % menos | 48 % (33 a 63) | 32:33 |
+| **APF** | Los edificios se levantan en tres cuartos del tiempo; el obrero sale en 22 s y no en 25. Paga: su tropa aguanta 5 % menos | 53 % (37 a 67) | 33:19 |
+| **HSN** | Le entran solos 18 por minuto, mitad comida y mitad chatarra. Paga: su tropa de tierra aguanta 7 % menos | 45 % (31 a 60) | 31:50 |
+
+Las 400 juntas: mediana 31:59; ocho de cada diez terminan entre los 24:47 y los 37:29, y ninguna quedó sin ganador. Gana la de la izquierda en 198. **Lo de los barcos de HSN no está medido**: todavía no hay ninguno (`plan/AGUA.md`).
+
+### Cada valor que se probó
+
+En negrita, el que quedó. **Se probó hasta que uno cayó adentro de la banda, y con este error uno cae adentro también de casualidad**: el Imperio necesitó siete intentos. Los números de esta tabla sirven para descartar lo que se pasa de largo, no para ordenar los que están cerca.
+
+| | Qué se movió | Gana |
+|---|---|---|
+| **EFE** | vida del Tanque 1,20 · grado 1 y 3 · general con poco gusto por el tanque (1,35) | 60 % de 80 (49 a 70): las primeras 40 dieron 55, adentro, y se siguió porque no juntaba más tanques que la común; otras 40 dieron 65 |
+| | lo mismo, con el general de ahora (tanque 1,6; fusilero y explorador 0,6; antitanque 0,8) | 68 % |
+| | 1,20 · 1 y 3, y más obreros a la chatarra | 88 % de 16 (64 a 97), y no hizo más tanques. No se siguió |
+| | 1,12 · 1 y 3 | 59 % de 80 (48 a 69) |
+| | 1,10 · 1 y 3 | 63 % |
+| | 1,15 · 1,5 y 4 | 70 % |
+| | 1,10 · 1,5 y 4 | 70 % |
+| | **1,05 · 1 y 3** | **57 %** |
+| | control: sólo ese general, con los números de todas | 41 % (27 a 57) |
+| **ASC** | robot cada 4:00 | 63 % |
+| | cada 5:00 | 60 % |
+| | **cada 6:00** | **57 %** |
+| **FCU** | etapas y mejoras 0,90 · el pueblo, 27 por minuto | 70 % |
+| | 0,95 · 27 | 60 % |
+| | 0,97 · 27 | 73 % |
+| | **0,95 · 24** | **55 %** |
+| **ZJP** | anda 1,15 · vida 1,10 · un general que casi dejaba la gente a pie | 33 % de 24 |
+| | 1,15 · 1,10 · el general de ahora | 68 % |
+| | 1,15 · 1,05 | 65 % |
+| | **1,10 · 1,05** | **57 %** |
+| | control: sólo ese general | 63 % (47 a 76) |
+| **NRE** | artillería 1,25 · grado 1 y 3 | 60 % |
+| | 1,20 · 1 y 3 | 68 % |
+| | 1,10 · 1 y 3 | 60 % |
+| | **1,20 · 1,5 y 4** | **45 %** |
+| | control: sólo ese general | 43 % (29 a 58) |
+| **NAS** | nave 0,85 · gusto por la nave 2,5 | 35 % |
+| | 0,85 · gusto 1,6 | 38 % |
+| | **0,75 · gusto 2,5** | **45 %** |
+| **SHD** | vida 0,90 | 68 % |
+| | **vida 0,85** | **48 %** |
+| **ZAL, APF, HSN** | entraron de primera | |
+
+En tres, **mover el tornillo que decía la hoja no cambió nada que se alcance a ver**, y se tocó otro número. Por qué es una suposición, no una medida:
+- **EFE, la vida del Tanque.** De 1,10 a 1,20 dio entre 59 y 70, sin orden. Puede haber un escalón (papel, sin mejoras ni grado): un tanque cae con 9 tiros de otro; con 1,06 o más hacen falta 10, y con 1,05 siguen siendo 9. El 57 % de 1,05 no se distingue del resto.
+- **FCU, el precio de etapas y mejoras.** 70, 60 y 73 con 0,90, 0,95 y 0,97: no baja al encarecerlas. Por eso se tocó el pueblo, pero de 27 a 24 bajó cinco puntos, adentro del error.
+- **NRE, lo que pega la Artillería.** 60, 68 y 60. Con el grado más lento bajó de 68 a 45: es lo único de las tres que casi se distingue.
+
+**Los tres controles dicen algo incómodo.** Con el general de cada una y los números de todas, el Imperio gana 41 %, y con cualquiera de los números que se le probaron, de 57 a 70: ahí la ventaja aparece. Pero Roma da 43 y 45, y el Shogunato 63 y 57. En esas dos, tal como quedaron, **no se midió que sus números sirvan para ganar**; en el Shogunato lo que gana puede ser cómo gasta la computadora. Las otras siete no tienen control.
+
+### Qué se ve en el campo
+
+La computadora quiere más de lo suyo (`general`, en la misma tabla). Lo que hizo por partida, y lo que hizo la común en las mismas partidas; el ± es el de la diferencia.
+
+| | Lo suyo | Hizo | La común | |
+|---|---|---|---|---|
+| **EFE** | tanques parados en el campo, de los 15:00 a los 25:00 | 1,5 | 1,1 | ±0,2 · **se ve** |
+| | tanques hechos | 6,5 | 7,0 | ±1,1 · hace los mismos. Con el general solo tiene parados 1,5 contra 1,3 (±0,3): no todo es del blindaje |
+| **ASC** | defensas hechas | 6,6 | 4,8 | ±1,0 · **se ve** |
+| | obreros | 43,2 | 41,2 | ±2,2 · no se nota |
+| **FCU** | mejoras | 0,8 más | | ±0,5 · se ve en lo que investiga, no en la tropa |
+| **ZJP** | gente a pie | 49,3 | 56,4 | ±5,8 · menos gente |
+| | exploradores, tanques y artillería | 19,5 | 17,2 | cada una suelta, adentro del error: no son más. Que corren 10 % más se mira en pantalla, y no se miró |
+| **NRE** | artillería | 7,0 | 6,0 | ±2,1 · no se nota |
+| **ZAL** | gente a pie | 63,4 | 54,5 | ±5,9 · **se ve** |
+| **NAS** | naves | 4,8 | 1,9 | ±0,9 · **se ve**, y a cambio dos tanques menos |
+| **SHD** | gente a pie | 61,1 | 52,7 | ±5,4 · **se ve** |
+| | tanques | 8,4 | 6,6 | ±1,2 · **se ve** |
+| **APF** | Ciudad a los | 12:27 | 12:49 | 22 s antes; la cantidad de obreros y edificios es la misma |
+| **HSN** | otros edificios | 32,8 | 31,7 | ±0,9 · casi nada: en seco no se le ve qué tiene |
+
+**Por qué el Imperio no hace más tanques.** Los quiere (56 de cada 100 de plata, contra 37), pero mitad del tiempo o más le falta chatarra para pagar uno: 52 a 73 de cada 100 veces que se miró, en tres partidas. Se probó mandarle más obreros a la chatarra (16 partidas): hizo los mismos.
+
+### Todas contra todas
+
+Los 45 cruces, 10 partidas cada uno (semillas 1 a 5, de los dos lados): 450, con mediana de 31:33. En cada casilla, cuánto le gana la de la fila a la de la columna, en %. **Con 10 partidas una casilla sola no dice casi nada** (un 50 puede ser de 24 a 76); lo que dice algo es el total de la fila.
+
+| | EFE | ASC | FCU | ZJP | NRE | ZAL | NAS | SHD | APF | HSN | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **EFE** | · | 60 | 50 | 60 | 70 | 40 | 60 | 60 | 40 | 40 | 53 (43 a 63), 90 |
+| **ASC** | 40 | · | 40 | 40 | 60 | 40 | 60 | 40 | 60 | 60 | 49 (39 a 59), 90 |
+| **FCU** | 50 | 60 | · | 70 | 60 | 50 | 60 | 40 | 65 | 40 | 55 (45 a 65), 90 |
+| **ZJP** | 40 | 60 | 30 | · | 40 | 60 | 60 | 50 | 70 | 60 | 52 (42 a 62), 90 |
+| **NRE** | 30 | 40 | 40 | 60 | · | 50 | 50 | 60 | 50 | 30 | 46 (36 a 56), 90 |
+| **ZAL** | 60 | 60 | 50 | 40 | 50 | · | 50 | 50 | 60 | 40 | 51 (41 a 61), 90 |
+| **NAS** | 40 | 40 | 40 | 40 | 50 | 50 | · | 50 | 60 | 50 | 47 (37 a 57), 90 |
+| **SHD** | 40 | 60 | 60 | 50 | 40 | 50 | 50 | · | 50 | 40 | 49 (39 a 59), 90 |
+| **APF** | 60 | 40 | 35 | 30 | 50 | 40 | 40 | 50 | · | 40 | 43 (33 a 53), 90 |
+| **HSN** | 60 | 40 | 60 | 40 | 70 | 60 | 50 | 60 | 60 | · | 56 (45 a 65), 90 |
+
+Cuatro cruces dieron 30 a 70, el borde de lo que se pide (35 a 65). Se jugaron hasta 40, y ninguno se pasa del borde:
+
+| Cruce | Con 10 | Con 40 |
+|---|---|---|
+| Roma, Alta Mar | 30 % | 45 % (31 a 60) |
+| Unión, Shogunato | 70 % | 48 % (33 a 63) |
+| Imperio, Roma | 70 % | 50 % (35 a 65) |
+| Shogunato, Federación | 70 % | 63 % (47 a 76): adentro, pero cerca del borde |
+
+La más floja del montón es la Federación (43 %) y las más fuertes, Alta Mar (56) y la Unión (55); las tres tocan el 50 con su error. Si se toca una, que sea la Federación, y por lo que tarda el obrero.
+
+### Lo que hay que saber antes de usar estos números
+
+- **Son números para la computadora.** Dicen que ninguna se pasa de largo cuando juegan dos computadoras. Lo que aprovecha una persona (correr con el Shogunato, ubicar las defensas de la Comuna) no está acá.
+- **Los que se movieron se eligieron con las mismas semillas con que se midieron**, y no se confirmaron con semillas nuevas: su número sale mejor de lo que es. Lo único que no sirvió para elegirlos es la vuelta de todas contra todas, y ahí los totales van de 43 a 56.
+- **Cómo gasta la computadora pesa tanto como los números**: ver los controles. Cuando se toque `estratega.js` hay que medir de nuevo.
+- **Estos números ya no corren**: los cambió la pasada 9.
+- **Si 5 % de blindaje parece poco** para la que tiene que ser la de los tanques: con 12 % ganó 59 % de 80, un punto afuera de la banda. No se distingue del 57 % de ahora, y el blindaje sería más del doble. Es para decidir, no para medir.
+
+## Pasada 9 · la vara es las otras nueve
+
+Lo que cambió: contra la común ganan de más, y está bien, porque nadie juega con ésa. Se agrandaron las ventajas, se sacaron las contras que nadie pidió (Unión, Albión, Directorio y Federación; queda la de Alta Mar) y se emparejó **una contra otra**. Los números de la pasada 8 ya no son los que corren; sirve lo que dice de cómo se mide.
+
+### Lo que se probó
+
+Diez vueltas de todas contra todas, la misma semilla de los dos lados. En algunas vueltas se movió más de un número por facción (Reino Celeste, Federación, Albión), y también lo que su computadora quiere hacer (`general`: Reino Celeste, Roma, Federación): la tabla no separa cuánto puso cada cosa. Lo que ganó cada una contra las otras nueve, en %, y de cuántas partidas.
+
+| | Lo que se probó, y lo que dio | Quedó | Con las semillas de elegir | Con semillas nuevas |
+|---|---|---|---|---|
+| **EFE** | Tanque +20 % de vida: 58 de 36 · +15 %: 57 de 42 | Tanque +20 %, grado a 1 y 3 | 53 (37 a 68) de 38 | **52 (42 a 62) de 90** |
+| **ASC** | Robot cada 4:00: 45 de 42 | Cada 3:00, defensas +25 % | 49 (34 a 64) de 40 | **48 (38 a 59) de 90** |
+| **FCU** | Etapas y mejoras −10 %: 71 de 38 | −5 %, pueblo +33 %, trueque 75 | 43 (29 a 58) de 40 | **59 (49 a 68) de 90** |
+| **ZJP** | Vida +10 %: 34 de 48 · +15 %: 61 de 74 | +12 % de vida, +15 % de paso | — | **47 (37 a 57) de 90** |
+| **NRE** | Pega +25 %: 45 de 38 · +30 %: 46 de 46 | +35 %, grado a 1 y 3 | 51 (36 a 66) de 40 | **48 (38 a 58) de 90** |
+| **ZAL** | A pie +15 %, obreros +10 %: 39 de 36 · +20 % y +15 %: 42 de 118 · +20 % y +20 %: 63 de 90 | A pie +20 %, obreros +17 % | — | **52 (41 a 62) de 90** |
+| **NAS** | Nave −25 %: 33 de 36 · Pista y Nave −35 %: 30 de 28 | Pista y Nave a la mitad | 54 (39 a 68) de 40 | **49 (39 a 59) de 90** |
+| **SHD** | Precio −10 %: 67 de 36 · −7 %: 64 de 70 | −5 %, paso +10 % | — | **51 (40 a 61) de 90** |
+| **APF** | Obra 25 % antes y obrero 12 % antes: 39 de 36 · obra 30 % antes, obrero 20 % antes y más barato: 70 de 30 | Obra 25 % antes, obrero 20 % antes | 51 (36 a 66) de 38 | **46 (36 a 56) de 90** |
+| **HSN** | 30 por minuto: 47 de 208, y 35 de 60 con semillas nuevas | 36 por minuto, tierra −7 % de vida | — | **49 (39 a 59) de 90** |
+
+Entre paréntesis, de dónde a dónde puede estar la verdad. **Las semillas nuevas no se usaron para elegir nada, salvo en dos**: Albión y Alta Mar daban 63 y 35 % ahí, se movió su número y se jugó de nuevo con las mismas. La Unión queda en el borde, y no se tocó: con todo lo que se jugó con sus números da 55 % de 226 (48 a 61). Mediana, 32:06; 78 % de las partidas dura de 25 a 38 minutos.
+
+**En la tabla de abajo cada cruce son 10 partidas, y solo no dice nada.** Los dos más torcidos se jugaron a 40 con otras semillas: Unión con Alta Mar, de 80 a 60 % (45 a 74); Reino Celeste con Directorio, de 20 a 55 % (40 a 69).
+
+**La Unión no se sube más.** Con etapas y mejoras 10 % más baratas ya se escapaba: lo que apura el crecer pesa más que lo que pelea.
+
+### Cómo quedaron, una contra otra
+
+| | EFE | ASC | FCU | ZJP | NRE | ZAL | NAS | SHD | APF | HSN | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **EFE** | · | 30 | 60 | 60 | 60 | 50 | 40 | 40 | 60 | 70 | 52 (42 a 62), 90 |
+| **ASC** | 70 | · | 40 | 60 | 40 | 30 | 50 | 55 | 50 | 40 | 48 (38 a 59), 90 |
+| **FCU** | 40 | 60 | · | 70 | 60 | 30 | 70 | 50 | 70 | 80 | 59 (49 a 68), 90 |
+| **ZJP** | 40 | 40 | 30 | · | 50 | 60 | 60 | 40 | 50 | 50 | 47 (37 a 57), 90 |
+| **NRE** | 40 | 60 | 40 | 50 | · | 30 | 50 | 50 | 70 | 40 | 48 (38 a 58), 90 |
+| **ZAL** | 50 | 70 | 70 | 40 | 70 | · | 30 | 70 | 25 | 40 | 52 (41 a 62), 90 |
+| **NAS** | 60 | 50 | 30 | 40 | 50 | 70 | · | 20 | 70 | 50 | 49 (39 a 59), 90 |
+| **SHD** | 60 | 45 | 50 | 60 | 50 | 30 | 80 | · | 40 | 40 | 51 (40 a 61), 90 |
+| **APF** | 40 | 50 | 30 | 50 | 30 | 75 | 30 | 60 | · | 50 | 46 (36 a 56), 90 |
+| **HSN** | 30 | 60 | 20 | 50 | 60 | 60 | 50 | 60 | 50 | · | 49 (39 a 59), 90 |
+
+### Ventaja contra ventaja, en campo llano
+
+Por la misma plata (2.400), seis peleas de cada lado, con los números que quedaron. Es lo que le queda a la primera menos lo que le queda a la segunda, en %.
+
+| | | | |
+|---|---|---|---|
+| Tanque de EFE – de APF | 34 | Nave de NAS – Fusilero de APF | −66 |
+| Tanque de EFE – de ZJP | 22 | Nave de NAS – Antitanque de ZAL | −82 |
+| Tanque de ZJP – de APF | 25 | Nave de NAS – a pie y Tanque de APF | −46 |
+| Tanque de EFE – Antitanque de APF, SHD, ZAL | −79, −81, −83 | La común, lo mismo | −70 |
+| Tanque de EFE – Nave de NAS | −100 | Nave de NAS – Tanque y Fusilero de APF | **50** |
+| Tanque de ZJP – Antitanque de ZAL | −84 | La común, lo mismo | −43 |
+| Fusilero de ZAL – de SHD | 25 | Artillería de NRE – Explorador de APF | **32** |
+| Fusilero de ZAL – de APF | 35 | La común, lo mismo | −19 |
+| Fusilero de SHD – de APF | 20 | Artillería de NRE – Explorador de ZJP | −5 |
+| Explorador de ZJP – Fusilero de SHD | −43 | Artillería de NRE – Fusilero de ZAL | 67 |
+| Fusilero de HSN – de APF | −17 | Artillería de NRE – Tanque de EFE | −63 |
+| Tanque de HSN – de APF | −8 | Explorador de ZJP – Nave de NAS | −88 |
+
+**A los tanques del Imperio los siguen parando los Antitanques, y a las Naves, los Fusileros.** Cambian de lado dos: la Artillería de Roma le gana a los Exploradores (la común pierde), y las Naves del Reino Celeste, a mitad de precio, le ganan a Tanques con Fusileros (las comunes pierden). Con Antitanques en el grupo vuelven a perder.
+
+### Los poderes que ya se podían medir
+
+**Préstamos del Shogunato**, cada uno contra la misma facción sin préstamos. Lo que manda es **cada cuánto prestan**, y sobre todo Sakaguchi: con 1:30 de espera entra un préstamo de obreros más, y temprano.
+
+| | Gana |
+|---|---|
+| Como están programados, y sin las faltas de antes | 100 % de 12 (76 a 100). El que revisó midió 96 % de 24 |
+| Menos espera (1:30), y la gente de hoy un escalón abajo sólo en Kanemura | 14 de 15, y se cortó |
+| Menos gente en las dos Casas, y 1:30 de espera | 16 de 16, y se cortó |
+| **Menos gente, y 2:30 de espera se pague o no** | **47 % de 64 (35 a 59): 54 de 24, y 43 de 40 con semillas nuevas** |
+| Menos gente, y 3:00 de espera | 48 % de 24 (30 a 67) |
+
+**La sobrecarga de la Comuna**, en una pelea pareja (2.400 de cada lado, seis de cada lado). Entre 3 y 9 a favor es lo que le queda sin tocar nada.
+
+| | Fusilero, Antitanque y Tanque | A pie | Con Artillería |
+|---|---|---|---|
+| Sin usarla | 9 | 3 | 4 |
+| Pega la mitad más, como está programada | 43 | 64 | 39 |
+| **Pega 30 % más** | **30** | **47** | **31** |
+| Si el otro recula 20 s y vuelve (sólo el apagón) | −24 | −48 | −2 |
+
+Con la mitad más se gana una pelea que iba empatada, cada 90 s y gratis. Con 30 % lo que se gana es parecido a lo que se pierde si el otro recula. Dormir 40 s en vez de 25 no cambia nada: para cuando se duermen, la pelea ya está decidida.
+
+**El monte del Imperio.** 1.200 de Fusileros y Antitanques plantados entre los árboles, contra más plata. Tres peleas cada uno.
+
+| Contra | Sólo le tiran desde menos de 6 m | **De más de 12 m entra la mitad** | Sin monte |
+|---|---|---|---|
+| 1.200 de lo mismo | 66 | **10** | −37 |
+| 1.800 | 19 | **−40** | −72 |
+| 2.400 | 11 | **−64** | −83 |
+| 3.000 | 10 | **−78** | −88 |
+| 2.400 de Tanques | 37 | **31** | −29 |
+| 2.400 de Artillería y Fusileros | 18 | **−91** | −93 |
+
+Como estaba escrito aguantaba contra dos veces y media su plata, y la Artillería, que era lo que le tenía que ganar, no lo veía.
+
+**La luz del Reino Celeste**, con el campo a ×1,3 y sin las faltas, contra la misma sin luz: 58 % de 24 (39 a 76). Lo midió el que revisó; no se repitió.
+
+**Contratos de la Unión**, sin las faltas y contra la misma sin contratos. La partida la juega el general de siempre, y un gesto simple firma cuando atacan la casa o cuando sale el asalto. 24 partidas cada uno, 60 % al firmar y 13 % por minuto.
+
+| | Gana |
+|---|---|
+| Firma a cada rato, sin tope | 17 % (7 a 36) |
+| **Firma a cada rato, con una tanda por vez y dos desde Ciudad** | **42 % (24 a 61)** |
+| Firma sólo para defender la casa, de a una tanda | 50 % (31 a 69) |
+
+Sin tope firma unos 80 soldados por partida, se atrasa en las etapas y hace la mitad de la Artillería: usarlo mal costaba la partida. Se había objetado que el 60 % sale más barato que hacer la tropa, porque casi todos mueren antes de los 3:05 en que empata (papel). **No se nota en lo que gana, y queda en 60 %.**
+
+### Los primeros diez minutos
+
+Qué cambia a los 10:00 entre jugar con la ventaja y sin ella, contra la común y con la misma semilla (seis semillas, los dos lados: doce partidas). Va sólo lo que pasa el error.
+
+| | Distinto a los 10:00 |
+|---|---|
+| **ASC** | 2,5 obreros más (24 tiene la común), un edificio más, 9 % más juntado |
+| **APF** | 3,3 obreros más, un edificio más, 9 % más juntado |
+| **HSN** | Villa 14 s antes y el primer Tanque 32 s antes, un edificio más, 11 % más juntado |
+| **FCU** | Villa 5 s antes, 3 % más juntado |
+| **ZAL** | 3 % más juntado |
+| **SHD** | El primer Tanque 7 s antes |
+| **EFE, ZJP, NRE, NAS** | Nada |
+
+Nada de eso se ve mirando. Por eso los poderes abren en el Campamento.
+
+## Pasada 10 · las que corren contra la común, y las unidades únicas
+
+### Contra la común, con los números de hoy
+
+`XXX+solo=1` contra `COMUN`, 40 partidas cada una, semillas 3001 a 3020 de los dos lados. No es la vara: sirve para saber cuánto pesa la ventaja sola.
+
+| | Gana | Mediana |
+|---|---|---|
+| **EFE** | 75 % (60 a 86) | 30:59 |
+| **ASC** | 65 % (50 a 78) | 31:22 |
+| **FCU** | 75 % (60 a 86) | 33:45 |
+| **ZJP** | 63 % (47 a 76) | 31:59 |
+| **NRE** | 53 % (37 a 67) | 30:59 |
+| **ZAL** | 70 % (55 a 82) | 31:39 |
+| **NAS** | 65 % (50 a 78) | 31:45 |
+| **SHD** | 66 % (51 a 79) | 31:14 |
+| **APF** | 80 % (65 a 90) | 32:15 |
+| **HSN** | 68 % (52 a 80) | 32:25 |
+
+Las 400 juntas: 68 %, mediana 31:44, y 74 de cada 100 duran de 25 a 38 minutos. Las diez ganan de más, como se esperaba, y ninguna se despega de las otras: la Federación, que acá da la más alta, contra las otras nueve da la más baja (46). Las semillas son las mismas para las diez, y en ésas la de la izquierda gana más: con los dos lados jugados se compensa, pero si las veinte salieron raras, salieron raras para todas.
+
+### Las unidades únicas, solas y en el campo
+
+En campo llano y sin ventajas, como si ya existieran: sus números van puestos en un tipo que hoy no usa nadie, con el cuerpo del Explorador (los Cóndores, con el del Fusilero). Guiones, en `plan/simulador/facciones`: `unicas.mjs` y `persigue.mjs`.
+
+**De frente, por la misma plata**, 2.400 de cada lado, 6 peleas cada una. Lo que le queda a la única menos lo que le queda al otro, en %. El Explorador va para comparar.
+
+| | Fusilero | Antitanque | Explorador | Tanque | Artillería |
+|---|---|---|---|---|---|
+| Explorador | −45 | −38 | | −94 | 21 |
+| **Carpincho** | −57 | −58 | −38 | −96 | −2 |
+| **Tejón** | −60 | −62 | −44 | −95 | −10 |
+| **Kiboko** | −64 | −63 | −49 | −96 | −10 |
+| **Testudo**, sin nadie atrás | −65 | −61 | −52 | −96 | 1 |
+| **Contenedor** | −68 | −70 | −57 | −97 | −42 |
+| Contenedor pesado, como estaba escrito | 67 | −85 | 73 | −97 | −42 |
+| **Vigía**, ya plantada y esperando | 53 | −70 | 53 | −94 | −100 |
+| **Hijos del Cóndor** | −49 | 88 | −31 | −64 | −74 |
+
+Lo que se tocó: **el Contenedor pasa de pesado a liviano**. Con blindaje de tanque, la bala le entra al 12 %, y les ganaba a Fusileros y Exploradores: servía para pelear, y tiene que servir para que perder duela menos. La Vigía estaba en papel, y daba que les ganaba también a los Antitanques: no. Faltan el Ashigaru, que pide su arma, y el Hard Asset, que no tira.
+
+**El Jiaolong, corriendo a los que se van.** Ocho Fusileros y seis Antitanques del Directorio corren 160 m a unos que se retiran golpeados, con 40 o 50 % de la vida. Cuánto se salva, en plata, 8 veces cada una.
+
+| Se van | Sin nada más | Moja una máquina, o a pie a 6 m | **Moja todo a 9 m** | Con uno que no moja | Con dos Exploradores |
+|---|---|---|---|---|---|
+| 3 Tanques | 100 | 96 | **96** | 100 | 100 |
+| 2 Tanques y 8 Fusileros | 92 | 83 | **83** | 92 | 81 |
+| 14 Fusileros y 4 Antitanques | 70 | 64 | **54** | 64 | 38 |
+| 3 Artillerías y 6 Fusileros | 59 | 51 | **19** | 54 | 16 |
+
+Queda en 9 m y todo lo que haya adentro. Frenar más, al 35 % y no a la mitad, no cambió casi nada con Tanques. **Sigue siendo la más floja de las diez**: dos Exploradores, que salen casi lo mismo, corren igual o mejor.
+
+**Las ventajas entran en lo que ya está unido.** Los siete archivos del núcleo que tocan las ventajas se juntaron con los del repositorio, que ya tiene las cuatro facciones y el campo con mar: ningún renglón choca, `ventajas.mjs` da todo bien, y las cuatro partidas cortas de `viejas.mjs` dan la misma huella (en `diez/cierre/junta`).

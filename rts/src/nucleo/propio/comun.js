@@ -3,28 +3,34 @@
  * Una ley no guarda nada: es un objeto congelado de datos y funciones, y lo que cambia vive en `P` (lo de ella sola, en `P.propio[b]`). Qué puede tocar cada función, qué recibe y qué contesta: CONTRATO.md, parte 4.
  * Acá se hace la misma cuenta y en el mismo orden que se hacía en cada archivo: si cambia un decimal, se corren todas las partidas (pruebas/propio/viejas.mjs).
  */
-import { F, T, TIPOS, UNI, EDI, ETAPAS, MEJORAS, SUBE, POB, CENTROS, CURA, JUNTA, PUEBLO, SOCORRO } from '../datos.js';
+import { F, T, TIPOS, REC, UNI, EDI, ETAPAS, MEJORAS, SUBE, POB, CENTROS, CURA, JUNTA, PUEBLO, SOCORRO } from '../datos.js';
 import { alcance, cuidaAlgo, cuentaDe, sirveDeposito, seDescarga, alBorde, funda } from '../edificios.js';
-import { fuerza, cuantosCentros } from '../economia.js';
+import { fuerza, cuantosCentros, nace } from '../economia.js';
 import { asigna, elige, SUBIDO } from '../obreros.js';
 import * as Cuentas from '../cuentas.js';
 
-const NINGUNO = Object.freeze([]), SOLO = Object.fromEntries(Object.keys(UNI).map((k) => [k, Object.freeze([k])])), VACIO = 2;
+const NINGUNO = Object.freeze([]), ROBOT = Object.freeze({ sale: Object.freeze(['obr']) }), SOLO = Object.fromEntries(Object.keys(UNI).map((k) => [k, Object.freeze([k])])), VACIO = 2;
 const es = (tabla, k) => Object.hasOwn(tabla, k);
+/** Lo que dice la tabla: desde qué etapa, cuánto sale y cuánto tarda. */
+function tabla(P, b, k) {
+  const S = P.eco[b]; if (k === 'etapa') { const E = ETAPAS[S.et + 1]; return E ? { et: 1, $: { ...E.$ }, t: E.t } : null; }
+  if (es(MEJORAS, k)) { const M = MEJORAS[k], n = S.mej[k]; return n < M.$.length ? { et: M.et[n], $: { ...M.$[n] }, t: M.t[n] } : null; }
+  const d = es(UNI, k) ? UNI[k] : es(EDI, k) ? EDI[k] : null; if (!d || d.et >= 9) return null; if (k !== 'tan' || !S.mej.serie) return { et: d.et, $: { ...d.$ }, t: d.t };
+  const p = SUBE.serie.precio; return { et: d.et, $: { c: Math.round(d.$.c * p), h: Math.round(d.$.h * p), l: Math.round(d.$.l * p) }, t: d.t * SUBE.serie.t };
+}
 
 export const COMUN = congela({
   clave: 'COMUN',
   /* ---------------------------------------------------------------- datos */
+  ventaja: null,                                                             // los números en los que ésta es mejor: ventajas.js
   miedo: null, viaja: true, caja: null, da: PUEBLO.da, seQueda: true, restos: false, motivos: [], hace: {},
   campo: { huerta: { k: 'c', siembra: JUNTA.siembra, resiembra: JUNTA.resiembra, lug: JUNTA.huerta, rinde: JUNTA.rindeHuerta, clase: 'trigal' } },
   ia: { manera: null, gesto: null, sirve: null, ordena: null, aparte: null, base: null, lugares: null, guarda: null },
 
   /* ---------------------------------------------------------------- qué tiene, cuánto sale y dónde va */
   cosa(P, b, k) {
-    const S = P.eco[b]; if (k === 'etapa') { const E = ETAPAS[S.et + 1]; return E ? { et: 1, $: { ...E.$ }, t: E.t } : null; }
-    if (es(MEJORAS, k)) { const M = MEJORAS[k], n = S.mej[k]; return n < M.$.length ? { et: M.et[n], $: { ...M.$[n] }, t: M.t[n] } : null; }
-    const d = es(UNI, k) ? UNI[k] : es(EDI, k) ? EDI[k] : null; if (!d || d.et >= 9) return null; if (k !== 'tan' || !S.mej.serie) return { et: d.et, $: { ...d.$ }, t: d.t };
-    const p = SUBE.serie.precio; return { et: d.et, $: { c: Math.round(d.$.c * p), h: Math.round(d.$.h * p), l: Math.round(d.$.l * p) }, t: d.t * SUBE.serie.t };
+    const c = tabla(P, b, k), V = P.ley[b].ventaja; if (!c || !V) return c;
+    if (V.precio[k]) for (const r of REC) c.$[r] = Math.round(c.$[r] * V.precio[k]); c.t *= V.tarda[k] ?? 1; if (V.et[k] < c.et) c.et = V.et[k]; return c;
   },
   sale(P, e, k) { const de = TIPOS[P.tipo[e]]; return es(UNI, k) ? (UNI[k].de === de ? SOLO[k] : null) : (es(MEJORAS, k) ? MEJORAS[k].de : k === 'etapa' ? 'centro' : null) === de ? NINGUNO : null; },
   /** La que se está haciendo ya ocupa su lugar. El techo sube con el segundo Centro. */
@@ -57,9 +63,11 @@ export const COMUN = congela({
     const s = x < 0 ? 1 : -1; for (let j = 0; j < obreros; j++) { const i = P.crea(b, 'obr', x + s * 12.5, z + (j - (obreros - 1) / 2) * 2.4, (s * Math.PI) / 2); if (i < 0) continue; const c = j % 5 < 3 ? 'c' : 'h'; let k = elige(P, b, P.x[i], P.z[i], c); if (k < 0) k = elige(P, b, P.x[i], P.z[i], null); if (k >= 0) asigna(P, i, k); }
   },
   paso() {},
-  /** El socorro: el que se quedó sin nada junta de a poco para un obrero o para una Huerta (ver SOCORRO). El que va subido a una máquina no cuenta: no trabaja. */
+  /** Con una casa en pie, lo que su ventaja le da sin hacer nada; y el socorro: el que se quedó sin nada junta de a poco para un obrero o para una Huerta (ver SOCORRO). El que va subido a una máquina no cuenta: no trabaja. */
   segundo(P, b) {
-    if (!P.edis[b].some((e) => F.casa[P.tipo[e]] && P.obra[e] >= 1)) return; const S = P.eco[b]; let hay = false; for (let a = 0; a < P.cuantas[b] && !hay; a++) { const i = P.lista[b][a]; hay = P.tipo[i] === T.obr && P.oficio[i] !== SUBIDO; } hay ||= P.edis[b].some((e) => P.cola[e].some((q) => q.k === 'obr'));
+    const casa = P.edis[b].find((e) => F.casa[P.tipo[e]] && P.obra[e] >= 1); if (casa === undefined) return; const S = P.eco[b], V = P.ley[b].ventaja, X = P.propio[b];
+    if (V?.entra) for (const [k, n] of V.entra) P.entra(b, k, n); if (V?.regala) { X.regalo = (X.regalo ?? 0) + 1; if (X.regalo >= V.regala && S.pob < S.cupo && nace(P, casa, ROBOT)) X.regalo = 0; }   // sin lugar, espera en la puerta
+    let hay = false; for (let a = 0; a < P.cuantas[b] && !hay; a++) { const i = P.lista[b][a]; hay = P.tipo[i] === T.obr && P.oficio[i] !== SUBIDO; } hay ||= P.edis[b].some((e) => P.cola[e].some((q) => q.k === 'obr'));
     const k = !hay ? 'c' : !P.campos.some((c) => c.q > 0 && c.baja[b] >= 0) ? 'h' : null, tope = k === 'c' ? UNI.obr.$.c : EDI.huerta.$.h; if (k && S.r[k] < tope) P.entra(b, k, Math.min(SOCORRO, tope - S.r[k]));
   },
   cayo() { return false; },

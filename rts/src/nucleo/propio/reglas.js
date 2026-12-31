@@ -89,6 +89,7 @@ export function manda(P, b, o, deveras, sigue, mira) {
 export function rehace(P) {
   const n = P.tope; P.paradoA.set(P.parado); P.mudoA.set(P.mudo); P.freno.fill(1, 0, n); P.mudo.fill(0, 0, n); P.visto.fill(Infinity, 0, n); P.parado.fill(0, 0, n); for (const c of P.campos) c.gasta[0] = c.gasta[1] = 1;
   if (P.restos.length) P.restos = P.restos.filter((r) => !r.usado && P.t < r.vence); for (const L of P.mal) for (let k = 0; k < L.length; ) if (L[k].hasta && P.t >= L[k].hasta) L.splice(k, 1); else k++;
+  for (const b of [0, 1]) { const V = P.ley[b].ventaja?.anda, L = P.lista[b]; if (V) for (let a = 0; a < P.cuantas[b]; a++) P.freno[L[a]] = V[P.tipo[L[a]]]; }   // a lo que anda siempre: encima de eso, los `paso`
   P.ley[0].paso(P, 0); P.ley[1].paso(P, 1); for (let i = 0; i < n; i++) { if (P.freno[i] > 2) P.freno[i] = 2; if (P.visto[i] < 4 && P.visto[i] > 0) P.visto[i] = 4; }
 }
 /** «Entrale ahora»: los dos se enteran, con hora si la tiene. `hasta: 0`, hasta que la ley lo saque. La misma clave se renueva en su lugar y no avisa de nuevo; con tres a la vez no entra otro. */

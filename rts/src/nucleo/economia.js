@@ -74,7 +74,7 @@ export function pasaColas(P) {
   }
 }
 /** Salen por el lado del punto de reunión (o por el que mira al enemigo) y van para allá; si son varios, todos o ninguno, y con una sola orden. El obrero, al campo marcado; si está lleno, a otro igual; y si no hay, a cualquiera que tenga lugar. */
-function nace(P, e, { sale }) {
+export function nace(P, e, { sale }) {
   const b = P.bando[e], r = P.reune[e], t = T[sale[0]], h = F.radio[P.tipo[e]] + F.radio[t] + F.eje[t] + 1.4, X = P.x[e], Z = P.z[e], tx = r ? r.x - X : -P.mapa.bases[b].x, tz = r ? r.z - Z : 0, l = Math.max(Math.abs(tx), Math.abs(tz)) || 1, x = X + (tx / l) * h, z = Z + (tz / l) * h;
   const ids = P.creaTodos(b, sale, x, z, Cuentas.atan2(tx, tz)); if (!ids) return false; const S = P.eco[b], van = [], obr = []; ids.forEach((i, n) => { const k = sale[n]; S.hechas[k] = (S.hechas[k] ?? 0) + 1; if (P.conLey) P.lazo[i] = e; P.avisa({ q: 'sale', id: i, edif: e, tipo: k, bando: b }); });
   for (const i of ids) if (P.tipo[i] !== OBR) van.push(i); else if (!(r?.campo >= 0)) obr.push(i); else { const c = P.campos[r.campo]; let j = c.q > 0 && c.g < c.lug && c.baja[b] >= 0 && !c.mal[b] ? r.campo : elige(P, b, P.x[i], P.z[i], c.k, r.campo); if (j < 0) j = elige(P, b, P.x[i], P.z[i], null); if (j >= 0) asigna(P, i, j); else P.alarma(b, 'sintrabajo', P.x[i], P.z[i], { id: i }); }

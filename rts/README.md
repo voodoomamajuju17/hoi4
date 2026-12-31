@@ -2,7 +2,7 @@
 
 Juego de estrategia en tiempo real para PC, con mouse y teclado, que corre en el navegador, en el mundo de Magallanes 2100. Convive con el shooter (`../shooter`): son dos juegos distintos.
 
-Se juega **una partida entera** contra la computadora, con cualquiera de las diez facciones de Magallanes contra cualquiera de las otras nueve, en la Estepa: arrancás con un Centro y seis obreros, juntás comida, chatarra y litio, levantás la base, pasás de etapa (Campamento, Villa, Ciudad, Meganación), tomás los pueblos del medio y sacás tropa, tanques, artillería y naves. Hay pocas unidades a la vez y cada tanque cuesta. Gana el que deja al otro sin Centros o el que aguanta los cinco pueblos. Dura alrededor de media hora. Por ahora las diez juegan con las mismas reglas: cambia cómo se ven, cómo hablan y cómo suenan.
+Se juega **una partida entera** contra la computadora, con cualquiera de las diez facciones de Magallanes contra cualquiera de las otras nueve, en la Estepa: arrancás con un Centro y seis obreros, juntás comida, chatarra y litio, levantás la base, pasás de etapa (Campamento, Villa, Ciudad, Meganación), tomás los pueblos del medio y sacás tropa, tanques, artillería y naves. Hay pocas unidades a la vez y cada tanque cuesta. Gana el que deja al otro sin Centros o el que aguanta los cinco pueblos. Dura alrededor de media hora. Por ahora las diez juegan con las mismas reglas: cambia cómo se ven, cómo hablan y cómo suenan. Lo que viene es que cada una haga algo mejor que las demás, tenga una unidad que las otras no y un poder suyo, sin que a ninguna le falte nada: `plan/facciones/FACCIONES.md`.
 
 También está la **pelea suelta** (el arenero): tropa contra tropa, sin base, de 8 a 60 por bando. La computadora tiene tres niveles y nunca hace trampa. La partida se guarda sola: se puede cerrar y seguir otro día, y volver a verla cuando termina. Todavía no hay superarma, niebla, campaña ni voces grabadas: por ahora los avisos son texto y tonos. Lo que viene está en `plan/`.
 
@@ -55,6 +55,7 @@ node pruebas/todas.mjs obreros pueblos       # sólo algunas
 node pruebas/facciones.mjs                   # las diez facciones, y qué le falta hacer a cada una
 node pruebas/propio/viejas.mjs todas         # 37 partidas enteras dan lo mismo que antes, minuto a minuto: después de tocar `src/nucleo` sin querer cambiar el juego. Unos cuatro minutos; con `--parte 1/2` y `2/2` se reparten en dos procesos
 node pruebas/propio/ley.mjs                  # las leyes de `LEYES`, la común y una de mentira: textos hostiles, repetir, volver atrás, y que ninguna regla del modo se salte. `ley.mjs XXX`, sólo ésa
+node pruebas/propio/ventajas.mjs             # lo que cada una de las diez hace mejor, número por número, y que a ninguna le falte nada de lo de siempre. Unos 40 segundos
 node pruebas/propio/escudo.mjs 90 1.1         # 90 peleas armadas contra una ley de mentira con un escudo que sólo tapa de frente: cuánto rinde entrarle por dos lados
 node pruebas/propio/pantalla.mjs --medidas    # la pantalla del verbo propio, con una facción de mentira, en cuatro medidas de 1280×720 a 2560×1440; sin nada, sólo 1280×720 (así va en todas.mjs); con `--rapida`, sólo lo de node
 NODE_PATH=$(npm root -g) node pruebas/propio/igual.cjs A B   # dos juegos armados, el de antes y el de ahora: sin `?propio=1`, los mismos textos, botones, lugares y teclas
@@ -65,10 +66,11 @@ NODE_PATH=$(npm root -g) node pruebas/clic.cjs        # el clic justo sobre cada
 
 `pantalla.cjs` corre siete partes, y se puede pedir una sola: `--facciones` (elegir entre las diez, cambiar de rival y mirar que no quede nada del anterior), `--partida` (con base, de los primeros obreros al primer tanque, más dos bases enormes para contar dibujos y triángulos), `--arenero`, `--rendimiento`, `--marco` (adentro de un marco cerrado, y con una carga que falla), `--dedos` (jugar tocando, en un teléfono acostado y parado) y `--repetir` (guardar, seguir, copiar, pegar y volver a ver; los casos que alguna vez se rompieron, `pantalla-repetir-casos.cjs`; y una partida de otras dos facciones con las Huertas a medio gastar, `pantalla-repetir-cosecha.cjs`). También `--calidad=baja|media|alta` y `--cruce=NRE-ZAL`, para jugar la partida y el arenero con otras dos: la propia y la rival. Sin placa de video tarda cerca de media hora, y valen los dibujos, los triángulos y las imágenes, no los cuadros por segundo.
 
-Cuánto le gana una facción a otra, de computadora a computadora (el modo con las reglas de cada una está escondido, en `?propio=1`; por ahora las tienen el Reino Celeste, `NAS`, el Shogunato, `ZJP`, la Comuna, `ASC`, y la Unión, `FCU`, y lo medido está en `plan/facciones/EQUILIBRIO.md`):
+Cuánto le gana una facción a otra, de computadora a computadora (el modo con las reglas de cada una está escondido, en `?propio=1`; por ahora las tienen el Reino Celeste, `NAS`, el Shogunato, `ZJP`, la Comuna, `ASC`, y la Unión, `FCU`; las ventajas de las diez, solas, se miden con `+solo=1`, y lo medido está en `plan/facciones/EQUILIBRIO.md`):
 
 ```
 node tools/cruces.mjs EFE NAS --n 80 --en efe-nas.txt        # 80 partidas, la misma semilla de los dos lados. Se corta y se sigue con la misma línea; con un --n más grande, juega las que faltan
+node tools/cruces.mjs EFE+solo=1 NAS+solo=1 --n 40           # cada una con su ventaja y nada más: sin poder, anda con las diez
 node tools/cruces.mjs --cuenta efe-nas.txt                   # sólo la cuenta de lo que ya se jugó
 ```
 

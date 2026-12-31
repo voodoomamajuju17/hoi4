@@ -70,7 +70,7 @@ export class Partida {
   /** Un número libre, con todo en cero. */
   _nueva(bando, t, x, z, giro) {
     let i = -1; if (this.muertos.length && this.muertos[0].t < this.t) i = this.muertos.shift().i; else if (this.tope < MAX) i = this.tope++; if (i < 0) return -1;
-    this.gen[i]++; this.vivo[i] = 1; this.bando[i] = bando; this.tipo[i] = t; this.hp[i] = this.hpMax[i] = F.hp[t]; this.x[i] = this.px[i] = this.hx[i] = this.qx[i] = x; this.z[i] = this.pz[i] = this.hz[i] = this.qz[i] = z;
+    this.gen[i]++; this.vivo[i] = 1; this.bando[i] = bando; this.tipo[i] = t; this.hp[i] = this.hpMax[i] = F.hp[t] * (this.ley[bando]?.ventaja?.vida[t] ?? 1); this.x[i] = this.px[i] = this.hx[i] = this.qx[i] = x; this.z[i] = this.pz[i] = this.hz[i] = this.qz[i] = z;
     this.giro[i] = this.pgiro[i] = this.torre[i] = this.ptorre[i] = giro; this.sen[i] = Cuentas.sin(giro); this.cos[i] = Cuentas.cos(giro); this.rumbo[i] = 9; this.blanco[i] = -1; this.tb[i] = i % 8; this.cd[i] = this.azar.num() * F.cd[t];
     for (const k of ['estado', 'galon', 'ord', 'vel', 'v', 'mx', 'mz', 'marcha', 'atasco', 'lado', 'cede', 'fant', 'espera', 'alerta', 'libreDe', 'asig', 'vuelo', 'merito', 'abre', 'miope', 'carga', 'susto', 'fuera', 'oficio', 'fase', 'cargaDe', 'firme', 'zafa']) this[k][i] = 0;
     this.marca[i] = this.vence[i] = this.mudo[i] = this.parado[i] = this.mudoA[i] = this.paradoA[i] = this.suben[i] = 0; this.freno[i] = 1; this.visto[i] = Infinity; this.lazo[i] = -1; if (this.conLey) this.gente[i] = 0;   // el número puede haber sido de un edificio que cayó con gente adentro
@@ -104,7 +104,7 @@ export class Partida {
     if (F.edif[t]) { cae(this, i); if (F.casa[t]) this._cayo = true; } else if (!propio) this.bajas[b]++; if (b < 2 && !propio) this.eco[b].perdidas[k] = (this.eco[b].perdidas[k] ?? 0) + 1; if (bd >= 0 && bd < 2 && bd !== b) this.eco[bd].roto += F.precio[t];
     const e = { q: 'muere', id: i, tipo: k, bando: b, x: this.x[i], z: this.z[i], giro: this.giro[i], por }; if (propio) e.propio = true; if (seVa) e.seVa = true; this.avisa(e); if (this.conLey && this._cae(i, por, bd, propio)) return;
     if (por >= 0 && this.vivo[por] && this.bando[por] !== b && !F.edif[this.tipo[por]]) {
-      this.merito[por] += F.precio[t]; const g = this.merito[por] / F.precio[this.tipo[por]], v = g >= GALON.dos ? 2 : g >= GALON.uno ? 1 : 0;
+      this.merito[por] += F.precio[t]; const g = this.merito[por] / F.precio[this.tipo[por]], de = this.ley[this.bando[por]].ventaja?.grado[this.tipo[por]] ?? GALON, v = g >= de.dos ? 2 : g >= de.uno ? 1 : 0;
       if (v > this.galon[por]) { this.galon[por] = v; this.avisa({ q: 'galon', id: por }); }
     }
   }

@@ -1,6 +1,44 @@
 # Borradores de Alta Mar (HSN) y Roma (NRE)
 
-Primera versión jugable de las dos, escrita para ver si la base alcanzaba. Son copias sueltas: no se cargan en el juego. Abajo, lo que encontró cada una. Se borran cuando la facción de verdad esté en `src/`.
+Primera versión jugable de las dos, escrita para ver si la base alcanzaba. Son copias sueltas: no se cargan en el juego. Se borran cuando la facción de verdad esté en `src/`.
+
+**Son de cuando a cada una le faltaba algo, y eso ya no va.** Hoy las dos tienen todo lo de las demás, su ventaja, su unidad única y su poder (`../hojas/NRE.md`, `../hojas/HSN.md`). No se arregla el borrador: se empieza de `COMUN` con `ventaja: VENTAJA.XXX`, y de acá se copian estos pedazos.
+
+## Qué sirve todavía
+
+**Roma**, para el águila (paso 2c):
+
+| De dónde | Qué | Cómo queda |
+|---|---|---|
+| `NRE.src-nucleo-propio.js:21` | los números de legión, I, V y XII | igual |
+| `:27`, `deCual` | de qué legión es ese soldado | igual |
+| `:31`, `:41` | el cabo; cuándo tiró o recibió por última vez el grupo | igual |
+| `:98-99` | sumar uno a la legión; dónde está el medio | sin el campamento |
+| `:169` | sacar de la lista al que cae, y vaciarla si era el último | se le suma perder el águila |
+| `NRE.src-facciones.js:48`, `:55` | una tarjeta por legión; el clic que agarra a todos | las frases son otras |
+| `NRE.src-vista-propio.js:16` | el cartel con el número arriba del grupo | igual |
+| `:115`, `hilera` | poner dos legiones una al lado de la otra | sólo si después se quiere |
+
+**No sirve**: legiones de seis y nada más, plantarse con escudo de frente, acampar y comer, la tierra pelada, darle la tierra, la Colonia, la Famosa que no obedece, los precios y las cuentas de la computadora. El escudo de frente ahora es del **Testudo**, y es otra cosa: los tiros los recibe él.
+
+**Alta Mar**, para el flete (paso 2c) y el peaje (con el agua):
+
+| De dónde | Qué | Cómo queda |
+|---|---|---|
+| `HSN.src-nucleo-propio.js:26`, `flete` | la cuenta por metros al cuadrado | 3,5 y no 5,5 |
+| `:29-33` | si tiene ruta, cuántos van a ese pueblo, cuánto se perdió ahí | el tope ya no es por pueblo: es por etapa |
+| `:47-65` | dónde para, zarpar, navegar sin avisar, llegar y cobrar | sin la mitad para el pueblo ajeno, ni los de nadie: sólo pueblos propios |
+| `:124-127` | le tiraron: al puerto más cercano, y sale a los 10 s | igual, con pueblo propio o Centro |
+| `:134-141`, `cayo` | el que lo rompe se queda con la carga | sin las casillas |
+| `:149` y `:154` | mandarlo a mano lo saca de la ruta; el verbo | la W se llama Flete |
+| `:40`, `peaje`, y `ojo` en `HSN.src-facciones.js` | cuánto pagaría ese grupo si entra, dicho antes de entrar | **para los faros y el Leviatán**, que lo hace el agua: la quinta parte y no la décima |
+| `HSN.src-vista-propio.js:10`, `:18`, `:21` | la ruta pintada según lo que se perdió, y en el radar | ahora la ve también el rival |
+
+**No sirve**: no tener gente a pie, ocho obreros, la Barcaza y la Arponera, el Astillero en lugar del Cuartel, las aduanas de los pasos, no tomar pueblos, tapar los vacíos, comerciar con los del otro.
+
+**De los hallazgos de abajo**, los que eran de los ganchos están arreglados (`../CONTRATO.md`, parte 13) y sirven a cualquiera. Los que discuten una regla de la hoja vieja (el señuelo, girar gratis, los dos cohetes, la comida, la Famosa, los pueblos vacíos, perder a los 21:00, el puerto) ya no tienen de qué. Queda uno para tener en cuenta: **el peaje pesaba poco para el lugar que ocupaba**, y hay que medirlo de nuevo en los faros.
+
+Abajo, lo que encontró cada una en su momento.
 
 
 ## Roma (NRE)

@@ -18,8 +18,8 @@ const promesa = (t, u) => F.contra[t][u] * Math.max(F.dmg[t], (F.dmg[t] / F.cd[t
 const temple = (S) => (1 + SUBE.armas * S.mej.armas) * (1 + SUBE.etapa[S.et - 1]);
 /** Cuánto divide el daño que recibe: galones, armamento y etapa. Los edificios, nada. */
 export const aguante = (P, e) => (F.edif[P.tipo[e]] ? 1 : GALON.aguante[P.galon[e]] * temple(P.eco[P.bando[e]]));
-/** Cuánto multiplica lo que pega: galones, armamento y etapa la tropa; el Centro y el Depósito, la gente que tienen adentro, y el Centro además su etapa. */
-export const empuje = (P, i) => { const t = P.tipo[i], S = P.eco[P.bando[i]]; return !F.edif[t] ? GALON.dano[P.galon[i]] * temple(S) : (t === CENTRO ? CRECE.tiro[S.et - 1] : 1) * (1 + REFUGIO.tira * P.gente[i]); };
+/** Cuánto multiplica lo que pega: la ventaja de los suyos; galones, armamento y etapa la tropa; el Centro y el Depósito, la gente que tienen adentro, y el Centro además su etapa. */
+export const empuje = (P, i) => { const t = P.tipo[i], S = P.eco[P.bando[i]], v = P.ley[P.bando[i]]?.ventaja?.pega[t] ?? 1; return v * (!F.edif[t] ? GALON.dano[P.galon[i]] * temple(S) : (t === CENTRO ? CRECE.tiro[S.et - 1] : 1) * (1 + REFUGIO.tira * P.gente[i])); };
 
 /** El mejor blanco: al que mejor le pega, a tiro, cerca, y que no esté ya condenado. Primero lo que tira; después los obreros y, si no hay nada mejor, los edificios. -1 si no hay. */
 export function busca(P, i, salvo = -1) {
