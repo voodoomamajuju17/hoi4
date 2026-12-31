@@ -1,6 +1,6 @@
 # Un edificio único por facción
 
-**Propuesta, sin programar y sin medir.** La idea de cada edificio es de quien hace el juego (`plan/DECISIONES.md`, 8). **Todos los números son a ojo.** Lo que dice «se agrega» lo propone este texto.
+**Decidido el rumbo; sin programar y sin medir.** La idea de cada edificio es de quien hace el juego (`plan/DECISIONES.md`, 8). **Todos los números son a ojo.** Lo que dice «se agrega» lo propone este texto.
 
 Salen en Ciudad, la tercera etapa. Se tiene uno solo de cada uno, salvo donde dice. El nombre va en castellano, y si el mod trae uno mejor, ése.
 
@@ -9,7 +9,7 @@ Salen en Ciudad, la tercera etapa. Se tiene uno solo de cada uno, salvo donde di
 **Ocupar.** Una construcción con lugares recibe gente a pie con clic derecho. El que está adentro tira desde ahí, no recibe tiros y no se cura. Si la rompen, sale con media vida.
 - Ya existe algo parecido: los obreros se esconden en el Centro y en el Depósito, y suman daño. Se extiende eso.
 - Vale para el búnker de Albión, las torres de la muralla y la vivienda parapetada.
-- *Se agrega*: casas vacías del mapa, iguales de los dos lados, donde entran hasta 4 de a pie de cualquier bando.
+- Vale también para los lugares vacíos del mapa: parte 2.
 - Se le gana con Artillería, que a lo ocupado le pega más.
 
 **Apuntar las defensas.** Hoy el Nido y el Cañón tiran para todos lados.
@@ -20,7 +20,26 @@ Salen en Ciudad, la tercera etapa. Se tiene uno solo de cada uno, salvo donde di
 
 **Estar escondido.** Una sola regla para el Submarino, el nido de la Federación y el sicario. Los ve un Explorador, un obrero o una Nave del otro a menos de 20 m (al Submarino, los que ya dice `AGUA.md`). Aunque no haya nadie, cada ataque tiene 30 % de dejarlos a la vista 6 s. Es la regla que ya se decidió para el Submarino.
 
-# 2. Los diez
+# 2. Lo que trae el mapa para ocupar
+
+De nadie al empezar. Es del que tiene gente adentro, y vuelve a ser de nadie cuando sale o cae. Cinco clases y no más; iguales de los dos lados, y ninguna a menos de 110 m de una casa.
+
+| | Entran | Qué da | Cuántas |
+|---|---|---|---|
+| **Casa** | 4 | Cada uno tira con lo suyo, desde adentro. Es la más floja: 700 de vida | 4, cerca de los pueblos |
+| **Búnker** | 2 | Una ametralladora fija, con arco de 120 grados hacia el camino. 1.500 de vida | 2, en los accesos |
+| **Trinchera** | 8 | Cubre 30 % a los de adentro, sin arma propia. No se rompe | 2, en campo abierto |
+| **Nave caída** | 2 | Se usa su lanzacohetes: bueno contra máquinas y Naves, con arco de 120 grados. 900 de vida | 2, una de cada lado del medio |
+| **Fortaleza** | 6 | Un cañón de 70 m de alcance que tira sólo con 3 o más adentro. 5.000 de vida, y arranca a la mitad | 1, en el medio |
+
+- **No se reparan solos**: los arregla un obrero, como cualquier edificio, y sólo mientras son suyos.
+- **Rotos, quedan rotos.** El que no quiere que el otro use uno, lo tira abajo.
+- **No cuentan como pueblo**, no dan plata, no dejan construir al lado y no salvan de perder.
+- **Los obreros también entran**: manejan el búnker, la nave y el cañón, pero en la casa no tiran.
+- **En El Estrecho**, la nave caída es un barco encallado en cada playa, y la fortaleza mira al agua.
+- **La fortaleza es la que más cuidado pide**: el que la agarra primero no puede ganar por eso solo. Su cañón no les tira a las Naves, de cerca de 24 m no alcanza, y la Artillería le pega más por estar ocupada.
+
+# 3. Los diez
 
 | | Edificio | Precio | Qué hace |
 |---|---|---|---|
@@ -43,7 +62,7 @@ Salen en Ciudad, la tercera etapa. Se tiene uno solo de cada uno, salvo donde di
 
 **La muralla, «detiene cualquier ataque durante un tiempo».** Se lee así: al primer tiro, el tramo aguanta 20 s sin que le entre nada; después se rompe como cualquier pared. Vuelve a poder hacerlo con 3:00 sin que le tiren. Hasta 20 tramos. No puede cerrarle el paso del todo al otro ni ponerse cerca de su casa.
 
-# 3. Lo que hay que cuidar
+# 4. Lo que hay que cuidar
 
 - **La Cuba da infantería a mitad de precio.** Es lo más fuerte de la lista. Por eso cuesta, los clones ocupan lugar, y no cuenta para la tropa prestada.
 - **El dron gratis vale más que dos pueblos** si costara unos 90. Por eso el tope de seis, y lo bajan Fusileros y antiaéreos.
@@ -53,9 +72,9 @@ Salen en Ciudad, la tercera etapa. Se tiene uno solo de cada uno, salvo donde di
 - **La computadora tiene que saber romper**: muralla, casas ocupadas y nidos escondidos, con Artillería y con un Explorador adelante.
 - **Barricadas, monte, trincheras y casas** cubren a la gente a pie. No se suman: vale la mejor.
 
-# 4. En qué orden
+# 5. En qué orden
 
-1. **Ocupar y apuntar**, para las diez. De eso cuelgan Albión, Reino Celeste, Federación y Directorio. Va después de las barricadas y la torre antiaérea, que ya se están haciendo.
+1. **Ocupar y apuntar**, para las diez, con los cinco lugares del mapa. De eso cuelgan Albión, Reino Celeste, Federación y Directorio. Va después de las barricadas y la torre antiaérea, que ya se están haciendo.
 2. **Los que sacan tropa**: Comuna, Shogunato, Roma, Imperio, Alta Mar.
 3. **Los que construyen**: Reino Celeste, Federación, Albión, Directorio.
 4. **El Mercado Negro**, con estar escondido.
@@ -63,8 +82,8 @@ Salen en Ciudad, la tercera etapa. Se tiene uno solo de cada uno, salvo donde di
 
 Meta de cada uno: se hace en más de la mitad de las partidas que llegan a Ciudad, y suma hasta 5 puntos contra la misma sin su edificio.
 
-# 5. Qué falta decidir
+# 6. Ya decidido
 
-1. **La muralla**: ¿20 segundos sin que le entre nada, como dice arriba, o una pared muy dura que se va gastando? Recomiendo lo primero.
-2. **El nido escondido y el sicario**: ¿se descubren también al tirar, con el 30 %? Recomiendo que sí: si no, un ejército de tanques muere sin ver a qué.
-3. **Casas vacías del mapa que ocupa cualquiera**: recomiendo que sí.
+1. **La muralla** aguanta 20 segundos sin que le entre nada, y después se rompe como cualquier pared.
+2. **El nido escondido y el sicario** tienen 30 % de quedar a la vista cada vez que tiran.
+3. **El mapa trae lugares vacíos** que ocupa cualquiera, de varias clases y sin excesos.
