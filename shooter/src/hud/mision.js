@@ -12,15 +12,15 @@ export const HUDMISION = {
   /** Qué hay que hacer ahora, en una línea. */
   _misOrden(P = this.war.mis?.P) {
     const W = this.war, S = W.mis; if (!P) return ''; if (P.orden) return P.orden;
-    if (P.tipo === 'tomar') { const L = P.flags.map((id) => W.flagById[id]).filter((f) => f.owner !== S.A); return `Tomá ${junta((L.length ? L : P.flags.map((id) => W.flagById[id])).map((f) => f.name))}`; }
-    if (P.tipo === 'volar') return `Volá ${cosas(P.que, W._misBlancos().length || P.hay || P.n)}`; if (P.tipo === 'aguantar') return `Aguantá ${this._misNombres(P)}`;
+    if (P.tipo === 'tomar') { const L = P.flags.map((id) => W.flagById[id]).filter((f) => f.owner !== S.A); return `Tomá ${P.l && (L.length === P.flags.length || !L.length) ? P.l : junta((L.length ? L : P.flags.map((id) => W.flagById[id])).map((f) => f.name))}`; }
+    if (P.tipo === 'volar') return `Volá ${cosas(P.que, W._misBlancos().length || P.hay || P.n)}`; if (P.tipo === 'aguantar') return `Aguantá ${P.l ?? this._misNombres(P)}`;
     if (P.tipo === 'romper') return `Rompé ${cosas(P.que, P.n)}`; if (P.tipo === 'cazar') return `Bajá a ${W.caudillos?.[S.Q]?.C.n ?? 'su oficial'}`; return '';
   },
   _misReloj() {
     const W = this.war, S = W.mis, R = this.$('reloj'), P = S.P; if (R.hidden) { R.hidden = false; this.$('ciega').style.opacity = 0; } if (!P) return;
     const n = S.D.pasos.length, a = P.tipo === 'aguantar' ? mmss(Math.max(0, S.resta)) : P.tipo === 'volar' ? `${(P.hay ?? P.n) - W._misBlancos().length} de ${P.hay ?? P.n}` : P.tipo === 'romper' ? `${Math.min(P.n, (S.rotos[P.que] ?? 0) - S.desde)} de ${P.n}` : `Orden ${S.i + 1} de ${n}`;
     const mal = P.tipo === 'aguantar' && S.sin > 0 && !P.flags.some((id) => W.flagById[id].owner === S.A); R.classList.toggle('ya', mal || (P.tipo === 'aguantar' && S.resta < 30));
-    this._set(R.children[0], a); this._set(R.children[1], mal ? `Recuperá ${this._misNombres(P)}` : this._misOrden(P)); const q = Math.round(S.k * 200) / 200; if (R._k !== q) { R._k = q; R.style.setProperty('--k', q); }
+    this._set(R.children[0], a); this._set(R.children[1], mal ? `Recuperá ${P.l ?? this._misNombres(P)}` : this._misOrden(P)); const q = Math.round(S.k * 200) / 200; if (R._k !== q) { R._k = q; R.style.setProperty('--k', q); }
     const e = R.children[2]; this._set(e, mal ? `Se pierde en ${Math.ceil(MIS.hueco - S.sin)}` : n > 1 && P.tipo !== 'tomar' ? `Orden ${S.i + 1} de ${n}` : S.plata ? `Juntaste $${S.plata}` : ''); e.className = mal ? 'ya' : 'no';
   },
   _misMarcas(g, proj, w, h) {

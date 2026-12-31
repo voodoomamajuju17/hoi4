@@ -39,7 +39,7 @@ export const HUDMANDO = {
   mando(si) {
     const W = this.war; if (si === (this.screen === 'mando')) return;
     if (si) {
-      if (W.over || W.sab || !W.running || this.attract || !['play', 'deploy'].includes(this.screen)) return;
+      if (W.over || W.sab || !W.permite('mando') || !W.running || this.attract || !['play', 'deploy'].includes(this.screen)) return;
       const V = new Set(W.grupos().map((g) => g.id)); for (const id of this._mS) if (!V.has(id)) this._mS.delete(id);
       this._mf = W.bestiaLista ? 'bes' : null; if (this._mf === 'gen') this._mf = null; this._mD = null; this._mAviso = ''; this.show('mando'); this.ctx.input.sordo = true; this.ctx.time.scale = LENTO; this._mandoVe(true);
     } else {
@@ -121,7 +121,7 @@ export const HUDMANDO = {
     const W = this.war, $ = this.$, S = this._mS, A = W.apoyo;
     const h = G.map((g) => `<button data-g="${g.id}" aria-pressed="${S.has(g.id)}" class="${g.hay ? '' : 'no'}"><b>${g.sq ? `<i class="nu${g.mia ? ' mi' : ''}">${g.n}</i>` : ''}${esc(g.nombre)}</b><em>${g.sq ? `${g.vivos} de ${g.total}` : g.hay ? Math.round(g.vida * 100) + ' %' : ''}</em><span>${esc(W.ordenEnPalabras(g))}</span></button>`).join(''); if (this._mGh !== h) { this._mGh = h; $('mG').innerHTML = h; }
     const Z = this._besFuego(); if ((this._mf === 'bes' && !Z?.lista) || (this._mf === 'gen' && W.genTraba())) this._mf = null;
-    const n = S.size, f = A ? [['art', 'Artillería', A.tiros], ['mar', 'Cañones de la flota', A.mar]].filter((x, i) => W.ejer ? W.ejer[W.me.team][i ? 'mar' : 'art'] : !i) : [], carga = W._fuego.some((F) => F.team === W.me.team && !F.bestia && !F.ciudad && !F.gen) || W.time < (A?.listo ?? 0);
+    const n = S.size, f = A ? [['art', 'Artillería', A.tiros], ['mar', 'Cañones de la flota', A.mar]].filter((x, i) => !W.permite('fuego') ? false : W.ejer ? W.ejer[W.me.team][i ? 'mar' : 'art'] : !i) : [], carga = W._fuego.some((F) => F.team === W.me.team && !F.bestia && !F.ciudad && !F.gen) || W.time < (A?.listo ?? 0);
     const hf = this._genBoton() + f.map(([k, t, q]) => `<button data-u="${k}" aria-pressed="${this._mf === k}" ${q ? '' : 'disabled'}><b>${t}</b><em>${q ? (q === 1 ? 'queda 1' : `quedan ${q}`) : 'sin tiros'}</em>${q && carga ? '<span>Cargando</span>' : ''}</button>`).join('') + (Z ? `<button data-u="bes" aria-pressed="${this._mf === 'bes'}" ${Z.lista ? '' : 'disabled'}><b>${esc(Z.n)}</b><em>${Z.lista ? 'listo' : Z.tira ? 'tirando' : `${Math.round(Z.k * 20) * 5} %`}</em>${Z.salvas != null ? `<span>${Z.salvas === 1 ? 'Queda una andanada' : `Quedan ${Z.salvas} andanadas`}</span>` : ''}</button>` : ''); if (this._mFh !== hf) { this._mFh = hf; $('mF').innerHTML = hf; }
     $('mO').querySelector('[data-o=libre]').disabled = !n; $('mO').querySelector('[data-o=sigue]').hidden = !W.esc;
     this._set($('mAy'), this._mf ? 'Tocá dónde tiene que caer.' : this._mAviso ? this._mAviso + '.' : n ? 'Tocá el mapa: un punto para tomarlo o defenderlo, un enemigo para atacarlo, o cualquier lugar para ir.' : `Elegí a quién mandar, en la lista o en el mapa.${this.touch ? '' : ' Arrastrando elegís varios.'}`);

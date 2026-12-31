@@ -11,7 +11,7 @@ const VEH = { tanque: ['tan', 'Tanque'], explorador: ['mot', 'Explorador'], nave
 export const HUDPANT = {
   _despDom() {
     return `<section id="deploy" class="scr"><header class="barra"><div id="why"></div></header>
-      <div class="esc"><div class="cls"><h2>Clase</h2>${Object.entries(CLASSES).map(([k, c], i) => `<button class="cl" data-c="${k}">${icono(k)}<b>${c.name}</b><kbd>${i + 1}</kbd><span></span></button>`).join('')}</div>
+      <div class="esc"><div class="cls"><h2>Clase</h2><div id="lleva" hidden></div>${Object.entries(CLASSES).map(([k, c], i) => `<button class="cl" data-c="${k}">${icono(k)}<b>${c.name}</b><kbd>${i + 1}</kbd><span></span></button>`).join('')}</div>
         <div class="mp"><canvas id="dmap" width="1000" height="1000"></canvas></div>
         <div class="sal"><h2>Dónde salís</h2><div id="spw"></div></div></div>
       <footer class="acc"><button class="btn alt" id="dPausa">Pausa</button><button class="btn alt" id="equipo">Armería</button><button class="btn alt" id="dMando">Mapa de mando</button><button class="btn" id="go"></button></footer></section>`;
@@ -31,7 +31,7 @@ export const HUDPANT = {
     $('dmap').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(), H = this.world.map.half, k = (2 * H) / r.width / (this.world.map.interior ? 1.12 : 1), x = (e.clientX - r.left - r.width / 2) * k, z = (e.clientY - r.top - r.height / 2) * k; let b = null, bd = 46; for (const o of this.war.spawnOptions()) { const d = Math.hypot(o.x - x, o.z - z); if (o.ok && d < bd) { bd = d; b = o; } } if (b) { S.spawn = b.id; this._deploySync(); } };
     $('resume').onclick = () => this.pause(false);
     $('suic').onclick = () => { this.pause(false); if (this.war.me.caido) this.war._rendirse(); else if (this.war.me.alive) this.war.kill(this.war.me, null, 'Repliegue'); };
-    $('quit').onclick = $('toMenu').onclick = () => { const c = this.enCamp ? 'camp' : this.enMundo || this._parte?.mundo ? 'mun' : 'menu'; this.enCamp = this.enMundo = false; this.war.paused = false; this.ctx.time.scale = 1; this._attract(); this.show(c); };
+    $('quit').onclick = $('toMenu').onclick = () => { const c = this.enCarrera || this._parte?.carrera ? 'camp' : this.enMundo || this._parte?.mundo ? 'mun' : 'menu'; this.enCarrera = this.enMundo = false; this.war.paused = false; this.ctx.time.scale = 1; this._attract(); this.show(c); };
     $('again').onclick = () => { if (this._parte) { this._attract(); this.show(this._parte.mundo ? 'mun' : 'camp'); } else this._begin(); };
   },
 
@@ -45,16 +45,18 @@ export const HUDPANT = {
   _deploySync() {
     const S = this.sel, W = this.war, opts = W.spawnOptions(), t0 = W.me.team, $ = this.$;
     document.querySelectorAll('.cl').forEach((b) => { const c = CLASSES[b.dataset.c], q = this.K.kit[b.dataset.c]; b.setAttribute('aria-pressed', b.dataset.c === S.cls); const h = `${esc(nombreArma(t0, q.p))} y ${esc(nombreArma(t0, q.s))}<small>${c.ability}: ${c.abilityText[0].toLowerCase() + c.abilityText.slice(1)}</small>`; if (b._h !== h) { b._h = h; b.lastElementChild.innerHTML = h; } });
+    const E = W.cond?.equipo, lv = $('lleva'); lv.hidden = !E; $('equipo').hidden = !!E; document.querySelectorAll('.cl').forEach((b) => { b.hidden = !!E; }); this._set(lv.previousElementSibling, E ? 'Lo que llevás' : 'Clase');
+    if (E) { const h = `${E.slots.map((b) => `<div><b>${esc(E.defs[b].label)}</b><em>${E.balas[b] ?? 0} ${b === 'launcher' ? 'cohetes' : 'balas'}</em></div>`).join('')}<div><b>${esc(EQUIPO[E.eq].corto)}</b><em>${E.nades ?? 0}</em></div><div><b>Humo</b><em>${E.humos ?? 0}</em></div><p>Salís como ${CLASSES[E.cls].name.toLowerCase()}. Las balas son contadas: revisá a los que caen, que algo traen.</p>`; if (lv._h !== h) { lv._h = h; lv.innerHTML = h; } }
     if (!opts.find((o) => o.id === S.spawn && o.ok)) S.spawn = 'base';
     const h = opts.map((o) => {
       const v = o.vehicle, k = v && VEH[v.kind], f = !v && !o.m && o.id !== 'base' ? W.flagById[o.id] : null, est = o.ok ? '' : o.m ? 'en combate' : 'en disputa';
       return `<button class="sp" data-o="${o.id}" aria-pressed="${o.id === S.spawn}" ${o.ok ? '' : 'disabled'}>${f ? `<i class="hx" style="--c:${FACCIONES[t0].color}">${f.id}</i>` : v ? silueta(k?.[0] ?? 'mot') : icono(o.id === 'base' ? 'base' : 'grupo')}<b>${esc(o.name)}</b>${est ? `<small>${est}</small>` : k && k[1] !== o.name ? `<small>${k[1]}</small>` : ''}</button>`;
     }).join('');
     if (h !== this._spk) { this._spk = h; $('spw').innerHTML = h; }
-    const me = W.me, r = this._reservas(), O = this.enCamp && this._obj;
-    const why = `<b>${me.killer ? `Te abatió ${esc(me.killer.name)}` : this._firstSpawn ? FACCIONES[t0].name : 'Volvé a la pelea'}</b><span>${[me.killer && `Con ${esc(me.killedHow ?? 'Fusil')}.`, this._firstSpawn && 'Elegí clase y lugar.', r && `Te quedan ${r}.`, O && `Objetivo extra: ${esc(O.texto[0].toLowerCase() + O.texto.slice(1))}${O.hecho && O.n > 1 ? ' (cumplido)' : O.n > 1 ? ` (${O.van} de ${O.n})` : ''}.`].filter(Boolean).join(' ')}</span>`;
+    const me = W.me, r = this._reservas(), O = this.enCarrera && this._enc?.filter((o) => !o.hecho || o.max);
+    const why = `<b>${me.killer ? `Te abatió ${esc(me.killer.name)}` : this._firstSpawn ? FACCIONES[t0].name : 'Volvé a la pelea'}</b><span>${[me.killer && `Con ${esc(me.killedHow ?? 'Fusil')}.`, this._firstSpawn && (E ? 'Elegí por dónde salís.' : 'Elegí clase y lugar.'), r && `Te quedan ${r}.`, O?.length && `Encargos: ${O.map((o) => esc(o.texto[0].toLowerCase() + o.texto.slice(1)) + (o.n > 1 && !o.max ? ` (${Math.min(o.v, o.n)} de ${o.n})` : '')).join('; ')}.`].filter(Boolean).join(' ')}</span>`;
     if (why !== this._why) { this._why = why; $('why').innerHTML = why; }
-    $('dMando').hidden = !!W.sab;
+    $('dMando').hidden = !!W.sab || !W.permite('mando');
     const t = this._firstSpawn ? 0 : Math.ceil(me.respawnT ?? 0), go = $('go'), sin = W.sab && W.tickets[me.team] <= 0; go.disabled = t > 0 || sin; this._set(go, sin ? 'Sin refuerzos: queda la última tanda' : t > 0 ? `Refuerzos en ${t}` : 'Desplegar');
     this._map($('dmap'), true);
   },
@@ -75,9 +77,9 @@ export const HUDPANT = {
     p.classList.toggle('gana', win); p.querySelector('h2').textContent = win ? 'Victoria' : 'Derrota';
     p.querySelector('p').textContent = F ? `${F.titulo}. ${F.texto}` : `${El(u)} ${plural(u) ? 'ganaron' : 'ganó'} en ${mmss(o.time)}, con ${plu(W.tickets[u], 'refuerzo', 'refuerzos')} de sobra.`;
     p.querySelector('.nums').innerHTML = [[me.kills, me.kills === 1 ? 'baja' : 'bajas'], [me.deaths, me.deaths === 1 ? 'muerte' : 'muertes'], [me.caps ?? 0, me.caps === 1 ? 'captura' : 'capturas'], [me.levanto ?? 0, me.levanto === 1 ? 'levantado' : 'levantados'], [me.score, 'puntos']].map(([n, x]) => `<div><b>${n}</b>${x}</div>`).join('');
-    const obj = this.enCamp && this._obj?.hecho, R = (this._parte = this.enCamp ? this._campFin(o) : this.enMundo ? { ...this._muCierra(o), mundo: true } : null), U = this.$('parte'), Q = R ?? this._ejerParte(); U.hidden = !Q; U.innerHTML = Q ? Q.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('') : '';
+    const obj = this.enCarrera && !!this._obH?.size, R = (this._parte = this.enCarrera ? this._carFin(o) : this.enMundo ? { ...this._muCierra(o), mundo: true } : null), U = this.$('parte'), Q = R ?? this._ejerParte(); U.hidden = !Q; U.innerHTML = Q ? Q.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('') : '';
     this.$('carr').innerHTML = this._armFin(win, obj);
-    this.$('again').textContent = !R ? 'Otra batalla' : R.mundo ? (this.G.fin ? 'Ver cómo terminó' : 'Seguir la guerra') : this.C.fin ? 'Ver cómo terminó' : 'Seguir la campaña';
+    this.$('again').textContent = !R ? 'Otra batalla' : R.mundo ? (this.G.fin ? 'Ver cómo terminó' : 'Seguir la guerra') : this.C.fin ? 'Ver cómo terminó' : 'Seguir la carrera';
     this.$('etabs').replaceChildren(this._table(me.team), this._table(other(me.team)));
     W.setPlayerActive(false);
     me.vehicle?.saca(me);

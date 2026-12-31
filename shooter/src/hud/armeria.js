@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { ARSENAL, CLASE_ARMAS, PIEZAS, RANURAS, FAMILIA, EQUIPO, MEJORAS, ACABADOS, MAX_RANGO, XP_NIVEL, XP_FINAL, xpDe, rango, nombreRango, nombreArma, piezasDe, premios, nombrePremio, sanear, sumarXp, sumarBaja, tieneArma, tienePieza, componer, armado, barras } from '../battle/arsenal.js';
 import { CLASSES } from '../battle/war.js';
-import { guarda } from './campana.js';
 import { FACCIONES } from '../facciones/index.js';
 import { icono } from './iconos.js';
-import { esc, store } from './util.js';
+import { esc, guarda, store } from './util.js';
 import { ESPECIAL, FORMAS } from '../especiales/index.js';
 import { DRONES, TAREA } from '../especiales/dron.js';
 

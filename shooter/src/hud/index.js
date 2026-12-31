@@ -16,7 +16,7 @@ import { HUDBESTIAS } from './bestias.js';
 import { HUDCAUDILLOS } from './caudillos.js';
 import { HUDGENERALES } from './generales.js';
 import { HUDESC } from './escuadron.js';
-import { HUDCAMP } from './campana.js';
+import { HUDCARRERA } from './carrera.js';
 import * as REGLAS from '../carrera/reglas.js';
 import { HUDARM } from './armeria.js';
 import { ponPlazas } from '../battle/ejercito.js';
@@ -53,7 +53,7 @@ export class HudSystem {
     this.screen = null; this.hitT = 0; this.notes = [];
     this.ui = document.getElementById('ui');
     this.cv = document.getElementById('over'); this.g = this.cv.getContext('2d');
-    this.carReglas = REGLAS; this._campInicio(); this._muInicio(); this._armInicio(); this._ejerInicio(); this._build(); this._events();
+    this.carReglas = REGLAS; this._carInicio(); this._muInicio(); this._armInicio(); this._ejerInicio(); this._build(); this._events();
     if (this.touch) { document.body.classList.add('touch'); this._touch(); }
     this.volume(+store.get('vol', 0.8));
     this.scale = 1;
@@ -75,11 +75,11 @@ export class HudSystem {
         <div id="prompt"></div><div id="tips"></div><div id="notes"></div><div id="fps"></div></div>`),
       el('<div id="touch"></div>'),
       el(this._menuDom()), el(this._despDom()), el(this._marcDom()), el(this._pausaDom()), el(this._finDom()),
-      el(this._campDom()), el(this._muDom()), el(this._armDom()), el(this._mandoDom()), this._opcVelo(), el(this._cargaDom()),
+      el(this._carDom()), el(this._muDom()), el(this._armDom()), el(this._mandoDom()), this._opcVelo(), el(this._cargaDom()),
     );
     this._aj = el(this._opcDom()); this.ui.querySelector('#opc .hueco').append(this._aj);
     this.$ = (id) => document.getElementById(id);
-    this._menuEventos(); this._pantEventos(); this._campEventos(); this._muEventos(); this._armEventos(); this._mandoEventos(); this._ejerEventos();
+    this._menuEventos(); this._pantEventos(); this._carEventos(); this._muEventos(); this._armEventos(); this._mandoEventos(); this._ejerEventos();
     this.$('opcX').onclick = () => this._abreOpc(false);
     // un clic suave en todo lo que se aprieta fuera de la batalla
     this.ui.addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b && !b.disabled) this.ctx.get('audio').ui?.('hitmarker', 0.3); }, true);
@@ -93,7 +93,8 @@ export class HudSystem {
     const ev = this.ctx.events, W = this.war;
     ev.on('war:hit', (e) => { this.hit = { t: 0.22 + (e.kill ? 0.18 : 0), ...e }; if (e.kill) this.ctx.get('audio').ui?.('kill', 1); });
     ev.on('war:note', (e) => this.note(e));
-    ev.on('war:kill', (e) => this.kill(e));
+    ev.on('war:kill', (e) => { this.kill(e); if (this.enCarrera && e.by?.isPlayer && e.by.vehicle?.def.fija) this._mFija++; });
+    ev.on('war:roto', ({ v, by }) => { if (this.enCarrera && by?.isPlayer && !v.def.fija) this._mRotos++; });
     ev.on('war:flag', ({ flag, owner, prev }) => {
       if (!this._live() || W.over) return;
       const mine = owner === W.me.team;
@@ -169,16 +170,16 @@ export class HudSystem {
     this.war.freeCam = false;
     if (s === 'menu') { this.war.paused = false; if (!this.war.running) this._attract(); this._menuSync(); }
     this._ponLimite(s);
-    if (s === 'camp') this._campVe(); if (s === 'mun') this._muVe();
-    if (s === 'pause') { this.$('quit').textContent = this.enCamp || this.enMundo ? 'Dejar la batalla (no cuenta)' : 'Salir al menú'; this.$('suic').hidden = this._vuelve() === 'deploy'; this.$('pause').querySelector('.hueco').append(this._aj); this._ajuste('c'); }
+    if (s === 'camp') this._carVe(); if (s === 'mun') this._muVe();
+    if (s === 'pause') { this.$('quit').textContent = this.enCarrera || this.enMundo ? 'Dejar la batalla (no cuenta)' : 'Salir al menú'; this.$('suic').hidden = this._vuelve() === 'deploy'; this.$('pause').querySelector('.hueco').append(this._aj); this._ajuste('c'); }
     if (s === 'deploy') this._deploySync();
   }
 
   /** Cada modo tiene su límite de unidades por ejército. */
-  _ponLimite(s) { if (s === 'menu') ponPlazas(this.modo === 'mundo' ? this.G?.plazas ?? this.plazas : this.ej.max); else if (s === 'mun') ponPlazas(this.G?.plazas); else if (s === 'camp') ponPlazas(this.C?.plazas); }
+  _ponLimite(s) { if (s === 'menu') ponPlazas(this.modo === 'mundo' ? this.G?.plazas ?? this.plazas : this.ej.max); else if (s === 'mun') ponPlazas(this.G?.plazas); }
 
   _begin() {
-    const S = this.sel; this.enCamp = this.enMundo = false;
+    const S = this.sel; this.enCarrera = this.enMundo = false;
     this._arranca({ map: S.map, team: S.team, rival: S.rival === S.team ? null : S.rival, skill: S.skill, size: S.size, cond: this._condSuelta() }, 'Formando escuadrones');
   }
 
@@ -192,7 +193,7 @@ export class HudSystem {
   _arranca(o, texto, lugar) {
     const S = this.sel; o.rival ??= o.team === 'ASC' ? 'EFE' : 'ASC';
     this._conModelos([o.team, o.rival], texto, () => {
-      this.attract = false; this._armArranca(); this._endT = null; this._parte = null; this._obj = null; this._obH = false; this._lugar = lugar; this._viste(o.team);
+      this.attract = false; if (this.enCarrera) { this.xpB = this._xpS = null; } else this._armArranca(); this._endT = null; this._parte = null; this._obj = null; this._obH = null; this._lugar = lugar; this._viste(o.team);
       this.war.paused = false;
       this.war.start(o); this.war.modelos.soltar(bandos(), [...modelosCapital(this.world.map.id), ...modelosGen(o.cond)]);
       this.war.me.deadT = 99; S.spawn = 'base'; this._firstSpawn = true;
@@ -203,7 +204,7 @@ export class HudSystem {
   _go() {
     if (this.war.me.respawnT > 0 && !this._firstSpawn) return;
     const inp = this.ctx.input;
-    if (!this.war.deploy(this.sel.cls, this.sel.spawn)) return;
+    if (!this.war.deploy(this.war.cond?.equipo?.cls ?? this.sel.cls, this.sel.spawn)) return;
     const n = +store.get('avisoEsc', 0); if (this._firstSpawn && this.war.esc && n < 2) { store.set('avisoEsc', n + 1); this.banner('Tu escuadrón va con vos', this.touch ? 'Un toque en Órdenes los manda a donde mirás. Mantenido, elegís.' : 'Un toque de Z los manda a donde mirás. Mantenida, elegís.'); this._bT = 7; }
     this._firstSpawn = false;
     this.show('play');
@@ -245,7 +246,7 @@ export class HudSystem {
     const raw = Math.min(0.1, ctx.time.dt || 0.016), W = this.war;
     if (!this.screen) return;
     const A = ctx.get('audio'); if (A.mixer && this._volSet !== A.mixer) this.volume(this._vol);
-    this._perf(); this._campPaso(raw); this._armPaso();
+    this._perf(); this._carPaso(raw); this._armPaso();
     if (this._rT > 0 && (this._rT -= raw) <= 0) this.$('radio').style.opacity = 0;
     if (this._bT > 0 && (this._bT -= raw) <= 0) this.$('banner').style.opacity = 0;
     if (this._bF > 0 && (this._bF -= raw) <= 0 && this._bQ?.length) { const q = this._bQ.shift(); if (this._live() && !this.war.over) { this.banner(...q); if (this._bQ.length) this._bF = 2.4; } else this._bQ = null; }
@@ -684,4 +685,4 @@ export class HudSystem {
   }
 }
 
-for (const M of [HUDSAB, HUDCAPITAL, HUDMISION, HUDESP, HUDESC, HUDCAMP, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO, HUDBESTIAS, HUDCAUDILLOS, HUDGENERALES, HUDMENU, HUDPANT]) for (const k of Object.keys(M)) { if (k in HudSystem.prototype) throw new Error(`Método repetido en la interfaz: ${k}`); HudSystem.prototype[k] = M[k]; }
+for (const M of [HUDSAB, HUDCAPITAL, HUDMISION, HUDESP, HUDESC, HUDCARRERA, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO, HUDBESTIAS, HUDCAUDILLOS, HUDGENERALES, HUDMENU, HUDPANT]) for (const k of Object.keys(M)) { if (k in HudSystem.prototype) throw new Error(`Método repetido en la interfaz: ${k}`); HudSystem.prototype[k] = M[k]; }

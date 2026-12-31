@@ -10,10 +10,9 @@ import { sale } from '../mundo/generales.js';
 import { GOBIERNO, cuesta, ico } from './gobierno.js';
 import { cara } from './caudillos.js';
 import { ESTADOMAYOR, marcaGen } from './estadomayor.js';
-import { guarda } from './campana.js';
 import { limiteDe, nombreU, oyeLimite, pasos, pronostico, silueta } from './ejercito.js';
 import { corto } from './menu.js';
-import { esc, masGente, may, pc, plu } from './util.js';
+import { esc, guarda, masGente, may, pc, plu } from './util.js';
 
 /** Guerra mundial en pantalla: menú, mapa con zoom, hoja del territorio, ataques y partes. Se mezcla con HudSystem. */
 const TERRENO = { costa: 'Costa', nieve: 'Montaña y nieve', ciudad: 'Ciudad en ruinas', desierto: 'Desierto', selva: 'Selva', estepa: 'Estepa', puerto: 'Puerto' };

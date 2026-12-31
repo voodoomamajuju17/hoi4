@@ -18,8 +18,6 @@ import { el, esc, segmenta, store } from './util.js';
 
 /** Menú principal, opciones y pantalla de carga. Se mezcla con HudSystem. */
 
-/** La campaña es del Imperio y la Comuna. */
-const DE_CAMPANA = ['EFE', 'ASC'];
 /** «Imperio», «Roma», «Alta Mar»: para donde no entra el nombre entero. */
 export const corto = (t) => FACCIONES[t].corto ?? FACCIONES[t].pais.replace(/^(el|la|los|las) /, '');
 export const retrato = (t) => `arte/${t}.webp`;
@@ -38,7 +36,7 @@ export const HUDMENU = {
   _menuDom() {
     const fila = (c, L) => `<div class="sides">${L.map((t) => `<button class="${c}" data-t="${t}" title="${FACCIONES[t].name}">${FACCIONES[t].icono}<b>${corto(t)}</b></button>`).join('')}</div>`, lista = (c, id) => `${fila(c, PRINCIPALES)}<div class="libs"><h3>Tierras libres</h3>${fila(c, LIBRES)}</div><div class="ficha" id="${id}"></div>`;
     return `<section id="menu" class="scr"><header class="barra"><h1>Magallanes 2100</h1>
-        <nav class="pest"><button id="mMundo">Guerra mundial</button><button id="mCamp">Campaña</button><button id="mSuelta">Batalla suelta</button></nav>
+        <nav class="pest"><button id="mMundo">Guerra mundial</button><button id="mCamp">Modo carrera</button><button id="mSuelta">Batalla suelta</button></nav>
         <button id="carta" class="carta" title="Rangos y armería"></button><button id="bOpc" class="ib">${icono('engranaje')}Opciones</button></header>
       <div class="esc">
         <div class="lado" id="bBando"><h2>Tu facción</h2>${lista('side', 'lema')}</div>
@@ -52,7 +50,7 @@ export const HUDMENU = {
           <div class="op" id="lF"><h3>Misión</h3><select id="oF"></select></div>
           <div class="op" id="lC"><h3>Cielo</h3><select id="oC"><option value="azar">Al azar</option>${Object.entries(CIELOS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select></div></div>
         <div id="bFrente"><div class="maps">${[...MAPS, { id: 'capital', name: 'Capital', blurb: 'La ciudad de la facción elegida, en tres etapas y con su propio final.', foto: 'cap_ASC' }].map((m) => `<button class="map" data-m="${m.id}" title="${esc(m.blurb)}"><img src="${foto(m.foto ?? m.id)}" alt="" loading="lazy"><b>${m.name}</b></button>`).join('')}</div></div></div>
-      <footer class="acc"><p id="resumen"></p><button class="btn alt" id="nueva" hidden>Campaña nueva</button><button class="btn" id="play">Ir al frente</button></footer>
+      <footer class="acc"><p id="resumen"></p><button class="btn alt" id="nueva" hidden>Carrera nueva</button><button class="btn" id="play">Ir al frente</button></footer>
       <div class="velo" id="vEjer" hidden><div class="panel ejer"><div id="bEjer"></div><div class="row pie"><button class="btn" id="eListo">Listo</button></div></div></div></section>`;
   },
   _opcDom() {
@@ -78,9 +76,9 @@ export const HUDMENU = {
     S.fort = store.get('fort', 'suya'); $('oF').onchange = (e) => { S.fort = e.target.value; store.set('fort', S.fort); if (S.map === 'fortaleza') this._conModelos([S.team, S.rival], 'Abriendo el hangar', () => { this._attract(); this._menuSync(); }); else if (this._esCap()) this._pickMap('capital'); };
     $('oC').value = S.cielo = CIELOS[store.get('cielo', 'mapa')] ? store.get('cielo', 'mapa') : 'azar'; $('oC').onchange = (e) => { S.cielo = e.target.value; store.set('cielo', S.cielo); if (S.cielo !== 'azar') this._loading('Esperando el tiempo justo', () => { this._attract(); this._menuSync(); }); };
     $('oQ').onchange = (e) => { store.set('q', e.target.value); this._quality(e.target.value); };
-    $('play').onclick = () => (this.modo === 'camp' ? this._campEntra() : this.modo === 'mundo' ? this._muEntra() : this._begin());
-    $('mCamp').onclick = () => this._modo('camp'); $('mSuelta').onclick = () => this._modo('suelta'); $('mMundo').onclick = () => this._modo('mundo');
-    $('nueva').onclick = () => (this.modo === 'mundo' ? this._muNueva() : this._campNueva());
+    $('play').onclick = () => (this.modo === 'carrera' ? this._carEntra() : this.modo === 'mundo' ? this._muEntra() : this._begin());
+    $('mCamp').onclick = () => this._modo('carrera'); $('mSuelta').onclick = () => this._modo('suelta'); $('mMundo').onclick = () => this._modo('mundo');
+    $('nueva').onclick = () => (this.modo === 'mundo' ? this._muNueva() : this._carNueva());
     $('bArmar').onclick = () => { $('vEjer').hidden = false; }; $('eListo').onclick = () => this._armarCierra(); $('vEjer').onclick = (e) => { if (e.target === $('vEjer')) this._armarCierra(); };
     $('bOpc').onclick = () => this._abreOpc(true);
     const range = (id, v, val, fmt, fn) => { const i = $(id), o = $(v), pinta = () => { o.textContent = fmt(+i.value); i.style.setProperty('--k', (i.value - i.min) / (i.max - i.min)); }; i.value = val; pinta(); i.oninput = () => { pinta(); fn(+i.value); }; };
@@ -124,7 +122,7 @@ export const HUDMENU = {
   /** De quién es la capital: la del rival (la atacás) o la tuya (la defendés). Usa la misma elección que la fortaleza. */
   _ciudad() { const [a, b] = this.sel.fort === 'mia' ? [this.sel.team, this.sel.rival] : [this.sel.rival, this.sel.team]; return CAPITAL[a] ? a : CAPITAL[b] ? b : null; },
   /** El bando elegido en el menú, según el modo. */
-  _miBando() { const t = this.sel.team; return this.modo === 'mundo' && this.G ? this.G.yo : this.modo !== 'camp' ? t : this.C ? this.C.team : DE_CAMPANA.includes(t) ? t : 'EFE'; },
+  _miBando() { const t = this.sel.team; return this.modo === 'mundo' && this.G ? this.G.yo : this.modo === 'carrera' ? 'ZAN' : t; },
 
   _quality(q) {
     const cfg = this.ctx.config;
@@ -136,17 +134,17 @@ export const HUDMENU = {
 
   _menuSync() {
     if (this.modo !== 'suelta' && FACCIONES[this.sel.team].libre) { this.sel.team = 'EFE'; if (this.sel.rival === 'EFE') this.sel.rival = 'ASC'; }   // los pueblos libres sólo se juegan en la batalla suelta
-    const S = this.sel, $ = this.$, mio = this._miBando(), suelta = this.modo === 'suelta', viva = this.modo === 'mundo' ? !!this.G : this.modo === 'camp' && !!this.C;
+    const S = this.sel, $ = this.$, mio = this._miBando(), suelta = this.modo === 'suelta', viva = this.modo === 'mundo' ? !!this.G : this.modo === 'carrera' && !!this.C;
     const E = $('menu').querySelector('.esc'); E.dataset.modo = this.modo; E.classList.toggle('viva', viva);
-    document.querySelectorAll('.side').forEach((b) => { const c = this.modo === 'camp'; b.hidden = c && !DE_CAMPANA.includes(b.dataset.t); b.setAttribute('aria-pressed', b.dataset.t === mio); });
+    document.querySelectorAll('.side').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === mio));
     document.querySelectorAll('.riv').forEach((b) => { b.disabled = b.dataset.t === mio; b.setAttribute('aria-pressed', b.dataset.t === S.rival); });
-    $('bBando').hidden = viva; $('contra').hidden = !suelta; $('bOpts').hidden = viva; $('lE').hidden = !suelta || S.map === 'fortaleza'; $('lC').hidden = !suelta || S.map === 'fortaleza'; $('lF').hidden = !suelta || (S.map !== 'fortaleza' && !this._esCap());
+    $('bBando').hidden = viva || this.modo === 'carrera'; $('contra').hidden = !suelta; $('bOpts').hidden = viva; $('lE').hidden = !suelta || S.map === 'fortaleza'; $('lC').hidden = !suelta || S.map === 'fortaleza'; $('lF').hidden = !suelta || (S.map !== 'fortaleza' && !this._esCap());
     if (!$('lF').hidden && this._esCap()) { const [a, b] = [S.team, S.rival].map((t) => CAPITAL[t]?.n); $('oF').innerHTML = `${b ? '<option value="suya">Atacar</option>' : ''}${a ? '<option value="mia">Defender</option>' : ''}`; $('oF').value = this._ciudad() === S.team ? 'mia' : 'suya'; $('oF').ve(); }
     else if (!$('lF').hidden) { const [a, b] = [S.team, S.rival].map((t) => FORTALEZAS[t]?.n); $('oF').innerHTML = `${b ? `<option value="suya">Volar la ${b}</option>` : ''}${a ? `<option value="mia">Defender la ${a}</option>` : ''}`; $('oF').value = this._fuerte() === S.team ? 'mia' : 'suya'; $('oF').ve(); }
     const ficha = (t) => `<b style="color:${FACCIONES[t].claro}">${FACCIONES[t].name}</b><p>${FACCIONES[t].lema}</p>`; $('lema').innerHTML = ficha(mio); $('lemaB').innerHTML = ficha(S.rival); this._viste(mio);
-    this._retrato($('rA'), mio); this._retrato($('rB'), suelta ? S.rival : this.modo === 'camp' ? (mio === 'EFE' ? 'ASC' : 'EFE') : null);
+    this._retrato($('rA'), mio); this._retrato($('rB'), suelta ? S.rival : this.modo === 'carrera' ? 'FCU' : null);
     document.querySelectorAll('.map').forEach((b) => { const cap = b.dataset.m === 'capital'; b.disabled = cap ? !this._ciudad() : b.dataset.m === 'fortaleza' && !this._fuerte(); b.setAttribute('aria-pressed', cap ? this._esCap() : b.dataset.m === S.map); if (cap) { const c = this._ciudad(), i = b.querySelector('img'), u = foto('cap_' + c); if (c && !i.src.endsWith(u)) { i.src = u; i.style.visibility = ''; } b.querySelector('b').textContent = c ? `Capital: ${CAPITAL[c].n}` : 'Capital'; } });
-    this._menuCamp(); this._menuMundo(); this._armTarjeta(); this._ejerVe(); this._resumen();
+    this._menuCar(); this._menuMundo(); this._armTarjeta(); this._ejerVe(); this._resumen();
   },
   /** La fortaleza elegida, con su maña. */
   _resumenFort() { const t = this._fuerte(), i = document.querySelector('.map[data-m=fortaleza] img'), u = foto('fort_' + t); if (i && !i.src.endsWith(u)) i.src = u; const D = MANAS[t], mia = t === this.sel.team; return `<b>${mia ? 'Defender' : 'Volar'} la ${FORTALEZAS[t].n}</b>${D.n}: ${D.d[0].toLowerCase() + D.d.slice(1)}`; },
@@ -160,7 +158,7 @@ export const HUDMENU = {
     const S = this.sel, J = this.ej, M = MAPS.find((m) => m.id === S.map), post = this._post(), ej = J.on && S.map !== 'fortaleza', d = post === 'defender' ? 'A' : post === 'atacar' ? 'B' : null;
     if (ej) { const [a, b] = this._ejerRef(d), n = [cuantas(J.A), cuantas(J.B)]; this.$('bArmar').innerHTML = `<span><b>${{ atacar: 'Atacás', defender: 'Defendés', encuentro: 'Encuentro' }[post]}, ${n[0]} contra ${n[1]}</b><small>${a} y ${b} refuerzos, ${pronostico(chance(J.A, J.B, S.map, d))}</small></span>`; }
     else this.$('bArmar').innerHTML = `<span><b>Sin límite</b><small>${J.bes !== false ? 'Con bestias' : 'Sin bestias'}</small></span>`;
-    this.$('resumen').innerHTML = this.modo === 'suelta' ? S.map === 'fortaleza' ? this._resumenFort() : this._esCap() ? this._resumenCap() : `<b>${M.name}</b>${M.blurb}` : this.modo === 'mundo' ? '<b>Guerra mundial</b>Sesenta y cuatro territorios y diez facciones, por turnos. Cada ataque lo peleás vos o lo delegás. Se guarda sola.' : '<b>La guerra por Magallanes</b>Tres frentes y un ejército contado. Lo que perdés no vuelve. Se guarda sola.';
+    this.$('resumen').innerHTML = this.modo === 'suelta' ? S.map === 'fortaleza' ? this._resumenFort() : this._esCap() ? this._resumenCap() : `<b>${M.name}</b>${M.blurb}` : this.modo === 'mundo' ? '<b>Guerra mundial</b>Sesenta y cuatro territorios y diez facciones, por turnos. Cada ataque lo peleás vos o lo delegás. Se guarda sola.' : '<b>La conquista de Los Ángeles</b>Las Tierras Sin Ley contra la Unión, de recluta a comandante. Se guarda sola.';
   },
 
   /* ------------------------------------------------- carga */

@@ -504,7 +504,7 @@ export class WarSystem {
     if (this.mis && v.bando === this.mis.Q) this.mis.rotos[v.kind] = (this.mis.rotos[v.kind] ?? 0) + 1;
     const q = this.cuenta, k = v.kind; if (!v.def.fija) { if (by && by.team !== v.team && (by.isPlayer || by.squad?.mia)) q.mios[k] = (q.mios[k] ?? 0) + 1; if (abordo.some((s) => s.isPlayer)) q.propio[k] = (q.propio[k] ?? 0) + 1; }
     if (!v.def.fija) for (const t of bandos()) this.sis[t].roto(v, by);
-    if (by && by.team !== v.team) { by.score += 250; if (by.isPlayer) { this.note(v.def.avion ? 'Avión derribado' : v.def.fly ? 'Nave derribada' : v.def.fija ? 'Arma fija destruida' : 'Vehículo destruido', '+250', v.name); this.ctx.events.emit('war:hit', { kill: true, vehicle: true }); } }
+    if (by && by.team !== v.team) { by.score += 250; if (by.isPlayer) { this.ctx.events.emit('war:roto', { v, by }); this.note(v.def.avion ? 'Avión derribado' : v.def.fly ? 'Nave derribada' : v.def.fija ? 'Arma fija destruida' : 'Vehículo destruido', '+250', v.name); this.ctx.events.emit('war:hit', { kill: true, vehicle: true }); } }
   }
 
   runOver(v) {

@@ -2,9 +2,8 @@ import { UNIDADES, OBRAS, TODO, PLAZAS, MIN_PLAZAS, MAX_PLAZAS, ARMADAS, COSTA, 
 import { FACCIONES, other } from '../facciones/index.js';
 import { duenaDe } from '../facciones/capitales.js';
 import { ESPECIAL, GENERALES, ORDEN, efecto, enSuma, generalesDe } from '../facciones/generales.js';
-import { guarda } from './campana.js';
 import { retratoGen } from './generales.js';
-import { esc } from './util.js';
+import { esc, guarda } from './util.js';
 
 /** Armar ejércitos: la planilla de −/+ (batalla suelta y campaña), el pronóstico y el parte de bajas. Se mezcla con HudSystem. */
 const POST = { atacar: 'Atacás', defender: 'Defendés', encuentro: 'Encuentro' };
@@ -80,7 +79,7 @@ export const HUDEJER = {
   },
   /** Parte de bajas de la batalla suelta: qué se perdió y qué quedó de cada lado. */
   _ejerParte() {
-    const W = this.war, yo = W.me.team, L = []; if (!W.ejer || this.enCamp || this.enMundo) return null;
+    const W = this.war, yo = W.me.team, L = []; if (!W.ejer || this.enCarrera || this.enMundo) return null;
     for (const t of [yo, other(yo)]) {
       const E = W.cond.ejercito[t], r = W.parteDe(t), q = bajas(E, r), p = {}; for (const k in UNIDADES) p[k] = (E[k] ?? 0) - q[k]; const mio = t === yo, n = cuantas(p);
       L.push({ b: mio ? n === 0 || r.gana : n > 0, t: n ? `${mio ? 'Perdiste' : 'Perdieron'} ${enPalabras(p)}` : mio ? 'No perdiste ninguna unidad' : 'No perdieron ninguna unidad' });

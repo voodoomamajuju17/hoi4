@@ -14,6 +14,9 @@ export const store = {
   set(k, v) { try { localStorage.setItem('mag2100.' + k, v); } catch { /* sin almacenamiento */ } },
 };
 
+/** Las partidas guardadas, como texto JSON. */
+export const guarda = { lee(k) { try { return JSON.parse(localStorage.getItem('mag2100.' + k)); } catch { return null; } }, pone(k, v) { try { v == null ? localStorage.removeItem('mag2100.' + k) : localStorage.setItem('mag2100.' + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } } };
+
 /**
  * Muestra un <select> como una fila de botones, con todas las opciones a la vista. El select sigue siendo el dato: se lee y se escribe igual;
  * si se cambia por código hay que llamar a `s.ve()`.
