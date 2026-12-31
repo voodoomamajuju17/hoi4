@@ -21,7 +21,7 @@ export const HUDMISION = {
     const n = S.D.pasos.length, a = P.tipo === 'aguantar' ? mmss(Math.max(0, S.resta)) : P.tipo === 'volar' ? `${(P.hay ?? P.n) - W._misBlancos().length} de ${P.hay ?? P.n}` : P.tipo === 'romper' ? `${Math.min(P.n, (S.rotos[P.que] ?? 0) - S.desde)} de ${P.n}` : `Orden ${S.i + 1} de ${n}`;
     const mal = P.tipo === 'aguantar' && S.sin > 0 && !P.flags.some((id) => W.flagById[id].owner === S.A); R.classList.toggle('ya', mal || (P.tipo === 'aguantar' && S.resta < 30));
     this._set(R.children[0], a); this._set(R.children[1], mal ? `Recuperá ${P.l ?? this._misNombres(P)}` : this._misOrden(P)); const q = Math.round(S.k * 200) / 200; if (R._k !== q) { R._k = q; R.style.setProperty('--k', q); }
-    const e = R.children[2]; this._set(e, mal ? `Se pierde en ${Math.ceil(MIS.hueco - S.sin)}` : n > 1 && P.tipo !== 'tomar' ? `Orden ${S.i + 1} de ${n}` : S.plata ? `Juntaste $${S.plata}` : ''); e.className = mal ? 'ya' : 'no';
+    const e = R.children[2]; this._set(e, mal ? `Se pierde en ${Math.ceil(MIS.hueco - S.sin)}` : n > 1 && P.tipo !== 'tomar' ? `Orden ${S.i + 1} de ${n}` : S.plata ? `Juntaste $${S.plata}` : ''); e.className = mal ? 'ya' : '';
   },
   _misMarcas(g, proj, w, h) {
     const W = this.war, S = W.mis, cam = this.ctx.camera, me = W.me; if (!S || W.over) return;

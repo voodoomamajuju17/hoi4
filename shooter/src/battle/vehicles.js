@@ -160,7 +160,7 @@ export class Vehicle {
   }
 
   update(dt) {
-    this.age += dt;
+    this.age += dt; if (this.war.caza && !this.def.fija) return this.war._cazaMarcha(this, dt);
     if (!this.alive) return this._wreck(dt);
     const c = this.ctrl;
     if (this.cae > 0) { c.fwd = c.steer = 0; c.fire = c.alt = false; }          // todavía viene en paracaídas

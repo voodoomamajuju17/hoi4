@@ -173,7 +173,7 @@ export const HUDMENU = {
   },
   _loading(text, fn, D) {
     const L = this.$('load'); this._carga(text, D ? 1 : null, D);
-    setTimeout(async () => { try { fn(); if (D?.dos) await this._calienta(); } finally { if (this.screen === 'entra' && this.war.ent?.fase === 'espera') this._entListo(); else requestAnimationFrame(() => requestAnimationFrame(() => L.classList.remove('on'))); } }, 40);
+    setTimeout(async () => { try { fn(); if (this.world.salar) await this.world.salar.lista; if (D?.dos) await this._calienta(); } finally { if (this.screen === 'entra' && this.war.ent?.fase === 'espera') this._entListo(); else requestAnimationFrame(() => requestAnimationFrame(() => L.classList.remove('on'))); } }, 40);
   },
   /** Con la batalla armada y todavía tapada por la carga, deja compilado y subido a la placa todo lo que se va a ver. */
   async _calienta() {

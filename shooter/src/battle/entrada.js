@@ -18,7 +18,7 @@ const R = (a) => (Math.random() - 0.5) * 2 * a, suave = (u) => u * u * (3 - 2 * 
 const GUION = {
   camion: { corte: 3.3, frena: 9.4, baja: 9.7, dura: 1.35, v: 9, abre: 8.5 }, blindado: { corte: 3, frena: 9.0, baja: 10.0, dura: 1.5, v: 8, abre: 8.7 },
   lancha: { corte: 3.2, frena: 9.4, baja: 10.2, dura: 3, v: 10, abre: 9.3 }, nave: { corte: 3.6, frena: 10.6, baja: 10.9, dura: 1.1, v: 26, abre: 0 },
-  paracaidas: { corte: 3.4, frena: 1e9, baja: 9.3, dura: 3.1, v: 44, abre: 0 }, columna: { corte: 3.6, frena: 9.6, baja: 10.0, dura: 1.2, v: 7, abre: 0 },
+  abordaje: { corte: 2.5, frena: 3.5, baja: 3.8, dura: 1.35, v: 9, abre: 2.7 }, paracaidas: { corte: 3.4, frena: 1e9, baja: 9.3, dura: 3.1, v: 44, abre: 0 }, columna: { corte: 3.6, frena: 9.6, baja: 10.0, dura: 1.2, v: 7, abre: 0 },
 };
 const ALTO_SALTO = 118, ALTO_SUELTA = 52;
 
@@ -26,10 +26,11 @@ const ALTO_SALTO = 118, ALTO_SUELTA = 52;
 export const ENTRADAS = {
   /** Con la batalla recién armada: pone el transporte, sienta a la gente y deja todo quieto. Devuelve si hay entrada. */
   entPrepara() {
+    if (this.caza) return !this._silent && this._cazaEntra();
     const E = this.cond?.entrada; if (!E || this._silent || !GUION[E.tipo]) return false;
     for (const s of this.soldiers) s.respawnT = 0; this.step(0.02, false);      // todos en el campo desde el primer cuadro
     const me = this.me, base = this.world.map.bases[me.team], sal = this.cond.salida, al = E.tipo !== 'nave' && sal, G = { ...GUION[E.tipo] }, S = (this.ent = { tipo: E.tipo, fase: 'espera', t: 0, G, mira: { yaw: 0, pitch: 0 }, gente: [], golpes: 1.2, n: 0, cop: [] });
-    let tipo = E.tipo;
+    let tipo = E.tipo; if (tipo === 'abordaje') tipo = S.tipo = 'camion';
     if (tipo === 'columna') { S.tren = this.vehicles.filter((v) => v.team === me.team && v.alive && !v.def.fija && !v.def.fly && !v.driver && v.kind !== 'bestia').sort((a, b) => b.pesado - a.pesado).slice(0, 3); if (!S.tren[0]?.pesado) { S.tren = null; tipo = 'blindado'; S.tipo = tipo; S.G = { ...GUION.blindado }; } }
     const a = E.a ?? [base.x, base.z], de = E.de ?? [a[0] * 1.3, a[1]];
     S.aire = tipo === 'nave' || tipo === 'paracaidas'; S.agua = tipo === 'lancha'; S.mar = this.world.map.sea ?? 0;
@@ -51,7 +52,7 @@ export const ENTRADAS = {
     return true;
   },
   _entObjetivo(p) { const P = this.mis?.D.pasos[0], L = P?.flags?.map((id) => this.flagById[id]) ?? P?.cerca?.map((id) => this.flagById[id]) ?? this.flags.filter((f) => f.owner !== this.me.team); return [...(L.length ? L : this.flags)].sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; },
-  entArranca() { const S = this.ent; if (!S) return; S.fase = 'cine'; S.t = 0; (this.extraMotor ??= []).push(S.motor); },
+  entArranca() { const S = this.ent; if (!S) return; S.fase = 'cine'; S.t = 0; if (this.caza) return; (this.extraMotor ??= []).push(S.motor); },
 
   /* ------------------------------------------------------------- recorrido */
 
@@ -216,6 +217,7 @@ export const ENTRADAS = {
   /* ---------------------------------------------------------------- cuadro */
 
   _entPaso(dt) {
+    if (this.caza) return this._cazaCine(dt);
     const S = this.ent; if (S.fase === 'espera') return; if (S.fase === 'sigue') return this._entSigue(dt);
     dt = Math.min(dt, 0.05); S.t += dt; this.time += dt * 0.001; const t = S.t, G = S.G; S.golpeT = Math.max(0, (S.golpeT ?? 0) - dt * 1.6);
     this._entCoche(S, t, dt); this._entPuerta(S, dt); this._entGente(S, dt); this._entAmbiente(S, dt); this._entPose(S, dt);
@@ -256,7 +258,7 @@ export const ENTRADAS = {
     const d = p.distanceTo(S.pos); if (d < 30) { S.golpeT = Math.min(1, 14 / d); this.player.addTrauma?.(0.3 * S.golpeT); if (S.tipo === 'blindado' && adentro) { this.audio.play?.('chapa', null, { level: 0.8 }); for (let i = 0; i < 5; i++) this.humo(en(R(0.8), 2.75, R(1.4) + 1.4), 0.12, { vel: _w.set(R(0.2), -0.5, R(0.2)), gris: 0.4, vida: 1.1, alfa: 0.28, sube: -1 }); } }
   },
   /** Espacio: derecho a la batalla. */
-  entSalta() { const S = this.ent; if (S?.fase !== 'cine') return; S.t = S.G.baja + S.G.dura; if (S.tipo !== 'paracaidas') this._entCoche(S, 1e5); this._entPuerta(S, 0.01); this._entFin(true); },
+  entSalta() { const S = this.ent; if (S?.fase !== 'cine') return; if (this.caza) return this._cazaListo(); S.t = S.G.baja + S.G.dura; if (S.tipo !== 'paracaidas') this._entCoche(S, 1e5); this._entPuerta(S, 0.01); this._entFin(true); },
   _entFin(salto = false) {
     const S = this.ent, me = this.me, F = S.fin; if (S.fase === 'sigue') return; S.fase = 'sigue'; S.tS = 0; this._entHondo(S, false); const cae = S.tipo === 'paracaidas';
     for (const g of S.gente) { const s = g.s; if (cae && !g.listo) { if (salto || !g.cae) { g.cae = { v: new THREE.Vector3(0, -6.4, 0), t: S.t - 3, abrio: true }; s.pos.set(g.fin.x + R(6), F.y + ALTO_SUELTA - 14 + R(9), g.fin.z + R(6)); } s.postura = [0.96, 0.2, 0.12]; continue; } s.postura = null; const q = !salto && g.sale && !this.world.nav.blocked(s.pos.x, s.pos.z) && Math.abs(this.world.floor(s.pos.x, s.pos.z) - s.pos.y) < 0.8 ? s.pos : g.fin; s.pos.set(q.x, this.world.floor(q.x, q.z), q.z); s.vel.set(0, 0, 0); s.yaw = F.yaw; g.listo = true; s.view.y = null; s.lastPos.x = s.pos.x; s.lastPos.z = s.pos.z; }
@@ -281,7 +283,7 @@ export const ENTRADAS = {
   },
   _entQuita(S) { if (this.extraMotor) this.extraMotor = this.extraMotor.filter((m) => m !== S.motor); if (!S.g) return; S.g.removeFromParent(); S.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); S.g = null; },
   _entSuelta() {
-    const S = this.ent; this.extraMotor = null; if (!S) return; this._entHondo(S, false); this._entQuita(S); for (const g of S.gente) { g.s.postura = null; if (g.copa) { g.copa.removeFromParent(); g.copa.userData.suelta(); } } if (S.copa) { S.copa.removeFromParent(); S.copa.userData.suelta(); }
+    const S = this.ent; this.extraMotor = null; if (!S) return; if (this.caza) { this.ent = null; return; } this._entHondo(S, false); this._entQuita(S); for (const g of S.gente) { g.s.postura = null; if (g.copa) { g.copa.removeFromParent(); g.copa.userData.suelta(); } } if (S.copa) { S.copa.removeFromParent(); S.copa.userData.suelta(); }
     if (S.choque != null) this.phys.removeStatic(S.choque); for (const c of S.choques ?? []) this.phys.removeStatic(c); if (S.muelle) { S.muelle.g.removeFromParent(); S.muelle.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); } if (S.celdas) { for (const k of S.celdas) this.world.nav.walk[k] = 0; this._entCampos(); } if (S.tipo === 'paracaidas') luzVerde(this.world, false); this.ent = null;
   },
 };

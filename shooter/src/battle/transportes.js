@@ -24,15 +24,16 @@ const PLANOS = {
   raja: { color: 0x0a0a0a, emissive: 0xd8e4ea, emissiveIntensity: 1.5 }, latón: { color: 0xa8863c, roughness: 0.35, metalness: 0.9 },
 };
 /** Los materiales van pegados a la pieza y no al mundo: si no, la textura se correría con el movimiento. */
-function materiales(w) {
+export function materiales(w) {
   if (w._matT) return w._matT; const M = w.ctx.get('materials'), R = (w._matT = {});
   for (const k in TELAS) { const [n, c, f] = TELAS[k]; R[k] = M.get(n, { localSpace: true, vertexMasks: false, tint: new THREE.Color(c).multiplyScalar(f), clave: 'tr-' + k, ...(n === 'metal_painted' && { bake: { tintA: 0xd2cfc8, tintB: 0xa19d95, seed: 62 } }) }); if (k === 'lona') R[k].side = THREE.DoubleSide; }
+  R.fierro.anisotropy = 0;                                   // las piezas no tienen coordenadas de textura: sin ellas el brillo cepillado da negro
   for (const k in PLANOS) R[k] = new THREE.MeshStandardMaterial(PLANOS[k]);
   return R;
 }
 
 /** Junta piezas por material y al final las suelda en pocas mallas. */
-class Taller {
+export class Taller {
   constructor(M) { this.M = M; this.P = new Map(); }
   pon(m, g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
     const c = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(c.attributes)) if (k !== 'position' && k !== 'normal') c.deleteAttribute(k);

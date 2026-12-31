@@ -12,6 +12,7 @@ import { Naturaleza } from './naturaleza.js';
 import { ubicar } from './fijas.js';
 import { reservarPistas, despejar, armarPistas } from './pista.js';
 import { Interior } from './interior.js';
+import { SALAR, Salar } from './salar.js';
 import { bandos, deLado } from '../facciones/index.js';
 import { cieloPara } from './cielos.js';
 
@@ -62,17 +63,17 @@ export class WorldSystem {
   }
 
   height(x, z) { return this.map.interior && this.nav && !this._cargando ? this.nav.floorAt(x, z) : this.terrain.height(x, z); }
-  floor(x, z) { return this.nav.floorAt(x, z); }
+  floor(x, z) { return this.salar?.rampa(x, z) ?? this.nav.floorAt(x, z); }
   /** ¿Hay trigo alto o follaje tupido acá? Agachado adentro no te ven de lejos. */
   esconde(x, z) { return this.naturaleza.tupido?.has(Math.floor(x / 2) * 4096 + Math.floor(z / 2)) ?? false; }
 
   /** Arma el mapa para los dos bandos que se enfrentan, con las obras de `plan` (ver _ejerPlan) o las de siempre, bajo `cielo` (ver cielos.js). Si ya está así, no hace nada. */
-  load(id, plan = null, cielo = null) {
+  load(id, plan = null, cielo = null, paisaje = null) {
     const { ctx } = this;
     const t0 = performance.now();
-    const map = MAPS.find((m) => m.id === id) ?? CAPITALES.find((m) => m.id === id) ?? MAPS[0], dos = bandos().join() + JSON.stringify(plan) + (cielo?.id ?? '');
+    const map = MAPS.find((m) => m.id === id) ?? CAPITALES.find((m) => m.id === id) ?? (id === SALAR.id ? SALAR : MAPS[0]), dos = bandos().join() + JSON.stringify(plan) + (cielo?.id ?? '') + (paisaje ?? '');
     if (this.root && this.map === map && this._dos === dos) return;
-    this._dos = dos; const { oeste, este } = map.bases, [O, E] = bandos(); map.bases = { oeste, este, [O]: oeste, [E]: este }; map.viste?.(E);
+    this._dos = dos; const { oeste, este } = map.bases, [O, E] = bandos(); map.bases = { oeste, este, [O]: oeste, [E]: este }; map.paisaje = paisaje; map.viste?.(E);
     this.unload(); this._cargando = true;
     this.map = map;
     const phys = ctx.get('physics'), materials = ctx.get('materials');
@@ -87,7 +88,8 @@ export class WorldSystem {
     if (map.interior) {
       this.fijas = map.fijas; this.fortines = null;
       for (const f of map.fijas) kit.nav.push({ x: f.x, z: f.z, hx: 0.45, hz: 0.45, yaw: f.yaw, y0: PISO, y1: PISO + 5.8 });
-    } else Object.assign(this, ubicar(kit, map, terrain, plan, pistas));   // this.fijas
+    } else if (map.salar) { this.fijas = []; this.fortines = null; }
+    else Object.assign(this, ubicar(kit, map, terrain, plan, pistas));   // this.fijas
     // el mapa habla de oeste y este; la batalla, de facciones
     this.fijas = this.fijas.map((f) => ({ ...f, bando: deLado(f.bando), clave: deLado(f.clave) }));
     this.pistas = pistas && { [O]: pistas.oeste, [E]: pistas.este };
@@ -119,10 +121,11 @@ export class WorldSystem {
     this.naturaleza.armar({ raiz: this.root, kit, terreno: terrain, mapa: map, calidad: ctx.config.quality, mat: (k) => this.matMapa(k) });
     this._rotors(kit); this._balancines(kit); this._mangas(kit);
     this._restos(kit);
-    if (map.interior || map.capital) this._grassU = null; else this._grass(terrain, map);
+    if (map.interior || map.capital || map.salar) this._grassU = null; else this._grass(terrain, map);
     this._weather(cielo?.particles ?? map.particles, map, cielo?.id === 'noche'); terrain.uMojado.value = cielo?.mojado ?? map.mojado ?? 0; this.lluvia = this.tipoWx === 'rain' ? 1 : 0; this.cielo = cielo;
     this._lights(kit);
     ctx.scene.add(this.root);
+    if (map.salar) { mesh.visible = false; if (fina) fina.visible = false; this.salar = new Salar(this); } this.fondo = null; if (paisaje === 'salar') { mesh.visible = false; if (fina) fina.visible = false; this.fondo = new Salar(this, map.fort?.suelo ?? 0); }
     phys.rebuildStatic();
     this.nav = new NavMap(this, kit); this._cargando = false;
     this.interior = map.interior ? new Interior(this, kit) : null; this.interior?.armar([...casa.children]);
@@ -149,7 +152,7 @@ export class WorldSystem {
 
   unload() {
     if (!this.root) return;
-    this.interior?.soltar(); this.interior = null; for (const q of this._sueltos ?? []) q.dispose(); this._sueltos = null; this.monumento = null;
+    this.interior?.soltar(); this.interior = null; this.salar?.suelta(); this.fondo?.suelta(); this.salar = this.fondo = null; for (const q of this._sueltos ?? []) q.dispose(); this._sueltos = null; this.monumento = null;
     const phys = this.ctx.get('physics');
     for (const id of this._statics) phys.removeStatic(id);
     this._statics.length = 0;
@@ -392,7 +395,7 @@ void main(){ float R=${R.toFixed(1)}; vec3 v=vec3(${T.v});
   /** El cullido de luces cambiaría la permutación: se mantienen siempre visibles. */
   update(dt, ctx) {
     this._time += dt;
-    const t = this._time, cam = ctx.camera.position;
+    const t = this._time, cam = ctx.camera.position; this.fondo?.avanza(dt * 19.5);
     if (this.water) this.water.userData.uTime.value = this.map.ice ? 0 : t;
     if (this._grassU) { this._grassU.uCam.value.copy(cam); this._grassU.uTime.value = t; }
     if (this._wx) {

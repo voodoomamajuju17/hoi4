@@ -92,7 +92,7 @@ export class Bot {
   get rumbo() { return _p; }
 
   update(dt, animate) {
-    const w = this.war;
+    const w = this.war; if (w.caza) return w._cazaBot(this, dt);
     if (!this.alive) {
       this.deadT = (this.deadT ?? 99) + dt;
       if (this.view.mesh.visible) {

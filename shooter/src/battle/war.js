@@ -26,6 +26,7 @@ import { ESCUADRON } from './escuadron.js';
 import { EQUIPAMIENTO } from './equipo.js';
 import { TRANSPORTE } from './transportes.js';
 import { ENTRADAS } from './entrada.js';
+import { PERSECUCION } from './caza.js';
 import { MISION } from './mision.js';
 import { CON_NAVE } from './ejercito.js';
 import { FACCIONES, bandos, enfrentar, other, porBando, sistemaDe } from '../facciones/index.js';
@@ -134,7 +135,7 @@ export class WarSystem {
     this.stop(); const K = (this.cond = cond);                     // condiciones de la campaña, si hay
     const id = map ?? this.world.map.id, cap = id.startsWith('cap_') ? duenaDe(id.slice(4)) : null, dos = enfrentar(team, rival, id !== 'fortaleza' && !cap && !!cond?.vuelta); if (cap && dos[1] !== cap) enfrentar(team, rival, true);   // la capital la defiende su dueña
     if (id === 'fortaleza' && dos[1] !== (K?.fort ?? (dos.includes('ASC') ? 'ASC' : rival))) enfrentar(team, rival, true);   // la dueña de la fortaleza defiende: sale del este
-    const plan = this._misPlan(K, this._ejerPlan(K, id)); this.world.load(id, plan, K?.cielo ?? null); const J = this.ejer;
+    const plan = this._misPlan(K, this._ejerPlan(K, id)); this.world.load(id, plan, K?.cielo ?? null, K?.paisaje ?? null); const J = this.ejer;
     const M = this.world.map;
     this.world.sight = (M.ve ?? 1) * (K?.cielo?.ve ?? 1); this._luzSol(); this.weapons.sol = this.sol; this._trabo = false;
     this.niveles = porBando(SKILL[skill]); this.skillId = skill; this.size = size;
@@ -168,7 +169,7 @@ export class WarSystem {
       }
       const B = M.bases[t], s = Math.sin(B.yaw), c = Math.cos(B.yaw);
       const at = (lx, lz) => [B.x + lx * c + lz * s, B.z - lx * s + lz * c, B.yaw];
-      const list = M.interior ? [] : J ? this._ejerVehiculos(t, at) : !CON_NAVE.has(M.id) ? [['tanque', -8, -8], ['explorador', 0, -8], ['explorador', 8, -8]] : [['tanque', -8, -8], ['explorador', 8, -8], ['nave', 0, 19]];
+      const list = M.interior || M.salar ? [] : J ? this._ejerVehiculos(t, at) : !CON_NAVE.has(M.id) ? [['tanque', -8, -8], ['explorador', 0, -8], ['explorador', 8, -8]] : [['tanque', -8, -8], ['explorador', 8, -8], ['nave', 0, 19]];
       // un lugar parejo de la base donde no haya otro vehículo
       const hueco = () => { const N = this.world.nav; return [[0, -8], [-16, -8], [16, -8], [-8, -17], [8, -17], [0, -17], [-16, 2], [16, 2]].find(([a, b]) => !list.some((q) => Math.hypot(q[1] - a, q[2] - b) < 7) && [[0, 0], [2, 3.5], [-2, 3.5], [2, -3.5], [-2, -3.5]].every(([dx, dz]) => { const p = at(a + dx, b + dz); return !N.blocked(p[0], p[1]); })); };
       if (!J && M.tanques && size >= 12) { const l = hueco(); if (l) list.push(['tanque', ...l]); }
@@ -183,6 +184,7 @@ export class WarSystem {
       if (R && Kv?.avion !== false) for (let i = 0; i < (J ? J[t].campo.avion : 1); i++) { const v = new Avion(this, t, 'avion', [R.x0, R.z0, R.yaw]); if (i) v.enCola(18); this.vehicles.push(v); }
     }
     for (const f of this.world.fijas ?? []) { const v = new CLASE[f.kind](this, f.bando, f.kind, [f.x, f.z, f.yaw], f.extra); v.contado = !!f.contado; v.puesto = !!f.puesto; this.vehicles.push(v); }
+    if (M.salar) { this._fuegoInicio(K); this._mandoInicio(); this._escInicio(null); this.mis = null; this._cazaInicio(K); this.running = true; this.ctx.events.emit('war:start', { map: M }); return; }
     this._fuegoInicio(K); this._mandoInicio(); this._bestiaInicio(K);
     this._sabInicio(M); this._capInicio(M);
     this._escInicio(spectate || K?.permisos?.escuadron === false ? null : this.squads.find((q) => q.team === team)); this._cauInicio(K); this._misInicio(); this._cmdInicio(K, skill); this._espInicio(K);
@@ -191,7 +193,7 @@ export class WarSystem {
   }
 
   stop() {
-    this._entSuelta();
+    this._entSuelta(); this._cazaSuelta();
     if (this.me?.vehicle) this.exitVehicle(this.me, true); this._espSuelta(); this._cauSuelta(); this._capSuelta(); this._misSuelta(); if (this.me) { this.me.aura = null; this.me.frenaT = this.me.trampaT = this.me.lodoT = 0; } this.world?.tormentaArena?.(0); if (this.weapons) this.weapons.llevaCarga = false;
     for (const s of this.soldiers) s.dispose?.();
     for (const v of this.vehicles) v.dispose();
@@ -275,6 +277,7 @@ export class WarSystem {
     if (this.ent && this.ent.fase !== 'sigue') { this._entPaso(dt); this._engines(dt); return; }      // la entrada: la batalla espera
     this.step(dt, true); if (this.ent) this._entPaso(dt);
     if (this.cine) this.cap ? this._cineCap(dt) : this._cinePaso(dt);
+    else if (this.caza?.camara) this._cazaCam(dt); else if (this.caza && !me.alive && !this.over) this._cazaCaido(dt);
     else if (me.vehicle) this._playerVehicle(dt);
     else if (me.alive) {
       const m = this.player.movement;
@@ -314,7 +317,7 @@ export class WarSystem {
       if (an) { s.view.mesh.visible && (!s.vehicle || s.vehicle.def.fija) && s.view.update(s.animAcc, s); s.animAcc = 0; }
     }
     for (const v of this.vehicles) v.update(dt);
-    this._projectiles(dt);
+    this._projectiles(dt); if (this.caza) return this._cazaPaso(dt, animate);
     this._flagsStep(dt, animate); this._sabPaso(dt, animate); this._capPaso(dt, animate); this._misPaso(dt); this._escPaso(dt); this._cauPaso(dt, animate); this._genPaso(dt, animate);
     this._economy(dt); if (this._fuego.length) this._fuegoPaso(dt); this._fuegoRival(dt); this._mandoPaso(dt); this._dotacion(dt); this._cmdPaso(dt); this._bestiaPaso(dt);
     this._crates(dt); this._chatarraPaso(); this._espPaso(dt, animate);
@@ -480,7 +483,7 @@ export class WarSystem {
   }
 
   _scoreKill(t, by, how, head) {
-    t.deaths++; t.descontado = !this.over && !t.unico && this.sab?.defiende !== t.team && this.tickets[t.team] > 0 && !(this.rnd() < gente(t.team).numero);
+    t.deaths++; t.descontado = !this.over && !this.caza && !t.unico && this.sab?.defiende !== t.team && this.tickets[t.team] > 0 && !(this.rnd() < gente(t.team).numero);
     if (t.descontado) this.tickets[t.team] = Math.max(0, this.tickets[t.team] - 1);
     for (const b of bandos()) this.sis[b].baja(t, by);
     if (by && by !== t && by.team !== t.team) {
@@ -839,7 +842,7 @@ export class WarSystem {
 
   exitVehicle(s, silent = false) {
     const v = s.vehicle;
-    if (!v) return;
+    if (!v || (this.caza && !silent)) return;              // a cincuenta por hora no se baja nadie
     if (s.isPlayer && !s.asiento) v.solo = -14;      // te bajaste un rato: no se lo llevan enseguida
     const lado = s.asiento & 1 ? 1 : -1;
     v.saca(s);
@@ -913,6 +916,7 @@ export class WarSystem {
     c.fire = live && input.fire; c.alt = live && (D.avion ? input.ads || input.held('Space') : D.fly ? input.ads : input.held('Space') || !!this.touchAlt);
     }
 
+    if (this.caza) this._cazaTeclas(v, live);
     // cámara
     if (live && input.pressed('KeyV')) this.cam.first = !this.cam.first;
     const aim = _d.set(-Math.sin(c.aimYaw) * Math.cos(c.aimPitch), Math.sin(c.aimPitch), -Math.cos(c.aimYaw) * Math.cos(c.aimPitch));
@@ -935,7 +939,7 @@ export class WarSystem {
     const tr = (this._shake = damp(this._shake ?? 0, 0, 4, dt));
     const camRoll = i ? 0 : D.fly ? v.roll * (near ? 0.9 : 0.35) : near ? v.roll * 0.4 : 0;
     cam.quaternion.setFromEuler(new THREE.Euler((arriba ? -1.236 : c.aimPitch) + (Math.random() - 0.5) * tr * 0.03, c.aimYaw + (Math.random() - 0.5) * tr * 0.03, camRoll, 'YXZ'));
-    const fov = lerp(cfg.fov * (D.avion ? 0.98 + clamp01(v.speed / 75) * 0.2 : D.fly ? 1.04 : 0.95), cfg.fov * (D.indirecto ? 0.8 : D.fija ? 0.58 : 0.4), D.fly && !A ? 0 : this.cam.zoom);
+    const fov = lerp(cfg.fov * (D.avion ? 0.98 + clamp01(v.speed / 75) * 0.2 : D.fly ? 1.04 : 0.95 + (v.turbo ?? 0) * 0.13), cfg.fov * (D.indirecto ? 0.8 : D.fija ? 0.58 : 0.4), D.fly && !A ? 0 : this.cam.zoom);
     if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     cam.updateMatrixWorld();
     if (A ? A.golpe > 0.95 : v.recoil > 0.95) this._shake = A || D.mg?.calor ? 0.3 : 1;
@@ -970,7 +974,7 @@ export class WarSystem {
   }
 
   deploy(cls, where) {
-    const me = this.me;
+    const me = this.me; if (this.caza) return this._cazaSube();
     if (this.over || me.alive || (this.sab && this.tickets[me.team] <= 0)) return false;
     const o = this.spawnOptions().find((q) => q.id === where) ?? this.spawnOptions()[0];
     if (!o.ok) return false;
@@ -1173,5 +1177,5 @@ export class WarSystem {
   dispose() { this.stop(); this.group.removeFromParent(); }
 }
 
-Object.assign(WarSystem.prototype, COMANDANTE, EFECTOS, IMPACTOS, MUNICION, RASGOS, SABOTAJE, MANIAS, TOMA, CAUDILLOS, GENERALATO, ESCUADRON, EQUIPAMIENTO, ESPECIALES, MISION, ENTRADAS, { TRANSPORTE, _fv: new THREE.Vector3(), _fw: new THREE.Vector3(), _fp: new THREE.Vector3() });
+Object.assign(WarSystem.prototype, COMANDANTE, EFECTOS, IMPACTOS, MUNICION, RASGOS, SABOTAJE, MANIAS, TOMA, CAUDILLOS, GENERALATO, ESCUADRON, EQUIPAMIENTO, ESPECIALES, MISION, ENTRADAS, PERSECUCION, { TRANSPORTE, _fv: new THREE.Vector3(), _fw: new THREE.Vector3(), _fp: new THREE.Vector3() });
 for (const M of [MANDO, BESTIARIO]) Object.defineProperties(WarSystem.prototype, Object.getOwnPropertyDescriptors(M));

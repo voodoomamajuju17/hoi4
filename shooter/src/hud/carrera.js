@@ -12,7 +12,7 @@ import { esc, guarda, mmss, plu } from './util.js';
 
 /** Pantallas del Modo carrera: menú, ruta a Los Ángeles, misión, almacén, gente, legajo y finales. Las reglas están en carrera/. Se mezcla con HudSystem. */
 
-export const ENTRADA = { camion: ['En la caja de un camión', 'Subir al camión'], blindado: ['Adentro de un blindado', 'Subir al blindado'], lancha: ['Por agua, en lancha', 'Subir a la lancha'], paracaidas: ['En paracaídas', 'Saltar'], nave: ['En una nave, a ras del piso', 'Subir a la nave'], columna: ['Arriba de un tanque, con la columna', 'Subir al tanque'], caza: ['En un buggy, a toda máquina', 'Arrancar'] };
+export const ENTRADA = { camion: ['En la caja de un camión', 'Subir al camión'], blindado: ['Adentro de un blindado', 'Subir al blindado'], lancha: ['Por agua, en lancha', 'Subir a la lancha'], paracaidas: ['En paracaídas', 'Saltar'], nave: ['En una nave, a ras del piso', 'Subir a la nave'], columna: ['Arriba de un tanque, con la columna', 'Subir al tanque'], caza: ['En una technical, a toda máquina', 'Arrancar'], abordaje: ['Por la rampa, en marcha', 'Entrar'] };
 const FINALES = {
   gano: ['Los Ángeles no tiene dueño', 'Empezaste con una pistola prestada y sesenta pesos. Terminaste arriba del Ayuntamiento, con la ciudad prendida abajo y Rosario Valenzuela pasándote una cantimplora. —Agua de los pozos de Mexicali —te dijo—. La primera que tomaste, ¿te acordás?'],
   visitas: ['Se terminó la paciencia', 'Cuatro veces te mandaron de vuelta. La cuarta no hubo revancha: Rosario le dio tu gente a otro y te dejó una pistola y sesenta pesos. Lo mismo con lo que habías llegado.'],
@@ -165,13 +165,13 @@ export const HUDCARRERA = {
 
   _carSale() {
     const C = this.C; if (C.fin) { this.C = null; guarda.pone('angeles', null); this.war.paused = false; this.show('menu'); return; }
-    this._asc = null; this._prestada = R.presta(C); this._carGuarda(); const M = R.mision(C), o = R.condiciones(C); this.enCarrera = true; this._mFija = this._mRotos = this._mBomba = this._mTorre = 0;
+    this._asc = null; this._prestada = R.presta(C); this._carGuarda(); const M = R.mision(C), o = R.condiciones(C); this.enCarrera = true; this._mFija = this._mRotos = this._mBomba = this._mTorre = 0; this._cazaR = null;
     this._arranca(o, M.n, M.lugar);
   },
   /** Lo que pasó en la batalla, en el formato de las reglas. */
   _carR(o) {
-    const W = this.war, me = W.me, S = W.mis ?? {}, E = W.cond?.equipo; if (o && E && me.alive) W._guardaBalas();
-    return { gana: o?.winner === me.team, bajas: me.kills, muertes: me.deaths, capturas: me.caps ?? 0, levantados: me.levanto ?? 0, volo: S.mias ?? 0, revisados: S.revisados ?? 0, plata: S.plata ?? 0, vehiculos: this._mRotos ?? 0, fija: this._mFija ?? 0, torretas: this._mTorre ?? 0, bomba: this._mBomba ?? 0, tiempo: W.time, equipo: E, esc: W.esc?.members.map((m) => m.kills) ?? [] };
+    const W = this.war, me = W.me, S = W.mis ?? {}, E = W.cond?.equipo, Z = this._cazaR; if (o && E && me.alive && !W.caza) W._guardaBalas();
+    return { gana: o?.winner === me.team, bajas: me.kills + (Z?.bajas ?? 0), muertes: me.deaths + (Z?.muertes ?? 0), capturas: me.caps ?? 0, levantados: me.levanto ?? 0, volo: S.mias ?? 0, revisados: S.revisados ?? 0, plata: S.plata ?? 0, vehiculos: this._mRotos ?? 0, fija: this._mFija ?? 0, torretas: this._mTorre ?? 0, bomba: this._mBomba ?? 0, tiempo: W.time + (Z?.tiempo ?? 0), equipo: E, esc: W.esc?.members.map((m) => m.kills) ?? [] };
   },
   /** Los encargos avisan apenas se cumplen. */
   _carPaso(raw) {

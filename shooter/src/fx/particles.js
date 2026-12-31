@@ -84,6 +84,7 @@ attribute vec4 aMisc;
 attribute vec4 aExtra;
 
 uniform float uTime;
+uniform vec3 uDrift;
 uniform vec2 uAtlas;   // cols, 1/cols
 
 varying vec2 vUv;
@@ -110,8 +111,8 @@ void main() {
   float k = max( aLife.z, 0.02 );
   float e = exp( -k * t );
   vec3 gk = vec3( 0.0, aLife.w, 0.0 ) / k;
-  vec3 wpos = aPS.xyz + ( aVS.xyz - gk ) * ( ( 1.0 - e ) / k ) + gk * t;
-  vec3 wvel = aVS.xyz * e + gk * ( 1.0 - e );
+  vec3 wpos = aPS.xyz + uDrift * t + ( aVS.xyz - gk ) * ( ( 1.0 - e ) / k ) + gk * t;
+  vec3 wvel = uDrift + aVS.xyz * e + gk * ( 1.0 - e );
 
   // Turbulence: three decorrelated sines. Grows in so particles do not
   // teleport on their first frame, and contributes to the velocity used for
@@ -292,6 +293,7 @@ export class ParticleLayer {
     const additive = o.mode === 'additive';
     this.uniforms = {
       uTime: { value: 0 },
+      uDrift: { value: new THREE.Vector3() },                     // el aire que corre: lo usa la persecución
       uAtlas: { value: new THREE.Vector2(o.cols, 1 / o.cols) },
       uSprite: { value: o.atlas },
       uDepth: { value: null },

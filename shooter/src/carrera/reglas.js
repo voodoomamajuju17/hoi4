@@ -122,7 +122,7 @@ export function encargos(C, R = null) { const M = mision(C), k = 1 + 0.28 * (C.n
 
 const ORDEN = ['recluta', 'veterano', 'elite'];
 /** Lo que necesita `war.start` para esta misión. */
-export function condiciones(C) {
+export function condiciones(C, adentro = false) {
   const M = mision(C), G = grado(C).p, k = lim(ORDEN.indexOf(C.skill) + Math.round(M.skill ?? 0) - (C.skill === 'recluta' ? 0 : 0), 0, 2), f = C.skill === 'recluta' ? 1.12 : C.skill === 'elite' ? 0.94 : 1, L = C.nivel >= 7 ? limite(C) : 8, esc = Math.max(1, L / MIN_PLAZAS);
   const mio = M.arma && G.ejercito ? { ...copia(C.ejercito) } : M.ej[0] ?? C.ejercito, suyo = { ...M.ej[1] }; if (M.arma) for (const u in UNIDADES) if (suyo[u]) suyo[u] = Math.min(UNIDADES[u].max, Math.round(suyo[u] * esc)); if (suyo.gen) suyo.gen = { id: suyo.gen, n: C.nivel >= 8 ? 3 : 2, ras: [] };
   const eq = equipo(C), chal = C.grupo.includes('chalecos'), tiro = C.grupo.includes('tiro'), tk = M.tk ? [...M.tk] : null; if (tk && C.tropa.includes('reserva')) tk[0] += 30; if (tk && M.arma) { tk[0] = Math.round(tk[0] * esc ** 0.6); tk[1] = Math.round(tk[1] * esc ** 0.6); }
@@ -133,7 +133,14 @@ export function condiciones(C) {
     dura: C.tropa.includes('placas') ? { [YO]: 0.85 } : null, casco: C.tropa.includes('taller') ? { [YO]: 0.83 } : null, entrada: M.entrada, salida: M.salida, titulo: { n: M.n, lugar: M.lugar, hora: M.hora }, charla: M.charla, voz: M.quien ?? M.guia,
     ...(M.pasos ? { mision: { pasos: M.pasos.map((p) => ({ ...p })), tickets: tk, guia: M.guia && !G.escuadron ? { n: M.guia } : null, botin: { plata: 5 + 2 * C.nivel }, cara: JEFA, gana: M.gana, pierde: M.pierde } } : M.toma ? { botin: true, ...(C.tropa.includes('reserva') ? { suma: 30 } : null) } : { fort: RIVAL }),
   };
-  return { map: M.mapa, team: YO, rival: RIVAL, skill: ORDEN[k], size, cond };
+  // el nivel 5 son dos partes: primero se corre a la fortaleza, y si la abordás seguís adentro (ver `dentro`)
+  if (M.caza && !adentro) { Object.assign(cond, { caza: { ...M.corre }, gente: { [YO]: 8, [RIVAL]: 16 }, ejercito: null, fort: null, permisos: {}, esc: null, sinCaudillo: true }); delete cond.defiende; return { map: M.mapa, team: YO, rival: RIVAL, skill: ORDEN[k], size: 8, cond }; }
+  if (M.caza) delete cond.defiende; return { map: M.mapa, team: YO, rival: RIVAL, skill: ORDEN[k], size, cond };
+}
+/** La segunda parte del nivel 5: la misma batalla, ya adentro de la fortaleza. */
+export function dentro(C) {
+  const M = mision(C), o = condiciones(C, true);
+  return { ...o, sigue: true, map: 'fortaleza', cond: { ...o.cond, paisaje: 'salar', ejercito: null, entrada: M.adentro, charla: M.charlaB, titulo: { n: `Adentro de ${M.n.replace(/^La /, 'la ')}`, lugar: M.lugar, hora: '17:05' } } };
 }
 /** Lo que llevás encima, en el formato que usa la batalla. */
 export function equipo(C) {

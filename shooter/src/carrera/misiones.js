@@ -54,7 +54,8 @@ export const MISIONES = {
   },
   5: {
     n: 'La Monopoly', lugar: 'Lago seco del Mirage, Mojave', px: [-117.6, 34.63], mapa: 'salar', cielo: null, hora: '16:45', size: 12, tk: [120, 100], skill: 0, caza: true, casa: E, ej: [{ inf: 4, mot: 3 }, { inf: 4 }],
-    entrada: { tipo: 'caza' },
+    entrada: { tipo: 'caza' }, adentro: { tipo: 'abordaje', de: [-61, 1.5], a: [-53, 0.5] },
+    quien: 'Rosario', charla: ['Ahí la tienen. No frena por nadie', 'Primero la escolta, después las torretas', 'El que se quede sin nafta, que salte al de al lado'], charlaB: ['Estamos adentro. Dos salas y ponés la carga'],
     parte: 'La Unión mandó su fortaleza: doscientos metros de acero que no frenan nunca. Bueno, nosotros tampoco. La corremos por el salar, le volamos las torretas, la abordás en marcha y le dejás un regalo adentro.',
     encargos: [['torretas', 2], ['bomba', 1]], paga: 740,
     gana: ['La Monopoly no anda más', 'Se la vio arder desde Barstow. Los chicos venden pedazos en la ruta.'], pierde: ['Siguió de largo', 'Una nube de sal en el horizonte, y nada más.'],

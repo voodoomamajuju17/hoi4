@@ -514,7 +514,7 @@ export class FxSystem {
    * @param {THREE.Vector3} normal
    */
   addDecal(point, normal, opts) {
-    if (this._suppressDecals) return false;
+    if (this._suppressDecals || (this.pisoCorre != null && point.y < this.pisoCorre)) return false;   // en la persecución el piso se va: una marca quieta quedaría flotando
     const o = this._decalOpts;
     this._p.copy(point);
     this._n.copy(normal);

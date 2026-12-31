@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PISO_SAL, SALAR } from './salar.js';
 import { smooth } from './noise.js';
 import { FORTALEZAS, sala, traduce } from '../facciones/fortalezas.js';
 import { FACCIONES } from '../facciones/index.js';
@@ -61,6 +62,8 @@ export const FORTALEZA = {
     const F = (this.fort = FORTALEZAS[t]), [A, B, C] = this.flags, [R, M] = this.sitios, may = (s) => s[0].toUpperCase() + s.slice(1); this.de = t; this.estilo = ESTILOS[t] ?? {};
     A.name = sala(F.A); B.name = sala(F.B); C.name = sala(F.C); C.uso = `los refuerzos ${FACCIONES[t].pais.startsWith('el ') ? 'd' + FACCIONES[t].pais : 'de ' + FACCIONES[t].pais} salen más lento`;
     M.name = may(sala(F.M)); M.en = F.M; R.name = may(sala(F.R)); R.en = F.R; this.hour = F.hora;
+    // el paisaje de afuera: el de siempre, o el salar por el que la corriste
+    this._propio ??= { weather: this.weather, palette: this.palette, sol: this.sol }; const S = this.paisaje === 'salar'; Object.assign(this, S ? { weather: SALAR.weather, palette: SALAR.palette, sol: SALAR.sol, hour: 17.1 } : this._propio);
   },
   seed: 2100, compBase: 1.35, bioRate: 1.6, half: 72, sea: null, hour: 19.35, exposure: 0, luz: { groundFill: 0.05, bounceFill: 0.07, skyFill: 0.9 },
   weather: { cloudCoverage: 0.5, cloudDensity: 1.5, turbidity: 2.6, fogDensity: 0.8 },
@@ -68,6 +71,7 @@ export const FORTALEZA = {
   palette: { a: new THREE.Color(0x8a7f4a), b: new THREE.Color(0x6e6a3c), dirt: new THREE.Color(0x6b5a43), rock: new THREE.Color(0x6d6a66), beach: new THREE.Color(0x86807a), path: new THREE.Color(0x74654f), snow: new THREE.Color(0xe6ebef) },
   paths: [], snowLine: 120,
   height(x, z, N) {
+    if (this.paisaje === 'salar') return SALAR.height(x, z, N) - PISO_SAL + (this.fort?.suelo ?? 0);
     const r = Math.hypot(x, z);
     let h = (this.fort?.suelo ?? 0) + N.fbm(x * 0.012, z * 0.012, 4) * 9 * smooth(60, 160, r) + N.fbm(x * 0.05, z * 0.05, 3) * 1.1;
     h += (N.ridge(x * 0.0028 + 3, z * 0.0028) * 280 - 30) * smooth(330, 900, r + N.fbm(x * 0.004, z * 0.004, 2) * 140);
