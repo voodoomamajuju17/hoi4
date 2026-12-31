@@ -11,14 +11,15 @@ import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { Partida } from '../../src/nucleo/partida.js';
 import { estepa } from '../../src/nucleo/mapa.js';
-import { TIPOS, EDI } from '../../src/nucleo/datos.js';
+import { arma as mapaDe } from '../../src/nucleo/mapas.js';
+import { TIPOS, EDI, PUEBLO } from '../../src/nucleo/datos.js';
 import { Cinta, lee } from '../../src/nucleo/repeticion.js';
 import { LEYES } from '../../src/nucleo/propio/index.js';
 import { MOTIVOS } from '../../src/nucleo/propio/reglas.js';
 import { FACCIONES, LISTA } from '../../src/facciones/index.js';
 import { SACA, OBRAS } from '../../src/mando/fichas.js';
-import { frasea } from '../../src/mando/razones.js';
-import { sacaDe, obrasDe, teclaEn, verbos, pide, LETRAS } from '../../src/mando/ley.js';
+import { frasea, comoSeToma, deADos } from '../../src/mando/razones.js';
+import { sacaDe, obrasDe, teclaEn, verbos, pide, comoToma, LETRAS } from '../../src/mando/ley.js';
 import { marca } from '../../tools/marca.mjs';
 
 let mal = 0, bien = 0; const ve = (que, ok, dato) => { if (ok) bien++; else { mal++; console.log('MAL  ' + que + (dato === undefined ? '' : '  ' + JSON.stringify(dato))); } }, igual = (que, a, b) => ve(que, JSON.stringify(a) === JSON.stringify(b), { salio: a, esperaba: b });
@@ -35,6 +36,20 @@ function letras(P, b, quien) {
   const P = nueva(1); igual('con la ley común, los edificios de siempre', obrasDe(P, 0), OBRAS); const Q = nueva(0); igual('sin el modo no hay verbos', verbos(Q, 0), []);
   for (const k of TIPOS) if (EDI[k] && !['pueblo'].includes(k)) { const e = P.crea(0, k, 0, 0); P.obra[e] = 1; igual(`y de ${k} sale lo de siempre`, sacaDe(P, 0, e), SACA[k] ?? []); P.vivo[e] = 0; }
   letras(nueva(1), 0, 'la común');
+}
+{ /* El Estrecho: el faro quedó en una isla. Con la ley de todas el rótulo no manda a nadie a pie: dice que va una Nave, y es cierto. Los de tierra firme y la Estepa, como siempre */
+  const m = mapaDe('estrecho', 1); for (const propio of [0, 1]) {
+    const P = new Partida({ mapa: m, semilla: 7, bandos: [{ fac: 'HSN' }, { fac: 'NRE' }], modo: 'base', propio }); P.arranca(); const f = P.pueblos[2], g = P.pueblos[0], como = propio ? ', con el modo' : '', antes = comoToma(P, 0, f);
+    ve(`estrecho${como}: del faro, antes de que abran, dice el agua, la Nave y cuándo`, /^Del otro lado del agua: a pie no se llega\. Se abre en \d:\d\d, y ahí se toma con una Nave/.test(antes), antes); igual(`estrecho${como}: de la granja, lo de siempre`, comoToma(P, 0, g), comoSeToma(2, P.t, deADos(P, 0, g)));
+    while (P.t < PUEBLO.abre + 1) P.paso(); const d = comoToma(P, 0, f); ve(`estrecho${como}: abierto, del faro no dice ni «de tu tropa» ni «de a dos»`, /^Del otro lado del agua: a pie no se llega\. Se toma con una Nave parada al lado/.test(d) && !/de tu tropa|de a dos/.test(d), d);
+    const a = P.crea(0, 'fus', P.mapa.bases[0].x + 12, P.mapa.bases[0].z), n = P.crea(0, 'nav', P.x[f] - 12, P.z[f] + 8); P.orden(0, { q: 'mover', ids: [a], x: P.x[f], z: P.z[f] }); P.orden(0, { q: 'mover', ids: [n], x: P.x[f] - 9, z: P.z[f] + 5 }); for (let i = 0; i < 20 * 60 && P.bando[f] === 2; i++) P.paso();
+    ve(`estrecho${como}: y es así, la Nave lo toma y el de a pie se queda de este lado`, P.bando[f] === 0 && P.mapa.agua.orilla(P.x[a], P.z[a]) < 0 && Math.hypot(P.x[a] - P.x[f], P.z[a] - P.z[f]) > 60, { de: P.bando[f], pie: [Math.round(P.x[a]), Math.round(P.z[a])] });
+    // en manos del otro decía «Tirale con tanques o antitanques», y ninguno llega: lo rinden las Naves
+    P.cambiaPueblo(f, 1); igual(`estrecho${como}: en manos del otro no nombra tanques ni antitanques: dice Naves`, comoToma(P, 0, f), 'Del otro lado del agua: a pie no se llega. Tirale con Naves hasta que se rinda'); igual(`estrecho${como}: de un pueblo ajeno de tierra firme, lo de siempre`, (P.cambiaPueblo(g, 1), comoToma(P, 0, g)), comoSeToma(1));
+    const B = [P.crea(0, 'tan', -90, -100), P.crea(0, 'at', -86, -100)], N = [n, P.crea(0, 'nav', P.x[f] + 10, P.z[f] + 8), P.crea(0, 'nav', P.x[f], P.z[f] + 12)]; P.orden(0, { q: 'atacar', ids: B, blanco: f }); P.orden(0, { q: 'atacar', ids: N, blanco: f }); for (let i = 0; i < 20 * 200 && P.bando[f] === 1; i++) P.paso();
+    ve(`estrecho${como}: y es así, tres Naves lo rinden, y el tanque y el antitanque se quedan de este lado`, P.bando[f] === 0 && B.every((i) => P.mapa.agua.orilla(P.x[i], P.z[i]) < 0 && Math.hypot(P.x[i] - P.x[f], P.z[i] - P.z[f]) > 100), { de: P.bando[f], pie: B.map((i) => Math.round(Math.hypot(P.x[i] - P.x[f], P.z[i] - P.z[f]))) });
+  }
+  const Q = nueva(0); for (const p of Q.pueblos) igual('en la Estepa ningún pueblo queda del otro lado del agua', comoToma(Q, 0, p), comoSeToma(2, Q.t, deADos(Q, 0, p)));
 }
 const MARCA = await marca(), ANTES = JSON.stringify(FACCIONES.EFE); const { ley } = await import('./mentira.mjs');
 const juega = () => { const P = nueva(1), H = []; for (let i = 0; i < 20 * 240; i++) { P.paso(); if (i % 1200 === 0) H.push(P.huella()); } return H; };

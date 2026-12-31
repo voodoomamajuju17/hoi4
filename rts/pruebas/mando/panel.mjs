@@ -8,6 +8,7 @@ import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { Partida, DT } from '../../src/nucleo/partida.js';
 import { estepa } from '../../src/nucleo/mapa.js';
+import { arma as mapaDe } from '../../src/nucleo/mapas.js';
 import { UNI, EDI, ETAPAS, TIPOS, TRUEQUE, POB, CENTROS, PUEBLO, JUNTA, DEFENSAS, ALCE, OBREROS, MEJORAS, SUBE, HERR, REPARAR } from '../../src/nucleo/datos.js';
 import { traba, frasea, dominio, textoDominio, cualEs, comoSeToma, deADos, abrenEn, vuelve, desarma, montos, porSerie, faltaLugar, sobraron, parados, hayCampo, cuantosObreros, masCampo, paraDeposito, abreCampo, perdiste, sinObreros, paraJuntar, acorta, dura, lugar, noLePegan, noAlcanza, cuando, espera, flojos, muro, enCalma, entero } from '../../src/mando/razones.js';
 import { SACA, OBRAS, teclaDe, conHerr, POR, abre, num, mmss, da, nombre, pega, TECHO, RINDEN, FLOJOS } from '../../src/mando/fichas.js';
@@ -163,6 +164,16 @@ const mapa = estepa(1), nueva = () => { const P = new Partida({ mapa, semilla: 7
   { const P = nueva(), pega = () => { P.golpeT[de(P, 'centro')[0]] = P.t; }; x = arma(P); corre(x, 14); P.crea(1, 'nav', 200, 0, 0); corre(x, 3, pega); igual('el de la Nave sale en plena pelea, y saca al que esté', x.c.ahora?.k, 'nave'); igual('una sola vez', corre(x, 200, pega).filter((k) => k === 'nave').length, 1); igual('y no vuelve', corre(x, 200, pega).includes('nave'), false); }
   P = nueva(); P.crea(0, 'fus', P.mapa.bases[0].x + 26, P.mapa.bases[0].z, 0); x = arma(P); { let u = -99, junto = false; for (let i = 0; i < 300; i++) { const antes = x.c.ahora?.k; corre(x, 1); const k = x.c.ahora?.k; if (antes && !k) u = i; if (k && k !== antes && (antes || i - u < 10)) junto = true; } ve('de a uno, y con aire entre uno y otro', !junto && x.c.dichos.size >= 2, [...x.c.dichos.keys()]); }
   P = nueva(); funda1(P); x = arma(P, { apagados: true }); corre(x, 20); igual('una obra sola se avisa aunque estén apagados, una vez', x.h.avisos.map((a) => a[0]), ['sola']);
+}
+/* ------------------------------------------------ El Estrecho: al faro, que quedó en una isla, ni la guía ni los consejos mandan a nadie a pie */
+{
+  const m = mapaDe('estrecho', 1), P = new Partida({ mapa: m, semilla: 7, bandos: [{ fac: 'EFE' }, { fac: 'ASC' }], modo: 'base' }); P.arranca(); const B = m.bases[0], [granja, puesto, faro, estacion, ruinas] = P.pueblos, paso = PASOS.find((p) => p.k === 'pueblo'), mira = (k) => CONSEJOS.find((c) => c.k === k).mira(P, 0);
+  P.t = PUEBLO.abre + 1; P.crea(0, 'fus', B.x + 26, B.z, 0); P.crea(0, 'fus', B.x + 28, B.z + 3, 0); ve('estrecho: con los cinco vacíos, la guía y el consejo dicen lo de siempre', /uno a la granja y de a dos a los del medio/.test(paso.c(P)) && /la granja/.test(mira('pueblo')?.t), [paso.c(P), mira('pueblo')?.t]);
+  cambia(P, granja, 0); for (const p of [estacion, ruinas]) cambia(P, p, 1); let fue = null; paso.va({ P, camara: { va: (x, z) => { fue = [x, z]; } } });   // quedan vacíos el puesto y el faro, que está más cerca de casa: antes la guía llevaba a mirar el faro y el consejo mandaba a dos para ahí
+  ve('estrecho: con el puesto y el faro vacíos, la guía lleva al puesto y el consejo también', /^Mandá de a dos/.test(paso.c(P)) && fue?.[0] === P.x[puesto] && /el puesto/.test(mira('pueblo')?.t), [paso.c(P), fue, mira('pueblo')?.t]);
+  cambia(P, puesto, 1); ve('estrecho: si el único vacío es el faro, la guía no manda fusileros: dice que los de este lado ya tienen dueño', !/[Mm]andá/.test(paso.c(P)) && /ya tienen dueño/.test(paso.fuera(P, 0)), [paso.c(P), paso.fuera(P, 0)]); igual('estrecho: y el consejo no pide ir de a dos a la isla', mira('pueblo'), null);
+  cambia(P, faro, 1); cambia(P, estacion, 0); cambia(P, ruinas, 0); P.t = 500; for (let i = 0; i < 12; i++) P.crea(0, i < 8 ? 'fus' : 'at', B.x + 20 + (i % 6) * 3, B.z + 40 + Math.floor(i / 6) * 4, 0);
+  const u = mira('gana'); ve('estrecho: con el faro y el puesto del otro, la tropa va por el puesto, que es adonde se llega', u?.cual === 'pueblo' && u.x === P.x[puesto] && /sacale el puesto/.test(u.t), u && [u.t, u.va[0]]);
 }
 
 /* ------------------------------------------------ pantalla */

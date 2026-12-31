@@ -75,7 +75,7 @@ agua: { nivel, orilla(x, z),        // metros a la orilla: positivo en el agua, 
 
 Las celdas de agua van con `paso` 2, así que la tierra no necesita saber nada. `nucleo/agua/red.js` arma con `hondo` la red de los barcos, que es otro `Nav`. **Todo lo del agua pregunta por `mapa.agua`**: en un mapa seco no corre ni se dibuja nada. La vista son `campo/agua.js` (el mar), `campo/playa.js` (arena y barranca, adentro del sombreador del suelo), `campo/costa.js` (faro, muelle, botes, barcos hundidos) y `mando/radarmar.js`. `nucleo/agua/orilla.js` contesta qué queda del otro lado: `cabe` y `ayudar` dicen `'agua'` o `'isla'` (en palabras, en `razones.js`), y al que lo mandan a atacar algo que no alcanza se arrima, avisa `'nohaypaso'` y espera. `vista/fx/salpica.js` envuelve las capas de Efectos: lo que nace de tierra o polvo sobre el agua sale de espuma, y no queda quemado. La prueba es `pruebas/agua.mjs`; con `--medidas` cuenta las distancias. El plan entero, en `plan/AGUA.md`.
 
-La computadora sabe a qué pueblos no se llega a pie (`islas`, en `estratega.js`; vacío en un mapa seco): no manda para ahí al grueso y prueba con dos o tres Naves (`vuelan`).
+La computadora sabe a qué pueblos no se llega a pie (`islas`, en `estratega.js`; vacío en un mapa seco): no manda para ahí al grueso y prueba con dos o tres Naves (`vuelan`). Tampoco va a pie a curarse ahí ni a socorrerlo, ni le deja guardia o le pide defensas; las leyes que mandan gente por su cuenta miran lo mismo (`E.islas`, en `propio/FCU.js` y `propio/ZJP.js`). En la pantalla, lo que dice cómo se toma un pueblo, la guía y los consejos preguntan con `enIsla`: al que quedó en una isla no mandan a nadie a pie.
 
 ## Núcleo (`nucleo/partida.js`)
 

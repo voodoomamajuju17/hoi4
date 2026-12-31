@@ -7,6 +7,7 @@ import { MOTIVOS, CIRCULO, CIRCULO_DE } from '../nucleo/propio/reglas.js';
 import { FACCIONES } from '../facciones/index.js';
 import { SACA, OBRAS, deQue, teclaDe, esMejora, abre, cosaDe, num } from './fichas.js';
 import { comoSeToma, deADos } from './razones.js';
+import { enIsla } from '../nucleo/agua/orilla.js';
 
 const NADA = Object.freeze({}), HACE = [...Object.keys(UNI), 'etapa', ...Object.keys(MEJORAS)], LEVANTA = [...OBRAS, ...TIPOS.filter((k) => EDI[k] && k !== 'pueblo' && !OBRAS.includes(k))];
 /** Las letras de lo propio, por orden: la del principal y las de los otros tres. Con facciones, hacer un grupo pasa de la W a la Y. */
@@ -21,8 +22,8 @@ export function verbos(P, b) {
   return [p.verbo, ...(p.otros ?? []).slice(0, LETRAS.length - 1)].map((V, n) => V && Object.hasOwn(H, V.v) && { ...V, q: `propio${n || ''}`, tecla: n ? V.tecla ?? LETRAS[n] : LETRAS[0], circulo: H[V.v].circulo ? CIRCULO : V.circulo ? CIRCULO_DE[V.circulo] ?? CIRCULO : 0 }).filter(Boolean);
 }
 const QUIEN = { obreros: (P, i) => P.tipo[i] === T.obr, tropa: (P, i) => !F.edif[P.tipo[i]] && F.arma[P.tipo[i]], todos: (P, i) => !F.edif[P.tipo[i]] };
-/** Cómo se queda ese bando con un pueblo que no es suyo: lo que diga la facción, si su ley los toma de otra manera o no los toma, o lo de todas. `tropa`: hay gente armada elegida, y el clic la mandaría ahí. */
-export const comoToma = (P, b, p, tropa = false) => suyo(P, b).pueblo?.(P, b, p, tropa) || comoSeToma(P.bando[p], P.t, deADos(P, b, p));
+/** Cómo se queda ese bando con un pueblo que no es suyo: lo que diga la facción, si su ley los toma de otra manera o no los toma, o lo de todas, que al que quedó en una isla lo dice aparte. `tropa`: hay gente armada elegida, y el clic la mandaría ahí. */
+export const comoToma = (P, b, p, tropa = false) => suyo(P, b).pueblo?.(P, b, p, tropa) || comoSeToma(P.bando[p], P.t, deADos(P, b, p), enIsla(P, p));
 /** Lo que le da por minuto un pueblo a ese bando, según su ley. */
 export const daPueblo = (P, b) => (P.ley?.[b]?.da ?? PUEBLO.da) * 60;
 /** Y dicho: lo que diga la facción, si le da otra cosa, o cuánto y de qué. `p`: cuál es, por si ahora se lo cerraron y no da nada · `pone`: cómo se escribe esa cantidad. */

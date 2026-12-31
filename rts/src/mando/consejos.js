@@ -12,6 +12,7 @@ import { TIPOS, UNI, EDI, ETAPAS, MEJORAS, TRUEQUE, TECHO, CENTROS, POR, PUEBLO,
 import { META, HASTA, ARRIMA, FIERROS } from './guia.js';
 import { traba, cuantosObreros, faltaLugar, deADos, hayCampo, conviene, puebloDe, paraDeposito, abreCampo, acorta, dura, minutos, dominio, muro, CAMPO } from './razones.js';
 import { F, JUNTA, HERR } from '../nucleo/datos.js';
+import { enIsla } from '../nucleo/agua/orilla.js';
 import { di } from './dedos.js';
 
 const RES = ['c', 'h', 'l'], sirve = (E) => RES.filter((k) => k !== 'l' || E.et > 1), suma = (r) => r.c + r.h + r.l, de = (P, b, k, listo = true) => P.edis[b].filter((i) => TIPOS[P.tipo[i]] === k && (!listo || P.obra[i] >= 1)), base = (P, b) => P.mapa.bases[b];
@@ -153,7 +154,7 @@ export const CONSEJOS = [
     if (P.t < PUEBLO.abre) return null;                                       // todavía no se pueden tomar
     const pelea = gente(P, b, (i) => !obrera(P, i)), quietos = pelea.filter((i) => P.estado[i] === 0 && (P.ord[i] === 0 || P.ord[i] === 4)); if (!quietos.length) return null;
     const van = (p) => pelea.some((i) => Math.hypot(P.x[i] - P.x[p], P.z[i] - P.z[p]) < PUEBLO.cerca || (P.ord[i] && Math.hypot(P.lx[i] - P.x[p], P.lz[i] - P.z[p]) < PUEBLO.cerca + 6)); if (P.pueblos.filter((p) => P.bando[p] === b || (P.bando[p] === 2 && van(p))).length >= 2) return null;   // el que ya tiene dos, o los tiene en camino, sabe cómo es
-    const v = P.pueblos.filter((p) => P.bando[p] === 2 && !P.fuerza(1 - b, P.x[p], P.z[p], PUEBLO.cerca + 20) && !van(p)); if (!v.length) return null;
+    const v = P.pueblos.filter((p) => P.bando[p] === 2 && !enIsla(P, p) && !P.fuerza(1 - b, P.x[p], P.z[p], PUEBLO.cerca + 20) && !van(p)); if (!v.length) return null;   // al que quedó en una isla no se manda a nadie a pie
     const p = cercaDe(v.map((i) => ({ i, x: P.x[i], z: P.z[i] })), base(P, b)), n = deADos(P, b, p.i) ? Math.min(2, quietos.length) : 1, da = P.mapa.pueblos[P.pueblos.indexOf(p.i)].da;
     return { t: `Nadie tomó ${puebloDe(P, P.mapa, p.i, true)} todavía: son ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto. ${n > 1 ? 'Andá con dos: el otro también lo quiere.' : 'Mandá a uno solo, con uno alcanza.'}`, x: p.x, z: p.z, va: [`Elegir ${n > 1 ? 'dos' : 'uno'} y ver el pueblo`, (h) => { const v = quietos.filter((i) => h.sel.propia(i)).sort((a, c) => Math.hypot(P.x[a] - p.x, P.z[a] - p.z) - Math.hypot(P.x[c] - p.x, P.z[c] - p.z)).slice(0, n); if (v.length) h.sel.pon(v); ve(h, p); }], pista: `Después, ${di('clic derecho', 'tocá')} al lado` };
   } },
@@ -162,7 +163,7 @@ export const CONSEJOS = [
     if (P.t < 480) return null; const o = 1 - b, v = gente(P, b, (i) => !obrera(P, i)), C = P.edis[o].filter((i) => TIPOS[P.tipo[i]] === 'centro'), yo = base(P, b), mia = P.fuerza(b), son = (L) => L.map((i) => ({ i, x: P.x[i], z: P.z[i] })), clase = (i) => TIPOS[P.tipo[i]]; if (v.length < 10 || !C.length || mia < 1.15 * P.fuerza(o) || v.some((i) => P.ord[i] && Math.hypot(P.lx[i] - yo.x, P.lz[i] - yo.z) > 200)) return null;   // el que ya está mandando gente lejos no necesita que se lo digan
     const c = cercaDe(son(C), yo), va = (que, p) => [`Elegir la tropa y ver ${que}`, (h) => { h.sel.pon(v.filter((i) => h.sel.propia(i))); h.camara.va(p.x, p.z); }], pista = `Después, ${di('<kbd>A</kbd> y clic', '«Avanzar» y tocá ahí')}: avanzan tirando`;
     if (mia >= 1.15 * (P.fuerza(o) + muro(P, o, c.x, c.z, 75)) && P.hpMax[c.i] < VOLTEA * v.reduce((s, i) => s + pega(clase(i), 'centro'), 0)) return { t: `Se gana dejando al otro sin ningún ${EDI.centro.n}, y tiene ${C.length > 1 ? C.length : 'uno'}. Hoy tu tropa puede más que la de él y que sus defensas: salí con los ${v.length} juntos, y de paso, los pueblos.`, x: c.x, z: c.z, va: va(`su ${EDI.centro.n}`, c), pista };
-    const p = cercaDe(son(P.pueblos.filter((p) => P.bando[p] === o && mia >= 1.15 * (P.fuerza(o, P.x[p], P.z[p], 110) + muro(P, o, P.x[p], P.z[p], 60)))), yo); if (!p || v.filter((i) => !FLOJO(clase(i), 'pueblo')).length < 3) return null; const cual = puebloDe(P, P.mapa, p.i, true);
+    const p = cercaDe(son(P.pueblos.filter((p) => P.bando[p] === o && !enIsla(P, p) && mia >= 1.15 * (P.fuerza(o, P.x[p], P.z[p], 110) + muro(P, o, P.x[p], P.z[p], 60)))), yo); if (!p || v.filter((i) => !FLOJO(clase(i), 'pueblo')).length < 3) return null; const cual = puebloDe(P, P.mapa, p.i, true);
     return { cual: 'pueblo', t: `Tu tropa puede más que la de él, pero para su ${EDI.centro.n} todavía falta: se defiende solo. Juntá ${POR.tan.pl.toLowerCase()} y ${POR.art.n.toLowerCase()}, y mientras tanto sacale ${cual} con los ${v.length} juntos.`, x: p.x, z: p.z, va: va(cual, p), pista };
   } },
   /* el que junta y junta, y no tiene con qué defenderlo */

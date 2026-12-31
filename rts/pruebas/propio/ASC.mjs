@@ -6,6 +6,7 @@
 import { vale, resumen, estepa, Partida } from '../base.mjs'; import '../../src/nucleo/estratega.js'; import { fileURLToPath } from 'node:url'; import { F, T, UNI } from '../../src/nucleo/datos.js'; import { dana } from '../../src/nucleo/combate.js'; import { nace, Cinta, Repite, escribe, lee } from '../../src/nucleo/repeticion.js';
 import { verbos, pide as arma, suyo, abreEn, noUsa, conMiedo, dicePueblo } from '../../src/mando/ley.js'; import { FACCIONES } from '../../src/facciones/index.js'; import { llena, suNo, traba, frasea, suHuerta, sinObreros } from '../../src/mando/razones.js'; import { da as ficha } from '../../src/mando/fichas.js';
 import { HOJA, aGuerra, aTrabajo, apagada, computo, cuenta, enApagon, enCarga, pasarse, prendiendo, viene } from '../../src/nucleo/propio/ASC.js';
+import { arma as mapaDe } from '../../src/nucleo/mapas.js';
 
 const todos = (P, b) => Array.from(P.lista[b].subarray(0, P.cuantas[b]));
 export const ejemplos = (P, b) => [{ v: 'todos', k: 0 }, { v: 'todos', k: 1 }, { v: 'todos', k: 2 }, { v: 'luz', ids: todos(P, b).slice(0, 6) }];
@@ -128,4 +129,11 @@ function palabras() {
     const T = JSON.stringify([1, 2, 3].map((et) => ficha('etapa', { ...P.eco[0], et }, 'ASC', abreEn(P, 0, et + 1)))) + ['vivienda', 'huerta', 'centro'].map((k) => JSON.stringify(ficha(k, P.eco[0], 'ASC'))).join(); vale(!/Vivienda|Huerta|comida|embr/.test(T), 'pantalla. en ninguna ficha se nombra una Vivienda, una Huerta ni la comida'); vale(S.como(P, obr(P, (i) => apagada(P, i))[0]) === 'Apagado', 'pantalla. al que duerme se lo dice en su ficha'); for (const i of obr(P)) P.mata(i); pasa(P, 0.2); P.eco[0].r.h = 40; vale(/sacá uno/.test(sinObreros(P, 0)), 'pantalla. sin obreros y con chatarra: sacá uno'); vale(frasea('miedo') !== frasea('nada'), 'pantalla. y la Z dice por qué no'); }
   const F_ = S.final(P, 0); vale(F_.length <= 3 && F_[0][1] === 1, `pantalla. al final: ${F_.map((f) => f.join(' ')).join(' · ')}`);
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) { reglas(); propone(); raros(); compu(); palabras(); resumen('ASC'); }
+/** En El Estrecho el faro queda del otro lado del agua: a pie no se llega, y una Nave prendida encima lo toma. */
+function estrecho() {
+  const m = mapaDe('estrecho', 1), P = new Partida({ mapa: m, semilla: 5, bandos: [{ fac: 'ASC' }, { fac: 'XXX' }], modo: 'base', propio: 1 }).arranca(), f = P.pueblos[2], S = suyo(P, 0), B = m.bases[0]; P.eco[0].et = 4; P.n = 4000; P.t = 200; for (let k = 0; k < 2; k++) P.crea(0, 'vivienda', B.x - 26, B.z - 30 + k * 24); P.paso();
+  const dice = S.pueblo(P, 0, f); vale(/agua/.test(dice) && /Nave/.test(dice) && /^Se toma con un robot/.test(S.pueblo(P, 0, P.pueblos[0])), `estrecho. el rótulo del faro: «${dice}»`);
+  const R = [P.crea(0, 'fus', -60, -20), P.crea(0, 'fus', -62, -22)], n = P.crea(0, 'nav', -60, -60); P._listas(); P.orden(0, { q: 'avanzar', ids: R, x: P.x[f], z: P.z[f] }); pasa(P, 60); const seco = R.every((i) => P.vivo[i] && !apagada(P, i) && m.agua.orilla(P.x[i], P.z[i]) < 1.5 && Math.hypot(P.x[i] + 60, P.z[i] + 20) > 40) && P.bando[f] === 2, t0 = P.t;
+  P.orden(0, { q: 'mover', ids: [n], x: P.x[f] + 5, z: P.z[f] + 5 }); pasa(P, 60, () => P.bando[f] === 0); vale(seco && !apagada(P, n) && P.bando[f] === 0, `estrecho. dos robots de a pie mandados al faro se quedan en la orilla, y una Nave prendida encima lo toma (a los ${Math.round(P.t - t0)} s de mandarla)`);
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) { reglas(); propone(); raros(); compu(); palabras(); estrecho(); resumen('ASC'); }

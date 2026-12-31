@@ -88,10 +88,10 @@ function gesto(E) {
   if (Y.toma && (P.bando[Y.toma.p] === b || !X.aka.vence)) Y.toma = null;
   if (Y.toma) { const { p, x, z } = Y.toma, L = Y.toma.ids.filter((i, n) => P.vivo[i] && P.gen[i] === Y.toma.gen[n] && P.ord[i] === 0 && lejos(P, i, P.x[p], P.z[p]) > 18); if (L.length) P.orden(b, { q: 'avanzar', ids: L, x, z }); }
   if (E.W.length + 4 <= IA.obreros && puede('sak')) V('pide', 'sak'); if (e < 0 || !bien) return;
-  /* Akabane: con un pueblo vacío a menos de un minuto de la puerta y sin nadie, van esos dos derecho a tomarlo. Uno ajeno, si está a un minuto de la tropa y la tropa le puede */
+  /* Akabane: con un pueblo vacío a menos de un minuto de la puerta y sin nadie, van esos dos derecho a tomarlo. Uno ajeno, si está a un minuto de la tropa y la tropa le puede. Por uno del otro lado del agua no pide: a pie no llega nadie */
   if (puede('aka')) {
     let m = -1, md = IA.anda; const vacio = pueblo(P, b) === VACIO, mio = E.suma(M.ids);
-    for (const p of P.pueblos) if (P.bando[p] === (vacio ? 2 : o) && seToma(P, p)) { const d = vacio ? lejos(P, e, P.x[p], P.z[p]) : M.ids.length ? lejos(P, p, M.cx, M.cz) : Infinity; if (d < md && P.pesa(o, P.x[p], P.z[p], 90) * 1.2 <= (vacio ? 0 : mio)) { md = d; m = p; } }
+    for (const p of P.pueblos) if (P.bando[p] === (vacio ? 2 : o) && seToma(P, p) && !E.islas.has(p)) { const d = vacio ? lejos(P, e, P.x[p], P.z[p]) : M.ids.length ? lejos(P, p, M.cx, M.cz) : Infinity; if (d < md && P.pesa(o, P.x[p], P.z[p], 90) * 1.2 <= (vacio ? 0 : mio)) { md = d; m = p; } }
     if (m >= 0 && V('pide', 'aka') && vacio) { const ids = suyos(P, b, 'aka', true), l = md || 1, x = P.x[m] + ((P.x[e] - P.x[m]) / l) * 13, z = P.z[m] + ((P.z[e] - P.z[m]) / l) * 13; Y.toma = { p: m, ids, gen: ids.map((i) => P.gen[i]), x, z }; P.orden(b, { q: 'avanzar', ids, x, z }); }
   }
   /* Kanemura: con algo cerca de la tropa, o de la puerta, que valga más que la deuda, y con qué romperlo */
