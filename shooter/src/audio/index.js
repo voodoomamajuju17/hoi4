@@ -475,11 +475,12 @@ export class AudioSystem {
       const field = this.field;
       const dist = field.distanceTo(x, y, z);
       if (dist > (o.maxDist ?? 320)) return false;
+      const vale = field.valor(priority, dist, o.gain ?? 1); if (!field.cabe(vale)) return false;
       const delay = o.noDelay ? 0 : dist / SPEED_OF_SOUND;
       const when = this.actx.currentTime + delay + (o.extraDelay ?? 0);
       const voice = this._ubicada(kind, when, dist, o);
       const em = field.acquire({
-        x, y, z, when, dist, bus, priority,
+        x, y, z, when, dist, bus, priority, vale,
         send: o.send ?? voice.send ?? 0.3,
         gain: o.gain ?? 1,
         endTime: voice.end,

@@ -58,6 +58,7 @@ class Emitter {
     this.free = true;
     this.endTime = 0;
     this.priority = 0;
+    this.vale = 0;
     this.busName = 'foley';
     this.attached = null;
     this.tracked = false;
@@ -234,6 +235,22 @@ export class SpatialField {
     return clamp(blocked / 2, 0, 1);
   }
 
+  /** Cuánto importa un sonido: su prioridad por lo fuerte que llega. */
+  valor(pri, dist, ganancia = 1) { return pri * (0.12 + this.attenuation(dist) * ganancia); }
+
+  /** El que menos importa de los que suenan, si importa menos que `vale`; el que está por terminar cuenta la mitad. */
+  _peor(N, vale, now) {
+    let w = null, m = Infinity;
+    for (let i = 0; i < N; i++) { const e = this.emitters[i]; if (e.free || e.tracked) continue; const v = e.vale * (e.endTime - now < 0.25 ? 0.5 : 1); if (v < m) { m = v; w = e; } }
+    return w && m < vale ? w : null;
+  }
+
+  /** ¿Hay lugar para un sonido que vale eso? Se pregunta antes de armarlo: en un combate cerrado se piden cientos por segundo. */
+  cabe(vale) {
+    const N = Math.min(this.tope, this.emitters.length); for (let i = 0; i < N; i++) if (this.emitters[i].free) return true;
+    if (this._peor(N, vale, this.actx.currentTime)) return true; this.stats.dropped++; return false;
+  }
+
   /**
    * Grab an emitter. Returns null when the budget is full and the new sound is
    * less important than everything already playing.
@@ -248,23 +265,12 @@ export class SpatialField {
       if (e.free) { em = e; break; }
     }
     if (!em) {
-      // Steal the least important voice that is closest to finishing.
-      let worst = null, worstScore = Infinity;
-      const pri = opts.priority ?? 0.5;
-      for (let i = 0; i < N; i++) {
-        const e = this.emitters[i];
-        if (e.tracked) continue; // never steal a bed/loop
-        const score = e.priority * 4 + Math.max(0, e.endTime - now);
-        if (score < worstScore) { worstScore = score; worst = e; }
-      }
-      if (!worst || worst.priority > pri + 0.25) {
-        this.stats.dropped++;
-        return null;
-      }
-      worst.detach();
+      em = this._peor(N, opts.vale ?? opts.priority ?? 0.5, now);
+      if (!em) { this.stats.dropped++; return null; }
+      em.detach();
       this.stats.stolen++;
-      em = worst;
     }
+    em.vale = opts.vale ?? opts.priority ?? 0.5;
 
     const t = opts.when ?? now;
     const dist = opts.dist ?? this.distanceTo(opts.x, opts.y, opts.z);
