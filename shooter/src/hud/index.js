@@ -16,6 +16,7 @@ import { HUDBESTIAS } from './bestias.js';
 import { HUDCAUDILLOS } from './caudillos.js';
 import { HUDGENERALES } from './generales.js';
 import { HUDESC } from './escuadron.js';
+import { HUDENTRADA } from './entrada.js';
 import { HUDCARRERA } from './carrera.js';
 import * as REGLAS from '../carrera/reglas.js';
 import { HUDARM } from './armeria.js';
@@ -75,11 +76,11 @@ export class HudSystem {
         <div id="prompt"></div><div id="tips"></div><div id="notes"></div><div id="fps"></div></div>`),
       el('<div id="touch"></div>'),
       el(this._menuDom()), el(this._despDom()), el(this._marcDom()), el(this._pausaDom()), el(this._finDom()),
-      el(this._carDom()), el(this._muDom()), el(this._armDom()), el(this._mandoDom()), this._opcVelo(), el(this._cargaDom()),
+      el(this._carDom()), el(this._muDom()), el(this._armDom()), el(this._mandoDom()), this._opcVelo(), el(this._cargaDom()), el(this._entDom()),
     );
     this._aj = el(this._opcDom()); this.ui.querySelector('#opc .hueco').append(this._aj);
     this.$ = (id) => document.getElementById(id);
-    this._menuEventos(); this._pantEventos(); this._carEventos(); this._muEventos(); this._armEventos(); this._mandoEventos(); this._ejerEventos();
+    this._menuEventos(); this._pantEventos(); this._carEventos(); this._muEventos(); this._armEventos(); this._mandoEventos(); this._ejerEventos(); this._entEventos();
     this.$('opcX').onclick = () => this._abreOpc(false);
     // un clic suave en todo lo que se aprieta fuera de la batalla
     this.ui.addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b && !b.disabled) this.ctx.get('audio').ui?.('hitmarker', 0.3); }, true);
@@ -122,6 +123,7 @@ export class HudSystem {
       const locked = !!document.pointerLockElement;
       if (locked) { this._hadLock = true; this._lkN = 0; if (!this.touch) this.ctx.input.dragLook = false; }
       else if (this._hadLock && this.screen === 'play' && !this._noPause) this.pause(true);
+      else if (this._hadLock && this.screen === 'entra' && !this._noPause) { this._entPausa = true; this.war.entSalta(); }
       this._noPause = false;
     });
     document.addEventListener('pointerlockerror', () => {
@@ -162,11 +164,11 @@ export class HudSystem {
     if (this.screen !== 'mando' && this.ctx.input.sordo) { this.ctx.input.sordo = false; if (this.ctx.time.scale) this.ctx.time.scale = 1; }
     for (const id of ['menu', 'camp', 'mun', 'arm', 'deploy', 'mando', 'pause', 'end']) this.$(id).classList.toggle('on', id === s);
     this.$('opc').classList.remove('on'); if (s !== 'play' && s !== 'deploy') this._score(false);
-    this.$('hud').classList.toggle('on', s === 'play' || s === 'cine'); this.$('hud').classList.toggle('cine', s === 'cine');
+    this.$('hud').classList.toggle('on', s === 'play' || s === 'cine' || s === 'entra'); this.$('hud').classList.toggle('cine', s === 'cine'); this.$('hud').classList.toggle('entra', s === 'entra'); this.$('cin').classList.toggle('on', s === 'entra');
     this.$('touch').classList.toggle('on', this.touch && s === 'play');
     const inp = this.ctx.input;
-    inp.frozen = s !== 'play';
-    if (s !== 'play') { inp._onBlur(); if (document.pointerLockElement) { this._noPause = true; document.exitPointerLock(); } }
+    inp.frozen = s !== 'play' && s !== 'entra';
+    if (inp.frozen) { inp._onBlur(); if (document.pointerLockElement) { this._noPause = true; document.exitPointerLock(); } }
     this.war.freeCam = false;
     if (s === 'menu') { this.war.paused = false; if (!this.war.running) this._attract(); this._menuSync(); }
     this._ponLimite(s);
@@ -197,7 +199,7 @@ export class HudSystem {
       this.war.paused = false;
       this.war.start(o); this.war.modelos.soltar(bandos(), [...modelosCapital(this.world.map.id), ...modelosGen(o.cond)]);
       this.war.me.deadT = 99; S.spawn = 'base'; this._firstSpawn = true;
-      this.show('deploy');
+      this.show(this.sinEntradas || !this.war.entPrepara() ? 'deploy' : 'entra');
     }, { map: o.map === 'fortaleza' ? 'fort_' + (o.cond?.fort ?? 'ASC') : o.map, dos: [o.team, o.rival], mas: modelosGen(o.cond) });
   }
 
@@ -260,6 +262,7 @@ export class HudSystem {
       return;
     }
     if (this._endT != null && (this._endT -= raw) <= 0) { this._endT = null; this._end(this._endO); }
+    if (this.screen === 'entra') { this._limpia(); return; }
     if (this.screen === 'end' || this.screen === 'cine') { if (!W.cine) W.flyover(raw); this._limpia(); return; }
     if (this.screen === 'play' && W.me.caido) this._diedT = 0;
     else if (this.screen === 'play' && !W.me.alive) { this._diedT = (this._diedT ?? 0) + raw; if (this._diedT > 2.8 && !W.over) this.show('deploy'); }
@@ -685,4 +688,4 @@ export class HudSystem {
   }
 }
 
-for (const M of [HUDSAB, HUDCAPITAL, HUDMISION, HUDESP, HUDESC, HUDCARRERA, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO, HUDBESTIAS, HUDCAUDILLOS, HUDGENERALES, HUDMENU, HUDPANT]) for (const k of Object.keys(M)) { if (k in HudSystem.prototype) throw new Error(`Método repetido en la interfaz: ${k}`); HudSystem.prototype[k] = M[k]; }
+for (const M of [HUDENTRADA, HUDSAB, HUDCAPITAL, HUDMISION, HUDESP, HUDESC, HUDCARRERA, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO, HUDBESTIAS, HUDCAUDILLOS, HUDGENERALES, HUDMENU, HUDPANT]) for (const k of Object.keys(M)) { if (k in HudSystem.prototype) throw new Error(`Método repetido en la interfaz: ${k}`); HudSystem.prototype[k] = M[k]; }

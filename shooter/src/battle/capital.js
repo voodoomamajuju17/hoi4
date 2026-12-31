@@ -25,7 +25,7 @@ const hazFrag = 'uniform float uK; uniform vec3 uC; varying float vH; varying ve
 export const TOMA = {
   _cv: new THREE.Vector3(), _cw: new THREE.Vector3(),
   _capInicio(M) {
-    this._capSuelta(); const F = M.capital; if (!F) return; const D = CAPITAL[F], [A, Q] = bandos(), N = this.world.nav, Mo = this.world.monumento;
+    this._capSuelta(); const F = M.capital; if (!F || this.cond?.mision) return; const D = CAPITAL[F], [A, Q] = bandos(), N = this.world.nav, Mo = this.world.monumento;
     if (!this.ejer && !this.cond?.tickets) { const n = (refuerzos(this.size) + 12 * Math.max(0, this.size - 16)) * (this.cond?.sab ?? 1); this.tickets[A] = Math.round(n * CAP.gente * (D.k ?? 1)); this.tickets[Q] = Math.round(n * 1.2); }
     const S = (this.cap = { F, Q, A, D, etapa: 0, fase: 'etapas', T0: { ...this.tickets }, sitios: [], final: null, def: { D: D.defensa, prox: D.defensa.cada * 0.75, act: false, hasta: 0, avisado: false, k: 0, t2: 0 }, ordenT: 0, u: 0, k: 0, aps: [], g: new THREE.Group() });
     this.group.add(S.g); repara(Mo); for (const f of this.flags) { f.etapa = ETAPA[f.id]; f.cerrado = f.etapa !== 0; this._ponDueno(f, Q); }

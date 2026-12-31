@@ -159,7 +159,7 @@ export class Bestia extends Vehicle {
 
 /** Tres campanas y las cuerdas: el paracaídas de los tanques. */
 let _tela;
-function paracaidas(hex) {
+export function paracaidas(hex) {
   const g = new THREE.Group(); _tela ??= { copa: new THREE.SphereGeometry(3.1, 20, 7, 0, 6.2832, 0, 1.35), cuerda: new THREE.CylinderGeometry(0.018, 0.018, 1, 4) };
   const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).lerp(new THREE.Color(0xb9b49f), 0.6), roughness: 0.95, side: THREE.DoubleSide }), n = new THREE.MeshBasicMaterial({ color: 0x22231f });
   for (let i = 0; i < 3; i++) {

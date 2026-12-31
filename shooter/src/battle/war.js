@@ -24,6 +24,8 @@ import { MANDO } from './mando.js';
 import { COMANDANTE } from './comandante.js';
 import { ESCUADRON } from './escuadron.js';
 import { EQUIPAMIENTO } from './equipo.js';
+import { TRANSPORTE } from './transportes.js';
+import { ENTRADAS } from './entrada.js';
 import { MISION } from './mision.js';
 import { CON_NAVE } from './ejercito.js';
 import { FACCIONES, bandos, enfrentar, other, porBando, sistemaDe } from '../facciones/index.js';
@@ -189,6 +191,7 @@ export class WarSystem {
   }
 
   stop() {
+    this._entSuelta();
     if (this.me?.vehicle) this.exitVehicle(this.me, true); this._espSuelta(); this._cauSuelta(); this._capSuelta(); this._misSuelta(); if (this.me) { this.me.aura = null; this.me.frenaT = this.me.trampaT = this.me.lodoT = 0; } this.world?.tormentaArena?.(0); if (this.weapons) this.weapons.llevaCarga = false;
     for (const s of this.soldiers) s.dispose?.();
     for (const v of this.vehicles) v.dispose();
@@ -269,7 +272,8 @@ export class WarSystem {
     const me = this.me;
     if (!this.running) return;
     if (this.paused) { this._engines(dt); return; }       // en pausa los motores se callan
-    this.step(dt, true);
+    if (this.ent && this.ent.fase !== 'sigue') { this._entPaso(dt); this._engines(dt); return; }      // la entrada: la batalla espera
+    this.step(dt, true); if (this.ent) this._entPaso(dt);
     if (this.cine) this.cap ? this._cineCap(dt) : this._cinePaso(dt);
     else if (me.vehicle) this._playerVehicle(dt);
     else if (me.alive) {
@@ -294,7 +298,7 @@ export class WarSystem {
     let i = 0;
     for (const s of this.soldiers) {
       i++;
-      if (!s.isBot) continue;
+      if (!s.isBot || s.asiento) continue;
       if (!s.alive && !this.over && !s.unico) {
         s.respawnT -= dt;
         if (s.respawnT <= 0 && !this._aguanta(s) && this.tickets[s.team] > 0) { s.caido = null; this._cauReemplazo(s); this._respawnBot(s); }
@@ -1133,7 +1137,7 @@ export class WarSystem {
     if (!A.running || !ac) return;
     if (this._engAc !== ac) { this._engAc = ac; this._eng = this._engOut = null; }      // el audio se armó de nuevo
     this._eng ??= [0, 1, 2].map(() => null);
-    const near = this.vehicles.filter((v) => v.alive && v.driver && !v.def.fija).map((v) => [v === this.me.vehicle ? -1 : v.pos.distanceTo(this.ctx.camera.position), v]).sort((a, b) => a[0] - b[0]);
+    const near = (this.extraMotor ? [...this.vehicles, ...this.extraMotor] : this.vehicles).filter((v) => v.alive && v.driver && !v.def.fija).map((v) => [v === this.me.vehicle || v.mio ? -1 : v.pos.distanceTo(this.ctx.camera.position), v]).sort((a, b) => a[0] - b[0]);
     for (let i = 0; i < 3; i++) {
       let e = this._eng[i];
       if (!e) {
@@ -1169,5 +1173,5 @@ export class WarSystem {
   dispose() { this.stop(); this.group.removeFromParent(); }
 }
 
-Object.assign(WarSystem.prototype, COMANDANTE, EFECTOS, IMPACTOS, MUNICION, RASGOS, SABOTAJE, MANIAS, TOMA, CAUDILLOS, GENERALATO, ESCUADRON, EQUIPAMIENTO, ESPECIALES, MISION, { _fv: new THREE.Vector3(), _fw: new THREE.Vector3(), _fp: new THREE.Vector3() });
+Object.assign(WarSystem.prototype, COMANDANTE, EFECTOS, IMPACTOS, MUNICION, RASGOS, SABOTAJE, MANIAS, TOMA, CAUDILLOS, GENERALATO, ESCUADRON, EQUIPAMIENTO, ESPECIALES, MISION, ENTRADAS, { TRANSPORTE, _fv: new THREE.Vector3(), _fw: new THREE.Vector3(), _fp: new THREE.Vector3() });
 for (const M of [MANDO, BESTIARIO]) Object.defineProperties(WarSystem.prototype, Object.getOwnPropertyDescriptors(M));

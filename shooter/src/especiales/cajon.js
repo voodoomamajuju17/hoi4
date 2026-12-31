@@ -32,7 +32,7 @@ export const latido = (t) => { if (_luzMat) _luzMat.uniforms.uT.value = t % 1000
 
 const _sello = {};
 /** El escudo del bando pintado con plantilla. */
-function sello(t) {
+export function sello(t) {
   if (_sello[t]) return _sello[t]; const c = document.createElement('canvas'), F = FACCIONES[t]; c.width = c.height = 128; const g = c.getContext('2d');
   g.strokeStyle = F.claro ?? '#fff'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 57, 0, 7); g.stroke(); g.translate(64 - 21 * 2, 64 - 21 * 2); g.scale(2, 2); g.lineWidth = 3;
   for (const m of (F.icono ?? '').matchAll(/<path d="([^"]+)"/g)) g.stroke(new Path2D(m[1])); for (const m of (F.icono ?? '').matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)) { g.beginPath(); g.arc(+m[1], +m[2], +m[3], 0, 7); g.stroke(); }

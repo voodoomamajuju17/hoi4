@@ -130,7 +130,7 @@ export function condiciones(C) {
   const cond = {
     carrera: true, vuelta: true, gente: { [RIVAL]: Math.min(20, van) }, ejercito: { [YO]: mio, [RIVAL]: suyo }, defiende: M.casa === 'nosotros' ? YO : RIVAL, cielo: M.cielo && M.cielo !== 'mapa' ? cieloPara(M.cielo, M.mapa) : null, nombres: M.nombres, caudillo: 'son', sinCaudillo: C.nivel < 2 && !C.rev, equipo: eq, nivel: { [YO]: (C.tropa.includes('fusiles') ? 0.88 : 1), [RIVAL]: f },
     permisos: { escuadron: false, ...Object.fromEntries(Object.entries(G).map(([q]) => [q, true])) }, esc: G.escuadron ? C.esc.map((e) => ({ name: e.n, vet: Math.min(3, 1 + (tiro ? 1 : 0) + (e.b >= 25 ? 1 : 0)), dura: chal ? 0.78 : 1 })) : null, medico: C.grupo.includes('botiquin'),
-    dura: C.tropa.includes('placas') ? { [YO]: 0.85 } : null, casco: C.tropa.includes('taller') ? { [YO]: 0.83 } : null, entrada: M.entrada, salida: M.salida, titulo: { n: M.n, lugar: M.lugar, hora: M.hora },
+    dura: C.tropa.includes('placas') ? { [YO]: 0.85 } : null, casco: C.tropa.includes('taller') ? { [YO]: 0.83 } : null, entrada: M.entrada, salida: M.salida, titulo: { n: M.n, lugar: M.lugar, hora: M.hora }, charla: M.charla, voz: M.quien ?? M.guia,
     ...(M.pasos ? { mision: { pasos: M.pasos.map((p) => ({ ...p })), tickets: tk, guia: M.guia && !G.escuadron ? { n: M.guia } : null, botin: { plata: 5 + 2 * C.nivel }, cara: JEFA, gana: M.gana, pierde: M.pierde } } : M.toma ? { botin: true, ...(C.tropa.includes('reserva') ? { suma: 30 } : null) } : { fort: RIVAL }),
   };
   return { map: M.mapa, team: YO, rival: RIVAL, skill: ORDEN[k], size, cond };

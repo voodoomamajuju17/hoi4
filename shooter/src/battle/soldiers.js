@@ -219,7 +219,7 @@ export class SoldierView {
     this.alto = this.alto === null ? techo : damp(this.alto, techo, 24, dt);
     b.hips.quaternion.copy(_wHip); b.hips.position.set(-this.lz * 0.03 + bal * 0.012 * (1 - A), Math.min(this.alto + bob, techo + 0.02), 0);
     // sentado en un arma fija: la cadera va al asiento y los pies a los estribos
-    const V = s.vehicle?.def.fija ? s.vehicle : null, T = V?.P.sentado;
+    const V = s.vehicle?.def.fija ? s.vehicle : null, T = V?.P.sentado ?? s.asiento;
     if (T) { b.hips.position.set(0, T[0], 0); giro(_wHip, 0.05, 0, 0); b.hips.quaternion.copy(_wHip); for (const k of ['R', 'L']) { this.pies[k].set(k === 'R' ? 0.17 : -0.17, T[1], -T[2]); est[k].yaw = k === 'R' ? -0.15 : 0.15; est[k].p = 0.1; } }
     const mus = {};
     for (const k of ['R', 'L']) { _p.copy(R['c' + k]).applyQuaternion(_wHip).add(b.hips.position); mus[k] = this._pierna(k, _p, this.pies[k], est[k].yaw, est[k].p); }

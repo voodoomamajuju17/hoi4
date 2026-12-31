@@ -163,7 +163,7 @@ export const HUDMENU = {
 
   /* ------------------------------------------------- carga */
 
-  _cargaDom() { return '<section id="load"><div class="fondo"></div><div class="in"><div class="vs"></div><h2></h2><div class="b"><i></i></div><p></p></div></section>'; },
+  _cargaDom() { return '<section id="load"><div class="fondo"></div><div class="in"><div class="vs"></div><h2></h2><div class="b"><i></i></div><p></p><button class="btn" id="listo" hidden></button></div></section>'; },
   /** Muestra la carga. `D`: { map, dos } para la pantalla entera; sin eso, un aviso chico sobre lo que ya se ve. */
   _carga(texto, k, D) {
     const L = this.$('load'), I = L.querySelector('.in');
@@ -173,7 +173,7 @@ export const HUDMENU = {
   },
   _loading(text, fn, D) {
     const L = this.$('load'); this._carga(text, D ? 1 : null, D);
-    setTimeout(async () => { try { fn(); if (D?.dos) await this._calienta(); } finally { requestAnimationFrame(() => requestAnimationFrame(() => L.classList.remove('on'))); } }, 40);
+    setTimeout(async () => { try { fn(); if (D?.dos) await this._calienta(); } finally { if (this.screen === 'entra' && this.war.ent?.fase === 'espera') this._entListo(); else requestAnimationFrame(() => requestAnimationFrame(() => L.classList.remove('on'))); } }, 40);
   },
   /** Con la batalla armada y todavía tapada por la carga, deja compilado y subido a la placa todo lo que se va a ver. */
   async _calienta() {
