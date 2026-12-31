@@ -12,7 +12,7 @@ Salen en Ciudad, la tercera etapa. Se tiene uno solo de cada uno, salvo donde di
 - Vale también para los lugares vacíos del mapa: parte 2.
 - Se le gana con Artillería, que a lo ocupado le pega 50 % más.
 - Se sale con un botón (S), todos o de a uno. El que está adentro de una casa llega un poco más lejos que afuera: tira desde la pared.
-- *Se agregó*: lo que tiene arma propia tira tan seguido como gente tenga adentro. Con la mitad, a la mitad. Si no, con uno solo alcanzaba y llenarlo no servía.
+- *Se agregó*: lo que tiene arma propia tira tan seguido como gente tenga adentro. Con la mitad, a la mitad. Si no, con uno solo alcanzaba y llenarlo no servía. **Decidido por quien hace el juego: más gente, más armas disparando.** Los que hacen falta sirven el arma del lugar (uno en el búnker y la nave, tres en la Fortaleza) y los que sobran tiran además con lo suyo, para cualquier lado. La Fortaleza queda como está.
 
 **Apuntar las defensas.**
 - El Cañón y los búnkers cubren un arco de 120 grados, dibujado en el suelo antes de ponerlos. El nido escondido, cuando esté, igual.

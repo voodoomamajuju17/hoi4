@@ -2,7 +2,7 @@
  * Ocupar y apuntar (plan/facciones/EDIFICIOS.md, partes 1 y 2).
  *
  * OCUPAR. Una construcción con lugares (`F.entran`) recibe gente de a pie. El que entra queda subido (`P.sube`, lo mismo que en una máquina o en un pueblo): sale del campo, no recibe tiros y no se cura. Lo que tira depende de la construcción:
- *   `suyo`: cada uno, con lo que lleva, desde una ventana · `desde`: tira el arma de la construcción, si hay por lo menos ésos adentro, y más seguido cuantos más sean · `zanja`: no se entra, se está encima, y tapa (cuelga de cobijo.js).
+ *   `suyo`: cada uno, con lo que lleva, desde una ventana · `desde`: tira el arma de la construcción, si hay por lo menos ésos adentro, y más seguido cuantos más sean; con las dos cosas, ésos sirven el arma y los que sobran tiran con lo suyo · `zanja`: no se entra, se está encima, y tapa (cuelga de cobijo.js).
  * Los obreros también entran: sirven un arma, pero sin arma propia de una ventana no tiran. Si la rompen, salen con media vida. La Artillería le pega más a lo ocupado (OCUPA.art).
  * Los lugares del mapa (`F.lugar`, dónde están: lugares.js) viven en `P.sitios` y no en `P.edis`: por eso no son una casa, no dejan construir al lado, no cuentan como defensa ni como pueblo. Son de nadie (bando 2) hasta que alguien entra, y vuelven a ser de nadie cuando sale el último. Rotos, no están más.
  * Un edificio de una facción que se ocupe es lo mismo sin `lugar`: con decir `entran` en su tabla ya recibe gente, y nada más que la suya.
@@ -101,16 +101,18 @@ export function pasa(P) {
   }
 }
 
+/** Los que quedan para las ventanas: todos, menos los que sirven el arma del lugar. La sirven primero los que no llevan ninguna. */
+export function asomados(P, m) { const n = F.desde[P.tipo[m]], L = P.abordo(m); return n ? L.sort((a, c) => (F.arma[P.tipo[a]] ? 1 : 0) - (F.arma[P.tipo[c]] ? 1 : 0) || a - c).slice(n) : L; }
 /** Los que tiran desde adentro con lo suyo. `busca` y `tira` son los de combate.js: es el mismo soldado, con otra pared. */
 export function ventanas(P, paz, DT, { busca, tira }) {
   for (const L of [P.sitios, P.edis[0], P.edis[1]]) for (const m of L) {
     if (!F.suyo[P.tipo[m]] || !P.suben[m]) continue; let tiran = 0;
-    for (const i of P.abordo(m)) {
+    for (const i of asomados(P, m)) {
       const t = P.tipo[i]; if (!F.arma[t] || P.mudo[i]) continue; P.cd[i] = Math.max(0, P.cd[i] - DT); if (--P.tb[i] <= 0) { P.tb[i] = 8; P.ponBlanco(i, paz ? -1 : busca(P, i)); } const e = P.blanco[i]; if (e < 0) { P.estado[i] = 0; continue; }
       const dx = P.x[e] - P.x[i], dz = P.z[e] - P.z[i], d = F.edif[P.tipo[e]] ? alBorde(P, e, P.x[i], P.z[i]) : Math.sqrt(dx * dx + dz * dz); P.dBlanco[i] = d; if (d > Math.min(F.ran[t] + asoma(P, i), P.visto[e]) || d < F.min[t]) { P.blanco[i] = -1; P.estado[i] = 0; continue; }
       const hacia = Cuentas.atan2(dx, dz); P.giro[i] = P.torre[i] = hacia; P.estado[i] = 2; tiran++; if (P.cd[i] > 0) continue; if (P.vuelo[e] >= P.hp[e]) { const o = busca(P, i, e); if (o >= 0) P.ponBlanco(i, o); continue; } tira(P, i, e, d);
     }
-    P.estado[m] = tiran ? 2 : 0;
+    if (!F.arma[P.tipo[m]]) P.estado[m] = tiran ? 2 : 0;
   }
 }
 

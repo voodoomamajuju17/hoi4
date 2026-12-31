@@ -7,8 +7,8 @@
  * - `rumbo` y `apunta`: para dónde pone un Cañón, y cuándo lo gira.
  * A lo que ocupó el otro se le tira de lejos con Artillería: es el mismo sitio que ya hacía contra las defensas (`sitia`), que ahora también mira los lugares.
  */
-import { F, T, TIPOS } from './datos.js';
-import { adentroDe, encerrado, enArco, libres, ritmo, servida, zanjaDe } from './ocupa.js';
+import { F, T, TIPOS, OCUPA } from './datos.js';
+import { adentroDe, asomados, encerrado, enArco, libres, ritmo, servida, zanjaDe } from './ocupa.js';
 import { giraA, QUIETA } from './marcha.js';
 import * as Cuentas from './cuentas.js';
 
@@ -29,7 +29,7 @@ export const tira = (P, e) => { const t = P.tipo[e]; return F.arma[t] ? servida(
 export const llega = (P, e) => (F.arma[P.tipo[e]] ? F.ran[P.tipo[e]] : F.ran[T.fus] + 1.42 * F.radio[P.tipo[e]]);
 /** Los edificios de un bando y los lugares que tiene ocupados y tiran: la misma lista de siempre cuando no hay ninguno. */
 export function conLugares(P, b) { let L = null; for (const e of P.sitios) if (P.bando[e] === b && tira(P, e)) (L ??= P.edis[b].slice()).push(e); return L ?? P.edis[b]; }
-const pesaUno = (P, e) => { const t = P.tipo[e], v = 0.4 + (0.6 * P.hp[e]) / P.hpMax[e]; if (F.arma[t]) return servida(P, e) ? F.peso[t] * ritmo(P, e) * v : 0; let s = 0; if (F.suyo[t]) for (const i of P.abordo(e)) if (F.arma[P.tipo[i]]) s += F.precio[P.tipo[i]]; return s * ADENTRO * v; };
+const pesaUno = (P, e) => { const t = P.tipo[e], v = 0.4 + (0.6 * P.hp[e]) / P.hpMax[e]; let s = 0; if (F.suyo[t]) for (const i of asomados(P, e)) if (F.arma[P.tipo[i]]) s += F.precio[P.tipo[i]]; return ((F.arma[t] && servida(P, e) ? F.peso[t] * ritmo(P, e) : 0) + s * ADENTRO) * v; };
 /** Lo que pesan los lugares ocupados por ese bando a menos de R metros. */
 export function amenaza(P, b, x, z, R) { let v = 0; for (const e of P.sitios) if (P.bando[e] === b && P.suben[e] && Cuentas.cuad(P.x[e] - x) + Cuentas.cuad(P.z[e] - z) < R * R) v += pesaUno(P, e); return v; }
 /** El lugar ocupado por el otro que tiene más a mano la Artillería que espera en (x, z), o -1. */
@@ -61,6 +61,8 @@ export function cuida(E) {
     const van = g.ids.filter((i) => !metido(P, i, m) && !(P.manda[i]?.entra === m) && (P.ord[i] === 0 || t - E.de.get(i).t > 12) && P.marcha[i] === QUIETA); if (!van.length) continue;   // el que se quedó por el camino
     if (t - g.t0 > 45 && !g.ids.some((i) => metido(P, i, m))) { E.evita.set(m, t + 60); deja(E, m); continue; } for (const i of van) E.de.get(i).t = t; if (!manda(E, van, m)) for (const i of van) Object.assign(E.de.get(i), { sq: E.main, lleg: false, o: '' });
   }
+  // se achicó la tropa y quedó demasiada adentro: vuelve la guardia más grande de las que no tienen a nadie encima
+  if (E.guarda.size) { let v = 0, m = -1, w = 0; for (const [e, g] of E.guarda) { const c = E.suma(g.ids); v += c; if (c > w && !P.pesa(1 - b, P.x[e], P.z[e], 70)) { w = c; m = e; } } if (m >= 0 && v > OCUPA.achica * K.parte * E.suma(E.ej)) { E.evita.set(m, t + 60); deja(E, m); } }
 }
 function manda(E, ids, m) { const P = E.P, f = P.conLey ? E.ley.ia.ordena : null, L = f ? f(E, ids, { q: 'ocupar', x: P.x[m], z: P.z[m], blanco: m }) : ids; return L.length > 0 && P.orden(E.bando, { q: 'ocupar', ids: L, blanco: m }); }
 

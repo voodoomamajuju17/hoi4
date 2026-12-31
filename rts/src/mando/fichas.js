@@ -55,10 +55,10 @@ const D = {
   pueblo: { pl: 'Pueblos', hace: '', mas: '' },
   // los lugares del mapa: no se levantan, se ocupan. `adentro`: qué hacen los que están ahí
   casona: { pl: 'Casas', f: 1, hace: 'Tiran desde las ventanas', mas: `Cada uno tira con lo suyo y no le pega nadie hasta que la rompen. ${CLARA}` },
-  bunker: { pl: 'Búnkeres', hace: 'Una ametralladora y paredes gruesas', mas: `Alcanza con ${EDI.bunker.desde} adentro; con ${EDI.bunker.entran} tira el doble. Barre a los de a pie, para un solo lado. ${CLARA}` },
+  bunker: { pl: 'Búnkeres', hace: 'Una ametralladora y paredes gruesas', mas: `Alcanza con ${EDI.bunker.desde} adentro; con ${EDI.bunker.entran} tira el doble, y el segundo suma lo suyo. Barre a los de a pie, para un solo lado. ${CLARA}` },
   trinchera: { pl: 'Trincheras', f: 1, hace: `Le entra ${pc(OCUPA.cubre)} menos a cada uno`, mas: 'Cubre de cualquier lado y no se rompe. El que está ahí pelea igual que afuera.' },
-  caida: { pl: 'Naves caídas', f: 1, hace: 'Todavía le anda el lanzacohetes', mas: `Rompe tanques y Naves, para un solo lado. Alcanza con ${EDI.caida.desde} adentro; con ${EDI.caida.entran} tira el doble. ${CLARA}` },
-  fortin: { pl: 'Fortalezas', f: 1, hace: `Un cañón que tira a ${EDI.fortin.ran} m`, mas: `Tira con ${EDI.fortin.desde} adentro, y más seguido con ${EDI.fortin.entran}. De cerca no puede: a menos de ${EDI.fortin.min} m no le pega a nadie. ${CLARA}` },
+  caida: { pl: 'Naves caídas', f: 1, hace: 'Todavía le anda el lanzacohetes', mas: `Rompe tanques y Naves, para un solo lado. Alcanza con ${EDI.caida.desde} adentro; con ${EDI.caida.entran} tira el doble, y el segundo suma lo suyo. ${CLARA}` },
+  fortin: { pl: 'Fortalezas', f: 1, hace: `Un cañón que tira a ${EDI.fortin.ran} m`, mas: `Lo sirven ${EDI.fortin.desde}. Con más adentro tira más seguido, y los otros tiran con lo suyo desde la muralla. El cañón no llega a menos de ${EDI.fortin.min} m. ${CLARA}` },
   // los de una sola facción: sin tecla ni foto, y en el juego de siempre no los nombra nadie. El nombre de cada una sale de su `propio.cosas`
   age: { pl: 'Agentes', hace: '', mas: '' }, car: { pl: 'Cargueros', hace: '', mas: '' }, bar: { pl: 'Barcazas', f: 1, hace: '', mas: '' }, arp: { pl: 'Arponeras', f: 1, hace: '', mas: '' }, monte: { pl: 'Montes', hace: '', mas: '' }, cuba: { pl: 'Cubas', f: 1, hace: '', mas: '' },
   campamento: { pl: 'Campamentos', hace: '', mas: '' }, colonia: { pl: 'Colonias', f: 1, hace: '', mas: '' }, templo: { pl: 'Templos', hace: '', mas: '' }, andamio: { pl: 'Andamios', hace: '', mas: '' }, aldea: { pl: 'Aldeas', f: 1, hace: '', mas: '' },

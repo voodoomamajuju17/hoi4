@@ -54,3 +54,7 @@ CÓMO SE LEE (4):
 - La muralla: cada tramo aguanta 20 segundos sin que le entre nada, y después se rompe como cualquier pared.
 - El nido escondido y el sicario tienen 30 % de quedar descubiertos cada vez que tiran, como el Submarino.
 - El mapa trae lugares vacíos que ocupa cualquiera, de varias clases, pocos.
+
+(10) Del mismo día, sobre los lugares para ocupar: «Me parece bien así. Si,más armas disparando».
+- La Fortaleza queda como está.
+- Cuantos más hay adentro de un lugar, más armas tiran: los que caben en las ventanas disparan con lo suyo, además del arma del lugar.

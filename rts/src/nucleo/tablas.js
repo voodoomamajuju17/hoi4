@@ -72,10 +72,10 @@ export const EDI = {
   pueblo:  { n: 'Pueblo', $: { h: 400 }, t: 1, et: 9, def: 1, hp: 1800, r: 6, arma: 'perforante', dmg: 38, cd: 1.6, ran: 40, peso: 150 },
   /* los lugares del mapa (nucleo/ocupa.js). No se construyen; son del que tiene gente adentro. entran: cuántos · desde: con cuántos adentro tira su arma, que va más seguido cuanta más gente la sirve · suyo: cada uno tira con lo que lleva · zanja: no se entra, se está encima, y tapa · nace: con qué parte de la vida arranca · arco: en grados, para dónde tira. `val`: lo que vale para repararlo y para el que lo rompe con gente adentro */
   casona:  { n: 'Casa', $: {}, val: 150, t: 1, et: 9, lugar: 1, hp: 700, r: 5, entran: 4, suyo: 1 },
-  bunker:  { n: 'Búnker', $: {}, val: 250, t: 1, et: 9, lugar: 1, bl: 'def', hp: 1500, r: 5, entran: 2, desde: 1, arco: 120, arma: 'bala', dmg: 26, cd: .4, ran: 40, aire: 1, peso: 280 },
+  bunker:  { n: 'Búnker', $: {}, val: 250, t: 1, et: 9, lugar: 1, bl: 'def', hp: 1500, r: 5, entran: 2, desde: 1, suyo: 1, arco: 120, arma: 'bala', dmg: 26, cd: .4, ran: 40, aire: 1, peso: 280 },
   trinchera: { n: 'Trinchera', $: {}, val: 0, t: 1, et: 9, lugar: 1, bl: 'def', hp: 1000, r: 6, entran: 8, zanja: 1 },
-  caida:   { n: 'Nave caída', $: {}, val: 250, t: 1, et: 9, lugar: 1, hp: 900, r: 6, entran: 2, desde: 1, arco: 120, arma: 'cohete', dmg: 120, cd: 2.4, ran: 46, aire: 1, peso: 300 },
-  fortin:  { n: 'Fortaleza', $: {}, val: 900, t: 1, et: 9, lugar: 1, bl: 'def', hp: 5000, nace: .35, r: 9, entran: 6, desde: 3, arma: 'perforante', dmg: 160, cd: 2.6, ran: 60, min: 24, peso: 300 },
+  caida:   { n: 'Nave caída', $: {}, val: 250, t: 1, et: 9, lugar: 1, hp: 900, r: 6, entran: 2, desde: 1, suyo: 1, arco: 120, arma: 'cohete', dmg: 120, cd: 2.4, ran: 46, aire: 1, peso: 300 },
+  fortin:  { n: 'Fortaleza', $: {}, val: 900, t: 1, et: 9, lugar: 1, bl: 'def', hp: 5000, nace: .35, r: 9, entran: 6, desde: 3, suyo: 1, arma: 'perforante', dmg: 160, cd: 2.6, ran: 60, min: 24, peso: 300 },
   /* los de una sola facción. `val`: lo que vale para repararlo y para el que lo rompe, si ponerlo no cuesta nada (a ojo) */
   monte:   { n: 'Monte', $: { c: 20 }, t: 25, et: 9, hp: 350, r: 6 },
   cuba:    { n: 'Cuba', $: { h: 120 }, t: 22, et: 9, hp: 700, r: 6 },
@@ -134,9 +134,9 @@ export const COBIJO = { natural: .25, barricada: .35, cerca: 8, lejos: 18, corre
 export const BARRICADA = { largo: 8, tope: 12, lejos: 110, frena: .4 };
 /**
  * Ocupar y apuntar (nucleo/ocupa.js). si: 0, el mapa no trae lugares · art: por cuánto pega la Artillería a lo que tiene gente adentro · sale: con qué parte de su vida, como mucho, sale el que estaba adentro cuando lo rompen · cubre: lo que tapa la trinchera, de cualquier lado
- * gira: segundos que tarda una defensa con arco en mirar para otro lado, y no tira · puerta: a cuántos metros de la pared ya entra
+ * gira: segundos que tarda una defensa con arco en mirar para otro lado, y no tira · puerta: a cuántos metros de la pared ya entra · achica: la computadora, cuántas veces su parte puede quedar adentro antes de llamar a alguno
  */
-export const OCUPA = { si: 1, art: 1.5, sale: .5, cubre: .3, gira: 4, puerta: 3.2 };
+export const OCUPA = { si: 1, art: 1.5, sale: .5, cubre: .3, gira: 4, puerta: 3.2, achica: 1.4 };
 /** Cómo se gana: el que se queda sin ningún Centro pierde; y desde esta hora, el que tiene los cinco pueblos tantos segundos seguidos gana. */
 export const DOMINIO = { desde: 960, aguante: 300 };
 export const FUGA = 170;                        // segundos para que lo traído llegue al borde
