@@ -1,13 +1,13 @@
 /**
  * Los campos en que se juega, con palabras: el nombre, cómo se lo nombra en medio de una frase y qué es, en un renglón. Sin DOM.
  * Cuáles hay lo dice nucleo/mapas.js; acá va lo que lee la persona en el inicio, en la lista de partidas y en el final. Uno nuevo sin renglón acá sale igual, con su nombre solo.
- * El Estrecho dice la verdad de hoy: todavía no hay barcos. El día que los haya, se cambia su `que` y nada más.
+ * El renglón del Estrecho dice lo que hay hoy: pesca y cruce. Cuando haya barcos de guerra, se cambia su `que` y nada más.
  */
 import { MAPAS, claveDe } from '../nucleo/mapas.js';
 
 const DICE = {
   estepa: { el: 'la Estepa', f: 1, que: 'Tierra firme: a los cinco pueblos se llega a pie.' },
-  estrecho: { el: 'el Estrecho', f: 0, que: 'Costa y mar, todavía sin barcos: al faro, por ahora, sólo llegan las Naves.' },
+  estrecho: { el: 'el Estrecho', f: 0, que: 'Costa y mar. Con un Astillero se pesca y la tropa cruza al faro, en una isla.' },
 };
 /** clave → { k, n: «El Estrecho», el: «el Estrecho», f: 1 si es «la», que } */
 export const LUGAR = Object.fromEntries(Object.keys(MAPAS).map((k) => [k, { k, n: MAPAS[k].n, el: MAPAS[k].n, f: 0, que: '', ...DICE[k] }]));

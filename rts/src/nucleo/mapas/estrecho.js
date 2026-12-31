@@ -8,7 +8,7 @@ import * as Cuentas from '../cuentas.js';
  *
  * El mar entra por todo el norte (z negativa): una caleta frente a cada base, una punta con barrancas que sale entre la caleta y el medio, y al medio una bahía
  * que baja hasta Las ruinas. En el mar, la isla del faro, con su pueblo; un banco largo que cierra cada caleta y cuatro peñones. El sur es tierra entera: por ahí
- * se camina de Centro a Centro, y cuatro de los cinco pueblos se toman a pie. Al del faro, por ahora, sólo llegan las Naves.
+ * se camina de Centro a Centro, y cuatro de los cinco pueblos se toman a pie. Al del faro se cruza con un Astillero, o se va con Naves.
  *
  * Está hecho de una sola mitad y su reflejo (x, -x): orilla, alturas, montes, piedras y paso son iguales celda por celda. Cambian los edificios, el tono y el tamaño de cada árbol.
  *
@@ -204,21 +204,21 @@ export function estrecho(semilla = 1) {
 
   /* ------------------------------------------------------------------- paso */
 
-  const n = (MEDIO * 2) / CELDA, paso = new Uint8Array(n * n), hondo = new Uint8Array(n * n), centro = (i) => -MEDIO + (i + 0.5) * CELDA, celdaDe = (v) => Math.min(n - 1, Math.max(0, Math.floor((v + MEDIO) / CELDA)));
+  const n = (MEDIO * 2) / CELDA, paso = new Uint8Array(n * n), hondo = new Uint8Array(n * n), flota = new Uint8Array(n * n), centro = (i) => -MEDIO + (i + 0.5) * CELDA, celdaDe = (v) => Math.min(n - 1, Math.max(0, Math.floor((v + MEDIO) / CELDA)));
   const recorre = (x0, x1, z0, z1, fn) => { for (let j = celdaDe(z0); j <= celdaDe(z1); j++) for (let i = celdaDe(x0); i <= celdaDe(x1); i++) fn(j * n + i, centro(i), centro(j)); }, cierra = (x0, x1, z0, z1, fn, v) => recorre(x0, x1, z0, z1, (k, x, z) => { if (paso[k] < v && fn(x, z)) paso[k] = v; });
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = centro(i), z = centro(j), s = orilla(x, z), k = j * n + i; if (s > 0) { paso[k] = 2; hondo[k] = s > CALADO[1] ? 3 : s > CALADO[0] ? 2 : 1; continue; }
+    const x = centro(i), z = centro(j), s = orilla(x, z), k = j * n + i; if (s > 0) { paso[k] = 2; flota[k] = 1; hondo[k] = s > CALADO[1] ? 3 : s > CALADO[0] ? 2 : 1; continue; }
     let t = pendiente(x, z); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) t = Math.max(t, pendiente(x + a, z + b, 0.9)); paso[k] = t > TAN_PIE ? 2 : t > TAN_AUTO ? 1 : 0;
   }
   for (let j = 0; j < n; j++) { const z = centro(j); if (z >= 186 && Math.abs(z - NIVEL) >= 19) for (let i = celdaDe(-9); i <= celdaDe(9); i++) if (Math.abs(centro(i)) < 4.6) paso[j * n + i] = Math.max(1, paso[j * n + i]); }
   for (const m of montes) { const r = Math.max(m.a, m.b) * 1.5, X = m.x * m.lado; cierra(X - r, X + r, m.z - r, m.z + r, (x, z) => dentro(m, x, z) < 0.98 && aCamino(x, z) > 2.2 && !enPaso(x, z) && !solo(x, z, 4.6), 1); }
-  for (const r of rocas) if (r.esc >= 1.1) { const d = r.esc * 1.05 + 0.7; recorre(r.x - d, r.x + d, r.z - d, r.z + d, (k, x, z) => { if (Cuentas.hypot(x - r.x, z - r.z) < d) { paso[k] = 2; if (hondo[k]) hondo[k] = 1; } }); }
+  for (const r of rocas) if (r.esc >= 1.1) { const d = r.esc * 1.05 + 0.7; recorre(r.x - d, r.x + d, r.z - d, r.z + d, (k, x, z) => { if (Cuentas.hypot(x - r.x, z - r.z) < d) { paso[k] = 2; flota[k] = 0; if (hondo[k]) hondo[k] = 1; } }); }
   for (const r of rollos) cierra(r.x - 1, r.x + 1, r.z - 1, r.z + 1, (x, z) => Cuentas.hypot(x - r.x, z - r.z) < 1.9, 2);
   for (const c of campos) if (c.clase !== 'trigal') cierra(c.x - c.r, c.x + c.r, c.z - c.r, c.z + c.r, (x, z) => Cuentas.hypot(x - c.x, z - c.z) < c.r, 1);
-  for (const c of casas) { const d = Cuentas.hypot(c.ancho, c.largo) / 2 + 3; if (c.tipo !== 'boya') recorre(c.x - d, c.x + d, c.z - d, c.z + d, (k, x, z) => { const q = aRecto(c, x, z); if (q < 1.3) paso[k] = 2; if (q < 3 && hondo[k]) hondo[k] = 1; }); }
+  for (const c of casas) { const d = Cuentas.hypot(c.ancho, c.largo) / 2 + 3; if (c.tipo !== 'boya') recorre(c.x - d, c.x + d, c.z - d, c.z + d, (k, x, z) => { const q = aRecto(c, x, z); if (q < 1.3) { paso[k] = 2; flota[k] = 0; } if (q < 3 && hondo[k]) hondo[k] = 1; }); }
   for (const I of ISLAS) if (I.alta) for (const s of [-1, 1]) cierra(s * I.x - I.a - 6, s * I.x + I.a + 6, I.z - I.a - 6, I.z + I.a + 6, () => true, 2);   // a los peñones no se sube
   // espejo justo: si un lado quedó cerrado, el otro también
-  for (let j = 0; j < n; j++) for (let i = 0; i < n / 2; i++) { const a = j * n + i, b = j * n + n - 1 - i; paso[a] = paso[b] = Math.max(paso[a], paso[b]); hondo[a] = hondo[b] = Math.min(hondo[a], hondo[b]); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n / 2; i++) { const a = j * n + i, b = j * n + n - 1 - i; paso[a] = paso[b] = Math.max(paso[a], paso[b]); hondo[a] = hondo[b] = Math.min(hondo[a], hondo[b]); flota[a] = flota[b] = Math.min(flota[a], flota[b]); }
 
   // nada aislado: lo que no se alcanza desde la base, ni desde el medio de su isla, se cierra. En el agua, lo que no se une con el fondeadero
   const fondeaderos = [{ x: -270, z: -205 }, { x: 270, z: -205 }];
@@ -238,8 +238,9 @@ export function estrecho(semilla = 1) {
      * El agua. Sin esto, un mapa es seco y nada de lo del mar corre.
      *   nivel      altura de la superficie · `orilla(x, z)`: metros hasta la orilla, más que cero en el agua · `fondo(x, z)`: el suelo de verdad
      *   hondo      por celda: 0 seco · 1 agua donde no entra un barco (la orilla, las piedras, el muelle) · 2 entran los chicos · 3 entran todos
+     *   flota      por celda: 1 donde la tropa que sabe cruzar va a flote (toda el agua, menos las piedras, el muelle y los barcos hundidos) · cruce: cuánto más caro que la tierra es ese paso (acá 4: también se llega caminando)
      *   campos     lo que se junta en el mar · fondeaderos: dónde arranca la flota de cada bando
      */
-    agua: { nivel: MAR, orilla, fondo, hondo, fondeaderos, campos: DE_MAR.flatMap(([x, z, k, q, r, clase]) => [-1, 1].map((s) => ({ x: s * x, z, k, q, r, clase, sitio: 'mar' }))) },
+    agua: { nivel: MAR, orilla, fondo, hondo, flota, cruce: 4, fondeaderos, campos: DE_MAR.flatMap(([x, z, k, q, r, clase]) => [-1, 1].map((s) => ({ x: s * x, z, k, q, r, clase, sitio: 'mar' }))) },
   };
 }

@@ -1,0 +1,5 @@
+/** Qué compra la computadora, en orden: node ordenes.mjs [--semilla 1] [--hasta 420] [--a COMUN] [--b COMUN+mar=0] [--mapa estrecho] [--siempre] */
+import { juega } from '../../../../tools/cruces.mjs';
+const A = process.argv.slice(2), dato = (k, si) => { const i = A.indexOf(k); return i < 0 ? si : A[i + 1]; }, mm = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, hasta = +dato('--hasta', 420);
+let puesto = false; const mira = (P) => { if (puesto) return; puesto = true; const o = P.orden; P.orden = (b, q) => { const si = o.call(P, b, q); if (si && b === 0 && (q.q === 'construir' || q.q === 'producir' || q.q === 'trueque')) console.log(`${mm(P.t).padStart(5)}  ${q.q} ${q.tipo ?? q.k ?? `${q.de}>${q.a}`}   caja ${['c', 'h', 'l'].map((k) => Math.round(P.eco[0].r[k])).join('/')}`); return si; }; };
+await juega([dato('--a', 'COMUN'), dato('--b', 'COMUN+mar=0')], { semilla: +dato('--semilla', 1), mapa: dato('--mapa', 'estrecho'), siempre: A.includes('--siempre'), tope: hasta, mira });

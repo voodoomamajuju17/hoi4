@@ -2,9 +2,10 @@
  * Por qué no se puede, dicho con palabras. El núcleo contesta con una clave corta (`P.puede`, `P.cabe`, `P.no`); acá se vuelve una frase que dice qué hacer.
  * Sin DOM: se prueba en node.
  */
-import { CRECE, DEFENSAS, DOMINIO, TRUEQUE, JUNTA, REFUGIO, OBRA, BARRICADA, F } from '../nucleo/datos.js';
+import { CRECE, DEFENSAS, DOMINIO, TRUEQUE, JUNTA, REFUGIO, OBRA, BARRICADA, F, MAR, REC } from '../nucleo/datos.js';
 import { alBorde } from '../nucleo/edificios.js';
 import { provecho, calma, arregla } from '../nucleo/obreros.js';
+import { muelle, PESCA } from '../nucleo/agua/pesca.js';
 import { TREGUA } from '../nucleo/propio/reglas.js';
 import { FACCIONES } from '../facciones/index.js';
 import { di } from './dedos.js';
@@ -12,7 +13,7 @@ import { FLOJO, voltean, FICHA, fichaDe, cosaDe, RECURSO, deQue, num, lista, mms
 
 const RES = ['c', 'h', 'l'];
 /** Las respuestas que hablan del lugar y no de la orden: un botón apagado no las mira, el fantasma sí. */
-const LUGAR = new Set(['lejos', 'terreno', 'agua', 'isla', 'ocupado', 'campo', 'tapa', 'tope', 'sincampo', 'aparte', 'sindescarga', 'sucasa']);
+const LUGAR = new Set(['lejos', 'terreno', 'agua', 'isla', 'orilla', 'ocupado', 'campo', 'tapa', 'tope', 'sincampo', 'aparte', 'sindescarga', 'sucasa']);
 
 /** Lo que falta para pagar `$`: [['l', 40], ...], de lo que más falta a lo que menos. */
 export const faltan = (r, $) => RES.map((k) => [k, Math.ceil(($[k] ?? 0) - r[k] - 1e-6)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
@@ -30,7 +31,7 @@ const DONDE = { c: 'a la comida', h: 'a los fierros', l: 'al litio' };
 /** Lo que va a entrar por minuto con los que están juntando ahora y los pueblos que se tienen. No es `eco.entra`, que cuenta el minuto que pasó: al que recién mandó más obreros, ésta ya se lo muestra. */
 export function ritmo(P, b, k) {
   let s = 0; const a_ = P.ley?.[b]?.caja, va = (q) => a_?.[q]?.[0] ?? q, sale = P.conLey ? FACCIONES[P.bandos[b].fac]?.propio?.caja?.sale?.(P, b) ?? 0 : 0;   // con las reglas de cada una, en qué caja cae lo que se junta, y lo que se le va por minuto
-  for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a], c = P.oficio[i] === 1 ? P.campos[P.campoDe_[i]] : null; if (c && va(c.k) === k) s += rinde(P, b, c); }
+  for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a], c = P.oficio[i] === 1 ? P.campos[P.campoDe_[i]] : null; if (c && va(c.k) === k) s += rinde(P, b, c); else if (P.oficio[i] === PESCA) { const m = P.mares[P.marDe[i]]; if (m && va(m.k) === k) s += pesca(P, b, m); } }
   P.pueblos.forEach((i, n) => { if (P.bando[i] === b && va(P.mapa.pueblos[n]?.da) === k) s += P.ley?.[b]?.da ?? PUEBLO.da; }); return s * 60 - sale;
 }
 /** Cuándo va a alcanzar, a como viene entrando: juntar es lento, y sin esto no se sabe si conviene esperar o poner más obreros. Lo que nadie junta se dice; lo que va para muy largo, también. */
@@ -44,6 +45,8 @@ export const etapaDe = (k, eco) => { const et = UNI[k]?.et ?? EDI[k]?.et ?? MEJO
 
 /** Los que no entraron en el campo al que se los mandó: siguen con lo suyo, y si nadie lo dice parece que la orden se perdió. */
 export const sobraron = (van, quedan) => `${van === 1 ? 'Entró uno' : `Entraron ${van}`}: ${quedan === 1 ? 'el otro no tiene' : `los otros ${quedan} no tienen`} lugar ahí`;
+/** Los que no hacen nada, obreros y pesqueros: «2 obreros y un pesquero sin trabajo». '' si no hay ninguno. */
+export const ociosos = (obr, bot) => (obr || bot ? `${lista([obr && (bot ? plu(obr, 'obrero', 'obreros') : ''), bot && (bot === 1 ? 'un pesquero' : `${bot} pesqueros`)].filter(Boolean)) || plu(obr, 'obrero', 'obreros')} sin trabajo` : '');
 /** Obreros parados, y si es porque no hay campo libre, la salida (`masCampo`). */
 export const parados = (n, salida = '') => plu(n, 'obrero sin trabajo', 'obreros sin trabajo') + (salida && `. ${salida}`);
 
@@ -60,7 +63,8 @@ export const suNo = (fac, no, { en, datos, eco } = {}, corto = false) => { const
 const uno = (k) => (POR[k] && !POR[k].f ? 'uno solo' : 'una sola');
 /** Una clave del núcleo, en palabras. `d`: { q, k, falta, eco, salida, espera }, lo que se sepa: qué orden era, de qué cosa, cuánto faltaba, si el campo está lleno o no hay dónde descargar, qué hacer (`masCampo`, `paraJuntar`) y, si ya estaba encargado, por qué no arrancó (`espera`). Con las reglas de cada facción, además, `fac`, en cuántos segundos se va a poder (`en`), lo que la ley le suma a la frase (`datos`) y desde qué etapa (`et`). */
 export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, et } = {}) {
-  const suya = fac && suNo(fac, no, { en, datos, eco }); if (suya) return suya; if (no === 'isla') return 'Queda del otro lado del agua: tus obreros no llegan';
+  const suya = fac && suNo(fac, no, { en, datos, eco }); if (suya) return suya; if (no === 'isla') return `Queda del otro lado del agua: tus obreros no llegan. Con un ${EDI.astillero.n} cruzan solos`;
+  if (q === 'pescar') return no === 'sinmuelle' ? `No hay dónde descargar la pesca: hace falta un ${EDI.astillero.n} tuyo, o el faro` : no === 'ocupado' ? 'No hay dónde pescar: lo que queda está completo o no tiene dónde descargar' : 'Ahí no queda nada para pescar';
   if (q === 'juntar') return no === 'lejos' ? salida || `No hay dónde descargar cerca: levantá un ${EDI.deposito.n} al lado` : no === 'ocupado' ? `Ese campo está completo${salida ? '. ' + salida : ''}` : 'Ahí no queda nada para juntar';
   if (q === 'ayudar') return no === 'h' ? `${sinPlata(fac, 'h')} para reparar` : 'Ya está entero'; if (q === 'demoler' && no === 'unico') return `Es tu único ${EDI.centro.n}`; if ((q === 'campana' || q === 'trueque') && no === 'nada') return `Hace falta un ${EDI.centro.n}`;
   switch (no) {
@@ -78,6 +82,8 @@ export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, e
     case 'aparte': return `Muy cerca de otro ${EDI.deposito.n} tuyo: dejá ${JUNTA.aparte} m entre los dos`;
     case 'terreno': return 'Ahí el suelo no da: buscá una parte más pareja';
     case 'agua': return 'Ahí hay agua: va en tierra firme';
+    case 'orilla': return `El ${EDI.astillero.n} va en la orilla: en tierra firme, con un costado pegado al agua donde entre un barco`;
+    case 'topemar': return `Ya tenés ${letras(UNI[k]?.tope ?? UNI.pesq.tope)} ${(POR[k] ?? POR.pesq).pl.toLowerCase()}: más no van`;
     case 'ocupado': return k === 'barricada' ? 'Ahí ya hay algo: correla un poco' : 'Está ocupado: dejá una calle libre alrededor';
     case 'vallas': return `Ya tenés ${BARRICADA.tope} tramos: más no van`;
     case 'sucasa': return `Muy cerca de su base: van a más de ${BARRICADA.lejos} m`;
@@ -101,7 +107,7 @@ export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, e
 export function traba(P, b, o) {
   const eco = P.eco[b], k = o.q === 'construir' ? o.tipo : o.q === 'barricada' ? 'barricada' : o.q === 'mejorar' ? 'aer' : o.k; let no = P.puede(b, o); const en_ = P.noEn, d_ = { en: en_, datos: P.noDatos, eco }, fac = P.conLey ? P.bandos[b].fac : undefined, et = P.conLey ? P.ley[b].cosa(P, b, k)?.et ?? 0 : etapaDe(k, eco); if (LUGAR.has(no) && o.x == null) no = ''; if (no && fac && suNo(fac, no, d_)) return { clave: no, corto: suNo(fac, no, d_, true) ?? suNo(fac, no, d_), largo: suNo(fac, no, d_), falta: {} };
   const v = no === 'maximo' ? [] : faltan(eco.r, P.cuesta(b, k, o.edif >= 0 ? { e: o.edif } : undefined)), falta = Object.fromEntries(v), arma = (clave, corto, largo = corto) => ({ clave, corto, largo, falta }), en = no === 'ya' && espera(P, b, k);
-  if (no === 'maximo' || no === 'ya' || no === 'unico' || no === 'cola') return arma(no, no === 'ya' ? (en ? 'Pagado, en la cola' : 'Ya está en marcha') : no === 'unico' ? `Hay ${uno(k)}` : no === 'maximo' && k === 'centro' ? `Ya tenés ${letras(CENTROS.tope)}` : frasea(no, { k }), frasea(no, { k, espera: en }));
+  if (no === 'maximo' || no === 'ya' || no === 'unico' || no === 'cola' || no === 'topemar') return arma(no, no === 'ya' ? (en ? 'Pagado, en la cola' : 'Ya está en marcha') : no === 'unico' ? `Hay ${uno(k)}` : no === 'topemar' ? `Ya son ${letras(UNI[k].tope)}` : no === 'maximo' && k === 'centro' ? `Ya tenés ${letras(CENTROS.tope)}` : frasea(no, { k }), frasea(no, { k, espera: en }));
   if (et > eco.et || no === 'etapa') return arma('etapa', frasea('etapa', { k, eco, et }), frasea('etapa', { k, eco, et }) + `. Se pasa en el ${EDI.centro.n}.`);
   if (v.length) { const c = cuando(P, b, v); return arma('plata', plata(v.slice(0, 1), fac), plata(v, fac) + (trueca(v, eco.r) || (c && `. ${c}`))); } return no ? arma(no, no === 'cupo' && eco.cupo < eco.techo ? (entraJusto(k, eco) ? `Falta lugar: ocupa ${UNI[k].pob}` : `Falta una ${EDI.vivienda.n}`) : no === 'cupo' ? `Tope: ${eco.techo} lugares` : frasea(no, { k, eco, en: en_ }), frasea(no, { k, eco, en: en_ })) : null;
 }
@@ -117,6 +123,9 @@ export function faltaLugar(P, b) {
 export const CAMPO = {
   trigal: { n: 'Trigal', en: 'el trigal', del: 'del trigal', agoto: 'Se agotó el trigal', queda: 'Al trigal le quedan' }, fierros: { n: 'Fierros', en: 'los fierros', del: 'de los fierros', agoto: 'Se agotaron los fierros', queda: 'A los fierros les quedan' },
   veta: { n: 'Veta de litio', en: 'la veta', del: 'de la veta', agoto: 'Se agotó la veta', queda: 'A la veta le quedan' }, ruinas: { n: 'Ruinas', en: 'las ruinas', del: 'de las ruinas', agoto: 'Se agotaron las ruinas', queda: 'A las ruinas les quedan' },
+  // los del mar (`P.mares`): los trabajan los pesqueros
+  cardumen: { n: 'Cardumen', en: 'el cardumen', del: 'del cardumen', agoto: 'Se agotó el cardumen', queda: 'Al cardumen le quedan' }, pecio: { n: 'Pecio', en: 'el pecio', del: 'del pecio', agoto: 'Se agotó el pecio', queda: 'Al pecio le quedan' },
+  naufragio: { n: 'Naufragio', en: 'el naufragio', del: 'del naufragio', agoto: 'Se agotó el naufragio', queda: 'Al naufragio le quedan' }, salmuera: { n: 'Salmuera', f: 1, en: 'la salmuera', del: 'de la salmuera', agoto: 'Se agotó la salmuera', queda: 'A la salmuera le quedan' },
 };
 /** La Huerta de ese bando, o lo que tenga en su lugar: cómo se llama, qué recurso da, cuánto vale empezarla de nuevo y cómo se dice (`cosas.huerta.otra`, si no es sembrar). */
 const OTRA = ['sembrar', 'siembra', 'sembrando', 'sembró', 'seca'], HUERTA = TIPOS.indexOf('huerta');
@@ -138,6 +147,19 @@ const camina = (P, c, e) => Math.max(0, alBorde(P, e, c.x, c.z) - c.r * 0.78);
 const porObrero = (P, b, c, d) => (JUNTA.carga * provecho(P, b)) / (JUNTA.carga / (JUNTA.ritmo * c.rinde) + (2 * d) / UNI.obr.v + 1);
 /** Lo que junta por segundo un obrero en ese campo, descargando donde descarga hoy. */
 const rinde = (P, b, c) => (c.baja[b] >= 0 ? porObrero(P, b, c, camina(P, c, c.baja[b])) : 0);
+/* lo mismo en el mar: el Pesquero llena la carga, va hasta donde descarga (un Astillero suyo o el faro) y vuelve */
+/** Segundos de maniobra por viaje, a ojo sobre lo que midió el núcleo: en la caleta da 23 a 25 por minuto (plan/AGUA.md, parte 4), y con 6 la cuenta da 24. */
+const MANIOBRA = 6;
+/** Lo que trae por segundo un Pesquero de `b` en ese campo de mar, descargando en lo que hoy le queda más cerca; 0 si no tiene dónde. `e`: descargando en ese edificio, sea de quien sea (para decir cuánto rendiría un faro que todavía no es de uno). */
+export function pesca(P, b, c, e = muelle(P, b, c.x, c.z)) { return e < 0 ? 0 : MAR.carga / (MAR.carga / MAR.ritmo + (2 * Math.max(0, alBorde(P, e, c.x, c.z) - c.r)) / UNI.pesq.v + MANIOBRA); }
+/** Segundos que le quedan a un campo de mar con los pesqueros que tiene, o Infinity si nadie lo trabaja. */
+export const duraMar = (P, b, c) => { const r = c.g * pesca(P, b, c); return r > 0 ? c.q / r : Infinity; };
+/** En qué anda un Pesquero, dicho. */
+export function haceBote(P, i) {
+  const o = P.oficio[i], n = Math.floor(P.carga[i]), c = P.mares[P.marDe[i]], que = RECURSO[REC[P.cargaDe[i]]]; if (o === 7) return 'Guardado en el ' + EDI.astillero.n;
+  if (o === PESCA) return P.susto[i] > P.t ? (muelle(P, P.bando[i], P.x[i], P.z[i], true) >= 0 ? `Vuelve al ${EDI.astillero.n}: lo corren` : 'Se aleja: lo corren') : P.fase[i] === 2 ? `Lleva ${n} de ${que}` : P.fase[i] === 1 ? `Pesca en ${CAMPO[c?.clase]?.en ?? 'el mar'}${n ? `: lleva ${n} de ${MAR.carga}` : ''}` : `Va a ${CAMPO[c?.clase]?.en ?? 'pescar'}`.replace(' a el ', ' al ');
+  return P.ord[i] ? 'En camino' : n ? `Sin trabajo, con ${n} de ${que} encima` : 'Sin trabajo';
+}
 /** Segundos que le quedan a un campo con los que tiene hoy, o Infinity si nadie lo trabaja. */
 export const dura = (P, b, c) => (c.g > 0 && c.baja[b] >= 0 && !c.seca ? c.q / (c.g * rinde(P, b, c)) : Infinity);
 /** «unos 3 minutos», «menos de un minuto» */
@@ -241,8 +263,8 @@ export const textoDominio = (d) => (d.antes ? (d.de === 0 ? `Tenés los ${letras
 export const deADos = (P, b, id) => { const d = (q) => Math.hypot(P.x[id] - P.mapa.bases[q].x, P.z[id] - P.mapa.bases[q].z); return d(1 - b) < 1.5 * d(b); };
 /** Cuánto falta para que se puedan tomar los vacíos: «en 1:45», o '' si ya se puede. */
 export const abrenEn = (P) => (P.t < PUEBLO.abre ? `en ${mmss(Math.ceil(PUEBLO.abre - P.t))}` : '');
-/** Cómo se queda con un pueblo. Vacío, con uno solo alcanza, pero recién cuando se abren: antes, pararse al lado no sirve de nada (`t`: la hora). `dos`: es de los que el otro también quiere (`deADos`). `isla`: quedó del otro lado del agua, y ahí sólo llega lo que vuela, para tomarlo o para tirarle. Ajeno, hay que tirarle con algo que le haga mella: ocho fusileros solos se mueren antes de rendirlo. */
-export const comoSeToma = (bando, t = Infinity, dos = false, isla = false) => (isla ? `Del otro lado del agua: a pie no se llega. ${bando !== 2 ? `Tirale con ${POR.nav.pl} hasta que se rinda` : `${t < PUEBLO.abre ? `Se abre ${abrenEn({ t })}, y ahí s` : 'S'}e toma con una ${POR.nav.n} parada al lado ${PUEBLO.toma}\u00a0s, sin enemigos cerca`}` : bando === 2 ? `${t < PUEBLO.abre ? `Se abre ${abrenEn({ t })}. Ahí se toma` : 'Se toma'} con uno${dos ? '' : ' solo'} de tu tropa parado al lado ${PUEBLO.toma}\u00a0s, sin enemigos cerca${dos ? '. Andá de a dos: el otro también lo quiere' : ''}` : `Tirale${RINDEN.length ? ` con ${con(RINDEN).join(' o ')}` : ''} hasta que se rinda${FLOJOS.length && RINDEN.length ? `. Los ${lista(con(FLOJOS))} casi no le hacen nada` : ''}`);
+/** Cómo se queda con un pueblo. Vacío, con uno solo alcanza, pero recién cuando se abren: antes, pararse al lado no sirve de nada (`t`: la hora). `dos`: es de los que el otro también quiere (`deADos`). `isla`: quedó del otro lado del agua: `true` si ese bando todavía no sabe cruzar (hace falta un Astillero; lo que vuela llega igual), 'cruza' si ya sabe. Ajeno, hay que tirarle con algo que le haga mella: ocho fusileros solos se mueren antes de rendirlo. */
+export const comoSeToma = (bando, t = Infinity, dos = false, isla = false) => (isla ? `Del otro lado del agua${isla === 'cruza' ? ': tu tropa cruza sola' : `: hacé un ${EDI.astillero.n} y tu tropa cruza sola`}. ${bando !== 2 ? comoSeToma(bando) : `${t < PUEBLO.abre ? `Se abre ${abrenEn({ t })}, y ahí s` : 'S'}e toma con uno de tu tropa parado al lado ${PUEBLO.toma}\u00a0s, sin enemigos cerca`}${isla === 'cruza' ? '' : `. Las ${POR.nav.pl} llegan volando`}` : bando === 2 ? `${t < PUEBLO.abre ? `Se abre ${abrenEn({ t })}. Ahí se toma` : 'Se toma'} con uno${dos ? '' : ' solo'} de tu tropa parado al lado ${PUEBLO.toma}\u00a0s, sin enemigos cerca${dos ? '. Andá de a dos: el otro también lo quiere' : ''}` : `Tirale${RINDEN.length ? ` con ${con(RINDEN).join(' o ')}` : ''} hasta que se rinda${FLOJOS.length && RINDEN.length ? `. Los ${lista(con(FLOJOS))} casi no le hacen nada` : ''}`);
 
 /* ---------- a quién se le puede tirar */
 /** De los que se mandan a atacar a `blanco`, a cuáles no les entra ni un tiro: { nada: sus tipos, todos: si no le pega ninguno }, o null si le pegan todos. Los obreros no cuentan. */

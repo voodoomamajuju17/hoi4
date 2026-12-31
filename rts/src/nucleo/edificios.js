@@ -2,17 +2,20 @@
  * Edificios: dónde entran, cimientos, obra terminada y derrumbe. Un edificio es una unidad más (mismo `id`, mismos arreglos), quieto y con sus celdas cerradas al paso.
  * `P.ocupa` dice, celda por celda, qué edificio hay encima (-1, ninguno): la Huerta no cierra el paso pero también ocupa.
  */
-import { F, T, TIPOS, EDI, LADO, CELDA, DEFENSAS, JUNTA } from './datos.js';
+import { F, T, TIPOS, EDI, LADO, CELDA, DEFENSAS, JUNTA, BARCO } from './datos.js';
 import { rehaceCampos, alTerminar, alCaer } from './obreros.js';
 import { alQuedarSin, poblacion } from './economia.js';
 import { enCirculo } from './propio/reglas.js';
 import { esIsla } from './agua/orilla.js';
 import { aLaValla, quita, despeja } from './cobijo.js';
+import { aprende } from './agua/cruce.js';
+import { alCaerMuelle } from './agua/pesca.js';
 import * as Cuentas from './cuentas.js';
 
 const DESNIVEL = 3.6;                        // metros entre la punta más alta y la más baja de lo que ocupa: con más, queda colgado
 const PUEBLO = T.pueblo;
-export const seConstruye = (tipo) => Object.hasOwn(EDI, tipo) && T[tipo] !== undefined && EDI[tipo].et < 9 && !F.linea[T[tipo]];
+/** `P`: en un mapa con agua también los del mar (el Astillero). */
+export const seConstruye = (tipo, P) => Object.hasOwn(EDI, tipo) && T[tipo] !== undefined && (EDI[tipo].et < 9 || (EDI[tipo].mar > 0 && !!P?.mapa.agua)) && !F.linea[T[tipo]];
 
 /** El punto acomodado a la grilla: los de lado par caen en un cruce de líneas; los de lado impar, en el medio de una celda. */
 export function ajusta(P, tipo, x, z) {
@@ -59,12 +62,12 @@ export function sirveDeposito(P, b, x, z) {
 export const seDescarga = (P, b, x, z) => P.edis[b].some((e) => F.baja[P.tipo[e]] && alBorde(P, e, x, z) < JUNTA.baja);
 /** `''` si va, o por qué no. No cambia nada: se puede preguntar en cada cuadro. Acá, la forma y lo que ya hay; a quién le toca y cerca de qué, lo dice la ley. `salvo`: un edificio que se hace de cuenta que no está. */
 export function cabe(P, b, tipo, x, z, salvo = -1) {
-  if (!Object.hasOwn(EDI, tipo) || !Number.isFinite(x) || !Number.isFinite(z)) return 'nada'; ({ x, z } = ajusta(P, tipo, x, z)); const L = P.ley[b]; if (P.conLey ? !L.cosa(P, b, tipo, { x, z }) : !seConstruye(tipo)) return 'nada';
+  if (!Object.hasOwn(EDI, tipo) || !Number.isFinite(x) || !Number.isFinite(z)) return 'nada'; ({ x, z } = ajusta(P, tipo, x, z)); const L = P.ley[b]; if (P.conLey ? !L.cosa(P, b, tipo, { x, z }) : !seConstruye(tipo, P)) return 'nada';
   if (P.conLey && enCirculo(P, b, x, z, tipo)) return 'circulo'; const va = L.donde(P, b, tipo, x, z, 0); if (va) return va;
   const C = celdas(P, tipo, x, z), A = C && celdas(P, tipo, x, z, 1), M = P.mapa; if (!A) return 'terreno';
   const h = (LADO[tipo] * CELDA) / 2;                                      // los campos antes que el suelo: los fierros cierran el paso, y al que construía encima le decía que buscara una parte más pareja
   for (const c of P.campos) if (c.q > 0 && c.huerta < 0) { const p = Math.max(0, Math.abs(c.x - x) - h), q = Math.max(0, Math.abs(c.z - z) - h); if (p * p + q * q < c.r * c.r) return 'campo'; }   // la Huerta es un edificio: ésa contesta «ocupado»
-  let y0 = Infinity, y1 = -Infinity; for (const k of C) { if (M.paso[k] !== 0) return M.agua?.hondo[k] ? 'agua' : 'terreno'; const y = M.alto(P.nav.cx(k), P.nav.cz(k)); if (y < y0) y0 = y; if (y > y1) y1 = y; } if (y1 - y0 > DESNIVEL) return 'terreno'; if (M.agua && esIsla(P, C)) return 'isla';   // del otro lado del agua: ver agua/orilla.js
+  let y0 = Infinity, y1 = -Infinity; for (const k of C) { if (M.paso[k] !== 0) return M.agua?.hondo[k] ? 'agua' : 'terreno'; const y = M.alto(P.nav.cx(k), P.nav.cz(k)); if (y < y0) y0 = y; if (y > y1) y1 = y; } if (y1 - y0 > DESNIVEL) return 'terreno'; if (M.agua && esIsla(P, C, b)) return 'isla';   // del otro lado del agua: ver agua/orilla.js
   for (const k of A) if (P.ocupa[k] >= 0 && P.ocupa[k] !== salvo) return 'ocupado';              // siempre queda una celda libre entre uno y otro
   for (let i = 0, o = 1 - b; i < P.cuantas[o]; i++) { const e = P.lista[o][i], r = F.radio[P.tipo[e]]; if (!P.fuera[e] && F.clase[P.tipo[e]] !== 2 && Math.abs(P.x[e] - x) < h + r && Math.abs(P.z[e] - z) < h + r) return 'ocupado'; }   // a la tropa propia se le pide que se corra; a la enemiga, no
   if (P.suelo) for (const k of C) if (P.suelo[k] & 1) return 'ocupado'; const no = L.donde(P, b, tipo, x, z, 1); if (no) return no; return !F.pisa[T[tipo]] && P.nav.tapa(C) ? 'tapa' : '';
@@ -75,14 +78,14 @@ export function funda(P, b, tipo, x, z, listo = true) {
   const t = T[tipo]; ({ x, z } = ajusta(P, tipo, x, z)); const C = celdas(P, tipo, x, z); if (!C) return -1; const i = P._nueva(b, t, x, z, 0); if (i < 0) return -1;
   P.fuera[i] = 1; P.celdas[i] = C; P.cola[i] = []; P.obra[i] = listo ? 1 : 0; P.hp[i] = P.hpMax[i] * (listo ? 1 : 0.1); P.alLado[i] = -1; P.toma[i] = 0; P.tomaDe[i] = 2; P.gente[i] = 0; P.golpeT[i] = -99; P.reune[i] = null; P.edis[b].push(i); P.torre[i] = P.ptorre[i] = P.x[i] < 0 ? Math.PI / 2 : -Math.PI / 2;
   if (EDI[tipo].def && t !== PUEBLO && b < 2) P.alLado[i] = cuentaDe(P, b, x, z) ?? -1;
-  if (P.vallas[0].length || P.vallas[1].length) despeja(P, x, z, F.radio[t]); for (const k of C) P.ocupa[k] = i; if (!F.pisa[t]) { P.nav.cambia(C, true); corre(P, i); } rehaceCampos(P);
+  if (P.vallas[0].length || P.vallas[1].length) despeja(P, x, z, F.radio[t]); for (const k of C) P.ocupa[k] = i; if (!F.pisa[t]) { P.nav.cambia(C, true); P.anf?.cambia(C, true); corre(P, i); } rehaceCampos(P);
   if (!listo) P.avisa({ q: 'cimientos', id: i, tipo, bando: b, x, z }); else termina(P, i, true); return i;
 }
 /** La gente propia que quedó adentro de los cimientos sale caminando, y a la que iba para ahí se le corre el lugar. */
 function corre(P, e) {
   const h = F.radio[P.tipo[e]], X = P.x[e], Z = P.z[e], adentro = (x, z, m) => Math.abs(x - X) < h + m && Math.abs(z - Z) < h + m;
   for (let i = 0; i < P.tope; i++) {
-    if (!P.vivo[i] || P.fuera[i]) continue; const c = F.clase[P.tipo[i]], r = c ? 2.2 : 0.8; if (c === 2) continue;
+    if (!P.vivo[i] || P.fuera[i]) continue; const c = F.clase[P.tipo[i]], r = c ? 2.2 : 0.8; if (c === 2 || F.red[P.tipo[i]] === BARCO) continue;   // lo que vuela y los barcos no están nunca donde va un edificio
     if (adentro(P.x[i], P.z[i], c ? 0.6 : 0.2)) { P.zafa[i] = e + 1; P.zafaT[i] = 6; }
     if (adentro(P.hx[i], P.hz[i], r)) { const p = afuera(P, e, P.hx[i], P.hz[i], c, r); P.hx[i] = p.x; P.hz[i] = p.z; }
     if (P.manda[i] && adentro(P.lx[i], P.lz[i], r)) { const p = afuera(P, e, P.lx[i], P.lz[i], c, r); P.lx[i] = p.x; P.lz[i] = p.z; P.sucio[i] = 1; }
@@ -92,14 +95,14 @@ function corre(P, e) {
 /** El lugar libre más cercano a un punto, afuera de un edificio y a `r` metros de su pared. */
 export function afuera(P, e, x, z, c, r) {
   const N = P.nav, R = F.radio[P.tipo[e]] + r, X = P.x[e], Z = P.z[e], cx = Math.max(X - R, Math.min(X + R, x)), cz = Math.max(Z - R, Math.min(Z + R, z)); let m = null, md = Infinity;
-  for (const [a, b] of [[X - R, cz], [X + R, cz], [cx, Z - R], [cx, Z + R], [X - R, Z - R], [X + R, Z - R], [X - R, Z + R], [X + R, Z + R]]) { const k = N.celdaDe(a, b), d = Cuentas.cuad(a - x) + Cuentas.cuad(b - z); if (d < md && N.zona[c][k] === N.mayor[c]) { md = d; m = { x: a, z: b }; } }
+  for (const [a, b] of [[X - R, cz], [X + R, cz], [cx, Z - R], [cx, Z + R], [X - R, Z - R], [X + R, Z - R], [X - R, Z + R], [X + R, Z + R]]) { const k = N.celdaDe(a, b), d = Cuentas.cuad(a - x) + Cuentas.cuad(b - z); if (d < md && P.pisa(c, k)) { md = d; m = { x: a, z: b }; } }
   if (m) return m; const k = N.cercana(c, x, z, N.mayor[c]); return k < 0 ? { x, z } : { x: N.cx(k), z: N.cz(k) };
 }
 /** Sin gente terminada no hay edificio: acá empieza a servir. */
 export function termina(P, e, callado = false) {
   const t = P.tipo[e], b = P.bando[e], tipo = TIPOS[t]; P.obra[e] = 1; if (t === PUEBLO) return; if (F.linea[t]) { P.avisa({ q: 'levantado', id: e, tipo, bando: b, x: P.x[e], z: P.z[e] }); alTerminar(P, e); return; } if (!callado) { P.hechasEdi(b, tipo); P.avisa({ q: 'levantado', id: e, tipo, bando: b, x: P.x[e], z: P.z[e] }); }
   const D = F.campo[t] ? P.ley[b].campo[tipo] : null; if (D) ponCampo(P, { x: P.x[e], z: P.z[e], k: D.k, q: D.siembra, max: D.siembra, seca: 0, gasta: [1, 1], lug: D.lug, r: F.radio[t], clase: D.clase ?? 'trigal', sitio: tipo, rinde: D.rinde, g: 0, de: b, baja: [-1, -1], huerta: e, mal: [0, 0], quien: [], lugar: [null, null], dicho: 0 });
-  if (F.campo[t] || F.baja[t]) rehaceCampos(P); if (F.casa[t] && !P.reune[e]) P.reune[e] = trigalDe(P, e); alTerminar(P, e); poblacion(P);
+  if (F.campo[t] || F.baja[t]) rehaceCampos(P); if (F.casa[t] && !P.reune[e]) P.reune[e] = trigalDe(P, e); if (F.muelle[t]) aprende(P, b); alTerminar(P, e); poblacion(P);   // el primer Astillero enseña a cruzar
 }
 /** El campo que deja un edificio. Con leyes se vuelve a usar el lugar de uno que ya se fue: con el monte la lista crecería sin parar. Nadie puede quedar apuntando a ese número. */
 function ponCampo(P, c) {
@@ -114,6 +117,6 @@ function trigalDe(P, e) {
 /** Se vino abajo (o lo desarmaron). Devuelve las celdas, larga a la gente y se lleva lo que tenía en la cola. */
 export function cae(P, e) {
   if (F.linea[P.tipo[e]]) { quita(P, e); alCaer(P, e); return; }
-  const t = P.tipo[e], b = P.bando[e], L = P.edis[b]; L.splice(L.indexOf(e), 1); for (const k of P.celdas[e]) if (P.ocupa[k] === e) P.ocupa[k] = -1; if (!F.pisa[t]) P.nav.cambia(P.celdas[e], false); P.celdas[e] = null;
-  alQuedarSin(P, e); for (const c of P.campos) if (c.huerta === e) { c.q = 0; c.huerta = -1; } alCaer(P, e); rehaceCampos(P); poblacion(P);
+  const t = P.tipo[e], b = P.bando[e], L = P.edis[b]; L.splice(L.indexOf(e), 1); for (const k of P.celdas[e]) if (P.ocupa[k] === e) P.ocupa[k] = -1; if (!F.pisa[t]) { P.nav.cambia(P.celdas[e], false); P.anf?.cambia(P.celdas[e], false); } P.celdas[e] = null;
+  alQuedarSin(P, e); for (const c of P.campos) if (c.huerta === e) { c.q = 0; c.huerta = -1; } if (F.muelle[t]) alCaerMuelle(P, e); alCaer(P, e); rehaceCampos(P); poblacion(P);
 }

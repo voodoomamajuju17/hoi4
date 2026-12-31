@@ -259,3 +259,6 @@ export const PLANOS = {
     for (const a of [0, 1, 2, 3]) p.en(lugar(0, 0, 0, { gy: (a * PI) / 2 }), (o) => { placas(o, [-1.86, 2.2], [1.86, 2.2], 0.9, 0.95, { n: 2 }); o.pone('hierro').caja(1.95, 0.1, 1.95, 2.4, 1.95, 2.4); o.pone('bronce').tronco([[1.95, 1.95], [2.4, 1.95], [2.4, 2.4], [1.95, 2.4]], [[1.9, -0.06], [2.05, -0.06], [2.25, 0.2]]); for (const x of [-0.95, 0.95]) o.pone('estandarte').cartel([x - 0.45, 0.2, 2.88], [x + 0.45, 0.2, 2.88], [x + 0.45, 1.5, 2.62], [x - 0.45, 1.5, 2.62], { doble: true }); }); arma('obus', [0, 1, 0], 1.2);
   },
 };
+
+/** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): templete: podio de travertino, cuatro columnas de mármol y el techo de tejas con su bronce. Medidas a ojo. */
+export const REMATE = (o) => { o.pone('travertino').caja(-1.65, 0, -1.65, 1.65, 0.7, 1.65, { bisel: 0.1 }); o.pone('basalto').caja(-0.95, 0.7, -0.95, 0.95, 3.5, 0.95); o.pone('marmol'); for (const sx of [-1, 1]) for (const sz of [-1, 1]) o.en(lugar(sx * 1.3, 0.7, sz * 1.3), (q) => q.cilindro(0.2, 0, 2.8, 7, { r1: 0.16 })); o.pone('travertino').caja(-1.6, 3.5, -1.6, 1.6, 3.85, 1.6, { sin: '' }); techo(o, -1.6, 1.6, -1.6, 1.6, 3.85, 1.05, { eje: 'z', capa: 'teja', timpano: 'travertino', alero: 0.2 }); o.pone('bronce').barra([0, 4.9, 1.7], [0, 5.9, 1.7], 0.08, 5, { r1: 0.02 }); };

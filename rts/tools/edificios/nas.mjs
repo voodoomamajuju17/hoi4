@@ -268,3 +268,6 @@ export const PROPIOS = {
 };
 /** Desde dónde se saca la foto de cada uno (tira.cjs). */
 export const FOTO = { templo: { giro: 0.5, alza: 0.52 } };
+
+/** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): tres andenes de sillar y el disco de oro. Medidas a ojo. */
+export const REMATE = (o) => { o.pone('sillar').tronco(poli(4, 2.3), [[0, 0], [1.4, 0.14]]).tronco(poli(4, 1.75), [[1.4, 0], [2.8, 0.12]]).tronco(poli(4, 1.2), [[2.8, 0], [4.1, 0.1]]); o.pone('oro').caja(-0.6, 4.1, -0.6, 0.6, 4.35, 0.6).barra([0, 4.35, 0], [0, 5.0, 0], 0.07, 4); o.pone('disco').cartel([-0.75, 4.95, 0], [0.75, 4.95, 0], [0.75, 6.45, 0], [-0.75, 6.45, 0], { doble: true }); o.fino(() => o.pone('nicho').cartel([-0.5, 0.05, 1.63], [0.5, 0.05, 1.63], [0.5, 1.3, 1.52], [-0.5, 1.3, 1.52])); };

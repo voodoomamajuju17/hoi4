@@ -4,16 +4,18 @@
  *   edificio  -> lo que fabrica, su cola y sus mejoras; en el Centro, además, el trueque
  *   tropa     -> como en el arenero: retrato y números, o una tarjeta por tipo
  *   lo ajeno  -> se mira y no se toca
+ *   donde hay agua: el Astillero (un edificio más, con sus pesqueros al costado), los pesqueros (qué pescan y cuánto llevan) y un campo de mar (qué da, cuánto queda, quién lo trabaja)
  * Se arma de nuevo sólo si cambió lo elegido; si no, cada botón se compara con lo que ya dice y se toca lo mínimo: un botón que se rehace entero pierde el clic que le están dando.
  */
 import { F } from '../nucleo/datos.js';
 import { cubre } from '../nucleo/cobijo.js';
 import { mudan } from '../nucleo/ordenes.js';
 import { icono, recurso, dibujo, trazo, gris } from './iconos.js';
-import { POR, BANDO, LUGARES, RECURSO, deQue, COLA, PUEBLO, TRUEQUE, UNI, EDI, ETAPAS, TIPOS, tipoDe, esMejora, cosaDe, fichaDe, nombre, propio, da, num, lista, plu, un, mmss, pc, JUNTA, TAPA } from './fichas.js';
+import { POR, BANDO, LUGARES, RECURSO, deQue, COLA, PUEBLO, TRUEQUE, UNI, EDI, ETAPAS, TIPOS, tipoDe, esMejora, esBarco, cosaDe, fichaDe, nombre, propio, da, num, lista, plu, un, mmss, pc, JUNTA, TAPA, MAR } from './fichas.js';
+import { muelle, marEn } from '../nucleo/agua/pesca.js';
 import { de as deEl } from '../facciones/index.js';
 import { sacaDe, obrasDe, teclaEn, comoToma, abreEn, dicePueblo, noUsa, suyo } from './ley.js';
-import { traba, espera, desarma, dura, minutos, enCalma, entero, suNo, suHuerta } from './razones.js';
+import { traba, espera, desarma, dura, minutos, enCalma, entero, suNo, suHuerta, CAMPO, haceBote, duraMar, pesca } from './razones.js';
 import { solas } from './consejos.js';
 import { di } from './dedos.js';
 import { lugarEdi, lugarPropio, bajadas } from './fotos.js';
@@ -48,8 +50,8 @@ export class Panel {
   /** Qué se muestra. El texto que devuelve cambia cuando hay que armar el panel de nuevo. */
   _que() {
     const s = this.hud.sel, P = this.P, e = s.edificio, base = P.modo === 'base'; if (e >= 0) return s.n > 1 ? ['edificios', e] : [P.obra[e] < 1 ? 'obra' : TIPOS[P.tipo[e]] === 'pueblo' ? 'pueblo' : 'edificio', e];
-    if (base && s.bando >= 0 && s.soloObreros) return ['obreros', [...s.ids][0]]; if (s.n > 1) return ['varios', -1]; const uno = s.n ? [...s.ids][0] : s.mira;
-    if (uno < 0) return ['nada', -1]; const t = P.tipo[uno]; return !F.edif[t] ? ['uno', uno] : [TIPOS[t] === 'pueblo' ? 'pueblo' : 'ajeno', uno];
+    if (base && s.bando >= 0 && s.soloObreros) return ['obreros', [...s.ids][0]]; if (base && s.n > 1 && s.soloBarcos && s.pesqueros().length === s.n) return ['botes', [...s.ids][0]]; if (s.n > 1) return ['varios', -1]; const uno = s.n ? [...s.ids][0] : s.mira;
+    if (uno < 0) return P.mares?.[s.mar] ? ['mar', -1] : ['nada', -1]; const t = P.tipo[uno]; return !F.edif[t] ? ['uno', uno] : [TIPOS[t] === 'pueblo' ? 'pueblo' : 'ajeno', uno];
   }
   pinta(todo) {
     const [que, id] = this._que(), P = this.P, s = this.hud.sel, fac = id >= 0 ? this.hud.fac[P.bando[id]] ?? '' : this.hud.fac[this.b], clave = `${que} ${id} ${id >= 0 ? P.bando[id] : ''} ${s.version} ${lugarEdi(fac, 'centro')}${P.conLey ? ` ${que === 'obreros' ? obrasDe(P, this.b) : que.startsWith('edificio') ? this._saca(id) : ''} ${id >= 0 ? this._apodo(id, fac) : ''} ${bajadas()}` : ''}`;   // si las fotos llegan con el panel abierto, se arma otra vez
@@ -72,8 +74,8 @@ export class Panel {
   /** Lo que explica el cartel de ayuda de un botón: el nombre entero, para qué sirve, por qué está apagado y cómo encargar varios. */
   ayuda(k) {
     const P = this.P, b = this.b, eco = P.eco[b], no = traba(P, b, this._orden(k)), d = da(k, eco, this.suyas, abreEn(P, b, eco.et + 1)), fac = this.hud.fac[b], ap = propio(fac, k), f = POR[k] && this._de(tipoDe(k), fac), obras = this.hud.sel.edificio < 0;
-    const cifras = f?.arma && k !== 'pueblo' ? `<p class="cifras"><span>Vida <b>${num(f.hp)}</b></span><span>Daño <b>${f.dmg}</b></span><span>Alcance <b>${f.ran} m</b></span>${UNI[k] ? `<span>Lugares <b>${f.pob}</b></span>` : ''}</p>` : '';
-    return `<h3>${nombre(k, eco, this.suyas)}${ap ? ` <em>${ap}</em>` : ''}</h3>${no ? `<p class="mal">${no.largo}</p>` : ''}<p>${k === 'etapa' ? d.mas : `${d.hace}. ${d.mas}`}</p>${cifras}${f?.gana ? `<p>Le gana a: ${f.gana}<br>Le teme a: ${f.pierde}</p>` : ''}<p class="tip">${k === 'barricada' ? 'Apretá y arrastrá: una línea de punta a punta. Cubre del lado de la flecha, y la misma tecla la da vuelta.' : obras ? 'Clic y elegís dónde. Con Mayús ponés varios seguidos.' : esMejora(k) || k === 'etapa' ? 'Se paga al encargar. Si cancelás, vuelve todo.' : `Mayús + clic encarga cinco. ${this.P.reune?.[this.hud.sel.edificio] ? '' : 'Clic derecho en el campo: a dónde va lo que sale.'}`}</p>`;
+    const cifras = f?.arma && k !== 'pueblo' ? `<p class="cifras"><span>Vida <b>${num(f.hp)}</b></span><span>Daño <b>${f.dmg}</b></span><span>Alcance <b>${f.ran} m</b></span>${UNI[k] ? `<span>Lugares <b>${f.pob}</b></span>` : ''}</p>` : esBarco(k) ? `<p class="cifras"><span>Vida <b>${num(f.hp)}</b></span><span>Velocidad <b>${String(f.v).replace('.', ',')}</b></span><span>Lugares <b>${f.pob}</b></span></p>` : '';
+    return `<h3>${nombre(k, eco, this.suyas)}${ap ? ` <em>${ap}</em>` : ''}</h3>${no ? `<p class="mal">${no.largo}</p>` : ''}<p>${k === 'etapa' ? d.mas : `${d.hace}. ${d.mas}`}</p>${cifras}${f?.gana ? `<p>Le gana a: ${f.gana}<br>Le teme a: ${f.pierde}</p>` : ''}<p class="tip">${k === 'barricada' ? 'Apretá y arrastrá: una línea de punta a punta. Cubre del lado de la flecha, y la misma tecla la da vuelta.' : obras ? 'Clic y elegís dónde. Con Mayús ponés varios seguidos.' : esMejora(k) || k === 'etapa' ? 'Se paga al encargar. Si cancelás, vuelve todo.' : esBarco(k) ? `Mayús + clic encarga varios. Clic derecho en un campo de mar: a dónde salen a pescar.` : `Mayús + clic encarga cinco. ${this.P.reune?.[this.hud.sel.edificio] ? '' : 'Clic derecho en el campo: a dónde va lo que sale.'}`}</p>`;
   }
 
   /* ---------- obreros */
@@ -88,12 +90,20 @@ export class Panel {
   _arma_edificio(id, fac) {
     const f = this._de(this.P.tipo[id], fac), saca = this._saca(id), centro = f.clave === 'centro';
     const cola = saca.length ? `<div class="cola">${Array.from({ length: COLA }, (_, n) => `<button type="button" class="lugar" data-n="${n}" aria-label="Lugar ${n + 1} de la cola"></button>`).join('')}<p class="espera"></p></div>` : '';
-    this.e.innerHTML = this._ficha(f, f.n, this._apodo(id, fac)) + (saca.length ? `<div class="hace">${cola}<div class="cartas">${this._botones(saca)}</div></div>` : `<div class="texto"><p class="hacia"></p>${f.clave === 'huerta' ? '<div class="vida queda"><i></i></div><p class="da"></p>' : ''}<p class="nota">${f.mas}</p></div>`) + (!centro ? '' : cambia(this.P, this.P.bando[id]) ? trueque(RES.filter((k) => !noUsa(this.P, this.b, k))) : '<p class="adentro"></p>');
+    this.e.innerHTML = this._ficha(f, f.n, this._apodo(id, fac)) + (saca.length ? `<div class="hace">${cola}<div class="cartas">${this._botones(saca)}</div></div>` : `<div class="texto"><p class="hacia"></p>${f.clave === 'huerta' ? '<div class="vida queda"><i></i></div><p class="da"></p>' : ''}<p class="nota">${f.mas}</p></div>`) + (F.muelle[this.P.tipo[id]] ? `<div class="delmar"><h3>${POR.pesq.pl}</h3><p class="cuantos"></p><p class="nota"></p></div>` : !centro ? '' : cambia(this.P, this.P.bando[id]) ? trueque(RES.filter((k) => !noUsa(this.P, this.b, k))) : '<p class="adentro"></p>');
   }
   _pone_edificio(id, fac) {
     const P = this.P, k = TIPOS[P.tipo[id]], f = this._de(P.tipo[id], fac), saca = this._saca(id).length, rep = arreglo(P, id); this._vida(id, rep || apagado(P, id) || (P.hp[id] < P.hpMax[id] - 0.5 && !saca ? 'Se repara con obreros' : k === 'deposito' ? `${P.gente?.[id] ? plu(P.gente[id], 'obrero adentro', 'obreros adentro') : `Tira a ${f.ran} m`}` : ''));
     if (saca) { this._cola(id, fac); this._pinta_cartas(fac); } else if (k === 'huerta') this._huerta(id); else pon(this.e.querySelector('.hacia'), 't', f.hace);
+    if (F.muelle[P.tipo[id]]) this._delMar(id);
     if (k === 'centro') { for (const b of this.e.querySelectorAll('.trueque button')) { const de = b.dataset.de, no = P.eco[this.b].r[de] < TRUEQUE.da; if (b._no !== no) { b._no = no; b.setAttribute('aria-disabled', String(no)); } } const g = P.gente?.[id] ?? 0; pon(this.e.querySelector('.adentro'), 't', P.eco[this.b].campana || g ? `${plu(g, 'obrero adentro', 'obreros adentro')}` : ''); }
+  }
+  /** Al costado del Astillero: cuántos pesqueros hay de los que se pueden tener, cuántos tiene guardados, a dónde salen a pescar y a quién está arreglando. */
+  _delMar(id) {
+    const P = this.P, b = P.bando[id], t = tipoDe('pesq'), r = P.reune?.[id], c = r ? P.mares[marEn(P, r.x, r.z)] : null, g = P.gente?.[id] ?? 0; let n = 0, rotos = 0;
+    for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (P.tipo[i] === t) n++; if (esBarco(TIPOS[P.tipo[i]]) && P.hp[i] < P.hpMax[i] - 0.5 && !P.fuera[i] && P.marcha[i] === 0 && P.alBorde(id, P.x[i], P.z[i]) <= MAR.cerca) rotos++; }
+    pon(this.e.querySelector('.cuantos'), 't', `${n} de ${UNI.pesq.tope}${g ? `, ${g === 1 ? 'uno guardado' : `${g} guardados`}` : ''}`);
+    pon(this.e.querySelector('.delmar .nota'), 't', `${c && c.q > 0 ? `Los que salen van a ${CAMPO[c.clase].en}`.replace(' a el ', ' al ') : 'Salen a pescar solos. Clic derecho en un campo de mar: elegirles cuál'}. ${rotos ? `Está arreglando ${rotos === 1 ? 'un barco' : `${rotos} barcos`}` : `Arregla al barco que se queda quieto a menos de ${MAR.cerca} m`}.`);
   }
   /** Una Huerta no es para siempre: cuánto le queda, para cuánto alcanza, y qué pasa cuando se acaba. Si está seca, qué falta para que vuelva. */
   _huerta(id) {
@@ -142,12 +152,13 @@ export class Panel {
 
   /* ---------- tropa */
   _arma_uno(id, fac) {
-    const P = this.P, f = this._de(P.tipo[id], fac), ap = this._apodo(id, fac), dice = f.arma && f.gana ? `Le gana a: ${f.gana}<br>Le teme a: ${f.pierde}` : f.mas;
+    const P = this.P, f = this._de(P.tipo[id], fac), ap = this._apodo(id, fac), dice = f.arma && f.gana ? `Le gana a: ${f.gana}<br>Le teme a: ${f.pierde}` : F.pesca[P.tipo[id]] ? ' ' : f.mas;   // del Pesquero, lo que está haciendo: lo pone `_pone_uno`
     this.e.innerHTML = `${this._figura(f.clave, fac)}<div class="ficha"><h2>${f.n}${ap ? ` <em>${ap}</em>` : ''}</h2><div class="vida"><i></i></div><p class="num"></p>${f.arma ? `<p class="cifras"><span>Daño <b>${f.dmg}</b></span><span>Alcance <b>${f.ran} m</b></span><span>Velocidad <b>${String(f.v).replace('.', ',')}</b></span></p>` : ''}${dice && `<p class="contra">${dice}</p>`}</div>${this._muda()}`;
   }
   _pone_uno(id) {
     const P = this.P; if (!P.vivo[id]) return; this._pone_muda(); const f = P.hp[id] / P.hpMax[id], c = cubre(P, id), g = ['', ', veterano', ', de élite'][P.galon[id]] ?? '', v = this.e.querySelector('.vida i');
-    const e = TIPOS[P.tipo[id]] === 'obr' ? haceObrero(P, id) : P.muda[id] > 0 ? `Se vuelve antiaéreo: ${seg(P.muda[id])}` : P.estado[id] === 2 ? 'Peleando' : P.estado[id] === 1 ? 'En marcha' : P.ord[id] === 4 ? 'De guardia' : 'Quieto', ap = apagado(P, id);
+    if (F.pesca[P.tipo[id]]) pon(this.e.querySelector('.contra'), 't', faena(P, id, P.bando[id] === this.hud.sel.bando));
+    const e = TIPOS[P.tipo[id]] === 'obr' ? haceObrero(P, id) : F.pesca[P.tipo[id]] ? haceBote(P, id) : P.muda[id] > 0 ? `Se vuelve antiaéreo: ${seg(P.muda[id])}` : P.estado[id] === 2 ? 'Peleando' : P.estado[id] === 1 ? 'En marcha' : P.ord[id] === 4 ? 'De guardia' : 'Quieto', ap = apagado(P, id);
     pon(v, 'width', (f * 100).toFixed(1) + '%'); pon(v, '--v', tono(f)); pon(this.e.querySelector('.num'), 't', `${num(Math.ceil(P.hp[id]))} de ${num(P.hpMax[id])} de vida · ${ap || e}${g}${c.k > 0 ? ` · A cubierto ${TAPA[c.que]}: ${pc(c.k)} menos` : ''}`);
   }
   _arma_varios(id, fac) {
@@ -162,6 +173,18 @@ export class Panel {
   }
   _pone_varios() {
     this._pone_muda(); const P = this.P, t = this.hud.sel.lista().filter((i) => cubre(P, i).k > 0).length; pon(this.e.querySelector('.tapados'), 't', t ? `${t} a cubierto` : ''); const m = this.hud.sel.porTipo(); for (const b of this.e.querySelectorAll('.tarjeta')) censo(b.querySelector('canvas'), P, m.get(+b.dataset.t) ?? []);
+  }
+  /* ---------- el mar: varios pesqueros, y un campo */
+  _arma_botes(id, fac) { this.e.innerHTML = `<p class="cab"><b></b><span></span></p><div class="cola">${this.hud.sel.lista().slice(0, 9).map((i) => `<button type="button" class="lugar" data-edif="${i}" data-globo="t:Quedarse sólo con este. La raya es lo que lleva cargado.">${this._figura('pesq', fac)}<u></u></button>`).join('')}</div>`; }
+  _pone_botes() { const P = this.P, v = this.hud.sel.lista(), c = this.e.querySelector('.cab'); pon(c.firstChild, 't', `${v.length} ${POR.pesq.pl.toLowerCase()}`); pon(c.lastChild, 't', deBotes(P, v)); for (const e of this.e.querySelectorAll('.lugar')) pon(e.querySelector('u'), 'width', ((P.carga[+e.dataset.edif] / MAR.carga) * 100).toFixed(0) + '%'); }
+  _arma_mar() { const c = this.P.mares[this.hud.sel.mar]; this.e.innerHTML = `<div class="info">${dibujo(c.clase)}<h2>${CAMPO[c.clase].n}</h2><div class="vida"><i></i></div><p class="num"></p></div><div class="texto"><p class="hacia"></p><p class="da"></p><p class="nota"></p></div>`; }
+  /** Un campo de mar: qué da y cuánto le queda; quién lo trabaja; cuánto entra y para cuánto alcanza; y cómo se manda a alguien. Al que mira una repetición no se le dice qué hacer. */
+  _pone_mar() {
+    const P = this.P, s = this.hud.sel, c = P.mares[s.mar], b = this.b, mira = s.bando < 0 || !!this.mira, $ = (q) => this.e.querySelector(q), mios = c.quien.filter((i) => i >= 0 && P.bando[i] === b).length, otros = c.g - mios, e = muelle(P, b, c.x, c.z), r = pesca(P, b, c) * 60, t = duraMar(P, b, c), n = Math.ceil(c.q), hay = s._las((i) => F.pesca[P.tipo[i]] === 1).length;
+    pon($('.vida i'), 'width', ((c.q / c.max) * 100).toFixed(1) + '%'); pon($('.vida i'), '--v', 'var(--lit)'); pon($('.num'), 'h', n > 0 ? `${recurso(c.k)}<b>${num(n)}</b> de ${num(c.max)} de ${RECURSO[c.k]}` : 'No queda nada');
+    pon($('.hacia'), 't', !c.g ? `Nadie pesca acá: entran ${c.lug} ${POR.pesq.pl.toLowerCase()}` : `${lista([mios && (mira ? `${mios} ${deEl(this.hud.fac[b])}` : plu(mios, 'tuyo', 'tuyos')), otros && `${otros} ${deEl(this.hud.fac[1 - b])}`].filter(Boolean))}, de ${c.lug} que entran`);
+    pon($('.da'), 'h', n <= 0 ? '' : e < 0 ? (mira ? '' : `<span class="mal">No tenés dónde descargar</span>`) : `${mios ? `Entran unos ${recurso(c.k)}<b>${num(r * mios)}</b> por minuto${t < Infinity ? `: alcanza para ${minutos(t)}` : ''}` : `Cada ${POR.pesq.n.toLowerCase()} trae unos ${recurso(c.k)}<b>${num(r)}</b> por minuto`}. Se descarga en ${F.muelle[P.tipo[e]] ? `el ${EDI.astillero.n}` : 'el faro'}`);
+    pon($('.nota'), 't', mira ? '' : n <= 0 ? 'Se agotó. Los que pescaban acá van solos a otro campo.' : e < 0 ? `Hace falta un ${EDI.astillero.n} tuyo, o el faro.` : !hay ? `Lo trabajan los ${POR.pesq.pl.toLowerCase()}, que salen del ${EDI.astillero.n}.` : c.g >= c.lug ? 'Está completo.' : `Elegí ${POR.pesq.pl.toLowerCase()} y ${di('hacé clic derecho acá', 'tocalo')}.`);
   }
   _arma_nada() {
     const h = this.hud, mirar = h.modoJuego === 'mirar', tip = mirar ? 'Pelean dos computadoras. Tocá una unidad para ver cómo está.' : h.yaEligio ? '' : this.P.modo === 'base' ? di(`Tocá un obrero, o apretá <kbd>C</kbd> dos veces para ir a tu ${EDI.centro.n}.`, `Tocá un obrero, o tu ${EDI.centro.n}.`) : di('Arrastrá una caja sobre tu tropa, o apretá <kbd>Q</kbd> para elegirlos a todos.', 'Tocá a uno de los tuyos, o «Todos».');
@@ -178,6 +201,17 @@ export function haceObrero(P, i) {
   const k = RECURSO[P.campos[P.campoDe_[i]]?.k ?? RES[P.cargaDe[i]]], n = Math.floor(P.carga[i]);   // lo que lleva encima puede no ser lo del campo que tiene asignado: si lo cambiaron de campo, primero descarga lo viejo
   if (P.oficio[i] === 1) return P.fase[i] === 2 ? `Lleva ${n} de ${RECURSO[RES[P.cargaDe[i]]]}` : P.fase[i] === 1 ? `Junta ${k}` : `Va a juntar ${k}`; if (P.oficio[i] === 3) return 'A resguardo'; if (P.oficio[i] === 4) return 'En lo suyo'; if (P.oficio[i] === 5) return 'Subido';
   if (P.oficio[i] === 2) { const e = P.tarea[i], c = e >= 0 && TIPOS[P.tipo[e]]; return c ? `${P.obra[e] < 1 ? 'Levanta' : enCalma(P, e) ? 'Espera para reparar' : 'Repara'} ${c === 'pueblo' ? 'un pueblo' : un(c)}` : 'Trabaja'; } return P.ord[i] ? 'En camino' : 'Sin trabajo';
+}
+/** Lo que hace un Pesquero, con el campo en el que anda. `mio`: se le puede mandar. */
+function faena(P, i, mio) {
+  const b = P.bando[i], c = P.oficio[i] === 6 ? P.mares[P.marDe[i]] : null, e = c ? muelle(P, b, c.x, c.z) : -1;
+  if (c) return `${CAMPO[c.clase].n}: ${Math.ceil(c.q) === 1 ? 'queda' : 'quedan'} ${num(Math.ceil(c.q))} de ${RECURSO[c.k]}.${e >= 0 ? ` Descarga en ${F.muelle[P.tipo[e]] ? `el ${EDI.astillero.n}` : 'el faro'}.` : ''}`;
+  return !mio ? 'No pelea.' : P.oficio[i] === 7 ? 'Sale solo cuando se vaya el enemigo.' : `${di('Clic derecho en', 'Tocá')} un campo de mar: pescar. Quieto al lado del ${EDI.astillero.n}, se arregla.`;
+}
+/** Varios pesqueros: en qué campo anda cada uno, los que van a algún lado, los que no hacen nada, y lo que llevan entre todos. */
+function deBotes(P, v) {
+  const n = new Map(); let va = 0, nada = 0, lleva = 0; for (const i of v) { lleva += P.carga[i]; const c = P.oficio[i] === 6 ? P.mares[P.marDe[i]] : null; if (c) n.set(c.clase, (n.get(c.clase) ?? 0) + 1); else if (P.ord[i]) va++; else nada++; }
+  return lista([...[...n].map(([k, q]) => `${q} en ${CAMPO[k].en}`), va && `${va} en camino`, nada && `${nada} sin trabajo`].filter(Boolean)) + (lleva >= 1 ? `. Llevan ${Math.floor(lleva)} encima` : '');
 }
 function resumen(P, v) {
   const n = { c: 0, h: 0, l: 0, obra: 0, suyo: 0, va: 0, nada: 0 }; for (const i of v) { const o = P.oficio[i]; n[o === 1 ? P.campos[P.campoDe_[i]]?.k ?? 'va' : o === 2 ? 'obra' : o === 4 ? 'suyo' : P.ord[i] ? 'va' : 'nada']++; }

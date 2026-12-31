@@ -45,6 +45,8 @@ export const UNI = {
   car: { n: 'Carguero', de: null, $: { c: 30, h: 60 }, t: 30, pob: 1, et: 9, hp: 450, bl: 'lig', arma: null, v: 6 },
   bar: { n: 'Barcaza', de: null, $: { c: 100, h: 200 }, t: 35, pob: 4, et: 9, hp: 480, bl: 'lig', arma: 'bala', dmg: 19, cd: .5, ran: 30, v: 7 },
   arp: { n: 'Arponera', de: null, $: { c: 110, h: 210 }, t: 35, pob: 4, et: 9, hp: 480, bl: 'lig', arma: 'cohete', dmg: 130, cd: 3, ran: 38, v: 7 },
+  /* los del mar (plan/AGUA.md, parte 2). `et: 9`: en un mapa seco no existen; `mar`: la etapa desde la que salen donde hay agua · `tope`: cuántos se pueden tener */
+  pesq: { n: 'Pesquero', de: 'astillero', $: { h: 80 }, t: 25, pob: 0, et: 9, mar: 1, tope: 4, hp: 260, bl: 'lig', arma: null, v: 7 },
 };
 /* el Antitanque que se volvió antiaéreo (orden `mejorar`): no sale de ningún edificio, así que `$` y `t` son lo que cuesta y tarda el cambio, y `val` lo que vale entero */
 UNI.aer = { n: 'Antiaéreo', de: null, $: { c: 20, h: 30 }, val: 150, t: 6, pob: 1, et: 2, hp: 165, bl: 'inf', arma: 'antiaereo', dmg: 40, cd: 1.5, ran: 46, v: 4.2, aire: 1 };
@@ -76,6 +78,8 @@ export const EDI = {
   templo:  { n: 'Templo', $: { h: 90 }, t: 20, et: 9, hp: 700, r: 6 },
   andamio: { n: 'Andamio', $: {}, val: 100, t: 150, et: 9, hp: 400, r: 5 },
   aldea:   { n: 'Aldea', $: { c: 60, h: 150 }, t: 35, et: 9, pob: 6, hp: 2000, r: 7, arma: 'bala', dmg: 10, cd: .5, ran: 45, peso: 90 },
+  /* el del mar (plan/AGUA.md, parte 3): sólo donde hay agua (`mar`, la etapa), y le tira nada más que a lo que está en el agua. Sin `peso`: a la tropa de tierra no le hace nada */
+  astillero: { n: 'Astillero', $: { h: 150 }, t: 30, et: 9, mar: 1, hp: 2400, r: 6, arma: 'perforante', dmg: 70, cd: 2, ran: 40 },
 };
 /** Las etapas: lo que cuesta pasar a cada una y cuánto tarda. Mientras tanto ese Centro no saca obreros. */
 export const ETAPAS = [null, { n: 'Campamento' }, { n: 'Villa', $: { c: 300, h: 50 }, t: 40 }, { n: 'Ciudad', $: { c: 550, h: 250 }, t: 60 }, { n: 'Meganación', $: { c: 700, h: 400, l: 250 }, t: 90 }];
@@ -97,6 +101,16 @@ export const PUEBLO = { abre: 150, toma: 15, cerca: 24, da: .3, nuevo: 1, queda:
  *  pegado: segundos que se acuerda el que recibió un tiro, y ése corre por poco que sea · calma: segundos sin nadie cerca para salir · tira: cuánto más pega el edificio por cada uno que tiene adentro */
 export const REFUGIO = { caben: 6, depo: 4, susto: 36, grupo: 300, nave: .3, pegado: 5, calma: 5, tira: .05 };
 export const CURA = { cerca: 48, ritmo: .015, calma: 7 };    // al lado de un Centro o de un pueblo propio, la tropa sin combate recupera esta parte de su vida por segundo
+/**
+ * El agua (plan/AGUA.md, partes 3 a 5). Los números son del plan, salvo los que dicen otra cosa.
+ * lento: m/s de todo lo que va a flote · sube: segundos quieto al subir al gomón y al bajar [a ojo del plan] · mitad: qué parte del daño recibe el que va a flote · cruce: cuánto más caro que la tierra es el paso por el agua, si el mapa no dice otra cosa
+ * carga y ritmo: lo que trae un Pesquero por viaje y lo que saca por segundo · lug: cuántos pescan a la vez en un campo de mar (a ojo: los cuatro de un bando) · mano: a cuántos metros de su lugar ya pesca, o ya descarga (a ojo)
+ * arregla y cerca: la parte de su vida que el Astillero le devuelve por segundo al barco quieto, y hasta cuántos metros
+ * orilla y frente: el Astillero va con un costado a `orilla` celdas o menos del agua navegable, y con `frente` celdas de esa agua por lo menos (la misma cuenta que hace pruebas/agua.mjs para decir cuántos lugares hay)
+ * atraca: hasta cuántos metros de su pared puede estar el agua donde anda un barco para que un pueblo propio sirva de muelle. Medido en El Estrecho, cinco semillas: el faro la tiene a entre 22,9 y 25,5 m
+ *   y Las ruinas a 37,5; con 30 el faro es muelle y Las ruinas no. El Astillero la tiene siempre a menos, por su regla de orilla
+ */
+export const MAR = { lento: 4, sube: 2, mitad: .5, cruce: 4, carga: 20, ritmo: .53, lug: 4, mano: 4, arregla: .015, cerca: 40, orilla: 2, frente: 3, atraca: 30 };
 export const SUPER = { carga: 330, dmg: 2500, area: 28 };
 export const RELOJ_CAPITAL = 840;               // en una capital la superarma ya está puesta: tira a los 14:00
 /** Batallón: lo que aparece por cada unidad del mapa. */
@@ -126,7 +140,7 @@ export const GALON = { dano: [1, 1.2, 1.4], aguante: [1, 1.15, 1.3], uno: 2, dos
 export const REPARAR = { cuesta: .15, ritmo: .01, calma: 8, centro: { ritmo: .4, calma: 20 } };      // lo que cuesta reparar entero, vida por segundo por obrero, segundos sin que le peguen para empezar · centro: el Centro va a esa parte del ritmo y espera más: si no, al que lo golpea y se va lo recibe entero en minuto y medio
 
 /** Para probar variantes sin tocar el archivo: AJ='{"CONVOY.cada":90}' por entorno. */
-const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, COBIJO, BARRICADA, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR };
+const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, COBIJO, BARRICADA, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR, MAR };
 for (const [k, v] of Object.entries(globalThis.AJ ?? {})) { if (k === 'POB' || k === 'HERR') continue; const p = k.split('.'); let o = TODO; while (p.length > 1) o = o[p.shift()]; if (o === TODO || !(p[0] in o)) throw new Error('no existe ' + k); o[p[0]] = v; }
 /** Lo que vale cada cosa: la suma de lo que cuesta. */
 export const vale = (d) => (d.c ?? 0) + (d.h ?? 0) + (d.l ?? 0);

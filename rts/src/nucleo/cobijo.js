@@ -72,7 +72,7 @@ const FUENTES = [
  * Sin lugar de donde venga, dice si está a cubierto (para la seña y la ficha).
  */
 export function cubre(P, e, x0, z0, arma = 'bala') {
-  const t = P.tipo[e]; if (!F.inf[t] || !F.arma[t] || P.bando[e] > 1 || P.marcha[e] !== QUIETA || PASA.has(arma)) return NADA;
+  const t = P.tipo[e]; if (!F.inf[t] || !F.arma[t] || P.bando[e] > 1 || P.marcha[e] !== QUIETA || P.flota[e] || PASA.has(arma)) return NADA;
   if (x0 !== undefined && Cuentas.cuad(P.x[e] - x0) + Cuentas.cuad(P.z[e] - z0) < Cuentas.cuad(COBIJO.cerca)) return NADA;
   HAY.k = 0; HAY.que = ''; HAY.de = -1; for (const f of FUENTES) f(P, e, x0, z0); return HAY.k > 0 ? HAY : NADA;
 }

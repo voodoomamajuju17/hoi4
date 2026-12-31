@@ -243,3 +243,6 @@ export const PLANOS = {
     p.pone('bando'); for (const s of [-1, 1]) p.en(lugar(s * 2, Y, 1.98, { gy: s * PI / 4 }), (o) => o.caja(-0.42, 0, -0.16, 0.42, 1.2, 0.16)); p.pone('bronce').en(lugar(0, Y, 0), (o) => o.torno([[1.5, 0], [1.42, 0.12], [1.1, 0.13]], 14, { suave: 20 })); for (const s of [-1, 1]) { bolardo(p, s * 1.6, -2.45, Y + 0.08, 0.85); tambor(p, s * 0.9, Y, -2.3, 'grua', 0.2, 0.6); } arma('obus', [0, Y + 0.1, 0], 1.22);
   },
 };
+
+/** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): dos contenedores apilados y el fanal de bronce. Medidas a ojo. */
+export const REMATE = (o) => { o.pone('petroleo').caja(-1.3, 0, -1.3, 1.3, 2.6, 1.3); o.en(lugar(0, 2.6, 0, { gy: 0.22 }), (q) => { q.pone('crema').caja(-1.3, 0, -1.3, 1.3, 2.6, 1.3); q.pone('puerta').cartel([-1.2, 0.1, 1.32], [1.2, 0.1, 1.32], [1.2, 2.5, 1.32], [-1.2, 2.5, 1.32]); }); o.pone('bronce').en(lugar(0, 5.2, 0), (q) => q.torno([[0.5, 0], [0.5, 0.25], [0.3, 0.3], [0.3, 0.85], [0.55, 0.95], [0, 1.3]], 7)); o.pone('puerta').cartel([-1.2, 0.1, 1.32], [1.2, 0.1, 1.32], [1.2, 2.5, 1.32], [-1.2, 2.5, 1.32]); };

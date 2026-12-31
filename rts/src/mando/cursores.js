@@ -15,6 +15,10 @@ export const CURSOR = {
   bandera: svg(doble('M9 28V5M9 6h14l-4 5 4 5H9', '#8cff4a', 2.4), 9, 28, 'crosshair'),
   junta: svg(doble('M7 27L22 10', '#c9a06a', 2.6) + doble('M12 5c6-1.500 13 2 15.500 9', '#f0c659', 3), 8, 26, 'crosshair'),
   obra: svg(doble('M6 27L18 13', '#c9a06a', 2.6) + doble('M13 8l5-3 9 8-3.500 4.500-3-2.500-2.500 1z', '#e9ffd6', 2.2), 7, 26, 'crosshair'),
+  // donde hay agua: lo elegido cruza a flote · los pesqueros pescan ahí · el barco va al muelle
+  cruza: svg(doble('M16 3v11M11.500 9.500l4.500 4.500 4.500-4.500', '#8cff4a', 2.4) + doble('M3 21c3-3.500 5.500-3.500 8.700 0s5.600 3.500 8.700 0 5.600-3.500 8.600 0', '#8fdcee', 2.2) + doble('M3 27.500c3-3.500 5.500-3.500 8.700 0s5.600 3.500 8.700 0 5.600-3.500 8.600 0', '#8fdcee', 2.2), 16, 16, 'move'),
+  pesca: svg(doble('M21 3v15c0 4.500-3 8-7 8s-6.500-3-6.500-6.500V17', '#f0c659', 2.4) + doble('M4.500 20.500l3-3.500 3 3.500', '#f0c659', 2.4) + `<circle cx="21" cy="4.500" r="2.200" fill="#f0c659" stroke="${N}" stroke-width="1.200"/>`, 8, 17, 'crosshair'),
+  amarra: svg(`<circle cx="16" cy="6" r="3" stroke="${N}" stroke-width="5"/><circle cx="16" cy="6" r="3" stroke="#8cff4a" stroke-width="2.200"/>` + doble('M16 9.500v18M10.500 14h11M6 19c1 5.500 5 8.500 10 8.500s9-3 10-8.500', '#8cff4a', 2.4), 16, 27, 'crosshair'),
   agarra: svg(doble('M16 4v24M4 16h24M12.500 7.500L16 4l3.500 3.500M12.500 24.500L16 28l3.500-3.500M7.500 12.500L4 16l3.500 3.500M24.500 12.500L28 16l-3.500 3.500', '#e9ffd6', 2), 16, 16, 'grabbing'),
   // borde de pantalla: x derecha, y abajo
   borde: (x, y) => BORDES[`${Math.sign(x)},${Math.sign(y)}`],

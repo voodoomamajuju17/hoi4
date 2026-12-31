@@ -13,6 +13,9 @@
  * Con las leyes de cada facción (`P.conLey`) es la misma, y no sabe ninguna sigla. Qué tiene, qué sale de dónde y cuánto vale se lo pregunta a su ley (`sale`, `cosa`, `pesa`); lo que cambia de cabeza lo ponen, de la suya, `ia.manera` (qué quiere, en cada etapa),
  * `ia.gesto` (su verbo, una vez por segundo), `ia.sirve` (qué pueblos le sirven), `ia.aparte` (quiénes no son tropa del general), `ia.ordena` (a quiénes no se les dice), `ia.base` (cuándo ya puede ir a la base) e `ia.lugares` (qué cuida afuera, además de sus pueblos);
  * y de la del otro, `flanco` (por dónde le duele) y `trato` (cómo conviene jugarle). Con la común, todas dicen que nada: ver CONTRATO.md, parte 8.
+ *
+ * En un mapa con agua tiene además `this.mar` (agua/flota.js): el Astillero, los pesqueros y cruzar. En uno seco es null, y nada de eso corre.
+ * `islas` son los pueblos adonde hoy no llega a pie: se vacía cuando su bando aprende a cruzar. `allende` son los del otro lado del agua, se llegue o no: ahí el grueso no se para, ni va a socorrer.
  */
 import { F, T, TIPOS, REC, UNI, EDI, ETAPAS, MEJORAS, DEFENSAS, LADO, CELDA, PUEBLO, CRECE, COBIJO, BARRICADA, GENERAL, REFUGIO, JUNTA, CENTROS, POB, DOMINIO, TRUEQUE } from './datos.js';
 import { Azar } from './azar.js';
@@ -21,6 +24,7 @@ import { provecho, calma, SUBIDO } from './obreros.js';
 import { Partida } from './partida.js';
 import { enTregua, entre } from './propio/reglas.js';
 import { puesto, planea, deFrente } from './cobijo.js';
+import { Flota } from './agua/flota.js';
 import * as Cuentas from './cuentas.js';
 
 /**
@@ -118,6 +122,7 @@ export class Estratega {
     this.main = grupo('grueso'); this.sqs = [this.main]; this.alarma = null; this.sale1 = false; this.flaco = false; this.tGen = this.tRef = this.tEsp = this.tNo = this.tCaza = this.tRep = this.tCorta = this.tVis = 0; this.tPon = null; this.perdida = 0; this.sinLugar = {}; this.solas = new Map(); this.firma = '';
     this.punta = null; this.hizo = { asaltos: 0, parte: 0, dos: 0, choque: 0, junta: 0, suelta: 0, rodea: 0, rompe: 0 };   // la segunda mitad del grueso, cuando entra por dos lados; y la cuenta de cómo le fue, para medir. `rodea` y `rompe`: lo que hizo con lo que estorba en el camino
     this.gesto = gesto; this.otros = []; this.suyo = {}; this.mezcla = this.reparto = null; this.deEt = 0; this.tr = NADIE_MAS; this.tercos = {}; this.puestos = {}; this.tAire = this.tValla = 0; this.abrigos = new Map();   // con leyes. `suyo` es de la ley: acá no se toca
+    this.mar = null; this.lejanas = null;   // sólo en un mapa con agua: lo arma `empieza`
   }
   /** Lo que no cambia en toda la partida: para dónde está el otro, qué se junta en cada lugar y por dónde pasan las calles. */
   empieza() {
@@ -132,6 +137,7 @@ export class Estratega {
     for (const c of M.caminos ?? []) for (let k = 1; k < c.length; k++) this.pinta(c[k - 1].x, c[k - 1].z, c[k].x, c[k].z, (c.ancho ?? 4) / 2 + 2.2); this.pinta(B.x, B.z, B.x + this.ax * 95, B.z + this.az * 95, 5); this.pinta(this.plaza.x, this.plaza.z, this.plaza.x, this.plaza.z, 13);
     this.islas = new Set(M.agua ? P.pueblos.filter((p) => ![[12, 0], [-12, 0], [0, 12], [0, -12]].some(([x, z]) => this.pisable(P.x[p] + x, P.z[p] + z))) : []);   // los pueblos del otro lado del agua
     for (const e of P.pueblos) this.pinta(P.x[e], P.z[e], P.x[e] - this.ax * 30, P.z[e] - this.az * 30, 4); this.fijas = this.calle.slice(); this.calles(); this.acomoda();
+    if (M.agua) { this.mar = new Flota(this); this.lejanas = this.mar.lejanas; }
   }
   paso() {
     const P = this.P; if (P.fin || !P.arrancada) return; if (P.conLey && this.gesto && this.listo && (P.n + 7 * this.bando) % 20 === 0) { const g = this.ley.ia.gesto; if (g) { this.mira(); g(this); } } if (P.conLey && this.listo && (P.n + this.bando) % 5 === 0) this.esquiva(); if (P.n >= this.prox) { if (!this.listo) this.empieza(); this.prox = P.n + this.cada; this.mira(); this.piensa(this.cada / 20); } else if (P.n >= this.proxG && this.listo) { this.proxG = this.prox + 7; this.mira(); this.pelea(); }   // base y tropa en pasos distintos: así ninguno se hace largo
@@ -162,13 +168,17 @@ export class Estratega {
   /** ¿Es de la parte de la guerra? */
   deGuerra(k) { return DE_GUERRA.has(k) || (this.P.conLey === 1 && this.dato(k).L.some((u) => UNI[u].arma)); }
   /** ¿Se puede quedar ahora con ese pueblo? Ni tapado ni desalojado, y que a su ley le sirva la tropa que tiene. Tampoco vuelve enseguida al que recién dejó por no poder (`terco`), ni entra donde el otro lo espera. */
-  queda(p) { const P = this.P; if (this.islas.has(p)) return false; if (!P.conLey) return true; const f = this.ley.ia.sirve; return !(P.parado[p] & 6) && P.visto[p] > 0 && !((this.tercos[p] ?? 0) > P.t) && !this.vedado(P.x[p], P.z[p]) && (!f || f(P, this.bando, p) === true); }
+  queda(p) { const P = this.P; if (this.islas.has(p) || (this.mar !== null && this.mar.vedado(p))) return false; if (!P.conLey) return true; const f = this.ley.ia.sirve; return !(P.parado[p] & 6) && P.visto[p] > 0 && !((this.tercos[p] ?? 0) > P.t) && !this.vedado(P.x[p], P.z[p]) && (!f || f(P, this.bando, p) === true); }
   /** Lo que su ley no quiere que se gaste ahora, sumado lo que haya de los tres recursos. */
   get apartado() { const f = this.P.conLey && this.gesto ? this.ley.ia.guarda : null; return f ? f(this) : 0; }
   /** Los lugares que su ley cuida afuera, `[{ x, z }]`, además de los pueblos. */
   get lugaresDeLey() { const f = this.P.conLey ? this.ley.ia.lugares : null; return f ? f(this) : []; }
   /** Los lugares propios de afuera: sus pueblos, y los que diga su ley. Hasta ahí llega el frente, ahí se da socorro y ahí se pone el segundo Centro. `aPie`: sin los del otro lado del agua, que la tropa no llega. */
-  afuera(aPie = false) { const P = this.P; return [...P.pueblos.filter((p) => P.bando[p] === this.bando && !(aPie && this.islas.has(p))).map((p) => ({ x: P.x[p], z: P.z[p] })), ...this.lugaresDeLey]; }
+  afuera(aPie = false) { const P = this.P; return [...P.pueblos.filter((p) => P.bando[p] === this.bando && !(aPie && this.allende(p))).map((p) => ({ x: P.x[p], z: P.z[p] })), ...this.lugaresDeLey]; }
+  /** ¿Ese pueblo está del otro lado del agua? Aunque ya se sepa cruzar. */
+  allende(p) { return this.islas.has(p) || (this.lejanas !== null && this.lejanas.has(p)); }
+  /** ¿Puede ir el grueso por ese pueblo? Al del otro lado del agua va una partida (`mar.alFaro`), salvo en el nivel que no las manda. */
+  alGrueso(p) { return this.queda(p) && !(this.lejanas !== null && this.lejanas.has(p) && this.m.faro); }
   /** ¿Ese pueblo es suyo, o tiene ahí un lugar que hace las veces? */
   tomado(p) { const P = this.P; return P.bando[p] === this.bando || this.lugaresDeLey.some((q) => lejos(q.x, q.z, P.x[p], P.z[p]) < AHI); }
   /** ¿Ya puede ir a la base del otro? Con más de la mitad de los pueblos, o cuando lo diga su ley: la que no los toma no llegaría nunca. */
@@ -178,7 +188,7 @@ export class Estratega {
 
   /* ------------------------------------------------------------ miradas */
   mira() {
-    const P = this.P, b = this.bando, L = P.lista[b], aparte = P.conLey ? this.ley.ia.aparte : null; this.W.length = this.ej.length = this.otros.length = this.obras.length = 0; this.n = {}; this.hay = {}; this.E = {};
+    const P = this.P, b = this.bando, L = P.lista[b], aparte = P.conLey ? this.ley.ia.aparte : null; if (this.mar !== null && this.islas.size && P.cruza[b]) this.islas.clear(); this.W.length = this.ej.length = this.otros.length = this.obras.length = 0; this.n = {}; this.hay = {}; this.E = {};
     for (let a = 0; a < P.cuantas[b]; a++) { const i = L[a], t = P.tipo[i]; if (P.oficio[i] === SUBIDO) continue; if (t === OBR) this.W.push(i); else { (F.arma[t] && !(aparte && aparte(this, i)) ? this.ej : this.otros).push(i); this.n[TIPOS[t]] = (this.n[TIPOS[t]] ?? 0) + 1; } }
     for (const e of P.edis[b]) { const k = TIPOS[P.tipo[e]]; if (k === 'pueblo') continue; this.hay[k] = (this.hay[k] ?? 0) + 1; if (P.obra[e] < 1) { this.obras.push(e); continue; } (this.E[k] ??= []).push(e); for (const q of P.cola[e]) for (const k of q.sale) this.n[k] = (this.n[k] ?? 0) + 1; }
   }
@@ -266,7 +276,7 @@ export class Estratega {
   /** Lugares de trabajo que tiene a mano, cuántos quedan libres de cada recurso, cuántos hay en los que todavía van a durar un rato (`dura`; las Huertas, siempre) y cuántos obreros en cada uno. */
   lugares() {
     const P = this.P, b = this.bando, L = { total: 0, c: 0, h: 0, l: 0, dura: { c: 0, h: 0, l: 0 }, trabajan: { c: 0, h: 0, l: 0 } }; for (const c of P.campos) if (c.baja[b] >= 0 && (c.q > 60 || c.huerta >= 0) && c.q > 0 && !c.mal[b]) { L.total += c.lug; L[c.k] += c.lug - c.g; if (c.huerta >= 0 || c.q > c.lug * 45) L.dura[c.k] += c.lug; }
-    for (const i of this.W) if (P.campoDe_[i] >= 0) L.trabajan[P.campos[P.campoDe_[i]].k]++; return L;
+    for (const i of this.W) if (P.campoDe_[i] >= 0) L.trabajan[P.campos[P.campoDe_[i]].k]++; if (this.mar !== null) this.mar.suma(L); return L;
   }
   /** El próximo lugar para un Depósito: con campos sin usar, al lado de un pueblo propio, y tranquilo. */
   sitioNuevo(lug, nW) {
@@ -285,6 +295,7 @@ export class Estratega {
     const urge = [], crece = [], guerra = [], pon = (L, k, hace, espera = true, e = -1) => { if (!P.conLey || this.abre(k, S.et + (pasando ? 1 : 0))) L.push({ k, $: P.cuesta(b, k, e < 0 ? undefined : { e }), hace, espera }); }, haz = (L, e, k, espera) => pon(L, k, () => P.orden(b, { q: 'producir', edif: e, k }), espera, e), obra = (L, k, ob = 1, donde, espera) => pon(L, k, () => this.obra(k, ob, donde), espera), largo = (k) => (E[k] ?? []).length;
     /* cupo, antes de que falte. La primera Vivienda y el Cuartel van apenas arranca y separados: así las obras terminan entre un obrero y el otro, y en el primer minuto y medio siempre hay algo que mirar */
     const van = (n.obr ?? 0) + W.length, viv = this.obras.reduce((s, e) => s + F.cupo[P.tipo[e]], 0), activos = largo('cuartel') + (largo('fabrica') + largo('pista')) * 2 + largo('centro'); if ((S.pob + 2 + activos > S.cupo + viv || (!hay.vivienda && t > 5)) && S.cupo + viv < S.techo) obra(urge, 'vivienda');
+    if (this.mar !== null) this.mar.base({ urge, crece, guerra, obra, haz });
     /* crecer: etapas, obreros, lugares nuevos, herramientas, huertas */
     const lug = this.lugares(), sobran = W.filter((i) => P.oficio[i] === 0 && P.ord[i] === 0 && P.freno[i] > 0).length, meta = sobran > 2 ? 0 : Math.min(m.obr[S.et - 1] + ((E.centro ?? []).length > 1 ? m.otro[S.et - 1] : 0), lug.total + 2), pide = ['', 'cuartel', 'fabrica', 'arsenal'][S.et], etapa = S.et < ETAPAS.length - 1 && !pasando && t >= m.etT[S.et - 1] && W.length >= (P.conLey ? Math.min(m.et[S.et - 1], m.obr[S.et - 1]) : m.et[S.et - 1]) && (this.tiene(pide) ? hay[pide] : arma) && this.tiene('etapa'), centros = this.que('obr'), dondeEtapa = etapa ? this.que('etapa') : [];   // la etapa pide su edificio sólo al que lo puede tener
     // el Centro no para nunca: los obreros van antes que todo lo demás, salvo cuando ya casi está la comida para pasar de etapa
@@ -314,7 +325,7 @@ export class Estratega {
       else if (caja > 2500 && S.et >= 3 && S.pob >= S.techo - 8 && !this.obras.length && r.h > 800 && (hay.fabrica ?? 0) < 4) obra(guerra, 'fabrica');   // sin lugar para más tropa y con la caja llena: más de dónde sacarla, para reponer rápido lo que caiga
     }
     if (COBIJO.ia) this.cubrete(guerra, fuerza, otra, sobran);
-    this.paga(urge, crece, guerra, fuerza, otra, lug, dt); this.reparte(lug); this.cuida();
+    this.paga(urge, crece, guerra, fuerza, otra, lug, dt); this.reparte(lug); this.cuida(); if (this.mar !== null) this.mar.pesca();
   }
   /** Primero lo urgente y después dos listas, crecer y guerra: va adelante la que quedó atrás de su parte. Lo que no alcanza se espera, hasta dos cosas. */
   paga(urge, crece, guerra, fuerza, otra, lug, dt) {
@@ -373,7 +384,7 @@ export class Estratega {
   /** A los que están sin nada, trabajo ya mismo; de los demás, uno por vez pasa de lo que sobra a lo que falta. */
   reparte(lug) {
     const P = this.P, b = this.bando, S = P.eco[b], R = this.reparto ?? REPARTO[S.et], q = {}, ya = lug.trabajan, L = this.sirven(); let s = 0; for (const k of REC) { q[k] = Math.max(S.r[k] > (k === 'l' ? 340 : 700) ? 0 : 30, R[k] * 0.9 + this.dem[k] * 0.7 - S.r[k] * 0.8); if ((k === 'l' && S.et < 2 && this.m.et[0] > this.W.length) || !this.usa(k)) q[k] = 0; s += q[k]; }
-    const N = this.W.filter((i) => P.oficio[i] !== 2).length; let mas = null, md = -1e9, menos = null, nd = -1e9; for (const k of REC) { this.pide[k] = (N * q[k]) / s; if (!this.usa(k)) continue; const d = this.pide[k] - ya[k]; if (d > md) { md = d; mas = k; } if (-d > nd && ya[k]) { nd = -d; menos = k; } } this.falta = mas;
+    const N = this.W.filter((i) => P.oficio[i] !== 2).length + (lug.mar ?? 0); let mas = null, md = -1e9, menos = null, nd = -1e9; for (const k of REC) { this.pide[k] = (N * q[k]) / s; if (!this.usa(k)) continue; const d = this.pide[k] - ya[k]; if (d > md) { md = d; mas = k; } if (-d > nd && ya[k]) { nd = -d; menos = k; } } this.falta = mas;
     const da = (i, k) => { const j = P.mejorCampo(b, P.x[i], P.z[i], k), c = P.campos[j]; return j >= 0 && P.pesa(1 - b, c.x, c.z, REFUGIO.susto + 8) <= MOLESTA && P.orden(b, { q: 'juntar', ids: [i], campo: j }); }; let dados = 0;
     for (const i of L) if (P.oficio[i] === 0 && P.ord[i] === 0 && dados < 4 && (da(i, mas) || da(i, null))) dados++;
     if (!dados && P.t >= this.tRep && md >= 0.8 && nd >= 0.8 && mas !== menos && lug[mas] > 0) { this.tRep = P.t + 3; let m = -1, w = 1e9; for (const i of L) if (P.oficio[i] === 1 && P.campos[P.campoDe_[i]]?.k === menos && P.fase[i] !== 2 && P.carga[i] < 3 && P.carga[i] < w) { w = P.carga[i]; m = i; } if (m >= 0) da(m, mas); }
@@ -429,10 +440,10 @@ export class Estratega {
   /** Cuánta plata de la tropa `L` se va, más o menos, si se mete abajo de los cañones a voltear el edificio `c`: lo que tarda en caer por lo que tiran él y las defensas de al lado. */
   sangre(L, c) {
     const P = this.P, u = P.tipo[c]; let pega = 0, vida = 0, plata = 0, tiran = 0; for (const i of L) { const t = P.tipo[i]; if (SUELTA(t)) continue; pega += (F.dmg[t] * F.contra[t][u]) / F.cd[t]; vida += P.hp[i]; plata += this.vale(i); } if (!pega) return 1e9;
-    for (const e of P.edis[1 - this.bando]) { const t = P.tipo[e]; if (F.arma[t] && t !== PUE && P.obra[e] >= 1 && lejos(P.x[e], P.z[e], P.x[c], P.z[c]) < 55) tiran += (F.dmg[t] * F.contra[t][T.tan]) / F.cd[t]; } return ((P.hp[c] / pega) * tiran * plata) / vida;
+    for (const e of P.edis[1 - this.bando]) { const t = P.tipo[e]; if (F.arma[t] && !F.alMar[t] && t !== PUE && P.obra[e] >= 1 && lejos(P.x[e], P.z[e], P.x[c], P.z[c]) < 55) tiran += (F.dmg[t] * F.contra[t][T.tan]) / F.cd[t]; } return ((P.hp[c] / pega) * tiran * plata) / vida;
   }
-  /** Cuánto hace falta para ganar en un lugar: la tropa que hay, parte de la que puede llegar, y las defensas. */
-  hayQue(x, z, R = 90) { const P = this.P, o = 1 - this.bando, c = P.pesa(o, x, z, R); return this.m.ojo * (c + (R === 90 ? this.m.previsor * Math.max(0, P.pesa(o, x, z, 200) - c) : 0) + this.muro(o, x, z, 70)); }
+  /** Cuánto hace falta para ganar en un lugar: la tropa que hay, parte de la que puede llegar, y las defensas. Si el lugar queda del otro lado del agua y se llega cruzando, más (`mar.caro`). */
+  hayQue(x, z, R = 90) { const P = this.P, o = 1 - this.bando, c = P.pesa(o, x, z, R), v = this.m.ojo * (c + (R === 90 ? this.m.previsor * Math.max(0, P.pesa(o, x, z, 200) - c) : 0) + this.muro(o, x, z, 70)); return R === 90 && this.mar !== null ? this.mar.caro(x, z, v) : v; }
   /** Con qué Centro del otro conviene empezar: el que tenga menos alrededor, y a mano. El de al lado del pueblo suele ser el más duro: lo cuidan el pueblo y sus defensas. */
   suCentro(x, z) { const P = this.P, o = 1 - this.bando; let m = null, w = 1e9; for (const e of P.edis[o]) if (F.casa[P.tipo[e]] && P.obra[e] >= 1 && !this.vedado(P.x[e], P.z[e])) { const muro = this.muro(o, P.x[e], P.z[e], 100), h = (muro + 0.5 * P.pesa(o, P.x[e], P.z[e], 100) + 500) * (0.4 + (0.6 * P.hp[e]) / P.hpMax[e]) * (1 + lejos(P.x[e], P.z[e], x, z) / 500); if (h < w) { w = h; m = { x: P.x[e], z: P.z[e], casa: 1, c: e, gen: P.gen[e], muro }; } } return m; }
   va(q, T, v) { if (!T.cuida && this.vedado(T.x, T.z)) return this.aguanta(q, q.cx, q.cz); q.st = 'va'; q.T = T; q.v0 = v; q.t0 = this.P.t; q.cerca = false; }
@@ -444,7 +455,7 @@ export class Estratega {
     if (P.conLey) { this.tr = { ...NADIE_MAS, ...P.ley[o].trato(P, o) };   // la ley puede decir sólo lo que cambia
       for (const q of this.sqs) this.terco(q); }
     // lo averiado se vuelve a curar, si hay dónde
-    if (m.salva) for (const i of this.ej) { const u = U.get(i); if (u.cura >= 0 || F.precio[P.tipo[i]] < 100 || P.hp[i] >= P.hpMax[i] * m.salva) continue; let c = -1, w = 260 * 260; for (const e of P.edis[b]) if ((P.tipo[e] === PUE || P.tipo[e] === CENTRO) && P.obra[e] >= 1 && !(this.islas.has(e) && F.clase[P.tipo[i]] < 2)) { const d = Cuentas.cuad(P.x[e] - P.x[i]) + Cuentas.cuad(P.z[e] - P.z[i]); if (d < w && !P.pesa(o, P.x[e], P.z[e], 70)) { w = d; c = e; } } if (c >= 0 && w > 900) { u.cura = c; u.sq = null; u.lleg = false; u.o = ''; } }
+    if (m.salva) for (const i of this.ej) { const u = U.get(i); if (u.cura >= 0 || F.precio[P.tipo[i]] < 100 || P.hp[i] >= P.hpMax[i] * m.salva) continue; let c = -1, w = 260 * 260; for (const e of P.edis[b]) if ((P.tipo[e] === PUE || P.tipo[e] === CENTRO) && P.obra[e] >= 1 && !(this.allende(e) && F.clase[P.tipo[i]] < 2 && (this.islas.has(e) || lejos(P.x[i], P.z[i], P.x[e], P.z[e]) > 60))) { const d = Cuentas.cuad(P.x[e] - P.x[i]) + Cuentas.cuad(P.z[e] - P.z[i]); if (d < w && !P.pesa(o, P.x[e], P.z[e], 70)) { w = d; c = e; } } if (c >= 0 && w > 900) { u.cura = c; u.sq = null; u.lleg = false; u.o = ''; } }
     for (const q of this.sqs) this.junta(q); const res = this.ej.filter((i) => { const u = U.get(i); return !u.sq && u.cura < 0; }), nucleo = (q) => { const C = q.ids.filter((i) => U.get(i).lleg); return C.length ? C : q.ids; };
     const mios = P.pueblos.filter((p) => P.bando[p] === b), fuera = this.afuera(true), adel = (p) => this.adel(P.x[p], P.z[p]), vG = V(nucleo(M)) + (this.punta ? V(this.punta.ids) : 0);
     // si el otro tiene mucho más, no se sale a perder de a uno: se espera al lado del Centro y se junta. Y si el otro casi no tiene tropa, se lo castiga
@@ -456,9 +467,9 @@ export class Estratega {
     const refugio = (de) => { let q = casa, a = -1e9; if (flaco) return casa; for (const p of fuera) { const d = this.adel(p.x, p.z); if ((de === undefined || d < de - 80) && d > a && P.pesa(o, p.x, p.z, 100) < 0.8 * (vG + 150)) { a = d; q = { x: p.x + this.ax * 14, z: p.z + this.az * 14 }; } } return q; };
     /* partidas: grupos chicos que toman lo flojo o cazan obreros */
     for (let j = this.sqs.length - 1; j > 0; j--) {
-      const q = this.sqs[j], v = V(q.ids); if (q === this.punta) continue; if (!q.ids.length) { this.sqs.splice(j, 1); continue; } if (q.n === 'puesto') { if (!this.tr.deja || P.bando[q.pt] !== b) this.disuelve(j); continue; } const malo = this.hayQue(q.cx, q.cz, 75);
+      const q = this.sqs[j], v = V(q.ids); if (q === this.punta) continue; if (!q.ids.length) { this.sqs.splice(j, 1); continue; } if (q.n === 'puesto') { if (!this.tr.deja || P.bando[q.pt] !== b) this.disuelve(j); continue; } if (q.n === 'faro') { if (!this.mar.sigue(q)) this.disuelve(j); continue; } const malo = this.hayQue(q.cx, q.cz, 75);
       if (q.n === 'caza') { if (malo > v * 1.5 || t > q.t0 + 75) { this.disuelve(j); this.tCaza = t + 70; continue; } const T = this.presa(v, q); if (T) { q.T = T; q.st = 'va'; } else { this.disuelve(j); this.tCaza = t + 50; } continue; }
-      if (malo > v * 1.6 || (q.T?.hasta && t > q.T.hasta) || (q.T?.cuida && (t > q.t0 + 70 || !this.aire(o, q.T.x, q.T.z, 100)))) { this.disuelve(j); continue; } if (q.T?.pt !== undefined && P.bando[q.T.pt] === b) { const G = m.visita ? null : this.flojo(q.cx, q.cz, v); if (G && (q.ids.length > 1 || P.tipo[q.ids[0]] === T.exp || adel(G.pt) < m.lejos * this.largo)) this.va(q, G, v); else this.disuelve(j); }
+      if (malo > v * 1.6 || (q.T?.hasta && t > q.T.hasta) || (q.T?.cuida && (t > q.t0 + 70 || !this.aire(o, q.T.x, q.T.z, 100)))) { this.disuelve(j); continue; } if (q.T?.pt !== undefined && P.bando[q.T.pt] === b) { if (this.mar !== null && this.mar.guarda(q)) continue; const G = m.visita ? null : this.flojo(q.cx, q.cz, v); if (G && (q.ids.length > 1 || P.tipo[q.ids[0]] === T.exp || adel(G.pt) < m.lejos * this.largo)) this.va(q, G, v); else this.disuelve(j); }
     }
     this.junta(M); const L = M.ids, total = vG + V(res);
     if (flaco && M.st === 'va' && !M.T.cuida) this.huye(M, casa);
@@ -466,7 +477,7 @@ export class Estratega {
       const C = L.filter((i) => (P.tipo[i] === T.exp || P.tipo[i] === T.nav) && U.get(i).lleg && P.hp[i] > P.hpMax[i] * 0.6).slice(0, 3), v = V(C); if (C.length && v < 0.5 * total) { const G = this.presa(v, null); if (G && this.z.num() < m.caza) this.aparte('caza', C, G, v); else this.tCaza = t + 15; }
     }
     if (P.conLey && !this.punta && M.st !== 'huye' && !(this.alarma?.p > MOLESTA)) this.reparos(L);
-    if (!this.punta && this.sqs.filter((q) => q.n !== 'puesto').length - 1 < m.npar && L.length > 4 && M.st !== 'huye') {
+    if (!this.punta && this.sqs.filter((q) => q.n !== 'puesto' && q.n !== 'faro').length - 1 < m.npar && L.length > 4 && M.st !== 'huye') {
       const G = this.flojo(M.cx, M.cz, total * 0.35); if (G && !(M.T?.pt === G.pt)) { const falta = Math.max(120, 1.4 * this.hayQue(G.x, G.z)), C = L.filter((i) => P.tipo[i] !== T.bes && P.tipo[i] !== T.art && U.get(i).sq === M).sort((x, y) => this.dista(x, G) / F.v[P.tipo[x]] - this.dista(y, G) / F.v[P.tipo[y]] || x - y), van = []; let v = 0; for (const i of C) { if (v >= falta) break; van.push(i); v += this.vale(i); } if (v >= falta && v < 0.45 * total) this.aparte('partida', van, G, v); }
     }
     // al abrirse los pueblos, uno solo por cada pueblo vacío de este lado: tomarlos no pide más, y el que manda a todos juntos a uno le regala los otros. A los que quedan a mitad de camino, de a dos: ahí va también el otro, y uno contra uno es tirar una moneda
@@ -476,7 +487,7 @@ export class Estratega {
       const C = this.ej.filter((i) => { const u = U.get(i); return (!u.sq || u.sq === M) && u.cura < 0 && P.tipo[i] !== T.tan; }).sort((x, y) => this.dista(x, this.aPueblo(g)) / Cuentas.cuad(F.v[P.tipo[x]]) - this.dista(y, this.aPueblo(g)) / Cuentas.cuad(F.v[P.tipo[y]]) || x - y), n = adel(g) > m.lejos * this.largo && P.tipo[C[0]] !== T.exp ? 2 : 1; if (C.length < n) break; this.aparte('partida', C.slice(0, n), this.aPueblo(g), V(C.slice(0, n)));
     }
     if (m.visita && t > Math.max(m.visita0, this.tVis) && this.sqs.length < 2 && !(this.alarma?.p > MOLESTA) && !this.vaDeVisita(mios)) this.tVis = t + 30;
-    if (this.islas.size) this.vuelan(M);
+    if (this.islas.size) this.vuelan(M); else if (this.mar !== null) this.mar.alFaro(M, total);
     this.junta(M); this.grueso({ vG, res, casa, refugio, flaco, prisa, apuro, mios, adel, OB, S });
   }
   /** El Fácil sale de a dos o tres cada tantos minutos, tenga la tropa que tenga: va por el pueblo que menos le cueste y, si no hay ninguno, por algo suelto del otro o a asomarse a su base. Antes, con menos tropa que el otro no salía más, y el que recién empieza se pasaba la partida sin ver a nadie. */
@@ -530,9 +541,9 @@ export class Estratega {
     }
     const Ce = this.suCentro(cx, cz) ?? { x: OB.x, z: OB.z, casa: 1, muro: 0 }, muro = Ce.muro, W = m.ojo * P.pesa(o); if (vG > GENERAL.remata * (W + CASA * muro) && vG > 0.6 * V(L) && !M.T) return this.va(M, Ce, vG);   // le sobra con qué: a terminar
     // algo propio en apuros y a tiro: ayudarlo
-    let au = null, ap = 0; for (const { x, z } of [...P.edis[b].filter((e) => (P.tipo[e] === PUE || !this.enCasa(P.x[e], P.z[e])) && !this.islas.has(e)).map((e) => ({ x: P.x[e], z: P.z[e] })), ...this.lugaresDeLey]) { if (flaco && this.adel(x, z) > 150) continue; const vuela = this.aire(o, x, z, 85), v = P.pesa(o, x, z, 85) - (vuela < 0.35 * vG ? vuela : 0); if (vuela && vuela < 0.35 * vG && v <= MOLESTA) this.arriba(x, z, vuela); if (v > MOLESTA && v > ap && vG + 0.7 * this.muro(b, x, z, 50) > (flaco ? 1.1 : 0.9) * this.hayQue(x, z)) { ap = v; au = { x, z, cuida: 1 }; } } if (au && lejos(au.x, au.z, cx, cz) > 55) return this.va(M, au, vG);
+    let au = null, ap = 0; for (const { x, z } of [...P.edis[b].filter((e) => (P.tipo[e] === PUE || !this.enCasa(P.x[e], P.z[e])) && !this.allende(e)).map((e) => ({ x: P.x[e], z: P.z[e] })), ...this.lugaresDeLey]) { if (flaco && this.adel(x, z) > 150) continue; const vuela = this.aire(o, x, z, 85), v = P.pesa(o, x, z, 85) - (vuela < 0.35 * vG ? vuela : 0); if (vuela && vuela < 0.35 * vG && v <= MOLESTA) this.arriba(x, z, vuela); if (v > MOLESTA && v > ap && vG + 0.7 * this.muro(b, x, z, 50) > (flaco ? 1.1 : 0.9) * this.hayQue(x, z)) { ap = v; au = { x, z, cuida: 1 }; } } if (au && lejos(au.x, au.z, cx, cz) > 55) return this.va(M, au, vG);
     M.dentro = false; const front = refugio(); if (lejos(front.x, front.z, M.x, M.z) > 30) { M.x = front.x; M.z = front.z; }
-    if (apuro) { let g = -1, w = 1e9; for (const p of T5) { if (!this.queda(p)) continue; const h = this.hayQue(P.x[p], P.z[p]) + lejos(P.x[p], P.z[p], cx, cz); if (h < w) { w = h; g = p; } } if (g >= 0) return this.va(M, this.aPueblo(g), vG); }   // el otro tiene los cinco pueblos y se acaba el tiempo: al más flojo, con lo que haya
+    if (apuro) { let g = -1, w = 1e9; for (const p of T5) { if (!this.queda(p)) continue; const h = (this.lejanas !== null && this.lejanas.has(p) ? this.mar.pide(p) : this.hayQue(P.x[p], P.z[p])) + lejos(P.x[p], P.z[p], cx, cz); if (h < w) { w = h; g = p; } } if (g >= 0) { const G = this.aPueblo(g); if (this.allende(g)) G.apuro = true; return this.va(M, G, vG); } }   // el otro tiene los cinco pueblos y se acaba el tiempo: al más flojo, con lo que haya
     if (t < this.tNo || flaco || t < this.tr.esperaHasta) return; const juntos = vG > 0.72 * V(L);        // no sale a lo grande hasta que llegaron casi todos
     if (prisa && juntos) {                                                     // apurar: a los obreros y a lo blando, primero al puesto de afuera y después a la base
       let g = null, br = m.pideBase ?? 1; const mira = (x, z, k) => { const r = (vG / (P.pesa(o, x, z, 110) * m.ojo + 0.8 * this.muro(o, x, z, 80) + 60)) * k; if (r > br) { br = r; g = { x, z, casa: 1, prisa: 1 }; } };
@@ -542,21 +553,21 @@ export class Estratega {
     const conArt = !this.abre('art') || Ce.muro < 700 || W < 0.25 * vG || L.filter((i) => P.tipo[i] === ART).length > 1; if (conArt) this.sinArt = t; const listos = conArt || t - (this.sinArt ??= t) > 150;
     // el que ya tiene cuatro de los cinco va por el que falta: con todos en la mano, cinco minutos de aguantar terminan la partida, y salen más baratos que voltear un Centro. Y mientras corre esa cuenta, el que tiene que venir es el otro
     if (m.quinto && t > DOMINIO.desde - 200) {
-      if (P.eco[b].dom > 0 && vG < GENERAL.sobra * (W + CASA * muro)) return; if (mios.length === T5.length - 1) { const p = T5.find((q) => P.bando[q] !== b); if (this.queda(p) && vG / (this.hayQue(P.x[p], P.z[p]) + 80) > m.quinto) return this.va(M, this.aPueblo(p), vG); }
+      if (P.eco[b].dom > 0 && vG < GENERAL.sobra * (W + CASA * muro)) return; if (mios.length === T5.length - 1) { const p = T5.find((q) => P.bando[q] !== b); if (this.queda(p) && vG / (this.hayQue(P.x[p], P.z[p]) + 80) > m.quinto && !(this.allende(p) && vG <= this.mar.pide(p))) return this.va(M, this.aPueblo(p), vG); }
     }
     // la base enemiga: con la mayoría de los pueblos y con qué, o cuando ya no queda más por juntar
     const lleno = S.pob >= S.techo - 5 - (S.et >= 4 && this.tiene('bes') ? UNI.bes.pob : 0);
     if (this.mayoria && juntos && listos) { const pide = m.pideBase * (1 - 0.35 * this.vieja) * (P.pesa(o, Ce.x, Ce.z, 240) * m.ojo + CASA * muro); if (vG > pide || vG > GENERAL.sobra * (W + CASA * muro) || (lleno && (t > m.apuro || S.r.c + S.r.h + S.r.l > 1400) && vG > (0.65 - 0.25 * this.vieja) * pide)) return this.va(M, Ce, vG); }
     // el pueblo que más conviene
-    if (mios.length >= this.topePueblos) return; let bl = -1, mr = 0, w = 0; for (const p of T5) if (P.bando[p] !== b && this.queda(p)) { const h = this.hayQue(P.x[p], P.z[p]), r = vG / (h + 80), f = (Math.min(r, 3) / (1 + lejos(P.x[p], P.z[p], cx, cz) / 200)) * (1 - (0.15 * Math.abs(adel(p) - this.largo / 2)) / 200); if (r > m.pide && f > w) { w = f; bl = p; } if (r > mr) mr = r; }
+    if (mios.length >= this.topePueblos) return; let bl = -1, mr = 0, w = 0; for (const p of T5) if (P.bando[p] !== b && this.alGrueso(p)) { const h = this.hayQue(P.x[p], P.z[p]), r = vG / (h + 80), f = (Math.min(r, 3) / (1 + lejos(P.x[p], P.z[p], cx, cz) / 200)) * (1 - (0.15 * Math.abs(adel(p) - this.largo / 2)) / 200); if (r > m.pide && f > w) { w = f; bl = p; } if (r > mr) mr = r; }
     // no hay pueblo que convenga: una salida corta contra lo que el otro tiene más suelto (un Depósito, unas Huertas, los obreros que andan por ahí). No hace falta tener la mayoría de los pueblos para ir a molestarlo
     if (bl < 0 && juntos && vG > 350 && t > 300 && t - Math.max(this.tEsp, this.tCorta) > m.corta) { this.tCorta = t; const G = this.suelto(vG, cx, cz); if (G) return this.va(M, G, vG); }
-    if (bl < 0 && t - this.tEsp > m.paciencia && (lleno || mr > 0.8)) { for (const p of T5) if (P.bando[p] !== b && this.queda(p) && vG / (this.hayQue(P.x[p], P.z[p]) + 80) >= mr * 0.999) bl = p; this.tEsp = t; }
+    if (bl < 0 && t - this.tEsp > m.paciencia && (lleno || mr > 0.8)) { for (const p of T5) if (P.bando[p] !== b && this.alGrueso(p) && vG / (this.hayQue(P.x[p], P.z[p]) + 80) >= mr * 0.999) bl = p; this.tEsp = t; }
     if (bl >= 0) this.va(M, this.aPueblo(bl), vG);
   }
   /** Lo del otro que está más lejos de sus cañones y de su tropa, contando lo que cuesta llegar. */
   suelto(v, x, z) {
-    const P = this.P, o = 1 - this.bando; let m = null, w = 0; for (const e of P.edis[o]) { const t = P.tipo[e]; if (t === PUE || F.casa[t] || F.def[t]) continue; const h = this.hayQue(P.x[e], P.z[e], 105); if (h * 1.3 > v) continue; const f = (t === T.deposito ? 1.4 : t === T.huerta ? 1.2 : 0.8) / (1 + lejos(P.x[e], P.z[e], x, z) / 250) / (1 + h / 400); if (f > w) { w = f; m = e; } }
+    const P = this.P, o = 1 - this.bando; let m = null, w = 0; for (const e of P.edis[o]) { const t = P.tipo[e]; if (t === PUE || F.casa[t] || F.def[t] || (this.mar !== null && this.mar.isla(P.x[e], P.z[e]))) continue; const h = this.hayQue(P.x[e], P.z[e], 105); if (h * 1.3 > v) continue; const f = (t === T.deposito ? 1.4 : t === T.huerta ? 1.2 : 0.8) / (1 + lejos(P.x[e], P.z[e], x, z) / 250) / (1 + h / 400); if (f > w) { w = f; m = e; } }
     let x1 = P.x[m], z1 = P.z[m]; for (const d of this.duele(false)) { const h = this.hayQue(d.x, d.z, 105); if (h * 1.3 > v) continue; const f = d.vale / (1 + lejos(d.x, d.z, x, z) / 250) / (1 + h / 400); if (f > w) { w = f; m = d.id; x1 = d.x; z1 = d.z; } }
     return m === null ? null : { x: x1, z: z1, casa: 1, prisa: 1, corta: 1 };
   }
@@ -564,9 +575,9 @@ export class Estratega {
   duele(anda) { const P = this.P, o = 1 - this.bando; return P.conLey ? P.ley[o].flanco(P, o).filter((d) => (d.id >= 0 && P.vivo[d.id] === 1 && !F.edif[P.tipo[d.id]]) === anda && !this.vedado(d.x, d.z)) : []; }
   aPueblo(p) { return { pt: p, x: this.P.x[p], z: this.P.z[p] }; }
   /** El pueblo ajeno que se puede tomar con poco. */
-  flojo(x, z, v) { const P = this.P; let m = null, w = 0; for (const p of P.pueblos) if (P.bando[p] !== this.bando && this.queda(p) && !this.sqs.some((q) => q.T?.pt === p)) { const h = this.hayQue(P.x[p], P.z[p], 105); if (h * 1.4 > v) continue; const f = 1 / (1 + lejos(P.x[p], P.z[p], x, z) / 150) / (1 + h / 250); if (f > w) { w = f; m = p; } } return m === null ? null : this.aPueblo(m); }
+  flojo(x, z, v) { const P = this.P; let m = null, w = 0; for (const p of P.pueblos) if (P.bando[p] !== this.bando && this.alGrueso(p) && !this.sqs.some((q) => q.T?.pt === p)) { const h = this.hayQue(P.x[p], P.z[p], 105); if (h * 1.4 > v) continue; const f = 1 / (1 + lejos(P.x[p], P.z[p], x, z) / 150) / (1 + h / 250); if (f > w) { w = f; m = p; } } return m === null ? null : this.aPueblo(m); }
   /** Dónde hay obreros enemigos mal cuidados. */
-  presa(v, q) { const P = this.P, o = 1 - this.bando; let m = -1, w = 0; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (P.tipo[i] !== OBR || P.fuera[i] || !P.visto[i]) continue; const h = this.hayQue(P.x[i], P.z[i], 55); if (h > v * 0.9) continue; const f = 1 / (1 + h / v) / (1 + (q ? lejos(P.x[i], P.z[i], q.cx, q.cz) / 100 : 0)); if (f > w) { w = f; m = i; } }
+  presa(v, q) { const P = this.P, o = 1 - this.bando; let m = -1, w = 0; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (P.tipo[i] !== OBR || P.fuera[i] || !P.visto[i] || (this.mar !== null && (P.flota[i] || this.mar.isla(P.x[i], P.z[i])))) continue; const h = this.hayQue(P.x[i], P.z[i], 55); if (h > v * 0.9) continue; const f = 1 / (1 + h / v) / (1 + (q ? lejos(P.x[i], P.z[i], q.cx, q.cz) / 100 : 0)); if (f > w) { w = f; m = i; } }
     for (const d of this.duele(true)) { const h = this.hayQue(d.x, d.z, 55); if (h > v * 0.9 || P.fuera[d.id] || !P.visto[d.id]) continue; const f = d.vale / (1 + h / v) / (1 + (q ? lejos(d.x, d.z, q.cx, q.cz) / 100 : 0)); if (f > w) { w = f; m = d.id; } } return m < 0 ? null : { x: P.x[m], z: P.z[m], presa: m, gen: P.gen[m] }; }
 
   /* ------------------------------------------------------------ por dónde ir */
@@ -585,7 +596,7 @@ export class Estratega {
     const P = this.P, o = 1 - this.bando, t = P.t; if (q.st === 'huye' || q.T?.presa !== undefined || this.aguardan(q)) return g;
     if (t >= (q.tc ?? 0)) {
       q.tc = t + 2.5; q.firme = false; let v = 0, x = 0, z = 0, vuelan = 0, corren = 0, lejanos = 0; let paso = 0; for (const i of q.ids) paso += (F.v[P.tipo[i]] * 1.3) / q.ids.length; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (!F.arma[P.tipo[i]] || lejos(P.x[i], P.z[i], q.cx, q.cz) > 80) continue; const w = this.vale(i); v += w; x += P.x[i] * w; z += P.z[i] * w; if (P.tipo[i] === T.nav) vuelan += w; if (F.min[P.tipo[i]]) lejanos++; if (F.v[P.tipo[i]] > paso) corren += w; }
-      const mio = this.suma(q.ids); if (v < 0.12 * mio || vuelan > 0.5 * v || (corren > 0.5 * v && v < 0.4 * mio) || (x /= v, z /= v, v < 0.6 * mio && this.muro(o, x, z, 50) > 0.15 * mio)) q.foco = null; else if (!q.foco || lejos(q.foco.x, q.foco.z, x, z) > 14) q.foco = { x, z }; q.firme = !!q.foco && q.st === 'aguanta' && v > 0.6 * mio && !lejanos && !!this.abrigo(q.x, q.z) && lejos(q.cx, q.cz, q.x, q.z) < 40;   // esperando, y con dónde cubrirse, que vengan ellos
+      const mio = this.suma(q.ids); if (v < 0.12 * mio || vuelan > 0.5 * v || (corren > 0.5 * v && v < 0.4 * mio) || (x /= v, z /= v, v < 0.6 * mio && this.muro(o, x, z, 50) > 0.15 * mio) || (this.mar !== null && this.mar.mojado(x, z))) q.foco = null; else if (!q.foco || lejos(q.foco.x, q.foco.z, x, z) > 14) q.foco = { x, z }; q.firme = !!q.foco && q.st === 'aguanta' && v > 0.6 * mio && !lejanos && !!this.abrigo(q.x, q.z) && lejos(q.cx, q.cz, q.x, q.z) < 40;   // esperando, y con dónde cubrirse, que vengan ellos
     }
     return q.foco && !q.firme ? { q: 'avanzar', ...q.foco, r: 24 } : g;
   }
@@ -674,7 +685,7 @@ export class Estratega {
     /** Con artillería no hace falta meterse debajo de los cañones: ella tira de más lejos que cualquier defensa, y los demás la cuidan desde afuera de su alcance. El que quiera cortarlo tiene que salir. */
     const sitia = (x, z, R, v, c = -1) => {
       const L = q.ids.filter((i) => P.tipo[i] === ART && P.hp[i] > P.hpMax[i] * 0.3 && lejos(P.x[i], P.z[i], q.cx, q.cz) < 70); q.sitia = false; if (L.length < 2 || (G.ts && P.t - G.ts > 330 + 270 * this.vieja) || (G.ts && P.pesa(o) < 0.3 * v && c >= 0 && this.sangre(q.ids, c) < 0.3 * v)) return null;
-      let d = -1, dd = 1e9; for (const e of P.edis[o]) { const t = P.tipo[e]; if (!F.arma[t] || t === PUE || P.obra[e] < 1) continue; const l = lejos(P.x[e], P.z[e], q.cx, q.cz) - (e === q.def ? 15 : 0); if (l < dd && (l < 62 || lejos(P.x[e], P.z[e], x, z) < R)) { dd = l; d = e; } } if (d < 0) return null;
+      let d = -1, dd = 1e9; for (const e of P.edis[o]) { const t = P.tipo[e]; if (!F.arma[t] || F.alMar[t] || t === PUE || P.obra[e] < 1) continue; const l = lejos(P.x[e], P.z[e], q.cx, q.cz) - (e === q.def ? 15 : 0); if (l < dd && (l < 62 || lejos(P.x[e], P.z[e], x, z) < R)) { dd = l; d = e; } } if (d < 0) return null;
       if (d !== q.def || G.sx === undefined) { q.def = d; const a = q.cx - P.x[d], c = q.cz - P.z[d], l = Math.sqrt(a * a + c * c) || 1, f = F.ran[P.tipo[d]] + 10; G.sx = P.x[d] + (a / l) * f; G.sz = P.z[d] + (c / l) * f; } G.ts ??= P.t; q.sitia = true; return { q: 'avanzar', x: G.sx, z: G.sz, r, art: { q: 'atacar', blanco: d, x: P.x[d], z: P.z[d], r: 1e9 } };
     };
     if (G.presa !== undefined) return P.vivo[G.presa] && P.gen[G.presa] === G.gen && !P.fuera[G.presa] ? { q: 'atacar', blanco: G.presa, x: P.x[G.presa], z: P.z[G.presa], r: 1e9 } : { q: 'avanzar', x: G.x, z: G.z, r };
@@ -708,7 +719,7 @@ export class Estratega {
   }
   /** Que cada grupo haga lo suyo. La orden va sólo al que no la tiene y al que se quedó parado lejos: repetírsela a todos los haría rearmar la fila a cada rato. */
   lleva(q) {
-    const P = this.P, t = P.t, atras = []; if (!q.ids.length) return; const g = this.encima(q, this.desvia(q, this.meta(q))); q.abre = this.tr.abierto && q.st === 'va' && g.q === 'avanzar' && !g.art && !q.foco && lejos(q.cx, q.cz, g.x, g.z) > (q.abre ? 45 : 60);
+    const P = this.P, t = P.t, atras = []; if (!q.ids.length) return; const g = this.encima(q, this.desvia(q, this.mar !== null ? this.mar.cruce(q, () => this.meta(q)) : this.meta(q))); q.abre = this.tr.abierto && q.st === 'va' && g.q === 'avanzar' && !g.art && !q.foco && lejos(q.cx, q.cz, g.x, g.z) > (q.abre ? 45 : 60);
     const pie = q.st === 'aguanta' && q.n !== 'puesto' && g.q === 'avanzar' && (!q.foco || q.firme) ? this.abrigo(q.x, q.z) : null;   // la que espera, a cubierto; la que va por algo, no, y el que cuida un pueblo no se le aleja
     const van = [g, g.art ?? g, g.atras ?? g, ...(pie ? [{ ...g, ...pie }] : [])].map((g) => ({ g, L: [], firma: `${g.q}${g.blanco ?? ''}:${Math.round(g.x / 9)}:${Math.round(g.z / 9)}${q.abre ? ':abierto' : ''}` }));
     for (const i of q.ids) {
@@ -725,7 +736,7 @@ export class Estratega {
     F3.forEach((K, k) => { if (!K.length) return; const x = g.x + (k - 1) * FILA * (c / l), z = g.z - (k - 1) * FILA * (a / l); this.ordena(K, this.pisable(x, z) ? { ...g, x, z } : g); });
   }
   /** Toda orden a la tropa sale por acá, también la de ir a curarse. Con leyes, la facción puede quedarse con algunos: `ia.ordena(E, ids, g)` devuelve a quiénes se les dice. */
-  ordena(ids, g) { const f = this.P.conLey ? this.ley.ia.ordena : null; if (f && !(ids = f(this, ids, g)).length) return; this.P.orden(this.bando, { q: g.q, ids, x: g.x, z: g.z, blanco: g.blanco }); }
+  ordena(ids, g) { const f = this.P.conLey ? this.ley.ia.ordena : null; if (f && !(ids = f(this, ids, g)).length) return; if (this.mar !== null) g = this.mar.seco(g); this.P.orden(this.bando, { q: g.q, ids, x: g.x, z: g.z, blanco: g.blanco }); }
   /** Los que todavía no salieron, y los que se están curando. */
   reserva() {
     const P = this.P, b = this.bando, t = P.t, L = [], K = [], at = {}, al = this.alarma, p = al ? (this.sale1 ? al : { x: this.B.x + this.ax * 16, z: this.B.z + this.az * 16 }) : this.plaza;

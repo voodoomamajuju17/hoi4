@@ -32,6 +32,8 @@ export class Nav {
     this.n = n; this.celda = celda; this.medio = medio; this.borde = medio - celda;
     this.salto = DI.map((d, q) => DJ[q] * n + d);
     this.paso = paso; this.puesto = new Uint8Array(n * n); this.version = 0;   // lo que dice el mapa, y lo que tapan los edificios
+    /** Sólo en la red del que cruza el agua (agua/cruce.js): `moja[k]`, 1 donde se va a flote; `ribera[k]`, a cuántas celdas está la orilla (1, pegada); `flote`, lo que cuesta ese paso. En las demás es null, y nada de esto corre. */
+    this.moja = mapa.moja ?? null; this.ribera = mapa.ribera ?? null; this.flote = mapa.flote ?? 0;
     /** Lo que no puede quedar encerrado. `campo`: todas sus celdas; lo demás (bases, pueblos), que se le pueda llegar a algún costado. */
     this.lugares = [...(mapa.bases ?? []).map((p) => ({ x: p.x, z: p.z, r: 0, campo: false })), ...(mapa.pueblos ?? []).map((p) => ({ x: p.x, z: p.z, r: 0, campo: false })), ...(mapa.campos ?? []).map((p) => ({ x: p.x, z: p.z, r: p.r, campo: true }))];
     const N = n * n, dos = (A) => [new A(N), new A(N)];
@@ -55,18 +57,19 @@ export class Nav {
   _pisa(c, k) { const n = this.n, i = k % n, j = (k / n) | 0; return i && j && i < n - 1 && j < n - 1 && !this.puesto[k] && (c ? this.paso[k] === 0 : this.paso[k] < 2) ? 1 : 0; }
   /** Rehace holgura, vecinas y costos cuando cambió lo libre adentro de ese recuadro de celdas. Afuera de lo que alcanza el cambio, lo que hay ya vale y sirve de borde. */
   _mideAlrededor(c, i0, i1, j0, j1) {
-    const n = this.n, L = this.libre[c], H = this.holg[c], V = this.vec[c], S = this.salto, R = this.recta[c], D = this.diag[c], de = (v, m) => Math.max(0, v - m), a = (v, m) => Math.min(n - 1, v + m);
+    const n = this.n, L = this.libre[c], H = this.holg[c], V = this.vec[c], S = this.salto, R = this.recta[c], D = this.diag[c], W = this.moja, fl = this.flote, de = (v, m) => Math.max(0, v - m), a = (v, m) => Math.min(n - 1, v + m);
     // holgura: a cuántas celdas está lo cerrado más próximo (1 = pegada). Dos barridos, uno para cada lado
     const x0 = de(i0, HOLGURA), x1 = a(i1, HOLGURA), z0 = de(j0, HOLGURA), z1 = a(j1, HOLGURA);
     for (let j = z0; j <= z1; j++) for (let k = j * n + x0, f = j * n + x1; k <= f; k++) H[k] = L[k] ? Math.min(HOLGURA, 1 + Math.min(H[k - 1], H[k - n], H[k - n - 1], H[k - n + 1])) : 0;
     for (let j = z1; j >= z0; j--) for (let k = j * n + x1, f = j * n + x0; k >= f; k--) if (L[k]) H[k] = Math.min(H[k], 1 + H[k + 1], 1 + H[k + n], 1 + H[k + n + 1], 1 + H[k + n - 1]);
     for (let j = de(j0, 1); j <= a(j1, 1); j++) for (let k = j * n + de(i0, 1), f = j * n + a(i1, 1); k <= f; k++) {
       let v = 0; if (L[k]) for (let q = 0; q < 8; q++) if (L[k + S[q]] && !(q & 1 && (!L[k + S[(q + 1) & 7]] || !L[k + S[q - 1]]))) v |= 1 << q;   // nadie corta una esquina
+      if (W && v) for (let q = 1; q < 8; q += 2) if (v & (1 << q) && (W[k + S[q]] !== W[k] || W[k + S[(q + 1) & 7]] !== W[k] || W[k + S[q - 1]] !== W[k])) v &= ~(1 << q);   // ni la punta de una orilla: al agua se entra y se sale de frente
       V[k] = v;
     }
     // costo por celda. [0] para grupos chicos, [1] para grandes, que esquivan los pasos angostos si el rodeo es razonable
     for (let j = de(j0, 4); j <= a(j1, 4); j++) for (let k = j * n + de(i0, 4), f = j * n + a(i1, 4); k <= f; k++) {
-      if (!L[k]) { R[0][k] = R[1][k] = D[0][k] = D[1][k] = 0; continue; } const h = H[k]; let p = h === 1 ? (c ? 8 : 6) : h === 2 && c ? 6 : 5, g = p;
+      if (!L[k]) { R[0][k] = R[1][k] = D[0][k] = D[1][k] = 0; continue; } if (W && W[k]) { R[0][k] = R[1][k] = fl; D[0][k] = D[1][k] = Math.round(fl * 1.4); continue; } const h = H[k]; let p = h === 1 ? (c ? 8 : 6) : h === 2 && c ? 6 : 5, g = p;
       if (h === 1) { const w = Math.min(this._ancho(L, k, S[0]), this._ancho(L, k, S[1]), this._ancho(L, k, S[2]), this._ancho(L, k, S[3])); if (w === 1) g += c ? 24 : 8; else if (w === 2) g += c ? 10 : 2; }
       R[0][k] = p; D[0][k] = Math.round(p * 1.4); R[1][k] = g; D[1][k] = Math.round(g * 1.4);
     }
@@ -178,10 +181,10 @@ export class Nav {
   ve(c, x0, z0, x1, z1, w) {
     const L = this.libre[c], H = this.holg[c], n = this.n, m = this.medio, inv = 1 / this.celda, dx = x1 - x0, dz = z1 - z0, largo = Math.sqrt(dx * dx + dz * dz);
     if (largo < 0.01) return L[this.celdaDe(x0, z0)] === 1;
-    const ux = dx / largo, uz = dz / largo, wx = uz * w, wz = -ux * w;
+    const ux = dx / largo, uz = dz / largo, wx = uz * w, wz = -ux * w, W = this.moja, B = this.ribera, w0 = W ? W[this.celdaDe(x0, z0)] : 0;
     for (let t = 0; ;) {
-      const x = x0 + ux * t, z = z0 + uz * t, k = (((z + m) * inv) | 0) * n + (((x + m) * inv) | 0), h = H[k];
-      if (!h) return false;
+      const x = x0 + ux * t, z = z0 + uz * t, k = (((z + m) * inv) | 0) * n + (((x + m) * inv) | 0); let h = H[k];
+      if (!h) return false; if (W) { if (W[k] !== w0) return false; if (B[k] < h) h = B[k]; }   // derecho no se entra al agua ni se sale: eso lo decide el camino, que sabe lo que cuesta
       let s = (h - 1) * this.celda - w;
       if (s < 1) {
         if (!L[(((z + wz + m) * inv) | 0) * n + (((x + wx + m) * inv) | 0)] || !L[(((z - wz + m) * inv) | 0) * n + (((x - wx + m) * inv) | 0)]) return false;
@@ -206,21 +209,21 @@ export class Nav {
   suelta(f) { if (f && f.refs > 0) f.refs--; }
   _aRehacer(f) { if (f.version !== this.version && !f.enCola) { f.enCola = true; this.rehace.push(f); } }
 
-  /** Trabaja en los campos pedidos hasta recorrer `cupo` celdas. Primero los que todavía no sirven; con lo que sobra, rehace los que quedaron viejos: se calculan aparte y se cambian de una vez al terminar. */
+  /** Trabaja en los campos pedidos hasta recorrer `cupo` celdas. Primero los que todavía no sirven; con lo que sobra, rehace los que quedaron viejos: se calculan aparte y se cambian de una vez al terminar. Devuelve lo que no gastó. */
   avanza(cupo) {
     let retoque = Math.min(cupo, RETOQUE);
     while (cupo > 0) {
       let f = this._f; const c0 = cupo;
       if (!f) {
         if (this.cola.length) f = this.cola[0];
-        else { while (this.rehace.length && !f) { let b = 0; for (let a = 0; a < this.rehace.length; a++) if (this.rehace[a].roto) { b = a; break; } f = this.rehace[b]; if (f.refs) break; f.enCola = false; if (f.roto) f.meta = -1; this.rehace.splice(b, 1); f = null; } if (!f) return; }
+        else { while (this.rehace.length && !f) { let b = 0; for (let a = 0; a < this.rehace.length; a++) if (this.rehace[a].roto) { b = a; break; } f = this.rehace[b]; if (f.refs) break; f.enCola = false; if (f.roto) f.meta = -1; this.rehace.splice(b, 1); f = null; } if (!f) return cupo; }
         this._f = f;
       }
       if (!f.refs) {                                                       // lo pidieron y ya nadie lo quiere: clics seguidos. El que ya servía queda guardado
         this._corta(); f.enCola = false;
         if (f.listo) { this.rehace.splice(this.rehace.indexOf(f), 1); if (f.roto) f.meta = -1; } else { this.cola.shift(); this.campos.splice(this.campos.indexOf(f), 1); } continue;
       }
-      const calma = f.listo && !f.roto && !this.cola.length; if (calma && retoque <= 0) return;   // si hay uno nuevo esperando, éste termina de una vez
+      const calma = f.listo && !f.roto && !this.cola.length; if (calma && retoque <= 0) return cupo;   // si hay uno nuevo esperando, éste termina de una vez
       const D = f.listo ? this._otro : f.D, V = this.vec[f.c], R = this.recta[f.c][f.grande], G = this.diag[f.c][f.grande], S = this.salto, hasta = calma ? cupo - retoque : 0;
       if (!this.enCola) { this.dist = 0; if (f.listo) D.fill(LEJOS); this._siembra(f, D); }
       { // lo mismo que antes, con todo a mano: el orden en que se visita cada celda no cambia
@@ -239,6 +242,7 @@ export class Nav {
       this._f = null; f.version = this.version; f.roto = f.enCola = false;
       if (f.listo) { this._otro = f.D; f.D = D; this.rehace.splice(this.rehace.indexOf(f), 1); } else { f.listo = true; this.cola.shift(); }
     }
+    return cupo;
   }
   _corta() { if (this.enCola) { this.cuantos.fill(0); this.enCola = 0; } this._f = null; }
   /** De dónde sale el campo: la meta o, si está cerrada, todo el borde de lo que la tapa. */

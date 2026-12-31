@@ -34,11 +34,11 @@ export function rehaceCampos(P) {
 }
 /** Los puestos de un campo: en filas curvas del lado de donde se descarga, a unos pasos uno del otro; primero los de adelante, que son los que menos caminan. Si ahí no se puede pisar, en el borde. */
 export function puestos(P, c, b) {
-  if (c.lugar[b]) return c.lugar[b]; const N = P.nav, Z = N.zona[0], e = c.baja[b], q = e >= 0 ? { x: P.x[e], z: P.z[e] } : P.mapa.bases[b], a0 = Cuentas.atan2(q.x - c.x, q.z - c.z), L = new Float32Array(c.lug * 2);
+  if (c.lugar[b]) return c.lugar[b]; const N = P.nav, e = c.baja[b], q = e >= 0 ? { x: P.x[e], z: P.z[e] } : P.mapa.bases[b], a0 = Cuentas.atan2(q.x - c.x, q.z - c.z), L = new Float32Array(c.lug * 2);
   for (let s = 0, r0 = c.r * 0.78, k = 0; s < c.lug; s++, k++) {
     while (((k + 1) >> 1) * (HOMBRO / r0) > ABRE + 1e-6 && r0 > HOMBRO * 1.5) { r0 -= HOMBRO; k = 0; }   // se llenó la fila: la que sigue, más adentro del campo
     const a = a0 + ((k + 1) >> 1) * (k & 1 ? 1 : -1) * (HOMBRO / r0); let x = 0, z = 0, va = false;
-    for (let r = r0; r < c.r + 7 && !va; r += 0.75) { x = c.x + Cuentas.sin(a) * r; z = c.z + Cuentas.cos(a) * r; va = Math.abs(x) < N.borde && Math.abs(z) < N.borde && Z[N.celdaDe(x, z)] === N.mayor[0]; }
+    for (let r = r0; r < c.r + 7 && !va; r += 0.75) { x = c.x + Cuentas.sin(a) * r; z = c.z + Cuentas.cos(a) * r; va = Math.abs(x) < N.borde && Math.abs(z) < N.borde && P.pisa(0, N.celdaDe(x, z)); }
     if (!va) { const k = N.cercana(0, c.x, c.z, N.mayor[0]); x = N.cx(k); z = N.cz(k); } L[2 * s] = x; L[2 * s + 1] = z;
   }
   return (c.lugar[b] = L);
@@ -73,13 +73,13 @@ export function tomaObra(P, i, e) {
 /** Un punto pegado a la pared de un edificio, del lado de (x, z) y corrido según el turno. */
 function enPared(P, e, x, z, s, out) {
   const r = F.radio[P.tipo[e]], h = r + 1.1, X = P.x[e], Z = P.z[e], dx = x - X, dz = z - Z, deX = Math.abs(dx) > Math.abs(dz), N = P.nav, lim = (v, m) => Math.max(-m, Math.min(m, v));
-  for (let q = 0; q < FILA.length; q++) { const o = FILA[(s + q) % FILA.length], a = deX ? X + Math.sign(dx) * h : X + lim(lim(dx, r - 1.5) + o, r), b = deX ? Z + lim(lim(dz, r - 1.5) + o, r) : Z + (Math.sign(dz) || 1) * h; if (N.zona[0][N.celdaDe(a, b)] === N.mayor[0]) { out.x = a; out.z = b; return; } }
+  for (let q = 0; q < FILA.length; q++) { const o = FILA[(s + q) % FILA.length], a = deX ? X + Math.sign(dx) * h : X + lim(lim(dx, r - 1.5) + o, r), b = deX ? Z + lim(lim(dz, r - 1.5) + o, r) : Z + (Math.sign(dz) || 1) * h; if (P.pisa(0, N.celdaDe(a, b))) { out.x = a; out.z = b; return; } }
   Object.assign(out, afuera(P, e, x, z, 0, 1.1));
 }
 /** Dónde deja la carga el que viene de (x, z): en la pared, en lo que le queda más a mano. A los que vienen de más allá de una esquina se los reparte por lo que sigue de la pared, para que no se junten todos en la punta. */
 function enPuerta(P, e, x, z, s, out) {
   const r = F.radio[P.tipo[e]], h = r + 1.1, dx = x - P.x[e], dz = z - P.z[e], N = P.nav, deX = Math.abs(dx) > Math.abs(dz), v = deX ? dz : dx, pasa = Math.abs(v) - r + 0.4, w = Math.sign(v) * Math.max(0, Math.min(Math.abs(v), r - 0.4) - (pasa > 0 ? (s % 4) * 1.1 : 0));
-  out.x = deX ? P.x[e] + Math.sign(dx) * h : P.x[e] + w; out.z = deX ? P.z[e] + w : P.z[e] + (Math.sign(dz) || 1) * h; if (N.zona[0][N.celdaDe(out.x, out.z)] !== N.mayor[0]) enPared(P, e, x, z, s, out);
+  out.x = deX ? P.x[e] + Math.sign(dx) * h : P.x[e] + w; out.z = deX ? P.z[e] + w : P.z[e] + (Math.sign(dz) || 1) * h; if (!P.pisa(0, N.celdaDe(out.x, out.z))) enPared(P, e, x, z, s, out);
 }
 /** Lo próximo de su cola, si le queda algo. */
 export function retoma(P, i) {
@@ -188,10 +188,10 @@ export function adentro(P, i) {
 }
 function sale(P, i) {
   const e = P.tarea[i]; if (P.vivo[e] && P.gen[e] === P.genTarea[i]) P.gente[e]--; P.fuera[i] = 0; P.oficio[i] = P.ofi0[i]; P.tarea[i] = P.tarea0[i]; P.genTarea[i] = P.genT0[i];
-  const N = P.nav; if (N.zona[0][N.celdaDe(P.x[i], P.z[i])] !== N.mayor[0]) { const h = P._hueco(0, F.radio[OBR], P.x[i], P.z[i]); if (h) { P.x[i] = h.x; P.z[i] = h.z; } } P.px[i] = P.qx[i] = P.x[i]; P.pz[i] = P.qz[i] = P.z[i]; if (P.oficio[i] === LIBRE) { P.hx[i] = P.x[i]; P.hz[i] = P.z[i]; } quieto(P, i);
+  const N = P.nav; if (!P.pisa(0, N.celdaDe(P.x[i], P.z[i]))) { const h = P._hueco(OBR, P.x[i], P.z[i]); if (h) { P.x[i] = h.x; P.z[i] = h.z; } } P.px[i] = P.qx[i] = P.x[i]; P.pz[i] = P.qz[i] = P.z[i]; if (P.oficio[i] === LIBRE) { P.hx[i] = P.x[i]; P.hz[i] = P.z[i]; } quieto(P, i);
 }
 /** ¿Algún edificio del otro, terminado y con cañón, llega a ese punto? A ése no se le gana esperando a que pase: el que trabaja ahí se va, y ese campo no sirve hasta que caiga. */
-const aTiro = (P, b, x, z) => P.edis[1 - b].some((e) => { const t = P.tipo[e], M = P.ley[b].miedo; return F.arma[t] && (M === null || (M && M[TIPOS[t]] > 0)) && P.obra[e] >= 1 && Cuentas.cuad(P.x[e] - x) + Cuentas.cuad(P.z[e] - z) < Cuentas.cuad(F.ran[t] + 2); });
+const aTiro = (P, b, x, z) => P.edis[1 - b].some((e) => { const t = P.tipo[e], M = P.ley[b].miedo; return F.arma[t] && !F.alMar[t] && (M === null || (M && M[TIPOS[t]] > 0)) && P.obra[e] >= 1 && Cuentas.cuad(P.x[e] - x) + Cuentas.cuad(P.z[e] - z) < Cuentas.cuad(F.ran[t] + 2); });
 /** ¿Hay enemigos como para correr alrededor de ese punto? Uno o dos que pasan, no: corre el que recibió un tiro. Con tropa propia de sobra al lado, tampoco. El que ya está adentro sale recién cuando queda menos de la mitad: si no, entraría y saldría a cada rato. */
 /** Lo que asusta a un obrero: como `fuerza`, pero la nave cuenta REFUGIO.nave, porque a la gente casi no le hace nada (cohete contra infantería: 15 de 100). */
 const NAVE = T.nav, asusta = (P, b, x, z, R) => { const M = P.ley[1 - b].miedo; if (M !== null) return M ? temido(P, b, x, z, R, M) : 0; let v = fuerza(P, b, x, z, R); if (v > 0) { const L = P.lista[b], R2 = R * R; for (let a = 0, n = P.cuantas[b]; a < n; a++) { const i = L[a]; if (P.tipo[i] !== NAVE) continue; const dx = P.x[i] - x, dz = P.z[i] - z; if (dx * dx + dz * dz < R2) v -= ((1 - REFUGIO.nave) * F.precio[NAVE] * P.hp[i]) / P.hpMax[i]; } } return v; };
@@ -205,7 +205,7 @@ export function revisaObrero(P, i) {
   if (P.eco[b].campana && !P.firme[i]) P.susto[i] = P.t + 1.5; if (en !== i || P.marcha[i] !== FAENA) return;
   const dx = P.x[i] - P.qx[i], dz = P.z[i] - P.qz[i], hizo = Math.sqrt(dx * dx + dz * dz); P.qx[i] = P.x[i]; P.qz[i] = P.z[i]; if (hizo > 0.35 * P.gv[i]) { if (P.atasco[i]) P.atasco[i]--; return; }
   const a = ++P.atasco[i]; P.sucio[i] = 1; P.lado[i] = 0; P.esqgx[i] = 1e9; if (a >= 2) P.fant[i] = 1.6;   // primero prueba por otro lado; después se cuela entre los propios
-  if (a >= 9) { const N = P.nav, f = P.flujoDe(i), k = N.apoyo(0, P.x[i], P.z[i]); if (k >= 0 && f.listo) { const q = N.baja(f, k); P.x[i] = N.cx(q); P.z[i] = N.cz(q); } }   // último recurso, por si queda encajado contra algo: un paso a la fuerza por el camino
+  if (a >= 9) { const N = P.red(i), f = P.flujoDe(i), k = N.apoyo(0, P.x[i], P.z[i]); if (k >= 0 && f.listo) { const q = N.baja(f, k); P.x[i] = N.cx(q); P.z[i] = N.cz(q); } }   // último recurso, por si queda encajado contra algo: un paso a la fuerza por el camino
 }
 /** Una vez por segundo: las Huertas que quedaron secas y tienen quién las trabaje. Lo del bando que se quedó sin nada está en su ley. */
 export function resiembra(P) { for (const c of P.campos) if (c.seca && c.huerta >= 0 && c.g > 0) siembra(P, c); }

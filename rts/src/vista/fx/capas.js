@@ -212,18 +212,20 @@ export class Pedazos extends Capa {
   }
 }
 
-/* ---------- suelo: quemaduras, huellas, resplandores, aros de polvo y ondas de luz, apoyados en el relieve por las cuatro puntas ---------- */
-export const MARCA = { quemadura: 0, oruga: 1, rueda: 2, luz: 3, aro: 4, onda: 5 };
+/* ---------- suelo: quemaduras, huellas, resplandores, aros de polvo, ondas de luz y estelas, apoyados en el relieve por las cuatro puntas ---------- */
+/** La estela es un tramo de la V que deja lo que va por el agua: nace del ancho del casco (un cuarto de `ma`) y se abre con los segundos; la punta de atrás es más vieja que la de adelante en `corrida` vidas, para que empalme con el tramo anterior. */
+export const MARCA = { quemadura: 0, oruga: 1, rueda: 2, luz: 3, aro: 4, onda: 5, estela: 6 };
 export class Suelo extends Capa {
   constructor(escena, U, marcas, huellas, alto) {
     super(escena, cuadrado(), 4, [marcas, huellas], new THREE.ShaderMaterial({ ...PREMULT, side: THREE.DoubleSide, uniforms: U, vertexShader: `
       attribute vec4 i0, i1, i2, i3; uniform float uT; varying vec2 vQ, vW; varying vec4 vCol; varying vec3 vK;
       void main() {
         float e = uT - i2.y, k = e / i2.z; if (e < 0. || k >= 1.) { ${AFUERA} }
-        float tipo = floor(i2.w), cr = tipo > 3.5 ? mix(.25, 1., 1. - pow(1. - k, 3.)) : 1.; vec2 q = position.xy, m = (q * cr) * .5 + .5; float s = sin(i2.x), c = cos(i2.x);
+        float tipo = floor(i2.w); vec2 q = position.xy, cr = vec2(tipo > 3.5 ? mix(.25, 1., 1. - pow(1. - k, 3.)) : 1.); if (tipo > 5.5) { k = min(k + (1. - q.y) * .5 * fract(i2.w), 1.); cr = vec2(mix(.25, 1., k), 1.); }
+        vec2 m = (q * cr) * .5 + .5; float s = sin(i2.x), c = cos(i2.x);
         vec2 o = vec2(q.x * i0.z, q.y * i0.w) * cr; vec3 p = vec3(i0.x + c * o.x + s * o.y, mix(mix(i1.x, i1.y, m.x), mix(i1.z, i1.w, m.x), m.y) + .04, i0.y - s * o.x + c * o.y);
         vec4 mv = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; ${ARRIMA('.2 + min(i0.z * (tipo > 3.5 ? .16 : tipo > 2.5 ? .42 : .05), 4.5)')}
-        vQ = q; vW = p.xz; vCol = i3; vK = vec3(k, tipo, o.y + fract(i2.w) * 8.);
+        vQ = q; vW = p.xz; vCol = i3; vK = vec3(k, tipo, tipo > 5.5 ? cr.x * 4. : o.y + fract(i2.w) * 8.);
       }`, fragmentShader: BR + `
       uniform sampler2D uRuido; uniform vec3 uSolC, uCieloC; varying vec2 vQ, vW; varying vec4 vCol; varying vec3 vK;
       void main() {
@@ -236,6 +238,10 @@ export class Suelo extends Capa {
           a *= (.55 + .6 * n.r) * (.75 + .5 * n2.g) * (1. - smoothstep(.35, 1., k)) * clamp((1. - abs(vQ.y)) / .165, 0., 1.);
         }
         else if (vK.y < 3.5) { float r = length(vQ); a = pow(max(1. - r, 0.), 1.7) * (1. - k) * (1. - k); tapa = .12; }
+        else if (vK.y > 5.5) {                               // estela: la espuma de los dos bordes de la V, rota por el ruido, y el agua revuelta del medio, que se va enseguida
+          vec4 n3 = texture2D(uRuido, vW * .47); float u = abs(vQ.x), w = u * vK.z, f = 1. - k;
+          vec4 n4 = texture2D(uRuido, vW * .8 + n3.rg * .2); float roto = smoothstep(.3, .7, n4.r * .6 + n3.b * .55), fuera = smoothstep(1., .72, u + (n4.g - .5) * .22);   // la espuma, en copos; el borde, comido por el ruido para que no se vea la costura de un tramo con otro
+          a = (smoothstep(.5, .86, u + (n3.g - .5) * .3) * f * sqrt(f) * (.2 + 1.2 * roto) + f * f * .34 * roto * (.3 + n2.r) + smoothstep(1.1, .2, w + (n3.g - .5) * .6) * smoothstep(.32, 0., k) * (.25 + .8 * roto)) * fuera; c *= uCieloC + uSolC * .7; }
         else if (vK.y > 4.5) { float r = length(vQ); a = (smoothstep(.72, .97, r) * .55 + smoothstep(.9, .965, r)) * smoothstep(1., .985, r) * pow(1. - k, 1.4); tapa = .25; }
         else { float r = length(vQ); a = smoothstep(.45, .85, r + (n.g - .5) * .3) * smoothstep(1., .82, r + (n2.g - .5) * .2) * (1. - k) * (1. - k) * (.5 + n2.r); c *= uCieloC + uSolC * .7; }
         a *= vCol.a; if (a < .004) discard;

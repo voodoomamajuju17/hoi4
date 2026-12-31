@@ -1,4 +1,4 @@
-import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, REPARAR, SUBE, TRUEQUE, COBIJO, BARRICADA } from '../nucleo/datos.js';
+import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, REPARAR, SUBE, TRUEQUE, COBIJO, BARRICADA, MAR } from '../nucleo/datos.js';
 import { FACCIONES } from '../facciones/index.js';
 
 /**
@@ -55,6 +55,9 @@ const D = {
   // los de una sola facción: sin tecla ni foto, y en el juego de siempre no los nombra nadie. El nombre de cada una sale de su `propio.cosas`
   age: { pl: 'Agentes', hace: '', mas: '' }, car: { pl: 'Cargueros', hace: '', mas: '' }, bar: { pl: 'Barcazas', f: 1, hace: '', mas: '' }, arp: { pl: 'Arponeras', f: 1, hace: '', mas: '' }, monte: { pl: 'Montes', hace: '', mas: '' }, cuba: { pl: 'Cubas', f: 1, hace: '', mas: '' },
   campamento: { pl: 'Campamentos', hace: '', mas: '' }, colonia: { pl: 'Colonias', f: 1, hace: '', mas: '' }, templo: { pl: 'Templos', hace: '', mas: '' }, andamio: { pl: 'Andamios', hace: '', mas: '' }, aldea: { pl: 'Aldeas', f: 1, hace: '', mas: '' },
+  // los del mar (plan/AGUA.md, etapa 2): sólo se ven en un mapa con agua. Todavía sin foto: van con el dibujo de iconos.js. Las letras solas ya están todas repartidas: el Astillero va con Mayús+F, que tampoco usa ningún verbo de facción
+  pesq: { pl: 'Pesqueros', t: 'R', hace: 'Junta en el mar', mas: `Va y viene solo entre un campo de mar y tu ${EDI.astillero.n} o tu faro, el que le quede más cerca. Trae ${MAR.carga} por viaje. No ocupa lugar, pero son ${letras(UNI.pesq.tope)} como mucho. No pelea: si le tiran se guarda en el ${EDI.astillero.n}, que además lo arregla.` },
+  astillero: { pl: 'Astilleros', t: 'Mayús+F', gana: 'tropa a flote y barcos', pierde: 'lo que le tire desde tierra', hace: 'Para pescar y cruzar', mas: `Va en la orilla, pegado al agua. Con el primero, toda tu tropa cruza el agua sola: a flote va despacio, no tira y recibe ${MAR.mitad === .5 ? 'la mitad' : `el ${pc(MAR.mitad)}`} del daño. Saca pesqueros, recibe lo que pescan y arregla al barco que se queda quieto a menos de ${MAR.cerca} m.` },
 };
 D.nav.mas = `Le tiran sólo ${lista([...Object.keys(UNI).filter((k) => UNI[k].aire), ...Object.keys(EDI).filter((k) => D[k] && EDI[k].aire)].map((k) => D[k].pl.toLowerCase()))}.`;
 /** Por índice de tipo: { clave, n, pl, f, foto, tecla, hace, mas, ...números de las tablas } */
@@ -75,6 +78,9 @@ export const OBRAS = ['vivienda', 'huerta', 'deposito', 'cuartel', 'nido', 'barr
 /** «60 de chatarra» · «20 de comida y 30 de chatarra» */
 export const recursos = ($, fac) => lista(['c', 'h', 'l'].filter((k) => $[k] > 0).map((k) => `${num($[k])} de ${deQue(fac || undefined, k)}`));
 export const TAPA = { monte: 'entre los árboles', piedras: 'entre las piedras', casas: 'contra las casas', muro: 'atrás del muro', barricada: 'atrás de la barricada' };
+/** Lo mismo donde hay agua (`mapa.agua`): se suma lo del mar. En un mapa seco no se nombra. Los barcos son los `UNI` con `mar`. */
+export const OBRAS_MAR = [...OBRAS, ...Object.keys(EDI).filter((k) => EDI[k].mar)];
+export const esBarco = (k) => !!UNI[k]?.mar;
 const TECLA = { etapa: 'E', herr: 'E', armas: 'R', serie: 'I' };
 export const teclaDe = (k) => TECLA[k] ?? POR[k]?.tecla;
 export const esMejora = (k) => k in MEJORAS;
@@ -113,13 +119,13 @@ export function da(k, eco, fac, abren = abre(eco.et + 1)) {
   if (k === 'herr') return { hace: `Todos juntan ${pc(HERR)} más`, mas: `Cada obrero junta más rápido y carga más por viaje, también los que salgan después. Conviene desde unos ${conHerr(eco.mej?.herr ?? 0)} obreros: con menos, esa plata rinde más en gente.` };
   if (k === 'armas') return { hace: `Pega y aguanta ${pc(SUBE.armas)} más`, mas: 'Para toda la tropa, también la que ya está en el campo.' };
   if (k === 'serie') return { hace: `Tanque ${pc(1 - SUBE.serie.precio)} más barato`, mas: `Y sale en ${Math.round(UNI.tan.t * SUBE.serie.t)} s en vez de ${UNI.tan.t}. Vale también para los que ya esperan en la cola: vuelve la diferencia.` };
-  const f = POR[k] && fichaDe(fac, tipoDe(k)), s = SACA[k]?.filter((x) => UNI[x] && x !== 'obr') ?? []; let mas = f?.mas ?? ''; if (s.length && !fac) mas = `De acá sale: ${lista(s.map((x) => baja(UNI[x].n)))}.`; if (k === 'vivienda' && eco.techo) mas += ` Tu tope es ${eco.techo}${eco.techo < TECHO ? `; con ${letras(CENTROS.tope)} ${D.centro.pl}, ${TECHO}` : ''}.`; if (k === 'arsenal') mas = `Hace ${lista(SACA.arsenal.map((x) => MEJORAS[x].n))}.`; return { hace: f?.hace ?? '', mas };
+  const f = POR[k] && fichaDe(fac, tipoDe(k)), s = SACA[k]?.filter((x) => UNI[x] && x !== 'obr') ?? []; let mas = f?.mas ?? ''; if (s.length && !fac && !mas) mas = `De acá sale: ${lista(s.map((x) => baja(UNI[x].n)))}.`; if (k === 'vivienda' && eco.techo) mas += ` Tu tope es ${eco.techo}${eco.techo < TECHO ? `; con ${letras(CENTROS.tope)} ${D.centro.pl}, ${TECHO}` : ''}.`; if (k === 'arsenal') mas = `Hace ${lista(SACA.arsenal.map((x) => MEJORAS[x].n))}.`; return { hace: f?.hace ?? '', mas };
 }
 /** Con qué se voltea eso que no se mueve: de lo que se puede tener en las dos primeras etapas, lo que le pega en serio. */
 export const voltean = (a) => Object.keys(UNI).filter((k) => UNI[k].et <= 2 && pega(k, a) > 0 && !FLOJO(k, a)).sort((x, y) => pega(y, a) - pega(x, a));
 /** Un pueblo ajeno: con qué se rinde, y los que no conviene mandar. */
 export const RINDEN = voltean('pueblo'), FLOJOS = Object.keys(UNI).filter((k) => UNI[k].et <= 2 && pega(k, 'pueblo') > 0 && FLOJO(k, 'pueblo'));
-export { COLA, ALCE, ETAPAS, MEJORAS, PUEBLO, TRUEQUE, POB, CENTROS, JUNTA, REFUGIO, UNI, EDI, UNIDADES, TIPOS };
+export { COLA, ALCE, ETAPAS, MEJORAS, PUEBLO, TRUEQUE, POB, CENTROS, JUNTA, REFUGIO, UNI, EDI, UNIDADES, TIPOS, MAR };
 
 /** Cómo se llama cada bando: `n` a secas, `el` con artículo, `apodo` de cada unidad y nombre de sus `edificios`. Sale de src/facciones. */
 export const BANDO = FACCIONES;

@@ -60,7 +60,12 @@ export function arma(P, fac, dejo, hitos = null) {
   ${fila('Juntado', (e, b) => `<b>${num(suma(e.juntado))}</b>${suyo(P, b).caja ? `<small>${suyo(P, b).caja.n}</small>` : `<small class="res3">${RES.filter((k) => !noUsa(P, b, k)).map((k) => `<span>${recurso(k)}${num(e.juntado[k])}</span>`).join(' ')}</small>`}`)}
   ${fila('Hecho', (e) => `<b>${num(suma(e.hechas, esU))}</b> ${suma(e.hechas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.hechas, esE)}</b> ${suma(e.hechas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.hechas, (k) => esU(k))}`)}
   ${fila('Perdido', (e) => `<b>${num(suma(e.perdidas, esU))}</b> ${suma(e.perdidas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.perdidas, esE)}</b> ${suma(e.perdidas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.perdidas, (k) => esU(k))}`)}
-  ${fila('Rompió', (e) => `Tropa y edificios por <b>${num(e.roto ?? 0)}</b>`)}${propias && `\n  ${propias}`}</tbody></table>`;
+  ${fila('Rompió', (e) => `Tropa y edificios por <b>${num(e.roto ?? 0)}</b>`)}${delMar(P, fila)}${propias && `\n  ${propias}`}</tbody></table>`;
+}
+/** Donde hay mar, un renglón más: los pesqueros que sacó cada uno y los que le hundieron. Lo pescado ya está en «Juntado», y acá se dice aparte (`eco.pescado`, por recurso: lo lleva nucleo/agua/pesca.js). En un mapa seco, nada. */
+function delMar(P, fila) {
+  if (!P.mares?.length || ![0, 1].some((b) => P.eco[b].hechas?.pesq || P.eco[b].pescado)) return ''; const n = POR.pesq.n.toLowerCase(), pl = POR.pesq.pl.toLowerCase();
+  return `\n  ${fila('En el mar', (e) => { const h = e.hechas?.pesq ?? 0, p = e.perdidas?.pesq ?? 0, q = e.pescado ? suma(e.pescado) : 0; return h || q ? `${q ? `Pescó <b>${num(q)}</b> con ` : ''}<b>${h}</b> ${h === 1 ? n : pl}${p ? `<small>${p === 1 ? 'le hundieron uno' : `le hundieron ${p}`}</small>` : ''}` : 'No salió a pescar'; })}`;
 }
 /** Al pasar por cualquiera de los tres se marca el mismo momento en todos, y un solo cartel dice los dos valores. */
 export function atiende(caja, P, fac) {

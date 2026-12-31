@@ -188,3 +188,6 @@ export const PLANOS = {
     presa(p, [0.5, PI - 0.5], [2.55, 2.8], [2.55, 2.8], 0.1, 0.5, { n: 8, lomo: 'canto' }); p.pone('agua').torno([[2.6, 0.38], [2, 0.38]], 10, { arco: PI - 1, desde: 0.5 }); for (const s of [-1, 1]) { p.pone('hormigon', { tono: 1.08 }).tronco(cuadro([s * 2.25 - 0.36, 1, s * 2.25 + 0.36, 1.75]), [[0.1, 0], [1.9, 0.06]]); p.pone('canto').caja(s * 2.25 - 0.36, 1.9, 1, s * 2.25 + 0.36, 2.02, 1.75); } arma('obus', [0, 0.95, 0], 1.2);
   },
 };
+
+/** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): torre redonda de hormigón con la galería de vidrio y el plato de acero. Medidas a ojo. */
+export const REMATE = (o) => { o.pone('hormigon').cilindro(1.45, 0, 3.3, 10, { r1: 1.3 }); o.pone('vidrio').cilindro(1.5, 3.3, 4.3, 10, { r1: 1.62 }); o.pone('acero').torno([[1.62, 4.3], [2.05, 4.42], [2.05, 4.55], [0.5, 4.95], [0, 5.0]], 10); o.pone('acero').barra([0, 4.95, 0], [0, 6.3, 0], 0.05, 4); o.pone('nivel').cartel([-0.4, 0.9, 1.44], [0.4, 0.9, 1.44], [0.4, 2.9, 1.34], [-0.4, 2.9, 1.34]); };

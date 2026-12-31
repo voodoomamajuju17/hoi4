@@ -90,6 +90,8 @@ export const RECETAS = {
   pica: [4, 0.3, (c, o) => surfaceImpact(c.actx, c.bank, c.rng, { when: T, surface: 'dirt', energy: 0.9 }).node.connect(o), 0.15],
   explota: [4, 3.4, function* (c, o) { const e = eq(c, o, 42, [450, 5], [1300, 6], [3200, 3]); explosion(c.actx, c.bank, c.rng, { when: T, radius: 8.5, distance: 8, tipo: 'vehiculo' }).node.connect(pega(c, e, T, 2.2, 0.09, 0.5)); yield; soplo(c, e, T, { f0: 2100, f1: 260, q: 0.45, nivel: 2.2, ataque: 0.002, dur: 0.26 }); golpe(c, o, T, 38, 0.5, 0.35); }, 0.8],
   // la base. Lo que se repite sin parar (pala, martillo, bulto) es apagado y sin nada arriba de 2 kHz: treinta minutos de fondo no pueden cansar
+  /** Algo entra al agua: el golpe sordo y la espuma que cae. */
+  chapuzon: [4, 0.7, (c, o) => { const e = biquad(c.actx, 'lowpass', 2600, 0.4); e.connect(o); golpe(c, e, T, c.rng.range(70, 90), 0.12, 0.3); soplo(c, e, T + 0.01, { color: 'pink', f0: c.rng.range(1500, 1900), f1: 520, q: 0.5, nivel: 0.55, ataque: 0.03, dur: 0.3 }); soplo(c, e, T + 0.16, { color: 'white', tipo: 'highpass', f0: 2300, f1: 3400, q: 0.4, nivel: 0.16, ataque: 0.08, dur: 0.42 }); }, 0.1],
   pala: [5, 0.34, (c, o) => { const e = biquad(c.actx, 'lowpass', 1500, 0.4); e.connect(o); soplo(c, e, T, { color: 'pink', f0: c.rng.range(780, 980), f1: 380, q: 0.6, nivel: 0.5, ataque: 0.018, dur: 0.1 }); soplo(c, e, T + 0.09, { color: 'brown', tipo: 'lowpass', f0: 620, f1: 200, nivel: 0.6, ataque: 0.012, dur: 0.14 }); golpe(c, e, T + 0.01, c.rng.range(88, 104), 0.06, 0.22); }, 0.12],
   martillo: [5, 0.4, (c, o) => { const e = biquad(c.actx, 'lowpass', 1900, 0.5), f = c.rng.range(300, 370); e.connect(o); golpe(c, e, T, c.rng.range(118, 138), 0.05, 0.5); struckResonator(c.actx, c.bank, c.rng, T, [{ f, q: 9, g: 0.42, decay: 0.07 }, { f: f * 2.4, q: 10, g: 0.13, decay: 0.045 }], 0.006).connect(e); soplo(c, e, T, { color: 'pink', f0: 900, f1: 420, nivel: 0.3, dur: 0.03 }); }, 0.2],
   bulto: [4, 0.4, (c, o) => { const e = biquad(c.actx, 'lowpass', 1200, 0.4); e.connect(o); golpe(c, e, T, c.rng.range(66, 80), 0.09, 0.5); soplo(c, e, T, { color: 'brown', tipo: 'lowpass', f0: 760, f1: 240, nivel: 0.55, ataque: 0.008, dur: 0.12 }); soplo(c, e, T + 0.07, { color: 'crackle', f0: 900, f1: 600, q: 0.5, nivel: 0.12, ataque: 0.02, dur: 0.12 }); }, 0.15],
@@ -210,8 +212,11 @@ export class Horno {
     const F = FILA(facs), n = (id) => (this.R[id].ronda ? 1 : this.R[id][0]); if (this.propias) F.splice(F.indexOf('edificio'), 0, ...Object.keys(this.R).filter((id) => id.startsWith('propia_'))); this.fila = []; for (let i = 0; i < 5; i++) for (const id of F) if (i < n(id) && i >= (this.van[id] ?? 0)) this.fila.push([id, i]);
     if (!this.anda && this.fila.length) this.listo = this._trabaja(); return fuera;
   }
-  /** Adelanta una que hace falta ya. */
-  pide(id) { for (const q of [id, ...(this.necesita[id] ?? [])]) { const k = this.fila.findIndex((f) => f[0] === q && !f[1]); if (k > 0) this.fila.unshift(...this.fila.splice(k, 1)); if (k >= 0) this.apuro = true; } }
+  /** Adelanta una que hace falta ya. La que no está en la fila de siempre (lo del agua, que en un mapa seco no se hace nunca) entra recién acá. */
+  pide(id) {
+    for (const q of [id, ...(this.necesita[id] ?? [])]) { const k = this.fila.findIndex((f) => f[0] === q && !f[1]); if (k > 0) this.fila.unshift(...this.fila.splice(k, 1)); if (k >= 0) this.apuro = true; else if (this.R[q] && !this.van[q] && !this.fila.some((f) => f[0] === q)) { this.fila.unshift(...Array.from({ length: this.R[q].ronda ? 1 : this.R[q][0] }, (_, i) => [q, i])); this.apuro = true; } }
+    if (!this.anda && this.fila.length) this.listo = this._trabaja();
+  }
 
   /** Suelta el hilo si ya lo tuvo bastante; `ya`, siempre. */
   async _cede(ya) { const t = performance.now() - this._t0; if (t < TANDA && !ya) return; this._anota(t); await turno(); this._t0 = performance.now(); }

@@ -6,7 +6,7 @@
  *   NODE_PATH=$(npm root -g) node tools/edificios/foto.cjs ZAL,EFE --en /tmp/x --a /tmp/x/foto.png
  *   node tools/edificios/convertir.mjs ZAL                                  todo, a public/edificios
  */
-import { baliza, cajon, cano, lugar, mastil, parapeto, ronda, tambor, techo, ventilador } from './muebles.mjs';
+import { baliza, cajon, cano, lugar, mastil, parapeto, poli, ronda, tambor, techo, ventilador } from './muebles.mjs';
 import { chorrea, dado, grilla, hex, linea, mezcla, mod, nubes, por, saltada, suave } from './pintura.mjs';
 const { floor, abs, min, max, sin, cos, hypot, PI } = Math;
 
@@ -205,3 +205,6 @@ export const PLANOS = {
     ronda(8, (a) => p.en(lugar(0, 0, 0, { gy: a }), (o) => { o.pone('hierro', { tono: 1.35 }); o.caja(-0.3, 0.9, 2.42, -0.06, 1.95, 2.62); o.caja(0.42, 0.9, 2.42, 0.66, 1.75, 2.62, { sin: 'y-z-' }); o.pone('sangre').caja(-0.78, 1.3, 2.58, 0.78, 1.72, 2.7, { sin: 'z-y-y+' }); o.pone('esmalte').caja(-0.8, 1.72, 2.54, 0.8, 1.84, 2.74, { sin: 'z-y-' }); }), PI / 8); p.pone('bronce'); for (const [a, b] of [[-1, 1], [1, 1]]) for (const k of [0, 0.5]) p.en(lugar(a * (2.5 - k), 0.1, b * 2.5), (o) => o.torno([[0.2, 0], [0.2, 0.62], [0, 1.05]], 6, { suave: 70 })); arma('obus', [0, 1, 0], 1.2);
   },
 };
+
+/** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): torre de ladrillo con reloj, techo de pizarra y la chimenea. Medidas a ojo. */
+export const REMATE = (o) => { o.pone('ladrillo').tronco(poli(4, 1.8), [[0, 0], [5.4, 0.12], [5.4, -0.08], [5.75, -0.08]]); o.pone('pizarra').tronco(poli(4, 1.95), [[5.75, 0], [7.6, 1.25]]); o.pone('reloj'); for (let k = 0; k < 4; k++) o.en(lugar(0, 0, 0, { gy: (k * PI) / 2 }), (q) => q.cartel([-0.6, 3.9, 1.2], [0.6, 3.9, 1.2], [0.6, 5.1, 1.19], [-0.6, 5.1, 1.19])); o.pone('hierro').barra([0, 7.5, 0], [0, 8.5, 0], 0.07, 4, { r1: 0.02 }).en(lugar(-1.0, 0, -1.6), (q) => q.cilindro(0.3, 0, 6.6, 6, { r1: 0.22 })); };

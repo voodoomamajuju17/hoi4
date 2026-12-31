@@ -1,5 +1,5 @@
 import { HOJA, CASAS, presta, suyos, enCaja, sinNadie } from '../nucleo/propio/ZJP.js';
-import { enIsla } from '../nucleo/agua/orilla.js';
+import { esIsla } from '../nucleo/agua/orilla.js';
 
 /* Los tres faroles, con la misma forma que en el campo: redondo el de Sakaguchi, cuadrado el de Kanemura, alto el de Akabane. El papel (`papel`) es la vela: se vacía desde arriba, y en el cobro se pone rojo (mando/propio.css) */
 const lampara = (color, papel, resto) => `<path class="papel" style="--papel:${color}" d="${papel}"/><path d="${resto}"/>`;
@@ -77,7 +77,7 @@ export default {
       falta: { db: -18, dur: 1, eco: 0.3, toca: [['chapa', 0, { partes: [{ f: 1175, q: 80, g: 0.22, decay: 0.7 }, { f: 1770, q: 80, g: 0.09, decay: 0.4 }] }], ['chapa', 0.24, { partes: [{ f: 1175, q: 60, g: 0.14, decay: 0.4 }] }]] },
       cobra: { db: -9, dur: 2.6, eco: 0.5, toca: [['soplo', 0, { color: 'brown', f0: 300, f1: 1100, q: 0.7, nivel: 0.3, ataque: 0.16, dur: 0.22 }], ['golpe', 0.2, { f: 46, dur: 0.5, nivel: 0.8 }], ['chapa', 0.2, { partes: [{ f: 98, q: 30, g: 0.5, decay: 1.4 }, { f: 233, q: 34, g: 0.34, decay: 1 }, { f: 612, q: 30, g: 0.16, decay: 0.5 }], roce: 0.012 }], ['nota', 0.26, { tipo: 'sawtooth', f: 220, f1: 147, nivel: 0.16, ataque: 0.05, dur: 1.5, corte: 700 }], ['golpe', 0.95, { f: 42, dur: 0.4, nivel: 0.55 }], ['chapa', 0.95, { partes: [{ f: 87, q: 30, g: 0.36, decay: 1.2 }, { f: 207, q: 34, g: 0.22, decay: 0.8 }], roce: 0.012 }]] },
     },
-    pueblo: (P, b, p) => (enIsla(P, p) ? 'Del otro lado del agua: se toma a pie, y a pie no se llega' : P.bando[p] === 2 ? 'Se toma con uno a pie al lado 15 s, sin enemigos cerca' : 'Tirale hasta que se rinda, y queda tuyo'),
+    pueblo: (P, b, p) => (esIsla(P, P.celdas[p], b) ? 'Del otro lado del agua: se toma a pie, y a pie no se llega sin un Astillero' : P.bando[p] === 2 ? 'Se toma con uno a pie al lado 15 s, sin enemigos cerca' : 'Tirale hasta que se rinda, y queda tuyo'),
     final: (P, b) => { const X = P.propio[b], s = (q) => CASAS.reduce((n, k) => n + X[k][q], 0); return [['Deudas saldadas', `${s('cumplio')} de ${s('cumplio') + s('fallo')}`], ['Vinieron a cobrar', s('fallo')]]; },
     no: {
       debe: ['A esa Casa todavía se le debe: faltan {n} s', 'Ya se le debe'], cobran: ['Están cobrando: {n} s', 'Cobrando'], sobre: ['Al sobre le faltan {faltan}', 'Faltan {faltan}'], sinpueblo: ['No hay ningún pueblo que se pueda tomar', 'No hay cuál'], puerta: ['No hay por dónde salir', 'Sin salida'],

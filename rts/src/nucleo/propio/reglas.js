@@ -2,7 +2,7 @@
  * Las reglas del modo con facciones que son iguales para todas, y las ayudas para escribir las de cada una. Todo esto corre sólo con `P.conLey`.
  * Los números se cambian acá; por qué es cada uno está en plan/facciones/FACCIONES.md, parte 1.
  */
-import { F, T } from '../datos.js';
+import { F, T, BARCO } from '../datos.js';
 import * as Cuentas from '../cuentas.js';
 
 export const TREGUA = 150;                   // segundos: hasta acá nadie le saca vida a nadie. Es PUEBLO.abre, y tiene que seguir siéndolo
@@ -32,7 +32,7 @@ export const enMonte = (P, x, z, margen = 0) => { const h = F.radio[T.monte] + m
 /** La función `toma` de una ley. `quien(P, i)`: cuáles sirven · `cuantos` hacen falta a menos de `radio` metros · `seg` para un pueblo vacío · `ajeno`: segundos para uno del otro sin nadie armado a 24 m; 0, no se puede. */
 export const tomaPor = ({ quien, cuantos = 1, radio = 24, seg = 15, ajeno = 0 }) => (P, b, p) => {
   const vacio = P.bando[p] === 2; if (!vacio && (!ajeno || P.armado(1 - b, P.x[p], P.z[p], 24))) return 0;
-  let n = 0; for (let a = 0; a < P.cuantas[b] && n < cuantos; a++) { const i = P.lista[b][a]; if (!P.fuera[i] && Cuentas.cuad(P.x[i] - P.x[p]) + Cuentas.cuad(P.z[i] - P.z[p]) < radio * radio && quien(P, i)) n++; } return n < cuantos ? 0 : 1 / (vacio ? seg : ajeno);
+  let n = 0; for (let a = 0; a < P.cuantas[b] && n < cuantos; a++) { const i = P.lista[b][a]; if (!P.fuera[i] && !P.flota[i] && F.red[P.tipo[i]] !== BARCO && Cuentas.cuad(P.x[i] - P.x[p]) + Cuentas.cuad(P.z[i] - P.z[p]) < radio * radio && quien(P, i)) n++; } return n < cuantos ? 0 : 1 / (vacio ? seg : ajeno);   // ni un barco ni el que va a flote toman un pueblo
 };
 
 /* ---------------------------------------------------------------- las órdenes */
@@ -63,7 +63,7 @@ function propia(P, b, o, deveras) {
   if (V.circulo) { const e = r.blanco, en = (x, z) => x !== undefined && enCirculo(P, b, x, z); if (en(r.x, r.z) || en(r.x2, r.z2) || (r.x === undefined && e !== undefined && en(P.x[e], P.z[e]))) return 'circulo'; }
   return V.haz(P, b, r, deveras);
 }
-const LLEVAN = new Set(['mover', 'avanzar', 'atacar', 'parar', 'guardia', 'dispersar', 'juntar', 'construir', 'ayudar', 'barricada', 'mejorar']), HAY = new Set([...LLEVAN, 'producir', 'cancelar', 'reunion', 'trueque', 'campana', 'demoler']);
+const LLEVAN = new Set(['mover', 'avanzar', 'atacar', 'parar', 'guardia', 'dispersar', 'juntar', 'construir', 'ayudar', 'barricada', 'mejorar', 'pescar']), HAY = new Set([...LLEVAN, 'producir', 'cancelar', 'reunion', 'trueque', 'campana', 'demoler']);
 const LUGAR = ['x', 'z', 'x2', 'z2'], NUMEROS = ['blanco', 'campo', 'edif', 'n'], TEXTOS = ['tipo', 'k', 'de', 'a'];
 /** Una orden de siempre como la va a ver la ley: `ids`, los suyos y vivos, sólo si esa orden manda a alguien; lugares y números que lo son, textos que lo son, y nada más. `null` si algo es otra cosa. */
 function limpiaDeSiempre(P, b, o) {

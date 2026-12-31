@@ -159,3 +159,6 @@ export const PLANOS = {
     for (const a of [0, PI / 2, PI, -PI / 2]) p.en(lugar(0, 0, 0, { gy: a }), (o) => o.pone('estandarte').cartel([-0.5, 0.2, 2.76], [0.5, 0.2, 2.76], [0.46, 1.12, 2.55], [-0.46, 1.12, 2.55])); arma('obus', [0, 1.05, 0], 1.22);
   },
 };
+
+/** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): cúpula de chapa sobre un tambor de piedra, con la punta dorada. Medidas a ojo. */
+export const REMATE = (o) => { o.pone('piedra').tronco(poli(8, 1.55), [[0, 0], [3.1, 0.1], [3.1, -0.1], [3.4, -0.1]]); o.pone('chapa').en(lugar(0, 3.4, 0), (q) => q.cupula(1.6, 8, 3, { alto: 1.7 })); o.pone('oro').barra([0, 5.0, 0], [0, 6.1, 0], 0.09, 5, { r1: 0.02 }); o.fino(() => o.pone('porton').cartel([-0.5, 0, 1.56], [0.5, 0, 1.56], [0.5, 1.9, 1.5], [-0.5, 1.9, 1.5])); };

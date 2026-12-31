@@ -6,6 +6,7 @@ import { asigna, elige, tomaObra, olvida, peligro, esObrero, LIBRE, LEVANTAR, AD
 import { conTiros } from './propio/reglas.js';
 import { enIsla } from './agua/orilla.js';
 import { planea, clava } from './cobijo.js';
+import { aPescar, recibe } from './agua/pesca.js';
 import * as Cuentas from './cuentas.js';
 
 const puesta = (P, b, o) => Object.hasOwn(EDI, o.tipo ?? '') && F.linea[T[o.tipo]] === 1;                   // la barricada no va por `construir`: tiene su orden
@@ -14,6 +15,9 @@ const obreros = (P, b, ids) => { const L = []; for (const i of new Set(ids?.[Sym
 
 /** Los Antitanques propios de esa lista que todavía se pueden volver Antiaéreos. */
 export const mudan = (P, b, ids) => { const L = []; for (const i of new Set(ids?.[Symbol.iterator] ? ids : [])) if (P.vivo[i] && P.bando[i] === b && P.tipo[i] === T.at && !(P.muda[i] > 0) && P.oficio[i] !== SUBIDO) L.push(i); return L.sort((a, c) => a - c); };
+
+/** Los pesqueros de la lista. */
+const botes = (P, b, ids) => { const L = []; for (const i of new Set(ids?.[Symbol.iterator] ? ids : [])) if (P.vivo[i] && P.bando[i] === b && F.pesca[P.tipo[i]] === 1) L.push(i); return L.sort((a, c) => a - c); };
 
 /** Con leyes: a lo que le están tirando no se lo tira abajo ni se lo desarma, que ya es del otro. Es la misma regla que con la tropa. */
 const leTiran = (P, e) => P.conLey === 1 && conTiros(P, e);
@@ -34,6 +38,7 @@ export function puede(P, b, o) {
     case 'construir': return puedeConstruir(P, b, o);
     case 'producir': return puedeProducir(P, b, o.k, e);
     case 'juntar': { const c = P.campos[o.campo]; return !c || c.q <= 0 || (c.huerta >= 0 && P.bando[c.huerta] !== b) ? 'nada' : c.baja[b] < 0 && !(o.cola && prometido(P, b, o.ids, c)) ? 'lejos' : ''; }
+    case 'pescar': { const c = P.mares[o.campo]; return !P.mar || (o.campo !== undefined && !(c?.q > 0)) ? 'nada' : P.edis[b].some((e) => recibe(P, b, e)) ? '' : 'sinmuelle'; }   // `campo`: cuál de `P.mares`; sin decirlo, el mejor
     case 'ayudar': return mio(P, b, o.blanco) && (P.obra[o.blanco] < 1 || P.hp[o.blanco] < P.hpMax[o.blanco]) ? (enIsla(P, o.blanco) ? 'isla' : P.obra[o.blanco] >= 1 && P.eco[b].r.h < 1 ? 'h' : '') : 'nada';
     case 'cancelar': return !(mio(P, b, e) && P.tipo[e] !== T.pueblo && (P.obra[e] < 1 || P.cola[e][o.n ?? 0])) ? 'nada' : P.obra[e] < 1 && leTiran(P, e) ? 'tiros' : '';
     case 'reunion': return mio(P, b, e) && Number.isFinite(o.x ?? P.campos[o.campo]?.x) && Number.isFinite(o.z ?? P.campos[o.campo]?.z) ? '' : 'nada';
@@ -63,6 +68,11 @@ export const HACE = {
     const L = obreros(P, b, o.ids), no = L.length ? puede(P, b, o) : 'nada'; if (no) return no; const c = P.campos[o.campo]; let van = 0; L.sort((a, q) => Cuentas.cuad(P.x[a] - c.x) + Cuentas.cuad(P.z[a] - c.z) - Cuentas.cuad(P.x[q] - c.x) - Cuentas.cuad(P.z[q] - c.z) || a - q);
     for (const i of L) { if (o.cola && ocupado(P, i)) { P.pendientes[i].push({ campo: o.campo }); van++; continue; } if (c.baja[b] < 0) continue; const j = P.campoDe_[i] === o.campo || c.g < c.lug ? o.campo : elige(P, b, c.x, c.z, c.k, o.campo); if (j < 0) continue; libera(P, i); afirma(P, b, i, P.campos[j].x, P.campos[j].z); if (P.campos[j].mal[b]) P.firme[i] = 1; asigna(P, i, j); van++; }
     return van ? '' : 'ocupado';
+  },
+  /** Los pesqueros de `ids`, a ese campo de mar (o al mejor): dejan lo que estaban haciendo, y el que estaba guardado sale. */
+  pescar(P, b, o) {
+    const L = botes(P, b, o.ids), no = L.length ? puede(P, b, o) : 'nada'; if (no) return no; let van = 0;
+    for (const i of L) { P._vacia(i); P._deja(i); P.ord[i] = 0; P.susto[i] = 0; P.firme[i] = 1; if (aPescar(P, i, o.campo ?? -1)) van++; } return van ? '' : 'ocupado';
   },
   producir(P, b, o) {
     let e = o.edif; if (e === undefined && !puedeProducir(P, b, o.k)) for (const q of P.edis[b]) if (!puedeProducir(P, b, o.k, q) && (e === undefined || P.cola[q].length < P.cola[e].length)) e = q;   // sin decir dónde, en el más desocupado

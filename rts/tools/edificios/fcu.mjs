@@ -254,3 +254,6 @@ export const PROPIOS = {
 };
 /** La foto del auto, de tres cuartos y desde arriba, que es como se lo busca en el campo. */
 export const FOTO = { age: { giro: 0.75, alza: 0.42 } };
+
+/** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): torre de vidrio con su losa y la marca arriba. Medidas a ojo. */
+export const REMATE = (o) => { o.pone('zocalo').caja(-1.5, 0, -1.5, 1.5, 0.6, 1.5); o.pone('vidrio').caja(-1.35, 0.6, -1.35, 1.35, 4.6, 1.35); o.pone('losa').caja(-1.6, 4.6, -1.6, 1.6, 4.85, 1.6, { sin: '' }); o.pone('marca').cartel([-0.8, 4.95, 1.2], [0.8, 4.95, 1.2], [0.8, 6.3, 1.2], [-0.8, 6.3, 1.2], { doble: true }); o.pone('metal').barra([-0.7, 4.85, 1.2], [-0.7, 5, 1.2], 0.05, 4).barra([0.7, 4.85, 1.2], [0.7, 5, 1.2], 0.05, 4); };

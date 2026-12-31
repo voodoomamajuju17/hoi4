@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { TIPOS as TODOS, F as FT, LADO } from '../nucleo/datos.js';
 import { COLORES, RELOJ, TIPOS, materiales } from './modelos.js';
 import { alAgua } from './fx/salpica.js';
+import { Gris } from './propio/gris.js';
+import { Barcos } from './barcos.js';
 
 /**
  * Dibuja la tropa y los obreros. Lee los arreglos de la partida y no los toca. Los edificios también son unidades del núcleo, pero los dibuja
@@ -16,7 +18,7 @@ import { alAgua } from './fx/salpica.js';
 export const ESCALA_INFANTERIA = 1.6;
 const VUELO = 13;                                         // altura de las aéreas sobre el suelo (m)
 const CERCA = 30, HISTERESIS = 0.86, TOPE_CERCA = 420e3;  // píxeles por metro para la malla de cerca, y triángulos que se le permiten
-const QUEDA = { infanteria: 16, vehiculo: 26, aerea: 26 }, SE_HUNDE = 3, MAX_RESTOS = 260;
+const QUEDA = { infanteria: 16, vehiculo: 26, aerea: 26 }, SE_HUNDE = 3, MAX_RESTOS = 260, AL_FONDO = 2.8;   // AL_FONDO: segundos que tarda en hundirse el que cayó a flote
 /** En calidad baja los caídos se van antes: 200 contra 200 deja el campo lleno y cada uno se dibuja como si estuviera vivo. */
 /** El que se va con el arma baja (`baja`) va igual de rápido que siempre pero caminando: el paso se estira esto, que si no parece una película apurada. */
 const AL_PASO = 0.72;
@@ -102,6 +104,9 @@ class Manchas {
 export class Unidades {
   constructor(motor, modelos, P, mapa, { edificios = null } = {}) {
     this.motor = motor; this.modelos = modelos; this.P = P; this.mapa = mapa; this.edificios = edificios; this.t = 0;
+    // lo que flota (barcos, gomones, pontones y lo que se junta en el mar) lo dibuja `barcos`, adentro del dibujo de los edificios. Las cajas grises quedan sólo por si lo del agua no llega a bajar: con modelos no sale ninguna
+    this.barcos = mapa.agua && edificios ? new Barcos({ P, mapa, edificios, unidades: this }) : null;
+    this.cajas = mapa.agua && !P.conLey && edificios && P.bandos?.length === 2 && P.bandos.every((b) => b?.fac) ? new Gris({ motor, P, mapa, unidades: this, edificios }) : null;
     this.grupo = new THREE.Group(); this.grupo.name = 'unidades'; motor.escena.add(this.grupo);
     this.lotes = [[], []]; const fac = [0, 1].map((b) => P.bandos?.[b]?.fac ?? modelos.facs[b] ?? modelos.facs[0]);
     for (const b of [0, 1]) for (const [i, t] of TIPOS.entries()) {
@@ -137,7 +142,7 @@ export class Unidades {
   }
 
   actualiza(alfa, dt) {
-    const P = this.P, N = P.tope ?? this.N; dt = min(dt, 0.1); this.t += dt; RELOJ.value = this.t;
+    this.cajas?.actualiza(alfa); const P = this.P, N = P.tope ?? this.N; dt = min(dt, 0.1); this.t += dt; RELOJ.value = this.t;
     for (const e of P.eventos ?? []) if (e.q === 'muere' && this.esta[e.id] && !this.mata[e.id]) this.evento(e);
     this._mira(); for (const L of this.lotes) for (const l of L) l?.vacia();
     for (let i = 0; i < max(N, this.ultimo ?? 0); i++) {
@@ -178,8 +183,10 @@ export class Unidades {
     const tira = hubo || (this.pide[i] && this.tiro[i] > 0.12); this.pide[i] = 0; if (tira) { this.tiro[i] = 0; this.nt[i]++; }
     const dano = this.hp[i] - P.hp[i]; if (dano > 0.5) this.golpe[i] = l.inf ? 0.8 : max(this.golpe[i], min(0.34, 0.05 + (dano / P.hpMax[i]) * 1.6)); this.hp[i] = P.hp[i]; this.golpe[i] = max(0, this.golpe[i] - dt * 7);
     if (P.tipo[i] === OBR) this._obrero(i, l, giro, dx, dz, dt); else if (l.inf) this._infante(i, l, giro, torre, dx, dz, tira, dt); else this._vehiculo(i, l, giro, torre, dx, dz, tira, dt);
-    const k = this._donde(i, x, this.y[i], z, l); if (k < 0) return; if (k < 2) this._mancha(l, x, this.y[i], z, this.g[i], this.ip[i], this.ir[i], 1);
-    const D = l.suma(k), o = l.o; this._matriz(D, o, x, this.y[i], z, this.g[i], this.ip[i], this.ir[i], l.esc);
+    // a flote: los pies en el gomón o las ruedas en el pontón, meciéndose con él, y sin penumbra en el suelo
+    const mo = this.barcos?.moja[i] ?? 0, y = mo > 0 ? this.y[i] + (this.barcos.pies(i) + this.barcos.mece(i)[0]) * mo : this.y[i];
+    const k = this._donde(i, x, y, z, l); if (k < 0) return; if (k < 2 && mo < 0.95) this._mancha(l, x, y, z, this.g[i], this.ip[i], this.ir[i], 1 - mo);
+    const D = l.suma(k), o = l.o; this._matriz(D, o, x, y, z, this.g[i], this.ip[i], this.ir[i], l.esc);
     if (l.inf) { D[o + 16] = this.f0[i]; D[o + 17] = this.f1[i]; D[o + 18] = this.mez[i]; D[o + 19] = this.tor[i]; D[o + 20] = this.cielo[i]; D[o + 21] = 0; }
     else { D[o + 16] = this.f0[i]; D[o + 17] = this.tg[i]; D[o + 18] = this.alza[i] + l.m.alza; D[o + 19] = this.ret[i]; D[o + 20] = this.sp[i]; D[o + 21] = this.sr[i]; D[o + 24] = D[o + 25] = D[o + 26] = D[o + 27] = 0; }
     D[o + 22] = -this.llave[i]; D[o + 23] = this.golpe[i];
@@ -265,7 +272,7 @@ export class Unidades {
   /* ------------------------------------------------------------------ caídos y restos */
   _muere(i) {
     const l = this.lote[i], m = l.m, P = this.P; this.esta[i] = this.apaga[i] = 0;
-    const r = { id: i, l, x: this.x[i], y: this.y[i], z: this.z[i], g: this.g[i], ga: this.g[i], ip: this.ip[i], ir: this.ir[i], t: 0, fv: this.mez[i] < 0.5 ? this.f0[i] : this.f1[i], tg: this.tg[i], alza: this.alza[i], sp: this.sp[i], sr: this.sr[i], cerca: this.cerca[i], s: i * 13 + this.t * 7 };
+    const r = { id: i, l, x: this.x[i], y: this.y[i], z: this.z[i], g: this.g[i], ga: this.g[i], ip: this.ip[i], ir: this.ir[i], t: 0, fv: this.mez[i] < 0.5 ? this.f0[i] : this.f1[i], tg: this.tg[i], alza: this.alza[i], sp: this.sp[i], sr: this.sr[i], cerca: this.cerca[i], s: i * 13 + this.t * 7, mar: (this.barcos?.moja[i] ?? 0) > 0.5 ? 1 : 0 };
     this._cae(r, this.mata[i] ?? { fuerte: azar(r.s) < 0.3 }); this.mata[i] = null;
     if (!l.inf) {
       r.piso = this.mapa.alto(r.x, r.z); if (m.clase === 'aerea') { r.vx = sin(r.g) * this.v[i] * 0.8; r.vz = cos(r.g) * this.v[i] * 0.8; r.vy = 0; r.vg = (azar(r.s + 7) - 0.5) * 3; }
@@ -289,7 +296,7 @@ export class Unidades {
   _restos(dt) {
     let q = 0, n = 0; const vez = (this.vez = ((this.vez ?? 0) + 1) % 8);
     for (const r of this.restos) {
-      r.t += dt; const l = r.l, m = l.m, dura = l.inf && this.motor.nivel === 'baja' ? POCO.infanteria : QUEDA[m.clase]; if (r.t > dura + SE_HUNDE) continue; this.restos[q++] = r;
+      r.t += dt; const l = r.l, m = l.m, dura = l.inf && this.motor.nivel === 'baja' ? POCO.infanteria : QUEDA[m.clase]; if (r.t > (r.mar ? AL_FONDO : dura + SE_HUNDE)) continue; this.restos[q++] = r;
       if (n++ % 8 === vez && !l.inf && r.t > 1.5 && r.t < dura && this._pisado(r)) { r.t = dura; this.alHundir?.(r.x, r.z); }
       const hunde = max(0, r.t - dura) / SE_HUNDE; let y, w = min(1, r.t / 0.3);
       if (l.inf) { r.g += vuelta(r.ga - r.g) * (1 - exp(-7 * dt)); y = r.y - hunde * 0.7; }
@@ -298,7 +305,8 @@ export class Unidades {
         if (m.clase === 'aerea' && !r.toco) { r.vy -= 14 * dt; r.x += r.vx * dt; r.z += r.vz * dt; r.g += r.vg * dt; r.piso = this.mapa.alto(r.x, r.z); const p = r.piso - m.caja[0][1] - 0.35; r.y = max(p, r.y + r.vy * dt); if (r.y <= p) { r.toco = 1; this.alCaer?.(r.x, r.z); if (this.mapa.agua) alAgua(this.mapa, r, dura); } } else if (m.clase !== 'aerea') r.hu = min(0.16, r.t * 0.6);
         const cae = m.clase === 'aerea' && !r.toco; y = r.y - (r.hu ?? 0) - hunde * 3.4; r.sp = arrima(r.sp, cae ? -0.55 : r.fp, cae ? 2 : 5, dt); r.sr = arrima(r.sr, cae ? r.fr * 8 : r.fr, cae ? 2 : 5, dt); r.alza = arrima(r.alza, -0.13, 4, dt); r.tg = arrima(r.tg, r.ftg, 2.5, dt);
       }
-      const k = this._donde(-1, r.x, y, r.z, l, r); if (k < 0) continue; if (k < 2 && !hunde && !l.inf) this._mancha(l, r.x, y, r.z, r.g, r.ip, r.ir, 1);
+      if (r.mar) y -= (r.t / AL_FONDO) ** 2 * (l.inf ? 2.2 : 3.8);                                                    // cayó cruzando: se va al fondo, no queda flotando
+      const k = this._donde(-1, r.x, y, r.z, l, r); if (k < 0) continue; if (k < 2 && !hunde && !l.inf && !r.mar) this._mancha(l, r.x, y, r.z, r.g, r.ip, r.ir, 1);
       const D = l.suma(k), o = l.o; this._matriz(D, o, r.x, y, r.z, r.g, r.ip, r.ir, l.esc);
       if (l.inf) {
         const c = m.clips[r.clip], f = min(r.t * c.fps, c.n - 1), a = floor(f);
@@ -366,5 +374,5 @@ export class Unidades {
     return v.set(D[0] * x + D[4] * y + D[8] * z + D[12], D[1] * x + D[5] * y + D[9] * z + D[13], D[2] * x + D[6] * y + D[10] * z + D[14]);
   }
 
-  suelta() { for (const L of this.lotes) for (const l of L) l?.suelta(); this.manchas.suelta(); this.grupo.removeFromParent(); }
+  suelta() { this.cajas?.suelta(); for (const L of this.lotes) for (const l of L) l?.suelta(); this.manchas.suelta(); this.grupo.removeFromParent(); }
 }

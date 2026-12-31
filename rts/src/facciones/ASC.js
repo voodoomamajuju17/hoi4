@@ -2,7 +2,7 @@
  *  Qué es cada campo: ver src/facciones/index.js. Lo de «sus reglas» sólo se mira con ellas prendidas (?propio=1): están en src/nucleo/propio/ASC.js. */
 import ASC, { HOJA, aGuerra, aTrabajo, apagada, computo, cuenta, datacenters, deGrupo, enCarga, enGuerra, pasarse, prendiendo, toque } from '../nucleo/propio/ASC.js';
 import { EDI, ETAPAS, HERR, JUNTA } from '../nucleo/datos.js';
-import { enIsla } from '../nucleo/agua/orilla.js';
+import { esIsla } from '../nucleo/agua/orilla.js';
 
 const TRABAJO = 0, GUERRA = 1, CARGA = 2, DESGUACE = ASC.campo.huerta, van = (n, uno, mas) => (n === 1 ? uno : `${n} ${mas}`);
 /** Lo que haría ahora «Guerra» o «Trabajo»: cuántos despiertan, cuántos se duermen, y cuánto deja de entrar por minuto con esos obreros parados. */
@@ -147,7 +147,7 @@ export default {
       vuelve: { db: -16, dur: 1.8, eco: 0.3, toca: [['golpe', 0, { f: 90, dur: 0.08, nivel: 0.35 }], ['golpe', 0.22, { f: 100, dur: 0.08, nivel: 0.35 }], ['nota', 0.1, { tipo: 'sine', f: 50, f1: 200, nivel: 0.3, ataque: 0.2, dur: 1.4 }], ['nota', 0.5, { tipo: 'square', f: 440, nivel: 0.1, ataque: 0.005, dur: 0.12, corte: 2400 }], ['nota', 0.7, { tipo: 'square', f: 659, nivel: 0.1, ataque: 0.005, dur: 0.12, corte: 2400 }], ['nota', 0.9, { tipo: 'square', f: 880, nivel: 0.12, ataque: 0.005, dur: 0.45, corte: 2400 }]] },
     },
     consejo: { obreros: 'Tuvo más obreros andando desde temprano. Más Datacenters para prenderlos y más Desguaces para ocuparlos.', tropa: 'Te quedó mucho sin gastar. Con otro Cuartel, eso es tropa: aunque duerma, está para cuando haga falta.' },
-    pueblo: (P, b, p) => (P.bando[p] === 2 ? (enIsla(P, p) ? 'Del otro lado del agua: sólo con una Nave prendida encima, 15 s' : 'Se toma con un robot armado y prendido al lado, 15 s, sin enemigos cerca') : 'Es de ellos: a tiros, y cuando se rinde queda tuyo'),
+    pueblo: (P, b, p) => (P.bando[p] === 2 ? (esIsla(P, P.celdas[p], b) ? 'Del otro lado del agua: hacé un Astillero y tus robots cruzan solos, o con una Nave prendida encima, 15 s' : 'Se toma con un robot armado y prendido al lado, 15 s, sin enemigos cerca') : 'Es de ellos: a tiros, y cuando se rinde queda tuyo'),
     tuyo: 'Ahí también podés construir.', da: `Suma ${HOJA.pueblo} de Cómputo`, toma: 'un robot tuyo',
     ojo: (P, b) => (enCarga(P, b) ? 'Está al rojo: pega la mitad más' : ''),
     final: (P, b) => { const X = P.propio[b]; return [['Sobrecargas', X.veces], ...(X.propuso ? [['Aprobaste', `${Math.round((100 * X.aprobo) / X.propuso)} % de lo que propuso`]] : []), ...(X.rotas ? [['Cortadas por un Datacenter', X.rotas]] : [])]; },

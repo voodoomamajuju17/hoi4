@@ -1047,3 +1047,27 @@ Las que ruedan son `lig`, menos el Ashigaru, que es `pes`. **El Contenedor tambi
 ### 19.3 Lo que ya no usa ninguna
 
 `caja`, `viaja: false`, `miedo` 0, `restos`, `seQueda: false`, `cosa` que vuelve `null` para sacarle algo a una, el efecto `parado` en 2, 4 y 8, y los tipos `bar arp cuba colonia andamio` (y `campamento`, si no va lo del Hard Asset). **No se borran ahora**: `mentira.mjs` los prueba, y sacar un tipo del medio corre los números de los que siguen. Cuando estén las diez, se saca todo junto y una sola vez. `visto` sí se usa: es lo que necesita el Submarino. `P.cobra`, el peaje de los faros.
+
+## 20. Qué cambió con los barcos (etapa 2 del agua)
+
+Sólo en un mapa con `mapa.agua`; en la Estepa nada de esto corre. El detalle, en `ARQUITECTURA.md` («Barcos, cruzar y pescar») y en `plan/AGUA.md`.
+
+- **`freno` y `mudo`, a flote, no son de la ley.** `flotan` (`agua/cruce.js`) corre en todos los pasos, después de `rehace`: al que va a flote le pone `freno` en 4 m/s y `mudo` en 1, y al que sube o baja del gomón, `freno` 0 durante 2 s. Lo único que respeta es el `freno` 0 de la ley: el que su ley frenó del todo no se mueve, tampoco en el agua. `P.flota[i]` dice quién va a flote; una ley que quiera otra cosa ahí lo mira en su `paso`, pero lo que escriba en `freno` y `mudo` se pisa.
+- **A los barcos la ley no los frena ni los calla**: `flotan` les deja `freno` en 1 y `mudo` en 0 en cada paso («lo de tierra no sube al barco», `plan/AGUA.md`, parte 9). `visto` y `parado` siguen siendo de la ley.
+- **La mitad del daño** a flote se saca en `aguante` (`combate.js`), cuando el tiro llega y después del `golpe` de las dos leyes: la ley no la ve.
+- **`cosa` y `sale`**: el Astillero y el Pesquero los da `COMUN.cosa` a todas (`et: 9` con `mar: 1`), así que la ley que pasa por ahí los tiene a su precio. La que arme su lista sin pasar por `COMUN` se queda sin agua.
+- **`donde`**: el motivo `'orilla'` del Astillero está en `COMUN.donde`. La ley que no delegue ahí tiene que preguntarlo (`enLaOrilla`).
+- **`caja`**: la pesca entra por `P.entra`, como lo que trae un obrero. El Pesquero no es obrero: no usa `rinde`, `baja`, `viaja` ni las Herramientas.
+- **`cura`**: a los barcos no los cura la ley; los arregla el Astillero (`economia.js`, `arreglo`).
+- **`toma`**: ni un barco ni el que va a flote cuentan para tomar un pueblo (`tomaPor`), y el pueblo que rinde un barco queda vacío aunque la ley diga `seQueda`.
+- **`pesa`**: `P.pesa` no le pregunta a la ley por los barcos, ni por el que va a flote cuando la cuenta es de un lugar; en el total sí.
+- **Órdenes**: `pescar` está en `LLEVAN` (`propio/reglas.js`): pasa por `manda` y `limpia` como `juntar`.
+
+Lo que se decidió de cada una, con lo más simple que no rompe su regla, y queda para quien las rehaga:
+
+| | Qué pasa hoy | Lo que queda abierto |
+|---|---|---|
+| Comuna | El robot apagado no se mueve: no cruza dormido, y el que se apaga a flote queda a flote, quieto, recibiendo la mitad | Si conviene despertarlo, o no dejar que se apague en el agua |
+| Unión | El auto cruza como cualquier vehículo; a flote no compra (`alLado`) | Si compra el faro al pisar la isla, es lo de siempre: no se tocó |
+| Reino Celeste | Nada propio | |
+| Shogunato | Nada propio: lo prestado cruza con el permiso del bando que lo manda | |

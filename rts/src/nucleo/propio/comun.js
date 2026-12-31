@@ -3,8 +3,9 @@
  * Una ley no guarda nada: es un objeto congelado de datos y funciones, y lo que cambia vive en `P` (lo de ella sola, en `P.propio[b]`). Qué puede tocar cada función, qué recibe y qué contesta: CONTRATO.md, parte 4.
  * Acá se hace la misma cuenta y en el mismo orden que se hacía en cada archivo: si cambia un decimal, se corren todas las partidas (pruebas/propio/viejas.mjs).
  */
-import { F, T, TIPOS, REC, UNI, EDI, ETAPAS, MEJORAS, SUBE, POB, CENTROS, CURA, JUNTA, PUEBLO, SOCORRO } from '../datos.js';
-import { alcance, cuidaAlgo, cuentaDe, sirveDeposito, seDescarga, alBorde, funda } from '../edificios.js';
+import { F, T, TIPOS, REC, UNI, EDI, ETAPAS, MEJORAS, SUBE, POB, CENTROS, CURA, JUNTA, PUEBLO, SOCORRO, LADO } from '../datos.js';
+import { alcance, cuidaAlgo, cuentaDe, sirveDeposito, seDescarga, alBorde, funda, celdas } from '../edificios.js';
+import { enLaOrilla } from '../agua/cruce.js';
 import { fuerza, cuantosCentros, nace } from '../economia.js';
 import { asigna, elige, SUBIDO } from '../obreros.js';
 import * as Cuentas from '../cuentas.js';
@@ -15,7 +16,8 @@ const es = (tabla, k) => Object.hasOwn(tabla, k);
 function tabla(P, b, k) {
   const S = P.eco[b]; if (k === 'etapa') { const E = ETAPAS[S.et + 1]; return E ? { et: 1, $: { ...E.$ }, t: E.t } : null; }
   if (es(MEJORAS, k)) { const M = MEJORAS[k], n = S.mej[k]; return n < M.$.length ? { et: M.et[n], $: { ...M.$[n] }, t: M.t[n] } : null; }
-  const d = es(UNI, k) ? UNI[k] : es(EDI, k) ? EDI[k] : null; if (!d || d.et >= 9) return null; if (k !== 'tan' || !S.mej.serie) return { et: d.et, $: { ...d.$ }, t: d.t };
+  const d = es(UNI, k) ? UNI[k] : es(EDI, k) ? EDI[k] : null; if (!d) return null; if (d.et >= 9) return d.mar > 0 && P.mapa.agua ? { et: d.mar, $: { ...d.$ }, t: d.t } : null;   // lo del mar existe sólo donde hay agua, y lo tienen todas
+  if (k !== 'tan' || !S.mej.serie) return { et: d.et, $: { ...d.$ }, t: d.t };
   const p = SUBE.serie.precio; return { et: d.et, $: { c: Math.round(d.$.c * p), h: Math.round(d.$.h * p), l: Math.round(d.$.l * p) }, t: d.t * SUBE.serie.t };
 }
 
@@ -41,7 +43,7 @@ export const COMUN = congela({
   },
   donde(P, b, k, x, z, fino) {
     if (!fino) { if (x !== undefined) { const a = alcance(P, b, x, z); if ((a.centro === Infinity && a.pueblo === Infinity && a.otro === Infinity) || (EDI[k].def && !cuidaAlgo(a))) return 'lejos'; } return k === 'centro' && cuantosCentros(P, b) >= CENTROS.tope ? 'maximo' : ''; }
-    if (EDI[k].def && cuentaDe(P, b, x, z) === undefined) return 'tope'; if (k === 'deposito') return sirveDeposito(P, b, x, z); return k === 'huerta' && !seDescarga(P, b, x, z) ? 'sindescarga' : '';
+    if (EDI[k].def && cuentaDe(P, b, x, z) === undefined) return 'tope'; if (F.muelle[T[k]]) return enLaOrilla(P, celdas(P, k, x, z), LADO[k]) ? '' : 'orilla'; if (k === 'deposito') return sirveDeposito(P, b, x, z); return k === 'huerta' && !seDescarga(P, b, x, z) ? 'sindescarga' : '';
   },
 
   /* ---------------------------------------------------------------- juntar */

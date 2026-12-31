@@ -362,3 +362,6 @@ export const PROPIOS = {
     [`chico_${k}`, chico(k)], [`pago_${k}`, pago(k)],
   ])),
 };
+
+/** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): casilla de chapa bajo un pórtico amarillo, con el cartel de aviso. Medidas a ojo. */
+export const REMATE = (o) => { o.pone('chapa').caja(-1.4, 0, -1.3, 1.4, 2.9, 1.3); o.pone('acero').caja(-1.5, 2.9, -1.4, 1.5, 3.05, 1.4, { sin: '' }); o.pone('oro'); for (const s of [-1, 1]) o.caja(s * 1.75 - 0.16, 0, -0.2, s * 1.75 + 0.16, 5.6, 0.2); o.caja(-2.0, 5.3, -0.26, 2.0, 5.95, 0.26, { sin: '' }); o.pone('aviso').cartel([-0.6, 3.9, 0.3], [0.6, 3.9, 0.3], [0.6, 5.1, 0.3], [-0.6, 5.1, 0.3], { doble: true }); o.fino(() => o.pone('porton').cartel([-0.5, 0, 1.32], [0.5, 0, 1.32], [0.5, 1.9, 1.32], [-0.5, 1.9, 1.32])); };

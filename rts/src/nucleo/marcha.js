@@ -7,6 +7,7 @@ import { LEJOS } from './nav.js';
 import { alBorde } from './edificios.js';
 import { otraTierra } from './agua/orilla.js';
 import { alcanza, espera, arrimado } from './cobijo.js';
+import { enAgua, orillaDe } from './agua/cruce.js';
 import * as Cuentas from './cuentas.js';
 
 const DT = 1 / 20, PI = Math.PI, TAU = 2 * PI;
@@ -17,7 +18,7 @@ const AYUDA = 110;                                                           // 
 const SA = Cuentas.sin(0.75), CA = Cuentas.cos(0.75);                               // cuánto se abre el que no llega a tirar
 export const giraA = (de, a) => { let d = (a - de) % TAU; if (d > PI) d -= TAU; else if (d < -PI) d += TAU; return d; };
 const ANG = [0, 0.4, -0.4, 0.85, -0.85, 1.35, -1.35, 1.95, -1.95], COS = ANG.map(Cuentas.cos), SEN = ANG.map(Cuentas.sin);
-const punto = { x: 0, z: 0 };
+const punto = { x: 0, z: 0 }, CALLADA = Object.freeze({ callada: true });
 const DISCOS = 24, dq = new Float32Array(DISCOS * 5);                         // cuerpos que tiene enfrente: x, z, suma de radios y velocidad
 
 /** Pone la meta de la unidad. Si cambió mucho, vuelve a mirar el camino ya mismo. */
@@ -30,6 +31,7 @@ const quieta = (P, i) => { P.marcha[i] = QUIETA; P.gv[i] = 0; };
 export function decide(P, i) {
   const t = P.tipo[i], q = P.ord[i], e = P.blanco[i], V = F.v[t] * P.freno[i] * P.traba[i];
   if (P.espera[i] > 0) { P.espera[i] -= DT; if (P.espera[i] > 0 && P.marcha[i] === QUIETA) return; }
+  if (P.flota[i]) return aFlote(P, i, q, e, V);
   if (q === MOVER || (q === AVANZAR && e < 0)) return viaja(P, i, q, V);
   if (q === ATACAR && e < 0) return P.termina(i);
   if (e >= 0) {
@@ -38,7 +40,7 @@ export function decide(P, i) {
     const va = q === NADA && F.inf[t] && !F.edif[P.tipo[e]] && P.abx[i] === P.abx[i];   // va a un puesto cubierto: no se queda a mitad de camino
     if (va && P.marcha[i] === SIGUE && d <= R && Cuentas.cuad(P.x[i] - P.abx[i]) + Cuentas.cuad(P.z[i] - P.abz[i]) > 1) return meta(P, i, SIGUE, P.abx[i], P.abz[i], 0.3, V);
     if (d <= cerca) { if (d < F.min[t] * 0.9 && q !== PARAR) return meta(P, i, SIGUE, 2 * P.x[i] - P.x[e], 2 * P.z[i] - P.z[e], 0, V); return P.cede[i] > 0 && F.clase[t] === 0 ? corre(P, i, V) : quieta(P, i); }
-    const o = P.mapa.agua ? otraTierra(P, i, e) : null;                      // está del otro lado del agua
+    const o = P.mapa.agua && !(q === ATACAR && P.cruza[P.bando[i]] && !enAgua(P, e)) ? otraTierra(P, i, e) : null;   // está del otro lado del agua, o en el agua. Con el permiso cruza el que tiene la orden de atacarlo; el que persigue no se mete solo, y a un barco nadie lo sigue
     if (o) { const no = alPie(P, i, o, R, V); if (no === undefined) return; if (no && q === AVANZAR) return viaja(P, i, q, V); }
     else if (q === ATACAR || q === AVANZAR) return persigue(P, i, e, R, V);
     if (q === NADA && F.inf[t] && !o && !F.edif[P.tipo[e]]) { if (espera(P, i, e)) return quieta(P, i); if (arrimado(P, i, e, R)) return meta(P, i, SIGUE, P.abx[i], P.abz[i], 0.3, V); }
@@ -50,6 +52,15 @@ export function decide(P, i) {
   const a = P.hx[i] - P.x[i], b = P.hz[i] - P.z[i], d2 = a * a + b * b, tol = P.marcha[i] === VUELVE ? 0.6 : 1.6;
   if (d2 > tol * tol && P.libreDe[i] <= 0) return meta(P, i, VUELVE, P.hx[i], P.hz[i], 0.5, V * (d2 > 64 ? 1 : 0.6));
   quieta(P, i);
+}
+/**
+ * A flote nadie se para a pelear, ni con orden de atacar: sigue hasta pisar tierra. El que se queda sin nada que hacer sale por la orilla más cercana (plan/AGUA.md, parte 5):
+ * si no, se frena con el pueblo a tiro, no puede tirar y se queda ahí para siempre.
+ */
+function aFlote(P, i, q, e, V) {
+  if (q === MOVER || q === AVANZAR) return viaja(P, i, q, V);
+  if (q === ATACAR && e >= 0 && !enAgua(P, e)) { const h = F.edif[P.tipo[e]] ? F.radio[P.tipo[e]] + 1.5 : 0; return meta(P, i, SIGUE, Math.max(P.x[e] - h, Math.min(P.x[e] + h, P.x[i])), Math.max(P.z[e] - h, Math.min(P.z[e] + h, P.z[i])), 0, V); }
+  const k = orillaDe(P, i), N = P.anf; if (k < 0 || !P._tropa(P.bando[i], { q: 'mover', ids: [i], x: N.cx(k), z: N.cz(k) }, CALLADA)) quieta(P, i);
 }
 /** Va hacia el blanco hasta tenerlo a tiro. Si los propios que ya están tirando le tapan el paso, se abre hacia un costado y entra por ahí: así el frente se ensancha solo. */
 function persigue(P, i, e, R, V) {
@@ -75,8 +86,8 @@ function arrima(P, i, e, R, V) {
 /** Le pusieron cimientos encima: sale por el lado más corto, a través de los propios. */
 export function zafa(P, i) {
   const e = P.zafa[i] - 1, c = F.clase[P.tipo[i]], h = F.radio[P.tipo[e]]; P.zafaT[i] -= DT; if (!P.vivo[e] || P.zafaT[i] <= 0 || alBorde(P, e, P.x[i], P.z[i]) > (c ? 1.4 : 0.5)) { P.zafa[i] = 0; P.sucio[i] = 1; quieta(P, i); return; }
-  const dx = P.x[i] - P.x[e], dz = P.z[i] - P.z[e], N = P.nav, Z = N.zona[c]; let b = -1, bd = 1e9; const s = h + (c ? 2 : 1);
-  for (let q = 0; q < 4; q++) { const x = q === 0 ? P.x[e] + s : q === 1 ? P.x[e] - s : P.x[i], z = q === 2 ? P.z[e] + s : q === 3 ? P.z[e] - s : P.z[i], d = q === 0 ? s - dx : q === 1 ? s + dx : q === 2 ? s - dz : s + dz; if (d < bd && Z[N.celdaDe(x, z)] === N.mayor[c]) { bd = d; b = q; } }
+  const dx = P.x[i] - P.x[e], dz = P.z[i] - P.z[e], N = P.nav; let b = -1, bd = 1e9; const s = h + (c ? 2 : 1);
+  for (let q = 0; q < 4; q++) { const x = q === 0 ? P.x[e] + s : q === 1 ? P.x[e] - s : P.x[i], z = q === 2 ? P.z[e] + s : q === 3 ? P.z[e] - s : P.z[i], d = q === 0 ? s - dx : q === 1 ? s + dx : q === 2 ? s - dz : s + dz; if (d < bd && P.pisa(c, N.celdaDe(x, z))) { bd = d; b = q; } }
   if (b < 0) b = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 0 : 1) : dz > 0 ? 2 : 3;
   P.fant[i] = 0.5; P.marcha[i] = CEDE; P.ga[i] = 0; P.gv[i] = F.v[P.tipo[i]] * (P.freno[i] || 1); P.directo[i] = 1; P.gx[i] = P.wx[i] = b < 2 ? P.x[e] + (b ? -s : s) : P.x[i]; P.gz[i] = P.wz[i] = b > 1 ? P.z[e] + (b > 2 ? -s : s) : P.z[i];
   if (P.zafaT[i] < 3) { const k = 2 * DT; P.x[i] += Math.max(-k, Math.min(k, P.gx[i] - P.x[i])); P.z[i] += Math.max(-k, Math.min(k, P.gz[i] - P.z[i])); }   // lo que gira despacio no se queda adentro
@@ -85,7 +96,7 @@ export function zafa(P, i) {
 function flanco(P, i) {
   const e = P.blanco[i]; if (e < 0) return; const dx = P.x[i] - P.x[e], dz = P.z[i] - P.z[e], d = Math.sqrt(dx * dx + dz * dz) || 1, r = Math.min(d, F.ran[P.tipo[i]] - 4 + (F.edif[P.tipo[e]] ? F.radio[P.tipo[e]] : 0)) / d, G = P.rej, b = P.bando[i], hay = [0, 0];
   for (let k = 0; k < 2; k++) {
-    const s = k ? -SA : SA, x = P.x[e] + (dx * CA + dz * s) * r, z = P.z[e] + (dz * CA - dx * s) * r; if (topa(P.nav, F.clase[P.tipo[i]] & 1, x, z)) hay[k] += 9;
+    const s = k ? -SA : SA, x = P.x[e] + (dx * CA + dz * s) * r, z = P.z[e] + (dz * CA - dx * s) * r; if (topa(P.red(i), F.cr[P.tipo[i]], x, z)) hay[k] += 9;
     for (let gj = G.col(z - 8), j1 = G.col(z + 8); gj <= j1; gj++) for (let gi = G.col(x - 8), i1 = G.col(x + 8); gi <= i1; gi++) for (let q = G.ini[gj * G.n + gi], f = G.ini[gj * G.n + gi + 1]; q < f; q++) { const j = G.quien[q]; if (P.vivo[j] && P.bando[j] === b) hay[k] += F.masa[P.tipo[j]]; }
   }
   P.flanco[i] = hay[0] === hay[1] ? (i & 1 ? 1 : -1) : hay[0] < hay[1] ? 1 : -1; P.abre[i] = 2.5;
@@ -108,10 +119,10 @@ function viaja(P, i, q, V) {
 
 /** Próximo punto del camino: el lugar mismo si se puede ir derecho; si no, lo más lejos que se ve bajando por el campo. */
 export function rumbea(P, i) {
-  const c = F.clase[P.tipo[i]], x = P.x[i], z = P.z[i], gx = P.gx[i], gz = P.gz[i], N = P.nav, dx = gx - x, dz = gz - z, d = Math.sqrt(dx * dx + dz * dz), w = c ? 1.3 : 0.5;
+  const c = F.clase[P.tipo[i]], r = F.cr[P.tipo[i]], x = P.x[i], z = P.z[i], gx = P.gx[i], gz = P.gz[i], N = P.red(i), dx = gx - x, dz = gz - z, d = Math.sqrt(dx * dx + dz * dz), w = c ? 1.3 : 0.5;   // `c`, el cuerpo; `r`, su clase en la red por la que anda
   P.sucio[i] = 0; P.directo[i] = 1; P.wx[i] = gx; P.wz[i] = gz; P.resta[i] = d; if (c === 2) return;
-  if (N.ve(c, x, z, gx, gz, w)) return;
-  const f = P.marcha[i] === FAENA ? P.flujoDe(i) : P.marcha[i] === VIAJA || (P.marcha[i] === SIGUE && P.ord[i] === ATACAR) ? P.campoDe(i) : null, k = N.apoyo(c, x, z); if (k < 0) return;
+  if (N.ve(r, x, z, gx, gz, w)) return;
+  const f = P.marcha[i] === FAENA ? P.flujoDe(i) : P.marcha[i] === VIAJA || (P.marcha[i] === SIGUE && P.ord[i] === ATACAR) ? P.campoDe(i) : null, k = N.apoyo(r, x, z); if (k < 0) return;
   P.directo[i] = 0; const ya = P.esqgx[i] === gx && P.esqgz[i] === gz, casi = ya || (P.marcha[i] === VIAJA && f) ? ya || d < 8 + P.manda[i].radio && f.D[k] * 0.6 < 16 + 1.5 * P.manda[i].radio : false;   // ya está entre los lugares de su grupo: directo al suyo
   if (f && f.D[k] !== LEJOS && f.D[k] > 14 && !casi) {
     const T = P._tramo; let m = k, n = 0; while (n < 18) { const s = N.baja(f, m); if (s === m) break; T[n++] = m = s; }
@@ -119,19 +130,19 @@ export function rumbea(P, i) {
     // van a lo ancho: cada uno corre el punto lo mismo que su lugar está corrido del centro, si entra
     const ox = Math.max(-16, Math.min(16, gx - N.cx(f.meta))), oz = Math.max(-16, Math.min(16, gz - N.cz(f.meta))), viaje = P.marcha[i] === VIAJA;
     for (let s = n - 1; s >= 0; s = s > 10 ? s - 3 : s > 4 ? s - 2 : s - 1) {
-      const px = N.cx(T[s]), pz = N.cz(T[s]); if (!N.ve(c, x, z, px, pz, w)) continue;
+      const px = N.cx(T[s]), pz = N.cz(T[s]); if (!N.ve(r, x, z, px, pz, w)) continue;
       P.wx[i] = px; P.wz[i] = pz;
       const tope = f.D[k] - 0.6 * (f.D[k] - f.D[T[s]]);   // corrido, pero sin volver para atrás
-      if (viaje && s > 2 && P.atasco[i] < 2) for (let u = 1; u > 0.2; u -= 0.35) if (Math.abs(px + ox * u) < N.borde && Math.abs(pz + oz * u) < N.borde && f.D[N.celdaDe(px + ox * u, pz + oz * u)] < tope && N.ve(c, px, pz, px + ox * u, pz + oz * u, w) && N.ve(c, x, z, px + ox * u, pz + oz * u, w)) { P.wx[i] = px + ox * u; P.wz[i] = pz + oz * u; break; }
+      if (viaje && s > 2 && P.atasco[i] < 2) for (let u = 1; u > 0.2; u -= 0.35) if (Math.abs(px + ox * u) < N.borde && Math.abs(pz + oz * u) < N.borde && f.D[N.celdaDe(px + ox * u, pz + oz * u)] < tope && N.ve(r, px, pz, px + ox * u, pz + oz * u, w) && N.ve(r, x, z, px + ox * u, pz + oz * u, w)) { P.wx[i] = px + ox * u; P.wz[i] = pz + oz * u; break; }
       return;
     }
     if (n) { P.wx[i] = N.cx(T[0]); P.wz[i] = N.cz(T[0]); } return;
   }
   if (f && !f.listo) return;                                                  // el campo todavía se está calculando: mientras tanto, derecho
   // la esquina elegida se respeta hasta llegar a ella: entre dos rodeos parejos, si no, va y viene sin decidirse
-  if (ya) { const ax = P.esqx[i] - x, az = P.esqz[i] - z, l = Math.sqrt(ax * ax + az * az); if (l > (c ? 3.5 : 1.2) && N.ve(c, x, z, P.esqx[i], P.esqz[i], w)) { P.wx[i] = P.esqx[i]; P.wz[i] = P.esqz[i]; P.resta[i] = P.esqd[i] + l; return; } }
+  if (ya) { const ax = P.esqx[i] - x, az = P.esqz[i] - z, l = Math.sqrt(ax * ax + az * az); if (l > (c ? 3.5 : 1.2) && N.ve(r, x, z, P.esqx[i], P.esqz[i], w)) { P.wx[i] = P.esqx[i]; P.wz[i] = P.esqz[i]; P.resta[i] = P.esqd[i] + l; return; } }
   if (P.cupoAtajo-- <= 0) { P.sucio[i] = 1; return; }
-  const l = N.atajo(c, x, z, gx, gz, w, punto); if (l < 0) { P.esqgx[i] = 1e9; return; }
+  const l = N.atajo(r, x, z, gx, gz, w, punto); if (l < 0) { P.esqgx[i] = 1e9; return; }
   P.wx[i] = P.esqx[i] = punto.x; P.wz[i] = P.esqz[i] = punto.z; P.resta[i] = l; P.esqgx[i] = gx; P.esqgz[i] = gz; P.esqd[i] = Math.max(0, l - Math.sqrt(Cuentas.cuad(punto.x - x) + Cuentas.cuad(punto.z - z)));
 }
 
@@ -139,14 +150,14 @@ const topa = (N, c, x, z) => !N.libre[c][N.celdaDe(x, z)];
 /** Mira quién tiene adelante y elige hacia dónde abrirse. Deja la dirección en ddx, ddz y la velocidad en dv. */
 export function esquiva(P, i, dx, dz, s) {
   const t = P.tipo[i], c = F.clase[t], r = F.radio[t], eje = F.eje[t], x = P.x[i], z = P.z[i], b = P.bando[i], T = c ? 1.5 : 1.1;
-  const vx0 = P.ddx[i], vz0 = P.ddz[i]; P.ddx[i] = dx; P.ddz[i] = dz; P.dv[i] = s; if (s < 0.05) return;
+  const vx0 = P.ddx[i], vz0 = P.ddz[i]; P.ddx[i] = dx; P.ddz[i] = dz; P.dv[i] = s; if (s < 0.05 || P.flota[i]) return;   // a flote no se esquiva a nadie: no se empujan
   const alc = Math.min(15, r + eje + 1.2 + s * T), G = P.rej, i0 = G.col(x - alc - 3), i1 = G.col(x + alc + 3), j0 = G.col(z - alc - 3), j1 = G.col(z + alc + 3), fant = P.fant[i] > 0;
   // el que sólo vuelve a su lugar no molesta a nadie; y a los que están más allá del destino no hace falta pedirles nada
-  const pide = P.marcha[i] === VIAJA || P.marcha[i] === SIGUE, llega = P.directo[i] ? P.resta[i] + 0.3 : 99, H = P.nav.holg[c & 1], aca = P.nav.celdaDe(x, z), faena = P.oficio[i] > 0; let n = 0, fila = 0;
+  const pide = P.marcha[i] === VIAJA || P.marcha[i] === SIGUE, llega = P.directo[i] ? P.resta[i] + 0.3 : 99, N = P.red(i), nc = F.cr[t], H = N.holg[nc], aca = N.celdaDe(x, z), faena = P.oficio[i] > 0; let n = 0, fila = 0;
   for (let gj = j0; gj <= j1; gj++) for (let gi = i0; gi <= i1; gi++) {
     const cel = gj * G.n + gi;
     for (let q = G.ini[cel], fin = G.ini[cel + 1]; q < fin; q++) {
-      const j = G.quien[q]; if (j === i || !P.vivo[j]) continue; const u = P.tipo[j], cj = F.clase[u]; if ((cj === 2) !== (c === 2)) continue;
+      const j = G.quien[q]; if (j === i || !P.vivo[j] || P.flota[j]) continue; const u = P.tipo[j], cj = F.clase[u]; if ((cj === 2) !== (c === 2)) continue;
       const rx = P.x[j] - x, rz = P.z[j] - z, ej = F.eje[u], al = rx * dx + rz * dz; if (al < -r - ej || al > alc + ej) continue;
       const suyo = P.bando[j] === b, lat = Math.abs(rx * dz - rz * dx); if (lat > r + F.radio[u] + ej + s * 0.8) continue;
       if (suyo && (P.oficio[j] || (faena && (cj === 0 || fant)))) continue;   // al que trabaja lo esquiva él mismo, si puede, y a la gente de a pie ni la mira
@@ -160,7 +171,7 @@ export function esquiva(P, i, dx, dz, s) {
       // en la fila para pasar por un lugar angosto, el que está más cerca de la meta va primero: atrás se espera, no se empuja
       if (suyo && c && cj && pide && P.marcha[j] === VIAJA && al > 0 && P.resta[j] < P.resta[i] && al < r + eje + F.radio[u] + ej + 1.5 && P.ddx[j] * dx + P.ddz[j] * dz > -0.2) fila = 1;
       // de frente y en un paso donde no caben dos: se cruzan igual, uno a través del otro; peor es que se quede todo parado
-      if (suyo && !jq && pide && al > 0 && lat < r + F.radio[u] && P.ddx[j] * dx + P.ddz[j] * dz < -0.4 && c < 2 && (H[aca] === 1 || H[P.nav.celdaDe(P.x[j], P.z[j])] === 1) && al < r + eje + ej + 4) { P.fant[i] = Math.max(P.fant[i], c ? 1.5 : 0.8); continue; }
+      if (suyo && !jq && pide && al > 0 && lat < r + F.radio[u] && P.ddx[j] * dx + P.ddz[j] * dz < -0.4 && c < 2 && (H[aca] === 1 || H[N.celdaDe(P.x[j], P.z[j])] === 1) && al < r + eje + ej + 4) { P.fant[i] = Math.max(P.fant[i], c ? 1.5 : 0.8); continue; }
       const vx = jq ? 0 : P.mx[j], vz = jq ? 0 : P.mz[j], R = r + F.radio[u] + (c ? 0.3 : 0.12);
       for (let e = ej ? -1 : 0; e <= (ej ? 1 : 0) && n < DISCOS; e += 2) { const o = n++ * 5; dq[o] = rx + P.sen[j] * ej * e; dq[o + 1] = rz + P.cos[j] * ej * e; dq[o + 2] = R; dq[o + 3] = vx; dq[o + 4] = vz; }
     }
@@ -174,7 +185,7 @@ export function esquiva(P, i, dx, dz, s) {
       const cc = ox * ox + oz * oz - R * R, ww = wx * wx + wz * wz; if (cc <= 0) { if (h * h <= roza * ww * (cc + R * R)) continue; tm = 0; break; }
       const disc = h * h - ww * cc; if (disc <= 0) continue; const to = (h - Math.sqrt(disc)) / ww; if (to < tm) tm = to;
     }
-    let k = Math.abs(ANG[a]) * 0.62 + (1.5 * (T - tm)) / T; if (a && c < 2 && (topa(P.nav, c, x + ux * (r + eje + 0.9), z + uz * (r + eje + 0.9)) || topa(P.nav, c, x + ux * (r + eje + 2.6), z + uz * (r + eje + 2.6)))) k += 2;
+    let k = Math.abs(ANG[a]) * 0.62 + (1.5 * (T - tm)) / T; if (a && c < 2 && (topa(N, nc, x + ux * (r + eje + 0.9), z + uz * (r + eje + 0.9)) || topa(N, nc, x + ux * (r + eje + 2.6), z + uz * (r + eje + 2.6)))) k += 2;
     if (ANG[a] > 0) k += 0.05; if (a !== antes) k += (a & 1) !== (antes & 1) || !a || !antes ? 0.13 : 0.06;   // de frente, cada uno por su derecha; y no arrepentirse a cada rato
     if (k < mejor) { mejor = k; me = a; mt = tm; } if (a === 0 && tm >= T) break;
   }
@@ -251,11 +262,11 @@ export function separa(P) {
   }
 }
 function par(P, i, j, vuelta) {
-  if (!P.vivo[i] || !P.vivo[j]) return; const dx = P.x[i] - P.x[j], dz = P.z[i] - P.z[j]; if (dx > 9 || dx < -9 || dz > 9 || dz < -9) return;
+  if (!P.vivo[i] || !P.vivo[j]) return; const dx = P.x[i] - P.x[j], dz = P.z[i] - P.z[j]; if (dx > 9 || dx < -9 || dz > 9 || dz < -9) return; if (P.flota[i] || P.flota[j] || P.bote[i] || P.bote[j]) return;   // a flote no se empujan, ni el que está subiendo o bajando
   const ti = P.tipo[i], tj = P.tipo[j], ri = F.radio[ti], rj = F.radio[tj], ei = F.eje[ti], ej = F.eje[tj], s = ri + rj + ei + ej; if (dx * dx + dz * dz >= s * s) return;
   if ((F.clase[ti] === 2) !== (F.clase[tj] === 2)) return;
   const suyos = P.bando[i] === P.bando[j], qi = P.marcha[i] === QUIETA, qj = P.marcha[j] === QUIETA; if (suyos && ((P.fant[i] > 0 && !qi) || (P.fant[j] > 0 && !qj)) && ri + rj < 9) return fantasma(P, i, j, dx, dz, s);
-  const oi = suyos && P.oficio[i] > 0, oj = suyos && P.oficio[j] > 0; if ((oi || oj) && ((F.clase[ti] === 0 && F.clase[tj] === 0) || (oi && P.fant[i] > 0) || (oj && P.fant[j] > 0))) return;   // el obrero en lo suyo no empuja a nadie ni espera a nadie
+  const oi = suyos && P.oficio[i] > 0, oj = suyos && P.oficio[j] > 0; if ((oi || oj) && ((F.clase[ti] === 0 && F.clase[tj] === 0) || (F.pesca[ti] && F.pesca[tj]) || (oi && P.fant[i] > 0) || (oj && P.fant[j] > 0))) return;   // el obrero en lo suyo no empuja a nadie ni espera a nadie
   let R = ri + rj, px = 0, pz = 0, hondo = 0;
   for (let a = ei ? -1 : 0; a <= (ei ? 1 : 0); a += 2) for (let b = ej ? -1 : 0; b <= (ej ? 1 : 0); b += 2) {
     const ox = dx + P.sen[i] * ei * a - P.sen[j] * ej * b, oz = dz + P.cos[i] * ei * a - P.cos[j] * ej * b, d2 = ox * ox + oz * oz; if (d2 >= R * R) continue;
@@ -279,11 +290,14 @@ function fantasma(P, i, j, dx, dz, s) {
 }
 
 function paredes(P, i) {
-  const t = P.tipo[i], c = F.clase[t], N = P.nav, lim = N.borde - 0.5; if (P.x[i] > lim) P.x[i] = lim; else if (P.x[i] < -lim) P.x[i] = -lim; if (P.z[i] > lim) P.z[i] = lim; else if (P.z[i] < -lim) P.z[i] = -lim;
-  if (c === 2 || P.zafa[i]) return; const eje = F.eje[t]; if (N.holg[c][N.celdaDe(P.x[i], P.z[i])] > (eje ? 2 : 1)) return;
+  const t = P.tipo[i], c = F.clase[t], r = F.cr[t], N = P.red(i), lim = N.borde - 0.5; if (P.x[i] > lim) P.x[i] = lim; else if (P.x[i] < -lim) P.x[i] = -lim; if (P.z[i] > lim) P.z[i] = lim; else if (P.z[i] < -lim) P.z[i] = -lim;
+  if (c === 2 || P.zafa[i]) return; const eje = F.eje[t];
+  // con el permiso de cruzar el agua no es pared, pero el que está en seco y no va para el agua no se cae adentro: si lo empujan, o dobla una punta de la costa, la orilla lo sostiene (por el centro: el que recién baja tiene la cola en el agua)
+  if (N.moja !== null && !P.flota[i] && (P.marcha[i] === QUIETA || !N.moja[N.celdaDe(P.wx[i], P.wz[i])])) { const S = P.nav; if (S.holg[0][S.celdaDe(P.x[i], P.z[i])] <= 1) borde(P, S, 0, i, 0, 0.45); }
+  if (N.holg[r][N.celdaDe(P.x[i], P.z[i])] > (eje ? 2 : 1)) return;
   const zafa = eje && P.atasco[i] >= 3;                                       // encajado en un recodo: mientras sale, contra la pared sólo cuenta el centro
-  if (eje && !zafa) { borde(P, N, c, i, eje, 1.35); borde(P, N, c, i, -eje, 1.35); }
-  borde(P, N, c, i, 0, eje && !zafa ? 1.35 : 0.45);
+  if (eje && !zafa) { borde(P, N, r, i, eje, 1.35); borde(P, N, r, i, -eje, 1.35); }
+  borde(P, N, r, i, 0, eje && !zafa ? 1.35 : 0.45);
 }
 function borde(P, N, c, i, e, r) {
   const L = N.libre[c], n = N.n, ce = N.celda, x = P.x[i] + P.sen[i] * e, z = P.z[i] + P.cos[i] * e, k = N.celdaDe(x, z);

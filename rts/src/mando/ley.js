@@ -5,9 +5,8 @@
 import { TIPOS, T, F, UNI, EDI, MEJORAS, PUEBLO } from '../nucleo/datos.js';
 import { MOTIVOS, CIRCULO, CIRCULO_DE } from '../nucleo/propio/reglas.js';
 import { FACCIONES } from '../facciones/index.js';
-import { SACA, OBRAS, deQue, teclaDe, esMejora, abre, cosaDe, num } from './fichas.js';
+import { SACA, OBRAS, OBRAS_MAR, deQue, teclaDe, esMejora, abre, cosaDe, num } from './fichas.js';
 import { comoSeToma, deADos } from './razones.js';
-import { enIsla } from '../nucleo/agua/orilla.js';
 
 const NADA = Object.freeze({}), HACE = [...Object.keys(UNI), 'etapa', ...Object.keys(MEJORAS)], LEVANTA = [...OBRAS, ...TIPOS.filter((k) => EDI[k] && k !== 'pueblo' && !OBRAS.includes(k))];
 /** Las letras de lo propio, por orden: la del principal y las de los otros tres. Con facciones, hacer un grupo pasa de la W a la Y. */
@@ -22,8 +21,16 @@ export function verbos(P, b) {
   return [p.verbo, ...(p.otros ?? []).slice(0, LETRAS.length - 1)].map((V, n) => V && Object.hasOwn(H, V.v) && { ...V, q: `propio${n || ''}`, tecla: n ? V.tecla ?? LETRAS[n] : LETRAS[0], circulo: H[V.v].circulo ? CIRCULO : V.circulo ? CIRCULO_DE[V.circulo] ?? CIRCULO : 0 }).filter(Boolean);
 }
 const QUIEN = { obreros: (P, i) => P.tipo[i] === T.obr, tropa: (P, i) => !F.edif[P.tipo[i]] && F.arma[P.tipo[i]], todos: (P, i) => !F.edif[P.tipo[i]] };
-/** Cómo se queda ese bando con un pueblo que no es suyo: lo que diga la facción, si su ley los toma de otra manera o no los toma, o lo de todas, que al que quedó en una isla lo dice aparte. `tropa`: hay gente armada elegida, y el clic la mandaría ahí. */
-export const comoToma = (P, b, p, tropa = false) => suyo(P, b).pueblo?.(P, b, p, tropa) || comoSeToma(P.bando[p], P.t, deADos(P, b, p), enIsla(P, p));
+/**
+ * ¿Ese edificio está en otra tierra que la grande, que es de donde sale todo? false: se llega a pie · true: hay que cruzar el agua y ese bando todavía no sabe (le falta el Astillero) · 'cruza': ya sabe.
+ * No es `enIsla`, del núcleo, que contesta por el dueño del edificio: de un pueblo vacío o ajeno acá importa si llega el que pregunta. La cuenta de las celdas es la de `toca`, en nucleo/agua/orilla.js.
+ */
+export function alOtroLado(P, b, e) {
+  const C = P.mapa?.agua && P.celdas?.[e]; if (!C) return false; const N = P.nav, L = N.zona[0], S = N.salto, z = N.mayor[0];
+  for (const k of C) { if (L[k] === z) return false; for (let q = 0; q < 8; q += 2) if (L[k + S[q]] === z) return false; } return P.cruza?.[b] ? 'cruza' : true;
+}
+/** Cómo se queda ese bando con un pueblo que no es suyo: lo que diga la facción, si su ley los toma de otra manera o no los toma, o lo de todas, que al que quedó del otro lado del agua lo dice aparte. `tropa`: hay gente armada elegida, y el clic la mandaría ahí. */
+export const comoToma = (P, b, p, tropa = false) => suyo(P, b).pueblo?.(P, b, p, tropa) || comoSeToma(P.bando[p], P.t, deADos(P, b, p), alOtroLado(P, b, p));
 /** Lo que le da por minuto un pueblo a ese bando, según su ley. */
 export const daPueblo = (P, b) => (P.ley?.[b]?.da ?? PUEBLO.da) * 60;
 /** Y dicho: lo que diga la facción, si le da otra cosa, o cuánto y de qué. `p`: cuál es, por si ahora se lo cerraron y no da nada · `pone`: cómo se escribe esa cantidad. */
@@ -48,7 +55,7 @@ export function sacaDe(P, b, e) {
   return [...new Set([...S, ...Object.keys(suyo(P, b).cosas ?? NADA), ...HACE])].filter((k) => { if (Object.hasOwn(EDI, k) || !L.sale(P, e, k)) return false; if (esMejora(k) || k === 'etapa') return true; const c = L.cosa(P, b, k, { e }); return !!c && !c.verbo; });
 }
 /** Los edificios que levantan los obreros de ese bando. */
-export function obrasDe(P, b) { if (!P.conLey || !P.ley[b]) return OBRAS; const L = P.ley[b]; return LEVANTA.filter((k) => { const c = L.cosa(P, b, k); return !!c && !c.verbo; }); }
+export function obrasDe(P, b) { if (!P.conLey || !P.ley[b]) return P.mapa?.agua ? OBRAS_MAR : OBRAS; const L = P.ley[b]; return LEVANTA.filter((k) => { const c = L.cosa(P, b, k); return !!c && !c.verbo; }); }
 /** Lo que se abre al llegar a una etapa, según la ley de ese bando: lo que no tiene no se nombra, y lo que le llega antes o después va en la suya. */
 export function abreEn(P, b, et) {
   if (!P.conLey || !P.ley[b]) return abre(et); const L = P.ley[b], fac = P.bandos[b]?.fac, v = [...LEVANTA, ...Object.keys(UNI)].filter((k) => { const c = L.cosa(P, b, k); return c && !c.verbo && c.et === et; }).map((k) => cosaDe(fac, k)?.n ?? (EDI[k] ?? UNI[k]).n);

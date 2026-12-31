@@ -54,7 +54,7 @@ export const seCierra = (P, b, e) => { const o = 1 - b, t = P.tipo[e]; return ((
 export const precio = (P, b, p) => HOJA.vacio + HOJA.sube * cuantosPueblos(P, b) + (P.bando[p] === 1 - b ? HOJA.ajeno : 0);
 /** Al lado de qué está parado el auto: lo más cerca que se pueda comprar o cerrar, o -1. En marcha, nada. */
 export function alLado(P, b) {
-  const i = auto(P, b); if (i < 0 || !quieta(P, i)) return -1; let m = -1, md = HOJA.cerca;
+  const i = auto(P, b); if (i < 0 || !quieta(P, i) || P.flota[i]) return -1; let m = -1, md = HOJA.cerca;   // a flote no compra: hay que pisar
   for (const L of [P.pueblos, P.edis[1 - b]]) for (const e of L) { if (L !== P.pueblos && P.tipo[e] !== T.cuba) continue; if (!(P.tipo[e] === T.pueblo && P.bando[e] === 2) && !seCierra(P, b, e)) continue; const d = lejos(P, i, P.x[e], P.z[e]); if (d < md) { md = d; m = e; } } return m;
 }
 /** Por qué ese pueblo no se puede firmar ahora, o ''. La plata, aparte. */

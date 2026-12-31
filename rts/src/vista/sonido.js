@@ -27,6 +27,8 @@ const FAMILIAS = {
   // el trabajo: muy bajo y sólo de cerca (`desde`), para que la base se oiga viva sin que nadie la escuche. El bulto, además, espaciado: con treinta obreros de a poca carga hay dos o tres descargas por segundo, y tiene que oírse una cada tanto y no una ametralladora
   pala: { cupo: 2, cada: 0.2, db: -29, junta: 1, desde: 0.5 }, martillo: { cupo: 3, cada: 0.17, db: -29, junta: 1, desde: 0.5 }, bulto: { cupo: 1, cada: 1.3, db: -30, junta: 1, desde: 0.5 }, cimiento: { cupo: 2, cada: 0.4, db: -15, junta: 2 },
   pared: { cupo: 5, cada: 0.06, db: -11, junta: 3 }, derrumbe: { cupo: 3, cada: 0.2, db: -3, junta: 2 }, centro: { cupo: 1, cada: 1, db: 5, junta: 9 },
+  // lo del agua: el que entra o sale del mar y el barco que se va a pique. Bajo: cruzan de a muchos
+  chapuzon: { cupo: 3, cada: 0.18, db: -16, junta: 2 },
   ping: { cupo: 4, cada: 0.08, db: -21, junta: 3 }, pica: { cupo: 3, cada: 0.1, db: -23, junta: 3 }, explota: { cupo: 5, cada: 0.07, db: 0, junta: 2 }, cae: { cupo: 3, cada: 0.12, db: -19, junta: 2 },
 };
 /** Con qué suena una familia mientras lo suyo se está fabricando: lo primero que haya. */
@@ -133,7 +135,9 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
       const k = typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo), t = TIPOS[k], fac = P?.bandos?.[e.bando]?.fac ?? this.facs[0];
       if (e.seVa || (e.propio && !F.edif[k])) return; if (F.edif[k]) this._cae(t, e.x, e.z); else if (t === 'nav') { this._suena('explota', 'explota', e.x, e.z, { db: -6, tono: 1.25 }); this._suena('explota', 'explota', e.x, e.z, { en: 1.34, tono: 0.95 }); }     // revienta arriba y otra vez cuando toca el piso
       else if (F.inf[k]) this._suena('cae', `cae_${fac}`, e.x, e.z); else this._suena('explota', 'explota', e.x, e.z, t === 'exp' ? { db: -3, tono: 1.16 } : t === 'bes' ? { db: 2, tono: 0.72 } : {});
-    } else if (e.q === 'golpea') { const j = P?.campoDe_?.[e.id], q = P?.oficio?.[e.id] === 2 || P?.campos?.[j]?.k === 'h' ? 'martillo' : 'pala'; if (Math.random() < 0.7) this._suena(q, q, e.x, e.z, { tono: az(0.9, 1.1), db: az(-3, 0) }); }
+      if (F.red?.[k] === 2) this._suena('chapuzon', 'chapuzon', e.x, e.z, { en: 0.45, tono: 0.72, db: 2 });                                        // un barco: después del estallido, el agua que cae
+    } else if (e.q === 'flota') { if (P && Math.random() < 0.6) this._suena('chapuzon', 'chapuzon', P.x[e.id], P.z[e.id], { tono: az(0.92, 1.18), db: e.si ? -5 : -9 }); }   // entra al agua o sale: no todos, que cruzan de a muchos
+    else if (e.q === 'golpea') { const j = P?.campoDe_?.[e.id], q = P?.oficio?.[e.id] === 2 || P?.campos?.[j]?.k === 'h' ? 'martillo' : 'pala'; if (Math.random() < 0.7) this._suena(q, q, e.x, e.z, { tono: az(0.9, 1.1), db: az(-3, 0) }); }
     else if (e.q === 'descarga') { if (e.bando === this.bando) this._suena('bulto', 'bulto', e.x, e.z, { tono: az(0.92, 1.08) }); }
     else if (e.q === 'cimientos') this._suena('cimiento', 'cimiento', e.x, e.z);
     else if (e.q === 'levantado') { if (e.bando === this.bando) this.aviso('levantado'); }
@@ -188,6 +192,7 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
   /* ---------- lo continuo ---------- */
   actualiza(dt, P, camara, seleccion) {
     if (P) this.P = P; if (seleccion) this.seleccion = seleccion; if (!this._armado) return; this._escucha(camara);
+    if (this.P && this._mar !== this.P) { this._mar = this.P; if (this.P.mapa?.agua) this.horno?.pide('chapuzon'); }   // lo del agua se fabrica sólo donde hay agua, una vez por partida
     this._sobra *= Math.exp(-dt * 1.6); if ((this._tic -= dt) > 0) return; this._tic = 0.09;
     const t = this.ctx.currentTime, o = this._oido, alto = lim((o.dist - 35) / 125, 0, 1), pon = (q, v, pan = 0, tono = 1) => { const c = this.capas[q]; c.g.gain.setTargetAtTime(v * dB(CAPAS[q]), t, 0.18); c.pan.pan.setTargetAtTime(pan, t, 0.2); c.src?.playbackRate.setTargetAtTime(tono, t, 0.25); };
     const fondo = lim(Math.log2(1 + this._sobra * 0.22) / 5.2, 0, 1); pon('r_batalla', fondo);

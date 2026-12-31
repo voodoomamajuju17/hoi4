@@ -208,3 +208,6 @@ export const PROPIOS = {
 /** Desde dónde se saca la foto de cada uno (tira.cjs). El Desguace, con lo que en el juego le pone vista/propio/ASC.js. */
 const MONTON = [[0.3, 0.1, -1.35, 1.08], [2.3, -1.4, 0.75, 1], [4.4, 1.35, 0.85, 0.94]];
 export const FOTO = { vivienda_p: { giro: 0.55, alza: 0.55 }, huerta_p: { giro: 0.6, alza: 0.62, con: [...MONTON.map(([giro, x, z, esc]) => ['chatarra', x, z, { giro, esc }]), ['pluma', 4.4, -4.4, { giro: -0.8 }]] } };
+
+/** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): caja blanca de paneles con la franja roja y el panel solar. Medidas a ojo. */
+export const REMATE = (o) => { o.pone('panel').caja(-1.5, 0, -1.5, 1.5, 3.4, 1.5, { bisel: 0.25 }); o.pone('rojo').caja(-1.56, 2.3, -1.56, 1.56, 2.85, 1.56, { sin: 'y-y+' }); o.pone('solar').en(lugar(0, 3.55, 0, { gx: 0.35 }), (q) => q.caja(-1.2, 0, -1.0, 1.2, 0.08, 1.0, { sin: '' })); o.pone('metal').barra([1.1, 3.4, -1.1], [1.1, 6.0, -1.1], 0.05, 4); o.fino(() => o.pone('porton').cartel([-0.5, 0, 1.52], [0.5, 0, 1.52], [0.5, 1.9, 1.52], [-0.5, 1.9, 1.52])); };

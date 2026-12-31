@@ -1,7 +1,7 @@
 import { JUNTA, TIPOS } from '../nucleo/datos.js';
 import { enTregua, conTiros, TREGUA } from '../nucleo/propio/reglas.js';
 import { HOJA, GENTE, auto, arsenal, contratada, tanda, sueldos, alcanza, alLado, seCierra, precio, traba } from '../nucleo/propio/FCU.js';
-import { enIsla } from '../nucleo/agua/orilla.js';
+import { esIsla } from '../nucleo/agua/orilla.js';
 
 const mm = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, num = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), NOMBRE = { fus: 'Fusileros', at: 'Antitanques', exp: 'Explorador', tan: 'Tanque', art: 'Artillería', nav: 'Nave', bes: 'Bestia' };
 /** «5 Fusileros», «Tanque» */
@@ -94,7 +94,7 @@ export default {
       echa: { db: -17, dur: 0.7, eco: 0.2, toca: [['soplo', 0, { f0: 2600, f1: 1400, q: 0.8, nivel: 0.14, ataque: 0.01, dur: 0.1 }], ['golpe', 0.08, { f: 140, dur: 0.08, nivel: 0.5 }], ['nota', 0.12, { tipo: 'sine', f: 660, f1: 495, nivel: 0.2, ataque: 0.01, dur: 0.4 }]] },
     },
     obra: 'está cayendo: en unos segundos queda en pie',
-    pueblo: (P, b, p, tropa) => { const X = P.propio[b]; if (enIsla(P, p)) return 'Del otro lado del agua: el auto no cruza, y sin él al lado no se compra'; return X.compra.p === p ? 'Se está firmando: que el auto no se mueva' : X.auto.p === p && P.bando[p] !== 2 ? (X.auto.venta ? `Ya se vende, a ${num(precio(P, b, p))}: tocá el precio, arriba del auto` : `Se vende en ${Math.max(1, Math.ceil(X.auto.solo + HOJA.solo - P.t))} s, si no vuelve nadie armado`) : P.bando[p] === 2 ? `${tropa ? 'Tus soldados no lo toman: f' : 'F'}rená el auto al lado y tocá el precio: ${num(precio(P, b, p))}` : `Frená el auto al lado: deja de darle, y a los ${HOJA.solo} s sin nadie armado se vende, a ${num(precio(P, b, p))}`; }, tuyo: 'Ahí también podés pedir edificios. La tropa no se cura: se cambia.', toma: 'tu auto',
+    pueblo: (P, b, p, tropa) => { const X = P.propio[b]; if (esIsla(P, P.celdas[p], b)) return 'Del otro lado del agua: sin un Astillero el auto no cruza, y sin él al lado no se compra'; return X.compra.p === p ? 'Se está firmando: que el auto no se mueva' : X.auto.p === p && P.bando[p] !== 2 ? (X.auto.venta ? `Ya se vende, a ${num(precio(P, b, p))}: tocá el precio, arriba del auto` : `Se vende en ${Math.max(1, Math.ceil(X.auto.solo + HOJA.solo - P.t))} s, si no vuelve nadie armado`) : P.bando[p] === 2 ? `${tropa ? 'Tus soldados no lo toman: f' : 'F'}rená el auto al lado y tocá el precio: ${num(precio(P, b, p))}` : `Frená el auto al lado: deja de darle, y a los ${HOJA.solo} s sin nadie armado se vende, a ${num(precio(P, b, p))}`; }, tuyo: 'Ahí también podés pedir edificios. La tropa no se cura: se cambia.', toma: 'tu auto',
     ojo: (P, b, ids, x, z) => { const i = auto(P, b), A = P.propio[b].auto; return i >= 0 && A.p >= 0 && Math.hypot(P.x[A.p] - x, P.z[A.p] - z) < 45 ? 'Rompé el auto y vuelve a dar' : ''; },
     consejo: { obreros: 'Tuvo más obreros desde temprano. Que el Centro no pare nunca de sacar: acá todo sale de la misma caja.', tropa: 'Te quedó mucho sin gastar. Con el auto cerca de la pelea, eso es una tanda cada quince segundos.' },
     final: (P, b) => { const g = P.propio[b].gasto; return [['En contratos', Math.round(g.firmas + g.sueldos)], ['Por las válvulas', Math.round(g.valvula)], ['Pueblos comprados', g.compras]]; },

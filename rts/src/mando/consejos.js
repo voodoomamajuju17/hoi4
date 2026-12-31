@@ -9,16 +9,17 @@
  */
 import { icono } from './iconos.js';
 import { TIPOS, UNI, EDI, ETAPAS, MEJORAS, TRUEQUE, TECHO, CENTROS, POR, PUEBLO, RECURSO, num, plu, un, nombre, teclaDe, abre, lista, letras, pc, pega, FLOJO, COLA, conHerr, TAPA } from './fichas.js';
-import { META, HASTA, ARRIMA, FIERROS } from './guia.js';
-import { traba, cuantosObreros, faltaLugar, deADos, hayCampo, conviene, puebloDe, paraDeposito, abreCampo, acorta, dura, minutos, dominio, muro, CAMPO } from './razones.js';
+import { META, HASTA, ARRIMA, FIERROS, MAR0 } from './guia.js';
+import { traba, cuantosObreros, faltaLugar, deADos, hayCampo, conviene, puebloDe, paraDeposito, abreCampo, acorta, dura, minutos, dominio, muro, CAMPO, pesca } from './razones.js';
 import { F, JUNTA, HERR, COBIJO } from '../nucleo/datos.js';
 import { cubre, puesto, resguarda } from '../nucleo/cobijo.js';
-import { enIsla } from '../nucleo/agua/orilla.js';
-import { teclaEn } from './ley.js';
+import { muelle, atraque } from '../nucleo/agua/pesca.js';
+import { alBorde } from '../nucleo/edificios.js';
+import { teclaEn, alOtroLado } from './ley.js';
 import { di } from './dedos.js';
 
 const RES = ['c', 'h', 'l'], sirve = (E) => RES.filter((k) => k !== 'l' || E.et > 1), suma = (r) => r.c + r.h + r.l, de = (P, b, k, listo = true) => P.edis[b].filter((i) => TIPOS[P.tipo[i]] === k && (!listo || P.obra[i] >= 1)), base = (P, b) => P.mapa.bases[b];
-const gente = (P, b, si) => { const v = []; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (si(i)) v.push(i); } return v; }, obrera = (P, i) => TIPOS[P.tipo[i]] === 'obr';
+const gente = (P, b, si) => { const v = []; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (si(i)) v.push(i); } return v; }, obrera = (P, i) => TIPOS[P.tipo[i]] === 'obr', armada = (P, i) => !obrera(P, i) && !UNI[TIPOS[P.tipo[i]]]?.mar;   // un pesquero no es obrero ni es tropa
 const elige = (id) => (h) => { h.sel.pon([id]); h.camara.va(h.P.x[id], h.P.z[id]); }, construir = ['Ver qué levantar', (h) => h.entrada.accion('construir')];
 const cercaDe = (L, c) => L.reduce((m, f) => (!m || Math.hypot(f.x - c.x, f.z - c.z) < Math.hypot(m.x - c.x, m.z - c.z) ? f : m), null);
 
@@ -63,6 +64,9 @@ function parado(P, b) {
 const sobraComida = (P, b) => P.eco[b].r.c > 800 && P.eco[b].r.c > 2.2 * P.eco[b].r.h;
 /** Los que juntan un recurso, y el campo con lugar más cercano a la base para mandar más. */
 const juntando = (P, b, k) => gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 1 && P.campos[P.campoDe_[i]]?.k === k), conLugar = (P, b, k, n) => cercaDe(P.campos.filter((c) => c.k === k && c.q > 0 && c.baja[b] >= 0 && !c.seca && !(c.huerta >= 0) && c.lug - c.g >= n), base(P, b));
+/** Los pesqueros de un bando, y los pueblos que le quedan del otro lado del agua. */
+const botes = (P, b) => gente(P, b, (i) => TIPOS[P.tipo[i]] === 'pesq'), enfrente = (P, b) => P.pueblos.filter((p) => alOtroLado(P, b, p) !== false);
+const MAR_CERCA = 90;                                 // a cuántos metros de un campo de mar un pueblo de la costa «queda al lado» [a ojo: en El Estrecho el faro está a 85 del naufragio y a 68 de la salmuera]
 /** El botón que ya deja elegidos a los que se cambian de campo, y muestra a cuál van. */
 const pasa = (ids, c, cual) => [`Elegir ${ids.length} y ver ${cual}`, (h) => { h.sel.pon(ids.filter((i) => h.sel.propia(i))); ve(h, c); }];
 /** Lleva la vista ahí, dejándolo en la parte que no tapan los paneles (hud.js, `lleva`). */
@@ -92,6 +96,16 @@ export const CONSEJOS = [
     const D = de(P, b, MEJORAS.herr.de)[0]; if (D === undefined || P.eco[b].mej.herr > 0 || !tocaHerr(P, b) || traba(P, b, { q: 'producir', k: 'herr' })) return null;
     return { t: `El ${EDI[MEJORAS.herr.de].n} también hace las Herramientas: todos los obreros juntan ${pc(HERR)} más, de ahí en adelante. Con los ${cuantosObreros(P, b)} que tenés ya conviene.`, va: [`Elegir el ${EDI[MEJORAS.herr.de].n}`, elige(D)], pista: `Después, ${di(`<kbd>${teclaDe('herr')}</kbd> las encarga`, `tocá «${nombre('herr', P.eco[b])}»`)}` };
   } },
+  /* donde hay mar: el Astillero a la hora en que lo levanta la computadora, y los pesqueros que entran. En un mapa seco ninguno de éstos mira nada */
+  { k: 'astillero', tras: 20, paso: 'astillero', mira(P, b) {
+    if (!P.mares?.length || P.t < MAR0 || de(P, b, 'astillero', false).length || apurado(P, b) || traba(P, b, { q: 'construir', tipo: 'astillero' })) return null; const c = cercaDe(P.mares.filter((c) => c.q > 0), base(P, b)), f = enfrente(P, b).find((p) => P.bando[p] !== b); if (!c) return null;
+    return { t: `En el mar también se junta, y sin ocupar lugar. Un ${EDI.astillero.n} en la orilla saca ${POR.pesq.pl.toLowerCase()} y, con él, tu tropa cruza el agua sola${f === undefined ? '' : `: así se llega a ${puebloDe(P, P.mapa, f, true)}`.replace(' a el ', ' al ')}.`, x: c.x, z: c.z, va: ['Ver dónde va', (h) => { ve(h, c); h.entrada.construye('astillero'); }], pista: 'Va pegado al agua' };
+  } },
+  { k: 'pesqueros', tras: 25, vuelve: 240, paso: 'pesqueros', mira(P, b) {
+    if (!P.mares?.length || apurado(P, b)) return null; const A = de(P, b, 'astillero')[0], n = botes(P, b).length; if (A === undefined || n + P.cola[A].filter((q) => q.k === 'pesq').length >= UNI.pesq.tope || traba(P, b, { q: 'producir', edif: A, k: 'pesq' })) return null;
+    const c = cercaDe(P.mares.filter((c) => c.q > 0 && c.g < c.lug && muelle(P, b, c.x, c.z) >= 0), { x: P.x[A], z: P.z[A] }); if (!c) return null;
+    return { t: `${n ? `Tenés ${plu(n, 'pesquero', 'pesqueros')}` : `Tu ${EDI.astillero.n} no tiene ${POR.pesq.pl.toLowerCase()}`} y entran ${letras(UNI.pesq.tope)}. Cada uno trae unos ${num(pesca(P, b, c) * 60)} de ${RECURSO[c.k]} por minuto ${CAMPO[c.clase].del}, y no ocupa lugar.`, x: c.x, z: c.z, va: [`Elegir el ${EDI.astillero.n}`, elige(A)], pista: di(`<kbd>${teclaDe('pesq')}</kbd> encarga uno`, `Tocá «${POR.pesq.n}»`) };
+  } },
   /* juntar es lento: lo que decide es en qué está cada obrero, y todo lo que sale del Centro va solo al trigal */
   { k: 'reparto', tras: 15, vuelve: 120, mira(P, b) {
     const r = P.eco[b].r, [k, no] = r.c > r.h ? ['h', 'c'] : ['c', 'h'], van = juntando(P, b, no), hay = juntando(P, b, k).length;
@@ -120,6 +134,13 @@ export const CONSEJOS = [
     if (hayCampo(P, b)) return null; const v = gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 0 && !P.ord[i]), C = parado(P, b); if (!v.length && C == null) return null;   // o hay gente de brazos cruzados, o el Centro está parado y el que salga no va a tener dónde
     const otro = paraDeposito(P, b) ? `Un ${EDI.deposito.n} al lado de otro campo da lugar en todo ese campo.` : abreCampo(P, b) ? 'Otro pueblo abre los campos que tiene al lado.' : '';
     return { t: `${v.length === 1 ? 'Hay un obrero' : v.length ? `Hay ${v.length} obreros` : 'Tus campos están completos: el próximo obrero queda'} sin ${v.length ? 'campo donde trabajar' : 'trabajo'}. ${otro && sobraComida(P, b) ? '' : `Una ${EDI.huerta.n} da comida y lugar para ${JUNTA.huerta}. `}${otro}`.trim(), va: ['Ver qué levantar', (h) => { const o = v.filter((i) => h.sel.propia(i)).slice(0, 1); if (o.length) h.sel.pon(o); h.entrada.accion('construir'); }] };
+  } },
+  /* lo mismo con los pesqueros: el que se quedó sin campo no busca otro si no entra, y el que perdió el Astillero no tiene dónde bajar */
+  { k: 'botes', tras: 10, vuelve: 120, mira(P, b) {
+    if (!P.mares?.length) return null; const v = botes(P, b).filter((i) => P.oficio[i] === 0 && !P.ord[i]); if (!v.length) return null; const hay = v.length === 1 ? `Hay un ${POR.pesq.n.toLowerCase()}` : `Hay ${v.length} ${POR.pesq.pl.toLowerCase()}`;
+    if (muelle(P, b, P.x[v[0]], P.z[v[0]]) < 0) return traba(P, b, { q: 'construir', tipo: 'astillero' }) ? null : { cual: 'sinmuelle', t: `${hay} sin dónde descargar lo que pesca. Hace falta un ${EDI.astillero.n} tuyo, o un pueblo tuyo en la costa.`, x: P.x[v[0]], z: P.z[v[0]], va: construir };
+    const c = cercaDe(P.mares.filter((c) => c.q > 0 && c.g < c.lug && muelle(P, b, c.x, c.z) >= 0), { x: P.x[v[0]], z: P.z[v[0]] }); if (!c) return null; const n = Math.min(v.length, c.lug - c.g), en = CAMPO[c.clase].en;
+    return { t: `${hay} sin hacer nada, y en ${en} ${n < v.length ? (n === 1 ? 'entra uno' : `entran ${n}`) : 'queda lugar'}.`, x: c.x, z: c.z, va: pasa(v.slice(0, n), c, en), pista: `Después, ${di('clic derecho', 'tocá')} ahí` };
   } },
   { k: 'parado', tras: 12, vuelve: 150, paso: 'obreros', mira(P, b) {
     const c = parado(P, b); if (c == null || !hayCampo(P, b)) return null;
@@ -155,24 +176,40 @@ export const CONSEJOS = [
   } },
   { k: 'pueblo', tras: 15, paso: 'pueblo', mira(P, b) {
     if (P.t < PUEBLO.abre) return null;                                       // todavía no se pueden tomar
-    const pelea = gente(P, b, (i) => !obrera(P, i)), quietos = pelea.filter((i) => P.estado[i] === 0 && (P.ord[i] === 0 || P.ord[i] === 4)); if (!quietos.length) return null;
+    const pelea = gente(P, b, (i) => armada(P, i)), quietos = pelea.filter((i) => P.estado[i] === 0 && (P.ord[i] === 0 || P.ord[i] === 4)); if (!quietos.length) return null;
     const van = (p) => pelea.some((i) => Math.hypot(P.x[i] - P.x[p], P.z[i] - P.z[p]) < PUEBLO.cerca || (P.ord[i] && Math.hypot(P.lx[i] - P.x[p], P.lz[i] - P.z[p]) < PUEBLO.cerca + 6)); if (P.pueblos.filter((p) => P.bando[p] === b || (P.bando[p] === 2 && van(p))).length >= 2) return null;   // el que ya tiene dos, o los tiene en camino, sabe cómo es
-    const v = P.pueblos.filter((p) => P.bando[p] === 2 && !enIsla(P, p) && !P.fuerza(1 - b, P.x[p], P.z[p], PUEBLO.cerca + 20) && !van(p)); if (!v.length) return null;   // al que quedó en una isla no se manda a nadie a pie
+    const v = P.pueblos.filter((p) => P.bando[p] === 2 && !alOtroLado(P, b, p) && !P.fuerza(1 - b, P.x[p], P.z[p], PUEBLO.cerca + 20) && !van(p)); if (!v.length) return null;   // al que quedó del otro lado del agua no se manda a nadie a pie: de ése habla «cruzar»
     const p = cercaDe(v.map((i) => ({ i, x: P.x[i], z: P.z[i] })), base(P, b)), n = deADos(P, b, p.i) ? Math.min(2, quietos.length) : 1, da = P.mapa.pueblos[P.pueblos.indexOf(p.i)].da;
     return { t: `Nadie tomó ${puebloDe(P, P.mapa, p.i, true)} todavía: son ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto. ${n > 1 ? 'Andá con dos: el otro también lo quiere.' : 'Mandá a uno solo, con uno alcanza.'}`, x: p.x, z: p.z, va: [`Elegir ${n > 1 ? 'dos' : 'uno'} y ver el pueblo`, (h) => { const v = quietos.filter((i) => h.sel.propia(i)).sort((a, c) => Math.hypot(P.x[a] - p.x, P.z[a] - p.z) - Math.hypot(P.x[c] - p.x, P.z[c] - p.z)).slice(0, n); if (v.length) h.sel.pon(v); ve(h, p); }], pista: `Después, ${di('clic derecho', 'tocá')} al lado` };
   } },
+  /* ya se puede cruzar y el pueblo de enfrente sigue vacío: cómo se cruza, que es con la orden de siempre */
+  { k: 'cruzar', tras: 15, paso: 'faro', mira(P, b) {
+    if (!P.mares?.length || !P.cruza?.[b] || P.t < PUEBLO.abre) return null; const pelea = gente(P, b, (i) => armada(P, i)), quietos = pelea.filter((i) => P.estado[i] === 0 && (P.ord[i] === 0 || P.ord[i] === 4)); if (!quietos.length || pelea.some((i) => P.flota[i])) return null;
+    const van = (p) => pelea.some((i) => Math.hypot(P.x[i] - P.x[p], P.z[i] - P.z[p]) < PUEBLO.cerca || (P.ord[i] && Math.hypot(P.lx[i] - P.x[p], P.lz[i] - P.z[p]) < PUEBLO.cerca + 6)), v = enfrente(P, b).filter((p) => P.bando[p] === 2 && !P.fuerza(1 - b, P.x[p], P.z[p], PUEBLO.cerca + 20) && !van(p)); if (!v.length) return null;
+    const p = cercaDe(v.map((i) => ({ i, x: P.x[i], z: P.z[i] })), base(P, b)), n = Math.min(2, quietos.length), cual = puebloDe(P, P.mapa, p.i, true), da = P.mapa.pueblos[P.pueblos.indexOf(p.i)].da;
+    return { t: `Tu tropa ya cruza el agua sola, y ${cual} sigue vacío: da ${num(PUEBLO.da * 60)} de ${RECURSO[da]} por minuto y recibe lo que pescan tus ${POR.pesq.pl.toLowerCase()}. A flote va despacio y no tira.`, x: p.x, z: p.z, va: [`Elegir ${n > 1 ? 'dos' : 'uno'} y ver ${cual}`, (h) => { const w = quietos.filter((i) => h.sel.propia(i)).sort((a, c) => Math.hypot(P.x[a] - p.x, P.z[a] - p.z) - Math.hypot(P.x[c] - p.x, P.z[c] - p.z)).slice(0, n); if (w.length) h.sel.pon(w); ve(h, p); }], pista: `Después, ${di('clic derecho', 'tocá')} al lado` };
+  } },
+  /* los pesqueros que van y vienen de lejos: con el pueblo de la costa, que también recibe la pesca, hacen la mitad del camino */
+  { k: 'marlejos', tras: 20, vuelve: 240, mira(P, b) {
+    if (!P.mares?.length) return null;
+    for (const c of P.mares) {
+      const n = c.quien.filter((i) => i >= 0 && P.bando[i] === b).length, e = n && c.q > 200 ? muelle(P, b, c.x, c.z) : -1; if (e < 0) continue; const p = cercaDe(P.pueblos.filter((p) => P.bando[p] !== b && alBorde(P, p, c.x, c.z) <= MAR_CERCA && atraque(P, p) >= 0).map((i) => ({ i, x: P.x[i], z: P.z[i] })), c); if (!p) continue;
+      const mas = pesca(P, b, c, p.i) / pesca(P, b, c, e) - 1, cual = puebloDe(P, P.mapa, p.i, true), d = Math.round(alBorde(P, e, c.x, c.z)); if (mas < 0.25) continue;
+      return { t: `${n === 1 ? `Tu ${POR.pesq.n.toLowerCase()}` : `Tus ${n} ${POR.pesq.pl.toLowerCase()}`} ${CAMPO[c.clase].del} ${n === 1 ? 'descarga' : 'descargan'} a ${d} m. Con ${cual} tuyo, que también recibe la pesca, ${n === 1 ? 'trae' : 'traen'} ${pc(mas)} más.${P.bando[p.i] === 2 ? (P.cruza?.[b] ? ' Tu tropa cruza sola.' : '') : ' Hoy es del otro.'}`, x: p.x, z: p.z, va: [`Ver ${cual}`, (h) => ve(h, p)] };
+    } return null;
+  } },
   /* con la economía lenta se puede estar creciendo quince minutos sin acordarse de cómo termina esto. Pero ganarle a su tropa no es ganarle a su base: el Centro y las defensas también tiran, y con fusileros no se cae. Al que no le da se lo manda a un pueblo, que es lo que sí puede */
   { k: 'gana', tras: 20, mira(P, b) {
-    if (P.t < 480) return null; const o = 1 - b, v = gente(P, b, (i) => !obrera(P, i)), C = P.edis[o].filter((i) => TIPOS[P.tipo[i]] === 'centro'), yo = base(P, b), mia = P.fuerza(b), son = (L) => L.map((i) => ({ i, x: P.x[i], z: P.z[i] })), clase = (i) => TIPOS[P.tipo[i]]; if (v.length < 10 || !C.length || mia < 1.15 * P.fuerza(o) || v.some((i) => P.ord[i] && Math.hypot(P.lx[i] - yo.x, P.lz[i] - yo.z) > 200)) return null;   // el que ya está mandando gente lejos no necesita que se lo digan
+    if (P.t < 480) return null; const o = 1 - b, v = gente(P, b, (i) => armada(P, i)), C = P.edis[o].filter((i) => TIPOS[P.tipo[i]] === 'centro'), yo = base(P, b), mia = P.fuerza(b), son = (L) => L.map((i) => ({ i, x: P.x[i], z: P.z[i] })), clase = (i) => TIPOS[P.tipo[i]]; if (v.length < 10 || !C.length || mia < 1.15 * P.fuerza(o) || v.some((i) => P.ord[i] && Math.hypot(P.lx[i] - yo.x, P.lz[i] - yo.z) > 200)) return null;   // el que ya está mandando gente lejos no necesita que se lo digan
     const c = cercaDe(son(C), yo), va = (que, p) => [`Elegir la tropa y ver ${que}`, (h) => { h.sel.pon(v.filter((i) => h.sel.propia(i))); h.camara.va(p.x, p.z); }], pista = `Después, ${di('<kbd>A</kbd> y clic', '«Avanzar» y tocá ahí')}: avanzan tirando`;
     if (mia >= 1.15 * (P.fuerza(o) + muro(P, o, c.x, c.z, 75)) && P.hpMax[c.i] < VOLTEA * v.reduce((s, i) => s + pega(clase(i), 'centro'), 0)) return { t: `Se gana dejando al otro sin ningún ${EDI.centro.n}, y tiene ${C.length > 1 ? C.length : 'uno'}. Hoy tu tropa puede más que la de él y que sus defensas: salí con los ${v.length} juntos, y de paso, los pueblos.`, x: c.x, z: c.z, va: va(`su ${EDI.centro.n}`, c), pista };
-    const p = cercaDe(son(P.pueblos.filter((p) => P.bando[p] === o && !enIsla(P, p) && mia >= 1.15 * (P.fuerza(o, P.x[p], P.z[p], 110) + muro(P, o, P.x[p], P.z[p], 60)))), yo); if (!p || v.filter((i) => !FLOJO(clase(i), 'pueblo')).length < 3) return null; const cual = puebloDe(P, P.mapa, p.i, true);
+    const p = cercaDe(son(P.pueblos.filter((p) => P.bando[p] === o && alOtroLado(P, b, p) !== true && mia >= 1.15 * (P.fuerza(o, P.x[p], P.z[p], 110) + muro(P, o, P.x[p], P.z[p], 60)))), yo); if (!p || v.filter((i) => !FLOJO(clase(i), 'pueblo')).length < 3) return null; const cual = puebloDe(P, P.mapa, p.i, true);
     return { cual: 'pueblo', t: `Tu tropa puede más que la de él, pero para su ${EDI.centro.n} todavía falta: se defiende solo. Juntá ${POR.tan.pl.toLowerCase()} y ${POR.art.n.toLowerCase()}, y mientras tanto sacale ${cual} con los ${v.length} juntos.`, x: p.x, z: p.z, va: va(cual, p), pista };
   } },
   /* el que junta y junta, y no tiene con qué defenderlo */
   { k: 'tropa', tras: 15, vuelve: 120, mira(P, b) {
     const E = P.eco[b], C = de(P, b, 'cuartel'); if (P.t < 420 || !C.length || C.some((i) => P.cola[i].length) || E.cupo - E.pob < 3 || P.fuerza(b) > 0.7 * P.fuerza(1 - b) || traba(P, b, { q: 'producir', k: 'fus' })) return null; const c = P.cuesta(b, 'fus'), n = Math.min(E.cupo - E.pob, ...RES.filter((k) => c[k] > 0).map((k) => Math.floor(E.r[k] / c[k]))); if (n < 4) return null;
-    const son = (b) => gente(P, b, (i) => !obrera(P, i)).length; return { t: `La tropa del otro puede más que la tuya: son ${son(1 - b)} contra ${son(b) || 'ninguno'}. Con lo que hay guardado salen ${n} ${POR.fus.pl.toLowerCase()}: que el ${EDI.cuartel.n} no pare.`, va: [`Elegir el ${EDI.cuartel.n}`, elige(C[0])], pista: `Después, ${di(`<kbd>${teclaDe('fus')}</kbd> encarga uno`, `tocá «${POR.fus.n}»`)}` };
+    const son = (b) => gente(P, b, (i) => armada(P, i)).length; return { t: `La tropa del otro puede más que la tuya: son ${son(1 - b)} contra ${son(b) || 'ninguno'}. Con lo que hay guardado salen ${n} ${POR.fus.pl.toLowerCase()}: que el ${EDI.cuartel.n} no pare.`, va: [`Elegir el ${EDI.cuartel.n}`, elige(C[0])], pista: `Después, ${di(`<kbd>${teclaDe('fus')}</kbd> encarga uno`, `tocá «${POR.fus.n}»`)}` };
   } },
   /* con tanques enfrente, esperar parado en el pasto o atrás de algo es otra pelea; y lo que cubre no se nota si nadie lo dice */
   { k: 'cubre', tras: 12, mira(P, b) {

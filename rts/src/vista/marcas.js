@@ -14,9 +14,9 @@ import { REC_COLOR, colorDe } from './fx/colores.js';
 import { FILO, MARCA, TONO, deQuien } from './fx/bandos.js';
 
 /** Alto de los edificios si edificios.js no lo dice, y en cuántas celdas se parte su barra de vida. */
-const PORTE = { centro: [13, 16], vivienda: [6, 5], huerta: [2, 4], deposito: [6, 6], cuartel: [6, 8], fabrica: [8, 10], arsenal: [7, 8], pista: [6, 8], nido: [4, 6], canon: [5, 8], anti: [7, 6], barricada: [1.6, 3], pueblo: [8, 8], monte: [5, 4], cuba: [9, 6], campamento: [3, 6], colonia: [5, 6], templo: [8, 6], andamio: [4, 4], aldea: [7, 10] };
+const PORTE = { centro: [13, 16], vivienda: [6, 5], huerta: [2, 4], deposito: [6, 6], cuartel: [6, 8], fabrica: [8, 10], arsenal: [7, 8], pista: [6, 8], nido: [4, 6], canon: [5, 8], anti: [7, 6], barricada: [1.6, 3], pueblo: [8, 8], monte: [5, 4], cuba: [9, 6], campamento: [3, 6], colonia: [5, 6], templo: [8, 6], andamio: [4, 4], aldea: [7, 10], astillero: [8, 8] };
 /** Las unidades que vinieron después (el Antiaéreo) y las de una sola facción: a ojo, por el cuerpo que tienen en el núcleo. */
-const DE_UNA = { aer: { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 }, age: { r: 2.4, alto: 2.4, barra: 2.8, celdas: 4 }, car: { r: 3.4, alto: 3, barra: 4, celdas: 6 }, bar: { r: 4.2, alto: 3.2, barra: 5, celdas: 6 }, arp: { r: 4.2, alto: 3.4, barra: 5, celdas: 6 } };
+const DE_UNA = { aer: { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 }, age: { r: 2.4, alto: 2.4, barra: 2.8, celdas: 4 }, car: { r: 3.4, alto: 3, barra: 4, celdas: 6 }, bar: { r: 4.2, alto: 3.2, barra: 5, celdas: 6 }, arp: { r: 4.2, alto: 3.4, barra: 5, celdas: 6 }, pesq: { r: 3.4, alto: 3, barra: 4, celdas: 5 } };
 /** Tamaño de cada tipo para marcar y para acertarle con el mouse: r, radio en el suelo (medio lado, si es un edificio); alto, de los pies al techo; barra, ancho de la vida; celdas, en cuántas se parte; lado, sólo en los edificios. Mismo orden que TIPOS. */
 export const TALLE = [
   { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 },   // fus: se dibujan agrandados

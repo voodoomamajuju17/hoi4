@@ -5,6 +5,7 @@
  *   entrada.actualiza(dt)      // una vez por cuadro, antes de camara.actualiza(dt); dt es tiempo real, no el de la partida
  *   marcas.actualiza(alfa, seleccion, entrada.sobre)
  *   entrada.campo              // índice del campo que está bajo el cursor, o -1
+ *   entrada.mar, entrada.cruce // donde hay agua: el campo de mar bajo el cursor (índice en P.mares, o -1) y si el clic derecho ahí haría cruzar el agua a lo elegido ('si'), o no puede porque falta el Astillero ('no'), o nada ('')
  *   entrada.suelta()           // al terminar
  *   entrada.propio             // los verbos de la facción (verbo.js), o null si se juega con las reglas de siempre. `vistas`: quién pinta lo que se apunta (vista/propio/todas.js)
  *
@@ -14,13 +15,14 @@
 import { TALLE } from '../vista/marcas.js';
 import { CURSOR } from './cursores.js';
 import { di, conDedos } from './dedos.js';
-import { F, TIPOS, COBIJO, BARRICADA } from '../nucleo/datos.js';
+import { F, TIPOS, COBIJO, BARRICADA, UNI, EDI } from '../nucleo/datos.js';
+import { atraque, recibe } from '../nucleo/agua/pesca.js';
 import { planea, deFrente, vallaEn, resguarda } from '../nucleo/cobijo.js';
 import { mudan } from '../nucleo/ordenes.js';
 import { esMejora, POR, TAPA, pc, plu, recursos } from './fichas.js';
 import { Verbos } from './verbo.js';
-import { sacaDe, obrasDe, teclaEn, conMiedo, comoToma, cuarto } from './ley.js';
-import { frasea, faltan, traba, espera, sobraron, masCampo, paraJuntar, sinObreros, noLePegan, noAlcanza, flojos, lugar as lugarDe, enCalma } from './razones.js';
+import { sacaDe, obrasDe, teclaEn, conMiedo, comoToma, cuarto, alOtroLado } from './ley.js';
+import { frasea, faltan, traba, espera, sobraron, masCampo, paraJuntar, sinObreros, noLePegan, noAlcanza, flojos, lugar as lugarDe, enCalma, CAMPO } from './razones.js';
 
 const MAC = /Mac|iP(hone|ad)/.test(globalThis.navigator?.platform ?? '');
 const ARRASTRE = 5, TEMBLOR = 14, LINEA = 16, DOBLE = 340, BORDE = 14;      // píxeles, píxeles, píxeles, milisegundos, píxeles
@@ -36,7 +38,7 @@ export class Entrada {
   constructor(canvas, { P, mapa, camara, seleccion, marcas, sonido, hud, edificios, vistas = null }) {
     Object.assign(this, { canvas, P, camara, seleccion, marcas, sonido, hud, edificios, vistas, mapa: mapa ?? P.mapa ?? camara.mapa }); this.base = P.modo === 'base';
     this.px = this.py = this.hora = 0; this.adentro = false; this.encima = false;       // encima: el cursor está sobre el campo y no sobre la barra
-    this.uno = this.campo = -1; this.previa = null;                         // unidad (o edificio) y campo bajo el cursor; las que tomaría la caja
+    this.uno = this.campo = this.mar = -1; this.cruce = ''; this.previa = null;   // unidad (o edificio), campo y campo de mar bajo el cursor, y si lo elegido tendría que cruzar el agua para llegar ahí; las que tomaría la caja
     this.obra = null; this.tocada = false; this.segura = null;              // edificio que se está por ubicar; si sonó la campana; demolición a medio confirmar
     this.dedo = null; this.conDedo = false; this.dichoFlojo = new Set(); this.ultMonton = { i: -1, t: -1e9 };   // el dedo que está apoyado; si está ubicando un edificio; contra qué ya se dijo que esa tropa no sirve; el último montón que se fue a ver
     this.modo = null; this.izq = this.der = this.medio = null; this.teclas = new Set(); this.mayus = false;
@@ -100,6 +102,23 @@ export class Entrada {
   }
   /** El campo que está en ese lugar, o -1. Los agotados no cuentan, y las huertas se tocan por su edificio. */
   campoEn(x, z, margen = 1.5) { let m = -1, d = 0; (this.P.campos ?? []).forEach((c, j) => { const e = c.r + margen - Math.hypot(c.x - x, c.z - z); if (c.q > 0 && !(c.huerta >= 0) && e > d) { d = e; m = j; } }); return m; }
+  /** Lo mismo en el mar: el campo de `P.mares` que está en ese lugar, o -1. Con `vacios`, también los que ya no tienen nada (para decir qué eran). */
+  marEn(x, z, margen = 2, vacios = false) { let m = -1, d = 0; (this.P.mares ?? []).forEach((c, j) => { const e = c.r + margen - Math.hypot(c.x - x, c.z - z); if ((vacios || c.q > 0) && e > d) { d = e; m = j; } }); return m; }
+  /** ¿Ahí navega un barco? Se mira la red del mar tal como está, sin pedirle un camino: un camino pedido desde la pantalla le cambiaría la partida al que después la vuelve a ver. */
+  /** Para el radar, donde no se le acierta a un campo de mar: si hay barcos o un Astillero elegidos y el punto cae a `margen` metros de uno, el punto es el campo. */
+  alMar(p, margen) { const s = this.seleccion; if (!this.P.mares?.length || !(s.soloBarcos || (s.edificio >= 0 && F.muelle[this.P.tipo[s.edificio]]))) return p; const j = this.marEn(p.x, p.z, margen); return j < 0 ? p : { x: this.P.mares[j].x, z: this.P.mares[j].z }; }
+  _navega(x, z) { const N = this.P.mar; if (!N || Math.abs(x) >= N.borde || Math.abs(z) >= N.borde) return false; return N.zona[0][N.celdaDe(x, z)] === N.mayor[0]; }
+  /**
+   * Si para llegar a ese punto lo elegido tiene que cruzar el agua: '' no (o no hay agua, o es todo de volar), 'si' cruza, 'no' tendría que cruzar y su bando todavía no sabe (falta el Astillero).
+   * Cruza si el punto es agua, o tierra de otra zona que la de donde está: por tierra, si se llega, va por tierra. Sale de las zonas de la red, que no cambian con preguntar.
+   */
+  _cruza(x, z) {
+    const P = this.P, A = this.mapa?.agua, N = P.nav; if (!A || !P.anf || Math.abs(x) >= N.borde || Math.abs(z) >= N.borde) return ''; const i = this._deTierra(); if (i < 0) return '';
+    const c = F.cr[P.tipo[i]], k = N.celdaDe(x, z), puede = P.cruza[this.mio] ? 'si' : 'no'; if (A.flota[k]) return puede; const zd = N.zona[c][k]; if (!zd || !P.pisa(c, k)) return '';   // una piedra, un bolsón: ahí no va nadie, cruce o no
+    if (P.flota[i]) return puede; const q = N.apoyo(c, P.x[i], P.z[i]); return q < 0 || N.zona[c][q] === zd ? '' : puede;
+  }
+  /** Uno de lo elegido que va por tierra (ni vuela ni es barco), o -1. */
+  _deTierra() { const P = this.P, s = this.seleccion; if (s.edificio >= 0) return -1; for (const o of s.ids) if (F.clase[P.tipo[o]] < 2 && !s.barco(o)) return o; return -1; }
   /** Propias dentro de un rectángulo de la pantalla (con la mitad del cuerpo alcanza). Edificios no: para esos está `aLaVista`. */
   dentro(x0, y0, x1, y1) {
     const P = this.P, v = [], a = Math.min(x0, x1), b = Math.max(x0, x1), c = Math.min(y0, y1), d = Math.max(y0, y1), m = this.ppm || 8;
@@ -129,7 +148,7 @@ export class Entrada {
    * Con gente mezclada, cada uno hace lo suyo: la tropa ataca o se arrima, y los obreros juntan, levantan o reparan.
    */
   apunta(modo, x, z, blanco = -1, cola = false, campo = -1) {
-    const P = this.P, s = this.seleccion; if (s.edificio >= 0) return this.reune(x, z, campo);
+    const P = this.P, s = this.seleccion; if (s.edificio >= 0) return this.reune(x, z, campo); if (s.soloBarcos) return this._barcos(modo, x, z, blanco, cola);
     const obr = s.obreros(), tropa = obr.length ? s.lista().filter((i) => !s.obrera(i)) : s.lista(), va = modo === 'avanzar' || modo === 'atacar' ? 'avanzar' : 'mover';
     if (blanco >= 0 && modo !== 'mover') {
       const de = P.bando[blanco], l = { x: P.x[blanco], z: P.z[blanco] };
@@ -142,6 +161,29 @@ export class Entrada {
     }
     if (campo >= 0 && obr.length && modo !== 'mover') { const ok = this._junta({ x, z, campo, cola }, obr); return tropa.length ? this.ordena(va, { x, z, cola }, tropa) : ok; }
     return this.ordena(va, { x, z, cola });
+  }
+  /**
+   * Lo mismo con barcos. Sobre un campo de mar, los pesqueros van a pescar ahí; sobre un Astillero propio (o el faro), al muelle: ahí descargan, y quietos al lado del Astillero se arreglan. En el agua, navegan.
+   * Un barco no sale del agua: el clic en tierra no manda nada y lo dice. El Pesquero no pelea.
+   */
+  _barcos(modo, x, z, blanco, cola) {
+    const P = this.P, s = this.seleccion, pes = s.pesqueros(), arm = s.lista().filter((i) => s.pelea(i)), va = modo === 'avanzar' || modo === 'atacar' ? 'avanzar' : 'mover';
+    if (blanco >= 0 && modo !== 'mover') {
+      const de = P.bando[blanco]; if (de !== this.mio && de !== 2) return arm.length ? this.ordena('atacar', { x: P.x[blanco], z: P.z[blanco], blanco, cola }, arm) : this._no(`Los ${POR.pesq.pl.toLowerCase()} no pelean`);
+      if (F.edif[P.tipo[blanco]] && recibe(P, this.mio, blanco)) {             // al muelle
+        const N = P.mar, k = atraque(P, blanco), roto = F.muelle[P.tipo[blanco]] === 1 && s.lista().some((i) => P.hp[i] < P.hpMax[i] - 0.5); if (!this.ordena('mover', { x: N.cx(k), z: N.cz(k), cola })) return false;
+        if (roto) this.hud?.aviso?.('repara', `Quietos al lado del ${EDI.astillero.n}, se arreglan solos`); return true;
+      }
+      x = P.x[blanco]; z = P.z[blanco];
+    }
+    const j = modo === 'mover' ? -1 : this.marEn(x, z); if (j >= 0 && pes.length) return this._pesca(j, pes, cola);
+    if (!this._navega(x, z) && this.marEn(x, z, 2, true) < 0) return this._no('Un barco no sale del agua');   // el casco hundido de un pecio tampoco se navega, pero ahí se entiende: va hasta el borde
+    return this.ordena(va, { x, z, cola });
+  }
+  /** A pescar a ese campo de mar. Los que no entran van solos a otro igual, o a cualquiera: se dice, que si no parece que no hicieron caso. */
+  _pesca(j, pes, cola) {
+    const P = this.P, c = P.mares[j]; if (P.orden(this.mio, { q: 'pescar', ids: pes, campo: j }) === false) return this._no(P.no || 'nada', { q: 'pescar' });
+    this.marcas.orden('juntar', c.x, c.z); this.sonido?.ui?.('juntar'); this.hud?.dice?.('juntar', pes); const van = pes.filter((i) => P.marDe[i] === j).length; if (van < pes.length) this.hud?.aviso?.('sobran', van ? `${van === 1 ? 'Entró uno' : `Entraron ${van}`} en ${CAMPO[c.clase].en}: ${pes.length - van === 1 ? 'el otro va' : 'los otros van'} a pescar a otro lado` : `${CAMPO[c.clase].n}: no entra nadie más. Van a pescar a otro lado`, c.x, c.z); return true;
   }
   /** A levantar o a reparar. Al que acaban de golpear no se lo puede reparar enseguida: si no se dice, parecen quedarse parados al lado. */
   _ayuda(d, obr) { const P = this.P, s = P.obra[d.blanco] < 1 ? 0 : enCalma(P, d.blanco); if (!this.ordena('ayudar', d, obr)) return false; if (s > 0) this.hud?.aviso?.('repara', `Se puede reparar en ${s} s, si no le vuelven a pegar`); return true; }
@@ -156,6 +198,10 @@ export class Entrada {
   /* ---------- la base: levantar, encargar, reunir */
   /** Adónde va lo que sale de los edificios elegidos; sobre un campo, los obreros salen derecho a trabajar. */
   reune(x, z, campo = -1) {
+    if (this.seleccion.edificios.some((e) => F.muelle[this.P.tipo[e]])) {   // del Astillero salen barcos: el punto va en el agua. El Pesquero sale a pescar solo, y lo único que se le elige es en qué campo
+      const j = this.marEn(x, z), c = this.P.mares[j], armados = this.seleccion.edificios.some((e) => sacaDe(this.P, this.mio, e).some((k) => UNI[k]?.arma)); campo = -1;
+      if (c) { x = c.x; z = c.z; } else if (!this._navega(x, z)) return this._no(`El punto de reunión del ${EDI.astillero.n} va en el agua`); else if (!armados) return this._no(`Los ${POR.pesq.pl.toLowerCase()} salen a pescar solos. Para elegirles dónde, marcá un campo de mar`);
+    }
     let n = 0, no = ''; for (const edif of this.seleccion.edificios) if (this._saca(edif)) { if (this.P.orden(this.mio, { q: 'reunion', edif, x, z, campo }) !== false) n++; else no = this.P.no; }
     if (!n) return no ? this._no(no) : false; this.marcas.orden('reunion', x, z); this.sonido?.ui?.('reunion'); return true;
   }
@@ -246,7 +292,7 @@ export class Entrada {
       const v = s.lista().filter((i) => s.pelea(i)), M = s.montones(v.length ? v : s.ejercito()); if (!M.length) return; const u = this.ultMonton, ya = performance.now(), k = ya - u.t < VUELTA ? M.findIndex((g) => g.includes(u.i)) : -1, c = s.centro(M[(k + 1) % M.length]); this.ultMonton = { i: c.id, t: ya }; return this.va(c.x, c.z);
     }
     if (q === 'varios') { this.sonido?.ui?.('boton'); return this._modo(this.modo === q ? null : q); }
-    if (q === 'escape') { if (this.propio?.aprieta) return void this.propio.corta(); if (this.modo) return this._modo(null); if (s.n || s.mira >= 0) return s.limpia(); return hud?.menu?.(); }
+    if (q === 'escape') { if (this.propio?.aprieta) return void this.propio.corta(); if (this.modo) return this._modo(null); if (s.n || s.mira >= 0 || s.mar >= 0) return s.limpia(); return hud?.menu?.(); }
     if (q === 'pausa') return hud?.pausa?.(); if (q === 'lento') return hud?.velocidad?.(-1); if (q === 'rapido') return hud?.velocidad?.(1); if (q === 'teclas') return hud?.teclas?.();
     if (this.base && this.mio === 0) return this._deBase(q, cola);
   }
@@ -260,6 +306,7 @@ export class Entrada {
     if (q === 'construir') { const ya = this._ocupado(); if (ya || !s.soloObreros) { if (!this._ponPeon(ya)) return; this._elegi(); } this.hud?.marcaObras?.(); return; }
     if (q === 'campana') { if (!conMiedo(P, this.mio)) return this._no('miedo'); this.tocada = !(P.eco[this.mio].campana ?? this.tocada); if (P.orden(this.mio, { q: 'campana', si: this.tocada }) === false) { this.tocada = false; return this._no(P.no || 'nada', { q }); } this.sonido?.ui?.('campana'); return this.hud?.campana?.(this.tocada); }
     if (q === 'demoler') return this.demuele();
+    if (q === 'pescar') { const v = s.pesqueros(); if (!v.length) return this.sonido?.ui?.('error'); if (P.orden(this.mio, { q: 'pescar', ids: v }) === false) return this._no(P.no || 'nada', { q }); this.sonido?.ui?.('juntar'); return this.hud?.dice?.('juntar', v); }   // sin decir dónde: cada uno al que le quede mejor
     if (q === 'quitar') { const v = s.edificios.filter((i) => P.cola[i]?.length); if (!v.length) return this.sonido?.ui?.('error'); const id = v.reduce((a, b) => (P.cola[b].length > P.cola[a].length ? b : a)); return this.cancela(id, P.cola[id].length - 1); }
   }
   _cerca(id) { const f = this.camara.foco; return Math.hypot(this.P.x[id] - f.x, this.P.z[id] - f.z) < this.camara.dist * 0.35; }
@@ -318,12 +365,14 @@ export class Entrada {
     const i = this.izq, s = this.seleccion; this.izq = null; this.marcas.caja(); this.previa = null; mayus = mayus ?? i.mayus;
     if (i.caja && Math.hypot(this.px - i.x, this.py - i.y) < TEMBLOR && this.bajo(i.x, i.y, 'propia') >= 0) { this.px = i.x; this.py = i.y; i.caja = false; }   // un clic con temblor no es una caja
     if (i.caja) { const o = this._origen(i), n = s.n; s.caja(this.dentro(o.x, o.y, this.px, this.py), mayus); if (s.n && (s.n !== n || !mayus)) this._elegi(); return; }
-    const id = this.bajo(this.px, this.py, 'propia'); if (id < 0) { if (!mayus && i.ya == null) s.limpia(); return; }
+    const id = this.bajo(this.px, this.py, 'propia'); if (id < 0) { if (!mayus && i.ya == null && !this._miraMar()) s.limpia(); return; }
     if (!s.propia(id)) { if (!mayus) s.pon([id]); return; }                  // una enemiga: se la mira, no se la manda
     if (i.todas || this._esDoble(id)) { s.delTipo(id, s.edif(id) ? this.aLaVista() : this.visibles(), mayus); this.ultClic.t = i.todas ? -1e9 : this.hora; return this._elegi(); }   // el tercer clic de una seguidilla no deja una sola
     if (mayus) { if (s.alterna([id]) > 0) this._elegi(); } else if (i.ya !== id) { s.pon([id]); this._elegi(); }
     this.ultClic = { t: this.hora, tipo: this.P.tipo[id], x: this.px, y: this.py };
   }
+  /** Un clic sobre un campo de mar, sin nada encima: se lo mira, como a un pueblo. `false` si ahí no hay ninguno. */
+  _miraMar(p = this.camara.suelo(this.px, this.py)) { const j = p && this.base ? this.marEn(p.x, p.z, 2, true) : -1; if (j < 0) return false; this.seleccion.miraMar(j); this.sonido?.ui?.('edificio'); return true; }
   _finDer() {
     const d = this.der; this.der = null; this.marcas.formacion(null);
     if (d.linea?.length) return this._mandaLinea(d); if (d.mayus) this.apunta(null, d.s.x, d.s.z, -1, true);
@@ -423,7 +472,7 @@ export class Entrada {
       const u = this.ultClic, doble = this.hora - u.t < DOBLE_TOQUE && u.tipo === P.tipo[id] && Math.hypot(px - u.x, py - u.y) < YEMA; if (doble) s.delTipo(id, s.edif(id) ? this.aLaVista() : this.visibles()); else s.pon([id]);
       this.ultClic = { t: doble ? -1e9 : this.hora, tipo: P.tipo[id], x: px, y: py }; return this._elegi();
     }
-    if (suma) this._modo(null); if (!manda) return id >= 0 ? void s.pon([id]) : s.limpia(); if (id >= 0) return this.apunta(null, 0, 0, id); if (p) this.apunta(null, p.x, p.z, -1, false, s.obreros().length ? this.campoEn(p.x, p.z, 3) : -1);
+    if (suma) this._modo(null); if (!manda) return id >= 0 ? void s.pon([id]) : void (this._miraMar(p) || s.limpia()); if (id >= 0) return this.apunta(null, 0, 0, id); if (p) this.apunta(null, p.x, p.z, -1, false, s.obreros().length ? this.campoEn(p.x, p.z, 3) : -1);
   }
 
   /* ---------- teclado */
@@ -436,6 +485,7 @@ export class Entrada {
     if (ctrl) { if (k === 'a') { e.preventDefault(); this.accion('todas'); } else if ('sgxqm'.includes(k)) e.preventDefault(); return; }
     // por letra y no por lugar, para que coincida con lo que dice el botón; en teclados sin letras latinas vale el lugar
     const w = k.length === 1 && k > '\x7f' ? /^Key(\w)$/.exec(e.code)?.[1]?.toLowerCase() ?? k : k, l = this.propio?.tecla(w, e.shiftKey) ?? LETRA[w] ?? TECLA[w] ?? (this.base ? DE_BASE[w] : undefined);
+    if (!l && this.base && w === 'e' && this.seleccion.pesqueros().length) { e.preventDefault(); if (!e.repeat) this.accion('pescar'); return; }   // con pesqueros elegidos no hay botones de panel: la E es «Pescar»
     if (!l) { if (this.base && w.length === 1 && this._botonera(w.toUpperCase(), e.shiftKey, e.repeat)) e.preventDefault(); return; }
     e.preventDefault(); if (e.repeat) return; this.accion(l, e.shiftKey);
   }
@@ -452,7 +502,7 @@ export class Entrada {
     this.llama(n, this.hora);
   }
   /** Lo elegido pasa a estar en el grupo `n`, junto con lo que ya había o, si `reemplaza`, solo. */
-  engrosa(n, reemplaza = false) { const s = this.seleccion; if (!s.n) return this.sonido?.ui?.('error'); if (!(reemplaza ? s.guarda(n) : s.engrosa(n))) return this._no('Tropa y edificios van en grupos aparte'); this.sonido?.ui?.('grupo'); this.hud?.grupoGuardado?.(n); return true; }
+  engrosa(n, reemplaza = false) { const s = this.seleccion; if (!s.n) return this.sonido?.ui?.('error'); if (!(reemplaza ? s.guarda(n) : s.engrosa(n))) return this._no(this.mapa?.agua ? 'Tropa, barcos y edificios van en grupos aparte' : 'Tropa y edificios van en grupos aparte'); this.sonido?.ui?.('grupo'); this.hud?.grupoGuardado?.(n); return true; }
   llama(n, ya = performance.now()) {
     const s = this.seleccion, doble = this.ultGrupo.n === n && ya - this.ultGrupo.t < 420; this.ultGrupo = { n, t: ya }; this._modo(null);
     if (!s.llama(n)) return this.sonido?.ui?.('error'); if (doble) { const c = s.centro(); this.va(c.x, c.z); } else this._elegi();
@@ -478,7 +528,7 @@ export class Entrada {
     if (this.izq?.caja) this._caja(); if (this.hud?.modoJuego === 'mirar') this._sigue(dt);
     this.uno = this.encima && this.adentro && !this.medio && !quieta && !this.izq?.caja && !this.der?.linea ? this.bajo(this.px, this.py, this.modo && this.modo !== 'propio' ? 'enemiga' : undefined) : -1;
     if (this.base) this._miraCampo(quieta);
-    this.propio?.actualiza(dt, quieta); if (this.obra) this._fantasma(); else if (this.modo === 'propio' || this.propio?.mira()) ; else if (this._abrigo(quieta)) ; else if (this.base) this.hud?.apoya?.(this.uno, this.campo, this.px, this.py, dt);
+    this.propio?.actualiza(dt, quieta); if (this.obra) this._fantasma(); else if (this.modo === 'propio' || this.propio?.mira()) ; else if (this._abrigo(quieta)) ; else if (this.base) this.hud?.apoya?.(this.uno, this.campo, this.px, this.py, dt, this.mar, this.cruce);
     this._cursor(bx, by);
   }
   /** Con gente de a pie elegida y el cursor en un lugar que cubre: lo marca y dice cuánto. */
@@ -490,6 +540,7 @@ export class Entrada {
   _miraCampo(quieta) {
     const P = this.P, si = this.encima && this.adentro && !this.medio && !quieta && !this.izq?.caja && !this.obra && this.modo !== 'propio', p = si && this.uno < 0 ? this.camara.suelo(this.px, this.py) : null;
     this.campo = p ? this.campoEn(p.x, p.z) : si && this.uno >= 0 && F.campo[P.tipo[this.uno]] ? P.campos.findIndex((c) => c.huerta === this.uno) : -1; this.marcas.campo?.(this.campo);
+    this.mar = p && this.campo < 0 && P.mares?.length ? this.marEn(p.x, p.z, 2, true) : -1; this.cruce = p && this.campo < 0 && this.mar < 0 && P.anf && this.seleccion.n && this.seleccion.edificio < 0 && !this.modo ? this._cruza(p.x, p.z) : '';
     const c = P.campos[this.campo]; this.lleno = !!c && !(c.baja?.[Math.max(0, this.mio)] >= 0) || !!c && c.g >= c.lug && P.mejorCampo(Math.max(0, this.mio), c.x, c.z, c.k) < 0 && !this.seleccion.obreros().some((i) => P.campoDe_[i] === this.campo);   // no hay dónde descargar, o no entra nadie más ni hay otro igual a donde ir
   }
   /** Nadie de lo elegido le puede hacer nada a eso (una nave, con tanques o artillería). */
@@ -501,10 +552,21 @@ export class Entrada {
     else if (this.modo === 'construir') c = this.obra?.no ? CURSOR.nada : CURSOR.obra; else if (this.modo === 'reunion') c = CURSOR.bandera;
     else if (this.modo) c = en && this.modo !== 'mover' ? (this._enVano(id) ? CURSOR.nada : CURSOR.atacar) : this.modo === 'mover' ? CURSOR.mover : CURSOR.avanzar;
     else if (!s.n || s.edificio >= 0) c = id >= 0 ? CURSOR.elige : CURSOR.normal;
+    else if (s.soloBarcos) c = this._cursorBarcos(id, en);
+    else if (nadie && this._deTierra() >= 0 && alOtroLado(P, this.mio, id) === true) c = CURSOR.nada;   // el faro, sin Astillero: lo que hay elegido no llega
     else if (en) c = (obr && s.soloObreros) || this._enVano(id) ? CURSOR.nada : CURSOR.atacar; else if (nadie) c = s.soloObreros ? CURSOR.mover : CURSOR.bandera;
     else if (obr && id >= 0 && F.edif[P.tipo[id]] && (P.obra[id] < 1 || P.hp[id] < P.hpMax[id] - 0.5)) c = CURSOR.obra; else if (obr && this.campo >= 0) c = this.lleno ? CURSOR.nada : CURSOR.junta;
     else if (id >= 0 && !s.ids.has(id)) c = CURSOR.elige;
-    else { const p = this.camara.suelo(this.px, this.py); c = p && !this._cerrado(p.x, p.z) ? CURSOR.mover : CURSOR.nada; }
+    else if (this.cruce) c = this.cruce === 'si' ? CURSOR.cruza : CURSOR.nada;
+    else { const p = this.camara.suelo(this.px, this.py); c = p && (!this._cerrado(p.x, p.z) || this._vuelan(p)) ? CURSOR.mover : CURSOR.nada; }
     if (c !== this._c) this.canvas.style.cursor = this._c = c;
+  }
+  /** Donde hay agua, a lo que vuela no lo para nada: sobre el mar también es «mover». */
+  _vuelan(p) { const P = this.P, A = this.mapa?.agua; if (!A || Math.abs(p.x) >= P.nav.borde || Math.abs(p.z) >= P.nav.borde || !A.hondo[P.nav.celdaDe(p.x, p.z)]) return false; for (const i of this.seleccion.ids) if (F.clase[P.tipo[i]] !== 2) return false; return true; }
+  /** Con barcos elegidos: pescar sobre un campo de mar, amarrar en un muelle propio, navegar por el agua; en tierra o sobre un enemigo (con pesqueros solos), nada. */
+  _cursorBarcos(id, en) {
+    const P = this.P, s = this.seleccion; if (en) return s.lista().some((i) => s.pelea(i)) && !this._enVano(id) ? CURSOR.atacar : CURSOR.nada;
+    if (id >= 0 && F.edif[P.tipo[id]] && P.bando[id] === this.mio) return recibe(P, this.mio, id) ? CURSOR.amarra : CURSOR.elige; if (id >= 0 && P.bando[id] === this.mio && !s.ids.has(id)) return CURSOR.elige;
+    const p = this.camara.suelo(this.px, this.py); if (!p) return CURSOR.nada; if (this.mar >= 0) return P.mares[this.mar].q > 0 && s.pesqueros().length ? CURSOR.pesca : CURSOR.mover; return this._navega(p.x, p.z) ? CURSOR.mover : CURSOR.nada;
   }
 }

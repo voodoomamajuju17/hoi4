@@ -16,6 +16,7 @@ import { AMARILLO, az, BLANCA, BRASA, brilla, CHAPA, CHISPA, CLARO, HOLLIN, HUEL
 import { BASE } from './fx/base.js';
 import { salpica } from './fx/salpica.js';
 import { FACCIONES } from '../facciones/index.js';
+import { lineal } from './fx/colores.js';
 
 /** Trazadoras: lima las propias, rojas las ajenas, igual que las barras. El claro y el oscuro también las separan, sin depender del tono. */
 const TRAZA = { propio: [0.55, 1.25, 0.12], ajeno: [1.4, 0.13, 0.05], nadie: [1.3, 0.75, 0.2] };
@@ -30,7 +31,12 @@ const CUERPO = {
   obr: { alto: 1.2, boca: 1.4 },
   bes: { veh: 1, ma: 2.6, ml: 4.4, alto: 2.6, boca: 3.2, tam: 1.7, huella: MARCA.oruga },
 };
-CUERPO.aer = { alto: 1.2, boca: 2.2 }; CUERPO.age = CUERPO.car = CUERPO.exp; CUERPO.bar = CUERPO.arp = CUERPO.tan;   // los de una sola facción, prestado hasta que tengan lo suyo
+CUERPO.aer = { alto: 1.2, boca: 2.2 }; /** Los barcos: no dejan huella ni polvo sino estela, y al romperse se van a pique (el casco que se hunde lo dibuja barcos.js). A ojo, por el cuerpo que tienen en el núcleo. */
+CUERPO.pesq = { veh: 1, barco: 1, ma: 1.25, ml: 3.2, alto: 1.3, boca: 1.6, tam: 0.7 };
+const ESPUMA = lineal(0xdfe8e6), ROCIO = lineal(0xb4c6c6);
+/** La estela, a ojo mirando capturas: cada cuántos metros se deja un tramo, cuántos segundos dura, hasta cuántos anchos del que la deja se abre, y a qué velocidad (m/s) llega a ser la entera: el que maniobra despacio casi no deja. */
+const ESTELA = { barco: { paso: 2, dura: 4.5, abre: 3.2, alfa: 0.6, v: 5 }, flota: { paso: 1, dura: 5.5, abre: 2.2, alfa: 0.5, v: 1 } };
+CUERPO.age = CUERPO.car = CUERPO.exp; CUERPO.bar = CUERPO.arp = CUERPO.tan;   // los de una sola facción, prestado hasta que tengan lo suyo
 /** Un edificio que tira y nadie sabe de dónde: un poco más arriba de la mitad. */
 const MURO = { edif: 1, veh: 1, ml: 1.2, alto: 4, boca: 4.5 };
 const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', aer: 'cohete', anti: 'ametralla', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon' }, POR_BALA = { bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
@@ -47,7 +53,7 @@ export class Efectos {
     this.suelo = new Suelo(E, U, 640, 5120, alto); this.pedazos = new Pedazos(E, U, 768); this.humo = new Humo(E, U, 5120); this.estelas = new Estelas(E, U, 320); this.fuego = new Fuego(E, U, 2560); this.trazas = new Trazas(E, U, 1024); this.numeros = new Numeros(E, U, 48);
     this.capas = [this.suelo, this.pedazos, this.humo, this.estelas, this.fuego, this.trazas, this.numeros];
     const n = P?.vivo?.length ?? 1024;
-    this.hx = new Float32Array(n).fill(NaN); this.hz = new Float32Array(n); this.largo = new Float32Array(n); this.junta = new Float32Array(n); this.dano = new Float32Array(n);
+    this.hx = new Float32Array(n).fill(NaN); this.hz = new Float32Array(n); this.ht = new Float32Array(n); this.largo = new Float32Array(n); this.junta = new Float32Array(n); this.dano = new Float32Array(n);
     // restos que humean: x, z, nace, dura, tamaño, próximo copo
     this.restos = new Float32Array(RESTOS * 6); this.ardia = new Uint8Array(RESTOS); this.iResto = 0;
     this.VP = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.golpe = this.temblor = 0; this._cuanto(); if (unidades) { unidades.alHundir = (x, z) => this.apaga(x, z); unidades.alCaer = (x, z) => this._estrella(x, z); }
@@ -68,6 +74,7 @@ export class Efectos {
   evento(e) {
     if (e.q === 'tiro') this._tiro(e);
     else if (e.q === 'muere') this._muere(e);
+    else if (e.q === 'flota') this._orilla(e);
     else this._base(e);
   }
 
@@ -210,15 +217,16 @@ export class Efectos {
   _muere(e) {
     const edif = F.edif[this._indice(e.tipo)]; if (e.seVa || (e.propio && !edif)) { this.hx[e.id] = NaN; return; } if (edif) { this.hx[e.id] = NaN; return this._derrumbe(e); }   // la sacó su dueño: ni explota, ni deja cuerpo, ni se derrumba
     const tipo = TIPOS[e.tipo] ?? e.tipo, cu = CUERPO[tipo] ?? CUERPO.fus, g = this.mapa.alto(e.x, e.z), ve = this.enCuadro(e.x, g + 1, e.z, 0.35); this.hx[e.id] = NaN;
+    const mar = !cu.aire && !!this.mapa.agua && this.mapa.agua.nivel - this.mapa.agua.fondo(e.x, e.z) > 0.3;   // cayó cruzando, o era un barco: ni quemado ni resto que humee; un chapuzón, y al fondo
     if (!cu.veh) {
-      if (!ve) return;
+      if (!ve) return; if (mar) this.suelo.pon(0, MARCA.aro, this.t + 0.2, e.x, e.z, 2.2, 2.2, R() * 6, 1.5, ESPUMA, 0.6);
       for (let i = 0; i < 3; i++) this.humo.pon(this.t + 0.15, e.x + az(-0.4, 0.4), g + 0.25, e.z + az(-0.4, 0.4), az(-1.6, 1.6), az(0.3, 0.9), az(-1.6, 1.6), az(0.6, 1), 0.35, az(0.9, 1.3), 4, 0.2, C.polvo + (R() * 2 | 0), 0, POLVO, 0.42);
       if (FACCIONES[this.P?.bandos?.[e.bando]?.fac]?.automata) for (let i = 0; i < 5; i++) this.fuego.pon(this.t, e.x, g + 1, e.z, az(-5, 5), az(3, 7), az(-5, 5), az(0.2, 0.45), 0.08, 0.03, 1, 14, C.chispa, 5, 0, CHISPA, 1);   // los autómatas chispean
       return;
     }
     // la nave revienta arriba y cae: el piso se quema y humea recién cuando lo toca (`_estrella`)
     if (!cu.aire) this.suelo.pon(0, MARCA.quemadura, this.t, e.x, e.z, 4.6 * cu.tam, 4.6 * cu.tam, R() * 6, 150, QUEMADO, 0.88);
-    this._resto(e.x, e.z, az(23, 28), cu.tam, ve, cu.aire ? 4 : 0.5); if (!ve) return;
+    if (!mar) this._resto(e.x, e.z, az(23, 28), cu.tam, ve, cu.aire ? 4 : 0.5); if (!ve) return; if (mar) { this._terron(this.t + 0.12, e.x, g, e.z, 1.5 * cu.tam); this.suelo.pon(0, MARCA.aro, this.t + 1.1, e.x, e.z, 7 * cu.tam, 7 * cu.tam, R() * 6, 2.6, ESPUMA, 0.5); }
     if (cu.aire) this._revienta(this.t, e.x, (this.unidades?.altura?.(e.id) ?? g + 12) - 1, e.z, 0.6, true); else this._revienta(this.t, e.x, g, e.z, cu.tam);
   }
   /** Algo que va a quedar humeando un rato. */
@@ -272,7 +280,8 @@ export class Efectos {
       if (!vivo[i]) { this.hx[i] = NaN; continue; }
       if (this.P.oficio?.[i] === 5) { this.hx[i] = NaN; continue; }   // subido a algo
       if (F.edif[tipo[i]]) { if (hp && !this.edificios?.humea) this._herido(i, dt); continue; }
-      const cu = CUERPO[TIPOS[tipo[i]]]; if (!cu?.veh || cu.aire) continue;
+      const cu = CUERPO[TIPOS[tipo[i]]]; if (this.mapa.agua && !cu?.aire && (cu?.barco || P.flota?.[i] === 1)) { if (P.fuera?.[i]) this.hx[i] = NaN; else this._estela(i, cu, dt); continue; }   // por el agua: estela, y nada de huella ni polvo
+      if (!cu?.veh || cu.aire) continue;
       const x = X[i], z = Z[i], dx = x - this.hx[i], dz = z - this.hz[i], d2 = dx * dx + dz * dz;
       if (!(d2 < 200)) { this.hx[i] = x; this.hz[i] = z; }                      // recién aparecida
       else if (d2 > 7.3) {
@@ -294,6 +303,25 @@ export class Efectos {
         while (this.dano[i] > 1) { this.dano[i]--; this.humo.pon(t, x - s * cu.ml * 0.55, y + cu.alto * 1.1, z - c * cu.ml * 0.55, az(-0.3, 0.3), az(0.8, 1.6), az(-0.3, 0.3), az(1.1, 1.9), 0.35, az(1, 1.6) * this.copoT, 1.5, 1.7, C.humo + (R() * 4 | 0), herida < 0.25 && R() < 0.5 ? 1.2 : 0, herida < 0.25 ? NEGRO : HOLLIN, (herida < 0.25 ? 0.6 : 0.4) * this.copoA); }
       }
     }
+  }
+
+  /** Lo que va por el agua: la estela (un tramo de V por cada par de metros, que se abre y se va: MARCA.estela) y rocío en la proa. Los golpeados humean igual. */
+  _estela(i, cu, dt) {
+    const P = this.P, x = P.x[i], z = P.z[i], dx = x - this.hx[i], dz = z - this.hz[i], d2 = dx * dx + dz * dz, t = this.t, ma = cu?.veh ? cu.ma : 0.8, ml = cu?.veh ? cu.ml : 1.5, y = this.mapa.agua.nivel;
+    if (!(d2 < 200)) { this.hx[i] = x; this.hz[i] = z; this.ht[i] = t; return; }
+    const E = cu?.barco ? ESTELA.barco : ESTELA.flota;
+    if (d2 > E.paso * E.paso) {
+      const d = Math.sqrt(d2), ux = dx / d, uz = dz / d, g = Math.atan2(dx, dz); this.hx[i] = x; this.hz[i] = z; const px = x - ux * (ml * 0.7 + d / 2), pz = z - uz * (ml * 0.7 + d / 2), pasa = Math.max(t - this.ht[i], 0.02), anda = Math.min(Math.abs(P.vel[i]) / E.v, 1);   // la velocidad, la del núcleo: la de un tramo al otro salta con los cuadros y la estela quedaría a escalones
+      this.suelo.pon(1, MARCA.estela, t, px, pz, ma * (1 + (E.abre - 1) * anda), d / 2, g, E.dura, ESPUMA, E.alfa * (0.25 + 0.75 * anda), Math.min(pasa / E.dura, 0.9)); this.ht[i] = t;
+      if (this.enCuadro(x, y, z, 0.1)) { if (cu?.barco || cu?.veh) for (const l of [-1, 1]) this.humo.pon(t, x + ux * ml * 0.8 - uz * l * ma * 0.5, y + 0.25, z + uz * ml * 0.8 + ux * l * ma * 0.5, -uz * l * 1.6 + ux, az(0.9, 1.6), ux * l * 1.6 + uz, az(0.5, 0.8), 0.3, az(0.8, 1.1), 3, -2.5, C.polvo + (R() * 2 | 0), 0, ROCIO, 0.4 * this.fino); }
+    }
+    const herida = P.hp ? P.hp[i] / P.hpMax[i] : 1; if (herida >= 0.5 || !cu?.veh || !this.enCuadro(x, y, z, 0.1)) return; this.dano[i] += dt * (herida < 0.25 ? 6 : 3) * this.q;
+    while (this.dano[i] > 1) { this.dano[i]--; this.humo.pon(t, x + az(-0.4, 0.4), y + cu.alto * 1.2, z + az(-0.4, 0.4), az(-0.3, 0.3), az(0.8, 1.6), az(-0.3, 0.3), az(1.1, 1.9), 0.35, az(1, 1.6) * this.copoT, 1.5, 1.7, C.humo + (R() * 4 | 0), 0, herida < 0.25 ? NEGRO : HOLLIN, (herida < 0.25 ? 0.6 : 0.4) * this.copoA); }
+  }
+  /** Entra al agua o sale: el redondel donde toca, y un poco de rocío. */
+  _orilla(e) {
+    const P = this.P, x = P?.x?.[e.id], z = P?.z?.[e.id]; if (!(x === x) || !this.mapa.agua) return; const y = this.mapa.alto(x, z), t = this.t + (e.si ? 0.9 : 0.1); if (this.lejos > 150 || !this.enCuadro(x, y, z, 0.1)) return;
+    this.suelo.pon(0, MARCA.aro, t, x, z, 2, 2, R() * 6, 1.4, ESPUMA, 0.5); for (let k = 0; k < 3; k++) this.humo.pon(t, x + az(-0.7, 0.7), y + 0.2, z + az(-0.7, 0.7), az(-1, 1), az(1, 2), az(-1, 1), az(0.5, 0.8), 0.25, az(0.7, 1), 3, -2.5, C.polvo + (R() * 2 | 0), 0, ROCIO, 0.4);
   }
 
   /** Restos: llamas al principio, después humo negro cada vez más ralo. */

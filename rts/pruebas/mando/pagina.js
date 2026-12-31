@@ -1,10 +1,12 @@
 /**
  * Página de prueba del mando: un main.js mínimo. Sirve de ejemplo de cómo se conectan las piezas.
  * Con `juego: 'base'` arranca una partida con base; `J().estado('centro')` la deja como en uno de los casos de estados.js.
- * #cajas (de fábrica): unidades de cubos y suelo pintado, para las pruebas automáticas. #modelos: con el terreno y los modelos de verdad.
+ * #cajas (de fábrica): unidades de cubos y suelo pintado, para las pruebas automáticas. #modelos: con el terreno y los modelos de verdad. `?mapa=estrecho`: en El Estrecho en vez de la Estepa (mar.mjs).
  */
 import * as THREE from 'three';
 import { estepa } from '../../src/nucleo/mapa.js';
+import { arma } from '../../src/nucleo/mapas.js';
+import { CURSOR } from '../../src/mando/cursores.js';
 import { Partida, DT } from '../../src/nucleo/partida.js';
 import { Motor } from '../../src/vista/motor.js';
 import { Camara } from '../../src/vista/camara.js';
@@ -15,7 +17,7 @@ import { Hud } from '../../src/mando/hud.js';
 import { TIPOS, LADO, F } from '../../src/nucleo/datos.js';
 import { ESTADOS, vivida, pone } from './estados.js';
 
-const REAL = location.hash.includes('modelos'), canvas = document.getElementById('campo'), mapa = estepa(1), motor = new Motor(canvas, { calidad: 'media' }), camara = new Camara(motor, mapa, { x: -200, z: 0, giro: Math.PI });   // sin girar: así las pruebas piensan en ejes del mundo
+const REAL = location.hash.includes('modelos'), canvas = document.getElementById('campo'), mapa = /[?&]mapa=estrecho/.test(location.search) ? arma('estrecho', 1) : estepa(1), motor = new Motor(canvas, { calidad: 'media' }), camara = new Camara(motor, mapa, { x: -200, z: 0, giro: Math.PI });   // sin girar: así las pruebas piensan en ejes del mundo
 
 /** Suelo de vértices pintados. */
 function suelo() {
@@ -77,8 +79,8 @@ window.J = () => ({ ...j, camara, motor, hud, sonido, mapa, THREE, vivida, ESTAD
   /** Deja la partida en un caso y elige lo que corresponde. */
   estado(k) { const v = ESTADOS[k](j.P), s = j.seleccion; if (Array.isArray(v)) s.pon(v); else s.pon([v.mira]); const c = v.mira ?? v[0]; if (c >= 0) camara.va(j.P.x[c], j.P.z[c], { ya: true }); return s.n; } });
 
-/* para panel.mjs */
-window.TIPO = (i) => TIPOS[j.P.tipo[i]]; window.PONE = pone;
+/* para panel.mjs y mar.mjs */
+window.TIPO = (i) => TIPOS[j.P.tipo[i]]; window.PONE = pone; window.CURSOR = CURSOR;
 /** Lo que se sale de donde tiene que estar: texto cortado, placas encimadas o fuera de la pantalla. */
 window.FUERA = () => {
   const v = [], R = (s) => { const e = typeof s === 'string' ? document.querySelector(s) : s; return e && e.offsetWidth ? e.getBoundingClientRect() : null; }, nom = (e) => (e.className.baseVal ?? e.className) + ':' + e.textContent.slice(0, 24);

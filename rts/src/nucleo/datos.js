@@ -8,10 +8,11 @@ export * from './tablas.js';
 /** Orden de los tipos: `P.tipo` guarda el índice en esta lista. Si es unidad o edificio lo dice `F.edif[t]`; `UNIDADES` son las del juego de siempre, y sólo sirve para la tira de fotos. */
 export const TIPOS = ['fus', 'at', 'exp', 'tan', 'art', 'nav', 'obr', 'bes', 'centro', 'vivienda', 'huerta', 'deposito', 'cuartel', 'fabrica', 'arsenal', 'pista', 'nido', 'canon', 'pueblo',
   'age', 'car', 'bar', 'arp', 'monte', 'cuba', 'campamento', 'colonia', 'templo', 'andamio', 'aldea',   // los de una sola facción
-  'aer', 'anti', 'barricada'];   // lo nuevo va siempre al final: así ningún número de los de antes se corre
+  'aer', 'anti', 'barricada',
+  'pesq', 'astillero'];   // lo nuevo va siempre al final: así ningún número de los de antes se corre
 export const UNIDADES = 8, T = Object.fromEntries(TIPOS.map((k, t) => [k, t]));
 /** Lado de cada edificio en celdas de `CELDA` metros. */
-export const LADO = { centro: 6, vivienda: 3, huerta: 4, deposito: 3, cuartel: 4, fabrica: 5, arsenal: 4, pista: 5, nido: 2, canon: 2, pueblo: 4, monte: 4, cuba: 4, campamento: 4, colonia: 4, templo: 4, andamio: 3, aldea: 5, anti: 2, barricada: 1 }, CELDA = 3;
+export const LADO = { centro: 6, vivienda: 3, huerta: 4, deposito: 3, cuartel: 4, fabrica: 5, arsenal: 4, pista: 5, nido: 2, canon: 2, pueblo: 4, monte: 4, cuba: 4, campamento: 4, colonia: 4, templo: 4, andamio: 3, aldea: 5, anti: 2, barricada: 1, astillero: 4 }, CELDA = 3;
 /** Hasta dónde se construye: metros desde el borde de un Centro propio terminado, o de un pueblo propio. */
 export const ALCE = { centro: 66, pueblo: 45, campamento: 25, colonia: 25, aldea: 45 };
 /**
@@ -47,9 +48,10 @@ export const CUERPO = {
   bar: { clase: 1, radio: 2.2, eje: 2.6, gira: 1.4, torre: 3, anda: false, acel: 5, frena: 10, masa: 20 },
   aer: { clase: 0, radio: 0.6, eje: 0, gira: 12, torre: 9, anda: false, acel: 20, frena: 36, masa: 1.2 },
   arp: { clase: 1, radio: 2.2, eje: 2.6, gira: 1.4, torre: 2.4, anda: false, acel: 5, frena: 10, masa: 20 },
+  pesq: { clase: 1, radio: 1.5, eje: 1.5, gira: 1.8, torre: 2, anda: true, acel: 6, frena: 10, masa: 8 },   // a ojo: un bote de seis metros, que maniobra como un camión
 };
 /** Lo que gira el cañón de cada edificio que tira, en rad/s. */
-const GIRA_EDIF = { centro: 5, deposito: 7, nido: 8, canon: 3.5, pueblo: 4, aldea: 7, anti: 7 };
+const GIRA_EDIF = { centro: 5, deposito: 7, nido: 8, canon: 3.5, pueblo: 4, aldea: 7, anti: 7, astillero: 4 };
 for (const k in LADO) CUERPO[k] = { clase: 3, radio: (LADO[k] * CELDA) / 2, eje: 0, gira: 0, torre: GIRA_EDIF[k] ?? 0, anda: false, acel: 0, frena: 1, masa: 1e6 };
 
 /**
@@ -69,8 +71,16 @@ const VPROY = { centro: 90 };
 
 /** Lo que el núcleo necesita saber de un tipo sin preguntar cuál es. casa: mientras quede una en pie, no se pierde · baja: ahí se descarga · pisa: no cierra el paso · campo: deja un campo donde se junta (qué deja, en `ley.campo`) · linea: la barricada, que va girada, no ocupa celdas y vive en `P.vallas` y no en `P.edis` */
 const ES = { casa: ['centro', 'aldea'], baja: ['centro', 'deposito', 'cuba', 'campamento', 'colonia', 'aldea'], pisa: ['huerta', 'monte', 'campamento', 'colonia', 'andamio', 'barricada'], campo: ['huerta', 'monte'], linea: ['barricada'] };
+/**
+ * Por dónde anda cada tipo: `F.red`. A pie y vehículo van por la tierra (y por el agua, a flote, si su bando ya sabe cruzar); el barco, sólo por el agua; lo que vuela no usa caminos.
+ * `BARCOS`: los que son barcos y qué calado tienen, que es su clase en la red del mar (agua/red.js): 0 entra en toda el agua navegable, 1 sólo en la honda. `F.cr` es la clase de cada tipo en SU red,
+ * y `F.surco`, en cuál de los campos de una orden va (`o.campo`): 0 a pie, 1 vehículo, 2 lo que vuela (que no pide), 3 y 4 los barcos.
+ * pesca: junta en el mar (agua/pesca.js) · alMar: le tira sólo a lo que está en el agua · muelle: ahí se bota, se descarga la pesca y se guardan los pesqueros
+ */
+export const A_PIE = 0, VEHICULO = 1, BARCO = 2, AIRE = 3;
+const BARCOS = { pesq: 0 }, DEL_MAR = { pesca: ['pesq'], alMar: ['astillero'], muelle: ['astillero'] };
 /** Cuántos obreros se esconden adentro · y quién va adelante cuando un grupo forma: el menor, primero. */
-const CABEN = { centro: REFUGIO.caben, deposito: REFUGIO.depo, aldea: 4 }, FILA = { bes: 0, tan: 1, arp: 2, bar: 3, exp: 4, art: 5, car: 6, age: 7 };
+const CABEN = { centro: REFUGIO.caben, deposito: REFUGIO.depo, aldea: 4 }, FILA = { bes: 0, tan: 1, arp: 2, bar: 3, exp: 4, art: 5, car: 6, age: 7, pesq: 8 };
 
 /** Todo lo de la tabla de unidades y la de edificios, junto y por clave. */
 export const COSA = { ...UNI, ...EDI };
@@ -85,6 +95,8 @@ export const F = {
   casa: por((u, c, k) => (ES.casa.includes(k) ? 1 : 0), Uint8Array), baja: por((u, c, k) => (ES.baja.includes(k) ? 1 : 0), Uint8Array), pisa: por((u, c, k) => (ES.pisa.includes(k) ? 1 : 0), Uint8Array), campo: por((u, c, k) => (ES.campo.includes(k) ? 1 : 0), Uint8Array), linea: por((u, c, k) => (ES.linea.includes(k) ? 1 : 0), Uint8Array),
   caben: por((u, c, k) => CABEN[k] ?? 0, Uint8Array), alce: por((u, c, k) => ALCE[k] ?? 0), fila: por((u, c, k) => FILA[k] ?? 9, Uint8Array), solo1: por((u) => (u.unico ? 1 : 0), Uint8Array),
   vproy: por((u, c, k) => VPROY[k] ?? PROYECTIL[u.arma]?.v ?? 200), disp: por((u) => PROYECTIL[u.arma]?.disp ?? 0),
+  red: por((u, c, k) => (k in BARCOS ? BARCO : c.clase === 2 ? AIRE : c.clase === 1 ? VEHICULO : A_PIE), Uint8Array), cr: por((u, c, k) => BARCOS[k] ?? (c.clase === 1 ? 1 : 0), Uint8Array), surco: por((u, c, k) => (k in BARCOS ? 3 + BARCOS[k] : c.clase), Uint8Array),
+  pesca: por((u, c, k) => (DEL_MAR.pesca.includes(k) ? 1 : 0), Uint8Array), alMar: por((u, c, k) => (DEL_MAR.alMar.includes(k) ? 1 : 0), Uint8Array), muelle: por((u, c, k) => (DEL_MAR.muelle.includes(k) ? 1 : 0), Uint8Array), tope: por((u) => u.tope ?? 0, Uint8Array),
   /** contra[tirador][blanco]: qué parte del daño le entra; 0 si no lo puede tirar. */
   contra: TIPOS.map((a) => Float32Array.from(TIPOS.map((b) => { const u = COSA[a], e = COSA[b]; return !u.arma || (e.bl === 'aire' ? !u.aire : u.soloAire) ? 0 : CONTRA[u.arma][blinda(e)] / 100; }))),
 };
