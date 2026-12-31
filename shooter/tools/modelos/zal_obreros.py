@@ -9,7 +9,7 @@ import numpy as np
 from base import V, mat, rot
 from asc_automata import piel, cascara, tor, suelto, lente
 from efe_infantes import punto, suave, trapo, ribete, bolsillo, mira, TRONCO, CRANEO
-from nre_legionarios import cara
+from mascaras import *
 from armas import octo, prisma
 from nas_yanakuna import caja, torno, disco, lienzo, flecos, en_tela, en_plano, antiojos, FALDA
 import cuerpo as C
@@ -38,13 +38,12 @@ MATS = {
     "grafito": dict(c=(44, 44, 44), r=.5, me=.45, g=.6, s=.7, ba=0., fi=(126, 122, 114)),
     "goma": dict(c=(30, 29, 28), r=.86, me=0., g=.25, s=.8, ba=.3, fi=(68, 64, 60)),
     "guante": dict(c=(90, 54, 34), c2=(72, 43, 28), cm=.8, cu=.5, cb=.15, r=.66, me=0., g=.4, s=.9, ba=.05, fi=(148, 102, 70)),
-    "tez": dict(c=(186, 136, 110), r=.5, me=0., g=0., s=.35, ba=0.),
     "pelo": dict(c=(84, 46, 26), r=.92, me=0., g=.15, s=.7, ba=0., fi=(128, 80, 50)), "cano": dict(c=(116, 108, 98), r=.92, me=0., g=.15, s=.7, ba=0.),
     "visor": dict(c=(24, 30, 36), r=.06, me=.55, g=0., s=0., ba=0.), "vidrio": dict(c=(20, 30, 38), r=.07, me=.4, g=0., s=0., ba=0.), "celeste": dict(c=(70, 132, 160), r=.08, me=.4, g=0., s=0., ba=0.),
     "luz": dict(c=(255, 196, 110), r=.2, g=0., s=0., ba=0., em=1.), "brasa": dict(c=(255, 122, 36), r=.4, g=0., s=0., ba=0., em=.8),
     "k_blanco": dict(c=(224, 214, 190), r=.8, g=0., s=.6, ba=0., pin=True), "k_rojo": dict(c=(162, 32, 32), r=.8, g=0., s=.6, ba=0., pin=True), "k_negro": dict(c=(24, 22, 21), r=.85, g=0., s=.6, ba=0., pin=True),
     "k_verde": dict(c=(30, 62, 48), c2=(24, 50, 40), cm=.3, cu=.5, cb=.1, r=.9, g=.1, s=.8, ba=.05), "k_azul": dict(c=(26, 40, 62), r=.9, g=0., s=.7, ba=0., pin=True), "k_amarillo": dict(c=(168, 136, 66), r=.9, g=0., s=.7, ba=0., pin=True),
-    "negro": dict(c=(12, 12, 12), r=.85, g=0., s=0., ba=0.),
+    "ojo_r": dict(c=(150, 30, 24), r=.08, me=.4, g=0., s=0., ba=0.), "negro": dict(c=(12, 12, 12), r=.85, g=0., s=0., ba=0.),
 }
 fusiles_mats.sumar(MATS, fusiles_mats.ZAL)
 MATS["marca"] = dict(MATS["k_blanco"]); MATS["insignia"] = dict(MATS["k_blanco"])
@@ -173,10 +172,6 @@ CASCO = [(.1, 0, -.004, .098, .118), (.13, 0, -.006, .0985, .1185), (.165, 0, -.
 def barbijo(o, y=.012): [o.tubo(suave([(s * .092, y, .1), (s * .084, .034, .02), (s * .046, .07, -.032), (0, .08, -.038)], 4), .0048, "correa", 6) for s in (1, -1)]
 
 
-def bigote(o, m="pelo", w=.03):
-    for s in (1, -1): o.tubo(suave([(0, .1115, .052), (s * w * .5, .1095, .05), (s * w, .1, .044), (s * w * 1.25, .094, .047)], 4), .0052, m, 7)
-
-
 def plato(o, m="chapa", ala=.066):
     """Casco de plato: copa baja y ala ancha apenas caída."""
     piel(o, CASCO, m, 38, 2.1); F = lambda u, v, d: (lambda a: V([math.cos(a) * (.095 + ala * v), -.004 + math.sin(a) * (.115 + ala * v), .106 - .02 * v * v - .012 * v * abs(math.cos(a)) + .004 * (1 - v) - d]))(2 * math.pi * u)
@@ -184,27 +179,35 @@ def plato(o, m="chapa", ala=.066):
 
 
 def cab_asalto(o):
-    """Casco de plato con el engranaje pintado al frente y bigote."""
-    cara(o); piel(o, PELO, "pelo", 26, 2.1); plato(o); engranaje(o, lambda x, y, d: punto(CASCO, .152 + y * .031, 90 + x * 19, .0007 + d, 2.1), 0., .0005, "k_blanco", "k_rojo"); o.bulon((0, -.016, .228), (0, 0, 1), "laton", .009, .005); [o.bulon(punto(CASCO, .124, g, .001, 2.1), normal(g), "hierro", .0048, .003) for g in (0, 60, 120, 180, 240, 300)]; barbijo(o); bigote(o)
+    """Casco de plato con el engranaje pintado y la careta de tanquista: chapa forrada en cuero, ranuras y una cortina de malla sobre la boca."""
+    tapada(o, "cuero2"); piel(o, CASCO[:1] + [corte(CASCO, .1)], "cuero2", 26, 2.1); plato(o); engranaje(o, lambda x, y, d: punto(CASCO, .152 + y * .031, 90 + x * 19, .0007 + d, 2.1), 0., .0005, "k_blanco", "k_rojo"); o.bulon((0, -.016, .228), (0, 0, 1), "laton", .009, .005); [o.bulon(punto(CASCO, .124, g, .001, 2.1), normal(g), "hierro", .0048, .003) for g in (0, 60, 120, 180, 240, 300)]; barbijo(o)
     B = tramo(CASCO, .116, .13); [cascara(o, B, "k_blanco", g, g + 9, .0014, 3, 2.1, labio=.0004) for g in (160, 178, 196)]      # tres guerras contadas
+    K = [(.02, 0, .015, .081, .111), (.044, 0, .01, .087, .117), (.075, 0, .003, .0925, .121), (.106, 0, -.003, .095, .121)]; placa(o, K, "cuero", 20, 160, .009, 26, 2.25, "laton", .0032)
+    piel(o, [(.02, 0, .124, .017, .009), (.036, 0, .129, .0155, .014), (.062, 0, .126, .0115, .011), (.095, 0, .121, .009, .006)], "cuero", 14, 2.1); o.tubo([(0, .134, .021), (0, .1435, .036), (0, .1375, .063), (0, .128, .096)], .0026, "laton", 6)
+    for z in (.0555, .064, .0725): mirilla(o, K, z, 12, 44, .0092, .0026)
+    for s in (1, -1): o.tubo([punto(K, z, 90 - s * g, .0104, 2.25) for z, g in ((.05, 9), (.078, 9), (.078, 47), (.05, 47), (.05, 9))], .0028, "hierro", 6); o.tubo([punto(K, z, 90 - s * 28, .0108, 2.25) for z in (.05, .078)], .0022, "hierro", 5); [o.bulon(punto(K, z, 90 - s * g, .009, 2.25), normal(90 - s * g), "laton", .0042, .003) for z, g in ((.028, 60), (.062, 62), (.096, 60), (.03, 34))]
+    L = [(-.092, 0, .03, .078, .092), (-.06, 0, .026, .076, .094), (-.02, 0, .022, .076, .101), (.024, 0, .014, .081, .111)]; cota(o, L, -.088, .024, 24, 156, "hierro", "laton", 9, 24, .002)
+    for i in range(9): g = 32 + i * 14.5; o.torno(punto(L, -.096, g, .004, 2.1), [(.0005, -.008), (.0046, -.003), (.0046, .003), (.0005, .007)], "laton", "z", 8)
 
 
 def cab_antitanque(o):
-    """Montañés: boina escocesa con pompón, faja a cuadros, insignia de latón y barba colorada."""
-    cara(o); piel(o, PELO, "pelo", 26, 2.1); B = [(.096, 0, -.004, .09, .108), (.126, 0, -.006, .093, .112)]; piel(o, [(.096, 0, -.004, .089, .107), (.13, 0, -.006, .092, .111)], "k_verde", 36, 2.1)
+    """Montañés: boina escocesa con pompón, faja a cuadros y la careta de lona del ingeniero, con dos oculares y la manguera a la espalda."""
+    tapada(o, "cuero2", .17); piel(o, tramo(PELO, .03, .075, .1), "cuero2", 26, 2.1); B = [(.096, 0, -.004, .09, .108), (.126, 0, -.006, .093, .112)]; piel(o, [(.096, 0, -.004, .089, .107), (.13, 0, -.006, .092, .111)], "k_verde", 36, 2.1)
     for i in range(22):
         for j in range(2): cascara(o, tramo(B, .098 + j * .013, .111 + j * .013), ("k_blanco", "k_rojo")[(i + j) % 2], i * 360 / 22, (i + 1) * 360 / 22, .0016, 2, 2.1, labio=.0002)
     S = [(.122, 0, -.006, .092, .111), (.134, .004, -.008, .125, .142), (.148, .01, -.01, .148, .163), (.164, .014, -.012, .15, .165), (.178, .016, -.014, .134, .148), (.188, .016, -.014, .095, .105), (.193, .016, -.014, .04, .045), (.194, .016, -.014, .01, .012)]
     o.mover(mat(rot("y", 9) @ rot("x", 4), (.0, .0, -.0))); piel(o, S, "tweed", 40, 2.05); tiras(o, lambda u, v, d: punto(S, .137 + .045 * v, 360 * u, .0008 + d, 2.05), [(i + .5) / 14 for i in range(14)], [.55], "t_claro", (.004, .05), 0., 40, 4); tiras(o, lambda u, v, d: punto(S, .137 + .045 * v, 360 * u, .0008 + d, 2.05), [i / 14 for i in range(14)], [], "t_rojo", (.0025, .03), 0., 40, 4)
     for i in range(16): a = i * 2.4; r = .012 * math.sqrt(i / 16); o.torno((.016 + math.cos(a) * r, -.014 + math.sin(a) * r, .199 + .008 * (1 - i / 16)), [(.0005, -.007), (.0062, -.003), (.0062, .003), (.0005, .007)], "rojo", "z", 7, tapas=False)
     o.volver(); c = V((-.092, .042, .115)); o.mover(mat(rot("z", 62), c)); torno(o, (0, .002, .012), [(.019, -.004), (.02, .001), (.0005, .0024)], "laton", "y", 22); engranaje(o, disco((0, .005, .012), (-1, 0, 0), (0, 0, 1), .0155), 0., .0003, "k_blanco", "k_rojo"); o.volver()
-    J = [corte(CRANEO, z) for z in (-.036, -.018, .004, .024, .044)]; cascara(o, [(z, x, y + .004, a, b) for z, x, y, a, b in J[:4]], "pelo", 18, 162, .0075, 26, 2.2, labio=.004); [cascara(o, J[2:], "pelo", *sorted((90 - s * 36, 90 - s * 80)), .005, 10, 2.2, labio=.003) for s in (1, -1)]; bigote(o); piel(o, [(-.066, 0, .078, .01, .008), (-.05, 0, .076, .03, .02), (-.03, 0, .07, .04, .03), (-.01, 0, .066, .03, .026)], "pelo", 16, 2.2)
-    [tor(o, (s * .0875, .004, .034), .009, .0022, "laton", "x", 14, 6) for s in (1,)]
+    cascara(o, ROSTRO[:5] + [corte(ROSTRO, .1)], "lona", 6, 174, .008, 30, 2.2, labio=.004); ribete(o, ROSTRO, .098, 6, 174, .0042, "correa", .006, 2.2, 28); o.tubo([punto(ROSTRO, z, 90, .009, 2.2) for z in np.linspace(.03, .096, 7)], .0024, "correa", 5); [ribete(o, ROSTRO, z, 6, 174, .0022, "correa", .0082, 2.2, 28) for z in (-.028,)]
+    oculares(o, .07, .037, .122, 20, r=.0265, m="celeste", aro="laton", base="cuero"); [cascara(o, tramo(ROSTRO, z - .006, z + .006, d=.0), "correa", 172, 368, .006, 24, 2.2) for z in (.02, .07)]
+    o.caja((0, .122, .014), (.05, .02, .034), "cobre", b=.006); torno(o, (0, .13, .02), [(.0165, -.004), (.018, .004), (.013, .009), (.0005, .0095)], "laton", "y", 20); [o.caja((x, .14, .02), (.0028, .002, .014), "negro") for x in (-.006, 0, .006)]
+    tubo_aire(o, [(0, .122, .002), (.012, .13, -.03), (.06, .12, -.062), (.115, .05, -.072), (.112, -.05, -.07), (.075, -.12, -.08)], .0145, "goma", "laton", 3)
 
 
 def cab_apoyo(o):
     """Fogonero: casco de latón con antiparras y careta de cuero con filtro."""
-    cara(o); piel(o, PELO, "cuero2", 26, 2.1); H = [(.086, 0, -.006, .096, .115), (.12, 0, -.006, .0985, .118), (.16, 0, -.01, .093, .111), (.196, 0, -.014, .074, .089), (.218, 0, -.016, .046, .056), (.228, 0, -.016, .014, .018)]; piel(o, H, "laton", 36, 2.1); cascara(o, [(.04, 0, -.012, .092, .112), (.088, 0, -.008, .096, .116)], "cuero", 150, 390, .005, 26, 2.1)
+    tapada(o, "cuero2"); H = [(.086, 0, -.006, .096, .115), (.12, 0, -.006, .0985, .118), (.16, 0, -.01, .093, .111), (.196, 0, -.014, .074, .089), (.218, 0, -.016, .046, .056), (.228, 0, -.016, .014, .018)]; piel(o, H, "laton", 36, 2.1); cascara(o, [(.04, 0, -.012, .092, .112), (.088, 0, -.008, .096, .116)], "cuero", 150, 390, .005, 26, 2.1)
     ribete(o, H, .09, 0, 360, .0062, "cobre", .001, 2.1, 38); [o.tubo([punto(H, z, g, .001, 2.1) for z in (.096, .13, .16, .196, .218, .227)], .0038, "cobre", 6) for g in (0, 60, 120, 180, 240, 300)]; [o.bulon(punto(H, z, g, .001, 2.1), normal(g), "laton", .0042, .003) for g in range(15, 360, 30) for z in (.104,)]; o.cil((0, -.016, .23), .014, .012, "cobre", "z", 16, b=.003)
     antiojos(o, None, "celeste", "laton", .078, .028); M = [(-.03, 0, .024, .05, .062), (-.005, 0, .03, .058, .07), (.02, 0, .03, .062, .076), (.046, 0, .03, .062, .076), (.058, 0, .032, .05, .072)]; piel(o, M, "cuero", 26, 2.3); ribete(o, M, .05, 20, 160, .003, "correa", .001, 2.3, 16)
     torno(o, (0, .1, .012), [(.02, -.01), (.026, .0), (.027, .012), (.022, .016), (.022, .03), (.029, .032), (.029, .052), (.024, .056), (.0005, .056)], "hierro", "y", 24); tor(o, (0, .1425, .012), .0292, .0022, "laton", "y", 24, 6); [o.caja((math.cos(a) * .014, .1565, .012 + math.sin(a) * .014), (.005, .002, .005), "negro") for a in np.linspace(0, 2 * math.pi, 9)[:-1]]
@@ -215,14 +218,16 @@ def cab_apoyo(o):
 
 
 def cab_tirador(o):
-    """La gorra del uniforme: tweed en gajos, visera de cuero y el engranaje de latón; un ocular de relojero en el ojo derecho."""
-    cara(o); piel(o, PELO, "cano", 26, 2.1); B = [(.092, 0, -.004, .09, .108), (.118, 0, -.004, .093, .112)]; piel(o, [(.092, 0, -.004, .09, .108), (.122, 0, -.004, .093, .112)], "tweed2", 36, 2.1); [ribete(o, B, z, 0, 360, .0026, "tweed2", .001, 2.1, 34) for z in (.094, .117)]; [o.bulon(punto(B, .105, g, .001, 2.1), normal(g), "laton", .0072, .004) for g in (28, 152)]
+    """La gorra del uniforme: tweed en gajos, visera de cuero y el engranaje de latón; bufanda a cuadros hasta la nariz y careta de cobre con la torreta de lentes del relojero."""
+    tapada(o, "cuero2", .19); B = [(.092, 0, -.004, .09, .108), (.118, 0, -.004, .093, .112)]; piel(o, [(.092, 0, -.004, .09, .108), (.122, 0, -.004, .093, .112)], "tweed2", 36, 2.1); [ribete(o, B, z, 0, 360, .0026, "tweed2", .001, 2.1, 34) for z in (.094, .117)]; [o.bulon(punto(B, .105, g, .001, 2.1), normal(g), "laton", .0072, .004) for g in (28, 152)]
     S = [(.118, 0, -.004, .094, .113), (.13, 0, -.006, .116, .13), (.146, 0, -.012, .13, .142), (.166, 0, -.016, .13, .14), (.186, 0, -.022, .114, .122), (.2, 0, -.028, .082, .088), (.206, 0, -.03, .036, .04), (.207, 0, -.03, .008, .01)]; piel(o, S, "tweed", 44, 2.1); q = lambda u, v, d: punto(S, .124 + .074 * v, 360 * u, .0007 + d, 2.1); tiras(o, q, [(i + .5) / 16 for i in range(16)], [.3, .72], "t_claro", (.0035, .022), 0., 44, 6); tiras(o, q, [i / 16 for i in range(16)], [.52], "t_rojo", (.0022, .013), 0., 44, 6)
     for g in range(0, 360, 45): o.tubo([punto(S, z, g + 22, .0004, 2.1) for z in (.122, .134, .15, .17, .188, .2, .2055)], .0022, "tweed2", 5)
     o.bulon((0, -.03, .207), (0, 0, 1), "tweed2", .01, .006); vis = lambda u, v, d: (lambda a: V([math.cos(a) * (.09 + .012 * v), -.004 + math.sin(a) * (.108 + .062 * v * math.sin(a) ** .8), .1 - .024 * v * math.sin(a) - .012 * v * abs(math.cos(a)) - d]))(math.radians(22 + 136 * u)); lienzo(o, vis, "cuero2", 20, 5, .0055); [o.tubo([vis(u, v, -.0032) for u in np.linspace(.04, .96, 17)], r, m, 5) for v, r, m in ((1., .0034, "correa"), (.8, .0011, "venda"), (.68, .0011, "venda"))]
     p = punto(S, .148, 90, .0, 2.1); o.mover(mat(rot("x", 8), (0, p[1] + .002, .15))); torno(o, (0, 0, 0), [(.0275, -.008), (.029, -.002), (.027, .001), (.0005, .0016)], "laton", "y", 28); engranaje(o, disco((0, .0022, 0), (-1, 0, 0), (0, 0, 1), .0235), 0., .0005, "laton", "k_negro", 12, "laton"); o.volver()
-    [cascara(o, [corte(CRANEO, z) for z in (.012, .03, .05, .075)], "cano", *sorted((90 - s * 58, 90 - s * 88)), .0045, 8, 2.2, labio=.003) for s in (1, -1)]; bigote(o, "cano", .034)
-    cascara(o, [(.08, 0, .0, .0835, .1), (.09, 0, -.002, .0855, .103)], "correa", 0, 359.9, .003, 30, 2.1); torno(o, (.034, .106, .078), [(.018, -.012), (.021, .002), (.021, .016), (.0175, .018), (.0175, .03), (.0195, .032), (.0195, .038), (.0155, .038)], "laton", "y", 22); torno(o, (.034, .14, .078), [(.016, 0), (.009, .003), (.0005, .004)], "celeste", "y", 18); tor(o, (.034, .126, .078), .0178, .0016, "k_rojo", "y", 20, 6)
+    K = [(.034, 0, .011, .084, .1145), (.06, 0, .006, .089, .119), (.096, 0, -.002, .0925, .1175)]; placa(o, K, "cobre", 18, 162, .008, 24, 2.2, "laton", .0028); cascara(o, tramo(K, .052, .068), "correa", 160, 380, .004, 24, 2.2); [o.bulon(punto(K, .062, g, .008, 2.2), normal(g), "laton", .0046, .003) for g in (28, 152)]
+    T = embozo(o, "k_verde", .042, -.066, arruga=.25); tartan(o, lambda u, v, d: punto(T, -.062 + .1 * v, 360 * u, .003 + d, 2.15), 16, 4, su=64, sv=3)
+    ocular(o, (-.036, .119, .062), -17, .0215, "vidrio", "laton", "cuero2"); torno(o, (.034, .112, .062), [(.026, -.004), (.027, .009), (.024, .011), (.0005, .0115)], "laton", "y", 26)
+    for a, r, L, m in ((90, .0165, .026, "celeste"), (212, .0095, .016, "ojo_r"), (328, .0095, .02, "vidrio")): x, z = .034 + (.0 if a == 90 else math.cos(math.radians(a)) * .021), .062 + (.002 if a == 90 else math.sin(math.radians(a)) * .021); torno(o, (x, .122, z), [(r * 1.15, -.004), (r * 1.15, L), (r, L + .001), (r, L - .002)], "laton", "y", 18); torno(o, (x, .122 + L - .003, z), [(r, 0), (r * .6, .003), (.0005, .004)], m, "y", 16); tor(o, (x, .122 + L * .5, z), r * 1.17, .0012, "k_rojo" if a == 90 else "cobre", "y", 16, 5)
 
 
 # -- espaldas (origen: y = -0,15, z = 1,36) --------------------------------------------------------------------

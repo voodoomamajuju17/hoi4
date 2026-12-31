@@ -8,7 +8,7 @@ import numpy as np
 from base import V, mat, rot
 from asc_automata import piel, cascara, tor, cerrar, suelto, lente
 from efe_infantes import punto, suave, trapo, ribete, bolsillo, mira, TRONCO, CRANEO
-from nre_legionarios import cara
+from mascaras import tapada, embozo, visor_corrido, tubo_aire, ROSTRO
 from armas import prisma
 from nas_yanakuna import caja, torno, disco, antiojos, orejera
 from shd_caudales import segmento, manguera, escama, mango as mango_shd
@@ -35,8 +35,6 @@ MATS = {
     "goma": dict(c=(26, 30, 33), r=.82, me=0., g=.25, s=.8, ba=.3, fi=(62, 70, 74)),
     "guante": dict(c=(30, 38, 44), r=.76, me=0., g=.3, s=.8, ba=0., fi=(80, 94, 102)),
     "naranja": dict(c=(212, 94, 34), c2=(194, 82, 28), cm=.5, cu=.5, cb=.2, r=.6, me=0., g=.35, s=.8, ba=.04, fi=(244, 170, 118)),
-    "tez": dict(c=(158, 108, 80), r=.58, me=0., g=0., s=.35, ba=0.),
-    "barba": dict(c=(38, 32, 30), r=.95, me=0., g=.1, s=.6, ba=0.),
     "visor": dict(c=(8, 24, 30), r=.05, me=.6, g=0., s=0., ba=0.),
     "vidrio": dict(c=(12, 34, 40), r=.07, me=.4, g=0., s=0., ba=0.),
     "ojo": dict(c=(20, 128, 140), r=.07, me=.5, g=0., s=0., ba=0.),
@@ -189,10 +187,10 @@ def cab_asalto(o): careta(o); casco(o)
 
 
 def cab_antitanque(o):
-    """Gente de cubierta de vuelo: casco verde agua, orejeras grandes, antiparras y micrófono."""
-    cara(o); piel(o, CASCO[3:], "mar", 36, 2.15); cascara(o, CASCO[1:4], "mar", 158, 382, .004, 30, 2.15); ribete(o, CASCO, .104, 0, 360, .005, "goma", .003, 2.15, 36)
+    """Gente de cubierta de vuelo: casco verde agua, orejeras grandes, antiparras, micrófono y la capucha blanca contra el fuego."""
+    tapada(o, "blanca2"); T = embozo(o, "blanca", .06, -.07, .002, arruga=.7); [ribete(o, T, z, 0, 360, .0026, "mar", .002, 2.15, 32) for z in (-.05, -.042)]; piel(o, CASCO[3:], "mar", 36, 2.15); cascara(o, CASCO[1:4], "mar", 158, 382, .004, 30, 2.15); ribete(o, CASCO, .104, 0, 360, .005, "goma", .003, 2.15, 36)
     for w, d in ((13, .0034),): cascara(o, tramo(CASCO, .112, .14, .18, .214, .238), "blanca", 90 - w, 90 + w, d, 8, 2.15, labio=.001); cascara(o, tramo(CASCO, .112, .14, .18, .214, .238), "blanca", 270 - w, 270 + w, d, 8, 2.15, labio=.001)
-    tridente(o, lambda x, y, d: punto(CASCO, .166 + y * .028, 90 + x * 15, .0042 + d, 2.15), "marca"); antiojos(o, None, "ojo", "oro", .148 - .036, .027)
+    tridente(o, lambda x, y, d: punto(CASCO, .166 + y * .028, 90 + x * 15, .0042 + d, 2.15), "marca"); antiojos(o, None, "ojo", "oro", .084, .029)
     for s in (1, -1):
         torno(o, (s * .094, -.004, .05), [(.0005, s * .04), (.024, s * .038), (.034, s * .03), (.038, s * .012), (.037, -s * .004)], "blanca", "x", 24); tor(o, (s * .132, -.004, .05), .024, .003, "mar", "x", 22, 6); o.caja((s * .1, -.004, .1), (.014, .03, .05), "grafito", b=.004)
         o.tubo(suave([(s * .09, .012, .02), (s * .076, .05, -.02), (s * .04, .078, -.046), (0, .086, -.05)], 4), .0048, "correa", 6)
@@ -201,13 +199,14 @@ def cab_antitanque(o):
 
 
 def cab_apoyo(o):
-    """Contramaestre: gorro de lana doblado, barba y auricular."""
-    cara(o); K = [(.1, 0, -.006, .089, .107), (.14, 0, -.008, .089, .107), (.176, 0, -.012, .08, .097), (.206, 0, -.018, .061, .074), (.228, 0, -.024, .036, .044), (.238, 0, -.026, .012, .014)]; piel(o, K, "lana", 38, 2.1)
+    """Contramaestre: gorro de lana doblado, auricular y la máscara de buzo con el regulador."""
+    tapada(o, "goma"); piel(o, [(-.05, 0, .006, .066, .076), (-.02, 0, .002, .07, .084), (.03, 0, -.004, .08, .1), (.075, 0, -.006, .086, .106), (.1, 0, -.006, .087, .105)], "goma", 30, 2.15); [ribete(o, [(-.05, 0, .006, .066, .076), (-.03, 0, .004, .069, .081)], z, 0, 360, .0034, "mar", .001, 2.15, 30) for z in (-.044,)]; K = [(.1, 0, -.006, .089, .107), (.14, 0, -.008, .089, .107), (.176, 0, -.012, .08, .097), (.206, 0, -.018, .061, .074), (.228, 0, -.024, .036, .044), (.238, 0, -.026, .012, .014)]; piel(o, K, "lana", 38, 2.1)
     for i in range(38): g = i * 360 / 38; o.tubo([punto(K, z, g, .0004, 2.1) for z in (.15, .176, .206, .228)], .0016, "lana", 4)
     B = [(.092, 0, -.005, .0905, .1085), (.114, 0, -.006, .0925, .1105), (.138, 0, -.007, .0905, .1085)]; cascara(o, B, "lana", 0, 359.9, .006, 40, 2.1, labio=.003); [o.tubo([punto(B, z, i * 8, .0062, 2.1) for z in (.096, .115, .134)], .0018, "lana", 4) for i in range(45)]; tridente(o, lambda x, y, d: punto(B, .1155 + y * .0165, 90 + x * 8.5, .0078 + d, 2.1))
-    piel(o, [(-.01, 0, -.03, .066, .074), (.03, 0, -.026, .072, .082), (.075, 0, -.018, .084, .097), (.1, 0, -.006, .087, .105)], "barba", 26, 2.1)
-    J = [corte(CRANEO, z) for z in (-.032, -.016, .004, .024, .046)]; cascara(o, J[:4], "barba", 18, 162, .006, 26, 2.2, labio=.004); [cascara(o, J[2:], "barba", *sorted((90 - s * 34, 90 - s * 76)), .0045, 10, 2.2, labio=.003) for s in (1, -1)]; o.tubo(suave([(-.03, .098, .034), (-.014, .109, .0485), (0, .112, .05), (.014, .109, .0485), (.03, .098, .034)], 3), .0055, "barba", 7)
-    [torno(o, (s * .09, -.002, .062), [(.0005, s * .026), (.02, s * .025), (.028, s * .018), (.03, -s * .004)], "blanca" if s > 0 else "mar", "x", 22) for s in (1, -1)]; o.tubo([(math.cos(a) * .1, -.004, .062 + math.sin(a) * .186) for a in np.linspace(.2, math.pi - .2, 15)], .0055, "grafito", 7); o.tubo(suave([(.112, .01, .05), (.1, .07, .018), (.058, .108, .012), (.026, .121, .02)], 4), .0032, "grafito", 6); o.cil((.018, .123, .021), .008, .018, "goma", "x", 12, b=.003)
+    cascara(o, tramo(ROSTRO, .03, .045, .075, .1), "grafito", 28, 152, .009, 28, 2.2, labio=.005); visor_corrido(o, ROSTRO, .05, .094, 50, "visor", "oro", .0125, .0042); piel(o, [(.024, 0, .112, .016, .012), (.04, 0, .119, .0165, .0155), (.054, 0, .122, .012, .012)], "grafito", 14, 2.2); cascara(o, tramo(CRANEO, .06, .082, d=.009), "correa", 150, 390, .004, 26, 2.2)
+    torno(o, (0, .1, -.004), [(.022, -.012), (.024, .01), (.029, .014), (.031, .034), (.027, .04), (.0005, .041)], "blanca", "y", 26); tor(o, (0, .128, -.004), .0312, .0026, "mar", "y", 24, 6); tridente(o, disco((0, .1415, -.004), (-1, 0, 0), (0, 0, 1), .017), "marca"); [o.caja((s * .026, .108, -.024), (.018, .022, .014), "grafito", b=.004) for s in (1, -1)]
+    tubo_aire(o, [(-.026, .118, -.006), (-.075, .11, -.026), (-.118, .04, -.05), (-.105, -.06, -.06), (-.06, -.12, -.07)], .0105, "goma", "mar", 3)
+    [torno(o, (s * .09, -.002, .062), [(.0005, s * .026), (.02, s * .025), (.028, s * .018), (.03, -s * .004)], "blanca" if s > 0 else "mar", "x", 22) for s in (1, -1)]; o.tubo([(math.cos(a) * .1, -.004, .062 + math.sin(a) * .186) for a in np.linspace(.2, math.pi - .2, 15)], .0055, "grafito", 7)
 
 
 def cab_tirador(o):

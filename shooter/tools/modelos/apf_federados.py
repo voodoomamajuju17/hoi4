@@ -9,7 +9,7 @@ import numpy as np
 from base import V, mat, rot
 from asc_automata import piel, cascara, tor, cerrar, suelto, lente
 from efe_infantes import punto, suave, trapo, ribete, bolsillo, mira, TRONCO, CRANEO
-from nre_legionarios import cara
+from mascaras import *
 from armas import octo, prisma
 from nas_yanakuna import caja, torno, disco, lienzo, flecos, en_tela, en_plano, antiojos
 import cuerpo as C
@@ -37,8 +37,8 @@ MATS = {
     "goma": dict(c=(32, 30, 28), r=.86, me=0., g=.25, s=.8, ba=.3, fi=(68, 64, 60)),
     "guante": dict(c=(30, 86, 82), r=.86, me=0., g=.35, s=.85, ba=0., fi=(92, 146, 138)),
     "solar": dict(c=(22, 38, 84), r=.12, me=.35, g=0., s=.2, ba=0.),
-    "tez": dict(c=(96, 60, 42), r=.52, me=0., g=0., s=.35, ba=0.),
-    "barba": dict(c=(24, 20, 19), r=.95, me=0., g=.1, s=.6, ba=0.),
+    "sombra": dict(c=(28, 26, 25), c2=(23, 21, 20), cm=.6, cu=.5, cb=.2, r=.92, me=0., g=.15, s=.8, ba=.05, fi=(62, 58, 52)),
+    "dorado": dict(c=(228, 150, 44), r=.09, me=.75, g=0., s=.1, ba=0.),
     "visor": dict(c=(30, 22, 16), r=.06, me=.55, g=0., s=0., ba=0.),
     "ambar": dict(c=(206, 118, 28), r=.08, me=.5, g=0., s=0., ba=0.),
     "vidrio": dict(c=(22, 30, 32), r=.07, me=.4, g=0., s=0., ba=0.),
@@ -161,49 +161,62 @@ def unicos(o):
 # -- cabezas (origen en la nuca, z = 1,54) ---------------------------------------------------------------------
 CASCO = [(.04, 0, -.012, .097, .115), (.1, 0, -.006, .102, .121), (.14, 0, -.008, .102, .12), (.18, 0, -.012, .094, .111), (.212, 0, -.016, .074, .089), (.234, 0, -.018, .044, .054), (.244, 0, -.018, .013, .017)]
 PELO = [(-.01, 0, -.03, .064, .072), (.03, 0, -.026, .07, .08), (.075, 0, -.018, .083, .096), (.112, 0, -.006, .087, .105)]
-def aros(o, m="oro", r=.012): [(tor(o, (s * .0875, .004, .034), r, .0024, m, "x", 18, 6), o.bulon((s * .083, .004, .049), (s, 0, 0), m, .004, .003)) for s in (1, -1)]
-
-
 def cab_asalto(o):
-    """Casco forrado en tela ocre con la placa azul de la Federación: sol, dos olas y el campo sembrado."""
-    cara(o); piel(o, PELO, "barba", 26, 2.1); piel(o, CASCO[1:], "ocre", 36, 2.15); cascara(o, CASCO[:2], "ocre", 162, 378, .005, 28, 2.15); ribete(o, CASCO, .102, 0, 360, .0054, "k_verde", .003, 2.15, 38); ribete(o, CASCO, .043, 162, 378, .005, "k_verde", .003, 2.15, 26)
+    """Casco forrado en tela ocre con la placa azul de la Federación (sol, dos olas y el campo sembrado), visor dorado de astronauta y mentonera de bronce."""
+    tapada(o, "sombra"); piel(o, CASCO[1:], "ocre", 36, 2.15); cascara(o, CASCO[:2], "ocre", 162, 378, .005, 28, 2.15); ribete(o, CASCO, .102, 0, 360, .0054, "k_verde", .003, 2.15, 38); ribete(o, CASCO, .043, 162, 378, .005, "k_verde", .003, 2.15, 26)
     for g in (30, 150, 205, 270, 335): o.tubo([punto(CASCO, z, g, .001, 2.15) for z in (.106, .14, .18, .212, .234, .242)], .0024, "ocre", 5)
     B = tramo(CASCO, .108, .124); cascara(o, B, "k_negro", 128, 412, .003, 34, 2.15, labio=.001); kente(o, en_tela(B, .109, .123, 130, 410, 2.15, .0033), 17)
     F = tramo(CASCO, .106, .135, .165, .196); cascara(o, F, "azul", 54, 126, .0085, 20, 2.15, labio=.003); q = lambda x, y, d: punto(CASCO, .151 + y * .04, 90 + x * 31, .0088 + d, 2.15); R = lambda a, b, c, e, m, d: [o.malla([q(u, c, d), q(v, c, d), q(v, e, d), q(u, e, d)], [(0, 1, 2, 3)], m) for u, v in zip(np.linspace(a, b, 7), np.linspace(a, b, 7)[1:])]
     R(-1, 1, -1, -.42, "k_verde", .0002); [R(-1, 1, y - .035, y + .035, "k_oro", .0005) for y in (-.62, -.82)]; [o.malla([q(x - .025, -1, .0007), q(x + .025, -1, .0007), q(x * .8 + .02, -.42, .0007), q(x * .8 - .02, -.42, .0007)], [(0, 1, 2, 3)], "k_oro") for x in (-.75, -.45, -.15, .15, .45, .75)]
     o.malla([q(.3 * math.cos(a), .42 + .46 * math.sin(a), .0005) for a in np.linspace(0, 2 * math.pi, 21)[:-1]], [tuple(range(20))], "k_oro"); X = np.linspace(-.9, .9, 13); f = lambda x, k: -.12 - .2 * k + .06 * math.sin(x * 8 + k); [o.malla([q(a, f(a, k) - .05, .0008), q(b, f(b, k) - .05, .0008), q(b, f(b, k) + .05, .0008), q(a, f(a, k) + .05, .0008)], [(0, 1, 2, 3)], "blanco") for k in (0, 1) for a, b in zip(X, X[1:])]
     for s in (1, -1): ribete(o, F, .107 if s > 0 else .195, 54, 126, .003, "oro", .008, 2.15, 18); o.tubo([punto(F, z, 90 + s * 36, .008, 2.15) for z in (.107, .135, .165, .195)], .003, "oro", 6); o.tubo(suave([(s * .1, .012, .05), (s * .084, .04, -.004), (s * .046, .072, -.034), (0, .082, -.038)], 4), .0052, "correa", 6); o.cil((s * .104, -.004, .078), .02, .018, "lona2", "x", 18, b=.004); o.cil((s * .114, -.004, .078), .011, .004, "oro", "x", 16)
-    o.tubo(suave([(-.112, .02, .06), (-.1, .072, .018), (-.058, .108, .014), (-.026, .12, .022)], 4), .0032, "grafito", 6); o.cil((-.018, .121, .023), .0078, .018, "goma", "x", 12, b=.003); aros(o)
+    o.tubo(suave([(-.112, .02, .06), (-.1, .072, .018), (-.058, .108, .014), (-.026, .12, .022)], 4), .0032, "grafito", 6); o.cil((-.018, .121, .023), .0078, .018, "goma", "x", 12, b=.003)
+    visor_corrido(o, ROSTRO, .046, .1, 72, "dorado", "bronce", .0075, .0046); K = ROSTRO[:3] + [corte(ROSTRO, .03), corte(ROSTRO, .046)]; cascara(o, K, "bronce", 16, 164, .011, 30, 2.2, labio=.004); ribete(o, K, -.043, 16, 164, .0034, "oro", .011, 2.2, 26)
+    for j, z in enumerate((-.03, -.013, .004, .021)): o.tubo([punto(K, z + .0085 * (1 - abs(((g - 90) / 9.) % 2 - 1)), g, .0118, 2.2) for g in np.arange(27, 154, 9.)], .0022, "oro" if j % 2 else "k_rojo", 5)
+    o.caja((0, .1355, .006), (.03, .012, .046), "lona2", b=.005); [o.caja((0, .142, -.01 + i * .0082), (.02, .002, .0034), "negro") for i in range(5)]; [o.cil(punto(K, .038, g, .011, 2.2), .0085, .012, "oro", "z", 12, b=.002) for g in (20, 160)]
 
 
 def cab_antitanque(o):
-    """Casco de bronce repujado, antiparras contra el polvo y barba."""
-    cara(o); piel(o, PELO, "barba", 26, 2.1); piel(o, CASCO[1:], "bronce", 36, 2.15); cascara(o, CASCO[:2], "bronce", 158, 382, .005, 28, 2.15); ribete(o, CASCO, .102, 0, 360, .0062, "bronce", .003, 2.15, 38); [ribete(o, CASCO, z, 0, 360, .0024, "oro", .001, 2.15, 36) for z in (.152, .196)]
+    """Casco de bronce repujado y careta acanalada del mismo bronce, con una ranura encendida de sien a sien."""
+    tapada(o, "sombra"); piel(o, CASCO[1:], "bronce", 36, 2.15); cascara(o, CASCO[:2], "bronce", 158, 382, .005, 28, 2.15); ribete(o, CASCO, .102, 0, 360, .0062, "bronce", .003, 2.15, 38); [ribete(o, CASCO, z, 0, 360, .0024, "oro", .001, 2.15, 36) for z in (.152, .196)]
     for i in range(18): g = i * 20 + 10; o.tubo([punto(CASCO, z, g, .001, 2.15) for z in (.156, .175, .192)], .0026, "oro", 5)
     [o.bulon(punto(CASCO, .127, i * 22.5, .001, 2.15), normal(i * 22.5), "oro", .0046, .003) for i in range(16)]; o.cil((0, -.018, .246), .013, .012, "oro", "z", 18, b=.003); tor(o, (0, -.018, .243), .022, .003, "oro", "z", 20, 6)
-    J = [corte(CRANEO, z) for z in (-.032, -.016, .004, .024, .044)]; cascara(o, J[:4], "barba", 22, 158, .0055, 26, 2.2, labio=.004); [cascara(o, J[2:], "barba", *sorted((90 - s * 38, 90 - s * 78)), .004, 10, 2.2, labio=.003) for s in (1, -1)]; o.tubo(suave([(-.026, .1, .036), (0, .1105, .05), (.026, .1, .036)], 4), .0045, "barba", 7)
-    antiojos(o, None, "ambar", "oro", .083, .0265); aros(o, "bronce")
+    K = ROSTRO[:4] + tramo(ROSTRO, .062); F = tramo(ROSTRO, .084, .094, .106); cascara(o, K, "bronce", 12, 168, .0085, 34, 2.2, labio=.004); cascara(o, F, "bronce", 12, 168, .0085, 34, 2.2, labio=.002); cascara(o, tramo(ROSTRO, .058, .073, .088), "negro", 12, 168, .003, 30, 2.2)
+    for i in range(-6, 7): g0, g1 = 90 + i * 11.4, 90 + i * 7.6; o.tubo([punto(ROSTRO, z, g0 + (g1 - g0) * min(1, max(0, (.06 - z) / .1)) ** 1.4, .0085 + (.0035 if i == 0 else 0), 2.2) for z in np.linspace(.059, -.042, 8)], .0036 if i % 3 else .0046, "bronce" if i % 3 else "oro", 6)
+    [ribete(o, ROSTRO, z, 12, 168, .0044, "oro", .0082, 2.2, 30) for z in (.061, .085)]; ribete(o, ROSTRO, -.044, 12, 168, .0038, "oro", .008, 2.2, 26); [o.tubo([punto(ROSTRO, .073, 90 - s * g, .0055, 2.2) for g in np.linspace(12, 52, 8)], .0044, "luz", 6) for s in (1, -1)]
+    for s in (1, -1): torno(o, (s * .093, .012, .03), [(.0005, s * .02), (.012, s * .019), (.021, s * .014), (.026, s * .004), (.026, -s * .006)], "bronce", "x", 24); tor(o, (s * .107, .012, .03), .0185, .0026, "oro", "x", 22, 6); torno(o, (s * .113, .012, .03), [(.0005, s * .002), (.0085, s * .001), (.009, -s * .002)], "k_rojo", "x", 16)
+    piel(o, [(.06, 0, .131, .0055, .006), (.09, 0, .1315, .0065, .0065), (.112, 0, .13, .004, .006)], "oro", 10, 2.2)
 
 
 def cab_apoyo(o):
-    """Turbante de kente con la vincha turquesa y el nudo al costado."""
-    cara(o); piel(o, PELO, "barba", 26, 2.1); K = [(.098, 0, -.006, .09, .108), (.125, 0, -.008, .1, .119), (.16, 0, -.012, .104, .123), (.195, 0, -.018, .096, .112), (.222, 0, -.024, .072, .085), (.24, 0, -.028, .04, .048), (.248, 0, -.03, .012, .015)]; piel(o, K, "k_negro", 40, 2.1)
+    """Turbante de kente con la vincha turquesa, el velo del desierto hasta los ojos y anteojos de ámbar."""
+    tapada(o, "turq2"); K = [(.098, 0, -.006, .09, .108), (.125, 0, -.008, .1, .119), (.16, 0, -.012, .104, .123), (.195, 0, -.018, .096, .112), (.222, 0, -.024, .072, .085), (.24, 0, -.028, .04, .048), (.248, 0, -.03, .012, .015)]; piel(o, K, "k_negro", 40, 2.1)
     for i, (a, b, n) in enumerate(((.128, .158, 15), (.16, .19, 15), (.192, .216, 13), (.218, .238, 9))): kente(o, lambda u, v, d, a=a, b=b: punto(K, a + (b - a) * v + .005 * math.sin(2 * math.pi * u), 360 * u, .0006 + d, 2.1), n, rombos=bool(i % 2))
     for i, z in enumerate((.1, .111, .122)): o.tubo([punto(K, z + .006 * math.sin(math.radians(a) - .6), a, .002, 2.1) for a in np.linspace(0, 360, 37)], .0074, "turq", 8)
     for i in range(3): z = .159 + i * .031; o.tubo([punto(K, z + .005 * math.sin(math.radians(a)), a, .0004, 2.1) for a in np.linspace(0, 360, 37)], .0034, ("turq", "k_rojo", "turq")[i], 6)
     c = V((-.098, -.03, .124)); piel(o, [(-.02, c[0], c[1], .008, .01), (-.008, c[0] - .002, c[1], .017, .02), (.008, c[0] - .002, c[1], .017, .02), (.02, c[0], c[1], .008, .01)] and [(c[2] + q, c[0] - .004, c[1], a, b) for q, a, b in ((-.022, .008, .01), (-.009, .018, .021), (.009, .018, .021), (.022, .008, .01))], "turq", 16, 2.1)
     for i, (dy, L) in enumerate(((-.026, .13), (.004, .1))): F = lambda u, v, d, dy=dy, L=L: V([-.104 - .02 * (1 - v) - .004 * math.sin(u * 5) - d, -.03 + dy + (.5 - u) * (.026 + .016 * (1 - v)) - .02 * (1 - v), .118 - L * (1 - v)]); H = lienzo(o, F, "turq", 3, 6, .004); kente(o, lambda u, v, d: H(u, .05 + .3 * v, d), 2, rombos=True)
-    aros(o, "oro", .017); cuentas(o, [punto([(-.045, 0, .0, .058, .062), (-.03, 0, .0, .056, .06)], -.04 - .016 * max(0, math.sin(math.radians(a))) ** 2, a, .003, 2.1) for a in range(-20, 201, 11)], .0052)
+    T = embozo(o, "turq", .062, -.07, .004); kente(o, lambda u, v, d: punto(T, .036 + .02 * v, 14 + 152 * u, .0042 + d, 2.15), 11, rombos=True); [o.tubo([punto(T, z + .014 * math.cos(math.radians(g * 1.5 + f)), g, .0035, 2.15) for g in range(-20, 201, 11)], .005, "turq", 6) for z, f in ((.012, 10), (-.012, 60), (-.036, 120))]
+    lienzo(o, lambda u, v, d: V([-.035 + (u - .5) * (.075 + .03 * (1 - v)), .102 + .01 * math.sin(u * 7 + v * 3) + .012 * (1 - v) + d, -.052 - .1 * (1 - v)]), "turq", 5, 6, .005); [o.tubo([(-.035 + x * (.1 - .02 * v), .116 + .01 * math.sin((x + .5) * 7 + v * 3) - .012 * v, -.15 + .1 * v) for x in np.linspace(-.48, .48, 9)], .0022, "k_oro", 5) for v in (.06, .14)]
+    visor_corrido(o, ROSTRO, .07, .1, 64, "ambar", "oro", .011, .0042); o.tubo([punto(ROSTRO, z, 90, .013, 2.2) for z in (.07, .085, .1)], .0034, "oro", 6); [o.caja(punto(ROSTRO, .085, 90 - s * 66, .008, 2.2), (.012, .012, .036), "bronce", r=rot("z", -s * 66), b=.003) for s in (1, -1)]
+    cuentas(o, [punto([(-.075, 0, .004, .088, .094), (-.06, 0, .006, .084, .092)], -.066 - .012 * max(0, math.sin(math.radians(a))) ** 2, a, .003, 2.1) for a in range(-20, 201, 10)], .0056)
 
 
 def cab_tirador(o):
-    """Rastreador: sombrero de ala ancha con cinta de kente y un ojo de vidrio."""
-    cara(o); piel(o, PELO, "barba", 26, 2.1); K = [(.104, 0, -.006, .094, .112), (.14, 0, -.008, .092, .11), (.18, 0, -.012, .086, .102), (.21, 0, -.016, .077, .092), (.226, 0, -.018, .062, .074), (.222, 0, -.018, .03, .04), (.218, 0, -.018, .008, .01)]; piel(o, K, "fieltro", 36, 2.1); [o.tubo([punto(K, .216, a, .001, 2.1) for a in np.linspace(g - 26, g + 26, 7)], .0034, "fieltro", 6) for g in (62, 118)]
+    """Rastreador: sombrero de ala ancha con cinta de kente, capucha oscura, un ojo de vidrio y el velo de cuentas que cuelga del ala."""
+    tapada(o, "sombra"); embozo(o, "sombra", .058, -.066, .002); K = [(.104, 0, -.006, .094, .112), (.14, 0, -.008, .092, .11), (.18, 0, -.012, .086, .102), (.21, 0, -.016, .077, .092), (.226, 0, -.018, .062, .074), (.222, 0, -.018, .03, .04), (.218, 0, -.018, .008, .01)]; piel(o, K, "fieltro", 36, 2.1); [o.tubo([punto(K, .216, a, .001, 2.1) for a in np.linspace(g - 26, g + 26, 7)], .0034, "fieltro", 6) for g in (62, 118)]
     def ala(u, v, d): a = 2 * math.pi * u; r = .088 + .088 * v; return V([math.cos(a) * r, -.006 + math.sin(a) * (r + .02), .11 + .034 * v * v * abs(math.cos(a)) ** 1.5 - .016 * v * v * abs(math.sin(a)) - d])
     lienzo(o, ala, "fieltro", 40, 6, .0055); o.tubo([ala(u, 1., 0) for u in np.linspace(0, 1, 49)], .0044, "correa", 7); kente(o, en_tela(K, .113, .14, 0, 360, 2.1, .0008), 17); [ribete(o, K, z, 0, 360, .0024, "correa", .001, 2.1, 34) for z in (.111, .142)]
     for i in range(2): o.mover(mat(rot("x", 24 + 10 * i) @ rot("y", 26), (.094, -.03, .13))); piel(o, [(0, 0, 0, .003, .002), (.03, 0, 0, .011, .002), (.075, 0, 0, .012, .002), (.105, 0, 0, .003, .0015)], ("blanco", "k_rojo")[i], 10, 2.); o.volver()
     for s in (1, -1): o.tubo(suave([(s * .088, .012, .1), (s * .08, .04, .02), (s * .044, .072, -.034), (0, .08, -.04)], 4), .0036, "correa", 6)
-    cascara(o, [(.082, 0, .0, .0835, .1), (.098, 0, -.002, .0855, .103)], "correa", 0, 359.9, .003, 30, 2.1); torno(o, (.034, .108, .088), [(.02, -.012), (.0225, .002), (.0225, .02), (.019, .022), (.019, .034), (.021, .036), (.021, .042), (.017, .042)], "bronce", "y", 22); torno(o, (.034, .146, .088), [(.017, 0), (.009, .003), (.0005, .004)], "luz", "y", 18); aros(o, "bronce")
+    cascara(o, [(.082, 0, .0, .0835, .1), (.098, 0, -.002, .0855, .103)], "correa", 0, 359.9, .003, 30, 2.1); torno(o, (.034, .108, .088), [(.02, -.012), (.0225, .002), (.0225, .02), (.019, .022), (.019, .034), (.021, .036), (.021, .042), (.017, .042)], "bronce", "y", 22); torno(o, (.034, .146, .088), [(.017, 0), (.009, .003), (.0005, .004)], "luz", "y", 18); ocular(o, (-.034, .104, .086), -17, .018, "vidrio", "bronce", "correa")
+    H = [(-.06, 0, .02, .086, .105), (.0, 0, .018, .094, .116), (.06, 0, .01, .104, .13), (.104, 0, .004, .112, .136)]      # el velo: hilos de cuentas en punta, más largos al medio
+    for i in range(19):
+        g = 20 + i * 140 / 18; n = 9 + round(5 * math.sin(math.pi * i / 18)); lejos = abs(g - 75) < 9
+        for k in range(n):
+            z = .1 - k * .0108
+            if lejos and .062 < z < .112: continue
+            c = V(punto(H, z, g, .0, 2.1)); o.torno(c, [(.0008, -.0052), (.0042, 0), (.0008, .0052)], ("k_oro", "turq", "k_rojo", "blanco")[(k + abs(i - 9)) // 2 % 4] if k < n - 1 else "oro", "z", 5, tapas=False)
 
 
 # -- espaldas (origen: y = -0,15, z = 1,36) --------------------------------------------------------------------

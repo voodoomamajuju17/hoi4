@@ -1,6 +1,6 @@
 """Los generales: un oficial por facción. Es el mismo cuerpo de su infantería (de ahí salen torso, piernas, brazos y arma) con lo que lo distingue
-de lejos: gorra o yelmo de gala, charreteras, capa o levita larga, banda y medallas. La cara va tapada a medias a propósito: con el mismo
-modelo salen a pelear los seis generales de cada facción, que no se parecen entre ellos.
+de lejos: gorra o yelmo de gala, charreteras, capa o levita larga, banda y medallas. La cara va tapada entera, media careta de gala y visor: con el
+mismo modelo salen a pelear los seis generales de cada facción, que no se parecen entre ellos.
 
 La capa va sobre un hueso de tela propio, «capa~»: arriba la lleva el pecho y abajo los dos faldones de atrás, repartidos según el lado.
 hornear_shooter.py lo llama como «generales:EFE»; de(facción) devuelve algo con la forma de un módulo (MATS, ESC, construir).
@@ -11,7 +11,7 @@ from base import V, mat, rot
 from asc_automata import piel, cascara, tor, cerrar, lente
 from efe_infantes import punto, suave, trapo, ribete, TRONCO, CRANEO
 from nas_yanakuna import caja, torno, disco, lienzo, en_tela, pluma
-from nre_legionarios import cara as cara_al_aire
+from mascaras import tapada, visor_corrido, oculares, mirilla, ROSTRO
 from cuerpo import ESC, corte, tramo, normal, HOMBRO, FALDA
 import cuerpo as C
 
@@ -26,7 +26,7 @@ def telas(capa, forro, gorra, banda, metal=ORO, filo=None, cinta=(120, 24, 30), 
     f = lambda c, k: tuple(min(255, int(x * k)) for x in c); t = lambda c, r=.92: dict(c=c, c2=f(c, .82), cm=.6, cu=.5, cb=.25, r=r, me=0., g=.2, s=.8, ba=.06, fi=f(c, 1.5))
     return dict(g_capa=t(capa), g_forro=t(forro, .8), g_gorra=t(gorra), g_banda=t(banda), g_metal=dict(c=metal, r=.3, me=.85, g=.3, s=.6, ba=0., fi=f(metal, 1.25)), g_hilo=dict(c=f(metal, .96), r=.62, me=.35, g=.1, s=.8, ba=0.),
                 g_filo=dict(c=filo or f(metal, .9), r=.5, me=.5 if not filo else 0., g=.1, s=.6, ba=0.), g_cinta=dict(c=cinta, r=.8, g=0., s=.6, ba=0., pin=True), g_cinta2=dict(c=cinta2, r=.8, g=0., s=.6, ba=0., pin=True),
-                g_visera=dict(c=(18, 17, 19), r=.16, me=.1, g=.2, s=.4, ba=0.), g_pelo=t(pelo, .9), tez=dict(c=(172, 126, 98), r=.58, me=0., g=0., s=.4, ba=0.), g_piel=dict(c=piel_, c2=f(piel_, .7), cm=.25, cu=.5, cb=.2, r=.95, g=0., s=1., ba=0.))
+                g_visera=dict(c=(18, 17, 19), r=.16, me=.1, g=.2, s=.4, ba=0.), g_pelo=t(pelo, .9), g_piel=dict(c=piel_, c2=f(piel_, .7), cm=.25, cu=.5, cb=.2, r=.95, g=0., s=1., ba=0.))
 
 
 # -- ropa de gala ------------------------------------------------------------------------------------------------------------------------
@@ -146,9 +146,10 @@ def espada(o, L=.66, vaina="g_visera", x=-.232, incl=-20, curva=.05):
 
 
 # -- cabezas (origen: 0, 0, 1,54) -------------------------------------------------------------------------------------------------------
-def gorra(o, emb=None, vuelo=.026, ala=.058, alza=9, laurel=True):
+def gorra(o, emb=None, vuelo=.026, ala=.058, alza=9, laurel=True, aro=False):
     """Gorra de plato: aro, copa levantada adelante, visera de charol, cordón y emblema."""
-    piel(o, PELO, "g_pelo", 26, 2.1); K = [(.1, 0, -.005, .0925, .1105), (.122, 0, -.006, .095, .113), (.15, 0, -.007, .096, .114)]; cascara(o, K, "g_banda", 0, 359.9, .007, 44, 2.1, labio=.002); [ribete(o, K, z, 0, 360, .0032, "g_filo", .006, 2.1, 44) for z in (.102, .149)]
+    if aro: piel(o, PELO, "g_pelo", 26, 2.1)
+    K = [(.1, 0, -.005, .0925, .1105), (.122, 0, -.006, .095, .113), (.15, 0, -.007, .096, .114)]; cascara(o, K, "g_banda", 0, 359.9, .007, 44, 2.1, labio=.002); [ribete(o, K, z, 0, 360, .0032, "g_filo", .006, 2.1, 44) for z in (.102, .149)]
     o.mover(mat(rot("x", alza), (0, 0, .148))); P = [(-.014, 0, -.006, .096, .114), (.018, 0, -.004, .102 + vuelo * .7, .12 + vuelo * .75), (.042, 0, -.002, .103 + vuelo, .121 + vuelo), (.056, 0, -.002, .099 + vuelo, .117 + vuelo), (.068, 0, -.002, .086, .104), (.073, 0, -.002, .05, .06), (.074, 0, -.002, .012, .014)]; piel(o, P, "g_gorra", 44, 2.1); ribete(o, P, .046, 0, 360, .0034, "g_filo", .001, 2.1, 48); o.volver()
     def G(u, v, d): a = math.radians(24 + 132 * u); r = v * ala * math.sin(a) ** .8; return V([math.cos(a) * (.099 + r * .55), -.005 + math.sin(a) * .117 + r, .106 - .5 * r - .006 * math.cos(2 * a) * v + d])
     lienzo(o, G, "g_visera", 26, 6, .0052); o.tubo([G(u, 1., 0) for u in np.linspace(.02, .98, 28)], .0036, "g_metal", 7)
@@ -176,7 +177,7 @@ def penacho(o, transversal=False, m="crin"): NRE.penacho(o, transversal, .1)
 
 def boina(o, emb=None, cae=1):
     """Boina echada a un costado."""
-    piel(o, PELO, "g_pelo", 26, 2.1); K = [(.098, 0, -.005, .0915, .1095), (.124, 0, -.006, .094, .112)]; cascara(o, K, "g_visera", 0, 359.9, .005, 44, 2.1, labio=.002); v, N, S = [], 40, [(.12, 0., 0., .0965, .1145), (.142, cae * .012, -.004, .118, .135), (.166, cae * .024, -.008, .128, .142), (.188, cae * .026, -.012, .116, .13), (.204, cae * .02, -.014, .086, .1), (.212, cae * .014, -.014, .046, .055), (.214, cae * .012, -.014, .01, .012)]
+    K = [(.098, 0, -.005, .0915, .1095), (.124, 0, -.006, .094, .112)]; cascara(o, K, "g_visera", 0, 359.9, .005, 44, 2.1, labio=.002); v, N, S = [], 40, [(.12, 0., 0., .0965, .1145), (.142, cae * .012, -.004, .118, .135), (.166, cae * .024, -.008, .128, .142), (.188, cae * .026, -.012, .116, .13), (.204, cae * .02, -.014, .086, .1), (.212, cae * .014, -.014, .046, .055), (.214, cae * .012, -.014, .01, .012)]
     piel(o, S, "g_gorra", N, 2.05); o.mover(mat(None, (0, 0, 0))); [o.tubo([punto(S, z, a, .0006, 2.05) for z in (.166, .188, .204, .212)], .0022, "g_filo", 5) for a in range(0, 360, 45)]; o.cil((cae * .012, -.014, .219), .006, .014, "g_gorra", "z", 10, b=.002); o.volver()
     if emb: a = 90 + cae * 26; p = V(punto(S, .15, a, .004, 2.05)); n = V(normal(a)); t = V([-n[1], n[0], 0]); q = disco(p, t, (0, 0, 1), .021); torno_ = [q(1.18 * math.cos(b), 1.18 * math.sin(b), 0) for b in np.linspace(0, 2 * math.pi, 25)]; o.tubo(torno_, .0034, "g_metal", 7); o.malla(torno_[:-1], [tuple(range(24))], "g_banda"); emb(o, lambda x, y, d: q(x, y, d + .002))
 
@@ -205,7 +206,7 @@ def EFE():
             [o.malla([q(.5 + r1 * .2 * math.cos(a + b1), .64 + r1 * .0844 * math.sin(a + b1), e) for r1, b1 in ((.44, -.24), (1. if i % 2 else .8, 0), (.44, .24))], [(0, 1, 2)], "g_hilo") for i in range(16) for a, e in ((i * math.pi / 8, 0.),)]
             for R, m, e in ((.4, "g_hilo", .0006), (.33, "savia", .0014)): o.malla([q(.5 + R * .2 * math.cos(a), .64 + R * .0844 * math.sin(a), e) for a in np.linspace(0, 2 * math.pi, 25)[:-1]], [tuple(range(24))], m)
         sobre(o, H, D)
-    def cab(o): piel(o, CRANEO, "malla", 24, 2.2); M.cara(o); media_mascara(o, "g_capa"); gorra(o, sol)
+    def cab(o): tapada(o, "malla", nariz=False); media_mascara(o, "g_capa"); visor_corrido(o, ROSTRO, .066, .1, 64, "vidrio", "g_metal", .004); [o.tubo([punto(ROSTRO, z, 90 - s * g, .0048, 2.2) for z, g in ((.08, 12), (.084, 26), (.09, 42))], .003, "savia", 6) for s in (1, -1)]; gorra(o, sol)
     def gala(o): capa(o, dibujo=hojas); charreteras(o); medallas(o); cordones(o); cinturon(o); espada(o, curva=.07)
     return M, (M.torso, M.cadera, M.faldones, M.pierna, M.brazo, M.unicos, gala), cab, None, T
 
@@ -214,7 +215,7 @@ def NAS():
     M = _de("nas_yanakuna"); T = telas((126, 26, 32), (28, 74, 78), (112, 28, 32), (30, 84, 86), (206, 154, 62), cinta=(40, 112, 114), cinta2=(214, 204, 178), pelo=(26, 22, 22))
     def guardas(o, H): sobre(o, H, lambda q, pl: (M.guarda(o, lambda u, v, d: q(.05 + .9 * u, .05 + .1 * v, d), 13), M.guarda(o, lambda u, v, d: q(.05 + .9 * u, .2 + .03 * v, d), 26, "t_turq", "t_oro", "t_negro"), M.inti(o, *pl(.5, .63), .11, "g_metal", .0004)))
     def cab(o):                # llauto de lana, la borla colorada en la frente y el sol de oro con plumas
-        piel(o, PELO, "g_pelo", 26, 2.1); piel(o, M.CASCO[3:], "lana", 36, 2.2); media_mascara(o, "crema", "oro", lisa=True); cara_al_aire(o); K = tramo(M.CASCO, .098, .118, .142); cascara(o, K, "lana2", 0, 359.9, .008, 44, 2.2); M.guarda(o, en_tela(K, .102, .138, 0, 360, 2.2, .0085), 17, "t_rojo", "t_oro", "t_turq")
+        piel(o, M.CASCO[3:], "lana", 36, 2.2); tapada(o, "lana"); media_mascara(o, "crema", "oro", lisa=True); cascara(o, tramo(ROSTRO, .062, .082, .104), "g_metal", 18, 162, .004, 30, 2.2, labio=.002); oculares(o, .083, .036, .116, 18, r=.0165, m="ojo", aro="turq", base="g_metal"); [ribete(o, ROSTRO, z, 18, 162, .0026, "turq", .004, 2.2, 28) for z in (.064,)]; K = tramo(M.CASCO, .098, .118, .142); cascara(o, K, "lana2", 0, 359.9, .008, 44, 2.2); M.guarda(o, en_tela(K, .102, .138, 0, 360, 2.2, .0085), 17, "t_rojo", "t_oro", "t_turq")
         torno(o, (0, .135, .172), [(.0005, .008), (.03, .007), (.036, .002), (.036, -.01)], "oro", "y", 30); M.inti(o, (0, .1435, .172), (-1, 0, 0), (0, 0, 1), .052, "insignia", .001); [o.tubo([(x, .134 - .05 * abs(x), .128), (x, .137 - .05 * abs(x), .098)], .0042, "t_rojo", 6) for x in np.linspace(-.034, .034, 10)]; caja(o, (0, .134, .13), (.08, .012, .01), "oro", b=.003)
         for a, L in ((-30, .17), (-10, .22), (10, .22), (30, .17)): pluma(o, (math.sin(math.radians(a)) * .05, .06, .222), (math.sin(math.radians(a)) * .75, -.1, 1.), (0, 1, .1), L, .02, "pluma" if abs(a) > 20 else "lana2", "lana2" if abs(a) > 20 else "lana")
         for s in (1, -1): M.orejera(o, s, "oro", "turq", .066)
@@ -224,7 +225,7 @@ def NAS():
 
 def FCU():
     M = _de("fcu_contratistas"); T = telas((26, 34, 58), (150, 158, 170), (208, 212, 216), (26, 34, 58), (214, 168, 72), filo=(158, 165, 175), cinta=(40, 78, 160), cinta2=(222, 226, 230), pelo=(60, 46, 36))
-    def cab(o): piel(o, CRANEO, "azul2", 24, 2.2); cara_al_aire(o); media_mascara(o, "azul", "plata", lisa=True); cascara(o, [(.072, 0, .006, .087, .106), (.086, 0, .005, .0885, .107), (.1, 0, .003, .0885, .107)], "visor", 24, 156, .009, 28, 2.2, labio=.003); ribete(o, [(.072, 0, .006, .087, .106), (.1, 0, .003, .0885, .107)], .1, 22, 158, .0034, "plata", .008, 2.2, 28); gorra(o, lambda o, q: estrella(o, q, "azul2"))
+    def cab(o): tapada(o, "azul2"); media_mascara(o, "azul", "plata", lisa=True); cascara(o, [(.072, 0, .006, .087, .106), (.086, 0, .005, .0885, .107), (.1, 0, .003, .0885, .107)], "visor", 24, 156, .009, 28, 2.2, labio=.003); ribete(o, [(.072, 0, .006, .087, .106), (.1, 0, .003, .0885, .107)], .1, 22, 158, .0034, "plata", .008, 2.2, 28); gorra(o, lambda o, q: estrella(o, q, "azul2"))
     def cinto(o):              # el cinturón de campeón: una placa de oro grande y dos a los costados
         B = cinturon(o, None); q = V(punto(B, 1.04, 90, .02, 2.5)); torno(o, q, [(.0005, .012), (.04, .011), (.052, .007), (.056, -.004)], "oro", "y", 34); M.sello(o, q + V([0, .0115, 0]), (-1, 0, 0), (0, 0, 1), .043, .002, "g_metal"); [torno(o, punto(B, 1.036, 90 + s * 52, .018, 2.5), [(.0005, .009), (.022, .008), (.028, .002), (.029, -.006)], "oro", "y", 24) for s in (1, -1)]
     def gala(o): levita(o, .46, "g_filo"); charreteras(o); medallas(o); cordones(o); cinto(o)
@@ -234,14 +235,14 @@ def FCU():
 def APF():
     M = _de("apf_federados"); T = telas((150, 60, 34), (34, 94, 56), (190, 132, 50), (22, 20, 19), (206, 152, 64), cinta=(158, 38, 28), cinta2=(214, 150, 40), pelo=(24, 20, 19), piel_=(150, 104, 56))
     def kente(o, H): sobre(o, H, lambda q, pl: [M.kente(o, lambda u, v, d, a=a, b=b: q(.03 + .94 * u, a + (b - a) * v, d), 15, rombos=r) for a, b, r in ((.03, .12, False), (.14, .19, True), (.32, .4, False), (.42, .46, True), (.6, .68, False), (.7, .74, True))])
-    def cab(o): cara_al_aire(o); media_mascara(o, "turq", "oro"); boina(o, lambda o, q: M.acacia(o, q)); M.aros(o)
+    def cab(o): tapada(o, "sombra"); media_mascara(o, "turq", "oro"); visor_corrido(o, ROSTRO, .066, .102, 66, "dorado", "oro", .0045); boina(o, lambda o, q: M.acacia(o, q))
     def gala(o): capa(o, dibujo=kente, borde="k_oro", W=(.33, .62)); cuello_de_piel(o, 7, .03); charreteras(o, False, placa="oro"); banda(o, "k_verde", "k_oro"); cinturon(o); medallas(o, .09, 1.3)
     return M, (M.ropa, M.torso, M.cadera, M.pierna, M.brazo, M.unicos, gala), cab, None, T
 
 
 def HSN():
     M = _de("hsn_marineros"); T = telas((18, 46, 62), (30, 106, 104), (212, 214, 206), (16, 40, 54), (208, 158, 72), cinta=(30, 106, 104), cinta2=(214, 220, 212), pelo=(48, 42, 40))
-    def cab(o): cara_al_aire(o); media_mascara(o, "lana", "blanca"); gorra(o, lambda o, q: M.tridente(o, lambda x, y, d: q(x, y, d), "mar2"), vuelo=.034)
+    def cab(o): tapada(o, "lana"); media_mascara(o, "lana", "blanca"); visor_corrido(o, ROSTRO, .066, .102, 70, "visor", "g_metal", .0045); [o.tubo([punto(ROSTRO, z, 90 - s * g, .0055, 2.2) for z, g in ((.076, 14), (.08, 28), (.087, 44))], .0026, "luz", 6) for s in (1, -1)]; gorra(o, lambda o, q: M.tridente(o, lambda x, y, d: q(x, y, d), "mar2"), vuelo=.034)
     def gala(o): levita(o, .44); charreteras(o, largo=.038); medallas(o); cordones(o, -1); cinturon(o); espada(o, vaina="mar2", curva=.09); catalejo(o)
     def catalejo(o): o.en("catalejo", "thR"); torno(o, (.215, .03, .84), [(.017, -.13), (.02, -.125), (.02, -.03), (.0225, -.025), (.0225, .02), (.025, .025), (.025, .11), (.028, .115), (.028, .13), (.02, .13)], "g_metal", "z", 20); torno(o, (.215, .03, .84), [(.0232, -.015), (.0232, .012)], "cuero", "z", 20)
     return M, (C.tela, M.torso, M.cadera, M.pierna, M.brazo, M.unicos, gala), cab, radio, T
@@ -263,7 +264,7 @@ def NRE_():
 
 def ZAL():
     M = _de("zal_obreros"); T = telas((128, 30, 32), (40, 44, 50), (46, 44, 46), (150, 34, 34), (204, 156, 72), cinta=(26, 40, 62), cinta2=(224, 214, 190), pelo=(96, 58, 38))
-    def cab(o): cara_al_aire(o); media_mascara(o, "rojo", "k_amarillo"); gorra(o, lambda o, q: M.engranaje(o, q, fondo="k_negro", m="g_metal"), vuelo=.02)
+    def cab(o): tapada(o, "cuero2"); media_mascara(o, "rojo", "k_amarillo"); cascara(o, tramo(ROSTRO, .064, .082, .102), "cuero", 8, 172, .0035, 30, 2.2, labio=.002); oculares(o, .083, .036, .115, 18, r=.0195, m="vidrio", aro="laton", base="cuero2"); o.caja((0, .126, .083), (.02, .008, .01), "laton", b=.002); gorra(o, lambda o, q: M.engranaje(o, q, fondo="k_negro", m="g_metal"), vuelo=.02)
     def tarta(o): H = banda(o, "k_verde", "k_amarillo"); M.tartan(o, lambda u, v, d: H(u, v, d + .0004), 1, 6, su=4, sv=22)
     def gala(o): levita(o, .4); cuello_alto(o, "g_capa"); charreteras(o); tarta(o); medallas(o); cinturon(o); espada(o, .7, curva=.03)
     return M, (M.ropa, M.torso, M.cadera, M.pierna, M.brazo, M.unicos, gala), cab, radio, T
@@ -280,7 +281,7 @@ def ASC():
     def cab(o):
         M.cuello(o); piel(o, M.CASCO, "grafito", 30, 2.35); cascara(o, tramo(M.CASCO, .035, .052, .07), "hueso", 20, 160, .012, 22, 2.35); lente(o, (.0, .126, .088), .03, .036); [lente(o, (s * .052, .108, .092), .012, .022) for s in (1, -1)]; [o.caja((-.022 + i * .011, .122, .048), (.005, .006, .016), "negro") for i in range(5)]
         for s in (1, -1): o.cil((s * .094, -.004, .075), .03, .02, "hueso", "x", 20, b=.005); o.cil((s * .104, -.004, .075), .018, .01, "carmesi", "x", 16, b=.003)
-        o.tubo([(.104, -.02, .09), (.112, -.05, .24), (.114, -.065, .4)], .0032, "junta", 6); PEL = PELO[:]; PELO[:] = [(.09, 0, -.004, .08, .1), (.112, 0, -.006, .084, .102)]; gorra(o, lambda o, q: [o.malla([q(r * math.cos(w + b), r * math.sin(w + b), .001) for r, b in ((.15, -.9), (.95, -.3), (.95, .3), (.15, .9))], [(0, 1, 2, 3)], "carmesi") for w in (math.pi / 2 + 2 * math.pi * k / 3 for k in range(3))], vuelo=.036, laurel=False); PELO[:] = PEL
+        o.tubo([(.104, -.02, .09), (.112, -.05, .24), (.114, -.065, .4)], .0032, "junta", 6); PEL = PELO[:]; PELO[:] = [(.09, 0, -.004, .08, .1), (.112, 0, -.006, .084, .102)]; gorra(o, lambda o, q: [o.malla([q(r * math.cos(w + b), r * math.sin(w + b), .001) for r, b in ((.15, -.9), (.95, -.3), (.95, .3), (.15, .9))], [(0, 1, 2, 3)], "carmesi") for w in (math.pi / 2 + 2 * math.pi * k / 3 for k in range(3))], vuelo=.036, laurel=False, aro=True); PELO[:] = PEL
     def gala(o): capa(o, dibujo=galones, borde="carmesi", W=(.34, .62), y0=.2); cuello_alto(o); charreteras(o, False, d=.034, placa="g_gorra"); cordones(o)
     return M, (M.torso, M.cadera, M.pierna, M.brazo, gala), cab, None, T
 
@@ -292,7 +293,7 @@ def SHD():
             for k in range(3): X = np.linspace(.05, .95, 34); w = lambda x, k=k: .07 + k * .05 + .014 * math.sin(x * 40 + k * 2); [o.malla([q(a, w(a) - .009, 0), q(b, w(b) - .009, 0), q(b, w(b) + .009, 0), q(a, w(a) + .009, 0)], [(0, 1, 2, 3)], "g_hilo" if k != 1 else "marfil") for a, b in zip(X, X[1:])]
             M.presa(o, lambda x, y, d: q(.5 + x * .24, .62 + y * .1, d), "g_metal")
         sobre(o, H, D)
-    def cab(o): cara_al_aire(o); media_mascara(o, "marfil", "laton", lisa=True); gorra(o, lambda o, q: M.presa(o, lambda x, y, d: q(x * .8, y * .8, d), "jade2"), vuelo=.02)
+    def cab(o): tapada(o, "tela2"); media_mascara(o, "marfil", "laton", lisa=True); visor_corrido(o, ROSTRO, .068, .1, 64, "visor", "laton", .0045); [o.tubo([punto(ROSTRO, .083, 90 - s * g, .0055, 2.2) for g in (10, 24, 40)], .003, "luz", 6) for s in (1, -1)]; gorra(o, lambda o, q: M.presa(o, lambda x, y, d: q(x * .8, y * .8, d), "jade2"), vuelo=.02)
     def gala(o): capa(o, dibujo=olas, W=(.33, .6)); cuello_de_piel(o); charreteras(o); cordones(o); medallas(o); cinturon(o)
     return M, (C.tela, M.torso, M.cadera, M.pierna, M.brazo, M.unicos, gala), cab, None, T
 
@@ -323,4 +324,4 @@ def de(f):
         o = C.armar({"cab_general": cab, "moc_general": espalda or nada, "arma_general": arma}, comunes, espejo, LIBRES); hay = {p["juego"] for p in o.partes}
         for k in [k for k in o.copias if k not in hay]: del o.copias[k]
         return o
-    return types.SimpleNamespace(MATS={**T, **M.MATS, **{k: x for k, x in T.items() if k != "tez"}}, ESC=ESC, construir=construir)
+    return types.SimpleNamespace(MATS={**T, **M.MATS, **T}, ESC=ESC, construir=construir)

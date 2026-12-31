@@ -4,10 +4,10 @@ Mismas ideas que ZWM_infanteria del mod, modeladas para verlas de cerca sobre el
 """
 from gente import *
 import gente as G
-from nre_legionarios import cara
+from mascaras import *
 MATS = {**G.MATS, "arena": tela((172, 144, 100), (140, 112, 76), (212, 188, 146), cm=.24, cb=.1), "arena2": tela((132, 106, 72), (118, 94, 63)), "crudo": tela((206, 192, 160), (190, 175, 142), (226, 216, 190)), "pantalon": tela((112, 98, 72), (88, 78, 60), cm=.3), "oscuro": dict(c=(58, 52, 46), c2=(46, 42, 38), cm=.8, cu=.5, cb=.15, r=.66, me=0., g=.5, s=.95, ba=.2, fi=(118, 106, 90)),
         "indigo": tela((44, 58, 92), (36, 48, 78), (92, 106, 138)), "ocre": tela((178, 116, 48), (156, 100, 42)), "pano": tela((52, 66, 100)), "solar": dict(c=(18, 30, 58), r=.12, me=.3, g=.1, s=.2, ba=0.), "celda": dict(c=(150, 160, 172), r=.3, me=.6, g=0., s=0., ba=0.),
-        "tez": dict(c=(156, 106, 76), r=.52, me=0., g=0., s=.35, ba=0.), "pelo": dict(c=(32, 26, 23), r=.94, me=0., g=.15, s=.7, ba=0., fi=(66, 56, 50)), "guante": dict(c=(84, 66, 48), c2=(68, 53, 38), cm=.8, cu=.5, cb=.15, r=.75, me=0., g=.4, s=.9, ba=.1, fi=(140, 116, 88))}
+        "pelo": dict(c=(32, 26, 23), r=.94, me=0., g=.15, s=.7, ba=0., fi=(66, 56, 50)), "guante": dict(c=(84, 66, 48), c2=(68, 53, 38), cm=.8, cu=.5, cb=.15, r=.75, me=0., g=.4, s=.9, ba=.1, fi=(140, 116, 88))}
 
 
 def zigzag(o, H, k):
@@ -38,12 +38,17 @@ def unicos(o):
     o.en("daga", "hips"); o.mover(mat(rot("y", -24), (.075, .15, 1.075))); P = [(0, 0), (.004, -.05), (.018, -.1), (.044, -.135), (.074, -.145)]; o.tubo(suave([(x, 0, z) for x, z in P], 4), .0145, "cuero2", 10); [tor(o, (x, 0, z), .0155, .0034, "laton", "z", 14, 6) for x, z in P[1:4]]; o.caja((0, 0, .004), (.046, .022, .012), "laton", b=.003); piel(o, [(.01, 0, 0, .01, .01), (.045, 0, 0, .008, .008), (.075, 0, 0, .015, .011), (.082, 0, 0, .012, .009)], "madera", 14, 2.3); o.volver()
 
 
-def cab_asalto(o): cara(o); kefia(o, "crudo", "k_negro", "k_negro", True); antiojos(o, "celeste", "laton")
-def cab_antitanque(o): cara(o); barba(o, "pelo", .02); kefia(o, "arena", "ocre", "cuero2", False); antiojos(o, "ambar", "laton", arriba=True)
-def cab_apoyo(o): cara(o); turbante(o, "indigo", None, .004, True); panuelo_cara(o, "indigo", "crudo"); antiojos(o, "celeste", "grafito")
+def cab_asalto(o): tapada(o, "crudo", nariz=False); kefia(o, "crudo", "k_negro", "k_negro", True); antiojos(o, "celeste", "laton")
+def cab_antitanque(o):
+    """Respirador de arena: cuero, rejilla de cobre al medio y un filtro de cada lado."""
+    tapada(o, "arena", nariz=False); kefia(o, "arena", "ocre", "cuero2", False); K = ROSTRO[:4] + [corte(ROSTRO, .06)]; placa(o, K, "cuero", 26, 154, .0085, 28, 2.2, "laton", .003); o.tubo([punto(K, z, 90, .0095, 2.2) for z in np.linspace(.03, .058, 5)], .003, "laton", 6)
+    o.torno((0, .125, .008), [(.026, -.012), (.0265, .008), (.022, .014), (.019, .014), (.018, .009)], "cobre", "y", 24); [o.caja((0, .1335, -.002 + i * .0066), (.03, .003, .0028), "laton") for i in range(4)]; torno(o, (0, .125, .008), [(.018, .008), (.0005, .0075)], "negro", "y", 18)
+    for s in (1, -1): filtro(o, (s * .056, .088, .0), s * 48, 10, .0225, .024, "oscuro", "cobre", 2); cascara(o, tramo(ROSTRO, .028, .042), "correa", *sorted((90 - s * 62, 90 - s * 100)), .006, 8, 2.2)
+    antiojos(o, "ambar", "laton", .088)
+def cab_apoyo(o): tapada(o, "indigo"); turbante(o, "indigo", None, .004, True); panuelo_cara(o, "indigo", "crudo"); antiojos(o, "celeste", "grafito")
 def cab_tirador(o):
     """Una lente sola, la larga, en el ojo derecho."""
-    cara(o); kefia(o, "arena2", "arena", "cuero2", True); torno(o, (.036, .108, .088), [(.03, -.02), (.031, .006), (.024, .01), (.022, .05), (.026, .056), (.026, .066), (.021, .066), (.02, .056)], "laton", "y", 22); torno(o, (.036, .168, .088), [(.021, 0), (.012, .003), (.0005, .004)], "celeste", "y", 18); torno(o, (-.036, .1, .088), [(.03, -.018), (.031, .01), (.025, .016), (.0005, .014)], "oscuro", "y", 22); cascara(o, [(.076, 0, -.004, .094, .118), (.1, 0, -.004, .096, .12)], "correa", 146, 394, .005, 28, 2.15)
+    tapada(o, "arena2", nariz=False); kefia(o, "arena2", "arena", "cuero2", True); torno(o, (.036, .108, .088), [(.03, -.02), (.031, .006), (.024, .01), (.022, .05), (.026, .056), (.026, .066), (.021, .066), (.02, .056)], "laton", "y", 22); torno(o, (.036, .168, .088), [(.021, 0), (.012, .003), (.0005, .004)], "celeste", "y", 18); torno(o, (-.036, .1, .088), [(.03, -.018), (.031, .01), (.025, .016), (.0005, .014)], "oscuro", "y", 22); cascara(o, [(.076, 0, -.004, .094, .118), (.1, 0, -.004, .096, .12)], "correa", 146, 394, .005, 28, 2.15)
 
 
 def moc_asalto(o): mochila(o, .115, -.19, .06, .05, "lona"); panel(o, (0, -.13, .0), .3, .24, -14, "hierro", 3, 2); rollo(o, (0, -.07, .125), .34, .046, "ocre", "indigo")

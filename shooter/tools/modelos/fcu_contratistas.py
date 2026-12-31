@@ -8,7 +8,6 @@ import numpy as np
 from base import V, mat, rot
 from asc_automata import piel, cascara, tor, cerrar, suelto, lente
 from efe_infantes import interp, punto, suave, trapo, ribete, placa, bolsillo, mira, TRONCO, CRANEO
-from nre_legionarios import cara as cara_base
 import cuerpo as C
 from cuerpo import ESC, corte, tramo, normal, MUSLO, RODILLA, CANILLA, HOMBRO, CODO
 
@@ -28,7 +27,6 @@ MATS = {
     "correa": dict(c=(28, 35, 50), r=.8, me=0., g=.3, s=.6, ba=0., fi=(74, 86, 110)),
     "goma": dict(c=(24, 26, 30), r=.82, me=0., g=.25, s=.8, ba=.3, fi=(60, 64, 72)),
     "guante": dict(c=(32, 36, 46), r=.8, me=0., g=.3, s=.8, ba=0., fi=(80, 88, 104)),
-    "tez": dict(c=(176, 130, 104), r=.56, me=0., g=0., s=.35, ba=0.),
     "visor": dict(c=(8, 74, 88), r=.06, me=.55, g=0., s=0., ba=0.),
     "ambar": dict(c=(224, 128, 26), r=.08, me=.5, g=0., s=0., ba=0.),
     "vidrio": dict(c=(12, 26, 38), r=.07, me=.4, g=0., s=0., ba=0.),

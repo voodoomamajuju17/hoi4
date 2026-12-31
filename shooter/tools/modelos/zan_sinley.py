@@ -4,9 +4,9 @@ Mismas ideas que ZAN_infanteria y ANARQUIA_infanteria del mod, modeladas para ve
 """
 from gente import *
 import gente as G
-from nre_legionarios import cara
+from mascaras import *
 MATS = {**G.MATS, "campera": dict(c=(54, 45, 40), c2=(42, 36, 33), cm=.7, cu=.5, cb=.15, r=.58, me=0., g=.7, s=.95, ba=.2, fi=(126, 104, 84)), "remera": tela((92, 84, 74), (80, 73, 64)), "pantalon": tela((78, 68, 58), (64, 57, 50), cm=.5, ba=.24), "jean": tela((62, 76, 92), (52, 65, 80), (128, 140, 150)), "colorado": tela((166, 40, 32), (146, 34, 28)), "amarillo": dict(c=(206, 154, 40), c2=(186, 136, 34), cm=.6, cu=.5, cb=.15, r=.6, me=.1, g=.9, s=.95, ba=.1, fi=(112, 92, 70)),
-        "pano": tela((166, 40, 32)), "tez": dict(c=(186, 136, 108), r=.52, me=0., g=0., s=.35, ba=0.), "cresta": dict(c=(186, 52, 34), c2=(160, 40, 28), cm=.15, cu=.5, cb=.05, r=.95, me=0., g=.1, s=.6, ba=0., fi=(224, 120, 84)), "fieltro": dict(c=(74, 58, 42), c2=(62, 48, 35), cm=.6, cu=.5, cb=.15, r=.85, me=0., g=.5, s=.95, ba=.15, fi=(134, 110, 84)), "guante": dict(c=(66, 50, 38), c2=(52, 40, 31), cm=.8, cu=.5, cb=.15, r=.7, me=0., g=.5, s=.9, ba=.1, fi=(130, 104, 80))}
+        "pano": tela((166, 40, 32)), "arpillera": tela((152, 124, 82), (120, 96, 60), (196, 170, 126), cm=.22, cb=.06, ba=.2), "cresta": dict(c=(186, 52, 34), c2=(160, 40, 28), cm=.15, cu=.5, cb=.05, r=.95, me=0., g=.1, s=.6, ba=0., fi=(224, 120, 84)), "fieltro": dict(c=(74, 58, 42), c2=(62, 48, 35), cm=.6, cu=.5, cb=.15, r=.85, me=0., g=.5, s=.95, ba=.15, fi=(134, 110, 84)), "guante": dict(c=(66, 50, 38), c2=(52, 40, 31), cm=.8, cu=.5, cb=.15, r=.7, me=0., g=.5, s=.9, ba=.1, fi=(130, 104, 80))}
 
 
 def rayas(o, F, n=6, d=.0008):
@@ -42,15 +42,24 @@ def brazo(o):
 def unicos(o): machete(o, vaina="cuero2", mango_="venda")
 
 
-def cab_asalto(o): cara(o); pelo(o); careta_chapa(o, "hierro", "oxido", True, 3); [pua(o, (0, -.02 - .03 * i, .198 - .014 * i * i), (0, -.4 * i - .1, 1), .07, .012) for i in range(3)]; piel(o, [(.16, 0, -.02, .078, .094), (.19, 0, -.022, .06, .074), (.206, 0, -.022, .02, .03)], "cuero2", 26, 2.1)
+def cab_asalto(o): tapada(o, "cuero2"); careta_chapa(o, "hierro", "oxido", True, 3); [pua(o, (0, -.02 - .03 * i, .198 - .014 * i * i), (0, -.4 * i - .1, 1), .07, .012) for i in range(3)]; piel(o, [(.16, 0, -.02, .078, .094), (.19, 0, -.022, .06, .074), (.206, 0, -.022, .02, .03)], "cuero2", 26, 2.1)
 def cab_antitanque(o):
     """Casco heredado, antiparras y el pañuelo colorado."""
-    cara(o); panuelo_cara(o, "colorado", "k_blanco"); pelo(o); S = [(.1, 0, -.008, .104, .124), (.13, 0, -.01, .104, .123), (.17, 0, -.014, .092, .11), (.202, 0, -.018, .066, .08), (.218, 0, -.018, .034, .042), (.223, 0, -.018, .012, .015)]; piel(o, S, "lona", 36, 2.1); cascara(o, [(.086, 0, -.012, .116, .14), (.108, 0, -.008, .105, .126)], "lona", 0, 359.9, .004, 36, 2.1, labio=.002); cascara(o, tramo(S, .122, .142), "goma", 0, 359.9, .003, 34, 2.1); [caja(o, punto(S, .132, g, .008, 2.1), (.016, .012, .04), "laton" if g < 90 else "k_blanco", r=rot("z", g - 90), b=.003) for g in (48, 130)]; antiojos(o, "ambar", "laton"); barbijo(o)
+    tapada(o, "cuero2"); panuelo_cara(o, "colorado", "k_blanco"); piel(o, PELO, "cuero2", 26, 2.1); S = [(.1, 0, -.008, .104, .124), (.13, 0, -.01, .104, .123), (.17, 0, -.014, .092, .11), (.202, 0, -.018, .066, .08), (.218, 0, -.018, .034, .042), (.223, 0, -.018, .012, .015)]; piel(o, S, "lona", 36, 2.1); cascara(o, [(.086, 0, -.012, .116, .14), (.108, 0, -.008, .105, .126)], "lona", 0, 359.9, .004, 36, 2.1, labio=.002); cascara(o, tramo(S, .122, .142), "goma", 0, 359.9, .003, 34, 2.1); [caja(o, punto(S, .132, g, .008, 2.1), (.016, .012, .04), "laton" if g < 90 else "k_blanco", r=rot("z", g - 90), b=.003) for g in (48, 130)]; antiojos(o, "ambar", "laton"); barbijo(o)
 def cab_apoyo(o):
-    """Máscara de gas y cresta."""
-    cara(o); piel(o, BOCHA, "tez", 28, 2.1); mascara_gas(o, "goma", 1, "celeste")
+    """Capucha de goma con costuras y tachas, máscara de gas y la cresta que le sale de arriba."""
+    tapada(o, "goma"); piel(o, BOCHA, "goma", 28, 2.1); mascara_gas(o, "goma", 1, "celeste"); [o.tubo([punto(BOCHA, z, g, .001, 2.1) for z in (.094, .12, .155, .186, .202)], .0032, "cuero2", 5) for g in (32, 148, 212, 328)]; cascara(o, tramo(BOCHA, .096, .114), "cuero", 0, 359.9, .005, 34, 2.1, labio=.002); [pua(o, punto(BOCHA, .105, g, .005, 2.1), normal(g), .014, .0055) for g in range(15, 360, 30)]
     for i in range(17): t = i / 16; p = V([0, -.012 + .104 * math.cos(math.radians(38 + 142 * t)), .098 + .108 * math.sin(math.radians(38 + 142 * t))]); d = p - V([0, -.012, .09]); d /= np.linalg.norm(d); [pua(o, p + V([x, 0, 0]) - d * .01, d + V([x * 5, .1 * math.sin(i * 2.), 0]), .085 + .02 * math.sin(i * 1.7), .012, "cresta") for x in (-.007, .007)]
-def cab_tirador(o): cara(o); barba(o, "cano", .03); pelo(o, "cano"); sombrero(o, "fieltro", "colorado", .09, .11, .025); torno(o, (.036, .104, .088), [(.028, -.02), (.031, .008), (.026, .014), (.024, .012)], "laton", "y", 22); torno(o, (.036, .112, .088), [(.025, 0), (.014, .004), (.0005, .006)], "k_rojo", "y", 18); cascara(o, [(.08, 0, -.004, .09, .113), (.092, 0, -.004, .091, .114)], "correa", 0, 359.9, .003, 34, 2.15)
+def cab_tirador(o):
+    """El espantapájaros: bolsa de arpillera atada al cuello, boca cosida, un botón por ojo y en el otro la mira colorada."""
+    tapada(o, "negro", .19); S = [(-.104, 0, .002, .1, .104), (-.086, 0, .002, .086, .09), (-.068, 0, .005, .071, .077), (-.05, 0, .009, .077, .089), (-.02, 0, .01, .087, .106), (.03, 0, .007, .094, .117), (.07, 0, .001, .096, .12), (.108, 0, -.004, .094, .114)]; trapo(o, S, "arpillera", 40, 2.15, .009, [(-.045, .006, .025), (.0, .004, .035), (.05, .003, .03)])
+    for i in range(3): o.tubo([punto(S, -.074 + i * .0068 + .002 * math.sin(math.radians(g * 2 + i * 90)), g, .003, 2.15) for g in range(0, 361, 15)], .0042, "venda", 6)
+    [o.tubo(suave([punto(S, -.068, 74, .005, 2.15), punto(S, -.09, 70 + k * 9, .012, 2.15), punto(S, -.13, 66 + k * 14, .008, 2.15)], 3), .004, "venda", 5) for k in (0, 1)]
+    F = lambda z, g, d=.0065: punto(S, z, g, d, 2.15); B = lambda g: .012 + .012 * ((g - 90) / 34) ** 2; o.tubo([F(B(g), g) for g in np.linspace(56, 124, 15)], .0026, "k_negro", 5); [o.tubo([F(B(g) - .0105, g - 1.2), F(B(g), g, .009), F(B(g) + .0105, g + 1.2)], .0021, "k_negro", 5) for g in np.linspace(60, 120, 8)]
+    H = lienzo(o, lambda u, v, d: F(.026 + .036 * v, 132 + 26 * u, .0072 + d), "colorado", 5, 4, .003); [o.tubo([H(u, v, .001), H(u + du, v + dv, .001)], .0016, "k_negro", 4) for u, v, du, dv in [(x, .02, .0, -.12) for x in (.15, .4, .65, .9)] + [(x, .98, .0, .12) for x in (.15, .4, .65, .9)] + [(.02, y, -.1, 0) for y in (.25, .7)] + [(.98, y, .1, 0) for y in (.25, .7)]]
+    o.tubo([F(z, 84 - 3 * math.sin(z * 60), .006) for z in np.linspace(.034, .1, 8)], .0022, "k_negro", 5); [o.tubo([F(z, 81 - 3 * math.sin(z * 60), .0075), F(z + .003, 88 - 3 * math.sin(z * 60), .0075)], .0018, "k_negro", 4) for z in np.linspace(.04, .096, 6)]
+    o.mover(mat(rot("z", 17), (-.036, .123, .078))); torno(o, (0, 0, 0), [(.0175, -.008), (.018, .003), (.0155, .0055), (.012, .0035), (.0005, .003)], "k_negro", "y", 20); [o.caja((0, .0045, 0), (.017, .003, .0032), "colorado", r=rot("y", a)) for a in (45, -45)]; o.volver()
+    sombrero(o, "fieltro", "colorado", .09, .11, .025); torno(o, (.036, .112, .08), [(.028, -.02), (.031, .008), (.026, .014), (.024, .012)], "laton", "y", 22); torno(o, (.036, .12, .08), [(.025, 0), (.014, .004), (.0005, .006)], "k_rojo", "y", 18); tor(o, (.036, .124, .08), .0262, .0026, "hierro", "y", 22, 6)
 
 
 def moc_asalto(o): mochila(o, .11, -.18, .05, .05, "cuero"); rollo(o, (0, -.07, .1), .33, .05, "jean", "colorado"); bandera(o, -.1, -.075, -.2, .6, "colorado", .2, .24, craneo)

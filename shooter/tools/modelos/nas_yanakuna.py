@@ -8,7 +8,6 @@ import numpy as np
 from base import V, mat, rot
 from asc_automata import piel, cascara, tor, cerrar, suelto, lente
 from efe_infantes import punto, suave, trapo, ribete, placa, bolsillo, mira, TRONCO, CRANEO
-from nre_legionarios import cara
 from armas import octo, prisma
 import cuerpo as C
 from cuerpo import ESC, corte, tramo, normal, MUSLO, RODILLA, CANILLA, HOMBRO, CODO, FALDA
@@ -33,7 +32,6 @@ MATS = {
     "guante": dict(c=(66, 50, 38), r=.78, me=0., g=.35, s=.85, ba=0., fi=(122, 96, 72)),
     "pluma": dict(c=(40, 40, 44), r=.7, me=0., g=.4, s=.8, ba=0., fi=(110, 108, 106)),
     "naranja": dict(c=(196, 92, 38), r=.75, me=0., g=.3, s=.7, ba=0., fi=(236, 156, 104)),
-    "tez": dict(c=(154, 106, 78), r=.58, me=0., g=0., s=.4, ba=0.),
     "visor": dict(c=(26, 22, 22), r=.06, me=.55, g=0., s=0., ba=0.),
     "ambar": dict(c=(214, 116, 26), r=.08, me=.5, g=0., s=0., ba=0.),
     "ojo": dict(c=(16, 118, 126), r=.07, me=.5, g=0., s=0., ba=0.),
@@ -244,8 +242,10 @@ def cab_apoyo(o):
 
 
 def cab_tirador(o):
-    """Chullo de lana con orejeras y borlas, la cara al aire y un ojo electrónico."""
-    cara(o); K = [(.108, 0, -.006, .088, .106), (.14, 0, -.008, .088, .106), (.176, 0, -.012, .079, .096), (.206, 0, -.018, .06, .073), (.23, 0, -.026, .034, .042), (.246, 0, -.03, .012, .014)]
+    """Chullo con orejeras y borlas que baja en máscara tejida, con sus guardas; un ojo electrónico y el otro de vidrio."""
+    piel(o, CRANEO, "lana", 26, 2.2); M = [(-.05, 0, .012, .066, .076), (-.03, 0, .012, .068, .085), (.0, 0, .013, .07, .096), (.04, 0, .01, .078, .107), (.08, 0, .003, .086, .111), (.112, 0, -.004, .088, .108)]; piel(o, M, "lana", 36, 2.15); [o.tubo([punto(M, z, g, .0004, 2.15) for z in (-.046, -.02, .01, .04, .07, .1)], .0014, "lana", 4) for g in range(6, 180, 7)]
+    guarda(o, en_tela(M, .026, .048, 8, 172, 2.15, .0018), 11, "t_crema", "t_oro", "t_turq"); guarda(o, en_tela(M, -.044, -.026, 0, 360, 2.15, .0018), 20, "t_turq", "t_crema", "t_oro"); [chakana(o, lambda u, v, d, g=g: punto(M, .0005 + v * .017, g + u * 9.5, .0022 + d, 2.15), "t_crema" if i % 2 else "t_oro") for i, g in enumerate((34, 62, 90, 118, 146))]
+    o.torno((-.036, .1, .083), [(.0245, -.01), (.026, .01), (.022, .017), (.0195, .017)], "grafito", "y", 24); tor(o, (-.036, .117, .083), .0215, .0026, "oro", "y", 22, 6); torno(o, (-.036, .11, .083), [(.0195, .004), (.011, .008), (.0005, .0095)], "ojo", "y", 18); o.caja((0, .114, .088), (.03, .012, .01), "grafito", b=.003); K = [(.108, 0, -.006, .088, .106), (.14, 0, -.008, .088, .106), (.176, 0, -.012, .079, .096), (.206, 0, -.018, .06, .073), (.23, 0, -.026, .034, .042), (.246, 0, -.03, .012, .014)]
     piel(o, K, "lana", 36, 2.1); ribete(o, K, .11, 0, 360, .0058, "lana2", .0, 2.1, 36); guarda(o, en_tela(K, .117, .148, 0, 360, 2.1, .0006), 15, "t_crema", "t_oro", "t_negro"); guarda(o, en_tela(K, .154, .178, 0, 360, 2.1, .0006), 14, "t_turq", "t_crema", "t_oro")
     o.cil((0, -.03, .258), .016, .026, "lana2", "z", 14, b=.008); piel(o, [(-.01, 0, -.03, .064, .072), (.03, 0, -.026, .07, .08), (.075, 0, -.018, .083, .096), (.112, 0, -.006, .087, .105)], "tela2", 26, 2.1)
     for s in (1, -1):

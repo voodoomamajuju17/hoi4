@@ -28,7 +28,6 @@ MATS = {
     "grafito": dict(c=(42, 45, 43), r=.48, me=.5, g=.6, s=.6, ba=0., fi=(130, 130, 120)),
     "goma": dict(c=(28, 29, 27), r=.85, me=0., g=.25, s=.8, ba=.4, fi=(62, 62, 56)),
     "guante": dict(c=(58, 50, 36), r=.84, me=0., g=.35, s=.8, ba=0., fi=(110, 96, 68)),
-    "tez": dict(c=(164, 112, 84), r=.58, me=0., g=0., s=.35, ba=0.),
     "vidrio": dict(c=(14, 34, 32), r=.07, me=.4, g=0., s=0., ba=0.),
     "luz": dict(c=(255, 196, 96), r=.2, g=0., s=0., ba=0., em=1.),
     "laton": dict(c=(186, 142, 66), r=.3, me=.9, g=.2, s=.4, ba=0.),
@@ -268,13 +267,6 @@ def casco(o, m="verde", ala=.0):
     veta(o, CASCO, [(.12, 40), (.15, 30), (.18, 44), (.205, 30)], .0018, "savia", .0008, 2.25, 6, (1, -1)); veta(o, CASCO, [(.11, 218), (.15, 226), (.19, 214)], .0018, "savia", .0008, 2.25, 6, (1, -1))
 
 
-def cara(o, tapado=True):
-    """Pasamontañas con la franja de los ojos a la vista."""
-    piel(o, CRANEO, "malla", 26, 2.2)
-    F = [(.07, 0, .013, .076, .093), (.09, 0, .01, .08, .096), (.112, 0, .006, .082, .098)]; cascara(o, F, "tez", 38, 142, .0025, 18, 2.2, labio=.001)
-    piel(o, [(.062, 0, .11, .013, .01), (.074, 0, .114, .013, .014), (.09, 0, .108, .009, .01), (.108, 0, .102, .007, .005)], "tez", 12, 2.)
-
-
 def antiparras(o, z=.098, puestas=True):
     G = [(z - .024, 0, .012, .083, .104), (z, 0, .011, .085, .107), (z + .022, 0, .008, .085, .105)]
     cascara(o, G, "goma", 26, 154, .013, 24, 2.3); cascara(o, [(z - .016, 0, .012, .085, .107), (z, 0, .011, .086, .108), (z + .015, 0, .009, .086, .107)], "vidrio", 34, 146, .017, 22, 2.3, labio=.006); cascara(o, [(z - .009, 0, 0, .1, .112), (z + .009, 0, 0, .101, .113)], "correa", 154, 386, .004, 24, 2.3)
@@ -296,7 +288,7 @@ def cab_asalto(o):
 
 
 def cab_apoyo(o):
-    cara(o); casco(o, "verde2"); cresta(o); panuelo(o); antiparras(o)
+    piel(o, CRANEO, "malla", 26, 2.2); casco(o, "verde2"); cresta(o); panuelo(o); antiparras(o)
     o.caja((.0, .118, .152), (.034, .016, .024), "grafito", b=.004); o.caja((-.108, -.03, .15), (.012, .05, .018), "grafito", b=.003); o.cil((-.108, .004, .15), .007, .02, "acero", "y", 12, b=.001)
 
 
@@ -310,7 +302,7 @@ def cab_antitanque(o):
 
 
 def cab_tirador(o):
-    cara(o); panuelo(o, "camo2")
+    piel(o, CRANEO, "malla", 26, 2.2); panuelo(o, "camo2"); antiparras(o, .094)
     # capucha de red con tiras y monóculo
     H = [(-.05, 0, -.02, .11, .1), (.0, 0, -.022, .1, .102), (.05, 0, -.018, .1, .112), (.1, 0, -.012, .103, .12), (.15, 0, -.012, .1, .118), (.19, 0, -.016, .084, .1), (.222, 0, -.022, .054, .066), (.236, 0, -.024, .018, .024)]
     trapo_h = [(z, x, y, a, b) for z, x, y, a, b in H]; cascara(o, trapo_h[:5], "camo2", 138, 402, .006, 30, 2.2); piel(o, trapo_h[4:], "camo2", 30, 2.2); ribete(o, H, .15, 40, 140, .006, "camo2", .002, 2.2, 16)

@@ -618,6 +618,7 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Armas de los pueblos libres | nuevas (`armas_gen.py` y `fijas_gen.py`) |
 | Retratos de los caudillos y los generales | los del mod, `assets/<sigla>/leaders/` |
 | Oficiales de las diez facciones | un soldado propio de cada una con piezas nuevas encima: gorra o casco, charreteras, capa, insignias (`generales.py`) |
+| Máscaras, caretas y visores | nuevos (`mascaras.py` y las funciones `cab_*` de cada módulo). Regla de la casa: a ningún soldado ni oficial se le ve la cara. Debajo va siempre un pasamontañas (`tapada`) y encima algo que cubra los ojos. Albión usa careta de tanquista con cota, lona con manguera y cobre con lentes de relojero; los Pueblos Africanos, visor dorado, bronce acanalado, velo turquesa y velo de cuentas; las Tierras Sin Ley, chapa, pañuelo, goma con cresta y arpillera cosida; los Atamanes, acero de la estepa, bashlyk y antiparras de nieve; el Raj, escamas doradas, laca de tigre y cota cerrada; el Néyed, pañuelo, respirador de arena y lentes; la Amazonia, malla de motosierrista, respirador, careta de soldador y la boca del yaguareté |
 | Fortalezas por afuera | `<sigla>_fortaleza`, las diez |
 | Bestias | `EFE_gliptodonte`, `ASC_centinela_3`, `FCU_ala_de_obsidiana`, `HSN_leviatan`, `NAS_hijos_del_condor`, `SHD_dragon_del_canal`, `APF_kiboko`, `NRE_onagro`, `ZJP_mecha_3` |
 | Brigada del Martillo | modelada de cero sobre las brigadas obreras (`zal_martillo.py`) |
