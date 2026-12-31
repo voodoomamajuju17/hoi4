@@ -22,13 +22,16 @@ export const SOCORRO = .5;
 
 /* arma -> blindaje, en % */
 export const CONTRA = {
-  //            inf  lig  pes  aire edif def
-  bala:       { inf: 100, lig: 50, pes: 12, aire: 15, edif: 20, def: 15 },
-  perforante: { inf: 30, lig: 100, pes: 100, aire: 0, edif: 35, def: 35 },
-  cohete:     { inf: 15, lig: 80, pes: 125, aire: 100, edif: 25, def: 35 },
-  explosivo:  { inf: 80, lig: 60, pes: 60, aire: 0, edif: 110, def: 110 },
-  demoledor:  { inf: 40, lig: 100, pes: 100, aire: 0, edif: 130, def: 130 },      // la bestia: la que voltea bases
-  antiaereo:  { inf: 10, lig: 10, pes: 4, aire: 100, edif: 3, def: 3 },
+  //            inf  lig  pes  aire edif def · casco: lo grande que flota (el Crucero)
+  bala:       { inf: 100, lig: 50, pes: 12, aire: 15, edif: 20, def: 15, casco: 10 },
+  perforante: { inf: 30, lig: 100, pes: 100, aire: 0, edif: 35, def: 35, casco: 90 },
+  cohete:     { inf: 15, lig: 80, pes: 125, aire: 100, edif: 25, def: 35, casco: 100 },
+  explosivo:  { inf: 80, lig: 60, pes: 60, aire: 0, edif: 110, def: 110, casco: 130 },
+  demoledor:  { inf: 40, lig: 100, pes: 100, aire: 0, edif: 130, def: 130, casco: 110 },      // la bestia: la que voltea bases
+  antiaereo:  { inf: 10, lig: 10, pes: 4, aire: 100, edif: 3, def: 3, casco: 8 },
+  cubierta:   { inf: 40, lig: 30, pes: 10, aire: 100, edif: 5, def: 5, casco: 8 },         // la de la Escolta: antiaérea que también barre la playa. Es la fila con la que se midió el plan del agua; la de arriba bajó después, para la torre y el Antiaéreo
+  naval:      { inf: 80, lig: 60, pes: 60, aire: 0, edif: 110, def: 110, casco: 130 },     // la del Crucero: la de la Artillería, desde el agua
+  torpedo:    { inf: 55, lig: 55, pes: 100, aire: 0, edif: 40, def: 0, casco: 140 },       // sólo a lo que está en el agua y al Astillero (`alMar`, en datos.js): lo de `inf` y `pes` es para el que va a flote
 };
 /* de: edificio del que sale · t: segundos · pob: lugar que ocupa · et: etapa desde la que se puede */
 export const UNI = {
@@ -48,6 +51,10 @@ export const UNI = {
   /* los del mar (plan/AGUA.md, parte 2). `et: 9`: en un mapa seco no existen; `mar`: la etapa desde la que salen donde hay agua · `tope`: cuántos se pueden tener */
   pesq: { n: 'Pesquero', de: 'astillero', $: { h: 80 }, t: 25, pob: 0, et: 9, mar: 1, tope: 4, hp: 260, bl: 'lig', arma: null, v: 7 },
 };
+/* la flota, igual para las diez (plan/AGUA.md, parte 2) */
+UNI.esc = { n: 'Escolta', de: 'astillero', $: { c: 70, h: 190 }, t: 32, pob: 2, et: 9, mar: 2, hp: 520, bl: 'lig', arma: 'cubierta', dmg: 28, cd: .5, ran: 32, v: 9, aire: 1 };
+UNI.sub = { n: 'Submarino', de: 'astillero', $: { c: 60, h: 160, l: 80 }, t: 36, pob: 2, et: 9, mar: 3, hp: 360, bl: 'lig', arma: 'torpedo', dmg: 170, cd: 5, ran: 34, v: 6 };
+UNI.cru = { n: 'Crucero', de: 'astillero', $: { c: 90, h: 300, l: 150 }, t: 50, pob: 3, et: 9, mar: 3, hp: 1100, bl: 'casco', arma: 'naval', dmg: 120, cd: 4.5, ran: 52, min: 16, area: 4, v: 5 };
 /* el Antitanque que se volvió antiaéreo (orden `mejorar`): no sale de ningún edificio, así que `$` y `t` son lo que cuesta y tarda el cambio, y `val` lo que vale entero */
 UNI.aer = { n: 'Antiaéreo', de: null, $: { c: 20, h: 30 }, val: 150, t: 6, pob: 1, et: 2, hp: 165, bl: 'inf', arma: 'antiaereo', dmg: 40, cd: 1.5, ran: 46, v: 4.2, aire: 1 };
 export const OBRA = { ayuda: .5 };              // lo que suma a una obra cada obrero después del primero
@@ -116,7 +123,12 @@ export const CURA = { cerca: 48, ritmo: .015, calma: 7 };    // al lado de un Ce
  * atraca: hasta cuántos metros de su pared puede estar el agua donde anda un barco para que un pueblo propio sirva de muelle. Medido en El Estrecho, cinco semillas: el faro la tiene a entre 22,9 y 25,5 m
  *   y Las ruinas a 37,5; con 30 el faro es muelle y Las ruinas no. El Astillero la tiene siempre a menos, por su regla de orilla
  */
-export const MAR = { lento: 4, sube: 2, mitad: .5, cruce: 4, carga: 20, ritmo: .53, lug: 4, mano: 4, arregla: .015, cerca: 40, orilla: 2, frente: 3, atraca: 30 };
+export const MAR = { lento: 4, sube: 2, mitad: .5, cruce: 4, carga: 20, ritmo: .45, lug: 4, mano: 4, arregla: .015, cerca: 40, orilla: 2, frente: 3, atraca: 30 };
+/**
+ * Los que se esconden (escondite.js). ven: a cuántos metros los descubre cada tipo del otro, si está terminado · todos: a cuántos cualquiera, unidad o edificio · tira: la suerte de quedar a la vista cada vez que ataca, aunque no haya nadie cerca · queda: segundos a la vista después de eso
+ * El que se agregue acá queda escondido en todo el juego: no se dibuja, no sale en el radar y no se elige ni se apunta mientras el otro no lo vea. Vale para unidades y para edificios.
+ */
+export const ESCONDE = { sub: { ven: { esc: 38, nav: 38, astillero: 38 }, todos: 12, tira: .3, queda: 6 } };
 export const SUPER = { carga: 330, dmg: 2500, area: 28 };
 export const RELOJ_CAPITAL = 840;               // en una capital la superarma ya está puesta: tira a los 14:00
 /** Batallón: lo que aparece por cada unidad del mapa. */
@@ -151,7 +163,7 @@ export const GALON = { dano: [1, 1.2, 1.4], aguante: [1, 1.15, 1.3], uno: 2, dos
 export const REPARAR = { cuesta: .15, ritmo: .01, calma: 8, centro: { ritmo: .4, calma: 20 } };      // lo que cuesta reparar entero, vida por segundo por obrero, segundos sin que le peguen para empezar · centro: el Centro va a esa parte del ritmo y espera más: si no, al que lo golpea y se va lo recibe entero en minuto y medio
 
 /** Para probar variantes sin tocar el archivo: AJ='{"CONVOY.cada":90}' por entorno. */
-const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, COBIJO, BARRICADA, OCUPA, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR, MAR };
+const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, COBIJO, BARRICADA, OCUPA, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR, MAR, ESCONDE };
 for (const [k, v] of Object.entries(globalThis.AJ ?? {})) { if (k === 'POB' || k === 'HERR') continue; const p = k.split('.'); let o = TODO; while (p.length > 1) o = o[p.shift()]; if (o === TODO || !(p[0] in o)) throw new Error('no existe ' + k); o[p[0]] = v; }
 /** Lo que vale cada cosa: la suma de lo que cuesta. */
 export const vale = (d) => (d.c ?? 0) + (d.h ?? 0) + (d.l ?? 0);

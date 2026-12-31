@@ -62,10 +62,11 @@ export function arma(P, fac, dejo, hitos = null) {
   ${fila('Perdido', (e) => `<b>${num(suma(e.perdidas, esU))}</b> ${suma(e.perdidas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.perdidas, esE)}</b> ${suma(e.perdidas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.perdidas, (k) => esU(k))}`)}
   ${fila('Rompió', (e) => `Tropa y edificios por <b>${num(e.roto ?? 0)}</b>`)}${delMar(P, fila)}${propias && `\n  ${propias}`}</tbody></table>`;
 }
-/** Donde hay mar, un renglón más: los pesqueros que sacó cada uno y los que le hundieron. Lo pescado ya está en «Juntado», y acá se dice aparte (`eco.pescado`, por recurso: lo lleva nucleo/agua/pesca.js). En un mapa seco, nada. */
+const ARMADOS = Object.keys(UNI).filter((k) => UNI[k].mar && UNI[k].arma);
+/** Donde hay mar, un renglón más: los pesqueros que sacó cada uno y los que le hundieron, y los barcos de guerra. Lo pescado ya está en «Juntado», y acá se dice aparte (`eco.pescado`, por recurso: lo lleva nucleo/agua/pesca.js). En un mapa seco, nada. */
 function delMar(P, fila) {
-  if (!P.mares?.length || ![0, 1].some((b) => P.eco[b].hechas?.pesq || P.eco[b].pescado)) return ''; const n = POR.pesq.n.toLowerCase(), pl = POR.pesq.pl.toLowerCase();
-  return `\n  ${fila('En el mar', (e) => { const h = e.hechas?.pesq ?? 0, p = e.perdidas?.pesq ?? 0, q = e.pescado ? suma(e.pescado) : 0; return h || q ? `${q ? `Pescó <b>${num(q)}</b> con ` : ''}<b>${h}</b> ${h === 1 ? n : pl}${p ? `<small>${p === 1 ? 'le hundieron uno' : `le hundieron ${p}`}</small>` : ''}` : 'No salió a pescar'; })}`;
+  if (!P.mares?.length || ![0, 1].some((b) => P.eco[b].hechas?.pesq || P.eco[b].pescado || ARMADOS.some((k) => P.eco[b].hechas?.[k]))) return ''; const n = POR.pesq.n.toLowerCase(), pl = POR.pesq.pl.toLowerCase();
+  return `\n  ${fila('En el mar', (e) => { const h = e.hechas?.pesq ?? 0, p = e.perdidas?.pesq ?? 0, q = e.pescado ? suma(e.pescado) : 0, g = ARMADOS.reduce((s, k) => s + (e.hechas?.[k] ?? 0), 0), pg = ARMADOS.reduce((s, k) => s + (e.perdidas?.[k] ?? 0), 0), arm = g ? `<b>${g}</b> ${g === 1 ? 'barco' : 'barcos'} de guerra${pg ? `<small>${pg === 1 ? 'perdió uno' : `perdió ${pg}`}</small>` : ''}` : ''; return h || q ? `${q ? `Pescó <b>${num(q)}</b> con ` : ''}<b>${h}</b> ${h === 1 ? n : pl}${p ? `<small>${p === 1 ? 'le hundieron uno' : `le hundieron ${p}`}</small>` : ''}${arm && ` y ${arm}`}` : arm || 'No salió a pescar'; })}`;
 }
 /** Al pasar por cualquiera de los tres se marca el mismo momento en todos, y un solo cartel dice los dos valores. */
 export function atiende(caja, P, fac) {

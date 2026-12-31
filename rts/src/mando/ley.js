@@ -2,7 +2,7 @@
  * Lo que declara cada facción en su `propio` (qué es cada campo, en src/facciones/index.js), leído para la pantalla, y qué botones le tocan según su ley.
  * Sin `P.conLey` contesta lo de siempre: ni un verbo, y los mismos botones. No importa el DOM: las pruebas de node lo usan igual.
  */
-import { TIPOS, T, F, UNI, EDI, MEJORAS, PUEBLO } from '../nucleo/datos.js';
+import { TIPOS, T, F, UNI, EDI, MEJORAS, PUEBLO, BARCO } from '../nucleo/datos.js';
 import { MOTIVOS, CIRCULO, CIRCULO_DE } from '../nucleo/propio/reglas.js';
 import { FACCIONES } from '../facciones/index.js';
 import { SACA, OBRAS, OBRAS_MAR, deQue, teclaDe, esMejora, abre, cosaDe, num } from './fichas.js';
@@ -20,7 +20,7 @@ export function verbos(P, b) {
   const p = suyo(P, b), H = P.ley?.[b]?.hace ?? NADA;
   return [p.verbo, ...(p.otros ?? []).slice(0, LETRAS.length - 1)].map((V, n) => V && Object.hasOwn(H, V.v) && { ...V, q: `propio${n || ''}`, tecla: n ? V.tecla ?? LETRAS[n] : LETRAS[0], circulo: H[V.v].circulo ? CIRCULO : V.circulo ? CIRCULO_DE[V.circulo] ?? CIRCULO : 0 }).filter(Boolean);
 }
-const QUIEN = { obreros: (P, i) => P.tipo[i] === T.obr, tropa: (P, i) => !F.edif[P.tipo[i]] && F.arma[P.tipo[i]], todos: (P, i) => !F.edif[P.tipo[i]] };
+const QUIEN = { obreros: (P, i) => P.tipo[i] === T.obr, tropa: (P, i) => !F.edif[P.tipo[i]] && F.arma[P.tipo[i]] && F.red[P.tipo[i]] !== BARCO, todos: (P, i) => !F.edif[P.tipo[i]] && F.red[P.tipo[i]] !== BARCO };   // lo de tierra no sube al barco
 /**
  * ¿Ese edificio está en otra tierra que la grande, que es de donde sale todo? false: se llega a pie · true: hay que cruzar el agua y ese bando todavía no sabe (le falta el Astillero) · 'cruza': ya sabe.
  * No es `enIsla`, del núcleo, que contesta por el dueño del edificio: de un pueblo vacío o ajeno acá importa si llega el que pregunta. La cuenta de las celdas es la de `toca`, en nucleo/agua/orilla.js.
@@ -58,7 +58,7 @@ export function sacaDe(P, b, e) {
 export function obrasDe(P, b) { if (!P.conLey || !P.ley[b]) return P.mapa?.agua ? OBRAS_MAR : OBRAS; const L = P.ley[b]; return LEVANTA.filter((k) => { const c = L.cosa(P, b, k); return !!c && !c.verbo; }); }
 /** Lo que se abre al llegar a una etapa, según la ley de ese bando: lo que no tiene no se nombra, y lo que le llega antes o después va en la suya. */
 export function abreEn(P, b, et) {
-  if (!P.conLey || !P.ley[b]) return abre(et); const L = P.ley[b], fac = P.bandos[b]?.fac, v = [...LEVANTA, ...Object.keys(UNI)].filter((k) => { const c = L.cosa(P, b, k); return c && !c.verbo && c.et === et; }).map((k) => cosaDe(fac, k)?.n ?? (EDI[k] ?? UNI[k]).n);
+  if (!P.conLey || !P.ley[b]) return abre(et, !!P.mapa?.agua); const L = P.ley[b], fac = P.bandos[b]?.fac, v = [...LEVANTA, ...Object.keys(UNI)].filter((k) => { const c = L.cosa(P, b, k); return c && !c.verbo && c.et === et; }).map((k) => cosaDe(fac, k)?.n ?? (EDI[k] ?? UNI[k]).n);
   for (const k in MEJORAS) if (L.cosa(P, b, k)) MEJORAS[k].et.forEach((e, i) => { if (e === et) v.push((cosaDe(fac, k)?.n ?? MEJORAS[k].n) + (MEJORAS[k].et.length > 1 ? ' ' + (i + 1) : '')); }); return v;
 }
 /** La letra de un botón: la que diga la facción o, si no dice, la de siempre. */

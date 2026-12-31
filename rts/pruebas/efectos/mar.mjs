@@ -1,7 +1,7 @@
 /**
  * node pruebas/efectos/mar.mjs — lo del agua ya convertido (public/campo/mar.json, de tools/edificios/mar.mjs), sin navegador: que estén todas las piezas que la vista pide por nombre,
  * que el Astillero tenga su cañón y un remate por facción pintado con pinturas que esa facción tiene, que nada se pase de triángulos ni de peso, y que todo barco del núcleo tenga con qué dibujarse.
- * Los topes son los de tools/edificios/convertir.mjs (MAR): 4000 triángulos el Astillero, 900 cada pieza, 160 KB todo.
+ * Los topes son los de tools/edificios/convertir.mjs (MAR): 4000 triángulos el Astillero, 900 cada pieza y 1500 cada casco, 160 KB todo.
  */
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -29,4 +29,8 @@ for (const f of LISTA) { const q = m['astillero_' + f], suyas = abre(`edificios/
 // todo barco del núcleo tiene casco: el que no, no se vería. Los nombres salen del mismo archivo que los dibuja
 const fuente = readFileSync(fileURLToPath(new URL('../../src/vista/barcos.js', import.meta.url)), 'utf8'), CASCO = Function('return ' + fuente.match(/const CASCO = (\{[^}]*\})/)[1])();
 for (const [t, k] of TIPOS.entries()) if (F.red[t] === BARCO) mira(`el barco ${k} tiene casco`, !!m[CASCO[k]], CASCO[k] ?? 'sin anotar en CASCO');
+// la flota: de lejos se tienen que distinguir, así que el largo va en orden y cada casco entra en su tope; y lo suelto que piden barcos.js y efectos.js está
+{ const L = (k) => { const q = m[k]; return q ? Math.max(q.caja[1][0] - q.caja[0][0], q.caja[1][2] - q.caja[0][2]) : 0; }, l = ['pesquero', 'submarino', 'escolta', 'crucero'].map(L); mira('el Pesquero es el más chico y el Crucero, por lejos, el más grande', l[0] > 0 && l[0] < l[1] && l[0] < l[2] && l[3] > 1.25 * Math.max(l[1], l[2]), l.map((v) => v.toFixed(1)).join(', ')); }
+const CASCOS = Object.values(CASCO);
+for (const k of [...new Set([...fuente.matchAll(/'((?:escolta|submarino|crucero|periscopio|torpedo)[a-z_]*)'/g)].map((q) => q[1]))]) mira(`la pieza ${k}, que pide barcos.js`, !!m[k] && m[k].i / 3 <= (CASCOS.includes(k) ? 1500 : 900), m[k] ? `${m[k].i / 3} triángulos` : 'falta');
 console.log(mal ? `\n${mal} de ${n} MAL` : `\n${n} bien`); process.exit(mal ? 1 : 0);

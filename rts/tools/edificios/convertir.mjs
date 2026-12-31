@@ -30,8 +30,8 @@ const arg = process.argv.slice(2), op = (n) => { const i = arg.indexOf('--' + n)
 const JUEGOS = { comun: [COMUN, pComun] }, RETOCA = {}, REMATES = {}; for (const f of LISTA) { const { PINTURAS, PLANOS, PROPIOS, REMATE } = await import(`./${f.toLowerCase()}.mjs`); JUEGOS[f] = [PINTURAS, PLANOS, PROPIOS ?? {}]; if (REMATE) REMATES[f] = remate(REMATE); RETOCA[f] = (await import(`../modelos/facciones/${f.toLowerCase()}.mjs`)).RETOCA; }
 JUEGOS.mar = [COMUN, pMar];
 const pide = arg.filter((a) => JUEGOS[a]);
-/** Lo del agua: el Astillero entra en lo que un edificio común; el resto son piezas sueltas. Y todo junto, en KB: es peso de cualquier partida con agua. */
-const MAR = { astillero: 4000, pieza: 900, kb: 160 };
+/** Lo del agua: el Astillero entra en lo que un edificio común; los barcos de guerra, en lo suyo; el resto son piezas sueltas. Y todo junto, en KB: es peso de cualquier partida con agua. */
+const MAR = { astillero: 4000, crucero: 2200, escolta: 1500, submarino: 900, pieza: 900, kb: 160 };
 
 /** Lugar de cada pintura: primero las comunes, después las de la facción y al final las armas que use. La vista corre el número al juntar los juegos. */
 const NC = Object.keys(COMUN).length;
@@ -66,7 +66,7 @@ let total = 0; for (const j of pide.length ? pide : Object.keys(JUEGOS)) {
       const id = Array.from(A.H, (h, i) => { p.hueso = h ? base + h - 1 : 0; const q = [0, 1, 2].map((c) => A.P[i * 3 + c] * e), n = p.v([x + q[0], y + q[1], z + q[2]], [A.U[i * 2], A.U[i * 2 + 1]]); p.N.splice(n * 3, 3, ...A.N.slice(i * 3, i * 3 + 3)); return n; }); p.hueso = 0;
       for (let t3 = 0; t3 < A.I.length; t3 += 3) p.t(id[A.I[t3]], id[A.I[t3 + 1]], id[A.I[t3 + 2]], -1); p.boca((A.boca[0] - A.eje[0]) * e, y + A.boca[1] * e, (A.boca[2] - A.eje[2]) * e); } });
     // las bocas van desde el eje de la torreta, salvo el alto
-    const M = p.arma(); if (retro) M.retro = retro; if (de) M.de = de; donde[k] = M; const n = M.I.length / 3, mal = j === 'comun' ? (n > 4000 ? ['se pasa de 4000 triángulos'] : []) : esMar ? (n > (k === 'astillero' ? MAR.astillero : MAR.pieza) ? ['se pasa de ' + (k === 'astillero' ? MAR.astillero : MAR.pieza) + ' triángulos'] : []) : quejas(k, { tris: n, alto: M.hi[1], lo: M.lo, hi: M.hi, clases: M.partes.map((q) => MUEVE[q.k]), bocas: M.bocas.length }), cabe = Math.max(-M.lo[0], M.hi[0], -M.lo[2], M.hi[2]);
+    const M = p.arma(); if (retro) M.retro = retro; if (de) M.de = de; donde[k] = M; const n = M.I.length / 3, mal = j === 'comun' ? (n > 4000 ? ['se pasa de 4000 triángulos'] : []) : esMar ? (n > (MAR[k] ?? MAR.pieza) ? ['se pasa de ' + (MAR[k] ?? MAR.pieza) + ' triángulos'] : []) : quejas(k, { tris: n, alto: M.hi[1], lo: M.lo, hi: M.hi, clases: M.partes.map((q) => MUEVE[q.k]), bocas: M.bocas.length }), cabe = Math.max(-M.lo[0], M.hi[0], -M.lo[2], M.hi[2]);
     console.log(`${j}${donde === suyos ? '_p' : ''}_${k}: ${n} triángulos (${M.grueso / 3} sin lo fino), ${M.P.length / 3} v, alto ${M.hi[1].toFixed(1)}, medio lado ${cabe.toFixed(1)}, ${M.partes.length - 1} partes${mal.length ? '  << MAL: ' + mal.join('; ') : ''}`); if (mal.length) process.exitCode = 1;
   }
   if (!graba) continue; const nc = j === 'comun' || esMar ? NC : na + Object.keys(armas).length - NC, g = guardar(esMar && !op('en') ? '../campo/mar' : j, modelos, nc), gp = Object.keys(suyos).length ? guardar(j + '_p', suyos, nc) : 0; let h = [0, 0]; if (!arg.includes('--sin-pinturas') && !esMar) h = hoja(j, [...Object.values(pinturas).map((z) => pinta(z)), ...Object.values(armas)]);

@@ -5,7 +5,7 @@
  *   caidos, los nombres de los Templos que ya se perdieron, un bit por cada uno · usada y ciegos, lo gastado y los encandilados, y rotos, los Templos que perdió: para la hoja del final · sube, cuándo avisó por última vez que le tiran al de la loma }. `P.marca[e]` de un Templo es su nombre, de 1 a 5; 0, todavía no lo tiene.
  * Prendida gasta y apagada junta: no hay otro reloj. Dónde está el redondel y cuánta luz queda lo ven los dos.
  */
-import { F, T, CELDA } from '../datos.js';
+import { F, T, CELDA, BARCO } from '../datos.js';
 import { COMUN, congela } from './comun.js';
 import { enTregua, TREGUA } from './reglas.js';
 import * as Cuentas from '../cuentas.js';
@@ -79,7 +79,7 @@ const vale = (P, i) => (F.edif[P.tipo[i]] ? F.peso[P.tipo[i]] : (F.precio[P.tipo
 /** ¿Tiró o le tiraron recién? El que todavía no entró en la pelea vale menos de la mitad: callarlo no le saca nada. */
 const pelea = (P, i) => P.t - Math.max(P.tiroT[i], P.golpeT[i]) < RECIEN || P.mudo[i] === 1, callados = (P, L) => { let v = 0; for (const i of L) v += vale(P, i) * (pelea(P, i) ? 1 : 0.4); return v; };
 /** Los del otro que pueden quedar abajo de la luz: tropa y defensas. */
-const suyos = (P, o) => { const C = []; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (F.arma[P.tipo[i]] && !P.fuera[i]) C.push(i); } for (const e of P.edis[o]) if (F.def[P.tipo[e]] && P.tipo[e] !== T.pueblo && P.obra[e] >= 1) C.push(e); return C; };
+const suyos = (P, o) => { const C = []; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (F.arma[P.tipo[i]] && F.red[P.tipo[i]] !== BARCO && !P.fuera[i]) C.push(i); } for (const e of P.edis[o]) if (F.def[P.tipo[e]] && P.tipo[e] !== T.pueblo && P.obra[e] >= 1) C.push(e); return C; };
 /** Dónde agarra a más de los que se están tirando: `{ x, z, v }`, o null. `cerca`: sólo a menos de un redondel de ese punto. */
 function mejorBlanco(E, L, cerca = null) {
   const P = E.P, b = E.bando; let m = null; for (const i of suyos(P, 1 - b)) { const x = P.x[i], z = P.z[i]; if (!pelea(P, i) || (cerca && d2(x, z, cerca.x, cerca.z) >= R2) || falta(L, x, z) > 0 || !seVe(P, b, i) || !P.armado(b, x, z, PELEA)) continue; const v = callados(P, aLaVista(P, b, x, z)); if (!m || v > m.v) m = { x, z, v }; } return m;

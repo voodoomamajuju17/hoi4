@@ -2,10 +2,10 @@
  * Cómo se mueven. Por unidad y por paso: `decide` (a dónde y a qué velocidad), `rumbea` (el próximo punto del camino),
  * `esquiva` (mirar adelante y abrirse antes de chocar), `anda` (girar y avanzar) y al final `separa` (empujón suave entre cuerpos y contra lo cerrado).
  */
-import { F } from './datos.js';
+import { F, BARCO } from './datos.js';
 import { LEJOS } from './nav.js';
 import { alBorde } from './edificios.js';
-import { otraTierra } from './agua/orilla.js';
+import { otraTierra, desdeElAgua } from './agua/orilla.js';
 import { alcanza, espera, arrimado } from './cobijo.js';
 import { enAgua, orillaDe } from './agua/cruce.js';
 import * as Cuentas from './cuentas.js';
@@ -40,7 +40,7 @@ export function decide(P, i) {
     const va = q === NADA && F.inf[t] && !F.edif[P.tipo[e]] && P.abx[i] === P.abx[i];   // va a un puesto cubierto: no se queda a mitad de camino
     if (va && P.marcha[i] === SIGUE && d <= R && Cuentas.cuad(P.x[i] - P.abx[i]) + Cuentas.cuad(P.z[i] - P.abz[i]) > 1) return meta(P, i, SIGUE, P.abx[i], P.abz[i], 0.3, V);
     if (d <= cerca) { if (d < F.min[t] * 0.9 && q !== PARAR) return meta(P, i, SIGUE, 2 * P.x[i] - P.x[e], 2 * P.z[i] - P.z[e], 0, V); return P.cede[i] > 0 && F.clase[t] === 0 ? corre(P, i, V) : quieta(P, i); }
-    const o = P.mapa.agua && !(q === ATACAR && P.cruza[P.bando[i]] && !enAgua(P, e)) ? otraTierra(P, i, e) : null;   // está del otro lado del agua, o en el agua. Con el permiso cruza el que tiene la orden de atacarlo; el que persigue no se mete solo, y a un barco nadie lo sigue
+    const o = F.red[t] === BARCO ? desdeElAgua(P, i, e) : P.mapa.agua && !(q === ATACAR && P.cruza[P.bando[i]] && !enAgua(P, e)) ? otraTierra(P, i, e) : null;   // está del otro lado del agua, o en el agua. Con el permiso cruza el que tiene la orden de atacarlo; el que persigue no se mete solo, y a un barco nadie lo sigue
     if (o) { const no = alPie(P, i, o, R, V); if (no === undefined) return; if (no && q === AVANZAR) return viaja(P, i, q, V); }
     else if (q === ATACAR || q === AVANZAR) return persigue(P, i, e, R, V);
     if (q === NADA && F.inf[t] && !o && !F.edif[P.tipo[e]]) { if (espera(P, i, e)) return quieta(P, i); if (arrimado(P, i, e, R)) return meta(P, i, SIGUE, P.abx[i], P.abz[i], 0.3, V); }

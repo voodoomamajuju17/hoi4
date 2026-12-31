@@ -213,7 +213,8 @@ export class Pedazos extends Capa {
 }
 
 /* ---------- suelo: quemaduras, huellas, resplandores, aros de polvo, ondas de luz y estelas, apoyados en el relieve por las cuatro puntas ---------- */
-/** La estela es un tramo de la V que deja lo que va por el agua: nace del ancho del casco (un cuarto de `ma`) y se abre con los segundos; la punta de atrás es más vieja que la de adelante en `corrida` vidas, para que empalme con el tramo anterior. */
+/** La estela es un tramo de la V que deja lo que va por el agua: nace del ancho del casco (un cuarto de `ma`) y se abre con los segundos; la punta de atrás es más vieja que la de adelante en `corrida` vidas, para que empalme con el tramo anterior. Cada tramo se pisa medio largo con el de al lado (`PISA`) y se apaga en las puntas, así en una curva no se le ven los cortes. */
+export const PISA = 1.5;
 export const MARCA = { quemadura: 0, oruga: 1, rueda: 2, luz: 3, aro: 4, onda: 5, estela: 6 };
 export class Suelo extends Capa {
   constructor(escena, U, marcas, huellas, alto) {
@@ -241,7 +242,7 @@ export class Suelo extends Capa {
         else if (vK.y > 5.5) {                               // estela: la espuma de los dos bordes de la V, rota por el ruido, y el agua revuelta del medio, que se va enseguida
           vec4 n3 = texture2D(uRuido, vW * .47); float u = abs(vQ.x), w = u * vK.z, f = 1. - k;
           vec4 n4 = texture2D(uRuido, vW * .8 + n3.rg * .2); float roto = smoothstep(.3, .7, n4.r * .6 + n3.b * .55), fuera = smoothstep(1., .72, u + (n4.g - .5) * .22);   // la espuma, en copos; el borde, comido por el ruido para que no se vea la costura de un tramo con otro
-          a = (smoothstep(.5, .86, u + (n3.g - .5) * .3) * f * sqrt(f) * (.2 + 1.2 * roto) + f * f * .34 * roto * (.3 + n2.r) + smoothstep(1.1, .2, w + (n3.g - .5) * .6) * smoothstep(.32, 0., k) * (.25 + .8 * roto)) * fuera; c *= uCieloC + uSolC * .7; }
+          a = (smoothstep(.5, .86, u + (n3.g - .5) * .3) * f * sqrt(f) * (.2 + 1.2 * roto) + f * f * .34 * roto * (.3 + n2.r) + smoothstep(1.1, .2, w + (n3.g - .5) * .6) * smoothstep(.32, 0., k) * (.25 + .8 * roto)) * fuera * clamp((1. - abs(vQ.y)) * ${PISA.toFixed(1)}, 0., 1.); c *= uCieloC + uSolC * .7; }
         else if (vK.y > 4.5) { float r = length(vQ); a = (smoothstep(.72, .97, r) * .55 + smoothstep(.9, .965, r)) * smoothstep(1., .985, r) * pow(1. - k, 1.4); tapa = .25; }
         else { float r = length(vQ); a = smoothstep(.45, .85, r + (n.g - .5) * .3) * smoothstep(1., .82, r + (n2.g - .5) * .2) * (1. - k) * (1. - k) * (.5 + n2.r); c *= uCieloC + uSolC * .7; }
         a *= vCol.a; if (a < .004) discard;

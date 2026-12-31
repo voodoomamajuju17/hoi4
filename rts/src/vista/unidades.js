@@ -354,11 +354,12 @@ export class Unidades {
   /** Altura de los pies (o de la panza, si vuela), en el mundo. */
   altura(i) { if (FT.edif[this.P.tipo[i]]) return this.mapa.alto(this.P.x[i], this.P.z[i]); return this.esta[i] ? this.y[i] : this.mapa.alto(this.P.x[i], this.P.z[i]) + (TIPOS[this.P.tipo[i]] === 'nav' ? VUELO : 0); }
   /** Alto de lo que se dibuja, en metros: para poner la barra de vida encima. */
-  alto(i) { if (FT.edif[this.P.tipo[i]]) return this.edificios?.alto?.(i) ?? 5; const l = this.lote[i] ?? this._lote(i); return l ? l.m.caja[1][1] * l.esc : this.gris?.alto(i) ?? 2; }
+  alto(i) { if (FT.edif[this.P.tipo[i]]) return this.edificios?.alto?.(i) ?? 5; const l = this.lote[i] ?? this._lote(i); return l ? l.m.caja[1][1] * l.esc : this.barcos?.pinta(this.P.tipo[i]) ? this.barcos.alto(i) : this.gris?.alto(i) ?? 2; }
 
   /** Punta del arma, en el mundo. Vale también para el que acaba de caer. */
   boca(i, v) {
     const P = this.P; if (FT.edif[P.tipo[i]]) return this.edificios?.boca?.(i, v) ?? v.set(P.x[i], this.mapa.alto(P.x[i], P.z[i]) + this.alto(i) * 0.8, P.z[i]);
+    if (this.barcos?.pinta(P.tipo[i])) return this.barcos.boca(i, v);
     if (!this.esta[i]) { const l = this._lote(i); if (!l) return this.gris?.boca(i, v) ?? v.set(P.x[i], this.mapa.alto(P.x[i], P.z[i]) + 1.8, P.z[i]); if (P.vivo[i]) this._nace(i, l); }
     const l = this.lote[i] ?? this._lote(i), m = l.m; let x, y, z; if (l.inf && !m.boca) return v.set(this.x[i], this.y[i] + 1.8, this.z[i]);
     if (l.inf) {

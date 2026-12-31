@@ -8,9 +8,11 @@
  * `camara.actualiza` va antes que `fx.actualiza`: el recorte de lo que no se ve usa la cámara ya puesta.
  */
 import * as THREE from 'three';
-import { TIPOS, F, PROYECTIL } from '../nucleo/datos.js';
+import { TIPOS, F, PROYECTIL, BARCO } from '../nucleo/datos.js';
+import { seLoVe } from '../nucleo/escondite.js';
+import { ASOMA } from './barcos.js';
 import { atlas, ruido, cifras, C } from './fx/texturas.js';
-import { Humo, Fuego, Trazas, Estelas, Pedazos, Suelo, Numeros, MARCA } from './fx/capas.js';
+import { Humo, Fuego, Trazas, Estelas, Pedazos, Suelo, Numeros, MARCA, PISA } from './fx/capas.js';
 import { deQuien } from './fx/bandos.js';
 import { AMARILLO, az, BLANCA, BRASA, brilla, CHAPA, CHISPA, CLARO, HOLLIN, HUELLA, LLAMA, NARANJA, NEGRO, POLVAREDA, POLVO, POLVO2, QUEMADO, R, TIERRA } from './fx/paleta.js';
 import { BASE } from './fx/base.js';
@@ -34,20 +36,21 @@ const CUERPO = {
 };
 CUERPO.aer = { alto: 1.2, boca: 2.2 }; /** Los barcos: no dejan huella ni polvo sino estela, y al romperse se van a pique (el casco que se hunde lo dibuja barcos.js). A ojo, por el cuerpo que tienen en el núcleo. */
 CUERPO.pesq = { veh: 1, barco: 1, ma: 1.25, ml: 3.2, alto: 1.3, boca: 1.6, tam: 0.7 };
+CUERPO.esc = { veh: 1, barco: 1, ma: 1.5, ml: 5, alto: 2, boca: 2.4, tam: 0.95 }; CUERPO.sub = { veh: 1, barco: 1, ma: 1.2, ml: 4.4, alto: 0.7, boca: 0.3, tam: 0.85 }; CUERPO.cru = { veh: 1, barco: 1, ma: 2.4, ml: 7.2, alto: 2.6, boca: 3.2, tam: 1.6 };
 const ESPUMA = lineal(0xdfe8e6), ROCIO = lineal(0xb4c6c6);
 /** La estela, a ojo mirando capturas: cada cuántos metros se deja un tramo, cuántos segundos dura, hasta cuántos anchos del que la deja se abre, y a qué velocidad (m/s) llega a ser la entera: el que maniobra despacio casi no deja. */
 const ESTELA = { barco: { paso: 2, dura: 4.5, abre: 3.2, alfa: 0.6, v: 5 }, flota: { paso: 1, dura: 5.5, abre: 2.2, alfa: 0.5, v: 1 } };
 CUERPO.age = CUERPO.car = CUERPO.exp; CUERPO.bar = CUERPO.arp = CUERPO.tan;   // los de una sola facción, prestado hasta que tengan lo suyo
 /** Un edificio que tira y nadie sabe de dónde: un poco más arriba de la mitad. */
 const MURO = { edif: 1, veh: 1, ml: 1.2, alto: 4, boca: 4.5 };
-const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', aer: 'cohete', anti: 'ametralla', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon', bunker: 'ametralla' }, POR_BALA = { bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
+const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', aer: 'cohete', anti: 'ametralla', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon', bunker: 'ametralla', esc: 'ametralla', sub: 'torpedo', cru: 'obus' }, POR_BALA = { cubierta: 'ametralla', torpedo: 'torpedo', bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', naval: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
 const RESTOS = 48;
 /** Cuánto humo según la calidad. Lo que se pisa en la pantalla es lo que más cuesta en una placa floja: menos copos, apenas más chicos y más tapados. Trazas, fogonazos y bolas de fuego no se tocan: son lo que se juega. */
 const HUMO = { baja: 0.5, media: 0.8, alta: 1 };
 
 export class Efectos {
   constructor(motor, P, unidades, mapa, { edificios = null, bando = 0 } = {}) {
-    this.edificios = edificios; this.bando = bando; this.agenda = []; this.monton = []; this.lejos = 90; this.fuerte = 0;
+    this.edificios = edificios; this.bando = bando; this.ojo = edificios?.yo ?? 0; this.agenda = []; this.monton = []; this.lejos = 90; this.fuerte = 0;
     this.motor = motor; this.P = P; this.unidades = unidades; this.mapa = mapa; this.t = 0; this.carga = 0; this.tiros = 0; this.fino = 1;
     const U = this.U = { uT: { value: 0 }, uPx: { value: 0.001 }, uAspecto: { value: 1 }, uViento: { value: new THREE.Vector3(1.5, 0, 0.7) }, uAtlas: { value: atlas() }, uRuido: { value: ruido() }, uCifras: { value: cifras() }, uPantalla: { value: new THREE.Vector3(1, 1, 1) }, uSol: { value: new THREE.Vector3(0.5, 0.8, 0.3) }, uSolV: { value: new THREE.Vector3(0, 1, 0) }, uSolC: { value: new THREE.Color(0.8, 0.66, 0.5) }, uCieloC: { value: new THREE.Color(0.36, 0.36, 0.37) }, uBruma: { value: new THREE.Vector2(1e6, 2e6) }, uBrumaC: { value: new THREE.Vector3() } };
     const E = motor.escena, alto = (x, z) => mapa.alto(x, z);
@@ -76,6 +79,7 @@ export class Efectos {
     if (e.q === 'tiro') this._tiro(e);
     else if (e.q === 'muere') this._muere(e);
     else if (e.q === 'flota') this._orilla(e);
+    else if (e.q === 'avista') this._asoma(e);
     else this._base(e);
   }
 
@@ -93,6 +97,7 @@ export class Efectos {
     const dx = X1 - x0, dy = y1 - y0, dz = Z1 - z0, D = Math.hypot(dx, dy, dz) || 1, ux = dx / D, uy = dy / D, uz = dz / D, col = this._color(this.P?.bando?.[e.de] ?? 0);
     // el golpe se ve cuando entra el daño: el núcleo cuenta el vuelo de centro a centro
     const T = e.vuela > 0 ? Math.max(0.03, e.vuela) : Math.max(0.03, Math.hypot(e.x1 - e.x0, e.z1 - e.z0) / (PROYECTIL[e.arma]?.v ?? 200));
+    if (arma === 'torpedo') return this._torpedo(e, X1, Z1, blanco, T, ve0, ve1);
     this[arma](t, x0, y0, z0, X1, y1, Z1, ux, uy, uz, D, col, blanco, g1, ve0, ve1, T, tipo === 'canon' ? 1.35 : tipo === 'fortin' ? 2.1 : 1);
   }
 
@@ -215,6 +220,22 @@ export class Efectos {
   }
 
   /* ---------- muertes ---------- */
+  /** El torpedo va por el agua (el bicho lo dibuja barcos.js): un resoplido en la proa del que lo tira, un hilo de espuma que se queda un rato marcando por dónde vino, y el chorro cuando pega. Al que no vio quién tiró, sólo se le muestra el final. */
+  _torpedo(e, x1, z1, blanco, T, ve0, ve1) {
+    const t = this.t, q = this.unidades?.barcos?.torpedo?.({ ...e, x1, z1 }, T), x0 = q?.x0 ?? e.x0, z0 = q?.z0 ?? e.z0, ve = q?.ve ?? true, g = this.mapa.agua?.nivel ?? this.mapa.alto(x1, z1), D = Math.hypot(x1 - x0, z1 - z0) || 1, ux = (x1 - x0) / D, uz = (z1 - z0) / D, giro = Math.atan2(ux, uz), paso = 1.6;
+    if (ve && ve0) { this.suelo.pon(0, MARCA.aro, t, x0, z0, 2, 2, R() * 6, 1.3, ESPUMA, 0.7); for (let i = 0; i < 4; i++) this.humo.pon(t, x0 + az(-0.4, 0.4), g + 0.1, z0 + az(-0.4, 0.4), ux * 2 + az(-0.8, 0.8), az(0.6, 1.5), uz * 2 + az(-0.8, 0.8), az(0.4, 0.8), 0.25, az(0.6, 0.9), 3, -2, C.polvo + (R() * 2 | 0), 0, ROCIO, 0.6); }
+    for (let d = ve ? 0 : Math.max(0, D - ASOMA); d < D; d += paso) {
+      const k = t + (d / D) * T, x = x0 + ux * (d + paso / 2), z = z0 + uz * (d + paso / 2); this.suelo.pon(1, MARCA.estela, k, x, z, 0.8, (paso / 2) * PISA, giro, 2.6, ESPUMA, 0.75);
+      if (R() < 0.7 * this.fino && (ve0 || ve1)) this.humo.pon(k, x + az(-0.2, 0.2), g + 0.05, z + az(-0.2, 0.2), az(-0.3, 0.3), az(0.3, 0.7), az(-0.3, 0.3), az(0.4, 0.7), 0.12, az(0.3, 0.5), 3, -1.5, C.polvo + (R() * 2 | 0), 0, ESPUMA, 0.45);   // burbujas
+    }
+    if (!ve1) return; const b = t + T, y = this.mapa.alto(x1, z1); this._golpe(b, x1, y + 0.5, z1, y, blanco?.edif ? blanco : null, 1.35); this._terron(b + 0.03, x1 - ux * 0.8, y, z1 - uz * 0.8, 1.9); this.suelo.pon(0, MARCA.aro, b, x1, z1, 7, 7, R() * 6, 1.8, ESPUMA, 0.7);
+  }
+  /** El que estaba escondido queda a la vista, o se vuelve a hundir: el agua que se abre y se cierra. */
+  _asoma(e) {
+    const P = this.P, i = e.id; if (!P.vivo[i] || F.red[P.tipo[i]] !== BARCO || (!e.si && !seLoVe(P, this.ojo, i))) return; const x = P.x[i], z = P.z[i], g = this.mapa.agua?.nivel ?? 0, t = this.t; if (!this.enCuadro(x, g, z, 0.2)) return; const s = Math.sin(P.giro[i]), c = Math.cos(P.giro[i]);
+    this.suelo.pon(0, MARCA.aro, t, x, z, 5, 5, R() * 6, 1.8, ESPUMA, 0.8); if (e.si) this.suelo.pon(0, MARCA.aro, t + 0.3, x, z, 7, 7, R() * 6, 2.2, ESPUMA, 0.45);
+    for (let n = 0; n < 9; n++) { const l = az(-4, 4), m = az(-0.9, 0.9); this.humo.pon(t + R() * 0.3, x + s * l + c * m, g + 0.1, z + c * l - s * m, az(-0.8, 0.8), az(1, 2.4) * (e.si ? 1 : 0.5), az(-0.8, 0.8), az(0.5, 0.9), 0.25, az(0.7, 1.1), 3, -3, C.polvo + (R() * 2 | 0), 0, ESPUMA, 0.6); }
+  }
   _muere(e) {
     const edif = F.edif[this._indice(e.tipo)]; if (e.seVa || (e.propio && !edif)) { this.hx[e.id] = NaN; return; } if (edif) { this.hx[e.id] = NaN; return this._derrumbe(e); }   // la sacó su dueño: ni explota, ni deja cuerpo, ni se derrumba
     const tipo = TIPOS[e.tipo] ?? e.tipo, cu = CUERPO[tipo] ?? CUERPO.fus, g = this.mapa.alto(e.x, e.z), ve = this.enCuadro(e.x, g + 1, e.z, 0.35); this.hx[e.id] = NaN;
@@ -281,7 +302,7 @@ export class Efectos {
       if (!vivo[i]) { this.hx[i] = NaN; continue; }
       if (this.P.oficio?.[i] === 5) { this.hx[i] = NaN; continue; }   // subido a algo
       if (F.edif[tipo[i]]) { if (hp && !this.edificios?.humea) this._herido(i, dt); continue; }
-      const cu = CUERPO[TIPOS[tipo[i]]]; if (this.mapa.agua && !cu?.aire && (cu?.barco || P.flota?.[i] === 1)) { if (P.fuera?.[i]) this.hx[i] = NaN; else this._estela(i, cu, dt); continue; }   // por el agua: estela, y nada de huella ni polvo
+      const cu = CUERPO[TIPOS[tipo[i]]]; if (P.escondidos && !seLoVe(P, this.ojo, i)) { this.hx[i] = NaN; continue; } if (this.mapa.agua && !cu?.aire && (cu?.barco || P.flota?.[i] === 1)) { if (P.fuera?.[i]) this.hx[i] = NaN; else this._estela(i, cu, dt); continue; }   // por el agua: estela, y nada de huella ni polvo
       if (!cu?.veh || cu.aire) continue;
       const x = X[i], z = Z[i], dx = x - this.hx[i], dz = z - this.hz[i], d2 = dx * dx + dz * dz;
       if (!(d2 < 200)) { this.hx[i] = x; this.hz[i] = z; }                      // recién aparecida
@@ -308,12 +329,14 @@ export class Efectos {
 
   /** Lo que va por el agua: la estela (un tramo de V por cada par de metros, que se abre y se va: MARCA.estela) y rocío en la proa. Los golpeados humean igual. */
   _estela(i, cu, dt) {
+    const hondo = this.P.oculto?.[i] === 1;                                     // el escondido, que sólo ve su dueño: apenas el hilo del periscopio, y alguna burbuja
     const P = this.P, x = P.x[i], z = P.z[i], dx = x - this.hx[i], dz = z - this.hz[i], d2 = dx * dx + dz * dz, t = this.t, ma = cu?.veh ? cu.ma : 0.8, ml = cu?.veh ? cu.ml : 1.5, y = this.mapa.agua.nivel;
     if (!(d2 < 200)) { this.hx[i] = x; this.hz[i] = z; this.ht[i] = t; return; }
     const E = cu?.barco ? ESTELA.barco : ESTELA.flota;
     if (d2 > E.paso * E.paso) {
       const d = Math.sqrt(d2), ux = dx / d, uz = dz / d, g = Math.atan2(dx, dz); this.hx[i] = x; this.hz[i] = z; const px = x - ux * (ml * 0.7 + d / 2), pz = z - uz * (ml * 0.7 + d / 2), pasa = Math.max(t - this.ht[i], 0.02), anda = Math.min(Math.abs(P.vel[i]) / E.v, 1);   // la velocidad, la del núcleo: la de un tramo al otro salta con los cuadros y la estela quedaría a escalones
-      this.suelo.pon(1, MARCA.estela, t, px, pz, ma * (1 + (E.abre - 1) * anda), d / 2, g, E.dura, ESPUMA, E.alfa * (0.25 + 0.75 * anda), Math.min(pasa / E.dura, 0.9)); this.ht[i] = t;
+      this.suelo.pon(1, MARCA.estela, t, px, pz, (hondo ? 0.35 : ma) * (1 + (E.abre - 1) * anda), (d / 2) * PISA, g, E.dura, ESPUMA, (hondo ? 0.6 : 1) * E.alfa * (0.25 + 0.75 * anda), Math.min((PISA * pasa) / E.dura, 0.9)); this.ht[i] = t;
+      if (hondo) { if (R() < 0.5 && this.enCuadro(x, y, z, 0.1)) this.suelo.pon(0, MARCA.aro, t, x - ux * az(0, 4), z - uz * az(0, 4), 0.5, 0.5, R() * 6, 1.1, ESPUMA, 0.7); return; }
       if (this.enCuadro(x, y, z, 0.1)) { if (cu?.barco || cu?.veh) for (const l of [-1, 1]) this.humo.pon(t, x + ux * ml * 0.8 - uz * l * ma * 0.5, y + 0.25, z + uz * ml * 0.8 + ux * l * ma * 0.5, -uz * l * 1.6 + ux, az(0.9, 1.6), ux * l * 1.6 + uz, az(0.5, 0.8), 0.3, az(0.8, 1.1), 3, -2.5, C.polvo + (R() * 2 | 0), 0, ROCIO, 0.4 * this.fino); }
     }
     const herida = P.hp ? P.hp[i] / P.hpMax[i] : 1; if (herida >= 0.5 || !cu?.veh || !this.enCuadro(x, y, z, 0.1)) return; this.dano[i] += dt * (herida < 0.25 ? 6 : 3) * this.q;

@@ -52,7 +52,7 @@ export class Radar {
     for (const cual of [0, 1, 2]) {                                            // propias, enemigas y arriba de todo lo elegido
       g.fillStyle = cual === 2 ? CLARO : cual ? MARCA.ajeno : MARCA.propio; g.strokeStyle = FILO; g.lineWidth = 2.6 * d; g.lineJoin = 'round'; if (cual === 1) g.beginPath();
       for (let i = 0; i < P.tope; i++) {
-        if (!P.vivo[i] || F.edif[P.tipo[i]] || P.oficio?.[i] === 3 || P.oficio?.[i] === 5) continue; const mia = P.bando[i] === yo, el = this.seleccion.ids.has(i); if (cual !== (el ? 2 : mia ? 0 : 1)) continue;
+        if (!P.vivo[i] || F.edif[P.tipo[i]] || P.oficio?.[i] === 3 || P.oficio?.[i] === 5 || !this.seleccion.ve(i)) continue; const mia = P.bando[i] === yo, el = this.seleccion.ids.has(i); if (cual !== (el ? 2 : mia ? 0 : 1)) continue;
         const [x, y] = this.px(P.x[i], P.z[i]), a = P.tipo[i] > 1 ? s + 1 : s; if (cual !== 1) { g.fillRect(Math.round(x - a / 2), Math.round(y - a / 2), a, a); continue; }
         const r = a / 2 + 1.2 * d; g.moveTo(x, y - r * 1.1); g.lineTo(x + r, y + r * 0.8); g.lineTo(x - r, y + r * 0.8); g.closePath();
       }

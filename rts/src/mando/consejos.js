@@ -11,13 +11,14 @@ import { icono } from './iconos.js';
 import { TIPOS, UNI, EDI, ETAPAS, MEJORAS, TRUEQUE, TECHO, CENTROS, POR, PUEBLO, RECURSO, num, plu, un, nombre, teclaDe, abre, lista, letras, pc, pega, FLOJO, COLA, conHerr, TAPA } from './fichas.js';
 import { META, HASTA, ARRIMA, FIERROS, MAR0 } from './guia.js';
 import { traba, cuantosObreros, faltaLugar, deADos, hayCampo, conviene, puebloDe, paraDeposito, abreCampo, acorta, dura, minutos, dominio, muro, CAMPO, pesca } from './razones.js';
-import { F, JUNTA, HERR, COBIJO, OCUPA } from '../nucleo/datos.js';
+import { F, JUNTA, HERR, COBIJO, OCUPA, ESCONDE, BARCO } from '../nucleo/datos.js';
 import { cubre, puesto, resguarda } from '../nucleo/cobijo.js';
 import { muelle, atraque } from '../nucleo/agua/pesca.js';
 import { alBorde } from '../nucleo/edificios.js';
 import { enArco } from '../nucleo/ocupa.js';
 import { teclaEn, alOtroLado } from './ley.js';
 import { di } from './dedos.js';
+import { seLoVe } from '../nucleo/escondite.js';
 
 const RES = ['c', 'h', 'l'], sirve = (E) => RES.filter((k) => k !== 'l' || E.et > 1), suma = (r) => r.c + r.h + r.l, de = (P, b, k, listo = true) => P.edis[b].filter((i) => TIPOS[P.tipo[i]] === k && (!listo || P.obra[i] >= 1)), base = (P, b) => P.mapa.bases[b];
 const gente = (P, b, si) => { const v = []; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (si(i)) v.push(i); } return v; }, obrera = (P, i) => TIPOS[P.tipo[i]] === 'obr', armada = (P, i) => !obrera(P, i) && !UNI[TIPOS[P.tipo[i]]]?.mar;   // un pesquero no es obrero ni es tropa
@@ -83,6 +84,15 @@ export const CONSEJOS = [
     return { t: `El otro tiene ${n > 1 ? `${n} ${POR.nav.pl}` : `una ${POR.nav.n}`}, y ${lista([...no.slice(0, 1), 'at'].map((k) => POR[k].pl.toLowerCase()))} no le pegan. ${n > 1 ? 'A cada una la bajan' : 'La bajan'} ${letras(NAVE.aer)} ${POR.aer.pl.toLowerCase()}, que son ${POR.at.pl.toLowerCase()} mejorados, ${/^o/.test(letras(NAVE.fus)) ? 'u' : 'o'} ${letras(NAVE.fus)} ${POR.fus.pl.toLowerCase()} juntos.${P.eco[b].et >= EDI.anti.et ? ` En la base, una ${EDI.anti.n}.` : ` En la base, un ${EDI.nido.n} también le tira.`}`,
       va: at.length ? [`Elegir ${at.length > 1 ? `${letras(Math.min(at.length, n * NAVE.aer))} ${POR.at.pl.toLowerCase()}` : `el ${POR.at.n}`}`, (h) => { const v = at.filter((i) => h.sel.propia(i)).slice(0, n * NAVE.aer); if (v.length) h.sel.pon(v); }] : C === undefined ? construir : [`Elegir el ${EDI.cuartel.n}`, elige(C)], pista: at.length ? `Después, ${di(`<kbd>${teclaEn(P, b, 'aer')}</kbd> los vuelve ${POR.aer.pl.toLowerCase()}`, 'tocá «Volverlo antiaéreo»')}` : C === undefined ? `Salen del ${EDI.cuartel.n}` : `Después, ${di(`<kbd>${teclaDe('at')}</kbd> encarga uno`, `tocá «${POR.at.n}»`)}` };
   } },
+  /* en el mar pasa lo mismo que con la Nave: hay que saber qué sacar mientras pasa. Al que no se ve no se le puede tirar, y desde la playa al Crucero no lo alcanza casi nada */
+  { k: 'escondido', ya: true, tras: 1, mira(P, b) {
+    if (!P.escondidos) return null; const i = gente(P, 1 - b, (i) => !seLoVe(P, b, i)).map((i) => P.blanco[i]).find((e) => e >= 0 && P.vivo[e] && P.bando[e] === b && P.t - P.golpeT[e] < 6); if (i === undefined) return null; const ven = gente(P, b, (i) => ['esc', 'nav'].includes(TIPOS[P.tipo[i]])), A = de(P, b, 'astillero')[0];
+    return { t: `Eso son torpedos: hay un ${POR.sub.n} y no lo ves. A ${ESCONDE.sub.ven.esc} m lo descubre una ${POR.esc.n}, una ${POR.nav.n} o un ${EDI.astillero.n}, y recién ahí se le puede tirar. ${ven.length ? 'Llevá una hasta ahí.' : `Llevate los barcos para el ${EDI.astillero.n}.`}`, x: P.x[i], z: P.z[i], va: ven.length ? [`Elegir ${POR[TIPOS[P.tipo[ven[0]]]].f ? 'la' : 'el'} ${POR[TIPOS[P.tipo[ven[0]]]].n}`, elige(ven[0])] : A !== undefined ? [`Elegir el ${EDI.astillero.n}`, elige(A)] : undefined };
+  } },
+  { k: 'crucero', ya: true, tras: 2, mira(P, b) {
+    if (!P.mapa.agua) return null; const v = gente(P, 1 - b, (i) => TIPOS[P.tipo[i]] === 'cru' && P.blanco[i] >= 0 && P.bando[P.blanco[i]] === b && F.red[P.tipo[P.blanco[i]]] !== BARCO); if (!v.length || gente(P, b, (i) => ['sub', 'nav'].includes(TIPOS[P.tipo[i]])).length) return null; const c = v[0], A = de(P, b, 'astillero')[0];
+    return { t: `Un ${POR.cru.n} te tira desde el agua a ${UNI.cru.ran} m: no lo alcanza ninguna defensa. Corré la tropa de la orilla. Lo hunden los ${POR.sub.pl} y las ${POR.nav.pl}; desde la playa, la ${POR.art.n}.`, x: P.x[c], z: P.z[c], va: A !== undefined && P.eco[b].et >= UNI.sub.mar ? [`Elegir el ${EDI.astillero.n}`, elige(A)] : ['Ver dónde está', (h) => ve(h, { x: P.x[c], z: P.z[c] })], pista: A !== undefined && P.eco[b].et >= UNI.sub.mar ? di(`<kbd>${teclaDe('sub')}</kbd> encarga un ${POR.sub.n}`, `Tocá «${POR.sub.n}»`) : '' };
+  } },
   { k: 'cupo', tras: 4, vuelve: 60, paso: 'vivienda', mira(P, b) {
     const E = P.eco[b], q = faltaLugar(P, b), n = E.cupo - E.pob; if (!q) return null; if (q === 'justo') return traba(P, b, { q: 'construir', tipo: 'vivienda' }) ? null : { cual: 'justo', t: `${n === 1 ? 'Queda un lugar' : `Quedan ${n} lugares`} para gente. Levantá ya una ${EDI.vivienda.n}, que suma ${EDI.vivienda.pob}: si se llena, no sale nadie hasta que esté.`, va: construir };
     return { t: `${n > 0 ? `No entra el que sigue: hay lugar para ${n} más` : `No queda lugar para más gente: ${E.pob} de ${E.cupo}`}. Una ${EDI.vivienda.n} suma ${EDI.vivienda.pob}. La próxima, levantala antes de llegar.`, va: construir };
@@ -106,6 +116,11 @@ export const CONSEJOS = [
     if (!P.mares?.length || apurado(P, b)) return null; const A = de(P, b, 'astillero')[0], n = botes(P, b).length; if (A === undefined || n + P.cola[A].filter((q) => q.k === 'pesq').length >= UNI.pesq.tope || traba(P, b, { q: 'producir', edif: A, k: 'pesq' })) return null;
     const c = cercaDe(P.mares.filter((c) => c.q > 0 && c.g < c.lug && muelle(P, b, c.x, c.z) >= 0), { x: P.x[A], z: P.z[A] }); if (!c) return null;
     return { t: `${n ? `Tenés ${plu(n, 'pesquero', 'pesqueros')}` : `Tu ${EDI.astillero.n} no tiene ${POR.pesq.pl.toLowerCase()}`} y entran ${letras(UNI.pesq.tope)}. Cada uno trae unos ${num(pesca(P, b, c) * 60)} de ${RECURSO[c.k]} por minuto ${CAMPO[c.clase].del}, y no ocupa lugar.`, x: c.x, z: c.z, va: [`Elegir el ${EDI.astillero.n}`, elige(A)], pista: di(`<kbd>${teclaDe('pesq')}</kbd> encarga uno`, `Tocá «${POR.pesq.n}»`) };
+  } },
+  /* con dos pesqueros afuera y el otro también en el agua, el que no los cuida los pierde */
+  { k: 'escolta', tras: 25, vuelve: 420, mira(P, b) {
+    if (!P.mares?.length || P.eco[b].et < UNI.esc.mar || apurado(P, b)) return null; const A = de(P, b, 'astillero')[0], n = botes(P, b).length; if (A === undefined || n < 2 || gente(P, b, (i) => TIPOS[P.tipo[i]] === 'esc').length || P.cola[A].some((q) => q.k === 'esc') || !(gente(P, 1 - b, (i) => UNI[TIPOS[P.tipo[i]]]?.mar && seLoVe(P, b, i)).length || de(P, 1 - b, 'astillero').length) || traba(P, b, { q: 'producir', edif: A, k: 'esc' })) return null;
+    return { t: `Tus ${n} ${POR.pesq.pl.toLowerCase()} andan solos, y el otro también salió al agua. Una ${POR.esc.n} los cuida: es rápida, baja ${POR.nav.pl} y descubre ${POR.sub.pl.toLowerCase()}.`, x: P.x[A], z: P.z[A], va: [`Elegir el ${EDI.astillero.n}`, elige(A)], pista: di(`<kbd>${teclaDe('esc')}</kbd> encarga una`, `Tocá «${POR.esc.n}»`) };
   } },
   /* juntar es lento: lo que decide es en qué está cada obrero, y todo lo que sale del Centro va solo al trigal */
   { k: 'reparto', tras: 15, vuelve: 120, mira(P, b) {

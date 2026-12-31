@@ -97,7 +97,7 @@ export class ModelosEdi {
 /* ------------------------------------------------------------------ sombreador */
 /**
  * Datos por edificio, de a cuatro puntos en `uInst` (los mismos lugares que usa three para las matrices):
- *   0: a qué altura se corta (obra en marcha), quemado 0-1 (-1: andamio, que no lleva tapa), giro de la torreta, marcha (segundos trabajados)   1: color del bando y cuánto está trabajando 0-1 (bajo cero, cuánto está a oscuras: ni ventanas, ni balizas, ni aspas)
+ *   0: a qué altura se corta (obra en marcha; de 2000 para arriba no corta: es cuánto se lo ve, 2000 a 2001), quemado 0-1 (-1: andamio, que no lleva tapa), giro de la torreta, marcha (segundos trabajados)   1: color del bando y cuánto está trabajando 0-1 (bajo cero, cuánto está a oscuras: ni ventanas, ni balizas, ni aspas)
  *   2: retroceso del cañón (m), golpe 0-1 (por debajo de cero, cuánto color perdió), semilla, fila en la tabla de partes
  *   3: para dónde mira el espejo, cuánto está echado (0, mirando arriba), carga 0-1 (la misma bajo cero, al rojo), cuánto lleva girado el disco sobre sí mismo (-1: nadie lo lleva, y queda como dice su tabla)
  * El corte no borra lo de arriba: lo aplasta contra el plano, y así la obra siempre está tapada y crece sola.
@@ -140,6 +140,7 @@ export function materialesEdi(M, u, { fantasma = false, aniso = 4 } = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAGMENTO)
       .replace('#include <map_fragment>', `
 { vec3 lugar = vec3(vPint, floor(vEdi.x + .5)); vec3 c = texture(uColor, lugar).rgb; dato = texture(uDatos, lugar); c = mix(c, vBando * (.12 + .95 * c), dato.g);
+  if (vCorte > 1500.) { ivec2 k = ivec2(gl_FragCoord.xy) & 3; if ((float((k.x ^ k.y) & 1) * 8. + float(k.y & 1) * 4. + float(((k.x ^ k.y) >> 1) & 1) * 2. + float((k.y >> 1) & 1) + .5) / 16. > vCorte - 2000.) discard; }   // a medias: el Submarino escondido
   float luz = vEdi.y * mix(.62, 1., smoothstep(0., 1.5, vLoc.y));
   // la obra: contra el corte, hormigón crudo y hierros
   techoObra = smoothstep(vCorte - .06, vCorte - .02, vLoc.y); if (vEst.x < -.5) { if (techoObra > .5) discard; techoObra = 0.; } float crudo = smoothstep(vCorte - 1.6, vCorte, vLoc.y) * .75 * step(-.5, vEst.x); if (crudo > 0.) { vec3 o = texture(uColor, vec3(vLoc.xz * .25, 0.)).rgb; c = mix(c, o, max(crudo, techoObra)); luz = mix(luz, 1., techoObra); dato = mix(dato, vec4(.95, 0., 0., 0.), max(crudo, techoObra)); }

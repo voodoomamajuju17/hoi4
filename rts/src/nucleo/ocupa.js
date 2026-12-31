@@ -42,7 +42,7 @@ export const servida = (P, e) => P.suben[e] >= F.desde[P.tipo[e]];
 /** A qué parte de su cadencia tira: lleno, entera; con la mitad de la gente, la mitad. */
 export const ritmo = (P, e) => { const n = F.entran[P.tipo[e]]; return n && F.desde[P.tipo[e]] ? P.suben[e] / n : 1; };
 /** Por cuánto le entra ese tiro por estar ocupada. */
-export const recargo = (P, e, arma) => (arma === 'explosivo' && P.suben[e] > 0 && F.entran[P.tipo[e]] ? OCUPA.art : 1);
+export const recargo = (P, e, arma) => ((arma === 'explosivo' || arma === 'naval') && P.suben[e] > 0 && F.entran[P.tipo[e]] ? OCUPA.art : 1);
 /** ¿Cuenta como gente de esa zanja? */
 const enZanja = (P, m, x, z) => Math.abs(x - P.x[m]) < F.radio[P.tipo[m]] && Math.abs(z - P.z[m]) < F.radio[P.tipo[m]];
 /** La zanja que tapa a ése, o -1. */

@@ -7,7 +7,7 @@
  * `gasto`: { firmas, sueldos, valvula, compras }, para la hoja del final: lo que se pagó, lo que entró por las válvulas y cuántos pueblos compró.
  * De cada unidad: `marca` 1, contratada · `vence`, hasta qué hora se queda si no pasa nada.
  */
-import { F, T, UNI, EDI, MEJORAS } from '../datos.js';
+import { F, T, UNI, EDI, MEJORAS, BARCO } from '../datos.js';
 import { COMUN, congela } from './comun.js';
 import { quieta, conTiros, enCirculo, enTregua, TREGUA } from './reglas.js';
 import { guardias } from '../edificios.js';
@@ -65,7 +65,7 @@ export function traba(P, b, p) {
 /** ¿Sigue en pie esa firma? */
 const vaCompra = (P, b) => { const C = P.propio[b].compra; return C.p >= 0 && P.bando[C.p] === C.de && alLado(P, b) === C.p && !P.armado(1 - b, P.x[C.p], P.z[C.p], HOJA.guardia); };
 /** ¿Tiene a alguien armado que pueda estar al lado de ese pueblo antes de que termine la firma? Contando las vueltas del camino. */
-function llega(P, o, p) { for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (F.arma[P.tipo[i]] && !P.fuera[i] && 1.2 * (lejos(P, i, P.x[p], P.z[p]) - HOJA.guardia) < F.v[P.tipo[i]] * P.freno[i] * HOJA.compra) return true; } return false; }
+function llega(P, o, p) { for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (F.arma[P.tipo[i]] && F.red[P.tipo[i]] !== BARCO && !P.fuera[i] && 1.2 * (lejos(P, i, P.x[p], P.z[p]) - HOJA.guardia) < F.v[P.tipo[i]] * P.freno[i] * HOJA.compra) return true; } return false; }
 /** ¿Hay algo del otro a menos de `r`? Gente o edificios. */
 function algoCerca(P, o, x, z, r) { for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (!P.fuera[i] && lejos(P, i, x, z) < r) return true; } return P.edis[o].some((e) => lejos(P, e, x, z) < r); }
 /** El medio de los contratados, para el cartel. */
@@ -114,7 +114,7 @@ const VALE = { fus: 60, at: 100, exp: 140, tan: 600, art: 400, nav: 450, bes: 17
 const pesan = (E, L) => { let v = 0, x = 0, z = 0; for (const i of L) { v += E.vale(i); x += E.P.x[i] / L.length; z += E.P.z[i] / L.length; } return { v, x, z }; };
 /** Qué conviene firmar contra lo que hay cerca de `x`, `z`: lo que le gana, y de eso lo que más mete en una tanda. Devuelve la tanda, o null si no hay con qué pagarla. */
 function cual(E, x, z, muro, falta) {
-  const P = E.P, b = E.bando, o = 1 - b, S = P.eco[b], v = { inf: 0.6, lig: 0.3, pes: 0.4, art: 0.1, aire: 0.05 }; let total = 1.45; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a], t = P.tipo[i]; if (!F.arma[t]) continue; const q = (F.precio[t] / 400) * (lejos(P, i, x, z) < 170 ? 1 : 0.35), k = F.min[t] ? 'art' : F.inf[t] ? 'inf' : t === T.exp ? 'lig' : t === T.nav ? 'aire' : 'pes'; v[k] += q; total += q; } for (const k in v) v[k] /= total;
+  const P = E.P, b = E.bando, o = 1 - b, S = P.eco[b], v = { inf: 0.6, lig: 0.3, pes: 0.4, art: 0.1, aire: 0.05 }; let total = 1.45; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a], t = P.tipo[i]; if (!F.arma[t] || F.red[t] === BARCO) continue; const q = (F.precio[t] / 400) * (lejos(P, i, x, z) < 170 ? 1 : 0.35), k = F.min[t] ? 'art' : F.inf[t] ? 'inf' : t === T.exp ? 'lig' : t === T.nav ? 'aire' : 'pes'; v[k] += q; total += q; } for (const k in v) v[k] /= total;
   const f = { fus: 0.6 + 1.2 * v.inf + 2 * v.aire, at: 0.4 + 2.4 * v.pes + 4 * v.aire + 0.5 * v.lig, exp: 0.3 + 0.8 * v.inf + 1.4 * v.art, tan: 0.9 + 1.2 * v.lig + 0.6 * v.pes + v.art + (muro ? 0.5 : 0) - v.aire, art: muro ? 0.7 : 0.3, nav: 0.5 + 1.2 * v.pes + 2 * v.art, bes: 2.4 };
   let m = null, w = 0; for (const k of GENTE) {
     const D = tanda(P, b, k); if (S.et < D.et || (D.ars && !arsenal(P, b)) || (k === 'exp' && v.art < 0.2)) continue; if (k === 'art' && P.lista[b].slice(0, P.cuantas[b]).filter((i) => P.tipo[i] === T.art).length > 1) continue; if (k === 'bes' && P.lista[b].slice(0, P.cuantas[b]).some((i) => P.tipo[i] === T.bes)) continue;

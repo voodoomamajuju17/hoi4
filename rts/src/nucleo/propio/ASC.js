@@ -8,7 +8,7 @@
  * De cada unidad: `marca`, cómo está: 0, recién salida, la ley todavía no la miró; 1, la apagó su dueño; 2, se apagó sola; 3, prendida · `vence`, de una prendida, a qué hora termina de prenderse; de una apagada, -1 si ni con todos los obreros dormidos entra · `lazo`, del obrero apagado, el campo donde estaba, o -1.
  * De un Datacenter, `marca` 1: ya tiene su vida de más.
  */
-import { F, T, UNI, SOCORRO } from '../datos.js';
+import { F, T, UNI, SOCORRO, BARCO } from '../datos.js';
 import { COMUN, congela } from './comun.js';
 import { enTregua, TREGUA, TIROS, tomaPor } from './reglas.js';
 import { asigna, elige, JUNTAR, LEVANTAR } from '../obreros.js';
@@ -29,7 +29,7 @@ const d2 = (P, i, x, z) => Cuentas.cuad(P.x[i] - x) + Cuentas.cuad(P.z[i] - z);
 export const apagada = (P, i) => P.marca[i] === MANO || P.marca[i] === SOLA;
 /** Ya tiene su lugar, pero le faltan unos segundos para andar. */
 export const prendiendo = (P, i) => P.marca[i] === PRENDIDA && P.vence[i] > P.t;
-const quieta = (P, i) => apagada(P, i) || prendiendo(P, i), esTropa = (P, i) => !!F.arma[P.tipo[i]];
+const quieta = (P, i) => apagada(P, i) || prendiendo(P, i), esTropa = (P, i) => !!F.arma[P.tipo[i]] && F.red[P.tipo[i]] !== BARCO;
 /** 2. Cuánto da para prender. `parado`: en `paso` va el de antes (`P.paradoA`). */
 export function computo(P, b, parado = P.parado) {
   let n = 0, c = 0; for (const e of P.edis[b]) { if (P.obra[e] < 1 || parado[e] & 1) continue; const t = P.tipo[e]; n += t === VIV ? HOJA.datacenter : t === T.pueblo ? HOJA.pueblo : F.casa[t] ? HOJA.centro[Math.min(c++, 1)] : 0; } return n;

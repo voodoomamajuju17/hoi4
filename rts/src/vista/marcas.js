@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { T, TIPOS, LADO, ALCE, F } from '../nucleo/datos.js';
 import { PUEBLO, JUNTA, DEFENSAS, COBIJO, BARRICADA, OCUPA } from '../nucleo/tablas.js';
+import { seLoVe } from '../nucleo/escondite.js';
 import { cubre, deQue } from '../nucleo/cobijo.js';
 import { cifras, CIFRAS } from './fx/texturas.js';
 import { REC_COLOR, colorDe } from './fx/colores.js';
@@ -16,7 +17,7 @@ import { FILO, MARCA, TONO, deQuien } from './fx/bandos.js';
 /** Alto de los edificios si edificios.js no lo dice, y en cuántas celdas se parte su barra de vida. */
 const PORTE = { centro: [13, 16], vivienda: [6, 5], huerta: [2, 4], deposito: [6, 6], cuartel: [6, 8], fabrica: [8, 10], arsenal: [7, 8], pista: [6, 8], nido: [4, 6], canon: [5, 8], anti: [7, 6], barricada: [1.6, 3], pueblo: [8, 8], monte: [5, 4], cuba: [9, 6], campamento: [3, 6], colonia: [5, 6], templo: [8, 6], andamio: [4, 4], aldea: [7, 10], astillero: [8, 8], casona: [8.4, 6], bunker: [3.4, 6], trinchera: [1.7, 4], caida: [5.2, 6], fortin: [9.4, 10] };
 /** Las unidades que vinieron después (el Antiaéreo) y las de una sola facción: a ojo, por el cuerpo que tienen en el núcleo. */
-const DE_UNA = { aer: { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 }, age: { r: 2.4, alto: 2.4, barra: 2.8, celdas: 4 }, car: { r: 3.4, alto: 3, barra: 4, celdas: 6 }, bar: { r: 4.2, alto: 3.2, barra: 5, celdas: 6 }, arp: { r: 4.2, alto: 3.4, barra: 5, celdas: 6 }, pesq: { r: 3.4, alto: 3, barra: 4, celdas: 5 } };
+const DE_UNA = { aer: { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 }, age: { r: 2.4, alto: 2.4, barra: 2.8, celdas: 4 }, car: { r: 3.4, alto: 3, barra: 4, celdas: 6 }, bar: { r: 4.2, alto: 3.2, barra: 5, celdas: 6 }, arp: { r: 4.2, alto: 3.4, barra: 5, celdas: 6 }, pesq: { r: 3.4, alto: 3, barra: 4, celdas: 5 }, esc: { r: 5, alto: 3.6, barra: 5, celdas: 6 }, sub: { r: 4.4, alto: 2, barra: 4.6, celdas: 5 }, cru: { r: 6.8, alto: 4.6, barra: 7.5, celdas: 10 } };
 /** Tamaño de cada tipo para marcar y para acertarle con el mouse: r, radio en el suelo (medio lado, si es un edificio); alto, de los pies al techo; barra, ancho de la vida; celdas, en cuántas se parte; lado, sólo en los edificios. Mismo orden que TIPOS. */
 export const TALLE = [
   { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 },   // fus: se dibujan agrandados
@@ -309,6 +310,7 @@ export class Marcas {
       this.hp[i] = f >= this.hp[i] ? f : t - this.golpe[i] < 0.25 ? this.hp[i] : Math.max(f, this.hp[i] - dt * 0.9);
       if (F.edif[P.tipo[i]]) { this._edificio(i, f, mio, seleccion, i === uno || !!varios?.has(i)); continue; }
       if ((P.oficio?.[i] === 3 && P.tipo[i] === 6) || P.oficio?.[i] === 5) continue;   // un obrero adentro del Centro, o uno subido a algo
+      if (P.escondidos && !seLoVe(P, seleccion?.ojo ?? 0, i)) continue;
       const eleg = ids?.has(i), en = i === uno || varios?.has(i), propia = P.bando[i] === mio, mira = seleccion?.mira === i, herida = f < 0.999 && (P.estado[i] === 2 || t - this.golpe[i] < HERIDA);
       if (F.inf[P.tipo[i]] && F.arma[P.tipo[i]]) this._senas(i, X(i), Z(i), propia, eleg || en || mira || herida);
       const g = P.galon[i]; if (!eleg && !en && !mira && !herida && !g) continue;

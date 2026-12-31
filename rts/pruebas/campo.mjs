@@ -20,3 +20,9 @@ export function revuelto(semilla = 1) {
     for (const b of M.bases) pon(b.x - 40, b.z - 40, b.x + 40, b.z + 40, 0);
   } });
 }
+/** Agua abierta para probar barcos: todo mar de x > `costa` para allá, y tierra pelada de ahí para acá. Sin `costa`, todo mar. Los bordes, honda: entran los dos calados. */
+export function mar({ costa = -Infinity, medio = 315 } = {}) {
+  const M = campo({ medio, nombre: 'mar', arma: (pon) => pon(costa, -400, 400, 400) }), N = M.n * M.n, hondo = new Uint8Array(N), flota = new Uint8Array(N);
+  for (let k = 0; k < N; k++) if (M.paso[k] === 2) { hondo[k] = 3; flota[k] = 1; }
+  M.agua = { nivel: 0, hondo, flota, cruce: 4, fondeaderos: [{ x: M.medio - 60, z: 0 }], campos: [] }; return M;
+}

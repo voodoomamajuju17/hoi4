@@ -3,16 +3,18 @@
  *
  * `ids` es un Set con lo propio elegido: gente de tierra, o barcos, o edificios de una misma clase; nunca mezclados. `edificio`: el primero de ellos, o -1.
  * Los barcos (los `UNI` con `mar`) van aparte porque una orden no sirve para los dos: lo que es tierra para uno es pared para el otro. En un mapa seco no hay ninguno y nada cambia.
+ * `ojo`: con los ojos de quién se mira, que no cambia nunca: en -1 (mirar, o una repetición) se ve hasta lo escondido.
  * `mira` es algo ajeno (o -1) que se está mirando sin poder mandarlo: una enemiga, un edificio del otro, un pueblo. `mar`, lo mismo con un campo de mar (su índice en `P.mares`, o -1), que no es de nadie.
  * `version` cambia cada vez que cambia lo elegido o un grupo: el que dibuja compara el número y no rehace nada de más.
  */
 import { EDI, UNI } from '../nucleo/datos.js';
+import { seLoVe } from '../nucleo/escondite.js';
 const DE_GUARDIA = 4, JUNTOS = 32;                   // P.ord del que se quedó de guardia · metros: hasta dónde uno está con el otro
 const CASA = new Set(['centro', 'aldea']);           // con lo que hay que quedarse para no perder: la misma lista que F.casa, que acá no sirve porque los tipos los trae quien la usa
 
 export class Seleccion {
   constructor(P, { bando = 0, tipos = [] } = {}) {
-    this.P = P; this.bando = bando; this.tipos = tipos; this.esEdi = tipos.map((k) => k in EDI); this.tira = tipos.map((k) => !!UNI[k]?.arma); this.esCasa = tipos.map((k) => CASA.has(k)); this.esBarco = tipos.map((k) => !!UNI[k]?.mar);
+    this.P = P; this.bando = this.ojo = bando; this.tipos = tipos; this.esEdi = tipos.map((k) => k in EDI); this.tira = tipos.map((k) => !!UNI[k]?.arma); this.esCasa = tipos.map((k) => CASA.has(k)); this.esBarco = tipos.map((k) => !!UNI[k]?.mar);
     this.junto = null;                               // (P, id) => ids: a quién más se elige con ése, si la facción lo pide (una legión). Ver mando/ley.js
     this.ids = new Set(); this.mira = this.mar = -1; this.version = 0;
     this.grupos = Array.from({ length: 10 }, () => new Set());
@@ -26,6 +28,8 @@ export class Seleccion {
   /** Entra en «toda la tropa»: tiene con qué tirar. */
   pelea(id) { return this.tira[this.P.tipo[id]]; }
   barco(id) { return this.esBarco[this.P.tipo[id]]; }
+  /** ¿El que manda lo ve? Al que está escondido (nucleo/escondite.js) no se lo toca ni se lo mira; el que mira una repetición ve a todos. */
+  ve(id) { return seLoVe(this.P, this.ojo, id); }
   /** De qué clase es, para no mezclar: 0 gente de tierra (y lo que vuela), 1 barcos, 2 edificios. */
   clase(id) { return this.edif(id) ? 2 : this.barco(id) ? 1 : 0; }
   obrera(id) { return this.tipos[this.P.tipo[id]] === 'obr'; }
@@ -54,7 +58,7 @@ export class Seleccion {
   pon(lista) {
     const v = [...lista]; this.ids.clear(); this.mira = this.mar = -1;
     for (const id of this._pura(v)) this.ids.add(id);
-    if (!this.ids.size && v.length === 1 && this.P.vivo[v[0]] && !this.viva(v[0])) this.mira = v[0];
+    if (!this.ids.size && v.length === 1 && this.P.vivo[v[0]] && !this.viva(v[0]) && this.ve(v[0])) this.mira = v[0];
     this.version++; return this.ids.size;
   }
   suma(lista) { const v = this._pura(lista); if (v.length && !this._pega(v[0])) return this.pon(v); let c = 0; for (const id of v) if (!this.ids.has(id)) { this.ids.add(id); c++; } if (c) { this.mira = this.mar = -1; this.version++; } return c; }
@@ -109,7 +113,7 @@ export class Seleccion {
     let c = false;
     for (const id of this.ids) if (!this.propia(id)) { this.ids.delete(id); c = true; }
     for (const g of this.grupos) for (const id of g) if (!this.viva(id)) { g.delete(id); c = true; }
-    if (this.mira >= 0 && !this.P.vivo[this.mira]) { this.mira = -1; c = true; }
+    if (this.mira >= 0 && (!this.P.vivo[this.mira] || !this.ve(this.mira))) { this.mira = -1; c = true; }
     if (this.mira >= 0 && this.viva(this.mira)) { this.pon([this.mira]); c = true; }   // el pueblo que se estaba mirando pasó a ser propio
     if (c) this.version++; return c;
   }

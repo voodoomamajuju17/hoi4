@@ -6,9 +6,9 @@ import { F, T, TIPOS, UNIDADES, UNI, EDI } from '../src/nucleo/datos.js'; import
 { // 1. el núcleo no mira para afuera: ni reloj, ni azar suelto, ni pantalla
   const d = new URL('../src/nucleo/', import.meta.url), malo = /Math\.random|\bDate\b|performance\.|crypto\.|\bdocument\b|\bwindow\b|localStorage|setTimeout|from '(three|(\.\.\/)+(vista|mando))/, L = []; for (const f of readdirSync(d, { recursive: true }).filter((f) => f.endsWith('.js')).sort()) readFileSync(new URL(f, d), 'utf8').split('\n').forEach((l, i) => { const c = l.replace(/\/\/.*|\/?\*.*/g, ''); if (malo.test(c)) L.push(`${f}:${i + 1} ${c.match(malo)[0]}`); }); vale(!L.length, `el núcleo no usa reloj, azar ni pantalla${L.length ? ': ' + L.join(', ') : ''}`);
 }
-{ // 3. censo: con lo único que un arma no puede es con el aire, y sólo la que no lleva `aire`; la torre antiaérea (`soloAire`), al revés
-  const mal = [], tiran = TIPOS.map((k, t) => t).filter((t) => F.arma[t]); for (const a of tiran) for (let b = 0; b < TIPOS.length; b++) { const pega = F.dmg[a] * F.contra[a][b] > 0, u = UNI[TIPOS[a]] ?? EDI[TIPOS[a]], debe = b === T.nav ? u.aire === 1 : !u.soloAire; if (pega !== debe) mal.push(TIPOS[a] + '>' + TIPOS[b]); } const aire = tiran.filter((a) => F.contra[a][T.nav] > 0).map((a) => TIPOS[a]);
-  vale(!mal.length && aire.join() === 'fus,exp,nido,aer,anti,bunker,caida', `cada arma le hace algo a todo lo que puede apuntar${mal.length ? ': ' + mal.join(' ') : ''}; a las naves, ${aire.join(', ')}`);
+{ // 3. censo: con lo único que un arma no puede es con el aire, y sólo la que no lleva `aire`; la torre antiaérea (`soloAire`), al revés; y el Astillero y el Submarino (`alMar`), que sólo tiran al agua, no le hacen nada a un edificio, salvo a un Astillero
+  const mal = [], tiran = TIPOS.map((k, t) => t).filter((t) => F.arma[t]); for (const a of tiran) for (let b = 0; b < TIPOS.length; b++) { const pega = F.dmg[a] * F.contra[a][b] > 0, u = UNI[TIPOS[a]] ?? EDI[TIPOS[a]], debe = b === T.nav ? u.aire === 1 : !u.soloAire && !(F.alMar[a] && F.edif[b] && !F.muelle[b]); if (pega !== debe) mal.push(TIPOS[a] + '>' + TIPOS[b]); } const aire = tiran.filter((a) => F.contra[a][T.nav] > 0).map((a) => TIPOS[a]);
+  vale(!mal.length && aire.join() === 'fus,exp,nido,aer,anti,bunker,caida,esc', `cada arma le hace algo a todo lo que puede apuntar${mal.length ? ': ' + mal.join(' ') : ''}; a las naves, ${aire.join(', ')}`);
 }
 const huellaF = () => JSON.stringify(F, (k, v) => (ArrayBuffer.isView(v) ? [...v] : v));
 function cierra(P) {   // 4. cuentas que no se pueden desarmar

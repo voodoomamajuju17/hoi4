@@ -17,7 +17,7 @@
  * En un mapa con agua tiene además `this.mar` (agua/flota.js): el Astillero, los pesqueros y cruzar. En uno seco es null, y nada de eso corre.
  * `islas` son los pueblos adonde hoy no llega a pie: se vacía cuando su bando aprende a cruzar. `allende` son los del otro lado del agua, se llegue o no: ahí el grueso no se para, ni va a socorrer.
  */
-import { F, T, TIPOS, REC, UNI, EDI, ETAPAS, MEJORAS, DEFENSAS, LADO, CELDA, PUEBLO, CRECE, COBIJO, BARRICADA, GENERAL, REFUGIO, JUNTA, CENTROS, POB, DOMINIO, TRUEQUE } from './datos.js';
+import { F, T, TIPOS, REC, UNI, EDI, ETAPAS, MEJORAS, DEFENSAS, LADO, CELDA, PUEBLO, CRECE, COBIJO, BARRICADA, GENERAL, REFUGIO, JUNTA, CENTROS, POB, DOMINIO, TRUEQUE, BARCO } from './datos.js';
 import { Azar } from './azar.js';
 import { guardias, alBorde, seDescarga } from './edificios.js';
 import { provecho, calma, SUBIDO } from './obreros.js';
@@ -54,10 +54,10 @@ const MEZCLA = [null, { fus: 3.8, at: 1.2, exp: 3 }, { fus: 3, at: 2.2, exp: 1.2
 /** Lo que quiere que entre de cada cosa, en cada etapa, cuando no le falta nada en especial. */
 const REPARTO = [null, { c: 230, h: 170, l: 0 }, { c: 190, h: 210, l: 60 }, { c: 165, h: 265, l: 60 }, { c: 140, h: 270, l: 80 }];
 /** Lo que se paga de la parte de la guerra; lo demás es crecer. */
-const DE_GUERRA = new Set(['fus', 'at', 'exp', 'tan', 'art', 'nav', 'bes', 'cuartel', 'fabrica', 'arsenal', 'pista', 'nido', 'canon', 'armas', 'serie', 'aer', 'anti', 'barricada']);
-const SACAN = ['cuartel', 'fabrica', 'pista'], ARMADAS = Object.keys(UNI).filter((k) => UNI[k].arma);
+const DE_GUERRA = new Set(['fus', 'at', 'exp', 'tan', 'art', 'nav', 'bes', 'cuartel', 'fabrica', 'arsenal', 'pista', 'nido', 'canon', 'armas', 'serie', 'aer', 'anti', 'barricada', 'esc', 'sub', 'cru']);
+const SACAN = ['cuartel', 'fabrica', 'pista'], ARMADAS = Object.keys(UNI).filter((k) => UNI[k].arma && !UNI[k].mar);   // la flota va aparte (agua/flota.js): ni es tropa ni el Astillero es una armería
 /** A cuál de las de siempre se parece una unidad nueva, por lo que tira: de ahí sale contra qué sirve. */
-const COMO = (u) => (u.arma === 'bala' ? (u.bl === 'inf' ? 'fus' : 'exp') : u.arma === 'cohete' ? (u.bl === 'aire' ? 'nav' : 'at') : u.arma === 'explosivo' ? 'art' : u.arma === 'antiaereo' ? 'at' : 'tan');
+const COMO = (u) => (u.arma === 'bala' ? (u.bl === 'inf' ? 'fus' : 'exp') : u.arma === 'cohete' ? (u.bl === 'aire' ? 'nav' : 'at') : u.arma === 'explosivo' || u.arma === 'naval' ? 'art' : u.arma === 'antiaereo' ? 'at' : 'tan');
 /** El que tira para arriba, de a pie: es el que se manda contra unas naves. */
 const ARRIBA = (t) => F.inf[t] === 1 && F.contra[t][T.nav] > 0;
 /**
@@ -191,7 +191,7 @@ export class Estratega {
   /* ------------------------------------------------------------ miradas */
   mira() {
     const P = this.P, b = this.bando, L = P.lista[b], aparte = P.conLey ? this.ley.ia.aparte : null; if (this.mar !== null && this.islas.size && P.cruza[b]) this.islas.clear(); this.W.length = this.ej.length = this.otros.length = this.obras.length = 0; this.n = {}; this.hay = {}; this.E = {};
-    for (let a = 0; a < P.cuantas[b]; a++) { const i = L[a], t = P.tipo[i]; if (P.oficio[i] === SUBIDO) continue; if (t === OBR) this.W.push(i); else { (F.arma[t] && !(aparte && aparte(this, i)) ? this.ej : this.otros).push(i); this.n[TIPOS[t]] = (this.n[TIPOS[t]] ?? 0) + 1; } }
+    for (let a = 0; a < P.cuantas[b]; a++) { const i = L[a], t = P.tipo[i]; if (P.oficio[i] === SUBIDO) continue; if (t === OBR) this.W.push(i); else { (F.arma[t] && F.red[t] !== BARCO && !(aparte && aparte(this, i)) ? this.ej : this.otros).push(i); this.n[TIPOS[t]] = (this.n[TIPOS[t]] ?? 0) + 1; } }
     for (const e of P.edis[b]) { const k = TIPOS[P.tipo[e]]; if (k === 'pueblo') continue; this.hay[k] = (this.hay[k] ?? 0) + 1; if (P.obra[e] < 1) { this.obras.push(e); continue; } (this.E[k] ??= []).push(e); for (const q of P.cola[e]) for (const k of q.sale) this.n[k] = (this.n[k] ?? 0) + 1; }
   }
   vale(i) { const P = this.P, b = P.bando[i]; return P.conLey ? P.ley[b].pesa(P, b, i) : (F.precio[P.tipo[i]] * P.hp[i]) / P.hpMax[i]; }
@@ -410,15 +410,15 @@ export class Estratega {
   /** Qué falta de cada unidad: la mezcla que quiere, corrida hacia lo que le gana a lo que tiene enfrente, menos lo que ya hay. */
   contra() {
     const P = this.P, b = this.bando, o = 1 - b, S = P.eco[b], n = this.n, m = this.m, v = { inf: 0.6, lig: 0.3, pes: 0.4, art: 0.1, aire: 0.05 }; let total = 1.45, muro = 0;
-    for (let a = 0; a < P.cuantas[o]; a++) { const t = P.tipo[P.lista[o][a]]; if (!F.arma[t]) continue; const k = F.min[t] ? 'art' : UNI[TIPOS[t]].bl, x = F.precio[t] / 400; v[k] += x; total += x; } for (const k in v) v[k] /= total; this.gente = v.inf; for (const e of P.edis[o]) if (F.def[P.tipo[e]] && P.tipo[e] !== PUE) muro++; for (const e of P.sitios) if (P.bando[e] === o && Guarda.tira(P, e)) muro++;   // a lo ocupado se le gana con Artillería
+    for (let a = 0; a < P.cuantas[o]; a++) { const t = P.tipo[P.lista[o][a]]; if (!F.arma[t] || F.red[t] === BARCO) continue; const k = F.min[t] ? 'art' : UNI[TIPOS[t]].bl, x = F.precio[t] / 400; v[k] += x; total += x; } for (const k in v) v[k] /= total; this.gente = v.inf; for (const e of P.edis[o]) if (F.def[P.tipo[e]] && P.tipo[e] !== PUE) muro++; for (const e of P.sitios) if (P.bando[e] === o && Guarda.tira(P, e)) muro++;   // a lo ocupado se le gana con Artillería
     const f = { fus: 0.6 + 1.2 * v.inf + v.aire, at: 0.3 + 2.6 * v.pes + 2 * v.aire + 0.6 * v.lig, exp: 0.5 + 1.4 * v.inf + 2 * v.art, tan: 0.7 + 1.2 * v.lig + 0.6 * v.pes + v.art, art: 0.5 + 1.3 * v.inf + 0.22 * muro + (this.mayoria ? 0.9 : 0), nav: 0.5 + 1.4 * v.pes + 2 * v.art }, M = this.mezcla ?? MEZCLA[S.et], q = {}, r = {}, d = {}; let s = 0, tot = 200;
     const nada = F.contra[T.at][T.nav] > 0; if (!nada) { let k = 0; for (let a = 0; a < P.cuantas[o]; a++) if (P.tipo[P.lista[o][a]] === T.aer) k++; for (const e of P.edis[o]) if (P.tipo[e] === T.anti && P.obra[e] >= 1) k += 3; f.nav *= Math.max(0.15, 1 - 0.14 * k); f.at -= 1.4 * v.aire; }   // el Antitanque sirve para volverlo Antiaéreo, con pocos alcanza; y si el otro ya tiene con qué bajarlas, naves no
     const vuelan = m.aire && v.aire > 0.12; if (vuelan) { f.at += (nada ? 5 : 2) * v.aire; f.fus += 4 * v.aire; f.tan *= 1 - 0.6 * v.aire; f.art *= 1 - v.aire; }   // contra las naves sólo sirve lo que tira para arriba
-    for (const k in M) { if (!this.tiene(k)) continue; d[k] = this.dato(k); q[k] = M[k] * (m.gusta?.[k] ?? 1) * (1 + (m.lee ?? 1) * ((f[k] ?? this.como(f, d[k])) - 1)); s += q[k]; } for (const k in n) if (UNI[k].arma) tot += n[k] * UNI[k].val; this.quiere = {};
+    for (const k in M) { if (!this.tiene(k)) continue; d[k] = this.dato(k); q[k] = M[k] * (m.gusta?.[k] ?? 1) * (1 + (m.lee ?? 1) * ((f[k] ?? this.como(f, d[k])) - 1)); s += q[k]; } for (const k in n) if (UNI[k].arma && !UNI[k].mar) tot += n[k] * UNI[k].val; this.quiere = {};
     for (const k in q) { this.quiere[k] = q[k] / s; if (this.que(k, false).length) r[k] = ((q[k] / s) * tot - this.tengo(k, d[k])) / Math.sqrt(d[k].val) + (S.r.c > 500 && d[k].c ? 5 : 0); }
-    if (this.tr.congente) { let pie = 0, rueda = 0; for (const k in n) if (UNI[k].arma) { if (UNI[k].bl === 'inf') pie += n[k]; else rueda += n[k]; } if (pie < this.tr.congente * rueda) for (const k in r) if (d[k].L.some((u) => UNI[u].bl === 'inf')) r[k] += 400; }   // contra ésta los vehículos no van sin gente
+    if (this.tr.congente) { let pie = 0, rueda = 0; for (const k in n) if (UNI[k].arma && !UNI[k].mar) { if (UNI[k].bl === 'inf') pie += n[k]; else rueda += n[k]; } if (pie < this.tr.congente * rueda) for (const k in r) if (d[k].L.some((u) => UNI[u].bl === 'inf')) r[k] += 400; }   // contra ésta los vehículos no van sin gente
     if (this.abre('art') && (n.art ?? 0) < (this.nivel < 2 ? 1 : 4 + 2 * this.vieja) && this.hace('art') && this.mayoria && P.pesa(b) > P.pesa(o) && !vuelan) r.art = 900;   // va ganando: lo que sigue es un sitio, y eso lo hace la artillería
-    if (this.abre('bes') && !n.bes && this.hace('bes')) r.bes = 1e3; return r;
+    if (this.abre('bes') && !n.bes && this.hace('bes')) r.bes = 1e3; if (this.mar !== null) this.mar.contra(r); return r;
   }
   /** Contra qué sirve lo que no está en la tabla: lo que sale, cada uno por lo que tira y según lo que vale. */
   como(f, { L }) { let v = 0, s = 0; for (const u of L) if (UNI[u].arma) { v += (f[u] ?? f[COMO(UNI[u])]) * UNI[u].val; s += UNI[u].val; } return s ? v / s : 1; }
@@ -426,14 +426,14 @@ export class Estratega {
   /* ------------------------------------------------------------ el general */
   /** Alguien se metió en la base: dónde, y si conviene salirle. */
   miraAlarma() {
-    const P = this.P, b = this.bando, o = 1 - b; let al = -1, md = 80; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (!F.arma[P.tipo[i]] || lejos(P.x[i], P.z[i], this.B.x, this.B.z) > 190) continue; for (const e of P.edis[b]) { if (P.tipo[e] === PUE || !this.enCasa(P.x[e], P.z[e])) continue; const d = alBorde(P, e, P.x[i], P.z[i]); if (d < md) { md = d; al = i; } } }
+    const P = this.P, b = this.bando, o = 1 - b; let al = -1, md = 80; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (!F.arma[P.tipo[i]] || F.red[P.tipo[i]] === BARCO || lejos(P.x[i], P.z[i], this.B.x, this.B.z) > 190) continue; for (const e of P.edis[b]) { if (P.tipo[e] === PUE || !this.enCasa(P.x[e], P.z[e])) continue; const d = alBorde(P, e, P.x[i], P.z[i]); if (d < md) { md = d; al = i; } } }
     this.alarma = al < 0 ? null : { x: P.x[al], z: P.z[al], p: P.pesa(o, P.x[al], P.z[al], 85), aire: this.aire(o, P.x[al], P.z[al], 85) }; if (al < 0) return; const { x, z } = this.alarma; let r = this.muro(b, x, z, 45) * 0.7; for (const i of this.ej) if (!this.de.get(i)?.sq) r += this.vale(i); this.sale1 = r > 0.8 * P.pesa(o, x, z, 70);
   }
   pelea() {
     const P = this.P, b = this.bando; for (const [i, u] of this.de) if (!P.vivo[i] || P.gen[i] !== u.gen) this.de.delete(i); for (const i of this.ej) if (!this.de.has(i)) this.de.set(i, { gen: P.gen[i], sq: null, lleg: false, cura: -1, o: '', t: -99 });
     for (const q of this.sqs) this.junta(q); if (P.t >= this.tGen) { this.tGen = P.t + this.m.atento; this.general(); Guarda.reparte(this); for (const q of this.sqs) this.junta(q); }
     if (this.punta) this.cuidaPunta(); Guarda.cuida(this); Guarda.apunta(this);
-    for (const q of this.sqs) this.lleva(q); this.reserva();
+    for (const q of this.sqs) this.lleva(q); this.reserva(); if (this.mar !== null) this.mar.flota();
   }
   /** Quiénes son de un grupo y dónde está: el medio de los que ya llegaron. */
   junta(q) {
@@ -469,7 +469,7 @@ export class Estratega {
     const refugio = (de) => { let q = casa, a = -1e9; if (flaco) return casa; for (const p of fuera) { const d = this.adel(p.x, p.z); if ((de === undefined || d < de - 80) && d > a && P.pesa(o, p.x, p.z, 100) < 0.8 * (vG + 150)) { a = d; q = { x: p.x + this.ax * 14, z: p.z + this.az * 14 }; } } return q; };
     /* partidas: grupos chicos que toman lo flojo o cazan obreros */
     for (let j = this.sqs.length - 1; j > 0; j--) {
-      const q = this.sqs[j], v = V(q.ids); if (q === this.punta) continue; if (!q.ids.length) { this.sqs.splice(j, 1); continue; } if (q.n === 'puesto') { if (!this.tr.deja || P.bando[q.pt] !== b) this.disuelve(j); continue; } if (q.n === 'faro') { if (!this.mar.sigue(q)) this.disuelve(j); continue; } const malo = this.hayQue(q.cx, q.cz, 75);
+      const q = this.sqs[j], v = V(q.ids); if (q === this.punta) continue; if (!q.ids.length) { this.sqs.splice(j, 1); continue; } if (q.n === 'puesto') { if (!this.tr.deja || P.bando[q.pt] !== b) this.disuelve(j); continue; } if (q.n === 'faro') { if (!this.mar.sigue(q)) this.disuelve(j); continue; } if (q.n === 'mar') { if (!this.mar.cazan(q)) this.disuelve(j); continue; } const malo = this.hayQue(q.cx, q.cz, 75);
       if (q.n === 'caza') { if (malo > v * 1.5 || t > q.t0 + 75) { this.disuelve(j); this.tCaza = t + 70; continue; } const T = this.presa(v, q); if (T) { q.T = T; q.st = 'va'; } else { this.disuelve(j); this.tCaza = t + 50; } continue; }
       if (malo > v * 1.6 || (q.T?.hasta && t > q.T.hasta) || (q.T?.cuida && (t > q.t0 + 70 || !this.aire(o, q.T.x, q.T.z, 100)))) { this.disuelve(j); continue; } if (q.T?.pt !== undefined && P.bando[q.T.pt] === b) { if (this.mar !== null && this.mar.guarda(q)) continue; const G = m.visita ? null : this.flojo(q.cx, q.cz, v); if (G && (q.ids.length > 1 || P.tipo[q.ids[0]] === T.exp || adel(G.pt) < m.lejos * this.largo)) this.va(q, G, v); else this.disuelve(j); }
     }
@@ -479,7 +479,7 @@ export class Estratega {
       const C = L.filter((i) => (P.tipo[i] === T.exp || P.tipo[i] === T.nav) && U.get(i).lleg && P.hp[i] > P.hpMax[i] * 0.6).slice(0, 3), v = V(C); if (C.length && v < 0.5 * total) { const G = this.presa(v, null); if (G && this.z.num() < m.caza) this.aparte('caza', C, G, v); else this.tCaza = t + 15; }
     }
     if (P.conLey && !this.punta && M.st !== 'huye' && !(this.alarma?.p > MOLESTA)) this.reparos(L);
-    if (!this.punta && this.sqs.filter((q) => q.n !== 'puesto' && q.n !== 'faro').length - 1 < m.npar && L.length > 4 && M.st !== 'huye') {
+    if (!this.punta && this.sqs.filter((q) => q.n !== 'puesto' && q.n !== 'faro' && q.n !== 'mar').length - 1 < m.npar && L.length > 4 && M.st !== 'huye') {
       const G = this.flojo(M.cx, M.cz, total * 0.35); if (G && !(M.T?.pt === G.pt)) { const falta = Math.max(120, 1.4 * this.hayQue(G.x, G.z)), C = L.filter((i) => P.tipo[i] !== T.bes && P.tipo[i] !== T.art && U.get(i).sq === M).sort((x, y) => this.dista(x, G) / F.v[P.tipo[x]] - this.dista(y, G) / F.v[P.tipo[y]] || x - y), van = []; let v = 0; for (const i of C) { if (v >= falta) break; van.push(i); v += this.vale(i); } if (v >= falta && v < 0.45 * total) this.aparte('partida', van, G, v); }
     }
     // al abrirse los pueblos, uno solo por cada pueblo vacío de este lado: tomarlos no pide más, y el que manda a todos juntos a uno le regala los otros. A los que quedan a mitad de camino, de a dos: ahí va también el otro, y uno contra uno es tirar una moneda
@@ -597,7 +597,7 @@ export class Estratega {
   encima(q, g) {
     const P = this.P, o = 1 - this.bando, t = P.t; if (q.st === 'huye' || q.T?.presa !== undefined || this.aguardan(q)) return g;
     if (t >= (q.tc ?? 0)) {
-      q.tc = t + 2.5; q.firme = false; let v = 0, x = 0, z = 0, vuelan = 0, corren = 0, lejanos = 0; let paso = 0; for (const i of q.ids) paso += (F.v[P.tipo[i]] * 1.3) / q.ids.length; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (!F.arma[P.tipo[i]] || lejos(P.x[i], P.z[i], q.cx, q.cz) > 80) continue; const w = this.vale(i); v += w; x += P.x[i] * w; z += P.z[i] * w; if (P.tipo[i] === T.nav) vuelan += w; if (F.min[P.tipo[i]]) lejanos++; if (F.v[P.tipo[i]] > paso) corren += w; }
+      q.tc = t + 2.5; q.firme = false; let v = 0, x = 0, z = 0, vuelan = 0, corren = 0, lejanos = 0; let paso = 0; for (const i of q.ids) paso += (F.v[P.tipo[i]] * 1.3) / q.ids.length; for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (!F.arma[P.tipo[i]] || F.red[P.tipo[i]] === BARCO || lejos(P.x[i], P.z[i], q.cx, q.cz) > 80) continue; const w = this.vale(i); v += w; x += P.x[i] * w; z += P.z[i] * w; if (P.tipo[i] === T.nav) vuelan += w; if (F.min[P.tipo[i]]) lejanos++; if (F.v[P.tipo[i]] > paso) corren += w; }
       const mio = this.suma(q.ids); if (v < 0.12 * mio || vuelan > 0.5 * v || (corren > 0.5 * v && v < 0.4 * mio) || (x /= v, z /= v, v < 0.6 * mio && this.muro(o, x, z, 50) > 0.15 * mio) || (this.mar !== null && this.mar.mojado(x, z))) q.foco = null; else if (!q.foco || lejos(q.foco.x, q.foco.z, x, z) > 14) q.foco = { x, z }; q.firme = !!q.foco && q.st === 'aguanta' && v > 0.6 * mio && !lejanos && !!this.abrigo(q.x, q.z) && lejos(q.cx, q.cz, q.x, q.z) < 40;   // esperando, y con dónde cubrirse, que vengan ellos
     }
     return q.foco && !q.firme ? { q: 'avanzar', ...q.foco, r: 24 } : g;
@@ -656,7 +656,7 @@ export class Estratega {
       if (V[1] < 0.3 * N.v0 || (d < 45 && (nadie || t - G.en > 45))) this.une(false); return;
     }
     // a una la agarraron en el camino, o se le viene encima la tropa de ellos: la otra no la espera, le cae de costado al que la agarró. Si recién se separaban, vuelven a ser una
-    const gente = (q, r) => P.cerca(q.cx, q.cz, r, o).filter((i) => F.arma[P.tipo[i]] && !F.edif[P.tipo[i]]), viene = Q.map((q) => this.suma(gente(q, DOS.viene).filter((i) => lejos(P.x[i], P.z[i], G.x, G.z) > 62))), mal = Q.map((q, k) => Math.max(hay[k], viene[k] / 2) / V[k]), c = mal[0] > mal[1] ? 0 : 1;
+    const gente = (q, r) => P.cerca(q.cx, q.cz, r, o).filter((i) => F.arma[P.tipo[i]] && !F.edif[P.tipo[i]] && F.red[P.tipo[i]] !== BARCO), viene = Q.map((q) => this.suma(gente(q, DOS.viene).filter((i) => lejos(P.x[i], P.z[i], G.x, G.z) > 62))), mal = Q.map((q, k) => Math.max(hay[k], viene[k] / 2) / V[k]), c = mal[0] > mal[1] ? 0 : 1;
     if (mal[c] > DOS.choca) {
       if (lejos(M.cx, M.cz, N.cx, N.cz) < DOS.pegadas) return junta(); let x = 0, z = 0, v = 0; for (const i of gente(Q[c], DOS.viene)) { const w = this.vale(i); x += P.x[i] * w; z += P.z[i] * w; v += w; }
       entran(); G.choco = true; K.choque++; if (v) Q[1 - c].ayuda = { x: x / v, z: z / v }; return;

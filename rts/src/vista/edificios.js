@@ -58,7 +58,7 @@ const CELDAS_F = 'varying vec4 vC; varying vec2 vQ; void main() { vec2 q = abs(v
 
 export class Edificios {
   constructor(motor, modelos, P, mapa, yo = 0) {
-    Object.assign(this, { motor, modelos, P, mapa }); this.t = 0; this.uT = { value: 0 }; this.facs = [0, 1].map((b) => P.bandos?.[b]?.fac ?? modelos.facs[b] ?? modelos.facs[0]); this.color = [0, 1, 2].map((b) => colorDe(this.facs, b));
+    Object.assign(this, { motor, modelos, P, mapa, yo }); this.t = 0; this.uT = { value: 0 }; this.facs = [0, 1].map((b) => P.bandos?.[b]?.fac ?? modelos.facs[b] ?? modelos.facs[0]); this.color = [0, 1, 2].map((b) => colorDe(this.facs, b));
     /** Los pueblos son iguales para todos y cambian de mano: ahí la bandera dice de quién es, con el mismo verde y rojo del radar y de la barra de arriba, y no de qué facción. */
     this.colorPueblo = [0, 1, 2].map((b) => (deQuien(b, yo) === 'nadie' ? this.color[2] : new THREE.Color(marcaDe(b, yo)).multiplyScalar(APAGA)));   // los lugares que se ocupan, igual: ver _colorDe
     this.grupo = new THREE.Group(); this.grupo.name = 'edificios'; motor.escena.add(this.grupo); const u = { uT: this.uT, uInst: { value: null } }, { mat, som } = materialesEdi(modelos, u, { aniso: motor.opciones?.aniso ?? 4 });
@@ -120,11 +120,11 @@ export class Edificios {
 
   /** Una pieza suelta, sin dibujo ni sombra de más: va en el mismo que los edificios. Sólo desde `suma`. `n`: su nombre entero, 'ZJP_sak'; lo demás, como en `_pon`, y si no dice color lleva el de su bando. `alza`: a cuántos metros del suelo va, para que su sombra se vea aunque ella quede fuera de cuadro. */
   pieza(n, bando, x, y, z, d = {}) { const m = this.modelos.m[n]; if (m) this._pon(m, x, y, z, { color: this.color[bando], ...d }); return !!m; }
-  /** Escribe una instancia. `hunde`: metros bajo tierra; `tx`, `tz`: cuánto se tumba. */
-  _pon(m, x, y, z, { giro = 0, esc = 1, ey = 1, tx = 0, tz = 0, corte = ENTERO, quema = 0, torre = 0, marcha = 0, color, fab = 0, ret = 0, golpe = 0, semilla = 0, guia = SOLO, sombra = true, alza = 0 }) {
-    const e = this._e, R = m.radio * esc; e.center.set(x, y + m.medio, z); e.radius = R; const ve = this._fr.intersectsSphere(e); let da = false;
-    if (sombra) { da = ve; if (!da) { const l = (m.alto * esc + alza) / SOL.y; e.center.x -= SOL.x * l; e.center.z -= SOL.z * l; e.radius = R; da = this._fr.intersectsSphere(e); if (!da) { e.center.x += SOL.x * l * 0.5; e.center.z += SOL.z * l * 0.5; da = this._fr.intersectsSphere(e); } } } if (!ve && !da) return;
-    const M = this.malla, d = hypot(x - this._ojo.x, y - this._ojo.y, z - this._ojo.z), o = M.suma(m, ve, d < this._fino, da); if (o < 0) return;
+  /** Escribe una instancia. `hunde`: metros bajo tierra; `tx`, `tz`: cuánto se tumba; `ve`: cuánto se lo ve, de 0 a 1 (va de a puntitos: no suma ningún dibujo). */
+  _pon(m, x, y, z, { giro = 0, esc = 1, ey = 1, tx = 0, tz = 0, corte = ENTERO, quema = 0, torre = 0, marcha = 0, color, fab = 0, ret = 0, golpe = 0, semilla = 0, guia = SOLO, sombra = true, alza = 0, ve = 1 }) {
+    const e = this._e, R = m.radio * esc; e.center.set(x, y + m.medio, z); e.radius = R; const entra = this._fr.intersectsSphere(e); let da = false;
+    if (sombra) { da = entra; if (!da) { const l = (m.alto * esc + alza) / SOL.y; e.center.x -= SOL.x * l; e.center.z -= SOL.z * l; e.radius = R; da = this._fr.intersectsSphere(e); if (!da) { e.center.x += SOL.x * l * 0.5; e.center.z += SOL.z * l * 0.5; da = this._fr.intersectsSphere(e); } } } if (!entra && !da) return;
+    const M = this.malla, d = hypot(x - this._ojo.x, y - this._ojo.y, z - this._ojo.z), o = M.suma(m, entra, d < this._fino, da); if (o < 0) return; if (ve < 1) corte = 2 * ENTERO + ve;
     this._mano.setFromEuler(this._eul.set(tx, giro, tz, 'YXZ')); this._m.compose(this._v.set(x, y, z), this._mano, this._s.set(esc, esc * ey, esc)); this._m.toArray(M._matricesTexture.image.data, o);
     const D = M.datos.image.data; D[o] = corte; D[o + 1] = quema; D[o + 2] = torre; D[o + 3] = marcha; D[o + 4] = color.r; D[o + 5] = color.g; D[o + 6] = color.b; D[o + 7] = fab; D[o + 8] = ret; D[o + 9] = golpe; D[o + 10] = semilla; D[o + 11] = m.fila; for (let k = 0; k < 4; k++) D[o + 12 + k] = guia[k];
   }

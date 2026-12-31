@@ -2,7 +2,7 @@
 
 Mapas de costa, barcos para las diez y Alta Mar como la mejor en el mar. **En una frase: el mar es el otro frente. Con barcos se pesca, se cuida el cruce y se le tira a la costa; los pueblos y los Centros los sigue tomando la gente.**
 
-**De dónde sale cada número.** `[M]` medido, en una copia aparte del juego: dice cuántas partidas o peleas. `[P]` papel. `[O]` a ojo, hasta que se pruebe. **El campo de El Estrecho ya está en el motor** (`?mapa=estrecho`), y desde la etapa 2 también el Astillero, el Pesquero, la pesca y el cruce: lo que dice «con el juego de verdad» o «como quedó hecho» sale de ahí. Los barcos armados, no: pelearon en campo llano, haciendo de vehículos, y la flota de las partidas es simulada. En los precios, `c` es comida, `h` chatarra y `l` litio. Los guiones están en `simulador/agua/` (`plan`, `frente`, `camino` y `critico`, el de quien intentó romperlo).
+**De dónde sale cada número.** `[M]` medido, en una copia aparte del juego: dice cuántas partidas o peleas. `[P]` papel. `[O]` a ojo, hasta que se pruebe. **El campo de El Estrecho ya está en el motor** (`?mapa=estrecho`), y desde la etapa 2 también el Astillero, el Pesquero, la pesca y el cruce: lo que dice «con el juego de verdad» o «como quedó hecho» sale de ahí. Los barcos armados también, desde las etapas 3 a 5: donde dice «con los barcos de verdad» es del juego; lo que no lo dice es de antes, con vehículos haciendo de barcos en campo llano y una flota simulada. En los precios, `c` es comida, `h` chatarra y `l` litio. Los guiones están en `simulador/agua/` (`plan`, `frente`, `camino` y `critico`, el de quien intentó romperlo).
 
 **Las siete reglas, si se lee una sola parte:**
 1. Hay un edificio nuevo, el **Astillero**. En un campo seco no aparece.
@@ -73,9 +73,34 @@ En El Estrecho, además, hay 14 lugares para un Astillero en la bahía, al lado 
 
 En una línea cada uno: el Pesquero junta. La **Escolta** es rápida, baja Naves, descubre submarinos y caza al que cruza. El **Submarino** no se ve y hunde lo grande. El **Crucero** es lento y castiga la costa.
 
-**Esconderse.** Al Submarino se lo ve entero si tiene a menos de 38 m una Escolta, una Nave o un Astillero del otro. Si no, sólo desde 12 m. **Y cada vez que ataca tiene 30 % de quedar descubierto, aunque no haya Escoltas cerca** (decidido por quien hace el juego; reemplaza a «se ve si tiró hace menos de 2,5 s»). La suerte sale del azar de la partida (`P.azar`), para que repita igual. Descubierto, queda a la vista 6 s `[O]`. `P.visto` ya existe, pero hoy sólo le baja la puntería al que tira: falta que no se lo dibuje, que no salga en el radar y que no se lo pueda elegir (parte 12). **Si eso no entra en la etapa 4, el Submarino se ve siempre** en la primera tanda.
+**Esconderse.** Al Submarino se lo ve entero si tiene a menos de 38 m una Escolta, una Nave o un Astillero del otro. Si no, sólo desde 12 m. **Y cada vez que ataca tiene 30 % de quedar descubierto, aunque no haya Escoltas cerca** (decidido por quien hace el juego; reemplaza a «se ve si tiró hace menos de 2,5 s»). La suerte sale del azar de la partida (`P.azar`), para que repita igual. Descubierto, queda a la vista 6 s `[O]`. **Hecho, escondido de verdad:** el otro no lo dibuja, no lo oye, no le sale en el radar y no lo puede elegir ni apuntar; el dueño lo ve a medias, y en una repetición se ve todo. La regla es general (`nucleo/escondite.js`; quién ve a cuántos metros, en `ESCONDE`, de `tablas.js`): un nido de tierra o un francotirador son un renglón más. Medido: 154 de 480 torpedos lo delataron, 32 % [M].
 
-**Quién le gana a quién** [M: a igual plata, 1.600 por lado, 16 peleas por cruce]. El número es la vida que le queda al que gana, en %:
+**Quién le gana a quién, con los barcos de verdad** [M: `node pruebas/rueda.mjs --medidas`, en agua abierta y con las reglas de hoy, o sea con la infantería 10 % más fuerte y el Antitanque común que no les tira a las Naves]. A igual plata; el número es la vida que le queda al que gana, en %:
+
+| Barco contra barco | 1.600 por lado | con 540 | con 1.100 | con 2.400 |
+|---|---|---|---|---|
+| Escolta a Submarino | **52** (22 s) | 15 | 30 | 45 |
+| Submarino a Crucero | **71** (16 s) | 87 | 81 | 79 |
+| Crucero a Escolta | **62** (70 s) | 61 | 63 | 55 |
+| Escolta a Nave | 76 | 86 | 86 | 82 |
+
+La rueda gira para el mismo lado con cualquier plata. La Nave les gana a Submarinos y Cruceros sin perder nada (100 y 100). Desde la playa, 1.100 por lado (la vida que le queda a la tierra; con el menos, a los barcos):
+
+| | contra Escoltas | contra Cruceros |
+|---|---|---|
+| Tanque | 100 | −100 |
+| Antitanque | 41 | −100 |
+| Artillería | −56 | 27 |
+| Fusilero | −84 | −100 |
+| Explorador | −100 | −100 |
+| Dos Nidos | 100 | −100 |
+| Dos Cañones | 100 | −100 (los voltea en 138 s) |
+| Dos torres antiaéreas | 0 | −100 |
+| Un Astillero | 100 | −100 |
+
+Contra Submarinos el Astillero también gana (94), y nada de lo demás de tierra los ve ni ellos le tiran a la tierra. Lo que cambió respecto de la tabla vieja: el Antitanque aguanta más (28 a 41), y lo demás quedó donde estaba.
+
+**La tabla de antes, con vehículos haciendo de barcos** [M: a igual plata, 1.600 por lado, 16 peleas por cruce]. El número es la vida que le queda al que gana, en %:
 
 | Barco contra barco | | Con el aire | | Desde la playa, plantado a 14 m del agua [M: 1.100 por lado, 8 peleas] | |
 |---|---|---|---|---|---|
@@ -119,24 +144,24 @@ En la orilla, además, lo de siempre: Nido, Cañón y Depósito, con sus topes. 
 
 # 4. Qué se junta en el agua
 
-Lo mismo que en tierra: comida, chatarra y litio. No hay recurso nuevo. El Pesquero va y viene solo, como un obrero: carga 20, a 0,53 por segundo. (Era 0,6 con los campos más lejos. En el mapa hecho el Astillero queda a unos 25 m y no a 40, y con 0,6 cada uno traería 29 y no 27 [P: 20 de carga, 7 m/s de ida y de vuelta].)
+Lo mismo que en tierra: comida, chatarra y litio. No hay recurso nuevo. El Pesquero va y viene solo, como un obrero: carga 20, a **0,45** por segundo. (Fue 0,6 en el papel y 0,53 hasta que la computadora aprendió a usar los barcos: con 0,53 el que va al mar ganaba 77 de 100 contra el que no va, y la meta es de 60 a 70. Lo medido, más abajo.)
 
-| El Estrecho, de cada lado | Qué da | Cuánto tiene | Por minuto y Pesquero, en el papel [P] | Medido con el Pesquero de verdad [M] |
-|---|---|---|---|---|
-| **Cardumen y pecio**, en la caleta | comida y chatarra | 700 y 700 | 27 | **23 a 25** |
-| **Naufragio** | chatarra | 3.500 | 15 desde casa, 23 desde el faro | 13 desde casa, **19 a 20 desde el faro** |
-| **Salmuera** | litio | 3.000 | 12 desde casa, 28 desde el faro | 12 desde casa, **16 a 20 desde el faro** |
+| El Estrecho, de cada lado | Qué da | Cuánto tiene | Por minuto y Pesquero [M] |
+|---|---|---|---|
+| **Cardumen y pecio**, en la caleta | comida y chatarra | 700 y 700 | **21** |
+| **Naufragio** | chatarra | 3.500 | 12 desde casa, **16 a 18 desde el faro** |
+| **Salmuera** | litio | 3.000 | 8 desde casa, **16 desde el faro** |
 
-[M]: cuatro pesqueros en ese campo, un minuto para llegar y cinco contados, tres semillas del mapa, con el Astillero en la caleta (−266, −71) (`node pruebas/mar.mjs --partes m --medidas`). **Da menos que en el papel** porque el barco no va derecho: dobla, frena para arrimarse y descarga en el agua navegable más cercana al muelle, que en el faro queda a unos 25 m. La carga (20) y el ritmo (0,53) quedaron como estaban: con 23 a 25 el Pesquero sigue entre el obrero sin Depósito (20) y el que lo tiene pegado (34), que es lo que pide esta parte. Si la etapa 5 mide que la pesca no llega al 60 % de la tabla de etapas, lo primero a tocar es el ritmo. Desde el faro la ventaja se achica pero sigue: 19 contra 13 y 16 contra 12.
+[M]: cuatro pesqueros en ese campo, un minuto para llegar y cinco contados, tres semillas del mapa, con el Astillero en la caleta (−266, −71) (`node pruebas/mar.mjs --partes m --medidas`). El barco no va derecho: dobla, frena para arrimarse y descarga en el agua navegable más cercana al muelle, que en el faro queda a unos 25 m. Con 21 el Pesquero queda apenas arriba del obrero sin Depósito (20) y lejos del que lo tiene pegado (34).
 
 **El faro es muelle desde la etapa 2**, y no desde la 3: el pueblo propio con agua navegable a 30 m o menos recibe la pesca (`MAR.atraca`; medido en 5 semillas, el faro tiene agua navegable a entre 22,9 y 25,5 m, y Las ruinas, el pueblo que le sigue, a 37,5: con 30 entra el faro y ninguno más).
 
 Un obrero junta 20 por minuto desde el Centro y 34 con el Depósito pegado (`ECONOMIA.md`). Las cantidades son a ojo.
 
 - **Por qué ir temprano.** Un Pesquero rinde entre un obrero con Depósito y uno sin, y **no ocupa lugar**: es crecer por encima del techo de 60. Por eso hay tope, cuatro.
-- **Cuánto pesa.** Astillero y cuatro pesqueros, 470: vuelve en unos cuatro minutos y medio [P, con 27; con los 23 a 25 medidos, unos cinco]. A los 7:00 traen 107 por minuto, y todo lo demás unos 510 [P].
-- **Por qué salir.** Lo de la caleta alcanza hasta cerca de los 17:00 [P]. Después hay que ir al medio.
-- **El faro es muelle.** El que lo tiene descarga ahí: el naufragio le rinde un 60 % más, y la salmuera más del doble. Además da su litio, como todo pueblo.
+- **Cuánto pesa.** Astillero y cuatro pesqueros, 470: vuelve en unos cinco minutos y medio [P, con los 21 medidos]. Los cuatro traen 84 por minuto; a los 7:00 todo lo demás trae unos 510 [P].
+- **Por qué salir.** Lo de la caleta alcanza hasta cerca de los 22:00 [P]. Después hay que ir al medio.
+- **El faro es muelle.** El que lo tiene descarga ahí: el naufragio le rinde casi la mitad más, y la salmuera el doble. Además da su litio, como todo pueblo.
 
 **Cuánto cambia la partida.** El que pesca tranquilo contra uno que ni pesca ni lo molesta, en El Estrecho. Se busca que gane de 60 a 70 % [M: pesca simulada, 40 partidas cada vez, más o menos 15 puntos]:
 
@@ -148,12 +173,25 @@ Un obrero junta 20 por minuto desde el Centro y 34 con el Depósito pegado (`ECO
 
 Son pocas partidas, así que es un indicio y no una certeza: bajar de seis a cuatro no movió nada, y que cada uno junte menos, sí. **La perilla es cuánto junta cada uno.**
 
-**Con el juego de verdad** [M, etapa 2: la computadora que va al mar contra la misma computadora con `m.mar = 0`, que ni hace Astillero, ni pesca, ni cruza. El Estrecho, Normal contra Normal, sin leyes, 50 semillas jugadas de los dos lados: `node tools/cruces.mjs COMUN COMUN+mar=0 --mapa estrecho --siempre --n 100`]: la que va al mar **gana 65 de 100 (entre 55 y 74)**; 62 % de la izquierda y 68 % de la derecha. Está en la meta **con la perilla donde estaba: carga 20 y ritmo 0,53, sin tocar**. Las mismas 100, antes del último retoque a cómo cruza (pedía 2,5 veces lo de enfrente y no 3), habían dado 66 (entre 56 y 75); y 40, con una computadora menos afinada, 65 (entre 50 y 78). Lo que la pesca simulada no veía:
+**Con el juego de verdad, antes de los barcos de guerra** [M, etapa 2, con el ritmo en 0,53: la computadora que va al mar contra la misma computadora con `m.mar = 0`, que ni hace Astillero, ni pesca, ni cruza. El Estrecho, Normal contra Normal, sin leyes, 50 semillas jugadas de los dos lados: `node tools/cruces.mjs COMUN COMUN+mar=0 --mapa estrecho --siempre --n 100`]: la que va al mar **gana 65 de 100 (entre 55 y 74)**; 62 % de la izquierda y 68 % de la derecha. Está en la meta **con la perilla donde estaba: carga 20 y ritmo 0,53, sin tocar**. Las mismas 100, antes del último retoque a cómo cruza (pedía 2,5 veces lo de enfrente y no 3), habían dado 66 (entre 56 y 75); y 40, con una computadora menos afinada, 65 (entre 50 y 78). Lo que la pesca simulada no veía:
 
 - **Pesa el faro tanto como la pesca.** La que ignora el agua no llega al faro si no es con Naves. La otra lo toma a pie a los 7:44 (mediana; en las 100) y lo tiene al final en 88. De sus 65 victorias, 16 son por los cinco pueblos; de las 35 de la otra, 3.
 - **La pesca sola es poca**: 1.922 por partida (los 1.400 de la caleta y unos 500 de afuera), contra los 470 del Astillero y los cuatro, y un pesquero más que hay que reponer (se hacen 5,0 y hunden 1,2). Deja unos 1.400 en una partida de 32 minutos.
 - **Ir a los 2:30 a la computadora no le sirve** (parte 10): con el Astillero a esa hora pierde la carrera por los pueblos y a los 20:00 todavía no recuperó lo que puso. Va a los 5:30, y los cuatro pesqueros están cerca de los 9:45: lo de la caleta no se acaba a los 17:00 sino entre los 21:00 y los 23:00 [una partida mirada].
 - Si un día hay que mover la perilla, lo prolijo es **subir o bajar la carga y el ritmo juntos**: el barco hace los mismos viajes y trae más o menos, y la tabla de arriba se multiplica entera. Tocar sólo el ritmo mueve la caleta y casi no mueve lo de afuera, que es casi todo viaje.
+
+**Con los barcos de guerra** [M: el juego entero, con obstáculos, casas para ocupar y las cuatro clases de barco; Normal contra Normal, sin leyes. Entre paréntesis, dónde cae la verdad 95 de cada 100 veces]. Con el ritmo en 0,53, la que va al mar le ganaba **77 de 100** (68 a 85) a la que lo ignora, y sobraba. Para saber de dónde salía se probó cada cosa sola:
+
+| La que va al mar | Gana contra la que lo ignora | Partidas |
+|---|---|---|
+| Pesca y va al faro, sin barcos de guerra | 78 % (66 a 87) | 60 |
+| Sólo pesca | 63 % (51 a 74) | 60 |
+| Sólo va al faro | 57 % (44 a 68) | 60 |
+| Todo, con el Crucero pegándole menos a la orilla | 60 a 67 % | 120 |
+| Todo, con el ritmo en 0,40 | 58 % (46 a 70) | 60 |
+| **Todo, con el ritmo en 0,45** | **63 % (53 a 72)** ✓ | 100 |
+
+Lo que sobraba era pesca más faro, no el Crucero: si se le baja a él, armarse rinde menos que pescar solo. Quedó el ritmo en 0,45 y el Crucero con los números de antes, pero con **arma propia** (`naval`), así se lo puede tocar sin mover la Artillería.
 
 ---
 
@@ -203,7 +241,9 @@ O sea: **a una isla cerca de la costa se llega igual, con el mar perdido. A un f
 
 **Para que ganarlo sirva:** el Crucero llega a los fierros de casa, a Las ruinas y a todo el camino de la bahía; la pesca del medio; el faro, y cruzar tranquilo.
 
-**Lo que la simulación ya avisa: hoy la flota resta** [M: pesca y tres Escoltas de mentira, que se reponen cada vez que se hunden, contra uno que ignora el mar pero cruza gratis]:
+**Con los barcos de verdad la flota suma** [M: etapa 5]: el que pesca y se arma le gana al que sólo pesca el 60 % de las veces (47 a 71). No hizo falta tocar ningún precio: la primera computadora perdía (33 %) porque compraba dos Escoltas de gusto y las dejaba esperando. Lo que la dio vuelta fue mandarlas a los pesqueros del otro (le hunden 11 por partida y pesca 1.113 contra 1.949) y los Cruceros a la costa. El detalle, en la parte 11.
+
+**Lo que avisaba la simulación, antes: la flota resta** [M: pesca y tres Escoltas de mentira, que se reponen cada vez que se hunden, contra uno que ignora el mar pero cruza gratis]:
 
 | | Sólo pesca | Pesca y se arma |
 |---|---|---|
@@ -283,16 +323,17 @@ Los nombres son del mod (`17_research.yaml`). El destructor de Alta Mar ahí se 
 
 # 10. La computadora
 
-**La de hoy ya juega con agua que se cruza sola, sin tocarle una línea** (parte 7). Donde no se cruza, ya sabe no mandar a pie a una isla: es la mitad del punto 1, y `islas` se vacía cuando aprende a cruzar. Los puntos 1 y 2 y el cruce a pie **ya están** (etapa 2, `src/nucleo/agua/flota.js`; lo cuida `pruebas/flota.mjs`); del 3 al 7, la flota armada, falta:
+**La de hoy ya juega con agua que se cruza sola, sin tocarle una línea** (parte 7). Donde no se cruza, ya sabe no mandar a pie a una isla: es la mitad del punto 1, y `islas` se vacía cuando aprende a cruzar. Los puntos 1 y 2 y el cruce a pie **ya están** (etapa 2, `src/nucleo/agua/flota.js`; lo cuida `pruebas/flota.mjs`); y del 3 al 7, la flota armada, también (etapa 5, `src/nucleo/agua/armada.js`), con los cambios que dice cada uno:
 
 1. **Astillero a los 5:30** (hecho; el Fácil, a los 9:20). Acá decía 2:30 y **con el juego de verdad no da**: a esa hora abren los pueblos, y los 150 del Astillero son los dos fusileros con los que se ganan. [M: en El Estrecho contra la que ignora el agua, 16 partidas por horario; lo que le lleva a los 20:00 en lo juntado y en lo que vale la tropa: a las 2:30, +88 y −111; a las 4:30, +454 y −117; **a las 5:30, +697 y +61**; a las 6:40, +650 y +187 (`plan/simulador/agua/compu/eco.mjs`; medido antes de los últimos retoques a cómo cruza, y no se volvió a medir)]. Lo pone en su caleta, con el atraque lo más cerca que se pueda del cardumen y del pecio y sin pisar una calle; en la partida queda listo a los 6:07 [M, mediana]. Hasta tenerlo, los pueblos de las islas le quedan vedados.
 2. **Pesca** (hecho): cuatro pesqueros (el Fácil, dos), que salen cerca de los 9:45 y no a los 5:00 [M, mediana de 16]: los dos primeros van con lo urgente y los otros dos esperan su turno, porque se pagan con la misma chatarra que los Depósitos. Los repone si no se los están hundiendo, los pasa al naufragio y a la salmuera cuando se acaba lo de casa (entre los 21:00 y los 23:00 en una partida mirada) y descarga en el faro si es suyo. **No hizo falta contarlos como obreros para pasar de etapa**: no ocupan lugar y la computadora de verdad hace los mismos obreros con pesqueros que sin ellos, así que a los 20:00 va por la misma etapa que la que no pesca [M, las mismas 16]. Sí se cuentan como manos (0,8 de obrero en casa y 0,5 afuera) para repartir a los obreros entre comida, chatarra y litio.
 2 bis. **Cruzar a pie** (hecho; no estaba en la lista porque cuando se escribió sólo cruzaban las Naves). Al pueblo del otro lado va **una partida y no el grueso**: los menos que hagan falta, sin artillería ni nada que vuele; si está vacío, los de a pie, y si lo cuidan, adelante lo que aguanta. Se junta en la playa más cercana a la isla (medio minuto), y cruza sólo si vale **3 veces** lo que hay parado enfrente, contando lo que anda por toda la isla y los Astilleros del otro que tiran al agua: va medio minuto a flote sin tirar. [O, mirando partidas: con 1,5, cuatro partidas seguidas de 600 a 800 contra un Nido y un guardia cruzaron y no volvió ninguna; con 2,5, diez de a pie contra un Nido y dos fusileros, tampoco; con 2,8 y 3,1 y tanques adelante, lo tomaron]. Con el enemigo en casa no empieza a cruzar. Si no le da, espera 45 s y lo deja por dos minutos y medio; cada vez que cruza y vuelve sin el pueblo espera más y pide la mitad más. El grueso cruza nada más que por el quinto pueblo o cuando el otro ya tiene los cinco. Al faro tomado le deja dos guardias y un Nido **sólo si el otro puede llegar** (sabe cruzar o tiene naves). Con las leyes de `?propio=1`: lo que cada una sabía de «islas» se le va al aprender a cruzar; la cuenta de cuánto hay que llevar a un lugar (`hayQue`) da el triple si el lugar está en una isla, así que la ley que hace sus cuentas con eso (la Unión, para contratar) pide de más sin saber nada del agua; y el grupo que arma una ley por su cuenta se junta en la playa y cruza.
-3. **Dos cuentas de fuerza**, mar y tierra. Un barco no cuenta para un asalto, ni para rendirse, ni para tomar un pueblo.
-4. **Una flota, un solo grupo, tres tareas en este orden:** cuidar los pesqueros, ir 40 m adelante del que cruza, y tirarle a lo que esté cerca del agua. A los barcos va el 25 % de la plata de guerra en El Estrecho y el 35 % en Los Canales [O]. Escoltas siempre; Cruceros si ve Escoltas; Submarinos si ve Cruceros.
-5. **La flota no entra a tiro de un Cañón persiguiendo gomones, y no se compra de gusto.** Si el otro no tiene nada en el agua, dos Escoltas y basta. Si el otro tiene cuatro pueblos, ningún barco. En la simulación hacía las dos cosas mal, y en Los Canales perdía casi cuatro flotas por partida [M].
+3. **Dos cuentas de fuerza**, mar y tierra. Un barco no cuenta para un asalto, ni para rendirse, ni para tomar un pueblo. (Hecho. En el mar cuenta sólo los que ve o vio hace menos de 75 s, y cuánto puede una flota contra la otra lo dice la rueda.)
+4. **Una flota, un solo grupo, tres tareas en este orden:** cuidar los pesqueros, ir 40 m adelante del que cruza, y tirarle a lo que esté cerca del agua. A los barcos va el 25 % de la plata de guerra en El Estrecho y el 35 % en Los Canales [O]. Escoltas siempre; Cruceros si ve Escoltas; Submarinos si ve Cruceros. **Como quedó:** el 25 % es lo que valen los barcos contra lo que vale todo, con un tope de 42 % si el otro tiene más; un Submarino por cada Crucero que ve; y las tareas son más y en este orden: volverse si no le da (los averiados se arreglan en el Astillero), cuidar lo propio, agarrar a los que cruzan, ir delante de los suyos, la flota del otro, tirarle a la costa, sus pesqueros, y taparle el campo donde pesca. El Crucero sigue con el mismo blanco hasta que cae, y primero los del pueblo de la isla: así se vacía y va la partida a sacárselo.
+5. **La flota no entra a tiro de un Cañón persiguiendo gomones, y no se compra de gusto.** Si el otro no tiene nada en el agua, dos Escoltas y basta. Si el otro tiene cuatro pueblos, ningún barco. En la simulación hacía las dos cosas mal, y en Los Canales perdía casi cuatro flotas por partida [M]. **Como quedó:** contra el que no anda en el agua, ninguna Escolta, y no dos: con dos le ganaba 38 de 100 y sin ellas le gana 62 de 100. Una si el otro pesca o cruza; dos cuando ya sacó un barco de guerra o tiene Naves. Sí hace Cruceros contra el que ignora el agua, si en tierra no va muy abajo (0,7 de lo que vale la tropa del otro): es lo que hace que ignorar el agua se sienta. El Fácil, una Escolta desde los 18:00 y ningún Crucero.
 6. **Playa:** de una lista que trae el mapa, la que tenga menos defensas y menos tropa. Cruzan de a ocho lugares o más. (En la etapa 2 el mapa no trae lista y hay una sola: la orilla del continente con menos agua hasta la isla, del lado de cada uno.)
-7. **Si perdió el mar:** Artillería y un Nido al lado del Astillero, y Naves.
+7. **Si perdió el mar:** Artillería y un Nido al lado del Astillero, y Naves. (Hecho; por dos minutos no compra barcos.)
+8. **El faro del otro** (agregado): si le da la cuenta del punto 2 bis, va a sacárselo; con el agua limpia, antes le tiran los Cruceros. En la prueba, a uno que lo perdió a los 11:00 le lleva dos minutos.
 
 ---
 
@@ -303,10 +344,10 @@ Cada una se juega y se mide antes de la que sigue. En gris hasta la 6.
 | | Qué | Qué se puede jugar | No se sigue sin |
 |---|---|---|---|
 | **1** | El Estrecho (**el campo ya está**), y la tropa que cruza sola desde el arranque | Una partida entera con islas | Estepa **exactamente** igual (`viejas.mjs`). Terminan 20 de 20 antes de la hora |
-| **2** | Astillero, el permiso de cruzar, la red de barcos y el Pesquero. De la computadora, los puntos 1 y 2 y cruzar a pie | Ir al mar temprano | El que pesca tranquilo gana de 60 a 70 % contra el que no. Si se pasa, que junten más despacio. **Medido: 65 de 100, sin tocar nada** (abajo) |
-| **3** | Escolta (el faro como muelle ya salió con la 2) | La pelea por la pesca | Los cruces de la parte 2, con orilla de verdad. 6 ms por paso, como hoy |
-| **4** | Submarino y Crucero | La marina entera | La rueda, en una prueba como `contras.mjs`. El Centro del arranque, fuera de tiro. El Submarino, escondido de verdad o a la vista siempre |
-| **5** | La computadora, puntos 1 a 7 | Contra ella, en El Estrecho | **El que pesca y se arma le gana al que sólo pesca. Ignorar el agua: gana de 30 a 40 %. Perder el primer choque: 35 o más**, también con dos Cruceros enfrente. 200 partidas, y cuántas se pierden por los cinco pueblos |
+| **2** | Astillero, el permiso de cruzar, la red de barcos y el Pesquero. De la computadora, los puntos 1 y 2 y cruzar a pie | Ir al mar temprano | El que pesca tranquilo gana de 60 a 70 % contra el que no. Si se pasa, que junten más despacio. **Medido: 65 de 100** (abajo); con los barcos se pasó, y ahora juntan más despacio (parte 4) |
+| **3** | Escolta (el faro como muelle ya salió con la 2). **Hecha** | La pelea por la pesca | Los cruces de la parte 2, con orilla de verdad. 6 ms por paso, como hoy |
+| **4** | Submarino y Crucero. **Hecha** | La marina entera | La rueda, en una prueba como `contras.mjs`. El Centro del arranque, fuera de tiro. El Submarino, escondido de verdad o a la vista siempre |
+| **5** | La computadora, puntos 1 a 7. **Hecha** (medida abajo) | Contra ella, en El Estrecho | **El que pesca y se arma le gana al que sólo pesca. Ignorar el agua: gana de 30 a 40 %. Perder el primer choque: 35 o más**, también con dos Cruceros enfrente. 200 partidas, y cuántas se pierden por los cinco pueblos |
 | **6** | Los Canales | El segundo mapa | Con el agua a costo 1, mediana de 25 a 38 minutos; menos de 5 % llega a los 50:00 |
 | **7** | Los modelos (el agua de El Estrecho ya está dibujada) | Con su cara | Una partida baja menos de 9 MB, contando también las unidades únicas. Cuadros por segundo en una máquina floja, medidos |
 | **8** | Alta Mar: números, Leviatán y peaje de los faros. Elegir mapa en el inicio | **Todo lo que sale con las diez** | Las metas de la parte 8, lo que rinde el peaje, y los 45 cruces en El Estrecho |
@@ -332,6 +373,38 @@ Cada una se juega y se mide antes de la que sigue. En gris hasta la 6.
 - **(d) Costo por paso** [4 partidas por campo, tiempo de procesador y no de reloj, sin contar el paso que arma el mapa; `compu/paso.mjs`]: en la Estepa 0,20 ms de media (0,07 de mediana; 1,8 el 99 %; 5,7 el 99,9 %; 36 el peor) y en El Estrecho 0,31 (0,19; 2,1; 5,1; 27). **El agua cuesta 0,11 ms por paso de media**: las redes de más, los pesqueros y la orilla. La cola, que es lo que se nota, es la misma, y queda debajo de los 6 ms de la etapa 3.
 - **Con las cuatro leyes** (`?propio=1`), cada una contra la común en El Estrecho, 6 partidas: la Comuna gana 2, la Unión 4, el Reino Celeste 4 y el Shogunato 2. Terminan las 24, todas hacen Astillero (entre 6:21 y 8:37) y pescan (de 1.458 a 1.928). **Con 6 no se puede decir quién es más**; lo que se ve: el Shogunato pierde 3 de 4 por los cinco pueblos, porque su Astillero sale a los 7:45, el faro ya es del otro (7:44) y con Nido y guardias no lo saca. Eso es de los 45 cruces de la etapa 8.
 - **La Estepa, idéntica**: `pruebas/propio/viejas.mjs todas`, las dos partes, todo bien con el código final.
+
+**Medido al cerrar la etapa 5, con el ritmo todavía en 0,53** [M: Normal contra Normal, sin leyes, con los barcos de verdad y las defensas de `DEFENSA.md`; `tools/cruces.mjs --mapa estrecho --siempre`]. Entre paréntesis, dónde cae la verdad 95 de cada 100 veces.
+
+| Meta | Dio | Partidas |
+|---|---|---|
+| El que pesca y se arma le gana al que sólo pesca | **60 %** (47 a 71) ✓ | 60 |
+| El que ignora el agua del todo gana de 30 a 40 % | **38 %** (29 a 48) ✓ | 100 |
+| Perder el primer choque en el mar deja 35 % o más | **39 %** (29 a 51) ✓ | 71, de 80 |
+| La mediana, de 25 a 38 minutos | **33:47**, **31:44** y **31:55** ✓ | las 240 |
+| Casi todas, antes de la hora | **todas**; la más larga, 58:44 ✓ | las 240 |
+
+De esas 240, 56 se ganaron por los cinco pueblos. Entre dos iguales la izquierda ganó 33 de 80, pero en las 343 medidas antes, con casi las mismas reglas, ganó 173: no hay lado. **No se tocó ningún número de la tabla de barcos**: con la primera computadora el que se arma ganaba 33 % contra el que sólo pesca y 38 % contra el que ignora el agua, y lo que se arregló fue cómo los usa. Por partida hace 2,3 Escoltas, 0,5 Submarinos y 1 Crucero contra uno que también se arma. La cuenta de cada una se repite con `COMUN COMUN+flota=0`, `COMUN COMUN+mar=0` y `COMUN COMUN`.
+
+**Medido otra vez, con el juego entero y el ritmo en 0,45** [M: las mismas metas, ahora con obstáculos, casas para ocupar, defensas que apuntan y el Crucero con arma propia. Son los números que valen]:
+
+| Meta | Dio | Partidas |
+|---|---|---|
+| El que pesca y se arma le gana al que sólo pesca | **56 %** (49 a 62) ✓ | 200 |
+| El que ignora el agua del todo gana de 30 a 40 % | **37 %** (28 a 47) ✓ | 100 |
+| Perder el primer choque en el mar deja 35 % o más | **39 %** (28 a 52) ✓ | 56, de 60 |
+| Entre dos iguales, ningún lado gana más | **50 %** la izquierda (38 a 62) ✓ | 60 |
+| La mediana, de 25 a 38 minutos | **33:01**, **34:03** y **33:18** ✓ | las 360 |
+
+Por los cinco pueblos se ganaron 75 de las 360, y 4 llegaron a la hora sin ganador. Entre dos iguales, cada uno hace 2,6 Escoltas, 0,5 Submarinos y 0,9 Cruceros, y le hunden casi 6 pesqueros: pesca 1.450 contra los 1.925 del que pesca solo.
+
+**Por paso** [M: `paso.mjs --n 4 --siempre`, con la máquina quieta]: 5,3 ms el 99,9 % en El Estrecho (4,9 antes de la flota) y 5,6 en la Estepa (5,2): entra en los 6 que se piden, pero queda poco.
+
+**Lo flojo.** Con estas partidas, el que pierde el primer choque puede estar un poco abajo de la meta. No se midió aparte con dos Cruceros enfrente. La computadora hace pocos Submarinos: sólo cuando ve un Crucero. Y con ley propia los barcos se juegan y no se rompen, pero los 45 cruces en El Estrecho son de la etapa 8.
+
+**Los tres cascos** entraron con lo que quedaba: `mar.json` pasó de 81 a 150 KB (tope propio, 160) y la partida más pesada, de 8,83 a 8,92 MB (tope 9,00). Escolta 1.089 triángulos, Submarino 417, Crucero 1.453; no suman dibujos.
+
+**Los nombres por facción de la parte 9 no se pusieron:** en el juego dicen Escolta, Submarino y Crucero para las diez. Varios de la lista son nombres de lugares o de barcos de verdad (los del Shogunato, por ejemplo) y hay que elegirlos de nuevo.
 
 **Modelos.** Escolta, Submarino, Crucero y Astillero por diez facciones serían 40, y ocho no tienen ningún barco de donde partir. En la primera tanda, **un casco común por tipo, con el remate y el color de cada una**; propios enteros, sólo los de Alta Mar. Más Pesquero, gomón y pontón, comunes para todas.
 
@@ -392,6 +465,17 @@ Lo de «todavía no sabés cruzar» quedó en los mismos tres lugares: `esIsla` 
 **Revisada de afuera, con las cuatro partes juntas.** Lo que se cambió: el rótulo del faro con ley propia (Comuna, Unión, Shogunato) ahora pregunta por el bando que mira (`esIsla`) y no por el dueño del pueblo, que si no decía «no se cruza» aunque ya hubiera Astillero; la ronda del cardumen y la salmuera se abrió a `c.r`; el núcleo lleva `eco.pescado` y el final lo dice; y el remate del Astillero de cada facción pasó a su archivo de `tools/edificios` (la regla de que nadie más las nombra: `pruebas/facciones.mjs`), con `mar.json` igual byte a byte. `pruebas/propio/FCU.mjs` mira lo del auto y el faro antes de los 5:30, que es cuando la computadora pide el Astillero, y suma el caso con Astillero. Los dos cambios de `pesca.js` mueven la marca de las repeticiones.
 
 **Visto jugando, sin medir** (son observaciones de una o dos partidas, no números para el plan): con el arranque de siempre se puede poner el Astillero en el segundo 0, y un fusilero solo llega a tomar el faro a los 2:44, catorce segundos después de que abren los pueblos. Con ley propia, una partida de cada una: la Comuna llega igual a los 2:44, y el Shogunato, que arranca con 80 de chatarra, recién puede pagar el Astillero a 1:44. La computadora en Normal pide su Astillero a los 5:30 y en una de dos partidas miradas no fue nunca a sacarlo. Los 18 de litio por minuto desde el minuto 3 con 150 de chatarra y un fusilero es la jugada más barata del mapa: si está bien así, queda preguntado a quien hace el juego. El Astillero no sirve de torre adelantada (sólo le tira a lo que está en el agua) y los pesqueros no tapan el paso (a flote no se empuja). Desembarcar contra un Nido y cinco de tropa cuesta de 10 a 12 de cada 14, como quería la parte 4.
+
+**Lo que se hizo en las etapas 3 a 5** (el mapa, en `ARQUITECTURA.md`, «La flota»):
+
+| Archivo | Qué es |
+|---|---|
+| `nucleo/escondite.js` | Estar escondido, para cualquier tipo: quién ve a cuántos metros, la suerte cuando tira |
+| `nucleo/agua/armada.js` | La flota de la computadora (parte 10, puntos 3 a 8) |
+| `tools/edificios/flota.mjs` | Los tres cascos, el periscopio y el torpedo |
+| `pruebas/rueda.mjs`, `escondite.mjs`, `mando/flota.mjs` | La rueda y la playa; la regla de esconderse, guardada y repetida; el tablero con mouse y teclado |
+
+Tocado de los comunes: en el núcleo `tablas.js`, `datos.js`, `partida.js`, `combate.js`, `marcha.js`, `estratega.js`, `agua/cruce.js`, `agua/orilla.js`, `agua/flota.js` y una línea en `propio/ASC.js`, `NAS.js`, `FCU.js` y `ventajas.js` (lo de tierra no sube al barco); en el mando `fichas.js`, `ley.js`, `seleccion.js`, `entrada.js`, `radar.js`, `panel.js`, `hud.js`, `mapas.js`, `final.js`, `consejos.js`, `iconos.js` y `estilo.css`; en la vista `barcos.js`, `edificios.js`, `modelosedi.js`, `unidades.js`, `marcas.js`, `efectos.js`, `fx/capas.js`, `sonido.js` y `son/recetas.js`.
 
 **Los tres archivos que pedía esta parte ya están**, en `src/nucleo/agua/`: `cruce.js`, `pesca.js` (el Carguero usará lo mismo) y `flota.js`. **Todo cuelga de `mapa.agua`**: sin eso no corre nada y la Estepa no cambia. Lo que sigue es la lista de dónde se tocó, como se escribió antes de hacerlo:
 

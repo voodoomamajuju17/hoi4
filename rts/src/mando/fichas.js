@@ -1,4 +1,4 @@
-import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, REPARAR, SUBE, TRUEQUE, COBIJO, BARRICADA, MAR, OCUPA } from '../nucleo/datos.js';
+import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, REPARAR, SUBE, TRUEQUE, COBIJO, BARRICADA, MAR, OCUPA, ESCONDE } from '../nucleo/datos.js';
 import { FACCIONES } from '../facciones/index.js';
 
 /**
@@ -62,9 +62,12 @@ const D = {
   // los de una sola facción: sin tecla ni foto, y en el juego de siempre no los nombra nadie. El nombre de cada una sale de su `propio.cosas`
   age: { pl: 'Agentes', hace: '', mas: '' }, car: { pl: 'Cargueros', hace: '', mas: '' }, bar: { pl: 'Barcazas', f: 1, hace: '', mas: '' }, arp: { pl: 'Arponeras', f: 1, hace: '', mas: '' }, monte: { pl: 'Montes', hace: '', mas: '' }, cuba: { pl: 'Cubas', f: 1, hace: '', mas: '' },
   campamento: { pl: 'Campamentos', hace: '', mas: '' }, colonia: { pl: 'Colonias', f: 1, hace: '', mas: '' }, templo: { pl: 'Templos', hace: '', mas: '' }, andamio: { pl: 'Andamios', hace: '', mas: '' }, aldea: { pl: 'Aldeas', f: 1, hace: '', mas: '' },
-  // los del mar (plan/AGUA.md, etapa 2): sólo se ven en un mapa con agua. Todavía sin foto: van con el dibujo de iconos.js. Las letras solas ya están todas repartidas: el Astillero va con Mayús+F, que tampoco usa ningún verbo de facción
+  // los del mar (plan/AGUA.md): sólo se ven en un mapa con agua. Sin foto: van con el dibujo de iconos.js. Las letras solas ya están todas repartidas: el Astillero va con Mayús+F, que tampoco usa ningún verbo de facción
   pesq: { pl: 'Pesqueros', t: 'R', hace: 'Junta en el mar', mas: `Va y viene solo entre un campo de mar y tu ${EDI.astillero.n} o tu faro, el que le quede más cerca. Trae ${MAR.carga} por viaje. No ocupa lugar, pero son ${letras(UNI.pesq.tope)} como mucho. No pelea: si le tiran se guarda en el ${EDI.astillero.n}, que además lo arregla.` },
-  astillero: { pl: 'Astilleros', t: 'Mayús+F', gana: 'tropa a flote y barcos', pierde: 'lo que le tire desde tierra', hace: 'Para pescar y cruzar', mas: `Va en la orilla, pegado al agua. Con el primero, toda tu tropa cruza el agua sola: a flote va despacio, no tira y recibe ${MAR.mitad === .5 ? 'la mitad' : `el ${pc(MAR.mitad)}`} del daño. Saca pesqueros, recibe lo que pescan y arregla al barco que se queda quieto a menos de ${MAR.cerca} m.` },
+  astillero: { pl: 'Astilleros', t: 'Mayús+F', gana: 'tropa a flote y barcos', pierde: 'lo que le tire desde tierra', hace: 'Para pescar y cruzar', mas: `Va en la orilla, pegado al agua. Con el primero, toda tu tropa cruza el agua sola: a flote va despacio, no tira y recibe ${MAR.mitad === .5 ? 'la mitad' : `el ${pc(MAR.mitad)}`} del daño. Saca pesqueros, recibe lo que pescan y arregla al barco que se queda quieto a menos de ${MAR.cerca} m. Al submarino lo ve a ${ESCONDE.sub.ven.astillero} m.` },
+  esc: { pl: 'Escoltas', f: 1, t: 'E', gana: 'submarino, nave y tropa a flote', pierde: 'crucero, y tanques en la playa', hace: 'Rápida, cuida el mar', mas: `Es el único barco que le tira a lo que vuela, y el que ve al submarino, a ${ESCONDE.sub.ven.esc} m. Alcanza a los que cruzan antes de que lleguen.` },
+  sub: { pl: 'Submarinos', t: 'T', gana: 'crucero, astillero y pesquero', pierde: 'escolta y nave', hace: 'Escondido, no lo ven', mas: `El otro no lo ve ni le puede tirar, salvo a menos de ${ESCONDE.sub.ven.esc} m de una escolta, una nave o un astillero, o de ${ESCONDE.sub.todos} m de cualquiera. Cada torpedo tiene ${pc(ESCONDE.sub.tira)} de dejarlo a la vista ${ESCONDE.sub.queda} s. A tierra sólo le tira al ${EDI.astillero.n}.` },
+  cru: { pl: 'Cruceros', t: 'F', gana: 'escolta, y lo que esté cerca de la costa', pierde: 'submarino y nave', hace: 'Castiga la costa de lejos', mas: `Tira a ${UNI.cru.ran} m${UNI.cru.ran > MURO ? ', más lejos que cualquier defensa' : ''}, pero no a menos de ${UNI.cru.min}. Es lento y a lo que vuela no le tira: que vaya con una escolta.` },
 };
 D.nav.mas = `Le tiran sólo ${lista([...Object.keys(UNI).filter((k) => UNI[k].aire), ...Object.keys(EDI).filter((k) => D[k] && EDI[k].aire)].map((k) => D[k].pl.toLowerCase()))}.`;
 /** Por índice de tipo: { clave, n, pl, f, foto, tecla, hace, mas, ...números de las tablas } */
@@ -92,9 +95,9 @@ const TECLA = { etapa: 'E', herr: 'E', armas: 'R', serie: 'I' };
 export const teclaDe = (k) => TECLA[k] ?? POR[k]?.tecla;
 export const esMejora = (k) => k in MEJORAS;
 
-/** Todo lo que se abre al llegar a una etapa: edificios, unidades y niveles de mejora. */
-export function abre(et) {
-  const v = [...OBRAS.filter((k) => EDI[k].et === et).map((k) => EDI[k].n), ...Object.keys(UNI).filter((k) => UNI[k].et === et).map((k) => UNI[k].n)];
+/** Todo lo que se abre al llegar a una etapa: edificios, unidades y niveles de mejora. `agua`: en un campo con mar, también lo de ahí. */
+export function abre(et, agua = false) {
+  const v = [...OBRAS.filter((k) => EDI[k].et === et).map((k) => EDI[k].n), ...Object.keys(UNI).filter((k) => UNI[k].et === et).map((k) => UNI[k].n), ...(agua ? [EDI, UNI].flatMap((D) => Object.values(D).filter((d) => d.mar === et).map((d) => d.n)) : [])];
   for (const k in MEJORAS) MEJORAS[k].et.forEach((e, i) => { if (e === et) v.push(MEJORAS[k].n + (MEJORAS[k].et.length > 1 ? ' ' + (i + 1) : '')); }); return v;
 }
 /** Lo que suma a la tropa llegar a esa etapa, contra la primera: 0 si nada. */

@@ -9,7 +9,7 @@
  * - `alFaro`, `cruce`, `guarda`: con el permiso de cruzar, a un pueblo del otro lado del agua va una partida y no el grueso; se junta en la playa (`playa`), cruza toda junta y sólo si enfrente no la esperan con más de lo que lleva;
  *   y al tomarlo deja unos pocos hasta que haya una defensa. El grueso cruza nada más que por el quinto pueblo o cuando el otro ya tiene los cinco, y con el enemigo en casa vuelve como siempre.
  * - `seco`: ninguna orden de caminar termina en el agua. Con permiso, el que va a un punto mojado se mete a flote, sale por la orilla y lo vuelven a mandar: se le da la tierra más cercana.
- * La flota armada (Escolta, Submarino, Crucero: puntos 3 a 7 del plan) no está: va acá, en un `flota()` que se llame desde `Estratega.pelea`, con su grupo aparte.
+ * La flota armada (Escolta, Submarino, Crucero: puntos 3 a 7 del plan) está en armada.js; de acá salen las tres puertas por donde la llama el Estratega: `base` (qué compra), `flota` (qué hace) y `contra` (qué cambia en la tropa de tierra).
  *
  * Qué quiere cada nivel lo dice `QUIERE`; cada cosa se puede pisar desde `m` (tools/cruces.mjs: `COMUN+mar=0` es la que ignora el agua).
  */
@@ -17,6 +17,7 @@ import { F, T, UNI, LADO, CELDA, REC, PUEBLO, AIRE, A_PIE } from '../datos.js';
 import { celdas, alBorde, guardias } from '../edificios.js';
 import { enLaOrilla } from './cruce.js';
 import { muelle, PESCA, GUARDADO } from './pesca.js';
+import { Armada } from './armada.js';
 import * as Cuentas from '../cuentas.js';
 
 /**
@@ -24,12 +25,13 @@ import * as Cuentas from '../cuentas.js';
  * mar0: desde qué segundo quiere el Astillero. El plan decía 2:30 y a la computadora no le da: a esa hora abren los pueblos, y los 150 del Astillero son los dos fusileros con los que se los gana. Medido en El Estrecho contra la que ignora
  *   el agua, 16 partidas por horario, lo que le lleva a los 20:00 en lo juntado y en lo que vale la tropa: a las 2:30, +88 y −111; a las 4:30, +454 y −117; a las 5:30, +697 y +61; a las 6:40, +650 y +187. Queda 5:30; el Fácil, 1,7 veces más tarde, como sus etapas
  * repone: segundos que espera para encargar otro después de que le hunden uno [a ojo] · reparte: 1, los mueve al campo que rinde más y según lo que le falta; 0, los deja donde los puso el núcleo
+ * flota: qué parte de lo que vale la tropa va en barcos de guerra (0, ninguno) · flota0: desde cuándo · escolta: cuántas Escoltas quiere siempre · crucero: 1, se hace uno para castigar la costa si el otro no tiene con qué contestar [plan: 25 %; lo demás a ojo]
  * faro: 1, manda una partida al pueblo del otro lado del agua; 0, sólo si le toca en una de sus visitas · guarda: cuántos deja ahí al tomarlo, hasta que haya una defensa [a ojo] · nido: 1, le pone un Nido. Las dos cosas, sólo si el otro puede llegar (`vienen`)
  */
 export const QUIERE = {
-  1: { mar: 1, mar0: 560, pesq: 2, pesqYa: 0, repone: 150, reparte: 0, faro: 0, guarda: 0, nido: 0 },
-  2: { mar: 1, mar0: 330, pesq: 4, pesqYa: 2, repone: 60, reparte: 1, faro: 1, guarda: 2, nido: 1 },
-  3: { mar: 1, mar0: 330, pesq: 4, pesqYa: 4, repone: 30, reparte: 1, faro: 1, guarda: 2, nido: 1 },
+  1: { mar: 1, mar0: 560, pesq: 2, pesqYa: 0, repone: 150, reparte: 0, flota: 0.08, flota0: 1080, escolta: 1, crucero: 0, faro: 0, guarda: 0, nido: 0 },
+  2: { mar: 1, mar0: 330, pesq: 4, pesqYa: 2, repone: 60, reparte: 1, flota: 0.25, flota0: 540, escolta: 2, crucero: 1, faro: 1, guarda: 2, nido: 1 },
+  3: { mar: 1, mar0: 330, pesq: 4, pesqYa: 4, repone: 30, reparte: 1, flota: 0.25, flota0: 480, escolta: 2, crucero: 1, faro: 1, guarda: 2, nido: 1 },
 };
 /**
  * Cruzar [todo a ojo, menos lo que dice otra cosa]. pide: cuánto más que lo que hay enfrente tiene que valer lo que cruza: va medio minuto a flote sin tirar y recibiendo la mitad, y baja de a uno. Con 1,5, en una partida mirada,
@@ -52,7 +54,7 @@ export class Flota {
   constructor(E) {
     const P = E.P, N = P.nav, A = P.anf, n = N.n, B = E.B, Q = QUIERE[E.nivel]; this.E = E; for (const k in Q) E.m[k] ??= Q[k];
     this.hizo = { astillero: null, pesq: 0, hundidos: 0, cruces: 0, nocruza: 0, faro: null };   // para medir: cuándo terminó el primer Astillero, pesqueros que sacó y que le hundieron, veces que cruzó y que no se animó, y cuándo tuvo el faro
-    this.casa = P.mares.map((c) => lejos(c.x, c.z, B.x, B.z) < PESCAR.casa); this.malo = P.mares.map(() => 0); this.eran = 0; this.tRepone = this.tCambia = 0; this.no = new Map(); this.idas = new Map(); this.fallos = new Map();   // no: hasta cuándo no se va a ese pueblo · idas: cuándo cruzó el último que fue · fallos: cuántas veces seguidas volvió sin tomarlo
+    this.casa = P.mares.map((c) => lejos(c.x, c.z, B.x, B.z) < PESCAR.casa); this.malo = P.mares.map(() => 0); this.eran = 0; this.tRepone = this.tCambia = 0; this.no = new Map(); this.idas = new Map(); this.fallos = new Map(); this.armada = new Armada(this);   // no: hasta cuándo no se va a ese pueblo · idas: cuándo cruzó el último que fue · fallos: cuántas veces seguidas volvió sin tomarlo
     /** Los pueblos del otro lado del agua: `{ n, zona, playa: dónde se junta el que va, baja: adónde va al cruzar }`. `tierra[k]`: de cuál es cada celda seca de esas islas (su `n`), o 0. */
     this.tierra = new Uint8Array(n * n); this.lejanas = new Map(); if (!A) return;
     for (const p of E.islas) {
@@ -63,6 +65,10 @@ export class Flota {
       const px = N.cx(m), pz = N.cz(m), d = lejos(px, pz, x, z) || 1, tx = px + ((px - x) / d) * 10, tz = pz + ((pz - z) / d) * 10; I.playa = E.pisable(tx, tz) ? { x: tx, z: tz } : { x: px, z: pz }; I.baja = { x: x + ((px - x) / d) * 13, z: z + ((pz - z) / d) * 13 }; this.lejanas.set(p, I);
     }
   }
+  /** Lo que hace la flota armada, una vez por mirada del general. */
+  flota() { this.armada.manda(); }
+  contra(r) { this.armada.contra(r); }
+  cazan(q) { return this.armada.cazan(q); }
   get sabe() { return this.E.P.cruza[this.E.bando] === 1; }
   /** Los pesqueros que tiene, vivos (los guardados en el Astillero también). */
   botes() { const P = this.E.P; return this.E.otros.filter((i) => F.pesca[P.tipo[i]] === 1); }
@@ -75,7 +81,7 @@ export class Flota {
     const E = this.E, P = E.P, b = E.bando, m = E.m, t = P.t, n = E.n; this.vuelta(); if (!m.mar || !P.mar || !E.tiene('astillero')) return;
     if (E.E.astillero?.length && this.hizo.astillero === null) this.hizo.astillero = Math.round(t); if (this.sabe) for (const [p] of this.lejanas) if (P.bando[p] === b) this.hizo.faro ??= Math.round(t);
     if (!E.hay.astillero) { if (t >= m.mar0 && this.queda() > PESCAR.queda) obra(urge, 'astillero', 1, () => this.sitio()); return; }
-    const A = E.que('pesq'), quiere = Math.min(m.pesq, UNI.pesq.tope); if (A.length && (n.pesq ?? 0) < quiere && t >= this.tRepone && this.queda() > PESCAR.queda * ((n.pesq ?? 0) + 1) && E.tiene('pesq') && P.pesa(1 - b, P.x[A[0]], P.z[A[0]], 90) <= MOLESTA) haz((n.pesq ?? 0) < m.pesqYa ? urge : crece, A[0], 'pesq');   // `crece` todavía está vacía: van adelante de lo demás de crecer
+    this.armada.compra({ guerra, haz, obra }); const A = E.que('pesq'), quiere = Math.min(m.pesq, UNI.pesq.tope); if (A.length && (n.pesq ?? 0) < quiere && t >= this.tRepone && this.queda() > PESCAR.queda * ((n.pesq ?? 0) + 1) && E.tiene('pesq') && P.pesa(1 - b, P.x[A[0]], P.z[A[0]], 90) <= MOLESTA) haz((n.pesq ?? 0) < m.pesqYa ? urge : crece, A[0], 'pesq');   // `crece` todavía está vacía: van adelante de lo demás de crecer
     if (m.nido && this.sabe && this.vienen()) for (const [p] of this.lejanas) if (P.bando[p] === b && !guardias(P, b, p) && t - P.golpeT[p] > 30 && !P.pesa(1 - b, P.x[p], P.z[p], 100)) { const x0 = P.x[p] + E.ax * 11, z0 = P.z[p] + E.az * 11; obra(guerra, 'nido', 1, () => E.lugar('nido', x0, z0, 24, (x, z) => lejos(x, z, x0, z0)), false); break; }
   }
   /** ¿El otro puede llegar al pueblo del otro lado del agua? Si sabe cruzar o tiene naves. Si no, no hay de quién cuidarlo. */

@@ -110,7 +110,7 @@ function arma({ P, foco, giro = GIRO }, op) {
   surtido.limpia();
   camara._meta.giro = camara.giro = giro; camara.va(foco.x, foco.z, { ya: true, dist: foco.dist }); sonido.P = P; sonido.seleccion = null;
   if (!op) return;
-  const seleccion = (j.seleccion = new Seleccion(P, { bando: yo, tipos: TIPOS })); sonido.bando = yo; seleccion.junto = suyo(P, 0).junto ?? null;
+  const seleccion = (j.seleccion = new Seleccion(P, { bando: yo, tipos: TIPOS })); sonido.bando = sonido.ojo = yo; seleccion.junto = suyo(P, 0).junto ?? null;
   j.entrada = new Entrada(canvas, { P, mapa, camara, seleccion, marcas, sonido, hud, edificios, vistas: j.propio });
   hud.conecta({ P, mapa, camara, seleccion, motor, sonido, marcas, entrada: j.entrada, vistas: j.propio });
 }

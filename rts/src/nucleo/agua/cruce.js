@@ -26,6 +26,8 @@ export function anfibia(mapa) {
 
 /** ¿Está en el agua? El que va a flote, y cualquier barco. */
 export const enAgua = (P, e) => P.flota[e] === 1 || F.red[P.tipo[e]] === BARCO;
+/** ¿Le puede dar el que tira sólo por el agua (`F.alMar`: el Submarino, el Astillero)? A lo que está en el agua, y al Astillero, que tiene un costado en ella. */
+export const alAlcance = (P, e) => enAgua(P, e) || F.muelle[P.tipo[e]] === 1;
 
 /** El bando aprende a cruzar: de acá en más su gente y sus vehículos piden camino en la red que cruza. Avisa una vez (`{ q: 'cruza', bando }`). */
 export function aprende(P, b) {

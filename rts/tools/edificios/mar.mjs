@@ -5,6 +5,7 @@
  * PLANOS: comunes a las diez. El color sale de la pintura `bando`, que toma el que le diga la vista: el del bando en el Astillero y los barcos, el del recurso en la carga y las boyas.
  * remate: la casilla del capataz de cada facción, con las pinturas de ella (se dibuja encima del cuerpo común, en el mismo lugar). Cada una trae la suya en su archivo (`REMATE`).
  */
+import { PLANOS as FLOTA } from './flota.mjs';
 import { azar, cajon, lugar, mastil, poli, reticulado, ronda, tambor, techo } from './muebles.mjs';
 const { sin, cos, PI, max } = Math;
 
@@ -30,6 +31,7 @@ const sombraDePez = (o, l, w) => o.tapa([[0, 0, l], [w, 0, l * 0.15], [w * 0.25,
 const A = { y: 0.45, grada: -3.6, casilla: [3.75, 0.25], grua: [0.3, 3.0], torre: [3.95, 4.05] };
 
 export const PLANOS = {
+  ...FLOTA,                                            // los tres barcos de guerra, en su archivo
   astillero(p) {
     const { y: Y, grada: GX } = A, G = 0.26;
     p.pone('obra').losa(11.7, 11.7, Y, { n: 4, hondo: 3.4 });

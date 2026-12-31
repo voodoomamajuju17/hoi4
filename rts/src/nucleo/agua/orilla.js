@@ -30,3 +30,9 @@ export function otraTierra(P, i, e) {
   }
   if (M.size > 200) M.clear(); M.set(clave, { n: P.n, gen: P.gen[e], o }); return o;
 }
+/** Lo mismo para un barco: si el blanco está en seco, o donde su calado no entra, el agua suya que le queda más cerca. */
+export function desdeElAgua(P, i, e) {
+  const N = P.mar, c = F.cr[P.tipo[i]], M = (P.orillas ??= new Map()), clave = (1e4 + c) * 1024 + e, ya = M.get(clave); if (ya && P.n - ya.n < CADA && ya.gen === P.gen[e]) return ya.o;
+  const ex = P.x[e], ez = P.z[e], z = N.mayor[c]; let o = null; if (N.zona[c][N.celdaDe(ex, ez)] !== z) { const q = N.cercana(c, ex, ez, z); if (q >= 0) { const x = N.cx(q), w = N.cz(q), h = F.edif[P.tipo[e]] ? F.radio[P.tipo[e]] : 0; o = { x, z: w, d: Cuentas.hypot(Math.max(0, Math.abs(x - ex) - h), Math.max(0, Math.abs(w - ez) - h)) }; } }
+  if (M.size > 200) M.clear(); M.set(clave, { n: P.n, gen: P.gen[e], o }); return o;
+}

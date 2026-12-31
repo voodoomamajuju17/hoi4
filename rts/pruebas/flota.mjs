@@ -7,11 +7,15 @@
  *  d) no cruza contra más de lo que lleva
  *  e) con cada una de las cuatro leyes de ?propio=1: lo que su ley le deja hacer en el mar lo hace, y lo que sabía de «islas» se le va cuando aprende a cruzar
  *  f) en la Estepa no hay nada de esto
+ *  g) la flota armada (agua/armada.js): los dos sacan barcos y ninguno se va en eso; al que pesca sin barcos una Escolta le corre los pesqueros; contra la que ignora el agua, una sola y Cruceros; el Fácil, poco y tarde
+ *  h) el faro ajeno se lo va a sacar
+ *  i) quién gana y qué hace en el mar armado a mano: con ventaja va a buscar, sin ella vuelve al Astillero; el averiado se arregla; si se pierde el mar no compra más y pone un Nido
  * `--partes a,d` corre sólo esas.
  */
 import { vale, resumen, estepa, Partida } from './base.mjs';
 import { juega } from '../tools/cruces.mjs';
 import { F, T } from '../src/nucleo/datos.js';
+import { cambia } from '../src/nucleo/pueblos.js';
 import { PESCA, GUARDADO } from '../src/nucleo/agua/pesca.js';
 import { QUIERE } from '../src/nucleo/agua/flota.js';
 import '../src/nucleo/estratega.js';
@@ -81,7 +85,7 @@ if (parte('d')) {
 
 if (parte('e')) {
   for (const ley of ['ASC', 'FCU', 'NAS', 'ZJP']) {
-    const { R, mira } = mirada(); let puede = null, islas = null; const ve = (P) => { mira(P); if (P.n === 20) puede = ia(P, 0).tiene('astillero'); if (P.n % 200 === 0 && P.cruza[0]) islas = Math.max(islas ?? 0, ia(P, 0).islas.size); };
+    const { R, mira } = mirada(); let puede = null, islas = null, desde = Infinity; const ve = (P) => { mira(P); if (P.n === 20) puede = ia(P, 0).tiene('astillero'); if (P.cruza[0]) desde = Math.min(desde, P.t); if (P.n % 200 === 0 && P.t > desde + 5) islas = Math.max(islas ?? 0, ia(P, 0).islas.size); };
     const r = await juega([ley, 'COMUN'], { semilla: 6, mapa: 'estrecho', mira: ve, tope: 960 }), x = R[0];
     if (puede) vale(x.ast !== null && x.botes >= 1 && r.pesca[0] > 0 && islas === 0 && x.flote <= 75 && x.ocio <= 20, `e · ${ley}: Astillero a los ${mm(x.ast)}, ${x.botes} pesqueros, pescó ${r.pesca[0]}; ya no cree que el faro es una isla; a flote, a lo sumo ${x.flote} s; el faro, ${mm(x.faro)}`);
     else vale(x.ast === null && x.flotando === 0, `e · ${ley}: su ley no le da el Astillero, y no se moja`);
@@ -91,5 +95,27 @@ if (parte('e')) {
 if (parte('f')) {
   const P = new Partida({ mapa: estepa(5), semilla: 5, modo: 'base' }).arranca(); P.computadora(0, { nivel: 2 }); P.computadora(1, { nivel: 2 }); for (let k = 0; k < 200; k++) P.paso();
   vale(P.ias.every((E) => E.mar === null && E.lejanas === null && E.m.mar === undefined), `f · en la Estepa la computadora no sabe nada del mar`);
+}
+const ARMA3 = ['esc', 'sub', 'cru'], saco = (r, b) => ARMA3.map((k) => r.hechas[b][k] ?? 0), precio = (L) => L.reduce((t, n, q) => t + n * F.precio[T[ARMA3[q]]], 0);
+if (parte('g')) {
+  { // la parte de la tropa que se va en barcos, cada diez segundos desde los diez minutos
+    let peor = 0; const mira = (P) => { if (P.n % 200 || P.t < 600) return; for (const b of [0, 1]) { let v = 0; for (let a = 0; a < P.cuantas[b]; a++) { const t = P.tipo[P.lista[b][a]]; if (F.red[t] === 2 && F.arma[t]) v += F.precio[t]; } if (v > 1000) peor = Math.max(peor, v / (v + P.pesa(b))); } };
+    const r = await juega(['COMUN', 'COMUN'], { semilla: 9, mapa: 'estrecho', siempre: true, mira, tope: 1560 }), S = [0, 1].map((b) => saco(r, b)); vale(S.every((v) => v[0] >= 1), `g · los dos sacan barcos: ${S.map((v) => `${v[0]} escoltas, ${v[1]} submarinos y ${v[2]} cruceros`).join('; ')}`); vale(peor < 0.6, `g · y la flota no se come a la tropa: lo más, ${(100 * peor).toFixed(0)} % de lo que valía todo`);
+  }
+  { const r = await juega(['COMUN', 'COMUN+flota=0'], { semilla: 4, mapa: 'estrecho', siempre: true, tope: 1200 }); vale(saco(r, 1).join() === '0,0,0' && saco(r, 0)[0] >= 1, `g · con flota=0 pesca y no arma nada; la otra sacó ${saco(r, 0).join(', ')}`); vale(r.pesca[0] > 1.3 * r.pesca[1], `g · y le corre los pesqueros: a los ${mm(r.t)} pescó ${r.pesca[1]} contra ${r.pesca[0]}; le hundió ${r.mar[1].hundidos}`); }
+  { const r = await juega(['COMUN', 'COMUN+mar=0'], { semilla: 3, mapa: 'estrecho', siempre: true, tope: 1200 }); vale(saco(r, 0)[0] <= 2 && saco(r, 0)[1] === 0, `g · contra la que ignora el agua no compra de gusto: ${saco(r, 0).join(', ')}`); }
+  { const r = await juega(['COMUN+nivel=1', 'COMUN+nivel=1'], { semilla: 3, mapa: 'estrecho', siempre: true, tope: 1500 }), q = Math.max(...[0, 1].map((b) => precio(saco(r, b)))); vale(q <= 2 * F.precio[T.esc], `g · el Fácil, poco: ${[0, 1].map((b) => saco(r, b).join(', ')).join(' y ')} a los 25:00`); }
+}
+if (parte('h')) {
+  let puesto = false, tomado = null; const mira = (P) => { const p = P.pueblos.find((q) => P.x[q] === 0 && P.z[q] < -100); if (!puesto && P.t > 660) { puesto = true; cambia(P, p, 1); } if (puesto && P.bando[p] === 0) tomado ??= P.t; };
+  const r = await juega(['COMUN', 'COMUN+mar=0'], { semilla: 5, mapa: 'estrecho', siempre: true, mira, tope: 1260 }); vale(tomado !== null, `h · el faro quedó del otro a los 11:00: se lo saca a los ${mm(tomado)}; cruzó ${r.mar[0].cruces} veces`);
+}
+if (parte('i')) {
+  const arma = async (A, B, f) => { const { arma: mapa } = await import('../src/nucleo/mapas.js'), P = new Partida({ mapa: mapa('estrecho', 1), semilla: 3, modo: 'base' }).arranca(); P.computadora(0, { nivel: 2 }); const E = P.ias[0]; P.t = 700; for (let k = 0; k < 60; k++) P.paso(); const a = P.crea(0, 'astillero', -266, -71), van = A.map(([k, x, z]) => P.crea(0, k, x, z)), son = B.map(([k, x, z]) => P.crea(1, k, x, z)); P._listas(); f?.(P, E, a, van, son); return { P, E, a, van, son }; };
+  const corre = (P, s) => { for (let k = 0; k < s * 20; k++) { P.paso(); P.eventos.length = 0; } }, deQue = (E) => [...E.mar.armada.de.values()].map((q) => q.o.replace(/(avanzar|mover|atacar).*/, ''));
+  { const { P, E, van, son } = await arma([['esc', -150, -210], ['esc', -144, -214], ['esc', -138, -210]], [['esc', -90, -230]]); corre(P, 4); const d = deQue(E); vale(d.some((k) => /busca|cuida/.test(k)), `i · tres Escoltas ven a una: van a buscarla (${d.join(', ')})`); corre(P, 25); vale(E.mar.hizo.hundio === 1, 'i · y la hunden'); }
+  { const { P, E } = await arma([['esc', -150, -210]], [['cru', -110, -220], ['cru', -104, -226], ['esc', -108, -214]]); corre(P, 3); const d = deQue(E); vale(d.every((k) => k === 'huye' || k === 'cura'), `i · una Escolta contra dos Cruceros y una Escolta: a casa (${d.join(', ')})`); }
+  { const { P, E, van } = await arma([['cru', -250, -130]], [], (P, E, a, van) => { P.hp[van[0]] = 300; }); corre(P, 3); vale(deQue(E)[0] === 'cura', 'i · el averiado va al Astillero'); corre(P, 60); vale(P.hp[van[0]] > 500, `i · y ahí se arregla: de 300 a ${Math.round(P.hp[van[0]])}`); }
+  { const { P, E } = await arma([], [['esc', -170, -150], ['esc', -164, -150], ['cru', -160, -160]], (P, E) => { E.mar.hizo ??= {}; E.mar.armada.M.hizo.perdidos = 2; }); P.crea(0, 'cuartel', -236, 20); P._listas(); corre(P, 6); const G = []; E.mar.armada.compra({ guerra: G, haz: (L, e, k) => L.push(k), obra: (L, k) => L.push('obra ' + k) }); vale(E.mar.armada.perdio > P.t && !G.some((k) => ARMA3.includes(k)), `i · sin barcos y con tres del otro a la vista, el mar está perdido: no compra barcos (${G.join(', ') || 'nada'})`); }
 }
 resumen('flota');

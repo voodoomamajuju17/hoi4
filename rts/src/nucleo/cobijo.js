@@ -15,7 +15,7 @@ const VALLA = T.barricada, MEDIA = BARRICADA.largo / 2, HONDO = 0.6;
 /** Con qué se dibuja y se nombra lo que cubre en cada celda de `mapa.cobijo.v`. */
 export const NATURAL = ['', 'monte', 'piedras', 'casas', 'muro'];
 /** Lo que no se tapa con nada: revienta alrededor, o es a mano. */
-const PASA = new Set(['explosivo', 'demoledor', 'maza']);
+const PASA = new Set(['explosivo', 'naval', 'demoledor', 'maza']);
 
 /* ------------------------------------------------------------ lo natural */
 /** Muros rotos y hileras de piedras: desde dónde se cuentan, a cuántos metros (hacia el medio del campo y de costado) y cómo quedan. Sólo un lado: el otro es el reflejo. El que cae mal se corre un poco; si no hay caso, no va. */
