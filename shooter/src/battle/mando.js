@@ -33,7 +33,7 @@ export const MANDO = {
   _vivosDe(v) { let n = 0; for (const q of this.vehicles) if (q !== v && !q.prestado && q.alive && q.bando === v.bando && q.kind === v.kind && q.contado === v.contado) n++; return n; },
   _cuenta(v) { return this.ejer && !v.prestado && v.kind !== 'bestia' && (!v.def.fija || v.contado) ? this.ejer[v.bando].vidas : null; },
   /** ¿Hay repuesto para que este vehículo vuelva? */
-  hayRepuesto(v) { if (v.prestado || v.kind === 'bestia') return false; const V = this._cuenta(v); return !V || V[v.kind] > this._vivosDe(v); },
+  hayRepuesto(v) { if (v.prestado || v.kind === 'bestia' || v.blanco) return false; const V = this._cuenta(v); return !V || V[v.kind] > this._vivosDe(v); },
   /** El lugar de la base está ocupado por otro: espera. */
   _ocupadoLugar(v) { return !v.def.fija && this.vehicles.some((q) => q !== v && q.alive && Math.hypot(q.pos.x - v.home[0], q.pos.z - v.home[1]) < 6.5 && Math.abs(q.pos.y - this.world.floor(v.home[0], v.home[1])) < 5); },
   /** Se perdió uno de verdad. */

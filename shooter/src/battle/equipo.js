@@ -12,12 +12,13 @@ const FUEGO = { r: 4.4, dura: 8 }, PULSO = { r: 10, dura: 5 }, MINA = { dmg: 520
 
 export const EQUIPAMIENTO = {
   /** Viste al jugador para salir. `kitDe` lo pone la interfaz; sin él (pruebas) sale con lo de siempre. */
-  _equipar(cls) {
-    const me = this.me, K = this.kitDe?.(cls, me.team) ?? armado(null, cls, me.team);
+  _equipar(cls, sigue = false) {
+    const me = this.me, E = this.cond?.equipo, K = E ?? this.kitDe?.(cls, me.team) ?? armado(null, cls, me.team);
     // adentro de la fortaleza no hay vehículos: las minas y la carga adhesiva se cambian por granadas comunes
     me.eq = this.sab && (K.eq === 'mina' || K.eq === 'adhesiva') ? 'fragmentacion' : K.eq; me.mej = K.M;
     me.nades = me.nadesMax = EQUIPO[me.eq].n0 + (K.M.granadas ?? 0);
-    this.weapons.setLoadout(K.slots, null, me.team, K.defs, K.acabado); this.weapons.setTeam?.(me.team);
+    if (E) { if (!sigue && E.salio) this._repartoBalas(); E.salio = true; me.nades = Math.min(me.nadesMax = Math.max(E.nades ?? 0, 2 + (K.M.granadas ?? 0)), E.nades ?? 0); me.humos = E.humos ?? 0; }
+    this.weapons.setLoadout(K.slots, null, me.team, K.defs, K.acabado); this._ponBalas(); this.weapons.setTeam?.(me.team);
   },
 
   _limpiaEquipo() { for (const m of this.minas ?? []) m.mesh.removeFromParent(); this.minas = []; this.fuegos = []; this._barreChatarra(); },

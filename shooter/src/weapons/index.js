@@ -297,7 +297,7 @@ export class WeaponSystem {
 
   /** Equipa la clase: llena cargadores, nombra las armas según facción y saca la primera. */
   setLoadout(ids, names, team, defs = null, acabado = null) {
-    this.viewmodel.setTeam(team); this.viewmodel.pieles.acabado(acabado);
+    this.equipoDe = team; this.viewmodel.setTeam(defs?.[ids[0]]?.de ?? team, team); this.viewmodel.pieles.acabado(acabado);
     this.loadout = ids;
     if (defs) for (const id in defs) this.montar(id, defs[id]);
     this.extra = null; this.mano = null;
@@ -323,7 +323,7 @@ export class WeaponSystem {
 
   /** Muestra un arma en la armería: sola, de costado, sin brazos. `null` la guarda. */
   vitrina(id, def, acabado, team) {
-    const vm = this.viewmodel; this.enVitrina = !!id; vm.armL.root.visible = vm.armR.root.visible = !id;
+    const vm = this.viewmodel; this.equipoDe = null; this.enVitrina = !!id; vm.armL.root.visible = vm.armR.root.visible = !id;
     if (!id) { vm.rigOverride = null; vm.adsT = 0; return; }
     vm.setTeam(team); vm.pieles.acabado(acabado); this.montar(id, def); vm.stopClip(); vm.boltHold = 0; this._switchTo = null; this.setWeaponImmediate(id); vm.stopClip();
     vm.rigOverride ??= { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
@@ -340,7 +340,7 @@ export class WeaponSystem {
   /** Muestra en la armería el arma especial o el dron de una facción (`que`). */
   vitrinaEspecial(id, A, forma, geos, mat, que, team) {
     const vm = this.viewmodel; if (!this.states.has(id)) { if (que === 'arma') this.ponEspecial(id, A, forma, geos, mat); else { const def = fichaEspecial(id, { n: A.n }, { plantilla: 'fusil' }); vm.addEspecial(id, def, { ...forma, plantilla: 'lanzador' }, geos, mat, que); this.states.set(id, { def, pattern: [], mag: 0, chambered: true, reserve: 0, mode: 'auto', modeIndex: 0 }); } }
-    this.enVitrina = true; vm.armL.root.visible = vm.armR.root.visible = false; vm.setTeam(team); vm.stopClip(); vm.boltHold = 0; vm.pose = null; this._switchTo = null; this.setWeaponImmediate(id); vm.stopClip(); vm.rigOverride ??= { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
+    this.equipoDe = null; this.enVitrina = true; vm.armL.root.visible = vm.armR.root.visible = false; vm.setTeam(team); vm.stopClip(); vm.boltHold = 0; vm.pose = null; this._switchTo = null; this.setWeaponImmediate(id); vm.stopClip(); vm.rigOverride ??= { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
     const w = vm.weapons.get(id); if (!w.caja) { w.group.updateMatrixWorld(true); const B = new THREE.Box3(), q = new THREE.Box3(), inv = w.group.matrixWorld.clone().invert(); for (const o of w.group.children) { o.geometry.computeBoundingBox(); B.union(q.copy(o.geometry.boundingBox).applyMatrix4(o.matrix)); } void inv; w.caja = B; }
     return w;
   }
@@ -917,9 +917,15 @@ export class WeaponSystem {
   setWeaponImmediate(id) {
     if (!this.states.has(id)) return false;
     this._switchTo = null;
-    this.activeId = id;
+    this.activeId = id; this._piel(id);
     this.viewmodel.setActive(id);
     return true;
+  }
+
+  /** Un arma juntada del piso se ve como la hizo su dueño (`def.de`), en manos del jugador. */
+  _piel(id) {
+    const T = this.equipoDe, vm = this.viewmodel, s = this.states.get(id); if (!T || !s || s.def.especial) return; const de = s.def.de ?? T; if (vm.pieles.bando === de && vm.pieles.brazos === T) return;
+    vm.setTeam(de, T); for (const k of this.loadout) if (this.states.has(k)) vm.montar(k, this.states.get(k).def);
   }
 
   _runDebug(ctx) {

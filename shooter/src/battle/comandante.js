@@ -14,7 +14,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export const COMANDANTE = {
   _cmdInicio(K, id) {
-    this.cmd = null; this._caza = null; this._cazaT = this._cazaK = 0; if (this.sab || this.cap || !this.flags.length || !this.squads.length) return;
+    this.cmd = null; this._caza = null; this._cazaT = this._cazaK = 0; if (this.sab || this.cap || this.cond?.mision || !this.flags.length || !this.squads.length) return;
     const mio = this.esc ? this.me.team : null;
     this.cmd = {};
     for (const t of bandos()) {

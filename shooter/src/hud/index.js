@@ -10,12 +10,14 @@ import { HUDSAB } from './sabotaje.js';
 import { modelosCapital } from '../battle/capitales/index.js';
 import { modelosGen } from '../battle/generales.js';
 import { HUDESP } from './especiales.js';
+import { HUDMISION } from './mision.js';
 import { HUDCAPITAL } from './capital.js';
 import { HUDBESTIAS } from './bestias.js';
 import { HUDCAUDILLOS } from './caudillos.js';
 import { HUDGENERALES } from './generales.js';
 import { HUDESC } from './escuadron.js';
 import { HUDCAMP } from './campana.js';
+import * as REGLAS from '../carrera/reglas.js';
 import { HUDARM } from './armeria.js';
 import { ponPlazas } from '../battle/ejercito.js';
 import { HUDMUNDO } from './mundo.js';
@@ -51,7 +53,7 @@ export class HudSystem {
     this.screen = null; this.hitT = 0; this.notes = [];
     this.ui = document.getElementById('ui');
     this.cv = document.getElementById('over'); this.g = this.cv.getContext('2d');
-    this._campInicio(); this._muInicio(); this._armInicio(); this._ejerInicio(); this._build(); this._events();
+    this.carReglas = REGLAS; this._campInicio(); this._muInicio(); this._armInicio(); this._ejerInicio(); this._build(); this._events();
     if (this.touch) { document.body.classList.add('touch'); this._touch(); }
     this.volume(+store.get('vol', 0.8));
     this.scale = 1;
@@ -107,7 +109,7 @@ export class HudSystem {
     ev.on('war:pista', ({ v, que }) => { if (v !== W.me.vehicle || !this._live()) return; if (que === 'listo') this.note({ text: 'Avión listo', who: `Reparado, con ${v.mag + v.carga} ${v.bombardea ? 'bombas' : 'misiles'}. W: despegar` }); });
     ev.on('war:dron', (e) => this._dronAviso(e));
     ev.on('war:mana', (e) => this._manaAviso(e));
-    ev.on('war:capital', (e) => this._tomaAviso(e));
+    ev.on('war:capital', (e) => this._tomaAviso(e)); ev.on('war:mision', (e) => this._misAviso(e));
     ev.on('war:radio', (e) => this._radio(e));
     ev.on('war:rendido', () => { this._diedT = 1.6; });
     ev.on('war:sistema', ({ team, titulo, texto }) => this._live() && this.aviso(titulo, texto, team));
@@ -146,7 +148,7 @@ export class HudSystem {
   }
   _live() { return !this.attract && this.screen && this.screen !== 'menu'; }
   _flagHint(f, owner, prev) {
-    if (this.war.sab) return this._sabPista(f, owner); if (this.war.cap) return this._tomaPista(f, owner);
+    if (this.war.sab) return this._sabPista(f, owner); if (this.war.cap) return this._tomaPista(f, owner); if (this.war.mis) return this._misPista(f, owner);
     // primero lo que le cambia al que lo tomó; si no le cambia nada, lo que pierde el otro
     for (const t of [owner, other(owner)]) { const x = this.war.sis[t].pista(f, owner, prev); if (x) return x; }
     return '';
@@ -227,7 +229,7 @@ export class HudSystem {
     while (f.children.length > 5) f.firstChild.remove();
   }
 
-  _flagsDom() { this.$('flags').replaceChildren(...this.war.flags.map((f) => { const e = el(`<div class="fl hx" title="${esc(f.name)}"><i></i><b>${f.id}</b></div>`); f.dom = e; return e; })); }
+  _flagsDom() { this.$('flags').replaceChildren(...this.war.flags.map((f) => { const e = el(`<div class="fl hx" title="${esc(f.name)}"><i></i><b>${f.id}</b></div>`); e.hidden = !!f.oculto; f.dom = e; return e; })); }
 
   /** Refuerzos y barra del sistema de cada bando: el tuyo a la izquierda, siempre. */
   _sisDom() {
@@ -273,7 +275,7 @@ export class HudSystem {
 
   _hud(dt) {
     const W = this.war, me = W.me, $ = this.$;
-    const [O, E] = bandos(), yo = me.team; W.cap ? this._tomaReloj() : this._sabReloj(); this._besVe(); this._cauVe(); this._genVe(); this._espVe(); this._escPanel(); this._caidoVe();
+    const [O, E] = bandos(), yo = me.team; W.cap ? this._tomaReloj() : W.mis ? this._misReloj() : this._sabReloj(); this._besVe(); this._cauVe(); this._genVe(); this._espVe(); this._escPanel(); this._caidoVe();
     for (const [t, id] of [[yo, 'tkY'], [other(yo), 'tkR']]) { const inf = W.sab && t !== W.sab.ataca, n = W.tickets[t], M = (this._tkM[t] = Math.max(this._tkM[t] ?? 1, n)); this._set($(id), inf ? '∞' : n); this._ancho($(id).nextElementSibling.firstElementChild, inf ? 1 : n / M); }
     for (const f of W.flags) {
       const i = f.dom.firstElementChild, p = Math.abs(f.prog), t = f.prog > 0 ? O : E, k = `${Math.round(p * 50)}${t}${f.owner ?? ''}`;
@@ -314,7 +316,7 @@ export class HudSystem {
     if (this._sc !== scoped) { this._sc = scoped; $('scope').style.display = scoped ? 'block' : 'none'; }
     // avisos de contexto
     let pr = '';
-    if (W.accion && me.alive) pr = W.cap ? this._tomaPrompt() : this._sabPrompt();
+    if (W.accion && me.alive) pr = W.cap ? this._tomaPrompt() : W.mis ? this._misPrompt() : this._sabPrompt();
     else if (W.auxilio && me.alive) pr = this._escPrompt();
     else if (me.inEnemyBase) pr = '<em>Base enemiga</em>Sus defensas te están pegando';
     else if (!v && me.alive && W.cercaE) pr = this._espPrompt(W.cercaE);
@@ -391,12 +393,12 @@ export class HudSystem {
     if (me.vehicle?.def.indirecto) { const v = me.vehicle, x = X(v.destino.x), y = Y(v.destino.z); g.strokeStyle = '#f0b45a'; g.lineWidth = 2.5 * u; g.setLineDash([6 * u, 5 * u]); g.beginPath(); g.moveTo(X(v.pos.x), Y(v.pos.z)); g.lineTo(x, y); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(x, y, Math.max(6 * u, (v.def.shell.r / H) * (n / 2) * k), 0, 7); g.stroke(); }
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const f of W.flags) {
-      const x = clamp(X(f.x), 16 * u, n - 16 * u), y = clamp(Y(f.z), 16 * u, n - 16 * u), r = 14 * u * (big ? 0.82 : 1) * (big ? 1.15 : 1) * (f.cerrado ? 0.8 : 1); g.globalAlpha = f.cerrado ? 0.55 : 1;
+      if (f.oculto) continue; const x = clamp(X(f.x), 16 * u, n - 16 * u), y = clamp(Y(f.z), 16 * u, n - 16 * u), r = 14 * u * (big ? 0.82 : 1) * (big ? 1.15 : 1) * (f.cerrado ? 0.8 : 1); g.globalAlpha = f.cerrado ? 0.55 : 1;
       g.fillStyle = f.owner ? FACCIONES[f.owner].color : '#5d6566'; g.strokeStyle = '#fff'; g.lineWidth = 2 * u; hexa(g, x, y, r * 1.2); g.fill(); g.stroke();
       g.fillStyle = '#fff'; g.font = `700 ${r * 1.4}px "Saira Condensed",sans-serif`; g.fillText(f.id, x, y + 1);
       if (big && !f.cerrado) { g.font = `500 ${17 * u}px Saira,sans-serif`; g.lineWidth = 4 * u; g.strokeStyle = 'rgba(0,0,0,.75)'; const yy = y + r + 12 * u; g.strokeText(f.name, clamp(x, 80 * u, n - 80 * u), yy); g.fillText(f.name, clamp(x, 80 * u, n - 80 * u), yy); }
     }
-    g.globalAlpha = 1; this._sabMapa(g, X, Y, u, n, big); this._tomaMapa(g, X, Y, u, n); this._besMapa(g, X, Y, u, n); this._genMapa(g, X, Y, u); this._cauMapa(g, X, Y, u); this._espMapa(g, X, Y, u, n); this._escMapa(g, X, Y, u, tri);
+    g.globalAlpha = 1; this._sabMapa(g, X, Y, u, n, big); this._tomaMapa(g, X, Y, u, n); this._misMapa(g, X, Y, u, n); this._besMapa(g, X, Y, u, n); this._genMapa(g, X, Y, u); this._cauMapa(g, X, Y, u); this._espMapa(g, X, Y, u, n); this._escMapa(g, X, Y, u, tri);
     if (big) {
       const o = W.spawnOptions().find((q) => q.id === this.sel.spawn);
       if (o && this.screen === 'deploy') { const x = X(o.x), y = Y(o.z); g.strokeStyle = '#f0b45a'; g.lineWidth = 4 * u; g.beginPath(); g.arc(x, y, 24 * u, 0, 7); g.stroke(); }
@@ -431,7 +433,7 @@ export class HudSystem {
       g.font = '500 13px Saira,sans-serif'; lee(g, Math.round(d) + ' m', p.x, p.y + r + 10);
     }
     this._reconoce(dt, cam);
-    g.globalAlpha = 1; this._sabMarcas(g, proj, w, h); this._tomaMarcas(g, proj, w, h); this._besMarcas(g, w, h, cam, proj); this._genMarcas(g, w, h, cam, proj); this._cauMarcas(g, w, h, cam, proj); this._espMarcas(g, proj, w, h); this._escMarcas(g, proj, w, h);
+    g.globalAlpha = 1; this._sabMarcas(g, proj, w, h); this._tomaMarcas(g, proj, w, h); this._misMarcas(g, proj, w, h); this._besMarcas(g, w, h, cam, proj); this._genMarcas(g, w, h, cam, proj); this._cauMarcas(g, w, h, cam, proj); this._espMarcas(g, proj, w, h); this._escMarcas(g, proj, w, h);
     // aliados y marcados; de los aliados, el nombre del que más cerca está de la mira
     let cerca = null;
     for (const s of W.soldiers) {
@@ -682,4 +684,4 @@ export class HudSystem {
   }
 }
 
-for (const M of [HUDSAB, HUDCAPITAL, HUDESP, HUDESC, HUDCAMP, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO, HUDBESTIAS, HUDCAUDILLOS, HUDGENERALES, HUDMENU, HUDPANT]) for (const k of Object.keys(M)) { if (k in HudSystem.prototype) throw new Error(`Método repetido en la interfaz: ${k}`); HudSystem.prototype[k] = M[k]; }
+for (const M of [HUDSAB, HUDCAPITAL, HUDMISION, HUDESP, HUDESC, HUDCAMP, HUDARM, HUDMANDO, HUDEJER, HUDMUNDO, HUDBESTIAS, HUDCAUDILLOS, HUDGENERALES, HUDMENU, HUDPANT]) for (const k of Object.keys(M)) { if (k in HudSystem.prototype) throw new Error(`Método repetido en la interfaz: ${k}`); HudSystem.prototype[k] = M[k]; }

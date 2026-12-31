@@ -99,6 +99,7 @@ export const TOMA = {
 
   /** Alguien opera un sitio. Hay que llamarla en cada paso. */
   _capHacer(s, id, dt) {
+    if (this.mis) return this._misHacer(s, id, dt);
     const S = this.cap, T = S?.D.final, o = S?.sitios.find((q) => q.id === id); if (!o || S.fase !== 'final' || this.over || !this._capPuede(s, o)) return false;
     if (o.quien && o.quien !== s && o.vivo > 0) { if (o.quien.team === s.team) { o.ayuda = 0.15; return true; } return false; }
     if (o.quien?.team !== s.team) { if (T.tipo === 'medidor' || o.quien) o.k = T.tipo === 'llaves' ? o.k : 0; if (s.team !== S.A || !o.dicho) this._capAvisa('toca', { sitio: o, quien: s }); o.dicho = true; }

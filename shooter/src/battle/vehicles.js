@@ -494,6 +494,7 @@ export class Vehicle {
     }
     this._smoke = (this._smoke ?? 0) - dt;
     if (this.dead < 14 && this._smoke < 0) { this._smoke = 0.13; this.war.smoke(_v.copy(this.pos).setY(this.pos.y + 1.2), 1.7, this.dead < 5 ? 0.6 : 0); }
+    if (this.blanco && this.dead > 14) { this.agotado = true; return; }          // lo que voló una misión queda a la vista
     if (this.dead > 14) this.root.position.y -= (this.dead - 14) * 0.6;
     if (this.dead > this.def.respawn) {
       if (this.prestado) { this.agotado = true; this.root.visible = false; return; }

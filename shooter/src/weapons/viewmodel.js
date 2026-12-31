@@ -405,7 +405,7 @@ export class Viewmodel {
   }
 
   /** Brazos y armas del bando del jugador. */
-  setTeam(team) { if (this.pieles.vestir(team)) for (const w of this.weapons.values()) if (w.visor) { this._acomodar(w); w.clave = null; } }
+  setTeam(team, brazos = team) { if (this.pieles.vestir(team, brazos)) for (const w of this.weapons.values()) if (w.visor) { this._acomodar(w); w.clave = null; } }
 
   /** Cierra los dedos de la mano de apoyo sobre el guardamano, una vez por arma (Arm.fitToCylinder). */
   _fitSupportHand(w) {

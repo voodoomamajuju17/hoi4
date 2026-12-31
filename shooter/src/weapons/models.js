@@ -195,7 +195,7 @@ export function armarVisor(id) {
 /** Las armas y los brazos en primera persona, con la malla de la facción que esté puesta. Todas comparten medidas y nombres de piezas. */
 export class Pieles {
   constructor(modelos, bando = 'EFE') {
-    this.modelos = modelos; this.bando = bando; this.lista = []; this.tris = 0; this.geos = {}; this.A = null;
+    this.modelos = modelos; this.bando = this.brazos = bando; this.lista = []; this.tris = 0; this.geos = {}; this.A = null;
     this._abre(bando);
   }
 
@@ -206,7 +206,7 @@ export class Pieles {
   }
 
   _material(brazo) {
-    const b = this.bando, A = brazo ? null : this.A, o = { de: b, glow: this.modelos.brillo[b], luz: FACCIONES[b].luzArmas };
+    const b = brazo ? this.brazos : this.bando, A = brazo ? null : this.A, o = { de: b, glow: this.modelos.brillo[b], luz: FACCIONES[b].luzArmas };
     return this.modelos.material(modelo(b, 'armas'), A?.color ? { ...o, variante: '-' + A.n, color: A.color, rug: A.rug } : o);
   }
 
@@ -222,12 +222,12 @@ export class Pieles {
   /** Acabado de las armas (no de los brazos): un tinte sobre el material de la facción. */
   acabado(A) { this.A = A; for (const m of this.lista) m.material = this._material(m.userData.brazo); }
 
-  /** Cambia de facción. Devuelve false si ya estaba puesta. */
-  vestir(bando) {
-    if (bando === this.bando) return false;
-    const G = this._abre(bando), antes = this.bando; this.bando = bando;
-    for (const m of this.lista) { m.geometry = m.userData.base = G[m.userData.clave]; m.material = this._material(m.userData.brazo); }
-    for (const k in this.geos[antes]) this.geos[antes][k].dispose(); delete this.geos[antes];
+  /** Cambia de facción. Con `brazos`, las armas son de una y las manos de otra (un arma juntada del piso). Devuelve false si ya estaba puesta. */
+  vestir(bando, brazos = bando) {
+    if (bando === this.bando && brazos === this.brazos) return false;
+    const G = this._abre(bando), B = this._abre(brazos); this.bando = bando; this.brazos = brazos;
+    for (const m of this.lista) { m.geometry = m.userData.base = (m.userData.brazo ? B : G)[m.userData.clave]; m.material = this._material(m.userData.brazo); }
+    for (const t of Object.keys(this.geos)) if (t !== bando && t !== brazos) { for (const k in this.geos[t]) this.geos[t][k].dispose(); delete this.geos[t]; }
     return true;
   }
 

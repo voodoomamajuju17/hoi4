@@ -137,7 +137,7 @@ export function buscarPuesto(bot) {
   if (w.time < (bot.puestoT ?? 0)) return null;
   bot.puestoT = w.time + 1.5 + w.rnd();
   for (const v of w.vehicles) {
-    if (!v.def.fija || !v.alive || v.driver || (v.pedida && v.pedida.alive && v.pedida !== bot && v.pedida.quiere === v)) continue;
+    if (!v.def.fija || !v.alive || v.driver || (v.blanco && w.mis?.A === bot.team) || (v.pedida && v.pedida.alive && v.pedida !== bot && v.pedida.quiere === v)) continue;
     const d = Math.hypot(v.pos.x - bot.pos.x, v.pos.z - bot.pos.z);
     if (d > (v.kind === 'aa' ? 24 : 15)) continue;
     let k = 0;
@@ -246,6 +246,11 @@ export function ubicar(kit, map, terrain, plan = null, pistas = null) {
     const t = plan.def, E = map.bases[t === 'oeste' ? 'este' : 'oeste'], P = plan[t], prop = map.flags.filter((f) => (f.x < 0 ? 'oeste' : 'este') === t || Math.abs(f.x) < medio * 0.4).sort((a, b) => Math.hypot(a.x - E.x, a.z - E.z) - Math.hypot(b.x - E.x, b.z - E.z));
     const mete = (kind, n, L2, r0, r1, R) => { for (let v = 0; v < 2 && n > 0; v++) for (const f of L2) { if (n <= 0) break; const q = poner(kind, f.x, f.z, r0, r1 + v * 8, Math.atan2(-(E.x - f.x), -(E.z - f.z)), t, R, f.id); if (q) { q.contado = true; n--; } } };
     mete('aa', P.aa, prop, 8, 20, 2.6); mete('obus', P.obus - 1, [...prop].reverse(), 10, 24, 3.2);
+  }
+  // los cañones que una misión manda volar
+  for (const b of plan?.blancos ?? []) {
+    const t = plan.def ?? 'este', E = map.bases[t === 'oeste' ? 'este' : 'oeste'], F = (b.cerca ?? map.flags.map((f) => f.id)).map((id) => map.flags.find((f) => f.id === id)).filter(Boolean); let n = b.n;
+    for (let v = 0; v < 3 && n > 0; v++) for (const f of F) { if (n <= 0) break; const q = poner(b.kind, f.x, f.z, 10 + v * 6, 24 + v * 9, Math.atan2(-(E.x - f.x), -(E.z - f.z)), t, b.kind === 'obus' ? 3.2 : 2.6, f.id); if (q) { q.puesto = true; n--; } }
   }
   const fortines = fortificar(kit, map, terrain, { libre, parejo, campo, fijo }, L, plan);
   return { fijas: L, fortines: { ...fortines, cuartel: casa } };
