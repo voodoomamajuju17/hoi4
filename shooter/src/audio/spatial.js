@@ -21,9 +21,9 @@
  *    `now + dist/343`, which is sample-accurate and free.
  */
 
-import { airCutoff, clamp, gain, biquad } from './dsp.js';
+import { aBloques, airCutoff, clamp, gain, biquad } from './dsp.js';
 
-const MAX_EMITTERS = 40;
+const MAX_EMITTERS = 24;
 
 /** Reference distance for the attenuation curve, in metres. */
 const REF = 2.0;
@@ -39,7 +39,7 @@ class Emitter {
     this.distGain = gain(actx, 1);
     this.sendGain = gain(actx, 0);
 
-    const p = actx.createPanner();
+    const p = aBloques(actx.createPanner(), 'positionX', 'positionY', 'positionZ', 'orientationX', 'orientationY', 'orientationZ');
     p.panningModel = modelo;      // 'equalpower' en las compus flojas: cuarenta HRTF a la vez pesan
     p.distanceModel = 'inverse';
     p.refDistance = 1;
@@ -145,6 +145,10 @@ export class SpatialField {
     this.emitters = [];
     for (let i = 0; i < MAX_EMITTERS; i++) this.emitters.push(new Emitter(actx, mixer, modelo));
 
+    aBloques(actx.listener, 'positionX', 'positionY', 'positionZ', 'forwardX', 'forwardY', 'forwardZ', 'upX', 'upY', 'upZ');
+    /** Cuántos a la vez: baja si el hilo de audio no llega (ver AudioSystem._alivia). */
+    this.tope = MAX_EMITTERS;
+
     // Preallocated scratch — update() must never allocate.
     this._lp = { x: 0, y: 1.6, z: 0 };
     this._occOrigin = { x: 0, y: 0, z: 0 };
@@ -238,8 +242,8 @@ export class SpatialField {
    */
   acquire(opts) {
     const now = this.actx.currentTime;
-    let em = null;
-    for (let i = 0; i < this.emitters.length; i++) {
+    let em = null; const N = Math.min(this.tope, this.emitters.length);
+    for (let i = 0; i < N; i++) {
       const e = this.emitters[i];
       if (e.free) { em = e; break; }
     }
@@ -247,7 +251,7 @@ export class SpatialField {
       // Steal the least important voice that is closest to finishing.
       let worst = null, worstScore = Infinity;
       const pri = opts.priority ?? 0.5;
-      for (let i = 0; i < this.emitters.length; i++) {
+      for (let i = 0; i < N; i++) {
         const e = this.emitters[i];
         if (e.tracked) continue; // never steal a bed/loop
         const score = e.priority * 4 + Math.max(0, e.endTime - now);

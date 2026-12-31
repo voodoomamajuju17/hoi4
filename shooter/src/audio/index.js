@@ -83,6 +83,8 @@ export class AudioSystem {
     this.ambience = null;
     this.bank = null;
     this.deafness = 0;
+    /** Escalones de alivio del hilo de audio, 0 a 3. */
+    this._alivio = 0;
 
     /* preallocated scratch — update() allocates nothing */
     this._probeDirs = [];
@@ -172,13 +174,14 @@ export class AudioSystem {
     try {
       const AC = globalThis.AudioContext ?? globalThis.webkitAudioContext;
       if (!AC) throw new Error('no AudioContext');
-      const actx = new AC({ latencyHint: 'interactive' });
+      // Un colchón de unos 40 ms: no se nota al tirar y aguanta los picos. Si aun así hubo huecos, el doble y más (ver _alivia).
+      const actx = new AC({ latencyHint: this._alivio > 2 ? 0.12 : 0.04 });
       this.actx = actx;
 
       this.bank = new NoiseBank(actx, this.rng.fork(), 2.4);
       this.mixer = new Mixer(actx, this.rng.fork(), {});
       this.mixer.buildReverbs();
-      this.field = new SpatialField(actx, this.mixer, this.ctx, this.ctx.config?.floja ? 'equalpower' : 'HRTF');
+      this.field = new SpatialField(actx, this.mixer, this.ctx, this.ctx.config?.floja || this._alivio > 1 ? 'equalpower' : 'HRTF'); this._topes();
       // Un oído puesto a la salida: si algo metió un valor imposible en la mezcla, todo queda mudo para siempre. Ver _vigila.
       this._ojo = actx.createAnalyser(); this._ojo.fftSize = 2048; this._ojoB = new Float32Array(2048); this._v = null;
       // Chrome avisa cuando el dispositivo de sonido deja de andar: sin esto el contexto sigue «andando» y mudo.
@@ -328,18 +331,38 @@ export class AudioSystem {
     const V = (this._v ??= { w: now, t: a.currentTime, mal: 0, mudo: 0, ped: this._ped ?? 0, pico: 0 }), d = now - V.w;
     if (d < 500) return false;
     const corrio = a.currentTime - V.t; V.w = now; V.t = a.currentTime;
-    if (d > 3000 || (typeof document !== 'undefined' && document.hidden)) { V.mal = V.mudo = 0; V.ped = this._ped ?? 0; return false; }      // la pestaña estuvo escondida: no se saca ninguna cuenta
+    if (d > 3000 || (typeof document !== 'undefined' && document.hidden)) { V.mal = V.mudo = 0; V.hue = undefined; V.lapso = 0; V.ped = this._ped ?? 0; return false; }      // la pestaña estuvo escondida: no se saca ninguna cuenta
     if (a.state !== 'running') { a.resume?.().catch(() => {}); V.mal += d; this.stats.nivel = 0; return V.mal > 6000 && this._gesto ? this._rehacer('el sonido no volvía a andar') : false; }
     if (corrio < (d / 1000) * 0.15) { V.mal += d; return V.mal > 2500 ? this._rehacer('la salida de sonido se trabó') : false; }
     V.mal = 0;
     const B = this._ojoB; this._ojo.getFloatTimeDomainData(B); let p = 0;
     for (let i = 0; i < B.length; i++) { const x = B[i]; if (!Number.isFinite(x)) return this._rehacer('la mezcla se rompió'); if (x > p) p = x; else if (-x > p) p = -x; }
     V.pico = Math.max(p, V.pico * 0.7); this.stats.nivel = V.pico;
+    if (this._huecos(V, d)) return true;
     const pidio = (this._ped ?? 0) - V.ped; V.ped = this._ped ?? 0;
     if (p >= 1e-5) V.mudo = 0;
     else if (pidio >= 2 && this.mixer.masterSum.gain.value > 0.03) { V.mudo += d; if (V.mudo > 3500) return this._rehacer('se pedían sonidos y no salía nada'); }
     return false;
   }
+
+  /**
+   * ¿El hilo de audio llega? Cuando no llega, Chrome entrega huecos: se oye cortado o nada, y ni el reloj ni la mezcla lo
+   * delatan. El navegador lleva la cuenta (playbackStats); si más de un 4 % de los últimos dos segundos fueron huecos, se aliviana.
+   */
+  _huecos(V, d) {
+    const q = this.actx.playbackStats ?? this.actx.playoutStats; if (!q) return false;
+    V.hue ??= q.underrunDuration ?? 0; V.lapso = (V.lapso ?? 0) + d; if (V.lapso < 2000) return false;      // la cuenta se pone al día una vez por segundo: se mira de a dos
+    const h = q.underrunDuration ?? 0, parte = (h - V.hue) / (V.lapso / 1000); V.hue = h; V.lapso = 0; this.stats.huecos = parte;
+    return parte > 0.04 && this.field.stats.active > 3 ? this._alivia() : false;
+  }
+
+  /** Un escalón menos: 1, la mitad de sonidos a la vez; 2, todavía menos; 3, paneo simple y un colchón más largo, con contexto nuevo. */
+  _alivia() {
+    if (this._alivio >= 3) return false;
+    this._alivio++; this.stats.alivio = this._alivio; console.info('[audio] el sonido no llegaba a tiempo: escalón', this._alivio); this._topes();
+    return this._alivio === 3 ? this._rehacer('la compu no llegaba con el sonido') : false;
+  }
+  _topes() { if (this.field) { this.field.tope = [24, 14, 8, 8][this._alivio]; for (let i = this.field.tope; i < this.field.emitters.length; i++) { const e = this.field.emitters[i]; if (!e.free) e.detach(); } } }
 
   /** Tira todo y lo arma otra vez con un contexto nuevo. Como mucho cuatro veces en dos minutos: si sigue fallando, descansa medio minuto. */
   _rehacer(motivo = 'demasiados errores') {
@@ -383,6 +406,9 @@ export class AudioSystem {
   /* ================================================================ */
   /* voice plumbing                                                   */
   /* ================================================================ */
+
+  /** Un sonido que sale de un punto: ruidos en un canal, la mitad de cuentas. */
+  _ubicada(kind, when, dist, o) { this.bank.unCanal = true; try { return this._build(kind, when, dist, o); } finally { this.bank.unCanal = false; } }
 
   /**
    * Build a voice by name. `when` is absolute context time, `dist` is metres
@@ -451,7 +477,7 @@ export class AudioSystem {
       if (dist > (o.maxDist ?? 320)) return false;
       const delay = o.noDelay ? 0 : dist / SPEED_OF_SOUND;
       const when = this.actx.currentTime + delay + (o.extraDelay ?? 0);
-      const voice = this._build(kind, when, dist, o);
+      const voice = this._ubicada(kind, when, dist, o);
       const em = field.acquire({
         x, y, z, when, dist, bus, priority,
         send: o.send ?? voice.send ?? 0.3,

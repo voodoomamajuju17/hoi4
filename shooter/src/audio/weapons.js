@@ -229,7 +229,7 @@ export function weaponShot(actx, bank, rng, profile, o = {}) {
     const b1 = osc(actx, 'sine', profile.bodyF * jB);
     const b2 = osc(actx, 'triangle', profile.bodyF * jB * 0.5);
     const bg = gain(actx, 0);
-    const drv = shaper(actx, saturationCurve(profile.drive * v.drive * 0.5, profile.asym), '2x');
+    const drv = shaper(actx, saturationCurve(profile.drive * v.drive * 0.5, profile.asym), dist > 25 ? 'none' : '2x');
     const bodyLP = biquad(actx, 'lowpass', lerp(2200, 700, far), 0.9);
     b1.connect(bg); b2.connect(bg);
     series(bg, drv, bodyLP).connect(out);
@@ -256,7 +256,7 @@ export function weaponShot(actx, bank, rng, profile, o = {}) {
     const src = bank.source('white', rng, rng.range(0.85, 1.25));
     const bp = biquad(actx, 'bandpass', profile.crackF * jC, profile.crackQ * v.crackQ);
     const res = biquad(actx, 'peaking', profile.crackF * jC * 1.9, 1.6, 6 + v.tilt);
-    const drv = shaper(actx, saturationCurve(profile.drive * v.drive, profile.asym * 0.6), '2x');
+    const drv = shaper(actx, saturationCurve(profile.drive * v.drive, profile.asym * 0.6), dist > 25 ? 'none' : '2x');
     const cg = gain(actx, 0);
     series(src, bp, res, drv, cg).connect(out);
     // The crack's own band sweeps down a little: the shock front decays.

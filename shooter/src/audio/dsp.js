@@ -16,6 +16,16 @@
 
 export const SPEED_OF_SOUND = 343; // m/s, 20 C dry air
 
+/**
+ * Parámetros a paso de bloque (128 muestras, 2,7 ms) en vez de muestra por muestra. Mientras un parámetro se mueve, Chrome
+ * recalcula el nodo en cada muestra: con el oyente moviéndose en cada cuadro, cuarenta paneos se comían un núcleo entero, el
+ * hilo de audio no llegaba y el juego quedaba mudo en pleno combate. A paso de bloque cuesta unas siete veces menos y no se nota.
+ */
+export function aBloques(nodo, ...cuales) {
+  for (const c of cuales) { const p = nodo[c]; if (p) try { p.automationRate = 'k-rate'; } catch { /* este navegador no deja: queda como estaba */ } }
+  return nodo;
+}
+
 /* ------------------------------------------------------------------ */
 /* Noise                                                              */
 /* ------------------------------------------------------------------ */
@@ -93,7 +103,9 @@ export function fillNoise(out, kind, rng) {
 export class NoiseBank {
   constructor(actx, rng, seconds = 2.2) {
     this.actx = actx;
-    this.buffers = {};
+    this.buffers = {}; this.monos = {};
+    /** true mientras se arma un sonido ubicado en el espacio: sus ruidos salen en un canal. */
+    this.unCanal = false;
     for (const kind of ['white', 'pink', 'brown', 'crackle']) {
       const len = Math.max(1, Math.floor(actx.sampleRate * seconds));
       const buf = actx.createBuffer(2, len, actx.sampleRate);
@@ -101,13 +113,15 @@ export class NoiseBank {
       fillNoise(buf.getChannelData(0), kind, rng);
       fillNoise(buf.getChannelData(1), kind, rng);
       this.buffers[kind] = buf;
+      // Lo mismo en un canal: un sonido ubicado en el espacio sale de un punto, y con dos canales cada filtro trabaja el doble.
+      const uno = actx.createBuffer(1, len, actx.sampleRate); uno.copyToChannel(buf.getChannelData(0), 0); this.monos[kind] = uno;
     }
   }
 
   /** A one-shot source reading from a random offset. Caller starts/stops it. */
   source(kind, rng, rate = 1, loop = false) {
     const src = this.actx.createBufferSource();
-    const buf = this.buffers[kind] ?? this.buffers.white;
+    const de = this.unCanal && !loop ? this.monos : this.buffers, buf = de[kind] ?? de.white;
     src.buffer = buf;
     src.playbackRate.value = rate;
     src.loop = loop;
@@ -120,7 +134,7 @@ export class NoiseBank {
   }
 
   dispose() {
-    this.buffers = {};
+    this.buffers = {}; this.monos = {};
   }
 }
 
@@ -188,7 +202,7 @@ export function sweep(param, t0, from, to, dur) {
 /* ------------------------------------------------------------------ */
 
 export function biquad(actx, type, freq, Q = 0.7071, gainDb = 0) {
-  const f = actx.createBiquadFilter();
+  const f = aBloques(actx.createBiquadFilter(), 'frequency', 'detune', 'Q', 'gain');
   f.type = type;
   f.frequency.value = clamp(freq, 10, Math.min(20000, actx.sampleRate * 0.48));
   f.Q.value = Q;

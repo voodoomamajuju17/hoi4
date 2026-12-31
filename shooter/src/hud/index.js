@@ -579,7 +579,7 @@ export class HudSystem {
   /** F3. La segunda línea dice en qué se va el cuadro: lo que tarda el juego, lo que tarda en armar el dibujo, y la placa por etapa. */
   _medidas() {
     const c = this.ctx, R = c.get('render'), A = c.get('audio'), E = c.engine, M = R.medidor, el = this.$('fps'), si = !el.classList.contains('no') && getComputedStyle(el).display !== 'none', s = R.screenSize; if (M) M.detalle = si; if (!si) return;
-    const son = (A.running ? (A.actx.state === 'running' ? 'andando, nivel ' + (A.stats.nivel ?? 0).toFixed(2) : 'en pausa') : A.failed ? 'apagado' : 'sin empezar') + (A.stats.rehechos ? ` (rearmado ${A.stats.rehechos}: ${A.stats.motivo})` : ''), n = (x) => (x ?? 0).toFixed(1);
+    const son = (A.running ? (A.actx.state === 'running' ? 'andando, nivel ' + (A.stats.nivel ?? 0).toFixed(2) + (A.stats.huecos > 0.005 ? `, huecos ${(A.stats.huecos * 100).toFixed(0)} %` : '') + (A.stats.alivio ? `, aliviado ${A.stats.alivio}` : '') : 'en pausa') : A.failed ? 'apagado' : 'sin empezar') + (A.stats.rehechos ? ` (rearmado ${A.stats.rehechos}: ${A.stats.motivo})` : ''), n = (x) => (x ?? 0).toFixed(1);
     const partes = M?.ms != null ? `placa ${n(M.ms)} ms (${Object.entries(M.partes).filter(([, v]) => v > 0.05).map(([k, v]) => `${k} ${n(v)}`).join(', ')})` : 'placa sin medir', I = R.renderer.info.render;
     this._set(el, `${Math.round(1000 / this._ft)} fps · ${s.width}×${s.height} · ${c.config.gpu ?? ''} · sonido ${son}\ncuadro ${n(this._ft)} ms · juego ${n((E.ms ?? 0) - (E.msDibujo ?? 0))} ms · dibujo ${n(E.msDibujo)} ms · ${partes} · ${I.calls} dibujos, ${(I.triangles / 1e6).toFixed(1)} M triángulos, ${R.renderer.info.programs?.length ?? 0} programas`);
   }

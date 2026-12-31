@@ -1,4 +1,5 @@
 import { clamp } from '../battle/noise.js';
+import { aBloques } from '../audio/dsp.js';
 
 /**
  * BUCLES — sonidos sostenidos de las armas especiales y los drones (motores, chorros, zumbidos). Igual que las cintas: se piden en cada cuadro con una
@@ -20,10 +21,10 @@ export class Bucles {
     for (const [p, base] of e.fs) p.linearRampToValueAtTime(base * f, t);
   }
   _arma(ac, R) {
-    const g = ac.createGain(), pan = ac.createStereoPanner(), fs = [], src = []; g.gain.value = 0; let sal = g;
+    const g = ac.createGain(), pan = aBloques(ac.createStereoPanner(), 'pan'), fs = [], src = []; g.gain.value = 0; let sal = g;
     if (R.am) { const m = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); m.gain.value = 1 - R.am.k * 0.5; l.frequency.value = R.am.f; l.type = R.am.t ?? 'sine'; lg.gain.value = R.am.k * 0.5; l.connect(lg).connect(m.gain); m.connect(g); l.start(); src.push(l); fs.push([l.frequency, R.am.f]); sal = m; }
-    for (const q of [R.ruido].flat()) if (q) { const n = ac.createBufferSource(), bf = ac.createBiquadFilter(), ng = ac.createGain(); n.buffer = ruido(ac); n.loop = true; n.loopStart = Math.random(); bf.type = q.tipo ?? 'bandpass'; bf.frequency.value = q.f; bf.Q.value = q.q ?? 0.7; ng.gain.value = q.g; n.connect(bf).connect(ng).connect(sal); n.start(0, Math.random()); src.push(n); fs.push([bf.frequency, q.f]); }
-    if (R.osc) { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = R.lp ?? 1400; lp.connect(sal); fs.push([lp.frequency, R.lp ?? 1400]); for (const o of R.osc) { const w = ac.createOscillator(), og = ac.createGain(); w.type = o.t ?? 'sawtooth'; w.frequency.value = o.f; og.gain.value = o.g; w.connect(og).connect(lp); w.start(); src.push(w); fs.push([w.frequency, o.f]); } }
+    for (const q of [R.ruido].flat()) if (q) { const n = ac.createBufferSource(), bf = aBloques(ac.createBiquadFilter(), 'frequency'), ng = ac.createGain(); n.buffer = ruido(ac); n.loop = true; n.loopStart = Math.random(); bf.type = q.tipo ?? 'bandpass'; bf.frequency.value = q.f; bf.Q.value = q.q ?? 0.7; ng.gain.value = q.g; n.connect(bf).connect(ng).connect(sal); n.start(0, Math.random()); src.push(n); fs.push([bf.frequency, q.f]); }
+    if (R.osc) { const lp = aBloques(ac.createBiquadFilter(), 'frequency'); lp.type = 'lowpass'; lp.frequency.value = R.lp ?? 1400; lp.connect(sal); fs.push([lp.frequency, R.lp ?? 1400]); for (const o of R.osc) { const w = aBloques(ac.createOscillator(), 'frequency'), og = ac.createGain(); w.type = o.t ?? 'sawtooth'; w.frequency.value = o.f; og.gain.value = o.g; w.connect(og).connect(lp); w.start(); src.push(w); fs.push([w.frequency, o.f]); } }
     g.connect(pan).connect(this._salida(ac)); return { R, g, pan, fs, src, hasta: 0 };
   }
   _salida(ac) { return (this.out ??= (() => { const g = ac.createGain(); g.gain.value = 0.55; g.connect(this.a.mixer?.buses?.weapons?.input ?? this.a.mixer?.buses?.foley?.input ?? ac.destination); return g; })()); }
