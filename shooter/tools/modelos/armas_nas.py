@@ -3,6 +3,7 @@ cuero, herrajes de oro y la boca en rayos de sol. Comparte medidas, piezas chica
 nombres que usan las piezas compartidas, vestidos con los colores del Reino Celeste."""
 import math
 import numpy as np
+import fusiles_nas, fusiles_mats
 from base import V, mat, rot
 from asc_automata import piel, cascara, tor
 from nas_yanakuna import MATS as M0, caja, torno, guarda, en_plano, en_tela, chakana, disco, inti, pluma
@@ -63,31 +64,24 @@ def cargador_nas(o, w, d, L, curva, bala=.0446):
     o.volver()
 
 
+fusiles_mats.sumar(MATS, fusiles_nas.MATS); NODOS = fusiles_nas.NODOS
+
+
 def construir():
-    T = Taller("NAS"); o = T.en("rifle", tambien=FUS, juego="_chasis"); C = [(-.076, .0735, .0142, .0172), (-.06, .0725, .02, .0242), (.13, .073, .0224, .0248), (.146, .074, .0226, .0242)]
+    T = Taller("NAS"); o = T.en("sniper", juego="_chasis"); C = [(-.076, .0735, .0142, .0172), (-.06, .0725, .02, .0242), (.13, .073, .0224, .0248), (.146, .074, .0226, .0242)]
     octo(o, C, "grafito", K); [aro(o, C, y) for y in (-.052, .137)]; cacha(o, C, -.044, .012, "turq"); riel(o, -.052, .144, RIEL); o.caja((0, .046, RIEL - .0085), (.013, .196, .006), "turq2", b=.001); [chakana(o, disco((s * .0238, -.017, .0728), (0, s, 0), (0, 0, 1), .0115), "insignia", .0004) for s in (1, -1)]
     prisma(o, [(.02, .058), (.1, .058), (.1005, .03), (.0985, .012), (.0225, .0085), (.02, .03)], .0325, "turq", .004); prisma(o, [(.0205, .012), (.1005, .0155), (.0995, .0075), (.0215, .004)], .0355, "oro", .0016); prisma(o, [(-.055, .062), (.026, .062), (.026, .036), (.004, .032), (-.03, .034), (-.05, .044)], .0255, "turq2", .003); [inti(o, (s * .0163, .061, .034), (0, s, 0), (0, 0, 1), .0145, "insignia", .0003, 16, "t_negro") for s in (1, -1)]
     guardamonte(o, -.012, .03, .034, .008, "oro"); puno(o, -.015, .035, .38, .108, .031); prisma(o, [(-.058, .058), (-.03, .05), (-.034, .036), (-.056, .046)], .021, "crema", .003); casquillo_ventana(o, .0216, .034, .081, .08, .0135, "bronce"); tornillos(o, [(-.043, .0535), (.092, .0535), (.026, .052)], .0163, "oro"); cacha(o, [(0, .081, .0208, .013), (.12, .081, .0222, .013)], .078, .124, "crema", .0014, .6)
-    # -- fusil Inti
-    T.en("rifle"); G = [(.146, .074, .022, .0236), (.15, .0745, .0236, .0256), (.33, .0745, .0226, .0244), (.37, .075, .0182, .0196)]; octo(o, G, "grafito", K); [aro(o, G, y) for y in (.156, .336)]; cacha(o, G, .166, .262, "turq2", n=6, z0=.6); cacha(o, G, .27, .326, "crema", luces=2); riel(o, .15, .372, RIEL); o.caja((0, .26, .096), (.0135, .22, .009), "turq2", b=.0015); cano(o, .365, .445, BORE, .0086, .0082, (.386, .412)); boca(o, .436, BORE, .0078)
-    prisma(o, [(.17, .05), (.35, .054), (.35, .044), (.18, .036)], .027, "cuero", .004); [prisma(o, [(y, .056), (y + .008, .056), (y + .008, .036), (y, .035)], .0285, "oro", .001) for y in (.19, .32)]; prisma(o, [(.35, .06), (.35, .044), (.41, .052), (.4, .06)], .011, "acero", .003); culata(o); visor_efe(o, *VISOR["rifle"], RIEL)
-    # -- ametralladora Amaru: camisa calada y el anillo de espejos
-    o = T.en("lmg"); G = [(.146, .072, .023, .025), (.152, .0715, .0256, .0274), (.262, .0715, .0256, .0272), (.284, .073, .0224, .0238)]; octo(o, G, "grafito", K); [aro(o, G, y) for y in (.158, .266)]; cacha(o, G, .17, .256, "turq", n=5, z0=.6); riel(o, .15, .284, RIEL); o.caja((0, .216, .0965), (.0135, .13, .008), "turq2", b=.0015)
-    o.torno((0, 0, BORE), [(.0215, .282), (.0232, .288), (.0232, .468), (.02, .476)], "grafito", "y", 24); [caja(o, (math.cos(a) * .0226, .325 + i * .026, BORE + math.sin(a) * .0226), (.0026, .0165, .0085), "negro", b=.0008, r=rot("y", -math.degrees(a))) for i in range(6) for a in (math.pi * k / 4 for k in range(8))]; o.torno((0, 0, BORE), [(.0236, .286), (.0405, .3), (.0425, .308), (.039, .307), (.0236, .296)], "oro", "y", 32, cerrado=True)
-    for k in range(12): a = 2 * math.pi * k / 12; caja(o, (math.cos(a) * .0318, .3068, BORE + math.sin(a) * .0318), (.011, .0022, .0042), "luz", b=.0006, r=rot("y", -math.degrees(a)))
-    [o.torno((0, y, BORE), [(.022, -.004), (.0252, -.003), (.0252, .003), (.022, .004)], "oro", "y", 26) for y in (.392, .466)]; cano(o, .47, .52, BORE, .0102, .0098); boca(o, .496, BORE, .0098, .048)
-    prisma(o, [(.278, .04), (.32, .042), (.32, .05), (.278, .056)], .034, "turq2", .002); [(o.tubo([(s * .015, .312, .042), (s * .017, .2, .034)], .0042, "oro", 8), o.caja((s * .0172, .196, .033), (.011, .02, .012), "goma", b=.002)) for s in (1, -1)]; o.tubo([(-.02, .16, .1), (-.034, .165, .128), (-.034, .24, .128), (-.02, .246, .1)], .0045, "oro", 8); o.cil((-.034, .2025, .128), .0072, .06, "cuero", "y", 14, b=.002); culata(o); soporte_efe(o, "lmg"); cinta(o)
-    o = T.en("lmg", "magazine"); o.cil((0, 0, -.1), .056, .056, "turq", "x", 40, b=.006)              # el tambor lleva el Sol
-    for s in (1, -1): tor(o, (s * .0225, 0, -.1), .0555, .0036, "oro", "x", 36, 8); torno(o, (s * .028, 0, -.1), [(.05, -s * .004), (.05, s * .001), (.0005, s * .0012)], "crema", "x", 32); inti(o, (s * .0292, 0, -.1), (0, s, 0), (0, 0, 1), .043, "insignia", .0003, 16, "t_rojo")
-    guarda(o, lambda u, v, d: V([.0125 - .025 * v, math.cos(2 * math.pi * u) * (.0562 + d), -.1 + math.sin(2 * math.pi * u) * (.0562 + d)]), 12, "t_oro", "t_crema", "t_oro", .0002, .0002); piel(o, [(-.055, 0, 0, .0125, .032), (.002, 0, 0, .0125, .0315)], "grafito", 20, 5.)
+    # -- fusil y ametralladora: cuerpo propio (fusiles_nas.py); de acá salen el tirador y lo demás
+    fusiles_nas.poner(T)
     # -- rifle Apu
     o = T.en("sniper"); G = [(.146, .074, .022, .0236), (.152, .074, .0236, .026), (.36, .0745, .022, .0236), (.42, .075, .016, .017)]; octo(o, G, "crema2", K); [aro(o, G, y) for y in (.158, .35, .414)]; cacha(o, G, .17, .27, "turq2", n=6, z0=.6); cacha(o, G, .282, .34, "crema"); cano(o, .415, .71, BORE, .0106, .0092, (.47, .55, .63)); boca(o, .706, BORE, .0104, .058); riel(o, .15, .27, RIEL)
     [o.tubo([(s * .012, .43, .062), (s * .02, .54, .05), (s * .021, .64, .048)], .0036, "acero", 8) for s in (1, -1)]; [pluma(o, (.0165, .425, .062 - i * .004), (.12, -.25 - i * .3, -1.), (1, 0, 0), .062 - i * .012, .0062, "pluma", "lana2" if i else "lana") for i in range(2)]; tor(o, (0, .428, BORE - .001), .0165, .0024, "lana", "y", 20, 6); tor(o, (0, .434, BORE - .001), .0162, .0024, "lana2", "y", 20, 6)
     zc, yc = VISOR["rifle"]; torno(o, (0, yc, zc), [(.0168, .012), (.0195, .014), (.0195, .06), (.0165, .068), (.0165, .13), (.0265, .165), (.0265, .215), (.0245, .219), (.0225, .218), (.0225, .2)], "grafito", "y", 30); o.cil((0, yc + .2, zc), .0224, .001, "vidrio", "y", 26); [o.cil((0, yc + y, zc), r + .0012, .009, "oro", "y", 30, b=.001) for y, r in ((.03, .0202), (.09, .0172), (.216, .0268))]; o.cil((0, yc + .191, zc), .0272, .026, "turq", "y", 30, b=.001)
     o.cil((0, yc + .042, zc + .022), .0088, .014, "bronce", "z", 16, b=.0015); o.cil((.022, yc + .042, zc), .0088, .014, "bronce", "x", 16, b=.0015); [prisma(o, [(yc + y - .009, RIEL - .004), (yc + y + .009, RIEL - .004), (yc + y + .007, zc - .012), (yc + y - .007, zc - .012)], .024, "turq", .0015) for y in (.022, .1)]; culata(o); prisma(o, [(-.1, .101), (-.205, .101), (-.2, .114), (-.106, .114)], .026, "cuero", .005)
     # -- piezas móviles del chasis
-    o = T.en("rifle", "magazine", ("sniper",)); cargador_nas(o, .0255, .0655, .2, .03)
-    o = T.en("rifle", "charging", FUS); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "grafito", .001); [prisma(o, [(-.042, -.004), (-.028, -.0045), (-.029, .0045), (-.036, .005)], .017, "oro", .0015, s * .0145) for s in (1, -1)]
+    o = T.en("sniper", "magazine"); cargador_nas(o, .0255, .0655, .2, .03)
+    o = T.en("sniper", "charging"); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "grafito", .001); [prisma(o, [(-.042, -.004), (-.028, -.0045), (-.029, .0045), (-.036, .005)], .017, "oro", .0015, s * .0145) for s in (1, -1)]
     o = T.en("rifle", "bolt", FUS); o.cil((0, .046, 0), .0125, .09, "acero", "y", 18, b=.0015); o.caja((.0175, .062, .006), (.007, .05, .0095), "acero", b=.0012); o.cil((.0265, .05, .006), .0036, .015, "grafito", "x", 12, b=.0008); o.cil((.0345, .05, .006), .0058, .008, "turq", "x", 14, b=.0012)
     gatillo(T.en("rifle", "trigger", FUS + ("smg", "launcher")), "oro"); selector(T.en("rifle", "selector", FUS + ("smg", "launcher")), "oro", "grafito")
     # -- subfusil Quilla (y el puño del lanzador)

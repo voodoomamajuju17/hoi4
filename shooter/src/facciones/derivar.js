@@ -29,9 +29,9 @@ export const enCasa = (war, t, p, r = 20) => war.flags.find((f) => f.owner === t
 /** Las armas fijas y las de mano son las mismas para los cinco pueblos: chapa soldada, llantas y trapos del color de cada uno. */
 const FIJA = { torre: 'torre', canon: 'canon', culata: 'culata' };
 export const REMENDADAS = {
-  mg: { ...FIJA, retro: 0.05, boca: [['culata', 0, 0, -1.2]], mira: ['canon', 0, 0.4, 0.8], expulsa: [['canon', 0.12, 0, 0]], asiento: [0, 0, 0.88], manos: [['canon', 0.085, 0, 0.48], ['canon', -0.085, 0, 0.48]] },
-  aa: { ...FIJA, retro: 0.14, boca: [['culata', 0.24, 0, -2.08], ['culata', -0.24, 0, -2.08]], mira: ['torre', 0, 1.88, 0.5], expulsa: [['canon', 0.4, 0, 0.1], ['canon', -0.4, 0, 0.1]], asiento: [0, 0, 0.86], sentado: [0.98, 0.5, 0.4], manos: [['torre', 0.2, 1.1, 0.5], ['torre', -0.2, 1.1, 0.5]] },
-  obus: { ...FIJA, retro: 0.68, boca: [['culata', 0, 0, -2.92]], mira: ['torre', -0.56, 1.7, 0.6], expulsa: [['canon', 0, 0, 0.7]], asiento: [-0.74, 0.1, 0.6], manos: [['torre', -0.46, 1.1, 0.16], ['torre', -0.56, 1.24, 0.16]] },
+  mg: { ...FIJA, retro: 0.05, boca: [['culata', 0, 0, -1.2]], mira: ['canon', 0, 0.74, 0.7], expulsa: [['canon', 0.12, 0, 0]], asiento: [0, 0, 0.88], manos: [['canon', 0.085, 0, 0.48], ['canon', -0.085, 0, 0.48]] },
+  aa: { ...FIJA, retro: 0.14, boca: [['culata', 0.24, 0, -2.08], ['culata', -0.24, 0, -2.08]], mira: ['canon', 0, 0.63, 0.45], expulsa: [['canon', 0.4, 0, 0.1], ['canon', -0.4, 0, 0.1]], asiento: [0, 0, 0.86], sentado: [0.98, 0.5, 0.4], manos: [['torre', 0.2, 1.1, 0.5], ['torre', -0.2, 1.1, 0.5]] },
+  obus: { ...FIJA, retro: 0.68, boca: [['culata', 0, 0, -2.92]], mira: ['torre', -0.84, 2.05, -0.1], expulsa: [['canon', 0, 0, 0.7]], asiento: [-0.74, 0.1, 0.6], manos: [['torre', -0.46, 1.1, 0.16], ['torre', -0.56, 1.24, 0.16]] },
 };
 /** La nave y el avión que cualquiera puede comprar en un remate. */
 const RUEDINES = ['gear0', 'gear1', 'gear2'];

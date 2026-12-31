@@ -2,6 +2,7 @@
 máscaras con los ojos encendidos, cuernos de bronce, la katana a la izquierda. Mismas ideas que ZJP_infanteria y ZJP_montana del mod,
 modeladas para verlas de cerca sobre el esqueleto común. Los faldones del esqueleto son acá el kusazuri.
 """
+import fusiles_mats
 import math
 import numpy as np
 from base import V, mat, rot
@@ -41,6 +42,7 @@ MATS = {
     "sol": dict(c=(168, 28, 36), r=.6, g=0., s=.6, ba=0., pin=True),
     "negro": dict(c=(11, 11, 14), r=.85, g=0., s=0., ba=0.),
 }
+fusiles_mats.sumar(MATS, fusiles_mats.ZJP)
 
 
 # -- formas ----------------------------------------------------------------------------------------------------
@@ -299,9 +301,8 @@ def boca(o, y, r, z=.012):
 
 
 def arma_asalto(o):
-    cuerpo(o, [(-.25, -.008, .017, .045), (-.2, -.002, .021, .05), (-.12, .006, .021, .035), (-.04, .01, .0245, .042), (.14, .012, .0255, .044), (.22, .012, .022, .034), (.36, .012, .018, .024)], "grafito", ((-.02, .11, "rojo", .003), (.16, .3, "hueso", .003), (-.235, -.17, "rojo", .003))); o.caja((0, -.256, -.01), (.034, .014, .1), "goma", b=.005); mango(o); o.cil((0, .42, .012), .0098, .14, "acero", "y", 14); boca(o, .49, .0098)
-    o.mover(mat(rot("x", -9), (0, .09, -.02))); suelto(o, lambda: (o.caja((0, -.0, -.07), (.027, .062, .15), "indigo", b=.006), o.caja((0, -.0, -.148), (.032, .068, .014), "bronce", b=.004), [o.caja((s * .014, .0, -.05 - i * .03), (.002, .044, .012), "indigo2", b=.001) for i in range(3) for s in (1, -1)])); o.volver()
-    o.caja((0, .08, .064), (.016, .24, .012), "grafito", b=.003); mira(o, .03, .096); prisma(o, [(.2, -.02), (.35, -.012), (.35, -.024), (.22, -.044)], .03, "indigo", .005); o.tubo(suave([(.022, .2, -.03), (.03, .19, -.06), (.024, .2, -.1)], 4), .003, "cordon", 5)
+    """El mismo que se ve en la mano del jugador (fusiles_zjp.py)."""
+    import fusiles_zjp as F; F.al_hombro_(o, "rifle", suelto, k=1.08)
 
 
 def arma_antitanque(o):
@@ -315,13 +316,8 @@ def arma_antitanque(o):
 
 
 def arma_apoyo(o):
-    """Taiko: seis caños giratorios."""
-    cuerpo(o, [(-.28, -.012, .02, .046), (-.2, -.004, .03, .056), (-.08, .004, .044, .06), (.1, .006, .046, .062), (.17, .008, .04, .05)], "bronce", ((-.06, .08, "rojo", .003), (-.26, -.18, "indigo", .003))); o.caja((0, -.286, -.014), (.04, .014, .108), "goma", b=.005); mango(o, -.06); z = .01; o.torno((0, .17, z), [(.03, 0), (.058, .004), (.062, .02), (.062, .05), (.05, .06), (.03, .062)], "indigo", "y", 24)
-    for k in range(6): w = math.pi * k / 3; o.cil((.031 * math.cos(w), .44, z + .031 * math.sin(w)), .0125, .46, "acero", "y", 14); o.cil((.031 * math.cos(w), .671, z + .031 * math.sin(w)), .0075, .004, "negro", "y", 12)
-    for y, r in ((.28, .052), (.45, .052), (.62, .056)): o.torno((0, y, z), [(.018, -.012), (r - .004, -.012), (r, -.008), (r, .008), (r - .004, .012), (.018, .012)], "bronce" if y < .6 else "oro", "y", 24)
-    o.cil((0, .44, z), .012, .46, "grafito", "y", 12); suelto(o, lambda: (o.cil((-.02, .03, -.1), .056, .1, "indigo", "x", 12, b=.01), *(torno(o, (-.02 + s * .05, .03, -.1), [(.046, 0), (.044, s * .006), (.014, s * .01), (.0005, s * .01)], "rojo", "x", 20) for s in (1, -1)))); o.caja((0, .03, -.052), (.06, .08, .03), "grafito", b=.005)
-    o.tubo(suave([(0, .0, .062), (0, .01, .11), (0, .13, .11), (0, .14, .06)], 4), .0095, "cuero", 8); [tor(o, (0, y, .11), .0105, .003, "cordon", "y", 12, 5) for y in (.04, .06, .08, .1)]; mira(o, -.07, .1, .015, .06); o.caja((0, -.07, .076), (.018, .05, .02), "bronce", b=.003)
-    for s in (1, -1): o.tubo([(s * .03, .26, -.05), (s * .04, .4, -.062), (s * .04, .5, -.062)], .0056, "grafito", 8)
+    """El mismo que se ve en la mano del jugador (fusiles_zjp.py)."""
+    import fusiles_zjp as F; F.al_hombro_(o, "lmg", suelto, k=1.14, t=(0, -.02, -.069))
 
 
 def arma_tirador(o):

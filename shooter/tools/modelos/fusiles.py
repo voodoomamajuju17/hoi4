@@ -5,9 +5,13 @@ Cada arma se dibuja una sola vez y sirve para la mano del jugador (armas.py) y p
 import math
 import numpy as np
 from base import V, mat, rot
-from asc_automata import piel, cascara, tor, cerrar
+from asc_automata import piel as _piel, cascara, tor as _tor, cerrar
 import armas
 from armas import meter, antih, prisma, marco, octo, tornillos, cartucho, BORE, RIEL
+
+
+def piel(o, secs, m, n=20, *a, **q): _piel(o, secs, m, max(10, n // 2) if armas.LIVIANO else n, *a, **q)
+def tor(o, c, R, r, m, eje="z", n=20, k=8): _tor(o, c, R, r, m, eje, max(8, n // 2) if armas.LIVIANO else n, 4 if armas.LIVIANO else k)
 
 
 def cuerpo(o, poli, w, m, capas=((1., .0055), (.86, .0015), (.62, 0.)), x=0.):
@@ -167,11 +171,77 @@ def linterna(o, x, y0, y1, z, r, m, frente="grafito", luz="luz"):
     for i in range(8): w = math.pi * i / 4; o.caja((x + r * 1.13 * math.cos(w), y0 + L * .86, z + r * 1.13 * math.sin(w)), (.0026, L * .16, .0026), frente, b=.0006)
 
 
+def redondo(r, n=16, z=BORE, x=0., k=1., f=.5):
+    """Sección redonda de n lados (x, z), para camisa(); k la estira a lo alto. Los lados van en sentido antihorario desde la derecha."""
+    return [(x + r * math.cos(2 * math.pi * (i + f) / n), z + r * k * math.sin(2 * math.pi * (i + f) / n)) for i in range(n)]
+
+
+def anillo(o, y, L, r, m, r0=None, z=BORE, x=0., n=28, lab=.0012):
+    """Collar alrededor de un caño: de y a y + L."""
+    r0 = r0 or r * .7; o.torno((x, y, z), [(r0, 0), (r - lab, 0), (r, lab), (r, L - lab), (r - lab, L), (r0, L)], m, "y", n, tapas=False)
+
+
+def vueltas(o, P, m, n, r=.0018, incl=0., e=2.6, k=16):
+    """Cuerda dada vuelta alrededor de una pieza. P = [(y, z, medio ancho, medio alto)], n vueltas repartidas; incl corre cada vuelta de un costado al otro."""
+    if armas.LIVIANO:                       # de lejos la cuerda es una faja
+        P = V(P, float)
+        if n > 2: _piel(o, [(y, 0, z, a + r, b + r) for y, z, a, b in P], m, 10, e, "y")
+        return
+    P = V(P, float); N = n; T = np.linspace(0, 1, len(P))
+    for i in range(N):
+        t = (i + .5) / N; y, z, a, b = [np.interp(t, T, P[:, j]) for j in range(4)]; d = [np.interp(min(1, t + .02), T, P[:, j]) - np.interp(max(0, t - .02), T, P[:, j]) for j in (0, 1)]; q = math.hypot(*d) or 1.; ny, nz = -d[1] / q, d[0] / q; L = []
+        for j in range(k + 1):
+            w = 2 * math.pi * j / k; c, s = math.cos(w), math.sin(w); X = a * abs(c) ** (2 / e) * (1 if c > 0 else -1); H = b * abs(s) ** (2 / e) * (1 if s > 0 else -1); L.append((X, y + ny * H + incl * c * d[0] / q, z + nz * H + incl * c * d[1] / q))
+        o.tubo(L, r, m, 6)
+
+
+def girada(o, c, d, m, w, b=0.):
+    """Caja acostada sobre un caño: girada w radianes alrededor de su propio centro."""
+    o.caja((0, 0, 0), d, m, b=b, r=rot("y", -math.degrees(w)), t=c)
+
+
+def tirante(o, a, b, r, m, n=10): o.tubo([a, b], r, m, n)
+
+
+def pie_visor(o, m, base, y=.022, z=.142, w=.0235, baja=.0165):
+    """Zócalo macizo de un visor de tubo: abraza el riel y sube hasta la carcasa."""
+    prisma(o, [(y + .027, RIEL + .003), (y + .018, z - baja), (y - .018, z - baja), (y - .029, RIEL + .003)], w, m, .0024); prisma(o, [(y + .029, RIEL - .004), (y + .029, RIEL + .0042), (y - .031, RIEL + .0042), (y - .031, RIEL - .004)], w + .0045, base, .0014)
+
+
+def guardas(o, m, base, borde=None, forma=None, y=.022, w=.0486, L=.058, zb=.1212):
+    """Pie y orejas del visor abierto de la ametralladora (el marco y el vidrio los pone el juego). forma: perfil (y, z) de la oreja, relativo a (y, zb)."""
+    prisma(o, [(y - L * .56, RIEL - .004), (y + L * .56, RIEL - .004), (y + L * .54, RIEL + .0036), (y - L * .54, RIEL + .0036)], .0285, base, .0014); prisma(o, [(y - L * .44, RIEL + .002), (y + L * .46, RIEL + .002), (y + L * .36, zb), (y - L * .38, zb)], w * .72, m, .0022)
+    F = forma or [(-.026, -.002), (.028, -.002), (.028, .007), (.012, .019), (-.01, .019), (-.026, .009)]
+    for s in (1, -1): prisma(o, [(y + a, zb + b) for a, b in F], .0036, m, .001, s * w * .545)
+    if borde: pasador(o, [(y + .02, zb + .003), (y - .018, zb + .003)], w * .545 + .0018, borde, .0032)
+
+
+def patas(o, y0, y1, z0, z1, x, m, pie="goma", r=.0044, m2=None):
+    """Bípode plegado contra el guardamanos: de la bisagra (y0, z0) hacia atrás hasta (y1, z1)."""
+    prisma(o, [(y0 - .013, z0 - .004), (y0 + .011, z0 - .004), (y0 + .013, z0 + .012), (y0 - .015, z0 + .012)], x * 1.5, m, .002); o.cil((0, y0, z0), r * 1.25, x * 2, "acero", "x", 14, b=.0008)
+    for s in (1, -1): o.tubo([(s * x * .92, y0, z0), (s * x, (y0 + y1) / 2, (z0 + z1) / 2 - .002), (s * x, y1, z1)], r, m, 10); o.tubo([(s * x, y0 * .55 + y1 * .45, z0 * .55 + z1 * .45 - .002), (s * x, y0 * .25 + y1 * .75, z0 * .25 + z1 * .75 - .001)], r * 1.32, m2 or m, 10); prisma(o, [(y1 + .012, z1 + .005), (y1 - .012, z1 + .004), (y1 - .016, z1 - .003), (y1 + .01, z1 - .006)], r * 2.4, pie, .0012, s * x)
+
+
+def arco(o, m, r=.0032, y0=-.012, y1=.034, z0=.0085, z1=.036):
+    """Guardamonte de varilla."""
+    o.tubo([(0, y1, z1), (0, y1 - .0005, z0 + .006), (0, y1 - .008, z0), (0, y0 + .01, z0 - .0005), (0, y0, z0 + .004)], r, m, 8)
+
+
+def bajo(o, m, w=.027, y0=-.058, y1=.03):
+    """Bloque del gatillo, entre el cajón y la empuñadura."""
+    prisma(o, [(y0, .052), (y1 + .014, .052), (y1 + .006, .037), (y1 - .016, .033), (y0 + .028, .032), (y0 + .006, .039)], w, m, .0025)
+
+
+def ventana(o, x, m="grafito", y0=-.002, y1=.066, z0=.068, z1=.088):
+    """Ventana de expulsión con marco y deflector, en el costado derecho."""
+    marco(o, [(y0, z0), (y1, z0), (y1, z1 - .003), (y1 - .004, z1), (y0 + .003, z1), (y0, z1 - .003)], .003, .0034, m, .0007, x); o.caja((x - .0002, (y0 + y1) / 2, (z0 + z1) / 2), (.0024, y1 - y0 - .004, z1 - z0 - .004), "negro"); prisma(o, [(y0 - .005, z0 + .002), (y0, z0 + .001), (y0, z1 - .001), (y0 - .005, z1 - .003)], .006, m, .001, x + .0016)
+
+
 def _alivia(o):
     """Menos lados en todo lo redondo, y afuera lo que mide milímetros."""
     C, R, T, K = o.cil, o.torno, o.tubo, o.caja
     def cil(p, r, h, m, eje="z", n=16, b=0., **q): C(p, r, h, m, eje, max(5, min(10, n // 2)), **q)
-    def torno(p, S, m, eje="z", n=16, **q): R(p, S, m, eje, max(5, min(10, n // 2)), **q) if max(abs(a) for a, _ in S) > .0048 else None
+    def torno(p, S, m, eje="z", n=16, **q): R(p, S, m, eje, max(5, min(10, n // 2) if max(abs(a) for a, _ in S) < .038 else min(18, n // 2)), **q) if max(abs(a) for a, _ in S) > .0048 else None
     def tubo(P, r, m, n=8, **q): T(P, r, m, 5, **q)
     def caja(p, d, m, b=0., **q): K(p, d, m, **q) if sorted(d)[1] > .006 else None
     o.cil, o.torno, o.tubo, o.caja, o.laurel = cil, torno, tubo, caja, lambda *a, **k: None

@@ -112,6 +112,8 @@ export function makeSampleResult() {
 /* ========================================================================== */
 
 const v3 = (x, y, z) => [x, y, z];
+/** Dónde queda la muñeca respecto del centro del plato cuando el cargador va acostado sobre el arma. */
+export const AGARRE_ARRIBA = [-0.112, 0.04, 0.05];
 
 /**
  * Build every clip for one weapon from its attachment nodes.
@@ -124,16 +126,19 @@ export function buildClips(nodes, def) {
   // Support-hand orientation while it is holding the weapon vs. a magazine.
   const wrapFinger = grip.finger ?? v3(0.82, 0.5, -0.28);
   const wrapBack = grip.back ?? v3(-0.5, 0.32, -0.8);
-  const magFinger = v3(0.1, 0.72, -0.68);
-  const magBack = v3(-0.86, 0.34, -0.38);
+  // El cargador que va acostado encima (nodes.porArriba) se agarra del borde, con la palma hacia abajo, y entra y sale por arriba.
+  const up = !!nodes.porArriba;
+  const magFinger = up ? v3(0.86, -0.3, -0.42) : v3(0.1, 0.72, -0.68);
+  const magBack = up ? v3(0.16, 0.92, -0.36) : v3(-0.86, 0.34, -0.38);
   const hgP = grip.pos;
 
   // Points the support hand visits, all in weapon space.
-  const atMag = v3(seat[0] + 0.012, seat[1] - magLen * 0.62, seat[2] + 0.012);
-  const belowGun = v3(seat[0] + 0.05, seat[1] - magLen * 1.5, seat[2] + 0.09);
-  const offFrame = v3(seat[0] + 0.11, seat[1] - magLen * 2.0, seat[2] + 0.16);
-  const magHigh = v3(seat[0] + 0.006, seat[1] - magLen * 0.78, seat[2] + 0.008);
-  const seated = v3(seat[0], seat[1] - magLen * 0.62, seat[2]);
+  const pt = (dx, k, dz, x = dx, y = 0, z = dz) => (up ? v3(seat[0] + AGARRE_ARRIBA[0] + x, seat[1] + AGARRE_ARRIBA[1] + y, seat[2] + AGARRE_ARRIBA[2] + z) : v3(seat[0] + dx, seat[1] - magLen * k, seat[2] + dz));
+  const atMag = pt(0.012, 0.62, 0.012, 0, 0, 0);
+  const belowGun = pt(0.05, 1.5, 0.09, -0.05, 0.075, 0.05);
+  const offFrame = pt(0.11, 2.0, 0.16, -0.16, -0.24, 0.16);
+  const magHigh = pt(0.006, 0.78, 0.008, -0.004, 0.028, 0.004);
+  const seated = pt(0, 0.62, 0, 0, 0, 0);
   const charge = nodes.chargeRest
     ? v3(nodes.chargeRest.pos[0] - 0.02, nodes.chargeRest.pos[1] + 0.008, nodes.chargeRest.pos[2] + 0.03)
     : null;
@@ -168,7 +173,7 @@ export function buildClips(nodes, def) {
       { t: 0.68 * tac, p: belowGun, finger: magFinger, back: magBack, pose: 'pinch' },
       { t: 0.76 * tac, p: magHigh, finger: magFinger, back: magBack, pose: 'pinch', ease: 'out' },
       { t: 0.8 * tac, p: seated, finger: magFinger, back: magBack, pose: 'pinch' },
-      { t: 0.86 * tac, p: v3(seated[0], seated[1] - 0.012, seated[2]), finger: magFinger, back: magBack, pose: 'open' },
+      { t: 0.86 * tac, p: v3(seated[0], seated[1] + (up ? 0.02 : -0.012), seated[2]), finger: magFinger, back: magBack, pose: 'open' },
       { t: tac, p: hgP, finger: wrapFinger, back: wrapBack, pose: 'wrap', ease: 'out' },
     ],
     parts: [
@@ -204,7 +209,7 @@ export function buildClips(nodes, def) {
     { t: 0.58 * emp, p: belowGun, finger: magFinger, back: magBack, pose: 'pinch' },
     { t: 0.66 * emp, p: magHigh, finger: magFinger, back: magBack, pose: 'pinch', ease: 'out' },
     { t: 0.7 * emp, p: seated, finger: magFinger, back: magBack, pose: 'pinch' },
-    { t: 0.75 * emp, p: v3(seated[0], seated[1] - 0.01, seated[2]), finger: magFinger, back: magBack, pose: 'open' },
+    { t: 0.75 * emp, p: v3(seated[0], seated[1] + (up ? 0.02 : -0.01), seated[2]), finger: magFinger, back: magBack, pose: 'open' },
   ];
   if (charge) {
     emptyLhand.push(

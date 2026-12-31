@@ -3,6 +3,7 @@ bocas de chimenea y la rueda dentada con la fábrica en cada pieza grande. Compa
 `bronce`… son los nombres que usan las piezas compartidas, vestidos con los colores de Albión."""
 import math
 import numpy as np
+import fusiles_zal, fusiles_mats
 from base import V, mat, rot
 from asc_automata import piel, cascara, tor
 from zal_obreros import MATS as M0, engranaje, tiras, reloj, remaches
@@ -60,24 +61,17 @@ def cargador_zal(o, w, d, L, curva, bala=.0446):
     o.volver()
 
 
+fusiles_mats.sumar(MATS, fusiles_zal.MATS); NODOS = fusiles_zal.NODOS
+
+
 def construir():
-    T = Taller("ZAL"); o = T.en("rifle", tambien=FUS, juego="_chasis"); C = [(-.076, 0, .0735, .0142, .0172), (-.06, 0, .0725, .02, .0242), (.13, 0, .073, .0224, .0248), (.146, 0, .074, .0226, .0242)]
+    T = Taller("ZAL"); o = T.en("sniper", juego="_chasis"); C = [(-.076, 0, .0735, .0142, .0172), (-.06, 0, .0725, .02, .0242), (.13, 0, .073, .0224, .0248), (.146, 0, .074, .0226, .0242)]
     piel(o, C, "hierro", 30, E, "y"); zuncho(o, C, -.052, .004); zuncho(o, C, .138, .005); rem(o, C, np.linspace(-.036, .016, 4), (22,)); rem(o, C, (.105, .122), (22, -22)); riel(o, -.052, .144, RIEL); o.caja((0, .046, RIEL - .0085), (.013, .196, .006), "gris", b=.001)
     prisma(o, [(.02, .058), (.1, .058), (.1005, .03), (.0985, .012), (.0225, .0085), (.02, .03)], .0325, "gris", .0055); prisma(o, [(.0205, .012), (.1005, .0155), (.0995, .0075), (.0215, .004)], .0355, "laton", .0016); prisma(o, [(-.055, .062), (.026, .062), (.026, .036), (.004, .032), (-.03, .034), (-.05, .044)], .0255, "hierro", .004); [sello(o, (s * .0164, .06, .035), s, .0155, "laton") for s in (1, -1)]; [o.bulon((s * .0163, y, z), (s, 0, 0), "laton", .0022, .0014) for s in (1, -1) for y in (.03, .09) for z in (.05, .021)]
     guardamonte(o, -.012, .03, .034, .008, "laton"); puno(o, -.015, .035, .38, .108, .031); prisma(o, [(-.058, .058), (-.03, .05), (-.034, .036), (-.056, .046)], .021, "madera", .003); casquillo_ventana(o, .0216, .034, .081, .08, .0135, "laton"); tornillos(o, [(-.043, .0535), (.026, .052)], .0163, "acero")
     o.tubo([(-.0215, .03, .08), (-.031, .03, .084), (-.0335, .024, .086)], .0022, "cobre", 7); reloj(o, (-.0345, .0185, .0865), .0105, "y", -1)                      # manómetro mirando al que tira
-    # -- fusil Sheffield
-    T.en("rifle"); G = [(.146, 0, .074, .022, .0236), (.152, 0, .0745, .0238, .0258), (.27, 0, .0745, .0232, .025), (.33, 0, .0748, .0205, .0218), (.37, 0, .075, .0162, .0172)]; piel(o, G, "madera", 32, E, "y"); [zuncho(o, G, y) for y in (.16, .262, .35)]; [placa_(o, G, .19, .234, c, 15, "hierro", .0011, 8, .0006) for c in (0, 180)]; rem(o, G, (.195, .212, .229), (9, -9), "laton", .0018); riel(o, .15, .372, RIEL); o.caja((0, .26, .096), (.0135, .22, .009), "hierro", b=.0015)
-    o.tubo([(-.0255, .15, .083), (-.0265, .2, .085), (-.0245, .3, .085), (-.019, .372, .083)], .0026, "cobre", 7); [o.caja((-.0255 + .0025 * i, .172 + .13 * i, .0848), (.005, .006, .0085), "laton", b=.001) for i in (0, 1)]
-    o.cil((0, .41, BORE), .0088, .09, "acero", "y", 18); [o.torno((0, y, BORE), [(.0085, -.004), (.0126, -.003), (.0126, .003), (.0085, .004)], "laton", "y", 22) for y in (.386, .425)]; boca(o, .436, BORE, .0078); piel(o, [(.176, 0, .046, .011, .008), (.19, 0, .043, .0145, .012), (.32, 0, .046, .0145, .0115), (.336, 0, .05, .011, .008)], "cuero", 22, 3., "y"); [o.tubo([(math.cos(a) * .0148, y, .0445 + math.sin(a) * .0122) for a in np.linspace(math.pi, 2 * math.pi, 11)], .0009, "venda", 5) for y in (.2, .31)]; culata(o); visor_efe(o, *VISOR["rifle"], RIEL)
-    # -- ametralladora Locomotora
-    o = T.en("lmg"); G = [(.146, 0, .072, .023, .025), (.152, 0, .0715, .0258, .0276), (.262, 0, .0715, .0258, .0274), (.284, 0, .073, .0224, .0238)]; piel(o, G, "hierro", 32, E, "y"); [zuncho(o, G, y) for y in (.16, .262)]; rem(o, G, np.linspace(.178, .246, 5), (30, -24), "laton", .0021); riel(o, .15, .284, RIEL); o.caja((0, .216, .0965), (.0135, .13, .008), "hierro", b=.0015); [sello(o, P(G, .212, 2 if s > 0 else 178, .001), s, .0155, "k_blanco", "k_rojo") for s in (1, -1)]
-    o.cil((0, .375, BORE), .0115, .2, "acero", "y", 18); torno(o, (0, 0, BORE), [(.02, .284), (.0285, .29), (.0285, .452), (.018, .462), (.0118, .462)], "gris", "y", 30); [o.tubo([(math.cos(a) * .0288, .298, BORE + math.sin(a) * .0288), (math.cos(a) * .0288, .446, BORE + math.sin(a) * .0288)], .0022, "hierro", 6) for a in np.linspace(0, 2 * math.pi, 17)[:-1]]; [torno(o, (0, y, BORE), [(.028, -.0045), (.0322, -.0035), (.0322, .0035), (.028, .0045)], "laton", "y", 30) for y in (.294, .345, .398, .449)]
-    o.torno((-.0, .32, BORE + .028), [(.004, 0), (.0052, .004), (.0052, .009), (.0036, .011), (.0036, .015), (.0062, .017), (.0062, .02), (.0005, .021)], "laton", "z", 14); boca(o, .478, BORE, .0098, .052)                    # tapón de vapor
-    [(o.tubo([(s * .015, .312, .036), (s * .017, .2, .034)], .0042, "acero", 8), o.caja((s * .0172, .196, .033), (.011, .02, .012), "goma", b=.002)) for s in (1, -1)]; o.tubo([(-.02, .16, .1), (-.034, .165, .128), (-.034, .24, .128), (-.02, .246, .1)], .0045, "laton", 8); o.cil((-.034, .2025, .128), .0085, .062, "madera", "y", 14, b=.002); culata(o); soporte_efe(o, "lmg"); cinta(o)
-    o = T.en("lmg", "magazine"); piel(o, [(-.055, 0, 0, .0125, .032), (.002, 0, 0, .0125, .0315)], "hierro", 20, 5.); o.torno((-.026, 0, -.104), [(.0005, 0), (.052, .0005), (.058, .006), (.058, .046), (.052, .0515), (.0005, .052)], "laton", "x", 38, tapas=False); [tor(o, (s * .0215, 0, -.104), .0565, .0024, "hierro", "x", 38, 7) for s in (1, -1)]
-    for s in (1, -1): sello(o, (s * .0262, 0, -.104), s, .03, "k_blanco", "k_rojo"); [o.bulon((s * .0258, math.cos(a) * .0445, -.104 + math.sin(a) * .0445), (s, 0, 0), "hierro", .0028, .0018) for a in np.linspace(0, 2 * math.pi, 13)[:-1]]
-    [caja(o, (0, math.cos(a) * .0578, -.104 + math.sin(a) * .0578), (.034, .0035, .0065), "hierro", b=.0008, r=rot("x", math.degrees(a))) for a in np.linspace(-math.pi * .85, -math.pi * .15, 7)]
+    # -- fusil y ametralladora: cuerpo propio (fusiles_zal.py); de acá salen el tirador y lo demás
+    fusiles_zal.poner(T)
     # -- rifle Highlands: nogal de punta a punta y catalejo de latón
     o = T.en("sniper"); G = [(.146, 0, .074, .022, .0236), (.152, 0, .074, .0236, .026), (.34, 0, .0745, .022, .0236), (.5, 0, .075, .0155, .0165)]; piel(o, G, "madera", 32, E, "y"); [zuncho(o, G, y) for y in (.16, .3, .42, .492)]
     for s in (1, -1):
@@ -89,8 +83,8 @@ def construir():
     zc, yc = VISOR["rifle"]; torno(o, (0, yc, zc), [(.0168, .012), (.0195, .014), (.0195, .06), (.0165, .068), (.0165, .13), (.0265, .165), (.0265, .215), (.0245, .219), (.0225, .218), (.0225, .2)], "laton", "y", 32); o.cil((0, yc + .2, zc), .0224, .001, "vidrio", "y", 26); [o.cil((0, yc + y, zc), r + .0012, .006, "hierro", "y", 30, b=.001) for y, r in ((.018, .0202), (.058, .0202), (.168, .0268), (.216, .0268))]; o.cil((0, yc + .099, zc), .0176, .058, "cuero2", "y", 28, b=.0008); o.tubo([(0, yc + y, zc - .0176) for y in np.linspace(.073, .125, 5)], .0008, "venda", 5)
     o.cil((0, yc + .042, zc + .022), .0088, .014, "hierro", "z", 18, b=.0015); o.cil((.022, yc + .042, zc), .0088, .014, "hierro", "x", 18, b=.0015); o.cil((0, yc + .042, zc + .0295), .0072, .002, "laton", "z", 16); [prisma(o, [(yc + y - .009, RIEL - .004), (yc + y + .009, RIEL - .004), (yc + y + .007, zc - .012), (yc + y - .007, zc - .012)], .024, "gris", .0015) for y in (.022, .1)]; culata(o); prisma(o, [(-.13, .088), (-.215, .088), (-.21, .112), (-.136, .108)], .024, "cuero", .005)
     # -- piezas móviles del chasis
-    o = T.en("rifle", "magazine", ("sniper",)); cargador_zal(o, .0255, .0655, .2, .03)
-    o = T.en("rifle", "charging", FUS); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "hierro", .001); [prisma(o, [(-.042, -.004), (-.028, -.0045), (-.029, .0045), (-.036, .005)], .017, "laton", .0015, s * .0145) for s in (1, -1)]
+    o = T.en("sniper", "magazine"); cargador_zal(o, .0255, .0655, .2, .03)
+    o = T.en("sniper", "charging"); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "hierro", .001); [prisma(o, [(-.042, -.004), (-.028, -.0045), (-.029, .0045), (-.036, .005)], .017, "laton", .0015, s * .0145) for s in (1, -1)]
     o = T.en("rifle", "bolt", FUS); o.cil((0, .046, 0), .0125, .09, "acero", "y", 18, b=.0015); o.caja((.0175, .062, .006), (.007, .05, .0095), "acero", b=.0012); o.cil((.0265, .05, .006), .0036, .015, "acero", "x", 12, b=.0008); o.torno((.033, .05, .006), [(.0005, 0), (.0052, .0014), (.0068, .0055), (.0052, .0096), (.0005, .011)], "laton", "x", 16, tapas=False)
     gatillo(T.en("rifle", "trigger", FUS + ("smg", "launcher")), "acero"); selector(T.en("rifle", "selector", FUS + ("smg", "launcher")), "laton", "hierro")
     # -- subfusil Deshollinador (y el puño del lanzador)

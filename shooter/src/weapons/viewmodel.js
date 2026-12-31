@@ -1,7 +1,7 @@
 import { bandos } from '../facciones/index.js';
 import * as THREE from 'three';
 import { Arm, HAND_POSES } from './hands.js';
-import { buildClips, makeSampleResult } from './clips.js';
+import { buildClips, makeSampleResult, AGARRE_ARRIBA } from './clips.js';
 import { triCount, mergeAll } from './geometry.js';
 import { ARMAS, fichaDe, armarVisor, Pieles, NODOS_ESPECIAL } from './models.js';
 import { armarPiezas, ubica } from '../especiales/piezas.js';
@@ -887,6 +887,11 @@ export class Viewmodel {
     // offset into the palm (about 62 mm along the hand's -Z, the metacarpal
     // axis) before the along-the-magazine offset — otherwise the mag is gripped
     // by thin air behind the hand.
+    if (w.nodos.porArriba) {              // el plato va colgado de la mano, siempre acostado
+      _v.copy(this._handPosL); _v.x -= AGARRE_ARRIBA[0]; _v.y -= AGARRE_ARRIBA[1]; _v.z -= AGARRE_ARRIBA[2];
+      magGroup.position.lerpVectors(w.magSeatPos, _v, weight); magGroup.quaternion.copy(w.magSeatQuat);
+      return;
+    }
     _q.copy(this._handQuatL);
     _v.copy(this._handPosL);
     _v2.set(0, w.magLen * 0.62, -0.062).applyQuaternion(_q);

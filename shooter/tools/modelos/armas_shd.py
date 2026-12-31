@@ -3,6 +3,7 @@ caudal, juntas de latón y el emblema de la represa. Comparte medidas, piezas ch
 nombres que usan las piezas compartidas, vestidos con los colores del Directorio."""
 import math
 import numpy as np
+import fusiles_shd, fusiles_mats
 from base import V, mat, rot
 from asc_automata import piel, cascara, tor
 from shd_caudales import MATS as M0, caja, torno, presa, rombo, disco, visor_nivel, manguera
@@ -60,30 +61,24 @@ def cargador_shd(o, w, d, L, curva, bala=.0446):
     o.volver()
 
 
+fusiles_mats.sumar(MATS, fusiles_shd.MATS); NODOS = fusiles_shd.NODOS
+
+
 def construir():
-    T = Taller("SHD"); o = T.en("rifle", tambien=FUS, juego="_chasis"); C = [(-.076, 0, .0735, .0142, .0172), (-.06, 0, .0725, .02, .0242), (.13, 0, .073, .0224, .0248), (.146, 0, .074, .0226, .0242)]
+    T = Taller("SHD"); o = T.en("sniper", juego="_chasis"); C = [(-.076, 0, .0735, .0142, .0172), (-.06, 0, .0725, .02, .0242), (.13, 0, .073, .0224, .0248), (.146, 0, .074, .0226, .0242)]
     piel(o, C, "gris", 30, E, "y"); [junta(o, C, y) for y in (-.052, .137)]; placa(o, C, -.044, .014, 0, 34, "jade"); riel(o, -.052, .144, RIEL); o.caja((0, .046, RIEL - .0085), (.013, .196, .006), "jade2", b=.001); [presa(o, disco(P(C, -.015, a, .0018), (0, s, 0), (0, 0, 1), .0115), d=.0002) for a, s in ((0, 1), (180, -1))]
     prisma(o, [(.02, .058), (.1, .058), (.1005, .03), (.0985, .012), (.0225, .0085), (.02, .03)], .0325, "jade", .0055); prisma(o, [(.0205, .012), (.1005, .0155), (.0995, .0075), (.0215, .004)], .0355, "laton", .0016); prisma(o, [(-.055, .062), (.026, .062), (.026, .036), (.004, .032), (-.03, .034), (-.05, .044)], .0255, "jade2", .004); [visor_nivel(o, (s * .0164, .05, .022), (s * .0164, .05, .05), .0036, .7) for s in (1, -1)]; [rombo(o, disco((s * .0164, .076, .036), (0, s, 0), (0, 0, 1), .0095), "blanco", .0002, "marca") for s in (1, -1)]
     guardamonte(o, -.012, .03, .034, .008, "acero"); puno(o, -.015, .035, .38, .108, .031); prisma(o, [(-.058, .058), (-.03, .05), (-.034, .036), (-.056, .046)], .021, "marfil", .003); casquillo_ventana(o, .0216, .034, .081, .08, .0135, "laton"); tornillos(o, [(-.043, .0535), (.092, .0535), (.026, .052)], .0163, "acero")
-    # -- fusil Cauce
-    T.en("rifle"); G = [(.146, 0, .074, .022, .0236), (.152, 0, .0745, .0238, .0258), (.27, 0, .0745, .0236, .0254), (.33, 0, .0748, .0205, .0218), (.37, 0, .075, .0162, .0172)]; piel(o, G, "jade", 30, E, "y"); [junta(o, G, y) for y in (.156, .345)]; nivel(o, G, .172, .238, 2, .0044, .64); placa(o, G, .256, .322, 0, 30, "marfil"); placa(o, G, .17, .246, -42, 14, "jade2"); riel(o, .15, .372, RIEL); o.caja((0, .26, .096), (.0135, .22, .009), "jade2", b=.0015)
-    camisa(o, .368, .43, BORE, .0112, 5); o.cil((0, .43, BORE), .0082, .03, "acero", "y", 18); boca(o, .436, BORE, .0078); piel(o, [(.176, 0, .046, .011, .008), (.19, 0, .043, .0145, .012), (.32, 0, .046, .0145, .0115), (.336, 0, .05, .011, .008)], "goma", 22, 3., "y"); manguera(o, [(.0, .39, .064), (.004, .372, .051), (.004, .35, .046), (.0, .325, .046)], .0036, 4); culata(o); visor_efe(o, *VISOR["rifle"], RIEL)
-    # -- ametralladora Corriente: camisa de agua gorda
-    o = T.en("lmg"); G = [(.146, 0, .072, .023, .025), (.152, 0, .0715, .0258, .0276), (.262, 0, .0715, .0258, .0274), (.284, 0, .073, .0224, .0238)]; piel(o, G, "jade", 30, E, "y"); [junta(o, G, y) for y in (.158, .266)]; placa(o, G, .172, .25, 0, 34, "marfil"); [presa(o, disco(P(G, .211, a, .0018), (0, s, 0), (0, 0, 1), .0145), d=.0002) for a, s in ((0, 1), (180, -1))]; riel(o, .15, .284, RIEL); o.caja((0, .216, .0965), (.0135, .13, .008), "jade2", b=.0015)
-    camisa(o, .282, .474, BORE, .0272, 9); [visor_nivel(o, (s * .0286, .305, BORE + .006), (s * .0286, .452, BORE + .006), .0044, .7) for s in (1, -1)]; o.torno((0, .372, BORE + .026), [(.0075, -.002), (.0075, .008), (.0092, .009), (.0092, .013), (.004, .015)], "laton", "z", 16); o.cil((0, .492, BORE), .0105, .04, "acero", "y", 18); boca(o, .496, BORE, .0098, .048); manguera(o, [(.0, .44, .047), (.006, .42, .034), (.008, .36, .028), (.006, .3, .034), (0, .276, .046)], .0052, 5)
-    [(o.tubo([(s * .015, .312, .042), (s * .017, .2, .034)], .0042, "acero", 8), o.caja((s * .0172, .196, .033), (.011, .02, .012), "goma", b=.002)) for s in (1, -1)]; o.tubo([(-.02, .16, .1), (-.034, .165, .128), (-.034, .24, .128), (-.02, .246, .1)], .0045, "acero", 8); o.cil((-.034, .2025, .128), .0072, .06, "goma", "y", 14, b=.002); culata(o); soporte_efe(o, "lmg"); cinta(o)
-    o = T.en("lmg", "magazine"); piel(o, [(-.156, 0, 0, .026, .05), (-.15, 0, 0, .029, .0545), (-.06, 0, 0, .029, .0545), (-.052, 0, 0, .025, .049)], "jade", 30, 3.6)              # caja con visor de nivel
-    [cascara(o, [(z - .003, 0, 0, .029, .0545), (z + .003, 0, 0, .029, .0545)], "laton", 0, 359.9, .0012, 34, 3.6, "z", .0004) for z in (-.14, -.066)]
-    for s in (1, -1): prisma(o, [(-.036, -.128), (.036, -.128), (.036, -.078), (-.036, -.078)], .003, "marfil", .0008, s * .0295); presa(o, disco((s * .0312, -.0, -.1), (0, s, 0), (0, 0, 1), .021), "marca", .0002); [visor_nivel(o, (s * .0312, y, -.122), (s * .0312, y, -.084), .003, .55) for y in (-.029, .029)]
-    piel(o, [(-.055, 0, 0, .0125, .032), (.002, 0, 0, .0125, .0315)], "grafito", 20, 5.)
+    # -- fusil y ametralladora: cuerpo propio (fusiles_shd.py); de acá salen el tirador y lo demás
+    fusiles_shd.poner(T)
     # -- rifle Nivel
     o = T.en("sniper"); G = [(.146, 0, .074, .022, .0236), (.152, 0, .074, .0236, .026), (.34, 0, .0745, .022, .0236), (.42, 0, .075, .0155, .0165)]; piel(o, G, "jade", 30, E, "y"); [junta(o, G, y) for y in (.158, .35, .412)]; placa(o, G, .27, .338, 0, 30, "marfil"); nivel(o, G, .176, .252, 2, .0044, .5); camisa(o, .418, .58, BORE, .0132, 10); o.torno((0, 0, BORE), [(.0102, .575), (.0092, .72)], "acero", "y", 20); o.torno((0, .645, BORE), [(.0095, -.005), (.013, -.004), (.013, .004), (.0095, .005)], "laton", "y", 20); boca(o, .706, BORE, .0104, .058); riel(o, .15, .27, RIEL)
     piel(o, [(.176, 0, .046, .011, .008), (.19, 0, .043, .0145, .012), (.35, 0, .047, .0145, .0115), (.37, 0, .052, .011, .008)], "jade2", 22, 3., "y"); [o.tubo([(s * .012, .43, .06), (s * .02, .54, .05), (s * .021, .64, .048)], .0036, "acero", 8) for s in (1, -1)]
     zc, yc = VISOR["rifle"]; torno(o, (0, yc, zc), [(.0168, .012), (.0195, .014), (.0195, .06), (.0165, .068), (.0165, .13), (.0265, .165), (.0265, .215), (.0245, .219), (.0225, .218), (.0225, .2)], "gris", "y", 30); o.cil((0, yc + .2, zc), .0224, .001, "vidrio", "y", 26); [o.cil((0, yc + y, zc), r + .0012, .009, "laton", "y", 30, b=.001) for y, r in ((.03, .0202), (.09, .0172), (.216, .0268))]; o.cil((0, yc + .191, zc), .0272, .026, "jade", "y", 30, b=.001)
     visor_nivel(o, (-.014, yc + .112, zc + .0205), (.014, yc + .112, zc + .0205), .0036, .5); o.cil((0, yc + .042, zc + .022), .0088, .014, "laton", "z", 18, b=.0015); o.cil((.022, yc + .042, zc), .0088, .014, "laton", "x", 18, b=.0015); [prisma(o, [(yc + y - .009, RIEL - .004), (yc + y + .009, RIEL - .004), (yc + y + .007, zc - .012), (yc + y - .007, zc - .012)], .024, "jade2", .0015) for y in (.022, .1)]; culata(o); prisma(o, [(-.1, .096), (-.205, .096), (-.2, .112), (-.106, .112)], .026, "goma", .005)
     # -- piezas móviles del chasis
-    o = T.en("rifle", "magazine", ("sniper",)); cargador_shd(o, .0255, .0655, .2, .03)
-    o = T.en("rifle", "charging", FUS); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "grafito", .001); [prisma(o, [(-.042, -.004), (-.028, -.0045), (-.029, .0045), (-.036, .005)], .017, "jade", .0015, s * .0145) for s in (1, -1)]
+    o = T.en("sniper", "magazine"); cargador_shd(o, .0255, .0655, .2, .03)
+    o = T.en("sniper", "charging"); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "grafito", .001); [prisma(o, [(-.042, -.004), (-.028, -.0045), (-.029, .0045), (-.036, .005)], .017, "jade", .0015, s * .0145) for s in (1, -1)]
     o = T.en("rifle", "bolt", FUS); o.cil((0, .046, 0), .0125, .09, "acero", "y", 18, b=.0015); o.caja((.0175, .062, .006), (.007, .05, .0095), "acero", b=.0012); o.cil((.0265, .05, .006), .0036, .015, "grafito", "x", 12, b=.0008); o.cil((.0345, .05, .006), .0058, .008, "marfil", "x", 14, b=.002)
     gatillo(T.en("rifle", "trigger", FUS + ("smg", "launcher")), "acero"); selector(T.en("rifle", "selector", FUS + ("smg", "launcher")), "laton", "grafito")
     # -- subfusil Meandro (y el puño del lanzador)

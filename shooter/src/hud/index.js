@@ -26,7 +26,7 @@ const COL = Object.fromEntries(ORDEN.map((t) => [t, FACCIONES[t].hud]));
 /** Cómo se maneja cada cosa: «tecla: acción». */
 const VKEYS = { land: 'Clic: cañón. Espacio: ametralladora. T: munición. 1 y 2: puestos. E: bajar.', EFE_bestia: 'Clic: cañón. Espacio: ametralladora. 1 y 2: puestos. E: bajar. Sin que le peguen, se cura.', ASC_bestia: 'Clic: cañones. Espacio: ametralladora. E: bajar. Gira en el lugar.', ZJP_bestia: 'Clic: cañones de riel. Espacio: katana. E: bajar.', APF_bestia: 'Clic: cañón. Espacio: ametralladora. 1 a 6: puestos. E: bajar. Va por el agua.', buggy: 'Clic: ametralladora. 1 a 4: puestos. E: bajar. Si hay artillero, tira él.', fly: 'W S: avanzar y frenar. Espacio: subir. C: bajar. Clic: autocañón. Clic der.: cohetes. T: munición. 1 a 4: puestos. E: saltar.',
   art: 'Clic: ráfagas. Clic der.: acercar. Números: puestos. E: bajar.', pas: 'Números: puestos. E: bajar. Vas de acompañante.',
-  mg: 'Clic: ráfagas. Clic der.: acercar. E: soltar. Se recalienta.', aa: 'Clic: disparar. T: munición perforante. E: bajar. Estalla cerca del blanco: apuntá adelante.', obus: 'Mouse: rumbo y alcance. Clic der.: ver el blanco desde arriba. Clic: fuego. T: humo. E: dejar.',
+  mg: 'Clic: ráfagas. Clic der.: acercar. E: soltar. Se recalienta.', aa: 'Clic: disparar. T: munición perforante. E: bajar. Estalla solo al pasar cerca del blanco.', obus: 'Mouse: rumbo y alcance. Clic der.: ver el blanco desde arriba. Clic: fuego. T: humo. E: dejar.',
   bombas: 'W S: acelerador. A D: ladear. Clic: cañones. Clic der.: bombas en el círculo. T: munición. R: volver y aterrizar solo para recargar. E: saltar.', misiles: 'W S: acelerador. A D: ladear. Clic: cañones. Clic der.: misiles al blanco marcado. T: munición. R: volver y aterrizar solo para recargar. E: saltar.' };
 const ayuda = (v, i = 0) => VKEYS[i ? (v.def.puestos[i].arma ? 'art' : 'pas') : v.def.avion ? FACCIONES[v.bando].avion : v.def.fija ? v.kind : v.kind === 'bestia' ? v.bando + '_bestia' : v.def.fly ? 'fly' : v.kind === 'tanque' ? 'land' : 'buggy'];
 const ARMA = { mg: 'Ametralladora pesada', aa: 'Cañones antiaéreos', obus: 'Obús', bombas: 'Cañones y bombas', misiles: 'Cañones y misiles', EFE_bestia: 'Cañón y ametralladora', ASC_bestia: 'Dos cañones y ametralladora', ZJP_bestia: 'Cañones de riel y katana', APF_bestia: 'Cañón y ametralladora' };
@@ -475,8 +475,8 @@ export class HudSystem {
       const A = me.asiento === 1 ? v.art : null;
       if (A) { stroke(() => { g.beginPath(); g.arc(cx, cy, 15, 0, 7); g.stroke(); line(cx - 2, cy, cx + 2, cy); }, 'rgba(255,255,255,.85)', 1.5); if (A.calor > 0.02) { g.lineCap = 'round'; this._arcoCalor(g, cx, cy, A.calor, A.trabada, stroke); g.lineCap = 'butt'; } }
     } else if (v) {
-      if (!v.def.indirecto) stroke(() => { g.beginPath(); g.arc(cx, cy, v.def.fly ? 17 : 13, 0, 7); g.stroke(); }, 'rgba(255,255,255,.85)', 1.5);
-      if (!v.def.indirecto) stroke(() => line(cx - 2, cy, cx + 2, cy));
+      if (v.def.fija && !v.def.indirecto) this._miraFija(g, v, proj, stroke, line, cx, cy);
+      else if (!v.def.indirecto) { stroke(() => { g.beginPath(); g.arc(cx, cy, v.def.fly ? 17 : 13, 0, 7); g.stroke(); }, 'rgba(255,255,255,.85)', 1.5); stroke(() => line(cx - 2, cy, cx + 2, cy)); }
       if (v.def.indirecto) this._miraObus(g, v, proj, stroke, line);
       else if (v.def.mg?.calor) {                      // calor del arma, en arco bajo la mira
         if (v.calor > 0.02) { g.lineCap = 'round'; this._arcoCalor(g, cx, cy, v.calor, v.trabada, stroke); g.lineCap = 'butt'; }
@@ -528,6 +528,22 @@ export class HudSystem {
     const q = proj(P, 0.3); if (!q) return;
     stroke(() => { line(q.x - 7, q.y, q.x + 7, q.y); line(q.x, q.y - 7, q.x, q.y + 7); }, col, 2);
     g.fillStyle = '#fff'; g.font = '500 14px Saira,sans-serif'; lee(g, `${Math.round(v.alcance)} m · ${(v.sol?.t ?? 0).toFixed(1)} s`, q.x, q.y - 34);
+  }
+
+  /** Mira de las armas fijas: cruz abierta con punto, que crece al acercar, y los aviones enemigos entre corchetes para el antiaéreo. */
+  _miraFija(g, v, proj, stroke, line, cx, cy) {
+    const z = this.war.cam.zoom ?? 0, r = 16 + z * 26, L = 9 + z * 16, col = this._enMira ? '#ff5a4a' : '#fff';
+    stroke(() => { line(cx - r - L, cy, cx - r, cy); line(cx + r, cy, cx + r + L, cy); line(cx, cy + r, cx, cy + r + L); if (z > 0.5) line(cx, cy - r - L, cx, cy - r); }, col, 2);
+    stroke(() => { g.beginPath(); g.arc(cx, cy, 1.6, 0, 7); g.stroke(); }, col, 2);
+    if (z > 0.05) { g.globalAlpha = z * 0.7; stroke(() => { g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); }, '#fff', 1); g.globalAlpha = 1; }
+    if (v.kind !== 'aa') return;
+    for (const q of this.war.vehicles) {
+      if (!q.alive || !q.def.fly || !q.viva || q.team === v.team) continue;
+      const d = q.pos.distanceTo(v.pos); if (d > 300) continue;
+      const p = proj(q.pos, 0); if (!p) continue;
+      const m = Math.max(12, Math.min(46, 1700 / d)), e = m * 0.45;
+      stroke(() => { g.beginPath(); for (const a of [-1, 1]) for (const b of [-1, 1]) { g.moveTo(p.x + a * m, p.y + b * (m - e)); g.lineTo(p.x + a * m, p.y + b * m); g.lineTo(p.x + a * (m - e), p.y + b * m); } g.stroke(); }, '#ff5a4a', 2);
+    }
   }
 
   /** Avión: punto de caída de las bombas, acelerador y horizonte. */

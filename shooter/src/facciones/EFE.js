@@ -34,9 +34,9 @@ export const EFE = {
     nave: { mira: ['hull', 0, 0.62, -2.6], boca: ['boca_canon'], pods: ['muzzle_misil_AD', 'muzzle_misil_AI', 'muzzle_misil_BD', 'muzzle_misil_BI'], motores: ['motor_D', 'motor_I'], misiles: ['misil_AD', 'misil_AI', 'misil_BD', 'misil_BI'], ventila: 'aspa', tapas: ['tapa_D', 'tapa_I'], patas: [[0, 0.02, -2.2], [0.75, 0.1, 1.2], [-0.75, 0.1, 1.2]], luz: LUZ },
     avion: { mira: ['hull', 0, 0.62, -2.5], boca: ['boca_D', 'boca_I'], pods: ['muzzle_misil_AD', 'muzzle_misil_AI', 'muzzle_misil_BD', 'muzzle_misil_BI'], misiles: ['misil_AD', 'misil_AI', 'misil_BD', 'misil_BI'], helices: ['helice_P', 'helice_R'], rotores: ['rotor_D', 'rotor_I'], alto: 1.05, patas: [[0, -0.2, -1.8], [1.3, -0.2, 0.6], [-1.3, -0.2, 0.6]], punta: [5.2, 1.4, -0.2], luz: LUZ },
     // boca, manos y mira van respecto del muñón; asiento, en el plano de la torre [x, alto, atrás]; sentado: alto de la cadera y pies
-    mg: { ...FIJA, retro: 0.05, boca: [['culata', 0, 0, -1.16]], mira: ['canon', 0, 0.44, 0.98], expulsa: [['canon', 0.1, 0, 0]], asiento: [0, 0, 0.98], manos: [['canon', 0.1, 0, 0.6], ['canon', -0.1, 0, 0.6]] },
-    aa: { ...FIJA, retro: 0.16, boca: [['culata', 0.19, 0, -2.24], ['culata', -0.19, 0, -2.24]], mira: ['torre', 0, 1.88, 0.62], expulsa: [['canon', 0.32, 0, 0.1], ['canon', -0.32, 0, 0.1]], asiento: [0, 0, 0.95], sentado: [0.98, 0.5, 0.44], manos: [['torre', 0.22, 1.12, 0.6], ['torre', -0.22, 1.12, 0.6]] },
-    obus: { ...FIJA, retro: 0.72, boca: [['culata', 0, 0, -2.95]], mira: ['torre', -0.5, 1.72, 0.7], expulsa: [['canon', 0, 0, 0.7]], asiento: [-0.62, 0.1, 0.66], manos: [['torre', -0.36, 1.06, 0.2], ['torre', -0.5, 1.2, 0.22]] },
+    mg: { ...FIJA, retro: 0.05, boca: [['culata', 0, 0, -1.16]], mira: ['canon', 0, 0.78, 0.7], expulsa: [['canon', 0.1, 0, 0]], asiento: [0, 0, 0.98], manos: [['canon', 0.1, 0, 0.6], ['canon', -0.1, 0, 0.6]] },
+    aa: { ...FIJA, retro: 0.16, boca: [['culata', 0.19, 0, -2.24], ['culata', -0.19, 0, -2.24]], mira: ['canon', 0, 0.68, 0.45], expulsa: [['canon', 0.32, 0, 0.1], ['canon', -0.32, 0, 0.1]], asiento: [0, 0, 0.95], sentado: [0.98, 0.5, 0.44], manos: [['torre', 0.22, 1.12, 0.6], ['torre', -0.22, 1.12, 0.6]] },
+    obus: { ...FIJA, retro: 0.72, boca: [['culata', 0, 0, -2.95]], mira: ['torre', -0.84, 1.95, -0.1], expulsa: [['canon', 0, 0, 0.7]], asiento: [-0.62, 0.1, 0.66], manos: [['torre', -0.36, 1.06, 0.2], ['torre', -0.5, 1.2, 0.22]] },
   },
   // unidades quemadas que decoran el mapa. giros: huesos torcidos; cajas: colisión [x, z, ancho, alto, largo] con el frente en −z
   restos: {

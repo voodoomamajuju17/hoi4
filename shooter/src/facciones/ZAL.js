@@ -25,9 +25,9 @@ export const ZAL = derivar(EFE, {
     explorador: { casco: 'body', resorte: [80, 8, 1.35], ruedas: [['wheel0R', 0], ['wheel0L', 0], ['wheel1R', 1], ['wheel1L', 1]], mira: ['barrel', 0, 0.42, 0.3], torre: 'turret', canon: 'barrel', boca: [['barrel', 0, 0, -1.2]], coax: [['barrel', 0, 0, -1.2]], luz: LUZ, rueda: 'wheel0R' },
     nave: { vientre: 0.36, mira: ['airframe', 0, 0.7, -2.2], boca: [['pulseL', 0, 0, -0.34], ['pulseR', 0, 0, -0.34]], pods: ['pulseL', 'pulseR'], misiles: [], turbinas: [[0, 0.72, 3.8, 0.24]], patas: [[0, 0.32, -2.4], [1.1, 0.32, 1.2], [-1.1, 0.32, 1.2]], luz: LUZ },
     avion: { mira: ['body', 0, 1.1, -2], boca: ['gun'], pods: ['rocketL', 'rocketR'], misiles: ['rocketL', 'rocketR'], helices: ['prop'], alto: 1.1, patas: [[0, 0.6, 3.1], [1, 0.5, -1.7], [-1, 0.5, -1.7]], punta: [5.7, 0.75, 0.3], luz: LUZ },
-    mg: { ...FIJA, retro: 0.05, boca: [['culata', 0, 0, -1.2]], mira: ['canon', 0, 0.36, 0.86], expulsa: [['canon', 0.12, 0, 0]], asiento: [0, 0, 1.0], manos: [['canon', 0.1, 0, 0.62], ['canon', -0.1, 0, 0.62]] },
-    aa: { ...FIJA, retro: 0.14, boca: [['culata', 0.24, 0, -2.1], ['culata', -0.24, 0, -2.1]], mira: ['torre', 0, 1.88, 0.5], expulsa: [['canon', 0.4, 0, 0.1], ['canon', -0.4, 0, 0.1]], asiento: [0, 0, 0.95], sentado: [0.98, 0.5, 0.44], manos: [['torre', 0.22, 1.12, 0.6], ['torre', -0.22, 1.12, 0.6]] },
-    obus: { ...FIJA, retro: 0.68, boca: [['culata', 0, 0, -2.9]], mira: ['torre', -0.56, 1.76, 0.66], expulsa: [['canon', 0, 0, 0.7]], asiento: [-0.74, 0.1, 0.6], manos: [['torre', -0.46, 1.06, 0.2], ['torre', -0.56, 1.2, 0.18]] },
+    mg: { ...FIJA, retro: 0.05, boca: [['culata', 0, 0, -1.2]], mira: ['canon', 0, 0.78, 0.7], expulsa: [['canon', 0.12, 0, 0]], asiento: [0, 0, 1.0], manos: [['canon', 0.1, 0, 0.62], ['canon', -0.1, 0, 0.62]] },
+    aa: { ...FIJA, retro: 0.14, boca: [['culata', 0.24, 0, -2.1], ['culata', -0.24, 0, -2.1]], mira: ['canon', 0, 0.68, 0.45], expulsa: [['canon', 0.4, 0, 0.1], ['canon', -0.4, 0, 0.1]], asiento: [0, 0, 0.95], sentado: [0.98, 0.5, 0.44], manos: [['torre', 0.22, 1.12, 0.6], ['torre', -0.22, 1.12, 0.6]] },
+    obus: { ...FIJA, retro: 0.68, boca: [['culata', 0, 0, -2.9]], mira: ['torre', -0.84, 2.15, -0.1], expulsa: [['canon', 0, 0, 0.7]], asiento: [-0.74, 0.1, 0.6], manos: [['torre', -0.46, 1.06, 0.2], ['torre', -0.56, 1.2, 0.18]] },
   },
   restos: {
     tanque: { y: -0.16, inclina: [0.02, -0.06], giros: { turret: [0.02, 1, 0.04], barrel: [-0.13, 0, 0] }, cajas: [[0, 0, 3, 1.8, 6.6], [0, 0.3, 1.9, 2.7, 1.7]] },

@@ -2,6 +2,7 @@
 visera negra y mentonera clara, escamas en los muslos, mangueras con visor de nivel y el emblema de la represa. Mismas ideas que
 SHD_infanteria, SHD_marina y SHD_montana del mod, modeladas para verlas de cerca sobre el esqueleto común.
 """
+import fusiles_mats
 import math
 import numpy as np
 from base import V, mat, rot
@@ -40,6 +41,7 @@ MATS = {
     "blanco": dict(c=(212, 220, 210), r=.5, g=0., s=.5, ba=0., pin=True),
     "negro": dict(c=(10, 12, 14), r=.85, g=0., s=0., ba=0.),
 }
+fusiles_mats.sumar(MATS, fusiles_mats.SHD)
 MATS["bronce"] = MATS["oro"] = MATS["laton"]          # así los llaman las piezas compartidas
 
 
@@ -260,9 +262,8 @@ def boca(o, y, r, z=.012): o.torno((0, y, z), [(r, -.045), (r * 1.7, -.04), (r *
 
 
 def arma_asalto(o):
-    carcasa(o, [(-.25, 0, -.01, .016, .044), (-.2, 0, -.002, .021, .05), (-.12, 0, .006, .02, .034), (-.05, 0, .009, .0235, .04), (.1, 0, .012, .0255, .044), (.2, 0, .012, .0235, .036), (.32, 0, .012, .0195, .026), (.35, 0, .012, .014, .019)]); o.caja((0, -.256, -.012), (.034, .014, .1), "goma", b=.005); mango(o); camisa(o, .34, .43, .012, .0125, "gris", 4); o.cil((0, .46, .012), .0095, .09, "acero", "y", 14); boca(o, .505, .0095)
-    o.mover(mat(rot("x", -9), (0, .09, -.02))); suelto(o, lambda: (piel(o, [(-.15, 0, .008, .0135, .031), (-.03, 0, 0, .0135, .031), (.01, 0, 0, .0135, .031)], "grafito", 14, 4.), piel(o, [(-.16, 0, .009, .0155, .034), (-.145, 0, .008, .0155, .034)], "jade2", 14, 4.), [o.caja((s * .0137, .003, -.07), (.002, .012, .08), "agua", b=.0008) for s in (1, -1)])); o.volver()
-    o.caja((0, .07, .061), (.016, .22, .012), "grafito", b=.003); mira(o, .03, .094); piel(o, [(.18, 0, -.024, .012, .01), (.2, 0, -.026, .015, .014), (.28, 0, -.022, .015, .013), (.3, 0, -.018, .011, .009)], "goma", 14, 3., "y")
+    """El mismo que se ve en la mano del jugador (fusiles_shd.py)."""
+    import fusiles_shd as F; F.al_hombro_(o, "rifle", suelto, k=1.08)
 
 
 def arma_antitanque(o):
@@ -276,13 +277,8 @@ def arma_antitanque(o):
 
 
 def arma_apoyo(o):
-    """Corriente: camisa de agua gorda, a la vieja usanza, con la manguera que vuelve al tanque."""
-    carcasa(o, [(-.28, 0, -.012, .02, .046), (-.2, 0, -.004, .031, .057), (-.08, 0, .002, .04, .058), (.1, 0, .004, .042, .06), (.18, 0, .006, .036, .05)], 24, "jade", (.42, .72)); o.caja((0, -.286, -.014), (.04, .014, .108), "goma", b=.005); mango(o, -.06); z = .012
-    o.torno((0, 0, z), [(.03, .17), (.045, .185), (.046, .21), (.046, .49), (.04, .51), (.02, .525)], "gris", "y", 26); [o.torno((0, y, z), [(.045, -.007), (.05, -.005), (.05, .005), (.045, .007)], "laton", "y", 26) for y in (.2, .5)]; [visor_nivel(o, (s * .047, .25, z + .01), (s * .047, .45, z + .01), .0072, .7) for s in (1, -1)]; [o.torno((0, .225 + i * .04, z), [(.046, -.004), (.048, 0), (.046, .004)], "gris", "y", 24) for i in range(7)]
-    o.cil((0, .59, z), .0135, .16, "acero", "y", 16); boca(o, .68, .0135, z); manguera(o, [(.0, .46, z - .045), (.03, .43, -.08), (.05, .34, -.1), (.055, .25, -.09), (.04, .2, -.05)], .0095)
-    o.caja((-.062, .04, -.02), (.06, .15, .1), "grafito", b=.012); suelto(o, lambda: (piel(o, [(-.15, 0, .03, .04, .068), (-.14, 0, .03, .045, .073), (-.055, 0, .03, .045, .073), (-.045, 0, .03, .04, .068)], "jade2", 22, 3.6), o.caja((0, .03, -.06), (.094, .15, .012), "laton", b=.003), [o.caja((s * .0455, .03, -.1), (.003, .09, .02), "agua", b=.001) for s in (1, -1)]))
-    for s in (1, -1): o.tubo([(s * .02, .54, -.02), (s * .036, .42, -.05), (s * .04, .3, -.052)], .0056, "acero", 8)
-    o.tubo(suave([(0, .0, .062), (0, .01, .108), (0, .13, .108), (0, .14, .06)], 4), .0095, "goma", 8); mira(o, -.07, .1, .015, .06); o.caja((0, -.07, .076), (.018, .05, .02), "grafito", b=.003)
+    """El mismo que se ve en la mano del jugador (fusiles_shd.py)."""
+    import fusiles_shd as F; F.al_hombro_(o, "lmg", suelto, k=1.14, t=(0, -.02, -.069))
 
 
 def arma_tirador(o):

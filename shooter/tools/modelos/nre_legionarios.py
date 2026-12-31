@@ -2,6 +2,7 @@
 cuero y oro viejo. Mismas ideas que NRE_infanteria (casco con respirador, hombreras de láminas, águila al pecho, faldellín),
 modeladas para verlas de cerca sobre el esqueleto común, el mismo de efe_infantes.py (los faldones son acá el faldellín).
 """
+import fusiles_mats
 import math
 import numpy as np
 from base import Obra, V, mat, rot
@@ -32,6 +33,7 @@ MATS = {
     "insignia": dict(c=(186, 138, 66), r=.38, me=.65, g=0., s=.4, ba=0., pin=True),
     "negro": dict(c=(12, 11, 13), r=.85, g=0., s=0., ba=0.),
 }
+fusiles_mats.sumar(MATS, fusiles_mats.NRE)
 MATS["bronce"] = MATS["oro"]             # así lo llaman las piezas compartidas con la EFE
 F = [(q, 0, 0, a, b) for q, a, b in ((.6, .2, .166), (.7, .186, .152), (.82, .17, .134), (.93, .154, .116), (1.02, .146, .108))]
 
@@ -318,9 +320,8 @@ def boca(o, y, r, z=.012): o.torno((0, y, z), [(r, -.05), (r * 1.5, -.045), (r *
 
 
 def arma_asalto(o):
-    carcasa(o, [(-.24, 0, -.004, .019, .047), (-.2, 0, .0, .023, .05), (-.12, 0, .008, .023, .035), (-.05, 0, .01, .025, .039), (.1, 0, .012, .027, .043), (.2, 0, .012, .025, .036), (.33, 0, .012, .022, .029), (.37, 0, .012, .016, .021)]); o.caja((0, -.246, -.006), (.038, .014, .102), "goma", b=.005); mango(o)
-    o.cil((0, .43, .012), .0095, .16, "acero", "y", 14); boca(o, .51, .0098); o.mover(mat(rot("x", -8), (0, .09, -.02))); suelto(o, lambda: (piel(o, [(-.15, 0, .008, .0145, .031), (-.03, 0, 0, .0145, .031), (.01, 0, 0, .0145, .031)], "laca", 14, 3.6), piel(o, [(-.16, 0, .009, .016, .034), (-.145, 0, .008, .016, .034)], "oro", 14, 3.6))); o.volver()
-    o.caja((0, .06, .059), (.017, .2, .012), "grafito", b=.003); mira(o, .03, .092); o.caja((0, .03, .074), (.016, .04, .014), "oro", b=.003); o.caja((0, .27, -.024), (.026, .06, .022), "cuero", b=.006)
+    """El mismo que se ve en la mano del jugador (fusiles_nre.py)."""
+    import fusiles_nre as F; F.al_hombro_(o, "rifle", suelto, k=1.08)
 
 
 def arma_antitanque(o):
@@ -333,12 +334,8 @@ def arma_antitanque(o):
 
 
 def arma_apoyo(o):
-    carcasa(o, [(-.27, 0, -.01, .022, .05), (-.2, 0, -.002, .03, .056), (-.08, 0, .004, .036, .052), (.08, 0, .006, .038, .054), (.18, 0, .006, .034, .046), (.24, 0, .008, .026, .034)]); o.caja((0, -.276, -.012), (.042, .014, .112), "goma", b=.005); mango(o, -.06)
-    o.cil((0, .42, .014), .015, .4, "acero", "y", 14); [o.torno((0, y, .014), [(.016, -.012), (.032, -.009), (.034, 0), (.032, .009), (.016, .012)], "brasa" if i % 2 else "grafito", "y", 20) for i, y in enumerate(np.linspace(.27, .52, 8))]; boca(o, .63, .0125, .014)
-    [o.tubo([(.03 * math.cos(w), .25, .014 + .03 * math.sin(w)), (.03 * math.cos(w), .55, .014 + .03 * math.sin(w))], .005, "grafito", 6) for w in (.8, 2.34, 3.9, 5.5)]
-    suelto(o, lambda: (o.cil((0, .03, -.1), .052, .1, "laca", "x", 26, b=.008), *(o.torno((s * .05, .03, -.1), [(.044, 0), (.044, s * .006), (.02, s * .009), (.0005, s * .009)], "marfil2", "x", 22, tapas=False) for s in (1, -1)))); o.caja((0, .03, -.05), (.05, .07, .03), "grafito", b=.005)
-    for s in (1, -1): o.tubo([(s * .012, .5, -.02), (s * .03, .4, -.036), (s * .034, .3, -.036)], .0055, "acero", 8)
-    o.tubo(suave([(0, .03, .06), (0, .04, .1), (0, .14, .1), (0, .15, .06)], 4), .009, "cuero", 8); mira(o, -.04, .094, .015, .07); o.caja((0, -.04, .073), (.018, .05, .016), "oro", b=.003)
+    """El mismo que se ve en la mano del jugador (fusiles_nre.py)."""
+    import fusiles_nre as F; F.al_hombro_(o, "lmg", suelto, k=1.14, t=(0, -.02, -.069))
 
 
 def arma_tirador(o):

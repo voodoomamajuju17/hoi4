@@ -2,6 +2,7 @@
 hombreras laqueadas, cascos con visor turquesa y todo lo que lleva el catálogo: tableta en el brazo, dron en la mochila, armas de riel.
 Mismas ideas que FCU_infanteria, FCU_marina y FCU_montana del mod, modeladas para verlas de cerca sobre el esqueleto común.
 """
+import fusiles_mats
 import math
 import numpy as np
 from base import V, mat, rot
@@ -40,6 +41,7 @@ MATS = {
     "sello": dict(c=(198, 152, 72), r=.38, me=.6, g=0., s=.4, ba=0., pin=True),
     "negro": dict(c=(10, 12, 16), r=.85, g=0., s=0., ba=0.),
 }
+fusiles_mats.sumar(MATS, fusiles_mats.FCU)
 MATS["bronce"] = MATS["plata"]           # así lo llaman las piezas compartidas
 SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "7": "abc", "8": "abcdefg"}
 
@@ -275,9 +277,8 @@ def rieles(o, y0, y1, z, r=.011, sep=.021, n=6, cobre=True):
 
 
 def arma_asalto(o):
-    carcasa(o, [(-.245, 0, -.006, .018, .05), (-.2, 0, -.001, .022, .05), (-.12, 0, .008, .021, .033), (-.05, 0, .01, .0235, .038), (.1, 0, .012, .025, .042), (.2, 0, .012, .0235, .036), (.33, 0, .012, .0205, .028), (.36, 0, .012, .015, .021)]); o.caja((0, -.25, -.008), (.036, .014, .104), "goma", b=.005); mango(o); rieles(o, .355, .53, .012, .0095, .0165, 5)
-    o.mover(mat(rot("x", -8), (0, .09, -.02))); suelto(o, lambda: (piel(o, [(-.15, 0, .008, .0135, .031), (-.03, 0, 0, .0135, .031), (.01, 0, 0, .0135, .031)], "azul", 14, 4.4), piel(o, [(-.16, 0, .009, .0155, .034), (-.145, 0, .008, .0155, .034)], "plata", 14, 4.4), [o.caja((s * .0136, .008, -.12 + i * .02), (.0015, .03, .006), "luz") for i in range(4) for s in (1, -1)])); o.volver()
-    o.caja((0, .06, .057), (.017, .22, .012), "grafito", b=.003); mira(o, .03, .092); [o.caja((s * .022, .24 + i * .028, .006), (.003, .016, .012), "negro", b=.001) for i in range(4) for s in (1, -1)]; o.caja((0, .26, -.026), (.028, .08, .022), "goma", b=.006)
+    """El mismo que se ve en la mano del jugador (fusiles_fcu.py)."""
+    import fusiles_fcu as F; F.al_hombro_(o, "rifle", suelto, k=1.08)
 
 
 def arma_antitanque(o):
@@ -289,11 +290,8 @@ def arma_antitanque(o):
 
 
 def arma_apoyo(o):
-    carcasa(o, [(-.27, 0, -.012, .022, .052), (-.2, 0, -.004, .032, .06), (-.08, 0, .002, .04, .058), (.1, 0, .004, .042, .06), (.2, 0, .006, .036, .048), (.23, 0, .008, .028, .036)], 24); o.caja((0, -.276, -.014), (.042, .014, .112), "goma", b=.005); mango(o, -.06)
-    rieles(o, .22, .64, .01, .0135, .03, 11); [o.tubo([(s * .036, .23, .01 + k * .026), (s * .036, .5, .01 + k * .026)], .0052, "ceramica", 8) for s in (1, -1) for k in (1, -1)]; [o.caja((0, y, .01), (.086, .018, .076), "azul", b=.008) for y in (.24, .5)]
-    o.caja((-.062, .04, -.02), (.06, .16, .1), "azul", b=.012); suelto(o, lambda: (o.caja((0, .03, -.095), (.085, .14, .1), "ceramica", b=.014), o.caja((0, .03, -.07), (.089, .144, .02), "azul", b=.004), *(o.caja((s * .0435, .03, -.11), (.002, .08, .012), "luz") for s in (1, -1))))
-    pie = [(s * .012, .52, -.03) for s in (1, -1)]; [o.tubo([(s * .014, .5, -.03), (s * .03, .4, -.046), (s * .034, .3, -.046)], .0058, "acero", 8) for s in (1, -1)]
-    o.tubo(suave([(0, .02, .06), (0, .03, .104), (0, .14, .104), (0, .15, .06)], 4), .0095, "grafito", 8); mira(o, -.05, .096, .015, .07); o.caja((0, -.05, .072), (.018, .05, .02), "grafito", b=.003)
+    """El mismo que se ve en la mano del jugador (fusiles_fcu.py)."""
+    import fusiles_fcu as F; F.al_hombro_(o, "lmg", suelto, k=1.14, t=(0, -.02, -.069))
 
 
 def arma_tirador(o):

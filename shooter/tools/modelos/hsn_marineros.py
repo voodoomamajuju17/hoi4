@@ -2,6 +2,7 @@
 neopreno, casco cerrado con la gaviota y las olas en la frente, y cosas de a bordo: salvavidas, cabos, torpedos y una gaviota mecánica.
 Mismas ideas que HSN_marina, HSN_infanteria y HSN_montana del mod, modeladas para verlas de cerca sobre el esqueleto común.
 """
+import fusiles_mats
 import math
 import numpy as np
 from base import V, mat, rot
@@ -47,6 +48,7 @@ MATS = {
     "blanco": dict(c=(214, 220, 212), r=.5, g=0., s=.5, ba=0., pin=True),
     "negro": dict(c=(10, 12, 14), r=.85, g=0., s=0., ba=0.),
 }
+fusiles_mats.sumar(MATS, fusiles_mats.HSN)
 MATS["laton"] = MATS["bronce"] = MATS["oro"]; MATS["jade2"] = MATS["mar2"]; MATS["marfil"] = MATS["blanca"]          # así los llaman las piezas compartidas
 
 
@@ -286,9 +288,8 @@ def boca(o, y, r, z=.012): o.torno((0, y, z), [(r, -.05), (r * 1.6, -.045), (r *
 
 
 def arma_asalto(o):
-    carcasa(o, [(-.25, 0, -.006, .015, .04), (-.2, 0, .0, .021, .047), (-.12, 0, .008, .02, .034), (-.05, 0, .01, .0235, .04), (.1, 0, .012, .0255, .043), (.2, 0, .012, .0235, .035), (.33, 0, .012, .019, .025), (.36, 0, .012, .013, .018)]); o.caja((0, -.256, -.008), (.034, .014, .094), "goma", b=.005); mango(o); o.cil((0, .41, .012), .0095, .12, "acero", "y", 14); boca(o, .48, .0095)
-    o.mover(mat(rot("x", -9), (0, .09, -.02))); suelto(o, lambda: (piel(o, [(-.15, 0, .008, .0135, .031), (-.03, 0, 0, .0135, .031), (.01, 0, 0, .0135, .031)], "grafito", 14, 4.), piel(o, [(-.16, 0, .009, .0155, .034), (-.145, 0, .008, .0155, .034)], "mar", 14, 4.), [o.caja((s * .0137, .003, -.07), (.002, .012, .08), "agua", b=.0008) for s in (1, -1)])); o.volver()
-    o.caja((0, .07, .061), (.016, .22, .012), "grafito", b=.003); mira(o, .03, .094); piel(o, [(.18, 0, -.024, .012, .01), (.2, 0, -.026, .015, .014), (.28, 0, -.022, .015, .013), (.3, 0, -.018, .011, .009)], "goma", 14, 3., "y")
+    """El mismo que se ve en la mano del jugador (fusiles_hsn.py)."""
+    import fusiles_hsn as F; F.al_hombro_(o, "rifle", suelto, k=1.08)
 
 
 def arma_antitanque(o):
@@ -301,14 +302,8 @@ def arma_antitanque(o):
 
 
 def arma_apoyo(o):
-    """Tifón: caño con camisa calada y tambor redondo como una boya."""
-    carcasa(o, [(-.28, 0, -.012, .02, .046), (-.2, 0, -.004, .031, .055), (-.08, 0, .002, .038, .056), (.1, 0, .004, .04, .058), (.2, 0, .008, .032, .044), (.22, 0, .01, .026, .034)], 26, 3.2, .3); o.caja((0, -.286, -.014), (.04, .014, .104), "goma", b=.005); mango(o, -.06); z = .012
-    o.cil((0, .37, z), .021, .32, "grafito", "y", 18); [o.torno((0, .24 + i * .036, z), [(.02, -.012), (.029, -.01), (.029, .01), (.02, .012)], "blanca" if i % 2 else "mar", "y", 20) for i in range(8)]; tor(o, (0, .52, z), .026, .004, "oro", "y", 22, 6); o.cil((0, .57, z), .0135, .1, "acero", "y", 16); boca(o, .64, .0135, z)
-    def tambor():
-        o.cil((-.0, .05, -.105), .072, .075, "naranja", "x", 30, b=.012); [o.cil((s * .031, .05, -.105), .05, .02, "blanca", "x", 26, b=.004) for s in (1, -1)]; [tor(o, (s * .041, .05, -.105), .034, .003, "oro", "x", 24, 6) for s in (1, -1)]; o.caja((0, .05, -.04), (.04, .07, .05), "grafito", b=.008)
-    suelto(o, tambor)
-    for s in (1, -1): o.tubo([(s * .02, .54, -.014), (s * .036, .42, -.04), (s * .04, .3, -.044)], .0056, "acero", 8)
-    o.tubo(suave([(0, .0, .06), (0, .01, .106), (0, .13, .106), (0, .14, .058)], 4), .0095, "goma", 8); mira(o, -.07, .1, .015, .06); o.caja((0, -.07, .074), (.018, .05, .02), "grafito", b=.003)
+    """El mismo que se ve en la mano del jugador (fusiles_hsn.py)."""
+    import fusiles_hsn as F; F.al_hombro_(o, "lmg", suelto, k=1.14, t=(0, -.02, -.069))
 
 
 def arma_tirador(o):

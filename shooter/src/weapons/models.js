@@ -67,7 +67,7 @@ export const ARMAS = {
 const caja = (z = -0.078, x = -0.004) => ({ magSeat: { pos: [x, 0.05, z], rot: [0, 0, 0] } });
 export const PROPIO = {
   EFE: {
-    rifle: {                                                        // cargador detrás de la empuñadura, manija al costado izquierdo
+    rifle: {  // cargador detrás de la empuñadura, manija al costado izquierdo
       nodos: { chamber: [0, BORE, 0.065], eject: [0.0245, 0.08, 0.065], magSeat: { pos: [0, 0.056, 0.15], rot: [0.1, 0, 0] }, chargeRest: { pos: [-0.0235, 0.0885, -0.112], rot: [0, 0, 0] }, chargePull: [0, 0, 0.06], boltRest: { pos: [0.0022, 0.0765, 0.11], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.046] },
       magLen: 0.15, taller: { abajo: [0.02, -0.335], lado: [0.033, 0.078, -0.3], culata: 0.198 },
     },
@@ -84,6 +84,86 @@ export const PROPIO = {
     lmg: {
       nodos: { ...caja(), chamber: [0, BORE, -0.03], eject: [0.0275, 0.072, -0.03], chargeRest: { pos: [-0.0225, 0.0885, -0.04], rot: [0, 0, 0] }, chargePull: [0, 0, 0.072], boltRest: { pos: [0, 0.0675, 0.018], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.034] },
       magLen: 0.13, taller: { corte: -0.403, abajo: [0.029, -0.255], culata: 0.068 },
+    },
+  },
+  NRE: {
+    rifle: {  // la lorica: cargador recto, manija al costado
+      nodos: { chamber: [0, BORE, -0.037], eject: [0.0235, 0.078, -0.037], magSeat: { pos: [0, 0.058, -0.06], rot: [0.06, 0, 0] }, chargeRest: { pos: [-0.0235, 0.0845, -0.098], rot: [0, 0, 0] }, chargePull: [0, 0, 0.04], boltRest: { pos: [0.001, 0.0765, 0.008], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.15, taller: { corte: -0.384, abajo: [0.049, -0.25], lado: [0.032, 0.078, -0.25], culata: 0.066 },
+    },
+    lmg: {  // la parma, un tambor redondo
+      nodos: { chamber: [0, BORE, -0.031], eject: [0.0245, 0.076, -0.031], magSeat: { pos: [0, 0.05, -0.062], rot: [0, 0, 0] }, chargeRest: { pos: [-0.0245, 0.0765, -0.118], rot: [0, 0, 0] }, chargePull: [0, 0, 0.05], boltRest: { pos: [0.001, 0.0755, 0.012], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.145, taller: { corte: -0.437, abajo: [0.046, -0.185], lado: [0.035, 0.078, -0.25], culata: 0.066 },
+    },
+  },
+  FCU: {
+    rifle: {  // la celda va en la culata, detrás de la empuñadura
+      nodos: { chamber: [0, BORE, 0.073], eject: [0.024, 0.078, 0.073], magSeat: { pos: [0, 0.034, 0.166], rot: [0, 0, 0] }, chargeRest: { pos: [-0.0225, 0.0905, -0.122], rot: [0, 0, 0] }, chargePull: [0, 0, 0.05], boltRest: { pos: [0.0008, 0.0765, 0.088], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.045] },
+      magLen: 0.055, taller: { corte: -0.41, abajo: [0.0335, -0.25], lado: [0.027, 0.045, -0.25], culata: 0.21 },
+    },
+    lmg: {  // un cilindro acostado bajo los rieles
+      nodos: { chamber: [0, BORE, -0.029], eject: [0.025, 0.076, -0.029], magSeat: { pos: [0, 0.032, -0.205], rot: [0, 0, 0] }, chargeRest: { pos: [-0.0235, 0.084, -0.07], rot: [0, 0, 0] }, chargePull: [0, 0, 0.034], boltRest: { pos: [0.0008, 0.076, 0.014], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.045] },
+      magLen: 0.055, taller: { corte: -0.479, abajo: [0.008, -0.33], lado: [0.036, 0.075, -0.27], culata: 0.07 },
+    },
+  },
+  ZJP: {
+    rifle: {  // cargador curvo y manija de cerrojo a la derecha
+      nodos: { chamber: [0, BORE, -0.036], eject: [0.021, 0.078, -0.036], magSeat: { pos: [0, 0.056, -0.066], rot: [0.16, 0, 0] }, chargeRest: { pos: [0.0235, 0.0815, 0.004], rot: [0, 0, 0] }, chargePull: [0, 0, 0.035], boltRest: { pos: [0.0008, 0.0765, 0.01], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.165, taller: { corte: -0.41, abajo: [0.047, -0.25], lado: [0.029, 0.07, -0.25], culata: 0.075 },
+    },
+    lmg: {  // el tambor es un taiko
+      nodos: { chamber: [0, BORE, -0.027], eject: [0.025, 0.076, -0.027], magSeat: { pos: [0, 0.046, -0.06], rot: [0, 0, 0] }, chargeRest: { pos: [-0.0245, 0.0755, -0.084], rot: [0, 0, 0] }, chargePull: [0, 0, 0.05], boltRest: { pos: [0.0008, 0.0735, 0.018], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.045] },
+      magLen: 0.125, taller: { corte: -0.45, abajo: [0.038, -0.24], lado: [0.0345, 0.055, -0.25], culata: 0.074 },
+    },
+  },
+  NAS: {
+    rifle: {  // acumulador en gradas
+      nodos: { chamber: [0, BORE, -0.032], eject: [0.0225, 0.078, -0.032], magSeat: { pos: [0, 0.05, -0.062], rot: [0, 0, 0] }, chargeRest: { pos: [-0.0225, 0.0905, -0.1], rot: [0, 0, 0] }, chargePull: [0, 0, 0.05], boltRest: { pos: [0.0008, 0.0785, 0.01], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.114, taller: { corte: -0.424, abajo: [0.049, -0.235], lado: [0.03, 0.065, -0.25], culata: 0.066 },
+    },
+    lmg: {  // el mismo, más ancho
+      nodos: { chamber: [0, BORE, -0.021], eject: [0.025, 0.076, -0.021], magSeat: { pos: [0, 0.044, -0.062], rot: [0, 0, 0] }, chargeRest: { pos: [-0.0245, 0.0885, -0.044], rot: [0, 0, 0] }, chargePull: [0, 0, 0.045], boltRest: { pos: [0.0008, 0.0765, 0.012], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.04] },
+      magLen: 0.13, taller: { corte: -0.483, abajo: [0.038, -0.23], lado: [0.036, 0.075, -0.25], culata: 0.066 },
+    },
+  },
+  SHD: {
+    rifle: {  // cargador recto de chapa
+      nodos: { chamber: [0, BORE, -0.031], eject: [0.0225, 0.078, -0.031], magSeat: { pos: [0, 0.058, -0.062], rot: [0.03, 0, 0] }, chargeRest: { pos: [-0.0235, 0.0855, -0.072], rot: [0, 0, 0] }, chargePull: [0, 0, 0.06], boltRest: { pos: [0.0008, 0.0765, 0.01], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.155, taller: { corte: -0.394, abajo: [0.0465, -0.24], lado: [0.031, 0.072, -0.26], culata: 0.09 },
+    },
+    lmg: {  // un bidón
+      nodos: { chamber: [0, BORE, -0.031], eject: [0.025, 0.076, -0.031], magSeat: { pos: [0, 0.042, -0.066], rot: [0, 0, 0] }, chargeRest: { pos: [-0.0255, 0.0795, -0.116], rot: [0, 0, 0] }, chargePull: [0, 0, 0.06], boltRest: { pos: [0.0008, 0.0755, 0.014], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.13, taller: { corte: -0.473, abajo: [0.0145, -0.3], lado: [0.043, 0.075, -0.3], culata: 0.09 },
+    },
+  },
+  HSN: {
+    rifle: {  // un contenedor en chico
+      nodos: { chamber: [0, BORE, -0.032], eject: [0.0235, 0.078, -0.032], magSeat: { pos: [0, 0.05, -0.064], rot: [0, 0, 0] }, chargeRest: { pos: [-0.0245, 0.076, -0.07], rot: [0, 0, 0] }, chargePull: [0, 0, 0.055], boltRest: { pos: [0.0008, 0.0765, 0.01], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.14, taller: { corte: -0.424, abajo: [0.0455, -0.25], lado: [0.03, 0.067, -0.25], culata: 0.088 },
+    },
+    lmg: {  // dos botellas de buceo
+      nodos: { chamber: [0, BORE, -0.029], eject: [0.0255, 0.076, -0.029], magSeat: { pos: [0, 0.04, -0.064], rot: [0, 0, 0] }, chargeRest: { pos: [-0.0275, 0.0755, -0.112], rot: [0, 0, 0] }, chargePull: [0, 0, 0.058], boltRest: { pos: [0.0008, 0.0755, 0.014], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.155, taller: { corte: -0.442, abajo: [0.039, -0.205], lado: [0.037, 0.075, -0.25], culata: 0.088 },
+    },
+  },
+  APF: {
+    rifle: {  // dos cargadores curvos atados, manija a la derecha
+      nodos: { chamber: [0, BORE, -0.04], eject: [0.022, 0.078, -0.04], magSeat: { pos: [0, 0.052, -0.064], rot: [0.2, 0, 0] }, chargeRest: { pos: [0.0235, 0.0805, -0.066], rot: [0, 0, 0] }, chargePull: [0, 0, 0.055], boltRest: { pos: [0.0008, 0.0765, 0.01], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.16, taller: { corte: -0.388, abajo: [0.04, -0.25], lado: [0.031, 0.063, -0.25], culata: 0.062 },
+    },
+    lmg: {  // bolsa de cuero con la cinta a la vista
+      nodos: { chamber: [0, BORE, -0.07], eject: [0.0255, 0.076, -0.07], magSeat: { pos: [-0.004, 0.052, -0.066], rot: [0, 0, 0] }, chargeRest: { pos: [0.0255, 0.062, -0.082], rot: [0, 0, 0] }, chargePull: [0, 0, 0.06], boltRest: { pos: [0.0008, 0.0755, 0.014], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.145, taller: { corte: -0.425, abajo: [0.031, -0.205], lado: [0.032, 0.05, -0.25], culata: 0.068 },
+    },
+  },
+  ZAL: {
+    rifle: {  // cargador corto y manija de cerrojo a la derecha
+      nodos: { chamber: [0, BORE, -0.038], eject: [0.0205, 0.078, -0.038], magSeat: { pos: [0, 0.046, -0.07], rot: [0.1, 0, 0] }, chargeRest: { pos: [0.0215, 0.0815, -0.004], rot: [0, 0, 0] }, chargePull: [0, 0, 0.035], boltRest: { pos: [0.0008, 0.0765, 0.01], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.05] },
+      magLen: 0.1, taller: { corte: -0.424, abajo: [0.045, -0.25], lado: [0.0285, 0.065, -0.25], culata: 0.12 },
+    },
+    lmg: {  // el plato de munición se carga por arriba
+      nodos: { chamber: [0, BORE, -0.016], eject: [0.025, 0.076, -0.016], magSeat: { pos: [0, 0.0945, -0.116], rot: [0, 0, 0] }, chargeRest: { pos: [-0.0245, 0.0735, -0.024], rot: [0, 0, 0] }, chargePull: [0, 0, 0.05], boltRest: { pos: [0.0008, 0.0735, 0.014], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.04], porArriba: true },
+      magLen: 0.05, taller: { corte: -0.465, abajo: [0.041, -0.2], lado: [0.0425, 0.075, -0.27], culata: 0.12 },
     },
   },
 };

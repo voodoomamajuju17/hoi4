@@ -2,6 +2,7 @@
 turquesa, fajas tejidas con la guarda escalonada y el casco de paño carmesí con el cóndor en la frente. Mismas ideas que NAS_infanteria,
 NAS_marina y NAS_montana del mod, modeladas para verlas de cerca sobre el esqueleto común. Los faldones del esqueleto son acá las fajas.
 """
+import fusiles_mats
 import math
 import numpy as np
 from base import V, mat, rot
@@ -48,6 +49,7 @@ MATS = {
     "t_negro": dict(c=(28, 27, 30), r=.85, g=0., s=.7, ba=0., pin=True),
     "negro": dict(c=(12, 12, 14), r=.85, g=0., s=0., ba=0.),
 }
+fusiles_mats.sumar(MATS, fusiles_mats.NAS)
 
 
 # -- tejidos y emblemas ------------------------------------------------------------------------------------------
@@ -321,9 +323,8 @@ def boca(o, y, r, z=.012): o.torno((0, y, z), [(r, -.05), (r * 1.5, -.046), (r *
 
 
 def arma_asalto(o):
-    cuerpo(o, [(-.25, -.008, .017, .046), (-.2, -.002, .021, .05), (-.12, .006, .021, .035), (-.04, .01, .0245, .042), (.14, .012, .0255, .044), (.22, .012, .0225, .034), (.36, .012, .018, .024)], "grafito", ((-.02, .12, "turq", .003), (.17, .31, "turq", .003), (-.235, -.17, "turq2", .003)), ((.0, .1, .022, 4, .0032), (.19, .29, .018, 4, .0034)))
-    o.caja((0, -.256, -.01), (.034, .014, .1), "goma", b=.005); mango(o); o.cil((0, .42, .012), .0098, .14, "acero", "y", 14); boca(o, .49, .0098); o.mover(mat(rot("x", -9), (0, .09, -.02))); suelto(o, lambda: (piel(o, [(-.15, 0, .008, .0135, .031), (-.03, 0, 0, .0135, .031), (.01, 0, 0, .0135, .031)], "grafito", 14, 4.4), piel(o, [(-.16, 0, .009, .0155, .034), (-.145, 0, .008, .0155, .034)], "oro", 14, 4.4), [o.caja((s * .0138, .003, -.05 - i * .03), (.002, .04, .008), "turq", b=.001) for i in range(3) for s in (1, -1)])); o.volver()
-    o.caja((0, .08, .061), (.016, .24, .012), "grafito", b=.003); mira(o, .03, .094); o.caja((0, .27, -.024), (.028, .09, .022), "cuero", b=.006); o.torno((0, .335, .05), [(.013, -.004), (.013, .012), (.009, .014)], "oro", "y", 16)
+    """El mismo que se ve en la mano del jugador (fusiles_nas.py)."""
+    import fusiles_nas as F; F.al_hombro_(o, "rifle", suelto, k=1.08)
 
 
 def arma_antitanque(o):
@@ -337,13 +338,8 @@ def arma_antitanque(o):
 
 
 def arma_apoyo(o):
-    """Amaru: caño grueso con camisa calada y el anillo de espejos que junta el sol."""
-    cuerpo(o, [(-.28, -.012, .02, .048), (-.2, -.004, .03, .056), (-.08, .004, .04, .058), (.1, .006, .042, .06), (.2, .008, .034, .046)], "grafito", ((-.07, .1, "turq", .003), (-.26, -.18, "turq2", .003)), ((-.05, .08, .03, 4, .0032),)); o.caja((0, -.286, -.014), (.04, .014, .108), "goma", b=.005); mango(o, -.06); z = .01
-    o.cil((0, .44, z), .014, .5, "acero", "y", 16); o.cil((0, .4, z), .03, .34, "grafito", "y", 20, b=.004); [caja(o, (math.cos(a) * .0295, .26 + i * .046, z + math.sin(a) * .0295), (.012, .028, .012), "negro", b=.003, r=rot("y", -math.degrees(a))) for i in range(7) for a in (math.pi * k / 3 for k in range(6))]
-    o.torno((0, .22, z), [(.032, -.02), (.07, .012), (.074, .024), (.066, .02), (.032, -.004)], "oro", "y", 28, cerrado=True); [caja(o, (math.cos(a) * .053, .223, z + math.sin(a) * .053), (.026, .004, .008), "luz", b=.001, r=rot("y", -math.degrees(a))) for a in (2 * math.pi * k / 12 for k in range(12))]; [o.torno((0, y, z), [(.03, -.008), (.034, -.006), (.034, .006), (.03, .008)], "oro", "y", 22) for y in (.35, .56)]; boca(o, .69, .014, z)
-    o.caja((-.062, .04, -.02), (.06, .15, .1), "cuero", b=.012); suelto(o, lambda: (o.caja((0, .03, -.095), (.085, .14, .1), "turq2", b=.012), o.caja((0, .03, -.052), (.09, .145, .014), "oro", b=.004), *(guarda(o, en_plano((s * .0427, .03, -.1), (0, s, 0), (0, 0, 1), .11, .034), 4, "t_oro", "t_crema", "t_oro") for s in (1, -1))))
-    for s in (1, -1): o.tubo([(s * .018, .56, -.03), (s * .032, .44, -.046), (s * .036, .32, -.046)], .0056, "acero", 8)
-    o.tubo(suave([(0, .0, .062), (0, .01, .108), (0, .13, .108), (0, .14, .06)], 4), .0095, "cuero", 8); mira(o, -.07, .1, .015, .06); o.caja((0, -.07, .076), (.018, .05, .02), "grafito", b=.003)
+    """El mismo que se ve en la mano del jugador (fusiles_nas.py)."""
+    import fusiles_nas as F; F.al_hombro_(o, "lmg", suelto, k=1.14, t=(0, -.02, -.069))
 
 
 def arma_tirador(o):

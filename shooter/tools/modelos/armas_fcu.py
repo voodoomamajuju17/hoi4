@@ -3,6 +3,7 @@ y testigos turquesa. Comparte medidas, piezas chicas y armado con armas.py; `ver
 compartidas, vestidos con los colores de la Unión."""
 import math
 import numpy as np
+import fusiles_fcu, fusiles_mats
 from base import V, mat, rot
 from asc_automata import piel, cascara, tor
 from fcu_contratistas import MATS as M0, sello, numero
@@ -64,35 +65,27 @@ def cargador_fcu(o, w, d, L, curva, bala=.0446):
     cargador(o, w, d, L, curva, "azul", "azul2", "bronce", bala); g = math.degrees(math.atan(curva / L)); o.mover(mat(rot("x", -g * .55), (0, curva * .28, -L * .5))); [o.caja((s * w * .5, d * .22, L * (.18 - i * .11)), (.0024, d * .16, L * .07), "brasa", b=.0006) for s in (1, -1) for i in range(4)]; o.volver()
 
 
+fusiles_mats.sumar(MATS, fusiles_fcu.MATS); NODOS = fusiles_fcu.NODOS
+
+
 def construir():
-    T = Taller("FCU"); o = T.en("rifle", tambien=FUS, juego="_chasis")
+    T = Taller("FCU"); o = T.en("sniper", juego="_chasis")
     CU = [(-.076, 0, .0735, .014, .017), (-.062, 0, .0725, .0196, .0238), (.0, 0, .0725, .0208, .0246), (.13, 0, .073, .0226, .0248), (.146, 0, .074, .0228, .0242)]
     piel(o, CU, "verde", 30, E, "y"); franja(o, CU, -.056, .14, 30); [junta(o, CU, y) for y in (-.05, .136)]; riel(o, -.052, .144, RIEL); o.caja((0, .046, RIEL - .0085), (.013, .196, .006), "verde2", b=.001)
     MW = [(.02, .058), (.1, .058), (.1005, .03), (.0985, .012), (.0225, .0085), (.02, .03)]; prisma(o, MW, .0325, "verde", .0045); prisma(o, [(.0205, .012), (.1005, .0155), (.0995, .0075), (.0215, .004)], .0352, "bronce", .0016); prisma(o, [(-.055, .062), (.026, .062), (.026, .036), (.004, .032), (-.03, .034), (-.05, .044)], .0255, "verde2", .003)
     for s in (1, -1): prisma(o, [(.03, .052), (.09, .052), (.0895, .022), (.032, .02)], .0016, "azul", .0006, s * .0163); sello(o, (s * .0172, .0605, .036), (0, s, 0), (0, 0, 1), .0105, .0003); numero(o, (s * .0129, -.03, .05), (0, s, 0), (0, 0, 1), .0095, "31", "blanco", .0003)
     guardamonte(o, -.012, .03, .034, .008, "bronce"); empunadura(o, -.015, .035, .38, .108, .031, "goma", "bronce", "azul"); prisma(o, [(-.058, .058), (-.03, .05), (-.034, .036), (-.056, .046)], .021, "verde", .003)
     casquillo_ventana(o, .0212, .028, .079, .092, .0135, "grafito"); tornillos(o, [(-.043, .0555), (.092, .0545), (.026, .056)], .0163, "acero"); o.caja((-.0215, .035, .066), (.002, .07, .0044), "savia", b=.0006)
-    # -- fusil Meridian M4: guardamano liso y caño de dos rieles
-    T.en("rifle"); G = [(.146, 0, .0742, .0222, .0238), (.152, 0, .0745, .024, .0258), (.32, 0, .0745, .0232, .0248), (.352, 0, .075, .0186, .0204), (.36, 0, .075, .0166, .018)]
-    piel(o, G, "verde", 30, E, "y"); franja(o, G, .16, .335, 30); [junta(o, G, y) for y in (.158, .322)]; ventila(o, G, .18, .3, 6); testigos(o, G, .18, .3, 5, 6); riel(o, .15, .35, RIEL); o.caja((0, .25, .0962), (.0135, .2, .009), "verde2", b=.0015); riel_doble(o, .356, .482, BORE, .0074, 5); o.caja((0, .27, .0482), (.027, .11, .007), "goma", b=.0025); [o.caja((0, .232 + i * .019, .0445), (.022, .009, .003), "goma", b=.001) for i in range(5)]
-    o.caja((-.0262, .3, .077), (.009, .045, .017), "azul", b=.002); o.cil((-.0268, .324, .077), .0062, .006, "grafito", "y", 14); o.cil((-.0268, .3275, .077), .0046, .001, "luz", "y", 12); culata(o); visor_efe(o, *VISOR["rifle"], RIEL)
-    # -- ametralladora Monopolio: diez bobinas a la vista
-    o = T.en("lmg"); G = [(.146, 0, .072, .0232, .0252), (.152, 0, .0715, .0258, .0274), (.268, 0, .0715, .0256, .027), (.29, 0, .073, .022, .0236)]; piel(o, G, "verde", 30, E, "y"); franja(o, G, .16, .275, 30); [junta(o, G, y) for y in (.158, .268)]; testigos(o, G, .175, .26, 4, 6); ventila(o, G, .175, .26, 5)
-    riel(o, .15, .29, RIEL); o.caja((0, .22, .0965), (.0135, .138, .008), "verde2", b=.0015); riel_doble(o, .286, .526, BORE, .0125, 9, .74); prisma(o, [(.286, .04), (.33, .04), (.33, .054), (.286, .058)], .036, "verde2", .002)
-    for s in (1, -1): o.tubo([(s * .015, .325, .042), (s * .017, .2, .034)], .0042, "bronce", 8); o.caja((s * .0172, .196, .033), (.011, .02, .012), "goma", b=.002)
-    o.tubo([(-.02, .16, .1), (-.034, .165, .128), (-.034, .24, .128), (-.02, .246, .1)], .0045, "grafito", 8); o.caja((-.034, .202, .128), (.0125, .06, .013), "goma", b=.003); P = [(.0235, .13, .07), (.036, .17, .06), (.036, .24, .058), (.024, .29, .068)]; o.tubo(P, .0048, "goma", 8); [tor(o, p, .005, .0014, "bronce", "y", 12, 6) for p in P[1:3]]
-    culata(o); soporte_efe(o, "lmg"); cinta(o)
-    o = T.en("lmg", "magazine"); piel(o, [(-.152, 0, .0, .022, .05), (-.145, 0, .0, .0285, .0565), (-.06, 0, .0, .0285, .0565), (-.053, 0, 0, .023, .051)], "verde", 30, 5.); [cascara(o, [(z - .003, 0, 0, .0285, .0565), (z + .003, 0, 0, .0285, .0565)], "azul", 0, 359.9, .0008, 34, 5., "z", .0003) for z in (-.066, -.076)]
-    for s in (1, -1): o.caja((s * .0288, -.0, -.112), (.0016, .07, .046), "verde2", b=.0008); [o.caja((s * .0298, -.026 + i * .013, -.112), (.0016, .007, .03), "brasa" if i < 4 else "grafito", b=.0006) for i in range(5)]; numero(o, (s * .0292, .0, -.142), (0, s, 0), (0, 0, 1), .011, "200", "marca", .0002)
-    piel(o, [(-.055, 0, 0, .0125, .032), (.002, 0, 0, .0125, .0315)], "grafito", 20, 5.)
+    # -- fusil y ametralladora: cuerpo propio (fusiles_fcu.py); de acá salen el tirador y lo demás
+    fusiles_fcu.poner(T)
     # -- rifle Auditor: rieles largos y óptica de medir
     o = T.en("sniper"); G = [(.146, 0, .074, .0222, .0238), (.152, 0, .074, .0238, .0262), (.34, 0, .0745, .0224, .024), (.4, 0, .075, .0172, .0184), (.41, 0, .075, .0154, .0166)]; piel(o, G, "verde", 30, E, "y"); franja(o, G, .16, .38, 30); [junta(o, G, y) for y in (.158, .34)]; testigos(o, G, .18, .3, 4, 6); ventila(o, G, .2, .32, 6)
     riel_doble(o, .406, .764, BORE, .0092, 12, .7); riel(o, .15, .27, RIEL)
     zc, yc = VISOR["rifle"]; o.torno((0, yc, zc), [(.0168, .012), (.0195, .014), (.0195, .06), (.0165, .068), (.0165, .13), (.0265, .165), (.0265, .215), (.0245, .219), (.0225, .218), (.0225, .2)], "verde", "y", 30, tapas=False); o.cil((0, yc + .2, zc), .0224, .001, "vidrio", "y", 26); [o.cil((0, yc + y, zc), r + .0012, .009, m, "y", 30, b=.001) for y, r, m in ((.03, .0202, "azul"), (.09, .0172, "bronce"), (.216, .0268, "azul"))]
     o.caja((.0, yc + .042, zc + .0225), (.022, .026, .012), "grafito", b=.003); o.caja((.0, yc + .0285, zc + .0228), (.015, .0012, .006), "luz"); o.cil((.022, yc + .042, zc), .0088, .014, "bronce", "x", 18, b=.0015); [prisma(o, [(yc + y - .009, RIEL - .004), (yc + y + .009, RIEL - .004), (yc + y + .007, zc - .012), (yc + y - .007, zc - .012)], .024, "azul", .0015) for y in (.022, .1)]; culata(o); prisma(o, [(-.09, .094), (-.205, .094), (-.2, .112), (-.1, .112)], .026, "azul", .005)
     # -- piezas móviles del chasis
-    o = T.en("rifle", "magazine", ("sniper",)); cargador_fcu(o, .0255, .0655, .2, .03)
-    o = T.en("rifle", "charging", FUS); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "grafito", .001); [prisma(o, [(-.04, -.005), (-.028, -.0045), (-.029, .0045), (-.039, .005)], .017, "azul", .0015, s * .0145) for s in (1, -1)]
+    o = T.en("sniper", "magazine"); cargador_fcu(o, .0255, .0655, .2, .03)
+    o = T.en("sniper", "charging"); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "grafito", .001); [prisma(o, [(-.04, -.005), (-.028, -.0045), (-.029, .0045), (-.039, .005)], .017, "azul", .0015, s * .0145) for s in (1, -1)]
     o = T.en("rifle", "bolt", FUS); o.cil((0, .046, 0), .0125, .09, "acero", "y", 18, b=.0015); o.caja((.0175, .062, .006), (.007, .05, .0095), "acero", b=.0012); o.cil((.0265, .05, .006), .0036, .015, "grafito", "x", 12, b=.001); o.cil((.0335, .05, .006), .0056, .007, "azul", "x", 14, b=.0015)
     gatillo(T.en("rifle", "trigger", FUS + ("smg", "launcher")), "bronce"); selector(T.en("rifle", "selector", FUS + ("smg", "launcher")), "azul", "grafito")
     # -- subfusil Viático: todo carcasa, como un aparato de oficina

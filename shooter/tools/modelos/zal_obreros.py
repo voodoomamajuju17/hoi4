@@ -3,6 +3,7 @@ de herrero partido en dos, hombreras de chapa remachada, vendas en las canillas 
 boina escocesa, casco de fogonero con careta y la gorra del engranaje. Mismas ideas que ZAL_infanteria, ZAL_marina y ZAL_montana del mod y
 que la gorra de su enciclopedia, modeladas para verlas de cerca sobre el esqueleto común.
 """
+import fusiles_mats
 import math
 import numpy as np
 from base import V, mat, rot
@@ -45,6 +46,7 @@ MATS = {
     "k_verde": dict(c=(30, 62, 48), c2=(24, 50, 40), cm=.3, cu=.5, cb=.1, r=.9, g=.1, s=.8, ba=.05), "k_azul": dict(c=(26, 40, 62), r=.9, g=0., s=.7, ba=0., pin=True), "k_amarillo": dict(c=(168, 136, 66), r=.9, g=0., s=.7, ba=0., pin=True),
     "negro": dict(c=(12, 12, 12), r=.85, g=0., s=0., ba=0.),
 }
+fusiles_mats.sumar(MATS, fusiles_mats.ZAL)
 MATS["marca"] = dict(MATS["k_blanco"]); MATS["insignia"] = dict(MATS["k_blanco"])
 
 
@@ -285,10 +287,8 @@ def catalejo(o, y, z, r=.0145, L=.14): torno(o, (0, y, z), [(r * .85, -L * .62),
 
 
 def arma_asalto(o):
-    """Sheffield: caja de hierro, madera corrida y cargador curvo con costillas de latón."""
-    cuerpo(o, [(-.25, -.012, .017, .048), (-.2, -.006, .021, .05), (-.12, .004, .02, .034), (-.04, .01, .0235, .04), (.14, .012, .0245, .042), (.2, .012, .0225, .034), (.36, .012, .019, .026)], "hierro", ((-.24, -.11, "madera"), (.19, .345, "madera")), ((-.02, .12, 4),)); o.caja((0, -.256, -.014), (.036, .014, .104), "laton", b=.004); mango(o); o.cil((0, .42, .012), .0098, .14, "acero", "y", 14); boca(o, .49, .0098)
-    o.mover(mat(rot("x", -9), (0, .09, -.02))); suelto(o, lambda: (piel(o, [(-.15, 0, .008, .0135, .031), (-.03, 0, 0, .0135, .031), (.01, 0, 0, .0135, .031)], "hierro", 14, 4.4), piel(o, [(-.16, 0, .009, .0155, .034), (-.145, 0, .008, .0155, .034)], "laton", 14, 4.4), [piel(o, [(z - .003, 0, .004, .0148, .0325), (z + .003, 0, .004, .0148, .0325)], "laton", 14, 4.4) for z in (-.055, -.1)])); o.volver()
-    catalejo(o, .03, .092, .013, .12); o.caja((0, .06, .062), (.016, .2, .014), "hierro", b=.003); o.cil((.034, .03, .03), .006, .03, "acero", "x", 10); o.torno((.05, .03, .03), [(.0005, 0), (.009, .003), (.009, .012), (.0005, .016)], "laton", "x", 12, tapas=False)
+    """El mismo que se ve en la mano del jugador (fusiles_zal.py)."""
+    import fusiles_zal as F; F.al_hombro_(o, "rifle", suelto, k=1.08)
 
 
 def arma_antitanque(o):
@@ -301,14 +301,8 @@ def arma_antitanque(o):
 
 
 def arma_apoyo(o):
-    """Locomotora: caño en camisa gorda de refrigeración, tambor de latón y manija de caldera."""
-    cuerpo(o, [(-.28, -.012, .02, .048), (-.2, -.004, .03, .056), (-.08, .004, .038, .056), (.1, .006, .04, .058), (.2, .008, .033, .046)], "hierro", ((-.27, -.16, "madera"),), ((-.06, .08, 4),)); o.caja((0, -.286, -.014), (.042, .014, .11), "laton", b=.005); mango(o, -.06); z = .014
-    torno(o, (0, 0, z), [(.028, .195), (.044, .2), (.044, .54), (.03, .55), (.014, .55)], "chapa", "y", 28); [torno(o, (0, y, z), [(.043, -.007), (.0485, -.006), (.0485, .006), (.043, .007)], "laton", "y", 28) for y in (.212, .32, .43, .53)]; [o.tubo([(math.cos(a) * .0445, .22, z + math.sin(a) * .0445), (math.cos(a) * .0445, .525, z + math.sin(a) * .0445)], .0036, "hierro", 5) for a in np.linspace(0, 2 * math.pi, 13)[:-1]]; o.cil((0, .6, z), .0135, .14, "acero", "y", 16); boca(o, .68, .0135, z)
-    def tambor():
-        o.torno((-.03, .03, -.1), [(.0005, 0), (.062, .001), (.068, .008), (.068, .052), (.062, .059), (.0005, .06)], "laton", "x", 30, tapas=False); [o.bulon((s * .031, .03 + math.cos(a) * .05, -.1 + math.sin(a) * .05), (s, 0, 0), "hierro", .0046, .003) for s in (1, -1) for a in np.linspace(0, 2 * math.pi, 9)[:-1]]; [engranaje(o, disco((s * .0312, .03, -.1), (0, s, 0), (0, 0, 1), .032), 0., .0005) for s in (1, -1)]; o.caja((0, .03, -.04), (.04, .06, .03), "hierro", b=.005)
-    suelto(o, tambor); o.tubo([(.03, .24, .03), (.03, .24, .09), (.03, .36, .09), (.03, .36, .03)], .006, "hierro", 8); o.cil((.03, .3, .09), .0125, .1, "madera", "y", 14, b=.003); reloj(o, (-.0405, .13, .02), .016, "x", -1)
-    for s in (1, -1): o.tubo([(s * .018, .56, -.03), (s * .036, .44, -.04), (s * .04, .32, -.042)], .0056, "acero", 8)
-    o.caja((0, -.1, .076), (.018, .05, .03), "hierro", b=.003); tor(o, (0, -.1, .1), .012, .003, "laton", "y", 16, 6); o.caja((0, .44, .068), (.005, .012, .03), "laton", b=.001)
+    """El mismo que se ve en la mano del jugador (fusiles_zal.py)."""
+    import fusiles_zal as F; F.al_hombro_(o, "lmg", suelto, k=1.14, t=(0, -.02, -.069))
 
 
 def arma_tirador(o):

@@ -3,6 +3,7 @@ turquesa y la banda de kente cruzada; hombreras de bronce, rodilleras tejidas y 
 Federación, casco de bronce con antiparras, turbante y sombrero de ala. Mismas ideas que APF_infanteria y APF_marina del mod, modeladas
 para verlas de cerca sobre el esqueleto común.
 """
+import fusiles_mats
 import math
 import numpy as np
 from base import V, mat, rot
@@ -50,6 +51,7 @@ MATS = {
     "blanco": dict(c=(216, 206, 182), r=.8, g=0., s=.6, ba=0., pin=True), "insignia": dict(c=(214, 150, 52), r=.6, me=.2, g=0., s=.5, ba=0., pin=True),
     "negro": dict(c=(13, 12, 12), r=.85, g=0., s=0., ba=0.),
 }
+fusiles_mats.sumar(MATS, fusiles_mats.APF)
 MATS["marca"] = dict(MATS["k_negro"])
 
 
@@ -277,10 +279,8 @@ def boca(o, y, r, z=.012): o.torno((0, y, z), [(r, -.05), (r * 1.6, -.045), (r *
 
 
 def arma_asalto(o):
-    cuerpo(o, [(-.25, -.01, .017, .046), (-.2, -.004, .021, .05), (-.12, .006, .02, .034), (-.04, .01, .0235, .04), (.14, .012, .0245, .042), (.2, .012, .0225, .034), (.36, .012, .019, .026)], "grafito", ((-.245, -.135, .07, 4, False, .0008), (.2, .335, .034, 5, True, .0042)), ((.19, .345, "madera"),), (.18, .34, 7))
-    o.caja((0, -.256, -.012), (.034, .014, .1), "goma", b=.005); mango(o); o.cil((0, .42, .012), .0098, .14, "acero", "y", 14); bandas(o, .375, .0125, .012); boca(o, .49, .0098)
-    o.mover(mat(rot("x", -9), (0, .09, -.02))); suelto(o, lambda: (piel(o, [(-.15, 0, .008, .0135, .031), (-.03, 0, 0, .0135, .031), (.01, 0, 0, .0135, .031)], "grafito", 14, 4.4), piel(o, [(-.16, 0, .009, .0155, .034), (-.145, 0, .008, .0155, .034)], "bronce", 14, 4.4), [o.caja((s * .0138, .003, -.06 - i * .012), (.002, .056, .012), m, b=.0008) for i, m in enumerate(("k_verde", "k_oro", "k_rojo")) for s in (1, -1)])); o.volver()
-    mira(o, .03, .094); o.caja((0, .06, .062), (.016, .2, .014), "grafito", b=.003); a = V((.018, .33, .0)); [(o.tubo([a, a + V([.006, -.004 + i * .012, -.03]), a + V([.008, i * .014, -.05])], .0028, "correa", 5), o.cil(a + V([.008, i * .014, -.058]), .0055, .014, ("k_rojo", "k_oro")[i], "z", 8, b=.002)) for i in range(2)]
+    """El mismo que se ve en la mano del jugador (fusiles_apf.py)."""
+    import fusiles_apf as F; F.al_hombro_(o, "rifle", suelto, k=1.08)
 
 
 def arma_antitanque(o):
@@ -296,12 +296,8 @@ def arma_antitanque(o):
 
 
 def arma_apoyo(o):
-    """Tambor: el cargador es un djembé corto y el caño va en camisa calada."""
-    cuerpo(o, [(-.28, -.012, .02, .048), (-.2, -.004, .03, .056), (-.08, .004, .038, .056), (.1, .006, .04, .058), (.2, .008, .033, .046)], "grafito", ((-.27, -.17, .07, 3, False, .0008),), ((.11, .19, "madera"),), (.09, .19, 5)); o.caja((0, -.286, -.014), (.04, .014, .108), "goma", b=.005); mango(o, -.06); z = .01
-    o.cil((0, .44, z), .014, .5, "acero", "y", 16); o.cil((0, .37, z), .029, .3, "grafito", "y", 20, b=.004); [caja(o, (math.cos(a) * .0285, .25 + i * .044, z + math.sin(a) * .0285), (.012, .026, .012), "negro", b=.003, r=rot("y", -math.degrees(a))) for i in range(6) for a in (math.pi * k / 3 for k in range(6))]; bandas(o, .53, .0245, z, w=.016); boca(o, .69, .014, z)
-    suelto(o, lambda: djembe(o, (0, .04, -.125), .072, .17)); [kente(o, en_plano((s * .0405, .03, .008), (0, s, 0), (0, 0, 1), .13, .04), 4, rombos=True) for s in (1, -1)]
-    for s in (1, -1): o.tubo([(s * .018, .56, -.03), (s * .032, .44, -.046), (s * .036, .32, -.046)], .0056, "acero", 8)
-    o.tubo(suave([(0, -.02, .062), (0, -.01, .108), (0, .07, .108), (0, .08, .06)], 4), .0095, "madera", 8); mira(o, -.1, .1, .015, .06); o.caja((0, -.1, .076), (.018, .05, .02), "grafito", b=.003)
+    """El mismo que se ve en la mano del jugador (fusiles_apf.py)."""
+    import fusiles_apf as F; F.al_hombro_(o, "lmg", suelto, k=1.14, t=(0, -.02, -.069))
 
 
 def arma_tirador(o):
