@@ -1,6 +1,6 @@
 import { SKILL } from '../battle/bots.js';
 import { MANAS } from '../battle/manas.js';
-import { UNIDADES, OBRAS, TODO, PLAZAS, tropa, cuantas } from '../battle/ejercito.js';
+import { UNIDADES, OBRAS, TODO, PLAZAS, MIN_PLAZAS, ponPlazas, tropa, cuantas } from '../battle/ejercito.js';
 import { FACCIONES, LIBRES, El, de, plural } from '../facciones/index.js';
 import { ANA, ATACA, BASES, BOTIN, CAPITALES, ENCLAVES, FORMA, REGALO, REGION, REGIONES, alcance, amenaza, atacar, baseDe, caudillo, cieloDe, coalicion, condiciones, costo, costoBase, cruza, cupo, DATO, defiende, delegar, devolver, disolver, DOMINIO, edificados, ejEn, ejercitos, enGuar, F, formar, fortaleza, gente, GOLPE, golpear, golpeChance, golpeDe, golpeTraba, guardia, hayEn, IDS, integrar, integrarCuesta, interes, lugares, marchar, meta, nafta, nivelBase, nombreEj, nueva, pacto, PACTO, pasar, peleada, pronostico as suerte, proponer, puedeDevolver, puedeDisolver, puedeIntegrar, puedePasar, puedeReclutar, puntos, reclutar, RECURSO, renta, repara, rinde, romper, sigue, subirBase, tabla, tantea, terminar, todo, topeEj, traba, trabaAtaque, trabaBase, trabaFormar, trabaMarcha, trabaSalir, tropas, TURNOS, vecinos } from '../mundo/reglas.js';
 import { DONES, TIERRAS } from '../facciones/caudillos.js';
@@ -11,7 +11,7 @@ import { GOBIERNO, cuesta, ico } from './gobierno.js';
 import { cara } from './caudillos.js';
 import { ESTADOMAYOR, marcaGen } from './estadomayor.js';
 import { guarda } from './campana.js';
-import { nombreU, pasos, pronostico, silueta } from './ejercito.js';
+import { limiteDe, nombreU, oyeLimite, pasos, pronostico, silueta } from './ejercito.js';
 import { corto } from './menu.js';
 import { esc, masGente, may, pc, plu } from './util.js';
 
@@ -66,17 +66,17 @@ export const HUDMUNDO = {
     this.$('nueva').hidden = !G; this.$('play').textContent = !G ? 'Empezar la guerra' : G.fin ? 'Ver cómo terminó' : 'Seguir la guerra';
     if (G) {
       const n = tabla(G), Q = meta(G); B.innerHTML = `<div class="res"><div class="qn">${FACCIONES[G.yo].icono}<b>${esc(FACCIONES[G.yo].name)}</b></div><div class="nums"><div><b>${G.turno}</b>${G.max ? `turno de ${G.max}` : 'turno'}</div><div><b>${Q.n}</b>${Q.n === 1 ? 'territorio' : 'territorios'}</div><div><b>${n.findIndex((x) => x[0] === G.yo) + 1}.º</b>de diez</div></div>
-        ${G.fin ? `<p><b>${G.fin.gana ? 'Guerra ganada.' : 'Guerra perdida.'}</b></p>` : `<p><b>${esc(Q.nombre)}.</b> ${Q.pide ? `${Q.van} de ${Q.pide} objetivos y ` : ''}${Q.n} de ${Q.total} territorios${G.max ? '' : `, o ${Q.caps} de ${CAPITALES} capitales`}.</p>`}<p class="nota">Rivales: ${SKILL[G.skill].name}. Batallas de ${G.size} contra ${G.size}.</p></div>
-        <svg class="planis" viewBox="${X0} ${Y0} ${W0} ${H0}" aria-hidden="true"><defs>${rayas('p')}</defs>${MAPA.map((m) => `<path d="${m.d}" fill="${relleno(G.T[m.id].d, m.id, 'p')}" class="${G.T[m.id].d === ANA ? 'an' : G.T[m.id].d === G.yo ? 'mio' : ''}"/>`).join('')}</svg>`; return;
+        ${G.fin ? `<p><b>${G.fin.gana ? 'Guerra ganada.' : 'Guerra perdida.'}</b></p>` : `<p><b>${esc(Q.nombre)}.</b> ${Q.pide ? `${Q.van} de ${Q.pide} objetivos y ` : ''}${Q.n} de ${Q.total} territorios${G.max ? '' : `, o ${Q.caps} de ${CAPITALES} capitales`}.</p>`}<p class="nota">Rivales: ${SKILL[G.skill].name}. Batallas de ${G.size} contra ${G.size}.</p>${G.fin ? '' : limiteDe(G.plazas ?? MIN_PLAZAS, 'Vale para las diez. Si lo bajás, los ejércitos que ya pasaron siguen como están.')}</div>
+        <svg class="planis" viewBox="${X0} ${Y0} ${W0} ${H0}" aria-hidden="true"><defs>${rayas('p')}</defs>${MAPA.map((m) => `<path d="${m.d}" fill="${relleno(G.T[m.id].d, m.id, 'p')}" class="${G.T[m.id].d === ANA ? 'an' : G.T[m.id].d === G.yo ? 'mio' : ''}"/>`).join('')}</svg>`; oyeLimite(B, (n) => { G.plazas = ponPlazas(n); this._muGuarda(); this._menuMundo(); }); return;
     }
-    const t = this._miBando(), O = F[t].obj, n = O[3] ?? 3; B.innerHTML = `<h2>Su ventaja</h2><p><b>${esc(F[t].don[0])}.</b> ${esc(F[t].don[1])}</p><h2>Cómo se gana</h2><div class="dur"><button data-l="corta" aria-pressed="${this.largo === 'corta'}"><b>Guerra corta</b><em>${TURNOS} turnos</em><span>${esc(O[0])}: tomá ${n < 4 ? `${n} de estos` : 'estos'} cuatro (${O[1].map((k) => DATO[k].n).join(', ')}) y terminá con ${O[2] ?? 3} territorios más que al empezar.</span></button><button data-l="larga" aria-pressed="${this.largo === 'larga'}"><b>Guerra larga</b><em>Sin límite</em><span>Gana el primero que tenga ${DOMINIO} territorios o ${CAPITALES} capitales.</span></button></div>`;
+    const t = this._miBando(), O = F[t].obj, n = O[3] ?? 3; B.innerHTML = `<h2>Su ventaja</h2><p><b>${esc(F[t].don[0])}.</b> ${esc(F[t].don[1])}</p><h2>Cómo se gana</h2><div class="dur"><button data-l="corta" aria-pressed="${this.largo === 'corta'}"><b>Guerra corta</b><em>${TURNOS} turnos</em><span>${esc(O[0])}: tomá ${n < 4 ? `${n} de estos` : 'estos'} cuatro (${O[1].map((k) => DATO[k].n).join(', ')}) y terminá con ${O[2] ?? 3} territorios más que al empezar.</span></button><button data-l="larga" aria-pressed="${this.largo === 'larga'}"><b>Guerra larga</b><em>Sin límite</em><span>Gana el primero que tenga ${DOMINIO} territorios o ${CAPITALES} capitales.</span></button></div><h2>Los ejércitos</h2>${limiteDe(this.plazas ??= ponPlazas(guarda.lee('plazas')), 'De 8 a 20, para las diez facciones. Con más lugar hay menos frentes y batallas más largas.')}`; oyeLimite(B, (n) => { this.plazas = ponPlazas(n); guarda.pone('plazas', n); });
     B.querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => { this.largo = b.dataset.l; guarda.pone('largo', this.largo); this._menuMundo(); }));
   },
   _muNueva() {
     if (this.G && !this.G.fin && !this._seguro) { this._seguro = true; this.$('nueva').textContent = 'Se borra la actual. ¿Seguro?'; return; }
     this._seguro = false; this.G = null; guarda.pone('mundo', null); this.vis = null; this._menuSync();
   },
-  _muEntra() { const S = this.sel; if (!this.G) { this.G = nueva(this._miBando(), { skill: S.skill, size: S.size, larga: this.largo === 'larga' }); this.vis = null; this.mu = { sel: null }; this._muGuarda(); } this.show('mun'); },
+  _muEntra() { const S = this.sel; if (!this.G) { this.G = nueva(this._miBando(), { skill: S.skill, size: S.size, larga: this.largo === 'larga', plazas: ponPlazas(this.plazas ?? guarda.lee('plazas')) }); this.vis = null; this.mu = { sel: null }; this._muGuarda(); } this.show('mun'); },
 
   /* ------------------------------------------------------------- mapa */
 

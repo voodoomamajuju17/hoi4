@@ -1,7 +1,7 @@
 /**
  * EJÉRCITOS — qué lleva cada bando y qué le queda después. Reglas puras: nada de esto toca la pantalla ni la batalla.
  *   `gen` = { id, n, ras } es el general que lo manda, si tiene: lo que suma sale de efecto().
- *   Un ejército es { inf, mot, tan, art, avi, flo, uni }: hasta 8 unidades. `uni` es la bestia de cada facción: una sola. El que defiende suma { bun, aa }, que no ocupan lugar.
+ *   Un ejército es { inf, mot, tan, art, avi, flo, uni }: hasta PLAZAS unidades. `uni` es la bestia de cada facción: una sola. El que defiende suma { bun, aa }, que no ocupan lugar.
  *   aCampo()  convierte dos ejércitos en lo que hay en el mapa: refuerzos, vehículos con repuestos contados, artillería, obras
  *   bajas()   dice qué sobrevive de cada uno según cómo terminó la batalla
  *   chance()  estima quién gana sin pelear; está ajustada con batallas de bots
@@ -9,7 +9,9 @@
 import { efecto, presencia } from '../facciones/generales.js';
 
 const lim = (x, a, b) => Math.max(a, Math.min(b, x));
-export const PLAZAS = 8, BASE = 60;
+/** Cuántas unidades entran en un ejército. Lo elige el jugador, de 8 a 20: cada modo guarda el suyo y lo pone con ponPlazas() al entrar. */
+export const MIN_PLAZAS = 8, MAX_PLAZAS = 20, BASE = 60;
+export let PLAZAS = MIN_PLAZAS;
 export const UNIDADES = {
   inf: { n: 'Infantería', uno: 'una de infantería', max: 8, d: '35 refuerzos' },
   mot: { n: 'Motorizada', uno: 'una motorizada', max: 4, d: '15 refuerzos y un explorador, con otro de repuesto' },
@@ -24,6 +26,12 @@ export const OBRAS = {
   aa: { n: 'Antiaéreos', uno: 'un antiaéreo', max: 2, d: 'Un antiaéreo fijo junto a un punto' },
 };
 export const TODO = { ...UNIDADES, ...OBRAS };
+/** Cuántas de cada una con el límite en 8 y con el límite en 20: en el medio, a prorrata. */
+const HASTA = { inf: [8, 20], mot: [4, 8], tan: [6, 12], art: [3, 6], avi: [2, 4], flo: [2, 4], uni: [1, 1] };
+export function ponPlazas(n) {
+  PLAZAS = lim(Math.round(+n || MIN_PLAZAS), MIN_PLAZAS, MAX_PLAZAS); const k = (PLAZAS - MIN_PLAZAS) / (MAX_PLAZAS - MIN_PLAZAS);
+  for (const u in HASTA) UNIDADES[u].max = Math.round(HASTA[u][0] + (HASTA[u][1] - HASTA[u][0]) * k); return PLAZAS;
+}
 const U = Object.keys(UNIDADES), O = Object.keys(OBRAS);
 /** Mapas con salida al mar, y mapas donde entran las naves. */
 export const COSTA = new Set(['estrecho', 'punta', 'puerto', 'cap_EFE', 'cap_FCU', 'cap_HSN', 'cap_ZJP', 'cap_APF', 'cap_ZAL']), CON_NAVE = new Set(['estrecho', 'paso', 'desierto', 'selva', 'estepa']);
@@ -37,6 +45,16 @@ export const suma = (a, b) => { const r = vacio(); for (const k in r) r[k] = (a?
 export function cabe(E, k, mapa = null) {
   if ((E[k] ?? 0) >= TODO[k].max || (k === 'flo' && mapa && !COSTA.has(mapa)) || (k === 'uni' && mapa === 'fortaleza')) return false;
   return O.includes(k) || cuantas(E) < PLAZAS;
+}
+/** Le saca a un ejército lo que no entra en el límite de ahora: primero lo que se pasa de cada tipo, después lo que más hay. */
+export function recorta(E) {
+  const q = copia(E); for (const u of U) q[u] = Math.min(q[u], UNIDADES[u].max);
+  while (cuantas(q) > PLAZAS) { const u = U.filter((x) => q[x]).sort((a, b) => q[b] / UNIDADES[b].max - q[a] / UNIDADES[a].max)[0]; q[u]--; } return q;
+}
+/** El mismo ejército, a la medida del límite: con lugar para 16, el doble de cada cosa. */
+export function escala(E, k = PLAZAS / MIN_PLAZAS) {
+  if (k <= 1) return recorta(E); const q = copia(E), n = Math.min(PLAZAS, Math.round(cuantas(E) * k)); for (const u of U) q[u] = u === 'uni' ? E[u] ?? 0 : Math.min(UNIDADES[u].max, Math.floor((E[u] ?? 0) * k));
+  while (cuantas(q) < n && q.inf < UNIDADES.inf.max) q.inf++; return recorta(q);
 }
 /** «3 de infantería, 1 de blindados y 2 búnkeres». */
 export function enPalabras(E) {
@@ -58,9 +76,9 @@ export function aCampo(E, mapa, defiende = null) {
     const e = E[t], d = t === defiende, nave = CON_NAVE.has(mapa) && e.avi ? 1 : 0, g = e.gen ? efecto(e.gen, e, mapa, d) : { ref: 0, art: 0, mar: 0, tan: 0, avi: 0, ala: 0 }, av = Math.min(2, Math.max(e.avi ?? 0, g.ala));
     R[t] = {
       tickets: refuerzos(e, d) + g.ref, gen: e.gen ?? null,
-      campo: { tanque: Math.min(4, e.tan ?? 0), explorador: Math.min(3, e.mot ?? 0), nave, avion: av, bestia: e.uni ? 1 : 0 },
+      campo: { tanque: Math.min(6, e.tan ?? 0, 4 + Math.max(0, Math.floor(((e.tan ?? 0) - 4) / 3))), explorador: Math.min(3, e.mot ?? 0), nave, avion: av, bestia: e.uni ? 1 : 0 },
       vidas: { tanque: 2 * (e.tan ?? 0) + g.tan, explorador: 2 * (e.mot ?? 0), nave: nave * 2 * (e.avi ?? 0), avion: 2 * (e.avi ?? 0) + (av ? g.avi : 0), bestia: e.uni ? 1 : 0 },
-      art: (d && !mapa.startsWith('cap_') ? 0 : 4 * (e.art ?? 0)) + g.art, mar: (COSTA.has(mapa) ? 5 * Math.min(2, e.flo ?? 0) : 0) + g.mar,        // en su capital no hay obuses: la artillería tira desde atrás
+      art: 4 * (d && !mapa.startsWith('cap_') ? Math.max(0, (e.art ?? 0) - 3) : e.art ?? 0) + g.art, mar: (COSTA.has(mapa) ? 5 * (e.flo ?? 0) : 0) + g.mar,        // en su capital no hay obuses: la artillería tira desde atrás
       obras: d ? { bun: e.bun ?? 0, aa: e.aa ?? 0, obus: Math.min(3, e.art ?? 0), base: e.base || 1 } : { bun: 0, aa: 0, obus: 0, base: 0 },
     };
   }

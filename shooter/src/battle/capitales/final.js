@@ -45,6 +45,13 @@ const SITIO = {
       g.fillStyle = '#fff'; g.font = '700 22px "Saira Condensed",sans-serif'; g.fillText(d ? 'COMPRADO' : 'GRAN MANHATTAN', 10, 26); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(10, 136, 236, 10); g.fillStyle = '#ffd060'; g.fillRect(10, 136, 236 * k, 10); T.needsUpdate = true;
     };
   },
+  /** Antena de la transmisión: el plato barre buscando y, cuando la señal es de uno, apunta al cielo. */
+  antena(P) {
+    const h = P.met(0x2a3036, 0.45), b = P.met(0xe6e4dc, 0.35); P.m(P.caja(1.7, 0.14, 1.7), h, 0, 0.07); P.m(P.cil(0.2, 0.34, 1.5, 18), h, 0, 0.85); P.m(P.caja(0.62, 0.95, 0.4), h, 0.72, 0.6, 0.5); const giro = new THREE.Group(); giro.position.y = 1.65; P.g.add(giro); P.m(P.caja(0.5, 0.42, 0.5), h, 0, 0, 0, giro); const pl = new THREE.Group(); pl.position.y = 0.2; giro.add(pl);
+    const perfil = [...Array(10)].map((_, i) => new THREE.Vector2(0.05 + i * 0.155, (0.05 + i * 0.155) ** 2 * 0.24)), pm = b.clone(); pm.side = THREE.DoubleSide; P.prop.push(pm); P.m(new THREE.LatheGeometry(perfil, 40), pm, 0, 0.32, 0, pl); P.m(new THREE.TorusGeometry(1.44, 0.035, 8, 48).rotateX(PI / 2), h, 0, 0.82, 0, pl); for (let i = 0; i < 3; i++) { const a = (i / 3) * PI * 2, r = P.m(P.cil(0.02, 0.02, 1.62, 6), h, Math.cos(a) * 0.62, 1.12, Math.sin(a) * 0.62, pl); r.rotation.set(-Math.sin(a) * 0.9, 0, Math.cos(a) * 0.9, 'YXZ'); } P.m(P.cil(0.09, 0.13, 0.24, 14), h, 0, 1.6, 0, pl);
+    const L = P.luz(0xffffff), S = P.luz(0xffffff); P.m(new THREE.SphereGeometry(0.08, 14, 10), L, 0, 1.78, 0, pl); P.m(P.caja(0.44, 0.24, 0.03), S, 0.72, 0.84, 0.29); let t = 0, y = 0, inc = 0.9;
+    return (k, dt, d) => { t += dt; const q = k > 0 && k < 1 ? k : 0, obj = d ? 0.35 + q : 1.05 + Math.sin(t * 0.7) * 0.12; inc += (obj - inc) * Math.min(1, dt * 2.5); y += dt * (q ? 1.6 : d ? 0 : 0.25); giro.rotation.y = y; pl.rotation.x = inc; const p = 0.5 + 0.5 * Math.sin(t * (d ? 6 : 2.4)); L.color.set(d ? FACCIONES[d].hex : 0xff3a20).multiplyScalar(1 + 4 * p); S.color.set(d ? FACCIONES[d].hex : 0xffffff).multiplyScalar(1.5); };
+  },
   /** Ronda de consejo: estera, banquitos, tambor y el palo de la palabra con la bandera de quien ganó el voto. */
   consejo(P) {
     const te = new THREE.MeshStandardMaterial({ color: 0xb8442c, roughness: 0.95 }), ma = new THREE.MeshStandardMaterial({ color: 0x7a4a28, roughness: 0.8 }), cu = new THREE.MeshStandardMaterial({ color: 0xe8d2a0, roughness: 0.9 }), pa = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide }); P.prop.push(te, ma, cu, pa);
@@ -53,7 +60,7 @@ const SITIO = {
     return (k, dt, d) => { t += dt; pa.color.set(d ? FACCIONES[d].hex : 0xffffff); b.position.y = 2.95 - Math.sin(Math.min(1, k) * PI) * 1.6; const p = b.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.array[i * 3 + 2] = Math.sin(B[i * 3] * 4 - t * 5) * 0.08 * B[i * 3]; p.needsUpdate = true; };
   },
 };
-const TIPO = { EFE: 'valvula', SHD: 'valvula', ASC: 'valvula', NAS: 'espejo', HSN: 'amarra', FCU: 'terminal', APF: 'consejo' };
+const TIPO = { EFE: 'valvula', SHD: 'valvula', ASC: 'valvula', NAS: 'espejo', HSN: 'amarra', FCU: 'terminal', APF: 'consejo', LAX: 'antena' };
 
 /** Aparato de un sitio, puesto en el mundo. `anima(k, dt, dueño)`. */
 export function aparato(world, F, s, grupo) {

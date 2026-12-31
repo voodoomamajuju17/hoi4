@@ -14,6 +14,7 @@ import { WarSystem } from './battle/war.js';
 import { Modelos } from './battle/modelos.js';
 import { modelosCapital } from './battle/capitales/index.js';
 import { FACCIONES, enfrentar } from './facciones/index.js';
+import { duenaDe } from './facciones/capitales.js';
 import { parLeido } from './hud/index.js';
 import { HudSystem } from './hud/index.js';
 
@@ -71,7 +72,7 @@ export async function boot() {
   // los modelos se bajan mientras se arma el resto
   const modelos = new Modelos(), par = parLeido(); if (params.get('map') === 'fortaleza' && !params.get('bandos') && par.team !== 'ASC') par.rival = 'ASC';
   let bajado = 0, espera = false;
-  if (/^cap_/.test(params.get('map') ?? '') && !params.get('bandos')) { const d = params.get('map').slice(4); if (par.team !== d) par.rival = d; }   // la capital la defiende su dueña
+  if (/^cap_/.test(params.get('map') ?? '') && !params.get('bandos')) { const d = duenaDe(params.get('map').slice(4)); if (par.team !== d) par.rival = d; }   // la capital la defiende su dueña
   let dos = enfrentar(par.team, par.rival); if (params.get('map') === 'fortaleza' && FACCIONES[dos[1]].libre) dos = enfrentar(par.team, par.rival, true);   // los pueblos libres no tienen fortaleza: la del mapa es la del otro
   const listo = modelos.traer(dos, (p) => { bajado = p; if (espera) progress(0.54 + p * 0.06, 'Bajando modelos'); }, modelosCapital(params.get('map'))).then(() => modelos);
   listo.catch(() => {});

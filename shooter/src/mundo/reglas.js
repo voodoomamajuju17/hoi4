@@ -166,8 +166,8 @@ const anarquia = (D) => copia({ inf: 2 + Math.min(3, D.g), mot: 1, art: D.i ? 1 
 /** Una guerra guardada antes de las unidades únicas: le faltan casilleros. */
 export function repara(G) { for (const B of [G?.asalto, G?.mia]) if (B) { B.E = copia(B.E); B.D = copia(B.D); } if (G?.T) for (const k in G.T) { G.T[k].E = copia(G.T[k].E); } if (G?.F) for (const t of FACS) { G.F[t].proy ??= {}; if (G.T) _une(G, t); } if (G?.T && !G.gen) empiezaG(G); if (G?.T && !G.A) migraE(G); if (G?.A) for (const id in G.A) G.A[id].E = copia(G.A[id].E); return G; }
 
-export function nueva(yo, { skill = 'veterano', size = 12, larga = false } = {}, rnd = Math.random) {
-  const G = { v: 1, yo, skill, size, max: larga ? 0 : TURNOS, turno: 1, fase: 'ordenes', T: {}, F: {}, pactos: {}, asalto: null, cola: [], parte: [], fin: null, ordenes: ORDENES, tot: { batallas: 0, ganadas: 0, peleadas: 0, tomados: 0, perdidos: 0 } };
+export function nueva(yo, { skill = 'veterano', size = 12, larga = false, plazas = PLAZAS } = {}, rnd = Math.random) {
+  const G = { v: 1, yo, skill, size, plazas, max: larga ? 0 : TURNOS, turno: 1, fase: 'ordenes', T: {}, F: {}, pactos: {}, asalto: null, cola: [], parte: [], fin: null, ordenes: ORDENES, tot: { batallas: 0, ganadas: 0, peleadas: 0, tomados: 0, perdidos: 0 } };
   const cap = new Set(); for (const D of MAPA) {
     const c = D.de && !cap.has(D.de); if (c) cap.add(D.de);
     G.T[D.id] = { d: D.de ?? ANA, E: D.de ? guarnicion(D, c) : anarquia(D), f: nivelInicial(D, c, URBANO.has(D.t)), ...(c ? { cap: D.de } : {}) };
@@ -277,7 +277,7 @@ function cierra(G, B, R, rnd = Math.random) {
   const qa = tropa(R.A), qb = tropa(R.B), X = G.A[B.ej], DJ = ejEn(G, a), dj = T.a, ha = salva(por, R.gana ? a : de, B.E, qa), hb = contra !== ANA && salva(contra, a, B.D, qb), pa = perdio(B.E, qa), pb = perdio(B.D, qb);
   const obras = { bun: T.E.bun, aa: T.E.aa }, jefe = R.cayo ? TIERRAS[a].n : null; if (jefe) { T.cayo = G.turno; if (R.gana) G.F[por].r.forEach((_, i, r) => (r[i] += BOTIN)); }
   if (R.gana) {
-    if (!cuantas(qa) && !cuantas(X.E)) qa.inf = 1; if (por === 'NRE' && cuantas(qa) + cuantas(X.E) < PLAZAS && qa.inf < 8) qa.inf++;
+    if (!cuantas(qa) && !cuantas(X.E)) qa.inf = 1; if (por === 'NRE' && cuantas(qa) + cuantas(X.E) < PLAZAS && qa.inf < UNIDADES.inf.max) qa.inf++;
     // la guarnición cae con el lugar; el ejército que estaba ahí se repliega
     let rinde1 = 0, va = null; for (const u in UNIDADES) { const s = DJ ? Math.min(DJ.E[u], Math.round((qb[u] * DJ.E[u]) / Math.max(1, DJ.E[u] + T.E[u]))) : 0; rinde1 += qb[u] - s; pb[u] += qb[u] - s; if (DJ) DJ.E[u] = s; } T.d = por; delete T.a;
     if (DJ) { if (cuantas(DJ.E)) { va = repliega(G, dj); for (const u in va) if (u in pb) pb[u] += va[u]; } else borra(G, dj); }
@@ -504,7 +504,7 @@ function _reparte(G, t, rnd = Math.random) {
     const A = G.A[id]; if (!A || n <= 0 || trabaSalir(G, id)) continue; const R = alcance(G, id), van = [A.k, ...Object.keys(R).filter((k) => !G.T[k].a)], chico = cuantas(A.E) < 5, P = A.plan && G.T[A.plan.a].d === t ? A.plan : null;
     // cuánto falta desde cada lugar hasta la punta de lanza
     const d = {}; if (P) { d[P.a] = 0; const Q = [P.a]; while (Q.length) { const k = Q.shift(); for (const [x, mar] of VEC[k]) if (G.T[x].d === t && d[x] == null && (!mar || cruza(G, x, A.E, t))) { d[x] = d[k] + 1; Q.push(x); } } }
-    const vale = (k) => 1.3 * pasaP(k, id) + (P && d[k] != null ? 7 / (1 + d[k]) : 0) + (chico ? 1.7 * Math.min(cupo(G, k), 8 - cuantas(A.E)) : 0) - 0.3 * (R[k] ?? 0) + (k === A.k ? 0.5 : 0); const b = van.sort((x, y) => vale(y) - vale(x))[0];
+    const vale = (k) => 1.3 * pasaP(k, id) + (P && d[k] != null ? 7 / (1 + d[k]) : 0) + (chico ? 1.7 * Math.min(cupo(G, k), PLAZAS - cuantas(A.E)) : 0) - 0.3 * (R[k] ?? 0) + (k === A.k ? 0.5 : 0); const b = van.sort((x, y) => vale(y) - vale(x))[0];
     if (pasaP(b, id)) cubre.add(b); if (b !== A.k) { _deja(G, t, id); if (marchar(G, id, b, t)) n--; }
   }
   if (X.junta) return; const C = _caja(G, t), E1 = ejercitos(G, t), W = { ...W0, flo: 0 };

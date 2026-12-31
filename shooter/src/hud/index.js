@@ -17,6 +17,7 @@ import { HUDGENERALES } from './generales.js';
 import { HUDESC } from './escuadron.js';
 import { HUDCAMP } from './campana.js';
 import { HUDARM } from './armeria.js';
+import { ponPlazas } from '../battle/ejercito.js';
 import { HUDMUNDO } from './mundo.js';
 import { HUDMENU } from './menu.js';
 import { HUDPANT } from './pantallas.js';
@@ -165,10 +166,14 @@ export class HudSystem {
     if (s !== 'play') { inp._onBlur(); if (document.pointerLockElement) { this._noPause = true; document.exitPointerLock(); } }
     this.war.freeCam = false;
     if (s === 'menu') { this.war.paused = false; if (!this.war.running) this._attract(); this._menuSync(); }
+    this._ponLimite(s);
     if (s === 'camp') this._campVe(); if (s === 'mun') this._muVe();
     if (s === 'pause') { this.$('quit').textContent = this.enCamp || this.enMundo ? 'Dejar la batalla (no cuenta)' : 'Salir al menú'; this.$('suic').hidden = this._vuelve() === 'deploy'; this.$('pause').querySelector('.hueco').append(this._aj); this._ajuste('c'); }
     if (s === 'deploy') this._deploySync();
   }
+
+  /** Cada modo tiene su límite de unidades por ejército. */
+  _ponLimite(s) { if (s === 'menu') ponPlazas(this.modo === 'mundo' ? this.G?.plazas ?? this.plazas : this.ej.max); else if (s === 'mun') ponPlazas(this.G?.plazas); else if (s === 'camp') ponPlazas(this.C?.plazas); }
 
   _begin() {
     const S = this.sel; this.enCamp = this.enMundo = false;

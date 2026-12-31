@@ -252,7 +252,7 @@ export class Vehicle {
       this.yawRate = damp(this.yawRate, clamp(dy * 3.2, -1.9, 1.9), 6, dt);
       this.yaw += this.yawRate * dt;
       this.pitch = damp(this.pitch, clamp(c.aimPitch, -0.9, 0.7), 5, dt);
-      this.roll = damp(this.roll, clamp(-this.yawRate * 0.42 - c.side * 0.3, -0.75, 0.75), 4, dt);
+      this.roll = damp(this.roll, clamp(this.yawRate * 0.42 - c.side * 0.3, -0.75, 0.75), 4, dt);
       _f.set(-Math.sin(this.yaw) * Math.cos(this.pitch * 0.7), Math.sin(this.pitch * 0.7), -Math.cos(this.yaw) * Math.cos(this.pitch * 0.7));
       _r.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
       const km = this.war.genMarcha(this) * this.renguea; _u.set(0, 0, 0).addScaledVector(_f, c.fwd * D.speed * km * (c.fwd < 0 ? 0.45 : 1)).addScaledVector(_r, c.side * D.speed * km * 0.5);

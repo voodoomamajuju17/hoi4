@@ -1,4 +1,5 @@
 import { ESPECIALES } from '../especiales/index.js';
+import { duenaDe } from '../facciones/capitales.js';
 import * as THREE from 'three';
 import { SoldierFactory } from './soldiers.js';
 import { VehicleFactory, Vehicle } from './vehicles.js';
@@ -128,7 +129,7 @@ export class WarSystem {
 
   start({ map, team = 'EFE', rival = team === 'ASC' ? 'EFE' : 'ASC', skill = 'veterano', size = 12, spectate = false, cond = null } = {}) {
     this.stop(); const K = (this.cond = cond);                     // condiciones de la campaña, si hay
-    const id = map ?? this.world.map.id, cap = id.startsWith('cap_') ? id.slice(4) : null, dos = enfrentar(team, rival, id !== 'fortaleza' && !cap && !!cond?.vuelta); if (cap && dos[1] !== cap) enfrentar(team, rival, true);   // la capital la defiende su dueña
+    const id = map ?? this.world.map.id, cap = id.startsWith('cap_') ? duenaDe(id.slice(4)) : null, dos = enfrentar(team, rival, id !== 'fortaleza' && !cap && !!cond?.vuelta); if (cap && dos[1] !== cap) enfrentar(team, rival, true);   // la capital la defiende su dueña
     if (id === 'fortaleza' && dos[1] !== (K?.fort ?? (dos.includes('ASC') ? 'ASC' : rival))) enfrentar(team, rival, true);   // la dueña de la fortaleza defiende: sale del este
     const plan = this._ejerPlan(K, id); this.world.load(id, plan, K?.cielo ?? null); const J = this.ejer;
     const M = this.world.map;
@@ -140,6 +141,7 @@ export class WarSystem {
     this.time = 0; this.over = null; this.endT = 0;
     const tope = Math.round((MAX_TICKETS * Math.max(1, size / 12) ** 0.7) / 10) * 10;                  // más gente a la vez, más refuerzos: que la batalla dure parecido
     this.tickets = { ...porBando((t) => J?.[t].tickets ?? tope), ...K?.tickets };
+    this._apura = J ? Math.max(1, Math.max(...dos.map((t) => J[t].tickets)) / 360) : 1;                  // con ejércitos grandes los puntos desgastan más: que la batalla no dure el triple
     this.held = porBando(0); this.bleed = porBando(0); this.sis = porBando((t) => sistemaDe(t, this));
     for (const t of dos) { const b = FACCIONES[t].brillo; this.brilla(t, b.soldado, b.vehiculo, b.armas); }
     const me = this.me;
@@ -395,7 +397,7 @@ export class WarSystem {
     if (!this.over && !this.sab && !this.cap && this.time > (this.cond?.gracia ?? 20)) {
       const diff = e - a, lose = diff > 0 ? E : diff < 0 ? O : null;
       if (lose) {
-        this.bleed[lose] += (dt * Math.abs(diff)) / 9;
+        this.bleed[lose] += (dt * Math.abs(diff) * this._apura) / 9;
         if (this.bleed[lose] >= 1) { this.bleed[lose]--; this.tickets[lose] = Math.max(0, this.tickets[lose] - 1); }
       }
     }

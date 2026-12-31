@@ -5,7 +5,7 @@ import { ANA, DATO, FACS, alcanza, cruza, cupo, paga, suyos, tiene, valor, vecin
 /**
  * EJÉRCITOS Y GUARNICIONES — solo las reglas. En cada territorio puede haber dos cosas:
  *   la guarnición (T.E, con sus búnkeres y antiaéreos): cuida ese lugar y no sale nunca. Entra lo que deje la base (T.f, de 1 a 3).
- *   un ejército (T.a, guardado en G.A): hasta 8 unidades que van juntas. Es lo único que se mueve y lo único que ataca.
+ *   un ejército (T.a, guardado en G.A): hasta PLAZAS unidades (de 8 a 20, según el límite de la guerra) que van juntas. Es lo único que se mueve y lo único que ataca.
  * G.A[id] = { t, k, E, num, p: pasos que le quedan este turno, r: lo reclutado este turno, nu: los que todavía no pueden marchar }.
  * El que defiende pelea con las dos cosas juntas. Si pierde, la guarnición cae y el ejército se repliega.
  */

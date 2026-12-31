@@ -1,5 +1,6 @@
-import { UNIDADES, OBRAS, TODO, PLAZAS, ARMADAS, COSTA, CON_NAVE, copia, cabe, cuantas, chance, bajas, enPalabras, refuerzos } from '../battle/ejercito.js';
+import { UNIDADES, OBRAS, TODO, PLAZAS, MIN_PLAZAS, MAX_PLAZAS, ARMADAS, COSTA, CON_NAVE, copia, cabe, cuantas, chance, bajas, enPalabras, refuerzos, ponPlazas, recorta, escala } from '../battle/ejercito.js';
 import { FACCIONES, other } from '../facciones/index.js';
+import { duenaDe } from '../facciones/capitales.js';
 import { ESPECIAL, GENERALES, ORDEN, efecto, enSuma, generalesDe } from '../facciones/generales.js';
 import { guarda } from './campana.js';
 import { retratoGen } from './generales.js';
@@ -22,6 +23,11 @@ export const tiraDe = (E) => { const L = Object.keys(TODO).filter((k) => E?.[k])
 /** Botones − n +. `d` son los datos que vuelven en el clic. */
 export const nombreU = (u, t) => (u === 'uni' && FACCIONES[t]?.bestia?.n) || TODO[u].n;
 export const pasos = (d, n, menos, mas) => `<span class="pa" ${Object.entries(d).map(([k, v]) => `data-${k}="${v}"`).join(' ')}><button data-s="-1" ${menos ? '' : 'disabled'} aria-label="Menos">−</button><b>${n}</b><button data-s="1" ${mas ? '' : 'disabled'} aria-label="Más">+</button></span>`;
+/** El deslizador del límite de unidades por ejército, y qué hacer cuando se suelta. */
+export const limiteDe = (n, nota = '') => `<div class="sl lim"><h3>Unidades por ejército</h3><input type="range" min="${MIN_PLAZAS}" max="${MAX_PLAZAS}" step="1" value="${n}" style="--k:${(n - MIN_PLAZAS) / (MAX_PLAZAS - MIN_PLAZAS)}" data-plazas aria-label="Unidades por ejército"><span class="num">${n}</span>${nota ? `<small>${nota}</small>` : ''}</div>`;
+export function oyeLimite(caja, fn) {
+  const i = caja.querySelector('[data-plazas]'); if (!i) return; i.oninput = () => { i.nextElementSibling.textContent = i.value; i.style.setProperty('--k', (i.value - i.min) / (i.max - i.min)); }; i.onchange = (e) => { e.stopPropagation(); fn(+i.value); };
+}
 /** Qué tan pareja viene una batalla, en palabras. */
 export const pronostico = (p) => (p > 0.8 ? 'muy a favor' : p > 0.6 ? 'a favor' : p >= 0.4 ? 'parejo' : p >= 0.2 ? 'en contra' : 'muy en contra');
 
@@ -29,12 +35,12 @@ export const pronostico = (p) => (p > 0.8 ? 'muy a favor' : p > 0.6 ? 'a favor' 
 const EN_CIUDAD = { art: '4 andanadas', bun: '20 refuerzos' };
 export const HUDEJER = {
   _ejerInicio() {
-    const g = guarda.lee('ej'), v = g && POST[g.post] && g.A && g.B; this.ej = v ? { on: !!g.on, bes: g.bes !== false, post: g.post, A: copia(g.A), B: copia(g.B), gA: g.gA, gB: g.gB } : { on: true, bes: true, post: ARMADAS[0][1], A: copia(ARMADAS[0][2]), B: copia(ARMADAS[0][3]) };
+    const g = guarda.lee('ej'), v = g && POST[g.post] && g.A && g.B; this.ej = v ? { on: !!g.on, max: ponPlazas(g.max), bes: g.bes !== false, post: g.post, A: copia(g.A), B: copia(g.B), gA: g.gA, gB: g.gB } : { on: true, max: MIN_PLAZAS, bes: true, post: ARMADAS[0][1], A: copia(ARMADAS[0][2]), B: copia(ARMADAS[0][3]) };
   },
   _ejerEventos() {
     this.$('bEjer').onclick = (e) => {
       const b = e.target.closest('button'), J = this.ej; if (!b) return; const D = b.dataset;
-      if (D.lim) J.on = D.lim === '1'; else if (D.bes) J.bes = D.bes === '1'; else if (D.post) { J.post = D.post; } else if (D.arm) { const [, post, A, B] = ARMADAS[+D.arm]; Object.assign(J, { post, A: copia(A), B: copia(B) }); }
+      if (D.lim) J.on = D.lim === '1'; else if (D.bes) J.bes = D.bes === '1'; else if (D.post) { J.post = D.post; } else if (D.arm) { const [, post, A, B] = ARMADAS[+D.arm]; Object.assign(J, { post, A: escala(A), B: escala(B) }); }
       else if (D.s) { const p = b.closest('.pa').dataset, E = J[p.l]; E[p.k] += +D.s; } else return;
       this._ejerVe(); this._resumen();
     };
@@ -43,9 +49,9 @@ export const HUDEJER = {
   /** El general elegido para cada lado en la batalla suelta: { id, n, ras }, o null. Van a nivel 3, sin rasgos. Los pueblos libres llevan a su caudillo. */
   _ejerGen(l, t) { const v = this.ej['g' + l]; if (FACCIONES[t].libre || v === '-') return null; return { id: GENERALES[v]?.f === t ? v : generalesDe(t)[0], n: 3, ras: [] }; },
   /** Qué hace el jugador: en una capital lo dice la dueña de la ciudad. */
-  _post() { const M = this.sel.map; return M.startsWith('cap_') ? (M.slice(4) === this.sel.team ? 'defender' : 'atacar') : this.ej.post; },
+  _post() { const M = this.sel.map; return M.startsWith('cap_') ? (duenaDe(M.slice(4)) === this.sel.team ? 'defender' : 'atacar') : this.ej.post; },
   _ejerVe() {
-    const J = this.ej, S = this.sel, M = S.map, post = this._post(), toma = M.startsWith('cap_'), box = this.$('bEjer'), camp = this.modo !== 'suelta', fort = M === 'fortaleza'; box.hidden = camp || fort; if (box.hidden) return;
+    const J = this.ej, S = this.sel, M = S.map, post = this._post(), toma = M.startsWith('cap_'), box = this.$('bEjer'), camp = this.modo !== 'suelta', fort = M === 'fortaleza'; box.hidden = camp || fort; if (box.hidden) return; J.max = ponPlazas(J.max);
     if (!COSTA.has(M)) J.A.flo = J.B.flo = 0; for (const l of ['A', 'B']) if (!cuantas(J[l])) J[l].inf = 1; 
     const d = post === 'defender' ? 'A' : post === 'atacar' ? 'B' : null, yo = FACCIONES[S.team], el = FACCIONES[S.rival] ?? FACCIONES[S.team === 'ASC' ? 'EFE' : 'ASC'], conB = [yo, el].filter((F) => F.bestia), tapa = { A: !yo.bestia, B: !el.bestia };
     // los pueblos libres no tienen unidad única
@@ -54,15 +60,15 @@ export const HUDEJER = {
     if (!J.on) h += `<p>Los vehículos vuelven siempre y los dos bandos tienen lo mismo.</p>${conB.length ? `<div class="op"><h3>Unidades únicas</h3><div class="seg"><button data-bes="1" aria-pressed="${J.bes !== false}">Con bestias</button><button data-bes="0" aria-pressed="${J.bes === false}">Sin bestias</button></div></div>${J.bes !== false ? `<p class="nota">${conB.length > 1 ? 'Entra una por bando' : 'Entra'}, con la batalla empezada.</p><dl class="bes">${conB.map((F) => `<dt style="color:${F.claro}">${F.bestia.n}</dt><dd>${F.bestia.uni}.</dd>`).join('')}</dl>` : ''}` : ''}`;
     else {
       const igual = (a, b) => Object.keys(TODO).every((k) => (a[k] ?? 0) === (b[k] ?? 0)), gA = this._ejerGen('A', S.team), gB = this._ejerGen('B', this._ejerRival()), con = (E, g) => (g ? { ...E, gen: g } : E), p = chance(con(J.A, gA), con(J.B, gB), M, d);
-      h += `<p>Cada bando pelea con lo que lleva: lo que se rompe no vuelve.</p><div class="op"><h3>Armados</h3><div class="fi">${ARMADAS.map(([n, po, A, B], i) => (toma && po !== post) || ((B.flo || A.flo) && !COSTA.has(M)) || (A.uni && tapa.A) || (B.uni && tapa.B) ? '' : `<button data-arm="${i}" aria-pressed="${post === po && igual(J.A, A) && igual(J.B, B)}">${n}</button>`).join('')}</div></div>
-        <div class="op"${toma ? ' hidden' : ''}><h3>Vos</h3><div class="seg">${Object.entries(POST).map(([k, n]) => `<button data-post="${k}" aria-pressed="${J.post === k}">${n}</button>`).join('')}</div></div>
-        <div class="pla"><div class="ca"><span>${COSTA.has(M) ? 'Hasta 8 unidades' : 'Hasta 8 unidades, sin salida al mar'}</span><b style="color:${yo.claro}">Vos<small>${cuantas(J.A)} de ${PLAZAS}</small></b><b style="color:${el.claro}">Ellos<small>${cuantas(J.B)} de ${PLAZAS}</small></b></div>`;
+      h += `<p>Cada bando pelea con lo que lleva: lo que se rompe no vuelve.</p><div class="op"><h3>Armados</h3><div class="fi">${ARMADAS.map(([n, po, A, B], i) => (toma && po !== post) || ((B.flo || A.flo) && !COSTA.has(M)) || (A.uni && tapa.A) || (B.uni && tapa.B) ? '' : `<button data-arm="${i}" aria-pressed="${post === po && igual(J.A, escala(A)) && igual(J.B, escala(B))}">${n}</button>`).join('')}</div></div>
+        ${limiteDe(J.max, J.max > 12 ? 'Más tropa, batallas más largas.' : '')}<div class="op"${toma ? ' hidden' : ''}><h3>Vos</h3><div class="seg">${Object.entries(POST).map(([k, n]) => `<button data-post="${k}" aria-pressed="${J.post === k}">${n}</button>`).join('')}</div></div>
+        <div class="pla"><div class="ca"><span>Hasta ${PLAZAS} unidades${COSTA.has(M) ? '' : ', sin salida al mar'}</span><b style="color:${yo.claro}">Vos<small>${cuantas(J.A)} de ${PLAZAS}</small></b><b style="color:${el.claro}">Ellos<small>${cuantas(J.B)} de ${PLAZAS}</small></b></div>`;
       const jefe = (l, t, g) => (FACCIONES[t].libre ? '' : `<div class="jf">${g ? retratoGen(g.id) : '<u class="rgen na"></u>'}<div><label><span>${l === 'A' ? 'Tu general' : 'El de ellos'}</span><select data-gen="${l}"><option value="-">Sin general</option>${generalesDe(t).map((id) => `<option value="${id}"${g?.id === id ? ' selected' : ''}>${esc(GENERALES[id].n)}</option>`).join('')}</select></label>${g ? `<p><b>${esc(GENERALES[g.id].on)}.</b> ${ORDEN[GENERALES[g.id].o].d}.</p><p>${ESPECIAL[GENERALES[g.id].es].n}: ${enSuma(efecto(g, J[l], M, d === l)) || 'acá no suma nada'}.</p>` : ''}</div></div>`), jefes = jefe('A', S.team, gA) + jefe('B', this._ejerRival(), gB);
       const fila = (k, solo) => `<div class="fu"><span class="q">${silueta(k)}<b>${TODO[k].n}</b><small>${k === 'avi' && !CON_NAVE.has(M) ? '20 refuerzos y un avión, con otro de repuesto' : k === 'uni' ? `Entra con la batalla empezada. ${yo.bestia ? `Vos: ${yo.bestia.n}. ` : ''}${el.bestia ? `Ellos: ${el.bestia.n}` : ''}` : toma && EN_CIUDAD[k] ? EN_CIUDAD[k] : TODO[k].d}</small></span>${['A', 'B'].map((l) => (solo && solo !== l) || (k === 'uni' && tapa[l]) ? '<span></span>' : pasos({ l, k }, J[l][k], J[l][k] > 0 && (OBRAS[k] || cuantas(J[l]) > 1), cabe(J[l], k, M))).join('')}</div>`;
       h += Object.keys(UNIDADES).filter((k) => (k !== 'flo' || COSTA.has(M)) && (k !== 'uni' || conB.length)).map((k) => fila(k)).join('') + (d ? Object.keys(OBRAS).filter((k) => !toma || k !== 'aa').map((k) => fila(k, d)).join('') : '');
       h += `</div>${jefes ? `<div class="op jfs"><h3>Generales</h3>${jefes}</div>` : ''}<p class="nota">${this._ejerRef(d).join(' refuerzos contra ')}. Si peleás como uno más, viene ${pronostico(p)}: ${Math.round(p * 100)} % de ganar.</p>`;
     }
-    box.innerHTML = h;
+    box.innerHTML = h; oyeLimite(box, (n) => { J.max = ponPlazas(n); J.A = recorta(J.A); J.B = recorta(J.B); this._ejerVe(); this._resumen(); });
   },
   /** Los refuerzos de cada lado, con lo que suma su general. `d`: el lado que defiende. */
   _ejerRef(d) { const S = this.sel; return [['A', S.team], ['B', this._ejerRival()]].map(([l, t]) => { const g = this._ejerGen(l, t); return refuerzos(this.ej[l], d === l) + (g ? efecto(g, this.ej[l], S.map, d === l).ref : 0); }); },

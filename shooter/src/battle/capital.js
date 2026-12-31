@@ -74,7 +74,7 @@ export const TOMA = {
     if (S.etapa > 2) return this._capAbreFinal();
     this._capAvisa('etapa', { n, cayo: S.D.etapas[n], sigue: S.D.etapas[S.etapa] }); this.sound('bocina', null); if (animado(this)) this._capAlarma();
   },
-  _capAlarma() { this.audio.play?.('sirena', null, { level: 0.42, bus: 'ui', send: 0.6, de: this.cap.F }); },
+  _capAlarma() { this.audio.play?.('sirena', null, { level: 0.42, bus: 'ui', send: 0.6, de: this.cap.Q }); },
 
   _capAbreFinal() {
     const S = this.cap, T = S.D.final; S.fase = 'final'; S.def.act = false; S.final = { tipo: T.tipo, hechos: 0, v: T.base ?? 0, n: 0, t: T.cada ?? 0, dicho: 0 };
@@ -106,7 +106,7 @@ export const TOMA = {
     if (o.k < 1) return true;
     const mio = s.team === S.A; o.quien = null; o.vivo = 0; o.due = s.team; this.flagById[o.id].owner = s.team; s.score += 350; if (s.isPlayer) { this.note(mio ? T.hecho : 'Sitio recuperado', '+350'); s.caps = (s.caps ?? 0) + 1; }
     if (T.tipo === 'llaves') { o.hecho = true; S.final.hechos++; if (S.F === 'HSN' && this.world.monumento) for (const i of o.barcos ?? []) (this.world.monumento.suelto ??= {})[i] = this.time; } else { o.k = 0; S.final.hechos = S.sitios.filter((q) => q.due === S.A).length; }
-    this.audio.play?.('tonos', _v.set(o.x, o.y + 1, o.z), { level: 1, sube: mio, maxDist: 120, priority: 0.8 }); if (!this._silent && T.tipo === 'llaves') { this.audio.play?.('casa', null, { level: 0.6, que: 'mania', de: S.F, bus: 'ui', send: 0.6 }); }
+    this.audio.play?.('tonos', _v.set(o.x, o.y + 1, o.z), { level: 1, sube: mio, maxDist: 120, priority: 0.8 }); if (!this._silent && T.tipo === 'llaves') { this.audio.play?.('casa', null, { level: 0.6, que: 'mania', de: S.Q, bus: 'ui', send: 0.6 }); }
     for (const q of this.squads) q.until = Math.min(q.until, this.time + this.rnd());
     this._capAvisa('hecho', { sitio: o, quien: s, n: S.final.hechos, de: S.sitios.length });
     if (T.tipo === 'llaves' && S.final.hechos >= S.sitios.length) this._capGana(S.A, 'final');
@@ -157,7 +157,7 @@ export const TOMA = {
     } else if (T.t === 'gente') {
       let n = 0; for (const s of this.soldiers) if (!s.alive && s.team === S.Q && !s.caido && s.respawnT > 1.5) { s.respawnT = 0.6 + this.rnd() * 1.6; n++; } refuerza(this, S.Q, Math.max(2, Math.round(S.T0[S.Q] * T.suma))); D.act = true; D.hasta = this.time + 5;
     } else { D.act = true; D.hasta = this.time + T.dura; D.t2 = 0; }
-    D.dicho = true; D.avisado = false; D.prox = this.time + T.cada * (0.9 + this.rnd() * 0.25) + (T.dura ?? 0); if (!this._silent) this.audio.play?.('casa', null, { level: 0.75, que: 'mania', de: S.F, bus: 'ui', send: 0.6 }); this._capAvisa('defensa', { x: S.rayo?.x, z: S.rayo?.z });
+    D.dicho = true; D.avisado = false; D.prox = this.time + T.cada * (0.9 + this.rnd() * 0.25) + (T.dura ?? 0); if (!this._silent) this.audio.play?.('casa', null, { level: 0.75, que: 'mania', de: S.Q, bus: 'ui', send: 0.6 }); this._capAvisa('defensa', { x: S.rayo?.x, z: S.rayo?.z });
   },
   /** El Rayo de Inti: primero brilla donde va a caer; después barre una calle. */
   _capRayo(dt) {

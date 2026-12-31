@@ -29,6 +29,13 @@ export const CAPITAL = {
     defensa: { t: 'gente', n: 'Contrato de urgencia', d: 'La ciudad paga y llegan contratistas: sus caídos vuelven en el acto y suman refuerzos.', cada: 74, suma: 0.05 },
     gana: 'Cincuenta y uno por ciento. La Gran Manhattan cambió de dueño sin que cerrara la rueda.', aguanta: 'La oferta fue rechazada. La campana de cierre la toca la Unión.',
   },
+  /** Segunda ciudad de la Unión: no es capital, solo se pelea en el modo carrera. */
+  LAX: {
+    de: 'FCU', vuelve: .55, k: 1.05, n: 'Los Ángeles', g: 'f', lema: 'El show continúa', etapas: ['El Viaducto y la Estación Unión', 'El Bulevar y Pershing Square', 'Grand Park'],
+    final: { tipo: 'medidor', T: 4, ritmo: 0.4, meta: 100, unidad: '%', que: 'de la señal', mira: [112, 44, 0], sitios: [{ id: 'k1', n: 'Antena norte', x: 86, z: -28 }, { id: 'k2', n: 'Antena sur', x: 86, z: 28 }, { id: 'k3', n: 'Antena de Spring', x: 137, z: -32 }, { id: 'k4', n: 'Antena de Main', x: 137, z: 32 }], verbo: 'Girar la antena', haciendo: 'Girando la antena', hecho: 'Antena tomada', vuelve: 'Devolver la antena a la Unión', pide: 'Tomá las antenas y mantenelas hasta que la señal llegue al 100 %', cuida: 'Recuperá las antenas antes de que la señal llegue al 100 %' },
+    defensa: { t: 'gente', n: 'Contratan extras', d: 'La Unión paga doble por día y se llena de voluntarios: sus caídos vuelven en el acto y suman refuerzos.', cada: 74, suma: 0.05 },
+    gana: 'Toda la costa vio lo mismo a la misma hora: Rosario Valenzuela en la escalera del Ayuntamiento, y la Unión yéndose por la autopista.', aguanta: 'La transmisión se cortó. En su lugar pasaron un aviso de dentífrico.',
+  },
   HSN: {
     vuelve: .53, k: .95, n: 'Singapur', g: 'f', lema: 'El mar cobra sus deudas', etapas: ['Barrio Chino y Clarke Quay', 'El río', 'La Cámara de Compensación'],
     final: { tipo: 'llaves', T: 5.5, mira: [114, 30, 0], sitios: [{ id: 'k1', n: 'Amarra noroeste', x: 97, z: -16 }, { id: 'k2', n: 'Amarra suroeste', x: 97, z: 16 }, { id: 'k3', n: 'Amarra noreste', x: 131, z: -16 }, { id: 'k4', n: 'Amarra sureste', x: 131, z: 16 }], verbo: 'Cortar la amarra', haciendo: 'Cortando la amarra', hecho: 'Amarra cortada', pide: 'Cortá las cuatro amarras de la flota', cuida: 'Que no corten las amarras' },
@@ -72,5 +79,7 @@ export const CAPITAL = {
     gana: 'Doce campanadas y silencio. El Rey firma con la pluma del abuelo.', aguanta: 'El reloj no se paró. Té a las cinco.',
   },
 };
+/** De qué facción es una ciudad: casi siempre la clave es la misma, salvo las que no son capital (`de`). */
+export const duenaDe = (c) => CAPITAL[c]?.de ?? c;
 /** "de Buenos Aires", "de Lagos". */
 export const deCap = (f) => 'de ' + CAPITAL[f].n;

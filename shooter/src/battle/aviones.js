@@ -67,8 +67,8 @@ export class Avion extends Vehicle {
     this.gas = clamp(this.gas + c.fwd * dt * 0.75, 0.15, 1);
     const quiere = lerp(D.min, D.speed, this.gas) * this.renguea - Math.sin(this.pitch) * 13 + (lanza ? 14 : 0);
     this.speed += clamp(quiere - this.speed, -16 * dt, (lanza ? 34 : 15) * dt);
-    // alabeo primero, giro después: dobla lo que está inclinado
-    const dy = angDiff(ay, this.yaw), rq = clamp(-dy * 2.1, -1.22, 1.22) - (this.vuelta || lanza ? 0 : c.side * 0.75);
+    // alabeo primero, giro después: dobla lo que está inclinado, y para el lado de la curva (yaw y roll crecen los dos hacia la izquierda)
+    const dy = angDiff(ay, this.yaw), rq = clamp(dy * 2.1, -1.15, 1.15) - (this.vuelta || lanza ? 0 : c.side * 0.75);
     this.roll = damp(this.roll, clamp(rq, -1.35, 1.35), 3.4, dt);
     const tope = D.dobla * (0.25 + 0.75 * clamp01(Math.abs(this.roll) / 1.0));
     this.yawRate = damp(this.yawRate, clamp(dy * 2.2, -tope, tope) - c.side * 0.35 * (lanza ? 0 : 1), 5, dt); this.yaw += this.yawRate * dt;
@@ -162,7 +162,7 @@ export class Avion extends Vehicle {
     if (A.paso === 'entra') {
       const e = 105, s = A.lado * 58, px = R.x + R.dx * (T + e) - R.dz * s, pz = R.z + R.dz * (T + e) + R.dx * s, dx = px - P.x, dz = pz - P.z, q = Math.hypot(dx, dz); ritmo(q > 150 ? 58 : 44);
       if (q < 40 || (d > 80 && d < 240 && Math.abs(lat) < d * 0.6 && Math.abs(angDiff(rumbo, this.yaw)) < 1.2)) { A.paso = 'final'; A.via = this._curva(R.x + R.dx * (T + 46), R.z + R.dz * (T + 46), alto + 46 * 0.19, rumbo); A.s = 0; }
-      const dy = angDiff(Math.atan2(-dx, -dz), this.yaw), tope = D.dobla * 1.15; this.roll = damp(this.roll, clamp(-dy * 1.8, -1.05, 1.05), 4, dt); this.yawRate = damp(this.yawRate, clamp(dy * 2.4, -tope, tope), 6, dt); this.yaw += this.yawRate * dt;
+      const dy = angDiff(Math.atan2(-dx, -dz), this.yaw), tope = D.dobla * 1.15; this.roll = damp(this.roll, clamp(dy * 1.8, -1.05, 1.05), 4, dt); this.yawRate = damp(this.yawRate, clamp(dy * 2.4, -tope, tope), 6, dt); this.yaw += this.yawRate * dt;
       let m = -99; for (const t of [0, 0.7, 1.5, 2.4]) m = Math.max(m, this._suelo(P.x + this.vel.x * t, P.z + this.vel.z * t));
       this.pitch = damp(this.pitch, clamp((Math.max(R.y + 32, m + 20) - P.y) * 0.035, -0.42, 0.55), 4, dt); this.vel.copy(this.forward(_a)).multiplyScalar(this.speed);
       const h = this.war.phys.raycast(P, _b.copy(this.vel).normalize(), this.speed * 0.5 + D.hz, this.war.phys.MASK.WORLD); if (h.hit) P.y += 22 * dt;
@@ -176,7 +176,7 @@ P.y = damp(P.y, lerp(V.h[k - 1], V.h[k], t), 9, dt); yaw = lerp(p[2], q[2], t); 
       } else {
         ritmo(TOQUE); P.x += R.dz * lat - Math.sin(rumbo) * this.speed * dt; P.z += -R.dx * lat - Math.cos(rumbo) * this.speed * dt; P.y = damp(P.y, alto + Math.max(0, d) * 0.19, 7, dt);
       }
-      const giro = angDiff(yaw, this.yaw); this.yaw += giro * Math.min(1, 9 * dt); this.yawRate = damp(this.yawRate, giro * 9, 5, dt); this.roll = damp(this.roll, clamp(-this.yawRate * 0.95, -1.1, 1.1), 5, dt);
+      const giro = angDiff(yaw, this.yaw); this.yaw += giro * Math.min(1, 9 * dt); this.yawRate = damp(this.yawRate, giro * 9, 5, dt); this.roll = damp(this.roll, clamp(this.yawRate * 0.95, -1.1, 1.1), 5, dt);
       this.pitch = damp(this.pitch, A.paso === 'toca' && d < 16 ? 0.07 : clamp(Math.atan2(P.y - y0, this.speed * dt), -0.4, 0.4), 5, dt); this.forward(_a); this.vel.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).multiplyScalar(this.speed).setY((P.y - y0) / Math.max(dt, 1e-3));
     }
     this.quat.setFromEuler(_e.set(this.pitch, this.yaw, this.roll, 'YXZ')); this.alt = P.y - this._suelo(P.x, P.z); this.rpm = damp(this.rpm, 1, 2, dt); this._estela(dt, false); this._bomba();

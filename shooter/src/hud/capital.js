@@ -48,7 +48,7 @@ export const HUDCAPITAL = {
   _tomaAviso({ que, n, de, cayo, sigue, sitio, quien, v, punto }) {
     if (!this._live() || this.screen === 'cine') return; const W = this.war, S = W.cap, D = S.D, T = D.final, me = W.me, ataco = me.team === S.A, M = S.def.D, b = (t, s, c, seg) => { this.banner(t, s, c); if (seg) this._bT = seg; }, nota = (text) => this.note({ text });
     const ids = () => { const L = this._tomaAbiertos(); return L.join(' y '); };
-    if (que === 'empieza') b(ataco ? `A la toma ${deCap(S.F)}` : `En defensa ${deCap(S.F)}`, ataco ? `Primero, A y B. Sostené un punto ${CAP.asegura} segundos y queda asegurado.` : `Vienen por A y B. Lo que sostengan ${CAP.asegura} segundos no se recupera.`, S.F, 6);
+    if (que === 'empieza') b(ataco ? `A la toma ${deCap(S.F)}` : `En defensa ${deCap(S.F)}`, ataco ? `Primero, A y B. Sostené un punto ${CAP.asegura} segundos y queda asegurado.` : `Vienen por A y B. Lo que sostengan ${CAP.asegura} segundos no se recupera.`, S.Q, 6);
     else if (que === 'etapa') b(`Cayó: ${cayo}`, ataco ? `Ahora ${sigue}: ${ids()}. Llegaron refuerzos.` : `Retrocedan a ${ids()}: ${sigue}.`, S.A, 5.5);
     else if (que === 'seguro') b(`${punto.id} asegurado`, ataco ? `Falta ${ids()}` : `Queda ${ids()}`, S.A);
     else if (que === 'final') b(D.etapas[2], ataco ? T.pide : T.cuida, S.A, 6.5);
@@ -58,7 +58,7 @@ export const HUDCAPITAL = {
     else if (que === 'campana') { nota(`Campanada ${n} de ${de}`); if (n === de - 2) b('Faltan dos campanadas', ataco ? 'Aguantá la plaza' : 'Ahora o nunca', S.A); }
     else if (que === 'para') b('El reloj se frenó', ataco ? 'Hay que volver a tomar la plaza' : `Quedó en ${n} de ${T.n}`, S.Q); else if (que === 'sigue') b('El reloj vuelve a andar', ataco ? 'Aguantá frente al Palacio' : 'Recuperá la plaza', S.A);
     else if (que === 'aviso') nota(`Atención: ${min(M.n)}`);
-    else if (que === 'defensa') { if (this._tomaDicho !== S) { this._tomaDicho = S; b(M.n, `${M.d}${ataco ? ` Se termina cuando caiga E.` : ''}`, S.F, 6); } else nota(M.n); }
+    else if (que === 'defensa') { if (this._tomaDicho !== S) { this._tomaDicho = S; b(M.n, `${M.d}${ataco ? ` Se termina cuando caiga E.` : ''}`, S.Q, 6); } else nota(M.n); }
   },
   _tomaPista(f, owner) {
     const S = this.war.cap, L = this.war.flags.filter((q) => q.etapa === f.etapa), n = L.filter((q) => q.owner === S.A).length; if (f.etapa > 1) return owner === S.A ? 'Cayó la sede' : '';
