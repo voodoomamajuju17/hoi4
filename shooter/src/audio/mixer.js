@@ -25,9 +25,9 @@ import { biquad, gain, limiterCurve, shaper, clamp, osc } from './dsp.js';
 import { IR_SPECS, generateIR } from './ir.js';
 
 const BUS_DEFS = {
-  weapons:  { trim: 0.95, comp: { threshold: -7, knee: 8, ratio: 2.6, attack: 0.003, release: 0.16 } },
+  weapons:  { trim: 1.35, comp: { threshold: -7, knee: 8, ratio: 2.6, attack: 0.003, release: 0.16 } },
   foley:    { trim: 0.9, comp: { threshold: -14, knee: 10, ratio: 2.0, attack: 0.004, release: 0.2 } },
-  ambience: { trim: 0.5,  comp: { threshold: -24, knee: 12, ratio: 2.0, attack: 0.05, release: 0.5 } },
+  ambience: { trim: 0.42,  comp: { threshold: -24, knee: 12, ratio: 2.0, attack: 0.05, release: 0.5 } },
   voice:    { trim: 0.85, comp: { threshold: -18, knee: 8, ratio: 3.0, attack: 0.006, release: 0.22 } },
   ui:       { trim: 1.6,  comp: null },
 };
@@ -50,7 +50,7 @@ export class Mixer {
     // Headroom stage. It sits BEFORE the compressor/clipper on purpose: a
     // post-limiter volume control only scales an already-squashed signal, and
     // that is what destroys the difference between a footstep and a gunshot.
-    this.preGain = gain(actx, 0.22);
+    this.preGain = gain(actx, 0.42);
     this.masterComp = actx.createDynamicsCompressor();
     // Safety net only: a single gunshot should barely touch it, a firefight
     // plus a grenade should be held together by it.
@@ -120,7 +120,8 @@ export class Mixer {
 
     this.spaces = {};
     this.spaceNames = Object.keys(IR_SPECS);
-    this.reverbReturn = gain(actx, 0.9);
+    // Medido en batalla: a 0.9 el eco de todos los tiros lejanos juntos salía 15 dB por encima de los disparos secos y los tapaba.
+    this.reverbReturn = gain(actx, 0.27);
     this.reverbReturn.connect(this.worldSum);
     this._irReady = false;
 

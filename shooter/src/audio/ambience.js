@@ -15,6 +15,9 @@
 
 import { ad, biquad, clamp, gain, lerp, osc, series, struckResonator, sweep } from './dsp.js';
 
+/** Nivel del viento de fondo: se tiene que notar en los silencios y desaparecer en un tiroteo. */
+const VIENTO = 0.24;
+
 export class Ambience {
   constructor(actx, bank, mixer, field, rng) {
     this.actx = actx;
@@ -43,15 +46,11 @@ export class Ambience {
     this._outdoorGain = outdoorGain;
     this.nodes.push(outdoorLP, outdoorGain);
 
-    // A little of the bed goes through the reverb so interiors get a wash of
-    // outside noise rather than a dead room.
-    const sendTap = gain(actx, 0.22);
-    outdoorGain.connect(sendTap);
-    sendTap.connect(this.mixer.reverbSend);
-    this.nodes.push(sendTap);
+    // El fondo NO va a la reverberación: un ruido parejo se acumula en una cola de dos segundos y salía más fuerte que los
+    // disparos, sin que lo bajara el sidechain (iba antes de la perilla). Era una pared de ruido.
 
     /* ---- wind: two decorrelated brown-noise layers ---------------- */
-    this._windGain = gain(actx, 0.5);
+    this._windGain = gain(actx, VIENTO);
     this._windGain.connect(outdoorLP);
     this.nodes.push(this._windGain);
     for (let i = 0; i < 2; i++) {
@@ -163,7 +162,7 @@ export class Ambience {
     const t = this.actx.currentTime;
     this._outdoorLP.frequency.setTargetAtTime(lerp(20000, 620, this.enclosure), t, 0.6);
     this._outdoorGain.gain.setTargetAtTime(lerp(1, 0.45, this.enclosure), t, 0.6);
-    if (this._windGain) this._windGain.gain.setTargetAtTime(lerp(0.5, 0.12, this.enclosure), t, 0.8);
+    if (this._windGain) this._windGain.gain.setTargetAtTime(lerp(VIENTO, VIENTO * 0.24, this.enclosure), t, 0.8);
   }
 
   update(dt, api) {

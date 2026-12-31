@@ -82,7 +82,9 @@ export class HudSystem {
     this.ui.addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b && !b.disabled) this.ctx.get('audio').ui?.('hitmarker', 0.3); }, true);
   }
 
-  volume(x) { const A = this.ctx.get('audio'); this._vol = x; const m = A.mixer; if (m) { m.masterVolume = 0.95 * x; if (m.masterSum) m.masterSum.gain.value = x; this._volSet = m; } }
+  volume(x) { const A = this.ctx.get('audio'); this._vol = x; const m = A.mixer; if (m) { m.masterVolume = 0.95 * x; if (m.masterSum) m.masterSum.gain.value = x; this._volSet = m; this.ambiente(+store.get('amb', 0.5)); } }
+  /** Fondo de la batalla (viento, lluvia, ciudad): a la mitad queda como viene. */
+  ambiente(x) { this.ctx.get('audio').setBusVolume('ambience', x * 2); }
 
   _events() {
     const ev = this.ctx.events, W = this.war;

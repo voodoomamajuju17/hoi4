@@ -61,7 +61,8 @@ export const HUDMENU = {
         <div class="sl"><h3>Gráficos</h3><select id="oQ"><option value="min">Mínimos</option><option value="low">Bajos</option><option value="medium">Medios</option><option value="high">Altos</option><option value="ultra">Máximos</option></select></div><p class="nota" id="notaQ" hidden>Las sombras y los efectos nuevos se ven al recargar la página.</p>
         <div class="sl"><h3>Sensibilidad</h3><input type="range" id="rS" min="0.2" max="3" step="0.05" aria-label="Sensibilidad"><span class="num" id="vS"></span></div>
         <div class="sl"><h3>Campo de visión</h3><input type="range" id="rF" min="55" max="95" step="1" aria-label="Campo de visión"><span class="num" id="vF"></span></div>
-        <div class="sl"><h3>Volumen</h3><input type="range" id="rV" min="0" max="1" step="0.05" aria-label="Volumen"><span class="num" id="vV"></span></div></div>
+        <div class="sl"><h3>Volumen</h3><input type="range" id="rV" min="0" max="1" step="0.05" aria-label="Volumen"><span class="num" id="vV"></span></div>
+        <div class="sl"><h3>Ambiente</h3><input type="range" id="rAmb" min="0" max="1" step="0.05" aria-label="Volumen del ambiente"><span class="num" id="vAmb"></span></div></div>
       <div class="aj ctl" data-p="c" hidden>${CONTROLES.map(([t, L]) => `<div><h3>${t}</h3><dl>${L.map(([k, x]) => `<dt>${k.split(/ (?=[A-Z]$|[A-Z] )/).map((q) => `<kbd>${q}</kbd>`).join('')}</dt><dd>${x}</dd>`).join('')}</dl></div>`).join('')}</div></div>`;
   },
   _menuEventos() {
@@ -86,6 +87,7 @@ export const HUDMENU = {
     range('rS', 'vS', +store.get('sens', 1), (x) => x.toFixed(2).replace('.', ','), (x) => { cfg.sensitivity = 0.0022 * x; store.set('sens', x); });
     range('rF', 'vF', cfg.fov, (x) => x + '°', (x) => { cfg.fov = x; store.set('fov', x); });
     range('rV', 'vV', +store.get('vol', 0.8), (x) => Math.round(x * 100) + ' %', (x) => { this.volume(x); store.set('vol', x); });
+    range('rAmb', 'vAmb', +store.get('amb', 0.5), (x) => Math.round(x * 100) + ' %', (x) => { store.set('amb', x); this.ambiente(x); });
     const A = this._aj; A.querySelector('.pest').onclick = (e) => { const p = e.target.dataset.p; if (p) this._ajuste(p); };
     this._estilos();
   },
