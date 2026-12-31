@@ -13,7 +13,7 @@ export const YO = 'ZAN', RIVAL = 'FCU', JEFA = 'arte/cau_son.webp';
 
 export const MISIONES = {
   1: {
-    n: 'El primer jornal', lugar: 'Mexicali, Baja California', px: [-115.47, 32.62], mapa: 'desierto', cielo: 'manana', hora: '07:10', size: 10, el: 0.7, tk: [90, 70], skill: -1,
+    n: 'El primer jornal', lugar: 'Mexicali, Baja California', px: [-115.47, 32.62], mapa: 'desierto', cielo: 'manana', hora: '07:10', size: 10, el: 0.7, tk: [100, 70], skill: -1,
     nombres: { Pozos: 'Pozos de Mexicali', Caravasar: 'Parador de la Ruta 2', Oasis: 'Canal Todo Americano' }, casa: E, ej: [{ inf: 2, mot: 1 }, { inf: 2, mot: 1 }],
     entrada: { tipo: 'camion', de: [-206, 30], a: [-150, 26] }, guia: 'Sargento Alambre',
     charla: ['Si nunca tiraste, hoy aprendés', 'Los pozos primero. Quedate cerca y no te adelantes'],
@@ -33,7 +33,7 @@ export const MISIONES = {
     gana: ['No pasaron', 'Oscureció y las luces de la Unión dieron la vuelta. El trigo sigue en pie, casi todo.'], pierde: ['Pasaron', 'Las columnas de la Unión durmieron en la granja.'],
   },
   3: {
-    n: 'La batería de Punta Loma', lugar: 'Bahía de San Diego', px: [-117.24, 32.68], mapa: 'puerto', cielo: 'nublado', hora: '05:50', size: 16, el: 0.8, tk: [130, 130], skill: -0.5,
+    n: 'La batería de Punta Loma', lugar: 'Bahía de San Diego', px: [-117.24, 32.68], mapa: 'puerto', cielo: 'nublado', hora: '05:50', size: 16, el: 0.78, tk: [150, 130], skill: -0.5,
     nombres: { Terminal: 'Terminal B', Muelle: 'Muelle Broadway', Aduana: 'Aduana de San Diego', Combustible: 'Tanques de Coronado', Datacenter: 'Datacenter Pacífico' }, casa: E, ej: [{ inf: 4, mot: 1, tan: 1 }, { inf: 4, mot: 1, tan: 1, art: 2 }],
     entrada: { tipo: 'lancha', de: [-150, 200], a: [-74, 73.6] }, salida: { x: -74, z: 56, yaw: 0 }, guia: 'Sargento Alambre',
     charla: ['La cabeza abajo hasta que caiga la rampa', 'Los cañones están del otro lado de la terminal'],
@@ -43,8 +43,8 @@ export const MISIONES = {
     gana: ['La bahía, abierta', 'Esa tarde entraron once barcos con las luces prendidas.'], pierde: ['Los cañones siguen ahí', 'Hubo que volver nadando, los que sabían.'],
   },
   4: {
-    n: 'Salto nocturno', lugar: 'Paso del Cajón', px: [-117.45, 34.31], mapa: 'paso', cielo: 'noche', hora: '01:30', size: 14, el: 0.72, tk: [80, 150], skill: 0,
-    nombres: { 'Puente de hielo': 'Puente de la 138', 'Datacenter Glaciar': 'Relevo del Cajón', 'Mina vieja': 'Mina del Cajón', 'Refugio Las Torres': 'Parador Summit' }, casa: E, ej: [{ inf: 4 }, { inf: 4, mot: 1, tan: 1, aa: 2 }],
+    n: 'Salto nocturno', lugar: 'Paso del Cajón', px: [-117.45, 34.31], mapa: 'paso', cielo: 'noche', hora: '01:30', size: 14, el: 0.9, tk: [64, 150], skill: 0,
+    nombres: { 'Puente de hielo': 'Puente de la 138', 'Datacenter Glaciar': 'Relevo del Cajón', 'Mina vieja': 'Mina del Cajón', 'Refugio Las Torres': 'Parador Summit' }, casa: E, ej: [{ inf: 4 }, { inf: 5, mot: 1, aa: 2 }],
     entrada: { tipo: 'paracaidas', de: [-60, -40], a: [34, 40] }, salida: { x: 34, z: 40, yaw: -2.4 },
     quien: 'Despachador', charla: ['Luz roja. Todos de pie', 'Con la verde salen de a uno. Nadie frena en la rampa'],
     parte: 'Ahora mandás vos, sargento. Los antiaéreos del paso no dejan volar ni a los pájaros. Saltás de noche, atrás de ellos, con tu escuadrón y sin ningún blindado. Volalos, tomá el relevo y aguantá hasta que pase la columna.',
@@ -71,7 +71,7 @@ export const MISIONES = {
     gana: ['Ruta abierta', 'Los tanques cruzaron Long Beach con el agua por las orugas. Adelante ya se ven las torres.'], pierde: ['Nos frenaron en la orilla', 'La marea subió sobre los tanques que quedaron.'],
   },
   7: {
-    n: 'Luces de Hollywood', lugar: 'Hollywood, Los Ángeles', px: [-118.33, 34.1], mapa: 'cap_LAX', cielo: 'noche', hora: '23:15', size: 20, el: 0.85, tk: [230, 230], skill: 0.5, casa: E, arma: true, ej: [null, { inf: 6, mot: 1, tan: 2, art: 2, avi: 1 }],
+    n: 'Luces de Hollywood', lugar: 'Hollywood, Los Ángeles', px: [-118.33, 34.1], mapa: 'cap_LAX', cielo: 'noche', hora: '23:15', size: 20, el: 1, tk: [200, 240], skill: 0.5, casa: E, arma: true, ej: [null, { inf: 6, mot: 1, tan: 2, art: 2, avi: 1 }],
     entrada: { tipo: 'nave', de: [30, -270], a: [14, -98] }, salida: { x: 17, z: -98, yaw: 3.14 },
     quien: 'Piloto', charla: ['Ese es el cartel. Los dejo atrás', 'Apenas toque, salten: no me puedo quedar'],
     parte: 'Coronel, esta vez elegís vos parte de la fuerza. Bajás atrás del cartel, tomás el bulevar y volás los antiaéreos: sin eso, mañana no entra nadie. Harrington va a mandar todo lo que tenga prendido.',
@@ -80,7 +80,7 @@ export const MISIONES = {
     gana: ['Hollywood es de la frontera', 'Alguien subió al cerro y cambió dos letras del cartel.'], pierde: ['Se apagaron las luces', 'Harrington cortó la corriente y salimos a tientas.'],
   },
   8: {
-    n: 'La toma de Los Ángeles', lugar: 'Centro de Los Ángeles', px: [-118.24, 34.05], mapa: 'cap_LAX', cielo: 'mapa', hora: '15:55', size: 20, el: 0.9, skill: 0.5, casa: E, arma: true, toma: true, ej: [null, { inf: 7, mot: 2, tan: 3, art: 3, avi: 2, gen: 'harrington' }],
+    n: 'La toma de Los Ángeles', lugar: 'Centro de Los Ángeles', px: [-118.24, 34.05], mapa: 'cap_LAX', cielo: 'mapa', hora: '15:55', size: 20, el: 0.9, skill: 0.5, casa: E, arma: true, toma: true, ej: [null, { inf: 5, mot: 2, tan: 2, art: 2, avi: 1, gen: 'harrington' }],
     entrada: { tipo: 'columna', de: [-188, 1], a: [-136, 1] },
     quien: 'Conductor', charla: ['El viaducto está libre hasta la mitad', 'Mire atrás, comandante. Esa es toda la frontera'],
     parte: 'Comandante. El ejército es tuyo: vos lo armás, vos lo equipás y vos decidís. Cruzá el viaducto, tomá la ciudad cuadra por cuadra y poné nuestra señal en las cuatro antenas de Harrington. Yo te espero en el Ayuntamiento.',
@@ -98,12 +98,12 @@ export const MISIONES = {
     gana: ['Otra oportunidad', 'El camión volvió lleno. Rosario te hizo un lugar en la mesa.'], pierde: ['Hasta acá', 'Nadie preguntó por vos en el campamento.'],
   },
   B: {
-    n: 'El puente del Colorado', lugar: 'Delta del Colorado', px: [-114.75, 32.2], mapa: 'selva', cielo: 'nublado', hora: '09:05', size: 14, el: 0.72, tk: [85, 220], skill: -0.5, rev: true,
-    nombres: { 'Puente viejo': 'Puente de San Luis', Aldea: 'Campamento Cucapá', Pirámide: 'Represa Morelos' }, casa: N, ej: [{ inf: 3, mot: 1, bun: 2, base: 1 }, { inf: 4, mot: 2, tan: 1 }],
+    n: 'El puente del Colorado', lugar: 'Delta del Colorado', px: [-114.75, 32.2], mapa: 'selva', cielo: 'nublado', hora: '09:05', size: 14, el: 0.62, tk: [100, 220], skill: -0.5, rev: true,
+    nombres: { 'Puente viejo': 'Puente de San Luis', Aldea: 'Campamento Cucapá', Pirámide: 'Represa Morelos' }, casa: N, ej: [{ inf: 3, mot: 1, tan: 1, bun: 2, base: 1 }, { inf: 4, mot: 2, tan: 1 }],
     entrada: { tipo: 'blindado', de: [-110, 6], a: [-44, 4] }, salida: { x: -40, z: 3, yaw: -1.57 }, guia: 'Sargento Alambre',
     charla: ['Suena feo, pero la chapa aguanta', 'El puente está al frente. Nadie cruza'],
     parte: 'Venimos golpeados y ellos lo saben. Si cruzan el puente, llegan a las casas. No hay refuerzos. Aguantalo y te vuelvo a poner al frente.',
-    pasos: [{ tipo: 'aguantar', l: 'el puente', flags: ['C'], seg: 130, ola: 32, fuego: 5, dice: 'El puente, y nadie más que nosotros' }, { tipo: 'tomar', l: 'la represa', flags: ['D'], suma: [14, 0], dice: 'Ahora crucen ustedes: a la represa' }],
+    pasos: [{ tipo: 'aguantar', l: 'el puente', flags: ['C'], seg: 115, ola: 32, fuego: 4, dice: 'El puente, y nadie más que nosotros' }, { tipo: 'tomar', l: 'la represa', flags: ['D'], suma: [40, 0], dice: 'Ahora crucen ustedes: a la represa' }],
     encargos: [['muertes', 3], ['bajas', 8]], paga: 230,
     gana: ['El puente aguantó', 'Del otro lado quedaron los camiones de la Unión, con las puertas abiertas.'], pierde: ['Cruzaron', 'El campamento se fue de noche, río abajo.'],
   },

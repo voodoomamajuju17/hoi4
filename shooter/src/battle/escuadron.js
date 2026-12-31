@@ -226,7 +226,7 @@ export const ESCUADRON = {
   /** Un paso de la curación: hay que llamarla en cada cuadro. */
   _levantar(quien, c, dt) {
     const C = c.caido; if (!C || this.over) return; if (C.por !== quien) { if (this.time - (C.kt ?? -9) < 0.2) return; C.k = 0; C.por = quien; }
-    C.k += (dt * (quien.mej?.auxilio ?? 1)) / (quien.cls === 'apoyo' ? HERIDO.apoyo : HERIDO.cura); C.kt = this.time;
+    C.k += (dt * (quien.mej?.auxilio ?? 1) * (this.cond?.medico && quien.isBot && quien.squad?.mia ? 2 : 1)) / (quien.cls === 'apoyo' ? HERIDO.apoyo : HERIDO.cura); C.kt = this.time;
     if ((C.tic = (C.tic ?? 0) - dt) < 0) { C.tic = 0.55; if (quien.isPlayer || c.isPlayer || quien.pos.distanceToSquared(this.ctx.camera.position) < 400) this.audio.play?.('cloth', quien.isPlayer || c.isPlayer ? null : quien.pos, { level: 0.9 }); }
     if (C.k >= 1) this._revive(c, quien);
   },

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { paracaidas } from './bestias.js';
 import { clamp, clamp01 } from './noise.js';
 import { FACCIONES, bandos, other, porBando } from '../facciones/index.js';
 import { refuerza } from '../facciones/derivar.js';
@@ -47,14 +48,15 @@ export const MISION = {
     });
     for (const q of this.squads) q.until = 0;
     // el que te enseña: va en tu escuadrón y aguanta más que los otros
-    if (D.guia) { const g = this.squads.find((q) => q.members.includes(this.me))?.members.find((m) => m.isBot); if (g) { g.name = D.guia; g.dura = 0.55; g.vet = 3; S.guia = g; } }
+    if (D.guia) { const g = this.squads.find((q) => q.members.includes(this.me))?.members.find((m) => m.isBot); if (g) { g.name = D.guia.n ?? D.guia; g.dura = 0.55; g.vet = 3; S.guia = g; } }
+    S.cuida = D.pasos.some((p) => p.tipo === 'cazar') ? Q : null;          // el oficial que hay que cazar no sale hasta que te lo encargan
     this._misAbre(0);
   },
-  _misSuelta() { const S = this.mis; if (!S) return; S.g.removeFromParent(); this.mis = null; },
+  _misSuelta() { const S = this.mis; if (!S) return; S.g.removeFromParent(); for (const c of [...(S.copas ?? []).map((o) => o.c), ...(S.pila ?? [])]) { c.removeFromParent(); c.userData.suelta?.(); } for (const o of S.copas ?? []) o.s.postura = null; this.mis = null; },
   _misAvisa(que, o = {}) { this.ctx.events.emit('war:mision', { que, ...o }); },
 
   _misAbre(i) {
-    const S = this.mis, P = (S.P = S.D.pasos[i]); S.i = i; S.t0 = this.time; S.k = 0; S.solo = S.firme = 0; if (!P) return this._misFin(S.A, 'cumplida');
+    const S = this.mis, P = (S.P = S.D.pasos[i]); S.i = i; if (P?.tipo === 'cazar') S.cuida = null; S.t0 = this.time; S.k = 0; S.solo = S.firme = 0; if (!P) return this._misFin(S.A, 'cumplida');
     for (const f of this.flags) { const va = P.flags?.includes(f.id); f.cerrado = !va; f.firme = 0; }
     if (P.tipo === 'aguantar') { S.resta = P.seg; S.sin = 0; S.ola = P.ola ?? 40; S.olas = 0; }
     if (P.flags?.length) S.ult = P.flags;
@@ -72,7 +74,7 @@ export const MISION = {
   _misBlancos() { const S = this.mis; return S?.P?.tipo === 'volar' ? S.sitios.filter((o) => o.paso === S.i && !o.hecho) : []; },
 
   _misPaso(dt) {
-    const S = this.mis; if (!S) return; for (const o of S.sitios) this._misSitio(o, dt); this._misRestos(dt); if (this.over) return; const P = S.P, A = S.A;
+    const S = this.mis; if (!S) return; for (const o of S.sitios) this._misSitio(o, dt); this._misRestos(dt); this._misCopas(dt); if (this.over) return; const P = S.P, A = S.A;
     if (P.tipo === 'tomar') {
       const L = P.flags.map((id) => this.flagById[id]); S.k = L.reduce((n, f) => n + (f.owner === A ? 1 : clamp01(((A === bandos()[0] ? f.prog : -f.prog) + 1) / 2) * 0.9), 0) / L.length;
       if (L.length > 1) for (const f of L) { if (f.cerrado) continue; f.firme = f.owner !== A ? 0 : f.firme + (f.contested || f.count[S.Q] > 0 ? 0 : dt); if (f.firme >= MIS.asegura) { f.cerrado = true; this._misAvisa('seguro', { punto: f }); } }
@@ -133,6 +135,27 @@ export const MISION = {
     // en defensa no se amontonan todos: uno de cada cuatro cuida lo que viene después
     if (!yo && P && P.tipo !== 'aguantar' && i % 4 === 3) { const sig = S.D.pasos.slice(S.i + 1).find((p) => p.flags?.length); if (sig) b = sig.flags[0]; }
     sq.goal = b ?? this.flags[0].id; sq.until = this.time + 9 + this.rnd() * 8; const r = this.rnd(); sq.ruta = r < 0.36 ? 'n' : r < 0.72 ? 's' : null;
+  },
+  /** Donde se entró saltando, los refuerzos también caen del cielo: a tiro de fusil de lo que hay que tomar, del lado por el que se entró. */
+  _misZona(p, id) {
+    const S = this.mis, P = S.P, f = this.flagById[id] ?? this.flagById[P.flags?.[0]] ?? this._misBlancos().map((o) => this.flagById[o.id])[0] ?? this.flags[0], E = this.cond.salida ?? this.world.map.bases[S.A], d = Math.hypot(E.x - f.x, E.z - f.z) || 1, r = P?.tipo === 'aguantar' ? 34 : 78, k = Math.min(1, r / d), N = this.world.nav;
+    return N.libreCerca(S.A, f.x + (E.x - f.x) * k, f.z + (E.z - f.z) * k, 18, p) ? p : null;
+  },
+  /** Un lugar libre a menos de `r` metros, para que no caigan todos en el mismo metro. */
+  _misCerca(p, r) { const N = this.world.nav, t = this.mis.A, { x, z } = p, d0 = N.dist(t, x, z); for (let i = 0; i < 24; i++) { const a = this.rnd() * 6.283, d = Math.sqrt(this.rnd()) * r, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d; if (!N.blocked(u, v) && Math.abs(N.dist(t, u, v) - d0) < r * 2.5) { p.x = u; p.z = v; return; } } },
+  _misSalta(b, G) {
+    const S = this.mis, p = { x: 0, z: 0 }; if (!S?.D.salta || b.team !== S.A || !this._misZona(p, G?.id)) return false; this._misCerca(p, 13);
+    b.spawn(p.x, p.z, G ? Math.atan2(-(G.x - p.x), -(G.z - p.z)) : 0); b.cuelga = 16 + this.rnd() * 9; b.pos.y += b.cuelga; b.postura = [0.96, 0.2, 0.12]; this._misCopa(b); return true;
+  },
+  /** La tela que lleva encima; al tocar el piso se desinfla y vuelve a la pila. */
+  _misCopa(s) { const S = this.mis, c = (S.pila ??= []).pop() ?? paracaidas(S.copas?.length % 2 ? 0x4c5638 : 0x6b5f42); this.group.add(c); (S.copas ??= []).push({ c, s, t: 0, k: s.isPlayer ? 0.72 : 0.62 }); },
+  _misCopas(dt) {
+    const S = this.mis; if (!S.copas?.length) return;
+    S.copas = S.copas.filter((o) => {
+      const { c, s, k } = o, va = !o.t && s.alive && (s.isPlayer ? s.chute : s.cuelga > 0);
+      if (va) { if (s.isPlayer) c.position.copy(this.ctx.camera.position).y -= 1.2; else { c.position.copy(s.pos).y += 0.2; c.rotation.y = s.yaw; } c.scale.setScalar(k); return true; }
+      if (!o.t && !s.isPlayer) s.postura = null; o.t += dt; const u = Math.min(1, o.t / 1.6); c.scale.set(k * (1 + u * 0.3), k * (1 - u * 0.93), k * (1 + u * 0.3)); if (o.t < 7) return true; c.removeFromParent(); S.pila.push(c); return false;
+    });
   },
   /** Los que defienden una posición vuelven por atrás, cerca; no caminan desde la base. */
   _misVuelve(b, G, p) {

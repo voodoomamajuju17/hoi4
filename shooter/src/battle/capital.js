@@ -28,7 +28,7 @@ export const TOMA = {
     this._capSuelta(); const F = M.capital; if (!F || this.cond?.mision) return; const D = CAPITAL[F], [A, Q] = bandos(), N = this.world.nav, Mo = this.world.monumento;
     if (!this.ejer && !this.cond?.tickets) { const n = (refuerzos(this.size) + 12 * Math.max(0, this.size - 16)) * (this.cond?.sab ?? 1); this.tickets[A] = Math.round(n * CAP.gente * (D.k ?? 1)); this.tickets[Q] = Math.round(n * 1.2); }
     const S = (this.cap = { F, Q, A, D, etapa: 0, fase: 'etapas', T0: { ...this.tickets }, sitios: [], final: null, def: { D: D.defensa, prox: D.defensa.cada * 0.75, act: false, hasta: 0, avisado: false, k: 0, t2: 0 }, ordenT: 0, u: 0, k: 0, aps: [], g: new THREE.Group() });
-    this.group.add(S.g); repara(Mo); for (const f of this.flags) { f.etapa = ETAPA[f.id]; f.cerrado = f.etapa !== 0; this._ponDueno(f, Q); }
+    if (this.cond?.suma) this.tickets[A] += this.cond.suma; S.T0 = { ...this.tickets }; this.group.add(S.g); repara(Mo); for (const f of this.flags) { f.etapa = ETAPA[f.id]; f.cerrado = f.etapa !== 0; this._ponDueno(f, Q); }
     for (const s of D.final.sitios ?? []) {
       _q.x = s.x; _q.z = s.z; if (N.blocked(s.x, s.z) || N.dist(A, s.x, s.z) > 1e8) N.libreCerca(A, s.x, s.z, 12, _q);
       const o = { ...s, x: _q.x, z: _q.z, y: this.world.floor(_q.x, _q.z), k: 0, due: Q, hecho: false, vivo: 0, quien: null }; const dx = Mo ? o.x - Mo.x : -1, dz = Mo ? o.z - Mo.z : 0; o.yaw = Math.atan2(dx, dz);

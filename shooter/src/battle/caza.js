@@ -90,7 +90,7 @@ export const PERSECUCION = {
   },
   _cazaSigue(i, vivos) { const S = this.caza; S.paso = i; S.pasoT = S.t; S.nx = S.nz = 0; if (i === 1 && !vivos[S.Q]) S.espera[S.Q].push(16); this.ctx.events.emit('war:caza', { que: 'paso', i }); },
   _cazaFin(gana, motivo) {
-    const S = this.caza; if (S.fin) return; S.fin = motivo; S.finT = 0; S.camara = _a.copy(this.ctx.camera.position).clone(); this._cazaTambor(false); this.over = { winner: gana, time: this.time, motivo }; this.ctx.events.emit('war:end', this.over);
+    const S = this.caza; if (S.fin) return; S.fin = motivo; S.finT = 0; S.camara = _a.copy(this.ctx.camera.position).clone(); this._cazaTambor(false); this.over = { winner: gana, time: this.time, motivo, autos: S.autos }; this.ctx.events.emit('war:end', this.over);
   },
   /** Después de terminar: el auto se pierde adentro, o la fortaleza se va y nos quedamos mirándola. */
   _cazaFinal(dt) { const S = this.caza; S.finT += dt; if (S.fin === 'abordaje' && S.mio) { S.mio.ctrl.meta = 6; } },

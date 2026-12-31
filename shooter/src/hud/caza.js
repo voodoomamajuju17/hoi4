@@ -68,10 +68,10 @@ export const HUDCAZA = {
   _cazaMia(v) { const b = v.lastBy; return !!b && (b.isPlayer || (!!b.vehicle && b.vehicle === this.war.me.vehicle)); },
   _cazaCierre(o) {
     const M = REGLAS.mision(this.C ?? { nivel: 5 }), g = o.winner === this.war.me.team;
-    return { titulo: g ? 'Adentro' : M.pierde[0], texto: `${o.motivo === 'autos' ? 'Nos quedamos sin autos. ' : o.motivo === 'ruta' ? 'Se terminó el salar y no la abordamos. ' : ''}${g ? '' : M.pierde[1] + ' '}Duró ${Math.floor(o.time / 60)}:${String(Math.floor(o.time % 60)).padStart(2, '0')}.` };
+    return { titulo: g ? 'Adentro' : M.pierde[0], sub: g ? (o.autos === 1 ? 'Llegó un solo auto: vamos a ser pocos' : `Llegaron ${o.autos ?? 5} autos. ${(o.autos ?? 5) > 4 ? 'Viene toda la banda' : 'Somos los que somos'}`) : '', texto: `${o.motivo === 'autos' ? 'Nos quedamos sin autos. ' : o.motivo === 'ruta' ? 'Se terminó el salar y no la abordamos. ' : ''}${g ? '' : M.pierde[1] + ' '}Duró ${Math.floor(o.time / 60)}:${String(Math.floor(o.time % 60)).padStart(2, '0')}.` };
   },
   /** Adentro: guarda lo hecho afuera y arma la segunda parte en el hangar. */
   _cazaAborda() {
-    const a = this._carR(null); this._cazaR = { bajas: a.bajas, muertes: a.muertes, tiempo: a.tiempo }; const o = REGLAS.dentro(this.C); this._arranca(o, o.cond.titulo.n, o.cond.titulo.n);
+    const a = this._carR(null); this._cazaR = { bajas: a.bajas, muertes: a.muertes, tiempo: a.tiempo }; const o = REGLAS.dentro(this.C, this.war.caza?.autos ?? 5); this._arranca(o, o.cond.titulo.n, o.cond.titulo.n);
   },
 };

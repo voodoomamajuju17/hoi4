@@ -442,7 +442,7 @@ export class Vehicle {
   damage(amount, by, how) {
     if (!this.alive || amount <= 0) return;
     if (this.war.sis[this.bando]) amount *= this.war.sis[this.bando].danoVeh(this) * (by?.team && by.team !== this.bando ? this.war.sis[by.team]?.pega(this) ?? 1 : 1);
-    this.hp -= amount;
+    this.hp -= amount * (this.def.fija ? 1 : this.war.cond?.casco?.[this.bando] ?? 1);
     this.lastBy = by ?? this.lastBy; this.lastHit = this.war.time;
     if (by) for (const s of this.ocupantes()) if (!s.isPlayer) s.noticed(by);
     if (this.hp <= 0) this._explode(by, how);

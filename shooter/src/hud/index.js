@@ -108,7 +108,7 @@ export class HudSystem {
     ev.on('war:bestia', (e) => this._besAviso(e));
     ev.on('war:caudillo', (e) => this._cauAviso(e));
     ev.on('war:general', (e) => this._genAviso(e));
-    ev.on('war:bomba', (e) => this._sabAviso(e));
+    ev.on('war:bomba', (e) => { if (e.tipo === 'planta' && e.quien?.isPlayer) this._mBomba = (this._mBomba ?? 0) + 1; this._sabAviso(e); });
     ev.on('war:cajon', (e) => this._espAviso(e));
     ev.on('war:pista', ({ v, que }) => { if (v !== W.me.vehicle || !this._live()) return; if (que === 'listo') this.note({ text: 'Avión listo', who: `Reparado, con ${v.mag + v.carga} ${v.bombardea ? 'bombas' : 'misiles'}. W: despegar` }); });
     ev.on('war:dron', (e) => this._dronAviso(e));
@@ -118,7 +118,7 @@ export class HudSystem {
     ev.on('war:rendido', () => { this._diedT = 1.6; });
     ev.on('war:sistema', ({ team, titulo, texto }) => this._live() && this.aviso(titulo, texto, team));
     ev.on('war:died', () => { this._diedT = 0; });
-    ev.on('war:end', (o) => { if (this.attract) return; this._endT = W.caza ? (o.motivo === 'abordaje' ? 2.6 : 5) : W.cine ? (W.cap ? (o.winner === W.cap.A ? 11 : 9) : o.winner === W.sab?.ataca ? 11.5 : 8) : 3.2; this._endO = o; if (W.caza) { this.$('hud').classList.add('fin'); this.banner(this._cazaCierre(o).titulo, '', o.winner); this._bT = 5; } if (W.cine) { this.show('cine'); this.banner((W.cap ? this._tomaFinal(o) : this._sabFinal(o)).titulo, '', o.winner); this._bT = 5; } });
+    ev.on('war:end', (o) => { if (this.attract) return; this._endT = W.caza ? (o.motivo === 'abordaje' ? 2.6 : 5) : W.cine ? (W.cap ? (o.winner === W.cap.A ? 11 : 9) : o.winner === W.sab?.ataca ? 11.5 : 8) : 3.2; this._endO = o; if (W.caza) { this.$('hud').classList.add('fin'); const z = this._cazaCierre(o); this.banner(z.titulo, z.sub, o.winner); this._bT = 5; } if (W.cine) { this.show('cine'); this.banner((W.cap ? this._tomaFinal(o) : this._sabFinal(o)).titulo, '', o.winner); this._bT = 5; } });
     ev.on('war:start', () => { this._espV = null; this._kitK = null; this._cazaH = !!this.war.caza; this.$('hud').classList.toggle('caza', this._cazaH); this.$('hud').classList.remove('fin'); this._marcaT = 0; this._bF = 0; this._bQ = null; this.$('feed').textContent = ''; this.$('notes').textContent = ''; this.notes.length = 0; this._tkM = {}; this._tT = 0; for (const k of ['banner', 'tips', 'radio']) this.$(k).style.opacity = 0; this._flagsDom(); this._sisDom(); this._besDom(); this._cauDom(); this._mapImg = null; this.$('hud').classList.toggle('toma', !!this.war.cap); const R = this.$('reloj'); R.hidden = true; R._k = 0; R.style.setProperty('--k', 0); const C = this.$('ciega'); C.style.opacity = 0; C._o = 0; });
     ev.on('war:vehicle', ({ v, on }) => { if (!on) { this._tT = 0; this.$('tips').style.opacity = 0; return; } if (this.touch) return; this.$('tips').innerHTML = teclas(W.caza ? VKEYS[W.me.asiento ? 'cazaT' : 'caza'] : ayuda(v, W.me.asiento)); this.$('tips').style.opacity = 1; this._tT = 9; });
     document.addEventListener('pointerlockchange', () => {

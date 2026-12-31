@@ -134,6 +134,7 @@ export class Bot {
       const dx = s.pos.x - from.x, dz = s.pos.z - from.z, d = Math.hypot(dx, dz);
       if (d > range) continue;
       if (d > 20 * gente(s.team).verde && s.crouched && s !== this.target && w.time - (s.tiroT ?? -9) > 3 && !(s.spotted > w.time) && w.world.esconde(s.pos.x, s.pos.z)) continue; // agachado en el trigo o el follaje
+      if (s.cuelga > 0 && d > 26 && w.mis?.D.salta) continue;      // una tela oscura en el cielo de la noche
       if (s.velado > w.time && d > 10 && !(s.spotted > w.time)) continue;      // quieto detrás de sus dobles de luz
       const off = Math.abs(angDiff(Math.atan2(-dx, -dz), fwdYaw));
       if (off > 1.15 && d > 14 && s !== this.target && !(s.spotted > w.time)) continue;
