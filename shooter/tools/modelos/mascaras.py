@@ -59,10 +59,11 @@ def cota(o, K, z0, z1, a0, a1, m="hierro", m2=None, cada=5, n=30, d=.001, paso=.
 
 def escamas(o, F, nu, nv, m, m2=None, h=1.75, e=.0022, cada=4, canto=.0):
     """Escamas en filas trabadas sobre F(u, v, d), con la punta para abajo; cada una se levanta un poco abajo."""
+    p0, pu, pv, pd = (V(F(*x)) for x in ((.5, .5, 0), (.52, .5, 0), (.5, .52, 0), (.5, .5, .01))); reves = np.dot(np.cross(pu - p0, pv - p0), pd - p0) < 0       # que miren para afuera, corra F para donde corra
     for j in range(nv):
         for i in range(nu + j % 2):
             u, v = (i + .5 - .5 * (j % 2)) / nu, (j + .5) / nv; a, b = .47 / nu, .5 * h / nv; c = lambda x: min(1, max(0, x)); P = [F(c(u - a), v + b * .55, .0004), F(c(u - a), v - b * .3, e), F(c(u - a * .5), v - b * .85, e * 1.25), F(c(u), v - b * 1.1, e * 1.35), F(c(u + a * .5), v - b * .85, e * 1.25), F(c(u + a), v - b * .3, e), F(c(u + a), v + b * .55, .0004), F(c(u), v - b * .1, e * 1.7)]
-            o.malla(P, [(0, 1, 7), (1, 2, 7), (2, 3, 7), (3, 4, 7), (4, 5, 7), (5, 6, 7), (6, 0, 7)], m2 if m2 and (i + j) % cada == 0 else m)
+            o.malla(P, [(q, (q + 1) % 7, 7)[::-1 if reves else 1] for q in range(7)], m2 if m2 and (i + j) % cada == 0 else m)
 
 
 def visor_corrido(o, S, z0, z1, a=66, m="vidrio", canto="laton", d=.006, r=.0042, e=2.2, cortes=5):
