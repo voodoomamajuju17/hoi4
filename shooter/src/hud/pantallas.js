@@ -76,7 +76,8 @@ export const HUDPANT = {
     const W = this.war, me = W.me, win = o.winner === me.team, p = this.$('end'), F = W.caza ? this._cazaCierre(o) : W.sab ? this._sabFinal(o) : W.cap ? this._tomaFinal(o) : W.mis ? this._misFinal(o) : null, u = o.winner;
     p.classList.toggle('gana', win); p.querySelector('h2').textContent = win ? 'Victoria' : 'Derrota';
     p.querySelector('p').textContent = F ? `${F.titulo}. ${F.texto}` : `${El(u)} ${plural(u) ? 'ganaron' : 'ganó'} en ${mmss(o.time)}, con ${plu(W.tickets[u], 'refuerzo', 'refuerzos')} de sobra.`;
-    p.querySelector('.nums').innerHTML = [[me.kills, me.kills === 1 ? 'baja' : 'bajas'], [me.deaths, me.deaths === 1 ? 'muerte' : 'muertes'], [me.caps ?? 0, me.caps === 1 ? 'captura' : 'capturas'], [me.levanto ?? 0, me.levanto === 1 ? 'levantado' : 'levantados'], [me.score, 'puntos']].map(([n, x]) => `<div><b>${n}</b>${x}</div>`).join('');
+    const Z = (this.enCarrera && this._cazaR) || { bajas: 0, muertes: 0 }, nb = me.kills + Z.bajas, nm = me.deaths + Z.muertes; this.$('eArm').hidden = this.enCarrera;
+    p.querySelector('.nums').innerHTML = [[nb, nb === 1 ? 'baja' : 'bajas'], [nm, nm === 1 ? 'muerte' : 'muertes'], [me.caps ?? 0, me.caps === 1 ? 'captura' : 'capturas'], [me.levanto ?? 0, me.levanto === 1 ? 'levantado' : 'levantados'], [me.score, 'puntos']].map(([n, x]) => `<div><b>${n}</b>${x}</div>`).join('');
     const obj = this.enCarrera && !!this._obH?.size, R = (this._parte = this.enCarrera ? this._carFin(o) : this.enMundo ? { ...this._muCierra(o), mundo: true } : null), U = this.$('parte'), Q = R ?? this._ejerParte(); U.hidden = !Q; U.innerHTML = Q ? Q.L.map((x) => `<li class="${x.b ? 'si' : 'no'}">${esc(x.t)}</li>`).join('') : '';
     this.$('carr').innerHTML = this._armFin(win, obj);
     this.$('again').textContent = !R ? 'Otra batalla' : R.mundo ? (this.G.fin ? 'Ver cómo terminó' : 'Seguir la guerra') : this.C.fin ? 'Ver cómo terminó' : 'Seguir la carrera';

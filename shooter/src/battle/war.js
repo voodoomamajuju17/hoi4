@@ -998,7 +998,7 @@ export class WarSystem {
     this.player.teleport(_v.set(p.x, y + 1.72, p.z), yaw);
     this.player.movement.pitch = 0;
     me.pos.set(p.x, y, p.z);
-    if (o.salta && !this.ent) { this.player.teleport(_v.set(p.x, y + 48, p.z), yaw); me.pos.y = y + 46; me.chute = true; this.player.movement.pitch = -0.5; me.safeUntil = this.time + 5; this._misCopa(me); this.sound('goma', null, true); }
+    if (o.salta && !this._entrando) { this.player.teleport(_v.set(p.x, y + 48, p.z), yaw); me.pos.y = y + 46; me.chute = true; this.player.movement.pitch = -0.5; me.safeUntil = this.time + 5; this._misCopa(me); this.sound('goma', null, true); }
     this.ctx.events.emit('war:spawned', {});
     return true;
   }

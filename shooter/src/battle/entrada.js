@@ -263,7 +263,7 @@ export const ENTRADAS = {
     const S = this.ent, me = this.me, F = S.fin; if (S.fase === 'sigue') return; S.fase = 'sigue'; S.tS = 0; this._entHondo(S, false); const cae = S.tipo === 'paracaidas';
     for (const g of S.gente) { const s = g.s; if (cae && !g.listo) { if (salto || !g.cae) { g.cae = { v: new THREE.Vector3(0, -6.4, 0), t: S.t - 3, abrio: true }; s.pos.set(g.fin.x + R(6), F.y + ALTO_SUELTA - 14 + R(9), g.fin.z + R(6)); } s.postura = [0.96, 0.2, 0.12]; continue; } s.postura = null; const q = !salto && g.sale && !this.world.nav.blocked(s.pos.x, s.pos.z) && Math.abs(this.world.floor(s.pos.x, s.pos.z) - s.pos.y) < 0.8 ? s.pos : g.fin; s.pos.set(q.x, this.world.floor(q.x, q.z), q.z); s.vel.set(0, 0, 0); s.yaw = F.yaw; g.listo = true; s.view.y = null; s.lastPos.x = s.pos.x; s.lastPos.z = s.pos.z; }
     if (S.tren) for (const v of S.tren) { v.vel.set(0, 0, 0); v.speed = 0; v.age = 20; v.idle = 0; }
-    me.alive = false; me.respawnT = 0; this.deploy(me.cls && this.cond.equipo ? this.cond.equipo.cls : me.cls, 'base'); const y = F.y + (cae ? ALTO_SUELTA : 0); _e.setFromQuaternion(this.ctx.camera.quaternion, 'YXZ');
+    me.alive = false; me.respawnT = 0; this._entrando = true; this.deploy(me.cls && this.cond.equipo ? this.cond.equipo.cls : me.cls, 'base'); this._entrando = false; const y = F.y + (cae ? ALTO_SUELTA : 0); _e.setFromQuaternion(this.ctx.camera.quaternion, 'YXZ');
     this.player.teleport(_v.set(F.x, y + 1.72, F.z), F.yaw); me.pos.set(F.x, y, F.z); me.safeUntil = this.time + 3; if (cae) { me.chute = true; S.copa.visible = true; }
     this.ctx.events.emit('war:entro', { tipo: S.tipo });
   },
@@ -272,7 +272,7 @@ export const ENTRADAS = {
     const S = this.ent, me = this.me; S.tS += dt; S.t += dt; const u = S.tS;
     if (S.tipo === 'paracaidas') {
       let quedan = 0; S.gente.forEach((g, i) => { if (!g.listo) { quedan++; if (!g.s.alive) { g.listo = true; g.s.postura = null; g.copaT = 0; } else this._entSalta(S, g, i, dt); } else if (g.copaT != null && g.copa) { g.copaT += dt; const k = Math.min(1, g.copaT / 1.6); g.copa.scale.set(0.62 * (1 + k * 0.3), 0.62 * (1 - k * 0.93), 0.62 * (1 + k * 0.3)); g.copa.position.y -= dt * 0.1; if (g.copaT > 7) { g.copa.removeFromParent(); g.copa.userData.suelta(); g.copa = null; } } });
-      if (S.copa) { if (me.chute && me.alive) { S.copa.position.copy(this.ctx.camera.position).y -= 1.2; S.cT = 0; } else { S.cT = (S.cT ?? 0) + dt; const k = Math.min(1, S.cT / 1.5); S.copa.scale.set(0.72 * (1 + k * 0.3), 0.72 * (1 - k * 0.93), 0.72 * (1 + k * 0.3)); if (k >= 1 && S.cT > 6) { S.copa.removeFromParent(); S.copa.userData.suelta(); S.copa = null; } } }
+      if (S.copa) { if (me.chute && me.alive && !S.cT) { S.copa.position.copy(this.ctx.camera.position).y -= 1.2; S.cT = 0; } else { S.cT = (S.cT ?? 0) + dt; const k = Math.min(1, S.cT / 1.5); S.copa.scale.set(0.72 * (1 + k * 0.3), 0.72 * (1 - k * 0.93), 0.72 * (1 + k * 0.3)); if (k >= 1 && S.cT > 6) { S.copa.removeFromParent(); S.copa.userData.suelta(); S.copa = null; } } }
       if (S.g) { this._entCoche(S, S.t, dt); this._entPuerta(S, dt); if (u > 12) this._entQuita(S); } if (!quedan && !S.copa && !S.g && S.gente.every((g) => !g.copa)) this.ent = null; return;
     }
     if (S.tipo === 'nave') {                                // despega y se vuelve por donde vino

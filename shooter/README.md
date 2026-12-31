@@ -23,7 +23,7 @@ bash tools/pages.sh  # después de compilar: sube dist/ a la rama gh-pages, que 
 - **Gloria (Roma).** La dan las bajas y los puntos tomados, y se pierde con cada punto que cae. Tres legionarios de pie y a pocos metros están en formación y se cubren (la cobertura dura unos segundos después de abrirse). A más Gloria (25, 50 y 75), más daño atajan, mejor apunta toda la tropa y más rápido toman puntos. Adentro de una fortaleza la formación ataja la cuarta parte que afuera y hay que estar más juntos. Si no siguen ganando, la Gloria se va apagando.
 - **Cómputo (Comuna).** Los autómatas y los vehículos lo consumen, y los puntos y el datacenter lo dan. Si se satura, todos disparan peor. Si sobra, disparan mejor.
 
-En la batalla suelta se eligen el bando y el rival entre las diez facciones y los cinco pueblos libres. La campaña de Magallanes sigue siendo de Imperio contra Comuna. En una prueba se puede forzar la pareja con `?bandos=NRE,ASC`.
+En la batalla suelta se eligen el bando y el rival entre las diez facciones y los cinco pueblos libres. El modo carrera es siempre de las Tierras Sin Ley contra la Unión. En una prueba se puede forzar la pareja con `?bandos=NRE,ASC`.
 
 | Mapa | Terreno |
 | --- | --- |
@@ -142,7 +142,7 @@ El Gliptodonte, el Centinela III, el Kiboko y el Mecha se manejan: están en la 
 
 ### Ejércitos
 
-Una batalla se puede jugar con ejércitos: hasta 8 unidades por bando, y lo que llevás es lo que aparece. En la batalla suelta se arman a mano o se elige una de las seis ya hechas; en la campaña son los que tenés. El que defiende siempre arranca con algo construido en uno de sus puntos: por lo menos un puesto de mando con su ametralladora, y más en la guerra mundial si mejoró la base.
+Una batalla se puede jugar con ejércitos, y lo que llevás es lo que aparece. El límite de unidades por ejército se elige con un deslizador, de 8 a 20, en la batalla suelta y al empezar una guerra mundial. En la batalla suelta se arman a mano o se elige una de las seis ya hechas; en la guerra mundial son los que tenés. El que defiende siempre arranca con algo construido en uno de sus puntos: por lo menos un puesto de mando con su ametralladora, y más en la guerra mundial si mejoró la base.
 
 | Unidad | Qué da en la batalla |
 | --- | --- |
@@ -165,7 +165,7 @@ Un mapa táctico de 64 territorios con las diez facciones. Jugás una; las otras
 
 - **Cada turno** cobrás industria, gente y combustible, pagás el mantenimiento de la tropa, reclutás y construís, y gastás órdenes (4, más una cada seis territorios) en marchar, atacar, formar ejércitos o hacer diplomacia. Después juegan los demás. Si te atacan, el turno se frena: peleás vos o lo delegás en los oficiales.
 - **Mantener la tropa cuesta.** No hay un máximo de unidades: cada una gasta por turno, y las primeras van gratis (cuántas, depende de la facción). Desde el noveno territorio, cada uno encarece toda la tropa un 3 %. Si algo no alcanza, deserta una unidad por turno. La hoja **Economía** muestra las cuentas y tiene un **mercado**: tres cambios por turno, 3 por 1.
-- **Los ejércitos** son las banderas del mapa y lo único que se mueve y ataca. Llevan hasta 8 unidades y un general. Arrancás con dos y podés tener uno más cada cinco territorios, hasta cinco. Marchan dos pasos por turno por tierra propia, o atacan; con los ferrocarriles tienen un paso más. Al atacar elegís qué unidades pelean: el resto queda en reserva y entra si ganás. Se refuerzan donde están, reclutando o tomando tropa de la guarnición, pero el turno que suman reclutas no marchan. Formar uno gasta una orden, y si dos se juntan y entran, se unen.
+- **Los ejércitos** son las banderas del mapa y lo único que se mueve y ataca. Llevan de 8 a 20 unidades, según el límite que elegiste al empezar la guerra, y un general. Arrancás con dos y podés tener uno más cada cinco territorios, hasta cinco. Marchan dos pasos por turno por tierra propia, o atacan; con los ferrocarriles tienen un paso más. Al atacar elegís qué unidades pelean: el resto queda en reserva y entra si ganás. Se refuerzan donde están, reclutando o tomando tropa de la guarnición, pero el turno que suman reclutas no marchan. Formar uno gasta una orden, y si dos se juntan y entran, se unen.
 - **Las guarniciones** cuidan el territorio y no salen: el número del círculo. Mantenerlas cuesta la mitad. Si atacan, pelean junto con el ejército que esté ahí, y todas desde el arranque. Si se pierde el lugar, la guarnición cae con él y el ejército se repliega a un territorio vecino.
 - **La base** existe en todos los territorios, y se mejora de a un nivel por turno. Cada nivel suma refuerzos al que defiende y cambia lo que hay construido en la batalla. Una conquista la baja un nivel.
 
@@ -204,7 +204,7 @@ Los sesenta tienen retrato, historia, una especialidad (refuerzos, tanques, avio
 
 **La orden** se da con **N**, dos o tres veces por batalla según el nivel. Las que caen en un lugar se apuntan: mantenés N, mirás al suelo y soltás. También se dan desde el mapa de mando (M). El rival usa la suya cuando le conviene. Hay doce: barrera rodante, pasada aérea, cortina de humo, terreno imposible, golpe por atrás, carga, ni un paso atrás, segunda ola, hospital de campaña, todo a la vista, apagón y reserva blindada.
 
-En la batalla suelta con ejércitos se elige el general de cada lado, o ninguno. La campaña de Magallanes, el sabotaje y las batallas sin límite van sin generales.
+En la batalla suelta con ejércitos se elige el general de cada lado, o ninguno. El sabotaje y las batallas sin límite van sin generales.
 
 | Facción | Generales y su orden |
 | --- | --- |
@@ -233,31 +233,27 @@ Cinco pueblos que no son de ninguna facción. En la guerra mundial defienden sus
 
 **Los caudillos.** Cada pueblo pelea con el suyo en el campo: lleva un estandarte a la espalda, aguanta casi tres veces más que un soldado y, si los suyos tienen más de la mitad de los puntos, se queda cuidándolos; si no, sale al frente con ellos, pero no entra primero: espera a tener gente por delante. Mientras vive, los que tiene cerca aguantan más, tiran mejor, corren más o se curan, según quién sea. Si cae no vuelve: los suyos pierden refuerzos y por un rato apuntan peor. Su cara, su vida y el punto donde está se ven arriba. En la batalla suelta sale el caudillo de la tierra que se parece al mapa.
 
-### Campaña
+### Modo carrera: la conquista de Los Ángeles
 
-Una guerra por los tres frentes, con cualquiera de los dos bandos. El Imperio empieza con el Paso del Viento, la Comuna con Punta Arenas, y el Estrecho está en disputa. Cada bando tiene un ejército contado: una reserva y una guarnición en cada frente suyo. Se guarda sola en el navegador.
+Reemplaza a la vieja campaña de Magallanes. Peleás para las Tierras Sin Ley contra la Unión. Empezás de recluta con $60, que alcanzan para una pistola y unas balas, y terminás de comandante, con un ejército propio. Son ocho niveles, de Mexicali al centro de Los Ángeles, y se guarda sola.
 
-En cada turno:
+| Nivel | Misión | Cómo entrás | Qué hay que hacer |
+| --- | --- | --- | --- |
+| 1 | El primer jornal, Mexicali | En camión | Seguir a un sargento, tomar los pozos y el parador, aguantar un minuto |
+| 2 | Que no pasen, Valle Imperial | En un blindado, bajo artillería | Defender dos posiciones con 75 hombres y ni uno más |
+| 3 | La batería de Punta Loma, San Diego | En lancha | Tomar la terminal y volar tres cañones |
+| 4 | Salto nocturno, Paso del Cajón | En paracaídas | Volar los antiaéreos, tomar el relevo y aguantarlo. Los refuerzos también saltan |
+| 5 | La Monopoly, desierto de Mojave | A la par, en una camioneta | Correr a la fortaleza en marcha, abordarla y volarla desde adentro |
+| 6 | Long Beach bajo el agua | Arriba de un tanque | Abrirse camino con blindados por la ciudad inundada |
+| 7 | Luces de Hollywood | En una nave | Tomar el bulevar, volar los antiaéreos y aguantar el contraataque |
+| 8 | La toma de Los Ángeles | Con la columna | La ciudad entera, en tres etapas, con el ejército que armaste |
 
-1. Ves dónde va a atacar el rival y con qué.
-2. Gastás suministros en reclutar, en obras o en adiestramiento, y repartís la tropa entre la reserva y los frentes.
-3. Elegís una batalla y la peleás, o la delegás en los oficiales con la probabilidad a la vista. También podés pasar el turno.
-4. Si el rival atacó en otro lado, decide la guarnición que dejaste.
+- **Revanchas.** Si perdés en 1 o 2 te toca la A; en 3 o 4, la B; en 5 o 6, la C; en 7 u 8, la D. Si la ganás, pasás al nivel siguiente. Si la perdés, se termina la campaña. A cada una podés ir tres veces: la cuarta también la termina.
+- **Grados.** Con cada nivel ascendés, y cada grado abre algo: usar armas fijas y camionetas, mandar un escuadrón, equiparlo, subir a los tanques, volar, el mapa de mando, pedir artillería, elegir la fuerza. En el último elegís el tamaño del ejército (hasta 20 unidades), las unidades y el equipo.
+- **Plata y balas.** Te pagan por misión y por encargo, y al que cae lo podés revisar (E) para sacarle plata, balas y el arma. Las balas son contadas y lo que gastás no vuelve. En el almacén hay armas, accesorios, granadas y ropa; más adelante, equipo para tu gente y para todo el ejército. Si te quedás sin nada, te prestan una pistola.
+- **Las entradas** duran entre 12 y 20 segundos y se pueden saltear con Espacio.
 
-| Qué pasó | Consecuencia |
-| --- | --- |
-| Tus vehículos destruidos y tus refuerzos gastados | Son unidades que no vuelven. El que gana recupera la mitad de los vehículos rotos |
-| Ganás un ataque | Los que quedan se instalan de guarnición |
-| Perdés | Lo que se salvó vuelve a la reserva, y el frente es del rival |
-| Un frente cambia de dueño | Se pierden un búnker y un antiaéreo; el resto queda para el nuevo dueño |
-| Quién tenía cada punto al terminar | El dueño empieza con tres puntos; el que vuelve a atacar conserva hasta dos |
-| Viveros del Imperio, datacenters de la Comuna | Bioacero o Cómputo con el que arrancan |
-| Bajas y rescates de tu escuadrón | Ascienden, y apuntan y aguantan mejor |
-| Uno de los tuyos muere demasiadas veces sin que lo levanten | Pierde la próxima batalla y entra un suplente |
-
-Entran 4 de suministros por turno, 2 por cada frente propio, 2 por ganar y 2 por el objetivo extra. Infantería cuesta 2, motorizada 3, blindados 4, artillería 3, aviación 4, flota 5, unidad única 7, búnker 3 y antiaéreo 2.
-
-Con los tres frentes en la mano se juega el final en la Dialéctica: el Imperio la asalta, la Comuna la defiende. Ahí adentro pesa sobre todo la infantería que mandes. Si perdés los tres, queda una última batalla. Si perdés la guerra, podés repetir esa batalla. Una campaña empezada antes de los ejércitos sigue: conserva frentes y escuadrón, y recibe una tropa según cómo venía.
+**La persecución.** La fortaleza cruza un lago seco a 70 km/h y no frena. Vos vas en una camioneta con ametralladora, con otras siete. Primero hay que sacarse de encima a la escolta, después volar cuatro de las ocho torretas, clavarle un arpón al portón y tirar hasta que cede, y subir por la rampa. Si te revientan el auto, saltás a otro mientras queden. Se pierde si no quedan autos o si se termina el salar (8,4 km). Los que llegan a la rampa son los refuerzos que vas a tener adentro. W acelera, S frena, Shift da nitro, Espacio derrapa, el mouse apunta, G tira la lanza explosiva y E el arpón; con 2 pasás a la torreta y maneja otro.
 
 ### Tu escuadrón
 
@@ -280,7 +276,7 @@ Con un toque de **Z** les das la orden según lo que mirás. Si la mantenés, el
 
 ### Rangos y armería
 
-Cada batalla da experiencia, también en campaña: los puntos que hacés, un extra por ganar y más si la dificultad es Élite. Hay 16 rangos por facción, y cada uno desbloquea algo. Los accesorios se ganan aparte, con bajas de cada familia de armas. Todo queda guardado en el navegador.
+Cada batalla da experiencia, también en la guerra mundial y en la carrera: los puntos que hacés, un extra por ganar y más si la dificultad es Élite. Hay 16 rangos por facción, y cada uno desbloquea algo. Los accesorios se ganan aparte, con bajas de cada familia de armas. Todo queda guardado en el navegador.
 
 Se entra desde el menú, desde el despliegue (**Cambiar equipo**) o desde la pantalla final.
 
@@ -531,7 +527,7 @@ En un navegador lo que frena casi nunca es la placa: es la cantidad de órdenes 
 
 ## Qué sale del lore y qué es inventado
 
-Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15) y la mecánica de Poder de Cómputo con su saturación. La guerra entre ambos por Magallanes, los mapas, los nombres de armas y vehículos y los nombres de los puntos son inventados para el juego. De los sesenta generales, el nombre y el retrato son del mod; la historia también, menos la de quince que en el mod solo tenían rasgos, y sus órdenes en batalla son inventadas.
+Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15) y la mecánica de Poder de Cómputo con su saturación. La guerra entre ambos por Magallanes, la conquista de Los Ángeles, los mapas, los nombres de armas y vehículos y los nombres de los puntos son inventados para el juego. De los sesenta generales, el nombre y el retrato son del mod; la historia también, menos la de quince que en el mod solo tenían rasgos, y sus órdenes en batalla son inventadas.
 
 ## Código
 
@@ -541,7 +537,10 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/ejercito.js`: qué da cada unidad en la batalla, qué se pierde y la probabilidad de ganar; sin nada de pantalla. `src/hud/ejercito.js`: el armado en el menú.
 - `src/battle/comandante.js`: lo que ve, elige y reparte el comandante de cada bando. `src/facciones/comandantes.js`: la manera de mandar de cada facción y lo que dice por radio, solo datos.
 - `src/battle/mando.js`: repuestos, andanadas de los dos bandos y órdenes a grupos. `src/hud/mando.js`: el mapa de mando.
-- `src/battle/campana.js`: reglas de la campaña, sin nada de pantalla. `src/hud/campana.js`: menú, mapa de la guerra y partes.
+- `src/carrera/reglas.js`: el modo carrera (niveles, revanchas, grados, plata, precios, encargos), sin nada de pantalla. `src/carrera/misiones.js`: las doce misiones, solo datos. `src/hud/carrera.js`: mapa, almacén, tu gente y legajo.
+- `src/battle/mision.js`: órdenes paso por paso (tomar, volar, aguantar, romper, cazar), caídos que se revisan y refuerzos en paracaídas. `src/hud/mision.js`: el reloj y las marcas.
+- `src/battle/entrada.js`: las entradas en cinemática. `src/battle/transportes.js`: el camión, el blindado, la lancha, la nave y el carguero.
+- `src/battle/caza.js`: la persecución de la fortaleza. `src/battle/salar.js`: el salar que corre, el casco y el portón. `src/hud/caza.js`: su HUD. La fortaleza no se mueve: se mueve el desierto, en tramos que se reciclan, y los autos se manejan respecto de ella.
 - `src/mundo/reglas.js`: la guerra mundial entera (economía, órdenes, pactos, rivales), sin nada de pantalla. `src/mundo/ejercitos.js`: ejércitos, guarniciones y bases, y cómo se pasan a estas reglas las guerras guardadas de antes. `src/mundo/mapa.js`: los 64 territorios, generado con `tools/mundo/partir.py` a partir del mapa del mod. `src/hud/mundo.js`: el mapa, las hojas y los partes.
 - `src/battle/arsenal.js`: rangos, armas, accesorios, equipo y mejoras, con sus números; sin nada de pantalla. `src/hud/armeria.js`: la pantalla, las insignias y el aviso de ascenso.
 - `src/battle/equipo.js`: qué hacen las granadas incendiarias y de pulso, las minas, la carga adhesiva y el misil guiado.
