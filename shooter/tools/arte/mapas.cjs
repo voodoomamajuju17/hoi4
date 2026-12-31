@@ -9,7 +9,7 @@ const root = process.env.DIST || path.join(__dirname, '../../dist'), [, , out, l
   p.on('pageerror', (e) => console.log('ERROR', e.stack.slice(0, 600)));
   for (const x of lista.split(',')) {
     const [m, f] = x.split(':');
-    await p.goto(`http://localhost:${srv.address().port}/?auto=1&manual=1&prewarm=0&q=${process.env.Q || 'high'}&map=${m}${m.startsWith('cap_') ? `&bandos=${m === 'cap_EFE' ? 'ASC' : 'EFE'},${m.slice(4)}` : ''}`);
+    await p.goto(`http://localhost:${srv.address().port}/?auto=1&manual=1&prewarm=0&q=${process.env.Q || 'high'}&map=${m}${m.startsWith('cap_') ? `&bandos=${m === 'cap_EFE' ? 'ASC' : 'EFE'},${m === 'cap_LAX' ? 'FCU' : m.slice(4)}` : ''}`);
     await p.waitForFunction('window.__READY__===true||window.__ERROR__', null, { timeout: 200000 });
     await p.evaluate((ci) => {
       const e = __ENGINE__, w = e.ctx.get('war'), h = e.ctx.get('hud'), R = e.ctx.get('render'), real = R.render.bind(R); h.noDrs = true; h.screen = null; w.paused = true;
