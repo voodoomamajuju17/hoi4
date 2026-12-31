@@ -684,5 +684,6 @@ python convertir.py <mod> ../../public/modelos --volcado <volcado>
 ```
 
 `lista.py` dice qué pieza usa cada unidad y cuántos triángulos lleva cada nivel de detalle.
+En las cabezas, `convertir.py` deja enteras de cerca las piezas de menos de 3 cm (anillos de cota, cuentas, dientes pintados, escudos): si no, la poda se las lleva. El juego no dibuja las caras de atrás: una pieza plana dada vuelta se ve en el taller y no en la partida.
 
 Parámetros de prueba en la URL: `?auto=1` arranca sin clic, `?map=estrecho|paso|punta|desierto|selva|estepa|puerto|fortaleza`, `?q=low|medium|high|ultra`.
