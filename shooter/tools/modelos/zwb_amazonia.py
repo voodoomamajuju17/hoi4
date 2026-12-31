@@ -43,10 +43,10 @@ def cab_antitanque(o):
 def cab_apoyo(o):
     """Soldador: la careta baja, con los dientes de yacaré pintados."""
     tapada(o, "encerado2"); casco_obra(o, "naranja", False)
-    M = [(-.092, 0, .034, .034, .06, 2.3), (-.078, 0, .032, .062, .086, 2.4), (-.03, 0, .026, .09, .112, 2.6), (.03, 0, .016, .1, .127, 2.6), (.084, 0, .008, .103, .136, 2.6)]; cascara(o, M, "grafito", 2, 178, .006, 34, 2.6, labio=.003); ribete(o, M, .082, 2, 178, .004, "hierro", .005, 2.6, 30); q = lambda z, g, d=.0066: punto(M, z, g, d, 2.6)
+    M = [(-.092, 0, .034, .034, .06, 2.3), (-.078, 0, .032, .062, .086, 2.4), (-.03, 0, .026, .09, .112, 2.6), (.03, 0, .016, .1, .127, 2.6), (.084, 0, .008, .103, .136, 2.6)]; cascara(o, M, "grafito", 2, 178, .006, 34, 2.6, labio=.003); ribete(o, M, .082, 2, 178, .004, "hierro", .005, 2.6, 30); q = lambda z, g, d=.0085: punto(M, z, g, d, 2.6)
     o.caja((0, .147, .05), (.116, .02, .05), "hierro", b=.005); o.caja((0, .1575, .05), (.1, .004, .036), "vidrio", b=.001); [o.bulon((s * .0535, .157, .05 + k * .02), (0, 1, 0), "laton", .0034, .0024) for s in (1, -1) for k in (1, -1)]
     for k, z0, dz in ((0, .004, -.021), (1, -.05, .021)):
-        G_ = np.linspace(28, 152, 13); [o.malla([q(z0 + .004 * abs(g - 90) / 30, g - 4.6), q(z0 + dz + .004 * abs(g - 90) / 30, g), q(z0 + .004 * abs(g - 90) / 30, g + 4.6)], [(0, 1, 2) if k else (2, 1, 0)], "k_blanco") for g in G_]; [o.malla([q(z0 - dz * .28 + .004 * abs(g - 90) / 30, g - 5.2), q(z0 - dz * .28 + .004 * abs(g - 90) / 30, g + 5.2), q(z0 + .004 * abs(g - 90) / 30, g + 5.2), q(z0 + .004 * abs(g - 90) / 30, g - 5.2)], [(0, 1, 2, 3) if not k else (3, 2, 1, 0)], "cartucho") for g in G_]
+        G_ = np.linspace(28, 152, 13); [o.malla([q(z0 + .004 * abs(g - 90) / 30, g - 4.6), q(z0 + dz + .004 * abs(g - 90) / 30, g), q(z0 + .004 * abs(g - 90) / 30, g + 4.6)], [(2, 1, 0) if k else (0, 1, 2)], "k_blanco") for g in G_]; [o.malla([q(z0 - dz * .28 + .004 * abs(g - 90) / 30, g - 5.2), q(z0 - dz * .28 + .004 * abs(g - 90) / 30, g + 5.2), q(z0 + .004 * abs(g - 90) / 30, g + 5.2), q(z0 + .004 * abs(g - 90) / 30, g - 5.2)], [(0, 1, 2, 3) if k else (3, 2, 1, 0)], "cartucho") for g in G_]
     [torno(o, (s * .108, .004, .092), [(.0005, s * .014), (.018, s * .013), (.02, s * .002), (.018, 0)], "hierro", "x", 16) for s in (1, -1)]
 
 

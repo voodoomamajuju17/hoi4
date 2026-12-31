@@ -66,10 +66,10 @@ def cab_apoyo(o):
     K = [(-.12, 0, -.022, .15, .124), (-.06, 0, -.016, .118, .108), (.0, 0, -.01, .1, .11), (.106, 0, -.006, .098, .117)]
     for j in range(17):
         z = -.12 + j * .0135; n = 44
-        for i in range(n): g = 142 + 256 * (i + .5 * (j % 2)) / n; p = V(punto(K, z, g, .002, 2.1)); q = V(punto(K, z, g, .012, 2.1)) - p; o.malla([p + V([-q[1] * .55, q[0] * .55, 0]), p + V([0, 0, -.0068]) + q * .12, p + V([q[1] * .55, -q[0] * .55, 0]), p + V([0, 0, .0068]) + q * .12], [(0, 1, 2, 3)], "hierro" if j % 5 else "oro")
+        for i in range(n): g = 142 + 256 * (i + .5 * (j % 2)) / n; p = V(punto(K, z, g, .002, 2.1)); q = V(punto(K, z, g, .012, 2.1)) - p; o.malla([p + V([-q[1] * .55, q[0] * .55, 0]), p + V([0, 0, -.0068]) + q * .12, p + V([q[1] * .55, -q[0] * .55, 0]), p + V([0, 0, .0068]) + q * .12], [(3, 2, 1, 0)], "hierro" if j % 5 else "oro")
     cascara(o, K, "negro", 140, 400, .0012, 34, 2.1, labio=.0005)
 def pluma_(o, p, s): lienzo(o, lambda u, v, d: V(p) + V([s * .012 * v + (u - .5) * .026 * math.sin(math.pi * min(1, v * .8 + .2)), -.05 * v * v + d, .12 * v]), "rojo" if s > 0 else "blanco", 2, 6, .003)
-def cab_tirador(o): tapada(o, "fieltro"); T = embozo(o, "kurta2", .062, -.068, .003, "kurta2", arruga=.6); [o.tubo([punto(T, z, g, .003, 2.15) for g in range(0, 361, 12)], .0022, "k_oro", 5) for z in (.05, .02)]; [o.malla([punto(T, .035 + b, g + a, .0036, 2.15) for a, b in ((-4.6, 0), (0, -.0105), (4.6, 0), (0, .0105))], [(3, 2, 1, 0)], "k_oro") for g in range(18, 170, 12)]; sombrero(o, "fieltro", "rojo", .082, .098, .05); barbijo(o); antiojos(o, "celeste", "oro"); torno(o, (.099, -.004, .15), [(.0005, .012), (.016, .011), (.018, .002), (.018, 0)], "oro", "x", 18); prisma(o, [(-.03, .13), (.02, .142), (.024, .149), (-.03, .137)], .004, "acero", .001, x=.112)
+def cab_tirador(o): tapada(o, "fieltro"); T = embozo(o, "kurta2", .062, -.068, .003, "kurta2", arruga=.6); [o.tubo([punto(T, z, g, .003, 2.15) for g in range(0, 361, 12)], .0022, "k_oro", 5) for z in (.05, .02)]; [o.malla([punto(T, .035 + b, g + a, .0036, 2.15) for a, b in ((-4.6, 0), (0, -.0105), (4.6, 0), (0, .0105))], [(0, 1, 2, 3)], "k_oro") for g in range(18, 170, 12)]; sombrero(o, "fieltro", "rojo", .082, .098, .05); barbijo(o); antiojos(o, "celeste", "oro"); torno(o, (.099, -.004, .15), [(.0005, .012), (.016, .011), (.018, .002), (.018, 0)], "oro", "x", 18); prisma(o, [(-.03, .13), (.02, .142), (.024, .149), (-.03, .137)], .004, "acero", .001, x=.112)
 
 
 def moc_asalto(o):

@@ -151,41 +151,49 @@ class Pieza:
         return MZ @ M @ MZ
 
 
-def sin_piezas(P, t, lado):
-    """Saca las piezas sueltas cuya caja no llega a `lado` metros de diagonal (bulones, manijas, ganchos)."""
+def piezas(P, t):
+    """Número de pieza suelta (vértices en el mismo lugar = unidos) de cada triángulo."""
     _, w = np.unique(np.round(P * 2000).astype(np.int64), axis=0, return_inverse=True); w = w.ravel(); T = w[t.reshape(-1, 3)]
     r = np.arange(w.max() + 1)
     while True:
         m = r[T].min(1); r2 = r.copy()
         for i in range(3): np.minimum.at(r2, T[:, i], m)
         r2 = r2[r2]
-        if (r2 == r).all(): break
+        if (r2 == r).all(): return r[T[:, 0]], len(r)
         r = r2
-    c = r[T[:, 0]]; lo = np.full((len(r), 3), 1e9); hi = -lo
-    q = P[t.reshape(-1, 3)]
+
+
+def tamano(P, t):
+    """Diagonal de la caja de la pieza suelta de cada triángulo, y cuántos triángulos tiene esa pieza."""
+    c, k = piezas(P, t); lo = np.full((k, 3), 1e9); hi = -lo; q = P[t.reshape(-1, 3)]
     np.minimum.at(lo, c, q.min(1)); np.maximum.at(hi, c, q.max(1))
-    return t.reshape(-1, 3)[np.linalg.norm(hi - lo, axis=1)[c] >= lado].ravel().copy()
+    return np.linalg.norm(hi - lo, axis=1)[c], np.bincount(c, minlength=k)[c]
+
+
+def sin_piezas(P, t, lado):
+    """Saca las piezas sueltas cuya caja no llega a `lado` metros de diagonal (bulones, manijas, ganchos)."""
+    return t.reshape(-1, 3)[tamano(P, t)[0] >= lado].ravel().copy()
 
 
 def niveles(p, n, u, j, t, metas, error, poda=True, chico=None, fijo=None):
     """Índices reducidos sobre los mismos vértices. fijo: (hueso, metros): las piezas sueltas de ese hueso más chicas que eso quedan enteras en el
-    primer nivel; son la cota, las cuentas y las escamas de las máscaras, que la poda se llevaba porque cada una es menor que el error."""
-    t = t.astype(np.uint32).ravel(); fuera = [t]; suelto = np.zeros(0, np.uint32)
+    primer nivel; son la cota, las cuentas y lo pintado de las máscaras, que la poda se llevaba porque cada una es menor que el error. Las planas
+    se despegan 2,5 mm (cambia p): si no, la superficie de abajo, ya simplificada, las tapa."""
+    t = t.astype(np.uint32).ravel(); fuera = [t]; suelto = np.zeros(0, bool)
     if fijo:
-        c = t.reshape(-1, 3); c = c[(j[c][:, :, 0] == fijo[0]).all(1)].ravel(); g = sin_piezas(p.astype(np.float32), c, fijo[1])
-        gr = {tuple(x) for x in g.reshape(-1, 3)}; suelto = np.array([x for x in c.reshape(-1, 3) if tuple(x) not in gr], np.uint32).ravel()
+        T = t.reshape(-1, 3); c = (j[T][:, :, 0] == fijo[0]).all(1); d, k = tamano(p, T[c].ravel()); suelto = np.zeros(len(T), bool); suelto[np.flatnonzero(c)[d < fijo[1]]] = True
+        i = np.unique(T[np.flatnonzero(c)[(d < fijo[1]) & (k <= 2)]]); p[i] += n[i] * .0025
     at = np.concatenate([n, u * 4, (j[:, :1] * 0.37) % 1.0 * 3], 1).astype(np.float32); w = np.array([.5, .5, .5, .35, .35, 1.], np.float32)
     P = p.astype(np.float32)
     for k_, (meta, e) in enumerate(zip(metas, error)):
-        if chico: t = sin_piezas(P, fuera[0], chico[k_])
+        t = fuera[0].reshape(-1, 3)[~suelto].ravel().copy() if k_ == 0 and suelto.any() else t
+        if chico: t = sin_piezas(P, t if k_ == 0 else fuera[0], chico[k_])
         op = 32 | (8 if poda else 0)       # permitir cruzar costuras; poda: sacar piezas sueltas chicas
         d = np.zeros_like(t); k = mo.simplify_with_attributes(d, t, P, at, w, target_index_count=int(meta * 3), target_error=e, options=op)
         if k > meta * 3 * 1.2:
             d2 = np.zeros_like(t); k2 = mo.simplify(d2, d[:k].copy(), P, target_index_count=int(meta * 3), target_error=e * 1.5, options=op)
             if k2 < k: d, k = d2, k2
-        fuera.append(d[:k].copy())
-    if len(suelto):
-        s = {tuple(x) for x in suelto.reshape(-1, 3)}; queda = [x for x in fuera[1].reshape(-1, 3) if tuple(x) not in s]; fuera[1] = np.concatenate([np.array(queda, np.uint32).ravel(), suelto])
+        fuera.append(np.concatenate([d[:k], fuera[0].reshape(-1, 3)[suelto].ravel()]) if k_ == 0 and suelto.any() else d[:k].copy())
     res = []
     for i in fuera:
         d = np.zeros_like(i); mo.optimize_vertex_cache(d, i, vertex_count=len(p)); res.append(d)
@@ -285,7 +293,7 @@ def de_obra(nombre, d, clase, art, o):
     p, n, u, j = (np.concatenate(x) for x in (P, N, U, J)); u = np.stack([u[:, 0], 1 - u[:, 1]], 1)
     p, n = (q[:, [0, 2, 1]] * [1, 1, -1] for q in (p, n)); p, n, u, j, t = soldar(p, n, u, j)
     bind = [mat4(art[h][1:]) for h in hs]; padre = [hs.index(art[h][0]) if art[h][0] else -1 for h in hs]
-    lods = niveles(p, n, u, j[:, None], t, *o.get('lod', ((6000, 2400, 900), (.01, .03, .08))), chico=o.get('chico'), fijo=(hs.index('head'), .026) if 'head' in hs else None)[o.get('desde', 0):]
+    lods = niveles(p, n, u, j[:, None], t, *o.get('lod', ((6000, 2400, 900), (.01, .03, .08))), chico=o.get('chico'), fijo=(hs.index('head'), .032) if 'head' in hs else None)[o.get('desde', 0):]
     us = np.unique(np.concatenate(lods)); re = np.zeros(len(p), np.uint32); re[us] = np.arange(len(us))
     G = np.eye(len(hs) + len(telas))[j[us]][:, :len(hs)]
     for i, b in enumerate(telas): k = j[us] == len(hs) + i; G[k] = pesos(b, p[us][k], hs)

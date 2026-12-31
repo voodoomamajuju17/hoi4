@@ -2,7 +2,7 @@
 //   node tools/arte/retratos.cjs salida EFE,ASC,...      (necesita dist/ armado y playwright)
 // Deja dos fotos por facción, sobre negro y sobre blanco; tools/arte/recortar.py saca de la diferencia la transparencia.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const root = process.env.DIST || path.join(__dirname, '../../dist'), [, , out, lista = 'EFE', W = 900, H = 1300] = process.argv;
+const root = process.env.DIST || path.join(__dirname, '../../dist'), [, , out, lista = 'EFE', W = 840, H = 1200] = process.argv;
 (async () => {
   const srv = http.createServer((r, s) => { const q = r.url.split('?')[0], p = path.join(root, q === '/' ? 'index.html' : q); fs.readFile(p, (e, d) => { s.writeHead(e ? 404 : 200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(p)] ?? 'application/octet-stream' }); s.end(d); }); }).listen(0);
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: +W, height: +H } });
@@ -26,7 +26,7 @@ const root = process.env.DIST || path.join(__dirname, '../../dist'), [, , out, l
       h._armFondo(true); h._armF.material.map = null; h._armF.material.needsUpdate = true; h._armF.material.toneMapped = false; w.group.visible = true; w.world.root.visible = false;
       window.toma = (blanco) => { cam.position.set(x, y0 + 1.12, z + 4.6); cam.lookAt(x, y0 + 0.98, z); cam.fov = 26; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); h._armF.material.color.setScalar(blanco ? 1 : 0); h._armF.quaternion.copy(cam.quaternion); h._armF.position.set(0, 0, -9).applyQuaternion(cam.quaternion).add(cam.position); h._armF.scale.set(30, 30, 1); s.pos.y = y0; for (let i = 0; i < 5; i++) { e._clk = (e._clk ?? performance.now()) + 16; e.step(e._clk); } return document.getElementById('game').toDataURL('image/png'); };
       return [s.pos.y, M.visible, !!any];
-    }, [t, process.env.CLASE || 'asalto', +(process.env.EV || 3.4)]));
+    }, [t, process.env.CLASE || 'asalto', +(process.env.EV || 0.6)]));
     const guarda = async (n, k, v) => { const u = await p.evaluate(([k, v]) => { if (v) EV(v); return toma(k); }, [k, v]); fs.writeFileSync(`${out}/${t}_${n}.png`, Buffer.from(u.split(',')[1], 'base64')); };
     if (process.env.EVS) for (const v of process.env.EVS.split(',')) await guarda('ev' + v, 0, +v); else for (const k of [0, 1]) await guarda(k, k);
   }
