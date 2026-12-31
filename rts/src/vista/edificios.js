@@ -156,7 +156,7 @@ export class Edificios {
 
   /* ---------- venirse abajo ---------- */
   /** `seVa`: lo desarmó su dueño, por las reglas de su facción. Baja enseguida, sin humo y sin dejar escombros. */
-  _cae(r, roto, seVa = false) { if (r.tipo === VALLA) seVa = true; const [espera, dura] = CAIDA(r.lado), entero = r.obra >= 1 && !seVa; if (!roto && entero) roto = true; r.caeT = 0; r.espera = roto && entero ? espera : 0; r.caeEn = entero ? dura : 0.45; r.roto = roto; r.tx = (azar(r.id + this.t) - 0.5) * 0.22; r.tz = (azar(r.id * 2 + this.t) - 0.5) * 0.22; if (!seVa) r.quema = max(r.quema, 0.55); r.dejo = false; this.caen.push(r); }
+  _cae(r, roto, seVa = false) { if (r.tipo === VALLA) { seVa = true; roto = false; } const [espera, dura] = CAIDA(r.lado), entero = r.obra >= 1 && !seVa; if (!roto && entero) roto = true; r.caeT = 0; r.espera = roto && entero ? espera : 0; r.caeEn = entero ? dura : 0.45; r.roto = roto; r.tx = (azar(r.id + this.t) - 0.5) * 0.22; r.tz = (azar(r.id * 2 + this.t) - 0.5) * 0.22; if (!seVa) r.quema = max(r.quema, 0.55); r.dejo = false; this.caen.push(r); }
   _cayendo(dt) {
     for (let i = this.caen.length - 1; i >= 0; i--) {
       const r = this.caen[i]; r.caeT += dt; const s = sujeta((r.caeT - r.espera) / r.caeEn, 0, 1), alto = r.obra < 1 ? r.m.alto * r.obra + 0.3 : r.m.alto, tiembla = r.caeT < r.espera ? 0.06 : 0.12 * (1 - s), b = r.caeT * 41 + r.semilla * 9; if (r.tipo === HUERTA) { this.caen.splice(i, 1); if (r.roto && r.obra >= 1) this._deja(r); continue; }
