@@ -18,18 +18,18 @@ const P = {
   launcher: { corte: -0.42, eje: 0.07, r: 0.05, abajo: [0.02, -0.3], lado: [0.05, 0.08, -0.3], riel: 0.0925 },
   pistol: { corte: -9, eje: 0.036, r: 0.011, abajo: [-0.006, -0.096], lado: [0, -0.016, -0.09], riel: 0 },
 };
-const CULATA = 0.045;                      // de acá para atrás es culata
+const CULATA = 0.045;                      // de acá para atrás es culata (cada facción puede traer la suya: PROPIO en models.js)
 const CAJON = new Map();                 // geometrías ya deformadas
 
-/** Copia deformada de la malla del chasis. Comparte uv, normales e índices con la original. */
-export function deformar(base, id, forma, quitaVisor) {
-  const c = P[id], k = [base.uuid, forma.canon, forma.grueso, forma.culata, quitaVisor].join('|'); let g = CAJON.get(k); if (g) return g;
+/** Copia deformada de la malla del chasis; `propio`: lo que la facción tiene distinto (corte, culata). Comparte uv, normales e índices con la original. */
+export function deformar(base, id, forma, quitaVisor, propio = null) {
+  const c = propio ? { ...P[id], ...propio } : P[id], culata = c.culata ?? CULATA, k = [base.uuid, forma.canon, forma.grueso, forma.culata, quitaVisor].join('|'); let g = CAJON.get(k); if (g) return g;
   const a = base.attributes.position.array, p = new Float32Array(a); g = new THREE.BufferGeometry();
   if (forma.canon || forma.grueso !== 1) for (let i = 0; i < p.length; i += 3) if (p[i + 2] < c.corte) {
     const q = Math.min(1, (c.corte - p[i + 2]) / 0.09 + 0.3), e = 1 + (forma.grueso - 1) * q;
     p[i] *= e; p[i + 1] = c.eje + (p[i + 1] - c.eje) * e; p[i + 2] -= forma.canon * (forma.canon > 0 ? Math.min(1, (c.corte - p[i + 2]) / 0.03) : 1);
   }
-  if (forma.culata !== 1) for (let i = 2; i < p.length; i += 3) if (p[i] > CULATA) p[i] = CULATA + (p[i] - CULATA) * forma.culata;
+  if (forma.culata !== 1) for (let i = 2; i < p.length; i += 3) if (p[i] > culata) p[i] = culata + (p[i] - culata) * forma.culata;
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', base.attributes.uv); g.setAttribute('normal', base.attributes.normal);
   if (quitaVisor && c.caja) {
     const I = base.index.array, n = [], [y0, z0, z1] = c.caja, dentro = (v) => a[v * 3 + 1] > y0 && a[v * 3 + 2] > z0 && a[v * 3 + 2] < z1;
@@ -53,8 +53,8 @@ export function otroVisor(id, que) {
 }
 
 /** Piezas que se cuelgan del chasis. `boca` es la z de la boca ya deformada. Devuelve { asm, avance } (cuánto se corrió la boca). */
-export function piezas(id, lista, boca, grueso = 1) {
-  const c = P[id], asm = new Assembly(id + '-piezas'), pon = (g, m, t) => { asm.add(g, m, t); g.dispose(); }, R = c.r * grueso; let avance = 0;
+export function piezas(id, lista, boca, grueso = 1, propio = null) {
+  const c = propio ? { ...P[id], ...propio } : P[id], asm = new Assembly(id + '-piezas'), pon = (g, m, t) => { asm.add(g, m, t); g.dispose(); }, R = c.r * grueso; let avance = 0;
   for (const q of lista) {
     const [ay, az] = c.abajo, [lx, ly, lz] = c.lado;
     if (q === 'silenciador') {

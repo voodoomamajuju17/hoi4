@@ -7,6 +7,7 @@ para que el horneado no les pinte sombra ajena; el hueso lleva "@clase".
 """
 import math
 import numpy as np
+import fusiles_mats
 from base import Obra, V, mat, rot
 
 ESC = 8.          # el horneado está pensado para piezas de varios metros
@@ -299,7 +300,7 @@ def moc_tirador(o):
         cerrar(o, v, f, "tela")
 
 
-MATS["tela"] = dict(c=(112, 18, 22), r=.9, me=0., g=.2, s=1., ba=0., fi=(60, 12, 14))
+MATS.update(fusiles_mats.ASC); MATS["tela"] = dict(c=(112, 18, 22), r=.9, me=0., g=.2, s=1., ba=0., fi=(60, 12, 14))
 
 
 # -- armas (origen en el hueso del arma, caño hacia +Y) ----------------------------------------------------
@@ -312,16 +313,8 @@ def empunadura(o, y=-.03): o.mover(mat(rot("x", 14), (0, y, -.03))); o.caja((0, 
 
 
 def arma_asalto(o):
-    piel(o, [(-.24, 0, .0, .022, .045), (-.2, 0, .002, .026, .055), (-.12, 0, .006, .026, .04), (-.05, 0, .01, .027, .042), (.1, 0, .012, .028, .046), (.2, 0, .012, .026, .036)], "hueso", 18, 3.6, "y")
-    o.caja((0, .0, .004), (.06, .24, .03), "grafito", b=.006); o.caja((0, -.247, -.002), (.044, .014, .1), "goma", b=.005)
-    cascara(o, [(.2, 0, .012, .027, .034), (.24, 0, .012, .03, .036), (.36, 0, .012, .026, .031), (.4, 0, .012, .021, .025)], "hueso", -60, 240, .006, 18, 3., "y"); o.caja((0, .3, .012), (.03, .2, .03), "grafito", b=.006)
-    cascara(o, [(.225, 0, .012, .029, .036), (.245, 0, .012, .03, .036)], "carmesi", -58, 238, .009, 18, 3., "y")
-    [o.caja((s * .032, .32 + i * .018, .014), (.006, .009, .02), "brasa") for s in (1, -1) for i in range(3)]
-    o.cil((0, .44, .012), .0105, .16, "acero", "y", 14); o.torno((0, .54, .012), [(.012, -.04), (.018, -.034), (.018, .03), (.014, .036), (.009, .036)], "grafito", "y", 18); [o.caja((0, .53 + i * .014, .028), (.02, .005, .008), "negro") for i in range(3)]
-    empunadura(o); o.mover(mat(rot("x", -10), (0, .1, -.03))); suelto(o, lambda: (o.caja((0, 0, -.07), (.028, .06, .14), "hueso2", b=.007), o.caja((0, .0, -.137), (.032, .066, .016), "carmesi", b=.004))); o.volver()
-    o.caja((0, .06, .062), (.018, .22, .012), "grafito", b=.003); [o.caja((0, -.03 + i * .016, .069), (.02, .007, .005), "grafito") for i in range(12)]
-    o.caja((0, .03, .092), (.036, .075, .04), "grafito", b=.009); lente(o, (0, .069, .094), .012, .012); o.cil((0, -.01, .094), .013, .01, "vidrio", "y", 14)
-    o.caja((.032, .1, .02), (.006, .05, .014), "ojo"); o.caja((0, .28, -.03), (.024, .05, .04), "goma", b=.007)
+    import fusiles_asc as F; F.al_hombro_(o, "rifle", suelto, k=1.08)
+
 
 
 def arma_antitanque(o):
@@ -336,15 +329,8 @@ def arma_antitanque(o):
 
 
 def arma_apoyo(o):
-    piel(o, [(-.26, 0, .0, .034, .05), (-.2, 0, .0, .05, .062), (0, 0, .004, .054, .064), (.09, 0, .004, .058, .066), (.13, 0, .004, .05, .058)], "hueso", 24, 3.2, "y")
-    cascara(o, [(-.05, 0, .002, .054, .063), (.03, 0, .004, .056, .065)], "carmesi", -50, 230, .008, 22, 3.2, "y"); o.cil((0, .16, .004), .046, .08, "grafito", "y", 26, b=.006)
-    for k in range(6):
-        a = math.pi / 3 * k; o.cil((.029 * math.cos(a), .42, .004 + .029 * math.sin(a)), .0095, .48, "acero", "y", 10); o.cil((.029 * math.cos(a), .665, .004 + .029 * math.sin(a)), .0125, .03, "grafito", "y", 10)
-    for y in (.3, .46, .62): o.cil((0, y, .004), .046, .022, "grafito", "y", 26, b=.004)
-    o.cil((0, .4, .004), .013, .44, "junta", "y", 10); tor(o, (0, .205, .004), .047, .0045, "brasa", "y", 26, 6)
-    empunadura(o, -.06); o.caja((0, -.285, .0), (.05, .05, .085), "goma", b=.01)
-    o.tubo([(-.03, -.05, .066), (-.03, -.04, .11), (-.03, .12, .11), (-.03, .13, .066)], .009, "grafito", 8); o.caja((-.03, .04, .11), (.026, .1, .024), "goma", b=.006)
-    suelto(o, lambda: o.caja((.062, .02, -.03), (.05, .1, .07), "hueso2", b=.01)); o.caja((0, .29, -.065), (.034, .05, .06), "goma", b=.009); o.caja((0, .24, -.05), (.03, .12, .03), "grafito", b=.006)
+    import fusiles_asc as F; F.al_hombro_(o, "lmg", suelto, k=1.14, t=(0, -.02, -.069))
+
 
 
 def arma_tirador(o):

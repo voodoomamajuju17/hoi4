@@ -50,12 +50,26 @@ def meter(p, d):
 def antih(p): p = V(p, float); x, y = p[:, 0], p[:, 1]; return p if np.sum(x * np.roll(y, -1) - y * np.roll(x, -1)) > 0 else p[::-1]
 
 
+LIVIANO = False                        # al_hombro (fusiles.py) lo prende: el arma en manos de un soldado va sin chaflanes ni detalles de milímetros
+
+
 def prisma(o, poli, w, m, ch=.0015, x=0.):
     """Perfil (y, z) de ancho total w centrado en x, con las dos caras achaflanadas."""
-    p = antih(poli); q = meter(p, ch); h = w / 2; k = len(p); v = []
-    for X, P in ((-h, q), (-h + ch, p), (h - ch, p), (h, q)): v += [(x + X, a, b) for a, b in P]
-    f = [(r * k + i, r * k + (i + 1) % k, (r + 1) * k + (i + 1) % k, (r + 1) * k + i) for r in range(3) for i in range(k)]
-    cerrar(o, v, f + [tuple(range(k - 1, -1, -1)), tuple(3 * k + i for i in range(k))], m)
+    p = antih(poli); h = w / 2; k = len(p); v = []
+    capas = ((-h, p), (h, p)) if LIVIANO else ((-h, meter(p, ch)), (-h + ch, p), (h - ch, p), (h, meter(p, ch))); n = len(capas)
+    for X, P in capas: v += [(x + X, a, b) for a, b in P]
+    f = [(r * k + i, r * k + (i + 1) % k, (r + 1) * k + (i + 1) % k, (r + 1) * k + i) for r in range(n - 1) for i in range(k)]
+    cerrar(o, v, f + [tuple(range(k - 1, -1, -1)), tuple((n - 1) * k + i for i in range(k))], m)
+
+
+def marco(o, ext, g, w, m, ch=.0012, x=0.):
+    """Bastidor calado: el contorno ext con una pared de g."""
+    p = antih(ext); b = meter(p, g); h = w / 2; k = len(p); v = []
+    if LIVIANO: R = ((-h, p), (h, p), (h, b), (-h, b))
+    else: a, c = meter(p, ch), meter(p, g - ch); R = ((-h, a), (-h + ch, p), (h - ch, p), (h, a), (h, c), (h - ch, b), (-h + ch, b), (-h, c))
+    n = len(R)
+    for X, P in R: v += [(x + X, s, t) for s, t in P]
+    cerrar(o, v, [(r * k + i, r * k + (i + 1) % k, ((r + 1) % n) * k + (i + 1) % k, ((r + 1) % n) * k + i) for r in range(n) for i in range(k)], m)
 
 
 def marco(o, ext, g, w, m, ch=.0012, x=0.):
@@ -218,7 +232,7 @@ def cinta(o):
 
 
 def EFE():
-    T = Taller("EFE"); o = T.en("rifle", tambien=FUS, juego="_chasis")
+    T = Taller("EFE"); o = T.en("sniper", juego="_chasis")
     CU = [(-.074, 0, .0735, .0145, .0175), (-.055, 0, .0725, .0195, .0235), (-.01, 0, .0725, .0208, .0245), (.07, 0, .0725, .0214, .0248), (.128, 0, .0735, .0228, .0246), (.146, 0, .074, .0232, .0242)]
     piel(o, CU, "verde", 28, 3., "y")
     cascara(o, [(.118, 0, .0735, .0226, .0246), (.147, 0, .074, .0232, .0242)], "bronce", -90, 270, .0022, 28, 3., "y", .001)
@@ -235,31 +249,8 @@ def EFE():
     prisma(o, [(-.058, .058), (-.03, .05), (-.034, .036), (-.056, .046)], .021, "verde", .003)
     casquillo_ventana(o, .0208, .028, .081, .092, .0135, "grafito"); tornillos(o, [(-.043, .0555), (.083, .053), (.026, .048)], .0163, "acero"); o.caja((-.0168, .02, .052), (.004, .013, .012), "grafito", b=.001)
     # caño dentro del guardamano (común)
-    T.en("rifle")
-    GM = [(.146, 0, .074, .0226, .0236), (.18, 0, .0745, .0238, .0252), (.26, 0, .0745, .0242, .0256), (.34, 0, .075, .0232, .0242), (.386, 0, .075, .0205, .0215)]
-    piel(o, GM, "verde", 28, 3., "y"); cascara(o, [(.368, 0, .075, .0212, .0223), (.39, 0, .075, .0202, .0212)], "bronce", -90, 270, .0024, 28, 3., "y", .001)
-    nervio(o, GM, [(.148, 44), (.19, 22), (.24, -14), (.3, -30), (.37, -24)], .0022); nervio(o, GM, [(.148, -30), (.2, -10), (.25, 24), (.31, 40), (.37, 34)], .0019); nervio(o, GM, [(.15, 20), (.21, 48), (.28, 52), (.34, 48)], .0009, "savia", d=.0004)
-    for i in range(5):
-        for g in (6, 174): p = en_piel(GM, .182 + i * .036, g, -.0006); o.caja(p, (.003, .02, .0068), "negro", b=.0009); s = 1 if g < 90 else -1; o.tubo([(p[0] + s * .0012, p[1] - .012, p[2] - .005), (p[0] + s * .0012, p[1] + .012, p[2] - .005)], .0007, "bronce", 5)
-    riel(o, .15, .382, RIEL); o.caja((0, .262, .096), (.0135, .23, .009), "verde2", b=.0015); o.cil((0, .41, BORE), .0082, .07, "acero", "y", 18); o.cil((0, .398, BORE), .0122, .018, "bronce", "y", 20, b=.002); freno(o, .438, BORE, .0078, "grafito")
-    o.caja((.0262, .335, .077), (.008, .042, .016), "grafito", b=.002); o.cil((.028, .357, .077), .006, .008, "grafito", "y", 14); o.cil((.028, .3615, .077), .0045, .001, "luz", "y", 12)
-    culata_efe(o); visor_efe(o, *VISOR["rifle"], RIEL)
-    # -- ametralladora: camisa de bronce calada, bípode, tambor
-    o = T.en("lmg"); GL = [(.146, 0, .072, .0234, .0252), (.2, 0, .071, .0252, .0268), (.27, 0, .071, .025, .0264), (.292, 0, .073, .0225, .0235)]
-    piel(o, GL, "verde", 28, 3., "y"); nervio(o, GL, [(.148, 40), (.19, 10), (.23, -28), (.285, -30)], .0024); nervio(o, GL, [(.148, -34), (.2, 0), (.25, 36), (.285, 40)], .002); nervio(o, GL, [(.15, 14), (.2, 44), (.28, 14)], .0009, "savia", d=.0004)
-    riel(o, .15, .29, RIEL); o.caja((0, .22, .0965), (.0135, .138, .008), "verde2", b=.0015); o.cil((0, .4, BORE), .0118, .22, "acero", "y", 20)
-    for y in (.294, .336, .378, .42, .462): tor(o, (0, y, BORE), .0205, .0032, "bronce", "y", 24, 8)
-    for k in range(8): a = math.pi * (k + .5) / 4; o.tubo([(.0205 * math.cos(a), .292, BORE + .0205 * math.sin(a)), (.0205 * math.cos(a), .464, BORE + .0205 * math.sin(a))], .0026, "bronce", 6)
-    freno(o, .47, BORE, .0112, "grafito", .055, 3)
-    prisma(o, [(.286, .046), (.33, .046), (.33, .056), (.286, .06)], .036, "verde2", .002)
-    for s in (1, -1): o.tubo([(s * .015, .325, .044), (s * .017, .2, .034)], .0042, "grafito", 8); o.caja((s * .0172, .196, .033), (.011, .02, .012), "goma", b=.002)
-    o.tubo([(-.02, .16, .1), (-.034, .165, .128), (-.034, .24, .128), (-.02, .246, .1)], .0045, "verde2", 8); o.caja((-.034, .202, .128), (.0125, .06, .013), "corteza", b=.003)
-    culata_efe(o); soporte_efe(o, "lmg")
-    cinta(o)
-    o = T.en("lmg", "magazine"); o.torno((0, 0, -.1), [(.0, -.037), (.03, -.037), (.034, -.034), (.048, -.036), (.056, -.029), (.056, .029), (.048, .036), (.034, .034), (.03, .037), (.0, .037)], "verde", "x", 36, tapas=False)
-    for s in (1, -1): tor(o, (s * .034, 0, -.1), .041, .0022, "bronce", "x", 30, 6); tor(o, (s * .0365, 0, -.1), .022, .0014, "savia", "x", 24, 5); o.torno((s * .036, 0, -.1), [(.013, 0), (.013, s * .003), (.009, s * .004)], "bronce", "x", 16)
-    for k in range(9): a = 2 * math.pi * k / 9; o.mover(mat(rot("x", 40 * k), (0, 0, -.1))); o.caja((0, 0, .0565), (.05, .012, .003), "verde2", b=.001); o.volver()
-    piel(o, [(-.055, 0, 0, .0125, .032), (.002, 0, 0, .0125, .0315)], "grafito", 20, 5.)
+    import fusiles_efe as nuevas        # el fusil y la ametralladora tienen cuerpo propio
+    nuevas.poner(T)
     # -- tirador: caño largo acanalado, mira grande, apoyamejilla
     o = T.en("sniper"); GS = [(.146, 0, .074, .0226, .0236), (.2, 0, .0735, .024, .0262), (.3, 0, .074, .0236, .0252), (.38, 0, .075, .0212, .0222), (.42, 0, .075, .0165, .017)]
     piel(o, GS, "verde", 28, 3., "y"); nervio(o, GS, [(.148, 40), (.22, 12), (.3, -20), (.41, -10)], .0022); nervio(o, GS, [(.148, -34), (.22, -30), (.3, 10), (.41, 24)], .0019); nervio(o, GS, [(.15, 10), (.22, 46), (.31, 46), (.4, 40)], .0009, "savia", d=.0004); cascara(o, [(.4, 0, .075, .019, .0198), (.424, 0, .075, .0163, .0168)], "bronce", -90, 270, .0024, 28, 3., "y", .001)
@@ -274,8 +265,8 @@ def EFE():
     for y in (.022, .1): prisma(o, [(yc + y - .009, RIEL - .004), (yc + y + .009, RIEL - .004), (yc + y + .007, zc - .012), (yc + y - .007, zc - .012)], .024, "bronce", .0015)
     culata_efe(o); prisma(o, [(-.09, .094), (-.205, .094), (-.2, .112), (-.1, .112)], .026, "corteza", .005)
     # piezas móviles del chasis
-    o = T.en("rifle", "magazine", ("sniper",)); cargador(o, .0255, .0655, .2, .03, "grafito", "verde2", "bronce")
-    o = T.en("rifle", "charging", FUS); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "grafito", .001); [prisma(o, [(-.04, -.005), (-.028, -.0045), (-.029, .0045), (-.039, .005)], .017, "bronce", .0015, s * .0145) for s in (1, -1)]; [o.caja((s * (.012 + i * .0042), -.0402, 0), (.0018, .002, .0072), "grafito") for s in (1, -1) for i in range(3)]
+    o = T.en("sniper", "magazine"); cargador(o, .0255, .0655, .2, .03, "grafito", "verde2", "bronce")
+    o = T.en("sniper", "charging"); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "grafito", .001); [prisma(o, [(-.04, -.005), (-.028, -.0045), (-.029, .0045), (-.039, .005)], .017, "bronce", .0015, s * .0145) for s in (1, -1)]; [o.caja((s * (.012 + i * .0042), -.0402, 0), (.0018, .002, .0072), "grafito") for s in (1, -1) for i in range(3)]
     o = T.en("rifle", "bolt", FUS); o.cil((0, .046, 0), .0125, .09, "acero", "y", 18, b=.0015); o.caja((.0175, .062, .006), (.007, .05, .0095), "acero", b=.0012); o.cil((.0265, .05, .006), .0036, .015, "grafito", "x", 12, b=.001); o.cil((.0335, .05, .006), .0052, .006, "bronce", "x", 14, b=.0015)
     o = T.en("rifle", "trigger", FUS + ("smg", "launcher")); gatillo(o, "bronce")
     o = T.en("rifle", "selector", FUS + ("smg", "launcher")); selector(o, "bronce", "grafito")
@@ -421,30 +412,14 @@ def culata_asc(o, z=.07, larga=0.):
 
 
 def ASC():
-    T = Taller("ASC"); o = T.en("rifle", tambien=FUS, juego="_chasis")
+    T = Taller("ASC"); o = T.en("sniper", juego="_chasis")
     octo(o, [(-.062, .074, .015, .017), (-.052, .0745, .0205, .0225), (.064, .0745, .0212, .0232), (.07, .0745, .0212, .0232)], "hueso", .3); octo(o, [(.072, .0745, .02, .0215), (.076, .0745, .0228, .025), (.132, .0745, .0236, .0258), (.146, .0745, .0228, .025)], "hueso", .3); octo(o, [(.066, .0745, .0205, .0222), (.078, .0745, .0205, .0222)], "negro", .3, tapas=False)
     prisma(o, [(-.056, .064), (.142, .064), (.142, .05), (.104, .045), (.1, .012), (.02, .0085), (.018, .034), (-.034, .034), (-.052, .046)], .0285, "carmesi", .002); octo(o, [(.024, .031, .0162, .0135), (.03, .031, .0178, .0165), (.09, .0325, .0178, .0165), (.096, .0325, .0162, .0135)], "hueso", .25); prisma(o, [(.0195, .0125), (.102, .016), (.1012, .006), (.0205, .0035)], .035, "grafito", .0015)
     triangulos(o, .0142, .112, .0565, .0115, 3, paso=.0095); triangulos(o, .0144, -.04, .053, .0125, 5, paso=.0112); [o.caja((s * .0212, .012, .0745), (.0012, .05, .0032), "brasa") for s in (-1,)]; [prisma(o, [(-.046, .083), (-.026, .083), (-.036, .066), (-.046, .066)], .0016, "carmesi", .0003, s * .0207) for s in (1, -1)]
     riel(o, -.052, .144, RIEL); prisma(o, [(-.05, .092), (.144, .092), (.144, .0995), (-.05, .0995)], .0165, "carmesi", .0012); guardamonte(o, -.012, .03, .034, .008, "carmesi", .0105); empunadura(o, -.015, .035, .38, .108, .031, "goma", "carmesi", "hueso2")
     casquillo_ventana(o, .0208, .028, .081, .092, .0135, "grafito"); tornillos(o, [(-.046, .056), (.1, .0555), (.012, .046)], .0145, "acero", .003); o.caja((-.0168, .02, .046), (.005, .013, .012), "grafito", b=.001)
-    o = T.en("rifle"); octo(o, [(.149, .0745, .0215, .023), (.153, .0745, .0238, .026), (.27, .0745, .0242, .0262), (.276, .0745, .0225, .0245)], "hueso", .3); octo(o, [(.28, .0745, .0225, .0245), (.286, .0745, .024, .026), (.425, .0748, .0225, .0238), (.43, .0748, .021, .022)], "hueso", .3); octo(o, [(.14, .0745, .0212, .023), (.43, .0745, .0205, .0218)], "grafito", .3)
-    triangulos(o, .0238, .3, .078, .016, 3, paso=.013); [o.caja((s * .0232, .385, .074), (.002, .06, .0042), "negro", b=.0005) for s in (1, -1)]; [o.caja((s * .0243, .21, .069), (.0014, .08, .0028), "carmesi") for s in (1, -1)]
-    prisma(o, [(.15, .05), (.37, .053), (.36, .046), (.3, .0435), (.17, .0425)], .021, "carmesi", .0015); octo(o, [(.43, .075, .0165, .0175), (.434, .075, .0185, .0195), (.468, .075, .0175, .0185), (.476, .075, .014, .0145)], "grafito", .29); o.cil((0, .4765, .075), .0095, .003, "acero", "y", 18, hueco=.006); o.cil((0, .4765, .075), .006, .001, "negro", "y", 16); octo(o, [(.438, .075, .0192, .0202), (.446, .075, .0192, .0202)], "carmesi", .29)
-    riel(o, .15, .34, RIEL); prisma(o, [(.15, .0955), (.36, .0955), (.35, .0995), (.15, .0995)], .0165, "carmesi", .001)
-    for i in range(3): y = .2 + i * .034; octo(o, [(y - .014, .1115, .0085, .0075), (y - .01, .112, .0112, .0095), (y + .006, .112, .0112, .0095)], "hueso", .3); ojo(o, (0, y + .009, .112), .0062, .008)
-    culata_asc(o); visor_asc(o, *VISOR["rifle"], RIEL)
-    # -- ametralladora: tres caños que giran, tambor
-    o = T.en("lmg"); octo(o, [(.149, .073, .0225, .0245), (.154, .072, .0255, .028), (.27, .072, .0262, .0285), (.28, .073, .0245, .026)], "hueso", .3); [o.caja((s * .0262, .21, .068), (.0014, .07, .0032), "brasa") for s in (1, -1)]; octo(o, [(.268, .072, .0272, .0296), (.281, .072, .0272, .0294)], "carmesi", .3)
-    for k in range(3): a = math.pi / 2 + 2 * math.pi * k / 3; c, s = .0125 * math.cos(a), .0125 * math.sin(a); o.cil((c, .39, .074 + s), .0066, .24, "acero", "y", 14); o.cil((c, .505, .074 + s), .0085, .022, "grafito", "y", 14, b=.001, hueco=.0045); o.cil((c, .514, .074 + s), .0045, .001, "negro", "y", 12)
-    for y, r, m in ((.292, .026, "grafito"), (.36, .0232, "carmesi"), (.43, .0232, "grafito"), (.484, .0238, "carmesi")): o.cil((0, y, .074), r, .014, m, "y", 28, b=.002)
-    riel(o, .15, .262, RIEL); prisma(o, [(.15, .096), (.27, .096), (.27, .0995), (.15, .0995)], .0165, "carmesi", .001); prisma(o, [(.2, .046), (.285, .046), (.31, .038), (.31, .03), (.2, .036)], .03, "carmesi", .002)
-    for s in (1, -1): o.tubo([(s * .015, .3, .035), (s * .019, .18, .03)], .0045, "grafito", 8); o.caja((s * .019, .176, .029), (.012, .02, .013), "goma", b=.002)
-    manguera(o, [(-.02, .1, .05), (-.034, .16, .046), (-.03, .24, .05), (-.022, .28, .062)], .0042); manguera(o, [(-.02, .1, .058), (-.036, .17, .056), (-.03, .25, .06), (-.02, .28, .07)], .0034)
-    o.tubo([(-.02, .16, .1), (-.036, .165, .128), (-.036, .24, .128), (-.02, .246, .1)], .0045, "grafito", 8); o.caja((-.036, .202, .128), (.0125, .06, .013), "goma", b=.003); culata_asc(o); soporte_asc(o, "lmg")
-    cinta(o)
-    o = T.en("lmg", "magazine"); o.torno((0, 0, -.1), [(.0, -.037), (.04, -.037), (.0575, -.025), (.0575, .025), (.04, .037), (.0, .037)], "hueso", "x", 8, tapas=False); o.torno((0, 0, -.1), [(.056, -.006), (.0595, -.0055), (.0595, .0055), (.056, .006)], "carmesi", "x", 8, tapas=False)
-    for s in (1, -1): o.torno((s * .037, 0, -.1), [(.03, 0), (.03, s * .0022), (.026, s * .003), (.024, s * .001)], "grafito", "x", 8); o.torno((s * .0375, 0, -.1), [(.018, 0), (.018, s * .0018), (.012, s * .0022)], "brasa", "x", 8)
-    octo(o, [(-.032, -.028, .0125, .029), (.032, -.028, .0125, .029)], "grafito", .15)
+    import fusiles_asc as nuevas        # el fusil y la ametralladora tienen cuerpo propio
+    nuevas.poner(T)
     # -- tirador: acelerador de dos rieles con núcleo encendido
     o = T.en("sniper"); octo(o, [(.149, .0745, .0215, .023), (.153, .0745, .0238, .026), (.29, .0745, .024, .026), (.31, .0745, .0205, .0215)], "hueso", .3); [o.caja((s * .0241, .23, .07), (.0014, .09, .003), "carmesi") for s in (1, -1)]; triangulos(o, .0238, .175, .082, .012, 4, paso=.0105)
     for s in (1, -1): prisma(o, [(.29, .061), (.74, .064), (.75, .069), (.75, .081), (.74, .086), (.29, .089)], .0085, "grafito", .0015, s * .0115); [prisma(o, [(.325 + i * .06, .0595), (.36 + i * .06, .0595), (.366 + i * .06, .0905), (.331 + i * .06, .0905)], .006, "hueso", .0016, s * .0165) for i in range(7)]
@@ -455,7 +430,7 @@ def ASC():
     for y in (.03, .11): prisma(o, [(yc + y - .009, RIEL - .004), (yc + y + .009, RIEL - .004), (yc + y + .006, zc - .012), (yc + y - .006, zc - .012)], .024, "carmesi", .0015)
     octo(o, [(yc + .03, zc + .024, .008, .006), (yc + .056, zc + .024, .008, .006)], "grafito"); culata_asc(o); octo(o, [(-.08, .116, .011, .006), (-.09, .117, .014, .0085), (-.17, .116, .014, .0085), (-.18, .115, .011, .006)], "goma", .3)
     # móviles
-    o = T.en("rifle", "magazine", ("sniper",)); cargador_asc(o, .0255, .0655, .19, .02); o = T.en("rifle", "charging", FUS); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "grafito", .001); [prisma(o, [(-.041, -.005), (-.028, -.0045), (-.03, .0045), (-.039, .005)], .0165, "carmesi", .0012, s * .0148) for s in (1, -1)]
+    o = T.en("sniper", "magazine"); cargador_asc(o, .0255, .0655, .19, .02); o = T.en("sniper", "charging"); prisma(o, [(-.036, -.004), (.02, -.003), (.02, .003), (-.036, .0045)], .014, "grafito", .001); [prisma(o, [(-.041, -.005), (-.028, -.0045), (-.03, .0045), (-.039, .005)], .0165, "carmesi", .0012, s * .0148) for s in (1, -1)]
     o = T.en("rifle", "bolt", FUS); o.cil((0, .046, 0), .0125, .09, "acero", "y", 18, b=.0015); o.caja((.0175, .062, .006), (.007, .05, .0095), "acero", b=.0012); o.caja((.027, .05, .006), (.014, .007, .007), "grafito", b=.001); o.caja((.0345, .05, .006), (.006, .012, .011), "carmesi", b=.0015)
     o = T.en("rifle", "trigger", FUS + ("smg", "launcher")); gatillo(o, "acero"); o = T.en("rifle", "selector", FUS + ("smg", "launcher")); selector(o, "carmesi", "grafito")
     subfusil_asc(T); pistola_asc(T); brazo_asc(T)

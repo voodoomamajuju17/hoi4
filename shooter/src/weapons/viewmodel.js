@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Arm, HAND_POSES } from './hands.js';
 import { buildClips, makeSampleResult } from './clips.js';
 import { triCount, mergeAll } from './geometry.js';
-import { ARMAS, armarVisor, Pieles, NODOS_ESPECIAL } from './models.js';
+import { ARMAS, fichaDe, armarVisor, Pieles, NODOS_ESPECIAL } from './models.js';
 import { armarPiezas, ubica } from '../especiales/piezas.js';
 import { deformar, otroVisor, piezas } from './taller.js';
 import {
@@ -303,7 +303,7 @@ export class Viewmodel {
    * One mesh per material per assembly: a whole rifle lands in 7-9 draw calls.
    */
   addWeapon(id, def) {
-    const A = ARMAS[id], n = A.nodos;
+    const A = fichaDe(this.pieles.bando, id);
     const group = new THREE.Object3D();
     group.name = `weapon-${id}`;
     group.visible = false;
@@ -328,39 +328,30 @@ export class Viewmodel {
     const meshes = this._armar(visor.asm, base, `${id}-visor`);
     for (const m of meshes) tris += triCount(m.geometry);
 
-    // Seat the moving parts at their rest transforms.
-    if (parts.magazine && n.magSeat) applyNode(parts.magazine, n.magSeat);
-    if (parts.charging && n.chargeRest) applyNode(parts.charging, n.chargeRest);
-    if (parts.bolt && n.boltRest) applyNode(parts.bolt, n.boltRest);
-    if (parts.slide && n.slideRest) applyNode(parts.slide, n.slideRest);
-    if (parts.trigger && n.triggerPivot) applyNode(parts.trigger, n.triggerPivot);
-    if (parts.selector && n.selectorPivot) applyNode(parts.selector, n.selectorPivot);
-
     const entry = {
-      id, def, group, parts, meshes, tris, nodos: n,
-      clips: buildClips(n, def),
+      id, def, group, parts, meshes, tris,
       // the sight point, in weapon space
       sight: new THREE.Vector3().fromArray(visor.sight),
       muzzle: new THREE.Vector3().fromArray(A.boca),
-      eject: new THREE.Vector3().fromArray(n.eject),
-      ejectDir: new THREE.Vector3().fromArray(n.ejectDir).normalize(),
-      optic: visor.optica,
-      magSeatPos: new THREE.Vector3().fromArray(n.magSeat.pos),
-      magSeatQuat: new THREE.Quaternion().setFromEuler(new THREE.Euler().fromArray(n.magSeat.rot)),
-      gripR: n.gripR,
-      gripL: n.gripL,
-      chargePull: new THREE.Vector3().fromArray(n.chargePull ?? [0, 0, 0]),
-      boltTravel: new THREE.Vector3().fromArray(n.boltTravel ?? [0, 0, 0]),
-      slideTravel: new THREE.Vector3().fromArray(n.slideTravel ?? [0, 0, 0]),
-      triggerPull: n.triggerPull ?? -0.3,
-      magLen: A.magLen,
-      shell: A.shell,
+      eject: new THREE.Vector3(), ejectDir: new THREE.Vector3(), optic: visor.optica,
+      magSeatPos: new THREE.Vector3(), magSeatQuat: new THREE.Quaternion(), chargePull: new THREE.Vector3(), boltTravel: new THREE.Vector3(), slideTravel: new THREE.Vector3(),
       lhandPose: id === 'pistol' ? 'cup' : 'clamp',
       visor, fabrica: meshes.slice(), extra: null, clave: '',
     };
-    this._fitSupportHand(entry);
+    this._acomodar(entry);
     this.weapons.set(id, entry);
     return entry;
+  }
+
+  /** Pone cada pieza móvil y los puntos de agarre donde los tiene la facción del jugador. Se repite al cambiar de bando. */
+  _acomodar(w) {
+    const A = fichaDe(this.pieles.bando, w.id), n = A.nodos, p = w.parts; if (w.ficha === A) return; w.ficha = A; w.nodos = n;
+    for (const [k, q] of [['magazine', 'magSeat'], ['charging', 'chargeRest'], ['bolt', 'boltRest'], ['slide', 'slideRest'], ['trigger', 'triggerPivot'], ['selector', 'selectorPivot']]) if (p[k] && n[q]) applyNode(p[k], n[q]);
+    w.eject.fromArray(n.eject); w.ejectDir.fromArray(n.ejectDir).normalize();
+    w.magSeatPos.fromArray(n.magSeat.pos); w.magSeatQuat.setFromEuler(new THREE.Euler().fromArray(n.magSeat.rot));
+    w.gripR = n.gripR; w.gripL = n.gripL; w.triggerPull = n.triggerPull ?? -0.3; w.magLen = A.magLen; w.shell = A.shell;
+    w.chargePull.fromArray(n.chargePull ?? [0, 0, 0]); w.boltTravel.fromArray(n.boltTravel ?? [0, 0, 0]); w.slideTravel.fromArray(n.slideTravel ?? [0, 0, 0]);
+    w.clips = buildClips(n, w.def); this._fitSupportHand(w);
   }
 
   /**
@@ -397,10 +388,10 @@ export class Viewmodel {
 
   /** Deja el chasis `id` con los números y la forma de `def` (battle/arsenal.js): caño, cargador, mira y accesorios. */
   montar(id, def) {
-    const w = this.weapons.get(id), F = def.forma, A = ARMAS[id]; w.def = def; w.clips = buildClips(w.nodos, def); if (!F) return w;
+    const w = this.weapons.get(id), F = def.forma, A = w.ficha; w.def = def; w.clips = buildClips(w.nodos, def); if (!F) return w;
     const clave = this.pieles.bando + JSON.stringify(F); if (clave === w.clave) return w; w.clave = clave;
     const otro = !!F.mira, boca = A.boca[2] - F.canon;
-    for (const m of w.group.children) if (m.name === `piel-${id}.body`) m.geometry = deformar(m.userData.base, id, F, otro);
+    for (const m of w.group.children) if (m.name === `piel-${id}.body`) m.geometry = deformar(m.userData.base, id, F, otro, A.taller);
     for (const m of w.parts.magazine?.children ?? []) if (m.userData.base) m.scale.set(...F.cargador);
     w.magLen = A.magLen * F.cargador[1];
     if (w.extra) { w.extra.removeFromParent(); w.extra.traverse((o) => o.geometry?.dispose()); }
@@ -408,13 +399,13 @@ export class Viewmodel {
     for (const m of w.fabrica) m.visible = !otro;
     const V = otro ? otroVisor(id, F.mira) : w.visor; if (otro) this._armar(V.asm, G, `${id}-mira`);
     w.optic = V.optica; w.sight.fromArray(V.sight);
-    const Z = piezas(id, F.piezas, boca, F.grueso); if (F.piezas.length) this._armar(Z.asm, G, `${id}-pieza`);
+    const Z = piezas(id, F.piezas, boca, F.grueso, A.taller); if (F.piezas.length) this._armar(Z.asm, G, `${id}-pieza`);
     w.muzzle.set(A.boca[0], A.boca[1], boca - Z.avance);
     return w;
   }
 
   /** Brazos y armas del bando del jugador. */
-  setTeam(team) { if (this.pieles.vestir(team)) for (const w of this.weapons.values()) w.clave = null; }
+  setTeam(team) { if (this.pieles.vestir(team)) for (const w of this.weapons.values()) if (w.visor) { this._acomodar(w); w.clave = null; } }
 
   /** Cierra los dedos de la mano de apoyo sobre el guardamano, una vez por arma (Arm.fitToCylinder). */
   _fitSupportHand(w) {

@@ -60,6 +60,40 @@ export const ARMAS = {
   pistol: { nodos: PISTOLA, boca: [0, 0.036, -0.135], partes: CORTO, shell: V9, magLen: 0.108 },
 };
 
+/**
+ * Lo que cada facción tiene distinto en su fusil y su ametralladora (tools/modelos/fusiles_<sigla>.py, NODOS): dónde van el cargador, la manija y
+ * el cerrojo, y para el taller dónde cuelgan los accesorios (abajo) y desde dónde se encoge la culata.
+ */
+const caja = (z = -0.078, x = -0.004) => ({ magSeat: { pos: [x, 0.05, z], rot: [0, 0, 0] } });
+export const PROPIO = {
+  EFE: {
+    rifle: {                                                        // cargador detrás de la empuñadura, manija al costado izquierdo
+      nodos: { chamber: [0, BORE, 0.065], eject: [0.0245, 0.08, 0.065], magSeat: { pos: [0, 0.056, 0.15], rot: [0.1, 0, 0] }, chargeRest: { pos: [-0.0235, 0.0885, -0.112], rot: [0, 0, 0] }, chargePull: [0, 0, 0.06], boltRest: { pos: [0.0022, 0.0765, 0.11], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.046] },
+      magLen: 0.15, taller: { abajo: [0.02, -0.335], lado: [0.033, 0.078, -0.3], culata: 0.198 },
+    },
+    lmg: {
+      nodos: { ...caja(), chamber: [0, BORE, -0.03], eject: [0.0265, 0.076, -0.028], chargeRest: { pos: [-0.0235, 0.0742, -0.034], rot: [0, 0, 0] }, chargePull: [0, 0, 0.072], boltRest: { pos: [0, 0.076, 0.021], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.04] },
+      magLen: 0.13, taller: { abajo: [0.03, -0.255], culata: 0.068 },
+    },
+  },
+  ASC: {
+    rifle: {
+      nodos: { boltRest: { pos: [0, BORE, 0], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.04], eject: [0.0272, 0.079, -0.04] },
+      magLen: 0.19, taller: { abajo: [0.0165, -0.33], culata: 0.06 },
+    },
+    lmg: {
+      nodos: { ...caja(), chamber: [0, BORE, -0.03], eject: [0.0275, 0.072, -0.03], chargeRest: { pos: [-0.0225, 0.0885, -0.04], rot: [0, 0, 0] }, chargePull: [0, 0, 0.072], boltRest: { pos: [0, 0.0675, 0.018], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.034] },
+      magLen: 0.13, taller: { abajo: [0.029, -0.255], culata: 0.068 },
+    },
+  },
+};
+const FICHAS = {};
+/** La ficha del arma `id` en manos de `bando`: la común más lo propio. */
+export function fichaDe(bando, id) {
+  const m = modelo(bando, 'armas'), k = m + id; if (FICHAS[k]) return FICHAS[k];
+  const A = ARMAS[id], P = PROPIO[m.split('_')[0]]?.[id]; return (FICHAS[k] = P ? { ...A, ...P, nodos: { ...A.nodos, ...P.nodos, magLen: P.magLen ?? A.magLen } } : A);
+}
+
 /** Arma el visor de `id`: devuelve la pieza (a construir por el viewmodel) y sus datos ópticos. */
 export function armarVisor(id) {
   const asm = new Assembly(id + '-visor'), A = ARMAS[id];

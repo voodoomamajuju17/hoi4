@@ -575,7 +575,7 @@ Del mod (`../spec/`) salen los dos países, los umbrales de Bioacero (5, 10 y 15
 - `src/battle/soldiers.js`: los dos bandos comparten esqueleto y toda la animación sale por código: pisadas con cinemática inversa, inercia, rodilla en tierra, recarga con cargador suelto, granada, sacudón al recibir un tiro, faldones con resorte.
 - `src/battle/muneco.js`: cuerpo que cae al morir (15 puntos unidos por varillas), empujado por el tiro o la explosión. Es solo visual.
 - `src/battle/modelos.js`: lee los modelos de `public/modelos/` y los pone en escena.
-- `src/weapons/models.js`: las seis armas de cada bando y dónde van las manos, el cargador y la mira.
+- `src/weapons/models.js`: las seis armas de cada bando y dónde van las manos, el cargador y la mira. `PROPIO` guarda lo que cambia de lugar en el fusil y la ametralladora de cada facción (el cargador de la Lenga-31 va detrás de la empuñadura, por ejemplo) y tiene que coincidir con `NODOS` en `tools/modelos/fusiles_<sigla>.py`.
 - `tools/modelos/`: con qué se hacen los modelos (ver abajo). `tools/arte/`: retratos (`retratos.cjs` y `recortar.py`), fotos de los mapas y portada (`mapas.cjs` y `achicar.py`).
 - El resto (`core`, `render`, `sky`, `physics`, `player`, `weapons`, `fx`, `audio`, `materials`) es el motor de [Claude-of-Duty](https://github.com/mshumer/Claude-of-Duty), de mshumer, con cambios. Licencia MIT, en `LICENSE-claude-of-duty`.
 
@@ -626,6 +626,7 @@ Las unidades son las del mod, en versión sin reducir y con sus texturas hornead
 | Armas fijas | nuevas, con las formas de cada bando (`fijas.py` y un `fijas_<sigla>.py` por facción) |
 | Autómatas de la Comuna | rehechos con más detalle a partir de `ASC_infanteria` y `ASC_marina` (`asc_automata.py`) |
 | Armas y brazos en primera persona | nuevos, con las formas y colores de cada bando (`armas.py` y un `armas_<sigla>.py` por facción) |
+| Fusil avanzado y ametralladora del Imperio y de la Comuna | nuevos, a partir del fusil avanzado que dibuja el mod (`assets/<sigla>/weapons/`): Lenga-31 y Alerce, Norma-7 y su ametralladora (`fusiles.py`, `fusiles_efe.py`, `fusiles_asc.py`). El mismo modelo va en la mano del jugador y, sin el detalle fino, en la de los soldados |
 
 El tren de aterrizaje de las naves se agrega en el juego porque en el mod siempre vuelan. Los vehículos quemados del mapa usan los mismos modelos. Terreno, edificios, árboles y sonidos se generan por código:
 

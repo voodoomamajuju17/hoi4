@@ -25,6 +25,7 @@ const frac = (x) => x - Math.floor(x);
 const GUARDA = { asalto: [-0.02, -0.045, -0.29], antitanque: [-0.02, -0.06, -0.25], apoyo: [-0.02, -0.05, -0.27], tirador: [-0.02, -0.04, -0.3], martillo: [0, -0.42, 0.045] }; GUARDA.general = GUARDA.asalto;      // el oficial lleva el fusil de asalto de su facción
 // de dónde se toma lo que se cambia al recargar
 const TOMA = { asalto: [0, -0.12, -0.11], antitanque: [0, 0.03, -0.62], apoyo: [-0.03, -0.12, -0.03], tirador: [0, -0.09, -0.09], martillo: [0, 0, 0] }; TOMA.general = TOMA.asalto;
+const PORTATIL = { asalto: 1, apoyo: 1, general: 1 };      // a estos se les mide el cargador en el modelo (preparar)
 
 /** Medidas de un modelo, calculadas una vez. */
 function preparar(M) {
@@ -38,6 +39,8 @@ function preparar(M) {
   const geo = M.geos[0], p = geo.attributes.position, si = geo.attributes.skinIndex; let m = 1e9; R.boca = new V3();
   for (let i = 0; i < p.count; i++) if (si.getX(i) === I.gun && p.getZ(i) < m) { m = p.getZ(i); R.boca.fromBufferAttribute(p, i); }
   R.boca.sub(W[I.gun].t); R.boca.x = 0; R.boca.y = clamp(R.boca.y, 0, 0.08);
+  // y el cargador: del medio para abajo es de donde se lo agarra al recargar (cada facción lo tiene en otro lado)
+  if (I.carg !== undefined) { const c = new THREE.Box3(); for (let i = 0; i < p.count; i++) if (si.getX(i) === I.carg) c.expandByPoint(_v.fromBufferAttribute(p, i)); if (!c.isEmpty()) { c.getCenter(_v).sub(W[I.gun].t); R.toma = [_v.x, _v.y - (c.max.y - c.min.y) * 0.2, _v.z]; } }
   return (M.ref = R);
 }
 
@@ -280,7 +283,7 @@ export class SoldierView {
     /* derecha en la empuñadura; al final de la recarga, monta */
     _s.set(0, -0.105, 0.045).applyQuaternion(g.quaternion).add(g.position); if (md > 0.01) _s.lerp(_y.set(0.09, -0.24 + Math.sin(this.t * 7) * 0.05, -0.46), md); this._arm('R', R.hR, _s, 1);
     /* izquierda */
-    const G = GUARDA[this.cls], T = TOMA[this.cls];
+    const G = GUARDA[this.cls], T = (PORTATIL[this.cls] && R.toma) || TOMA[this.cls];
     _s.set(G[0], G[1], G[2] + r * 0.04).applyQuaternion(g.quaternion).add(g.position);
     if (cub) { cub.position.set(0, 0, 0); cub.scale.setScalar(this.vac ? 0.001 : 1); }
     if (k >= 0) {

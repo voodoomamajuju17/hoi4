@@ -120,7 +120,7 @@ const v3 = (x, y, z) => [x, y, z];
 export function buildClips(nodes, def) {
   const grip = nodes.gripL;
   const seat = nodes.magSeat.pos;
-  const magLen = def.magLen ?? 0.2;
+  const magLen = nodes.magLen ?? def.magLen ?? 0.2;
   // Support-hand orientation while it is holding the weapon vs. a magazine.
   const wrapFinger = grip.finger ?? v3(0.82, 0.5, -0.28);
   const wrapBack = grip.back ?? v3(-0.5, 0.32, -0.8);
