@@ -4,7 +4,7 @@
  * El núcleo avanza de a pasos fijos de 1/20 de segundo y el dibujo va aparte, a lo que dé la pantalla: cada cuadro se dibuja entre el paso anterior y el último.
  * Si la máquina no llega, se dan hasta cinco pasos por cuadro y lo que falte se descarta: el juego va más lento, pero no se cuelga persiguiendo al reloj.
  */
-import { arma as armaMapa, claveDe } from './nucleo/mapas.js';
+import { arma as armaMapa } from './nucleo/mapas.js';
 import { TIPOS, F, LADO, CELDA } from './nucleo/datos.js';
 import { Partida, DT } from './nucleo/partida.js';
 import './nucleo/estratega.js';                         // la computadora de la partida: se engancha sola en Partida.Estratega
@@ -28,23 +28,25 @@ import { Propias } from './vista/propio/todas.js';
 import { suyo } from './mando/ley.js';
 import { AZAR, sortea } from './facciones/index.js';
 import { Repetir } from './mando/repetir.js';        // guardar la partida, seguirla y volver a verla
+import { esLugar, LUGAR } from './mando/mapas.js';
 
 const PASOS = 5;                                        // por cuadro, como mucho
 const MARCHA = 80;                                      // la prueba de rendimiento se saltea la marcha: hasta el primer tiro, o hasta estos segundos
 const PROPIO = new URLSearchParams(location.search).get('propio') === '1';   // el modo escondido: cada facción con sus reglas. Se mira una vez, al cargar; no se guarda, y sin esto nada lo nombra
-const MAPA = claveDe(new URLSearchParams(location.search).get('mapa'));       // en qué mapa se juega: ?mapa=estrecho. Sin eso, la Estepa
+const PIDE = new URLSearchParams(location.search).get('mapa');                // ?mapa=estrecho: con qué campo se abre, diga lo que diga la memoria. Después se cambia en el inicio, como cualquier otra opción
 const NO_BAJO = 'No se pudo cargar el campo. Revisá la conexión y volvé a abrir la página.';
 let canvas = document.getElementById('campo'); const respiro = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok)));
 
-const hud = new Hud(document.getElementById('hud'), { alEmpezar: empieza, alInicio: vuelve, alBando: () => { if (j && !j.op) asoma(); }, alCalidad: (c) => { motor.calidad(c); return c !== motor.nacio; }, sugiere, propio: PROPIO });
+const hud = new Hud(document.getElementById('hud'), { alEmpezar: empieza, alInicio: vuelve, alBando: () => { if (j && !j.op) asoma(); }, alCalidad: (c) => { motor.calidad(c); return c !== motor.nacio; }, sugiere, propio: PROPIO, mapa: PIDE, alMapa: campo });
 const sonido = new Sonido({ bando: 0, propias: PROPIO }), alPerder = (si) => { if (si) hud.pausa(true); };
 let motor = new Motor(canvas, { calidad: hud.op.calidad }); motor.alPerder = alPerder;
 let mapa, camara, terreno, modelos, modelosEdi, j = null, turno = 0, viento = 0, callado = false;
+let cual = hud.op.mapa, quiere = cual, mudando = false;   // en qué campo se está (el de la dirección; si no, el de la última vez; si no, la Estepa) · el que se pidió · se está armando otro
 const surtido = new Surtido((m, e) => { modelos = m; modelosEdi = e; }, PROPIO);   // sólo las facciones que se están viendo
 hud.sonido = sonido;                                    // los botones del inicio también suenan
 const repite = new Repetir(hud, {
-  propio: PROPIO, cual: MAPA,
-  listo: () => lista, mapa: () => mapa, camara: () => camara, juego: () => j, planta: despliega, inicio: vuelve, arma: (P, foco, op) => arma({ P, foco, giro: foco.giro }, op),
+  propio: PROPIO,
+  listo: () => lista, campo, mapa: () => mapa, camara: () => camara, juego: () => j, planta: despliega, inicio: vuelve, arma: (P, foco, op) => arma({ P, foco, giro: foco.giro }, op),
   foco: (P) => (P.modo === 'base' ? primera(P) : encuadre(P, [...P.lista[0].subarray(0, P.cuantas[0])])), prepara: async (facs) => { const este = ++turno; sonido.facciones(facs); await surtido.trae(facs, (f) => este === turno && hud.carga(f * 0.95, 'Trayendo la tropa')); if (este === turno && motor.nacio !== hud.op.calidad) await remonta(hud.op.calidad); },
 });
 addEventListener('pointerdown', () => sonido.arranca(), { once: true });
@@ -57,7 +59,7 @@ const progresa = (f, texto) => { avance = Math.max(avance, f); dice = texto ?? d
 async function carga() {
   const bajan = surtido.trae([hud.op.bando], (f) => progresa(0.45 + f * 0.4, 'Trayendo la tropa'));
   bajan.catch(() => {});                                // el error se mira más abajo, cuando toca esperarla
-  await respiro(); mapa = armaMapa(MAPA); progresa(0.12);
+  await respiro(); mapa = armaMapa(cual); progresa(0.12);
   await respiro(); camara = new Camara(motor, mapa, { x: -60, z: 0, dist: 110 }); terreno = new Terreno(motor, mapa); progresa(0.42);
   await respiro(); await bajan; progresa(0.86, 'Últimos aprestos');
   await respiro(); Partida.calienta(mapa); progresa(0.94);
@@ -65,11 +67,36 @@ async function carga() {
   requestAnimationFrame(cuadro);
 }
 
-/** El antialias y las texturas del campo se eligen al nacer el motor: para cambiar de calidad del todo hay que armar otro, con otro canvas. El mapa y los modelos sirven igual. */
-async function remonta(calidad) {
-  const viejo = motor, foco = { ...camara.foco, dist: camara.dist }; if (j) { j.entrada?.suelta(); desarma(j); j = null; }
-  const nuevo = canvas.cloneNode(false); canvas.replaceWith(nuevo); canvas = nuevo; viejo.suelta();
+/**
+ * El antialias y las texturas del campo se eligen al nacer el motor: para cambiar de calidad del todo hay que armar otro, con otro canvas. El mapa y los modelos sirven igual.
+ * Con `otro`, además cambia el campo: el mapa nuevo se arma con el viejo todavía a la vista, y del viejo no queda nada, porque el suelo, el agua y la costa se van con su motor.
+ */
+async function remonta(calidad, otro = cual) {
+  const viejo = motor, foco = { ...camara.foco, dist: camara.dist }, nace = otro === cual ? mapa : armaMapa(otro); if (j) { j.entrada?.suelta(); desarma(j); j = null; }
+  const nuevo = canvas.cloneNode(false); canvas.replaceWith(nuevo); canvas = nuevo; viejo.suelta(); mapa = nace; cual = otro;
   motor = new Motor(canvas, { calidad }); motor.alPerder = alPerder; camara = new Camara(motor, mapa, foco); await respiro(); terreno = new Terreno(motor, mapa); await respiro();
+}
+
+/* ---------------------------------------------------------------- el campo */
+/**
+ * Cambiar de campo sin volver a abrir la página: lo pide el inicio (`alMapa`) o una partida guardada en otro. Devuelve la promesa de que ya está.
+ * Los pedidos van en fila detrás de la carga, y cada uno mira qué se quiere cuando le toca: el que elige dos veces seguidas no arma el del medio. `lista` pasa a ser esa fila, así que `empieza` y las guardadas, que la esperan, nunca arman sobre un campo a medio hacer.
+ */
+function campo(k) {
+  if (!esLugar(k)) return lista; quiere = k; hud.campo(k, k !== cual || mudando); if (k === cual && !mudando) return lista;
+  const va = lista.then(muda); lista = va; va.catch((e) => { if (cayo) return; cayo = true; console.error(e); hud.falla?.(NO_BAJO); }); return va;
+}
+async function muda() {
+  if (quiere === cual) return hud.campo(cual); const este = turno, k = quiere; mudando = true; avance = 0; progresa(0.08, `Preparando ${LUGAR[k].el}`);
+  const foto = quieta(); if (j?.op) { hud.desconecta(); j.entrada?.suelta(); desarma(j); j = null; } hud.olvida();   // nadie lo pide con una partida a la vista (no hay botón); si pasara, se desarma ya mismo, que en el respiro que sigue no corra un cuadro con el tablero suelto. Y lo que el tablero guardaba de la última, afuera
+  try { await respiro(); await remonta(hud.op.calidad, k); progresa(0.8); arma(vidriera(mapa, surtido.facs[0], PROPIO), null); motor.renderer.compile(motor.escena, motor.camara); progresa(1, 'Últimos aprestos'); }
+  finally { mudando = false; hud.campo(quiere, quiere !== cual); if (foto) requestAnimationFrame(() => requestAnimationFrame(() => foto.remove())); }   // la foto se va cuando el campo nuevo ya se dibujó
+  if (este === turno) asoma();                          // si mientras tanto eligió otra facción, ahora
+}
+/** La última imagen del campo que se va, quieta y encima del lienzo: mientras se arma el otro se ve eso y no un hueco. Es un dibujo plano: de la placa no guarda nada. */
+function quieta() {
+  if (!j || motor.perdido || !canvas.width) return null; const f = document.createElement('canvas'); f.width = canvas.width; f.height = canvas.height; f.className = 'quieto'; f.setAttribute('aria-hidden', 'true');
+  try { motor.cuadro(); f.getContext('2d').drawImage(canvas, 0, 0); } catch { return null; } canvas.after(f); return f;   // recién dibujado y en la misma vuelta: después, el lienzo de la placa ya no se puede copiar
 }
 
 /* ---------------------------------------------------------------- partidas */
@@ -114,7 +141,7 @@ async function asoma() {
   let f = hud.op.bando; const este = turno;
   if (!j?.op && !surtido.tiene([f])) { await new Promise((k) => setTimeout(k, 450)); if (este !== turno || hud.op.bando !== f) return; }   // el que las recorre rápido no baja una por clic: son 2 o 3 MB cada una
   try { if (!(await surtido.trae([f]))) return; } catch (e) { console.info('no se pudo traer', f, e); if (!j?.op) return; f = surtido.facs[0]; }
-  if (este === turno && (j?.op || j?.P.bandos[0].fac !== f)) arma(vidriera(mapa, f, PROPIO), null);
+  if (este === turno && !mudando && (j?.op || j?.P.bandos[0].fac !== f)) arma(vidriera(mapa, f, PROPIO), null);   // con el campo a medio cambiar no: `muda` la llama al terminar
 }
 
 /* ---------------------------------------------------------------- reloj */
@@ -159,10 +186,10 @@ function voltean(P) {
 
 /* ---------------------------------------------------------------- arranque */
 hud.inicio();
-const lista = carga();
+let lista = carga();
 lista.catch((e) => { cayo = true; console.error(e); hud.falla?.(NO_BAJO); });
 /** Para las pruebas y para mirar por dentro desde la consola. */
-window.arenero = { get j() { return j; }, get mapa() { return mapa; }, get terreno() { return terreno; }, get motor() { return motor; }, hud, sonido, TIPOS, get camara() { return camara; }, lista, surtido,
+window.arenero = { get j() { return j; }, get mapa() { return mapa; }, get terreno() { return terreno; }, get motor() { return motor; }, hud, sonido, TIPOS, get camara() { return camara; }, get lista() { return lista; }, surtido, campo,
   /** Adelanta `seg` segundos sin dibujar, de a cuadros de `dt`. */
   corre(seg, dt = 1 / 30) { for (let k = Math.round(seg / dt); k > 0; k--) avanza(dt); antes = performance.now(); } };
 window.arenero.repite = repite;

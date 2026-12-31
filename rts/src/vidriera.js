@@ -11,6 +11,16 @@ import { GIRO } from './vista/camara.js';
 const BASE = [['fabrica', 28, -20], ['cuartel', 27, 24], ['deposito', -14, -33], ['arsenal', 24, -45], ['vivienda', 24, 42], ['vivienda', 36, 42], ['vivienda', 48, 42], ['vivienda', 60, 42], ['pista', 60, 16], ['huerta', -24, 24], ['canon', 63, -9], ['nido', 63, 30]], OBRA = ['vivienda', 42, 27];
 const TROPA = [['tan', 52, -34, 2, 8], ['tan', 64, -34, 1, 8], ['fus', 46, -8, 8, 2.4], ['at', 49.5, -8, 4, 2.4], ['exp', 66, 4, 2, 7]], RONDA = [[78, 30], [92, -34], [60, -62]];
 
+/**
+ * Con mar, el cuadro se corre hacia la costa más cercana y se aleja un poco, hasta que el agua asome: el que elige un campo con mar lo tiene que ver apenas lo elige. Sin agua cerca, nada.
+ * Devuelve [x, z, dist] para sumarle al foco.
+ */
+function alMar(mapa, c) {
+  const o = mapa.agua?.orilla; let d = 130, s = 0, q = 0; if (!o) return [0, 0, 0];
+  for (let a = 0; a < 36; a++) { const u = Math.sin(a * Math.PI / 18), v = Math.cos(a * Math.PI / 18); for (let r = 10; r < d; r += 5) if (o(c.x + u * r, c.z + v * r) > 0) { d = r; s = u; q = v; break; } }
+  const k = Math.min(40, Math.max(0, d - 42)); return d < 130 ? [s * k, q * k, 22] : [0, 0, 0];
+}
+
 /** Devuelve { P, foco } para main.js. `fac`: la facción elegida, que es la que se ve. `propias`: la página se abrió con las reglas de cada una, y no se muestra lo que con las suyas no tiene. */
 export function vidriera(mapa, fac, propias = false) {
   const P = new Partida({ mapa, semilla: 3, modo: 'base', bandos: [{ fac }, { fac }] }), c = mapa.bases[0], S = P.eco[0]; P.arranca(); S.et = 3; Object.assign(S.r, { c: 9000, h: 9000, l: 9000 });
@@ -27,5 +37,5 @@ export function vidriera(mapa, fac, propias = false) {
     if (P.n % 280 === 1) { const [x, z] = RONDA[turno++ % RONDA.length]; P.orden(0, { q: 'mover', ids: van, x: c.x + x, z: c.z + z }); }
   };
   for (let i = 0; i < 240; i++) P.paso(); P.eventos.length = 0;                // que ya haya gente en camino
-  return { P, foco: { x: c.x + 5, z: c.z - 4, dist: 128 }, giro: GIRO };
+  const mar = alMar(mapa, c); return { P, foco: { x: c.x + 5 + mar[0], z: c.z - 4 + mar[1], dist: 128 + mar[2] }, giro: GIRO };
 }

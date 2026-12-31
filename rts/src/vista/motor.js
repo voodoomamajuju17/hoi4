@@ -31,10 +31,12 @@ export function sugiere() {
   } catch { return 'media'; }
 }
 
-let parchado = false;
+let parchado = false, dibuja = null;                    // `dibuja`: el motor que está dibujando ahora, para saber de quién es cada enganche (ver `_anota`)
+const PODA = 4096;
 /** Cambia cuatro trozos de three para todo lo que se dibuje: el tono, el paso a la pantalla, el grano y el filtro de la sombra. Se paga por punto: son la mitad de lo que cuesta un cuadro. */
 function parcha() {
   if (parchado) return; parchado = true;
+  { const D = THREE.EventDispatcher.prototype, engancha = D.addEventListener; D.addEventListener = function (tipo, f) { const nuevo = dibuja && tipo === 'dispose' && !this.hasEventListener(tipo, f); engancha.call(this, tipo, f); if (nuevo) dibuja._anota(this, f); }; }
   const C = THREE.ShaderChunk, pone = (k, a, b) => { if (!C[k].includes(a)) throw new Error('three cambió: ' + k); C[k] = C[k].replace(a, b); };
   /*
    * AgX con más contraste y color: el AgX pelado queda lavado visto desde arriba. Es la misma cuenta que AgXToneMapping de three, con las dos primeras matrices ya multiplicadas, el
@@ -95,6 +97,7 @@ export class Motor {
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 1;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false;
     r.info.autoReset = false; r.setClearColor(new THREE.Color().setRGB(...BRUMA, THREE.SRGBColorSpace), 1);
+    this._ganchos = []; this._poda = PODA; for (const k of ['render', 'compile', 'compileAsync', 'initTexture', 'setRenderTarget']) { const va = r[k]; if (typeof va === 'function') r[k] = (...a) => { const antes = dibuja; dibuja = this; try { return va.apply(r, a); } finally { dibuja = antes; } }; }
 
     this.escena = new THREE.Scene();
     // three mezcla la niebla después del tono: el color va en valores de pantalla
@@ -231,6 +234,12 @@ export class Motor {
     const ms = performance.now() - t0; m.ms = m.ms ? m.ms + (ms - m.ms) * 0.08 : ms;
   }
 
+  /**
+   * three le deja a cada geometría, material y textura que dibuja un «avisame cuando te suelten», y ese aviso agarra al renderer entero. Los modelos y las formas sueltas viven más que un motor
+   * (sirven para el que sigue): sin esto, cada cambio de calidad o de campo dejaba en la memoria un renderer viejo, con su canvas y su contexto. Se anota quién se enganchó mientras este motor dibujaba, y `suelta` los desengancha.
+   * Con referencias flojas: lo que ya se tiró no queda retenido por estar anotado, y cada tanto se barre lo que ya no está.
+   */
+  _anota(o, f) { const G = this._ganchos; G.push(new WeakRef(o), f); if (G.length < this._poda) return; let n = 0; for (let i = 0; i < G.length; i += 2) if (G[i].deref()?.hasEventListener('dispose', G[i + 1])) { G[n++] = G[i]; G[n++] = G[i + 1]; } G.length = n; this._poda = Math.max(PODA, n * 2); }
   /** Suelta también la memoria de la placa, sin esperar al recolector. Después de esto el canvas ya no sirve. */
-  suelta() { this._suelto = true; this._corte.abort(); this._mira.disconnect(); this.sol.shadow.map?.dispose(); this._env?.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this._cartel?.remove(); }
+  suelta() { this._suelto = true; this._corte.abort(); this._mira.disconnect(); this.sol.shadow.map?.dispose(); this._env?.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); const G = this._ganchos; for (let i = 0; i < G.length; i += 2) G[i].deref()?.removeEventListener('dispose', G[i + 1]); G.length = 0; this._cartel?.remove(); }
 }

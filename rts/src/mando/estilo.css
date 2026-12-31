@@ -14,7 +14,7 @@
 html{font-size:clamp(10.5px,min(calc(9px + .7vh),1.1vw),24px)}
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--f);line-height:1.35;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}[hidden]{display:none!important}
-#campo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+#campo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}.quieto{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 /* las esquinas del campo se apagan un poco: la vista va al medio */
 .hud{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 72% 78% at 50% 46%,transparent 62%,rgba(7,10,3,.4) 118%)}
 .hud :is(button,input,textarea,.pz,.hoja){pointer-events:auto}
@@ -159,13 +159,15 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 .nota{color:var(--dim);font-size:.98rem;max-width:80ch}
 /* con quién y contra quién: dos tarjetas iguales, cada una con sus diez botones siempre en el mismo orden */
 /* centrada para cuando está «Seguir la partida»: si se centrara sola, aparecer o no ese botón corría a «A la batalla» de lugar */
-.velo.lado .hoja.con{width:48.5rem;padding-inline:2.2rem;align-content:start;padding-top:max(1rem,50vh - 28.9rem)}.con h1 span{display:inline;margin-left:.9rem}
+.velo.lado .hoja.con{width:48.5rem;padding-inline:2.2rem;align-content:start;padding-top:max(1rem,50vh - 29.7rem)}.con h1 span{display:inline;margin-left:.9rem}
 .eligen{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}.elige{display:grid;gap:.55rem;align-content:start}
 .ella{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.1rem .6rem;height:8.4rem;padding-right:8.3rem;grid-template-rows:3.1rem 1fr}.ella .escudo,.ella>.ic{grid-area:1/1;width:2.5rem;height:2.5rem;color:var(--dim)}.ella h2{grid-area:1/2;font-size:1.75rem;line-height:.95}.ella h2 small{display:block;font:600 1rem/1.2 var(--fc);color:var(--dim)}
 .ella .foto{position:absolute;right:-.9rem;bottom:0;width:9rem}.ella .foto:first-child{right:1.4rem;top:0;bottom:auto;width:7.4rem;opacity:.75}.ella p{grid-area:2/1/3/3;align-self:start;font-size:1.02rem;line-height:1.25}
 .diez{display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem .2rem}.diez button{display:grid;justify-items:center;align-content:center;gap:.3rem;height:4.5rem;padding:.2rem .1rem;background:var(--pan2);box-shadow:inset 0 0 0 1px var(--li)}.diez .escudo,.diez .ic{width:1.95rem;height:1.95rem}.diez .ic{color:var(--dim)}.diez b{display:grid;place-items:center;height:1.7rem;font:600 .88rem/.95 var(--fc);letter-spacing:-.012em;color:var(--dim);text-align:center}
 .diez button:hover{background:var(--pan3)}.diez [aria-checked=true]{background:var(--pan3);box-shadow:inset 0 0 0 .16rem var(--lit)}.diez [aria-checked=true] b{color:var(--ink)}
 .hoja dl{display:grid;grid-template-columns:auto 1fr;gap:.55rem 1.2rem;align-items:center}.hoja dt{font-weight:500;color:var(--dim)}.hoja dd{display:flex}.hoja .seg{background:var(--pan2);width:100%}.hoja .seg button{flex:1;padding:.5rem .5rem}
+/* el campo va a lo ancho, con un renglón que dice qué es; la computadora y la calidad, lado a lado: así el inicio crece ese renglón y nada más */
+@media (min-width:601px){.con .ops{grid-template-columns:auto 1fr auto 1fr}}.con .ops .larga,.con .ops dd:has([data-op=propio]){grid-column:2/-1}.hoja .donde{display:block;color:var(--dim);font-size:.98rem;line-height:1.25;margin-top:-.2rem}
 .juegos{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.juegos button{background:var(--pan2);text-align:left;padding:.6rem .9rem .65rem;box-shadow:inset 0 0 0 1px var(--li)}.juegos b{display:block;font:700 1.6rem/1 var(--fc);color:var(--dim)}.juegos span{font-size:.98rem;line-height:1.25;color:var(--dim)}.juegos button:hover{background:var(--pan3)}.juegos [aria-checked=true]{background:var(--pan3);box-shadow:inset 0 0 0 .16rem var(--lit)}.juegos [aria-checked=true] b{color:var(--lit)}.juegos [aria-checked=true] span{color:var(--ink)}
 .reglas{font-size:1.02rem;color:var(--ink)}.de-arenero{display:grid;gap:.95rem}.hud[data-elige=base] .de-arenero,.hud:not([data-elige=base]) .de-base{display:none}
 .tropa{display:grid;grid-template-columns:1fr 1fr;gap:.1rem 1rem;color:var(--dim);font-size:1rem;margin-top:-.3rem}.tropa span{display:flex;align-items:center;gap:.35rem}.tropa .foto{width:2.6rem}.tropa b{color:var(--ink);font:700 1.2rem/1 var(--fc);font-variant-numeric:tabular-nums;min-width:1.4em;text-align:right}
@@ -193,15 +195,21 @@ textarea{width:100%;resize:none;background:var(--bg);border:0;box-shadow:inset 0
  html{font-size:clamp(10px,2.1vh + 1.5px,15px)}
  .abajo{grid-template-columns:11rem 1fr}.ordenes{display:none}.arriba{left:.5rem;transform:none;grid-template-columns:10rem auto 10rem}.fuerza small{display:none}.elegido[data-n=uno]{grid-template-columns:7rem 1fr}.cifras{display:none}.cols{grid-template-columns:1fr}.velo.lado .hoja{width:100%}.mandos .vel{display:none}
 }
-/* a 720 de alto, con una partida para seguir, la última fila de botones quedaba cortada */
-@media (min-width:901px) and (min-height:481px) and (max-height:840px){.velo.lado .hoja.con{gap:.5rem;padding-block:1rem}.ella{height:7.1rem}.con .juegos span{display:none}}
+/* a 720 de alto, con una partida para seguir, la última fila de botones quedaba cortada. El renglón del campo se paga apretando un poco los huecos: el inicio sigue entrando desde donde entraba (710 de alto) */
+@media (min-width:901px) and (min-height:481px) and (max-height:840px){.velo.lado .hoja.con{gap:.4rem;padding-block:.6rem}.ella{height:7.1rem}.con .juegos span{display:none}}
+@media (min-width:901px) and (min-height:841px) and (max-height:900px){.velo.lado .hoja.con{gap:.55rem}}
+@media (min-width:901px) and (min-height:901px) and (max-height:1010px){.velo.lado .hoja.con{gap:.66rem;padding-top:max(1rem,50vh - 28.4rem);padding-bottom:1rem}}
+@media (min-width:901px) and (min-height:481px) and (max-height:1100px){.con:has(.tarjeta-fac:not([hidden])) .ops{row-gap:.32rem}.con:has(.tarjeta-fac:not([hidden])) .ops .seg button{padding-block:.38rem}}   /* con la tarjeta de la facción (?propio=1) hay menos lugar todavía: las opciones, más juntas */
 /* el inicio en un teléfono acostado: a todo el ancho y en dos columnas, así los botones de las facciones tienen el tamaño de un dedo y «A la batalla» no queda abajo */
 @media (max-height:480px) and (min-width:601px){
  html:has(.hud[data-ventana=inicio]){font-size:clamp(10px,2.9vh,13px)}
  .velo.lado .hoja.con{width:100%;grid-template-columns:1fr 1fr;gap:.44rem 1.4rem;padding:.35rem max(1.6rem,env(safe-area-inset-left))}.con .seguir{padding-block:.45rem}.con>:is(.eligen,.reglas,.de-arenero,dl){grid-column:1/-1}.con>.nota{display:none}.con h1{font-size:2.9rem;align-self:center}.con h1 span{font-size:1.6rem}.con .juegos span{display:none}
  .con dl{grid-template-columns:auto 1fr auto 1fr}.con .de-arenero{grid-template-columns:1fr 1fr;gap:1.4rem;align-items:center}.con .de-arenero dl{grid-template-columns:auto 1fr}.con .tropa{display:flex;justify-content:space-between;margin:0;font-size:.95rem}.con .tropa .foto{display:none}.con .tropa b{min-width:0}.ella{height:6.2rem}.ella .foto{width:7rem}.ella .foto:first-child{width:6rem}.diez button{height:max(44px,3.9rem);gap:.15rem}
+ .con .ops{grid-template-columns:repeat(3,auto 1fr)}.con .ops .larga{grid-column:auto}.con .ops .donde{display:none}   /* acostado no hay alto para el renglón: el campo va en la fila de las otras dos */
 }
 @media (max-width:600px){.velo.lado .hoja.con{width:100%;padding:1.2rem;gap:.7rem}.eligen{grid-template-columns:1fr;gap:.7rem}.con h1{font-size:4rem}.con h1 span{font-size:2rem;margin-left:.6rem}.con .juegos span{font-size:.9rem}.ella{height:6.5rem}.ella .foto{width:8rem}.ella .foto:first-child{width:6.4rem}.diez button{height:max(44px,4rem)}}
+/* parado en un teléfono el campo es una fila más, y el renglón que lo explica no entra: la fila se saca de los huecos, así «A la batalla» queda donde estaba, a mano sin correr la página */
+@media (max-width:600px){.con .ops .donde{display:none}.velo.lado .hoja.con{gap:.5rem}.con .eligen{gap:.5rem}.con .ops{row-gap:.35rem}.velo.lado .hoja.con h1{font-size:3.6rem}.con .diez button{height:max(44px,3.5rem)}}
 /* con base, en un marco chico: la letra también sigue al ancho y los botones bajan un renglón, así la caja, la hora y los pueblos entran en uno solo */
 @media (max-width:900px),(max-height:480px){
  html:has(.hud[data-modo=base]){font-size:clamp(9.5px,min(2.1vh + 1.5px,1.35vw),15px)}

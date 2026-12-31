@@ -62,7 +62,7 @@ Los campos y los pueblos van en espejo (x, -x). `sitio`: `'casa0' 'casa1' 'lado0
 
 ### Los otros mapas, y el agua
 
-`nucleo/mapas.js` es la lista (`MAPAS`, `arma(nombre, semilla)`) y `?mapa=estrecho` elige; sin nada, la Estepa. Cada mapa es un archivo en `nucleo/mapas/` que devuelve lo mismo que `estepa`, y uno con costa trae además:
+`nucleo/mapas.js` es la lista (`MAPAS`, `arma(nombre, semilla)`). El campo se elige en el inicio, como cualquier otra opción (`hud.op.mapa`, que se recuerda), y `?mapa=estrecho` manda al cargar; sin nada, la Estepa. Cómo se cambia sin recargar, en «Cambiar de campo», más abajo. Cada mapa es un archivo en `nucleo/mapas/` que devuelve lo mismo que `estepa`, y uno con costa trae además:
 
 ```js
 clave: 'estrecho',                  // la Estepa no la trae; va en la cabeza de la repetición como `cual`
@@ -273,6 +273,10 @@ new Sonido({ facs }) ; .facciones(facs) ; .arranca() (desde un clic) ; .evento(e
 
 **Cambiar la calidad.** `motor.calidad(c)` cambia en el momento la sombra, los reflejos, la resolución y la cantidad de humo (`motor.nivel`). El antialias y las texturas del campo quedan como al crear el motor (`motor.nacio`): si no coinciden, `main.js` arma motor, cámara y terreno nuevos, con otro canvas, al empezar la próxima partida (`remonta`). Por eso nadie debe guardarse el canvas ni el motor entre partidas; desde la consola, `arenero.motor` siempre es el actual.
 
+**Cambiar de campo.** El mapa no se lee una sola vez: `campo(k)`, en `main.js`, lo cambia sin recargar la página. Es el mismo camino que la calidad (`remonta(calidad, otro)`): se arma el mapa nuevo y, con otro canvas, motor, cámara y terreno nuevos, así que del campo anterior no queda nada, ni el agua ni la costa ni lo que tenía la placa; después va la base de atrás del inicio, que en un campo con mar se corre hasta que la costa asome (`alMar`, en `vidriera.js`). Mientras tanto queda a la vista la última imagen del campo que se va (`quieta`: un lienzo plano encima, que se saca cuando el nuevo ya dibujó) y el renglón del inicio dice «Preparando…». Los pedidos van en fila detrás de la carga (`lista`, que `empieza` y las partidas guardadas esperan), y cada uno mira qué se quiere cuando le toca. Lo piden el inicio (`alMapa`) y `repetir.js`: «Seguir» y «Ver» abren cada partida en su campo (`cab.cual`; la que no lo dice es de la Estepa) y dejan marcado ése. Con una partida a la vista no hay botón que lo pida; si llega igual (`arenero.campo`, por la consola), `muda` la desarma en el acto, antes de armar el otro. Los nombres y el renglón que dice qué es cada uno están en `mando/mapas.js` (`LUGAR`): **mientras El Estrecho no tenga barcos, su renglón lo dice**, y el día que los tenga se cambia ahí. Lo mira `pruebas/pantalla-mapa.cjs`.
+
+**Soltar un motor.** three le deja a cada geometría, material y textura que dibuja un aviso de `dispose`, y ese aviso agarra al renderer entero. Los modelos viven más que un motor, así que cada cambio de calidad dejaba en la memoria un renderer viejo con su contexto; con el cambio de campo eso pasaría a cada rato. `Motor` anota quién se enganchó mientras él dibujaba (`_anota`, con referencias flojas) y `suelta()` los desengancha. La prueba cuenta, con la basura ya juntada, que quede un solo renderer y un solo contexto. Por lo mismo, al cambiar de campo `hud.olvida()` suelta el mapa, la cámara y el motor que el tablero guardaba de la última partida.
+
 **Sombra de las unidades.** Cada modelo trae dos mallas (cerca y lejos). Al cargarlo se arma una tercera, sólo para la sombra, juntando vértices (`agrupa` en `modelos.js`): va en el mismo índice que la de lejos, y `Unidades` corre el `drawRange` en la pasada de sombra. En baja, la infantería no tira sombra propia: le queda la mancha del suelo.
 
 **Color.** Hay dos, y no se mezclan. Lo que dice **de quién es** (aros, barras, tomas, trazadoras, bengalas, radar, pueblos —los de arriba y los del campo, con su bandera y sus techos—, gráficos del final) va por dueño: lo tuyo verde y lo del otro rojo, juegues con quien juegues. Sale todo de `vista/fx/bandos.js` (`deQuien`, `marcaDe`); escribir esos colores en otro archivo de la vista es un error que `pruebas/efectos/vista.mjs` busca. El de la **facción** queda en uniformes, techos, banderas y escudos: cada una el suyo (`color`, en su archivo). Como uno de cada doce varones no separa rojo de verde, lo ajeno lleva siempre otra señal: filo claro en barras, radar y pueblos, aro cortado en el campo, línea cortada en los gráficos. El obrero lleva en cada facción su propio sombrero, siempre de un color que se despegue del trigo.
@@ -306,13 +310,14 @@ Lo que cada edificio tiene que cumplir (planta, alto, triángulos, qué se le mu
 ```js
 // mando/seleccion.js — sin DOM: unidades o edificios de una clase, nunca mezclados; `edificio` => id o -1; grupos 0-9, por tipo, `libres()`, filtra muertos
 // mando/entrada.js — mouse, teclado y dedos: new Entrada(canvas, { P, mapa, camara, seleccion, marcas, sonido, hud, edificios })
-// mando/hud.js — barra de arriba, órdenes, avisos, pausa, ventanas. Le pide a main.js: alEmpezar(op), alInicio(), alBando(), alCalidad(c) => true si algo queda para la próxima batalla, sugiere()
+// mando/hud.js — barra de arriba, órdenes, avisos, pausa, ventanas. Le pide a main.js: alEmpezar(op), alInicio(), alBando(), alMapa(k), alCalidad(c) => true si algo queda para la próxima batalla, sugiere()
 //                op: { juego: 'base'|'arenero', modo: 'partida'|'prueba'|'mirar', tamano, bando, rival, nivel, calidad, ejercito }
 // mando/panel.js — lo elegido y lo que se puede hacer con eso: construir, fabricar, la cola, mejoras, trueque
 // mando/fotos.js — las tiras de fotos de la tropa y de los edificios, y cuál va en cada botón
 // mando/fichas.js — nombres, teclas y consejos de cada cosa; los números, siempre de datos.js · mando/razones.js — cada «no se puede», en palabras · mando/dedos.js — `conDedos()` y `di(mouse, dedos)`: ¿se juega tocando?
 // mando/guia.js — los siete pasos del principio, hasta la Villa o los diez minutos; cuántos obreros pide sale de MANERA.normal, la misma cuenta que se hace la computadora · mando/consejos.js — los consejos sueltos y el aviso de obra sola · mando/final.js — por qué terminó y cómo creció cada uno
 // mando/repetir.js — guardar la partida, seguirla, pasarla y volver a verla: new Repetir(hud, {...}) · mando/relato.js — una partida guardada, dicha con palabras; sin DOM, lo usa también tools/repite.mjs
+// mando/mapas.js — los campos con palabras: nombre, artículo y el renglón del inicio (`LUGAR`), y de cuál es un mapa o una partida guardada; sin DOM
 // mando/ley.js — con las reglas de cada facción: qué verbos, qué botones y qué letras le tocan a cada una; sin DOM · mando/verbo.js — apuntar y mandar un verbo · mando/propio.js — el botón de la W, el contador, los malos momentos y los precios que se tocan, con su propio propio.css
 // mando/radar.js — radar en canvas 2D: terreno, unidades, edificios, campos y pueblos, recuadro de la cámara, clic para ir, clic derecho para mandar
 ```
@@ -355,7 +360,7 @@ Una facción se enchufa en cuatro lugares, y ninguno más: la ley en `nucleo/pro
 - **El que se va con el arma baja** (el cobro): su vista pone `unidades.baja[i] = 1` y camina derecho, sin apuntar, a la velocidad que diga el núcleo; el blindado deja el caño al frente y abajo.
 - La guía y los consejos no salen con estas reglas: hablan de edificios que varias todavía no tienen; cuando las diez tengan todo pueden volver, y a cada una le falta sólo lo de su W. El fondo del inicio (`vidriera.js`), con el modo, no muestra lo que esa facción con las suyas no tiene, ni una obra con gente si a los edificios no los levantan ellos (`propio.obra`).
 
-`window.arenero` (consola y pruebas): `j` (la partida en curso: `P`, `seleccion`, `entrada`, `marcas`...), `motor`, `camara`, `terreno`, `mapa`, `hud`, `sonido`, `TIPOS`, `lista` (promesa de la carga), `surtido`, `repite` y `corre(seg)`, que adelanta el tiempo sin dibujar.
+`window.arenero` (consola y pruebas): `j` (la partida en curso: `P`, `seleccion`, `entrada`, `marcas`...), `motor`, `camara`, `terreno`, `mapa`, `hud`, `sonido`, `TIPOS`, `lista` (promesa de la carga y de cada cambio de campo: la de ahora), `surtido`, `repite`, `campo(k)`, que cambia de campo, y `corre(seg)`, que adelanta el tiempo sin dibujar.
 
 ## Límites
 

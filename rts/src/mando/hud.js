@@ -3,8 +3,9 @@
  * El panel del medio está en panel.js, la guía en guia.js, los consejos en consejos.js, los dibujos del final en final.js y las palabras de cada «no se puede» en razones.js.
  *
  * Cómo lo usa main.js:
- *   const hud = new Hud(document.getElementById('hud'), { alEmpezar(op), alInicio(), alCalidad(c), alVolumen(v), sugiere() });
+ *   const hud = new Hud(document.getElementById('hud'), { alEmpezar(op), alInicio(), alCalidad(c), alVolumen(v), sugiere(), mapa, alMapa(k) });
  *   //   alCalidad devuelve true si algo queda para la próxima batalla · sugiere: la calidad de la primera vez, según la placa
+ *   //   mapa: el campo que pidió la dirección, si pidió alguno: le gana al recordado · alMapa(k): se eligió otro en el inicio, y main.js rehace el terreno. `hud.op.mapa` es el elegido; `hud.campo(k, muda)` lo marca cuando lo cambia otro (una partida guardada), y con `muda` el renglón dice que se está armando
  *   hud.inicio();                                   // pantalla de inicio; el campo se puede ir viendo atrás
  *   // alEmpezar recibe { juego: 'base'|'arenero', modo: 'partida'|'prueba'|'mirar', tamano, bando, rival, nivel (1 a 3), calidad, ejercito: {fus, at, exp, tan} }
  *   //   juego 'base': juntar, crecer y pelear, sin ejército puesto; 'arenero': tropa contra tropa (la prueba y mirar siempre son esto)
@@ -37,6 +38,7 @@ import { TONO, deQuien } from '../vista/fx/bandos.js';
 import { TONOS } from './iconos.js';
 import { eleccion, elegidas, elige, pinta as pintaEleccion } from './eleccion.js';
 import { El, de as deEl } from '../facciones/index.js';
+import { LUGAR, LUGARES, DE_SIEMPRE, esLugar, lugarDe } from './mapas.js';
 
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 const AHORA = {}, guarda = { get(k, d) { try { return localStorage.getItem('mag2100.rts.' + k) ?? AHORA[k] ?? d; } catch { return AHORA[k] ?? d; } }, set(k, v) { AHORA[k] = String(v); try { localStorage.setItem('mag2100.rts.' + k, v); } catch { /* sin almacenamiento: dura lo que dura la página */ } } };
@@ -86,7 +88,7 @@ const seg = (k, ops, v, rot) => `<div class="seg" role="radiogroup" aria-label="
 export class Hud {
   constructor(raiz, cb = {}) {
     this.raiz = raiz; this.cb = cb; this.vel = 1; this.pausada = false; this.lista = []; this.lugares = []; this.reloj = 0;
-    this.op = { juego: guarda.get('juego', 'base') === 'arenero' ? 'arenero' : 'base', tamano: TAMANOS.includes(+guarda.get('tamano')) ? +guarda.get('tamano') : 16, ...elegidas(guarda), nivel: nivelDeFabrica(), calidad: guarda.get('calidad') ?? cb.sugiere?.() ?? 'media', ...(cb.propio ? { propio: 1 } : {}) };
+    this.op = { juego: guarda.get('juego', 'base') === 'arenero' ? 'arenero' : 'base', tamano: TAMANOS.includes(+guarda.get('tamano')) ? +guarda.get('tamano') : 16, ...elegidas(guarda), nivel: nivelDeFabrica(), calidad: guarda.get('calidad') ?? cb.sugiere?.() ?? 'media', mapa: [cb.mapa, guarda.get('mapa')].find(esLugar) ?? DE_SIEMPRE, ...(cb.propio ? { propio: 1 } : {}) };
     this.aj = { borde: guarda.get('borde', 'si'), dedos: guarda.get('dedos', 'auto'), cps: guarda.get('cps', 'no'), guia: guarda.get('guia') === 'hecha' ? 'no' : 'si', consejos: guarda.get('consejos', 'si'), volumen: +guarda.get('volumen', 0.7) };
     raiz.className = 'hud'; raiz.innerHTML = armazon(); this.$ = (s) => raiz.querySelector(s); this.panel = new Panel(this); this._botones(); if (cb.propio) this.elige = opcion(this);
     window.addEventListener('keydown', (e) => this._tecla(e)); for (const n of ['pointerdown', 'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'touchstart', 'touchmove', 'touchend', 'keydown', 'keyup']) window.addEventListener(n, (e) => this._adelanta(e), { capture: true, passive: false }); document.addEventListener('visibilitychange', () => { if (document.hidden && this.P && this.modoJuego === 'partida' && !this.pausada) this.pausa(true); });
@@ -113,11 +115,13 @@ export class Hud {
   _opciones() {
     const o = this.op, r = reparto(o.tamano);
     for (const s of this.raiz.querySelectorAll('[data-v=inicio] [data-op]')) for (const b of s.querySelectorAll('[data-v]')) b.setAttribute('aria-checked', String(b.dataset.v === String(o[s.dataset.op])));
-    pintaEleccion(this.$('.eligen'), o); this.elige?.();
+    pintaEleccion(this.$('.eligen'), o); this.elige?.(); pon(this.$('.donde'), 't', this.muda ? `Preparando ${LUGAR[o.mapa].el}…` : LUGAR[o.mapa].que);
     this.raiz.dataset.elige = o.juego; this.$('.tropa').innerHTML = [['fus', r.fus], ['at', r.at], ['exp', r.exp], ['tan', r.tan]].map(([k, n]) => { const f = FICHA.find((x) => x.clave === k); return `<span><i class="foto" ${retrato(o.bando, f.foto)}></i><b>${n}</b> ${(n === 1 ? f.n : f.pl).toLowerCase()}</span>`; }).join('');
   }
+  /** El campo cambió sin pasar por el inicio (se abrió una partida guardada en otro): queda marcado ése. */
+  campo(k, muda = false) { if (!esLugar(k) || (k === this.op.mapa && muda === !!this.muda)) return; this.op.mapa = k; this.muda = muda; if (this.raiz.dataset.estado === 'inicio') this._opciones(); }
   _empieza(modo) {
-    const o = this.op, prueba = modo === 'prueba', juego = modo === 'partida' ? o.juego : 'arenero'; this.ultima = modo; this.jugado = o.nivel; for (const k of ['juego', 'tamano', 'bando', 'rival', 'calidad']) guarda.set(k, o[k]);
+    const o = this.op, prueba = modo === 'prueba', juego = modo === 'partida' ? o.juego : 'arenero'; this.ultima = modo; this.jugado = o.nivel; for (const k of ['juego', 'tamano', 'bando', 'rival', 'calidad', 'mapa']) guarda.set(k, o[k]);
     const tamano = prueba ? TAMANO_PRUEBA : o.tamano; this.carga(0, 'Preparando el campo');
     this.cb.alEmpezar?.({ juego, modo, tamano, bando: o.bando, rival: o.rival, nivel: prueba ? 2 : o.nivel, calidad: o.calidad, ejercito: reparto(tamano), ...(o.propio ? { propio: 1 } : {}) });
   }
@@ -136,6 +140,8 @@ export class Hud {
     if (this.base) { this.$('.etapa .esc').innerHTML = ESCUDO[this.fac[Math.max(0, this.yo)]]; this._pueblos(true); } this.propio = conLey ? new Propio(this) : null; this._arriba(); this._panel(true);
   }
   desconecta() { this.radar?.suelta(); this.prueba?.suelta(); this.propio?.suelta(); this.propio = this.radar = this.P = this.prueba = this.guia = this.consejos = this.cierre = this.tFin = null; this.$('.mirando').hidden = true; }
+  /** Sin partida, suelta también lo que le quedó de la última (su mapa, su cámara, su motor): lo llama main.js al cambiar de campo, para que del anterior no quede nada. Queda como recién abierta la página. */
+  olvida() { if (!this.P) this.mapa = this.camara = this.motor = this.entrada = this.marcas = this.sel = this.vistas = undefined; }
   /** Lo que hay en el campo, por bando y por tipo. */
   _cuenta() { const v = [FICHA.map(() => 0), FICHA.map(() => 0)], P = this.P; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && v[P.bando[i]]) v[P.bando[i]][P.tipo[i]]++; return v; }
 
@@ -301,7 +307,7 @@ export class Hud {
         const v = b.dataset.v; this.sonido?.ui?.('boton'); if (op === 'vel') { this.vel = +v; if (this.pausada && !this.enMenu) this.pausada = false; if (this.enMenu) this._ajustes(); return this._velocidad(); }
         if (op in this.aj) { this.aj[op] = v; guarda.set(op, v); if (op === 'consejos') this.consejos?.apaga(v === 'no'); return this._ajustes(); }
         if (op === 'bando' || op === 'rival') elige(this.op, op, v); else
-        this.op[op] = op === 'tamano' || op === 'nivel' || op === 'propio' ? +v : v; if (op === 'nivel') guarda.set('computadora', v); if (op === 'calidad') { guarda.set(op, v); this.$('[data-v=menu] .nota').hidden = !(this.cb.alCalidad?.(v) && this.P); } if (op === 'bando') this.cb.alBando?.(v); if (this.raiz.dataset.ventana === 'menu') this._ajustes(); else this._opciones(); return;
+        this.op[op] = op === 'tamano' || op === 'nivel' || op === 'propio' ? +v : v; if (op === 'nivel') guarda.set('computadora', v); if (op === 'calidad') { guarda.set(op, v); this.$('[data-v=menu] .nota').hidden = !(this.cb.alCalidad?.(v) && this.P); } if (op === 'bando') this.cb.alBando?.(v); if (op === 'mapa') this.cb.alMapa?.(v); if (this.raiz.dataset.ventana === 'menu') this._ajustes(); else this._opciones(); return;
       }
       const a = b.dataset.a; if (a) this._hace(a);
     });
@@ -402,7 +408,7 @@ export class Hud {
     const conBase = this.$('.hoja.fin'); this.$('.hoja.simple').hidden = this.base; conBase.hidden = !this.base; this.$('[data-v=final]').classList.toggle('grandota', this.base); this.cierre = null; this.$('.mirando').hidden = true; this._ofrece(dejo); if (this.base) return this._finalBase(dejo);
     this.termino = true; const P = this.P, gana = P.fin?.gana, mirar = this.modoJuego === 'mirar', dura = mmss(this.tFin ?? P.t), q = this._cuenta(), v = this.$('[data-v=final]'), suma = (a) => a.reduce((x, y) => x + y, 0);
     const bien = gana === 0; v.dataset.gana = mirar ? 'no' : bien ? 'si' : gana === 1 ? 'mal' : 'no'; v.querySelector('h1').textContent = mirar ? (gana == null || gana < 0 ? 'Empate' : `Ganó ${BANDO[this.fac[gana]].el}`) : bien ? 'Victoria' : gana === 1 ? 'Derrota' : 'Empate';
-    const [yo, el_] = this.empezo.map(suma), qy = suma(q[0]), qe = suma(q[1]); v.querySelector('.res').textContent = mirar ? `Duró ${dura}.` : bien ? (qy > yo * 0.8 ? `En ${dura} y casi sin despeinarte.` : qy > yo * 0.25 ? `Costó, pero la Estepa es tuya. ${dura}.` : `Por un pelo. ${dura}.`) : gana === 1 ? (qe < el_ * 0.3 ? `Se la hiciste difícil hasta el final. ${dura}.` : `Duró ${dura}. Probá avanzar con ${di('A', '«Avanzar»')} y no mandar a la gente de a poco.`) : `Nadie quedó en pie. ${dura}.`;
+    const [yo, el_] = this.empezo.map(suma), qy = suma(q[0]), qe = suma(q[1]); v.querySelector('.res').textContent = mirar ? `Duró ${dura}.` : bien ? (qy > yo * 0.8 ? `En ${dura} y casi sin despeinarte.` : qy > yo * 0.25 ? `Costó, pero ${lugarDe(this.mapa).el} es tuy${lugarDe(this.mapa).f ? 'a' : 'o'}. ${dura}.` : `Por un pelo. ${dura}.`) : gana === 1 ? (qe < el_ * 0.3 ? `Se la hiciste difícil hasta el final. ${dura}.` : `Duró ${dura}. Probá avanzar con ${di('A', '«Avanzar»')} y no mandar a la gente de a poco.`) : `Nadie quedó en pie. ${dura}.`;
     v.querySelector('table').innerHTML = `<thead><tr><th></th>${[0, 1].map((b) => `<th>${ESCUDO[this.fac[b]]}${BANDO[this.fac[b]].n}</th>`).join('')}</tr></thead><tbody>${FICHA.map((f, t) => (this.empezo[0][t] + this.empezo[1][t] ? `<tr><th>${f.pl}</th>${[0, 1].map((b) => `<td><b>${q[b][t]}</b> de ${this.empezo[b][t]}</td>`).join('')}</tr>` : '')).join('')}<tr class="tot"><th>En pie</th><td><b>${qy}</b> de ${yo}</td><td><b>${qe}</b> de ${el_}</td></tr></tbody>`;
     v.querySelector('.lema').textContent = mirar || (gana !== 0 && gana !== 1) ? '' : frase(this.fac[0], bien ? 'victoria' : 'derrota', null, P.conLey);
     let m = null; for (const x of this.matadores.values()) if ((mirar || x.bando === 0) && (!m || x.n > m.n)) m = x; v.querySelector('.brava').textContent = m ? `La unidad más brava, con ${plu(m.n, 'baja', 'bajas')}: ${conApodo(this.fac[m.bando], FICHA[m.tipo].clave)}.` : '';
@@ -458,7 +464,7 @@ const armazon = () => `<style>${TONOS}</style>
   ${eleccion()}
   <p class="reglas de-base">Los dos arrancan iguales: un ${EDI.centro.n}, ${OBREROS} obreros y ${CAJA.suelta.c} de comida${CAJA.suelta.c === CAJA.suelta.h ? ' y de chatarra' : ` y ${CAJA.suelta.h} de chatarra`}. Gana el que deja al otro sin ${POR.centro.pl}, o el que, desde los ${mmss(DOMINIO.desde)}, aguanta todos los pueblos ${Math.round(DOMINIO.aguante / 60)} minutos.</p>
   <div class="de-arenero"><dl><dt>Por bando</dt><dd>${seg('tamano', TAMANOS.map((n) => [n, n]), 16, 'Unidades por bando')}</dd></dl><div class="tropa"></div></div>
-  <dl><dt>Computadora</dt><dd>${seg('nivel', [1, 2, 3].map((n) => [n, NIVELES[n]]), 1, 'Nivel de la computadora')}</dd><dt>Calidad</dt><dd>${seg('calidad', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']], 'media', 'Calidad del dibujo')}</dd></dl>
+  <dl class="ops"><dt>Campo</dt><dd class="larga">${seg('mapa', LUGARES.map((k) => [k, LUGAR[k].n]), DE_SIEMPRE, 'En qué campo se juega')}</dd><dd class="larga donde" aria-live="polite"></dd><dt>Computadora</dt><dd>${seg('nivel', [1, 2, 3].map((n) => [n, NIVELES[n]]), 1, 'Nivel de la computadora')}</dd><dt>Calidad</dt><dd>${seg('calidad', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']], 'media', 'Calidad del dibujo')}</dd></dl>
   <button type="button" class="btn foco" data-a="partida">A la batalla</button>
   <div class="fila"><button type="button" class="btn alt" data-a="teclas" data-pc>Teclas</button><button type="button" class="btn alt dedo" data-a="mirar">Mirar una batalla</button><button type="button" class="btn alt" data-a="prueba">Prueba de rendimiento</button></div>
   <p class="nota">La prueba mide tu <span class="pc">PC</span><span class="dedo">teléfono</span>: ${DURA_PRUEBA} segundos con ${2 * TAMANO_PRUEBA} unidades, más de las que tiene una batalla.</p>

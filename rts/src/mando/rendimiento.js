@@ -3,6 +3,8 @@
  * La prueba de rendimiento: 40 segundos de una batalla entre dos computadoras, con la cámara siempre en el mismo recorrido.
  * Mide con su propio reloj el tiempo entre cuadros; los primeros segundos no cuentan, porque la placa todavía está preparando los sombreadores.
  */
+import { lugarDe } from './mapas.js';
+
 const CALIENTA = 3;
 /** Lo que mide, en segundos, y de a cuántos por bando: el inicio lo cuenta y main.js lo planta. */
 export const DURA = 40, TAMANO = 100;
@@ -41,7 +43,7 @@ export class Rendimiento {
   texto({ calidad = '?', nucleo } = {}) {
     const c = this.cuentas(), m = this.motor, el = m?.canvas ?? m?.renderer?.domElement, L = ['Magallanes desde arriba, prueba de rendimiento',
       `Promedio: ${num(c.promedio)} cuadros por segundo`, `1 % más lento: ${num(c.lento)}`, `Peor cuadro: ${num(c.peor, 0)} ms`, `Placa: ${placa(m)}`,
-      `Pantalla: ${el?.clientWidth ?? innerWidth} × ${el?.clientHeight ?? innerHeight}, dibujada a ${el?.width ?? '?'} × ${el?.height ?? '?'}`, `Calidad: ${calidad}`, `Unidades: ${this.empezo} al empezar, ${this.quedan ?? vivas(this.P)} al terminar`];
+      `Pantalla: ${el?.clientWidth ?? innerWidth} × ${el?.clientHeight ?? innerHeight}, dibujada a ${el?.width ?? '?'} × ${el?.height ?? '?'}`, `Calidad: ${calidad}`, `Campo: ${lugarDe(this.P.mapa).n}`, `Unidades: ${this.empezo} al empezar, ${this.quedan ?? vivas(this.P)} al terminar`];   // el campo también: con mar no cuesta lo mismo, y dos medidas en campos distintos no se comparan
     if (this.dib) L.push(`Por cuadro, como mucho: ${this.dib} dibujos y ${num(this.tri / 1e6, 2)} millones de triángulos`);
     if (nucleo) L.push(`Cuentas de la batalla: ${num(nucleo)} ms por paso`);
     L.push(`Navegador: ${navegador()}`); if (this.cortes) L.push('Ojo: la ventana quedó tapada un rato. Conviene repetirla.'); return L.join('\n');

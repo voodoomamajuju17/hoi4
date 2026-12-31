@@ -1,13 +1,13 @@
 /**
  * Juega el juego terminado (dist/) con mouse y teclado de verdad, y mira que no falle nada.
- *   node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs [carpeta de capturas] [--partida] [--arenero] [--rendimiento] [--facciones] [--marco] [--repetir] [--dedos] [--calidad=baja|media|alta] [--cruce=NRE-ZAL] [--en=carpeta]
- * Sin nombrar ninguna corre todas las partes: la partida con base, el arenero, la prueba de rendimiento, elegir entre las diez facciones el juego adentro de un marco cerrado, sin red ni memoria, guardar y volver a ver, y jugar con los dedos en un teléfono.
+ *   node tools/build.mjs && NODE_PATH=$(npm root -g) node pruebas/pantalla.cjs [carpeta de capturas] [--partida] [--arenero] [--rendimiento] [--facciones] [--marco] [--repetir] [--dedos] [--mapa] [--calidad=baja|media|alta] [--cruce=NRE-ZAL] [--en=carpeta]
+ * Sin nombrar ninguna corre todas las partes: la partida con base, el arenero, la prueba de rendimiento, elegir entre las diez facciones el juego adentro de un marco cerrado, sin red ni memoria, guardar y volver a ver, jugar con los dedos en un teléfono, y elegir el campo en el inicio.
  * Con `--en`, juega lo que haya en esa carpeta en vez de dist/ (la que se le dio a `node tools/build.mjs --en`): así se prueba un armado propio sin tocar el que está puesto.
  * Con `--cruce`, la partida y el arenero van con esas dos (la propia y la rival) en vez de las que trae el inicio.
  * Sin placa los cuadros por segundo no dicen nada, pero sí valen los dibujos, los triángulos y las imágenes.
  */
 const { chromium } = require('playwright'), http = require('node:http'), fs = require('node:fs'), path = require('node:path');
-const DIST = path.resolve(process.argv.find((a) => a.startsWith('--en='))?.slice(5) || path.join(__dirname, '../dist')), SALE = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('-')) ?? '/tmp/rts-pantalla'), PARTES = ['partida', 'arenero', 'rendimiento', 'facciones', 'marco', 'repetir', 'dedos'].filter((k, _, L) => process.argv.includes('--' + k) || !L.some((q) => process.argv.includes('--' + q))), va = (k) => PARTES.includes(k), CAL = process.argv.find((a) => a.startsWith('--calidad='))?.slice(10) ?? 'media';
+const DIST = path.resolve(process.argv.find((a) => a.startsWith('--en='))?.slice(5) || path.join(__dirname, '../dist')), SALE = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('-')) ?? '/tmp/rts-pantalla'), PARTES = ['partida', 'arenero', 'rendimiento', 'facciones', 'marco', 'repetir', 'dedos', 'mapa'].filter((k, _, L) => process.argv.includes('--' + k) || !L.some((q) => process.argv.includes('--' + q))), va = (k) => PARTES.includes(k), CAL = process.argv.find((a) => a.startsWith('--calidad='))?.slice(10) ?? 'media';
 const TOPE = { dibujos: 150, triangulos: 1.3e6 }, MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 let bien = 0, mal = 0; const dice = (si, que, extra = '') => { si ? bien++ : mal++; console.log(`${si ? '  bien' : '  MAL '}  ${que}${extra !== '' ? '  (' + extra + ')' : ''}`); return si; };
 
@@ -98,6 +98,7 @@ let bien = 0, mal = 0; const dice = (si, que, extra = '') => { si ? bien++ : mal
     if (va('marco')) { await p.goto('about:blank'); await require('./pantalla-marco.cjs')({ nav, base, foto: (q, n) => q.screenshot({ path: path.join(SALE, n + '.png') }), dice }); }   // la otra página sigue dibujando atrás: sin placa, le saca toda la máquina a ésta
     if (va('dedos')) { await p.goto('about:blank'); await require('./pantalla-dedos.cjs')({ nav, base, foto: (q, n) => q.screenshot({ path: path.join(SALE, n + '.png') }), dice }); }
     if (va('repetir')) { await p.goto('about:blank'); await require('./pantalla-repetir.cjs')({ nav, base, foto: (q, n) => q.screenshot({ path: path.join(SALE, n + '.png') }), dice }); }
+    if (va('mapa')) { await p.goto('about:blank'); await require('./pantalla-mapa.cjs')({ nav, base, foto: (q, n) => q.screenshot({ path: path.join(SALE, n + '.png') }), dice }); }
 
     console.log('Cuentas'); dice(maximo.dibujos <= TOPE.dibujos, 'dibujos por cuadro', `${maximo.dibujos} de ${TOPE.dibujos}`); dice(maximo.triangulos <= TOPE.triangulos, 'triángulos por cuadro', `${(maximo.triangulos / 1e6).toFixed(2)} de ${TOPE.triangulos / 1e6} millones`);
     dice(!afuera.length, 'nada por red', afuera.slice(0, 3)); dice(!quejas.length, 'consola limpia', quejas.slice(0, 5).join(' | '));

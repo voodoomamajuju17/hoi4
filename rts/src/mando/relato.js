@@ -5,12 +5,13 @@
 import { BANDO, NIVELES, ETAPAS, EDI, POR, RECURSO, FICHA, mmss, plu, un, num } from './fichas.js';
 import { DT } from '../nucleo/partida.js';
 import { CAMPO, deNadie } from './razones.js';
+import { lugarDeCab } from './mapas.js';
 
 const mayus = (s) => s[0].toUpperCase() + s.slice(1), del = (el) => (el.startsWith('el ') ? 'del ' + el.slice(3) : 'de ' + el);
 const hay = (fac) => typeof fac === 'string' && Object.hasOwn(BANDO, fac);
 export const cual = (d, b) => (hay(d.cab.bandos[b]?.fac) ? BANDO[d.cab.bandos[b].fac] : null) ?? { n: d.cab.bandos[b]?.fac ?? '?', el: d.cab.bandos[b]?.fac ?? 'nadie' };
-/** ¿Es de gente y de un nivel que este juego tiene? Con las mismas reglas no puede no ser: si no, el texto lo armó alguien. De otra versión, sí. */
-export const conoce = (d) => d.cab.bandos.length === 2 && d.cab.bandos.every((b) => hay(b.fac)) && !!NIVELES[d.cab.nivel];
+/** ¿Es de gente, de un nivel y de un campo que este juego tiene? Con las mismas reglas no puede no ser: si no, el texto lo armó alguien. De otra versión, sí. */
+export const conoce = (d) => d.cab.bandos.length === 2 && d.cab.bandos.every((b) => hay(b.fac)) && !!NIVELES[d.cab.nivel] && !!lugarDeCab(d.cab);
 export const elBando = (d, b) => cual(d, b).el, ElBando = (d, b) => mayus(cual(d, b).el), delBando = (d, b) => del(cual(d, b).el);
 export const dura = (d) => mmss(d.n * DT), aHora = (n) => mmss(n * DT);
 /** «Imperio contra Comuna, Normal, 23:10» */
