@@ -752,17 +752,40 @@ export class RenderSystem {
     });
     try {
       mira(ctx.scene); mira(ctx.viewScene);
+      this._collect(ctx.scene); this._syncSun(ctx.camera); // con las mismas luces que después: la cantidad es parte de la clave
       const antes = renderer.getRenderTarget(), p = []; renderer.setRenderTarget(this.hdrRt);
       try { p.push(renderer.compileAsync(ctx.scene, ctx.camera), renderer.compileAsync(ctx.viewScene, ctx.viewCamera)); } finally { renderer.setRenderTarget(antes); }
       await Promise.race([Promise.all(p), new Promise((q) => setTimeout(q, alto))]);
       for (const t of T) if (!t.isRenderTargetTexture) renderer.initTexture(t);
-      const L = []; for (const r of [ctx.scene, ctx.viewScene]) r.traverse((o) => { if (o.frustumCulled && (o.isMesh || o.isPoints || o.isSprite || o.isLine)) { o.frustumCulled = false; L.push(o); } });
+      const vuelve = this._todoALaVista([ctx.scene, ctx.viewScene]);
       this._quieto = false; this.csm.olvida();
-      try { this.render(ctx); } finally { for (const o of L) o.frustumCulled = true; }
+      try { this.render(ctx); } finally { vuelve(); }
       this.csm.olvida(); this.taa?.reset(); this._firstFrame = true;
     } catch (e) { console.warn('[render] calentar', e); } finally { this._quieto = false; }
     this._retiene();
     info.despues = renderer.info.programs?.length ?? 0; info.ms = Math.round(performance.now() - info.ms); return info;
+  }
+
+  /**
+   * Prende por un cuadro todo lo que está apagado o vacío (árboles de otra distancia, sectores lejanos, efectos que esperan su
+   * turno) para que quede compilado y subido. Las luces apagadas siguen apagadas. Devuelve la función que deja todo como estaba.
+   */
+  _todoALaVista(raices) {
+    const L = [], pone = (o, k, v) => { if (o[k] !== v) { L.push([o, k, o[k]]); o[k] = v; } }, luces = [];
+    const va = (o, vista) => {
+      const v = vista && o.visible;
+      if (o.isLight) { if (!v) luces.push(o); return; }
+      if (o.isMesh || o.isPoints || o.isLine || o.isSprite) {
+        if (!o.isSprite && !o.geometry?.attributes?.position) return;
+        pone(o, 'frustumCulled', false);
+        if (o.isInstancedMesh && !o.count && o.instanceMatrix?.count > 0) pone(o, 'count', 1);
+      }
+      pone(o, 'visible', true);
+      for (const h of o.children) va(h, v);
+    };
+    for (const r of raices) for (const h of r.children) va(h, true);
+    for (const l of luces) pone(l, 'visible', false);
+    return () => { for (let i = L.length - 1; i >= 0; i--) L[i][0][L[i][1]] = L[i][2]; };
   }
 
   /** Un programa que ya se compiló no se tira aunque desaparezca lo que lo usaba: la próxima granada o el próximo dron lo encuentran hecho. */
