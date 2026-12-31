@@ -285,7 +285,7 @@ def de_obra(nombre, d, clase, art, o):
     p, n, u, j = (np.concatenate(x) for x in (P, N, U, J)); u = np.stack([u[:, 0], 1 - u[:, 1]], 1)
     p, n = (q[:, [0, 2, 1]] * [1, 1, -1] for q in (p, n)); p, n, u, j, t = soldar(p, n, u, j)
     bind = [mat4(art[h][1:]) for h in hs]; padre = [hs.index(art[h][0]) if art[h][0] else -1 for h in hs]
-    lods = niveles(p, n, u, j[:, None], t, *o.get('lod', ((6000, 2400, 900), (.01, .03, .08))), chico=o.get('chico'), fijo=(hs.index('head'), .022) if 'head' in hs else None)[o.get('desde', 0):]
+    lods = niveles(p, n, u, j[:, None], t, *o.get('lod', ((6000, 2400, 900), (.01, .03, .08))), chico=o.get('chico'), fijo=(hs.index('head'), .026) if 'head' in hs else None)[o.get('desde', 0):]
     us = np.unique(np.concatenate(lods)); re = np.zeros(len(p), np.uint32); re[us] = np.arange(len(us))
     G = np.eye(len(hs) + len(telas))[j[us]][:, :len(hs)]
     for i, b in enumerate(telas): k = j[us] == len(hs) + i; G[k] = pesos(b, p[us][k], hs)
