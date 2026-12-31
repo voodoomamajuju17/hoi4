@@ -123,6 +123,7 @@ export class HudSystem {
       if (this._hadLock) { clearTimeout(this._lkT); this._lkT = setTimeout(() => { if (this.screen === 'play' && !this.ctx.input.pointerLocked && !(this._lkN++ > 2)) this.ctx.input.requestPointerLock(); }, 700); if (this._lkN === 3) this.note({ text: 'Hacé clic para volver a mirar' }); return; }
       this.ctx.input.dragLook = true; if (!this._dl) { this._dl = true; this.note({ text: 'El navegador no deja capturar el mouse: mirá arrastrando con un botón apretado' }); } });
     addEventListener('keydown', (e) => {
+      const carga = this.$('load').classList; if (carga.contains('on') && !carga.contains('chica')) return; // la batalla todavía se está preparando
       if (this.$('opc').classList.contains('on')) { if (e.code === 'Escape') this._abreOpc(false); return; }
       if (this.screen === 'mando') return this._mandoTecla(e);
       if (e.code === 'KeyM' && !e.repeat && (this.screen === 'play' || this.screen === 'deploy')) { e.preventDefault(); return this.mando(true); }
