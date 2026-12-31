@@ -6,6 +6,7 @@ import { F, T, REC, UNI, ETAPAS, MEJORAS, POB, CURA, DOMINIO, RINDE, COLA, MAR, 
 import { miraCampos, resiembra, asigna, elige, SUBIDO } from './obreros.js';
 import { pasaPueblos, cuantosPueblos } from './pueblos.js';
 import { atraque, aPescar, marEn, muelle } from './agua/pesca.js';
+import { encerrado } from './ocupa.js';
 import * as Cuentas from './cuentas.js';
 
 const DT = 1 / 20, CENTRO = T.centro, OBR = T.obr;
@@ -102,7 +103,7 @@ const arreglo = (P, b, i) => { if (P.marcha[i] !== 0) return 0; const e = muelle
 /** La que hace rato que no pelea se cura, si su ley dice que ahí se cura. */
 function cura(P) {
   for (let b = 0; b < 2; b++) for (let a = 0; a < P.cuantas[b]; a++) {
-    const i = P.lista[b][a]; if (P.hp[i] >= P.hpMax[i] || P.t - Math.max(P.golpeT[i], P.tiroT[i]) <= CURA.calma) continue; const v = F.red[P.tipo[i]] === BARCO ? arreglo(P, b, i) : P.ley[b].cura(P, b, i); if (v > 0) P.hp[i] = Math.min(P.hpMax[i], P.hp[i] + P.hpMax[i] * v);
+    const i = P.lista[b][a]; if (P.hp[i] >= P.hpMax[i] || encerrado(P, i) || P.t - Math.max(P.golpeT[i], P.tiroT[i]) <= CURA.calma) continue; const v = F.red[P.tipo[i]] === BARCO ? arreglo(P, b, i) : P.ley[b].cura(P, b, i); if (v > 0) P.hp[i] = Math.min(P.hpMax[i], P.hp[i] + P.hpMax[i] * v);
   }
 }
 /** Los cinco pueblos a la vez, desde DOMINIO.desde: se cuenta en voz alta, para los dos. */

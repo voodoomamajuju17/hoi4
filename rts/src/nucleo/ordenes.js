@@ -7,10 +7,11 @@ import { conTiros } from './propio/reglas.js';
 import { enIsla } from './agua/orilla.js';
 import { planea, clava } from './cobijo.js';
 import { aPescar, recibe } from './agua/pesca.js';
+import { ORDENES, puedeOcupa, encara } from './ocupa.js';
 import * as Cuentas from './cuentas.js';
 
 const puesta = (P, b, o) => Object.hasOwn(EDI, o.tipo ?? '') && F.linea[T[o.tipo]] === 1;                   // la barricada no va por `construir`: tiene su orden
-const mio = (P, b, e) => Number.isInteger(e) && e >= 0 && P.vivo[e] === 1 && P.bando[e] === b && F.edif[P.tipo[e]] === 1;
+const mio = (P, b, e) => Number.isInteger(e) && e >= 0 && P.vivo[e] === 1 && P.bando[e] === b && F.edif[P.tipo[e]] === 1, dueno = (P, b, e) => mio(P, b, e) && !F.lugar[P.tipo[e]];   // el lugar del mapa es suyo mientras lo ocupa: se arregla, pero no se tira abajo ni se le pide nada
 const obreros = (P, b, ids) => { const L = []; for (const i of new Set(ids?.[Symbol.iterator] ? ids : [])) if (P.vivo[i] && P.bando[i] === b && esObrero(P, i) && P.oficio[i] !== SUBIDO) L.push(i); return L.sort((a, c) => a - c); };
 
 /** Los Antitanques propios de esa lista que todavía se pueden volver Antiaéreos. */
@@ -41,12 +42,13 @@ export function puede(P, b, o) {
     case 'pescar': { const c = P.mares[o.campo]; return !P.mar || (o.campo !== undefined && !(c?.q > 0)) ? 'nada' : P.edis[b].some((e) => recibe(P, b, e)) ? '' : 'sinmuelle'; }   // `campo`: cuál de `P.mares`; sin decirlo, el mejor
     case 'ayudar': return mio(P, b, o.blanco) && (P.obra[o.blanco] < 1 || P.hp[o.blanco] < P.hpMax[o.blanco]) ? (enIsla(P, o.blanco) ? 'isla' : P.obra[o.blanco] >= 1 && P.eco[b].r.h < 1 ? 'h' : '') : 'nada';
     case 'cancelar': return !(mio(P, b, e) && P.tipo[e] !== T.pueblo && (P.obra[e] < 1 || P.cola[e][o.n ?? 0])) ? 'nada' : P.obra[e] < 1 && leTiran(P, e) ? 'tiros' : '';
-    case 'reunion': return mio(P, b, e) && Number.isFinite(o.x ?? P.campos[o.campo]?.x) && Number.isFinite(o.z ?? P.campos[o.campo]?.z) ? '' : 'nada';
+    case 'reunion': return dueno(P, b, e) && Number.isFinite(o.x ?? P.campos[o.campo]?.x) && Number.isFinite(o.z ?? P.campos[o.campo]?.z) ? '' : 'nada';
     case 'trueque': return !REC.includes(o.de) || !REC.includes(o.a) || o.de === o.a || !P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? 'nada' : P.eco[b].r[o.de] < TRUEQUE.da ? o.de : '';
     case 'campana': return o.si === false || P.ley[b].miedo !== 0 && P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? '' : 'nada';
-    case 'demoler': return !mio(P, b, e) || P.tipo[e] === T.pueblo ? 'nada' : F.casa[P.tipo[e]] && P.obra[e] >= 1 && P.edis[b].filter((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1).length < 2 ? 'unico' : leTiran(P, e) ? 'tiros' : '';
+    case 'demoler': return !dueno(P, b, e) || P.tipo[e] === T.pueblo ? 'nada' : F.casa[P.tipo[e]] && P.obra[e] >= 1 && P.edis[b].filter((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1).length < 2 ? 'unico' : leTiran(P, e) ? 'tiros' : '';
     case 'barricada': return ![o.x, o.z, o.x2, o.z2].every(Number.isFinite) ? (o.x === undefined ? (P.vallas[b].length >= BARRICADA.tope ? 'vallas' : falta(P, b, P.cuesta(b, 'barricada'))) : 'nada') : planea(P, b, o).no;
     case 'mejorar': { const L = mudan(P, b, o.ids); return !L.length ? 'nada' : P.eco[b].et < P.ley[b].cosa(P, b, 'aer').et ? 'etapa' : falta(P, b, P.cuesta(b, 'aer')); }
+    case 'ocupar': case 'salir': case 'girar': return puedeOcupa(P, b, o);
     case 'propio': return 'nada';                                             // sin leyes no hay ninguna
     default: return '';
   }
@@ -61,7 +63,7 @@ export const manda = (P, b, L, e, cola) => { for (const i of L) { if (cola && oc
 
 export const HACE = {
   construir(P, b, o) {
-    const L = obreros(P, b, o.ids); if (!L.length) return 'nada'; const no = puedeConstruir(P, b, { ...o, x: o.x ?? NaN }); if (no) return no; const { x, z } = ajusta(P, o.tipo, o.x, o.z); return P.levanta(b, o.tipo, x, z, L, loDe(P, b, o).$, o.cola) < 0 ? 'maximo' : '';
+    const L = obreros(P, b, o.ids); if (!L.length) return 'nada'; const no = puedeConstruir(P, b, { ...o, x: o.x ?? NaN }); if (no) return no; const { x, z } = ajusta(P, o.tipo, o.x, o.z), e = P.levanta(b, o.tipo, x, z, L, loDe(P, b, o).$, o.cola); if (e < 0) return 'maximo'; if (F.arco[P.tipo[e]] && Number.isFinite(o.x2) && Number.isFinite(o.z2)) encara(P, e, o.x2, o.z2); return '';   // x2, z2: para dónde mira el que tiene arco
   },
   ayudar(P, b, o) { const L = obreros(P, b, o.ids), no = L.length ? puede(P, b, o) : 'nada'; if (no) return no; manda(P, b, L, o.blanco, o.cola); return ''; },
   juntar(P, b, o) {
@@ -91,5 +93,6 @@ export const HACE = {
   },
   /** De los más cerca de morir no: en el orden de la lista, hasta donde alcance la plata. Mientras dura camina, pero no tira. */
   mejorar(P, b, o) { const no = puede(P, b, o); if (no) return no; const { $, t } = P.ley[b].cosa(P, b, 'aer'); for (const i of mudan(P, b, o.ids)) { if (falta(P, b, $)) break; paga(P, b, $); P.muda[i] = t; } return ''; },
+  ...ORDENES,
   demoler(P, b, o) { const no = puede(P, b, o); if (no) return no; P.desarma(o.edif); return ''; },
 };

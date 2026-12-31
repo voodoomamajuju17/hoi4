@@ -15,6 +15,7 @@ import { deQuien } from './fx/bandos.js';
 import { AMARILLO, az, BLANCA, BRASA, brilla, CHAPA, CHISPA, CLARO, HOLLIN, HUELLA, LLAMA, NARANJA, NEGRO, POLVAREDA, POLVO, POLVO2, QUEMADO, R, TIERRA } from './fx/paleta.js';
 import { BASE } from './fx/base.js';
 import { salpica } from './fx/salpica.js';
+import { encerrado } from '../nucleo/ocupa.js';
 import { FACCIONES } from '../facciones/index.js';
 import { lineal } from './fx/colores.js';
 
@@ -39,7 +40,7 @@ const ESTELA = { barco: { paso: 2, dura: 4.5, abre: 3.2, alfa: 0.6, v: 5 }, flot
 CUERPO.age = CUERPO.car = CUERPO.exp; CUERPO.bar = CUERPO.arp = CUERPO.tan;   // los de una sola facción, prestado hasta que tengan lo suyo
 /** Un edificio que tira y nadie sabe de dónde: un poco más arriba de la mitad. */
 const MURO = { edif: 1, veh: 1, ml: 1.2, alto: 4, boca: 4.5 };
-const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', aer: 'cohete', anti: 'ametralla', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon' }, POR_BALA = { bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
+const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', aer: 'cohete', anti: 'ametralla', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon', bunker: 'ametralla' }, POR_BALA = { bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
 const RESTOS = 48;
 /** Cuánto humo según la calidad. Lo que se pisa en la pantalla es lo que más cuesta en una placa floja: menos copos, apenas más chicos y más tapados. Trazas, fogonazos y bolas de fuego no se tocan: son lo que se juega. */
 const HUMO = { baja: 0.5, media: 0.8, alta: 1 };
@@ -84,7 +85,7 @@ export class Efectos {
     const tipo = this._tipo(e.de), arma = ARMA[tipo] ?? POR_BALA[e.arma] ?? 'fusil', cu = CUERPO[tipo] ?? MURO, H = this.mapa, v = this.v, t = this.t;
     const g0 = H.alto(e.x0, e.z0), g1 = H.alto(e.x1, e.z1), ve0 = this.enCuadro(e.x0, g0 + 1, e.z0), ve1 = this.enCuadro(e.x1, g1 + 1, e.z1);
     if (!ve0 && !ve1) return;
-    v.set(NaN, 0, 0); this.unidades?.boca?.(e.de, v);
+    v.set(NaN, 0, 0); if (this.P && encerrado(this.P, e.de)) this.edificios?.ventana(this.P.tarea[e.de], e.de, e.x1, e.z1, v); else this.unidades?.boca?.(e.de, v);
     if (!(Math.abs(v.x - e.x0) + Math.abs(v.z - e.z0) < 14)) { const d = Math.hypot(e.x1 - e.x0, e.z1 - e.z0) || 1, l = cu.veh ? cu.ml * 1.25 : 0.7; v.set(e.x0 + (e.x1 - e.x0) / d * l, g0 + cu.boca, e.z0 + (e.z1 - e.z0) / d * l); }
     const x0 = v.x, y0 = v.y, z0 = v.z, ta = e.a >= 0 ? this._tipo(e.a) : null; let blanco = ta ? CUERPO[ta] : null, X1 = e.x1, Z1 = e.z1, y1 = (blanco?.aire ? this.unidades?.altura?.(e.a) ?? g1 + 13 : g1) + (blanco ? blanco.alto * 0.75 : 0.1);
     // a un edificio se le pega en la pared que mira al que tira, y lo que cae en arco le entra por el techo
@@ -92,7 +93,7 @@ export class Efectos {
     const dx = X1 - x0, dy = y1 - y0, dz = Z1 - z0, D = Math.hypot(dx, dy, dz) || 1, ux = dx / D, uy = dy / D, uz = dz / D, col = this._color(this.P?.bando?.[e.de] ?? 0);
     // el golpe se ve cuando entra el daño: el núcleo cuenta el vuelo de centro a centro
     const T = e.vuela > 0 ? Math.max(0.03, e.vuela) : Math.max(0.03, Math.hypot(e.x1 - e.x0, e.z1 - e.z0) / (PROYECTIL[e.arma]?.v ?? 200));
-    this[arma](t, x0, y0, z0, X1, y1, Z1, ux, uy, uz, D, col, blanco, g1, ve0, ve1, T, tipo === 'canon' ? 1.35 : 1);
+    this[arma](t, x0, y0, z0, X1, y1, Z1, ux, uy, uz, D, col, blanco, g1, ve0, ve1, T, tipo === 'canon' ? 1.35 : tipo === 'fortin' ? 2.1 : 1);
   }
 
   /** Dos o tres trazas finas por ráfaga; una se va de largo y pica en la tierra. */

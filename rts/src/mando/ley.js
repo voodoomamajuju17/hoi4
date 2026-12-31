@@ -8,7 +8,7 @@ import { FACCIONES } from '../facciones/index.js';
 import { SACA, OBRAS, OBRAS_MAR, deQue, teclaDe, esMejora, abre, cosaDe, num } from './fichas.js';
 import { comoSeToma, deADos } from './razones.js';
 
-const NADA = Object.freeze({}), HACE = [...Object.keys(UNI), 'etapa', ...Object.keys(MEJORAS)], LEVANTA = [...OBRAS, ...TIPOS.filter((k) => EDI[k] && k !== 'pueblo' && !OBRAS.includes(k))];
+const NADA = Object.freeze({}), HACE = [...Object.keys(UNI), 'etapa', ...Object.keys(MEJORAS)], LEVANTA = [...OBRAS, ...TIPOS.filter((k) => EDI[k] && k !== 'pueblo' && !EDI[k].lugar && !OBRAS.includes(k))];
 /** Las letras de lo propio, por orden: la del principal y las de los otros tres. Con facciones, hacer un grupo pasa de la W a la Y. */
 export const LETRAS = ['W', 'J', 'L', 'Mayús+W'];
 /** Los «no» que no dependen de dónde se apunta: los que apagan el botón, y los que se miran antes de haber marcado la segunda punta. */

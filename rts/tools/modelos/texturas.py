@@ -24,6 +24,6 @@ else:
     b = np.asarray(img(s).filter(ImageFilter.GaussianBlur(4))).astype(np.float32) / 255
     s = s + (s - b) * .3; g = s @ np.array([.3, .59, .11], np.float32); s = g[..., None] + (s - g[..., None]) * 1.15
     img(s).save(sal + '_c.webp', quality=88, method=6)
-    n = n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6); img(n * .5 + .5).save(sal + '_n.webp', quality=84, method=6)
-    img(np.stack([m[..., 0], np.clip(m[..., 1] * (1 - .25 * m[..., 2]), .3, 1), marca], 2)).save(sal + '_m.webp', quality=88, method=6)
+    n = n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6); img(n * .5 + .5).save(sal + '_n.webp', quality=70, method=6)
+    img(np.stack([m[..., 0], np.clip(m[..., 1] * (1 - .25 * m[..., 2]), .3, 1), marca], 2)).save(sal + '_m.webp', quality=70, method=6)
     print(os.path.basename(sal), *(f'{s} {os.path.getsize(f"{sal}_{s}.webp") // 1024} KB' for s in 'cnm'))

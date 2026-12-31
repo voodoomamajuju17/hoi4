@@ -11,10 +11,11 @@ import { icono } from './iconos.js';
 import { TIPOS, UNI, EDI, ETAPAS, MEJORAS, TRUEQUE, TECHO, CENTROS, POR, PUEBLO, RECURSO, num, plu, un, nombre, teclaDe, abre, lista, letras, pc, pega, FLOJO, COLA, conHerr, TAPA } from './fichas.js';
 import { META, HASTA, ARRIMA, FIERROS, MAR0 } from './guia.js';
 import { traba, cuantosObreros, faltaLugar, deADos, hayCampo, conviene, puebloDe, paraDeposito, abreCampo, acorta, dura, minutos, dominio, muro, CAMPO, pesca } from './razones.js';
-import { F, JUNTA, HERR, COBIJO } from '../nucleo/datos.js';
+import { F, JUNTA, HERR, COBIJO, OCUPA } from '../nucleo/datos.js';
 import { cubre, puesto, resguarda } from '../nucleo/cobijo.js';
 import { muelle, atraque } from '../nucleo/agua/pesca.js';
 import { alBorde } from '../nucleo/edificios.js';
+import { enArco } from '../nucleo/ocupa.js';
 import { teclaEn, alOtroLado } from './ley.js';
 import { di } from './dedos.js';
 
@@ -217,6 +218,17 @@ export const CONSEJOS = [
     let g = []; for (const i of Q) { const m = n(i); if (m.length > g.length) g = m; } if (g.length < 5) return null; const x = g.reduce((s, i) => s + P.x[i], 0) / g.length, z = g.reduce((s, i) => s + P.z[i], 0) / g.length, p = puesto(P, x, z, 32), h = P.eco[b].r.h; if (!p && h < 120) return null;
     return { t: `El otro ya tiene ${POR.tan.pl}, y tu infantería espera a la intemperie. ${p ? `Quieta ${TAPA[resguarda(P, b, p.x, p.z)] ?? 'ahí'} le entra ${pc(COBIJO.natural)} menos de cada tiro` : `Pegada atrás de una ${EDI.barricada.n} le entra ${pc(COBIJO.barricada)} menos de lo que viene de frente, y sale ${EDI.barricada.$.h} de ${RECURSO.h} el tramo`}.`,
       ...(p ? { x: p.x, z: p.z, va: [`Elegir los ${g.length} y ver dónde`, (h) => { h.sel.pon(g.filter((i) => h.sel.propia(i))); ve(h, p); }], pista: `Después, ${di('clic derecho', 'tocá')} ahí` } : { va: construir, pista: di(`<kbd>${teclaEn(P, b, 'barricada')}</kbd>, y arrastrar la línea`, 'Tocá «Barricada» y arrastrá la línea') }) };
+  } },
+  /* una casa vacía en el campo parece un adorno: que se entra, y para qué, no lo dice nadie. El que ya ocupó algo, lo sabe */
+  { k: 'ocupar', tras: 8, mira(P, b) {
+    if (P.t < 200 || P.sitios.some((m) => P.bando[m] === b)) return null; const v = gente(P, b, (i) => F.inf[P.tipo[i]] && F.arma[P.tipo[i]] && P.estado[i] === 0 && !P.fuera[i] && P.ord[i] !== 4); if (v.length < 3) return null;
+    const L = P.sitios.filter((m) => P.bando[m] === 2 && ['casona', 'bunker', 'caida'].includes(TIPOS[P.tipo[m]]) && !P.fuerza(1 - b, P.x[m], P.z[m], 70)).map((m) => ({ m, x: P.x[m], z: P.z[m] })), g = { x: v.reduce((s, i) => s + P.x[i], 0) / v.length, z: v.reduce((s, i) => s + P.z[i], 0) / v.length }, c = cercaDe(L, g); if (!c || Math.hypot(c.x - g.x, c.z - g.z) > 130) return null;
+    const f = POR[TIPOS[P.tipo[c.m]]], n = Math.min(f.entran, v.length), la = `${f.f ? 'la' : 'el'} ${f.n}`, van = v.sort((p, q) => Math.hypot(P.x[p] - c.x, P.z[p] - c.z) - Math.hypot(P.x[q] - c.x, P.z[q] - c.z)).slice(0, n);
+    return { t: `Tu gente de a pie se puede meter en ${la} que hay cerca: entran ${f.entran}, tiran desde adentro y no le pega nadie hasta que ${f.f ? 'la' : 'lo'} rompen. Ojo con la ${POR.art.n}, que ${f.f ? 'la' : 'lo'} rompe rápido.`, x: c.x, z: c.z, va: [`Elegir ${letras(n)} y ver ${la}`, (h) => { h.sel.pon(van.filter((i) => h.sel.propia(i))); ve(h, c); }], pista: `Después, ${di(`clic derecho en ${la}. Con <kbd>S</kbd> salen`, `tocá ${la}`)}` };
+  } },
+  /* el Cañón tira para un lado solo: si vienen por el otro, se lo ve quieto y parece roto */
+  { k: 'arco', ya: true, tras: 2, mira(P, b) {
+    const C = de(P, b, 'canon').filter((e) => F.arco[P.tipo[e]] && !(P.vira[e] > 0) && P.blanco[e] < 0); for (const e of C) { const v = gente(P, 1 - b, (i) => !P.fuera[i] && F.contra[P.tipo[e]][P.tipo[i]] > 0 && Math.hypot(P.x[i] - P.x[e], P.z[i] - P.z[e]) < F.ran[P.tipo[e]]); if (v.length && !v.some((i) => enArco(P, e, P.x[i] - P.x[e], P.z[i] - P.z[e]))) return { t: `Le están entrando a un ${EDI.canon.n} por donde no mira: tira para un solo lado. Se lo puede girar, y tarda ${OCUPA.gira} s.`, x: P.x[e], z: P.z[e], va: [`Elegir el ${EDI.canon.n}`, elige(e)], pista: `Después, ${di('<kbd>G</kbd> y clic hacia donde vienen', 'tocá «Girar» y hacia donde vienen')}` }; } return null;
   } },
   /* uno por etapa, porque en cada una se abre otra cosa en qué gastar */
   ...[1, 2, 3, 4].map((et) => ({ k: 'plata' + et, tras: 20, vuelve: 75, paso: 'etapa', mira(P, b) {

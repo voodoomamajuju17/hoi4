@@ -63,7 +63,7 @@ function propia(P, b, o, deveras) {
   if (V.circulo) { const e = r.blanco, en = (x, z) => x !== undefined && enCirculo(P, b, x, z); if (en(r.x, r.z) || en(r.x2, r.z2) || (r.x === undefined && e !== undefined && en(P.x[e], P.z[e]))) return 'circulo'; }
   return V.haz(P, b, r, deveras);
 }
-const LLEVAN = new Set(['mover', 'avanzar', 'atacar', 'parar', 'guardia', 'dispersar', 'juntar', 'construir', 'ayudar', 'barricada', 'mejorar', 'pescar']), HAY = new Set([...LLEVAN, 'producir', 'cancelar', 'reunion', 'trueque', 'campana', 'demoler']);
+const LLEVAN = new Set(['mover', 'avanzar', 'atacar', 'parar', 'guardia', 'dispersar', 'juntar', 'construir', 'ayudar', 'barricada', 'mejorar', 'pescar', 'ocupar']), HAY = new Set([...LLEVAN, 'salir', 'girar', 'producir', 'cancelar', 'reunion', 'trueque', 'campana', 'demoler']);
 const LUGAR = ['x', 'z', 'x2', 'z2'], NUMEROS = ['blanco', 'campo', 'edif', 'n'], TEXTOS = ['tipo', 'k', 'de', 'a'];
 /** Una orden de siempre como la va a ver la ley: `ids`, los suyos y vivos, sólo si esa orden manda a alguien; lugares y números que lo son, textos que lo son, y nada más. `null` si algo es otra cosa. */
 function limpiaDeSiempre(P, b, o) {

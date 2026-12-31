@@ -67,6 +67,7 @@ export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, e
   if (q === 'pescar') return no === 'sinmuelle' ? `No hay dónde descargar la pesca: hace falta un ${EDI.astillero.n} tuyo, o el faro` : no === 'ocupado' ? 'No hay dónde pescar: lo que queda está completo o no tiene dónde descargar' : 'Ahí no queda nada para pescar';
   if (q === 'juntar') return no === 'lejos' ? salida || `No hay dónde descargar cerca: levantá un ${EDI.deposito.n} al lado` : no === 'ocupado' ? `Ese campo está completo${salida ? '. ' + salida : ''}` : 'Ahí no queda nada para juntar';
   if (q === 'ayudar') return no === 'h' ? `${sinPlata(fac, 'h')} para reparar` : 'Ya está entero'; if (q === 'demoler' && no === 'unico') return `Es tu único ${EDI.centro.n}`; if ((q === 'campana' || q === 'trueque') && no === 'nada') return `Hace falta un ${EDI.centro.n}`;
+  if (q === 'salir' && no === 'nada') return 'Ahí no hay nadie adentro';
   switch (no) {
     case '': return '';
     case 'c': case 'h': case 'l': return falta?.length ? plata(falta, fac) + trueca(falta, eco?.r) : datos?.faltan ? plata([[no, datos.faltan]], fac) : sinPlata(fac, no);
@@ -96,6 +97,10 @@ export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, e
     case 'espera': return en > 0 ? `En ${Math.ceil(en)} s` : 'Todavía no';
     case 'quienes': return 'Nadie de los elegidos sabe hacer eso';
     case 'manda': return 'Ahora no te hacen caso';
+    case 'lleno': return 'Está completo: no entra nadie más';
+    case 'deotro': return 'Está ocupado por el otro: hay que sacarlos a tiros';
+    case 'apie': return 'Ahí entra sólo la gente de a pie';
+    case 'vacio': return 'No hay nadie adentro';
     case 'miedo': return 'Tus obreros no se esconden: no hay campana';
     default: return q === 'propio' ? 'Ahí no se puede' : 'Ahora no se puede';
   }

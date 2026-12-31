@@ -1,5 +1,6 @@
-/** Lo que no es de ninguna facción: el pueblo, los andamios y la grúa de las obras, los escombros, y la defensa que es igual para todas (la torre antiaérea, la barricada) o que ya estaba en el campo (el muro roto y la hilera de piedras). */
+/** Lo que no es de ninguna facción: el pueblo, los andamios y la grúa de las obras, los escombros, y la defensa que es igual para todas (la torre antiaérea, la barricada) o que ya estaba en el campo (el muro roto, la hilera de piedras y, en lugares.mjs, lo que se ocupa). */
 import { arbol, azar, baliza, cajon, lugar, mastil, parapeto, poli, reticulado, ronda, tambor, techo } from './muebles.mjs';
+import { LUGARES } from './lugares.mjs';
 const { sin, cos, PI } = Math;
 
 /** Andamios de un edificio de lado `m` (metros): se arman hasta arriba y la vista los corta a la altura de la obra. */
@@ -78,5 +79,6 @@ export const PLANOS = {
     p.pone('obra').caja(-0.8, -2.5, -0.8, 0.8, 0.45, 0.8, { bisel: 0.1 }); p.pone('cano'); reticulado(p, [0, 0.4, 0], [0, 11, 0], 0.75, 1.3, 0.09);
     p.parte('gira', [0, 11, 0], () => { p.pone('cano'); reticulado(p, [0, 11.3, -2.6], [0, 11.5, 8.2], 0.6, 1.2, 0.07); p.barra([0, 11.4, 0], [0, 13, 0], 0.12, 4); p.barra([0, 12.9, 0], [0, 11.8, 6.4], 0.04, 3); p.barra([0, 12.9, 0], [0, 11.6, -2.4], 0.04, 3); p.pone('obra').caja(-0.6, 10.6, -3.1, 0.6, 11.7, -2, { sin: '' }); p.pone('bando').caja(-0.55, 10.7, 0.1, 0.55, 11.7, 1.1, { sin: '' }); p.pone('viga').barra([0, 11.3, 6.2], [0, 7.4, 6.2], 0.045, 3); p.pone('tablon').caja(-0.9, 6.9, 5.9, 0.9, 7.35, 6.5, { sin: '' }); }, { eje: 1, v: 0.22 });
   },
+  ...LUGARES,
   escombro3: (p) => escombro(p, 4, 11, 12), escombro4: (p) => escombro(p, 5.5, 23, 18), escombro6: (p) => escombro(p, 8, 31, 30),
 };

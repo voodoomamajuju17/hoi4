@@ -9,9 +9,10 @@ import { alBorde } from './edificios.js';
 import { cambia } from './pueblos.js';
 import { enTregua } from './propio/reglas.js';
 import { cubre, alcanza } from './cobijo.js';
+import { enArco, vira, descansa, servida, ritmo, recargo, ventanas, asoma } from './ocupa.js';
 import * as Cuentas from './cuentas.js';
 
-const DT = 1 / 20, CADA = 8, VALLA = T.barricada, CENTRO = T.centro, PUEBLO = T.pueblo, OBR = T.obr;
+const DT = 1 / 20, CADA = 8, VALLA = T.barricada, CENTRO = T.centro, PUEBLO = T.pueblo, OBR = T.obr, ADENTRO = 5;
 const CAZA = [T.exp, T.nav];                                                // van a buscar la artillería
 /** Lo que promete pegarle al que eligió: un tiro, o segundo y medio de ráfaga. */
 const promesa = (t, u) => F.contra[t][u] * Math.max(F.dmg[t], (F.dmg[t] / F.cd[t]) * 1.5);
@@ -24,16 +25,21 @@ export const empuje = (P, i) => { const t = P.tipo[i], S = P.eco[P.bando[i]], v 
 
 /** El mejor blanco: al que mejor le pega, a tiro, cerca, y que no esté ya condenado. Primero lo que tira; después los obreros y, si no hay nada mejor, los edificios. -1 si no hay. */
 export function busca(P, i, salvo = -1) {
-  const t = P.tipo[i], q = P.ord[i], R = F.ran[t], b = P.bando[i], K = F.contra[t], L = P.lista[1 - b], n = P.cuantas[1 - b], x = P.x[i], z = P.z[i], min = F.min[t], torre = F.edif[t], alMar = F.alMar[t] === 1;   // el Astillero: sólo a lo que está en el agua
+  const t = P.tipo[i], q = P.ord[i], dentro = P.oficio[i] === ADENTRO, R = F.ran[t] + (dentro ? asoma(P, i) : 0), b = P.bando[i], K = F.contra[t], L = P.lista[1 - b], n = P.cuantas[1 - b], x = P.x[i], z = P.z[i], min = F.min[t], torre = F.edif[t], alMar = F.alMar[t] === 1, arco = F.arco[t];   // el Astillero: sólo a lo que está en el agua
   if (!F.arma[t] || (q === MOVER && !F.anda[t])) return -1;
-  const veo = torre || q === MOVER || q === PARAR || P.miope[i] > 0 ? R : q === AVANZAR || q === ATACAR ? Math.max(R + 12, 46) : q === GUARDIA ? R + 12 : R + (P.alerta[i] > 0 ? 60 : 12), v2 = veo * veo, actual = P.blanco[i], caza = CAZA.includes(t);
+  const veo = torre || dentro || q === MOVER || q === PARAR || P.miope[i] > 0 ? R : q === AVANZAR || q === ATACAR ? Math.max(R + 12, 46) : q === GUARDIA ? R + 12 : R + (P.alerta[i] > 0 ? 60 : 12), v2 = veo * veo, actual = P.blanco[i], caza = CAZA.includes(t);
   let mejor = -1, mp = 0;
   for (let a = 0; a < n; a++) {
     const e = L[a], dx = P.x[e] - x; if (dx > veo || dx < -veo || P.fuera[e]) continue; const dz = P.z[e] - z, d2 = dx * dx + dz * dz; if (d2 > v2 || e === salvo) continue;
-    const u = P.tipo[e], k = K[u]; if (!k || (alMar && !P.flota[e] && F.red[u] !== BARCO)) continue; const d = Math.sqrt(d2); if (d < min || d >= P.visto[e] || (t === PUEBLO && P.parado[e] & 8)) continue;
+    const u = P.tipo[e], k = K[u]; if (!k || (alMar && !P.flota[e] && F.red[u] !== BARCO)) continue; const d = Math.sqrt(d2); if (d < min || d >= P.visto[e] || (t === PUEBLO && P.parado[e] & 8) || (arco && !enArco(P, i, dx, dz))) continue;
     let p = k * Math.min(1, (F.dmg[t] * 3) / P.hp[e] + 0.4) * (d <= R && d <= alcanza(P, i, e, R) ? 1.6 : 1) * (1.4 - (d / veo) * 0.6) * (F.arma[u] ? 1 : 0.5) * (caza && F.min[u] ? 3 : 1), prom = P.asig[e];
     if (e === actual) { p *= 1.3; prom -= promesa(t, u); }
     if (prom > P.hp[e] * 1.15) p *= 0.35; if (p > mp) { mp = p; mejor = e; }
+  }
+  // los lugares del mapa que tiene el otro: tiran, o tapan al que tira. Con lo que no les hace casi nada, sólo si no hay otra cosa; la artillería, antes que a nadie
+  for (const e of P.sitios) {
+    const u = P.tipo[e]; if (P.bando[e] !== 1 - b || F.zanja[u] || e === salvo || !K[u] || (arco && !enArco(P, i, P.x[e] - x, P.z[e] - z))) continue; const d = alBorde(P, e, x, z); if (d < min || d > (!torre && !dentro && (q === AVANZAR || q === ATACAR) && !(P.miope[i] > 0) ? veo : R)) continue;
+    let p = K[u] * recargo(P, e, F.arma[t]) * 0.8 * (d <= R ? 1.6 : 1) * (1.4 - (d / veo) * 0.6), prom = P.asig[e]; if (e === actual) { p *= 1.3; prom -= promesa(t, u); } if (prom > P.hp[e] * 1.15) p *= 0.35; if (p > mp) { mp = p; mejor = e; }
   }
   if (torre || mp >= 0.25 || !P.edis[1 - b].length) return mejor;
   // el que avanza va por los edificios que se cruza; el que está sin orden sólo le tira a lo que ya tiene a tiro, y si le están pegando sale a buscar la defensa que lo castiga
@@ -46,7 +52,7 @@ export function busca(P, i, salvo = -1) {
 }
 
 /** ¿Le puede seguir tirando? Vivo, el mismo de antes, del otro bando y a la vista. */
-const sirve = (P, i, e, gen) => P.vivo[e] === 1 && P.gen[e] === gen && P.bando[e] === 1 - P.bando[i] && (!P.fuera[e] || F.edif[P.tipo[e]] === 1) && (P.visto[e] === Infinity || tapado(P, i, e)) && !(P.parado[e] & 8 && P.tipo[i] === PUEBLO);
+const sirve = (P, i, e, gen) => P.vivo[e] === 1 && P.gen[e] === gen && (P.bando[e] === 1 - P.bando[i] || (P.bando[e] === 2 && F.lugar[P.tipo[e]] === 1 && P.ord[i] === ATACAR && P.manda[i].blanco === e)) && (!P.fuera[e] || F.edif[P.tipo[e]] === 1) && (P.visto[e] === Infinity || tapado(P, i, e)) && !(P.parado[e] & 8 && P.tipo[i] === PUEBLO);
 /** Al que está a cubierto le sigue tirando el que lo ve; y si se lo mandaron atacar, va hasta verlo, salvo la artillería, que de tan cerca no tira. */
 const tapado = (P, i, e) => F.min[P.tipo[i]] < P.visto[e] && (P.ord[i] === ATACAR || (F.edif[P.tipo[e]] ? alBorde(P, e, P.x[i], P.z[i]) : Math.sqrt(Cuentas.cuad(P.x[e] - P.x[i]) + Cuentas.cuad(P.z[e] - P.z[i]))) < P.visto[e]);
 export function apunta(P) {
@@ -79,11 +85,13 @@ export function apunta(P) {
     P.estado[i] = aTiro && P.blanco[i] >= 0 && !P.mudo[i] ? 2 : P.marcha[i] !== QUIETA ? 1 : 0;
   }
   for (let b = 0; b < 2; b++) for (const i of P.edis[b]) if (F.arma[P.tipo[i]]) defiende(P, i, paz);
+  if (P.sitios.length) { for (const i of P.sitios) if (P.bando[i] < 2 && F.arma[P.tipo[i]]) defiende(P, i, paz); } ventanas(P, paz, DT, CON);
 }
+const CON = { busca, tira };
 /** Un edificio que tira: elige, gira el cañón y tira. En obra, o mudo, nada. */
 function defiende(P, i, paz) {
-  const t = P.tipo[i]; if (P.obra[i] < 1 || P.mudo[i]) { P.estado[i] = 0; return; } P.cd[i] = Math.max(0, P.cd[i] - DT); if (--P.tb[i] <= 0) { P.tb[i] = CADA; P.ponBlanco(i, paz ? -1 : busca(P, i)); }
-  let e = P.blanco[i]; if (e < 0) { P.estado[i] = 0; return; } const dx = P.x[e] - P.x[i], dz = P.z[e] - P.z[i], d = Math.sqrt(dx * dx + dz * dz); P.dBlanco[i] = d; if (d > Math.min(F.ran[t], P.visto[e]) || (F.alMar[t] && !P.flota[e] && F.red[P.tipo[e]] !== BARCO)) { P.blanco[i] = -1; P.estado[i] = 0; return; }   // se le fue de alcance, o ya pisó tierra
+  const t = P.tipo[i], arco = F.arco[t]; if (P.obra[i] < 1 || P.mudo[i] || !servida(P, i)) { P.estado[i] = 0; return; } P.cd[i] = Math.max(0, P.cd[i] - DT * ritmo(P, i)); if (arco && vira(P, i, DT)) return; if (--P.tb[i] <= 0) { P.tb[i] = CADA; P.ponBlanco(i, paz ? -1 : busca(P, i)); }
+  let e = P.blanco[i]; if (e < 0) { P.estado[i] = 0; if (arco) descansa(P, i, DT); return; } const dx = P.x[e] - P.x[i], dz = P.z[e] - P.z[i], d = F.edif[P.tipo[e]] ? alBorde(P, e, P.x[i], P.z[i]) : Math.sqrt(dx * dx + dz * dz); P.dBlanco[i] = d; if (d > Math.min(F.ran[t], P.visto[e]) || (F.alMar[t] && !P.flota[e] && F.red[P.tipo[e]] !== BARCO) || d < F.min[t] || (arco && !enArco(P, i, dx, dz))) { P.blanco[i] = -1; P.estado[i] = 0; return; }   // se le fue de alcance, o ya pisó tierra
   const hacia = Cuentas.atan2(dx, dz), g = F.torre[t] * DT; P.torre[i] += Math.max(-g, Math.min(g, giraA(P.torre[i], hacia))); P.estado[i] = 2; if (P.cd[i] > 0 || Math.abs(giraA(P.torre[i], hacia)) > 0.2) return;
   if (P.vuelo[e] >= P.hp[e]) { e = busca(P, i, e); if (e < 0) return; P.ponBlanco(i, e); return; } tira(P, i, e, d);
 }
@@ -93,7 +101,7 @@ function tira(P, i, e, d) {
   const vuela = d / F.vproy[t], dano = F.dmg[t] * empuje(P, i) * (0.9 + 0.2 * P.azar.num());
   // a dónde va el dibujo: donde va a estar el blanco cuando llegue, con la dispersión del arma; contra un edificio, a cualquier parte de lo que se ve de él
   const f = (F.disp[t] * d) / F.ran[t], a = P.azar.num() - 0.5, c = P.azar.num() - 0.5, h = F.edif[u] ? F.radio[u] * 0.8 : 0, x1 = P.x[e] + P.mx[e] * vuela + a * 2 * f, z1 = P.z[e] + P.mz[e] * vuela + c * 2 * f;
-  P.pDe[k] = i; P.pGenDe[k] = P.gen[i]; P.pBando[k] = P.bando[i]; P.pA[k] = e; P.pGenA[k] = P.gen[e]; P.pT[k] = vuela; P.pDano[k] = dano; P.pTipo[k] = t; P.pOx[k] = P.x[i]; P.pOz[k] = P.z[i]; P.nProy++; P.vuelo[e] += P.pCuenta[k] = (dano * F.contra[t][u] * (1 - cubre(P, e, P.x[i], P.z[i], F.arma[t]).k)) / aguante(P, e);
+  P.pDe[k] = i; P.pGenDe[k] = P.gen[i]; P.pBando[k] = P.bando[i]; P.pA[k] = e; P.pGenA[k] = P.gen[e]; P.pT[k] = vuela; P.pDano[k] = dano; P.pTipo[k] = t; P.pOx[k] = P.x[i]; P.pOz[k] = P.z[i]; P.nProy++; P.vuelo[e] += P.pCuenta[k] = (dano * F.contra[t][u] * recargo(P, e, F.arma[t]) * (1 - cubre(P, e, P.x[i], P.z[i], F.arma[t]).k)) / aguante(P, e);
   P.pX[k] = h ? P.x[e] + Math.max(-h, Math.min(h, P.x[i] - P.x[e])) + a * h * 0.6 : NaN; P.pZ[k] = h ? P.z[e] + Math.max(-h, Math.min(h, P.z[i] - P.z[e])) + c * h * 0.6 : NaN;
   P.avisa({ q: 'tiro', de: i, a: e, x0: P.x[i], z0: P.z[i], x1: h ? P.pX[k] : x1, z1: h ? P.pZ[k] : z1, arma: F.arma[t], vuela });
 }
@@ -107,7 +115,7 @@ export function vuelan(P) {
     const u = --P.nProy; for (let a = 0; a < DATOS.length; a++) { const V = P[DATOS[a]]; V[k] = V[u]; }
     if (P.vivo[e] && P.gen[e] === suyo) P.vuelo[e] = P.vuelo[e] - cuenta < 0.01 ? 0 : P.vuelo[e] - cuenta; if (!vive) continue; const b = P.bando[e];
     if (F.arma[t] !== 'bala') P.avisa({ q: 'golpe', de, a: e, x, z, arma: F.arma[t] });
-    const c = cubre(P, e, x0, z0, F.arma[t]), v = dano * F.contra[t][P.tipo[e]]; if (c.de >= 0) dana(P, c.de, v * c.k, de, bd, x0, z0, F.arma[t], t); dana(P, e, v * (1 - c.k), de, bd, x0, z0, F.arma[t]);   // lo que tapó la barricada le entra a ella
+    const c = cubre(P, e, x0, z0, F.arma[t]), v = dano * F.contra[t][P.tipo[e]] * recargo(P, e, F.arma[t]); if (c.de >= 0) dana(P, c.de, v * c.k, de, bd, x0, z0, F.arma[t], t); dana(P, e, v * (1 - c.k), de, bd, x0, z0, F.arma[t]);   // lo que tapó la barricada le entra a ella
     const R = F.area[t]; if (R && b < 2 && P.vallas[b].length) for (const o of P.vallas[b].slice()) { const d = P.alBorde(o, x, z); if (o !== e && d < R) dana(P, o, dano * F.contra[t][VALLA] * (1 - (0.6 * d) / R), de, bd, x0, z0, F.arma[t]); }
     if (R) { const L = P.lista[b]; for (let a = 0; a < P.cuantas[b]; a++) { const o = L[a]; if (o === e || !P.vivo[o] || P.fuera[o] || F.clase[P.tipo[o]] === 2) continue; const d2 = Cuentas.cuad(P.x[o] - x) + Cuentas.cuad(P.z[o] - z); if (d2 < R * R) dana(P, o, dano * F.contra[t][P.tipo[o]] * (1 - (0.6 * Math.sqrt(d2)) / R), de, bd, x0, z0, F.arma[t]); } }
   }
@@ -116,12 +124,12 @@ export function vuelan(P) {
 const GOLPE = { e: 0, de: 0, bd: 0, arma: '', x0: 0, z0: 0 };                // lo que se le cuenta a la ley: es siempre el mismo objeto, que esto pasa miles de veces
 /** Le pegan. `de`: quién (o -1, si ya no está) · `bd`: de qué bando venía el tiro · `x0, z0`: desde dónde · `arma`: con qué, o 'maza' si fue a mano · `con`: el tipo del que tiró, si se sabe. Con leyes opinan las dos: primero la del que pega y después la del que recibe. */
 export function dana(P, e, v, de, bd = 1 - P.bando[e], x0 = P.x[e], z0 = P.z[e], arma = 'maza', con = de >= 0 ? P.tipo[de] : -1) {
-  if (!P.vivo[e] || v <= 0) return; const t = P.tipo[e], b = P.bando[e];
+  if (!P.vivo[e] || v <= 0) return; const t = P.tipo[e], b = P.bando[e]; if (F.zanja[t]) return;
   if (P.conLey) {
-    if (b > 1 || enTregua(P)) return; const g = GOLPE; g.e = e; g.de = de; g.bd = bd; g.arma = arma; g.x0 = x0; g.z0 = z0; if (bd === 1 - b) v = P.ley[bd].golpe(P, bd, v, g); v = P.ley[b].golpe(P, b, v, g); if (!(v > 0)) return;   // al pueblo que se vació con el tiro en el aire, ese tiro no le hace nada
+    if ((b > 1 && !F.lugar[t]) || enTregua(P)) return; const g = GOLPE; g.e = e; g.de = de; g.bd = bd; g.arma = arma; g.x0 = x0; g.z0 = z0; if (bd === 1 - b) v = P.ley[bd].golpe(P, bd, v, g); if (b < 2) v = P.ley[b].golpe(P, b, v, g); if (!(v > 0)) return;   // al pueblo que se vació con el tiro en el aire, ese tiro no le hace nada
   }
   const edif = F.edif[t], x = P.x[e], z = P.z[e]; P.hp[e] -= v / aguante(P, e); if (!edif && P.alerta[e] <= 0 && P.blanco[e] < 0) P.tb[e] = Math.min(P.tb[e], 2);
   if (edif ? P.t - P.golpeT[e] > 1 : P.alerta[e] < 3) for (let a = 0; a < P.cuantas[b]; a++) { const o = P.lista[b][a]; if (P.alerta[o] < 3 && P.hp[o] > 0.5 * P.hpMax[o] && Math.abs(P.x[o] - x) < 70 && Math.abs(P.z[o] - z) < 70) { P.alerta[o] = 3; if (P.blanco[o] < 0) P.tb[o] = Math.min(P.tb[o], 3); } }   // le pegaron a uno: los de alrededor van a ayudar, nadie mira la pelea de al lado
-  P.alerta[e] = 4; P.golpeT[e] = P.t; if (t !== VALLA) P.alarma(b, edif ? 'base' : t === OBR ? 'obreros' : 'atacan', x, z); if (P.hp[e] > 0) return;
+  P.alerta[e] = 4; P.golpeT[e] = P.t; if (t !== VALLA) P.alarma(b, F.lugar[t] ? 'atacan' : edif ? 'base' : t === OBR ? 'obreros' : 'atacan', x, z); if (P.hp[e] > 0) return;
   if (t === PUEBLO) cambia(P, e, (P.conLey && (bd !== 1 - b || !P.ley[bd].seQueda)) || (con >= 0 && F.red[con] === BARCO) ? 2 : bd, de, bd); else P.mata(e, de, bd);   // el pueblo que rinde un barco queda vacío: un barco no toma pueblos
 }

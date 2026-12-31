@@ -104,7 +104,7 @@ function quieta() {
 function arma({ P, foco, giro = GIRO }, op) {
   const antes = j, yo = op && op.modo !== 'partida' ? -1 : 0; antes?.entrada?.suelta();
   terreno.levanta(); const campos = new Campos(motor, P, mapa, { modelos: modelosEdi }), edificios = new Edificios(motor, modelosEdi, P, mapa, yo), unidades = new Unidades(motor, modelos, P, mapa, { edificios }), fx = new Efectos(motor, P, unidades, mapa, { edificios, bando: yo }), marcas = new Marcas(motor, P, unidades, mapa, { edificios });
-  for (const L of P.edis) for (const i of L) despeja(TIPOS[P.tipo[i]], P.x[i], P.z[i]);   // los que ya estaban al empezar no avisan
+  for (const L of [...P.edis, P.sitios]) for (const i of L) despeja(TIPOS[P.tipo[i]], P.x[i], P.z[i]);   // los que ya estaban al empezar no avisan
   j = { P, op, campos, edificios, unidades, fx, marcas, propio: P.conLey ? new Propias({ motor, P, mapa, yo: Math.max(0, yo), modelos: modelosEdi, marcas, edificios, unidades, fx, sonido }) : null, acu: 0, n: 0, tanda: 0, ms: 0 };
   if (antes) desarma(antes);                            // después de armar la nueva: así los sombreadores quedan compilados
   surtido.limpia();

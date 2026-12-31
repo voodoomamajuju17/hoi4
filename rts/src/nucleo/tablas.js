@@ -63,13 +63,19 @@ export const EDI = {
   pista:   { n: 'Pista', $: { h: 240, l: 80 }, t: 40, et: 3, hp: 1800, r: 8 },
   super:   { n: 'Superarma', $: { h: 900, l: 700 }, t: 90, et: 4, hp: 3000, r: 8, solo: 1 },
   nido:    { n: 'Nido', $: { h: 130 }, t: 24, et: 1, def: 1, hp: 1200, r: 3, arma: 'bala', dmg: 23, cd: .4, ran: 35, aire: 1, peso: 260 },
-  canon:   { n: 'Cañón', $: { h: 240, l: 60 }, t: 34, et: 2, def: 1, hp: 2000, r: 3, arma: 'perforante', dmg: 230, cd: 2.2, ran: 47, peso: 500 },
+  canon:   { n: 'Cañón', $: { h: 240, l: 60 }, t: 34, et: 2, def: 1, hp: 2000, r: 3, arma: 'perforante', dmg: 230, cd: 2.2, ran: 54, arco: 120, peso: 500 },   // para un lado solo, y a cambio 15 % más de alcance (eran 47): ver OCUPA
   anti:    { n: 'Torre antiaérea', $: { h: 200 }, t: 28, et: 2, def: 1, hp: 1100, r: 3, arma: 'antiaereo', dmg: 40, cd: .7, ran: 50, aire: 1, soloAire: 1, peso: 60 },
   /* no va a la grilla ni cuenta como edificio: ver BARRICADA y cobijo.js */
   barricada: { n: 'Barricada', $: { h: 20 }, t: 6, et: 1, hp: 300, r: 4, bl: 'def' },
   /* los que ya están en el territorio: no se construyen */
   fuerte:  { n: 'Fortaleza', $: { h: 2500 }, t: 1, et: 9, def: 1, hp: 12000, r: 14, arma: 'perforante', dmg: 180, cd: 3, ran: 108, area: 6, peso: 1100 },
   pueblo:  { n: 'Pueblo', $: { h: 400 }, t: 1, et: 9, def: 1, hp: 1800, r: 6, arma: 'perforante', dmg: 38, cd: 1.6, ran: 40, peso: 150 },
+  /* los lugares del mapa (nucleo/ocupa.js). No se construyen; son del que tiene gente adentro. entran: cuántos · desde: con cuántos adentro tira su arma, que va más seguido cuanta más gente la sirve · suyo: cada uno tira con lo que lleva · zanja: no se entra, se está encima, y tapa · nace: con qué parte de la vida arranca · arco: en grados, para dónde tira. `val`: lo que vale para repararlo y para el que lo rompe con gente adentro */
+  casona:  { n: 'Casa', $: {}, val: 150, t: 1, et: 9, lugar: 1, hp: 700, r: 5, entran: 4, suyo: 1 },
+  bunker:  { n: 'Búnker', $: {}, val: 250, t: 1, et: 9, lugar: 1, bl: 'def', hp: 1500, r: 5, entran: 2, desde: 1, arco: 120, arma: 'bala', dmg: 26, cd: .4, ran: 40, aire: 1, peso: 280 },
+  trinchera: { n: 'Trinchera', $: {}, val: 0, t: 1, et: 9, lugar: 1, bl: 'def', hp: 1000, r: 6, entran: 8, zanja: 1 },
+  caida:   { n: 'Nave caída', $: {}, val: 250, t: 1, et: 9, lugar: 1, hp: 900, r: 6, entran: 2, desde: 1, arco: 120, arma: 'cohete', dmg: 120, cd: 2.4, ran: 46, aire: 1, peso: 300 },
+  fortin:  { n: 'Fortaleza', $: {}, val: 900, t: 1, et: 9, lugar: 1, bl: 'def', hp: 5000, nace: .35, r: 9, entran: 6, desde: 3, arma: 'perforante', dmg: 160, cd: 2.6, ran: 60, min: 24, peso: 300 },
   /* los de una sola facción. `val`: lo que vale para repararlo y para el que lo rompe, si ponerlo no cuesta nada (a ojo) */
   monte:   { n: 'Monte', $: { c: 20 }, t: 25, et: 9, hp: 350, r: 6 },
   cuba:    { n: 'Cuba', $: { h: 120 }, t: 22, et: 9, hp: 700, r: 6 },
@@ -126,6 +132,11 @@ export const DEFENSAS = { casa: 4, pueblo: 2, lejosCasa: 66, lejosPueblo: 34 }; 
 export const COBIJO = { natural: .25, barricada: .35, cerca: 8, lejos: 18, corre: 12, atras: 3.6, abre: .42, busca: 20, ia: 1 };
 /** Las barricadas. largo: metros de cada tramo · tope: tramos en pie por bando · lejos: metros a la pared de una casa del otro, como mínimo · frena: a cuánto de su paso queda el blindado liviano del otro que la cruza (el pesado la aplasta; los propios y la gente de a pie pasan) */
 export const BARRICADA = { largo: 8, tope: 12, lejos: 110, frena: .4 };
+/**
+ * Ocupar y apuntar (nucleo/ocupa.js). si: 0, el mapa no trae lugares · art: por cuánto pega la Artillería a lo que tiene gente adentro · sale: con qué parte de su vida, como mucho, sale el que estaba adentro cuando lo rompen · cubre: lo que tapa la trinchera, de cualquier lado
+ * gira: segundos que tarda una defensa con arco en mirar para otro lado, y no tira · puerta: a cuántos metros de la pared ya entra
+ */
+export const OCUPA = { si: 1, art: 1.5, sale: .5, cubre: .3, gira: 4, puerta: 3.2 };
 /** Cómo se gana: el que se queda sin ningún Centro pierde; y desde esta hora, el que tiene los cinco pueblos tantos segundos seguidos gana. */
 export const DOMINIO = { desde: 960, aguante: 300 };
 export const FUGA = 170;                        // segundos para que lo traído llegue al borde
@@ -140,7 +151,7 @@ export const GALON = { dano: [1, 1.2, 1.4], aguante: [1, 1.15, 1.3], uno: 2, dos
 export const REPARAR = { cuesta: .15, ritmo: .01, calma: 8, centro: { ritmo: .4, calma: 20 } };      // lo que cuesta reparar entero, vida por segundo por obrero, segundos sin que le peguen para empezar · centro: el Centro va a esa parte del ritmo y espera más: si no, al que lo golpea y se va lo recibe entero en minuto y medio
 
 /** Para probar variantes sin tocar el archivo: AJ='{"CONVOY.cada":90}' por entorno. */
-const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, COBIJO, BARRICADA, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR, MAR };
+const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, COBIJO, BARRICADA, OCUPA, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR, MAR };
 for (const [k, v] of Object.entries(globalThis.AJ ?? {})) { if (k === 'POB' || k === 'HERR') continue; const p = k.split('.'); let o = TODO; while (p.length > 1) o = o[p.shift()]; if (o === TODO || !(p[0] in o)) throw new Error('no existe ' + k); o[p[0]] = v; }
 /** Lo que vale cada cosa: la suma de lo que cuesta. */
 export const vale = (d) => (d.c ?? 0) + (d.h ?? 0) + (d.l ?? 0);

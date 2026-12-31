@@ -1,6 +1,6 @@
 # Un edificio único por facción
 
-**Decidido el rumbo; sin programar y sin medir.** La idea de cada edificio es de quien hace el juego (`plan/DECISIONES.md`, 8). **Todos los números son a ojo.** Lo que dice «se agrega» lo propone este texto.
+**Las partes 1 y 2 están hechas y medidas** (falta «estar escondido»); **los diez edificios, sin programar.** La idea de cada edificio es de quien hace el juego (`plan/DECISIONES.md`, 8). **Los números de la parte 3 son a ojo**; los de la 1 y la 2, los que quedaron, y están en `src/nucleo/tablas.js`. Cómo está hecho, en `ARQUITECTURA.md` («Ocupar y apuntar»). Lo que dice «se agrega» lo propone este texto.
 
 Salen en Ciudad, la tercera etapa. Se tiene uno solo de cada uno, salvo donde dice. El nombre va en castellano, y si el mod trae uno mejor, ése.
 
@@ -10,12 +10,14 @@ Salen en Ciudad, la tercera etapa. Se tiene uno solo de cada uno, salvo donde di
 - Ya existe algo parecido: los obreros se esconden en el Centro y en el Depósito, y suman daño. Se extiende eso.
 - Vale para el búnker de Albión, las torres de la muralla y la vivienda parapetada.
 - Vale también para los lugares vacíos del mapa: parte 2.
-- Se le gana con Artillería, que a lo ocupado le pega más.
+- Se le gana con Artillería, que a lo ocupado le pega 50 % más.
+- Se sale con un botón (S), todos o de a uno. El que está adentro de una casa llega un poco más lejos que afuera: tira desde la pared.
+- *Se agregó*: lo que tiene arma propia tira tan seguido como gente tenga adentro. Con la mitad, a la mitad. Si no, con uno solo alcanzaba y llenarlo no servía.
 
-**Apuntar las defensas.** Hoy el Nido y el Cañón tiran para todos lados.
-- Cañón, búnkers y nido escondido pasan a cubrir un arco de 120 grados, dibujado en el suelo antes de ponerlos.
-- Al ponerlos se arrastra para elegir hacia dónde miran, y después se giran con un botón: tardan 4 s y mientras tanto no tiran.
-- A cambio del arco, el Cañón gana 15 % de alcance.
+**Apuntar las defensas.**
+- El Cañón y los búnkers cubren un arco de 120 grados, dibujado en el suelo antes de ponerlos. El nido escondido, cuando esté, igual.
+- Al ponerlo se arrastra para elegir hacia dónde mira; con un clic solo, mira a la casa del otro. Después se gira con un botón (G): tarda 4 s y mientras tanto no tira.
+- A cambio del arco, el Cañón gana 15 % de alcance: de 47 a 54 m.
 - Nido y torre antiaérea siguen tirando para todos lados.
 
 **Estar escondido.** Una sola regla para el Submarino, el nido de la Federación y el sicario. Los ve un Explorador, un obrero o una Nave del otro a menos de 20 m (al Submarino, los que ya dice `AGUA.md`). Aunque no haya nadie, cada ataque tiene 30 % de dejarlos a la vista 6 s. Es la regla que ya se decidió para el Submarino.
@@ -30,7 +32,7 @@ De nadie al empezar. Es del que tiene gente adentro, y vuelve a ser de nadie cua
 | **Búnker** | 2 | Una ametralladora fija, con arco de 120 grados hacia el camino. 1.500 de vida | 2, en los accesos |
 | **Trinchera** | 8 | Cubre 30 % a los de adentro, sin arma propia. No se rompe | 2, en campo abierto |
 | **Nave caída** | 2 | Se usa su lanzacohetes: bueno contra máquinas y Naves, con arco de 120 grados. 900 de vida | 2, una de cada lado del medio |
-| **Fortaleza** | 6 | Un cañón de 70 m de alcance que tira sólo con 3 o más adentro. 5.000 de vida, y arranca a la mitad | 1, en el medio |
+| **Fortaleza** | 6 | Un cañón de 60 m de alcance y 160 de daño, que tira sólo con 3 o más adentro. 5.000 de vida, y arranca con 1.750 | 1, en el medio |
 
 - **No se reparan solos**: los arregla un obrero, como cualquier edificio, y sólo mientras son suyos.
 - **Rotos, quedan rotos.** El que no quiere que el otro use uno, lo tira abajo.
@@ -38,6 +40,25 @@ De nadie al empezar. Es del que tiene gente adentro, y vuelve a ser de nadie cua
 - **Los obreros también entran**: manejan el búnker, la nave y el cañón, pero en la casa no tiran.
 - **En El Estrecho**, la nave caída es un barco encallado en cada playa, y la fortaleza mira al agua.
 - **La fortaleza es la que más cuidado pide**: el que la agarra primero no puede ganar por eso solo. Su cañón no les tira a las Naves, de cerca de 24 m no alcanza, y la Artillería le pega más por estar ocupada.
+
+**Qué cambió de lo que estaba a ojo.** Sólo la fortaleza. Con 70 m tiraba más lejos que la Artillería (58 m), que es lo que tiene que ganarle. Con 60, y su propia pared, la Artillería llega. Y regalada llena a los 10 minutos, con 200 de daño y media vida, ganaba 21 de 24 en La Estepa: por eso arranca con menos vida y pega menos.
+
+**Qué dio**, de computadora a computadora en Normal:
+
+| | La Estepa | El Estrecho |
+|---|---|---|
+| Partida del medio (antes: 32:24 y 31:55) | 33:31 (40 partidas) | 33:21 (100 partidas) |
+| Entre 25 y 38 minutos | 29 de 40 | 77 de 100 |
+| Gana la izquierda | 20 de 40 | 58 de 100 |
+| El que recibe la fortaleza llena a los 10:00 gana | 26 de 30 | 21 de 30 |
+| El que recibe esos mismos 6 fusileros en su casa | 21 de 30 | 19 de 30 |
+| Con facciones, la del medio (20 partidas) | 33:16 | 32:05 |
+
+- **La fortaleza sola no decide.** El que la toma primero gana seguido en La Estepa (26 de 29), pero en las mismas partidas jugadas sin fortaleza ese mismo ya ganaba 24: la toma el que viene ganando. En El Estrecho, 12 de 24, y 10 sin ella.
+- **Meterse adentro vale la pena.** Cuánta plata más hace falta para sacar a los mismos, adentro en vez de al aire: con Fusileros, tres veces en una casa o en la nave y una y media en la trinchera; con tanques, el doble en la nave y el triple en la fortaleza; el búnker, con Fusileros solos, no se toma. **Con Artillería y unos Fusileros adelante, lo mismo adentro que afuera, en los cinco**: es la contra.
+- **Todos se usan**: la casa, el búnker y la nave, en casi todas las partidas; la fortaleza y la trinchera, en cuatro de cada cinco, pero poco rato.
+
+**La computadora** (`nucleo/guarnicion.js`) tiene a la vez uno, dos o tres lugares según el nivel, y la fortaleza aparte; nunca más de la quinta parte a un tercio de la tropa. Suelta el que le quedó lejos de la pelea, y en Normal y en Difícil saca a la gente antes de que se caiga. Pone los Cañones mirando por donde le vienen y los gira si le entran por otro lado: en Fácil tarda 9 segundos en darse cuenta, en Difícil uno y medio.
 
 # 3. Los diez
 
@@ -74,7 +95,7 @@ De nadie al empezar. Es del que tiene gente adentro, y vuelve a ser de nadie cua
 
 # 5. En qué orden
 
-1. **Ocupar y apuntar**, para las diez, con los cinco lugares del mapa. De eso cuelgan Albión, Reino Celeste, Federación y Directorio. Va después de las barricadas y la torre antiaérea, que ya se están haciendo.
+1. **Ocupar y apuntar**, para las diez, con los cinco lugares del mapa. **Hecho.** De eso cuelgan Albión, Reino Celeste, Federación y Directorio: un edificio que se ocupe o que apunte es poner `entran` o `arco` en su renglón de `tablas.js`.
 2. **Los que sacan tropa**: Comuna, Shogunato, Roma, Imperio, Alta Mar.
 3. **Los que construyen**: Reino Celeste, Federación, Albión, Directorio.
 4. **El Mercado Negro**, con estar escondido.

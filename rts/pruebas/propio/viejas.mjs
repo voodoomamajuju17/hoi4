@@ -3,7 +3,7 @@
  *   node pruebas/propio/viejas.mjs [nombres]                        compara contra viejas.json. Sin nombres, las cortas de `todas.mjs`; con `todas`, las 37
  *   node pruebas/propio/viejas.mjs --saca CARPETA todas             las saca de otro rts/ (con su shooter/ al lado: el mapa usa su ruido) y escribe viejas.json. Nunca del código nuevo
  *   --parte 1/2                                                     una de cada dos, para repartirlas en dos procesos · --json ARCHIVO: dónde escribe
- * Cuando el juego de siempre cambia porque se pidió, van a cambiar todas: primero se comprueba que, con lo nuevo apagado (`globalThis.AJ`, los números de antes), dan idénticas, y recién ahí se sacan de nuevo. La última vez: la infantería 10 % más fuerte, la cobertura, las barricadas, el Antiaéreo y la torre (plan/DEFENSA.md).
+ * Cuando el juego de siempre cambia porque se pidió, van a cambiar todas: primero se comprueba que, con lo nuevo apagado (`globalThis.AJ`, los números de antes), dan idénticas, y recién ahí se sacan de nuevo. La última vez: ocupar lugares y apuntar el Cañón (plan/facciones/EDIFICIOS.md; apagado: `{ 'OCUPA.si': 0, 'EDI.canon.ran': 47, 'EDI.canon.arco': 0 }`).
  * La cuenta es la huella de siempre. Con `P.conLey` en 0, `huella()` hace exactamente esa cuenta y en ese orden; lo nuevo se suma sólo en el modo con facciones. Por eso se comparan los números tal cual.
  * Son: 20 de computadora contra computadora (Normal, media hora, con distintas facciones: el núcleo no tiene que enterarse); 10 de `Persona` contra Normal, por la cinta; 5 de dos manos locas que mandan de todo, con cola y sin cola; 2 de la pelea suelta.
  */

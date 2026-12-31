@@ -3,18 +3,18 @@
  * De la base: el marco cuadrado del edificio elegido con sus barras (vida, obra, lo que fabrica), el punto de reunión, el alcance de las defensas, la toma de los pueblos, los campos y las Huertas secas.
  * Son tres dibujos en total, todos instanciados: `suelo` (todo lo apoyado en el piso), `carteles` (barras, galones, banderita y números) y `marco` (la caja, sólo mientras se arrastra).
  *
- * Además de lo que lee de la partida y de la selección, el mando le dice dos cosas: `campo(j)`, el campo que está bajo el cursor (o -1), y `ubica({ tipo, x, z, no })`, el edificio que se está por poner (o null).
+ * Además de lo que lee de la partida y de la selección, el mando le dice dos cosas: `campo(j)`, el campo que está bajo el cursor (o -1), `ubica({ tipo, x, z, no, mira })`, el edificio que se está por poner (o null), y `apuntando({ id, mira })`, para dónde quedaría mirando el Cañón que se está por girar.
  */
 import * as THREE from 'three';
 import { T, TIPOS, LADO, ALCE, F } from '../nucleo/datos.js';
-import { PUEBLO, JUNTA, DEFENSAS, COBIJO, BARRICADA } from '../nucleo/tablas.js';
+import { PUEBLO, JUNTA, DEFENSAS, COBIJO, BARRICADA, OCUPA } from '../nucleo/tablas.js';
 import { cubre, deQue } from '../nucleo/cobijo.js';
 import { cifras, CIFRAS } from './fx/texturas.js';
 import { REC_COLOR, colorDe } from './fx/colores.js';
 import { FILO, MARCA, TONO, deQuien } from './fx/bandos.js';
 
 /** Alto de los edificios si edificios.js no lo dice, y en cuántas celdas se parte su barra de vida. */
-const PORTE = { centro: [13, 16], vivienda: [6, 5], huerta: [2, 4], deposito: [6, 6], cuartel: [6, 8], fabrica: [8, 10], arsenal: [7, 8], pista: [6, 8], nido: [4, 6], canon: [5, 8], anti: [7, 6], barricada: [1.6, 3], pueblo: [8, 8], monte: [5, 4], cuba: [9, 6], campamento: [3, 6], colonia: [5, 6], templo: [8, 6], andamio: [4, 4], aldea: [7, 10], astillero: [8, 8] };
+const PORTE = { centro: [13, 16], vivienda: [6, 5], huerta: [2, 4], deposito: [6, 6], cuartel: [6, 8], fabrica: [8, 10], arsenal: [7, 8], pista: [6, 8], nido: [4, 6], canon: [5, 8], anti: [7, 6], barricada: [1.6, 3], pueblo: [8, 8], monte: [5, 4], cuba: [9, 6], campamento: [3, 6], colonia: [5, 6], templo: [8, 6], andamio: [4, 4], aldea: [7, 10], astillero: [8, 8], casona: [8.4, 6], bunker: [3.4, 6], trinchera: [1.7, 4], caida: [5.2, 6], fortin: [9.4, 10] };
 /** Las unidades que vinieron después (el Antiaéreo) y las de una sola facción: a ojo, por el cuerpo que tienen en el núcleo. */
 const DE_UNA = { aer: { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 }, age: { r: 2.4, alto: 2.4, barra: 2.8, celdas: 4 }, car: { r: 3.4, alto: 3, barra: 4, celdas: 6 }, bar: { r: 4.2, alto: 3.2, barra: 5, celdas: 6 }, arp: { r: 4.2, alto: 3.4, barra: 5, celdas: 6 }, pesq: { r: 3.4, alto: 3, barra: 4, celdas: 5 } };
 /** Tamaño de cada tipo para marcar y para acertarle con el mouse: r, radio en el suelo (medio lado, si es un edificio); alto, de los pies al techo; barra, ancho de la vida; celdas, en cuántas se parte; lado, sólo en los edificios. Mismo orden que TIPOS. */
@@ -33,8 +33,8 @@ const C = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 const VERDE = C(MARCA.propio), ROJO = C(MARCA.ajeno), CLARO = C(TONO.claro), AMBAR = C(TONO.ambar), CELESTE = C(TONO.celeste), NARANJA = C(TONO.naranja), CREMA = C(FILO), FILOS = CREMA.map((v) => v.toFixed(3)).join();
 /** En lugar de cuántas celdas tiene una barra: es de otro. Va entera y con filo claro (ver fx/bandos.js). */
 const AJENA = -1;
-const COLOR = { mover: VERDE, atacar: ROJO, avanzar: NARANJA, guardia: CELESTE, parar: AMBAR, dispersar: AMBAR, juntar: CLARO, construir: AMBAR, ayudar: CELESTE, reunion: VERDE, propio: AMBAR };
-const ESTILO = { mover: 0, atacar: 1, avanzar: 2, guardia: 3, parar: 3, dispersar: 3, juntar: 0, construir: 3, ayudar: 0, reunion: 3, propio: 3 };
+const COLOR = { mover: VERDE, atacar: ROJO, avanzar: NARANJA, guardia: CELESTE, parar: AMBAR, dispersar: AMBAR, juntar: CLARO, construir: AMBAR, ayudar: CELESTE, reunion: VERDE, propio: AMBAR, ocupar: VERDE, girar: AMBAR };
+const ESTILO = { mover: 0, atacar: 1, avanzar: 2, guardia: 3, parar: 3, dispersar: 3, juntar: 0, construir: 3, ayudar: 0, reunion: 3, propio: 3, ocupar: 0, girar: 3 };
 const MAX_SUELO = 2400, MAX_CARTEL = 1024, DURA = 0.75, HERIDA = 3.2;
 const BANDERA = 10, NUMERO = 20;                     // carteles que no son barra. NUMERO + 1: el mismo, más grande, para los relojes
 const ESCUDO = 30, CIELO = 40;                       // las dos señas chicas de un soldado: a cubierto (medio escudo o entero) y Antiaéreo
@@ -217,6 +217,9 @@ export class Marcas {
   /** El edificio que se está por poner: hasta dónde se puede construir y, si tira, hasta dónde alcanza. `no`: lo que dijo P.cabe(). null lo saca. */
   ubica(q = null) { this.puesto = q; }
 
+  /** El Cañón que se está por girar: { id, mira }. null lo saca. */
+  apuntando(q = null) { this.giro = q; }
+
   /** El lugar que cubre, bajo el cursor: { x, z, v }, la barricada o -1 si es natural. null, ninguno. */
   abrigo(q = null) { this.lugar = q; }
 
@@ -276,6 +279,11 @@ export class Marcas {
       this._piso(X, Z, (H[o + 2] + H[o + 6]) / 2 + 0.1, dx, dz, g * 1.3 + 0.3, L / 2, c, b ? a : a * 0.28, 6, b ? g : g * 0.6, H[o + 3], paso, p * dx, p * dz);
     }
   }
+  /** Lo que tira para un lado solo: el arco hasta donde llega, los dos costados y dos puntas hacia el frente. `medio`: cuánto se abre de cada costado (rad). */
+  _abanico(x, z, r, mira, medio, g, c, a, raya = 0, desde = 3) {
+    const n = Math.max(8, Math.round(r * medio * 2 / 6)), p = (q, w) => [x + Math.sin(w) * q, z + Math.cos(w) * q], arco = (q, g, a, raya) => { for (let i = 0; i < n; i++) this._tramo(...p(q, mira - medio + (2 * medio * i) / n), ...p(q, mira - medio + (2 * medio * (i + 1)) / n), g, c, a, raya); };
+    arco(r, g, a, raya); arco(r * 0.55, g * 0.5, a * 0.4, raya); for (const s of [-1, 1]) this._tramo(...p(desde, mira + s * medio), ...p(r, mira + s * medio), g, c, a, raya); for (const q of [desde + 3, desde + 5]) for (const s of [-1, 1]) { const [X, Z] = p(q, mira), [u, v] = [Math.sin(mira), Math.cos(mira)]; this._tramo(X + v * s * 1.8 - u * 1.6, Z - u * s * 1.8 - v * 1.6, X, Z, g * 1.3, c, a); }
+  }
   _cartel(x, y, z, vida, cae, ancho, celdas, c, a, galon, renglon = 0) {
     const B = this.B; if (B.n >= B.max) return; const v = B.v; let o = B.n++ * FC;
     v[o++] = x; v[o++] = y; v[o++] = z; v[o++] = vida; v[o++] = cae; v[o++] = ancho; v[o++] = celdas; v[o++] = c[0]; v[o++] = c[1]; v[o++] = c[2]; v[o++] = a; v[o++] = galon; v[o] = renglon;
@@ -292,7 +300,7 @@ export class Marcas {
     const X = (i) => P.px[i] + (P.x[i] - P.px[i]) * alfa, Z = (i) => P.pz[i] + (P.z[i] - P.pz[i]) * alfa;
     const muchas = ids?.size > 30 ? 0.75 : 0.95; if (this.conCola && ids?.size) this._cola(ids, X, Z);
 
-    this.cuadro++; if (this.lugar) this._cubierto(this.lugar); if (this.puesto) this._ubicado(mio); if (this.elCampo >= 0) this._campo(this.elCampo); this._tomas();
+    this.cuadro++; if (this.lugar) this._cubierto(this.lugar); if (this.puesto) this._ubicado(mio); if (this.giro && P.vivo[this.giro.id]) { const e = this.giro.id, t = P.tipo[e]; this._abanico(P.x[e], P.z[e], F.ran[t], this.giro.mira, F.arco[t], 0.26, AMBAR, 0.95, 3, TALLE[t].r); } if (this.elCampo >= 0) this._campo(this.elCampo); this._tomas();
 
     for (let i = 0; i < P.tope; i++) {
       if (!P.vivo[i]) { this.estaba[i] = 0; continue; }
@@ -333,17 +341,18 @@ export class Marcas {
     if (eleg) this._marco(x, z, m, VERDE, 1); else if (mira) this._marco(x, z, m, b === 2 ? CLARO : ROJO, 0.95, raya ? 0.8 : 0.4, raya);
     if (en && !eleg) this._marco(x, z, m + 0.5, propio ? CLARO : b === 2 ? CLARO : ROJO, 0.9, 0);
     if (this.toque?.id === i && t - this.toque.t < 0.9 && ((t - this.toque.t) * 7 | 0) % 2 === 0) this._marco(x, z, m + 1, this.toque.c, 1);
-    const R = F.ran[P.tipo[i]]; if (R > 0 && F.arma[P.tipo[i]] && obra >= 1 && (eleg || mira)) this._ronda(x, z, R, 0.2, propio ? CLARO : ROJO, 0.65, 4);
+    const R = F.ran[P.tipo[i]]; if (R > 0 && F.arma[P.tipo[i]] && obra >= 1 && (eleg || mira)) { const u = P.vira?.[i] > 0; if (F.arco[P.tipo[i]]) this._abanico(x, z, R, P.mira[i], F.arco[P.tipo[i]], 0.22, u ? AMBAR : propio ? CLARO : b === 2 ? CREMA : ROJO, 0.75, u ? 1.6 : 4, k.r); else this._ronda(x, z, R, 0.2, propio ? CLARO : b === 2 ? CREMA : ROJO, 0.65, 4); }
     if (eleg && propio) this._reunion(i, x, z, k);
     if (propio && obra >= 1 && TIPOS[P.tipo[i]] === 'huerta') this._huerta(i, x, z, m, eleg);
     // de abajo para arriba: vida, después lo que lleva la obra o la fabricación, después los que están adentro
-    const toma = P.tipo[i] === T.pueblo ? P.toma?.[i] ?? 0 : 0, gente = propio ? P.gente?.[i] ?? 0 : 0, ve = eleg || en || mira || pega; if (!ve && obra >= 1 && !c && !(toma > 0.01) && !gente) return;
+    const toma = P.tipo[i] === T.pueblo ? P.toma?.[i] ?? 0 : 0, entran = F.entran[P.tipo[i]], gente = entran ? P.suben[i] : propio ? P.gente?.[i] ?? 0 : 0, gira = propio ? P.vira?.[i] ?? 0 : 0, ve = eleg || en || mira || pega; if (!ve && obra >= 1 && !c && !(toma > 0.01) && !gente && !(gira > 0)) return;
     const y = this.mapa.alto(x, z) + (this.edificios?.alto?.(i) ?? k.alto) + 0.6; let n = 0;
-    if (ve && (obra >= 1 || pega)) this._cartel(x, y, z, f, this.hp[i], k.barra, raya ? AJENA : k.celdas, this._vida(b, f), 1, 0, n++);
+    if (ve && (obra >= 1 || pega) && !F.zanja[P.tipo[i]]) this._cartel(x, y, z, f, this.hp[i], k.barra, raya ? AJENA : k.celdas, this._vida(b, f), 1, 0, n++);
     if (obra < 1 && (propio || en || mira)) this._cartel(x, y, z, obra, obra, k.barra, 1, AMBAR, 1, 0, n++);
     else if (c && propio) this._cartel(x, y, z, Math.min(1, c.t / (c.T || 1)), 0, k.barra, 1, CELESTE, ve ? 1 : 0.8, 0, n++);
     if (toma > 0.01) this._cartel(x, y, z, toma, toma, k.barra, deQuien(P.tomaDe[i], mio) === 'ajeno' ? AJENA : 1, colorDe(P.tomaDe[i], mio), 1, 0, n++);
-    if (gente) { const caben = F.caben[P.tipo[i]] || 1; this._cartel(x, y, z, gente / caben, 0, k.barra * 0.6, caben, CLARO, ve ? 1 : 0.8, 0, n++); }
+    if (gente) { const caben = entran || F.caben[P.tipo[i]] || 1; this._cartel(x, y, z, gente / caben, 0, k.barra * (entran ? 0.8 : 0.6), caben, propio ? CLARO : colorDe(b, mio), ve || entran ? 1 : 0.8, 0, n++); }   // del lugar que ocupó el otro también se ve cuántos son: en rojo
+    if (gira > 0) this._cartel(x, y, z, 1 - gira / OCUPA.gira, 0, k.barra, 1, AMBAR, 1, 0, n++);
   }
   /** Un rectángulo girado, en metros desde (x, z): `a`, a lo ancho; `b`, hacia el frente. */
   _rect(x, z, giro, a0, a1, b0, b1, g, c, a, raya = 0) { const s = Math.sin(giro), k = Math.cos(giro), p = (u, v) => [x + k * u + s * v, z - s * u + k * v], L = [p(a0, b0), p(a1, b0), p(a1, b1), p(a0, b1)]; for (let i = 0; i < 4; i++) this._tramo(...L[i], ...L[(i + 1) % 4], g, c, a, raya); }
@@ -385,7 +394,7 @@ export class Marcas {
     for (const i of P.edis?.[mio] ?? []) { const k = TIPOS[P.tipo[i]]; if ((k === 'centro' || k === 'pueblo') && (P.obra?.[i] ?? 1) >= 1) L.push([P.x[i], P.z[i], hasta[k], TALLE[P.tipo[i]].r]); }
     L.forEach(([x, z, r, m], j) => this._ronda(x, z, r, 0.16, CLARO, 0.45, 3, 1, (a, b) => L.some(([u, v, s, w], h) => h !== j && Math.hypot(Math.max(0, Math.abs(a - u) - w), Math.max(0, Math.abs(b - v) - w)) < s - 0.4), m));
     if (q.x == null) return;   // con los dedos, antes de tocar
-    if (F.ran[t] > 0 && F.arma[t]) this._ronda(q.x, q.z, F.ran[t], 0.24, q.no ? ROJO : CLARO, q.tipo === 'deposito' ? 0.5 : 0.85, 4);
+    if (F.arco[t]) this._abanico(q.x, q.z, F.ran[t], q.mira ?? 0, F.arco[t], 0.26, q.no ? ROJO : CLARO, 0.95, 4, TALLE[t].r); else if (F.ran[t] > 0 && F.arma[t]) this._ronda(q.x, q.z, F.ran[t], 0.24, q.no ? ROJO : CLARO, q.tipo === 'deposito' ? 0.5 : 0.85, 4);
     if (q.no === 'sindescarga') for (const i of P.edis?.[mio] ?? []) if (['centro', 'deposito'].includes(TIPOS[P.tipo[i]])) this._ronda(P.x[i], P.z[i], JUNTA.baja, 0.2, VERDE, 0.8, 3, 1, null, TALLE[P.tipo[i]].r);
     if (q.tipo !== 'deposito') return; const h = TALLE[t].r;
     for (const c of P.campos ?? []) { if (!(c.q > 0) || c.huerta >= 0) continue; const d = Math.hypot(Math.max(0, Math.abs(c.x - q.x) - h), Math.max(0, Math.abs(c.z - q.z) - h)); if (d < JUNTA.baja) this._ronda(c.x, c.z, c.r + 0.8, 0.3, REC_COLOR[c.k] ?? CLARO, d - c.r < 7 ? 1 : 0.5, d - c.r < 7 ? 0 : 3); }

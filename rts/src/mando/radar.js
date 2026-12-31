@@ -1,6 +1,6 @@
 /**
  * Radar en canvas 2D. Arriba del radar es adelante de la cámara, para que «a la derecha» quiera decir lo mismo en los dos lados.
- * Con base se ven también los campos (del color de lo que dan), los edificios (cuadrados, de su tamaño) y los pueblos (rombos).
+ * Con base se ven también los campos (del color de lo que dan), los edificios (cuadrados, de su tamaño) y los pueblos (rombos), y los lugares que se ocupan (casitas).
  * El color va por dueño y no por facción: lo tuyo verde y lo del otro rojo, juegues con quien juegues (se comparte con las barras y los aros: vista/fx/bandos.js).
  * Y como el tono solo no alcanza para quien no separa rojo de verde, lo ajeno lleva siempre filo claro: su tropa son triángulos con filo, sus edificios y pueblos, rojos con marco claro. Lo tuyo es liso.
  * Clic y arrastre para ir; clic derecho manda (con Mayús, a la cola); con A apretada antes, el clic izquierdo también manda.
@@ -8,7 +8,7 @@
 import { TIPOS, F, LADO, CELDA, BARRICADA } from '../nucleo/datos.js';
 import { MARCA, FILO, TONO, TINTE, deQuien, marcaDe } from '../vista/fx/bandos.js';
 import { tineMar } from './radarmar.js';
-const CLARO = TONO.claro, NADIE = MARCA.nadie, CADA = 1 / 15, CAMPO = { c: '#e3bd55', h: '#d07a45', l: '#69dcf2' }, CERCA = 9;   // CERCA: metros de más para acertarle a un campo con un clic en el radar
+const CLARO = TONO.claro, NADIE = MARCA.nadie, CADA = 1 / 15, CAMPO = { c: '#e3bd55', h: '#d07a45', l: '#69dcf2' }, CERCA = 9, FORTIN = TIPOS.indexOf('fortin');   // CERCA: metros de más para acertarle a un campo con un clic en el radar
 
 const PINTADOS = new WeakMap();                         // el dibujo del campo se hace una vez por mapa
 
@@ -86,6 +86,8 @@ export class Radar {
     for (const c of P.mares ?? []) if (c.q > 0) { const [x, y] = this.px(c.x, c.z); g.fillStyle = CAMPO[c.k]; g.globalAlpha = 0.95; g.beginPath(); g.arc(x, y, Math.max(1.6 * d, c.r * k * (0.45 + 0.55 * Math.sqrt(c.q / c.max))), 0, 6.29); g.fill(); g.lineWidth = d; g.strokeStyle = 'rgba(6,10,4,.7)'; g.stroke(); } g.globalAlpha = 1;   // los del mar, con un filo oscuro: sobre el agua clara el color solo se pierde
     for (const b of [1 - yo, yo]) for (const i of P.edis[b]) { if (P.pueblos.includes(i)) continue; const [x, y] = this.px(P.x[i], P.z[i]), a = Math.max(3 * d, LADO[TIPOS[P.tipo[i]]] * CELDA * k); g.fillStyle = b === yo ? 'rgba(6,10,4,.8)' : FILO; g.fillRect(x - a / 2 - d, y - a / 2 - d, a + 2 * d, a + 2 * d); if (b !== yo) { g.fillStyle = '#1a0805'; g.fillRect(x - a / 2, y - a / 2, a, a); } g.fillStyle = this.seleccion.ids.has(i) ? CLARO : color(b); g.globalAlpha = P.obra[i] < 1 ? 0.45 : 1; g.fillRect(x - a / 2, y - a / 2, a, a); g.globalAlpha = 1; }
     for (const b of [1 - yo, yo]) for (const i of P.vallas?.[b] ?? []) { const [x, y] = this.px(P.x[i], P.z[i]), m = BARRICADA.largo / 2 * k; g.beginPath(); g.moveTo(x - P.cos[i] * m, y + P.sen[i] * m); g.lineTo(x + P.cos[i] * m, y - P.sen[i] * m); g.lineWidth = 3.4 * d; g.strokeStyle = b === yo ? 'rgba(6,10,4,.8)' : FILO; g.stroke(); g.lineWidth = 1.8 * d; g.strokeStyle = color(b); g.stroke(); }
+    // los lugares que se ocupan: casitas huecas mientras no hay nadie, llenas y del color de quien las tiene
+    for (const i of P.sitios ?? []) { const b = P.bando[i], [x, y] = this.px(P.x[i], P.z[i]), a = (P.tipo[i] === FORTIN ? 4.4 : 3.2) * d; g.beginPath(); g.moveTo(x - a, y + a); g.lineTo(x - a, y - a * 0.2); g.lineTo(x, y - a * 1.15); g.lineTo(x + a, y - a * 0.2); g.lineTo(x + a, y + a); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 2.6 * d; g.strokeStyle = ajena(b) ? FILO : 'rgba(6,10,4,.85)'; g.stroke(); g.fillStyle = b === 2 ? 'rgba(20,28,14,.9)' : color(b); g.fill(); if (b === 2) { g.lineWidth = 1.2 * d; g.strokeStyle = NADIE; g.stroke(); } }
     for (const i of P.pueblos) { const [x, y] = this.px(P.x[i], P.z[i]), a = 5 * d; g.beginPath(); g.moveTo(x, y - a); g.lineTo(x + a, y); g.lineTo(x, y + a); g.lineTo(x - a, y); g.closePath(); g.lineWidth = 2.4 * d; g.strokeStyle = 'rgba(6,10,4,.85)'; g.stroke(); if (P.bando[i] === 2) { g.fillStyle = 'rgba(20,28,14,.9)'; g.fill(); g.lineWidth = 1.3 * d; g.strokeStyle = NADIE; g.stroke(); } else { g.fillStyle = color(P.bando[i]); g.fill(); if (ajena(P.bando[i])) { g.lineWidth = 1.3 * d; g.strokeStyle = FILO; g.stroke(); } } if (P.toma?.[i] > 0 && P.bando[i] === 2) { g.fillStyle = color(P.tomaDe[i]); g.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(this.t * 4)); g.beginPath(); if (ajena(P.tomaDe[i])) { g.moveTo(x, y - 2.6 * d); g.lineTo(x + 2.6 * d, y + 2 * d); g.lineTo(x - 2.6 * d, y + 2 * d); } else g.arc(x, y, 2.2 * d, 0, 6.29); g.fill(); g.globalAlpha = 1; } }
   }
   suelta() { this.quita.forEach((f) => f()); }

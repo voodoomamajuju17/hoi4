@@ -46,7 +46,7 @@ const ALARMA = new Set(['atacan', 'perdida', 'base', 'obreros']);
 const MANDA = new Set(['atacan', 'perdida', 'victoria', 'derrota', 'base', 'etapa', 'perdido', 'dominio', 'campana']);
 const ALIAS = {
   seleccionar: 'elige', seleccion: 'elige', clic: 'boton', click: 'boton', nohaypaso: 'error', ataque: 'atacar', alerta: 'atacan', gana: 'victoria', pierde: 'derrota', avanzar: 'atacar', parar: 'orden', guardia: 'orden', dispersar: 'orden',
-  juntar: 'mover', ayudar: 'mover', construir: 'orden', reunion: 'orden', demoler: 'orden', producir: 'boton', cancelar: 'boton', encarga: 'boton', propio: 'orden', trueque: 'grupo', sale: 'lista', agotado: 'llega', sintrabajo: 'llega', c: 'plata', h: 'plata', l: 'plata',
+  juntar: 'mover', ayudar: 'mover', ocupar: 'mover', salir: 'mover', girar: 'orden', construir: 'orden', reunion: 'orden', demoler: 'orden', producir: 'boton', cancelar: 'boton', encarga: 'boton', propio: 'orden', trueque: 'grupo', sale: 'lista', agotado: 'llega', sintrabajo: 'llega', c: 'plata', h: 'plata', l: 'plata',
 };
 const UI_DB = { boton: -20, grupo: -15, error: -15, orden: -15, llega: -17, galon: -13, atacan: -8, perdida: -9, victoria: -6, derrota: -6, radio: -11, plata: -14, cupo: -14, edificio: -16, levantado: -15, lista: -18, mejora: -13, etapa: -7, base: -8, obreros: -11, pueblo: -10, perdido: -9, campana: -11, dominio: -8 };
 /** Con qué radio habla cada tipo, y a qué velocidad: el obrero es un fusilero más finito; la bestia, un tanque más lento. */
@@ -130,7 +130,7 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
       else if (e.arma === 'cohete') { this._suena('cohete', 'cohete', e.x0, e.z0); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T }); if (casa) this._suena('pared', 'pared', e.x1, e.z1, { en: T + 0.03, db: -5 }); }
       else if (e.arma === 'explosivo' || e.arma === 'demoledor') {                                       // artillería, Centro y bestia: salen más graves que un tanque y lo que llega revienta
         const bes = e.arma === 'demoledor'; this._suena('canon', `canon_${fac}`, e.x0, e.z0, { tono: bes ? 0.62 : 0.76, db: bes ? 2.5 : 0 }); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T, tono: 0.78, db: 1 }); this._suena(casa ? 'pared' : 'terrazo', casa ? 'pared' : 'terrazo', e.x1, e.z1, { en: T + 0.02, tono: 0.85 }); }
-      else { this._suena('canon', `canon_${fac}`, e.x0, e.z0, { tono: tipo === 'canon' ? 0.86 : 1 }); this._suena(golpe, golpe, e.x1, e.z1, { en: T }); }
+      else { this._suena('canon', `canon_${fac}`, e.x0, e.z0, tipo === 'fortin' ? { tono: 0.6, db: 3 } : { tono: tipo === 'canon' ? 0.86 : 1 }); this._suena(golpe, golpe, e.x1, e.z1, { en: T }); }
     } else if (e.q === 'muere') {
       const k = typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo), t = TIPOS[k], fac = P?.bandos?.[e.bando]?.fac ?? this.facs[0];
       if (e.seVa || (e.propio && !F.edif[k])) return; if (F.edif[k]) this._cae(t, e.x, e.z); else if (t === 'nav') { this._suena('explota', 'explota', e.x, e.z, { db: -6, tono: 1.25 }); this._suena('explota', 'explota', e.x, e.z, { en: 1.34, tono: 0.95 }); }     // revienta arriba y otra vez cuando toca el piso
@@ -151,7 +151,7 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
   /** Un edificio que se viene abajo. El Centro se oye desde cualquier lado: con él se termina la batalla. */
   _cae(t, x, z) {
     if (t === 'centro') { const o = this._oido, d = Math.hypot(x - o.x, z - o.z), k = Math.min(1, 45 / (d + 1)); this._suena('centro', 'centro', o.x + (x - o.x) * k, o.z + (z - o.z) * k); return; }
-    const g = F.radio[TIPOS.indexOf(t)], def = t === 'nido' || t === 'canon' || t === 'anti'; if (t === 'barricada') return this._suena('pared', 'pared', x, z); this._suena('derrumbe', 'derrumbe', x, z, { db: g > 7 ? -1.5 : -3, tono: g > 7 ? 0.8 : g > 5 ? 0.92 : 1.1 }); if (g > 7 || def || t === 'arsenal') this._suena('explota', 'explota', x, z, { db: def ? -5 : -4, tono: def ? 1.05 : 0.86 });
+    const g = F.radio[TIPOS.indexOf(t)], def = t === 'nido' || t === 'canon' || t === 'anti' || t === 'bunker' || t === 'caida'; if (t === 'barricada') return this._suena('pared', 'pared', x, z); this._suena('derrumbe', 'derrumbe', x, z, { db: g > 7 ? -1.5 : -3, tono: g > 7 ? 0.8 : g > 5 ? 0.92 : 1.1 }); if (g > 7 || def || t === 'arsenal') this._suena('explota', 'explota', x, z, { db: def ? -5 : -4, tono: def ? 1.05 : 0.86 });
   }
   /** Sin la partida a mano: quien tira balas dos veces en medio segundo es un explorador. */
   _adivina(e) { const t = this.ctx.currentTime, a = this._ultBala.get(e.de) ?? -9; this._ultBala.set(e.de, t); return e.arma === 'bala' && t - a < 0.5 ? 'exp' : 'fus'; }

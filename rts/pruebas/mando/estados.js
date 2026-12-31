@@ -18,6 +18,10 @@ const tropa = (P, b, o, x, z) => { let n = 0; for (const k in o) for (let i = 0;
 const obreros = (P, b, n) => { const c = P.mapa.bases[b]; for (let i = 0; i < n; i++) P.crea(b, 'obr', c.x + 16 + (i % 4) * 2, c.z + 14 + ((i / 4) | 0) * 2, 0); poblacion(P); };
 const enc = (P, e, k, t = 0) => { P.orden(0, { q: 'producir', edif: e, k }); const q = P.cola[e].at(-1); if (q && t) q.t = q.T * t; };
 
+/** El lugar de esa clase que está más cerca de la casa de cada uno, y gente adentro. */
+const sitio = (P, k, b = 0) => P.sitios.filter((i) => TIPOS[P.tipo[i]] === k).sort((i, j) => Math.abs(P.x[i] - P.mapa.bases[b].x) - Math.abs(P.x[j] - P.mapa.bases[b].x))[0];
+const mete = (P, b, o, e) => { const ids = []; for (const k in o) for (let i = 0; i < o[k]; i++) ids.push(P.crea(b, k, P.x[e] + (b ? 1 : -1) * 12, P.z[e] + ids.length * 2 - 5, 0)); poblacion(P); P.orden(b, { q: 'ocupar', ids, blanco: e }); for (let i = 0; i < 200; i++) P.paso(); };
+
 export const ESTADOS = {
   arranque: () => [],
   obrero: (P) => gente(P, 'obr').slice(0, 1),
@@ -56,6 +60,13 @@ export const ESTADOS = {
   pueblo_mio: (P) => { cambia(P, P.pueblos[0], 0); return [P.pueblos[0]]; },
   pueblo_ajeno: (P) => { cambia(P, P.pueblos[4], 1); return { mira: P.pueblos[4] }; },
   ajeno: (P) => ({ mira: de(P, 'centro', 1)[0] }),
+  lugar_vacio: (P) => ({ mira: sitio(P, 'casona') }),
+  casa: (P) => { const e = sitio(P, 'casona'); mete(P, 0, { fus: 2, at: 1 }, e); return [e]; },
+  bunker: (P) => { const e = sitio(P, 'bunker'); mete(P, 0, { fus: 2 }, e); return [e]; },
+  trinchera: (P) => { const e = sitio(P, 'trinchera'); mete(P, 0, { fus: 5, at: 2 }, e); return [e]; },
+  nave_caida: (P) => { const e = sitio(P, 'caida'); mete(P, 0, { at: 1 }, e); return [e]; },
+  fortaleza_ajena: (P) => { const e = sitio(P, 'fortin'); mete(P, 1, { fus: 4 }, e); return { mira: e }; },
+  canon: (P) => [pone(P, 'canon')],
   dominio: (P) => { for (const p of P.pueblos) cambia(P, p, 0); P.n = 14000; P.t = 700; P.eco[0].dom = 100; return []; },
   dominio_mal: (P) => { for (const p of P.pueblos) cambia(P, p, 1); P.n = 22000; P.t = 1100; P.eco[1].dom = 540; return []; },
 };

@@ -2,11 +2,13 @@
  * Dónde se cubre la gente de a pie, y las barricadas.
  * Lo natural (montes, piedras grandes, casas y los muros rotos que se suman acá) sale del mapa una sola vez y queda en `mapa.cobijo`: no cambia nunca y es un espejo exacto, aunque los árboles del mapa no lo sean, porque una celda cubre sólo si también cubre la de enfrente.
  * Las barricadas son un edificio como cualquiera (id, vida, obra) pero van giradas y en cualquier parte: no ocupan celdas ni cierran el paso, y viven en `P.vallas[b]` y no en `P.edis[b]`. Por eso no son una casa, ni dan dónde construir, ni cuentan como defensa, ni las busca nadie solo: se les tira a propósito, o se comen lo que tapan.
- * Cuánto cubre algo y de dónde lo dice `cubre`, y nadie más: lo que se sume (una trinchera, un escudo) es otro renglón en `FUENTES`.
+ * Cuánto cubre algo y de dónde lo dice `cubre`, y nadie más: lo que se sume (la trinchera, un escudo) es otro renglón en `FUENTES`.
  */
-import { F, T, COBIJO, BARRICADA } from './datos.js';
+import { F, T, COBIJO, BARRICADA, OCUPA } from './datos.js';
 import { QUIETA } from './marcha.js';
 import { falta } from './economia.js';
+import { lugares } from './lugares.js';
+import { zanjaEn } from './ocupa.js';
 import * as Cuentas from './cuentas.js';
 
 const VALLA = T.barricada, MEDIA = BARRICADA.largo / 2, HONDO = 0.6;
@@ -24,10 +26,11 @@ const PIEZAS = {
 };
 const LARGO = 10, ANCHO = 4;
 function muros(M) {
-  const L = [], n = M.n, celda = (x, z) => Math.floor((z + M.medio) / M.celda) * n + Math.floor((x + M.medio) / M.celda), caminos = [...(M.caminos ?? []), ...(M.vias ? [M.vias].flat() : [])].flat(), bien = (x, z, g) => {
+  const L = [], sitios = lugares(M), n = M.n, celda = (x, z) => Math.floor((z + M.medio) / M.celda) * n + Math.floor((x + M.medio) / M.celda), caminos = [...(M.caminos ?? []), ...(M.vias ? [M.vias].flat() : [])].flat(), bien = (x, z, g) => {
     const ux = Cuentas.cos(g), uz = -Cuentas.sin(g); if (x > -8) return false;
     for (const s of [1, -1]) for (let t = -LARGO / 2 - 1; t <= LARGO / 2 + 1; t += 1) for (const o of [-2.5, 0, 2.5]) { const a = s * (x + ux * t + uz * o), b = z + uz * t - ux * o; if (Math.abs(a) > M.medio - 12 || Math.abs(b) > M.medio - 12 || M.paso[celda(a, b)]) return false; }
     for (const s of [1, -1]) { for (const c of M.campos) if (Cuentas.hypot(c.x - s * x, c.z - z) < c.r + 7) return false; for (const p of M.pueblos) if (Cuentas.hypot(p.x - s * x, p.z - z) < 17) return false; for (const p of caminos) if (Cuentas.hypot(p.x - s * x, p.z - z) < LARGO / 2 + 2) return false; }
+    if (sitios.some((s) => Cuentas.hypot(s.x - x, s.z - z) < LARGO + 9)) return false;
     return !L.some((m) => Cuentas.hypot(m.x - x, m.z - z) < LARGO + 4);
   };
   const pon = (x0, z0, [a, b, g, k]) => {
@@ -54,7 +57,7 @@ export function cobijo(M) {
 export const deQue = (P, x, z) => { const k = P.nav.celdaDe(x, z); return COBIJO.natural > 0 && P.ocupa[k] < 0 ? P.mapa.cobijo.v[k] : 0; };
 
 /* ------------------------------------------------------------ cuánto cubre */
-/** Lo que contesta `cubre`: `k`, qué parte del tiro no entra · `que`: con qué ('monte', 'piedras', 'casas', 'muro', 'barricada') · `de`: la barricada, que se come lo que tapó, o -1. Es siempre el mismo objeto. */
+/** Lo que contesta `cubre`: `k`, qué parte del tiro no entra · `que`: con qué ('monte', 'piedras', 'casas', 'muro', 'barricada', 'trinchera') · `de`: la barricada, que se come lo que tapó, o -1. Es siempre el mismo objeto. */
 const NADA = Object.freeze({ k: 0, que: '', de: -1 }), HAY = { k: 0, que: '', de: -1 };
 const da = (k, que, de) => { if (k > HAY.k) { HAY.k = k; HAY.que = que; HAY.de = de; } };
 /** ¿Está pegado atrás de esa barricada? `x0`: si se dice de dónde viene, además tiene que venir del lado de enfrente. */
@@ -66,6 +69,7 @@ function atras(P, v, x, z, x0, z0) {
 const FUENTES = [
   (P, e) => { const q = deQue(P, P.x[e], P.z[e]); if (q) da(COBIJO.natural, NATURAL[q], -1); },
   (P, e, x0, z0) => { for (const v of P.vallas[P.bando[e]]) if (P.obra[v] >= 1 && P.vivo[v] && atras(P, v, P.x[e], P.z[e], x0, z0)) da(COBIJO.barricada, 'barricada', v); },
+  (P, e) => { if (P.zanja[e] >= 0) da(OCUPA.cubre, 'trinchera', -1); },               // de cualquier lado, y no se gasta: ver ocupa.js
 ];
 /**
  * Cuánto se cubre `e` de un tiro que sale de (x0, z0), con esa arma. Sólo la gente armada de a pie, y quieta. No se suma nada: vale lo que más cubre. De muy cerca no cubre nada, y de lo que explota tampoco.
@@ -76,8 +80,8 @@ export function cubre(P, e, x0, z0, arma = 'bala') {
   if (x0 !== undefined && Cuentas.cuad(P.x[e] - x0) + Cuentas.cuad(P.z[e] - z0) < Cuentas.cuad(COBIJO.cerca)) return NADA;
   HAY.k = 0; HAY.que = ''; HAY.de = -1; for (const f of FUENTES) f(P, e, x0, z0); return HAY.k > 0 ? HAY : NADA;
 }
-/** Desde dónde le puede tirar `i` a `e`, si su alcance es R: al que está cubierto de él, de no más lejos que COBIJO.lejos. Los edificios tiran de lo alto y ven igual. */
-export const alcanza = (P, i, e, R) => (R > COBIJO.lejos && !F.edif[P.tipo[i]] && !F.edif[P.tipo[e]] && cubre(P, e, P.x[i], P.z[i], F.arma[P.tipo[i]]).k > 0 ? COBIJO.lejos : R);
+/** Desde dónde le puede tirar `i` a `e`, si su alcance es R: al que está cubierto de él, de no más lejos que COBIJO.lejos. Los edificios tiran de lo alto y ven igual, y el que está adentro de uno también. */
+export const alcanza = (P, i, e, R) => (R > COBIJO.lejos && P.oficio[i] !== 5 && !F.edif[P.tipo[i]] && !F.edif[P.tipo[e]] && cubre(P, e, P.x[i], P.z[i], F.arma[P.tipo[i]]).k > 0 ? COBIJO.lejos : R);
 /** El que está a cubierto y sin orden no sale a buscar a nadie: que se arrimen. Salvo a la artillería, que de lejos lo desarma igual. */
 export const espera = (P, i, e) => !F.edif[P.tipo[e]] && !F.min[P.tipo[e]] && cubre(P, i).k > 0;
 /** Tiene que arrimarse a `e`, que no se mueve: si a mano hay un puesto cubierto desde donde le llega, va a ése. Lo busca dos veces por segundo; queda en `P.abx`, `P.abz` (NaN, no hay). */
@@ -86,7 +90,7 @@ export function arrimado(P, i, e, R) {
   return P.abx[i] === P.abx[i];
 }
 /** ¿Un lugar cubre al que se pare ahí? Lo miran el que reparte los puestos y la pantalla. Devuelve con qué, o ''. */
-export function resguarda(P, b, x, z) { for (const v of P.vallas[b] ?? []) if (P.obra[v] >= 1 && atras(P, v, x, z) && (x - P.x[v]) * P.sen[v] + (z - P.z[v]) * P.cos[v] < -0.9) return 'barricada'; return NATURAL[deQue(P, x, z)]; }
+export function resguarda(P, b, x, z) { for (const v of P.vallas[b] ?? []) if (P.obra[v] >= 1 && atras(P, v, x, z) && (x - P.x[v]) * P.sen[v] + (z - P.z[v]) * P.cos[v] < -0.9) return 'barricada'; if (P.sitios.length) { const m = zanjaEn(P, b, x, z); if (m >= 0 && P.suben[m] < F.entran[P.tipo[m]]) return 'trinchera'; } return NATURAL[deQue(P, x, z)]; }
 /** El puesto cubierto más a mano de (x, z), a no más de `r` metros, que cumpla `si(x, z)`; o null. Va por celdas, de adentro para afuera. */
 export function puesto(P, x, z, r, si) {
   const N = P.nav, V = P.mapa.cobijo.v, C = N.celda, m = Math.ceil(r / C), k0 = N.celdaDe(x, z), n = N.n, i0 = k0 % n, j0 = (k0 - i0) / n; let q = null, w = r * r;

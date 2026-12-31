@@ -20,6 +20,8 @@ export const CURSOR = {
   pesca: svg(doble('M21 3v15c0 4.500-3 8-7 8s-6.500-3-6.500-6.500V17', '#f0c659', 2.4) + doble('M4.500 20.500l3-3.500 3 3.500', '#f0c659', 2.4) + `<circle cx="21" cy="4.500" r="2.200" fill="#f0c659" stroke="${N}" stroke-width="1.200"/>`, 8, 17, 'crosshair'),
   amarra: svg(`<circle cx="16" cy="6" r="3" stroke="${N}" stroke-width="5"/><circle cx="16" cy="6" r="3" stroke="#8cff4a" stroke-width="2.200"/>` + doble('M16 9.500v18M10.500 14h11M6 19c1 5.500 5 8.500 10 8.500s9-3 10-8.500', '#8cff4a', 2.4), 16, 27, 'crosshair'),
   agarra: svg(doble('M16 4v24M4 16h24M12.500 7.500L16 4l3.500 3.500M12.500 24.500L16 28l3.500-3.500M7.500 12.500L4 16l3.500 3.500M24.500 12.500L28 16l-3.500 3.500', '#e9ffd6', 2), 16, 16, 'grabbing'),
+  entra: svg(doble('M15 5h12v22H15', '#e9ffd6', 2.2) + doble('M4 16h14M13.500 11l5 5-5 5', '#8cff4a', 2.6), 18, 16, 'pointer'),
+  gira: svg(doble('M26 16a10 10 0 1 1-3.500-7.600M23.500 3.500v5.500H18', '#ffc53d', 2.4) + `<circle cx="16" cy="16" r="1.800" fill="#ffe9b8" stroke="${N}" stroke-width="1.200"/>`, 16, 16, 'crosshair'),
   // borde de pantalla: x derecha, y abajo
   borde: (x, y) => BORDES[`${Math.sign(x)},${Math.sign(y)}`],
 };

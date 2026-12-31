@@ -22,7 +22,7 @@ const NACE = 'MAG';                                                           //
 
 /* ---------------------------------------------------------------- las órdenes */
 /** Qué lleva cada una. i ids · p lugar · o lugar de un edificio · b blanco · c cola · j campo · t tipo · k qué encarga · e edificio · n lugar de la cola · s sí o no · d y a: qué se da y qué se recibe · y, la de una facción: el verbo y las partes que traiga. Las nuevas van al final: cada una se escribe por su número */
-const LLEVA = { mover: 'ipc', avanzar: 'ipc', atacar: 'ibc', parar: 'ic', guardia: 'ic', dispersar: 'ic', juntar: 'ijc', construir: 'itoc', ayudar: 'ibc', producir: 'ek', cancelar: 'en', reunion: 'epj', trueque: 'da', campana: 's', demoler: 'e', rinde: '', propio: 'y', barricada: 'ipfc', mejorar: 'i', pescar: 'ij' };
+const LLEVA = { mover: 'ipc', avanzar: 'ipc', atacar: 'ibc', parar: 'ic', guardia: 'ic', dispersar: 'ic', juntar: 'ijc', construir: 'itoc', ayudar: 'ibc', producir: 'ek', cancelar: 'en', reunion: 'epj', trueque: 'da', campana: 's', demoler: 'e', rinde: '', propio: 'y', barricada: 'ipfc', mejorar: 'i', pescar: 'ij', ocupar: 'ibc', salir: 'eb', girar: 'ep' };
 const CLAVES = Object.keys(LLEVA), RARA = 31, CAMPO = { i: ['ids'], p: ['x', 'z'], o: ['x', 'z'], b: ['blanco'], c: ['cola'], j: ['campo'], t: ['tipo'], k: ['k'], e: ['edif'], n: ['n'], s: ['si'], d: ['de'], a: ['a'], f: ['x2', 'z2'], y: ['v', 'ids', 'x', 'z', 'x2', 'z2', 'blanco', 'k', 'n'] };
 const SUYOS = Object.fromEntries(CLAVES.map((q) => [q, new Set([...LLEVA[q]].flatMap((l) => CAMPO[l]))]));
 /** Lo que la pantalla manda siempre, lo use la orden o no: el lugar donde se hizo clic y un blanco vacío. Si la orden no lo lleva, se tira. */

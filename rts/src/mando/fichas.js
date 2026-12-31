@@ -1,4 +1,4 @@
-import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, REPARAR, SUBE, TRUEQUE, COBIJO, BARRICADA, MAR } from '../nucleo/datos.js';
+import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, REPARAR, SUBE, TRUEQUE, COBIJO, BARRICADA, MAR, OCUPA } from '../nucleo/datos.js';
 import { FACCIONES } from '../facciones/index.js';
 
 /**
@@ -29,6 +29,7 @@ const MURO = Math.max(...Object.values(EDI).filter((e) => e.def && e.et < 9).map
 export const pega = (k, a) => { const t = TIPOS.indexOf(k); return N.arma[t] ? (N.dmg[t] / N.cd[t]) * N.contra[t][TIPOS.indexOf(a)] : 0; };
 const RINDE = (k, a) => pega(k, a) / N.pob[TIPOS.indexOf(k)];
 export const FLOJO = (k, a) => RINDE(k, a) < Math.max(RINDE('at', a), RINDE('tan', a)) * .35;   // por lugar que ocupa, que es lo que limita cuántos se mandan: el flojo casi no le hace nada
+const CLARA = `La ${UNI.art.n} le pega ${pc(OCUPA.art - 1)} más.`;
 const D = {
   fus: { pl: 'Fusileros', foto: 0, t: 'F', gana: 'antitanque, explorador y antiaéreo', pierde: 'tanque y artillería', hace: 'Barato, tira a todo', mas: `Barre a los antitanques. Contra blindaje${FLOJO('fus', 'pueblo') ? ' y contra edificios' : ''} casi no hace nada. A cubierto aguanta más: ${pc(COBIJO.natural)} menos entre árboles, piedras o muros, y ${pc(COBIJO.barricada)} atrás de una barricada.` },
   at: { pl: 'Antitanques', foto: 1, t: 'T', gana: 'tanque y explorador', pierde: 'fusilero y artillería', hace: 'Rompe tanques', mas: `A la infantería le hace poco, y a las naves no les tira: para eso, elegilo y volvelo ${UNI.aer.n}. Un par solo no alcanza contra un tanque: juntá cuatro.` },
@@ -47,11 +48,17 @@ const D = {
   arsenal: { pl: 'Arsenales', t: 'R', hace: 'Mejora la tropa', mas: '' },
   pista: { pl: 'Pistas', f: 1, t: 'I', hace: 'Naves', mas: '' },
   nido: { pl: 'Nidos', t: 'N', hace: 'Frena infantería', mas: `Tira a ${EDI.nido.ran} m, también a las naves. Contra tanques no alcanza.` },
-  canon: { pl: 'Cañones', t: 'K', hace: 'Frena tanques', mas: `Tira a ${EDI.canon.ran} m. A las naves no les pega.` },
+  canon: { pl: 'Cañones', t: 'K', hace: 'Frena tanques', mas: `Tira a ${EDI.canon.ran} m${EDI.canon.arco ? ', pero para un solo lado: se elige arrastrando al ponerlo, y después se gira' : ''}. A las naves no les pega.` },
   aer: { pl: 'Antiaéreos', foto: 1, t: 'Y', gana: 'nave', pierde: 'todo lo que anda por tierra', hace: 'Voltea naves', mas: `Era un Antitanque: tira a ${UNI.aer.ran} m, casi sólo para arriba, y no vuelve atrás.` },
   anti: { pl: 'Torres antiaéreas', f: 1, t: 'L', hace: 'Sólo tira al aire', mas: `Tira a ${EDI.anti.ran} m, sólo a las naves. Lo que viene por tierra no lo ve.` },
   barricada: { pl: 'Barricadas', f: 1, t: 'J', hace: 'Cubre a la de a pie', mas: `Se marca arrastrando una línea: ${EDI.barricada.$.h} de chatarra cada tramo de ${BARRICADA.largo} m, hasta ${BARRICADA.tope}. A tu gente a pie pegada atrás le entra ${pc(COBIJO.barricada)} menos de lo que viene de frente. Lo que explota pasa igual, y un tanque la aplasta.` },
   pueblo: { pl: 'Pueblos', hace: '', mas: '' },
+  // los lugares del mapa: no se levantan, se ocupan. `adentro`: qué hacen los que están ahí
+  casona: { pl: 'Casas', f: 1, hace: 'Tiran desde las ventanas', mas: `Cada uno tira con lo suyo y no le pega nadie hasta que la rompen. ${CLARA}` },
+  bunker: { pl: 'Búnkeres', hace: 'Una ametralladora y paredes gruesas', mas: `Alcanza con ${EDI.bunker.desde} adentro; con ${EDI.bunker.entran} tira el doble. Barre a los de a pie, para un solo lado. ${CLARA}` },
+  trinchera: { pl: 'Trincheras', f: 1, hace: `Le entra ${pc(OCUPA.cubre)} menos a cada uno`, mas: 'Cubre de cualquier lado y no se rompe. El que está ahí pelea igual que afuera.' },
+  caida: { pl: 'Naves caídas', f: 1, hace: 'Todavía le anda el lanzacohetes', mas: `Rompe tanques y Naves, para un solo lado. Alcanza con ${EDI.caida.desde} adentro; con ${EDI.caida.entran} tira el doble. ${CLARA}` },
+  fortin: { pl: 'Fortalezas', f: 1, hace: `Un cañón que tira a ${EDI.fortin.ran} m`, mas: `Tira con ${EDI.fortin.desde} adentro, y más seguido con ${EDI.fortin.entran}. De cerca no puede: a menos de ${EDI.fortin.min} m no le pega a nadie. ${CLARA}` },
   // los de una sola facción: sin tecla ni foto, y en el juego de siempre no los nombra nadie. El nombre de cada una sale de su `propio.cosas`
   age: { pl: 'Agentes', hace: '', mas: '' }, car: { pl: 'Cargueros', hace: '', mas: '' }, bar: { pl: 'Barcazas', f: 1, hace: '', mas: '' }, arp: { pl: 'Arponeras', f: 1, hace: '', mas: '' }, monte: { pl: 'Montes', hace: '', mas: '' }, cuba: { pl: 'Cubas', f: 1, hace: '', mas: '' },
   campamento: { pl: 'Campamentos', hace: '', mas: '' }, colonia: { pl: 'Colonias', f: 1, hace: '', mas: '' }, templo: { pl: 'Templos', hace: '', mas: '' }, andamio: { pl: 'Andamios', hace: '', mas: '' }, aldea: { pl: 'Aldeas', f: 1, hace: '', mas: '' },
@@ -77,7 +84,7 @@ export const OBRAS = ['vivienda', 'huerta', 'deposito', 'cuartel', 'nido', 'barr
 /** Con qué se cubre, dicho: «entre los árboles». */
 /** «60 de chatarra» · «20 de comida y 30 de chatarra» */
 export const recursos = ($, fac) => lista(['c', 'h', 'l'].filter((k) => $[k] > 0).map((k) => `${num($[k])} de ${deQue(fac || undefined, k)}`));
-export const TAPA = { monte: 'entre los árboles', piedras: 'entre las piedras', casas: 'contra las casas', muro: 'atrás del muro', barricada: 'atrás de la barricada' };
+export const TAPA = { monte: 'entre los árboles', piedras: 'entre las piedras', casas: 'contra las casas', muro: 'atrás del muro', barricada: 'atrás de la barricada', trinchera: 'en la trinchera' };
 /** Lo mismo donde hay agua (`mapa.agua`): se suma lo del mar. En un mapa seco no se nombra. Los barcos son los `UNI` con `mar`. */
 export const OBRAS_MAR = [...OBRAS, ...Object.keys(EDI).filter((k) => EDI[k].mar)];
 export const esBarco = (k) => !!UNI[k]?.mar;

@@ -10,6 +10,7 @@ import { esIsla } from './agua/orilla.js';
 import { aLaValla, quita, despeja } from './cobijo.js';
 import { aprende } from './agua/cruce.js';
 import { alCaerMuelle } from './agua/pesca.js';
+import { encara } from './ocupa.js';
 import * as Cuentas from './cuentas.js';
 
 const DESNIVEL = 3.6;                        // metros entre la punta más alta y la más baja de lo que ocupa: con más, queda colgado
@@ -77,6 +78,7 @@ export function cabe(P, b, tipo, x, z, salvo = -1) {
 export function funda(P, b, tipo, x, z, listo = true) {
   const t = T[tipo]; ({ x, z } = ajusta(P, tipo, x, z)); const C = celdas(P, tipo, x, z); if (!C) return -1; const i = P._nueva(b, t, x, z, 0); if (i < 0) return -1;
   P.fuera[i] = 1; P.celdas[i] = C; P.cola[i] = []; P.obra[i] = listo ? 1 : 0; P.hp[i] = P.hpMax[i] * (listo ? 1 : 0.1); P.alLado[i] = -1; P.toma[i] = 0; P.tomaDe[i] = 2; P.gente[i] = 0; P.golpeT[i] = -99; P.reune[i] = null; P.edis[b].push(i); P.torre[i] = P.ptorre[i] = P.x[i] < 0 ? Math.PI / 2 : -Math.PI / 2;
+  if (F.arco[t] && b < 2) encara(P, i);
   if (EDI[tipo].def && t !== PUEBLO && b < 2) P.alLado[i] = cuentaDe(P, b, x, z) ?? -1;
   if (P.vallas[0].length || P.vallas[1].length) despeja(P, x, z, F.radio[t]); for (const k of C) P.ocupa[k] = i; if (!F.pisa[t]) { P.nav.cambia(C, true); P.anf?.cambia(C, true); corre(P, i); } rehaceCampos(P);
   if (!listo) P.avisa({ q: 'cimientos', id: i, tipo, bando: b, x, z }); else termina(P, i, true); return i;
