@@ -106,7 +106,7 @@ export default congela({
   anota() { return Object.fromEntries(CASAS.map((k) => [k, { pide: 0, van: 0, vence: 0, para: 0, cierra: 0, veces: 0, cumplio: 0, fallo: 0, modo: 0, dicho: 0 }])); },
   arranca(P, b, vuelta, { caja, obreros }) { COMUN.arranca(P, b, vuelta, { caja: { c: Math.round(caja.c * HOJA.caja.c), h: Math.round(caja.h * HOJA.caja.h), l: caja.l }, obreros }); },
   /** Un pueblo vacío lo toma uno a pie y con arma, en 15 s; el ajeno, a tiros, y queda suyo. */
-  toma: tomaPor({ quien: (P, i) => P.tipo[i] === T.fus || P.tipo[i] === T.at, cuantos: 1, radio: 24, seg: 15 }),
+  toma: tomaPor({ quien: (P, i) => P.tipo[i] === T.fus || P.tipo[i] === T.at || P.tipo[i] === T.aer, cuantos: 1, radio: 24, seg: 15 }),
 
   /* 6. En el cobro no tiran */
   paso(P, b) { const X = P.propio[b]; if (CASAS.some((k) => X[k].para)) for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (enCobro(P, b, i)) P.mudo[i] = 1; } },

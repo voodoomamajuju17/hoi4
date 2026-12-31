@@ -56,6 +56,7 @@ node pruebas/facciones.mjs                   # las diez facciones, y qué le fal
 node pruebas/propio/viejas.mjs todas         # 37 partidas enteras dan lo mismo que antes, minuto a minuto: después de tocar `src/nucleo` sin querer cambiar el juego. Unos cuatro minutos; con `--parte 1/2` y `2/2` se reparten en dos procesos
 node pruebas/propio/ley.mjs                  # las leyes de `LEYES`, la común y una de mentira: textos hostiles, repetir, volver atrás, y que ninguna regla del modo se salte. `ley.mjs XXX`, sólo ésa
 node pruebas/propio/ventajas.mjs             # lo que cada una de las diez hace mejor, número por número, y que a ninguna le falte nada de lo de siempre. Unos 40 segundos
+node pruebas/defensa.mjs                     # cobertura, barricadas, antiaéreos y torre: lo que hacen, que el mapa cubra igual de los dos lados y que se repita igual. Unos 20 segundos
 node pruebas/propio/escudo.mjs 90 1.1         # 90 peleas armadas contra una ley de mentira con un escudo que sólo tapa de frente: cuánto rinde entrarle por dos lados
 node pruebas/propio/pantalla.mjs --medidas    # la pantalla del verbo propio, con una facción de mentira, en cuatro medidas de 1280×720 a 2560×1440; sin nada, sólo 1280×720 (así va en todas.mjs); con `--rapida`, sólo lo de node
 NODE_PATH=$(npm root -g) node pruebas/propio/igual.cjs A B   # dos juegos armados, el de antes y el de ahora: sin `?propio=1`, los mismos textos, botones, lugares y teclas

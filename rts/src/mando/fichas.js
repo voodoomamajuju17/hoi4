@@ -1,4 +1,4 @@
-import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, REPARAR, SUBE, TRUEQUE } from '../nucleo/datos.js';
+import { TIPOS, UNIDADES, COSA, COLA, ALCE, F as N, UNI, EDI, ETAPAS, MEJORAS, JUNTA, HERR, PUEBLO, POB, CENTROS, REFUGIO, REPARAR, SUBE, TRUEQUE, COBIJO, BARRICADA } from '../nucleo/datos.js';
 import { FACCIONES } from '../facciones/index.js';
 
 /**
@@ -30,12 +30,12 @@ export const pega = (k, a) => { const t = TIPOS.indexOf(k); return N.arma[t] ? (
 const RINDE = (k, a) => pega(k, a) / N.pob[TIPOS.indexOf(k)];
 export const FLOJO = (k, a) => RINDE(k, a) < Math.max(RINDE('at', a), RINDE('tan', a)) * .35;   // por lugar que ocupa, que es lo que limita cuántos se mandan: el flojo casi no le hace nada
 const D = {
-  fus: { pl: 'Fusileros', foto: 0, t: 'F', gana: 'antitanque, explorador y nave', pierde: 'tanque y artillería', hace: 'Barato, tira a todo', mas: `Barre a los antitanques. Contra blindaje${FLOJO('fus', 'pueblo') ? ' y contra edificios' : ''} casi no hace nada.` },
-  at: { pl: 'Antitanques', foto: 1, t: 'T', gana: 'tanque, explorador y nave', pierde: 'fusilero y artillería', hace: 'Rompe tanques', mas: 'A la infantería le hace poco. Un par solo no alcanza contra un tanque: juntá cuatro.' },
+  fus: { pl: 'Fusileros', foto: 0, t: 'F', gana: 'antitanque, explorador y antiaéreo', pierde: 'tanque y artillería', hace: 'Barato, tira a todo', mas: `Barre a los antitanques. Contra blindaje${FLOJO('fus', 'pueblo') ? ' y contra edificios' : ''} casi no hace nada. A cubierto aguanta más: ${pc(COBIJO.natural)} menos entre árboles, piedras o muros, y ${pc(COBIJO.barricada)} atrás de una barricada.` },
+  at: { pl: 'Antitanques', foto: 1, t: 'T', gana: 'tanque y explorador', pierde: 'fusilero y artillería', hace: 'Rompe tanques', mas: `A la infantería le hace poco, y a las naves no les tira: para eso, elegilo y volvelo ${UNI.aer.n}. Un par solo no alcanza contra un tanque: juntá cuatro.` },
   exp: { pl: 'Exploradores', foto: 3, t: 'E', gana: 'obreros sin custodia', pierde: 'casi toda la tropa', hace: 'Rápido, caza obreros', mas: 'Llega primero a los pueblos y a los obreros del otro.' },
   tan: { pl: 'Tanques', foto: 2, t: 'T', gana: 'fusilero, explorador y artillería', pierde: 'antitanque y nave', hace: 'Caro, y se nota', mas: 'Aguanta y pega fuerte. Conviene que no vaya solo.' },
   art: { pl: 'Artillería', varias: 'artillerías', f: 1, foto: 6, t: 'R', gana: 'infantería, explorador y edificios', pierde: 'tanque y nave', hace: 'Voltea edificios', mas: `Tira a ${UNI.art.ran} m${UNI.art.ran > MURO ? ', más lejos que cualquier defensa' : ''}, pero no a menos de ${UNI.art.min}.` },
-  nav: { pl: 'Naves', f: 1, foto: 4, t: 'N', gana: 'tanque, artillería y explorador', pierde: 'fusilero y antitanque', hace: 'Vuela por encima', mas: '' },
+  nav: { pl: 'Naves', f: 1, foto: 4, t: 'N', gana: 'tanque, artillería y explorador', pierde: 'antiaéreo y torre antiaérea', hace: 'Vuela por encima', mas: '' },
   obr: { pl: 'Obreros', t: 'R', hace: 'Junta y levanta', mas: `También repara, a los ${REPARAR.calma} s de que dejen de pegarle al edificio; al ${EDI.centro.n}, a los ${REPARAR.centro.calma} y más despacio. No pelea. Sale y va derecho a donde marca el punto de reunión.` },
   bes: { pl: 'Bestias', f: 1, foto: 8, t: 'E', gana: 'tanques y edificios', pierde: 'muchos antitanques y naves juntos', hace: 'Una sola a la vez', mas: 'La que voltea bases.' },
   centro: { pl: 'Centros', t: 'T', hace: 'Otra vida, más obreros', mas: `Da ${EDI.centro.pob} de lugar, saca otra fila de obreros y se defiende. Con ${letras(CENTROS.tope)}, que es el máximo, el tope de gente sube a ${TECHO}. Perdés cuando te quedás sin ninguno.` },
@@ -48,6 +48,9 @@ const D = {
   pista: { pl: 'Pistas', f: 1, t: 'I', hace: 'Naves', mas: '' },
   nido: { pl: 'Nidos', t: 'N', hace: 'Frena infantería', mas: `Tira a ${EDI.nido.ran} m, también a las naves. Contra tanques no alcanza.` },
   canon: { pl: 'Cañones', t: 'K', hace: 'Frena tanques', mas: `Tira a ${EDI.canon.ran} m. A las naves no les pega.` },
+  aer: { pl: 'Antiaéreos', foto: 1, t: 'Y', gana: 'nave', pierde: 'todo lo que anda por tierra', hace: 'Voltea naves', mas: `Era un Antitanque: tira a ${UNI.aer.ran} m, casi sólo para arriba, y no vuelve atrás.` },
+  anti: { pl: 'Torres antiaéreas', f: 1, t: 'L', hace: 'Sólo tira al aire', mas: `Tira a ${EDI.anti.ran} m, sólo a las naves. Lo que viene por tierra no lo ve.` },
+  barricada: { pl: 'Barricadas', f: 1, t: 'J', hace: 'Cubre a la de a pie', mas: `Se marca arrastrando una línea: ${EDI.barricada.$.h} de chatarra cada tramo de ${BARRICADA.largo} m, hasta ${BARRICADA.tope}. A tu gente a pie pegada atrás le entra ${pc(COBIJO.barricada)} menos de lo que viene de frente. Lo que explota pasa igual, y un tanque la aplasta.` },
   pueblo: { pl: 'Pueblos', hace: '', mas: '' },
   // los de una sola facción: sin tecla ni foto, y en el juego de siempre no los nombra nadie. El nombre de cada una sale de su `propio.cosas`
   age: { pl: 'Agentes', hace: '', mas: '' }, car: { pl: 'Cargueros', hace: '', mas: '' }, bar: { pl: 'Barcazas', f: 1, hace: '', mas: '' }, arp: { pl: 'Arponeras', f: 1, hace: '', mas: '' }, monte: { pl: 'Montes', hace: '', mas: '' }, cuba: { pl: 'Cubas', f: 1, hace: '', mas: '' },
@@ -67,7 +70,11 @@ export const contadas = (k, n) => (n === 1 ? POR[k].n : POR[k].varias ?? POR[k].
 /** Lo que sale de cada edificio, en el orden en que van los botones. */
 export const SACA = Object.fromEntries(Object.keys(EDI).map((k) => [k, [...Object.keys(UNI).filter((u) => UNI[u].de === k), ...(k === 'centro' ? ['etapa'] : []), ...Object.keys(MEJORAS).filter((m) => MEJORAS[m].de === k)]]));
 /** Los edificios que levantan los obreros: arriba lo del principio, abajo lo que se abre después. */
-export const OBRAS = ['vivienda', 'huerta', 'deposito', 'cuartel', 'nido', 'fabrica', 'arsenal', 'canon', 'centro', 'pista'];
+export const OBRAS = ['vivienda', 'huerta', 'deposito', 'cuartel', 'nido', 'barricada', 'fabrica', 'arsenal', 'canon', 'anti', 'centro', 'pista'];
+/** Con qué se cubre, dicho: «entre los árboles». */
+/** «60 de chatarra» · «20 de comida y 30 de chatarra» */
+export const recursos = ($, fac) => lista(['c', 'h', 'l'].filter((k) => $[k] > 0).map((k) => `${num($[k])} de ${deQue(fac || undefined, k)}`));
+export const TAPA = { monte: 'entre los árboles', piedras: 'entre las piedras', casas: 'contra las casas', muro: 'atrás del muro', barricada: 'atrás de la barricada' };
 const TECLA = { etapa: 'E', herr: 'E', armas: 'R', serie: 'I' };
 export const teclaDe = (k) => TECLA[k] ?? POR[k]?.tecla;
 export const esMejora = (k) => k in MEJORAS;
@@ -119,7 +126,7 @@ export const BANDO = FACCIONES;
 /** Cómo le dice esa facción a una unidad o a un edificio, o '' si no tiene nombre suyo. Va siempre al lado del común, que es el que dice el botón: «Fábrica», y al lado, chico, el de ellos. */
 export const propio = (fac, k) => BANDO[fac]?.apodo?.[k] ?? BANDO[fac]?.edificios?.[k] ?? '';
 /** A pie, el apodo es el del arma que lleva: el que habla es el fusilero, no el fusil. */
-const ARMA = new Set(['fus', 'at']);
+const ARMA = new Set(['fus', 'at', 'aer']);
 export const quienHabla = (fac, k) => (!ARMA.has(k) && propio(fac, k)) || POR[k].n;
 /** «un fusilero con Fusil Espina», «una nave Harpía», «un explorador» */
 export const conApodo = (fac, k) => { const a = propio(fac, k); return un(k).toLowerCase() + (a && (ARMA.has(k) ? ' con ' : ' ') + a); };

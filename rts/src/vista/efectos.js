@@ -30,10 +30,10 @@ const CUERPO = {
   obr: { alto: 1.2, boca: 1.4 },
   bes: { veh: 1, ma: 2.6, ml: 4.4, alto: 2.6, boca: 3.2, tam: 1.7, huella: MARCA.oruga },
 };
-CUERPO.age = CUERPO.car = CUERPO.exp; CUERPO.bar = CUERPO.arp = CUERPO.tan;   // los de una sola facción, prestado hasta que tengan lo suyo
+CUERPO.aer = { alto: 1.2, boca: 2.2 }; CUERPO.age = CUERPO.car = CUERPO.exp; CUERPO.bar = CUERPO.arp = CUERPO.tan;   // los de una sola facción, prestado hasta que tengan lo suyo
 /** Un edificio que tira y nadie sabe de dónde: un poco más arriba de la mitad. */
 const MURO = { edif: 1, veh: 1, ml: 1.2, alto: 4, boca: 4.5 };
-const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon' }, POR_BALA = { bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
+const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', aer: 'cohete', anti: 'ametralla', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon' }, POR_BALA = { bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
 const RESTOS = 48;
 /** Cuánto humo según la calidad. Lo que se pisa en la pantalla es lo que más cuesta en una placa floja: menos copos, apenas más chicos y más tapados. Trazas, fogonazos y bolas de fuego no se tocan: son lo que se juega. */
 const HUMO = { baja: 0.5, media: 0.8, alta: 1 };

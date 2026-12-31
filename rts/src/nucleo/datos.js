@@ -7,10 +7,11 @@ export * from './tablas.js';
 
 /** Orden de los tipos: `P.tipo` guarda el índice en esta lista. Si es unidad o edificio lo dice `F.edif[t]`; `UNIDADES` son las del juego de siempre, y sólo sirve para la tira de fotos. */
 export const TIPOS = ['fus', 'at', 'exp', 'tan', 'art', 'nav', 'obr', 'bes', 'centro', 'vivienda', 'huerta', 'deposito', 'cuartel', 'fabrica', 'arsenal', 'pista', 'nido', 'canon', 'pueblo',
-  'age', 'car', 'bar', 'arp', 'monte', 'cuba', 'campamento', 'colonia', 'templo', 'andamio', 'aldea'];   // los de una sola facción, al final: así ningún número de los de siempre se corre
+  'age', 'car', 'bar', 'arp', 'monte', 'cuba', 'campamento', 'colonia', 'templo', 'andamio', 'aldea',   // los de una sola facción
+  'aer', 'anti', 'barricada'];   // lo nuevo va siempre al final: así ningún número de los de antes se corre
 export const UNIDADES = 8, T = Object.fromEntries(TIPOS.map((k, t) => [k, t]));
 /** Lado de cada edificio en celdas de `CELDA` metros. */
-export const LADO = { centro: 6, vivienda: 3, huerta: 4, deposito: 3, cuartel: 4, fabrica: 5, arsenal: 4, pista: 5, nido: 2, canon: 2, pueblo: 4, monte: 4, cuba: 4, campamento: 4, colonia: 4, templo: 4, andamio: 3, aldea: 5 }, CELDA = 3;
+export const LADO = { centro: 6, vivienda: 3, huerta: 4, deposito: 3, cuartel: 4, fabrica: 5, arsenal: 4, pista: 5, nido: 2, canon: 2, pueblo: 4, monte: 4, cuba: 4, campamento: 4, colonia: 4, templo: 4, andamio: 3, aldea: 5, anti: 2, barricada: 1 }, CELDA = 3;
 /** Hasta dónde se construye: metros desde el borde de un Centro propio terminado, o de un pueblo propio. */
 export const ALCE = { centro: 66, pueblo: 45, campamento: 25, colonia: 25, aldea: 45 };
 /**
@@ -44,10 +45,11 @@ export const CUERPO = {
   age: { clase: 1, radio: 1.2, eje: 0.9, gira: 3, torre: 5, anda: true, acel: 12, frena: 20, masa: 5 },
   car: { clase: 1, radio: 1.7, eje: 2.2, gira: 1.8, torre: 2, anda: true, acel: 6, frena: 12, masa: 12 },
   bar: { clase: 1, radio: 2.2, eje: 2.6, gira: 1.4, torre: 3, anda: false, acel: 5, frena: 10, masa: 20 },
+  aer: { clase: 0, radio: 0.6, eje: 0, gira: 12, torre: 9, anda: false, acel: 20, frena: 36, masa: 1.2 },
   arp: { clase: 1, radio: 2.2, eje: 2.6, gira: 1.4, torre: 2.4, anda: false, acel: 5, frena: 10, masa: 20 },
 };
 /** Lo que gira el cañón de cada edificio que tira, en rad/s. */
-const GIRA_EDIF = { centro: 5, deposito: 7, nido: 8, canon: 3.5, pueblo: 4, aldea: 7 };
+const GIRA_EDIF = { centro: 5, deposito: 7, nido: 8, canon: 3.5, pueblo: 4, aldea: 7, anti: 7 };
 for (const k in LADO) CUERPO[k] = { clase: 3, radio: (LADO[k] * CELDA) / 2, eje: 0, gira: 0, torre: GIRA_EDIF[k] ?? 0, anda: false, acel: 0, frena: 1, masa: 1e6 };
 
 /**
@@ -65,8 +67,8 @@ export const PROYECTIL = {
 /** El Centro tira de cerca y desde arriba: con la parábola lenta de la artillería, el que camina no recibiría nunca el primero a tiempo. */
 const VPROY = { centro: 90 };
 
-/** Lo que el núcleo necesita saber de un tipo sin preguntar cuál es. casa: mientras quede una en pie, no se pierde · baja: ahí se descarga · pisa: no cierra el paso · campo: deja un campo donde se junta (qué deja, en `ley.campo`) */
-const ES = { casa: ['centro', 'aldea'], baja: ['centro', 'deposito', 'cuba', 'campamento', 'colonia', 'aldea'], pisa: ['huerta', 'monte', 'campamento', 'colonia', 'andamio'], campo: ['huerta', 'monte'] };
+/** Lo que el núcleo necesita saber de un tipo sin preguntar cuál es. casa: mientras quede una en pie, no se pierde · baja: ahí se descarga · pisa: no cierra el paso · campo: deja un campo donde se junta (qué deja, en `ley.campo`) · linea: la barricada, que va girada, no ocupa celdas y vive en `P.vallas` y no en `P.edis` */
+const ES = { casa: ['centro', 'aldea'], baja: ['centro', 'deposito', 'cuba', 'campamento', 'colonia', 'aldea'], pisa: ['huerta', 'monte', 'campamento', 'colonia', 'andamio', 'barricada'], campo: ['huerta', 'monte'], linea: ['barricada'] };
 /** Cuántos obreros se esconden adentro · y quién va adelante cuando un grupo forma: el menor, primero. */
 const CABEN = { centro: REFUGIO.caben, deposito: REFUGIO.depo, aldea: 4 }, FILA = { bes: 0, tan: 1, arp: 2, bar: 3, exp: 4, art: 5, car: 6, age: 7 };
 
@@ -80,10 +82,10 @@ export const F = {
   arma: TIPOS.map((k) => COSA[k].arma ?? null), edif: por((u, c) => (c.clase === 3 ? 1 : 0), Uint8Array), def: por((u) => (u.def ? 1 : 0), Uint8Array), pob: por((u, c) => (c.clase === 3 ? 0 : u.pob), Uint8Array), cupo: por((u, c) => (c.clase === 3 ? u.pob ?? 0 : 0), Uint8Array), peso: por((u) => u.peso ?? 0),
   clase: por((u, c) => c.clase, Uint8Array), radio: por((u, c) => c.radio), eje: por((u, c) => c.eje), gira: por((u, c) => c.gira), torre: por((u, c) => c.torre), anda: por((u, c) => (c.anda ? 1 : 0), Uint8Array),
   acel: por((u, c) => c.acel), frena: por((u, c) => c.frena), masa: por((u, c) => c.masa), aplasta: por((u, c) => (c.aplasta ? 1 : 0), Uint8Array), inf: por((u) => (u.bl === 'inf' ? 1 : 0), Uint8Array),
-  casa: por((u, c, k) => (ES.casa.includes(k) ? 1 : 0), Uint8Array), baja: por((u, c, k) => (ES.baja.includes(k) ? 1 : 0), Uint8Array), pisa: por((u, c, k) => (ES.pisa.includes(k) ? 1 : 0), Uint8Array), campo: por((u, c, k) => (ES.campo.includes(k) ? 1 : 0), Uint8Array),
+  casa: por((u, c, k) => (ES.casa.includes(k) ? 1 : 0), Uint8Array), baja: por((u, c, k) => (ES.baja.includes(k) ? 1 : 0), Uint8Array), pisa: por((u, c, k) => (ES.pisa.includes(k) ? 1 : 0), Uint8Array), campo: por((u, c, k) => (ES.campo.includes(k) ? 1 : 0), Uint8Array), linea: por((u, c, k) => (ES.linea.includes(k) ? 1 : 0), Uint8Array),
   caben: por((u, c, k) => CABEN[k] ?? 0, Uint8Array), alce: por((u, c, k) => ALCE[k] ?? 0), fila: por((u, c, k) => FILA[k] ?? 9, Uint8Array), solo1: por((u) => (u.unico ? 1 : 0), Uint8Array),
   vproy: por((u, c, k) => VPROY[k] ?? PROYECTIL[u.arma]?.v ?? 200), disp: por((u) => PROYECTIL[u.arma]?.disp ?? 0),
   /** contra[tirador][blanco]: qué parte del daño le entra; 0 si no lo puede tirar. */
-  contra: TIPOS.map((a) => Float32Array.from(TIPOS.map((b) => { const u = COSA[a], e = COSA[b]; return !u.arma || (e.bl === 'aire' && !u.aire) ? 0 : CONTRA[u.arma][blinda(e)] / 100; }))),
+  contra: TIPOS.map((a) => Float32Array.from(TIPOS.map((b) => { const u = COSA[a], e = COSA[b]; return !u.arma || (e.bl === 'aire' ? !u.aire : u.soloAire) ? 0 : CONTRA[u.arma][blinda(e)] / 100; }))),
 };
 if (TIPOS.some((k) => !COSA[k]) || BLINDAJES.some((b) => CONTRA.bala[b] === undefined) || REC.length !== 3) throw new Error('las tablas cambiaron de forma: revisar datos.js');

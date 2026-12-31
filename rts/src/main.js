@@ -100,10 +100,10 @@ function quieta() {
 }
 
 /* ---------------------------------------------------------------- partidas */
-/** Todo lo que vive lo que dura una partida. `op` null: la escena de atrás del inicio, sin mando. Los campos se ven siempre (en el arenero también cortan el paso a los vehículos); los edificios, sólo si hay base. */
+/** Todo lo que vive lo que dura una partida. `op` null: la escena de atrás del inicio, sin mando. Los campos se ven siempre (en el arenero también cortan el paso a los vehículos); los edificios también: sin base quedan los muros rotos y las piedras, que cubren igual. */
 function arma({ P, foco, giro = GIRO }, op) {
   const antes = j, yo = op && op.modo !== 'partida' ? -1 : 0; antes?.entrada?.suelta();
-  terreno.levanta(); const campos = new Campos(motor, P, mapa, { modelos: modelosEdi }), edificios = P.modo === 'base' ? new Edificios(motor, modelosEdi, P, mapa, yo) : null, unidades = new Unidades(motor, modelos, P, mapa, { edificios }), fx = new Efectos(motor, P, unidades, mapa, { edificios, bando: yo }), marcas = new Marcas(motor, P, unidades, mapa, { edificios });
+  terreno.levanta(); const campos = new Campos(motor, P, mapa, { modelos: modelosEdi }), edificios = new Edificios(motor, modelosEdi, P, mapa, yo), unidades = new Unidades(motor, modelos, P, mapa, { edificios }), fx = new Efectos(motor, P, unidades, mapa, { edificios, bando: yo }), marcas = new Marcas(motor, P, unidades, mapa, { edificios });
   for (const L of P.edis) for (const i of L) despeja(TIPOS[P.tipo[i]], P.x[i], P.z[i]);   // los que ya estaban al empezar no avisan
   j = { P, op, campos, edificios, unidades, fx, marcas, propio: P.conLey ? new Propias({ motor, P, mapa, yo: Math.max(0, yo), modelos: modelosEdi, marcas, edificios, unidades, fx, sonido }) : null, acu: 0, n: 0, tanda: 0, ms: 0 };
   if (antes) desarma(antes);                            // después de armar la nueva: así los sombreadores quedan compilados
@@ -165,7 +165,7 @@ function avanza(dt) {
 
   entrada?.actualiza(dt); camara.actualiza(Math.min(dt, 0.1)); if (op && P.fin && !j.mostro) muestra();
   for (const e of P.eventos) if (e.clase === 'atacan') { const s = camara.pantalla(e.x, mapa.alto(e.x, e.z), e.z), r = canvas.getBoundingClientRect(); e.visto = s.z <= 1 && s.x > 0 && s.x < r.width && s.y > 0 && s.y < r.height; }   // la pelea que se está mirando no necesita sirena
-  for (const e of P.eventos) { hud.evento(e); unidades.evento(e); edificios?.evento(e); fx.evento(e); sonido.evento(e, camara); propio?.evento(e); if (e.q === 'cimientos') despeja(e.tipo, e.x, e.z); else if (e.q === 'muere' && (!edificios || esCentro(e))) j.ultima = e; }
+  for (const e of P.eventos) { hud.evento(e); unidades.evento(e); edificios?.evento(e); fx.evento(e); sonido.evento(e, camara); propio?.evento(e); if (e.q === 'cimientos') despeja(e.tipo, e.x, e.z); else if (e.q === 'muere' && (P.modo !== 'base' || esCentro(e))) j.ultima = e; }
   campos.actualiza(dt, camara); unidades.actualiza(alfa, anda, camara); edificios?.actualiza(alfa, anda, camara); P.eventos.length = 0; if (n) voltean(P);
   fx.actualiza(Math.min(anda, 0.1), camara); sonido.actualiza(dt, P, camara, seleccion);
   terreno.actualiza(viento, camara); if (entrada) marcas.actualiza(alfa, seleccion, entrada.sobre, propio && (() => propio.actualiza(alfa, anda, camara, entrada.obra))); hud.actualiza(dt);   // detrás del inicio, ni barras ni aros

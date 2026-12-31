@@ -23,18 +23,18 @@ export const SOCORRO = .5;
 /* arma -> blindaje, en % */
 export const CONTRA = {
   //            inf  lig  pes  aire edif def
-  bala:       { inf: 100, lig: 50, pes: 12, aire: 40, edif: 20, def: 15 },
+  bala:       { inf: 100, lig: 50, pes: 12, aire: 15, edif: 20, def: 15 },
   perforante: { inf: 30, lig: 100, pes: 100, aire: 0, edif: 35, def: 35 },
   cohete:     { inf: 15, lig: 80, pes: 125, aire: 100, edif: 25, def: 35 },
   explosivo:  { inf: 80, lig: 60, pes: 60, aire: 0, edif: 110, def: 110 },
   demoledor:  { inf: 40, lig: 100, pes: 100, aire: 0, edif: 130, def: 130 },      // la bestia: la que voltea bases
-  antiaereo:  { inf: 40, lig: 30, pes: 10, aire: 100, edif: 5, def: 5 },
+  antiaereo:  { inf: 10, lig: 10, pes: 4, aire: 100, edif: 3, def: 3 },
 };
 /* de: edificio del que sale · t: segundos · pob: lugar que ocupa · et: etapa desde la que se puede */
 export const UNI = {
   obr: { n: 'Obrero', de: 'centro', $: { c: 50 }, t: 25, pob: 1, et: 1, hp: 150, bl: 'inf', arma: null, v: 4.6 },
-  fus: { n: 'Fusilero', de: 'cuartel', $: { c: 45, h: 15 }, t: 20, pob: 1, et: 1, hp: 165, bl: 'inf', arma: 'bala', dmg: 9.5, cd: 1, ran: 27, v: 4.6, aire: 1 },
-  at:  { n: 'Antitanque', de: 'cuartel', $: { c: 60, h: 40 }, t: 25, pob: 1, et: 1, hp: 150, bl: 'inf', arma: 'cohete', dmg: 40, cd: 3, ran: 38, v: 4.2, aire: 1 },
+  fus: { n: 'Fusilero', de: 'cuartel', $: { c: 45, h: 15 }, t: 20, pob: 1, et: 1, hp: 181.5, bl: 'inf', arma: 'bala', dmg: 10.45, cd: 1, ran: 27, v: 4.6, aire: 1 },
+  at:  { n: 'Antitanque', de: 'cuartel', $: { c: 60, h: 40 }, t: 25, pob: 1, et: 1, hp: 165, bl: 'inf', arma: 'cohete', dmg: 44, cd: 3, ran: 38, v: 4.2, aire: 0 },       // a las naves no les tira: para eso hay que volverlo Antiaéreo (`aer`, más abajo)
   exp: { n: 'Explorador', de: 'cuartel', $: { c: 50, h: 90 }, t: 34, pob: 2, et: 1, hp: 270, bl: 'lig', arma: 'bala', dmg: 7, cd: .5, ran: 22, v: 9, aire: 1 },
   tan: { n: 'Tanque', de: 'fabrica', $: { c: 140, h: 300, l: 160 }, t: 65, pob: 3, et: 2, hp: 1150, bl: 'pes', arma: 'perforante', dmg: 135, cd: 2.4, ran: 36, v: 6 },
   art: { n: 'Artillería', de: 'fabrica', $: { c: 60, h: 220, l: 120 }, t: 45, pob: 3, et: 3, hp: 340, bl: 'lig', arma: 'explosivo', dmg: 110, cd: 5, ran: 58, min: 24, area: 7, v: 4.4 },
@@ -46,6 +46,8 @@ export const UNI = {
   bar: { n: 'Barcaza', de: null, $: { c: 100, h: 200 }, t: 35, pob: 4, et: 9, hp: 480, bl: 'lig', arma: 'bala', dmg: 19, cd: .5, ran: 30, v: 7 },
   arp: { n: 'Arponera', de: null, $: { c: 110, h: 210 }, t: 35, pob: 4, et: 9, hp: 480, bl: 'lig', arma: 'cohete', dmg: 130, cd: 3, ran: 38, v: 7 },
 };
+/* el Antitanque que se volvió antiaéreo (orden `mejorar`): no sale de ningún edificio, así que `$` y `t` son lo que cuesta y tarda el cambio, y `val` lo que vale entero */
+UNI.aer = { n: 'Antiaéreo', de: null, $: { c: 20, h: 30 }, val: 150, t: 6, pob: 1, et: 2, hp: 165, bl: 'inf', arma: 'antiaereo', dmg: 40, cd: 1.5, ran: 46, v: 4.2, aire: 1 };
 export const OBRA = { ayuda: .5 };              // lo que suma a una obra cada obrero después del primero
 /* t: segundos con un obrero; cada obrero más suma OBRA.ayuda · pob: cupo que da */
 export const EDI = {
@@ -60,8 +62,10 @@ export const EDI = {
   super:   { n: 'Superarma', $: { h: 900, l: 700 }, t: 90, et: 4, hp: 3000, r: 8, solo: 1 },
   nido:    { n: 'Nido', $: { h: 130 }, t: 24, et: 1, def: 1, hp: 1200, r: 3, arma: 'bala', dmg: 23, cd: .4, ran: 35, aire: 1, peso: 260 },
   canon:   { n: 'Cañón', $: { h: 240, l: 60 }, t: 34, et: 2, def: 1, hp: 2000, r: 3, arma: 'perforante', dmg: 230, cd: 2.2, ran: 47, peso: 500 },
+  anti:    { n: 'Torre antiaérea', $: { h: 200 }, t: 28, et: 2, def: 1, hp: 1100, r: 3, arma: 'antiaereo', dmg: 40, cd: .7, ran: 50, aire: 1, soloAire: 1, peso: 60 },
+  /* no va a la grilla ni cuenta como edificio: ver BARRICADA y cobijo.js */
+  barricada: { n: 'Barricada', $: { h: 20 }, t: 6, et: 1, hp: 300, r: 4, bl: 'def' },
   /* los que ya están en el territorio: no se construyen */
-  anti:    { n: 'Antiaérea', $: { h: 200 }, t: 1, et: 9, def: 1, hp: 800, r: 3, arma: 'antiaereo', dmg: 52, cd: .5, ran: 65, aire: 1, soloAire: 1, peso: 60 },
   fuerte:  { n: 'Fortaleza', $: { h: 2500 }, t: 1, et: 9, def: 1, hp: 12000, r: 14, arma: 'perforante', dmg: 180, cd: 3, ran: 108, area: 6, peso: 1100 },
   pueblo:  { n: 'Pueblo', $: { h: 400 }, t: 1, et: 9, def: 1, hp: 1800, r: 6, arma: 'perforante', dmg: 38, cd: 1.6, ran: 40, peso: 150 },
   /* los de una sola facción. `val`: lo que vale para repararlo y para el que lo rompe, si ponerlo no cuesta nada (a ojo) */
@@ -100,6 +104,14 @@ export const BATALLON = { inf: { fus: 2, at: 1 }, mot: { exp: 2 }, tan: { tan: 1
 export const CONVOY = { trae: { c: 40, h: 40 }, segundo: 310, cada: 210, entra: 950, desde: { inf: 0, mot: 0, tan: 300, art: 480, avi: 480, uni: 900 } };   // uno al empezar, el segundo a esta hora y después otro cada tantos segundos (o más seguido, para que todos hayan entrado en `entra` segundos); lo pesado no entra antes de estos segundos; cada batallón suma provisiones a la caja del arranque
 export const CAMPO = { largo: [520, 580], ancho: 320 };   // metros entre bases y de lado a lado
 export const DEFENSAS = { casa: 4, pueblo: 2, lejosCasa: 66, lejosPueblo: 34 };        // cuántas defensas se pueden tener en la base y al lado de cada pueblo propio, y a cuántos metros de su pared, como mucho
+/**
+ * Dónde se cubre la gente de a pie. natural y barricada: qué parte de un tiro directo no le entra (no se suman, vale la mejor); lo que explota entra entero · cerca: metros adentro de los que no hay cubierta que valga
+ * lejos: al que está cubierto le tienen que tirar desde no más lejos que esto: el tanque, que tira a 36, se tiene que arrimar hasta donde el fusilero le contesta. No vale para lo que explota ni para los edificios · corre: hasta a cuántos metros de donde está se cambia solo a un puesto cubierto desde donde le llegue al otro
+ * atras: hasta cuántos metros de la barricada cubre, del lado de atrás · abre: coseno de cuánto de costado puede venir el tiro para que la barricada todavía lo tape · busca: hasta cuántos metros del lugar pedido se reparten los puestos cubiertos · ia: 0, la computadora no usa nada de esto
+ */
+export const COBIJO = { natural: .25, barricada: .35, cerca: 8, lejos: 18, corre: 12, atras: 3.6, abre: .42, busca: 20, ia: 1 };
+/** Las barricadas. largo: metros de cada tramo · tope: tramos en pie por bando · lejos: metros a la pared de una casa del otro, como mínimo · frena: a cuánto de su paso queda el blindado liviano del otro que la cruza (el pesado la aplasta; los propios y la gente de a pie pasan) */
+export const BARRICADA = { largo: 8, tope: 12, lejos: 110, frena: .4 };
 /** Cómo se gana: el que se queda sin ningún Centro pierde; y desde esta hora, el que tiene los cinco pueblos tantos segundos seguidos gana. */
 export const DOMINIO = { desde: 960, aguante: 300 };
 export const FUGA = 170;                        // segundos para que lo traído llegue al borde
@@ -114,7 +126,7 @@ export const GALON = { dano: [1, 1.2, 1.4], aguante: [1, 1.15, 1.3], uno: 2, dos
 export const REPARAR = { cuesta: .15, ritmo: .01, calma: 8, centro: { ritmo: .4, calma: 20 } };      // lo que cuesta reparar entero, vida por segundo por obrero, segundos sin que le peguen para empezar · centro: el Centro va a esa parte del ritmo y espera más: si no, al que lo golpea y se va lo recibe entero en minuto y medio
 
 /** Para probar variantes sin tocar el archivo: AJ='{"CONVOY.cada":90}' por entorno. */
-const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR };
+const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, COBIJO, BARRICADA, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR };
 for (const [k, v] of Object.entries(globalThis.AJ ?? {})) { if (k === 'POB' || k === 'HERR') continue; const p = k.split('.'); let o = TODO; while (p.length > 1) o = o[p.shift()]; if (o === TODO || !(p[0] in o)) throw new Error('no existe ' + k); o[p[0]] = v; }
 /** Lo que vale cada cosa: la suma de lo que cuesta. */
 export const vale = (d) => (d.c ?? 0) + (d.h ?? 0) + (d.l ?? 0);

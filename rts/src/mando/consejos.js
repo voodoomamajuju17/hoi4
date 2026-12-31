@@ -8,11 +8,13 @@
  * Lo de arriba (`CONSEJOS`, `solas`, `enPelea`) no toca el DOM: se prueba en node. `mira` contesta null, o { t: el texto, x, z: dónde, va: [lo que dice el botón, lo que hace] }.
  */
 import { icono } from './iconos.js';
-import { TIPOS, UNI, EDI, ETAPAS, MEJORAS, TRUEQUE, TECHO, CENTROS, POR, PUEBLO, RECURSO, num, plu, un, nombre, teclaDe, abre, lista, letras, pc, pega, FLOJO, COLA, conHerr } from './fichas.js';
+import { TIPOS, UNI, EDI, ETAPAS, MEJORAS, TRUEQUE, TECHO, CENTROS, POR, PUEBLO, RECURSO, num, plu, un, nombre, teclaDe, abre, lista, letras, pc, pega, FLOJO, COLA, conHerr, TAPA } from './fichas.js';
 import { META, HASTA, ARRIMA, FIERROS } from './guia.js';
 import { traba, cuantosObreros, faltaLugar, deADos, hayCampo, conviene, puebloDe, paraDeposito, abreCampo, acorta, dura, minutos, dominio, muro, CAMPO } from './razones.js';
-import { F, JUNTA, HERR } from '../nucleo/datos.js';
+import { F, JUNTA, HERR, COBIJO } from '../nucleo/datos.js';
+import { cubre, puesto, resguarda } from '../nucleo/cobijo.js';
 import { enIsla } from '../nucleo/agua/orilla.js';
+import { teclaEn } from './ley.js';
 import { di } from './dedos.js';
 
 const RES = ['c', 'h', 'l'], sirve = (E) => RES.filter((k) => k !== 'l' || E.et > 1), suma = (r) => r.c + r.h + r.l, de = (P, b, k, listo = true) => P.edis[b].filter((i) => TIPOS[P.tipo[i]] === k && (!listo || P.obra[i] >= 1)), base = (P, b) => P.mapa.bases[b];
@@ -67,13 +69,14 @@ const pasa = (ids, c, cual) => [`Elegir ${ids.length} y ver ${cual}`, (h) => { h
 const ve = (h, c) => (h.lleva ? h.lleva(c.x, c.z) : h.camara.va(c.x, c.z));
 
 const VOLTEA = 75;                                    // en cuántos segundos tiene que caer un Centro entero con lo que se manda. Mientras le tiran no lo pueden reparar, pero más lento que eso la tropa se queda ahí recibiendo, y al otro le siguen saliendo los que la echan
-const NAVE = { at: 4, fus: 6 };                        // con cuántos juntos se baja una Nave sin perder casi a nadie (medido: con dos antitanques o cuatro fusileros ya cae, contra una sin mejoras)
+const NAVE = { aer: 2, fus: 8 };                       // con cuántos juntos se baja una Nave sin perder casi a nadie (medido, 8 peleas cada uno: con un antiaéreo o seis fusileros ya cae)
 /** k clave · ya: sale aunque haya pelea y aunque haya otro a la vista · tras cuántos segundos seguidos hace falta que pase · vuelve a cuántos segundos de dicho puede salir otra vez · paso el de la guía que dice lo mismo · mira */
 export const CONSEJOS = [
   /* lo primero que vuela da vuelta la partida si uno sigue sacando tanques, que ni la rozan */
   { k: 'nave', ya: true, tras: 1, mira(P, b) {
-    const n = gente(P, 1 - b, (i) => TIPOS[P.tipo[i]] === 'nav').length; if (!n) return null; const tira = gente(P, b, (i) => ['fus', 'at'].includes(TIPOS[P.tipo[i]])).length; if (tira >= n * NAVE.fus) return null; const C = de(P, b, 'cuartel')[0], no = Object.keys(UNI).filter((k) => UNI[k].de && k !== 'nav' && k !== 'obr' && !(F.contra[TIPOS.indexOf(k)][TIPOS.indexOf('nav')] > 0));
-    return { t: `El otro tiene ${n > 1 ? `${n} ${POR.nav.pl}` : `una ${POR.nav.n}`}, y ${lista(no.slice(0, 2).map((k) => POR[k].pl.toLowerCase()))} no le pegan. La bajan ${letras(NAVE.at)} ${POR.at.pl.toLowerCase()} o ${letras(NAVE.fus)} ${POR.fus.pl.toLowerCase()} juntos. En la base, un ${EDI.nido.n} también le tira.`.replace('. La bajan', n > 1 ? '. A cada una la bajan' : '. La bajan'), va: C === undefined ? construir : [`Elegir el ${EDI.cuartel.n}`, elige(C)], pista: C === undefined ? `Salen del ${EDI.cuartel.n}` : `Después, ${di(`<kbd>${teclaDe('at')}</kbd> encarga uno`, `tocá «${POR.at.n}»`)}` };
+    const n = gente(P, 1 - b, (i) => TIPOS[P.tipo[i]] === 'nav').length; if (!n) return null; const son = (k) => gente(P, b, (i) => TIPOS[P.tipo[i]] === k), at = son('at'); if (son('aer').length / NAVE.aer + son('fus').length / NAVE.fus >= n) return null; const C = de(P, b, 'cuartel')[0], no = Object.keys(UNI).filter((k) => UNI[k].de && k !== 'nav' && k !== 'obr' && k !== 'at' && !(F.contra[TIPOS.indexOf(k)][TIPOS.indexOf('nav')] > 0));
+    return { t: `El otro tiene ${n > 1 ? `${n} ${POR.nav.pl}` : `una ${POR.nav.n}`}, y ${lista([...no.slice(0, 1), 'at'].map((k) => POR[k].pl.toLowerCase()))} no le pegan. ${n > 1 ? 'A cada una la bajan' : 'La bajan'} ${letras(NAVE.aer)} ${POR.aer.pl.toLowerCase()}, que son ${POR.at.pl.toLowerCase()} mejorados, ${/^o/.test(letras(NAVE.fus)) ? 'u' : 'o'} ${letras(NAVE.fus)} ${POR.fus.pl.toLowerCase()} juntos.${P.eco[b].et >= EDI.anti.et ? ` En la base, una ${EDI.anti.n}.` : ` En la base, un ${EDI.nido.n} también le tira.`}`,
+      va: at.length ? [`Elegir ${at.length > 1 ? `${letras(Math.min(at.length, n * NAVE.aer))} ${POR.at.pl.toLowerCase()}` : `el ${POR.at.n}`}`, (h) => { const v = at.filter((i) => h.sel.propia(i)).slice(0, n * NAVE.aer); if (v.length) h.sel.pon(v); }] : C === undefined ? construir : [`Elegir el ${EDI.cuartel.n}`, elige(C)], pista: at.length ? `Después, ${di(`<kbd>${teclaEn(P, b, 'aer')}</kbd> los vuelve ${POR.aer.pl.toLowerCase()}`, 'tocá «Volverlo antiaéreo»')}` : C === undefined ? `Salen del ${EDI.cuartel.n}` : `Después, ${di(`<kbd>${teclaDe('at')}</kbd> encarga uno`, `tocá «${POR.at.n}»`)}` };
   } },
   { k: 'cupo', tras: 4, vuelve: 60, paso: 'vivienda', mira(P, b) {
     const E = P.eco[b], q = faltaLugar(P, b), n = E.cupo - E.pob; if (!q) return null; if (q === 'justo') return traba(P, b, { q: 'construir', tipo: 'vivienda' }) ? null : { cual: 'justo', t: `${n === 1 ? 'Queda un lugar' : `Quedan ${n} lugares`} para gente. Levantá ya una ${EDI.vivienda.n}, que suma ${EDI.vivienda.pob}: si se llena, no sale nadie hasta que esté.`, va: construir };
@@ -170,6 +173,13 @@ export const CONSEJOS = [
   { k: 'tropa', tras: 15, vuelve: 120, mira(P, b) {
     const E = P.eco[b], C = de(P, b, 'cuartel'); if (P.t < 420 || !C.length || C.some((i) => P.cola[i].length) || E.cupo - E.pob < 3 || P.fuerza(b) > 0.7 * P.fuerza(1 - b) || traba(P, b, { q: 'producir', k: 'fus' })) return null; const c = P.cuesta(b, 'fus'), n = Math.min(E.cupo - E.pob, ...RES.filter((k) => c[k] > 0).map((k) => Math.floor(E.r[k] / c[k]))); if (n < 4) return null;
     const son = (b) => gente(P, b, (i) => !obrera(P, i)).length; return { t: `La tropa del otro puede más que la tuya: son ${son(1 - b)} contra ${son(b) || 'ninguno'}. Con lo que hay guardado salen ${n} ${POR.fus.pl.toLowerCase()}: que el ${EDI.cuartel.n} no pare.`, va: [`Elegir el ${EDI.cuartel.n}`, elige(C[0])], pista: `Después, ${di(`<kbd>${teclaDe('fus')}</kbd> encarga uno`, `tocá «${POR.fus.n}»`)}` };
+  } },
+  /* con tanques enfrente, esperar parado en el pasto o atrás de algo es otra pelea; y lo que cubre no se nota si nadie lo dice */
+  { k: 'cubre', tras: 12, mira(P, b) {
+    if (P.t < 300 || !gente(P, 1 - b, (i) => TIPOS[P.tipo[i]] === 'tan').length) return null; const v = gente(P, b, (i) => F.inf[P.tipo[i]] && F.arma[P.tipo[i]]); if (v.length < 5 || v.some((i) => cubre(P, i).k > 0)) return null; const Q = v.filter((i) => P.estado[i] === 0 && !P.fuera[i]), n = (i) => Q.filter((j) => Math.hypot(P.x[i] - P.x[j], P.z[i] - P.z[j]) < 16);
+    let g = []; for (const i of Q) { const m = n(i); if (m.length > g.length) g = m; } if (g.length < 5) return null; const x = g.reduce((s, i) => s + P.x[i], 0) / g.length, z = g.reduce((s, i) => s + P.z[i], 0) / g.length, p = puesto(P, x, z, 32), h = P.eco[b].r.h; if (!p && h < 120) return null;
+    return { t: `El otro ya tiene ${POR.tan.pl}, y tu infantería espera a la intemperie. ${p ? `Quieta ${TAPA[resguarda(P, b, p.x, p.z)] ?? 'ahí'} le entra ${pc(COBIJO.natural)} menos de cada tiro` : `Pegada atrás de una ${EDI.barricada.n} le entra ${pc(COBIJO.barricada)} menos de lo que viene de frente, y sale ${EDI.barricada.$.h} de ${RECURSO.h} el tramo`}.`,
+      ...(p ? { x: p.x, z: p.z, va: [`Elegir los ${g.length} y ver dónde`, (h) => { h.sel.pon(g.filter((i) => h.sel.propia(i))); ve(h, p); }], pista: `Después, ${di('clic derecho', 'tocá')} ahí` } : { va: construir, pista: di(`<kbd>${teclaEn(P, b, 'barricada')}</kbd>, y arrastrar la línea`, 'Tocá «Barricada» y arrastrá la línea') }) };
   } },
   /* uno por etapa, porque en cada una se abre otra cosa en qué gastar */
   ...[1, 2, 3, 4].map((et) => ({ k: 'plata' + et, tras: 20, vuelve: 75, paso: 'etapa', mira(P, b) {

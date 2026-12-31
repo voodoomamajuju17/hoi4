@@ -1,14 +1,19 @@
 /** Las órdenes de la base. `puede` dice por qué no se puede dar una (o `''`), sin cambiar nada; `HACE` las cumple, y también devuelve por qué no. Las de la tropa siguen en partida.js. */
-import { F, T, TRUEQUE, EDI, REC, REFUGIO, JUNTA } from './datos.js';
+import { F, T, TRUEQUE, EDI, REC, REFUGIO, JUNTA, BARRICADA } from './datos.js';
 import { cabe, ajusta, alBorde } from './edificios.js';
 import { falta, paga, puedeProducir, encarga, cancela } from './economia.js';
 import { asigna, elige, tomaObra, olvida, peligro, esObrero, LIBRE, LEVANTAR, ADENTRO, PROPIA, SUBIDO } from './obreros.js';
 import { conTiros } from './propio/reglas.js';
 import { enIsla } from './agua/orilla.js';
+import { planea, clava } from './cobijo.js';
 import * as Cuentas from './cuentas.js';
 
+const puesta = (P, b, o) => Object.hasOwn(EDI, o.tipo ?? '') && F.linea[T[o.tipo]] === 1;                   // la barricada no va por `construir`: tiene su orden
 const mio = (P, b, e) => Number.isInteger(e) && e >= 0 && P.vivo[e] === 1 && P.bando[e] === b && F.edif[P.tipo[e]] === 1;
 const obreros = (P, b, ids) => { const L = []; for (const i of new Set(ids?.[Symbol.iterator] ? ids : [])) if (P.vivo[i] && P.bando[i] === b && esObrero(P, i) && P.oficio[i] !== SUBIDO) L.push(i); return L.sort((a, c) => a - c); };
+
+/** Los Antitanques propios de esa lista que todavía se pueden volver Antiaéreos. */
+export const mudan = (P, b, ids) => { const L = []; for (const i of new Set(ids?.[Symbol.iterator] ? ids : [])) if (P.vivo[i] && P.bando[i] === b && P.tipo[i] === T.at && !(P.muda[i] > 0) && P.oficio[i] !== SUBIDO) L.push(i); return L.sort((a, c) => a - c); };
 
 /** Con leyes: a lo que le están tirando no se lo tira abajo ni se lo desarma, que ya es del otro. Es la misma regla que con la tropa. */
 const leTiran = (P, e) => P.conLey === 1 && conTiros(P, e);
@@ -20,7 +25,7 @@ const prometido = (P, b, ids, c) => obreros(P, b, ids).some((i) => ocupado(P, i)
 const loDe = (P, b, o) => (Object.hasOwn(EDI, o.tipo) ? P.ley[b].cosa(P, b, o.tipo, Number.isFinite(o.x) && Number.isFinite(o.z) ? ajusta(P, o.tipo, o.x, o.z) : undefined) : null);
 /** Sin x, z no mira el lugar: sirve para saber si el botón va prendido. */
 function puedeConstruir(P, b, o) {
-  const c = loDe(P, b, o); if (!c || c.verbo) return 'nada'; if (P.eco[b].et < c.et) return 'etapa'; const m = P.ley[b].donde(P, b, o.tipo, undefined, undefined, 0); if (m) return m; const f = falta(P, b, c.$); if (f) return f;
+  const c = loDe(P, b, o); if (!c || c.verbo || puesta(P, b, o)) return 'nada'; if (P.eco[b].et < c.et) return 'etapa'; const m = P.ley[b].donde(P, b, o.tipo, undefined, undefined, 0); if (m) return m; const f = falta(P, b, c.$); if (f) return f;
   return o.x === undefined ? '' : cabe(P, b, o.tipo, o.x, o.z);
 }
 export function puede(P, b, o) {
@@ -35,6 +40,8 @@ export function puede(P, b, o) {
     case 'trueque': return !REC.includes(o.de) || !REC.includes(o.a) || o.de === o.a || !P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? 'nada' : P.eco[b].r[o.de] < TRUEQUE.da ? o.de : '';
     case 'campana': return o.si === false || P.ley[b].miedo !== 0 && P.edis[b].some((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1) ? '' : 'nada';
     case 'demoler': return !mio(P, b, e) || P.tipo[e] === T.pueblo ? 'nada' : F.casa[P.tipo[e]] && P.obra[e] >= 1 && P.edis[b].filter((q) => F.casa[P.tipo[q]] && P.obra[q] >= 1).length < 2 ? 'unico' : leTiran(P, e) ? 'tiros' : '';
+    case 'barricada': return ![o.x, o.z, o.x2, o.z2].every(Number.isFinite) ? (o.x === undefined ? (P.vallas[b].length >= BARRICADA.tope ? 'vallas' : falta(P, b, P.cuesta(b, 'barricada'))) : 'nada') : planea(P, b, o).no;
+    case 'mejorar': { const L = mudan(P, b, o.ids); return !L.length ? 'nada' : P.eco[b].et < P.ley[b].cosa(P, b, 'aer').et ? 'etapa' : falta(P, b, P.cuesta(b, 'aer')); }
     case 'propio': return 'nada';                                             // sin leyes no hay ninguna
     default: return '';
   }
@@ -65,5 +72,14 @@ export const HACE = {
   reunion(P, b, o) { const no = puede(P, b, o); if (no) return no; const c = P.campos[o.campo]; P.reune[o.edif] = { x: o.x ?? c.x, z: o.z ?? c.z, campo: c && c.q > 0 ? o.campo : -1 }; return ''; },
   trueque(P, b, o) { const no = puede(P, b, o); if (no) return no; P.eco[b].r[o.de] -= TRUEQUE.da; P.eco[b].r[o.a] += P.ley[b].ventaja?.trueque ?? TRUEQUE.recibe; return ''; },
   campana(P, b, o) { const si = o.si !== false, no = puede(P, b, o); if (si && no) return no; P.eco[b].campana = si; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (!esObrero(P, i)) continue; P.firme[i] = 0; P.susto[i] = si ? P.t + 1.5 : 0; if (si && P.oficio[i] === LIBRE && P.ord[i]) { libera(P, i); P.hx[i] = P.x[i]; P.hz[i] = P.z[i]; } } return ''; },
+  /** Una línea de barricadas, de punta a punta: van las que entran y alcanza la plata. Todos levantan todas, cada uno empezando por otro lado. */
+  barricada(P, b, o) {
+    const L = obreros(P, b, o.ids); if (!L.length) return 'nada'; const no = puede(P, b, { ...o, x: o.x ?? NaN }); if (no) return no; const $ = P.cuesta(b, 'barricada'), E = [];
+    for (const t of planea(P, b, o).L) { if (t.no) continue; const e = clava(P, b, t, false); if (e < 0) break; paga(P, b, $); P.pago[e] = { ...$ }; E.push(e); } if (!E.length) return 'maximo';
+    L.sort((a, c) => Cuentas.cuad(P.x[a] - P.x[E[0]]) + Cuentas.cuad(P.z[a] - P.z[E[0]]) - Cuentas.cuad(P.x[c] - P.x[E[0]]) - Cuentas.cuad(P.z[c] - P.z[E[0]]) || a - c);
+    L.forEach((i, k) => { const s = Math.floor((k * E.length) / L.length); for (let q = 0; q < E.length; q++) manda(P, b, [i], E[(s + q) % E.length], o.cola || q > 0); }); return '';
+  },
+  /** De los más cerca de morir no: en el orden de la lista, hasta donde alcance la plata. Mientras dura camina, pero no tira. */
+  mejorar(P, b, o) { const no = puede(P, b, o); if (no) return no; const { $, t } = P.ley[b].cosa(P, b, 'aer'); for (const i of mudan(P, b, o.ids)) { if (falta(P, b, $)) break; paga(P, b, $); P.muda[i] = t; } return ''; },
   demoler(P, b, o) { const no = puede(P, b, o); if (no) return no; P.desarma(o.edif); return ''; },
 };

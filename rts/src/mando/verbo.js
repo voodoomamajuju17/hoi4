@@ -19,7 +19,7 @@ export class Verbos {
   constructor(e) { this.e = e; this.pasa = null; this.P = e.P; this.b = Math.max(0, e.mio); this.L = verbos(this.P, this.b); this.V = null; this.traza = null; this.aprieta = null; this.no = ''; this.cual = {}; this.clics = suyo(this.P, this.b).clic ?? []; }
 
   /** Qué hace una letra. undefined: nada de acá, vale lo de siempre. */
-  tecla(w, mayus) { if (w === 'y') return 'grupo'; const l = w.toUpperCase(), de = (t) => this.L.find((V) => V.tecla === t); return ((mayus && de(`Mayús+${l}`)) || de(l))?.q; }
+  tecla(w, mayus) { if (w === 'y') return mayus ? 'mejorar' : 'grupo'; const l = w.toUpperCase(), de = (t) => this.L.find((V) => V.tecla === t); return ((mayus && de(`Mayús+${l}`)) || de(l))?.q; }
   /** La tecla o el botón. El que se apunta no espera a que lo suelten: el clic puede venir antes. */
   toca(q) { const V = this.L.find((v) => v.q === q); if (!V) return this.e.sonido?.ui?.('error'); if (V.mantiene) this.aprieta = { V, f: 0 }; if (!V.mantiene || V.forma !== 'ya') this._da(V); }
   alza() { const a = this.aprieta; this.aprieta = null; if (a?.V.forma === 'ya') this._da(a.V); }

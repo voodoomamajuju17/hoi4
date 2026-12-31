@@ -24,7 +24,7 @@ export const HOJA = Object.freeze({
   queda: 25, ve: 120,                                                                                  // «despedir al terminar»: segundos quieto sin enemigos a esos metros
 });
 export const GENTE = de('fus', 'at', 'exp', 'tan', 'art', 'nav', 'bes');
-const NO_TIENE = new Set(['cuartel', 'fabrica', 'pista']), PIDE = new Set(['tan', 'art', 'nav', 'bes']), AGE = de('age'), SOLO = Object.fromEntries(GENTE.map((k) => [k, de(k)])), A_PIE = new Set(['fus', 'at']);
+const NO_TIENE = new Set(['cuartel', 'fabrica', 'pista']), PIDE = new Set(['tan', 'art', 'nav', 'bes']), AGE = de('age'), SOLO = Object.fromEntries(GENTE.map((k) => [k, de(k)])), A_PIE = new Set(['fus', 'at', 'aer']);
 const suma = ($) => $.c + $.h + $.l, cinco = (v) => 5 * Math.round(v / 5), en = (P, s, no) => { P.noEn = s; return no; };
 const lejos = (P, i, x, z) => Math.sqrt(Cuentas.cuad(P.x[i] - x) + Cuentas.cuad(P.z[i] - z));
 
@@ -41,7 +41,7 @@ export function tanda(P, b, k) {
 }
 /** Lo que se le paga por minuto a todos los que hay. */
 export function sueldos(P, b) { let s = 0; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (contratada(P, i)) s += vale(P, b, GENTE[T_DE[P.tipo[i]]]); } return s * HOJA.sueldo; }
-const T_DE = Object.fromEntries(GENTE.map((k, n) => [T[k], n]));
+const T_DE = Object.fromEntries([...GENTE.map((k, n) => [T[k], n]), [T.aer, GENTE.indexOf('at')]]);   // el Antitanque que se volvió Antiaéreo sigue cobrando lo mismo
 /** Para cuántos segundos alcanza la caja, contando lo que entra: Infinity, no se termina. */
 export function alcanza(P, b) { const S = P.eco[b], s = sueldos(P, b) - S.entra.h; return s > 0 ? (60 * S.r.h) / s : Infinity; }
 /** ¿Ahí se puede tirar gente? A mano del auto o de un Centro propio. */

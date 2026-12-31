@@ -48,7 +48,7 @@ const ALIAS = {
 };
 const UI_DB = { boton: -20, grupo: -15, error: -15, orden: -15, llega: -17, galon: -13, atacan: -8, perdida: -9, victoria: -6, derrota: -6, radio: -11, plata: -14, cupo: -14, edificio: -16, levantado: -15, lista: -18, mejora: -13, etapa: -7, base: -8, obreros: -11, pueblo: -10, perdido: -9, campana: -11, dominio: -8 };
 /** Con qué radio habla cada tipo, y a qué velocidad: el obrero es un fusilero más finito; la bestia, un tanque más lento. */
-const RADIO = { fus: ['fus', 1], at: ['at', 1], exp: ['exp', 1], tan: ['tan', 1], art: ['tan', 1.1], nav: ['exp', 0.9], obr: ['fus', 1.18], bes: ['tan', 0.8], age: ['exp', 1.08], car: ['exp', 0.86], bar: ['tan', 0.92], arp: ['tan', 0.95] };
+const RADIO = { fus: ['fus', 1], at: ['at', 1], aer: ['at', 1.05], exp: ['exp', 1], tan: ['tan', 1], art: ['tan', 1.1], nav: ['exp', 0.9], obr: ['fus', 1.18], bes: ['tan', 0.8], age: ['exp', 1.08], car: ['exp', 0.86], bar: ['tan', 0.92], arp: ['tan', 0.95] };
 /** Con qué motor suena cada uno: 0, el del tanque; 4, el del explorador; 8, pasos. */
 const MOTOR = TIPOS.map((t) => (['tan', 'art', 'bes', 'bar', 'arp'].includes(t) ? 0 : ['exp', 'nav', 'age', 'car'].includes(t) ? 4 : 8));
 const dB = (v) => 10 ** (v / 20), lim = (v, a, b) => Math.min(b, Math.max(a, v)), az = (a, b) => a + (b - a) * Math.random();
@@ -124,7 +124,7 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
     if (e.q === 'tiro') {
       const tipo = P ? TIPOS[P.tipo[e.de]] : this._adivina(e), fac = P?.bandos?.[P.bando[e.de]]?.fac ?? this.facs[0], T = e.vuela > 0 ? e.vuela : Math.hypot(e.x1 - e.x0, e.z1 - e.z0) / (PROYECTIL[e.arma]?.v ?? 200);
       const ta = P && e.a >= 0 ? P.tipo[e.a] : -1, casa = ta >= 0 && F.edif[ta] === 1, chapa = ta >= 0 ? !F.inf[ta] : e.arma !== 'bala', golpe = casa ? 'pared' : chapa ? 'chapazo' : 'terrazo';
-      if (e.arma === 'bala' || e.arma === 'antiaereo') { const f = tipo === 'fus' ? 'fusil' : 'ametralla', b = chapa && !casa ? 'ping' : 'pica'; this._suena(f, `${f}_${fac}`, e.x0, e.z0); if (Math.random() < 0.4) this._suena(b, b, e.x1, e.z1, { en: T }); }
+      if (e.arma === 'bala' || e.arma === 'antiaereo') { if (tipo === 'aer') { this._suena('cohete', 'cohete', e.x0, e.z0, { tono: 1.15 }); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T, tono: 1.2, db: -4 }); return; } const f = tipo === 'fus' ? 'fusil' : 'ametralla', b = chapa && !casa ? 'ping' : 'pica'; this._suena(f, `${f}_${fac}`, e.x0, e.z0); if (Math.random() < 0.4) this._suena(b, b, e.x1, e.z1, { en: T }); }
       else if (e.arma === 'cohete') { this._suena('cohete', 'cohete', e.x0, e.z0); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T }); if (casa) this._suena('pared', 'pared', e.x1, e.z1, { en: T + 0.03, db: -5 }); }
       else if (e.arma === 'explosivo' || e.arma === 'demoledor') {                                       // artillería, Centro y bestia: salen más graves que un tanque y lo que llega revienta
         const bes = e.arma === 'demoledor'; this._suena('canon', `canon_${fac}`, e.x0, e.z0, { tono: bes ? 0.62 : 0.76, db: bes ? 2.5 : 0 }); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T, tono: 0.78, db: 1 }); this._suena(casa ? 'pared' : 'terrazo', casa ? 'pared' : 'terrazo', e.x1, e.z1, { en: T + 0.02, tono: 0.85 }); }
@@ -138,6 +138,7 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
     else if (e.q === 'cimientos') this._suena('cimiento', 'cimiento', e.x, e.z);
     else if (e.q === 'levantado') { if (e.bando === this.bando) this.aviso('levantado'); }
     else if (e.q === 'sale') { if (e.bando === this.bando) { if (e.tipo === 'bes') this.aviso('mejora'); else if (e.tipo === 'obr') this.aviso('lista', 9, -6); else this.aviso('lista'); } }   // obreros salen toda la partida: apenas se oyen
+    else if (e.q === 'muda') { if (e.bando === this.bando) this.aviso('mejora'); }
     else if (e.q === 'etapa' || e.q === 'mejora') { if (e.bando === this.bando) this.aviso(e.q); }
     else if (e.q === 'pueblo') { if (e.bando === this.bando) this.aviso('pueblo'); else if (e.antes === this.bando) this.aviso('perdido'); }
     else if (e.q === 'aviso') { if (e.bando === this.bando && !e.visto) this.aviso(e.corta ? 'llega' : e.clase); }
@@ -146,7 +147,7 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
   /** Un edificio que se viene abajo. El Centro se oye desde cualquier lado: con él se termina la batalla. */
   _cae(t, x, z) {
     if (t === 'centro') { const o = this._oido, d = Math.hypot(x - o.x, z - o.z), k = Math.min(1, 45 / (d + 1)); this._suena('centro', 'centro', o.x + (x - o.x) * k, o.z + (z - o.z) * k); return; }
-    const g = F.radio[TIPOS.indexOf(t)], def = t === 'nido' || t === 'canon'; this._suena('derrumbe', 'derrumbe', x, z, { db: g > 7 ? -1.5 : -3, tono: g > 7 ? 0.8 : g > 5 ? 0.92 : 1.1 }); if (g > 7 || def || t === 'arsenal') this._suena('explota', 'explota', x, z, { db: def ? -5 : -4, tono: def ? 1.05 : 0.86 });
+    const g = F.radio[TIPOS.indexOf(t)], def = t === 'nido' || t === 'canon' || t === 'anti'; if (t === 'barricada') return this._suena('pared', 'pared', x, z); this._suena('derrumbe', 'derrumbe', x, z, { db: g > 7 ? -1.5 : -3, tono: g > 7 ? 0.8 : g > 5 ? 0.92 : 1.1 }); if (g > 7 || def || t === 'arsenal') this._suena('explota', 'explota', x, z, { db: def ? -5 : -4, tono: def ? 1.05 : 0.86 });
   }
   /** Sin la partida a mano: quien tira balas dos veces en medio segundo es un explorador. */
   _adivina(e) { const t = this.ctx.currentTime, a = this._ultBala.get(e.de) ?? -9; this._ultBala.set(e.de, t); return e.arma === 'bala' && t - a < 0.5 ? 'exp' : 'fus'; }

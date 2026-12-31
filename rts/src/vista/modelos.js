@@ -123,7 +123,7 @@ export const RELOJ = { value: 0 };
  * Datos por instancia.
  *   infantería  iA: cuadro, otro cuadro, mezcla, torsión del torso
  *   vehículos   iA: cuadro de marcha, giro de la torreta, alza del cañón (rad), retroceso (m) · iC: torreta volada (corrimiento y tumbo)
- *   todos       iB: cabeceo adelante, de costado, quemado (0-1), golpe (0-1)
+ *   todos       iB: cabeceo adelante, de costado, quemado (0-1), golpe (0-1). En la infantería el primero es cuánto se echa atrás desde la cintura (el Antiaéreo, que apunta al cielo)
  *               el tercero, bajo cero, es el que se quedó sin luz (`apaga`, en unidades.js): de 0 a -1 se apaga y se le cae el cuerpo, en -1 duerme, y de -1 a -2 se levanta y parpadea hasta prenderse
  */
 const VERTICE = /* glsl */`
@@ -158,6 +158,7 @@ void animar(inout vec3 p, inout vec3 n) {
   hueso(int(aHueso.x), f0, f1, k, p0, n0, p, n, parte);
   if (aHueso.z > 0.) { vec3 p2, n2; float b; hueso(int(aHueso.y), f0, f1, k, p0, n0, p2, n2, b); float w = aHueso.z / 255.; p = mix(p, p2, w); n = normalize(mix(n, n2, w)); parte = mix(parte, b, w); }
 #ifdef INFANTERIA
+  if (iB.x > 0. && parte > 0.) { p.y -= .95; ejeX(p, iB.x * parte); ejeX(n, iB.x * parte); p.y += .95; }
   if (parte > 0.) { ejeY(p, iA.w * parte); ejeY(n, iA.w * parte); }
   if (caido > 0. && parte > 0.) {                            // se dobla por la cintura hacia adelante, y la cabeza cae sobre el pecho
     float c = -.7 * caido * smoothstep(1.5, 1.58, p0.y) * step(abs(p0.x), .22), a = -.6 * caido * parte; if (c < 0.) { p.y -= 1.52; ejeX(p, c); ejeX(n, c); p.y += 1.52; }

@@ -7,7 +7,7 @@
 import { REC, TIPOS, UNI, EDI, MEJORAS } from '../datos.js';
 import { COMUN, congela } from './comun.js';
 
-const PIE = ['fus', 'at'], RUEDA = ['exp', 'tan', 'art', 'bes'], TIERRA = [...PIE, ...RUEDA], TROPA = [...TIERRA, 'nav'], DEFENSA = ['nido', 'canon'], OBRA = Object.keys(EDI), SUBE = Object.keys(MEJORAS);
+const PIE = ['fus', 'at', 'aer'], RUEDA = ['exp', 'tan', 'art', 'bes'], TIERRA = [...PIE, ...RUEDA], TROPA = [...TIERRA, 'nav'], DEFENSA = ['nido', 'canon', 'anti'], OBRA = Object.keys(EDI), SUBE = Object.keys(MEJORAS);
 const BARCO = [];                            // los pone plan/AGUA.md: hoy no hay ninguno. Lo de tierra no sube al barco: por eso TROPA se escribe a mano y no sale de «todo lo que tiene arma»
 const por = (L, v) => Object.fromEntries(L.map((k) => [k, v]));
 

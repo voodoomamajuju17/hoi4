@@ -7,11 +7,12 @@ import { rehaceCampos, alTerminar, alCaer } from './obreros.js';
 import { alQuedarSin, poblacion } from './economia.js';
 import { enCirculo } from './propio/reglas.js';
 import { esIsla } from './agua/orilla.js';
+import { aLaValla, quita, despeja } from './cobijo.js';
 import * as Cuentas from './cuentas.js';
 
 const DESNIVEL = 3.6;                        // metros entre la punta más alta y la más baja de lo que ocupa: con más, queda colgado
 const PUEBLO = T.pueblo;
-export const seConstruye = (tipo) => Object.hasOwn(EDI, tipo) && T[tipo] !== undefined && EDI[tipo].et < 9;
+export const seConstruye = (tipo) => Object.hasOwn(EDI, tipo) && T[tipo] !== undefined && EDI[tipo].et < 9 && !F.linea[T[tipo]];
 
 /** El punto acomodado a la grilla: los de lado par caen en un cruce de líneas; los de lado impar, en el medio de una celda. */
 export function ajusta(P, tipo, x, z) {
@@ -25,6 +26,7 @@ export function celdas(P, tipo, x, z, borde = 0) {
 }
 /** Metros desde un punto hasta el borde de un edificio; 0 adentro. */
 export function alBorde(P, e, x, z) {
+  if (F.linea[P.tipo[e]]) return aLaValla(P, e, x, z);
   const h = F.radio[P.tipo[e]], a = Math.abs(x - P.x[e]) - h, b = Math.abs(z - P.z[e]) - h; return a > 0 ? (b > 0 ? Math.sqrt(a * a + b * b) : a) : b > 0 ? b : 0;
 }
 /** Qué edificio hay en un punto, o -1. */
@@ -73,7 +75,7 @@ export function funda(P, b, tipo, x, z, listo = true) {
   const t = T[tipo]; ({ x, z } = ajusta(P, tipo, x, z)); const C = celdas(P, tipo, x, z); if (!C) return -1; const i = P._nueva(b, t, x, z, 0); if (i < 0) return -1;
   P.fuera[i] = 1; P.celdas[i] = C; P.cola[i] = []; P.obra[i] = listo ? 1 : 0; P.hp[i] = P.hpMax[i] * (listo ? 1 : 0.1); P.alLado[i] = -1; P.toma[i] = 0; P.tomaDe[i] = 2; P.gente[i] = 0; P.golpeT[i] = -99; P.reune[i] = null; P.edis[b].push(i); P.torre[i] = P.ptorre[i] = P.x[i] < 0 ? Math.PI / 2 : -Math.PI / 2;
   if (EDI[tipo].def && t !== PUEBLO && b < 2) P.alLado[i] = cuentaDe(P, b, x, z) ?? -1;
-  for (const k of C) P.ocupa[k] = i; if (!F.pisa[t]) { P.nav.cambia(C, true); corre(P, i); } rehaceCampos(P);
+  if (P.vallas[0].length || P.vallas[1].length) despeja(P, x, z, F.radio[t]); for (const k of C) P.ocupa[k] = i; if (!F.pisa[t]) { P.nav.cambia(C, true); corre(P, i); } rehaceCampos(P);
   if (!listo) P.avisa({ q: 'cimientos', id: i, tipo, bando: b, x, z }); else termina(P, i, true); return i;
 }
 /** La gente propia que quedó adentro de los cimientos sale caminando, y a la que iba para ahí se le corre el lugar. */
@@ -95,7 +97,7 @@ export function afuera(P, e, x, z, c, r) {
 }
 /** Sin gente terminada no hay edificio: acá empieza a servir. */
 export function termina(P, e, callado = false) {
-  const t = P.tipo[e], b = P.bando[e], tipo = TIPOS[t]; P.obra[e] = 1; if (t === PUEBLO) return; if (!callado) { P.hechasEdi(b, tipo); P.avisa({ q: 'levantado', id: e, tipo, bando: b, x: P.x[e], z: P.z[e] }); }
+  const t = P.tipo[e], b = P.bando[e], tipo = TIPOS[t]; P.obra[e] = 1; if (t === PUEBLO) return; if (F.linea[t]) { P.avisa({ q: 'levantado', id: e, tipo, bando: b, x: P.x[e], z: P.z[e] }); alTerminar(P, e); return; } if (!callado) { P.hechasEdi(b, tipo); P.avisa({ q: 'levantado', id: e, tipo, bando: b, x: P.x[e], z: P.z[e] }); }
   const D = F.campo[t] ? P.ley[b].campo[tipo] : null; if (D) ponCampo(P, { x: P.x[e], z: P.z[e], k: D.k, q: D.siembra, max: D.siembra, seca: 0, gasta: [1, 1], lug: D.lug, r: F.radio[t], clase: D.clase ?? 'trigal', sitio: tipo, rinde: D.rinde, g: 0, de: b, baja: [-1, -1], huerta: e, mal: [0, 0], quien: [], lugar: [null, null], dicho: 0 });
   if (F.campo[t] || F.baja[t]) rehaceCampos(P); if (F.casa[t] && !P.reune[e]) P.reune[e] = trigalDe(P, e); alTerminar(P, e); poblacion(P);
 }
@@ -111,6 +113,7 @@ function trigalDe(P, e) {
 }
 /** Se vino abajo (o lo desarmaron). Devuelve las celdas, larga a la gente y se lleva lo que tenía en la cola. */
 export function cae(P, e) {
+  if (F.linea[P.tipo[e]]) { quita(P, e); alCaer(P, e); return; }
   const t = P.tipo[e], b = P.bando[e], L = P.edis[b]; L.splice(L.indexOf(e), 1); for (const k of P.celdas[e]) if (P.ocupa[k] === e) P.ocupa[k] = -1; if (!F.pisa[t]) P.nav.cambia(P.celdas[e], false); P.celdas[e] = null;
   alQuedarSin(P, e); for (const c of P.campos) if (c.huerta === e) { c.q = 0; c.huerta = -1; } alCaer(P, e); rehaceCampos(P); poblacion(P);
 }

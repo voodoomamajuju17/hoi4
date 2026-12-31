@@ -6,6 +6,7 @@ import { F } from './datos.js';
 import { LEJOS } from './nav.js';
 import { alBorde } from './edificios.js';
 import { otraTierra } from './agua/orilla.js';
+import { alcanza, espera, arrimado } from './cobijo.js';
 import * as Cuentas from './cuentas.js';
 
 const DT = 1 / 20, PI = Math.PI, TAU = 2 * PI;
@@ -27,17 +28,20 @@ function meta(P, i, modo, x, z, alto, v) {
 const quieta = (P, i) => { P.marcha[i] = QUIETA; P.gv[i] = 0; };
 
 export function decide(P, i) {
-  const t = P.tipo[i], q = P.ord[i], e = P.blanco[i], V = F.v[t] * P.freno[i];
+  const t = P.tipo[i], q = P.ord[i], e = P.blanco[i], V = F.v[t] * P.freno[i] * P.traba[i];
   if (P.espera[i] > 0) { P.espera[i] -= DT; if (P.espera[i] > 0 && P.marcha[i] === QUIETA) return; }
   if (q === MOVER || (q === AVANZAR && e < 0)) return viaja(P, i, q, V);
   if (q === ATACAR && e < 0) return P.termina(i);
   if (e >= 0) {
     // ya la tiene a tiro: se planta. El que venía siguiendo se mete un poco más adentro, para no quedar justo en el borde
-    const d = P.dBlanco[i], R = Math.min(F.ran[t], P.visto[e]), cerca = P.marcha[i] === SIGUE ? R - 2 : R;
+    const d = P.dBlanco[i], R = Math.min(d > F.ran[t] ? F.ran[t] : alcanza(P, i, e, F.ran[t]), P.visto[e]), cerca = P.marcha[i] === SIGUE ? R - 2 : R;
+    const va = q === NADA && F.inf[t] && !F.edif[P.tipo[e]] && P.abx[i] === P.abx[i];   // va a un puesto cubierto: no se queda a mitad de camino
+    if (va && P.marcha[i] === SIGUE && d <= R && Cuentas.cuad(P.x[i] - P.abx[i]) + Cuentas.cuad(P.z[i] - P.abz[i]) > 1) return meta(P, i, SIGUE, P.abx[i], P.abz[i], 0.3, V);
     if (d <= cerca) { if (d < F.min[t] * 0.9 && q !== PARAR) return meta(P, i, SIGUE, 2 * P.x[i] - P.x[e], 2 * P.z[i] - P.z[e], 0, V); return P.cede[i] > 0 && F.clase[t] === 0 ? corre(P, i, V) : quieta(P, i); }
     const o = P.mapa.agua ? otraTierra(P, i, e) : null;                      // está del otro lado del agua
     if (o) { const no = alPie(P, i, o, R, V); if (no === undefined) return; if (no && q === AVANZAR) return viaja(P, i, q, V); }
     else if (q === ATACAR || q === AVANZAR) return persigue(P, i, e, R, V);
+    if (q === NADA && F.inf[t] && !o && !F.edif[P.tipo[e]]) { if (espera(P, i, e)) return quieta(P, i); if (arrimado(P, i, e, R)) return meta(P, i, SIGUE, P.abx[i], P.abz[i], 0.3, V); }
     const largo = P.alerta[i] > 0 && q !== GUARDIA ? AYUDA : CORREA[q], a = P.x[e] - P.hx[i], b = P.z[e] - P.hz[i];
     if (!o && q !== PARAR && a * a + b * b < Cuentas.cuad(R + largo + (F.edif[P.tipo[e]] ? F.radio[P.tipo[e]] : 0))) return persigue(P, i, e, R, V);
   }

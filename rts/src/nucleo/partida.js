@@ -19,6 +19,7 @@ import { COMUN } from './propio/comun.js';
 import { leyDe } from './propio/index.js';
 import { manda, rehace, ponMal, recorre, enTregua, RESTOS } from './propio/reglas.js';
 import { otraTierra } from './agua/orilla.js';
+import { cobijo, clava, cruzan, resguarda } from './cobijo.js';
 import * as Cuentas from './cuentas.js';
 
 export { TIPOS };
@@ -53,6 +54,8 @@ export class Partida {
     const v = (...L) => L.forEach((k) => (this[k] = new Array(MAX).fill(null))); v('celdas', 'reune', 'flujo', 'pago'); this.cola = new Array(MAX).fill(VACIA);
     // de las leyes (CONTRATO.md, parte 2.3): `marca`, `vence` (hora) y `lazo` son de cada una; `freno`, `mudo`, `visto` y `parado`, los efectos, se rehacen cada cuatro pasos (propio/reglas.js), y sin leyes quedan siempre en su neutro. `suben`: cuántos lleva subidos
     f('freno', 'vence', 'visto'); u('marca', 'mudo', 'parado', 'mudoA', 'paradoA', 'suben'); h('lazo'); this.freno.fill(1); this.visto.fill(Infinity); this.propio = [{}, {}]; this.restos = []; this.mal = [[], []]; this.suelo = null; this.noEn = 0; this.noDatos = null; this.luego = ''; this.perdio = [0, 0]; this.seVan = []; this.bajan = []; this._vuela = false;
+    // las barricadas de cada bando, que no están en `edis` (cobijo.js); `muda`: segundos que le faltan al Antitanque que se está volviendo Antiaéreo; `traba`: lo que frena una barricada ajena; `frenan`: si hay alguno frenado
+    f('muda', 'traba', 'abx', 'abz'); this.abx.fill(NaN); this.traba.fill(1); this.vallas = [[], [], []]; this.frenan = 0; cobijo(mapa);
     this.edis = [[], [], []]; this.tropa = [0, 0]; this.pueblos = []; this.eco = [cuentaNueva(), cuentaNueva()]; this.no = ''; this.ocupa = new Int16Array(mapa.n * mapa.n).fill(-1); this.arrancada = false; this._cayo = false;
     this.campos = (mapa.campos ?? []).map((c) => ({ ...c, max: c.q, rinde: 1, seca: 0, gasta: [1, 1], g: 0, baja: [-1, -1], huerta: -1, mal: [0, 0], quien: new Array(c.lug).fill(-1), lugar: [null, null], dicho: 0 }));
     u('marcha', 'sucio', 'nuevo', 'directo', 'atasco', 'enFila', 'filaT', 'sinRecord'); this.lado = new Int8Array(MAX); this.flanco = new Int8Array(MAX); this.tb = new Int8Array(MAX); this.gen = new Uint16Array(MAX); this.genBlanco = new Uint16Array(MAX);
@@ -64,7 +67,7 @@ export class Partida {
 
   /* ---------------------------------------------------------------- unidades */
   crea(bando, tipo, x, z, giro = 0) {
-    const t = T[tipo] ?? -1; if (t < 0) return -1; if (F.edif[t]) return funda(this, bando, tipo, x, z, true); const c = F.clase[t], p = this._hueco(c, F.radio[t] + F.eje[t], x, z); if (!p) return -1;
+    const t = T[tipo] ?? -1; if (t < 0) return -1; if (F.linea[t]) return clava(this, bando, { x, z, giro }); if (F.edif[t]) return funda(this, bando, tipo, x, z, true); const c = F.clase[t], p = this._hueco(c, F.radio[t] + F.eje[t], x, z); if (!p) return -1;
     const i = this._nueva(bando, t, p.x, p.z, giro); if (i < 0) return -1; this.vino[bando]++; this._listas(); this.rej.arma(this); return i;
   }
   /** Un número libre, con todo en cero. */
@@ -73,7 +76,7 @@ export class Partida {
     this.gen[i]++; this.vivo[i] = 1; this.bando[i] = bando; this.tipo[i] = t; this.hp[i] = this.hpMax[i] = F.hp[t] * (this.ley[bando]?.ventaja?.vida[t] ?? 1); this.x[i] = this.px[i] = this.hx[i] = this.qx[i] = x; this.z[i] = this.pz[i] = this.hz[i] = this.qz[i] = z;
     this.giro[i] = this.pgiro[i] = this.torre[i] = this.ptorre[i] = giro; this.sen[i] = Cuentas.sin(giro); this.cos[i] = Cuentas.cos(giro); this.rumbo[i] = 9; this.blanco[i] = -1; this.tb[i] = i % 8; this.cd[i] = this.azar.num() * F.cd[t];
     for (const k of ['estado', 'galon', 'ord', 'vel', 'v', 'mx', 'mz', 'marcha', 'atasco', 'lado', 'cede', 'fant', 'espera', 'alerta', 'libreDe', 'asig', 'vuelo', 'merito', 'abre', 'miope', 'carga', 'susto', 'fuera', 'oficio', 'fase', 'cargaDe', 'firme', 'zafa']) this[k][i] = 0;
-    this.marca[i] = this.vence[i] = this.mudo[i] = this.parado[i] = this.mudoA[i] = this.paradoA[i] = this.suben[i] = 0; this.freno[i] = 1; this.visto[i] = Infinity; this.lazo[i] = -1; if (this.conLey) this.gente[i] = 0;   // el número puede haber sido de un edificio que cayó con gente adentro
+    this.marca[i] = this.vence[i] = this.mudo[i] = this.parado[i] = this.mudoA[i] = this.paradoA[i] = this.suben[i] = this.muda[i] = 0; this.abx[i] = NaN; this.freno[i] = this.traba[i] = 1; this.visto[i] = Infinity; this.lazo[i] = -1; if (this.conLey) this.gente[i] = 0;   // el número puede haber sido de un edificio que cayó con gente adentro
     this.manda[i] = null; this.pendientes[i].length = 0; this.campoDe_[i] = this.tarea[i] = -1; this.golpeT[i] = this.tiroT[i] = -99; this.obra[i] = 1; this.cola[i] = VACIA; this.reune[i] = this.celdas[i] = this.pago[i] = null; return i;
   }
   /** Varias de una vez, o ninguna: primero se busca el lugar de cada una, contando los que ya se eligieron, y que haya números; recién después nacen, en orden. Devuelve los ids, o `null`. */
@@ -116,7 +119,11 @@ export class Partida {
   durObra(e) { const k = TIPOS[this.tipo[e]]; return (this.conLey ? this.ley[this.bando[e]]?.cosa(this, this.bando[e], k, { e })?.t : 0) || EDI[k].t; }
   /** Un tanque pasó por encima de un soldado enemigo. */
   aplasta(i, j) { if (enTregua(this)) return false; this.mata(j, i); return true; }                  // `false`: en la tregua no se pisa a nadie, se lo empuja
-  ponBlanco(i, e) { this.blanco[i] = e; if (e >= 0) this.genBlanco[i] = this.gen[e]; }
+  /** El Antitanque termina de volverse Antiaéreo: es el mismo, con el mismo número, así que sigue en su grupo y elegido. Queda con la misma parte de vida y el mismo galón. */
+  _muda(i) {
+    const t = T.aer, k = this.hp[i] / this.hpMax[i]; this.muda[i] = 0; this.merito[i] *= F.precio[t] / F.precio[this.tipo[i]]; this.tipo[i] = t; this.hpMax[i] = F.hp[t] * (this.ley[this.bando[i]]?.ventaja?.vida[t] ?? 1); this.hp[i] = this.hpMax[i] * k; this.cd[i] = 0.5; if (this.ord[i] !== ATACAR) this.blanco[i] = -1; this.tb[i] = 1; this.avisa({ q: 'muda', id: i, bando: this.bando[i] });
+  }
+  ponBlanco(i, e) { if (this.blanco[i] !== e) this.abx[i] = NaN; this.blanco[i] = e; if (e >= 0) this.genBlanco[i] = this.gen[e]; }
 
   /* ---------------------------------------------------------------- avisos */
   avisa(e) { if (this.eventos.length > 6000) this.eventos.splice(0, 3000); this.eventos.push(e); }
@@ -151,7 +158,7 @@ export class Partida {
       const va = this.ord[j] === MOVER || this.ord[j] === AVANZAR, px = va ? this.lx[j] : this.hx[j], pz = va ? this.lz[j] : this.hz[j]; if (Cuentas.cuad(px - x) + Cuentas.cuad(pz - z) > 110 * 110) continue;   // donde está parado, o donde se va a parar
       const t = this.tipo[j], e = F.eje[t]; for (const s of e ? [e, -e] : [0]) parados.push({ x: px + (va ? dx : this.sen[j]) * s, z: pz + (va ? dz : this.cos[j]) * s, r: F.radio[t] });
     }
-    const L = formar(this.nav, this, quien, metas, dx, dz, parados, como.filas); o.radio = L.radio; o.rumbo = gira ? como.rumbo : quien.length > 1 ? Cuentas.atan2(dx, dz) : 9; quien.forEach((i, k) => this._entrega(i, o, L.x[k], L.z[k], cola)); return true;
+    const L = formar(this.nav, this, quien, metas, dx, dz, parados, como.filas, (a, c) => resguarda(this, bando, a, c)); o.radio = L.radio; o.rumbo = gira ? como.rumbo : quien.length > 1 ? Cuentas.atan2(dx, dz) : 9; quien.forEach((i, k) => this._entrega(i, o, L.x[k], L.z[k], cola)); return true;
   }
   _grupo(tipo, n) { const o = { id: ++this.serie, tipo, x: 0, z: 0, blanco: -1, gen: 0, campo: [null, null], nuevos: [null, null], n, quedan: 0, llegaron: 0, avisado: false, radio: 0, rumbo: 9, vmin: 99, media: -1, suma: 0, cuenta: 0, tCampo: this.t }; this.grupos.push(o); return o; }
   /** Celda de destino y campo por clase. Si el punto pedido es imposible, va al alcanzable más cercano. */
@@ -223,8 +230,8 @@ export class Partida {
     const n = this.tope; this.n++; this.t = this.n * DT;
     for (let i = 0; i < n; i++) { if (this.giro[i] > PI) this.giro[i] -= TAU; else if (this.giro[i] < -PI) this.giro[i] += TAU; if (this.torre[i] > PI) this.torre[i] -= TAU; else if (this.torre[i] < -PI) this.torre[i] += TAU; }
     this.px.set(this.x); this.pz.set(this.z); this.pgiro.set(this.giro); this.ptorre.set(this.torre);
-    for (const c of this.ias) c.paso(); this.nav.avanza(CUPO); if (this.n % 4 === 0) { if (this.conLey && this.arrancada) rehace(this); this._grupos(); }
-    pasaColas(this); this.cupoAtajo = 6; apunta(this);
+    for (const c of this.ias) c.paso(); this.nav.avanza(CUPO); if (this.n % 4 === 0) { if (this.conLey && this.arrancada) rehace(this); this._grupos(); cruzan(this); }
+    pasaColas(this); this.cupoAtajo = 6; for (let i = 0; i < n; i++) if (this.muda[i] > 0 && this.vivo[i] && (this.muda[i] -= DT) <= 1e-4) this._muda(i); apunta(this);
     for (let i = 0, n = this.tope; i < n; i++) {
       if (!this.vivo[i]) continue; const obr = this.tipo[i] === OBR, suelta = this.freno[i] > 0; if (obr && suelta && this.oficio[i] !== SUBIDO && (this.n + i) % 20 === 0) revisaObrero(this, i); if (this.fuera[i]) { if (this.oficio[i] === ADENTRO) adentro(this, i); continue; }
       if (this.zafa[i]) zafa(this, i); else if (!suelta) { this.marcha[i] = QUIETA; this.gv[i] = 0; } else if (obr && (this.oficio[i] || this.susto[i] > this.t)) { trabaja(this, i); if (this.fuera[i]) continue; } else decide(this, i); const m = this.marcha[i];
@@ -369,6 +376,7 @@ export class Partida {
     for (const k of ['vivo', 'ord', 'marcha', 'blanco', 'galon', 'bando', 'oficio', 'fase', 'campoDe_', 'tarea', 'gente', 'tomaDe']) { const V = this[k]; for (let i = 0; i < this.tope; i++) mete(V[i] + 7); }
     for (const S of this.eco) { for (const k of ['c', 'h', 'l']) { pone(S.r[k]); pone(S.juntado[k]); } for (const v of [S.et, S.mej.herr, S.mej.armas, S.mej.serie, S.pob, S.cupo, S.siembras, S.dom, S.roto, S.flojo, S.campana ? 1 : 0]) mete(v); }
     for (const c of this.campos) { pone(c.q); mete(c.g); mete(c.seca); } for (let i = 0; i < this.tope; i++) if (this.vivo[i]) { mete(this.pendientes[i].length); const r = this.reune[i]; if (r) { pone(r.x); pone(r.z); mete(r.campo + 1); } } for (const L of this.edis) for (const e of L) for (const q of this.cola[e]) { pone(q.t); mete(q.k.length * 31 + q.k.charCodeAt(0)); mete(q.va ? 1 : 0); }
+    for (const L of this.vallas) for (const v of L) { mete(v + 11); pone(this.giro[v]); } for (let i = 0; i < this.tope; i++) if (this.vivo[i] && (this.muda[i] > 0 || this.tipo[i] === T.aer)) { mete(i + 13); pone(this.muda[i]); }
     if (this.conLey) {   // lo nuevo va atrás y sólo con leyes: la huella de una partida común es la de siempre
       for (const k of ['tipo', 'marca', 'lazo', 'mudo', 'parado', 'mudoA', 'paradoA', 'suben']) { const V = this[k]; for (let i = 0; i < this.tope; i++) mete(V[i] + 7); }
       for (const k of ['vence', 'freno', 'visto']) { const V = new Int32Array(this[k].buffer, 0, this.tope); for (let i = 0; i < this.tope; i++) if (this.vivo[i]) mete(V[i]); } for (let k = 0; k < this.nProy; k++) { pone(this.pOx[k]); pone(this.pOz[k]); }

@@ -85,7 +85,7 @@ export default class Comuna extends Vista {
     }
     // la tropa que está pegando de más
     if (rojo) for (let a = 0; a < P.cuantas[this.b]; a++) {
-      const i = P.lista[this.b][a], U = this.unidades; if (P.tipo[i] === T.obr || P.fuera[i] || !U?.esta[i] || this.senala.has(i)) continue; const veh = P.tipo[i] !== T.fus && P.tipo[i] !== T.at; if (!this._toca(`u${i}`, (veh ? 3.2 : 1.7) * q, dt)) continue;
+      const i = P.lista[this.b][a], U = this.unidades; if (P.tipo[i] === T.obr || P.fuera[i] || !U?.esta[i] || this.senala.has(i)) continue; const veh = !F.inf[P.tipo[i]]; if (!this._toca(`u${i}`, (veh ? 3.2 : 1.7) * q, dt)) continue;
       const g = U.g[i], l = veh ? 1.7 : 0.25, y = (U.y?.[i] ?? 0) + U.alto(i) * (veh ? 0.8 : 0.85), x = U.x[i] - sin(g) * l, z = U.z[i] - Math.cos(g) * l; if (fx.enCuadro(x, y, z, 0.05)) H.pon(t, x, y, z, az(-0.4, 0.4), az(1.6, 2.6), az(-0.4, 0.4), az(0.8, 1.3), veh ? 0.4 : 0.18, veh ? az(1.5, 2.1) : az(0.75, 1.05), 1.6, 1.6, C.humo + (R() * C.humos | 0), 0, VAPOR, 0.55);
     }
     if (this.debe.size > 400) this.debe.clear();

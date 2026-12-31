@@ -1,7 +1,7 @@
 /** node pruebas/clic.cjs [carpeta armada] [distancias...] [--cruce=NRE-ZAL] — el clic justo sobre lo dibujado, ¿lo agarra? Cada unidad y cada edificio, propio y enemigo, con la cámara a varias distancias. Necesita dist/ y Playwright (NODE_PATH=$(npm root -g)). Sin distancias prueba a 45, 85 y 140 m, y sin placa de video tarda unos minutos: conviene correr una por vez, a la par. */
 const { chromium } = require('playwright'), http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const CRUCE = process.argv.find((a) => a.startsWith('--cruce='))?.slice(8).split('-'), LEJOS = process.argv.slice(2).map(Number).filter((n) => n > 0), DIST = path.resolve(process.argv.slice(2).find((a) => !(+a > 0) && !a.startsWith('--')) ?? path.join(__dirname, '../dist')), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-const UNI = ['fus', 'at', 'exp', 'tan', 'art', 'nav', 'obr', 'bes'];
+const UNI = ['fus', 'at', 'exp', 'tan', 'art', 'nav', 'obr', 'bes', 'aer'];
 (async () => {
   const s = http.createServer((q, r) => { const u = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = path.join(DIST, path.normalize(u === '/' ? '/index.html' : u)); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': MIME[path.extname(f)] ?? 'application/octet-stream' }); r.end(b); }); }); await new Promise((ok) => s.listen(0, '127.0.0.1', ok));
   const nav = await chromium.launch(); let mal = 0; const vale = (si, q) => { console.log(`${si ? '  bien ' : '  MAL  '} ${q}`); if (!si) mal++; };

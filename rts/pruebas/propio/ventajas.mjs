@@ -4,7 +4,7 @@
  */
 import { vale, resumen, estepa } from '../base.mjs'; import { patio } from '../patio.mjs'; import { Partida } from '../../src/nucleo/partida.js'; import '../../src/nucleo/estratega.js'; import { F, T, TIPOS, UNI, EDI, MEJORAS, PUEBLO, TRUEQUE, GALON } from '../../src/nucleo/datos.js';
 import { empuje } from '../../src/nucleo/combate.js'; import { LEYES } from '../../src/nucleo/propio/index.js'; import { COMUN } from '../../src/nucleo/propio/comun.js'; import { TABLA, SOLAS, ley } from '../../src/nucleo/propio/ventajas.js';
-const M = patio(), RICO = { c: 9000, h: 9000, l: 9000 }, SIGLAS = Object.keys(TABLA), PIE = ['fus', 'at'], RUEDA = ['exp', 'tan', 'art', 'bes'], TROPA = [...PIE, ...RUEDA, 'nav'], TODO = [...Object.keys(UNI), ...Object.keys(EDI), ...Object.keys(MEJORAS), 'etapa'];
+const M = patio(), RICO = { c: 9000, h: 9000, l: 9000 }, SIGLAS = Object.keys(TABLA), PIE = ['fus', 'at', 'aer'], RUEDA = ['exp', 'tan', 'art', 'bes'], TROPA = [...PIE, ...RUEDA, 'nav'], TODO = [...Object.keys(UNI), ...Object.keys(EDI), ...Object.keys(MEJORAS), 'etapa'];
 for (const k of SIGLAS) LEYES[`${k}S`] = SOLAS[k]; LEYES.VACIA = ley('VACIA', {});
 /** Una partida con esa de la izquierda y la común de la derecha, ya sin tregua. `de`: la sigla; sin nada, la común de los dos lados. */
 function arma(de, { obreros = 0, caja = RICO, et = 1 } = {}) { const P = new Partida({ mapa: M, semilla: 3, bandos: [{ fac: de ? `${de}S` : 'XXX' }, { fac: 'XXX' }], modo: 'base', propio: 1 }).arranca({ caja, obreros }); P.n = 3020; P.t = 151; P.eco[0].et = P.eco[1].et = et; return P; }

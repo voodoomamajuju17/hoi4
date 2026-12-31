@@ -55,4 +55,6 @@ export function abreEn(P, b, et) {
   for (const k in MEJORAS) if (L.cosa(P, b, k)) MEJORAS[k].et.forEach((e, i) => { if (e === et) v.push((cosaDe(fac, k)?.n ?? MEJORAS[k].n) + (MEJORAS[k].et.length > 1 ? ' ' + (i + 1) : '')); }); return v;
 }
 /** La letra de un botón: la que diga la facción o, si no dice, la de siempre. */
-export const teclaEn = (P, b, k) => suyo(P, b).cosas?.[k]?.tecla ?? teclaDe(k);
+export const teclaEn = (P, b, k) => { const C = suyo(P, b).cosas ?? NADA, t = teclaDe(k); return C[k]?.tecla ?? (P.conLey && CON_MAYUS[k] && (t === 'Y' || verbos(P, b).some((V) => V.tecla === t) || Object.values(C).some((c) => c.tecla === t)) ? CON_MAYUS[k] : t); };
+/** Las de lo nuevo, si con facciones esa letra ya es de un verbo, de otro edificio o de hacer un grupo. */
+const CON_MAYUS = { barricada: 'Mayús+N', anti: 'Mayús+K', aer: 'Mayús+Y' };

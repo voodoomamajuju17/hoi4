@@ -2,7 +2,7 @@
  * Por qué no se puede, dicho con palabras. El núcleo contesta con una clave corta (`P.puede`, `P.cabe`, `P.no`); acá se vuelve una frase que dice qué hacer.
  * Sin DOM: se prueba en node.
  */
-import { CRECE, DEFENSAS, DOMINIO, TRUEQUE, JUNTA, REFUGIO, OBRA, F } from '../nucleo/datos.js';
+import { CRECE, DEFENSAS, DOMINIO, TRUEQUE, JUNTA, REFUGIO, OBRA, BARRICADA, F } from '../nucleo/datos.js';
 import { alBorde } from '../nucleo/edificios.js';
 import { provecho, calma, arregla } from '../nucleo/obreros.js';
 import { TREGUA } from '../nucleo/propio/reglas.js';
@@ -12,7 +12,7 @@ import { FLOJO, voltean, FICHA, fichaDe, cosaDe, RECURSO, deQue, num, lista, mms
 
 const RES = ['c', 'h', 'l'];
 /** Las respuestas que hablan del lugar y no de la orden: un botón apagado no las mira, el fantasma sí. */
-const LUGAR = new Set(['lejos', 'terreno', 'agua', 'isla', 'ocupado', 'campo', 'tapa', 'tope', 'sincampo', 'aparte', 'sindescarga']);
+const LUGAR = new Set(['lejos', 'terreno', 'agua', 'isla', 'ocupado', 'campo', 'tapa', 'tope', 'sincampo', 'aparte', 'sindescarga', 'sucasa']);
 
 /** Lo que falta para pagar `$`: [['l', 40], ...], de lo que más falta a lo que menos. */
 export const faltan = (r, $) => RES.map((k) => [k, Math.ceil(($[k] ?? 0) - r[k] - 1e-6)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
@@ -78,7 +78,9 @@ export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, e
     case 'aparte': return `Muy cerca de otro ${EDI.deposito.n} tuyo: dejá ${JUNTA.aparte} m entre los dos`;
     case 'terreno': return 'Ahí el suelo no da: buscá una parte más pareja';
     case 'agua': return 'Ahí hay agua: va en tierra firme';
-    case 'ocupado': return 'Está ocupado: dejá una calle libre alrededor';
+    case 'ocupado': return k === 'barricada' ? 'Ahí ya hay algo: correla un poco' : 'Está ocupado: dejá una calle libre alrededor';
+    case 'vallas': return `Ya tenés ${BARRICADA.tope} tramos: más no van`;
+    case 'sucasa': return `Muy cerca de su base: van a más de ${BARRICADA.lejos} m`;
     case 'campo': return 'Taparía un campo: ponelo al lado';
     case 'tapa': return 'Dejaría a alguien sin salida: correlo un poco';
     case 'tope': return `Acá ya no van más defensas: son ${DEFENSAS.casa} en la base y ${DEFENSAS.pueblo} al lado de cada pueblo tuyo`;
@@ -97,7 +99,7 @@ export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, e
  * Primero lo que no depende de esperar (ya está, falta la etapa), después la plata, al final el lugar: es el orden en que conviene resolverlo.
  */
 export function traba(P, b, o) {
-  const eco = P.eco[b], k = o.q === 'construir' ? o.tipo : o.k; let no = P.puede(b, o); const en_ = P.noEn, d_ = { en: en_, datos: P.noDatos, eco }, fac = P.conLey ? P.bandos[b].fac : undefined, et = P.conLey ? P.ley[b].cosa(P, b, k)?.et ?? 0 : etapaDe(k, eco); if (LUGAR.has(no) && o.x == null) no = ''; if (no && fac && suNo(fac, no, d_)) return { clave: no, corto: suNo(fac, no, d_, true) ?? suNo(fac, no, d_), largo: suNo(fac, no, d_), falta: {} };
+  const eco = P.eco[b], k = o.q === 'construir' ? o.tipo : o.q === 'barricada' ? 'barricada' : o.q === 'mejorar' ? 'aer' : o.k; let no = P.puede(b, o); const en_ = P.noEn, d_ = { en: en_, datos: P.noDatos, eco }, fac = P.conLey ? P.bandos[b].fac : undefined, et = P.conLey ? P.ley[b].cosa(P, b, k)?.et ?? 0 : etapaDe(k, eco); if (LUGAR.has(no) && o.x == null) no = ''; if (no && fac && suNo(fac, no, d_)) return { clave: no, corto: suNo(fac, no, d_, true) ?? suNo(fac, no, d_), largo: suNo(fac, no, d_), falta: {} };
   const v = no === 'maximo' ? [] : faltan(eco.r, P.cuesta(b, k, o.edif >= 0 ? { e: o.edif } : undefined)), falta = Object.fromEntries(v), arma = (clave, corto, largo = corto) => ({ clave, corto, largo, falta }), en = no === 'ya' && espera(P, b, k);
   if (no === 'maximo' || no === 'ya' || no === 'unico' || no === 'cola') return arma(no, no === 'ya' ? (en ? 'Pagado, en la cola' : 'Ya está en marcha') : no === 'unico' ? `Hay ${uno(k)}` : no === 'maximo' && k === 'centro' ? `Ya tenés ${letras(CENTROS.tope)}` : frasea(no, { k }), frasea(no, { k, espera: en }));
   if (et > eco.et || no === 'etapa') return arma('etapa', frasea('etapa', { k, eco, et }), frasea('etapa', { k, eco, et }) + `. Se pasa en el ${EDI.centro.n}.`);
@@ -250,6 +252,7 @@ export function noLePegan(P, ids, blanco) {
 /** Dicho antes de mandar: a una nave no le tira cualquiera. Los que no le pegan van igual hasta ahí, peleando con lo que se cruce. */
 export function noAlcanza(P, ids, blanco) {
   const q = noLePegan(P, ids, blanco); if (!q) return ''; const u = P.tipo[blanco], a = `Con ${lista(con(q.nada))} no le hacés nada a ${FICHA[u].f ? 'una' : 'un'} ${FICHA[u].n}`;
+  if (q.todos && P.modo === 'base' && q.nada.length === 1 && q.nada[0] === 'at' && F.contra[TIPOS.indexOf('aer')][u] > 0) return `${a}: volvelos ${POR.aer.pl}, uno por uno`;
   return q.todos ? `${a}. Le pegan los ${lista(con(Object.keys(UNI).filter((k) => UNI[k].et < 9 && k !== TIPOS[u] && F.contra[TIPOS.indexOf(k)][u] > 0)))}` : `${a}: le tiran sólo los demás`;
 }
 /** Le pegan, pero contra algo que no se mueve es gastar gente: todos los que van son de los que casi no le hacen nada. '' si va alguno que sirva. */

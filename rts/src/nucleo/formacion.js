@@ -2,12 +2,15 @@
  * Lugares al llegar: uno por unidad, repartidos alrededor del punto pedido. Vehículos adelante en filas, infantería alrededor y atrás.
  * Ningún lugar cae en algo cerrado, en otra zona, ni encima de un propio que ya está parado ahí.
  */
-import { F } from './datos.js';
+import { F, COBIJO } from './datos.js';
 import * as Cuentas from './cuentas.js';
 
 const SEP = { inf: 2.3, lado: 5.8, fila: 9.4, aire: 8.5 };
 /** Red de triángulos de lado 1, ordenada del centro hacia afuera: para buscarle lugar al que no entró en la fila. */
 const RED = (() => { const L = []; for (let j = -34; j <= 34; j++) for (let i = -34; i <= 34; i++) { const v = i + (j & 1) / 2, u = j * 0.866; L.push({ u, v, d: Math.sqrt(u * u + v * v) }); } return L.sort((a, b) => a.d - b.d || a.u - b.u || a.v - b.v); })();
+
+/** Cuánto se le puede errar al lugar que cubre: el punto, y a tres metros para cada lado. Cuánto se le deja para que no quede con un pie afuera. Y a cuánto se ponen uno del otro: más juntos que en campo abierto, y más todavía si así entran todos. */
+const AL_LADO = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]], ADENTRO = [[0.5, 0.5], [0.5, -0.5], [-0.5, 0.5], [-0.5, -0.5]], JUNTOS = [1.75, 1.5, 1.25];
 
 /** Filas centradas, el doble de anchas que de hondas. `u` hacia adelante, `v` hacia el costado. `en`: en cuántas, si ya viene dicho. */
 function filas(n, lado, fila, aspecto, en = 0) {
@@ -18,9 +21,9 @@ function filas(n, lado, fila, aspecto, en = 0) {
 
 /**
  * nav, unidades P, ids, metas por clase [{x,z,zona}] (pie, vehículo, aire), rumbo (dx,dz) y los `parados` ajenos al grupo [{x,z,r}].
- * `enFilas`: en cuántas filas va la gente de a pie, cuando va sola. Devuelve { x, z, radio } con los lugares en el mismo orden que ids.
+ * `enFilas`: en cuántas filas va la gente de a pie, cuando va sola. `cubre(x, z)`: si ese lugar tapa al que se pare ahí; cuando el punto pedido cae en uno, o al lado, la gente de a pie se reparte primero por los que cubren. Devuelve { x, z, radio } con los lugares en el mismo orden que ids.
  */
-export function formar(nav, P, ids, metas, dx, dz, parados, enFilas) {
+export function formar(nav, P, ids, metas, dx, dz, parados, enFilas, cubre = null) {
   const n = ids.length, X = new Float32Array(n), Z = new Float32Array(n), porClase = [[], [], []]; let radio = 0;
   for (let q = 0; q < n; q++) porClase[F.clase[P.tipo[ids[q]]]].push(q);
   const [pie, veh, aire] = porClase, lx = dz, lz = -dx, tomados = parados.slice();   // l: hacia el costado
@@ -34,7 +37,15 @@ export function formar(nav, P, ids, metas, dx, dz, parados, enFilas) {
   };
   const ocupa = (c, p, r) => { for (const e of c === 1 ? [1.75, -1.75] : [0]) tomados.push({ x: p.x + dx * e, z: p.z + dz * e, r }); };
   const llena = (c, m, quienes, primero, r, sep, aparte) => {
-    const L = []; if (c < 2) nav.mide(c, nav.celdaDe(m.x, m.z), 45 + 9 * Math.sqrt(n)); for (const s of primero) { if (L.length === quienes.length) break; const p = punto(m, s); if (sirve(c, m, p, r, aparte)) { L.push(p); ocupa(c, p, r); } }
+    const L = []; if (c < 2) nav.mide(c, nav.celdaDe(m.x, m.z), 45 + 9 * Math.sqrt(n));
+    if (c === 0 && cubre && COBIJO.busca > 0 && AL_LADO.some(([a, b]) => cubre(m.x + a, m.z + b))) {
+      const antes = tomados.length; for (const j of JUNTOS) {
+        L.length = 0; tomados.length = antes;
+        for (const s of RED) { if (L.length === quienes.length || s.d * j > COBIJO.busca) break; const p = punto(m, { u: s.u * j, v: s.v * j }); if (ADENTRO.every(([a, b]) => cubre(p.x + a, p.z + b)) && sirve(c, m, p, r, j - 2 * r - 0.02)) { L.push(p); ocupa(c, p, r); } }
+        if (L.length === quienes.length) break;
+      }
+    }
+    for (const s of primero) { if (L.length === quienes.length) break; const p = punto(m, s); if (sirve(c, m, p, r, aparte)) { L.push(p); ocupa(c, p, r); } }
     for (const s of RED) { if (L.length === quienes.length) break; const p = punto(m, { u: s.u * sep, v: s.v * sep }); if (sirve(c, m, p, r, aparte)) { L.push(p); ocupa(c, p, r); } }
     while (L.length < quienes.length) L.push(punto(m, { u: 0, v: 0 }));   // no hay lugar para tantos: que se acomoden al llegar
     return L;
