@@ -1150,6 +1150,7 @@ export class WarSystem {
       const dop = q[0] < 0 ? 1 : clamp(343 / (343 + _v.copy(v.pos).sub(this.ctx.camera.position).normalize().dot(v.vel)), 0.8, 1.25);
       const vol = (q[0] < 0 ? 0.5 : 0.75 / (1 + d * 0.09)) * (av ? (q[0] < 0 ? 0.95 : 2.6 / (1 + d * 0.012)) : v.def.fly ? 1.1 : 1);
       const f = dop * (av ? (helice ? 66 + (v.gas ?? 0) * 40 : 150 + (v.gas ?? 0) * 90) * (0.3 + 0.7 * (v.rpm ?? 1)) : v.def.fly ? 74 + sp * 26 : v.pesado ? (v.kind === 'bestia' ? 26 : 34) + sp * 30 : 52 + sp * 78);
+      if (!Number.isFinite(f + vol)) continue;             // un número roto no puede cortar el cuadro
       e.o1.frequency.linearRampToValueAtTime(f, T); e.o2.frequency.linearRampToValueAtTime(f * FACCIONES[v.bando].armonico, T);
       e.lf.frequency.linearRampToValueAtTime(helice ? 900 + sp * 500 : 220 + sp * 700, T); e.og.gain.linearRampToValueAtTime(helice ? 0.34 : av ? 0.05 : v.def.fly ? 0.12 : 0.24, T);
       e.nf.frequency.linearRampToValueAtTime(av ? dop * (helice ? 520 : 760 + (v.gas ?? 0) * 900) : v.def.fly ? 420 + sp * 300 : 160 + sp * 260, T); e.nf.Q.value = 0.7; e.ng.gain.linearRampToValueAtTime(helice ? 0.4 : av ? 1.5 : v.def.fly ? 0.8 : 0.35, T);

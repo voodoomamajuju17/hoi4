@@ -177,7 +177,7 @@ P.y = damp(P.y, lerp(V.h[k - 1], V.h[k], t), 9, dt); yaw = lerp(p[2], q[2], t); 
         ritmo(TOQUE); P.x += R.dz * lat - Math.sin(rumbo) * this.speed * dt; P.z += -R.dx * lat - Math.cos(rumbo) * this.speed * dt; P.y = damp(P.y, alto + Math.max(0, d) * 0.19, 7, dt);
       }
       const giro = angDiff(yaw, this.yaw); this.yaw += giro * Math.min(1, 9 * dt); this.yawRate = damp(this.yawRate, giro * 9, 5, dt); this.roll = damp(this.roll, clamp(-this.yawRate * 0.95, -1.1, 1.1), 5, dt);
-      this.pitch = damp(this.pitch, A.paso === 'toca' && d < 16 ? 0.07 : clamp(Math.atan2(P.y - y0, this.speed * dt), -0.4, 0.4), 5, dt); this.forward(_a); this.vel.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).multiplyScalar(this.speed).setY((P.y - y0) / dt);
+      this.pitch = damp(this.pitch, A.paso === 'toca' && d < 16 ? 0.07 : clamp(Math.atan2(P.y - y0, this.speed * dt), -0.4, 0.4), 5, dt); this.forward(_a); this.vel.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).multiplyScalar(this.speed).setY((P.y - y0) / Math.max(dt, 1e-3));
     }
     this.quat.setFromEuler(_e.set(this.pitch, this.yaw, this.roll, 'YXZ')); this.alt = P.y - this._suelo(P.x, P.z); this.rpm = damp(this.rpm, 1, 2, dt); this._estela(dt, false); this._bomba();
     if (this.driver.isPlayer) this._miraSola(dt, c, clamp(this.pitch, -0.3, 0.2) - 0.05);
