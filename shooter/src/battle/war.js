@@ -298,7 +298,7 @@ export class WarSystem {
     let i = 0;
     for (const s of this.soldiers) {
       i++;
-      if (!s.isBot || s.asiento) continue;
+      if (!s.isBot || s.postura) continue;
       if (!s.alive && !this.over && !s.unico) {
         s.respawnT -= dt;
         if (s.respawnT <= 0 && !this._aguanta(s) && this.tickets[s.team] > 0) { s.caido = null; this._cauReemplazo(s); this._respawnBot(s); }

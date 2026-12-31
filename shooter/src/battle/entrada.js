@@ -39,7 +39,7 @@ export const ENTRADAS = {
     S.motor = { alive: true, driver: true, def: { speed: S.G.v * 1.3, fly: S.aire, avion: tipo === 'paracaidas' }, pos: S.pos, vel: S.vel, speed: 0, bando: me.team, kind: tipo, pesado: tipo !== 'nave' && tipo !== 'lancha', gas: 0.7, rpm: 1 };
     // los que viajan: primero el escuadrón, después los de la base
     const libres = this.soldiers.filter((s) => s.isBot && s.team === me.team && s.alive && !s.vehicle && !s.unico && !s.caudillo), L = [...libres.filter((s) => s.squad.members === this.squads.find((q) => q.team === me.team)?.members), ...libres].filter((s, i, l) => l.indexOf(s) === i);
-    S.M.asientos.forEach((A, i) => { const s = L[i]; if (s) { S.gente.push({ s, A, sale: null }); s.asiento = A[4] ?? null; s.target = null; s.vel.set(0, 0, 0); s.sprinting = s.crouched = false; } });
+    S.M.asientos.forEach((A, i) => { const s = L[i]; if (s) { S.gente.push({ s, A, sale: null }); s.postura = A[4] ?? null; s.target = null; s.vel.set(0, 0, 0); s.sprinting = s.crouched = false; } });
     // dónde pisa
     this._entCoche(S, 1e6); const c = Math.cos(S.yaw), n = Math.sin(S.yaw), [bx, bz] = S.M.bajada, p = al ? { x: sal.x, z: sal.z } : { x: S.pos.x + bx * c + bz * n, z: S.pos.z - bx * n + bz * c };
     if (this.world.nav.blocked(p.x, p.z)) this.world.nav.libreCerca(me.team, p.x, p.z, 10, p);
@@ -120,7 +120,7 @@ export const ENTRADAS = {
     S.gente.forEach((g, i) => {
       const { s, A } = g, m = s.view.mesh, yaw = S.yaw + A[3]; if (g.listo) return;
       if (S.tipo === 'paracaidas') { if (this._entSalta(S, g, i, dt)) return; }
-      else if (t > G.baja - 0.35 + i * 0.13 && !g.sale) { g.sale = { t, C: this._entCamino(S, [A[0], A[1], A[2]], g.fin) }; s.asiento = null; s.view.reset(); }
+      else if (t > G.baja - 0.35 + i * 0.13 && !g.sale) { g.sale = { t, C: this._entCamino(S, [A[0], A[1], A[2]], g.fin) }; s.postura = null; s.view.reset(); }
       if (g.sale) {                                          // del asiento a la puerta, de la puerta al piso y a su lugar
         const C = g.sale.C, x = s.pos.x, z = s.pos.z, u = clamp01(((t - g.sale.t) * 4.6) / C.L), y1 = this.world.floor(g.fin.x, g.fin.z); this._entAnda(C, u, s.pos);
         if (dt) s.vel.set((s.pos.x - x) / dt, 0, (s.pos.z - z) / dt).clampLength(0, 5.5); s.sprinting = false; if (s.vel.lengthSq() > 0.5) s.yaw += clamp(angDiff(Math.atan2(-s.vel.x, -s.vel.z), s.yaw), -9 * dt, 9 * dt); if (u >= 1) { g.listo = true; s.vel.set(0, 0, 0); s.pos.y = y1; }
@@ -147,12 +147,12 @@ export const ENTRADAS = {
   _entSalta(S, g, i, dt) {
     const t = S.t, t0 = S.G.baja - 2.75 + i * 0.45, s = g.s, W = this.world; if (t < t0) return false; const u = t - t0;
     if (u < 0.55 && !g.cae) { const k = u / 0.55; s.pos.set(g.A[0], g.A[1] - 0.25 * smooth(0.7, 1, k), lerp(g.A[2], 6.2, k)).applyQuaternion(S.quat).add(S.pos); s.yaw = S.yaw + Math.PI; s.vel.set(-Math.sin(s.yaw) * 5, 0, -Math.cos(s.yaw) * 5); s.sprinting = true; s.view.y = null; s.view.update(dt, s); return true; }
-    if (!g.cae) { g.cae = { v: new THREE.Vector3(S.vel.x || -Math.sin(S.yaw) * S.G.vel, 0, S.vel.z || -Math.cos(S.yaw) * S.G.vel).multiplyScalar(0.55), t }; s.sprinting = false; s.asiento = [0.96, 0.2, 0.12]; this.sound('goma', s.pos); }
+    if (!g.cae) { g.cae = { v: new THREE.Vector3(S.vel.x || -Math.sin(S.yaw) * S.G.vel, 0, S.vel.z || -Math.cos(S.yaw) * S.G.vel).multiplyScalar(0.55), t }; s.sprinting = false; s.postura = [0.96, 0.2, 0.12]; this.sound('goma', s.pos); }
     const C = g.cae, abre = smooth(1.1, 1.7, t - C.t), y1 = W.floor(clamp(s.pos.x, -W.map.half + 2, W.map.half - 2), clamp(s.pos.z, -W.map.half + 2, W.map.half - 2)), q = Math.max(1.5, (s.pos.y - y1) / 6.4);
     C.v.y = lerp(C.v.y - 18 * dt, -6.4, abre > 0 ? 1 - Math.exp(-5 * abre * dt) : 0); const tx = (g.fin.x - s.pos.x) / q, tz = (g.fin.z - s.pos.z) / q, k = 1 - Math.exp(-(0.6 + abre * 2) * dt); C.v.x = lerp(C.v.x, tx, k); C.v.z = lerp(C.v.z, tz, k); s.pos.addScaledVector(C.v, dt);
     if (abre > 0 && !C.abrio) { C.abrio = true; this.sound('goma', s.pos); } s.vel.set(0, 0, 0); s.yaw += Math.sin(t * 0.7 + i) * 0.12 * dt; s.view.y = null; s.view.update(dt, s); const vai = Math.sin(t * 1.3 + i * 2) * 0.09 * abre; s.view.mesh.quaternion.multiply(_q.setFromAxisAngle(_w.set(0, 0, 1), vai));
     g.copa.visible = abre > 0; g.copa.position.copy(s.pos).y += 0.2; g.copa.quaternion.copy(s.view.mesh.quaternion); g.copa.scale.set(0.62 * lerp(0.25, 1, abre), 0.62 * lerp(1.25, 1, abre), 0.62 * lerp(0.25, 1, abre));
-    if (s.pos.y <= y1 + 0.05) { s.pos.y = y1; g.listo = true; s.asiento = null; s.view.reset(); s.view.update(dt, s); g.cae = null; g.copaT = 0; }
+    if (s.pos.y <= y1 + 0.05) { s.pos.y = y1; g.listo = true; s.postura = null; s.view.reset(); s.view.update(dt, s); g.cae = null; g.copaT = 0; }
     return true;
   },
 
@@ -259,7 +259,7 @@ export const ENTRADAS = {
   entSalta() { const S = this.ent; if (S?.fase !== 'cine') return; S.t = S.G.baja + S.G.dura; if (S.tipo !== 'paracaidas') this._entCoche(S, 1e5); this._entPuerta(S, 0.01); this._entFin(true); },
   _entFin(salto = false) {
     const S = this.ent, me = this.me, F = S.fin; if (S.fase === 'sigue') return; S.fase = 'sigue'; S.tS = 0; this._entHondo(S, false); const cae = S.tipo === 'paracaidas';
-    for (const g of S.gente) { const s = g.s; if (cae && !g.listo) { if (salto || !g.cae) { g.cae = { v: new THREE.Vector3(0, -6.4, 0), t: S.t - 3, abrio: true }; s.pos.set(g.fin.x + R(6), F.y + ALTO_SUELTA - 14 + R(9), g.fin.z + R(6)); } s.asiento = [0.96, 0.2, 0.12]; continue; } s.asiento = null; const q = !salto && g.sale && !this.world.nav.blocked(s.pos.x, s.pos.z) && Math.abs(this.world.floor(s.pos.x, s.pos.z) - s.pos.y) < 0.8 ? s.pos : g.fin; s.pos.set(q.x, this.world.floor(q.x, q.z), q.z); s.vel.set(0, 0, 0); s.yaw = F.yaw; g.listo = true; s.view.y = null; s.lastPos.x = s.pos.x; s.lastPos.z = s.pos.z; }
+    for (const g of S.gente) { const s = g.s; if (cae && !g.listo) { if (salto || !g.cae) { g.cae = { v: new THREE.Vector3(0, -6.4, 0), t: S.t - 3, abrio: true }; s.pos.set(g.fin.x + R(6), F.y + ALTO_SUELTA - 14 + R(9), g.fin.z + R(6)); } s.postura = [0.96, 0.2, 0.12]; continue; } s.postura = null; const q = !salto && g.sale && !this.world.nav.blocked(s.pos.x, s.pos.z) && Math.abs(this.world.floor(s.pos.x, s.pos.z) - s.pos.y) < 0.8 ? s.pos : g.fin; s.pos.set(q.x, this.world.floor(q.x, q.z), q.z); s.vel.set(0, 0, 0); s.yaw = F.yaw; g.listo = true; s.view.y = null; s.lastPos.x = s.pos.x; s.lastPos.z = s.pos.z; }
     if (S.tren) for (const v of S.tren) { v.vel.set(0, 0, 0); v.speed = 0; v.age = 20; v.idle = 0; }
     me.alive = false; me.respawnT = 0; this.deploy(me.cls && this.cond.equipo ? this.cond.equipo.cls : me.cls, 'base'); const y = F.y + (cae ? ALTO_SUELTA : 0); _e.setFromQuaternion(this.ctx.camera.quaternion, 'YXZ');
     this.player.teleport(_v.set(F.x, y + 1.72, F.z), F.yaw); me.pos.set(F.x, y, F.z); me.safeUntil = this.time + 3; if (cae) { me.chute = true; S.copa.visible = true; }
@@ -269,7 +269,7 @@ export const ENTRADAS = {
   _entSigue(dt) {
     const S = this.ent, me = this.me; S.tS += dt; S.t += dt; const u = S.tS;
     if (S.tipo === 'paracaidas') {
-      let quedan = 0; S.gente.forEach((g, i) => { if (!g.listo) { quedan++; if (!g.s.alive) { g.listo = true; g.s.asiento = null; g.copaT = 0; } else this._entSalta(S, g, i, dt); } else if (g.copaT != null && g.copa) { g.copaT += dt; const k = Math.min(1, g.copaT / 1.6); g.copa.scale.set(0.62 * (1 + k * 0.3), 0.62 * (1 - k * 0.93), 0.62 * (1 + k * 0.3)); g.copa.position.y -= dt * 0.1; if (g.copaT > 7) { g.copa.removeFromParent(); g.copa.userData.suelta(); g.copa = null; } } });
+      let quedan = 0; S.gente.forEach((g, i) => { if (!g.listo) { quedan++; if (!g.s.alive) { g.listo = true; g.s.postura = null; g.copaT = 0; } else this._entSalta(S, g, i, dt); } else if (g.copaT != null && g.copa) { g.copaT += dt; const k = Math.min(1, g.copaT / 1.6); g.copa.scale.set(0.62 * (1 + k * 0.3), 0.62 * (1 - k * 0.93), 0.62 * (1 + k * 0.3)); g.copa.position.y -= dt * 0.1; if (g.copaT > 7) { g.copa.removeFromParent(); g.copa.userData.suelta(); g.copa = null; } } });
       if (S.copa) { if (me.chute && me.alive) { S.copa.position.copy(this.ctx.camera.position).y -= 1.2; S.cT = 0; } else { S.cT = (S.cT ?? 0) + dt; const k = Math.min(1, S.cT / 1.5); S.copa.scale.set(0.72 * (1 + k * 0.3), 0.72 * (1 - k * 0.93), 0.72 * (1 + k * 0.3)); if (k >= 1 && S.cT > 6) { S.copa.removeFromParent(); S.copa.userData.suelta(); S.copa = null; } } }
       if (S.g) { this._entCoche(S, S.t, dt); this._entPuerta(S, dt); if (u > 12) this._entQuita(S); } if (!quedan && !S.copa && !S.g && S.gente.every((g) => !g.copa)) this.ent = null; return;
     }
@@ -281,7 +281,7 @@ export const ENTRADAS = {
   },
   _entQuita(S) { if (this.extraMotor) this.extraMotor = this.extraMotor.filter((m) => m !== S.motor); if (!S.g) return; S.g.removeFromParent(); S.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); S.g = null; },
   _entSuelta() {
-    const S = this.ent; this.extraMotor = null; if (!S) return; this._entHondo(S, false); this._entQuita(S); for (const g of S.gente) { g.s.asiento = null; if (g.copa) { g.copa.removeFromParent(); g.copa.userData.suelta(); } } if (S.copa) { S.copa.removeFromParent(); S.copa.userData.suelta(); }
+    const S = this.ent; this.extraMotor = null; if (!S) return; this._entHondo(S, false); this._entQuita(S); for (const g of S.gente) { g.s.postura = null; if (g.copa) { g.copa.removeFromParent(); g.copa.userData.suelta(); } } if (S.copa) { S.copa.removeFromParent(); S.copa.userData.suelta(); }
     if (S.choque != null) this.phys.removeStatic(S.choque); for (const c of S.choques ?? []) this.phys.removeStatic(c); if (S.muelle) { S.muelle.g.removeFromParent(); S.muelle.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); } if (S.celdas) { for (const k of S.celdas) this.world.nav.walk[k] = 0; this._entCampos(); } if (S.tipo === 'paracaidas') luzVerde(this.world, false); this.ent = null;
   },
 };
