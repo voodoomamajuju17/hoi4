@@ -24,30 +24,35 @@ uniform sampler2D tNormal;
 uniform mat4 uProjInv;
 uniform vec2 uTexel;
 uniform vec2 uResolution;
+uniform vec2 uFull;     // tamaño de la hondura: a media resolución, el centro se corre al punto que de verdad se leyó
 uniform float uP11;
 uniform vec4 uParams;   // x radius(m)  y intensity  z frame  w thickness
 varying vec2 vUv;
 
+#ifndef OW_SLICES
 #define OW_SLICES 3
 #define OW_STEPS 8
+#define OW_MAXPX 128.0
+#endif
 
 float owArc( float h, float n, float cosN, float sinN ) {
   return 0.25 * ( -cos( 2.0 * h - n ) + cosN + 2.0 * h * sinN );
 }
 
 void main() {
-  vec4 nrm = texture2D( tNormal, vUv );
+  vec2 uv0 = ( floor( vUv * uFull ) + 0.5 ) / uFull;
+  vec4 nrm = texture2D( tNormal, uv0 );
   if ( nrm.z < 0.5 ) { gl_FragColor = vec4( 1.0, 1e4, 0.0, 1.0 ); return; }
 
-  float depth = texture2D( tDepth, vUv ).r;
-  vec3 P = owViewPos( vUv, depth, uProjInv );
+  float depth = texture2D( tDepth, uv0 ).r;
+  vec3 P = owViewPos( uv0, depth, uProjInv );
   vec3 N = owDecodeNormal( nrm.xy );
   vec3 V = normalize( -P );
 
   float radius = uParams.x;
   // world radius -> pixels
   float radiusPx = radius * uP11 * 0.5 * uResolution.y / max( 0.2, depth );
-  radiusPx = clamp( radiusPx, 6.0, 128.0 );
+  radiusPx = clamp( radiusPx, 6.0, OW_MAXPX );
 
   float noise = owIGN( gl_FragCoord.xy + uParams.z * 5.588238 );
   float noise2 = owHash12( gl_FragCoord.xy * 0.371 + uParams.z );
@@ -96,11 +101,10 @@ void main() {
       vec2 duv = dir2 * off * uTexel;
 
       // +dir
-      vec2 uv1 = vUv + duv;
+      vec2 uv1 = uv0 + duv;
       if ( uv1.x > 0.0 && uv1.x < 1.0 && uv1.y > 0.0 && uv1.y < 1.0 ) {
         float d1 = texture2D( tDepth, uv1 ).r;
-        float cov1 = texture2D( tNormal, uv1 ).z;
-        if ( cov1 > 0.5 ) {
+        if ( d1 > 0.0 ) {      // el cielo queda en cero: no hace falta leer la cobertura
           vec3 ds = owViewPos( uv1, d1, uProjInv ) - P;
           float len2 = dot( ds, ds );
           if ( len2 > 2e-5 ) {
@@ -114,11 +118,10 @@ void main() {
       }
 
       // -dir
-      vec2 uv2 = vUv - duv;
+      vec2 uv2 = uv0 - duv;
       if ( uv2.x > 0.0 && uv2.x < 1.0 && uv2.y > 0.0 && uv2.y < 1.0 ) {
         float d2 = texture2D( tDepth, uv2 ).r;
-        float cov2 = texture2D( tNormal, uv2 ).z;
-        if ( cov2 > 0.5 ) {
+        if ( d2 > 0.0 ) {
           vec3 ds = owViewPos( uv2, d2, uProjInv ) - P;
           float len2 = dot( ds, ds );
           if ( len2 > 2e-5 ) {
@@ -216,16 +219,19 @@ void main() {
 `;
 
 export class Gtao {
-  constructor() {
+  /** `media`: a media resolución, con dos cortes de seis pasos. La sube `Subida`, mirando la hondura. */
+  constructor(media = false) {
+    this.media = media;
     this.core = new Pass('ow-gtao', AO_CORE, {
       tDepth: { value: null },
       tNormal: { value: null },
       uProjInv: { value: new THREE.Matrix4() },
       uTexel: { value: new THREE.Vector2() },
       uResolution: { value: new THREE.Vector2() },
+      uFull: { value: new THREE.Vector2(1, 1) },
       uP11: { value: 1 },
       uParams: { value: new THREE.Vector4(0.9, 1.35, 0, 0.4) },
-    });
+    }, media ? { defines: { OW_SLICES: 2, OW_STEPS: 6, OW_MAXPX: '64.0' } } : {});
     this.temporal = new Pass('ow-gtao-temporal', AO_TEMPORAL, {
       tCurrent: { value: null },
       tHistory: { value: null },
@@ -250,6 +256,8 @@ export class Gtao {
 
   setSize(w, h) {
     this.dispose(true);
+    this.core.uniforms.uFull.value.set(w, h);
+    if (this.media) { w = Math.ceil(w / 2); h = Math.ceil(h / 2); }
     const o = { type: THREE.HalfFloatType, format: THREE.RGFormat, name: 'gtao' };
     this.rtRaw = hdrTarget(w, h, o);
     this.rtBlur = hdrTarget(w, h, o);

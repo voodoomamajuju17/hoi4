@@ -3,7 +3,7 @@ import { clamp } from '../battle/noise.js';
 import { other } from '../facciones/index.js';
 import { GENERALES, ORDEN, espera } from '../facciones/generales.js';
 import { DONES } from '../facciones/caudillos.js';
-import { esc } from './util.js';
+import { esc, lee } from './util.js';
 
 /**
  * El general en la batalla: su orden (tecla N), por dónde va a caer lo que se apunta, las zonas que quedan en el campo y los avisos.
@@ -60,7 +60,7 @@ export const HUDGENERALES = {
     for (const L of W.lodos) if (Math.hypot(L.x - cam.position.x, L.z - cam.position.z) < 160) this._genTraza(g, en(this._genForma('freno', L.t, L)), L.t === me.team ? ORO : ROJO, 0.9, false);
     for (const P of W.pasadas) if (P.s < 25 && (P.t === me.team || Math.hypot(P.x - cam.position.x, P.z - cam.position.z) < 90)) this._genTraza(g, en(this._genForma('avion', P.t, P)), P.t === me.team ? ORO : ROJO, 0.9, false);
     const A = this._gA; if (!A?.pos || A.t < 0.1) return; const o = W.generalDe().C.o, L = en(this._genForma(o, me.team, A.pos)); this._genTraza(g, L, ORO); const p = proj({ x: A.pos.x, y: W.world.floor(A.pos.x, A.pos.z), z: A.pos.z }, 0.3);
-    if (p) { g.fillStyle = '#fff'; g.font = '600 15px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(`${ORDEN[o].n}, ${Math.round(Math.hypot(A.pos.x - me.pos.x, A.pos.z - me.pos.z))} m`, p.x, p.y - 16); g.shadowBlur = 0; }
+    if (p) { g.fillStyle = '#fff'; g.font = '600 15px Saira,sans-serif'; lee(g, `${ORDEN[o].n}, ${Math.round(Math.hypot(A.pos.x - me.pos.x, A.pos.z - me.pos.z))} m`, p.x, p.y - 16); }
   },
   _genMapa(g, X, Y, u) {
     const W = this.war, me = W.me; if (!W._gef) return; const en = (L) => L.map((p) => ({ x: X(p.x), y: Y(p.z) }));

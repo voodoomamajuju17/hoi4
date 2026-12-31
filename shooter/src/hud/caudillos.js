@@ -1,6 +1,6 @@
 import { clamp, clamp01 } from '../battle/noise.js';
 import { FACCIONES, bandos, other } from '../facciones/index.js';
-import { esc } from './util.js';
+import { esc, lee } from './util.js';
 import { retratoGen } from './generales.js';
 
 /** Los caudillos en pantalla: cara, vida y por dónde andan, el cartel sobre la cabeza y el punto en el mapa. Se mezcla con HudSystem. */
@@ -35,7 +35,7 @@ export const HUDCAUDILLOS = {
       if (!mio) { if ((E._vT = (E._vT ?? 0) - 1) <= 0) { E._vT = 12; const P = W.phys, q = cam.position, dy = b.pos.y + 1.8 - q.y; E.visto = d < 14 || !P.raycastAny(q.x, q.y, q.z, (b.pos.x - q.x) / d, dy / d, (b.pos.z - q.z) / d, d - 0.6, P.MASK.WORLD); } if (!E.visto) continue; }
       const p = proj(b.pos, 2.55); if (!p || p.x < 0 || p.x > w || p.y < 0 || p.y > h) continue; const c = FACCIONES[t].hud; g.globalAlpha = clamp(1.25 - d / 140, 0.35, 0.95) * (Math.hypot(p.x - w / 2, p.y - h / 2) < 40 ? 0.5 : 1);
       g.fillStyle = 'rgba(12,16,16,.7)'; g.fillRect(p.x - 27, p.y - 1, 54, 6); g.fillStyle = c; g.fillRect(p.x - 26, p.y, 52 * clamp01(b.hp / 100), 4);
-      g.font = '600 15px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillStyle = mio ? '#fff' : FACCIONES[t].claro; g.fillText(E.C.n, p.x, p.y - 7); g.shadowBlur = 0; g.globalAlpha = 1;
+      g.font = '600 15px Saira,sans-serif'; g.fillStyle = mio ? '#fff' : FACCIONES[t].claro; lee(g, E.C.n, p.x, p.y - 7); g.globalAlpha = 1;
     }
   },
   _cauMapa(g, X, Y, u) {

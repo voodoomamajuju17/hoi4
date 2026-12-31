@@ -22,7 +22,7 @@ import { csmShaderChunk } from './csm.js';
  * patched material means a single write per frame updates all of them.
  */
 
-const PATCH_VERSION = 11;
+const PATCH_VERSION = 12;
 
 /** Max coarse interior volumes the indirect gate can hold (see OW_ROOMS). */
 export const MAX_ROOMS = 10;
@@ -32,6 +32,8 @@ export class MaterialPatcher {
     this.cascades = opts.cascades;
     this.quality = opts.quality;
     this.key = `ow-patch-${PATCH_VERSION}-${opts.cascades}-${opts.quality}`;
+    /** La oclusión y los contactos vienen en una sola textura (r y g). */
+    this.juntos = !!opts.juntos;
 
     this.uniforms = {
       ...csmUniforms,
@@ -72,7 +74,7 @@ export class MaterialPatcher {
       owVolTint: { value: new THREE.Vector4(1, 1, 1, 0) }, // rgb = tinte (alarma, parpadeo), w = encendido
     };
 
-    this.chunk = csmShaderChunk(opts.cascades, opts.quality);
+    this.chunk = (this.juntos ? '#define OW_JUNTOS 1\n' : '') + csmShaderChunk(opts.cascades, opts.quality);
     this.rooms = this.uniforms.owRooms.value;
     this.roomsY = this.uniforms.owRoomsY.value;
     this._patched = new WeakSet();
@@ -128,7 +130,10 @@ export class MaterialPatcher {
         // gap; at 0.35 it costs 2-3% on an open surface and a third of the key
         // in a crevice.
         directLight.color *= mix( 1.0, owSampleAO(), owAoStrength.x * 0.35 );`
-      );
+      )
+        // Las siete luces de fogonazos y explosiones están siempre puestas para no recompilar; casi siempre apagadas o lejos.
+        // three calculaba igual el brillo entero de cada una en cada punto.
+        .replace('RE_Direct( directLight, geometryPosition', 'if ( directLight.visible ) RE_Direct( directLight, geometryPosition');
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <lights_fragment_begin>',
         dirBegin
@@ -347,7 +352,11 @@ float owSpecularOcclusion( float ao, float rough ) {
 float owContactShadow( vec3 lightDirView ) {
   if ( owFeat.y < 0.5 ) return 1.0;
   if ( dot( lightDirView, owSunDirView ) < 0.999 ) return 1.0;
-  return texture2D( owContactTex, gl_FragCoord.xy * owScreenTexel ).r;
+  #ifdef OW_JUNTOS
+    return texture2D( owContactTex, gl_FragCoord.xy * owScreenTexel ).g;
+  #else
+    return texture2D( owContactTex, gl_FragCoord.xy * owScreenTexel ).r;
+  #endif
 }
 
 `;

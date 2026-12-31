@@ -1,4 +1,5 @@
 import { clamp, clamp01 } from '../battle/noise.js';
+import { lee } from './util.js';
 import { FACCIONES, bandos, other } from '../facciones/index.js';
 
 /** Las bestias en pantalla: cuándo llegan, cuánto les queda, dónde están y dónde va a caer lo que tiran. Se mezcla con HudSystem. */
@@ -41,7 +42,7 @@ export const HUDBESTIAS = {
       const v = E?.v; if (!v || !v.alive || v.fuera || v === me.vehicle || E.capital) continue; const d = v.pos.distanceTo(cam.position); if (d > 420) continue;
       const p = proj(v.pos, v.def.fly ? v.def.hy + 2 : v.def.hy * 2 + (v.def.hz > 20 ? 16 : 1.6)); if (!p || p.x < -40 || p.x > w + 40 || p.y < 0) continue; p.y = Math.max(p.y, 150); const a = clamp(1.25 - d / 420, 0.3, 0.92) * (Math.hypot(p.x - w / 2, p.y - h / 2) < 60 ? 0.45 : 1);
       g.globalAlpha = a; g.fillStyle = FACCIONES[t].hud; g.strokeStyle = '#000a'; g.lineWidth = 1; g.fillRect(p.x - 30, p.y, 60 * clamp01(v.hp / v.def.hp), 4); g.strokeRect(p.x - 30.5, p.y - 0.5, 61, 5);
-      g.fillStyle = t === me.team ? '#fff' : FACCIONES[t].claro; g.font = '600 14px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(v.name + (t === me.team && !v.driver && !v.sola && d < 60 ? ' libre' : ''), p.x, p.y - 10); g.shadowBlur = 0; g.globalAlpha = 1;
+      g.fillStyle = t === me.team ? '#fff' : FACCIONES[t].claro; g.font = '600 14px Saira,sans-serif'; lee(g, v.name + (t === me.team && !v.driver && !v.sola && d < 60 ? ' libre' : ''), p.x, p.y - 10); g.globalAlpha = 1;
     }
   },
   _besMapa(g, X, Y, u, n) {

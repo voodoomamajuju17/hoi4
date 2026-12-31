@@ -3,7 +3,7 @@ import { MUROS, PUERTAS } from '../battle/fortaleza.js';
 import { SAB } from '../battle/sabotaje.js';
 import { FACCIONES, El, al, de } from '../facciones/index.js';
 import { deSala } from '../facciones/fortalezas.js';
-import { mmss } from './util.js';
+import { mmss, lee } from './util.js';
 
 /** Interfaz del modo Sabotaje: reloj, marcas de los sitios y de la carga, avisos, plano y textos del final. Se mezcla con HudSystem. */
 const VERBO = { plantar: 'Armando la carga', desarmar: 'Desarmando la carga', devolver: 'Devolviendo la carga' };
@@ -33,14 +33,14 @@ export const HUDSAB = {
     const marca = (pos, alto, letra, col, k = 1, pulso = 0) => {
       const p = proj(pos, alto); if (!p) return; borde(p); const d = Math.hypot(pos.x - cam.position.x, pos.z - cam.position.z), cerca = Math.hypot(p.x - w / 2, p.y - h / 2) < 80, r = (12 + pulso * 4) * k;
       g.globalAlpha = cerca && !pulso ? 0.4 : 0.92; g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(p.x, p.y - r * 1.3); g.lineTo(p.x + r * 1.3, p.y); g.lineTo(p.x, p.y + r * 1.3); g.lineTo(p.x - r * 1.3, p.y); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = '#fff'; g.font = `700 ${16 * k}px "Saira Condensed",sans-serif`; g.fillText(letra, p.x, p.y + 1); g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(Math.round(d) + ' m', p.x, p.y + r * 1.3 + 10); g.shadowBlur = 0; g.globalAlpha = 1; return p;
+      g.fillStyle = '#fff'; g.font = `700 ${16 * k}px "Saira Condensed",sans-serif`; g.fillText(letra, p.x, p.y + 1); g.font = '500 13px Saira,sans-serif'; lee(g, Math.round(d) + ' m', p.x, p.y + r * 1.3 + 10); g.globalAlpha = 1; return p;
     };
     const puesta = S.estado === 'puesta', H = S.hace;
     for (const s of S.sitios) if (!puesta) marca(s, 3, s.letra, me.team === S.ataca ? (W.libreDeRed() ? '#c8452f' : '#6f5a56') : '#a63328');
     let pb = null;
     if (this._sabSeVe()) pb = marca({ x: S.pos.x, y: S.pos.y, z: S.pos.z }, S.portador ? 2.7 : 1.5, puesta ? S.sitio.letra : '✦', puesta ? '#e0281a' : FACCIONES[S.ataca].color, 1, puesta ? S.brillo ?? 0 : 0);
     const barra = (x, y, r, k, col) => { g.lineCap = 'round'; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 9; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp01(k)); g.stroke(); g.lineCap = 'butt'; };
-    if (H?.quien === me) { barra(w / 2, h / 2, 46, H.k, H.tipo === 'plantar' ? FACCIONES[S.ataca].claro : '#ffb39c'); g.fillStyle = '#fff'; g.font = '600 18px "Saira Condensed",sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 5; g.fillText(VERBO[H.tipo], w / 2, h / 2 + 72); g.shadowBlur = 0; }
+    if (H?.quien === me) { barra(w / 2, h / 2, 46, H.k, H.tipo === 'plantar' ? FACCIONES[S.ataca].claro : '#ffb39c'); g.fillStyle = '#fff'; g.font = '600 18px "Saira Condensed",sans-serif'; lee(g, VERBO[H.tipo], w / 2, h / 2 + 72); }
     else if (H && pb) barra(pb.x, pb.y, 25, H.k, H.quien.team === S.ataca ? FACCIONES[S.ataca].claro : '#ffb39c');
   },
   _sabPrompt() { const A = this.war.accion; return !A || this.war.sab.hace?.quien === this.war.me ? '' : A.aviso ? A.texto : `<kbd>E</kbd>${A.mantener ? 'Mantené para ' : ''}${A.mantener ? A.texto[0].toLowerCase() + A.texto.slice(1) : A.texto}`; },

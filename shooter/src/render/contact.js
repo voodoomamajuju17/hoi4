@@ -23,16 +23,20 @@ uniform mat4 uProj;
 uniform mat4 uProjInv;
 uniform vec3 uSunDirView;
 uniform vec4 uParams;   // x length(m)  y thickness(m)  z frame  w strength
+uniform vec2 uFull;
 varying vec2 vUv;
 
+#ifndef OW_CS_STEPS
 #define OW_CS_STEPS 14
+#endif
 
 void main() {
-  vec4 nrm = texture2D( tNormal, vUv );
+  vec2 uv0 = ( floor( vUv * uFull ) + 0.5 ) / uFull;
+  vec4 nrm = texture2D( tNormal, uv0 );
   if ( nrm.z < 0.5 ) { gl_FragColor = vec4( 1.0, 1e4, 0.0, 1.0 ); return; }
 
-  float depth = texture2D( tDepth, vUv ).r;
-  vec3 P = owViewPos( vUv, depth, uProjInv );
+  float depth = texture2D( tDepth, uv0 ).r;
+  vec3 P = owViewPos( uv0, depth, uProjInv );
   vec3 N = owDecodeNormal( nrm.xy );
   vec3 L = uSunDirView;
 
@@ -53,8 +57,7 @@ void main() {
     if ( suv.x <= 0.0 || suv.x >= 1.0 || suv.y <= 0.0 || suv.y >= 1.0 ) break;
 
     float sceneDepth = texture2D( tDepth, suv ).r;
-    float cov = texture2D( tNormal, suv ).z;
-    if ( cov < 0.5 ) continue;
+    if ( sceneDepth <= 0.0 ) continue;      // cielo
 
     float diff = -sp.z - sceneDepth;
     float bias = 0.004 + sceneDepth * 0.0025;
@@ -95,7 +98,8 @@ void main() {
 `;
 
 export class ContactShadows {
-  constructor() {
+  constructor(media = false) {
+    this.media = media;
     this.pass = new Pass('ow-contact', CONTACT, {
       tDepth: { value: null },
       tNormal: { value: null },
@@ -108,7 +112,8 @@ export class ContactShadows {
       // a cascade texel at 40 m is wider than the gap between a crate and the
       // ground, so without this every prop is a sticker on the floor.
       uParams: { value: new THREE.Vector4(0.4, 0.42, 0, 1.0) },
-    });
+      uFull: { value: new THREE.Vector2(1, 1) },
+    }, media ? { defines: { OW_CS_STEPS: 10 } } : {});
     this.blur = new Pass('ow-contact-blur', BILATERAL, {
       tSrc: { value: null },
       uDirection: { value: new THREE.Vector2() },
@@ -131,6 +136,8 @@ export class ContactShadows {
   setSize(w, h) {
     this.rtA?.dispose();
     this.rtB?.dispose();
+    this.pass.uniforms.uFull.value.set(w, h);
+    if (this.media) { w = Math.ceil(w / 2); h = Math.ceil(h / 2); }
     const o = { type: THREE.HalfFloatType, format: THREE.RGFormat, name: 'contact' };
     this.rtA = hdrTarget(w, h, o);
     this.rtB = hdrTarget(w, h, o);

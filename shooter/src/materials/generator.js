@@ -198,7 +198,7 @@ export class TextureForge {
     return rt;
   }
 
-  _target(size, { srgb = false } = {}) {
+  _target(size, { srgb = false, aniso } = {}) {
     const rt = new THREE.WebGLRenderTarget(size, size, {
       type: THREE.UnsignedByteType,
       format: THREE.RGBAFormat,
@@ -211,7 +211,7 @@ export class TextureForge {
       depthBuffer: false,
       stencilBuffer: false,
     });
-    rt.texture.anisotropy = this.anisotropy;
+    rt.texture.anisotropy = aniso ?? this.anisotropy;
     this._owned.push(rt);
     return rt;
   }
@@ -273,9 +273,12 @@ export class TextureForge {
     if (def.param) mat.uniforms.uParam.value.copy(def.param);
     this._mesh.material = mat;
 
-    const albedoRT = this._target(size, { srgb: def.linearAlbedo !== true });
-    const ormRT = wantOrm ? this._target(size) : null;
-    const normalRT = wantNormal ? this._target(size) : null;
+    // El filtrado fuerte cuesta por textura y por muestra: un piso mirado de costado pide ocho lecturas por cada una. Se nota en el
+    // color y casi nada en el resto, así que de «alto» para abajo el relieve usa la mitad y rugosidad, grano y manchas, un cuarto.
+    const caro = this.anisotropy > 8, medio = caro ? undefined : Math.max(1, this.anisotropy / 2), poco = caro ? undefined : Math.max(1, this.anisotropy / 4);
+    const albedoRT = this._target(size, { srgb: def.linearAlbedo !== true, aniso: def.linearAlbedo === true ? poco : undefined });
+    const ormRT = wantOrm ? this._target(size, { aniso: poco }) : null;
+    const normalRT = wantNormal ? this._target(size, { aniso: def.linearAlbedo === true ? poco : medio }) : null;
 
     // The height pass exists only to feed the Sobel, so it is skipped with it.
     let heightRT = null;

@@ -20,7 +20,7 @@ import { HUDARM } from './armeria.js';
 import { HUDMUNDO } from './mundo.js';
 import { HUDMENU } from './menu.js';
 import { HUDPANT } from './pantallas.js';
-import { el, esc, hexa, store, teclas } from './util.js';
+import { el, esc, hexa, store, teclas, lee } from './util.js';
 
 const COL = Object.fromEntries(ORDEN.map((t) => [t, FACCIONES[t].hud]));
 /** Cómo se maneja cada cosa: «tecla: acción». */
@@ -421,7 +421,7 @@ export class HudSystem {
       g.globalAlpha = al; g.fillStyle = f.owner ? FACCIONES[f.owner].color : '#5a6466'; g.strokeStyle = '#fff'; g.lineWidth = 1.5;
       hexa(g, p.x, p.y, r * 1.2); g.fill(); g.stroke();
       g.fillStyle = '#fff'; g.font = '700 16px "Saira Condensed",sans-serif'; g.fillText(f.id, p.x, p.y + 1);
-      g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(Math.round(d) + ' m', p.x, p.y + r + 10); g.shadowBlur = 0;
+      g.font = '500 13px Saira,sans-serif'; lee(g, Math.round(d) + ' m', p.x, p.y + r + 10);
     }
     this._reconoce(dt, cam);
     g.globalAlpha = 1; this._sabMarcas(g, proj, w, h); this._tomaMarcas(g, proj, w, h); this._besMarcas(g, w, h, cam, proj); this._genMarcas(g, w, h, cam, proj); this._cauMarcas(g, w, h, cam, proj); this._espMarcas(g, proj, w, h); this._escMarcas(g, proj, w, h);
@@ -440,13 +440,13 @@ export class HudSystem {
       } else { g.strokeStyle = '#0009'; g.lineWidth = 2; g.save(); g.translate(p.x, p.y); g.rotate(Math.PI / 4); g.strokeRect(-5, -5, 10, 10); g.fillRect(-5, -5, 10, 10); g.restore(); }
       g.globalAlpha = 1;
     }
-    if (cerca) { g.fillStyle = COL[me.team]; g.font = '500 14px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(cerca.n, cerca.x, cerca.y); g.shadowBlur = 0; }
+    if (cerca) { g.fillStyle = COL[me.team]; g.font = '500 14px Saira,sans-serif'; lee(g, cerca.n, cerca.x, cerca.y); }
     for (const v of W.vehicles) {
       if (!v.alive || v === me.vehicle || v.fuera) continue;
       const d = v.pos.distanceTo(cam.position);
       if (v.def.fija) {
         if (v.driver || d > 45 || me.vehicle) continue; const p = proj(v.pos, 2.1); if (!p) continue;
-        g.globalAlpha = clamp(1.2 - d / 45, 0, 0.9); g.fillStyle = '#f3efe0'; g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(v.name, p.x, p.y); g.shadowBlur = 0; g.globalAlpha = 1; continue;
+        g.globalAlpha = clamp(1.2 - d / 45, 0, 0.9); g.fillStyle = '#f3efe0'; g.font = '500 13px Saira,sans-serif'; lee(g, v.name, p.x, p.y); g.globalAlpha = 1; continue;
       }
       if (v.team !== me.team) {                        // aeronave enemiga a la vista: solo desde el antiaéreo o desde otra aeronave
         const M = me.vehicle; if (!v.def.fly || !v.viva || !M || !(M.kind === 'aa' || M.def.fly) || d > 320) continue;
@@ -459,12 +459,12 @@ export class HudSystem {
       if (d > 140 || v.kind === 'bestia') continue;
       const p = proj(v.pos, v.def.fly ? 2.2 : 3.4); if (!p) continue;
       g.globalAlpha = 0.8; g.fillStyle = COL[v.team]; g.fillRect(p.x - 16, p.y, 32 * clamp01(v.hp / v.def.hp), 3.5); g.strokeStyle = '#0008'; g.lineWidth = 1; g.strokeRect(p.x - 16.5, p.y - 0.5, 33, 4.5);
-      if (!v.driver && d < 40 && !me.vehicle) { g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(v.name + ' libre', p.x, p.y - 10); g.shadowBlur = 0; }
+      if (!v.driver && d < 40 && !me.vehicle) { g.font = '500 13px Saira,sans-serif'; lee(g, v.name + ' libre', p.x, p.y - 10); }
       g.globalAlpha = 1;
     }
     if (!me.alive) return;
     const X = this._enMira;
-    if (X && !me.vehicle?.def.avion) { g.fillStyle = '#ff6a5c'; g.font = '600 15px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(X.n, cx, cy + 62); g.font = '500 13px Saira,sans-serif'; g.fillText(X.d + ' m', cx, cy + 79); g.shadowBlur = 0; }
+    if (X && !me.vehicle?.def.avion) { g.fillStyle = '#ff6a5c'; g.font = '600 15px Saira,sans-serif'; lee(g, X.n, cx, cy + 62); g.font = '500 13px Saira,sans-serif'; lee(g, X.d + ' m', cx, cy + 79); }
     // mira
     const v = me.vehicle;
     const line = (a, b, c, d) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
@@ -525,7 +525,7 @@ export class HudSystem {
     stroke(() => { g.beginPath(); let a = false; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2, x = P.x + Math.cos(t) * r, z = P.z + Math.sin(t) * r, q = proj({ x, y: Math.max(w.height(x, z), w.map.sea ?? -99) + 0.3, z }, 0); if (!q) { a = false; continue; } a ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); a = true; } g.stroke(); }, col, 2);
     const q = proj(P, 0.3); if (!q) return;
     stroke(() => { line(q.x - 7, q.y, q.x + 7, q.y); line(q.x, q.y - 7, q.x, q.y + 7); }, col, 2);
-    g.fillStyle = '#fff'; g.font = '500 14px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(`${Math.round(v.alcance)} m · ${(v.sol?.t ?? 0).toFixed(1)} s`, q.x, q.y - 34); g.shadowBlur = 0;
+    g.fillStyle = '#fff'; g.font = '500 14px Saira,sans-serif'; lee(g, `${Math.round(v.alcance)} m · ${(v.sol?.t ?? 0).toFixed(1)} s`, q.x, q.y - 34);
   }
 
   /** Avión: punto de caída de las bombas, acelerador y horizonte. */
@@ -533,7 +533,7 @@ export class HudSystem {
     const vacio = v.mag < 1 && v.carga < 1, mal = v.hp < v.def.hp * 0.4, R = v.pista;
     if (R && (v.auto || vacio || mal)) {
       const q = proj({ x: R.x, y: R.y + 2, z: R.z }, 0); if (q && !v.auto) stroke(() => { g.beginPath(); g.moveTo(q.x - 9, q.y); g.lineTo(q.x + 9, q.y); g.moveTo(q.x - 5, q.y - 5); g.lineTo(q.x, q.y); g.lineTo(q.x + 5, q.y - 5); g.stroke(); }, '#fff', 2);
-      g.save(); g.fillStyle = '#fff'; g.font = '600 17px "Saira Condensed",sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 5; g.fillText(v.auto ? 'Volviendo a la pista' : vacio ? `Sin ${v.bombardea ? 'bombas' : 'misiles'}. R: volver a recargar` : 'Muy golpeado. R: volver a reparar', cx, cy + 70); g.restore();
+      g.save(); g.fillStyle = '#fff'; g.font = '600 17px "Saira Condensed",sans-serif'; lee(g, v.auto ? 'Volviendo a la pista' : vacio ? `Sin ${v.bombardea ? 'bombas' : 'misiles'}. R: volver a recargar` : 'Muy golpeado. R: volver a reparar', cx, cy + 70); g.restore();
     }
     if (v.auto) return;
     if (v.bombardea && v.impacto && v.mag > 0) { const q = proj(v.impacto, 0); if (q) stroke(() => { g.beginPath(); g.arc(q.x, q.y, 14, 0, 7); g.moveTo(q.x - 3, q.y); g.lineTo(q.x + 3, q.y); g.stroke(); }, '#f0b45a', 2); }
@@ -598,15 +598,22 @@ export class HudSystem {
     // ¿Sirvió bajar? Con menos píxeles el cuadro tiene que tardar menos. Si tarda casi lo mismo, el freno no es la placa sino el
     // procesador, y achicar la imagen solo la deja borrosa: se vuelve a la resolución entera y por un rato no se toca más.
     const P = this._prueba; this._prueba = null;
-    // Si el navegador mide la placa no hay que adivinar: mientras le sobre tiempo, la resolución no se toca.
-    const pl = this.ctx.get('render').medidor?.ms, sobra = pl != null && pl < Math.min(15, ft * 0.6);
-    if (sobra && ft > 22) { if (s < this._tope) s = Math.min(this._tope, s + 0.12); this._bien = 0; this._cpuT = 5000; }
+    // Si el navegador mide la placa no hay que adivinar: se busca que la placa termine en unos 13 ms (lo que entra en 60 por segundo),
+    // sin bajar de tres cuartos de la resolución salvo que ni así alcance. Si va lento y a la placa le sobra tiempo, no se toca.
+    const M = this.ctx.get('render').medidor, pl = M?.cuantos > 3 ? M.ms : null, sobra = pl != null && pl < Math.min(15, ft * 0.6);
+    if (M?.ext && !this.sinPlacaMedida) {
+      if (pl == null) { if ((this._espera = (this._espera ?? 0) + paso) > 12000) this.sinPlacaMedida = true; return; }
+      this._espera = 0; const lim = Math.max(piso, pl > 28 ? 0 : pl > 20 ? 0.62 : 0.74);
+      if (pl > 15.4 && ft > 17.6) s = Math.max(Math.min(s, lim), s * Math.max(0.75, Math.min(0.97, Math.sqrt(13.2 / pl))));
+      else if (pl < 10.8 && s < 1 && this._sube > 4000) s = Math.min(1, s + 0.06);
+      if (s !== this.scale) this._sube = 0;
+    } else if (sobra && ft > 22) { if (s < this._tope) s = Math.min(this._tope, s + 0.12); this._bien = 0; this._cpuT = 5000; }
     else if (P && 1 - ft / P.ft < (1 - (s * s) / (P.s * P.s)) * 0.3) { this._cpuN = (this._cpuN ?? 0) + 1; this._cpuT = Math.min(240000, 30000 * 2 ** (this._cpuN - 1)); s = this._tope; this._bien = 0; }
     else if (ft > 22 && !(this._cpuT > 0)) { if (P) this._cpuN = 0; if (this._sube < 8000 && this._subio) this._tope = this.scale - 0.08; this._subio = false; s = Math.max(piso, s * Math.max(0.65, Math.min(0.94, Math.sqrt(18 / ft)))); if (s < this.scale - 0.004) this._prueba = { s: this.scale, ft }; }
     else if (this._bien > 5000 && s < this._tope) { s = Math.min(this._tope, s + 0.08); this._bien = this._sube = 0; this._subio = true; }
     this._lento = ft > 38 && (s <= piso + 0.01 || this._cpuT > 0) ? (this._lento ?? 0) + paso : 0;
     if (this._lento > 6000 && !this._dijo && this.screen === 'play') { this._dijo = true; const c = this.ctx.config; if (c.sinPlaca) this.note({ text: 'Va lento porque el navegador no usa la placa de video', who: 'Prendé la aceleración de gráficos en la configuración del navegador y reinicialo.' }); else if (c.quality !== 'min') this.note({ text: 'Va lento', who: 'En Opciones podés poner los gráficos en Mínimos y recargar la página.' }); }
-    if (Math.abs(s - this.scale) > 0.004) { this.scale = s; q.renderScale = this._base * s; this.ctx.engine.resize(); }
+    if (Math.abs(s - this.scale) > 0.004) { this.scale = s; q.renderScale = this._base * s; this.ctx.engine.resize(); this.ctx.get('render').medidor?.olvida(); }
   }
 
   /* ============================================================ táctil */

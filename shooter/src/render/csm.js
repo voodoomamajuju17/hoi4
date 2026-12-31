@@ -486,6 +486,9 @@ export class CascadedShadowMaps {
  * GLSL injected into every lit material. Declares the CSM uniforms and the
  * `owSunShadow()` entry point used inside the directional-light loop.
  */
+/** Disco de Vogel ya calculado: el sombreador lo gira una vez por punto en vez de sacar seno y coseno por muestra. */
+const disco = (nombre, n) => `const vec2 ${nombre}[ ${n} ] = vec2[ ${n} ]( ${Array.from({ length: n }, (_, i) => { const r = Math.sqrt((i + 0.5) / n), t = i * 2.39996323; return `vec2( ${(Math.cos(t) * r).toFixed(6)}, ${(Math.sin(t) * r).toFixed(6)} )`; }).join(', ')} );`;
+
 export function csmShaderChunk(cascades, quality) {
   const blockerTaps = quality >= 3 ? 16 : quality >= 2 ? 12 : 8;
   const pcfTaps = quality >= 3 ? 20 : quality >= 2 ? 14 : 8;
@@ -514,17 +517,14 @@ float owIGNoise( vec2 p ) {
   return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) );
 }
 
-vec2 owVogel( int i, int n, float phi ) {
-  float r = sqrt( ( float( i ) + 0.5 ) / float( n ) );
-  float theta = float( i ) * 2.39996323 + phi;
-  return vec2( cos( theta ), sin( theta ) ) * r;
-}
+${disco('OW_DISCO_B', blockerTaps)}
+${disco('OW_DISCO_P', pcfTaps)}
 
 float owCsmTap( float layer, vec2 uv ) {
   return texture( owCsmMaps, vec3( uv, layer ) ).r;
 }
 
-float owCsmCascade( int c, vec3 wPos, vec3 wN, float NdL, float rot ) {
+float owCsmCascade( int c, vec3 wPos, vec3 wN, float NdL, mat2 rot ) {
   float texelWorld = owCsmTexel[ c ];
   float range = owCsmRange[ c ];
   float layer = float( c );
@@ -553,7 +553,7 @@ float owCsmCascade( int c, vec3 wPos, vec3 wN, float NdL, float rot ) {
     float blocker = 0.0;
     float count = 0.0;
     for ( int i = 0; i < OW_BLOCKER_TAPS; i ++ ) {
-      float d = owCsmTap( layer, uv + owVogel( i, OW_BLOCKER_TAPS, rot ) * searchR );
+      float d = owCsmTap( layer, uv + rot * OW_DISCO_B[ i ] * searchR );
       if ( d < recv ) { blocker += d; count += 1.0; }
     }
     if ( count < 0.5 ) return 1.0;
@@ -565,7 +565,7 @@ float owCsmCascade( int c, vec3 wPos, vec3 wN, float NdL, float rot ) {
 
   float sum = 0.0;
   for ( int i = 0; i < OW_PCF_TAPS; i ++ ) {
-    float d = owCsmTap( layer, uv + owVogel( i, OW_PCF_TAPS, rot ) * filterR );
+    float d = owCsmTap( layer, uv + rot * OW_DISCO_P[ i ] * filterR );
     sum += step( recv, d );
   }
   return sum / float( OW_PCF_TAPS );
@@ -584,7 +584,8 @@ float owSunShadow( vec3 lightDirView, vec3 posView, vec3 nrmView ) {
   float NdL = dot( wN, owSunDirWorld );
   if ( NdL <= 0.0 ) return 1.0;
 
-  float rot = owIGNoise( gl_FragCoord.xy + owCsmParams.w ) * 6.2831853;
+  float phi = owIGNoise( gl_FragCoord.xy + owCsmParams.w ) * 6.2831853, co = cos( phi ), si = sin( phi );
+  mat2 rot = mat2( co, si, -si, co );
 
   int c = OW_CASCADES - 1;
   for ( int i = 0; i < OW_CASCADES; i ++ ) {

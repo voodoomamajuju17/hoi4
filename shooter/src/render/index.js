@@ -6,6 +6,7 @@ import { MaterialPatcher } from './materialpatch.js';
 import { GBuffer } from './prepass.js';
 import { Gtao } from './gtao.js';
 import { ContactShadows } from './contact.js';
+import { HonduraPrevia, Subida } from './subida.js';
 import { Ssr } from './ssr.js';
 import { Taa } from './taa.js';
 import { MotionBlur } from './motionblur.js';
@@ -200,11 +201,16 @@ export class RenderSystem {
     this.patcher = new MaterialPatcher(this.csm.uniforms, {
       cascades: this.csm.cascades,
       quality: this.qLevel,
+      juntos: this.qLevel === 1 && q.gtao,
     });
 
     this.gbuffer = new GBuffer();
-    this.gtao = q.gtao ? new Gtao() : null;
-    this.contact = this.qLevel >= 1 ? new ContactShadows() : null;
+    // En Medios la oclusión y los contactos van a media resolución y se suben mirando la hondura.
+    const media = this.qLevel === 1 && q.gtao;
+    this.gtao = q.gtao ? new Gtao(media) : null;
+    this.contact = this.qLevel >= 1 ? new ContactShadows(media) : null;
+    this.subida = media ? new Subida() : null;
+    this.previa = new HonduraPrevia();
     this.ssr = q.ssr ? new Ssr() : null;
     this.taa = q.taa ? new Taa() : null;
     this.motionBlur = q.motionBlur ? new MotionBlur() : null;
@@ -804,6 +810,8 @@ export class RenderSystem {
       add(this.gtao.temporal);
       add(this.gtao.blur);
     }
+    add(this.previa.pass);
+    if (this.subida) add(this.subida.pass);
     if (this.contact) {
       add(this.contact.pass);
       add(this.contact.blur);
@@ -982,6 +990,7 @@ export class RenderSystem {
     this.gbuffer.setSize(rw, rh);
     this.gtao?.setSize(rw, rh);
     this.contact?.setSize(rw, rh);
+    this.subida?.setSize(rw, rh);
     this.ssr?.setSize(rw, rh);
     this.taa?.setSize(rw, rh);
     this.motionBlur?.setSize(rw, rh);
@@ -1439,6 +1448,10 @@ export class RenderSystem {
       );
       feat.y = 1;
     }
+    if (this.subida && this.needsPrepass) {
+      const u = this.patcher.uniforms;
+      this.aoTexture = u.owAoTex.value = u.owContactTex.value = this.subida.render(renderer, gb, this.gtao.texture, this.contact.texture);
+    }
     if (this.ssr && this.needsPrepass && !this._firstFrame) {
       // Previous frame's resolved colour. Without TAA the HDR target still
       // holds last frame at this point in the schedule, which is exactly what
@@ -1453,6 +1466,7 @@ export class RenderSystem {
     this.csm.uniforms.owSunDirView.value.copy(this.sunDirView);
     renderer.setRenderTarget(this.hdrRt);
     renderer.clear(true, true, false);
+    if (this.needsPrepass && !this.sinPrevia) this.previa.render(renderer, gb, camera, this.hdrRt);
     this._hideList(this._solo, this._nSolo);
     renderer.render(scene, camera);
     this._showList(this._solo, this._nSolo);
@@ -1757,6 +1771,8 @@ export class RenderSystem {
     this.gbuffer.dispose();
     this.gtao?.dispose();
     this.contact?.dispose();
+    this.subida?.dispose();
+    this.previa.dispose();
     this.ssr?.dispose();
     this.taa?.dispose();
     this.motionBlur?.dispose();

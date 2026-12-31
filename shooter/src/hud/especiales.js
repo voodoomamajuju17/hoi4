@@ -2,7 +2,7 @@ import { clamp, clamp01 } from '../battle/noise.js';
 import { FACCIONES } from '../facciones/index.js';
 import { ESPECIAL } from '../especiales/index.js';
 import { TAREA, DRONES } from '../especiales/dron.js';
-import { esc } from './util.js';
+import { esc, lee } from './util.js';
 import { icono, trazo } from './iconos.js';
 
 /** Armas especiales y drones en pantalla: cajones en el mapa y en el campo, qué estás por agarrar, la mira de cada arma y la ficha de tu dron. Se mezcla con HudSystem. */
@@ -57,7 +57,7 @@ export const HUDESP = {
 
   /* --------------------------------------------------------- en el campo */
   _espMarcas(g, proj, w, h) {
-    const W = this.war, me = W.me, cam = this.ctx.camera.position, cx = w / 2, cy = h / 2; if (!W.esp || !me.alive) return; g.font = '500 13px Saira,sans-serif'; const sombra = (t, x, y) => { g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(t, x, y); g.shadowBlur = 0; };
+    const W = this.war, me = W.me, cam = this.ctx.camera.position, cx = w / 2, cy = h / 2; if (!W.esp || !me.alive) return; g.font = '500 13px Saira,sans-serif'; const sombra = (t, x, y) => { lee(g, t, x, y); };
     for (const c of W.cajas) {
       const d = Math.hypot(c.x - cam.x, c.z - cam.z), mia = c.de === me.team; if (c === W.cercaE || d > (c.suelta ? 28 : mia ? 170 : 75)) continue; const p = proj(c.pos, c.alto + (c.suelta ? 1 : 1.7)); if (!p || p.x < 0 || p.x > w || p.y < 60) continue;
       const col = c.k === 'dron' ? CIELO : AMBAR, r = 9; g.globalAlpha = Math.hypot(p.x - cx, p.y - cy) < 60 ? 0.35 : clamp(1.15 - d / 200, 0.45, 0.95); g.fillStyle = 'rgba(12,16,16,.72)'; g.strokeStyle = mia || c.suelta ? col : ROJO; g.lineWidth = 1.6; g.beginPath(); g.rect(p.x - r, p.y - r, r * 2, r * 2); g.fill(); g.stroke(); this._espIcono(g, c.k, p.x, p.y, 15, col);
@@ -91,6 +91,6 @@ export const HUDESP = {
     else if (tipo === 'arco') { const s = clamp(16 - 11 * E.carga, 4, 20); stroke(() => { line(cx - s - 9, cy, cx - s, cy); line(cx + s, cy, cx + s + 9, cy); line(cx, cy + 5, cx, cy + 26); for (const k of [11, 18]) line(cx - 4, cy + k, cx + 4, cy + k); }, col); }
     else if (tipo === 'iman') { for (const a of [-1, 1]) stroke(() => { g.beginPath(); g.arc(cx, cy, 20, a < 0 ? Math.PI * 0.72 : -Math.PI * 0.28, a < 0 ? Math.PI * 1.28 : Math.PI * 0.28); g.stroke(); }, col); stroke(() => line(cx - 1.5, cy, cx + 1.5, cy), col, 3); }
     g.lineCap = 'round'; if (M.calor && E.calor > 0.02) this._arcoCalor(g, cx, cy, clamp01(E.calor), E.trabada, stroke); else if (M.carga && E.carga > 0.02) { arco(30, Math.PI * 0.25, Math.PI * 0.75, 'rgba(255,255,255,.25)', 3); arco(30, Math.PI * 0.75 - Math.PI * 0.5 * clamp01(E.carga), Math.PI * 0.75, E.carga >= 1 ? AMBAR : '#fff', 3); } g.lineCap = 'butt';
-    if (E.aviso) { g.fillStyle = '#fff'; g.font = '600 15px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(E.aviso, cx, cy + 56); g.shadowBlur = 0; }
+    if (E.aviso) { g.fillStyle = '#fff'; g.font = '600 15px Saira,sans-serif'; lee(g, E.aviso, cx, cy + 56); }
   },
 };

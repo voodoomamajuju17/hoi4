@@ -2,7 +2,7 @@ import { clamp, clamp01 } from '../battle/noise.js';
 import { HERIDO } from '../battle/escuadron.js';
 import { FACCIONES } from '../facciones/index.js';
 import { icono } from './iconos.js';
-import { esc } from './util.js';
+import { esc, lee } from './util.js';
 
 /** Interfaz del escuadrón: panel, radio, rueda de órdenes (Z), marcas de compañeros y heridos. Se mezcla con HudSystem. */
 const ORO = '#ffcf6b', ROJO = '#ff6a5f';
@@ -71,7 +71,7 @@ export const HUDESC = {
   _barraC(g, x, y, r, k, col) { g.lineCap = 'round'; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 9; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp01(k)); g.stroke(); g.lineCap = 'butt'; },
 
   _escMarcas(g, proj, w, h) {
-    const W = this.war, q = W.esc, me = W.me, cam = this.ctx.camera, cx = w / 2, cy = h / 2, sombra = (t, x, y) => { g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(t, x, y); g.shadowBlur = 0; };
+    const W = this.war, q = W.esc, me = W.me, cam = this.ctx.camera, cx = w / 2, cy = h / 2, sombra = (t, x, y) => { lee(g, t, x, y); };
     // heridos propios
     for (const s of W.soldiers) {
       const C = s.caido; if (!C || s.isPlayer || s.team !== me.team) continue; const mia = s.squad.mia, d = Math.hypot(C.x - cam.position.x, C.z - cam.position.z); if (d > (mia ? 200 : 35)) continue;

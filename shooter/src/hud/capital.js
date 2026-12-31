@@ -2,7 +2,7 @@ import { clamp, clamp01 } from '../battle/noise.js';
 import { CAP } from '../battle/capital.js';
 import { CAPITAL, deCap } from '../facciones/capitales.js';
 import { FACCIONES, El } from '../facciones/index.js';
-import { mmss } from './util.js';
+import { mmss, lee } from './util.js';
 
 /** Interfaz de la toma de una capital: en qué etapa va, qué falta para el final, marcas de los sitios, avisos y texto del cierre. Se mezcla con HudSystem. */
 const min = (t) => t[0].toLowerCase() + t.slice(1);
@@ -25,14 +25,14 @@ export const HUDCAPITAL = {
   },
   _tomaMarcas(g, proj, w, h) {
     const W = this.war, S = W.cap, cam = this.ctx.camera, me = W.me; if (!S) return; const T = S.D.final;
-    const texto = (t, x, y) => { g.font = '500 13px Saira,sans-serif'; g.fillStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(t, x, y); g.shadowBlur = 0; };
+    const texto = (t, x, y) => { g.font = '500 13px Saira,sans-serif'; g.fillStyle = '#fff'; lee(g, t, x, y); };
     const rombo = (p, r, col, l) => { g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(p.x, p.y - r * 1.3); g.lineTo(p.x + r * 1.3, p.y); g.lineTo(p.x, p.y + r * 1.3); g.lineTo(p.x - r * 1.3, p.y); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '700 16px "Saira Condensed",sans-serif'; g.fillText(l, p.x, p.y + 1); };
     const barra = (x, y, r, k, col) => { g.lineCap = 'round'; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = r > 30 ? 9 : 7; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.strokeStyle = col; g.lineWidth = r > 30 ? 5 : 4; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp01(k)); g.stroke(); g.lineCap = 'butt'; };
     if (S.fase === 'final') {
       S.sitios.forEach((o, i) => {
         if (o.hecho) return; const p = proj(o, 2.9); if (!p) return; p.x = clamp(p.x, 34, w - 34); p.y = clamp(p.y, 150, h - 150); const d = Math.hypot(o.x - cam.position.x, o.z - cam.position.z), cerca = Math.hypot(p.x - w / 2, p.y - h / 2) < 80, toca = o.quien && o.vivo > 0;
         g.globalAlpha = cerca ? 0.5 : 0.94; rombo(p, 12, T.tipo === 'medidor' ? FACCIONES[o.due].color : '#c8452f', i + 1); texto(Math.round(d) + ' m', p.x, p.y + 26); if (o.k > 0.02 && !(toca && o.quien === me)) barra(p.x, p.y, 21, o.k, FACCIONES[o.quien?.team ?? S.A].claro); g.globalAlpha = 1;
-        if (toca && o.quien === me) { barra(w / 2, h / 2, 46, o.k, FACCIONES[me.team].claro); g.font = '600 18px "Saira Condensed",sans-serif'; g.fillStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 5; g.fillText(me.team === S.A ? T.haciendo : T.vuelve, w / 2, h / 2 + 72); g.shadowBlur = 0; }
+        if (toca && o.quien === me) { barra(w / 2, h / 2, 46, o.k, FACCIONES[me.team].claro); g.font = '600 18px "Saira Condensed",sans-serif'; g.fillStyle = '#fff'; lee(g, me.team === S.A ? T.haciendo : T.vuelve, w / 2, h / 2 + 72); }
       });
       const J = S.final.jefe; if (J?.alive) { const alto = J.isVehicle ? (J.def.hy ?? 4) * 2 + 2 : 2.7, p = proj(J.pos, alto); if (p) { p.x = clamp(p.x, 40, w - 40); p.y = clamp(p.y, 140, h - 150); rombo(p, 11, J.team === me.team ? FACCIONES[J.team].color : '#c8452f', '★'); const k = clamp01(J.hp / S.final.vida); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(p.x - 32, p.y + 18, 64, 6); g.fillStyle = J.team === me.team ? FACCIONES[J.team].claro : '#ff6a50'; g.fillRect(p.x - 31, p.y + 19, 62 * k, 4); texto(J.isVehicle ? J.name : T.nombre, p.x, p.y + 34); } }
     }

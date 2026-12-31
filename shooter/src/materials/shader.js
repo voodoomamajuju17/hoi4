@@ -363,26 +363,40 @@ const MAIN_FRAGMENT = /* glsl */ `
                + vec2( 0.37, 0.71 );
       vec2 ddx2 = vec2( ddx.x * 0.803 - ddx.y * 0.596, ddx.x * 0.596 + ddx.y * 0.803 ) * 0.617;
       vec2 ddy2 = vec2( ddy.x * 0.803 - ddy.y * 0.596, ddy.x * 0.596 + ddy.y * 0.803 ) * 0.617;
-      vec4 alb2 = OW_TEX( map, uv2, ddx2, ddy2 );
-      vec3 orm2 = OW_TEX( roughnessMap, uv2, ddx2, ddy2 ).rgb;
-      vec3 n2 = OW_TEX( normalMap, uv2, ddx2, ddy2 ).xyz * 2.0 - 1.0;
-      n2.xy *= owNormalAmp;
     #endif
 
     // ---- micro detail normal, faded by distance ----
     float detFade = 1.0 - smoothstep( owDetailP.w * 0.45, owDetailP.w, owDist );
     owDetFade = detFade;
-    vec3 dn = OW_TEX( owDetailNrm, uv * owDetailP.x, ddx * owDetailP.x, ddy * owDetailP.x ).xyz * 2.0 - 1.0;
+    // Lejos el detalle fino pesa cero: no se lee.
+    #ifdef OW_NOGRAD
+      bool owCerca = true;
+    #else
+      bool owCerca = detFade > 0.0;
+    #endif
+    vec3 dn = vec3( 0.0, 0.0, 1.0 );
+    if ( owCerca ) dn = OW_TEX( owDetailNrm, uv * owDetailP.x, ddx * owDetailP.x, ddy * owDetailP.x ).xyz * 2.0 - 1.0;
     nT = normalize( vec3( nT.xy + dn.xy * owDetailP.y * detFade, nT.z ) );
     #ifdef OW_DETILE
-      n2 = normalize( vec3( n2.xy + dn.xy * owDetailP.y * detFade, n2.z ) );
-      float dtm = clamp( ( texture2D( owMacroTex, ( owP.xz + owP.y * 0.7 ) * owMacroP.x * 5.0 + 0.21 ).g - 0.36 ) * 2.4, 0.0, 1.0 );
-      owHeightBlend( alb, orm, nT, alb2, orm2, n2, dtm * owRoughP.z );
+      float dtm = clamp( ( texture2D( owMacroTex, ( owP.xz + owP.y * 0.7 ) * owMacroP.x * 5.0 + 0.21 ).g - 0.36 ) * 2.4, 0.0, 1.0 ) * owRoughP.z;
+      // Por debajo de 0,11 la segunda muestra sale de owHeightBlend con peso cero: tampoco se lee.
+      #ifndef OW_NOGRAD
+      if ( dtm > 0.109 )
+      #endif
+      {
+        vec4 alb2 = OW_TEX( map, uv2, ddx2, ddy2 );
+        vec3 orm2 = OW_TEX( roughnessMap, uv2, ddx2, ddy2 ).rgb;
+        vec3 n2 = OW_TEX( normalMap, uv2, ddx2, ddy2 ).xyz * 2.0 - 1.0;
+        n2.xy *= owNormalAmp;
+        n2 = normalize( vec3( n2.xy + dn.xy * owDetailP.y * detFade, n2.z ) );
+        owHeightBlend( alb, orm, nT, alb2, orm2, n2, dtm );
+      }
     #endif
     // Sub-millimetre aggregate / tooth / grit: the height channel of the shared
     // micro set drives an albedo speckle *and* the cavity height, so the layer
     // shades instead of just tinting.
-    vec4 dTex = OW_TEX( owDetailTex, uv * owDetailP.x, ddx * owDetailP.x, ddy * owDetailP.x );
+    vec4 dTex = vec4( 0.5 );
+    if ( owCerca ) dTex = OW_TEX( owDetailTex, uv * owDetailP.x, ddx * owDetailP.x, ddy * owDetailP.x );
     owMicro = ( dTex.a - 0.5 ) * 2.0;
     alb.rgb *= 1.0 + ( owMicro * 0.95 + ( dTex.r - 0.5 ) * 1.25 ) * owDetailP.z * detFade;
     // Aggregate reads dark in its troughs even in full sun, because a trough

@@ -6,6 +6,9 @@ export const plu = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 export const pc = (p) => Math.round(p * 100) + ' %';
 export const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
+/** Texto del campo de batalla que se lee sobre cualquier fondo: dos copias oscuras corridas. Sin shadowBlur, que obliga a desenfocar cada texto en cada cuadro. */
+export const lee = (g, t, x, y) => { const c = g.fillStyle; g.fillStyle = '#000c'; g.fillText(t, x + 1, y + 1.2); g.fillText(t, x - 0.8, y + 0.6); g.fillStyle = c; g.fillText(t, x, y); };
+
 export const store = {
   get(k, d) { try { return localStorage.getItem('mag2100.' + k) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('mag2100.' + k, v); } catch { /* sin almacenamiento */ } },
