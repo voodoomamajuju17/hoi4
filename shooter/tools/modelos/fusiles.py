@@ -23,7 +23,7 @@ def placas(o, poli, x, e, m, ch=.0009, lados=(1, -1)):
     """Placa apoyada en cada costado: de x hacia afuera, e de espesor."""
     for s in lados:
         if ch <= .0002:        # calcomanía o ranura: una sola cara, apenas despegada
-            p = antih(poli); o.malla([(s * (x + e), a, b) for a, b in p], [tuple(range(len(p)))[::s]], m)
+            p = antih(poli); o.malla([(s * (x + e + .0004), a, b) for a, b in p], [tuple(range(len(p)))[::s]], m)
         else: prisma(o, poli, e, m, ch, s * (x + e / 2))
 
 

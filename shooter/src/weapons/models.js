@@ -62,7 +62,7 @@ export const ARMAS = {
 
 /**
  * Lo que cada facción tiene distinto en su fusil y su ametralladora (tools/modelos/fusiles_<sigla>.py, NODOS): dónde van el cargador, la manija y
- * el cerrojo, y para el taller dónde cuelgan los accesorios (abajo) y desde dónde se encoge la culata.
+ * el cerrojo, y para el taller dónde cuelgan los accesorios (abajo), desde dónde es solo caño (corte) y desde dónde se encoge la culata.
  */
 const caja = (z = -0.078, x = -0.004) => ({ magSeat: { pos: [x, 0.05, z], rot: [0, 0, 0] } });
 export const PROPIO = {
@@ -73,7 +73,7 @@ export const PROPIO = {
     },
     lmg: {
       nodos: { ...caja(), chamber: [0, BORE, -0.03], eject: [0.0265, 0.076, -0.028], chargeRest: { pos: [-0.0235, 0.0742, -0.034], rot: [0, 0, 0] }, chargePull: [0, 0, 0.072], boltRest: { pos: [0, 0.076, 0.021], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.04] },
-      magLen: 0.13, taller: { abajo: [0.03, -0.255], culata: 0.068 },
+      magLen: 0.13, taller: { corte: -0.403, abajo: [0.03, -0.255], culata: 0.068 },
     },
   },
   ASC: {
@@ -83,7 +83,7 @@ export const PROPIO = {
     },
     lmg: {
       nodos: { ...caja(), chamber: [0, BORE, -0.03], eject: [0.0275, 0.072, -0.03], chargeRest: { pos: [-0.0225, 0.0885, -0.04], rot: [0, 0, 0] }, chargePull: [0, 0, 0.072], boltRest: { pos: [0, 0.0675, 0.018], rot: [0, 0, 0] }, boltTravel: [0, 0, 0.034] },
-      magLen: 0.13, taller: { abajo: [0.029, -0.255], culata: 0.068 },
+      magLen: 0.13, taller: { corte: -0.403, abajo: [0.029, -0.255], culata: 0.068 },
     },
   },
 };
