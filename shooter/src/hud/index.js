@@ -473,7 +473,7 @@ export class HudSystem {
     const stroke = (fn, col = X ? '#ff5a4a' : 'rgba(255,255,255,.95)', lw = 2) => { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = lw + 2; fn(); g.strokeStyle = col; g.lineWidth = lw; fn(); };
     if (v && me.asiento) {
       const A = me.asiento === 1 ? v.art : null;
-      if (A) { stroke(() => { g.beginPath(); g.arc(cx, cy, 15, 0, 7); g.stroke(); line(cx - 2, cy, cx + 2, cy); }, 'rgba(255,255,255,.85)', 1.5); if (A.calor > 0.02) { g.lineCap = 'round'; this._arcoCalor(g, cx, cy, A.calor, A.trabada, stroke); g.lineCap = 'butt'; } }
+      if (A) { this._miraFija(g, v, proj, stroke, line, cx, cy); if (A.calor > 0.02) { g.lineCap = 'round'; this._arcoCalor(g, cx, cy, A.calor, A.trabada, stroke); g.lineCap = 'butt'; } }
     } else if (v) {
       if (v.def.fija && !v.def.indirecto) this._miraFija(g, v, proj, stroke, line, cx, cy);
       else if (!v.def.indirecto) { stroke(() => { g.beginPath(); g.arc(cx, cy, v.def.fly ? 17 : 13, 0, 7); g.stroke(); }, 'rgba(255,255,255,.85)', 1.5); stroke(() => line(cx - 2, cy, cx + 2, cy)); }
