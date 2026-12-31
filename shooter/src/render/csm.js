@@ -126,7 +126,14 @@ export class CascadedShadowMaps {
     this.casterCounts = new Int32Array(this.cascades);
     /** Diagnostics: cascades skipped entirely on the last frame. */
     this.emptyCascades = 0;
+    /** Cuadros que cada cascada lleva sin redibujarse, y cuántos puede aguantar: la de cerca va siempre al día. */
+    this._edad = new Int32Array(this.cascades).fill(99);
+    this.aguanta = [1, 2, 4, 6];
+    this._salta = new Uint8Array(this.cascades);
   }
+
+  /** La próxima vez se redibujan todas (cambió el mapa, o alguien usó las cascadas para otra cosa). */
+  olvida() { this._edad.fill(99); }
 
   /** Recompute cascade fits. `sunDir` points FROM the scene TOWARD the sun. */
   update(camera, sunDir, softness = 0.022) {
@@ -171,6 +178,17 @@ export class CascadedShadowMaps {
       r = Math.ceil(r * 16) / 16; // stabilise radius against float drift
 
       _center.set(0, 0, cz).applyMatrix4(camera.matrixWorld);
+      split[comp[i]] = cf;
+      splitNear[comp[i]] = cn;
+
+      // Las cascadas lejanas se dibujan con un margen y se reusan unos cuadros, mientras lo que se ve siga adentro de lo que
+      // se dibujó y el sol no se haya movido: ahí las sombras son chicas y casi todas quietas, y son un tercio de los dibujos.
+      this._salta[i] = 0;
+      if (i > 0) {
+        const sirve = this._fitRadius[i] > 0 && this._edad[i] < this.aguanta[i] && this._sunAxis.dot(sunDir) > 0.999999 && _center.distanceTo(this._fitCenter[i]) <= this._fitRadius[i] - r;
+        if (sirve) { this._edad[i]++; this._salta[i] = 1; continue; }
+        this._edad[i] = 1; r = Math.ceil(r * 1.14 * 16) / 16;
+      }
 
       const cam = this.cameras[i];
       const up = Math.abs(sunDir.y) > 0.98 ? _altUp : _up;
@@ -208,8 +226,6 @@ export class CascadedShadowMaps {
       this._fitRadius[i] = r;
       this._fitBack[i] = this.backDistance;
 
-      split[comp[i]] = cf;
-      splitNear[comp[i]] = cn;
       texel[comp[i]] = (2 * r) / this.mapSize;
       range[comp[i]] = cam.far - cam.near;
     }
@@ -266,6 +282,7 @@ export class CascadedShadowMaps {
     const tFar = -r - margin; // far plane, measured along +sunDir from centre
     const tNear = r + this._fitBack[i] + margin; // the light's own position
     const axis = this._sunAxis;
+    const chico = (3.2 * (2 * r)) / this.mapSize;
     let kept = 0;
 
     for (let k = 0; k < nCasters; k++) {
@@ -297,6 +314,12 @@ export class CascadedShadowMaps {
         continue;
       }
       _sphere.copy(src).applyMatrix4(o.matrixWorld);
+      // lo que ocupa un par de puntos del mapa de sombras no deja sombra que se vea
+      if (i > 0 && _sphere.radius < chico) {
+        o.visible = false;
+        this._culled[this._nCulled++] = o;
+        continue;
+      }
 
       _rel.subVectors(_sphere.center, center);
       const t = _rel.dot(axis);
@@ -347,6 +370,7 @@ export class CascadedShadowMaps {
     this.emptyCascades = 0;
 
     for (let i = 0; i < this.cascades; i++) {
+      if (this._salta[i]) continue;
       const kept = casters === null ? -1 : this._cullCascade(i, casters, nCasters);
       this.casterCounts[i] = kept;
       renderer.setRenderTarget(this.rt, i);

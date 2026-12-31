@@ -17,6 +17,13 @@ import { createComposite, createFxaa, createDebug, createViewComposite } from '.
 import { buildFallbackEnvironment } from './env.js';
 import { RenderProbeScene } from './probe.js';
 import { QUALITY_PRESETS } from '../core/config.js';
+import { Medidor } from './medidor.js';
+
+// Con las cascadas, el prepaso y la pasada principal, three recalcula y vuelve a subir la textura de huesos de cada esqueleto
+// en cada una (lleva la cuenta por llamada a render()). Cuando empieza el dibujo los huesos ya están puestos: alcanza con una
+// vez por cuadro, y son decenas de subidas menos.
+const CUADRO = { n: 1 }, _huesos = THREE.Skeleton.prototype.update;
+THREE.Skeleton.prototype.update = function () { if (this._cuadro === CUADRO.n) return; this._cuadro = CUADRO.n; _huesos.call(this); };
 
 const QUALITY_LEVEL = { min: 0, low: 0, medium: 1, high: 2, ultra: 3 };
 
@@ -203,7 +210,8 @@ export class RenderSystem {
     this.motionBlur = q.motionBlur ? new MotionBlur() : null;
     // ADS depth of field. Cheap (half-res gather, 32 taps) and only ever runs
     // while the sights are actually up, so it costs nothing in hipfire.
-    this.dof = this.qLevel >= 1 ? new DepthOfField() : null;
+    // Al apuntar desenfocaba todo lo que estuviera a más de veinte metros, y en estos mapas ahí está el enemigo. Queda solo para sacar fotos.
+    this.dof = /[?&]dof=1/.test(location.search) ? new DepthOfField() : null;
     this.bloom = q.bloom ? new Bloom(this.qLevel >= 2 ? 6 : 5) : null;
     this.exposure = new AutoExposure();
     // Headroom for a physically-scaled sky (sunlit scenes reach ~5000 cd/m2).
@@ -315,6 +323,8 @@ export class RenderSystem {
     this._nHide = 0;
     this._noShadow = [];
     this._nNoShadow = 0;
+    this._solo = [];        // mallas que solo existen para las pasadas de profundidad (userData.owSoloHondo)
+    this._nSolo = 0;
     this._dirLights = [];
     this._nDirLights = 0;
     this._foreignMeshes = 0;
@@ -671,6 +681,7 @@ export class RenderSystem {
         ctx.scene.background = null;
         this._hideList(this._hide, this._nHide);
         this._hideList(this._noShadow, this._nNoShadow);
+        this.csm.olvida();
         this.csm.update(camera, this.sunDir, this.settings.sunSoftness);
         this.csm.render(renderer, ctx.scene, this._draw, this._nDraw);
         this._showList(this._noShadow, this._nNoShadow);
@@ -686,7 +697,7 @@ export class RenderSystem {
         );
         this._showList(this._hide, this._nHide);
         ctx.scene.background = bg;
-        this.csm.restoreFit(fit);
+        this.csm.restoreFit(fit); this.csm.olvida();
         this.sunDir.copy(sunSave.dir);
         this.sunDirView.copy(sunSave.dirView);
         this.activeSun = sunSave.active;
@@ -725,6 +736,37 @@ export class RenderSystem {
       parallel: !!renderer.getContext().getExtension('KHR_parallel_shader_compile'),
     };
   }
+
+  /**
+   * Deja lista la batalla recién cargada antes de mostrarla: compila todos sus materiales (en paralelo si el navegador puede),
+   * sube las texturas, y dibuja un cuadro sin descartar nada. Sin esto cada cosa se compilaba la primera vez que aparecía en
+   * pantalla, en plena partida. Los programas quedan retenidos: al cambiar de mapa no hay que armarlos de nuevo.
+   */
+  async calienta(alto = 60000) {
+    const { renderer, ctx } = this, info = { antes: renderer.info.programs?.length ?? 0, ms: performance.now() };
+    if (renderer.getContext().isContextLost()) return info;
+    this._quieto = true;
+    const T = new Set(), mira = (raiz) => raiz.traverse((o) => {
+      if (!(o.isMesh || o.isPoints || o.isSprite || o.isLine)) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m) { if (!o.userData.owSoloHondo) this.patcher.patch(m); for (const k in m) if (m[k]?.isTexture && m[k].image) T.add(m[k]); }
+    });
+    try {
+      mira(ctx.scene); mira(ctx.viewScene);
+      const antes = renderer.getRenderTarget(), p = []; renderer.setRenderTarget(this.hdrRt);
+      try { p.push(renderer.compileAsync(ctx.scene, ctx.camera), renderer.compileAsync(ctx.viewScene, ctx.viewCamera)); } finally { renderer.setRenderTarget(antes); }
+      await Promise.race([Promise.all(p), new Promise((q) => setTimeout(q, alto))]);
+      for (const t of T) if (!t.isRenderTargetTexture) renderer.initTexture(t);
+      const L = []; for (const r of [ctx.scene, ctx.viewScene]) r.traverse((o) => { if (o.frustumCulled && (o.isMesh || o.isPoints || o.isSprite || o.isLine)) { o.frustumCulled = false; L.push(o); } });
+      this._quieto = false; this.csm.olvida();
+      try { this.render(ctx); } finally { for (const o of L) o.frustumCulled = true; }
+      this.csm.olvida(); this.taa?.reset(); this._firstFrame = true;
+    } catch (e) { console.warn('[render] calentar', e); } finally { this._quieto = false; }
+    this._retiene();
+    info.despues = renderer.info.programs?.length ?? 0; info.ms = Math.round(performance.now() - info.ms); return info;
+  }
+
+  /** Un programa que ya se compiló no se tira aunque desaparezca lo que lo usaba: la próxima granada o el próximo dron lo encuentran hecho. */
+  _retiene() { const P = this.renderer.info.programs; if (!P || P.length === this._nProg) return; for (const q of P) if (!q._fijo) { q._fijo = true; q.usedTimes++; } this._nProg = P.length; }
 
   /** Every full-screen material this subsystem owns, for prewarmMaterials(). */
   _collectPassMaterials(out) {
@@ -944,6 +986,7 @@ export class RenderSystem {
 
   _visit(o) {
     if (o.isMesh === true || o.isPoints === true || o.isSprite === true || o.isLine === true) {
+      if (o.userData.owSoloHondo === true) { this._draw[this._nDraw++] = o; this._solo[this._nSolo++] = o; return; }
       const mat = o.material;
       let transparent = false;
       if (Array.isArray(mat)) {
@@ -975,6 +1018,7 @@ export class RenderSystem {
     this._nDraw = 0;
     this._nHide = 0;
     this._nNoShadow = 0;
+    this._nSolo = 0;
     this._nDirLights = 0;
     this._foreignMeshes = 0;
     scene.traverseVisible(this._visit);
@@ -1260,8 +1304,10 @@ export class RenderSystem {
       // and a muzzle flash must not be dimmed by a room-lighting control.
       const gain = e.range <= PRACTICAL_RANGE ? s.practicalGain : 1;
       e.applied = e.baseIntensity * fade * gain;
-      e.light.intensity = e.applied;
-      e.light.visible = fade > 0.002;
+      // Nunca se apaga con `visible`: la cantidad de luces a la vista es parte de la clave de TODOS los sombreadores, y cada
+      // cantidad nueva los recompila enteros. Un fogonazo a cien metros congelaba el cuadro. Con intensidad cero alcanza.
+      e.light.intensity = fade > 0.002 ? e.applied : (e.applied = 0);
+      e.light.visible = true;
     }
   }
 
@@ -1270,10 +1316,12 @@ export class RenderSystem {
   // ==========================================================================
 
   render(ctx) {
+    if (this._quieto) return;
     const renderer = this.renderer;
     const { scene, camera, viewScene, viewCamera } = ctx;
     const dt = Math.min(0.1, Math.max(1 / 480, ctx.time.dt || 1 / 60));
-    this.frame++;
+    this.frame++; CUADRO.n++;
+    const M = (this.medidor ??= new Medidor(renderer.getContext())); M.empieza();
     renderer.info.reset();
 
     camera.updateMatrixWorld();
@@ -1311,6 +1359,7 @@ export class RenderSystem {
     if (this._firstFrame) this._prevVP.copy(this._currVP);
 
     // ---- 2. cascaded shadow maps -----------------------------------------
+    M.tramo('sombras');
     const bg = scene.background;
     if (this.csm.enabled) {
       this.csm.update(camera, this.sunDir, this.settings.sunSoftness);
@@ -1331,6 +1380,7 @@ export class RenderSystem {
     if (this.taa) this._applyJitter(camera);
 
     // ---- 4. prepass -------------------------------------------------------
+    M.tramo('hondura');
     const gb = this.gbuffer;
     if (this.needsPrepass) {
       scene.background = null;
@@ -1344,6 +1394,7 @@ export class RenderSystem {
     feat.set(0, 0, 0, 1);
 
     // ---- 5/6/7. AO, contact shadows, reflections --------------------------
+    M.tramo('contactos');
     if (this.gtao && this.needsPrepass) {
       this.patcher.uniforms.owAoTex.value = this.gtao.render(
         renderer,
@@ -1375,12 +1426,16 @@ export class RenderSystem {
     }
 
     // ---- 8. forward world pass -------------------------------------------
+    M.tramo('mundo');
     this.csm.uniforms.owSunDirView.value.copy(this.sunDirView);
     renderer.setRenderTarget(this.hdrRt);
     renderer.clear(true, true, false);
+    this._hideList(this._solo, this._nSolo);
     renderer.render(scene, camera);
+    this._showList(this._solo, this._nSolo);
 
     // ---- 9. viewmodel into its OWN colour+depth target --------------------
+    M.tramo('arma');
     // NOT into the world buffer: see the header note. The gbuffer is left
     // describing the world alone, which is what TAA, motion blur, the ADS DOF
     // and the volumetric fog all need it to be.
@@ -1437,6 +1492,7 @@ export class RenderSystem {
     if (this.taa) this._removeJitter(camera);
 
     // ---- 10. TAA ----------------------------------------------------------
+    M.tramo('filtros');
     let color = this.hdrRt.texture;
     if (this.taa) {
       color = this.taa.render(renderer, color, gb, this._invVP, this._prevVP);
@@ -1467,6 +1523,7 @@ export class RenderSystem {
     }
 
     // ---- 13. registered passes -------------------------------------------
+    M.tramo('aire');
     for (let i = 0; i < this.passes.length; i++) {
       const p = this.passes[i];
       if (p.enabled === false) continue;
@@ -1493,6 +1550,7 @@ export class RenderSystem {
     }
 
     // ---- 15. metering -----------------------------------------------------
+    M.tramo('final');
     const s = this.settings;
     const exposureTex = this.exposure.update(
       renderer,
@@ -1544,12 +1602,15 @@ export class RenderSystem {
       this.composite.render(renderer, null);
     }
 
+    M.termina();
+
     // ---- bookkeeping ------------------------------------------------------
     // Only world objects are in the gbuffer now, so only their transforms need
     // remembering for next frame's velocity.
     gb.beginRecord();
     gb.recordMatrices(this._draw, this._nDraw);
     gb.endRecord();
+    this._retiene();
     this._prevVP.copy(this._currVP);
     this._firstFrame = false;
     renderer.setRenderTarget(null);

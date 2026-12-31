@@ -197,11 +197,11 @@ export class Vehicle {
     if (this._free(nx, nz, this.yaw)) { this.pos.x = nx; this.pos.z = nz; }
     else {
       // desliza por el eje libre; si no hay, rebota
-      if (this._free(nx, this.pos.z, this.yaw)) { const r = Math.abs(nx - this.pos.x) / dt; this.pos.x = nx; this.speed += (Math.sign(this.speed) * r - this.speed) * Math.min(1, 7 * dt); }
-      else if (this._free(this.pos.x, nz, this.yaw)) { const r = Math.abs(nz - this.pos.z) / dt; this.pos.z = nz; this.speed += (Math.sign(this.speed) * r - this.speed) * Math.min(1, 7 * dt); }
+      if (this._free(nx, this.pos.z, this.yaw)) { const r = Math.abs(nx - this.pos.x) / Math.max(dt, 1e-4); this.pos.x = nx; this.speed += (Math.sign(this.speed) * r - this.speed) * Math.min(1, 7 * dt); }
+      else if (this._free(this.pos.x, nz, this.yaw)) { const r = Math.abs(nz - this.pos.z) / Math.max(dt, 1e-4); this.pos.z = nz; this.speed += (Math.sign(this.speed) * r - this.speed) * Math.min(1, 7 * dt); }
       else { if (!this._embiste() && Math.abs(this.speed) > 7) this.damage(Math.abs(this.speed) * 2, null, 'crash'); this.speed *= -0.25; if (this._roce(this.pos.x, this.pos.z, this.yaw) > Math.max(1, this._roce(this.pos.x, this.pos.z, this._yawA))) this.yaw = this._yawA; }
     }
-    this.anda = damp(this.anda ?? 0, Math.hypot(this.pos.x - x0, this.pos.z - z0) / dt, 4, dt);
+    this.anda = damp(this.anda ?? 0, Math.hypot(this.pos.x - x0, this.pos.z - z0) / Math.max(dt, 1e-4), 4, dt);
     this._yawR = this._roce(this.pos.x, this.pos.z, this.yaw) > 0;
     this.vel.set(-Math.sin(this.yaw) * this.speed, 0, -Math.cos(this.yaw) * this.speed);
     const g = this.art?.arma.torreta && this.artilleroDe ? this.art : null, k = g ? g.ctrl : c, aim = (g ?? this).override ?? { yaw: k.aimYaw, pitch: k.aimPitch };

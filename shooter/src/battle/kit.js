@@ -525,6 +525,58 @@ export class Kit {
   }
 }
 
+const HONDO = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false }); HONDO.name = 'hondo';
+/**
+ * Las pasadas de profundidad (sombras y prepaso) dibujan todo con un solo material: ahí cuarenta materiales no tienen por qué
+ * ser cuarenta dibujos. Por cada sector se arma una malla con la forma de todo lo opaco, que solo se dibuja en esas pasadas,
+ * y las mallas de cada material quedan para la pasada que sí usa su material. Lo que frena en un navegador es la cantidad de
+ * dibujos, no los triángulos.
+ */
+export function hondos(group, S) {
+  const C = new Map();
+  for (const m of group.children) {
+    const ud = m.userData, mat = m.material, g = m.geometry;
+    if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || !/^(kit|det)-/.test(m.name) || ud.owNoPrepass || ud.owNoShadow || ud.owRecorte || ud.owGeoSombra) continue;
+    if (!mat || Array.isArray(mat) || mat.transparent || !g?.attributes.position || !g.attributes.normal) continue;
+    if (m.position.lengthSq() || m.quaternion.w !== 1 || m.scale.x !== 1 || m.scale.y !== 1 || m.scale.z !== 1) continue;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    const c = g.boundingSphere.center, id = Math.round(c.x / S) + ',' + Math.round(c.z / S);
+    let l = C.get(id); if (!l) C.set(id, (l = []));
+    l.push(m);
+  }
+  for (const l of C.values()) {
+    if (l.length < 2) continue;
+    const G = l.map((m) => { const g = m.geometry, q = new THREE.BufferGeometry(), n = g.attributes.position.count; q.setAttribute('position', g.attributes.position); q.setAttribute('normal', g.attributes.normal); if (g.index) q.setIndex(g.index); else { const I = new Uint32Array(n); for (let i = 0; i < n; i++) I[i] = i; q.setIndex(new THREE.BufferAttribute(I, 1)); } return q; });
+    const u = mergeGeometries(G, false); if (!u) continue;
+    const h = new THREE.Mesh(u, HONDO); h.name = 'hondo'; h.userData.owSoloHondo = true;
+    group.add(h);
+    for (const m of l) m.userData.owNoPrepass = true;
+  }
+}
+
+/**
+ * Después de repartir por sectores quedan materiales con cuatro triángulos en cada uno. Los que en todo el mapa suman poco van
+ * en una sola malla: dibujar de más unos miles de triángulos que quedan a la espalda sale mucho menos que diez dibujos.
+ * No toca las que se apagan por distancia (`celdas`).
+ */
+export function juntas(group, celdas, tope = 24000) {
+  const aparte = new Set(); for (const c of celdas ?? []) for (const m of c.mallas) aparte.add(m);
+  const C = new Map(), tris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
+  for (const m of group.children) {
+    const ud = m.userData; if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || aparte.has(m) || ud.owSoloHondo || !/^(kit|det)-/.test(m.name) || ud.owRecorte || ud.owGeoSombra || Array.isArray(m.material) || m.material.transparent) continue;
+    if (m.position.lengthSq() || m.quaternion.w !== 1 || m.scale.x !== 1 || m.scale.y !== 1 || m.scale.z !== 1 || m.children.length) continue;
+    const id = [m.material.id, !!ud.owNoShadow, !!ud.owNoPrepass, !!m.geometry.index, Object.keys(m.geometry.attributes).sort().join()].join('|');
+    let l = C.get(id); if (!l) C.set(id, (l = [])); l.push(m);
+  }
+  for (const l of C.values()) {
+    if (l.length < 2 || l.reduce((n, m) => n + tris(m.geometry), 0) > tope) continue;
+    const g = mergeGeometries(l.map((m) => m.geometry), false); if (!g) continue;
+    const u = new THREE.Mesh(g, l[0].material); u.name = l[0].name; Object.assign(u.userData, l[0].userData);
+    for (const m of l) { group.remove(m); m.geometry.dispose(); }
+    group.add(u);
+  }
+}
+
 /** Fusiona lo acumulado en mallas y registra la colisión. */
 export function flushKit(kit, group, getMat, physics) {
   const ids = [];
@@ -546,6 +598,8 @@ export function flushKit(kit, group, getMat, physics) {
       group.add(mesh);
     }
   }
+  hondos(group, S);
+  juntas(group, kit.celdas);
   for (const [s, list] of kit.col) {
     const g = mergeGeometries(list.map((c) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', c.attributes.position); return q; }), false);
     const mesh = new THREE.Mesh(g);

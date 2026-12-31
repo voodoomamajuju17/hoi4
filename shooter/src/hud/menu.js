@@ -1,3 +1,4 @@
+import { sueltaTela } from '../especiales/cajon.js';
 import { avisos } from '../facciones/unidades.js';
 import { avisosArmas } from '../facciones/armas.js';
 import { ESPECIAL } from '../especiales/armas/index.js';
@@ -126,7 +127,7 @@ export const HUDMENU = {
   _quality(q) {
     const cfg = this.ctx.config;
     cfg.setQuality(q);
-    this.scale = 1; this._tope = 1; this._base = cfg.q.renderScale; this._lento = 0; this._dijo = false;
+    this.scale = 1; this._tope = 1; this._base = cfg.q.renderScale; this._lento = this._cpuT = this._cpuN = 0; this._prueba = null; this._dijo = false;
     this.ctx.engine.resize();
     this.$('notaQ').hidden = false;
   },
@@ -172,7 +173,14 @@ export const HUDMENU = {
   },
   _loading(text, fn, D) {
     const L = this.$('load'); this._carga(text, D ? 1 : null, D);
-    setTimeout(() => { try { fn(); } finally { requestAnimationFrame(() => requestAnimationFrame(() => L.classList.remove('on'))); } }, 40);
+    setTimeout(async () => { try { fn(); if (D?.dos) await this._calienta(); } finally { requestAnimationFrame(() => requestAnimationFrame(() => L.classList.remove('on'))); } }, 40);
+  },
+  /** Con la batalla armada y todavía tapada por la carga, deja compilado y subido a la placa todo lo que se va a ver. */
+  async _calienta() {
+    if (new URLSearchParams(location.search).get('prewarm') === '0') return;
+    const W = this.war; this._carga('Preparando los gráficos', 1, { dos: 1 }); W.paused = true;
+    let g = null; try { g = W._espMuestra(); g.position.copy(this.ctx.camera.position); g.position.y -= 40; this.ctx.scene.add(g); } catch (e) { console.warn('[carga] muestra', e); }
+    try { this._calor = await this.ctx.get('render').calienta(); } finally { if (g) { for (const c of g.children) sueltaTela(c); g.removeFromParent(); } W.paused = false; }
   },
   /** Espera a tener los modelos de esas facciones y recién ahí sigue. Si ya están, sigue en el acto. */
   _conModelos(ts, texto, fn, D) {

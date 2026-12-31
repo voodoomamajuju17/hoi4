@@ -141,9 +141,9 @@ export class AudioSystem {
     // Quedan puestos toda la partida: si el navegador corta el audio (cambio de auriculares, pestaña dormida) o hubo que
     // apagarlo por errores, el próximo clic o tecla lo trae de vuelta.
     const kick = () => {
-      const a = this.actx;
+      const a = this.actx; this._gesto = true;
       if (a) { if (a.state !== 'running' && a.state !== 'closed') a.resume().catch(() => {}); return; }
-      if (this.failed) { if ((this._fallas ?? 0) > 3 || performance.now() < (this._reintenta ?? 0)) return; this.failed = false; }
+      if (this.failed) { if ((this._fallas ?? 0) > 3 || performance.now() < (this._reintenta ?? 0)) return; this.failed = false; this._reh = []; }
       this.start().catch(() => {});
     };
     this._gestureHandler = kick;
@@ -180,7 +180,9 @@ export class AudioSystem {
       this.mixer.buildReverbs();
       this.field = new SpatialField(actx, this.mixer, this.ctx, this.ctx.config?.floja ? 'equalpower' : 'HRTF');
       // Un oído puesto a la salida: si algo metió un valor imposible en la mezcla, todo queda mudo para siempre. Ver _vigila.
-      this._ojo = actx.createAnalyser(); this._ojo.fftSize = 32; this._ojoB = new Float32Array(32); this._ojoT = 2;
+      this._ojo = actx.createAnalyser(); this._ojo.fftSize = 2048; this._ojoB = new Float32Array(2048); this._v = null;
+      // Chrome avisa cuando el dispositivo de sonido deja de andar: sin esto el contexto sigue «andando» y mudo.
+      actx.onerror = () => { if (this.actx === actx) this._rehacer('falló el dispositivo de sonido'); };
       const mudo = mkGain(actx, 0); this.mixer.masterGain.connect(this._ojo); this._ojo.connect(mudo); mudo.connect(actx.destination);
       this.ambience = new Ambience(actx, this.bank, this.mixer, this.field, this.rng.fork());
       const mapa = this.ctx.peek('world')?.map; if (mapa) this._lugarNuevo(mapa);
@@ -231,8 +233,8 @@ export class AudioSystem {
     if (!this.running) return;
     try {
       const actx = this.actx;
+      if (this._vigila()) return;
       if (actx.state !== 'running') return; // tab hidden, or resume pending
-      if (this._vigila(dt)) return;
 
       /* ---- listener from the render camera ----------------------- */
       const cam = ctx.camera;
@@ -311,24 +313,42 @@ export class AudioSystem {
     this.stats.errors++;
     if (this.stats.errors < 6) console.error('[audio]', err);
     if (this.stats.errors === 40) {
-      console.error('[audio] too many errors — restarting audio');
       this._rehacer();
     }
   }
 
-  /** ¿Sigue sana la salida? Un filtro que se desborda deja mudos al compresor y a las reverberaciones hasta que se arman de nuevo. */
-  _vigila(dt) {
-    if (!this._ojo || (this._ojoT -= dt) > 0) return false; this._ojoT = 2;
-    this._ojo.getFloatTimeDomainData(this._ojoB);
-    for (let i = 0; i < 32; i++) if (!Number.isFinite(this._ojoB[i])) { console.error('[audio] la mezcla se rompió: se arma de nuevo'); this._rehacer(); return true; }
+  /**
+   * ¿Sigue sana la salida? Mira dos veces por segundo, con el reloj de pared (en pausa el del juego no corre), cuatro cosas
+   * que dejan el juego mudo sin que el navegador avise: el contexto que no vuelve a andar, el reloj de audio que se queda
+   * quieto (el dispositivo dejó de pedir sonido), un valor imposible en la mezcla, y que se pidan sonidos y no salga nada.
+   * En cualquiera de las cuatro tira todo y lo arma de nuevo, con un contexto nuevo.
+   */
+  _vigila() {
+    const a = this.actx, now = performance.now(); if (!this._ojo) return false;
+    const V = (this._v ??= { w: now, t: a.currentTime, mal: 0, mudo: 0, ped: this._ped ?? 0, pico: 0 }), d = now - V.w;
+    if (d < 500) return false;
+    const corrio = a.currentTime - V.t; V.w = now; V.t = a.currentTime;
+    if (d > 3000 || (typeof document !== 'undefined' && document.hidden)) { V.mal = V.mudo = 0; V.ped = this._ped ?? 0; return false; }      // la pestaña estuvo escondida: no se saca ninguna cuenta
+    if (a.state !== 'running') { a.resume?.().catch(() => {}); V.mal += d; this.stats.nivel = 0; return V.mal > 6000 && this._gesto ? this._rehacer('el sonido no volvía a andar') : false; }
+    if (corrio < (d / 1000) * 0.15) { V.mal += d; return V.mal > 2500 ? this._rehacer('la salida de sonido se trabó') : false; }
+    V.mal = 0;
+    const B = this._ojoB; this._ojo.getFloatTimeDomainData(B); let p = 0;
+    for (let i = 0; i < B.length; i++) { const x = B[i]; if (!Number.isFinite(x)) return this._rehacer('la mezcla se rompió'); if (x > p) p = x; else if (-x > p) p = -x; }
+    V.pico = Math.max(p, V.pico * 0.7); this.stats.nivel = V.pico;
+    const pidio = (this._ped ?? 0) - V.ped; V.ped = this._ped ?? 0;
+    if (p >= 1e-5) V.mudo = 0;
+    else if (pidio >= 2 && this.mixer.masterSum.gain.value > 0.03) { V.mudo += d; if (V.mudo > 3500) return this._rehacer('se pedían sonidos y no salía nada'); }
     return false;
   }
 
-  /** Tira todo el grafo y lo arma otra vez. Como mucho cuatro veces: si sigue fallando, se queda apagado. */
-  _rehacer() {
-    this._teardown(); this._errT = -1e9; this.stats.errors = 0; this.stats.rehechos = (this.stats.rehechos ?? 0) + 1;
-    this._fallas = (this._fallas ?? 0) + 1; if (this._fallas > 4) { this.failed = true; return; }
-    this.failed = false; this.start().catch(() => {});
+  /** Tira todo y lo arma otra vez con un contexto nuevo. Como mucho cuatro veces en dos minutos: si sigue fallando, descansa medio minuto. */
+  _rehacer(motivo = 'demasiados errores') {
+    console.error('[audio] se arma de nuevo:', motivo);
+    const now = performance.now(); this._reh = (this._reh ?? []).filter((t) => now - t < 120000);
+    this._teardown(); this._v = null; this._errT = -1e9; this.stats.errors = 0; this.stats.rehechos = (this.stats.rehechos ?? 0) + 1; this.stats.motivo = motivo; this.stats.nivel = 0;
+    if (this._reh.length >= 4) { this.failed = true; this._fallas = 0; this._reintenta = now + 30000; return true; }
+    this._reh.push(now); this.failed = false; this.start().catch(() => {});
+    return true;
   }
 
   /* ================================================================ */
@@ -445,7 +465,7 @@ export class AudioSystem {
         return false;
       }
       field.hold(em, voice.node, voice.end);
-      this.stats.events++;
+      this.stats.events++; this._ped = (this._ped ?? 0) + 1;
       return true;
     } catch (err) {
       this._error(err);
@@ -487,7 +507,7 @@ export class AudioSystem {
       slot.node = g;
       slot.send = sendNode;
       slot.end = voice.end + 0.05;
-      this.stats.events++;
+      this.stats.events++; this._ped = (this._ped ?? 0) + 1;
       return true;
     } catch (err) {
       this._error(err);

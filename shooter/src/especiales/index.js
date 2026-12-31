@@ -141,6 +141,12 @@ export const ESPECIALES = {
     s.suDron?.huerfano?.(); const E = s.esp; if (!E) return; s.esp = null; this._espGuarda(E); const i = this.manos.indexOf(E); if (i >= 0) this.manos.splice(i, 1);
     if (E.tiros > E.max * 0.06 && !this.over) this._espDeja('arma', E.fac, this._espAlPiso(s), { suelta: true, tiros: E.tiros, yaw: s.yaw, memo: E.A.memo?.(E) });
   },
+  /** Un cajón de cada tipo con lo que trae, para que la carga compile sus materiales. El que la pide la saca de la escena. */
+  _espMuestra() {
+    const g = new THREE.Group(); if (!this.esp) return g;
+    for (const t of bandos()) if (this._espHay(t)) for (const k of ['arma', 'dron']) { const o = this._espObjeto(t, k); o.userData.detalle(1); g.add(armarCajon(k, t, (q) => this.world.mat(q), o, true)); }
+    return g;
+  },
   /** Se terminó: la tira y vuelve a lo suyo. */
   _espVacia(E) { const s = E.who; s.esp = null; this._espGuarda(E); const i = this.manos.indexOf(E); if (i >= 0) this.manos.splice(i, 1); if (E.mio) this.note('Se terminó: ' + E.A.n, ''); else s.cd = 0.8; },
 

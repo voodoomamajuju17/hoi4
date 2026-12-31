@@ -36,7 +36,7 @@ export function parLeido() {
   const team = [q?.[0], store.get('team', 'EFE')].find(vale) ?? 'EFE';
   return { team, rival: [q?.[1], store.get('rival', null), 'ASC', 'EFE'].find((t) => vale(t) && t !== team) };
 }
-const _v = new THREE.Vector3();
+const _v = new THREE.Vector3(), _va = new THREE.Vector3();
 
 export class HudSystem {
   static id = 'hud';
@@ -422,13 +422,14 @@ export class HudSystem {
       g.fillStyle = '#fff'; g.font = '700 16px "Saira Condensed",sans-serif'; g.fillText(f.id, p.x, p.y + 1);
       g.font = '500 13px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(Math.round(d) + ' m', p.x, p.y + r + 10); g.shadowBlur = 0;
     }
+    this._reconoce(dt, cam);
     g.globalAlpha = 1; this._sabMarcas(g, proj, w, h); this._tomaMarcas(g, proj, w, h); this._besMarcas(g, w, h, cam, proj); this._genMarcas(g, w, h, cam, proj); this._cauMarcas(g, w, h, cam, proj); this._espMarcas(g, proj, w, h); this._escMarcas(g, proj, w, h);
     // aliados y marcados; de los aliados, el nombre del que más cerca está de la mira
     let cerca = null;
     for (const s of W.soldiers) {
       if (!s.alive || s.isPlayer || s.squad.mia || (s.vehicle && !s.vehicle.def.fija)) continue;
       const mine = s.team === me.team, d = s.pos.distanceTo(cam.position);
-      if (mine ? d > 90 : !(s.spotted > W.time)) continue;
+      if (mine ? d > 90 : !(s.spotted > W.time || s.visto > W.time)) continue;
       const p = proj(s.pos, 2.15); if (!p) continue;
       g.fillStyle = COL[s.team];
       if (mine) {
@@ -461,10 +462,12 @@ export class HudSystem {
       g.globalAlpha = 1;
     }
     if (!me.alive) return;
+    const X = this._enMira;
+    if (X && !me.vehicle?.def.avion) { g.fillStyle = '#ff6a5c'; g.font = '600 15px Saira,sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(X.n, cx, cy + 62); g.font = '500 13px Saira,sans-serif'; g.fillText(X.d + ' m', cx, cy + 79); g.shadowBlur = 0; }
     // mira
     const v = me.vehicle;
     const line = (a, b, c, d) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
-    const stroke = (fn, col = 'rgba(255,255,255,.95)', lw = 2) => { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = lw + 2; fn(); g.strokeStyle = col; g.lineWidth = lw; fn(); };
+    const stroke = (fn, col = X ? '#ff5a4a' : 'rgba(255,255,255,.95)', lw = 2) => { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = lw + 2; fn(); g.strokeStyle = col; g.lineWidth = lw; fn(); };
     if (v && me.asiento) {
       const A = me.asiento === 1 ? v.art : null;
       if (A) { stroke(() => { g.beginPath(); g.arc(cx, cy, 15, 0, 7); g.stroke(); line(cx - 2, cy, cx + 2, cy); }, 'rgba(255,255,255,.85)', 1.5); if (A.calor > 0.02) { g.lineCap = 'round'; this._arcoCalor(g, cx, cy, A.calor, A.trabada, stroke); g.lineCap = 'butt'; } }
@@ -541,21 +544,66 @@ export class HudSystem {
     g.globalAlpha = 1;
   }
 
+  /**
+   * Quién es ese: diez veces por segundo mira qué enemigo a la vista cae en la mira, y lo dice (nombre, distancia y la mira en
+   * rojo). Al que está en la mira, y al que te tira de cerca y se ve, le queda la marca un par de segundos. Es solo de la
+   * pantalla: los bots no se enteran. El que está escondido en el pasto no aparece.
+   */
+  _reconoce(dt, cam) {
+    if ((this._recT = (this._recT ?? 0) - dt) > 0) return; this._recT = 0.1;
+    const W = this.war, me = W.me; this._enMira = null; if (!me.alive) return;
+    const P = cam.position, F = _v.set(0, 0, -1).applyQuaternion(cam.quaternion), fx = F.x, fy = F.y, fz = F.z, L = [], ph = this.ctx.get('physics');
+    const ve = (x, y, z) => { _va.set(x, y, z); return ph.lineOfSight(P, _va, ph.MASK.WORLD); };
+    for (const s of W.soldiers) {
+      if (!s.alive || s.caido || s.team === me.team || s.isPlayer || (s.vehicle && !s.vehicle.def.fija)) continue;
+      const dx = s.pos.x - P.x, dy = s.pos.y + (s.crouched ? 0.7 : 1.15) - P.y, dz = s.pos.z - P.z, d = Math.hypot(dx, dy, dz); if (d > 190) continue;
+      const al = dx * fx + dy * fy + dz * fz; if (al < d * 0.5) continue;
+      if (d > 12 && ((s.velado > W.time) || (s.crouched && W.time - (s.tiroT ?? -9) > 3 && this.world.esconde(s.pos.x, s.pos.z)))) continue;
+      const f = Math.sqrt(Math.max(0, d * d - al * al)), tira = d < 120 && W.time - (s.tiroT ?? -9) < 0.6;
+      if (f < 0.75 + d * 0.012) L.push({ s, d, k: f - 1000 }); else if (tira && !(s.visto > W.time + 0.7)) L.push({ s, d, k: d });
+    }
+    L.sort((a, b) => a.k - b.k); let n = 0;
+    for (const q of L) { if (n++ > 3) break; const s = q.s; if (!ve(s.pos.x, s.pos.y + (s.crouched ? 0.95 : 1.5), s.pos.z)) continue; if (q.k < 0) { s.visto = W.time + 2.5; if (!this._enMira) this._enMira = { n: s.name, d: Math.round(q.d) }; } else s.visto = Math.max(s.visto ?? 0, W.time + 1.6); }
+    if (this._enMira) return;
+    for (const v of W.vehicles) {
+      if (!v.alive || v.team === me.team || v.def.fija || v.fuera || !v.name) continue;
+      const dx = v.pos.x - P.x, dy = v.pos.y + 1.4 - P.y, dz = v.pos.z - P.z, d = Math.hypot(dx, dy, dz), al = dx * fx + dy * fy + dz * fz; if (d > 260 || al < d * 0.7 || Math.sqrt(Math.max(0, d * d - al * al)) > 2.2 + d * 0.01) continue;
+      if (ve(v.pos.x, v.pos.y + 2, v.pos.z)) { this._enMira = { n: v.name, d: Math.round(d) }; return; }
+    }
+  }
+
   /* ====================================================== rendimiento */
 
   /** Resolución dinámica: baja la escala si no se llega a ~45 fps, enseguida si va muy mal, y la sube de a poco si sobra. */
+  /** F3. La segunda línea dice en qué se va el cuadro: lo que tarda el juego, lo que tarda en armar el dibujo, y la placa por etapa. */
+  _medidas() {
+    const c = this.ctx, R = c.get('render'), A = c.get('audio'), E = c.engine, M = R.medidor, el = this.$('fps'), si = !el.classList.contains('no') && getComputedStyle(el).display !== 'none', s = R.screenSize; if (M) M.detalle = si; if (!si) return;
+    const son = (A.running ? (A.actx.state === 'running' ? 'andando, nivel ' + (A.stats.nivel ?? 0).toFixed(2) : 'en pausa') : A.failed ? 'apagado' : 'sin empezar') + (A.stats.rehechos ? ` (rearmado ${A.stats.rehechos}: ${A.stats.motivo})` : ''), n = (x) => (x ?? 0).toFixed(1);
+    const partes = M?.ms != null ? `placa ${n(M.ms)} ms (${Object.entries(M.partes).filter(([, v]) => v > 0.05).map(([k, v]) => `${k} ${n(v)}`).join(', ')})` : 'placa sin medir', I = R.renderer.info.render;
+    this._set(el, `${Math.round(1000 / this._ft)} fps · ${s.width}×${s.height} · ${c.config.gpu ?? ''} · sonido ${son}\ncuadro ${n(this._ft)} ms · juego ${n((E.ms ?? 0) - (E.msDibujo ?? 0))} ms · dibujo ${n(E.msDibujo)} ms · ${partes} · ${I.calls} dibujos, ${(I.triangles / 1e6).toFixed(1)} M triángulos, ${R.renderer.info.programs?.length ?? 0} programas`);
+  }
+
   _perf() {
     const now = performance.now(), d = now - (this._lt ?? now); this._lt = now;
     if (d <= 0 || d > 5000 || document.hidden) return;
+    if (this.$('load').classList.contains('on')) { this._ft = 0; this._pt = -1500; this._prueba = null; return; }        // la carga no cuenta como lentitud
     if (d > 400) { if ((this._hipo = (this._hipo ?? 0) + 1) < 3) return; } else this._hipo = 0;        // un tirón suelto (una carga) no cuenta; varios seguidos, sí
     const a = 1 - Math.exp(-d / 500); this._ft = this._ft ? this._ft + (d - this._ft) * a : d;
-    if ((this._fpsT = (this._fpsT ?? 0) + d) > 500) { this._fpsT = 0; const s = this.ctx.get('render').screenSize; this._set(this.$('fps'), `${Math.round(1000 / this._ft)} fps · ${s.width}×${s.height} · ${this.ctx.config.gpu ?? ''} · sonido ${(() => { const A = this.ctx.get('audio'); return A.running ? (A.actx.state === 'running' ? 'andando' : 'en pausa') : A.failed ? 'apagado' : 'sin empezar'; })()}`); }
+    if ((this._fpsT = (this._fpsT ?? 0) + d) > 500) { this._fpsT = 0; this._medidas(); }
     if (this.noDrs || (this._pt = (this._pt ?? 0) + d) < 1200) return;
     const ft = this._ft, q = this.ctx.config.q, paso = this._pt; this._pt = 0; this._base ??= q.renderScale; this._tope ??= 1;
-    const piso = Math.max(0.4, 0.3 / this._base); let s = this.scale; this._sube = (this._sube ?? 0) + paso; this._bien = ft < 17.6 ? (this._bien ?? 0) + paso : 0;
-    if (ft > 22) { if (this._sube < 8000 && this._subio) this._tope = this.scale - 0.08; this._subio = false; s = Math.max(piso, s * Math.max(0.65, Math.min(0.94, Math.sqrt(18 / ft)))); }
+    const piso = Math.max(0.5, 0.38 / this._base); let s = this.scale; this._sube = (this._sube ?? 0) + paso; this._bien = ft < 17.6 ? (this._bien ?? 0) + paso : 0;
+    if (this._cpuT > 0) this._cpuT -= paso;
+    // ¿Sirvió bajar? Con menos píxeles el cuadro tiene que tardar menos. Si tarda casi lo mismo, el freno no es la placa sino el
+    // procesador, y achicar la imagen solo la deja borrosa: se vuelve a la resolución entera y por un rato no se toca más.
+    const P = this._prueba; this._prueba = null;
+    // Si el navegador mide la placa no hay que adivinar: mientras le sobre tiempo, la resolución no se toca.
+    const pl = this.ctx.get('render').medidor?.ms, sobra = pl != null && pl < Math.min(15, ft * 0.6);
+    if (sobra && ft > 22) { if (s < this._tope) s = Math.min(this._tope, s + 0.12); this._bien = 0; this._cpuT = 5000; }
+    else if (P && 1 - ft / P.ft < (1 - (s * s) / (P.s * P.s)) * 0.3) { this._cpuN = (this._cpuN ?? 0) + 1; this._cpuT = Math.min(240000, 30000 * 2 ** (this._cpuN - 1)); s = this._tope; this._bien = 0; }
+    else if (ft > 22 && !(this._cpuT > 0)) { if (P) this._cpuN = 0; if (this._sube < 8000 && this._subio) this._tope = this.scale - 0.08; this._subio = false; s = Math.max(piso, s * Math.max(0.65, Math.min(0.94, Math.sqrt(18 / ft)))); if (s < this.scale - 0.004) this._prueba = { s: this.scale, ft }; }
     else if (this._bien > 5000 && s < this._tope) { s = Math.min(this._tope, s + 0.08); this._bien = this._sube = 0; this._subio = true; }
-    this._lento = ft > 38 && s <= piso + 0.01 ? (this._lento ?? 0) + paso : 0;
+    this._lento = ft > 38 && (s <= piso + 0.01 || this._cpuT > 0) ? (this._lento ?? 0) + paso : 0;
     if (this._lento > 6000 && !this._dijo && this.screen === 'play') { this._dijo = true; const c = this.ctx.config; if (c.sinPlaca) this.note({ text: 'Va lento porque el navegador no usa la placa de video', who: 'Prendé la aceleración de gráficos en la configuración del navegador y reinicialo.' }); else if (c.quality !== 'min') this.note({ text: 'Va lento', who: 'En Opciones podés poner los gráficos en Mínimos y recargar la página.' }); }
     if (Math.abs(s - this.scale) > 0.004) { this.scale = s; q.renderScale = this._base * s; this.ctx.engine.resize(); }
   }

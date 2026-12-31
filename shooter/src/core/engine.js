@@ -112,7 +112,8 @@ export class Engine {
   _loop(now) {
     if (!this._running) return;
     requestAnimationFrame(this._loop);
-    this.step(now);
+    const a = performance.now(); this.step(now);
+    this.ms = (this.ms ?? 0) + (performance.now() - a - (this.ms ?? 0)) * 0.1;            // lo que tarda el juego en el procesador, dibujo incluido
   }
 
   /** Advance one frame. Exposed so the capture harness can pump frames by hand. */
@@ -143,7 +144,7 @@ export class Engine {
     for (const sys of this.registry.with('lateUpdate')) sys.lateUpdate(t.dt, this.ctx);
 
     const renderSystem = this.registry.peek('render');
-    if (typeof renderSystem?.render === 'function') renderSystem.render(this.ctx);
+    if (typeof renderSystem?.render === 'function') { const a = performance.now(); renderSystem.render(this.ctx); this.msDibujo = (this.msDibujo ?? 0) + (performance.now() - a - (this.msDibujo ?? 0)) * 0.1; }
 
     this.input.endFrame();
   }
