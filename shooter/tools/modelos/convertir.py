@@ -115,6 +115,15 @@ class Pieza:
             P.append(z[o + '|p'][:, [0, 2, 1]] * [1, 1, -1]); N.append(z[o + '|n'][:, [0, 2, 1]] * [1, 1, -1])
             U.append(np.stack([z[o + '|u'][:, 0], 1 - z[o + '|u'][:, 1]], 1)); J.append(m[z[o + '|j']]); W.append(z[o + '|w'])
         p, n, u, j, w = (np.concatenate(x) for x in (P, N, U, J, W))
+        # el .blend puede estar girado respecto de la malla del mod (EFE_apoyo_cercano y ASC_caza miran para otro lado): los huesos son los del mod,
+        # así que se queda con el cuarto de vuelta en el que lo que mueve cada hueso cae donde está ese hueso
+        def centros(p, j, w):
+            o = j[np.arange(len(j)), w.argmax(1)]; return {k: p[o == k].mean(0) for k in np.unique(o)}
+        A = centros(self.p, self.j, self.w); giro = lambda v, k: v @ np.array([[np.cos(k * np.pi / 2), 0, -np.sin(k * np.pi / 2)], [0, 1, 0], [np.sin(k * np.pi / 2), 0, np.cos(k * np.pi / 2)]]).round()
+        def lejos(k):
+            q = giro(p, k); C = centros(q, j, w); return np.mean([np.linalg.norm(A[i] - C[i]) for i in A if i in C]) + np.abs(q.max(0) - self.p.max(0)).max() + np.abs(q.min(0) - self.p.min(0)).max()
+        L = [lejos(k) for k in range(4)]; k = int(np.argmin(L))
+        if k and L[k] < L[0] * .5: print(f'    .blend girado {k * 90}°: se endereza (desvío {L[0]:.2f} -> {L[k]:.2f})'); p, n = giro(p, k), giro(n, k)
         d = np.abs(p.max(0) - self.p.max(0)).max() + np.abs(p.min(0) - self.p.min(0)).max()
         d = max(d, np.abs(np.abs(p).mean(0) - np.abs(self.p).mean(0)).max() * 2)      # misma caja pero dada vuelta
         print(f'  {self.nombre}: piezas sin reducir, {len(p) // 3} triángulos (antes {len(self.t)}), diferencia de tamaño {d:.3f}')
